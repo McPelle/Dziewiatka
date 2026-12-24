@@ -24,12 +24,11 @@ async function main() {
   const bledy: string[] = []; const wiersze: Record<string, string | number>[] = [];
   for (let n = 0; n < N; n++) {
     const sezon = s.sezon, p = s.kluby[s.mojKlub].poziom, liga = s.ligi[p - 1], nK = liga.terminarz.length, kal = K.kalendarzSzczebla(liga.nazwa, liga.poziom);
-    const mecze: { d: string; t: Date; typ: string }[] = []; let ostatni = "";
+    const mecze: { d: string; t: Date; typ: string; liga: string; poz: number; nK: number }[] = []; let ostatni = "";
     for (let i = 0; i < 800 && !s.koniecSezonu; i++) {
       if (s.zwolniony) { const w = wolneKlubyDlaZwolnionego(s)[0]; if (w) przejmijKlub(s, w); else break; }
       const dz = dzisiaj(s); const k = iso(dz.data);
-      if ((dz.typ === "mecz" || dz.typ === "puchar" || dz.typ === "europa") && k !== ostatni) { mecze.push({ d: k, t: new Date(dz.data), typ: dz.typ }); ostatni = k; }
-      if (process.env.KAL_DEBUG && dz.typ === "mecz" && mecze.filter((m) => m.typ === "mecz").length <= 2) console.log("DBG", k, "kolejka", s.kolejka, "okres", !!s.okres, dz.tytul);
+      if ((dz.typ === "mecz" || dz.typ === "puchar" || dz.typ === "europa") && k !== ostatni) { const pz = s.kluby[s.mojKlub].poziom, lg = s.ligi[pz - 1]; mecze.push({ d: k, t: new Date(dz.data), typ: dz.typ, liga: lg?.nazwa ?? "", poz: pz, nK: lg?.terminarz.length ?? 0 }); ostatni = k; } // liga z dnia meczu (zmiana klubu w trakcie sezonu)
       dalejDzien(s);
     }
     if (!s.koniecSezonu) { bledy.push(`sezon ${sezon}: nie doszedł do końca`); break; }
@@ -39,9 +38,10 @@ async function main() {
     const blisko = mecze.slice(1).filter((m, i) => (m.t.getTime() - mecze[i].t.getTime()) / 864e5 < 2).map((m) => m.d);
     const okna = K.oknaFifa(K.rokJesieni(sezon));
     const wOknie = p === 1 ? lig.filter((m) => okna.some(([a, b]) => m.t >= a && m.t <= b)).map((m) => m.d) : [];
-    const pierwsza = lig[0] ? tydz(lig[0].t) === tydz(K.dateKolejki(sezon, nK, 0, kal)) : false;
-    const ok = !tenSamDzien && !blisko.length && !wOknie.length && pierwsza && lig.length === nK;
-    wiersze.push({ sezon: `${K.rokJesieni(sezon)}/${(K.rokJesieni(sezon) + 1) % 100}`, liga: liga.nazwa.slice(0, 28), ligowe: `${lig.length}/${nK}`, puchar: mecze.filter((m) => m.typ === "puchar").length, uefa: mecze.filter((m) => m.typ === "europa").length,
+    const pierwsza = lig[0] ? tydz(lig[0].t) === tydz(K.dateKolejki(sezon, lig[0].nK, 0, K.kalendarzSzczebla(lig[0].liga, lig[0].poz))) : false;
+    const zmiana = new Set(lig.map((m) => m.liga)).size > 1 || (lig[0] && lig[0].liga !== liga.nazwa);
+    const ok = !tenSamDzien && !blisko.length && !wOknie.length && pierwsza && (zmiana || lig.length === nK); // zmiana klubu w trakcie sezonu: liczba meczów może się różnić
+    wiersze.push({ sezon: `${K.rokJesieni(sezon)}/${(K.rokJesieni(sezon) + 1) % 100}`, liga: (lig[0]?.liga ?? liga.nazwa).slice(0, 28) + (zmiana ? " *" : ""), ligowe: `${lig.length}/${nK}`, puchar: mecze.filter((m) => m.typ === "puchar").length, uefa: mecze.filter((m) => m.typ === "europa").length,
       "1. kolejka": lig[0]?.d ?? "—", ostatnia: lig[lig.length - 1]?.d ?? "—", "ten sam dzień": tenSamDzien, "<2 dni": blisko.length, "w oknie FIFA": p === 1 ? wOknie.length : "—", ok: ok ? "✓" : "✗" });
     if (!ok) bledy.push(`sezon ${sezon} (${liga.nazwa}): ligowe ${lig.length}/${nK}${pierwsza ? "" : ", 1. kolejka poza tygodniem z kalendarza"}${tenSamDzien ? `, ${tenSamDzien}× dwa mecze jednego dnia` : ""}${blisko.length ? `, odstęp < 2 dni: ${blisko.join(", ")}` : ""}${wOknie.length ? `, w oknie FIFA: ${wOknie.join(", ")}` : ""}`);
     if (n < N - 1) nowySezon(s);

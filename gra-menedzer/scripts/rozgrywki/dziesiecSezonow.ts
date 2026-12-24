@@ -24,7 +24,7 @@ async function main() {
   const kl = Object.values(s.kluby).find((k) => k.poziom === 6 && !k.rezerwaDla && !k.pozaPiramida)!; rozpocznijKariere(s, kl.id);
   const rozmiar0 = s.ligi.map((l) => l.kluby.length), wojSc = s.kluby[s.ligi[s.ligi.length - 1].kluby[0]]?.woj;
   const wiersze: { sezon: number; poziom: number; nazwa: string; n: number; awans: string; spadek: string; woj: string; ok: boolean }[] = [];
-  const bledy: string[] = []; const puchary: string[] = []; const kaskady: string[] = [];
+  const bledy: string[] = []; const puchary: string[] = []; const kaskady: string[] = []; const baraze: string[] = []; let rezerwyOk = 0, rezerwyPominiete = 0;
   for (let sez = 0; sez < N; sez++) {
     for (let d = 0; d < 700 && !s.koniecSezonu; d++) { if (s.zwolniony) { const w = wolneKlubyDlaZwolnionego(s)[0]; if (w) przejmijKlub(s, w); else break; } dalejDzien(s); }
     if (!s.koniecSezonu) { bledy.push(`sezon ${s.sezon}: nie doszedł do końca w 700 dniach`); break; }
@@ -39,6 +39,23 @@ async function main() {
     const po = s.ligi.map((l) => new Set(l.kluby));
     const gdzie = new Map<string, number>(); let dup = 0; s.ligi.forEach((l, i) => l.kluby.forEach((id) => { if (gdzie.has(id)) dup++; gdzie.set(id, i); }));
     if (dup) bledy.push(`sezon ${sezonStary}: ${dup} klubów w dwóch ligach naraz`);
+    // [rozgrywki] rezerwy (PZPN IX/140 § 2 ust. 7–8): drużyna rezerw gra co najmniej klasę niżej niż pierwszy zespół —
+    // awans rezerw zablokowany, gdy pierwszy zespół jest szczebel wyżej; spadek pierwszego zespołu do klasy rezerw → rezerwy niżej
+    for (const [id, i] of gdzie) { const k = s.kluby[id]; if (!k?.rezerwaDla) continue; const j = gdzie.get(k.rezerwaDla);
+      if (j !== undefined && j >= i) bledy.push(`sezon ${sezonStary}: rezerwy ${k.nazwa} (${s.ligi[i].nazwa}) nie niżej niż pierwszy zespół (${s.ligi[j].nazwa})`); else if (j !== undefined) rezerwyOk++; }
+    for (const w of AWANSE_SPOZA_STREFY.wpisy) if (w.sezon === sezonStary) rezerwyPominiete += w.pominieteRezerwy.length;
+    // [rozgrywki] baraże na granicach centralnych (regulamin 1., 2. i 3. Ligi, terminarze PZPN 2026/27): 1. Liga → Ekstraklasa
+    // i 2. Liga → 1. Liga — miejsca 1–2 + zwycięzca baraży 3.–6. (dokładnie 3); 3. Liga → 2. Liga — mistrz grupy + najwyżej
+    // wicemistrz po barażach; 2. Liga: spadek 15.–18. + 13./14. po przegranych barażach (4–6)
+    for (const i of [0, 1, 2]) { const g = przed[i], d = przed[i + 1], st = str[i + 1]; if (!g || !d || !st) continue;
+      const weszli = d.tab.filter((id) => po[i].has(id)), poz = weszli.map((id) => d.tab.indexOf(id) + 1);
+      const okZ = poz.every((p) => p <= (st.barazA ? st.barazA[1] : st.awans)) || AWANSE_SPOZA_STREFY.wpisy.some((w) => w.sezon === sezonStary && w.i === i);
+      const wyj = AWANSE_SPOZA_STREFY.wpisy.some((w) => w.sezon === sezonStary && w.i === i); // rezerwy / licencja / wycofanie — z przyczyną w rejestrze
+      const okL = wyj || (i < 2 ? weszli.length === st.awans + 1 : weszli.length >= 1 && weszli.length <= 2 && poz.includes(1));
+      baraze.push(`${sezonStary} ${d.nazwa.slice(0, 16)} → ${g.nazwa.slice(0, 16)}: z miejsc ${poz.sort((a, b) => a - b).join(",")}${okZ && okL ? "" : " ✗"}`);
+      if (!okZ || !okL) bledy.push(`sezon ${sezonStary}: awanse ${d.nazwa} → ${g.nazwa} z miejsc ${poz.join(",")} (regulamin: 1–${st.awans}${st.barazA ? ` + baraże ${st.barazA.join("–")}` : ""})`); }
+    { const g = przed[2]; if (g) { const spadli = g.tab.filter((id) => !po[2].has(id) && !po[1].has(id)).map((id) => g.tab.indexOf(id) + 1);
+      if (spadli.length < 4 || spadli.length > 6 || spadli.some((p) => p < 13)) bledy.push(`sezon ${sezonStary}: spadki z ${g.nazwa} z miejsc ${spadli.join(",")} (regulamin: 15–18 + 13./14. po barażach)`); } }
     przed.forEach((l, i) => {
       const n = s.ligi[i]?.kluby.length ?? 0, okN = l.poziom <= 5 ? n === rozmiar0[i] : Math.abs(n - rozmiar0[i]) <= 2;
       // awanse z szczebla i+1 do i (górne miejsca tabeli niższej ligi teraz w lidze i)
@@ -69,6 +86,8 @@ async function main() {
   }
   console.table(wiersze.map((w) => ({ ...w, ok: w.ok ? "✓" : "✗" })));
   console.log("PUCHARY:\n  " + puchary.join("\n  "));
+  console.log("BARAŻE (granice centralne):\n  " + baraze.join("\n  "));
+  console.log(`REZERWY: ${rezerwyOk} sprawdzeń drużyn rezerw poniżej pierwszego zespołu, ${rezerwyPominiete} pominiętych przy awansie (prawo awansu przeszło dalej)`);
   if (kaskady.length) console.log(`⚠ awanse ponad strefę przy stałej liczebności (kaskada uzupełnień, ${kaskady.length}):\n  ` + kaskady.join("\n  "));
   if (bledy.length) { console.log(`\n✗ ${bledy.length}:\n  ` + bledy.join("\n  ")); process.exit(1); }
   console.log(`\n✓ rozgrywki: ${N} sezonów, ${wiersze.length} wierszy bez błędów`);
