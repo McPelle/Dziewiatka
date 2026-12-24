@@ -106,6 +106,17 @@ export function kierunekUV(u: number, v: number): V {
   return [-Math.cos(fi) * Math.sin(th), Math.cos(th), Math.sin(fi) * Math.sin(th)];
 }
 
+/** 2.1.24 (sesja 2): indeksy barw całej tekstury w×h (u = (i+0.5)/w, v = (j+0.5)/h) — to samo co indeksWzoru(w, kierunekUV(u, v))
+ *  dla każdego piksela, bit w bit (te same wyrażenia), ale cos/sin kąta liczone raz na kolumnę i wiersz, nie na piksel. */
+export function indeksyTekstury(wzor: WzorPilki, w: number, h: number): Uint8Array {
+  const out = new Uint8Array(w * h), cf = new Float64Array(w), sf = new Float64Array(w);
+  for (let i = 0; i < w; i++) { const fi = ((i + 0.5) / w) * Math.PI * 2; cf[i] = Math.cos(fi); sf[i] = Math.sin(fi); }
+  const d: V = [0, 0, 0];
+  for (let j = 0; j < h; j++) { const th = ((j + 0.5) / h) * Math.PI, st = Math.sin(th), ct = Math.cos(th);
+    for (let i = 0; i < w; i++) { d[0] = -cf[i] * st; d[1] = ct; d[2] = sf[i] * st; out[j * w + i] = indeksWzoru(wzor, d); } }
+  return out;
+}
+
 /** Podpis wzoru (udziały barw na siatce kierunków) — tester: każdy wzór inny, żaden nie jest jednolity. */
 export function podpisWzoru(w: WzorPilki, n = 48): number[] {
   const h = [0, 0, 0, 0, 0];
