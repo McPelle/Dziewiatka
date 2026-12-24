@@ -3,7 +3,7 @@
 // 11-osobowym dzień później). Model oparty na literaturze (README).
 import type { StanGry, Zawodnik } from "../types";
 import { rozwinUmiejetnosc, type KluczUm } from "../umiejetnosci";
-import { losujUraz, nadajUraz } from "../urazy";
+import { urazMeczowyOsoby } from "../urazyMeczu";
 import { logB, osobaB, pelne } from "../smaczkiB/stan";
 import { tekstFP } from "./rozmowy";
 import { losFP } from "./stan";
@@ -48,10 +48,15 @@ export function poMeczuRozwoj(s: StanGry, z: Zawodnik, o: OsobaFP, dysc: Dyscypl
   const koszt = ((dysc === "futsal" ? 7 : 9) * (minuty / 40) + (mecz11Jutro ? 5 : 0)) * (dysc === "plaza" && temp !== undefined && upal(temp) ? UPAL.mnoznikZmeczenia : 1); // 2.1.19 (H43): upał na plaży
   z.kondycja = Math.max(0, (z.kondycja ?? 100) - koszt);
   if (mecz11Jutro && r.szansa(0.35)) logB(s, osobaB(s, z.id), 31, "🥵", tekstFP(s, "zmeczenie", `zm|${z.id}|${o.licz[dysc]}`, { imie: pelne(z) }), 1);
-  const p = (dysc === "futsal" ? 0.007 : 0.006) * (z.podatnosc ?? 1) * (mecz11Jutro ? 2 : 1) * ((z.kondycja ?? 100) < 50 ? 1.6 : 1);
-  if (!z.uraz && r.szansa(p)) {
-    const u = losujUraz(s, z, { lekki: true }); const typ = urazNawierzchni(s, z, dysc, u.typ, o.licz[dysc]); nadajUraz(s, z, typ, Math.min(u.dni, 21)); // 2.1.19 (H43): opis wg nawierzchni
-    { const x = o as OsobaFP & { urazyFP?: { d: number; typ: string; dni: number; dysc: Dyscyplina }[] }; (x.urazyFP ??= []).unshift({ d: s.licznikDni ?? 0, typ, dni: Math.min(u.dni, 21), dysc }); if (x.urazyFP.length > 20) x.urazyFP.length = 20; } // P132: dziennik urazów hali i plaży (uraz — wspólny z.uraz)
-    logB(s, osobaB(s, z.id), 31, "🚑", tekstFP(s, "uraz", `ur|${z.id}|${o.licz[dysc]}`, { imie: pelne(z) }) + ` (${typ}, ok. ${Math.min(u.dni, 21)} dni)`, 3);
+  // 2.1.20 (sesja 3): uraz w meczu hali i plaży = ten sam model co w meczu 11 × 11 (urazyMeczu.ts: urazMeczowyOsoby — szansa
+  // drużyny, waga poszkodowanego z nawrotem, ciężki uraz, typ i długość z urazy.ts: losujUraz, nadajUraz). Dawniej osobna
+  // szansa 0,007 / 0,006 na mecz, tylko lekkie urazy, najwyżej 21 dni. Osobny strumień „urazMeczuFP” (los „rozwoj” bez zmian).
+  // MODEL GRY (jak dotąd): mecz 11 × 11 nazajutrz × 2, kondycja < 50 × 1,6 (zmęczenie; upał na plaży działa przez kondycję).
+  const mnDnia = (mecz11Jutro ? 2 : 1) * ((z.kondycja ?? 100) < 50 ? 1.6 : 1);
+  const u = urazMeczowyOsoby(s, z, { minuty, mnMeczu: mnDnia, ziarno: losFP(s, "urazMeczuFP", z.id, dysc, o.licz[dysc]).int(0, 2 ** 31 - 1), opis: (typ) => urazNawierzchni(s, z, dysc, typ, o.licz[dysc]) }); // 2.1.19 (H43): opis wg nawierzchni
+  if (u) {
+    const typ = u.typ;
+    { const x = o as OsobaFP & { urazyFP?: { d: number; typ: string; dni: number; dysc: Dyscyplina; ciezki?: boolean }[] }; (x.urazyFP ??= []).unshift({ d: s.licznikDni ?? 0, typ, dni: u.dni, dysc, ...(u.ciezki ? { ciezki: true } : {}) }); if (x.urazyFP.length > 20) x.urazyFP.length = 20; } // P132: dziennik urazów hali i plaży (uraz — wspólny z.uraz)
+    logB(s, osobaB(s, z.id), 31, "🚑", tekstFP(s, "uraz", `ur|${z.id}|${o.licz[dysc]}`, { imie: pelne(z) }) + ` (${typ}, ok. ${u.dni} dni)`, 3);
   }
 }

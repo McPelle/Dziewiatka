@@ -5295,6 +5295,32 @@ async function sekcja100HalaSesja3() {
       const jedna = ["r1", "r32", "r16", "r8", "r4"].every((k) => (R(k).pary ?? []).every(([a, b]: [number, number]) => poz(a) >= poz(b)));
       const okKO = meczy("r16") === 16 && meczy("r8") === 8 && meczy("r4") === 4 && meczy("r2") === 2 && R("r2").daty.length === 2 && R("f").daty.join() === "2027-05-01,2027-05-03" && P.zwyciezca !== undefined;
       ok(okR1 && okR32 && jedna && okKO, `Puchar Polski w futsalu 2026/27: I runda 24 mecze (32 z II ligi + 16 z ZPN), 1/32 — 32 mecze (16 z FE, 24 z I ligi), gospodarz niższej klasy, 1/16–1/4 jednym meczem, 1/2 i finał w dwumeczu (1 i 3 maja), zdobywca: ${P.druzyny[P.zwyciezca]?.nazwa}`); }
+    // 2.1.20: kontuzje w meczach hali i plaży tym samym modelem co 11 × 11 (urazyMeczu.ts: urazMeczowyOsoby — szansa drużyny,
+    //   waga poszkodowanego, ciężki uraz, losujUraz/nadajUraz); osobny strumień „urazMeczuFP”; ta sama osoba = ten sam uraz
+    { const UM = await import("../../src/engine/urazyMeczu"), { poMeczuRozwoj } = await import("../../src/engine/futsalPlaza/rozwoj");
+      const Rz = czytaj("src/engine/futsalPlaza/rozwoj.ts"), Um = czytaj("src/engine/urazyMeczu.ts");
+      const wspolny = /urazMeczowyOsoby\(s, z, \{ minuty/.test(Rz) && !/from "\.\.\/urazy"|0\.007 : 0\.006/.test(Rz) && /losFP\(s, "urazMeczuFP"/.test(Rz)
+        && /szansaUrazuDruzyny\(s, z\.klubId/.test(Um) && /wagaPoszkodowanego\(s, z, ""\)/.test(Um) && /szansaCiezkiegoUrazu\(z\)/.test(Um) && /losujUraz\(s, z, \{ ciezki \}\)/.test(Um) && /nadajUraz\(s, z, typ, ur\.dni, ur\.ciezki\)/.test(Um);
+      // częstość na minutę = 11 × 11: pełny mecz 90 min osoby o wadze 1 → szansa drużyny / 11
+      const s0 = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s0.futsalPlaza; const z0: any = Object.values(s0.zawodnicy).find((x: any) => x.klubId && x.klubId !== s0.mojKlub);
+      z0.uraz = undefined; z0.kontuzja = 0; const w0 = UM.wagaPoszkodowanego(s0, z0, "");
+      const pOs = UM.szansaUrazuOsoby(s0, z0, 90), pDr = UM.szansaUrazuDruzyny(s0, z0.klubId, 1) / 11 * w0, pF = UM.szansaUrazuOsoby(s0, z0, 40) / w0, pP = UM.szansaUrazuOsoby(s0, z0, 36) / w0;
+      const okMin = Math.abs(pOs - pDr) < 1e-12 && Math.abs(UM.szansaUrazuOsoby(s0, z0, 45) * 2 - pOs) < 1e-12 && pF > 0.005 && pF < 0.01 && pP > 0.004 && pP < 0.009;
+      // ta sama osoba: uraz z hali / plaży = z.uraz i z.kontuzja (pauza w 11 × 11); determinizm strumienia; los „rozwoj” bez zmian
+      const proba = (dysc: "futsal" | "plaza") => { const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; const z: any = Object.values(s.zawodnicy).find((x: any) => x.klubId);
+        z.uraz = undefined; z.kontuzja = 0; z.podatnosc = 60; z.kondycja = 100; const o: any = FS.osobaFP(s, z.id); let i = 0;
+        for (; i < 60 && !z.uraz; i++) { o.licz[dysc] = i; z.kondycja = 100; poMeczuRozwoj(s, z, o, dysc, 30, 2027, false, 25); }
+        return { z, o, i, s }; };
+      const A = proba("futsal"), B = proba("futsal"), C = proba("plaza");
+      const okOsoba = [A, C].every(({ z, o }) => !!z.uraz && z.kontuzja >= 1 && o.urazyFP?.[0]?.typ === z.uraz.typ && o.urazyFP[0].dni === z.uraz.do - z.uraz.od && (z.urazy ?? 0) >= 1)
+        && A.i === B.i && A.z.uraz.typ === B.z.uraz.typ && A.z.uraz.do === B.z.uraz.do;
+      // osoba z urazem 11 × 11 zapisanym w kolejkach (bez z.uraz) nie gra meczu hali i nie dostaje drugiego urazu
+      const D = proba("futsal"); D.z.uraz = undefined; D.z.kontuzja = 2; const przed = D.o.urazyFP.length; const nic = UM.urazMeczowyOsoby(D.s, D.z, { minuty: 40, ziarno: 1 });
+      const okPauza = nic === null && D.o.urazyFP.length === przed && /\(g\.z\.kontuzja \?\? 0\) > 0/.test(czytaj("src/engine/futsalPlaza/dzien.ts"));
+      // ciężkie urazy możliwe jak w 11 × 11 (dawniej tylko lekkie, max 21 dni): przy podatności 1,6 ~24% ciężkich
+      let ciezkie = 0, n = 0; { const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; const z: any = Object.values(s.zawodnicy).find((x: any) => x.klubId); z.podatnosc = 400;
+        for (let k = 0; k < 300; k++) { z.uraz = undefined; z.kontuzja = 0; const u = UM.urazMeczowyOsoby(s, z, { minuty: 40, ziarno: 7919 * k + 13 }); if (u) { n++; if (u.ciezki) ciezkie++; } } }
+      ok(wspolny && okMin && okOsoba && okPauza && n > 100 && ciezkie > 0, `kontuzje w hali i na plaży = model 11 × 11 (urazyMeczu.urazMeczowyOsoby): szansa na minutę jak w 11 × 11 (pełny mecz futsalu ${(pF * 100).toFixed(2)}%, plaży ${(pP * 100).toFixed(2)}% przy wadze 1), ciężkie urazy możliwe (${ciezkie}/${n}), uraz z hali (${A.z.uraz?.typ}, ${A.z.uraz ? A.z.uraz.do - A.z.uraz.od : 0} dni) i z plaży (${C.z.uraz?.typ}) = wspólne z.uraz / z.kontuzja (pauza w 11 × 11), osobny strumień „urazMeczuFP” (powtarzalny), uraz 11 × 11 w kolejkach wyklucza z meczu hali`); }
     // 2.1.20: komplety hali i plaży jako dane i ekonomia (FE art. 32.5, 32.1 b, 10.8; umowa sprzętowa wspólnym kodem sponsorów 11 × 11)
     { const KP = await import("../../src/engine/futsalPlaza/komplety"), SZ = await import("../../src/engine/generatorSponsorow/szczebel"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
       const E = FP.ligaFP(s, "fEkstra", 2026, undefined), Z = FP.ligaFP(s, "fZPN", 2026, "mazowieckie"), B = FP.ligaFP(s, "pEkstra", 2027, undefined);
@@ -5358,7 +5384,7 @@ async function sekcja100HalaSesja3() {
       const t = ["2027-07-10", "2027-07-17", "2027-08-07", "2027-06-12"].map((d) => FP.temperaturaPlazy(s, d));
       ok([...op].some((x) => /stóp|stopy/.test(x)) && FP.urazNawierzchni(s, z, "futsal", "zerwanie ścięgna Achillesa", 1) === "zerwanie ścięgna Achillesa" && t.every((x: number) => x >= 20 && x <= 36) && FP.upal(31) && !FP.upal(29), `H43 — urazy wg nawierzchni (plaża: ${[...op].slice(0, 3).join(" / ")}), ciężkie urazy bez zmian; temperatury lata ${t.join(", ")} °C, upał od 30 °C`);
       const Rz = czytaj("src/engine/futsalPlaza/rozwoj.ts"), Dz2 = czytaj("src/engine/futsalPlaza/dzien.ts");
-      ok(/losujUraz\(s, z, \{ lekki: true \}\); const typ = urazNawierzchni/.test(Rz) && /zagrali\.has\(kz\)/.test(Dz2), "H43 — decyzja i długość urazu bez zmian (ten sam los), jeden mecz drugiej dyscypliny dziennie (kolizja futsal / plaża)"); }
+      ok(/urazMeczowyOsoby\(s, z, \{[^\n]*opis: \(typ\) => urazNawierzchni/.test(Rz) && /zagrali\.has\(kz\)/.test(Dz2), "H43 — opis urazu wg nawierzchni na wspólnym urazie meczowym 11 × 11 (decyzja i długość z urazyMeczu.ts), jeden mecz drugiej dyscypliny dziennie (kolizja futsal / plaża)"); }
     // H45: prasa i wywiady (redakcje fikcyjne)
     { const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
       const z: any = Object.values(s.zawodnicy).find((x: any) => x.klubId); const o: any = FS.osobaFP(s, z.id); const m0 = z.morale;
