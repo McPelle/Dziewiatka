@@ -10,9 +10,11 @@
 //  K1 dryf standardu: |standard(s_N) − standard(s0)| ≤ 0,5 poziomu dla każdej roli z roleDlaPoziomu na szczeblach 1–4.
 //  K2 wymogi licencyjne spełnione przez ≥ 98% klubów AI w każdym sezonie (bez pozaPiramida/pozaLiga/wycofany/rezerw).
 //  K3 wakaty ról WYMAGANYCH licencją: 0 w każdym sezonie.
-//  K4 pensje bez inflacji: średnia pensja etatu na szczeblu (1–7) w s_N ≤ +15% względem s0. Gra nie ma inflacji płac
-//     (PENSJA_BAZA stała), więc wzrost to wyłącznie dryf jakości i „zabrane” pensje po spadku; 15% ≈ +0,3 poziomu na
-//     średniej (stawki rosną ×2,2–2,4 na poziom) — więcej oznaczałoby systematyczny dryf, nie szum losowania.
+//  K4 pensje bez inflacji: (a) średnia pensja etatu na szczeblach 1–5 w s_N ≤ +15% względem s0 — gra nie ma inflacji płac
+//     (PENSJA_BAZA stała), więc wzrost to wyłącznie dryf jakości i pensje „zabrane” z wyższej ligi; 15% ≈ +0,2–0,3 poziomu
+//     na średniej (stawki ×2,2–2,4 na poziom), więcej = systematyczny dryf. Szczeble 6–7 mają po ~10–15 etatów (jeden 3★
+//     przesuwa średnią o 30%) — tam tylko (b): średni stosunek pensja / pensjaSztabu(poziom, szczebel) ≤ 1,10 w każdym
+//     sezonie i szczeblu (płaci się po stawce swojej ligi, nie poprzedniej).
 //  K5 brak specjalistów ponad sufit szczebla NA STAŁE (sufitKlubu: 1–2 → 5★, 3–4 → 4★, 5–6 → 3★, 7+ → 2★): rozwój AI może
 //     wynieść specjalistę ponad sufit, a wtedy co sezon 35% szans na podkupienie. Kontrola: przeżywalność „ponad sufit”
 //     (ta sama osoba, ten sam klub, wciąż ponad sufit w następnym pomiarze) ≤ 70% (oczekiwane ≈ 65% minus rotacja umów
@@ -55,6 +57,8 @@ type Wiersz = {
   rotacja: number;                    // % etatów z inną osobą niż przed przełomem
   wiek: number; ponadSufit: number;   // % etatów powyżej sufitu szczebla
   pozaRolami: number;                 // etaty w rolach spoza roleDlaPoziomu (średnio na klub)
+  wskPensji: number;                  // średnia pensja / stawka pensjaSztabu(poziom, szczebel) — 1 = płaci się po stawce ligi
+  etaty: number;
   nadplata: number;                   // % etatów z pensją > 105% stawki (poziom, szczebel) — np. pensja zabrana z wyższej ligi
 };
 const wiersze: Wiersz[] = [];
@@ -68,7 +72,7 @@ function pomiar(sezonNr: number): void {
   for (const p of SZCZEBLE) {
     const kluby = Object.values(s.kluby).filter((k) => k.poziom === p && aktywnyAI(k));
     const role = roleDlaPoziomu(p), wym = wymogiLicencyjne(p), wymR = new Set(wym.map((w) => w.rola));
-    let wRol = 0, nRol = 0, wW = 0, nW = 0, wN = 0, nN = 0, lic = 0, pens = 0, nEt = 0, rot = 0, nRot = 0, wiek = 0, nWiek = 0, ponad = 0, poza = 0, nadpl = 0;
+    let wRol = 0, nRol = 0, wW = 0, nW = 0, wN = 0, nN = 0, lic = 0, pens = 0, nEt = 0, rot = 0, nRot = 0, wiek = 0, nWiek = 0, ponad = 0, poza = 0, nadpl = 0, wsk = 0;
     const pensR: Record<string, [number, number]> = {};
     for (const k of kluby) {
       const sz = k.sztab ?? {};
@@ -82,6 +86,7 @@ function pomiar(sezonNr: number): void {
         if (o.wiek != null) { wiek += o.wiek; nWiek++; }
         if (!role.includes(r)) poza++;
         if (o.pensja > pensjaSztabu(o.poziom, p) * 1.05) nadpl++;
+        wsk += o.pensja / pensjaSztabu(o.poziom, p);
         const klucz = `${k.id}|${r}`, id = o.id ?? `${o.imie}${o.nazwisko}`; teraz.set(klucz, id);
         if (poprzednie.size) { nRot++; if (poprzednie.get(klucz) !== id) rot++; }
         if (o.poziom > sufitKlubu(p)) {
@@ -100,7 +105,7 @@ function pomiar(sezonNr: number): void {
       wakatyRol: pct(wRol, nRol), wakatyWym: pct(wW, nW), wakatyNiewym: pct(wN, nN), licencja: pct(lic, kluby.length),
       pensjaEtatu: nEt ? pens / nEt : 0, pensjaSztabu: kluby.length ? pens / kluby.length : 0,
       pensjaRoli: Object.fromEntries(Object.entries(pensR).map(([r, [a, n]]) => [r, a / n])),
-      rotacja: pct(rot, nRot), wiek: nWiek ? wiek / nWiek : 0, ponadSufit: pct(ponad, nEt), pozaRolami: kluby.length ? poza / kluby.length : 0, nadplata: pct(nadpl, nEt),
+      rotacja: pct(rot, nRot), wiek: nWiek ? wiek / nWiek : 0, ponadSufit: pct(ponad, nEt), pozaRolami: kluby.length ? poza / kluby.length : 0, nadplata: pct(nadpl, nEt), wskPensji: nEt ? wsk / nEt : 0, etaty: nEt,
     });
   }
   // seria ponad sufit: kto zszedł poniżej (albo odszedł), traci serię; przeżywalność = ilu z poprzedniego pomiaru wciąż ponad sufit
@@ -133,8 +138,8 @@ for (const p of SZCZEBLE) {
   const role = roleDlaPoziomu(p); if (!role.length) continue;
   for (const r of role) log(`${p} ${SKR[r]} | ` + wiersze.filter((w) => w.szczebel === p).map((w) => f1(w.standard[r]).padStart(20)).join(" "));
 }
-log("\nszcz | sezon | kluby | wakaty ról % | wakaty wym. % | licencja % | pensja etatu | pensja sztabu | rotacja % | wiek | ponad sufit % | poza rolami/klub | nadpłata %");
-for (const w of wiersze) log(`${w.szczebel} | s${w.sezon} | ${w.kluby} | ${f1(w.wakatyRol)} | ${f1(w.wakatyWym)} | ${f1(w.licencja)} | ${f0(w.pensjaEtatu)} | ${f0(w.pensjaSztabu)} | ${f1(w.rotacja)} | ${f1(w.wiek)} | ${f1(w.ponadSufit)} | ${f1(w.pozaRolami)} | ${f1(w.nadplata)}`);
+log("\nszcz | sezon | kluby | wakaty ról % | wakaty wym. % | licencja % | pensja etatu | pensja sztabu | rotacja % | wiek | ponad sufit % | poza rolami/klub | nadpłata % | pensja/stawka");
+for (const w of wiersze) log(`${w.szczebel} | s${w.sezon} | ${w.kluby} | ${f1(w.wakatyRol)} | ${f1(w.wakatyWym)} | ${f1(w.licencja)} | ${f0(w.pensjaEtatu)} | ${f0(w.pensjaSztabu)} | ${f1(w.rotacja)} | ${f1(w.wiek)} | ${f1(w.ponadSufit)} | ${f1(w.pozaRolami)} | ${f1(w.nadplata)} | ${f1(w.wskPensji)}`);
 
 // ——— kontrole ———
 const W = (sez: number, p: number) => wiersze.find((w) => w.sezon === sez && w.szczebel === p)!;
@@ -158,12 +163,14 @@ const W = (sez: number, p: number) => wiersze.find((w) => w.sezon === sez && w.s
 }
 {
   const zle: string[] = []; const opis: string[] = [];
-  for (const p of [1, 2, 3, 4, 5, 6, 7]) {
+  for (const p of [1, 2, 3, 4, 5]) {
     const a = W(0, p).pensjaEtatu, b = W(SEZONY, p).pensjaEtatu; if (!a) continue;
     const z = (100 * (b - a)) / a; opis.push(`${p}: ${z >= 0 ? "+" : ""}${z.toFixed(1)}%`);
     if (z > 15) zle.push(`szcz. ${p} ${Math.round(a)}→${Math.round(b)} zł (+${z.toFixed(1)}%)`);
   }
-  ok("K4 pensje etatu bez inflacji (≤ +15% przez sezony)", !zle.length, zle.length ? zle.join("; ") : opis.join(", "));
+  const maxWsk = Math.max(...wiersze.filter((w) => w.etaty).map((w) => w.wskPensji));
+  if (maxWsk > 1.1) zle.push(`pensja/stawka szczebla maks. ${maxWsk.toFixed(2)}`);
+  ok("K4 pensje bez inflacji (etat szczebli 1–5 ≤ +15%, pensja/stawka ≤ 1,10 wszędzie)", !zle.length, (zle.length ? zle.join("; ") : opis.join(", ")) + `; pensja/stawka maks. ${maxWsk.toFixed(2)}`);
 }
 {
   const ost = Math.max(...wiersze.filter((w) => w.sezon === SEZONY && w.szczebel <= 7).map((w) => w.ponadSufit));
