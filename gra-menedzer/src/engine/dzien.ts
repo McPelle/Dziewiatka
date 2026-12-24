@@ -43,7 +43,7 @@ import { godzinaMeczu } from "./zywySwiat";
 import { dateKolejki, dzienMeczuTygodnia, kalendarzGry, kalendarzSzczebla, poniedzialekTygodnia, polowaLigi } from "./kalendarz";
 import { moznaPuchar, rundaPucharu, rundaPucharuAI, terminZimowyPucharu, type PucharZima } from "./puchar";
 import { generujKonferencje } from "./sezon";
-import { przesunZaleglyGracza, zaleglyGraczaWTygodniu, type ZaleglyMecz } from "./zalegleMecze"; // [rozgrywki] 2.1.22 (d2, etap 1B)
+import { dzienRozegranegoZaleglego, przesunZaleglyGracza, zapiszDzienZaleglegoGracza, zaleglyGraczaWTygodniu, type ZaleglyMecz } from "./zalegleMecze"; // [rozgrywki] 2.1.22 (d2, etap 1B)
 import "./silnikSymulacja"; // rejestracja meczów tła modelem meczu na żywo (hak w sezon.ts)
 import { ileKolejek, kontekstTreningu, przygotujBarazeGracza, rozwojTreningowy, ustawHakKalendarzaZmianyKlubu, zagrajKolejke, rozegrajZalegle } from "./sezon";
 import { dzienWydarzenKlubu } from "./wydarzeniaKlubu";
@@ -114,14 +114,19 @@ export function planTygodnia(s: StanGry): Dzien[] {
   const euro = Array.from({ length: 7 }, (_, i) => { const d = new Date(pon); d.setDate(pon.getDate() + i); return i === mecz ? null : meczUefaDnia(s, d); });
   // [rozgrywki] 2.1.22 (d2, etap 1B): zaległy mecz ligowy klubu gracza — środa (czwartek, wtorek) przed meczem kolejki
   const zal = przerwa ? undefined : zaleglyGraczaWTygodniu(s, pon);
-  const dzienZal = zal ? ([2, 3, 1].find((i) => !euro[i] && i < mecz - 1) ?? -1) : -1;
-  const dzienPP = puchar ? ([2, 3, 1].find((i) => !euro[i] && i < mecz && i !== dzienZal) ?? -1) : -1;
+  const zalRozeg = przerwa ? -1 : dzienRozegranegoZaleglego(s, pon); // rozegrany już w tym tygodniu — dzień zostaje zajęty
+  // dzień pucharu kraju ma pierwszeństwo (runda PZPN/ZPN w swój dzień); zaległy mecz — co najmniej dzień przerwy od innych meczów
+  // (puchar, UEFA, kolejka), inaczej przesunięcie o tydzień (dalejDzien → przesunZaleglyGracza)
+  const dzienPP = puchar ? ([2, 3, 1].find((i) => !euro[i] && i < mecz && i !== zalRozeg) ?? -1) : -1;
+  const wolnyOdMeczow = (i: number) => euro.every((e, j) => !e || Math.abs(i - j) >= 2) && (dzienPP < 0 || Math.abs(i - dzienPP) >= 2);
+  const dzienZal = zal ? ([2, 3, 1].find((i) => !euro[i] && i < mecz - 1 && i !== zalRozeg && wolnyOdMeczow(i)) ?? -1) : zalRozeg;
   for (let i = 0; i < 7; i++) {
     const data = new Date(pon); data.setDate(pon.getDate() + i);
     let typ: TypDnia, tytul: string, ikona: string;
     const eu = euro[i];
     let zalDnia: ZaleglyMecz | undefined;
-    if (zal && i === dzienZal) { typ = "zalegly"; zalDnia = zal; const rywal = s.kluby[zal.dom === s.mojKlub ? zal.gosc : zal.dom]?.nazwa ?? ""; tytul = `Zaległy mecz ligowy (${zal.kolejka + 1}. kolejka) — ${zal.dom === s.mojKlub ? "u siebie" : "wyjazd"}: ${rywal}`; ikona = "⚽"; }
+    if (!zal && i === dzienZal) { typ = "zalegly"; tytul = "Zaległy mecz ligowy — rozegrany"; ikona = "⚽"; }
+    else if (zal && i === dzienZal) { typ = "zalegly"; zalDnia = zal; const rywal = s.kluby[zal.dom === s.mojKlub ? zal.gosc : zal.dom]?.nazwa ?? ""; tytul = `Zaległy mecz ligowy (${zal.kolejka + 1}. kolejka) — ${zal.dom === s.mojKlub ? "u siebie" : "wyjazd"}: ${rywal}`; ikona = "⚽"; }
     else if (eu) { typ = "europa"; tytul = `${eu.nazwa} · ${eu.etap} — ${eu.uSiebie ? "u siebie" : "wyjazd"}: ${eu.rywal} · ${eu.m.godz}`; ikona = "⭐"; }
     else if (i === mecz) { typ = "mecz"; const para = lg?.terminarz[s.kolejka]?.find(([a, b]) => a === s.mojKlub || b === s.mojKlub); tytul = `Mecz ligowy${para ? ` · godz. ${godzinaMeczu(s, para[0], s.kolejka, data).godz}` : ""}`; ikona = "⚽"; }
     else if (i > mecz) { typ = "wolne"; tytul = "Odpoczynek po meczu · mecz juniorów"; ikona = "🛌"; }
@@ -355,6 +360,7 @@ function dalejDzienRdzen(s: StanGry): boolean {
   if (d.typ === "zalegly" && d.zalegly) { // [rozgrywki] 2.1.22 (d2, etap 1B): zaległy mecz ligowy klubu gracza (szybka symulacja albo obejrzany na żywo)
     const zLive = !!s.meczLive;
     const w = rozegrajZalegle(s, d.data, undefined, d.zalegly)[0];
+    zapiszDzienZaleglegoGracza(s, d.data);
     s.meczLive = undefined;
     if (w) {
       const uS = w.dom === s.mojKlub; const moje = uS ? w.gd : w.gg, ich = uS ? w.gg : w.gd;

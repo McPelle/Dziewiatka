@@ -9,7 +9,7 @@ import type { StanGry, Liga } from "./types";
 import { dateKolejki, kalendarzSzczebla, kolejekJesieni, poniedzialekTygodnia } from "./kalendarz";
 
 export interface ZaleglyMecz { liga: string; kolejka: number; dom: string; gosc: string; data: string; powod: string; sezon: number }
-type StanZ = StanGry & { zalegle?: ZaleglyMecz[]; przelozeniaWersja?: number };
+type StanZ = StanGry & { zalegle?: ZaleglyMecz[]; przelozeniaWersja?: number; zalegleGraczaDni?: string[] };
 
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 /** Przełożenia meczów AI z terminem zastępczym — aktywne w nowej grze i od nowego sezonu starego zapisu. */
@@ -55,6 +55,12 @@ export function przesunZaleglyGracza(s: StanGry, z: ZaleglyMecz, liga: Liga | un
   if (liga && kal && iso(t) >= iso(dateKolejki(s.sezon, n, n - 1, kal))) return null; // za późno — rozegra się przed ostatnią kolejką
   z.data = iso(t);
   return `📅 Zaległy mecz ${z.kolejka + 1}. kolejki: w tym tygodniu brak wolnego terminu — organ prowadzący rozgrywki przesunął go na ${t.getDate()}.${String(t.getMonth() + 1).padStart(2, "0")}.${t.getFullYear()} (środa).`;
+}
+/** Dzień rozegranego zaległego meczu gracza — plan tygodnia trzyma go zajętym (dzień pucharu nie wraca na miniony dzień). */
+export function zapiszDzienZaleglegoGracza(s: StanGry, d: Date) { const x = s as StanZ; x.zalegleGraczaDni = [...(x.zalegleGraczaDni ?? []), iso(d)].slice(-8); }
+/** Indeks dnia (0 = poniedziałek) rozegranego zaległego meczu gracza w tygodniu od `pon` albo -1. */
+export function dzienRozegranegoZaleglego(s: StanGry, pon: Date): number {
+  const dni = (s as StanZ).zalegleGraczaDni ?? []; for (let i = 0; i < 7; i++) { const d = new Date(pon); d.setDate(pon.getDate() + i); if (dni.includes(iso(d))) return i; } return -1;
 }
 /** Zaległy mecz klubu gracza z terminem w tygodniu od poniedziałku `pon`. */
 export function zaleglyGraczaWTygodniu(s: StanGry, pon: Date): ZaleglyMecz | undefined {
