@@ -10,6 +10,7 @@ import { klimat, zastosujKlimat } from "./ds/klimat";
 import * as zapis from "./zapis";
 import { czyKarieraZawodnika } from "../engine/karieraZawodnika/wspolne";
 import { podlaczPomiar } from "./pomiarWydajnosci";
+import "../engine/hakiSilnika"; // 2.1.23: komplet modułów z hakami przed pierwszym dniem (każda droga startu)
 import "../engine/generatorSpolecznosci"; // rejestruje hak „po meczu” (wpisy kibiców w sieci) w zywySwiat.hakiPoMeczu
 import { NaglowekKariery, GoraPaska, DolPaska } from "./ds/naglowekKariery"; // nagłówek kariery — ten sam w karierze zawodnika
 
