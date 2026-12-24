@@ -5691,6 +5691,66 @@ async function sekcja100HalaSesja3() {
       const [a] = wy.map((x) => x.split("|"));
       ok(WOJ16.length === 16 && a[1] === "0" && a[2] === "0" && a[3] === "true" && a[4] === String(16 * 2 * 8) && wy[0] === wy[1],
         `III liga futsalu ZPN — miasta drużyn z własnego województwa (16 województw, najpierw miasta, potem mniejsze miejscowości z danych gry), nazwy unikalne globalnie, osobny los, stary zapis bez zmian, parytet obu światów (${opis[0]}${wy[0] === wy[1] ? "; świat zawodnika — ten sam wynik" : `; świat zawodnika: ${wy[1]}`})`); }
+    // 2.1.23 (audyt komentarza i belki FP): mecz hali i plaży w 3D tym samym kodem transmisji co 11 × 11 — komentarz duetu (Komentator, NapisyKomentarza
+    //   `wlasny`, duet z puli świata, profil futsal / plaża), minuty i gwizdki na szynę 3D jak nadajMinute, belka (wynik odsłaniany golem w 3D, zegar okresu
+    //   bez doliczonego czasu, faule akumulowane z minut silnika hali), grafiki 11 × 11 (belka strzelca i czerwonej kartki z osłabieniem, napisy końca okresu,
+    //   statystyki, składy, sędziowie, przerywnik powtórki); plaża — 3 tercje bez „połowy” i bez dogrywki 2 × 15, koniec z karnymi; silnik i losy bez zmian
+    { const MF = await import("../../src/ui/futsalPlaza/scenaMeczuFP"), LG = await import("../../src/engine/futsalPlaza/liga"), RL = await import("../../src/engine/futsalPlaza/relacja"),
+        OT = await import("../../src/engine/futsalPlaza/oprawaTV"), GT = await import("../../src/engine/futsalPlaza/grafikaTV"), TR = await import("../../src/ui/futsalPlaza/transmisjaFP"),
+        KM = await import("../../src/ui/komentarz3d/komentator");
+      const wy: string[] = []; let okW = true; const bledy: string[] = [];
+      for (const [d, kod, rok] of [["futsal", "fEkstra", 2026], ["plaza", "pEkstra", 2027]] as const) {
+        // mecz z czerwoną kartką: na plaży rozstrzygnięty karnymi, w futsalu z 6. faulem akumulowanym — szukany w terminarzu (każdy świat od kopii JSON)
+        const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; delete s.komentatorzy;
+        const L = FP.ligaFP(s, kod, rok, undefined); let kol = 0, m = LG.symulujMecz(s, L, 0, L.terminarz[0][0][0], L.terminarz[0][0][1]);
+        szuk: for (let k2 = 0; k2 < L.terminarz.length; k2++) for (const [i, j] of L.terminarz[k2]) { const x = LG.symulujMecz(s, L, k2, i, j);
+          if (d === "plaza" ? x.roz === "karne" && !!x.czerw : (x.fa?.[0][0] ?? 0) >= 6 && !!x.czerw) { m = x; kol = k2; break szuk; } }
+        L.wyniki[kol] = [m]; const mPrzed = JSON.stringify(m), relPrzed = JSON.stringify(RL.relacjaMeczu(s, L, kol, m));
+        const nazwy: [string, string] = [L.druzyny[m.a].nazwa, L.druzyny[m.b].nazwa];
+        const sc = MF.scenaMeczuFP(s, L, kol, m, { nazwa: "Obiekt", dysc: d, dl: d === "futsal" ? 40 : 36, szer: d === "futsal" ? 20 : 27, pojemnosc: 800 } as any, nazwy); const zr = sc.hala.zrodlo;
+        const mo = { dysc: d, poziom: 1, nazwa: L.nazwa, faza: "liga", etap: `${kol + 1}. KOLEJKA`, sezon: s.sezon } as const; const prof = OT.profilOprawyFP(mo), o = OT.oprawaRozgrywekFP(mo), wpisy = RL.relacjaMeczu(s, L, kol, m);
+        const t = { L, kol, m, nazwy, sklady: zr.sklady, lawka: zr.lawka, zawodnik: sc.hala.zawodnik };
+        const tr = new TR.TransmisjaFP(s, t, prof, wpisy); const K = TR.kontekstKomentarzaFP(s, t, { realizacja: o.realizacja, widzow: 480, pojemnosc: 800 }); tr.podepnij(K.kontekst);
+        const mowy: { kat: string; tekst: string }[] = []; const k = new KM.Komentator(K.kontekst, (w) => mowy.push({ kat: String(w.kat), tekst: w.tekst }));
+        const szyna: any[] = [], graf: any[] = []; tr.sluchaj((w) => graf.push(w)); let czas = 0, tOut = 0, spoiler = 0, fauleOk = true, zegarOk = true; const strz = [0, 0];
+        for (let min = 0; min < zr.dlugosc; min++) {
+          const w = zr.minuta(min); const r = tr.minuta(min, w); szyna.push(...r.szyna); tr.wyslij(r.grafiki); czas = min * 60000;
+          for (const z of r.szyna) k.przyjmij(z, czas); for (const sd of r.timeouty) { k.czasNaZadanie(sd, czas + 1); tOut++; } k.fauleAkumulowane(w.fauleAkum[0], w.fauleAkum[1], czas + 2);
+          const tb = tr.tablica(GT.tablicaTV(L, m.a, m.b, wpisy, wpisy.length)); strz[0] += w.delta.strz[0]; strz[1] += w.delta.strz[1];
+          if ((w.delta.gole[0] || w.delta.gole[1]) && tb.ga + tb.gb !== tr.przed[0] + tr.przed[1] - w.delta.gole[0] - w.delta.gole[1]) spoiler++; // wynik przed golem w 3D
+          if (d === "futsal" && JSON.stringify(tb.faule) !== JSON.stringify(w.fauleAkum)) fauleOk = false;
+          if (!/^\d+:00$/.test(tb.czas) || /\+/.test(tb.czas) || tb.okres !== `${w.okres}. ${d === "futsal" ? "połowa" : "tercja"}`) zegarOk = false;
+          for (const j of [0, 1] as const) for (let g = 0; g < w.delta.gole[j]; g++) { const z = { typ: "gol", strona: j ? "gosc" : "dom", kto: zr.sklady[j][4], karny: false, glowka: false, dystans: 8, gd: tr.przed[0], gg: tr.przed[1], min } as any; tr.wyslij([tr.gol(z)!].filter(Boolean)); k.przyjmij(z, czas + 30000); }
+          for (const kk of w.kartki) { const z = { typ: "kartka", kolor: "czerwona", kto: kk.id, strona: kk.kto ? "gosc" : "dom" } as any; tr.wyslij([tr.kartka(z)!].filter(Boolean)); k.przyjmij(z, czas + 40000); }
+          k.tik(czas + 59000);
+        }
+        const kon = tr.koniec(); szyna.push(...kon.szyna); tr.wyslij(kon.grafiki); for (const z of kon.szyna) k.przyjmij(z, czas + 61000); k.tik(czas + 90000);
+        const przerwy = szyna.filter((z) => z.typ === "minuta" && z.wazne === "przerwa").length, gwizdki = szyna.filter((z) => z.typ === "gwizdek").map((z) => z.rodzaj).join(",");
+        const napisy = graf.filter((g) => "napis" in g).map((g) => g.napis), stat = graf.filter((g) => "statystyki" in g).map((g) => g.statystyki), belki = graf.filter((g) => "g" in g).map((g) => g.g);
+        const kats = mowy.map((x) => x.kat), teksty = mowy.map((x) => x.tekst).join(" | ");
+        const plSk = TR.planszaSkladuFP(s, t, 0), plSd = TR.planszaSedziowFP(s, t);
+        const ok1 = przerwy === (d === "futsal" ? 1 : 2) && gwizdki === (d === "futsal" ? "start,przerwa,koniec" : "start,przerwa,przerwa,koniec") && !szyna.some((z) => z.typ === "minuta" && z.polowa > (d === "futsal" ? 2 : 3));
+        const ok2 = tr.wynik[0] === m.ga && tr.wynik[1] === m.gb && spoiler === 0 && fauleOk && zegarOk && prof.doliczony === "brak" && !prof.var;
+        const kar = m.roz === "karne" && m.karne ? ` · KARNE ${m.karne[0]}:${m.karne[1]}` : m.roz === "dogr" ? " · PO DOGRYWCE" : "";
+        const ok3 = JSON.stringify(napisy) === JSON.stringify(d === "futsal" ? ["PRZERWA", "KONIEC MECZU"] : ["KONIEC 1. TERCJI", "KONIEC 2. TERCJI", `KONIEC MECZU${kar}`])
+          && (prof.statystyki === "brak" ? stat.length === 0 : stat.length === (d === "futsal" ? 2 : 3) && stat.at(-1).naglowek === "STATYSTYKI MECZU" && stat.at(-1).wiersze[0].dom === String(strz[0]) && !stat.some((x: any) => x.wiersze.some((r: any) => /SPALON|POSIADANIE/.test(r.etykieta))))
+          && belki.filter((g: any) => g.typ === "gol").length === (prof.gol === "brak" ? 0 : m.ga + m.gb) && belki.filter((g: any) => g.typ === "kartka").every((g: any) => /osłabienie: 2 minuty/.test(g.powod));
+        const ok4 = K.kontekst.duet!.profil.id === d && K.kontekst.duet!.sprawozdawca.nazwisko !== K.kontekst.duet!.ekspert.nazwisko && K.kontekst.liniowi === false
+          && kats.includes("start") && (d === "futsal" ? kats.includes("przerwa") && kats.includes("drugaPolowa") && kats.filter((x) => x === "fTimeout").length === tOut && !kats.some((x) => /^pl/.test(x))
+            : kats.filter((x) => x === "plKoniecTercji").length === 2 && kats.filter((x) => x === "plTercja").length === 2 && !kats.some((x) => x === "przerwa" || x === "drugaPolowa" || x === "dogrywka" || x === "eTyp" || x === "eTypRemis") && !/połow/i.test(teksty))
+          && !kats.some((x) => /^(spalony|spalonyBezLiniowych|eVar|ePrzepis)/.test(x)) && (m.czerw && (m.czerw[0] || m.czerw[1]) ? kats.includes(d === "futsal" ? "fOslabienie" : "plOslabienie") : true);
+        const ok5 = plSk.xi.length === 5 && plSk.xi[0].br && plSk.xi.filter((z) => z.k).length === 1 && plSk.xi.every((z) => !!z.nazwisko || z.nr > 0) && !plSk.trener && !!plSd && plSd.osoby.length === 4
+          && JSON.stringify(m) === mPrzed && JSON.stringify(RL.relacjaMeczu(s, L, kol, m)) === relPrzed;
+        if (!(ok1 && ok2 && ok3 && ok4 && ok5)) bledy.push(`${d}: ${[ok1, ok2, ok3, ok4, ok5].map((x, i) => (x ? "" : `#${i + 1}`)).join("")} napisy=${napisy.join("/")} wynik ${tr.wynik.join(":")}/${m.ga}:${m.gb} kat=${[...new Set(kats)].join(",")}`);
+        okW &&= ok1 && ok2 && ok3 && ok4 && ok5;
+        wy.push(`${d} ${kol + 1}. kolejka ${m.ga}:${m.gb}${m.roz ? ` (${m.roz}${m.karne ? ` ${m.karne.join(":")}` : ""})` : ""}${m.czerw ? ", czerwona" : ""}: duet ${K.kontekst.duet!.sprawozdawca.nazwisko}/${K.kontekst.duet!.ekspert.nazwisko}, ${mowy.length} wypowiedzi, przerwy ${przerwy}, time-outy ${tOut}, napisy ${napisy.join(" / ")}`);
+      }
+      const m3 = czytaj("src/ui/futsalPlaza/Mecz3DFP.tsx"), oz = czytaj("src/ui/futsalPlaza/OprawaZdarzenFP.tsx"), nk = czytaj("src/ui/komentarz3d/NapisyKomentarza.tsx"), g3 = czytaj("src/ui/mecz3d/MeczGrany3D.tsx");
+      const okK = /<NapisyKomentarza s=\{s\} o=\{[^}]+\}\} wlasny=\{sc\.komentarz\} wlaczony=\{!powt\} \/>/.test(m3) && !/mow\([^)]*"komentator"/.test(m3) && /<OprawaZdarzenFP /.test(m3) && /nadajZdarzenie3D\(z\)/.test(m3)
+        && /<MostOprawyFP o=\{tv\.o\} prof=\{tv\.prof\} tablica=\{tb\} herb=\{herbBelki\(tb\)\} powt=\{powt\} \/>/.test(m3)
+        && ["DolnaBelkaTV", "StatystykiTVKarta", "PlanszaListySkladowTV", "PlanszaSedziowTVKarta", "NapisSytuacjiTV", "PrzerywnikPowtorki", "StingerTV"].every((x) => new RegExp(`<${x} `).test(oz))
+        && /if \(wlasny\) return uruchom\(new Komentator\(wlasny\.kontekst, wyjscie\), wlasny\.podlacz\);/.test(nk) && /duet = duetMeczuSwiata\(s, mp\)/.test(nk) && /<NapisyKomentarza s=\{o\.s\} m=\{m\}/.test(g3);
+      ok(okW && okK, `mecz 3D hali i plaży — komentarz duetu i oprawa TV wspólnym kodem 11 × 11: minuty i gwizdki z silnika hali na szynę 3D, plaża w tercjach (bez „połowy” i dogrywki 2 × 15), przerwa na żądanie i faule akumulowane z silnika hali, osłabienie po czerwonej, belka bez doliczonego czasu i bez zdradzania gola, grafiki zdarzeń, składy i sędziowie; silnik i losy bez zmian (${wy.join("; ")})${bledy.length ? ` BŁĘDY: ${bledy.join(" || ")}` : ""}${okK ? "" : " [źródła UI]"}`); }
     // 2.1.20: komplety hali i plaży jako dane i ekonomia (FE art. 32.5, 32.1 b, 10.8; umowa sprzętowa wspólnym kodem sponsorów 11 × 11)
     { const KP = await import("../../src/engine/futsalPlaza/komplety"), SZ = await import("../../src/engine/generatorSponsorow/szczebel"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
       const E = FP.ligaFP(s, "fEkstra", 2026, undefined), Z = FP.ligaFP(s, "fZPN", 2026, "mazowieckie"), B = FP.ligaFP(s, "pEkstra", 2027, undefined);
