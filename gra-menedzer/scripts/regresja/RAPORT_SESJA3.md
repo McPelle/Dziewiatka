@@ -1183,3 +1183,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** —
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## Transfer 11 × 11 ↔ hala i plaża wg VII/104 — tester (2.1.20, KONTROLA 154)
+- **Zrobione:** Test sekcji 100 (bez zmian silnika — reguły działały): przejście zawodnika z kontraktem do klubu z sekcją futsalu i z powrotem przez granicę sezonu.
+- **Źródło:** uchwała Zarządu PZPN VII/104 z 30.07.2024, art. 3–4.
+- **Model gry:** —
+- **Ryzyka:** —
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule

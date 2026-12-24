@@ -5182,6 +5182,19 @@ async function sekcja100HalaSesja3() {
         sg.push(`${przed}|${po.moze}`);
       }
       ok(sg[0] === sg[1], "H37: to samo w obu światach (1:1)"); }
+    // 2.1.20 (transfer 11 × 11 ↔ hala, uchwała PZPN VII/104, 3 sezony): zmiana klubu macierzystego wygasza zgodę (nowa zgoda w Extranecie),
+    //   klub z sekcją futsalu — gra tylko w sekcji własnego klubu (art. 3), w sezonie jeden klub drugiej dyscypliny (art. 4), nowy sezon — wolny wybór
+    { const ZG = await import("../../src/engine/futsalPlaza/zgoda"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; s.okres = { start: "2026-09-10", dzien: 0 };
+      const z: any = Object.values(s.zawodnicy).find((x: any) => x.klubId && x.wiek >= 20 && x.kontraktTyp && x.kontraktTyp !== "amator" && !ZG.sekcjaFutsalu(s, x.klubId)); const o: any = FS.osobaFP(s, z.id);
+      const E = FP.ligaFP(s, "fEkstra", 2026, undefined); o.klauzula = "zaZgoda"; o.zgody.futsal = { dysc: "futsal", status: "udzielona", klubId: z.klubId, sezon: 2026, d: 0 };
+      o.oferty = [{ id: "t1", dysc: "futsal", druzyna: E.druzyny[2].nazwa, miasto: E.druzyny[2].miasto, ligaKod: "fEkstra", ligaNazwa: E.nazwa, poziom: 1, zwrot: 100, d: 0 }]; FP.przyjmijOferteFP(s, z.id, "t1");
+      const przed = FP.uprawnienie(s, z, "futsal", E.druzyny[2].nazwa).moze;
+      const sek: any = Object.values(s.kluby).find((k: any) => ZG.sekcjaFutsalu(s, k.id) && k.id !== z.klubId); const stary = z.klubId; z.klubId = sek.id; ZG.zgodyDnia(s, z);
+      const wygasla = o.zgody.futsal?.status === "wygasla"; const u2 = FP.uprawnienie(s, z, "futsal", E.druzyny[2].nazwa); const uSek = FP.uprawnienie(s, z, "futsal", `${sek.nazwa} Futsal`);
+      z.klubId = stary; const drugi = FP.uprawnienie(s, z, "futsal", E.druzyny[5].nazwa);
+      s.okres = { start: "2027-09-10", dzien: 0 }; const nowySez = FP.uprawnienie(s, z, "futsal", E.druzyny[5].nazwa);
+      ok(przed && wygasla && !u2.moze && (u2.wlasnaSekcja || /sekcj/.test(u2.powod)) && !drugi.moze && /drugi klub|już klub/.test(drugi.powod) && !/drugi klub|już klub/.test(nowySez.powod) && !/sekcj/.test(uSek.powod.replace("sekcja futsalu własnego klubu", "")) ,
+        `transfer 11 × 11 ↔ hala (VII/104): zgoda wygasa przy zmianie klubu macierzystego; klub z sekcją — tylko własna sekcja („${u2.powod}”); drugi klub w sezonie — nie („${drugi.powod}”); nowy sezon — bez blokady`); }
     // 2.1.20 (poziom podstawowy): zarząd sekcji — cel sezonu wg rangi drużyny i stref regulaminu (zasada zarządu 11 × 11, wspólne celMiejsca)
     { const ZR = await import("../../src/engine/futsalPlaza/zarzad"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
       const cel = (L: any, naj: boolean) => { const d = L.druzyny.slice().sort((a: any, b: any) => (naj ? b.sila - a.sila : a.sila - b.sila))[0]; return ZR.celZarzaduFP(L, d.nazwa)!; };
