@@ -86,11 +86,20 @@ jest wymóg dla asystenta i trenerów juniorów.
 | S1 brak pracy na wygasłej umowie | ✓ | 10 przełomów sezonu: etaty `Klub.sztab` i personel |
 | S2 kluby AI: obsada etatów | ✓ | ≥ 100% obsady ze startu (rośnie do 136%: kluby uzupełniają role do kompletu 6) |
 | S3 pensje i wiek | ✓ | pensje > 0, etaty < 64 l. (emerytura), personel < 75 l. |
-| S4 klub gracza bierny | ✗ | etaty 6 → 3 → 1 → 0 … 1 po 10 sezonach; personel 12–26 osób |
+| S4 klub gracza bierny | ✓ (po poprawce) | przed: etaty 6 → 1; po (818b3cc77, 647a0fb6b): 6/6 przez 10 sezonów; z `--sam` wakaty zostają dla gracza (dawne zachowanie) |
 | S5 lustro etatu w personelu | ✓ | umowa i pensja zgodne co sezon |
 
 S4: w klubie gracza wygasła umowa etatu oznacza odejście (`sztab.ts: sztabNowySezon`), bo gracz ma zatrudnić następcę.
 Kluby AI przedłużają umowę w 70% przypadków, a w 30% biorą nowego specjalistę. Gracz, który nie zarządza sztabem,
 traci asystenta, trenera bramkarzy, fizjoterapeutę i innych, a w ślad za tym przychodzą kary licencyjne.
-Propozycja (jak przy akademii): gdy gracz nie prowadzi kadr sam, dyrektor sportowy (zarząd) przedłuża albo rotuje
-wygasłe etaty tą samą regułą co w klubach AI, z komunikatem. Czeka na decyzję koordynatora.
+Decyzja (24.12.2026) i wdrożenie: `StanGry.kadrySam` (brak = dyrektor, także stare zapisy).
+- Dyrektor sportowy przedłuża wygasłe etaty regułą klubów AI (70% przedłużenie, 30% nowy specjalista, emerytura → następca).
+- Umowy personelu (70%) przedłuża tak samo, a dla reszty zatrudnia następców.
+- Na przełomie sezonu obsadza wakaty po odejściach w trakcie sezonu (podkupienie, konflikt).
+- W czerwcu, 30 dni przed 30.06, gracz dostaje listę wygasających umów.
+
+## Wspólne funkcje 11 × 11 dla hali i plaży (sesja 3)
+
+Sesja 3 podpięła trening (aa2ba0100: `rozwinCel`, `fokusDotyczy`) i akademię futsalu na juniorach 11 × 11. Licencje futsalu
+(V/85 P.04: „ważna licencja” bez poziomu) zostają w `futsalPlaza/trener.ts`. Typ `Licencja` w `licencje.ts` można rozszerzyć,
+gdy futsal zacznie wymagać poziomu; wtedy `trener.ts` przepina się na `wystarcza`.
