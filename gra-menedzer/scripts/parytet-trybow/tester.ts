@@ -5291,6 +5291,12 @@ async function sekcja100HalaSesja3() {
       const L0 = Ls[Ls.length - 1]; const x = SK.kadryLigiFP(s, L0)[0][1]; delete s.zawodnicy[x]; const po = SK.kadryLigiFP(s, L0).flat();
       ok(dup === 0 && krotkie === 0 && bezBR === 0 && Ls.length === 24 && !po.includes(x) && po.every((id: string) => !!s.zawodnicy[id]),
         `pełna piramida futsalu naraz (${Ls.length} lig, ${n} drużyn, w tym III liga ZPN ${zpn.length + 1} regionów): duplikaty ${dup}, kadry poniżej ${SK.KADRA_FP} osób ${krotkie}, bez bramkarza ${bezBR}; kadra bez osoby usuniętej ze świata`); }
+    // 2.1.23 (d): udział osoby liczony po kluczu ligi — ta sama nazwa drużyny w Ekstraklasie i 1 Lidze plażowej nie daje osoby w obu kadrach
+    { const SK = await import("../../src/engine/futsalPlaza/skladyFP"); const FS = await import("../../src/engine/futsalPlaza/stan"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
+      const E = FP.ligaFP(s, "pEkstra", s.sezon + 1, undefined), I = FP.ligaFP(s, "pI", s.sezon + 1, undefined); I.druzyny[0] = { ...I.druzyny[0], nazwa: E.druzyny[0].nazwa, miasto: E.druzyny[0].miasto };
+      const id = (Object.values(s.zawodnicy) as any[]).find((z) => z.klubId && z.wiek >= 20 && z.wiek <= 30 && z.poz !== "BR")!.id; (FS.osobaFP(s, id).udzial as any).plaza = { dysc: "plaza", druzyna: E.druzyny[0].nazwa, ligaKey: I.key };
+      const kE = SK.kadryLigiFP(s, E).flat(), kI = SK.kadryLigiFP(s, I)[0];
+      ok(!kE.includes(id) && kI.includes(id), `udział w hali i na plaży po kluczu ligi: osoba drużyny „${E.druzyny[0].nazwa}” 1 Ligi tylko w jej kadrze (nie w drużynie o tej samej nazwie w Ekstraklasie)`); }
     // 2.1.20 (asystent AUTO meczu FP, ta sama funkcja dla gracza i AI): najlepsza piątka, zmiany hokejowe blokami, lotny bramkarz w końcówce
     { const AS = await import("../../src/engine/futsalPlaza/asystentFP"), SK = await import("../../src/engine/futsalPlaza/skladyFP"), MF = await import("../../src/engine/futsalPlaza/minutaFP"), LG = await import("../../src/engine/futsalPlaza/liga");
       const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; const L = FP.ligaFP(s, "fEkstra", 2026, undefined); const sk = SK.skladMeczowyFP(s, L, 0);

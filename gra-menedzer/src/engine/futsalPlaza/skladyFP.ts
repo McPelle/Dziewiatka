@@ -33,10 +33,10 @@ export const KADRA_FP = 12;
 export function kadryLigiFP(s: StanGry, L: LigaFP): string[][] {
   let m = CACHE.get(s.zawodnicy); if (!m) { m = new Map(); CACHE.set(s.zawodnicy, m); }
   const d = L.dysc as Dyscyplina; const uzyte = new Set<string>();
-  const osoby = Object.entries(odczytFP(s)?.osoby ?? {}) as [string, { udzial?: Partial<Record<Dyscyplina, { druzyna?: string }>> }][];
+  const osoby = Object.entries(odczytFP(s)?.osoby ?? {}) as [string, { udzial?: Partial<Record<Dyscyplina, { druzyna?: string; ligaKey?: string }>> }][];
   // 2.1.23 (d, sonda 10 sezonów): pamięć kadr ważna, dopóki nie zmienią się udziały osób w dyscyplinie (dołączenie, przejście, koniec) —
   // wcześniej kadra policzona przed dołączeniem osoby zostawała bez niej do końca sesji, a osoba mogła stać też w kadrze innej ligi
-  const sig = osoby.flatMap(([id, o]) => (o.udzial?.[d]?.druzyna ? [`${id}:${o.udzial[d]!.druzyna}`] : [])).join(",");
+  const sig = osoby.flatMap(([id, o]) => (o.udzial?.[d]?.druzyna ? [`${id}:${o.udzial[d]!.ligaKey ?? ""}:${o.udzial[d]!.druzyna}`] : [])).join(",");
   // … i dopóki wszystkie osoby kadry są w świecie (sonda: kadra z pamięci z osobą usuniętą ze świata po przełomie sezonu)
   const kl = `${L.key}|${L.sezon ?? s.sezon}`; const jest = m.get(kl); if (jest && jest.sig === sig && jest.k.every((k) => k.every((id) => !!s.zawodnicy[id]))) return jest.k;
   const wojMiasta = new Map<string, string | undefined>(); for (const k of Object.values(s.kluby)) if (k.miasto && !wojMiasta.has(k.miasto)) wojMiasta.set(k.miasto, k.woj);
@@ -46,7 +46,10 @@ export function kadryLigiFP(s: StanGry, L: LigaFP): string[][] {
   // województwa (klucz „PL”, starsze zapisy) — każdy zawodnik z ligą preferowaną w III lidze ZPN
   const wSchemacie = ["fEkstra", "fI", "fII", "fZPN", "pEkstra", "pI"].includes(L.kod), zpnPL = L.kod === "fZPN" && mojaPref === `fZPN|${normWoj("PL")}`;
   const pasuje = (id: string) => { if (!wSchemacie) return true; const p = ligaPreferowana(s, id, d); return p === mojaPref || (zpnPL && !!p?.startsWith("fZPN|")); };
-  const zajeci = new Set(osoby.filter(([, o]) => !!o.udzial?.[d]?.druzyna && !L.druzyny.some((x) => x.nazwa === o.udzial![d]!.druzyna)).map(([id]) => id));
+  // 2.1.23 (d): udział w tej lidze — po kluczu ligi udziału (sonda 10 sezonów: ta sama nazwa drużyny w Ekstraklasie i 1 Lidze plażowej dawała
+  // osobę w kadrach obu lig); udziały bez klucza (stare zapisy) — po nazwie drużyny jak dawniej
+  const wTej = (u?: { druzyna?: string; ligaKey?: string }) => !!u?.druzyna && (u.ligaKey ? u.ligaKey === L.key : L.druzyny.some((x) => x.nazwa === u.druzyna));
+  const zajeci = new Set(osoby.filter(([, o]) => !!o.udzial?.[d]?.druzyna && !wTej(o.udzial[d])).map(([id]) => id));
   // 2.1.23 (d): ligi piramidy tej dyscypliny i sezonu istniejące naraz (stanFP.ligi) — osoby z ich policzonych kadr są zajęte (uzupełnienia
   // z innych pul — I/II liga z III ligi ZPN, ZPN „PL”, rezerwa niżej — nie dają już tej samej osoby w dwóch ligach), a ich ligi preferowane
   // są w rezerwie ostatniej kolejności (najpierw osoby, których liga preferowana w świecie nie powstała)
@@ -60,7 +63,7 @@ export function kadryLigiFP(s: StanGry, L: LigaFP): string[][] {
   const out = L.druzyny.map((dr, i) => {
     const kadra: string[] = []; const numery = new Set<number>();
     const dodaj = (id: string) => { const z = s.zawodnicy[id]; if (!z || uzyte.has(id) || kadra.length >= KADRA_FP) return; const nr = z.numer ?? 0; if (nr && numery.has(nr)) return; uzyte.add(id); kadra.push(id); if (nr) numery.add(nr); };
-    for (const [id, o] of osoby) if (o.udzial?.[d]?.druzyna === dr.nazwa && (s.zawodnicy[id]?.wiek ?? 0) >= 18) dodaj(id);
+    for (const [id, o] of osoby) if (o.udzial?.[d]?.druzyna === dr.nazwa && wTej(o.udzial[d]) && (s.zawodnicy[id]?.wiek ?? 0) >= 18) dodaj(id);
     const woj = wojMiasta.get(dr.miasto);
     for (const krok of [(k: { miasto: string }) => k.miasto === dr.miasto, (k: { woj?: string }) => !!woj && k.woj === woj, () => true]) {
       if (kadra.length >= KADRA_FP) break;
@@ -87,7 +90,9 @@ export function kadryLigiFP(s: StanGry, L: LigaFP): string[][] {
       const kand = Object.values(s.kluby).flatMap((k) => { const r = cala || wr.has(normWoj(wojKlubu(k) ?? k.woj)) ? 0 : 1; return doroslyZ(k).map((id) => ({ id, r })); })
         .filter((x) => !zajeci.has(x.id)).map((x) => ({ ...x, p: istnieja.has(ligaPreferowana(s, x.id, d) ?? "") ? 1 : 0, h: h32(`${kk}|${dr.nazwa}|rez|${x.id}`) }))
         .sort((a, b) => a.p - b.p || a.r - b.r || a.h - b.h).map((x) => x.id);
-      const br = kand.find((id) => s.zawodnicy[id].poz === "BR"); if (br && bezBR()) { if (kadra.length >= KADRA_FP) { const x = kadra.pop()!; uzyte.delete(x); numery.delete(s.zawodnicy[x].numer ?? 0); } dodaj(br); }
+      // bramkarz z numerem wolnym w drużynie (dodaj pomija powtórzony numer — wcześniej pełna kadra traciła osobę i zostawała bez bramkarza)
+      if (bezBR()) { if (kadra.length >= KADRA_FP) { const x = kadra.pop()!; uzyte.delete(x); numery.delete(s.zawodnicy[x].numer ?? 0); }
+        for (const id of kand) { if (!bezBR()) break; if (s.zawodnicy[id].poz === "BR") dodaj(id); } }
       for (const id of kand) { if (kadra.length >= KADRA_FP) break; if (s.zawodnicy[id].poz !== "BR") dodaj(id); }
     }
     const b = kadra.findIndex((x) => s.zawodnicy[x].poz === "BR"); if (b > 0) kadra.unshift(...kadra.splice(b, 1));
