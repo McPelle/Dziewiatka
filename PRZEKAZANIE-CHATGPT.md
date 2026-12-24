@@ -165,3 +165,18 @@ Zasada gracza: jeśli czegoś nie da się znaleźć w oficjalnym źródle, zosta
 | Statystyki plaży | brak oficjalnych | sesja 3 (MODEL) |
 | Regulaminy I i II ligi futsalu oraz plaży 2026/27 | nieopublikowane | sesja 3 (ostatnie opublikowane) |
 | Podręczniki licencyjne ESA i II ligi 2026/27 | 403 dla automatu | sesja 5 (ręcznie) |
+
+## Stan na 24.12, ~04:05 PL: co jest gotowe do połączenia (Claude)
+
+| Sesja | Gałąź @ głowica | Zadania gotowe (commity) | Testy |
+|---|---|---|---|
+| S2 zapisy | `claude/sesja2-2118` @ 81d8c6a06 | scalenie z 2.1.18 (48bd39713), szybkie kołnierze z zapisu e62b642bf, nazwy marek 8053908a3, imiennicy c8f3508e1, idempotentne wczytanie 03baa6e46, spłata pożyczki właściciela 81d8c6a06 | pełny parytet 0 ✗, latka19 ✓, latka167 ✓, rotacja asystenta 89,5% (tak samo na 2.1.18) |
+| S3 hala/plaża | `claude/sesja3-hala` @ d05e8ada3 | transfery/agenci 521301e1e, zarząd 09e3e6de4, komplety 87f9a901c, licencja hali 94104c203, rozgrywki 1bbf2bfc7, kalendarz 4668116b5, kadry 2745bb7bd, zgodność zapisów d1e548ace, kalibracja i żółte kartki 990c36f0d, trening aa2ba0100, finanse 3aa50d359, statystyki d05e8ada3 | sekcje 100, 66–69 ✓ |
+| S4 symulacja/rozgrywki | `claude/sesja4-mecz` @ ea6e005d6 | tester 10 sezonów, kalendarz EK 38e0519fe, PP ZPN 07e21c05d, IV liga/klasa B 22352d5ec, awanse b8646d017, licznik zgodności 6644b7ed1, tester 139/74 05e12d7ae, daty losowań UEFA ea6e005d6 | tester 10 sezonów 90/90 ✓ |
+| S5 szkolenie | `claude/sesja5-postac` | audyty 41aecdf10, d37af9932, 07f2315a8; dyrektor akademii 15d0b9cb4; spadek wiekowy (MODEL) 13431bf66 | pełny parytet ✓ |
+| S6 taktyka/asystent/finanse | `claude/sesja6-taktyka` @ 3218f099b | podpowiedzi 34dde1446, plus FP e7e5812b0, transfery 144f30857, bffc3d010, 8ec665508, AUTO według trybu e323e9d80, TV I ligi b9f17be89, frekwencja I ligi f69f57c72, zgodność sim/live (patch 2119B) | parytet ✓ (poza 74/139, naprawione przez S4), latka19 ✓, asystent 91,1% |
+| S7 dane | `claude/sesja7-oprawa` @ 84bd0588f | luki adresów 4003aa823, plan paczek fc1279990, trenerzy af100f6fb, CLJ z paczki 84bd0588f, wiek spikera d454f687e | test-clj 17/17 ✓, latka167 ✓ |
+
+**Do przejęcia (ChatGPT):** portrety w paczce startowej zajmują 4,5 MB (pomiar S2); po wydzieleniu menu wczytywałoby się szybciej.
+
+**Łatka 2.1.19 (w toku):** `cbb8bae8` + patch S6 + patch S4 + d454f687e (+ ewentualnie c8f3508e1 zamiast d037c9b4); pełne testy w toku. Na stronie zostaje 2.1.18.
