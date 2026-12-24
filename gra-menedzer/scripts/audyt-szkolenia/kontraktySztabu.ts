@@ -4,7 +4,8 @@
 //  S1 po przełomie sezonu nikt nie pracuje na wygasłej umowie (Klub.sztab: kontraktDo < sezon; personel: umowaDo < sezon).
 //  S2 kluby AI: etaty sztabu nie pustoszeją (przedłużenia i rotacje) — średnio ≥ 90% obsady ze startu.
 //  S3 pensje > 0, wiek pracownika etatowego < 64 (emerytura), personel < 75.
-//  S4 klub gracza bierny: etaty Klub.sztab i personel — zmiana obsady przez 10 sezonów (ile wakatów zostaje bez decyzji gracza).
+//  S4 klub gracza bierny: dyrektor sportowy przedłuża/rotuje (reguła AI) — etaty ≥ 90% obsady ze startu; z --sam (gracz
+//     prowadzi kadry sam) wygasłe etaty zostają wakatami dla gracza (dawne zachowanie).
 //  S5 spójność: etat z Klub.sztab ma lustro w personelu (rdzen) z tą samą datą końca umowy i pensją.
 import { ustawZiarno } from "../testy-gry/srodowisko";
 import { SCIEZKI } from "../../src/data/sciezki";
@@ -23,6 +24,7 @@ const ok = (k: string, w: boolean, opis: string) => { wyn.push(w); log(`${w ? "�
 ustawZiarno(ZIARNO);
 const s: StanGry = nowaGra("Audyt kontraktów sztabu", SCIEZKI.find((x) => x.id === "krakow-i")!);
 const liga = s.ligi[POZIOM - 1]; rozpocznijKariere(s, [...liga.kluby].sort()[ZIARNO % liga.kluby.length]);
+const SAM = process.argv.includes("--sam"); if (SAM) s.kadrySam = true; // --sam: gracz prowadzi kadry sam (bez dyrektora sportowego)
 const etatyAI = () => { let n = 0; for (const k of Object.values(s.kluby)) if (k.id !== s.mojKlub && k.sztab) n += Object.values(k.sztab).filter(Boolean).length; return n; };
 const ai0 = etatyAI(), moj0 = Object.values(s.kluby[s.mojKlub].sztab ?? {}).filter(Boolean).length, per0 = personelOdczyt(s)?.osoby.length ?? 0;
 const zleS1: string[] = [], zleS3: string[] = [], zleS5: string[] = []; const przebieg: string[] = []; let aiMin = 1;
@@ -52,6 +54,6 @@ ok("S1 brak pracy na wygasłej umowie", !zleS1.length, zleS1.length ? `${zleS1.l
 ok("S2 kluby AI: obsada etatów trzyma się (≥ 90%)", aiMin >= 0.9, `minimum ${Math.round(aiMin * 100)}% obsady ze startu`);
 ok("S3 pensje i wiek", !zleS3.length, zleS3.length ? `${zleS3.length}: ${zleS3.slice(0, 4).join(", ")}` : "pensje > 0, etaty < 64 l., personel < 75 l.");
 const koniec = Object.values(s.kluby[s.mojKlub].sztab ?? {}).filter(Boolean).length;
-ok("S4 klub gracza bierny: etaty bez decyzji gracza", koniec >= Math.ceil(moj0 * 0.5), `${moj0} → ${koniec} etatów, personel ${per0} → ${personelOdczyt(s)?.osoby.length ?? 0} (wakatów bez decyzji gracza: ${Math.max(0, moj0 - koniec)})`);
+ok(SAM ? "S4 gracz prowadzi kadry sam: wakaty zostają dla gracza" : "S4 klub gracza bierny: dyrektor sportowy utrzymuje etaty (≥ 90%)", SAM ? koniec < moj0 : koniec >= Math.ceil(moj0 * 0.9), `${moj0} → ${koniec} etatów, personel ${per0} → ${personelOdczyt(s)?.osoby.length ?? 0} (wakatów bez decyzji gracza: ${Math.max(0, moj0 - koniec)})`);
 ok("S5 lustro etatu w personelu (umowa, pensja)", !zleS5.length, zleS5.length ? `${zleS5.length}: ${zleS5.slice(0, 4).join("; ")}` : "zgodne co sezon");
 log(wyn.every(Boolean) ? "OK — audyt kontraktów sztabu" : `BŁĘDY: ${wyn.filter((x) => !x).length}`);

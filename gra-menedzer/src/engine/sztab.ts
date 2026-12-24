@@ -237,8 +237,18 @@ export function sztabNowySezon(s: StanGry): void {
       if (p.lata != null) p.lata++;
       const wygasl = p.kontraktTyp !== "amator" && p.kontraktDo != null && p.kontraktDo < s.sezon;
       const emerytura = (p.wiek ?? 0) >= 64;
+      if (klub.id === s.mojKlub && !s.karieraZawodnika && !s.kadrySam && (wygasl || emerytura)) {
+        // 2.1.20 [sztab]: gracz nie prowadzi kadr sam — dyrektor sportowy stosuje regułę klubów AI (niżej): przedłużenie albo rotacja
+        const nowy = emerytura || szansa(0.3);
+        if (nowy) { if (!emerytura) oddajNaRynek(s, p, false); sz[rola] = nowyPracownik(s, rola, klub.poziom); }
+        else { p.kontraktDo = koniecUmowy(s, dlugoscKontraktu(klub.poziom)); p.kontraktTyp = kontraktTyp(klub.poziom); }
+        wiad(s, nowy
+          ? `🗂 Dyrektor sportowy: ${imieINazwisko(p)} (${NAZWA_ROLI[rola]}) ${emerytura ? "kończy karierę" : "odchodzi po wygaśnięciu umowy"} — następca: ${imieINazwisko(sz[rola]!)}. (Kadry możesz prowadzić sam: Sztab.)`
+          : `🗂 Dyrektor sportowy przedłużył umowę: ${imieINazwisko(p)} (${NAZWA_ROLI[rola]}) do ${p.kontraktDo}/${String((p.kontraktDo! + 1) % 100).padStart(2, "0")}.`);
+        continue;
+      }
       if (klub.id === s.mojKlub && !s.karieraZawodnika) { // P5: w karierze zawodnika o sztabie decyduje klub (jak każdy klub AI)
-        // Klub gracza: wygasła umowa bez przedłużenia = specjalista odchodzi (wraca na rynek). Gracz zatrudnia nowego.
+        // Klub gracza (kadry prowadzi sam): wygasła umowa bez przedłużenia = specjalista odchodzi (wraca na rynek). Gracz zatrudnia nowego.
         if (wygasl || emerytura) {
           const powod = emerytura ? "zakończył karierę" : "wygasł kontrakt — bez przedłużenia odszedł";
           if (!emerytura) oddajNaRynek(s, p, false); // SIL-073: emeryt nie wraca na rynek specjalistów

@@ -659,6 +659,9 @@ export interface StanGry {
   trenerLicencjaOd?: number; // sezon uzyskania / ostatniego przedłużenia licencji trenerskiej
   trenerDyplomy?: Partial<Record<"C" | "B" | "A" | "PRO", number>>; // P111 (2.1.18): sezon dyplomu każdej licencji (odstęp między kursami; stare zapisy bez pola)
   trenerStaz?: { centralny: number; doIII: number };
+  /** 2.1.20 [sztab]: true — gracz prowadzi kadry sam (wygasłe etaty i umowy personelu odchodzą, zatrudnia następców);
+   *  brak/false (także stare zapisy) — dyrektor sportowy przedłuża albo rotuje wygasłe umowy regułą klubów AI */
+  kadrySam?: boolean;
   brakLicencji?: { od: number; wym: string; info?: boolean }; // P112 (2.1.18): od kiedy (licznikDni) trener I ligi nie ma wymaganej licencji — termin P.21 // P111: staż zawodniczy byłego piłkarza (skróty kursów PZPN — uchwała V/75 § 17–20, § 30)
   trenerDoszkalanie?: { sezon: number; kolejka: number; h: number; forma?: string }[]; // szkolenia uzupełniające w cyklu licencji: h = punkty (15 pkt → przedłużenie; Konwencja Trenerska PZPN 2025, art. 42 i zał. 4); wpisy bez `forma` — dawne konferencje (5)
   trenerZdjecie?: string; // wgrane zdjęcie trenera (data URI) — lokalnie
