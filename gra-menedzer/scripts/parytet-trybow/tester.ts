@@ -5633,8 +5633,11 @@ async function sekcja100HalaSesja3() {
     // 2.1.23 (rejestr spikerów FP): spiker hali i plaży we wspólnym rejestrze spikerów s.spikerzy.profile (jak 11 × 11) — narodziny przy pierwszej
     // obsadzie obiektu (pierwszy mecz u siebie w silniku hali, każdy tryb), imię bez osoby świata (zajetaWSwiecie / zajmijWSwiecie, źródło osób
     // indeksu), charakter i głos różne od innych spikerów; stary zapis bez profilu — ten sam spiker (imię, głos), profil tylko dopisany
-    { const SPK = await import("../../src/engine/spiker"), IX = await import("../../src/engine/osobyGenerowane/indeks");
-      const przygotuj = () => { const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; delete s.spikerzy; s.okres = { start: "2026-08-20", dzien: 0 };
+    { const SPK = await import("../../src/engine/spiker"), IX = await import("../../src/engine/osobyGenerowane/indeks"), LSW = await import("../../src/engine/ludzieSwiata");
+      // świat z tysiącami osób (ludzie świata obsadzeni przy klubach trzech najwyższych lig) — test nie zależy od tego, co policzyły
+      // wcześniejsze sekcje: wąska pula imion spikera się wyczerpuje, nowy spiker i tak nie może dostać imienia kogoś ze świata
+      const gesty = (s: any) => { const m0 = s.mojKlub; for (const Lg of s.ligi.slice(0, 3)) for (const k of Lg.kluby) { s.mojKlub = k; LSW.zapewnijLudziSwiata(s); } s.mojKlub = m0; IX.odswiezIndeks(s); };
+      const przygotuj = () => { const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; delete s.spikerzy; gesty(s); s.okres = { start: "2026-08-20", dzien: 0 };
         const E = FP.ligaFP(s, "fEkstra", 2026, undefined); const z: any = Object.values(s.zawodnicy).find((x: any) => x.klubId && x.wiek >= 20 && FP.uprawnienie(s, x, "futsal", E.druzyny[2].nazwa).moze); s.mojKlub = z.klubId;
         const o: any = FS.osobaFP(s, z.id); o.oferty = [{ id: "t1", dysc: "futsal", druzyna: E.druzyny[2].nazwa, miasto: E.druzyny[2].miasto, ligaKod: "fEkstra", ligaNazwa: E.nazwa, poziom: 1, zwrot: 100, d: 0 }]; FP.przyjmijOferteFP(s, z.id, "t1");
         return { s, L: FS.stanFP(s).ligi[o.udzial.futsal.ligaKey] as any }; };
@@ -5652,12 +5655,15 @@ async function sekcja100HalaSesja3() {
         && `${spH.imie} ${spH.nazwisko}` !== `${leg.imie} ${leg.nazwisko}` && PA.every(([, x]) => !wSwiecie(A.s, x.imie, x.nazwisko)) && new Set(nazwyA).size === nazwyA.length
         && PA.every(([k, x], i) => PA.every(([k2, y], j) => i === j || SPK.odlegloscCech(x.cechy, y.cechy) >= SPK.ODLEGLOSC_CHARAKTERU) && !!k)
         && IX.zajetaWSwiecie(A.s, spH.imie, spH.nazwisko) && (IX.odswiezIndeks(A.s), PA.every(([, x]) => IX.zajetaWSwiecie(A.s, x.imie, x.nazwisko))) && A.s.spikerzy.fpDopisane === true;
+      // dwie kariery po sobie (bez przeładowania): ta sama nowa gra daje tych samych spikerów (imię nie zależy od tego, co liczono wcześniej)
+      const A2 = przygotuj(); { const w2: any = Object.values(A2.s.zawodnicy).find((x: any) => !x.realny && x.klubId !== A2.s.mojKlub); w2.imie = leg.imie; w2.nazwisko = leg.nazwisko; IX.odswiezIndeks(A2.s); }
+      A2.s.okres = { start: A2.L.terminy[0], dzien: 0 }; FP.futsalPlazaDnia(A2.s); const okA2 = JSON.stringify(fpP(A2.s).map(([k, x]) => [k, x.imie, x.nazwisko, x.cechy])) === JSON.stringify(PA.map(([k, x]) => [k, x.imie, x.nazwisko, x.cechy]));
       // stary zapis: mecze u siebie rozegrane bez rejestru → spiker zostaje ten sam (imię, nazwisko, głos, charakter), profil dopisany przy następnym dniu
       const B = przygotuj(); B.s.okres = { start: B.L.terminy[0], dzien: 0 }; FP.futsalPlazaDnia(B.s); delete B.s.spikerzy;
       const stare = [...new Set(B.L.wyniki.flatMap((wk: any, k: number) => (wk ? B.L.terminarz[k].map(([a]: number[]) => a) : [])))] as number[], przed = stare.map((a) => os(sp(B.s, B.L, a)));
       B.s.okres = { start: B.L.terminy[1], dzien: 0 }; FP.futsalPlazaDnia(B.s); const po = stare.map((a) => os(sp(B.s, B.L, a)));
       const okB = stare.length > 0 && przed.join() === po.join() && stare.every((a) => B.s.spikerzy.profile[`fp:futsal|${B.L.druzyny[a].nazwa}`]?.n === 0);
-      ok(okA && okB, `rejestr spikerów hali i plaży (s.spikerzy.profile, jak 11 × 11): ${PA.length} spikerów po 1. obsadzie obiektów, imiennik zawodnika ominięty (${leg.imie} ${leg.nazwisko} → ${spH.imie} ${spH.nazwisko}), imiona w indeksie świata, charaktery różne; stary zapis — ${stare.length} spikerów bez zmian (imię, głos), profil dopisany`); }
+      ok(okA && okA2 && okB, `rejestr spikerów hali i plaży (świat gęsty, dwie kariery po sobie — ci sami spikerzy; s.spikerzy.profile, jak 11 × 11): ${PA.length} spikerów po 1. obsadzie obiektów, imiennik zawodnika ominięty (${leg.imie} ${leg.nazwisko} → ${spH.imie} ${spH.nazwisko}), imiona w indeksie świata, charaktery różne; stary zapis — ${stare.length} spikerów bez zmian (imię, głos), profil dopisany`); }
     // 2.1.23 (miasta ZPN): III liga futsalu (fZPN) — drużyny tylko z miejscowości własnego województwa (najpierw miasta MIASTA[woj], potem mniejsze
     //   miejscowości z danych gry), osobny los „miastaZPN2”, nazwy unikalne względem klubów 11 × 11 i lig hali i plaży; próg — sezony utworzone po zmianie
     //   (nowa gra: bieżący sezon, stary zapis z ligami: następny), ligi starego zapisu bez zmian nazw; ten sam wynik w obu światach
