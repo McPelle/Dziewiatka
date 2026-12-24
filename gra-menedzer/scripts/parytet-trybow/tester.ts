@@ -4375,6 +4375,11 @@ async function sekcja100HalaSesja3() {
       const [i, j] = L.terminarz[0][0]; const m = LG.symulujMecz(s, L, 0, i, j); const mi = MF.minutaFP(s, L, 0, m, 37, [sk.piatka, sk.piatka], [sk.lawka, sk.lawka]);
       ok(okP && okR && okL && Array.isArray(mi.lotny) && mi.naBoisku?.length === 2 && /piatkaAuto\(s, k, L\.dysc/.test(czytaj("src/engine/futsalPlaza/skladyFP.ts")),
         "asystent AUTO hali: bramkarz + 4 najlepszych z pola, zmiany hokejowe blokami (cykl 7 min), lotny bramkarz przy stracie 1–2 goli w ostatnich 5 min (futsal) — ta sama funkcja dla obu drużyn"); }
+    // 2.1.20: prawdziwe hale Futsal Ekstraklasy 2026/27 (data/haleFutsalu, sesja 7) w obiektach drużyn — nazwa, adres, pojemność ze źródła
+    { const HF = await import("../../src/data/haleFutsalu"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; const L = FP.ligaFP(s, "fEkstra", 2026, undefined);
+      const ob = L.druzyny.map((d: any) => FP.obiektDruzyny(s, d.nazwa, d.miasto, "futsal", 1) as any); const bo = ob[L.druzyny.findIndex((d: any) => d.nazwa === "BSF ABJ Bochnia")];
+      const realne = ob.filter((o: any, i: number) => HF.HALE_FUTSAL_EKSTRAKLASY_2026.some((h) => h.klub === L.druzyny[i].nazwa && h.hala === o.nazwa)).length;
+      ok(realne === HF.HALE_FUTSAL_EKSTRAKLASY_2026.length && bo?.pojemnosc === 698 && /Poniatowskiego/.test(bo?.adres ?? ""), `obiekty FE 2026/27: ${realne} prawdziwych hal (nazwa, adres, pojemność ze źródła; TEXOM Przemyśl — luka, hala z modelu)`); }
     // 2.1.20: komplety hali i plaży jako dane i ekonomia (FE art. 32.5, 32.1 b, 10.8; umowa sprzętowa wspólnym kodem sponsorów 11 × 11)
     { const KP = await import("../../src/engine/futsalPlaza/komplety"), SZ = await import("../../src/engine/generatorSponsorow/szczebel"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
       const E = FP.ligaFP(s, "fEkstra", 2026, undefined), Z = FP.ligaFP(s, "fZPN", 2026, "mazowieckie"), B = FP.ligaFP(s, "pEkstra", 2027, undefined);

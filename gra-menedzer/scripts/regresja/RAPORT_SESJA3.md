@@ -1143,3 +1143,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** Uwaga koordynatora sprzed: IV liga — „meczów ligowych +0” po przejściu sezonu (narzędzie, obszar 11 × 11 — przekazane sesji 4).
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## Prawdziwe hale Futsal Ekstraklasy 2026/27 w obiektach drużyn (2.1.20, KONTROLA 149)
+- **Zrobione:** obiektDruzyny: 15/16 klubów FE z prawdziwą halą (nazwa, adres, pojemność ze źródła; Bochnia 698, Olsztyn 500, Pniewy 420, Kazimierza Wielka 402, Bielsko-Biała 500); TEXOM Przemyśl — luka; Piast — pojemność z modelu (źródło nie mówi, która część areny). Losowania obiektu bez zmian. Plik danych 1:1 z 21e351616 (6be5fac05).
+- **Źródło:** data/haleFutsalu.ts (sesja 7) — strony klubów, operatorów hal, futsalekstraklasa.pl.
+- **Model gry:** wymiary boiska, wynajem, pojemność bez źródła.
+- **Ryzyka:** Pojemność hal z źródłem zmienia frekwencję i bilety tych drużyn.
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
