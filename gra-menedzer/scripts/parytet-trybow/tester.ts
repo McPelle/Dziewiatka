@@ -8980,10 +8980,55 @@ async function sekcja265KontynuujPonizejSekundy() {
     ok(/plik nie jest w paczce startowej/.test(w), `${f} poza paczką startową${/plik nie jest/.test(w) ? "" : `: ${w.split("\n").slice(1).join(" ").slice(0, 200)}`}`);
   }
   const mb = Number(/Źródła w paczce startowej: \d+ plików, ([\d.]+) MB/.exec(graf(["--top", "1"]))?.[1] ?? NaN);
-  ok(mb > 5 && mb <= 22, `paczka startowa: ${mb} MB źródeł (próg 22 MB; przed poprawką 44,9 MB)`);
+  ok(mb > 1 && mb <= 6, `paczka startowa: ${mb} MB źródeł (próg 6 MB; przed 2.1.22 (c) 44,9 MB, przed (d) 18 MB — silnik gry w paczce)`);
   // 3. menu: wizytówka „Kontynuuj karierę” z localStorage dz_meta od razu (zapis z IndexedDB wczytuje się w tle)
-  ok(/meta=\{laduje \? metaMenu\(\) : null\}/.test(app) && /export function metaMenu\(\): MetaMenu \| null \{ try \{ return JSON\.parse\(window\.localStorage\.getItem\("dz_meta"\)/.test(czytaj("src/ui/zapis.ts")),
+  ok(/meta=\{laduje \? metaMenu\(\) : null\}/.test(app) && /export function metaMenu\(\): MetaMenu \| null \{ try \{ return JSON\.parse\(window\.localStorage\.getItem\("dz_meta"\)/.test(czytaj("src/ui/zapisMenu.ts")),
     "menu: „Kontynuuj karierę” z dz_meta (localStorage) bez czekania na wczytanie zapisu");
+  // 3a. 2.1.22 (d): silnik gry poza paczką startową i poza ścieżką do menu. Menu bierze z zapisu tylko lekką część
+  //     (ui/zapisMenu.ts: wizytówki dz_meta, czy jest zapis); ciężka (ui/zapis.ts: przygotuj, migracje, zapisZTekstu, wczytaj)
+  //     razem z silnikiem (ui/silnikGry.ts) — import() po pokazaniu menu, po kliknięciu albo przy wznowieniu.
+  const zm = czytaj("src/ui/zapisMenu.ts"), sg = czytaj("src/ui/silnikGry.ts"), mg = czytaj("src/ui/MenuGlowne.tsx"), zp = czytaj("src/ui/zapis.ts");
+  const statyczne = (t: string) => [...t.replace(/\/\/[^\n]*/g, "").matchAll(/^(?:import|export)\s+(?!type\b)[^;]*?from\s+"([^"]+)"|^import\s+"([^"]+)"/gm)].map((m) => m[1] ?? m[2]);
+  ok(!statyczne(zm).some((s) => /\/engine\/|^\.\/zapis$|silnikGry/.test(s)) && /import\("\.\/silnikGry"\)/.test(zm),
+    `ui/zapisMenu.ts: bez statycznych importów silnika i ciężkiego zapisu (tylko typy), silnik przez import()${statyczne(zm).length ? ` (importy: ${statyczne(zm).join(", ")})` : ""}`);
+  const zleApp = statyczne(app).filter((s) => /^\.\/src\/engine\/|^\.\/src\/ui\/(zapis|silnikGry|NowaGra|WczytajGre|Wyzwania|pomiarWydajnosci|ds\/klimat|ds\/naglowekKariery)$/.test(s));
+  ok(!zleApp.length && /from "\.\/src\/ui\/zapisMenu"/.test(app), `App.tsx: silnik, ciężki zapis i okna menu z silnikiem nie są importowane statycznie (zapis przez ui/zapisMenu)${zleApp.length ? `: ${zleApp.join(", ")}` : ""}`);
+  ok(!statyczne(mg).some((s) => /\/engine\/(sezon|swiat|dzien)$|^\.\/zapis$|data\/sciezki$/.test(s)) && /silnikGry\(\)\?\.mojaLiga\(stan\) \?\? \(meta \? \{ nazwa: meta\.liga \} : null\)/.test(mg),
+    "MenuGlowne: liga klubu z silnika dopiero, gdy jest stan gry (inaczej z wizytówki dz_meta); bez importu sezon.ts i SCIEZKI");
+  const plikiSrc = (d: string): string[] => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? plikiSrc(path.join(d, e.name)) : /\.tsx?$/.test(e.name) ? [path.join(d, e.name)] : []));
+  const statSilnik = [...plikiSrc(path.join(GRA, "src")), path.join(GRA, "App.tsx")].filter((f) => statyczne(fs.readFileSync(f, "utf8")).some((s) => /(^|\/)silnikGry$/.test(s))).map((f) => path.relative(GRA, f));
+  ok(!statSilnik.length && /import \* as zapis from "\.\/zapis";/.test(sg) && /import "\.\.\/engine\/generatorSpolecznosci";/.test(sg),
+    `ui/silnikGry.ts tylko przez import() (dawne importy statyczne App.tsx: zapis, hak społeczności, klimat, nagłówek kariery, pomiar)${statSilnik.length ? `; statycznie: ${statSilnik.join(", ")}` : ""}`);
+  ok(/export \{ metaMenu, metaMenuZawodnika, type MetaMenu \};/.test(zp) && /export async function wczytaj\(\)/.test(zp) && /export function zapisZTekstu\(/.test(zp),
+    "ui/zapis.ts: publiczne API bez zmian (wizytówki menu re-eksportowane z ui/zapisMenu, wczytanie i migracje na miejscu)");
+  for (const f of ["src/engine/sezon.ts", "src/engine/swiat.ts", "src/engine/dzien.ts", "src/engine/mecz.ts", "src/engine/migracjaMarek.ts", "src/ui/zapis.ts", "src/ui/silnikGry.ts", "src/ui/NowaGra.tsx", "src/ui/WczytajGre.tsx", "src/ui/Wyzwania.tsx", "src/data/sciezki.ts"]) {
+    const w = graf(["--sciezka", f]);
+    ok(/plik nie jest w paczce startowej/.test(w), `${f} poza paczką startową (menu bez silnika)${/plik nie jest/.test(w) ? "" : `: ${w.split("\n").slice(1).join(" ").slice(0, 200)}`}`);
+  }
+  const silnikWStarcie = graf(["--lista"]).split("\n").filter((l) => l.startsWith("src/engine/"));
+  ok(silnikWStarcie.length <= 3, `paczka startowa: ${silnikWStarcie.length} modułów src/engine (najwyżej 3 drobne bez stanu gry: ${silnikWStarcie.join(", ")})`);
+  const { SCIEZKI: SC } = await import("../../src/data/sciezki");
+  const lw = Number(/export const LICZBA_WOJEWODZTW_MENU = (\d+);/.exec(mg)?.[1]);
+  ok(lw === new Set(SC.map((s) => s.nazwa.split(" — ")[0].trim()).filter((p) => !/losow/i.test(p))).size && /\{LICZBA_WOJEWODZTW_MENU\} województw/.test(mg),
+    `stopka menu: ${lw} województw = liczba województw w SCIEZKI (stała zamiast danych lig w paczce startowej — napis bez zmian)`);
+  // brama startu: silnik dopiero po pokazaniu menu; wznowienie i kliknięcia od razu; okna menu w tle po silniku
+  ok(/if \(wznowW\) \{ startujSilnik\(\); return; \}/.test(app) && /requestAnimationFrame\(\(\) => \{ k2 = requestAnimationFrame\(\(\) => \{ t = setTimeout\(startujSilnik, \d+\); \}\); \}\)/.test(app)
+    && /naKontynuuj=\{\(\) => \{ startujSilnik\(\); if \(laduje\) setCzekaNaZapis\(true\); else wejdzDoGry\(\); \}\}/.test(app) && /const doEkranu = [^\n]*\{ startujSilnik\(\);/.test(app)
+    && /poStarcieSilnika\(\)\.then\(async \(\) => \{ for \(const o of OKNA_MENU\)/.test(app),
+    "App.tsx: silnik po pierwszym obrazie menu (2 klatki + chwila), od razu przy wznowieniu i kliknięciu; okna menu w tle po silniku");
+  for (const n of ["NowaGra", "WczytajGre", "Wyzwania", "SzybkiMecz"])
+    ok(new RegExp(`const ${n} = leniwy<PropsEkranu<typeof ${n}T>>\\(poSilniku\\(\\(\\) => import\\("\\./src/ui/${n}"\\)\\.then\\(\\(m\\) => m\\.${n}\\)\\)`).test(app), `App.tsx: ${n} leniwie, po silniku (hak „po meczu” i reszta silnika przed grą)`);
+  { // zachowanie bramy (node, bez uruchamiania silnika — ui/silnikGry wciąga komponenty React Native): dane gry i autozapis
+    // czekają na startujSilnik, wizytówki menu działają od razu i są tymi samymi funkcjami co w ui/zapis
+    const ZM = await import("../../src/ui/zapisMenu"); const Z = await import("../../src/ui/zapis");
+    let gotowe = false; void ZM.wczytajDaneGry().then(() => { gotowe = true; }, () => { gotowe = true; });
+    await new Promise((r) => setTimeout(r, 60));
+    ok(!gotowe && ZM.silnikGry() === null && ZM.metaMenu === Z.metaMenu && ZM.metaMenuZawodnika === Z.metaMenuZawodnika,
+      "ui/zapisMenu: przed bramą startu dane gry czekają (silnik niewczytany); metaMenu / metaMenuZawodnika — te same funkcje co w ui/zapis");
+    ok(/_brama\.then\(\(\) => zSilnikiem\(\(s\) => s\.zapis\.wczytajDaneGry\(\)\)\)/.test(zm) && /_brama\.then\(\(\) => zSilnikiem\(\(s\) => s\.zapis\.wczytaj\(\)\)\)/.test(zm)
+      && /\(_silnik \? Promise\.resolve\(f\(_silnik\)\) : zaladujSilnik\(\)\.then\(f\)\)/.test(zm) && /export const zapisz = \(st: StanGry\): Promise<void> => zSilnikiem\(\(s\) => s\.zapis\.zapisz\(st\)\);/.test(zm),
+      "ui/zapisMenu: wczytaj / zapisz / usunZapis / dane gry wołają ui/zapis; po wczytaniu silnika synchronicznie (jak dawny import statyczny)");
+  }
   // 4. index.html: powracający gracz bez service workera — ta sama wersja skryptów już raz wczytana (znacznik) → od razu <script src>,
   //    bez drugiego pobierania całych skryptów (fetch do bloba tylko dla paska postępu)
   ok(/localStorage\.setItem\(ZNACZNIK, lista\)/.test(ih) && /localStorage\.getItem\(ZNACZNIK\) === lista/.test(ih) && /localStorage\.removeItem\(ZNACZNIK\)/.test(ih)
