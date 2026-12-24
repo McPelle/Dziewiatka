@@ -152,3 +152,21 @@ Tylko strony klubów i operatorów stadionów (pzpn.pl / laczynaspilka.pl — 40
 Zgodne: Lech, Górnik (28 236; trybuna zachodnia w budowie), Śląsk, Jagiellonia, Pogoń, Cracovia, Widzew, Zagłębie, Wisła Płock, Radomiak.
 Niepotwierdzone (brak dokładnej liczby w źródle oficjalnym albo strona 403/JS): Legia („ok. 31 tys.”), Wisła Kraków i Wieczysta (wspólny
 stadion; strona w JS), GKS Katowice („15 tysięcy”), Raków („ponad 5000”; rakow.com 403).
+
+## 11. Pojemności stadionów I i II ligi wg źródeł oficjalnych (24.12.2026)
+36 klubów (strony klubów, operatorów, miast; blokady pominięte). Przed → po: **zgodne 10 → 16, rozbieżne 14 → 8 (niepewne źródła), bez
+źródła 6 + niepewne 6.** Zmienione (jednoznaczna, aktualna liczba w źródle oficjalnym):
+
+| Klub | przed | po | źródło |
+|---|---|---|---|
+| Warta Poznań | 1 700 | 2 000 | wartapoznan.pl (po rozbudowie na 2026/27) |
+| Stal Rzeszów | 7 000 | 11 547 | stalrzeszow.pl/stadion |
+| Miedź Legnica | 6 864 | 6 187 | osir.legnica.eu (łącznie; klub: 6 156 siedzących) |
+| Stal Mielec | 6 864 | 6 849 | mosir.mielec.pl |
+| Górnik Łęczna | 7 464 | 7 456 | gksgornik.leczna.pl |
+| Świt Szczecin | 974 | 909 | wiadomosci.szczecin.eu (trybuna pod II ligę) |
+
+Bez zmian, bo źródło przybliżone / nieaktualne / suma liczona przez nas: Polonia Bytom („ponad 2000”), Termalica (tylko sektory, suma 4 653
+z mediami / 4 604 bez — gra 4 595), Ruch Chorzów (MORiS do 2023), Lechia Zielona Góra (trybuna modularna, limit 999 — impreza niemasowa),
+Rekord (960 po planowanej trybunie), Resovia (od 20.02.2027 PCLA „około 8 tysięcy” — gra 8 030), Polonia Warszawa i Zawisza (antybot).
+Bez źródła: Lechia Gdańsk, Chrobry, Avia, Sandecja (nowy stadion bez liczby), Hutnik, Legia II, Śląsk II.
