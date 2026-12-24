@@ -4,7 +4,7 @@ export { poprosOZgode, poprosOAneks, rozpatrzAneks, rozpatrzWniosek, cofnijZgode
 export { widokFP, zasadyFPDoUI, historiaFP, ostatniMeczFP, type WidokFP } from "./widok";
 export { minutaFP, skladZastepczyFP, STRZALY_FP, type MinutaFP } from "./minutaFP"; // 2.1.19: minuta meczu hali i plaży dla sceny 3D (sesja 4)
 export { planRelacjiFP, type PlanRelacjiFP } from "./relacja";
-export { ligaFP, symulujMecz, tabelaFP, punktyFP, zwyciezcaFP, CZERWONA_FP, FAULE_FP, DOGRYWKA_PLAZA } from "./liga";
+export { ligaFP, symulujMecz, tabelaFP, punktyFP, zwyciezcaFP, CZERWONA_FP, KARTKI_FP, FAULE_FP, DOGRYWKA_PLAZA } from "./liga";
 export { ROZGRYWKI, KADRY_FP, INNE_ROZGRYWKI, terminy } from "./rozgrywki";
 export { ZASADY_FP, LACZENIE, PLAZA_2026 } from "./przepisy";
 export { BOOST, NAWYKI, LIMIT_SEZON } from "./rozwoj";

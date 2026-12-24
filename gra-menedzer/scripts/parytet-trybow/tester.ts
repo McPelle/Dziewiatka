@@ -5295,6 +5295,21 @@ async function sekcja100HalaSesja3() {
       const jedna = ["r1", "r32", "r16", "r8", "r4"].every((k) => (R(k).pary ?? []).every(([a, b]: [number, number]) => poz(a) >= poz(b)));
       const okKO = meczy("r16") === 16 && meczy("r8") === 8 && meczy("r4") === 4 && meczy("r2") === 2 && R("r2").daty.length === 2 && R("f").daty.join() === "2027-05-01,2027-05-03" && P.zwyciezca !== undefined;
       ok(okR1 && okR32 && jedna && okKO, `Puchar Polski w futsalu 2026/27: I runda 24 mecze (32 z II ligi + 16 z ZPN), 1/32 — 32 mecze (16 z FE, 24 z I ligi), gospodarz niższej klasy, 1/16–1/4 jednym meczem, 1/2 i finał w dwumeczu (1 i 3 maja), zdobywca: ${P.druzyny[P.zwyciezca]?.nazwa}`); }
+    // 2.1.20 (audyt sędziów i kartek wg FIFA Futsal Laws 2025/26 i Beach Soccer Laws 2024/25): Przepis 5.1 — dwóch sędziów (sędzia i drugi
+    //   sędzia), Przepis 6.1 — do trzech asystentów (trzeci, czwarty, mierzący czas; obowiązkowi tylko w meczach międzynarodowych — 6.3);
+    //   Przepis 12.3 — tylko żółta i czerwona kartka (niebieskiej nie ma); Przepis 3.8 — osłabienie 2 min albo do gola rywala w przewadze (obie dyscypliny)
+    { const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; const bl: string[] = [];
+      const ligi = [FP.ligaFP(s, "fEkstra", 2026, undefined), FP.ligaFP(s, "fI", 2026, "mazowieckie"), FP.ligaFP(s, "fII", 2026, "mazowieckie"), FP.ligaFP(s, "fZPN", 2026, "mazowieckie"), FP.ligaFP(s, "pEkstra", 2027, undefined), FP.ligaFP(s, "pI", 2027, undefined)];
+      for (const L of ligi) for (const [a, b] of L.terminarz[0]) { const o = FP.obsadaFP(s, L, 0, a, b) as any; const os = [o.sedzia, o.drugi, o.trzeci, o.czas].filter(Boolean);
+        const zpn = L.kod === "fZPN"; const pelna = L.dysc === "futsal" ? L.poziom <= 2 : L.poziom === 1;
+        if (!o.sedzia || !o.drugi || (!zpn && new Set(os).size !== os.length) || (pelna && (!o.trzeci || !o.czas)) || (!pelna && (o.trzeci || o.czas))) bl.push(`${L.kod} ${a}-${b}`); }
+      const K = FP.KARTKI_FP; const kolory = K.kolory.join(",") === "żółta,czerwona" && !(K.kolory as readonly string[]).includes("niebieska");
+      // plaża: przy pewnej czerwonej obu drużyn gol w przewadze kończy osłabienie — najwyżej o 1 gol więcej niż bez kartek (te same losowania)
+      const P = FP.ligaFP(s, "pEkstra", 2028, undefined); const CS = (await import("../../src/engine/futsalPlaza/liga")).CZERWONA_SZANSA; const stara = CS.plaza; let okPl = true, zKartka = 0;
+      try { for (const [ki, k] of P.terminarz.entries()) for (const [a, b] of k) { CS.plaza = 0; const m0 = FP.symulujMecz(s, P, ki, a, b); CS.plaza = 1; const m1 = FP.symulujMecz(s, P, ki, a, b);
+          if (m1.czerw) zKartka++; if (!m0.dk && !m1.dk && (m1.ga - m0.ga > 1 || m1.gb - m0.gb > 1 || m1.ga < m0.ga || m1.gb < m0.gb)) okPl = false; } } finally { CS.plaza = stara; }
+      const zrd = czytaj("src/engine/futsalPlaza/liga.ts"); const zrodla = /Beach Soccer Laws 2024\/25, Przepis 3\.8/.test(zrd) && /Przepis 12\.3/.test(zrd) && /czerwonaMinPlaza/.test(zrd);
+      ok(bl.length === 0 && kolory && okPl && zKartka > 0 && zrodla, `sędziowie i kartki hali i plaży wg FIFA: dwóch sędziów w każdym meczu, trzeci i mierzący czas w FE, I lidze futsalu i Ekstraklasie plażowej, tylko żółta i czerwona (bez niebieskiej), na plaży gol w przewadze kończy osłabienie (${zKartka} meczów z kartką${bl.length ? `; błędy: ${bl.slice(0, 3).join(", ")}` : ""})`); }
     // 2.1.20: komplety hali i plaży jako dane i ekonomia (FE art. 32.5, 32.1 b, 10.8; umowa sprzętowa wspólnym kodem sponsorów 11 × 11)
     { const KP = await import("../../src/engine/futsalPlaza/komplety"), SZ = await import("../../src/engine/generatorSponsorow/szczebel"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
       const E = FP.ligaFP(s, "fEkstra", 2026, undefined), Z = FP.ligaFP(s, "fZPN", 2026, "mazowieckie"), B = FP.ligaFP(s, "pEkstra", 2027, undefined);
