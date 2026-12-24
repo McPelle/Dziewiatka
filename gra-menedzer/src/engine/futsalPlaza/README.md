@@ -20,6 +20,12 @@ Ekstraklasa (10 drużyn, każdy z każdym, ósemka do finału MP), 1 Liga (2 awa
 MMP U-21, rozgrywki kobiet; kadra do 24 (+3 w sezonie), protokół 3–12, ≥3 Polaków na boisku, 3 młodzieżowców;
 jedna drużyna w sezonie (inaczej walkower 0:5); kartki: 2. i 4.+ żółta = pauza, czerwona = 2 min osłabienia.
 
+### Kalendarz plaży (2.1.22 (e))
+- Źródła: Regulamin Rozgrywek Piłki Plażowej 2026 (uchwała II/29 z 19.02.2026, PDF komunikatu na cdn.laczynaspilka.pl): art. 2 ust. 1 — „Wszystkie rozgrywki w sezonie prowadzone są systemem jednorundowym”; art. 2 ust. 3 pkt 2 — punkty startowe MP „po turniejach eliminacyjnych”; art. 3 ust. 3–4 — terminy, miejsca i harmonogramy turniejów ustala Komisja ds. Futsalu i Piłki Plażowej PZPN; art. 10 ust. 7 — drużyna może grać „więcej niż jeden mecz w ciągu dnia”. Kujawsko-Pomorski ZPN (kpzpn.pl, 18.08.2026): „Droga do podium rozpoczęła się od dwóch turniejów Ekstraklasy w sezonie 2026”, finały MP „w dniach 6–8 sierpnia na Stadionie Letnim w Gdańsku”.
+- Gra: Ekstraklasa plażowa — 2 turnieje eliminacyjne piątek–niedziela (9 kolejek: 2+2+1 i 1+2+1, do 2 meczów dziennie); MP od pierwszego czwartku sierpnia (3 dni), nie wcześniej niż 7 dni po lidze (2026: 6–8.08 jak w źródle). Mecz 11 × 11 tego samego dnia ma pierwszeństwo, ligi hali (od końca sierpnia) i Puchar plażowy (lipiec) nie mają wspólnych dni z turniejami. Zapisy sprzed 2.1.22 zachowują terminy ligi (MP 14 dni po ostatniej kolejce).
+- MODEL: daty turniejów (pierwszy od 12.06, drugi od 17.07 — po Pucharze plażowym z gry), podział kolejek na dni, reguła MP w kolejnych latach; 1 Liga i turnieje amatorskie — bez zmian (formułę 1 Ligi ustala Komisja wg liczby zgłoszeń, art. 2 ust. 3 pkt 3).
+- Luki: oficjalny terminarz turniejów 2026 (miejsca, daty eliminacji) — w dostępnych źródłach brak (pzpn.pl i artykuły laczynaspilka.pl odpowiadają 403); format MP w źródle KPZPN obejmuje półfinał (Zgoda Chodecz: 3 mecze grupowe, półfinał, mecz o 3. miejsce), w grze po grupach od razu finał i mecz o 3. miejsce — do weryfikacji regulaminem MP.
+
 ## Futsal 2026/27
 Futsal Ekstraklasa (start 29–30.08.2026), I i II liga futsalu, ligi ZPN, Puchar Polski, MMP U-19/U-17/U-15/U-13
 (uchwała z 11.08.2025), CLJ U-19 w futsalu, Ekstraliga kobiet; latem jednodniowe turnieje (model).

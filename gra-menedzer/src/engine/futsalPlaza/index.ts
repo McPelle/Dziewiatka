@@ -12,7 +12,7 @@ export { odczytFP, osobaFPOdczyt } from "./stan";
 export type { Dyscyplina, OsobaFP, LigaFP } from "./typy";
 export { nagrodySezonuFP, krolRywaliFP, NAGRODY_PROGI, type NagrodaFP } from "./nagrody";
 export { pucharyDnia, postepPucharu, widokPucharu, zdobywcyZPN, nazwaPucharuZPN, meczPP, tabelaGrupyPP, rundyFutsalu, rundyPlazy, MAKROREGIONY, NAZWA_PP, type PucharPP } from "./puchar";
-export { finalyDnia, postepFinalu, wygrany as wygranyF, rozliczLige, superpuchar, playoffFutsal, turniejMP, tabelaGrupyMP, dwumecz, meczF, widokFinalu, finalyOsoby, TERMINY_F, NAZWA_SP, NAZWA_MP, type FinalFP, type NastepnyFP } from "./finaly";
+export { finalyDnia, postepFinalu, wygrany as wygranyF, rozliczLige, superpuchar, playoffFutsal, turniejMP, startMP, tabelaGrupyMP, dwumecz, meczF, widokFinalu, finalyOsoby, TERMINY_F, NAZWA_SP, NAZWA_MP, type FinalFP, type NastepnyFP } from "./finaly";
 export { PIRAMIDA, GRUPY_I_LIGI, GRUPY_II_LIGI, PARY_ZPN, paraZPN, regionLigi, strefa, piramidaDoUI } from "./piramida";
 export { KLUBY_FE_2026, TERMINY_FE_2026, TERMINARZ_FE_2026, realneFE } from "./kluby2026";
 export { mlodziezDnia, ligaCLJ, edycjaMMP, tabelaCLJ, tabelaM, meczM, wygranyM, kategoriaOsoby, widokMlodziezy, KATEGORIE_MMP, WIEK_MMP, MMP_ZASADY, CLJ_ZASADY, GRUPY_CLJ, TERMINY_MLODZIEZ, NAZWA_CLJ, nazwaMMP, type EdycjaMMP, type LigaCLJ, type KatMMP } from "./mlodziez";

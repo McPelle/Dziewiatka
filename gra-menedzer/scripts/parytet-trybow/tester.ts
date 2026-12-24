@@ -5286,19 +5286,19 @@ async function sekcja100HalaSesja3() {
       const ob = L.druzyny.map((d: any) => FP.obiektDruzyny(s, d.nazwa, d.miasto, "futsal", 1) as any); const bo = ob[L.druzyny.findIndex((d: any) => d.nazwa === "BSF ABJ Bochnia")];
       const realne = ob.filter((o: any, i: number) => HF.HALE_FUTSAL_EKSTRAKLASY_2026.some((h) => h.klub === L.druzyny[i].nazwa && h.hala === o.nazwa)).length;
       ok(realne === HF.HALE_FUTSAL_EKSTRAKLASY_2026.length && bo?.pojemnosc === 698 && /Poniatowskiego/.test(bo?.adres ?? ""), `obiekty FE 2026/27: ${realne} prawdziwych hal (nazwa, adres, pojemność ze źródła; TEXOM Przemyśl — luka, hala z modelu)`); }
-    // 2.1.20 (plaża, format turniejowy — regulamin PZPN II/29 z 19.02.2026, 3 sezony): zjazdy piątek–niedziela po 3 kolejki, każdy z każdym,
+    // 2.1.20 (plaża, format turniejowy — regulamin PZPN II/29 z 19.02.2026, 3 sezony): turnieje piątek–niedziela (od 2.1.22 (e): dwa turnieje eliminacyjne), każdy z każdym,
     //   bez remisów (dogrywka 3 min, karne — P136), punkty 3 / 2 po dogrywce / 1 po karnych (art. 8), turniej MP: miejsca 1–8, punkty startowe 2/2/1/1 (art. 2 ust. 3)
     { const FN = await import("../../src/engine/futsalPlaza/finaly"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; const wy: string[] = []; let okB = true;
       for (const rok of [2027, 2028, 2029]) { const L = FP.ligaFP(s, "pEkstra", rok, undefined); L.wyniki = L.terminarz.map((k: any, ki: number) => k.map(([a, b]: [number, number]) => FP.symulujMecz(s, L, ki, a, b)));
-        const dni = L.terminy.map((d: string) => new Date(d).getDay()); const zjazdy = new Set(L.terminy.map((d: string, i: number) => Math.floor(i / 3))).size;
-        const weekend = L.terminy.every((d: string, i: number) => i % 3 === 0 || (new Date(d).getTime() - new Date(L.terminy[i - 1]).getTime()) === 864e5) && dni.every((x: number) => x === 5 || x === 6 || x === 0);
+        const dni = L.terminy.map((d: string) => new Date(d).getDay()); const zjazdy = L.terminy.filter((d: string, i: number) => i === 0 || (new Date(d).getTime() - new Date(L.terminy[i - 1]).getTime()) > 864e5).length;
+        const weekend = L.terminy.every((d: string, i: number) => i === 0 || [0, 864e5].includes(new Date(d).getTime() - new Date(L.terminy[i - 1]).getTime()) || new Date(d).getDay() === 5) && dni.every((x: number) => x === 5 || x === 6 || x === 0);
         const mecze = L.wyniki.flat() as any[]; const bezRemisu = mecze.every((m) => FP.zwyciezcaFP(m) !== null);
         const pk = mecze.map((m) => FP.punktyFP("plaza", m)); const okPkt = mecze.every((m, i) => { const w = Math.max(...pk[i]); return w === (m.roz === "karne" ? 1 : m.roz === "dogr" ? 2 : 3) && Math.min(...pk[i]) === 0; });
         const tab = FP.tabelaFP(L); const M: any = { key: "t", typ: "mp", dysc: "plaza", sezon: rok, nazwa: "MP", druzyny: tab.slice(0, 8).map((w: any) => ({ nazwa: w.nazwa, miasto: "", sila: L.druzyny[w.i].sila })), mecze: [], pokazane: 0, klasyfikacja: [], koniec: "" };
         FN.turniejMP(s, M, "2027-08-20"); const start = M.druzyny.map((d: any) => d.start).join(",");
-        okB &&= L.druzyny.length === 10 && L.terminarz.length === 9 && zjazdy === 3 && weekend && bezRemisu && okPkt && start === "2,2,1,1,0,0,0,0" && M.klasyfikacja.length === 8;
+        okB &&= L.druzyny.length === 10 && L.terminarz.length === 9 && zjazdy === 2 && weekend && bezRemisu && okPkt && start === "2,2,1,1,0,0,0,0" && M.klasyfikacja.length === 8;
         wy.push(`${rok}: ${mecze.filter((m) => m.roz === "dogr").length} po dogrywce, ${mecze.filter((m) => m.roz === "karne").length} po karnych`); }
-      ok(okB, `plaża — format turniejowy (3 sezony): 10 drużyn, 3 zjazdy po 3 kolejki (pt–nd), bez remisów, punkty 3/2/1, MP 8 drużyn z punktami startowymi (${wy.join("; ")})`); }
+      ok(okB, `plaża — format turniejowy (3 sezony): 10 drużyn, 2 turnieje eliminacyjne po 3 dni (pt–nd), bez remisów, punkty 3/2/1, MP 8 drużyn z punktami startowymi (${wy.join("; ")})`); }
     // 2.1.20 (Puchar Polski w futsalu 2026/27 — Regulamin PP w Futsalu Mężczyzn 2025/26 i następne, uchwała II/29 z 11.08.2025): etap ZPN → I runda
     //   (32 z II ligi + 16 zdobywców ZPN) → 1/32 (24 + 24 z I ligi + 16 z FE) → … → 1/4 jednym meczem (gospodarz — niższa klasa), 1/2 i finał w dwumeczu, finał 1 i 3 maja
     { const PU = await import("../../src/engine/futsalPlaza/puchar"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
@@ -5469,6 +5469,27 @@ async function sekcja100HalaSesja3() {
         wy.push([E, P].map((x: any) => x.etapy.map((y: any) => y.mecze.length).join()).join("|"));
       }
       ok(wy[0] === wy[1], `puchary europejskie hali i plaży — ta sama struktura w obu światach (${wy[0]})`); }
+    // 2.1.22 (e): kalendarz piłki plażowej — sezon letni, dwa turnieje eliminacyjne Ekstraklasy (kpzpn.pl 18.08.2026; II/29 art. 2 ust. 3), do 2 meczów dziennie
+    //   (II/29 art. 10 ust. 7), MP od pierwszego czwartku sierpnia (2026: 6–8.08 — kpzpn.pl), bez wspólnych dni z ligami hali, Pucharem plażowym i play-off hali;
+    //   plaża: rok = sezon + 1 (lato po sezonie 11 × 11); mecz 11 × 11 tego samego dnia ma pierwszeństwo (meczLigowyKlubuWDniu), dwa mecze tej samej ligi w dniu — dozwolone
+    { const KA = await import("../../src/engine/kalendarz"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; const wy: string[] = []; let okK = true;
+      const dzien = (d: string) => new Date(`${d}T12:00:00`).getDay(); const dd = (a: string, b: string) => Math.round((new Date(`${b}T12:00:00`).getTime() - new Date(`${a}T12:00:00`).getTime()) / 864e5);
+      for (const rok of [2026, s.sezon + 1, s.sezon + 2, s.sezon + 3]) {
+        const T = FP.terminy("pEkstra", rok, 9); const turnieje: string[][] = []; for (const [i, d] of T.entries()) { if (i === 0 || dd(T[i - 1], d) > 1) turnieje.push([]); turnieje[turnieje.length - 1].push(d); }
+        const naDzien = new Map<string, number>(); for (const d of T) naDzien.set(d, (naDzien.get(d) ?? 0) + 1);
+        const mp = FP.startMP(rok, T[8]); const mpDni = [0, 1, 2].map((k) => { const x = new Date(`${mp}T12:00:00`); x.setDate(x.getDate() + k); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`; });
+        const lato = [...T, ...mpDni, ...["pI", "pAmator"].flatMap((k) => FP.terminy(k, rok, 7))].every((d) => d >= `${rok}-05-01` && d <= `${rok}-08-31`);
+        const hala = new Set([...([["fEkstra", 30], ["fI", 22], ["fII", 14], ["fZPN", 14]] as const).flatMap(([k, n]) => [...FP.terminy(k, rok - 1, n), ...FP.terminy(k, rok, n)])]);
+        const pp = new Set(FP.rundyPlazy(rok).flatMap((r: any) => r.daty)); const zajete = [...T, ...mpDni];
+        const okR = T.length === 9 && turnieje.length === 2 && turnieje.every((t) => { const u = [...new Set(t)]; return u.length === 3 && dzien(u[0]) === 5 && dd(u[0], u[2]) === 2; }) && Math.max(...naDzien.values()) <= 2
+          && dzien(mp) === 4 && mp >= `${rok}-08-01` && dd(T[8], mp) >= 7 && lato && !zajete.some((d) => hala.has(d) || pp.has(d)) && mp < FP.terminy("fEkstra", rok, 1)[0];
+        okK &&= okR; wy.push(`${rok}: ${turnieje.map((t) => `${t[0].slice(5)}–${t[t.length - 1].slice(5)} (${t.length})`).join(", ")}, MP ${mp.slice(5)}${okR ? "" : " ✗"}`); }
+      const kl: any = Object.values(s.kluby).find((k: any) => k.id !== s.mojKlub && k.poziom >= 3 && s.ligi[k.poziom - 1]?.kluby.includes(k.id));
+      const kol11 = FP.terminy("pEkstra", s.sezon + 1, 9).filter((d) => KA.meczLigowyKlubuWDniu(s, kl.id, d)).length;
+      const kodD = czytaj("src/engine/futsalPlaza/dzien.ts");
+      ok(okK && FP.startMP(2026, FP.terminy("pEkstra", 2026, 9)[8]) === "2026-08-06" && FP.startMP(2027, "2027-08-01") === "2027-08-15" && FP.terminy("pI", 2027, 7)[1] === "2027-06-05"
+        && /zagrali\.get\(kz\) !== L\.key/.test(kodD) && /meczLigowyKlubuWDniu\(s, g\.z\.klubId, L\.terminy\[k\]\)/.test(kodD) && !/losFP\(/.test(czytaj("src/engine/futsalPlaza/rozgrywki.ts")),
+        `kalendarz plaży: ${wy.join("; ")}; maj–sierpień, bez dni lig hali i Pucharu plażowego; MP przed startem FE; zapis sprzed 2.1.22 — MP 14 dni po lidze; 1 Liga bez zmian (zjazdy, MODEL); klub 11 × 11 poz. ${kl.poziom}: ${kol11} dni turnieju z meczem ligowym — mecz plaży opuszczony (pierwszeństwo 11 × 11); terminy bez losowań`); }
     // 2.1.20: komplety hali i plaży jako dane i ekonomia (FE art. 32.5, 32.1 b, 10.8; umowa sprzętowa wspólnym kodem sponsorów 11 × 11)
     { const KP = await import("../../src/engine/futsalPlaza/komplety"), SZ = await import("../../src/engine/generatorSponsorow/szczebel"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
       const E = FP.ligaFP(s, "fEkstra", 2026, undefined), Z = FP.ligaFP(s, "fZPN", 2026, "mazowieckie"), B = FP.ligaFP(s, "pEkstra", 2027, undefined);
@@ -5623,7 +5644,7 @@ async function sekcja100HalaSesja3() {
     }
     ok(FP.czerwonePlaza(3).przerwany && FP.czerwonePlaza(3).walkower!.join() === "0,5" && !FP.czerwonePlaza(2).przerwany && FP.uzupelnienie(120, false) && FP.uzupelnienie(30, true) && !FP.uzupelnienie(100, false) && FP.CZERWONA_FP.minuty === 2 && /losFP\(s, "czerwona"/.test(czytaj("src/engine/futsalPlaza/liga.ts")), "P137 — plaża: uzupełnienie po 2 min albo po golu rywala, trzecia jednoczesna czerwona — przerwanie i 0:5; wpływ na wynik z 2.1.16 (los „czerwona”)");
     { const T = FP.terminy("pEkstra", 2027, 9); const d = (a: string, b: string) => (new Date(b).getTime() - new Date(a).getTime()) / 864e5;
-      ok(d(T[0], T[1]) === 1 && d(T[1], T[2]) === 1 && d(T[2], T[3]) > 20 && /ZMECZENIE_TURNIEJU\.ocena \* seria/.test(czytaj("src/engine/futsalPlaza/dzien.ts")), `P138 — turniej plażowy: zjazd ${T[0]}–${T[2]} (mecze dzień po dniu), kolejny po ${d(T[2], T[3])} dniach; zmęczenie i spadek formy w serii meczów (model)`); }
+      ok(d(T[0], T[2]) === 1 && d(T[2], T[4]) === 1 && d(T[4], T[5]) > 20 && /ZMECZENIE_TURNIEJU\.ocena \* seria/.test(czytaj("src/engine/futsalPlaza/dzien.ts")), `P138 — turniej plażowy: turniej ${T[0]}–${T[4]} (mecze dzień po dniu, od 2.1.22 (e) do 2 dziennie), kolejny po ${d(T[4], T[5])} dniach; zmęczenie i spadek formy w serii meczów (model)`); }
     { const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; let burze = 0, upaly = 0;
       for (let d = 1; d <= 31; d++) for (const m of ["07", "08"]) { const p = FP.pogodaPlazy(s, `2027-${m}-${String(d).padStart(2, "0")}`); if (p.burza) burze++; if (p.napoj) upaly++; }
       const B = FP.ligaFP(s, "pEkstra", 2027, undefined); const mb = FP.symulujMecz(s, B, 0, B.terminarz[0][0][0], B.terminarz[0][0][1]); const W = FP.relacjaMeczu(s, B, 0, mb);
