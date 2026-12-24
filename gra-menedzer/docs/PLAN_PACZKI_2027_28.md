@@ -184,3 +184,13 @@ Bez źródła: Lechia Gdańsk, Chrobry, Avia, Sandecja (nowy stadion bez liczby)
   z podręczników 2026/27 (łatka 1.17); podgrzewanie: E obowiązkowe 1.11–30.03, I liga obowiązkowe 15.11–31.03, II liga zalecenie (C)
   — **wg podręczników I i II ligi 2025/26** (do aktualizacji na 2026/27). Podręczniki 2026/27 są na pzpn.pl (403) — porównanie i
   aktualizacja murawy I/II ligi: **luka**, przy dostępie wpis przez `konfig/sezony/2026-27.json` (`przepisy`) i paczkę z `odSezonu`.
+
+## 13. Futsal i piłka plażowa — dane (24.12.2026)
+* **Futsal Ekstraklasa 2026/27:** kluby (16), terminarz (30 kolejek) — w grze z oficjalnego terminarza futsalekstraklasa.pl (2.1.18,
+  `futsalPlaza/kluby2026.ts`) — zgodne, bez zmian. **Hale:** gra ma model z nazwy (`futsalPlaza/obiekty.ts`); nowy plik
+  `src/data/haleFutsalu.ts` — prawdziwe hale 15 z 16 klubów (nazwa, adres, pojemność gdy podana; źródło przy wpisie), luka: Przemyśl;
+  Toruń i Śląsk bez adresu (Śląsk: rozbieżność na stronie klubu). Do podpięcia przez sesję 3.
+* **I liga futsalu 2026/27:** grupy i terminarz tylko na pzpn.pl (403) i w serwisach nieoficjalnych — zostaje model (luka).
+* **Ekstraklasa plażowa 2026:** 6 z 10 drużyn (KPZPN, 18.08.2026) — bez zmian; brakujące 4 i daty dwóch turniejów ligowych — brak
+  w źródłach oficjalnych (lzpn.pl 403) — luka. Finały MP 6–8.08.2026 Gdańsk, Stadion Letni (KPZPN) — zgodne z grą.
+* **Trenerzy I i II ligi (grudzień 2026):** pkt 7 (af100f6fb) — 0 potwierdzonych zmian.
