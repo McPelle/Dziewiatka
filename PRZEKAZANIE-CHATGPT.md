@@ -2,7 +2,23 @@
 
 Stan na: 24.12.2026, około 00:45 (czas polski). Plik aktualizuje Claude, czyli sesja koordynująca.
 
-## Podział pracy (decyzja Patryka)
+## ⛔ ZMIANA PODZIAŁU (decyzja Patryka, 24.12 ok. 15:05 PL) — ważniejsza niż wszystko poniżej
+
+Cały projekt wraca do Claude. Na GitHubie nie ma żadnych commitów z zakresu przekazanego wcześniej ChatGPT.
+Wszystkie pozycje „do przejęcia” i „wstrzymane” wracają do sesji, które je prowadziły, według kolejek sprzed podziału:
+
+| Obszar | Sesja |
+|---|---|
+| mecz 3D, fizyka piłki, animacje, murawa, pogoda, kamery | 4 |
+| postacie, twarze, włosy, stroje | 5 |
+| stadiony, oprawa TV, komentarz, dialogi, głosy, muzyka, dźwięk | 7 |
+| komentarz, belka, spiker i 3D hali i plaży | 3 |
+| wersje mobilne, płynność | 2 |
+| taktyka, asystent, transfery, finanse | 6 |
+
+Dotychczasowe zadania sesji zostają. Łatka 2.1.22 bez zmian; nowe prace graficzne i dźwiękowe wchodzą od 2.1.23.
+
+## Podział pracy (NIEAKTUALNY od 24.12 15:05 PL)
 
 | Kto | Zakres |
 |---|---|
