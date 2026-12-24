@@ -54,6 +54,8 @@ export interface StanOkresuGen {
   powroty: string[];
   /** licznik przeciążenia drużyny (ostra:przewlekła) — rośnie przy ciężkich dniach, spada w dni wolne */
   zmeczenie: number;
+  /** sesja 5 (L1): licznik pracy okresu — udział w obciążeniu i praca na obozie (przygotowanie.ts) */
+  przyg?: import("./przygotowanie").LicznikPrzygotowania;
   ostatniDzien?: number;
   /** P103: lokalny turniej halowy w przerwie zimowej (niższe ligi) */
   halowy?: import("./turniejHalowy").TurniejHalowy;

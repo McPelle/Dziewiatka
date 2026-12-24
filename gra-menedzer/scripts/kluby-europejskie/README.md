@@ -55,6 +55,7 @@ python3 -I buduj.py            # → src/data/kluby-europejskie/{uzupelnienia,ka
 python3 -I osm.py .dane/osm_wej.json 60 && python3 -I buduj.py   # otoczenie OSM stadionów, potem ponowne scalenie
 python3 -I osm_adresy.py && python3 -I buduj.py                  # adresy stadionów (OSM addr:*), położenie brakujących (Nominatim) → osm.py dla nowych
 python3 -I osm.py <wejście [{id,lat,lon}] z dopelnienia.json> 20 && python3 -I dopelnij.py   # poprawki ręczne ze źródłem (dopelnienia.json): miasto klubu po polsku, stadion, współrzędne + układ i otoczenie OSM
+python3 -I kadry_uefa.py [--puchar LM|LE|LK] [--data RRRR-MM-DD] && python3 -I dopelnij.py   # kadry vs aktualne zgłoszenia UEFA (comp.uefa.com) → dopelnienia_kadry.json (źródło + data na klub) → kadry.ts
 npx tsx integracja.ts [--rywal "Real Madryt"] [--do 2026-09-30]  # kariera Lecha w LM: rywal w grze = prawdziwe dane (kadra, trener, stroje, herb, stadion)
 npx tsx herby.ts                # oryginalne herby 232 klubów (data/herbyObce) przez drogę UI (herbZNazwy)
 npx tsx przygotujZapis.ts --wyjscie zapis.json [--mecz N]       # zapis w dniu meczu pucharowego (zrzuty Playwright: zrzuty.mjs)

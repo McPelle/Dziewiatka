@@ -109,12 +109,16 @@ export function medaleLigi(poziom: number): { miejsce: 1 | 2 | 3; kolor: "złote
   ];
 }
 
-/** Terminy baraży w kalendarzu: etapy wg przepisów ligi, zaczynając tydzień po ostatniej kolejce (środa/sobota/środa). */
+/** Terminy baraży w kalendarzu: pierwszy etap 4 dni po ostatniej kolejce, każdy kolejny mecz 3 dni później.
+ *  [rozgrywki] Wg terminarzy PZPN: 1. Liga 2025/26 — ostatnia kolejka 24.05, półfinały 28.05 (czw.), finał 31.05 (niedz.);
+ *  2026/27 — półfinały 3.06, finał 6.06.2027; 2. Liga 2026/27 — półfinały 1–2.06, finał 5–6.06.2027. MODEL: stałe +4/+3 dni
+ *  (2. Liga realnie dzień wcześniej); ten sam rytm co mecze barażowe gracza w kalendarzu (kalendarzZdarzenia: +4 + 3·i) —
+ *  wcześniej etapy szły co 4 dni i finał w kalendarzu wypadał dzień po meczu gracza. */
 export function terminyBarazy(ostatniaKolejka: Date, etapy: { etap: string; format: string }[]): { data: Date; tekst: string }[] {
   const out: { data: Date; tekst: string }[] = [];
   const d = new Date(ostatniaKolejka);
   for (const e of etapy) {
-    d.setDate(d.getDate() + 4);
+    d.setDate(d.getDate() + (out.length ? 3 : 4));
     out.push({ data: new Date(d), tekst: `${e.etap} (${e.format === "dwumecz" ? "1. mecz" : e.format})` });
     if (e.format === "dwumecz") { d.setDate(d.getDate() + 3); out.push({ data: new Date(d), tekst: `${e.etap} — rewanż (dogrywka i karne, gdy remis w dwumeczu)` }); }
   }

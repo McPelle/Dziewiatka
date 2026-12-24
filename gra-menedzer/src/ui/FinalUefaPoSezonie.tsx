@@ -27,7 +27,7 @@ export function FinalUefaPoSezonie({ s, odswiez }: { s: StanGry; odswiez: () => 
       {mu.puchar.dogrywka ? <Text style={[st.maly, { color: K.szary }]}>Przy remisie dogrywka 2×15 min i rzuty karne.</Text> : null}
       <View style={[st.wiersz, { gap: 8, marginTop: 8 }]}>
         {mu.para && (
-          <Pressable style={[st.przycisk, { flex: 1, marginHorizontal: 0, marginTop: 0, marginBottom: 0, minHeight: 50, paddingVertical: 0, justifyContent: "center" }]} onPress={() => { ustawMeczUefaNaZywo(s, true); setLive(true); }}>
+          <Pressable style={[st.przycisk, { flex: 1, marginHorizontal: 0, marginTop: 0, marginBottom: 0, minHeight: 50, paddingVertical: 0, justifyContent: "center" }]} onPress={() => { ustawMeczUefaNaZywo(s, true, mu.para); setLive(true); }}>
             <TekstZIkona tekst={`📺 Na żywo`} styl={st.przyciskTekst} kolorIkony={K.naZlocie} />
           </Pressable>)}
         <Pressable style={[st.przyciskMaly, { flex: 1, minHeight: 50, marginBottom: 0, alignItems: "center", justifyContent: "center" }]} onPress={() => { rozegrajUefaPoSezonie(s, mu.m.data); odswiez(); }}>

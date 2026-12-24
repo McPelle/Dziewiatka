@@ -9,6 +9,8 @@ export interface OsobaSwiata {
   /** Klucz tożsamości (imię, nazwisko i płeć z generatora osób — osobaZKlucza). Prezes pokolenia 0: „prezes:<klubId>” jak w rozmowach. */
   klucz: string;
   funkcja: FunkcjaSwiata;
+  /** Sesja 7 (2.1.22): prawdziwa osoba (prezes z data/prezesiKlubow, tylko nowe gry) — bariera unikalności jej nie przemianowuje. */
+  realny?: true;
   /** Zakres: „k:<klubId>” (osoby klubu) albo „m:<miasto>” (policja, fotoreporter). */
   zakres: string;
   nr: number;

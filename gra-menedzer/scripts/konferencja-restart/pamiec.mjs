@@ -17,7 +17,7 @@ const CYKLE = +arg("--cykle", "6"), SCENA = arg("--scena", "obie"), LEKKA = arg(
 const GRA = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../..");
 const BUD = katalogRoboczy("konferencja-restart/bud"), WY = katalogRoboczy("konferencja-restart");
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
-const LOCK = "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad/build.lock";
+const LOCK = (process.env.DZ_SCRATCH ?? "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad") + "/build.lock";
 
 if (!process.argv.includes("--bez-budowy")) {
   const P = "scripts/studio-grafiki/podglad";

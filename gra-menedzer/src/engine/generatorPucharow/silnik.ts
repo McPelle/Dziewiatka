@@ -69,12 +69,17 @@ export function zawodnikZKadry(s: StanGry, d: Druzyna, z: { dna: number; nazwisk
 }
 /** Usuwa kluby-gości z poprzednich sezonów (z ich zawodnikami), których nie ma w bieżących pucharach. Zostają goście,
  *  których zawodników gracz obserwuje / negocjuje / ma w raportach skautów (swiat.ts chronieniZawodnicy). */
+/** [rozgrywki] 2.1.22 (B2): klub, który zagrał w lidze piramidy, przestaje być gościem PP na stałe (po spadku poza piramidę nie
+ *  jest już kasowany z kadrą przez sprzatnijGosci). Wołane przy sprzątaniu i na koniec przełomu sezonu. */
+export function zdejmijGosciWLigach(s: StanGry) {
+  for (const l of s.ligi) for (const id of l.kluby) { const k = s.kluby[id] as (Klub & { goscPP?: number }) | undefined; if (k && k.goscPP != null) delete k.goscPP; }
+}
 export function sprzatnijGosci(s: StanGry, zostaw: Set<string>) {
-  const wLigach = new Set(s.ligi.flatMap((l) => l.kluby));
+  zdejmijGosciWLigach(s);
   const chron = chronieniZawodnicy(s);
   for (const [id, k] of Object.entries(s.kluby)) {
+    if (!k.pozaPiramida && (k as Klub & { goscPP?: number }).goscPP != null) { delete (k as Klub & { goscPP?: number }).goscPP; continue; } // gość w piramidzie (sezon.ts) — zostaje
     const g = (k as Klub & { goscPP?: number }).goscPP; if (g == null || g === s.sezon || zostaw.has(id) || id === s.mojKlub) continue;
-    if (!k.pozaPiramida || wLigach.has(id)) { delete (k as Klub & { goscPP?: number }).goscPP; continue; } // gość awansował do piramidy (sezon.ts) — zostaje
     if (k.zawodnicy.some((z) => chron.has(z))) continue; // gracz interesuje się zawodnikiem — klub zostaje w świecie
     if (s.zawodnicy && Object.values(s.trofeaKlubow ?? {}).length && (s.trofeaKlubow?.[id]?.length ?? 0) > 0) continue; // ma trofea w historii — zostaje (archiwum)
     for (const z of k.zawodnicy) if (s.zawodnicy[z]?.klubId === id && !s.wolni.includes(z)) delete s.zawodnicy[z];

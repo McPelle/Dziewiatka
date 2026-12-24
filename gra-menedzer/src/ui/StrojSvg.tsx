@@ -60,6 +60,7 @@ export interface PropsStroju { kit: StrojRysunek; szer?: number; bramkarz?: bool
   /** (3D) edycja okolicznościowa (generatorBrandinguLig/edycje) */ edycja?: import("./three/wzorStroju").EdycjaProjektu;
   /** (3D) opaski: kapitańska, żałobna */ opaski?: import("./three/wzorStroju").OpaskiProjektu;
   /** wymuś grafikę wektorową (bez 3D) */ plaski?: boolean;
+  /** obraz 3D tylko, gdy już jest w pamięci (bez zlecania renderu) — np. na czas wczytywania sceny 360° */ tylkoZPamieci?: boolean;
   /** (2D) nogi z kompletu meczowego (kompletMeczowy/getry): wariant getrów, taśma, kolor nagolennika i butów */ nogi?: { wariant: "zrolowane" | "doKolana" | "nadKolano"; tasma?: "podKolanem" | "kostka" | null; nagolennik?: string; buty?: string; skora?: string };
   /** dotknięcie otwiera okno „Strój 360°” (obrót palcem/myszą); obiekt — dodatkowe opcje (komplety do przełączania, zawodnik, tytuł) */ podglad360?: boolean | Partial<Opcje360> }
 
@@ -343,11 +344,11 @@ function StrojSvgObraz(p: PropsStroju) {
   const [obraz, setObraz] = useState<string | null>(() => (o ? zPamieci(o) : null));
   useEffect(() => {
     if (!o) { setObraz(null); return; }
-    const z = zPamieci(o); setObraz(z); if (z) return;
+    const z = zPamieci(o); setObraz(z); if (z || p.tylkoZPamieci) return;
     let zyje = true;
     stroj3d(o).then(async (u) => { if (zyje && u && (await obrazWidoczny(u)) && zyje) setObraz(u); }).catch(() => undefined);
     return () => { zyje = false; };
-  }, [klucz]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [klucz, !!p.tylkoZPamieci]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!obraz) return <StrojSvgPlaski {...p} />;
   const h = (szer * (tylkoKoszulka ? 80 : 150)) / 100;
   return <View style={{ width: szer, height: h }}><Image source={{ uri: obraz }} style={{ width: szer, height: h }} resizeMode="contain" onError={() => { zapomnijSprawdzenie(obraz); setObraz(null); }} /></View>;

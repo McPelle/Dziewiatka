@@ -6,7 +6,7 @@ from PIL import Image
 
 G = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # katalog gra-menedzer
 ZASOBY_3D = os.path.join(G, 'src', 'ui', 'three', 'zasoby')
-PODGLAD = os.environ.get('PODGLAD', '/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad/generatory_podglad')
+PODGLAD = os.environ.get('PODGLAD', os.environ.get("DZ_SCRATCH", "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad") + '/generatory_podglad')
 
 
 def rng(nazwa: str, ziarno: int = 0) -> np.random.Generator:

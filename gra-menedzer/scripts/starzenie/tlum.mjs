@@ -5,7 +5,7 @@ import fs from "node:fs"; import path from "node:path"; import os from "node:os"
 const require = createRequire(import.meta.url);
 let chromium; try { ({ chromium } = require("playwright")); } catch { ({ chromium } = require(path.join(process.env.NODE_PATH || "/opt/node22/lib/node_modules", "playwright"))); }
 const TU = path.dirname(fileURLToPath(import.meta.url)), GRA = path.resolve(TU, "../..");
-const SCR = "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad";
+const SCR = (process.env.DZ_SCRATCH ?? "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad");
 const TMP = process.env.STARZENIE_TMP || (fs.existsSync(SCR) ? path.join(SCR, "starzenie") : path.join(os.tmpdir(), "starzenie"));
 fs.mkdirSync(TMP, { recursive: true });
 const js = path.join(TMP, "tlum.js");

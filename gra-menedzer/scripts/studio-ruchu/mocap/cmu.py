@@ -10,7 +10,7 @@ from asfamc import ASF, czytaj_amc, fk
 
 KORZEN = os.path.dirname(TU)
 ZRODLA = json.load(open(os.path.join(KORZEN, 'zrodla.json')))
-SCR = '/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad'
+SCR = os.environ.get("DZ_SCRATCH", "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad")
 TMP = os.environ.get('STUDIO_TMP') or (os.path.join(SCR, 'studio_ruchu') if os.path.isdir(SCR) else '/tmp/studio_ruchu')
 SUROWE = os.path.join(TMP, 'cmu')
 FPS = 30

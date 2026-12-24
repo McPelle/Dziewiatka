@@ -3,6 +3,7 @@
 // po datach jest idempotentne). Odczyty stanu (mecz dnia, kontekst meczu) działają bez ładowania — czytają s.uefa z zapisu.
 import type { StanGry } from "../types";
 import type { MeczU, Rozg } from "./typy";
+import { nalozKalibracjeRywala, zdejmijKalibracjeRywala } from "./kalibracjaGosci";
 
 type Modul = typeof import("./gra");
 let mod: Modul | null = null;
@@ -57,7 +58,13 @@ export function kontekstMeczuUefa(s: StanGry, data: Date): { rozgrywki: Rozg; na
 export function zasadyZmianUefa(s: StanGry): { limit: number; okna: number; powrotne: boolean; lawka: number; opis: string } | null {
   return (s as { _uefaNaZywo?: boolean })._uefaNaZywo ? { limit: 5, okna: 3, powrotne: false, lawka: 12, opis: "UEFA: 5 zmian w maks. 3 przerwach (+1 w dogrywce), 23 zawodników w protokole" } : null;
 }
-export function ustawMeczUefaNaZywo(s: StanGry, tak: boolean) { const x = s as { _uefaNaZywo?: boolean }; if (tak) x._uefaNaZywo = true; else delete x._uefaNaZywo; }
+/** Tryb meczu UEFA na żywo. `para` (MeczUefaGracza.para): zagraniczny rywal dostaje na czas meczu nakładkę kalibracji UEFA (+δ,
+ *  kalibracjaGosci.ts — ta sama skala co w symulacji klubów AI); koniec/anulowanie meczu przywraca umiejętności. */
+export function ustawMeczUefaNaZywo(s: StanGry, tak: boolean, para?: [string, string] | null) {
+  const x = s as { _uefaNaZywo?: boolean };
+  if (tak) { x._uefaNaZywo = true; nalozKalibracjeRywala(s, s.uefa, para?.find((id) => id !== s.mojKlub)); }
+  else { delete x._uefaNaZywo; zdejmijKalibracjeRywala(s); }
+}
 
 /** Mecze UEFA klubu gracza po zakończeniu sezonu ligowego (finały LM/LE/LK, gdy liga już skończona): najbliższy nierozegrany mecz
  *  (z klubem-gościem przygotowanym do meczu na żywo). Pusta lista, gdy silnik niezaładowany albo brak takich meczów. */

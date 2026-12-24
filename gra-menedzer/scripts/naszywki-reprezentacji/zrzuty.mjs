@@ -7,7 +7,7 @@ import fs from "node:fs"; import path from "node:path"; import { fileURLToPath }
 const require = createRequire(import.meta.url);
 let chromium; try { ({ chromium } = require("playwright")); } catch { ({ chromium } = require(path.join(process.env.NODE_PATH || "/opt/node22/lib/node_modules", "playwright"))); }
 const TU = path.dirname(fileURLToPath(import.meta.url)), GRA = path.resolve(TU, "../..");
-const OUT = "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad/naszywki-reprezentacji"; const KAT = path.join(OUT, "bud"); fs.mkdirSync(KAT, { recursive: true });
+const OUT = (process.env.DZ_SCRATCH ?? "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad") + "/naszywki-reprezentacji"; const KAT = path.join(OUT, "bud"); fs.mkdirSync(KAT, { recursive: true });
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
 const P = "scripts/studio-grafiki/podglad";
 execFileSync(path.join(GRA, "node_modules/.bin/esbuild"), ["scripts/naszywki-reprezentacji/podglad.tsx", "--bundle", "--format=iife", `--outdir=${KAT}`, "--asset-names=a/[name]-[hash]",

@@ -52,7 +52,7 @@ export function stanAkademii(s: StanGry): StanAkademii | undefined {
     st = {
       wersja: 1, klubId: k.id, tyg: 0,
       cert: { poziom: cert, od: s.sezon - 1, wizyty: 0 },
-      polityka: { skladka: typowaSkladka(k.poziom, duzeMiasto(k)), korektaRae: false, obozy: k.poziom <= 6, internat: k.poziom <= 2, sms: k.poziom <= 3, uksPartnerzy: k.poziom <= 2 ? 6 : k.poziom <= 4 ? 3 : k.poziom <= 6 ? 1 : 0 },
+      polityka: { skladka: typowaSkladka(k.poziom, duzeMiasto(k)), korektaRae: false, obozy: k.poziom <= 6, internat: k.poziom <= 2, sms: k.poziom <= 3, uksPartnerzy: k.poziom <= 2 ? 6 : k.poziom <= 4 ? 3 : k.poziom <= 6 ? 1 : 0, naborDyrektor: s.kadrySam !== true }, // 2.1.20: dyrektor naboru włączony, chyba że gracz prowadzi kadry sam (stare kariery po migracji: engine/dyrektorzy.ts)
       umowy: {}, agenci: [], osoby: [], ksiega: [nowaKsiega(s.sezon)], kronika: [], zdjecia: [], puchary: [], licznik: 0,
     };
     s.akademiaKlubu = st;

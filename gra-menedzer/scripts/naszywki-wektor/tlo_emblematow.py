@@ -10,7 +10,7 @@ import cv2
 from PIL import Image
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-KOPIA = "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad/komplet_meczowy/kopia_assets"
+KOPIA = os.environ.get("DZ_SCRATCH", "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad") + "/komplet_meczowy/kopia_assets"
 sucho = "--sucho" in sys.argv
 pliki = [a for a in sys.argv[1:] if not a.startswith("--")]
 if not pliki:  # celowo bez trybu „wszystkie”: białe obrzeże bywa częścią znaku (gwiazdy LM, obrys tarczy) — tylko wskazane pliki

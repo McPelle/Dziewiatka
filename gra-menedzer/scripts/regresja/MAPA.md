@@ -168,6 +168,20 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 
 | # | Nowość (skrót) | Kontrola |
 |---|---|---|
+| 1 | Nowa postać piłkarza: pełne ciało z palcami, uszami i prawdziwymi oczami (tęczówka w kolorze oczu, błysk na… | `parytet-trybow (160, 161)` [łańcuch]; wizualne — bramka zrzutów |
+| 2 | Każdy zawodnik ma inną twarz i budowę ciała z DNA — nos, oczy, brwi, uszy, usta, broda, tusza, mięśnie; ten sam… | `parytet-trybow (160, 161, 162)` [łańcuch] |
+| 3 | Stroje leżą na ciele jak tkanina: równe brzegi rękawów i nogawek, podwinięty obrąbek, koszulka opada z ramion… | wizualne — bramka zrzutów; `parytet-trybow (83)` [łańcuch] |
+| 4 | Spodenki we współczesnej długości (ok. 9 cm nad kolanem, jak w transmisjach), lajkry kończą się równo z nogawką. | `parytet-trybow (56, 162)` [łańcuch]; wizualne — bramka zrzutów |
+| 5 | Opuszczone getry odsłaniają tę samą skórę co ręce i twarz — jeden odcień skóry na całym ciele. | `parytet-trybow (162)` [łańcuch] |
+| 6 | Masywni zawodnicy trzymają ręce przy boku, nie wchodzą nimi w koszulkę. | `parytet-trybow (162)` [łańcuch]; wizualne — bramka zrzutów |
+| 7 | Korki niskie albo z dzianinowym kołnierzem na kostce (z DNA zawodnika), skarpeta antypoślizgowa wchodzi do buta. | `parytet-trybow (161)` [łańcuch]; wizualne — bramka zrzutów |
+| 11 | Oczy żywe: tęczówka z DNA (włókna, kołnierz, rąbek), rzęsy 3D zamykające się z powieką, film łzowy, cień oczodołu, wilgotna rogówka. | `parytet-trybow (166)` [łańcuch]; wizualne — bramka zrzutów |
+| 12 | Kibice z bliska zbudowani z modelu zawodnika: prawdziwa anatomia zamiast klocków, siedzą z dłońmi na udach, wstają i podnoszą ręce. | `parytet-trybow (168)` [łańcuch]; wizualne — bramka zrzutów |
+| 13 | Jasna skóra naturalna w świetle meczu — bez żółto-pomarańczowego „plastiku”, jeden odcień na twarzy i rękach. | `parytet-trybow (165, 162)` [łańcuch]; wizualne — bramka zrzutów |
+| 14 | Słabsze telefony dostają lżejszą postać (3 poziomy szczegółu) bez zmiany wyglądu stroju i twarzy. | `parytet-trybow (167)` [łańcuch] |
+| 10 | Skóra jak prawdziwa: pory i drobny relief naskórka widoczne z bliska (twarz, ręce, nogi). | `parytet-trybow (165)` [łańcuch]; wizualne — bramka zrzutów |
+| 9 | Strój nie przenika ciała w ruchu: strażnik 13 póz × 5 typów ciała (przenikanie, szpary przy brzegach, ręce w stroju, szew kołnierz–szyja). | `parytet-trybow (164)` [łańcuch] |
+| 8 | Korki jak prawdziwe: cholewka zakrywa podbicie aż do języka, sznurówki z kokardką, język, cienka podeszwa z lankami… | `parytet-trybow (163)` [łańcuch]; wizualne — bramka zrzutów |
 | 1 | Wskaźnik kosztów kadry UEFA za rok kalendarzowy do 31 grudnia, amortyzacja kart przez kontrakt, wynik na zbyciu z 3 lat, siatka kar UEFA — każdy polski klub w pucharach… | `parytet-trybow (85)` [łańcuch] |
 | 2 | Lista A/B w pucharach: szkolenie lokalne z historii kariery (bez względu na obywatelstwo), lista B po 2 latach w klubie, zimą maks. 3 nowe nazwiska, te same zgłoszenia dla klubów AI… | `parytet-trybow (85)` [łańcuch] |
 | 3 | Licencja na awans: oświetlenie, podgrzewana murawa i monitoring obok pojemności — ta sama ocena dla klubów AI… | `parytet-trybow (85)` [łańcuch] |
@@ -894,6 +908,29 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 |---|---|---|
 | 1 | Opaska kapitana to prawdziwa opaska 3D, a nie nadruk: równy pierścień dociśnięty do rękawa, jeden kolor, haftowane „C” i rzep z tyłu… | `parytet-trybow (64)` [łańcuch] |
 
+## 2.1.18 (22.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| ł1 | [łańcuch] Kołnierz 3D na krzywej dekoltu (koszulkaHD.wyprostujDekolt → geometry.userData.dekolt2118.krzywa → kolnierzSzyja3d): dekolt wyprostowany pod szyję gładkim szeregiem cos (krzywa nigdy w skórze — próbkowanie po trójkątach), szew ściągacza z tej samej krzywej, ściana = stożek z górną otoczką, prążek na całej ścianie — 0 schodków z przodu/boku/3/4/tyłu, 2 stroje (jasny kołnierz/ciemna koszulka i odwrotnie). | tryb=duze widoki szyi, zoom 4×. |
+| ł2 | [łańcuch] Kołnierz 3D już dodany (postać 4K) → uKol3d = 1 także gdy dodajKolnierzSzyi zwraca null (bez prostokątnych łat malowanego kołnierza 2D pod prążkiem). | tryb=duze/sylw, zoom 4× |
+| ł3 | [łańcuch] Rękaw/bark ciała 4K (koszulkaHD.dopasujRekawy + obnizBarki): rękaw ≤ 1 cm od ramienia, bark bez „bańki”; brzeg rękawa i strefa opaski w osi ramienia ze szkieletu (bielizna3d.ramieRekawa, GLSL_RAMIE_K), opaska z morfami koszulki (wyglad3d2110.morfyOpaski), polygonOffset −3/−12. | tryb=duze/sylw, zoom 4× |
+| ł4 | [łańcuch] Prążek ściągacza kołnierza 3D tylko w mapie normalnych (TK_PRAZEK_N z Blendera, podziałka ~1,8 mm, normalScale 0,27 = ×0,3), mipmapy + anizotropia 8, wygasa z odległością (1,2–5 m) i przy podziałce < 2 px — bez „karbowania” i zygzaka w zbliżeniu 4×. | tryb=duze (szyja 4 kadry), zoom 4× ciemny/jasny strój |
+| ł5 | [łańcuch] Górny wałek kołnierza: górna otoczka obwodowa (≤ 4 mm w górę) — równy łuk także z tyłu po prawej; styk ze skórą = miękkie AO ≤ 1 mm (×0,8, atrybut aKzW), tylne ścianki na sylwetce brzegu rozjaśnione (bez czarnej kreski 1 px). Prostowanie dekoltu (wyprostujDekolt) tylko na ciele 4K — stary model jak przed 2.1.18. | tryb=duze 3/4 tył, zoom linii styku |
+| ł6 | [łańcuch] Tkaniny strojów z Blendera (scripts/generatory/tkaniny_blender.py → tkaniny_pakuj.py → tkaniny_ktx2.mjs): dżersej koszulki, splot skośny spodenek (144 nitki/kafel), prążek; średni 512 px wbudowane, wysoki/4K 1024 px KTX2 (UASTC + mipmapy) z zapasem WebP (public3d/tekstury/tkaniny, LICENCJE.txt); słaby bez map. | tryb=tkanina (pierś, spodenki, tors), fps.cjs słaby/ultra |
+| 12 | Koszulka wysokopoligonowa blisko kamery (podział Loopa z wagami skóry, wygładzony bark, LOD < 14 m z histerezą 18 m) i kołnierz 3D na ciele 4K: wypełnienie leży na materiale, prążek wstaje przy szyi, nadruk pasów od szwu w górę, bez skóry pod ściągaczem z przodu; maska opaski także przy pasze [łańcuch] | `parytet-trybow (79, 83)`, `kolnierze/tester.ts` [łańcuch] |
+| 11 | Fałdy koszulki tylko w strefach ciała (pacha, pas, rękaw) — gładki tors bez „bąbli”; nadruk sponsora matowy (05e4b366) [łańcuch] | `parytet-trybow (79)` [łańcuch] |
+| 10 | Koszulka z gładkiego poliestru sublimowanego (splot niewidoczny z dystansu, satyna 0,45–0,55); opaska kapitana jako gładka taśma z płaskim „C”, przylega w 8 pozach ruchu (maska pod opaską bez fałd); pasy nadruku dochodzą do szwu ściągacza. **Barki: niezgodne z Grą B — wstrzymane do wydania** (siatka koszulki 2235 trójkątów; w toku: koszulka wysokopoligonowa) [łańcuch] | `parytet-trybow (79)` ruch opaski, `parytet-trybow (83)` [łańcuch] |
+| 9 | Opaska kapitana maksymalnie dociśnięta: promień z rzeczywistej powierzchni rękawa (wierzch 1 mm nad materiałem), wagi kości rękawu w każdym kierunku — idzie za ramieniem w biegu i cieszynce; ściągacz kołnierza 1,4 cm [łańcuch] | `parytet-trybow (79)` [łańcuch] |
+| 8 | Lajkry nigdy spod spodenek (każda długość z DNA, sędzia też; do kostki tylko spodnie bramkarza); jedna definicja długości stroju `DLUGOSCI_STROJU` (IFAB P4 — tylko kolory, długości = model gry) [łańcuch] | `parytet-trybow (83)` [łańcuch] |
+| 7 | Kołnierz bez szczerby przy obojczykach: ściągacz po powierzchni skóry (trójkąty), przykrywa brzeg dekoltu 360°, gładki górny brzeg (144 kierunki) [łańcuch] | `parytet-trybow (83)` [łańcuch] |
+| 5 | Kołnierz zawsze zapięty pod szyję: każdy krój (okrągły, V, polo, stójka, mandaryn, koperta…) bez serka, rozcięcia, listwy i guzików; kołnierz 3D ze ściągaczem od brzegu dekoltu do szyi (prążek, grubość, bez szpary), każdy profil i każda postać (zawodnicy, bramkarze, sędziowie); oba tryby… [łańcuch] | `parytet-trybow (83)`, `kolnierze` |
+| 6 | Opaska kapitana jako pierścień z przekroju ramienia (dwie elipsy z wierzchołków rękawa), bez „płata” przy pasze: wstawki boczne koszulki kończą się pod pachą, lamówka rękawa tylko na rękawie (wagi kości); oba tryby… [łańcuch] | `parytet-trybow (83)` |
+| 1 | Fundament 4K: jakość obrazu 3D Auto / Słaby / Średni / Wysoki / ULTRA 4K (wykrywanie urządzenia, pomiar klatek na rozgrzewce z obniżaniem i powrotem), tekstury do 4096 px (murawa, stroje, herby 3D, banery, zdjęcie drużyny), budżet pamięci tekstur (iOS), KTX2/Basis z zapasem; oba tryby… | `parytet-trybow (76)` [łańcuch] |
+| 2 | 4K krok 2: cienie (ULTRA ×2 do 4096) i MSAA z profilu, LOD tłumu (ULTRA 32 000, kibice 3D do 60 m), atlas strojów meczu i piłka w 4K, ciągłe dalekie linie murawy; oba tryby… | `parytet-trybow (76)` [łańcuch] |
+| 3 | Opaski kapitana klubowe: każda drużyna (kluby Ekstraklasa→klasa C, rezerwy, juniorzy, kluby UEFA, reprezentacje) w barwach ze znakiem wodnym ton w ton; opaska rozgrywek tam, gdzie wymaga regulamin (UEFA tylko „C”); tekstura 4K; duże „C” na zewnątrz ramienia; barwy klubu z cienką krawędzią zamiast żółci (≥95%); żałobna/własna jako bryła 3D (mecz — cała drużyna); oba tryby… [łańcuch] | `parytet-trybow (79)` |
+| 4 | Źródło 4K wszystkich elementów: profil „4K” (nie ULTRA), strój meczu/360°/opaska/piłka/murawa/banery/herb/zdjęcie ze źródła 4096, niższe profile tylko zmniejszają; inwentarz 4K (N/M rośnie z łatkami); opaska dopasowana pod pachą; oba tryby… [łańcuch] | `parytet-trybow (83)`, `jakosc4k` |
+## 2.1.19 (sesja 3 — hala i plaża, numeracja sesji)
 ## 2.1.19.1 (sesja 3 — hala i plaża, numeracja sesji)
 
 | # | Nowość (skrót) | Kontrola |
@@ -1087,7 +1124,10 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 36 | Paczka startowa 37,3 → 24,9 MB: otoczenie stadionów z OSM (12,3 MB) ładowane dopiero przy scenie stadionu; menu SE2 1677 → 1362 ms | `paczka-p7 (36)` [łańcuch]; `scripts/paczka/rozbicie.mjs` (raport paczki) |
 | 37 | Zapis i wczytanie nie zmieniają gry: plan budżetu klubów, formacje trenerów AI w kolejce, plan treningu, umiejętności i budowa osób z ostatniego dnia, kotwice talentów — po wczytaniu tak samo jak bez przerwy (4 kariery × 2 sezony ze startu z zapisu 2.1.18) | `parytet-trybow (263)` [łańcuch]; pełny: `scripts/zapis-migracje/czteryKariery.ts` + `porownajKariery.mjs` |
 | 38 | Nowa gra: pierwsze wczytanie nie podwaja meczów i goli prawdziwych zawodników (kariera klubowa i reprezentacja; wcześniej ok. 350–480 osób) | `parytet-trybow (266)` [łańcuch] |
-| 39 | Ekrany sponsorów i sprzętu tylko pokazują dane — otwarcie nie zmienia gry (warunki umów i zegar butów w logice dnia); nowe kluby z przełomu sezonu mają kołnierze od razu, nie dopiero po wczytaniu | `parytet-trybow (269)` [łańcuch] |
+| 39 | Zapis zepsuty dawnym pierwszym wczytaniem (podwojony dorobek, kadry z do = null) w 1. sezonie: wczytanie naprawia kariery i kadry do stanu świeżej gry (+ dorobek z gry), raz na zapis; poprawne zapisy bez zmian | `parytet-trybow (271)` [łańcuch]; zapis kodem sprzed poprawki: `scripts/zapis-migracje/generujB1.mjs` |
+| 40 | Ekrany sponsorów i sprzętu tylko pokazują dane — otwarcie nie zmienia gry (warunki umów i zegar butów w logice dnia); nowe kluby z przełomu sezonu mają kołnierze od razu, nie dopiero po wczytaniu | `parytet-trybow (269)` [łańcuch] |
+| 41 | Nowa kariera od pierwszego dnia taka, jak po wczytaniu zapisu (agenci, przynależność, stany modułów, znaczniki migracji) — pierwsze wczytanie niczego w świecie nie zmienia | `parytet-trybow (273)` [łańcuch] |
+| 42 | Aktualizacja danych karier nie podwaja występów prawdziwych zawodników w reprezentacjach; mecze zagrane w grze zostają | `parytet-trybow (274)` [łańcuch] |
 | 14 | P48: przerwa meczu — analiza 1. połowy i zalecenie asystenta (mowa trenera AI, podpowiedzi silnika), obie kariery | `parytet-trybow (241)` [łańcuch]; przeglądarka: `testy-gry/e2e4/pauza.js DZ_PRZERWA=1` |
 | 20 | Rezerwy II/III mają kibiców pierwszej drużyny 1:1 — zgody, układy, kosy, młyn, grupy, flagi i herb; mecz rezerw z rywalem jak mecz pierwszej drużyny (regresja łatki 1.9) | `parytet-trybow (247)` [łańcuch]; `latka19` [wszystkie.sh]; przeglądarka: `testy-gry/e2e4/rezerwyKibice.js` |
 

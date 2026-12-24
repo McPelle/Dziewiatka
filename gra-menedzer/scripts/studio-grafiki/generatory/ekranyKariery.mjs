@@ -16,7 +16,7 @@ let chromium; try { ({ chromium } = require("playwright")); } catch { ({ chromiu
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
 const WY = process.argv[2]; if (!WY || WY.startsWith("--")) { console.error("użycie: ekranyKariery.mjs <wyjście> [--katalog …]"); process.exit(2); }
 fs.mkdirSync(WY, { recursive: true });
-const SCR = "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad";
+const SCR = (process.env.DZ_SCRATCH ?? "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad");
 const kat = arg("--katalog", path.join(process.env.STUDIO_TMP || path.join(SCR, "studio_grafiki"), "szybki"));
 const { PROFILE } = await import("../../studio-meczu/urzadzenia.mjs");
 const wybrane = arg("--profil", "oba") === "oba" ? ["iphone", "android"] : [arg("--profil")];

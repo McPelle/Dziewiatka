@@ -2,6 +2,7 @@
 // STS Puchar Polski → Superpuchar (+ Superpuchar Dolnego Śląska), terminy, wyniki, droga klubu gracza, regulaminy (bez przypisów i adresów źródeł),
 // nagrody i archiwum zdobywców. Ładowany WYŁĄCZNIE leniwie (import() z PucharEkran) — razem z silnikiem kraju i encyklopedią.
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { nazwaWyswietlana, tekstZAliasami } from "../data/aliasyNazwKlubow";
 import { odm } from "../engine/losuj";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import type { StanGry } from "../engine/types";
@@ -50,21 +51,21 @@ function Mecz({ m, moj, s, runda }: { m: MeczPuch; moj: string; s: StanGry; rund
   const nasz = m.dom.nazwa === moj || m.gosc.nazwa === moj;
   const w = m.wynikTekst ? m.wynikTekst : tekstWyniku(m);
   const zwD = m.zwyciezca === m.dom.klucz;
-  if (m.wynikTekst && m.wynikTekst.includes(m.dom.nazwa)) return <Text style={[st.maly, { color: nasz ? M.akcent : K.tekst, paddingVertical: 2 }]}>{m.wynikTekst}</Text>;
+  if (m.wynikTekst && m.wynikTekst.includes(m.dom.nazwa)) return <Text style={[st.maly, { color: nasz ? M.akcent : K.tekst, paddingVertical: 2 }]}>{tekstZAliasami(m.wynikTekst)}</Text>;
   const gole = otw ? strzelcyMeczu(s, m) : []; const pokaz = useContext(PokazZawodnika);
   return (
     <Pressable style={{ paddingVertical: 2 }} onPress={() => setOtw(!otw)} accessibilityRole="button">
       <Text numberOfLines={2} style={[st.maly, { color: nasz ? M.akcent : K.tekst, fontWeight: nasz ? "700" : "400" }]}>
-        <Text style={{ fontWeight: zwD ? "800" : "400" }}>{m.dom.nazwa}</Text>
+        <Text style={{ fontWeight: zwD ? "800" : "400" }}>{nazwaWyswietlana(m.dom.nazwa)}</Text>
         <Text style={{ color: K.szary }}> ({m.dom.klasa}) </Text>
         {` ${w} `}
-        <Text style={{ fontWeight: !zwD ? "800" : "400" }}>{m.gosc.nazwa}</Text>
+        <Text style={{ fontWeight: !zwD ? "800" : "400" }}>{nazwaWyswietlana(m.gosc.nazwa)}</Text>
         <Text style={{ color: K.szary }}> ({m.gosc.klasa})</Text>
       </Text>
       {(m.widzowie > 0 || m.transmisja || m.obiekt) && (
         <Text style={[st.maly, { color: K.szary, fontSize: 11 }]}>{[m.godz ? `🕒 ${m.godz}${m.swiatla ? " 💡" : ""}` : "", m.widzowie > 0 ? `👥 ${m.widzowie.toLocaleString("pl-PL")}${m.komplet ? " (komplet)" : ""}` : "", m.transmisja ? `📺 ${m.transmisja}` : "", m.obiekt ? `🏟 ${m.obiekt}` : "", m.neutralny ? "teren neutralny" : ""].filter(Boolean).join(" · ")}</Text>
       )}
-      {otw && (gole.length ? <Text style={[st.maly, { fontSize: 11 }]}>⚽ {gole.map((g, i) => <Text key={i}>{i ? " · " : ""}<Text style={{ color: g.samoboj ? K.szary : K.niebieski }} onPress={g.samoboj ? undefined : () => pokaz(g.strona === "dom" ? m.dom : m.gosc, g)}>{tekstGola(g)}</Text> ({g.strona === "dom" ? m.dom.nazwa : m.gosc.nazwa})</Text>)}</Text>
+      {otw && (gole.length ? <Text style={[st.maly, { fontSize: 11 }]}>⚽ {gole.map((g, i) => <Text key={i}>{i ? " · " : ""}<Text style={{ color: g.samoboj ? K.szary : K.niebieski }} onPress={g.samoboj ? undefined : () => pokaz(g.strona === "dom" ? m.dom : m.gosc, g)}>{tekstGola(g)}</Text> ({nazwaWyswietlana(g.strona === "dom" ? m.dom.nazwa : m.gosc.nazwa)})</Text>)}</Text>
         : <Text style={[st.maly, { fontSize: 11, color: K.szary }]}>{m.zKariery ? "Mecz Twojego klubu — pełny zapis w historii meczów." : m.walkower ? "Walkower — bez strzelców." : "Bez goli w regulaminowym czasie."}</Text>)}
       {otw && <Pressable onPress={() => setKarta(kartaPucharuKraju(s, m, runda))} style={{ alignSelf: "flex-end", paddingVertical: 4 }}><Text style={[st.maly, { color: M.akcent, fontWeight: "800" }]}>{m.gd != null && (m.zwyciezca || m.wynikTekst) ? "relacja ›" : "zapowiedź ›"}</Text></Pressable>}
       {karta && <KartaMeczu s={s} mecz={karta} onClose={() => setKarta(null)} />}
@@ -81,7 +82,7 @@ function Runda({ r, moj, otwarta, przelacz, s, premia, smaczek }: { r: RundaPuch
         <Text style={st.maly}>
           📅 {r.daty?.length ? `${dataPl(r.daty[0])}–${dataPl(r.daty[r.daty.length - 1])}` : dataPl(r.data)} · {r.mecze.length} {r.mecze.length === 1 ? "mecz" : "mecze/meczów"}
           {r.wchodza.length ? ` · dołącza ${r.wchodza.length}` : ""}{r.wolnyLos.length ? ` · wolny los ${r.wolnyLos.length}` : ""} · {r.dogrywka ? "remis: dogrywka + karne" : "remis: od razu karne"}
-          {nasz ? ` · nasz mecz: ${nasz.dom.nazwa} – ${nasz.gosc.nazwa}` : ""}
+          {nasz ? ` · nasz mecz: ${nazwaWyswietlana(nasz.dom.nazwa)} – ${nazwaWyswietlana(nasz.gosc.nazwa)}` : ""}
         </Text>
         {premia && <Text style={[st.maly, { fontSize: 11 }]}>💰 Premia PZPN: {premia}</Text>}
         {smaczek && <Text style={[st.maly, { fontSize: 11, color: M.akcent }]}>{smaczek}</Text>}
@@ -122,7 +123,7 @@ function Losowanie({ roz, s, moj, dzis }: { roz: Rozgrywki; s: StanGry; moj: str
   const losuj = () => {
     if (nasze) {
       const l = losowanieNaZywo(s); if (!l) return;
-      const n = (id: string) => s.kluby[id]?.nazwa ?? id;
+      const n = (id: string) => nazwaWyswietlana(s.kluby[id]?.nazwa) ?? id;
       setWynik({ nazwa: l.nazwa, koszyki: l.los.koszyki.map((k) => `${k.nazwa} (${k.ile})`).join(" · "), pary: [...l.los.pary.map(([a, b]) => ({ dom: n(a), gosc: n(b), nasz: a === s.mojKlub || b === s.mojKlub })), ...(l.los.wolny ? [{ dom: n(l.los.wolny), gosc: "wolny los" }] : [])] });
     } else if (r && poprzOk) setWynik({ nazwa: r.nazwa, koszyki: roz.kod === "STS" && i === 1 ? "koszyk I (zdobywcy PP ZPN) · koszyk II" : "jeden koszyk", pary: paryLosowania(s, roz, i) });
     setIle(0);
@@ -172,13 +173,13 @@ function Drabinka({ roz, moj, s }: { roz: Rozgrywki; moj: string; s: StanGry }) 
         <View style={{ flex: 1 }}>
           <Text style={st.naglowek}>{roz.nazwa}</Text>
           <Text style={st.maly}>{roz.organizator} · {roz.uczestnikow} drużyn</Text>
-          {roz.zwyciezca && <Text style={[st.tekst, { fontWeight: "800" }]}>🏆 {roz.zwyciezca.nazwa}{roz.finalista ? <Text style={st.maly}>  (finalista: {roz.finalista.nazwa})</Text> : null}</Text>}
+          {roz.zwyciezca && <Text style={[st.tekst, { fontWeight: "800" }]}>🏆 {nazwaWyswietlana(roz.zwyciezca.nazwa)}{roz.finalista ? <Text style={st.maly}>  (finalista: {nazwaWyswietlana(roz.finalista.nazwa)})</Text> : null}</Text>}
         </View>
       </View>
       {kopE && (
         <View style={{ marginTop: 8, padding: 8, borderRadius: 8, backgroundColor: K.karta2, borderLeftWidth: 3, borderLeftColor: "#e0a3c8" }}>
           <Text style={[st.maly, { fontWeight: "800", color: K.tekst }]}>👠 Pucharowy Kopciuszek: {kopE.d.nazwa} ({NAZWA_KLASY[kopE.d.klasa] ?? kopE.d.klasa})</Text>
-          <Text style={st.maly}>{kopE.runda === "zdobywca trofeum" ? "Zdobył trofeum!" : kopE.wGrze ? `Wciąż w grze — ${kopE.runda}` : `Dotarł do rundy: ${kopE.runda}`} · {kopE.wygrane} {kopE.wygrane < 5 ? "wygrane" : "wygranych"} · wyeliminował: {kopE.ofiary.map((o) => `${o.nazwa} (${NAZWA_KLASY[o.klasa] ?? o.klasa})`).join(", ")}</Text>
+          <Text style={st.maly}>{kopE.runda === "zdobywca trofeum" ? "Zdobył trofeum!" : kopE.wGrze ? `Wciąż w grze — ${kopE.runda}` : `Dotarł do rundy: ${kopE.runda}`} · {kopE.wygrane} {kopE.wygrane < 5 ? "wygrane" : "wygranych"} · wyeliminował: {kopE.ofiary.map((o) => `${nazwaWyswietlana(o.nazwa)} (${NAZWA_KLASY[o.klasa] ?? o.klasa})`).join(", ")}</Text>
         </View>
       )}
       {okregi.length > 1 && (
@@ -193,12 +194,12 @@ function Drabinka({ roz, moj, s }: { roz: Rozgrywki; moj: string; s: StanGry }) 
         </ScrollView>
       )}
       {roz.podokregi && roz.podokregi.length > 1 && (
-        <Text style={[st.maly, { marginTop: 4 }]}>Etap I ({roz.podokregi.length} {roz.podokregi.length < 5 ? "podokręgi/strefy" : "podokręgów/stref"}): {roz.podokregi.filter((p) => p.zwyciezca).map((p) => `${p.okreg} — ${p.zwyciezca}`).join(" · ")}</Text>
+        <Text style={[st.maly, { marginTop: 4 }]}>Etap I ({roz.podokregi.length} {roz.podokregi.length < 5 ? "podokręgi/strefy" : "podokręgów/stref"}): {roz.podokregi.filter((p) => p.zwyciezca).map((p) => `${p.okreg} — ${nazwaWyswietlana(p.zwyciezca)}`).join(" · ")}</Text>
       )}
       <Losowanie roz={roz} s={s} moj={moj} dzis={dzis} />
       {rundy.map((r, i) => <Runda key={r.nazwa + (r.okreg ?? "") + i} r={r} moj={moj} s={s} premia={premie.get(r.nazwa)} smaczek={smaczek(r)} otwarta={otw === `${i}`} przelacz={() => setOtw(otw === `${i}` ? null : `${i}`)} />)}
       {!rundy.length && <Text style={st.maly}>Drabinka pojawi się po losowaniu.</Text>}
-      {pog.length > 0 && <Text style={[st.maly, { marginTop: 6 }]}>🗡 Pogromcy faworytów: {pog.slice(0, 3).map((p) => `${p.d.nazwa} (${NAZWA_KLASY[p.d.klasa] ?? p.d.klasa}) — ${p.ofiary.map((o) => o.nazwa).join(", ")}`).join(" · ")}</Text>}
+      {pog.length > 0 && <Text style={[st.maly, { marginTop: 6 }]}>🗡 Pogromcy faworytów: {pog.slice(0, 3).map((p) => `${nazwaWyswietlana(p.d.nazwa)} (${NAZWA_KLASY[p.d.klasa] ?? p.d.klasa}) — ${p.ofiary.map((o) => nazwaWyswietlana(o.nazwa)).join(", ")}`).join(" · ")}</Text>}
       {rundy.some((r) => r.mecze.length) && (
         <View style={{ marginTop: 6 }}>
           <Pressable onPress={() => setKrolOtw(!krolOtw)}><Text style={[st.maly, { fontWeight: "800" }]}>{krolOtw ? "▾" : "▸"} 👟 Król strzelców (mecze rozegrane do dziś; dotknij nazwiska — profil, skauting, transfer)</Text></Pressable>
@@ -250,7 +251,7 @@ function Terminy({ sp }: { sp: SezonPucharow }) {
     <View style={st.karta}>
       <Text style={st.naglowek}>📅 Terminarz pucharowy sezonu</Text>
       <Text style={[st.maly, { marginBottom: 4 }]}>STS PP — terminarz PZPN (okna wt–czw, bez okien FIFA i tygodni pucharów UEFA); PP ZPN — środy (etap I jesienią, etap II wiosną).</Text>
-      {wpisy.filter((w) => w.data).map((w, i) => <Text key={i} style={st.maly}><Text style={{ fontWeight: "800" }}>{dataPl(w.data)}</Text> — {w.tekst}</Text>)}
+      {wpisy.filter((w) => w.data).map((w, i) => <Text key={i} style={st.maly}><Text style={{ fontWeight: "800" }}>{dataPl(w.data)}</Text> — {tekstZAliasami(w.tekst)}</Text>)}
     </View>
   );
 }
@@ -261,7 +262,7 @@ function ListaArchiwum({ tytul, lista, max = 40 }: { tytul: string; lista: WpisA
     <View style={st.karta}>
       <Text style={st.naglowek}>{tytul}</Text>
       {lista.slice(0, wiecej ? lista.length : max).map((w, i) => (
-        <Text key={i} style={[st.maly, { color: w.zGry ? M.akcent : K.tekst }]}>{w.sezon}: <Text style={{ fontWeight: "800" }}>{w.zwyciezca}</Text>{w.finalista ? ` — ${w.finalista}` : ""}{w.wynik ? ` ${w.wynik}` : ""}{w.zGry ? " (w grze)" : ""}</Text>
+        <Text key={i} style={[st.maly, { color: w.zGry ? M.akcent : K.tekst }]}>{w.sezon}: <Text style={{ fontWeight: "800" }}>{nazwaWyswietlana(w.zwyciezca)}</Text>{w.finalista ? ` — ${nazwaWyswietlana(w.finalista)}` : ""}{w.wynik ? ` ${w.wynik}` : ""}{w.zGry ? " (w grze)" : ""}</Text>
       ))}
       {lista.length > max && <Pressable onPress={() => setWiecej(!wiecej)}><Text style={[st.maly, { color: K.niebieski }]}>{wiecej ? "Zwiń" : `Pokaż wszystkie (${lista.length})`}</Text></Pressable>}
     </View>

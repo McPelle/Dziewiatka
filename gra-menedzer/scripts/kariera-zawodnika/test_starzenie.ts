@@ -23,7 +23,7 @@ const SEZONY = Number(arg("sezony", "20"));
 const START = arg("start", "akademiaU17") as TypStartu;
 const SCIEZKA = arg("sciezka", "krakow-i");
 const KONTROLE = new Set([0, 5, 10, 15, 20, 25, 30].filter((x) => x <= SEZONY));
-const TMP = process.env.KZ_TMP || "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad/kz200";
+const TMP = process.env.KZ_TMP || (process.env.DZ_SCRATCH ?? "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad") + "/kz200";
 fs.mkdirSync(TMP, { recursive: true });
 
 const bledy: string[] = [];

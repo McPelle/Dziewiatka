@@ -432,6 +432,16 @@ export function rozwinDetale(z: Zawodnik, delta: number): void {
   zapisz(z, a);
 }
 
+/** Równe przesunięcie wszystkich umiejętności liczonych do OVR o delta (deterministycznie, bez losowania; 1–99) — np. nakładka
+ *  kalibracji UEFA na czas meczu (generatorPucharowEuropejskich/kalibracjaGosci). Słabsza noga i cechy ukryte bez zmian. */
+export function przesunUmiejetnosci(z: Zawodnik, delta: number): void {
+  if (Math.abs(delta) < 1e-4) return;
+  const a = new Float64Array(detale(z)); const pozS = pozSZaw(z); const cel = ovrDetali(pozS, a) + delta;
+  for (const i of OVR_KLUCZE_IDX) if (i !== IDX.slabN) a[i] = klamp(a[i] + delta);
+  dopasujOvr(a, pozS, cel);
+  zapisz(z, a);
+}
+
 /** Rozwija grupę (dawny atrybut, np. „str”) o delta punktów — trening fokusowy/indywidualny.
  *  Grupa liczona do OVR rośnie najwyżej do potencjału; grupy spoza OVR (np. przywództwo) — swobodnie. */
 export function rozwinGrupe(z: Zawodnik, g: keyof Atrybuty, delta: number): void {
