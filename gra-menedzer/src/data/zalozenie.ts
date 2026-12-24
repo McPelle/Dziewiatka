@@ -2356,6 +2356,10 @@ export const ZALOZENIE_KLUBOW: Record<string, number> = {
   "Zaskawianka Zaskawie (Wadowice)": 1981, /* sesja 7, 24.12: http://zaskawianka.pl/historia (klub — „przyjmuje się, że rok założenia klubu to 1981”) */
   "KS Przybyszówka": 1947, /* sesja 7, 24.12: https://podkarpackizpn.pl/majowka-wylonila-pierwszych-beniaminkow-przybyszowka-i-glowaczowa-pewne-awansu-kto-kolejny/ (Podkarpacki ZPN — „Klub powstał w 1947 roku”) */
   "DAP Dębica": 2010, /* sesja 7, 24.12: https://podkarpackizpn.pl/szkolki-i-akademie-z-gwiazdka-w-dap-debica-kazdemu-chcemy-stworzyc-miejsce/ (Podkarpacki ZPN — „w 2010 roku założył DAP w Dębicy”) */
+  // sesja 7, partia B (24.12): braki danych klubów — mazowieckie, łódzkie, wielkopolskie, kujawsko-pomorskie, pomorskie, opolskie (tylko źródła oficjalne)
+  "Ożarowianka Ożarów Mazowiecki": 1924, /* sesja 7, 24.12: https://ozarowianka.pl/klub/historia/ (klub: „Za początek klubu przyjmujemy rok 1924”) */
+  "Escola Varsovia": 2012, /* sesja 7, 24.12: https://escolavarsovia.pl/ (klub: „założona w 2012 roku”) */
+  "Zryw Sobolew": 1946, /* sesja 7, 24.12: https://zrywsobolew.pl/ (klub: „Datę założenia klubu przyjęto na lipiec 1946”) */
 };
 
 /** Rok założenia klubu (jeśli znany). */
