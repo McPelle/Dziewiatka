@@ -17,6 +17,7 @@ import { obsadaFP } from "./sedziowie";
 import { FAULE_FP } from "./liga";
 import { pogodaPlazy } from "./nawierzchnia";
 import type { LigaFP, MeczFP } from "./typy";
+import { karneMeczuFP } from "./skladyFP";
 
 export interface WpisRelacji { min: string; tekst: string; gol?: boolean }
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
@@ -25,14 +26,22 @@ const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).
  *  minutaFP (scena 3D sesji 4), więc gole w 3D padają w tych samych minutach co w relacji i w wyniku ligi. */
 export interface PlanRelacjiFP { wpisy: { t: number; tekst: string; gol?: boolean }[]; gole: { t: number; kto: number }[]; czerwona?: { t: number; kto: number }; czas: number; okres: number }
 export function relacjaMeczu(s: StanGry, L: LigaFP, kol: number, m: MeczFP, nasza?: number, strzelec?: string): WpisRelacji[] {
-  const P = planRelacjiFP(s, L, kol, m, nasza, strzelec);
+  const P = planRelacjiFP(s, L, kol, m, nasza, strzelec); const A = L.druzyny[m.a].nazwa, B = L.druzyny[m.b].nazwa;
+  if (m.wo && !m.wo.boisko) return [{ min: mmss(0), tekst: `Mecz ${A} — ${B} nie odbył się: walkower ${m.ga}:${m.gb}.` }]; // 2.1.25 (P123, P143)
   const res: WpisRelacji[] = [...P.wpisy].sort((x, y) => x.t - y.t).map((x) => ({ min: mmss(x.t), tekst: x.tekst, gol: x.gol }));
-  res.push({ min: mmss(P.czas), tekst: `Koniec meczu: ${L.druzyny[m.a].nazwa} — ${L.druzyny[m.b].nazwa} ${m.ga}:${m.gb}.` });
+  // 2.1.25 (P135): seria rzutów karnych — kolejność wykonawców z protokołu (skladyFP.karneMeczuFP → przepisyMeczu.kolejnoscKarnych), bez losowania
+  const mb = m.wo?.boisko ?? m; const K = karneMeczuFP(s, L, kol, mb as MeczFP);
+  if (K && mb.karne) { const nz = (l: string[]) => l.map((id) => s.zawodnicy[id]?.nazwisko ?? "?").join(", ");
+    res.push({ min: mmss(P.czas), tekst: `Rzuty karne — każdy z ${K.uprawnionych} uprawnionych strzela, zanim ktokolwiek wykona drugi rzut. ${A}: ${nz(K.a)}. ${B}: ${nz(K.b)}. Seria ${mb.karne[0]}:${mb.karne[1]}.` }); }
+  res.push({ min: mmss(P.czas), tekst: m.wo?.boisko ? `Koniec meczu: ${A} — ${B} ${mb.ga}:${mb.gb}. Po proteście — walkower ${m.ga}:${m.gb}.` : `Koniec meczu: ${A} — ${B} ${m.ga}:${m.gb}.` });
   return res;
 }
-export function planRelacjiFP(s: StanGry, L: LigaFP, kol: number, m: MeczFP, nasza?: number, strzelec?: string): PlanRelacjiFP {
+export function planRelacjiFP(s: StanGry, L: LigaFP, kol: number, m0: MeczFP, nasza?: number, strzelec?: string): PlanRelacjiFP {
+  // 2.1.25 (P127): walkower po proteście — relacja i scena 3D (minutaFP) pokazują mecz z boiska; walkower bez gry — bez wydarzeń
+  const m: MeczFP = m0.wo?.boisko ? { ...m0.wo.boisko } : m0;
   const r = losFP(s, "relacjaFP", L.key, kol, m.a, m.b); const A = L.druzyny[m.a].nazwa, B = L.druzyny[m.b].nazwa;
   const fut = L.dysc === "futsal"; const czas = fut ? 40 * 60 : 36 * 60; const okres = fut ? 20 * 60 : 12 * 60;
+  if (m0.wo && !m0.wo.boisko) return { wpisy: [{ t: 0, tekst: `Walkower ${m0.ga}:${m0.gb} — mecz się nie odbył.` }], gole: [], czas, okres };
   const ob = obsadaFP(s, L, kol, m.a, m.b);
   const out: { t: number; tekst: string; gol?: boolean }[] = [];
   out.push({ t: 0, tekst: `Początek meczu: ${A} — ${B}. Sędziują: ${ob.sedzia} i ${ob.drugi}${ob.trzeci ? `, trzeci sędzia ${ob.trzeci}` : ""}${ob.czas ? `, czas mierzy ${ob.czas}` : ""}.${fut ? " Dwie połowy po 20 minut czystej gry." : " Trzy tercje po 12 minut, gra boso na piasku."}` });

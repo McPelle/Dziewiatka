@@ -7,6 +7,7 @@ import { normWoj, regionLigi } from "./piramida";
 import { MIASTA } from "./puchar";
 import { KLUBY_FE_2026, KLUBY_PE_2026, TERMINARZ_FE_2026, TERMINY_FE_2026, realneFE, realnePE } from "./kluby2026";
 import type { LigaFP, MeczFP } from "./typy";
+import { WALKOWER, walkowerFutsal, walkowerPlaza, type PowodWalkowera, type PowodWalkoweraPlazy } from "./przepisyMeczu";
 import { losTabeli } from "../tabelaLosowanie";
 import { MIASTA_WOJ } from "../../data/miastaWoj";
 import { dataB } from "../smaczkiB/stan";
@@ -117,6 +118,7 @@ export const zwyciezcaFP = (m: MeczFP): 0 | 1 | null => m.ga > m.gb ? 0 : m.gb >
 /** Punkty za mecz: futsal 3/1/0 (regulamin Futsal Ekstraklasy art. 4); plaża 3 — w czasie gry, 2 — po dogrywce, 1 — po karnych, 0 — porażka
  *  (regulamin rozgrywek piłki plażowej PZPN 2026, art. 8 ust. 1). */
 export function punktyFP(dysc: "futsal" | "plaza", m: MeczFP): [number, number] {
+  if (m.wo?.winna === 2) return [0, 0]; // 2.1.25 (P123): walkower obustronny — punktów nie dostaje żadna drużyna (README: model zapisu 0:0)
   const z = zwyciezcaFP(m);
   if (z === null) return [1, 1];
   const w = dysc === "plaza" ? (m.roz === "karne" ? 1 : m.roz === "dogr" ? 2 : 3) : 3;
@@ -197,6 +199,18 @@ export function symulujMecz(s: StanGry, L: LigaFP, kol: number, a: number, b: nu
   return { a, b, ga, gb, data: L.terminy[kol], ...cz };
 }
 
+/** 2.1.25 (P123, P143): wynik meczu po walkowerze — przepisyMeczu.walkowerFutsal (0:5; art. 5.8 FE — korzystniejszy wynik z boiska
+ *  zostaje, gdy mecz rozegrano) i walkowerPlaza (0:5, kara za niestawienie 1000 zł, zwycięzca 3 pkt — w tabeli jak zwycięstwo w czasie gry).
+ *  Futsal: kara za niestawienie z WALKOWER.karyNiestawienie (I liga 5000 zł, II liga 2000 zł). Plaża — walkower obustronny: MODEL jak w futsalu
+ *  (0:0, bez punktów; II/29 nie opisuje). `boisko` — mecz rozegrany (walkower po proteście); bez niego mecz się nie odbył (bez kartek i fauli). */
+export function walkowerMeczuFP(L: LigaFP, kol: number, a: number, b: number, winna: 0 | 1 | 2, powod: PowodWalkowera | PowodWalkoweraPlazy, boisko?: MeczFP): MeczFP {
+  const data = L.terminy[kol]; const nies = powod === "niestawienie" || powod === "mniejNiz3";
+  const kara = L.dysc === "futsal" ? (nies ? WALKOWER.karyNiestawienie[L.kod] : undefined) : winna === 2 ? undefined : walkowerPlaza(winna, powod as PowodWalkoweraPlazy).kara || undefined;
+  const wynik = L.dysc === "futsal" || winna === 2 ? walkowerFutsal(winna, boisko ? [boisko.ga, boisko.gb] : undefined) : walkowerPlaza(winna, powod as PowodWalkoweraPlazy);
+  const pole = boisko ? (({ roz: _r, karne: _k, dk: _d, wo: _w, ...x }) => x)(boisko) : { a, b, data };
+  return { ...pole, a, b, ga: wynik.ga, gb: wynik.gb, data, wo: { winna, powod, ...(kara ? { kara } : {}), ...(boisko ? { boisko: (({ wo: _w, ...x }) => x)(boisko) } : {}) } };
+}
+
 export interface WierszFP { i: number; nazwa: string; m: number; w: number; r: number; p: number; bz: number; bs: number; pkt: number; wWyj: number; wDogr: number; wKarne: number }
 /** Tabela (P121 futsal, P136 plaża) — kryteria przy równej liczbie punktów wg regulaminów, nie z piłki 11-osobowej:
  *  futsal — regulamin Futsal Ekstraklasy 2024/25 i lata następne, art. 5.2–5.4: mecze bezpośrednie (punkty, bilans, przy >2 także
@@ -209,6 +223,7 @@ export function tabelaFP(L: LigaFP): WierszFP[] {
   for (const m of mecze) {
     const A = t[m.a], B = t[m.b]; A.m++; B.m++; A.bz += m.ga; A.bs += m.gb; B.bz += m.gb; B.bs += m.ga;
     const [pa, pb] = punktyFP(L.dysc, m); A.pkt += pa; B.pkt += pb;
+    if (m.wo?.winna === 2) { A.p++; B.p++; continue; } // 2.1.25 (P123): walkower obustronny — porażka obu drużyn
     const z = zwyciezcaFP(m);
     if (z === null) { A.r++; B.r++; continue; }
     const W = z === 0 ? A : B, P = z === 0 ? B : A; W.w++; P.p++;
