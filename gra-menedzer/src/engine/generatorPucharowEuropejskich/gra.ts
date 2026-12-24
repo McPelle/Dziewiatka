@@ -31,6 +31,7 @@ import { idOsobyEuro } from "../klubyEuropejskieRealne";
 import { odeszliZKlubowUefa } from "../klubyUefa/rynek";
 let puleKadr: Pule | null = null;
 import { KRAJE } from "./wspolczynniki";
+import { nalozKalibracjeRywala, zdejmijKalibracjeRywala } from "./kalibracjaGosci";
 import { MIN_MIEJSC, kategoriaStadionu, karaPirotechnika, pauzaZaZolta, varWMeczu, wymaganaKategoria, ZASADY_MECZU } from "./regulamin";
 import { fmtEur, zl } from "./premie";
 import { finalSezonu, finalyGeneratora } from "./terminy";
@@ -78,8 +79,8 @@ function kandydat(s: StanGry, id: string): PolskiKandydat {
  *  δ liczone co sezon od bieżącego poziomu ligi, więc wzrost/spadek siły kadr świata gry nie dryfuje współczynnika; różnice między
  *  polskimi klubami zostają bez zmian. Dotyczy tylko symulacji modelem (mecze polskich klubów AI: λ w symulacja.lambdy, karne) i pola
  *  Uczestnik.sila; mecz klubu gracza (symulowany i na żywo) to ten sam silnik meczu gry na kadrach (grajGracza → zagrajMecz /
- *  meczZeScenariusza, rywal — klub-gość z siłą z modelu) — bez zmian, więc sim = live dla klubu gracza zachowane. Otwarte: klub gracza
- *  gra dalej na skali bez kalibracji (umiejętności gości ≈ sila UEFA) — ujednolicenie wymagałoby gości z umiejętnościami + δ. */
+ *  meczZeScenariusza, rywal — klub-gość z siłą z modelu) dostaje tę samą skalę: zagraniczny rywal ma na czas meczu umiejętności +δ
+ *  (kalibracjaGosci.ts), więc gracz = AI. */
 export const KOTWICA_PL = 70;
 export function kalibracjaPL(tabela: PolskiKandydat[]): number {
   const top = tabela.slice(0, 5).map((x) => x.sila); if (!top.length) return 0;
@@ -371,7 +372,7 @@ function zgloszeniaPL(s: StanGry, sz: SezonUefa, dzis: string) {
 /** Zgłoszenie UEFA klubu (gracz lub AI). */
 export const kadraUefaKlubu = (s: StanGry, sz: SezonUefa, id: string) => (id === s.mojKlub ? sz.kadraGracza : sz.kadryPL?.[id]);
 /** Siła polskiego klubu w meczu UEFA — jedenastka tylko ze zgłoszonych (lista A/B), jak skład klubu gracza. */
-function silaUefa(s: StanGry, sz: SezonUefa, id: string): number {
+export function silaUefa(s: StanGry, sz: SezonUefa, id: string): number {
   const kd = kadraUefaKlubu(s, sz, id); if (!kd) return silaKlubu(s, id);
   const zs = s.kluby[id].zawodnicy.filter((x) => zgloszony(kd, x)).map((x) => s.zawodnicy[x]?.umiej ?? 0).sort((a, b) => b - a).slice(0, 11);
   return zs.length ? zs.reduce((a, b) => a + b, 0) / zs.length : silaKlubu(s, id);
@@ -379,8 +380,14 @@ function silaUefa(s: StanGry, sz: SezonUefa, id: string): number {
 
 /** Mecz klubu gracza w europejskich pucharach — silnik meczu gry (albo zapis meczu na żywo). */
 function grajGracza(s: StanGry, sz: SezonUefa, m: MeczU, k: Kontekst): WynikU {
-  const moj = s.mojKlub; const uSiebie = m.d === sz.mojKlub; const rk = uSiebie ? m.g : m.d;
+  const rk = m.d === sz.mojKlub ? m.g : m.d;
   const rywId = idGry(rk) && s.kluby[idGry(rk)!] ? idGry(rk)! : klubGoscia(s, sz, rk);
+  // kalibracja UEFA (MODEL, kalibracjaPL): zagraniczny rywal +δ na czas meczu — ta sama różnica sił co w symulacji klubów AI
+  nalozKalibracjeRywala(s, sz, rywId);
+  try { return grajGraczaMecz(s, sz, m, k, rywId); } finally { zdejmijKalibracjeRywala(s); }
+}
+function grajGraczaMecz(s: StanGry, sz: SezonUefa, m: MeczU, k: Kontekst, rywId: string): WynikU {
+  const moj = s.mojKlub; const uSiebie = m.d === sz.mojKlub; const rk = uSiebie ? m.g : m.d;
   const domId = uSiebie ? moj : rywId, goscId = uSiebie ? rywId : moj;
   const kart = (sz.kartki ??= { zolte: {}, pauza: {} });
   const ligowa = !["Q1", "Q2M", "Q2L", "Q3M", "Q3L", "POM", "POL"].includes(m.e);
