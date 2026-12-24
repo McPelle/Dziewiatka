@@ -4,10 +4,9 @@
 //   liczone częściowo), zawodnik/agent wybiera spośród akceptowalnych (agent „wyżej” — wyższa liga, „region” — blisko domu).
 // Amator: zamiast licytacji kwot — zgoda klubu (deklaracja gry) i ekwiwalent; licytacja „o zawodnika” dotyczy wtedy tylko
 // tego, do którego klubu pójdzie. O zawodnika GRACZA licytacja kończy się serią ofert w zakładce Transfery (decyzja gracza).
-import { ligaKlubuZawodnika } from "../sezon";
+import { ekwiwalentKlubu } from "../sezon";
 import { realnyTransfer } from "../rynekRealia";
 import { blokadaZgloszenia } from "../kadryLimity/zgloszenie";
-import { ekwiwalentPZPN } from "../sezon";
 import { chronieniZawodnicy, wartosc, zakresUmiej } from "../swiat";
 import { dopKlubu, dopOsoby, zKlubu, bierOsoby } from "../odmiana";
 import { zl } from "../losuj";
@@ -114,7 +113,7 @@ export function postepLicytacji(s: StanGry): void {
       if (dzis - l.start < 2 || !r.szansa(0.45 + (dzis >= l.rozstrz - 1 ? 1 : 0))) continue;
       const presja = 0.85 + r.f() * 0.3 + 0.07 * (l.kl.length - 1);
       const w: WarunkiAI | null = l.gr && jestAmatorem(z) // amator gracza: decyzję o zgodzie podejmuje gracz — oferta to ekwiwalent / „porozumienie”
-        ? { kwota: z.wiek <= 23 ? ekwiwalentPZPN(z.wiek, k.poziom, s.ligi[k.poziom - 1]?.nazwa ?? "", ligaKlubuZawodnika(s, z)) || r.int(2, 10) * 100 : r.int(0, 10) * 100, typ: "kupno" }
+        ? { kwota: z.wiek <= 23 ? ekwiwalentKlubu(s, z, k) || r.int(2, 10) * 100 : r.int(0, 10) * 100, typ: "kupno" }
         : warunkiAI(s, z, sprz, k, r, presja);
       if (!w) continue; // amator: klub macierzysty nie chce nawet rozmawiać
       l.of.push({ k: kid, kw: w.kwota, ...(w.ods ? { ods: w.ods } : {}), ...(w.bonus ? { bon: w.bonus.kwota, bw: w.bonus.war } : {}), ...(w.raty ? { raty: w.raty } : {}), dz: dzis });

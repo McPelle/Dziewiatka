@@ -1034,9 +1034,13 @@ function wycofanieKlubow(s: StanGry) {
  *  2000 zł (15–18), 3000 zł (19–21); M wg kategorii klubu POZYSKUJĄCEGO: Ekstraklasa 6, I i II liga 3, III liga 1,
  *  IV liga / V liga / klasa okręgowa 0,5, klasy A–C 0 (kwoty roczne z tabeli ZPN: 18 000 / 9 000 / 3 000 / 1 500 / 0 zł
  *  dla 19–21 lat). Gra przyjmuje, że całe szkolenie od 12. roku życia odbyło się w klubie odstępującym. */
-export function ekwiwalentPZPN(wiek: number, poziomNabywcy: number, nazwaLigiNabywcy = "", nazwaLigiOdstepujacego?: string): number {
+/** `wiekOd` (V/88 art. 1–2: L liczone „od dnia rozpoczęcia do dnia zakończenia szkolenia w klubie odstępującym”, a
+ *  ekwiwalent należy się tylko OSTATNIEMU klubowi — art. 2 ust. 3): wiek, w którym zawodnik zaczął szkolenie w klubie
+ *  odstępującym; domyślnie 12 (gra nie prowadzi rejestru przynależności juniorów sprzed akademii — MODEL). Ułamek = niepełny rok.
+ *  Porównanie z przepisem: src/engine/ekwiwalentSms.README.md, tester scripts/audyt-szkolenia/ekwiwalentSms.ts. */
+export function ekwiwalentPZPN(wiek: number, poziomNabywcy: number, nazwaLigiNabywcy = "", nazwaLigiOdstepujacego?: string, wiekOd = 12): number {
   let suma = 0;
-  for (let w = 12; w <= Math.min(21, wiek); w++) suma += w <= 14 ? 500 : w <= 18 ? 2000 : 3000;
+  for (let w = 12; w <= Math.min(21, wiek); w++) suma += (w <= 14 ? 500 : w <= 18 ? 2000 : 3000) * Math.max(0, Math.min(1, w + 1 - Math.max(12, wiekOd)));
   const typ = typLigi(nazwaLigiNabywcy);
   // łatka 1.17 (V/88 art. 1): M = 0 tylko przy przejściu klub V kat. → klub V kat.; klub z klas A–C pozyskujący z klubu
   // IV kategorii lub wyższej (IV liga, V liga, okręgówka i wyżej) — M = 0,5
@@ -1045,6 +1049,15 @@ export function ekwiwalentPZPN(wiek: number, poziomNabywcy: number, nazwaLigiNab
   const M = typ === "A" || typ === "B" || typ === "C" ? (nazwaLigiOdstepujacego != null && !odstVkat ? 0.5 : 0) : poziomNabywcy <= 1 ? 6 : poziomNabywcy <= 3 ? 3 : poziomNabywcy === 4 ? 1 : poziomNabywcy <= 6 || typ ? 0.5 : 0;
   const red = wiek >= 24 ? 0 : wiek >= 23 ? 0.5 : wiek >= 22 ? 0.75 : 1;
   return Math.round((suma * M * red) / 100) * 100;
+}
+
+/** Ekwiwalent za zawodnika `z` dla klubu pozyskującego `nabywca` — JEDNA ścieżka dla gracza i klubów AI.
+ *  V/88 art. 2 ust. 4: klub pozostający w związku prawnym/organizacyjnym z klubem wyższej kategorii (w grze: zespół
+ *  rezerw, `rezerwaDla`) płaci wg mnożnika tego klubu. */
+export function ekwiwalentKlubu(s: StanGry, z: Zawodnik, nabywca: Klub | undefined, poziomDomyslny = 1): number {
+  const glowny = nabywca?.rezerwaDla ? s.kluby[nabywca.rezerwaDla] : undefined;
+  const p = glowny && glowny.poziom < (nabywca?.poziom ?? 99) ? glowny.poziom : nabywca?.poziom ?? poziomDomyslny;
+  return ekwiwalentPZPN(z.wiek, p, s.ligi[p - 1]?.nazwa ?? "", ligaKlubuZawodnika(s, z));
 }
 
 /** Nazwa ligi klubu, w którym zawodnik jest zarejestrowany (klub odstępujący przy ekwiwalencie V/88); undefined — wolny. */
@@ -3252,7 +3265,7 @@ function nowySezonWlasciwy(s: StanGry) {
     const jun = (mk.juniorzy ?? []).map((id) => s.zawodnicy[id]).filter((z) => z && !maKontraktAkademii(s, z.id) && z.id !== s.karieraZawodnika?.zawodnikId).sort((a, b) => b.potencjal - a.potencjal)[0]; // 2.0.2: zawodnik kariery dostaje oferty przez engine/kontrakty; engine/akademia: kontrakt zawodowy wychowanka chroni przed podkupieniem
     if (jun && mk.poziom >= 4 && jun.potencjal >= 72 && szansa(0.25)) {
       const duzy0 = tasuj(Object.values(s.kluby).filter((k) => k.poziom <= 2 && k.id !== mk.id))[0];
-      const ekwiwalent = ekwiwalentPZPN(jun.wiek, duzy0?.poziom ?? 1, s.ligi[(duzy0?.poziom ?? 1) - 1]?.nazwa ?? "", ligaKlubuZawodnika(s, jun)); // uchwała PZPN V/88: E = L × W × M
+      const ekwiwalent = ekwiwalentKlubu(s, jun, duzy0); // uchwała PZPN V/88: E = L × W × M
       mk.juniorzy = (mk.juniorzy ?? []).filter((id) => id !== jun.id);
       jun.odsprzedaz = { klubId: mk.id, proc: 20 };
       const duzy = duzy0;

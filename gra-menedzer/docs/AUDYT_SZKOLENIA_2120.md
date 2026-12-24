@@ -36,6 +36,11 @@ Uwagi:
 - PZPN zmienił uchwałę statusową uchwałą III/42 z 31.03.2025 (od 1.07.2025), a uchwała VII/104 z 30.07.2024
   (łączenie piłki nożnej i futsalu) mówi, że ekwiwalent za okres łączenia należy się tylko klubowi macierzystemu. Tabeli kwot
   po zmianach nie odczytano. VII/104 dotyczy hali (sesja 3).
+- Ekwiwalent i SMS porównane z przepisem (24.12.2026): `src/engine/ekwiwalentSms.README.md`, tester
+  `scripts/audyt-szkolenia/ekwiwalentSms.ts` (11/11 ✓). Zał. 2A K-PZPN 2026/27 powtarza stawki V/88. Poprawki:
+  brak ekwiwalentu po 12 miesiącach od wygaśnięcia umowy (art. 2 ust. 2d), rezerwy płacą wg mnożnika klubu głównego
+  (art. 2 ust. 4), wzór przyjmuje okres szkolenia w ostatnim klubie (`wiekOd`), nabór do SMS wg prób sprawności
+  (Prawo oświatowe art. 137), internat ucznia SMS z § 15 rozporządzenia MEN.
 
 ## 3. Sztab — licencje trenera (`sztab.ts`)
 
@@ -57,7 +62,7 @@ jest wymóg dla asystenta i trenerów juniorów.
   `engine/trening.ts` (`treningGracza`, `mnoznikFokus`), `engine/generatorTreningu/indywidualne.ts` (`ustawPlanIndywidualny`, `indywidualneDnia`);
 - licencje sztabu: `engine/licencje.ts` (`wymaganaLicencja`, `tydzienLicencji`), `engine/uprawnieniaTrenera.ts` (`wystarcza`, `terminP21`);
 - akademia i juniorzy: `engine/juniorzy.ts` (`naborUlicy`, `rozwojJuniorow`, `juniorzyNowySezon`, `zwolnijJuniora`, `eligibleJun`),
-  `engine/akademia/umowy.ts` (`podpiszUmoweSzkoleniowa`, `podpiszPierwszyKontrakt`), ekwiwalent `engine/sezon.ts: ekwiwalentPZPN`.
+  `engine/akademia/umowy.ts` (`podpiszUmoweSzkoleniowa`, `podpiszPierwszyKontrakt`), ekwiwalent `engine/sezon.ts: ekwiwalentKlubu` (wzór `ekwiwalentPZPN`).
 
 ## Decyzje po audycie (24.12.2026)
 
@@ -75,9 +80,10 @@ jest wymóg dla asystenta i trenerów juniorów.
 | Podręcznik licencyjny Ekstraklasy 2026/27 (zał. do uchwały VI/133 z 10.12.2025) | pzpn.pl: 403 dla automatu | kryteria personelu P.08/P.09: licencja trenera, asystenta, trenerów juniorów |
 | Podręcznik licencyjny II ligi 2025/26 i następne | pzpn.pl: 403 dla automatu | czy pierwszy trener II ligi musi mieć UEFA A (gra: A) |
 | Wymogi III ligi | nie znaleziono podręcznika (tylko terminarz) | licencja pierwszego trenera (gra: A) |
-| Uchwała PZPN III/42 z 31.03.2025 (zmiana VIII/124, od 1.07.2025) | treść zmian nieodczytana | czy zmienia zasady ekwiwalentu za wyszkolenie |
+| Uchwała PZPN III/42 z 31.03.2025 (zmiana VIII/124, od 1.07.2025) | treść zmian nieodczytana (kopia MZPN Kraków: 404, 24.12.2026) | czy zmienia zasady ekwiwalentu za wyszkolenie (regulamin K-PZPN 2026/27 podaje wciąż stawki V/88) |
 | Uchwała PZPN VII/104 z 30.07.2024 (łączenie piłki nożnej i futsalu) | obszar sesji 3 | ekwiwalent za okres łączenia — tylko klub macierzysty |
-| Załącznik 2A K-PZPN 2025/26 i 2026 (ryczałtowy ekwiwalent wolnego zawodnika) | treść nieodczytana | czy ryczałt ZPN różni się od tabeli V/88 |
+| ~~Załącznik 2A K-PZPN 2025/26 i 2026/27~~ | odczytany 24.12.2026 — ta sama treść i tabela co V/88 | zamknięta (`ekwiwalentSms.README.md`) |
+| Wymogi licencyjne/certyfikacyjne a współpraca z SMS; próby sprawności PZPN do SMS | pzpn.pl: 403 dla automatu | czy SMS wpływa na licencję lub certyfikację akademii (gra: nie) |
 
 ## 4. Kontrakty sztabu i przedłużenia — 10 sezonów (`kontraktySztabu.ts`, klub I ligi, gracz bierny)
 
