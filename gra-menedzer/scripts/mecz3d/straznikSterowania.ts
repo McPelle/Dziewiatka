@@ -27,8 +27,8 @@ ok(/strojMeczu\(s, m, z\.klubId, \{ bezEdycji: true \}\)\.opaski\(true\)\?\.kapi
 ok(/const aktualizujOpaski = /.test(mg) && /aktualizujOpaski\(\); \/\/ opaska kapitana przechodzi/.test(mg) && /kapitanowie\[sd\] = nowy; if \(stary\) nalozOpaske\(stary, false\); nalozOpaske\(nowy, true\)/.test(mg),
   "opaska przechodzi na nowego kapitana po zmianie / czerwonej / urazie (m[sd].opaska)");
 const hk = czytaj("src/ui/mecz3d/haki.ts");
-ok(/wywolajHakiPostaci\(p, \{ id, sd: c\.sd/.test(mg) && /const otoczenie = zalozOtoczenie\(/.test(mg) && /otoczenie\.klatka\(teraz \/ 1000, dt/.test(mg) && /otoczenie\.zwolnij\(\); u\?\.zwolnij\(scena\)/.test(mg)
-  && /export function zarejestrujHakPostaci/.test(hk) && /export function zarejestrujHakOtoczenia/.test(hk), "haki sceny: postać (sesja 5, generator ubioru) i otoczenie (sesja 7: założenie, klatka, jakość, sprzątanie)");
+ok(/wywolajHakiPostaci\(p, kh\)/.test(mg) && /const otoczenie = zalozOtoczenie\(/.test(mg) && /otoczenie\.klatka\(teraz \/ 1000, dt/.test(mg) && /otoczenie\.zwolnij\(\); u\?\.zwolnij\(scena\)/.test(mg)
+  && /export function zarejestrujHakPostaci/.test(hk) && /export function zarejestrujHakOpcjiPostaci/.test(hk) && /\.\.\.wyglad3D\(z, \{ poziom: m\.poziom \}\), \.\.\.oh, \.\.\.strojDyscypliny/.test(mg) && /export function zarejestrujHakOtoczenia/.test(hk), "haki sceny: postać (sesja 5, generator ubioru) i otoczenie (sesja 7: założenie, klatka, jakość, sprzątanie)");
 const sterow = czytaj("src/ui/mecz3d/hud/Sterowanie.tsx");
 ok(/const KOPNIECIA: ReadonlySet<Akcja> = new Set<Akcja>\(\["strzal", "podanieZiemia", "prostopadle", "podanieGora"\]\)/.test(mg) && /setKopniecie\(!!m\.oczy\?\.moment \|\| /.test(mg)
   && /nieaktywne=\{kopniecie \? undefined : KOPNIECIA\}/.test(mg) && /onStartShouldSetResponder=\{\(\) => !nieaktywny\}/.test(sterow),
