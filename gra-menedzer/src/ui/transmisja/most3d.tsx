@@ -7,7 +7,8 @@
 //      belka strzału po celnym strzale (liczba strzałów i celnych zawodnika w meczu). Czy dana realizacja je ma — rozstrzyga
 //      katalog plansz (kompletPlansz w WarstwaPlanszTV: „brak” → pominięte, np. nagranie telefonem).
 // Realia (które grafiki, kiedy): engine/realizmMeczu/oprawaTV/profil.ts i oprawaRozgrywek (źródła tam). Rożnych i autów TV
-// nie podpisuje — most ich nie pokazuje. Ten sam napis nie wraca częściej niż co 20 s (spalony przy powtórzonych sygnałach).
+// nie podpisuje — most ich sam nie pokazuje; AUT / RZUT ROŻNY / RZUT WOLNY (± m) / RZUT OD BRAMKI daje scena MeczGrany3D
+// (sesja 4, decyzja gracza: PLAN_MECZ3D pkt 10) przez pokazPlansze("napisSytuacji") — styl, miejsce i kolejka z WarstwaPlanszTV. Ten sam napis nie wraca częściej niż co 20 s (spalony przy powtórzonych sygnałach).
 //
 // Podpięcie w scenie (jedna linia nad Canvasem, sesja 4):  <MostOprawy3D s={s} m={m} o={opr} wynik={wynik} powt={powt} />
 // a w HUD:  {!mostOprawyAktywny() && <Tabelka … />}. Z HUD-em gry (joystick, przyciski, minimapa w dolnych rogach i na dole)
