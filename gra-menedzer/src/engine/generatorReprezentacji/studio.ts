@@ -227,7 +227,7 @@ function zagraj(s: StanGry, st: StanReprezentacji, m: MeczR, cichy: boolean) {
   if (m.kat === "A" || m.kat === "U21") {
     const typ = roz.rodzaj === "TOW" ? "mecz towarzyski" : roz.skrot;
     const strz = (plDom ? m.sd : m.sg) ?? [];
-    s.kadraMecze = [{ sezon: s.sezon, data: m.data.split("-").reverse().join("."), kadra: KADRY[m.kat].nazwa, rywal, gs: pl, gr: ry, typ, strzelcy: strz, moi: w.moi.map((id) => `${s.zawodnicy[id]?.imie} ${s.zawodnicy[id]?.nazwisko}`) }, ...(s.kadraMecze ?? [])].slice(0, 30);
+    s.kadraMecze = [{ sezon: s.sezon, data: m.data.split("-").reverse().join("."), kadra: KADRY[m.kat].nazwa, rywal, gs: pl, gr: ry, typ, strzelcy: [...strz], moi: w.moi.map((id) => `${s.zawodnicy[id]?.imie} ${s.zawodnicy[id]?.nazwisko}`) }, ...(s.kadraMecze ?? [])].slice(0, 30);
   }
   poMeczuSelekcjonera(s, st, m, pl, ry);
   for (const u of w.urazy) { const z = s.zawodnicy[u.id]; if (z && zg) { (zg.zwolnieni ??= []).push({ id: u.id, powod: `uraz: ${u.typ}` }); if (z.klubId === s.mojKlub && !cichy) wiadR(s, st, `🚑 ${imieINazwisko(z)} wraca ze zgrupowania (${KADRY[m.kat].nazwa}) z urazem — ${u.typ}, przerwa ok. ${u.dni} dni. Lekarz kadry przesłał dokumentację do klubu.`, true); } else if (zg) (zg.zwolnieni ??= []).push({ id: u.id, powod: `uraz: ${u.typ}` }); }

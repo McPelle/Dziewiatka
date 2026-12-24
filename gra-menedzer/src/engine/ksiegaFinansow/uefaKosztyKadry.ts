@@ -155,7 +155,7 @@ export function rozliczWskaznikKadry(s: StanGry): void {
   for (const id of ids) rozliczKlub(s, id);
   const x = kal(s); const caly: Record<string, Czesci> = {};
   for (const id of new Set([...ids, ...Object.keys(x.zima)])) caly[id] = czesciKlubu(s, id, 1);
-  x.poprz = { sezon: s.sezon, zima: x.zima, caly };
+  x.poprz = { sezon: s.sezon, zima: JSON.parse(JSON.stringify(x.zima)) as typeof x.zima, caly }; // kopia: bez współdzielenia z x.zima (zapis = gra bez przerwy, sesja 2)
   if (s.uefaKoszty) s.uefaKoszty = s.uefaKoszty.filter((y) => y.sezon >= s.sezon - 9);
 }
 

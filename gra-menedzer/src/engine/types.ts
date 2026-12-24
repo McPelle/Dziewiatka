@@ -625,7 +625,7 @@ export interface StanGry {
   karieryRegionalne?: 1; // ui/zapis: jednorazowe uregulowanie fikcyjnych klubów w karierach starego zapisu wykonane
   czasSprzetu?: { sezon: number; data?: string }; // ui/zapis doZapisu: zegar sprzętu (generatorKorkow) z chwili zapisu — po wczytaniu ten sam
   formacjeAI?: { klucz: string; m: Record<string, string> }; // rownowaga/formacjaAI: formacje trenerów AI w bieżącej kolejce (para klub>rywal)
-  budzetyWe?: { sezon: number; pasma: Record<number, [number, number]>; k: Record<string, [number, number | null, number | null, number, number, number]> }; // generatorFinansow/budzet: wejścia planów sezonu klubów (zapis = gra bez przerwy)
+  budzetyWe?: { sezon: number; pasma: Record<number, [number, number]>; k: Record<string, [number, number | null, number | null, number, number, number, number?, WlasnoscKlubu?]> }; // generatorFinansow/budzet: wejścia planów sezonu klubów (zapis = gra bez przerwy)
   budzetSezonu?: import("./budzetZarzadu").BudzetSezonu; // budżet sezonu uzgodniony z zarządem + rozliczenia kwartalne
   wydzial?: import("./wydzialGier").StanWydzialu; // protesty, oceny sędziów, zaległości płacowe / Izba PZPN
   wyzwanie?: import("./wyzwania").StanWyzwania; // tryb Wyzwania: aktywny scenariusz
@@ -730,6 +730,7 @@ export interface StanGry {
   pozycjeSezonu?: import("./pozycjeSezonu").PozycjeSezonu; // punkt 194: przebieg bieżącego sezonu (miejsce po kolejkach)
   rejTr?: import("./rejestrTransferow").RejestrTransferow; // pełna historia transferów wszystkich klubów (zapis zwięzły)
   karieryWersja?: number; // wersja bazy prawdziwych karier, z którą zsynchronizowano zapis
+  naprawaB1?: 1; // B1 (2.1.20): zapis sprawdzony (i w 1. sezonie naprawiony) po podwojeniu dorobku prawdziwych zawodników przy pierwszym wczytaniu (generatorKarier/naprawaB1.ts) — raz na zapis
   xiKolejki?: XIKolejki; // najlepsza jedenastka ostatniej kolejki (Twoja liga)
   xiHistoria?: XIKolejki[]; // archiwum jedenastek kolejek z sezonu
   konferencja?: Konferencja;
