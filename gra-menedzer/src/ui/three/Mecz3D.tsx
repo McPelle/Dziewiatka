@@ -1389,6 +1389,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       }
       const gra = sp > 0 && powtorka <= 0;
       const dtg = gra ? dt * sp : 0; // czas gry
+      let policzonoWolna = false; // Astra test-7: wolna piłka policzona już w tej klatce (bez drugiego kroku niżej)
       if (gra) czasGry += dtg;
       skalaAnim = skalaTest ?? (powtorka > 0 ? (ujPowt.length ? powtTempo : 0.5) : gra ? Math.max(0.25, Math.min(2, sp)) : 1);
       animowane.clear();
@@ -1618,11 +1619,14 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
               if (n0.g.position.distanceTo(sg.b) < 1.2) sg.t = Math.max(sg.t, 1);
             } else if (sg.zag) {
               const z0 = sg.p.zdarzenie, doBramki = sg.strzal && (z0 === "gol" || z0 === "slupek" || z0 === "strzal" || z0 === "spalony");
-              if (sg.wolna) wolna.krok(dtg, pilka.position, pilka.quaternion);
+              if (sg.wolna) { wolna.krok(dtg, pilka.position, pilka.quaternion); policzonoWolna = true; }
               else {
-                naTorze(sg.zag, Math.min(sg.tt, sg.dur), pilka.position);
                 // tuż przed bramką piłka staje się wolna: odbicie od słupka/poprzeczki i wpadanie do siatki liczy cannon-es
-                if (doBramki && sg.tt >= sg.dur - 0.07) { naTorze(sg.zag, sg.dur - 0.07 - 1 / 120, _vT); _vT.subVectors(pilka.position, _vT).multiplyScalar(120); wolna.wypusc(pilka.position, _vT, sg.zag.wStart); wolna.zawodnicy = undefined; sg.wolna = true; }
+                // Astra test-7: wypuszczenie dokładnie w progu (prędkość z dwóch próbek toru odległych o 1/120 s), reszta klatki już fizyką swobodną
+                const prog = sg.dur - 0.07, uwolnij = doBramki && sg.tt >= prog;
+                naTorze(sg.zag, uwolnij ? prog : Math.min(sg.tt, sg.dur), pilka.position);
+                if (uwolnij) { naTorze(sg.zag, prog - 1 / 120, _vT); _vT.subVectors(pilka.position, _vT).multiplyScalar(120); wolna.wypusc(pilka.position, _vT, sg.zag.wStart); wolna.zawodnicy = undefined; sg.wolna = true;
+                  wolna.krok(sg.tt - prog, pilka.position, pilka.quaternion); policzonoWolna = true; }
               }
             }
           }
@@ -1763,7 +1767,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       }
       if (koniecOpozn > 0 && !powtAkcji) { koniecOpozn -= Math.max(dtg, sp > 0 ? dt * 0.25 : 0); if (koniecOpozn <= 0) { koniecOpozn = 0; stan.current.onKoniecSekwencji(); } }
       // wolna piłka po zakończonym odcinku (odbicie od słupka, piłka w siatce, niecelny strzał, parada) — symulacja cannon-es
-      if (wolna.aktywna && powtorka <= 0 && !(segs[si]?.wolna && !czekaNaKrok && wyjscie <= 0 && losT <= 0)) { const dW = sp > 0 ? dt * Math.max(0.25, Math.min(4, sp)) : 0; if (dW > 0) wolna.krok(dW, pilka.position, pilka.quaternion); }
+      if (!policzonoWolna && wolna.aktywna && powtorka <= 0 && !(segs[si]?.wolna && !czekaNaKrok && wyjscie <= 0 && losT <= 0)) { const dW = sp > 0 ? dt * Math.max(0.25, Math.min(4, sp)) : 0; if (dW > 0) wolna.krok(dW, pilka.position, pilka.quaternion); }
       // koniec powtórki na żądanie → powrót do stanu meczu (bez rozgrywania minuty)
       if (powtAkcji && czekaNaKrok) { powtAkcji.konT += dt; if (powtAkcji.konT > 1.5) { const pa0 = powtAkcji; powtAkcji = null; for (const n of stad.siatki) n.scale.x = 1;
         pilka.position.copy(pa0.b);
