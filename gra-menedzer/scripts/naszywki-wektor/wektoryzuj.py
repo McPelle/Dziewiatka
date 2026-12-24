@@ -26,7 +26,7 @@ import cv2
 from PIL import Image
 
 AP = argparse.ArgumentParser()
-AP.add_argument("--scratch", default="/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad")
+AP.add_argument("--scratch", default=os.environ.get("DZ_SCRATCH", "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad"))
 AP.add_argument("--podglad", default=None)
 AP.add_argument("--repo", default=os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
 AP.add_argument("--zasoby", action="store_true")

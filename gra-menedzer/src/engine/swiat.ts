@@ -25,7 +25,7 @@ import ROSTERY_POZ_JSON from "../../assets/rostery-poz.json";
 import ROSTERY_PELNE_JSON from "../../assets/rostery-pelne.json";
 import { KARIERY_STARE_DANE } from "./daneLeniwe"; // dawna baza (assets/kariery-realne.json) — tylko do migracji starych zapisów (odjęcie jej liczb); punkt 35: poza paczką startową
 import KADRY_REALNE from "../../assets/kadry-realne.json"; // dawna baza kadr — tylko do migracji (dorobek z gry = różnica)
-import { karieraZDanych, kadryZDanych, wersjaKarierRealnych } from "./generatorKarier/realne";
+import { karieraZDanych, kadryZDanych, wersjaKarierRealnych, karieraRealnaDane, kadraDoWpisu } from "./generatorKarier/realne";
 import { dataUrodzeniaZ, ustawZegarUrodzin, zegarUrodzin } from "./urodziny/data";
 import { wyczyscPamiecSesjiRozmow } from "./generatorRozmow/pamiec";
 import { fairPlayWTabeli, punktyFairPlay } from "./fairPlay";
@@ -363,6 +363,7 @@ export const karieryWersja = (): number => wersjaKarierRealnych();
 export function odswiezKarieryRealne(s: StanGry): void {
   if (s.karieryWersja === karieryWersja()) return;
   const start = Math.min(s.sezon, ...(s.historia ?? []).map((h) => h.sezon));
+  const wersjaZapisu = s.karieryWersja; // undefined = zapis sprzed karier realnych (zbudowany na dawnej bazie)
   const stareKadry = KADRY_REALNE as unknown as Record<string, { druzyna: string; mecze: number; gole?: number }[]>;
   for (const z of Object.values(s.zawodnicy ?? {})) {
     if (!z.realny || !z.dataUr) continue;
@@ -383,8 +384,15 @@ export function odswiezKarieryRealne(s: StanGry): void {
     // reprezentacje: prawdziwe dane + dorobek dopisany w grze (różnica względem dawnej bazy)
     const wGrzeK = new Map<string, { mecze: number; gole: number; od?: number }>();
     const dawne = stareKadry[`${z.imie} ${z.nazwisko}|${z.dataUr}`] ?? [];
+    const noweK = (karieraRealnaDane(z.imie, z.nazwisko, z.dataUr)?.n ?? []).map(kadraDoWpisu);
     for (const k of z.kadry ?? []) {
-      const d = dawne.find((x) => x.druzyna === k.druzyna);
+      let d: { mecze: number; gole?: number } | undefined = dawne.find((x) => x.druzyna === k.druzyna);
+      // 2.1.22 (wzór B1): zapis z wersją karier (podbicie wersji danych) był zbudowany na danych nowszych niż dawna baza —
+      // bazą jest większa z dawnej bazy i bieżących danych (nigdy podwójne liczenie; najwyżej nowe prawdziwe mecze
+      // pochłaniają tyle samo meczów z gry). Drużyna bez bazy — dorobek z gry tylko we wpisie założonym w grze (od ≥ start).
+      const n = noweK.find((x) => x.druzyna === k.druzyna);
+      if (wersjaZapisu != null && n && (!d || n.mecze > d.mecze)) d = n;
+      if (!d && !((k.od ?? 0) >= start)) d = { mecze: k.mecze, gole: k.gole };
       const m = k.mecze - (d?.mecze ?? 0), g = k.gole - (d?.gole ?? 0);
       if (m > 0) wGrzeK.set(k.druzyna, { mecze: m, gole: Math.max(0, g), od: k.od });
     }
@@ -684,6 +692,7 @@ import { SCIEZKA_DOMYSLNA } from "../data/sciezkaDomyslna";
 import { wyczyscPamiecModulow } from "./resetModulow";
 import { dostrojSileLigi } from "./silaKlubow";
 import { losTabeli, zapiszLosowania } from "./tabelaLosowanie";
+import { wychowankowieStartu } from "./akademia/wychowankowieStartu"; // 2.1.20 [akademia]: hak — reguła wychowanka na prehistorii kariery
 import { rozstrzygnijKolnierzeSwiataEtapami } from "../ui/kolnierzeSwiata"; // unikalne kołnierze klubów spoza rejestru (wylosowanych) w świecie
 export { SCIEZKA_DOMYSLNA };
 
@@ -895,7 +904,7 @@ export function* nowaGraEtapami(trener: string, sciezka: Sciezka = SCIEZKA_DOMYS
   generujPuleSedziow(s); yield etap("Sędziowie"); // kadra sędziowska: realni centralni + generowani regionalni (wg PZPN)
   zasiejRejestr(s); yield etap("Okno transferowe"); // prawdziwe transfery z letniego okna sezonu startowego
   odrealnijKluby(s, "start"); yield etap("Niższe ligi"); // III liga i niżej: wyłącznie osoby generowane — także bez przypadkowych imion i nazwisk prawdziwych osób (osobyGenerowane)
-  uporzadkujKariery(s); yield etap("Kariery"); // reguły spójności karier (generatorKarier/sciezka.ts) — po odrealnieniu niższych lig
+  uporzadkujKariery(s); wychowankowieStartu(s); yield etap("Kariery"); // reguły spójności karier (generatorKarier/sciezka.ts) — po odrealnieniu niższych lig; 2.1.20 [akademia]: wychowankowie z prehistorii (reguła R015)
   zapewnijDna(s); yield etap("Twarze"); // unikalne DNA od pierwszego dnia (losowe noweDna mogą się zderzyć; sztab, sędziowie, trenerzy AI)
   zapewnijBudowe(s, { przelicz: true }); yield etap("Sylwetki"); // wzrost i waga każdej osoby (prawdziwe dane → DNA); umiejętności (główki, siła, zwinność) liczone ponownie z budową
   { const wszyscy = Object.values(s.zawodnicy ?? {}); // ta sama kolejność co zapewnijUmiejetnosci(s), w porcjach po 400 osób

@@ -99,7 +99,7 @@ export function jestPrzyjazn(s: StanGry, domId: string, goscId: string): string 
 const _tabele = new WeakMap<object, { klucz: string; tab: ReturnType<typeof tabelaLigi> }>();
 function tabelaZPamieci(s: StanGry, liga: StanGry["ligi"][number] | undefined): ReturnType<typeof tabelaLigi> {
   if (!liga) return tabelaLigi(s, liga as never);
-  let zagrane = 0; for (const w of liga.wyniki) if (w) zagrane++;
+  let zagrane = 0; for (const kol of liga.wyniki) zagrane += kol?.length ?? 0; // 2.1.22: MECZE, nie kolejki — przy kolejce rozłożonej na dni i meczach zaległych tabela z pamięci była nieaktualna (inna frekwencja po wczytaniu i w drugim trybie)
   const klucz = `${s.sezon}|${s.kolejka}|${zagrane}|${liga.kluby.length}`;
   const c = _tabele.get(liga);
   if (c && c.klucz === klucz) return c.tab;

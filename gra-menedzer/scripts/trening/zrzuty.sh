@@ -1,7 +1,7 @@
 #!/bin/bash
 # Build strony PRZEZ KOLEJKĘ build.lock (jak bramka) + zrzuty centrum treningowego z przygotowanych zapisów.
 # Użycie: bash zrzuty.sh KATALOG_WYJŚCIA ZAPIS1.json [ZAPIS2.json …]   (zapisy: scripts/trening/przygotujZapis.ts)
-S=/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad
+S=${DZ_SCRATCH:-/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad}
 WY=${1:-$S/trening}; shift
 ID=$$; D=$S/trening_$ID; PORT=$((20000 + ID % 20000))
 if [ -n "$STRONA" ] && [ -d "$STRONA" ]; then mkdir -p $D; cp -al "$STRONA" $D/strona 2>/dev/null || cp -r "$STRONA" $D/strona; else   # STRONA=gotowy folder → bez buildu

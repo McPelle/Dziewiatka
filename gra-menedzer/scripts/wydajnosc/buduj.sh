@@ -6,7 +6,7 @@
 #   bash scripts/wydajnosc/buduj.sh --sprzataj             (usuwa worktree, dist i stronę)
 # Wynik: KATALOG_WYNIKU/index.html (folder PWA jak na gh-pages) + KATALOG_WYNIKU.meta (commit, czas budowy).
 set -e
-S=${WYDAJNOSC_TMP:-/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad}
+S=${WYDAJNOSC_TMP:-${DZ_SCRATCH:-/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad}}
 GRA=$(cd "$(dirname "$0")/../.." && pwd)
 REPO=$(git -C "$GRA" rev-parse --show-toplevel)
 W=$S/wydajnosc/wt

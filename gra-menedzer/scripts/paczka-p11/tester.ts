@@ -82,7 +82,7 @@ if (katDost) {
   const przy = (m: string) => W.filter((v) => { const x = v[m] ?? 0; return x <= -0.59 || x >= 0.79; }).length / Math.max(1, W.length);
   ok(kl.every((m) => przy(m) < 0.25), "kształt: mniej niż 25% osób na granicy suwaka (bez wspólnego przesunięcia zdjęć)");
   ok(W.every((v) => v.m_waga === 0 && v.m_chudy === 0), "waga/chudość neutralne (pełność twarzy niesie tusza — jak P8)");
-  const oc = path.join("/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad", "p11_cache/ocena-ksztaltu.json");
+  const oc = path.join((process.env.DZ_SCRATCH ?? "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad"), "p11_cache/ocena-ksztaltu.json");
   if (fs.existsSync(oc)) { const o = JSON.parse(fs.readFileSync(oc, "utf8")) as { n: number; przed: number; po: number }; ok(o.n > 200 && o.po < o.przed * 0.8, `błąd dopasowania proporcji (render gry vs zdjęcie, ${o.n} osób): ${o.przed.toFixed(3)} → ${o.po.toFixed(3)}`); }
   else console.log("  (ocena kształtu niedostępna — pominięto)");
 }

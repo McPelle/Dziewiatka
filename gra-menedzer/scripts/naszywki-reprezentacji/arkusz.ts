@@ -7,7 +7,7 @@ import { KATALOG, gospodarzeR, obrazEdycji, rokEdycji, type RozgrywkaR } from ".
 import { CYKL } from "../../src/engine/gospodarzeTurniejow/turnieje";
 import type { KluczT } from "../../src/engine/gospodarzeTurniejow/typy";
 
-const OUT = process.argv[2] ?? "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad/naszywki-reprezentacji";
+const OUT = process.argv[2] ?? (process.env.DZ_SCRATCH ?? "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad") + "/naszywki-reprezentacji";
 mkdirSync(OUT, { recursive: true });
 const TLA = ["#ffffff", "#c8102e", "#0b1d4f", "#111111", "#f2d000", "#0f7a3a"];
 const SZACH = "background-image:repeating-conic-gradient(#9aa3ad 0% 25%,#dfe4e8 0% 50%);background-size:12px 12px";

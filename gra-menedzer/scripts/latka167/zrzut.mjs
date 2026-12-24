@@ -8,7 +8,7 @@ import fs from "node:fs"; import path from "node:path"; import { fileURLToPath }
 const require = createRequire(import.meta.url);
 let chromium; try { ({ chromium } = require("playwright")); } catch { ({ chromium } = require(path.join(process.env.NODE_PATH || "/opt/node22/lib/node_modules", "playwright"))); }
 const TU = path.dirname(fileURLToPath(import.meta.url)), GRA = path.resolve(TU, "../..");
-const OUT = process.argv[2] || "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad/zrzuty_167";
+const OUT = process.argv[2] || (process.env.DZ_SCRATCH ?? "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad") + "/zrzuty_167";
 const osoby = JSON.parse(fs.readFileSync(path.join(OUT, "osoby.json"), "utf8"));
 const js = path.join(OUT, "podglad.js"), html = path.join(OUT, "podglad.html");
 execFileSync(path.join(GRA, "node_modules/.bin/esbuild"), [path.join(TU, "podglad.ts"), "--bundle", "--format=iife", `--outfile=${js}`, "--loader:.png=dataurl", "--loader:.jpg=dataurl", "--loader:.webp=dataurl", "--log-level=error"], { cwd: GRA, stdio: "inherit" });

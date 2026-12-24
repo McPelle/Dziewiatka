@@ -24,7 +24,7 @@ import { nrDnia } from "../../src/engine/extranet";
 const argv = process.argv.slice(2);
 const opt = (n: string, d: string) => { const i = argv.indexOf(`--${n}`); return i < 0 ? d : argv[i + 1]; };
 const LATA = Number(opt("lata", "4")), DEKADY = Number(opt("dekady", "4"));
-const SCR = "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad/naszywki-reprezentacji";
+const SCR = (process.env.DZ_SCRATCH ?? "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad") + "/naszywki-reprezentacji";
 console.warn = () => {};
 const bledy: string[] = [], uwagi: string[] = [];
 const blad = (t: string) => { if (bledy.length < 400) bledy.push(t); else if (bledy.length === 400) bledy.push("… (więcej błędów pominięto)"); };

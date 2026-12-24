@@ -67,6 +67,7 @@ import { migrujTrudnosc } from "../engine/trudnosc/stan";
 import { odmowaJednegoZapisu, oznaczJedenZapis, slotJednegoZapisu } from "./trudnosc/jedenZapis";
 import { migrujKarieraZawodnika } from "../engine/karieraZawodnika/migracja";
 import { migrujKoniecKariery } from "../engine/koniecKariery/swiat";
+import { migrujDyrektorow } from "../engine/dyrektorzy"; // 2.1.20 [sztab][akademia]: stare kariery — sztab i nabór dalej prowadzi gracz
 import { dataBiezaca } from "../engine/dzien";
 import { CO_ILE, listaAutozapisow, odbudujIndeks, odczytajBezpiecznie, kluczPierscienia, sumaKontrolna, usunBezpiecznie, usunPierscien, wpiszDoPierscienia, zapiszBezpiecznie, type Magazyn, type MetaAutozapisu } from "./zapisOdporny"; // P117
 
@@ -483,7 +484,8 @@ function przygotuj(s: StanGry): StanGry {
   krok("poziom trudności", () => { migrujTrudnosc(s); }); // engine/trudnosc (#1159): dawny „normalny” → „Średni” (też profile hot-seat), stan historii poziomu
   krok("kołnierze świata", () => { kolnierzePrzyWczytaniu(s.kluby); }); // szybka ścieżka z kolnierzSol zapisu (ui/zapisKolnierze); stary zapis — pełne rozstrzygnięcie // ui/kolnierzeSwiata (1.4.2): kluby spoza rejestru — unikalne kołnierze w świecie (stare zapisy bez Klub.kolnierzSol)
   krok("kariera zawodnika", () => { migrujKarieraZawodnika(s); }); // 2.0.0: tryb „kariera zawodnika” (brak pola = menedżer, bez zmian)
-  krok("koniec kariery", () => { migrujKoniecKariery(s); }); // 2.0.5: życie po karierze (s.poKarierze) i archiwum emerytur — stare zapisy bez pól działają
+  krok("koniec kariery", () => { migrujKoniecKariery(s); });
+  krok("dyrektorzy", () => { migrujDyrektorow(s); }); // 2.1.20: zapis bez kadrySam / naborDyrektor = gracz prowadzi sam (bez automatu bez jego decyzji) // 2.0.5: życie po karierze (s.poKarierze) i archiwum emerytur — stare zapisy bez pól działają
   return s;
 }
 

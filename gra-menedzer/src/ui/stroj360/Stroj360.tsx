@@ -16,6 +16,7 @@ import type { PropsWidoku360 } from "./Widok360";
 import { wyborSprzetu } from "../../engine/wygladOsoby";
 import { POGODY_360, type Api360, type Cel360, type Getry360, type Komplet360, type Opcje360, type Pogoda360, type Rekaw360, type Tryb360 } from "./typy";
 import { PrzyciskZamknij } from "../ds/zamknij";
+import { wstrzymajObrazy3D } from "../obraz3d/wstrzymanie";
 export type { Api360, Cel360, Komplet360, Opcje360, Rozgrywki360 } from "./typy";
 
 const Scena = leniwy<PropsWidoku360>(() => import("./Widok360").then((m) => m.Widok360Scena));
@@ -35,7 +36,7 @@ export function opcjeKompletu(o: Opcje360, k: Komplet360): OpcjeStroju3D {
 }
 
 // ——— zapas 2D: obrót przód ↔ tył przeciąganiem (bez WebGL i do wczytania sceny 3D) ———
-function Obrot2D({ o, k, szer, wys, katPocz, api, onStukniecie }: { o: Opcje360; k: Komplet360; szer: number; wys: number; katPocz: number; api?: (a: Api360 | null) => void; onStukniecie?: () => void }) {
+function Obrot2D({ o, k, szer, wys, katPocz, api, onStukniecie, chwilowy }: { /** scena 3D właśnie się wczytuje: bez renderu miniatury w drugim kontekście WebGL (pamięć i czas telefonu) */ chwilowy?: boolean; o: Opcje360; k: Komplet360; szer: number; wys: number; katPocz: number; api?: (a: Api360 | null) => void; onStukniecie?: () => void }) {
   const stuk = useRef(onStukniecie); stuk.current = onStukniecie;
   const [kat, setKat] = useState(katPocz);
   const ref = useRef({ start: 0, kat: katPocz }); ref.current.kat = kat;
@@ -53,7 +54,7 @@ function Obrot2D({ o, k, szer, wys, katPocz, api, onStukniecie }: { o: Opcje360;
   return (
     <View {...pr.panHandlers} style={{ flex: 1, alignItems: "center", justifyContent: "center", ...web({ cursor: "grab", touchAction: "pan-y", userSelect: "none" }) }}>
       <View style={{ transform: [{ scaleX: Math.max(0.06, Math.abs(c)) }] }}>
-        <StrojSvg kit={k.kit} szer={W} bramkarz={k.bramkarz} tyl={tyl} numer={tyl ? sk.numer ?? (k.bramkarz ? 1 : 10) : undefined} nazwisko={tyl ? sk.nazwisko : undefined}
+        <StrojSvg tylkoZPamieci={chwilowy} kit={k.kit} szer={W} bramkarz={k.bramkarz} tyl={tyl} numer={tyl ? sk.numer ?? (k.bramkarz ? 1 : 10) : undefined} nazwisko={tyl ? sk.nazwisko : undefined}
           herb={o.herb ?? null} sponsorzy={o.sponsorzy} naszywka={o.naszywka} naszywki={o.naszywki} edycja={sk.edycja} opaski={sk.opaski} />
       </View>
     </View>
@@ -112,7 +113,7 @@ export function Stroj360(p0: PropsStroj360) {
       <View style={{ width: "100%", height: wys }} /* decyzja gracza: bez tła, ramki i strzałek — sam strój, obrót palcem */
         accessibilityLabel={`Strój ${k.etykieta} — przeciągnij, aby obrócić o 360 stopni`}>
         {pokaz2D && p.cywil ? <View style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, alignItems: "center", justifyContent: "center" }}><Text style={{ color: K.szary, fontSize: 12, fontFamily: CZCIONKA }}>{w3d && stan === "laduje" ? "Wczytywanie postaci 3D…" : "Podgląd 3D niedostępny na tym urządzeniu"}</Text></View>
-          : pokaz2D ? <View style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, opacity: w3d && stan === "laduje" ? 0.85 : 1 }}><Obrot2D key={idx} o={p} k={k} szer={szer} wys={wys} katPocz={0} api={w3d ? undefined : ustawApi} onStukniecie={kompakt ? () => setOkno(true) : undefined} /></View> : null}
+          : pokaz2D ? <View style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, opacity: w3d && stan === "laduje" ? 0.85 : 1 }}><Obrot2D key={idx} chwilowy={w3d && stan === "laduje"} o={p} k={k} szer={szer} wys={wys} katPocz={0} api={w3d ? undefined : ustawApi} onStukniecie={kompakt ? () => setOkno(true) : undefined} /></View> : null}
         {w3d && stan !== "blad" ? <Scena komplet={komplet} pelny={!!pelny} api={ustawApi} onStan={(s) => setStan(s)} onUbior={setOpisUb} onStukniecie={kompakt ? () => setOkno(true) : undefined} /> : null}
       </View>
       {/* przełączniki: komplet, z zawodnikiem / sam strój, pogoda, kadry */}
@@ -166,6 +167,7 @@ export function Stroj360(p0: PropsStroj360) {
 
 /** Pełnoekranowe okno 360° (modal). */
 export function Okno360({ widoczny, onZamknij, opcje }: { widoczny: boolean; onZamknij: () => void; opcje: Opcje360 }) {
+  useEffect(() => (widoczny ? wstrzymajObrazy3D() : undefined), [widoczny]); // miniatury w tle czekają na zamknięcie okna
   if (!widoczny) return null;
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onZamknij}>
