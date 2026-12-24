@@ -13,7 +13,7 @@ import { klucz, odswiezIndeks, zbierz, zajmijWSwiecie } from "../osobyGenerowane
 import { wolneImieWSwiecie } from "../osobyGenerowane/unikalnosc";
 import { haszDna, losDna, zajeteDna, type RolaOsoby } from "../dna";
 import { zapamietajWiek } from "../generatorStarzenia";
-import { osobaZKlucza } from "../generatorRozmow/osobowosc";
+import { osobaZKlucza, prezesZKlucza, imionaPrezesowRealnych } from "../generatorRozmow/osobowosc";
 import type { StanGry } from "../types";
 import type { FunkcjaSwiata, OsobaSwiata, StanLudziSwiata } from "./typy";
 import { slotLudzi as slot, zakresKlubu, zakresMiasta } from "./odczyt";
@@ -55,7 +55,7 @@ export function stanLudziSwiata(s: StanGry): StanLudziSwiata {
 }
 
 // ——— tworzenie osób ———
-type Tozsamosc = { klucz: string; imie: string; nazwisko: string; plec: "M" | "K"; wiek?: number; dna?: number };
+type Tozsamosc = { klucz: string; imie: string; nazwisko: string; plec: "M" | "K"; wiek?: number; dna?: number; realny?: true };
 let zajete: Set<number> | null = null; // DNA całego świata (liczone raz na obsadzanie)
 // Imiona i nazwiska LUDZI ŚWIATA (rejestr) + przyjęci w tej partii + cały świat gry (indeks osobyGenerowane): decyzja 23.12 wieczór
 // — imię i nazwisko jedyne GLOBALNIE (także względem zawodników, sztabów, sędziów), nadawane przy narodzinach osoby; istniejącej
@@ -81,8 +81,9 @@ const imionaStalych = (s: StanGry) => {
 };
 // prezes klubu gracza (prezes:<mojKlub>) to ta sama osoba co w rozmowach starych zapisów — nie zmienia imienia, więc jego imię jest
 // zarezerwowane z góry: inni ludzie świata go omijają, nawet gdy jego zakres jest obsadzany później w tym samym przełomie (S4, parytet 86)
-const prezesGracza = (s: StanGry) => { if (!s.mojKlub) return ""; const p = osobaZKlucza(`prezes:${s.mojKlub}`, 0.12); return `${p.imie} ${p.nazwisko}`; };
-const zajetaL = (s: StanGry, imie?: string, nazwisko?: string) => !!imie && !!nazwisko && (imionaLudzi(s).has(`${imie} ${nazwisko}`) || imionaStalych(s).has(`${imie} ${nazwisko}`) || prezesGracza(s) === `${imie} ${nazwisko}`);
+const prezesGracza = (s: StanGry) => { if (!s.mojKlub) return ""; const p = prezesZKlucza(s, s.mojKlub); return `${p.imie} ${p.nazwisko}`; };
+// sesja 7 (2.1.22): imiona prawdziwych prezesów (nowe gry) — zarezerwowane z góry, jak prezes klubu gracza
+const zajetaL = (s: StanGry, imie?: string, nazwisko?: string) => !!imie && !!nazwisko && (imionaLudzi(s).has(`${imie} ${nazwisko}`) || imionaStalych(s).has(`${imie} ${nazwisko}`) || prezesGracza(s) === `${imie} ${nazwisko}` || (!!s.prezesiRealni && imionaPrezesowRealnych(s).has(`${imie} ${nazwisko}`)));
 // tożsamości przejęte (prezes, dziennikarze, działacze i spiker z życia klubu) są w świecie same sobą — sprawdzane tylko z rejestrem
 const zajetaRej = (s: StanGry, imie?: string, nazwisko?: string) => !!imie && !!nazwisko && imionaLudzi(s).has(`${imie} ${nazwisko}`);
 const zajmijL = (s: StanGry, imie?: string, nazwisko?: string) => { if (imie && nazwisko) { imionaLudzi(s).add(`${imie} ${nazwisko}`); zajmijWSwiecie(s, imie, nazwisko); } };
@@ -94,12 +95,12 @@ function nowaOsoba(s: StanGry, L: StanLudziSwiata, zakres: string, f: FunkcjaSwi
   let tz = t;
   // prezes i dziennikarze: tożsamość z własnego klucza (rozmowy czytają ją z tego rejestru) — przy zajętym imieniu wariant klucza,
   // jak u osób z generatora (latka167: bez tego bariera unikalności przemianowywała potem osobę już widzianą)
-  if (tz && /^(prezes|dziennikarz):/.test(tz.klucz) && !(tz.klucz === `prezes:${s.mojKlub}`) && (tz.klucz.includes(`:${s.mojKlub}:`) ? zajetaRej : zajetaL)(s, tz.imie, tz.nazwisko)) { // prezes klubu gracza — ten sam co w rozmowach starych zapisów (klucz prezes:<klub>)
+  if (tz && !tz.realny && /^(prezes|dziennikarz):/.test(tz.klucz) && !(tz.klucz === `prezes:${s.mojKlub}`) && (tz.klucz.includes(`:${s.mojKlub}:`) ? zajetaRej : zajetaL)(s, tz.imie, tz.nazwisko)) { // prezes klubu gracza — ten sam co w rozmowach starych zapisów (klucz prezes:<klub>)
     const kob = /^prezes:/.test(tz.klucz) ? 0.12 : 0.4;
     for (let u = 1; u <= 30; u++) { const kl = `${tz.klucz}~u${u}`; const x = osobaZKlucza(kl, kob); if (!zajetaL(s, x.imie, x.nazwisko)) { tz = { ...tz, klucz: kl, imie: x.imie, nazwisko: x.nazwisko, plec: x.plec, dna: x.dna }; break; } }
   }
   // warianty klucza wyczerpane (wąska pula rozmów przy tysiącach osób świata) — wolne imię z pul świata, ten sam klucz osoby
-  if (tz && /^(prezes|dziennikarz):/.test(tz.klucz) && !(tz.klucz === `prezes:${s.mojKlub}`) && (tz.klucz.includes(`:${s.mojKlub}:`) ? zajetaRej : zajetaL)(s, tz.imie, tz.nazwisko)) {
+  if (tz && !tz.realny && /^(prezes|dziennikarz):/.test(tz.klucz) && !(tz.klucz === `prezes:${s.mojKlub}`) && (tz.klucz.includes(`:${s.mojKlub}:`) ? zajetaRej : zajetaL)(s, tz.imie, tz.nazwisko)) {
     const w = wolneImieWSwiecie(s, tz.klucz, tz, false, new Set([...imionaLudzi(s), ...imionaStalych(s)])); if (w) tz = { ...tz, ...w, klucz: `${tz.klucz}~w` }; // inny klucz = inna osoba (id), nie ta sama z innym imieniem
   }
   if (tz) zajmijL(s, tz.imie, tz.nazwisko);
@@ -126,15 +127,15 @@ function nowaOsoba(s: StanGry, L: StanLudziSwiata, zakres: string, f: FunkcjaSwi
   // osoba pod innym imieniem; w tym samym świecie (oba tryby krok w krok) — to samo imię i to samo id
   let id = `ls:${haszDna(`${tz.klucz}|${zakres}|${tz.imie} ${tz.nazwisko}`).toString(36)}`;
   while (L.osoby[id]) id += "x";
-  return { id, klucz: tz.klucz, funkcja: f, zakres, nr, imie: tz.imie, nazwisko: tz.nazwisko, plec: tz.plec, wiek, dna, od: s.sezon, zSezonu: s.sezon };
+  return { id, klucz: tz.klucz, funkcja: f, zakres, nr, imie: tz.imie, nazwisko: tz.nazwisko, plec: tz.plec, wiek, dna, od: s.sezon, zSezonu: s.sezon, ...(tz.realny ? { realny: true as const } : {}) };
 }
 
 /** Tożsamości przejmowane z istniejących struktur gry (ta sama osoba na każdym ekranie, ciągłość starych zapisów). */
 function przejete(s: StanGry, klubId: string): Partial<Record<FunkcjaSwiata, Tozsamosc[]>> {
   const out: Partial<Record<FunkcjaSwiata, Tozsamosc[]>> = {};
   // prezes — ten sam co w rozmowach (generatorRozmow: rozmowcaPrezes) i w życiu klubu
-  const p = osobaZKlucza(`prezes:${klubId}`, 0.12);
-  out.prezes = [{ klucz: `prezes:${klubId}`, imie: p.imie, nazwisko: p.nazwisko, plec: p.plec, wiek: Math.max(p.wiek, 42), dna: p.dna }];
+  const p = prezesZKlucza(s, klubId); // sesja 7 (2.1.22): w nowych grach prawdziwy prezes (imię i nazwisko; DNA z klucza)
+  out.prezes = [{ klucz: `prezes:${klubId}`, imie: p.imie, nazwisko: p.nazwisko, plec: p.plec, wiek: Math.max(p.wiek, 42), dna: p.dna, ...(p.realny ? { realny: true as const } : {}) }];
   // dziennikarze — stała pula konferencji prasowych klubu (generatorRozmow/konferencja: dziennikarzeKlubu)
   const poz = s.kluby[klubId]?.poziom ?? 6;
   out.dziennikarz = [0, 1].map((i) => { const k = `dziennikarz:${klubId}:${poz}:${i}`; const o = osobaZKlucza(k, 0.4); return { klucz: k, imie: o.imie, nazwisko: o.nazwisko, plec: o.plec, wiek: o.wiek, dna: o.dna }; });

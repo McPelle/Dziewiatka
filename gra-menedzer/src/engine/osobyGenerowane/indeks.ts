@@ -53,7 +53,7 @@ export function zbierz(s: Record<string, unknown>, granica: number | null): Wpis
   // rejestr, ten sam w obu trybach — parytet 17), a ich tożsamość jest trwała (latka167). Przy kolizji ustępuje druga strona.
   for (const o of Object.values(((st_ls(s))?.osoby ?? {}) as Record<string, OsobaDoKontroli & { id: string; funkcja?: string; zakres?: string; plec?: "M" | "K" }>)) {
     if (!o?.imie) continue;
-    out.push({ o, id: toz(o, `ls:${o.id}`), zmien: o.funkcja !== "spiker" && granica === null, nr: -1, gdzie: "ludzie", plec: o.plec });
+    out.push({ o, id: toz(o, `ls:${o.id}`), zmien: o.funkcja !== "spiker" && !(o as { realny?: boolean }).realny && granica === null, nr: -1, gdzie: "ludzie", plec: o.plec });
   }
   odwiedz((s as { trenerzyWolni?: unknown }).trenerzyWolni, "trenerWolny");
   odwiedz(st.juniorzy, "junior"); odwiedz(st.personel, "personel"); odwiedz(st.zycieKlubu?.osoby, "zycie");

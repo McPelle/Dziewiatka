@@ -33,3 +33,5 @@ Zapis gry zajmuje kilka razy mniej miejsca w telefonie (kompresja), a autozapis 
 Zapis i wczytanie nie zmieniają już przebiegu kariery: po wczytaniu kluby mają te same budżety, trenerzy rywali te same ustawienia na kolejkę, a nowi zawodnicy i plan treningu są takie same jak przy grze bez przerwy.
 Prawdziwi zawodnicy nie mają już podwojonej liczby meczów i goli po pierwszym wczytaniu nowej kariery.
 Otwieranie ekranów sponsorów i sprzętu nie wpływa już na przebieg gry, a nowe kluby po przełomie sezonu od razu mają swoje stroje.
+Pierwsze wczytanie nowej kariery nie zmienia już świata gry — kariera po zapisie toczy się tak samo jak bez niego.
+Kariery rozpoczęte przed tą poprawką, a wciąż w pierwszym sezonie, same się naprawiają przy wczytaniu: mecze i gole prawdziwych zawodników w klubach i reprezentacjach wracają do prawdziwych liczb (z doliczonym tym, co zagrali w Twojej karierze).

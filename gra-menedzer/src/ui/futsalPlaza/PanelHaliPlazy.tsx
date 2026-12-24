@@ -82,6 +82,7 @@ function Dysc({ s, zid, d, w, gracz, akcja, odsw, styl }: { s: StanGry; zid: str
           {x.obiekt && x.obiekt.dysc === "futsal" ? <WierszDanych etyk="Licencja hali" wart={(x.obiekt as { poziom?: number }).poziom !== undefined && ((x.obiekt as { poziom?: number }).poziom ?? 9) <= 2 ? (x.obiekt.licencjaOK ? "boisko co najmniej 38 × 18 m — wymóg licencyjny Futsal Ekstraklasy i I ligi spełniony" : "boisko poniżej 38 × 18 m — hala nie spełnia wymogu licencyjnego") : "wymóg 38 × 18 m dotyczy Futsal Ekstraklasy i I ligi — tu boisko wg Przepisu 1 (25–42 × 16–25 m)"} /> : null}
           {x.obiekt ? <WierszDanych etyk="Bezpieczeństwo" wart={x.obiekt.impreza.masowa ? "masowa impreza sportowa — wymogi ustawy (służby, zezwolenie)" : "poniżej progu imprezy masowej"} /> : null}
           {x.frekwencja?.mecze ? <WierszDanych etyk="Frekwencja u siebie" wart={`śr. ${x.frekwencja.srednia} · rekord ${x.frekwencja.rekord} · ${x.frekwencja.mecze} meczów · transmisje ${x.frekwencja.transmisje}`} /> : null}
+          {u.wypozyczenie ? <WierszDanych etyk="Wypożyczenie" wart={`z drużyny ${u.wypozyczenie.z} do ${u.wypozyczenie.do}`} kolor="#ffd166" /> : null}
           {u.uprawnionyOd ? <WierszDanych etyk="Uprawnienie w Extranecie" wart={`od ${u.uprawnionyOd} (okno rejestracyjne)`} kolor="#ffd166" /> : null}
           {x.okna?.length ? <Text style={[st.maly, { marginTop: 4 }]}>Okna rejestracyjne: {x.okna.map((o) => `${o.nazwa} ${o.od.slice(5)}–${o.do.slice(5)}`).join(" · ")}</Text> : null}
           {x.obiekt ? <WierszDanych etyk={x.obiekt.nazwa} wart={`${x.obiekt.dl} × ${x.obiekt.szer} m · ${x.obiekt.pojemnosc} miejsc${x.obiekt.sektorGosci ? ` (goście ${x.obiekt.sektorGosci})` : ""}${x.obiekt.piasekCm ? ` · piasek ${x.obiekt.piasekCm} cm` : ""}${x.obiekt.sezonowy ? (x.obiekt.stoi ? " · arena rozstawiona" : " · arena rozebrana (poza sezonem)") : ""} · ${x.obiekt.kosztOpis}: ${zl(x.obiekt.koszt)}`} /> : null}
@@ -176,7 +177,7 @@ function Dysc({ s, zid, d, w, gracz, akcja, odsw, styl }: { s: StanGry; zid: str
         {oferty.length ? oferty.map((o) => (
           <View key={o.id} style={{ marginTop: 6 }}>
             <Text style={st.tekst}>{o.druzyna} ({o.miasto}) · {o.ligaNazwa}{o.wlasnaSekcja ? " · sekcja Twojego klubu" : ""}</Text>
-            <Text style={st.maly}>Zwrot kosztów {zl(o.zwrot)} za mecz{o.przejscie ? ` · przejście z drużyny ${o.przejscie} (tylko w otwartym oknie)` : ""}</Text>
+            <Text style={st.maly}>Zwrot kosztów {zl(o.zwrot)} za mecz{o.przejscie ? (o.wypozyczenie ? ` · wypożyczenie z drużyny ${o.przejscie} ${o.wypozyczenie.naRunde ? "na rundę" : "do końca sezonu"} (tylko w otwartym oknie)` : ` · przejście z drużyny ${o.przejscie} (tylko w otwartym oknie)`) : ""}</Text>
             {o.agent ? <Text style={st.maly}>🕴 Negocjował agent {o.agent}{o.prowizja ? ` · wynagrodzenie agenta ${zl(o.prowizja)} za sezon` : " · bez wynagrodzenia agenta"}</Text> : null}
             {gracz ? <View style={{ flexDirection: "row", gap: 8 }}><Przycisk t="Przyjmij" na={() => akcja(przyjmijOferteFP(s, zid, o.id))} /><Przycisk t="Odrzuć" na={() => akcja(odrzucOferteFP(s, zid, o.id))} /></View> : null}
           </View>

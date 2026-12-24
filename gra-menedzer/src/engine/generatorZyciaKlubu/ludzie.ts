@@ -8,7 +8,7 @@
 import { indeksImion } from "../osobyGenerowane/indeks";
 import { dnaOsoby, haszDna, losDna } from "../dna";
 import { osobaWlasciciela, wlascicielKlubu } from "../generatorFinansow";
-import { osobaZKlucza, osobowoscOsoby } from "../generatorRozmow/osobowosc";
+import { osobaZKlucza, osobowoscOsoby, prezesZKlucza } from "../generatorRozmow/osobowosc";
 import type { RolaRozmowcy } from "../generatorRozmow/typy";
 import { faktyKlubu } from "../generatorSwiata/fakty";
 import { postacieKlubu } from "../generatorSwiata/historia";
@@ -158,7 +158,7 @@ function potocznieOsoby(o: { imie: string; nazwisko: string; plec: "M" | "K" }, 
 
 function osobaZRozmow(s: StanGry, k: Klub, rola: "prezes" | "kierownik" | "lekarz", sz: SzczebelZycia, wl: string): OsobaKlubu {
   const szansaK = rola === "prezes" ? 0.12 : rola === "kierownik" ? 0.1 : 0.45;
-  const o = osobaZKlucza(`${rola}:${k.id}`, szansaK); // identycznie jak rozmowcaPrezes / rozmowcaKierownik / rozmowcaLekarz
+  const o = rola === "prezes" ? prezesZKlucza(s, k.id) : osobaZKlucza(`${rola}:${k.id}`, szansaK); // identycznie jak rozmowcaPrezes / rozmowcaKierownik / rozmowcaLekarz (prezes: prawdziwy w nowych grach)
   const wiek = rola === "prezes" ? Math.max(o.wiek, 42) : o.wiek;
   const los = new Los("zycie-pot", k.id, rola);
   return {

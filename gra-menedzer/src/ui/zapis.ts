@@ -44,6 +44,7 @@ import { aktualizujTypyKontraktow, wartoscKontraktuTrenera } from "../engine/sez
 import { zarejestrujBarwy } from "../engine/wlasnyKlub";
 import { uporzadkujKariery } from "../engine/generatorKarier/sciezka";
 import { losujAgenta, maAgenta, nazwaStadionuMiejskiego, odswiezKarieryRealne } from "../engine/swiat";
+import { naprawB1 } from "../engine/generatorKarier/naprawaB1";
 import { odrealnijImiennikow, odrealnijNizsze } from "../engine/osobyGenerowane";
 import type { StanGry } from "../engine/types";
 import { migrujEkonomie } from "../engine/generatorFinansow";
@@ -399,6 +400,11 @@ export async function zapiszSlot(s: StanGry, opcje: { nowy?: boolean; id?: strin
   return meta;
 }
 
+/** B5 (2.1.22, sesja 2): nowa kariera przechodzi przez te same kroki co wczytanie zapisu (znaczniki jednorazowych migracji,
+ *  stany modułów, agenci, przynależność…) — inaczej pierwsze wczytanie zmieniało świat (gra bez przerwy ≠ zapis). Wołane raz,
+ *  przy starcie kariery (App.tsx: nowa gra, wyzwanie, kreator zawodnika), przed pierwszym zapisem. */
+export function przygotujNowaGre(s: StanGry): StanGry { return przygotuj(s); }
+
 function przygotuj(s: StanGry): StanGry {
   wyczyscPamiecModulow(); // łatka 1.14: wczytany zapis nie dziedziczy pamięci modułów poprzedniej gry
   try { const c = s.czasSprzetu; if (c) ustawCzasSprzetu(c.sezon, c.data ? new Date(c.data) : undefined); } catch { /* stary zapis: zegar sprzętu od pierwszego użycia */ } // zegar sprzętu z zapisu (doZapisu)
@@ -417,6 +423,7 @@ function przygotuj(s: StanGry): StanGry {
   krok("wycofane drużyny", () => { for (const k of Object.values(s.kluby ?? {})) if ((k.karaPunktowa ?? 0) >= 999) { k.karaPunktowa! -= 999; if (!k.karaPunktowa) delete k.karaPunktowa; k.wycofanaZRozgrywek = s.sezon; } }); // 2.1.11: dawne +999 pkt za wycofanie → znacznik
   krok("nazwy lig", () => { for (const l of s.ligi ?? []) l.nazwa = l.nazwa.replace(/^Betclic ([12]) Liga$/, "Betclic $1. Liga"); }); // jednolite nazwy lig centralnych (drzewo awansów PZPN)
   krok("rejestr", () => zasiejRejestr(s)); // historia transferów (stary zapis — ruchy z okna startowego)
+  krok("naprawa B1", () => { const r = naprawB1(s); if (r.naprawionych) s.wiadomosci?.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🛠️ Poprawiono historię ${r.naprawionych} prawdziwych zawodników: mecze i gole w karierze klubowej i w reprezentacji nie są już liczone podwójnie.` }); }); // B1 (2.1.20): zapisy z podwojonym dorobkiem po pierwszym wczytaniu (tylko 1. sezon, tylko pewne) — PRZED „kariery realne”, raz na zapis
   krok("kariery realne", () => odswiezKarieryRealne(s)); // prawdziwe historie zawodników (Ekstraklasa → II liga) także w starych zapisach
   krok("osoby generowane", () => { odrealnijNizsze(s, "migracja"); }); // III liga i niżej: osoby z dawnych danych niższych lig (rostery, trenerzy) → generowane; osób z E–II ligi nie rusza (zastępuje dawny krok „trenerzy”); PRZED „dna”
   // imiennicy prawdziwych osób dogenerowani w trakcie gry (juniorzy, wolni, regeneracja kadr AI, sztab, trenerzy — przed barierą

@@ -48,7 +48,9 @@ export const POD_OKR: KlubDane[] = [
   k("GKS Gródek", "Gródek", "GG", "Stadion Zarzeczany", "Zarzeczany"),
 ];
 
-// Klasa A, grupa I (podlaska I) – część północna i zachodnia: okolice Łomży, Grajewa, Kolna, Moniek i Suwałk (13) — https://regiowyniki.pl/wyniki/Pilka_Nozna/2026/2027/20261127/mecze/Podlaskie/Klasa_A/podlaska_I/
+// Klasa A, grupa I (podlaska I) – część północna i zachodnia: okolice Łomży, Grajewa, Kolna, Moniek i Suwałk (14) — https://regiowyniki.pl/wyniki/Pilka_Nozna/2026/2027/20261127/mecze/Podlaskie/Klasa_A/podlaska_I/
+// + Verta Suwałki: komunikat WGiE PodZPN z 08.07.2026 „Podział grup w podlaskiej Klasie A 2026-2027”, gr. 1 = 14 drużyn (poz. 1: „KS Verta Suwałki”)
+//   — https://podlaskizpn.org/wp-content/uploads/2026/07/KOMUNIKAT-WGiE-Podzial-grup-w-Klasie-A.pdf ; stadion/adres/herb/barwy nieznane ze źródła oficjalnego (puste → mechanizmy zastępcze).
 export const POD_A_1: KlubDane[] = [
   k("GKS 1984 Rutki", "Rutki-Kossaki", "G1R", "Boisko przy Szkole Podstawowej", "11 Listopada 7a, Rutki-Kossaki"),
   k("GKS Stawiski", "Stawiski", "GS", undefined, "Cedrowska 17, Stawiski"),
@@ -63,6 +65,7 @@ export const POD_A_1: KlubDane[] = [
   k("Lider Łomża", "Łomża", "LŁ"),
   k("Skra Wizna", "Wizna", "SW", "Boisko KS Skra", "Nadrzeczna, Wizna"),
   k("Grab Janówka", "Janówka", "GJ", "Boisko w Biernatkach", "Biernatki"), // stadion: https://www.europlan-online.de/boisko-w-biernatkach/stadion-77750.html
+  k("Verta Suwałki", "Suwałki", "VS"),
 ];
 
 // Klasa A, grupa II (podlaska II) – Białystok i okolice (powiaty białostocki, sokólski, moniecki) (14) — https://regiowyniki.pl/wyniki/Pilka_Nozna/2026/2027/20261127/mecze/Podlaskie/Klasa_A/podlaska_II/
