@@ -279,11 +279,15 @@ let uzyteNazwiska: Set<string> | null = null;
 /** Osoby już zbudowane w tym samym zbuduj() (prezes, kierownik, lekarz z rozmów, ludzie z kroniki…) — nowa() omija ich imiona. */
 let budowane: OsobaKlubu[] | null = null;
 const rdzenNazw = (n: string) => n.replace(/ska$/, "ski").replace(/cka$/, "cki").replace(/dzka$/, "dzki").replace(/na$/, "ny");
+/** Wiek osoby życia klubu z generatora (pierwsze losowanie nowa() z trwałego klucza) — sesja 7: powrót gracza do dawnego klubu. */
+export function wiekZyciaZGeneratora(id: string, rola: string): number { const [a, b] = WIEK[rola as RolaZycia] ?? [35, 68]; return new Los("zycie", id).int(a, b); }
 function nowa(s: StanGry, k: Klub, rola: RolaZycia, i: number, sz: SzczebelZycia, wl: string, woj: string | undefined, zm: Record<string, string>): OsobaKlubu {
   const id = zm[`${rola}:${i}`] ?? `${k.id}:zycie:${rola}:${i}`;
   const los = new Los("zycie", id);
   const [a, b] = WIEK[rola] ?? [35, 68];
-  const wiek = los.int(a, b);
+  const zycSt = (s as { zycieKlubu?: StanZyciaKlubu }).zycieKlubu; // sesja 7: osoba wróciła z archiwum dawnego klubu — o lata nieobecności starsza
+  const starszy = k.id === s.mojKlub && zycSt?.klubId === k.id ? zycSt.osoby?.find((x) => x.id === id)?.starszy ?? 0 : 0;
+  const wiek = los.int(a, b) + starszy;
   const plec = los.szansa(KOBIETY[rola] ?? 0.08) ? "K" : "M";
   let o = nowaOsoba(los, id, { rokUr: s.sezon - wiek, plec, woj, miasto: k.miasto });
   for (let p = 0; p < 4 && uzyteNazwiska?.has(rdzenNazw(o.nazwisko)); p++) o = nowaOsoba(los, `${id}#${p}`, { rokUr: s.sezon - wiek, plec, woj, miasto: k.miasto });

@@ -88,7 +88,7 @@ export interface StanZyciaKlubu {
   kadencja?: number;           // numer kadencji zarządu (rośnie po wyborach)
   dziennik: { d: number; data: string; kody: string[]; t?: string }[]; // ostatnie dni (kody spraw + najważniejsza sprawa) — UI, „Tydzień w klubie”
   /** Ludzie klubu gracza z DNA (migawka do strażnika unikalności zapewnijDna — osoby z innych modułów, np. sztab, pominięte). */
-  osoby?: { id: string; imie: string; nazwisko: string; rola: string; dna: number }[];
+  osoby?: { id: string; imie: string; nazwisko: string; rola: string; dna: number; /** sesja 7: lata nieobecności gracza w klubie (powrót) — o tyle starsza */ starszy?: number }[];
   ostatnieWiesci?: number;     // licznikDni ostatniej wiadomości „z okolicy”
   // ——— rozbudowa: zdarzenia klubowe (zdarzenia/*), łańcuchy, kronika sezonu ———
   /** Cooldowny zdarzeń: kod → licznikDni ostatniego wystąpienia (zero powtórek w krótkim czasie). */
@@ -132,3 +132,7 @@ export interface KontekstZycia {
   pojemnosc: number;
   gracz: boolean;             // klub gracza
 }
+
+/** Sesja 7 (2.1.23): tożsamości osób życia klubu prowadzonego wcześniej przez gracza (s.zycieDawne[klubId]) — po powrocie wracają
+ *  te same osoby (o lata nieobecności starsze). Tylko tożsamość: bez historii, tekstów i wydarzeń (ok. kilka KB na klub). */
+export interface ZycieDawne { sezon: number; osoby: { id: string; imie: string; nazwisko: string; rola: string; dna: number; starszy?: number }[]; zarzad?: Record<string, string> }
