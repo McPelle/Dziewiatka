@@ -2,6 +2,7 @@ import { migrujNazwyMarek } from "../engine/migracjaMarek";
 import { bezNakladki, nakladkaAktywna, nakladkaPoWczytaniu } from "../engine/generatorPucharowEuropejskich/kalibracjaGosci";
 import { wiadomoscAktualizacji, zastosujPaczkiSwiata } from "../engine/aktualizacjaSwiata/rocznik"; // sesja 7: roczna aktualizacja świata
 import { wyczyscPamiecModulow } from "../engine/resetModulow";
+import { ustawPrzedDniem } from "../engine/przedDniem"; // B5
 import { czasSprzetu, ustawCzasSprzetu } from "../engine/generatorKorkow";
 import { zarejestrujHistorieSwiata } from "../engine/historiaOsob";
 import { migrujNapisy } from "../engine/napisKoszulki";
@@ -38,7 +39,6 @@ import { zapewnijUmiejetnosci } from "../engine/umiejetnosci";
 import { zapewnijBudowe } from "../engine/budowaGra";
 import { migrujTaktyke } from "../engine/taktyka";
 import { zasiejRejestr } from "../engine/rejestrTransferow";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Platform } from "react-native";
 import { aktualizujTypyKontraktow, wartoscKontraktuTrenera } from "../engine/sezon";
 import { zarejestrujBarwy } from "../engine/wlasnyKlub";
@@ -84,92 +84,7 @@ const jestKZ = (s: StanGry | null | undefined) => !!s?.karieraZawodnika;
 import { kolnierzePrzyWczytaniu } from "./zapisKolnierze"; // czas wczytania: kołnierze z zapisu
 import { rozpakuj, spakuj, strumienGzip, type WartoscGzip } from "./zapisGzip"; // G2-F: kompresja zapisu
 import { tekstWKawalkach, zglosZmianeStanu, zmianyStanu } from "./zapisWKawalkach"; // autozapis w tle bez zacięć
-const WEB = Platform.OS === "web" && typeof indexedDB !== "undefined";
-let _db: Promise<IDBDatabase> | null = null;
-function db(): Promise<IDBDatabase> {
-  if (!_db) _db = new Promise((ok, zle) => {
-    const r = indexedDB.open("dziewiatka", 1);
-    r.onupgradeneeded = () => r.result.createObjectStore("kv");
-    r.onsuccess = () => {
-      const d = r.result;
-      // iOS zamyka połączenie z bazą po dłuższym pobycie aplikacji w tle („Connection to Indexed Database server lost”):
-      // zamknięte połączenie odrzucamy, następna operacja otworzy nowe (inaczej każdy autozapis cicho by się nie udawał)
-      const porzuc = () => { if (_dbGotowa === d) { _db = null; _dbGotowa = null; } };
-      d.onclose = porzuc; d.onversionchange = () => { porzuc(); try { d.close(); } catch { /* */ } };
-      _dbGotowa = d; ok(d);
-    };
-    r.onerror = () => zle(r.error);
-  });
-  _db.catch(() => { _db = null; }); // SIL-026: chwilowy błąd otwarcia bazy — następna próba otworzy ją od nowa
-  return _db;
-}
-let _dbGotowa: IDBDatabase | null = null;
-function idbRaz<T>(d: IDBDatabase, tryb: IDBTransactionMode, f: (st: IDBObjectStore) => IDBRequest<T>): Promise<T> {
-  return new Promise((ok, zle) => {
-    const tx = d.transaction("kv", tryb);
-    const req = f(tx.objectStore("kv"));
-    tx.oncomplete = () => ok(req.result);
-    tx.onerror = () => zle(tx.error);
-    tx.onabort = () => zle(tx.error);
-  });
-}
-async function idb<T>(tryb: IDBTransactionMode, f: (st: IDBObjectStore) => IDBRequest<T>): Promise<T> {
-  try { return await idbRaz(await db(), tryb, f); }
-  catch (e) {
-    // zerwane połączenie (iOS w tle, InvalidStateError, UnknownError) — jedno ponowienie na świeżym połączeniu
-    if ((e as DOMException | null)?.name === "QuotaExceededError") throw e;
-    try { _dbGotowa?.close(); } catch { /* */ }
-    _db = null; _dbGotowa = null;
-    return idbRaz(await db(), tryb, f);
-  }
-}
-let _migracja: Promise<void> | null = null;
-/** Jednorazowo przenosi stare zapisy z localStorage do IndexedDB (i zwalnia localStorage). */
-function migrujZLocalStorage(): Promise<void> {
-  if (!_migracja) _migracja = (async () => {
-    try {
-      const klucze: string[] = [];
-      for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith("menedzer-")) klucze.push(k); }
-      for (const k of klucze) {
-        const v = localStorage.getItem(k);
-        if (v != null) await idb("readwrite", (st) => st.put(v, k));
-        localStorage.removeItem(k);
-      }
-    } catch { /* brak localStorage — pomijamy */ }
-  })();
-  _migracja.catch(() => { _migracja = null; }); // SIL-026
-  return _migracja;
-}
-async function pobierz(k: string): Promise<string | null> {
-  if (!WEB) return AsyncStorage.getItem(k);
-  await migrujZLocalStorage();
-  const v = await idb<unknown>("readonly", (st) => st.get(k));
-  return rozpakuj(v); // G2-F: gzip (gz1) albo zwykły napis (stare zapisy)
-}
-/** Autozapis: tekst spakowany RAZ (w workerze) — klucz roboczy, główny, kopia i pierścień dostają tę samą wartość gz1
- *  (wcześniej każdy wstaw kompresował od nowa: 2–4 kopiowania 9 MB napisu do workera i 2–4 kompresje na jeden zapis). */
-let _spakowany: { tekst: string; w: string | WartoscGzip } | null = null;
-async function wstaw(k: string, v: string): Promise<void> {
-  if (!WEB) return AsyncStorage.setItem(k, v);
-  await migrujZLocalStorage();
-  const gotowy = _spakowany && _spakowany.tekst === v ? _spakowany.w : null; // ten sam napis: porównanie wskaźników, bez przejścia tekstu
-  if (gotowy !== null) { await idb("readwrite", (st) => st.put(gotowy, k)); return; }
-  const w = await spakuj(v); // G2-F: duże wartości jako gzip; bez CompressionStream — napis jak dotąd
-  await idb("readwrite", (st) => st.put(w, k));
-}
-async function usun(k: string): Promise<void> {
-  if (!WEB) return AsyncStorage.removeItem(k);
-  await migrujZLocalStorage();
-  await idb("readwrite", (st) => st.delete(k));
-}
-
-async function klucze(): Promise<string[]> {
-  if (!WEB) return [...(await AsyncStorage.getAllKeys())];
-  await migrujZLocalStorage();
-  return ((await idb<IDBValidKey[]>("readonly", (st) => st.getAllKeys())) ?? []).map(String);
-}
-/** P117: magazyn dla odpornego zapisu (zapisOdporny.ts) — ten sam dla kariery menedżera i zawodnika. */
-const MAG: Magazyn = { pobierz, wstaw, usun, klucze };
+import { MAG, WEB, klucze, pobierz, usun, ustawSpakowany, wezOdczytWTle, wstaw } from "./zapisMagazyn"; // magazyn (IndexedDB / AsyncStorage) — 2.1.23 osobny lekki moduł
 const PIERSCIEN = (kz: boolean) => (kz ? "zawodnik" : "menedzer");
 const dzienZapisu = (s: StanGry): string | undefined => { try { const d = dataBiezaca(s); return `${d.getDate()}.${String(d.getMonth() + 1).padStart(2, "0")}.${d.getFullYear()}`; } catch { return undefined; } };
 
@@ -188,12 +103,14 @@ export async function wczytaj(): Promise<StanGry | null> {
   // fazy wczytania (ms) tylko pod pomiarem: e2e4/czasWczytania.js ustawia globalThis.__dzCzasyWczytania = {}
   const fz = (globalThis as { __dzCzasyWczytania?: Record<string, number> }).__dzCzasyWczytania;
   let t0 = fz ? performance.now() : 0; const faza = (n: string) => { if (fz) { const t = performance.now(); fz[n] = Math.round(t - t0); t0 = t; } };
-  await wczytajDaneGry(); // poza try: brak danych to nie „brak zapisu” (nie wolno wtedy proponować nowej kariery)
-  faza("dane gry");
+  // 2.1.23: odczyt i rozpakowanie zapisu równolegle z danymi gry (często już trwa od otwarcia bramy startu — zapisMagazyn)
   // zapas: kopia poprzedniego udanego zapisu (KLUCZ_KOPII) — gdy główny zapis jest uszkodzony albo nie da się go odczytać
   // P117: główny (z kontrolą znacznika) → roboczy (przerwany zapis) → pierścień autozapisów → dawna kopia
+  const odczyt = wezOdczytWTle(KLUCZ) ?? odczytajBezpiecznie(MAG, KLUCZ, PIERSCIEN(false), [KLUCZ_KOPII]); odczyt.catch(() => { /* niżej */ });
+  await wczytajDaneGry(); // poza try: brak danych to nie „brak zapisu” (nie wolno wtedy proponować nowej kariery)
+  faza("dane gry");
   try {
-    const o = await odczytajBezpiecznie(MAG, KLUCZ, PIERSCIEN(false), [KLUCZ_KOPII]); faza("odczyt i rozpakowanie");
+    const o = await odczyt; faza("odczyt i rozpakowanie");
     if (o) { const st = JSON.parse(o.tekst) as StanGry; faza("parse"); const w = poOdzysku(przygotuj(st), o.zrodlo); faza("przygotuj"); return w; }
   } catch { /* uszkodzony */ }
   return null;
@@ -246,9 +163,9 @@ function migrujTrenera(s: StanGry) {
   }
 }
 
-/** Krótka wizytówka zapisu (klub, liga, sezon) — menu pokazuje ją od razu, zanim wczyta się cała kariera. */
-export type MetaMenu = { nazwa: string; herb?: string; liga: string; sezon: number };
-export function metaMenu(): MetaMenu | null { try { return JSON.parse(window.localStorage.getItem("dz_meta") ?? "null"); } catch { return null; } }
+/** Wizytówka zapisu dla menu (dz_meta) — w lekkim ui/zapisMenu.ts (menu bez silnika gry); tu dla dawnego API. */
+import { metaMenu, metaMenuZawodnika, type MetaMenu } from "./zapisMenu";
+export { metaMenu, metaMenuZawodnika, type MetaMenu };
 /** Stan autozapisu (dla wskaźnika w grze i testu stabilności: scripts/stabilnosc). */
 export const stanAutozapisu = { ostatniOk: 0, ostatniBlad: "" as string, bledyZRzedu: 0, zapisow: 0 };
 let _wToku: Promise<void> | null = null, _nastepny: StanGry | null = null;
@@ -298,6 +215,7 @@ async function tekstZapisu(st: StanGry, pm?: PomiarZapisu): Promise<{ t: string;
   return { t: JSON.stringify(doZapisu(st)) };
 }
 export function zapisz(s: StanGry): Promise<void> {
+  dokonczPrzygotowanieNowejGry(); // B5: odroczone przygotowanie nowej kariery przed pierwszym zapisem
   if (_wToku) { _nastepny = s; zglosZmianeStanu(); return _wToku; } // nowszy stan: trwający zapis po kawałku zaczyna od nowa
   const jeden = async (st: StanGry) => {
     const pm: PomiarZapisu | undefined = pomiarZapisu() ? { od: performance.now() } : undefined;
@@ -305,7 +223,7 @@ export function zapisz(s: StanGry): Promise<void> {
       const k = st.kluby[st.mojKlub]; const kz = jestKZ(st);
       try { if (k) window.localStorage.setItem(kz ? "dz_meta_kz" : "dz_meta", JSON.stringify({ nazwa: kz ? metaNazwaKZ(st) : k.nazwa, herb: k.herb, liga: st.ligi[k.poziom - 1]?.nazwa ?? "", sezon: st.sezon })); } catch { /* */ }
       const { t, w, suma } = await tekstZapisu(st, pm);
-      if (WEB) _spakowany = { tekst: t, w: w ?? (await spakuj(t)) }; // jedna kompresja na zapis (roboczy, główny, kopia, pierścień)
+      if (WEB) ustawSpakowany({ tekst: t, w: w ?? (await spakuj(t)) }); // jedna kompresja na zapis (roboczy, główny, kopia, pierścień)
       await zapiszBezpiecznie(MAG, kz ? KLUCZ_KZ : KLUCZ, t, suma); // kariera zawodnika — własny klucz (2.0.0); P117: z potwierdzeniem
       if (!kz) oznaczJedenZapis(st); // trudnosc: Legendarny „jeden zapis” — najdalszy dzień kariery
       if (stanAutozapisu.zapisow++ % CO_ILE === 0) {
@@ -319,7 +237,7 @@ export function zapisz(s: StanGry): Promise<void> {
       stanAutozapisu.bledyZRzedu++; stanAutozapisu.ostatniBlad = String((e as Error)?.name || e);
       console.warn("Autozapis kariery nieudany:", e);
     } finally {
-      _spakowany = null;
+      ustawSpakowany(null);
       if (pm) { pm.do = performance.now(); pomiarZapisu()?.push(pm); }
     }
   };
@@ -377,6 +295,7 @@ function metaZeStanu(s: StanGry, id: string, dl: number): MetaZapisu {
 /** Zapisuje bieżący stan do slotu. Bez `id` nadpisuje slot tej kariery (s.slotId), a gdy go nie ma — tworzy nowy.
  *  `nowy: true` wymusza nowy slot. Zwraca metę albo rzuca czytelny błąd. */
 export async function zapiszSlot(s: StanGry, opcje: { nowy?: boolean; id?: string } = {}): Promise<MetaZapisu> {
+  dokonczPrzygotowanieNowejGry();
   const klub = s.kluby?.[s.mojKlub]; const kz = jestKZ(s);
   const id = (kz ? null : slotJednegoZapisu(s)) ?? opcje.id ?? (!opcje.nowy && s.slotId ? s.slotId : String(Date.now())); // „jeden zapis” — zawsze ten sam slot
   s.slotId = id;
@@ -404,17 +323,57 @@ export async function zapiszSlot(s: StanGry, opcje: { nowy?: boolean; id?: strin
 /** B5 (2.1.22, sesja 2): nowa kariera przechodzi przez te same kroki co wczytanie zapisu (znaczniki jednorazowych migracji,
  *  stany modułów, agenci, przynależność…) — inaczej pierwsze wczytanie zmieniało świat (gra bez przerwy ≠ zapis). Wołane raz,
  *  przy starcie kariery (App.tsx: nowa gra, wyzwanie, kreator zawodnika), przed pierwszym zapisem. */
-export function przygotujNowaGre(s: StanGry): StanGry { return przygotuj(s); }
+export function przygotujNowaGre(s: StanGry, kolejka?: KrokiPrzygotowania): StanGry {
+  s.naprawaB1 = 1; // nowy świat ma aktualne kariery realne (B1) — sprawdzanie każdego prawdziwego zawodnika zbędne
+  s.migracjaMarek = 1; // nowy świat nie ma dawnych nazw marek
+  s.biografieZDnia = 1; // biografie nowych osób nadaje pierwszy dzień gry (dzien.ts), jak bez przerwy — przy starcie 0,6 s mniej na SE2
+  return przygotuj(s, { nowaGra: true, kolejka }); // bez czyszczenia pamięci modułów: zbudowana razem z tym światem (czyszczenie kazało UI liczyć od nowa m.in. stroje — kilka sekund na słabym telefonie)
+}
 
-function przygotuj(s: StanGry): StanGry {
-  wyczyscPamiecModulow(); // łatka 1.14: wczytany zapis nie dziedziczy pamięci modułów poprzedniej gry
+/** Kroki przygotowania do wykonania później, w kolejności (przygotuj z `kolejka` tylko je zbiera). */
+type KrokiPrzygotowania = Array<() => void>;
+let _oczekujace: KrokiPrzygotowania | null = null;
+/** B5: jak przygotujNowaGre, ale po pierwszym obrazie kariery i w kawałkach (2.1.23: najwyżej ~8 ms pracy na raz, między
+ *  kawałkami przeglądarka rysuje i obsługuje dotyk — wcześniej jedno zadanie ok. 0,5 s przy procesorze ×4). Te same kroki
+ *  w tej samej kolejności, każdy raz, więc wynik co do bitu jak przygotujNowaGre od razu (tester, sekcja 280). Reszta
+ *  kroków wykonuje się od razu najpóźniej przed pierwszym dniem gry (engine/przedDniem) i przed każdym zapisem. */
+export function przygotujNowaGrePozniej(s: StanGry, o: { budzetMs?: number; planuj?: (f: () => void) => void } = {}): void {
+  dokonczPrzygotowanieNowejGry(); // poprzednia kariera (jeśli jeszcze w kawałkach) najpierw do końca
+  const q: KrokiPrzygotowania = []; przygotujNowaGre(s, q);
+  _oczekujace = q; ustawPrzedDniem(dokonczPrzygotowanieNowejGry);
+  const budzet = o.budzetMs ?? 8, teraz = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
+  // wolne chwile: requestIdleCallback (przeglądarka woła go, gdy nie rysuje i nie wczytuje ekranu kariery; najpóźniej po 1 s),
+  // bez niego (Safari) — co klatkę z odstępem, żeby ekran kariery narysował się pierwszy
+  const ric = (globalThis as { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+  const planuj = o.planuj ?? (ric ? (f: () => void) => { ric(f, { timeout: 1000 }); } : (f: () => void) => { setTimeout(f, 16); });
+  const kawalek = () => {
+    if (_oczekujace !== q) return; // dokończone wcześniej (dzień, zapis) albo nowa kariera — nic do zrobienia
+    const t0 = teraz();
+    do { q.shift()!(); } while (q.length && teraz() - t0 < budzet);
+    if (q.length) planuj(kawalek); else { _oczekujace = null; ustawPrzedDniem(null); }
+  };
+  if (o.planuj) planuj(kawalek);
+  else if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => setTimeout(() => planuj(kawalek), 30)); else dokonczPrzygotowanieNowejGry();
+}
+/** Reszta odroczonego przygotowania — od razu, bez podwójnej pracy (kroki zdejmowane z kolejki). */
+export function dokonczPrzygotowanieNowejGry(): void {
+  const q = _oczekujace; if (!q) return; _oczekujace = null; ustawPrzedDniem(null);
+  while (q.length) q.shift()!();
+}
+/** Czy przygotowanie nowej kariery jeszcze trwa (testy, pomiar). */
+export const przygotowanieNowejGryTrwa = () => !!_oczekujace;
+
+function przygotuj(s: StanGry, o: { nowaGra?: boolean; kolejka?: KrokiPrzygotowania } = {}): StanGry {
+  if (!o.nowaGra) wyczyscPamiecModulow(); // łatka 1.14: wczytany zapis nie dziedziczy pamięci modułów poprzedniej gry
   try { const c = s.czasSprzetu; if (c) ustawCzasSprzetu(c.sezon, c.data ? new Date(c.data) : undefined); } catch { /* stary zapis: zegar sprzętu od pierwszego użycia */ } // zegar sprzętu z zapisu (doZapisu)
   // SIL-004: każda migracja osobno — błąd jednej (nietypowe pole w starym zapisie) nie może sprawić, że zapis „zniknie”
   // (wcześniej wyjątek → null → „brak zapisu” → nowa gra i autozapis nadpisywał karierę).
   // czasy kroków tylko pod profilem (scripts/stabilnosc/profil-wczytania.ts ustawia globalThis.__dzCzasyMigracji)
   const czasy = (globalThis as { __dzCzasyMigracji?: Record<string, number> }).__dzCzasyMigracji;
   const krok = (nazwa: string, f: () => void) => {
+    if (o.kolejka) { const q = o.kolejka; q.push(() => { o.kolejka = undefined; krok(nazwa, f); o.kolejka = q; }); return; } // B5 2.1.23: zbierz na później (ten sam krok, ten sam pomiar)
     const t0 = czasy ? Date.now() : 0;
+    const licz = (globalThis as { __dzLicznikKrokow?: Record<string, number> }).__dzLicznikKrokow; if (licz) licz[nazwa] = (licz[nazwa] ?? 0) + 1; // tester (sekcja 280): każdy krok raz
     try { f(); } catch (e) { console.warn(`Migracja zapisu „${nazwa}” nieudana — pomijam.`, e); }
     if (czasy) czasy[nazwa] = (czasy[nazwa] ?? 0) + Date.now() - t0;
   };
@@ -455,7 +414,7 @@ function przygotuj(s: StanGry): StanGry {
   krok("dna", () => { zapewnijDna(s as any); }); krok("historiaOsob", () => { zarejestrujHistorieSwiata(s); }); krok("kreatory112", () => { migrujNapisy(s); zarejestrujMenedzera(s); }); // łatka 1.12: napisy na koszulkach (stare zapisy), wygląd i strój trenera z kreatora menedżera // 2.0.0: wygląd z edytora, stres trenera, ślady urazów → wspólny generator starzenia // każda osoba z unikalnym „DNA wyglądu” (twarz, mimika, postura, chód) // stare zapisy: wyrównaj kontrakty do szczebla klubu (np. amatorzy w IV/III lidze)
   krok("budowa", () => { if (s.budowaWersja == null) zapewnijBudowe(s); }); // wzrost i waga każdej osoby (pierwsza migracja); osoby z ostatniego dnia przed zapisem (zawodnicy, trenerzy, sztaby) — jak w grze bez przerwy: następny dzień (dzien.ts, umiejętności → budowa)
   krok("talenty", () => { if (!s.talenty) zapewnijTalenty(s); }); // tylko pierwsza migracja (gra bez przerwy nie dopisuje kotwic juniorom spoza naboru — wczytanie też nie) // generatorTalentow: juniorzy akademii ze starych zapisów dostają profil i pochodzenie (bez zmian statystyk)
-  krok("biografie", () => { if (!Object.values(s.zawodnicy ?? {}).some((z) => z?.bio)) zapewnijBiografie(s); }); // pierwsza migracja; nowi z ostatniego dnia — następny dzień (dzien.ts), jak bez przerwy // generatorKarier: biografie zawodników (stare zapisy)
+  krok("biografie", () => { if (!s.biografieZDnia && !Object.values(s.zawodnicy ?? {}).some((z) => z?.bio)) zapewnijBiografie(s); }); // pierwsza migracja; nowi z ostatniego dnia — następny dzień (dzien.ts), jak bez przerwy // generatorKarier: biografie zawodników (stare zapisy)
   krok("kariery regionalne", () => { if (!s.karieryRegionalne) { uregulujKarieryFikcyjne(s); s.karieryRegionalne = 1; } }); // raz na zapis (sesja 2): każde wczytanie przepisywało historię — klub, który wypadł z gry (np. na przełomie), stawał się „fikcyjny” i dostawał zamiennik; gra bez przerwy reguluje tylko nowych zawodników (biografie) // generatorKarier: fikcyjne kluby spoza regionu → prawdziwe kluby z regionu
   krok("kronika świata", () => { zapewnijKronikeSwiata(s); });
   krok("rynek", () => { migrujRynek(s); }); // generatorRynku: stan rynku (licytacje, plotki, bonusy) + wymyśleni agenci zamiast prawdziwych // generator świata: ziarno historii klubów + kronika (stare zapisy)
@@ -548,7 +507,6 @@ export async function eksportujSlot(id: string, kz: boolean): Promise<string | n
   if (!o) return "Nie udało się odczytać tego zapisu.";
   return eksportujDoPliku(JSON.parse(o.tekst) as StanGry);
 }
-export function metaMenuZawodnika(): MetaMenu | null { try { return JSON.parse(window.localStorage.getItem("dz_meta_kz") ?? "null"); } catch { return null; } }
 /** Przygotowanie (migracje) stanu z tekstu bez magazynu — testy i import. */
 export function przygotujZTekstu(t: string): StanGry { return przygotuj(JSON.parse(t) as StanGry); }
 

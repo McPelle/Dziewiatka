@@ -26,7 +26,7 @@
 // h.klatka(dt) w pętli meczu, zwolnienie w sprzątaniu sceny. Tekstury tablic/belek 2D dalej z <Herb> — 3D tylko tam, gdzie widać bryłę.
 import * as THREE from "three";
 import { anizotropia4k, rozmiar4k, zrodlo4k } from "../jakosc4k/tekstury3d"; import { profilAktywny } from "../jakosc4k/profil"; // 2.1.18: tylko parametry jakości tekstur (fundament 4K)
-import { obrazHerbu3D, type CelHerbu3D } from "./herb3dObraz";
+import { obrazHerbu3D, zrodloHerbu3D, type CelHerbu3D } from "./herb3dObraz";
 export type { CelHerbu3D } from "./herb3dObraz";
 
 export type WariantHerbu3D = "zloty" | "srebrny" | "plaski";
@@ -48,8 +48,15 @@ export interface Herb3D {
 interface Zasob { geo: THREE.ExtrudeGeometry; plaska: THREE.PlaneGeometry; map: THREE.CanvasTexture; nmap: THREE.CanvasTexture; sil: THREE.CanvasTexture; skala: number; sx: number; sy: number; z0: number; z1: number; uzycia: number; zegar?: ReturnType<typeof setTimeout>; mat: Map<string, THREE.Material[]> }
 const pamiec = new Map<string, Promise<Zasob | null>>();
 const gotowe = new Map<string, Zasob>();
-const kluczCelu = new Map<string, string>(); // klucz celu (opis) → klucz herbu
-const opisCelu = (c: CelHerbu3D): string => "klub" in c ? `k:${c.klub.id ?? ""}:${c.klub.nazwa}:${c.klub.herb ?? ""}:${c.klub.herbWlasny?.length ?? 0}:${JSON.stringify(c.klub.herbProjekt ?? {})}` : "federacja" in c ? `f:${c.federacja}` : `n:${c.nazwa}:${c.kraj ?? ""}`;
+// Wyłącznie lokalny klucz pamięci, nigdy nie zapisujemy go w logach ani w stanie gry.
+// Dwa różne obrazki PNG mogą mieć tę samą długość.
+export function opisCelu(c: CelHerbu3D): string {
+  if ("federacja" in c) return JSON.stringify(["fed", c.federacja.toUpperCase(), c.emblemat, c.barwy]);
+  const z = zrodloHerbu3D(c);
+  if (z.typ === "zasob" && z.klucz.startsWith("wlasny:")) return "png:" + z.zasob;
+  if (z.typ === "emblemat") return z.klucz + ":" + (z.rok ?? "");
+  return z.klucz;
+}
 const oddaj = () => new Promise<void>((ok) => setTimeout(ok, 0)); // oddanie wątku między krokami (bramka długich zadań)
 
 const M = 160; // rozdzielczość maski konturu
@@ -178,10 +185,15 @@ async function zbuduj(cel: CelHerbu3D): Promise<Zasob | null> {
 
 /** Zasób herbu (z pamięci albo zbudowany). */
 function zasob(cel: CelHerbu3D): Promise<Zasob | null> {
-  const oc = opisCelu(cel); const k = kluczCelu.get(oc) ?? oc;
-  let p = pamiec.get(k);
-  if (!p) { p = zbuduj(cel).catch(() => null).then((z) => { if (z) gotowe.set(k, z); return z; }); pamiec.set(k, p); }
-  kluczCelu.set(oc, k);
+  const k = opisCelu(cel);
+  const czeka = pamiec.get(k);
+  if (czeka) return czeka;
+  const p = zbuduj(cel).catch(() => null).then((z) => {
+    if (z) gotowe.set(k, z);
+    else pamiec.delete(k);
+    return z;
+  });
+  pamiec.set(k, p);
   return p;
 }
 
@@ -238,7 +250,6 @@ export const zwolnijHerb3D = (h: Herb3D | null | undefined): void => h?.zwolnij(
 
 function zniszcz(z: Zasob) {
   for (const [k, v] of gotowe) if (v === z) { gotowe.delete(k); pamiec.delete(k); }
-  for (const [oc, k] of kluczCelu) if (!pamiec.has(k)) kluczCelu.delete(oc);
   z.geo.dispose(); z.plaska.dispose(); z.map.dispose(); z.nmap.dispose(); z.sil.dispose(); for (const l of z.mat.values()) for (const m of l) m.dispose(); z.mat.clear();
 }
 
@@ -247,7 +258,7 @@ function zniszcz(z: Zasob) {
 export async function podgrzejHerby3D(cele: CelHerbu3D[]): Promise<void> {
   for (const c of cele) { await zasob(c); await oddaj(); }
   // podgrzane, ale nieużyte — po 20 s nikomu niepotrzebne
-  for (const c of cele) { const k = kluczCelu.get(opisCelu(c)); const z = k ? gotowe.get(k) : undefined; if (z && z.uzycia <= 0 && !z.zegar) z.zegar = setTimeout(() => { if (z.uzycia <= 0) zniszcz(z); }, 20000); }
+  for (const c of cele) { const z = gotowe.get(opisCelu(c)); if (z && z.uzycia <= 0 && !z.zegar) z.zegar = setTimeout(() => { if (z.uzycia <= 0) zniszcz(z); }, 20000); }
 }
 
 /** Stan pamięci (diagnostyka / testy). */

@@ -52,6 +52,7 @@ import { DL, SZ, mrozDachu, swiatla, uproscMaterialy, ustawWymiaryBoiska, zbuduj
 import { kartkiSztabuTeraz, oprawaMeczuLive, pilkaZimowaMeczu, wiatrNaBoisku, type OprawaSzczebla } from "../../engine/realizmMeczu";
 import { komunikatyBezpieczenstwa, poKroku2, kwestieDoliczonego, kwestieFrekwencji, kwestiePozegnania, kwestiePrzedmeczoweZycie, kwestiePrzerwy, kwestieZbiorki, kwestieOprawy, minutaDopingu, kwestieDopingu, kwestieZmiany, spikerKarny, spikerMeczu, spikerPrzerwa, type KwestiaSpikera } from "../../engine/spiker";
 import { NapisySpikera, powiedzSpiker } from "../spiker";
+import { tekstZAliasami } from "../../data/aliasyNazwKlubow";
 import { mow } from "./glos";
 import { widokMurawy } from "../../engine/murawa/hak";
 import { oprawaRozgrywek, stanBelki } from "../../engine/realizmMeczu/oprawaRozgrywek";
@@ -60,7 +61,7 @@ import { zaslonNaKoszulce, zaslonyDotycza } from "./realizm3d/zaslonySponsorow";
 import { NAZWY_KAMER, zestawUjec, type KameraPowtorki } from "./realizm3d/ujeciaTV"; // generator zestawów ujęć powtórki
 import { jakoscStartowa, profilLod, sprzetTeraz, telefonTeraz, zapamietajJakosc, zapamietanaJakosc, type ProfilLod } from "./realizm3d/profilLod"; // generator profilu LOD wg urządzenia
 import { planCieszynki, type PlanCieszynki } from "./realizm3d/cieszynki"; // generator cieszynek (DNA + sytuacja meczu)
-import { krokOperatora, nowyOperator } from "./realizm3d/operatorTV"; // operator kamery głównej: wyprzedzenie, strefa martwa, tłumienie krytyczne
+import { kadrTransmisji, krokOperatora, nowyOperator } from "./realizm3d/operatorTV"; // operator kamery głównej: wyprzedzenie, strefa martwa, tłumienie krytyczne; kadr transmisji (stała szerokość obrazu)
 import { ustawMeczReklam } from "./sponsorzyStadionu3d";
 import { planBandTV } from "../../engine/reklamyStadionu/bandyTV";
 import { elementyWgJakosci, planOprawyStadionu } from "../../engine/oprawaStadionu"; // łatka 1.11: oprawa stadionu wg rozgrywek
@@ -98,6 +99,7 @@ import { ubiorZawodnika, wierzchRezerwowego, znacznikiMeczu, zasadaZnacznika, ko
 import { organizatorUbioru, warunkiUbioru, strojUbioru, opcjeModeluUbioru, warstwyPoUtworzeniu, nalozWierzch, zdejmijWierzch, opcjeSedziego3d, warstwySedziego, kamizelkaGps3d } from "../ubior3d";
 import { pogodaUbioruMeczu } from "./pogodaSwiatlo";
 import type { ProjektTekstura } from "./pilkarzModel";
+import { cienKontaktu, ustawCien } from "./detaleBoiska";
 import { ustawMurawe } from "./zasoby/murawa";
 import { planMeczu, studioPogodySwiatla } from "./pogodaSwiatlo";
 import { pozycjeRac, stworzRace, type Race } from "./zasoby/race";
@@ -109,6 +111,7 @@ import type { OprawaGen } from "../../engine/generatorKibicow/typy";
 import { celZewnetrzny, rejestrujStan, sledzony, wyczyscSledzenie, ustawSledzonego, sterowanieZewnetrzne, stanZawodnika } from "./ruch3d/sledzenie";
 import { krokRuchu, kierunekLokalny, nowyStanRuchu, obrotCiala, type StanRuchu } from "./ruch3d/sterowanie";
 import { krokPedu, nowyPed, type Ped } from "./ruch3d/pedCiala"; // 1.7: pęd całego ciała we wślizgu i upadku
+import { czasToczenia, kosztWyskoku, oslonaPilki } from "./mechanika/kontaktPrzyPilce"; // Astra test-7: kontakt przy piłce (toczenie przy prowadzeniu, osłona piłki, rywal do główki)
 import { naTorze, napiecieSiatki, parametryMurawy, R_PILKI as R_FIZ, WolnaPilka, zagraj, type KsztaltSiatki, type Zagranie } from "./fizykaPilki";
 // łatka 1.11.1 — mechanika gry 3D: plan minuty z symulacji (strzały, faule, pojedynki, bramkarz), ustawienie bez piłki wg taktyki
 import { SLOT_XY } from "./mechanika/formacja";
@@ -351,8 +354,7 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
     const matPilki = materialPilki(pm, { zima: zimaP, jakosc: jakoscP, lekka: !!ust.lekka });
     const pilka = new THREE.Mesh(new THREE.SphereGeometry(R_FIZ, 32, 22), matPilki);
     pilka.castShadow = true; scena.add(pilka); ustawCelWzroku(scena, pilka);
-    const cienP = new THREE.Mesh(new THREE.CircleGeometry(0.3, 28), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.35, depthWrite: false }));
-    cienP.rotation.x = -Math.PI / 2; scena.add(cienP);
+    const cienP = cienKontaktu(); scena.add(cienP); // Astra test-7: miękki cień kontaktowy piłki (gauss), słabnie i rośnie z wysokością lotu
     // ślady na murawie po deszczu: błoto i ślizgi zostają w polach karnych
     if (ust.pogoda === "deszcz") {
       const mat = new THREE.MeshBasicMaterial({ color: 0x3b2a17, transparent: true, opacity: 0.42, depthWrite: false }); let geoSladu: THREE.CircleGeometry | undefined;
@@ -827,7 +829,9 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
       g.fillStyle = k1; g.fillRect(0, 0, 384, 96); g.fillStyle = k2; g.fillRect(0, 0, 384, 16); g.fillRect(0, 80, 384, 16);
       if (druga) { g.fillStyle = druga[0]; g.fillRect(192, 0, 192, 96); g.fillStyle = druga[1]; g.fillRect(192, 0, 192, 16); g.fillRect(192, 80, 192, 16); g.fillStyle = "#ffffff"; g.fillRect(189, 0, 6, 96); } // flaga zgody — pół na pół
       const jasny = new THREE.Color(k1); g.fillStyle = jasny.r * 0.3 + jasny.g * 0.59 + jasny.b * 0.11 > 0.55 ? "#111" : "#fff";
-      g.font = `bold ${tekst.length > 16 ? 28 : 38}px Arial`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(tekst.slice(0, 24), 192, 50); }
+      // Poprawka w obszarze sceny 3D (właściciel: sesja 4) — 2.1.24: napis flagi bez ucinania po 24 znakach (krój zmniejszany do szerokości płótna)
+      { const tf = tekstZAliasami(tekst); let px = tf.length > 16 ? 28 : 38; g.font = `bold ${px}px Arial`; while (g.measureText(tf).width > 368 && px > 16) { px -= 1; g.font = `bold ${px}px Arial`; }
+        g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(tf, 192, 50, 368); } }
       const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
       let herbIm: HTMLImageElement | null = null;
       if (f) naFontyFlag(f, () => { rysujFlage(g, f, 384, c.height, herbIm); t.needsUpdate = true; });
@@ -933,7 +937,9 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       if (transparent) { scena.remove(transparent); transparent.geometry.dispose(); const tm = transparent.material as THREE.MeshBasicMaterial; tm.map?.dispose(); tm.dispose(); }
       const c = document.createElement("canvas"); c.width = 1024; c.height = 128; const g = c.getContext("2d")!;
       g.fillStyle = "#f4f1e8"; g.fillRect(0, 0, 1024, 128); g.fillStyle = sektor === "gosci" ? stroje.gosc.pole.baza : stroje.dom.pole.baza; g.fillRect(0, 0, 1024, 14); g.fillRect(0, 114, 1024, 14);
-      g.fillStyle = "#111"; g.font = "bold 58px Arial"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(tekst.slice(0, 32), 512, 66);
+      // Poprawka w obszarze sceny 3D (właściciel: sesja 4) — 2.1.24: transparent bez ucinania po 32 znakach (krój do szerokości płótna)
+      { const tt = tekstZAliasami(tekst); let px = 58; g.font = `bold ${px}px Arial`; while (g.measureText(tt).width > 990 && px > 28) { px -= 2; g.font = `bold ${px}px Arial`; }
+        g.fillStyle = "#111"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(tt, 512, 66, 990); } // aliasy nazw klubów: napis na płótnie, tekst w m.kultura bez zmian
       const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
       transparent = new THREE.Mesh(new THREE.PlaneGeometry(sektor === "gosci" ? 13 : 30, sektor === "gosci" ? 1.6 : 3.6), new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide }));
       czytelnaZObuStron(transparent.material as THREE.Material);
@@ -1387,6 +1393,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       }
       const gra = sp > 0 && powtorka <= 0;
       const dtg = gra ? dt * sp : 0; // czas gry
+      let policzonoWolna = false; // Astra test-7: wolna piłka policzona już w tej klatce (bez drugiego kroku niżej)
       if (gra) czasGry += dtg;
       skalaAnim = skalaTest ?? (powtorka > 0 ? (ujPowt.length ? powtTempo : 0.5) : gra ? Math.max(0.25, Math.min(2, sp)) : 1);
       animowane.clear();
@@ -1529,9 +1536,13 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
             else if (n && !sg.prow) ustawKopniecie(sg, n, kId);
             else sg.zamach = 0;
             if (n && sg.prow && los01(kluczMin, si, "zwod") < 0.4) { n.poza = "zwod"; n.pozaT = 0.7; } // zwód na starcie prowadzenia
-            // łatka 1.11.1: pojedynek w powietrzu — przy główce (strzał lub zgranie) najbliższy rywal w promieniu 2,5 m skacze razem
-            if (n && n.poza === "glowka" && kId) { const sdK = strona.get(kId); let rw: Postac | undefined, bd = 6.25;
-              for (const u of ukladCache) if (u.sd !== sdK && !u.br) { const q = postacie.get(u.id); if (!q) continue; const dd = q.g.position.distanceToSquared(n.g.position); if (dd < bd) { bd = dd; rw = q; } }
+            // łatka 1.11.1: pojedynek w powietrzu — przy główce (strzał lub zgranie) rywal w promieniu 2,5 m skacze razem
+            // Astra test-7: skacze rywal, który zdąży (pozycja za 0,22 s, zasięg ze wzrostu i fizyczności, czytanie gry) — nie leżący ani daleki
+            if (n && n.poza === "glowka" && kId) { const sdK = strona.get(kId); let rw: Postac | undefined, najlepszy = Infinity;
+              for (const u of ukladCache) if (sdK && u.sd !== sdK && !u.br) { const q = postacie.get(u.id); if (!q || lezyT.has(q) || !q.g.visible) continue;
+                const z = s.zawodnicy[u.id], v = predkV.get(q);
+                const koszt = kosztWyskoku(q.g.position.x - n.g.position.x, q.g.position.z - n.g.position.z, v?.x ?? 0, v?.z ?? 0, z?.wzrost, z?.atrybuty?.czy, z?.atrybuty?.fiz);
+                if (koszt < najlepszy) { najlepszy = koszt; rw = q; } }
               if (rw) { rw.poza = "glowka"; rw.pozaT = 0.5; } }
             // łatka 1.11.1: bramkarz przy dośrodkowaniu — wyjście (chwyt / piąstka) tylko zgodnie z planem minuty (kto dalej ma piłkę w silniku)
             { const dec = planTeraz?.odcinki[si]?.bramkarz?.dosr;
@@ -1588,11 +1599,23 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
                 const kx = vP > 0.5 ? velN!.x / vP : Math.sin(ry), kz = vP > 0.5 ? velN!.z / vP : Math.cos(ry);
                 const L = (n0.rig?.Lkroku ?? 2.2) * (n0.g.scale.y || 1), T = vP > 0.5 ? Math.min(1.2, L / vP) : 0.6;
                 const przed = (pilka.position.x - n0.g.position.x) * kx + (pilka.position.z - n0.g.position.z) * kz;
-                const u = Math.max(0.5, vP + 0.5 * AR * T + (0.45 + vP * 0.06 - przed) / T * 0.9);
-                dryb.vx = kx * u; dryb.vz = kz * u;
+                // osłona piłki (Astra test-7): pod naciskiem rywala (< 2,3 m) i w skręcie piłka bliżej stopy, po stronie z dala od rywala
+                const id = sg.kopiacy, sd = id ? strona.get(id) : undefined, atr = id ? s.zawodnicy[id]?.atrybuty : undefined;
+                let dd = 2.3 * 2.3, bokRywala = 0;
+                for (const zw of ukladCache) if (sd && zw.sd !== sd) {
+                  const rywal = postacie.get(zw.id); if (!rywal || !rywal.g.visible || lezyT.has(rywal)) continue;
+                  const dx = rywal.g.position.x - n0.g.position.x, dz = rywal.g.position.z - n0.g.position.z, d2 = dx * dx + dz * dz;
+                  if (d2 < dd) { dd = d2; bokRywala = dz * kx - dx * kz; } }
+                const v0 = Math.hypot(dryb.vx, dryb.vz), skret = dryb.dotyki < 2 || v0 < 0.2 ? 0 : 1 - (dryb.vx * kx + dryb.vz * kz) / v0;
+                const cel = oslonaPilki(vP, skret, Math.sqrt(dd), bokRywala, atr?.dry, atr?.fiz);
+                const u = Math.max(0.5, vP + 0.5 * AR * T + (cel.przod - przed) / T * 0.9);
+                const bok = (pilka.position.z - n0.g.position.z) * kx - (pilka.position.x - n0.g.position.x) * kz, wb = Math.max(-1.3, Math.min(1.3, (cel.bok - bok) / T));
+                dryb.vx = kx * u - kz * wb; dryb.vz = kz * u + kx * wb;
               }
-              if (dtg > 0) { const v0 = Math.hypot(dryb.vx, dryb.vz); if (v0 > 1e-4) { const k0 = Math.max(0, v0 - AR * dtg) / v0; dryb.vx *= k0; dryb.vz *= k0; }
-                pilka.position.x += dryb.vx * dtg; pilka.position.z += dryb.vz * dtg; }
+              if (dtg > 0) { // droga z prędkości na początku kroku (jednostajny opór, z zatrzymaniem w trakcie klatki), potem hamowanie
+                const v0 = Math.hypot(dryb.vx, dryb.vz), t = czasToczenia(v0, AR, dtg);
+                pilka.position.x += dryb.vx * t; pilka.position.z += dryb.vz * t;
+                const k0 = v0 > 0 ? Math.max(0, v0 - AR * dtg) / v0 : 0; dryb.vx *= k0; dryb.vz *= k0; }
               pilka.position.y += (R_PILKI - pilka.position.y) * Math.min(1, dt * 10);
               // smycz: piłka nigdy nie ucieka dalej niż ~2,6 m ani nie zostaje za plecami (zwrot, hamowanie) — miękkie przyciągnięcie przed stopę
               { const ox = pilka.position.x - n0.g.position.x, oz = pilka.position.z - n0.g.position.z, dd = Math.hypot(ox, oz), pr = ox * Math.sin(ry) + oz * Math.cos(ry);
@@ -1600,11 +1623,14 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
               if (n0.g.position.distanceTo(sg.b) < 1.2) sg.t = Math.max(sg.t, 1);
             } else if (sg.zag) {
               const z0 = sg.p.zdarzenie, doBramki = sg.strzal && (z0 === "gol" || z0 === "slupek" || z0 === "strzal" || z0 === "spalony");
-              if (sg.wolna) wolna.krok(dtg, pilka.position, pilka.quaternion);
+              if (sg.wolna) { wolna.krok(dtg, pilka.position, pilka.quaternion); policzonoWolna = true; }
               else {
-                naTorze(sg.zag, Math.min(sg.tt, sg.dur), pilka.position);
                 // tuż przed bramką piłka staje się wolna: odbicie od słupka/poprzeczki i wpadanie do siatki liczy cannon-es
-                if (doBramki && sg.tt >= sg.dur - 0.07) { naTorze(sg.zag, sg.dur - 0.07 - 1 / 120, _vT); _vT.subVectors(pilka.position, _vT).multiplyScalar(120); wolna.wypusc(pilka.position, _vT, sg.zag.wStart); wolna.zawodnicy = undefined; sg.wolna = true; }
+                // Astra test-7: wypuszczenie dokładnie w progu (prędkość z dwóch próbek toru odległych o 1/120 s), reszta klatki już fizyką swobodną
+                const prog = sg.dur - 0.07, uwolnij = doBramki && sg.tt >= prog;
+                naTorze(sg.zag, uwolnij ? prog : Math.min(sg.tt, sg.dur), pilka.position);
+                if (uwolnij) { naTorze(sg.zag, prog - 1 / 120, _vT); _vT.subVectors(pilka.position, _vT).multiplyScalar(120); wolna.wypusc(pilka.position, _vT, sg.zag.wStart); wolna.zawodnicy = undefined; sg.wolna = true;
+                  wolna.krok(sg.tt - prog, pilka.position, pilka.quaternion); policzonoWolna = true; }
               }
             }
           }
@@ -1745,7 +1771,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       }
       if (koniecOpozn > 0 && !powtAkcji) { koniecOpozn -= Math.max(dtg, sp > 0 ? dt * 0.25 : 0); if (koniecOpozn <= 0) { koniecOpozn = 0; stan.current.onKoniecSekwencji(); } }
       // wolna piłka po zakończonym odcinku (odbicie od słupka, piłka w siatce, niecelny strzał, parada) — symulacja cannon-es
-      if (wolna.aktywna && powtorka <= 0 && !(segs[si]?.wolna && !czekaNaKrok && wyjscie <= 0 && losT <= 0)) { const dW = sp > 0 ? dt * Math.max(0.25, Math.min(4, sp)) : 0; if (dW > 0) wolna.krok(dW, pilka.position, pilka.quaternion); }
+      if (!policzonoWolna && wolna.aktywna && powtorka <= 0 && !(segs[si]?.wolna && !czekaNaKrok && wyjscie <= 0 && losT <= 0)) { const dW = sp > 0 ? dt * Math.max(0.25, Math.min(4, sp)) : 0; if (dW > 0) wolna.krok(dW, pilka.position, pilka.quaternion); }
       // koniec powtórki na żądanie → powrót do stanu meczu (bez rozgrywania minuty)
       if (powtAkcji && czekaNaKrok) { powtAkcji.konT += dt; if (powtAkcji.konT > 1.5) { const pa0 = powtAkcji; powtAkcji = null; for (const n of stad.siatki) n.scale.x = 1;
         pilka.position.copy(pa0.b);
@@ -2253,7 +2279,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
         for (const u of ukladCache) { if (n >= 26) break; const p = postacie.get(u.id); if (!p || !p.g.visible) continue; const ry = p.g.rotation.y, wd = Math.sin(czas * 2.2 + p.faza * 3) * 0.5 + 0.5;
           a.setXYZ(n++, p.g.position.x + Math.sin(ry) * (0.2 + wd * 0.35), 1.66 + wd * 0.1, p.g.position.z + Math.cos(ry) * (0.2 + wd * 0.35)); }
         for (; n < 26; n++) a.setXYZ(n, 0, -10, 0); a.needsUpdate = true; (para.material as THREE.PointsMaterial).opacity = 0.12 + Math.sin(czas * 2.2) * 0.08 + 0.08; }
-      cienP.position.set(pilka.position.x, 0.02, pilka.position.z); cienP.scale.setScalar(1 + pilka.position.y * 0.15);
+      ustawCien(cienP, pilka.position, R_FIZ);
       if (cienie4) {
         let n = 0;
         const dodaj = (p: Postac) => {
@@ -2333,8 +2359,12 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       }
       else if (tryb === "tv" || tryb === "auto") { // kamera TV: stały punkt na trybunie głównej, panorama za piłką i zoom wg odległości
         // obraz TV na małym boisku (bez trybuny, drzewa i płoty za linią): kamera na rusztowaniu tuż za linią, szerszy obiektyw
-        if (tvRusztowanie) camPoz.set(0, 9, SZ / 2 + 13); else camPoz.set(0, 24, SZ / 2 + 46); camCel.set(opTV.x, 0, opTV.z); // panorama operatora (wyprzedzenie, strefa martwa)
-        const fovCel = opTV.fov; if (Math.abs(cam.fov - fovCel) > 0.02) { cam.fov += (fovCel - cam.fov) * Math.min(1, dtReal * 6); cam.updateProjectionMatrix(); } // zoom operatora (odjazd przy długim podaniu) // obraz TV: ciaśniej (~40 m szerokości kadru jak w transmisji)
+        // Astra test-7: obraz TV na ekranie poziomym (≥ 1,3) — kadr transmisji o stałej szerokości ~40 m na środku niezależnie od proporcji
+        // ekranu (kamera jedzie wzdłuż linii, przy bramce zostaje miejsce na pole karne, odjazd tylko przy wysokim wybiciu); wąski ekran — jak dotąd
+        let fovCel = opTV.fov;
+        if (tvObraz && !tvRusztowanie && cam.aspect >= 1.3) { const k = kadrTransmisji(opTV.x, opTV.z, cam.aspect, DL, SZ, opTV.vx, opTV.vz, pilka.position.y); camPoz.set(k.x, k.y, k.z); camCel.set(k.celX, 0, k.celZ); fovCel = k.fov; }
+        else { if (tvRusztowanie) camPoz.set(0, 9, SZ / 2 + 13); else camPoz.set(0, 24, SZ / 2 + 46); camCel.set(opTV.x, 0, opTV.z); } // panorama operatora (wyprzedzenie, strefa martwa)
+        if (Math.abs(cam.fov - fovCel) > 0.02) { cam.fov += (fovCel - cam.fov) * Math.min(1, dtReal * 6); cam.updateProjectionMatrix(); } // zoom operatora (odjazd przy długim podaniu)
       }
       else if (tryb === "bramka") { const sd = Math.sign(bx || 1); camPoz.set(sd * (DL / 2 + 9), 8.5, bz * 0.3 + 6); camCel.set(bx * 0.8, 1, bz * 0.6); } // za bramką na podeście przed trybuną (dawniej w głębi trybuny — zasłaniały ją sektorówka i dach)
       else if (tryb === "obrot") { camPoz.set(bx + Math.cos(katObr) * 16, wysObr, bz + Math.sin(katObr) * 16); camCel.set(bx, 0.8, bz); }
@@ -2366,7 +2396,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       // płynne prowadzenie kamery liczone z prawdziwego czasu (niezależne od liczby klatek)
       cam.position.lerp(camPoz, 1 - Math.exp(-dtReal * (tryb === "blisko" ? 3 : 2.2)));
       klinTV?.ustaw(tryb === "tv" || tryb === "auto" ? cam.position : null); // tylko ujęcie TV z trybuny głównej (inne kamery widzą pełne otoczenie)
-      if ((tryb === "tv" || tryb === "auto") && opTV.ciecie) celKamery.copy(camCel); // nowa akcja (piłka przestawiona daleko): cięcie, bez przelotu kadru
+      if ((tryb === "tv" || tryb === "auto") && opTV.ciecie) { celKamery.copy(camCel); cam.position.copy(camPoz); } // nowa akcja (piłka przestawiona daleko): cięcie, bez przelotu kadru
       else celKamery.lerp(camCel, 1 - Math.exp(-dtReal * (tryb === "tv" || tryb === "auto" ? 12 : 5))); // TV: cel już wygładzony przez operatora
       cam.lookAt(celKamery);
       // głębia ostrości: powtórka, a w obrazie TV także zbliżenia i przebitki (drugi przebieg sceny — tylko najwyższa jakość)

@@ -165,7 +165,10 @@ function czescD() {
   console.log("\nD. (35) Start aplikacji — mniej pracy przed menu");
   const app = czytaj("App.tsx");
   const statyczne = [...app.matchAll(/^import \{[^}]*\} from "\.\/src\/ui\/(\w+)";/gm)].map((m) => m[1]);
-  for (const ekran of ["NowaGra", "WczytajGre", "Wyzwania"]) ok(statyczne.includes(ekran), `okno menu ${ekran} w paczce startowej — przycisk menu reaguje od razu (bez pobierania kodu)`);
+  // 2.1.22 (d): okna menu wciągały silnik gry do paczki startowej (0,7 s przed menu na słabym Androidzie) — teraz osobno,
+  // wczytywane w tle zaraz po silniku (OKNA_MENU), więc przycisk menu nadal zwykle nie czeka na kod (parytet-trybow sekcja 265)
+  for (const ekran of ["NowaGra", "WczytajGre", "Wyzwania"]) ok(!statyczne.includes(ekran) && app.includes(`const ${ekran} = leniwy<PropsEkranu<typeof ${ekran}T>>(poSilniku(() => import("./src/ui/${ekran}")`) && /const OKNA_MENU = \[NowaGra, WczytajGre, Wyzwania\];/.test(app) && /for \(const o of OKNA_MENU\)/.test(app),
+    `okno menu ${ekran} poza paczką startową, wczytywane w tle zaraz po silniku (przycisk menu bez czekania na kod)`);
   for (const ekran of ["Pulpit", "Sklad", "Tabela", "Terminarz", "Transfery"])
     ok(!statyczne.includes(ekran) && app.includes(`leniwy<PropsEkranu<typeof ${ekran}T>>(() => import("./src/ui/${ekran}")`), `ekran ${ekran} ładowany leniwie (nie w paczce startowej)`);
   ok(/EKRANY_W_TLE/.test(app) && /e\.wczytaj\(\)/.test(app) && /if \(ekran !== "gra"\) return;\n\s+let stop = false;/.test(app), "zakładki kariery dociągane w tle dopiero po wejściu do gry (w menu wątek wolny dla dotyku)");

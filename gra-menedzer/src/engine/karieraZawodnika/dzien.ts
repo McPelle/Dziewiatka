@@ -1,6 +1,7 @@
 // Dzień po dniu w karierze zawodnika: ten sam kalendarz i silnik co kariera menedżera (dzien.ts: dalejDzien — świat, ligi,
 // puchary, mecze klubu zawodnika symulowane silnikiem meczu), plus warstwa zawodnika: zajęcia 1:1, decyzja trenera, rejestr
 // meczu (nota 1–10, gole, asysty, minuty), strażnik zawodnika, przełom sezonu (nowySezon) bez decyzji menedżerskich.
+import { przedDniem } from "../przedDniem"; // B5
 import { wpisyPrzepisowMeczu } from "../przepisyIfab/raport"; // P108
 import { protokolMeczu } from "./selektory";
 import { poMeczuJuniorow } from "../zywySwiat";
@@ -96,6 +97,12 @@ const wynikMeczu = (s: StanGry, w: { dom: string; gosc: string; gd: number; gg: 
 
 type W = { dom: string; gosc: string; gd: number; gg: number; zdarzenia?: Zdarzenie[]; oceny?: { id: string; ocena: number }[]; staty?: import("../types").Wynik["staty"] };
 
+/** 2.1.23: czerwona kartka zawodnika w meczu z protokołu (symulacja i na żywo, także za drugą żółtą) — pole dziennika meczu;
+ *  mecz bez protokołu (sparing, stary zapis) — bez pola (rozbicie noty zgłasza wtedy brak, jak dotąd). */
+export function czerwonaZProtokolu(w: { zdarzenia?: { typ: string; zawodnikId?: string }[] }, zid: string, zagral: boolean): { czerwona?: boolean } {
+  return w.zdarzenia ? { czerwona: zagral && w.zdarzenia.some((e) => e.typ === "czerwona" && e.zawodnikId === zid) } : {};
+}
+
 /** Udział zawodnika w jednym meczu z protokołu zdarzeń (zmiany, gole, kartki) — gdy jednego dnia były dwa mecze
  *  (runda pucharu podokręgowego rozegrana w ramach kolejki ligowej), liczniki sezonu dają tylko sumę. */
 function udzialZProtokolu(w: W, zid: string, wXI: boolean): { minuty: number; xi: boolean; gole: number; kartki: number } | null {
@@ -145,7 +152,8 @@ function meczeSeniorow(s: StanGry, z: Zawodnik, m0: Migawka, typDnia: string, ko
     const oc = w.oceny?.find((o) => o.id === z.id)?.ocena ?? z.ocenaMeczu ?? 6;
     const nota = zagral ? Math.max(1, Math.min(10, Math.round(oc * 10) / 10)) : null;
     const sm = statystykiWyniku(w); // P44: pełne statystyki meczu drużyny (te same co w relacji menedżera)
-    return { data: dataWpisu(data), sezon: s.sezon, kolejka: kolejka0 + 1, rozgrywki, druzyna: "seniorzy", klubId: s.mojKlub, ...wynikMeczu(s, w), ...(sm ? { staty: sm } : {}), rola, minuty: zagral ? Math.max(1, Math.min(120, Math.round(minuty))) : 0, gole: Math.max(0, gole), asysty: Math.max(0, asysty), kartki: Math.max(0, kartki), nota, ...(nota != null ? { opisNoty: opisNoty(nota) } : {}) };
+    const czerwona = czerwonaZProtokolu(w, z.id, zagral);
+    return { data: dataWpisu(data), sezon: s.sezon, kolejka: kolejka0 + 1, rozgrywki, druzyna: "seniorzy", klubId: s.mojKlub, ...wynikMeczu(s, w), ...(sm ? { staty: sm } : {}), ...czerwona, rola, minuty: zagral ? Math.max(1, Math.min(120, Math.round(minuty))) : 0, gole: Math.max(0, gole), asysty: Math.max(0, asysty), kartki: Math.max(0, kartki), nota, ...(nota != null ? { opisNoty: opisNoty(nota) } : {}) };
   };
   if (lista.length === 1) {
     const { w, rozgrywki } = lista[0];
@@ -252,6 +260,7 @@ function poMeczu(s: StanGry, z: Zawodnik, m: MeczZawodnika) {
 
 /** Przejdź do następnego dnia kariery zawodnika. Zwraca raport dnia (UI pokazuje trening / mecz / decyzję trenera). */
 export function dalejDzienZawodnika(s: StanGry): RaportDnia {
+  przedDniem(); // B5: odroczone przygotowanie nowej kariery (ui/zapis) — przed pierwszym dniem
   const kz = kzStan(s);
   if (kz.koniec) throw new Error("Kariera zawodnika zakończona — " + kz.koniec.opis);
   usunGosciJun(s); // kadra meczowa rywala z meczu juniorów na żywo (rywalJun) nie zostaje w świecie

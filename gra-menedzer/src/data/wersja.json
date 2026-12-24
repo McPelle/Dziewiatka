@@ -1,20 +1,38 @@
 {
-  "numer": "2.1.21",
+  "numer": "2.1.22",
   "data": "24.12.2026",
   "wydana": true,
   "coNowego": [
-    "Podgląd stroju 360° na iPhonie: naprawione zamykanie gry przy przełączaniu „Z zawodnikiem” i „Sam strój”, powrót do zawodnika jest natychmiastowy, a sam strój jest bez oczu i zębów w powietrzu.",
-    "Pogoda przekłada mecze: odwołany mecz ligowy wraca w terminie zastępczym, także w środku tygodnia.",
-    "Obozy i okres przygotowawczy budują kondycję i chronią przed urazami mięśniowymi; tak samo działa to u klubów komputera.",
-    "Trener bramkarzy, trener przygotowania fizycznego i analityk mają realny wpływ na drużynę; licencje w sztabie wg wymogów szczebla, z czasem na obsadzenie wakatu.",
-    "Skauting młodzieży zależy od poziomu skauta, a wychowankowie częściej trafiają do kadr.",
-    "Puchary europejskie: kadry 232 klubów na sezon 2026/27 i siła polskich klubów bliższa prawdziwym wynikom.",
-    "Baraże o Ekstraklasę, 1. i 2. Ligę: licencje sprawdzane przed barażami, poprawione terminy.",
-    "Nowe gry: prawdziwi prezesi klubów Ekstraklasy, 1. i 2. Ligi oraz uzupełnione dane klubów z niższych lig.",
-    "Hala i plaża: wypożyczenia w futsalu, puchary europejskie i kalendarz plaży wg regulaminów.",
-    "Zapis gry: naprawa dawnych karier z podwojonymi statystykami; nowa kariera i jej wczytanie dają ten sam świat."
+    "Menu na iPhonie: murawa na stadionie w tle nie zamienia się już w szarą płytę.",
+    "Mecz 3D: lepsze sterowanie, główkowanie i dośrodkowania, zbliżenie strzelca po golu, opaska kapitana, naturalniejsze kolory murawy w dzień i w nocy, spokojniejsza kamera, szron i śnieg zimą.",
+    "Spiker w meczu 3D zapowiada składy, gole, zmiany i zawodnika meczu; długie nazwy klubów na planszach nie są ucinane.",
+    "Zapis w trakcie meczu jest pewniejszy: przy wyjściu gra zapisuje spotkanie, a „Wznów mecz” pokazuje minutę.",
+    "Nowa kariera i ekran klubu działają płynniej: postacie i stadion 3D wczytują się krótszymi krokami, menu pokazuje się szybciej.",
+    "Stadiony: dach w Gdańsku bliższy prawdziwemu i pełniejsze trybuny.",
+    "Hala i plaża: pełny komentarz i belka wyniku, spiker, zapisane wyniki futsalu, ochraniacze na kolana i czapka bramkarza na plaży.",
+    "Sztab: najlepsi trenerzy potrafią odejść z polskich lig, a pensje sztabu mieszczą się w budżecie klubu.",
+    "Finanse i transfery: solidarność FIFA, wypożyczenia z zagranicy, zimowe wypożyczenia do końca sezonu.",
+    "Czerwona kartka widoczna w dzienniku meczów zawodnika; nazwy nowych klubów się nie powtarzają.",
+    "Ludzie świata: brak imienników wśród osób klubowych, a po powrocie do dawnego klubu spotykasz te same osoby.",
+    "Zapis gry: po wczytaniu te same opisy urazów i ci sami strzelcy w wiadomościach o finale Pucharu Polski."
   ],
   "historia": [
+    {
+      "numer": "2.1.22",
+      "data": "24.12.2026",
+      "coNowego": [
+        "Podgląd stroju 360° na iPhonie: naprawione zamykanie gry przy przełączaniu „Z zawodnikiem” i „Sam strój”, powrót do zawodnika jest natychmiastowy, a sam strój jest bez oczu i zębów w powietrzu.",
+        "Pogoda przekłada mecze: odwołany mecz ligowy wraca w terminie zastępczym, także w środku tygodnia.",
+        "Obozy i okres przygotowawczy budują kondycję i chronią przed urazami mięśniowymi; tak samo działa to u klubów komputera.",
+        "Trener bramkarzy, trener przygotowania fizycznego i analityk mają realny wpływ na drużynę; licencje w sztabie wg wymogów szczebla, z czasem na obsadzenie wakatu.",
+        "Skauting młodzieży zależy od poziomu skauta, a wychowankowie częściej trafiają do kadr.",
+        "Puchary europejskie: kadry 232 klubów na sezon 2026/27 i siła polskich klubów bliższa prawdziwym wynikom.",
+        "Baraże o Ekstraklasę, 1. i 2. Ligę: licencje sprawdzane przed barażami, poprawione terminy.",
+        "Nowe gry: prawdziwi prezesi klubów Ekstraklasy, 1. i 2. Ligi oraz uzupełnione dane klubów z niższych lig.",
+        "Hala i plaża: wypożyczenia w futsalu, puchary europejskie i kalendarz plaży wg regulaminów.",
+        "Zapis gry: naprawa dawnych karier z podwojonymi statystykami; nowa kariera i jej wczytanie dają ten sam świat."
+      ]
+    },
     {
       "numer": "2.1.21",
       "data": "24.12.2026",

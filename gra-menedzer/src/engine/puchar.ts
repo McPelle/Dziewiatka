@@ -266,7 +266,9 @@ function nowyPucharWew(s: StanGry): Puchar {
       p.historia!.push({ nazwa: NAZWY_GLOWNY[r], faza: "glowny", pary }); pole = zw;
     }
     p.pole = tasuj([...pole, ...kand.filter((id) => id !== s.mojKlub && start > 0 && startCentralny(s, id) === start)]);
-    p.harmonogram = harmonogramWgDat(s, true, start, NAZWY_GLOWNY.length - start, 0) ?? harmonogramRund(NAZWY_GLOWNY.length - start, kolejek); // terminarz PZPN
+    const zima: Record<number, string> = {};
+    p.harmonogram = harmonogramWgDat(s, true, start, NAZWY_GLOWNY.length - start, 0, zima) ?? harmonogramRund(NAZWY_GLOWNY.length - start, kolejek); // terminarz PZPN
+    if (Object.keys(zima).length) (p as PucharZima).zimaPP = zima; // runda w przerwie zimowej ligi gracza — w swoją środę (dzien.ts)
     return p;
   }
   // ——— Puchar Polski na szczeblu ZPN (regulamin związku: engine/ppZpn.ts) ———
@@ -311,7 +313,7 @@ function rozegrajRunde(s: StanGry, pole: string[], dogrywka: boolean, neutralny:
   const los = rundaSts != null ? losowanieSilnika(s, "glowny", rundaSts, pole) : rundaZpn != null ? losowanieSilnika(s, "regionalny", rundaZpn, pole) : undefined; // losowanie.ts (koszyki wg regulaminu)
   const lista = los ? kolejnoscZLosowania(los, pole) : rundaSts != null ? ulozPary(s, rundaSts, tasuj([...pole])) : tasuj([...pole]); // STS PP: schemat rundy wstępnej, koszyki I rundy
   const pary: { dom: string; gosc: string; wynik: string }[] = []; const zw: string[] = [];
-  for (let i = 0; i + 1 < lista.length; i += 2) { const [d, g] = gospodarzNizszy(s, lista[i], lista[i + 1]); const x = rozegrajPare(s, d, g, dogrywka, neutralny); pary.push({ dom: d, gosc: g, wynik: x.tekst }); zw.push(x.winner); }
+  for (let i = 0; i + 1 < lista.length; i += 2) { const [d, g] = gospodarzPary(s, los, lista[i], lista[i + 1]); const x = rozegrajPare(s, d, g, dogrywka, neutralny); pary.push({ dom: d, gosc: g, wynik: x.tekst }); zw.push(x.winner); }
   if (lista.length % 2 === 1) zw.push(lista[lista.length - 1]);
   return { zw, pary };
 }
@@ -372,6 +374,14 @@ function rozegrajPare(s: StanGry, aId: string, bId: string, dogrywka = true, neu
 }
 
 /** Regulamin PP (PZPN/ZPN): gospodarzem jest drużyna z niższej klasy rozgrywkowej; przy równych — kolejność z losowania. */
+/** [rozgrywki] Gospodarz pary z losowania silnika (losowanie.ts losujPary): losowanie ustawia już kolejność wg regulaminu — runda
+ *  wstępna STS PP wg stałego schematu pkt 4.2 (pierwszy w parze gospodarzem, także gdy to drużyna 1. ligi: 2026/27 m.in.
+ *  Pogoń Siedlce – GKS Jastrzębie, Warta Poznań – Resovia), I runda — zdobywca PP ZPN, dalej niższa klasa / pierwszy wylosowany.
+ *  Wcześniej rundy rozgrywane bez gracza przestawiały pary schematu na „niższa klasa u siebie”. Bez losowania — gospodarzNizszy. */
+function gospodarzPary(s: StanGry, los: LosowanieRundy | undefined, a: string, b: string): [string, string] {
+  const x = los?.pary.find(([d, g]) => (d === a && g === b) || (d === b && g === a));
+  return x ? [x[0], x[1]] : gospodarzNizszy(s, a, b);
+}
 function gospodarzNizszy(s: StanGry, a: string, b: string): [string, string] { const pa = s.kluby[a]?.pozaLiga ? 99 : s.kluby[a]?.poziom ?? 0, pb = s.kluby[b]?.pozaLiga ? 99 : s.kluby[b]?.poziom ?? 0; return pb > pa ? [b, a] : [a, b]; }
 
 /** Losowanie całej rundy w silniku (generatorPucharow/losowanie.ts): schemat rundy wstępnej, koszyki I rundy STS PP,
@@ -445,7 +455,15 @@ export interface WynikPucharu {
 /** Jeśli na tę kolejkę przypada runda pucharu, rozgrywa mecz gracza. Zwraca info do pokazania. */
 export function moznaPuchar(s: StanGry): boolean {
   const p = s.puchar;
-  return !!p && (p.faza === "regionalny" || p.faza === "glowny") && p.harmonogram.includes(s.kolejka);
+  return !!p && (p.faza === "regionalny" || p.faza === "glowny") && p.harmonogram.includes(s.kolejka) && (p as PucharZima).zimaGrano !== s.sezon * 100 + s.kolejka;
+}
+/** [rozgrywki] Runda STS PP klubu gracza w przerwie zimowej jego ligi: runda → data (RRRR-MM-DD; środa terminu PZPN) i znacznik
+ *  rozegrania (sezon·100 + kolejka) — kolejka pierwszej wiosny nie pokazuje już tej rundy (generatorPucharow/silnik.ts harmonogramWgDat). */
+export type PucharZima = Puchar & { zimaPP?: Record<number, string>; zimaGrano?: number };
+/** Data rundy pucharu klubu gracza w przerwie zimowej (gdy runda bieżąca ma taki termin), inaczej undefined. */
+export function terminZimowyPucharu(s: StanGry): string | undefined {
+  const p = s.puchar as PucharZima | undefined;
+  return p && p.faza === "glowny" && s.okres?.rodzaj === "zima" ? p.zimaPP?.[p.runda] : undefined;
 }
 
 export function rundaPucharu(s: StanGry): WynikPucharu {
@@ -607,7 +625,7 @@ export function rundaPucharu(s: StanGry): WynikPucharu {
     // bez losowania silnika: wolne losy (jak w regulaminach ZPN) tylko w rundzie, po której zostaje 2ⁿ drużyn — nie w każdej rundzie
     const graja = losR ? pozostali.length : pozostali.length - wolneDo2n(pozostali.length + 2);
     for (let i = 0; i + 1 < graja; i += 2) {
-      [pozostali[i], pozostali[i + 1]] = gospodarzNizszy(s, pozostali[i], pozostali[i + 1]);
+      [pozostali[i], pozostali[i + 1]] = gospodarzPary(s, losR, pozostali[i], pozostali[i + 1]);
       const r = rozegrajPare(s, pozostali[i], pozostali[i + 1], p.faza === "glowny" || dogrywkaWRundzie(s, rDog), finalGlowny);
       if (p.faza === "glowny") premiaPucharuAI(s, p.runda, finalGlowny, r.winner, r.winner === pozostali[i] ? pozostali[i + 1] : pozostali[i]); // równowaga gracz–AI: premie PZPN także dla klubów AI
       pary.push({ dom: pozostali[i], gosc: pozostali[i + 1], wynik: r.tekst });
@@ -720,7 +738,7 @@ export function rundaPucharuAI(s: StanGry): boolean {
   const losAI = losowanieSilnika(s, p.fazaGry, rundaPrzed, pole);
   const lista = losAI ? kolejnoscZLosowania(losAI, pole) : p.fazaGry === "glowny" ? ulozPary(s, rundaPrzed, tasuj([...pole])) : tasuj([...pole]); const pary: { dom: string; gosc: string; wynik: string }[] = []; const zw: string[] = [];
   const grajaAI = lista.length < 2 ? 0 : losAI ? lista.length - (lista.length % 2) : lista.length - wolneDo2n(lista.length); // bez losowania silnika: wolne losy tylko do 2ⁿ
-  for (let i = 0; i + 1 < grajaAI; i += 2) { [lista[i], lista[i + 1]] = gospodarzNizszy(s, lista[i], lista[i + 1]); const x = rozegrajPare(s, lista[i], lista[i + 1], p.fazaGry === "glowny" || dogrywkaWRundzie(s, r), fin && p.fazaGry === "glowny"); if (p.fazaGry === "glowny") premiaPucharuAI(s, r, fin, x.winner, x.winner === lista[i] ? lista[i + 1] : lista[i]); pary.push({ dom: lista[i], gosc: lista[i + 1], wynik: x.tekst }); zw.push(x.winner); }
+  for (let i = 0; i + 1 < grajaAI; i += 2) { [lista[i], lista[i + 1]] = gospodarzPary(s, losAI, lista[i], lista[i + 1]); const x = rozegrajPare(s, lista[i], lista[i + 1], p.fazaGry === "glowny" || dogrywkaWRundzie(s, r), fin && p.fazaGry === "glowny"); if (p.fazaGry === "glowny") premiaPucharuAI(s, r, fin, x.winner, x.winner === lista[i] ? lista[i + 1] : lista[i]); pary.push({ dom: lista[i], gosc: lista[i + 1], wynik: x.tekst }); zw.push(x.winner); }
   const wolneAI = lista.slice(grajaAI); // drużyny z wolnym losem (bez meczu)
   for (const w of wolneAI) zw.push(w);
   const wolnyLos = wolneAI[0];

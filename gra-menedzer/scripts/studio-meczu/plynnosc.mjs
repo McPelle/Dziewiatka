@@ -35,7 +35,7 @@ for (const n of PROF) {
   await p.goto(srv.url, { timeout: 180000 });
   await p.evaluate(() => { localStorage.clear(); localStorage.setItem("muzyka", "0"); localStorage.setItem("dz_lekka", "0"); localStorage.setItem("dz_studio", JSON.stringify({ tv: true, bezWyjscia: true })); });
   await p.reload({ timeout: 180000 });
-  const ok = await szybkiMecz(p, { log });
+  const ok = await szybkiMecz(p, { log, ...(arg("--dom") ? { dom: arg("--dom"), gosc: arg("--gosc"), liga: arg("--liga", "") } : {}) });
   const w = { profil: n, nazwa: pr.nazwa, cpu: pr.cpu, budzetMs: pr.budzetMs, bledy };
   if (ok) {
     await p.evaluate(() => document.querySelector("canvas")?.scrollIntoView({ block: "start" })); await p.waitForTimeout(800); // płótno w widoku: poza ekranem scena nie rysuje (IntersectionObserver)

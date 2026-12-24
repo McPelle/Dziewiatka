@@ -1,3 +1,5 @@
+import { rozlozWidownie } from "./rozlozWidownie";
+import { flagaRozna, type WiatrRozny } from "./detaleBoiska";
 // Stadion 3D budowany z danych klubu (Three.js): murawa z pasami koszenia, linie, bramki z siatkami, trybuny wg pojemności
 // (klasa B — ławeczka i barierki, Ekstraklasa — 4 trybuny + narożniki + drugi poziom), dach, maszty oświetleniowe,
 // bandy reklamowe z nazwami sponsorów, tablica wyników, kibice (instancje), otoczenie miasto/wieś, place budowy.
@@ -214,7 +216,16 @@ function bandy(sponsorzy: string[], led: boolean, odl = 4, paleta = ["#f4f4f0", 
   let i = 0; const segs: SegmentBandy[] = [];
   const segment = (x: number, z: number, rot: number, w: number) => { segs.push({ x, z, rot, w, i: i++ % lista.length }); };
   const W = 10;
-  for (let x = -DL / 2 + 5; x <= DL / 2 - 5; x += W) { segment(x, -SZ / 2 - odl, 0, W - 0.2); segment(x, zZaLawkami(strefa, x, SZ / 2 + odl, (W - 0.2) / 2), Math.PI, W - 0.2); }
+  // 2.1.24 (sesja 3, wyjście drużyn): przy wylocie tunelu (środek linii bocznej od strony ławek, x = 0) przerwa w bandach jak na
+  // prawdziwych stadionach — kolumny drużyn i rękaw tunelu nie przechodzą przez bandy (tylko boisko 11 × 11; hala/plaża — `pole`)
+  const TUNEL = pole ? 0 : 2.2;
+  const bliska = (x: number, w: number) => {
+    const a = x - w / 2, b = x + w / 2; const z = (xx: number, ww: number) => zZaLawkami(strefa, xx, SZ / 2 + odl, ww / 2);
+    if (!TUNEL || b <= -TUNEL || a >= TUNEL) { segment(x, z(x, w), Math.PI, w); return; }
+    if (-TUNEL - a > 0.5) { const ww = -TUNEL - a, xx = a + ww / 2; segment(xx, z(xx, ww), Math.PI, ww); }
+    if (b - TUNEL > 0.5) { const ww = b - TUNEL, xx = TUNEL + ww / 2; segment(xx, z(xx, ww), Math.PI, ww); }
+  };
+  for (let x = -DL / 2 + 5; x <= DL / 2 - 5; x += W) { segment(x, -SZ / 2 - odl, 0, W - 0.2); bliska(x, W - 0.2); }
   const zKonca = SZ >= 50 ? [-24, -14, 14, 24] : [-SZ / 4, SZ / 4]; // za bramkami: po dwie bandy z każdej strony bramki (hala: po jednej)
   for (const sx of [-1, 1]) for (const z of zKonca) segment(sx * (DL / 2 + (pole ? odl : 4.5)), z, sx * Math.PI / 2, Math.min(W - 0.2, SZ / 4));
   if (typeof document !== "undefined") {
@@ -294,7 +305,7 @@ export function wysokoscKameryOrbity(grupa: THREE.Object3D, r: number, y: number
   const h = (grupa.userData.wysokoscTrybun as number | undefined) ?? 0;
   return h <= 30 ? y : Math.max(y, r * Math.min(0.9, ((h - 30) / 30) * 0.9));
 }
-export interface OpcjeStadionu { noc: boolean; wieczor?: boolean; snieg: boolean; deszcz: boolean; widzowie: number; budowy?: Budowa[]; lekka?: boolean;
+export interface OpcjeStadionu { wiatrRozny?: WiatrRozny; noc: boolean; wieczor?: boolean; snieg: boolean; deszcz: boolean; widzowie: number; budowy?: Budowa[]; lekka?: boolean;
   /** P6: mini-miasto dnia meczowego wokół stadionu (bramy, kasy, parkingi, budki) — tylko widok stadionu z menu */ miniMiasto?: boolean;
   /** mróz w dniu meczu (temperatura ≤ 0 °C z pogody meczu) — zasuwa dach rozsuwany jak deszcz i śnieg */ mroz?: boolean;
   /** 2.1.20 (sesja 5, G5.18): kibice 3D (postać 4K) w bliskich rzędach także w trybie lekkim — budżet osób na klatkę i zasięg [m]
@@ -492,11 +503,18 @@ export function zbudujStadion(s: StanGry | null, klub: Klub, o: OpcjeStadionu): 
   const wzorSiatki = siatkaDlaStadionu(s, klub); // generator siatek (engine/osrodek): wybór gracza albo DNA obiektu + szczebel
   for (const st of [-1, 1] as const) { const b = bramka(st, !nisko || r() < 0.4, kolSiatki, wzorSiatki); oznaczWyposazenie(b, "bramka"); grupa.add(b); b.traverse((x) => { if (x.name === "siatka") siatki.push(x as THREE.Mesh); }); }
   // chorągiewki rożne
+  const ruchChoragiewek: ((t: number) => void)[] = [];
   const choragiewkiRozne: THREE.Mesh[] = [];
   const kolChor = [kol1, kol1, "#f2c230", "#ff6a1a", "#e0e83a", "#c8102e"][Math.floor(dnaS() * 6)];
   for (const x of [-DL / 2, DL / 2]) for (const z of [-SZ / 2, SZ / 2]) {
     const kij = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.5), new THREE.MeshStandardMaterial({ color: 0xffffff }));
     kij.position.set(x, 0.75, z); oznaczWyposazenie(kij, "choragiewka"); grupa.add(kij);
+    if (o.wiatrRozny) {
+      const { fl, krok } = flagaRozna(!!o.lekka, kolChor, o.wiatrRozny, x*0.17 + z*0.41);
+      fl.position.set(x, 1.34, z); oznaczWyposazenie(fl, "choragiewka"); grupa.add(fl);
+      ruchChoragiewek.push(krok);
+      continue;
+    }
     const gFl = new THREE.PlaneGeometry(0.45, 0.32); gFl.translate(Math.sign(x) * 0.22, 0, 0); // płachta na zewnątrz boiska, obrót wokół drzewca
     const fl = new THREE.Mesh(gFl, new THREE.MeshStandardMaterial({ color: kolChor, side: THREE.DoubleSide })); fl.position.set(x, 1.35, z); oznaczWyposazenie(fl, "choragiewka"); grupa.add(fl); choragiewkiRozne.push(fl);
   }
@@ -623,9 +641,10 @@ if (vRodzaj < 0.5 || vRodzaj > 1.5) diffuseColor.rgb *= mix(1.0, 0.42, smoothste
   const wsz = zrodla.reduce((a, z) => a + (z.dolne.length + z.gorne.length) / 3, 0);
   // gęsto: miejsca co ~0,55 m w każdym rzędzie; kibic = lekka sylwetka (2 trójkąty) zwrócona do boiska → dużo więcej postaci
   const tl4k = tlumProfilu(parametryAktywne(), !!o.lekka); // 2.1.18: LOD tłumu z profilu (lekka jak dotąd: 9000; 4K 32 000, kibice 3D do 60 m)
-  const ile = Math.min(tl4k.maks, Math.round(wsz * Math.min(1, o.widzowie / Math.max(1, poj))));
+  const zajete = Math.round(wsz * Math.min(1, o.widzowie / Math.max(1, poj))); // Astra (test-7): zajęte miejsca osobno od limitu rysowania
+  const limitWidowni = tl4k.maks;
+  const ile = Math.min(limitWidowni, zajete);
   if (ile > 0) {
-    const frac = ile / wsz;
     // ubiór tłumu (zasoby/ubiorKibicow.ts): barwy klubu i gości w uniformach materiału; pora roku z daty gry (studio pogody
     // nadpisuje ją potem temperaturą dnia meczu — pogodaSwiatlo/sezon3d.ts)
     const barwyU = uniformyBarw(kol1, kol2, o.goscie?.kolory);
@@ -661,30 +680,7 @@ if (vRodzaj < 0.5 || vRodzaj > 1.5) diffuseColor.rgb *= mix(1.0, 0.42, smoothste
     };
     (geoK as unknown as { parameters: { height: number } }).parameters.height = 0.9;
     const mtx = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3(1, 1, 1), col = new THREE.Color();
-    void frac;
-    // Rozmieszczenie jak na prawdziwym meczu: każde miejsce dostaje „atrakcyjność” — trybuna główna (S) pierwsza, potem
-    // naprzeciwko (N), za bramkami (W/E) i narożniki na końcu; dolne rzędy i okolice linii środkowej przed górą i rogami;
-    // młyn za bramką gospodarzy zawsze gęsty; sektor gości zbity w jednym rogu; ludzie przychodzą grupkami (plamy).
-    // Zajmujemy `ile` najlepszych miejsc — przy małej frekwencji pełny środek głównej i młyn, puste końce i góra.
-    const PRIO: Record<string, number> = { S: 1, L: 1, N: 0.72, W: 0.42, E: 0.42, X: 0.18 };
-    const szum = (x: number, y: number) => { const h = Math.sin(Math.floor(x / 3.2) * 12.9898 + Math.floor(y / 1.6) * 78.233) * 43758.5453; return (h - Math.floor(h)) - 0.5; };
-    const kand: { zi: number; tier: 0 | 1; i: number; s: number }[] = [];
-    zrodla.forEach((z, zi) => {
-      const pr = PRIO[z.klucz] ?? 0.4;
-      for (const tier of [0, 1] as const) { const arr = tier ? z.gorne : z.dolne; const n = arr.length / 3;
-        for (let i = 0; i < n; i++) {
-          const x = arr[i * 3], y = arr[i * 3 + 1], zz = arr[i * 3 + 2];
-          let s = pr - tier * 0.28 - Math.min(1, y / 25) * 0.18 + szum(x + zi * 50, y + tier * 30) * 0.32 + r() * 0.06;
-          if (z.klucz === "S" || z.klucz === "N" || z.klucz === "L") s -= (Math.abs(x) / (DL / 2)) * 0.3; // środek trybuny lepszy niż rogi
-          else s -= (Math.abs(zz) / (SZ / 2)) * 0.15;
-          if ((z.klucz === "W" || z.klucz === "E") && x < 0 && Math.abs(zz) < SZ * 0.3 && tier === 0) s += 1.1; // młyn gospodarzy
-          if ((z.klucz === "W" || z.klucz === "E") && x > 0 && zz < -SZ * 0.12 && zz > -SZ * 0.42 && tier === 0) s += 0.55; // sektor gości
-          kand.push({ zi, tier, i, s });
-        } }
-    });
-    kand.sort((a, b) => b.s - a.s);
-    const wybrane = zrodla.map(() => ({ dol: [] as number[], gor: [] as number[] }));
-    for (const c of kand.slice(0, ile)) (c.tier ? wybrane[c.zi].gor : wybrane[c.zi].dol).push(c.i);
+    const wybrane = rozlozWidownie(zrodla, zajete, limitWidowni, DL, SZ, r);
     for (let zi = 0; zi < zrodla.length; zi++) {
       const z = zrodla[zi];
       const dol = wybrane[zi].dol, gor = wybrane[zi].gor, n = dol.length + gor.length;
@@ -953,6 +949,7 @@ transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;`);
     for (const g of grupyKibicow) if (g.szal) g.szal.visible = g.mlyn || emocje > 0.35 || (rk?.doping ?? 0) > 0.4; // szaliki w górę przy dopingu
     for (const x of dzwigi) x.rotation.y = Math.sin(t * 0.15) * 0.6;
     for (const x of robotnicy) x.rotation.y = (x.userData.ry0 ?? 0) + Math.sin(t * 0.7 + x.id) * 0.5; // 2.1.12: praca w miejscu, stopy na ziemi (wcześniej podskoki nad placem)
+    for (const krok of ruchChoragiewek) krok(t);
     for (const f of choragiewkiRozne) f.rotation.y = Math.sin(t * 2.2 + f.position.z) * 0.25; // chorągiewki rożne na wietrze
     detale.aktualizuj(t); // flagi, dym z grilla
     const dtR = Math.min(0.1, Math.max(0, t - tRekw)); tRekw = t; for (const x of rekwizyty) x.aktualizuj(dtR, Math.max(rk?.doping ?? 0, emocje * 0.8)); // flagi łopoczą szybciej przy dopingu

@@ -7,8 +7,9 @@ import { glosnoscGlosow, sluchajGlosnosciGlosow, sluchajPoglosuObiektu } from ".
 import { KOD_WORKERA_GLOSOW } from "./workerKod";
 import type { DoWorkeraGlosu, ZWorkeraGlosu } from "./worker";
 import { CACHE_GLOSOW, bazaGlosow, glosyAktywne, kontekstAudio, manifestPobranych, powiadom, zapiszManifest, zglosAwarie, type ZapisanyManifest } from "./stan";
-import { parametryWypowiedzi, type Emocje, type ModelGlosu, type ProfilGlosu, type RolaGlosu, type Wypowiedz } from "./generator";
+import { obiektZPoglosu, parametryWypowiedzi, type Emocje, type ModelGlosu, type ProfilGlosu, type RolaGlosu, type Wypowiedz } from "./generator";
 import { mowienieKomentatora } from "../leniwe/dzwiekPrzestrzenny";
+import { tekstZAliasami } from "../../data/aliasyNazwKlubow";
 
 // ———————————————————————— pobieranie ————————————————————————
 export interface PlikManifestu { nazwa: string; rozmiar: number; sha256: string }
@@ -141,7 +142,7 @@ function zObiektem<T extends Emocje>(rola: RolaGlosu, o: T): T {
   if (rola !== "spiker") return o;
   if (!sluchaPoglosu) { sluchaPoglosu = true; sluchajPoglosuObiektu((p) => { irSpikera = p; if (splotSpikera) ustawIrSpikera(); }); }
   const p = irSpikera; if (!p || o.obiekt) return o;
-  return { ...o, obiekt: { rt60: Math.round(p.rt60 * 10) / 10, odleglosc: p.odleglosc != null ? Math.round(p.odleglosc) : undefined, pojemnosc: p.pojemnosc, hala: p.hala, otwarte: p.otwarte } };
+  return { ...o, obiekt: obiektZPoglosu(p) };
 }
 let splotSpikera: { ctx: BaseAudioContext; wej: GainNode; spl: ConvolverNode } | null = null, irSpikera: Parameters<Parameters<typeof sluchajPoglosuObiektu>[0]>[0] = null, sluchaPoglosu = false;
 function wysylkaSpikera(ctx: AudioContext, wyj: AudioNode): GainNode | null {
@@ -204,6 +205,7 @@ export function odblokujDzwiek() { kontekstAudio(); }
 export function mowNeuronowo(tekst: string, rola: RolaGlosu, profil: ProfilGlosu, o: Emocje & { przerwij?: boolean; prio?: number } = {}): boolean {
   const m = manifestPobranych();
   if (!m || !glosyAktywne()) return false;
+  tekst = tekstZAliasami(tekst); // aliasy nazw klubów — ta sama kwestia co w mow() (klucz pamięci zgodny z przygotuj)
   const ctx = kontekstAudio(); if (!ctx) return false;
   if (o.przerwij) zatrzymaj();
   // komentarz nie może się wlec za meczem: kwestia, która zabrzmiałaby za > 4 s, jest pomijana (chyba że ważna)
@@ -233,11 +235,12 @@ export function przygotuj(teksty: { tekst: string; rola: RolaGlosu; profil: Prof
   zapewnijWorker(m);
   for (const t of teksty) {
     const w = parametryWypowiedzi(t.profil, t.rola, zObiektem(t.rola, t.e ?? {}));
-    const klucz = kluczWypowiedzi(t.tekst, w);
+    const tekst = tekstZAliasami(t.tekst); // aliasy nazw klubów (jak mowNeuronowo)
+    const klucz = kluczWypowiedzi(tekst, w);
     if (PAMIEC.has(klucz)) continue;
     const id = nastId++;
     const z: Zadanie = { id, klucz, rola: t.rola, frazy: [], koniec: false, anulowane: false, cichy: true, t0: performance.now() };
     oczekujace.set(id, z);
-    wyslij({ typ: "mow", id, tekst: t.tekst, w, prio: 0 });
+    wyslij({ typ: "mow", id, tekst, w, prio: 0 });
   }
 }

@@ -10,6 +10,7 @@ import { KIBICE_ATLAS, KIBICE_KOL, KIBICE_MASKA, KIBICE_N, KIBICE_WIER } from ".
 import { U_UBIOR, ubiorKibica } from "./zasoby/ubiorKibicow";
 import { DL, SZ, frontBoku, pelnyBok } from "./trybuny3d";
 import type { BokTrybuny, KsztaltStadionu } from "../../data/ksztaltyStadionow";
+import { nazwaWyswietlana } from "../../data/aliasyNazwKlubow";
 
 export interface KontekstDetali {
   nazwa: string; skrot: string; poziom: number; poj: number; kol1: string; kol2: string; ks: KsztaltStadionu;
@@ -93,7 +94,7 @@ function rysujTablice(c: HTMLCanvasElement, led: boolean, dom: string, gosc: str
   x.textAlign = "center"; x.textBaseline = "middle";
   if (led && o) { // oprawa rozgrywek: pasek z nazwą u góry, skróty w akcencie, wynik na polach wynikTlo, zegar ze stanu belki
     x.fillStyle = o.tlo; x.fillRect(0, 0, W, H * 0.2); x.fillStyle = o.akcent; x.fillRect(0, H * 0.2, W, 3);
-    x.fillStyle = "#ffffff"; x.font = "bold 18px Arial"; x.fillText((o.napis ?? "").toUpperCase(), W * 0.5, H * 0.11, W * 0.94);
+    x.fillStyle = "#ffffff"; { const nap = (o.napis ?? "").toUpperCase(); let f = 18; x.font = `bold ${f}px Arial`; while (x.measureText(nap).width > W * 0.94 && f > 12) { f--; x.font = `bold ${f}px Arial`; } x.fillText(nap, W * 0.5, H * 0.11, W * 0.94); } // 2.1.24: długa nazwa rozgrywek z fazą — mniejszy krój zamiast mocnego ściśnięcia
     x.fillStyle = o.akcent; x.font = "bold 28px Arial"; x.fillText(dom.slice(0, 4).toUpperCase(), W * 0.25, H * 0.33, W * 0.42); x.fillText(gosc.slice(0, 4).toUpperCase(), W * 0.75, H * 0.33, W * 0.42);
     for (const [v, cx] of [[gd, 0.3], [gg, 0.7]] as [number, number][]) { x.fillStyle = o.wynikTlo; x.fillRect(W * cx - 34, H * 0.44, 68, H * 0.36); x.fillStyle = o.wynikTekst; x.font = "bold 58px Arial"; x.fillText(String(v), W * cx, H * 0.63); }
     x.fillStyle = "#ffffff"; x.font = "bold 50px Arial"; x.fillText(":", W * 0.5, H * 0.6);
@@ -226,7 +227,7 @@ export function dodajDetale(grupa: THREE.Group, k: KontekstDetali): Detale {
   if (tS && (tS.p ?? 1) === 1 && (k.strony.S ?? 0) > 6 && p <= 6 && r() < 0.7) {
     const front = frontBoku("S", bieznia), y0 = tS.stara ? 0.6 : k.y0, R1 = tS.stara ? 0.34 : 0.4, GL = 0.8;
     const n1 = Math.round(((k.strony.S ?? 0) - 0.4) / GL), L = (bieznia ? 84.39 : pelnyBok("S")) * Math.max(0.1, Math.min(1, tS.d ?? 1));
-    const tekst = (k.skrot.length >= 3 ? k.skrot : k.nazwa.split(" ")[0]).toUpperCase().slice(0, 8);
+    const tekst = (k.skrot.length >= 3 ? k.skrot : nazwaWyswietlana(k.nazwa).split(" ")[0]).toUpperCase().slice(0, 8); // napis z krzesełek: nazwa wyświetlana (DNA stadionu po kluczu)
     const w = Math.min(L * 0.8, tekst.length * Math.min(11, n1 * 0.8 * 1.25)), n = Math.min(n1 - 1, 22);
     if (n >= 6 && w > 8) {
       const c = document.createElement("canvas"); c.width = 512; c.height = 128; const x = c.getContext("2d")!;

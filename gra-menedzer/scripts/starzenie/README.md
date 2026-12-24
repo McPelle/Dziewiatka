@@ -64,14 +64,15 @@ Roczny spadek liczy się jako procent bieżącego OVR (`KALIBRACJA.spadekWiekowy
 
 | Wiek | Średni roczny spadek OVR |
 |---|---|
-| 30–32 | 1,2% |
+| 29–30 | 1% |
+| 31–32 | 2% |
 | 33–35 | 3% |
 | 36–38 | 3,5% |
 | 39–41 | 4% |
 | 42–45 | 4,5% |
 | 46+ | 5,5% |
 
-- Bramkarze starzeją się o 2 lata później i o 30% wolniej. Cecha „profesjonalista” spowalnia spadek o 40%.
+- Bramkarze starzeją się o 3 lata później i o 30% wolniej (sesja 5, `scripts/audyt-szkolenia/krzyweWieku.ts`). Cecha „profesjonalista” spowalnia spadek o 40%.
 - `umiejetnosci.rozwinDetale` rozkłada spadek na umiejętności:
   - szybkość i siła tracą najwięcej,
   - technika mało,

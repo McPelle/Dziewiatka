@@ -183,11 +183,15 @@ async function testProfilu(przegl, url, profil, pelny) {
       if (await gr.isVisible().catch(() => false)) await klik(gr);
     }
     const w = strona.getByText("Wybierz ›"); await w.first().waitFor({ timeout: T(60000) });
+    if (process.env.DZ_E2E_CZASY) await strona.evaluate(() => { globalThis.__dzCzasyMigracji = {}; });
+    if (process.env.DZ_E2E_TYLKO_START) await strona.evaluate(() => { globalThis.__dzDlugie = []; try { new PerformanceObserver((l) => { for (const e of l.getEntries()) globalThis.__dzDlugie.push(Math.round(e.duration)); }).observe({ type: "longtask" }); } catch { /* brak longtask */ } });
     const n = await w.count(); const tKlub = Date.now(); await klik(w.nth(Math.min(3, n - 1)));
     await czekajNaTekst(/^Więcej$/, 90000); const msKariera = Date.now() - tKlub; await zamknijNakladki();
+    if (process.env.DZ_E2E_CZASY) { await strona.waitForTimeout(T(8000)); const c = await strona.evaluate(() => globalThis.__dzCzasyMigracji); console.log("CZASY " + JSON.stringify(Object.entries(c ?? {}).sort((a, b) => b[1] - a[1]).slice(0, 12))); } // pomiar kroków przygotowania nowej kariery
+    if (process.env.DZ_E2E_TYLKO_START) { const d0 = await strona.evaluate(() => globalThis.__dzDlugie.length); await strona.waitForTimeout(T(8000)); const d = await strona.evaluate(() => globalThis.__dzDlugie); const po = d.slice(d0); console.log(`START klub→kariera ${msKariera} ms · długie zadania do „Więcej”: ${d.slice(0, d0).length} (maks. ${Math.max(0, ...d.slice(0, d0))} ms) · po „Więcej” 8 s: ${po.length} (maks. ${Math.max(0, ...po)} ms)`); } // pomiar startu kariery (sesja 2, B5)
     return `${n} klubów do wyboru · klub → kariera ${msKariera} ms`;
   });
-  if (!okStart) { await kontekst.close(); return wynik; }
+  if (!okStart || process.env.DZ_E2E_TYLKO_START) { await kontekst.close(); return wynik; }
 
   // ——— 2. Dni gry z meczem ———
   let mecze = 0, dni = 0, przewiniete = false, zaslon = 0;

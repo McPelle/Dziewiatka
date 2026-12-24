@@ -1,4 +1,4 @@
-import { ligaKlubuZawodnika } from "./sezon";
+import { ekwiwalentKlubu } from "./sezon";
 import type { ZapisyUmowy } from "./kontrakty/zapisy";
 import { opisZapisow, ustawZapisy, zapisyOczekiwane } from "./kontrakty/zapisy";
 import { zlMies } from "./przepisyKadrowe/pensje"; // punkt 43 (#19): pensje w zł/mies.
@@ -245,9 +245,12 @@ export function ekwiwalentZaWyszkolenie(s: StanGry, z: Zawodnik): { kwota: numbe
   if (z.wiek > 23) return { kwota: 0 };
   const ostatni = [...(z.kariera ?? [])].reverse().find((w) => w.klub && w.klub !== s.kluby[s.mojKlub].nazwa);
   if (!ostatni) return { kwota: 0 };
-  const poz = s.kluby[s.mojKlub].poziom;
+  // V/88 art. 2 ust. 2 lit. d: bez ekwiwalentu, gdy zmiana następuje po upływie 12 miesięcy od wygaśnięcia kontraktu /
+  // deklaracji w klubie odstępującym (gra liczy sezonami: odejście ≥ 2 sezony temu = na pewno ponad 12 miesięcy)
+  const koniec = Math.max(...(z.kariera ?? []).map((w) => w.do ?? Infinity));
+  if (!z.klubId && Number.isFinite(koniec) && s.sezon - koniec >= 2) return { kwota: 0 };
   // R006: ten sam wzór co wszędzie (uchwała PZPN V/88: E = L × W × M; klasy A–C — M = 0)
-  const kwota = ekwiwalentPZPN(z.wiek, poz, s.ligi[poz - 1]?.nazwa ?? "", ligaKlubuZawodnika(s, z));
+  const kwota = ekwiwalentKlubu(s, z, s.kluby[s.mojKlub]);
   return kwota > 0 ? { kwota, klub: ostatni.klub } : { kwota: 0 };
 }
 

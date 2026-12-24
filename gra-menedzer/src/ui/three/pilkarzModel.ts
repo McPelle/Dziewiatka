@@ -15,7 +15,7 @@ import { nalozTkanineCywilna, tkaninaDlaRoli } from "./zasoby/tkaninyCywilne";
 import { nalozTkanine } from "./zasoby/tkaniny";
 import { dodajKolnierzSzyi } from "./kolnierzSzyja3d"; // 2.1.18
 import { korekZeSkarpeta, materialKolnierzaButa, materialSznurowek, sznurowkiWidoczne, kolorSznurowek } from "./postac4k/buty4k";
-import { nalozMikrostruktureSkory } from "./postac4k/skora4k"; // 2.1.20 (sesja 5, E2): mikrostruktura skóry 4K // 2.1.20: postać 4K — dwa rodzaje korków
+import { nalozMikrostruktureSkory, rozgrzejMapySkory } from "./postac4k/skora4k"; // 2.1.20 (sesja 5, E2): mikrostruktura skóry 4K // 2.1.20: postać 4K — dwa rodzaje korków
 import { PAS_NOGI, SZORSTKOSC_SKORY, sredniaTeksturySkory } from "./skoraJednolita"; // łatka 1.6: jedna skóra na całym ciele
 import { RZUT } from "./wzorStroju";
 import { uriLogo } from "../logoSponsora"; // 1.6.3: znak partnera technicznego na koszulce sędziego
@@ -97,7 +97,25 @@ export function ladujModelPilkarza(): Promise<boolean> {
   return ladowanie;
 }
 
-if (typeof window !== "undefined") setTimeout(() => { void ladujModelPilkarza(); }, 2500); // wczytanie w tle po starcie gry
+/** Rozgrzanie pamięci podręcznych pierwszej postaci 4K w bezczynności, po wczytaniu modelu w tle: mikrostruktura skóry (kafel
+ *  1024², ~0,5 s) i siatka kołnierza 3D na wspólnej geometrii koszulki HD (~1 s) — liczone raz na sesję, dotąd przy pierwszym
+ *  otwarciu widoku 360° / pierwszej postaci. Tylko pamięć CPU (tekstury trafiają do GPU dopiero przy rysowaniu postaci). */
+function rozgrzejPostac(): void {
+  // 2.1.23 (pomiar S2): tylko mikrostruktura skóry, w kawałkach ≤ 40 ms (bit w bit to samo co mapySkory). Kołnierz 3D (~2,9 s
+  // jednym zadaniem na słabym telefonie) NIE jest rozgrzewany — liczy się jak w 2.1.22, przy pierwszej postaci.
+  if (!gltf) return;
+  rozgrzejMapySkory(40);
+}
+if (typeof window !== "undefined") setTimeout(() => { void ladujModelPilkarza(); }, 2500); // wczytanie w tle po starcie gry (jak 2.1.22 — bez rozgrzewania)
+let rozgrzane = false;
+/** 2.1.23 (pomiar S2, SE2 ×4): rozgrzanie skóry i kołnierza NIE w menu ani przy starcie kariery — dwa nieprzerywalne zadania
+ *  ~1,9 s i ~2,9 s opóźniały „Kontynuuj” z 1,6 s do 10,5 s. Woła je dopiero ekran zawodnika (ProfilZawodnika), raz na sesję,
+ *  w bezczynności, po wczytaniu modelu. Wynik ten sam (te same funkcje i pamięci podręczne co przy pierwszej postaci). */
+export function rozgrzejPostacNaEkranie(): void {
+  if (rozgrzane || typeof window === "undefined") return;
+  rozgrzane = true;
+  void ladujModelPilkarza().then((ok) => { if (ok) rozgrzejPostac(); });
+}
 
 export interface Rig {
   korzen: THREE.Object3D; mixer: THREE.AnimationMixer; akcje: Record<string, THREE.AnimationAction>;

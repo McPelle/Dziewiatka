@@ -3,11 +3,14 @@
 import type { StanGry } from "../types";
 import { losFP, stanFP } from "./stan";
 import { rozgrywki, terminy } from "./rozgrywki";
-import { regionLigi } from "./piramida";
+import { normWoj, regionLigi } from "./piramida";
 import { MIASTA } from "./puchar";
 import { KLUBY_FE_2026, KLUBY_PE_2026, TERMINARZ_FE_2026, TERMINY_FE_2026, realneFE, realnePE } from "./kluby2026";
 import type { LigaFP, MeczFP } from "./typy";
 import { losTabeli } from "../tabelaLosowanie";
+import { MIASTA_WOJ } from "../../data/miastaWoj";
+import { dataB } from "../smaczkiB/stan";
+import { sezonDaty } from "./zgoda";
 
 const RDZEN = { futsal: ["Parkiet", "Kometa", "Iskra Hala", "Sprint", "Odlot", "Bandy", "Tempo", "Rykoszet", "Zryw", "Halny"], plaza: ["Piasek", "Fala", "Mewa", "Bryza", "Wydma", "Muszla", "Latarnia", "Mola", "Przypływ", "Słońce"] };
 
@@ -18,6 +21,32 @@ function miastaRegionu(s: StanGry, woj: string | undefined, dysc: "futsal" | "pl
   const morze = ["Gdańsk", "Gdynia", "Sopot", "Kołobrzeg", "Ustka", "Władysławowo", "Łeba", "Międzyzdroje", "Darłowo", "Hel", "Łódź", "Warszawa", "Poznań", "Wrocław", "Szczecin", "Białystok"];
   const baza = dysc === "plaza" ? morze : wszystkie.length >= ile ? wszystkie : [...new Set([...wszystkie, ...Object.values(s.kluby).map((k) => k.miasto)])].sort();
   return r.tasuj([...baza]).slice(0, ile);
+}
+/** 2.1.23 (miasta ZPN): próg nowej reguły nazw III ligi futsalu — pierwszy sezon (futsalowy, 1.07–30.06), którego ligi fZPN biorą miasta
+ *  z własnego województwa. Ustalany raz, przy pierwszym wywołaniu ligaFP po wejściu zmiany: stan bez lig (nowa gra) — bieżący sezon;
+ *  stary zapis z ligami — dopiero następny sezon (trwający sezon i ligi już utworzone bez zmian). Pole zapisu opcjonalne. */
+function progMiastZPN(s: StanGry, st: ReturnType<typeof stanFP>): number {
+  if (st.miastaZPNOd === undefined) { const biez = sezonDaty(dataB(s)); st.miastaZPNOd = Object.keys(st.ligi).length ? biez + 1 : biez; }
+  return st.miastaZPNOd;
+}
+/** 2.1.23 (miasta ZPN): miejscowości województwa z danych gry — najpierw miasta (MIASTA[woj]), potem mniejsze miejscowości
+ *  (MIASTA_WOJ „województwo|miejscowość” i miejscowości klubów 11-osobowych z tym województwem), bez powtórzeń. */
+export function miejscowosciWoj(s: StanGry, woj: string): { miasta: string[]; mniejsze: string[] } {
+  const miasta = [...(MIASTA[woj] ?? [])]; const juz = new Set(miasta);
+  const mniejsze = [...new Set([...Object.keys(MIASTA_WOJ).filter((k) => k.startsWith(`${woj}|`)).map((k) => k.slice(woj.length + 1)),
+    ...Object.values(s.kluby).filter((k) => normWoj(k.woj) === woj && !!k.miasto).map((k) => k.miasto)])].filter((m) => !juz.has(m)).sort();
+  return { miasta, mniejsze };
+}
+/** 2.1.23 (miasta ZPN): nazwy drużyn III ligi futsalu w województwie — osobny strumień „miastaZPN2” (strumienie „miasta” i „liga” bez zmian);
+ *  każda drużyna z innej miejscowości województwa (miasta, potem mniejsze), nazwa unikalna względem klubów 11-osobowych i drużyn
+ *  wszystkich lig oraz pucharów hali i plaży w stanie gry. */
+function nazwyZPN(s: StanGry, woj: string, ile: number, klucz: string, zajete: Set<string>): { nazwa: string; miasto: string }[] {
+  const r = losFP(s, "miastaZPN2", klucz); const { miasta, mniejsze } = miejscowosciWoj(s, woj);
+  const lista = [...r.tasuj(miasta), ...r.tasuj(mniejsze)]; const out: { nazwa: string; miasto: string }[] = []; let p = 0;
+  const wolna = (m: string) => r.tasuj([...RDZEN.futsal]).map((x) => `${x} ${m}`).find((n) => !zajete.has(n));
+  while (out.length < ile && p < lista.length) { const m = lista[p++]; const n = wolna(m); if (n) { zajete.add(n); out.push({ nazwa: n, miasto: m }); } }
+  for (let i = 0; out.length < ile && i < lista.length * 2; i++) { const m = lista[i % lista.length]; const n = wolna(m); if (n) { zajete.add(n); out.push({ nazwa: n, miasto: m }); } } // zapas: druga drużyna z miejscowości
+  return out;
 }
 function okrezny(n: number, rewanz: boolean): [number, number][][] {
   const ids = Array.from({ length: n % 2 ? n + 1 : n }, (_, i) => i); const N = ids.length; const out: [number, number][][] = [];
@@ -32,7 +61,7 @@ function okrezny(n: number, rewanz: boolean): [number, number][][] {
 export function ligaFP(s: StanGry, kod: string, rok: number, woj: string | undefined, druzynaOsoby?: { nazwa: string; miasto: string }): LigaFP {
   // 2.1.18: I i II liga futsalu w grupach wg ZPN (regulamin PZPN II/25 z 11.08.2025) — klucz i miasta grupy; reszta bez zmian
   const r0 = rozgrywki(kod); const reg = regionLigi(kod, r0.poziom, woj); const key = `${kod}|${rok}|${reg.id}`;
-  const st = stanFP(s); if (st.ligi[key]) { const L = st.ligi[key]; if (druzynaOsoby && !L.druzyny.some((d) => d.nazwa === druzynaOsoby.nazwa)) L.druzyny[L.druzyny.length - 1] = { ...druzynaOsoby, sila: L.druzyny[L.druzyny.length - 1].sila }; return L; }
+  const st = stanFP(s); progMiastZPN(s, st); if (st.ligi[key]) { const L = st.ligi[key]; if (druzynaOsoby && !L.druzyny.some((d) => d.nazwa === druzynaOsoby.nazwa)) L.druzyny[L.druzyny.length - 1] = { ...druzynaOsoby, sila: L.druzyny[L.druzyny.length - 1].sila }; return L; }
   const r = losFP(s, "liga", key);
   const miasta = reg.woj ? losFP(s, "miasta", key).tasuj(reg.woj.flatMap((w) => MIASTA[w] ?? [])).slice(0, r0.druzyn) : miastaRegionu(s, r0.poziom <= 1 ? undefined : woj, r0.dysc, r0.druzyn, key);
   const uzyte = new Set<string>();
@@ -46,6 +75,13 @@ export function ligaFP(s: StanGry, kod: string, rok: number, woj: string | undef
   });
   // 2.1.19 (H6): Ekstraklasa plażowa 2026 — 6 klubów ze źródła związkowego na pierwszych miejscach listy; nazwy po losowaniu (los „liga” bez zmian)
   if (realnePE(kod, rok)) KLUBY_PE_2026.forEach((k, i) => { if (i < druzyny.length) druzyny[i] = { nazwa: k.nazwa, miasto: k.miasto, sila: druzyny[i].sila }; });
+  // 2.1.23 (miasta ZPN): III liga futsalu w województwie od sezonu progu — nazwy i miasta z województwa (osobny los; siła z losu „liga” bez zmian)
+  const wZ = normWoj(reg.id);
+  if (kod === "fZPN" && MIASTA[wZ] && rok >= progMiastZPN(s, st)) {
+    const zajete = new Set<string>([...Object.values(s.kluby).map((k) => k.nazwa), ...Object.values(st.ligi).flatMap((x) => x.druzyny.map((d) => d.nazwa)),
+      ...Object.values(st.puchary ?? {}).flatMap((x) => x.druzyny.map((d) => d.nazwa)), ...(druzynaOsoby ? [druzynaOsoby.nazwa] : [])]);
+    nazwyZPN(s, wZ, druzyny.length, key, zajete).forEach((n, i) => { druzyny[i] = { ...n, sila: druzyny[i].sila }; });
+  }
   if (druzynaOsoby && !druzyny.some((d) => d.nazwa === druzynaOsoby.nazwa)) druzyny[druzyny.length - 1] = { ...druzynaOsoby, sila: druzyny[druzyny.length - 1].sila };
   const terminarz = realne ? TERMINARZ_FE_2026.map((k) => k.map(([a, b]) => [a, b] as [number, number])) : okrezny(druzyny.length, r0.format === "liga");
   const L: LigaFP = { key, kod, dysc: r0.dysc, nazwa: reg.nazwa ? `${r0.nazwa}, ${reg.nazwa}` : r0.nazwa, poziom: r0.poziom, sezon: rok, druzyny, terminy: realne ? [...TERMINY_FE_2026] : terminy(kod, rok, terminarz.length), terminarz, wyniki: terminarz.map(() => null) };
@@ -54,10 +90,12 @@ export function ligaFP(s: StanGry, kod: string, rok: number, woj: string | undef
 
 /** Czerwona kartka drużyny w meczu (2.1.16, model): szansa na mecz, minuty osłabienia z przepisów FIFA, długość meczu (futsal 2×20, plaża 3×12), mnożnik tempa goli w przewadze. */
 /** 2.1.20 (kalibracja z oficjalnymi sprawozdaniami Futsal Ekstraklasy 2025/26 — futsalekstraklasa.pl, terminarz sezonu, 240 meczów):
- *  czerwone kartki 0,183 na mecz → futsal 0,09 na drużynę; remisy 15% (Poisson niezależny daje ok. 10%) → REMIS_FUTSAL. Plaża — brak
+ *  czerwone kartki 0,183 na mecz → futsal 0,09 na drużynę. Remisy (2.1.24, decyzja koordynatora): norma 12,5% z 837 meczów fazy zasadniczej
+ *  FE 2023/24–2026/27 (futsalekstraklasa.pl, terminarze; scripts/futsalPlaza3d/daneWynikowFE.json) zamiast 15% z samego 2025/26 —
+ *  REMIS_FUTSAL 0,145 (z 0,24) daje w grze 12–13% (rozkladWynikow.ts, 20 sezonów). Plaża — brak
  *  opublikowanych statystyk Ekstraklasy plażowej 2026: bez zmian (MODEL). */
 export const CZERWONA_SZANSA: Record<string, number> = { futsal: 0.09, plaza: 0.06 };
-export const REMIS_FUTSAL = 0.24;
+export const REMIS_FUTSAL = 0.145;
 /** 2.1.20: żółte kartki w futsalu — norma 1,63 na mecz (391 w 240 sprawozdaniach FE 2025/26); drużyna słabsza fauluje częściej (MODEL rozkładu). */
 export const ZOLTE_FUTSAL = 1.63;
 export const CZERWONA_FP = { szansa: 0.06, minuty: 2, dlugosc: { futsal: 40, plaza: 36 } as Record<string, number>, przewaga: 2.5 };
@@ -85,12 +123,20 @@ export function punktyFP(dysc: "futsal" | "plaza", m: MeczFP): [number, number] 
   return z === 0 ? [w, 0] : [0, w];
 }
 
+/** 2.1.24 (kalibracja rozkładu różnicy bramek z oficjalnymi terminarzami Futsal Ekstraklasy 2023/24–2026/27 — futsalekstraklasa.pl,
+ *  837 meczów fazy zasadniczej, scripts/futsalPlaza3d/daneWynikowFE.json): wykładnik exp(Δ/45) bez ograniczenia dawał przy skrajnych
+ *  parach (siły 30 i 78) za długi ogon — różnica ≥ 12 goli 1,4% meczów wobec 0,7% w danych, maks. 20:0 (w danych 15:1). Tłumienie
+ *  x → K·tanh(x/K) (małe różnice prawie bez zmian). Plaża — ten sam model (brak opublikowanych wyników, MODEL). */
+export const ROZNICA_SIL_FP = { K: 1.6 };
+export const tlumRoznicy = (x: number) => ROZNICA_SIL_FP.K * Math.tanh(x / ROZNICA_SIL_FP.K);
 /** Symulacja meczu: gole ~ Poisson; futsal ok. 6 goli na mecz, plaża ok. 8 (model). */
 export function symulujMecz(s: StanGry, L: LigaFP, kol: number, a: number, b: number, bonusA = 0, bonusB = 0): MeczFP {
   const r = losFP(s, "mecz", L.key, kol, a, b);
   const sr = L.dysc === "futsal" ? 3 : 4; const sa = L.druzyny[a].sila + bonusA + 3, sb = L.druzyny[b].sila + bonusB;
   const poisson = (lam: number) => { let k = 0, p = 1; const e = Math.exp(-lam); do { k++; p *= r.f(); } while (p > e); return k - 1; };
-  let ga = poisson(sr * Math.exp((sa - sb) / 45)), gb = poisson(sr * Math.exp((sb - sa) / 45));
+  // 2.1.24 (rozkład wyników): wpływ różnicy sił na oczekiwane gole tłumiony przy dużych różnicach (ROZNICA_SIL_FP) — te same losowania „mecz”
+  const x = tlumRoznicy((sa - sb) / 45);
+  let ga = poisson(sr * Math.exp(x)), gb = poisson(sr * Math.exp(-x));
   // 2.1.16: czerwona kartka = 2 minuty gry w osłabieniu (przepisy FIFA: futsal i plaża — do 2 min albo do straconego gola, Przepis 3.8).
   // Osobny los, żeby podstawowe wyniki zostały takie same; skutek: szansa rywala na dodatkowego gola w przewadze (model).
   const rc = losFP(s, "czerwona", L.key, kol, a, b); const czerw: [number, number] = [0, 0];

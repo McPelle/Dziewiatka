@@ -14,6 +14,8 @@ import { wspolrzedneMiasta, odlegloscMiast } from "../../data/miasta";
 import { archiwumKlubu, archiwumObejmuje, pucharyKlubu, type GrupaArchiwum } from "../../data/archiwum";
 import { branzaRegionu, faktyKlubu, mediaKlubu, nazwaRocznicy, ogolnaNazwaLigi, type FaktyKlubu, type MediaKlubu } from "./fakty";
 import { Los } from "./los";
+import { indeksImion } from "../osobyGenerowane/indeks";
+import { wolneImieWSwiecie } from "../osobyGenerowane/unikalnosc";
 import { nowaOsoba, pelne, potocznie, type OsobaSwiata } from "./osoby";
 import { poziomStartowy, stanSwiata } from "./stan";
 import {
@@ -153,13 +155,30 @@ export function postacieKlubu(s: StanGry, k: Klub, f = faktyKlubu(s, k)): Postac
     const od = los.int(najwczesniej, Math.max(najwczesniej, st.startSezon - 3));
     const plec = r.plec ?? (los.szansa(r.kod === "kierownik" || r.kod === "kronikarz" ? 0.15 : 0.05) ? "K" : "M");
     const rokUr = Math.min(od - 20, st.startSezon - los.int(45, 74));
-    const o = nowaOsoba(los, `${k.id}:postac:${r.kod}`, { rokUr, plec, woj: f.woj, miasto: f.miasto });
+    let o = nowaOsoba(los, `${k.id}:postac:${r.kod}`, { rokUr, plec, woj: f.woj, miasto: f.miasto });
+    if (k.id === s.mojKlub) o = postacWolna(s, k, o, `${k.id}:postac:${r.kod}`, { rokUr, plec, woj: f.woj, miasto: f.miasto });
     const firma = nazwaFirmy(los, f, o);
     const opis = los.z(r.opisy).replace(/\{rok\}/g, String(od)).replace(/\{firma\}/g, firma).replace(/\{klub\}/g, f.nazwa).replace(/\{zdrob\}/g, potocznie(o));
     const ponizej = r.kod === "prezes" ? "prezes" : r.od;
     out.push({ osoba: o, rola: r, od, opis, potocznie: ponizej === "prezes" ? `prezes ${o.nazwisko}` : ponizej === "kierownik" || ponizej === "spiker" || ponizej === "kronikarz" ? `${potocznie(o)}, ${r.nazwa}` : `${potocznie(o)} ${ponizej}`, zrodlo: "kronika" });
   }
   return out;
+}
+
+/** Sesja 7 (audyt 10 sezonów): postać klubu GRACZA (życie klubu — zapisane i widoczne) z imieniem i nazwiskiem jedynym w świecie,
+ *  jak nowa() w generatorZyciaKlubu/ludzie.ts: omija osoby z indeksu świata (siebie poznaje po DNA); zapisana już w życiu klubu
+ *  zachowuje imię. Wcześniej czysta funkcja klubu — po przejęciu klubu kronikarz „Sławomir Wróbel” był imiennikiem działacza
+ *  (człowieka świata od 2028), a przejście unikalności życia klubu nie zmienia. DNA zostaje z trwałego klucza postaci. */
+function postacWolna(s: StanGry, k: Klub, o: OsobaSwiata, id: string, op: { rokUr: number; plec?: "M" | "K"; woj?: string; miasto?: string }): OsobaSwiata {
+  const ind = indeksImion(s), ja = `d:${o.dna >>> 0}`;
+  const zyc = (s as { zycieKlubu?: { klubId?: string; osoby?: { id: string; imie: string; nazwisko: string; dna?: number }[] } }).zycieKlubu;
+  const byl = zyc?.klubId === k.id ? zyc.osoby?.find((x) => x.id === id) : undefined;
+  if (byl?.imie && byl.nazwisko) { const kto = ind.get(`${byl.imie} ${byl.nazwisko}`); if (kto === undefined || kto === ja || (typeof byl.dna === "number" && kto === `d:${byl.dna >>> 0}`)) return byl.imie === o.imie && byl.nazwisko === o.nazwisko ? o : { ...o, imie: byl.imie, nazwisko: byl.nazwisko, zdrobnienie: undefined }; }
+  let x = o;
+  for (let p = 0; p < 16; p++) { const kto = ind.get(`${x.imie} ${x.nazwisko}`); if (kto === undefined || kto === ja) break; x = { ...nowaOsoba(new Los("postac-wolne", id, p), `${id}#w${p}`, op), id: o.id, dna: o.dna }; }
+  const kto = ind.get(`${x.imie} ${x.nazwisko}`); // ostatni wariant też sprawdzony; pule wyczerpane — wolne imię z pul świata
+  if (kto !== undefined && kto !== ja) { const w = wolneImieWSwiecie(s, id, { imie: x.imie, nazwisko: x.nazwisko, plec: x.plec }); if (w) x = { ...x, ...w, zdrobnienie: undefined }; }
+  return x;
 }
 
 function nazwaFirmy(los: Los, f: FaktyKlubu, o: OsobaSwiata): string {

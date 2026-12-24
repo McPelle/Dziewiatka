@@ -51,11 +51,15 @@ export function szkolonyWKlubie(s: StanGry, z: Zawodnik, k: Klub): boolean {
   if (z.wychowanek && (z.wychowanek === k.nazwa || z.wychowanek.startsWith(rdzen))) return true;
   return lataSzkolenia(s, z, (n) => n === k.nazwa || n.startsWith(rdzen)) >= 3;
 }
-let _nazwyPL: { klucz: object; set: Set<string> } | undefined;
+// 2.1.23 (sesja 2, zapis = gra bez przerwy): zbiór nazw polskich klubów ważny w obrębie JEDNEGO dnia gry. Dawniej klucz = sam obiekt
+// s.kluby, który w grze bez przerwy żyje cały czas (nowe kluby, zmiany nazw — zbiór przestarzały), a po wczytaniu zapisu jest nowy
+// (zbiór aktualny) — „szkolony w federacji” (lista A Ekstraklasy) i zwolnienia z kadr AI zależały od tego, czy grę wczytano.
+let _nazwyPL: { klucz: object; dzien: number; n: number; set: Set<string> } | undefined;
 function klubyPolskie(s: StanGry): Set<string> {
-  if (_nazwyPL?.klucz === s.kluby) return _nazwyPL.set;
+  const dzien = s.licznikDni ?? 0, n = Object.keys(s.kluby).length;
+  if (_nazwyPL?.klucz === s.kluby && _nazwyPL.dzien === dzien && _nazwyPL.n === n) return _nazwyPL.set;
   const set = new Set(Object.values(s.kluby).map((k) => k.nazwa));
-  _nazwyPL = { klucz: s.kluby, set };
+  _nazwyPL = { klucz: s.kluby, dzien, n, set };
   return set;
 }
 /** Szkolony w federacji (PZPN): Polak (gra przyjmuje polskie szkolenie, chyba że kariera mówi co innego), cudzoziemiec

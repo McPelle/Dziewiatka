@@ -7,14 +7,15 @@ import type { StanGry, Zawodnik } from "../types";
 import { relacjaKlubow } from "./siec";
 import { zapewnijKibiceRelacji } from "./stan";
 import { TRANSPARENTY_TRANSFER } from "./mecz";
+import { podpisKlubow } from "../podpisKlubow";
 
 /** Typy ruchu, przy których zawodnik realnie zmienia klub z własnej woli/umowy (bez powrotów z wypożyczeń, końców kariery). */
 const RUCHY = new Set(["kupno", "wolny", "wypozyczenie", "klauzula", "bosman", "umowaWstepna", "transfer", "zgoda", "wymiana", "testy", "skauting", "odkup"]);
-const _nazwy = new WeakMap<object, { n: number; m: Map<string, string> }>();
+const _nazwy = new WeakMap<object, { n: string; m: Map<string, string> }>(); // n: podpis klubów (sesja 2: nowa nazwa klubu też trafia do mapy)
 function idKlubu(s: StanGry, nazwa: string | undefined): string | undefined {
   if (!nazwa || !s.kluby) return undefined;
-  const n = Object.keys(s.kluby).length; let c = _nazwy.get(s.kluby);
-  if (!c || c.n !== n || s.kluby[c.m.get(nazwa) ?? ""]?.nazwa !== nazwa) {
+  const n = podpisKlubow(s.kluby); let c = _nazwy.get(s.kluby);
+  if (!c || c.n !== n) {
     const m = new Map<string, string>(); for (const k of Object.values(s.kluby)) if (k && !m.has(k.nazwa)) m.set(k.nazwa, k.id);
     c = { n, m }; _nazwy.set(s.kluby, c);
   }

@@ -1,4 +1,5 @@
 import { ujednolicOsoby } from "./osobyGenerowane/unikalnosc";
+import { przedDniem } from "./przedDniem"; // B5
 import { zapewnijDna } from "./dna";
 import { wpisyPrzepisowMeczu, wynikMojejKolejki } from "./przepisyIfab/raport"; // P108: przepisy gry i VAR w raporcie dnia
 import { zapewnijLudziSwiata } from "./ludzieSwiata";
@@ -33,6 +34,7 @@ import { przepisyKadroweDnia } from "./przepisyKadrowe"; // punkt 43 (ocalone)
 import { dzienSponsorow } from "./generatorSponsorow/haki"; // generatorSponsorow: oferty, sprawy, satysfakcja, raporty, barter // sklep kibica (fanshop): sprzedaż dzień po dniu
 import { dzienSprzetu } from "./generatorKorkow/smaczki"; // korki i sprzęt osobisty (#1156)
 import { zapewnijWarunki } from "./generatorSponsorow/obsluga"; // sesja 2: koniec dnia — warunki umów nowych sponsorów
+import { zapewnijPrzynaleznosc } from "./generatorPrzynaleznosci"; // sesja 2: koniec dnia — przynależność klubów dodanych w ciągu dnia
 import { ustawCzasSprzetu } from "./generatorKorkow"; // sesja 2: koniec dnia — sezon zegara sprzętu
 import { dzienMurawy } from "./murawa/gra"; // murawa: wzrost i stan trawy, zabiegi, podgrzewanie, zużycie po meczach, licencja (engine/murawa)
 import { pucharyKrajuDzien } from "./generatorPucharow/dzien"; // puchary kraju: wiadomości, zdobywcy PP ZPN / STS PP (generatorPucharow)
@@ -41,7 +43,7 @@ import { superpucharUefaDzien } from "./superpucharUefa"; // paczka P3: Superpuc
 import { KATALOG, kluczDnia, opisAkt, wykonajAktywnosc } from "./planDnia";
 import { godzinaMeczu } from "./zywySwiat";
 import { dateKolejki, dzienMeczuTygodnia, kalendarzGry, kalendarzSzczebla, poniedzialekTygodnia, polowaLigi } from "./kalendarz";
-import { moznaPuchar, rundaPucharu, rundaPucharuAI } from "./puchar";
+import { moznaPuchar, rundaPucharu, rundaPucharuAI, terminZimowyPucharu, type PucharZima } from "./puchar";
 import { generujKonferencje } from "./sezon";
 import { dzienRozegranegoZaleglego, przesunZaleglyGracza, zapiszDzienZaleglegoGracza, zaleglyGraczaWTygodniu, type ZaleglyMecz } from "./zalegleMecze"; // [rozgrywki] 2.1.22 (d2, etap 1B)
 import "./silnikSymulacja"; // rejestracja meczów tła modelem meczu na żywo (hak w sezon.ts)
@@ -167,6 +169,9 @@ function rozegrajRundePucharuDnia(s: StanGry): string[] | null {
  *  w dniu meczu ligowego. Teraz runda idzie w swój dzień pucharowy także w okresie. Jeden kalendarz dla obu trybów. */
 function dzienPucharuWOkresie(s: StanGry, data: Date): Dzien | null {
   if (!s.okres || !moznaPuchar(s) || !s.puchar || s.puchar.grano === s.sezon * 100 + s.kolejka) return null;
+  // [rozgrywki] runda STS PP w przerwie zimowej ligi gracza (np. 1/8 1–3.12 dla 2. ligi) — w swoją środę terminu PZPN
+  const zt = terminZimowyPucharu(s);
+  if (zt) return zt === kluczDnia(data) ? { idx: (data.getDay() + 6) % 7, nazwa: DNI[(data.getDay() + 6) % 7], data: new Date(data), typ: "puchar", tytul: `Mecz pucharowy (${DNI[(data.getDay() + 6) % 7].toLowerCase()})`, ikona: "🏆" } : null;
   const d = planTygodnia(s).find((x) => x.typ === "puchar");
   return d && kluczDnia(d.data) === kluczDnia(data) ? d : null;
 }
@@ -246,6 +251,7 @@ export function przelomSezonuMenedzera(s: StanGry): WynikPrzelomu | null {
 /** Jeden dzień gry z księgą finansów (engine/ksiegaFinansow): etapy dnia przypisują kategorie zmian kasy, raz w tygodniu
  *  próbka kasy do wykresu. Księga nie może zatrzymać dnia. */
 export function dalejDzien(s: StanGry): boolean {
+  przedDniem(); // B5: odroczone przygotowanie nowej kariery (ui/zapis) — przed pierwszym dniem
   try { rozegrajZalegle(s, s.okres ? dataOkresu(s) : dzisiaj(s).data); } catch (e) { console.warn("zaległe mecze", e); } // [rozgrywki] 2.1.22: zaległe mecze AI w terminie zastępczym
   try { if (!s.okres && (s.dzien ?? 0) === 0) { // początek tygodnia: zaległy mecz gracza bez wolnego dnia — tydzień później (nie po cichu w tle)
     const pt = planTygodnia(s), pon = pt[0].data, z = zaleglyGraczaWTygodniu(s, pon);
@@ -256,7 +262,7 @@ export function dalejDzien(s: StanGry): boolean {
   try { uzgodnij(s, "inne", "przed-dniem"); } catch { /* księga */ }
   const dzien0 = dzienGry(s);
   try { const r = dalejDzienRdzen(s); odnowaMD1(s); return r; }
-  finally { try { if (ujednolicOsoby(s, "dzien", { bezIndeksu: true }).zmienionych) zapewnijDna(s as any); } catch { /* 2.1.19: osoby urodzone w ciągu dnia (nabory, kadry AI) unikalne już na koniec dnia; indeks generatorów — jak dotąd, rano (tożsamość ludzi świata); po przemianowaniu od razu strażnik DNA jak rano (determinizm: zapewnijDna po dniu bez zmian) */ } try { if (dzienGry(s) !== dzien0) dryfMorale(s, s.taktyka.sklad); } catch { /* łatka 2.0.1: morale wraca ku sytuacji zawodnika (oba tryby) */ } try { if (dzienGry(s) !== dzien0) rozglosDnia(s); } catch { /* łatka 2.0.4: kadra, media, kibice i sponsor zawodnika (engine/rozglos, oba tryby) */ } try { if (dzienGry(s) !== dzien0) smaczkiDnia(s); } catch { /* łatka 2.0.6: smaczki — szkoła, dieta, zdrowie, bliscy, praca, dojazdy, portfel, media, życie lokalne (engine/smaczki, oba tryby) */ } try { if (dzienGry(s) !== dzien0) kronikaDnia(s); } catch { /* łatka 1.13: kronika żywego świata (oba tryby) */ } try { koniecDniaKsiegi(s, Math.floor((s.okres ? dataOkresu(s) : dataGry(s)).getTime() / 86400000)); } catch { /* księga */ } try { ujednolicSkrzynke(s); } catch { /* nazwy lig */ } try { zapewnijWarunki(s); } catch { /* sesja 2: warunki umów nowych sponsorów w logice dnia (ekran sponsorów tylko czyta) */ } try { ustawCzasSprzetu(s.sezon); } catch { /* sesja 2: sezon zegara sprzętu w logice dnia (ekran sprzętu tylko czyta) */ } try { skladBezOdeszlych(s); } catch { /* łowca B6: odeszli z klubu gracza znikają ze składu, ławki i planu najpóźniej na koniec dnia (oba tryby) */ } }
+  finally { try { ujednolicOsoby(s, "dzien", { bezIndeksu: true }); zapewnijDna(s as any); } catch { /* 2.1.19: osoby urodzone w ciągu dnia (nabory, kadry AI) unikalne już na koniec dnia; indeks generatorów — jak dotąd, rano (tożsamość ludzi świata); po przemianowaniu od razu strażnik DNA jak rano (determinizm: zapewnijDna po dniu bez zmian) */ } try { if (dzienGry(s) !== dzien0) dryfMorale(s, s.taktyka.sklad); } catch { /* łatka 2.0.1: morale wraca ku sytuacji zawodnika (oba tryby) */ } try { if (dzienGry(s) !== dzien0) rozglosDnia(s); } catch { /* łatka 2.0.4: kadra, media, kibice i sponsor zawodnika (engine/rozglos, oba tryby) */ } try { if (dzienGry(s) !== dzien0) smaczkiDnia(s); } catch { /* łatka 2.0.6: smaczki — szkoła, dieta, zdrowie, bliscy, praca, dojazdy, portfel, media, życie lokalne (engine/smaczki, oba tryby) */ } try { if (dzienGry(s) !== dzien0) kronikaDnia(s); } catch { /* łatka 1.13: kronika żywego świata (oba tryby) */ } try { koniecDniaKsiegi(s, Math.floor((s.okres ? dataOkresu(s) : dataGry(s)).getTime() / 86400000)); } catch { /* księga */ } try { ujednolicSkrzynke(s); } catch { /* nazwy lig */ } try { zapewnijWarunki(s); } catch { /* sesja 2: warunki umów nowych sponsorów w logice dnia (ekran sponsorów tylko czyta) */ } try { zapewnijPrzynaleznosc(s); } catch { /* sesja 2: kluby dodane w ciągu dnia (goście pucharu, rezerwy) dostają stałą przynależność od razu — jak przy wczytaniu (ui/zapis), nie dopiero na przełomie */ } try { ustawCzasSprzetu(s.sezon); } catch { /* sesja 2: sezon zegara sprzętu w logice dnia (ekran sprzętu tylko czyta) */ } try { skladBezOdeszlych(s); } catch { /* łowca B6: odeszli z klubu gracza znikają ze składu, ławki i planu najpóźniej na koniec dnia (oba tryby) */ } }
 }
 /** engine/rownowaga: MD-1 — sztab odrabia zmęczenie zwykłego tygodnia zajęć przed meczem o punkty (liga i puchar; 2.0.3:
  *  także pierwszy mecz po okresie przygotowawczym, który kończy się inną ścieżką dnia). Rejestr zeruje się po odnowie. */
@@ -329,7 +335,9 @@ function dalejDzienRdzen(s: StanGry): boolean {
     // B3: runda pucharu w swoim dniu pucharowym, choć ten wypada jeszcze w okresie (sparing tego dnia ustępuje meczowi o stawkę)
     const dPP = dzienPucharuWOkresie(s, dzO);
     if (dPP) for (const sp of s.okres.sparingi) if (sp.dzien === s.okres.dzien && !sp.wynik && !sp.odwolany) sp.odwolany = "koliduje z meczem pucharowym";
+    const zimowa = dPP ? !!terminZimowyPucharu(s) : false;
     const wPP = dPP ? rozegrajRundePucharuDnia(s) : null;
+    if (wPP && zimowa && s.puchar) (s.puchar as PucharZima).zimaGrano = s.sezon * 100 + s.kolejka; // kolejka wiosny bez tej rundy
     const r = dzienOkresu(s);
     uzgodnij(s, "inne", "okres");
     if (dPP && wPP) zapiszRaport(s, dPP, [...wPP, ...(r?.wpisy ?? [])]);

@@ -626,10 +626,14 @@ export interface StanGry {
   murawa?: import("./murawa/typy").StanMurawy; // murawa jako gałąź klubu gracza (engine/murawa): nawierzchnia, wzrost i stan trawy, zużycie, zabiegi, podgrzewanie, licencja, greenkeeper
   osrodek?: import("./osrodek/stan").StanOsrodka; // engine/osrodek: wybór siatek bramkowych klubu gracza (wzór, kolor, napięcie) i historia zakupów
   okresAIWe?: Record<string, { b: string[]; u: Record<string, string[]> }>; // generatorOkresuPrzygotowawczego/ai: wejścia planów klubów AI (kasa, UEFA) z chwili pierwszego planu
+  biografieZDnia?: 1; // ui/zapis przygotujNowaGre: biografie nowej gry nadaje dzień gry, nie wczytanie
   karieryRegionalne?: 1; // ui/zapis: jednorazowe uregulowanie fikcyjnych klubów w karierach starego zapisu wykonane
   czasSprzetu?: { sezon: number; data?: string }; // ui/zapis doZapisu: zegar sprzętu (generatorKorkow) z chwili zapisu — po wczytaniu ten sam
   formacjeAI?: { klucz: string; m: Record<string, string> }; // rownowaga/formacjaAI: formacje trenerów AI w bieżącej kolejce (para klub>rywal)
   budzetyWe?: { sezon: number; pasma: Record<number, [number, number]>; k: Record<string, [number, number | null, number | null, number, number, number, number?, WlasnoscKlubu?]> }; // generatorFinansow/budzet: wejścia planów sezonu klubów (zapis = gra bez przerwy)
+  standardySezonu?: { sezon: number; sztab: Record<number, Record<RolaSztabu, number>>; rozwoj: Record<number, { akademia: number; baza: number }> }; // rownowaga: standardy szczebla sezonu (średni sztab, akademia i baza klubów AI) z chwili pierwszego użycia w sezonie (zapis = gra bez przerwy)
+  weteraniKolejki?: { klucz: string; m: Record<string, 0 | 1> }; // rownowaga/rozwoj: czy klub ma weterana (mentoring młodych) — z chwili pierwszego użycia w kolejce
+  kadryPPWe?: { sezon: number; k: Record<string, 0 | ([string, "BR" | "OBR" | "POM" | "NAP", number, number] | [string, "BR" | "OBR" | "POM" | "NAP", number, number, string, string, number, 0 | 1])[]> }; // 2.1.23: + imię, nazwisko, DNA, realny (kadra niezależna od tego, kto później odszedł ze świata) // generatorPucharow/kadry: kadry klubów świata w pucharach bieżącego sezonu z chwili pierwszego użycia (id, poz, nr, q); 0 = bez własnej kadry (zapis = gra bez przerwy)
   budzetSezonu?: import("./budzetZarzadu").BudzetSezonu; // budżet sezonu uzgodniony z zarządem + rozliczenia kwartalne
   wydzial?: import("./wydzialGier").StanWydzialu; // protesty, oceny sędziów, zaległości płacowe / Izba PZPN
   wyzwanie?: import("./wyzwania").StanWyzwania; // tryb Wyzwania: aktywny scenariusz
@@ -784,6 +788,7 @@ export interface StanGry {
   rekordy?: Rekordy; // rekordy klubu (najlepsze miejsce, punkty, król strzelców, największa wygrana)
   testRynek?: string[]; // pula kandydatów na testy (niższe ligi) — do przeglądania w oknie transferowym
   sztabWolni?: Pracownik[]; // rynek wolnych specjalistów sztabu (bez klubu) — zatrudniasz stąd, odchodzący tu wracają
+  sztabPozaPiramida?: Pracownik[]; // P1 (sesja 5): specjaliści sztabu poza piramidą (za granicą, w reprezentacji, przerwa) — zachowują id i historię; po 1–3 sezonach wracają na rynek (sztabWolni)
   personel?: import("./generatorSztabu/typy").StanPersonelu; // pełny sztab i personel klubu gracza (generatorSztabu): każda osoba z atrybutami, licencją, umową i smaczkami
   trenerzyWolni?: { imie: string; nazwisko: string; licencja: "C" | "B" | "A" | "PRO"; wiek?: number; historia: { klub: string; od: number; do: number | null }[]; kraj?: string; polski?: number; real?: boolean; dna?: number }[]; // rynek wolnych trenerów (zwolnieni/odeszli) — kluby biorą stąd następców
   ludzieSwiata?: import("./ludzieSwiata/typy").StanLudziSwiata; // łatka 1.6.7: trwali ludzie wokół klubów i miast (kibice, ultrasi, stewardzi, policja, dziennikarze, prezesi) — starzeją się jak piłkarze
@@ -879,6 +884,7 @@ export interface Pracownik {
   kraj?: string; // narodowość (brak = Polska)
   polski?: number; // znajomość polskiego 0–100 (cudzoziemiec w sztabie)
   specjalizacja?: string; // specjalizacja (skaut: młodzież / seniorzy / bramkarze / zagranica / region)
+  poza?: { dokad: "zagranica" | "reprezentacja" | "rynek"; od: number; powrot: number }; // P1 (sesja 5): specjalista, który wyszedł z piramidy (klub zagraniczny, sztab reprezentacji, bez klubu) — wraca na rynek sztabu w sezonie `powrot`
   wzrost?: number; // cm (engine/budowaGra.ts)
   waga?: number; // kg
 }

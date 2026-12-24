@@ -64,7 +64,7 @@ export interface KalibracjaSilnika {
    *  w realiach (16–19 lat ~4,5 OVR/rok po pierwszej kalibracji vs ~3; 20–22 ~2,4 vs ~1,8). */
   rozwojWiek: { do20: number; do24: number };
   /** 2.0.0 (engine/spadekWiekowy): roczny spadek OVR jako PROCENT bieżącego OVR od danego wieku ([wiek od, %]; bramkarze
-   *  o 2 lata później). Zastępuje bezwzględne `spadekWiekowy33` (los(0,5; 5) pkt/rok po 33. r.ż. — amator z klasy B tracił
+   *  o 3 lata później — spadekWiekowy.OPOZNIENIE_BR). Sesja 5 (krzyweWieku.ts): start 29 l. (1%), 31 l. (2%) — szczyt pola 26–29. Zastępuje bezwzględne `spadekWiekowy33` (los(0,5; 5) pkt/rok po 33. r.ż. — amator z klasy B tracił
    *  wszystko do 40-tki). Ekstraklasowicz (OVR 72) traci po 33. ok. 2–2,5 pkt/rok, amator z klasy B (OVR 20) ok. 0,6–1. */
   spadekWiekowyProc: [number, number][];
   /** Zawodnik zwolniony przez klub AI przy letniej przebudowie na szczeblu ≥ `odPoziomu` z `szansa` kończy grę (zamiast
@@ -127,7 +127,7 @@ export const KALIBRACJA: KalibracjaSilnika = {
   rozwojTreningowy: 0.55,
   naborAIOszczebel: [0.35, 1, 1, 1, 1, 1, 1, 2, 2], // ułamek = szansa na szczebel głębiej; Ekstraklasa: ~2/3 naboru z własnego szczebla (bez tego OVR ligi spadał ~2 pkt w 3 sezony — brak dopływu z góry); klasy B i C: o dwa szczeble niżej (wcześniej 1 wszędzie)
   rozwojWiek: { do20: 0.65, do24: 0.85 },
-  spadekWiekowyProc: [[30, 1.2], [33, 3], [36, 3.5], [39, 4], [42, 4.5], [46, 5.5]],
+  spadekWiekowyProc: [[29, 1], [31, 2], [33, 3], [36, 3.5], [39, 4], [42, 4.5], [46, 5.5]],
   porzucenieAmatorow: { odPoziomu: 5, szansa: 0.6 },
   rozrzutKlubowGeneratora: 3,
   percentylBezWyceny: [0.12, 0.25, 0.42],

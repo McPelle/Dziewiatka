@@ -10,10 +10,11 @@ import type { StanGry } from "../../../engine/types";
 import type { GrafikaZdarzenia, PlanszaSedziowTV, PlanszaSkladuTV, ProfilOprawyTV, StatystykiTV } from "../../../engine/realizmMeczu/oprawaTV";
 import { miesz, planszaOtwarcia, rgba, type OprawaRozgrywek } from "../../../engine/realizmMeczu/oprawaRozgrywek";
 import { barwyKlubu } from "../../../data/barwy";
+import { nazwaWyswietlana } from "../../../data/aliasyNazwKlubow";
 import { HerbTV } from "../../transmisja/HerbTV"; // herb na grafice TV — zawsze bez tła
 import { CZCIONKA } from "../../styl";
 import { LogoOprawy } from "./LogoOprawy";
-import { NATYWNIE, ZnakRealizatora, kaskada, napisNaTle, nazwiskoNaPlansze, tekstTV, useOs } from "./wspolne";
+import { NATYWNIE, ZnakRealizatora, kaskada, napisNaTle, nazwiskoNaPlansze, tekstTV, useOs, NapisDopasowany, krotszeNazwiska, nazwiskoDoSzerokosci, szerokoscNapisu } from "./wspolne";
 
 // ——— animacja „wejdź → trzymaj → wyjdź” ———
 function useCykl(czas: number, onKoniec?: () => void, zamroz?: boolean) {
@@ -38,13 +39,16 @@ const Kartka = ({ kolor, w = 12 }: { kolor: "zolta" | "czerwona" | "druga_zolta"
   </View>);
 
 /** Dolna belka zdarzenia (gol, kartka, zmiana) w stylu rozgrywek — pełna albo prosta (stream). */
-export function DolnaBelkaTV({ s, o, p, g, szer, czas = 5500, onKoniec, zamroz }: { s: StanGry; o: OprawaRozgrywek; p: ProfilOprawyTV; g: GrafikaZdarzenia; szer: number; czas?: number; onKoniec?: () => void; zamroz?: boolean }) {
+/** 2.1.23 (hala i plaża — drużyny spoza klubów świata gry): `druzyna` podaje herb (sam, bez tła), barwy i skrót drużyny; bez niej —
+ *  klub z s.kluby[g.klubId] jak dotąd. */
+export interface DruzynaBelkiTV { herb?: (rozmiar: number) => ReactNode; barwy: [string, string]; skrot: string }
+export function DolnaBelkaTV({ s, o, p, g, szer, czas = 5500, onKoniec, zamroz, druzyna }: { s: StanGry; o: OprawaRozgrywek; p: ProfilOprawyTV; g: GrafikaZdarzenia; szer: number; czas?: number; onKoniec?: () => void; zamroz?: boolean; druzyna?: DruzynaBelkiTV }) {
   const c = useCykl(czas, onKoniec, zamroz); const P = o.paleta;
   if (g.typ !== "gol" && g.typ !== "kartka" && g.typ !== "zmiana") return null;
-  const k = s.kluby[g.klubId]; const [b1, b2] = barwyKlubu(k?.nazwa ?? "");
+  const k = druzyna ? undefined : s.kluby[g.klubId]; const [b1, b2] = druzyna?.barwy ?? barwyKlubu(k?.nazwa ?? "");
   const prosta = (g.typ === "gol" ? p.gol : g.typ === "kartka" ? p.kartka : p.zmiana) === "prosta";
   const W = Math.min(szer - 16, prosta ? 360 : 440); const fs = Math.max(11, Math.min(16, W / 26));
-  const skr = (k?.skrot ?? k?.nazwa ?? "").slice(0, 3).toUpperCase();
+  const skr = druzyna?.skrot ?? (k?.skrot ?? k?.nazwa ?? "").slice(0, 3).toUpperCase();
   const box: ViewStyle = { position: "absolute", left: 8, bottom: 26, width: W };
   if (prosta) {
     const tekst = g.typ === "gol" ? `GOL · ${g.min}  ${g.nr ?? ""} ${g.nazwisko.toUpperCase()}${g.rodzaj === "karny" ? " (K)" : g.rodzaj === "samoboj" ? " (SAM.)" : ""} · ${skr}  ${g.wynik[0]}:${g.wynik[1]}`
@@ -62,7 +66,7 @@ export function DolnaBelkaTV({ s, o, p, g, szer, czas = 5500, onKoniec, zamroz }
     <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
       {znak}
       <Text style={tekstTV(p, { color: kol ?? P.akcent, fontSize: fs * 1.15, minWidth: fs * 1.6, textAlign: "right" })}>{nr ?? ""}</Text>
-      <Text style={tekstTV(p, { color: P.tekst, fontSize: fs * 1.15, flexShrink: 1 })} numberOfLines={1}>{nazwiskoNaPlansze(imie, nazwisko.toUpperCase(), 24)}</Text>
+      <NapisDopasowany min={0.85} warianty={krotszeNazwiska(imie, nazwisko.toUpperCase())} style={tekstTV(p, { flex: 1, color: P.tekst, fontSize: fs * 1.15 })}>{nazwiskoNaPlansze(imie, nazwisko.toUpperCase(), 24)}</NapisDopasowany>
     </View>);
   const strzalka = (gora: boolean) => <Svg width={fs} height={fs}><Path d={gora ? `M${fs / 2} 1 L${fs - 1} ${fs - 2} L1 ${fs - 2} Z` : `M1 2 L${fs - 1} 2 L${fs / 2} ${fs - 1} Z`} fill={gora ? "#2fd36b" : "#ff4b55"} /></Svg>;
   const dopisek = g.typ === "gol" ? [g.wSezonie ? `${g.wSezonie}. gol w sezonie` : g.wMeczu > 1 ? `${g.wMeczu}. gol w meczu` : "", g.asysta ? `asysta: ${g.asysta}` : ""].filter(Boolean).join(" · ")
@@ -72,7 +76,7 @@ export function DolnaBelkaTV({ s, o, p, g, szer, czas = 5500, onKoniec, zamroz }
       <View style={{ flexDirection: "row", borderRadius: Math.min(6, o.stylBelki.promien + 2), overflow: "hidden", backgroundColor: rgba(P.tlo, 0.95) }}>
         {/* herb sam, bez tła (HerbTV); barwy klubu — cienki pasek obok, nie podkład pod herbem */}
         <View style={{ width: fs * 3.2, alignItems: "center", justifyContent: "center", paddingVertical: 6 }}>
-          {k && <HerbTV klub={k} rozmiar={Math.round(fs * 2.3)} />}
+          {k ? <HerbTV klub={k} rozmiar={Math.round(fs * 2.3)} /> : druzyna?.herb?.(Math.round(fs * 2.3)) ?? null}
         </View>
         <View style={{ width: 3, marginVertical: 6, borderRadius: 2, backgroundColor: b1 === P.tlo ? b2 : b1 }} />
         <View style={{ flex: 1, paddingHorizontal: 8, paddingVertical: 5, gap: 2 }}>
@@ -169,7 +173,7 @@ export function ZapowiedzMeczuTV({ s, m, o, p, szer, sedzia }: { s: StanGry; m: 
   const druzyna = (k: typeof kd, kk: typeof k1) => (
     <Animated.View style={{ flex: 1, alignItems: "center", gap: 6, opacity: kk.opacity, transform: [{ scale: kk.sk }] }}>
       {k && <HerbTV klub={k} rozmiar={hb} />}
-      <Text style={tekstTV(p, { color: P.tekst, fontSize: Math.max(12, W / 32), textAlign: "center", textTransform: "uppercase" })} numberOfLines={2}>{k?.nazwa}</Text>
+      <Text style={tekstTV(p, { color: P.tekst, fontSize: Math.max(12, W / 32), textAlign: "center", textTransform: "uppercase" })} numberOfLines={2}>{nazwaWyswietlana(k?.nazwa)}</Text>
     </Animated.View>);
   return (
     <View style={{ width: W, borderRadius: 8, overflow: "hidden", backgroundColor: P.tlo, borderWidth: o.uroczystosc >= 2 ? 1.5 : 0, borderColor: "#e0b84a" }}>
@@ -188,8 +192,8 @@ export function ZapowiedzMeczuTV({ s, m, o, p, szer, sedzia }: { s: StanGry; m: 
         {druzyna(kg, k2)}
       </View>
       <View style={{ paddingHorizontal: 12, paddingVertical: 7, backgroundColor: rgba("#000000", 0.3) }}>
-        <Text style={tekstTV(p, { color: "#fff", fontSize: Math.max(11, W / 44), fontWeight: "700" })} numberOfLines={1}>{pl.stadion.toUpperCase()}</Text>
-        {pl.sedzia ? <Text style={tekstTV(p, { color: rgba("#ffffff", 0.75), fontSize: Math.max(10, W / 50), marginTop: 2 })} numberOfLines={1}>SĘDZIA: {pl.sedzia.toUpperCase()}</Text> : null}
+        <NapisDopasowany dwaWiersze min={0.8} style={tekstTV(p, { color: "#fff", fontSize: Math.max(11, W / 44), fontWeight: "700" })}>{pl.stadion.toUpperCase()}</NapisDopasowany>
+        {pl.sedzia ? <NapisDopasowany style={tekstTV(p, { color: rgba("#ffffff", 0.75), fontSize: Math.max(10, W / 50), marginTop: 2 })}>{`SĘDZIA: ${pl.sedzia.toUpperCase()}`}</NapisDopasowany> : null}
       </View>
     </View>);
 }
@@ -207,12 +211,15 @@ export function PlanszaRezerwowychTV({ s, o, p, pl, szer }: { s: StanGry; o: Opr
         {pl.map((x, j) => { const k = s.kluby[x.klubId]; return (
           <View key={j} style={{ flex: 1 }}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingBottom: 4, marginBottom: 4, borderBottomWidth: 3, borderBottomColor: x.barwy[0] }}>
-              {k && <HerbTV klub={k} rozmiar={22} />}<Text style={tekstTV(p, { flex: 1, color: P.tekst, fontSize: fs, textTransform: "uppercase" })} numberOfLines={1}>{x.nazwa}</Text>
+              {k && <HerbTV klub={k} rozmiar={22} />}<NapisDopasowany style={tekstTV(p, { flex: 1, color: P.tekst, fontSize: fs, textTransform: "uppercase" })}>{x.nazwa}</NapisDopasowany>
             </View>
             {x.rezerwowi.map((z, i) => { const kk = kaskada(a, i + j * 2, x.rezerwowi.length + 2); return (
               <Animated.View key={z.id} style={{ flexDirection: "row", alignItems: "center", paddingVertical: 1.5, opacity: kk.opacity, transform: [{ translateX: kk.tx }] }}>
                 <Text style={tekstTV(p, { width: fs * 1.9, textAlign: "right", color: P.akcent, fontSize: fs, marginRight: 5 })}>{z.nr}</Text>
-                <Text style={tekstTV(p, { color: P.tekst, fontSize: fs, fontWeight: "700", flexShrink: 1 })} numberOfLines={1}>{nazwiskoNaPlansze(z.imie, z.nazwisko, 19)}</Text>
+                {(() => { const stN = tekstTV(p, { color: P.tekst, fontSize: fs, fontWeight: "700", flexShrink: 1 }), stO = tekstTV(p, { fontSize: fs * 0.85 });
+                  const dop = (z.br && p.oznaczenia.br ? szerokoscNapisu(`(${p.oznaczenia.br})`, stO) + 4 : 0) + (z.m && p.oznaczenia.m ? szerokoscNapisu(`(${p.oznaczenia.m})`, stO) + 4 : 0);
+                  // 2.1.24: forma nazwiska do szerokości kolumny (pełne → inicjał → nazwisko), bez wielokropka przy dopisku (BR)/(M)
+                  return <Text style={stN} numberOfLines={1}>{nazwiskoDoSzerokosci(z.imie, z.nazwisko, stN, (W - 26) / 2 - fs * 1.9 - 5 - dop)}</Text>; })()}
                 {z.br && p.oznaczenia.br ? <Text style={tekstTV(p, { color: P.akcent, fontSize: fs * 0.85, marginLeft: 4 })}>({p.oznaczenia.br})</Text> : null}
                 {z.m && p.oznaczenia.m ? <Text style={tekstTV(p, { color: P.akcent, fontSize: fs * 0.85, marginLeft: 4 })}>({p.oznaczenia.m})</Text> : null}
               </Animated.View>); })}
@@ -238,7 +245,7 @@ export function PlanszaSedziowTVKarta({ o, p, sd, szer }: { o: OprawaRozgrywek; 
         {sd.osoby.map((x, i) => { const kk = kaskada(a, i, sd.osoby.length); return (
           <Animated.View key={i} style={{ flexDirection: "row", alignItems: "center", gap: 8, opacity: kk.opacity, transform: [{ translateX: kk.tx }] }}>
             <Text style={tekstTV(p, { width: W * 0.36, color: P.akcent, fontSize: fs * 0.8 })} numberOfLines={1}>{x.rola}</Text>
-            <Text style={tekstTV(p, { flex: 1, color: P.tekst, fontSize: fs, fontWeight: "700" })} numberOfLines={1}>{[x.imie, x.nazwisko].filter(Boolean).join(" ")}{x.skad ? ` (${x.skad})` : ""}</Text>
+            <NapisDopasowany style={tekstTV(p, { flex: 1, color: P.tekst, fontSize: fs, fontWeight: "700" })}>{`${[x.imie, x.nazwisko].filter(Boolean).join(" ")}${x.skad ? ` (${x.skad})` : ""}`}</NapisDopasowany>
           </Animated.View>); })}
         {sd.uwaga && <Text style={{ color: rgba("#ffffff", 0.6), fontSize: fs * 0.75, marginTop: 3, fontFamily: CZCIONKA }}>{sd.uwaga}</Text>}
       </View>
@@ -246,11 +253,12 @@ export function PlanszaSedziowTVKarta({ o, p, sd, szer }: { o: OprawaRozgrywek; 
 }
 
 /** Statystyki (przerwa / koniec) — paski porównawcze w barwach drużyn, zawodnik meczu (spec. różnica 12). */
-export function StatystykiTVKarta({ s, m, o, p, st, szer, animuj = true }: { s: StanGry; m: MeczLive; o: OprawaRozgrywek; p: ProfilOprawyTV; st: StatystykiTV; szer: number; animuj?: boolean }) {
+/** 2.1.23 (hala i plaża): `druzyny` — herby i barwy drużyn spoza klubów świata gry (DruzynaBelkiTV); bez — kluby z s.kluby jak dotąd. */
+export function StatystykiTVKarta({ s, m, o, p, st, szer, animuj = true, druzyny }: { s: StanGry; m: Pick<MeczLive, "dom" | "gosc" | "gd" | "gg">; o: OprawaRozgrywek; p: ProfilOprawyTV; st: StatystykiTV; szer: number; animuj?: boolean; druzyny?: [DruzynaBelkiTV, DruzynaBelkiTV] }) {
   const a = useOs(1000, animuj); const P = o.paleta; const W = Math.min(szer, 560); const fs = Math.max(10.5, Math.min(14, W / 36));
-  const kd = s.kluby[m.dom.klubId], kg = s.kluby[m.gosc.klubId];
-  const [cd] = barwyKlubu(kd?.nazwa ?? ""), [cg0] = barwyKlubu(kg?.nazwa ?? "");
-  const cg = Math.abs(parseInt(cd.slice(1), 16) - parseInt(cg0.slice(1), 16)) < 0x101010 ? barwyKlubu(kg?.nazwa ?? "")[1] : cg0;
+  const kd = druzyny ? undefined : s.kluby[m.dom.klubId], kg = druzyny ? undefined : s.kluby[m.gosc.klubId];
+  const [cd] = druzyny?.[0].barwy ?? barwyKlubu(kd?.nazwa ?? ""), [cg0, cg1] = druzyny?.[1].barwy ?? barwyKlubu(kg?.nazwa ?? "");
+  const cg = Math.abs(parseInt(cd.slice(1), 16) - parseInt(cg0.slice(1), 16)) < 0x101010 ? cg1 : cg0;
   const zm = st.zawodnikMeczu;
   return (
     <View style={{ width: W, borderRadius: 8, overflow: "hidden", backgroundColor: P.tlo, alignSelf: "center" }}>
@@ -259,9 +267,9 @@ export function StatystykiTVKarta({ s, m, o, p, st, szer, animuj = true }: { s: 
         <Text style={tekstTV(p, { flex: 1, color: P.tekst, fontSize: fs * 1.05 })}>{st.naglowek}</Text>
       </View>
       <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 10, paddingVertical: 6 }}>
-        {kd && <HerbTV klub={kd} rozmiar={26} />}
+        {kd ? <HerbTV klub={kd} rozmiar={26} /> : druzyny?.[0].herb?.(26) ?? null}
         <Text style={tekstTV(p, { flex: 1, color: P.tekst, fontSize: fs * 1.2, textAlign: "center" })}>{m.gd} : {m.gg}</Text>
-        {kg && <HerbTV klub={kg} rozmiar={26} />}
+        {kg ? <HerbTV klub={kg} rozmiar={26} /> : druzyny?.[1].herb?.(26) ?? null}
       </View>
       <View style={{ paddingHorizontal: 10, paddingBottom: 8, gap: 5 }}>
         {st.wiersze.map((w, i) => { const kk = kaskada(a, i, st.wiersze.length); return (

@@ -731,7 +731,7 @@ export function* nowaGraEtapami(trener: string, sciezka: Sciezka = SCIEZKA_DOMYS
     wersja: 1,
     skalaGT: 1, // 2.1.21: skala ekonomii Ekstraklasy i I ligi wg raportów GT 2025/26 od startu nowej gry (stawki.skalaGT)
     przelozeniaWersja: 1, // 2.1.22: zaległe mecze w terminie zastępczym (zalegleMecze.ts)
-    wersjaKalendarza: 6, // kalendarz.ts: migrujKalendarz — nowa gra od razu w aktualnym kalendarzu (3: jesień EK 18 kolejek; 4: IV liga i klasy B MZPN do końca czerwca; 5: okna FIFA 2026–2030 z kalendarza FIFA; 6: 1. Liga jesień 18 kolejek)
+    wersjaKalendarza: 7, // kalendarz.ts: migrujKalendarz — nowa gra od razu w aktualnym kalendarzu (3: jesień EK 18 kolejek; 4: IV liga i klasy B MZPN do końca czerwca; 5: okna FIFA 2026–2030 z kalendarza FIFA; 6: 1. Liga jesień 18 kolejek; 7: 2. Liga wiosna od 6.02, koniec 29.05)
     prezesiRealni: 1, // sesja 7 (2.1.22): prawdziwi prezesi E/I/II (generatorRozmow/osobowosc: prezesZKlucza) — tylko nowe gry
     trener,
     sciezka: sciezka.nazwa,
