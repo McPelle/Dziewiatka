@@ -77,3 +77,18 @@ Gałęzie `claude/sesja*-baza` i `*-latka2118` to punkty wyjścia i wcześniejsz
 | Umowy, budżet i kadry sekcji | gotowe (Claude) | 22b041a00, 77363c60f, 799bcbfc6, 4f4c69495 | engine/futsalPlaza/umowy.ts, skladyFP.ts, budzet.ts | sekcja 100 ✓ |
 | Kalibracja silnika na żywo, kartki | gotowe (Claude) | 05795b9a4, 7afdbb07f | modelWyniku, kartkiNaZywo | sekcje 74, 100 ✓ |
 | Transfery i agenci, zarząd, komplety (dane), obiekt, sztab, trening, akademia FP | w toku (Claude) | — | — | — |
+
+### Sesja 6 (`claude/sesja6-taktyka`): lista zadań
+
+| Zadanie | Status | Commit | Pliki | Testy |
+|---|---|---|---|---|
+| Audyt Taktyka/Odprawa/Asystent | gotowe | c9c45a1d4 | generatorTaktyki/{index,odprawa}.ts, TaktykaPanel.tsx, OdprawaRywala.tsx | parytet 187/188 0 ✗, asystent 0 ✗ |
+| Audyt Skład/Kadra/mecz na żywo | gotowe | bf70902c4 | MeczNaZywo.tsx, meczNaZywo.ts, Sklad.tsx, realizmMeczu/…, odprawa.ts | jw. |
+| Taktyka hali i plaży (poziom podstawowy) | gotowe | 2dac61938 | futsalPlaza/{taktykaFP,dzien}.ts, ui/taktyka/{WyborOpcji,TaktykaHaliPlazy}.tsx, PanelHaliPlazy.tsx | parytet 180–199 0 ✗, asystent 0 ✗ |
+| coNowego hala/plaża | gotowe | 8894d206d | regresja/coNowego_sesja6.txt | — |
+| Rotacja asystenta ≥90% na linii scalenia | w toku | — | — | 92,6% na własnej gałęzi |
+
+### Sesja 3: dopiski dla ChatGPT
+
+- `claude/sesja3-hala` @ 87f9a901c, 999c5b437: komplety futsalu według regulaminu Futsal Ekstraklasy (art. 32.5 — 2 komplety; art. 32.1 b — przy podobnych barwach strój zmienia **gospodarz**). **Do przejęcia:** dobór kompletu w scenie ma używać `zmieniajacyStrojFP(L)`, która zwraca `"a"` dla futsalu (gospodarz) i `"b"` dla plaży (goście).
+- 09e3e6de4: cele zarządu sekcji hali i plaży (Claude, gotowe).
