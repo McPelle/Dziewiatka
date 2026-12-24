@@ -147,3 +147,21 @@ Wstrzymane kolejki: `docs/KOLEJKA_SESJA7.md` (0cb015f38).
 - Przyczyna: zderzenie S3 i S6 (być może też S4) w ścieżce meczu; każda z tych gałęzi osobno jest ✔. Naprawa: S6 razem z S3; wiek spikera: S7.
 - Wariant A (z S2): `claude/wip-2119-wariantA` @ b36ffd1f. **Wstrzymane** (S2 przenosi swoją linię przez merge).
 - **Nie łączyć** z `claude/zrodla-gry`, dopóki pełny parytet nie jest zielony.
+
+## Luki danych, do sprawdzenia przy okazji
+
+Zasada gracza: jeśli czegoś nie da się znaleźć w oficjalnym źródle, zostaje wpis tutaj, a gra działa na modelu.
+
+| Luka | Powód | Gdzie zapisane |
+|---|---|---|
+| Hale sportowe OSM (wybór hali w futsalu) | Overpass niedostępny | sesja 7, `docs/PLAN_PACZKI_2027_28.md` pkt 4 |
+| Sędziowie centralni 2026/27 (ponowne porównanie) | pzpn.pl 403 | pkt 6 |
+| Składy CLJ U-19/U-17 (mechanizm gotowy, 84bd0588f) | pzpn.pl 403, LNP wymaga JS | pkt 6a |
+| Trener Stali Stalowa Wola, Avia Świdnik | sprzeczne źródła / antybot | pkt 7 |
+| Adresy: Hetman Zamość, JKS Jarosław, BKS Bochnia, Beskid Andrychów | brak w źródłach / antybot | pkt 5 |
+| Okna transferowe 2026/27 | brak komunikatu na pzpn.pl | sesja 4 / sesja 6 |
+| Normy goli klasy A i IV ligi | laczynaspilka.pl 403 | sesja 4 |
+| TV II i III ligi | brak publikacji | sesja 6 (MODEL) |
+| Statystyki plaży | brak oficjalnych | sesja 3 (MODEL) |
+| Regulaminy I i II ligi futsalu oraz plaży 2026/27 | nieopublikowane | sesja 3 (ostatnie opublikowane) |
+| Podręczniki licencyjne ESA i II ligi 2026/27 | 403 dla automatu | sesja 5 (ręcznie) |
