@@ -51,7 +51,7 @@ import { efektTaktyki, planNaWynik, starcieKsztaltow } from "./taktyka";
 import { losujUraz, ryzykoNawrotu } from "./urazy";
 import { mnoznikZmeczenia, spadekNaMinute } from "./zmeczenieMeczu"; // 2.1.22: jedno zmęczenie
 import { zapiszMinutePowtorki } from "./powtorkaMeczu"; // 2.1.22 (sesja 2, P50): hak powtórki
-import { mnoznikUrazowMeczu, minutaRegulaminowa, szansaUrazuDruzyny, szansaUrazuNaMinute, wagaPoszkodowanego, szansaCiezkiegoUrazu } from "./urazyMeczu"; // 2.1.22: jedna ścieżka urazów
+import { mnoznikUrazowMeczu, minutaRegulaminowa, szansaUrazuDruzyny, szansaUrazuNaMinute, wagaPoszkodowanego, urazMeczowy } from "./urazyMeczu"; // 2.1.22: jedna ścieżka urazów
 import { kibiceNaMinute } from "./generatorKibicow";
 import { mnoznikRealizmu, realizmMinuty, ruchZawodnikow, trenerPozaLawka } from "./realizmMeczu/silnik";
 import { blokDruzyny, NAZWA_BLOKU } from "./silnikSymulacja/blok"; // blok drużyny (widoczny pressing), spalony z pozycji, fizyka zagrań, trener AI
@@ -145,6 +145,7 @@ export interface MeczLive {
   posStyl?: number;
   dom: ZespolLive; gosc: ZespolLive; moja: "dom" | "gosc";
   min: number; polowa: 1 | 2 | 3 | 4; dolicz: [number, number]; gd: number; gg: number; koniec: boolean;
+  /** B2: walkower — drużyna z mniej niż 7 zawodnikami na boisku (Przepis 3) */ walkower7?: "dom" | "gosc";
   gole: ScenGol[]; kartki: { min: number; klubId: string; id: string; typ: "zolta" | "czerwona"; opis: string; pol?: 1 | 2 | 3 | 4; dol?: number }[];
   urazy: { min: number; klubId: string; id: string; tyg: number; dni?: number; opis: string; pol?: 1 | 2 | 3 | 4; dol?: number }[];
   zmianyLog: { min: number; klubId: string; wchodzi: string; schodzi: string; powod: string; pol?: 1 | 2 | 3 | 4; dol?: number }[];
@@ -453,6 +454,8 @@ const wykonawca = (s: StanGry, z: ZespolLive, r: "karne" | "wolne" | "rozne") =>
   return z.naBoisku.map((id) => s.zawodnicy[id]).filter((p) => p && p.poz !== "BR").sort((a, b) => ocen(b) - ocen(a))[0];
 };
 
+/** 2.1.21: współczynnik częstości rzutów karnych na żywo (było 0,09) — parytet z meczem symulowanym (karne z udziału goli + niewykorzystane). */
+const KARNE_NA_ZYWO = 0.099;
 /** Szansa gola z rzutu karnego w trakcie meczu (umiejętność, opanowanie, presja vs bramkarz) — wspólna dla decyzji zawodnika. */
 function pGolKarnego(m: MeczLive, wyk: Zawodnik, gk: Zawodnik | undefined): number {
   const presjaMn = m.min >= 80 || m.puchar ? (u(wyk, "presja") - 50) / 300 : 0;
@@ -480,6 +483,7 @@ function krokMinutyWew(s: StanGry, m: MeczLive): boolean {
   PEW = (m.pewnosc ??= {});
   m.wazne = null;
   if (m.sekwencjaKonca) m.sekwencjaKonca = undefined;
+  for (const zz of [m.dom, m.gosc]) walkowerSiedmiu(s, m, zz, `${m.min}'`); // B2: także po urazach bez wolnej zmiany
   m.min++;
   if (m.karne) { m.min--; krokKarnych(s, m); if (m.oczy) sledzOczu(s, m, "karne"); return false; }
   // doliczony czas z przebiegu połowy (gole, zmiany, kontuzje, VAR, incydenty, gra na czas) — ogłaszany w 45./90./105./120. minucie
@@ -609,7 +613,7 @@ function krokMinutyWew(s: StanGry, m: MeczLive): boolean {
     if (rnd() < 0.6) m.komentarz.unshift({ min: minTxt, typ: "akcja", tekst: `⚡ ${G.wez([`${s.kluby[atak.klubId].nazwa} wychodzi spod pressingu jednym podaniem — za plecami obrońców pełno miejsca!`, `Pressing ${dopKlubu(s.kluby[obr.klubId].nazwa)} przełamany — długie podanie za linię i jest przestrzeń!`, `${s.kluby[atak.klubId].nazwa} rozgrywa na jeden kontakt pod presją i ucieka z pułapki!`])}` });
   }
   // ——— rzut karny (faul w polu karnym) ———
-  if (!przerwana && rnd() < lamP * 0.09 / 0.78 * sedziaNaZywo(s, m).karne) { // karne: profil sędziego (średnio ×1)
+  if (!przerwana && rnd() < lamP * KARNE_NA_ZYWO / 0.78 * sedziaNaZywo(s, m).karne) { // 2.1.21: częstość = mecz symulowany (pomiar: przy 0,09 EK ok. 0,27 vs 0,29 sym, I liga 0,28 vs 0,33; przy 0,1125 EK 0,34 — za dużo) // karne: profil sędziego (średnio ×1)
     const faulujacy = wybierzZ(s, obr.naBoisku, (z) => (z.poz === "OBR" ? 3 : 1));
     const wyk = wykonawca(s, atak, "karne"), gk = bramkarz(s, obr);
     sek.push({ x: X(86), y: los(40, 60), nosnik: nosnik(["NAP"]), zdarzenie: "faul" });
@@ -894,14 +898,15 @@ function krokMinutyWew(s: StanGry, m: MeczLive): boolean {
     // 2.1.22 (sesja 2): jedna ścieżka urazów z zagrajMecz (urazyMeczu.ts) — ta sama szansa na mecz (meczBaza × aura × boisko ×
     // szczebel × sztab medyczny) rozłożona na 90 minut, ten sam wybór poszkodowanego i ta sama szansa ciężkiego urazu
     if (z.naBoisku.length && minutaRegulaminowa(m.polowa, m.min) && szansa(szansaUrazuNaMinute(szansaUrazuDruzyny(s, z.klubId, mnoznikUrazowMeczu(s, m.dom.klubId, m.gosc.klubId, m.realizm?.pogoda?.gole ?? 1, m.realizm?.pogoda?.kontuzje ?? 1))))) {
-      const id = wybierzZ(s, z.naBoisku, (p) => wagaPoszkodowanego(s, p, m.dom.klubId))!.id, ciezka = szansa(szansaCiezkiegoUrazu(s.zawodnicy[id]));
-      const ur = losujUraz(s, s.zawodnicy[id], { ciezki: ciezka, murawa: s.kluby[m.dom.klubId]?.murawa }); // 2.1.21: murawa gospodarza jak w zagrajMecz
+      const id = wybierzZ(s, z.naBoisku, (p) => wagaPoszkodowanego(s, p, m.dom.klubId))!.id;
+      const ur = urazMeczowy(s, s.zawodnicy[id], z.klubId, s.kluby[m.dom.klubId]?.murawa); // 2.1.20: jedna funkcja z zagrajMecz (drobne 1–3 dni, ciężkość wg szczebla; murawa gospodarza)
       const tyg = Math.max(1, Math.ceil(ur.dni / 7)), opis = ur.typ;
       m.urazy.push({ min: minZap, klubId: z.klubId, id, tyg, dni: ur.dni, opis, ...czasMinuty(m.polowa, m.min) });
-      m.komentarz.unshift({ min: minTxt, typ: "uraz", strona: j ? "gosc" : "dom", tekst: `🚑 ${nz(s, id)} leży na murawie, wbiega masażysta — ${opis}.${moje ? " Trzeba zrobić zmianę!" : ""}` });
+      const gra = ur.dni <= 3; // 2.1.20: drobny uraz (1–3 dni) — dogrywa mecz po opatrzeniu (jak w zagrajMecz), pauza po meczu
+      m.komentarz.unshift({ min: minTxt, typ: "uraz", strona: j ? "gosc" : "dom", tekst: `🚑 ${nz(s, id)} leży na murawie, wbiega masażysta — ${opis}.${gra ? " Po opatrzeniu wraca do gry." : moje ? " Trzeba zrobić zmianę!" : ""}` });
       rzutPoUrazieLive(s, m, z, id, minZap, minTxt); // P1 (Przepis 8.2): uraz bez przewinienia → rzut sędziowski
       dolicz(m, DOLICZ.uraz);
-      if (!zmieniaGracz(s, m, z.klubId)) (m.zmianyAIPo ??= []).push({ sd: j ? "gosc" : "dom", id, min: m.min + 1 }); // zmiana po opatrzeniu (minutę później)
+      if (gra) { /* gra dalej */ } else if (!zmieniaGracz(s, m, z.klubId)) (m.zmianyAIPo ??= []).push({ sd: j ? "gosc" : "dom", id, min: m.min + 1 }); // zmiana po opatrzeniu (minutę później)
       else { const zz = s.zawodnicy[id]; if (zz) zz.kondycja = Math.min(zz.kondycja, 35); m.wazne = { typ: "uraz", strona: j ? "gosc" : "dom", id, tekst: `${nz(s, id)} kontuzjowany — zrób zmianę` }; }
     }
   }
@@ -1319,13 +1324,19 @@ function dajKartke(s: StanGry, m: MeczLive, z: ZespolLive, id: string, min: numb
   { const t = przekazanieOpaski(s, z, id, "czerwona", `${m.min}`); if (t) m.komentarz.unshift({ min: minTxt, typ: "info", strona, tekst: t }); }
   m.momentum += (strona === "dom" ? -1 : 1) * 0.25;
   m.wazne = { typ: "czerwona", strona, id, tekst: `Czerwona: ${nz(s, id)}` };
-  // IFAB Przepis 3: mecz nie może być kontynuowany, gdy drużyna ma mniej niż 7 zawodników — sędzia kończy mecz, Wydział Gier weryfikuje walkowerem
-  if (z.naBoisku.length < 7 && !m.koniec) {
-    if (strona === "dom") { m.gd = 0; m.gg = Math.max(3, m.gg); } else { m.gg = 0; m.gd = Math.max(3, m.gd); }
-    m.komentarz.unshift({ min: minTxt, typ: "info", tekst: `⛔ ${s.kluby[z.klubId].nazwa} ma na boisku mniej niż 7 zawodników — sędzia kończy zawody (Przepis 3). Wydział Gier zweryfikuje mecz jako walkower ${m.gd}:${m.gg}.` });
-    if (m.polowa > 2) m.polowa = 2;
-    m.min = 90 + (m.dolicz?.[1] ?? 0);
-  }
+  walkowerSiedmiu(s, m, z, minTxt);
+}
+/** IFAB Przepis 3: mecz nie może być kontynuowany, gdy drużyna ma mniej niż 7 zawodników (czerwone kartki, urazy bez wolnej zmiany)
+ *  — sędzia kończy mecz, Wydział Gier weryfikuje walkowerem 0:3 (wynik korzystniejszy dla rywala zostaje). B2 (2.1.21): ta sama
+ *  reguła co mecz symulowany (mecz.ts: zagrajMecz). */
+function walkowerSiedmiu(s: StanGry, m: MeczLive, z: ZespolLive, minTxt: string) {
+  if (z.naBoisku.length >= 7 || m.koniec || m.walkower7) return;
+  const strona = z === m.dom ? "dom" : "gosc";
+  if (strona === "dom") { m.gd = 0; m.gg = Math.max(3, m.gg); } else { m.gg = 0; m.gd = Math.max(3, m.gd); }
+  m.walkower7 = strona;
+  m.komentarz.unshift({ min: minTxt, typ: "info", tekst: `⛔ ${s.kluby[z.klubId].nazwa} ma na boisku mniej niż 7 zawodników — sędzia kończy zawody (Przepis 3). Wydział Gier zweryfikuje mecz jako walkower ${m.gd}:${m.gg}.` });
+  if (m.polowa > 2) m.polowa = 2;
+  m.min = 90 + (m.dolicz?.[1] ?? 0);
 }
 
 /** Kartka jako scena: przed kartką w akcji pojawia się faul (upadek rywala, gwizdek), o ile akcja nie skończyła się strzałem/golem. */
@@ -1436,7 +1447,7 @@ export function podpowiedzi(s: StanGry, m: MeczLive): string[] {
   const r = m.moja === "dom" ? m.gd - m.gg : m.gg - m.gd;
   for (const id of z.naBoisku) {
     const p = s.zawodnicy[id]; if (!p) continue;
-    if (m.urazy.some((u) => u.id === id)) out.push(`🚑 ${nz(s, id)} gra z urazem — zmień go.`);
+    if (m.urazy.some((u) => u.id === id && (u.dni ?? 99) > 3)) out.push(`🚑 ${nz(s, id)} gra z urazem — zmień go.`);
     else if (p.kondycja < 55) out.push(`🔋 ${nz(s, id)} opada z sił (${Math.round(p.kondycja)}%).`);
     if (z.zolte.includes(id) && m.min > 30) out.push(`🟨 ${nz(s, id)} „jedzie na kartce” — uważaj na drugą żółtą.`);
   }

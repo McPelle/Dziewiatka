@@ -4,6 +4,7 @@
 //  • kadry wojewódzkie ZPN: U-15 (Turniej Kadr Wojewódzkich PZPN) i amatorska reprezentacja regionu (eliminacje
 //    krajowe Pucharu Regionów UEFA, co dwa lata) — powołania zawodników z niższych lig,
 //  • Program „KLUB" Ministerstwa Sportu i Turystyki (granty dla małych klubów) oraz 1,5% podatku dla stowarzyszeń OPP.
+import { polowaLigi } from "./kalendarz";
 import { los, losInt, szansa, wybierz, zl } from "./losuj";
 import { dopKlubu, narzKlubu, zKlubem, imieINazwisko } from "./odmiana";
 import { zpnGracza } from "./zpn";
@@ -63,7 +64,7 @@ export function tydzienRegionu(s: StanGry, r: number, n: number): string[] {
   const k = moj(s);
   const m = mediaRegionu(s);
   const z = zpnGracza(s);
-  const pol = Math.ceil(n / 2);
+  const pol = polowaLigi(s, undefined, n);
   const regionalny = k.poziom >= 5;
 
   // 1) Telewizja regionalna: mecz następnej kolejki w telewizji regionalnej.
@@ -157,7 +158,7 @@ export const BRANZE_REGIONU: Record<string, string[]> = {
 export function realiaNizszychLig(s: StanGry, r: number, n: number): string[] {
   const out: string[] = [];
   const k = moj(s); if (!k) return out;
-  const z = zpnGracza(s); const pol = Math.ceil(n / 2);
+  const z = zpnGracza(s); const pol = polowaLigi(s, undefined, n);
   const kadra = kadraMoja(s);
   // 1) Start sezonu: badania lekarskie (orzeczenia) i ubezpieczenie NNW zawodników — wymóg zgłoszenia w Extranecie (amatorzy).
   if (r === 1 && k.poziom >= 4) {

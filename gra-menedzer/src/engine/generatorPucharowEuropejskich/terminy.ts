@@ -86,6 +86,13 @@ export const LOSOWANIA_2026: Partial<Record<Etap, string>> = {
   Q1: "2026-06-16", Q2M: "2026-06-17", Q2L: "2026-06-17", Q3M: "2026-07-20", Q3L: "2026-07-20", POM: "2026-08-03", POL: "2026-08-03",
   LP: "2026-08-27", KPO: "2027-01-29", R16: "2027-02-26", QF: "2027-02-26", SF: "2027-02-26",
 };
+/** [rozgrywki] Losowania LE i LK różne od LM (uefa.com, „2026/27 … teams, dates, draws, format, final”): faza ligowa LE i LK
+ *  28.08.2026 (LM 27.08), play-off fazy pucharowej LK 15.01.2027 (LM i LE 29.01). Pozostałe etapy — jak LOSOWANIA_2026. */
+export const LOSOWANIA_2026_ROZG: Record<Rozg, Partial<Record<Etap, string>>> = {
+  LM: LOSOWANIA_2026,
+  LE: { ...LOSOWANIA_2026, LP: "2026-08-28" },
+  LK: { ...LOSOWANIA_2026, LP: "2026-08-28", KPO: "2027-01-15" },
+};
 
 export interface Final { miasto: string; kraj: string; stadion: string; pojemnosc: number }
 /** Gospodarze finałów (ŹRÓDŁO: FINALY). Nazwy stadionów bez nazw sponsorów. Po 2029 r. — wybór z puli kandydatów (model). */

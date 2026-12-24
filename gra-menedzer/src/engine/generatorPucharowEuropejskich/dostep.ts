@@ -1,6 +1,8 @@
 // Lista dostępu UEFA (cykl 2024–27; gra przyjmuje ją też dla kolejnych sezonów, dopóki UEFA nie opublikuje listy 2027–30).
 // Miejsca federacji zależą od jej pozycji w rankingu krajowym (ranking z końca sezonu N-2 → sezon N; Annex D.2).
 // ŹRÓDŁA: zrodla.ts — DOSTEP_2627, DOSTEP_LE_2627, DOSTEP_LK_2627 (pozycje 1–55; Polska 15. w 2026/27, 12. w 2027/28), REG_LM art. 3–4.
+// [rozgrywki] Audyt 24.12.2026: REG_LM Annex A (lista dostępu 2026/27, decyzja Komitetu Wykonawczego UEFA z 20.05.2026) — Polska 15.:
+// mistrz LM Q2 (ścieżka mistrzów), wicemistrz LM Q2 (ligowa), zdobywca PP LE Q3 (główna), 3. i 4. miejsce LK Q2 (główna) — zgodne z funkcjami niżej.
 // ZASADY PRZESUNIĘĆ (art. 3.03–3.04 regulaminu LM i praktyka UEFA): zdobywca pucharu krajowego, który zakwalifikował się z ligi do LM,
 // oddaje swoje miejsce (pucharowe) kolejnej drużynie ligi; zdobywca pucharu z miejsca premiowanego LE/LK bierze miejsce pucharowe,
 // a jego miejsce ligowe przechodzi niżej. Obrońca tytułu LM/LE gra w fazie ligowej LM — jeśli awansował z ligi, wolne miejsce

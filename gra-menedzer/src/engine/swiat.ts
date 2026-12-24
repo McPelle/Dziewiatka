@@ -710,7 +710,7 @@ export function* nowaGraEtapami(trener: string, sciezka: Sciezka = SCIEZKA_DOMYS
   ustawZegarUrodzin(null); // nowy świat: wiek sezonowy aż do pierwszego dnia gry (engine/urodziny)
   const s: StanGry = {
     wersja: 1,
-    wersjaKalendarza: 2, // kalendarz.ts: migrujKalendarz — nowa gra od razu w aktualnym kalendarzu
+    wersjaKalendarza: 6, // kalendarz.ts: migrujKalendarz — nowa gra od razu w aktualnym kalendarzu (3: jesień EK 18 kolejek; 4: IV liga i klasy B MZPN do końca czerwca; 5: okna FIFA 2026–2030 z kalendarza FIFA; 6: 1. Liga jesień 18 kolejek)
     trener,
     sciezka: sciezka.nazwa,
     wymiana: [...wymianaSciezki(sciezka)], // kopia — reorganizacje/reforma zmieniają s.wymiana, nie dane ścieżki

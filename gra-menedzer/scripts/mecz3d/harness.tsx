@@ -34,10 +34,10 @@ if (hala) { const z = zrodloProbneFP(hala); (window as any).__mecz = { s };
     <MeczGrany3D s={s} hala={{ zrodlo: z, nazwy: ["Rekord Bielsko-Biała", "Piast Gliwice"], zawodnik: (id) => ({ numer: +id.slice(-1) + 1 }) }} dyscyplina={profilTestowy(hala)} noc={false} profil={(q.get("profil") as any) ?? undefined}
       tempo={+(q.get("tempo") ?? "1")} czasNaKlatke={() => (window as any).__klatka ?? 0.05} onGotowe={(u) => { (window as any).__rdzen = u; }} /></div>);
   return; }
-const liga = s.ligi[0];
+const liga = s.ligi[Math.max(0, +(q.get("poziom") ?? "1") - 1)]; // #poziom=4 — IV liga (murawa bez podgrzewania)
 const lech = Object.values(s.kluby).find((k: any) => k.nazwa === "Lech Poznań") as any;
 // mecz dwóch drużyn AI (składy z autoSkładu silnika); „mój klub” z innej ligi — jak w laboratorium
-const gosp = lech?.id ?? liga.kluby[0];
+const gosp = (liga === s.ligi[0] ? lech?.id : undefined) ?? liga.kluby[0];
 s.mojKlub = s.ligi[1].kluby[0];
 const para = liga.terminarz.flat().find(([d, g]: [string, string]) => d === gosp && g !== PAUZA) ?? liga.terminarz[0][0];
 const m = rozpocznijMeczNaZywo(s, para[0], para[1]);

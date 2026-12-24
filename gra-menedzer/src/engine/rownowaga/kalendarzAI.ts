@@ -14,6 +14,7 @@
 // Bez wiadomości i kosztów (tło). Decyzje gracza (rozmowy, konferencje, obozy, premie, wydarzenia) nadal dają przewagę.
 // Po (n33, 4 ziarna): przewaga efektywnej siły 1,37% → 0,27% (vs kadry o podobnej sile −0,19%), morale 86,2 vs 88,8 u AI,
 // gole lig w ±5% (scripts/lowca-bledow/README.md, łatka 1.10).
+import { polowaLigi } from "../kalendarz";
 import { dzienTygodnia, faza } from "../generatorOkresuPrzygotowawczego/fazy";
 import { iso, plusDni, zIso } from "../generatorOkresuPrzygotowawczego/los";
 import type { PlanAI } from "../generatorOkresuPrzygotowawczego/typy";
@@ -42,7 +43,7 @@ export function kalendarzTygodniaAI(s: StanGry, k: Klub): void {
   const m = moraleChemiiAI(s, k);
   if (m) for (const z of kadra) dodaj(z, m);
   const n = s.ligi[k.poziom - 1]?.terminarz.length ?? 0;
-  const pol = Math.ceil(n / 2);
+  const pol = polowaLigi(s, k.poziom, n);
   // opłatek (wydarzeniaKlubu.ts: ostatnia kolejka jesieni, +4 całej kadrze) — kolejka liczona od 0, jak w sezon.ts
   if (n && s.kolejka === pol - 1) for (const z of kadra) dodaj(z, 4);
 }
