@@ -21,6 +21,7 @@ import { przerwa as przerwaMeczu, type MeczLive } from "../../../engine/meczNaZy
 import { dnaTla } from "../../../engine/dna";
 import { nowyRezyserTrybun } from "../otoczenieMeczu/rezyserTrybun";
 import { podlaczDzwiek3D } from "../../dzwiek/most3d";
+import { scena3DNadaje } from "../zdarzenia3d";
 import { oflagujTrybuny } from "../otoczenieMeczu/flagiKibicow";
 import { krokOpraw, oprawyMeczu } from "../otoczenieMeczu/oprawyKibicow";
 import { pozycjeRac, stworzRace, type Race } from "../zasoby/race";
@@ -57,7 +58,7 @@ export function otoczenieNowejSceny(k: KontekstOtoczenia): OtoczenieSceny | null
   // Dźwięki reżysera trybun (kartki, koniec) nie idą osobno: te same reakcje daje scenariusz mostu (przestrzen/reakcje) — bez dublowania.
   // druga scena powtórki akcji nad meczem (sesja 4: KontekstOtoczenia.powtorkaAkcji) — bez dźwięku, inaczej dublowałaby mecz pod spodem;
   // gwizdki sędziego gra sama scena (gwizdek rdzenia) — ze scenariuszy reakcji bez gwizdków
-  const odpDzwiek = (k as { powtorkaAkcji?: boolean }).powtorkaAkcji ? () => {} : podlaczDzwiek3D({ derby, bezGwizdka: true });
+  const odpDzwiek = (k as { powtorkaAkcji?: boolean }).powtorkaAkcji ? () => {} : (() => { const od = podlaczDzwiek3D({ derby, bezGwizdka: true }); scena3DNadaje(true); return () => { od(); scena3DNadaje(false); }; })();
   try { (globalThis as { __otoczenieNowejSceny?: unknown }).__otoczenieNowejSceny = { stan: () => ({ ...ludzie.stan(), oprawy: oprawy.length, race: !!race, raceT, flagi: root.children.length, trybuny: rezTryb?.log.slice(-10) ?? null }), wymus: (typ: string) => typ === "rozgrzewka" ? ludzie.wymusRozgrzewke() : rezTryb?.wymus(typ) }; } catch { /* diagnostyka */ }
 
   return {
