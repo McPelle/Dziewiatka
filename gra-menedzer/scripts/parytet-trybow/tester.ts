@@ -9888,7 +9888,7 @@ async function sekcja290MeczeJuniorowWszedzieTeSame() {
   cicho(() => KZ.stworzKariereZawodnika(s, { imie: "Jan", nazwisko: "Juniorski", dataUr: `01.03.${s.sezon - 16}`, pozS: "SP", noga: "prawa", wzrost: 178, start: "akademiaU17", klubId: kl.klubId }));
   const zid = s.karieraZawodnika!.zawodnikId;
   const policz = (x: StanGry) => { const z = x.zawodnicy[zid]; const ms = (x.karieraZawodnika?.mecze ?? []).filter((m) => m.sezon === x.sezon && m.minuty > 0);
-    const jun = ms.filter((m) => m.druzyna !== "seniorzy" && !/puchar/i.test(m.rozgrywki)), sen = ms.filter((m) => m.druzyna === "seniorzy");
+    const jun = ms.filter((m) => m.druzyna !== "seniorzy"), sen = ms.filter((m) => m.druzyna === "seniorzy");
     const suma = (l: typeof ms, k: "gole" | "asysty") => l.reduce((a, m) => a + (m[k] ?? 0), 0);
     return { kat: z.jun?.kat ?? "—", kalJ: [jun.length, suma(jun, "gole"), suma(jun, "asysty")], prof: z.jun && z.jun.sezon === x.sezon ? [z.jun.m, z.jun.g, z.jun.a] : [0, 0, 0], kalS: sen.length, profS: SZ.bilansSezonu(x, z).mecze }; };
   let dni = 0; for (; dni < 220 && policz(s).kalJ[0] < 5; dni++) { ustawZiarno(2902 + dni); cicho(() => KZ.dalejDzienZawodnika(s)); }
@@ -9897,6 +9897,17 @@ async function sekcja290MeczeJuniorowWszedzieTeSame() {
   ok(a.kalJ[0] >= 5 && JSON.stringify(a.kalJ) === JSON.stringify(a.prof), `juniorzy: kalendarz = profil (mecze/gole/asysty ${a.kalJ.join("/")} = ${a.prof.join("/")})`);
   ok(a.kalS + a.kalJ[0] === a.profS, `profil „W sezonie” (łatka 2.1.9: seniorzy + juniorzy) = kalendarz razem: ${a.profS} = ${a.kalS} seniorzy + ${a.kalJ[0]} juniorzy (G23: dawniej profil 0)`);
   ok(JSON.stringify(a) === JSON.stringify(b), "po zapisie i wczytaniu te same liczby");
+  // cały sezon i przełom: historia kariery (z.junKariera) za poprzedni sezon = kalendarz tego sezonu; gole i asysty ≠ 0
+  const sez0 = s.sezon; for (let d2 = 0; d2 < 420 && s.sezon === sez0; d2++) { ustawZiarno(29100 + d2); cicho(() => KZ.dalejDzienZawodnika(s)); }
+  const z2 = s.zawodnicy[zid]; const ms0 = (s.karieraZawodnika?.mecze ?? []).filter((m) => m.sezon === sez0 && m.minuty > 0 && m.druzyna !== "seniorzy"); // liga i puchar juniorów (licznik z.jun liczy oba)
+  const kal0 = [ms0.length, ms0.reduce((x, m) => x + m.gole, 0), ms0.reduce((x, m) => x + m.asysty, 0)];
+  const hist = SZ.sezonyJuniorskie(z2, s.sezon).filter((j) => j.sezon === sez0); const h0 = [hist.reduce((x, j) => x + j.m, 0), hist.reduce((x, j) => x + j.g, 0), hist.reduce((x, j) => x + j.a, 0)]; // profil „Juniorzy … 2026/27” (sezonyJuniorskie)
+  const sam = (z2.junKariera ?? []).filter((j) => j.sezon === sez0).length; // przed G23 (2.1.25) profil czytał tylko z.junKariera — w przerwie letniej pusto
+  console.log(`   sezon ${sez0}: kalendarz juniorzy ${kal0.join("/")} (m/g/a), historia kariery ${h0.join("/")} (${hist.map((j) => j.kat).join("+")}; w archiwum silnika ${sam} wpisów), sezon gry teraz ${s.sezon}`);
+  ok(s.sezon > sez0 && kal0[0] >= 10 && JSON.stringify(kal0) === JSON.stringify(h0), `po przełomie sezonu: historia kariery = kalendarz (${h0.join("/")} = ${kal0.join("/")})`);
+  ok(kal0[1] + kal0[2] > 0, `przypadek z golami lub asystami (gole ${kal0[1]}, asysty ${kal0[2]}) — sprawdzenie nie tylko na zerach`);
+  const c = policz(cicho(() => Z.zapisZTekstu(JSON.stringify(s)))), d0 = policz(s);
+  ok(JSON.stringify(c) === JSON.stringify(d0), `nowy sezon po zapisie i wczytaniu: te same liczby (${d0.kat}, profil ${d0.prof.join("/")})`);
 }
 async function sekcja289TeksturaPilkiSzybciej() {
   console.log("\n289. 2.1.24 — tekstura piłki (Tabela, mecz 3D, postument): wzór liczony bez trygonometrii na piksel — te same indeksy barw");
