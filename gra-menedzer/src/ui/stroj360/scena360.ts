@@ -321,7 +321,7 @@ export class Widok360 {
     const w = renderer(); if (!w) { this.onGotowy?.(false); return; }
     this.aktywny = true; staty.aktywny = stos.length;
     this.scena.environment = w.env; this.scena.environmentIntensity = 0.5;
-    this.host.appendChild(w.r.domElement);
+    this.host.appendChild(w.r.domElement); this.pokazPlotno(this.gotowy);
     this.zdjecie.style.display = "none";
     this.dopasuj(); this.budz();
   }
@@ -454,7 +454,7 @@ export class Widok360 {
       if (!zPamieci) { tex.dispose(); texR.dispose(); }
       return false;
     }
-    const wynik = this.podmienPostac(post, k, tex, texR, kT, zPamieci, proba, t0, klB);
+    const wynik = await this.podmienPostac(post, k, tex, texR, kT, zPamieci, proba, t0, klB, et);
     if (wynik === true) { etap("pierwszaKlatka"); staty.etapy = et; }
     return wynik;
   }
@@ -473,7 +473,7 @@ export class Widok360 {
   }
   /** Wstawia nową postać w miejsce starej. Przy podglądzie na żywo (kreator) zwalnia tylko to, czego nowa postać nie używa:
    *  geometrie modelu są wspólne (bez ponownego wgrywania do GPU), tekstury stroju z pamięci zostają. */
-  private podmienPostac(post: Postac, k: Komplet3D, tex: THREE.Texture, texR: THREE.Texture, kT: string, zPamieci: boolean, proba: boolean, t0: number, klB: string): boolean | Promise<boolean> {
+  private async podmienPostac(post: Postac, k: Komplet3D, tex: THREE.Texture, texR: THREE.Texture, kT: string, zPamieci: boolean, proba: boolean, t0: number, klB: string, et: Record<string, number>): Promise<boolean> {
     const tr = TRYBY.get(post); tr?.ustaw("postac"); // widoczność poniżej zmieniana w trybie z zawodnikiem (zapamiętana przez TrybyPostaci)
     // decyzja gracza: sam strój, bez tła — bez plamy cienia kontaktowego pod stopami (stworzPostac dokłada ją dla scen)
     post.g.traverse((x) => { const m = x as THREE.Mesh; if (!m.isMesh) return; if (m.geometry instanceof THREE.CircleGeometry && !m.userData?.czesc) m.visible = false; else if (m.userData?.czesc) m.castShadow = !BEZ_CIENIA.has(m.userData.czesc as string); });
@@ -497,13 +497,60 @@ export class Widok360 {
     // kontrola pierwszej klatki: postać naprawdę narysowana (kontekst żywy, bryła skończona, piksele kryjące) — inaczej jedna
     // ponowna próba, potem zapas 2D (Stroj360: obrót przód/tył StrojSvg) zamiast pustej sceny (zgłoszenie 1.4, iPhone).
     // Podmiana na żywo (kreator) pomija odczyt pikseli — kontekst już sprawdzony, a odczyt kosztuje klatkę na telefonie.
-    if (pierwsza && !this.klatkaWidoczna()) {
-      if (!proba) return this.ustawKomplet(k, true);
-      this.gotowy = false; staty.gotowy = false; this.onGotowy?.(false); return false;
+    // 2.1.23: sprawdzenie PO PŁOCIE GPU — odczyt pikseli do bufora bez czekania w tym zadaniu (dotąd pokrycie() wstrzymywało
+    // wątek do końca pierwszej klatki, ~4 s na słabym GPU); do wyniku gracz widzi obraz zastępczy 2D, płótno 3D jest przezroczyste.
+    if (pierwsza) {
+      const ok = await this.klatkaWidocznaPoPlocie(et);
+      if (this.zniszczony || this.postac !== post) return false;
+      if (!ok) {
+        if (!proba) return this.ustawKomplet(k, true);
+        this.gotowy = false; staty.gotowy = false; this.onGotowy?.(false); return false;
+      }
     }
+    if (tr && tr.tryb !== this.trybCel) tr.ustaw(this.trybCel); // przełącznik kliknięty w czasie sprawdzania klatki
+    this.tryb = this.trybCel; this.pokazPlotno(true);
     staty.gotowy = true; staty.tryb = this.tryb; staty.msPodmiany = Math.round(performance.now() - t0); staty.podmiany = (staty.podmiany ?? 0) + 1; staty.zPamieci = zPamieci;
     this.onGotowy?.(true); this.budz(); this.planujRozgrzanie();
     return true;
+  }
+  /** Jak klatkaWidoczna, ale bez wstrzymania wątku: render, odczyt pikseli do bufora GPU (PIXEL_PACK_BUFFER, WebGL2), płot
+   *  (fenceSync) i sprawdzenie w kolejnych zadaniach, gdy GPU skończy klatkę. Etapy: klatkaJS (praca wątku: przygotowanie
+   *  i wysłanie klatki), klatkaGPU (oczekiwanie na GPU — na SwiftShaderze rasteryzacja na CPU). Bez WebGL2 — odczyt jak dawniej. */
+  private async klatkaWidocznaPoPlocie(et: Record<string, number>): Promise<boolean> {
+    if (!Number.isFinite(this.wysP) || !this.postac) return false;
+    const w = wspolny; if (!w || !this.aktywny) return true;
+    const r = w.r; let gl: WebGLRenderingContext | WebGL2RenderingContext;
+    try { gl = r.getContext(); if (gl.isContextLost()) return false; } catch { return false; }
+    if (typeof WebGL2RenderingContext === "undefined" || !(gl instanceof WebGL2RenderingContext)) return this.klatkaWidoczna();
+    if (r.domElement.width < 8 || r.domElement.height < 8) return true;
+    const g2 = gl; const tJ = performance.now();
+    this.rysuj(r);
+    const W = g2.drawingBufferWidth, H = g2.drawingBufferHeight;
+    let buf: WebGLBuffer | null = null, sync: WebGLSync | null = null;
+    try {
+      buf = g2.createBuffer(); g2.bindBuffer(g2.PIXEL_PACK_BUFFER, buf); g2.bufferData(g2.PIXEL_PACK_BUFFER, W * H * 4, g2.STREAM_READ);
+      g2.readPixels(0, 0, W, H, g2.RGBA, g2.UNSIGNED_BYTE, 0); g2.bindBuffer(g2.PIXEL_PACK_BUFFER, null);
+      sync = g2.fenceSync(g2.SYNC_GPU_COMMANDS_COMPLETE, 0); g2.flush();
+      et.klatkaJS = Math.round(performance.now() - tJ); const tG = performance.now();
+      // płot: stan sprawdzany w kolejnych zadaniach (w tym samym zadaniu WebGL go nie zmienia); limit — klatka i tak wysłana
+      while (sync && g2.getSyncParameter(sync, g2.SYNC_STATUS) !== g2.SIGNALED && performance.now() - tG < 15000) {
+        await new Promise((ok) => setTimeout(ok, 8));
+        if (g2.isContextLost()) return false;
+      }
+      et.klatkaGPU = Math.round(performance.now() - tG);
+      const px = new Uint8Array(W * H * 4);
+      g2.bindBuffer(g2.PIXEL_PACK_BUFFER, buf); g2.getBufferSubData(g2.PIXEL_PACK_BUFFER, 0, px); g2.bindBuffer(g2.PIXEL_PACK_BUFFER, null);
+      let n = 0; // siatka 48×64 jak pokrycie() (alfa > 8%)
+      for (let y = 0; y < 64; y++) { const row = Math.floor(((y + 0.5) * H) / 64) * W; for (let x = 0; x < 48; x++) if (px[(row + Math.floor(((x + 0.5) * W) / 48)) * 4 + 3] > 20) n++; }
+      const pk = n / (48 * 64); staty.pokrycie = pk;
+      return pk >= PROG_PUSTEGO * 0.5;
+    } catch { return true; } // pomiar niemożliwy — nie blokujemy
+    finally { try { if (sync) g2.deleteSync(sync); if (buf) g2.deleteBuffer(buf); } catch { /* nic */ } }
+  }
+  /** Płótno 3D: przezroczyste do sprawdzenia pierwszej klatki (pod nim obraz zastępczy 2D), potem płynne pojawienie się. */
+  private pokazPlotno(tak: boolean) {
+    const w = wspolny; if (!w || !this.aktywny) return;
+    Object.assign(w.r.domElement.style, { transition: "opacity 0.35s ease", opacity: tak ? "1" : "0" });
   }
   /** Czy bieżąca klatka pokazuje postać (render teraz + odczyt w tym samym zadaniu — bez preserveDrawingBuffer). Gdy podgląd
    *  nie trzyma kontekstu (okno nad nim) albo pomiar niemożliwy — true (nie da się sprawdzić, nie blokujemy). */
