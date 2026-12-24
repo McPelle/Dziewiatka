@@ -36,6 +36,9 @@ ok(plan.some((p) => /dolicz|minut/i.test(p.tekst) && p.min >= 45), "doliczony cz
 ok(plan.some((p) => /dziękuj|zapraszam|do zobaczenia|bezpieczn|powrot/i.test(p.tekst)), "koniec: zbiórka i pożegnanie");
 const dup = plan.filter((p, i) => plan.findIndex((q) => q.tekst === p.tekst && q.min === p.min) !== i);
 ok(dup.length === 0, `bez powtórzeń tej samej kwestii (${dup.length})`);
+{ const m2 = rozpocznijMeczNaZywo(s, s.mojKlub, gosc), spk2 = stanSpikeraZawodow(s, m2);
+  const pow = krokSpikeraZawodow(s, m2, spk2, { widzowie: 5000, bezPowitania: true }); krokMinuty(s, m2);
+  ok(pow.length === 0 && krokSpikeraZawodow(s, m2, spk2, { widzowie: 5000, bezPowitania: true }).every((p) => p.po !== 1500), "bezPowitania: powitanie mówi przedmecz (sesja 3), tu nic — bez dwóch powitań"); }
 const w = mecz(60);
 ok(!w.plan.some((p) => p.min < 60), "wczytanie w 60. min: nic z tego, co już minęło");
 ok(!w.plan.some((p) => /przerw/i.test(p.tekst) && p.min < 60), "wczytanie: bez drugiej zapowiedzi przerwy");
