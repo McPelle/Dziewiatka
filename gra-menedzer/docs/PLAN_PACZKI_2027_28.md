@@ -86,3 +86,22 @@ Zostają luki:
   (`src/engine/ligaJuniorow.ts`: poziom ≤ 2 → „Centralna Liga Juniorów”, ≤ 4 → makroregionalna). Skład grup 2026/27 publikuje PZPN
   (pzpn.pl / Łączy Nas Piłka) — pzpn.pl 403, Łączy Nas Piłka wymaga JavaScriptu (niedostępne legalnie dla naszego klienta).
   Luka źródłowa i luka modelu (do decyzji: czy CLJ ma mieć prawdziwy skład z paczki danych).
+
+## 7. Trenerzy Ekstraklasy, I i II ligi — stan 24.12.2026 (zadanie 1)
+
+Źródła tylko oficjalne: strony klubów (2liga.pl i pzpn.pl niedostępne: reset / 503 / 403). Ekstraklasa i I liga sprawdzone 23.12
+(ekstraklasa.org, 1liga.org — paczka 1, `luki`). Wynik: **54 kluby, 0 potwierdzonych zmian → paczka bez zmian (stare kariery bez zmian).**
+
+| Szczebel | sprawdzone | zgodne z grą | niepewne | bez źródła |
+|---|---|---|---|---|
+| Ekstraklasa | 18 | 18 | 0 | 0 |
+| I liga | 18 | 18 | 0 | 0 |
+| II liga | 18 | 16 | 1 | 1 |
+
+Rozbieżności / niepewne (II liga):
+* **Stal Stalowa Wola** — gra: Mariusz Arczewski = strona klubu „Kadra sezon 2026/2027 jesień” (https://stal1938.pl/sezon-2026-2027-jesien/);
+  komunikat klubu z 17.07.2026 ogłaszał Jarosława Skrobacza (https://stal1938.pl/aktualnosci/jaroslaw-skrobacz-trenerem-stali/);
+  komunikatu o Arczewskim brak. Nowsza strona kadry = gra → bez zmiany, do potwierdzenia przy paczce 2.
+* **Avia Świdnik** — strona klubu z weryfikacją antybotową (pominięta) → bez źródła, gra bez zmian.
+* Znicz Pruszków, Świt Szczecin — potwierdzone tylko przez opis strony klubu w indeksie wyszukiwarki (strony 403 / brak odpowiedzi
+  bezpośrednio) — zgodne z grą, słabsze potwierdzenie.
