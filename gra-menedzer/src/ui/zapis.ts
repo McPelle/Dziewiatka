@@ -405,6 +405,8 @@ export async function zapiszSlot(s: StanGry, opcje: { nowy?: boolean; id?: strin
  *  przy starcie kariery (App.tsx: nowa gra, wyzwanie, kreator zawodnika), przed pierwszym zapisem. */
 export function przygotujNowaGre(s: StanGry): StanGry {
   s.naprawaB1 = 1; // nowy świat ma aktualne kariery realne (B1) — sprawdzanie każdego prawdziwego zawodnika zbędne
+  s.migracjaMarek = 1; // nowy świat nie ma dawnych nazw marek
+  s.biografieZDnia = 1; // biografie nowych osób nadaje pierwszy dzień gry (dzien.ts), jak bez przerwy — przy starcie 0,6 s mniej na SE2
   return przygotuj(s, { nowaGra: true }); // bez czyszczenia pamięci modułów: zbudowana razem z tym światem (czyszczenie kazało UI liczyć od nowa m.in. stroje — kilka sekund na słabym telefonie)
 }
 
@@ -467,7 +469,7 @@ function przygotuj(s: StanGry, o: { nowaGra?: boolean } = {}): StanGry {
   krok("dna", () => { zapewnijDna(s as any); }); krok("historiaOsob", () => { zarejestrujHistorieSwiata(s); }); krok("kreatory112", () => { migrujNapisy(s); zarejestrujMenedzera(s); }); // łatka 1.12: napisy na koszulkach (stare zapisy), wygląd i strój trenera z kreatora menedżera // 2.0.0: wygląd z edytora, stres trenera, ślady urazów → wspólny generator starzenia // każda osoba z unikalnym „DNA wyglądu” (twarz, mimika, postura, chód) // stare zapisy: wyrównaj kontrakty do szczebla klubu (np. amatorzy w IV/III lidze)
   krok("budowa", () => { if (s.budowaWersja == null) zapewnijBudowe(s); }); // wzrost i waga każdej osoby (pierwsza migracja); osoby z ostatniego dnia przed zapisem (zawodnicy, trenerzy, sztaby) — jak w grze bez przerwy: następny dzień (dzien.ts, umiejętności → budowa)
   krok("talenty", () => { if (!s.talenty) zapewnijTalenty(s); }); // tylko pierwsza migracja (gra bez przerwy nie dopisuje kotwic juniorom spoza naboru — wczytanie też nie) // generatorTalentow: juniorzy akademii ze starych zapisów dostają profil i pochodzenie (bez zmian statystyk)
-  krok("biografie", () => { if (!Object.values(s.zawodnicy ?? {}).some((z) => z?.bio)) zapewnijBiografie(s); }); // pierwsza migracja; nowi z ostatniego dnia — następny dzień (dzien.ts), jak bez przerwy // generatorKarier: biografie zawodników (stare zapisy)
+  krok("biografie", () => { if (!s.biografieZDnia && !Object.values(s.zawodnicy ?? {}).some((z) => z?.bio)) zapewnijBiografie(s); }); // pierwsza migracja; nowi z ostatniego dnia — następny dzień (dzien.ts), jak bez przerwy // generatorKarier: biografie zawodników (stare zapisy)
   krok("kariery regionalne", () => { if (!s.karieryRegionalne) { uregulujKarieryFikcyjne(s); s.karieryRegionalne = 1; } }); // raz na zapis (sesja 2): każde wczytanie przepisywało historię — klub, który wypadł z gry (np. na przełomie), stawał się „fikcyjny” i dostawał zamiennik; gra bez przerwy reguluje tylko nowych zawodników (biografie) // generatorKarier: fikcyjne kluby spoza regionu → prawdziwe kluby z regionu
   krok("kronika świata", () => { zapewnijKronikeSwiata(s); });
   krok("rynek", () => { migrujRynek(s); }); // generatorRynku: stan rynku (licytacje, plotki, bonusy) + wymyśleni agenci zamiast prawdziwych // generator świata: ziarno historii klubów + kronika (stare zapisy)
