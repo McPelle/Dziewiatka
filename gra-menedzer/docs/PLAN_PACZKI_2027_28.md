@@ -259,6 +259,29 @@ sekcja 86 po scaleniu z urazami: rzecznik policji = prezes klubu gracza po prze�
   (klucz zostaje w herbach/barwach/stadionach/archiwum/zapisach; ekran, tabele, komentarz i oprawa TV biorą alias). Pierwsze wpisy:
   Tłuchovia → Tłuchowia (KPZPN).
 * **Podlaskie, „Dąb Dąbrowa Białostocka”:** LUKA — klub jest na liście PodZPN, nie ma go w grze, a lista PodZPN jest niepełna (11/16
-  potwierdzonych), więc nie wiadomo, który klub zastępuje. Bez zmian w danych.
+  potwierdzonych), więc nie wiadomo, który klub zastępuje. Bez zmian w danych. **Zamknięte 24.12 — Dąb to Klasa A gr. 2, patrz niżej.**
 * **BRAK źródła (403 / antybot, bez obchodzenia):** dolnośląskie, lubelskie, lubuskie, małopolskie, podkarpackie, świętokrzyskie —
   składy IV ligi 2026/27 niezweryfikowane; dane gry bez zmian.
+* **Łódź / Dąb — sprawdzenie 24.12** (agent, tylko strony ZPN; dane gry bez zmian):
+  * **Łódź, klasa okręgowa gr. 1 (Łódź):** 16. drużyna USTALONA — **GLKS Andrespolia (Wiśniowa Góra)**. Źródła oficjalne ŁZPN (200):
+    komunikat „Klasy okręgowe: Podział na grupy” z 01.07.2026 https://lzpn.org/aktualno%C5%9Bci/klasy-okr%C4%99gowe-podzia%C5%82-na-grupy/
+    i skan https://lzpn.org/documents/1922/Klasy_Okr%C4%99gowe_na_sezon_2026-2027_Grupa_1_i_3.pdf — gr. 1: 15 drużyn z gry + „GLKS
+    Andrespolia” (to inny klub niż „SAP Andrespolia Wiśniowa Góra” z gr. 4 / Skierniewice, który gra ma). Mimo to **bez dopisania**:
+    rundę jesienną gr. 1 rozegrało 15 drużyn (każda po 14 meczów — tabela regiowyniki.pl, źródło danych gry, nieoficjalne), więc
+    GLKS Andrespolia najpewniej wycofała się po 01.07 — oficjalnego komunikatu o wycofaniu nie znalazłem (analogiczny jest tylko dla
+    gr. 3: „Zawisza Pajęczno za MLKS Konopnica”, 06.07.2026, https://lzpn.org/aktualno%C5%9Bci/zawisza-paj%C4%99czno-za-mlks-konopnica/).
+    Dopisanie klubu, który nie gra, rozjechałoby terminarz z rzeczywistością; 15 w grze = stan faktyczny. **Luka (zawężona):** brak
+    komunikatu ŁZPN o wycofaniu GLKS Andrespolia. Sprawdzone też (200): aneks nr 1 https://storage.sbmsvc.com/lodzki-zpn/documents/Aneks_nr_1_do_RR_26_27.pdf
+    (tylko „po 16 zespołów”, bez listy), aneks nr 3 (Łódź) …/Aneks_nr_3_do_RR_26_27_%C5%81%C3%B3d%C5%BA.pdf (wyłącznie młodzież),
+    https://lzpn.org/terminarze-i-tabele/ (tabela ładowana z bazy PZPN: „brak możliwości pobrania danych”), https://lzpn.org/tags/?tags=Komunikat.
+    Uwaga: lzpn.pl to Lubelski ZPN, Łódzki ZPN = lzpn.org.
+  * **Podlaskie, „Dąb Dąbrowa Białostocka”:** luka ZAMKNIĘTA — fałszywy alarm. Dąb nie jest w IV lidze: komunikat WGiE PodZPN z 08.07.2026
+    „A klasa – podział na grupy w sezonie 2026-27” (https://podlaskizpn.org/index.php/2026/07/08/a-klasa-podzial-na-grupy-w-sezonie-2026-27/,
+    PDF https://podlaskizpn.org/wp-content/uploads/2026/07/KOMUNIKAT-WGiE-Podzial-grup-w-Klasie-A.pdf) — „LKS Dąb Dąbrowa Białostocka”
+    w **Klasie A gr. 2**; gra ma go w `POD_A_2` (src/data/podlaskie.ts). Wcześniejsza „lista PodZPN” to najpewniej komunikat PP z 08.07.2026
+    (https://podlaskizpn.org/index.php/2026/07/08/komunikat-wydzialu-gier-i-ewidencji-7/), gdzie Dąb figuruje w sekcji KLASA A.
+    Przy okazji Klasa A wg PodZPN 14/14/12: gr. 2 i gr. 3 zgodne z grą; gr. 1 — w grze 13, brak **KS Verta Suwałki** (jest
+    w komunikacie z 08.07 i w kalendarzu „14 zespołów”); niesprawdzone, czy się wycofał — nowa luka, dane bez zmian. IV liga podlaska: kalendarz PodZPN potwierdza 16 zespołów
+    (https://podlaskizpn.org/wp-content/uploads/2026/07/Kalendarz-rozgrywek-seniorskich-runda-jesienna-2026-27.pdf), imiennej obsady
+    PodZPN nie publikuje ani w kalendarzu, ani w regulaminie (…/Regulamin-Rozgrywek-26-27-zatwierdzony.pdf) — IV liga w grze (16) bez zmian.
+    podlaskizpn.pl nie rozwiązuje się (DNS); oficjalna domena to podlaskizpn.org (200 przez curl; WebFetch trafia na stronę weryfikacji).
