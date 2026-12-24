@@ -119,3 +119,21 @@ Gałęzie `claude/sesja*-baza` i `*-latka2118` to punkty wyjścia i wcześniejsz
 
 - 1bbf2bfc7: audyt rozgrywek FP 2026–2028 ✓. Regulaminy I i II ligi futsalu oraz plaży na 2026/27 nie są opublikowane, w grze zostają ostatnie (luka danych).
 - 94104c203: licencja hali w panelu. Wybór hali czeka na dane hal z OSM (sesja 7, luka).
+
+### Sesja 7 (`claude/sesja7-oprawa`): pełna lista zadań
+
+| Zadanie | Status | Commit | Testy |
+|---|---|---|---|
+| Oprawa TV #74 (2D i most 3D, kadry, hala/plaża) | gotowe, część 3D do przejęcia | 807952951, fbc1e2c7a, 59bfdea31 | oprawa 1029/1029 |
+| #75 stadion 3D, murawa, śnieg, tablica | wstrzymane, do przejęcia | 0f0d3e285, cbccb7585, b462d2204 | zrzuty KONTROLA |
+| #78 aktualizacja świata, e2e | gotowe, w toku (Claude) | 574600b3b, 6ad978407 | e2e 13/13, parytet 215 ✓ |
+| Unikalność osób | gotowe | d44d1f6cc, 49127b3b1 | imiennicy10 0/0, latka167 54/54, latka19 61/61 |
+| Akustyka hali, plaży i obiektu FP | gotowe, do przejęcia | 11551b8b2, 12d7940ca, ff0230731, 46104c2a5 | tester dźwięku OK |
+| Muzyka, 50 utworów | gotowe, do przejęcia | 6588d992b | — |
+| Głosy: unikalność, zwiad TTS | gotowe, do przejęcia | 415afe6fe, a8d3a5a90 | unikalnosc10 ✓ |
+| Spiker przez nagłośnienie | gotowe, do przejęcia | 177ea8d8d | spiker_obiekty ✓ |
+| Dialogi | gotowe, do przejęcia | 9b33e0378 | parytet 17/18, latka201 ✓ |
+| Plan paczek 2027/28 i luki | gotowe (Claude) | fc1279990 (`docs/PLAN_PACZKI_2027_28.md`) | — |
+| Hale OSM dla futsalu | luka: Overpass niedostępny | — | — |
+
+Wstrzymane kolejki: `docs/KOLEJKA_SESJA7.md` (0cb015f38).
