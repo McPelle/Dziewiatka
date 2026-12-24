@@ -12,7 +12,7 @@ import {
   MeshStandardNodeMaterial, MeshPhysicalNodeMaterial, MeshLambertNodeMaterial, MeshBasicNodeMaterial, MeshPhongNodeMaterial,
   Fn, If, select, uniform, uniformArray, varying, float, int, vec2, vec3, vec4, mix, add, sub, mul, div, smoothstep, abs, length, clamp, pow,
   max, min, exp, step, sin, cos, dot, fract, degrees, radians, atan2, sign, floor, asin, acos, normalize, texture, attribute, frontFacing,
-  positionGeometry, normalGeometry, positionLocal, normalLocal, materialColor, materialRoughness, mod, fwidth, normalView, positionViewDirection, uv, normalMap,
+  positionGeometry, normalGeometry, positionLocal, normalLocal, positionView, dFdx, dFdy, cross, materialColor, materialRoughness, mod, fwidth, normalView, positionViewDirection, uv, normalMap,
   PhysicalLightingModel, BRDF_Lambert, BRDF_GGX, transformedNormalView, diffuseColor, specularColor, roughness as roughnessW,
 } from "three/webgpu";
 import { daneTSL } from "./zgodnosc";
@@ -483,6 +483,17 @@ function twarz(dane: unknown, m: THREE.Material): THREE.Material {
       .add(exp(pow(ax.div(0.015), 2.0).negate().sub(pow(p.y.add(0.0775).div(0.0045), 2.0))).mul(2.0)) // 2.1.20: połysk środka dolnej wargi
       .mul(smoothstep(-0.01, 0.02, p.z)), 0.0, 1.0); });
   if (maSzorstkosc(n)) n.roughnessNode = FnL(() => zPolysk(materialRoughness).mul(sub(1.0, strefaT().mul(0.45).mul(uOczy3d))).mul(sub(1.0, uSkM.mul(0.45))))();
+  // 2.1.20 (pkt 44): pory (~1 mm) i ziarno skóry (~3 mm) 4K w zbliżeniu — lustro GLSL (normal_fragment_maps): zaburzenie normalnej
+  // z szumu wysokości przez pochodne ekranowe, wygaszone poniżej piksela, bez warg
+  n.normalNode = FnL(() => {
+    const p = vec3(vTw); const ppP: W = p.mul(900.0), pgP: W = p.mul(vec3(300.0, 380.0, 300.0));
+    const stP: W = add(0.55, strefaT().mul(0.45)).mul(sub(1.0, exp(pow(abs(p.x).div(0.03), 2.0).negate().sub(pow(p.y.add(0.075).div(0.014), 2.0)))));
+    const hP: W = szumT(ppP).mul(0.6).add(szumT(ppP.mul(2.3).add(7.1)).mul(0.4)).mul(0.00012).mul(sub(1.0, smoothstep(0.35, 0.9, length(fwidth(ppP)))))
+      .add(szumT(pgP.add(3.7)).mul(0.0003).mul(sub(1.0, smoothstep(0.6, 1.4, length(fwidth(pgP)))))).mul(stP).mul(uOczy3d).mul(step(0.5, uZSkora.x));
+    const N: W = normalView, vSx: W = dFdx(positionView), vSy: W = dFdy(positionView);
+    const R1: W = cross(vSy, N), R2: W = cross(N, vSx), fDet: W = dot(vSx, R1);
+    return normalize(abs(fDet).mul(N).sub(sign(fDet).mul(R1.mul(dFdx(hP)).add(R2.mul(dFdy(hP))))));
+  })();
   return n;
 }
 
