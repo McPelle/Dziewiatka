@@ -1135,3 +1135,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** Scena 3D (ChatGPT/sesja 4) musi odczytać naBoisku i lotny z minuty, żeby je pokazać.
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## Zgodność zapisów 2.1.18 z pracami FP 2.1.20 + kadry turniejów spoza piramidy (2.1.20, KONTROLA 148)
+- **Zrobione:** scripts/zgodnosc-zapisow (--ref 188738b48 — źródła 2.1.18): III liga po 120 dniach i IV liga na koniec sezonu, wczytanie + 365 dni: 0 błędów, 0 ostrzeżeń. Kontrola FP na tych zapisach przed i po roku: widok, kadry lig, budżet, minuta z asystentem — 0 wyjątków, bez undefined/NaN, duplikaty 0; puste kadry 12–29 → 0 (poprawka: turnieje spoza piramidy i ZPN bez województwa).
+- **Źródło:** —
+- **Model gry:** —
+- **Ryzyka:** Uwaga koordynatora sprzed: IV liga — „meczów ligowych +0” po przejściu sezonu (narzędzie, obszar 11 × 11 — przekazane sesji 4).
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule

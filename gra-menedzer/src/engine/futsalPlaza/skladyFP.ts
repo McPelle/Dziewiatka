@@ -36,7 +36,12 @@ export function kadryLigiFP(s: StanGry, L: LigaFP): string[][] {
   const osoby = Object.entries(odczytFP(s)?.osoby ?? {}) as [string, { udzial?: Partial<Record<Dyscyplina, { druzyna?: string }>> }][];
   const wojMiasta = new Map<string, string | undefined>(); for (const k of Object.values(s.kluby)) if (k.miasto && !wojMiasta.has(k.miasto)) wojMiasta.set(k.miasto, k.woj);
   const doroslyZ = (k: { zawodnicy: string[] }) => k.zawodnicy.filter((id) => { const z = s.zawodnicy[id]; return z && (z.wiek ?? 0) >= 18 && !uzyte.has(id); });
-  const mojaPref = `${L.kod}|${normWoj(L.key.split("|")[2] ?? "")}`; const zajeci = new Set(osoby.filter(([, o]) => !!o.udzial?.[d]?.druzyna && !L.druzyny.some((x) => x.nazwa === o.udzial![d]!.druzyna)).map(([id]) => id));
+  const mojaPref = `${L.kod}|${normWoj(L.key.split("|")[2] ?? "")}`;
+  // ligi piramidy — pula z ligi preferowanej; turnieje spoza piramidy (amatorskie, letnie) — jak dawniej, bez podziału; III liga ZPN bez
+  // województwa (klucz „PL”, starsze zapisy) — każdy zawodnik z ligą preferowaną w III lidze ZPN
+  const wSchemacie = ["fEkstra", "fI", "fII", "fZPN", "pEkstra", "pI"].includes(L.kod), zpnPL = L.kod === "fZPN" && mojaPref === `fZPN|${normWoj("PL")}`;
+  const pasuje = (id: string) => { if (!wSchemacie) return true; const p = ligaPreferowana(s, id, d); return p === mojaPref || (zpnPL && !!p?.startsWith("fZPN|")); };
+  const zajeci = new Set(osoby.filter(([, o]) => !!o.udzial?.[d]?.druzyna && !L.druzyny.some((x) => x.nazwa === o.udzial![d]!.druzyna)).map(([id]) => id));
   const kk = `${L.kod}|${L.key.split("|")[2] ?? ""}`; // klucz kolejności bez sezonu: ci sami zawodnicy zostają w drużynie, dopóki są w puli (przedłużenia)
   const out = L.druzyny.map((dr, i) => {
     const kadra: string[] = []; const numery = new Set<number>();
@@ -45,7 +50,7 @@ export function kadryLigiFP(s: StanGry, L: LigaFP): string[][] {
     const woj = wojMiasta.get(dr.miasto);
     for (const krok of [(k: { miasto: string }) => k.miasto === dr.miasto, (k: { woj?: string }) => !!woj && k.woj === woj, () => true]) {
       if (kadra.length >= KADRA_FP) break;
-      const kand = Object.values(s.kluby).filter((k) => krok(k as never)).flatMap(doroslyZ).filter((id) => !zajeci.has(id) && ligaPreferowana(s, id, d) === mojaPref)
+      const kand = Object.values(s.kluby).filter((k) => krok(k as never)).flatMap(doroslyZ).filter((id) => !zajeci.has(id) && pasuje(id))
         .sort((a, b) => h32(`${kk}|${dr.nazwa}|${a}`) - h32(`${kk}|${dr.nazwa}|${b}`));
       const br = kand.find((id) => s.zawodnicy[id].poz === "BR"); if (br && !kadra.some((x) => s.zawodnicy[x].poz === "BR")) dodaj(br);
       for (const id of kand) { if (kadra.length >= KADRA_FP) break; if (s.zawodnicy[id].poz !== "BR") dodaj(id); }

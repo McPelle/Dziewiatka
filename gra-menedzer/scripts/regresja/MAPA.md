@@ -955,6 +955,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 145 | MMP U-19 i U-17 w futsalu: drużyny akademii klubów z sekcją futsalu (nazwa „<klub> Futsal U-19”) w eliminacjach swojego ZPN; siła z prawdziwych juniorów albo z ligi juniorów 11 × 11 (silaJun) [łańcuch: mlodziez.edycjaMMP → druzynyAkademii → ligaJuniorow.silaJun / akademia.nazwaSekcjiJuniorow] | `parytet-trybow (100)` [łańcuch] |
 | 146 | Kadry FP: każdy pełnoletni zawodnik klubu 11 × 11 ma jedną ligę preferowaną w dyscyplinie (szczebel i województwo klubu; kluby centralne — hasz), kolejność bez sezonu (ci sami zawodnicy zostają — przedłużenia), uzupełnienie z puli III ligi ZPN grupy i bramkarz zawsze [łańcuch: skladyFP.kadryLigiFP → ligaPreferowana] | `parytet-trybow (100)` [łańcuch] |
 | 147 | Mecz hali i plaży: asystent AUTO (asystentFP) — bramkarz + 4 najlepszych z pola wg oceny halowej/plażowej, zmiany hokejowe blokami (cykl 7 min), lotny bramkarz przy stracie 1–2 goli w ostatnich 5 min (futsal); minuta sceny podaje naBoisku i lotny [łańcuch: skladyFP.skladMeczowyFP → piatkaAuto; minutaFP → naBoiskuAuto, lotnyAuto] | `parytet-trybow (100)` [łańcuch] |
+| 148 | Kadry FP: turnieje spoza piramidy (amatorskie, letnie) — pula bez podziału jak dawniej; III liga ZPN bez województwa (starsze zapisy) — zawodnicy z ligą preferowaną III ligi ZPN [łańcuch: skladyFP.kadryLigiFP → pasuje] | `parytet-trybow (100)` [łańcuch] |
 
 ## 2.1.18
 
