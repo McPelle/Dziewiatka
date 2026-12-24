@@ -154,3 +154,7 @@ pozycja z listy braków, która już działa = ✗ „zdejmij z listy”. Stan 2
 - **26.12:** 3–4 ujęcia powtórki (zestawUjec), linia spalonego, IK stóp (mecz3d/ruch/{ik,dopasowanie}.ts — podłączyć albo zapisać powód), szeroki plan TV i kadr transmisji vs N1/N4/N5, tunel i szpaler (S3).
 - **2.2.0:** zmiana i czerwona kartka z zejściem zamiast znikania, kontuzja w 3D (z opatrunkiem), karne w 3D (seria), celowanie przy wolnym i karnym, powtórki spalonego / pudła / faulu, prędkość strzału, zejście na przerwę, reakcje po meczu, cieszynki zawodnika, emocje i zbliżenia twarzy przy kartkach, rękawy z naszywką, zasłony UEFA, stan stroju, zużycie murawy, charakter bramkarza, okazje meczu na strojach, debiut LM.
 - **2.3.0:** strzał i podanie naprawdę kopią piłkę (propozycja wyżej).
+
+### Odłożone do odbioru sceny wzorcowej 26.12 (zasada „jedna scena do końca”) — z wersją
+- **2.1.26 (S3, hala i plaża):** hak `HalaSceny.aiSedziow` w mostFP i MeczGrany3D (`aiSedziow: HALA.h.aiSedziow ?? aiSedziowFP(…)` — sędziowie S6 hali z obsadą); rezerwowi i sztab na ławkach hali i plaży przez hak otoczenia (ścieżka hali z profil.szczegoly.lawki i strefyZmian, z S7); reżyser trybun w hali; sędziowie przy stoliku siedzą (ruch rdzenia).
+- **2.1.25 (S7):** biały nalot śniegu tylko na płytach bez podgrzewania, z maską w zdzbla3d.
