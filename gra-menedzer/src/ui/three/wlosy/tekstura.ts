@@ -33,9 +33,24 @@ export function atlasWlosow(skala = 1): HTMLCanvasElement | null {
   for (let kol = 0; kol < KOLUMNY; kol++) {
     const x0 = kol * W;
     if (S > 1 && kol <= 3) { // 4K: podkład kosmyka — miękka masa włosów pod nitkami (środek karty, zanika ku brzegom i końcówce)
-      for (let y = 0; y < H; y += 2) { const t = y / H, a = 0.42 * (t < 0.72 ? 1 : 1 - (t - 0.72) / 0.28);
-        const gr = g.createLinearGradient(x0, 0, x0 + W, 0); gr.addColorStop(0, "rgba(150,150,150,0)"); gr.addColorStop(0.28, `rgba(150,150,150,${a.toFixed(3)})`); gr.addColorStop(0.72, `rgba(150,150,150,${a.toFixed(3)})`); gr.addColorStop(1, "rgba(150,150,150,0)");
-        g.fillStyle = gr; g.fillRect(x0, y, W, 2); }
+      // sesja 5 (24.12, B2): podkład z pasm, nie z prostokąta — każda kolumna pikseli ma własną długość (koniec w szpic, nierówno)
+      // i jasność; dawniej równy prostokąt alfy 0,42 przy progu 0,3 dawał twardą „płytkę” z płaskim, poziomym końcem
+      const im = g.createImageData(Math.ceil(W), H), nx = Math.ceil(W); let n0 = r(), n1 = r();
+      for (let x = 0; x < nx; x++) {
+        if (x % 3 === 0) { n0 = n1; n1 = r(); } const n = n0 + (n1 - n0) * (x % 3) / 3, xc = Math.abs((x + 0.5) / nx - 0.5) * 2; // 0 środek … 1 brzeg
+        const koniec = 0.62 + 0.3 * n - 0.32 * xc * xc; // brzegi kończą się wcześniej — szpic
+        for (let y = 0; y < H; y++) { const t = y / H, prof = Math.max(0, 1 - Math.pow(xc / 0.78, 2.2)), zan = t < koniec - 0.12 ? 1 : Math.max(0, (koniec - t) / 0.12);
+          const al = 0.5 * prof * zan * (0.75 + 0.25 * n); if (al <= 0) continue; const k = (y * nx + x) * 4; im.data[k] = im.data[k + 1] = im.data[k + 2] = Math.round(140 + 30 * n); im.data[k + 3] = Math.round(al * 255); }
+      }
+      g.putImageData(im, Math.round(x0), 0);
+    }
+    if (S > 1 && kol === 5) { // 4K: dred jako sznur (tuba w zbliżeniu, karty na krzyż dalej): pełny rdzeń, skośne zwoje, puszek na brzegu, koniec zaokrąglony
+      const im = g.createImageData(Math.ceil(W), H), nx = Math.ceil(W);
+      for (let y = 0; y < H; y++) for (let x = 0; x < nx; x++) { const t = y / H, xu = (x + 0.5) / nx, xc = Math.abs(xu - 0.5) * 2;
+        const kon = t < 0.92 ? 1 : Math.max(0, 1 - (t - 0.92) / 0.08), szer = 0.9 * Math.sqrt(kon);
+        const zw = 0.5 + 0.5 * Math.sin((xu * 2.2 + t * 38) * 6.283), al = xc < szer ? 1 : Math.max(0, 1 - (xc - szer) / 0.08) * (r() < 0.5 ? 1 : 0);
+        if (al <= 0) continue; const k = (y * nx + x) * 4; im.data[k] = im.data[k + 1] = im.data[k + 2] = Math.round(115 + 70 * zw * zw + r() * 30); im.data[k + 3] = Math.round(al * 255); }
+      g.putImageData(im, Math.round(x0), 0); continue;
     }
     if (kol === 4) { // warkocz: zachodzące na siebie „ogniwa” splotu z pasmami
       for (let s = 0; s < 9; s++) { const yc = (s + 0.5) * H / 9, strona = s % 2 ? 1 : -1;

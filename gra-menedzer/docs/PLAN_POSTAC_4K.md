@@ -145,14 +145,20 @@ czołem (feeb3cb8f), próg kart brzegu na długości rzeczywistej (80e7bee04). P
 | skóra: pory, połysk, SSS | częściowo | pory i ziarno widać z bliska; ciemna karnacja ma twardy, „plastikowy” blik na czole i nosie; światło studia płaskie — mało modelowania policzków |
 | bryła twarzy | częściowo | obrys żuchwy i policzków łamany na fasetki w kadrze W1 (siatka L0 za rzadka na 40% ekranu) |
 | oczy | częściowo | gałki 3D, tęczówka, rzęsy, wilgotny blik są; szpara powiek wąska, spojrzenie „martwe” (słaby odblask), dolne rzęsy rzadkie |
-| brwi | częściowo | malowany pas; w zbliżeniu jasne kreski (pojedyncze „włoski” jaśniejsze od skóry) w środku brwi |
+| brwi | częściowo (po 4ba26a7c9) | w spoczynku prawie poziomy łuk (bez skosu do nosa — „gniewnych” brwi), włoski na ciemnym podkładzie, bez jasnych kresek w środku; z bliska nadal nieco „kreskowane” (szum włosków), brzeg mógłby być miększy |
 | zęby | częściowo (po 653cba671) | zęby mają już podział (szczeliny, brzeg sieczny); przy otwarciu żuchwy (e_szczeka) dolny łuk niewidoczny — widać język i różowe dziąsło; u ciemnej karnacji widoczne tylko kły jako dwa białe szpice |
 | mimika (uśmiech) | jeszcze nie | e_usmL/P mocno zamyka oczy (zaczes: oczy zaciśnięte przy uśmiechu); otwarcie ust bez zębów górnych |
-| włosy: zaczes, boki | częściowo (po feeb3cb8f, 80e7bee04) | pasma nad czołem jaśniejsze, mniej strzępków na brzegu; karty nadal czytelne jako płaskie prostokąty z twardą alfą, nasady nad czołem tworzą równy „grzebień” |
-| włosy: krótkie | częściowo | farba + płatki kart; na karku i za uchem płatki odstają od sylwetki (to nie brzeg maski — pełna maska; do osobnej poprawki kształtu kart „krótkie”) |
-| włosy: dredy | jeszcze nie | pasma jak płaskie wstążki, czapka farby nad czołem gładka (bez struktury dredów) |
-| zarost | częściowo | kilkudniowy ledwo widoczny w W1; pełnej brody nie było w próbce DNA (do sprawdzenia osobnym DNA) |
+| włosy: zaczes, boki | częściowo (po bd8394f5e) | karty zwężone w szpic, różna szerokość i skręt, podkład atlasu z pasm (bez płaskiego końca płytki), nasady nad czołem nieregularne + krótkie włoski w zbliżeniu; skroń: linia niżej, fade na bokach — goły trójkąt w profilu w dużej mierze zamalowany. Brakuje kształtu z wzorca: róg na skroni, pionowe zejście przed uchem, bokobrody do połowy ucha; z bliska karty góry wciąż czytelne jako pasy |
+| włosy: krótkie | częściowo (po 069b63331) | płatki na karku i za uchem przy skórze (przyczyna: gładki promień czaszki 3×3 wypychał karty nad wklęsłą skórą karku; normalne kart ciemniły je od spodu); karty węższe. Rudy nadal zbyt nasycony (kolor z twarzParametry — poza B2) |
+| włosy: dredy | częściowo (po 50f9b9fcc) | w zbliżeniu tuba trójkątna (30 trójkątów/dred zamiast 32), atlas — sznur ze zwojami; w kadrze meczu nadal czytelne jako ciemne pasma, czapka farby nad czołem gładka |
+| zarost | częściowo (po 4ba26a7c9) | kilkudniowy: cień zarostu + ziarno włosków (komórki 0,65 mm, uśrednione z daleka); pełna broda sprawdzona (Hasic, zarost 3: widoczna z ziarnem). Brak połączenia z bokobrodem; uwaga: część DNA kadry ma zarost 0 (np. Bogacz) |
 | kołnierz, szyja | osiągnięty | bez szpar i beżowego pasa |
+
+B2 (24.12, włosy i zarost): zrzuty przed/po w oknie 360° (1600×1600: twarz, czoło, kark, brew, broda, bok) i arkusz
+w świetle stadionu (dzień/noc; przodem, 3/4, profil) poza repo. Trójkąty kart (okno 360°, lod 1) przed → po: boki 3970 → 3742,
+zaczes 3396 → 3536 (krótkie włoski), krótkie (Bogacz) 8208 → 7956, krótkie (Kakabadze) 8490 → 8514, dredy 6208 → 5790. Shader
+skóry 4K: +1 szum wartości (skroń), +1 hash komórki i fwidth (zarost), brwi bez zmiany liczby szumów; profil słaby bez nowych
+kosztów (plan średni/ogólny kart bez zmian liczby trójkątów, tuba i krótkie włoski tylko przy lod ≥ 0,9).
 
 Następne (kolejność wg tego, co gracz zobaczy najpierw w W1): (1) zęby przy otwartych ustach — dolny łuk za żuchwą i
 górne siekacze spod wargi, (2) gęstsza siatka L0 twarzy w obrysie (żuchwa, policzki, ucho), (3) karty włosów: miękka alfa

@@ -8978,7 +8978,7 @@ async function sekcja2120Osoby4k() {
       ok(/const krotkie4k = !!g4k && p\.fryzura3d === "krotkie"/.test(wm) && /if \(!maKartyWScenie\(p\) && !krotkie4k\) return null/.test(wm) && /const KOLOR_KROTKICH = /.test(wm) && /o\.czaszka4k \? \(o\.kosmyki \|\| styl === "krotkie" \? Math\.min\(0\.3, P\.minMaska/.test(kt),
         "krótkie włosy 4K wg N10: niskie, gęste karty pasm w kolorze farby z DNA (bez prześwitów skóry)");
       ok(/for \(const m of \[skora, kosz\]\)/.test(wm), "karty włosów 4K: mapa promieni czaszki ze skóry głowy (nie z czapki w pozie spoczynkowej) — korzenie na farbie, bez kasku"); }
-    ok(/styl === "krotkie" \? Math\.min\(0\.3, P\.minMaska \?\? 0\) : 0\.35\)/.test(kt) && /szpicK = 0\) =>/.test(kt) && /kG \*= 0\.62;/.test(czytaj("src/ui/three/twarzModelu.ts")) && /kG\.mulAssign\( 0\.62 \)/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")),
+    ok(/styl === "krotkie" \? Math\.min\(0\.3, P\.minMaska \?\? 0\) : liniaN\)/.test(kt) && /const liniaN = linia4k \? 0\.35 \+ 0\.3 \*/.test(kt) && /szpicK = 0\) =>/.test(kt) && /kG \*= 0\.62;/.test(czytaj("src/ui/three/twarzModelu.ts")) && /kG\.mulAssign\( 0\.62 \)/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")),
       "linia włosów 4K: nasady kart za malowaną linią (bez „piły”), nasada w szpic, pełna farba pod kartami w tonie kart — WebGL i WebGPU");
     ok(/"Spodnie", "Stopy", "Zeby", "Jezyk"\]/.test(gen) && /c === "Zeby" \|\| c === "Jezyk"/.test(czytaj("src/ui/three/twarzModelu.ts")) && /Zeby: \[null, null\], Jezyk: \[null, null\]/.test(czytaj("scripts/postac4k/lod.mjs")),
       "G5.16: zęby i język 4K (MakeHuman CC0) w ustach — kość słoniowa z wiekiem z DNA, wnętrze ust zamiast płaskiej plamy; tylko LOD0");
