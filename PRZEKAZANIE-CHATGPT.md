@@ -137,3 +137,13 @@ Gałęzie `claude/sesja*-baza` i `*-latka2118` to punkty wyjścia i wcześniejsz
 | Hale OSM dla futsalu | luka: Overpass niedostępny | — | — |
 
 Wstrzymane kolejki: `docs/KOLEJKA_SESJA7.md` (0cb015f38).
+
+## Łatka 2.1.19 (24.12, ~01:55 PL): NIE wydana, na stronie zostaje 2.1.18
+
+- Wariant B (bez S2): `claude/wip-2119-wariantB` @ cbb8bae8. **W toku.** Wyniki testów:
+  - tsc ✔, bramka ×2 OTWARTA, asystent 91% ✔.
+  - Pełny parytet ✗: sekcje 18 (kosa), 74 (VAR sim ≠ live), 139 (urazy sim ≠ live), 240 (protokół ≠ wynik), 249 (krok w krok).
+  - latka19 ✗ (kosa), latka167 ✗ (wiek spikera 80).
+- Przyczyna: zderzenie S3 i S6 (być może też S4) w ścieżce meczu; każda z tych gałęzi osobno jest ✔. Naprawa: S6 razem z S3; wiek spikera: S7.
+- Wariant A (z S2): `claude/wip-2119-wariantA` @ b36ffd1f. **Wstrzymane** (S2 przenosi swoją linię przez merge).
+- **Nie łączyć** z `claude/zrodla-gry`, dopóki pełny parytet nie jest zielony.
