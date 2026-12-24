@@ -8,7 +8,7 @@ export const KRAJOWE_DANE: Record<string, { stadion?: string; adres?: string }> 
   "Avia Świdnik": { stadion: "Stadion Miejski im. Czesława Krygiera w Świdniku", adres: "ul. Sportowa 2, 21-040 Świdnik" },
   "Bałtyk Koszalin": { stadion: "Stadion ZOS Bałtyk Koszalin", adres: "ul. Andersa 16, 75-015 Koszalin" },
   "Bruk-Bet Termalica Nieciecza": { stadion: "Stadion Sportowy Bruk-Bet Termalica", adres: "Nieciecza 199, 33-240 Żabno" },
-  "Błękitni Stargard": { stadion: "Stadion Miejski w Stargardzie", adres: "ul. Ceglana 1, 73-110 Stargard" },
+  "Błękitni Stargard": { stadion: "Miejski Stadion Piłkarski", adres: "ul. Ceglana 1, 73-110 Stargard" }, /* sesja 7, 24.12: stadion — https://blekitni.stargard.pl/o-klubie/stadion-blekitni-stargard/ (strona klubu) */
   "Chemik Bydgoszcz": { stadion: "Stadion im. Czesława Kobusa", adres: "ul. Glinki 79, 85-861 Bydgoszcz" },
   "Chojniczanka Chojnice": { stadion: "Stadion Miejski Chojniczanka 1930", adres: "ul. A. Mickiewicza 12, Chojnice" },
   "Chrobry Głogów": { stadion: "Stadion Miejski w Głogowie", adres: "ul. Rudnowska 17b, 67-200 Głogów" },
@@ -16,7 +16,7 @@ export const KRAJOWE_DANE: Record<string, { stadion?: string; adres?: string }> 
   "Elana Toruń": { stadion: "Stadion Miejski im. Grzegorza Duneckiego w Toruniu", adres: "ul. 63 Pułku Piechoty 47/61, 87-100 Toruń" },
   "Flota Świnoujście": { stadion: "Stadion Miejski im. Leszka Zakrzewskiego w Świnoujściu", adres: "ul. Matejki 22, 72-600 Świnoujście" },
   "GKS Katowice": { stadion: "Arena Katowice", adres: "ul. Nowa Bukowa 1, 40-803 Katowice" },
-  "GKS Tychy": { stadion: "Stadion Miejski w Tychach", adres: "ul. Edukacji 7, 43-100 Tychy" },
+  "GKS Tychy": { stadion: "Stadion Miejski Tychy", adres: "ul. Edukacji 7, 43-100 Tychy" }, /* sesja 7, 24.12: stadion — https://gkstychy.info/stadion/ (strona klubu) */
   "Gedania Gdańsk": { stadion: "Centrum Sportu i Edukacji GKS Gedania 1922", adres: "al. Generała Józefa Hallera 201, 80-416 Gdańsk" },
   "Górnik Zabrze": { stadion: "Stadion im. Ernesta Pohla", adres: "ul. Franklina Roosevelta 81, 41-800 Zabrze" },
   "Górnik Łęczna": { stadion: "Stadion Górnika Łęczna", adres: "al. Jana Pawła II 13, 21-010 Łęczna" },
@@ -34,7 +34,7 @@ export const KRAJOWE_DANE: Record<string, { stadion?: string; adres?: string }> 
   "Miedź Legnica": { stadion: "Stadion Miejski w Legnicy", adres: "ul. Hetmańska 2, 59-220 Legnica" },
   "Motor Lublin": { stadion: "Motor Lublin Arena", adres: "ul. Stadionowa 1, 20-405 Lublin" },
   "Odra Opole": { stadion: "Stadion Opolski", adres: "ul. L. Olejnika 1, 45-839 Opole" },
-  "Olimpia Grudziądz": { stadion: "Stadion Miejski w Grudziądzu", adres: "Piłsudskiego 14, 86-300 Grudziądz" },
+  "Olimpia Grudziądz": { stadion: "Miejski Stadion im. Bronisława Malinowskiego", adres: "Piłsudskiego 14, 86-300 Grudziądz" }, /* sesja 7, 24.12: stadion — https://www.olimpiagrudziadz.com/stadion/ (strona klubu) */
   "Piast Gliwice": { stadion: "Stadion Miejski w Gliwicach", adres: "ul. Stefana Okrzei 20, 44-100 Gliwice" },
   "Podbeskidzie Bielsko-Biała": { stadion: "Stadion Miejski w Bielsku-Białej", adres: "ul. Rychlińskiego 21, 43-300 Bielsko-Biała" },
   "Podhale Nowy Targ": { stadion: "Stadion Miejski im. Józefa Piłsudskiego", adres: "ul. Kolejowa 161, 34-400 Nowy Targ" },
@@ -66,7 +66,7 @@ export const KRAJOWE_DANE: Record<string, { stadion?: string; adres?: string }> 
   "Wisła Płock": { stadion: "Stadion im. Kazimierza Górskiego w Płocku", adres: "ul. Łukasiewicza 34, 09-400 Płock" },
   "Zagłębie Lubin": { stadion: "Stadion w Lubinie", adres: "ul. Marii Skłodowskiej-Curie 98, 59-301 Lubin" },
   "Zawisza Bydgoszcz": { stadion: "Stadion im. Zdzisława Krzyszkowiaka", adres: "ul. Gdańska 163, 85-915 Bydgoszcz" },
-  "Znicz Pruszków": { stadion: "Stadion Znicza Pruszków", adres: "ul. Bohaterów Warszawy 4, 05-800 Pruszków" },
+  "Znicz Pruszków": { stadion: "Stadion Piłkarski MZOS „Znicz”", adres: "ul. Bohaterów Warszawy 4, 05-800 Pruszków" }, /* sesja 7, 24.12: stadion — https://zniczpruszkow.com.pl/klub/stadion/ (strona klubu) */
   "ŁKS Łódź": { stadion: "Stadion Miejski w Łodzi", adres: "al. Unii Lubelskiej 2, 94-020 Łódź" },
   "Śląsk II Wrocław": { stadion: "Stadion Miejski we Wrocławiu", adres: "ul. Oporowska 62, 53-434 Wrocław" },
   "Śląsk Wrocław": { stadion: "Stadion Miejski we Wrocławiu", adres: "ul. Oporowska 62, 53-434 Wrocław" },

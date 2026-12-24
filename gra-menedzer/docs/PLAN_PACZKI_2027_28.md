@@ -203,3 +203,13 @@ pomorskie (pomorski-zpn.pl), śląskie (slzpn.pl; 6:5 w regulaminowym czasie), �
 (wielkopolskizpn.pl), zachodniopomorskie (zzpn.pl; karne 4:2). Tylko zwycięzca oficjalnie: małopolskie (malopolskizpn.pl 403 — tytuł),
 warmińsko-mazurskie (wmzpn.pl — „obrońca trofeum”). Bez źródła oficjalnego: podlaskie (antybot), lubelskie (lzpn.pl — tylko półfinały).
 II i III liga (nazwy, miasta, stadiony) — następna runda (II liga: pojemności sprawdzone w pkt 11).
+
+## 15. Kluby UEFA 2026/27 i II/III liga — nazwy, stadiony (24.12.2026, agenci równolegle)
+* **UEFA (fazy ligowe LM/LE/LK, 106 klubów spoza Polski, uefa.com):** skład faz zgodny 100%. Poprawione przez
+  `scripts/kluby-europejskie/dopelnienia.json` (+ `dopelnij.py` obsługuje trenera): trenerzy Rennes (S. Tambouret), Kajrat (Zh. Arutyunyan),
+  Pafos (R. Hake), Inter Escaldes (J. Martínez); stadiony Napoli (Stadio Diego Armando Maradona), Slovan (Národný futbalový štadión),
+  Lugano (Lugano Arena), Lincoln (Europa Point Stadium). Bez zmian: obiekty tymczasowe na puchary (Szachtar, Betis, Sabah, Hapoel, Union,
+  Egnatia, Lewski, AGF, Mjällby, Pafos, Panathinaikos, Torreense, Ararat) — pole „stadion” trzyma obiekt ligowy; różnice zapisu nazwisk (8).
+* **II i III liga (90 klubów, strony klubów):** zmienione 9 nazw stadionów potwierdzonych na stronie TEGO klubu (Znicz, GKS Tychy, Olimpia,
+  Pelikan, Błękitni, Barycz, Naprzód, Wisłoka — Park Arena, KSZO); nazwy klubów bez zmian (KSZO 1929, KS Panattoni Goczałkowice — do
+  decyzji: nazwa ze sponsorem); stadiony rywali z cudzych terminarzy — nie nanoszone; BRAK: 51 klubów (strony bez nazwy obiektu / 403).

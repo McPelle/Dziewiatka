@@ -14,7 +14,7 @@ export const III_LIGA_GR1: KlubDane[] = [
   k("Świt Nowy Dwór Mazowiecki", "Nowy Dwór Mazowiecki", "ŚWI", "Stadion Miejski", "ul. Sportowa 66, 05-100 Nowy Dwór Mazowiecki"),
   k("Mazovia Mińsk Mazowiecki", "Mińsk Mazowiecki", "MMM", "Stadion Miejski", "ul. Sportowa 1, Mińsk Mazowiecki"),
   k("Warta Sieradz", "Sieradz", "SDZ", "Stadion MOSiR w Sieradzu", "ul. Sportowa 1, 98-200 Sieradz"),
-  k("Pelikan Łowicz", "Łowicz", "PEL", "Stadion Pelikana Łowicz", "ul. Stefana Starzyńskiego 6/8, 99-400 Łowicz"),
+  k("Pelikan Łowicz", "Łowicz", "PEL", "Stadion Miejski w Łowiczu", "ul. Stefana Starzyńskiego 6/8, 99-400 Łowicz"), /* sesja 7, 24.12: stadion — https://pelikan.lowicz.pl/stadion/ (strona klubu) */
   k("ŁKS II Łódź", "Łódź", "ŁK2", "Piłkarski Ośrodek Treningowy UMŁ", "ul. Minerska 19, Łódź"),
   k("Ząbkovia Ząbki", "Ząbki", "ZZA", "Dozbud Arena", "ul. Słowackiego 21, 05-091 Ząbki"),
   k("Wisła II Płock", "Płock", "WP2", "Stadion Miejski im. B. Szymańskiego", "ul. Sportowa 3, Płock"),
