@@ -7233,7 +7233,12 @@ async function sekcja92RozbicieNoty() {
   s = stworzKariereZawodnika(s, { imie: "Norbert", nazwisko: "Notowy", dataUr: `03.04.${s.sezon - 22}`, pozS: "NAP", noga: "prawa", wzrost: 182, start: "amator", klubId: kl.klubId });
   for (let i = 0; i < 120; i++) dalejDzienZawodnika(s);
   const kz = s.karieraZawodnika!, z = s.zawodnicy[kz.zawodnikId];
-  const rb = kz.mecze.map((m) => R.rozbicieMeczuZawodnika(z, m)).filter((x): x is NonNullable<typeof x> => !!x);
+  // czerwona kartka: dziennik meczu zawodnika jej nie zapisuje (rozbicie zgłasza to w „braki”) — taki mecz poznajemy po protokole ligi i nie liczymy do rozrzutu
+  const zCzerwona = new Set(s.ligi.flatMap((l) => (l.wyniki ?? []).flatMap((kol, i) => (kol ?? []).filter((w) => w?.zdarzenia?.some((x) => x.typ === "czerwona" && x.zawodnikId === z.id)).map((w) => `${i + 1}|${w.dom}|${w.gosc}`))));
+  const czerwony = (m: (typeof kz.mecze)[number]) => m.rozgrywki === "Liga" && [...zCzerwona].some((x) => x.startsWith(`${m.kolejka}|`) && x.includes(m.klubId ?? "?"));
+  const bezCz = kz.mecze.filter((m) => !czerwony(m));
+  console.log(`   mecze: ${kz.mecze.length}, z czerwoną kartką zawodnika (poza oceną rozrzutu): ${kz.mecze.length - bezCz.length}`);
+  const rb = bezCz.map((m) => R.rozbicieMeczuZawodnika(z, m)).filter((x): x is NonNullable<typeof x> => !!x);
   const wZakresie = rb.filter((r) => Math.abs(r.reszta) <= 0.75 || r.nota <= 1 || r.nota >= 10).length;
   ok(rb.length >= 3 && wZakresie / rb.length >= 0.9, `kariera zawodnika (symulowana): ${rb.length} not — reszta w zakresie rozrzutu silnika u ${wZakresie}/${rb.length}`);
   ok(rb.every((r) => Math.abs(r.skladniki.reduce((a, x) => a + x.wartosc, 0) + r.reszta - r.nota) < 0.011), "składniki + reszta = nota (zawsze)");
