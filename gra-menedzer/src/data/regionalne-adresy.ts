@@ -751,7 +751,7 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Szczebel Lubień": { stadion: "Boisko Szczebel Lubień", adres: "Lubień 892, 32-433 Lubień" },
   "Szpak Skórcz": { stadion: "Boisko sportowe Wielki Bukowiec", adres: "Walental 68, 83-213 Paczewo" }, // stadion: https://regiowyniki.pl/mecz/302545/Pilka_Nozna/Pomorskie/Klasa_B/
   "Szreniawa Koszyce": { stadion: "Boisko KS Szreniawa Koszyce", adres: "Topolowa 2, Koszyce" },
-  "Szreniawa Nowy Wiśnicz": { stadion: "Stadion Podzamcze" },
+  "Szreniawa Nowy Wiśnicz": { stadion: "Stadion Podzamcze", adres: "Podzamcze, 32-720 Nowy Wiśnicz" }, /* sesja 7, 24.12: adres — https://nw.nowywisnicz.pl/?location=stadion-sportowy-wks-szreniawa&lang=pl (archiwalna strona UMiG Nowy Wiśnicz — „Stadion sportowy WKS Szreniawa”) */
   "Sztorm Kosakowo": { stadion: "Boisko GKS Sztorm", adres: "ul. Żeromskiego 69, 81-198 Kosakowo" },
   "Szubinianka Szubin": { stadion: "Stadion Miejski", adres: "Jana Pawła II 14, Szubin" },
   "Sęp Brzesko": { stadion: "Boisko LZS Sęp", adres: "Brzesko 114, 74-211 Brzesko" },
@@ -1288,6 +1288,7 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Garbarnia Kraków": { adres: "ul. Rydlówka 23, Kraków" }, // sesja 7, 24.12: https://garbarnia.krakow.pl/stadion (strona klubu)
   "KS Chełmek": { adres: "ul. Krakowska 22, Chełmek" }, // sesja 7, 24.12: https://moksir.chelmek.pl/centrum-sportowe/ (MOKSiR Chełmek — Centrum Sportowe)
   "Kabel Kraków": { stadion: "Centrum Sportu Parkowa", adres: "ul. Parkowa 12a, 30-538 Kraków" }, // sesja 7, 24.12: https://zis.krakow.pl/centrum-sportu-parkowa?parent=baza-obiektow-sportowych (ZIS Kraków; dzierżawca: KS Kabel Kraków)
+  "Dragoons Kraków": { stadion: "Boisko KS Nadwiślan", adres: "ul. Koletek 20, Kraków" }, /* sesja 7, 24.12: https://zis.krakow.pl/klub-sportowy-dragoons?parent=baza-klubow-sportowych (ZIS Kraków — rozgrywki ligowe seniorów: „Nadwiślan, ul. Koletek 20”) */
 };
 
 export function nalozRegionalne(kluby: KlubDane[]): void {

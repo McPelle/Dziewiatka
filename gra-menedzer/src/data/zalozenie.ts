@@ -2345,6 +2345,15 @@ export const ZALOZENIE_KLUBOW: Record<string, number> = {
   "Sokół Zbrosławice": 2014, // http://www.90minut.pl/skarb.php?id_klub=18187&id_sezon=109
   "Tęcza Zendek": 1973, // http://www.90minut.pl/skarb.php?id_klub=3737&id_sezon=109
   "UKS Warszowice": 2010, // http://www.90minut.pl/skarb.php?id_klub=19980&id_sezon=109
+  "Prokocim Kraków": 1921, /* sesja 7, 24.12: https://kskolejarzprokocim.pl/o-klubie-kolejarz-prokocim/ (klub — „początki sięgają już 1921 roku”) */
+  "Skawinka Skawina": 1922, /* sesja 7, 24.12: https://skawinka.pl/ (klub — „W 1922 roku klub zostaje oficjalnie zarejestrowany”) */
+  "Nadwiślan Kraków": 1923, /* sesja 7, 24.12: http://www.krakow.pl/aktualnosci/225957,202,komunikat,jubileusz_95-lecia_klubu_sportowego_nadwislan_.html (UM Kraków) */
+  "Bieżanowianka Kraków": 1925, /* sesja 7, 24.12: https://zis.krakow.pl/-klub-sportowy-biezanowianka?parent=baza-klubow-sportowych (ZIS Kraków — „1925-rozpoczęcie działalności klubu”) */
+  "Dragoons Kraków": 2018, /* sesja 7, 24.12: https://zis.krakow.pl/klub-sportowy-dragoons?parent=baza-klubow-sportowych (ZIS Kraków — „klub powstał w 2018 roku”) */
+  "Zwierzyniecki KS Kraków": 1921, /* sesja 7, 24.12: https://krakow.pl/getHtml?dok_id=251965 (UM Kraków) */
+  "Wieliczanka Wieliczka": 1927, /* sesja 7, 24.12: https://www.wieliczka.eu/pl/201201/0/index.html (Miasto i Gmina Wieliczka) */
+  "Nadwiślanka Nowe Brzesko": 1921, /* sesja 7, 24.12: https://nowe-brzesko.pl/jubileusz-105-lecia-lks-nadwislanka-nowe-brzesko/ (Gmina Nowe Brzesko) */
+  "Zaskawianka Zaskawie (Wadowice)": 1981, /* sesja 7, 24.12: http://zaskawianka.pl/historia (klub — „przyjmuje się, że rok założenia klubu to 1981”) */
 };
 
 /** Rok założenia klubu (jeśli znany). */
