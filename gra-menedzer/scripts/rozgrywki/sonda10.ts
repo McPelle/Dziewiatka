@@ -66,7 +66,6 @@ async function main() {
     const sezon = s.sezon;
     const walkoweryWycof = new Set<string>(); // pary walkowerów za klub wycofany (poza przyciętym terminarzem)
     for (let d = 0; d < 800 && !s.koniecSezonu; d++) {
-      if (s.zwolniony) { const w = wolneKlubyDlaZwolnionego(s)[0]; if (w) przejmijKlub(s, w); else { A(sezon, "—", "zwolniony bez wolnego klubu", "kariera"); break; } }
       // migawka przed dniem: kartki i pauza każdego zawodnika klubów lig ścieżki
       // (zawodnik bywa w kadrach dwóch klubów naraz — np. wypożyczenie / drugi zespół: pauzę odbywa w meczu któregokolwiek z nich,
       //  bo silnik liczy „zawieszonych przed kolejką” z list kadr klubów kolejki)
@@ -76,6 +75,10 @@ async function main() {
       for (const p of przed.values()) if (p.kluby.size > 1) stat.wieleKadr++;
       const terminarzPrzed = new Map<string, string[]>(); // liga → pary „r|dom|gość” (przed dniem — wycofanie przycina terminarz)
       for (const l of s.ligi) terminarzPrzed.set(l.nazwa, l.terminarz.flatMap((k, r) => k.map(([a, b]) => `${r}|${a}|${b}`)));
+      // przejęcie klubu PO migawce dnia: wyrównanie kalendarza do ligi nowego klubu (dzien.ts → wyrownajKalendarzPoZmianieKlubu)
+      // rozgrywa kolejki, które w jej terminarzu odbyły się przed dniem przejęcia (zagrajKolejke) — to mecze tego dnia sondy
+      // (dotąd przejęcie szło przed migawką: kartki i pauzy z tych meczów były już w „przed”, a wyniki liczone jako nowe)
+      if (s.zwolniony) { const w = wolneKlubyDlaZwolnionego(s)[0]; if (w) przejmijKlub(s, w); else { A(sezon, "—", "zwolniony bez wolnego klubu", "kariera"); break; } }
       dalejDzien(s);
       const D = stanDyscypliny(s); const noweOrz = D.orzeczenia.filter((o) => !znaneOrz.has(o.id)); for (const o of noweOrz) znaneOrz.add(o.id);
       const orzOsoby = new Map<string, typeof noweOrz>(); for (const o of noweOrz) if (o.osobaId) orzOsoby.set(o.osobaId, [...(orzOsoby.get(o.osobaId) ?? []), o]);
