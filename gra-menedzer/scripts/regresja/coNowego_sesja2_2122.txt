@@ -43,3 +43,4 @@ Czerwona kartka trafia do dziennika meczów zawodnika i do rozpisu jego noty.
 Ten sam zapis daje ten sam przebieg gry bez względu na to, czy wchodzisz przez „Kontynuuj”, nową karierę, kreator zawodnika czy wczytanie z pliku.
 Nowa kariera startuje szybciej i bez długiego zacięcia ekranu na słabszych telefonach.
 „Kontynuuj karierę” szybciej otwiera zapisaną grę na słabszych telefonach.
+Opis urazu (np. „bez kontaktu”) nie zależy już od tego, czy grę zapisano i wczytano w trakcie okresu przygotowawczego.
