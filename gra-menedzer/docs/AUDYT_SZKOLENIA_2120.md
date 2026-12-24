@@ -132,3 +132,26 @@ MODEL opisany w `src/engine/rehabilitacja.README.md` (lekarz, drugi fizjoterapeu
 
 UI: przycisk „Do rezerw” w karcie wychowanka i na liście akademii (tylko gdy klub ma rezerwy). Ekwiwalent przy odejściu do
 innego klubu — V/88 (sekcja 2, E4).
+
+## 8. Wpływ sztabu na rozwój — 10 sezonów (`wplywSztabu.ts`)
+
+To samo ziarno (2026), klub gracza w I lidze. Wariant „pełny”: licencja UEFA Pro i 6 specjalistów na poziomie 5. Wariant
+„brak”: licencja C, bez etatów i bez dyrektora sportowego. Miara: średnia roczna zmiana OVR zawodników klubu gracza minus ta
+sama miara dla klubów AI tej samej ligi (odniesienie, które niweluje różnice szczebla).
+
+| wiek | pełny sztab (gracz − AI) | bez sztabu (gracz − AI) | różnica | n (pełny / brak) |
+|---|---|---|---|---|
+| ≤21 | +0,42 | −0,03 | **+0,45** | 77 / 59 |
+| 22–25 | +0,43 | −0,12 | **+0,55** | 17 / 28 |
+| 26–30 | +0,45 | +0,51 | ok. 0 | 31 / 24 |
+| 31+ | +0,08 | +0,93 | (próba za mała) | 7 / 3 |
+| urazy (zawodniko-dni) | 3,32% | 5,20% | **−36%** | |
+
+Wnioski: sztab przyspiesza rozwój młodych (do 25 lat) o ok. 0,5 OVR na rok względem ligi i wyraźnie zmniejsza czas
+urazów. U zawodników w wieku 26–30 lat i starszych efekt jest w szumie.
+
+Ograniczenia pomiaru:
+- to jeden klub;
+- bierny gracz bywa zwalniany i przejmuje inny klub (oba warianty), więc próby są małe.
+
+Wielkość efektu jest zgodna z modelem (`trening.ts: mnoznikFokus`, poziomy etatów). Silnik bez zmian.
