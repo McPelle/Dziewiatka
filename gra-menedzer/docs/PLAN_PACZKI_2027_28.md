@@ -284,10 +284,25 @@ sekcja 86 po scaleniu z urazami: rzecznik policji = prezes klubu gracza po prze�
     w **Klasie A gr. 2**; gra ma go w `POD_A_2` (src/data/podlaskie.ts). Wcześniejsza „lista PodZPN” to najpewniej komunikat PP z 08.07.2026
     (https://podlaskizpn.org/index.php/2026/07/08/komunikat-wydzialu-gier-i-ewidencji-7/), gdzie Dąb figuruje w sekcji KLASA A.
     Przy okazji Klasa A wg PodZPN 14/14/12: gr. 2 i gr. 3 zgodne z grą; gr. 1 — w grze 13, brak **KS Verta Suwałki** (jest
-    w komunikacie z 08.07 i w kalendarzu „14 zespołów”); niesprawdzone, czy się wycofał — nowa luka, dane bez zmian. IV liga podlaska: kalendarz PodZPN potwierdza 16 zespołów
+    w komunikacie z 08.07 i w kalendarzu „14 zespołów”) — **dodany 24.12, patrz podpunkt Verta niżej**. IV liga podlaska: kalendarz PodZPN potwierdza 16 zespołów
     (https://podlaskizpn.org/wp-content/uploads/2026/07/Kalendarz-rozgrywek-seniorskich-runda-jesienna-2026-27.pdf), imiennej obsady
     PodZPN nie publikuje ani w kalendarzu, ani w regulaminie (…/Regulamin-Rozgrywek-26-27-zatwierdzony.pdf) — IV liga w grze (16) bez zmian.
     podlaskizpn.pl nie rozwiązuje się (DNS); oficjalna domena to podlaskizpn.org (200 przez curl; WebFetch trafia na stronę weryfikacji).
+* **Verta Suwałki — Klasa A podlaska gr. 1 (24.12, decyzja sesji głównej: nowe gry tak, trwający sezon starych zapisów bez zmian):**
+  * Źródło (200, PDF): komunikat WGiE PodZPN z 08.07.2026 „dotyczący podziału grup w podlaskiej Klasie A w sezonie 2026-2027”
+    https://podlaskizpn.org/wp-content/uploads/2026/07/KOMUNIKAT-WGiE-Podzial-grup-w-Klasie-A.pdf — Grupa 1, poz. 1: **„KS Verta Suwałki”**,
+    grupa liczy 14 drużyn (zgodnie z ramowym kalendarzem PodZPN: „KLASA A GRUPA 1 (14 ZESPOŁÓW)”).
+  * Dane: `POD_A_1` w `src/data/podlaskie.ts` — `k("Verta Suwałki", "Suwałki", "VS")` (nazwa bez przedrostka KS, jak „Klonowa Suwałki”
+    / „Polonia Raczki”; tak samo zapisana w archiwum gry `archiwum/podlaskie.ts`). Bez stadionu, adresu, herbu, barw, roku założenia,
+    pojemności i siły — brak oficjalnego źródła (strony klubu nie znalazłem); działają mechanizmy zastępcze jak dla innych klubów bez danych:
+    stadion generowany (`generujStadion`), herb generowany w barwach klubu, barwy z palety po nazwie, siła — losowa klasa (brak w `silaKlubow`),
+    przynależność POD/Białystok z reguły województwa.
+  * Stare zapisy: kluby i ligi trwającego sezonu pochodzą z zapisu, dane ligi czyta tylko przełom (`uzupelnijLige` i awanse w `sezon.ts`)
+    oraz prognoza awansów (liczba kandydatów z danych ograniczona do 3, wynik bez zmian). Próba (skrypt w scratchpadzie): świat bez Verty →
+    zapis → dane z Vertą → wczytanie → 30 dni i cały sezon: Verty brak, gr. 1 = 13; po przełomie Verta dociąga się z danych jako zgłoszenie
+    do Klasy A (dopuszczalne od nowego sezonu). Nowa gra `podlaskie-a1`: gr. 1 = 14, terminarz 26 kolejek × 7 par, Verta 26 meczów, 30 dni gry OK.
+  * Testy: `npx tsc --noEmit -p .` czysty; `scripts/latka19/zapis2119.ts` (oba zapisy wzorcowe) — OK. Pełnego parytetu nie puszczano.
+    Nie przebudowano `src/data/przynaleznosc/podlaskie.ts` (generowany z geo.json — brak wejścia; klub dostaje przynależność z reguły).
 
 ## 17. Braki danych klubów (24.12.2026)
 
@@ -316,3 +331,205 @@ Pozostałe luki (powód):
 * **Rok:** Zawisza Sulechów — brak oficjalnego źródła (wyniki wyszukiwania dotyczą innego klubu, z Sulechowa w lubuskim).
 * **Do sprawdzenia (rozbieżności z oficjalnymi stronami, wartości w grze NIE zmienione):** JKS 1909 Jarosław 2074 w grze vs MOSiR
   650 + 724 = 1374; Hetman Zamość 1760 vs OSiR 1749; BKS Bochnia 2000 vs MOSiR „w sumie ok. 400”.
+  **Decyzja 24.12 (sesja główna): wygrywa strona operatora obiektu** — w `src/data/pojemnosci.ts`: Jarosław 1374, Zamość 1749,
+  Bochnia 400. Pojemność wchodzi do `klub.pojemnosc` przy tworzeniu świata — zmiana w nowych grach; stare zapisy bez zmian
+  (jak Motor/Piast/I–II liga, pkt 10–11; zapis2119 nietknięty).
+
+## 18. Braki danych klubów — partia A (małopolskie, podkarpackie, świętokrzyskie, lubelskie)
+
+Licznik: `npx tsx scripts/dane-klubow/luki.ts --wszystkie --woj <klucz>` (wszystkie ścieżki, poziomy 4–9). Źródła wyłącznie
+oficjalne (strona klubu, gmina/miasto/OSiR/ZIS, okręgowy/wojewódzki ZPN); przy każdym wpisie komentarz z URL (sesja 7, 24.12).
+
+| Województwo | Kluby | Bez roku przed → po | Bez pojemności przed → po | Bez adresu przed → po |
+|---|---|---|---|---|
+| małopolskie | 672 | 225 → 214 | 154 → 154 | 51 → 49 |
+| podkarpackie | 553 | 186 → 183 | 133 → 133 | 0 → 0 |
+| świętokrzyskie | 124 | 19 → 19 | 26 → 26 | 0 → 0 |
+| lubelskie | 268 | 69 → 69 | 62 → 62 | 0 → 0 |
+
+Uzupełnione: małopolskie — rok: Prokocim Kraków 1921, Skawinka Skawina 1922, Nadwiślan Kraków 1923, Bieżanowianka Kraków 1925,
+Dragoons Kraków 2018, Zwierzyniecki KS Kraków 1921, Wieliczanka Wieliczka 1927, Nadwiślanka Nowe Brzesko 1921, Zaskawianka
+Zaskawie 1981 (rezerwy Bieżanowianki i Nadwiślana dziedziczą rok); adres: Dragoons Kraków (ul. Koletek 20 — ZIS), Szreniawa
+Nowy Wiśnicz (Podzamcze — archiwum UMiG). Podkarpackie — rok: KS Przybyszówka 1947, DAP Dębica 2010 (oba: Podkarpacki ZPN).
+Świętokrzyskie i lubelskie — brak nowych wartości (bez commitu).
+
+Typowe powody luk:
+* **Antybot / 403 / 503:** futbolowo.pl (strony wielu klubów), szpnkielce.pl (PDF „Piłkarski Skarb” IV ligi i okręgówki —
+  „One moment, please…”), zagnansk.pl, czarna.com.pl, labunie.com.pl (ekran weryfikacji), blekitnitarnow.pl, iskra.tarnow.pl,
+  archiwum.zegocina.pl, dzielnica.rzeszow.pl, ksolkusz.pl; malopolskizpn.pl / pzpn.pl / laczynaspilka.pl pominięte.
+* **Brak liczby miejsc na stronach oficjalnych:** wiejskie boiska — gminy opisują obiekt (murawa, szatnie), bez pojemności;
+  liczby są tylko w prasie (nowiny24, echodnia, kronikatygodnia) albo w 90minut/regiowyniki — niedozwolone.
+* **Niejednoznaczny rok:** reaktywacje i ciągłość (Ekoball Stal Sanok 1946/2007/2015, Olimpia Pysznica — gmina: „reaktywowany
+  w 2000”, początki „w połowie lat 60.”, Tęcza Gowarczów — gmina: „25-lecie” w 2020 vs 2000 w bazach, Korona Łaszczów —
+  rejestracja 1995 vs tradycja międzywojenna, Iskra Tarnów — „sezon 1937/38”, Huragan Hrubieszów — fuzja 2006); rok znany tylko
+  z KRS, Facebooka, stron innych klubów (kswisan.pl, gornik.leczna.pl, akademiagornika.pl) — nie wpisano.
+* **Siedziba ≠ boisko:** Michałowianka Michałowice (michalowianka.com — tylko adres klubu ul. Akacjowa 100), Zaskawianka
+  (ul. Zaskawie 9 — adres kontaktowy).
+* **Do decyzji (gra ≠ oficjalne źródło, wartości NIE zmienione):** Skawinka Skawina — w grze adres „ul. Torowa”, strona klubu:
+  „Stadion przy ul. Mickiewicza” (biuro: ul. Mickiewicza 52); Tempo Nienaszów — w grze 1955 (wojewodztwaGenDane) vs gmina Nowy
+  Żmigród (https://nowyzmigrod.eu/archiwum/index.php/pl/kluby-sportowe/576-ludowy-klub-sportowy-tempo-nienaszow): drużyna
+  „powstała w roku 1968”, reaktywacja 1978; pojemność Tempo — gmina (archiwum,
+  2005): 200 miejsc siedzących, prasa (nowa trybuna): 240 — nie wpisano (dane nieaktualne).
+  **Decyzja 24.12:** Skawinka → „ul. Mickiewicza, 32-050 Skawina” (strona klubu; Torowa była z OSM), Tempo Nienaszów → 1968 (gmina) —
+  nowe gry (adres i rok wchodzą do stanu przy tworzeniu klubu; stare zapisy bez zmian).
+
+## 21. Trenerzy i prezesi E/I/II ligi — 24.12 (popołudnie)
+
+Źródła tylko oficjalne (strony i komunikaty klubów, ekstraklasa.org). 1liga.org dziś — 403 (rano działała), pzpn.pl / laczynaspilka.pl
+pominięte (403). Strony z 403 / 503 / ekranem weryfikacji — bez obchodzenia; przy nich tylko opis tej samej strony klubu w indeksie
+wyszukiwarki (oznaczone „indeks”, słabsze potwierdzenie — jak Znicz/Świt w pkt 7).
+
+### Trenerzy — 0 zmian (stan z pkt 7 bez zmian)
+* ekstraklasa.org (strona główna, 24.12): w grudniu tylko nominacje „Asysta/Obrona Grudnia” i InPost (22.12) — żadnego komunikatu
+  o trenerze. Przegląd wyszukiwarki (kluby E, I, II ligi, grudzień 2026) — brak zmiany pierwszego trenera po stanie danych gry
+  (najpóźniejsze: Rekord — A. Kosznicki 19.11, Wieczysta — J. Zieliński, Korona — R. Kolendowicz, listopad — już w grze).
+* Stal Stalowa Wola: komunikat 22.12 „Pożegnanie trenera Sławomira Adamusa” (https://stal1938.pl/aktualnosci/pozegnanie-trenera-slawomira-adamusa/)
+  — 38 lat pracy w klubie i Akademii, wychowanie pokoleń zawodników; NIE pierwszy trener → bez zmiany (M. Arczewski zostaje).
+* Luki: 1liga.org — 403; radomiak.pl — 503 (stan z pkt 7: J. Carver, bez zmian).
+* **Mechanizm na przyszłą zmianę w trakcie sezonu: paczka aktualizacji świata** (`src/engine/aktualizacjaSwiata/rocznik/paczki.ts`,
+  zmiana `{ typ: "trener", klub, imie, nazwisko, kraj?, data: "RRRR-MM-DD", zrodlo }` + źródło w `zrodla`), NIE sam
+  `src/data/trenerzy.ts`. Powód: paczka wchodzi i w nowej grze (koniec `nowaGraEtapami`), i w starym zapisie (migracja), czeka na
+  swoją datę (`oczekujace`), omija klub gracza, a poprzedniego trenera oddaje na rynek wolnych (`uwolnijTrenera`). Wpis tylko
+  w `trenerzy.ts` zmieniłby wyłącznie nowe gry (tak szły zmiany do listopada — przed powstaniem paczek 22.12). `trenerzy.ts`
+  dopisać dopiero przy paczce na nowy sezon (stan startowy), żeby nowa gra nie dostawała zmiany dwa razy. Dziś nic do wpisania →
+  paczka 1 bez zmian, sekcja 215 nieruszana.
+
+### Prezesi — nowy plik `src/data/prezesiKlubow.ts` (NIEPODPIĘTY do silnika)
+54 kluby: **48 z prezesem ze źródłem** (35 — strona pobrana i przeczytana, 13 — „indeks”), **6 luk**. Płeć: tylko Bruk-Bet
+(„Pani Prezes”); wiek — żadne źródło go nie podaje.
+
+Ekstraklasa:
+* Lech Poznań — Piotr Rutkowski i Karol Klimczak, obaj Prezes Zarządu (https://www.lechpoznan.pl/ludzie,16.html)
+* Legia Warszawa — Dariusz Mioduski, Prezes Zarządu; bieżące kierowanie: Marcin Herra (legia.com, 21.09.2026)
+* Górnik Zabrze — Michał Siara (https://www.gornikzabrze.pl/klub/zarzad)
+* Jagiellonia Białystok — Ziemowit Deptuła (jagiellonia.pl, 10.12.2025; powołanie od 1.01.2025)
+* Raków Częstochowa — Wojciech Cygan (rakow.com — indeks, 403)
+* GKS Katowice — Sławomir Witek (https://www.gkskatowice.eu/ludzie-gieksy)
+* Zagłębie Lubin — Jacek Bednarz (https://www.zaglebie.com/Klub)
+* Wisła Płock — Maciej Wiącek (komunikat 08.10.2026, wisla-plock.pl)
+* Pogoń Szczecin — Alex Haditaghi (pogonszczecin.pl/struktura — indeks, 403)
+* Radomiak Radom — Sławomir Stempniewski (radomiak.pl „O klubie” — indeks, 503; strona bez daty — do potwierdzenia)
+* Korona Kielce — Leszek Czarny (korona-kielce.pl/zarząd — indeks, 403)
+* Motor Lublin — Zbigniew Jakubas, „Właściciel i Prezes” (komunikat 18.11.2026 — indeks, 403)
+* Cracovia — Murat Çolak (komunikat 15.07.2026, cracovia.pl)
+* Widzew Łódź — Robert Dobrzycki, p.o./Chairman of the Board od 3.06.2026 (widzew.com — indeks, 403)
+* Piast Gliwice — Mariusz Siewierski (komunikat 31.07, piast-gliwice.eu)
+* Wisła Kraków — Jarosław Królewski (wislakrakow.com — strona skryptowa, indeks)
+* **Śląsk Wrocław — Przemysław Nowicki, delegowany przez RN do pełnienia funkcji prezesa od 21.12.2026** (R. Jezierski odszedł;
+  slaskwroclaw.pl — indeks, 403) — zmiana z tego tygodnia
+* Wieczysta Kraków — Andrzej Turecki, Prezes Zarządu Wieczysta Kraków S.A. (kswieczysta.com)
+
+I liga:
+* Lechia Gdańsk — Paolo Urfer (lechia.pl, 24.07.2026) · Arka Gdynia — Wojciech Pertkiewicz (arka.gdynia.pl/wladze-klubu)
+* Bruk-Bet Termalica — Danuta Witkowska, Prezes Klubu (brukbet.com) · Chrobry Głogów — Dariusz Kubiak (chrobry-glogow.pl)
+* ŁKS Łódź — Marcin Janicki (lkslodz.pl — indeks, 403) · Miedź Legnica — Tomasz Brusiło (miedzlegnica.eu/wladze-50)
+* Odra Opole — Tomasz Lisiński (odraopole.pl — indeks, 403) · Podbeskidzie — Krzysztof Sałajczyk (tspodbeskidzie.pl)
+* Pogoń Grodzisk Maz. — Jakub Dębiec (pogongrodzisk.pl/kontakt) · Polonia Bytom — Sławomir Kamiński (bs.poloniabytom.com.pl)
+* Polonia Warszawa — Gregoire Nitot (kspolonia.pl) · Puszcza Niepołomice — Jarosław Pieprzyca (puszcza-niepolomice.pl)
+* Ruch Chorzów — Seweryn Siemianowski (raport III kw. 2026, ksruch.com — indeks, 403) · Stal Rzeszów — Rafał Kalisz (stalrzeszow.pl)
+* Stal Mielec — Paweł Mrozik (komunikat 07.11.2026, stalmielec.com) · Pogoń Siedlce — Łukasz Firus (mkppogonsiedlce.pl, 12.01.2026)
+* Warta Poznań — Artur Meissner (wartapoznan.pl, 01.07.2026)
+* **Luka: Unia Skierniewice** — lista zarządu na stronie ładowana skryptem, nigdzie w oficjalnym źródle
+
+II liga:
+* Górnik Łęczna — Grzegorz Szkutnik (od 1.01.2026; gornik.leczna.pl — ekran weryfikacji, tylko indeks)
+* Znicz Pruszków — Tomasz Matuszewski · Rekord — Janusz Szymura · Sandecja — Grzegorz Stawiarski (17.03.2026)
+* Hutnik Kraków — Artur Trębacz (hutnikkrakow.com, 07.05.2026) · Podhale Nowy Targ — Michał Rubiś (nkp.podhale.pl/zarzad)
+* Olimpia Grudziądz — Tomasz Asensky (BIP) · Chojniczanka — Jarosław Klauzo · Stal Stalowa Wola — Marcin Łopatka (stal1938.pl)
+* Sokół Kleczew — Grzegorz Dobski · Lechia Zielona Góra — Maciej Murawski (lechia-zg.pl, 21.06.2025 — najnowsze; do potwierdzenia)
+* Legia II / Śląsk II — prezes klubu macierzystego (pole `rezerwyKlubu`)
+* **Luki:** GKS Tychy (strona podaje tylko 2 wiceprezesów KP GKS Tychy S.A.), Zawisza Bydgoszcz (ekran weryfikacji; w indeksie tylko
+  prezes stowarzyszenia, nie spółki), Avia Świdnik (antybot), Świt Szczecin (strona nie podaje zarządu), Resovia (strona podaje
+  zarząd stowarzyszenia wielosekcyjnego, nie spółki piłkarskiej)
+
+### Podpięcie prezesów — propozycja dla właściciela obszaru osób (sekcje 17/86); dziś NIE zrobione
+1. Jedno miejsce tożsamości: nowa funkcja `prezesRealny(s, klubId)` (np. w `src/engine/osobyGenerowane/`) — `PREZESI_KLUBOW[nazwa]`
+   tylko dla `s.kluby[klubId].poziom <= 3` (zasada „prawdziwi tylko E–II liga”) i tylko w sezonie startowym 2026/27 (dalej osoba żyje
+   w świecie gry). Rezerwy → wpis klubu z `rezerwyKlubu`.
+2. Trzy miejsca, które dziś biorą `osobaZKlucza(\`prezes:${klubId}\`)`, mają najpierw pytać `prezesRealny`:
+   `ludzieSwiata/index.ts` → `przejete()` (out.prezes) i `prezesGracza()`; `generatorZyciaKlubu/ludzie.ts` → `osobaZRozmow(…, "prezes")`;
+   `generatorRozmow/osobowosc.ts` → `rozmowcaWirtualny` dla roli prezes (fallback `rozmowcaPrezes`). Klucz zostaje `prezes:<klubId>`
+   (rozmowy starych zapisów), zmienia się tylko imię/nazwisko.
+3. Oznaczenie prawdziwej osoby: `OsobaSwiata` i `OsobaKlubu` dostają `realny?: true` (jak `Zawodnik.realny`, `Klub.trenerReal`).
+   W `nowaOsoba()` gałąź z `tz.realny` pomija warianty klucza `~uN` i `wolneImieWSwiecie` (prawdziwego człowieka się nie przemianowuje);
+   kolizję rozstrzyga się po stronie generowanej osoby. Prezesi trafiają do `realneOsoby()` / `realneWyzsze()`
+   (`osobyGenerowane/realne.ts`), więc `bezImiennika` nie wygeneruje ich imienników od III ligi w dół.
+4. Rotacja: osoba z `realny` w `ludzieNowySezonRdzen` — bez emerytury i bez losowego odejścia w sezonie startowym; zmiana prezesa
+   tylko przez paczkę świata (nowy typ zmiany „prezes” z datą i źródłem, jak „trener”).
+5. Płeć: z pola `plec`, gdy źródło je podaje; inaczej z formy rodzajowej funkcji w źródle (np. „prezeska”, „powołana”), a gdy jej
+   nie ma — z imienia wg list imion gry (`IMIONA_K`), z oznaczeniem „płeć ustalona z imienia”. Wiek: źródła nie podają — zostaje
+   wiek z generatora (`osobaZKlucza` → `Math.max(wiek, 42)`), z oznaczeniem „wiek szacunkowy”, bez udawania faktu. DNA/twarz: z klucza jak dziś.
+6. Stare zapisy: prezes widziany w rozmowach zmieniłby imię — decyzja właściciela: albo tylko nowe gry, albo migracja z wiadomością
+   „zmiana na stanowisku prezesa” (wtedy przez paczkę). Parytet: tester 17 i 86 po podpięciu, oba tryby kariery.
+## 19. Braki danych klubów — partia B (mazowieckie, łódzkie, wielkopolskie, kujawsko-pomorskie, pomorskie, opolskie; 24.12.2026)
+
+Licznik: `npx tsx scripts/dane-klubow/luki.ts --wszystkie --woj <klucz>` (kluby poziomów 4–9 wszystkich ścieżek województwa).
+Nowe wpisy w osobnych blokach „sesja 7, partia B (24.12)” na końcu `ZALOZENIE_KLUBOW` i `POJEMNOSC_KLUBOW`, każdy z URL-em
+oficjalnego źródła (strona klubu). `REGIONALNE_DANE` bez zmian — nie znalazłem żadnego adresu boiska w oficjalnym źródle.
+
+| województwo | klubów | bez roku przed → po | bez pojemności przed → po | bez adresu przed → po |
+|---|---|---|---|---|
+| mazowieckie | 468 | 259 → 255 | 24 → 24 | 1 → 1 |
+| łódzkie | 333 | 205 → 198 | 84 → 84 | 2 → 2 |
+| wielkopolskie | 481 | 219 → 217 | 8 → 7 | 0 → 0 |
+| kujawsko-pomorskie | 216 | 31 → 31 | 43 → 42* | 17 → 17 |
+| pomorskie | 290 | 55 → 55 | 66 → 65* | 30 → 30 |
+| opolskie | 283 | 79 → 79 | 104 → 104 | 7 → 7 |
+
+\* Kotwica Kórnik (wielkopolskie, 500 miejsc) gra w III lidze wspólnej ze ścieżkami kuj.-pom. i pomorską.
+Spadki „bez roku” są większe niż liczba wpisów, bo rezerwy (II/III) dziedziczą rok pierwszej drużyny.
+
+Wpisane (10: 9 lat założenia + 1 pojemność): Ożarowianka 1924, Escola Varsovia 2012, Zryw Sobolew 1946; KKS Koluszki 1925, KAS Konstantynów Łódzki 2014,
+PSV Łódź 2018, UMKS Korab Łask 2017, Jutrzenka Bychlew 1946; Stal Pleszew 1927, Kotwica Kórnik 500 miejsc.
+
+**Typowe powody luk:**
+* kluby amatorskie (poziomy 6–9) zwykle mają tylko Facebooka (nie wolno go używać jako źródła) albo stronę bez historii;
+  domeny w rodzaju „nazwaklubu.pl” często nie istnieją, są zaparkowane, mają strony w budowie albo należą do kogoś innego
+  (np. juvenia.pl to klub pływacki z Wrocławia, lzszywocice.pl to tenis stołowy, wlynkowko.pl to deweloper);
+* strony ZPN (lzpn.org, wielkopolskizpn.pl) nie mają publicznego katalogu klubów z rokiem założenia ani stadionem
+  (WZPN ma tylko bazę herbów); pzpn.pl i laczynaspilka.pl są pominięte (403);
+* strony OSiR/MOSiR opisują obiekt, ale nie wymieniają klubu (np. KCSiR Kwidzyn, ul. Sportowa 6, bez wzmianki o Suprze),
+  więc nie da się przypisać adresu ani pojemności bez zgadywania; boiska wiejskie nie mają podanej pojemności;
+* niejednoznaczna data na stronie klubu, czyli dwie daty bez wskazania jednej (lista do decyzji niżej);
+* kilka luk to kluby z innych województw w tej samej lidze (Kluczevia Stargard, Ślęza Wrocław, Warta Gorzów) —
+  zostawione partii, która ma te województwa, żeby nie zdublować kluczy.
+
+**Do decyzji (źródło oficjalne podaje dwie daty, nic nie wpisano):**
+* LZS Justynów (lzsjustynow.pl/historia): Koło LZS i sekcja piłki 1953, formalny klub LZS Justynów od 1998.
+* Stoczniowiec Płock (stoczniowiecplock.pl/historia-klubu/): koło „Stal” faktycznie powołane w 1950, ale tradycyjnie podaje się 1949.
+* Mszczonowianka (mszczonowianka.pl/historia.html): „dzieje sięgają czasów przedwojennych”, 1957 to zmiana nazwy — bez roku założenia.
+* Kluczevia Stargard (kluczevia.pl/i/historia-klubu/6): „oficjalna data powstania 10 maja 1948” — w grze już jest rok (inne województwo, nie zmieniałem).
+* **Decyzja 24.12 — LUKI z obiema datami (dane bez zmian):** LZS Justynów 1953 (koło LZS, sekcja) / 1998 (klub); Stoczniowiec
+  Płock 1950 (koło „Stal”) / 1949 (data tradycyjna); Stal Pleszew 1927 (herb, PKS) / 1953 (KS Stal od 21.12.1953).
+* **Przegląd S7 (24.12):** Stal Pleszew — NIE wpisane: oficjalna strona podaje dwie daty (1927 w herbie, nawiązanie do PKS;
+  KS Stal działa od 21.12.1953) — luka do decyzji, jak LZS Justynów / Stoczniowiec Płock.
+## 20. Kadry klubów UEFA 2026/27 (24.12.2026)
+
+Wszystkie **232 kluby zagraniczne** LM/LE/LK 2026/27 (z eliminacjami) sprawdzone z aktualnymi zgłoszeniami UEFA:
+partie LM 79 klubów (2753 zgłoszonych), LE 44 (1313), LK 109 (2514) — klub liczony w pierwszym pucharze, w którym gra.
+Mechanizm: `scripts/kluby-europejskie/kadry_uefa.py` → `dopelnienia_kadry.json` (na klub: URL listy UEFA z clubId i data
+pobrania) → `dopelnij.py` (kadry.ts; źródło z datą w `uzupelnienia.ts` „zrodla”). Idempotentne; przebudowa od zera:
+buduj.py → kadry_uefa.py → dopelnij.py.
+
+* **Źródło:** comp.uefa.com/v2/players?competitionId=1/14/2019&seasonYear=2027 — publiczne API, z którego uefa.com buduje
+  strony „Squad” klubów w edycji (zwykłe GET, ≈1 zapytanie/s, bez blokad). Strony klubów nie były potrzebne: każdy uczestnik
+  ma kadrę (≥ 23 zawodników) i listę UEFA.
+* **Stan przed:** kadry były już prawdziwe (Wikipedia „Current squad” + zgłoszenia UEFA z pierwszej budowy) — luk „brak kadry”
+  wśród uczestników 0. Błąd: **Inter** miał clubId AC Milan (50058) → w kadrze 31 zawodników Milanu (Maignan, Tomori, Modrić,
+  Pulišić…). Poprawione: usunięci, dopisanych 6 zgłoszonych przez Inter (clubId 50138), źródło poprawione.
+* **Zmiany:** 22 kluby; 16 dopisanych zgłoszonych (Inter 6, Man United 2, Getafe 2, Union SG, Sparta, Lyon, Kairat, Thun,
+  Brann), 18 wierszy uzupełnionych pustymi polami z UEFA (głównie pozycja szczegółowa; data ur., waga, numer), 31 usuniętych
+  (tylko Inter). Niczego nie nadpisano. Nowe gry i kolejne wczytania kadry gościa (mechanizm leniwy, jak dotąd); zapisy, w których
+  gość już powstał, bez zmian. Nowi prawdziwi nie kolidują z generowanymi (świat menedżera/zawodnika na starcie i po 12 sezonach).
+* **Luki:**
+  - 39 wierszy „doSprawdzenia” — zawodnik w kadrze klubu A, a w UEFA wyłącznie pod clubId B (np. Echeverri: Man City / Benfica,
+    Ethan Mbappé: Lille / PSG, Ismaheel: Qarabağ / Górnik Zabrze, Bushchan: Dynamo / Polissya). NIE usunięte: przy
+    wypożyczeniach UEFA podaje klub macierzysty (Bushchan, Azo, Gjini mają w kadrze „on loan from” B), więc rekord nie
+    rozstrzyga — do sprawdzenia na stronach klubów (lista w dopelnienia_kadry.json).
+  - 610 wierszy uczestników bez daty urodzenia (141 klubów; najwięcej Debreceni VSC 25, Connah's Quay 17, Zimbru, Auda 14) —
+    zawodnicy spoza list UEFA (eliminacje: listy niepełne); źródło nie podaje daty → pole puste.
+  - ok. 420 zawodników klubów fazy ligowej spoza list UEFA (z Wikipedii, np. Torreense 19) — nie zgłoszeni do UEFA albo
+    nieaktualni; bez oficjalnej strony klubu nie rozstrzygamy, zostają.
+  - Kluby spoza 2026/27 w danych (196, na kolejne sezony) — poza zakresem; bez kadry: Sant Julià, Tuzla City, Sfântul Gheorghe,
+    Domžale, Dnipro-1.
+  - Kadry z pierwszej budowy pochodzą częściowo z en.wikipedii (README katalogu) — nie zmieniane tą partią.

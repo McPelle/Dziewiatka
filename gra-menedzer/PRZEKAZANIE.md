@@ -107,6 +107,14 @@ Ikona aplikacji: `assets/ikona/` (źródło SVG + PNG 180/512/1024). `build-html
 - **Do sprawdzenia (sesja 2, 24.12.2026): uchwała PZPN o statusie zawodnika.** Zawodnik przesunięty z rezerw do pierwszego zespołu na szczeblu z umowami zawodowymi zostaje na dotychczasowym typie umowy do przełomu sezonu (`aktualizujTypyKontraktow` w `sezon.ts`); wczytanie zapisu robi to samo. Bez źródła PZPN reguły nie zmieniamy.
 Nic otwartego — użytkownik ma listę kolejnych poprawek, zapytać o nie.
 
+## Dla ChatGPT (grafika 3D, dźwięk, komentarz, spiker — sesja 7, 24.12.2026)
+- **Aliasy nazw klubów** (`src/data/aliasyNazwKlubow.ts`): `klub.nazwa` w grze jest KLUCZEM (herby, barwy, stadiony, archiwum,
+  zapisy) i się nie zmienia; na ekranie pokazujemy `nazwaWyswietlana(klub.nazwa)` (obsługuje też „… II”, „… U-19”).
+  Pierwszy wpis: „Tłuchovia Tłuchowo” → „Tłuchowia Tłuchowo” (pisownia KPZPN). Podpięte: tabela, terminarz, karta meczu,
+  relacja, ekran klubu, puchary i wiadomości (sesja 7). **Do podpięcia po Waszej stronie:** oprawa TV (belki, plansze, tablica
+  wyników, LED), komentarz (tekst i głos), spiker — wszędzie, gdzie wyświetlana lub wypowiadana jest nazwa klubu, użyjcie
+  `nazwaWyswietlana(...)` zamiast `klub.nazwa`; do wyszukiwania herbu/barw/stadionu nadal klucz `klub.nazwa`.
+
 ## Następne drobne pomysły (po realnych składach)
 - Dodać realny wiek także tam, gdzie są same nazwiska (ROSTERY) — jeśli regiowyniki poda datę urodzenia.
 - Ewentualnie realne składy również III liga (poziom 4), jeśli użytkownik poprosi.
