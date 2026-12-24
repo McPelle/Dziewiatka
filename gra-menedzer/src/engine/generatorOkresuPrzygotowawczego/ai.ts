@@ -153,7 +153,7 @@ export function zajetyAI(s: StanGry, klubId: string, rodzaj: Rodzaj, data: strin
  *  kariery): dzień po dniu planu AI (rytm tygodnia szczebla — fazy.ts: dzienTygodnia, obóz, sparingi z planu, plan
  *  obciążeń zrównoważony) liczone są obciążenie i zmęczenie drużyny, urazy przeciążeniowe na treningach (ta sama szansa co
  *  u gracza — przygotowanie.ts: szansaUrazuPrzygotowan; bez pogody dnia), udział zawodnika w pracy i praca na obozie →
- *  przygotowanie P, sufit kondycji 85 + 15 × P (L1) i ochrona w rundzie (L2). Zgranie i forma jak dotąd.
+ *  przygotowanie P, sufit kondycji sufitZPrzygotowania(P) — 88 / 95 / 100 (L1) i ochrona w rundzie (L2). Zgranie i forma jak dotąd.
  *  Zwraca liczbę urazów treningowych i zawodników (tester obozów). */
 export function efektPrzygotowanAI(s: StanGry, rodzaj: Rodzaj): { urazy: number; zawodnikow: number; wgPoziomu: Record<number, [number, number]> } {
   const plany = planyAI(s, rodzaj); const z0 = ziarnoKariery(s); const dzis = dzisiaj(s);

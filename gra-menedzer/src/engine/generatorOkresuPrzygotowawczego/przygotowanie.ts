@@ -4,8 +4,11 @@
 //     u — udział w pracy okresu: obciążenie dni (OBC × plan obciążeń), w których zawodnik trenował zdrowy, przez obciążenie
 //         planu zrównoważonego całego okresu (maks. 1; plan lekki ≈ 0,75, nieobecność i uraz obniżają);
 //     o — praca na obozie: suma premii kondycji obozu z dni obozu (efekty.kondycja × mnożnik dnia) / CEL_OBOZU (maks. 1).
-//   L1 sufit kondycji = 85 + 15 × P: bez przygotowań 85, pełny okres bez obozu 90, pełny okres z obozem 100. W okresie sufit
-//      liczony z dotychczasowej pracy; w rundzie sufit regeneracji tygodniowej rośnie liniowo do 100 po 5. kolejce.
+//   L1 sufit kondycji z P — łamana (MODEL GRY, decyzja koordynatora sesji 5: klub bez obozu też trenuje na miejscu):
+//      P = 0 (bez przygotowań — uraz/dołączył po okresie) 88, P = 1/3 (pełny okres bez obozu) 95, P = 1 (pełny okres
+//      z dobrym obozem) 100; między punktami liniowo (88 + 21 × P do 1/3, potem 95 + 7,5 × (P − 1/3)). Wcześniej 85 + 15 × P
+//      (85 / 90 / 100) — za duża kara za brak obozu: zespół trenujący cały okres u siebie zaczynał ligę 10 pkt za obozowiczami.
+//      W okresie sufit liczony z dotychczasowej pracy; w rundzie sufit regeneracji tygodniowej rośnie liniowo do 100 po 5. kolejce.
 //   L2 ochrona przed urazami mięśniowymi w meczu: f = 0,18 × P przez 6 kolejek rundy, potem liniowo do 0 w 13. kolejce
 //      (urazyMeczu.ts). Kierunek z literatury (przewlekłe obciążenie chroni — Gabbett 2016, Windt 2017); liczby to MODEL GRY.
 // Stare zapisy: brak `z.przygotowanie` (lub okres zaczęty przed tą wersją — licznik bez początku okresu) = sufit 100 i brak
@@ -14,7 +17,7 @@ import type { StanGry, Zawodnik } from "../types";
 import type { TypDnia } from "./fazy";
 
 export const PRZYGOTOWANIE = {
-  sufitMin: 85, rozpietosc: 15, wagaOkresu: 1 / 3, celObozu: 16,
+  sufitMin: 88, sufitBezObozu: 95, sufitMaks: 100, wagaOkresu: 1 / 3, celObozu: 16,
   kolejekWyrownania: 4, ochronaMaks: 0.18, ochronaPelnaKolejek: 6, ochronaKoniecKolejek: 12,
 } as const;
 
@@ -26,7 +29,12 @@ export interface PrzygotowanieZawodnika { p: number; k0: number; sez: number }
 const r3 = (x: number) => Math.round(x * 1000) / 1000;
 export const stopienPrzygotowania = (u: number, o: number): number =>
   Math.max(0, Math.min(1, PRZYGOTOWANIE.wagaOkresu * Math.min(1, Math.max(0, u)) + (1 - PRZYGOTOWANIE.wagaOkresu) * Math.min(1, Math.max(0, o))));
-export const sufitZPrzygotowania = (p: number): number => PRZYGOTOWANIE.sufitMin + PRZYGOTOWANIE.rozpietosc * p;
+/** L1: sufit kondycji z przygotowania P (0–1): łamana 88 (P = 0) → 95 (P = wagaOkresu, pełny okres bez obozu) → 100 (P = 1). */
+export function sufitZPrzygotowania(p: number): number {
+  const { sufitMin: a, sufitBezObozu: b, sufitMaks: c, wagaOkresu: w } = PRZYGOTOWANIE;
+  const x = Math.max(0, Math.min(1, p));
+  return x <= w ? a + ((b - a) * x) / w : b + ((c - b) * (x - w)) / (1 - w);
+}
 
 /** Mnożnik kondycji dnia przygotowań (ten sam co gra.ts: dzienPrzygotowanGen → mnKondycja). */
 export function mnKondycjiDnia(typ: TypDnia, fazaIdx: number, planKondycja: number): number {
@@ -90,7 +98,7 @@ export function kolejekRundy(s: StanGry, z: Zawodnik): number | null {
   const p = z.przygotowanie; if (!p || p.sez !== s.sezon || s.okres) return null;
   const n = s.kolejka - p.k0; return n >= 0 ? n : null;
 }
-/** L1: sufit regeneracji w rundzie (sezon.ts: tydzien — po meczu kolejki, przed s.kolejka++) — 85 + 15 × P przed 1. i po
+/** L1: sufit regeneracji w rundzie (sezon.ts: tydzien — po meczu kolejki, przed s.kolejka++) — sufitZPrzygotowania(P) przed 1. i po
  *  1. kolejce, potem liniowo do 100 po 5. kolejce (6. mecz rundy bez różnicy). */
 export function sufitKondycjiSezonu(s: StanGry, z: Zawodnik): number {
   const n = kolejekRundy(s, z); if (n == null) return 100;
