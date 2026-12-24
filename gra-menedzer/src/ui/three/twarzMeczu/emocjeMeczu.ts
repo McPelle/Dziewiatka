@@ -14,28 +14,30 @@ export interface EmocjaZywa extends EmocjaTwarzy {
   /** wzrok w dół (rozpacz, wstyd) 0..1 */ wzrokDol?: number;
   /** wpatrzenie w cel — rzadkie mruganie, bez rozglądania (karny, mur) 0..1 */ wpatrzenie?: number;
   /** nie śledzi piłki (cieszynka, ból, rozpacz) */ bezPilki?: boolean;
+  /** E5: wydech przez ściągnięte wargi (po pudle, rozpacz; oddech przez zęby przy bólu) 0..1 */ wydech?: number;
+  /** E5: przebieg w czasie (przebiegEmocji.PRZEBIEGI): narastanie → szczyt → wygaszenie z mikroruchami; brak — stała mina */ przebieg?: string;
 }
 
 /** Emocje zdarzeń meczowych (nazwy używane przez zawodnik3d.emocja i Mecz3D). Stare nazwy zostają (rozmowy, konferencje). */
 export const EMOCJE_MECZU: Record<string, EmocjaZywa> = {
   neutralna: {},
   /** strzelec po golu: krzyk radości, szeroko otwarte usta, zmrużone oczy, czerwona twarz */
-  gol: { radosc: 1, krzyk: 0.75, rumieniec: 0.55, bezPilki: true },
+  gol: { radosc: 1, krzyk: 0.75, rumieniec: 0.55, bezPilki: true, przebieg: "gol" },
   /** euforia (cieszynka z krzykiem do trybun) */
-  krzyk: { zlosc: 0.25, krzyk: 1, radosc: 0.35, rumieniec: 0.7, bezPilki: true },
+  krzyk: { zlosc: 0.25, krzyk: 1, radosc: 0.35, rumieniec: 0.7, bezPilki: true, przebieg: "krzyk" },
   radosc: { radosc: 0.85, rumieniec: 0.2 },
   /** kartka: złość i protest — zmarszczone brwi i nos, zaciśnięte zęby, wyraźna lwia zmarszczka */
   kartka: { zlosc: 1, krzyk: 0.25, rumieniec: 0.45 },
   zlosc: { zlosc: 0.9, rumieniec: 0.35 },
   /** zmarnowana okazja: grymas niedowierzania — brwi do środka w górę, zaciśnięte usta, złość na siebie */
-  frustracja: { zlosc: 0.55, smutek: 0.5, zdziwienie: 0.25, rumieniec: 0.3, bezPilki: true },
+  frustracja: { zlosc: 0.55, smutek: 0.5, zdziwienie: 0.25, rumieniec: 0.3, bezPilki: true, przebieg: "frustracja" },
   /** stracony gol: rozpacz — opadające kąciki, brwi w górę do środka, wzrok w dół */
-  rozpacz: { smutek: 1, zmeczenie: 0.35, zdziwienie: 0.2, krzyk: 0.12, wzrokDol: 0.8, bezPilki: true },
+  rozpacz: { smutek: 1, zmeczenie: 0.35, zdziwienie: 0.2, krzyk: 0.12, wzrokDol: 0.8, bezPilki: true, przebieg: "rozpacz" },
   porazka: { smutek: 0.9, zmeczenie: 0.3, wzrokDol: 0.4 },
   /** końcówka meczu: ciężkie powieki, usta otwarte do oddechu (oddech dokłada mowa ciała z wysiłku rig.wysilek) */
   zmeczenie: { zmeczenie: 1, rumieniec: 0.35 },
   /** kontuzja: zaciśnięte oczy, grymas, odsłonięte zęby, blada twarz */
-  bol: { bol: 1, zlosc: 0.35, smutek: 0.45, krzyk: 0.25, bezPilki: true },
+  bol: { bol: 1, zlosc: 0.35, smutek: 0.45, krzyk: 0.25, bezPilki: true, przebieg: "bol" },
   /** przed karnym / przy murze: wpatrzenie, zmrużone oczy, zaciśnięte usta, rzadkie mruganie */
   skupienie: { skupienie: 1, wpatrzenie: 1 },
   zdziwienie: { zdziwienie: 1 },
@@ -61,15 +63,17 @@ export interface MimikaSkory {
  * `w` — wagi z morfyMimiki (zmieniane w miejscu: zostają tylko morfy modelu, wzmocnione o brakujące składowe);
  * `wzmocnienie` — czytelność z odległości (1 w zbliżeniu, do ~1,25 w planie średnim).
  */
-export function rzutMimiki(w: Record<string, number>, wzmocnienie = 1, skora?: MimikaSkory): MimikaSkory {
+export function rzutMimiki(w: Record<string, number>, wzmocnienie = 1, skora?: MimikaSkory, pelneMorfy = false): MimikaSkory {
   const g = (k: string) => w[k] ?? 0;
   const mruz = Math.max(g("e_mruzL"), g("e_mruzP")), nos = g("e_nosZmarszcz"), pol = g("e_policzkiUn"), warga = g("e_wargaGora"), broda = g("e_brodaUn"), dol = g("e_warDolDol");
   const k = wzmocnienie;
   // brakujące składowe przez morfy, które model ma: warga górna → rozciągnięcie ust, broda → zaciśnięcie, warga dolna → szczęka
-  w.e_rozciag = cl((g("e_rozciag") + warga * 0.35) * k, 0, 1);
-  w.e_zacisk = cl((g("e_zacisk") + broda * 0.4 + nos * 0.15) * k, 0, 1);
-  w.e_szczeka = cl((g("e_szczeka") + dol * 0.15) * k, 0, 1);
-  w.e_brwiDL = cl((g("e_brwiDL") + nos * 0.25) * k, 0, 1); w.e_brwiDP = cl((g("e_brwiDP") + nos * 0.25) * k, 0, 1);
+  // (E5) postać 4K ma te morfy (pelneMorfy) — bez rzutu, który dublowałby ruch (szerokie kąciki, opuszczona żuchwa przy uśmiechu)
+  const z = pelneMorfy ? 0 : 1;
+  w.e_rozciag = cl((g("e_rozciag") + warga * 0.35 * z) * k, 0, 1);
+  w.e_zacisk = cl((g("e_zacisk") + (broda * 0.4 + nos * 0.15) * z) * k, 0, 1);
+  w.e_szczeka = cl((g("e_szczeka") + dol * 0.15 * z) * k, 0, 1);
+  w.e_brwiDL = cl((g("e_brwiDL") + nos * 0.25 * z) * k, 0, 1); w.e_brwiDP = cl((g("e_brwiDP") + nos * 0.25 * z) * k, 0, 1);
   for (const n of ["e_usmL", "e_usmP", "e_brwiWew", "e_smutek", "e_szerOczy"]) w[n] = cl(g(n) * k, 0, 1.1);
   const s = skora ?? { czolo: 0, lwia: 0, kurze: 0, bruzdy: 0, mruz: 0, szer: 0 };
   const brwiD = (g("e_brwiDL") + g("e_brwiDP")) / 2, usm = (g("e_usmL") + g("e_usmP")) / 2;

@@ -5,7 +5,9 @@
 //  • oczy: mruganie z tempem osoby (rzadziej w skupieniu, częściej w zmęczeniu, z mrugnięciem przy sakkadzie), ruch gałek
 //    za piłką (sakkady + śledzenie), w zbliżeniu lekki skręt głowy, gdy piłka ucieka z pola widzenia;
 //  • emocje meczowe (emocjeMeczu.ts) rzutowane na 12 morfów modelu i na farbę skóry (mrużenie, lwia zmarszczka, kurze łapki);
-//  • zadyszka: usta otwarte w rytmie oddechu z wysiłku i zmęczenia (rig.wysilek / rig.zmeczenie / rig.oddechF).
+//  • zadyszka: usta otwarte w rytmie oddechu z wysiłku i zmęczenia (rig.wysilek / rig.zmeczenie / rig.oddechF);
+//  • E5: przebieg emocji w czasie (przebiegEmocji.ts) — gol, krzyk, pudło (frustracja), rozpacz, ból: narastanie, szczyt,
+//    wygaszenie, mikroruchy; składowe spoza portretu (ból, wydech, nozdrza, szyja) na morfach postaci 4K (warstwaZywa).
 // Bez nowych atrybutów wierzchołków (iOS: limit 16) — tylko uniformy i gałęzie shadera zależne od uniformu „detal”.
 // Podpięcie: twarzModelu.ustawTwarz (hak: uniformy + GLSL_ZYWA + klatka), zawodnik3d.stworzPostac (polaczRig),
 // Mecz3D (ustawCelWzroku — piłka; zbliżenia kamery TV: zblizeniaTwarzy.ts).
@@ -16,6 +18,7 @@ import {
   EMOCJE_MECZU, MORFY_MIMIKI_MODELU, krokMrugania, krokWzroku, nowyMruganie, nowyWzrok, oddechUst, pikseleGlowy, poziomLod, przesuniecieTeczowki, rzutMimiki,
   skoraWysilku, wzmocnienieLod, ZAKRES_OKA, type EmocjaZywa, type LodTwarzy, type MimikaSkory,
 } from "./emocjeMeczu";
+import { minaPrzebiegu, nowyPrzebieg, PRZEBIEGI, warstwaZywa } from "./przebiegEmocji";
 
 export { EMOCJE_MECZU, type EmocjaZywa, type LodTwarzy } from "./emocjeMeczu";
 
@@ -117,6 +120,11 @@ if (typeof window !== "undefined") (window as unknown as { __twarze?: typeof sta
 const _M = new THREE.Matrix4(), _Mi = new THREE.Matrix4(), _v = new THREE.Vector3(), _c = new THREE.Vector3(), _q = new THREE.Quaternion(), _e = new THREE.Euler(0, 0, 0, "YXZ");
 /** Morfy, które zostają w planie ogólnym (sylwetka głowy: objętość włosów, tusza, kształt czaszki). */
 const MORFY_DALEKO = ["lysy", "tusza", "glowa_szer", "glowa_dl", "kobieta"];
+/** E5: morfy mimiki postaci 4K spoza 12 morfów dawnego modelu (generuj.py: morfy_mimiki) — zerowane w planie ogólnym; warstwa 4K
+ *  zapisywana co klatkę także zerem (ustaw() zmienia tylko podane wagi). */
+const MORFY_4K = ["e_mruzL", "e_mruzP", "e_nosZmarszcz", "e_policzkiUn", "e_wargaGora", "e_brodaUn", "e_warDolDol", "e_brwiZewL", "e_brwiZewP", "e_ustaSciag", "e_ustaDziob", "e_nozdrza", "e_szyjaNap"];
+const MORFY_WARSTWY = ["e_ustaSciag", "e_ustaDziob", "e_nozdrza", "e_szyjaNap"] as const;
+const POLA_WARSTWY = ["bol", "wydech", "krzyk", "radosc", "zdziwienie"] as const;
 
 export interface OpcjeZywej {
   p: ParametryTwarzy;
@@ -131,8 +139,11 @@ export interface OpcjeZywej {
 
 export interface TwarzZywa {
   lod: LodTwarzy;
+  /** Mina (EMOCJE_MECZU albo obiekt). Ustawienie emocji z polem `przebieg` uruchamia jej przebieg w czasie od t = 0. */
   emocja: EmocjaZywa;
   rig?: Rig;
+  /** E5: krok przebiegu emocji (twarzModelu.krok, przed mimiką) — mina w tej chwili albo null (stała mina). */
+  krokPrzebiegu(dt: number): EmocjaZywa | null;
   /** Poziom szczegółu w tej klatce (przy zmianie przestawia morfy: plan ogólny bez mimiki i morfów tożsamości). */
   sprawdzLod(r: THREE.WebGLRenderer, cam: THREE.Camera): LodTwarzy;
   /** Klatka (poziom ≥ 1): `w` — wagi mimiki (morfyMimiki + mowa) do zmiany w miejscu; ustawia uniformy oczu i skóry. */
@@ -155,12 +166,29 @@ export function twarzZywa(o: OpcjeZywej): TwarzZywa {
   const mim: MimikaSkory = { czolo: 0, lwia: 0, kurze: 0, bruzdy: 0, mruz: 0, szer: 0 };
   const daleko: Record<string, number> = {}; for (const k of Object.keys(o.baza)) daleko[k] = MORFY_DALEKO.includes(k) ? o.baza[k] : 0;
   for (const k of MORFY_MIMIKI_MODELU) daleko[k] = 0;
+  for (const k of MORFY_4K) daleko[k] = 0;
+  const g4k = !!o.skora.geometry.userData.postac4k; // postać 4K: zęby, język i pełne morfy mimiki
+  // E5: przebieg emocji (czas od zdarzenia; po przerwie w klatkach — np. plan ogólny bez mimiki — czas z zegara) i wygładzone
+  // składowe warstwy 4K (stała mina bez przebiegu nie przeskakuje)
+  const prz = nowyPrzebieg(p.ziarno); let emo: EmocjaZywa = {}, t0 = 0, ostP = 0;
+  const wS = { bol: 0, wydech: 0, krzyk: 0, radosc: 0, zdziwienie: 0 }, eW: EmocjaZywa = {};
   let lod: LodTwarzy = 1 /* pierwsza klatka mierzy poziom; 1 — bez gęstych włosów na starcie */, wymus: LodTwarzy | null = null, wzrokW: { yaw: number; pitch: number } | null = null, nr = 0;
   let otw = 1, glowaYaw = 0, glowaPitch = 0, glowaWpis: { q: THREE.Quaternion; baza: THREE.Quaternion } | null | undefined;
   const ciemna = Math.max(0, Math.min(1, (0.55 - (p.skora[0] * 0.3 + p.skora[1] * 0.55 + p.skora[2] * 0.15)) / 0.3));
   const ziel: { yaw: number; pitch: number } = { yaw: 0, pitch: 0 };
   const api: TwarzZywa = {
-    lod, emocja: {},
+    lod,
+    get emocja() { return emo; },
+    set emocja(e: EmocjaZywa) {
+      if (e === emo) return; emo = e;
+      prz.klucze = (e.przebieg && PRZEBIEGI[e.przebieg]) || null; prz.t = 0; t0 = ostP = performance.now();
+    },
+    krokPrzebiegu(dt) {
+      if (!prz.klucze) return null;
+      const t = performance.now();
+      prz.t = t - ostP > 300 ? (t - t0) / 1000 : prz.t + dt; ostP = t;
+      return minaPrzebiegu(prz);
+    },
     wymusLod(l) { wymus = l; },
     wymusWzrok(k) { wzrokW = k; },
     mrugnij() { if (mrug.faza < 0) mrug.faza = 0; },
@@ -188,10 +216,15 @@ export function twarzZywa(o: OpcjeZywej): TwarzZywa {
     },
     klatka(w, dt, _r, scena) {
       const t0 = performance.now();
-      const e = api.emocja, rig = api.rig;
+      const e = prz.klucze ? prz.wynik : emo, rig = api.rig;
+      // E5: warstwa 4K (ból, wydech, krzyk: powieki, nos, warga, nozdrza, szyja) z wygładzonych składowych miny
+      const aW = 1 - Math.exp(-dt * 9);
+      for (const k of POLA_WARSTWY) { wS[k] += ((e[k] ?? 0) - wS[k]) * aW; eW[k] = wS[k]; }
+      for (const k of MORFY_WARSTWY) w[k] = w[k] ?? 0;
+      warstwaZywa(w, eW);
       // rzut mimiki na morfy modelu i skórę (mrużenie, nos, policzki); w planie średnim wzmocniona
-      rzutMimiki(w, wzmocnienieLod(lod), mim);
-      const bol = e.bol ?? 0, zm = e.zmeczenie ?? 0;
+      rzutMimiki(w, wzmocnienieLod(lod), mim, g4k);
+      const bol = wS.bol, zm = e.zmeczenie ?? 0;
       // zadyszka: usta w rytmie oddechu (wysiłek z biegu, zmęczenie z kondycji i minuty)
       const wys = rig?.wysilek ?? 0, zmR = rig?.zmeczenie ?? 0;
       const odd = oddechUst(wys, Math.max(zmR, zm * 0.7), rig?.oddechF ?? 0); if (odd > 0) w.e_szczeka = Math.min(1, Math.max(w.e_szczeka ?? 0, odd + (w.e_szczeka ?? 0) * 0.5));
@@ -233,8 +266,9 @@ export function twarzZywa(o: OpcjeZywej): TwarzZywa {
       uni.uZMim.value.set(mim.czolo, Math.max(mim.lwia, bol * 0.7), Math.max(mim.kurze, bol * 0.8), mim.bruzdy);
       uni.uZSkora.value.set(lod === 2 ? 1 : 0, sk.rumieniec, sk.pot, sk.bladosc);
       uni.uZDet.value.w = Math.max(mim.mruz, bol * 0.8);
-      // usta: model nie ma zębów ani języka — w zbliżeniu otwarcie umiarkowane (krzyk czytelny, bez „wywalonej” wargi)
-      if (lod === 2) w.e_szczeka = Math.min(w.e_szczeka ?? 0, 0.45);
+      // usta: dawny model nie ma zębów ani języka — w zbliżeniu otwarcie umiarkowane (krzyk czytelny, bez „wywalonej” wargi);
+      // E5: postać 4K ma zęby i język — krzyk radości po golu z szeroko otwartymi ustami
+      if (lod === 2) w.e_szczeka = Math.min(w.e_szczeka ?? 0, g4k ? 0.8 : 0.45);
       uni.uZUsta.value.x = w.e_szczeka ?? 0;
       statTwarzy.ms += performance.now() - t0; statTwarzy.klatki++;
     },
