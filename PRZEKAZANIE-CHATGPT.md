@@ -190,3 +190,7 @@ Zasada gracza: jeśli czegoś nie da się znaleźć w oficjalnym źródle, zosta
 - **Test po wydaniu:** wersja, numer i PWA ✔. W e2e pada krok „zapis → przeładowanie → Kontynuuj karierę”. Ten sam błąd jest też na zbudowanej 2.1.18, a 23.12 wieczorem przechodził, więc to nie regres 2.1.19. Diagnoza: S2 (w toku).
 - **Do 2.1.20 (gotowe na gałęziach sesji):** S2 (wczytanie, finanse, paczka startowa −12 MB), S3 (juniorzy FP, rynek FP, asystent FP, zgodność), S4 (kalendarz 2027/28, baraże, rezerwy, urazy), S5 (przełączniki, wpływ sztabu, odnowa, juniorzy), S6 (rotacja 98,4%, rynek AI), S7 (paczka 2, pojemności, futsal, trenerzy).
 - **Do przejęcia (ChatGPT):** asystent FP podaje w `minutaFP` pola `naBoisku` i `lotny` (S3 eb89a8910), które scena 3D powinna czytać.
+
+## Luki (24.12 08:25 PL)
+- **Wypożyczenia z zagranicy (luka modelu, S6):** kluby Ekstraklasy mają 0 wypożyczeń na sezon przez 10 sezonów. W grze wypożycza się tylko od klubu wyższego szczebla, a zagranicznych klubów wypożyczających nie ma. Status: do przejęcia (2.1.21+).
+- **Przychody transferowe Ekstraklasy za niskie (S6):** ~70–100 mln zł/sezon vs 220–301 mln zł (GT/ESA). Status: w toku (kalibracja po zielonym parytecie, osobny commit).
