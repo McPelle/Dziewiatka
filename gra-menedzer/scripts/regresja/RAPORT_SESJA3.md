@@ -1047,3 +1047,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** Skład lig poza drużynami osób generowany co sezon (wersja streszczona) — awanse i spadki śledzone dla drużyn osób.
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## Kalendarz hali i plaży: kolizje z meczem 11 × 11 u wszystkich łączących, okna kadr futsalu FIFA (2.1.20, KONTROLA 137)
+- **Zrobione:** meczLigowyKlubuWDniu (osobny commit w obszarze kalendarza, reguła bez zmian), warunek kolizji w dzien.ts dla klubów AI, OKNA_FIFA_FUTSAL + oknaFifaFutsal + naZgrupowaniu, PowolanieFP.od/do (opcjonalne). Test w sekcji 100; sekcje 66–69, 82 ✓; 18 — znany błąd sesji 7.
+- **Źródło:** FIFA Futsal International Match Calendar 2025–2028 (digitalhub.fifa.com, 28.08.2025); uchwała PZPN VII/104.
+- **Model gry:** okna po 2028; terminy U-19 i plaży.
+- **Ryzyka:** Wyniki lig hali u osób z klubów AI mogą się zmienić (osoba opuszcza mecz w dniu meczu 11 × 11) — losowania bez zmian (losFP z ziarna).
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule

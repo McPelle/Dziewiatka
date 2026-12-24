@@ -11,7 +11,7 @@ import { mlodziezDnia } from "./mlodziez";
 import { NAZWA_DYSC, klauzula, poprosOAneks, poprosOZgode, sekcjaFutsalu, sezonDaty, uprawnienie, zgodyDnia } from "./zgoda";
 import { prefHalaPlaza } from "../kontrakty/zapisy";
 import { poMeczuRozwoj } from "./rozwoj";
-import { kadryFPDnia } from "./kadry";
+import { kadryFPDnia, naZgrupowaniu } from "./kadry";
 import { tekstFP } from "./rozmowy";
 import { nagrodySezonuFP } from "./nagrody";
 import { pucharyDnia } from "./puchar";
@@ -19,6 +19,7 @@ import { finalyDnia } from "./finaly";
 import { swiatDnia } from "./rejestrSwiata";
 import { obsadaFP, sedziowieFP } from "./sedziowie";
 import { uprawnionyOd } from "./okna";
+import { meczLigowyKlubuWDniu } from "../kalendarz";
 import { profilAgenta } from "../generatorRynku/agenci";
 import { KOLEJEK_W_ROKU, rozliczenieAgenta } from "../generatorRynku/agenciFifa";
 import { glowna, glownaDnia } from "./glowna";
@@ -213,7 +214,10 @@ function rozegrajLigi(s: StanGry, osoby: { z: Zawodnik; o: OsobaFP }[], flagi: F
           if (!up.moze || g.z.uraz || (g.z.kondycja ?? 100) < 35) { g.u.opuszczone++; return false; }
           { const ob = graWOkresiePrzygotowawczym(s, g.z, g.o, L.terminy[k]); if (!ob.moze) { g.u.opuszczone++; logB(s, osobaB(s, g.z.id), 31, "⛺", `${pelne(g.z)} opuszcza mecz drużyny ${g.u.druzyna}: ${ob.powod}.`, 1); return false; } } // 2.1.19 (P144)
           if ((g.u.pauza ?? 0) > 0) { g.u.pauza!--; g.u.opuszczone++; return false; }
-          if (flagi.mecz11 && g.z.klubId === s.mojKlub) {
+          if (naZgrupowaniu(g.o, L.terminy[k])) { g.u.opuszczone++; logB(s, osobaB(s, g.z.id), 31, "🇵🇱", `${pelne(g.z)} opuszcza mecz drużyny ${g.u.druzyna} — zgrupowanie reprezentacji w oknie FIFA.`, 1); return false; } // 2.1.20: FIFA Futsal IMC 2025–2028
+          // 2.1.20 (VII/104 — łączenie dyscyplin): mecz ligowy 11 × 11 tego samego dnia ma pierwszeństwo — klub gracza z planu tygodnia,
+          // pozostali (kluby AI) z kalendarza ich szczebla (kalendarz.meczLigowyKlubuWDniu); wcześniej kolizja tylko u zawodników klubu gracza
+          if (g.z.klubId === s.mojKlub ? flagi.mecz11 : !!g.z.klubId && meczLigowyKlubuWDniu(s, g.z.klubId, L.terminy[k])) {
             g.u.opuszczone++;
             logB(s, osobaB(s, g.z.id), 31, "📅", tekstFP(s, "kolizja", `kol|${g.z.id}|${L.key}|${k}`, { imie: pelne(g.z), druzyna: g.u.druzyna, dysc: NAZWA_DYSC[L.dysc] }), 1);
             return false;

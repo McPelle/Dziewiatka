@@ -4313,6 +4313,16 @@ async function sekcja100HalaSesja3() {
           && 2 * ile("fI", 12, "spadek") === 4 * ile("fII", 8, "awans") && 4 * ile("fII", 8, "spadek") === 8 && ile("pEkstra", 10, "spadek") === ile("pI", 8, "awans") && ile("pEkstra", 10, "mp") === 8;
         wy.push(`${sez}: FE ${n(E)}/${E.terminarz.length} kol., I liga ${n(I)}, II liga ${n(II)}, plaża ${n(PE)}`); }
       ok(okR, `rozgrywki hali i plaży w 3 sezonach: liczba drużyn, mecz i rewanż, strefy i bilans awansów i spadków między szczeblami (${wy.join("; ")}; FE 2026/27 — para Przemyśl–Katowice jak w opublikowanym terminarzu)`); }
+    // 2.1.20 (kalendarz FP): kolizja z meczem ligowym 11 × 11 także u zawodników klubów AI (VII/104) i okna kadr futsalu FIFA (IMC 2025–2028)
+    { const KA = await import("../../src/engine/kalendarz"), KD = await import("../../src/engine/futsalPlaza/kadry"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any;
+      const kl: any = Object.values(s.kluby).find((k: any) => k.id !== s.mojKlub && k.poziom === 5 && s.ligi[4]?.kluby.includes(k.id)); const liga = s.ligi[kl.poziom - 1];
+      const pon = KA.poniedzialekTygodnia(KA.dateKolejki(s.sezon, liga.terminarz.length, 3, KA.kalendarzSzczebla(liga.nazwa, liga.poziom)));
+      const dni = Array.from({ length: 7 }, (_, i) => { const d = new Date(pon); d.setDate(d.getDate() + i); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; });
+      const graWDni = dni.filter((d) => KA.meczLigowyKlubuWDniu(s, kl.id, d));
+      const o26 = KD.oknaFifaFutsal(2026), o30 = KD.oknaFifaFutsal(2030); const os: any = { kadry: [{ od: "2026-10-12", do: "2026-10-21" }] };
+      ok(graWDni.length === 1 && ["5", "6"].includes(String((new Date(graWDni[0]).getDay() + 6) % 7)) && o26.length === 4 && o26[0].od === "2026-04-06" && o26[3].typ === "II" && o30.length === 5 && KD.naZgrupowaniu(os, "2026-10-17") && !KD.naZgrupowaniu(os, "2026-10-22")
+        && /meczLigowyKlubuWDniu\(s, g\.z\.klubId/.test(czytaj("src/engine/futsalPlaza/dzien.ts")) && /naZgrupowaniu\(g\.o/.test(czytaj("src/engine/futsalPlaza/dzien.ts")),
+        `kalendarz hali: klub AI gra mecz ligowy w ${graWDni[0]} (sobota/niedziela tygodnia kolejki) — zawodnik łączący opuszcza mecz hali tego dnia; okna FIFA futsalu 2026: ${o26.map((w) => w.od.slice(5)).join(", ")}; po 2028 — jak 2027 (MODEL); zgrupowanie blokuje mecz klubowy`); }
     // 2.1.20: komplety hali i plaży jako dane i ekonomia (FE art. 32.5, 32.1 b, 10.8; umowa sprzętowa wspólnym kodem sponsorów 11 × 11)
     { const KP = await import("../../src/engine/futsalPlaza/komplety"), SZ = await import("../../src/engine/generatorSponsorow/szczebel"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
       const E = FP.ligaFP(s, "fEkstra", 2026, undefined), Z = FP.ligaFP(s, "fZPN", 2026, "mazowieckie"), B = FP.ligaFP(s, "pEkstra", 2027, undefined);

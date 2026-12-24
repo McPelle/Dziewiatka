@@ -129,3 +129,4 @@ Halówka i plażówka: można zmienić drużynę w otwartym oknie, a agent negoc
 Drużyna hali i plaży ma cel od zarządu sekcji — widać, czy jest na kursie.
 W hali gospodarz zmienia strój, gdy barwy są podobne — jak w regulaminie Futsal Ekstraklasy; panel pokazuje komplety i dostawę od producenta.
 Panel hali pokazuje, czy hala spełnia wymóg licencyjny boiska.
+Kadra futsalu zbiera się w prawdziwych oknach FIFA, a zawodnik na zgrupowaniu nie gra wtedy w klubie; mecz w piłce 11-osobowej ma pierwszeństwo także w klubach AI.

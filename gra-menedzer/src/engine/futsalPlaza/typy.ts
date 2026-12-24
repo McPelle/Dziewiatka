@@ -16,7 +16,7 @@ export interface UdzialFP {
   seria?: { data: string; n: number };
   przewrotki?: number;                   // 2.1.19 (P142): gole z przewrotki i nożyc (plaża) // 2.1.19 (P138): kolejne mecze turnieju plażowego dzień po dniu // 2.1.19 (H46): ostatni mecz osoby (relacja tekstowa)                  // 2.1.19 (H33): uprawnienie w Extranecie od otwarcia okna (dołączenie poza oknem)
 }
-export interface PowolanieFP { d: number; data: string; kadra: string; dysc: Dyscyplina; rywal: string; wynik?: string; gole: number; zagral: boolean; turniej?: string /* 2.1.19: mecz turnieju reprezentacji (swiat.ts) */ }
+export interface PowolanieFP { d: number; data: string; kadra: string; dysc: Dyscyplina; rywal: string; wynik?: string; gole: number; zagral: boolean; turniej?: string /* 2.1.19: mecz turnieju reprezentacji (swiat.ts) */; /** 2.1.20: okno FIFA zgrupowania (zwolnienie z klubu od–do, ISO) */ od?: string; do?: string }
 export interface OsobaFP {
   zid: string;
   klauzula?: Klauzula;                    // zapis w umowie z klubem macierzystym (zawodnicy z kontraktem)
