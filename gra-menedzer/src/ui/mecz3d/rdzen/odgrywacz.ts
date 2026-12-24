@@ -13,7 +13,8 @@ import type { PozycjaSzczegolowa } from "../../../engine/types";
 import type { BlokDruzyny } from "../../../engine/silnikSymulacja/typy";
 import { planMinuty, czasZagrania, type PlanMinuty, type PlanOdcinka } from "../../three/mechanika/plan";
 import { krokAI, liniaSpalonego, type StanDruzynyAI, type SytuacjaAI } from "./ai";
-import { kolizje, krokCiala, noweCialo, obrocKu, type Cialo, type ProfilCiala, type Strona } from "./ciala";
+import { kolizje, krokCiala, noweCialo, obrocKu, wyskok, type Cialo, type ProfilCiala, type Strona } from "./ciala";
+import { planWyskoku, przewidzKontakt, rywalGlowki, type PojedynekGlowkowy, type ProfilGlowki } from "./glowka";
 import { Los } from "./los";
 import { wczytajGraf, zapiszGraf, type MigawkaGrafu } from "./migawkaStanu";
 import { celuj, krokPilki, nowaPilka, predkosc, R, type StanPilki, type V3, type WarunkiLotu } from "./pilka";
@@ -125,12 +126,19 @@ export class Odgrywacz {
   private przygot = 0; private stoi = 0; private aiT = 0; private los: Los; private warunki: WarunkiLotu;
   private plan: PlanMinuty | null = null; private wejscie: WejscieMinuty | null = null;
   private stronaId = new Map<string, Strona>();
+  /** Pojedynek główkowy (rdzen/glowka — warstwa ruchu i obrazu): zwycięzca = odbiorca lotu z silnika, rywal z kosztu wyskoku,
+   *  wybicie tak, by szczyt wyskoku wypadł w przewidzianej chwili przyjęcia. Wysokość ciał nie wchodzi do decyzji rdzenia. */
+  glowka: PojedynekGlowkowy | null = null;
+  /** ostatni kontakt piłki z głową (scena: piłka z czoła opada do nóg — rdzeń trzyma ją od razu przy nodze) */ ostGlowka: { kto: string; t: number; p: V3; y: number } | null = null;
+  /** liczniki (laboratorium): pojedynki, z rywalem w powietrzu, kontakty głową, suma |chwila kontaktu − szczyt| [s], suma |czoło − piłka| [m] */
+  statGlowek = { pojedynki: 0, wyskoki: 0, dwaWPowietrzu: 0, kontakty: 0, bladSzczytu: 0, bladWys: 0 };
+  private profilGlowki = new Map<string, ProfilGlowki>();
   constructor(readonly o: OpcjeOdgrywacza) {
     this.los = new Los(o.ziarno);
     this.warunki = { naw: o.podloze ?? nawierzchnia(o.pogoda ?? {}), wiatr: o.pogoda?.wiatr }; // parkiet / piasek z profilu dyscypliny
     const dr: [StanDruzynyAI, StanDruzynyAI] = [{ zaw: [], kier: 1, linia: -20 }, { zaw: [], kier: -1, linia: 20 }];
     for (const z of o.sklady) {
-      const c = noweCialo(z.id, z.sd, z.bramkarz, z.profil, [0, 0]);
+      const c = noweCialo(z.id, z.sd, z.bramkarz, z.profil, [0, 0]); this.dodajProfilGlowki(z);
       this.ciala.set(z.id, c); this.stronaId.set(z.id, z.sd); this.aktywni.add(z.id); dr[z.sd].zaw.push({ c, slot: z.slot });
     }
     this.druzyny = dr;
@@ -170,13 +178,13 @@ export class Odgrywacz {
       const nowy = w.nowi?.find((n) => n.sd === z.c.sd && !this.ciala.has(n.id) && (n.bramkarz === z.c.bramkarz));
       d.zaw.splice(k, 1); this.aktywni.delete(z.c.id); this.zeszli.push(z.c); this.ciala.delete(z.c.id); if (this.przy === z.c.id) this.przy = null;
       if (nowy) {
-        const c = noweCialo(nowy.id, nowy.sd, nowy.bramkarz, nowy.profil, [0, BOISKO.sz / 2 - 0.5]);
+        const c = noweCialo(nowy.id, nowy.sd, nowy.bramkarz, nowy.profil, [0, BOISKO.sz / 2 - 0.5]); this.dodajProfilGlowki(nowy);
         this.ciala.set(c.id, c); this.stronaId.set(c.id, c.sd); this.aktywni.add(c.id); d.zaw.push({ c, slot: z.slot });
       }
     }
     // wejście bez schodzącego (hala / plaża: rezerwowy po osłabieniu — Przepis 3 futsalu); w 11 × 11 nowi zawsze zastępują schodzących
     if (w.naBoisku && w.nowi) for (const n of w.nowi) if (!this.ciala.has(n.id) && w.naBoisku.has(n.id)) {
-      const c = noweCialo(n.id, n.sd, n.bramkarz, n.profil, [0, BOISKO.sz / 2 - 0.5]);
+      const c = noweCialo(n.id, n.sd, n.bramkarz, n.profil, [0, BOISKO.sz / 2 - 0.5]); this.dodajProfilGlowki(n);
       this.ciala.set(c.id, c); this.stronaId.set(c.id, c.sd); this.aktywni.add(c.id); this.druzyny[n.sd].zaw.push({ c, slot: n.slot });
     }
     if (w.blok) { this.druzyny[0].blok = w.blok.dom; this.druzyny[1].blok = w.blok.gosc; }
@@ -298,6 +306,7 @@ export class Odgrywacz {
       else if (c && this.przy !== c.id && !this.lotDo(c.id)) { c.cel = [c.p[0], c.p[1]]; c.celV = 0; }
     }
     this.akcjeWToku(dt);
+    this.krokGlowki();
     if (this.ostSd !== this.ostSdPop) { this.ostSdPop = this.ostSd; this.posiadanieOd = this.t; }
     for (const c of this.ciala.values()) krokCiala(c, dt);
     for (const [id, c] of this.sedziowie) { krokCiala(c, dt); const p = this.intencjeSedziow.get(id)?.ruch.patrz; if (p) { const dx = p[0] - c.p[0], dz = p[1] - c.p[1], n = Math.sqrt(dx * dx + dz * dz); if (n > 0.5) obrocKu(c, dx / n, dz / n, Math.min(1, 6 * dt)); } }
@@ -436,10 +445,58 @@ export class Odgrywacz {
 
   private przyjmij(c: Cialo) {
     const l = this.lot; this.lot = null; this.przy = c.id;
+    { const g = this.glowka, pr = this.profilGlowki.get(c.id), y = this.pilka.p[1];
+      if (g && l && g.lot === l.t0 && g.zw === c.id && pr && y >= 1.45) { // kontakt głową zwycięzcy (piłka jeszcze w powietrzu)
+        this.ostGlowka = { kto: c.id, t: this.t, p: [this.pilka.p[0], y, this.pilka.p[2]], y: c.y };
+        const st = this.statGlowek; st.kontakty++;
+        if (g.hZw > 0 && g.wybZw >= 0) st.bladSzczytu += Math.abs(this.t - (g.wybZw + Math.sqrt(2 * 9.81 * g.hZw) / 9.81));
+        st.bladWys += Math.abs(y - (pr.wzrost / 100) * 0.94 - c.y);
+        if (g.rw && g.wybRw >= 0 && (this.ciala.get(g.rw)?.y ?? 0) > 0.05 && c.y > 0.05) st.dwaWPowietrzu++;
+      } }
     const sd = this.sd(c.id)!, zm = this.ostSd !== null && this.ostSd !== sd;
     if (l && !l.strzal) { const sk = this.sd(l.kopnal); if (sk !== undefined && sk === sd) this.podania[sk][1]++; }
     this.zd({ typ: zm && l && !l.strzal ? "odbior" : "przyjecie", kto: c.id, sd });
     this.ostSd = sd;
+  }
+
+  /** Planowana wysokość wyskoku [m] uczestnika bieżącego pojedynku (0 — główka z miejsca / nie uczestniczy) — scena wybiera klip. */
+  wyskokGlowki(id: string): number {
+    const g = this.glowka, pr = this.profilGlowki.get(id); if (!g || !pr || (id !== g.zw && id !== g.rw)) return 0;
+    const w = id === g.zw ? g.hZw : g.hRw; if ((id === g.zw ? g.wybZw : g.wybRw) >= 0) return w;
+    return planWyskoku(g.yK, pr, id === g.rw ? "rywal" : g.rw ? "walka" : "sam")?.h ?? 0;
+  }
+  private dodajProfilGlowki(z: SkladOdgrywacza) { this.profilGlowki.set(z.id, { wzrost: z.profil.wzrost, skocz: z.profil.skocz, czy: z.profil.czy, fiz: z.profil.fiz }); }
+
+  /** Pojedynek główkowy (rdzen/glowka): przewidywanie kontaktu odbiorcy z piłką w locie górą, wybór rywala, wybicia w czasie.
+   *  Tylko wysokość ciał (y, vy) — bez zmian położeń w płaszczyźnie, zdarzeń, posiadania i losowań. */
+  private krokGlowki() {
+    const l = this.lot;
+    if (this.glowka && this.t > this.glowka.tK + 1.2) this.glowka = null;
+    if (!l || l.strzal || !l.odbiorca || this.przy) return;
+    const zw = this.ciala.get(l.odbiorca); if (!zw || zw.bramkarz || zw.blok > 0) return; // bramkarz łapie rękami
+    let g = this.glowka && this.glowka.lot === l.t0 ? this.glowka : null;
+    if (!g || g.wybZw < 0) {
+      const dtl = this.t - l.t0;
+      // warunek przyjęcia jak w krokPilkiZKontrola (zasięg nogą / górą, wypad w skrócie po czasie zagrania, nie przed 0,15 s lotu)
+      const zas = (y: number, t: number) => dtl + t <= 0.15 ? -1 : (y < 1.2 ? 2.0 : 1.3) + (this.o.tryb === "skrot" && dtl + t > l.T ? 2.5 : 0);
+      const k = przewidzKontakt(this.pilka, zw, this.warunki, zas, 0.8);
+      if (!k || k.y < 1.45) { if (g && g.wybRw < 0) this.glowka = null; return; } // piłka niżej (klatka, noga) albo poza horyzontem
+      if (!g) { g = { lot: l.t0, zw: zw.id, tK: 0, yK: 0, kx: 0, kz: 0, wybZw: -1, wybRw: -1, hZw: 0, hRw: 0, tS: this.t, rx: 0, rz: 0 }; this.glowka = g; this.statGlowek.pojedynki++; }
+      g.tK = this.t + k.t; g.yK = k.y; g.kx = k.x; g.kz = k.z;
+      if (!g.rw) { const r = rywalGlowki(this.ciala.values(), zw, k.x, k.z, k.t, (id) => this.profilGlowki.get(id), (id) => this.aktywni.has(id)); g.rw = r?.c.id; g.rx = r?.tx ?? 0; g.rz = r?.tz ?? 0; }
+    }
+    // wybicie: szczyt (vy/g po wybiciu) w chwili kontaktu
+    const doK = g.tK - this.t;
+    for (const rywal of [false, true]) {
+      const id = rywal ? g.rw : g.zw; if (!id || (rywal ? g.wybRw : g.wybZw) >= 0) continue;
+      const c = this.ciala.get(id), pr = this.profilGlowki.get(id); if (!c || !pr || c.y > 0) continue;
+      const pl = planWyskoku(g.yK, pr, rywal ? "rywal" : g.rw ? "walka" : "sam");
+      if (!pl) { if (!rywal && doK < 0.1) { g.wybZw = this.t; g.hZw = 0; } continue; } // główka z miejsca
+      if (doK <= pl.vy / 9.81 + 1 / 120) {
+        wyskok(c, pr.skocz, pl.vy); this.statGlowek.wyskoki++;
+        if (rywal) { g.wybRw = this.t; g.hRw = pl.h; } else { g.wybZw = this.t; g.hZw = pl.h; }
+      }
+    }
   }
 
   private zd(z: Omit<Zdarzenie3D, "t" | "x" | "z">) { this.zdarzenia.push({ t: this.t, x: this.pilka.p[0], z: this.pilka.p[2], ...z }); }

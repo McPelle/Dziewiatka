@@ -72,6 +72,7 @@ import { Rezyser, napisZdarzenia, type RodzajUjecia } from "./rdzen/rezyser";
 import { R as R_PILKI, krokPilki } from "./rdzen/pilka";
 import { nawierzchnia } from "./rdzen/stale";
 import { odlegloscWolnego, ZASIEG_WOLNEGO, type Odgrywacz } from "./rdzen/odgrywacz";
+import { KLIP_GLOWKI, lotKlipuGlowki, przesuniecieGlowki } from "./rdzen/glowka"; // pojedynek główkowy: klip z wyskokiem w czasie lotu piłki
 import { PROFILE, RegulatorJakosci, wykryjProfil, type NazwaProfilu } from "./wydajnosc";
 import { MiniMapa, Tabelka, Znacznik, skrotKlubu, type StanTabelki } from "./hud/Hud";
 import { Galka, PrzyciskiMeczu, type Akcja } from "./hud/Sterowanie";
@@ -423,6 +424,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         ubior.ustawJakosc(n === "minimalna" ? 0 : n === "niska" ? 1 : n === "średnia" ? 2 : 3, lekka); };
       oszczedz();
       let klatek = 0, rozmiarR = "", polUbioru = 0, powtWgrana = false, bezPostaci = false;
+      const KLIP_Z_MIEJSCA = 0.46; // studio ruchu: przyjecieGlowa — kontakt 0,46 s (RUCH_STUDIO_KONTAKT)
       const oslP: [number, number] = [0, 0]; // Astra test-7: przesunięcie piłki w obrazie (osłona przy prowadzeniu), układ rdzenia
       // LOD postaci (sesja 5: ustawLod 0/1/2 w locie, bez klonu) wg wysokości postaci na ekranie w pikselach bufora — kamera TV ma
       // wąski obiektyw, więc liczy się obraz, nie metry. Progi: pełna ≥ 160 px (zbliżenia, powtórki), średnia ≥ 55 px, dalej daleka;
@@ -517,13 +519,32 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
           if (!c) { p.g.visible = false; continue; }
           p.g.visible = !bezPostaci; p.g.position.set(c.p[0] * f, c.y, c.p[1] * f);
           p.g.rotation.y = Math.atan2(c.h[0] * f, c.h[1] * f);
+          // pojedynek główkowy (rdzen/glowka): klip „glowka” (wyskok) albo przyjęcie głową z miejsca ze studia ruchu, puszczony tak,
+          // by szczyt / kontakt klipu wypadł w przewidzianej chwili kontaktu z piłką; doskok rywala i wychylenie zwycięzcy — w obrazie
+          let tauG = -1, skokG = false;
+          { const gl = od.glowka;
+            if (gl && (id === gl.zw || id === gl.rw)) {
+              const h = od.wyskokGlowki(id); skokG = h > 0;
+              const tau = od.t - (gl.tK - (skokG ? KLIP_GLOWKI.szczyt : KLIP_Z_MIEJSCA));
+              if (tau >= 0 && tau < (skokG ? 1.2 : 0.9) && (skokG || id === gl.zw)) {
+                tauG = tau; p.poza = skokG ? "glowka" : "przyjecieKlatka"; p.pozaT = 0.1; if (!skokG) p.g.userData.przyjecie = "glowa"; }
+              const [ox, oz] = przesuniecieGlowki(gl, c, od.t); p.g.position.x += ox * f; p.g.position.z += oz * f;
+              if (tauG >= 0 && tau < 0.75) { const dx = gl.kx - c.p[0] - ox, dz = gl.kz - c.p[1] - oz; if (dx * dx + dz * dz > 0.04) p.g.rotation.y = Math.atan2(dx * f, dz * f); } // twarzą do piłki
+            } }
           // AI sesji 6 „wolaPilke”: kolega w miejscu / truchcie podnosi rękę (w biegu woła samym wybiegiem — README sesji 6)
           // cieszynka strzelca (rdzeń: id3d z profilu kreatora, bieg do narożnika / ławki / trybun): klip studia, gdy dobiegł albo w miejscu
           { const cz = od.cieszy; if (cz && cz.kto === id && od.t < cz.do && (Math.hypot(c.v[0], c.v[1]) < 1.2 || cz.id3d === 0 || cz.id3d === 4)) {
             const klip = KLIP_CIESZYNKI[cz.id3d] ?? "radoscNiebo"; const ok = gestStudia(p, klip, 0.3); narz.cieszynka = { kto: id, id3d: cz.id3d, klip, gest: ok }; } }
           { const vw = Math.hypot(c.v[0], c.v[1]), tw = od.wolaPilke.get(id); if (tw !== undefined && od.t - tw < 1.4 && vw < 2.6) gestStudia(p, "wolaPilke", 0.2); }
           animuj(p, Math.hypot(c.v[0], c.v[1]), dt);
-
+          // wysokość: animuj zeruje korzeń modelu (y = 0) — ciało w powietrzu z rdzenia (Cialo.y), minus lot zawarty w klipie „glowka”
+          // (bez podwójnego wyskoku); klip trzymany w czasie rdzenia (szczyt = kontakt), niezależnie od dopasowania startu akcji
+          if (p.rig) {
+            const r = p.rig, a = tauG >= 0 && skokG && r.jednorazowa && /^glowka/.test(r.jednorazowa) ? r.akcje[r.jednorazowa] : undefined;
+            if (a) { a.timeScale = 1; a.time = Math.min(tauG, a.getClip().duration - 0.01); }
+            p.g.position.y = Math.max(-0.25, c.y - (a ? lotKlipuGlowki(tauG, r.syl?.skok ?? 0) : 0));
+          } else p.g.position.y = c.y;
+          if (tauG < 0 && p.g.userData.przyjecie === "glowa") delete p.g.userData.przyjecie;
         }
         for (const [id, c] of od.sedziowie) {
           const p = sedziowie3d.get(id) ?? dodajSedziego(id), it = od.intencjeSedziow.get(id), vs = Math.hypot(c.v[0], c.v[1]);
@@ -546,6 +567,11 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
           animuj(p, vs, dt);
         }
         const bp = od.pilka.p; if (kl) pilka.position.set(kl.pilka[0], kl.pilka[1] + R_PILKI * 0.6, kl.pilka[2]); else pilka.position.set(bp[0] * f, bp[1] + R_PILKI * 0.6, bp[2] * f);
+        // po główce: rdzeń trzyma piłkę od razu przy nodze zwycięzcy — w obrazie opada z czoła (spadek swobodny) do nogi
+        { const og = od.ostGlowka; const tg = og ? od.t - og.t : 9;
+          if (!kl && og && tg >= 0 && tg < 0.8) { const yv = og.p[1] - 4.905 * tg * tg;
+            if (yv > bp[1]) { const s2 = Math.min(1, tg / Math.sqrt(Math.max(0.05, og.p[1] - R_PILKI) / 4.905)), e = s2 * s2 * (3 - 2 * s2);
+              pilka.position.set((og.p[0] + (bp[0] - og.p[0]) * e) * f, yv + R_PILKI * 0.6, (og.p[2] + (bp[2] - og.p[2]) * e) * f); } } }
         // Astra test-7 → MeczGrany3D: osłona piłki przy prowadzeniu (kontaktPrzyPilce.oslonaPilki — ten sam moduł co stara scena). Rdzeń trzyma
         // piłkę stale 0,6 m przed zawodnikiem; w obrazie najbliższy rywal (< 2,3 m, nie w wślizgu/upadku) skraca wypuszczenie i odsuwa piłkę
         // na bok od siebie. Tylko przesunięcie w obrazie (wygładzone) — rdzeń, zdarzenia, wynik i losowania bez zmian.

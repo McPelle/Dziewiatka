@@ -22,7 +22,7 @@ export function skladyMeczu(s: StanGry, m: MeczLive): SkladOdgrywacza[] {
       if (!id) continue;
       const zaw = s.zawodnicy[id]; if (!zaw) continue;
       const d = detale(zaw), b = budowaZawodnika(zaw);
-      out.push({ id, sd, slot, bramkarz: slot === "BR", profil: profilZAtrybutow((k) => d[IDX[k as KluczUm]], b) });
+      out.push({ id, sd, slot, bramkarz: slot === "BR", profil: profilZAtrybutow((k) => d[IDX[k as KluczUm]], b, zaw.atrybuty) });
     }
   }
   return out;
