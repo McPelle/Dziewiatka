@@ -22,7 +22,7 @@ import { migrujRynek, stanRynku, wiesc } from "./stan";
 import { typAgenta, WPLYW_AGENTA } from "../tozsamosc/rdzen"; // 2.1.10
 import { noweLicytacjeDnia, postepLicytacji } from "./licytacje";
 import { dementujStare, dodajPlotke, tekstPrzecieku, tekstZainteresowania, tekstWyjazdu, zrodloPlotki } from "./plotki";
-import { doKierunku, emigracja, etykietaZagr, kandydaciWyjazdu, kierunekWyjazdu, kwotaZagraniczna, powrotZEmigracji, przyjazdZZagranicy, wyjazdZaGranice } from "./zagranica";
+import { dalszeTransferyZagranica, doKierunku, emigracja, etykietaZagr, kandydaciWyjazdu, kierunekWyjazdu, kwotaZagraniczna, powrotZEmigracji, przyjazdZZagranicy, udzialySolidarnosci, wyjazdZaGranice } from "./zagranica";
 import { koncowkaOkna, oknoSzczebla } from "./okna";
 import { opcjaWykupuAI, rozliczBonusy, rozliczWykupyAI, warunkiAI, wykonajTransferAI } from "./umowy";
 import { profilAgenta } from "./agenci";
@@ -69,6 +69,7 @@ export function koniecSezonuRynku(s: StanGry): void {
   const st = stanRynku(s);
   for (const t of rozliczWykupyAI(s, losRynku(s, st, "wykupy")).slice(0, 2)) wiesc(s, "sw", t);
   rozliczBonusy(s, true);
+  dalszeTransferyZagranica(s, losRynku(s, st, "zagr-dalej")); // RSTP zał. 5: solidarność z dalszych transferów wychowanków za granicą
   st.pl = st.pl.filter((p) => p.s >= s.sezon - 1);
   for (const l of st.lic) if (l.faza !== "koniec") { l.faza = "koniec"; l.wyn = "zostaje"; }
 }
@@ -181,7 +182,7 @@ export function przyjmijOferteRynku(s: StanGry, idx: number): string | null {
     moj.kasa += o.kwota; rozliczWyjazdFIFA(s, z, o.kwota, o.zagr); moj.zawodnicy = moj.zawodnicy.filter((x) => x !== z.id); // rynekTransferowy: rekompensata FIFA i wkład solidarnościowy
     s.taktyka.sklad = s.taktyka.sklad.filter((x) => x !== z.id); if (s.kapitan === z.id) s.kapitan = null;
     zapiszTransfer(s, z, moj.nazwa, o.zagr, "kupno", o.kwota);
-    stanRynku(s).zagr.push({ z: z.id, n: `${imieINazwisko(z)}`, od: moj.nazwa, do: o.zagr, kraj: o.zagr.match(/\(([^)]+)\)$/)?.[1] ?? "", s: s.sezon, kw: o.kwota, t: "wyjazd" });
+    stanRynku(s).zagr.push({ z: z.id, n: `${imieINazwisko(z)}`, od: moj.nazwa, do: o.zagr, kraj: o.zagr.match(/\(([^)]+)\)$/)?.[1] ?? "", s: s.sezon, kw: o.kwota, t: "wyjazd", ...udzialySolidarnosci(s, z) }); // dalsze transfery za granicą: solidarność FIFA
     s.oferty = s.oferty.filter((x) => x.zawodnikId !== z.id);
     wiadomosc(s, `🌍 Sprzedano ${imieINazwisko(z)} za granicę — ${o.zagr}, ${zl(o.kwota)}.`);
     z.klubId = null; delete s.zawodnicy[z.id];

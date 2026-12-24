@@ -110,8 +110,16 @@ restrukturyzacje 1 → 3 (w 20 sezonach-karierach). II liga: płace/przychody 0,
 kontraktami; klauzule spadkowe tną pensje do −35% na sezon). Luka: transfery Ekstraklasy ~1/3 GT — gra ma ~11 wyjazdów za granicę
 na sezon (częstość bez zmian, żeby nie zmieniać kadr świata), średnio ~6 mln zł.
 
-Otwarte (próg „klub gracza ≤ max(1, 2× p90 AI)”, nie upadłości): ziarno 2026 z/2026 — klub postaci w klasie B (plan 66 tys. zł)
-dostaje ~90 tys. zł z „transferów” bez wpisu w rejestrze (wkład solidarnościowy za wychowanka — przy sprzedażach za granicę ×4
-kwoty są większe); hamulec nadwyżki zbija saldo w 2–3 sezony (1,41 → 0,90 → 0,41). Ziarno 7: to samo w karierze zawodnika
-(1,90) i w karierze menedżera po dwóch spadkach z I ligi z kasą ~7,5 mln zł zebraną w I lidze (3,81× przychodów III ligi;
-asystent przy „Dalej” nie wydaje nadwyżki, kariera menedżera nie ma hamulca). Przed zmianą ziarno 7 (kariera z) — OK.
+Próg „klub gracza ≤ max(1, 2× p90 AI)” po skali (ziarno 2026): z/2027 1,00 i z/2030 1,47. Przyczyna (rozbicie księgi
+klubu postaci, Bibiczanka Bibice, klasa A, plan ~58 tys. zł): kategoria „transfery” +48,7 tys. zł (2027) i +59,9 tys. zł
+(2030) — to nie solidarność od sprzedaży za granicę ×4, tylko losowe zdarzenie realia5 #9/#10, wyłącznie dla klubu gracza
+(od II ligi w dół): wymyślony „wychowanek” przechodził między klubami zagranicznymi za 0,3–6 mln zł (tu 3,22 i 5,99 mln),
+klub dostawał 1–1,5% kwoty. Ten sam strumień był przed skalą (2d1accb89: +22,2 / +31,2 / +36,9 tys. zł w 2026/2027/2029,
+saldo 0,51–0,81 — próg nie pękł z przypadku); skala zmieniła tylko przebieg losowania. Kluby AI tych pieniędzy nie
+dostawały. Poprawka (2.1.21): zdarzenie usunięte; wkład solidarnościowy z dalszych transferów za granicą liczy
+`generatorRynku/zagranica.ts: dalszeTransferyZagranica` dla każdego klubu (gracz i AI) — tylko za zawodników, którzy
+naprawdę wyjechali ze świata gry, udziały wg RSTP FIFA zał. 5 z lat szkolenia 12–23 (`udzialySolidarnosci`, ten sam podział
+co `rozliczenieSzkoleniowe`); szansa dalszego transferu (0,2/sezon), kwota (×0,5–1,5 poprzedniej) i wiek końca (33) — MODEL.
+
+Pomiar po poprawce (10 sezonów, kariery m i z): ziarno 2026 — OK, 0 upadłości, klub postaci 0,31–0,67 (p90 AI 0,27–0,41),
+menedżer −0,05–0,31; ziarno 7 — OK, klub postaci 0,11–0,76, menedżer −0,02–0,70, 1 upadłość (z/2035, w progu 1%).

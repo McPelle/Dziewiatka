@@ -24,6 +24,10 @@ import { mozeWyjechac } from "../przepisyPzpn/maloletni";
 import { premieUmowyAI } from "../aiKlubu/premieUmowy";
 import { chronionyBramkarzAI } from "../kadryLimity/bramkarze"; // B5
 import { SKALA_GT_ZAGRANICA } from "../generatorFinansow/stawki";
+import { rozliczenieSzkoleniowe } from "../kontrakty/przepisy";
+import { ksieguj } from "../ksiegaFinansow/ksiega";
+import { wiadomosc } from "../sezon";
+import type { RuchZagr } from "./typy";
 /** Czy niepełnoletni w ogóle może wyjechać (jakikolwiek kierunek w UE/EOG). */
 const wyjazdMaloletniegoMozliwy = (z: Zawodnik) => mozeWyjechac(z, "Niemcy").dozwolony;
 
@@ -135,11 +139,46 @@ export function wyjazdZaGranice(s: StanGry, z: Zawodnik, k: Kierunek, kwota: num
     const w = Object.values(s.kluby).find((x) => x.nazwa === z.wychowanek);
     if (w) { const kw = Math.round(kwota * 0.015 / 100) * 100; w.kasa += kw; klub.kasa -= kw; solid = w.id === s.mojKlub ? ` Wkład solidarnościowy FIFA dla Was (wychowanek): ${zl(kw)}.` : ""; }
   }
-  stanRynku(s).zagr.push({ z: z.id, n: `${imieINazwisko(z)}`, od: klub.nazwa, do: etykietaZagr(k), kraj: k.kraj, s: s.sezon, kw: kwota, t: "wyjazd" });
+  stanRynku(s).zagr.push({ z: z.id, n: `${imieINazwisko(z)}`, od: klub.nazwa, do: etykietaZagr(k), kraj: k.kraj, s: s.sezon, kw: kwota, t: "wyjazd", ...udzialySolidarnosci(s, z) });
   przytnijZagr(s);
   z.klubId = null; s.wolni = s.wolni.filter((x) => x !== z.id);
   delete s.zawodnicy[z.id]; // poza światem gry (jak zakończenie kariery) — historia zostaje w rejestrze transferów
   return solid;
+}
+
+/** Udziały klubów gry w wkładzie solidarnościowym FIFA przy DALSZYCH transferach międzynarodowych zawodnika, który
+ *  wyjeżdża za granicę: RSTP FIFA zał. 5 art. 1 — 5% każdej kwoty transferu międzynarodowego w trakcie kontraktu
+ *  dzielone między kluby szkolące, 0,25% kwoty za sezon w wieku 12–15 i 0,5% za sezon w wieku 16–23 (wszystkie kluby,
+ *  w tym ten, który go teraz sprzedaje). Ten sam podział lat co przy wyjeździe (kontrakty/przepisy: rozliczenieSzkoleniowe). */
+export function udzialySolidarnosci(s: StanGry, z: Zawodnik): Pick<RuchZagr, "sol" | "w"> {
+  const BAZA = 1_000_000; // kwota odniesienia: udział (zł) / BAZA × 100 = % kwoty
+  const sol = rozliczenieSzkoleniowe(s, z, BAZA, 1, "").solidarnosc.filter((u) => u.kwota > 0).map((u): [string, number] => [u.klub, u.kwota / BAZA * 100]);
+  return sol.length ? { sol, w: z.wiek } : {};
+}
+
+/** MODEL: szansa na sezon, że zawodnik, który wyjechał za granicę, zmieni klub w transferze międzynarodowym
+ *  (gra nie śledzi go poza światem gry). */
+const SZANSA_DALSZEGO = 0.2;
+/** MODEL: kwota dalszego transferu względem poprzedniej (×0,5–1,5) i wiek, po którym dalszych transferów już nie ma. */
+const DALSZY_MIN = 0.5, DALSZY_ROZRZUT = 1, WIEK_KONCA = 33;
+
+/** Po sezonie (generatorRynku → koniecSezonuRynku): dalsze transfery za granicą zawodników, którzy wyjechali ze świata gry,
+ *  i wkład solidarnościowy FIFA dla klubów gry, które ich szkoliły (RSTP zał. 5 — ten sam podział dla klubu gracza i AI). */
+export function dalszeTransferyZagranica(s: StanGry, r: Rng): void {
+  const poNazwie = new Map(Object.values(s.kluby).map((k) => [k.nazwa, k] as const));
+  for (const x of stanRynku(s).zagr) {
+    if (x.t !== "wyjazd" || !x.sol?.length || x.w == null || x.s >= s.sezon) continue;
+    if (x.w + (s.sezon - x.s) > WIEK_KONCA || !r.szansa(SZANSA_DALSZEGO)) continue;
+    const kw = Math.round((x.dal?.kw ?? x.kw) * (DALSZY_MIN + r.f() * DALSZY_ROZRZUT) / 10_000) * 10_000;
+    if (kw <= 0) continue;
+    x.dal = { s: s.sezon, kw };
+    for (const [nazwa, proc] of x.sol) {
+      const k = poNazwie.get(nazwa); if (!k || k.wycofany) continue;
+      const wplyw = Math.round(kw * proc / 100 / 100) * 100; if (wplyw <= 0) continue;
+      k.kasa += wplyw; ksieguj(s, k.id, wplyw, "transfery");
+      if (k.id === s.mojKlub) wiadomosc(s, `🌍 ${x.n}, którego szkoliliście, zmienia klub za granicą (${x.kraj || "zagranica"}) za ${zl(kw)}. Wkład solidarnościowy FIFA: ${proc.toLocaleString("pl")}% kwoty (0,25% za sezon szkolenia w wieku 12–15, 0,5% w wieku 16–23) — na konto wpływa ${zl(wplyw)}.`);
+    }
+  }
 }
 
 function przytnijZagr(s: StanGry) { const st = stanRynku(s); if (st.zagr.length > 80) st.zagr = st.zagr.slice(-80); }
