@@ -1111,3 +1111,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** Nie sprawdzone zrzutem ekranu (tylko tsc i test statyczny).
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## Juniorzy futsalu: akademie klubów z sekcją futsalu w MMP U-19 i U-17 (2.1.20, KONTROLA 145)
+- **Zrobione:** edycjaMMP: najpierw drużyny akademii w ZPN (losowanie drużyny z modelu zużyte jak dotąd), osoba-junior nie wypiera akademii innego klubu; U-15 i U-13 — tylko klub z zapisanymi juniorami. Test w sekcji 100 (11 / 11 drużyn akademii, bez duplikatów).
+- **Źródło:** uchwały PZPN II/28 (MMP) i V/85 S.01 (akademia futsalu).
+- **Model gry:** siła drużyny akademii z ligi juniorów 11 × 11; minimalny skład 8.
+- **Ryzyka:** Nowe edycje MMP (sezony od teraz) — zapisane edycje bez zmian.
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule

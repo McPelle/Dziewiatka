@@ -4355,6 +4355,10 @@ async function sekcja100HalaSesja3() {
     { const hk = czytaj("src/ui/HistoriaKariery.tsx"), pz = czytaj("src/ui/ProfilZawodnika.tsx"), kz = czytaj("src/ui/zawodnik/KarieraZawodnika.tsx");
       ok(/<HalaIPlaza s=\{s\} z=\{z\} \/>/.test(hk) && /statystykiKadry\(o\)/.test(hk) && /odczytFP\(s\)/.test(hk) && /<HistoriaKariery s=\{s\} z=\{z\} \/>/.test(pz) && /<HistoriaKariery s=\{s\} z=\{z\} \/>/.test(kz),
         "historia kariery: sezony w hali i na plaży (mecze, gole, kartki), sumy i reprezentacje futsalu i plaży — ten sam komponent w profilu (menedżer) i karierze zawodnika"); }
+    // 2.1.20 (juniorzy FP z akademią klubu 11 × 11): drużyny akademii klubów z sekcją futsalu w eliminacjach MMP U-19 / U-17 (siła z ligi juniorów — silaJun)
+    { const MM = await import("../../src/engine/futsalPlaza/mlodziez"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; s.okres = { start: "2026-09-01", dzien: 0 };
+      const ile = (["U-19", "U-17"] as const).map((kat) => { const E = MM.edycjaMMP(s, kat, 2026); const n = E.druzyny.map((d: any) => d.nazwa); return { ak: E.druzyny.filter((d: any) => d.nazwa.endsWith(` Futsal ${kat}`)).length, dup: n.length - new Set(n).size, n: E.druzyny.length }; });
+      ok(ile.every((x) => x.ak > 0 && x.dup === 0 && x.n === 66), `MMP U-19 i U-17: drużyny akademii klubów z sekcją futsalu w eliminacjach (${ile.map((x) => x.ak).join(" / ")}), bez duplikatów, 66 drużyn`); }
     // 2.1.20: komplety hali i plaży jako dane i ekonomia (FE art. 32.5, 32.1 b, 10.8; umowa sprzętowa wspólnym kodem sponsorów 11 × 11)
     { const KP = await import("../../src/engine/futsalPlaza/komplety"), SZ = await import("../../src/engine/generatorSponsorow/szczebel"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
       const E = FP.ligaFP(s, "fEkstra", 2026, undefined), Z = FP.ligaFP(s, "fZPN", 2026, "mazowieckie"), B = FP.ligaFP(s, "pEkstra", 2027, undefined);
