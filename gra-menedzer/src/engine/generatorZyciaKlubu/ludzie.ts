@@ -228,7 +228,7 @@ function zbudujWlasciwie(s: StanGry, k: Klub, zm: Record<string, string>): Osoba
   out.push(osobaZRozmow(s, k, "prezes", sz, wl));
   // 2) właściciel-inwestor (generator finansów)
   if (wl === "inwestor") {
-    const w = osobaWlasciciela(k); const los = new Los("zycie-wl", k.id);
+    const w = osobaWlasciciela(k, s); const los = new Los("zycie-wl", k.id);
     const wiek = los.int(44, 68);
     out.push({ id: w.id, imie: w.imie, nazwisko: w.nazwisko, plec: "M", wiek, rola: "wlasciciel", grupa: "zarzad", funkcja: funkcjaRoli("wlasciciel", sz, wl, "M"), dna: w.dna, potocznie: `właściciel ${w.nazwisko}`, charakter: charakterZycia(s, "wlasciciel", w.dna, wiek, k.poziom), zrodlo: "finanse", od: s.sezon - los.int(1, 9) });
   }
