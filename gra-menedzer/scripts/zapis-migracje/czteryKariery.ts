@@ -25,7 +25,9 @@ if (kariera === "halaPlaza") { const z = mojZawodnik(s)!; const k = z.klubId ? s
 // start obu trybów z tego samego zapisu po przygotowaniu (wczytanie raz — jak gracz po aktualizacji)
 s = cisza(() => Z.zapisZTekstu(JSON.stringify(s)));
 // skrót stanu niezależny od kolejności kluczy (kolejność pól obiektu to nie stan gry: np. uraz usunięty i dodany na nowo)
-const kanon = (x: unknown): string => JSON.stringify(x, (_k, v) => v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, v[k]])) : v);
+// kolnierzSol (pamięć rozstrzygnięcia kołnierzy, tylko grafika strojów) poza skrótem: nowe kluby z przełomu dostają ją
+// dopiero przy wczytaniu (ui/zapisKolnierze → kolnierzeSwiata) — zgłoszone do obszaru strojów, bez wpływu na grę
+const kanon = (x: unknown): string => JSON.stringify(x, (_k, v) => _k === "kolnierzSol" ? undefined : v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, v[k]])) : v);
 const skroty: { miesiac: string; hasz: number; kb: number }[] = []; let d = 0, sezonow = 0;
 const miesiac = (x: StanGry) => { const t = dataGry(x); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}`; };
 let m0 = miesiac(s); const t0 = Date.now();

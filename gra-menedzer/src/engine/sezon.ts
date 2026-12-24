@@ -54,6 +54,7 @@ import { aktualizujKronike } from "./dziennik";
 import { serwisKolejki } from "./serwisKraj";
 import { tydzienSklepu } from "./sklep";
 import { meczSklepuKibica, poDerbach } from "./sklepKibica";
+import { zapewnijWarunki } from "./generatorSponsorow/obsluga"; // sesja 2: koniec przełomu — umowy nowych sponsorów od razu (jak przy wczytaniu)
 import { meczDomowySponsorow, przelomSezonuSponsorow } from "./generatorSponsorow/haki"; // generatorSponsorow: frekwencja/TV dla sponsorów, przełom sezonu (premie, klauzule, przedłużenia) // sklep kibica: stoisko w dniu meczu u siebie
 import { tydzienKart } from "./karty";
 import { wydarzeniaSezonowe } from "./wydarzeniaKlubu";
@@ -97,7 +98,8 @@ import { bramkarzZInnegoZespolu, nrZespolu, powolaniaAI, powolajZZespolu, zespol
 import { awansRezerwMozliwy, kolejkaRezerw, porzadkiRezerw, POLITYKA_KLUBU } from "./rezerwyKlubu";
 import { medianaLigi } from "./rezerwyKlubu/silaRezerw";
 import { konferencjaPo, konferencjaPrzed } from "./konferencje";
-import { zapiszWidzow } from "./statystykiLigowe/rejestr";
+import { zapiszWidzow, stanStatystyk } from "./statystykiLigowe/rejestr";
+import { zapewnijKibiceRelacji } from "./kibiceRelacje/stan"; // sesja 2: koniec przełomu — nowy sezon relacji kibiców od razu (jak przy wczytaniu)
 import { FORMACJE_SLOTY, autoSklad, raportAsystenta, skladZPlanu, dostepny, ileSpozaUE, limitSpozaUE, zagrajMecz } from "./mecz";
 import { asystentTaktyki } from "./generatorTaktyki"; // asystent AUTO: pełna taktyka przed kolejką
 import { skladKlubuAI } from "./generatorTaktyki/wybor"; // sesja 6: skład klubów AI = rdzeń oceny asystenta
@@ -2544,6 +2546,10 @@ export function nowySezon(s: StanGry) {
   try { komunikatNaszywek(s); } catch { /* generatorBrandinguLig: „Nowe naszywki ligowe na koszulkach” po awansie/spadku/zmianie sponsora ligi */ }
   try { kronikaSezonu(s); } catch { /* łatka 1.13: kronika żywego świata — końce karier, rozwój młodych, karuzela trenerska */ }
   try { for (let i = 0; i < 3 && ujednolicOsoby(s).zmienionych; i++) zapewnijDna(s); } catch { /* unikalność imion i nazwisk nowych osób (nabory, kadry AI, nowi trenerzy) — osobyGenerowane/unikalnosc; strażnik DNA po zmianach może odtworzyć kolizję — bariera aż do braku zmian (parytet 86: po każdym przełomie 0 duplikatów) */ }
+  // sesja 2 (zapis = gra bez przerwy): strażnicy, których wczytanie zapisu używa — od razu na koniec przełomu, a nie
+  // dopiero przy pierwszym użyciu (zapis tuż po przełomie wczytywał się z przynależnością nowych klubów spoza lig,
+  // nowym sezonem trybun i umową nowego sponsora, a gra bez przerwy dostawała je później). Wartości te same.
+  try { zapewnijPrzynaleznosc(s); zapewnijTrybuny(s); zapewnijKibiceRelacji(s); stanStatystyk(s); zapewnijWarunki(s); } catch { /* strażnicy nie zatrzymują przełomu */ }
   przytnijSkrzynke(s); // przejście sezonu dodaje ~80 wiadomości — ważne (nagroda, zarząd, gala, Superpuchar, awanse) zostają (engine/skrzynka.ts)
 }
 /** R024: art. 15 RSTP FIFA — „sportowo uzasadniona przyczyna”: zawodnik uznany (established professional), który w sezonie
