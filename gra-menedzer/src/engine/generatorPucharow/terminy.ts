@@ -23,7 +23,10 @@ export function oknaSts(sezon: number): Okno[] {
   return baza.map(([a, b], i) => {
     if (i === 6) return [D(r + 1, 5, 2), D(r + 1, 5, 2)] as Okno; // finał zawsze 2 maja (regulaminy PP od 2010)
     const a2 = new Date(a); a2.setFullYear(a.getFullYear() + (r - 2026));
-    while (a2.getDay() !== a.getDay()) a2.setDate(a2.getDate() + 1); // ten sam dzień tygodnia (wtorek)
+    // [rozgrywki] MODEL (terminarz PZPN znany tylko dla 2026/27): ten sam dzień tygodnia (wtorek) NAJBLIŻEJ daty z 2026/27 (±3 dni) —
+    // jak kolejki lig (kalendarz.ts startRundy). Wcześniej zawsze naprzód (do +6 dni): 1/8 2027/28 wypadała 7–9.12, tydzień po
+    // ostatniej jesiennej kolejce Ekstraklasy, i klub gracza grał ją tydzień przed oknem (1.12).
+    let roz = (a.getDay() - a2.getDay() + 7) % 7; if (roz > 3) roz -= 7; a2.setDate(a2.getDate() + roz);
     return [a2, plus(a2, dniMiedzy(a, b))] as Okno;
   });
 }
