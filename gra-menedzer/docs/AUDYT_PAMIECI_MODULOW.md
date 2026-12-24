@@ -45,7 +45,8 @@ jest niebezpieczna. Testy: parytet-trybow 263 (zapis = gra bez przerwy), 270 (pa
 | generatorRynku/agenci.ts, generatorSwiataReprezentacji/u15.ts | profil agenta, U-15 | pełny klucz | NIE | — | — |
 | generatorSedziow/obsada.ts (ZEWN) | obsada meczu kadry | przed meczem | NIE | — | — |
 | urazy.ts | dzisiaj(), mechanizm urazu | pełny klucz / jedno wywołanie | NIE | — | — |
-| generatorPucharow/silnik.ts, kraj.ts | skład i sezon pucharów | ziarno\|sezon\|… | MOŻE | puchary | otwarte (bez objawu) |
+| generatorPucharow/silnik.ts, kraj.ts | skład i sezon pucharów | ziarno\|sezon\|… + bieżący/inny sezon | TAK | strzelcy finału PP (4 kariery, 2028-05) | naprawione 2.1.23 (klucz „bieżący sezon gry / inny”, też kadry.ts; sekcja 285) |
+| urazy.ts | mechanizm urazu (ostatniMech) | id zawodnika + dzień gry | TAK | opis urazu z obozu AI (4 kariery, 2027-03) | naprawione 2.1.23 (tylko ten sam dzień gry; sekcja 282) |
 | generatorPucharow/kadry.ts | kadry pucharowe | klucz\|sezon | TAK | strzelcy pucharów | naprawione (`s.kadryPPWe`) |
 | generatorKorkow/rejestrGlobalny.ts, index.ts | sygnatury butów, zegar | kolejność rejestracji; zegar w `doZapisu` | MOŻE | wygląd butów | zegar naprawiony |
 | generatorKorkow/wplyw.ts | ryzyko urazu od butów | id\|gospodarz\|sezon\|kolejka | MOŻE (wariant butów) | urazy | otwarte (bez objawu) |

@@ -29,7 +29,7 @@ const pamiec = new Map<string, ZawodnikPP[]>();
 przyNowejGrze(() => pamiec.clear()); // łatka 1.14: bez pamięci poprzedniej gry
 /** Kadra drużyny w sezonie (deterministyczna). */
 export function kadraDruzyny(s: StanGry, d: Druzyna, sezon = s.sezon): ZawodnikPP[] {
-  const klucz = `${d.klucz}|${sezon}`; const c = pamiec.get(klucz); if (c) return c;
+  const klucz = `${d.klucz}|${sezon}`; const kp = `${klucz}|${sezon === s.sezon ? "biez" : "inny"}`; const c = pamiec.get(kp); if (c) return c; // 2.1.23: kadra bieżącego sezonu (ze składów) ≠ liczona zawczasu (z danych)
   let out: ZawodnikPP[] = [];
   const k = d.id ? s.kluby[d.id] : undefined;
   const centralny = (k?.poziom ?? d.poziom) <= 3; // prawdziwe osoby tylko w Ekstraklasie, 1. i 2. Lidze; III liga i niżej — generowani (z DNA)
@@ -62,7 +62,7 @@ export function kadraDruzyny(s: StanGry, d: Druzyna, sezon = s.sezon): ZawodnikP
     });
   }
   if (we && zap == null) we[klucz] = wlasni.length >= 11 ? out.map((z) => [z.id ?? "", z.poz, z.nr, z.q]) : 0;
-  pamiec.set(klucz, out); if (pamiec.size > 600) pamiec.delete(pamiec.keys().next().value!);
+  pamiec.set(kp, out); if (pamiec.size > 600) pamiec.delete(pamiec.keys().next().value!);
   return out;
 }
 /** Kadry klubów świata w pucharach bieżącego sezonu z chwili pierwszego użycia (s.kadryPPWe — nowy sezon zaczyna od zera). */
