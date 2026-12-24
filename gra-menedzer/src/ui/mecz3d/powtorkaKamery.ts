@@ -117,7 +117,7 @@ export function kameraUjecia(uj: UjecieGola, k: KontekstKamery, st: StanKamery, 
       pozD = [xB + sx * (k.bramka.glebokosc + 4.2 * sk), k.bramka.wys + 1.3, zSl]; fov = 42; szyb = 5; szybP = 0; break; }
     default: { // zbliżenie na piłkę w siatce: nisko przed bramką, z boku — worek siatki za piłką. Kadr trzyma miejsce gola w siatce;
       // za piłką idzie tylko, gdy jest w bramce (rdzeń nie zna siatki — po golu piłka bywa już poza nią, worek liczy tkanina)
-      const zc = ogr(k.zGolu, -k.bramka.szer / 2 + 0.5, k.bramka.szer / 2 - 0.5), wSiatce = Math.abs(p[0]) > Math.abs(xB) - 1.5 && Math.abs(p[0]) < Math.abs(xB) + k.bramka.glebokosc + 0.3 && Math.abs(p[2]) < k.bramka.szer / 2 + 0.5;
+      const zc = ogr(k.zGolu, -k.bramka.szer / 2 + 0.5, k.bramka.szer / 2 - 0.5), wSiatce = Math.abs(p[0]) > Math.abs(xB) - 1.5 && Math.abs(p[0]) < Math.abs(xB) + k.bramka.glebokosc + 0.3 && Math.abs(p[2]) < k.bramka.szer / 2 + 1.5;
       const pkt: [number, number, number] = [xB + sx * 0.9, 0.8, zc];
       celD = wSiatce ? [lerp(pkt[0], p[0], 0.6), ogr(p[1], 0.3, k.bramka.wys - 0.2), lerp(zc, p[2], 0.6)] : pkt;
       pozD = [xB - sx * 4.6 * sk, 1.05, zc - zs * 3.2 * sk]; fov = 30; szyb = 6; szybP = 0; break; }
@@ -126,4 +126,30 @@ export function kameraUjecia(uj: UjecieGola, k: KontekstKamery, st: StanKamery, 
   else { const a = 1 - Math.exp(-dt * szyb), b = szybP > 0 ? 1 - Math.exp(-dt * szybP) : 1;
     for (let j = 0; j < 3; j++) { st.cel[j] += (celD[j] - st.cel[j]) * a; st.poz[j] += (pozD[j] - st.poz[j]) * b; } }
   return { poz: [st.poz[0], st.poz[1], st.poz[2]], cel: [st.cel[0], st.cel[1], st.cel[2]], fov };
+}
+
+/** Klatki „dobiegu” piłki do siatki po ostatniej klatce nagrania (powtórka 2.1.24, zgłoszenie koordynatora: piłka w ujęciu 4 nad
+ *  poprzeczką). Rdzeń zaraz po golu (środek piłki za linią) ustawia grę do wznowienia — piłka i ciała skaczą na środek, więc
+ *  nagranie kończy się ok. 0,1–0,2 s po linii, zanim piłka doleci do siatki. Powtórka dokłada wtedy czysto obrazowy dobieg:
+ *  ten sam tor (prędkość z dwóch ostatnich klatek, grawitacja), siatka łapie piłkę (tył: odbicie 0,15 i tłumienie; boki, dach),
+ *  potem toczenie po murawie. Tylko obraz powtórki: rdzeń, zdarzenia, wynik i losowania bez zmian. Zwraca x, y, z (środek
+ *  piłki, układ wyświetlania) dla `k` klatek po 1/60 s; pusta tablica, gdy piłka nie jest w świetle bramki. */
+/** `r` — promień rysowanej piłki (zderzenia z siatką); murawa: y rdzenia ≥ r / 1,6. */
+export function dobiegPilki(p0: readonly number[], p1: readonly number[], xB: number, bramka: { szer: number; wys: number; glebokosc: number }, r: number, k = 75, fps = 60): Float64Array {
+  const sx = Math.sign(xB) || 1, d1 = sx * (p1[0] - xB);
+  if (d1 < -1.5 || Math.abs(p1[2]) > bramka.szer / 2 + 0.3 || p1[1] > bramka.wys + 0.3) return new Float64Array(0);
+  const dt = 1 / fps, wy = new Float64Array(k * 3), p = [p1[0], p1[1], p1[2]], v = [(p1[0] - p0[0]) * fps, (p1[1] - p0[1]) * fps, (p1[2] - p0[2]) * fps];
+  for (let i = 0; i < k; i++) {
+    v[1] -= 9.81 * dt; for (let j = 0; j < 3; j++) p[j] += v[j] * dt;
+    const d = sx * (p[0] - xB), tyl = bramka.glebokosc - r - 0.25 - 0.5 * Math.max(0, Math.min(1, p[1] / bramka.wys)); // siatka ukośna: u góry płycej
+    if (d > 0) {
+      if (d > tyl) { p[0] = xB + sx * tyl; if (sx * v[0] > 0) { v[0] *= -0.15; v[1] *= 0.5; v[2] *= 0.5; } }
+      const zb = bramka.szer / 2 - r - 0.05; if (Math.abs(p[2]) > zb) { p[2] = Math.sign(p[2]) * zb; v[2] *= -0.2; v[0] *= 0.7; }
+      if (p[1] > bramka.wys - r) { p[1] = bramka.wys - r; if (v[1] > 0) v[1] *= -0.2; }
+    }
+    if (p[1] < r * 0.62) { p[1] = r * 0.62; if (v[1] < 0) v[1] *= -0.35; v[0] *= 0.9; v[2] *= 0.9; }
+    if (d > 0) { v[0] *= 0.985; v[2] *= 0.985; } // siatka hamuje
+    wy[i * 3] = p[0]; wy[i * 3 + 1] = p[1]; wy[i * 3 + 2] = p[2];
+  }
+  return wy;
 }

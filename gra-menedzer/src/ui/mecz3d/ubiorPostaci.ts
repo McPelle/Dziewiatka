@@ -8,9 +8,9 @@
 // Hak nie woła rnd() silnika (generator ubioru jest deterministyczny z id osoby i klucza meczu); błąd nie zatrzymuje meczu.
 import { ustawStanStroju } from "../three/zasoby/tkaniny";
 import type { Postac } from "../three/zawodnik3d";
-import { zarejestrujHakOpcjiPostaci, zarejestrujHakPostaci, zarejestrujHakZdarzen, type KontekstPostaci, type OpcjePostaci } from "./haki";
+import { zarejestrujHakOpcjiPostaci, zarejestrujHakPostaci, zarejestrujHakZdarzen, zarejestrujHakFazy, type FazaMeczu, type KontekstPostaci, type OpcjePostaci } from "./haki";
 import { ubiorZawodnika, type Ubior, type WarunkiUbioru } from "../../engine/generatorUbioru";
-import { organizatorUbioru, warunkiUbioru, strojUbioru, opcjeModeluUbioru, warstwyPoUtworzeniu } from "../ubior3d";
+import { organizatorUbioru, warunkiUbioru, strojUbioru, opcjeModeluUbioru, warstwyPoUtworzeniu, nalozWierzch, zdejmijWierzch } from "../ubior3d";
 import { pogodaUbioruMeczu } from "../three/pogodaSwiatlo/plan";
 import { producentKlubu } from "../../engine/generatorReklamStroju/sponsorzyKlubu";
 import { rozgrywkiMeczu } from "../../engine/generatorNaszywek/rozgrywki";
@@ -24,6 +24,7 @@ import { anizotropia4k, zarejestrujTeksture, zrodlo4k } from "../jakosc4k/tekstu
 type Mecz = KontekstPostaci["m"];
 interface PamiecMeczu { warunki?: WarunkiUbioru; producent: [string | undefined, string | undefined]; ubiory: Map<string, Ubior>;
   /** postacie meczu (brud, błoto, mokry strój — jak stara scena Mecz3D.stanStrojow), pogoda z kontekstu */ postacie: Set<Postac>; pogoda?: string;
+  /** 2.1.24: dresy na wyjście — kontekst postaci (barwy, bramkarz, lekka) i czy bluza jest założona */ wyjscie: Map<Postac, KontekstPostaci>; wBluzach?: boolean;
   /** projekt kompletu 11 × 11 (sponsorzy, herb, naszywki rozgrywek) — jedna tekstura tułowia + rękawów na drużynę i bramkarza */
   projekty: Map<string, { pt: ProjektTekstura; rekawy: THREE.Texture } | null>; strojSd?: [ReturnType<typeof strojMeczu> | null, ReturnType<typeof strojMeczu> | null] }
 const pamiec = new WeakMap<object, PamiecMeczu>();
@@ -34,7 +35,7 @@ function pamiecMeczu(k: KontekstPostaci): PamiecMeczu {
   let p = pamiec.get(k.m);
   if (!p) {
     const [d, g] = klubyMeczu(k.m);
-    p = { producent: [producentKlubu(k.s, k.s.kluby[d]), producentKlubu(k.s, k.s.kluby[g])], ubiory: new Map(), projekty: new Map(), postacie: new Set(), pogoda: k.pogoda };
+    p = { producent: [producentKlubu(k.s, k.s.kluby[d]), producentKlubu(k.s, k.s.kluby[g])], ubiory: new Map(), projekty: new Map(), postacie: new Set(), wyjscie: new Map(), pogoda: k.pogoda };
     pamiec.set(k.m, p);
   }
   return p;
@@ -124,6 +125,28 @@ function stanStrojowMeczu(m: Mecz, s: KontekstPostaci["s"], p: PamiecMeczu, tylk
 }
 const stanyMeczow = new WeakMap<object, KontekstPostaci["s"]>();
 
+/** 2.1.24 (sesja 5): bluzy przedmeczowe na wyjście z tunelu (hak faz S4: „wyjscie” nadaje przedmecz S3, „start” scena przy 1. minucie).
+ *  Jak w Ekstraklasie zimą: bluza z długim rękawem w barwach kompletu, z herbem i znakiem producenta z umowy, zdejmowana ok. 6 s po „hymn”
+ *  (przed losowaniem i zdjęciem drużyn) — najpóźniej przy „start”. Tylko w chłodzie (≤ 10 °C) albo w opadzie; w cieple wychodzą w samych strojach.
+ *  Mecz wczytany w trakcie dostaje od razu „start” (bez „wyjscie”) — nic się nie zakłada. Koszt: raz na fazę, kilkanaście postaci. */
+function bluzaWyjscia(p: Postac, k: KontekstPostaci, pm: PamiecMeczu): void {
+  nalozWierzch(p.rig, { rodzaj: "bluza", kolor: k.kit.baza, dodatek: k.kit.dodatek, herb: true, dlugi: false, rekaw: "dlugi", marka: pm.producent[k.sd] }, k.lekka);
+}
+export function fazaUbioru(f: FazaMeczu, m: Mecz): void {
+  const pm = pamiec.get(m); if (!pm) return;
+  if (f === "wyjscie") {
+    const w = pm.warunki; if (!w || !(w.temp <= 10 || !!w.opad)) return;
+    pm.wBluzach = true; for (const [p, k] of pm.wyjscie) bluzaWyjscia(p, k, pm);
+  } else if (f === "hymn" && pm.wBluzach) {
+    setTimeout(() => zdejmijBluzy(pm), PO_HYMNIE_MS); // jak w transmisjach: bluzy schodzą po hymnie, przed losowaniem i zdjęciem drużyn
+  } else if (f === "start") zdejmijBluzy(pm); // najpóźniej przy pierwszym gwizdku (mecz bez fazy „hymn”)
+}
+const PO_HYMNIE_MS = 6000;
+function zdejmijBluzy(pm: PamiecMeczu): void {
+  if (!pm.wBluzach) return;
+  pm.wBluzach = false; for (const p of pm.wyjscie.keys()) zdejmijWierzch(p.rig);
+}
+
 let zarejestrowane = false;
 /** Rejestracja haków (raz). Wołane przy imporcie modułu. */
 export function zarejestrujUbiorPostaci(): void {
@@ -135,8 +158,10 @@ export function zarejestrujUbiorPostaci(): void {
     const pk = pamiec.get(k.m)?.projekty.get(`${k.sd}|${k.bramkarz}`);
     if (pk && p.rig?.stroj) wlaczRekawy(p.rig.stroj.kosz, pk.rekawy, pk.pt.gotowe, { poz: "vPozM", kotwica: "diffuseColor.rgb = mix(cT, cP, przod);" });
     if (!k.hala && p.rig?.stroj) { const pm = pamiecMeczu(k); pm.postacie.add(p); stanyMeczow.set(k.m, k.s); stanStrojowMeczu(k.m, k.s, pm, p); }
+    if (!k.hala && p.rig) { const pm = pamiecMeczu(k); pm.wyjscie.set(p, k); if (pm.wBluzach) bluzaWyjscia(p, k, pm); } // postać zbudowana w trakcie wyjścia — też w bluzie
   });
   // brud i mokry strój narastają z minutą: odświeżenie przy zdarzeniach meczu (gol, strzał, faul…) — kilkanaście materiałów, nie co klatkę
   zarejestrujHakZdarzen((z) => { const pm = pamiec.get(z.m), s = stanyMeczow.get(z.m); if (pm && s) stanStrojowMeczu(z.m, s, pm); });
+  zarejestrujHakFazy((f, m) => fazaUbioru(f, m));
 }
 zarejestrujUbiorPostaci();
