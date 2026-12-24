@@ -110,6 +110,7 @@ import type { OprawaGen } from "../../engine/generatorKibicow/typy";
 import { celZewnetrzny, rejestrujStan, sledzony, wyczyscSledzenie, ustawSledzonego, sterowanieZewnetrzne, stanZawodnika } from "./ruch3d/sledzenie";
 import { krokRuchu, kierunekLokalny, nowyStanRuchu, obrotCiala, type StanRuchu } from "./ruch3d/sterowanie";
 import { krokPedu, nowyPed, type Ped } from "./ruch3d/pedCiala"; // 1.7: pęd całego ciała we wślizgu i upadku
+import { czasToczenia } from "./mechanika/kontaktPrzyPilce"; // Astra test-7: kontakt przy piłce (toczenie przy prowadzeniu)
 import { naTorze, napiecieSiatki, parametryMurawy, R_PILKI as R_FIZ, WolnaPilka, zagraj, type KsztaltSiatki, type Zagranie } from "./fizykaPilki";
 // łatka 1.11.1 — mechanika gry 3D: plan minuty z symulacji (strzały, faule, pojedynki, bramkarz), ustawienie bez piłki wg taktyki
 import { SLOT_XY } from "./mechanika/formacja";
@@ -1592,8 +1593,10 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
                 const u = Math.max(0.5, vP + 0.5 * AR * T + (0.45 + vP * 0.06 - przed) / T * 0.9);
                 dryb.vx = kx * u; dryb.vz = kz * u;
               }
-              if (dtg > 0) { const v0 = Math.hypot(dryb.vx, dryb.vz); if (v0 > 1e-4) { const k0 = Math.max(0, v0 - AR * dtg) / v0; dryb.vx *= k0; dryb.vz *= k0; }
-                pilka.position.x += dryb.vx * dtg; pilka.position.z += dryb.vz * dtg; }
+              if (dtg > 0) { // droga z prędkości na początku kroku (jednostajny opór, z zatrzymaniem w trakcie klatki), potem hamowanie
+                const v0 = Math.hypot(dryb.vx, dryb.vz), t = czasToczenia(v0, AR, dtg);
+                pilka.position.x += dryb.vx * t; pilka.position.z += dryb.vz * t;
+                const k0 = v0 > 0 ? Math.max(0, v0 - AR * dtg) / v0 : 0; dryb.vx *= k0; dryb.vz *= k0; }
               pilka.position.y += (R_PILKI - pilka.position.y) * Math.min(1, dt * 10);
               // smycz: piłka nigdy nie ucieka dalej niż ~2,6 m ani nie zostaje za plecami (zwrot, hamowanie) — miękkie przyciągnięcie przed stopę
               { const ox = pilka.position.x - n0.g.position.x, oz = pilka.position.z - n0.g.position.z, dd = Math.hypot(ox, oz), pr = ox * Math.sin(ry) + oz * Math.cos(ry);
