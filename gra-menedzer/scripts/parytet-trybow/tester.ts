@@ -5584,6 +5584,30 @@ async function sekcja100HalaSesja3() {
         wy.push(`${kr.length}|${wOs.podium.join()}|${model}`);
       }
       ok(wy[0].split("|")[0] === wy[1].split("|")[0], `kronika hali i plaży — ten sam kod w obu światach (${wy.join(" / ")})`); }
+    // 2.1.23 (spiker FP): spiker meczu 3D hali i plaży przez wspólny moduł spikera 11 × 11 (engine/spiker → meczFP, ui/spiker → powiedzSpiker,
+    // NapisySpikera); futsal (FIFA Futsal Laws 2025/26, Przepisy 3, 7, 13): składy 5 + rezerwowi, czas czystej gry bez doliczonego czasu,
+    // time-out, 6. faul akumulowany; plaża (Beach Soccer Laws 2024/25, Przepisy 7, 10): tercje, bez remisu; gole tylko gospodarzy (jak 11 × 11)
+    { const SPK = await import("../../src/engine/spiker"), MF = await import("../../src/ui/futsalPlaza/scenaMeczuFP"), RL = await import("../../src/engine/futsalPlaza/relacja");
+      const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; const zapis0 = JSON.stringify(s.spikerzy ?? null); const wy: string[] = []; let okS = true;
+      for (const kod of ["fEkstra", "pEkstra"]) { const L = FP.ligaFP(s, kod, s.sezon, undefined); const [i, j] = L.terminarz[0][0]; const m = FP.symulujMecz(s, L, 0, i, j); const fut = L.dysc === "futsal";
+        const nz: [string, string] = [L.druzyny[m.a].nazwa, L.druzyny[m.b].nazwa]; const sc = MF.scenaMeczuFP(s, L, 0, m, { nazwa: "Obiekt", dysc: L.dysc, dl: fut ? 40 : 36, szer: fut ? 20 : 27, pojemnosc: 500 } as any, nz);
+        const z = sc.hala.zrodlo; const kadry = z.lawka ? ([0, 1] as const).map((k) => ({ piatka: z.sklady[k], lawka: z.lawka![k] })) as any : undefined;
+        const M = { L, kol: 0, m, nazwy: nz, obiekt: "Obiekt", widzow: 300, kadry }; const pm = SPK.kwestiePrzedmeczoweFP(s, M);
+        const min: any[] = []; let p: any; let szosty = 0; for (let t = 0; t < z.dlugosc; t++) { const w = z.minuta(t); min.push(...SPK.kwestieMinutyFP(s, M, t, w, p));
+          for (const k of [0, 1]) if (fut && w.fauleAkum[k] >= 6 && (!p || p.okres !== w.okres ? 0 : p.fauleAkum[k]) < 6) szosty++; p = w; }
+        const kon = SPK.kwestieKoncaFP(s, M), wsz = [...pm, ...min, ...kon].map((k) => k.tekst).join(" | ");
+        const timeOuty = RL.planRelacjiFP(s, L, 0, m).wpisy.filter((x) => x.tekst.startsWith("Time-out")).length;
+        const ileT = min.filter((k) => /^Time-out/.test(k.tekst)).length, gole = min.filter((k) => /^Stan meczu/.test(k.tekst)).length, ile6 = min.filter((k) => /^Szósty faul akumulowany/.test(k.tekst)).length;
+        okS &&= !/doliczon/i.test(wsz) && gole === m.ga && /Koniec meczu!/.test(kon.map((k) => k.tekst).join()) && !/FIFA|IFAB|Przepis|Laws|http/.test(wsz)
+          && (!kadry || pm.filter((k) => k.kto === "kibice").length === 5 && /Rezerwowi: /.test(wsz))
+          && (fut ? /czystej gry/.test(wsz) && ileT === timeOuty && ile6 === szosty && /Ostatnia minuta drugiej połowy/.test(wsz)
+            : !/połow|Time-out/.test(min.map((k) => k.tekst).join()) && /Koniec drugiej tercji/.test(wsz) && /nie może skończyć się remisem/.test(wsz) && (m.ga !== m.gb || /dogrywka/.test(kon[0].tekst)))
+          && JSON.stringify(SPK.kwestieMinutyFP(s, M, 20, z.minuta(20), z.minuta(19))) === JSON.stringify(SPK.kwestieMinutyFP(s, M, 20, z.minuta(20), z.minuta(19)));
+        wy.push(`${kod}: ${m.ga}:${m.gb}, gole gosp. ${gole}, time-out ${ileT}/${timeOuty}, 6. faul ${ile6}/${szosty}`); }
+      const kSp = czytaj("src/ui/futsalPlaza/spikerFP.ts"), k3 = czytaj("src/ui/futsalPlaza/Mecz3DFP.tsx"), kE = czytaj("src/engine/spiker/meczFP.ts");
+      const okK = /from "\.\.\/\.\.\/engine\/spiker"/.test(kSp) && /import \{ czasKwestii, powiedzSpiker \} from "\.\.\/spiker"/.test(kSp) && /import \{ NapisySpikera \} from "\.\.\/spiker"/.test(k3) && /<NapisySpikera \/>/.test(k3)
+        && /spikerScenyFP\(/.test(k3) && !/mow\([^)]*"spiker"/.test(k3) && /from "\.\/osoba"/.test(kE) && /from "\.\/przebieg"/.test(kE) && !/Math\.random|losFP\(/.test(kE + kSp);
+      ok(okS && okK && JSON.stringify(s.spikerzy ?? null) === zapis0, `spiker hali i plaży — wspólny moduł spikera 11 × 11 (osoba, zwroty, głos, napisy): futsal bez doliczonego czasu, time-out i 6. faul akumulowany z danych meczu, plaża — tercje i bez remisu; gole tylko gospodarzy; bez zapisu do stanu gry (${wy.join("; ")})`); }
     // 2.1.20: komplety hali i plaży jako dane i ekonomia (FE art. 32.5, 32.1 b, 10.8; umowa sprzętowa wspólnym kodem sponsorów 11 × 11)
     { const KP = await import("../../src/engine/futsalPlaza/komplety"), SZ = await import("../../src/engine/generatorSponsorow/szczebel"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
       const E = FP.ligaFP(s, "fEkstra", 2026, undefined), Z = FP.ligaFP(s, "fZPN", 2026, "mazowieckie"), B = FP.ligaFP(s, "pEkstra", 2027, undefined);
