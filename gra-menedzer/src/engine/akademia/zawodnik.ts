@@ -96,11 +96,26 @@ export function testyMotoryczne(z: Zawodnik, norma?: NormaFiz): WynikTestu[] {
 // ————————————————————————————— szkoła, oceny, matura —————————————————————————————
 export interface SzkolaJuniora { typ: TypSzkoly; nazwa: string; klasa: string; srednia: number; zachowanie: string; matura?: { rok: number; wynik: string; zdana: boolean }; uwaga: string }
 const ZACHOWANIE = ["wzorowe", "bardzo dobre", "dobre", "poprawne", "nieodpowiednie"];
+/** Próby sprawności fizycznej do SMS (szybkość, przyspieszenie, zwinność, wytrzymałość, równowaga) — wynik zawodnika. */
+export const PROBY_SMS = ["przysp", "szyb", "zwin", "wytrz", "rown"] as const;
+export const wynikProbSms = (z: Zawodnik) => PROBY_SMS.reduce((a, x) => a + um(z, x), 0) / PROBY_SMS.length;
+/** Udział kandydatów z akademii przyjmowanych do klas SMS (miejsca ograniczone; ranking wg prób — art. 137 ust. 2). MODEL. */
+export const MIEJSCA_SMS = 0.7;
+/** Czy junior mieści się w limicie miejsc SMS wg wyników prób na tle juniorów swojego klubu (art. 137 Prawa oświatowego). */
+export function zdalProbySms(s: StanGry, z: Zawodnik, k: Klub): boolean {
+  const pula = (k.juniorzy ?? []).map((id) => s.zawodnicy[id]).filter((x): x is Zawodnik => !!x && x.id !== z.id);
+  if (!pula.length) return true;
+  const w = wynikProbSms(z);
+  const lepszych = pula.filter((x) => wynikProbSms(x) > w).length;
+  return lepszych < Math.ceil((pula.length + 1) * MIEJSCA_SMS);
+}
 /** Szkoła juniora i oceny (średnia ocen zmienia się z sezonem; matura w maju klasy maturalnej). */
 export function szkolaJuniora(s: StanGry, z: Zawodnik, st?: StanAkademii): SzkolaJuniora {
   const r = R(z, "szkola");
   const k = z.klubId ? s.kluby[z.klubId] : undefined;
-  const sms = !!st?.polityka.sms && (k?.poziom ?? 9) <= 4;
+  // SMS: nabór wg Prawa oświatowego art. 137 — orzeczenie lekarskie, zgoda rodziców i POZYTYWNE próby sprawności fizycznej
+  // na warunkach polskiego związku sportowego (PZPN); przy nadmiarze chętnych decydują wyniki prób (ust. 2) → zdalProbySms
+  const sms = !!st?.polityka.sms && (k?.poziom ?? 9) <= 4 && (!k || zdalProbySms(s, z, k));
   const x = r();
   let typ: TypSzkoly;
   if (z.wiek <= 14) typ = sms && x < 0.45 ? "sms" : "sp";
@@ -163,7 +178,10 @@ export function rodzinaJuniora(s: StanGry, z: Zawodnik, st?: StanAkademii): Rodz
     const ix = indeksTalentow(s); const m = ix.poNazwie.get(z.tal.m); const pk = polozenieKlubu(ix, k);
     if (m && pk && m.lat != null && pk.lat != null) odl = Math.round(km(m, pk));
   }
-  const internat = !!st?.polityka.internat && odl >= 35 && z.wiek >= 14;
+  // internat: polityka klubu (koszt w finanse.ts) albo — dla ucznia SMS spoza miejsca zamieszkania — z mocy § 15
+  // rozporządzenia MEN z 27.03.2017 (t.j. Dz.U. 2026 poz. 1534): zakwaterowanie w internacie/bursie i całodzienne wyżywienie
+  // zapewnia szkoła (organ prowadzący), nie klub
+  const internat = odl >= 35 && ((!!st?.polityka.internat && z.wiek >= 14) || (!!st && szkolaJuniora(s, z, st).typ === "sms"));
   const dojazd = odl < 4 ? "mieszka blisko — na trening chodzi pieszo albo jeździ rowerem"
     : internat ? `${odl} km od domu — mieszka w internacie, do domu wraca w weekendy`
     : odl >= 35 ? `${odl} km od domu — codziennie dojeżdża busem i pociągiem, w domu po 21:00`

@@ -9,6 +9,7 @@ import { przerwa, type MeczLive } from "../../engine/meczNaZywo";
 import type { StanGry } from "../../engine/types";
 import { pasekKolejki, planszaOtwarcia, rgba, stanBelki, strzelcyPlanszy, tabelaNaZywo, type OprawaRozgrywek } from "../../engine/realizmMeczu/oprawaRozgrywek";
 import { barwyKlubu } from "../../data/barwy";
+import { nazwaWyswietlana } from "../../data/aliasyNazwKlubow";
 import { HerbTV } from "../transmisja/HerbTV"; // herb na grafice TV — zawsze bez tła
 import { CZCIONKA, web } from "../styl";
 import { planszaSkladuTV, profilOprawyTV, statystykiTV, zegarMMSS, type ProfilOprawyTV } from "../../engine/realizmMeczu/oprawaTV"; // grafiki TV wg spec. oprawy (zegar MM:SS, stinger, statystyki)
@@ -160,7 +161,7 @@ export function PlanszaOtwarciaTV({ s, m, o, sedzia }: { s: StanGry; m: MeczLive
   const zespol = (k: typeof kd) => (
     <View style={{ flex: 1, alignItems: "center", gap: 4 }}>
       {k && <HerbTV klub={k} rozmiar={tel ? 34 : 46} />}
-      <Text style={T(o, { color: P.tekst, fontSize: 12, textAlign: "center" })} numberOfLines={2}>{k?.nazwa}</Text>
+      <Text style={T(o, { color: P.tekst, fontSize: 12, textAlign: "center" })} numberOfLines={2}>{nazwaWyswietlana(k?.nazwa)}</Text>
     </View>);
   return (
     <Wejscie o={o} style={{ marginTop: 8 }}>
@@ -214,9 +215,9 @@ export function PlanszaWynikuTV({ s, m, o, etap, wynik }: { s: StanGry; m: MeczL
           <Text style={T(o, { color: rgba("#ffffff", 0.8), fontSize: 9.5 /* ds: drobny druk — grafika TV/mapa/karta/boisko */ })} numberOfLines={1}>{o.faza}</Text>
         </View>
         <View style={{ flexDirection: "row", alignItems: "center", padding: 10, gap: 8 }}>
-          <View style={{ flex: 1, alignItems: "center", gap: 3 }}>{kd && <HerbTV klub={kd} rozmiar={36} />}<Text style={T(o, { color: P.tekst, fontSize: 11, textAlign: "center" })} numberOfLines={2}>{kd?.nazwa}</Text></View>
+          <View style={{ flex: 1, alignItems: "center", gap: 3 }}>{kd && <HerbTV klub={kd} rozmiar={36} />}<Text style={T(o, { color: P.tekst, fontSize: 11, textAlign: "center" })} numberOfLines={2}>{nazwaWyswietlana(kd?.nazwa)}</Text></View>
           <View style={{ backgroundColor: P.wynikTlo, borderRadius: 6, paddingHorizontal: 14, paddingVertical: 4 }}><Text style={T(o, { color: P.wynikTekst, fontSize: 24 })}>{b.wynik[0]}:{b.wynik[1]}</Text></View>
-          <View style={{ flex: 1, alignItems: "center", gap: 3 }}>{kg && <HerbTV klub={kg} rozmiar={36} />}<Text style={T(o, { color: P.tekst, fontSize: 11, textAlign: "center" })} numberOfLines={2}>{kg?.nazwa}</Text></View>
+          <View style={{ flex: 1, alignItems: "center", gap: 3 }}>{kg && <HerbTV klub={kg} rozmiar={36} />}<Text style={T(o, { color: P.tekst, fontSize: 11, textAlign: "center" })} numberOfLines={2}>{nazwaWyswietlana(kg?.nazwa)}</Text></View>
         </View>
         {(sd.length > 0 || sg.length > 0) && <View style={{ flexDirection: "row", paddingHorizontal: 10, paddingBottom: 6, gap: 8 }}>{lista(sd, false)}{lista(sg, true)}</View>}
         {(b.karne || b.dwumecz) && <Text style={T(o, { color: P.akcent, fontSize: 11, textAlign: "center", paddingBottom: 6 })}>{b.karne ? `rzuty karne ${b.karne[0]}:${b.karne[1]}` : ""}{b.karne && b.dwumecz ? " · " : ""}{b.dwumecz ? `dwumecz ${b.dwumecz[0]}:${b.dwumecz[1]}` : ""}</Text>}
@@ -251,7 +252,7 @@ export function TabelaNaZywoTV({ s, m, o, wynik, wierszy = 8 }: { s: StanGry; m:
           <Text style={T(o, { color: P.tekst, fontSize: 11, width: 18, textAlign: "right" })}>{w.poz}</Text>
           <Text style={{ width: 10, fontSize: 9 /* ds: drobny druk — grafika TV/mapa/karta/boisko */, color: w.zmiana > 0 ? "#3fd47f" : w.zmiana < 0 ? "#ff6470" : "transparent" }}>{w.zmiana > 0 ? "▲" : w.zmiana < 0 ? "▼" : "•"}</Text>
           {k && <HerbTV klub={k} rozmiar={14} />}
-          <Text style={{ flex: 1, color: P.tekst, fontSize: 11, fontFamily: CZCIONKA, fontWeight: w.gra ? "800" : "500" }} numberOfLines={1}>{k?.nazwa}</Text>
+          <Text style={{ flex: 1, color: P.tekst, fontSize: 11, fontFamily: CZCIONKA, fontWeight: w.gra ? "800" : "500" }} numberOfLines={1}>{nazwaWyswietlana(k?.nazwa)}</Text>
           <Text style={{ color: rgba("#ffffff", 0.7), fontSize: 10, width: 22, textAlign: "right" }}>{w.m}</Text>
           <Text style={{ color: rgba("#ffffff", 0.7), fontSize: 10, width: 38, textAlign: "right" }}>{w.bramki}</Text>
           <Text style={T(o, { color: P.tekst, fontSize: 11.5, width: 26, textAlign: "right" })}>{w.pkt}</Text>

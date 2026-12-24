@@ -2,6 +2,7 @@
 // Zapis w pamięci przeglądarki (jak inne ustawienia urządzenia: dźwięk, grafika) — nie w zapisie gry, więc działa tak samo
 // w każdej z 4 karier. Szczegóły i źródła: README.md.
 import * as RN from "react-native";
+import { tekstZAliasami } from "../../data/aliasyNazwKlubow";
 import { paraDruzyn, type TrybDaltonizmu } from "./kolory";
 
 export interface UstawieniaDostepnosci { skalaTekstu: number | "system"; daltonizm: TrybDaltonizmu; czytnik: boolean }
@@ -68,5 +69,5 @@ export const koloryDruzyn = (dom: string, gosc: string): [string, string] => par
 /** Odczyt nowej linii komentarza przez czytnik ekranu (VoiceOver / TalkBack / czytnik w przeglądarce). */
 export function przeczytajKomentarz(tekst: string) {
   if (!ust.czytnik) return;
-  try { RN.AccessibilityInfo?.announceForAccessibility(tekst.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, "").trim()); } catch { /* brak czytnika */ }
+  try { RN.AccessibilityInfo?.announceForAccessibility(tekstZAliasami(tekst).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, "").trim()); } catch { /* brak czytnika */ }
 }

@@ -57,6 +57,15 @@ ustawZiarno(2119);
   ok("D3 zawodnik: bez migracji i bez naboru dla klubu AI", !!s.karieraZawodnika && s.kadrySam === undefined && n === 0 && msg === 0 && (s.kluby[s.mojKlub]?.juniorzy ?? []).length === jun0,
     `kadrySam=${s.kadrySam}, nabór dyrektora ${n}, wiadomość ${msg}× (klub ${k?.nazwa})`);
 }
+// ——— stara kariera wczytana POZA przygotuj (surowy JSON): automat nie rusza (polaryzacja flag 2.1.23) ———
+{
+  const s = JSON.parse(czytaj(fm)) as StanGry; const k = s.kluby[s.mojKlub];
+  const id0 = new Set(Object.values(k.sztab ?? {}).map((p) => p?.id)); const kd0 = JSON.stringify(Object.values(k.sztab ?? {}).map((p) => p && `${p.id}|${p.kontraktDo}`));
+  const n = naborDyrektoraAkademii(s); nowySezon(s);
+  const k1 = s.kluby[s.mojKlub]; const nowi = Object.values(k1.sztab ?? {}).filter((p) => p && !id0.has(p.id)).length;
+  const dyr = s.wiadomosci.filter((w) => /Dyrektor sportowy|Dyrektor akademii uzupełnił/.test(w.tekst)).length;
+  ok("D5 surowy zapis (bez migracji): bez automatu dyrektorów", s.kadrySam === undefined && n === 0 && nowi === 0 && dyr === 0, `nabór ${n}, nowi w sztabie ${nowi}, wiadomości dyrektorów ${dyr} (przed: ${kd0.length > 2 ? "sztab" : "pusty"})`);
+}
 // ——— nowa gra ———
 {
   ustawZiarno(2026); const s = nowaGra("Nowa", SCIEZKI.find((x) => x.id === "krakow-i")!); rozpocznijKariere(s, [...s.ligi[2].kluby].sort()[0]);

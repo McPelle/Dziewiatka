@@ -1,4 +1,5 @@
 import { ujednolicOsoby } from "./osobyGenerowane/unikalnosc";
+import { przedDniem } from "./przedDniem"; // B5
 import { zapewnijDna } from "./dna";
 import { wpisyPrzepisowMeczu, wynikMojejKolejki } from "./przepisyIfab/raport"; // P108: przepisy gry i VAR w raporcie dnia
 import { zapewnijLudziSwiata } from "./ludzieSwiata";
@@ -249,6 +250,7 @@ export function przelomSezonuMenedzera(s: StanGry): WynikPrzelomu | null {
 /** Jeden dzień gry z księgą finansów (engine/ksiegaFinansow): etapy dnia przypisują kategorie zmian kasy, raz w tygodniu
  *  próbka kasy do wykresu. Księga nie może zatrzymać dnia. */
 export function dalejDzien(s: StanGry): boolean {
+  przedDniem(); // B5: odroczone przygotowanie nowej kariery (ui/zapis) — przed pierwszym dniem
   try { rozegrajZalegle(s, s.okres ? dataOkresu(s) : dzisiaj(s).data); } catch (e) { console.warn("zaległe mecze", e); } // [rozgrywki] 2.1.22: zaległe mecze AI w terminie zastępczym
   try { if (!s.okres && (s.dzien ?? 0) === 0) { // początek tygodnia: zaległy mecz gracza bez wolnego dnia — tydzień później (nie po cichu w tle)
     const pt = planTygodnia(s), pon = pt[0].data, z = zaleglyGraczaWTygodniu(s, pon);

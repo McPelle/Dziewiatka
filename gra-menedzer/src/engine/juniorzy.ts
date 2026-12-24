@@ -260,7 +260,7 @@ export function minimumGrupyJuniorow(cert?: PoziomCertyfikatu): number { return 
  *  (jak w klubach AI: nabór bez decyzji gracza). Limit akademii bez zmian. */
 export function naborDyrektoraAkademii(s: StanGry): number {
   const k = s.kluby[s.mojKlub]; if (!k || s.karieraZawodnika) return 0; // kariera zawodnika: s.mojKlub to klub AI — bez dopisywania mu juniorów
-  const st = stanAkademii(s); if (st?.polityka.naborDyrektor === false) return 0;
+  const st = stanAkademii(s); if (st?.polityka.naborDyrektor !== true) return 0; // 2.1.23: tylko jawne naborDyrektor = true (brak pola / brak stanu = gracz sam)
   k.juniorzy ??= [];
   const min = minimumGrupyJuniorow(st?.cert.poziom);
   const jun = () => k.juniorzy!.map((id) => s.zawodnicy[id]).filter((z): z is Zawodnik => !!z);

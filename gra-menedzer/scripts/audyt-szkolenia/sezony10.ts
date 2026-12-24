@@ -63,7 +63,7 @@ const zakres = (): string[] => {
   return zle;
 };
 const KOSZE: [string, number, number][] = [["16–21", 16, 21], ["22–25", 22, 25], ["26–30", 26, 30], ["31–33", 31, 33], ["34+", 34, 99]];
-const kosze = KOSZE.map(([n]) => ({ n, sum: 0, cnt: 0 }));
+const kosze = KOSZE.map(([n]) => ({ n, sum: 0, cnt: 0, proc: 0 }));
 let sufitZle = 0, sufitN = 0, zakresZle = 0; const przyklady: string[] = [];
 const t0 = Date.now();
 for (let sez = 0; sez < SEZONY; sez++) {
@@ -74,18 +74,20 @@ for (let sez = 0; sez < SEZONY; sez++) {
   for (const [id, f] of a) {
     const z = s.zawodnicy[id]; if (!z) continue;
     const dU = z.umiej - f.umiej, kb = KOSZE.findIndex(([, lo, hi]) => f.wiek >= lo && f.wiek <= hi);
-    if (kb >= 0) { kosze[kb].sum += dU; kosze[kb].cnt++; }
+    if (kb >= 0) { kosze[kb].sum += dU; kosze[kb].cnt++; kosze[kb].proc += (100 * dU) / Math.max(1, f.umiej); }
     sufitN++; if (z.umiej > z.potencjal + 0.5) { sufitZle++; if (przyklady.length < 5) przyklady.push(`${id} ${z.umiej.toFixed(1)}>${z.potencjal}`); }
   }
   const zl = zakres(); zakresZle += zl.length; if (zl.length && przyklady.length < 8) przyklady.push(...zl.slice(0, 3));
   log(`  s${s.sezon}: ${d} dni, zawodników ${Object.keys(s.zawodnicy).length}, poza zakresem ${zl.length} (${Math.round((Date.now() - t0) / 1000)} s)`);
 }
-const sr = kosze.map((k) => ({ n: k.n, d: k.cnt ? k.sum / k.cnt : NaN, cnt: k.cnt }));
+const sr = kosze.map((k) => ({ n: k.n, d: k.cnt ? k.sum / k.cnt : NaN, p: k.cnt ? k.proc / k.cnt : NaN, cnt: k.cnt }));
 log("  krzywa wieku (średnia zmiana OVR przez sezon): " + sr.map((k) => `${k.n}: ${k.d >= 0 ? "+" : ""}${k.d.toFixed(2)} (n=${k.cnt})`).join(" | "));
 ok("B zakres umiejętności, OVR i potencjału", zakresZle === 0, `${zakresZle} wartości poza zakresem przez ${SEZONY} sezonów${zakresZle ? " — np. " + przyklady.slice(-3).join(", ") : ""}`);
 ok("C1 rozwój młodych (16–21, 22–25 rosną)", sr[0].d > 0.3 && sr[1].d > 0, `16–21 ${sr[0].d.toFixed(2)}, 22–25 ${sr[1].d.toFixed(2)}`);
 ok("C2 szczyt 26–30 (|Δ| ≤ 0,6)", Math.abs(sr[2].d) <= 0.6, `26–30 ${sr[2].d.toFixed(2)}`);
-ok("C3 spadek od 31 (31–33 < 0, 34+ < 31–33)", sr[3].d < 0 && sr[4].d < sr[3].d, `31–33 ${sr[3].d.toFixed(2)}, 34+ ${sr[4].d.toFixed(2)}`);
+// C3 w % OVR (2.1.22): model starzenia liczy spadek procentowo (kalibracja.spadekWiekowyProc), a 34+ grają częściej w niższych
+// ligach przy niższym OVR — bezwzględne Δ 34+ bywa mniejsze niż 31–33 przy większym spadku względnym (krzywe wieku, sesja 5)
+ok("C3 spadek od 31 (31–33 < 0; 34+ szybszy w % OVR)", sr[3].d < 0 && sr[4].p < sr[3].p, `31–33 ${sr[3].d.toFixed(2)} (${sr[3].p.toFixed(2)}%), 34+ ${sr[4].d.toFixed(2)} (${sr[4].p.toFixed(2)}%)`);
 ok("D sufit potencjału", sufitZle === 0, `${sufitZle}/${sufitN} zawodniko-sezonów ponad potencjałem${sufitZle ? " — np. " + przyklady.slice(0, 3).join(", ") : ""}`);
 const j = arg("--json", ""); if (j) fs.writeFileSync(j, JSON.stringify({ sezony: SEZONY, ziarno: ZIARNO, krzywa: sr, wyniki }, null, 1));
 log(wyniki.every((w) => w.ok) ? "OK — audyt szkolenia" : `BŁĘDY: ${wyniki.filter((w) => !w.ok).length}`);

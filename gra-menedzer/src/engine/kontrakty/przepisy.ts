@@ -9,11 +9,10 @@
 //    (generatorRynku/amatorzy.ts), rekompensata FIFA i 5% wkładu solidarnościowego (rynekTransferowy/przepisy.ts),
 //    art. 19 RSTP — transfer międzynarodowy małoletniego (przepisyPzpn/maloletni.ts), młodzieżowiec (swiat.ts).
 import { wolnoRejestrowac } from "../nadzorFinansowy";
-import { ligaKlubuZawodnika } from "../sezon";
+import { ekwiwalentKlubu } from "../sezon";
 import type { KontraktTyp, StanGry, Zawodnik } from "../types";
 import { kontraktTyp } from "../swiat";
 import { liczySieJakoMlodziezowiec, wymogMlodziezowca } from "../swiat";
-import { ekwiwalentPZPN } from "../sezon";
 import { oknoSzczebla } from "../generatorRynku/okna";
 import { rekompensataFIFA, wkladSolidarnosciowy } from "../rynekTransferowy/przepisy";
 import { mozeWyjechac, type OcenaArt19 } from "../przepisyPzpn/maloletni";
@@ -62,7 +61,7 @@ export function moznaZarejestrowac(s: StanGry, z: Zawodnik, klubId: string): boo
 /** Ekwiwalent za wyszkolenie należny przy zmianie klubu (zawodnik do 23 lat; klasy A–C — bez ekwiwalentu). */
 export function ekwiwalentDla(s: StanGry, z: Zawodnik, klubId: string): number {
   const k = s.kluby[klubId]; if (!k || z.wiek > 23) return 0;
-  return ekwiwalentPZPN(z.wiek, k.poziom, s.ligi[k.poziom - 1]?.nazwa ?? "", ligaKlubuZawodnika(s, z));
+  return ekwiwalentKlubu(s, z, k);
 }
 
 /** Udział klubu w szkoleniu (lata życia w klubie) i należna kwota. */

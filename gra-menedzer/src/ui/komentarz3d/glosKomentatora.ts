@@ -6,6 +6,7 @@ import { mowienieKomentatora } from "../leniwe/dzwiekPrzestrzenny";
 import { glosyAktywne, glosnoscGlosow, silnikGlosow } from "../glosy/stan";
 import { neuronowoWTrybie, trybGlosuB, urzadzenie, type TrybGlosuB } from "./etapGlosuB";
 import { mow } from "../three/glos";
+import { tekstZAliasami } from "../../data/aliasyNazwKlubow";
 import { czyWyciszony } from "../three/dzwiek";
 import { wyciszonyMecz } from "../dzwiek/dzwiekMeczu";
 import type { Wypowiedz } from "./komentator";
@@ -83,7 +84,7 @@ class KolejkaGlosu {
     const sy = synteza();
     if (!sy || !g) { koniec(); return; }
     try {
-      const u = new SpeechSynthesisUtterance(w.wymowa ?? w.tekst);
+      const u = new SpeechSynthesisUtterance(tekstZAliasami(w.wymowa ?? w.tekst));
       u.voice = g.glos; u.lang = g.glos.lang || "pl-PL"; u.rate = p.rate; u.pitch = p.pitch; u.volume = glosnoscGlosow();
       u.onend = koniec; u.onerror = koniec;
       sy.speak(u);

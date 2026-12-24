@@ -7233,7 +7233,12 @@ async function sekcja92RozbicieNoty() {
   s = stworzKariereZawodnika(s, { imie: "Norbert", nazwisko: "Notowy", dataUr: `03.04.${s.sezon - 22}`, pozS: "NAP", noga: "prawa", wzrost: 182, start: "amator", klubId: kl.klubId });
   for (let i = 0; i < 120; i++) dalejDzienZawodnika(s);
   const kz = s.karieraZawodnika!, z = s.zawodnicy[kz.zawodnikId];
-  const rb = kz.mecze.map((m) => R.rozbicieMeczuZawodnika(z, m)).filter((x): x is NonNullable<typeof x> => !!x);
+  // czerwona kartka: dziennik meczu zawodnika jej nie zapisuje (rozbicie zgłasza to w „braki”) — taki mecz poznajemy po protokole ligi i nie liczymy do rozrzutu
+  const zCzerwona = new Set(s.ligi.flatMap((l) => (l.wyniki ?? []).flatMap((kol, i) => (kol ?? []).filter((w) => w?.zdarzenia?.some((x) => x.typ === "czerwona" && x.zawodnikId === z.id)).map((w) => `${i + 1}|${w.dom}|${w.gosc}`))));
+  const czerwony = (m: (typeof kz.mecze)[number]) => m.rozgrywki === "Liga" && [...zCzerwona].some((x) => x.startsWith(`${m.kolejka}|`) && x.includes(m.klubId ?? "?"));
+  const bezCz = kz.mecze.filter((m) => !czerwony(m));
+  console.log(`   mecze: ${kz.mecze.length}, z czerwoną kartką zawodnika (poza oceną rozrzutu): ${kz.mecze.length - bezCz.length}`);
+  const rb = bezCz.map((m) => R.rozbicieMeczuZawodnika(z, m)).filter((x): x is NonNullable<typeof x> => !!x);
   const wZakresie = rb.filter((r) => Math.abs(r.reszta) <= 0.75 || r.nota <= 1 || r.nota >= 10).length;
   ok(rb.length >= 3 && wZakresie / rb.length >= 0.9, `kariera zawodnika (symulowana): ${rb.length} not — reszta w zakresie rozrzutu silnika u ${wZakresie}/${rb.length}`);
   ok(rb.every((r) => Math.abs(r.skladniki.reduce((a, x) => a + x.wartosc, 0) + r.reszta - r.nota) < 0.011), "składniki + reszta = nota (zawsze)");
@@ -8733,7 +8738,7 @@ async function sekcja2120Osoby4k() {
     ok(/#include <normal_fragment_maps>\n  if \(uOczy3d > 0\.5 && uZSkora\.x > 0\.5\)/.test(czytaj("src/ui/three/twarzModelu.ts")) && /pory \(~1 mm\) i ziarno skóry/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")) && /n\.normalNode = FnL/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")),
       "skóra 4K w zbliżeniu: pory i ziarno skóry (zaburzenie normalnej, wygaszone poniżej piksela) — WebGL i WebGPU");
     ok(/etyk="Nabór prowadzę sam"[^\n]*na=\{\(v\) => ustaw\(\{ naborDyrektor: !v \}\)\}/.test(czytaj("src/ui/akademia/Widoki.tsx")) && /zmiana\.naborDyrektor != null/.test(czytaj("src/engine/akademia/index.ts"))
-      && /Prowadzę sztab sam/.test(czytaj("src/ui/Sztab.tsx")) && /s\.kadrySam = !s\.kadrySam/.test(czytaj("src/ui/Sztab.tsx")) && /!s\.kadrySam/.test(czytaj("src/engine/sztab.ts")),
+      && /Prowadzę sztab sam/.test(czytaj("src/ui/Sztab.tsx")) && /s\.kadrySam = s\.kadrySam === false/.test(czytaj("src/ui/Sztab.tsx")) && /s\.kadrySam === false\) dyrektorObsadzaEtaty/.test(czytaj("src/engine/sztab.ts")) && !/!s\.kadrySam/.test(czytaj("src/engine/sztab.ts")) && /naborDyrektor !== true\) return 0/.test(czytaj("src/engine/juniorzy.ts")),
       "przełączniki gracza: „Prowadzę sztab sam” (kadrySam) w Sztabie i „Nabór prowadzę sam” (naborDyrektor) w Akademii — bez nich dyrektorzy");
     { const ju = czytaj("src/engine/juniorzy.ts");
       ok(/export function promujJunioraDoRezerw/.test(ju) && /if \(!mozeGracWSeniorach\(z\)\) return "Za młody na grę w seniorach/.test(ju) && /przechodzi do rezerw \(\$\{rez\.nazwa\}\)/.test(ju) && /promujJunioraDoRezerw\(s, z\.id\)/.test(czytaj("src/ui/Akademia.tsx")),
@@ -9084,7 +9089,12 @@ async function sekcja273NowaGraJakWczytana() {
   ok(rBez.length > 0 && r.length === 0, `menedżer: bez kroków wczytania przy starcie pierwsze wczytanie zmienia ${rBez.length} pól stanu (${rBez.slice(0, 5).join(", ")}…), z nimi — ${r.length}${r.length ? ` (${r.slice(0, 8).join(", ")})` : ""}`);
   const kz = swiatKariery(2732, "zawodnik"); cicho(() => Z.przygotujNowaGre(kz)); const rz = roznice(kz, cicho(() => Z.zapisZTekstu(JSON.stringify(kz))));
   ok(rz.length === 0, `kariera zawodnika: po starcie pierwsze wczytanie zmienia ${rz.length} pól${rz.length ? ` (${rz.slice(0, 8).join(", ")})` : ""}`);
-  const app = czytaj("App.tsx"); ok((app.match(/przygotujNowaGre\(s\)/g) ?? []).length === 3, "App.tsx: start nowej gry, wyzwania i kreatora zawodnika — przygotujNowaGre przed pierwszym zapisem");
+  // odroczone (po pierwszym obrazie): przed pierwszym dniem wykonuje się samo — ten sam stan co przygotowanie od razu
+  const { dalejDzien: dd } = await import("../../src/engine/dzien");
+  const sb = nowyM(); (globalThis as { requestAnimationFrame?: unknown }).requestAnimationFrame = () => 0; Z.przygotujNowaGrePozniej(sb); cicho(() => dd(sb)); delete (globalThis as { requestAnimationFrame?: unknown }).requestAnimationFrame;
+  const rd = roznice(sb, cicho(() => Z.zapisZTekstu(JSON.stringify(sb)))); ok(rd.length === 0, `odroczone przygotowanie (po pierwszym obrazie): wykonane przed pierwszym dniem — po dniu wczytanie zmienia ${rd.length} pól${rd.length ? ` (${rd.slice(0, 6).join(", ")})` : ""}`);
+  const app = czytaj("App.tsx"), zp = czytaj("src/ui/zapis.ts"); ok((app.match(/przygotujNowaGrePozniej\(s\)/g) ?? []).length === 3 && /export function zapisz\(s: StanGry\): Promise<void> \{\n\s*dokonczPrzygotowanieNowejGry\(\)/.test(zp) && /przedDniem\(\);/.test(czytaj("src/engine/dzien.ts")) && /przedDniem\(\);/.test(czytaj("src/engine/karieraZawodnika/dzien.ts")),
+    "App.tsx: start nowej gry, wyzwania i kreatora — przygotowanie po pierwszym obrazie, najpóźniej przed pierwszym dniem (oba tryby) i zapisem");
 }
 async function sekcja271NaprawaB1() {
   console.log("\n271. 2.1.20 — B1: zapisy zepsute dawnym pierwszym wczytaniem (podwojony dorobek prawdziwych zawodników) naprawiane przy wczytaniu w 1. sezonie; poprawne bez zmian");
@@ -9237,6 +9247,20 @@ async function sekcja261KolnierzeZZapisu() {
   const s0 = swiatKariery(261, "menedzer"); KS.rozstrzygnijKolnierzeSwiata(s0.kluby as never); const wzor = stroje(s0.kluby);
   const stary = structuredClone(s0.kluby); for (const k of Object.values(stary)) if (k) delete k.kolnierzSol;
   ok(ZK.kolnierzePrzyWczytaniu(stary) === "pelna" && stroje(stary) === wzor, "stary zapis bez kolnierzSol → pełne rozstrzygnięcie (te same stroje)");
+  // 2.1.23: kołnierz klubu stały mimo zmiany zestawu klubów (przełom sezonu: wycofania, goście PP). Szukamy klubu X z kolizją
+  // (niepuste rozwiązanie) i klubu A, którego zniknięcie zmienia kołnierz X przy liczeniu od nowa (dawny mechanizm) — wtedy
+  // rozstrzygnięcie z zachowanymi rozwiązaniami musi zostawić kołnierze wszystkich pozostałych klubów bez zmian.
+  { const zrodlo = czytajGz(P10) ?? swiatKariery(2611, "menedzer"); const W = structuredClone(zrodlo.kluby); KS.rozstrzygnijKolnierzeSwiata(W as never);
+    const nr = (id: string) => Number(/\d+/.exec(id)?.[0] ?? 0); const ids = Object.keys(W).filter((id) => W[id]?.nazwa).sort((a, b) => nr(a) - nr(b));
+    const zKolizja = ids.filter((id) => Object.keys(W[id]?.kolnierzSol ?? {}).some((g) => !g.startsWith("^")));
+    let przypadek: [string, string] | null = null;
+    for (const x of zKolizja.slice(0, 6)) { for (const a of ids.filter((id) => id !== x)) {
+      const bez = structuredClone(W); delete bez[a]; for (const k of Object.values(bez)) if (k) delete k.kolnierzSol; KS.rozstrzygnijKolnierzeSwiata(bez as never); // od nowa (dawny mechanizm)
+      if (JSON.stringify(bez[x]?.kolnierzSol ?? {}) !== JSON.stringify(W[x]?.kolnierzSol ?? {})) { przypadek = [x, a]; break; } } if (przypadek) break; }
+    if (!przypadek) ok(false, "nie znaleziono klubu, którego kołnierz zależy od innego klubu (test bez przypadku)");
+    else { const [x, a] = przypadek; KS.rozstrzygnijKolnierzeSwiata(W as never); const reszta = ids.filter((id) => id !== a); const obraz = (kl: StanGry["kluby"]) => JSON.stringify(reszta.map((id) => [id, kl[id]?.kolnierzSol ?? null]));
+      const przed = obraz(W); const bez = structuredClone(W); delete bez[a]; KS.rozstrzygnijKolnierzeSwiata(bez as never);
+      ok(obraz(bez) === przed, `zniknięcie klubu ${W[a]!.nazwa} zmieniało od nowa kołnierz ${W[x]!.nazwa} — z zachowanymi rozwiązaniami kołnierze ${reszta.length} klubów bez zmian`); } }
   ok(/krok\("kołnierze świata", \(\) => \{ kolnierzePrzyWczytaniu\(s\.kluby\); \}\)/.test(czytaj("src/ui/zapis.ts")), "ui/zapis.ts przygotuj: kołnierze przez szybką ścieżkę");
 }
 
@@ -9481,10 +9505,55 @@ async function sekcja265KontynuujPonizejSekundy() {
     ok(/plik nie jest w paczce startowej/.test(w), `${f} poza paczką startową${/plik nie jest/.test(w) ? "" : `: ${w.split("\n").slice(1).join(" ").slice(0, 200)}`}`);
   }
   const mb = Number(/Źródła w paczce startowej: \d+ plików, ([\d.]+) MB/.exec(graf(["--top", "1"]))?.[1] ?? NaN);
-  ok(mb > 5 && mb <= 22, `paczka startowa: ${mb} MB źródeł (próg 22 MB; przed poprawką 44,9 MB)`);
+  ok(mb > 1 && mb <= 6, `paczka startowa: ${mb} MB źródeł (próg 6 MB; przed 2.1.22 (c) 44,9 MB, przed (d) 18 MB — silnik gry w paczce)`);
   // 3. menu: wizytówka „Kontynuuj karierę” z localStorage dz_meta od razu (zapis z IndexedDB wczytuje się w tle)
-  ok(/meta=\{laduje \? metaMenu\(\) : null\}/.test(app) && /export function metaMenu\(\): MetaMenu \| null \{ try \{ return JSON\.parse\(window\.localStorage\.getItem\("dz_meta"\)/.test(czytaj("src/ui/zapis.ts")),
+  ok(/meta=\{laduje \? metaMenu\(\) : null\}/.test(app) && /export function metaMenu\(\): MetaMenu \| null \{ try \{ return JSON\.parse\(window\.localStorage\.getItem\("dz_meta"\)/.test(czytaj("src/ui/zapisMenu.ts")),
     "menu: „Kontynuuj karierę” z dz_meta (localStorage) bez czekania na wczytanie zapisu");
+  // 3a. 2.1.22 (d): silnik gry poza paczką startową i poza ścieżką do menu. Menu bierze z zapisu tylko lekką część
+  //     (ui/zapisMenu.ts: wizytówki dz_meta, czy jest zapis); ciężka (ui/zapis.ts: przygotuj, migracje, zapisZTekstu, wczytaj)
+  //     razem z silnikiem (ui/silnikGry.ts) — import() po pokazaniu menu, po kliknięciu albo przy wznowieniu.
+  const zm = czytaj("src/ui/zapisMenu.ts"), sg = czytaj("src/ui/silnikGry.ts"), mg = czytaj("src/ui/MenuGlowne.tsx"), zp = czytaj("src/ui/zapis.ts");
+  const statyczne = (t: string) => [...t.replace(/\/\/[^\n]*/g, "").matchAll(/^(?:import|export)\s+(?!type\b)[^;]*?from\s+"([^"]+)"|^import\s+"([^"]+)"/gm)].map((m) => m[1] ?? m[2]);
+  ok(!statyczne(zm).some((s) => /\/engine\/|^\.\/zapis$|silnikGry/.test(s)) && /import\("\.\/silnikGry"\)/.test(zm),
+    `ui/zapisMenu.ts: bez statycznych importów silnika i ciężkiego zapisu (tylko typy), silnik przez import()${statyczne(zm).length ? ` (importy: ${statyczne(zm).join(", ")})` : ""}`);
+  const zleApp = statyczne(app).filter((s) => /^\.\/src\/engine\/|^\.\/src\/ui\/(zapis|silnikGry|NowaGra|WczytajGre|Wyzwania|pomiarWydajnosci|ds\/klimat|ds\/naglowekKariery)$/.test(s));
+  ok(!zleApp.length && /from "\.\/src\/ui\/zapisMenu"/.test(app), `App.tsx: silnik, ciężki zapis i okna menu z silnikiem nie są importowane statycznie (zapis przez ui/zapisMenu)${zleApp.length ? `: ${zleApp.join(", ")}` : ""}`);
+  ok(!statyczne(mg).some((s) => /\/engine\/(sezon|swiat|dzien)$|^\.\/zapis$|data\/sciezki$/.test(s)) && /silnikGry\(\)\?\.mojaLiga\(stan\) \?\? \(meta \? \{ nazwa: meta\.liga \} : null\)/.test(mg),
+    "MenuGlowne: liga klubu z silnika dopiero, gdy jest stan gry (inaczej z wizytówki dz_meta); bez importu sezon.ts i SCIEZKI");
+  const plikiSrc = (d: string): string[] => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? plikiSrc(path.join(d, e.name)) : /\.tsx?$/.test(e.name) ? [path.join(d, e.name)] : []));
+  const statSilnik = [...plikiSrc(path.join(GRA, "src")), path.join(GRA, "App.tsx")].filter((f) => statyczne(fs.readFileSync(f, "utf8")).some((s) => /(^|\/)silnikGry$/.test(s))).map((f) => path.relative(GRA, f));
+  ok(!statSilnik.length && /import \* as zapis from "\.\/zapis";/.test(sg) && /import "\.\.\/engine\/generatorSpolecznosci";/.test(sg),
+    `ui/silnikGry.ts tylko przez import() (dawne importy statyczne App.tsx: zapis, hak społeczności, klimat, nagłówek kariery, pomiar)${statSilnik.length ? `; statycznie: ${statSilnik.join(", ")}` : ""}`);
+  ok(/export \{ metaMenu, metaMenuZawodnika, type MetaMenu \};/.test(zp) && /export async function wczytaj\(\)/.test(zp) && /export function zapisZTekstu\(/.test(zp),
+    "ui/zapis.ts: publiczne API bez zmian (wizytówki menu re-eksportowane z ui/zapisMenu, wczytanie i migracje na miejscu)");
+  for (const f of ["src/engine/sezon.ts", "src/engine/swiat.ts", "src/engine/dzien.ts", "src/engine/mecz.ts", "src/engine/migracjaMarek.ts", "src/ui/zapis.ts", "src/ui/silnikGry.ts", "src/ui/NowaGra.tsx", "src/ui/WczytajGre.tsx", "src/ui/Wyzwania.tsx", "src/data/sciezki.ts"]) {
+    const w = graf(["--sciezka", f]);
+    ok(/plik nie jest w paczce startowej/.test(w), `${f} poza paczką startową (menu bez silnika)${/plik nie jest/.test(w) ? "" : `: ${w.split("\n").slice(1).join(" ").slice(0, 200)}`}`);
+  }
+  const silnikWStarcie = graf(["--lista"]).split("\n").filter((l) => l.startsWith("src/engine/"));
+  ok(silnikWStarcie.length <= 3, `paczka startowa: ${silnikWStarcie.length} modułów src/engine (najwyżej 3 drobne bez stanu gry: ${silnikWStarcie.join(", ")})`);
+  const { SCIEZKI: SC } = await import("../../src/data/sciezki");
+  const lw = Number(/export const LICZBA_WOJEWODZTW_MENU = (\d+);/.exec(mg)?.[1]);
+  ok(lw === new Set(SC.map((s) => s.nazwa.split(" — ")[0].trim()).filter((p) => !/losow/i.test(p))).size && /\{LICZBA_WOJEWODZTW_MENU\} województw/.test(mg),
+    `stopka menu: ${lw} województw = liczba województw w SCIEZKI (stała zamiast danych lig w paczce startowej — napis bez zmian)`);
+  // brama startu: silnik dopiero po pokazaniu menu; wznowienie i kliknięcia od razu; okna menu w tle po silniku
+  ok(/if \(wznowW\) \{ startujSilnik\(\); return; \}/.test(app) && /requestAnimationFrame\(\(\) => \{ k2 = requestAnimationFrame\(\(\) => \{ t = setTimeout\(startujSilnik, \d+\); \}\); \}\)/.test(app)
+    && /naKontynuuj=\{\(\) => \{ startujSilnik\(\); if \(laduje\) setCzekaNaZapis\(true\); else wejdzDoGry\(\); \}\}/.test(app) && /const doEkranu = [^\n]*\{ startujSilnik\(\);/.test(app)
+    && /poStarcieSilnika\(\)\.then\(async \(\) => \{ for \(const o of OKNA_MENU\)/.test(app),
+    "App.tsx: silnik po pierwszym obrazie menu (2 klatki + chwila), od razu przy wznowieniu i kliknięciu; okna menu w tle po silniku");
+  for (const n of ["NowaGra", "WczytajGre", "Wyzwania", "SzybkiMecz"])
+    ok(new RegExp(`const ${n} = leniwy<PropsEkranu<typeof ${n}T>>\\(poSilniku\\(\\(\\) => import\\("\\./src/ui/${n}"\\)\\.then\\(\\(m\\) => m\\.${n}\\)\\)`).test(app), `App.tsx: ${n} leniwie, po silniku (hak „po meczu” i reszta silnika przed grą)`);
+  { // zachowanie bramy (node, bez uruchamiania silnika — ui/silnikGry wciąga komponenty React Native): dane gry i autozapis
+    // czekają na startujSilnik, wizytówki menu działają od razu i są tymi samymi funkcjami co w ui/zapis
+    const ZM = await import("../../src/ui/zapisMenu"); const Z = await import("../../src/ui/zapis");
+    let gotowe = false; void ZM.wczytajDaneGry().then(() => { gotowe = true; }, () => { gotowe = true; });
+    await new Promise((r) => setTimeout(r, 60));
+    ok(!gotowe && ZM.silnikGry() === null && ZM.metaMenu === Z.metaMenu && ZM.metaMenuZawodnika === Z.metaMenuZawodnika,
+      "ui/zapisMenu: przed bramą startu dane gry czekają (silnik niewczytany); metaMenu / metaMenuZawodnika — te same funkcje co w ui/zapis");
+    ok(/_brama\.then\(\(\) => zSilnikiem\(\(s\) => s\.zapis\.wczytajDaneGry\(\)\)\)/.test(zm) && /_brama\.then\(\(\) => zSilnikiem\(\(s\) => s\.zapis\.wczytaj\(\)\)\)/.test(zm)
+      && /\(_silnik \? Promise\.resolve\(f\(_silnik\)\) : zaladujSilnik\(\)\.then\(f\)\)/.test(zm) && /export const zapisz = \(st: StanGry\): Promise<void> => zSilnikiem\(\(s\) => s\.zapis\.zapisz\(st\)\);/.test(zm),
+      "ui/zapisMenu: wczytaj / zapisz / usunZapis / dane gry wołają ui/zapis; po wczytaniu silnika synchronicznie (jak dawny import statyczny)");
+  }
   // 4. index.html: powracający gracz bez service workera — ta sama wersja skryptów już raz wczytana (znacznik) → od razu <script src>,
   //    bez drugiego pobierania całych skryptów (fetch do bloba tylko dla paska postępu)
   ok(/localStorage\.setItem\(ZNACZNIK, lista\)/.test(ih) && /localStorage\.getItem\(ZNACZNIK\) === lista/.test(ih) && /localStorage\.removeItem\(ZNACZNIK\)/.test(ih)

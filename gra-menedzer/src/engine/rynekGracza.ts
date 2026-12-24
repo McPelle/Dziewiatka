@@ -1,11 +1,11 @@
 // Rynek wokół klubu gracza: oferty wypożyczenia za wystawionych, licytacje (kilka klubów), oferty za amatorów
 // (ekwiwalent za wyszkolenie / zgoda na zmianę barw), odrzucenie i kontroferta. Realia PZPN: zmiana barw tylko w oknie,
 // amator — bez kwoty transferowej, ale z ekwiwalentem za wyszkolenie dla młodzieżowców (uchwała PZPN o ekwiwalencie).
-import { ligaKlubuZawodnika } from "./sezon";
+import { ekwiwalentKlubu } from "./sezon";
 import { los, szansa, wybierz, wybierzWazone, zl } from "./losuj";
 import { wycenaTransferowa } from "./rynekTransferowy/wycena";
 import { blokadaZgloszenia } from "./kadryLimity/zgloszenie";
-import { ekwiwalentPZPN, oknoOtwarte, wiadomosc, wypozyczDoKlubu } from "./sezon";
+import { oknoOtwarte, wiadomosc, wypozyczDoKlubu } from "./sezon";
 import { bierOsoby, dopKlubu, dopOsoby, imieINazwisko } from "./odmiana";
 import type { StanGry, Zawodnik } from "./types";
 import { czTer } from "./audyt2026/rodzaj";
@@ -66,7 +66,7 @@ export function ofertyRynkuGracza(s: StanGry, dzienny = false) {
     if (!kand.length) continue;
     const k = wybierzWazone(kand, (x) => okolica(s, moj.id, x.id));
     // R006: młody amator — kwota = ekwiwalent za wyszkolenie wg uchwały PZPN V/88 (kategoria klubu pozyskującego)
-    const ekw = z.wiek <= 23 ? ekwiwalentPZPN(z.wiek, k.poziom, s.ligi[k.poziom - 1]?.nazwa ?? "", ligaKlubuZawodnika(s, z)) : 0;
+    const ekw = z.wiek <= 23 ? ekwiwalentKlubu(s, z, k) : 0;
     const kw = ekw > 0 ? ekw : Math.max(50, Math.round(Math.min(z.wystawiony!, wycenaTransferowa(s, z) * los(0.6, 1.1)) / 50) * 50);
     s.oferty.push({ zawodnikId: z.id, klubId: k.id, kwota: kw, waznaDo: s.kolejka + 2 });
     wiadomosc(s, `🤝 ${k.nazwa} ${czTer(k.nazwa, "prosi", "proszą")} o zgodę na przejście amatora ${dopOsoby(z)}${ekw > 0 ? " — zapłaci ekwiwalent za wyszkolenie" : ""}: ${zl(kw)}.`);

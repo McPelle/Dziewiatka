@@ -2,6 +2,7 @@
 // a co jest za granicą import() (części ładowane leniwie). Bez zależności — parsuje importy regexem.
 // Użycie:  node scripts/paczka/graf.mjs [--top 40] [--sciezka plik]   (z katalogu gra-menedzer)
 //   --sciezka src/data/otoczenieOsm.ts  → pokaż łańcuch statycznych importów od index.ts do pliku
+//   --lista  → wszystkie pliki kodu paczki startowej (np. ile modułów silnika src/engine trafia przed menu)
 import { readFileSync, existsSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -54,7 +55,8 @@ const mb = (n) => (n / 1048576).toFixed(2) + " MB";
 console.log(`Źródła w paczce startowej: ${start.size} plików, ${mb(suma(start))}; za import(): ${leniwe.length} plików, ${mb(suma(new Set(leniwe)))}`);
 const rel = (p) => relative(REPO, p);
 const sc = arg("--sciezka");
-if (sc) {
+if (process.argv.includes("--lista")) { for (const p of [...start].filter(KOD).sort()) console.log(rel(p)); } // --lista: wszystkie pliki kodu paczki startowej
+else if (sc) {
   let p = resolve(REPO, sc); const lan = [];
   if (!start.has(p)) console.log("(plik nie jest w paczce startowej)");
   else { while (p) { lan.unshift(rel(p)); p = rodzic.get(p); } console.log(lan.join("\n  → ")); }

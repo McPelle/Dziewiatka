@@ -1128,6 +1128,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 40 | Ekrany sponsorów i sprzętu tylko pokazują dane — otwarcie nie zmienia gry (warunki umów i zegar butów w logice dnia); nowe kluby z przełomu sezonu mają kołnierze od razu, nie dopiero po wczytaniu | `parytet-trybow (269)` [łańcuch] |
 | 41 | Nowa kariera od pierwszego dnia taka, jak po wczytaniu zapisu (agenci, przynależność, stany modułów, znaczniki migracji) — pierwsze wczytanie niczego w świecie nie zmienia | `parytet-trybow (273)` [łańcuch] |
 | 42 | Aktualizacja danych karier nie podwaja występów prawdziwych zawodników w reprezentacjach; mecze zagrane w grze zostają | `parytet-trybow (274)` [łańcuch] |
+| 43 | Kołnierz koszulki klubu jest stały przez całą karierę — nie zmienia się po przełomie sezonu, gdy w świecie przybywa albo ubywa klubów | `parytet-trybow (261)` [łańcuch] |
 | 14 | P48: przerwa meczu — analiza 1. połowy i zalecenie asystenta (mowa trenera AI, podpowiedzi silnika), obie kariery | `parytet-trybow (241)` [łańcuch]; przeglądarka: `testy-gry/e2e4/pauza.js DZ_PRZERWA=1` |
 | 20 | Rezerwy II/III mają kibiców pierwszej drużyny 1:1 — zgody, układy, kosy, młyn, grupy, flagi i herb; mecz rezerw z rywalem jak mecz pierwszej drużyny (regresja łatki 1.9) | `parytet-trybow (247)` [łańcuch]; `latka19` [wszystkie.sh]; przeglądarka: `testy-gry/e2e4/rezerwyKibice.js` |
 

@@ -10,6 +10,7 @@ import { KIBICE_ATLAS, KIBICE_KOL, KIBICE_MASKA, KIBICE_N, KIBICE_WIER } from ".
 import { U_UBIOR, ubiorKibica } from "./zasoby/ubiorKibicow";
 import { DL, SZ, frontBoku, pelnyBok } from "./trybuny3d";
 import type { BokTrybuny, KsztaltStadionu } from "../../data/ksztaltyStadionow";
+import { nazwaWyswietlana } from "../../data/aliasyNazwKlubow";
 
 export interface KontekstDetali {
   nazwa: string; skrot: string; poziom: number; poj: number; kol1: string; kol2: string; ks: KsztaltStadionu;
@@ -226,7 +227,7 @@ export function dodajDetale(grupa: THREE.Group, k: KontekstDetali): Detale {
   if (tS && (tS.p ?? 1) === 1 && (k.strony.S ?? 0) > 6 && p <= 6 && r() < 0.7) {
     const front = frontBoku("S", bieznia), y0 = tS.stara ? 0.6 : k.y0, R1 = tS.stara ? 0.34 : 0.4, GL = 0.8;
     const n1 = Math.round(((k.strony.S ?? 0) - 0.4) / GL), L = (bieznia ? 84.39 : pelnyBok("S")) * Math.max(0.1, Math.min(1, tS.d ?? 1));
-    const tekst = (k.skrot.length >= 3 ? k.skrot : k.nazwa.split(" ")[0]).toUpperCase().slice(0, 8);
+    const tekst = (k.skrot.length >= 3 ? k.skrot : nazwaWyswietlana(k.nazwa).split(" ")[0]).toUpperCase().slice(0, 8); // napis z krzesełek: nazwa wyświetlana (DNA stadionu po kluczu)
     const w = Math.min(L * 0.8, tekst.length * Math.min(11, n1 * 0.8 * 1.25)), n = Math.min(n1 - 1, 22);
     if (n >= 6 && w > 8) {
       const c = document.createElement("canvas"); c.width = 512; c.height = 128; const x = c.getContext("2d")!;
