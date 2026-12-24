@@ -138,3 +138,17 @@ Rozbieżności / niepewne (II liga):
   bez obchodzenia; komunikaty klubów to tylko pojedyncze nazwiska (niepełna lista) — nie zastępują listy PZPN.
 * **Reprezentacja kobiet: luka modelu** — gra nie ma kadr kobiecych (`KATEGORIE`: A, U-21 … U-15 mężczyzn). Do decyzji, czy dodać.
 * Paczka na marzec 2027: powołania na okno marcowe (A, U-21) — przez narzędzie paczek, gdy źródło PZPN będzie dostępne.
+
+## 10. Pojemności stadionów Ekstraklasy wg źródeł oficjalnych (24.12.2026; I i II liga — kolejna runda)
+Tylko strony klubów i operatorów stadionów (pzpn.pl / laczynaspilka.pl — 403; Wikipedia, stadiumdb, portale — nie). Przed → po:
+**zgodne 10 → 12, rozbieżne 2 → 0, niepotwierdzone 6** (gra bez zmian).
+
+| Klub | gra przed | oficjalnie | po | źródło |
+|---|---|---|---|---|
+| Motor Lublin | 15 247 | 15 243 (MOSiR) | **15 243** | https://mosir.lublin.pl/obiekty/arena-lublin/dla-kibica/ |
+| Piast Gliwice | 9 913 | 9 736 (strona stadionu klubu) | **9 736** | https://piast-gliwice.eu/stadion-1/stadion-miejski-im-piotra-wieczorka-w-gliwicach |
+| Korona Kielce | 15 550 | 15 550 całkowita (MOSiR); klub: 13 823 + 777 gości na mecze ligowe | 15 550 | mosir.kielce.eu — do decyzji: pojemność ligowa vs całkowita |
+
+Zgodne: Lech, Górnik (28 236; trybuna zachodnia w budowie), Śląsk, Jagiellonia, Pogoń, Cracovia, Widzew, Zagłębie, Wisła Płock, Radomiak.
+Niepotwierdzone (brak dokładnej liczby w źródle oficjalnym albo strona 403/JS): Legia („ok. 31 tys.”), Wisła Kraków i Wieczysta (wspólny
+stadion; strona w JS), GKS Katowice („15 tysięcy”), Raków („ponad 5000”; rakow.com 403).

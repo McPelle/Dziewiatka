@@ -6,8 +6,8 @@ export const POJEMNOSC_KLUBOW: Record<string, number> = {
   // Ekstraklasa 2026/27 (źródła: stadiony.net / stadiumdb / Wikipedia)
   "Lech Poznań": 42837, "Legia Warszawa": 31103, "Górnik Zabrze": 28236, "Śląsk Wrocław": 42771,
   "Wisła Kraków": 33130, "Jagiellonia Białystok": 22372, "Pogoń Szczecin": 21163, "Cracovia": 15016,
-  "Korona Kielce": 15550, "Motor Lublin": 15247, "Widzew Łódź": 18018, "Zagłębie Lubin": 16086,
-  "GKS Katowice": 15048, "Piast Gliwice": 9913, "Wisła Płock": 15004, "Radomiak Radom": 13982,
+  "Korona Kielce": 15550, "Motor Lublin": 15243, /* sesja 7, 24.12: https://mosir.lublin.pl/obiekty/arena-lublin/dla-kibica/ (MOSiR — operator) */ "Widzew Łódź": 18018, "Zagłębie Lubin": 16086,
+  "GKS Katowice": 15048, "Piast Gliwice": 9736, /* sesja 7, 24.12: https://piast-gliwice.eu/stadion-1/stadion-miejski-im-piotra-wieczorka-w-gliwicach (klub) */ "Wisła Płock": 15004, "Radomiak Radom": 13982,
   "Raków Częstochowa": 5500,
   // I / II liga — znane obiekty
   "Lechia Gdańsk": 41620, "Arka Gdynia": 15139, "ŁKS Łódź": 18029, "Ruch Chorzów": 9300,
