@@ -92,3 +92,12 @@ Gałęzie `claude/sesja*-baza` i `*-latka2118` to punkty wyjścia i wcześniejsz
 
 - `claude/sesja3-hala` @ 87f9a901c, 999c5b437: komplety futsalu według regulaminu Futsal Ekstraklasy (art. 32.5 — 2 komplety; art. 32.1 b — przy podobnych barwach strój zmienia **gospodarz**). **Do przejęcia:** dobór kompletu w scenie ma używać `zmieniajacyStrojFP(L)`, która zwraca `"a"` dla futsalu (gospodarz) i `"b"` dla plaży (goście).
 - 09e3e6de4: cele zarządu sekcji hali i plaży (Claude, gotowe).
+
+### Sesja 5 (postacie): ostatnie commity i propozycje do przejęcia
+
+- `claude/sesja5-postac`: 39bd23805 (pot, brud i deszcz na stroju), add427ec2 (poprawka WebGPU getrów), 6ed764e36 (rozglądanie się), cf4f0a51f (mapa czaszki pod włosy), b82a20f3b (grzywka i linia włosów), 03b1f2b88 (zęby i język, tylko LOD0), 59e5f2e4e (pory i ziarno skóry w zbliżeniu). Wszystkie **gotowe, do przejęcia**.
+- **Do przejęcia, czas wczytania modelu 4K** (pomiar ok. 0,7 s; przygotujKoszulke 409 ms, przebudujButy 105 ms, parse GLB 165 ms):
+  - (a) zapiec koszulkę i buty w generatorze GLB, około −0,5 s;
+  - (b) dzielić kroki na klatki;
+  - (c) osobny lekki GLB (LOD1/2) ładowany jako pierwszy.
+- **Do przejęcia, strój bramkarza FP na modelu:** pola danych od sesji 3 (`rekawice`, `ochraniaczeKolan`, `kolorOchraniaczy`).
