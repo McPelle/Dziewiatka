@@ -121,12 +121,20 @@ export function punktyFP(dysc: "futsal" | "plaza", m: MeczFP): [number, number] 
   return z === 0 ? [w, 0] : [0, w];
 }
 
+/** 2.1.24 (kalibracja rozkładu różnicy bramek z oficjalnymi terminarzami Futsal Ekstraklasy 2023/24–2026/27 — futsalekstraklasa.pl,
+ *  837 meczów fazy zasadniczej, scripts/futsalPlaza3d/daneWynikowFE.json): wykładnik exp(Δ/45) bez ograniczenia dawał przy skrajnych
+ *  parach (siły 30 i 78) za długi ogon — różnica ≥ 12 goli 1,4% meczów wobec 0,7% w danych, maks. 20:0 (w danych 15:1). Tłumienie
+ *  x → K·tanh(x/K) (małe różnice prawie bez zmian). Plaża — ten sam model (brak opublikowanych wyników, MODEL). */
+export const ROZNICA_SIL_FP = { K: 1.6 };
+export const tlumRoznicy = (x: number) => ROZNICA_SIL_FP.K * Math.tanh(x / ROZNICA_SIL_FP.K);
 /** Symulacja meczu: gole ~ Poisson; futsal ok. 6 goli na mecz, plaża ok. 8 (model). */
 export function symulujMecz(s: StanGry, L: LigaFP, kol: number, a: number, b: number, bonusA = 0, bonusB = 0): MeczFP {
   const r = losFP(s, "mecz", L.key, kol, a, b);
   const sr = L.dysc === "futsal" ? 3 : 4; const sa = L.druzyny[a].sila + bonusA + 3, sb = L.druzyny[b].sila + bonusB;
   const poisson = (lam: number) => { let k = 0, p = 1; const e = Math.exp(-lam); do { k++; p *= r.f(); } while (p > e); return k - 1; };
-  let ga = poisson(sr * Math.exp((sa - sb) / 45)), gb = poisson(sr * Math.exp((sb - sa) / 45));
+  // 2.1.24 (rozkład wyników): wpływ różnicy sił na oczekiwane gole tłumiony przy dużych różnicach (ROZNICA_SIL_FP) — te same losowania „mecz”
+  const x = tlumRoznicy((sa - sb) / 45);
+  let ga = poisson(sr * Math.exp(x)), gb = poisson(sr * Math.exp(-x));
   // 2.1.16: czerwona kartka = 2 minuty gry w osłabieniu (przepisy FIFA: futsal i plaża — do 2 min albo do straconego gola, Przepis 3.8).
   // Osobny los, żeby podstawowe wyniki zostały takie same; skutek: szansa rywala na dodatkowego gola w przewadze (model).
   const rc = losFP(s, "czerwona", L.key, kol, a, b); const czerw: [number, number] = [0, 0];
