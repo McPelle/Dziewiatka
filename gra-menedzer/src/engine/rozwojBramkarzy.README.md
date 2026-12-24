@@ -8,25 +8,29 @@ Efekt każdego klubu (także AI) liczy się **względem standardu jego szczebla*
 
 | Efekt | Wzór | Gdzie |
 |---|---|---|
-| Rozwój treningowy BR (OVR) — każdy klub | `czynnikBR = max(0,85; 1 + (trenerBR − standard)·0,08·(szczebel ≥ 6 ? 0,5 : 1))`, tylko `z.poz === "BR"`; mnoży bazę tygodnia (wiek 0,18/0,10/0,04 × kalibracja × talent × akademia/minuty/baza/asystent) | `rownowaga/rozwoj.ts:86` (`mnoznikRozwojuKlubu`) → `sezon.ts:2144` (`rozwojTreningowy`) |
+| Rozwój treningowy BR (OVR) — każdy klub | `czynnikBR = max(granica(trenerBR); 1 + (trenerBR − standard)·0,08·waga)`, `waga = szczebel ≥ 6 ? 0,5 : 1`, `granica = 0,80` (wakat), `0,85` (poziom 1), `+0,02` na każdy kolejny poziom; tylko `z.poz === "BR"`; mnoży bazę tygodnia (wiek 0,18/0,10/0,04 × kalibracja × talent × akademia/minuty/baza/asystent) | **jedno źródło:** `rownowaga/index.ts` (`czynnikTreneraBR`, `granicaTreneraBR`, `wagaSzczeblaBR`) ← `rownowaga/rozwoj.ts:86` (`mnoznikRozwojuKlubu`) → `sezon.ts:2144` (`rozwojTreningowy`) |
 | … klub gracza (trening dzienny) | 65% przyrostu przez `rozwojTreningowy`, a 35% (`UDZIAL_CWICZEN`) proporcjonalnie do zysku kierowane w ćwiczone umiejętności — czynnik BR skaluje oba | `generatorTreningu/rozliczenie.ts:172–174` |
 | … kluby AI | ten sam `rozwojTreningowy` co kolejkę (`sezon.ts:1870`) i w przygotowaniach (`rozwojPrzygotowanAI`, `sezon.ts:2169`), z własnym trenerem bramkarzy względem standardu | `sezon.ts` |
 | Umiejętności bramkarskie (`ref`, `przed`, `reka`, `nogi`, `wybic`, `wyrz`, `jeden`, `kom`, `ekscen`, `chwyt`, `piast`) | blok „bramkarze” waży u BR ×2,5 (blok drużynowy ×0,25): rodziny `br_refleks` (ref 1,3, reka 0,7), `br_1v1` (jeden 1,3, ref 0,5), `br_przedpole` (przed 1,2, chwyt 1, kom 0,8), `br_nogi` (nogi 1,2, wybic 1, wyrz 0,8) | `generatorTreningu/rozliczenie.ts:46–55` (`celeZawodnika`), `cwiczenia.ts:288–305`, `plan.ts:187–192` |
 | Blok bramkarski w planie | jest zawsze, gdy na zajęciach są bramkarze (`p.br > 0`); trener bramkarzy zmienia tylko opis („z trenerem bramkarzy”), nie minuty ani wagi | `plan.ts:188`, `plan.ts:287` (`trenerBr`) |
 | Plan indywidualny na umiejętność BR (tylko gracz) | tempo × `(1 + 0,05·asystent + 0,10·trenerBR)` (bezwzględnie); limit planów +1, gdy trener bramkarzy > 0 | `generatorTreningu/indywidualne.ts:64–70`, `:21` (`limitPlanow`) |
 | Obciążenie BR | bramkarz liczy tylko blok bramkarski + rozgrzewkę/SFG/wyciszenie (niezależnie od trenera) | `generatorTreningu/obciazenia.ts:55–62` (`obciazenieSesji`) |
-| Gole tracone (mecz) | `f = 1 − (0,02·trenerBR + 0,008·analityk)`; mnożnik = f(klub) / f(standard) — **bez** połowy od szczebla 6 i bez granic | `rownowaga/index.ts:65–70` (`mnoznikObronySztabu`) → `mecz.ts:486–487, 758` |
+| Gole tracone (mecz) — każdy klub | `f = 1 − (0,02·trenerBR·waga + 0,008·analityk)`, `waga = szczebel ≥ 6 ? 0,5 : 1` (jak w rozwoju, `wagaSzczeblaBR`); mnożnik = f(klub) / f(standard), bez granic | `rownowaga/index.ts` (`mnoznikObronySztabu`) → `mecz.ts:486–487, 758` (mecz szybki i na żywo/tło — ten sam mnożnik) |
 | Umiejętności BR w meczu | `ref`, `jeden`, `reka`, `przed`, `chwyt` w obronie strzałów, sam na sam, karnych, wolnych | `meczNaZywo.ts:434–777, 1587–1605`, `silnikSymulacja/decyzje.ts:101, 147` |
-| `modRozwojBR` | `trenerBR·0,08·(szczebel ≥ 6 ? 0,5 : 1)` — bezwzględnie, tylko klub gracza; **eksport nieużywany** w silniku (zastąpiony przez `rozwoj.ts:86`) | `sztab.ts` (`modRozwojBR`, ok. l. 321) |
 
 Uwagi do modelu:
-- W I lidze standard ≈ 3,06, więc wakat i trener poziomu 1 dają ten sam czynnik 0,85 (dolna granica). Różnica 0 → 5 to ×0,85 → ×1,16 (stosunek ×1,36) bazowego rozwoju bramkarza.
+- Jeden wzór: dawny `sztab.ts: modRozwojBR` (bezwzględnie, tylko klub gracza, nieużywany w silniku) usunięty; rozwój BR każdego klubu liczy `czynnikTreneraBR`.
+- Dolna granica rośnie z poziomem trenera (0,80 wakat → 0,85 poziom 1 → +0,02 na poziom), więc czynnik rośnie ściśle z poziomem także tam, gdzie wzór spada pod granicę: wakat jest gorszy niż trener poziomu 1, a poziom 2 lepszy niż 1 (np. Ekstraklasa, standard ≈ 4,2: 0,80 / 0,85 / 0,87 / 0,90 / 0,98 / 1,06). Granica jest ciągła dla poziomów ułamkowych (premia personelu).
+- W I lidze standard ≈ 3,06: wakat ×0,80, poziom 1 ×0,85, poziom 5 ×1,16 (stosunek 0 → 5 ×1,44, dawniej ×1,36, gdy wakat i poziom 1 dawały tę samą granicę 0,85).
+- Od szczebla 6 standard trenera bramkarzy w klubach AI wynosi zwykle 0 (wakaty), więc wakat = ×1 (wzór ponad granicą), a trener poziomu 5 daje ×1,20 rozwoju i −5% goli traconych.
 - Rozwój bazowy działa tylko do potencjału (`z.umiej < z.potencjal`), więc trener bramkarzy przyspiesza dojście do potencjału, a nie podnosi sufitu. U starszych (baza 0,04/tydz., spadek wiekowy) efekt jest mały.
-- Gole tracone: 0 → 5 w I lidze to −10,3% (×1,06 → ×0,95).
+- Gole tracone: 0 → 5 w I lidze to −10,3% (×1,06 → ×0,95); od szczebla 6 połowa (bez analityka −5% zamiast −10%).
 
 ## Pomiar (`scripts/audyt-szkolenia/rozwojBramkarzy.ts`)
 
-Testy jednostkowe (U1–U5, `npx tsx scripts/audyt-szkolenia/rozwojBramkarzy.ts`, 5/5 ✓): `modRozwojBR` 0/0,40/0,20 (szczebel ≥ 6 — połowa); czynnik BR ×0,85 → ×1,16, w polu stały; nachylenie 0,08 → 0,04 na poziom od szczebla 6; kluby AI ten sam wzór i niezależne od sztabu gracza; gole tracone −10,3%.
+Testy jednostkowe (U1–U5, `npx tsx scripts/audyt-szkolenia/rozwojBramkarzy.ts`, 5/5 ✓): U1 jedno źródło — czynnik w `mnoznikRozwojuKlubu` = `czynnikTreneraBR` (szczebel 2 i 6, poziomy 0–5), `sztab.ts` bez `modRozwojBR`; U2 czynnik BR wakat ×0,80 < poziom 1 ×0,85 → poziom 5 ×1,16, rośnie ściśle (także przy standardzie 5), w polu stały; U3 nachylenie 0,08 → 0,04 na poziom od szczebla 6; U4 kluby AI ten sam wzór i niezależne od sztabu gracza; U5 gole tracone −10,3% (I liga), od szczebla 6 połowa (−5% zamiast −10% bez analityka).
+
+Przebieg wielosezonowy poniżej pochodzi sprzed zmiany granicy (wakat ×0,85 zamiast ×0,80) i połowy efektu w golach od szczebla 6; klub gracza grał na szczeblach 1–3 z trenerem 0 albo 5, więc wariant 0 rozwijałby się teraz nieco wolniej (efekt 0 → 5 nieco większy).
 
 Przebieg wielosezonowy: ziarno 2026, ścieżka „krakow-i”, klub gracza w I lidze (Miedź Legnica), warianty trener bramkarzy 0 i 5 (`p.kraj = "Polska"`, `s.personel.bonus = {}`, wariant przywracany co dzień). Miara: roczna zmiana OVR i średniej 11 umiejętności bramkarskich zawodników, którzy cały rok byli w klubie, **klub gracza minus kluby AI tej samej ligi**; „efekt” = (wariant 5) − (wariant 0).
 

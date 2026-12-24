@@ -22,7 +22,7 @@ Limity: bez limitu wakat trenera przygotowania spychałby kondycję kadry w dó�
 | Efekt | Wzór | Gdzie |
 |---|---|---|
 | Skuteczność ataku | `(1 + 0,012·an) / (1 + 0,012·standard)` (×raport skauta o rywalu) | `mnoznikAnalityka` → `mecz.ts: anBoostKlubu` |
-| Gole tracone | `f = 1 − (0,02·trenerBramkarzy + 0,008·an)` względem standardu | `mnoznikObronySztabu` |
+| Gole tracone | `f = 1 − (0,02·trenerBramkarzy·(szczebel ≥ 6 ? 0,5 : 1) + 0,008·an)` względem standardu | `mnoznikObronySztabu` |
 | Analiza rywala | bramkarz i wykonawcy SFG najbliższego rywala tylko ze skautem albo analitykiem | `przedmeczowe.ts: analizaRywalaSfg` |
 | Monitoring | na szczeblu 3 analityk daje GPS jak trener przygotowania | `poziomMonitoringu` |
 | Skauting | wkład do dokładności raportów i ich liczby | `skauting.ts` |

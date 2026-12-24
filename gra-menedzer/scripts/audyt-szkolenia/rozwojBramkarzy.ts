@@ -1,6 +1,6 @@
 // Audyt TRENERA BRAMKARZY: rozwój bramkarzy osobno — MODEL GRY (opis: src/engine/rozwojBramkarzy.README.md).
 // Wzory: rownowaga/rozwoj.ts (mnoznikRozwojuKlubu — trener bramkarzy względem standardu szczebla, tylko poz „BR”),
-// rownowaga/index.ts (mnoznikObronySztabu — gole tracone), sztab.ts (modRozwojBR — eksport bez użycia w silniku),
+// rownowaga/index.ts (czynnikTreneraBR — jedno źródło wzoru rozwoju BR, mnoznikObronySztabu — gole tracone),
 // generatorTreningu/rozliczenie.ts (blok bramkarski ×2,5 → umiejętności bramkarskie), indywidualne.ts (plan BR: +10%/poziom).
 //
 //   npx tsx scripts/audyt-szkolenia/rozwojBramkarzy.ts                         — tylko testy jednostkowe (sekundy)
@@ -13,11 +13,12 @@
 // (X = 0 → wakat). Pozostały sztab bez zmian (ten sam świat z ziarna). Miara: roczna zmiana OVR i średniej 11 umiejętności
 // bramkarskich zawodników klubu gracza (cały rok w klubie) MINUS ta sama zmiana dla klubów AI ligi — osobno BR i gracze z pola.
 // Kontrole (✓/✗):
-//  U1 modRozwojBR: 0 → 0; poziom 5 → 0,40 (szczebel ≤5) i 0,20 (szczebel ≥6 — połowa).
-//  U2 mnoznikRozwojuKlubu: czynnik trenera bramkarzy rośnie z poziomem, dolna granica 0,85, w polu ×1 (tylko BR).
+//  U1 jedno źródło: czynnik BR w mnoznikRozwojuKlubu = czynnikTreneraBR (rownowaga/index.ts); martwy sztab.ts: modRozwojBR usunięty.
+//  U2 czynnik trenera bramkarzy rośnie ściśle z poziomem: wakat 0,80 < poziom 1 0,85 (granica 0,80 / 0,85 / +0,02 na poziom),
+//     w polu ×1 (tylko BR).
 //  U3 szczebel ≥6: nachylenie czynnika na poziom trenera = połowa nachylenia z I ligi (0,04 vs 0,08).
 //  U4 kluby AI: ten sam wzór dla ich bramkarzy (względem standardu szczebla); sztab gracza nie zmienia AI.
-//  U5 gole tracone: trener bramkarzy 0 → 5 to −8…−12% (mnoznikObronySztabu), klub AI bez zmian.
+//  U5 gole tracone: trener bramkarzy 0 → 5 to −8…−12% (mnoznikObronySztabu), od szczebla 6 połowa efektu, klub AI bez zmian.
 //  S1 (porównanie) efekt netto BR (wariant 5 − wariant 0, gracz − AI) dodatni dla OVR.
 //  S2 (porównanie) efekt w polu ≈ 0: |Δ pole| < połowa Δ BR albo < 0,3 OVR/rok.
 //  S3 (porównanie) widełki: efekt BR 0 < Δ OVR ≤ 3/rok (bez inflacji).
@@ -26,8 +27,8 @@ import { SCIEZKI } from "../../src/data/sciezki";
 import { nowaGra } from "../../src/engine/swiat";
 import { nowySezon, przejmijKlub, rozpocznijKariere, wolneKlubyDlaZwolnionego } from "../../src/engine/sezon";
 import { dalejDzien } from "../../src/engine/dzien";
-import { modRozwojBR, nowyPracownik } from "../../src/engine/sztab";
-import { mnoznikObronySztabu, poziomSztabuKlubu, standardSztabu } from "../../src/engine/rownowaga";
+import { nowyPracownik } from "../../src/engine/sztab";
+import { czynnikTreneraBR, granicaTreneraBR, mnoznikObronySztabu, poziomSztabuKlubu, standardSztabu } from "../../src/engine/rownowaga";
 import { mnoznikRozwojuKlubu } from "../../src/engine/rownowaga/rozwoj";
 import { um, type KluczUm } from "../../src/engine/umiejetnosci";
 import type { StanGry, Zawodnik } from "../../src/engine/types";
@@ -106,19 +107,23 @@ const ustawBR = (poziom: number) => {
   const czynnik = (z: Zawodnik) => { const m = mnoznikRozwojuKlubu(s, z, { maWeterana: false }); const p0 = z.poz; z.poz = "OBR"; const m0 = mnoznikRozwojuKlubu(s, z, { maWeterana: false }); z.poz = p0; return m / m0; };
   const P = [0, 1, 2, 3, 4, 5];
   // U1
-  const m1 = P.map((p) => { ustawBR(p); return modRozwojBR(s); });
-  k.poziom = 6; ustawBR(5); const m6 = modRozwojBR(s); k.poziom = pozOrg;
-  ok("U1 modRozwojBR: 0 / 0,40 / 0,20 (szczebel ≥6)", Math.abs(m1[0]) < 1e-9 && Math.abs(m1[5] - 0.4) < 1e-9 && Math.abs(m6 - 0.2) < 1e-9,
-    `szczebel ${pozOrg}: ${m1.map(f2).join("/")}; szczebel 6, poziom 5: ${f2(m6)} (uwaga: eksport nieużywany w silniku)`);
+  const zgodne = [pozOrg, 6].every((szcz) => { k.poziom = szcz; const w = P.every((p) => { ustawBR(p); return Math.abs(czynnik(gk) - czynnikTreneraBR(s, k.id)) < 1e-9; }); k.poziom = pozOrg; return w; });
+  const sztabTs = fs.readFileSync(new URL("../../src/engine/sztab.ts", import.meta.url), "utf8");
+  ok("U1 jedno źródło: rozwój BR = czynnikTreneraBR, bez modRozwojBR", zgodne && !/modRozwojBR/.test(sztabTs),
+    `szczebel ${pozOrg} i 6, poziomy 0–5: czynnik w mnoznikRozwojuKlubu = czynnikTreneraBR; sztab.ts bez martwego wzoru`);
   // U2
   const std = standardSztabu(s, k.poziom, "bramkarzy");
   const cz = P.map((p) => { ustawBR(p); return czynnik(gk); });
   const czPole = P.map((p) => { ustawBR(p); return mnoznikRozwojuKlubu(s, pole, { maWeterana: false }); });
   log(`  ${k.nazwa} (szczebel ${k.poziom}); standard trenera bramkarzy w lidze ${f2(std)}`);
   log(`  czynnik rozwoju BR: ${P.map((p, i) => `${p}: ×${f2(cz[i])}`).join(" | ")}`);
-  const oczek = P.map((p) => Math.max(0.85, 1 + (p - std) * 0.08 * (k.poziom >= 6 ? 0.5 : 1)));
-  ok("U2 czynnik BR rośnie z poziomem, min 0,85, pole ×1", cz.every((x, i) => Math.abs(x - oczek[i]) < 1e-9) && cz[5] > cz[0] && Math.min(...cz) >= 0.85 - 1e-9 && czPole.every((x) => Math.abs(x - czPole[0]) < 1e-12),
-    `BR 0 → 5: ×${f2(cz[0])} → ×${f2(cz[5])} (stosunek ×${f2(cz[5] / cz[0])}); pole stałe ×${f2(czPole[0])}`);
+  const gr = (p: number) => (p === 0 ? 0.8 : 0.85 + 0.02 * (p - 1));
+  const oczek = P.map((p) => Math.max(gr(p), 1 + (p - std) * 0.08 * (k.poziom >= 6 ? 0.5 : 1)));
+  // ścisły wzrost z poziomem także tam, gdzie wiąże granica (wysoki standard: Ekstraklasa) — sprawdzane na sztucznym standardzie 5
+  const scisle = [0, 1, 2, 3, 4, 5].map((p) => Math.max(granicaTreneraBR(p), 1 + (p - 5) * 0.08)).every((x, i, a) => i === 0 || x > a[i - 1]);
+  ok("U2 czynnik BR: wakat 0,80 < poziom 1 0,85, rośnie ściśle, pole ×1", cz.every((x, i) => Math.abs(x - oczek[i]) < 1e-9) && Math.abs(cz[0] - 0.8) < 1e-9 && Math.abs(cz[1] - 0.85) < 1e-9
+    && cz.every((x, i) => i === 0 || x > cz[i - 1]) && scisle && P.every((p) => Math.abs(granicaTreneraBR(p) - gr(p)) < 1e-12) && czPole.every((x) => Math.abs(x - czPole[0]) < 1e-12),
+    `BR 0 → 5: ×${f2(cz[0])} → ×${f2(cz[5])} (stosunek ×${f2(cz[5] / cz[0])}); granica ${P.map((p) => f2(granicaTreneraBR(p))).join("/")}; pole stałe ×${f2(czPole[0])}`);
   // U3 — szczebel 6: nachylenie (poziomy powyżej standardu, by ominąć dolną granicę 0,85)
   const nach = (szczebel: number) => { k.poziom = szczebel; ustawBR(4); const a = czynnik(gk); ustawBR(5); const b = czynnik(gk); k.poziom = pozOrg; return b - a; };
   const n2 = nach(2), n6 = nach(6);
@@ -128,7 +133,8 @@ const ustawBR = (poziom: number) => {
   const aiK = Object.values(s.kluby).find((x) => x.id !== k.id && x.poziom === k.poziom && x.zawodnicy.some((id) => s.zawodnicy[id]?.poz === "BR"))!;
   const aiGk = aiK.zawodnicy.map((id) => s.zawodnicy[id]).find((z) => z?.poz === "BR")!;
   const aiCz0 = czynnik(aiGk); ustawBR(5); const aiCz5 = czynnik(aiGk);
-  const aiOcz = Math.max(0.85, 1 + (poziomSztabuKlubu(s, aiK.id, "bramkarzy") - std) * 0.08 * (aiK.poziom >= 6 ? 0.5 : 1));
+  const aiN = poziomSztabuKlubu(s, aiK.id, "bramkarzy");
+  const aiOcz = Math.max(granicaTreneraBR(aiN), 1 + (aiN - std) * 0.08 * (aiK.poziom >= 6 ? 0.5 : 1));
   ok("U4 kluby AI: ten sam wzór, niezależny od sztabu gracza", Math.abs(aiCz0 - aiOcz) < 1e-9 && aiCz0 === aiCz5,
     `${aiK.nazwa}: trener bramkarzy ${poziomSztabuKlubu(s, aiK.id, "bramkarzy")} → ×${f2(aiCz0)}`);
   // U5 — gole tracone
@@ -136,8 +142,16 @@ const ustawBR = (poziom: number) => {
   const ob = P.map((p) => { ustawBR(p); return mnoznikObronySztabu(s, k.id); });
   const spadek = 1 - ob[5] / ob[0];
   log(`  mnożnik goli traconych: ${P.map((p, i) => `${p}: ×${f2(ob[i])}`).join(" | ")}`);
-  ok("U5 gole tracone 0 → 5: −8…−12%, AI bez zmian", ob.every((x, i) => i === 0 || x < ob[i - 1]) && spadek >= 0.08 && spadek <= 0.12 && mnoznikObronySztabu(s, aiK.id) === aiO0,
-    `−${(spadek * 100).toFixed(1).replace(".", ",")}%; ${aiK.nazwa} ×${f2(aiO0)}`);
+  // szczebel 6: połowa efektu trenera bramkarzy (jak w rozwoju) — przy analityku 0, żeby porównać sam wkład BR
+  const anOrg = k.sztab?.analityk; if (k.sztab) delete k.sztab.analityk;
+  const spadekW = (szcz: number) => { k.poziom = szcz; ustawBR(0); const a = mnoznikObronySztabu(s, k.id); ustawBR(5); const b = mnoznikObronySztabu(s, k.id); k.poziom = pozOrg; return { a, b, sp: 1 - b / a }; };
+  const g5 = spadekW(5), g6 = spadekW(6);
+  if (anOrg && k.sztab) k.sztab.analityk = anOrg;
+  // standard się skraca (mnożnik 5 / mnożnik 0 = f(5) / f(0)): bez analityka 1 − 0,02·5 = −10% (szczebel ≤5), od 6 −5%
+  const pol = Math.abs(g5.sp - 0.1) < 1e-9 && Math.abs(g6.sp - 0.05) < 1e-9;
+  log(`  szczebel 5: 0 → 5 −${(g5.sp * 100).toFixed(1).replace(".", ",")}% · szczebel 6: −${(g6.sp * 100).toFixed(1).replace(".", ",")}% (połowa wkładu trenera)`);
+  ok("U5 gole tracone 0 → 5: −8…−12%, od szczebla 6 połowa, AI bez zmian", ob.every((x, i) => i === 0 || x < ob[i - 1]) && spadek >= 0.08 && spadek <= 0.12 && pol && g6.sp > 0 && g6.sp < g5.sp && mnoznikObronySztabu(s, aiK.id) === aiO0,
+    `−${(spadek * 100).toFixed(1).replace(".", ",")}% (szczebel ${pozOrg}); szczebel 6 −${(g6.sp * 100).toFixed(1).replace(".", ",")}%; ${aiK.nazwa} ×${f2(aiO0)}`);
 }
 
 // ——————————————————————— przebieg wielosezonowy (jeden wariant) ———————————————————————

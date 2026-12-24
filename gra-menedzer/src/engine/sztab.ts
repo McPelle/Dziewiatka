@@ -317,8 +317,7 @@ export const modZmeczenie = (s: StanGry) => 1 - (poziomSztabu(s, "kondycja") * 0
 export const bonusRegeneracji = (s: StanGry) => poziomSztabu(s, "kondycja") * 2 + poziomSztabu(s, "fizjo") * 1.5;
 /** Mnożnik rozwoju zawodników (asystent). */
 export const modRozwoj = (s: StanGry) => 1 + poziomSztabu(s, "asystent") * 0.06;
-/** Mnożnik rozwoju bramkarzy (trener bramkarzy — dokładany do asystenta). */
-export const modRozwojBR = (s: StanGry) => poziomSztabu(s, "bramkarzy") * 0.08 * ((s.kluby[s.mojKlub]?.poziom ?? 1) >= 6 ? 0.5 : 1); // w niższych ligach trener bramkarzy dojeżdża raz w tygodniu
+// Trener bramkarzy (rozwój BR i gole tracone): rownowaga/index.ts — czynnikTreneraBR, mnoznikObronySztabu (każdy klub).
 /** Skrócenie kontuzji o tyle kolejek (fizjo), min efekt 0. */
 export const skrocenieKontuzji = (s: StanGry) => (poziomSztabu(s, "fizjo") >= 3 ? 1 : 0);
 
