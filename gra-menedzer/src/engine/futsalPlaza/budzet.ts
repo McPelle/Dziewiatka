@@ -58,7 +58,7 @@ export function budzetDruzyny(s: StanGry, L: LigaFP, druzyna: string, zwrotZaMec
     amator ? { tytul: "zwrot kosztów zawodników (14 w protokole)", kwota: zaokr(zwrotZaMecz * 14 * mecze), model: true }
       : { tytul: "wynagrodzenia zawodników (14 w protokole)", kwota: zaokr(zwrotZaMecz * 14 * mecze), model: true },
     ...(fr?.mecze ? [{ tytul: "porządek i bezpieczeństwo meczów", kwota: zaokr(ochronaAI(fr.srednia, fr.mecze, szF)), model: true }] : []),
-    ...(kartkiKara ? [{ tytul: "kary za kartki (art. 14.2 regulaminu)", kwota: kartkiKara }] : []),
+    ...(kartkiKara ? [{ tytul: "kary za kartki", kwota: kartkiKara }] : []),
     { tytul: "podróże", kwota: zaokr((p <= 2 ? 2500 : 800) * Math.max(0, mecze - domowe)), model: true },
     { tytul: L.kod === "fEkstra" ? "sędziowie (pokrywa PZPN)" : "sędziowie", kwota: L.kod === "fEkstra" ? 0 : zaokr((p <= 3 ? 600 : 300) * domowe), model: L.kod !== "fEkstra" },
     { tytul: `premie za zwycięstwa (${wyg})`, kwota: premia * wyg, model: true },
