@@ -1039,3 +1039,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** —
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## Audyt rozgrywek hali i plaży — 3 sezony (2.1.20, KONTROLA 136)
+- **Zrobione:** Audyt 3 sezonów: FE 16 drużyn, 30 kolejek, play-off 1–8 (ćwierćfinał i półfinał do 2 zwycięstw, finał do 3, o 3. miejsce do 2; pary i gospodarze wg art. 4.2.1), spadek 14–16 = 2 zwycięzców grup I ligi + zwycięzca barażu (art. 7.2); I liga 2 × 12 (awans 1, baraż 2, spadek 11–12); II liga 4 × 8 (awans 1, spadek 7–8); III liga ZPN — baraż mistrzów par ZPN; plaża Ekstraklasa 10 (każdy z każdym, MP 1–8, spadek 9–10) ↔ 1 Liga awans 1–2; Puchar Polski futsalu (etap ZPN → I runda … finał), plażowy (grupy → ćwierćfinał … finał). FE 2026/27: para Przemyśl–Katowice dwa razy w Przemyślu — jak w opublikowanym terminarzu (README). Test w sekcji 100.
+- **Źródło:** Regulamin Futsal Ekstraklasy (tekst jednolity 28.08.2024) art. 4, 7; uchwały PZPN II/25 (I/II liga), II/29 (plaża 2026).
+- **Model gry:** spadek z Ekstraklasy plażowej 9–10 (regulamin nie podaje liczby); regulaminy I/II ligi i plaży na 2026/27 — jak ostatnie opublikowane.
+- **Ryzyka:** Skład lig poza drużynami osób generowany co sezon (wersja streszczona) — awanse i spadki śledzone dla drużyn osób.
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule

@@ -4299,6 +4299,20 @@ async function sekcja100HalaSesja3() {
       E.wyniki = E.terminarz.map((_: any, k: number) => E.terminarz[k].map(([a, b]: [number, number]) => FP.symulujMecz(s, E, k, a, b))); const ek = cel(E, true);
       ok(e1.cel === "Miejsce w pierwszej czwórce" && e1.prog === 4 && e2.cel === "Utrzymanie" && e2.prog === 13 && i1.cel === "Awans" && i1.prog === 1 && /^Miejsce w pierwszej/.test(z2.cel) && z2.prog < Z.druzyny.length && ["spełniony", "niespełniony"].includes(ek.stan) && !!ek.miejsce,
         `zarząd sekcji: FE — czołówka „pierwsza czwórka”, najsłabszy — utrzymanie (13.), II liga — awans, III liga bez spadku — ${z2.cel.toLowerCase()}; po sezonie ocena (${ek.stan}, ${ek.miejsce}. miejsce)`); }
+    // 2.1.20 (audyt rozgrywek FP, 3 sezony): liczba drużyn, mecz i rewanż (plaża — każdy z każdym), strefy wg regulaminów; bilans awansów i spadków
+    //   FE art. 4.2 / 4.2.1 / 7.1–7.2 (tekst jednolity 28.08.2024): 16 drużyn, 1–8 play-off, 14–16 spadek ↔ 2 zwycięzców grup I ligi + zwycięzca barażu wicemistrzów
+    { const PI = await import("../../src/engine/futsalPlaza/piramida"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; const wy: string[] = []; let okR = true;
+      const ile = (kod: string, n: number, r: string) => Array.from({ length: n }, (_, i) => PI.strefa(kod, i + 1, n)).filter((x) => x === r).length;
+      for (const sez of [2026, 2027, 2028]) {
+        const L = (kod: string, woj?: string) => FP.ligaFP(s, kod, kod.startsWith("p") ? sez + 1 : sez, woj);
+        const E = L("fEkstra"), I = L("fI", "mazowieckie"), II = L("fII", "mazowieckie"), Z = L("fZPN", "mazowieckie"), PE = L("pEkstra"), P1 = L("pI");
+        const rr = (X: any, dwa: boolean) => { const c = new Map<string, number>(); for (const k of X.terminarz) for (const [a, b] of k) { const q = dwa ? `${a}-${b}` : [a, b].sort().join("-"); c.set(q, (c.get(q) ?? 0) + 1); } const n = X.druzyny.length; return c.size === (dwa ? n * (n - 1) : n * (n - 1) / 2) - (dwa && X.kod === "fEkstra" && sez === 2026 ? 1 : 0) && [...c.values()].every((v) => v === 1 || (X.kod === "fEkstra" && sez === 2026 && v === 2)); };
+        const n = (X: any) => X.druzyny.length;
+        okR &&= n(E) === 16 && n(I) === 12 && n(II) === 8 && n(PE) === 10 && rr(E, true) && rr(I, true) && rr(II, true) && rr(Z, true) && rr(PE, false) && rr(P1, false)
+          && ile("fEkstra", 16, "playoff") === 8 && ile("fEkstra", 16, "spadek") === 3 && 2 * ile("fI", 12, "awans") + 1 === ile("fEkstra", 16, "spadek")
+          && 2 * ile("fI", 12, "spadek") === 4 * ile("fII", 8, "awans") && 4 * ile("fII", 8, "spadek") === 8 && ile("pEkstra", 10, "spadek") === ile("pI", 8, "awans") && ile("pEkstra", 10, "mp") === 8;
+        wy.push(`${sez}: FE ${n(E)}/${E.terminarz.length} kol., I liga ${n(I)}, II liga ${n(II)}, plaża ${n(PE)}`); }
+      ok(okR, `rozgrywki hali i plaży w 3 sezonach: liczba drużyn, mecz i rewanż, strefy i bilans awansów i spadków między szczeblami (${wy.join("; ")}; FE 2026/27 — para Przemyśl–Katowice jak w opublikowanym terminarzu)`); }
     // 2.1.20: komplety hali i plaży jako dane i ekonomia (FE art. 32.5, 32.1 b, 10.8; umowa sprzętowa wspólnym kodem sponsorów 11 × 11)
     { const KP = await import("../../src/engine/futsalPlaza/komplety"), SZ = await import("../../src/engine/generatorSponsorow/szczebel"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
       const E = FP.ligaFP(s, "fEkstra", 2026, undefined), Z = FP.ligaFP(s, "fZPN", 2026, "mazowieckie"), B = FP.ligaFP(s, "pEkstra", 2027, undefined);

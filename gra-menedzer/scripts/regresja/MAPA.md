@@ -943,6 +943,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 133 | Hala i plaża: cel zarządu sekcji (awans, czołowa czwórka, górna połowa, utrzymanie, miejsce w pierwszych ~60%) i ocena w trakcie i po sezonie [łańcuch: zarzad.celZarzaduFP → widokFP.zarzad → PanelHaliPlazy] | `parytet-trybow (100)` [łańcuch] |
 | 134 | Hala i plaża: komplety (2 z pola + 2 bramkarskie), kto zmienia strój przy kolizji barw (futsal — gospodarz, FE art. 32.1 b), zgłoszenie kolorów (FE art. 10.8), umowa sprzętowa: liczba kompletów i wartość sprzętu wg szczebla [łańcuch: komplety.kompletyDruzynyFP → umowyDruzynyFP + generatorSponsorow.KOMPLETY_SPRZETU → widokFP.komplety] | `parytet-trybow (100)` [łańcuch] |
 | 135 | Hala: wiersz „Licencja hali” — wymóg boiska 38 × 18 m w Futsal Ekstraklasie i I lidze (V/85 I.04), niżej boisko wg Przepisu 1 [łańcuch: obiektDruzyny.licencjaOK → PanelHaliPlazy] | `parytet-trybow (100)` [łańcuch] |
+| 136 | Rozgrywki hali i plaży 2026–2028: liczba drużyn, mecz i rewanż, strefy, bilans awansów i spadków między szczeblami (FE art. 4.2, 4.2.1, 7.1–7.2) [łańcuch: ligaFP → piramida.strefa → finaly.rozliczLige] | `parytet-trybow (100)` [łańcuch] |
 
 ## 2.1.18
 
