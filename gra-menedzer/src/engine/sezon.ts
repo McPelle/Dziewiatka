@@ -1240,7 +1240,10 @@ export function zagrajKolejke(s: StanGry) {
   // [rozgrywki] sonda 10 sezonów: zaległe mecze przed ostatnią kolejką ligi — PRZED migawką pauz (dotąd w pętli kolejki, po niej:
   // kara z meczu zaległego wykluczała zawodnika z ostatniej kolejki, ale nie była w niej odbywana → pauza wykonywana dwa razy)
   // 2.1.22 (przegląd pkt 5): także zaległe z terminem do dnia kolejki (tryb bez kalendarza dni = gra dzień po dniu)
-  for (const liga of s.ligi) if (r < liga.terminarz.length) rozegrajZalegle(s, r === liga.terminarz.length - 1 ? null : dateKolejki(s.sezon, liga.terminarz.length, r, kalendarzSzczebla(liga.nazwa, liga.poziom)), liga.nazwa);
+  { let zalGracza = false;
+    for (const liga of s.ligi) if (r < liga.terminarz.length) for (const w of rozegrajZalegle(s, r === liga.terminarz.length - 1 ? null : dateKolejki(s.sezon, liga.terminarz.length, r, kalendarzSzczebla(liga.nazwa, liga.poziom)), liga.nazwa)) if (w.dom === s.mojKlub || w.gosc === s.mojKlub) zalGracza = true;
+    // 2.1.23: zaległy mecz gracza rozegrany tuż przed kolejką zwolnił powołanych (S6) — ostatnia kontrola składu na mecz kolejki jeszcze raz
+    if (zalGracza) pzpnPrzedKolejka(s); }
   // B5: siatka bezpieczeństwa — klub AI bez bramkarza dobiera go przed meczem w tle (tygodniowa kontrola kadry działa tylko
   // w tygodniu kolejki ligi gracza); ta sama ścieżka w obu karierach
   for (const l of s.ligi) for (const [a, b] of l.terminarz[r] ?? []) for (const kid of [a, b]) bramkarzAwaryjnyAI(s, s.kluby[kid], uzupelnijKadreAI);

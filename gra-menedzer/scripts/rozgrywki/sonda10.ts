@@ -29,7 +29,7 @@ async function main() {
   const { PAUZA_ZA_NAPOMNIENIA } = await import("../../src/engine/generatorDyscypliny/przepisy");
   const { stanDyscypliny } = await import("../../src/engine/generatorDyscypliny");
   const { AWANSE_SPOZA_STREFY } = await import("../../src/engine/generatorAwansowSpadkow/awanseSpozaStrefy");
-  const { SLAD_GRANIC } = await import("../../src/engine/generatorAwansowSpadkow/prognoza");
+  const { SLAD_GRANIC, wyzszeZespoly } = await import("../../src/engine/generatorAwansowSpadkow/prognoza");
   SLAD_GRANIC.wlaczony = true; // ślad rozliczenia granic (liczba spadkowiczów po barażach i spadkach zależnych)
   const N = Number(arg("--sezony", "10"));
   ustawZiarno(Number(arg("--ziarno", "2026")));
@@ -66,7 +66,6 @@ async function main() {
     const sezon = s.sezon;
     const walkoweryWycof = new Set<string>(); // pary walkowerów za klub wycofany (poza przyciętym terminarzem)
     for (let d = 0; d < 800 && !s.koniecSezonu; d++) {
-      if (s.zwolniony) { const w = wolneKlubyDlaZwolnionego(s)[0]; if (w) przejmijKlub(s, w); else { A(sezon, "—", "zwolniony bez wolnego klubu", "kariera"); break; } }
       // migawka przed dniem: kartki i pauza każdego zawodnika klubów lig ścieżki
       // (zawodnik bywa w kadrach dwóch klubów naraz — np. wypożyczenie / drugi zespół: pauzę odbywa w meczu któregokolwiek z nich,
       //  bo silnik liczy „zawieszonych przed kolejką” z list kadr klubów kolejki)
@@ -76,6 +75,10 @@ async function main() {
       for (const p of przed.values()) if (p.kluby.size > 1) stat.wieleKadr++;
       const terminarzPrzed = new Map<string, string[]>(); // liga → pary „r|dom|gość” (przed dniem — wycofanie przycina terminarz)
       for (const l of s.ligi) terminarzPrzed.set(l.nazwa, l.terminarz.flatMap((k, r) => k.map(([a, b]) => `${r}|${a}|${b}`)));
+      // przejęcie klubu PO migawce dnia: wyrównanie kalendarza do ligi nowego klubu (dzien.ts → wyrownajKalendarzPoZmianieKlubu)
+      // rozgrywa kolejki, które w jej terminarzu odbyły się przed dniem przejęcia (zagrajKolejke) — to mecze tego dnia sondy
+      // (dotąd przejęcie szło przed migawką: kartki i pauzy z tych meczów były już w „przed”, a wyniki liczone jako nowe)
+      if (s.zwolniony) { const w = wolneKlubyDlaZwolnionego(s)[0]; if (w) przejmijKlub(s, w); else { A(sezon, "—", "zwolniony bez wolnego klubu", "kariera"); break; } }
       dalejDzien(s);
       const D = stanDyscypliny(s); const noweOrz = D.orzeczenia.filter((o) => !znaneOrz.has(o.id)); for (const o of noweOrz) znaneOrz.add(o.id);
       const orzOsoby = new Map<string, typeof noweOrz>(); for (const o of noweOrz) if (o.osobaId) orzOsoby.set(o.osobaId, [...(orzOsoby.get(o.osobaId) ?? []), o]);
@@ -112,7 +115,10 @@ async function main() {
         // mecze klubu + występy w innym zespole klubu (rezerwy / pierwszy zespół): gra liczy jeden rejestr żółtych i jedną pauzę
         // zawodnika we wszystkich ligach (uproszczenie modelu — RD PZPN: kary w rozgrywkach, w których je nałożono)
         // transfer w ciągu dnia: pauzę odbywa w meczu klubu, w którego kadrze był w chwili kolejki — sprawdzamy oba warianty
-        const warianty = [p.kluby, ...(z.klubId && !p.kluby.has(z.klubId) ? [new Set([z.klubId])] : [])];
+        // zwolniony w ciągu dnia (klub null — rynek, kontrakty, przepisy kadrowe w dalejDzien PRZED kolejką): jeśli odszedł przed
+        // migawką pauz silnika (zagrajKolejke → zawieszeniPrzed), nie był zawodnikiem klubu w chwili meczu i pauza przechodzi
+        // nieodbyta (RD PZPN — kara czeka na mecz nowego klubu); zwolniony po meczu — odbyta. Dopuszczamy oba warianty.
+        const warianty = [p.kluby, ...(z.klubId && !p.kluby.has(z.klubId) ? [new Set([z.klubId])] : []), ...(!z.klubId ? [new Set<string>()] : [])];
         const lg = s.ligi.find((l) => l.kluby.includes(p.klub))?.nazwa ?? p.klub;
         const opisM = (m: MeczDnia) => `${m.r + 1}. kolejka ${s.kluby[m.w.dom]?.nazwa} – ${s.kluby[m.w.gosc]?.nazwa}${m.w.walkower ? " (walkower)" : ""}${m.w.zdarzenia ? " (mecz gracza)" : ""}`;
         const symuluj = (kluby: Set<string>, licz: boolean) => {
@@ -228,12 +234,15 @@ async function main() {
       const n = gora.tab.length, slad = SLAD_GRANIC.wpisy.find((w) => w.i === i);
       const spadli = gora.tab.filter((x) => !po[i].has(x) && !(i > 0 && po[i - 1].has(x)) && !((s.kluby[x]?.poziom ?? 99) <= gora.l.poziom));
       const zostaliPos = gora.tab.filter((x) => po[i].has(x)).map((x) => gora.tab.indexOf(x) + 1);
-      for (const id of spadli) { const m = gora.tab.indexOf(id) + 1; if (wycofani.has(id) || rej.some((w) => w.id === id)) continue;
+      // spadek zależny rezerw (PZPN IX/140 § 2 ust. 6–8; sezon.ts → nowySezonWlasciwy, po SLAD_GRANIC): drużyna rezerw schodzi klasę
+      // niżej z dowolnego miejsca, gdy w jej lidze gra teraz zespół tego samego klubu wyższego stopnia (I zespół spadł / II przed III)
+      const rezerwyZalezne = new Set(gora.tab.filter((x) => !po[i].has(x) && !!s.kluby[x]?.rezerwaDla && wyzszeZespoly(s, x).some((w) => po[i].has(w))));
+      for (const id of spadli) { const m = gora.tab.indexOf(id) + 1; if (wycofani.has(id) || rej.some((w) => w.id === id) || rezerwyZalezne.has(id)) continue;
         const nizej = zostaliPos.filter((q) => q > m && !(stG.barazU && q >= stG.barazU[0] && q <= stG.barazU[1]));
         if (nizej.length && !slad?.uratowani) A(sezon, gora.l.nazwa, `spadek ${s.kluby[id]?.nazwa} z ${m}. miejsca, a niżej w tabeli zostały miejsca ${nizej.join(",")} (strefa ${stG.spadek}${stG.barazU ? `, baraż ${stG.barazU.join("–")}` : ""}; ślad: spadek ${slad?.spadek ?? "?"}, uratowani ${slad?.uratowani ?? "?"})`, "spadek"); }
       if (slad && i + 1 < tabele.length) { const ile = gora.tab.filter((x) => !po[i].has(x) && !(i > 0 && po[i - 1].has(x)) && (s.kluby[x]?.poziom ?? 0) > gora.l.poziom).length;
-        const wyc = gora.tab.filter((x) => wycofani.has(x) || rej.some((w) => w.id === x)).length;
-        if (ile < slad.spadek || ile > slad.spadek + wyc) A(sezon, gora.l.nazwa, `spadło ${ile}, rozliczenie granicy: ${slad.spadek}${wyc ? ` (+ wycofane/rejestr ${wyc})` : ""}`, "spadek"); }
+        const wyc = gora.tab.filter((x) => wycofani.has(x) || rej.some((w) => w.id === x) || rezerwyZalezne.has(x)).length;
+        if (ile < slad.spadek || ile > slad.spadek + wyc) A(sezon, gora.l.nazwa, `spadło ${ile}, rozliczenie granicy: ${slad.spadek}${wyc ? ` (+ wycofane/rejestr/rezerwy IX/140 ${wyc})` : ""}`, "spadek"); }
     }
     process.stdout.write(`  sezon ${sezon}/${(sezon + 1) % 100}: anomalii łącznie ${Object.values(licz).reduce((a, b) => a + b, 0)}\n`);
   }
