@@ -17,7 +17,7 @@ import { kronikaSezonu } from "./kronikaSwiata";
 import { KALIBRACJA, zSzczebla } from "./kalibracja";
 import { dodajStresTrenera } from "./historiaOsob"; // 2.0.0: stres trenera gracza → generator starzenia
 import { dwumecz, opisWyniku, rozstrzygnij, seriaKarnych } from "./rozstrzygniecie";
-import { zaplanujSuperpuchar } from "./superpucharNaZywo";
+import { zalegtySuperpuchar, zaplanujSuperpuchar } from "./superpucharNaZywo";
 import { dopKlubu, narzKlubu, narzOsoby, dopOsoby, zKlubem, zKlubu, zZe, bierOsoby, imieINazwisko } from "./odmiana";
 import { ocenaKonca, maksKonca } from "./koniecKariery/decyzja"; // 2.0.5: wspólna reguła końca kariery
 import { emeryturaSwiata } from "./koniecKariery/swiat";
@@ -2080,9 +2080,14 @@ function konczyKariere(z: Zawodnik, poziom: number, s: StanGry, meczeSezonu?: nu
 /** Kończy sezon: dogrywa resztę lig, awanse/spadki, starzenie, nowy terminarz. */
 /**
  * Superpuchar Polski (zasady PZPN): jeden mecz MISTRZ Ekstraklasy vs ZDOBYWCA Pucharu Polski przed sezonem.
- * Przy dublecie (ten sam klub) rywalem jest wicemistrz. Remis → rzuty karne. Obsada: sędziowie centralni + VAR.
+ * Przy dublecie (ten sam klub) rywalem jest finalista Pucharu Polski (R057), awaryjnie wicemistrz. Remis po 90 min → od razu
+ * rzuty karne, bez dogrywki. Obsada: sędziowie centralni + VAR. Termin: 2026 — 16.07 (potwierdzony), od 2027 MODEL
+ * (generatorPucharow/terminy.ts). Tester: scripts/rozgrywki/superpuchar.ts.
  */
 function superpucharPolski(s: StanGry, ekstraklasa: string[]) {
+  // Superpuchar gracza z poprzedniego lata nierozegrany (sezon przeklikany bez dni — zagrajKolejke) — rozstrzyga silnik, żeby
+  // stary mecz nie wisiał w nowym sezonie (tester scripts/rozgrywki/superpuchar.ts).
+  if (s.superpucharMecz && s.superpucharMecz.sezon < s.sezon) zalegtySuperpuchar(s, new Date(2100, 0, 1));
   if (ekstraklasa.length < 2) return;
   const mistrzId = ekstraklasa[0];
   // Zdobywca Pucharu Polski: gracz, jeśli go zdobył; inaczej mocny klub Ekstraklasy (≠ mistrz).

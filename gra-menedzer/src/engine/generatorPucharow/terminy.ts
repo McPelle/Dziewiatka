@@ -2,7 +2,7 @@
 // STS Puchar Polski: terminarz PZPN 2026/27 (zrodla.ts TERMINARZ_PZPN) — okna wt–czw, finał 2 maja na PGE Narodowym.
 // PP na szczeblu ZPN: etap I (podokręgi/strefy) w środy jesienią, etap II w środy wiosną, finał w terminie z regulaminu/finału
 // 2025/26 danego ZPN (końcówka maja / czerwiec). Okna FIFA (kalendarz.ts) są omijane we wszystkich pucharach.
-import { oknaFifa, rokJesieni } from "../kalendarz";
+import { dateKolejki, kalendarzSzczebla, oknaFifa, rokJesieni } from "../kalendarz";
 
 export type Okno = [Date, Date];
 const D = (r: number, m: number, d: number) => new Date(r, m - 1, d);
@@ -30,12 +30,16 @@ export function oknaSts(sezon: number): Okno[] {
     return [a2, plus(a2, dniMiedzy(a, b))] as Okno;
   });
 }
-/** Superpuchar Polski rozgrywany PRZED sezonem `sezon` (2026: 16.07.2026; kolejne — szacunkowo czwartek w połowie lipca). */
+/** Superpuchar Polski rozgrywany PRZED sezonem `sezon` (2026: 16.07.2026; kolejne — szacunkowo czwartek ≥ tydzień przed 1. kolejką Ekstraklasy). */
 export function dataSuperpucharu(sezon: number): { data: Date; szacunek: boolean } {
   const r = rokJesieni(sezon);
   if (r === 2026) return { data: D(2026, 7, 16), szacunek: false };
-  const d = D(r, 7, 14); while (d.getDay() !== 4) d.setDate(d.getDate() + 1); // czwartek przed startem Ekstraklasy
-  return { data: d, szacunek: true };
+  // MODEL (PZPN nie ogłosił terminu 2027 — stan 12.2026): czwartek co najmniej tydzień przed 1. kolejką Ekstraklasy, jak w 2026
+  // (16.07, 1. kolejka 24–27.07). Dawniej „czwartek od 14.07” — w latach, gdy liga rusza wcześnie (2028: 22.07), wypadał 2 dni
+  // przed 1. kolejką, a zaległy Superpuchar gracza (superpucharNaZywo.ts, +2 dni) rozstrzygał się już po starcie ligi.
+  const d = dateKolejki(r, 34, 0, kalendarzSzczebla("PKO BP Ekstraklasa", 1)); d.setDate(d.getDate() - 7);
+  while (d.getDay() !== 4) d.setDate(d.getDate() - 1);
+  return { data: new Date(d.getFullYear(), d.getMonth(), d.getDate()), szacunek: true };
 }
 
 export function wOknieFifa(x: Date): boolean {
