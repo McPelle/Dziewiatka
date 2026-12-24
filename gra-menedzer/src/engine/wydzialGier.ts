@@ -13,6 +13,9 @@ import type { StanGry, Wynik, Zawodnik } from "./types";
 import { dopKlubu, narzKlubu, zKlubem, imieINazwisko } from "./odmiana";
 import { autoSklad, zagrajMecz } from "./mecz";
 import { ocenaObserwatora } from "./generatorSedziow/oceny";
+import { zapiszTransfer } from "./rejestrTransferow";
+import { wpisKarieryOtwarty, naliczSezonDoKariery } from "./swiat";
+import { wrocZWypozyczenia } from "./sezon";
 
 const los = () => Math.random(); // przez odwołanie przy KAŻDYM losowaniu: referencja pobrana przy imporcie omijała ziarno (testy-gry/srodowisko, zLosem) — niedeterminizm
 const pick = <T,>(a: T[]) => a[Math.floor(los() * a.length)];
@@ -161,9 +164,25 @@ export function tydzienWydzialu(s: StanGry) {
   }
 }
 
+/** Odejście zawodnika decyzją Izby / z powodu zaległości (amator). Łatka 21.22 (B1): wcześniej tylko filtrowało kadrę
+ *  i zerowało klubId — zawodnik znikał z rynku, wypożyczony zachowywał klub macierzysty, brak wpisu w rejestrze.
+ *  Teraz: wypożyczony wraca do klubu macierzystego (ta sama funkcja co przy końcu wypożyczenia — sezon.ts),
+ *  pozostali rozwiązują umowę jak przy zwolnieniu (zwolnijZawodnika): koniec etapu kariery, rejestr, lista wolnych. */
 function odejdz(s: StanGry, z: Zawodnik) {
   const mk = s.kluby[s.mojKlub];
-  mk.zawodnicy = mk.zawodnicy.filter((id) => id !== z.id); z.klubId = null;
+  if (z.macierzysty && z.macierzysty !== s.mojKlub && s.kluby[z.macierzysty]) {
+    wrocZWypozyczenia(s, z); // usuwa z kadry, zapisuje „powrot”, przywraca pensję i etap kariery
+  } else {
+    { const o = wpisKarieryOtwarty(z); if (o) { naliczSezonDoKariery(z); o.do = s.sezon; } } // zamknij etap kariery
+    mk.zawodnicy = mk.zawodnicy.filter((id) => id !== z.id);
+    zapiszTransfer(s, z, mk.nazwa, undefined, "rozwiazanie");
+    z.klubId = null; z.kontraktDo = s.sezon; z.wystawiony = undefined; z.klauzula = undefined;
+    z.macierzysty = undefined; z.wypozyczenieDo = undefined; z.wykup = undefined; z.juniorMacierzysty = undefined;
+    if (z.pensjaPelna != null) { z.pensja = z.pensjaPelna; z.pensjaPelna = undefined; z.doplataMacierzystego = undefined; }
+    if (!s.wolni.includes(z.id)) s.wolni.push(z.id);
+  }
+  mk.zawodnicy = mk.zawodnicy.filter((id) => id !== z.id);
+  if (s.kapitan === z.id) s.kapitan = null;
   s.taktyka.sklad = s.taktyka.sklad.filter((id) => id !== z.id);
   if ((s.taktyka as { rezerwowi?: string[] }).rezerwowi) (s.taktyka as { rezerwowi?: string[] }).rezerwowi = (s.taktyka as { rezerwowi?: string[] }).rezerwowi!.filter((id) => id !== z.id);
 }

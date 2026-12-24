@@ -55,7 +55,16 @@ export interface BonusTransferu {
 }
 
 /** Wyjazd za granicę / przyjazd z zagranicy (krótki wpis do kroniki rynku). */
-export interface RuchZagr { z: string; n: string; od: string; do: string; kraj: string; s: number; kw: number; t: "wyjazd" | "przyjazd" | "emigracja" | "powrot" }
+export interface RuchZagr {
+  z: string; n: string; od: string; do: string; kraj: string; s: number; kw: number; t: "wyjazd" | "przyjazd" | "emigracja" | "powrot";
+  /** Wyjazd: kluby gry, które szkoliły zawodnika w wieku 12–23 lat, i ich udział (% kwoty) w wkładzie solidarnościowym
+   *  FIFA (RSTP zał. 5) przy jego DALSZYCH transferach międzynarodowych — liczone raz, w chwili wyjazdu. */
+  sol?: [string, number][];
+  /** Wiek zawodnika w chwili wyjazdu (dalsze transfery za granicą). */
+  w?: number;
+  /** Ostatni dalszy transfer za granicą: sezon i kwota (zł). */
+  dal?: { s: number; kw: number };
+}
 
 export interface StanRynku {
   w: number;          // wersja stanu (migracje)

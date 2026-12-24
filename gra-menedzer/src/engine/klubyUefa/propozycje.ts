@@ -39,7 +39,7 @@ export function propozycjeZagrDnia(s: StanGry, r: Rng, oknoGracza: boolean): voi
   z.atrybuty = generujAtrybuty(z.poz, L, z.wiek); z.umiej = overall(z.poz, z.atrybuty); z.potencjal = Math.max(z.umiej, Math.min(93, z.umiej + (c.wiek <= 23 ? 4 + r.int(0, 6) : c.wiek <= 26 ? r.int(0, 4) : 0)));
   const rozwiazanie = r.szansa(0.35);
   const kw = rozwiazanie ? 0 : Math.max(10_000, Math.round(wartosc(z) * (0.35 + r.f() * 0.4) / 10_000) * 10_000);
-  const pensja = Math.round(pensjaDla(z.umiej, moj.poziom) * (1.05 + r.f() * 0.25));
+  const pensja = Math.round(pensjaDla(z.umiej, moj.poziom, s) * (1.05 + r.f() * 0.25));
   const p: PropozycjaZagr = { id: `pz${dzis}-${st.prop.length}-${z.id}`, klubId: c.klubId, klub: c.klub, kraj: c.kraj, z, osoba: c.osoba, kw, pensja, doDnia: dzis + 7 };
   st.prop.push(p);
   wiesc(s, "g", `🌍 Propozycja z zagranicy: ${opisZawodnikaUefa(z)} — ${kw ? `klub ${c.klub} (${c.kraj}) odda go za ${zl(kw)}` : `klub ${c.klub} (${c.kraj}) rozwiąże z nim kontrakt za porozumieniem stron`}. Oczekiwana pensja ${zl(pensja)}. Decyzja w zakładce Transfery (7 dni).`, true);

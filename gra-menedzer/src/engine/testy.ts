@@ -143,7 +143,7 @@ export function podpiszZTestow(s: StanGry, id: string): string | null {
   const z = s.zawodnicy[id];
   { const bl = blokadaZgloszenia(s, moj.id, z); if (bl) return bl; } // kadryLimity: limit zgłoszeń szczebla
   if ((z.test?.obs ?? 0) < 1) return "Za wcześnie — obejrzyj go przynajmniej na jednym treningu/sparingu.";
-  const b = zlozOferte(s, id, { kwota: 0, pensja: pensjaDla(z.umiej, moj.poziom), lata: Math.min(z.wiek < 18 ? 3 : 5, dlugoscKontraktu(moj.poziom, false, z.wiek)) }, { zrodlo: "testy" });
+  const b = zlozOferte(s, id, { kwota: 0, pensja: pensjaDla(z.umiej, moj.poziom, s), lata: Math.min(z.wiek < 18 ? 3 : 5, dlugoscKontraktu(moj.poziom, false, z.wiek)) }, { zrodlo: "testy" });
   if (b) return b;
   wiad(s, `🤝 Rozmowy kontraktowe z testowanym ${imieINazwisko(z)}${z.agent ? ` (agent: ${z.agent})` : ""} — oczekiwania jutro (Transfery → Negocjacje).`);
   return null;

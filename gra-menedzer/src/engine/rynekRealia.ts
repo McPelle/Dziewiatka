@@ -5,6 +5,7 @@
 import { nowyZawodnik, uzupelnijNumery, zakresUmiej } from "./swiat";
 import { szansa } from "./losuj";
 import type { Klub, StanGry, Zawodnik } from "./types";
+import { bramkarzeKlubu, MIN_BRAMKARZY_AI } from "./kadryLimity/bramkarze"; // B5
 
 /** Klub „z bogatym sponsorem” — stać go na zawodników z wyższych lig (mały odsetek klubów). */
 export function bogatyKlub(s: StanGry, k: Klub): boolean {
@@ -74,7 +75,7 @@ export function realniOdchodzaPoSpadku(s: StanGry, zapisz?: (z: Zawodnik, klub: 
       z.klubId = null; z.kontraktDo = s.sezon;
       if (!s.wolni.includes(id)) s.wolni.push(id);
       zapisz?.(z, k.nazwa); ile++; zmiana = true;
-      if (k.zawodnicy.length < 18) { // za mało ludzi — klub bierze zawodnika z okolicy (osoba generowana, z DNA z id) na tę samą pozycję
+      if (k.zawodnicy.length < 18 || (z.poz === "BR" && bramkarzeKlubu(s, k) < MIN_BRAMKARZY_AI)) { // za mało ludzi (B5: albo bramkarzy) — klub bierze zawodnika z okolicy (osoba generowana, z DNA z id) na tę samą pozycję
         const x = nowyZawodnik(s, k.poziom, z.poz); x.klubId = k.id; x.kontraktTyp = "amator"; x.pensja = 0; x.kontraktDo = s.sezon + 1;
         k.zawodnicy.push(x.id);
       }

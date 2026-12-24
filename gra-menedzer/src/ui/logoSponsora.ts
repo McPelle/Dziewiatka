@@ -53,38 +53,41 @@ function inicjaly(n: string): string {
 }
 
 /** Znak (symbol) w kwadracie 0..100 — abstrakcyjna geometria. k1 = kolor główny, k2 = akcent, kt = kolor „wycięć” (tło/przezroczystość). */
-function znakSvg(nazwa: string, d: ReturnType<typeof dnaLogo>, k1: string, k2: string, kt: string): string {
+function znakSvg(nazwa: string, d: ReturnType<typeof dnaLogo>, k1: string, k2: string, kt: string, obrys?: string): string {
+  // obrys (maska wersji mono): akcent leżący NA kolorze głównym dostaje szczelinę w kolorze wycięcia, a akcent-kreska staje się
+  // wycięciem — bez tego znak jednokolorowy zlewał się w pełną plamę (zgłoszenie: czarny sześciokąt producenta na żółtej koszulce)
+  const A = obrys ? `fill="${k2}" stroke="${obrys}" stroke-width="6" stroke-linejoin="round"` : `fill="${k2}"`, S = obrys ?? k2;
   const R = los(fnv("znak:" + nazwa)); const ini = esc(inicjaly(nazwa));
   const tekstZnaku = (kol: string, sz = 46, y = 64) => `<text x="50" y="${y}" text-anchor="middle" font-family="${d.kroj.r}" font-weight="900" font-size="${sz}" fill="${kol}">${ini}</text>`;
   const rot = d.obrot * 90;
   switch (d.znak) {
-    case 0: return `<circle cx="50" cy="50" r="46" fill="${k1}"/><circle cx="50" cy="50" r="37" fill="none" stroke="${k2}" stroke-width="5"/>${tekstZnaku(kt, ini.length > 1 ? 36 : 46, ini.length > 1 ? 63 : 66)}`;
+    case 0: return `<circle cx="50" cy="50" r="46" fill="${k1}"/><circle cx="50" cy="50" r="37" fill="none" stroke="${S}" stroke-width="5"/>${tekstZnaku(kt, ini.length > 1 ? 36 : 46, ini.length > 1 ? 63 : 66)}`;
     case 1: { // sześciokąt z wpisanym trójkątem
       const p = Array.from({ length: 6 }, (_, i) => { const a = Math.PI / 3 * i + Math.PI / 6; return `${f(50 + 46 * Math.cos(a))},${f(50 + 46 * Math.sin(a))}`; }).join(" ");
-      return `<polygon points="${p}" fill="${k1}"/><polygon points="50,24 74,66 26,66" fill="${k2}" transform="rotate(${rot % 180} 50 50)"/>`;
+      return `<polygon points="${p}" fill="${k1}"/><polygon points="50,24 74,66 26,66" ${A} transform="rotate(${rot % 180} 50 50)"/>`;
     }
     case 2: // trzy pochylone belki (dynamika)
       return [0, 1, 2].map((i) => `<polygon points="${f(14 + i * 24)},86 ${f(30 + i * 24)},86 ${f(52 + i * 24)},${f(14 + (2 - i) * 14)} ${f(36 + i * 24)},${f(14 + (2 - i) * 14)}" fill="${i === 1 ? k2 : k1}"/>`).join("");
     case 3: // romb z cięciem
-      return `<polygon points="50,4 96,50 50,96 4,50" fill="${k1}"/><polygon points="50,22 78,50 50,78 22,50" fill="${kt}"/><polygon points="50,34 66,50 50,66 34,50" fill="${k2}"/>`;
+      return `<polygon points="50,4 96,50 50,96 4,50" fill="${k1}"/><polygon points="50,22 78,50 50,78 22,50" fill="${kt}"/><polygon points="50,34 66,50 50,66 34,50" ${A}/>`;
     case 4: // pierścień z wycinkami (segmenty)
       return [0, 1, 2, 3].map((i) => { const a0 = (i * 90 + 8 + rot) * Math.PI / 180, a1 = (i * 90 + 82 + rot) * Math.PI / 180; const r1 = 44, r2 = 26;
         return `<path d="M${f(50 + r1 * Math.cos(a0))},${f(50 + r1 * Math.sin(a0))} A${r1},${r1} 0 0 1 ${f(50 + r1 * Math.cos(a1))},${f(50 + r1 * Math.sin(a1))} L${f(50 + r2 * Math.cos(a1))},${f(50 + r2 * Math.sin(a1))} A${r2},${r2} 0 0 0 ${f(50 + r2 * Math.cos(a0))},${f(50 + r2 * Math.sin(a0))} Z" fill="${i % 2 ? k2 : k1}"/>`; }).join("") + `<circle cx="50" cy="50" r="12" fill="${k1}"/>`;
     case 5: // tarcza z monogramem
-      return `<path d="M10,10 L90,10 L90,52 Q90,80 50,95 Q10,80 10,52 Z" fill="${k1}"/><path d="M10,10 L90,10 L90,24 L10,24 Z" fill="${k2}"/>${tekstZnaku(kt, ini.length > 1 ? 34 : 42, 72)}`;
+      return `<path d="M10,10 L90,10 L90,52 Q90,80 50,95 Q10,80 10,52 Z" fill="${k1}"/><path d="M10,10 L90,10 L90,24 L10,24 Z" ${A}/>${tekstZnaku(kt, ini.length > 1 ? 34 : 42, 72)}`;
     case 6: // fala (dwie wstęgi)
-      return `<path d="M4,62 C24,30 40,30 54,50 C66,68 80,66 96,38 L96,58 C80,86 62,86 50,68 C38,52 26,52 4,82 Z" fill="${k1}"/><path d="M4,40 C22,14 40,14 54,32 C64,46 78,46 96,20 L96,32 C80,58 62,58 50,44 C38,30 24,32 4,56 Z" fill="${k2}"/>`;
+      return `<path d="M4,62 C24,30 40,30 54,50 C66,68 80,66 96,38 L96,58 C80,86 62,86 50,68 C38,52 26,52 4,82 Z" fill="${k1}"/><path d="M4,40 C22,14 40,14 54,32 C64,46 78,46 96,20 L96,32 C80,58 62,58 50,44 C38,30 24,32 4,56 Z" ${A}/>`;
     case 7: // kwadrat z literą i narożnikiem
-      return `<rect x="6" y="6" width="88" height="88" rx="${f(8 + d.ziarno * 18)}" fill="${k1}"/><polygon points="94,6 94,40 60,6" fill="${k2}"/>${tekstZnaku(kt, ini.length > 1 ? 40 : 52, ini.length > 1 ? 65 : 69)}`;
+      return `<rect x="6" y="6" width="88" height="88" rx="${f(8 + d.ziarno * 18)}" fill="${k1}"/><polygon points="94,6 94,40 60,6" ${A}/>${tekstZnaku(kt, ini.length > 1 ? 40 : 52, ini.length > 1 ? 65 : 69)}`;
     case 8: // gwiazda wieloramienna (rozbłysk)
       { const n = 6 + Math.floor(R() * 4); const pts: string[] = []; for (let i = 0; i < n * 2; i++) { const a = Math.PI * i / n - Math.PI / 2, r = i % 2 ? 22 : 46; pts.push(`${f(50 + r * Math.cos(a))},${f(50 + r * Math.sin(a))}`); }
-        return `<polygon points="${pts.join(" ")}" fill="${k1}"/><circle cx="50" cy="50" r="15" fill="${k2}"/>`; }
+        return `<polygon points="${pts.join(" ")}" fill="${k1}"/><circle cx="50" cy="50" r="15" ${A}/>`; }
     case 9: // liść / kropla
-      return `<path d="M50,4 C82,26 92,58 72,82 C60,96 40,96 28,82 C8,58 18,26 50,4 Z" fill="${k1}"/><path d="M50,22 L50,88" stroke="${k2}" stroke-width="6"/><path d="M50,52 L70,38 M50,68 L32,54" stroke="${k2}" stroke-width="5" stroke-linecap="round"/>`;
+      return `<path d="M50,4 C82,26 92,58 72,82 C60,96 40,96 28,82 C8,58 18,26 50,4 Z" fill="${k1}"/><path d="M50,22 L50,88" stroke="${S}" stroke-width="6"/><path d="M50,52 L70,38 M50,68 L32,54" stroke="${S}" stroke-width="5" stroke-linecap="round"/>`;
     case 10: // szewrony (strzałka w górę)
       return [0, 1, 2].map((i) => `<polygon points="10,${f(74 - i * 22)} 50,${f(42 - i * 22)} 90,${f(74 - i * 22)} 90,${f(90 - i * 22)} 50,${f(58 - i * 22)} 10,${f(90 - i * 22)}" fill="${i === 0 ? k2 : k1}"/>`).join("");
     case 11: // koło przecięte (połówki)
-      return `<circle cx="50" cy="50" r="46" fill="${k1}"/><path d="M50,4 A46,46 0 0 1 50,96 Z" fill="${k2}" transform="rotate(${rot} 50 50)"/><circle cx="50" cy="50" r="18" fill="${kt}"/>`;
+      return `<circle cx="50" cy="50" r="46" fill="${k1}"/><path d="M50,4 A46,46 0 0 1 50,96 Z" ${A} transform="rotate(${rot} 50 50)"/><circle cx="50" cy="50" r="18" fill="${kt}"/>`;
     case 12: // stos poziomych kresek (słupki)
       return [0, 1, 2, 3].map((i) => `<rect x="${f(8 + (i % 2) * 10)}" y="${f(12 + i * 20)}" width="${f(84 - (i % 2) * 20 - i * 6)}" height="14" rx="7" fill="${i === 1 ? k2 : k1}"/>`).join("");
     default: // trójkąty w układzie wiatraka
@@ -138,7 +141,7 @@ export function logoSponsora(nazwa: string, o: OpcjeLogo = {}): LogoSvg {
 function znakMono(nazwa: string, d: ReturnType<typeof dnaLogo>, kol: string): string {
   const id = "m" + (fnv(nazwa) % 100000);
   // maska: biel = farba; czerń (kolor wycięcia) = materiał; drugi kolor (akcent) jako farba
-  return `<defs><mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="black"/>${znakSvg(nazwa, d, "white", "white", "black")}</mask></defs><rect width="100" height="100" fill="${kol}" mask="url(#${id})"/>`;
+  return `<defs><mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="black"/>${znakSvg(nazwa, d, "white", "white", "black", "black")}</mask></defs><rect width="100" height="100" fill="${kol}" mask="url(#${id})"/>`;
 }
 
 /** Logo jako data URI (do <Image> i tekstur). */

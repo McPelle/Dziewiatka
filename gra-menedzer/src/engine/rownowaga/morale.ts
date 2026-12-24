@@ -13,10 +13,10 @@ import { dryfKlubu } from "../szatnia/nastroj";
 import { smaczkiTygodniaAI } from "./smaczkiAI";
 
 /** Oczekiwania płacowe zawodnika na szczeblu (jak zadaniePlacowe w sezon.ts — bez importu sezonu). */
-function zadanie(z: Zawodnik, poziom: number): number {
+function zadanie(s: StanGry, z: Zawodnik, poziom: number): number {
   const wiekMn = z.wiek <= 23 ? 0.9 : z.wiek <= 30 ? 1.1 : 0.85;
   const formaMn = 1 + Math.max(0, z.forma) * 0.03;
-  return Math.round((pensjaDla(z.umiej, poziom) * wiekMn * formaMn * (z.agent ? 1.12 : 1)) / 10) * 10;
+  return Math.round((pensjaDla(z.umiej, poziom, s) * wiekMn * formaMn * (z.agent ? 1.12 : 1)) / 10) * 10;
 }
 
 /** Po meczu ligowym klubu AI (każda liga, także rywal gracza): forma jedenastki i morale całej kadry. */
@@ -36,7 +36,7 @@ export function poMeczuAI(s: StanGry, klubId: string, sklad: readonly string[], 
     const lojalny = z.cechy?.includes("lojalny"), niespokojny = z.cechy?.includes("niespokojny");
     let d = xi.has(id) ? 2 : rezerwy ? 0.5 : -1.6;
     d += wynik > 0 ? 1.2 : wynik < 0 ? -1.2 : 0.2;
-    d += z.pensja >= zadanie(z, k.poziom) ? 0.4 : -1;
+    d += z.pensja >= zadanie(s, z, k.poziom) ? 0.4 : -1;
     d += 0.3; // kapitan scala szatnię (kluby AI zawsze mają kapitana)
     if (z.umiej > gorna + 4) d -= 0.9;
     if (d < 0) d *= lojalny ? 0.5 : niespokojny ? 1.4 : 1;

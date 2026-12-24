@@ -302,9 +302,9 @@ export async function malujProjekt(p: ProjektStroju, R = 1024, plotno?: HTMLCanv
   const uk = ukladPiersi(p); // jedno źródło położeń przodu (ukladPiersi.ts): kołnierz → śliniak → herb i producent → sponsor; malowanie i tester kolizji
   if (p.herb) { const im = await obrazOstry(p.herb, m2p(przod, 0.085)); if (im) { const s = m2p(przod, 0.085), a = im.naturalWidth / Math.max(1, im.naturalHeight); const w = a > 1 ? s : s * a, h = a > 1 ? s / a : s; g.drawImage(im, px(przod, uk.herb.cx) - w / 2, py(przod, uk.herb.cy) - h / 2, w, h); } }
   if (ed.herbJubileuszowy) wieniec(przod, uk.herb.cx, uk.herb.cy, ed.herbJubileuszowy.kolor, ed.herbJubileuszowy.od, ed.herbJubileuszowy.do);
-  if (sp.producent) {
+  if (sp.producent) { // znak marki sprzętu jak na koszulce meczowej (pilkarzModel: sprzet — bez rodzin kojarzonych z prawdziwymi producentami)
     const kol = kolorNadruku(p.baza);
-    const im = await obrazOstry(uriLogo(sp.producent, { uklad: "znak", mono: kol }), m2p(przod, 0.045));
+    const im = await obrazOstry(uriLogo(sp.producent, { uklad: "znak", mono: kol, sprzet: true }), m2p(przod, 0.045));
     if (im) { const s = m2p(przod, 0.045); g.drawImage(im, px(przod, uk.producent.cx) - s / 2, py(przod, uk.producent.cy) - s / 2, s, s); }
   }
   if (uk.sponsor) await nadruk(przod, ed.piersCharytatywna ?? sp.piers, p.baza, uk.sponsor.cx, uk.sponsor.cy, uk.sponsor.w, uk.sponsor.h, "poziomy", wzorzysty);
