@@ -5626,7 +5626,7 @@ async function sekcja100HalaSesja3() {
           for (const k of [0, 1]) if (fut && w.fauleAkum[k] >= 6 && (!p || p.okres !== w.okres ? 0 : p.fauleAkum[k]) < 6) szosty++; p = w; }
         const kon = SPK.kwestieKoncaFP(s, M), wsz = [...pm, ...min, ...kon].map((k) => k.tekst).join(" | ");
         const timeOuty = RL.planRelacjiFP(s, L, 0, m).wpisy.filter((x) => x.tekst.startsWith("Time-out")).length;
-        const ileT = min.filter((k) => /^Time-out/.test(k.tekst)).length, gole = min.filter((k) => /^Stan meczu/.test(k.tekst)).length, ile6 = min.filter((k) => /^Szósty faul akumulowany/.test(k.tekst)).length;
+        const ileT = min.filter((k) => /^(Przerwa na żądanie|Time-out)/.test(k.tekst)).length, gole = min.filter((k) => /^Stan meczu/.test(k.tekst)).length, ile6 = min.filter((k) => /^Szósty faul akumulowany/.test(k.tekst)).length;
         okS &&= !/doliczon/i.test(wsz) && gole === m.ga && /Koniec meczu!/.test(kon.map((k) => k.tekst).join()) && !/FIFA|IFAB|Przepis|Laws|http/.test(wsz)
           && (!kadry || pm.filter((k) => k.kto === "kibice").length === 5 && /Rezerwowi: /.test(wsz))
           && (fut ? /czystej gry/.test(wsz) && ileT === timeOuty && ile6 === szosty && /Ostatnia minuta drugiej połowy/.test(wsz)
