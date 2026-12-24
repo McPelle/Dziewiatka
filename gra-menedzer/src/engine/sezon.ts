@@ -3534,8 +3534,10 @@ function rekrutAI(s: StanGry, k: Klub, poz: import("./types").Pozycja): Zawodnik
 function odswiezAI(s: StanGry, klubId: string, chron?: Set<string>) {
   const k = s.kluby[klubId];
   const docel = zSzczebla(KALIBRACJA.kadraAI, k.poziom);
-  const zs = k.zawodnicy.map((id) => s.zawodnicy[id]).sort((a, b) => a.umiej - b.umiej);
-  const usun = zs.slice(0, Math.max(0, zs.length - docel) + 3);
+  // Łatka 21.22 (B6): wypożyczonych (z.macierzysty) klub AI nie zwalnia ani nie usuwa ze świata — nie jest ich właścicielem
+  // (tak jak exodusPoSpadku); wracają do klubu macierzystego w zakonczWypozyczenia (wywoływane po tej przebudowie).
+  const zs = k.zawodnicy.map((id) => s.zawodnicy[id]).filter((z) => z && !z.macierzysty).sort((a, b) => a.umiej - b.umiej);
+  const usun = zs.slice(0, Math.max(0, k.zawodnicy.length - docel) + 3);
   for (const z of usun) {
     k.zawodnicy = k.zawodnicy.filter((x) => x !== z.id);
     zapiszTransfer(s, z, k.nazwa, undefined, "rozwiazanie");

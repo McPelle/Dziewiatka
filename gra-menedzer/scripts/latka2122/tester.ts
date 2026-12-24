@@ -1,13 +1,15 @@
 // Łatka 21.22: dwa błędy z raportu łowcy błędów.
 //  B1 — odejście decyzją Izby PZPN / amatora z powodu zaległości (wydzialGier.ts, odejdz): zawodnik nie może „zniknąć”
 //       (klubId=null poza kadrą i poza wolnymi); wypożyczony wraca do klubu macierzystego, reszta to rozwiązanie umowy.
+//  B6 — przebudowa kadr AI w nowySezon (sezon.ts, odswiezAI): klub AI nie zwalnia/usuwa wypożyczonych (nie jest właścicielem).
 import { ustawZiarno } from "../testy-gry/srodowisko"; // MUSI być pierwsze
 import type { StanGry, Zawodnik } from "../../src/engine/types";
 import { nowaGra } from "../../src/engine/swiat";
-import { rozpocznijKariere } from "../../src/engine/sezon";
+import { nowySezon, rozpocznijKariere } from "../../src/engine/sezon";
 import { tydzienWydzialu, wydzial } from "../../src/engine/wydzialGier";
 import { wpisyTransferow } from "../../src/engine/rejestrTransferow";
 import { SCIEZKI } from "../../src/data/sciezki";
+import { rozwinAtrybuty } from "../../src/engine/atrybuty";
 
 const bledy: string[] = [];
 const ok = (w: boolean, opis: string) => { if (w) console.log(`✓ ${opis}`); else { bledy.push(opis); console.log(`✗ ${opis}`); } };
@@ -61,5 +63,31 @@ console.log("B1. Wydział Gier — odejście decyzją Izby i amatora (zaległoś
   ok(wpisyTransferow(s).some((w) => w.z === am.id && w.t === "rozwiazanie"), "rejestr transferów: odejście amatora");
 }
 
+// ——— B6: przebudowa kadr AI w nowySezon nie zwalnia wypożyczonych ———
+console.log("\nB6. nowySezon — klub AI nie zwalnia ani nie usuwa wypożyczonych");
+{
+  const s = gra(); const mk = s.kluby[s.mojKlub];
+  // klub AI z najniższej ligi (porzucanie przez amatorów) i drugi, do którego wypożyczamy zawodnika innego klubu AI
+  const aiDol = s.kluby[s.ligi[s.ligi.length - 1].kluby.find((id) => id !== s.mojKlub)!];
+  const aiGora = s.kluby[s.ligi[0].kluby.find((id) => id !== s.mojKlub)!];
+  const oslab = (z: Zawodnik) => { rozwinAtrybuty(z, -(z.umiej + 10)); z.potencjal = z.umiej; z.wiek = 35; }; // najsłabszy (OVR liczony z atrybutów) i ≥ 33 l. — przed łatką: usunięcie ze świata
+  const slaby = (k: typeof mk) => { const z = s.zawodnicy[k.zawodnicy[0]]; oslab(z); return z; };
+  // 1) zawodnik klubu gracza wypożyczony do AI, wypożyczenie trwa dłużej (nie kończy się po tym sezonie)
+  const mojDlugi = slaby(mk); wypozycz(s, mojDlugi, aiDol.id); mojDlugi.wypozyczenieDo = s.sezon + 1;
+  // 2) zawodnik klubu gracza wypożyczony do AI do końca sezonu — po nowySezon wraca do nas
+  const mojKoniec = s.zawodnicy[mk.zawodnicy[0]]; oslab(mojKoniec); wypozycz(s, mojKoniec, aiDol.id);
+  // 3) zawodnik innego klubu AI wypożyczony do AI do końca sezonu — wraca do macierzystego
+  const aiWyp = slaby(aiGora); wypozycz(s, aiWyp, aiDol.id);
+  const umiejPrzed = [mojDlugi, mojKoniec, aiWyp].map((z) => Math.round(z.umiej));
+  ok(umiejPrzed.every((u) => u <= 5) && [mojDlugi, mojKoniec, aiWyp].every((z) => aiDol.zawodnicy.map((id) => s.zawodnicy[id].umiej).filter((u) => u < z.umiej).length < 3), `wypożyczeni są wśród 3 najsłabszych w kadrze ${aiDol.nazwa} (OVR ${umiejPrzed.join("/")}) — dotąd cel zwolnienia`);
+  s.koniecSezonu = true;
+  nowySezon(s);
+  const istnieje = (z: Zawodnik) => !!s.zawodnicy[z.id];
+  ok(istnieje(mojDlugi) && istnieje(mojKoniec) && istnieje(aiWyp), "żaden wypożyczony nie został usunięty ze świata (wiek ≥ 33, najsłabszy w kadrze)");
+  ok(istnieje(mojDlugi) && mojDlugi.klubId === aiDol.id && aiDol.zawodnicy.includes(mojDlugi.id) && mojDlugi.macierzysty === mk.id && !s.wolni.includes(mojDlugi.id), "trwające wypożyczenie: zostaje w klubie AI, macierzysty = klub gracza");
+  ok(istnieje(mojKoniec) && mojKoniec.klubId === mk.id && mk.zawodnicy.includes(mojKoniec.id) && wKadrze(s, mojKoniec.id).length === 1, "zakończone wypożyczenie zawodnika gracza: wraca do klubu gracza");
+  ok(istnieje(aiWyp) && aiWyp.klubId === aiGora.id && aiGora.zawodnicy.includes(aiWyp.id) && wKadrze(s, aiWyp.id).length === 1, `zakończone wypożyczenie AI→AI: wraca do ${aiGora.nazwa}`);
+}
+
 if (bledy.length) { console.log(`\n✗ ${bledy.length} błędów`); process.exit(1); }
-console.log("\nOK — łatka 21.22: odejście decyzją Izby nie gubi zawodników");
+console.log("\nOK — łatka 21.22: odejście decyzją Izby i przebudowa kadr AI nie gubią zawodników");
