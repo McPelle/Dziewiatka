@@ -101,3 +101,21 @@ Gałęzie `claude/sesja*-baza` i `*-latka2118` to punkty wyjścia i wcześniejsz
   - (b) dzielić kroki na klatki;
   - (c) osobny lekki GLB (LOD1/2) ładowany jako pierwszy.
 - **Do przejęcia, strój bramkarza FP na modelu:** pola danych od sesji 3 (`rekawice`, `ochraniaczeKolan`, `kolorOchraniaczy`).
+
+### Sesja 7: dialogi (obszar przejęty przez ChatGPT; ostatnia praca przed przekazaniem)
+
+- `claude/sesja7-oprawa` @ 9b33e0378: unikalność dialogów. Gramatyka bierze pod uwagę DNA mówiącego (idiolekt i pamięć fraz), a spiker ma repertuar z DNA. Pomiar w `scripts/dialogi/dialogi10.ts` (10 sezonów); powtórzenia pytań dziennikarzy 30,9 → 25,0%, narracji 47,4 → 30,5%. Testy: parytet 17 i 18 ✓, latka201 ✓, tsc ✓, bramka językowa 2 uwagi (zamierzone). **Gotowe, do przejęcia.**
+- **Do przejęcia:**
+  - stałe odpowiedzi trenera w `engine/konferencje.ts` (zmiana wymaga poprawki klasyfikacji nagłówków);
+  - około 220 fraz wspólnych dla różnych zawodników (małe pule tematów).
+
+### Sesja 4: symulacja i rozgrywki (Claude)
+
+- 630ca7726, 417987df6: tester 10 sezonów `scripts/rozgrywki/dziesiecSezonow.ts`, 90/90 ✓.
+- 38e0519fe: kalendarz Ekstraklasy według terminarzu ESA/PZPN (od 25.07.2026 do 21.05.2027); stare zapisy przez `wersjaKalendarza 3`. **Gotowe.**
+- Okna transferowe bez zmian, bo nie ma oficjalnego komunikatu PZPN.
+
+### Sesja 3: rozgrywki FP (Claude)
+
+- 1bbf2bfc7: audyt rozgrywek FP 2026–2028 ✓. Regulaminy I i II ligi futsalu oraz plaży na 2026/27 nie są opublikowane, w grze zostają ostatnie (luka danych).
+- 94104c203: licencja hali w panelu. Wybór hali czeka na dane hal z OSM (sesja 7, luka).
