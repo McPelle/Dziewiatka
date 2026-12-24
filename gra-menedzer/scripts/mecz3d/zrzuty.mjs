@@ -278,6 +278,23 @@ if (process.argv.includes("--s5")) {
   console.log("  pora:", await p.evaluate(() => window.__rdzen.narz.pora), "bliskosc:", await p.evaluate(() => window.__rdzen.narz.bliskosc));
   await c.close(); await b.close(); srv.close(); if (bledy.length) console.log("BŁĘDY strony:", [...new Set(bledy)].slice(0, 10)); process.exit(0);
 }
+// --noc-trybuny (2.1.24, S7): noc — W1 i zbliżenie trybuny (z kibicami i bez — maska kibiców do porównania z krzesłami za nimi)
+// dla wariantów TRYB="krzesła,tłum;…" (narz.misa.uJasKrzesel, narz.tlum.uJasTlum); przed = "1,0.25"
+if (process.argv.includes("--noc-trybuny")) {
+  const { p, c } = await strona("tempo=1&profil=iphone17promax&noc=1", UA17, { width: 800, height: 367 });
+  await p.waitForTimeout(8000); await p.evaluate(() => { window.__klatka = 0; });
+  console.log("  misa:", JSON.stringify(await p.evaluate(() => { const m = window.__rdzen.narz.misa; return m ? { materialy: m.materialy, krzesla: m.krzesla } : null; })));
+  const kibice = (wid) => p.evaluate((wid) => { const r = window.__rdzen; let sc = r.siatki[0]?.mesh; while (sc?.parent) sc = sc.parent; let n = 0;
+    sc.traverse((x) => { const m = x.material; for (const mm of Array.isArray(m) ? m : m ? [m] : []) if (/^kibic-atlas/.test(mm.customProgramCacheKey?.() ?? "")) { mm.visible = wid; n++; } }); return n; }, wid);
+  for (const k of (process.env.TRYB || "1,0.25;0.28,0.25;0.28,0.5;1,0.5").split(";")) {
+    const [kr, tl] = k.split(",").map(Number); const suf = k.replace(/,/g, "_");
+    await p.evaluate(([kr, tl]) => { const n = window.__rdzen.narz; n.misa.uJasKrzesel.value = kr; n.tlum.uJasTlum.value = tl; n.kamera = null; }, [kr, tl]);
+    await p.waitForTimeout(1200); await zapisz(p, `noc_W1_tryb_${suf}`);
+    await p.evaluate(() => { window.__rdzen.narz.kamera = { poz: [6, 4, -22], cel: [10, 9, -48], fov: 38 }; }); await p.waitForTimeout(1500); await zapisz(p, `noc_trybuna_${suf}`);
+    await kibice(false); await p.waitForTimeout(1200); await zapisz(p, `noc_trybuna_bez_kibicow_${suf}`); await kibice(true);
+  }
+  await c.close(); await b.close(); srv.close(); if (bledy.length) console.log("BŁĘDY strony:", [...new Set(bledy)].slice(0, 10)); process.exit(0);
+}
 // --noc-blisko: noc — W1 i zbliżenie zawodnika (poświata bloomu na strojach i liniach; porównanie przed ↔ po i z N4)
 if (process.argv.includes("--noc-blisko")) {
   const DZ = process.env.DZIEN === "1", pre = DZ ? "dzien" : "noc"; // DZIEN=1 — to samo w dzień (kontrola, że zmiana nocy nie rusza dnia)
