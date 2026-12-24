@@ -9900,6 +9900,14 @@ async function sekcja285KadryPucharuZawczasu() {
   R.wyczyscPamiecModulow(); const poWczytaniu = JSON.stringify(KD.kadraDruzyny(s, d, nast)); // wczytanie: pamięć od zera
   ok(bezPrzerwy === poWczytaniu && zawczasu !== bezPrzerwy, `kadra pucharowa klubu ${k.nazwa} w nowym sezonie: bez przerwy = po wczytaniu (${bezPrzerwy === poWczytaniu}); zawczasu z danych inna (${zawczasu !== bezPrzerwy}) — nie przechodzi przez przełom`);
   ok(/\|\$\{sezon === s\.sezon \? "biez" : "inny"\}`;/.test(czytaj("src/engine/generatorPucharow/kraj.ts")), "baza sezonu pucharów (kraj.ts): klucz pamięci z „bieżący sezon gry / inny”");
+  // kadra bieżącego sezonu z zapisu: zawodnik, który po pierwszym użyciu odszedł ze świata (koniec kariery), zostaje w kadrze —
+  // baza sezonu liczona po wczytaniu (np. w maju) = liczona bez przerwy na początku sezonu (finał PP: ten sam strzelec)
+  const s2 = swiatKariery(2851, "menedzer"); const k2 = Object.values(s2.kluby).find((x) => x && x.poziom === 1 && x.zawodnicy.length >= 14)!;
+  const d2 = CE.druzynaZNazwy(s2, k2.nazwa, 1, k2.miasto ?? "");
+  const bez = JSON.stringify(KD.kadraDruzyny(s2, d2, s2.sezon)); const zap = s2.kadryPPWe?.k[`${d2.klucz}|${s2.sezon}`];
+  const odszedl = k2.zawodnicy[0]; delete s2.zawodnicy[odszedl]; k2.zawodnicy = k2.zawodnicy.slice(1);
+  R.wyczyscPamiecModulow(); const po = JSON.stringify(KD.kadraDruzyny(s2, d2, s2.sezon));
+  ok(Array.isArray(zap) && zap.every((w) => w.length === 8) && bez === po, `kadra z zapisu z tożsamością (8 pól): zawodnik, który odszedł ze świata, zostaje — po wczytaniu ta sama kadra (${bez === po})`);
 }
 async function sekcja284KontrastObnizAuto() {
   console.log("\n284. 2.1.24 — kontrast WCAG AA: przycisk „Obniż” (okno potwierdzenia, czerwony) i wybrane „Auto” (jakość obrazu 3D, zielony)");
