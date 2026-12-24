@@ -217,12 +217,12 @@ ustawHakOsobKlubu((s, klubId) => osobyKlubu(s, klubId));
 
 function zbuduj(s: StanGry, k: Klub, zm: Record<string, string>): OsobaKlubu[] {
   uzyteNazwiska = new Set();
-  try { return zbudujWlasciwie(s, k, zm); } finally { uzyteNazwiska = null; }
+  try { return zbudujWlasciwie(s, k, zm); } finally { uzyteNazwiska = null; budowane = null; }
 }
 function zbudujWlasciwie(s: StanGry, k: Klub, zm: Record<string, string>): OsobaKlubu[] {
   const sz = szczebelZycia(k.poziom);
   const wl = wlascicielKlubu(k);
-  const out: OsobaKlubu[] = [];
+  const out: OsobaKlubu[] = []; budowane = out;
   const f = faktyKlubu(s, k);
   // 1) prezes, kierownik, lekarz — z rozmów (ta sama twarz i charakter co w Rozmowach)
   out.push(osobaZRozmow(s, k, "prezes", sz, wl));
@@ -275,6 +275,8 @@ function zbudujWlasciwie(s: StanGry, k: Klub, zm: Record<string, string>): Osoba
 }
 
 let uzyteNazwiska: Set<string> | null = null;
+/** Osoby już zbudowane w tym samym zbuduj() (prezes, kierownik, lekarz z rozmów, ludzie z kroniki…) — nowa() omija ich imiona. */
+let budowane: OsobaKlubu[] | null = null;
 const rdzenNazw = (n: string) => n.replace(/ska$/, "ski").replace(/cka$/, "cki").replace(/dzka$/, "dzki").replace(/na$/, "ny");
 function nowa(s: StanGry, k: Klub, rola: RolaZycia, i: number, sz: SzczebelZycia, wl: string, woj: string | undefined, zm: Record<string, string>): OsobaKlubu {
   const id = zm[`${rola}:${i}`] ?? `${k.id}:zycie:${rola}:${i}`;
@@ -290,10 +292,12 @@ function nowa(s: StanGry, k: Klub, rola: RolaZycia, i: number, sz: SzczebelZycia
     // sesja 7 (24.12, ciągłość): osoba już zapisana w życiu klubu (s.zycieKlubu.osoby, ten sam id) zachowuje imię, o ile indeks
     // świata nie przypisuje go nikomu innemu — bez tego łańcuch omijania zależał od bieżącego indeksu i po zmianie świata ta sama
     // osoba (to samo DNA) dostawała inne imię (zapis 2.1.19, kariera zawodnika: wolontariusz w 48. dniu sezonu)
+    // sesja 7 (24.12, audyt): nowa osoba omija też imiona osób zbudowanych wcześniej w tym samym zbuduj() (rozmowy, kronika) —
+    // indeks świata zna je dopiero, gdy życie klubu jest zapisane w stanie (pierwsze zbudowanie po przejęciu klubu / starcie)
     const zyc = (s as { zycieKlubu?: StanZyciaKlubu }).zycieKlubu, byl = zyc?.klubId === k.id ? zyc.osoby?.find((x) => x.id === id) : undefined;
     const kBył = byl ? ind.get(`${byl.imie} ${byl.nazwisko}`) : undefined;
     if (byl && byl.imie && byl.nazwisko && (kBył === undefined || kBył === ja || kBył === `d:${byl.dna >>> 0}`)) o = { ...o, imie: byl.imie, nazwisko: byl.nazwisko };
-    else for (let p = 0; p < 16; p++) { const kto = ind.get(`${o.imie} ${o.nazwisko}`); if (kto === undefined || kto === ja) break; o = nowaOsoba(new Los("zycie-wolne", id, p), `${id}#w${p}`, { rokUr: s.sezon - wiek, plec, woj, miasto: k.miasto }); } }
+    else for (let p = 0; p < 16; p++) { const kto = ind.get(`${o.imie} ${o.nazwisko}`), wKlubie = budowane?.some((x) => x.id !== id && x.imie === o.imie && x.nazwisko === o.nazwisko); if ((kto === undefined || kto === ja) && !wKlubie) break; o = nowaOsoba(new Los("zycie-wolne", id, p), `${id}#w${p}`, { rokUr: s.sezon - wiek, plec, woj, miasto: k.miasto }); } }
   uzyteNazwiska?.add(rdzenNazw(o.nazwisko));
   o = { ...o, dna: haszDna(`swiat:${id}`) }; // DNA zawsze z trwałego klucza osoby
   const gm = sz === "gminny" || sz === "regionalny" || sz === "trzecia";
