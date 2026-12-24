@@ -7,6 +7,7 @@
 import type { StanGry } from "../types";
 import type { Dyscyplina, LigaFP } from "./typy";
 import { odczytFP } from "./stan";
+import { piatkaAuto } from "./asystentFP";
 import { wojKlubu } from "../regiony";
 import { GRUPY_I_LIGI, GRUPY_II_LIGI, normWoj, regionLigi } from "./piramida";
 
@@ -67,5 +68,5 @@ export function kadryLigiFP(s: StanGry, L: LigaFP): string[][] {
 
 /** Piątka meczowa drużyny (bramkarz + 4) i ławka — z kadry ligi. */
 export function skladMeczowyFP(s: StanGry, L: LigaFP, i: number): { piatka: string[]; lawka: string[] } {
-  const k = kadryLigiFP(s, L)[i] ?? []; return { piatka: k.slice(0, 5), lawka: k.slice(5) };
+  const k = kadryLigiFP(s, L)[i] ?? []; return piatkaAuto(s, k, L.dysc as Dyscyplina); // 2.1.20: asystent AUTO (asystentFP) — najlepsza piątka, gracz i AI tak samo
 }

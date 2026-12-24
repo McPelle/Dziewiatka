@@ -18,7 +18,7 @@ export function scenaMeczuFP(s: StanGry, L: LigaFP, kol: number, m: MeczFP, obie
   const pelne = ka.piatka.length === 5 && kb.piatka.length === 5;
   const sklady: [string[], string[]] = pelne ? [ka.piatka, kb.piatka] : [skladZastepczyFP(L, 0), skladZastepczyFP(L, 1)]; // bramkarz pierwszy
   const hala: HalaSceny = {
-    zrodlo: { klucz: `${L.key}|${kol}|${m.a}|${m.b}`, dyscyplina: L.dysc, dlugosc: L.dysc === "futsal" ? 40 : 36, sklady, ...(pelne ? { lawka: [ka.lawka, kb.lawka] as [string[], string[]] } : {}), minuta: (min) => minutaFP(s, L, kol, m, min, sklady) },
+    zrodlo: { klucz: `${L.key}|${kol}|${m.a}|${m.b}`, dyscyplina: L.dysc, dlugosc: L.dysc === "futsal" ? 40 : 36, sklady, ...(pelne ? { lawka: [ka.lawka, kb.lawka] as [string[], string[]] } : {}), minuta: (min) => minutaFP(s, L, kol, m, min, sklady, pelne ? [ka.lawka, kb.lawka] : undefined) },
     // komplet z nadrukami: sponsorzy i producent z umów drużyny (wspólny kod 11 × 11 — umowyKlubu + rozmiescUmowy); herb dokłada widok (Mecz3DFP)
     projekt: (sd) => ({ sponsorzy: reklamyStrojuFP(s, L, nazwy[sd]) as SponsorzyStroju }), // naszywki rozgrywek i herb dokłada widok (Mecz3DFP — moduły obrazów tylko w przeglądarce)
     nazwy, zawodnik: (id) => { const n = Number(id.split(":").pop()); return Number.isFinite(n) ? { numer: n + 1 } : undefined; }, // numery 1–5 (bramkarz „1” — UEFA Futsal CL art. 37.01)

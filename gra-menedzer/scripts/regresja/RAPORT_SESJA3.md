@@ -1127,3 +1127,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** Kadry drużyn FP w istniejących zapisach zmienią się od razu (liczone z puli, nie zapisane).
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## Asystent AUTO meczu hali i plaży: skład, zmiany hokejowe, lotny bramkarz — ta sama funkcja dla gracza i AI (2.1.20, KONTROLA 147)
+- **Zrobione:** asystentFP.ts (czyste funkcje), skladMeczowyFP przez piatkaAuto, minutaFP: lotny i naBoisku (gdy ławki), scenaMeczuFP podaje ławki. Test w sekcji 100; 66–69 ✓.
+- **Źródło:** FIFA Futsal Laws 2025/26 i Beach Soccer Laws 2024/25, Przepis 3 (zmiany bez limitu); skuteczność 5 na 4 — aiZawodnika3d/hala.ts.
+- **Model gry:** cykl rotacji 7 min (4 + 3), próg lotnego bramkarza.
+- **Ryzyka:** Scena 3D (ChatGPT/sesja 4) musi odczytać naBoisku i lotny z minuty, żeby je pokazać.
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule

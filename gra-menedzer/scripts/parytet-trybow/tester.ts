@@ -4365,6 +4365,16 @@ async function sekcja100HalaSesja3() {
         const L = FP.ligaFP(s, kod, s.sezon, woj); for (const k of SK.kadryLigiFP(s, L)) { n++; if (!k.length) puste++; if (!k.some((id: string) => s.zawodnicy[id]?.poz === "BR")) bezBR++; for (const id of k) c.set(id, (c.get(id) ?? 0) + 1); } }
       const dup = [...c.values()].filter((v) => v > 1).length;
       ok(dup === 0 && puste === 0 && bezBR === 0, `kadry lig futsalu (${n} drużyn, ${c.size} zawodników): duplikaty ${dup}, puste ${puste}, bez bramkarza ${bezBR} — jedna drużyna futsalu na zawodnika w sezonie (VII/104 art. 4)`); }
+    // 2.1.20 (asystent AUTO meczu FP, ta sama funkcja dla gracza i AI): najlepsza piątka, zmiany hokejowe blokami, lotny bramkarz w końcówce
+    { const AS = await import("../../src/engine/futsalPlaza/asystentFP"), SK = await import("../../src/engine/futsalPlaza/skladyFP"), MF = await import("../../src/engine/futsalPlaza/minutaFP"), LG = await import("../../src/engine/futsalPlaza/liga");
+      const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; const L = FP.ligaFP(s, "fEkstra", 2026, undefined); const sk = SK.skladMeczowyFP(s, L, 0);
+      const pole = sk.piatka.slice(1); const okP = s.zawodnicy[sk.piatka[0]]?.poz === "BR" && sk.lawka.filter((id: string) => s.zawodnicy[id]?.poz !== "BR").every((id: string) => pole.every((x: string) => FP.ocenaDyscypliny(s.zawodnicy[x], "futsal") >= FP.ocenaDyscypliny(s.zawodnicy[id], "futsal")));
+      const n2 = AS.naBoiskuAuto(s, sk.piatka, sk.lawka, 5), n1 = AS.naBoiskuAuto(s, sk.piatka, sk.lawka, 2);
+      const okR = n1.join() === sk.piatka.join() && n2[0] === sk.piatka[0] && n2.slice(1).every((id: string) => !pole.includes(id) || sk.lawka.filter((x: string) => s.zawodnicy[x]?.poz !== "BR").length < 4);
+      const okL = AS.lotnyAuto("futsal", 37, 2, 3) && AS.lotnyAuto("futsal", 36, 1, 3) && !AS.lotnyAuto("futsal", 30, 2, 3) && !AS.lotnyAuto("futsal", 38, 1, 4) && !AS.lotnyAuto("plaza", 34, 1, 2) && !AS.lotnyAuto("futsal", 38, 3, 3);
+      const [i, j] = L.terminarz[0][0]; const m = LG.symulujMecz(s, L, 0, i, j); const mi = MF.minutaFP(s, L, 0, m, 37, [sk.piatka, sk.piatka], [sk.lawka, sk.lawka]);
+      ok(okP && okR && okL && Array.isArray(mi.lotny) && mi.naBoisku?.length === 2 && /piatkaAuto\(s, k, L\.dysc/.test(czytaj("src/engine/futsalPlaza/skladyFP.ts")),
+        "asystent AUTO hali: bramkarz + 4 najlepszych z pola, zmiany hokejowe blokami (cykl 7 min), lotny bramkarz przy stracie 1–2 goli w ostatnich 5 min (futsal) — ta sama funkcja dla obu drużyn"); }
     // 2.1.20: komplety hali i plaży jako dane i ekonomia (FE art. 32.5, 32.1 b, 10.8; umowa sprzętowa wspólnym kodem sponsorów 11 × 11)
     { const KP = await import("../../src/engine/futsalPlaza/komplety"), SZ = await import("../../src/engine/generatorSponsorow/szczebel"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
       const E = FP.ligaFP(s, "fEkstra", 2026, undefined), Z = FP.ligaFP(s, "fZPN", 2026, "mazowieckie"), B = FP.ligaFP(s, "pEkstra", 2027, undefined);
