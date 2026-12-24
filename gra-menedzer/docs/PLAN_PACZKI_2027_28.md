@@ -285,3 +285,31 @@ sekcja 86 po scaleniu z urazami: rzecznik policji = prezes klubu gracza po prze�
     (https://podlaskizpn.org/wp-content/uploads/2026/07/Kalendarz-rozgrywek-seniorskich-runda-jesienna-2026-27.pdf), imiennej obsady
     PodZPN nie publikuje ani w kalendarzu, ani w regulaminie (…/Regulamin-Rozgrywek-26-27-zatwierdzony.pdf) — IV liga w grze (16) bez zmian.
     podlaskizpn.pl nie rozwiązuje się (DNS); oficjalna domena to podlaskizpn.org (200 przez curl; WebFetch trafia na stronę weryfikacji).
+
+## 17. Braki danych klubów (24.12.2026)
+
+Licznik `npx tsx scripts/dane-klubow/luki.ts` (150 klubów, poziomy 1–9, świat nowej gry):
+
+| luka | przed | po | ubyło |
+|---|---|---|---|
+| bez roku założenia | 1 | 1 | 0 |
+| bez pojemności | 14 | 14 | 0 |
+| bez adresu | 14 | 8 | 6 |
+
+Dopisane adresy (`src/data/regionalne-adresy.ts`, URL przy wpisie; tylko strona klubu / operatora obiektu / gminy):
+Hetman Zamość (OSiR Zamość), JKS 1909 Jarosław (MOSiR Jarosław), BKS Bochnia (MOSiR Bochnia — bez numeru, strona go nie podaje),
+Garbarnia Kraków (strona klubu), KS Chełmek (MOKSiR Chełmek), Kabel Kraków (ZIS Kraków). Michałowianka Michałowice + II —
+NIE wpisane (sesja 7, przegląd): strona gminy podaje siedzibę klubu (ul. Akacjowa), nie adres boiska — zostaje luka.
+
+Pozostałe luki (powód):
+* **Adres (8):** Michałowianka Michałowice i Michałowianka II (tylko siedziba klubu na stronie gminy), Beskid Andrychów (aksbeskid.pl — ekran weryfikacji antybot; andrychow.eu — SiteGuarding), MKS Trzebinia (brak strony
+  klubu, trzebinia.pl nie podaje adresu stadionu), JKS Zelków (osrzabierzow.pl — antybot; zabierzow.org.pl bez danych),
+  Novi Narama (iwanowice.pl — 403), Olimpia Czaple Wielkie (golcza.pl/index.php/sport — rok 1999 zgodny, adresu brak),
+  Wierzbowianka Wierzbno (koniusza.pl — brak danych o klubie).
+* **Pojemność:** Kabel Kraków (ZIS i kskabel.pl — brak liczby miejsc), Ekler Baranówka, JKS Zelków, Jastrzębiec Książ Wielki
+  (ksiazwielki.eu — brak), Juvenia Prandocin (slomniki.pl — brak), Kosynierzy Łuczyce, Partyzant Dojazdów, Zawisza Sulechów,
+  Lesisko Kraków, Milenium Radziemice (radziemice.pl — 503), Novi Narama, Olimpia Czaple Wielkie, Sparta Skrzeszowice,
+  Trątnowianka Trątnowice — wiejskie boiska, żadna oficjalna strona nie podaje liczby miejsc; malopolskizpn.pl — 403.
+* **Rok:** Zawisza Sulechów — brak oficjalnego źródła (wyniki wyszukiwania dotyczą innego klubu, z Sulechowa w lubuskim).
+* **Do sprawdzenia (rozbieżności z oficjalnymi stronami, wartości w grze NIE zmienione):** JKS 1909 Jarosław 2074 w grze vs MOSiR
+  650 + 724 = 1374; Hetman Zamość 1760 vs OSiR 1749; BKS Bochnia 2000 vs MOSiR „w sumie ok. 400”.
