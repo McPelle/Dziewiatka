@@ -45,3 +45,4 @@ Nowa kariera startuje szybciej i bez długiego zacięcia ekranu na słabszych te
 „Kontynuuj karierę” szybciej otwiera zapisaną grę na słabszych telefonach.
 Opis urazu (np. „bez kontaktu”) nie zależy już od tego, czy grę zapisano i wczytano w trakcie okresu przygotowawczego.
 Wejście w „Mój klub” mniej zacina ekran na słabszych telefonach.
+Czerwone przyciski potwierdzenia (np. „Obniż”) i wybrana opcja „Auto” w ustawieniach grafiki mają czytelniejszy napis.
