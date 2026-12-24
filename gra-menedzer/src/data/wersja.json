@@ -1,5 +1,5 @@
 {
-  "numer": "2.1.19",
+  "numer": "2.1.20",
   "data": "24.12.2026",
   "wydana": true,
   "coNowego": [
@@ -12,6 +12,19 @@
     "Komentarz i rozmowy: bez powtarzania tych samych zdań w meczu i w sezonie, poprawiona odmiana nazw klubów."
   ],
   "historia": [
+    {
+      "numer": "2.1.20",
+      "data": "24.12.2026",
+      "coNowego": [
+        "Szybszy start i wczytanie: gra startuje z mniejszej paczki, a zapis wczytuje się nawet 2 razy szybciej, także na słabszych telefonach.",
+        "Zapis gry pewniejszy: po wczytaniu gra toczy się tak samo jak bez przerwy (trening, budżety klubów, ustawienia drużyn komputera, zużycie sprzętu); starsze zapisy dalej działają.",
+        "Hala i plaża: prawdziwe hale Futsal Ekstraklasy, Puchar Polski w futsalu wg regulaminu 2026/27, juniorzy futsalu w akademiach, kariera zawodnika w hali i na plaży przez kolejne sezony.",
+        "Hala i plaża jak 11 na 11: finanse sekcji, zarząd z celem sezonu, trening, rynek i przejścia zawodników wg przepisów PZPN, stroje bramkarza wg przepisów, licencja hali.",
+        "Finanse: spłata pożyczki właściciela przez gracza, podatek od nieruchomości za własny stadion.",
+        "Czytelność na telefonie: rozmiar tekstu z ustawień telefonu i suwak, lepsze zawijanie tytułów na małych ekranach, mapa meczu w barwach koszulek z wersją dla daltonistów.",
+        "Komentarz i rozmowy: bez powtarzania tych samych zdań w meczu i w sezonie, poprawiona odmiana nazw klubów."
+      ]
+    },
     {
       "numer": "2.1.19",
       "data": "24.12.2026",
