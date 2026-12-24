@@ -1,0 +1,22 @@
+[
+ {
+  "probki": 0,
+  "faktycznie": 0,
+  "szczebel": "średnia",
+  "gestosc": 1.6,
+  "klatek": 600,
+  "medianaMs": 850,
+  "p95Ms": 1133.3,
+  "msRysowaniaCPU": 7.68
+ },
+ {
+  "probki": 4,
+  "faktycznie": 4,
+  "szczebel": "średnia",
+  "gestosc": 1.6,
+  "klatek": 600,
+  "medianaMs": 900,
+  "p95Ms": 1066.6,
+  "msRysowaniaCPU": 8.91
+ }
+]

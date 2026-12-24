@@ -89,8 +89,11 @@ import { tanaMurawa, ustawMurawe, wariantKoszenia } from "../three/zasoby/murawa
 import { widokMurawy } from "../../engine/murawa";
 
 /** Narzędzia (zrzuty, laboratorium wizualne): sama piłka bez gry (fizyka rdzenia) i stała kamera. */
+/** próbki MSAA celu kompozytora przy gęstości pikseli < 2,5 (pomiar na profilu „slaby”: zrzuty.mjs --msaa) */
+const PROBKI_MSAA = 4;
 export interface NarzedziaSceny { /** liczba podpiętych siatek-tkanin */ siatki?: number; /** pora sceny (diagnostyka) */ pora?: string; /** trwa powtórka: ujęcie */ powtorka?: string | null;
   /** pomiar (testy): gdy tablica — każda klatka dopisuje [nr klatki bufora, x, y, z piłki w obrazie, 1 = powtórka, 2 = dobieg do siatki (poza nagraniem), |przesunięcie osłony|] */ diagPilki?: [number, number, number, number, number, number][];
+  /** MSAA celu kompozytora: wymuszona liczba próbek (pomiar), bieżąca (−1: bez kompozytora, antialias płótna) */ msaa?: number; probkiMsaa?: number;
   /** pomiar: bajty bufora powtórki */ buforPowtorkiB?: number; /** pomiar: piłka w obrazie z klatki bufora `n` (jak w powtórce) */ obrazBufora?: (n: number) => number[] | null; /** postęp ujęcia powtórki / planszy 0..1 */ powtorkaU?: number; /** pomiar: piłka w obrazie powtórki (x, y, z), x bramki, klatka dobiegu (−1 — nagranie) */ powtorkaPilka?: number[];
   /** pomiar rozkładu kosztu klatki: składnik sceny wł./wył. (murawa, postacie, trybuny z kibicami, cienie) albo prosta murawa zastępcza */
   skladnik?: (nazwa: "murawa" | "postacie" | "trybuny" | "cienie" | "murawaProsta", wl: boolean) => number;
@@ -119,6 +122,7 @@ export interface OpcjeMeczuGranego {
   pogoda?: "slonce" | "deszcz" | "snieg" | "mgla"; widzowie?: number;
   /** wymuszony profil (test, ustawienia) */ profil?: NazwaProfilu;
   /** narzędzia (pomiar obciążenia szczebla): regulator jakości nie zmienia szczebla */ regulatorStaly?: boolean;
+  /** narzędzia: szczebel jakości na starcie (0 minimalna … 4 „4K”) zamiast startowego profilu — pomiar MSAA na „slaby” przy „średniej” */ szczebel?: number;
   /** tempo gry (1 = czas rzeczywisty w trybie skrótu) */ tempo?: number;
   /** futsal / plaża: profil dyscypliny sesji 3 (profilDyscypliny3d) — ten sam pipeline, wymiary, obiekt, kamera i podłoże z profilu */
   dyscyplina?: import("./dyscyplinaSceny").ProfilSceny;
@@ -225,7 +229,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       // GPU z WEBGL_debug_renderer_info (rozpoznanie najsłabszych Androidów: Mali-G52 itd.) — tymczasowy kontekst, od razu zwalniany
       const gpu = (() => { try { const c = document.createElement("canvas").getContext("webgl"); const e = c?.getExtension("WEBGL_debug_renderer_info"); const s = e && c ? String(c.getParameter(e.UNMASKED_RENDERER_WEBGL)) : undefined; c?.getExtension("WEBGL_lose_context")?.loseContext(); return s; } catch { return undefined; } })();
       const prof = PROFILE[o.profil ?? wykryjProfil({ ua: navigator.userAgent, szer: innerWidth, wys: innerHeight, dpr: devicePixelRatio, rdzenie: navigator.hardwareConcurrency, pamiecGB: (navigator as { deviceMemory?: number }).deviceMemory, gpu })];
-      const reg = new RegulatorJakosci(prof);
+      const reg = new RegulatorJakosci(prof); if (o.szczebel !== undefined) reg.st.szczebel = Math.max(0, Math.min(4, o.szczebel)); // narzędzia: szczebel na sztywno
       // Safari na iPhonie: główna ścieżka WebGL2 (decyzja: gracz gra w przeglądarce/PWA); WebGPU tam, gdzie stabilne (Chrome)
       const ios = /iPhone|iPad/.test(navigator.userAgent);
       try { void (navigator as Navigator & { storage?: { persist?: () => Promise<boolean> } }).storage?.persist?.(); } catch { /* bez trwałej pamięci */ }
@@ -471,7 +475,16 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         // (czarny „dach” bramki — kanciasty kształt, D5). Wróci jako SSGI/AO z pominięciem materiałów przezroczystych (warstwa TOP).
       }
       let ekspBaza = u.renderer.toneMappingExposure, bliskosc = 0; narz.zblizenie = ZBLIZENIE; const blaskBaza: [number, number] = blask ? [blask.threshold, blask.strength] : [0, 0];
-      const rysuj = () => { if (composer) { composer.setPixelRatio(u!.renderer.getPixelRatio()); composer.setSize(W(), H()); composer.render(); } else u!.render(scena, kamera); };
+      // MSAA celu kompozytora (kontury postaci i linii): antialias płótna nie działa, gdy scena idzie przez EffectComposer, więc przy
+      // gęstości pikseli < 2,5 (dpr × skala po przycięciu do pikseleMax: telefony na „średniej”, iPhone SE/XR, DPR 1) cel ma próbki
+      // MSAA (WebGL2 — three r170 nie ma WebGL1); przy ≥ 2,5 (iPhone 17 Pro Max ×3) gęstość wygładza sama — bez kosztu.
+      // Zmiana gęstości przez regulator: nowa liczba próbek, cel odtwarzany przy następnym rysowaniu. Pomiar: zrzuty.mjs --msaa.
+      // cel kompozytora to HalfFloat: wielopróbkowy bufor RGBA16F wymaga EXT_color_buffer_(half_)float — bez niego bez MSAA (czarny kadr)
+      const msaaMozliwe = (() => { try { const e = u.renderer.extensions; return e.has("EXT_color_buffer_float") || e.has("EXT_color_buffer_half_float"); } catch { return false; } })();
+      const probkiMsaa = (r: number) => (!msaaMozliwe ? 0 : narz.msaa ?? (r < 2.5 ? PROBKI_MSAA : 0));
+      const rysuj = () => { if (composer) { const r = u!.renderer.getPixelRatio(), n = probkiMsaa(r);
+          for (const rt of [composer.renderTarget1, composer.renderTarget2]) if (rt.samples !== n) { rt.samples = n; rt.dispose(); }
+          narz.probkiMsaa = n; composer.setPixelRatio(r); composer.setSize(W(), H()); composer.render(); } else { narz.probkiMsaa = -1; u!.render(scena, kamera); } };
       // —— pętla ——
       const flip = () => (m.polowa === 2 || m.polowa === 4 ? -1 : 1); // zmiana stron w 2. połowie (układ wyświetlania)
       let wynik: [number, number] = [m.gd, m.gg], napis: string | null = null, napisT = 0, hudT = 0, ost = performance.now(), acc = 0, ostZd = od.zdarzenia.length, koniec = false;

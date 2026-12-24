@@ -95,6 +95,45 @@ if (process.argv.includes("--wydajnosc")) {
   fs.writeFileSync(path.join(WYJ, `${ETAP}_wydajnosc.json`), JSON.stringify(wyniki, null, 1));
   await b.close(); srv.close(); process.exit(0);
 }
+// --msaa: MSAA celu kompozytora (MeczGrany3D, PROBKI_MSAA przy gęstości < 2,5). Pomiar czasu klatki na profilu „slaby” na
+// szczeblu „średnia” (kompozytor; stały regulator i krok, ten sam scenariusz z ziarna 42): mediana i p95 odstępów rAF z MSAA_KLATKI
+// (600) klatek dla próbek z MSAA_WARIANTY (domyślnie 0,4), każdy wariant w świeżej stronie. Potem zrzuty konturów przed/po na tej
+// samej klatce (czas zatrzymany): DPR 1 (profil komputer) i DPR ~1,7 (iPhone SE/XR na „średniej”: 667×375 × 2 × skala 0,85).
+if (process.argv.includes("--msaa")) {
+  const UA_AND = "Mozilla/5.0 (Linux; Android 13; SM-A135F) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36";
+  const wyj = path.join(WYJ, "msaa"); fs.mkdirSync(wyj, { recursive: true }); const tab = [];
+  if (!process.env.TYLKO_ZRZUTY) for (const n of (process.env.MSAA_WARIANTY || "0,4").split(",").map(Number)) {
+    const { p, c } = await strona("tempo=1&staly=1&profil=slaby&szczebel=2&widzowie=" + (process.env.WIDZOWIE || "8000"), UA_AND, { width: 800, height: 360 }, 2);
+    await p.evaluate((n) => { window.__rdzen.narz.msaa = n; window.__klatka = 1 / 60; }, n); await p.waitForTimeout(8000);
+    const kl = await p.evaluate((ile) => new Promise((ok) => { const t = []; let o = performance.now(); const f = (x) => { t.push(x - o); o = x; if (t.length < ile) requestAnimationFrame(f); else ok(t); }; requestAnimationFrame(f); }), +(process.env.MSAA_KLATKI || 600));
+    const w = await p.evaluate(() => ({ ...window.__rdzen.narz.pomiar, probki: window.__rdzen.narz.probkiMsaa, ratio: (document.querySelector("canvas")?.width ?? 0) / (document.querySelector("canvas")?.clientWidth || 1) }));
+    kl.sort((a, b) => a - b); const med = kl[kl.length >> 1], p95 = kl[Math.floor(kl.length * 0.95)];
+    tab.push({ probki: n, faktycznie: w.probki, szczebel: w.szczebel, gestosc: +w.ratio.toFixed(2), klatek: kl.length, medianaMs: +med.toFixed(1), p95Ms: +p95.toFixed(1), msRysowaniaCPU: +w.msRysowania.toFixed(2) });
+    console.log("  ", JSON.stringify(tab[tab.length - 1])); await c.close();
+  }
+  if (tab.length > 1) { const b0 = tab[0]; for (const t of tab.slice(1)) console.log(`  próbki ${t.probki}: mediana ${b0.medianaMs} → ${t.medianaMs} ms (${(100 * (t.medianaMs / b0.medianaMs - 1)).toFixed(1)}%), p95 ${b0.p95Ms} → ${t.p95Ms} ms (${(100 * (t.p95Ms / b0.p95Ms - 1)).toFixed(1)}%)`);
+    fs.writeFileSync(path.join(wyj, "pomiar.json"), JSON.stringify(tab, null, 1)); }
+  // zrzuty konturów: ta sama klatka bez MSAA (0) i z MSAA (auto), wycinek powiększony ×3 bez wygładzania
+  const UA_SE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
+  for (const [nazwa, hash, ua, vp, dpr] of [["dpr1", "tempo=1&staly=1&profil=komputer&szczebel=2&widzowie=8000", UA17, { width: 800, height: 367 }, 1], ["dpr1_7_iphoneSE", "tempo=1&staly=1&profil=iphoneSlaby&szczebel=2&widzowie=8000", UA_SE, { width: 667, height: 375 }, 2]]) {
+    if (process.env.TYLKO_POMIAR) break;
+    const { p, c } = await strona(hash, ua, vp, dpr); await p.evaluate(() => { window.__klatka = 1 / 60; }); await p.waitForTimeout(9000); await p.evaluate(() => { window.__klatka = 0; });
+    const kadry = [];
+    for (const n of [0, undefined]) { await p.evaluate((n) => { window.__rdzen.narz.msaa = n ?? undefined; }, n); await p.waitForTimeout(1500);
+      const st = await p.evaluate(() => ({ probki: window.__rdzen.narz.probkiMsaa, ratio: +((document.querySelector("canvas")?.width ?? 0) / (document.querySelector("canvas")?.clientWidth || 1)).toFixed(2) }));
+      // wycinek wokół piłki (rzut na ekran z kamery sceny)
+      const pk = await p.evaluate(() => { const r = window.__rdzen, b = r.o.pilka.p, fl = (window.__mecz?.m?.polowa ?? 1) % 2 === 0 ? -1 : 1, V = r.kamera.position.constructor;
+        const v = new V(b[0] * fl, b[1], b[2] * fl).project(r.kamera); return [((v.x + 1) / 2) * innerWidth, ((1 - v.y) / 2) * innerHeight]; });
+      const cw = Math.round(vp.width * 0.34), ch = Math.round(vp.height * 0.36), x = Math.max(0, Math.min(vp.width - cw, Math.round(pk[0] - cw / 2))), y = Math.max(0, Math.min(vp.height - ch, Math.round(pk[1] - ch / 2)));
+      const pelny = (await p.screenshot({ type: "jpeg", quality: 85 })).toString("base64"), wyc = (await p.screenshot({ type: "png", clip: { x, y, width: cw, height: ch } })).toString("base64");
+      kadry.push({ n: st.probki, ratio: st.ratio, pelny, wyc }); console.log(`  ${nazwa}: próbki ${st.probki}, gęstość ${st.ratio}`); }
+    const ark = await c.newPage(); await ark.setViewportSize({ width: 1400, height: 400 });
+    await ark.setContent(`<body style="margin:0;background:#000;color:#fff;font:13px sans-serif;display:grid;grid-template-columns:1fr 1fr;gap:3px">${kadry.map((k) => `<div style="position:relative"><img style="width:100%;display:block;image-rendering:pixelated" src="data:image/png;base64,${k.wyc}"><span style="position:absolute;left:4px;top:3px;background:#000a;padding:1px 5px">${nazwa} · gęstość ${k.ratio} · ${k.n > 0 ? "MSAA " + k.n : k.n === 0 ? "bez MSAA (przed)" : "antialias płótna"} · wycinek ×3</span></div>`).join("")}</body>`);
+    const f = path.join(wyj, `kontury_${nazwa}.jpg`); await ark.screenshot({ path: f, type: "jpeg", quality: 80, fullPage: true }); console.log("arkusz", path.relative(GRA, f), (fs.statSync(f).size / 1024).toFixed(0) + " kB");
+    fs.writeFileSync(path.join(wyj, `kadr_${nazwa}_po.jpg`), Buffer.from(kadry[1].pelny, "base64")); await c.close();
+  }
+  await b.close(); srv.close(); if (bledy.length) console.log("BŁĘDY strony:", [...new Set(bledy)].slice(0, 10)); process.exit(0);
+}
 // --zgodnosc-pilki: naturalna gra (bez wstrzykiwania), piłka w obrazie na żywo vs ta sama klatka z bufora powtórki (narz.obrazBufora —
 // ta sama funkcja co odtwarzanie), aż w buforze będzie ≥ 30 klatek z przesunięciem osłony > 2 cm (prowadzenie przy rywalu)
 if (process.argv.includes("--zgodnosc-pilki")) {
