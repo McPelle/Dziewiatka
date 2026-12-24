@@ -676,6 +676,9 @@ export class Odgrywacz {
 
   /** Rodzaj bieżącego stałego fragmentu (scena: napis „RZUT Z 10 M” przy „dfksaf” w futsalu) — tylko odczyt. */
   get rodzajSfgTeraz(): string | null { return this.sfgAkt?.rodzaj ?? null; }
+  /** Przedmecz (sesja 3 — losowanie stron, jak stara scena): piłka rdzenia odłożona w (x, z) [m, układ rdzenia], leży, bez
+   *  właściciela, bez zdarzeń i bez losowania. Tylko przed pierwszym gwizdkiem — mecz i tak startuje od ustawienia do wznowienia. */
+  odlozPilke(x: number, z: number): void { this.pilka = nowaPilka(x, z); this.przy = null; }
   /** Rodzaj stałego fragmentu do migawki: futsal od 6. faulu akumulowanego drużyny faulującej → „dfksaf” (bez muru). */
   private rodzajSfg(typ: string, wyk: Strona | undefined): string {
     const fa = this.wejscie?.fauleAkum;
