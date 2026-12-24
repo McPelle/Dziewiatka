@@ -61,6 +61,12 @@ export const REMIS_FUTSAL = 0.24;
 /** 2.1.20: żółte kartki w futsalu — norma 1,63 na mecz (391 w 240 sprawozdaniach FE 2025/26); drużyna słabsza fauluje częściej (MODEL rozkładu). */
 export const ZOLTE_FUTSAL = 1.63;
 export const CZERWONA_FP = { szansa: 0.06, minuty: 2, dlugosc: { futsal: 40, plaza: 36 } as Record<string, number>, przewaga: 2.5 };
+/** 2.1.20 (audyt kartek wg przepisów FIFA): kolory kartek w obu dyscyplinach — tylko żółta (napomnienie) i czerwona (wykluczenie).
+ *  Futsal Laws of the Game 2025/26, Przepis 12.3 i Beach Soccer Laws of the Game 2024/25, Przepis 12.3: „The yellow card communicates
+ *  a caution and the red card communicates a sending-off”. Niebieskiej kartki w żadnym z tych przepisów nie ma (w tekście plażowym słowo
+ *  „blue” pada tylko przy kolorze taśmy linii boiska, Przepis 1.2). Osłabienie po czerwonej: 2 minuty gry albo do gola rywala w przewadze —
+ *  w obu dyscyplinach (futsal — Przepis 3.8, plaża — Przepis 3.8). */
+export const KARTKI_FP = { kolory: ["żółta", "czerwona"] as const, oslabienieMin: 2, golKonczyOslabienie: { futsal: true, plaza: true } as Record<string, boolean> };
 
 /** Futsal (2.1.17, model): faule drużyny na połowę, limit bez kary (5 — od 6. rzut z 10 m, przepisy FIFA), skuteczność rzutu z 10 m, przekroczenia 4 sekund na mecz i szansa gola z rzutu pośredniego. */
 export const FAULE_FP = { srednioNaPolowe: 3.2, limitBezKary: 5, skutecznosc10m: 0.5, czterySekundy: 0.3, golZPosredniego: 0.08 };
@@ -85,7 +91,7 @@ export function symulujMecz(s: StanGry, L: LigaFP, kol: number, a: number, b: nu
   const sr = L.dysc === "futsal" ? 3 : 4; const sa = L.druzyny[a].sila + bonusA + 3, sb = L.druzyny[b].sila + bonusB;
   const poisson = (lam: number) => { let k = 0, p = 1; const e = Math.exp(-lam); do { k++; p *= r.f(); } while (p > e); return k - 1; };
   let ga = poisson(sr * Math.exp((sa - sb) / 45)), gb = poisson(sr * Math.exp((sb - sa) / 45));
-  // 2.1.16: czerwona kartka = 2 minuty gry w osłabieniu (przepisy FIFA: futsal — do 2 min albo do straconego gola; plaża — zastępca po 2 min).
+  // 2.1.16: czerwona kartka = 2 minuty gry w osłabieniu (przepisy FIFA: futsal i plaża — do 2 min albo do straconego gola, Przepis 3.8).
   // Osobny los, żeby podstawowe wyniki zostały takie same; skutek: szansa rywala na dodatkowego gola w przewadze (model).
   const rc = losFP(s, "czerwona", L.key, kol, a, b); const czerw: [number, number] = [0, 0];
   const maCz = [0, 1].map(() => rc.szansa(CZERWONA_SZANSA[L.dysc] ?? CZERWONA_FP.szansa)); // te same losowania co przed P129 (kolejność bez zmian)
@@ -94,10 +100,16 @@ export function symulujMecz(s: StanGry, L: LigaFP, kol: number, a: number, b: nu
   let wspolne = 0;
   if (L.dysc === "futsal" && maCz[0] && maCz[1]) { const rm = losFP(s, "czerwonaMin", L.key, kol, a, b); const d = CZERWONA_FP.dlugosc.futsal - CZERWONA_FP.minuty;
     const t0 = rm.f() * d, t1 = rm.f() * d; wspolne = Math.max(0, CZERWONA_FP.minuty - Math.abs(t0 - t1)); }
+  // 2.1.20 (plaża, Beach Soccer Laws 2024/25, Przepis 3.8): ta sama zasada — „If both teams are playing with three or four players and a goal
+  // is scored, neither team is increased”. Osobny los „czerwonaMinPlaza” (tylko przy dwóch czerwonych na plaży) — inne losowania bez zmian.
+  if (L.dysc === "plaza" && maCz[0] && maCz[1]) { const rm = losFP(s, "czerwonaMinPlaza", L.key, kol, a, b); const d = CZERWONA_FP.dlugosc.plaza - CZERWONA_FP.minuty;
+    const t0 = rm.f() * d, t1 = rm.f() * d; wspolne = Math.max(0, CZERWONA_FP.minuty - Math.abs(t0 - t1)); }
   for (const [i, sil, ps] of [[0, sb, sa], [1, sa, sb]] as const) {
     if (!maCz[i]) continue; czerw[i]++;
     const lamPP = sr * (CZERWONA_FP.minuty - wspolne) / CZERWONA_FP.dlugosc[L.dysc] * CZERWONA_FP.przewaga * Math.exp((sil - ps) / 45);
-    let ex = poisson(lamPP); if (L.dysc === "futsal") ex = Math.min(1, ex); // futsal: stracony gol kończy osłabienie
+    // stracony gol kończy osłabienie: futsal (Futsal Laws 2025/26, Przepis 3.8) i — od 2.1.20 — plaża (Beach Soccer Laws 2024/25, Przepis 3.8:
+    // „unless a goal is scored before the two minutes have elapsed”); losowanie bez zmian, zmienia się tylko górny limit goli w przewadze
+    let ex = poisson(lamPP); if (KARTKI_FP.golKonczyOslabienie[L.dysc]) ex = Math.min(1, ex);
     if (i === 0) gb += ex; else ga += ex;
   }
   // 2.1.17 (futsal, przepisy FIFA): faule akumulowane — od 6. faulu drużyny w połowie rywal wykonuje rzut z drugiego punktu karnego (10 m);
