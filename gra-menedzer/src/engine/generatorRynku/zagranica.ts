@@ -97,7 +97,8 @@ export function kwotaZagraniczna(s: StanGry, z: Zawodnik, k: Kierunek, r: Rng): 
   const mn = k.realny ? 1.05 + r.f() * 0.35 : 0.75 + r.f() * 0.4;
   // 2.1.21 (MODEL, GT 2025/26: transfery Ekstraklasy 301 mln zł — głównie sprzedaże za granicę): rynek zagraniczny płaci
   // ponad krajowy cennik (stawki.SKALA_GT_ZAGRANICA); stary zapis — od kolejnego sezonu (flaga skali GT)
-  const gt = s.skalaGT ? SKALA_GT_ZAGRANICA : 1;
+  // tylko sprzedawca z Ekstraklasy: w I lidze GT podaje 19,3 mln zł wszystkich transferów ligi na sezon — bez skali
+  const gt = s.skalaGT && z.klubId && s.kluby[z.klubId]?.poziom === 1 ? SKALA_GT_ZAGRANICA : 1;
   return Math.round(baza * mn * gt / 10_000) * 10_000;
 }
 

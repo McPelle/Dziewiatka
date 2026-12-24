@@ -110,7 +110,8 @@ export const SKALA_GT_PENSJE = [2.3, 2.9];
 /** MODEL (GT 2025/26): mnożnik kosztów pozapłacowych planu i kasy startowej szczebla (indeks poziom − 1; poza tabelą 1). */
 export const SKALA_GT_KOSZTY = [1.4, 1.15];
 /** MODEL (GT 2025/26: transfery Ekstraklasy 301 mln zł, w większości sprzedaże za granicę; gra przed 2.1.21 ~30 mln zł
- *  za ~20 wyjazdów, czyli ~1,5 mln zł średnio): kwota sprzedaży za granicę × 4 względem krajowej wyceny kontraktu. */
+ *  za ~20 wyjazdów, czyli ~1,5 mln zł średnio): kwota sprzedaży za granicę × 4 względem krajowej wyceny kontraktu — tylko sprzedawca
+ *  z Ekstraklasy (I liga: 19,3 mln zł wszystkich transferów ligi, bez skali). */
 export const SKALA_GT_ZAGRANICA = 4;
 /** Mnożnik skali GT dla gry `s` (1 — stary zapis przed przełomem sezonu albo szczebel bez skali). */
 export function skalaGT(s: { skalaGT?: number } | undefined, poziom: number, co: "pensje" | "koszty"): number {
