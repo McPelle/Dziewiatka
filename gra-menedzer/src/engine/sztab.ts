@@ -107,12 +107,20 @@ export function obsadzSztabKlubu(s: StanGry, klub: Klub): void {
   }
   // Klub przystępuje do sezonu z przyznaną licencją — sztab startowy spełnia kryteria personalne swojego szczebla
   // (Podręcznik Licencyjny PZPN): brakująca rola jest obsadzana, a za niskie kwalifikacje podnoszone do minimum.
-  for (const w of wymogiLicencyjne(klub.poziom)) {
+  klub.sztab = sz;
+  dopelnijWymogiAI(s, klub);
+}
+/** Klub AI spełnia kryteria personalne swojego szczebla (licencja przyznana): brakująca rola obsadzana, za niskie kwalifikacje
+ *  podnoszone do minimum (start klubu; 2.1.20 [sztab] także na przełomie sezonu — następcy po rotacji, awans do wyższej ligi). */
+function dopelnijWymogiAI(s: StanGry, klub: Klub): void {
+  const wym = wymogiLicencyjne(klub.poziom); if (!wym.length) return;
+  const sz = (klub.sztab ??= {});
+  for (const w of wym) {
     const p = sz[w.rola] ?? (sz[w.rola] = nowyPracownik(s, w.rola, klub.poziom, { poziom: w.minPoziom }));
     if (p.poziom < w.minPoziom) { p.poziom = w.minPoziom; p.pensja = pensjaSztabu(p.poziom, klub.poziom); }
   }
-  klub.sztab = sz;
 }
+const minimumRoli = (klub: Klub, rola: RolaSztabu) => wymogiLicencyjne(klub.poziom).find((w) => w.rola === rola)?.minPoziom;
 
 /** Poziom specjalisty w danej roli (0 = wakat). Tylko klub gracza. */
 export function poziomSztabu(s: StanGry, rola: RolaSztabu): number {
@@ -240,7 +248,7 @@ export function sztabNowySezon(s: StanGry): void {
       if (klub.id === s.mojKlub && !s.karieraZawodnika && !s.kadrySam && (wygasl || emerytura)) {
         // 2.1.20 [sztab]: gracz nie prowadzi kadr sam — dyrektor sportowy stosuje regułę klubów AI (niżej): przedłużenie albo rotacja
         const nowy = emerytura || szansa(0.3);
-        if (nowy) { if (!emerytura) oddajNaRynek(s, p, false); sz[rola] = nowyPracownik(s, rola, klub.poziom); }
+        if (nowy) { if (!emerytura) oddajNaRynek(s, p, false); const min = minimumRoli(klub, rola); sz[rola] = nowyPracownik(s, rola, klub.poziom, min ? { poziom: Math.max(min, Math.min(5, p.poziom)) } : {}); }
         else { p.kontraktDo = koniecUmowy(s, dlugoscKontraktu(klub.poziom)); p.kontraktTyp = kontraktTyp(klub.poziom); }
         wiad(s, nowy
           ? `🗂 Dyrektor sportowy: ${imieINazwisko(p)} (${NAZWA_ROLI[rola]}) ${emerytura ? "kończy karierę" : "odchodzi po wygaśnięciu umowy"} — następca: ${imieINazwisko(sz[rola]!)}. (Kadry możesz prowadzić sam: Sztab.)`
@@ -272,11 +280,18 @@ export function sztabNowySezon(s: StanGry): void {
   if (mk && !s.karieraZawodnika && !s.kadrySam) {
     mk.sztab ??= {}; const nowi: string[] = [];
     const wym = new Map(wymogiLicencyjne(mk.poziom).map((w) => [w.rola, w.minPoziom]));
-    for (const rola of roleDlaPoziomu(mk.poziom)) if (!mk.sztab[rola]) {
-      const p = nowyPracownik(s, rola, mk.poziom, wym.has(rola) ? { poziom: wym.get(rola) } : {}); mk.sztab[rola] = p; nowi.push(`${NAZWA_ROLI[rola]}: ${imieINazwisko(p)}`);
+    for (const rola of roleDlaPoziomu(mk.poziom)) {
+      const ob = mk.sztab[rola], min = wym.get(rola) ?? 0;
+      if (ob && ob.poziom >= min) continue;
+      if (ob) oddajNaRynek(s, ob, true); // za niskie kwalifikacje wobec wymogu (np. po awansie) — rozwiązanie umowy z odprawą
+      const p = nowyPracownik(s, rola, mk.poziom, min ? { poziom: min } : {}); mk.sztab[rola] = p;
+      nowi.push(`${NAZWA_ROLI[rola]}: ${imieINazwisko(p)}${ob ? ` (za ${imieINazwisko(ob)} — kwalifikacje poniżej wymogu licencyjnego)` : ""}`);
     }
     if (nowi.length) wiad(s, `🗂 Dyrektor sportowy obsadził wakaty sztabu: ${nowi.join(", ")}. (Kadry możesz prowadzić sam: Sztab.)`);
   }
+  // 2.1.20 [sztab]: kluby AI przystępują do sezonu z licencją — po rotacji i awansach kryteria personalne szczebla spełnione
+  // (audyt licencjeSztabu.ts W9: następcy w Ekstraklasie poniżej UEFA A, beniaminkowie bez wymaganych ról)
+  for (const klub of Object.values(s.kluby)) if ((klub.id !== s.mojKlub || s.karieraZawodnika) && !klub.pozaLiga && !klub.pozaPiramida && !klub.wycofany) dopelnijWymogiAI(s, klub);
   odswiezRynekSztabu(s); // kara licencyjna za braki w sztabie sprawdzana dopiero w trakcie sezonu (czas na zatrudnienie)
 }
 
