@@ -4,7 +4,7 @@
 // tekstury w pamięci podręcznej (klucz: piłka × zima × rozmiar) — kilka meczów pod rząd nie liczy wzoru ponownie.
 import * as THREE from "three";
 import { anizotropia4k, zarejestrujTeksture, zrodlo4k } from "../jakosc4k/tekstury3d"; // 2.1.18: fundament 4K
-import { indeksWzoru, kierunekUV } from "../../engine/pilkaRozgrywek/wzory";
+import { indeksyTekstury } from "../../engine/pilkaRozgrywek/wzory";
 import { barwyNaMecz, type PilkaMeczu } from "../../engine/pilkaRozgrywek";
 import { uriLogo } from "../logoSponsora";
 
@@ -21,10 +21,8 @@ export function rysujPilke(c: HTMLCanvasElement, p: PilkaMeczu, zima: boolean, s
   const b = barwyNaMecz(p, zima);
   const kol = [b.baza, b.p1, b.p2, b.p3, b.linia].map(hex);
   const img = x.createImageData(w, h); const D = img.data;
-  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
-    const k = kol[indeksWzoru(p.wzor, kierunekUV((i + 0.5) / w, (j + 0.5) / h))]; const o = (j * w + i) * 4;
-    D[o] = k[0]; D[o + 1] = k[1]; D[o + 2] = k[2]; D[o + 3] = 255;
-  }
+  const ix = indeksyTekstury(p.wzor, w, h); // 2.1.24: ten sam wzór co indeksWzoru(kierunekUV) piksel po pikselu, bez trygonometrii na piksel
+  for (let q = 0; q < w * h; q++) { const k = kol[ix[q]], o = q * 4; D[o] = k[0]; D[o + 1] = k[1]; D[o + 2] = k[2]; D[o + 3] = 255; }
   x.putImageData(img, 0, 0);
   // napisy przy równiku (najmniejsze zniekształcenie): model po obu stronach znaku, napis rozgrywek (np. „100”) na boku
   const s = h / 128;
