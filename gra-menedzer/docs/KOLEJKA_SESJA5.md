@@ -19,6 +19,11 @@ cofnięte — grafika postaci (twarze, włosy, stroje) wraca do sesji 5. W kodzi
 | pory i ziarno skóry (pkt 44) | 59e5f2e4e | twarzModelu.ts, portyPostaci.ts | parytet 169 ✓, jakosc4k 46/46 ✓ |
 | włosy 4K: bez ciemnych kropek na skroni i pod opaską | bb35a07f0 | wlosy/karty.ts | parytet 169 ✓ |
 | strój bramkarza hala/plaża (ochraniacze kolan, czapka) — zrobione przez S3 | 6e2862f2e | (sesja 3) | scalenie u koordynatora sesji 5 |
+| ucho 4K bez farby włosów (WebGL i WebGPU) | 034f9ecd8 | twarzModelu.ts, portyPostaci.ts | parytet 169 ✓, jakosc4k 46/46 ✓ |
+| zęby z teksturą łuku (bez jednolitego pasa) | 653cba671 | twarzModelu.ts | parytet 169 ✓ |
+| jaśniejsze pasma i końce kart nad czołem | feeb3cb8f | wlosy/wlosyModelu.ts | parytet 169 ✓ |
+| próg kart brzegu na długości rzeczywistej (kropki undercut/boki) | 80e7bee04 | wlosy/karty.ts | parytet 169 ✓ |
+| stan W1/W4 (zrzuty przed/po, tabela poziomu) | — | PLAN_POSTAC_4K.md | — |
 
 ## Do zrobienia (sesja 5)
 
@@ -29,11 +34,9 @@ cofnięte — grafika postaci (twarze, włosy, stroje) wraca do sesji 5. W kodzi
    - (c) osobny lekki GLB z LOD1/2.
 2. ~~**Strój bramkarza w hali i na plaży (3D).**~~ Zrobione przez S3 (6e2862f2e: ochraniacze kolan i czapka);
    scalenie do tej gałęzi u koordynatora sesji 5.
-3. **Drobne:**
-   - jaśniejsze, oświetlone końce kart przy czole (zaczes, z bliska);
-   - zęby jako jednolity pas (bez podziału na zęby);
-   - (zgłoszenie koordynatora 24.12) resztki ciemnych kropek przy brzegu masy włosów (undercut, boki) — po bb35a07f0;
-   - (zgłoszenie koordynatora 24.12) czubek ucha 4K pokryty farbą włosów.
+3. ~~**Drobne**~~ (końce kart przy czole, zęby, ucho, kropki brzegu) — zrobione 24.12, tabela wyżej.
+4. **Z tabeli „Stan W1/W4 24.12”** (PLAN_POSTAC_4K.md): zęby przy otwartych ustach, gęstsza siatka L0 twarzy w obrysie,
+   miękka alfa kart nad czołem, uśmiech bez zaciskania oczu, brwi bez jasnych kresek, blik ciemnej skóry.
 
 ## Archiwum
 
