@@ -21,6 +21,9 @@ import { uriLogo } from "./logoSponsora";
 import { teksturaNapisuMarki, PROMIEN_LYDKI_KOLANO, PROMIEN_LYDKI_KOSTKA, PROPORCJA_NAPISU_MARKI } from "./three/teksturaLogo";
 import { POGODY_360, type Getry360, type Pogoda360, type Rekaw360 } from "./stroj360/typy";
 import { kolorRekawaProjektu, type ProjektStroju } from "./three/wzorStroju";
+import { czapkaZimowaGlowy, limitPodCzapka, SRODEK_CZASZKI, type CzapkaZimowaGlowy, type GlowaKart } from "./three/wlosy/karty";
+import { glowaKart4k, przyczepDoGlowy, DOPAS_S, DOPAS_T } from "./three/wlosy/wlosyModelu";
+import { daneGlowy } from "./three/twarz3d";
 import type { Zawodnik } from "../engine/types";
 import { kolorBielizny, krojTermo, ubiorZawodnika, type Ubior, type WarunkiUbioru, type StrojUbioru, type Wierzch, type Organizator, type DlugoscLajkr } from "../engine/generatorUbioru";
 import type { Rozgrywki } from "../engine/generatorNaszywek/typy";
@@ -429,33 +432,63 @@ export function ochraniaczeKolan(rig: Rig, kolor: string | null) {
 }
 
 // ——— 1.19 C: czapka zimowa zawodnika (dzianina, wywinięty otok) — mróz + nawyk z generatora ubioru; przypięta do kości głowy ———
-const geoCzZ = new Map<string, THREE.BufferGeometry>();
-function geometriaCzapkiZimowej(): { kopula: THREE.BufferGeometry; otok: THREE.BufferGeometry } {
-  let k = geoCzZ.get("k"), o = geoCzZ.get("o");
-  if (!k || !o) {
-    k = new THREE.SphereGeometry(0.106, 20, 10, 0, Math.PI * 2, 0, Math.PI * 0.56); k.scale(0.95, 0.92, 1.06); // nachodzi na czoło i uszy
-    o = new THREE.CylinderGeometry(0.103, 0.104, 0.034, 22, 1, true); o.scale(0.95, 1, 1.06); o.translate(0, -0.008, 0);
-    geoCzZ.set("k", k); geoCzZ.set("o", o);
-  }
-  return { kopula: k, otok: o };
+// Sesja 5 (25.12): kopuła z mapy czaszki postaci (wlosy/karty.czapkaZimowaGlowy — ten sam układ głowy portretu co karty włosów
+// i opaska), przyczepiana przez przyczepDoGlowy (macierz wiązania skóry, nie bieżąca poza). Dawniej sfera r = 0,106 m na stałej
+// wysokości 0,092 m nad kością głowy liczona z BIEŻĄCEJ pozy — na głowie 4K (oczy ~4,7 cm nad kością) otok wypadał na oczach,
+// a przy dredach kopuła ginęła w masie włosów (widać było tylko ciemny otok — „opaska na oczach”). Teraz: brzeg ~2 cm nad
+// brwiami, kopuła powiększona do bryły fryzury, pasma pod dzianiną dociśnięte (kopia geometrii kart), spod brzegu wychodzą.
+const geoCzZ = new Map<string, THREE.BufferGeometry>(), czapkiGlow = new WeakMap<object, Map<string, CzapkaZimowaGlowy>>();
+const wlosyPodCzapka = new WeakMap<THREE.BufferGeometry, Map<string, THREE.BufferGeometry>>();
+function glowaPostaci(rig: Rig): { g: GlowaKart; skora?: THREE.Mesh } {
+  let skora: THREE.Mesh | undefined, kosz: THREE.Mesh | undefined;
+  rig.korzen.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; if (!skora && m.userData.czesc === "Skora") skora = m; if (!kosz && m.userData.czesc === "Koszulka") kosz = m; });
+  const g4 = skora?.geometry.userData.postac4k ? glowaKart4k(skora, undefined, kosz) : null;
+  if (g4) return { g: g4, skora };
+  const d = daneGlowy(); return { g: { base: d.base, nBaza: d.nBaza, idx: d.idx, nSk: d.grupy[0][1] }, skora };
 }
-/** Zakłada (kolor) albo zdejmuje (null) czapkę zimową zawodnika. Ta sama pozycja co czapka bramkarza, nasunięta niżej na czoło. */
+function czapkaNaGlowie(g: GlowaKart, wlosy: THREE.BufferGeometry | undefined, lekka: boolean): { cz: CzapkaZimowaGlowy; geo: THREE.BufferGeometry } {
+  const kl = `${wlosy?.uuid ?? "-"}|${lekka ? 0 : 1}`;
+  let m = czapkiGlow.get(g.base); if (!m) { m = new Map(); czapkiGlow.set(g.base, m); }
+  let cz = m.get(kl); if (!cz) { cz = czapkaZimowaGlowy(g, (wlosy?.getAttribute("position")?.array as Float32Array | undefined) ?? null, lekka ? 0.5 : 1); m.set(kl, cz); }
+  const kg = `${kl}|${g.base.length}|${g.base[0]}`;
+  let geo = geoCzZ.get(kg);
+  if (!geo) {
+    geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(cz.base, 3)); geo.setIndex(new THREE.BufferAttribute(cz.idx, 1));
+    geo.addGroup(0, cz.nOtok, 1); geo.addGroup(cz.nOtok, cz.idx.length - cz.nOtok, 0); geo.computeVertexNormals(); geo.computeBoundingSphere();
+    geo.userData.wspolna = true; geoCzZ.set(kg, geo); if (geoCzZ.size > 40) geoCzZ.delete(geoCzZ.keys().next().value as string);
+  }
+  return { cz, geo };
+}
+/** Kopia geometrii kart włosów z pasmami dociśniętymi pod dzianinę (wspólna dla tej samej fryzury i czapki). */
+function wlosyPodCzapke(wl: THREE.BufferGeometry, cz: CzapkaZimowaGlowy): THREE.BufferGeometry {
+  let m = wlosyPodCzapka.get(wl); if (!m) { m = new Map(); wlosyPodCzapka.set(wl, m); }
+  const kl = String(cz.promienie.length) + "|" + cz.base.length + "|" + cz.base[0]; let g = m.get(kl); if (g) return g;
+  g = new THREE.BufferGeometry();
+  for (const [n, a] of Object.entries(wl.attributes)) if (n !== "position") g.setAttribute(n, a);
+  if (wl.index) g.setIndex(wl.index);
+  const P = Float32Array.from(wl.getAttribute("position").array as ArrayLike<number>), [cx, cy, cz0] = SRODEK_CZASZKI, p = [0, 0, 0];
+  for (let i = 0; i < P.length; i += 3) {
+    p[0] = P[i]; p[1] = P[i + 1]; p[2] = P[i + 2]; const lim = limitPodCzapka(cz, p); if (!Number.isFinite(lim)) continue;
+    const qx = P[i] - cx, qy = P[i + 1] - cy, qz = P[i + 2] - cz0, r = Math.hypot(qx, qy, qz); if (r <= lim || r < 1e-6) continue;
+    const k = lim / r; P[i] = cx + qx * k; P[i + 1] = cy + qy * k; P[i + 2] = cz0 + qz * k;
+  }
+  g.setAttribute("position", new THREE.BufferAttribute(P, 3)); g.computeBoundingSphere(); g.userData.wspolna = true; m.set(kl, g); return g;
+}
+/** Zakłada (kolor) albo zdejmuje (null) czapkę zimową zawodnika: dopasowana do czaszki i fryzury, brzeg nad brwiami. */
 export function czapkaZimowa3d(rig: Rig, kolor: string | null) {
   const glowa = rig.kosci.head; if (!glowa) return;
   for (const n of ["czapkaZimowa", "czapkaBramkarza"]) { const st = glowa.getObjectByName(n); if (st) glowa.remove(st); }
+  const wl = rig.korzen.getObjectByName("wlosyKarty") as THREE.Mesh | undefined;
+  const oryg = wl?.userData.geoPrzedCzapka as THREE.BufferGeometry | undefined;
+  if (wl && oryg) { wl.geometry = oryg; for (const c of wl.children) if ((c as THREE.Mesh).isMesh) (c as THREE.Mesh).geometry = oryg; delete wl.userData.geoPrzedCzapka; }
   if (!kolor) return;
   const kk = `zim|${kolor}`; let m = matCzapki.get(kk); if (!m) { m = new THREE.MeshStandardMaterial({ color: kolor, roughness: 0.95, metalness: 0, side: THREE.DoubleSide }); m.userData.wspolny = true; matCzapki.set(kk, m); }
   const ko = `zimO|${kolor}`; let mo = matCzapki.get(ko); if (!mo) { mo = new THREE.MeshStandardMaterial({ color: new THREE.Color(kolor).multiplyScalar(0.8), roughness: 0.95, metalness: 0, side: THREE.DoubleSide }); mo.userData.wspolny = true; matCzapki.set(ko, mo); }
-  const { kopula, otok } = geometriaCzapkiZimowej();
-  const g = new THREE.Group(); g.name = "czapkaZimowa"; g.add(new THREE.Mesh(kopula, m)); g.add(new THREE.Mesh(otok, mo));
-  rig.korzen.updateMatrixWorld(true);
-  const pG = new THREE.Vector3().setFromMatrixPosition(glowa.matrixWorld), qK = rig.korzen.getWorldQuaternion(new THREE.Quaternion());
-  const sK = rig.korzen.getWorldScale(new THREE.Vector3()).y || 1;
-  const cel = pG.clone().add(new THREE.Vector3(0, 0.092 * sK, 0.0 * sK).applyQuaternion(qK));
-  glowa.add(g); g.position.copy(glowa.worldToLocal(cel));
-  const qG = glowa.getWorldQuaternion(new THREE.Quaternion()); g.quaternion.copy(qG.invert().multiply(qK));
-  const sG = glowa.getWorldScale(new THREE.Vector3()).y || 1; g.scale.setScalar(sK / sG);
-  g.traverse((o) => { (o as THREE.Mesh).castShadow = true; });
+  const { g, skora } = glowaPostaci(rig), lekka = (skora?.material as THREE.Material | undefined)?.type === "MeshLambertMaterial";
+  const { cz, geo } = czapkaNaGlowie(g, wl?.geometry, lekka);
+  const mesh = new THREE.Mesh(geo, [m, mo]); mesh.name = "czapkaZimowa"; mesh.userData.czesc = "CzapkaZimowa"; mesh.castShadow = true;
+  if (!przyczepDoGlowy(rig.korzen, skora, mesh, DOPAS_S, DOPAS_T)) return;
+  if (wl) { const pod = wlosyPodCzapke(wl.geometry, cz); wl.userData.geoPrzedCzapka = wl.geometry; wl.geometry = pod; for (const c of wl.children) if ((c as THREE.Mesh).isMesh) (c as THREE.Mesh).geometry = pod; }
 }
 
 // ——— 1.19 C: kamizelka GPS (silnik: generatorUbioru/gps) — moduł między łopatkami pod koszulką (wybrzuszenie w materiale koszulki)
