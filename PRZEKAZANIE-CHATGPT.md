@@ -222,7 +222,13 @@ Zasada gracza: jeśli czegoś nie da się znaleźć w oficjalnym źródle, zosta
 - Zawiera: S2 (statystyki nowej kariery, zapis, szybki start, autozapis na Androidzie), S4 (urazy, kartki, karne, walkower, 1. Liga 18 kolejek jesienią), S6 (zmiany trenerów, asystent), S7 (unikalność osób), S3 (sędziowie, urazy i finanse hali i plaży).
 - Testy: tsc ✓; pełny parytet 2849 ✓ / 0 ✗ i latka19 61/61, latka167 54/54, asystent 0 błędów (rotacja 188/192) na 0d625287; po nich doszły tylko opis łatki i tekst w paczki.ts; na b6be4ebe: tsc ✓, bramka ×2 KOD 0, pelny.sh ZIELONY (krok „grafika” niedokończony w limicie 300 s).
 
-## Kandydat 2.1.22 (w toku, jeszcze nie łączyć)
+## 2.1.22 — skład końcowy (24.12, w testach wydania)
+Gałąź claude/latka-next, commit f96bce25. Zawiera: S4 (3cc41fdc6, 837520f01, c484df2f5 — ostatni bramkarz nie odchodzi przy wycofaniu drużyny), S5 c5fa7a8f3, S2 0fdcd3a75,
+widok 360° (mniej pamięci, przełączanie „z zawodnikiem / bez” bez ponownego wczytywania), frekwencja liczona z aktualnej tabeli (ta sama w obu trybach).
+Znane, do 2.1.23: wolne pierwsze otwarcie widoku 360°; sekcja 261 (wygląd kołnierza zależny od zestawu klubów po przełomie sezonu).
+Kolejka 2.1.23: S2 sekcja 261 i szybszy start kariery; S3 hala i plaża; S4 33abc873f, dccf97e99, ad9d19cf7, potem 3D; S5 a7e76014d, 27071a83e, 93e119a2e; S6 taktyka i ekonomia (1b0966e28 i nowsze); S7 oprawa, dialogi, aliasy.
+
+## Kandydat 2.1.22 — wcześniejsze notatki
 - S2 claude/sesja2-2118: ciągłość zapisu, znaczniki nowej gry, naprawa zapisów z podwójnymi statystykami (0859ce926).
 - S3 claude/sesja3-hala: 4e0de2fea, gotowe (nowsze commity są do 2.1.23).
 - S4 claude/sesja4-mecz: przełożenia meczów, kalibracja UEFA, baraże, znikające kluby (e3953834a, parytet w toku).
