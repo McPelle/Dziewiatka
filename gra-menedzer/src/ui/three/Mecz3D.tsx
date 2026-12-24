@@ -99,6 +99,7 @@ import { ubiorZawodnika, wierzchRezerwowego, znacznikiMeczu, zasadaZnacznika, ko
 import { organizatorUbioru, warunkiUbioru, strojUbioru, opcjeModeluUbioru, warstwyPoUtworzeniu, nalozWierzch, zdejmijWierzch, opcjeSedziego3d, warstwySedziego, kamizelkaGps3d } from "../ubior3d";
 import { pogodaUbioruMeczu } from "./pogodaSwiatlo";
 import type { ProjektTekstura } from "./pilkarzModel";
+import { cienKontaktu, ustawCien } from "./detaleBoiska";
 import { ustawMurawe } from "./zasoby/murawa";
 import { planMeczu, studioPogodySwiatla } from "./pogodaSwiatlo";
 import { pozycjeRac, stworzRace, type Race } from "./zasoby/race";
@@ -353,8 +354,7 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
     const matPilki = materialPilki(pm, { zima: zimaP, jakosc: jakoscP, lekka: !!ust.lekka });
     const pilka = new THREE.Mesh(new THREE.SphereGeometry(R_FIZ, 32, 22), matPilki);
     pilka.castShadow = true; scena.add(pilka); ustawCelWzroku(scena, pilka);
-    const cienP = new THREE.Mesh(new THREE.CircleGeometry(0.3, 28), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.35, depthWrite: false }));
-    cienP.rotation.x = -Math.PI / 2; scena.add(cienP);
+    const cienP = cienKontaktu(); scena.add(cienP); // Astra test-7: miękki cień kontaktowy piłki (gauss), słabnie i rośnie z wysokością lotu
     // ślady na murawie po deszczu: błoto i ślizgi zostają w polach karnych
     if (ust.pogoda === "deszcz") {
       const mat = new THREE.MeshBasicMaterial({ color: 0x3b2a17, transparent: true, opacity: 0.42, depthWrite: false }); let geoSladu: THREE.CircleGeometry | undefined;
@@ -2275,7 +2275,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
         for (const u of ukladCache) { if (n >= 26) break; const p = postacie.get(u.id); if (!p || !p.g.visible) continue; const ry = p.g.rotation.y, wd = Math.sin(czas * 2.2 + p.faza * 3) * 0.5 + 0.5;
           a.setXYZ(n++, p.g.position.x + Math.sin(ry) * (0.2 + wd * 0.35), 1.66 + wd * 0.1, p.g.position.z + Math.cos(ry) * (0.2 + wd * 0.35)); }
         for (; n < 26; n++) a.setXYZ(n, 0, -10, 0); a.needsUpdate = true; (para.material as THREE.PointsMaterial).opacity = 0.12 + Math.sin(czas * 2.2) * 0.08 + 0.08; }
-      cienP.position.set(pilka.position.x, 0.02, pilka.position.z); cienP.scale.setScalar(1 + pilka.position.y * 0.15);
+      ustawCien(cienP, pilka.position, R_FIZ);
       if (cienie4) {
         let n = 0;
         const dodaj = (p: Postac) => {
