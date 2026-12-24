@@ -1325,11 +1325,15 @@ export function podpowiedzi(s: StanGry, m: MeczLive): string[] {
   const pos = m.staty.posN ? m.staty.posD / m.staty.posN : 0.5;
   const naszePos = m.moja === "dom" ? pos : 1 - pos;
   if (naszePos < 0.4 && m.min > 20) out.push("📊 Rywal dominuje w posiadaniu — rozważ zmianę ustawienia albo pressing.");
-  if (r < 0 && m.min >= 65 && z.nastawienie !== "ofensywne") out.push("⚔️ Przegrywamy — czas przejść na ofensywne i wpuścić napastnika.");
-  if (r > 0 && m.min >= 80 && z.nastawienie !== "obronne" && z.nastawienie !== "autobus") out.push("🛡 Prowadzimy — można zagęścić obronę i grać na czas.");
-  if (m.zasady.okna !== null) out.push(`🔄 Zmiany: ${z.zmiany}/${m.zasady.limit}, przerwy na zmiany: ${z.oknaZmian.length}/${m.zasady.okna}.`);
-  else out.push(m.zasady.powrotne ? `🔄 Zmiany powrotne bez limitu (${z.zmiany} wykonanych).` : `🔄 Zmiany: ${z.zmiany}/${m.zasady.limit}.`);
-  return out.slice(0, 6);
+  // sesja 6: minuty z planu na wynik (odprawa: „Gdy przegrywamy / prowadzimy — od minuty”), domyślnie 65 / 80; „wpuść napastnika”
+  // tylko, gdy zostały zmiany i przerwy na nie; licznik zmian zawsze widoczny (nie wypada przy wielu podpowiedziach o zawodnikach)
+  const odP = s.taktyka?.plany?.przegrywamy?.odMinuty ?? 65, odW = s.taktyka?.plany?.prowadzimy?.odMinuty ?? 80;
+  const zmianyZostaly = z.zmiany < m.zasady.limit && (m.zasady.okna === null || z.oknaZmian.length < m.zasady.okna || przerwa(m));
+  if (r < 0 && m.min >= odP && z.nastawienie !== "ofensywne") out.push(zmianyZostaly ? "⚔️ Przegrywamy — czas przejść na ofensywne i wpuścić napastnika." : "⚔️ Przegrywamy — czas przejść na ofensywne (zmiany wykorzystane).");
+  if (r > 0 && m.min >= odW && z.nastawienie !== "obronne" && z.nastawienie !== "autobus") out.push("🛡 Prowadzimy — można zagęścić obronę i grać na czas.");
+  const licznik = m.zasady.okna !== null ? `🔄 Zmiany: ${z.zmiany}/${m.zasady.limit}, przerwy na zmiany: ${z.oknaZmian.length}/${m.zasady.okna}.`
+    : m.zasady.powrotne ? `🔄 Zmiany powrotne bez limitu (${z.zmiany} wykonanych).` : `🔄 Zmiany: ${z.zmiany}/${m.zasady.limit}.`;
+  return [...out.slice(0, 5), licznik];
 }
 /** Dograj do końca bez oglądania (albo do przerwy). */
 export function dograjDoKonca(s: StanGry, m: MeczLive, doPrzerwy = false) { let n = 0; while (!m.koniec && n++ < 400) { krokMinuty(s, m); if (doPrzerwy && przerwa(m)) break; } }
