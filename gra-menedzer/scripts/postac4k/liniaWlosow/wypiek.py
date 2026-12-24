@@ -133,12 +133,14 @@ def pole(az, el):
     bokobrod = ss(58, 64, a) * (1 - ss(74, 80, a)) * (1 - ss(-2, 8, el))
     # brzeg: pojedyncze włoski już ~2 mm przed linią (przód) / 1 mm (boki), gęsto po 6–9 mm (przód) / 3–4 mm (boki)
     pas_p, pas_b = ss(-2.2, 6.0, d), ss(-0.8, 2.6, d)
-    brzeg = przod * pas_p + (1 - przod) * pas_b
+    kark = ss(100, 125, a)                                     # za uchem i kark: fade — skóra przechodzi we włosy na ~1,5 cm
+    pas_k = ss(-1.5, 15.0, d) ** 1.3
+    brzeg = przod * pas_p + (1 - przod) * ((1 - kark) * pas_b + kark * pas_k)
     # boki undercutu: stopniowanie (fade) — rzadziej nisko przy uchu i na karku, gęściej ku górze boku
     fade = 0.45 + 0.55 * ss(-16.0, 12.0, el) + 0.08 * ss(4.0, 25.0, d)
-    gest = 700.0 * brzeg * (g * 1.35 + (1 - g) * fade * (0.85 + 0.15 * bokobrod))
+    gest = 700.0 * brzeg * (g * 1.35 + (1 - g) * fade * 1.3 * (0.8 + 0.2 * bokobrod))   # boki/kark gęściej (ciemne krótkie boki, N10)
     gest = np.where(d < -2.5, 0.0, gest)
-    dl = g * (7.0 + 5.0 * ss(0, 20, d)) + (1 - g) * (3.0 + 2.0 * ss(-12, 18, el)) * (1 - 0.2 * bokobrod)
+    dl = g * (7.0 + 5.0 * ss(0, 20, d)) + (1 - g) * (3.4 + 2.2 * ss(-12, 18, el)) * (1 - 0.2 * bokobrod)
     dl = dl * (0.55 + 0.45 * ss(-2, 5, d))                       # przy samym brzegu krótsze, cieńsze włoski (meszek)
     gr = 0.045 + 0.075 * ss(-1.5, 4.0, d)   # grubość „optyczna” (włos + jego cień na skórze), 0,05–0,12 mm
     jas = 0.92 + 0.18 * (1 - ss(-1.5, 4.0, d))                   # meszek przy brzegu nieco jaśniejszy

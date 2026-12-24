@@ -421,6 +421,7 @@ function twarz(dane: unknown, m: THREE.Material): THREE.Material {
   				const lysW = float( uszyM ).toVar();
   				If( uLinT.z.greaterThan( 0.0 ), () => { lysW.mulAssign( smoothstep( uLinT.z.sub( 0.1 ), uLinT.z.add( 0.08 ), acos( clamp( q.y.mul( 0.97 ).sub( q.z.mul( 0.24 ) ).div( r ), - 1.0, 1.0 ) ) ) ); } );
   				const kM = kG.mul( mix( 1.0, 0.62, kartW ) ).mul( add( 0.7, aW.mul( 0.3 ) ) ).toVar();
+  				kM.assign( mix( kM, vec3( dot( kM, vec3( 0.3, 0.55, 0.15 ) ) ), sub( 1.0, kartW ).mul( 0.25 ) ) ); // krótkie boki mniej nasycone (lustro GLSL)
   				alb.assign( mix( alb, mix( alb, vec3( dot( alb, vec3( 0.3, 0.55, 0.15 ) ) ), 0.45 ).mul( 0.66 ).add( kM.mul( 0.1 ) ), cW.mul( lysW ) ) );
   				alb.assign( mix( alb, kM, aW.mul( lysW ) ) );
   			} ).Else( stara );

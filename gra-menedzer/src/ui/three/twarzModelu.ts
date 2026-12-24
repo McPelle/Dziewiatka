@@ -190,6 +190,7 @@ vec3 twarzKolor(vec3 alb){
       float kartW = smoothstep(17.0, 27.0, elM) * (1.0 - smoothstep(0.56, 0.7, cos(el) * sin(az))); // pod kartami (wypiek.py: strefa_kart)
       float lysW = uszyM; if (uLinT.z > 0.0) lysW *= smoothstep(uLinT.z - 0.1, uLinT.z + 0.08, acos(clamp((q.y * 0.97 - q.z * 0.24) / r, -1.0, 1.0)));
       vec3 kM = kG * mix(1.0, 0.62, kartW) * (0.7 + 0.3 * aW); // pojedyncze włoski (niskie pokrycie) nieco ciemniejsze od gęstych
+      kM = mix(kM, vec3(dot(kM, vec3(0.3, 0.55, 0.15))), 0.25 * (1.0 - kartW)); // krótkie boki mniej nasycone (bez rudego połysku)
       // skóra między krótkimi włosami: ciemniejsza i chłodniejsza (nasady i cień włosów pod naskórkiem — szarawy prześwit, nie brąz)
       alb = mix(alb, mix(alb, vec3(dot(alb, vec3(0.3, 0.55, 0.15))), 0.45) * 0.66 + kM * 0.1, cW * lysW);
       alb = mix(alb, kM, aW * lysW);

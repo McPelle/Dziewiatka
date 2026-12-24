@@ -3,7 +3,7 @@
 // (X = |azymut|/180°, Y = elewacja EL0…EL1 względem środka głowy portretu). Shader skóry 4K (twarzModelu GLSL_TWARZ, #define LINIA_W;
 // lustro TSL: portyPostaci.twarz) nakłada ją zamiast proceduralnej farby: łuk przez czoło, róg skroni, pion przed uchem, bokobrody,
 // stopniowane boki z prześwitem skóry, miękki brzeg. Profil słaby (Lambert) jej nie dostaje (bez kosztu).
-// Koszt: 1 tekstura R8 1024×512 z mipmapami (~0,7 MB GPU, wspólna dla wszystkich postaci z tą fryzurą), dane ~210 KB ładowane
+// Koszt: 1 tekstura R8 1024×512 z mipmapami (~0,7 MB GPU, wspólna dla wszystkich postaci z tą fryzurą), dane ~180 KB (WebP 131 KB w base64) ładowane
 // leniwie przy pierwszej takiej postaci; 2 odczyty tekstury na piksel skóry głowy.
 import * as THREE from "three";
 
