@@ -93,7 +93,8 @@ export const PREMIA_ZA_GOLA = [25000, 12000, 5000, 500];
 // I liga — ~11 mln i ~3,9 mln (0,35). Mnożniki poniżej to MODEL dopasowania do średnich GT:
 //  • pensje zawodników (PENSJA_BAZA, wejście pensjaDla i funduszu płac planu): Ekstraklasa ×2,3 → ~33 mln zł/klub
 //    (~78% z ~46 mln GT to pierwsza drużyna ze sztabem), I liga ×2,9 → ~11,5 mln zł/klub (GT: płace > 298 mln / 18 ≈ 16,6 mln
-//    wszystkich pracowników);
+//    wszystkich pracowników); mediana pensji nowej gry (skalaGT.ts): Ekstraklasa ~97 tys., I liga ~34 tys. zł/mies.
+//    (PENSJA_REF_MIES — referencja laboratorium sprzed skali);
 //  • koszty pozapłacowe planu (KOSZTY_TYP: sztab, obiekt, wyjazdy, akademia, biuro…) i kasa startowa (KASA_START): Ekstraklasa
 //    ×1,4, I liga ×1,15 — plan budżetu (przychody = koszty + margines) wychodzi ~72 mln i ~19,5 mln zł średnio na klub;
 //    wpływy z planu, które nie są oficjalne (sponsorzy, właściciel, dotacja/umowa z miastem, inne), rosną jako reszta

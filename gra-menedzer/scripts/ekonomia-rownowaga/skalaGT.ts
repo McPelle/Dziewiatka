@@ -17,6 +17,11 @@ async function main() {
   const sr = (p: number) => { const L = s.ligi[p - 1].kluby.map((id) => s.kluby[id]); return L.reduce((a, k) => a + budzetKlubu(s, k).przychodyRazem, 0) / L.length; };
   const nowe = [1, 2, 3].map(sr);
   ok(s.skalaGT === 1, `nowa gra: flaga skali GT od startu (przychody planu: ${nowe.map((x) => (x / 1e6).toFixed(1)).join(" / ")} mln zł)`);
+  for (const p of [1, 2]) { // mediana pensji miesięcznej szczebla (kolejki sezonu / 12) — informacyjnie
+    const kol = s.ligi[p - 1].terminarz.length;
+    const pz = s.ligi[p - 1].kluby.flatMap((id) => s.kluby[id].zawodnicy.map((z) => s.zawodnicy[z]?.pensja ?? 0)).filter((x) => x > 0).sort((a, b) => a - b);
+    console.log(`  szczebel ${p}: mediana pensji ${Math.round(pz[Math.floor(pz.length / 2)] * kol / 12 / 1000)} tys. zł/mies., średnia ${Math.round(pz.reduce((a, b) => a + b, 0) / pz.length * kol / 12 / 1000)} tys. zł/mies.`);
+  }
   // „stary zapis”: ta sama gra w starej skali
   const fP = (p: number) => SKALA_GT_PENSJE[p - 1] ?? 1, fK = (p: number) => SKALA_GT_KOSZTY[p - 1] ?? 1;
   delete s.skalaGT; odswiezBudzety(s);
