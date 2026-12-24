@@ -2,6 +2,7 @@
 //  • postać (sesja 5, generator ubioru / model postaci): wołany przy tworzeniu KAŻDEJ postaci zawodnika (11 × 11, hala, plaża),
 //    po stworzPostac i opasce, przed dodaniem do sceny — warstwyPoUtworzeniu (getry, czapka, lajkry w skórze); opcjeModeluUbioru —
 //    hak opcji PRZED stworzPostac (zarejestrujHakOpcjiPostaci), żeby nie budować postaci drugi raz;
+//  • zdarzenia (sesja 5, emocje twarzy): gol, strzał obok, obrona, faul, kartka, kontuzja, koniec — z miejsca, gdzie scena reaguje;
 //  • otoczenie (sesja 7, ludzie poza boiskiem, flagi, oprawy): zaloz(…) raz po zbudowaniu stadionu, klatka(…) co klatkę rysowania
 //    (nie w powtórce — wtedy `powtorka: true`), zwolnij() przy zamknięciu sceny (geometrie, materiały, tekstury — po stronie haka).
 // Rejestracja przy imporcie modułu sesji (jak haki silnika), zwraca funkcję wyrejestrowania. Hak nie woła rnd() silnika (wynik i
@@ -29,6 +30,15 @@ export interface KontekstOtoczenia {
 }
 export interface OtoczenieSceny { klatka?: (t: number, dt: number, o: { m: MeczLive; powtorka: boolean; kamera: THREE.Camera }) => void; zwolnij?: () => void; ustawJakosc?: (j: number, lekka: boolean) => void }
 export type HakOtoczenia = (k: KontekstOtoczenia) => OtoczenieSceny | null | undefined;
+
+/** Zdarzenie meczu dla reakcji postaci (sesja 5 — emocje twarzy): jedno źródło — szyna zdarzeń rdzenia w scenie (+ urazy i koniec
+ *  z silnika). `id` — zawodnik (przy „koniec” pusty, po jednym na drużynę), `sd` — strona rdzenia (0 gospodarze sceny, jak ciala). */
+export interface ZdarzenieHaka { rodzaj: "gol" | "strzalObok" | "obrona" | "faul" | "kontuzja" | "kartka" | "koniec"; id: string; sd: 0 | 1; minuta: number; m: MeczLive; kartka?: "zolta" | "czerwona"; ofiara?: string }
+export type HakZdarzen = (z: ZdarzenieHaka) => void;
+const hakiZdarzen = new Set<HakZdarzen>();
+export function zarejestrujHakZdarzen(f: HakZdarzen): () => void { hakiZdarzen.add(f); return () => { hakiZdarzen.delete(f); }; }
+export function wywolajHakiZdarzen(z: ZdarzenieHaka): void { for (const f of hakiZdarzen) { try { f(z); } catch (e) { console.warn("[mecz3d] hak zdarzeń:", e); } } }
+export const saHakiZdarzen = (): boolean => hakiZdarzen.size > 0;
 
 const hakiPostaci = new Set<HakPostaci>(), hakiOtoczenia = new Set<HakOtoczenia>(), hakiOpcji = new Set<HakOpcjiPostaci>();
 /** Hak PRZED stworzPostac (sesja 5 — opcjeModeluUbioru): wynik scalany po wyglądzie (wyglad3D), a PRZED regułami dyscypliny
