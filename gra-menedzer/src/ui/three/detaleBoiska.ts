@@ -17,11 +17,12 @@ export function cienKontaktu() {
   return cien;
 }
 
-export function ustawCien(cien: ReturnType<typeof cienKontaktu>, pilka: THREE.Vector3, promien: number) {
+/** `skala` — rozmiar plamy względem piłki rozmiaru 5 (scena z piłką rysowaną większą, np. MeczGrany3D: 1,6 × R). */
+export function ustawCien(cien: ReturnType<typeof cienKontaktu>, pilka: THREE.Vector3, promien: number, skala = 1) {
   const h = Math.max(0, pilka.y - promien - 0.01);
   cien.visible = h < 3.2;
   cien.position.set(pilka.x, 0.019, pilka.z);
-  cien.scale.setScalar(1 + Math.min(h, 3.2) * 0.85);
+  cien.scale.setScalar(skala * (1 + Math.min(h, 3.2) * 0.85));
   cien.material.opacity = 0.69 * (1 - THREE.MathUtils.smoothstep(h, 1, 3.2)) / (1 + 2.8 * h);
 }
 

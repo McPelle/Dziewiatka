@@ -21,13 +21,28 @@ export function nowyPed(rodzaj: RodzajPedu, vx: number, vz: number, kat: number)
 /** Krok pędu: zwraca przesunięcie [dx, dz] w tym kroku. `dl` — długość klipu akcji [s] (fazy wślizgu skalowane z klipem). */
 export function krokPedu(p: Ped, dt: number, dl = 1.3): [number, number] {
   if (dt <= 0) return [0, 0];
-  const t0 = p.t; p.t += dt;
+  const t0 = p.t;
+  p.t += dt;
+  let droga = 0;
   if (p.rodzaj === "wslizg") {
-    const odbicie = 0.22 * dl, wstaje = 0.72 * dl;
-    if (p.t <= odbicie) p.v = Math.max(p.v0, 4); // wybicie z nogi: bez hamowania
-    else if (t0 < wstaje) p.v = Math.max(0, p.v - TARCIE * dt); // ślizg: tarcie o murawę
-    else p.v = Math.max(0, p.v - 4 * TARCIE * dt); // wstawanie przez kolano: resztka pędu gaśnie szybko
-  } else p.v *= Math.exp(-dt / 0.22);
-  if (p.v < 0.05) p.v = 0;
-  return [p.kx * p.v * dt, p.kz * p.v * dt];
+    // Klatka może obejmować wybicie, ślizg i fazę wstawania. Całkuj każdą część osobno.
+    const wybicie = 0.22 * dl, wstaje = 0.72 * dl;
+    droga = p.v * Math.max(0, Math.min(p.t, wybicie) - t0);
+    const slizg = Math.max(0, Math.min(p.t, wstaje) - Math.max(t0, wybicie));
+    const t1 = Math.min(slizg, p.v / TARCIE);
+    droga += (p.v - 0.5 * TARCIE * t1) * t1;
+    p.v = Math.max(0, p.v - TARCIE * t1);
+    const a = 4 * TARCIE;
+    const t2 = Math.min(Math.max(0, p.t - Math.max(t0, wstaje)), p.v / a);
+    droga += (p.v - 0.5 * a * t2) * t2;
+    p.v = Math.max(0, p.v - a * t2);
+    if (p.v < 1e-8) p.v = 0;
+  } else {
+    // Dokładny odcinek hamowania wykładniczego do progu spoczynku.
+    const doStopu = p.v > 0.05 ? 0.22 * Math.log(p.v / 0.05) : 0;
+    const t = Math.min(dt, doStopu);
+    droga = -0.22 * p.v * Math.expm1(-t / 0.22);
+    p.v = dt >= doStopu ? 0 : p.v * Math.exp(-t / 0.22);
+  }
+  return [p.kx * droga, p.kz * droga];
 }

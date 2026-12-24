@@ -89,7 +89,7 @@ function doGrup(r: ReturnType<typeof losFP>, ucz: number[], D: DruzynaT[], wielk
 }
 
 /** Uczestnicy etapu: awansujący ze wskazanych etapów + wchodzący w tym etapie. */
-function uczestnicy(E: EdycjaT, defs: DefEtapu[], i: number): number[] | null {
+export function uczestnicy(E: EdycjaT, defs: DefEtapu[], i: number): number[] | null {
   const d = defs[i]; const zrodla = d.zEtapu ?? (i > 0 ? [defs[i - 1].kod] : []);
   const out: number[] = [];
   for (const k of zrodla) { const et = E.etapy.find((x) => x.kod === k); if (!et) return null; const w = d.wycinek?.[k];

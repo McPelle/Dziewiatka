@@ -41,5 +41,6 @@ src/ui/zapis.ts (migracja) ─────────────► migrujStat
 | `propozycjeCelow`, `ustalPlan`, `postepPlanu`, `usunPlan`, `ostatnieRozliczenie` | plan rozwoju |
 | `minutyDruzyny(d, zmiany, zdarzenia, dlugosc)` | minuty z przebiegu (np. dla rezerwyKlubu/minuty.ts — reguła 450 minut) |
 | `sluchaczeStatystyk` | haczyk na każdy zarejestrowany mecz (tester, Młodzieżowiec 2.0) |
+| `klasyfikacjaStrzelcow(lista, ile)`, `krolStrzelcow(klasyfikacja, golePozaZapisem?)`, `dopiszDoHistorii(lista, wpis, limit)` | klasyfikacje.ts (2.1.23 c): ranking strzelców z zapisanych zdarzeń, korona przy rozgrywkach w tle (lider spoza zapisu — tylko liczba goli, bez nazwiska), lekka historia mistrzów; czyste funkcje bez losowania — korzysta hala i plaża (futsalPlaza/statystykiFP.ts) |
 
 UI: `src/ui/statystykiLigowe/*` (system ds). Tester: `scripts/statystyki-r9/` (README tam).

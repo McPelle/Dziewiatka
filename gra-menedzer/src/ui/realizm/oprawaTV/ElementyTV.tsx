@@ -39,13 +39,16 @@ const Kartka = ({ kolor, w = 12 }: { kolor: "zolta" | "czerwona" | "druga_zolta"
   </View>);
 
 /** Dolna belka zdarzenia (gol, kartka, zmiana) w stylu rozgrywek — pełna albo prosta (stream). */
-export function DolnaBelkaTV({ s, o, p, g, szer, czas = 5500, onKoniec, zamroz }: { s: StanGry; o: OprawaRozgrywek; p: ProfilOprawyTV; g: GrafikaZdarzenia; szer: number; czas?: number; onKoniec?: () => void; zamroz?: boolean }) {
+/** 2.1.23 (hala i plaża — drużyny spoza klubów świata gry): `druzyna` podaje herb (sam, bez tła), barwy i skrót drużyny; bez niej —
+ *  klub z s.kluby[g.klubId] jak dotąd. */
+export interface DruzynaBelkiTV { herb?: (rozmiar: number) => ReactNode; barwy: [string, string]; skrot: string }
+export function DolnaBelkaTV({ s, o, p, g, szer, czas = 5500, onKoniec, zamroz, druzyna }: { s: StanGry; o: OprawaRozgrywek; p: ProfilOprawyTV; g: GrafikaZdarzenia; szer: number; czas?: number; onKoniec?: () => void; zamroz?: boolean; druzyna?: DruzynaBelkiTV }) {
   const c = useCykl(czas, onKoniec, zamroz); const P = o.paleta;
   if (g.typ !== "gol" && g.typ !== "kartka" && g.typ !== "zmiana") return null;
-  const k = s.kluby[g.klubId]; const [b1, b2] = barwyKlubu(k?.nazwa ?? "");
+  const k = druzyna ? undefined : s.kluby[g.klubId]; const [b1, b2] = druzyna?.barwy ?? barwyKlubu(k?.nazwa ?? "");
   const prosta = (g.typ === "gol" ? p.gol : g.typ === "kartka" ? p.kartka : p.zmiana) === "prosta";
   const W = Math.min(szer - 16, prosta ? 360 : 440); const fs = Math.max(11, Math.min(16, W / 26));
-  const skr = (k?.skrot ?? k?.nazwa ?? "").slice(0, 3).toUpperCase();
+  const skr = druzyna?.skrot ?? (k?.skrot ?? k?.nazwa ?? "").slice(0, 3).toUpperCase();
   const box: ViewStyle = { position: "absolute", left: 8, bottom: 26, width: W };
   if (prosta) {
     const tekst = g.typ === "gol" ? `GOL · ${g.min}  ${g.nr ?? ""} ${g.nazwisko.toUpperCase()}${g.rodzaj === "karny" ? " (K)" : g.rodzaj === "samoboj" ? " (SAM.)" : ""} · ${skr}  ${g.wynik[0]}:${g.wynik[1]}`
@@ -73,7 +76,7 @@ export function DolnaBelkaTV({ s, o, p, g, szer, czas = 5500, onKoniec, zamroz }
       <View style={{ flexDirection: "row", borderRadius: Math.min(6, o.stylBelki.promien + 2), overflow: "hidden", backgroundColor: rgba(P.tlo, 0.95) }}>
         {/* herb sam, bez tła (HerbTV); barwy klubu — cienki pasek obok, nie podkład pod herbem */}
         <View style={{ width: fs * 3.2, alignItems: "center", justifyContent: "center", paddingVertical: 6 }}>
-          {k && <HerbTV klub={k} rozmiar={Math.round(fs * 2.3)} />}
+          {k ? <HerbTV klub={k} rozmiar={Math.round(fs * 2.3)} /> : druzyna?.herb?.(Math.round(fs * 2.3)) ?? null}
         </View>
         <View style={{ width: 3, marginVertical: 6, borderRadius: 2, backgroundColor: b1 === P.tlo ? b2 : b1 }} />
         <View style={{ flex: 1, paddingHorizontal: 8, paddingVertical: 5, gap: 2 }}>
@@ -247,11 +250,12 @@ export function PlanszaSedziowTVKarta({ o, p, sd, szer }: { o: OprawaRozgrywek; 
 }
 
 /** Statystyki (przerwa / koniec) — paski porównawcze w barwach drużyn, zawodnik meczu (spec. różnica 12). */
-export function StatystykiTVKarta({ s, m, o, p, st, szer, animuj = true }: { s: StanGry; m: MeczLive; o: OprawaRozgrywek; p: ProfilOprawyTV; st: StatystykiTV; szer: number; animuj?: boolean }) {
+/** 2.1.23 (hala i plaża): `druzyny` — herby i barwy drużyn spoza klubów świata gry (DruzynaBelkiTV); bez — kluby z s.kluby jak dotąd. */
+export function StatystykiTVKarta({ s, m, o, p, st, szer, animuj = true, druzyny }: { s: StanGry; m: Pick<MeczLive, "dom" | "gosc" | "gd" | "gg">; o: OprawaRozgrywek; p: ProfilOprawyTV; st: StatystykiTV; szer: number; animuj?: boolean; druzyny?: [DruzynaBelkiTV, DruzynaBelkiTV] }) {
   const a = useOs(1000, animuj); const P = o.paleta; const W = Math.min(szer, 560); const fs = Math.max(10.5, Math.min(14, W / 36));
-  const kd = s.kluby[m.dom.klubId], kg = s.kluby[m.gosc.klubId];
-  const [cd] = barwyKlubu(kd?.nazwa ?? ""), [cg0] = barwyKlubu(kg?.nazwa ?? "");
-  const cg = Math.abs(parseInt(cd.slice(1), 16) - parseInt(cg0.slice(1), 16)) < 0x101010 ? barwyKlubu(kg?.nazwa ?? "")[1] : cg0;
+  const kd = druzyny ? undefined : s.kluby[m.dom.klubId], kg = druzyny ? undefined : s.kluby[m.gosc.klubId];
+  const [cd] = druzyny?.[0].barwy ?? barwyKlubu(kd?.nazwa ?? ""), [cg0, cg1] = druzyny?.[1].barwy ?? barwyKlubu(kg?.nazwa ?? "");
+  const cg = Math.abs(parseInt(cd.slice(1), 16) - parseInt(cg0.slice(1), 16)) < 0x101010 ? cg1 : cg0;
   const zm = st.zawodnikMeczu;
   return (
     <View style={{ width: W, borderRadius: 8, overflow: "hidden", backgroundColor: P.tlo, alignSelf: "center" }}>
@@ -260,9 +264,9 @@ export function StatystykiTVKarta({ s, m, o, p, st, szer, animuj = true }: { s: 
         <Text style={tekstTV(p, { flex: 1, color: P.tekst, fontSize: fs * 1.05 })}>{st.naglowek}</Text>
       </View>
       <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 10, paddingVertical: 6 }}>
-        {kd && <HerbTV klub={kd} rozmiar={26} />}
+        {kd ? <HerbTV klub={kd} rozmiar={26} /> : druzyny?.[0].herb?.(26) ?? null}
         <Text style={tekstTV(p, { flex: 1, color: P.tekst, fontSize: fs * 1.2, textAlign: "center" })}>{m.gd} : {m.gg}</Text>
-        {kg && <HerbTV klub={kg} rozmiar={26} />}
+        {kg ? <HerbTV klub={kg} rozmiar={26} /> : druzyny?.[1].herb?.(26) ?? null}
       </View>
       <View style={{ paddingHorizontal: 10, paddingBottom: 8, gap: 5 }}>
         {st.wiersze.map((w, i) => { const kk = kaskada(a, i, st.wiersze.length); return (

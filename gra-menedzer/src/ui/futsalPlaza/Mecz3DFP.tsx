@@ -3,7 +3,7 @@
 // arena plażowa z piaskiem i trybunami), z profilem dyscypliny (profilDyscypliny3d: wymiary z Przepisu 1, piłka z Przepisu 2, podłoże,
 // kamery, stroje wg Przepisu 4 — modelPostaci) i minutami z silnika hali (minutaFP: gole w minutach relacji, faule akumulowane, czerwona
 // kartka) — wynik sceny = wynik ligi (jeden organizm). Mostem jest mecz3d/mostFP (sesja 4): ZrodloFP + HalaSceny.
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import type { LigaFP, MeczFP } from "../../engine/futsalPlaza/typy";
 import { MeczGrany3D } from "../leniwe/trojwymiar";
@@ -12,9 +12,9 @@ import { scenaMeczuFP } from "./scenaMeczuFP";
 export { scenaMeczuFP };
 import type { Obiekt } from "./obiekt3dBudowa";
 import type { StadionFP } from "./stadionFP";
-import { startDzwiekuFP, wypowiedziMinutyFP } from "./dzwiekFP";
+import { startDzwiekuFP } from "./dzwiekFP";
 import { dzwiekMeczu } from "../dzwiek/dzwiekMeczu";
-import { glosWlaczony, mow, zamilknij } from "../three/glos";
+import { zamilknij } from "../three/glos";
 import { wycisz as wyciszMuzyke } from "../muzyka";
 import { HERBY_FUTSAL } from "../../data/herbyFutsal";
 import { HERBY } from "../../data/herby";
@@ -27,7 +27,14 @@ import type { TablicaHalowa } from "../transmisja/hala/BelkaHalowaTV";
 import { oprawaRozgrywekFP, profilOprawyFP, type MeczOprawyFP } from "../../engine/futsalPlaza/oprawaTV";
 import { tablicaTV } from "../../engine/futsalPlaza/grafikaTV";
 import { relacjaMeczu } from "../../engine/futsalPlaza/relacja";
-import { herbBelki } from "./HerbFP";
+import { herbBelki, HerbFP } from "./HerbFP";
+import { NapisySpikera } from "../spiker";
+import { spikerScenyFP } from "./spikerFP";
+import { NapisyKomentarza, type KomentarzWlasny } from "../komentarz3d/NapisyKomentarza";
+import type { Komentator } from "../komentarz3d/komentator";
+import { nadajZdarzenie3D, sluchajZdarzen3D } from "../three/zdarzenia3d";
+import { kontekstKomentarzaFP, TransmisjaFP } from "./transmisjaFP";
+import { OprawaZdarzenFP } from "./OprawaZdarzenFP";
 /** URI herbu klubu futsalowego (decyzja gracza 23.12: prawdziwy herb przy pełnej nazwie ze sponsorem) — brak → bez herbu na koszulce */
 /** Sekcja klubu: drużyna o nazwie klubu świata gry (np. sekcja plażowa) nosi herb tego klubu — ten sam kod co 11 × 11 (Herb.kluczHerbu). */
 const herbSekcji = (s: StanGry, n: string): string | null => { const k = Object.values(s.kluby).find((x) => x.nazwa === n.trim()); if (!k) return null;
@@ -50,31 +57,54 @@ function ScenaFP({ s, mecz, zamknij }: { s: StanGry; mecz: { L: LigaFP; kol: num
   // tablica z relacji meczu do minuty, którą scena właśnie gra (decyzja gracza 23.12: bez zmian w samej scenie 3D)
   const tv = useMemo(() => { const mo: MeczOprawyFP = { dysc: mecz.L.dysc, poziom: mecz.L.poziom ?? 1, nazwa: mecz.L.nazwa, faza: "liga", etap: `${mecz.kol + 1}. KOLEJKA`, sezon: s.sezon };
     try { return { o: oprawaRozgrywekFP(mo), prof: profilOprawyFP(mo), wpisy: relacjaMeczu(s, mecz.L, mecz.kol, mecz.m) }; } catch { return null; } }, [s, mecz]);
-  const [nTv, setNTv] = useState(1);
+  const [nTv, setNTv] = useState(1); const [, setWersjaTv] = useState(0);
+  const aktywna = useRef(true);
+  // 2.1.23: komentarz duetu (wspólny Komentator 11 × 11) — instancja do zdarzeń spoza szyny 3D (przerwa na żądanie, faule akumulowane)
+  const kom = useRef<Komentator | null>(null);
+  const narz = useRef<{ powtorka?: string | null } | null>(null); const [powt, setPowt] = useState(false); const [gotowa, setGotowa] = useState(false);
+  useEffect(() => { const t = setInterval(() => setPowt(!!narz.current?.powtorka), 250); return () => clearInterval(t); }, []);
   const sc = useMemo(() => {
     const b = scenaMeczuFP(s, mecz.L, mecz.kol, mecz.m, mecz.obiekt, mecz.nazwy);
     const widzow = Math.round(mecz.obiekt.pojemnosc * 0.6); // MODEL: zapełnienie trybun w relacji 3D (frekwencja ligi hali nie jest liczona per mecz)
-    const mowy = wypowiedziMinutyFP(s, mecz.L, mecz.kol, mecz.m, mecz.nazwy);
+    // 2.1.23: spiker zawodów — wspólny moduł spikera 11 × 11 (engine/spiker/meczFP + ui/spiker: głos z nagłośnieniem w pogłosie obiektu, napisy)
+    const zr = b.hala.zrodlo; const kadry = zr.lawka ? ([0, 1] as const).map((j) => ({ piatka: zr.sklady[j], lawka: zr.lawka![j] })) as [{ piatka: string[]; lawka: string[] }, { piatka: string[]; lawka: string[] }] : undefined;
+    const spiker = spikerScenyFP(s, { L: mecz.L, kol: mecz.kol, m: mecz.m, nazwy: mecz.nazwy, obiekt: mecz.obiekt.nazwa, widzow, kadry }, { wolno: () => aktywna.current });
     // dźwięk: start po zbudowaniu obiektu (hala — pogłos z jej wymiarów); scena 3D nie nadpisuje działającego dźwięku (zgodnosc.startDzwieku)
     const obiekt = (lekka: boolean) => { const st = (b.dyscyplina.obiekt as (l: boolean) => StadionFP)(lekka);
       try { if (!dzwiekMeczu.aktywny) dzwiekMeczu.start(startDzwiekuFP(mecz.L, mecz.nazwy, widzow, mecz.obiekt.pojemnosc, st.akustyka)); } catch { /* bez dźwięku */ }
       return st; };
-    // komentator i spiker w minucie, którą scena właśnie pobiera z silnika hali (ten sam tekst co relacja w panelu)
+    // 2.1.23: transmisja meczu tym samym kodem co 11 × 11 (transmisjaFP): minuty silnika hali → szyna zdarzeń 3D (gwizdki i minuty jak
+    // nadajMinute — komentarz duetu, dźwięk), belka (wynik odsłaniany golem w 3D, zegar okresu, faule akumulowane) i grafiki zdarzeń
+    const tMecz = { L: mecz.L, kol: mecz.kol, m: mecz.m, nazwy: mecz.nazwy, sklady: zr.sklady, lawka: zr.lawka, zawodnik: b.hala.zawodnik, kapitanowie: b.hala.kapitanowie };
+    const tr = tv ? new TransmisjaFP(s, tMecz, tv.prof, tv.wpisy) : null;
+    const komentarz: KomentarzWlasny | null = tv ? { ...kontekstKomentarzaFP(s, tMecz, { realizacja: tv.o.realizacja, widzow, pojemnosc: mecz.obiekt.pojemnosc }),
+      podlacz: (k) => { kom.current = k; return () => { if (kom.current === k) kom.current = null; }; } } : null;
+    if (tr && komentarz) tr.podepnij(komentarz.kontekst);
+    // komentarz duetu i spiker w minucie, którą scena właśnie pobiera z silnika hali (relacja w panelu — ten sam przebieg)
     const minuta = (min: number) => { const w = b.hala.zrodlo.minuta(min);
       if (tv) setNTv(Math.max(1, tv.wpisy.filter((x) => Number(x.min.split(":")[0]) <= min).length));
-      if (glosWlaczony()) { const t = mowy(min); t.komentator.forEach((x, k) => setTimeout(() => mow(x, "komentator", { kto: "komentator-hali" }), 1200 + k * 2500));
-        t.spiker.forEach((x) => setTimeout(() => mow(x, "spiker", { kto: `spiker-${mecz.nazwy[0]}`, plec: "M", emocje: 0.9 }), 4000)); }
+      if (tr) { try { const r = tr.minuta(min, w); for (const z of r.szyna) nadajZdarzenie3D(z); const t = performance.now();
+        for (const sd of r.timeouty) kom.current?.czasNaZadanie(sd, t); kom.current?.fauleAkumulowane(w.fauleAkum[0], w.fauleAkum[1], t); tr.wyslij(r.grafiki); setWersjaTv((x) => x + 1); } catch { /* transmisja nie zatrzymuje meczu */ } }
+      spiker.minuta(min, w); // spiker: gole gospodarzy, time-out, faule akumulowane, przerwa, ostatnia minuta, frekwencja (napisy także bez głosu)
       return w; };
     const projekt = (sd: 0 | 1) => ({ ...(b.hala.projekt?.(sd) ?? {}), herb: herbUri(mecz.nazwy[sd]) ?? herbSekcji(s, mecz.nazwy[sd]),
       naszywki: (() => { try { return naszywkiProjektu(naszywkiFP(s, mecz.L, mecz.nazwy[sd])); } catch { return undefined; } })() });
-    return { hala: { ...b.hala, projekt, zrodlo: { ...b.hala.zrodlo, minuta } }, dyscyplina: { ...b.dyscyplina, obiekt } as typeof b.dyscyplina };
+    return { hala: { ...b.hala, projekt, zrodlo: { ...b.hala.zrodlo, minuta } }, dyscyplina: { ...b.dyscyplina, obiekt } as typeof b.dyscyplina, spiker, tr, komentarz, widzow };
   }, [s, mecz, tv]);
+  useEffect(() => { aktywna.current = true; sc.spiker.start(); return () => { aktywna.current = false; sc.spiker.stop(); }; }, [sc]);
+  useEffect(() => sluchajZdarzen3D((z) => { if (z.typ === "gol") setWersjaTv((x) => x + 1); }), []); // belka: wynik odsłonięty golem w 3D (TransmisjaFP.gol)
+  const koniec = () => { try { if (sc.tr) { const r = sc.tr.koniec(); for (const z of r.szyna) nadajZdarzenie3D(z); sc.tr.wyslij(r.grafiki); } } catch { /* — */ }
+    setTimeout(zamknij, Math.max(7000, sc.spiker.koniec() + 1500)); };
   useEffect(() => { wyciszMuzyke(true); return () => { wyciszMuzyke(false); zamilknij(); try { dzwiekMeczu.stop(); } catch { /* — */ } }; }, []);
   return (
     <View style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, zIndex: 50, backgroundColor: "#000" }}>
-      <MeczGrany3D s={s} hala={sc.hala} dyscyplina={sc.dyscyplina} onKoniec={() => setTimeout(zamknij, 4000)} />
-      {tv ? (() => { const tb = tablicaTV(mecz.L, mecz.m.a, mecz.m.b, tv.wpisy, nTv) as TablicaHalowa;
-        return <MostOprawyFP o={tv.o} prof={tv.prof} tablica={tb} herb={herbBelki(tb)} />; })() : null}
+      <MeczGrany3D s={s} hala={sc.hala} dyscyplina={sc.dyscyplina} onKoniec={koniec} onGotowe={(u) => { narz.current = u.narz; setGotowa(true); }} />
+      {tv ? (() => { const t0 = tablicaTV(mecz.L, mecz.m.a, mecz.m.b, tv.wpisy, nTv), tb = (sc.tr ? sc.tr.tablica(t0) : t0) as TablicaHalowa;
+        return <MostOprawyFP o={tv.o} prof={tv.prof} tablica={tb} herb={herbBelki(tb)} powt={powt} />; })() : null}
+      {tv && sc.tr ? <OprawaZdarzenFP s={s} o={tv.o} prof={tv.prof} tr={sc.tr} powt={powt} gotowa={gotowa} herb={(n, r) => <HerbFP nazwa={n} rozmiar={r} />} /> : null}
+      {/* komentarz duetu (sprawozdawca + ekspert) — ten sam moduł i miejsce napisów co w 11 × 11 (nad mini-mapą), wyciszony w powtórce */}
+      {sc.komentarz ? <View pointerEvents="none" style={{ position: "absolute", left: "22%", right: "22%", top: 0, bottom: "24%" }}><NapisyKomentarza s={s} o={{ widzow: sc.widzow, pojemnosc: mecz.obiekt.pojemnosc }} wlasny={sc.komentarz} wlaczony={!powt} /></View> : null}
+      <NapisySpikera />
       <Pressable onPress={zamknij} style={{ position: "absolute", top: 12, right: 12, backgroundColor: "rgba(0,0,0,0.6)", paddingHorizontal: 12, paddingVertical: 6, borderRadius: 6 }}>
         <Text style={{ color: "#fff", fontWeight: "800" }}>✕ Zamknij</Text>
       </Pressable>

@@ -23,7 +23,7 @@ jedna drużyna w sezonie (inaczej walkower 0:5); kartki: 2. i 4.+ żółta = pau
 ### Kalendarz plaży (2.1.22 (e))
 - Źródła: Regulamin Rozgrywek Piłki Plażowej 2026 (uchwała II/29 z 19.02.2026, PDF komunikatu na cdn.laczynaspilka.pl): art. 2 ust. 1 — „Wszystkie rozgrywki w sezonie prowadzone są systemem jednorundowym”; art. 2 ust. 3 pkt 2 — punkty startowe MP „po turniejach eliminacyjnych”; art. 3 ust. 3–4 — terminy, miejsca i harmonogramy turniejów ustala Komisja ds. Futsalu i Piłki Plażowej PZPN; art. 10 ust. 7 — drużyna może grać „więcej niż jeden mecz w ciągu dnia”. Kujawsko-Pomorski ZPN (kpzpn.pl, 18.08.2026): „Droga do podium rozpoczęła się od dwóch turniejów Ekstraklasy w sezonie 2026”, finały MP „w dniach 6–8 sierpnia na Stadionie Letnim w Gdańsku”.
 - Gra: Ekstraklasa plażowa — 2 turnieje eliminacyjne piątek–niedziela (9 kolejek: 2+2+1 i 1+2+1, do 2 meczów dziennie); MP od pierwszego czwartku sierpnia (3 dni), nie wcześniej niż 7 dni po lidze (2026: 6–8.08 jak w źródle). Mecz 11 × 11 tego samego dnia ma pierwszeństwo, ligi hali (od końca sierpnia) i Puchar plażowy (lipiec) nie mają wspólnych dni z turniejami. Zapisy sprzed 2.1.22 zachowują terminy ligi (MP 14 dni po ostatniej kolejce).
-- MODEL: daty turniejów (pierwszy od 12.06, drugi od 17.07 — po Pucharze plażowym z gry), podział kolejek na dni, reguła MP w kolejnych latach; 1 Liga i turnieje amatorskie — bez zmian (formułę 1 Ligi ustala Komisja wg liczby zgłoszeń, art. 2 ust. 3 pkt 3).
+- MODEL: daty turniejów (pierwszy od 12.06, drugi od 17.07 — przed Pucharem plażowym, od 2.1.23 czwartek od 23.07 jak w 2026 wg Pomorskiego ZPN), podział kolejek na dni, reguła MP w kolejnych latach; 1 Liga i turnieje amatorskie — bez zmian (formułę 1 Ligi ustala Komisja wg liczby zgłoszeń, art. 2 ust. 3 pkt 3).
 - Luki: oficjalny terminarz turniejów 2026 (miejsca, daty eliminacji) — w dostępnych źródłach brak (pzpn.pl i artykuły laczynaspilka.pl odpowiadają 403); format MP w źródle KPZPN obejmuje półfinał (Zgoda Chodecz: 3 mecze grupowe, półfinał, mecz o 3. miejsce), w grze po grupach od razu finał i mecz o 3. miejsce — do weryfikacji regulaminem MP.
 
 ## Futsal 2026/27
@@ -41,6 +41,18 @@ przy meczu 11-osobowym dzień później.
 Po zakończonych rozgrywkach (≥ 50% meczów): król strzelców, najlepszy zawodnik rozgrywek (śr. ocena ≥ 8,0 i ≥ 3 razy zawodnik
 meczu), drużyna sezonu (≥ 7,3) albo najlepszy zawodnik drużyny (≥ 7,0). Statystyki rywali nie są śledzone — najlepszy strzelec
 reszty ligi = gole ligi / drużyny × 35–55% (model). Gablota w zakładce „Historia”, wpis w raporcie dnia.
+
+## Statystyki sezonu i historii (2.1.23 c)
+`statystykiFP.ts` — kronika rozstrzygniętych edycji (ligi, play-off i MP, Superpuchar, Puchary Polski, rozgrywki w tle: UFCL,
+Euro Winners Cup, turnieje zimowe, kobiet, reprezentacji, MMP) liczona wspólnym kodem `statystykiLigowe/klasyfikacje.ts`
+(klasyfikacjaStrzelcow, krolStrzelcow, dopiszDoHistorii — te same reguły co klasyfikacje 11 × 11, bez losowania).
+- Strzelcy: tylko z rzeczywistych zdarzeń meczów osób gry — gole w lidze (graOsoby → udział sezonu) i w meczach kadry (o.kadry).
+- Korona w lidze: osoba gry, jeśli ma co najmniej tyle goli, co lider spoza obserwowanych drużyn (krolRywaliFP, udzialLideraFP —
+  ten sam los „krol” co nagroda sezonu, odtwarzany, nie zużywany); inaczej — MODEL: liczba goli bez nazwiska.
+- Puchary, play-off, MP, Superpuchar, turnieje w tle: mecze bez strzelców i ocen — korona i najlepszy zawodnik turnieju: MODEL,
+  bez nazwisk (nie zmyślamy). Najlepszy zawodnik rozgrywek ligi — tylko z nagrody sezonu osoby (progi nagród — MODEL).
+- Definicji nagród „najlepszy zawodnik turnieju” (Final Four UFCL, Euro Winners Cup, MP) z regulaminów nie przyjęto — MODEL.
+- Zapis: opcjonalne `kronika` w stanie hali i plaży — ostatnie 5 sezonów, najwyżej 60 wpisów (LIMIT_KRONIKI). Stare zapisy: brak pola = pusta kronika.
 
 ## Czerwona kartka drużyny (2.1.16, model gry)
 - Przepisy FIFA: w futsalu drużyna gra w osłabieniu 2 minuty albo do straconego gola; w piłce plażowej zawodnik wykluczony może być zastąpiony po 2 minutach.
@@ -79,6 +91,16 @@ Ekstraklasy do 18 maja.
 Model gry (brak formuły w regulaminie): turniej 16 drużyn w lipcu (10 z Ekstraklasy, 6 z 1 Ligi), 4 grupy po 4
 (koszyk 1 — 4 najsilniejsze), dwie najlepsze do ćwierćfinałów (1. A — 2. B itd.), półfinały, finał i mecz o 3. miejsce
 tego samego dnia; dogrywka 3 min, potem karne; mecze na neutralnym obiekcie.
+- Audyt 2.1.23 (b): ✓ istnienie — Regulamin Rozgrywek Piłki Plażowej na sezon 2026 (uchwała II/29 z 19.02.2026, PDF komunikatu na
+  cdn.laczynaspilka.pl), art. 1 ust. 1 c: „Pucharu Polski w Piłce Nożnej Plażowej Mężczyzn”; art. 2 ust. 3 pkt 4: „Formułę na dany sezon ustala
+  Komisja ds. Futsalu i Piłki Plażowej PZPN, w zależności od liczby zgłoszonych drużyn”; nagroda za zdobycie 12 000 zł (art. 14 ust. 5 d).
+  ✓ grupy, potem faza pucharowa — art. 10 ust. 3: kartki „otrzymane w fazie grupowej są anulowane […] wykonywane w kolejnych fazach rozgrywek”
+  (m.in. w Pucharze Polski mężczyzn). ✓ kto startuje — kluby zgłoszone (art. 5 ust. 2, ankieta i wpisowe 500 zł, termin 18.05.2026 — art. 5
+  ust. 3 c, 4 b); skład 10 + 6 i 16 drużyn — MODEL. ✗ → poprawione: termin i miejsce — Pomorski ZPN (pomorski-zpn.pl, 22.07.2026): „Puchar Polski
+  mężczyzn, który zostanie rozegrany w Gdańsku w dniach 23-26 lipca” (było: czwartek od 9.07, 5 dni). Gra: czwartek od 23.07, 4 dni
+  (czwartek — 1. kolejka, piątek — 2., sobota — 3. kolejka i ćwierćfinały, niedziela — półfinały, mecz o 3. miejsce i finał; podział — MODEL);
+  zawsze tydzień po drugim turnieju Ekstraklasy i przed MP. Puchary zapisane wcześniej grają w zapisanych terminach. Luka: brak oficjalnej
+  liczby drużyn i drabinki edycji 2026 (strona laczynaspilka.pl z tym samym tekstem — 403, nieużyta).
 
 ## Mistrzostwa, Superpuchar, piramida z awansami i barażami (2.1.18, wersja streszczona — H2, H4, H5)
 Moduły `piramida.ts` (dane i strefy, bez losu) i `finaly.ts` (rozgrywki), wołane codziennie z `futsalPlazaDnia` po ligach i pucharach
@@ -341,6 +363,19 @@ Moduł `trener.ts` (nowe pole opcjonalne `trenerzy`); te same funkcje dla mened�
 - Gra: zakładka Zasady — posiadane licencje, kurs w toku (godziny), sezony pracy w futsalu, zapis na kurs (warunki), zaliczenie → licencja (raport dnia w karierze zawodnika).
 - MODEL GRY: tempo 12 godzin kontaktowych tygodniowo, opłaty (1500 / 4000 / 8000 zł — tylko informacja), rok pracy w futsalu = sezon menedżera klubu z sekcją futsalu (model), warunek UEFA C dla Futsal B realizowany kursem Futsal C; godziny i program Szkoły Trenerów PZPN — niezweryfikowane.
 
+## Reprezentacje hali i plaży — audyt wobec UEFA / FIFA / BSWW (2.1.23 a)
+Moduły `reprezentacje.ts`, `kadry.ts`, `dzien.ts`. Bez nowych losowań (zwolnienia i progi to czysty odczyt; istniejące strumienie bez zmian).
+- ✓ Okna kadry A futsalu (`OKNA_FIFA_FUTSAL`) = FIFA Futsal International Match Calendar 2025–2028 (FIFA, wersja ostateczna 28.08.2025), co do dnia i typu: 2025 — 27.01–5.02, 3–12.03, 7–16.04, 15–24.09, 13–22.10, 9–12.11 (II), 15–24.12; 2026 — 6–15.04, 12–21.10, 2–11.11, 6–9.12 (II); 2027 — 22.02–3.03, 12–21.04, 6–15.09, 11–20.10, 13–22.12; 2028 — 10–19.04, 3–6.09 (II), 10–13.12 (II); Type I: „Monday morning to Wednesday night (following week)”, do 4 meczów; Type II: od niedzieli, do 2.
+- ✗ → poprawione: komentarz w kadry.ts przypisywał EURO okno 24.01–6.02.2028 — w IMC to „Championships for »A« representative teams of all confederations”; UEFA gra EURO co 4 lata (2026, 2030 — uefa.com „Futsal EURO 2026: Entries, format, calendar”).
+- ✓ MŚ futsalu 2028 — eliminacje UEFA (uefa.com „2028 Futsal World Cup qualifying: how it works” i „Main round groups”; regulamin UEFA 2026–28, art. 21): runda główna 12–21.10, 2–11.11, 6–9.12.2026, 22.02–3.03.2027, baraże 12–21.04.2027, elitarna 6–15.09, 11–20.10, 13–22.12.2027, baraże 10–19.04.2028 — wszystkie mecze gry w tych oknach.
+- ✗ → poprawione: terminy eliminacji EURO 2030 (MODEL) leżały poza oknami IMC 2028 (wstępna 25.01.2028 — okno mistrzostw konfederacji, główna 3–6.04.2028 i 2–5.10.2028 — w czasie MŚ). Teraz jak w cyklu EURO 2026 (wstępna 8–17.04.2024, główna w 4 oknach 9.12.2024–16.04.2025, baraże 18–24.09.2025 — uefa.com): wstępna 10–14.04.2028, główna 10 i 13.12.2028, 25 i 28.02, 14 i 17.04.2029, baraże 8 i 12.09.2029. MODEL: okna 2029 jak 2027 (IMC 2029+ nieopublikowany). Format EURO 2030 nieogłoszony — nadal format 2026. Edycja z rozegraną już styczniową rundą wstępną zostaje w dawnych terminach.
+- ✗ → poprawione: kwalifikacje europejskie MŚ plażowych 2027 grały się w grze 4–12.10.2026, a beachsoccer.com („El Salvador appointed host nation…”, 16.12.2026) podaje, że 4 miejsca UEFA są jeszcze do rozstrzygnięcia (rozkład: AFC 3, CAF 2, Concacaf 2, CONMEBOL 3, OFC 1, UEFA 4, gospodarz 1 ✓). MODEL: 28.06–6.07.2027 (lipiec jak Baku 2–9.07.2023), format jak 2025 (Kadyks). Edycja z kwalifikacjami już rozegranymi w październiku 2026 — bez zmian.
+- ✗ → poprawione: U-19 futsalu — „players born on or after 1 January 2008” (Regulations of the UEFA European Under-19 Futsal Championship 2026/27, rozdz. IV), w grze był wiek ≤ 19 w dniu gry. Teraz rocznik edycji (`rocznikU19Futsal(R)` = `KADRY.U19.rocznik(R − 1)` — wspólna definicja z kadrą U-19 11 × 11, `rokUr` z generatorReprezentacji), także w turnieju finałowym (26.09–3.10).
+- ✗ → poprawione: mecz turnieju reprezentacji nie zwalniał z meczu klubowego hali (zwalniało tylko zgrupowanie z `kadryFPDnia`). `zwolnienieReprFP`: kadra A futsalu — mecz w oknie IMC → całe okno; turniej finałowy EURO / MŚ — od 10 / 12 dni przed startem do ostatniego meczu Polski w etapie (IMC, s. 2); inne kadry i mecze poza oknami — dni meczów (MODEL; kalendarza zwolnień FIFA dla plaży w źródłach brak).
+- ✓ Kod wspólny z 11 × 11: prawo gry dla Polski (`kwalifikujeSieDoPolski`), blokada meczu hali przy powołaniu 11 × 11 (`naKadrze`), od 2.1.23 także w progu powołań hali i plaży (pierwszeństwo kadry 11 × 11 — MODEL: jeden zawodnik, jedno zgrupowanie w dniu); rocznik U-19 z `KADRY`. Powołania hali i plaży nie są w rejestrze `powolaniNaDzien` (rejestr dotyczy innych federacji 11 × 11) — luka świadoma, bez zmian w obszarze sesji 4.
+- MODEL bez zmian: progi powołań (ocena, szczebel ligi, wiek min. 19 w A futsalu i 18 na plaży — PZPN nie publikuje kryteriów, pzpn.pl 403), terminy zgrupowań U-19 i plaży, turniej towarzyski futsalu w listopadzie (✗ wobec IMC: po 20.11 brak okna — w 2026 okno 2–11.11, w 2027 brak listopadowego; termin zostawiony, by nie zmieniać przebiegu istniejących edycji; zwalnia tylko w dni meczów).
+- Luki danych: format i terminy EURO 2030 (wybór gospodarza 09.2027), terminy MŚ plażowych 2027 i ich kwalifikacji, EBSL 2027 (miejsca i daty), IMC po 2028, kadry PZPN futsalu i plaży (pzpn.pl — 403, nie obchodzimy).
+
 ## Powołania i statystyki reprezentacyjne (2.1.19 — H39)
 - Kategorie w grze: reprezentacja Polski w futsalu (A), U-19 w futsalu, reprezentacja w piłce nożnej plażowej (A) — progi powołań bez zmian (kadry.ts, model z 2.0.6); kadry kobiet (futsal, plaża) — tylko katalog (postacie gry to mężczyźni); młodzieżowych kadr plażowych w źródłach PZPN nie ma — nie wymyślamy.
 - Powołanie do meczów turniejów (EURO, MŚ, U-19 EURO, EBSL, turniej towarzyski) — na bieżąco wg progu (`progKadry`); każdy mecz w historii powołań.
@@ -530,6 +565,13 @@ Porównanie z klatkami wzorca (artefakt „Wzorzec Gra B — klatki N1–N14”,
 - Realizacja: FOGO Futsal Ekstraklasa 2025/26 ma wszystkie mecze bezpłatnie na kanale YouTube ligi, realizowane przez Sfera TV i KP Sport (komunikat spółki: https://www.futsalekstraklasa.pl/aktualnosc/komunikat-ws-transmisji-meczow-fogo-futsal-ekstraklasy-w-sezonie-20252026). TVP Sport pokazuje wybrane mecze fazy zasadniczej, najciekawsze mecze play-off i finał (umowa do końca sezonu 2025/26: https://sport.tvp.pl/83093343/fogo-futsal-ekstraklasa-ponownie-na-antenach-tvp-sport-umowa-podpisana-do-konca-sezonu-20252026). W grze liga to `tv_lekka`, a play-off i finał to `tv`. I liga futsalu, Superpuchar, puchar i piłka plażowa: NIEZWERYFIKOWANE, MODEL (stream klubu, stream organizatora turnieju MP, niższe szczeble bez grafiki).
 - Zasady na grafice: zmiany hokejowe bez limitu (Przepis 3 obu dyscyplin). Plaża nigdy nie kończy się remisem: dogrywka 3 min i rzuty karne, także w lidze (Przepis 10). Futsal: remis w lidze, w meczu pucharowym dogrywka 2 × 5 min i karne (`ROZSTRZYGNIECIE`).
 - Gesty sędziego futsalu: `GESTY_SEDZIEGO_FP` i `zdarzenieSedziegoFP(wpis)`. Wznowienie daje `futsalOdliczanie` (sędzia odlicza 4 s na widoku, Przepis 13), time-out daje `futsalCzas` (znak „T”, Przepis 7). Klipy pochodzą z pakietu ruchu sesji 4 (`gestStudia`). Scena meczu bierze je przez `stadionFP.gestSedziego(wpis)`.
+
+### Komentarz i oprawa TV meczu 3D tym samym kodem co 11 × 11 (2.1.23)
+- `ui/futsalPlaza/transmisjaFP.ts` (`TransmisjaFP`, `kontekstKomentarzaFP`, `planszaSkladuFP`, `planszaSedziowFP`) i `ui/futsalPlaza/OprawaZdarzenFP.tsx`. Scena hali nie nadaje minut i gwizdków na szynę zdarzeń 3D (MeczGrany3D robi to tylko dla 11 × 11), więc robi to transmisja z minut silnika hali (`minutaFP`), jak `nadajMinute`.
+- Komentarz: duet sprawozdawca + ekspert z puli świata (`duetMeczuSwiata`, profil futsal / plaża), napisy i głos `NapisyKomentarza` z opcją `wlasny`. Plaża: 3 tercje, bez „połowy”, dogrywki 2 × 15 i typu 1X2. Futsal: przerwa na żądanie z relacji, faule akumulowane z silnika hali (ten sam licznik co belka). Czerwona: osłabienie 2 min (futsal: albo do straconego gola). Głos relacji („komentator-hali”) zastąpiony duetem.
+- Belka: wynik rośnie dopiero po golu w 3D, zegar okresu odliczany (czas czysty, bez doliczonego czasu), faule akumulowane z minuty silnika; w powtórce belka schowana.
+- Grafiki wspólne z 11 × 11: belka strzelca i czerwonej kartki (`DolnaBelkaTV`), napisy PRZERWA / KONIEC 1. TERCJI / KONIEC MECZU (z karnymi lub „po dogrywce”), statystyki w przerwie i po meczu (`StatystykiTVKarta`: strzały, faule, faule akumulowane, czerwone kartki), lista składów i sędziowie przed meczem, przerywnik i stinger powtórki. Zmian lotnych nie podpisujemy (MODEL realizacji).
+- MODEL: szczebel komentarza wg realizacji (TV / internet — duet, stream — jeden głos, nagranie — amatorski), minuta na belce gola = minuta silnika hali. Test: parytet 100 („2.1.23 (audyt komentarza i belki FP)”).
 
 ### Morze i horyzont (2.1.19, etap 8e)
 - Shader morza bierze barwy odbicia i horyzontu z `koloryNieba` (pogodaSwiatlo, jak Mecz3D). Za falującą wodą (650 m) leży płaska woda do zasięgu kamery meczu (900 m). Perspektywa powietrzna kończy się przy 860 m w kolorze horyzontu nieba, więc woda i niebo łączą się bez pasa.

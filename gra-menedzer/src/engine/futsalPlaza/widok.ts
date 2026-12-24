@@ -44,6 +44,7 @@ import { dlaczegoNieGra } from "./dlaczego";
 import { NAZWA_STREFY, piramidaDoUI, strefa } from "./piramida";
 import { rozgrywki, isoFP } from "./rozgrywki";
 import { umowaButowFP, umowyDruzynyFP } from "./umowy";
+import { kronikaFPDoUI } from "./statystykiFP";
 
 export const zasadyFPDoUI = () => ZASADY_FP.map((z) => ({ kod: z.kod, tresc: z.tresc, model: z.pewnosc === "model" }));
 
@@ -112,6 +113,8 @@ export function widokFP(s: StanGry, zid: string) {
     mlodziez: widokMlodziezy(st?.mlodziez, zid),
     // 2.1.19 (sesja 3): rozgrywki w tle — turnieje zimowe, kobiety, puchary europejskie, turnieje reprezentacji
     swiat: widokSwiata(s, zid),
+    // 2.1.23 (c): historia mistrzów, królowie strzelców i najlepsi zawodnicy rozgrywek (wspólny kod statystyk)
+    kronika: kronikaFPDoUI(s, zid),
     // 2.1.19 (H15): sekcja futsalu juniorów klubu zawodnika (kategorie MMP, kadra 14, kryterium licencyjne S.01)
     akademia: sekcjaJuniorowFutsalu(s, z.klubId),
     // 2.1.19 (H24): ranking reprezentacji (model Elo jak ranking FIFA) — czołówka i Polska
@@ -142,7 +145,7 @@ export function historiaFP(w: Pick<WidokFP, "historia" | "turnieje" | "kadry" | 
   };
   const MED = ["🥇", "🥈", "🥉"];
   const gablota = w.turnieje.filter((t) => t.miejsce >= 1 && t.miejsce <= 3).map((t) => ({ znak: MED[t.miejsce - 1], nazwa: t.nazwa, miejsce: t.miejsce, dysc: t.dysc }));
-  const sezony = w.historia.map((h) => ({ dysc: h.dysc, tekst: `${h.druzyna} · ${h.ligaNazwa}`, wart: `${h.miejsce ? `${h.miejsce}. miejsce · ` : ""}${h.mecze} m., ${h.gole} g., ${h.asysty} as.${h.mvp ? ` · MVP ×${h.mvp}` : ""}` }));
+  const sezony = w.historia.map((h) => ({ dysc: h.dysc, tekst: `${h.druzyna} · ${h.ligaNazwa}`, wart: `${h.miejsce ? `${h.miejsce}. miejsce · ` : ""}${h.mecze} m., ${h.gole} g., ${h.asysty} as.${h.mvp ? ` · najlepszy zawodnik ×${h.mvp}` : ""}` }));
   // 2.1.15: nagrody indywidualne (król strzelców, najlepszy zawodnik, drużyna sezonu)
   const nagrody = (w.nagrody ?? []).map((n) => ({ znak: "🏅", nazwa: n.nazwa, opis: `${n.dysc === "futsal" ? "Futsal" : "Plaża"} · ${n.liga} ${n.sezon}`, wart: n.wart ?? "", dysc: n.dysc }));
   return { futsal: bilans("futsal"), plaza: bilans("plaza"), gablota, nagrody, sezony, tytuly: gablota.filter((g) => g.miejsce === 1).length };
