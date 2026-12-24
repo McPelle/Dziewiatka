@@ -46,6 +46,7 @@ jest niebezpieczna. Testy: parytet-trybow 263 (zapis = gra bez przerwy), 270 (pa
 | generatorSedziow/obsada.ts (ZEWN) | obsada meczu kadry | przed meczem | NIE | — | — |
 | urazy.ts | dzisiaj(), mechanizm urazu | pełny klucz / jedno wywołanie | NIE | — | — |
 | generatorPucharow/silnik.ts, kraj.ts | skład i sezon pucharów | ziarno\|sezon\|… + bieżący/inny sezon | TAK | strzelcy finału PP (4 kariery, 2028-05) | naprawione 2.1.23 (klucz „bieżący sezon gry / inny”, też kadry.ts; sekcja 285) |
+| kadryLimity/zgloszenie.ts | nazwy polskich klubów (_nazwyPL) | obiekt s.kluby → + dzień gry, liczba klubów | TAK | zwolnienie zawodnika AI (lista A), kasa klubu (4 kariery, zawodnik 2027-05) | naprawione 2.1.23 (sekcja 287) |
 | urazy.ts | mechanizm urazu (ostatniMech) | id zawodnika + dzień gry | TAK | opis urazu z obozu AI (4 kariery, 2027-03) | naprawione 2.1.23 (tylko ten sam dzień gry; sekcja 282) |
 | generatorPucharow/kadry.ts | kadry pucharowe | klucz\|sezon | TAK | strzelcy pucharów | naprawione (`s.kadryPPWe`) |
 | generatorKorkow/rejestrGlobalny.ts, index.ts | sygnatury butów, zegar | kolejność rejestracji; zegar w `doZapisu` | MOŻE | wygląd butów | zegar naprawiony |

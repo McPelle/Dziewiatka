@@ -48,3 +48,4 @@ Wejście w „Mój klub” mniej zacina ekran na słabszych telefonach.
 Czerwone przyciski potwierdzenia (np. „Obniż”) i wybrana opcja „Auto” w ustawieniach grafiki mają czytelniejszy napis.
 Strzelcy w relacjach z Pucharu Polski są tacy sami bez względu na to, czy gra była w międzyczasie zapisywana.
 Podgląd stadionu w „Mój klub” pojawia się bez długiego zacięcia ekranu.
+Kluby komputera zwalniają i dobierają zawodników tak samo bez względu na to, czy grę zapisywano i wczytywano.
