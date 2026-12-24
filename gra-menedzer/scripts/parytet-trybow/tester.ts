@@ -5978,6 +5978,32 @@ async function sekcja100HalaSesja3() {
       const sf = STF.strojSceny3dFP(s, "test-h49", "futsal"), sp = STF.strojSceny3dFP(s, "test-h49", "plaza"), sd = STF.strojSceny3dFP(s, "nikt", "plaza");
       const ok49 = sf.buty === "#c8102e" && sf.korki === null && !sf.boso && sp.boso === true && sp.opaski === "#151515" && sd.boso === true && !sd.opaski;
       ok(ok29 && zLic > 0 && ciagla && ok32 && ciagla32 && ok25 && ok26 && ok4 && ok49, `2.1.26 (audyt 50 punktów): H29 punkty ujemne licencji w tabeli (${zLic} drużyn w 10 sezonach FE/I ligi): ${ok29}; zapis w połowie sezonu = gra ciągła: ${ciagla}; H32 saldo sekcji ${kl?.nazwa} Futsal w kasie klubu (${saldo} zł, raz): ${ok32}, zapis = gra ciągła: ${ciagla32}; H25 time-out ${to}/${toR}, 4 sekundy ${c4}/${c4M}, gole bez zmian: ${ok25}; H26 wolny wykonuje sfaulowany (${fl} fauli): ${ok26}; H4 półfinały MP: ${ok4}; H49 strój → 3D: ${ok49}`); }
+    // 2.1.26 (oprawa 3D hali i plaży): otoczenie, kibice, spiker, dźwięk, ławki, stolik, sędziowie i trybuny z GOTOWYCH modułów (sesja 7 / 6 / 5) —
+    // podłączone importy (regex), jedna liczba widzów z frekwencji silnika (H35), obsada sędziów z obsadaFP, brak rnd() i Math.random w oprawie
+    { const bez = (f: string) => czytaj(`src/ui/futsalPlaza/${f}`).replace(/\/\/.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, "");
+      const ha = bez("hala3d.ts"), ar = bez("arena3d.ts"), tl = bez("tlumFP.ts"), sp = bez("spikerFP.ts"), dz = bez("dzwiekFP.ts"), mz = bez("Mecz3DFP.tsx"), sc = bez("scenaMeczuFP.ts"), op = bez("OprawaZdarzenFP.tsx"), ao = bez("arenaOtoczenie.ts"), st = bez("stadionFP.ts");
+      const mod: Record<string, boolean> = {
+        trybuny: /import \{[^}]*zbudujTrybuneModulowa[^}]*\} from "\.\.\/three\/trybuny3d"/.test(ha) && /zbudujTrybuneModulowa[^}]*\} from "\.\.\/three\/trybuny3d"/.test(ar),
+        kibice: /from "\.\.\/three\/zasoby\/kibic3d"/.test(tl) && /from "\.\.\/three\/zasoby\/ubiorKibicow"/.test(tl) && /tlumFP\(miejscaK/.test(ha) && /tlumFP\(miejscaK/.test(ar),
+        lawkiHali: /import \{ lawka3d \} from "\.\.\/ubiorSztabu3d"/.test(ha) && /lawka3d\(wyp, /.test(ha) && !/new THREE\.InstancedMesh\(geoK/.test(ha),
+        stolikHali: /import \{ zbudujStanowiskoCzwartego \} from "\.\.\/three\/lawkaRezerwowych3d"/.test(ha) && (ha.match(/zbudujStanowiskoCzwartego\(/g) ?? []).length >= 1 && /for \(const dx of \[-0\.6, 0\.6\]\)/.test(ha),
+        lawkiPlazy: /zbudujLawkeRezerwowych\(sx, uL/.test(ar) && /for \(const dx of \[-0\.6, 0\.6\]\) \{ const st4 = zbudujStanowiskoCzwartego\(/.test(ar),
+        otoczenie: /from "\.\.\/three\/otoczenie\/roslinnosc"/.test(ao) && /from "\.\.\/three\/otoczenie\/materialy"/.test(ar) && /zbudujBandy/.test(ha + ar),
+        spiker: /from "\.\.\/\.\.\/engine\/spiker"/.test(sp) && /from "\.\.\/spiker"/.test(sp) && /NapisySpikera/.test(mz),
+        dzwiek: /from "\.\.\/dzwiek\/atmosfera"/.test(dz) && /from "\.\.\/dzwiek\/dzwiekMeczu"/.test(mz) && /akustyka/.test(st),
+        oprawaTV: /from "\.\.\/realizm\/oprawaTV\/ElementyTV"/.test(op) && /from "\.\.\/transmisja\/most3d"/.test(mz),
+        sedziowie: /import \{ aiSedziowHaliDlaRdzenia \} from "\.\.\/\.\.\/engine\/aiSedziow3d"/.test(sc) && /obsadaFP\(s, L, kol, m\.a, m\.b\)/.test(sc) && /aiSedziow: aiSedziowMeczuFP\(s, mecz\.L, mecz\.kol, mecz\.m\)/.test(mz),
+        widzowie: /frekwencjaMeczu\(s, mecz\.L, mecz\.kol, mecz\.m\.a, mecz\.m\.b\)/.test(mz) && /zapelnienie \}, mecz\.nazwy\)/.test(mz) && /zapelnienie/.test(ha),
+      };
+      const oprawa = [ha, ar, tl, sp, dz, mz, sc, op, ao, st].join("\n"); const okLos = !/\brnd\(|Math\.random|engine\/los"|silnikSymulacja/.test(oprawa);
+      // obsada: trzeci sędzia i mierzący czas tylko z obsady meczu (Ekstraklasa — pełna; ZPN — dwóch sędziów)
+      const SCF = await import("../../src/ui/futsalPlaza/scenaMeczuFP"), SDF = await import("../../src/engine/futsalPlaza/sedziowie"), LGx = await import("../../src/engine/futsalPlaza/liga");
+      const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
+      const E = LGx.ligaFP(s, "fEkstra", 2026, undefined), Zp = LGx.ligaFP(s, "fZPN", 2026, "mazowieckie"); let okOb = true;
+      for (const L of [E, Zp]) { const [a, b] = L.terminarz[0][0]; const m = LGx.symulujMecz(s, L, 0, a, b); const f = SCF.aiSedziowMeczuFP(s, L, 0, m); const ob = SDF.obsadaFP(s, L, 0, a, b);
+        okOb &&= typeof f === "function" && (L === E ? !!ob.trzeci && !!ob.czas : !ob.trzeci && !ob.czas); }
+      const brak = Object.entries(mod).filter(([, v]) => !v).map(([k]) => k);
+      ok(!brak.length && okLos && okOb, `2.1.26 — oprawa 3D hali i plaży z gotowych modułów (${brak.length ? `NIE: ${brak.join(", ")}` : Object.keys(mod).join(", ")}); bez rnd() w oprawie (${okLos}); obsada sędziów sceny z obsadaFP (${okOb})`); }
     // 2.1.20: komplety hali i plaży jako dane i ekonomia (FE art. 32.5, 32.1 b, 10.8; umowa sprzętowa wspólnym kodem sponsorów 11 × 11)
     { const KP = await import("../../src/engine/futsalPlaza/komplety"), SZ = await import("../../src/engine/generatorSponsorow/szczebel"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
       const E = FP.ligaFP(s, "fEkstra", 2026, undefined), Z = FP.ligaFP(s, "fZPN", 2026, "mazowieckie"), B = FP.ligaFP(s, "pEkstra", 2027, undefined);
