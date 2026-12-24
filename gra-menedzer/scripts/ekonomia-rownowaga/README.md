@@ -87,3 +87,39 @@ III liga (szczebel 4) średnia +9,2% (2026: +16,4%, bez poprawki +11,6%) — w p
 (m i z) bez zmian względem 2.1.19. Pozostaje asymetria: zdarzenie „sponsor chce zerwać umowę” (generatorWydarzen,
 domyślnie „rozstanie za porozumieniem”) i upadłości sponsorów dotyczą tylko klubu gracza (ok. 1–3 mln zł w Ekstraklasie).
 Czas `rozliczPremieKontraktowe` (2.1.19, wszystkie kluby): ok. 1,4 ms na kolejkę przy 3263 zawodnikach.
+
+## 2.1.21 — skala GT Ekstraklasy i I ligi (`dziesiecSezonow.ts --poziomy`, `skalaGT.ts`)
+
+`--poziomy` wypisuje na koniec sezonu dla szczebli 1–4: przychody planu na klub, fundusz płac zawodników, płace/przychody,
+sprzedaże zawodników szczebla (w tym za granicę) i średnią kasę. Mnożniki skali i źródła: `generatorFinansow/README.md`.
+`skalaGT.ts` (~2 min) sprawdza przejście starego zapisu (`migrujSkaleGT`) i podaje medianę pensji szczebla.
+
+Kariera menedżera, ziarno 2026, średnie z 10 sezonów (mln zł; GT 2025/26 bez transferów — plan nie zawiera transferów):
+
+| szczebel | przychody planu / klub | płace zawodników / klub | płace/przychody | sprzedaże szczebla / sezon (za granicę) |
+|---|---|---|---|---|
+| Ekstraklasa przed | 48,0 | 14,2 | 0,30 | 55 (13 wyjazdów, 20) |
+| Ekstraklasa po | 74,8 | 33,7 | 0,45 (+ sztab ≈ 0,6) | 107 (11 wyjazdów, 66) |
+| GT Ekstraklasa | ≈ 71 | ≈ 33–36 (z ~46 mln płac) | ≈ 0,61 wszystkie płace | 301 |
+| I liga przed | 12,0 | 4,5 | 0,37 | 18 |
+| I liga po | 20,8 | 12,4 | 0,60 (+ sztab ≈ 0,7) | 16 |
+| GT I liga | ≈ 18,9 | ≈ 16,6 wszystkie płace | ≈ 0,87 | 19 |
+
+Długa gra (ziarno 2026, kariery m i z): 0 upadłości przed i po; AI pod kreską przed 0,7–4,9%, po 2,2–13,4% (próg 30%);
+restrukturyzacje 1 → 3 (w 20 sezonach-karierach). II liga: płace/przychody 0,41 → 0,52 (spadkowicze z I ligi z wyższymi
+kontraktami; klauzule spadkowe tną pensje do −35% na sezon). Luka: transfery Ekstraklasy ~1/3 GT — gra ma ~11 wyjazdów za granicę
+na sezon (częstość bez zmian, żeby nie zmieniać kadr świata), średnio ~6 mln zł.
+
+Próg „klub gracza ≤ max(1, 2× p90 AI)” po skali (ziarno 2026): z/2027 1,00 i z/2030 1,47. Przyczyna (rozbicie księgi
+klubu postaci, Bibiczanka Bibice, klasa A, plan ~58 tys. zł): kategoria „transfery” +48,7 tys. zł (2027) i +59,9 tys. zł
+(2030) — to nie solidarność od sprzedaży za granicę ×4, tylko losowe zdarzenie realia5 #9/#10, wyłącznie dla klubu gracza
+(od II ligi w dół): wymyślony „wychowanek” przechodził między klubami zagranicznymi za 0,3–6 mln zł (tu 3,22 i 5,99 mln),
+klub dostawał 1–1,5% kwoty. Ten sam strumień był przed skalą (2d1accb89: +22,2 / +31,2 / +36,9 tys. zł w 2026/2027/2029,
+saldo 0,51–0,81 — próg nie pękł z przypadku); skala zmieniła tylko przebieg losowania. Kluby AI tych pieniędzy nie
+dostawały. Poprawka (2.1.21): zdarzenie usunięte; wkład solidarnościowy z dalszych transferów za granicą liczy
+`generatorRynku/zagranica.ts: dalszeTransferyZagranica` dla każdego klubu (gracz i AI) — tylko za zawodników, którzy
+naprawdę wyjechali ze świata gry, udziały wg RSTP FIFA zał. 5 z lat szkolenia 12–23 (`udzialySolidarnosci`, ten sam podział
+co `rozliczenieSzkoleniowe`); szansa dalszego transferu (0,2/sezon), kwota (×0,5–1,5 poprzedniej) i wiek końca (33) — MODEL.
+
+Pomiar po poprawce (10 sezonów, kariery m i z): ziarno 2026 — OK, 0 upadłości, klub postaci 0,31–0,67 (p90 AI 0,27–0,41),
+menedżer −0,05–0,31; ziarno 7 — OK, klub postaci 0,11–0,76, menedżer −0,02–0,70, 1 upadłość (z/2035, w progu 1%).

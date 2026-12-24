@@ -8,6 +8,7 @@ import { bezImiennika } from "../osobyGenerowane/bariera";
 import { IMIONA, NAZWISKA, NAZWISKA_GORALSKIE, NAZWISKA_KASZUBSKIE, NAZWISKA_MAZURSKIE, NAZWISKA_PODLASKIE, NAZWISKA_SLASKIE } from "../../data/nazwy";
 import type { Pracownik, StanGry, Zawodnik } from "../types";
 import { osobaSwiata } from "../ludzieSwiata/odczyt"; // łatka 1.6.7: trwały prezes klubu
+import { PREZESI_KLUBOW } from "../../data/prezesiKlubow";
 import type { Gwara, Osobowosc, Rejestr, RolaRozmowcy, Rozmowca } from "./typy";
 import { charakterZawodnika, OSOBOWOSC_CHARAKTERU } from "../tozsamosc/rdzen"; // 2.1.10: charakter z kreatora / DNA — ton rozmów i konferencji
 
@@ -157,8 +158,30 @@ export function imieZSzerokiejPuli(klucz: string, plec: "M" | "K"): { imie: stri
   const n = () => { const x = NAZW_SZER[Math.floor(r() * NAZW_SZER.length)]; return k ? NAZW_K(x) : x; };
   return bezImiennika(IM[Math.floor(r() * IM.length)], n(), () => IM[Math.floor(r() * IM.length)], n);
 }
+/**
+ * Sesja 7 (2.1.22): prawdziwy prezes klubu (data/prezesiKlubow — potwierdzony na pobranej stronie klubu) — tylko w grach z
+ * znacznikiem s.prezesiRealni (nowe gry). Zmienia wyłącznie imię, nazwisko i płeć (gdy źródło ją podaje); DNA, wiek i charakter
+ * zostają z klucza „prezes:<klubId>” — decyzje zarządu i zwolnienia liczone z DNA bez zmian. Drużyny rezerw (rezerwyKlubu): pominięte
+ * (ta sama osoba co w pierwszej drużynie — jedna osoba nie może mieć dwóch tożsamości w rejestrze świata).
+ */
+export function prezesRealny(s: StanGry | undefined, klubId: string): { imie: string; nazwisko: string; plec?: "M" | "K" } | null {
+  if (!s?.prezesiRealni) return null;
+  const k = s.kluby?.[klubId]; const p = k ? PREZESI_KLUBOW[k.nazwa] : undefined;
+  return p && !p.rezerwyKlubu ? p : null;
+}
+/** Prezes klubu: osoba z klucza „prezes:<klubId>”, w nowych grach z prawdziwym imieniem i nazwiskiem (prezesRealny). */
+export function prezesZKlucza(s: StanGry | undefined, klubId: string): ReturnType<typeof osobaZKlucza> & { realny?: true } {
+  const o = osobaZKlucza(`prezes:${klubId}`, 0.12), r = prezesRealny(s, klubId);
+  return r ? { ...o, imie: r.imie, nazwisko: r.nazwisko, plec: r.plec ?? o.plec, realny: true } : o;
+}
+/** Imiona prawdziwych prezesów tego świata (zarezerwowane: osoby generowane ich nie dostają). */
+export function imionaPrezesowRealnych(s: StanGry): Set<string> {
+  const w = new Set<string>(); if (!s.prezesiRealni) return w;
+  for (const id in s.kluby) { const r = prezesRealny(s, id); if (r) w.add(`${r.imie} ${r.nazwisko}`); }
+  return w;
+}
 export function rozmowcaWirtualny(s: StanGry, rola: RolaRozmowcy, klucz: string, opis?: string, kobietaSzansa = 0.2): Rozmowca {
-  const o = osobaZKlucza(`${rola}:${klucz}`, kobietaSzansa);
+  const o = rola === "prezes" && !!s?.kluby?.[klucz] ? prezesZKlucza(s, klucz) : osobaZKlucza(`${rola}:${klucz}`, kobietaSzansa);
   if (rola === "prezes") o.wiek = Math.max(o.wiek, 42);
   return { klucz: `${rola}:${klucz}`, rola, imie: o.imie, nazwisko: o.nazwisko, plec: o.plec, wiek: o.wiek, dna: o.dna, os: osobowoscOsoby(s, rola, o.dna, { wiek: o.wiek }), opis };
 }
@@ -179,8 +202,8 @@ export const rozmowcaKierownik = (s: StanGry) => rozmowcaWirtualny(s, "kierownik
 export function rozmowcaAgent(s: StanGry, z: Zawodnik): Rozmowca {
   if (z.agent) {
     const [imie, ...n] = z.agent.split(" ");
-    const dna = haszDna("agent:" + z.agent);
-    return { klucz: "agent:" + z.agent, rola: "agent", imie, nazwisko: n.join(" ") || imie, plec: plecZImienia(imie), wiek: 40, dna, os: osobowoscOsoby(s, "agent", dna, { wiek: 40 }), opis: `agent: ${z.imie} ${z.nazwisko}` };
+    const dna = haszDna("agent:" + z.agent), wiek = 30 + (dna % 35); // wiek z DNA agenta (wcześniej każdy agent miał 40 lat)
+    return { klucz: "agent:" + z.agent, rola: "agent", imie, nazwisko: n.join(" ") || imie, plec: plecZImienia(imie), wiek, dna, os: osobowoscOsoby(s, "agent", dna, { wiek }), opis: `agent: ${z.imie} ${z.nazwisko}` };
   }
   return rozmowcaWirtualny(s, "agent", z.id, `agent: ${z.imie} ${z.nazwisko}`, 0.15);
 }

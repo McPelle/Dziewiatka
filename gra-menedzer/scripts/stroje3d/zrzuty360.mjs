@@ -10,8 +10,8 @@ import fs from "node:fs"; import path from "node:path"; import os from "node:os"
 const require = createRequire(import.meta.url);
 let chromium; try { ({ chromium } = require("playwright")); } catch { ({ chromium } = require(path.join(process.env.NODE_PATH || "/opt/node22/lib/node_modules", "playwright"))); }
 const TU = path.dirname(fileURLToPath(import.meta.url)), GRA = path.resolve(TU, "../..");
-const SCR = "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad";
-const TMP = process.env.STUDIO_TMP || (fs.existsSync(SCR) ? SCR : os.tmpdir());
+// katalog roboczy: STUDIO_TMP albo ZRZUTY_DIR, domyślnie scripts/regresja/robocze (poza repo — .gitignore)
+const TMP = process.env.STUDIO_TMP || process.env.ZRZUTY_DIR || path.join(GRA, "scripts/regresja/robocze"); void os;
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
 const nazwa = process.argv[2] && !process.argv[2].startsWith("--") ? process.argv[2] : "teraz";
 const ZR = path.resolve(arg("--zrodla", GRA));
@@ -76,7 +76,7 @@ const SCEN = [
   // zgłoszenie #1151: AKS 1947 Busko Zdrój (Betclic 3. Liga), domowy — „Betclic” pod linią herbu, nad sponsorem; + Ekstraklasa i II liga
   { id: "betclic_busko", q: "betclic=1&liga=l3&baza=%23e0262b&dod=%23ffffff&spod=%23ffffff&getry=%23e0262b&wzor=jednolity&kol=V&rekaw=Gajewski%20Transport", kadry: [["rekawL", 1.35, [0.2, 1.33, 0], 2.4], ["piers", 0, [0, 1.38, 0.1], 2.6]] },
   { id: "betclic_busko_sam", q: "betclic=1&liga=l3&baza=%23e0262b&dod=%23ffffff&spod=%23ffffff&wzor=jednolity&kol=V&tryb=stroj&rekaw=Gajewski%20Transport", kadry: [["piers", 0, [0, 1.38, 0.1], 2.6]] },
-  { id: "ekstraklasa", q: "betclic=1&liga=ekstra&baza=%23005ca9&dod=%23ffffff&spod=%23ffffff&wzor=jednolity&kol=okragly&piers=STS", kadry: [["rekawP", -1.35, [-0.2, 1.33, 0], 2.4], ["piers", 0, [0, 1.38, 0.1], 2.6]] },
+  { id: "ekstraklasa", q: "betclic=1&liga=ekstra&baza=%23005ca9&dod=%23ffffff&spod=%23ffffff&wzor=jednolity&kol=okragly&piers=Kamionylan%20Ogrody", kadry: [["rekawP", -1.35, [-0.2, 1.33, 0], 2.4], ["piers", 0, [0, 1.38, 0.1], 2.6]] },
   { id: "liga2_polo", q: "betclic=1&liga=l2&baza=%23ffd400&dod=%23111111&spod=%23111111&wzor=jednolity&kol=polo", kadry: [["rekawP", -1.35, [-0.2, 1.33, 0], 2.4], ["piers", 0, [0, 1.38, 0.1], 2.6]] },
   // #1154: rozgrywki świata — Lech w LM, klub zagraniczny w LE, Polska A el. MŚ i towarzyski, CONMEBOL (Brazylia, 5 gwiazdek), CAF (Senegal)
   { id: "lech_lm", q: "betclic=1&liga=lm&baza=%23004c97&dod=%23ffffff&spod=%23ffffff&wzor=jednolity&kol=okragly&piers=Fikcja%20Bank", kadry: [["rekawP", -1.35, [-0.2, 1.33, 0], 2.4], ["rekawL", 1.35, [0.2, 1.33, 0], 2.4], ["piers", 0, [0, 1.38, 0.1], 2.6]] },

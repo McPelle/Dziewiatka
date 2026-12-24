@@ -1,4 +1,5 @@
 import { migrujNazwyMarek } from "../engine/migracjaMarek";
+import { bezNakladki, nakladkaAktywna, nakladkaPoWczytaniu } from "../engine/generatorPucharowEuropejskich/kalibracjaGosci";
 import { wiadomoscAktualizacji, zastosujPaczkiSwiata } from "../engine/aktualizacjaSwiata/rocznik"; // sesja 7: roczna aktualizacja świata
 import { wyczyscPamiecModulow } from "../engine/resetModulow";
 import { ustawPrzedDniem } from "../engine/przedDniem"; // B5
@@ -67,6 +68,7 @@ import { migrujTrudnosc } from "../engine/trudnosc/stan";
 import { odmowaJednegoZapisu, oznaczJedenZapis, slotJednegoZapisu } from "./trudnosc/jedenZapis";
 import { migrujKarieraZawodnika } from "../engine/karieraZawodnika/migracja";
 import { migrujKoniecKariery } from "../engine/koniecKariery/swiat";
+import { migrujDyrektorow } from "../engine/dyrektorzy"; // 2.1.20 [sztab][akademia]: stare kariery — sztab i nabór dalej prowadzi gracz
 import { dataBiezaca } from "../engine/dzien";
 import { CO_ILE, listaAutozapisow, odbudujIndeks, odczytajBezpiecznie, kluczPierscienia, sumaKontrolna, usunBezpiecznie, usunPierscien, wpiszDoPierscienia, zapiszBezpiecznie, type Magazyn, type MetaAutozapisu } from "./zapisOdporny"; // P117
 
@@ -276,6 +278,8 @@ function podepnijWejscie() {
  * jak dotąd (ostatni stan zawsze trafia do zapisu; w tle przeglądarka dławi zegary, a iOS może zaraz zamrozić kartę).
  */
 async function tekstZapisu(st: StanGry, pm?: PomiarZapisu): Promise<{ t: string; w?: string | WartoscGzip; suma?: string }> {
+  // kalibracja UEFA (2.1.22): mecz z nakładką — zapis jednym kawałkiem, z oryginalnymi umiejętnościami gości (bezNakladki)
+  if (nakladkaAktywna(st)) { if (pm) pm.sciezka = "całość"; return { t: bezNakladki(st, () => JSON.stringify(doZapisu(st))) }; }
   for (let proba = 1; proba <= 2 && !ukryta(); proba++) {
     podepnijWejscie();
     const start = zmianyStanu.n, sg = WEB && !_bezStrumienia ? strumienGzip() : null;
@@ -379,7 +383,7 @@ export async function zapiszSlot(s: StanGry, opcje: { nowy?: boolean; id?: strin
   const klub = s.kluby?.[s.mojKlub]; const kz = jestKZ(s);
   const id = (kz ? null : slotJednegoZapisu(s)) ?? opcje.id ?? (!opcje.nowy && s.slotId ? s.slotId : String(Date.now())); // „jeden zapis” — zawsze ten sam slot
   s.slotId = id;
-  const json = JSON.stringify(doZapisu(s));
+  const json = bezNakladki(s, () => JSON.stringify(doZapisu(s))); // kalibracja UEFA: w zapisie oryginalne umiejętności gości
   const meta: MetaZapisu = {
     id,
     nazwa: kz ? metaNazwaKZ(s) : klub?.nazwa ?? "Kariera",
@@ -461,6 +465,7 @@ function przygotuj(s: StanGry, o: { nowaGra?: boolean } = {}): StanGry {
   krok("dyscyplina", () => { stanDyscypliny(s); }); // generatorDyscypliny: stare zapisy — pusty stan (komunikaty, orzeczenia, składy orzekające)
   krok("sedziowie", () => { kadraSedziow(s); }); // generator sędziów: kadra kolegium ZPN (stare zapisy — tworzona z ziarna kariery); PRZED „dna”
   krok("kluby UEFA", () => { stanKlubowUefa(s); }); // engine/klubyUefa: prawdziwi zawodnicy LM/LE/LK na rynku (odeszli, propozycje) — stare zapisy: pusty stan
+  krok("kalibracja-uefa", () => nakladkaPoWczytaniu(s)); // pozostałość nakładki zdjęta; zapis z meczu UEFA na żywo — nakładka wraca
   krok("kalendarz", () => { const t = migrujKalendarz(s); if (t) s.wiadomosci?.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t }); }); // wersja 2: prawdziwy tydzień kolejki, stałe dni od 2027/28, przełożenia z powodu pucharów UEFA
   krok("wizerunki", () => { migrujWizerunki(s); }); // generator wizerunku: zdjęcia z pliku eksportu → IndexedDB, stare data URI → klucze „wiz:”, rejestr DNA → zdjęcie (2D i 3D)
   krok("kibice — relacje", () => { zapewnijKibiceRelacji(s); });
@@ -498,7 +503,8 @@ function przygotuj(s: StanGry, o: { nowaGra?: boolean } = {}): StanGry {
   krok("poziom trudności", () => { migrujTrudnosc(s); }); // engine/trudnosc (#1159): dawny „normalny” → „Średni” (też profile hot-seat), stan historii poziomu
   krok("kołnierze świata", () => { kolnierzePrzyWczytaniu(s.kluby); }); // szybka ścieżka z kolnierzSol zapisu (ui/zapisKolnierze); stary zapis — pełne rozstrzygnięcie // ui/kolnierzeSwiata (1.4.2): kluby spoza rejestru — unikalne kołnierze w świecie (stare zapisy bez Klub.kolnierzSol)
   krok("kariera zawodnika", () => { migrujKarieraZawodnika(s); }); // 2.0.0: tryb „kariera zawodnika” (brak pola = menedżer, bez zmian)
-  krok("koniec kariery", () => { migrujKoniecKariery(s); }); // 2.0.5: życie po karierze (s.poKarierze) i archiwum emerytur — stare zapisy bez pól działają
+  krok("koniec kariery", () => { migrujKoniecKariery(s); });
+  krok("dyrektorzy", () => { migrujDyrektorow(s); }); // 2.1.20: zapis bez kadrySam / naborDyrektor = gracz prowadzi sam (bez automatu bez jego decyzji) // 2.0.5: życie po karierze (s.poKarierze) i archiwum emerytur — stare zapisy bez pól działają
   return s;
 }
 

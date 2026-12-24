@@ -1,8 +1,8 @@
 // Futsal i piłka plażowa — dzień (wspólny dla obu trybów, wołany z silnika dnia): zgody, oferty, dołączenie,
 // rozgrywanie kolejek (symulacja, statystyki, tabela), rozwój, powołania. Osoby — te same co w smaczkach B.
+import { efektTaktykiFP, taktykaFP } from "./taktykaFP";
 import type { StanGry, Zawodnik } from "../types";
 import { dataB, decydujeGracz, dzienB, isoB, logB, osobaB, osobyB, pelne } from "../smaczkiB/stan";
-import { um } from "../umiejetnosci";
 import { odm } from "../losuj";
 import { losFP, odczytFP, osobaFP, stanFP, terminDzis } from "./stan";
 import { rozgrywki } from "./rozgrywki";
@@ -11,7 +11,7 @@ import { mlodziezDnia } from "./mlodziez";
 import { NAZWA_DYSC, klauzula, poprosOAneks, poprosOZgode, sekcjaFutsalu, sezonDaty, uprawnienie, zgodyDnia } from "./zgoda";
 import { prefHalaPlaza } from "../kontrakty/zapisy";
 import { poMeczuRozwoj } from "./rozwoj";
-import { kadryFPDnia } from "./kadry";
+import { kadryFPDnia, naZgrupowaniu } from "./kadry";
 import { tekstFP } from "./rozmowy";
 import { nagrodySezonuFP } from "./nagrody";
 import { pucharyDnia } from "./puchar";
@@ -19,6 +19,11 @@ import { finalyDnia } from "./finaly";
 import { swiatDnia } from "./rejestrSwiata";
 import { obsadaFP, sedziowieFP } from "./sedziowie";
 import { uprawnionyOd } from "./okna";
+import { WYPOZYCZENIA_FP, dopisaniePlazy, koniecWypozyczenia, poTerminieList, wypozyczenieDozwolone } from "./wypozyczeniaFP";
+import { meczLigowyKlubuWDniu } from "../kalendarz";
+import { naKadrze } from "../generatorReprezentacji/powolaniaApi";
+import { profilAgenta } from "../generatorRynku/agenci";
+import { KOLEJEK_W_ROKU, rozliczenieAgenta } from "../generatorRynku/agenciFifa";
 import { glowna, glownaDnia } from "./glowna";
 import { trenerDnia } from "./trener";
 import { treningDnia } from "./trening";
@@ -30,6 +35,8 @@ import { raportTygodniaDnia } from "./raportTygodnia";
 import { czyKarieraZawodnika } from "../smaczkiB/stan";
 import type { Dyscyplina, LigaFP, MeczFP, OfertaFP, OsobaFP, UdzialFP } from "./typy";
 import { spikerHaliPlazy } from "../spiker/hala";
+import { ocenaDyscypliny } from "./kategorieMMP";
+export { ocenaDyscypliny } from "./kategorieMMP";
 
 /** P138: zmęczenie w turnieju plażowym (mecze dzień po dniu w zjeździe) — model: kara oceny i kondycji za każdy kolejny dzień. */
 export const ZMECZENIE_TURNIEJU = { ocena: 0.2, kondycja: 4 };
@@ -39,11 +46,6 @@ const dniMiedzy = (a: string, b: string) => { const [y1, m1, d1] = a.split("-").
 export interface FlagiDniaFP { mecz11?: boolean; mecz11Jutro?: boolean }
 const scisly = () => !!(globalThis as { __smaczkiScisle?: boolean }).__smaczkiScisle;
 
-/** Ocena „halowa/plażowa” z umiejętności (0–100) — podstawa ofert. */
-export function ocenaDyscypliny(z: Zawodnik, d: Dyscyplina): number {
-  const k = d === "futsal" ? (["tech", "dryb", "przyj", "dec", "zwin"] as const) : (["rown", "skocz", "sila", "tech", "wyk"] as const);
-  return Math.round(k.reduce((a, x) => a + um(z, x), 0) / k.length);
-}
 /** Kody rozgrywek dostępne w ofertach dla zawodnika (szczebel z umiejętności i ligi klubu macierzystego). */
 function kodOferty(s: StanGry, z: Zawodnik, d: Dyscyplina, lato: boolean, r: ReturnType<typeof losFP>): string {
   const sc = ocenaDyscypliny(z, d); const p = s.kluby[z.klubId!]?.poziom ?? 6;
@@ -73,20 +75,87 @@ export function nowaOfertaFP(s: StanGry, z: Zawodnik, dysc: Dyscyplina, lato: bo
   const kand = L.druzyny[r.int(0, L.druzyny.length - 1)];
   const druzyna = wlasna && k ? `${k.nazwa} Futsal` : kand.nazwa;
   const of: OfertaFP = { id: `fp${dzienB(s).toString(36)}${r.int(100, 999)}`, dysc: t.dysc, druzyna, miasto: wlasna && k ? k.miasto : kand.miasto, ligaKod: kod, ligaNazwa: roz.nazwa, poziom: roz.poziom, zwrot: Math.round((roz.poziom <= 1 ? 250 : roz.poziom === 2 ? 150 : 60) * (0.8 + r.f() * 0.5) / 10) * 10 * (glowna(o) === dysc ? 3 : 1), d: dzienB(s), wlasnaSekcja: wlasna || undefined };
+  agentOferty(s, z, of, L);
   o.oferty.unshift(of); if (o.oferty.length > 5) o.oferty.length = 5;
   logB(s, osobaB(s, z.id), 31, t.dysc === "futsal" ? "🏟" : "🏖", tekstFP(s, t.dysc === "futsal" ? "oferta_futsal" : "oferta_plaza", `of|${z.id}|${of.id}`, { imie: pelne(z), druzyna, liga: roz.nazwa, zwrot: of.zwrot }), 2);
   return of;
 }
 
+/** 2.1.20 (poziom podstawowy, wspólny kod 11 × 11): agent zawodnika przy ofercie hali i plaży — negocjuje zwrot wg charakteru (profilAgenta.chciwosc),
+ *  wynagrodzenie wg stawki profilu w limitach regulaminu agentów PZPN (rozliczenieAgenta: 5% / 3%, małoletni bez umowy zawodowej — 0 zł);
+ *  podstawa: zwroty za mecze sezonu ligi (liczba terminów). Bez losowań (profil agenta stały z nazwiska). MODEL: zwrot kosztów jako wynagrodzenie klienta. */
+function agentOferty(s: StanGry, z: Zawodnik, of: OfertaFP, L: LigaFP) {
+  if (!z.agent || of.wlasnaSekcja) return;
+  const pa = profilAgenta(z.agent); of.agent = z.agent;
+  of.zwrot = Math.round(of.zwrot * pa.chciwosc / 10) * 10;
+  of.prowizja = rozliczenieAgenta(pa.prowizja, of.zwrot * Math.max(1, L.terminy.length) / KOLEJEK_W_ROKU, 1, z).kwota;
+}
+/** 2.1.20: przejście do innej drużyny tej samej dyscypliny — zawodnik z dyscypliną główną (bez klubu 11-osobowego). Łączący grę z 11 × 11
+ *  mają w sezonie najwyżej jeden klub drugiej dyscypliny (uchwała PZPN VII/104 art. 4 — uprawnienie() w zgoda.ts). */
+const moznaPrzejsc = (s: StanGry, z: Zawodnik, o: OsobaFP, d: Dyscyplina) => !!o.udzial[d] && glowna(o) === d && (!z.klubId || !s.kluby[z.klubId]);
+const poziomUdzialu = (u: UdzialFP) => rozgrywki(u.ligaKey.split("|")[0]).poziom;
+function przejdz(s: StanGry, z: Zawodnik, o: OsobaFP, of: OfertaFP): string {
+  const u = o.udzial[of.dysc]!; const dt = dataB(s); const L = ligaOferty(s, of);
+  if (u.wypozyczenie) return "Grasz na wypożyczeniu — przejście dopiero po powrocie do drużyny macierzystej."; // 2.1.22 (d)
+  // uprawnienie w nowym klubie tylko w otwartym oknie (H33: FE art. 9.3, PZPN II/25 art. 10 ust. 5–7; plaża — 7 dni przed zjazdem)
+  if (uprawnionyOd(L, isoB(dt)) !== isoB(dt)) return "Przejście do innej drużyny tylko w otwartym oknie uprawnień (Extranet).";
+  { const dop = dopisaniePlazy(s, z.id, L, of.druzyna, isoB(dt)); if (dop) return dop; } // 2.1.22 (d): plaża — limit dopisanych przed odejściem
+  const stara = u.druzyna; zakonczUdzial(s, z.id, of.dysc);
+  const w = dolacz(s, z, o, of);
+  logB(s, osobaB(s, z.id), 31, "🔁", `${pelne(z)} przechodzi z drużyny ${stara} do ${of.druzyna} (${of.ligaNazwa})${of.agent ? ` — transfer przeprowadził agent ${of.agent}` : ""}.`, 2);
+  return w;
+}
+/** Liga drużyny z oferty (sezon wg daty: futsal ligowy — sezon 1.07–30.06, pozostałe — rok kalendarzowy). */
+function ligaOferty(s: StanGry, of: OfertaFP): LigaFP {
+  const dt = dataB(s); const roz = rozgrywki(of.ligaKod);
+  const rok = roz.dysc === "futsal" && roz.format === "liga" ? sezonDaty(dt) : dt.getFullYear();
+  return ligaFP(s, of.ligaKod, rok, undefined, { nazwa: of.druzyna, miasto: of.miasto });
+}
+/** 2.1.22 (d): oferta przejścia jako wypożyczenie (uprawnienie czasowe, FE art. 9.9) — nowy strumień „wypozyczenieFP”; reguły w wypozyczeniaFP.ts. */
+function oznaczWypozyczenie(s: StanGry, z: Zawodnik, o: OsobaFP, of: OfertaFP) {
+  if (wypozyczenieDozwolone(s, z, o, of, ligaOferty(s, of), isoB(dataB(s)))) return;
+  const r = losFP(s, "wypozyczenieFP", z.id, dzienB(s));
+  if (r.szansa(WYPOZYCZENIA_FP.udzialOfert)) of.wypozyczenie = { naRunde: r.szansa(WYPOZYCZENIA_FP.naRunde) };
+}
+/** 2.1.22 (d): wypożyczenie — uprawnienie czasowe w nowej drużynie przerywa grę w drużynie macierzystej (FE art. 9.9); tylko w oknie. */
+function wypozycz(s: StanGry, z: Zawodnik, o: OsobaFP, of: OfertaFP): string {
+  const u = o.udzial.futsal; const dzis = isoB(dataB(s)); const L = ligaOferty(s, of);
+  const bl = wypozyczenieDozwolone(s, z, o, of, L, dzis); if (bl || !u) return bl ?? "Najpierw drużyna macierzysta w futsalu.";
+  const doKiedy = koniecWypozyczenia(L, dzis, !!of.wypozyczenie?.naRunde);
+  const macierzysta = { z: u.druzyna, ligaKey: u.ligaKey, ligaNazwa: u.ligaNazwa, zwrot: u.zwrot, do: doKiedy };
+  zakonczUdzial(s, z.id, "futsal");
+  const w = dolacz(s, z, o, of); const nu = o.udzial.futsal;
+  if (!nu || nu.druzyna !== of.druzyna) { o.udzial.futsal = o.historia.shift(); if (o.udzial.futsal) delete o.udzial.futsal.do; return w; } // nie dołączył — gra dalej u siebie
+  nu.wypozyczenie = macierzysta;
+  logB(s, osobaB(s, z.id), 31, "🔁", `${pelne(z)} odchodzi na wypożyczenie z drużyny ${macierzysta.z} do ${of.druzyna} (${of.ligaNazwa}) — do ${doKiedy}${of.agent ? `, rozmowy prowadził agent ${of.agent}` : ""}.`, 2);
+  return `Wypożyczenie do drużyny ${of.druzyna} do ${doKiedy} — potem powrót do drużyny ${macierzysta.z}.`;
+}
+/** 2.1.22 (d): koniec wypożyczenia — powrót do drużyny macierzystej, jeśli jej rozgrywki trwają (koniec sezonu kończy udział jak zwykle). */
+export function powrotZWypozyczenia(s: StanGry, z: Zawodnik, o: OsobaFP) {
+  const u = o.udzial.futsal; const w = u?.wypozyczenie; const dzis = isoB(dataB(s)); if (!w || dzis <= w.do) return;
+  zakonczUdzial(s, z.id, "futsal");
+  const L = stanFP(s).ligi[w.ligaKey]; if (!L || L.terminy[L.terminy.length - 1] < dzis || !L.druzyny.some((d) => d.nazwa === w.z)) return;
+  o.udzial.futsal = { dysc: "futsal", druzyna: w.z, ligaKey: L.key, ligaNazwa: L.nazwa, sezon: L.sezon, od: dzienB(s), mecze: 0, gole: 0, asysty: 0, zolte: 0, czerwone: 0, minuty: 0, oceny: 0, opuszczone: 0, zwrot: w.zwrot, zarobek: 0, mvp: 0 };
+  logB(s, osobaB(s, z.id), 31, "↩", `${pelne(z)} wraca z wypożyczenia do drużyny ${w.z} (${L.nazwa}).`, 2);
+}
 function ofertyDnia(s: StanGry, z: Zawodnik, o: OsobaFP) {
   const dt = dataB(s); o.oferty = o.oferty.filter((x) => dzienB(s) - x.d <= 45);
-  const t = TERMINY_OFERT.find((x) => !o.udzial[x.dysc] && terminDzis(o, dt, x.m, x.d, "of"));
-  if (!t || (!z.klubId && glowna(o) !== t.dysc) || z.wiek < 16 || z.wiek > 40 || o.udzial[t.dysc]) return; // 2.1.19 (H37): bez klubu 11-osobowego — oferty tylko w dyscyplinie głównej
+  const t = TERMINY_OFERT.find((x) => (!o.udzial[x.dysc] || moznaPrzejsc(s, z, o, x.dysc)) && terminDzis(o, dt, x.m, x.d, "of"));
+  if (!t || (!z.klubId && glowna(o) !== t.dysc) || z.wiek < 16 || z.wiek > 40 || (o.udzial[t.dysc] && !moznaPrzejsc(s, z, o, t.dysc))) return; // 2.1.19 (H37): bez klubu 11-osobowego — oferty tylko w dyscyplinie głównej
   const r = losFP(s, "oferta", z.id, dzienB(s));
   const poz = (z.klubId ? s.kluby[z.klubId]?.poziom : undefined) ?? 5;
   const szansa = (z.wiek <= 30 ? 0.3 : 0.22) + (poz >= 5 ? 0.15 : poz >= 3 ? 0.05 : -0.1) + (z.umiej >= 50 ? 0.05 : 0); // niższe ligi: halówka i plażówka to codzienność; skala umiejętności zależy od szczebla
   if (!r.szansa(Math.max(0.12, Math.min(0.75, szansa)))) return;
   const of = nowaOfertaFP(s, z, t.dysc, t.lato, r);
+  const obecny = o.udzial[t.dysc];
+  if (obecny) { // oferta przejścia: inna drużyna; AI przechodzi do wyższej ligi albo za wyraźnie wyższy zwrot (MODEL)
+    if (of.druzyna === obecny.druzyna) { o.oferty = o.oferty.filter((x) => x.id !== of.id); return; }
+    of.przejscie = obecny.druzyna;
+    if (decydujeGracz(s, z.id)) oznaczWypozyczenie(s, z, o, of); // 2.1.22 (d)
+    else { const lepsza = of.poziom < poziomUdzialu(obecny) || (of.poziom === poziomUdzialu(obecny) && of.zwrot >= obecny.zwrot * 1.25);
+      if (lepsza) { oznaczWypozyczenie(s, z, o, of); if (of.wypozyczenie) wypozycz(s, z, o, of); else przejdz(s, z, o, of); } o.oferty = o.oferty.filter((x) => x.id !== of.id); }
+    return;
+  }
   if (!decydujeGracz(s, z.id)) {
     const chce = r.szansa(z.wiek <= 24 ? 0.5 : z.wiek >= 33 ? 0.45 : 0.35);
     if (!chce) { o.oferty = o.oferty.filter((x) => x.id !== of.id); return; }
@@ -106,8 +175,10 @@ function dolacz(s: StanGry, z: Zawodnik, o: OsobaFP, of: OfertaFP) {
   if (L.terminy[L.terminy.length - 1] < isoB(dt)) return "Te rozgrywki już się skończyły.";
   // 2.1.19 (H33): uprawnienie w Extranecie tylko w oknie (FE art. 9.3, PZPN II/25 art. 10 ust. 5–7; plaża — 7 dni przed zjazdem)
   const odKiedy = uprawnionyOd(L, isoB(dt)); if (!odKiedy) return "Okno uprawnień w tym sezonie jest już zamknięte — wniosek możliwy w kolejnym sezonie.";
+  const dop = dopisaniePlazy(s, z.id, L, of.druzyna, isoB(dt)); if (dop) return dop; // 2.1.22 (d): plaża — najwyżej 3 dopisanych w sezonie
   const u: UdzialFP = { dysc: of.dysc, druzyna: of.druzyna, ligaKey: L.key, ligaNazwa: L.nazwa, sezon: rok, od: dzienB(s), mecze: 0, gole: 0, asysty: 0, zolte: 0, czerwone: 0, minuty: 0, oceny: 0, opuszczone: 0, zwrot: of.zwrot, zarobek: 0, mvp: 0 };
   if (odKiedy > isoB(dt)) u.uprawnionyOd = odKiedy;
+  if (poTerminieList(L, isoB(dt))) u.dopisany = true;
   o.udzial[of.dysc] = u; const sez = sezonDaty(dt);
   (o.kluby[sez] ??= []).push(`${of.dysc}:${of.druzyna}`);
   o.oferty = o.oferty.filter((x) => x.dysc !== of.dysc);
@@ -118,7 +189,7 @@ function dolacz(s: StanGry, z: Zawodnik, o: OsobaFP, of: OfertaFP) {
 export function przyjmijOferteFP(s: StanGry, zid: string, id: string): string {
   const z = s.zawodnicy[zid]; const o = osobaFP(s, zid); const of = o.oferty.find((x) => x.id === id);
   if (!z || !of) return "Oferta nieaktualna.";
-  if (o.udzial[of.dysc]) return "Grasz już w tej dyscyplinie.";
+  if (o.udzial[of.dysc]) return moznaPrzejsc(s, z, o, of.dysc) && o.udzial[of.dysc]!.druzyna !== of.druzyna ? (of.wypozyczenie ? wypozycz(s, z, o, of) : przejdz(s, z, o, of)) : "Grasz już w tej dyscyplinie.";
   const u = uprawnienie(s, z, of.dysc, of.druzyna);
   if (!u.moze) return u.potrzebnaZgoda && !u.powod.startsWith("umowa zakazuje") ? poprosOZgode(s, zid, of.dysc) : u.powod;
   return dolacz(s, z, o, of);
@@ -178,10 +249,15 @@ function rozegrajLigi(s: StanGry, osoby: { z: Zawodnik; o: OsobaFP }[], flagi: F
           const up = uprawnienie(s, g.z, L.dysc, g.u.druzyna);
           if (g.u.uprawnionyOd && L.terminy[k] < g.u.uprawnionyOd) return false; // 2.1.19 (H33): jeszcze bez uprawnienia (okno)
           const kz = `${g.z.id}|${L.terminy[k]}`; if (zagrali.has(kz) && zagrali.get(kz) !== L.key) { g.u.opuszczone++; logB(s, osobaB(s, g.z.id), 31, "📅", tekstFP(s, "kolizja", `kolfp|${g.z.id}|${L.key}|${k}`, { imie: pelne(g.z), druzyna: g.u.druzyna, dysc: NAZWA_DYSC[L.dysc] }), 1); return false; }
-          if (!up.moze || g.z.uraz || (g.z.kondycja ?? 100) < 35) { g.u.opuszczone++; return false; }
+          if (!up.moze || g.z.uraz || (g.z.kontuzja ?? 0) > 0 || (g.z.kondycja ?? 100) < 35) { g.u.opuszczone++; return false; } // 2.1.20: także uraz 11 × 11 zapisany jeszcze w kolejkach (z.kontuzja przed synchronizacją urazów)
           { const ob = graWOkresiePrzygotowawczym(s, g.z, g.o, L.terminy[k]); if (!ob.moze) { g.u.opuszczone++; logB(s, osobaB(s, g.z.id), 31, "⛺", `${pelne(g.z)} opuszcza mecz drużyny ${g.u.druzyna}: ${ob.powod}.`, 1); return false; } } // 2.1.19 (P144)
           if ((g.u.pauza ?? 0) > 0) { g.u.pauza!--; g.u.opuszczone++; return false; }
-          if (flagi.mecz11 && g.z.klubId === s.mojKlub) {
+          // 2.1.20: powołanie do reprezentacji 11 × 11 w dniu meczu (wspólne API klubów: generatorReprezentacji.naKadrze) — mecz hali opuszcza
+          if (naKadrze(s, g.z.id, L.terminy[k])) { g.u.opuszczone++; logB(s, osobaB(s, g.z.id), 31, "🇵🇱", `${pelne(g.z)} opuszcza mecz drużyny ${g.u.druzyna} — zgrupowanie reprezentacji Polski.`, 1); return false; }
+          if (naZgrupowaniu(g.o, L.terminy[k])) { g.u.opuszczone++; logB(s, osobaB(s, g.z.id), 31, "🇵🇱", `${pelne(g.z)} opuszcza mecz drużyny ${g.u.druzyna} — zgrupowanie reprezentacji w oknie FIFA.`, 1); return false; } // 2.1.20: FIFA Futsal IMC 2025–2028
+          // 2.1.20 (VII/104 — łączenie dyscyplin): mecz ligowy 11 × 11 tego samego dnia ma pierwszeństwo — klub gracza z planu tygodnia,
+          // pozostali (kluby AI) z kalendarza ich szczebla (kalendarz.meczLigowyKlubuWDniu); wcześniej kolizja tylko u zawodników klubu gracza
+          if (g.z.klubId === s.mojKlub ? flagi.mecz11 : !!g.z.klubId && meczLigowyKlubuWDniu(s, g.z.klubId, L.terminy[k])) {
             g.u.opuszczone++;
             logB(s, osobaB(s, g.z.id), 31, "📅", tekstFP(s, "kolizja", `kol|${g.z.id}|${L.key}|${k}`, { imie: pelne(g.z), druzyna: g.u.druzyna, dysc: NAZWA_DYSC[L.dysc] }), 1);
             return false;
@@ -189,7 +265,9 @@ function rozegrajLigi(s: StanGry, osoby: { z: Zawodnik; o: OsobaFP }[], flagi: F
           return true;
         });
         const bon = (i: number) => ok.filter((g) => g.idx === i).reduce((x, g) => x + Math.max(0, (g.z.umiej ?? 50) - 45) / 6, 0);
-        const m = symulujMecz(s, L, k, a, b, bon(a), bon(b));
+        // sesja 6: taktyka drużyny hali/plaży (taktykaFP — asystent = 0, wybór ręczny gorzej dopasowany = minus)
+        const tak = (i: number, r: number) => efektTaktykiFP(taktykaFP(s, L.dysc, L.druzyny[i].nazwa), L.dysc, L.druzyny[i].sila - L.druzyny[r].sila);
+        const m = symulujMecz(s, L, k, a, b, bon(a) + tak(a, b), bon(b) + tak(b, a));
         for (const g of ok) { zagrali.set(`${g.z.id}|${L.terminy[k]}`, L.key); graOsoby(s, g.z, g.o, g.u, L, k, m, g.idx, flagi); }
         return m;
       });
@@ -237,6 +315,7 @@ export function futsalPlazaDnia(s: StanGry, flagi: FlagiDniaFP = {}): void {
     try {
       glownaDnia(s, z, o, ocenaDyscypliny(z, "futsal")); // 2.1.19 (H37)
       zgodyDnia(s, z);
+      powrotZWypozyczenia(s, z, o); // 2.1.22 (d)
       ofertyDnia(s, z, o);
       // AI: oferta czeka na zgodę — dołącza, gdy prawo gry już jest
       if (!decydujeGracz(s, z.id)) for (const of of [...o.oferty]) if (!o.udzial[of.dysc] && uprawnienie(s, z, of.dysc, of.druzyna).moze) dolacz(s, z, o, of);

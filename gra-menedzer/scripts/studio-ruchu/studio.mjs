@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 
 const TU = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(TU, "../..");
-const SCR = "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad";
+const SCR = (process.env.DZ_SCRATCH ?? "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad");
 const TMP = process.env.STUDIO_TMP || (fs.existsSync(SCR) ? path.join(SCR, "studio_ruchu") : path.join(os.tmpdir(), "studio_ruchu"));
 const BLENDER = process.env.BLENDER || ["/opt/blender45/blender-4.5.17-linux-x64/blender"].find((p) => fs.existsSync(p)) || "blender";
 const BAZA = process.env.SILNIK_BAZA || path.join(SCR, "mecz3d/k2/pilkarz3_anim3.blend");

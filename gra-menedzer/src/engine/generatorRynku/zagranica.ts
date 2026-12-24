@@ -22,6 +22,13 @@ import { sufitKupca, wycenaTransferowa } from "../rynekTransferowy/wycena";
 import { bezImiennika } from "../osobyGenerowane/realne";
 import { mozeWyjechac } from "../przepisyPzpn/maloletni";
 import { premieUmowyAI } from "../aiKlubu/premieUmowy";
+import { chronionyBramkarzAI } from "../kadryLimity/bramkarze"; // B5
+import { SKALA_GT_ZAGRANICA } from "../generatorFinansow/stawki";
+import { rozliczenieSzkoleniowe } from "../kontrakty/przepisy";
+import { ksieguj } from "../ksiegaFinansow/ksiega";
+import { wiadomosc } from "../sezon";
+import type { RuchZagr } from "./typy";
+import { wypozyczeniZZagr } from "../przepisyKadrowe/stan";
 /** Czy niepełnoletni w ogóle może wyjechać (jakikolwiek kierunek w UE/EOG). */
 const wyjazdMaloletniegoMozliwy = (z: Zawodnik) => mozeWyjechac(z, "Niemcy").dozwolony;
 
@@ -93,19 +100,25 @@ export function doKierunku(k: Kierunek): string {
 export function kwotaZagraniczna(s: StanGry, z: Zawodnik, k: Kierunek, r: Rng): number {
   const baza = z.klubId ? cenaKupna(s, z.id) : 0;
   const mn = k.realny ? 1.05 + r.f() * 0.35 : 0.75 + r.f() * 0.4;
-  return Math.round(baza * mn / 10_000) * 10_000;
+  // 2.1.21 (MODEL, GT 2025/26: transfery Ekstraklasy 301 mln zł — głównie sprzedaże za granicę): rynek zagraniczny płaci
+  // ponad krajowy cennik (stawki.SKALA_GT_ZAGRANICA); stary zapis — od kolejnego sezonu (flaga skali GT)
+  // tylko sprzedawca z Ekstraklasy: w I lidze GT podaje 19,3 mln zł wszystkich transferów ligi na sezon — bez skali
+  const gt = s.skalaGT && z.klubId && s.kluby[z.klubId]?.poziom === 1 ? SKALA_GT_ZAGRANICA : 1;
+  return Math.round(baza * mn * gt / 10_000) * 10_000;
 }
 
 /** Kandydaci do wyjazdu: szczebel centralny, czołówka ligi (bez wypożyczonych i chronionych). */
 export function kandydaciWyjazdu(s: StanGry): Zawodnik[] {
   const chron = chronieniZawodnicy(s);
+  const zZagr = wypozyczeniZZagr(s); // wypożyczeni z zagranicy: klub w Polsce nie jest właścicielem (RSTP art. 10)
   const out: Zawodnik[] = [];
   for (const k of Object.values(s.kluby)) {
     if (k.poziom > 2 || k.pozaLiga || k.pozaPiramida || k.wycofany || k.rezerwaDla || k.zawodnicy.length <= 18) continue;
     const prog = k.poziom === 1 ? zakresUmiej(1)[1] - 7 : zakresUmiej(2)[1] - 1;
     for (const id of k.zawodnicy) {
       const z = s.zawodnicy[id];
-      if (!z || z.macierzysty || z.przyszlyKlub || chron.has(id) || z.umiej < prog || z.wiek > 31) continue;
+      if (!z || z.macierzysty || zZagr.has(id) || z.przyszlyKlub || chron.has(id) || z.umiej < prog || z.wiek > 31) continue;
+      if (chronionyBramkarzAI(s, k, z)) continue; // B5: klub AI nie sprzedaje za granicę jednego z dwóch ostatnich bramkarzy
       if (z.wiek < 18 && !wyjazdMaloletniegoMozliwy(z)) continue; // RSTP FIFA art. 19: przed 16. r.ż. nie; 16–17 tylko w UE/EOG (obywatel UE/EOG)
       out.push(z);
     }
@@ -128,11 +141,46 @@ export function wyjazdZaGranice(s: StanGry, z: Zawodnik, k: Kierunek, kwota: num
     const w = Object.values(s.kluby).find((x) => x.nazwa === z.wychowanek);
     if (w) { const kw = Math.round(kwota * 0.015 / 100) * 100; w.kasa += kw; klub.kasa -= kw; solid = w.id === s.mojKlub ? ` Wkład solidarnościowy FIFA dla Was (wychowanek): ${zl(kw)}.` : ""; }
   }
-  stanRynku(s).zagr.push({ z: z.id, n: `${imieINazwisko(z)}`, od: klub.nazwa, do: etykietaZagr(k), kraj: k.kraj, s: s.sezon, kw: kwota, t: "wyjazd" });
+  stanRynku(s).zagr.push({ z: z.id, n: `${imieINazwisko(z)}`, od: klub.nazwa, do: etykietaZagr(k), kraj: k.kraj, s: s.sezon, kw: kwota, t: "wyjazd", ...udzialySolidarnosci(s, z) });
   przytnijZagr(s);
   z.klubId = null; s.wolni = s.wolni.filter((x) => x !== z.id);
   delete s.zawodnicy[z.id]; // poza światem gry (jak zakończenie kariery) — historia zostaje w rejestrze transferów
   return solid;
+}
+
+/** Udziały klubów gry w wkładzie solidarnościowym FIFA przy DALSZYCH transferach międzynarodowych zawodnika, który
+ *  wyjeżdża za granicę: RSTP FIFA zał. 5 art. 1 — 5% każdej kwoty transferu międzynarodowego w trakcie kontraktu
+ *  dzielone między kluby szkolące, 0,25% kwoty za sezon w wieku 12–15 i 0,5% za sezon w wieku 16–23 (wszystkie kluby,
+ *  w tym ten, który go teraz sprzedaje). Ten sam podział lat co przy wyjeździe (kontrakty/przepisy: rozliczenieSzkoleniowe). */
+export function udzialySolidarnosci(s: StanGry, z: Zawodnik): Pick<RuchZagr, "sol" | "w"> {
+  const BAZA = 1_000_000; // kwota odniesienia: udział (zł) / BAZA × 100 = % kwoty
+  const sol = rozliczenieSzkoleniowe(s, z, BAZA, 1, "").solidarnosc.filter((u) => u.kwota > 0).map((u): [string, number] => [u.klub, u.kwota / BAZA * 100]);
+  return sol.length ? { sol, w: z.wiek } : {};
+}
+
+/** MODEL: szansa na sezon, że zawodnik, który wyjechał za granicę, zmieni klub w transferze międzynarodowym
+ *  (gra nie śledzi go poza światem gry). */
+const SZANSA_DALSZEGO = 0.2;
+/** MODEL: kwota dalszego transferu względem poprzedniej (×0,5–1,5) i wiek, po którym dalszych transferów już nie ma. */
+const DALSZY_MIN = 0.5, DALSZY_ROZRZUT = 1, WIEK_KONCA = 33;
+
+/** Po sezonie (generatorRynku → koniecSezonuRynku): dalsze transfery za granicą zawodników, którzy wyjechali ze świata gry,
+ *  i wkład solidarnościowy FIFA dla klubów gry, które ich szkoliły (RSTP zał. 5 — ten sam podział dla klubu gracza i AI). */
+export function dalszeTransferyZagranica(s: StanGry, r: Rng): void {
+  const poNazwie = new Map(Object.values(s.kluby).map((k) => [k.nazwa, k] as const));
+  for (const x of stanRynku(s).zagr) {
+    if (x.t !== "wyjazd" || !x.sol?.length || x.w == null || x.s >= s.sezon) continue;
+    if (x.w + (s.sezon - x.s) > WIEK_KONCA || !r.szansa(SZANSA_DALSZEGO)) continue;
+    const kw = Math.round((x.dal?.kw ?? x.kw) * (DALSZY_MIN + r.f() * DALSZY_ROZRZUT) / 10_000) * 10_000;
+    if (kw <= 0) continue;
+    x.dal = { s: s.sezon, kw };
+    for (const [nazwa, proc] of x.sol) {
+      const k = poNazwie.get(nazwa); if (!k || k.wycofany) continue;
+      const wplyw = Math.round(kw * proc / 100 / 100) * 100; if (wplyw <= 0) continue;
+      k.kasa += wplyw; ksieguj(s, k.id, wplyw, "transfery");
+      if (k.id === s.mojKlub) wiadomosc(s, `🌍 ${x.n}, którego szkoliliście, zmienia klub za granicą (${x.kraj || "zagranica"}) za ${zl(kw)}. Wkład solidarnościowy FIFA: ${proc.toLocaleString("pl")}% kwoty (0,25% za sezon szkolenia w wieku 12–15, 0,5% w wieku 16–23) — na konto wpływa ${zl(wplyw)}.`);
+    }
+  }
 }
 
 function przytnijZagr(s: StanGry) { const st = stanRynku(s); if (st.zagr.length > 80) st.zagr = st.zagr.slice(-80); }
@@ -161,7 +209,7 @@ export function przyjazdZZagranicy(s: StanGry, k: Klub, r: Rng): Zawodnik | null
   else z.kariera = [{ klub: skad, od: s.sezon - r.int(1, 3), do: s.sezon, mecze: r.int(10, 60), gole: z.poz === "NAP" ? r.int(3, 20) : r.int(0, 5) }];
   k.kasa -= kw;
   z.klubId = k.id; k.zawodnicy.push(z.id);
-  z.pensja = pensjaDla(z.umiej, k.poziom); z.kontraktTyp = kontraktTyp(k.poziom); z.kontraktDo = koniecUmowy(s, dlugoscKontraktu(k.poziom, false, z.wiek), z.wiek);
+  z.pensja = pensjaDla(z.umiej, k.poziom, s); z.kontraktTyp = kontraktTyp(k.poziom); z.kontraktDo = koniecUmowy(s, dlugoscKontraktu(k.poziom, false, z.wiek), z.wiek);
   premieUmowyAI(s, z, k); // 2.1.25: premie jak w umowach gracza (klubu gracza w karierze menedżera nie dotyczy)
   const skadEt = real ? etykietaUefa(real) : `${skad} (${z.kraj})`;
   przejscieDoKlubu(s, z, k.nazwa); zapiszTransfer(s, z, skadEt, k.nazwa, kw > 0 ? "kupno" : "wolny", kw || undefined);

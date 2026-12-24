@@ -6,7 +6,7 @@
 //   część klubów nie odpisuje), wybierasz jedną zgodę → sparing trafia do planu dnia;
 // • mecz z rywalem zagranicznym to mecz międzynarodowy — klub zgłasza go do PZPN (formalność, opisana w UI).
 // Wszystko deterministyczne z ziarna kariery (rngP), bez Math.random.
-import { kalendarzSzczebla, dateKolejki, oknaFifa, poniedzialekTygodnia, rokJesieni } from "../kalendarz";
+import { kalendarzSzczebla, dateKolejki, oknaFifa, poniedzialekTygodnia, rokJesieni, polowaLigi } from "../kalendarz";
 import { kluczDnia, zaplanuj, type Aktywnosc } from "../planDnia";
 import { odlegloscDrogowa } from "../../data/miasta";
 import { KLUBY_ZAGR, SASIEDZI_WOJ } from "../generatorOkresuPrzygotowawczego/rywaleZagraniczni";
@@ -36,7 +36,7 @@ function kalMojejLigi(s: StanGry) {
 export function wOknieFifa(s: StanGry, d: Date): boolean { return oknaFifa(rokJesieni(s.sezon)).some(([a, b]) => d >= a && d <= b); }
 /** Czy data wypada w przerwie zimowej ligi (między ostatnią kolejką jesieni a pierwszą wiosny). */
 export function wPrzerwieZimowej(s: StanGry, d: Date): boolean {
-  const { kal, n } = kalMojejLigi(s); const half = Math.ceil(n / 2);
+  const { kal, n } = kalMojejLigi(s); const half = polowaLigi(s, undefined, n);
   const a = dateKolejki(s.sezon, n, half - 1, kal); a.setDate(a.getDate() + 2);
   const b = dateKolejki(s.sezon, n, half, kal); b.setDate(b.getDate() - 2);
   return d > a && d < b;

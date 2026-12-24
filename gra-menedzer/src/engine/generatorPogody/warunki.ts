@@ -114,13 +114,21 @@ export function warunkiMeczu(p: ParametryMeczu): WarunkiMeczu {
   const sur = p.sedzia ? (hashTekstu(p.sedzia) % 1000) / 1000 : u01(zm, 41);
   const prog = 0.36 + (sur - 0.5) * 0.14 + (poziom <= 3 ? 0.04 : 0); // zawodowe ligi ostrożniej (zdrowie piłkarzy, transmisja)
   let decyzja: DecyzjaMeczu = { odbywa: true };
-  const nieDoGry = boisko.grywalnosc < prog;
-  if (nieDoGry) {
+  // [rozgrywki] 2.1.22 (d2): odwołania — zimowe stany płyty (śnieg, lód, zmrożony / rozmarzający grunt) cięższe, deszczowe (kałuże,
+  // błoto) lżejsze: letnia ulewa zwykle tylko opóźnia mecz, boisko pod wodą — nadal odwołanie. MODEL (brak oficjalnych statystyk przełożeń).
+  const ZIMA_B = ["zasniezona", "oblodzona", "zmrozona", "rozmarzajaca"], DESZCZ_B = ["kaluze", "blotnista", "ciezka"];
+  const progB = prog + (ZIMA_B.includes(boisko.kod) ? 0.1 : DESZCZ_B.includes(boisko.kod) ? -0.1 : 0);
+  const nieDoGry = boisko.grywalnosc < progB;
+  // letnia nawałnica (V–IX): woda zwykle schodzi w godzinę — sędzia opóźnia rozpoczęcie zamiast odwołać (MODEL; odwołanie w 35%)
+  const letniaWoda = nieDoGry && boisko.kod === "zalana" && d.mies >= 5 && d.mies <= 9 && u01(zm, 47) >= 0.35;
+  if (letniaWoda) {
+    decyzja = { odbywa: true, opoznienie: 30 + Math.round(u01(zm, 48) * 3) * 10, tekst: "Po nawałnicy płyta stała w wodzie — sędzia opóźnił rozpoczęcie, aż woda zeszła z boiska; gra na ciężkiej, rozmiękłej murawie." };
+  } else if (nieDoGry) {
     // niższe ligi: wniosek o zmianę obiektu na sztuczną nawierzchnię (zgoda wydziału gier i rywala) zamiast przekładania
     const sztuczneOk = profil.zastepczeSztuczne && boisko.kod !== "zasniezona" && poziom >= 4 && u01(zm, 42) < 0.55;
     if (sztuczneOk) decyzja = { odbywa: true, naSztucznej: true, powod: boisko.nazwa, tekst: `Murawa nie nadaje się do gry (${boisko.nazwa}) — za zgodą wydziału gier i rywala mecz przeniesiono na pobliskie boisko ze sztuczną nawierzchnią.` };
     else decyzja = { odbywa: false, powod: boisko.nazwa, tekst: `Sędzia po komisyjnej kontroli boiska z kierownikami drużyn uznał płytę za niezdatną do gry (${boisko.opis}).` };
-  } else if (kl.mglaMecz === 2 && d.mglaCalyDzien && u01(zm, 43) < 0.55) {
+  } else if (kl.mglaMecz === 2 && d.mglaCalyDzien && u01(zm, 43) < 0.75) {
     decyzja = { odbywa: false, powod: "gęsta mgła", tekst: "Gęsta mgła — ze środka boiska nie widać żadnej z bramek. Sędzia odczekał 45 minut, po czym odwołał zawody." };
   } else if (kl.mglaMecz === 2) {
     decyzja = { odbywa: true, opoznienie: 15 + Math.round(u01(zm, 44) * 3) * 10, tekst: "Mgła opóźniła rozpoczęcie — sędzia czekał, aż ze środka będą widoczne obie bramki." };
@@ -128,7 +136,7 @@ export function warunkiMeczu(p: ParametryMeczu): WarunkiMeczu {
     decyzja = { odbywa: false, powod: "wichura", tekst: `Porywy wiatru do ${d.porywy} km/h — ze względów bezpieczeństwa (przewracające się bramki, konstrukcje trybun) sędzia nie dopuścił do gry.` };
   }
   if (decyzja.odbywa && kl.pada && d.rodzaj === "burza") {
-    if (u01(zm, 45) < 0.1) decyzja = { odbywa: false, powod: "burza", tekst: "Burza nad stadionem nie ustępowała — po godzinie oczekiwania w szatniach sędzia zakończył zawody bez dokończenia gry." };
+    if (u01(zm, 45) < 0.05) decyzja = { odbywa: false, powod: "burza", tekst: "Burza nad stadionem nie ustępowała — po godzinie oczekiwania w szatniach sędzia zakończył zawody bez dokończenia gry." };
     else przerwy.push(`przerwa burzowa: zawodnicy zeszli do szatni na ok. ${30 + Math.round(u01(zm, 46) * 3) * 10} min (wyładowania w pobliżu stadionu)`);
   }
   if (decyzja.odbywa && kl.temp >= 30) przerwy.push(kl.temp >= 32 ? "przerwy na schłodzenie ok. 30. i 75. minuty (upał)" : "przerwy na uzupełnienie płynów w każdej połowie");

@@ -5,7 +5,8 @@
 // sierpnia. Program wybiera gracz (w karierze zawodnika — postać, u menedżera — zawodnik sam) albo AI (najsłabsza cecha programu).
 // Przyrost — wspólny limit sezonu z meczami (LIMIT_SEZON), ¼ przyrostu meczu; zmęczenie niewielkie; przed meczem 11-osobowym trening odpuszczany.
 import type { StanGry, Zawodnik } from "../types";
-import { rozwinUmiejetnosc, um, type KluczUm } from "../umiejetnosci";
+import { um, type KluczUm } from "../umiejetnosci";
+import { fokusDotyczy, rozwinCel } from "../generatorTreningu/katalogUm";
 import { dataB, decydujeGracz } from "../smaczkiB/stan";
 import { losFP, osobaFP } from "./stan";
 import { LIMIT_SEZON } from "./rozwoj";
@@ -44,8 +45,10 @@ export function treningDnia(s: StanGry, z: Zawodnik, o: OsobaFP, d: Dyscyplina, 
   const P = PROGRAMY[d].find((x) => x.kod === wyb) ?? (decydujeGracz(s, z.id) ? PROGRAMY[d][0] : [...PROGRAMY[d]].sort((a, b) => Math.min(...a.cechy.map((k) => um(z, k))) - Math.min(...b.cechy.map((k) => um(z, k))))[0]);
   const r = losFP(s, "treningFP", z.id, d, dt.toISOString().slice(0, 10));
   const wiekF = z.wiek <= 21 ? 1.4 : z.wiek <= 26 ? 1 : z.wiek <= 31 ? 0.7 : 0.45;
-  const k = r.wybierz(P.cechy); const dd = Math.min(LIMIT_SEZON - suma, 0.0225 * wiekF);
-  rozwinUmiejetnosc(z, k, dd); o.boost[k] = Math.round(((o.boost[k] ?? 0) + dd) * 100) / 100;
+  // 2.1.20 (wspólny kod 11 × 11, audyt sesji 5): cel z programu tylko, gdy dotyczy zawodnika (fokusDotyczy — bramkarz bez celów technicznych
+  // z pola), rozwój przez rozwinCel (wagi pozycji, cechy ukryte, pułap potencjału) — ta sama jednostka co trening w piłce 11-osobowej
+  const cele = P.cechy.filter((c) => fokusDotyczy(z, c)); const k = r.wybierz(cele.length ? cele : P.cechy); const dd = Math.min(LIMIT_SEZON - suma, 0.0225 * wiekF);
+  const zm = rozwinCel(z, k, dd); o.boost[k] = Math.round(((o.boost[k] ?? 0) + Math.max(0, zm || dd)) * 100) / 100;
   z.kondycja = Math.max(0, (z.kondycja ?? 100) - (d === "plaza" ? 3 : 2));
   return [k];
 }

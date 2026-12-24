@@ -14,7 +14,7 @@ import { SZCZEGOLY } from "../../src/data/kluby-europejskie/szczegoly";
 import { KS_PZPN } from "../../src/data/sedziowieKs";
 import { normNazwy } from "../../src/data/twarzeRealne";
 
-export const SCR = "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad";
+export const SCR = (process.env.DZ_SCRATCH ?? "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad");
 export const KATALOG_DOMYSLNY = process.env.P8_KATALOG || path.join(SCR, "twarze42");
 /** Dzień graniczny wieku (junior < 18 lat — zawsze generowany). */
 export const DZIEN_WIEKU = "2026-07-01";

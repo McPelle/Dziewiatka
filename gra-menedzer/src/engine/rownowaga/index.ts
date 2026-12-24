@@ -11,6 +11,7 @@
 // nie trenują „w dniach” — gracz wychodził na mecz zmęczony (klasa B: kondycja ~58 vs ~87 w AI). Teraz zmęczenie
 // zwykłego mikrocyklu sztab odrabia do dnia meczu (rozruch, odnowa — realny tydzień MD-1), a koszt zostaje tylko
 // z treningu ponad standard (intensywny / więcej jednostek) — to decyzja gracza.
+import { kondycjaZSufitem } from "../generatorOkresuPrzygotowawczego/przygotowanie";
 import { poziomSztabu } from "../sztab";
 import type { Klub, RolaSztabu, StanGry } from "../types";
 
@@ -66,10 +67,24 @@ export function mnoznikAnalityka(s: StanGry, klubId: string): number {
   const p = poz(s, klubId);
   return (1 + poziomSztabuKlubu(s, klubId, "analityk") * 0.012) / (1 + standardSztabu(s, p, "analityk") * 0.012);
 }
-/** Trener bramkarzy + analityk: mnożnik goli traconych (dawniej 1 − (br × 2% + an × 0,8%) tylko dla gracza). */
+// ——— Trener bramkarzy: JEDNO źródło wzoru (rozwój bramkarzy w rownowaga/rozwoj.ts i gole tracone niżej; opis:
+// engine/rozwojBramkarzy.README.md). Dawny sztab.ts: modRozwojBR (bezwzględnie, tylko gracz, nieużywany) usunięty. ———
+/** Od szczebla 6 trener bramkarzy działa w połowie (w niższych ligach dojeżdża raz w tygodniu) — rozwój i gole tracone. */
+export const wagaSzczeblaBR = (poziom: number) => (poziom >= 6 ? 0.5 : 1);
+/** Dolna granica czynnika rozwoju BR wg poziomu trenera: wakat 0,80, poziom 1 — 0,85, dalej +0,02 na poziom (ciągła
+ *  i rosnąca, więc czynnik = max(wzór, granica) rośnie ściśle z poziomem: wakat < poziom 1 < poziom 2 …). */
+export const granicaTreneraBR = (n: number) => 0.8 + 0.05 * Math.min(1, Math.max(0, n)) + 0.02 * Math.max(0, n - 1);
+/** Czynnik rozwoju treningowego bramkarzy klubu (każdy klub, także AI): 1 + (trener − standard szczebla) × 0,08
+ *  (od szczebla 6 × 0,04), nie mniej niż granicaTreneraBR. Klub ze standardowym trenerem ≈ ×1. */
+export function czynnikTreneraBR(s: StanGry, klubId: string): number {
+  const p = poz(s, klubId), n = poziomSztabuKlubu(s, klubId, "bramkarzy");
+  return Math.max(granicaTreneraBR(n), 1 + (n - standardSztabu(s, p, "bramkarzy")) * 0.08 * wagaSzczeblaBR(p));
+}
+/** Trener bramkarzy + analityk: mnożnik goli traconych (dawniej 1 − (br × 2% + an × 0,8%) tylko dla gracza).
+ *  Trener bramkarzy od szczebla 6 — połowa (wagaSzczeblaBR, jak w rozwoju); względem standardu szczebla. */
 export function mnoznikObronySztabu(s: StanGry, klubId: string): number {
-  const p = poz(s, klubId);
-  const f = (br: number, an: number) => 1 - (br * 0.02 + an * 0.008);
+  const p = poz(s, klubId), w = wagaSzczeblaBR(p);
+  const f = (br: number, an: number) => 1 - (br * 0.02 * w + an * 0.008);
   return f(poziomSztabuKlubu(s, klubId, "bramkarzy"), poziomSztabuKlubu(s, klubId, "analityk")) / f(standardSztabu(s, p, "bramkarzy"), standardSztabu(s, p, "analityk"));
 }
 /** Trener przygotowania + fizjo: mnożnik spadku kondycji w meczu (dawniej modZmeczenie tylko dla gracza). */
@@ -107,7 +122,7 @@ export function odnowaPrzedMeczem(s: StanGry, intensZmeczenie = 1): number {
   if (!m) return 0;
   const czesc = 1 / Math.max(1, intensZmeczenie * 0.6 + 0.4); // ta część zmęczenia, którą dałby zwykły (normalny) tydzień
   let n = 0;
-  for (const [id, d] of Object.entries(m)) { const z = s.zawodnicy[id]; if (z && z.klubId === s.mojKlub && d > 0) { z.kondycja = Math.min(100, z.kondycja + d * czesc); n++; } }
+  for (const [id, d] of Object.entries(m)) { const z = s.zawodnicy[id]; if (z && z.klubId === s.mojKlub && d > 0) { z.kondycja = kondycjaZSufitem(s, z, z.kondycja + d * czesc); n++; } } // sesja 5 (L1): odnowa nie przebija sufitu z przygotowania
   (s as ZTreningu).zmeczenieTreningu = undefined;
   return n;
 }

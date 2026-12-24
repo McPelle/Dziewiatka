@@ -256,6 +256,7 @@ export function NaborAkademii({ s, sa, odswiez }: P) {
       <Licznik etyk="UKS-y i szkółki partnerskie" opis={`umowa o współpracy: sprzęt, szkolenia trenerów, pierwszeństwo obserwacji · ${zl(kosztUks)} za umowę`} wartosc={String(sa.polityka.uksPartnerzy)}
         minus={() => ustaw({ uksPartnerzy: sa.polityka.uksPartnerzy - 1 })} plus={() => ustaw({ uksPartnerzy: sa.polityka.uksPartnerzy + 1 })} />
       <Przelacznik etyk="Ocena wg wieku biologicznego" opis="trenerzy nie skreślają drobnych, późno urodzonych chłopców — korekta efektu daty urodzenia" wl={sa.polityka.korektaRae} na={(v) => ustaw({ korektaRae: v })} />
+      <Przelacznik etyk="Nabór prowadzę sam" opis={sa.polityka.naborDyrektor !== true ? "dyrektor akademii nie uzupełnia grup U-17 i U-19 — o naborze decydujesz Ty" : "wyłączone: dyrektor akademii uzupełnia U-17 i U-19 do minimum na przełomie sezonu"} wl={sa.polityka.naborDyrektor !== true} na={(v) => ustaw({ naborDyrektor: !v })} />
 
       <Text style={[st.naglowek, { marginTop: 16 }]}>Efekt daty urodzenia w akademii</Text>
       <Text style={st.maly}>W typowych akademiach dominują urodzeni w I kwartale — fizycznie dojrzalsi wygrywają selekcję, choć nie muszą być zdolniejsi.</Text>

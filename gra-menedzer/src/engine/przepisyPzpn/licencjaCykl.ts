@@ -12,7 +12,7 @@
 // Procedura licencji na WYŻSZY szczebel (awans, pojemność stadionu, stadion zastępczy) jest w engine/licencjaKlubu.ts.
 import { minPojemnoscLicencji, pojemnoscMeczowa } from "../licencjaKlubu";
 import { wymaganaLicencja } from "../licencje";
-import { KASA_START } from "../generatorFinansow/stawki";
+import { kasaStartu } from "../generatorFinansow/stawki";
 import { wydzial } from "../wydzialGier";
 import { brakiMurawy } from "../murawa/licencja";
 import { dataGry } from "../extranet";
@@ -113,7 +113,7 @@ export function cyklLicencyjny(s: StanGry): string[] {
   if (L.etap === "zlozony" && dzis >= T(4, 25)) {
     L.etap = "decyzja";
     const b = brakiLicencyjne(s); L.braki = [...b.infra, ...b.fin, ...b.personel];
-    const glebokiDlug = k.kasa < -KASA_START[Math.min(KASA_START.length - 1, k.poziom - 1)] * 0.5 && (wydzial(s).zaleglosci ?? 0) > 0;
+    const glebokiDlug = k.kasa < -kasaStartu(s, k.poziom) * 0.5 && (wydzial(s).zaleglosci ?? 0) > 0;
     L.wynik = glebokiDlug ? "odmowa" : b.infra.length && b.fin.length ? "nadzor_oba" : b.infra.length ? "nadzor_infra" : b.fin.length ? "nadzor_fin" : "bez_nadzoru";
     if (L.wynik !== "bez_nadzoru") s.zarzad = Math.max(0, s.zarzad - (L.wynik === "odmowa" ? 10 : 3));
     out.push(L.wynik === "odmowa"

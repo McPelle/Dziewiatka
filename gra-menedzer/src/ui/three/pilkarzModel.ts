@@ -13,9 +13,9 @@ import { dopasujKrojStroju } from "./krojStroju";
 import { CYWIL_GLB } from "./zasoby/cywil";
 import { nalozTkanineCywilna, tkaninaDlaRoli } from "./zasoby/tkaninyCywilne";
 import { nalozTkanine } from "./zasoby/tkaniny";
-import { dodajKolnierzSzyi } from "./kolnierzSzyja3d"; // 2.1.18
+import { dodajKolnierzSzyi, geometriaKolnierzaSzyi } from "./kolnierzSzyja3d"; // 2.1.18
 import { korekZeSkarpeta, materialKolnierzaButa, materialSznurowek, sznurowkiWidoczne, kolorSznurowek } from "./postac4k/buty4k";
-import { nalozMikrostruktureSkory } from "./postac4k/skora4k"; // 2.1.20 (sesja 5, E2): mikrostruktura skóry 4K // 2.1.20: postać 4K — dwa rodzaje korków
+import { mapySkory, nalozMikrostruktureSkory } from "./postac4k/skora4k"; // 2.1.20 (sesja 5, E2): mikrostruktura skóry 4K // 2.1.20: postać 4K — dwa rodzaje korków
 import { PAS_NOGI, SZORSTKOSC_SKORY, sredniaTeksturySkory } from "./skoraJednolita"; // łatka 1.6: jedna skóra na całym ciele
 import { RZUT } from "./wzorStroju";
 import { uriLogo } from "../logoSponsora"; // 1.6.3: znak partnera technicznego na koszulce sędziego
@@ -97,7 +97,23 @@ export function ladujModelPilkarza(): Promise<boolean> {
   return ladowanie;
 }
 
-if (typeof window !== "undefined") setTimeout(() => { void ladujModelPilkarza(); }, 2500); // wczytanie w tle po starcie gry
+/** Rozgrzanie pamięci podręcznych pierwszej postaci 4K w bezczynności, po wczytaniu modelu w tle: mikrostruktura skóry (kafel
+ *  1024², ~0,5 s) i siatka kołnierza 3D na wspólnej geometrii koszulki HD (~1 s) — liczone raz na sesję, dotąd przy pierwszym
+ *  otwarciu widoku 360° / pierwszej postaci. Tylko pamięć CPU (tekstury trafiają do GPU dopiero przy rysowaniu postaci). */
+function rozgrzejPostac(): void {
+  if (!gltf) return;
+  const z = gltf;
+  const krok = (f: () => void, dalej?: () => void) => { const g = () => { try { f(); } catch { /* policzy się przy pierwszej postaci */ } dalej?.(); };
+    const ric = (globalThis as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback; if (ric) ric(g, { timeout: 5000 }); else setTimeout(g, 300); };
+  krok(() => { mapySkory(); }, () => krok(() => {
+    // ta sama para siatek co stworzModel → dodajKolnierzSzyi (klon SkeletonUtils dzieli geometrie): koszulka HD i skóra
+    let ko: THREE.SkinnedMesh | undefined, sk: THREE.SkinnedMesh | undefined;
+    z.scene.traverse((x) => { const sm = x as THREE.SkinnedMesh; if (!sm.isSkinnedMesh || sm.geometry.userData.scalone) return; const n = (sm.material as THREE.Material).name; if (n === "Koszulka") ko ??= sm; else if (n === "Skora") sk ??= sm; });
+    const hd = ko?.geometry.userData.hdGeo as THREE.BufferGeometry | undefined;
+    if (ko && sk && hd) geometriaKolnierzaSzyi(Object.assign(Object.create(ko) as THREE.SkinnedMesh, { geometry: hd }), sk);
+  }));
+}
+if (typeof window !== "undefined") setTimeout(() => { void ladujModelPilkarza().then((ok) => { if (ok) rozgrzejPostac(); }); }, 2500); // wczytanie w tle po starcie gry
 
 export interface Rig {
   korzen: THREE.Object3D; mixer: THREE.AnimationMixer; akcje: Record<string, THREE.AnimationAction>;
@@ -137,7 +153,9 @@ export interface Rig {
   wysilek?: number; oddechF?: number; wydechy?: number; pozOdd?: THREE.Vector3; vOdd?: number; falowanie?: { value: THREE.Vector2 };
   /** Silnik ruchu 1.7: punkt, na który patrzy głowa (zwykle pozycja piłki — referencja, bez kopiowania), wygładzone kąty
    *  spojrzenia, waga, kierunek „twarzy” w układzie kości głowy; wagi biegu tyłem i kroków w miejscu przy obrocie; bardzo blisko kamery (IK stóp na telefonie). */
-  patrz?: THREE.Vector3; glY?: number; glP?: number; wPatrz?: number; przodGlowy?: THREE.Vector3; wTyl?: number; wObr?: number; bardzoBlisko?: boolean; /** przesunięcie fazy LOD */ lodOff?: number; /** śledzony zawodnik (ruch3d/sledzenie): pełna jakość animacji bez względu na odległość */ priorytet?: boolean;
+  patrz?: THREE.Vector3; glY?: number; glP?: number; wPatrz?: number;
+  /** 2.1.20 (pkt 37): skanowanie boiska — waga spojrzenia przez ramię (0..1; oczy idą z głową), licznik, kąt, numer spojrzenia */
+  wSkan?: number; skanC?: number; skanCel?: number; skanYaw?: number; skanN?: number; przodGlowy?: THREE.Vector3; wTyl?: number; wObr?: number; bardzoBlisko?: boolean; /** przesunięcie fazy LOD */ lodOff?: number; /** śledzony zawodnik (ruch3d/sledzenie): pełna jakość animacji bez względu na odległość */ priorytet?: boolean;
   /** Warstwa górna (łatka 1.7): poza górnej połowy ciała na tę klatkę (np. "radosc" — cieszynka w biegu), klip warstwy i jej waga */
   gornaPoza?: string; gornaKlip?: string; gornaCel?: string; wGora?: number;
 }
@@ -308,7 +326,18 @@ function patrzGlowa(r: Rig, dt: number) {
   neck.updateWorldMatrix(true, true);
   head.getWorldPosition(_vGl); r.g.getWorldQuaternion(_qGl);
   _vKier.subVectors(cel, _vGl).applyQuaternion(_qI.copy(_qGl).invert()); // kierunek do celu w układzie postaci
-  const yaw = Math.max(-1.3, Math.min(1.3, Math.atan2(_vKier.x, _vKier.z))), pit = Math.max(-0.75, Math.min(0.4, Math.atan2(_vKier.y, Math.hypot(_vKier.x, _vKier.z))));
+  let yaw = Math.max(-1.3, Math.min(1.3, Math.atan2(_vKier.x, _vKier.z))), pit = Math.max(-0.75, Math.min(0.4, Math.atan2(_vKier.y, Math.hypot(_vKier.x, _vKier.z))));
+  // 2.1.20 (pkt 37): skanowanie boiska — co 2,5–7 s krótkie (0,3–0,6 s) spojrzenie przez ramię, zwykle na stronę bez piłki;
+  // częściej u „rozglądających się” (DNA: styl.rozgl), nie w sprincie. Tylko obraz — kąt głowy nie wpływa na mecz
+  { const st = r.styl, los = () => { r.skanN = (r.skanN ?? 0) + 1; const x = Math.sin(r.skanN * 12.9898 + (st?.faza ?? 0) * 78.233) * 43758.5453; return x - Math.floor(x); };
+    r.skanC = (r.skanC ?? 0.8 + (st?.faza ?? 0) * 0.4) - dt;
+    if (r.skanC <= 0) {
+      if (r.skanCel) { r.skanCel = 0; r.skanC = Math.max(2.5, 7 - (st?.rozgl ?? 0.08) * 28) * (0.6 + 0.8 * los()); }
+      else if ((r.vOdd ?? 0) < 5.5) { r.skanCel = 1; r.skanYaw = (los() < 0.7 ? -Math.sign(yaw || 1) : Math.sign(yaw || 1)) * (1.05 + 0.25 * los()); r.skanC = 0.3 + 0.3 * los(); }
+      else r.skanC = 1;
+    }
+    r.wSkan = (r.wSkan ?? 0) + ((r.skanCel ?? 0) - (r.wSkan ?? 0)) * (1 - Math.exp(-dt * 12));
+    if (r.wSkan > 0.01) { yaw += ((r.skanYaw ?? 0) - yaw) * r.wSkan; pit += (-0.06 - pit) * r.wSkan; } }
   const kS = 1 - Math.exp(-dt * 9);
   r.glY = r.glY == null ? yaw : r.glY + (yaw - r.glY) * kS; r.glP = r.glP == null ? pit : r.glP + (pit - r.glP) * kS;
   _vKier.set(Math.sin(r.glY) * Math.cos(r.glP), Math.sin(r.glP), Math.cos(r.glY) * Math.cos(r.glP)).applyQuaternion(_qGl); // pożądany kierunek w świecie

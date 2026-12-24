@@ -4,12 +4,14 @@
   python3 -I dopelnij.py [--sucho]          # z katalogu scripts/kluby-europejskie (KE_DANE jak w pozostałych skryptach)
 
 Wejście: dopelnienia.json (w repo, obok skryptu) — dla id klubu pola do ustawienia, każde ze źródłem w „zr”:
-  stadion, miasto, pojemnosc → src/data/kluby-europejskie/uzupelnienia.ts (zastępują wartość: to POPRAWKI, np. miasto
+  stadion, miasto, pojemnosc, trener ({imie, nazwisko}) → src/data/kluby-europejskie/uzupelnienia.ts (zastępują wartość: to POPRAWKI, np. miasto
       „Anfield” → „Liverpool”, stadion „Andorra Football Federation stadiums” → „Estadi Nacional”);
   lat, lon, adresStadionu   → szczegoly.ts (tylko gdy brak);
   oraz z KE_DANE/osm_euro.json (osm.py uruchomiony dla nowych współrzędnych): układ obiektu → szczegoly.uklad,
       otoczenie → otoczenie.ts (tylko kluby, które go nie mają).
-Kolejność przy pełnej przebudowie: buduj.py → osm.py <wejście z dopelnienia.json> → dopelnij.py.
+  oraz dopelnienia_kadry.json (kadry_uefa.py — aktualne zgłoszenia UEFA 2026/27): kadry.ts — dopisani zgłoszeni, puste pola
+      istniejących wierszy, usunięte wiersze z błędnej mapy klub ↔ clubId; źródło z datą → uzupelnienia.ts „zrodla”.
+Kolejność przy pełnej przebudowie: buduj.py → osm.py <wejście z dopelnienia.json> → kadry_uefa.py → dopelnij.py.
 Idempotentny: drugi przebieg nic nie zmienia. Pliki gry zapisywane bez zmiany formatu (wiersz = jeden klub).
 """
 import json, os, re, sys
@@ -37,6 +39,10 @@ def main():
         if not l.strip().startswith('{"id"'): continue
         r = json.loads(l.strip().rstrip(",")); znane.add(r["id"]); d = dop.get(r["id"])
         if not d: continue
+        # sesja 7 (24.12.2026): trener pierwszej drużyny — cały obiekt zastępowany (nowa osoba: bez danych poprzednika)
+        if "trener" in d and r.get("trener") != d["trener"]["v"]:
+            r["trener"] = d["trener"]["v"]; zm["trener"] = zm.get("trener", 0) + 1
+            if d["trener"]["zr"] not in r.setdefault("zrodla", []): r["zrodla"].append(d["trener"]["zr"])
         for pole in ("stadion", "miasto", "pojemnosc"):
             if pole in d and r.get(pole) != d[pole]["v"]:
                 r[pole] = d[pole]["v"]; zm[pole] += 1
@@ -73,7 +79,53 @@ def main():
     if nowe and not sucho:
         i = t.rstrip().rfind("};")
         open(p, "w", encoding="utf-8").write(t[:i] + "\n".join(nowe) + "\n" + t[i:])
+    kadry_uefa(sucho, zm)
     print("dopełnienia:", zm, "(sucho)" if sucho else "")
+
+
+POLA_KADRY = {"dataUr": 2, "kraj": 3, "pozS": 5, "numer": 6, "wzrost": 7, "waga": 8}
+
+
+def kadry_uefa(sucho, zm):
+    """dopelnienia_kadry.json → kadry.ts (wiersz = jeden klub) + źródło w uzupelnienia.ts. Idempotentne."""
+    pk = os.path.join(TU, "dopelnienia_kadry.json")
+    if not os.path.exists(pk): return
+    dk = json.load(open(pk, encoding="utf-8")); zmienione = set()
+    p = os.path.join(D, "kadry.ts"); wiersze = open(p, encoding="utf-8").read().split("\n"); jest = set()
+    for i, l in enumerate(wiersze):
+        m = re.match(r'(\s*)("[^"]+"): (\[.*\])(,?)$', l)
+        if not m: continue
+        kid = json.loads(m.group(2)); jest.add(kid); d = dk.get(kid)
+        if not d: continue
+        rows = json.loads(m.group(3)); przed = js(rows)
+        usun = set(d.get("usun", []))
+        rows = [r for r in rows if f"{r[1]}|{r[2]}" not in usun]
+        for r in rows:
+            for pole, v in d.get("uzupelnij", {}).get(f"{r[1]}|{r[2]}", {}).items():
+                if not r[POLA_KADRY[pole]]: r[POLA_KADRY[pole]] = v
+        klucze = {(r[1], r[2]) for r in rows}
+        rows += [r for r in d.get("dopisz", []) if (r[1], r[2]) not in klucze]
+        rows.sort(key=lambda r: (["BR", "OBR", "POM", "NAP"].index(r[4]), r[6] or 999))
+        if js(rows) != przed:
+            zm["kadry"] = zm.get("kadry", 0) + 1; zmienione.add(kid)
+        wiersze[i] = m.group(1) + m.group(2) + ": " + js(rows) + m.group(4)
+    for kid in dk:
+        if kid not in jest and dk[kid].get("dopisz"): print("  ! klub bez wiersza w kadry.ts (pominięty):", kid)
+    if not sucho: open(p, "w", encoding="utf-8").write("\n".join(wiersze))
+    # źródło z datą (klub, którego kadrę zmieniono teraz albo wcześniej); zły clubId z pierwszej budowy — usunięty
+    p = os.path.join(D, "uzupelnienia.ts"); wiersze = open(p, encoding="utf-8").read().split("\n")
+    for i, l in enumerate(wiersze):
+        if not l.strip().startswith('{"id"'): continue
+        r = json.loads(l.strip().rstrip(",")); d = dk.get(r["id"])
+        if not d or not (d.get("dopisz") or d.get("uzupelnij") or d.get("usun")): continue
+        zr = f"{d['zr']} — stan {d['data']}"
+        zrodla = [z for z in r.get("zrodla", []) if not (z.startswith("https://comp.uefa.com/v2/players (zgłoszenia UEFA 2026/27, clubId=")
+                                                        and f"clubId={d['clubId']})" not in z)]
+        if zr not in zrodla: zrodla.append(zr)
+        if zrodla != r.get("zrodla"):
+            r["zrodla"] = zrodla; zm["zrodlaKadr"] = zm.get("zrodlaKadr", 0) + 1
+        wiersze[i] = "  " + js(r) + ("," if l.rstrip().endswith(",") else "")
+    if not sucho: open(p, "w", encoding="utf-8").write("\n".join(wiersze))
 
 
 if __name__ == "__main__":

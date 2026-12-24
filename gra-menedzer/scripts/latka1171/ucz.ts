@@ -14,7 +14,7 @@ import { zakresMorfu } from "../../src/ui/three/twarzParametry";
 import { budujDane, zapisz, type Korekta } from "./generuj-dane";
 
 const GRA = path.resolve(__dirname, "../..");
-const SCR = "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad";
+const SCR = (process.env.DZ_SCRATCH ?? "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad");
 const TMP = process.env.L1171_TMP || path.join(fs.existsSync(SCR) ? SCR : "/tmp", "l1171");
 const sr = (a: number[]) => a.reduce((x, y) => x + y, 0) / Math.max(1, a.length);
 const POLE = 2 * Math.atan(Math.tan((17 * Math.PI) / 360)); // kamera portretu gry (fov 17°)

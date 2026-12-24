@@ -11,7 +11,7 @@ import os from "node:os";
 import { fileURLToPath } from "node:url";
 
 const TU = path.dirname(fileURLToPath(import.meta.url));
-const SCR = "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad";
+const SCR = (process.env.DZ_SCRATCH ?? "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad");
 const TMP = process.env.SILNIK_TMP || (fs.existsSync(SCR) ? SCR : path.join(os.tmpdir(), "dziewiatka-silnik"));
 const BLENDER = process.env.BLENDER || ["/opt/blender45/blender-4.5.17-linux-x64/blender"].find((p) => fs.existsSync(p)) || "blender";
 const BAZA = process.env.SILNIK_BAZA || path.join(TMP, "mecz3d/k2/pilkarz3_anim3.blend");

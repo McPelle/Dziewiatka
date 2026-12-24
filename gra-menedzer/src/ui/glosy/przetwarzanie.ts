@@ -28,6 +28,9 @@ export interface ParametryDsp {
   /** krzyk (podniesienie, kompresja, nasycenie) 0–1 */ krzyk: number;
   /** ziarno (deterministyczne losowania: jitter, szum, chór) */ ziarno: number;
   /** poziom wyjściowy (RMS dBFS) */ poziomDb: number;
+  /** sesja 7: nagłośnienie spikera na meczu — barwa głośników wg rodzaju i opóźnione kopie z dalszych głośników (geometria obiektu);
+   *  pogłos dokłada splot z odpowiedzią impulsową obiektu w silniku (bez stałego pogłosu w DSP — inaczej pogłos liczony dwa razy) */
+  pa?: { rodzaj: "pelne" | "skromne" | "megafon"; echo: { t: number; g: number }[] };
 }
 
 // ———————————————————————————— analiza wysokości ————————————————————————————
@@ -304,6 +307,19 @@ function glosnik(x: Float32Array, sr: number, naped: number): Float32Array {
   for (let i = 0; i < x.length; i++) x[i] = miekko(rez.p(lp2.p(lp.p(hp2.p(hp.p(x[i]))))) * naped) / Math.min(naped, 2);
   return x;
 }
+/** Barwa nagłośnienia (MODEL — typowe pasma przetworników, nie pomiar konkretnego obiektu):
+ *  pełne — kolumny / zestawy szerokopasmowe ~120 Hz–9 kHz, lekko; skromne — głośniki tubowe na słupach ~400 Hz–4,5 kHz z rezonansem tuby
+ *  ~2,2 kHz i przesterem taniej końcówki; megafon — ręczna tuba ~500 Hz–3,2 kHz, mocny przester. Plus opóźnione kopie z dalszych głośników. */
+function naglosnienie(x: Float32Array, sr: number, pa: NonNullable<ParametryDsp["pa"]>): Float32Array {
+  const [fh, fl, fr, gr, naped] = pa.rodzaj === "pelne" ? [120, 9000, 2500, 2, 1.05] : pa.rodzaj === "skromne" ? [400, 4500, 2200, 7, 1.5] : [500, 3200, 1800, 6, 2.2];
+  const hp = new Bq(sr, "hp", fh, 0.8), hp2 = new Bq(sr, "hp", fh, 0.8), lp = new Bq(sr, "lp", fl, 0.8), lp2 = new Bq(sr, "lp", fl, 0.8), rez = new Bq(sr, "peak", fr, 1.4, gr);
+  for (let i = 0; i < x.length; i++) x[i] = miekko(rez.p(lp2.p(lp.p(hp2.p(hp.p(x[i]))))) * naped) / Math.min(naped, 2);
+  if (!pa.echo.length) return x;
+  const ost = pa.echo[pa.echo.length - 1].t, y = new Float32Array(x.length + Math.ceil(sr * (ost + 0.05)));
+  y.set(x);
+  for (const e of pa.echo) { const d = Math.round(e.t * sr), lpe = new Bq(sr, "lp", 3500, 0.7); for (let i = 0; i < x.length; i++) y[i + d] += lpe.p(x[i]) * e.g; } // dalszy głośnik: ciszej i ciemniej (powietrze)
+  return y;
+}
 function telefon(x: Float32Array, sr: number): Float32Array {
   const hp = new Bq(sr, "hp", 320, 0.8), lp = new Bq(sr, "lp", 3400, 0.8), lp2 = new Bq(sr, "lp", 3400, 0.8);
   for (let i = 0; i < x.length; i++) x[i] = miekko(lp2.p(lp.p(hp.p(x[i]))) * 1.4);
@@ -373,7 +389,7 @@ export function przetworzGlos(x: Float32Array, sr: number, p: ParametryDsp, srWy
   y = bramka(dolnoprzepustowy(bezDC(y, sr), sr, 9500), sr); // sucha mowa: cisza między słowami = cyfrowa cisza
   const sucha = y.length;
   switch (p.akustyka) {
-    case "stadion": y = poglos(glosnik(y, sr, 1.2), sr, 2.2, 0.35, [{ t: 0.21, g: 0.2 }, { t: 0.47, g: 0.08 }]); break; // echo od trybuny naprzeciw
+    case "stadion": y = p.pa ? naglosnienie(y, sr, p.pa) : poglos(glosnik(y, sr, 1.2), sr, 2.2, 0.35, [{ t: 0.21, g: 0.2 }, { t: 0.47, g: 0.08 }]); break; // bez obiektu (test, menu): stały pogłos i echo od trybuny naprzeciw
     case "chor": y = poglos(y, sr, 1.6, 0.3, [{ t: 0.23, g: 0.1 }]); break;
     case "studio": y = poglos(y, sr, 0.3, 0.06, [], 0.5); break;
     case "telefon": y = telefon(y, sr); break;

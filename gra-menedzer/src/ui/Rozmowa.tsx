@@ -62,7 +62,7 @@ export function Rozmowa({ s, z, rozmowca, cel, widoczny, onClose, odswiez }: { s
         const e = infoEmocji(k.emocja);
         setMowi(k.kto === "trener" ? "trener" : "zawodnik");
         if (k.kto === "trener") mow(k.tekst, "trener", { przerwij: true, kto: s.trener, plec: plecTrenera, dna: dnaTreneraGracza(s), wiek: wiekTreneraGracza(s), intonacja: { ton: e.ton, tempo: e.tempo } }); // P6: głos spójny z wyglądem
-        else mow(k.tekst, ROLA_GLOSU_ROZMOWCY[r.rola] ?? "zawodnik", { przerwij: !!k.przerywa || i === 0, kto: r.imie + r.nazwisko, plec: r.plec, dna: r.dna, wiek: r.wiek, jezyk: k.glos, intonacja: { ton: e.ton, tempo: e.tempo } });
+        else mow(k.tekst, ROLA_GLOSU_ROZMOWCY[r.rola] ?? "zawodnik", { przerwij: !!k.przerywa || i === 0, kto: `${r.imie} ${r.nazwisko}`, dna: r.dna, wiek: r.wiek, plec: r.plec, jezyk: k.glos, /* sesja 7: głos z DNA osoby — ten sam co w wywiadzie i szatni 3D */ intonacja: { ton: e.ton, tempo: e.tempo } });
       }, t));
     });
     timery.current.push(setTimeout(() => { setCzeka(false); setMowi(null); }, t + 900));

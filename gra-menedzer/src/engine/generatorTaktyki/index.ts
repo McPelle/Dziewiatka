@@ -11,7 +11,7 @@
 //   bledySkladu(s, klubId, xi, lawka)                               — kontrola przepisów (tester)
 import { zastosujAutoZespolu } from "../taktykaZespolu/auto"; // sesja 6: #76
 import { autoSklad, FORMACJE, FORMACJE_SLOTY, silaSkladu } from "../mecz";
-import { dostepnaOpcja, najgrozniejszy, poziomOpcji, siatkaFormacji, starcieKsztaltow, zgranieTaktyczne } from "../taktyka";
+import { dostepnaOpcja, najgrozniejszy, poziomOpcji, siatkaFormacji, starcieKsztaltow, WAGA_KSZTALTU, zgranieTaktyczne } from "../taktyka";
 import { hierarchiaKapitanow, opaskaNaBoisku, utrwalKapitanow } from "../kapitanowie";
 import { hakMurawyMeczu } from "../murawa/hak";
 import { bierOsoby, imieINazwisko, narzKlubu, zZe } from "../odmiana";
@@ -111,14 +111,14 @@ export function planAsystenta(s: StanGry, o: OpcjePlanu = {}): PlanAsystenta {
     let wynik = rm ? mdl : sila.atak * wA + sila.obrona * wO + zg / 100 * 2;
     const sk = rm ? 0.15 : 1;
     const czesci: string[] = [];
-    if (rywal) { const st = starcieKsztaltow(f, rywal.formacja); if (!rm) wynik += (st.atak - 1) * 60 * wA - (st.przeciek - 1) * 60 * wO; if (st.atak > 1.01) czesci.push("dobrze wypada na tle ustawienia rywala"); }
+    if (rywal) { const st = starcieKsztaltow(f, rywal.formacja); if (!rm) wynik += (st.atak - 1) * 60 * wA - (st.przeciek - 1) * 60 * wO; if (st.atak > 1 + 0.01 * WAGA_KSZTALTU) czesci.push("dobrze wypada na tle ustawienia rywala"); /* sesja 6: próg skalowany z wagą kształtu — ta sama treść odprawy przy ×1 i ×2 */ }
     const op = opisFormacji(f);
     const obronny = nast === "obronne" || nast === "autobus";
     if (obronny && op.styl.includes("obrona")) { wynik += 0.6 * sk; czesci.push("zwarta w obronie"); }
     if (obronny && op.styl.includes("kontra")) wynik += 0.3 * sk;
     if (nast === "ofensywne" && (op.styl.includes("pressing") || op.styl.includes("posiadanie"))) { wynik += 0.4 * sk; czesci.push("pozwala narzucić grę"); }
     const kf = korektaFormacji(f, obecna, kt); wynik += kf.delta * (rm ? 0.3 : 1); if (kf.powod) czesci.unshift(kf.powod);
-    if (f === obecna) { wynik += rm ? 0.8 : 1; czesci.push("zespół ją zna"); } // trener nie zmienia ustawienia co tydzień dla 0,05 pkt
+    if (f === obecna) { wynik += rm ? 0.8 : 1; czesci.push(zg >= 50 ? "zespół ją zna" : `zostajemy przy obecnej (zgranie ${zg}%)`); } // trener nie zmienia ustawienia co tydzień dla 0,05 pkt
     else if (zg >= 60) czesci.push(`zgranie ${zg}%`);
     const dopasSr = sr(w.dopas);
     if (dopasSr >= 0.97) czesci.push("każdy gra na swojej pozycji");
@@ -287,7 +287,10 @@ function zaplanujZmiany(s: StanGry, xi: MiejsceXI[], lawka: string[], oceny: Map
     const musiMlody = wym > 0 && mlody(k.m.id) && aktM <= wym;
     const best = wolni.filter((id) => s.zawodnicy[id] && s.zawodnicy[id].poz !== "BR" && (!musiMlody || mlody(id)))
       .map((id) => ({ id, w: (oceny.get(id) ?? 0) * dopas(s.zawodnicy[id], k.m.slot) })).sort((a, b) => b.w - a.w || (a.id < b.id ? -1 : 1))[0];
-    if (!best || best.w < (oceny.get(k.m.id) ?? 0) * 0.55) continue;
+    // rotacja (zgoda koordynatora 23.12): przy mocno zmęczonym zawodniku (kondycja < 65) asystent zgadza się na słabszego
+    // zmiennika (≥ 40% zamiast 55% oceny) — oszczędza siły nawet przy równo zmęczonej kadrze (MODEL)
+    const progJakosci = c.tryb === "rotacja" && (s.zawodnicy[k.m.id]?.kondycja ?? 100) < 65 ? 0.4 : 0.55;
+    if (!best || best.w < (oceny.get(k.m.id) ?? 0) * progJakosci) continue;
     wolni.splice(wolni.indexOf(best.id), 1);
     wybrane.push({ schodzi: k.m.id, wchodzi: best.id, powod: k.powod });
     aktM += (mlody(best.id) ? 1 : 0) - (mlody(k.m.id) ? 1 : 0);

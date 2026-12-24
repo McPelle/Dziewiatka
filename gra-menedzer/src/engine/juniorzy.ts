@@ -14,8 +14,9 @@ import { koniecUmowy, nadajNumerNowemu, KADRA, kontraktTyp, nowyZawodnik, pensja
 import { rozwinAtrybuty } from "./atrybuty";
 import type { Klub, StanGry, Zawodnik } from "./types";
 import { komunikatOdkrycia, mnoznikRozwojuTalentu, profilujTalent, tydzienTalentow } from "./generatorTalentow";
-import { mnoznikNaboru, mnoznikRozwojuAkademii, poNaborzeAkademii, tydzienAkademii } from "./akademia";
+import { GWIAZDKI_CERT, mnoznikNaboru, mnoznikRozwojuAkademii, poNaborzeAkademii, stanAkademii, tydzienAkademii, type PoziomCertyfikatu } from "./akademia";
 import { dataGry } from "./extranet";
+import { rezerwyGracza } from "./rezerwyKlubu/gracz"; // 2.1.20 [akademia]: junior do rezerw klubu
 
 export const LIMIT_JUNIOROW = 30; // akademia musi obsadzić dwa zespoły: U-19 i U-17
 
@@ -125,17 +126,43 @@ export function promujJuniora(s: StanGry, id: string): string | null {
   const k = s.kluby[s.mojKlub];
   if (!czyJunior(s, id)) return "To nie jest junior z Twojej akademii.";
   const z = s.zawodnicy[id];
+  if (!mozeGracWSeniorach(z)) return "Za młody na grę w seniorach (od 16 lat; od 15 — za zgodą rodziców i lekarza)."; // 2.1.20: jak wypożyczenie i rezerwy
   { const bl = blokadaZgloszenia(s, k.id, z); if (bl) return `⛔ ${bl}`; } // kadryLimity
   { const bl = blokadaPowolania(s, id); if (bl) return `⛔ ${bl}`; } // punkt 43 (#24): junior w trakcie przyjęcia do akademii
   k.juniorzy = (k.juniorzy ?? []).filter((x) => x !== id);
   k.zawodnicy.push(id); zapiszTransfer(s, z, undefined, k.nazwa, "akademia");
   z.kontraktTyp = kontraktTyp(k.poziom); // junior w pierwszym zespole — umowa wg szczebla
   z.kontraktDo = koniecUmowy(s, 3, z.wiek); // SIL-005
-  z.pensja = z.kontraktTyp === "amator" ? 0 : Math.round(pensjaDla(z.umiej, k.poziom) * 0.6); // 2.0.2: amator bez pensji (deklaracja gry)
+  z.pensja = z.kontraktTyp === "amator" ? 0 : Math.round(pensjaDla(z.umiej, k.poziom, s) * 0.6); // 2.0.2: amator bez pensji (deklaracja gry)
   z.numer = numerWolny(s, k, z);
   wiadomosc(s, `⬆ ${imieINazwisko(z)} (${z.wiek} l., ${z.poz}, OVR ${Math.floor(z.umiej)}) zostaje powołany z akademii do pierwszego zespołu.`);
   // Lista 2 #153: pierwszy kontrakt zawodowy wychowanka (szczebel centralny) — wydarzenie medialne
   if (z.kontraktTyp === "zawodowy") { z.wychowanek ??= k.nazwa; wiadomosc(s, `✍️ ${imieINazwisko(z)} podpisał pierwszy profesjonalny kontrakt w karierze — zdjęcie z rodzicami w klubowej koszulce obiegło media społecznościowe.`); }
+  return null;
+}
+
+/** 2.1.20 [akademia]: rezerwy klubu dla juniora (pierwszy niższy zespół gracza) — brak: undefined. */
+export const rezerwyDlaJuniora = (s: StanGry): Klub | undefined => { try { return rezerwyGracza(s); } catch { return undefined; } };
+
+/** 2.1.20 [akademia]: junior z akademii do rezerw klubu (ten sam klub — bez transferu i ekwiwalentu). Gra w seniorach od 16 lat
+ *  (od 15 za zgodą rodziców i lekarza), lista zgłoszeń i blokady jak przy awansie do pierwszej drużyny; umowa wg szczebla rezerw
+ *  (zawodowa / półzawodowa / amatorska — kontraktTyp), niepełnoletni najwyżej na 3 lata (RSTP FIFA art. 18 ust. 2). */
+export function promujJunioraDoRezerw(s: StanGry, id: string): string | null {
+  const k = s.kluby[s.mojKlub]; const rez = rezerwyDlaJuniora(s);
+  if (!rez) return "Klub nie ma drużyny rezerw.";
+  if (!czyJunior(s, id)) return "To nie jest junior z Twojej akademii.";
+  const z = s.zawodnicy[id];
+  if (!mozeGracWSeniorach(z)) return "Za młody na grę w seniorach (od 16 lat; od 15 — za zgodą rodziców i lekarza).";
+  { const bl = blokadaZgloszenia(s, rez.id, z); if (bl) return `⛔ ${bl}`; }
+  { const bl = blokadaPowolania(s, id); if (bl) return `⛔ ${bl}`; }
+  k.juniorzy = (k.juniorzy ?? []).filter((x) => x !== id);
+  rez.zawodnicy.push(id); z.klubId = rez.id; zapiszTransfer(s, z, undefined, rez.nazwa, "akademia");
+  z.wychowanek ??= k.nazwa;
+  z.kontraktTyp = kontraktTyp(rez.poziom);
+  z.kontraktDo = koniecUmowy(s, 2, z.wiek); // 2 lata ≤ 3 (limit dla niepełnoletnich)
+  z.pensja = z.kontraktTyp === "amator" ? 0 : Math.round(pensjaDla(z.umiej, rez.poziom, s) * 0.6);
+  z.numer = numerWolny(s, rez, z);
+  wiadomosc(s, `⬆ ${imieINazwisko(z)} (${z.wiek} l., ${z.poz}, OVR ${Math.floor(z.umiej)}) przechodzi z akademii do rezerw (${rez.nazwa}) — ${z.kontraktTyp === "amator" ? "deklaracja amatorska" : "pierwsza umowa"} do ${z.kontraktDo}.`);
   return null;
 }
 
@@ -190,10 +217,20 @@ export function juniorzyNowySezon(s: StanGry): void {
         k.zawodnicy.push(id); zapiszTransfer(s, z, undefined, k.nazwa, "akademia");
         z.kontraktTyp = kontraktTyp(k.poziom);
         z.kontraktDo = s.sezon + 2;
-        z.pensja = Math.round(pensjaDla(z.umiej, k.poziom) * 0.7);
+        z.pensja = Math.round(pensjaDla(z.umiej, k.poziom, s) * 0.7);
         z.numer = numerWolny(s, k, z);
         wiadomosc(s, `🎓 ${imieINazwisko(z)} kończy akademię (${z.wiek} l., OVR ${Math.floor(z.umiej)}) i zostaje w pierwszym zespole.`);
       } else {
+        // 2.1.20 [akademia]: klub z rezerwami — absolwent bliski poziomu przechodzi do rezerw (minuty w seniorach) zamiast odchodzić
+        const rez = rezerwyDlaJuniora(s);
+        if (rez && z.umiej >= zakresUmiej(rez.poziom)[0] - 6 && !blokadaZgloszenia(s, rez.id, z)) {
+          rez.zawodnicy.push(id); z.klubId = rez.id; zapiszTransfer(s, z, undefined, rez.nazwa, "akademia");
+          z.kontraktTyp = kontraktTyp(rez.poziom); z.kontraktDo = s.sezon + 1;
+          z.pensja = z.kontraktTyp === "amator" ? 0 : Math.round(pensjaDla(z.umiej, rez.poziom, s) * 0.6);
+          z.numer = numerWolny(s, rez, z);
+          wiadomosc(s, `🎓 ${imieINazwisko(z)} kończy akademię (${z.wiek} l., OVR ${Math.floor(z.umiej)}) i przechodzi do rezerw (${rez.nazwa}).`);
+          continue;
+        }
         wiadomosc(s, `${imieINazwisko(z)} kończy wiek juniora i opuszcza akademię.`);
         delete s.zawodnicy[id];
       }
@@ -211,6 +248,28 @@ export function zasiejAkademie(s: StanGry): void {
     const z = adept(s, k, losInt(14, 19), "start"); // pełne spektrum wieku akademii
     k.juniorzy.push(z.id);
   }
+}
+
+/** 2.1.20 [akademia]: minimum liczebności każdej z dwóch grup juniorskich (U-17 i U-19) — MODEL GRY: skład do rozgrywek
+ *  ligi juniorów (11 + rezerwowi), wyższy przy wyższym certyfikacie klubu. Program Certyfikacji PZPN obejmuje drużyny
+ *  dziecięce do U-13 (skrzat–młodzik) i nie podaje liczebności grup U-17/U-19 — stąd model, nie przepis. */
+export function minimumGrupyJuniorow(cert?: PoziomCertyfikatu): number { return 11 + (GWIAZDKI_CERT[cert ?? "brak"] ?? 0); }
+
+/** 2.1.20 [akademia]: nabór dyrektora akademii na przełomie sezonu — gdy gracz nie prowadzi naboru sam (polityka
+ *  `naborDyrektor` ≠ false), akademia uzupełnia grupy U-17 i U-19 do minimum tym samym generatorem adeptów co start akademii
+ *  (jak w klubach AI: nabór bez decyzji gracza). Limit akademii bez zmian. */
+export function naborDyrektoraAkademii(s: StanGry): number {
+  const k = s.kluby[s.mojKlub]; if (!k || s.karieraZawodnika) return 0; // kariera zawodnika: s.mojKlub to klub AI — bez dopisywania mu juniorów
+  const st = stanAkademii(s); if (st?.polityka.naborDyrektor !== true) return 0; // 2.1.23: tylko jawne naborDyrektor = true (brak pola / brak stanu = gracz sam)
+  k.juniorzy ??= [];
+  const min = minimumGrupyJuniorow(st?.cert.poziom);
+  const jun = () => k.juniorzy!.map((id) => s.zawodnicy[id]).filter((z): z is Zawodnik => !!z);
+  let u17 = jun().filter((z) => z.wiek <= 17).length, u19 = jun().filter((z) => z.wiek >= 18 && z.wiek <= WIEK_MAKS_JUNIORA).length, dod = 0;
+  const dodaj = (wiek: number) => { const z = adept(s, k, wiek, "start"); (z as { _nabor?: number })._nabor = s.sezon; k.juniorzy!.push(z.id); dod++; };
+  while (u17 < min && k.juniorzy.length < LIMIT_JUNIOROW) { dodaj(losInt(15, 17)); u17++; }
+  while (u19 < min && k.juniorzy.length < LIMIT_JUNIOROW) { dodaj(18); u19++; } // 18 l.: z urodzinami w sezonie (wiekUr) nie przekroczy wieku juniora przed przełomem
+  if (dod) wiadomosc(s, `🧑‍🏫 Dyrektor akademii uzupełnił grupy juniorów o ${dod} ${dod === 1 ? "zawodnika" : "zawodników"} — minimum ${min} w U-17 i U-19, żeby obie drużyny mogły grać w lidze juniorów. Nabór możesz prowadzić sam (polityka akademii).`);
+  return dod;
 }
 
 /** Nabór akademii na starcie sezonu wchodzi do U-21 (zamiast prosto do pierwszego zespołu). */

@@ -9,7 +9,7 @@ import { mnoznikOferty } from "../generatorReklamStroju/wycena";
 import { markaStrojowZPuli, nazwaPodejrzana, nazwaSponsoraGen } from "../poprawkiGracza/nazwySponsorow";
 import type { Sponsor, SponsorTyp, StanGry } from "../types";
 import { BRANZE, branzeDlaTypu, ocenaPrawna } from "./branze";
-import { DLUGOSC, WIDELKI_GLOWNY, centralny, wagiZrodel, widelki } from "./szczebel";
+import { DLUGOSC, KOMPLETY_SPRZETU, UDZIAL_SPRZETU_DOMYSLNY, WIDELKI_GLOWNY, centralny, wagiZrodel, widelki } from "./szczebel";
 import { dzienGry, mojKlub, osobaSponsora, stanSponsoringu, szczebelKlubu, zaokr } from "./stan";
 import type { Barter, KodBranzy, OfertaSponsora, RodzajBarteru, SzczebelSponsorski, WarunkiUmowy, WymogiUmowy, ZrodloOferty } from "./typy";
 import { imieINazwisko } from "../odmiana";
@@ -196,7 +196,7 @@ export function generujOferte(s: StanGry, typ: SponsorTyp, klucz: string, o: { z
     opcjaPrzedluzenia: los.szansa(0.3),
   };
   const barter = zrodlo === "gmina" ? undefined : barterDla(los, typ, branza, sz, kwota, czystyBarter);
-  const komplety = { ekstraklasa: 1500, liga1: 800, liga2: 500, liga3: 300, liga4: 150, liga5: 100, okregowa: 80, klasaA: 50, klasaB: 30 }[sz];
+  const komplety = KOMPLETY_SPRZETU[sz];
   const sprzet = typ === "producent" || typ === "techniczny" ? { wartoscRoczna: zaokr(WIDELKI_GLOWNY[sz][1] * (0.05 + atr.f * 0.25) * (0.8 + los.f() * 0.4)), komplety } : undefined;
   const agencja = zrodlo === "agencja" ? { nazwa: `${los.z(AGENCJE_R)} Sport Marketing`, prowizja: Math.round((0.1 + los.f() * 0.1) * 100) / 100 } : undefined;
   const licencjaMF = branza === "bukmacher" ? `zezwolenie MF nr ${los.int(10, 99)}/${s.sezon - los.int(1, 6)}` : undefined;
@@ -240,7 +240,7 @@ export function warunkiDomyslne(s: StanGry, sp: Sponsor): WarunkiUmowy {
     id: `u${s.sezon}-${++st.licznik}`, branza, wielkosc: branza === "samorzad" ? "srednia" : lokalny ? "mala" : "srednia", kwotaStala: sp.wartosc, premie,
     klauzule: { spadekObnizka: centralny(sz) && los.szansa(0.5) ? 0.3 : undefined, skandal: !lokalny },
     barter: sp.typ === "przewoznik" ? { rodzaj: "bus", wartoscRoczna: zaokr(Math.max(500, sp.wartosc * 0.5)), opis: OPIS_BARTERU.bus } : undefined,
-    sprzet: sp.typ === "producent" || sp.typ === "techniczny" ? { wartoscRoczna: zaokr(WIDELKI_GLOWNY[sz][1] * 0.08), komplety: 100 } : undefined,
+    sprzet: sp.typ === "producent" || sp.typ === "techniczny" ? { wartoscRoczna: zaokr(WIDELKI_GLOWNY[sz][1] * UDZIAL_SPRZETU_DOMYSLNY), komplety: 100 } : undefined,
     wymogi: wymogiDla(los, s, sp.typ, sz), licencjaMF: branza === "bukmacher" ? `zezwolenie MF nr ${los.int(10, 99)}/${s.sezon - los.int(1, 6)}` : undefined, zrodlo: "start", podpisano: { sezon: s.sezon, dzien: dzienGry(s) }, satysfakcja: 62,
     odSezonu: s.sezon - (sp.patron ? los.int(2, 12) : los.int(0, 2)),
   };

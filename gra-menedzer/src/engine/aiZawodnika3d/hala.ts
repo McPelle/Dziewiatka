@@ -28,6 +28,9 @@ export const SYSTEMY_HALI: Record<string, [number, number, number][]> = {
   // 1-3 (FIFA Futsal Coaching Manual 11.3.1, „1-3 system: Space and verticality”): jeden z tyłu, trzech wysoko — MODEL miejsc
   "1-3": [[0.3, 0.16, 0.5], [0.72, 0.42, 0.15], [0.72, 0.42, 0.5], [0.72, 0.42, 0.85]],
   "2-2": [[0.3, 0.18, 0.3], [0.3, 0.18, 0.7], [0.68, 0.42, 0.3], [0.68, 0.42, 0.7]],
+  // plaża (sesja 6, taktykaFP): 2-1-1 — dwóch z tyłu, jeden w środku, napastnik; 1-1-2 — jeden z tyłu, środkowy, dwóch napastników (MODEL miejsc)
+  "2-1-1": [[0.3, 0.16, 0.3], [0.3, 0.16, 0.7], [0.55, 0.32, 0.5], [0.8, 0.45, 0.5]],
+  "1-1-2": [[0.3, 0.16, 0.5], [0.55, 0.3, 0.5], [0.8, 0.45, 0.3], [0.8, 0.45, 0.7]],
 };
 export const SYSTEM_DOMYSLNY = { futsal: "3-1", plaza: "1-2-1" } as const;
 /** 5 na 4 (lotny bramkarz): [0] bramkarz na szczycie „U” (na połowie rywala — Przepis 12: bramkarz z piłką na własnej połowie

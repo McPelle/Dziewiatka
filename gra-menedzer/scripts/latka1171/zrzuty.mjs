@@ -8,7 +8,7 @@ import fs from "node:fs"; import path from "node:path"; import { fileURLToPath }
 const require = createRequire(import.meta.url);
 let chromium; try { ({ chromium } = require("playwright")); } catch { ({ chromium } = require(path.join(process.env.NODE_PATH || "/opt/node22/lib/node_modules", "playwright"))); }
 const GRA = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const SCR = "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad";
+const SCR = (process.env.DZ_SCRATCH ?? "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad");
 const FOTO = path.resolve(process.argv[2] ?? path.join(SCR, "l1171_twarz_testowa.png")); const OUT = path.resolve(process.argv[3] ?? SCR);
 const esbuild = await import(GRA + "/node_modules/esbuild/lib/main.js");
 const stub = { name: "stub", setup(b) {

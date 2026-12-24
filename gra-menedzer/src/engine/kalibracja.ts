@@ -64,7 +64,7 @@ export interface KalibracjaSilnika {
    *  w realiach (16–19 lat ~4,5 OVR/rok po pierwszej kalibracji vs ~3; 20–22 ~2,4 vs ~1,8). */
   rozwojWiek: { do20: number; do24: number };
   /** 2.0.0 (engine/spadekWiekowy): roczny spadek OVR jako PROCENT bieżącego OVR od danego wieku ([wiek od, %]; bramkarze
-   *  o 2 lata później). Zastępuje bezwzględne `spadekWiekowy33` (los(0,5; 5) pkt/rok po 33. r.ż. — amator z klasy B tracił
+   *  o 3 lata później — spadekWiekowy.OPOZNIENIE_BR). Sesja 5 (krzyweWieku.ts): start 29 l. (1%), 31 l. (2%) — szczyt pola 26–29. Zastępuje bezwzględne `spadekWiekowy33` (los(0,5; 5) pkt/rok po 33. r.ż. — amator z klasy B tracił
    *  wszystko do 40-tki). Ekstraklasowicz (OVR 72) traci po 33. ok. 2–2,5 pkt/rok, amator z klasy B (OVR 20) ok. 0,6–1. */
   spadekWiekowyProc: [number, number][];
   /** Zawodnik zwolniony przez klub AI przy letniej przebudowie na szczeblu ≥ `odPoziomu` z `szansa` kończy grę (zamiast
@@ -108,7 +108,7 @@ export const KALIBRACJA: KalibracjaSilnika = {
     zolteSzczebla: [1.145, 1.35, 1.18, 1.1, 1.03, 1.0, 0.95, 0.9, 0.85], // 2.1.19: Ekstraklasa 3,97 żółtych/mecz (ekstraklasa.org 2025/26; było 1,35 → ~4,7) — ta sama norma co mecz na żywo
     czerwonaBezposrednia: 0.0027, // 2.1.19 (P52 — parytet z meczem na żywo): było 0,0045 → bezpośrednie 0,115 / 0,172 na mecz (EK / IV liga) wobec 0,07 / 0,08 na żywo
     drugaZolta: 0.016, // 2.1.19 (P52): było 0,03 → druga żółta 0,13 / 0,16 wobec 0,07 / 0,06 na żywo; czerwone razem EK 0,14 (norma 0,14 ± 0,08 [EK])
-    czerwoneSzczebla: [1, 1, 1, 1, 1, 1, 1, 1, 1], // sesja 6 (23.12): brak oficjalnych danych ZPN/PZPN o czerwonych kartkach niższych lig → MODEL: jak Ekstraklasa (0,14/mecz, ekstraklasa.org 2025/26); wcześniej szacunek 1,1–1,5
+    czerwoneSzczebla: [1, 1.6, 1.3, 1, 1, 1, 1, 1, 1], // 2.1.21: I liga — norma 0,219 czerwonej/mecz (pl.wikipedia: I liga 2024/25, 306 meczów; gra było 0,12 sym / 0,18 na żywo); II liga — MODEL (między I ligą a 3. Ligą); niżej brak oficjalnych danych ZPN/PZPN → MODEL: jak Ekstraklasa (0,15–0,17/mecz, pl.wikipedia 2024/25–2025/26)
     temperaturaMeczu: [0.55, 1.45],
   },
   kartkiNaZywo: {
@@ -127,7 +127,7 @@ export const KALIBRACJA: KalibracjaSilnika = {
   rozwojTreningowy: 0.55,
   naborAIOszczebel: [0.35, 1, 1, 1, 1, 1, 1, 2, 2], // ułamek = szansa na szczebel głębiej; Ekstraklasa: ~2/3 naboru z własnego szczebla (bez tego OVR ligi spadał ~2 pkt w 3 sezony — brak dopływu z góry); klasy B i C: o dwa szczeble niżej (wcześniej 1 wszędzie)
   rozwojWiek: { do20: 0.65, do24: 0.85 },
-  spadekWiekowyProc: [[30, 1.2], [33, 3], [36, 3.5], [39, 4], [42, 4.5], [46, 5.5]],
+  spadekWiekowyProc: [[29, 1], [31, 2], [33, 3], [36, 3.5], [39, 4], [42, 4.5], [46, 5.5]],
   porzucenieAmatorow: { odPoziomu: 5, szansa: 0.6 },
   rozrzutKlubowGeneratora: 3,
   percentylBezWyceny: [0.12, 0.25, 0.42],

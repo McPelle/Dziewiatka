@@ -18,7 +18,7 @@ import fs from "node:fs"; import net from "node:net"; import path from "node:pat
 const require = createRequire(import.meta.url);
 let chromium; try { ({ chromium } = require("playwright")); } catch { ({ chromium } = require(path.join(process.env.NODE_PATH || "/opt/node22/lib/node_modules", "playwright"))); }
 const { PNG } = require("pngjs");
-const SCR = "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad";
+const SCR = (process.env.DZ_SCRATCH ?? "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad");
 const TMP = process.env.STUDIO_TMP || (fs.existsSync(SCR) ? path.join(SCR, "studio_grafiki") : path.join(os.tmpdir(), "studio_grafiki"));
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
 const nazwa = process.argv[2] && !process.argv[2].startsWith("--") ? process.argv[2] : "audyt";
@@ -104,6 +104,10 @@ for (const [prof, opcje] of Object.entries(PROFILE)) {
   const ekrany = []; wynik.profile[prof] = { ekrany, bledy };
   const reset = () => p.evaluate(() => { window.__lt = []; window.__ev = []; window.__cls = 0; });
   const klik = async (t, ex = false) => { try { const l = ex ? p.getByText(t, { exact: true }) : p.getByText(t); await l.last().click({ timeout: 8000 }); return true; } catch { return false; } };
+  // otwarte okno (np. Centrum treningowe) zasłania dolne menu — bez zamknięcia wszystkie dalsze „ekrany” były zdjęciami tego samego okna
+  const zamknijOkna = async () => { for (let i = 0; i < 5; i++) {
+    const z = p.locator('[aria-label^="Zamknij"]:visible, [aria-label="Wstecz"]:visible').or(p.getByText("Anuluj", { exact: true })).last();
+    if (!(await z.count().catch(() => 0))) return; await z.click({ timeout: 3000 }).catch(() => p.keyboard.press("Escape").catch(() => {})); await p.waitForTimeout(700); } };
   async function ekran(n, akcja) {
     await reset(); const ok = akcja ? await akcja() : true; await p.waitForTimeout(2200);
     const pl = await p.evaluate(() => ({ reakcjaMs: Math.round(Math.max(0, ...window.__ev)), dlugie: window.__lt.length, najdluzszeMs: Math.round(Math.max(0, ...window.__lt)), cls: +window.__cls.toFixed(3) }));
@@ -128,7 +132,7 @@ for (const [prof, opcje] of Object.entries(PROFILE)) {
   await ekran("nowa_kariera", () => klik("Nowa kariera"));
   if (!/Ekstraklasa|Liga/.test(LIGA)) await klik("Śląskie", true);
   await ekran("wybor_klubu", () => klik(LIGA));
-  await klik(KLUB); await ekran("start_kariery", () => klik("Wybierz ›"));
+  await klik(KLUB); await ekran("start_kariery", async () => { await klik("Wybierz ›"); return true; }); // po wyborze klubu kariera może ruszyć od razu
   // samouczek pojawia się dopiero po zamontowaniu kariery (za kurtyną przejścia) — czekamy na niego, inaczej wszystkie ekrany kariery wychodzą pod oknem samouczka
   await p.getByText("Pomiń samouczek").first().waitFor({ state: "visible", timeout: 45000 }).catch(() => {}); await p.waitForTimeout(600);
   for (let i = 0; i < 4 && await p.getByText("Pomiń samouczek").first().isVisible().catch(() => false); i++) { await p.getByText("Pomiń samouczek").first().click({ timeout: 20000 }).catch(() => {}); await p.waitForTimeout(1500); }
@@ -137,12 +141,15 @@ for (const [prof, opcje] of Object.entries(PROFILE)) {
   const LIMIT = +arg("--limit-ekranow", "40");
   await klik("Więcej", true); await p.waitForTimeout(1500);
   const kafle = await p.evaluate(() => [...document.querySelectorAll('[role="button"],[tabindex="0"]')].map((e) => (e.innerText || "").split("\n").map((x) => x.trim()).filter(Boolean)[0])
-    .filter((t) => t && t.length > 2 && t.length < 28 && !/^(Menu|Nowa|Klub|Skład|Tabela|Mecze|Transfery|Więcej)$/.test(t) && !/zapis/i.test(t)));
+    .filter((t) => t && t.length > 2 && t.length < 28 && !/^(Menu|Nowa|Klub|Skład|Tabela|Mecze|Transfery|Więcej)$/.test(t) && !/zapis/i.test(t)
+      && !/%|^(Łatwy|Normalny|Trudny|Bardzo trudny|Legendarny|Wyłączony|Szybki|Pokaż tabelę różnic|Pokaż samouczek ponownie)$|\((zielony|czerwony|niebieski)\)/i.test(t))); // przełączniki ustawień to nie ekrany
   for (const t of [...new Set(kafle)].slice(0, LIMIT)) {
-    await klik("Więcej", true); await p.waitForTimeout(800);
+    await zamknijOkna(); await klik("Więcej", true); await p.waitForTimeout(800);
     await ekran(`wiecej_${t.toLowerCase().replace(/[^a-ząćęłńóśźż0-9]+/g, "_").slice(0, 24)}`, () => klik(t, true));
   }
-  await klik("Klub", true); await ekran("dalej_dzien", () => klik("Dalej"));
+  await zamknijOkna(); await klik("Klub", true); await ekran("dalej_dzien", () => klik("Dalej"));
+  const nieotwarte = ekrany.filter((e) => !e.ok).map((e) => e.n);
+  if (nieotwarte.length > ekrany.length * 0.2) wynik.porazki.push(`${prof}: ${nieotwarte.length} z ${ekrany.length} ekranów nie dało się otworzyć (${nieotwarte.slice(0, 5).join(", ")}…)`);
   await ctx.close();
 }
 await b.close(); serwer?.kill();

@@ -182,7 +182,7 @@ export function kartyWlosow(g: GlowaKart, styl: StylKart, o: OpcjeKart): KartyWl
   const pos: number[] = [], uv: number[] = [], dist: number[] = [], tan: number[] = [], sk: number[] = [], ind: number[] = [], tt: number[] = [];
   const B = g.base, N = g.nBaza;
   const szerL = 1 / Math.sqrt(lod); // mniej kart w LOD — szersze
-  const pasmoKarty = (pts: V[], szer: number, kol: number, skv: number, v0: number, ramie: V | null, krzyz = false, odlMin = 0) => {
+  const pasmoKarty = (pts: V[], szer: number, kol: number, skv: number, v0: number, ramie: V | null, krzyz = false, odlMin = 0, szpicK = 0) => {
     const n = pts.length; if (n < 2) return; const uc = !!(pts as V[] & { uciete?: boolean }).uciete;
     const u0 = (kol + 0.08 + r() * 0.42) / KOLUMNY, u1 = u0 + 0.42 / KOLUMNY;
     for (const obrot of krzyz ? [0, 1] : [0]) {
@@ -192,7 +192,7 @@ export function kartyWlosow(g: GlowaKart, styl: StylKart, o: OpcjeKart): KartyWl
         const rad = norm(sub(p, C));
         let s = norm(cross(d, ramie ?? rad)); if (!Number.isFinite(s[0]) || len(cross(d, ramie ?? rad)) < 1e-6) s = norm(cross(d, GORA));
         if (obrot) s = norm(cross(d, s));
-        const t = i / (n - 1), w = szer * (uc ? 1 - 0.9 * Math.pow(t, 1.25) : 1 - 0.55 * Math.pow(t, 1.6)) * 0.5; // ucięte przed twarzą: końcówka w szpic (bez płaskiego, szerokiego końca karty)
+        const t = i / (n - 1), w = szer * (uc ? 1 - 0.9 * Math.pow(t, 1.25) : 1 - 0.55 * Math.pow(t, 1.6)) * 0.5 * (1 - szpicK * 0.85 * (1 - Math.min(1, t / 0.3))); // szpicK: nasada w szpic (2.1.20, 4K: bez płaskich, ukośnych końców kart — „piła” nad czołem) // ucięte przed twarzą: końcówka w szpic (bez płaskiego, szerokiego końca karty)
         const odl = Math.max(odlMin, Math.min(0.04, len(sub(p, C)) - promien(R, sub(p, C)))); // odlMin: głębia (kolor nasady) jak warstwa wierzchnia
         for (const k of [-1, 1]) { const q = add(p, s, k * w); pos.push(q[0], q[1], q[2]); uv.push(k < 0 ? u0 : u1, 1 - (v0 + (1 - v0) * t)); dist.push(odl); tan.push(d[0], d[1], d[2]); sk.push(skv); tt.push(t); }
       }
@@ -235,14 +235,18 @@ export function kartyWlosow(g: GlowaKart, styl: StylKart, o: OpcjeKart): KartyWl
     for (let k = 0; k < ile; k++) {
       let w1 = r(), w2 = r(); if (w1 + w2 > 1) { w1 = 1 - w1; w2 = 1 - w2; } const w0 = 1 - w1 - w2;
       const p = add(add(mul(A, w0), Bv, w1), Cv, w2);
-      const m = o.maska(p[0], p[1], p[2]); if (m < Math.max(0.12, P.minMaska ?? 0) || r() > 0.35 + m) continue;
+      const m = o.maska(p[0], p[1], p[2]); if (m < Math.max(0.12, o.czaszka4k ? (o.kosmyki || styl === "krotkie" ? Math.min(0.3, P.minMaska ?? 0) : 0.35) : P.minMaska ?? 0) || r() > 0.35 + m) continue; // 2.1.20: 4K — krótkie: przejrzyste karty też na brzegu; zaczes/boki/…: nasady za malowaną linią włosów (bez „zębów” nad czołem) // 2.1.20: 4K — krótkie, przejrzyste karty także na brzegu linii włosów
       const nn = norm([N[a * 3] * w0 + N[b * 3] * w1 + N[c * 3] * w2, N[a * 3 + 1] * w0 + N[b * 3 + 1] * w1 + N[c * 3 + 1] * w2, N[a * 3 + 2] * w0 + N[b * 3 + 2] * w1 + N[c * 3 + 2] * w2]);
       const u = norm(add(norm(sub(p, C)), nn)); const q = sub(p, C);
       const ps = P.pasmo(q, u, r); if (!ps || ps.dl < 0.003) continue;
+      // głowa 4K (zgłoszenie: Kobayashi, widok z boku): krótkie końcówki na brzegu dłuższej góry (undercut, boki) — z bliska
+      // pojedyncze, postrzępione ciemne „kropki” na malowanej skroni; pod opaską dociśnięte płasko do skóry. Tam wystarczą włosy
+      // malowane; pod opaską zostają tylko pasma dość długie, by wyjść spod materiału
+      if (o.czaszka4k && !o.kosmyki && styl !== "krotkie" && (ps.dl < (styl === "undercut" ? 0.03 : styl === "boki" ? 0.014 : 0.012) || (o.opaska && ps.dl < 0.04 && Number.isFinite(limitPodOpaska(R, q))))) continue;
       const brzeg = ss(0.12, 0.75, m); // linia włosów: krótsze, cieńsze, przejrzyste karty
       const skv = w0 >= w1 && w0 >= w2 ? a : w1 >= w2 ? b : c;
       const pts = sciezka(add(p, nn, 0.0006), u, { ...ps, seg: Math.max(2, Math.round(ps.seg * (lod < 0.6 ? 0.7 : 1))) }, 0.45 + 0.55 * brzeg, P.wiaz);
-      pasmoKarty(pts, ps.szer * szerL * (0.55 + 0.45 * brzeg), ps.kol, skv, (1 - brzeg) * 0.45, null, ps.krzyz);
+      pasmoKarty(pts, ps.szer * szerL * (0.55 + 0.45 * brzeg), ps.kol, skv, (1 - brzeg) * 0.45, null, ps.krzyz, 0, o.czaszka4k && !o.kosmyki && styl !== "krotkie" ? 0.4 + 0.6 * (1 - ss(0.35, 0.8, m)) : 0);
       // 2.1.20 (E2): przedziałek zamknięty — pasma zaczesane na boki odsłaniały pas skóry (jasna kreska od czoła w górę; Gra B N10:
       // równa masa). Korzeń w pasie środka głowy (przód i czubek): dodatkowe pasmo płasko po skórze wzdłuż przedziałka, do tyłu
       if (o.kosmyki && Math.abs(q[0]) < 0.013 && q[1] > 0.0 && r() < 0.7) {

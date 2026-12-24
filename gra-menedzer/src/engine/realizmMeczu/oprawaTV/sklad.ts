@@ -5,6 +5,7 @@
 // Plansza sędziów z obsady meczu (generatorSedziow: obsadaNaMecz / obsadaUefa w pucharach europejskich).
 import { opaskaNaBoisku } from "../../kapitanowie";
 import { barwyKlubu } from "../../../data/barwy";
+import { nazwaWyswietlana } from "../../../data/aliasyNazwKlubow"; // plansze TV: nazwa wyświetlana (barwy/herb nadal po kluczu i klubId)
 import { FORMACJE, FORMACJE_SLOTY, przydzielSloty } from "../../mecz";
 import type { MeczLive } from "../../meczNaZywo";
 import type { PozycjaSzczegolowa, StanGry } from "../../types";
@@ -78,14 +79,14 @@ export function planszaSkladuTV(s: StanGry, m: MeczSkladu, strona: "dom" | "gosc
   const rezerwowi = z.lawka.filter((id) => !!s.zawodnicy[id]).map((id) => osoba(id, false)).sort((a, b) => (a.br === b.br ? a.nr - b.nr : a.br ? -1 : 1));
   // kadry (świat reprezentacji: kluby podmienione na kadry) — selekcjoner z danych kadry, nie trener z kariery gracza
   const trenerKlubu = [k?.trenerImie, k?.trenerNazwisko].filter(Boolean).join(" ");
-  const trener = o.rodzaj === "reprezentacja" && trenerKlubu ? trenerKlubu : z.klubId === s.mojKlub ? (s.trener ?? trenerKlubu) : trenerKlubu;
+  const trener = o.rodzaj === "reprezentacja" && trenerKlubu ? trenerKlubu : z.klubId === s.mojKlub && s.trener && s.trener !== "Trener" ? s.trener : trenerKlubu; // „Trener” = imię zastępcze szybkiego meczu (SzybkiMecz: nowaGra("Trener")) — wtedy prawdziwy trener klubu
   const [b1, b2] = barwyKlubu(k?.nazwa ?? "");
   const koszulka: KoszulkaTV = { baza: b1, dodatek: b2, wzor: "jednolity" };
   const koszulkaBr: KoszulkaTV = { baza: "#2b2b2b", dodatek: "#9be15d", wzor: "jednolity" };
   const zas = o.zasady; const ozn = p?.oznaczenia ?? { br: "BR", k: "K", m: "M", kolkoKapitana: false };
   const stopka = zas.mlodziezowcy > 0 && ozn.m ? `(${ozn.m}) młodzieżowiec` : "";
   const fe = etykietaFormacji(formacja);
-  return { strona, klubId: z.klubId, nazwa: k?.nazwa ?? "", skrot: (k?.skrot ?? k?.nazwa ?? "").slice(0, 3).toUpperCase(), miasto: k?.miasto,
+  return { strona, klubId: z.klubId, nazwa: nazwaWyswietlana(k?.nazwa ?? ""), skrot: (k?.skrot ?? k?.nazwa ?? "").slice(0, 3).toUpperCase(), miasto: k?.miasto,
     barwy: [b1, b2], koszulka, koszulkaBr, formacja, formacjaKrotka: fe.krotka, xi, rezerwowi, trener: trener || "—", stopka };
 }
 
@@ -109,7 +110,7 @@ export function planszaSedziowTV(s: StanGry, m: MeczSkladu, o: OprawaRozgrywek):
     const osoby: SedziaPlanszy[] = [{ rola: "SĘDZIA", ...im(ob.glowny) }];
     if (ob.spoleczni) {
       const kl = ob.klubowi ?? [m.dom.klubId, m.gosc.klubId];
-      kl.forEach((id) => osoby.push({ rola: "ASYSTENT KLUBOWY", imie: "", nazwisko: s.kluby[id]?.nazwa ?? "" }));
+      kl.forEach((id) => osoby.push({ rola: "ASYSTENT KLUBOWY", imie: "", nazwisko: nazwaWyswietlana(s.kluby[id]?.nazwa ?? "") }));
     } else ob.asystenci.forEach((a) => osoby.push({ rola: "ASYSTENT", ...im(a) }));
     if (ob.techniczny) osoby.push({ rola: "SĘDZIA TECHNICZNY", ...im(ob.techniczny) });
     if (ob.varSedzia) osoby.push({ rola: "VAR", ...im(ob.varSedzia) });

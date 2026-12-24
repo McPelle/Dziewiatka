@@ -113,10 +113,19 @@ export { zakresUmiej };
 // Ekonomia poziomu (zł).
 export const WIDZOWIE = [11000, 3500, 1500, 600, 300, 180, 100, 60, 40, 30, 25, 20];
 export const BILET = [45, 30, 20, 15, 10, 10, 8, 5, 5, 5, 5, 5];
+/** Sesja 6 (2.1.20): średnia frekwencja I ligi wg „Finansowa pierwsza liga 2025/2026” (Grant Thornton z Pierwszą Ligą Piłkarską)
+ *  — 5 337 widzów na mecz w sezonie 2025/26; w grze 5 300. Nowe gry od startu, stare zapisy od kolejnego sezonu (flaga
+ *  `frekwencjaL1` ustawiana w nowaGra i w nowySezon). Pozostałe szczeble bez zmian (WIDZOWIE). */
+export const WIDZOWIE_L1_2026 = 5300;
+/** Bazowa frekwencja szczebla `poziom` (1 = Ekstraklasa) dla tej gry; indeks poza tabelą — ostatni szczebel. */
+export function widzowiePoziomu(s: { frekwencjaL1?: number } | undefined, poziom: number): number {
+  const i = Math.max(0, Math.min(WIDZOWIE.length - 1, Math.round(poziom) - 1));
+  return i === 1 && s?.frekwencjaL1 ? WIDZOWIE_L1_2026 : WIDZOWIE[i];
+}
 // SPONSOR_SEZON (skala sponsoringu), PENSJA_BAZA (zł za kolejkę dla średniaka) i KASA_START — po reformie finansów
 // w generatorFinansow/stawki.ts (realne pensje od Ekstraklasy do klasy C, przychody zbilansowane planem budżetu klubu).
 export { KASA_START, PENSJA_BAZA, SPONSOR_SEZON } from "./generatorFinansow/stawki";
-import { KASA_START, PENSJA_BAZA } from "./generatorFinansow/stawki";
+import { PENSJA_BAZA, kasaStartu, skalaGT } from "./generatorFinansow/stawki";
 import { WOJ_GEN } from "../data/wojewodztwaGen";
 import { ciekawostkaPowrotu, wiadomoscKoszulki, wybierzNumer, zapamietajNumer } from "./koszulkaTransferu";
 import { imieINazwisko } from "./odmiana";
@@ -124,10 +133,11 @@ import { klauzulaOdstepnego } from "./rynekTransferowy/wycena"; // klauzule odst
 // Premia za awans DO poziomu (indeks 0 = awans do Ekstraklasy).
 export const PREMIA_AWANS = [4_000_000, 1_000_000, 250_000, 60_000, 20_000, 8_000, 3_000, 1_000, 800, 600, 0, 0];
 
-export function pensjaDla(umiej: number, poziom: number): number {
+/** Pensja (zł/kolejkę) zawodnika `umiej` na szczeblu `poziom`. `s` — gra (skala GT 2.1.21: stawki.skalaGT; undefined — bez skali). */
+export function pensjaDla(umiej: number, poziom: number, s: { skalaGT?: number } | undefined): number {
   const [a, b] = zakresUmiej(poziom);
   const srodek = (a + b) / 2;
-  const w = PENSJA_BAZA[poziom - 1] * Math.pow(Math.max(umiej, 5) / srodek, 3);
+  const w = PENSJA_BAZA[poziom - 1] * skalaGT(s, poziom, "pensje") * Math.pow(Math.max(umiej, 5) / srodek, 3);
   return w < 100 ? Math.max(5, Math.round(w)) : Math.round(w / 10) * 10;
 }
 
@@ -228,7 +238,7 @@ export function nowyZawodnik(s: StanGry, poziom: number, poz: Pozycja, opcje: { 
     kariera: [],
   };
   z.cechy = losujCechy(poz, wiek, z.umiej, z.potencjal, atrybuty.prz);
-  z.pensja = pensjaDla(z.umiej, poziom);
+  z.pensja = pensjaDla(z.umiej, poziom, s);
   // Klauzula odstępnego (rynekTransferowy/wycena): rzadka — głównie Ekstraklasa, sporadycznie I/II liga; 2–3,5× realnej kwoty transferu.
   { const kl = klauzulaOdstepnego(s, z, poziom, Math.random(), Math.random()); if (kl) z.klauzula = kl; }
   if (maAgenta(poziom)) z.agent = losujAgenta(poziom, zpnSciezki(s.sciezka).woj);
@@ -683,6 +693,7 @@ import { SCIEZKA_DOMYSLNA } from "../data/sciezkaDomyslna";
 import { wyczyscPamiecModulow } from "./resetModulow";
 import { dostrojSileLigi } from "./silaKlubow";
 import { losTabeli, zapiszLosowania } from "./tabelaLosowanie";
+import { wychowankowieStartu } from "./akademia/wychowankowieStartu"; // 2.1.20 [akademia]: hak — reguła wychowanka na prehistorii kariery
 import { rozstrzygnijKolnierzeSwiataEtapami } from "../ui/kolnierzeSwiata"; // unikalne kołnierze klubów spoza rejestru (wylosowanych) w świecie
 export { SCIEZKA_DOMYSLNA };
 
@@ -718,7 +729,10 @@ export function* nowaGraEtapami(trener: string, sciezka: Sciezka = SCIEZKA_DOMYS
   ustawZegarUrodzin(null); // nowy świat: wiek sezonowy aż do pierwszego dnia gry (engine/urodziny)
   const s: StanGry = {
     wersja: 1,
-    wersjaKalendarza: 2, // kalendarz.ts: migrujKalendarz — nowa gra od razu w aktualnym kalendarzu
+    skalaGT: 1, // 2.1.21: skala ekonomii Ekstraklasy i I ligi wg raportów GT 2025/26 od startu nowej gry (stawki.skalaGT)
+    przelozeniaWersja: 1, // 2.1.22: zaległe mecze w terminie zastępczym (zalegleMecze.ts)
+    wersjaKalendarza: 7, // kalendarz.ts: migrujKalendarz — nowa gra od razu w aktualnym kalendarzu (3: jesień EK 18 kolejek; 4: IV liga i klasy B MZPN do końca czerwca; 5: okna FIFA 2026–2030 z kalendarza FIFA; 6: 1. Liga jesień 18 kolejek; 7: 2. Liga wiosna od 6.02, koniec 29.05)
+    prezesiRealni: 1, // sesja 7 (2.1.22): prawdziwi prezesi E/I/II (generatorRozmow/osobowosc: prezesZKlucza) — tylko nowe gry
     trener,
     sciezka: sciezka.nazwa,
     wymiana: [...wymianaSciezki(sciezka)], // kopia — reorganizacje/reforma zmieniają s.wymiana, nie dane ścieżki
@@ -761,7 +775,7 @@ export function* nowaGraEtapami(trener: string, sciezka: Sciezka = SCIEZKA_DOMYS
         miasto: dane.miasto,
         poziom,
         renoma: Math.max(0.12, Math.min(1, (RENOMA_POZIOM[Math.min(poziom - 1, RENOMA_POZIOM.length - 1)] ?? 0.3) + (RENOMA_BONUS[dane.nazwa] ?? 0) + los(-0.05, 0.05))),
-        kasa: Math.round(KASA_START[poziom - 1] * los(0.6, 1.5)),
+        kasa: Math.round(kasaStartu(s, poziom) * los(0.6, 1.5)),
         zawodnicy: [],
         prawdziwy: i < prawdziwe.length,
         herb: prawdziwe[i]?.herb,
@@ -784,7 +798,7 @@ export function* nowaGraEtapami(trener: string, sciezka: Sciezka = SCIEZKA_DOMYS
         const typowa = pa + (pb - pa) * bazaR;
         const rangaMult = Math.max(0.5, Math.min(1.9, klub.renoma / bazaR));
         const pojMult = Math.max(0.85, Math.min(1.35, klub.pojemnosc / typowa));
-        klub.kasa = Math.round((KASA_START[poziom - 1] * los(0.75, 1.25) * rangaMult * pojMult) / 100) * 100;
+        klub.kasa = Math.round((kasaStartu(s, poziom) * los(0.75, 1.25) * rangaMult * pojMult) / 100) * 100;
       }
       // Rodzaj murawy wg szczebla: Ekstraklasa/I liga — podgrzewana; II–III liga — naturalna; IV liga i niżej — często sztuczna (gra zimą).
       klub.murawa = poziom <= 2 ? "podgrzewana" : poziom <= 4 ? "naturalna" : szansa(0.7) ? "sztuczna" : "naturalna";
@@ -808,7 +822,7 @@ export function* nowaGraEtapami(trener: string, sciezka: Sciezka = SCIEZKA_DOMYS
         const z = nowyZawodnik(s, poziom, poz, poziom > POZIOM_REALNYCH ? { wiek: wiekWgKlasy(poziom, Math.random) } : {}); // nowyZawodnik nadaje konkretną pozycję szczegółową (pozS) w obrębie kategorii
         rozwinAtrybuty(z, premia + klasaKlubu);
         z.potencjal = Math.max(z.potencjal, z.umiej);
-        z.pensja = pensjaDla(z.umiej, poziom);
+        z.pensja = pensjaDla(z.umiej, poziom, s);
         z.klubId = klub.id;
         if (imie !== undefined) z.imie = imie;
         if (nazw !== undefined) z.nazwisko = nazw;
@@ -853,7 +867,7 @@ export function* nowaGraEtapami(trener: string, sciezka: Sciezka = SCIEZKA_DOMYS
           const d = cel - z.umiej;
           rozwinAtrybuty(z, d);
           z.potencjal = Math.max(z.potencjal, z.umiej);
-          z.pensja = pensjaDla(z.umiej, poziom);
+          z.pensja = pensjaDla(z.umiej, poziom, s);
           if (z.klauzula) z.klauzula = klauzulaOdstepnego(s, z, poziom, Math.random(), Math.random()); // wycena: ponowne losowanie po urealnieniu OVR
           z.klubId = klub.id;
           z.kariera = karieraRealna(s, imie, nazw, dataUr, klub.nazwa) ?? [{ klub: klub.nazwa, od: s.sezon, do: null, mecze: 0, gole: 0 }];
@@ -883,7 +897,7 @@ export function* nowaGraEtapami(trener: string, sciezka: Sciezka = SCIEZKA_DOMYS
     }
     const liga: Liga = { poziom, nazwa: dane?.nazwa ?? LIGI_NAZWY[poziom - 1], kluby: ids, terminarz: terminarz(ids), wyniki: [] };
     s.ligi.push(liga);
-    dostrojSileLigi(s, liga, pensjaDla); // faworyci i outsiderzy wg prawdziwych wyników (scripts/sila, data/silaKlubow.ts)
+    dostrojSileLigi(s, liga, (u, p) => pensjaDla(u, p, s)); // faworyci i outsiderzy wg prawdziwych wyników (scripts/sila, data/silaKlubow.ts)
     yield etap(`Terminarz: ${liga.nazwa}`);
   }
   uzupelnijWolnych(s); yield etap("Wolni zawodnicy");
@@ -892,7 +906,7 @@ export function* nowaGraEtapami(trener: string, sciezka: Sciezka = SCIEZKA_DOMYS
   generujPuleSedziow(s); yield etap("Sędziowie"); // kadra sędziowska: realni centralni + generowani regionalni (wg PZPN)
   zasiejRejestr(s); yield etap("Okno transferowe"); // prawdziwe transfery z letniego okna sezonu startowego
   odrealnijKluby(s, "start"); yield etap("Niższe ligi"); // III liga i niżej: wyłącznie osoby generowane — także bez przypadkowych imion i nazwisk prawdziwych osób (osobyGenerowane)
-  uporzadkujKariery(s); yield etap("Kariery"); // reguły spójności karier (generatorKarier/sciezka.ts) — po odrealnieniu niższych lig
+  uporzadkujKariery(s); wychowankowieStartu(s); yield etap("Kariery"); // reguły spójności karier (generatorKarier/sciezka.ts) — po odrealnieniu niższych lig; 2.1.20 [akademia]: wychowankowie z prehistorii (reguła R015)
   zapewnijDna(s); yield etap("Twarze"); // unikalne DNA od pierwszego dnia (losowe noweDna mogą się zderzyć; sztab, sędziowie, trenerzy AI)
   zapewnijBudowe(s, { przelicz: true }); yield etap("Sylwetki"); // wzrost i waga każdej osoby (prawdziwe dane → DNA); umiejętności (główki, siła, zwinność) liczone ponownie z budową
   { const wszyscy = Object.values(s.zawodnicy ?? {}); // ta sama kolejność co zapewnijUmiejetnosci(s), w porcjach po 400 osób
@@ -901,10 +915,37 @@ export function* nowaGraEtapami(trener: string, sciezka: Sciezka = SCIEZKA_DOMYS
   korygujSileRezerw(s); yield etap("Siła rezerw"); // rezerwy: weterani generowani do poziomu ligi (punkt 2 audytu — bez dominacji rezerw)
   for (const _ of rozstrzygnijKolnierzeSwiataEtapami(s.kluby)) yield { krok, razem, opis: "Stroje" }; // kołnierze: kluby spoza rejestru (wylosowane) bez kołnierza zajętego w tym świecie
   yield etap("Stroje");
+  dopelnijPolakow(s); // sesja 7 (2.1.22): polskie kluby z generowaną kadrą — co najmniej 8 Polaków (PZPN, mecz.ts MIN_POLAKOW) od startu
   zastosujPaczkiSwiata(s); // sesja 7 (hak): zmiany prawdziwego świata ze źródłami (engine/aktualizacjaSwiata/rocznik) — te same co przy wczytaniu zapisu
   if (ujednolicOsoby(s, "start").zmienionych) zapewnijDna(s); // każda osoba generowana z własnym imieniem i nazwiskiem (osobyGenerowane/unikalnosc) — przed pierwszym dniem gry
   try { s.karieryWersja = karieryWersja(); } catch { /* dane karier niewczytane — jak dotąd */ } // B1 (2.1.20): nowy świat ma już aktualne kariery realne — pierwsze wczytanie nie liczy ich drugi raz
+  s.frekwencjaL1 = 1; // sesja 6: frekwencja I ligi wg raportu GT 2025/26 od startu nowej gry
   return s;
+}
+
+/**
+ * Sesja 7 (2.1.22, zgłoszenie łowcy: Victoria Września 6 Polaków na 18 przy ziarnie 31): przepisy PZPN wymagają co najmniej 8 zawodników
+ * z polskim obywatelstwem w kadrze (mecz.ts: MIN_POLAKOW), a losowanie narodowości generowanych zawodników (nowyZawodnik) tego nie
+ * pilnowało. Przy narodzinach świata (nowa gra, przed pierwszym przejściem unikalności — nikt ich jeszcze nie widział): jeśli polski
+ * klub ma mniej niż MIN_POLAKOW + 2 Polaków, generowani cudzoziemcy (nigdy prawdziwi), od końca kadry, stają się Polakami
+ * z regionalnym imieniem i nazwiskiem. Prawdziwe kadry (realny) bez zmian; stare zapisy nie przechodzą przez nową grę.
+ */
+const POLAKOW_START = 8 + 2; // MIN_POLAKOW (mecz.ts) + zapas na kontuzje i transfery
+function dopelnijPolakow(s: StanGry): number {
+  let n = 0;
+  for (const k of Object.values(s.kluby)) {
+    if (!k?.zawodnicy?.length || ((k as { kraj?: string }).kraj && (k as { kraj?: string }).kraj !== "Polska")) continue;
+    const kadra = k.zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean);
+    let pol = kadra.filter((z) => maObywatelstwoPolskie(z)).length;
+    if (pol >= POLAKOW_START) continue;
+    for (const z of kadra.filter((x) => !x.realny && !maObywatelstwoPolskie(x)).reverse()) {
+      if (pol >= POLAKOW_START) break;
+      delete z.kraj; delete (z as { obywatelstwo2?: string }).obywatelstwo2;
+      ({ imie: z.imie, nazwisko: z.nazwisko } = bezImiennika(wybierz(IMIONA), nazwiskoRegionalne(s.sciezka), () => wybierz(IMIONA), () => nazwiskoRegionalne(s.sciezka)));
+      if (maObywatelstwoPolskie(z)) { pol++; n++; }
+    }
+  }
+  return n;
 }
 
 /** Łączy zespoły rezerw („X II") z pierwszym zespołem („X") w wyższej lidze tego świata (przepisy PZPN). */
@@ -1006,7 +1047,7 @@ export function uzupelnijWolnych(s: StanGry) {
     const poziom = Math.max(1, Math.min(s.ligi.length, mojP + losInt(mojP >= 6 ? 0 : -1, 2)));
     const z = nowyZawodnik(s, poziom, wybierz(KADRA));
     rozwinAtrybuty(z, -los(1, 5));
-    z.pensja = pensjaDla(z.umiej, poziom);
+    z.pensja = pensjaDla(z.umiej, poziom, s);
     s.wolni.push(z.id);
   }
 }

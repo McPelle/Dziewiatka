@@ -232,7 +232,8 @@ function wypowiedzTrenera(c: Ctx, szablony: readonly string[]): Kwestia | null {
   return { kto: "trener", tekst, emocja: "neutralna", gest };
 }
 function narracja(c: Ctx, szablony: readonly string[]): Kwestia | null {
-  const raw = c.gN.jedno(szablony, "narr");
+  // sesja 7: opis sceny widzi gracz (trener) — pamięć narracji po jego DNA, nie rozmówcy (ten sam gabinet nie opisany 70 razy tak samo)
+  const raw = c.gN.dla({ osoba: c.gT.osoba }).jedno(szablony, "narr");
   if (raw == null) return null;
   return { kto: "narrator", tekst: popraw(raw.replace(/^\(|\)$/g, "")), emocja: "neutralna" };
 }
@@ -253,7 +254,7 @@ const DIALOG: Gramatyka = {
   poWymijajaco: ["[Czyli nic.|Znowu „zobaczymy”.|Rozumiem… czyli nie.|Jasne. Jak zawsze.]"],
   poSzczerze: ["[Przynajmniej uczciwie.|Dobra. Wolę to niż ściemę.|Hm. Okej. Dzięki za szczerość.]"],
   poSzczerzeZle: ["[Super. Dzięki.|No to pięknie.|Trzeci w kolejce… ładnie.] [To ja już wiem, co mam robić.|Zapamiętam.]"],
-  wstepPoboczny: ["[A jeszcze jedno…|Skoro już tu jestem…|Aha, i jeszcze…|Zanim wyjdę —|I jeszcze jedna sprawa.|Jeszcze jedno, skoro rozmawiamy…]"],
+  wstepPoboczny: ["[A jeszcze jedno…|Skoro już tu jestem…|Aha, i jeszcze…|Zanim wyjdę —|I jeszcze jedna sprawa.|Jeszcze jedno, skoro rozmawiamy…|Przy okazji, trenerze…|Mam jeszcze małą sprawę.|Nie zajmę dużo czasu, ale…|Póki pana łapię —]"],
   eskalacjaOf: ["[To jest jakiś żart?!|Proszę mi nie grozić!|Tak się nie rozmawia z partnerem!] [Mój klient się o tym dowie.|Zanotowałem to sobie.|Oczekiwałem profesjonalizmu.]"],
   deeskalujOf: ["[Spokojnie.|Proszę się nie unosić.|Chwileczkę.] [Porozmawiajmy rzeczowo.|Krzykiem nic nie załatwimy.|Obu stronom zależy na tym samym.]"],
   twardoOf: ["[Proszę nie podnosić głosu.|Ta rozmowa jest skończona.|Nie będę tego słuchał w ten sposób.] [Do widzenia.|Wrócimy do tematu, jak emocje opadną.|]"],
@@ -335,8 +336,9 @@ function nowyCtx(s: StanGry, r: Rozmowca, los: Los, cel: Record<string, string>,
   const po = pamiecOsoby(s, r.klucz);
   const c = { s, r, kx, po, los, teraz: kolNr(s), publicznie, cel } as Ctx;
   const sloty = slotyRozmowy(s, r, kx, cel, plecT);
-  c.gN = new Generator({ r: los, gram, sloty, plecMowiacego: r.plec, plecAdresata: plecT, pamiec: pamiecGlobalna });
-  c.gT = new Generator({ r: los, gram: gramatykaDla("potoczny"), sloty, plecMowiacego: plecT, plecAdresata: r.plec, pamiec: pamiecGlobalna });
+  // sesja 7: idiolekt z DNA — rozmówca (zawodnik, prezes, lekarz…) i trener gracza mówią „swoimi” zwrotami i nie powtarzają się
+  c.gN = new Generator({ r: los, gram, sloty, plecMowiacego: r.plec, plecAdresata: plecT, pamiec: pamiecGlobalna, osoba: r.dna });
+  c.gT = new Generator({ r: los, gram: gramatykaDla("potoczny"), sloty, plecMowiacego: plecT, plecAdresata: r.plec, pamiec: pamiecGlobalna, osoba: s.trenerDna ?? haszDna(`trener:${s.trener ?? ""}`) });
   return c;
 }
 function odswiezSloty(c: Ctx) {

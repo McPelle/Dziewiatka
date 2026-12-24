@@ -1,7 +1,7 @@
 // Kluby AI w tle: każdy klub piramidy ma swój okres (ramy szczebla), decyzję o obozie (szansa zagranicy/kraju wg szczebla
 // i kasy), sparingi w parach (oba kluby mają ten sam mecz w planie, bez kolizji z meczami o punkty, UEFA i własnym obozem),
 // wyniki poza oficjalnymi statystykami. Plan liczony deterministycznie z ziarna kariery — bez zapisu w stanie (pamięć podręczna).
-import type { Klub, StanGry } from "../types";
+import type { Klub, StanGry, Zawodnik } from "../types";
 import { profil, type Rodzaj } from "./szczeble";
 import { MIEJSCA, zagraniczne } from "./osrodki";
 import { zagraniczniDla } from "./rywaleZagraniczni";
@@ -11,7 +11,12 @@ import type { PlanAI, SparingAI } from "./typy";
 import { moralePrzygotowanAI } from "../rownowaga/kalendarzAI";
 import { datyRundZpn } from "../generatorPucharow/terminy";
 import { zpnSciezki } from "../zpn";
-import { calk, iso, plusDni, rng, tasuj, wez, ziarnoKariery, zIso } from "./los";
+import { calk, iso, nrDnia, plusDni, rng, tasuj, wez, ziarnoKariery, zIso } from "./los";
+import { efektKondycjiMiejsca } from "./oboz";
+import { OBC, dzienTygodnia, faza, type TypDnia } from "./fazy";
+import { PRZYGOTOWANIE, mnKondycjiDnia, stopienPrzygotowania, sufitZPrzygotowania, szansaUrazuPrzygotowan } from "./przygotowanie";
+import { dzisiaj, losujUraz, nadajUraz } from "../urazy";
+import { zLosem } from "../losuj";
 import { przyNowejGrze } from "../resetModulow";
 
 const pamiec = new Map<string, Record<string, PlanAI>>();
@@ -144,18 +149,59 @@ export function zajetyAI(s: StanGry, klubId: string, rodzaj: Rodzaj, data: strin
   return null;
 }
 
-/** Efekt przygotowań klubów AI na start rundy: kondycja, zgranie, forma wg obozu i liczby sparingów (deterministycznie). */
-export function efektPrzygotowanAI(s: StanGry, rodzaj: Rodzaj): void {
-  const plany = planyAI(s, rodzaj);
+/** Efekt przygotowań klubów AI na start rundy (sesja 5, L3 — ta sama ścieżka co klub gracza, deterministycznie z ziarna
+ *  kariery): dzień po dniu planu AI (rytm tygodnia szczebla — fazy.ts: dzienTygodnia, obóz, sparingi z planu, plan
+ *  obciążeń zrównoważony) liczone są obciążenie i zmęczenie drużyny, urazy przeciążeniowe na treningach (ta sama szansa co
+ *  u gracza — przygotowanie.ts: szansaUrazuPrzygotowan; bez pogody dnia), udział zawodnika w pracy i praca na obozie →
+ *  przygotowanie P, sufit kondycji sufitZPrzygotowania(P) — 88 / 95 / 100 (L1) i ochrona w rundzie (L2). Zgranie i forma jak dotąd.
+ *  Zwraca liczbę urazów treningowych i zawodników (tester obozów). */
+export function efektPrzygotowanAI(s: StanGry, rodzaj: Rodzaj): { urazy: number; zawodnikow: number; wgPoziomu: Record<number, [number, number]> } {
+  const plany = planyAI(s, rodzaj); const z0 = ziarnoKariery(s); const dzis = dzisiaj(s);
+  const wynik = { urazy: 0, zawodnikow: 0, wgPoziomu: {} as Record<number, [number, number]> };
   for (const p of Object.values(plany)) {
     const k = s.kluby[p.klubId]; if (!k) continue;
-    const r = rng(ziarnoKariery(s), "efekt", s.sezon, rodzaj, k.id);
-    const ob = p.oboz ? (zagraniczne(MIEJSCA.find((m) => m.id === p.oboz!.miejsceId)!) ? 2 : 1) : 0;
-    const kond = Math.min(99, 84 + ob * 3 + Math.min(6, p.sparingi.length) + Math.round((r() - 0.5) * 6));
-    for (const id of k.zawodnicy) { const z = s.zawodnicy[id]; if (!z || z.kontuzja > 0) continue;
-      z.kondycja = Math.max(z.kondycja, kond - Math.round(r() * 6));
+    const r = rng(z0, "efekt", s.sezon, rodzaj, k.id);
+    const m = p.oboz ? MIEJSCA.find((x) => x.id === p.oboz!.miejsceId) : undefined;
+    const ob = m ? (zagraniczne(m) ? 2 : 1) : 0;
+    const premiaObozu = m ? efektKondycjiMiejsca(m) : 0;
+    const zaw = k.zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean) as Zawodnik[];
+    // dni przygotowań: typ dnia, obciążenie, zmęczenie drużyny
+    const prz0 = plusDni(zIso(p.start), p.urlop); const spar = new Set(p.sparingi.map((x) => x.data));
+    const dni: { nr: number; typ: TypDnia; obc: number; zm: number; oboz: boolean; mnK: number }[] = [];
+    let zm = 0;
+    for (let d = 0; d < p.przygotowania; d++) {
+      const data = plusDni(prz0, d); const t = iso(data); const f = faza(d, p.przygotowania);
+      const naObozie = !!p.oboz && t >= p.oboz.od && t < iso(plusDni(zIso(p.oboz.od), p.oboz.dni));
+      let typ: TypDnia = spar.has(t) ? "sparing" : dzienTygodnia(k.poziom, (data.getDay() + 6) % 7, naObozie, f);
+      if (naObozie && m && zagraniczne(m) && t === p.oboz!.od && typ === "dwaTreningi") typ = "trening"; // dzień przylotu (jak u gracza)
+      const obc = OBC[typ]; zm = Math.round((zm * 0.82 + obc) * 100) / 100;
+      dni.push({ nr: nrDnia(data), typ, obc, zm, oboz: naObozie && typ !== "sparing", mnK: mnKondycjiDnia(typ, f, 1) });
+    }
+    const den = dni.reduce((a, x) => a + x.obc, 0);
+    const wp = (wynik.wgPoziomu[k.poziom] ??= [0, 0]);
+    for (const z of zaw) {
+      wynik.zawodnikow++; wp[1]++;
+      const rr = rng(z0, "uraz-ai", s.sezon, rodzaj, z.id);
+      let zdrowyOd = z.uraz ? z.uraz.do : z.kontuzja > 0 ? (dni[0]?.nr ?? dzis) + z.kontuzja * 7 : -Infinity;
+      let num = 0, pracaObozu = 0, nowy: { typ: string; dni: number; ciezki: boolean; koniec: number } | undefined;
+      for (let d = 0; d < dni.length; d++) {
+        const x = dni[d]; if (x.nr < zdrowyOd) continue;
+        num += x.obc; if (x.oboz) pracaObozu += premiaObozu * x.mnK;
+        if (x.obc > 0 && x.typ !== "sparing" && rr() < szansaUrazuPrzygotowan(z, { obc: x.obc, planUraz: 1, dzienPrzyg: d, zmeczenie: x.zm })) {
+          const lekki = rr() < 0.7; const ziarno = Math.floor(rr() * 4294967296);
+          const u = zLosem({ ziarno }, () => losujUraz(s, z, { lekki, murawa: rodzaj === "zima" ? "sztuczna" : undefined })); // osobny strumień — bez zużycia losu gry
+          nowy = { ...u, koniec: x.nr + u.dni }; zdrowyOd = nowy.koniec; wynik.urazy++; wp[0]++;
+        }
+      }
+      if (nowy && nowy.koniec > dzis && !(z.kontuzja > 0)) nadajUraz(s, z, nowy.typ, Math.min(nowy.dni, nowy.koniec - dzis), nowy.ciezki); // uraz trwa jeszcze na start rundy
+      const P = stopienPrzygotowania(den > 0 ? num / den : 1, pracaObozu / PRZYGOTOWANIE.celObozu);
+      z.przygotowanie = { p: Math.round(P * 1000) / 1000, k0: s.kolejka, sez: s.sezon };
+      if (z.kontuzja > 0) continue;
+      z.kondycja = Math.round(sufitZPrzygotowania(P) - r() * 3); // jak u gracza: kondycja dobija do sufitu, ostatnie sparingi ją lekko zbijają
       z.zgranie = Math.min(100, (z.zgranie ?? 70) + 2 + ob * 2 + Math.min(4, p.sparingi.length * 0.6));
-      z.forma = Math.max(-5, Math.min(5, z.forma * 0.5 + (r() - 0.45) * 0.8)); }
+      z.forma = Math.max(-5, Math.min(5, z.forma * 0.5 + (r() - 0.45) * 0.8));
+    }
     if (k.id !== s.mojKlub) moralePrzygotowanAI(s, k, p); // łatka 1.10: urlop, dni wolne, dzień medialny, prezentacja — jak u gracza
   }
+  return wynik;
 }

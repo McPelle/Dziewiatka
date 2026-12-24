@@ -19,6 +19,7 @@ import { szczebelPoziomu, type Szczebel } from "../obsadaSedziowska";
 import { zpnSciezki } from "../zpn";
 import { dodajWiadomosc } from "../skrzynka";
 import { imieINazwisko } from "../odmiana";
+import { AWANSE_SPOZA_STREFY, wyczyscAwanseSpozaStrefy } from "../generatorAwansowSpadkow/awanseSpozaStrefy";
 
 const KARA: Record<Szczebel, number> = {
   ekstraklasa: 8000, "1liga": 8000, "2liga": 5000, "3liga": 5000,
@@ -68,7 +69,9 @@ export function zwolnijPoWycofaniu(s: StanGry, klubId: string): string[] {
       continue;
     }
     if (klubId === s.mojKlub) continue; // Twoich zawodników nie zwalniamy automatycznie (decyzja o nich — w Kadrze)
-    if (amatorzy && z.kontraktTyp === "amator" && doZwolnienia > 0 && h01(`wolny|${id}|${s.sezon}`) < 0.6) {
+    // [rozgrywki] 2.1.22: klub zostaje w strukturach — ostatni bramkarz nie odchodzi (przegląd pól: Widok Lublin bez bramkarza)
+    const ostatniBR = z.poz === "BR" && k.zawodnicy.filter((x) => s.zawodnicy[x]?.poz === "BR").length <= 1;
+    if (amatorzy && !ostatniBR && z.kontraktTyp === "amator" && doZwolnienia > 0 && h01(`wolny|${id}|${s.sezon}`) < 0.6) {
       doZwolnienia--;
       k.zawodnicy = k.zawodnicy.filter((x) => x !== id);
       z.klubId = null; if (!s.wolni.includes(id)) s.wolni.push(id);
@@ -103,6 +106,10 @@ export function wykonajDegradacje(s: StanGry, nowe: string[][], tabele: string[]
       if (!kand) continue;
       nowe[j] = nowe[j].filter((x) => x !== kand); nowe[j - 1].push(kand);
       if (s.kluby[kand]) s.kluby[kand].poziom = j;
+      // [rozgrywki] rejestr awansów spoza strefy (kontrola testów): awans z łańcucha uzupełnień po degradacji
+      if (AWANSE_SPOZA_STREFY.sezon !== s.sezon) wyczyscAwanseSpozaStrefy(s.sezon);
+      AWANSE_SPOZA_STREFY.wpisy.push({ sezon: s.sezon, i: j - 1, liga: s.ligi[j]?.nazwa ?? "", ligaWyzej: s.ligi[j - 1]?.nazwa ?? "", id: kand, nazwa: s.kluby[kand]?.nazwa ?? kand,
+        miejsce: (tabele[j] ?? []).indexOf(kand) + 1, druzyn: (tabele[j] ?? []).length, strefa: 0, powod: "degradacja", pominieteRezerwy: [], wyjasnienie: "silnik" });
       if (d.klubId === s.mojKlub || nowe[j - 1].includes(s.mojKlub)) out.push(`📈 ${s.kluby[kand]?.nazwa ?? kand} uzupełnia ${s.ligi[j - 1]?.nazwa ?? "wyższą ligę"} po degradacji ${k.nazwa}.`);
     }
     nowe[cel].push(d.klubId); k.poziom = cel + 1;

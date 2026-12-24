@@ -11,7 +11,7 @@ import json, os, re, subprocess, sys
 import numpy as np, cv2
 from PIL import Image
 
-K = os.environ.get("COMMONS_KAT", "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad/naszywki_puchary/commons")
+K = os.environ.get("COMMONS_KAT", os.environ.get("DZ_SCRATCH", "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad") + "/naszywki_puchary/commons")
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 
 

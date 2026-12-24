@@ -26,6 +26,7 @@ import { opisZmian, widowniaSparingu } from "./generatorOkresuPrzygotowawczego/s
 import { rng as rngOkresu, ziarnoKariery } from "./generatorOkresuPrzygotowawczego/los";
 import type { StanOkresuGen, TypSparingu } from "./generatorOkresuPrzygotowawczego/typy";
 import { imieINazwisko, zKlubem } from "./odmiana";
+import { kondycjaWOkresie, zaliczDzienObozu } from "./generatorOkresuPrzygotowawczego/przygotowanie";
 
 export type FazaOkresu = "urlop" | "przygotowania";
 export interface Sparing {
@@ -220,7 +221,7 @@ export function pozyskajKandydata(s: StanGry, id: string): string | null {
   const z = s.zawodnicy[id]; const moj = s.kluby[s.mojKlub];
   if (!z || z.klubId) return "Zawodnik niedostępny.";
   { const bl = blokadaZgloszenia(s, moj.id, z); if (bl) return bl; } // kadryLimity: limit zgłoszeń szczebla
-  const b = zlozOferte(s, id, { kwota: 0, pensja: pensjaDla(z.umiej, moj.poziom), lata: Math.min(z.wiek < 18 ? 3 : 5, dlugoscKontraktu(moj.poziom, false, z.wiek)) }, { zrodlo: "wyroznienie" });
+  const b = zlozOferte(s, id, { kwota: 0, pensja: pensjaDla(z.umiej, moj.poziom, s), lata: Math.min(z.wiek < 18 ? 3 : 5, dlugoscKontraktu(moj.poziom, false, z.wiek)) }, { zrodlo: "wyroznienie" });
   if (b) return b;
   if (s.okres) s.okres.kandydaci = (s.okres.kandydaci ?? []).filter((x) => x !== id);
   return null;
@@ -284,12 +285,12 @@ export function dzienOkresu(s: StanGry): { tytul: string; ikona: string; wpisy: 
     else if (!ob && planNa(s, dataOkresu(s)) && planNa(s, dataOkresu(s))!.rodzaj !== "sparing") {
       const akt = planNa(s, dataOkresu(s))!;
       wpisy.push(...obserwujTestowanych(s, 0.5));
-      wpisy.push(...wykonajAktywnosc(s, akt, () => { const w: string[] = []; for (const z of kadraTren) { if (z.kontuzja === 0) rozwojTreningowy(s, z, 0.1, kontekstTreningu(s, z), (m) => w.push(m)); z.kondycja = Math.min(100, z.kondycja + 1.5); } return w; }));
+      wpisy.push(...wykonajAktywnosc(s, akt, () => { const w: string[] = []; for (const z of kadraTren) { if (z.kontuzja === 0) rozwojTreningowy(s, z, 0.1, kontekstTreningu(s, z), (m) => w.push(m)); z.kondycja = kondycjaWOkresie(s, z, z.kondycja + 1.5); } return w; })); // sesja 5 (L1): sufit z przygotowania
       wynik = { tytul: `Plan dnia: ${opisAkt(akt).replace(/^\S+\s/, "")}`, ikona: "📝", wpisy };
     }
     else if (gen && !gen.trening && !ob) {
       // dzień wolny / regeneracja (amatorzy pracują, zawodowcy mają niedzielę wolną) — kondycja tylko lekko w górę
-      for (const z of kadraTren) { z.kondycja = Math.min(100, z.kondycja + 1.5 * gen.mnKondycja); z.morale = Math.min(100, z.morale + 0.2); }
+      for (const z of kadraTren) { z.kondycja = kondycjaWOkresie(s, z, z.kondycja + 1.5 * gen.mnKondycja); z.morale = Math.min(100, z.morale + 0.2); }
     }
     else {
       wpisy.push(...obserwujTestowanych(s, 0.5));
@@ -297,7 +298,7 @@ export function dzienOkresu(s: StanGry): { tytul: string; ikona: string; wpisy: 
       const obZ = (z: Zawodnik) => (gen?.pozaObozem.has(z.id) ? undefined : ob); // kto nie pojechał na obóz — trenuje w domu z rezerwami
       for (const z of kadraTren) { if (z.kontuzja === 0) rozwojTreningowy(s, z, (0.1 + (obZ(z)?.rozwoj ?? 0) * 0.1) * mnR, kontekstTreningu(s, z), (m) => wpisy.push(m)); }
       const wsZ = wplywStylu(s, "zgranie"), wsM = wplywStylu(s, "morale"), wsK = wplywStylu(s, "kondycja"); // łatka 1.12: styl pracy trenera (kreator menedżera)
-      for (const z of kadraTren) { const b = obZ(z); z.kondycja = Math.min(100, z.kondycja + (1.5 + (b?.kondycja ?? 0)) * mnK * wsK); z.zgranie = Math.min(100, (z.zgranie ?? 70) + (b?.zgranie ?? 0) * 0.3 * wsZ); z.morale = Math.min(100, z.morale + (b?.morale ?? 0) * 0.2 * wsM); }
+      for (const z of kadraTren) { const b = obZ(z); if (b) zaliczDzienObozu(s, z, b.kondycja * mnK); z.kondycja = kondycjaWOkresie(s, z, z.kondycja + (1.5 + (b?.kondycja ?? 0)) * mnK * wsK); z.zgranie = Math.min(100, (z.zgranie ?? 70) + (b?.zgranie ?? 0) * 0.3 * wsZ); z.morale = Math.min(100, z.morale + (b?.morale ?? 0) * 0.2 * wsM); }
       let opis: string[] = []; if (generatorTreninguAktywny()) { try { opis = opisDniaPrzygotowan(s, dataOkresu(s), ob?.nazwa); } catch { /* opis zajęć (generator treningów) — tylko tekst */ } }
       wpisy.push(ob ? `${ob.nazwa}: dzień ${o.dzien - o.oboz!.od + 1}/${o.oboz!.dni} — ${ob.opis}` : opis.length ? "Trening przygotowawczy:" : gen ? "" : "Trening przygotowawczy: wytrzymałość, siła, gierki.", ...opis);
     }

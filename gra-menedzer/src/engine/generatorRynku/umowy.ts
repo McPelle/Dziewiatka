@@ -58,6 +58,10 @@ export function warunkiAI(s: StanGry, z: Zawodnik, sprzedajacy: Klub, kupiec: Kl
     if (d.ekwiwalent > 0) return { kwota: d.ekwiwalent, typ: "ekwiwalent", opis: d.powod };
     return { kwota: d.porozumienie, typ: d.porozumienie > 0 ? "zgoda" : "wolny", opis: d.powod };
   }
+  // sesja 6 (2.1.20): rzadki wykup klauzuli odstępnego między klubami AI — kupiec z Ekstraklasy, klauzula nie wyżej niż 120% wyceny,
+  // kupca stać na całość od razu, szansa 15% (MODEL; w polskich umowach klauzule głównie w Ekstraklasie — rynekTransferowy/wycena.ts)
+  if (kupiec.poziom === 1 && z.klauzula && z.klauzula > 0 && kupiec.id !== s.mojKlub && sprzedajacy.id !== s.mojKlub
+    && z.klauzula <= kwotaAI(s, z, sprzedajacy, kupiec) * 1.2 && kupiec.kasa >= z.klauzula && r.szansa(0.15)) return { kwota: z.klauzula, typ: "klauzula" };
   const kwota = Math.min(sufitAmatorski(kupiec), sufitKupca(s, kupiec.poziom), Math.round(kwotaAI(s, z, sprzedajacy, kupiec) * presja / 100) * 100); // wycena: licytacja nie przebija sufitu szczebla
   const w: WarunkiAI = { kwota, typ: kwota > 0 ? "kupno" : "wolny" };
   if (kwota <= 0) return w;
@@ -88,7 +92,7 @@ export function wykonajTransferAI(s: StanGry, z: Zawodnik, sprzedajacy: Klub, ku
   sprzedajacy.zawodnicy = sprzedajacy.zawodnicy.filter((x) => x !== z.id);
   z.klubId = kupiec.id; if (!kupiec.zawodnicy.includes(z.id)) kupiec.zawodnicy.push(z.id);
   przejscieDoKlubu(s, z, kupiec.nazwa); zapiszTransfer(s, z, sprzedajacy.nazwa, kupiec.nazwa, w.typ, w.kwota || undefined);
-  z.pensja = pensjaDla(z.umiej, kupiec.poziom);
+  z.pensja = pensjaDla(z.umiej, kupiec.poziom, s);
   z.kontraktTyp = kontraktTyp(kupiec.poziom); z.kontraktDo = koniecUmowy(s, dlugoscKontraktu(kupiec.poziom, false, z.wiek), z.wiek);
   premieUmowyAI(s, z, kupiec); // 2.1.25: premie za gole i występy jak w umowach gracza
   // nowy kontrakt = nowa klauzula odstępnego (stara przepada); tylko zawodowcy
@@ -120,7 +124,7 @@ export function rozliczWykupyAI(s: StanGry, r: Rng): string[] {
     if (!chce || kupiec.kasa < kw) { z.wykup = undefined; continue; }
     kupiec.kasa -= kw; wlasciciel.kasa += kw;
     z.macierzysty = undefined; z.wypozyczenieDo = undefined; z.juniorMacierzysty = undefined;
-    if (z.pensjaPelna) { z.pensja = Math.max(pensjaDla(z.umiej, kupiec.poziom), Math.min(z.pensjaPelna, z.pensja * 1.3)); z.pensjaPelna = undefined; z.doplataMacierzystego = undefined; }
+    if (z.pensjaPelna) { z.pensja = Math.max(pensjaDla(z.umiej, kupiec.poziom, s), Math.min(z.pensjaPelna, z.pensja * 1.3)); z.pensjaPelna = undefined; z.doplataMacierzystego = undefined; }
     z.kontraktDo = koniecUmowy({ sezon: s.sezon + 1 }, dlugoscKontraktu(kupiec.poziom, false, z.wiek), z.wiek); premieUmowyAI(s, z, kupiec); // 2.1.25
     zapiszTransfer(s, z, wlasciciel.nazwa, kupiec.nazwa, "kupno", kw);
     const ob = z.wykup.obowiazek; z.wykup = undefined;

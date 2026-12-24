@@ -3,6 +3,7 @@
 // mówi trener AI (dzień meczowy w raporcie zawodnika). Tekst składany z niezależnych części (zwrot, kontekst meczu,
 // sedno, konkret, zamknięcie) z prawdziwych danych: rywal, wynik, minuta, tabela, miasto, pogoda, kapitan, płeć trenera.
 // Każdy tekst przechodzi przez strażnika unikalności (rejestr.tekstRozmowy).
+import { odprawaPrzedmeczowa } from "../taktykaZespolu/odprawa";
 import type { StanGry, Zawodnik } from "../types";
 import { Generator, PamiecFraz, popraw, type Gramatyka, type WartoscSlotu } from "./gramatyka";
 import { losZ } from "./los";
@@ -106,9 +107,21 @@ export function przemowaTrenera(s: StanGry, d: DanePrzemowy, o: { zapisz?: boole
     przerwa: ["#zwrot#.", "#przerwa_kontekst#", `#przerwa_${d.typ}#`, "#przerwa_konkret#"],
     po: ["#zwrot#.", "#po_kontekst#", `#po_${d.typ}#`, "#po_plan#"],
   };
+  let uwagaRywala: string[] | undefined;
+  if (d.rodzaj === "przed" && d.rywalId) try {
+    const o = odprawaPrzedmeczowa(s, { klubId: d.rywalId, uSiebie: !!d.uSiebie, puchar: false });
+    const sl0 = o?.slabe[0]?.replace(/\.$/, ""), gw = o?.gwiazda;
+    const w: string[] = [];
+    if (gw) w.push(`Uważajcie na ${gw.nazwisko} — ${gw.opis.replace(/\.$/, "")}.`, `${gw.nazwisko} to ich najgroźniejszy zawodnik, nie dajemy mu miejsca.`);
+    if (sl0) w.push(`Ich słaby punkt: ${sl0.charAt(0).toLowerCase()}${sl0.slice(1)}.`, `Z odprawy pamiętacie: ${sl0.charAt(0).toLowerCase()}${sl0.slice(1)}.`);
+    if (w.length) uwagaRywala = w;
+  } catch { /* odprawa niedostępna — przemowa bez uwag o rywalu */ }
   const gen = (p: number) => {
     const g = new Generator({ r: losZ(`przemowa|${ziarno}|${p}`), gram: G, sloty: sl, plecMowiacego: plec, plecAdresata: "M", pamiec: new PamiecFraz(80) });
     const cz = czesci[d.rodzaj].map((c) => g.rozwin(c)).filter((x): x is string => !!x);
+    // sesja 6 (pkt 46–50, treść zależna od odprawy): przed meczem trener mówi to samo, co odprawa o rywalu — groźny zawodnik
+    // i słaba strona (taktykaZespolu.odprawaPrzedmeczowa), gdy odprawa je ma
+    if (d.rodzaj === "przed" && uwagaRywala) cz.splice(Math.max(1, cz.length - 1), 0, uwagaRywala[Math.floor(g.r() * uwagaRywala.length)]);
     // kolejność: zwrot zawsze na początku, kontekst i sedno czasem zamienione (wariant)
     if (cz.length >= 3 && g.r() < 0.35) [cz[1], cz[2]] = [cz[2], cz[1]];
     if (cz.length === 4 && g.r() < 0.3) cz.pop(); // czasem bez konkretu

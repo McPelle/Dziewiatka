@@ -9,11 +9,11 @@
 // dalejDzien (dzien.ts), wczytanie zapisu (ui/zapis.ts). Klub „w centrum” to s.mojKlub w obu trybach.
 // Deterministycznie: losowanie wyłącznie z trwałych kluczy (hasz id + sezon), bez Math.random.
 // Unikalność twarzy: nowe DNA omija zajęte w całym świecie (dna.zajeteDna), a strażnik zapewnijDna pilnuje ich co dzień.
-import { odswiezIndeks, zajetaWSwiecie, zajmijWSwiecie } from "../osobyGenerowane/indeks";
+import { klucz, odswiezIndeks, zbierz, zajmijWSwiecie } from "../osobyGenerowane/indeks";
 import { wolneImieWSwiecie } from "../osobyGenerowane/unikalnosc";
 import { haszDna, losDna, zajeteDna, type RolaOsoby } from "../dna";
 import { zapamietajWiek } from "../generatorStarzenia";
-import { osobaZKlucza } from "../generatorRozmow/osobowosc";
+import { osobaZKlucza, prezesZKlucza, imionaPrezesowRealnych } from "../generatorRozmow/osobowosc";
 import type { StanGry } from "../types";
 import type { FunkcjaSwiata, OsobaSwiata, StanLudziSwiata } from "./typy";
 import { slotLudzi as slot, zakresKlubu, zakresMiasta } from "./odczyt";
@@ -55,14 +55,49 @@ export function stanLudziSwiata(s: StanGry): StanLudziSwiata {
 }
 
 // ——— tworzenie osób ———
-type Tozsamosc = { klucz: string; imie: string; nazwisko: string; plec: "M" | "K"; wiek?: number; dna?: number };
+type Tozsamosc = { klucz: string; imie: string; nazwisko: string; plec: "M" | "K"; wiek?: number; dna?: number; realny?: true };
 let zajete: Set<number> | null = null; // DNA całego świata (liczone raz na obsadzanie)
-// Imiona i nazwiska LUDZI ŚWIATA (rejestr — ten sam w obu trybach kariery) + przyjęci w tej partii (decyzja 23.12, parytet 17):
-// unikalność imienia i nazwiska ludzi świata liczona w ich kategorii, nie względem zawodników (kadry różnią się między trybami;
-// imiennik zawodnika jest dozwolony — inne DNA i twarz). DNA — globalnie (zajete powyżej).
+// Imiona i nazwiska LUDZI ŚWIATA (rejestr) + przyjęci w tej partii + cały świat gry (indeks osobyGenerowane): decyzja 23.12 wieczór
+// — imię i nazwisko jedyne GLOBALNIE (także względem zawodników, sztabów, sędziów), nadawane przy narodzinach osoby; istniejącej
+// nikt nie przemianowuje. Dwie osobne gry (parytet 17) są zgodne do pierwszego rozejścia, potem świat (i kolizje) się różni. DNA — globalnie.
 let imionaL: Set<string> | null = null, imionaLDla: unknown = null;
 const imionaLudzi = (s: StanGry) => { const L = (s as { ludzieSwiata?: StanLudziSwiata }).ludzieSwiata; if (!imionaL || imionaLDla !== L) { imionaL = new Set(Object.values(L?.osoby ?? {}).map((o) => `${o.imie} ${o.nazwisko}`)); imionaLDla = L; } return imionaL; };
-const zajetaL = (s: StanGry, imie?: string, nazwisko?: string) => !!imie && !!nazwisko && imionaLudzi(s).has(`${imie} ${nazwisko}`);
+// imiona osób świata gry (zbierz — wszystkie grupy). W przełomie sezonu — zamrożone na jego początku (zamrozStalych), bo dalej
+// gałęzie trybu w nowySezon rozchodzą losowania (umowy kolegów, trenerzy AI): następcy w obu trybach wtedy ci sami (parytet 17)
+let stali: Set<string> | null = null, staliDla: unknown = null;
+// przełom sezonu: zbiór zamrożony na początku nowySezon (stan jeszcze wspólny dla obu trybów — dalej gałęzie trybu w nowySezon
+// rozchodzą losowania: umowy kolegów, trenerzy AI), żeby następcy w starych zakresach byli w obu trybach ci sami (parytet 17)
+let zamrozeni: { s: unknown; set: Set<string> } | null = null;
+/** Woła nowySezon na samym początku: imiona osób stałych świata do narodzin ludzi świata w tym przełomie. */
+export function zamrozStalych(s: StanGry): void { stali = null; zamrozeni = null; zamrozeni = { s, set: new Set(imionaStalych(s)) }; }
+const imionaStalych = (s: StanGry) => {
+  if (zamrozeni && zamrozeni.s === s) return zamrozeni.set;
+  if (stali && staliDla === s) return stali;
+  const moj = new Set([s.mojKlub].filter(Boolean) as string[]); // klub „w centrum” (oba tryby: s.mojKlub)
+  stali = new Set(); staliDla = s;
+  void moj;
+  for (const w of zbierz(s as unknown as Record<string, unknown>, Infinity)) stali.add(klucz(w.o)); // cały świat gry (w przełomie — zamrożony na jego początku)
+  return stali;
+};
+// prezes klubu gracza (prezes:<mojKlub>) to ta sama osoba co w rozmowach starych zapisów — nie zmienia imienia, więc jego imię jest
+// zarezerwowane z góry: inni ludzie świata go omijają, nawet gdy jego zakres jest obsadzany później w tym samym przełomie (S4, parytet 86)
+const prezesGracza = (s: StanGry) => { if (!s.mojKlub) return ""; const p = prezesZKlucza(s, s.mojKlub); return `${p.imie} ${p.nazwisko}`; };
+// sesja 7 (2.1.22): imiona prawdziwych prezesów (nowe gry) — zarezerwowane z góry, jak prezes klubu gracza
+const zajetaL = (s: StanGry, imie?: string, nazwisko?: string) => !!imie && !!nazwisko && (imionaLudzi(s).has(`${imie} ${nazwisko}`) || imionaStalych(s).has(`${imie} ${nazwisko}`) || prezesGracza(s) === `${imie} ${nazwisko}` || (!!s.prezesiRealni && imionaPrezesowRealnych(s).has(`${imie} ${nazwisko}`)));
+// tożsamości przejęte (prezes, dziennikarze, działacze i spiker z życia klubu) są w świecie same sobą — sprawdzane tylko z rejestrem
+const zajetaRej = (s: StanGry, imie?: string, nazwisko?: string) => !!imie && !!nazwisko && imionaLudzi(s).has(`${imie} ${nazwisko}`);
+// sesja 7 (audyt 10 sezonów): prezes klubu gracza zostaje przy imieniu z klucza tylko wtedy, gdy gracz mógł go już widzieć — życie
+// tego klubu jest zapisane w stanie (stary zapis, dalszy ciąg kariery w tym samym klubie). Klub przejęty w trakcie kariery (zwolnienie,
+// oferta) albo start kariery: prezes RODZI SIĘ w rejestrze teraz — przy zajętym imieniu wariant klucza jak u innych prezesów
+// (rozmowy i życie klubu czytają prezesa z rejestru). Wcześniej zwolniony gracz przejmował klub, którego prezes był imiennikiem
+// istniejącego stewarda („Michał Kaczmarek”), a przejście unikalności ludzi świata nie zmienia.
+const klubWidziany = (s: StanGry) => (s as { zycieKlubu?: { klubId?: string } }).zycieKlubu?.klubId === s.mojKlub;
+const prezesWidziany = (s: StanGry, kl: string) => kl === `prezes:${s.mojKlub}` && klubWidziany(s);
+/** Sprawdzenie zajętości tożsamości przejętej: dziennikarze klubu gracza — tylko rejestr, gdy gracz mógł ich już widzieć (życie klubu
+ *  w stanie); po przejęciu klubu / na starcie rodzą się teraz — pełne sprawdzenie świata (audyt 10 sezonów: dziennikarz nowego klubu
+ *  „Bartosz Wieczorek” = trener AI od startu gry). Prezes klubu gracza — bez rezerwacji samego siebie. */
+const sprawdzTz = (s: StanGry, kl: string) => kl === `prezes:${s.mojKlub}` ? zajetaBezPrezesa : kl.includes(`:${s.mojKlub}:`) && klubWidziany(s) ? zajetaRej : zajetaL;
+const zajetaBezPrezesa = (s: StanGry, imie?: string, nazwisko?: string) => !!imie && !!nazwisko && (imionaLudzi(s).has(`${imie} ${nazwisko}`) || imionaStalych(s).has(`${imie} ${nazwisko}`) || (!!s.prezesiRealni && imionaPrezesowRealnych(s).has(`${imie} ${nazwisko}`)));
 const zajmijL = (s: StanGry, imie?: string, nazwisko?: string) => { if (imie && nazwisko) { imionaLudzi(s).add(`${imie} ${nazwisko}`); zajmijWSwiecie(s, imie, nazwisko); } };
 
 function nowaOsoba(s: StanGry, L: StanLudziSwiata, zakres: string, f: FunkcjaSwiata, nr: number, t?: Tozsamosc): OsobaSwiata {
@@ -72,9 +107,13 @@ function nowaOsoba(s: StanGry, L: StanLudziSwiata, zakres: string, f: FunkcjaSwi
   let tz = t;
   // prezes i dziennikarze: tożsamość z własnego klucza (rozmowy czytają ją z tego rejestru) — przy zajętym imieniu wariant klucza,
   // jak u osób z generatora (latka167: bez tego bariera unikalności przemianowywała potem osobę już widzianą)
-  if (tz && /^(prezes|dziennikarz):/.test(tz.klucz) && !(tz.klucz === `prezes:${s.mojKlub}`) && zajetaL(s, tz.imie, tz.nazwisko)) { // prezes klubu gracza — ten sam co w rozmowach starych zapisów (klucz prezes:<klub>)
+  if (tz && !tz.realny && /^(prezes|dziennikarz):/.test(tz.klucz) && !prezesWidziany(s, tz.klucz) && sprawdzTz(s, tz.klucz)(s, tz.imie, tz.nazwisko)) { // prezes klubu gracza — ten sam co w rozmowach starych zapisów (klucz prezes:<klub>)
     const kob = /^prezes:/.test(tz.klucz) ? 0.12 : 0.4;
     for (let u = 1; u <= 30; u++) { const kl = `${tz.klucz}~u${u}`; const x = osobaZKlucza(kl, kob); if (!zajetaL(s, x.imie, x.nazwisko)) { tz = { ...tz, klucz: kl, imie: x.imie, nazwisko: x.nazwisko, plec: x.plec, dna: x.dna }; break; } }
+  }
+  // warianty klucza wyczerpane (wąska pula rozmów przy tysiącach osób świata) — wolne imię z pul świata, ten sam klucz osoby
+  if (tz && !tz.realny && /^(prezes|dziennikarz):/.test(tz.klucz) && !prezesWidziany(s, tz.klucz) && sprawdzTz(s, tz.klucz)(s, tz.imie, tz.nazwisko)) {
+    const w = wolneImieWSwiecie(s, tz.klucz, tz, false, new Set([...imionaLudzi(s), ...imionaStalych(s)])); if (w) tz = { ...tz, ...w, klucz: `${tz.klucz}~w` }; // inny klucz = inna osoba (id), nie ta sama z innym imieniem
   }
   if (tz) zajmijL(s, tz.imie, tz.nazwisko);
   if (!tz) {
@@ -82,7 +121,7 @@ function nowaOsoba(s: StanGry, L: StanLudziSwiata, zakres: string, f: FunkcjaSwi
     let o = osobaZKlucza(klucz, op.kobiety);
     // 2.1.18: imię i nazwisko jedyne w świecie gry (osobyGenerowane/indeks) — klucz z wariantem zapisany w osobie (ta sama tożsamość)
     for (let u = 1; u <= 30 && zajetaL(s, o.imie, o.nazwisko); u++) { const kl = `${klucz}~u${u}`; const x = osobaZKlucza(kl, op.kobiety); if (u === 30 || !zajetaL(s, x.imie, x.nazwisko)) { klucz = kl; o = x; break; } }
-    if (zajetaL(s, o.imie, o.nazwisko)) { const w = wolneImieWSwiecie(s, klucz, o, false, imionaLudzi(s)); if (w) o = { ...o, ...w }; } // pule losowania wyczerpane
+    if (zajetaL(s, o.imie, o.nazwisko)) { const w = wolneImieWSwiecie(s, klucz, o, false, new Set([...imionaLudzi(s), ...imionaStalych(s)])); if (w) { o = { ...o, ...w }; klucz = `${klucz}~w`; } } // pule losowania wyczerpane
     zajmijL(s, o.imie, o.nazwisko);
     tz = { klucz, imie: o.imie, nazwisko: o.nazwisko, plec: o.plec, dna: o.dna };
   }
@@ -95,17 +134,20 @@ function nowaOsoba(s: StanGry, L: StanLudziSwiata, zakres: string, f: FunkcjaSwi
   const wlasna = tz.dna != null; // tożsamość przejęta z innej struktury (ta sama osoba, to samo DNA) — zajęte przez nią samą
   while ((!wlasna && zajete.has(dna)) || wRejestrze(dna)) dna = haszDna(`${tz.klucz}#u${++i}`);
   zajete.add(dna);
-  let id = `ls:${haszDna(`${tz.klucz}|${zakres}`).toString(36)}`;
+  // id z klucza, zakresu ORAZ imienia i nazwiska (2.1.20, zgłoszenia S4/S5 do parytetu 17(3)): imię przejętej osoby z życia klubu albo
+  // z puli wolnych imion zależy od chwili obsadzenia (świat gry idzie swoją drogą) — inne imię = inna osoba (inne id), a nie ta sama
+  // osoba pod innym imieniem; w tym samym świecie (oba tryby krok w krok) — to samo imię i to samo id
+  let id = `ls:${haszDna(`${tz.klucz}|${zakres}|${tz.imie} ${tz.nazwisko}`).toString(36)}`;
   while (L.osoby[id]) id += "x";
-  return { id, klucz: tz.klucz, funkcja: f, zakres, nr, imie: tz.imie, nazwisko: tz.nazwisko, plec: tz.plec, wiek, dna, od: s.sezon, zSezonu: s.sezon };
+  return { id, klucz: tz.klucz, funkcja: f, zakres, nr, imie: tz.imie, nazwisko: tz.nazwisko, plec: tz.plec, wiek, dna, od: s.sezon, zSezonu: s.sezon, ...(tz.realny ? { realny: true as const } : {}) };
 }
 
 /** Tożsamości przejmowane z istniejących struktur gry (ta sama osoba na każdym ekranie, ciągłość starych zapisów). */
-function przejete(s: StanGry, klubId: string): Partial<Record<FunkcjaSwiata, Tozsamosc[]>> {
-  const out: Partial<Record<FunkcjaSwiata, Tozsamosc[]>> = {};
+function przejete(s: StanGry, klubId: string): Partial<Record<FunkcjaSwiata, Tozsamosc[]>> & { zycie?: Tozsamosc[] } {
+  const out: Partial<Record<FunkcjaSwiata, Tozsamosc[]>> & { zycie?: Tozsamosc[] } = {};
   // prezes — ten sam co w rozmowach (generatorRozmow: rozmowcaPrezes) i w życiu klubu
-  const p = osobaZKlucza(`prezes:${klubId}`, 0.12);
-  out.prezes = [{ klucz: `prezes:${klubId}`, imie: p.imie, nazwisko: p.nazwisko, plec: p.plec, wiek: Math.max(p.wiek, 42), dna: p.dna }];
+  const p = prezesZKlucza(s, klubId); // sesja 7 (2.1.22): w nowych grach prawdziwy prezes (imię i nazwisko; DNA z klucza)
+  out.prezes = [{ klucz: `prezes:${klubId}`, imie: p.imie, nazwisko: p.nazwisko, plec: p.plec, wiek: Math.max(p.wiek, 42), dna: p.dna, ...(p.realny ? { realny: true as const } : {}) }];
   // dziennikarze — stała pula konferencji prasowych klubu (generatorRozmow/konferencja: dziennikarzeKlubu)
   const poz = s.kluby[klubId]?.poziom ?? 6;
   out.dziennikarz = [0, 1].map((i) => { const k = `dziennikarz:${klubId}:${poz}:${i}`; const o = osobaZKlucza(k, 0.4); return { klucz: k, imie: o.imie, nazwisko: o.nazwisko, plec: o.plec, wiek: o.wiek, dna: o.dna }; });
@@ -114,6 +156,7 @@ function przejete(s: StanGry, klubId: string): Partial<Record<FunkcjaSwiata, Toz
     const os = hakOsobyKlubu?.(s, klubId) ?? [];
     out.dzialacz = os.filter((o) => o.rola === "dzialacz").map((o) => ({ klucz: o.id, imie: o.imie, nazwisko: o.nazwisko, plec: o.plec, wiek: o.wiek, dna: o.dna }));
     out.spiker = os.filter((o) => o.rola === "spiker").map((o) => ({ klucz: o.id, imie: o.imie, nazwisko: o.nazwisko, plec: o.plec, wiek: o.wiek, dna: o.dna }));
+    out.zycie = os.filter((o) => o.rola !== "prezes").map((o) => ({ klucz: o.id, imie: o.imie, nazwisko: o.nazwisko, plec: o.plec, wiek: o.wiek, dna: o.dna }));
   } catch { /* życie klubu niedostępne — osoby z generatora */ }
   return out;
 }
@@ -125,12 +168,16 @@ export function ustawHakOsobKlubu(f: (s: StanGry, klubId: string) => OsobaZycia[
 function obsadzZakres(s: StanGry, L: StanLudziSwiata, zakres: string, klubId?: string): number {
   if (L.zakresy[zakres] != null) return 0;
   const typ = zakres.startsWith("k:") ? "klub" : "miasto";
-  const prz = klubId ? przejete(s, klubId) : {};
+  const prz: ReturnType<typeof przejete> = klubId ? przejete(s, klubId) : {};
   // działacze i spiker z życia klubu (generatorZyciaKlubu — tam ich imiona są stałe) zajmują swoje imiona w indeksie świata przed
   // losowaniem reszty zakresu: wylosowani je omijają (latka167 — bez przemianowania osoby już widzianej)
   // Imię już noszone w świecie (starsza osoba, którą gracz mógł widzieć, zostaje przy swoim) — wtedy nowa osoba z generatora.
   const zajeteJuz = new Set<string>();
-  for (const x of [...(prz.dzialacz ?? []), ...(prz.spiker ?? [])]) { if (zajetaL(s, x.imie, x.nazwisko)) zajeteJuz.add(x.klucz); else zajmijL(s, x.imie, x.nazwisko); }
+  for (const x of [...(prz.dzialacz ?? []), ...(prz.spiker ?? [])]) { if ((klubId === s.mojKlub && klubWidziany(s) ? zajetaRej : zajetaL)(s, x.imie, x.nazwisko)) zajeteJuz.add(x.klucz); else zajmijL(s, x.imie, x.nazwisko); }
+  // sesja 7 (audyt 10 sezonów): klub gracza, którego życie nie jest jeszcze zapisane w stanie (przejęcie klubu, start kariery) — osoby
+  // życia klubu (zarząd, wolontariusze, media…) urodziły się w generatorze życia przed tą partią; wylosowani ludzie świata je omijają.
+  // Wcześniej indeks świata ich nie znał (s.zycieKlubu — jeszcze poprzedni klub), więc ultras dostawał imię sekretarza nowego klubu.
+  if (klubId && klubId === s.mojKlub && (s as { zycieKlubu?: { klubId?: string } }).zycieKlubu?.klubId !== klubId) for (const x of prz.zycie ?? []) if (!zajetaL(s, x.imie, x.nazwisko)) zajmijL(s, x.imie, x.nazwisko); // klub gracza: życie klubu jest w stanie (osoba sama sobą) — tylko rejestr; inne kluby — globalnie
   let n = 0;
   for (const f of KOLEJNOSC) {
     const op = FUNKCJE_SWIATA[f]; if (op.zakres !== typ) continue;
@@ -172,7 +219,7 @@ export function zapewnijLudziSwiata(s: StanGry): number {
   const znacznik = `${s.mojKlub}|${s.kluby[s.mojKlub]?.poziom}|${s.sezon}|${Object.keys(L.osoby).length}`;
   if (_gotowe.get(s) === znacznik) return 0;
   let n = 0;
-  zajete = null; imionaL = null; odswiezIndeks(s);
+  zajete = null; imionaL = null; stali = null; odswiezIndeks(s);
   try {
     for (const id of klubyWCentrum(s)) {
       n += obsadzZakres(s, L, zakresKlubu(id), id);
@@ -189,7 +236,7 @@ export function zapewnijLudziKlubu(s: StanGry, klubId: string): void {
   const k = s.kluby?.[klubId]; if (!k) return;
   const L = stanLudziSwiata(s);
   if (L.zakresy[zakresKlubu(klubId)] != null && L.zakresy[zakresMiasta(k.miasto)] != null) return;
-  zajete = null; imionaL = null; odswiezIndeks(s);
+  zajete = null; imionaL = null; stali = null; odswiezIndeks(s);
   try { obsadzZakres(s, L, zakresKlubu(klubId), klubId); obsadzZakres(s, L, zakresMiasta(k.miasto)); } finally { zajete = null; }
   for (const o of Object.values(L.osoby)) if (o.zakres === zakresKlubu(klubId) || o.zakres === zakresMiasta(k.miasto)) zapamietajWiek(o.dna, o.wiek);
 }
@@ -226,6 +273,9 @@ function powodOdejscia(f: FunkcjaSwiata, emerytura: boolean, K: boolean, r: () =
  * następcy z ławki), na końcu obsadzenie klubów nowej ligi klubu gracza. Zwraca liczbę zmian (odejść).
  */
 export function ludzieNowySezon(s: StanGry): number {
+  try { return ludzieNowySezonRdzen(s); } finally { zamrozeni = null; } // zamrożenie (zamrozStalych) tylko na ten przełom
+}
+function ludzieNowySezonRdzen(s: StanGry): number {
   const L = stanLudziSwiata(s);
   if (L.sezon >= s.sezon) { zapewnijLudziSwiata(s); return 0; } // już policzony (np. ponowne wołanie) — bez podwójnego +1
   const lat = Math.max(1, Math.min(5, s.sezon - L.sezon));
@@ -234,7 +284,7 @@ export function ludzieNowySezon(s: StanGry): number {
   let odejsc = 0;
   const moje = new Set([zakresKlubu(s.mojKlub), zakresMiasta(s.kluby[s.mojKlub]?.miasto ?? "")]);
   const wiad: string[] = [];
-  zajete = null; imionaL = null; odswiezIndeks(s);
+  zajete = null; imionaL = null; stali = null; odswiezIndeks(s);
   try {
     for (const sl of Object.keys(L.sloty).sort()) {
       const id = L.sloty[sl]; const o = L.osoby[id];

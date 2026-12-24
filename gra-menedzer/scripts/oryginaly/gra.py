@@ -16,7 +16,7 @@ WOJ_DIR = os.path.join(GRA, "scripts", "wojewodztwa")
 sys.path.insert(0, WOJ_DIR)
 from wspolne import norm, wczytaj_json  # noqa: E402  (moduły pipeline'u — tylko import, bez zmian)
 
-WYNIK = os.environ.get("ORYGINALY_WYNIK", "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad/oryginaly")
+WYNIK = os.environ.get("ORYGINALY_WYNIK", os.environ.get("DZ_SCRATCH", "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad") + "/oryginaly")
 DANE = os.path.join(TU, "dane")
 WOJ_STARE = ["dolnośląskie", "kujawsko-pomorskie", "lubuskie", "małopolskie", "opolskie", "podlaskie", "pomorskie",
              "śląskie", "warmińsko-mazurskie", "zachodniopomorskie"]

@@ -95,10 +95,10 @@ function main() {
   // ——— 3. 30 dni gry ———
   const ld0 = s.licznikDni ?? 0, mecze0 = mojeMecze(s), d0 = data(s), wiad0 = s.wiadomosci?.[0];
   const czasy: number[] = [];
-  let dni = 0, wyjatki = 0, przejscia = 0;
+  let dni = 0, wyjatki = 0, przejscia = 0, rozegrane = 0, baza = mecze0; // [rozgrywki] mecze sumowane przez przejścia sezonu w pętli
   for (; dni < DNI; dni++) {
     if (s.koniecSezonu) {
-      try { bot.koniecSezonu(s); const pm = migawka(s); nowySezon(s); sprawdz("przejscie", pm); przejscia++; } catch (e) { dodaj("blad", "wyjatek:nowySezon", (e as Error).message); break; }
+      try { rozegrane += mojeMecze(s) - baza; bot.koniecSezonu(s); const pm = migawka(s); nowySezon(s); sprawdz("przejscie", pm); przejscia++; baza = mojeMecze(s); } catch (e) { dodaj("blad", "wyjatek:nowySezon", (e as Error).message); break; }
     }
     bot.dzien(s); bledyBota();
     const t = performance.now();
@@ -116,7 +116,7 @@ function main() {
   if (!s.zwolniony && ld1 - ld0 < Math.min(DNI, dni) - 1) dodaj("blad", "kalendarz", `licznik dni przesunął się o ${ld1 - ld0} przy ${dni} krokach „Dalej”`);
   if (!s.zwolniony && d0 === data(s)) dodaj("blad", "kalendarz", `data gry stoi w miejscu (${d0})`);
   czasy.sort((a, b) => a - b);
-  wynik.gra = { dni, odDaty: d0, doDaty: data(s), sezon: s.sezon, kolejka: s.kolejka, nowychMeczowLigowych: przejscia ? mojeMecze(s) : mojeMecze(s) - mecze0, przejsciaSezonu: przejscia + (wynik.przejscieSezonu ? 1 : 0), zwolniony: !!s.zwolniony, kasa: Math.round(s.kluby[s.mojKlub]?.kasa ?? NaN), srDniaMs: Math.round(czasy.reduce((a, b) => a + b, 0) / Math.max(1, czasy.length)), maxDniaMs: Math.round(czasy[czasy.length - 1] ?? 0) };
+  wynik.gra = { dni, odDaty: d0, doDaty: data(s), sezon: s.sezon, kolejka: s.kolejka, nowychMeczowLigowych: rozegrane + mojeMecze(s) - baza, przejsciaSezonu: przejscia + (wynik.przejscieSezonu ? 1 : 0), zwolniony: !!s.zwolniony, kasa: Math.round(s.kluby[s.mojKlub]?.kasa ?? NaN), srDniaMs: Math.round(czasy.reduce((a, b) => a + b, 0) / Math.max(1, czasy.length)), maxDniaMs: Math.round(czasy[czasy.length - 1] ?? 0) };
   if (!s.zwolniony && !s.okres && !przejscia && mojeMecze(s) === mecze0) dodaj("ostrzezenie", "kalendarz", `w ${dni} dniach klub nie rozegrał meczu ligowego (${d0} → ${data(s)}) — sprawdź, czy to przerwa w rozgrywkach`);
   przywrocLosowosc();
   // ——— 4. zapis w nowym kodzie i ponowne wczytanie ———

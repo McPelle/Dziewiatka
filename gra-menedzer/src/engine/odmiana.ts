@@ -81,8 +81,11 @@ function odmien(nazwa: string, i: 0 | 1): string {
   if (!nazwa) return nazwa;
   const sl = nazwa.split(" ");
   // pomiń skróty/liczby na początku (LKS, KS, GKS, MKS, „1920"…) — odmieniamy pierwszy „prawdziwy" wyraz, jeśli to rdzeń klubu
-  let k = 0; while (k < sl.length - 1 && (/^[A-ZŁŚŻ0-9.\-]{2,}$/.test(sl[k]) || /^\d/.test(sl[k]))) k++;
-  if (k > 0) return nazwa; // „LKS Wińsko", „KS Sparta" — zostawiamy (skrót jest nieodmienny, a resztę i tak czyta się poprawnie)
+  // sesja 7 (2.1.23, zgłoszenie S3): przedrostek dyscypliny „Futsal” traktujemy jak skrót — „dla Futsal Wiary Lecha” (rdzeń się odmienia)
+  let k = 0; while (k < sl.length - 1 && (/^[A-ZŁŚŻ0-9.\-]{2,}$/.test(sl[k]) || /^\d/.test(sl[k]) || sl[k] === "Futsal")) k++;
+  // 2.1.20 (bramka LanguageTool): skrót zostaje, rdzeń po nim się odmienia — „dla MKS Gromu Michałowice”, „z TS Wisłą Limanowa”
+  // (jak w prasie: „zawodnik MKS Pogoni Siedlce”); rdzeń nieznany („LKS Wińsko”, „GKS Katowice”) — bez zmian
+  if (k > 0) { const w = wzorzec(sl[k]); if (!w || PRZYMIOTNIKI.has(sl[k])) return nazwa; sl[k] = w[i]; return sl.join(" "); }
   if (sl[0] === "Biały" && sl[1] === "Orzeł") { sl[0] = i === 0 ? "Białego" : "Białym"; sl[1] = i === 0 ? "Orła" : "Orłem"; return sl.join(" "); }
   if (sl[0] === "Białe" && sl[1] === "Orły") { sl[0] = i === 0 ? "Białych" : "Białymi"; sl[1] = i === 0 ? "Orłów" : "Orłami"; return sl.join(" "); }
   // audyt r8: przymiotnik na początku („Okocimski KS Brzesko”) — „kibice Okocimskiego KS Brzesko”, „z Okocimskim KS Brzesko”

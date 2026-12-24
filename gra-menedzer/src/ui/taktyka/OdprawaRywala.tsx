@@ -31,7 +31,7 @@ export function OdprawaRywala({ s }: { s: StanGry }) {
       {o.slabe.length ? o.slabe.map((t, i) => <Text key={i} style={[st.maly, { color: K.tekst }]}>▼ {t}</Text>) : <Text style={st.maly}>Nie widać wyraźnych słabości.</Text>}
       {o.gwiazda && <>{nag("Najgroźniejszy")}<Text style={[st.maly, { color: K.tekst }]}>★ {o.gwiazda.nazwisko} — {o.gwiazda.opis}.</Text></>}
       {nag("Stałe fragmenty rywala")}
-      {o.wykonawcy.map((w, i) => <Text key={i} style={[st.maly, { color: K.tekst }]}>• {w.rola}: <Text style={{ fontWeight: "800" }}>{w.nazwisko}</Text></Text>)}
+      {o.wykonawcy.length ? o.wykonawcy.map((w, i) => <Text key={i} style={[st.maly, { color: K.tekst }]}>• {w.rola}: <Text style={{ fontWeight: "800" }}>{w.nazwisko}</Text></Text>) : <Text style={st.maly}>Brak danych o wykonawcach — zleć obserwację rywala.</Text>}
       {o.xi.length > 0 && <>
         {nag(`Przewidywana jedenastka (${o.formacja})`)}
         <View style={[st.wiersz, { flexWrap: "wrap", gap: 4, marginTop: 4 }]}>

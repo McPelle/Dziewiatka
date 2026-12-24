@@ -1,6 +1,7 @@
 // Reorganizacje lig (#134): ZPN co jakiś czas zmienia system rozgrywek na szczeblu wojewódzkim (np. nowa grupa V ligi,
 // likwidacja grupy klasy okręgowej) — zmienia się liczba awansów i spadków między szczeblami. Ogłoszenie zapada
 // w trakcie sezonu (jak uchwały zarządów ZPN), a gra stosuje je przy awansach i spadkach po sezonie.
+import { polowaLigi } from "./kalendarz";
 import type { StanGry } from "./types";
 import { dopKlubu, narzKlubu, zKlubem } from "./odmiana";
 import { regulaGranicy } from "./regulyZpn";
@@ -10,7 +11,7 @@ const R = (s: StanGry) => s as unknown as { reorganizacja?: Reorg };
 
 /** W połowie sezonu: rzadko ZPN ogłasza reorganizację dla szczebla wojewódzkiego (IV liga i niżej). */
 export function ogloszenieReorganizacji(s: StanGry, r: number, n: number): string | null {
-  if (r !== Math.ceil(n / 2) || R(s).reorganizacja?.sezon === s.sezon || Math.random() > 0.09) return null;
+  if (r !== polowaLigi(s, undefined, n) || R(s).reorganizacja?.sezon === s.sezon || Math.random() > 0.09) return null;
   const kand = s.wymiana.map((w, i) => ({ w, i })).filter((x) => x.i >= 4 && x.i + 1 < s.ligi.length && !regulaGranicy(s, x.i)); // SIL-011: granica z obowiązującym regulaminem ZPN 2026/27 — liczby awansów wynikają z regulaminu, losowa „reorganizacja” nic by nie zmieniła // tylko granice ZPN (IV liga ↔ niżej); III↔IV liga reguluje PZPN (VI/85)
   if (!kand.length) return null;
   const { w, i } = kand[Math.floor(Math.random() * kand.length)];

@@ -5,6 +5,7 @@
 // Styl: oprawa rozgrywek meczu (paleta, krój z profilu) — w meczach kadr skórka turnieju (ui/transmisja/kadry). Wariant
 // (pełna / prosta / brak) z engine/realizmMeczu/planszeTV.kompletPlansz — ta sama reguła we wszystkich 4 karierach.
 // Animacje tylko transform/opacity (60 kl./s na telefonie). Tekst systemowymi krojami (ostry w każdej rozdzielczości).
+import { hudGryNadOprawa } from "../most3d";
 import { KoszulkaZawodnikaTV } from "../KoszulkaZawodnikaTV"; // plecy prawdziwej koszulki zawodnika (jeden mechanizm)
 import { podBelka } from "../ukladTV";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -18,6 +19,7 @@ import {
   type KompletPlansz, type OsobaPlanszy,
 } from "../../../engine/realizmMeczu/planszeTV";
 import { barwyKlubu } from "../../../data/barwy";
+import { nazwaWyswietlana } from "../../../data/aliasyNazwKlubow";
 import { HerbTV } from "../HerbTV"; // herb na grafice TV — zawsze bez tła
 import { TwarzZawodnika } from "../../Twarz"; // popiersie 3D strzelca (decyzja gracza 23.12)
 import { NATYWNIE, napisNaTle, nazwiskoNaPlansze, tekstTV } from "../../realizm/oprawaTV/wspolne";
@@ -165,7 +167,7 @@ export function ZawodnikMeczuPlanszaTV({ s, st, osoba, ocena, gole, asysty, szer
             {k ? <HerbTV klub={k} rozmiar={Math.round(fs * 3.6)} /> : null}
           </View>
           <View style={{ flex: 1, gap: 2 }}>
-            <Text style={tekstTV(st.p, { color: rgba("#ffffff", 0.78), fontSize: fs * 0.78 })} numberOfLines={1}>{k?.nazwa ?? ""}</Text>
+            <Text style={tekstTV(st.p, { color: rgba("#ffffff", 0.78), fontSize: fs * 0.78 })} numberOfLines={1}>{nazwaWyswietlana(k?.nazwa) ?? ""}</Text>
             <Text style={tekstTV(st.p, { color: st.tekst, fontSize: fs * 1.25 })} numberOfLines={1}>{osoba.nr != null ? `${osoba.nr}  ` : ""}{nazwiskoNaPlansze(osoba.imie, osoba.nazwisko.toUpperCase(), 20)}</Text>
             {dop ? <Text style={tekstTV(st.p, { color: st.akcent, fontSize: fs * 0.8 })}>{dop}</Text> : null}
           </View>
@@ -254,7 +256,7 @@ export function PlanszaZdarzeniaTV({ s, m, o, st, zdarzenie, podpis, osoba, min,
         </Animated.View>
         {/* plakietka klubu tuż nad pasem: herb bez tła i nazwa */}
         {k ? <Animated.View style={{ position: "absolute", left: mX + cw + hb * 0.12, top: yPas - hb * 0.5, height: hb * 0.44, maxWidth: W - (mX + cw + hb * 0.12) - mX, opacity: kartaOp, flexDirection: "row", alignItems: "center", backgroundColor: "#ffffff", paddingHorizontal: hb * 0.14, gap: hb * 0.1 }}>
-          <Text style={tekstTV(st.p, { color: "#111418", fontSize: Math.round(hb * 0.22) })} numberOfLines={1}>{k.nazwa}</Text>
+          <Text style={tekstTV(st.p, { color: "#111418", fontSize: Math.round(hb * 0.22) })} numberOfLines={1}>{nazwaWyswietlana(k.nazwa)}</Text>
           <HerbTV klub={k} rozmiar={Math.round(hb * 0.32)} />
           {wynik ? <Text style={tekstTV(st.p, { color: "#111418", fontSize: Math.round(hb * 0.22), marginLeft: hb * 0.06 })}>{wynik[0]}:{wynik[1]}</Text> : null}
         </Animated.View> : null}
@@ -265,6 +267,8 @@ export function PlanszaZdarzeniaTV({ s, m, o, st, zdarzenie, podpis, osoba, min,
 // ——— warstwa ———
 /** Seria rzutów karnych: kółka serii leżą pod belką wyniku (KarneTV / BelkaKadr) — napisy i ostrzeżenia schodzą niżej. */
 export const TOP_PRZY_KARNYCH = 94;
+// sesja 7: scena grywalna 3D (most3d) — dolne rogi i dół środka zajmuje HUD gry; prawy dół → prawy górny róg pod linią belki
+const POZ_HUD = { position: "absolute", right: 8, top: 54, alignItems: "flex-end" };
 const POZ: Record<Miejsce, object> = {
   gora: podBelka(54), // pod belką wyniku (góra, środek — mecz poziomy §9)
   dol: { position: "absolute", right: 8, bottom: 26, alignItems: "flex-end" }, // prawy dół (lewy dół — belki zdarzeń WarstwaOprawyTV)
@@ -334,7 +338,7 @@ export function WarstwaPlanszTV({ s, m, o, powt, wersja, gol }: { s: StanGry; m:
   return (
     <View pointerEvents="none" onLayout={naUklad} style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0 }}>
       {(Object.keys(biezace) as Miejsce[]).map((mj) => { const w = biezace[mj]!; return (
-        <View key={w.klucz} style={mj === "gora" && m.karne ? podBelka(TOP_PRZY_KARNYCH) : POZ[mj]}>{w.tresc(st, rozm.w, rozm.h, koniec(mj))}</View>); })}
+        <View key={w.klucz} style={mj === "gora" && m.karne ? podBelka(TOP_PRZY_KARNYCH) : mj === "dol" && hudGryNadOprawa() ? POZ_HUD : POZ[mj]}>{w.tresc(st, rozm.w, rozm.h, koniec(mj))}</View>); })}
     </View>);
 }
 

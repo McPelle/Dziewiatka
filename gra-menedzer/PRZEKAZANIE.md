@@ -94,9 +94,27 @@ Ikona aplikacji: `assets/ikona/` (źródło SVG + PNG 180/512/1024). `build-html
 - Netlify (tubular-torrone-fda949) — stara strona, NIE aktualizujemy (kredyty, znaczek „Powered by Netlify" na darmowym koncie). Użytkownik usunie ją po przeniesieniu zapisu.
 - iPhone: aplikacja z ekranu ma osobną pamięć niż Safari → zapisy przenosi się eksportem/importem.
 
+## LUKI DANYCH — hala i plaża, 2.1.22 (sesja 3)
+- Uchwała PZPN o statusie zawodników (VIII/124 ze zm. III/42): niedostępna (pzpn.pl 403, kopia małopolskiego ZPN 404) — limity i czas wypożyczeń w futsalu wzięte z kodu rynku 11×11; czy § 26 obejmuje futsal = MODEL.
+- Regulamin FE 9.7 f/ (drugi klub futsalu w sezonie) przeczy uchwale VII/104 art. 4 ust. 3 — w grze reguła PZPN.
+- Zimowe okno FE: „termin ustala Zarząd FE”, nieopublikowany — MODEL jak I/II liga (II/25 art. 10).
+- II/25 (I/II liga futsalu) i II/29 (plaża): w tej sesji nie dało się ponownie odczytać (403); liczby awansów/spadków z odczytu z 2.1.18. Spadek plażowy 9–10 = MODEL (regulamin nie podaje).
+- UEFA Futsal Champions League: dokładne miejsca w rankingu współczynników, drabinka 1/4 (PDF-obraz), pary półfinałów — MODEL; sezony od 2027/28 = MODEL.
+- Euro Winners Cup: BSWW nie publikuje zasad zgłoszeń (ile klubów z kraju, czy jedzie mistrz) ani formatu baraży — MODEL.
+- Kalendarz plaży 2026: oficjalny terminarz turniejów Ekstraklasy niedostępny (pzpn.pl, laczynaspilka.pl 403) — daty turniejów MODEL; format MP z półfinałem (KPZPN) do weryfikacji regulaminem MP.
+
 ## CO JEST W TOKU
+- **Luka do 2.1.23 (sesja 4, 24.12.2026): mecz na żywo odwołany przez sędziego.** Przełożenia (d2, `zalegleMecze.ts`): gdy sędzia odwoła mecz ligowy klubu gracza (boisko, mgła, wichura, burza), a gracz obejrzał go już na żywo, wynik transmisji przepada („Mecz obejrzany na żywo nie został zaliczony”) i mecz staje się zaległy. Do zrobienia: przed meczem na żywo sprawdzić decyzję sędziego (`pogodaWDniuMeczu` — uwaga na akcję odśnieżania tego dnia) i zamiast transmisji pokazać odwołanie z terminem zastępczym. Etap 2 przełożeń: koszty i walkower za nieprzygotowane boisko.
 - **Do sprawdzenia (sesja 2, 24.12.2026): uchwała PZPN o statusie zawodnika.** Zawodnik przesunięty z rezerw do pierwszego zespołu na szczeblu z umowami zawodowymi zostaje na dotychczasowym typie umowy do przełomu sezonu (`aktualizujTypyKontraktow` w `sezon.ts`); wczytanie zapisu robi to samo. Bez źródła PZPN reguły nie zmieniamy.
 Nic otwartego — użytkownik ma listę kolejnych poprawek, zapytać o nie.
+
+## Dla ChatGPT (grafika 3D, dźwięk, komentarz, spiker — sesja 7, 24.12.2026)
+- **Aliasy nazw klubów** (`src/data/aliasyNazwKlubow.ts`): `klub.nazwa` w grze jest KLUCZEM (herby, barwy, stadiony, archiwum,
+  zapisy) i się nie zmienia; na ekranie pokazujemy `nazwaWyswietlana(klub.nazwa)` (obsługuje też „… II”, „… U-19”).
+  Pierwszy wpis: „Tłuchovia Tłuchowo” → „Tłuchowia Tłuchowo” (pisownia KPZPN). Podpięte: tabela, terminarz, karta meczu,
+  relacja, ekran klubu, puchary i wiadomości (sesja 7). **Do podpięcia po Waszej stronie:** oprawa TV (belki, plansze, tablica
+  wyników, LED), komentarz (tekst i głos), spiker — wszędzie, gdzie wyświetlana lub wypowiadana jest nazwa klubu, użyjcie
+  `nazwaWyswietlana(...)` zamiast `klub.nazwa`; do wyszukiwania herbu/barw/stadionu nadal klucz `klub.nazwa`.
 
 ## Następne drobne pomysły (po realnych składach)
 - Dodać realny wiek także tam, gdzie są same nazwiska (ROSTERY) — jeśli regiowyniki poda datę urodzenia.

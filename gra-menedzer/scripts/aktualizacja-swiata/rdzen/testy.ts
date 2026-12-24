@@ -4,7 +4,7 @@ import { spawnSync } from "child_process";
 import { existsSync } from "fs";
 import { KORZEN_REPO, naGlownymDrzewie } from "./sciezki";
 
-const LOCK = process.env.DZ_CIEZKIE_LOCK ?? "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad/ciezkie.lock";
+const LOCK = process.env.DZ_CIEZKIE_LOCK ?? (process.env.DZ_SCRATCH ?? "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad") + "/ciezkie.lock";
 
 export interface WynikTestu { nazwa: string; ok: boolean; wynik: string }
 

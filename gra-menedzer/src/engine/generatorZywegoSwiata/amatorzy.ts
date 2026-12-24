@@ -7,6 +7,7 @@
 //  • szkolenie/egzamin zawodowy (uprawnienia, kurs na wózki widłowe, egzamin na prawo jazdy kat. C) — 1 kolejka.
 // Bez nowego stanu w zapisie: kolejne wywołania dają to samo (stare zapisy działają bez migracji).
 // Hak: sezon.ts → przygotujKolejke, po sezonoweNieobecnosci (wpis do s.niedostepni + komunikat na start zdarzenia).
+import { polowaLigi } from "../kalendarz";
 import type { StanGry, Zawodnik } from "../types";
 import { czy, hasz, losZ, wez, zakres, type Los } from "./los";
 import { imieINazwisko } from "../odmiana";
@@ -38,7 +39,7 @@ export function sprawyZawodnika(s: StanGry, z: Zawodnik, n: number): SprawaZycia
   const k = s.kluby[z.klubId ?? ""]; if (!k || k.poziom < 5 || z.kontraktTyp === "zawodowy" || n < 4) return [];
   const r: Los = losZ(hasz(`zycie:${z.id}:${s.sezon}`));
   const sk = skala(k.poziom); const out: SprawaZycia[] = [];
-  const pol = Math.ceil(n / 2);
+  const pol = polowaLigi(s, k.poziom, n);
   // wyjazd do pracy za granicę: często od rundy wiosennej (wyjechał zimą i nie wrócił) albo na koniec sezonu
   if (z.wiek >= 20 && z.wiek <= 36 && czy(r, 0.06 * sk)) {
     const [kraj, wKraju, prace] = wez(r, KRAJE);

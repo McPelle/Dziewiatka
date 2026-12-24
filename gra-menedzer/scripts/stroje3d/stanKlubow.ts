@@ -15,7 +15,7 @@ const kl = Object.values(s.kluby);
 const wybrane: Record<string, string> = {};
 for (const k of kl) { const key = `p${k.poziom}`; if (/KSZO/.test(k.nazwa)) wybrane[key] = k.id; else if (!wybrane[key] && (k.zawodnicy?.length ?? 0) > 11) wybrane[key] = k.id; }
 for (const [p, id] of Object.entries(wybrane)) { const k = s.kluby[id]; const kk = kity(k); console.log(p, id, k.nazwa, kk.pole.map((x) => `${x.nazwa}:${x.baza}/${x.dodatek}/${x.wzorSvg ?? x.wzor}`).join(" "), "|", kk.bramkarz.map((x) => `${x.nazwa}:${x.baza}/${x.dodatek}`).join(" ")); }
-const out = arg("--wyjscie", "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad/stroj141/stan.json");
+const out = arg("--wyjscie", require("node:path").join(process.env.ZRZUTY_DIR || require("node:path").resolve(__dirname, "../regresja/robocze"), "stroj141/stan.json"));
 fs.mkdirSync(require("node:path").dirname(out), { recursive: true });
 fs.writeFileSync(out, JSON.stringify({ stan: s, kluby: wybrane }));
 console.log("zapisano", out, Math.round(fs.statSync(out).size / 1024), "kB");

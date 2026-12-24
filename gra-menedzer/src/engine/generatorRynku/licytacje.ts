@@ -4,10 +4,10 @@
 //   liczone częściowo), zawodnik/agent wybiera spośród akceptowalnych (agent „wyżej” — wyższa liga, „region” — blisko domu).
 // Amator: zamiast licytacji kwot — zgoda klubu (deklaracja gry) i ekwiwalent; licytacja „o zawodnika” dotyczy wtedy tylko
 // tego, do którego klubu pójdzie. O zawodnika GRACZA licytacja kończy się serią ofert w zakładce Transfery (decyzja gracza).
-import { ligaKlubuZawodnika } from "../sezon";
+import { wypozyczeniZZagr } from "../przepisyKadrowe/stan";
+import { ekwiwalentKlubu } from "../sezon";
 import { realnyTransfer } from "../rynekRealia";
 import { blokadaZgloszenia } from "../kadryLimity/zgloszenie";
-import { ekwiwalentPZPN } from "../sezon";
 import { chronieniZawodnicy, wartosc, zakresUmiej } from "../swiat";
 import { dopKlubu, dopOsoby, zKlubu, bierOsoby } from "../odmiana";
 import { zl } from "../losuj";
@@ -22,6 +22,7 @@ import { kwotaAI, warunkiAI, wykonajTransferAI, type WarunkiAI } from "./umowy";
 import type { Licytacja, OfertaLic, StanRynku } from "./typy";
 import type { Klub, StanGry, Zawodnik } from "../types";
 import { czTer } from "../audyt2026/rodzaj";
+import { chronionyBramkarzAI } from "../kadryLimity/bramkarze"; // B5
 
 const aktywnyKlub = (k?: Klub) => !!k && !k.pozaLiga && !k.pozaPiramida && !k.wycofany && !k.rezerwaDla;
 const wMojejLidze = (s: StanGry, k?: Klub) => !!k && k.poziom === s.kluby[s.mojKlub]?.poziom;
@@ -66,6 +67,7 @@ export function noweLicytacjeDnia(s: StanGry): void {
   const ile = r.int(0, 2) + (poziomy.some((p) => koncowkaOkna(s, p)) ? 1 : 0);
   const chron = chronieniZawodnicy(s);
   const zajeci = new Set(st.lic.filter((l) => l.faza !== "koniec").map((l) => l.z));
+  for (const id of wypozyczeniZZagr(s)) zajeci.add(id); // wypożyczeni z zagranicy — własność klubu zagranicznego (RSTP art. 10)
   for (let i = 0; i < ile; i++) {
     const p = r.wazone(poziomy, (x) => [6, 5, 4, 3, 2.5, 2, 1.5, 1, 1][x - 1] ?? 1)!;
     const kluby = (s.ligi[p - 1]?.kluby ?? []).map((id) => s.kluby[id]).filter((k) => aktywnyKlub(k) && k.zawodnicy.length > 17);
@@ -114,7 +116,7 @@ export function postepLicytacji(s: StanGry): void {
       if (dzis - l.start < 2 || !r.szansa(0.45 + (dzis >= l.rozstrz - 1 ? 1 : 0))) continue;
       const presja = 0.85 + r.f() * 0.3 + 0.07 * (l.kl.length - 1);
       const w: WarunkiAI | null = l.gr && jestAmatorem(z) // amator gracza: decyzję o zgodzie podejmuje gracz — oferta to ekwiwalent / „porozumienie”
-        ? { kwota: z.wiek <= 23 ? ekwiwalentPZPN(z.wiek, k.poziom, s.ligi[k.poziom - 1]?.nazwa ?? "", ligaKlubuZawodnika(s, z)) || r.int(2, 10) * 100 : r.int(0, 10) * 100, typ: "kupno" }
+        ? { kwota: z.wiek <= 23 ? ekwiwalentKlubu(s, z, k) || r.int(2, 10) * 100 : r.int(0, 10) * 100, typ: "kupno" }
         : warunkiAI(s, z, sprz, k, r, presja);
       if (!w) continue; // amator: klub macierzysty nie chce nawet rozmawiać
       l.of.push({ k: kid, kw: w.kwota, ...(w.ods ? { ods: w.ods } : {}), ...(w.bonus ? { bon: w.bonus.kwota, bw: w.bonus.war } : {}), ...(w.raty ? { raty: w.raty } : {}), dz: dzis });
@@ -131,6 +133,9 @@ export function postepLicytacji(s: StanGry): void {
 
 function rozstrzygnij(s: StanGry, l: Licytacja, z: Zawodnik, sprz: Klub, r: Rng): void {
   l.faza = "koniec";
+  // B5: klub AI nie oddaje jednego z dwóch ostatnich bramkarzy — dwie licytacje tego samego dnia (Orlęta Kielce, ziarno 2120)
+  // zabierały mu obu bramkarzy naraz
+  if (chronionyBramkarzAI(s, sprz, z)) { l.wyn = "zostaje"; rozstrzygnijPlotki(s, l.id, false); return; }
   const ask = kwotaAI(s, z, sprz, sprz) * (z.umiej >= zakresUmiej(sprz.poziom)[1] - 3 && (z.kontraktDo ?? 0) > s.sezon + 1 ? 1.2 : 1);
   const akcept = l.of.filter((o) => { const k = s.kluby[o.k]; return k && !!oknoSzczebla(s, k.poziom) && !!oknoSzczebla(s, sprz.poziom) /* #78: rejestracja tylko w oknie obu szczebli */ && k.kasa >= o.kw / Math.max(1, o.raty ?? 1) && (jestAmatorem(z) || wartoscOferty(s, z, o) >= ask * 0.9); })
     .sort((a, b) => wartoscOferty(s, z, b) - wartoscOferty(s, z, a));

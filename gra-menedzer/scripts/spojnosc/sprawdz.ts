@@ -37,7 +37,7 @@ const arg = (n: string) => { const i = process.argv.indexOf(`--${n}`); return i 
 const NAPRAW = process.argv.includes("--napraw");
 const SZYBKO = process.argv.includes("--szybko");
 const BEZ_SWIATA = process.argv.includes("--bez-swiata");
-const WYJ = arg("wyj") ?? "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad/spojnosc";
+const WYJ = arg("wyj") ?? (process.env.DZ_SCRATCH ?? "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad") + "/spojnosc";
 const FILTR = arg("woj") ? bezOgonkow(arg("woj")!).toLowerCase() : null;
 const CENTRALNY = "szczebel centralny";
 const ROK_GRY = 2026;

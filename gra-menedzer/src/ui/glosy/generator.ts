@@ -148,19 +148,26 @@ export const podobienstwoGlosow = (a: ProfilGlosu, b: ProfilGlosu) => Math.exp(-
  *  jest deterministycznie rozsuwany (ziarno z klucza; kolejność nie ma znaczenia — przesuwa się osoba o większym DNA). */
 const REJESTR = new Map<string, ProfilGlosu>();
 export function rozsunGlos(p: ProfilGlosu): ProfilGlosu {
-  const ist = REJESTR.get(p.klucz + "|" + p.rola);
+  // sesja 7: tożsamość = DNA (+ rola, + własny głos) — ta sama osoba wołana pod różnym kluczem (id, „Imię Nazwisko”) to jeden głos,
+  // a nie „kolizja” z samą sobą (wcześniej porównanie po kluczu rozsuwało osobę względem niej samej)
+  const kl = `${p.dna}|${p.rola}|${p.f0.toFixed(3)}`; // f0 rozróżnia osobę z „własnym” głosem gracza
+  const ist = REJESTR.get(kl);
   if (ist) return ist;
   let q = p;
-  for (let proba = 0; proba < 6; proba++) {
+  for (let proba = 0; proba < 12; proba++) {
     let kolizja: ProfilGlosu | null = null;
-    for (const x of REJESTR.values()) if (x.klucz !== q.klucz && odlegloscGlosow(x, q) < 1) { kolizja = x; break; }
+    for (const x of REJESTR.values()) if (x.dna !== q.dna && odlegloscGlosow(x, q) < 1) { kolizja = x; break; }
     if (!kolizja) break;
-    const r = losDna(haszDna(`rozsun:${p.klucz}:${proba}`));
-    const k = kolizja.dna < q.dna ? 1 : -1;
-    q = { ...q, f0: q.f0 * Math.pow(2, (k * (1.3 + r()) * 1.2) / 12), formant: zakres(q.formant * (1 + k * 0.04 * (1 + r())), 0.86, 1.16), tempo: zakres(q.tempo * (1 - k * 0.05), 0.8, 1.25) };
+    // ziarno z DNA (nie z klucza): ta sama osoba rozsuwa się tak samo, jakkolwiek ją wołamy
+    const r = losDna(haszDna(`rozsun:${p.dna}:${proba}`));
+    // po kilku próbach kierunek losowy (przy ścianie zakresu stały kierunek wracał na tę samą kolizję) i ruch w rytmie / intonacji
+    const k = proba < 4 ? (kolizja.dna < q.dna ? 1 : -1) : (r() < 0.5 ? 1 : -1);
+    const d = proba < 4 ? 0 : 1;
+    q = { ...q, f0: q.f0 * Math.pow(2, (k * (1.3 + r()) * 1.2) / 12), formant: zakres(q.formant * (1 + k * 0.04 * (1 + r())), 0.86, 1.16), tempo: zakres(q.tempo * (1 - k * 0.05), 0.8, 1.25),
+      rytm: zakres(q.rytm + d * k * 0.25, 0.15, 0.9), intonacja: zakres(q.intonacja - d * k * 0.2, 0.65, 1.5) };
   }
   if (REJESTR.size > 4000) REJESTR.clear();
-  REJESTR.set(p.klucz + "|" + p.rola, q);
+  REJESTR.set(kl, q);
   return q;
 }
 
@@ -174,13 +181,28 @@ export interface Wypowiedz {
   dsp: ParametryDsp;
   wymowa: OpcjeWymowy;
 }
-export interface Emocje { emocje?: number; intonacja?: { ton?: number; tempo?: number }; /** 2.1.18: nagłośnienie spikera wg szczebla — pełne (głośniki stadionu), skromne (kilka głośników), megafon (klasa C) */ naglosnienie?: "pelne" | "skromne" | "megafon" }
+export interface Emocje { emocje?: number; intonacja?: { ton?: number; tempo?: number }; /** 2.1.18: nagłośnienie spikera wg szczebla — pełne (głośniki stadionu), skromne (kilka głośników), megafon (klasa C) */ naglosnienie?: "pelne" | "skromne" | "megafon" ; /** sesja 7: obiekt meczu (z dźwięku meczu) — spiker przez nagłośnienie tego stadionu / hali */ obiekt?: { rt60: number; odleglosc?: number; pojemnosc?: number; hala?: boolean; otwarte?: boolean } }
+
+/** Sesja 7: nagłośnienie spikera na konkretnym obiekcie. Opóźnienia z geometrii (prędkość dźwięku 343 m/s; MODEL rozmieszczenia):
+ *  — pełne (stadion): głośniki na wszystkich trybunach, słuchacz na trybunie słyszy też te naprzeciw (≈ 2 × odległość widza od środka)
+ *    i za bramkami (≈ 1,5 ×); nowoczesny system z opóźnieniami stref — słabe echo, maleje z dachem (mniejszy rozrzut);
+ *  — skromne: kilka głośników na słupach przy boisku, bez synchronizacji — wyraźne „podwójne” echo z dalszych słupów (≈ 40–100 m różnicy drogi);
+ *  — megafon: jedno źródło, bez echa; hala: głośniki pod dachem blisko widzów — opóźnienie robi już odpowiedź impulsowa hali;
+ *  plaża / plener bez trybun: brak odbić od trybuny naprzeciw. Zaokrąglone, żeby pamięć kwestii trafiała (ten sam obiekt → ten sam klucz). */
+export function paSpikera(n: "pelne" | "skromne" | "megafon", o: NonNullable<Emocje["obiekt"]>): NonNullable<ParametryDsp["pa"]> {
+  const r2 = (x: number) => Math.round(x * 100) / 100, od = Math.max(10, o.odleglosc ?? 30);
+  if (n === "megafon" || o.hala || (o.otwarte && !o.hala)) return { rodzaj: o.hala && n !== "megafon" ? "pelne" : n, echo: [] };
+  if (n === "skromne") return { rodzaj: n, echo: [{ t: r2((40 + od) / 343), g: 0.32 }, { t: r2((95 + od) / 343), g: 0.16 }] };
+  const duzy = (o.pojemnosc ?? 0) >= 15000;
+  return { rodzaj: n, echo: [{ t: r2((2 * od) / 343), g: duzy ? 0.1 : 0.16 }, { t: r2((1.5 * od) / 343), g: duzy ? 0.06 : 0.1 }].sort((a, b) => a.t - b.t) };
+}
 
 /** Profil osoby + rola + emocje → parametry syntezy i przetwarzania jednej wypowiedzi. */
 export function parametryWypowiedzi(p: ProfilGlosu, rola: RolaGlosu, e: Emocje = {}): Wypowiedz {
   const em = zakres(e.emocje ?? 0, -1, 1), ton = e.intonacja?.ton ?? 0, tmp = e.intonacja?.tempo ?? 0;
   let f0 = p.f0 * Math.pow(2, (ton * 6) / 12), tempo = p.tempo * (1 + tmp), intonacja = p.intonacja, ekspresja = p.ekspresja, rytm = p.rytm;
   let akustyka: ParametryDsp["akustyka"] = "zwykla", chor = 0, krzyk = 0, przeciaganie = 0, poziomDb = -19;
+  let pa: ParametryDsp["pa"];
   const pobudz = Math.max(0, em);
   switch (rola) {
     case "komentator": // dynamiczny: szybciej, szerzej melodycznie; przy golu krzyk i przeciągnięcie
@@ -191,6 +213,7 @@ export function parametryWypowiedzi(p: ProfilGlosu, rola: RolaGlosu, e: Emocje =
       // 2.1.18: megafon (klasa C) — istniejący filtr pasmowy 320–3400 Hz („telefon”), mocniej i bez pogłosu trybun; skromne głośniki — ciszej
       if (e.naglosnienie === "megafon") { akustyka = "telefon"; krzyk = Math.min(1, krzyk + 0.25); poziomDb = -15; }
       else if (e.naglosnienie === "skromne") poziomDb = -20;
+      if (e.obiekt) { akustyka = "stadion"; pa = paSpikera(e.naglosnienie ?? "pelne", e.obiekt); }
       break;
     case "dziennikarz": case "narrator": case "tlumacz": // neutralnie, czysto
       intonacja *= 0.95; akustyka = "studio"; break;
@@ -215,6 +238,7 @@ export function parametryWypowiedzi(p: ProfilGlosu, rola: RolaGlosu, e: Emocje =
     cialo: p.cialo, jasnosc: p.jasnosc + krzyk * 1.5, obecnosc: p.obecnosc,
     melodia: ak === "slaski" ? "slaska" : ak === "kresowy" ? "kresowa" : ak === "podhalanski" ? "podhalanska" : ak === "kaszubski" ? "kaszubska" : "brak",
     przeciaganie, akustyka, chor, krzyk: zakres(krzyk, 0, 1), ziarno: p.dna, poziomDb,
+    ...(pa ? { pa } : {}),
   };
   return { model: p.model, skale: [ekspresja, 1 / zakres(tempo, 0.6, 1.6), rytm], dsp, wymowa };
 }

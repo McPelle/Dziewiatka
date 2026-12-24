@@ -9,7 +9,7 @@ import { imieINazwisko } from "../../engine/odmiana";
 import { odm } from "../../engine/losuj";
 import {
   dataTxt, kalendarzOkien, odrzucPropozycje, przyjmijKontre, skorzystajZPierwokupu, stanKadryPrzepisy, stanOkna, stanRynkuTr, zasadyRynku,
-  LIMIT_FIFA_JEDEN_KLUB,
+  LIMIT_FIFA_JEDEN_KLUB, LIMIT_KRAJOWY_PARA,
 } from "../../engine/rynekTransferowy";
 import type { StanGry } from "../../engine/types";
 import { ZgloszenieKadry } from "../kadryLimity/ZgloszenieKadry";
@@ -41,7 +41,7 @@ export function PanelRynku({ s, odswiez }: { s: StanGry; odswiez: () => void }) 
   const okna = kalendarzOkien(s.sezon, poziom);
 
   const odznaka = okno.otwarte
-    ? okno.ostatniDzien ? "OSTATNI DZIEŃ OKNA" : `okno ${okno.nazwa ?? ""}${okno.dniDoKonca != null ? ` · ${odm(okno.dniDoKonca, "dzień", "dni", "dni")}` : ""}`
+    ? okno.ostatniDzien ? "OSTATNI DZIEŃ OKNA" : `okno ${okno.nazwa ?? ""}${okno.dniDoKonca != null ? ` · ${okno.biezace && !okno.ostatniTydzien ? `do ${dataTxt(okno.biezace.do)}: ` : ""}${odm(okno.dniDoKonca, "dzień", "dni", "dni")}` : ""}`
     : "okno zamknięte";
 
   return (
@@ -60,8 +60,8 @@ export function PanelRynku({ s, odswiez }: { s: StanGry; odswiez: () => void }) 
       {okna.length > 0 && <Text style={[TYP.mikro, { color: KOL.tekst3, marginTop: 2 }]}>Sezon {s.sezon}/{String((s.sezon + 1) % 100).padStart(2, "0")}: {okna.map((o) => `${o.nazwa} ${dataTxt(o.od)}–${dataTxt(o.do)}`).join(" · ")}</Text>}
 
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: ODST.xs, marginTop: ODST.s }}>
-        <Licznik etyk="Wypożyczeni do Ciebie" wart={kad.wyp.doMnie} max={kad.wyp.limit} ok={kad.wyp.doMnie < kad.wyp.limit} pod={`max ${LIMIT_FIFA_JEDEN_KLUB} z jednego klubu · do 21 lat poza limitem`} />
-        <Licznik etyk="Wypożyczeni od Ciebie" wart={kad.wyp.odeMnie} max={kad.wyp.limit} ok={kad.wyp.odeMnie < kad.wyp.limit} pod={kad.wyp.amDo + kad.wyp.amOd ? `amatorzy: ${kad.wyp.amDo} do / ${kad.wyp.amOd} od (limit 8)` : "wychowankowie poza limitem"} />
+        <Licznik etyk="Wypożyczeni do Ciebie" wart={kad.wyp.doMnie} max={kad.wyp.limit} ok={kad.wyp.doMnie < kad.wyp.limit} pod={`max ${LIMIT_KRAJOWY_PARA} z jednego klubu w Polsce (${LIMIT_FIFA_JEDEN_KLUB} z zagranicy) · do 21 lat poza limitem`} />
+        <Licznik etyk="Wypożyczeni od Ciebie" wart={kad.wyp.odeMnie} max={kad.wyp.limit} ok={kad.wyp.odeMnie < kad.wyp.limit} pod={kad.wyp.amDo + kad.wyp.amOd ? `amatorzy: ${kad.wyp.amDo} do / ${kad.wyp.amOd} od (bez limitu liczbowego)` : "do 21 lat poza limitem (za granicę: do 21 lat i wychowanek)"} />
         <Licznik etyk="Spoza UE w kadrze" wart={kad.spozaUE} ok pod={kad.limitSpozaUE >= 99 ? "na boisku bez limitu" : `na boisku jednocześnie najwyżej ${kad.limitSpozaUE}`} />
         <Licznik etyk="Młodzieżowcy" wart={kad.mlodziezowcy} max={kad.wymogMlodziezowca ? `wymóg ${kad.wymogMlodziezowca}` : "bez wymogu"} ok={kad.mlodziezowcy >= kad.wymogMlodziezowca} />
       </View>

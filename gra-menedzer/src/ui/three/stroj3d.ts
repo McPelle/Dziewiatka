@@ -15,7 +15,7 @@ import { dopasujKrojStroju } from "./krojStroju";
 import { przygotujKoszulke } from "./koszulkaHD";
 import { KOLNIERZ3D_GLSL, UNIFORMY_KOLNIERZA_GLSL, parametryKolnierza3d } from "./kolnierz3d";
 import { nalozTkanine } from "./zasoby/tkaniny";
-import { kolorRekawaProjektu, malujProjekt, malujRekawy, projektZOpcji, RZUT, wlaczRekawy, type ProjektStroju } from "./wzorStroju";
+import { kolorRekawaProjektu, malujProjekt, malujRekawy, projektZOpcji, RZUT, wlaczRekawy, urzadzenieMobilne, type ProjektStroju } from "./wzorStroju";
 import { kolorKontrastowy } from "../../engine/generatorUbioru/rekawiczki";
 export { kolnierzStroju, projektZOpcji } from "./wzorStroju";
 import { kluczSponsorow } from "../sponsorzyStroju";
@@ -234,8 +234,11 @@ async function renderuj(o: OpcjeStroju3D, renderer: THREE.WebGLRenderer): Promis
   // WebGL2 (three: texStorage2D) — pamięć tekstury ma stały rozmiar: inny rozmiar płótna niż przy poprzednim renderze = zwolnić
   // teksturę (nowa alokacja), inaczej nowy obraz wpada w stary prostokąt (ucięte plecy i spodenki)
   const rozm = (c: HTMLCanvasElement) => `${c.width}x${c.height}`, r0 = rozm(s.plotno), rR0 = rozm(s.plotnoR);
-  await malujProjekt(p, o.teksturaR ?? zrodlo4k() / 2, s.plotno, { rekawy: "osobno" }); if (rozm(s.plotno) !== r0) s.tex.dispose(); s.tex.needsUpdate = true;
-  await malujRekawy(p, o.rekawyR ?? zrodlo4k(0.5) / 2, s.plotnoR); if (rozm(s.plotnoR) !== rR0) s.texR.dispose(); s.texR.needsUpdate = true;
+  // 2.1.22 (zgłoszenie z iPhone'a Pro Max): miniatura ma najwyżej 1024×1536 px, a atlas 4096 + rękawy 4096×2048 to ~130 MB w GPU
+  // i ~95 MB w płótnach na jeden obrazek — Safari zamykało kartę. Na telefonie panel 1024 px (gęstość jak w obrazie wynikowym).
+  const bok = (r: number) => (urzadzenieMobilne() ? Math.min(r, 1024) : r), bokR = (r: number) => (urzadzenieMobilne() ? Math.min(r, o.widok ? 1024 : 512) : r);
+  await malujProjekt(p, bok(o.teksturaR ?? zrodlo4k() / 2), s.plotno, { rekawy: "osobno" }); if (rozm(s.plotno) !== r0) s.tex.dispose(); s.tex.needsUpdate = true;
+  await malujRekawy(p, bokR(o.rekawyR ?? zrodlo4k(0.5) / 2), s.plotnoR); if (rozm(s.plotnoR) !== rR0) s.texR.dispose(); s.texR.needsUpdate = true;
   // scena: nowe materiały dla tego kompletu (stare zwalniane)
   for (const ch of [...s.grupa.children]) { s.grupa.remove(ch); const m = (ch as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined; for (const mm of Array.isArray(m) ? m : [m]) mm?.dispose?.(); }
   const kosz = materialProjektu("koszulka", s.tex, p), spod = materialProjektu("spodenki", s.tex, p);

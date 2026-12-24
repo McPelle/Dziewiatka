@@ -11,7 +11,7 @@
 //   • zmiany z innych modułów (akcje, wydarzenia, media, sklep…) są „pochłaniane” — z malejącym zwrotem i tygodniowym
 //     limitem nasycenia, więc drobne gesty nie pompują zaufania do 100;
 //   • rozliczenie sezonu względem celu: niezrealizowany cel obniża zaufanie i zostaje w pamięci kibiców na jesień.
-import { BILET, CEL_PUCHARY, WIDZOWIE, silaKlubu, tabelaLigi } from "../swiat";
+import { BILET, CEL_PUCHARY, WIDZOWIE, silaKlubu, tabelaLigi, widzowiePoziomu } from "../swiat";
 import { jestDerby } from "../derby";
 import { dopKlubu, narzKlubu } from "../odmiana";
 import type { Klub, Liga, StanGry, Wynik, Zawodnik } from "../types";
@@ -190,7 +190,7 @@ export function przeliczRownowage(s: StanGry, st: StanZaufania, tabela: boolean)
   if (Math.abs(vw) >= 0.3) sk.push({ kat: "wychowankowie", v: r1(vw), t: `wychowankowie w składzie: ${Math.round(u * 100)}%` });
 
   // zarząd i klub
-  const skala = WIDZOWIE[idx(p, WIDZOWIE.length)] * BILET[idx(p, BILET.length)] * 10;
+  const skala = widzowiePoziomu(s, idx(p, WIDZOWIE.length) + 1) * BILET[idx(p, BILET.length)] * 10;
   if (k.kasa < 0) sk.push({ kat: "zarzad", v: k.kasa < -skala ? -7 : -4, t: k.kasa < -skala ? "klub głęboko pod kreską — kibice boją się o licencję" : "klub na minusie — niepokój o finanse" });
   const ob = k.obiekty ?? ({} as Klub["obiekty"]);
   const inw = (ob.strefaKibica ?? 0) + (ob.zadaszenie ?? 0) * 0.8 + (ob.toalety ?? 0) * 0.6 + (ob.gastronomia ?? 0) * 0.3;

@@ -1,4 +1,4 @@
-import { ligaKlubuZawodnika } from "./sezon";
+import { ekwiwalentKlubu } from "./sezon";
 import type { ZapisyUmowy } from "./kontrakty/zapisy";
 import { opisZapisow, ustawZapisy, zapisyOczekiwane } from "./kontrakty/zapisy";
 import { zlMies } from "./przepisyKadrowe/pensje"; // punkt 43 (#19): pensje w zł/mies.
@@ -13,7 +13,7 @@ import { narodowoscKraju } from "../data/narodowosci";
 // rejestracja w Extranecie PZPN → zawodnik w klubie. Dodatkowo: ekwiwalent za wyszkolenie (U-23), umowa wstępna
 // z zawodnikiem, któremu wygasa kontrakt (wolny transfer latem), wypożyczenia z opcją / obowiązkiem wykupu, obserwowani.
 import { los, losInt, szansa, wybierz, zl, odm } from "./losuj";
-import { cenaWywolawcza, ekwiwalentPZPN, latDoKonca, negocjujTransfer, oknoOtwarte, premiaPodpisu, wypozyczDoSiebie, zadaniePlacowe, type OfertaTransferu } from "./sezon";
+import { cenaWywolawcza, latDoKonca, negocjujTransfer, oknoOtwarte, premiaPodpisu, wypozyczDoSiebie, zadaniePlacowe, type OfertaTransferu } from "./sezon";
 import { koniecUmowy, przejscieDoKlubu } from "./swiat";
 import { zmienTypOstatniego } from "./rejestrTransferow";
 import { wiekMinimalny } from "./skauting";
@@ -29,6 +29,13 @@ import { WIEK_KONTRAKTU, walidujWarunki } from "./kontrakty/przepisy";
 import { klauzulaKwota } from "./rynekTransferowy/wycena";
 import { przytnijSkrzynke } from "./skrzynka";
 import { cenaKlubuAI, progKontryAI, progZawodnika, rundyKlubuAI, rundyZawodnika, szansaKonkurencji, zadaniaZawodnika } from "./trudnosc/haki";
+import { rozmowcaAgent } from "./generatorRozmow/osobowosc";
+// poprawka S6 w obszarze transferów (zgoda koordynatora 23.12): charakter agenta z DNA w negocjacjach — poziom trudności zostaje
+// bazą; ego agenta podnosi / obniża próg akceptacji o najwyżej 0,03, temperament skraca (wybuchowy) albo wydłuża (spokojny)
+// cierpliwość o 1 rundę (MODEL). Zawodnik bez agenta — sama baza.
+const osAgenta = (s: StanGry, z: Zawodnik) => (z.agent ? rozmowcaAgent(s, z).os : undefined);
+export const progAgenta = (s: StanGry, z: Zawodnik) => { const o = osAgenta(s, z); return progZawodnika(s) + (o ? (o.ego - 0.5) * 0.06 : 0); };
+export const rundyAgenta = (s: StanGry, z: Zawodnik) => { const o = osAgenta(s, z); return Math.max(1, rundyZawodnika(s) + (!o ? 0 : o.temperament > 0.7 ? -1 : o.temperament < 0.3 ? 1 : 0)); };
 import { premieUmowy } from "./aiKlubu/premieUmowy";
 
 export type EtapNeg = "klub" | "zawodnik" | "medyczne" | "rejestracja" | "zakonczona" | "zerwana";
@@ -238,9 +245,12 @@ export function ekwiwalentZaWyszkolenie(s: StanGry, z: Zawodnik): { kwota: numbe
   if (z.wiek > 23) return { kwota: 0 };
   const ostatni = [...(z.kariera ?? [])].reverse().find((w) => w.klub && w.klub !== s.kluby[s.mojKlub].nazwa);
   if (!ostatni) return { kwota: 0 };
-  const poz = s.kluby[s.mojKlub].poziom;
+  // V/88 art. 2 ust. 2 lit. d: bez ekwiwalentu, gdy zmiana następuje po upływie 12 miesięcy od wygaśnięcia kontraktu /
+  // deklaracji w klubie odstępującym (gra liczy sezonami: odejście ≥ 2 sezony temu = na pewno ponad 12 miesięcy)
+  const koniec = Math.max(...(z.kariera ?? []).map((w) => w.do ?? Infinity));
+  if (!z.klubId && Number.isFinite(koniec) && s.sezon - koniec >= 2) return { kwota: 0 };
   // R006: ten sam wzór co wszędzie (uchwała PZPN V/88: E = L × W × M; klasy A–C — M = 0)
-  const kwota = ekwiwalentPZPN(z.wiek, poz, s.ligi[poz - 1]?.nazwa ?? "", ligaKlubuZawodnika(s, z));
+  const kwota = ekwiwalentKlubu(s, z, s.kluby[s.mojKlub]);
   return kwota > 0 ? { kwota, klub: ostatni.klub } : { kwota: 0 };
 }
 
@@ -308,7 +318,7 @@ export function przetworzNegocjacje(s: StanGry) {
         rozmowaNeg(s, n, "🤝", "zawodnikAkceptuje", { ...faktyNeg(s, z, p), klub: s.kluby[s.mojKlub] }, false);
         n.dziennik.push(n.wstepna ? "📝 Umowa wstępna podpisana." : "🩺 Jutro badania medyczne.");
         if (n.wstepna) { z.przyszlyKlub = { klubId: s.mojKlub, warunki: p }; wiad(s, `✍️ Umowa wstępna: ${nazwa(s, z)} przejdzie do Was latem za darmo (koniec jego kontraktu).`); }
-      } else if (ocena >= progZawodnika(s) && n.rundyZaw < rundyZawodnika(s)) { // trudnosc: cierpliwość zawodnika/agenta (Średni: 0,85, 3 rundy)
+      } else if (ocena >= progAgenta(s, z) && n.rundyZaw < rundyAgenta(s, z)) { // trudnosc: cierpliwość zawodnika/agenta (Średni: 0,85, 3 rundy)
         w.pensja = Math.round(((w.pensja + p.pensja) / 2) / 10) * 10; n.odpowiedz = dzis + 1e9;
         rozmowaNeg(s, n, "↩", "zawodnikKontra", { ...faktyNeg(s, z, w), klub: s.kluby[s.mojKlub], runda: n.rundyZaw, rundyMax: 3 });
       } else {

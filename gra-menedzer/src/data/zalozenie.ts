@@ -2345,6 +2345,27 @@ export const ZALOZENIE_KLUBOW: Record<string, number> = {
   "Sokół Zbrosławice": 2014, // http://www.90minut.pl/skarb.php?id_klub=18187&id_sezon=109
   "Tęcza Zendek": 1973, // http://www.90minut.pl/skarb.php?id_klub=3737&id_sezon=109
   "UKS Warszowice": 2010, // http://www.90minut.pl/skarb.php?id_klub=19980&id_sezon=109
+  "Prokocim Kraków": 1921, /* sesja 7, 24.12: https://kskolejarzprokocim.pl/o-klubie-kolejarz-prokocim/ (klub — „początki sięgają już 1921 roku”) */
+  "Skawinka Skawina": 1922, /* sesja 7, 24.12: https://skawinka.pl/ (klub — „W 1922 roku klub zostaje oficjalnie zarejestrowany”) */
+  "Tempo Nienaszów": 1968, /* sesja 7, 24.12 (decyzja: gmina wygrywa z wartością generatora): https://nowyzmigrod.eu/archiwum/index.php/pl/kluby-sportowe/576-ludowy-klub-sportowy-tempo-nienaszow (Gmina Nowy Żmigród — drużyna „powstała w roku 1968”, reaktywacja 1978); było 1955 */
+  "Nadwiślan Kraków": 1923, /* sesja 7, 24.12: http://www.krakow.pl/aktualnosci/225957,202,komunikat,jubileusz_95-lecia_klubu_sportowego_nadwislan_.html (UM Kraków) */
+  "Bieżanowianka Kraków": 1925, /* sesja 7, 24.12: https://zis.krakow.pl/-klub-sportowy-biezanowianka?parent=baza-klubow-sportowych (ZIS Kraków — „1925-rozpoczęcie działalności klubu”) */
+  "Dragoons Kraków": 2018, /* sesja 7, 24.12: https://zis.krakow.pl/klub-sportowy-dragoons?parent=baza-klubow-sportowych (ZIS Kraków — „klub powstał w 2018 roku”) */
+  "Zwierzyniecki KS Kraków": 1921, /* sesja 7, 24.12: https://krakow.pl/getHtml?dok_id=251965 (UM Kraków) */
+  "Wieliczanka Wieliczka": 1927, /* sesja 7, 24.12: https://www.wieliczka.eu/pl/201201/0/index.html (Miasto i Gmina Wieliczka) */
+  "Nadwiślanka Nowe Brzesko": 1921, /* sesja 7, 24.12: https://nowe-brzesko.pl/jubileusz-105-lecia-lks-nadwislanka-nowe-brzesko/ (Gmina Nowe Brzesko) */
+  "Zaskawianka Zaskawie (Wadowice)": 1981, /* sesja 7, 24.12: http://zaskawianka.pl/historia (klub — „przyjmuje się, że rok założenia klubu to 1981”) */
+  "KS Przybyszówka": 1947, /* sesja 7, 24.12: https://podkarpackizpn.pl/majowka-wylonila-pierwszych-beniaminkow-przybyszowka-i-glowaczowa-pewne-awansu-kto-kolejny/ (Podkarpacki ZPN — „Klub powstał w 1947 roku”) */
+  "DAP Dębica": 2010, /* sesja 7, 24.12: https://podkarpackizpn.pl/szkolki-i-akademie-z-gwiazdka-w-dap-debica-kazdemu-chcemy-stworzyc-miejsce/ (Podkarpacki ZPN — „w 2010 roku założył DAP w Dębicy”) */
+  // sesja 7, partia B (24.12): braki danych klubów — mazowieckie, łódzkie, wielkopolskie, kujawsko-pomorskie, pomorskie, opolskie (tylko źródła oficjalne)
+  "Ożarowianka Ożarów Mazowiecki": 1924, /* sesja 7, 24.12: https://ozarowianka.pl/klub/historia/ (klub: „Za początek klubu przyjmujemy rok 1924”) */
+  "Escola Varsovia": 2012, /* sesja 7, 24.12: https://escolavarsovia.pl/ (klub: „założona w 2012 roku”) */
+  "Zryw Sobolew": 1946, /* sesja 7, 24.12: https://zrywsobolew.pl/ (klub: „Datę założenia klubu przyjęto na lipiec 1946”) */
+  "KKS Koluszki": 1925, /* sesja 7, 24.12: https://kkskoluszki.pl/ (klub: „Klub piłkarski od 1925 roku”) */
+  "KAS Konstantynów Łódzki": 2014, /* sesja 7, 24.12: https://kaskonstantynow.pl/historia/ (klub: „powstała w 2014 roku”) */
+  "PSV Łódź": 2018, /* sesja 7, 24.12: https://psvlodz.pl/o-klubie (klub: „W sierpniu 2018 roku … klub PSV Łódź został założony”; poprzednik — stowarzyszenie „Viking”, 2017) */
+  "UMKS Korab Łask": 2017, /* sesja 7, 24.12: https://korab-lask.pl/klub/ (klub: „Klub powstał w 2017 roku”) */
+  "Jutrzenka Bychlew": 1946, /* sesja 7, 24.12: https://jutrzenkabychlew.pl/o-klubie/ (klub: „bogatą historią sięgającą 1946 roku”) */
 };
 
 /** Rok założenia klubu (jeśli znany). */

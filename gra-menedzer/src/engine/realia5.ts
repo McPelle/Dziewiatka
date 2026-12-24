@@ -10,13 +10,13 @@ import { RELACJE_KIBICOW } from "../data/relacjeKibicow";
 import { typLigi } from "./regulyZpn";
 import { IMIONA } from "../data/nazwy";
 import type { StanGry, Zawodnik } from "./types";
-import { dateKolejki, kalendarzSzczebla } from "./kalendarz";
+import { dateKolejki, kalendarzSzczebla, polowaLigi, kolejekJesieni } from "./kalendarz";
 
 import { WOJ_GEN } from "../data/wojewodztwaGen";
 import { czKlubu } from "./audyt2026/rodzaj";
 import { dotacjaInwestycyjna, ksieguj } from "./ksiegaFinansow/ksiega";
 import { dopLigi as dopLigiTekst } from "./generatorAwansowSpadkow/tekst";
-type Pamiec = { dlugTyg?: number; solid?: number; ubezp?: number; godziny?: number; minPlaca?: number };
+type Pamiec = { dlugTyg?: number; solid?: number /* stary zapis (#9/#10) */; ubezp?: number; godziny?: number; minPlaca?: number };
 const pam = (s: StanGry): Pamiec => ((s as unknown as { _lista2?: Pamiec })._lista2 ??= {});
 
 /** Minimalne wynagrodzenie za pracę w 2026 r. (brutto/mies.) — dolna granica umowy zawodowej. */
@@ -27,7 +27,7 @@ const typMojej = (s: StanGry) => { const l = s.ligi.find((x) => x.kluby.includes
 export function tydzienListy2(s: StanGry, r: number, n: number): string[] {
   const out: string[] = [];
   const k = s.kluby[s.mojKlub]; if (!k) return out;
-  const p = pam(s); const z = zpnGracza(s); const pol = Math.ceil(n / 2);
+  const p = pam(s); const z = zpnGracza(s); const pol = polowaLigi(s, undefined, n);
   const kadra: Zawodnik[] = k.zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean);
   const typ = typMojej(s);
 
@@ -74,20 +74,10 @@ export function tydzienListy2(s: StanGry, r: number, n: number): string[] {
     if (zaw) { const kw = zaw * (k.poziom === 1 ? 2400 : k.poziom === 2 ? 1500 : 900); k.kasa -= kw; out.push(`🛡 Polisa od następstw kontuzji dla ${zaw} zawodników z umowami zawodowymi (wymóg licencyjny): ${zl(kw)} za sezon.`); }
   }
 
-  // #9/#10 Mechanizm solidarnościowy i ekwiwalent za wyszkolenie FIFA: wychowanek przechodzi za granicą — wpływa część kwoty.
-  if (k.poziom >= 3 && p.solid !== s.sezon && r > 3 && szansa(0.006 + k.renoma * 0.01)) {
-    p.solid = s.sezon;
-    const kraj = wybierz(["Niemiec", "Holandii", "Belgii", "Austrii", "Czech", "Danii", "Szwecji", "Szwajcarii"]);
-    // R009: wkład solidarnościowy FIFA (RSTP, zał. 5): 5% kwoty transferu międzynarodowego dzielone na kluby szkolące —
-    // 0,25% za każdy sezon między 12. a 15. urodzinami i 0,5% za każdy sezon między 16. a 23. urodzinami.
-    const odW = losInt(12, 16), doW = Math.min(23, odW + losInt(1, 5)); // sezony w waszej akademii (wiek)
-    let proc = 0; for (let w = odW; w < doW; w++) proc += w <= 15 ? 0.25 : 0.5;
-    const oplata = Math.round(los(300_000, 6_000_000) / 10_000) * 10_000; // kwota transferu za granicą (euro przeliczone na zł)
-    const kwota = Math.round(oplata * proc / 100 / 100) * 100;
-    const kto = `${wybierz(IMIONA)} ${wybierz(["Nowak", "Kowalczyk", "Wiśniewski", "Mazur", "Krawczyk", "Zając", "Pawlak", "Sikora"])}`;
-    k.kasa += kwota; ksieguj(s, k.id, kwota, "transfery"); // wpływ transferowy (księga finansów)
-    out.push(`🌍 ${kto}, który trenował w waszej akademii od ${odW}. do ${doW}. roku życia, przeszedł między klubami z ${kraj} za ${zl(oplata)}. Wkład solidarnościowy FIFA: ${odm(doW - odW, "sezon", "sezony", "sezonów")} szkolenia = ${proc.toLocaleString("pl")}% kwoty (0,25% za sezon w wieku 12–15, 0,5% w wieku 16–23) — na konto wpływa ${zl(kwota)}.`);
-  }
+  // #9/#10 Mechanizm solidarnościowy FIFA (RSTP zał. 5) — 2.1.21: już nie losowy „wychowanek” z kwotą 0,3–6 mln zł tylko
+  // dla klubu gracza (pieniądze spoza świata gry, których kluby AI nie dostawały), lecz dalsze transfery za granicą
+  // zawodników, którzy naprawdę wyjechali ze świata gry, dla każdego klubu, który ich szkolił (generatorRynku/zagranica.ts:
+  // dalszeTransferyZagranica). Ekwiwalent za wyszkolenie przy krajowych transferach — sezon.ts / kontrakty.
 
   // #29 Dwie ostatnie kolejki rozgrywane w tym samym dniu i o tej samej godzinie (uczciwość rywalizacji).
   if (r === n - 3) out.push(`🕓 ${z.skrot}: ostatnie dwie kolejki ${typ === "OKR" || typ === "A" || typ === "B" || typ === "C" ? "w grupie" : "w lidze"} zostaną rozegrane jednego dnia, o tej samej godzinie we wszystkich meczach.`);
@@ -116,7 +106,7 @@ const FIRMY_NAMING = ["Arena", "Park", "Stadion Miejski"];
 export function tydzienListy2b(s: StanGry, r: number, n: number): string[] {
   const out: string[] = [];
   const k = s.kluby[s.mojKlub]; if (!k) return out;
-  const p = pam2(s); const z = zpnGracza(s); const pol = Math.ceil(n / 2);
+  const p = pam2(s); const z = zpnGracza(s); const pol = polowaLigi(s, undefined, n);
   const kadra: Zawodnik[] = k.zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean);
   const liga = s.ligi.find((l) => l.kluby.includes(k.id));
   const wynik = liga?.wyniki[r]?.find((w) => w.dom === k.id || w.gosc === k.id);
@@ -172,7 +162,7 @@ const DUZE_KLUBY = ["Lech Poznań", "Legia Warszawa", "Raków Częstochowa", "Ja
 export function tydzienListy2c(s: StanGry, r: number, n: number): string[] {
   const out: string[] = [];
   const k = s.kluby[s.mojKlub]; if (!k) return out;
-  const p = pam3(s); const z = zpnGracza(s); const pol = Math.ceil(n / 2);
+  const p = pam3(s); const z = zpnGracza(s); const pol = polowaLigi(s, undefined, n);
   const kadra: Zawodnik[] = k.zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean);
   const liga = s.ligi.find((l) => l.kluby.includes(k.id));
   const wynik = liga?.wyniki[r]?.find((w) => w.dom === k.id || w.gosc === k.id);
@@ -224,7 +214,7 @@ const pam4 = (s: StanGry): Pamiec4 => ((s as unknown as { _lista2d?: Pamiec4 }).
 export function tydzienListy2d(s: StanGry, r: number, n: number): string[] {
   const out: string[] = [];
   const k = s.kluby[s.mojKlub]; if (!k) return out;
-  const p = pam4(s); const pol = Math.ceil(n / 2);
+  const p = pam4(s); const pol = polowaLigi(s, undefined, n);
   const kadra: Zawodnik[] = k.zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean);
   const typ = typMojej(s); const amator = k.poziom >= 6;
 
@@ -277,7 +267,7 @@ function tasujDwa<T>(l: T[]): [T, T] { const a = Math.floor(Math.random() * l.le
 /** #148/#179 Nieobecności zawodowe przed kolejką: dyżury policjantów i strażaków, sesja studentów AZS. */
 export function nieobecnosciListy2(s: StanGry, n: number): void {
   const k = s.kluby[s.mojKlub]; if (!k || k.poziom < 6) return;
-  const r = s.kolejka; const pol = Math.ceil(n / 2);
+  const r = s.kolejka; const pol = polowaLigi(s, undefined, n);
   const wolni = k.zawodnicy.map((id) => s.zawodnicy[id]).filter((x) => x && !s.niedostepni[x.id] && x.wiek >= 22);
   if (wolni.length > 14 && szansa(0.05)) s.niedostepni[wybierz(wolni).id] = wybierz(["dyżur w komendzie policji", "służba w straży pożarnej (dyżur 24 h)", "zmiana w szpitalu — ratownik medyczny"]);
   if (/^AZS\b/.test(k.nazwa) && (r === pol + 1 || r === n - 2)) { const st = k.zawodnicy.map((id) => s.zawodnicy[id]).filter((x) => x && x.wiek <= 25 && !s.niedostepni[x.id]); for (const x of st.slice(0, 2)) s.niedostepni[x.id] = "sesja egzaminacyjna na uczelni"; }
@@ -290,7 +280,7 @@ const pam5 = (s: StanGry): Pamiec5 => ((s as unknown as { _lista2e?: Pamiec5 }).
 export function tydzienListy2e(s: StanGry, r: number, n: number): string[] {
   const out: string[] = [];
   const k = s.kluby[s.mojKlub]; if (!k) return out;
-  const p = pam5(s); const z = zpnGracza(s); const pol = Math.ceil(n / 2);
+  const p = pam5(s); const z = zpnGracza(s); const pol = polowaLigi(s, undefined, n);
   const kadra: Zawodnik[] = k.zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean);
   const liga = s.ligi.find((l) => l.kluby.includes(k.id));
   const wynik = liga?.wyniki[r]?.find((w) => w.dom === k.id || w.gosc === k.id);
@@ -342,7 +332,7 @@ const GWIAZDKI = ["brązowa", "srebrna", "złota", "platynowa"];
 export function tydzienListy2f(s: StanGry, r: number, n: number): string[] {
   const out: string[] = [];
   const k = s.kluby[s.mojKlub]; if (!k) return out;
-  const p = pam6(s); const z = zpnGracza(s); const pol = Math.ceil(n / 2);
+  const p = pam6(s); const z = zpnGracza(s); const pol = polowaLigi(s, undefined, n);
   const kadra: Zawodnik[] = k.zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean);
   const lic = s.trenerLicencja;
 
@@ -384,8 +374,8 @@ const pam7 = (s: StanGry): Pamiec7 => ((s as unknown as { _lista2g?: Pamiec7 }).
 /** #191/R044 Okna FIFA: czy PRZED kolejką `r` (0-based) wypada przerwa reprezentacyjna — wg dat terminarza Ekstraklasy
  *  (kalendarz FIFA 2026–2030: wrzesień/październik, listopad, marzec). Zwraca nazwę okna albo null. */
 export function oknoFifa(r: number, n: number, sezon = 2026): string | null {
-  if (r <= 0 || r >= n || r === Math.ceil(n / 2)) return null;
   const kal = kalendarzSzczebla("Ekstraklasa", 1);
+  if (r <= 0 || r >= n || r === kolejekJesieni(sezon, n, kal)) return null;
   const a = dateKolejki(sezon, n, r - 1, kal), b = dateKolejki(sezon, n, r, kal);
   if (b.getTime() - a.getTime() <= 8 * 86400000) return null;
   const m = b.getMonth();
@@ -395,7 +385,7 @@ export function oknoFifa(r: number, n: number, sezon = 2026): string | null {
 export function tydzienListy2g(s: StanGry, r: number, n: number): string[] {
   const out: string[] = [];
   const k = s.kluby[s.mojKlub]; if (!k) return out;
-  const p = pam7(s); const pol = Math.ceil(n / 2);
+  const p = pam7(s); const pol = polowaLigi(s, undefined, n);
   const liga = s.ligi.find((l) => l.kluby.includes(k.id)); if (!liga) return out;
   if (p.sezonStart !== s.sezon) { p.sezonStart = s.sezon; p.kasaStart = k.kasa; }
   const tab = tabelaLigi(s, liga); const poz = tab.findIndex((w) => w.klubId === k.id) + 1; const w = tab[poz - 1];
@@ -444,7 +434,7 @@ const pam8 = (s: StanGry): Pamiec8 => ((s as unknown as { _lista2h?: Pamiec8 }).
 export function tydzienListy2h(s: StanGry, r: number, n: number): string[] {
   const out: string[] = [];
   const k = s.kluby[s.mojKlub]; if (!k) return out;
-  const p = pam8(s); const pol = Math.ceil(n / 2);
+  const p = pam8(s); const pol = polowaLigi(s, undefined, n);
   const liga = s.ligi.find((l) => l.kluby.includes(k.id));
   const wynik = liga?.wyniki[r]?.find((w) => w.dom === k.id || w.gosc === k.id);
   const uSiebie = !!wynik && wynik.dom === k.id;
@@ -502,7 +492,7 @@ export function przedKolejkaListy2(s: StanGry): void {
 export function tydzienListy2i(s: StanGry, r: number, n: number): string[] {
   const out: string[] = [];
   const k = s.kluby[s.mojKlub]; if (!k) return out;
-  const p = pam9(s); const z = zpnGracza(s); const pol = Math.ceil(n / 2);
+  const p = pam9(s); const z = zpnGracza(s); const pol = polowaLigi(s, undefined, n);
   const liga = s.ligi.find((l) => l.kluby.includes(k.id)); if (!liga) return out;
   const wynik = liga.wyniki[r]?.find((w) => w.dom === k.id || w.gosc === k.id);
   const uSiebie = !!wynik && wynik.dom === k.id;
@@ -547,7 +537,7 @@ const pam10 = (s: StanGry): Pamiec10 => ((s as unknown as { _lista2j?: Pamiec10 
 export function tydzienListy2j(s: StanGry, r: number, n: number): string[] {
   const out: string[] = [];
   const k = s.kluby[s.mojKlub]; if (!k) return out;
-  const p = pam10(s); const pol = Math.ceil(n / 2);
+  const p = pam10(s); const pol = polowaLigi(s, undefined, n);
   const kadra: Zawodnik[] = k.zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean);
   const ost = s.historia?.[s.historia.length - 1];
   if (r === 0 && p.poSez !== s.sezon && ost && ost.sezon === s.sezon - 1) {
@@ -583,7 +573,7 @@ export function przedKolejkaListy2b(s: StanGry): void {
 export function tydzienListy2k(s: StanGry, r: number, n: number): string[] {
   const out: string[] = [];
   const k = s.kluby[s.mojKlub]; if (!k) return out;
-  const p = pam11(s); const z = zpnGracza(s); const pol = Math.ceil(n / 2);
+  const p = pam11(s); const z = zpnGracza(s); const pol = polowaLigi(s, undefined, n);
   const kadra: Zawodnik[] = k.zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean);
   const liga = s.ligi.find((l) => l.kluby.includes(k.id));
   const wynik = liga?.wyniki[r]?.find((w) => w.dom === k.id || w.gosc === k.id);
@@ -634,7 +624,7 @@ const ZAGR_KLUBY = ["klub z czeskiej Fortuna Ligi", "klub ze słowackiej Niké L
 export function tydzienListy2m(s: StanGry, r: number, n: number): string[] {
   const out: string[] = [];
   const k = s.kluby[s.mojKlub]; if (!k) return out;
-  const p = pam12(s); const pol = Math.ceil(n / 2);
+  const p = pam12(s); const pol = polowaLigi(s, undefined, n);
   // #174 Zainteresowanie z zagranicy: trener z licencją UEFA Pro i sukcesami na szczeblu centralnym.
   const dorobek = (s.trenerKariera ?? []).reduce((a, w) => a + w.tytuly + w.awanse, 0);
   if (r === n - 2 && k.poziom <= 2 && s.trenerLicencja === "PRO" && dorobek >= 2 && p.zagr !== s.sezon && szansa(0.3)) {
@@ -681,7 +671,7 @@ const pam14 = (s: StanGry): Pamiec14 => ((s as unknown as { _lista2o?: Pamiec14 
 export function tydzienListy2o(s: StanGry, r: number, n: number): string[] {
   const out: string[] = [];
   const k = s.kluby[s.mojKlub]; if (!k) return out;
-  const p = pam14(s); const z = zpnGracza(s); const pol = Math.ceil(n / 2);
+  const p = pam14(s); const z = zpnGracza(s); const pol = polowaLigi(s, undefined, n);
   const liga = s.ligi.find((l) => l.kluby.includes(k.id));
   const wynik = liga?.wyniki[r]?.find((w) => w.dom === k.id || w.gosc === k.id);
   const uSiebie = !!wynik && wynik.dom === k.id;
@@ -725,7 +715,7 @@ export function tydzienListy2o(s: StanGry, r: number, n: number): string[] {
 export function nieobecnosciListy2o(s: StanGry, n: number): string[] {
   const out: string[] = [];
   const k = s.kluby[s.mojKlub]; if (!k) return out;
-  const p = pam14(s); const r = s.kolejka; const pol = Math.ceil(n / 2);
+  const p = pam14(s); const r = s.kolejka; const pol = polowaLigi(s, undefined, n);
   const zdrowi = k.zawodnicy.map((id) => s.zawodnicy[id]).filter((x) => x && !s.niedostepni[x.id] && x.kontuzja === 0);
   if ((r === pol || r === pol + 1 || r === pol + 2) && p.grypa !== s.sezon && zdrowi.length > 16 && szansa(0.3)) {
     p.grypa = s.sezon; const ile = losInt(2, 4);
@@ -781,7 +771,7 @@ const UZDROWISKA = ["Ciechocinek", "Inowrocław", "Kołobrzeg", "Połczyn-Zdrój
 export function tydzienListy2q(s: StanGry, r: number, n: number): string[] {
   const out: string[] = [];
   const k = s.kluby[s.mojKlub]; if (!k) return out;
-  const p = pam16(s); const z = zpnGracza(s); const pol = Math.ceil(n / 2);
+  const p = pam16(s); const z = zpnGracza(s); const pol = polowaLigi(s, undefined, n);
   const liga = s.ligi.find((l) => l.kluby.includes(k.id));
   const wynik = liga?.wyniki[r]?.find((w) => w.dom === k.id || w.gosc === k.id);
   const uSiebie = !!wynik && wynik.dom === k.id;
@@ -839,7 +829,7 @@ export function tydzienListy2r(s: StanGry, r: number, n: number): string[] {
     k.kasa += kw;
     out.push(`💚 Urząd skarbowy przelał środki z 1,5% podatku przekazanego przez kibiców i mieszkańców w zeznaniach PIT — ${zl(kw)} dla klubu (status organizacji pożytku publicznego).`);
   }
-  if (r === Math.ceil(n / 2) + 2 && p.spraw !== s.sezon) {
+  if (r === polowaLigi(s, undefined, n) + 2 && p.spraw !== s.sezon) {
     p.spraw = s.sezon;
     out.push(`📑 Klub jako OPP musi do 15 lipca opublikować roczne sprawozdanie merytoryczne i finansowe — zarząd przygotowuje dokumenty, żeby nie stracić prawa do 1,5% podatku. Warto przypomnieć kibicom o numerze KRS klubu przy rozliczeniu PIT.`);
   }
@@ -854,7 +844,7 @@ const BOISKA = ["wąskie boisko (ok. 60 m szerokości) — mało miejsca na skrz
 export function tydzienListy2s(s: StanGry, r: number, n: number): string[] {
   const out: string[] = [];
   const k = s.kluby[s.mojKlub]; if (!k) return out;
-  const p = pam18(s); const pol = Math.ceil(n / 2);
+  const p = pam18(s); const pol = polowaLigi(s, undefined, n);
   // #121 Inwestor z zagranicy kupuje udziały w spółce — wymaga ujawnienia struktury właścicielskiej w procesie licencyjnym PZPN
   if ((k.wlasciciel === "spolka" || k.wlasciciel === "inwestor") && k.poziom <= 3 && r === pol && p.inw !== s.sezon && szansa(0.08)) {
     p.inw = s.sezon; const kw = Math.round(k.poziom === 1 ? losInt(8, 20) * 1e6 : k.poziom === 2 ? losInt(2, 6) * 1e6 : losInt(4, 12) * 1e5);

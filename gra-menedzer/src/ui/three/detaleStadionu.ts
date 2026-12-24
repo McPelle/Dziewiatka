@@ -10,6 +10,7 @@ import { KIBICE_ATLAS, KIBICE_KOL, KIBICE_MASKA, KIBICE_N, KIBICE_WIER } from ".
 import { U_UBIOR, ubiorKibica } from "./zasoby/ubiorKibicow";
 import { DL, SZ, frontBoku, pelnyBok } from "./trybuny3d";
 import type { BokTrybuny, KsztaltStadionu } from "../../data/ksztaltyStadionow";
+import { nazwaWyswietlana } from "../../data/aliasyNazwKlubow";
 
 export interface KontekstDetali {
   nazwa: string; skrot: string; poziom: number; poj: number; kol1: string; kol2: string; ks: KsztaltStadionu;
@@ -87,7 +88,8 @@ function texSiatki(): THREE.CanvasTexture {
 
 /** Tekstura tablicy wyników: LED (nazwy, wynik, minuta) albo ręczna (białe blaszane cyfry na zielonym/czarnym tle). */
 function rysujTablice(c: HTMLCanvasElement, led: boolean, dom: string, gosc: string, gd: number, gg: number, min: number, tlo: string, karne?: string, o?: OprawaTablicy) {
-  const x = c.getContext("2d")!, W = c.width, H = c.height;
+  // sesja 7 (4K): płótno 1024×512, rysunek w układzie 256×128 przeskalowany (ostre napisy i cyfry z bliska)
+  const x = c.getContext("2d")!, W = 256, H = 128; x.setTransform(c.width / W, 0, 0, c.height / H, 0, 0);
   x.fillStyle = led ? "#050505" : tlo; x.fillRect(0, 0, W, H);
   x.textAlign = "center"; x.textBaseline = "middle";
   if (led && o) { // oprawa rozgrywek: pasek z nazwą u góry, skróty w akcencie, wynik na polach wynikTlo, zegar ze stanu belki
@@ -104,7 +106,7 @@ function rysujTablice(c: HTMLCanvasElement, led: boolean, dom: string, gosc: str
     x.fillStyle = "#ff3a2a"; x.font = "bold 26px Arial"; x.fillText(karne ? `KARNE ${karne}` : `${Math.min(120, Math.max(0, Math.floor(min)))}'`, W * 0.5, H * 0.9);
     x.fillStyle = "rgba(0,0,0,0.45)"; for (let i = 0; i < W; i += 4) x.fillRect(i, 0, 1, H); for (let j = 0; j < H; j += 4) x.fillRect(0, j, W, 1); // siatka diod
   } else {
-    x.fillStyle = "#f2f2f2"; x.font = "bold 30px Arial"; x.fillText("GOSPODARZE", W * 0.26, H * 0.2); x.fillText("GOŚCIE", W * 0.74, H * 0.2);
+    x.fillStyle = "#f2f2f2"; x.font = "bold 22px Arial"; x.fillText("GOSPODARZE", W * 0.26, H * 0.2, W * 0.46); x.fillText("GOŚCIE", W * 0.74, H * 0.2, W * 0.46); // sesja 7: bez nachodzenia napisów
     for (const [v, cx] of [[gd, 0.26], [gg, 0.74]] as [number, number][]) { // blaszane tabliczki z cyframi
       x.fillStyle = "#f4f4ee"; x.fillRect(W * cx - 46, H * 0.36, 92, H * 0.56); x.fillStyle = "#151515"; x.font = "bold 96px Arial"; x.fillText(String(v), W * cx, H * 0.66);
     }
@@ -197,9 +199,9 @@ export function dodajDetale(grupa: THREE.Group, k: KontekstDetali): Detale {
   const led0 = p <= 4 || (p <= 6 && r() < 0.25), ma0 = !(p >= 8 && r() < 0.55); // losy z DNA obiektu jak dotąd (ten sam ciąg dalszych detali)
   const led = k.rodzajTablicy ? k.rodzajTablicy === "telebim" || k.rodzajTablicy === "elektroniczna" : led0;
   const maTablice = k.rodzajTablicy ? k.rodzajTablicy !== "brak" : ma0;
-  const cv = document.createElement("canvas"); cv.width = 256; cv.height = 128;
+  const cv = document.createElement("canvas"); cv.width = 1024; cv.height = 512;
   const tloR = r() < 0.6 ? "#1d3d1d" : "#151515";
-  const texT = new THREE.CanvasTexture(cv); texT.colorSpace = THREE.SRGBColorSpace;
+  const texT = new THREE.CanvasTexture(cv); texT.colorSpace = THREE.SRGBColorSpace; texT.anisotropy = 4;
   let ostatni = "";
   const tablica = (dom: string, gosc: string, gd: number, gg: number, min: number, karne?: string, o?: OprawaTablicy) => {
     const kl = `${dom}|${gosc}|${gd}|${gg}|${led ? Math.floor(min) : 0}|${karne ?? ""}|${led && o ? `${o.napis}|${o.zegar}|${o.tlo}` : ""}`; if (kl === ostatni || !maTablice) return; ostatni = kl;
@@ -225,7 +227,7 @@ export function dodajDetale(grupa: THREE.Group, k: KontekstDetali): Detale {
   if (tS && (tS.p ?? 1) === 1 && (k.strony.S ?? 0) > 6 && p <= 6 && r() < 0.7) {
     const front = frontBoku("S", bieznia), y0 = tS.stara ? 0.6 : k.y0, R1 = tS.stara ? 0.34 : 0.4, GL = 0.8;
     const n1 = Math.round(((k.strony.S ?? 0) - 0.4) / GL), L = (bieznia ? 84.39 : pelnyBok("S")) * Math.max(0.1, Math.min(1, tS.d ?? 1));
-    const tekst = (k.skrot.length >= 3 ? k.skrot : k.nazwa.split(" ")[0]).toUpperCase().slice(0, 8);
+    const tekst = (k.skrot.length >= 3 ? k.skrot : nazwaWyswietlana(k.nazwa).split(" ")[0]).toUpperCase().slice(0, 8); // napis z krzesełek: nazwa wyświetlana (DNA stadionu po kluczu)
     const w = Math.min(L * 0.8, tekst.length * Math.min(11, n1 * 0.8 * 1.25)), n = Math.min(n1 - 1, 22);
     if (n >= 6 && w > 8) {
       const c = document.createElement("canvas"); c.width = 512; c.height = 128; const x = c.getContext("2d")!;

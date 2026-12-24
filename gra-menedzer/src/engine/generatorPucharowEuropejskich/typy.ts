@@ -100,6 +100,7 @@ export interface SezonUefa {
   przelozeniaOgl?: string[];           // przełożenia ogłoszone w wiadomościach
   strzelcy?: Partial<Record<Rozg, Record<string, number>>>; // „klucz klubu|zawodnik” → gole od fazy ligowej (klasyfikacja strzelców UEFA)
   zapowiedzi?: string[];               // wysłane komunikaty przedmeczowe klubu gracza („id meczu:b” bilety D-10, „:md1” przyjazd/trening/konferencja)
+  kalibracjaPL?: number;               // (MODEL, gra.kalibracjaPL): przesunięcie siły polskich klubów do skali UEFA; brak — sezon sprzed kalibracji
   przelozenia?: Record<string, number>; // „sezon:kolejka” → dzień meczu ligowego gracza (5 sobota, 6 niedziela) po przełożeniu z powodu pucharów
 }
 
