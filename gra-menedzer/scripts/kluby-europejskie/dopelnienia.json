@@ -262,6 +262,13 @@
   "lon": {
    "v": 1.51758,
    "zr": "https://www.openstreetmap.org/way/174919418"
+  },
+  "trener": {
+   "v": {
+    "imie": "Joel",
+    "nazwisko": "Martínez"
+   },
+   "zr": "https://www.uefa.com/uefaconferenceleague/clubs/63401--inter-escaldes/squad/ (24.12.2026)"
   }
  },
  "SMR-tre-fiori": {
@@ -428,8 +435,12 @@
    "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
   },
   "stadion": {
-   "v": "Stadio Cornaredo",
-   "zr": "https://www.openstreetmap.org/way/32639949"
+   "v": "Lugano Arena",
+   "zr": "https://www.uefa.com/uefaconferenceleague/match/2050315/ (UEFA, 2026/27)"
+  },
+  "pojemnosc": {
+   "v": 8259,
+   "zr": "https://www.uefa.com/uefaconferenceleague/match/2050315/ (UEFA, 2026/27)"
   }
  },
  "NOR-sk-brann-bergen": {
@@ -752,6 +763,63 @@
   "miasto": {
    "v": "Baku",
    "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "FRA-stade-rennais": {
+  "trener": {
+   "v": {
+    "imie": "Sébastien",
+    "nazwisko": "Tambouret"
+   },
+   "zr": "https://www.uefa.com/uefaeuropaleague/clubs/55031--rennes/squad/ (24.12.2026)"
+  }
+ },
+ "KAZ-kairat-almaty": {
+  "trener": {
+   "v": {
+    "imie": "Zhora",
+    "nazwisko": "Arutyunyan"
+   },
+   "zr": "https://www.uefa.com/uefaconferenceleague/clubs/79970--kairat-almaty/squad/ (24.12.2026)"
+  }
+ },
+ "CYP-pafos-fc": {
+  "trener": {
+   "v": {
+    "imie": "René",
+    "nazwisko": "Hake"
+   },
+   "zr": "https://www.uefa.com/uefaconferenceleague/clubs/2609532--pafos/squad/ (24.12.2026)"
+  }
+ },
+ "ITA-napoli": {
+  "stadion": {
+   "v": "Stadio Diego Armando Maradona",
+   "zr": "https://www.uefa.com/uefachampionsleague/match/2049563/ (UEFA, 2026/27)"
+  },
+  "pojemnosc": {
+   "v": 54489,
+   "zr": "https://www.uefa.com/uefachampionsleague/match/2049563/ (UEFA, 2026/27)"
+  }
+ },
+ "SVK-slovan-bratislava": {
+  "stadion": {
+   "v": "Národný futbalový štadión",
+   "zr": "https://www.uefa.com/uefachampionsleague/match/2049587/ (UEFA, 2026/27)"
+  },
+  "pojemnosc": {
+   "v": 22750,
+   "zr": "https://www.uefa.com/uefachampionsleague/match/2049587/ (UEFA, 2026/27)"
+  }
+ },
+ "GIB-lincoln-red-imps": {
+  "stadion": {
+   "v": "Europa Point Stadium",
+   "zr": "https://www.uefa.com/uefaconferenceleague/match/2050334/ (UEFA, 2026/27)"
+  },
+  "pojemnosc": {
+   "v": 2127,
+   "zr": "https://www.uefa.com/uefaconferenceleague/match/2050334/ (UEFA, 2026/27)"
   }
  }
 }

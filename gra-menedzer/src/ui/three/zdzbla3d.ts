@@ -30,7 +30,7 @@ export function zbudujZdzbla(murawa: THREE.Material, o: { lekka?: boolean; wymia
   const [DLb, SZb] = o.wymiary ?? [105, 68];
   const U = {
     uSrodek: { value: new THREE.Vector2() }, uBok: { value: BOK }, uCzas: { value: 0 }, uKam: { value: new THREE.Vector3() },
-    uKol: UM.uKol, uWys: UM.uWys ?? { value: 28 }, uPasy: UM.uPasy, uWzor: UM.uWzor, uZas: { value: new THREE.Vector2(DLb / 2 + 2, SZb / 2 + 2) }, uPol: UM.uPol ?? { value: new THREE.Vector2(DLb / 2, SZb / 2) },
+    uKol: UM.uKol, uSzron: UM.uSzron ?? { value: 0 }, uSnieg: UM.uSnieg ?? { value: 0 }, uWys: UM.uWys ?? { value: 28 }, uPasy: UM.uPasy, uWzor: UM.uWzor, uZas: { value: new THREE.Vector2(DLb / 2 + 2, SZb / 2 + 2) }, uPol: UM.uPol ?? { value: new THREE.Vector2(DLb / 2, SZb / 2) },
     uSila: { value: 0 },
   };
   const mat = new THREE.ShaderMaterial({
@@ -60,7 +60,7 @@ void main() {
 #include <fog_vertex>
 }`,
     fragmentShader: /* glsl */ `
-uniform vec3 uKol; varying float vY; varying float vL; varying vec3 vNw; varying float vBiel;
+uniform vec3 uKol; uniform float uSzron, uSnieg; varying float vY; varying float vL; varying vec3 vNw; varying float vBiel;
 #include <common>
 #include <fog_pars_fragment>
 #include <lights_pars_begin>
@@ -68,6 +68,10 @@ void main() {
   // u podstawy ciemniej (cień między źdźbłami), ku czubkowi jaśniej i cieplej; odcień każdego źdźbła trochę inny
   vec3 kol = uKol * (0.78 + 0.5 * vY) * (0.88 + 0.24 * vL) * mix(vec3(1.0), vec3(1.06, 1.02, 0.86), vY * 0.6);
   kol = mix(kol, vec3(0.86, 0.87, 0.85) * (0.75 + 0.25 * vY), vBiel);
+  // sesja 7: szron i śnieg na źdźbłach (bez tego z bliska ciemnozielone kropki na białej murawie): szron siwieje ku czubkom,
+  // pod pokrywą śniegu — biel (źdźbło wystaje tylko czubkiem)
+  kol = mix(kol, vec3(0.62, 0.68, 0.7), clamp(uSzron, 0.0, 1.0) * (0.35 + 0.55 * vY));
+  kol = mix(kol, vec3(0.86, 0.88, 0.92), clamp(uSnieg, 0.0, 1.0) * 0.92);
   vec3 swiatlo = ambientLightColor + getAmbientLightIrradiance(ambientLightColor) * 0.0;
   #if NUM_HEMI_LIGHTS > 0
   for (int i = 0; i < NUM_HEMI_LIGHTS; i++) swiatlo += getHemisphereLightIrradiance(hemisphereLights[i], vNw);

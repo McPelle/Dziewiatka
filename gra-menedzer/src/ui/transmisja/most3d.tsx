@@ -12,7 +12,7 @@
 // Podpięcie w scenie (jedna linia nad Canvasem, sesja 4):  <MostOprawy3D s={s} m={m} o={opr} wynik={wynik} powt={powt} />
 // a w HUD:  {!mostOprawyAktywny() && <Tabelka … />}. Z HUD-em gry (joystick, przyciski, minimapa w dolnych rogach i na dole)
 // plansze prawego dołu (strzał, kontuzja) idą w prawy górny róg — `hudGry={false}` w trybie samego oglądania.
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { View } from "react-native";
 import type { MeczLive } from "../../engine/meczNaZywo";
 import type { StanGry } from "../../engine/types";
@@ -20,6 +20,10 @@ import type { OprawaRozgrywek } from "../../engine/realizmMeczu/oprawaRozgrywek"
 import { BelkaRozgrywek } from "../realizm/OprawaTV";
 import { sluchajZdarzen3D, type Zdarzenie3D } from "../three/zdarzenia3d";
 import { pokazPlansze } from "./plansze/kolejka";
+import { BelkaHalowaTV, type TablicaHalowa } from "./hala/BelkaHalowaTV";
+import { NapisSytuacjiTV, type StylPlansz } from "./plansze/WarstwaPlanszTV";
+import type { ProfilOprawyTV } from "../../engine/realizmMeczu/oprawaTV";
+import type { Klub } from "../../engine/types";
 
 let zamontowane = 0, zHudem = 0;
 /** Czy most oprawy TV jest na ekranie — wtedy HUD sceny 3D nie rysuje własnej tabelki wyniku (bez dublowania). */
@@ -61,5 +65,34 @@ export function MostOprawy3D({ s, m, o, wynik, powt, hudGry = true }: { s: StanG
   return (
     <View pointerEvents="none" style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, zIndex: 39 }}>
       {!powt && <BelkaRozgrywek s={s} m={m} o={o} wynik={wynik} />}
+    </View>);
+}
+
+// ——— hala i plaża (sesja 7, poziom podstawowy; scena Mecz3DFP sesji 3 na MeczGrany3D) ———
+// Belka ligi halowej / plażowej (BelkaHalowaTV: wynik, okres, czas czystej gry, faule akumulowane, time-out — wg profilu oprawy
+// dyscypliny sesji 3: profilOprawyFP) zamiast tabelki HUD (`mostOprawyAktywny()`), w barwach oprawy rozgrywek (oprawaRozgrywekFP).
+// Napisy pod belką ze zdarzeń szyny 3D: RZUT KARNY; TIME-OUT przy zmianie znacznika time-outu w tablicy (futsal: Przepis 3 —
+// jedna przerwa na żądanie w połowie). Spalonego w futsalu i piłce plażowej nie ma — nie ma też napisu. Realizacja bez napisów
+// (profil: planszaSkladu „brak” / nagranie) — bez napisów. Podpięcie (sesja 3, nad MeczGrany3D w Mecz3DFP):
+//   <MostOprawyFP o={oprawaRozgrywekFP(mo)} prof={profilOprawyFP(mo)} tablica={tablicaTV(...)} klubA={…} klubB={…} herb={…} />
+export function MostOprawyFP({ o, prof, tablica, klubA, klubB, herb, powt }: { o: OprawaRozgrywek; prof: ProfilOprawyTV & { faule?: boolean; timeout?: boolean };
+  tablica: TablicaHalowa; klubA?: Klub; klubB?: Klub; herb?: (nazwa: string, rozmiar: number) => ReactNode; powt?: boolean }) {
+  const P = o.paleta, st: StylPlansz = { p: prof, tlo: P.tlo, tlo2: P.tlo2, akcent: P.akcent, tekst: P.tekst, wynikTlo: P.wynikTlo, wynikTekst: P.wynikTekst };
+  const [napis, setNapis] = useState<{ id: number; t: string } | null>(null);
+  const ostatni = useRef(new Map<string, number>()), to = useRef<[boolean, boolean]>([false, false]), nr = useRef(0);
+  const bezNapisow = prof.planszaSkladu === "brak";
+  const pokaz = (t: string, klucz: string, ms = 20000) => { const n = Date.now(), b = ostatni.current.get(klucz); if (bezNapisow || (b !== undefined && n - b < ms)) return; ostatni.current.set(klucz, n); setNapis({ id: ++nr.current, t }); };
+  useEffect(() => {
+    zamontowane++; zHudem++;
+    const od = sluchajZdarzen3D((z) => { try { if (z.typ === "odcinek" && z.zd === "karny") pokaz("RZUT KARNY", "karny"); } catch { /* — */ } });
+    return () => { zamontowane--; zHudem--; od(); };
+  }, []);
+  useEffect(() => { const t = tablica.timeout ?? [false, false];
+    if ((t[0] && !to.current[0]) || (t[1] && !to.current[1])) pokaz(`TIME-OUT · ${(t[0] && !to.current[0] ? tablica.a : tablica.b).toUpperCase()}`, `to:${t[0]}${t[1]}`, 1000);
+    to.current = [!!t[0], !!t[1]]; }, [tablica.timeout?.[0], tablica.timeout?.[1]]);
+  return (
+    <View pointerEvents="none" style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, zIndex: 39 }}>
+      {!powt && <View style={{ position: "absolute", top: 8, left: 0, right: 0, alignItems: "center" }}><BelkaHalowaTV t={tablica} klubA={klubA} klubB={klubB} kolA={P.tlo} kolB={P.akcent} prof={prof} herb={herb} /></View>}
+      {!powt && napis && <View style={{ position: "absolute", left: 0, right: 0, top: 54, alignItems: "center" }}><NapisSytuacjiTV key={napis.id} st={st} tekst={napis.t} onKoniec={() => setNapis(null)} /></View>}
     </View>);
 }

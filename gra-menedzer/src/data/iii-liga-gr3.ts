@@ -13,7 +13,7 @@ export const III_LIGA_GR3: KlubDane[] = [
   k("Miedź II Legnica", "Legnica", "ML", "Kompleks boisk piłkarskich", "Sportowców 1, Legnica"),
   k("Górnik Polkowice", "Polkowice", "GP", "Stadion KS-u Polkowice", "Kopalniana 4, Polkowice"),
   k("ROW 1964 Rybnik", "Rybnik", "R1R", "Stadion MOSiR", "Gliwicka 72, Rybnik"),
-  k("Barycz Sułów", "Sułów", "BS", "Stadion LKS Barycz", "Polna 2, Sułów"),
+  k("Barycz Sułów", "Sułów", "BS", "Stadion Piłkarski w Sułowie", "Polna 2, Sułów"), /* sesja 7, 24.12: stadion — https://baryczsulow.pl/i/stadion/8 (strona klubu) */
   k("Zagłębie II Lubin", "Lubin", "ZL", "Stadion Zagłębia - boisko boczne", "Marii Skłodowskiej-Curie 98, Lubin"),
   k("LKS Goczałkowice-Zdrój", "Goczałkowice-Zdrój", "LGZ", "Panattoni Arena", "Józefa Krzyżanowskiego 1a, Goczałkowice-Zdrój"),
   k("Karkonosze Jelenia Góra", "Jelenia Góra", "KJG", "Stadion Miejski", "Złotnicza 12, Jelenia Góra"),

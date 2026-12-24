@@ -33,7 +33,8 @@ export const KOLEJNOSC_SKALI: SkalaTV[] = ["pelna", "transmisja", "regionalna", 
 export const NAZWA_SKALI: Record<SkalaTV, string> = { pelna: "pełna realizacja TV", transmisja: "transmisja nadawcy", regionalna: "stream związku", lokalna: "lokalna transmisja klubu", amatorska: "nagranie z trybuny" };
 
 /** Plansza (napis + barwy) — 1.11.2: z oryginalnym logo ROZGRYWEK (to samo co belka TV i naszywki; nigdy logo stacji TV). */
-export interface PlanszaOprawy { tekst: string; pod?: string; tlo: string; akcent: string; /** rysuj logo rozgrywek obok napisu */ logo?: boolean }
+export interface PlanszaOprawy { tekst: string; pod?: string; tlo: string; akcent: string; /** rysuj logo rozgrywek obok napisu */ logo?: boolean;
+  /** flaga państwowa reprezentacji (nazwa kraju) — UI rysuje prawdziwą flagę (data/reprezentacje-zagraniczne/flagi, domena publiczna) */ kraj?: string }
 /** Logo rozgrywek do oprawy: plik emblematu (assets/ligi) albo obraz wektorowy edycji (kadry); UI zamienia na obraz. */
 export interface LogoOprawy { plik?: string; uri?: string; nazwa?: string; poziom?: number }
 /** Krok ceremonii przedmeczowej (kolejność wg realiów rozgrywek). */
@@ -67,6 +68,7 @@ export interface WejscieOprawyStadionu {
   t: Pick<TozsamoscRozgrywek, "klucz" | "rodzaj" | "krotka" | "znak" | "organizator" | "paleta" | "uroczystosc" | "poziom"> & Partial<Pick<TozsamoscRozgrywek, "nazwaStadion" | "plikLogo" | "logoObraz" | "logo" | "kadra">> & { realizacja?: Realizacja };
   /** stadion „czysty” wg engine/reklamyStadionu */ czysty: boolean;
   /** bandy LED wg planu band */ led: boolean;
+  /** mecz reprezentacji: kraje gospodarza i gościa (flagi państwowe na masztach) */ kraje?: [string, string];
 }
 
 /** Faza UEFA z klucza („LM:ligowa”). */
@@ -147,6 +149,14 @@ export function planOprawyStadionu(w: WejscieOprawyStadionu): PlanOprawyStadionu
   const wzor = supUefa ? "logo" as const : uefa ? (t.klucz.startsWith("LM") ? "gwiazdy" as const : "fala" as const) : "logo" as const;
   const flagi: PlanszaOprawy[] = [];
   if (uefa) { flagi.push({ tekst: "UEFA", tlo: "#0b1f4b", akcent: "#ffffff" }, { tekst: "RESPECT", tlo: "#ffffff", akcent: "#0b1f4b" }); if (uefaPelna) flagi.push(pl(nazwa, t.znak)); }
+  // sesja 7: mecz towarzyski kadr organizuje związek gospodarza (nie UEFA/FIFA) — bez flag organizatora i „RESPECT”/„FAIR PLAY”
+  else if (kadra && (t.kadra?.repr === "towarzyski" || t.klucz.startsWith("repr:towarzyski:"))) { /* bez flag rozgrywek */ }
+  // UEFA (eliminacje, Liga Narodów, EURO): Regulamin Ligi Narodów UEFA 2026/27 art. 50.01 — na KAŻDYM meczu flagi UEFA, FIFA,
+  // rozgrywek i Respect oraz flagi państwowe obu drużyn (https://documents.uefa.com/r/Regulations-of-the-UEFA-Nations-League-2026/27/Article-50-Match-protocol-Online)
+  else if (kadra && (t.organizator || "UEFA") === "UEFA") {
+    flagi.push({ tekst: "UEFA", tlo: "#0b1f4b", akcent: "#ffffff" }, { tekst: "FIFA", tlo: "#1d3f8f", akcent: "#ffffff" }, pl(nazwa, t.znak), { tekst: "RESPECT", tlo: "#ffffff", akcent: "#0b1f4b" });
+    for (const k of w.kraje ?? []) flagi.push({ tekst: k.toUpperCase(), tlo: "#ffffff", akcent: "#0b1f4b", kraj: k });
+  }
   else if (kadra) { const org = t.organizator || "UEFA"; flagi.push({ tekst: org.toUpperCase(), tlo: org === "FIFA" ? "#1d3f8f" : "#0b1f4b", akcent: "#ffffff" }, { tekst: org === "UEFA" ? "RESPECT" : "FAIR PLAY", tlo: "#ffffff", akcent: "#0b1f4b" }, pl(nazwa, t.znak)); }
   const owijki = (czysty && uefa) || TURNIEJ_KADR(t) || finalPP ? pl(nazwa, t.znak) : null;
   const kubiki = sz === "1liga" || (sz === "2liga" && tv) ? pl(nazwa) : null;

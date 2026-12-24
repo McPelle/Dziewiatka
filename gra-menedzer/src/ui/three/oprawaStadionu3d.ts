@@ -54,7 +54,15 @@ function atlasPlansz(plansze: PlanszaOprawy[], logoUri?: string): { tex: THREE.C
     if (logo && p.logo) rysujPlanszeLogo(x, p, logo, px, py, CW, CH); else rysujPlanszeBandy(x, kodujPlansze({ ...p, rodzaj: "rozgrywki" }), px, py, CW, CH); });
   rysuj();
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
-  if (logoUri && typeof Image !== "undefined") { const im = new Image(); im.crossOrigin = "anonymous"; im.onload = () => { rysuj(im); tex.needsUpdate = true; }; im.src = logoUri; }
+  let logoIm: HTMLImageElement | undefined; const flagiIm = new Map<number, HTMLImageElement>();
+  const odrysuj = () => { rysuj(logoIm); for (const [i, im] of flagiIm) x.drawImage(im, (i % kol) * CW, Math.floor(i / kol) * CH, CW, CH); tex.needsUpdate = true; };
+  if (logoUri && typeof Image !== "undefined") { const im = new Image(); im.crossOrigin = "anonymous"; im.onload = () => { logoIm = im; odrysuj(); }; im.src = logoUri; }
+  // sesja 7: flagi państwowe reprezentacji (art. 50.01 Regulaminu LN UEFA) — prawdziwe flagi z data/reprezentacje-zagraniczne/flagi
+  // (SVG z Wikimedia Commons, domena publiczna), wczytywane leniwie; płachta 3 × 2 m bierze całą komórkę (proporcje wracają na płachcie)
+  if (typeof Image !== "undefined" && plansze.some((p) => p.kraj)) void import("../../data/reprezentacje-zagraniczne/flagi").then(({ FLAGI }) => {
+    plansze.forEach((p, i) => { const svg = p.kraj ? FLAGI[p.kraj] : undefined; if (!svg) return;
+      const im = new Image(); im.onload = () => { flagiIm.set(i, im); odrysuj(); }; im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg); });
+  }).catch(() => { /* flagi opcjonalne — zostaje napis */ });
   const eu = 0.5 / c.width, ev = 0.5 / c.height;
   return { tex, uv: (i) => { const u0 = (i % kol) / kol, v1 = 1 - Math.floor(i / kol) / rz; return [u0 + eu, v1 - 1 / rz + ev, u0 + 1 / kol - eu, v1 - ev]; } };
 }

@@ -6,13 +6,13 @@ export const POJEMNOSC_KLUBOW: Record<string, number> = {
   // Ekstraklasa 2026/27 (źródła: stadiony.net / stadiumdb / Wikipedia)
   "Lech Poznań": 42837, "Legia Warszawa": 31103, "Górnik Zabrze": 28236, "Śląsk Wrocław": 42771,
   "Wisła Kraków": 33130, "Jagiellonia Białystok": 22372, "Pogoń Szczecin": 21163, "Cracovia": 15016,
-  "Korona Kielce": 15550, "Motor Lublin": 15247, "Widzew Łódź": 18018, "Zagłębie Lubin": 16086,
-  "GKS Katowice": 15048, "Piast Gliwice": 9913, "Wisła Płock": 15004, "Radomiak Radom": 13982,
+  "Korona Kielce": 15550, "Motor Lublin": 15243, /* sesja 7, 24.12: https://mosir.lublin.pl/obiekty/arena-lublin/dla-kibica/ (MOSiR — operator) */ "Widzew Łódź": 18018, "Zagłębie Lubin": 16086,
+  "GKS Katowice": 15048, "Piast Gliwice": 9736, /* sesja 7, 24.12: https://piast-gliwice.eu/stadion-1/stadion-miejski-im-piotra-wieczorka-w-gliwicach (klub) */ "Wisła Płock": 15004, "Radomiak Radom": 13982,
   "Raków Częstochowa": 5500,
   // I / II liga — znane obiekty
   "Lechia Gdańsk": 41620, "Arka Gdynia": 15139, "ŁKS Łódź": 18029, "Ruch Chorzów": 9300,
-  "Polonia Warszawa": 7150, "GKS Tychy": 15150, "Stal Mielec": 6864, "Odra Opole": 11600,
-  "Chrobry Głogów": 2500, "Miedź Legnica": 6864, "Stal Rzeszów": 7000,
+  "Polonia Warszawa": 7150, "GKS Tychy": 15150, "Stal Mielec": 6849, /* sesja 7, 24.12: https://mosir.mielec.pl/stadion-miejski-pilkarski-i-lekkoatletyczny/ (MOSiR) */ "Odra Opole": 11600,
+  "Chrobry Głogów": 2500, "Miedź Legnica": 6187, /* sesja 7, 24.12: https://osir.legnica.eu/p,88,stadion-miejski-im-orla-bialego-w-legnicy (OSiR, łącznie; klub: 6156 siedzących) */ "Stal Rzeszów": 11547, /* sesja 7, 24.12: https://stalrzeszow.pl/stadion/ (klub) */
   "Zawisza Bydgoszcz": 20247,
   "Elana Toruń": 6000,
   "Flota Świnoujście": 3070,
@@ -82,7 +82,7 @@ export const POJEMNOSC_KLUBOW: Record<string, number> = {
   "Chełmianka Chełm": 3325,
   "Chojniczanka Chojnice": 3000,
   "Dunajec Nowy Sącz": 1200,
-  "Górnik Łęczna": 7464,
+  "Górnik Łęczna": 7456, /* sesja 7, 24.12: https://gksgornik.leczna.pl/gks/stadion/ (klub — właściciel obiektu) */
   "Hetman Zamość": 1760,
   "JKS 1909 Jarosław": 2074,
   "KSZO Ostrowiec Świętokrzyski": 7430,
@@ -117,8 +117,8 @@ export const POJEMNOSC_KLUBOW: Record<string, number> = {
   "Wieczysta II Kraków": 1485,
   "Wisłoka Dębica": 2000,
   "Znicz Pruszków": 2097,
-  "Warta Poznań": 1700, // Stadion przy Drodze Dębińskiej (od 2025/26 znów w Poznaniu): 1700 miejsc siedzących — pl.wikipedia.org/wiki/Stadion_przy_Drodze_Dębińskiej (stan III 2026, z nową „Zieloną Trybuną”) i Wikidane (Q1198772 → obiekt, P1083); starsze 2700 z artykułu klubu pominięte
-  "Świt Szczecin": 974,
+  "Warta Poznań": 2000, /* sesja 7, 24.12: https://wartapoznan.pl/rusza-sprzedaz-biletow-i-karnetow-na-mecze-warty-poznan/ (klub, po rozbudowie) */ // Stadion przy Drodze Dębińskiej (od 2025/26 znów w Poznaniu): 1700 miejsc siedzących — pl.wikipedia.org/wiki/Stadion_przy_Drodze_Dębińskiej (stan III 2026, z nową „Zieloną Trybuną”) i Wikidane (Q1198772 → obiekt, P1083); starsze 2700 z artykułu klubu pominięte
+  "Świt Szczecin": 909, /* sesja 7, 24.12: https://wiadomosci.szczecin.eu/artykul/sport/gramy-u-siebie-czyli-ii-liga-na-skolwinie (miasto) */
   // Zachodniopomorskie + kujawsko-pomorskie (stadiony.net / stadiumdb / Wikipedia)
   "Gwardia Koszalin": 1300,
   "Sparta Gryfice": 644,

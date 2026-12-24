@@ -4,7 +4,7 @@
   python3 -I dopelnij.py [--sucho]          # z katalogu scripts/kluby-europejskie (KE_DANE jak w pozostałych skryptach)
 
 Wejście: dopelnienia.json (w repo, obok skryptu) — dla id klubu pola do ustawienia, każde ze źródłem w „zr”:
-  stadion, miasto, pojemnosc → src/data/kluby-europejskie/uzupelnienia.ts (zastępują wartość: to POPRAWKI, np. miasto
+  stadion, miasto, pojemnosc, trener ({imie, nazwisko}) → src/data/kluby-europejskie/uzupelnienia.ts (zastępują wartość: to POPRAWKI, np. miasto
       „Anfield” → „Liverpool”, stadion „Andorra Football Federation stadiums” → „Estadi Nacional”);
   lat, lon, adresStadionu   → szczegoly.ts (tylko gdy brak);
   oraz z KE_DANE/osm_euro.json (osm.py uruchomiony dla nowych współrzędnych): układ obiektu → szczegoly.uklad,
@@ -37,6 +37,10 @@ def main():
         if not l.strip().startswith('{"id"'): continue
         r = json.loads(l.strip().rstrip(",")); znane.add(r["id"]); d = dop.get(r["id"])
         if not d: continue
+        # sesja 7 (24.12.2026): trener pierwszej drużyny — cały obiekt zastępowany (nowa osoba: bez danych poprzednika)
+        if "trener" in d and r.get("trener") != d["trener"]["v"]:
+            r["trener"] = d["trener"]["v"]; zm["trener"] = zm.get("trener", 0) + 1
+            if d["trener"]["zr"] not in r.setdefault("zrodla", []): r["zrodla"].append(d["trener"]["zr"])
         for pole in ("stadion", "miasto", "pojemnosc"):
             if pole in d and r.get(pole) != d[pole]["v"]:
                 r[pole] = d[pole]["v"]; zm[pole] += 1
