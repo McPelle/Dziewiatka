@@ -5584,6 +5584,12 @@ async function sekcja100HalaSesja3() {
         wy.push(`${kr.length}|${wOs.podium.join()}|${model}`);
       }
       ok(wy[0].split("|")[0] === wy[1].split("|")[0], `kronika hali i plaży — ten sam kod w obu światach (${wy.join(" / ")})`); }
+    // 2.1.23 (strój bramkarza w modelu, uzgodnienie S3–S4): bramkarz w scenie meczu (oglądany i grany, 11 × 11 i hala / plaża) ma
+    //   rękawice bramkarskie — ta sama ścieżka stworzPostac (Przepis 4: rękawice dozwolone)
+    { const g3 = czytaj("src/ui/mecz3d/MeczGrany3D.tsx");
+      ok(/const strojBramkarza = br \? \{ rekawiczki: dod, rekawiceBr: \{ dlon: dod \} \} : \{\}/.test(g3) && /\.\.\.strojDyscypliny, \.\.\.strojBramkarza,/.test(g3)
+        && (g3.match(/stworzPostac\(\{ \.\.\.wyglad3D\(z,/g) ?? []).length === 1,
+        "strój bramkarza w scenie 3D: rękawice bramkarskie (rekawiczki + rekawiceBr) w jednej ścieżce stworzPostac dla meczu oglądanego i granego, 11 × 11 i hala / plaża"); }
     // 2.1.20: komplety hali i plaży jako dane i ekonomia (FE art. 32.5, 32.1 b, 10.8; umowa sprzętowa wspólnym kodem sponsorów 11 × 11)
     { const KP = await import("../../src/engine/futsalPlaza/komplety"), SZ = await import("../../src/engine/generatorSponsorow/szczebel"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
       const E = FP.ligaFP(s, "fEkstra", 2026, undefined), Z = FP.ligaFP(s, "fZPN", 2026, "mazowieckie"), B = FP.ligaFP(s, "pEkstra", 2027, undefined);
