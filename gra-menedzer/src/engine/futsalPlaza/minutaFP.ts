@@ -15,10 +15,11 @@
 import type { StanGry } from "../types";
 import type { PunktAkcji } from "../meczNaZywo";
 import type { LigaFP, MeczFP } from "./typy";
-import { planRelacjiFP } from "./relacja";
+import { planRelacjiFP, RE_PRZERWY_NA_ZADANIE } from "./relacja";
 import { FAULE_FP } from "./liga";
 import { lotnyAuto, naBoiskuAuto } from "./asystentFP";
 import { PRZEPIS_1 } from "./obiekty";
+import { wykonawcaRzutu } from "./przepisyMeczu";
 
 /** Strzały drużyny na mecz (MODEL: brak publicznej statystyki strzałów polskich lig futsalu i plaży). */
 export const STRZALY_FP = { futsal: 18, plaza: 16 } as const;
@@ -33,6 +34,12 @@ export interface MinutaFP {
   /** 2.1.20: lotny bramkarz drużyn w tej minucie (futsal, wynik przed minutą) */ lotny: [boolean, boolean];
   /** 2.1.24: rzuty z 10 m w tej minucie (futsal): wykonująca drużyna, wykonawca (gdy widoczny), wynik z silnika, czy scena go gra
    *  (jeden na minutę; niewidoczny — gdy w tej minucie scena gra inny rzut albo gola) */ rzuty10m?: Rzut10mFP[];
+  /** 2.1.26 (H25): przerwy na żądanie (time-out, FIFA Futsal Laws 2025/26, Przepis 7.3 — 1 minuta na drużynę w każdej połowie) w tej minucie:
+   *  drużyna (0 — gospodarze) i czas [s] z relacji tekstowej (te same wpisy co tekst i belka TV). Tylko do pokazania — zegar czystej gry
+   *  stoi; sekwencja, gole i wynik minuty bez zmian. */ timeouty?: { kto: 0 | 1; t: number }[];
+  /** 2.1.26 (H25): przekroczenia 4 sekund przy wznowieniu w tej minucie (futsal; Przepisy 13–17 — sędzia odlicza ręką, rzut wolny pośredni
+   *  dla rywala): drużyna, która przekroczyła, czas [s]. Liczba z wyniku silnika (MeczFP.c4), czas — hasz (MODEL). Tylko do pokazania. */ czterySekundy?: { kto: 0 | 1; t: number }[];
+  /** 2.1.26 (H26): plaża — faul w tej minucie: rzut wolny wykonuje sfaulowany (Beach Soccer Laws 2024/25, Przepis 13.2 — przepisyMeczu.wykonawcaRzutu) */ wolnyWykonuje?: string;
 }
 
 /** Rzut z 10 m (DFKSAF) w planie meczu: czas [s], drużyna wykonująca (0 — gospodarze), który to faul akumulowany faulujących w połowie,
@@ -145,7 +152,8 @@ export function minutaFP(s: StanGry, L: LigaFP, kol: number, m0: MeczFP, min: nu
     r10.kto = wyk; strz[kto] = Math.max(strz[kto], 1);
   }
   const strzelec = sek[sek.length - 1].nosnik;
-  if (!r10 && (faule[0] || faule[1])) { const j = faule[0] >= faule[1] ? 0 : 1; const ost = sek[sek.length - 1]; if (j !== kto && !gole.length) sek.push({ x: ost.x, y: ost.y, nosnik: ost.nosnik, zdarzenie: "faul" }); }
+  let wolny: string | undefined; // 2.1.26 (H26)
+  if (!r10 && (faule[0] || faule[1])) { const j = faule[0] >= faule[1] ? 0 : 1; const ost = sek[sek.length - 1]; if (j !== kto && !gole.length) { sek.push({ x: ost.x, y: ost.y, nosnik: ost.nosnik, zdarzenie: "faul" }); if (!fut && ost.nosnik) wolny = wykonawcaRzutu("plaza", true, ost.nosnik); } }
   if (r10) { /* sekwencja rzutu z 10 m już zakończona strzałem */ }
   else if (dG[kto]) sek.push({ x: X(100), y: 44 + u01(`${K}|g|${min}`) * 12, h: 0.4, nosnik: strzelec, zdarzenie: "gol" });
   else if (strz[kto]) sek.push({ x: X(99), y: 44 + u01(`${K}|o|${min}`) * 12, h: 0.8, nosnik: sk[1 - kto][0], zdarzenie: u01(`${K}|c|${min}`) < 0.45 ? "obrona" : "strzal" });
@@ -153,5 +161,10 @@ export function minutaFP(s: StanGry, L: LigaFP, kol: number, m0: MeczFP, min: nu
   const przed: [number, number] = [P.gole.filter((g) => g.t < t0 && g.kto === m.a).length, P.gole.filter((g) => g.t < t0 && g.kto !== m.a).length];
   const lotny: [boolean, boolean] = [lotnyAuto(L.dysc, min, przed[0], przed[1]), lotnyAuto(L.dysc, min, przed[1], przed[0])];
   const naBoisku = lawki ? ([0, 1] as const).map((j) => naBoiskuAuto(s, sk[j], lawki[j], min)) as [string[], string[]] : undefined;
-  return { sek, delta: { strz, faule, gole: dG }, kartki, fauleAkum: akum, okres, lotny, ...(naBoisku ? { naBoisku } : {}), ...(rzuty10m.length ? { rzuty10m } : {}) };
+  // 2.1.26 (H25): time-out i 4 sekundy — tylko dane dla sceny (bez wpływu na sekwencję, gole i wynik): time-out z wpisów relacji,
+  // przekroczenia 4 sekund z wyniku silnika (MeczFP.c4) w czasach z hasza (osobne klucze „4s” — pozostałe hasze bez zmian)
+  const A = L.druzyny[m.a]?.nazwa;
+  const timeouty = fut ? P.wpisy.filter((w) => w.t >= t0 && w.t < t1).flatMap((w) => { const x = RE_PRZERWY_NA_ZADANIE.exec(w.tekst); return x ? [{ kto: (x[1] === A ? 0 : 1) as 0 | 1, t: w.t }] : []; }) : [];
+  const czterySekundy = fut && m.c4 ? ([0, 1] as const).flatMap((j) => Array.from({ length: m.c4![j] }, (_, k) => ({ kto: j, t: 30 + Math.floor(u01(`${K}|4s|${j}|${k}`) * (P.czas - 60)) }))).filter((c) => c.t >= t0 && c.t < t1) : [];
+  return { sek, delta: { strz, faule, gole: dG }, kartki, fauleAkum: akum, okres, lotny, ...(naBoisku ? { naBoisku } : {}), ...(rzuty10m.length ? { rzuty10m } : {}), ...(timeouty.length ? { timeouty } : {}), ...(czterySekundy.length ? { czterySekundy } : {}), ...(wolny ? { wolnyWykonuje: wolny } : {}) };
 }

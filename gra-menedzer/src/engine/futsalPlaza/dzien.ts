@@ -41,6 +41,7 @@ import type { Dyscyplina, LigaFP, MeczFP, OfertaFP, OsobaFP, UdzialFP } from "./
 import { spikerHaliPlazy } from "../spiker/hala";
 import { zarejestrujSpikeraFP } from "../spiker/osoba";
 import { ocenaDyscypliny } from "./kategorieMMP";
+import { ustawUjemneLicencji } from "./licencja";
 export { ocenaDyscypliny } from "./kategorieMMP";
 
 /** P138: zmęczenie w turnieju plażowym (mecze dzień po dniu w zjeździe) — model: kara oceny i kondycji za każdy kolejny dzień. */
@@ -281,6 +282,7 @@ function rozegrajLigi(s: StanGry, osoby: { z: Zawodnik; o: OsobaFP }[], flagi: F
   } catch (e) { if (scisly()) throw e; }
   for (const key of [...aktywne].sort()) {
     const L = st.ligi[key]; if (!L) continue;
+    if (L.ujemne === undefined) ustawUjemneLicencji(s, L); // 2.1.26 (H29): stary zapis — sankcja licencyjna w tabeli przed rozliczeniem
     const gracze = osoby.flatMap(({ z, o }) => { const u = o.udzial[L.dysc]; return u && u.ligaKey === key ? [{ z, o, u, idx: L.druzyny.findIndex((d) => d.nazwa === u.druzyna) }] : []; });
     for (let k = 0; k < L.terminarz.length; k++) {
       if (L.wyniki[k] || L.terminy[k] > dzis) continue;

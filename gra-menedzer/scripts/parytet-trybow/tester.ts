@@ -5931,6 +5931,53 @@ async function sekcja100HalaSesja3() {
       const ok135 = !!K && K.a.length >= 3 && K.uprawnionych >= 5 && new Set(K.a.slice(0, K.uprawnionych)).size === Math.min(K.uprawnionych, K.a.length) && RLF.relacjaMeczu(s, B, kk, mk).some((x: any) => /Rzuty karne — każdy z \d+ uprawnionych/.test(x.tekst));
       const brak = Object.entries(wolane).filter(([, v]) => !v).map(([k]) => k);
       ok(!brak.length && zm === 0 && n > 100 && ok123 && ok124 && ok127 && ok135 && ok143, `2.1.25 — przepisyMeczu wołane z silnika (${brak.length ? `NIE: ${brak.join(", ")}` : "P123, P124, P127, P135, P143"}); ${n} zwykłych meczów bez zmian (${zm}); P124 limit spoza UE blokuje skład (${pE.poza.length} poza protokołem): ${ok124}; P123 walkower 0:5 + 5000 zł: ${ok123}; P143 plaża 5:0 + 1000 zł: ${ok143}; P127 protest (${prot} uwzględnionych, ${bez} bez zmian): ${ok127}; P135 karne (${K?.uprawnionych} uprawnionych): ${ok135}`); }
+    // 2.1.26 (audyt 50 punktów): H29 — sankcja punktowa licencji odjęta w tabeli; H32 — saldo sekcji futsalu klubu 11 × 11 w kasie klubu (raz);
+    //   H25 — time-out i 4 sekundy w minucie sceny bez zmiany goli; H26 — plaża: rzut wolny wykonuje sfaulowany; H4 — półfinały MP plaży;
+    //   H49 — strój z kreatora jako opcje postaci 3D; zapis w połowie sezonu = gra ciągła (0 różnic)
+    { const LGF = await import("../../src/engine/futsalPlaza/liga"), LIC = await import("../../src/engine/futsalPlaza/licencja"), FNF = await import("../../src/engine/futsalPlaza/finaly"),
+        BUF = await import("../../src/engine/futsalPlaza/budzet"), MNF = await import("../../src/engine/futsalPlaza/minutaFP"), RLF = await import("../../src/engine/futsalPlaza/relacja"),
+        ZGF = await import("../../src/engine/futsalPlaza/zgoda"), STF = await import("../../src/engine/futsalPlaza/stroje"), PMF = await import("../../src/engine/futsalPlaza/przepisyMeczu");
+      const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
+      const graj = (L: any, od: number, do_: number) => { for (let k = od; k < do_; k++) L.wyniki[k] = L.terminarz[k].map(([a, b]: [number, number]) => LGF.symulujMecz(s, L, k, a, b)); };
+      // H29: sankcja punktowa (10 sezonów FE i I ligi) — pkt w tabeli = pkt z meczów − ujemne
+      let zLic = 0, ok29 = true; for (let rok = 2026; rok < 2036 && ok29; rok++) for (const [kod, woj] of [["fEkstra", undefined], ["fI", "mazowieckie"]] as const) {
+        const L: any = LGF.ligaFP(s, kod, rok, woj); ok29 &&= JSON.stringify(L.ujemne) === JSON.stringify(LIC.ujemneLicencji(s, L)); graj(L, 0, L.terminarz.length);
+        const surowe = new Map<number, number>(); for (const m of L.wyniki.flat()) { const [pa, pb] = LGF.punktyFP("futsal", m); surowe.set(m.a, (surowe.get(m.a) ?? 0) + pa); surowe.set(m.b, (surowe.get(m.b) ?? 0) + pb); }
+        for (const w of LGF.tabelaFP(L)) { const u = L.ujemne?.[w.nazwa] ?? 0; if (u) zLic++; ok29 &&= w.pkt === (surowe.get(w.i) ?? 0) - u && (w.ujemne ?? 0) === u && u <= 5; } }
+      const Lr: any = LGF.ligaFP(s, "fEkstra", 2026, undefined); Lr.rozliczona = true; delete Lr.ujemne; LGF.ligaFP(s, "fEkstra", 2026, undefined); ok29 &&= Lr.ujemne === undefined; // ligi rozliczone — bez zmian
+      // zapis w połowie sezonu (stary zapis bez pola ujemne) = gra ciągła: ta sama tabela i te same punkty ujemne
+      const cA = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete cA.futsalPlaza; const L1: any = LGF.ligaFP(cA, "fI", 2027, "mazowieckie");
+      const pol = Math.floor(L1.terminarz.length / 2); for (let k = 0; k < pol; k++) L1.wyniki[k] = L1.terminarz[k].map(([a, b]: [number, number]) => LGF.symulujMecz(cA, L1, k, a, b));
+      const cB = JSON.parse(JSON.stringify(cA)); delete cB.futsalPlaza.ligi[L1.key].ujemne; const L2: any = LGF.ligaFP(cB, "fI", 2027, "mazowieckie");
+      for (const [cs, L] of [[cA, L1], [cB, L2]] as const) for (let k = pol; k < L.terminarz.length; k++) L.wyniki[k] = L.terminarz[k].map(([a, b]: [number, number]) => LGF.symulujMecz(cs, L, k, a, b));
+      const ciagla = JSON.stringify(LGF.tabelaFP(L1)) === JSON.stringify(LGF.tabelaFP(L2)) && JSON.stringify(L1.ujemne) === JSON.stringify(L2.ujemne) && JSON.stringify(L1.wyniki) === JSON.stringify(L2.wyniki);
+      // H32: sekcja futsalu klubu 11 × 11 — saldo budżetu do kasy klubu, raz; zapis przed rozliczeniem = gra ciągła
+      const kl: any = Object.values(s.kluby).find((k: any) => ZGF.sekcjaFutsalu(s, k.id)); let ok32 = !!kl, saldo = 0, ciagla32 = false;
+      if (kl) { const dn = `${kl.nazwa} Futsal`; const Z: any = LGF.ligaFP(s, "fZPN", 2026, kl.woj, { nazwa: dn, miasto: kl.miasto }); graj(Z, 0, Z.terminarz.length);
+        const z: any = { id: "test-h32", klubId: kl.id }; const o: any = { historia: [{ ligaKey: Z.key, druzyna: dn, zwrot: 60, dysc: "futsal" }], udzial: {} };
+        const zapis = JSON.parse(JSON.stringify(s)); const k0 = kl.kasa; saldo = BUF.budzetDruzyny(s, Z, dn, 60).saldo;
+        FNF.ksiegujSekcje(s, Z, [{ z, o }]); const k1 = s.kluby[kl.id].kasa; FNF.ksiegujSekcje(s, Z, [{ z, o }]);
+        ok32 = k1 - k0 === saldo && s.kluby[kl.id].kasa === k1 && Z.budzetKlubu?.length === 1 && Z.budzetKlubu[0].saldo === saldo;
+        const Zz: any = zapis.futsalPlaza.ligi[Z.key]; FNF.ksiegujSekcje(zapis, Zz, [{ z, o }]); ciagla32 = zapis.kluby[kl.id].kasa === s.kluby[kl.id].kasa && JSON.stringify(Zz.budzetKlubu) === JSON.stringify(Z.budzetKlubu); }
+      // H25: time-out i 4 sekundy w minutach sceny — gole minut = wynik ligi, time-outy = wpisy relacji, 4 sekundy = MeczFP.c4
+      const F: any = LGF.ligaFP(s, "fEkstra", 2027, undefined); graj(F, 0, 6); let to = 0, toR = 0, c4 = 0, c4M = 0, ok25 = true;
+      for (let k = 0; k < 6; k++) for (const m of F.wyniki[k]) { const g = [0, 0]; for (let mi = 0; mi < 40; mi++) { const x = MNF.minutaFP(s, F, k, m, mi); g[0] += x.delta.gole[0]; g[1] += x.delta.gole[1]; to += x.timeouty?.length ?? 0; c4 += x.czterySekundy?.length ?? 0; }
+        ok25 &&= g[0] === m.ga && g[1] === m.gb; toR += RLF.planRelacjiFP(s, F, k, m).wpisy.filter((w: any) => RLF.RE_PRZERWY_NA_ZADANIE.test(w.tekst)).length; c4M += (m.c4?.[0] ?? 0) + (m.c4?.[1] ?? 0); }
+      ok25 &&= to === toR && to > 0 && c4 === c4M && c4 > 0;
+      // H26: plaża — faul w minucie: wykonawca rzutu wolnego = sfaulowany (Beach Soccer Laws 2024/25, Przepis 13.2); futsal — bez reguły
+      const P: any = LGF.ligaFP(s, "pEkstra", 2027, undefined); graj(P, 0, 3); let fl = 0, ok26 = PMF.wykonawcaRzutu("futsal", true, "x") === undefined && PMF.wykonawcaRzutu("plaza", false, "x") === undefined && PMF.wykonawcaRzutu("plaza", true, "x", "y", true) === "y";
+      for (let k = 0; k < 3; k++) for (const m of P.wyniki[k]) for (let mi = 0; mi < 36; mi++) { const x = MNF.minutaFP(s, P, k, m, mi); const f = x.sek.find((q: any) => q.zdarzenie === "faul"); if (f) { fl++; ok26 &&= x.wolnyWykonuje === f.nosnik; } else ok26 &&= x.wolnyWykonuje === undefined; }
+      ok26 &&= fl > 0 && RLF.relacjaMeczu(s, P, 0, P.wyniki[0][0]).some((w: any) => /wykonuje go sfaulowany/.test(w.tekst));
+      // H4: MP plaży — półfinały A1–B2, B1–A2, finał zwycięzców, o 3. miejsce przegranych
+      graj(P, 3, P.terminarz.length); const tab = LGF.tabelaFP(P); const M: any = { key: "t26", typ: "mp", dysc: "plaza", sezon: 2027, nazwa: "MP", druzyny: tab.slice(0, 8).map((w: any) => ({ nazwa: w.nazwa, miasto: "", sila: P.druzyny[w.i].sila })), mecze: [], pokazane: 0, klasyfikacja: [], koniec: "" };
+      FNF.turniejMP(s, M, "2027-08-05"); const pf = M.mecze.filter((x: any) => x.etap === "półfinał"), fin = M.mecze.find((x: any) => x.etap === "finał"), o3 = M.mecze.find((x: any) => x.etap === "mecz o 3. miejsce");
+      const [A, B] = M.grupy.map((g: number[]) => FNF.tabelaGrupyMP(M, g).map((x: any) => x.i));
+      const ok4 = pf.length === 2 && pf[0].a === A[0] && pf[0].b === B[1] && pf[1].a === B[0] && pf[1].b === A[1] && [fin.a, fin.b].sort().join() === pf.map(FNF.wygrany).sort().join() && new Set(M.klasyfikacja).size === 8 && M.klasyfikacja[0] === FNF.wygrany(fin) && M.mecze.length === 16 && pf[0].data === "2027-08-06";
+      // H49: strój z kreatora → opcje postaci 3D
+      STF.ustawStroj(s, "test-h49", "futsal", "halowki", "czerwony"); STF.ustawStroj(s, "test-h49", "plaza", "opaski", "czarny");
+      const sf = STF.strojSceny3dFP(s, "test-h49", "futsal"), sp = STF.strojSceny3dFP(s, "test-h49", "plaza"), sd = STF.strojSceny3dFP(s, "nikt", "plaza");
+      const ok49 = sf.buty === "#c8102e" && sf.korki === null && !sf.boso && sp.boso === true && sp.opaski === "#151515" && sd.boso === true && !sd.opaski;
+      ok(ok29 && zLic > 0 && ciagla && ok32 && ciagla32 && ok25 && ok26 && ok4 && ok49, `2.1.26 (audyt 50 punktów): H29 punkty ujemne licencji w tabeli (${zLic} drużyn w 10 sezonach FE/I ligi): ${ok29}; zapis w połowie sezonu = gra ciągła: ${ciagla}; H32 saldo sekcji ${kl?.nazwa} Futsal w kasie klubu (${saldo} zł, raz): ${ok32}, zapis = gra ciągła: ${ciagla32}; H25 time-out ${to}/${toR}, 4 sekundy ${c4}/${c4M}, gole bez zmian: ${ok25}; H26 wolny wykonuje sfaulowany (${fl} fauli): ${ok26}; H4 półfinały MP: ${ok4}; H49 strój → 3D: ${ok49}`); }
     // 2.1.20: komplety hali i plaży jako dane i ekonomia (FE art. 32.5, 32.1 b, 10.8; umowa sprzętowa wspólnym kodem sponsorów 11 × 11)
     { const KP = await import("../../src/engine/futsalPlaza/komplety"), SZ = await import("../../src/engine/generatorSponsorow/szczebel"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
       const E = FP.ligaFP(s, "fEkstra", 2026, undefined), Z = FP.ligaFP(s, "fZPN", 2026, "mazowieckie"), B = FP.ligaFP(s, "pEkstra", 2027, undefined);
