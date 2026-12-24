@@ -73,7 +73,7 @@ if (process.argv.includes("--wydajnosc")) {
     if (process.env.PROFIL) { await cdp.send("Profiler.enable"); await cdp.send("Profiler.start"); await p.waitForTimeout(6000); const { profile: pr } = await cdp.send("Profiler.stop");
       const self = new Map(), byId = new Map(pr.nodes.map((n) => [n.id, n])); pr.samples.forEach((id, i) => { const n = byId.get(id); const k = `${n.callFrame.functionName || "(anon)"} ${n.callFrame.url.split("/").pop()}:${n.callFrame.lineNumber}:${n.callFrame.columnNumber}`; self.set(k, (self.get(k) || 0) + (pr.timeDeltas[i] || 0) / 1000); });
       console.log(nazwa, "PROFIL 6 s (ms własne):", [...self].sort((a, b) => b[1] - a[1]).slice(0, 25).map(([k, v]) => `${v.toFixed(0)} ${k}`).join(" | ")); }
-    const kl = await p.evaluate(() => new Promise((ok) => { const t = []; let o = performance.now(); const f = (x) => { t.push(x - o); o = x; if (t.length < 90) requestAnimationFrame(f); else ok(t.slice(5)); }; requestAnimationFrame(f); }));
+    await p.evaluate((n) => { window.__klatekPomiaru = n; }, Number(process.env.KLATEK || 90)); const kl = await p.evaluate(() => new Promise((ok) => { const t = []; let o = performance.now(); const f = (x) => { t.push(x - o); o = x; if (t.length < (Number(window.__klatekPomiaru) || 90)) requestAnimationFrame(f); else ok(t.slice(5)); }; requestAnimationFrame(f); }));
     kl.sort((a, b) => a - b); const med = kl[kl.length >> 1], p95 = kl[Math.floor(kl.length * 0.95)];
     const w = await p.evaluate(() => ({ ...window.__rdzen.narz.pomiar, bufor: `${window.__rdzen.kamera ? document.querySelector("canvas")?.width + "×" + document.querySelector("canvas")?.height : ""}`, stertaMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null }));
     const dlugieGra = await p.evaluate(() => window.__dlugie.splice(0));
@@ -157,7 +157,9 @@ if (process.argv.includes("--powtorka-ujecia")) {
     r.o.minuta({ sek: [{ x: 58, y: 50, nosnik: a }, { x: 72, y: 50, nosnik: a }, { x: 80, y: 49, nosnik: a }, { x: 85, y: 52, nosnik: a }, { x: 100, y: 46, h: 1.4, nosnik: a, zdarzenie: "gol" }], klucz: "zrzut|gol", delta: { strz: [1, 0], faule: [0, 0], gole: [1, 0] }, kartki: [] });
     window.__klatka = 1 / 60; });
   await p.waitForFunction(() => !!window.__rdzen.narz.powtorka, null, { timeout: 1500000, polling: 100 });
-  const t0 = Date.now(); await p.evaluate(() => { window.__klatka = 1 / 60; });
+  const t0 = Date.now(); await p.evaluate(() => { window.__klatka = 1 / 60;
+    // próbnik ekspozycji zbliżeń (2.1.24): ujęcie powtórki i bliskość w każdej klatce rAF — mruganie przy cięciach
+    window.__bl = []; const f = () => { const n = window.__rdzen.narz; if (n.powtorka || window.__bl.length < 2) window.__bl.push([n.powtorka ?? "-", +(n.bliskosc ?? -1).toFixed(3)]); if (window.__bl.length < 20000) requestAnimationFrame(f); }; requestAnimationFrame(f); });
   const wyj = path.join(WYJ, "powtorka_mg3d"); fs.mkdirSync(wyj, { recursive: true });
   const byly = new Set(), kol = [], seria = []; let pominieto = false;
   for (;;) {
@@ -179,6 +181,10 @@ if (process.argv.includes("--powtorka-ujecia")) {
     const klucz = st.uj; if (!byly.has(klucz) && st.u >= (st.uj === "plansza" ? 0.45 : 0.5)) { byly.add(klucz); const f = path.join(wyj, `${String(byly.size).padStart(2, "0")}_${st.uj}.jpg`); await p.screenshot({ path: f, type: "jpeg", quality: 70 }); kol.push(st.uj); console.log("zrzut", path.relative(GRA, f), (fs.statSync(f).size / 1024).toFixed(0) + " kB"); }
     await p.waitForTimeout(150);
   }
+  console.log("  BLISKOŚĆ w powtórce:", JSON.stringify(await p.evaluate(() => { const b = window.__bl, uj = {}; let zw = 0, skoki = 0, przedB = null, przedU = null;
+    for (const [u, v] of b) { const s = (uj[u] ??= { n: 0, min: 9, max: -9 }); s.n++; s.min = Math.min(s.min, v); s.max = Math.max(s.max, v);
+      if (przedB !== null) { const dd = v - przedB; if (Math.abs(dd) > 0.4) skoki++; if (przedU === u && dd !== 0 && s.kier && Math.sign(dd) !== s.kier) zw++; if (dd !== 0) s.kier = Math.sign(dd); } przedB = v; przedU = u; }
+    for (const s of Object.values(uj)) delete s.kier; return { klatek: b.length, ujecia: uj, skokowPowyzej04: skoki, zawrotowWUjeciu: zw }; })));
   console.log("  powtórka: ujęcia", kol.join(" → "), "· czas ściany", ((Date.now() - t0) / 1000).toFixed(0), "s");
   await p.waitForTimeout(800);
   const w = await p.evaluate(() => { const d = window.__rdzen.narz.diagPilki, zyw = new Map(), odt = []; for (const e of d) { if (e[4] === 1) odt.push(e); else if (!e[4]) zyw.set(e[0], e); } // 2 = dobieg do siatki (celowo poza grą)
@@ -248,7 +254,7 @@ if (process.argv.includes("--s5")) {
   const c = await b.newContext({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: 1, userAgent: UA17 }); const p = await c.newPage();
   p.on("pageerror", (e) => bledy.push(String(e).slice(0, 200)));
   await p.addInitScript((noc) => { localStorage.setItem("dz_renderer", "webgl"); localStorage.setItem("dz_studio", JSON.stringify({ tv: true, data: noc ? "2026-11-14" : "2026-12-05", godz: noc ? "20:45" : "15:00", jakosc: 3, bezWyjscia: true, dtMaks: 0.25 })); }, NOC);
-  await p.goto(URL0 + `#tempo=1&profil=komputer&pogoda=${process.env.POGODA ?? "snieg"}${NOC ? "&noc=1" : ""}`);
+  await p.goto(URL0 + `#tempo=1&profil=${process.env.PROFIL_URZ ?? "komputer"}&pogoda=${process.env.POGODA ?? "snieg"}${NOC ? "&noc=1" : ""}`);
   await p.waitForFunction(() => !!window.__rdzen && !!window.__studio, null, { timeout: 240000 }); await p.waitForTimeout(8000);
   await p.evaluate(() => { window.__klatka = 0; }); await p.waitForTimeout(500); await zapisz(p, pre + "_tv");
   const ujecia = [["blisko0", 0, 3.4, 1.55, 1.15, 40], ["blisko1", 0.9, 3.4, 1.55, 1.15, 40], ["blisko2", -0.9, 3.4, 1.55, 1.15, 40], ["blisko3", Math.PI, 3.4, 1.55, 1.15, 40], ["twarz0", 0, 1.9, 1.62, 1.5, 30], ["twarzPi", Math.PI, 1.9, 1.62, 1.5, 30]];
@@ -319,7 +325,16 @@ if (process.argv.includes("--hala")) {
     await czekaj(p, "r.o.ciala.size >= 10 && r.o.zdarzenia.length > 8", 200000); await zapisz(p, "hala_" + d + "_tv");
     await czekaj(p, "r.o.ciala.size >= 10 && r.o.zdarzenia.length > 30", 200000);
     const st = await p.evaluate(() => { const r = window.__rdzen; return { ciala: r.o.ciala.size, zd: r.o.zdarzenia.length, gole: r.o.zdarzenia.filter((z) => z.typ === "gol").length, pilka: r.o.pilka.p.map((v) => +v.toFixed(1)) }; });
-    console.log(`  ${d}:`, JSON.stringify(st)); await zapisz(p, "hala_" + d); await c.close();
+    console.log(`  ${d}:`, JSON.stringify(st)); await zapisz(p, "hala_" + d);
+    if (process.env.ZBL) { // zbliżenie (ekspozycja zbliżeń 2.1.24): przed = mnożniki 1, po = wartości z kodu; szeroki plan po powrocie
+      await p.evaluate(() => { window.__klatka = 0; }); const z0 = await p.evaluate(() => ({ ...window.__rdzen.narz.zblizenie }));
+      for (const [suf, zb] of [["przed", { ekspozycja: 1, ekspozycjaNoc: 1, prog: 0, sila: 1 }], ["po", z0]]) {
+        await p.evaluate((zb) => { const r = window.__rdzen, f = r.o.__f ?? 1; Object.assign(r.narz.zblizenie, zb); const g = [...r.o.ciala.values()].find((x) => !x.bramkarz);
+          r.narz.kamera = { poz: [g.p[0] * f + 2.4, 1.55, g.p[1] * f + 2.4], cel: [g.p[0] * f, 1.15, g.p[1] * f], fov: 40 }; }, zb);
+        await p.waitForTimeout(1500); await zapisz(p, `hala_${d}_zblizenie_${suf}`); }
+      await p.evaluate(() => { window.__rdzen.narz.kamera = null; }); await p.waitForTimeout(1500); await zapisz(p, `hala_${d}_tv_po_zblizeniu`);
+      console.log("  bliskosc po powrocie:", await p.evaluate(() => { const r = window.__rdzen; return [r.narz.bliskosc, r.rezyser.teraz?.rodzaj, r.kamera.position.toArray().map((v) => +v.toFixed(1)), !!r.narz.kamera]; })); }
+    await c.close();
   }
   await b.close(); srv.close(); if (bledy.length) console.log("BŁĘDY strony:", [...new Set(bledy)].slice(0, 10)); process.exit(0);
 }
