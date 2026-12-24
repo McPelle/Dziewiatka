@@ -9073,7 +9073,8 @@ async function sekcja275Okno360Pamiec() {
   await new Promise((r) => setTimeout(r, 5)); z1(); z1(); await new Promise((r) => setTimeout(r, 5)); const przed = kol.length; kol.push("zamknięte"); z2(); await cz;
   ok(przed === 0 && kol.join() === "zamknięte,praca" && !W.obrazyWstrzymane(), "obrazy w tle czekają na zamknięcie wszystkich okien 360° i ruszają zaraz potem");
   ok(/await czekajNaObrazy3D\(\);/.test(rd) && /wstrzymajObrazy3D\(\) : undefined\), \[widoczny\]/.test(okno) && !/from "three"/.test(wst), "okno 360° wstrzymuje wspólny renderer obrazów (bez three.js w paczce startowej)");
-  ok(/this\.zapas = \{ klucz: klB, tryb: this\.tryb, post: stara \}/.test(sc) && /compileAsync\(post\.g/.test(sc), "przełącznik trybu: druga postać zostaje w scenie, shadery kompilowane przed podmianą");
+  ok(/class TrybyPostaci/.test(sc) && /return this\.przelacz\(k\.tryb, t00\)/.test(sc) && /tr\.rozgrzej\(w\.r, this\.kamera, this\.scena, tryb\)/.test(sc) && /r\.compile\(grupa, kamera, scena\)/.test(sc) && /compileAsync\(post\.g/.test(sc) && !/bezTwarzy: sam/.test(sc),
+    "przełącznik trybu (2.1.23): ta sama postać — ukrycie ciała i materiały z wnętrzem, drugi tryb skompilowany w tle (bez budowy od nowa)");
   const cs = /const CZESCI_STROJU = new Set\(\[(.*?)\]\)/.exec(sc)?.[1] ?? "";
   ok(["Koszulka", "Spodenki", "Getry", "Buty", "Korki"].every((x) => cs.includes(`"${x}"`)) && !/Oczy|Zeby|Rogowka|Rzesy|Jezyk|Wlosy|Skora/.test(cs), "sam strój: tylko części stroju (bez oczu i zębów w powietrzu)");
 }

@@ -10,7 +10,7 @@ Obracanie całego kompletu palcem (dotyk) albo myszą — wszędzie, gdzie gra p
 - `Widok360.tsx` + `scena360.ts` — leniwy kawałek 3D (tylko przez `import()`; sprawdzenie: `node scripts/paczka/graf.mjs --sciezka src/ui/stroj360/scena360.ts`).
   - postać z tego samego modelu co mecz (`zawodnik3d.stworzPostac`, twarz/karnacja/budowa z DNA, poza „stoi” ze studia ruchu),
   - projekt kompletu ze Studia strojów 3D (`wzorStroju.malujProjekt` + `malujRekawy` + `wlaczRekawy`): herb, producent, sponsorzy, naszywki ligi/UEFA, nazwisko i numer, numer na spodenkach, opaski, edycje,
-  - tryb „sam strój” (niewidzialny manekin: bez ciała, widoczne wnętrze kołnierza i nogawek), „zimowy” (termo pod spodem, rękawiczki), bramkarz z długim rękawem i rękawicami,
+  - tryb „sam strój” (niewidzialny manekin: bez ciała, widoczne wnętrze kołnierza i nogawek; 2.1.23: ta sama postać — przełącznik tylko ukrywa ciało i podmienia materiały koszulki, spodenek i getrów na wersję z wnętrzem, skompilowaną w bezczynności po pierwszym otwarciu: `TrybyPostaci`), „zimowy” (termo pod spodem, rękawiczki), bramkarz z długim rękawem i rękawicami,
   - gesty: przeciąganie poziome = obrót 360° z bezwładnością, pionowe = pochylenie (ograniczone) albo przesuw kadru po przybliżeniu, szczypanie/kółko = zbliżenie w stronę palca, dwuklik/dwukrotne stuknięcie = przód, klawiatura (strzałki, +/−, 0); auto-obrót do pierwszego dotknięcia,
   - kadry: przód, herb, rękaw (naszywka), plecy (nazwisko i numer), spodenki, getry i korki,
   - jeden wspólny `WebGLRenderer` (stos właścicieli: okno przejmuje kontekst, podgląd pod spodem zostaje jako obraz ostatniej klatki), pętla stoi, gdy widok jest poza ekranem / karta ukryta / nic się nie rusza, kontekst zwalniany 15 s po zamknięciu ostatniego podglądu.
