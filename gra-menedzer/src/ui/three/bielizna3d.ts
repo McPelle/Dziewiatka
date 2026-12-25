@@ -439,7 +439,8 @@ if (uCut > -0.5 && vBzK.y < 0.8 && vBzK.y > bzC) {${GLSL_LAJKRY("vBzK.y", "vBzK.
     diffuseColor.rgb = mix(diffuseColor.rgb, uLjLK, texture2D(uLjL, vec2(uvL.x, 1.0 - uvL.y)).a * step(0.0, uvL.x) * step(uvL.x, 1.0) * step(0.0, uvL.y) * step(uvL.y, 1.0));
   }
 }
-if (vBzK.y > uGetOd && vBzK.y < uGetDo) diffuseColor.rgb = uGetK * (1.0 - 0.16 * smoothstep(uGetDo - 0.017, uGetDo - 0.015, vBzK.y)); // 2.1.11: ściągacz getra (1,5 cm) przy górnej krawędzi
+float bzG = 0.0;
+if (vBzK.y > uGetOd && vBzK.y < uGetDo) { bzG = 1.0; bzR = 0.86; diffuseColor.rgb = uGetK * 0.86 * (1.0 - 0.16 * smoothstep(uGetDo - 0.017, uGetDo - 0.015, vBzK.y)); } // 2.1.11: ściągacz getra (1,5 cm) przy górnej krawędzi; 2.1.27 (G135): matowa dzianina, odcień jak siatka getra
 if (uTermoTyp > 0.5 && abs(vBzK.x) < 0.2 && vBzK.y > 1.3) {
   float gt = bzGoraTermo(vBzK, uTermoTyp);
   float rs = bzRSzyi(vBzK);
@@ -455,7 +456,20 @@ if (uTermoTyp > 0.5 && abs(vBzK.x) < 0.2 && vBzK.y > 1.3) {
     } else diffuseColor.rgb *= 1.0 - 0.18 * smoothstep(gt - 0.007, gt - 0.005, vBzK.y) * (1.0 - smoothstep(gt - 0.004, gt - 0.002, vBzK.y)); // szew ściągacza dekoltu
   }
 }`)
-      .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nif (bzR >= 0.0) roughnessFactor = bzR;");
+      .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nif (bzR >= 0.0) roughnessFactor = bzR;")
+      // 2.1.27 [postac] (G135): dzianina getra na skórze („nad kolano”) — zamiast porów i guzków skóry pionowy prążek dzianiny
+      // (ok. 3 mm, wypukłość z pochodnych ekranu) na gładkiej normalnej siatki. Po normal_fragment_maps i mikrostrukturze skóry.
+      .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
+if (bzG > 0.5) {
+  vec3 bzN = normalize(vNormal);
+  #ifdef DOUBLE_SIDED
+  bzN *= faceDirection;
+  #endif
+  float bzF = atan(vBzK.z - 0.01, abs(vBzK.x) - 0.1) * 110.0, bzH = 0.00025 * sin(bzF) * (1.0 - smoothstep(0.35, 0.9, fwidth(bzF))); // bez mory w oddaleniu
+  vec3 bzDx = dFdx(-vViewPosition), bzDy = dFdy(-vViewPosition), bzR1 = cross(bzDy, bzN), bzR2 = cross(bzN, bzDx);
+  float bzDet = dot(bzDx, bzR1); vec3 bzGr = sign(bzDet) * (dFdx(bzH) * bzR1 + dFdy(bzH) * bzR2);
+  normal = normalize(abs(bzDet) * bzN - bzGr);
+}`);
   });
   ud.lajkryU = U; return U;
 }
