@@ -77,6 +77,7 @@ const EKSTRAKLASA100_GRANAT = require("../../assets/ligi/ekstraklasa100_rekaw_gr
 function naszywkaEkstraklasy(jub = false): { uri: string; prop: number } {
   const z = zrodloZasobuLigi(jub ? "ekstraklasaRekaw100" : "ekstraklasaRekaw"); return { uri: uriZasobu(z.src) ?? "", prop: z.prop };
 }
+/** Warianty kolorystyczne naszywki Ekstraklasy (biały / granat) — od sesji 7 NIE używane na koszulce ani opasce (jeden plik u wszystkich). */
 export function wariantyNaszywkiEkstraklasy(jub = false): { kolor: string; uri: string }[] {
   return [{ kolor: "#ffffff", uri: naszywkaEkstraklasy(jub).uri }, { kolor: "#0e1d45", uri: uriZasobu(jub ? EKSTRAKLASA100_GRANAT : EKSTRAKLASA_GRANAT) ?? "" }].filter((w) => w.uri);
 }
@@ -98,7 +99,9 @@ export function naszywkaProjektu(n: Naszywka): NaszywkaProjektu | null {
   const o = obrazEmblematu(n.emblemat); if (!o) return null;
   const prop = Math.max(0.5, Math.min(4.2, o.prop));
   // znak z własnym polem (Betclic, ligi 1–3, odznaki UEFA/PZPN): bez obwódki haftu, z cieniem grubości naszywki
-  if (n.emblemat.typ === "zasob" && (n.emblemat.klucz === "ekstraklasaRekaw" || n.emblemat.klucz === "ekstraklasaRekaw100")) return { id: n.id, uri: o.uri, prop, obwodka: "transparent", promien: 0, warianty: wariantyNaszywkiEkstraklasy(n.emblemat.klucz === "ekstraklasaRekaw100") };
+  // Sesja 7 (gracz 25.12): naszywka Ekstraklasy — JEDEN plik u wszystkich 18 klubów (biały znak, bez zamiany na wariant granatowy wg
+  // rękawu); kontrast na jasnej tkaninie daje obwódka haftu w kształcie znaku (kolor #ffffff → obwodkaHaftu), tak samo na opasce.
+  if (n.emblemat.typ === "zasob" && (n.emblemat.klucz === "ekstraklasaRekaw" || n.emblemat.klucz === "ekstraklasaRekaw100")) return { id: n.id, uri: o.uri, prop, obwodka: "transparent", promien: 0, kolor: "#ffffff" };
   return o.pole ? { id: n.id, uri: o.uri, prop, obwodka: "transparent", promien: 0, pole: true } : { id: n.id, uri: o.uri, prop, obwodka: "transparent", promien: 0, kolor: kolorZnaku(n.emblemat) };
 }
 

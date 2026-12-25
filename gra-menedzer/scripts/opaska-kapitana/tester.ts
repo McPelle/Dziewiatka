@@ -12,7 +12,11 @@
 //    (albo do obwódki); opaska do rękawu ≥ 3:1 (albo krawędź). Kadry: każda federacja z danymi strojów × rodzaj meczu (A i młodzież)
 //    — tło w 2 barwach narodowych (gdzie przepis pozwala), jednokolorowa z przepisu — w barwie narodowej (Polska nie biała).
 // 6. ZNAK I GODŁO — Lech (mistrz) i Cracovia: znak na opasce = naszywka prawego rękawu (naszywkaMeczu); godło kadry = herbKadryUri().
+// 7. JEDEN ZNAK (sesja 7, gracz 25.12) — jedenZnak.ts: 4 kariery (menedżer, własny klub, zawodnik, hala/plaża) + światy 5 województw:
+//    plik znaku na opasce == plik naszywki na rękawie i jeden plik na rozgrywki (Ekstraklasa u 18 klubów, ligi ZPN, PP ZPN wg woj.).
 import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import path from "node:path";
 import { nowaGra } from "../../src/engine/swiat";
 import { SCIEZKI } from "../../src/data/sciezki";
 import { rozpocznijKariere } from "../../src/engine/sezon";
@@ -175,9 +179,17 @@ console.log(`3. świat: ${swiaty.length} światów, ${nKlubow} klubów, ${nSw} o
   const nL = naszywkaMeczu(s, undefined as never, po("Lech Poznań")).naszywki.find((x) => x.miejsce === "rekawPrawy"), nC = naszywkaMeczu(s, undefined as never, po("Cracovia")).naszywki.find((x) => x.miejsce === "rekawPrawy");
   console.log(`6. Lech: ${nL?.id} („${nL?.nazwa}”) · Cracovia: ${nC?.id} („${nC?.nazwa}”) — znak na opasce = projekt.prawy[0] (naszywkiObraz.znakiOpaski; sprawdza też arkusz)`);
   ok(!!nL && !!nC, "Lech i Cracovia mają naszywkę prawego rękawu");
+  ok(nL?.id === nC?.id && JSON.stringify(nL?.emblemat) === JSON.stringify(nC?.emblemat), `Lech (mistrz) i Cracovia — różne naszywki Ekstraklasy: ${nL?.id} / ${nC?.id} (jedne rozgrywki = jeden znak; smaczki.NASZYWKA_MISTRZA_NA_REKAWIE)`);
   const NO = readFileSync(new URL("../../src/ui/naszywkiObraz.ts", import.meta.url), "utf8");
   ok(/const n = kap\.znakRozgrywek \? projekt\.prawy\[0\]/.test(NO), "znak rozgrywek opaski = projekt.prawy[0] (ta sama naszywka co rękaw)");
   ok(/if \(\/\^\(POL\|polska\)\$\/i\.test\(kod\)\) return herbKadryUri\(\);/.test(NO) && /kadra \? herbKadry\(r\.kraj!/.test(NO) && /^data:image\/(svg\+xml|png)/.test(herbKadryUri()) /* G60 (2.1.26): godło RP w PNG */, "godło na opasce kadry Polski = herbKadryUri() — ten sam obraz co na koszulce (StrojeKadry, NaszywkiMeczuR)"); }
+
+// ——— 7. jeden znak na rozgrywki: opaska = naszywka rękawu 1:1, u wszystkich drużyn tych samych rozgrywek ten sam plik ———
+// (osobny proces: moduły UI — naszywkiObraz — potrzebują atrapy react-native i zaślepek środowiska testów karier)
+{
+  const w = spawnSync("npx", ["tsx", path.join(__dirname, "jedenZnak.ts")], { encoding: "utf8", maxBuffer: 1 << 26 });
+  const out = (w.stdout ?? "").trim(); console.log(out.split("\n").filter((l) => !/^\d+ błędów$/.test(l)).join("\n"));
+  ok(w.status === 0, `7. jeden znak na rozgrywki / opaska = naszywka rękawu: kod ${w.status} (${out.split("\n").find((l) => l.includes("✗"))?.trim() ?? (w.stderr ?? "").slice(0, 200)})`); }
 
 for (const t of pierwsze) console.log(`  ✗ ${t}`);
 console.log(`\n${testy} testów, ${bledy} błędów`);

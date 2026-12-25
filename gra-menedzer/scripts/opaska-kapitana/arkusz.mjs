@@ -9,6 +9,8 @@ const TU = path.dirname(fileURLToPath(import.meta.url)), GRA = path.resolve(TU, 
 const OUT = path.resolve(process.argv[2] || path.join(GRA, "scripts/regresja/zrzuty_sesja7/opaska_kapitana_arkusz.jpg"));
 const BUD = fs.mkdtempSync(path.join(process.env.STUDIO_TMP || os.tmpdir(), "opaska-"));
 await new Promise((ok, zle) => { const c = spawn("npx", ["tsx", path.join(TU, "stanArkusza.ts"), path.join(BUD, "stan.json")], { cwd: GRA, stdio: "inherit" }); c.on("exit", (k) => (k ? zle(new Error(`stanArkusza: ${k}`)) : ok())); });
+// sesja 7 (arkusz „naszywka = opaska 1:1”): światy ścieżek z różnych województw — STAN2=<id ścieżki>[,<id ścieżki>] → stan2.json, stan3.json
+for (const [i, sc] of (process.env.STAN2 ?? "").split(",").filter(Boolean).entries()) await new Promise((ok, zle) => { const c = spawn("npx", ["tsx", path.join(TU, "stanArkusza.ts"), path.join(BUD, `stan${i + 2}.json`), sc], { cwd: GRA, stdio: "inherit" }); c.on("exit", (k) => (k ? zle(new Error(`stanArkusza ${sc}: ${k}`)) : ok())); });
 const esbuild = await import(GRA + "/node_modules/esbuild/lib/main.js");
 const stub = { name: "stub", setup(b) {
   b.onResolve({ filter: /^react-native$/ }, () => ({ path: GRA + "/node_modules/react-native-web/dist/cjs/index.js" }));

@@ -5,6 +5,7 @@
 import type { StanGry } from "../types";
 import type { MeczOpis, PucharUefa } from "./typy";
 import { podzialWoj } from "../../data/przynaleznosc/podzial";
+import { wojKlubu } from "../regiony";
 
 /** Triumfy w Pucharze Europy / LM (stan po finale 2025: PSG pierwszy raz) — klucz: wzorzec nazwy klubu w danych gry. */
 const TRIUMFY_LM: [RegExp, number][] = [[/^Real Madryt|^Real Madrid/i, 15], [/^(AC )?Milan\b/i, 7], [/^Bayern/i, 6], [/^Liverpool/i, 6], [/^(FC )?Barcelona/i, 5], [/^Ajax/i, 4],
@@ -37,9 +38,17 @@ export function klubowyMistrzSwiata(s: S, klubId: string): number | null {
 }
 
 /** Skrót związku województwa klubu (na odznakę Pucharu Polski ZPN), np. „WZPN”, „Śl. ZPN”. */
+/** Sesja 7: województwo związku klubu (PP ZPN — organizator = wojewódzki ZPN): przynależność, pole woj, a dla klubów lig centralnych
+ *  i III ligi (bez pola woj) — województwo z danych regionów (miasto / liga, regiony.wojKlubu). Wcześniej klub centralny bez woj
+ *  dostawał w PP ZPN logo SWOJEJ ligi (Ekstraklasa, Betclic) albo znak obcego ZPN — u drużyn tych samych rozgrywek różne znaki. */
+export function wojZwiazkuKlubu(s: Pick<StanGry, "kluby">, klubId: string): string | undefined {
+  const k = s.kluby[klubId]; if (!k) return undefined;
+  // klub ligi ZPN (poziom 5+) bez województwa w danych (ścieżka domyślna, region losowy) — bez zgadywania z nazwy miasta: jak jego
+  // naszywka ligowa (znak PZPN), żeby drużyny tych samych rozgrywek nie dostawały różnych znaków
+  return k.przynaleznosc?.woj ?? k.woj ?? ((k.poziom ?? 9) <= 4 ? wojKlubu(k) : undefined);
+}
 export function skrotZpnKlubu(s: Pick<StanGry, "kluby">, klubId: string): string | undefined {
-  const k = s.kluby[klubId]; const woj = k?.przynaleznosc?.woj ?? k?.woj;
-  return podzialWoj(woj)?.skrot.replace(/ (Warszawa|Rzeszów|Zielona Góra)$/, "");
+  return podzialWoj(wojZwiazkuKlubu(s, klubId))?.skrot.replace(/ (Warszawa|Rzeszów|Zielona Góra)$/, "");
 }
 
 export interface RozgrywkiKlubu { klucz: string; etykieta: string; mecz: MeczOpis }
