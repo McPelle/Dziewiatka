@@ -2,7 +2,7 @@
 
 Stan na: 25.12.2026, około 4:45 (czas polski). Plik aktualizuje Claude, czyli sesja koordynująca.
 
-**Teraz:** wydana jest 2.1.24 (25.12, 4:34 PL; `claude/zrodla-gry` 42062e56, `gh-pages` d8ae5bc2), trzy kontrole po wydaniu zielone. Kandydat 2.1.25: `cdbbffff` na `claude/latka-2125`, pełne testy od 4:42 PL. Astra zakończyła Test 7 (`astra-praca` b25d9af3): trzy ostatnie pliki scalone trójstronnie do 2.1.25; prace Astry wstrzymane. Kolejka 2.1.26: numery wg protokołu i warstwy sędziego (S5), kamizelka GPS i akredytacje (S7), składy i strzelcy w protokole hali (S3 8db19e598), pierwsza klatka meczu i podpięcie planera (S4), kadra sędziów 1:1 (S6).
+**Teraz:** wydana jest 2.1.25 (25.12, 9:11 PL; `claude/zrodla-gry` 89e6a8d56, `gh-pages` 7e919fb93). Następna 2.1.26 zbiera się na `claude/latka-2126`: wyjście drużyn z tunelu, murawa nocą, powtórki goli, opaska w barwach klubu, tunel futsalu; wydanie planowane 25.12 ok. 21:00 PL. Astra zakończyła pracę (`astra-praca` b25d9af3), wszystko scalone trójstronnie w 2.1.25. Wspólna lista: 258 otwartych punktów.
 
 ## ⛔ ZMIANA PODZIAŁU (decyzja Patryka, 24.12 ok. 15:05 PL) — ważniejsza niż wszystko poniżej
 
