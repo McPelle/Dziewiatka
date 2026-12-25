@@ -55,3 +55,4 @@ Mecz zawodnika w drugim zespole klubu widać w kalendarzu jako osobny mecz, a ka
 Po „Dalej” gra liczy dzień w częściach, więc ekran nie zamiera na słabszym telefonie; wynik dnia jest ten sam, a zapis zawsze obejmuje cały dzień.
 Gra schowana w tło w trakcie liczenia dnia zapisuje cały dzień, a wczytanie innego zapisu w tej chwili nie miesza dwóch karier.
 Mecz 3D: scena meczu buduje się przed obrazami strojów i postaci, których akurat nie widać, więc nie czeka na nie w kolejce.
+Długie przeglądanie klubów i zawodników z grafiką 3D zużywa mniej pamięci (iPhone nie zamyka karty) — portrety wyglądają tak samo.
