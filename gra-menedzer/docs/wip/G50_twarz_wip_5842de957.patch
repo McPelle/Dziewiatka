@@ -1,0 +1,353 @@
+From 5842de957ddde9f7b0b4aee01119eda2bbe58d00 Mon Sep 17 00:00:00 2001
+From: McPelle <McPelle@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 18:05:46 +0000
+Subject: [PATCH] =?UTF-8?q?[postac]=20WIP=20G50=20twarz=20(niedoko=C5=84cz?=
+ =?UTF-8?q?one,=20nieprzetestowane=20=E2=80=94=20przerwane=20przez=20STOP)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01GmL7GNVLDEtKYfHAMusRdT
+---
+ .../src/ui/three/renderer/portyPostaci.ts     | 20 ++++-
+ .../src/ui/three/renderer/zgodnosc.ts         |  2 +-
+ .../src/ui/three/twarzMeczu/galkiOczne.ts     | 83 +++++++++++++++++++
+ .../src/ui/three/twarzMeczu/twarzZywa.ts      | 38 ++++++++-
+ gra-menedzer/src/ui/three/twarzModelu.ts      | 21 +++--
+ 5 files changed, 153 insertions(+), 11 deletions(-)
+ create mode 100644 gra-menedzer/src/ui/three/twarzMeczu/galkiOczne.ts
+
+diff --git a/gra-menedzer/src/ui/three/renderer/portyPostaci.ts b/gra-menedzer/src/ui/three/renderer/portyPostaci.ts
+index d6c93367d..401134e9e 100644
+--- a/gra-menedzer/src/ui/three/renderer/portyPostaci.ts
++++ b/gra-menedzer/src/ui/three/renderer/portyPostaci.ts
+@@ -305,6 +305,12 @@ function twarz(dane: unknown, m: THREE.Material): THREE.Material {
+ 
+   } );
+ 
++  // G50: menisk łzowy dolnej powieki — lustro GLSL twarzZywa.zMenisk
++  const zMenisk = FnL( ( [ p_immutable ]: W[] ) => {
++  	const p: W = vec3( p_immutable ), ax: W = abs( p.x ), q: W = vec3( ax, p.y, p.z ).sub( vec3( 0.0284, - 0.00315, 0.0064 ) );
++  	return step( 0.5, uZSkora.x ).mul( smoothstep( 0.0124, 0.0111, length( q ) ) ).mul( smoothstep( - 0.0048, - 0.0066, p.y ) ).mul( smoothstep( 0.0115, 0.0065, abs( ax.sub( 0.0268 ) ) ) ).mul( step( 0.0, q.z ) );
++  } );
++
+   const twarzKolor = FnL( ( [ alb_immutable ]: W[] ) => {
+ 
+   	const alb = vec3( alb_immutable ).toVar();
+@@ -339,6 +345,7 @@ function twarz(dane: unknown, m: THREE.Material): THREE.Material {
+   		alb.mulAssign( sub( 1.0, wLin.mul( 0.32 ) ).mul( sub( 1.0, wPdW.mul( 0.4 ) ) ) );
+   		const wRef = ex( ax, 0.009 ).mul( ex( p.y.add( 0.0768 ), 0.0028 ) ).mul( smoothstep( 0.0, 0.02, p.z ) ); // refleks dolnej wargi (lustro GLSL)
+   		alb.assign( mix( alb, alb.mul( 1.45 ).add( 0.06 ), wRef ) );
++  		alb.assign( mix( alb, vec3( dot( alb, vec3( 0.3, 0.55, 0.15 ) ) ).mul( vec3( 1.25, 0.82, 0.8 ) ).mul( 1.1 ).add( 0.03 ), zMenisk( p ).mul( 0.7 ) ) ); // G50: wilgotny brzeg dolnej powieki (lustro GLSL)
+   		// okluzja wnęk twarzy 4K — lustro GLSL
+   		const wOcz = ex( ax.sub( 0.03 ), 0.017 ).mul( ex( p.y.sub( 0.0055 ), 0.005 ) ).mul( smoothstep( - 0.015, 0.01, p.z ) )
+ 			.add( ex( ax.sub( 0.016 ), 0.007 ).mul( ex( p.y.sub( 0.001 ), 0.008 ) ).mul( smoothstep( - 0.01, 0.015, p.z ) ).mul( 0.8 ) );
+@@ -521,7 +528,7 @@ function twarz(dane: unknown, m: THREE.Material): THREE.Material {
+       .add(exp(pow(ax.sub(0.045).div(0.014), 2.0).negate().sub(pow(p.y.add(0.03).div(0.01), 2.0))).mul(0.7))
+       .add(exp(pow(ax.div(0.015), 2.0).negate().sub(pow(p.y.add(0.0775).div(0.0045), 2.0))).mul(2.0)) // 2.1.20: połysk środka dolnej wargi
+       .mul(smoothstep(-0.01, 0.02, p.z)), 0.0, 1.0); });
+-  if (maSzorstkosc(n)) n.roughnessNode = FnL(() => zPolysk(materialRoughness).mul(sub(1.0, strefaT().mul(0.45).mul(uOczy3d))).mul(sub(1.0, uSkM.mul(0.45))))();
++  if (maSzorstkosc(n)) n.roughnessNode = FnL(() => mix(zPolysk(materialRoughness).mul(sub(1.0, strefaT().mul(0.45).mul(uOczy3d))).mul(sub(1.0, uSkM.mul(0.45))), 0.12, zMenisk(vec3(vTw)).mul(uOczy3d)))(); // G50: + film łzowy brzegu powieki
+   // 2.1.20 (pkt 44): pory (~1 mm) i ziarno skóry (~3 mm) 4K w zbliżeniu — lustro GLSL (normal_fragment_maps): zaburzenie normalnej
+   // z szumu wysokości przez pochodne ekranowe, wygaszone poniżej piksela, bez warg
+   n.normalNode = FnL(() => {
+@@ -851,8 +858,17 @@ function strojLod(dane: unknown, m: THREE.Material): THREE.Material {
+   return n;
+ }
+ 
++/** G50 (sesja 5): obrót gałki 4K za wzrokiem — lustro GLSL twarzMeczu/galkiOczne (tam w układzie wiązania); tu macierz w układzie
++ *  siatki po skinningu (positionNode działa po morfach i skinningu), wybór lewa / prawa z pozycji spoczynkowej. */
++function galkaTSL(n: THREE.Material & Record<string, W>, d: U | undefined): void {
++  if (!d?.uGalkaSL || !d.uGalkaSP) return;
++  const uL: W = zU(d.uGalkaSL), uP: W = zU(d.uGalkaSP);
++  n.positionNode = FnL(() => { const p4: W = vec4(positionLocal, 1.0); return mix(uP.mul(p4).xyz, uL.mul(p4).xyz, step(0.0, positionGeometry.x)); })();
++}
++function rogowka4k(dane: unknown, m: THREE.Material): THREE.Material { const n = wezlowy(m); galkaTSL(n, dane as U | undefined); return n; }
+ function oczy4k(dane: unknown, m: THREE.Material): THREE.Material {
+   const n = wezlowy(m); const d = dane as U | undefined; const mapa = (m as THREE.MeshStandardMaterial).map;
++  galkaTSL(n, d);
+   if (!d?.uTecz || !mapa) return n;
+   const uT = zU(d.uTecz), uS = zU(d.uSrodek, 0.4), uvO: W = varying(attribute("uv", "vec2"));
+   n.colorNode = FnL(() => {
+@@ -925,6 +941,6 @@ export function zarejestrujPortyPostaci(PORTY: Map<string, FabrykaPortu>) {
+   const zs = (n: THREE.Material, m: THREE.Material): THREE.Material => { const st = m.userData?.tkanina as StanTk | undefined; return st?.brud ? stanTkaniny(n as never, st) : n; };
+   const z = (f: FabrykaPortu): FabrykaPortu => (_d, m) => zs(f(daneTSL(m), m), m);
+   PORTY.set("twarz", z(twarz)); PORTY.set("skora", z(skora)); PORTY.set("mankiet", z(mankiet)); PORTY.set("stroj", z(stroj));
+-  PORTY.set("getry", z(getry)); PORTY.set("skarpety", z(skarpety)); PORTY.set("buty", z(buty)); PORTY.set("opaska", z(opaska)); PORTY.set("opaskaGlowy", z(opaskaGlowy)); PORTY.set("oczy4k", z(oczy4k)); PORTY.set("strojLod", z(strojLod)); // 2.1.14; 2.1.20 oczy 4K
++  PORTY.set("getry", z(getry)); PORTY.set("skarpety", z(skarpety)); PORTY.set("buty", z(buty)); PORTY.set("opaska", z(opaska)); PORTY.set("opaskaGlowy", z(opaskaGlowy)); PORTY.set("oczy4k", z(oczy4k)); PORTY.set("rogowka4k", z(rogowka4k)); /* G50 */ PORTY.set("strojLod", z(strojLod)); // 2.1.14; 2.1.20 oczy 4K
+   PORTY.set("tkanina", (_d, m) => zs(wezlowy(m), m)); // fałdy, szwy, nadruki tkaniny, bielizna, akcesoria — w WebGPU bez tych dodatków
+ }
+diff --git a/gra-menedzer/src/ui/three/renderer/zgodnosc.ts b/gra-menedzer/src/ui/three/renderer/zgodnosc.ts
+index d62791e9a..8e13709bf 100644
+--- a/gra-menedzer/src/ui/three/renderer/zgodnosc.ts
++++ b/gra-menedzer/src/ui/three/renderer/zgodnosc.ts
+@@ -21,7 +21,7 @@ const PUSTY_OBC = THREE.Material.prototype.onBeforeCompile;
+ const maWlasnyShader = (m: THREE.Material) => typeof m.onBeforeCompile === "function" && m.onBeforeCompile !== PUSTY_OBC;
+ 
+ /** Rodzaje z portem TSL w portyTSL.ts (do oceny zgodności bez ładowania three/webgpu — trzymać w zgodzie z rejestrem PORTY). */
+-export const PORTY_ZNANE = new Set<string>(["niebo", "twarz", "skora", "mankiet", "stroj", "getry", "skarpety", "buty", "tkanina", "opaskaGlowy", "oczy4k", "strojLod", "opaska"]); // 2.1.20: „oczy4k” — oczy postaci 4K (sesja 5)
++export const PORTY_ZNANE = new Set<string>(["niebo", "twarz", "skora", "mankiet", "stroj", "getry", "skarpety", "buty", "tkanina", "opaskaGlowy", "oczy4k", "strojLod", "opaska", "rogowka4k"]); // 2.1.20: „oczy4k” — oczy postaci 4K (sesja 5); G50: „rogowka4k” — rogówka 4K obracana z gałką
+ 
+ // ——— P16: porty postaci (portyPostaci.ts). Materiał postaci niesie rodzaj portu w `userData.tsl` (napis — przeżywa clone()),
+ // a dane (te same obiekty uniformów co w GLSL) w słabej mapie obok materiału. Klon bez danych dostaje sam materiał węzłowy.
+diff --git a/gra-menedzer/src/ui/three/twarzMeczu/galkiOczne.ts b/gra-menedzer/src/ui/three/twarzMeczu/galkiOczne.ts
+new file mode 100644
+index 000000000..bea15f88e
+--- /dev/null
++++ b/gra-menedzer/src/ui/three/twarzMeczu/galkiOczne.ts
+@@ -0,0 +1,83 @@
++// G50 (sesja 5): RUCH GAŁEK OCZNYCH postaci 4K — wzrok, sakkady i mikrosakkady z twarzZywa (krokWzroku) widoczne na prawdziwych
++// gałkach (siatki „Oczy” i „Rogowka”), a nie tylko na malowanym oku dawnego modelu (uZOko.zw). Wcześniej gałki 4K stały
++// nieruchomo: twarz patrzyła „w nicość”, mikrosakkady i śledzenie piłki nie istniały z bliska.
++//  • Obrót każdej gałki wokół jej środka (środek z siatki w pozycji spoczynkowej + przesunięcie morfów tożsamości: rozstaw,
++//    wielkość, głębokość oczu z DNA) — dwie macierze na siatkę, liczone w onBeforeRender tej siatki (kości już po tej klatce).
++//  • WebGL: obrót w układzie wiązania (przed morfami i skinningiem), też normalnej (blik rogówki idzie z okiem) i varyingu vPO
++//    (cień powieki zostaje przy powiece, nie jeździ z gałką). WebGPU: macierz w układzie siatki po skinningu (positionNode,
++//    renderer/portyPostaci.ts: oczy4k, rogowka4k) — normalna bez obrotu (różnica tylko w położeniu bliku, ułamek mm).
++// Koszt: bez nowych atrybutów (iOS: limit 16), bez tekstur; CPU ~2 µs na widoczną siatkę oka w klatce (kilka mnożeń macierzy).
++import * as THREE from "three";
++
++/** Uniformy obrotu gałek jednej siatki oka (te same obiekty w GLSL i TSL). */
++export interface UniformyGalek {
++  /** obrót w układzie wiązania (WebGL): lewa (x > 0), prawa (x < 0) */ uGalkaBL: { value: THREE.Matrix4 }; uGalkaBP: { value: THREE.Matrix4 };
++  /** obrót w układzie siatki po skinningu (WebGPU, positionNode) */ uGalkaSL: { value: THREE.Matrix4 }; uGalkaSP: { value: THREE.Matrix4 };
++}
++
++/** Kąty wzroku osoby [rad] (twarzZywa → uZWzrok.x yaw, .y pitch) — wspólne dla obu siatek oka. */
++export type KatyWzroku = { value: THREE.Vector4 };
++
++/** Środek gałki (prostopadłościan otaczający połowę siatki) i średnie przesunięcie każdego morfa dla tej połowy. */
++interface DaneGalki { c: [THREE.Vector3, THREE.Vector3]; d: [Float32Array, Float32Array] }
++const daneGeometrii = new WeakMap<THREE.BufferGeometry, DaneGalki>();
++function daneGalki(geo: THREE.BufferGeometry): DaneGalki {
++  const z = daneGeometrii.get(geo); if (z) return z;
++  const P = geo.getAttribute("position"), mor = geo.morphAttributes.position ?? [], wzgl = geo.morphTargetsRelative;
++  const min = [new THREE.Vector3(9, 9, 9), new THREE.Vector3(9, 9, 9)], max = [new THREE.Vector3(-9, -9, -9), new THREE.Vector3(-9, -9, -9)], n = [0, 0];
++  const d: [Float32Array, Float32Array] = [new Float32Array(mor.length * 3), new Float32Array(mor.length * 3)];
++  for (let i = 0; i < P.count; i++) {
++    const s = P.getX(i) > 0 ? 0 : 1, x = P.getX(i), y = P.getY(i), zz = P.getZ(i); n[s]++;
++    min[s].set(Math.min(min[s].x, x), Math.min(min[s].y, y), Math.min(min[s].z, zz)); max[s].set(Math.max(max[s].x, x), Math.max(max[s].y, y), Math.max(max[s].z, zz));
++    for (let k = 0; k < mor.length; k++) { const M = mor[k]; d[s][k * 3] += M.getX(i) - (wzgl ? 0 : x); d[s][k * 3 + 1] += M.getY(i) - (wzgl ? 0 : y); d[s][k * 3 + 2] += M.getZ(i) - (wzgl ? 0 : zz); }
++  }
++  for (const s of [0, 1]) for (let k = 0; k < d[s].length; k++) d[s][k] /= Math.max(1, n[s]);
++  const w: DaneGalki = { c: [min[0].clone().add(max[0]).multiplyScalar(0.5), min[1].clone().add(max[1]).multiplyScalar(0.5)], d };
++  daneGeometrii.set(geo, w); return w;
++}
++
++const _R = new THREE.Matrix4(), _T = new THREE.Matrix4(), _Ti = new THREE.Matrix4(), _S = new THREE.Matrix4(), _Si = new THREE.Matrix4(), _c = new THREE.Vector3(), _e = new THREE.Euler(0, 0, 0, "YXZ");
++
++/** Podpina obrót gałek pod siatkę oka 4K (SkinnedMesh z kością „head”). Zwraca uniformy do shadera (GLSL i TSL). */
++/** `galka` — geometria gałki (siatka „Oczy”): środek obrotu rogówki to środek gałki, nie środek samej czaszy rogówki. */
++export function podlaczGalki(m: THREE.Mesh, katy: KatyWzroku, galka?: THREE.BufferGeometry): UniformyGalek {
++  const u: UniformyGalek = { uGalkaBL: { value: new THREE.Matrix4() }, uGalkaBP: { value: new THREE.Matrix4() }, uGalkaSL: { value: new THREE.Matrix4() }, uGalkaSP: { value: new THREE.Matrix4() } };
++  const sm = m as THREE.SkinnedMesh, dg = daneGalki(galka ?? m.geometry);
++  const ik = sm.isSkinnedMesh ? sm.skeleton.bones.findIndex((b) => b.name === "head") : -1;
++  const stary = m.onBeforeRender;
++  let zero = true;
++  m.onBeforeRender = function (r, s, c, g, mt, gr) {
++    stary.call(this, r, s, c, g, mt, gr);
++    const yaw = katy.value.x, pitch = katy.value.y;
++    if (Math.abs(yaw) < 1e-4 && Math.abs(pitch) < 1e-4) { if (!zero) { for (const k of [u.uGalkaBL, u.uGalkaBP, u.uGalkaSL, u.uGalkaSP]) k.value.identity(); zero = true; } return; }
++    zero = false;
++    const wezlowy = ik >= 0; // macierze po skinningu zawsze (port WebGPU może mieć inny obiekt materiału niż ten w siatce)
++    // obrót: oś Y (w lewo / w prawo, twarz patrzy w +z), oś X (w górę: pitch > 0 → oś optyczna ku +y)
++    _R.makeRotationFromEuler(_e.set(-pitch, yaw, 0));
++    const inf = m.morphTargetInfluences;
++    if (wezlowy) { // układ siatki po skinningu: S = bindMatrixInverse · (kość · odwrotność kości) · bindMatrix
++      _S.multiplyMatrices(sm.bindMatrixInverse, sm.skeleton.bones[ik].matrixWorld).multiply(sm.skeleton.boneInverses[ik]).multiply(sm.bindMatrix); _Si.copy(_S).invert();
++    }
++    for (const s0 of [0, 1] as const) {
++      _c.copy(dg.c[s0]); const d = dg.d[s0];
++      if (inf) for (let k = 0; k < inf.length && k * 3 < d.length; k++) { const w = inf[k]; if (w !== 0) { _c.x += d[k * 3] * w; _c.y += d[k * 3 + 1] * w; _c.z += d[k * 3 + 2] * w; } }
++      _T.makeTranslation(_c.x, _c.y, _c.z); _Ti.makeTranslation(-_c.x, -_c.y, -_c.z);
++      const B = (s0 === 0 ? u.uGalkaBL : u.uGalkaBP).value; B.multiplyMatrices(_T, _R).multiply(_Ti);
++      if (wezlowy) (s0 === 0 ? u.uGalkaSL : u.uGalkaSP).value.multiplyMatrices(_S, B).multiply(_Si);
++    }
++  };
++  return u;
++}
++
++/** GLSL: deklaracje (vertex) i obrót pozycji / normalnej w układzie wiązania — przed morfami i skinningiem. */
++export const GLSL_GALKI_DEKL = "uniform mat4 uGalkaBL; uniform mat4 uGalkaBP;\nmat4 galkaM() { return position.x > 0.0 ? uGalkaBL : uGalkaBP; }";
++export const GLSL_GALKI_POZ = "transformed = (galkaM() * vec4(transformed, 1.0)).xyz;";
++export const GLSL_GALKI_NORM = "objectNormal = mat3(galkaM()) * objectNormal;";
++
++/** Doklejka do shadera siatki oka (onBeforeCompile): obrót gałki; `vPO` (gdy jest) liczony z obróconej pozycji. */
++export function doklejGalki(sh: { vertexShader: string; uniforms: Record<string, unknown> }, u: UniformyGalek): void {
++  sh.uniforms.uGalkaBL = u.uGalkaBL; sh.uniforms.uGalkaBP = u.uGalkaBP;
++  sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\n" + GLSL_GALKI_DEKL)
++    .replace("#include <beginnormal_vertex>", "#include <beginnormal_vertex>\n" + GLSL_GALKI_NORM)
++    .replace("#include <begin_vertex>", "#include <begin_vertex>\n" + GLSL_GALKI_POZ);
++}
+diff --git a/gra-menedzer/src/ui/three/twarzMeczu/twarzZywa.ts b/gra-menedzer/src/ui/three/twarzMeczu/twarzZywa.ts
+index c9532dc41..62b504389 100644
+--- a/gra-menedzer/src/ui/three/twarzMeczu/twarzZywa.ts
++++ b/gra-menedzer/src/ui/three/twarzMeczu/twarzZywa.ts
+@@ -68,6 +68,13 @@ vec3 zywaPodklad(vec3 alb, vec3 p, float ax){
+     float bl = smoothstep(0.0011, 0.0003, abs(r.y)) * smoothstep(uZBlizna.w, uZBlizna.w * 0.7, abs(r.x)) * tw; alb = mix(alb, alb * vec3(1.25, 1.05, 1.02), bl * 0.8); }
+   return alb;
+ }
++// G50: wilgotny brzeg dolnej powieki (menisk łzowy) postaci 4K — pas skóry stykający się z gałką (pozycja spoczynkowa: ≤ ~1 mm od
++// powierzchni gałki, poniżej jej środka), więc idzie z powieką przy mruganiu i mrużeniu. Tylko zbliżenie. Lustro TSL: portyPostaci.
++float zMenisk(vec3 p){
++  if (uZSkora.x < 0.5) return 0.0;
++  float ax = abs(p.x); vec3 q = vec3(ax, p.y, p.z) - vec3(0.0284, -0.00315, 0.0064);
++  return smoothstep(0.0124, 0.0111, length(q)) * smoothstep(-0.0048, -0.0066, p.y) * smoothstep(0.0115, 0.0065, abs(ax - 0.0268)) * step(0.0, q.z);
++}
+ // pot: połysk czoła, nosa i policzków (mniejsza szorstkość) — tylko materiały PBR
+ float zPolysk(float r){
+   vec3 p = vTw; float ax = abs(p.x);
+@@ -83,6 +90,7 @@ float zPolysk(float r){
+ export interface UniformyZywe {
+   uZOko: { value: THREE.Vector4 }; uZMim: { value: THREE.Vector4 }; uZSkora: { value: THREE.Vector4 }; uZStarz: { value: THREE.Vector4 };
+   uZDet: { value: THREE.Vector4 }; uZUsta: { value: THREE.Vector4 }; uZPiep0: { value: THREE.Vector4 }; uZPiep1: { value: THREE.Vector4 }; uZPiep2: { value: THREE.Vector4 }; uZPiep3: { value: THREE.Vector4 }; uZBlizna: { value: THREE.Vector4 };
++  /** G50: kąty wzroku [rad] (x yaw, y pitch) — obrót prawdziwych gałek postaci 4K (galkiOczne.ts); z, w wolne */ uZWzrok: { value: THREE.Vector4 };
+ }
+ 
+ /** Losowanie jak w portrecie 3D (twarz3d.losowyZ) — pieprzyki w tych samych miejscach co na portrecie. */
+@@ -99,6 +107,7 @@ export function uniformyZywe(p: ParametryTwarzy): UniformyZywe {
+     uZOko: { value: new THREE.Vector4(1, 1, 0, 0) }, uZMim: { value: new THREE.Vector4() }, uZSkora: { value: new THREE.Vector4(1, 0, 0, 0) },
+     uZStarz: { value: new THREE.Vector4(a?.czolo ?? z * 0.7, a?.kurze ?? z * 0.6, a?.bruzdy ?? z * 0.7, a?.lwia ?? z * 0.4) },
+     uZDet: { value: new THREE.Vector4(p.piegi, p.ziarno, p.rumieniec, 0) }, uZUsta: { value: new THREE.Vector4(0, 0, 0, 0) }, uZPiep0: { value: piep[0] }, uZPiep1: { value: piep[1] }, uZPiep2: { value: piep[2] }, uZPiep3: { value: piep[3] },
++    uZWzrok: { value: new THREE.Vector4() },
+     uZBlizna: { value: new THREE.Vector4(...((bl === 1 ? [0.036, 0.02, 1.2, 0.008] : bl === 2 ? [-0.045, -0.04, 0.5, 0.01] : bl === 4 ? [0.008, -0.11, 0.2, 0.007] : [0, 0, 0, 0]) as [number, number, number, number])) },
+   };
+ }
+@@ -176,6 +185,28 @@ export function twarzZywa(o: OpcjeZywej): TwarzZywa {
+   let otw = 1, glowaYaw = 0, glowaPitch = 0, glowaWpis: { q: THREE.Quaternion; baza: THREE.Quaternion } | null | undefined;
+   const ciemna = Math.max(0, Math.min(1, (0.55 - (p.skora[0] * 0.3 + p.skora[1] * 0.55 + p.skora[2] * 0.15)) / 0.3));
+   const ziel: { yaw: number; pitch: number } = { yaw: 0, pitch: 0 };
++  // G50: miękka mina spoczynkowa postaci 4K (zgłoszenie gracza „twarda, nieruchoma twarz”). Model w zerze mimiki ma lekko opuszczone
++  // kąciki i zwarte wargi, a DNA osoby dokłada „zaciętość” (neutralUsta < 0, neutralBrwi > 0) — razem mina jak z kamienia. Gdy osoba
++  // jest spokojna: rozluźnienie (kąciki w poziomie, wargi lekko rozchylone, brwi odpuszczone — charakter z DNA zostaje, słabszy o ~45%),
++  // oddech spoczynkowy w wargach i nozdrzach i powolny dryf brwi (twarz nigdy nie stoi). Wygasza się przy każdej emocji.
++  // Deterministycznie z ziarna osoby (faza i tempo), bez Math.random.
++  const fazaS = (p.ziarno * 7.31) % 1, tempoS = 0.22 + ((p.ziarno * 3.77) % 1) * 0.1, asymS = (((p.ziarno * 13.1) % 1) - 0.5) * 0.06;
++  let tS = fazaS * 40, spokS = 1;
++  const minaSpoczynkowa = (w: Record<string, number>, e: EmocjaZywa, dt: number) => {
++    tS += dt;
++    const sila = (e.radosc ?? 0) + (e.zlosc ?? 0) + (e.smutek ?? 0) + (e.krzyk ?? 0) + (e.bol ?? 0) + (e.zdziwienie ?? 0) + (e.skupienie ?? 0) * 0.6 + (e.zmeczenie ?? 0) * 0.5;
++    spokS += (Math.max(0, 1 - sila * 1.6) - spokS) * (1 - Math.exp(-dt * 3));
++    const k = spokS; if (k < 0.01) return;
++    const odd = 0.5 + 0.5 * Math.sin(tS * Math.PI * 2 * tempoS), dryf = Math.sin(tS * 0.53 + fazaS * 6.3) * 0.5 + Math.sin(tS * 0.21 + 1.7) * 0.5;
++    const g = (n: string) => w[n] ?? 0;
++    w.e_smutek = g("e_smutek") * (1 - 0.55 * k);
++    for (const n of ["e_brwiDL", "e_brwiDP", "e_zacisk"]) w[n] = g(n) * (1 - 0.45 * k);
++    w.e_usmL = g("e_usmL") + (0.1 + asymS) * k; w.e_usmP = g("e_usmP") + (0.1 - asymS) * k; // kąciki w poziomie, lekka asymetria osoby
++    w.e_szczeka = g("e_szczeka") + (0.035 + 0.02 * odd) * k; // wargi lekko rozchylone, oddychają
++    w.e_nozdrza = g("e_nozdrza") + 0.08 * odd * k;
++    w.e_mruzL = g("e_mruzL") + 0.07 * k; w.e_mruzP = g("e_mruzP") + 0.07 * k; // miękkie spojrzenie: dolna powieka odrobinę w górę (bez „wytrzeszczu”)
++    w.e_brwiWew = g("e_brwiWew") + Math.max(0, dryf) * 0.06 * k; w.e_brwiZewL = g("e_brwiZewL") + Math.max(0, -dryf) * 0.05 * k; w.e_brwiZewP = g("e_brwiZewP") + Math.max(0, -dryf) * 0.04 * k;
++  };
+   const api: TwarzZywa = {
+     lod,
+     get emocja() { return emo; },
+@@ -222,6 +253,7 @@ export function twarzZywa(o: OpcjeZywej): TwarzZywa {
+       for (const k of POLA_WARSTWY) { wS[k] += ((e[k] ?? 0) - wS[k]) * aW; eW[k] = wS[k]; }
+       for (const k of MORFY_WARSTWY) w[k] = w[k] ?? 0;
+       warstwaZywa(w, eW);
++      if (g4k && lod >= 1) minaSpoczynkowa(w, e, dt);
+       // rzut mimiki na morfy modelu i skórę (mrużenie, nos, policzki); w planie średnim wzmocniona
+       rzutMimiki(w, wzmocnienieLod(lod), mim, g4k);
+       const bol = wS.bol, zm = e.zmeczenie ?? 0;
+@@ -260,7 +292,11 @@ export function twarzZywa(o: OpcjeZywej): TwarzZywa {
+       const o2 = otw * (1 - zamk);
+       const [tx, ty] = przesuniecieTeczowki(wz.yaw, wz.pitch);
+       uni.uZOko.value.set(o2, o2, tx, ty);
+-      w.e_mrugL = Math.max(w.e_mrugL ?? 0, zamk * 0.55, bol * 0.5); w.e_mrugP = Math.max(w.e_mrugP ?? 0, zamk * 0.55, bol * 0.5);
++      uni.uZWzrok.value.set(wz.yaw, wz.pitch, 0, 0); // G50: gałki 4K obracają się za wzrokiem (sakkady, mikrosakkady, śledzenie)
++      // G50: powieka górna idzie za gałką (wzrok w dół — powieka opada, w górę — unosi się), jak u żywego oka
++      const pd = g4k ? Math.max(0, -wz.pitch) * 0.9 : 0, pg = g4k ? Math.max(0, wz.pitch) * 0.8 : 0;
++      w.e_mrugL = Math.max(w.e_mrugL ?? 0, zamk * 0.55, bol * 0.5) + pd * (1 - zamk); w.e_mrugP = Math.max(w.e_mrugP ?? 0, zamk * 0.55, bol * 0.5) + pd * (1 - zamk);
++      if (pg > 0) w.e_szerOczy = Math.min(1, (w.e_szerOczy ?? 0) + pg);
+       // skóra: mimika, rumieniec, pot, bladość; detal tylko w zbliżeniu
+       const sk = skoraWysilku(e, wys, zmR, ciemna); sk.bladosc *= 1 - ciemna * 0.75; // ciemna karnacja nie „szarzeje”
+       uni.uZMim.value.set(mim.czolo, Math.max(mim.lwia, bol * 0.7), Math.max(mim.kurze, bol * 0.8), mim.bruzdy);
+diff --git a/gra-menedzer/src/ui/three/twarzModelu.ts b/gra-menedzer/src/ui/three/twarzModelu.ts
+index 02ef7d607..6be673695 100644
+--- a/gra-menedzer/src/ui/three/twarzModelu.ts
++++ b/gra-menedzer/src/ui/three/twarzModelu.ts
+@@ -16,7 +16,8 @@ import { cechyWygladu } from "../../engine/wygladDodatki"; // 2.1.10: motyw i wi
+ import { materialZTatuazami } from "./tatuaze3d"; // tatuaże na przedramionach (generowane wzory)
+ import { GLSL_SKORA_JEDNOLITA, jasnoscKarnacji, PAS_NOGI, skoraJednolitaCPU, sredniaTekstury, stanSkory, ujednolicSkore, WILGOC_SKORY } from "./skoraJednolita"; // łatka 1.6: jedna skóra na całym ciele
+ import { dnaTwarzy, morfyMimiki, parametryTwarzy, uzupelnijOsobe, type EmocjaTwarzy, type OsobaTwarzy, type ParametryTwarzy } from "./twarzParametry";
+-import { doklejPolysk, EMOCJE_MECZU, GLSL_ZYWA, twarzZywa, uniformyZywe, type TwarzZywa, type UniformyZywe } from "./twarzMeczu/twarzZywa"; // twarz żywa: LOD, oczy, emocje meczowe, skóra w zbliżeniu
++import { doklejPolysk, EMOCJE_MECZU, GLSL_ZYWA, twarzZywa, uniformyZywe, type TwarzZywa, type UniformyZywe } from "./twarzMeczu/twarzZywa";
++import { doklejGalki, podlaczGalki } from "./twarzMeczu/galkiOczne"; // G50: gałki 4K obracają się za wzrokiem // twarz żywa: LOD, oczy, emocje meczowe, skóra w zbliżeniu
+ 
+ export type { EmocjaTwarzy, OsobaTwarzy } from "./twarzParametry";
+ 
+@@ -143,6 +144,7 @@ vec3 twarzKolor(vec3 alb){
+     alb *= (1.0 - 0.32 * wLin) * (1.0 - 0.4 * wPdW);
+     float wRef = exp(-pow(ax / 0.009, 2.0) - pow((p.y + 0.0768) / 0.0028, 2.0)) * smoothstep(0.0, 0.02, p.z); // refleks wilgotnej dolnej wargi (N10)
+     alb = mix(alb, alb * 1.45 + vec3(0.06), wRef);
++    float wMen = zMenisk(p); alb = mix(alb, vec3(dot(alb, vec3(0.3, 0.55, 0.15))) * vec3(1.25, 0.82, 0.8) * 1.1 + vec3(0.03), wMen * 0.7); // G50: wilgotny, różowawy brzeg dolnej powieki
+     // 2.1.20 (E2): okluzja wnęk twarzy (modelowanie formy jak w Gra B N10 — twarz nie „płaska”, oczy nie „namalowane”):
+     // oczodół pod łukiem brwiowym, skrzydełka nosa, fałda nosowo-wargowa, cień pod kością policzkową
+     float wOcz = exp(-pow((ax - 0.03) / 0.017, 2.0) - pow((p.y - 0.0055) / 0.005, 2.0)) * smoothstep(-0.015, 0.01, p.z)
+@@ -399,10 +401,10 @@ function przygotujMaterial(m: THREE.Material, p: ParametryTwarzy, trybWlosow = 1
+     vec3 R1P = cross(vSyP, normal), R2P = cross(normal, vSxP); float fDetP = dot(vSxP, R1P);
+     normal = normalize(abs(fDetP) * normal - sign(fDetP) * (dhP.x * R1P + dhP.y * R2P));
+   }`)
+-      .replace("roughnessFactor = zPolysk(roughnessFactor);", "roughnessFactor = zPolysk(roughnessFactor);\n  if (uOczy3d > 0.5) roughnessFactor *= 1.0 - 0.45 * strefaT(vTw);\n  roughnessFactor *= 1.0 - 0.45 * uSkMokro; diffuseColor.rgb *= 1.0 - 0.08 * uSkMokro; // 2.1.20: mokra skóra w deszczu")
++      .replace("roughnessFactor = zPolysk(roughnessFactor);", "roughnessFactor = zPolysk(roughnessFactor);\n  if (uOczy3d > 0.5) roughnessFactor *= 1.0 - 0.45 * strefaT(vTw);\n  roughnessFactor *= 1.0 - 0.45 * uSkMokro; diffuseColor.rgb *= 1.0 - 0.08 * uSkMokro; // 2.1.20: mokra skóra w deszczu\n  if (uOczy3d > 0.5) roughnessFactor = mix(roughnessFactor, 0.12, zMenisk(vTw)); // G50: film łzowy na brzegu powieki — ostry, wilgotny blik")
+       .replace("vec3 twarzKolor(vec3 alb){", GLSL_AO_TWARZY + "float strefaT(vec3 p){ float ax = abs(p.x); return clamp((smoothstep(0.0, 0.04, p.y) * smoothstep(0.075, 0.05, p.y) * smoothstep(0.06, 0.03, ax) + exp(-pow(ax / 0.008, 2.0) - pow((p.y + 0.02) / 0.022, 2.0)) + 0.7 * exp(-pow((ax - 0.045) / 0.014, 2.0) - pow((p.y + 0.03) / 0.01, 2.0)) + 2.0 * exp(-pow(ax / 0.015, 2.0) - pow((p.y + 0.0775) / 0.0045, 2.0))) * smoothstep(-0.01, 0.02, p.z), 0.0, 1.0); }\nvec3 twarzKolor(vec3 alb){");
+   };
+-  mat.customProgramCacheKey = () => (mW ? "twarzModelu36lw" : "twarzModelu36");
++  mat.customProgramCacheKey = () => (mW ? "twarzModelu37lw" : "twarzModelu37");
+   mat.userData.twarz = uni;
+   oznaczTSL(mat, "twarz", uni); // P16: port WebGPU (portyPostaci.ts — ta sama funkcja twarzy w TSL)
+   return mat;
+@@ -534,7 +536,7 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
+       ok.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.Material | undefined; if (m && !nowe.includes(m)) nowe.push(m); });
+     }
+   }
+-  oczyPostaci4k(root, p, nowe);
++  oczyPostaci4k(root, p, nowe, zu);
+   const ustaw = (w: Record<string, number>) => {
+     for (const m of glowy) { const d = m.morphTargetDictionary!, inf = m.morphTargetInfluences!; for (const [k, v] of Object.entries(w)) { const i = d[k]; if (i != null) inf[i] = v; } }
+   };
+@@ -635,7 +637,7 @@ export function teczowka4k(p: ParametryTwarzy): { kolor: [number, number, number
+ 
+ /** 2.1.20: oczy postaci 4K — gałka (tekstura: białko, rąbek, tęczówka w skali szarości w kanale A) barwiona kolorem oczu z DNA,
+  *  rogówka przezroczysta i lśniąca (odblask światła, wilgoć). */
+-function oczyPostaci4k(root: THREE.Object3D, p: ParametryTwarzy, nowe: THREE.Material[]) {
++function oczyPostaci4k(root: THREE.Object3D, p: ParametryTwarzy, nowe: THREE.Material[], zu?: UniformyZywe) {
+   root.traverse((o) => {
+     const m = o as THREE.Mesh; if (!m.isMesh) return;
+     const c = (m.userData.czesc as string | undefined) ?? (m.material as THREE.Material).name;
+@@ -646,8 +648,10 @@ function oczyPostaci4k(root: THREE.Object3D, p: ParametryTwarzy, nowe: THREE.Mat
+       // B = 1 − promień w tęczówce (1 źrenica … 0 rąbek), A = maska tęczówki ze źrenicą. Kolor z DNA (sRGB), środek cieplejszy (barwnik przy źrenicy).
+       const tk = teczowka4k(p);
+       const uT = { value: new THREE.Color().setRGB(tk.kolor[0], tk.kolor[1], tk.kolor[2], THREE.SRGBColorSpace) }, uS = { value: tk.srodek };
++      const uG = zu ? podlaczGalki(m, zu.uZWzrok) : null; // G50: obrót gałki za wzrokiem (twarzMeczu/galkiOczne)
+       mat.onBeforeCompile = (sh) => { sh.uniforms.uTecz = uT; sh.uniforms.uSrodek = uS;
+-        sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vPO;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvPO = position;");
++        if (uG) doklejGalki(sh, uG);
++        sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vPO;").replace("#include <begin_vertex>", uG ? "#include <begin_vertex>\nvPO = (galkaM() * vec4(position, 1.0)).xyz; // cień powieki zostaje przy powiece" : "#include <begin_vertex>\nvPO = position;");
+         sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform vec3 uTecz;\nuniform float uSrodek;\nvarying vec3 vPO;")
+           .replace("#include <map_fragment>", `#ifdef USE_MAP
+ vec4 tO = texture2D(map, vMapUv);
+@@ -667,7 +671,7 @@ diffuseColor.rgb *= (1.0 - 0.42 * smoothstep(-0.0025, 0.0025, dyO)) * (1.0 - 0.1
+           .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
+ { vec3 nO = normalize(normal); float ckl = pow(max(dot(nO, normalize(vec3(-0.14, 0.0, 0.99))), 0.0), 260.0) * 1.6 + pow(max(dot(nO, normalize(vec3(0.2, 0.3, 0.93))), 0.0), 40.0) * 0.045;
+   totalEmissiveRadiance += vec3(ckl) * (1.0 - smoothstep(0.004, 0.007, vPO.y - 1.7691)); }`); };
+-      mat.customProgramCacheKey = () => "oczy4k-10"; oznaczTSL(mat, "oczy4k", { uTecz: uT, uSrodek: uS }); /* port WebGPU: portyPostaci.oczy4k */ mat.userData.oczy4k = true; nowe.push(mat); m.material = mat; m.receiveShadow = false; // cień powieki = okluzja w shaderze (mapa cieni na małej gałce dawała pasy)
++      mat.customProgramCacheKey = () => (uG ? "oczy4k-11g" : "oczy4k-10"); oznaczTSL(mat, "oczy4k", { uTecz: uT, uSrodek: uS, ...(uG ?? {}) }); /* port WebGPU: portyPostaci.oczy4k */ mat.userData.oczy4k = true; nowe.push(mat); m.material = mat; m.receiveShadow = false; // cień powieki = okluzja w shaderze (mapa cieni na małej gałce dawała pasy)
+     } else if (c === "Rzesy") {
+       const zr = m.material as THREE.Material; if (zr.userData.oczy4k) return;
+       // rzęsy: kolor włosów przyciemniony (rzęsy są ciemniejsze od włosów; siwieją późno), lekki połysk keratyny
+@@ -677,6 +681,9 @@ diffuseColor.rgb *= (1.0 - 0.42 * smoothstep(-0.0025, 0.0025, dyO)) * (1.0 - 0.1
+     } else if (c === "Rogowka") {
+       const zr = m.material as THREE.MeshStandardMaterial; if (zr.userData.oczy4k) return;
+       const mat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.1, roughness: 0.02, metalness: 0, depthWrite: false, envMapIntensity: 2.2, clearcoat: 1, clearcoatRoughness: 0.02, ior: 1.376 }); // wilgotna rogówka: ostry blik (K8)
++      let galka: THREE.BufferGeometry | undefined; root.traverse((x) => { const q = x as THREE.Mesh; if (!galka && q.isMesh && q.userData.czesc === "Oczy") galka = q.geometry; });
++      const uG = zu && galka ? podlaczGalki(m, zu.uZWzrok, galka) : null; // G50: rogówka obraca się razem z gałką (wokół środka gałki) (blik idzie z okiem); port WebGPU: portyPostaci.rogowka4k
++      if (uG) { mat.onBeforeCompile = (sh) => doklejGalki(sh, uG); mat.customProgramCacheKey = () => "rogowka4k-1"; oznaczTSL(mat, "rogowka4k", uG); }
+       mat.userData.oczy4k = true; nowe.push(mat); m.material = mat; m.renderOrder = 2; m.castShadow = false;
+     } else if (c === "Zeby" || c === "Jezyk") {
+       const zr = m.material as THREE.MeshStandardMaterial; if (zr.userData.oczy4k) return;
+-- 
+2.43.0
+
