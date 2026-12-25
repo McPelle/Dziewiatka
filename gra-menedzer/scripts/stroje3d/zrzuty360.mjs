@@ -82,6 +82,7 @@ const SCEN = [
   { id: "lech_lm", q: "betclic=1&liga=lm&baza=%23004c97&dod=%23ffffff&spod=%23ffffff&wzor=jednolity&kol=okragly&piers=Fikcja%20Bank", kadry: [["rekawP", -1.35, [-0.2, 1.33, 0], 2.4], ["rekawL", 1.35, [0.2, 1.33, 0], 2.4], ["piers", 0, [0, 1.38, 0.1], 2.6]] },
   { id: "zagr_le", q: "betclic=1&liga=le&baza=%23ffffff&dod=%23c8102e&spod=%23c8102e&wzor=pasy&kol=V&piers=Fikcja%20Bank", kadry: [["piers", 0, [0, 1.38, 0.1], 2.6]] },
   { id: "polska_elms", q: "betclic=1&liga=repr&mecz=elMs&baza=%23ffffff&dod=%23dc143c&spod=%23dc143c&wzor=jednolity&kol=okragly", kadry: [["rekawP", -1.35, [-0.2, 1.33, 0], 2.4], ["piers", 0, [0, 1.38, 0.1], 2.6]] },
+  { id: "polska_herb", q: "betclic=1&liga=repr&mecz=tow&herbKadr=1&baza=%23ffffff&dod=%23dc143c&spod=%23dc143c&wzor=jednolity&kol=V", kadry: [["piers", 0, [0, 1.38, 0.1], 2.6]] }, // G60: herb kadry na koszulce Polski
   { id: "polska_tow", q: "betclic=1&liga=repr&mecz=tow&baza=%23dc143c&dod=%23ffffff&spod=%23ffffff&wzor=jednolity&kol=V", kadry: [["piers", 0, [0, 1.38, 0.1], 2.6]] },
   { id: "brazylia", q: "betclic=1&liga=repr&mecz=tow&gw=5&baza=%23ffdf00&dod=%23009c3b&spod=%23002776&getry=%23ffffff&wzor=jednolity&kol=V", kadry: [["piers", 0, [0, 1.38, 0.1], 2.6]] },
   { id: "senegal", q: "betclic=1&liga=repr&mecz=tow&baza=%23ffffff&dod=%2300853f&spod=%23ffffff&wzor=jednolity&kol=polo", kadry: [["piers", 0, [0, 1.38, 0.1], 2.6]] },
