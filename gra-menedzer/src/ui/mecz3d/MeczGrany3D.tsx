@@ -604,13 +604,14 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       // histereza 15% (bez migotania na granicy). Progi wg szczebla: 4K ×0,55, wysoka ×0,7 (pełna postać w kadrze TV), średnia ×1,
       // niska/minimalna ×1,35 (wcześniej uproszczenie — wywołania rysowania na Mali). Mechanika bez zmian.
       const PROG_LOD = [160, 55] as const, _lp = new THREE.Vector3();
-      const lodyPostaci = () => {
+      const lodyPostaci = (dodatkowe?: readonly Postac[]) => { // 2.1.26: dodatkowe — dzieci z eskorty przedmeczu (ta sama reguła)
         const hb = u!.renderer.domElement.height, tg = Math.tan((kamera.fov * Math.PI) / 360), sl = ({ "4K": 0.55, wysoka: 0.7, "średnia": 1, niska: 2.2, minimalna: 2.2 } as Record<string, number>)[reg.jakosc.nazwa] ?? 1;
-        for (const mp of [postacie, sedziowie3d]) for (const p of mp.values()) {
+        for (const [mp, min] of [[postacie.values(), 0], [sedziowie3d.values(), 0], [dodatkowe ?? [], 1]] as const) for (const p of mp) {
           if (!p.g.visible) continue;
           const d = Math.max(0.5, p.g.getWorldPosition(_lp).distanceTo(kamera.position)), px = (1.8 / (2 * d * tg)) * hb;
           const akt = (p.g.userData.lodAkt as 0 | 1 | 2 | undefined) ?? 0, h = (n: 0 | 1 | 2) => (n === akt ? 1 : n < akt ? 1.15 : 1 / 1.15);
-          const n: 0 | 1 | 2 = px >= PROG_LOD[0] * sl * h(0) ? 0 : px >= PROG_LOD[1] * sl * h(1) ? 1 : 2;
+          // dzieci z eskorty (dodatkowe): najwyżej plan średni — 22 pełne postacie dzieci to ⅓ trójkątów klatki wyjścia (pomiar S3 25.12)
+          const n: 0 | 1 | 2 = Math.max(min, px >= PROG_LOD[0] * sl * h(0) ? 0 : px >= PROG_LOD[1] * sl * h(1) ? 1 : 2) as 0 | 1 | 2;
           if (n !== akt) ustawLod(p.g, n);
         }
       };
@@ -907,6 +908,8 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         // zimą kurtka i czapka) i ekspozycja kadru zbliżeń (ekspozycjaKadru — jedno miejsce stałych) w każdej klatce przedmeczu
         eskortaModel: { lekka, warunki: await import("./ubiorPostaci").then((u) => u.warunkiOsobMeczu(m)).catch(() => undefined) }, noc,
         ekspozycja: (poz: [number, number, number], cel: [number, number, number], blisko: boolean, ms: number) => ekspozycjaKadru(poz, cel, blisko, ms), // 2.1.26: pora meczu dla tunelu przedmeczu (nocą ciemniejsze wnętrze, mocniejszy blask lamp)
+        // 2.1.26 (profil przedmeczu, pomiar S3): LOD postaci w każdej klatce przedmeczu — ta sama funkcja co w pętli meczu
+        lod: (d?: readonly Postac[]) => lodyPostaci(d),
         losowanie: m.losowanie && m.min === 0 && !m.koniec ? { los: m.losowanie, stroje: ([o.stroje?.dom.pole ?? { baza: barwy[0], dodatek: barwyKlubu(kD.nazwa)[1] }, o.stroje?.gosc.pole ?? { baza: barwy[1], dodatek: barwyKlubu(kG.nazwa)[1] }] as [{ baza: string; dodatek: string }, { baza: string; dodatek: string }]) } : null,
         powitanie: () => { if (dys || !o.silnik || (o.widzowie ?? 0) <= 0 || anul) return;
           powitanieSpikera(s, m, { odzew: true, wolno: () => (oRef.current.tempo ?? 1) <= 2 && !oRef.current.ukryta, timery: timerySpikera }); },

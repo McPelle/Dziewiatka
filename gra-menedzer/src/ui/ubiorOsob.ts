@@ -26,8 +26,8 @@ export type RolaOsobyTla =
 export const ROLE_OSOB: RolaOsobyTla[] = ["steward", "ochrona", "porzadkowy", "gospodarz", "policjant", "ratownik", "fotoreporter", "dziennikarz", "prowadzacy", "rzecznik",
   "podajacy", "dzialacz", "greenkeeper", "robotnik", "prezes", "vip", "dyrektor", "ambasador", "kibic", "gniazdowy", "pirotechnik", "rodzina", "agent", "skaut", "eskorta"];
 
-/** 2.1.24: proporcje dziecka 8–10 lat względem dorosłego modelu — ciało ×0,6, głowa ×0,8 (głowa dziecka względnie większa). */
-export const SKALA_DZIECKA = { cialo: 0.6, glowa: 0.8 } as const;
+/** 2.1.24: proporcje dziecka 8–10 lat względem dorosłego modelu — ciało ×0,7, głowa ×0,86 (ok. 1,3 m; głowa dziecka względnie większa). */
+export const SKALA_DZIECKA = { cialo: 0.7, glowa: 0.86 } as const;
 /** Chłód dla kurtki i czapki eskorty — ta sama reguła co bluzy przedmeczowe (≤ 10 °C albo opad). */
 export const ZIMNO_ESKORTY = 10;
 
@@ -179,7 +179,7 @@ export function ubiorOsoby(rola: RolaOsobyTla, osobaId: string, w: WarunkiOsoby 
       // przedmeczowe zawodników: ≤ 10 °C albo opad) kurtka w barwach akademii z długim rękawem i czapka zimowa (osoby3d — nalozWierzch, czapkaZimowa3d)
       const [k1, k2] = barwy ?? ["#2050c0", "#f2f2f2"], zimno = !w.wnetrze && (temp <= ZIMNO_ESKORTY || !!opad);
       u.koszulka = k1; u.dodatek = k2; u.wzor = "rekaw"; u.spodnie = k2; u.buty = wyb(["#16181c", "#f4f4f4"], id, "butyE"); u.skarpety = k1;
-      u.dlugiRekaw = zimno; u.kurtka = zimno; u.czapka = zimno ? "zimowa" : null; u.kolorCzapki = k1; u.szalik = false;
+      u.dlugiRekaw = zimno || (!w.wnetrze && temp <= 14); /* jak wszyscy przy boisku: od 14 °C w dół długi rękaw */ u.kurtka = zimno; u.czapka = zimno ? "zimowa" : null; u.kolorCzapki = k1; u.szalik = false;
       u.skala = SKALA_DZIECKA.cialo; u.dziecko = true; u.barwyKlubu = [k1, k2]; break;
     }
     case "rodzina": case "agent": case "skaut":
