@@ -149,7 +149,7 @@ import { mnoznikRozwojuTalentu, profilujTalent, rocznyPrzegladTalentow } from ".
 import { rocznyRozwojCiala } from "./budowaGra";
 import { awanseSpadkiJun, dokonczLigiJun, inicjujRozgrywkiJun, juniorKolejka, tabelaJun } from "./ligaJuniorow";
 import { maKontraktAkademii, sezonAkademii } from "./akademia";
-import { dataMeczuKolejki, dateKolejki, dzienMeczuTygodnia, kalendarzSzczebla, okresyDlaPoziomu, oknoTransferowe, rokJesieni, type InfoOkna, polowaLigi } from "./kalendarz";
+import { dataMeczuKolejki, dateKolejki, dzienMeczuTygodnia, kalendarzSzczebla, okresyDlaPoziomu, oknoTransferowe, rokJesieni, type InfoOkna, polowaLigi, poniedzialekTygodnia } from "./kalendarz";
 import { odlegloscDrogowa } from "../data/miasta";
 import { odswiezRynekTestow, rozwojTestow, sprzatnijRynekTestow } from "./testy";
 import { nagrodyIndywidualneSezonu, nagrodyMiesieczne, plebiscytPilkiNoznej, sezonNagrody, trofeaKoncaSezonu, trofeumPucharu } from "./nagrody";
@@ -2684,7 +2684,10 @@ export function nowySezon(s: StanGry) {
   try { rozliczSezonSedziow(s); } catch { /* generator sędziów nie może zatrzymać zmiany sezonu */ } // kolegium: awanse/spadki sędziów
   try { zapewnijPrzynaleznosc(s); } catch { /* przynależność nie może zatrzymać zmiany sezonu */ } // kluby dodane w trakcie sezonu (klub gracza, rezerwy)
   const mZap = (() => { try { return migawkaZapisow(s); } catch { return {}; } })(); // 2.1.9: zapisy umów — stan przed awansami i spadkami
+  const styk = (() => { try { return migawkaStykuAI(s); } catch { return undefined; } })(); // G136 (sekcja 352): koniec lig klubów AI — przed awansami i spadkami
   try { nowySezonWlasciwy(s, ostatniDzien); } finally { wprowadzoneTeraz = new Set(); /* lista jednego przełomu — nie przechodzi do następnego ani do innej gry */ for (const id of Object.keys(s.kluby)) { unikalneNazwiska(s, id); uzupelnijNumery(s, s.kluby[id]); } przytnijDoJednejRundy(s); }
+  if (styk) { const zmiany: Record<string, number> = {}; for (const [id, p] of Object.entries(styk.poziomy)) { const k = s.kluby[id]; if (k && k.poziom !== p) zmiany[id] = p; }
+    s.stykSezonuAI = { sezon: s.sezon, dni: styk.dni, zmiany }; } // G136: ramy lata klubów AI (generatorOkresuPrzygotowawczego/terminy.najwczesniejKlubu)
   try { zmianySwiataNaDzis(s); } catch { /* sesja 7: zmiany prawdziwego świata od nowego sezonu (nazwy lig i klubów, przepisy) */ }
   try { rozliczZapisySezonu(s, mZap, (zid) => s.karieraZawodnika?.zawodnikId === zid); } catch (e) { console.warn("Zapisy umów po sezonie", e); } // premie za awans/utrzymanie/występy/lojalność, obniżka i klauzula po spadku
   try { realniOdchodzaPoSpadku(s, (z, kl) => zapiszTransfer(s, z, kl, undefined, "rozwiazanie")); } catch { /* łowca N24: prawdziwi zawodowcy nie zostają w IV lidze i niżej po spadku klubu */ }
@@ -2772,6 +2775,16 @@ function wyzszyZespolWLidze(s: StanGry, k: Klub, ids: string[]): boolean {
   return ids.some((x) => x !== k.id && s.kluby[x]?.rezerwaDla === k.rezerwaDla && numerZespolu(s.kluby[x]) < n);
 }
 
+/** G136 (sekcja 352): ostatni dzień sezonu każdego szczebla (jak dataGry po ostatniej kolejce: poniedziałek po tygodniu ostatniej
+ *  kolejki) i szczebel każdego klubu przed awansami i spadkami — lato klubu AI rusza najwcześniej dzień po końcu JEGO ligi. */
+function migawkaStykuAI(s: StanGry): { dni: Record<number, string>; poziomy: Record<string, number> } {
+  const dni: Record<number, string> = {};
+  for (const lg of s.ligi) { const n = lg.terminarz.length; if (n < 1) continue;
+    const d = poniedzialekTygodnia(dateKolejki(s.sezon, n, n - 1, kalendarzSzczebla(lg.nazwa, lg.poziom))); d.setDate(d.getDate() + 7);
+    dni[lg.poziom] = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
+  const poziomy: Record<string, number> = {}; for (const k of Object.values(s.kluby)) if (s.ligi[k.poziom - 1]?.kluby.includes(k.id)) poziomy[k.id] = k.poziom;
+  return { dni, poziomy };
+}
 function nowySezonWlasciwy(s: StanGry, ostatniDzien?: Date) {
   wprowadzoneTeraz = new Set();
   wyczyscAwanseSpozaStrefy(s.sezon); // generatorAwansowSpadkow: rejestr awansów spoza strefy (rezerwy, uzupełnienie) — dla testów gry

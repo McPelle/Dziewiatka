@@ -631,6 +631,7 @@ export interface StanGry {
   sklepKibica?: import("./sklepKibica/typy").StanSklepuKibica; // sklep kibica (fanshop): asortyment, magazyn, kanały, akcje, statystyki (engine/sklepKibica)
   murawa?: import("./murawa/typy").StanMurawy; // murawa jako gałąź klubu gracza (engine/murawa): nawierzchnia, wzrost i stan trawy, zużycie, zabiegi, podgrzewanie, licencja, greenkeeper
   osrodek?: import("./osrodek/stan").StanOsrodka; // engine/osrodek: wybór siatek bramkowych klubu gracza (wzór, kolor, napięcie) i historia zakupów
+  stykSezonuAI?: { sezon: number; dni: Record<number, string>; zmiany: Record<string, number> }; // G136 (sekcja 352): ostatni dzień sezonu szczebli (RRRR-MM-DD, poniedziałek po ostatniej kolejce) i szczeble sprzed awansów/spadków klubów, które zmieniły ligę — lato klubów AI od dnia po końcu ich ligi (brak = jak dotąd)
   okresAIWe?: Record<string, { b: string[]; u: Record<string, string[]> }>; // generatorOkresuPrzygotowawczego/ai: wejścia planów klubów AI (kasa, UEFA) z chwili pierwszego planu
   biografieZDnia?: 1; // ui/zapis przygotujNowaGre: biografie nowej gry nadaje dzień gry, nie wczytanie
   karieryRegionalne?: 1; // ui/zapis: jednorazowe uregulowanie fikcyjnych klubów w karierach starego zapisu wykonane
