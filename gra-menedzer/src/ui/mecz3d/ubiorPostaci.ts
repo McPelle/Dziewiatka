@@ -154,6 +154,18 @@ export function opcjePostaciMeczu(k: KontekstPostaci): OpcjePostaci | undefined 
   return o;
 }
 
+/** 2.1.26 [stroje] (regresja z kadrów pL/pL2: Lech na ławce bez pasów): rezerwowy na ławce nowej sceny (otoczenieNowejSceny/
+ *  ludzie) — ubiór z generatora BEZ zapisu w pamięci meczu (ławka powstaje przed zawodnikami) i PROJEKT KOMPLETU jak na boisku
+ *  (pasy, obręcze, sponsorzy, herb — wzór malowany w teksturze; sam materiał koszulki planu bliskiego wzoru „pasy” nie rysuje,
+ *  rysowała go tylko scalona bryła planu dalekiego). `poBudowie` — warstwy ubioru i tekstura rękawów po stworzPostac. */
+export function strojRezerwowegoMeczu(k: KontekstPostaci): { opcje: OpcjePostaci; poBudowie: (p: Postac) => void } | undefined {
+  const ub = ubiorPostaciMeczu(k, { bezPamieci: true }); if (!ub) return undefined;
+  const opcje = { ...(opcjeModeluUbioru(ub) as OpcjePostaci) };
+  let pk: ReturnType<typeof projektKompletu> = null; try { pk = projektKompletu(k); } catch { pk = null; } if (pk) opcje.projekt = pk.pt;
+  return { opcje, poBudowie: (p) => { try { warstwyPoUtworzeniu(p.rig, ub); } catch { /* warstwy */ }
+    if (pk && p.rig?.stroj) wlaczRekawy(p.rig.stroj.kosz, pk.rekawy, pk.pt.gotowe, { poz: "vPozM", kotwica: "diffuseColor.rgb = mix(cT, cP, przod);" }); } };
+}
+
 /** Stan stroju (brud, błoto, mokro) wg minuty — ta sama krzywa co stara scena (three/Mecz3D.stanStrojow): rośnie przez mecz,
  *  błoto w deszczu i w niskich ligach na naturalnej murawie. Wołane przy tworzeniu postaci i przy zdarzeniach meczu (nie co klatkę). */
 function stanStrojowMeczu(m: Mecz, s: KontekstPostaci["s"], p: PamiecMeczu, tylko?: Postac): void {
