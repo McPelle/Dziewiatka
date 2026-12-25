@@ -1,0 +1,72 @@
+# Luki danych — kluby hali i plaży (G61, sesja 3)
+
+Stan generowany skryptem `scripts/luki-fp/tabela.ts` z danych gry. **P** — prawdziwe (dane ze źródła w plikach danych), **M** — modelowe (wygenerowane przez grę), **—** — brak (w grze pole neutralne albo model do zastąpienia).
+Nic nie jest zmyślane: pozycje M i — to lista do uzupełnienia przy kolejnych łatkach (źródła i daty prób — w sekcji „Próby”).
+
+## Futsal Ekstraklasa (16 drużyn)
+
+| Klub | Nazwa | Miasto | Herb | Barwy | Hala / arena | Adres | Skład | Trener |
+|---|---|---|---|---|---|---|---|---|
+| AZS UŚ Katowice | P | P | P | M (z herbu) | P | P | M | — |
+| BSF ABJ Bochnia | P | P | P | M (z herbu) | P | P | M | — |
+| Constract Olsztyn | P | P | P | M (z herbu) | P | P | M | — |
+| ENEA Red Dragons Pniewy | P | P | P | M (z herbu) | P | P | M | — |
+| FC Reiter Toruń | P | P | P | M (z herbu) | P | — | M | — |
+| Futsal Wiara Lecha | P | P | P | M (z herbu) | P | P | M | — |
+| Futsal Świecie | P | P | P | M (z herbu) | P | P | M | — |
+| GI Malepszy Leszno | P | P | P | M (z herbu) | P | P | M | — |
+| Jagiellonia Białystok | P | P | P | M (z herbu) | P | P | M | — |
+| Jaxan Śląsk Wrocław | P | P | P | M (z herbu) | P | — | M | — |
+| KKF Motus Kazimierza Wielka | P | P | P | M (z herbu) | P | P | M | — |
+| Legia Warszawa | P | P | P | M (z herbu) | P | P | M | — |
+| Piast Gliwice | P | P | P | M (z herbu) | P | P | M | — |
+| Rekord Bielsko-Biała | P | P | P | M (z herbu) | P | P | M | — |
+| TEXOM EUROBUS PRZEMYŚL | P | P | P | M (z herbu) | — | — | M | — |
+| We-Met Futsal Club Gmina Sierakowice | P | P | P | M (z herbu) | P | P | M | — |
+
+## I liga futsalu (12 drużyn)
+
+| Klub | Nazwa | Miasto | Herb | Barwy | Hala / arena | Adres | Skład | Trener |
+|---|---|---|---|---|---|---|---|---|
+| Rykoszet Pabianice | M | M | — | M | — | — | M | — |
+| Parkiet Włocławek | M | M | — | M | — | — | M | — |
+| Parkiet Wejherowo | M | M | — | M | — | — | M | — |
+| Sprint Konin | M | M | — | M | — | — | M | — |
+| Sprint Piła | M | M | — | M | — | — | M | — |
+| Rykoszet Szczecinek | M | M | — | M | — | — | M | — |
+| Odlot Koszalin | M | M | — | M | — | — | M | — |
+| Iskra Hala Kalisz | M | M | — | M | — | — | M | — |
+| Kometa Giżycko | M | M | — | M | — | — | M | — |
+| Odlot Zambrów | M | M | — | M | — | — | M | — |
+| Iskra Hala Płock | M | M | — | M | — | — | M | — |
+| Bandy Ciechanów | M | M | — | M | — | — | M | — |
+
+## Ekstraklasa piłki plażowej (10 drużyn)
+
+| Klub | Nazwa | Miasto | Herb | Barwy | Hala / arena | Adres | Skład | Trener |
+|---|---|---|---|---|---|---|---|---|
+| KP Łódź | P | P | — | M | — | — | M | — |
+| BSC Termy Poddębice | P | P | — | M | — | — | M | — |
+| Zgoda Chodecz BST | P | P | — | M | — | — | M | — |
+| Hemako Sztutowo | P | P | — | M | — | — | M | — |
+| BSC Laktoza Łyszkowice | P | P | — | M | — | — | M | — |
+| MUKS Włókniarz Pabianice | P | P | — | M | — | — | M | — |
+| Mewa Szczecin | M | M | — | M | — | — | M | — |
+| Bryza Łódź | M | M | — | M | — | — | M | — |
+| Przypływ Kołobrzeg | M | M | — | M | — | — | M | — |
+| Mewa Gdynia | M | M | — | M | — | — | M | — |
+
+## Kadry reprezentacji (futsal, plaża)
+
+| Pole | Stan |
+|---|---|
+| Herb federacji | P dla krajów z plikiem (data/reprezentacje-zagraniczne/herby.ts, G60 sesji 7); inne — neutralne pole |
+| Strój kadry | — (mecze kadr hali i plaży nie mają sceny 3D ani widoku stroju) |
+| Powołania (prawdziwi zawodnicy) | — (kadry z osób świata gry; prawdziwe powołania — G61 pkt 3) |
+| Trener kadry | — |
+
+**Razem:** 304 pól, z czego nie-prawdziwych (M lub —): **216**. Po każdej łatce podać, ile ubyło.
+
+## Próby (źródła, data)
+
+- 25.12.2026 — stan wyjściowy tabeli (bez nowych wyszukiwań; herby klubów sprawdza sesja 7 w G64).
