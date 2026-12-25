@@ -184,8 +184,9 @@ Nowe zastępuje stare dopiero wtedy, gdy ma wszystko, co stare.
 
 Włosy (poz. 3), decyzja koordynatora z 24.12: linia włosów i boki to **maska z zanikaniem wypalona w Blenderze** z gęstych
 pojedynczych włosków przy skórze (`scripts/postac4k/liniaWlosow/` → `zasoby/liniaWlosowDane.ts`, shader skóry 4K w GLSL i TSL),
-a nie dalsze strojenie kart. Pierwsza fryzura: undercut (Marchwiński i inni z tym stylem). Kolejne fryzury i brwi idą tą samą drogą:
-nowy wpis w `LINIA` w `wypiek.py` i nazwa w `FRYZURY` w `postac4k/liniaWlosow4k.ts`.
+a nie dalsze strojenie kart. Fryzury z maską (jedna tekstura RGBA, kanał na fryzurę): undercut, krótkie, krótkie boki oraz maszynka
+(też ogolona — słabiej — i fryzury tylko malowane). Kolejne fryzury i brwi idą tą samą drogą: wpis w `STYLE` w `wypiek.py`, kanał
+w `pakuj.py` (KANALY) i w `KANAL` w `postac4k/liniaWlosow4k.ts` (przy piątej fryzurze — druga tekstura albo atlas 2×).
 
 Arkusze porównawcze po każdej turze: scripts/regresja/zrzuty_sesja5/ (te same osoby, przodem / 3/4 / profil, światło stadionowe
 w dzień i w nocy). Koordynator porównuje je z klatkami N1–N14 u siebie; klatek nie ma w repo, bo to obrazy z cudzej gry.
