@@ -10183,31 +10183,45 @@ async function sekcja291PrzygotujRenderOpcje() {
   console.log("\n291. 2.1.25 — przygotujRender (wspólne z meczem S4): porcje z budżetem czasu, kompozytor raz na końcu, LOD odsłaniane tylko na czas rozgrzania; stan sceny przywrócony");
   const THREE = await import("three"); const R = await import("../../src/ui/obraz3d/renderer");
   const sc = new THREE.Scene(); const ms: InstanceType<typeof THREE.Mesh>[] = []; for (let i = 0; i < 50; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial()); m.visible = i % 7 !== 0; sc.add(m); ms.push(m); }
-  const lod = ms[0]; const kompil = new Set<string>(); let rend = 0, komp = 0, maxWidoczne = 0;
+  const lod = ms[0]; const kompil = new Set<string>(); let rend = 0, komp = 0;
   const gl = { isContextLost: () => false } as never;
-  let porcjiKomp = 0, tekstur = 0; const kompSceny = (s: InstanceType<typeof THREE.Scene>) => { let n = 0; s.traverseVisible((o) => { if ((o as InstanceType<typeof THREE.Mesh>).isMesh) { kompil.add(o.uuid); n++; } }); return n; };
-  const x = { getContext: () => gl, initTexture: () => { tekstur++; }, compile: (s: InstanceType<typeof THREE.Scene>) => { porcjiKomp++; maxWidoczne = Math.max(maxWidoczne, kompSceny(s)); }, compileAsync: async (s: InstanceType<typeof THREE.Scene>) => { kompSceny(s); }, setScissorTest: () => {}, setScissor: () => {}, render: () => { rend++; } } as never;
+  // atrapa jak three 0.17x: compile(obiekt, kamera, scenaDocelowa) zbiera materiały z poddrzewa `obiekt` (traverse — także
+  // niewidoczne), światła ze sceny docelowej; compileAsync(scena) = compile całej sceny
+  type O3 = InstanceType<typeof THREE.Object3D>;
+  let tekstur = 0, async = 0, zlyCel = 0, khr = false; const kolejnosc: string[] = [];
+  const zbierz = (o: O3) => o.traverse((q) => { if ((q as InstanceType<typeof THREE.Mesh>).isMesh) { kompil.add(q.uuid); kolejnosc.push(q.uuid); } });
+  let scenaCel: O3 | null = null;
+  const x = { getContext: () => gl, extensions: { has: (n: string) => khr && n === "KHR_parallel_shader_compile" }, initTexture: () => { tekstur++; },
+    compile: (o: O3, _k: unknown, cel?: O3) => { if ((cel ?? o) !== scenaCel) zlyCel++; zbierz(o); }, compileAsync: async (o: O3) => { async++; zbierz(o); },
+    setScissorTest: () => {}, setScissor: () => {}, render: () => { rend++; } } as never;
+  const fz = () => (R.diagRenderera.przygotowanie ?? {}) as Record<string, { porcje?: number; pominiete?: boolean } | number | boolean>;
   const przed = ms.map((m) => [m.visible, m.layers.mask].join());
-  await R.przygotujRender(x, sc, new THREE.PerspectiveCamera(), 3, 4, { budzetMs: 10, kompozytor: { render: () => { komp++; } }, odslon: [lod] });
+  scenaCel = sc; await R.przygotujRender(x, sc, new THREE.PerspectiveCamera(), 3, 4, { budzetMs: 10, kompozytor: { render: () => { komp++; } }, odslon: [lod] });
   const po = ms.map((m) => [m.visible, m.layers.mask].join());
-  const widoczne = ms.filter((m) => m.visible || m === lod).length;
-  ok(kompil.size === widoczne && kompil.has(lod.uuid) && !ms.some((m) => !m.visible && m !== lod && kompil.has(m.uuid)), `skompilowane wszystkie widoczne siatki i odsłonięty LOD (${kompil.size}/${widoczne}), żadna ukryta`);
+  ok(kompil.size === 50 && zlyCel === 0 && async === 0 && (fz().compileAsync as { pominiete?: boolean }).pominiete === true,
+    `z budżetem: każda siatka kompilowana w porcji przy scenie docelowej (${kompil.size}/50, także ukryte — jak compile three), końcowe compileAsync pominięte bez KHR`);
   ok(komp === 1 && rend >= 1 && rend < 50 / 3, `kompozytor raz na końcu (${komp}); porcje siatek rosną przy krótkich krokach (renderów ${rend} zamiast ${Math.ceil(50 / 3)} przy stałej porcji 3)`);
   ok(JSON.stringify(przed) === JSON.stringify(po), "visible i warstwy wszystkich siatek przywrócone (także LOD — znów niewidoczny)");
-  // S4 (mecz: 737 materiałów, ~48 programów, setki tekstur → 100 s rozgrzania): z budżetem porcje po kluczu programu, nie po materiale
+  // S4 (mecz: 742 materiały, ~48 programów, setki tekstur): z budżetem najpierw po jednej siatce na klucz programu, potem reszta
   const sc2 = new THREE.Scene(), tx = new THREE.Texture(); for (let i = 0; i < 300; i++) { const mt = i % 3 === 0 ? new THREE.MeshStandardMaterial({ map: tx }) : i % 3 === 1 ? new THREE.MeshBasicMaterial() : new THREE.MeshLambertMaterial(); sc2.add(new THREE.Mesh(new THREE.BoxGeometry(), mt)); }
   for (let i = 0; i < 40; i++) sc2.add(new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial({ map: new THREE.Texture() })));
-  kompil.clear(); porcjiKomp = 0; tekstur = 0; await R.przygotujRender(x, sc2, new THREE.PerspectiveCamera(), 3, 1, { budzetMs: 1000 });
-  ok(porcjiKomp <= 3 && kompil.size === 340 && tekstur === 41, `z budżetem: ${porcjiKomp} porcji kompilacji dla 3 programów (było 300+ — po materiale), wszystkie 340 siatek skompilowane, ${tekstur}/41 tekstur`);
-  kompil.clear(); porcjiKomp = 0; await R.przygotujRender(x, sc2, new THREE.PerspectiveCamera(), 3, 4);
-  ok(porcjiKomp === Math.ceil(340 / 4) * 0 + Math.ceil(new Set(sc2.children.map((m) => ((m as InstanceType<typeof THREE.Mesh>).material as { uuid: string }).uuid)).size / 4), `bez budżetu (portrety, zdjęcie): porcje po materiale jak dotąd (${porcjiKomp})`);
+  kompil.clear(); kolejnosc.length = 0; tekstur = 0; async = 0; scenaCel = sc2; await R.przygotujRender(x, sc2, new THREE.PerspectiveCamera(), 3, 1, { budzetMs: 1000 });
+  const typy3 = new Set(kolejnosc.slice(0, 3).map((u) => (sc2.getObjectByProperty("uuid", u) as InstanceType<typeof THREE.Mesh>).material.constructor.name));
+  const f2 = fz(); const pr2 = f2.programy as { porcje: number }, mt2 = f2.materialy as { porcje: number };
+  ok(f2.klucze === 3 && pr2.porcje <= 2 && typy3.size === 3 && kompil.size === 340 && zlyCel === 0 && tekstur === 41,
+    `z budżetem: 3 klucze programów w ${pr2.porcje} porcjach na początku (pierwsze 3 siatki = 3 różne typy), reszta w ${mt2.porcje} porcjach; 340/340 siatek, ${tekstur}/41 tekstur`);
+  khr = true; kompil.clear(); async = 0; await R.przygotujRender(x, sc2, new THREE.PerspectiveCamera(), 3, 1, { budzetMs: 1000 }); khr = false;
+  ok(async === 1 && fz().programy === undefined && kompil.size === 340, "z KHR_parallel_shader_compile: samo compileAsync całej sceny, bez porcji (kompilacja poza wątkiem)");
+  kompil.clear(); async = 0; await R.przygotujRender(x, sc2, new THREE.PerspectiveCamera(), 3, 4);
+  const mat2 = new Set(sc2.children.map((m) => ((m as InstanceType<typeof THREE.Mesh>).material as { uuid: string }).uuid)).size;
+  ok((fz().programy as { porcje: number }).porcje === Math.ceil(mat2 / 4) && async === 1 && zlyCel === 0, `bez budżetu (portrety, zdjęcie): porcje po materiale (${(fz().programy as { porcje: number }).porcje} = ${mat2}/4), potem compileAsync jak dotąd`);
   // 2.1.25 (S4, 1c7abe4ce): z kompozytorem compile i porcje idą przy celu kompozytora (ten sam wariant programu co klatka), hak przed każdym
   const celK = { id: "rt1" }, celEkr = { id: "przed" }; let cur: unknown = celEkr; const przyCelu: unknown[] = []; let haki = 0, hakPrzyCelu = 0;
   const x2 = { getContext: () => gl, initTexture: () => {}, getRenderTarget: () => cur, setRenderTarget: (t: unknown) => { cur = t; },
     compile: () => { przyCelu.push(cur); }, compileAsync: async () => { przyCelu.push(cur); }, setScissorTest: () => {}, setScissor: () => {}, render: () => { przyCelu.push(cur); } } as never;
   await R.przygotujRender(x2, sc, new THREE.PerspectiveCamera(), 3, 4, { kompozytor: { render: () => {}, renderTarget1: celK as never }, przedRenderem: () => { haki++; if (cur === celK) hakPrzyCelu++; } });
   ok(przyCelu.length > 2 && przyCelu.every((c) => c === celK) && cur === celEkr, `compile/porcje przy celu kompozytora (${przyCelu.length}/${przyCelu.length}), cel przywrócony po rozgrzaniu`);
-  ok(haki === przyCelu.length + 1 && hakPrzyCelu === przyCelu.length, `hak przedRenderem przed każdym compile/render (${haki} = ${przyCelu.length} + kompozytor)`);
+  ok(haki >= 3 && hakPrzyCelu === haki - 1, `hak przedRenderem przed każdą porcją compile/render przy celu (${hakPrzyCelu}) i przed kompozytorem (razem ${haki})`);
   cur = celEkr; przyCelu.length = 0; await R.przygotujRender(x2, sc, new THREE.PerspectiveCamera(), 3, 4, { cel: null });
   const bez: unknown[] = [...przyCelu]; cur = celEkr; przyCelu.length = 0; await R.przygotujRender(x2, sc, new THREE.PerspectiveCamera());
   ok(bez.every((c) => c === null) && przyCelu.every((c) => c === celEkr) && cur === celEkr, "cel: null = ekran; bez opcji cel nietknięty (portrety, stadion — jak dotąd)");
@@ -10340,8 +10354,8 @@ async function sekcja283ObrazyWOsobnychZadaniach() {
   ok(/if \(\+\+n % 6 === 0\) await klatka\(\); else await nowyTakt\(\);/.test(zd) && fs.existsSync(path.join(GRA, "scripts/testy-gry/e2e4/tloKariery.js")), "zdjęcie drużynowe: oddech po każdej postaci (zadanie = jedna postać, nie 6), klatki co 6 jak dotąd — ten sam rytm mimiki; pomiar tła kariery: tloKariery.js");
   const rdP = czytaj("src/ui/obraz3d/renderer.ts"); // 2.1.23: wspólne przygotujRender (tekstury po jednej na zadanie, siatki porcjami, haczyki klatki wyłączone)
   ok(/for \(const t of tekstury\)[^\n]*x\.initTexture\(t\);[^\n]*if \(!B \|\| teraz\(\) - tT > B\) \{ await nowyTakt\(\);/.test(rdP) && /if \(haki\[k\]\) o\.onBeforeRender = haki\[k\]!/.test(rdP) && /await przygotujRender\(renderer, scena, cam, \d+\);[\s\S]*renderer\.render\(scena, cam\);\s*odc\("render"\)/.test(zd) && /await przygotujRender\(r, scena, kam\);[\s\S]*r\.render\(scena, kam\);/.test(czytaj("src/ui/obraz3d/postac.ts")), "zdjęcie drużyny i obraz postaci: przygotujRender (krótkie zadania) przed pierwszym renderem");
-  // 2.1.25: porcje materiałów (to samo rdP)
-  ok(/porcja = 3, porcjaMaterialow = 4, opcje: OpcjePrzygotowania = \{\}\) \{/.test(rdP) && /o\.visible = widocz\[k\] && juz\.has\(o\);/.test(rdP) && /\} finally \{ siatki\.forEach\(\(o, k\) => \{ o\.visible = widocz\[k\]; \}\); \}/.test(rdP), "przygotujRender: shadery porcjami materiałów (reszta siatek niewidoczna tylko na czas compile, potem przywrócona) przed compileAsync — wspólne miejsce dla obrazów 3D i meczu (S4)");
+  // 2.1.25: porcje shaderów (to samo rdP) — compile(poddrzewo, kamera, scena): materiały z porcji, światła i mgła ze sceny
+  ok(/porcja = 3, porcjaMaterialow = 4, opcje: OpcjePrzygotowania = \{\}\) \{/.test(rdP) && /x\.compile\(o, kam, scena\)/.test(rdP) && !/x\.compile\(scena, kam\); \} catch \{ \/\* skompiluje się niżej/.test(rdP), "przygotujRender: shadery porcjami — compile(siatki porcji, kamera, scena) (materiały tylko z porcji, światła ze sceny), nie compile(całaScena) w każdej porcji — wspólne miejsce dla obrazów 3D i meczu (S4)");
 }
 async function sekcja282MechanizmUrazuTegoDnia() {
   console.log("\n282. 2.1.23 — mechanizm urazu (P55) tylko z losowania tego samego dnia — uraz nadany później taki sam z zapisem i bez");
