@@ -1,0 +1,185 @@
+From c75b23cfa4c31094835af5e427217ac2d9c46e78 Mon Sep 17 00:00:00 2001
+From: McPelle <McPelle@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 18:09:33 +0000
+Subject: [PATCH] =?UTF-8?q?WIP=20(niedoko=C5=84czone,=20bez=20test=C3=B3w)?=
+ =?UTF-8?q?:=20przerwane=20na=20STOP=20koordynatora?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01GmL7GSJvFagMrM9R5q1X26
+---
+ gra-menedzer/scripts/parytet-trybow/tester.ts | 31 ++++++++++++
+ .../src/ui/futsalPlaza/scenaMeczuFP.ts        | 50 ++++++++++++++++++-
+ .../src/ui/futsalPlaza/transmisjaFP.ts        |  5 +-
+ gra-menedzer/src/ui/mecz3d/mostFP.ts          |  5 +-
+ 4 files changed, 88 insertions(+), 3 deletions(-)
+
+diff --git a/gra-menedzer/scripts/parytet-trybow/tester.ts b/gra-menedzer/scripts/parytet-trybow/tester.ts
+index 85f509ffe..0f5edd4d1 100644
+--- a/gra-menedzer/scripts/parytet-trybow/tester.ts
++++ b/gra-menedzer/scripts/parytet-trybow/tester.ts
+@@ -6343,6 +6343,37 @@ async function sekcja100HalaSesja3() {
+       const okL = UK.U_UBIOR.uLato.value === 0 && /sh\.uniforms\.uLato = U_UBIOR\.uLato/.test(k3) && /uLato > 0\.5 && d4 < 0\.7 && vLok\.y < 0\.02\) \? skora : spodnie/.test(k3)
+         && /U_UBIOR\.uLato\.value = dys && o\.temp != null && o\.temp >= LATO_TLUMU \? 1 : 0/.test(g3) && /__zwolnij = \(\) => \{ cancelAnimationFrame\(raf\); U_UBIOR\.uLato\.value = 0;/.test(g3);
+       ok(okL, "plaża latem (G58): tłum w szortach, klapkach i czapkach z daszkiem tylko na plaży (uLato z temperatury terminu), zerowane przy zwolnieniu sceny; 11 × 11 i hala bez zmian"); }
++    // 2.1.27 (H25, sesja 3): time-out i 4 sekundy WIDOCZNE w meczu 3D — źródło sceny futsalu (scenaMeczuFP) podaje rdzeniowi AI sędziów hali
++    // (aiSedziowMeczuFP z obsadą; mostFP: AI sędziów ze źródła ma pierwszeństwo) z sygnałami z minut silnika: time-out → gest „futsalCzas”,
++    // 4 sekundy (MeczFP.c4) → „futsalOdliczanie”, potem gwizdek i wskazanie wznowienia; napis TV przy 4 s. Minuty, gole i stan świata bez zmian.
++    { const SC = await import("../../src/ui/futsalPlaza/scenaMeczuFP"), MN = await import("../../src/engine/futsalPlaza/minutaFP"), TR = await import("../../src/ui/futsalPlaza/transmisjaFP"), RL = await import("../../src/engine/futsalPlaza/relacja");
++      const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
++      const F: any = FP.ligaFP(s, "fEkstra", 2027, undefined), P: any = FP.ligaFP(s, "pEkstra", 2027, undefined), ob: any = { nazwa: "H", dysc: "futsal", dl: 40, szer: 20, pojemnosc: 1000 };
++      let mTo: any = null, mC4: any = null, kTo = -1, kC4 = -1, minTo = -1, minC4 = -1;
++      for (let k = 0; k < 4 && !(mTo && mC4); k++) for (const [a, b] of F.terminarz[k]) { if (a < 0 || b < 0) continue; const m = FP.symulujMecz(s, F, k, a, b);
++        for (let mi = 0; mi < 40; mi++) { const w = MN.minutaFP(s, F, k, m, mi); if (!mTo && w.timeouty?.length && !w.czterySekundy?.length) { mTo = m; kTo = k; minTo = mi; } if (!mC4 && w.czterySekundy?.length && !w.timeouty?.length) { mC4 = m; kC4 = k; minC4 = mi; } } }
++      const s0 = JSON.stringify(s);
++      // migawka rdzenia w minucie sceny (t0 = start minuty), bez zdarzeń — tylko sygnały z minuty silnika
++      const mig = (t: number, t0: number): any => ({ t, t0, tryb: "skrot", boisko: { dl: 40, sz: 20 }, pilka: { p: [3, 0, 1], v: [0, 0, 0] }, druzyny: [{ sd: 0, kier: 1, zawodnicy: [] }, { sd: 1, kier: -1, zawodnicy: [] }], zdarzenia: [], sedziowie: [] });
++      const przebieg = (L: any, k: number, m: any, mi: number) => { const sc = SC.scenaMeczuFP(s, L, k, m, ob, [L.druzyny[m.a].nazwa, L.druzyny[m.b].nazwa]), z: any = sc.hala.zrodlo;
++        const w = z.minuta(mi), same = JSON.stringify(w) === JSON.stringify(MN.minutaFP(s, L, k, m, mi, z.sklady, z.lawka, { dl: 40 }));
++        const gesty: string[] = [], gw: number[] = []; for (let t = 100; t < 108; t += 0.05) { const d = z.aiSedziow?.(mig(t, 100)); for (const i of d?.intencje ?? []) { if (i.gest && !gesty.includes(i.gest.klip)) gesty.push(i.gest.klip); if (i.gwizdek && !gw.includes(i.gwizdek.t)) gw.push(i.gwizdek.t); } }
++        const nast = z.minuta(mi + 1); const poNowej: string[] = []; for (let t = 108; t < 116; t += 0.05) for (const i of z.aiSedziow?.(mig(t, 108)).intencje ?? []) if (i.gest && !poNowej.includes(i.gest.klip)) poNowej.push(i.gest.klip);
++        return { same, gesty, gw, poNowej, nast, ai: !!z.aiSedziow }; };
++      const rTo = mTo ? przebieg(F, kTo, mTo, minTo) : null, rC4 = mC4 ? przebieg(F, kC4, mC4, minC4) : null;
++      const okTo = !!rTo && rTo.same && rTo.ai && rTo.gesty.includes("futsalCzas") && !rTo.gesty.includes("futsalOdliczanie") && (rTo.nast.timeouty?.length || !rTo.poNowej.includes("futsalCzas"));
++      const okC4 = !!rC4 && rC4.same && rC4.gesty.includes("futsalOdliczanie") && rC4.gesty.includes("sedziaWskazanie") && rC4.gw.length >= 1 && !rC4.gesty.includes("futsalCzas");
++      // plaża: bez zmian (AI sędziów sceny, bez sygnałów futsalu); most: AI sędziów ze źródła przed AI sceny
++      const pm = FP.symulujMecz(s, P, 0, P.terminarz[0][0][0], P.terminarz[0][0][1]), scP: any = SC.scenaMeczuFP(s, P, 0, pm, { ...ob, dysc: "plaza" }, [P.druzyny[pm.a].nazwa, P.druzyny[pm.b].nazwa]);
++      const mo = czytaj("src/ui/mecz3d/mostFP.ts"), okMost = /\.\.\.\(z\.aiSedziow \? \{ aiSedziow: z\.aiSedziow \} : \{\}\) \}\);/.test(mo) && !scP.hala.zrodlo.aiSedziow;
++      // transmisja: napis przy każdym przekroczeniu 4 s (= MeczFP.c4), bez nowego napisu przy time-oucie (MostOprawyFP pokazuje „PRZERWA NA ŻĄDANIE”)
++      let okTr = true, n4 = 0, c4M = 0;
++      for (const m of [mTo, mC4].filter(Boolean)) { const k = m === mTo ? kTo : kC4, nz: [string, string] = [F.druzyny[m.a].nazwa, F.druzyny[m.b].nazwa], sc = SC.scenaMeczuFP(s, F, k, m, ob, nz), z = sc.hala.zrodlo;
++        const tr = new TR.TransmisjaFP(s, { L: F, kol: k, m, nazwy: nz, sklady: z.sklady, lawka: z.lawka }, { gol: "pelna", kartka: "pelna", statystyki: "brak" } as any, RL.relacjaMeczu(s, F, k, m));
++        for (let mi = 0; mi < 40; mi++) { const g = tr.minuta(mi, MN.minutaFP(s, F, k, m, mi)).grafiki; n4 += g.filter((x: any) => /^PRZEKROCZONE 4 SEKUNDY · .+ · PIŁKA DLA RYWALA$/.test(x.napis ?? "")).length; okTr &&= !g.some((x: any) => /CZAS DLA DRUŻYNY/.test(x.napis ?? "")); }
++        c4M += (m.c4?.[0] ?? 0) + (m.c4?.[1] ?? 0); }
++      ok(okTo && okC4 && okMost && okTr && n4 === c4M && n4 > 0 && JSON.stringify(s) === s0,
++        `H25 — time-out i 4 sekundy widoczne w 3D: time-out (${kTo + 1}. kolejka, ${minTo + 1}. minuta) → gesty ${rTo?.gesty.join("/")}; 4 s (${kC4 + 1}. kolejka, ${minC4 + 1}. minuta) → ${rC4?.gesty.join("/")}, gwizdek ${rC4?.gw.length}; minuty sceny = minutaFP (${rTo?.same}/${rC4?.same}); plaża i most ${okMost}; napisy 4 s ${n4} = MeczFP.c4 ${c4M}; świat bez zmian`); }
+     // 2.1.27 (G118, sesja 3): punkty za mecz na plaży — 3 w czasie gry, 2 po dogrywce, 1 po karnych, 0 porażka (regulamin rozgrywek piłki
+     // plażowej PZPN 2026, art. 8 ust. 1; MP — art. 2 ust. 3 pkt 2 i art. 8); ta sama reguła we wszystkich tabelach plaży (liga, finały MP,
+     // grupy Pucharu Polski, turnieje międzynarodowe i klubowe w tle) i 1:1 w każdej karierze (jeden moduł silnika); futsal 3/1/0
+diff --git a/gra-menedzer/src/ui/futsalPlaza/scenaMeczuFP.ts b/gra-menedzer/src/ui/futsalPlaza/scenaMeczuFP.ts
+index 0fd661199..95bf41ebc 100644
+--- a/gra-menedzer/src/ui/futsalPlaza/scenaMeczuFP.ts
++++ b/gra-menedzer/src/ui/futsalPlaza/scenaMeczuFP.ts
+@@ -13,6 +13,8 @@ import type { SponsorzyStroju } from "../sponsorzyStroju";
+ import { decyzjeTicku } from "../../engine/aiZawodnika3d/decyzje";
+ import type { AiZewnetrzne } from "../mecz3d/rdzen/hakAI";
+ import { aiSedziowHaliDlaRdzenia } from "../../engine/aiSedziow3d";
++import { RUCH_HALI, type DecyzjeSedziow, type Gest, type MigawkaSedziow } from "../../engine/aiSedziow3d";
++import type { MinutaFP } from "../../engine/futsalPlaza/minutaFP";
+ import { obsadaFP } from "../../engine/futsalPlaza/sedziowie";
+ import type { FazaFP } from "../../engine/futsalPlaza/oprawaTV";
+ import { temperaturaPlazy } from "../../engine/futsalPlaza/nawierzchnia";
+@@ -30,6 +32,48 @@ export function aiSedziowMeczuFP(s: StanGry, L: LigaFP, kol: number, m: MeczFP)
+   return aiSedziowHaliDlaRdzenia(L.dysc, { obsada: ob, stronaStolika: 1 });
+ }
+ 
++/** 2.1.27 (H25): chwile sygnałów sędziów w minucie sceny [s od startu minuty rdzenia] — MODEL GRY: scena nie zna sekundy zdarzenia
++ *  w minucie (tryb skrótu skraca minutę do kilku sekund), więc time-out pokazuje się zaraz po starcie minuty, odliczanie 4 s po nim. */
++export const SYGNALY_SEDZIOW_FP = { timeout: 0.5, odliczanie: 0.6, poTimeoucie: 3.2, wznowienie: 2.4 } as const;
++
++/** 2.1.27 (H25 — time-out i 4 sekundy widoczne w meczu 3D): AI sędziów hali z minutami silnika (minutaFP: `timeouty` — wpisy relacji,
++ *  FIFA Futsal Laws 2025/26, Przepis 7.3; `czterySekundy` — MeczFP.c4 z wyniku silnika). Do migawki sędziów dokłada
++ *  `czasDlaDruzyny` (gotowy gest „futsalCzas” sędziego po stronie stolika i sygnał mierzącego czas — engine/aiSedziow3d/hala) i ścieżkę
++ *  odliczania (gotowy gest „futsalOdliczanie” — ręka, palce), po odliczeniu gwizdek i wskazanie kierunku wznowienia dla rywala
++ *  („sedziaWskazanie”; MODEL: silnik zapisuje tylko liczbę przekroczeń, nie rodzaj wznowienia). Tylko obraz: sędziowie nie dotykają
++ *  piłki ani zawodników, bez losowania — sekwencja, gole i wynik minuty bez zmian. `minuta` woła źródło przy każdej minucie silnika. */
++export function sygnalySedziowFP(baza: (m: MigawkaSedziow) => DecyzjeSedziow) {
++  let nast: Pick<MinutaFP, "timeouty" | "czterySekundy"> | null = null, t0: number | undefined;
++  let plan: { to?: { t: number; sd: 0 | 1 }; c4?: { od: number; sd: 0 | 1; kto?: string } } = {};
++  return {
++    minuta(w: Pick<MinutaFP, "timeouty" | "czterySekundy">) { nast = w; },
++    ai(mig: MigawkaSedziow): DecyzjeSedziow {
++      const start = (mig as MigawkaSedziow & { t0?: number }).t0 ?? 0, S = SYGNALY_SEDZIOW_FP;
++      if (start !== t0) { // nowa minuta rdzenia: plan sygnałów z minuty silnika pobranej przed nią
++        t0 = start; const w = nast; nast = null; plan = {};
++        const to = w?.timeouty?.[0], c4 = w?.czterySekundy?.[0];
++        if (to) plan.to = { t: start + S.timeout, sd: to.kto };
++        if (c4) plan.c4 = { od: start + (to ? S.poTimeoucie : S.odliczanie), sd: c4.kto };
++      }
++      const k = mig.tryb === "skrot" ? 0.35 : 1, koniecLicz = plan.c4 ? plan.c4.od + RUCH_HALI.odliczanieOd + 4.6 * k : 0;
++      const m: MigawkaSedziow = { ...mig,
++        ...(plan.to && mig.t >= plan.to.t ? { czasDlaDruzyny: { t: plan.to.t, sd: plan.to.sd } } : {}),
++        ...(plan.c4 && mig.t >= plan.c4.od && mig.t < koniecLicz ? { bramkarzZPilka: { od: plan.c4.od, sd: plan.c4.sd } } : {}) };
++      const d = baza(m);
++      if (plan.c4) {
++        const lic = d.intencje.find((i) => i.gest?.klip === "futsalOdliczanie"); if (lic) plan.c4.kto = lic.id;
++        const kto = plan.c4.kto ?? "S";
++        if (mig.t >= koniecLicz && mig.t < koniecLicz + S.wznowienie * k) { // gwizdek i wskazanie: wznowienie dla rywala drużyny, która przekroczyła 4 s
++          const kier = mig.druzyny.find((x) => x.sd === plan.c4!.sd)?.kier ?? 1, [bx, , bz] = mig.pilka.p;
++          const gest: Gest = { klip: "sedziaWskazanie", od: koniecLicz, do: koniecLicz + S.wznowienie * k, kierunek: [bx - kier * 8, bz] };
++          return { ...d, intencje: d.intencje.map((i) => (i.id === kto ? { ...i, gest, ...(mig.t - koniecLicz < 0.5 ? { gwizdek: { t: koniecLicz, rodzaj: "krotki" as const } } : {}), zadanie: "4 sekundy — wznowienie dla rywala" } : i)) };
++        }
++      }
++      return d;
++    },
++  };
++}
++
+ /** 2.1.27 (nagrania transmisji MŚ w piłce plażowej): bramkarz po paradzie zostaje na piasku na boku, zanim wstanie [s] — MODEL (bez źródła
+  *  liczbowego; w transmisjach bramkarz zwykle leży chwilę po rzucie). Scena trzyma końcową klatkę klipu parady. */
+ export const LEZENIE_PO_PARADZIE_PLAZA = 1.4;
+@@ -56,8 +100,12 @@ export function scenaMeczuFP(s: StanGry, L: LigaFP, kol: number, m: MeczFP, obie
+   const ka = skladMeczowyFP(s, L, m.a), kb = skladMeczowyFP(s, L, m.b);
+   const pelne = ka.piatka.length === 5 && kb.piatka.length === 5;
+   const sklady: [string[], string[]] = pelne ? [ka.piatka, kb.piatka] : [skladZastepczyFP(L, 0), skladZastepczyFP(L, 1)]; // bramkarz pierwszy
++  // 2.1.27 (H25): futsal — sędziowie z modułu AI sędziów hali z obsadą meczu i sygnałami time-outu / 4 sekund z minut silnika
++  const syg = L.dysc === "futsal" ? sygnalySedziowFP(aiSedziowMeczuFP(s, L, kol, m)) : null;
+   const hala: HalaSceny = {
+-    zrodlo: { klucz: `${L.key}|${kol}|${m.a}|${m.b}`, dyscyplina: L.dysc, dlugosc: L.dysc === "futsal" ? 40 : 36, sklady, ...(pelne ? { lawka: [ka.lawka, kb.lawka] as [string[], string[]] } : {}), minuta: (min) => minutaFP(s, L, kol, m, min, sklady, pelne ? [ka.lawka, kb.lawka] : undefined, { dl: obiekt.dl }), ...(L.dysc === "futsal" ? { ai: aiRzutu10mFP(s) } : {}) }, // 2.1.24: punkt 10 m z długości boiska obiektu
++    zrodlo: { klucz: `${L.key}|${kol}|${m.a}|${m.b}`, dyscyplina: L.dysc, dlugosc: L.dysc === "futsal" ? 40 : 36, sklady, ...(pelne ? { lawka: [ka.lawka, kb.lawka] as [string[], string[]] } : {}),
++      minuta: (min) => { const w = minutaFP(s, L, kol, m, min, sklady, pelne ? [ka.lawka, kb.lawka] : undefined, { dl: obiekt.dl }); syg?.minuta(w); return w; },
++      ...(L.dysc === "futsal" ? { ai: aiRzutu10mFP(s) } : {}), ...(syg ? { aiSedziow: syg.ai } : {}) }, // 2.1.24: punkt 10 m z długości boiska obiektu
+     // komplet z nadrukami: sponsorzy i producent z umów drużyny (wspólny kod 11 × 11 — umowyKlubu + rozmiescUmowy); herb dokłada widok (Mecz3DFP)
+     projekt: (sd) => ({ sponsorzy: reklamyStrojuFP(s, L, nazwy[sd]) as SponsorzyStroju }), // naszywki rozgrywek i herb dokłada widok (Mecz3DFP — moduły obrazów tylko w przeglądarce)
+     ...(L.dysc === "plaza" ? { lezeniePoParadzie: LEZENIE_PO_PARADZIE_PLAZA } : {}),
+diff --git a/gra-menedzer/src/ui/futsalPlaza/transmisjaFP.ts b/gra-menedzer/src/ui/futsalPlaza/transmisjaFP.ts
+index bc7fa8b69..98c49004c 100644
+--- a/gra-menedzer/src/ui/futsalPlaza/transmisjaFP.ts
++++ b/gra-menedzer/src/ui/futsalPlaza/transmisjaFP.ts
+@@ -94,7 +94,7 @@ export class TransmisjaFP {
+ 
+   /** Minuta `min` pobrana przez scenę (MinutaFP silnika hali). Zwraca zdarzenia do nadania na szynę 3D (gwizdki, minuta — jak
+    *  nadajMinute w 11 × 11), przerwy na żądanie w tej minucie (strony) i grafiki (koniec okresu: napis i statystyki). */
+-  minuta(min: number, w: Pick<MinutaFP, "delta" | "fauleAkum" | "okres"> & { kartki: readonly MinutaFP["kartki"][number][]; sek?: readonly Pick<MinutaFP["sek"][number], "nosnik" | "zdarzenie">[] }): { szyna: Zdarzenie3D[]; timeouty: Strona[]; grafiki: WpisOprawyFP[] } {
++  minuta(min: number, w: Pick<MinutaFP, "delta" | "fauleAkum" | "okres" | "czterySekundy"> & { kartki: readonly MinutaFP["kartki"][number][]; sek?: readonly Pick<MinutaFP["sek"][number], "nosnik" | "zdarzenie">[] }): { szyna: Zdarzenie3D[]; timeouty: Strona[]; grafiki: WpisOprawyFP[] } {
+     if (min <= this.min || min === 0) this.reset(); // scena zbudowana od nowa — mecz od pierwszej minuty (ten sam przebieg z klucza)
+     const szyna: Zdarzenie3D[] = [], grafiki: WpisOprawyFP[] = []; const [dom, gosc] = this.t.nazwy;
+     this.wynik = [...this.przed] as [number, number];
+@@ -116,6 +116,9 @@ export class TransmisjaFP {
+     // przerwa na żądanie (futsal, Przepis 7) — wpis relacji meczu w tej minucie (ten sam tekst co w panelu i na tablicy)
+     const timeouty = this.t.L.dysc !== "futsal" ? [] : this.wpisy.filter((x) => Number(x.min.split(":")[0]) === min && RE_PRZERWY_NA_ZADANIE.test(x.tekst))
+       .map((x) => (RE_PRZERWY_NA_ZADANIE.exec(x.tekst)?.[1] === this.t.L.druzyny[this.t.m.a].nazwa ? "dom" : "gosc") as Strona);
++    // 2.1.27 (H25): napis pod belką przy przekroczeniu 4 sekund przy wznowieniu (MeczFP.c4 z wyniku silnika; piłka dla rywala) — ta sama
++    // minuta, w której sędzia w 3D odlicza ręką (scenaMeczuFP.sygnalySedziowFP). Przerwa na żądanie ma już napis z tablicy (MostOprawyFP).
++    for (const c of w.czterySekundy ?? []) grafiki.push({ napis: `PRZEKROCZONE 4 SEKUNDY · ${(c.kto === 0 ? dom : gosc).toUpperCase()} · PIŁKA DLA RYWALA` });
+     this.synchronizuj();
+     return { szyna, timeouty, grafiki };
+   }
+diff --git a/gra-menedzer/src/ui/mecz3d/mostFP.ts b/gra-menedzer/src/ui/mecz3d/mostFP.ts
+index c2f861317..25db2b940 100644
+--- a/gra-menedzer/src/ui/mecz3d/mostFP.ts
++++ b/gra-menedzer/src/ui/mecz3d/mostFP.ts
+@@ -32,6 +32,9 @@ export interface ZrodloFP {
+   minuta: (min: number) => MinutaFPWejscie;
+   /** 2.1.24 (sesja 3, dopisane): AI zawodnika z zewnątrz dla odgrywacza hali (rdzeń: opcja `ai`) — np. ustawienie przy rzucie z 10 m
+    *  (DFKSAF, Przepis 13) z engine/aiZawodnika3d/hala; brak = AI rdzenia jak dotąd */ ai?: import("./rdzen/hakAI").AiZewnetrzne;
++  /** 2.1.27 (sesja 3, H25): AI zespołu sędziowskiego ze źródła (futsal: engine/aiSedziow3d/hala z obsadą meczu — gesty time-outu
++   *  i odliczania 4 s); ma pierwszeństwo przed AI podanym przez scenę. Sędziowie tylko patrzą i sygnalizują — wynik bez zmian. */
++  aiSedziow?: (m: import("../../engine/aiSedziow3d").MigawkaSedziow) => import("../../engine/aiSedziow3d").DecyzjeSedziow;
+ }
+ 
+ /** MODEL: ustawienie 1-2-1 (fixo, dwa skrzydła, pivot) — sloty rdzenia, z których liczy się ustawienie do rozpoczęcia. */
+@@ -92,7 +95,7 @@ export class MeczFP3D {
+ /** Odgrywacz meczu hali / plaży: składy 5 × 5 ze źródła, ziarno z klucza meczu. Wymiary boiska i podłoże — z profilu dyscypliny
+  *  (ustawDyscypline przed utworzeniem, jak w scenie). */
+ export function odgrywaczFP(z: ZrodloFP, o: Partial<OpcjeOdgrywacza> = {}) {
+-  return new Odgrywacz({ ...o, sklady: skladyFP(z), ziarno: o.ziarno ?? z.klucz, tryb: o.tryb ?? "skrot", dyscyplina: z.dyscyplina, ...(o.ai ?? z.ai ? { ai: o.ai ?? z.ai } : {}) });
++  return new Odgrywacz({ ...o, sklady: skladyFP(z), ziarno: o.ziarno ?? z.klucz, tryb: o.tryb ?? "skrot", dyscyplina: z.dyscyplina, ...(o.ai ?? z.ai ? { ai: o.ai ?? z.ai } : {}), ...(z.aiSedziow ? { aiSedziow: z.aiSedziow } : {}) });
+ }
+ 
+ /** Mecz hali / plaży dla sceny (MeczGrany3D, prop `hala`): źródło minut silnika sesji 3, nazwy drużyn, numery i nazwiska. */
+-- 
+2.43.0
+
