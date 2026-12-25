@@ -50,6 +50,7 @@ import { epokaPoSezonie, miejscowosciOkregu, migawkaEpoki, nadajTozsamosc, nazwa
 import { stanSwiata } from "./generatorSwiata/stan";
 import { zakazTransferow } from "./wydzialGier";
 import { pzpnPoKolejce, pzpnPrzedKolejka, pzpnPrzedSkladem } from "./pzpnCykl";
+import { osobyFunkcyjne } from "./protokolMeczu"; // P47
 import { zastosujReformePkr } from "./przepisyPzpn/reformaPkr";
 import { aktualizujKronike } from "./dziennik";
 import { serwisKolejki } from "./serwisKraj";
@@ -1660,6 +1661,7 @@ function meczKolejki(s: StanGry, liga: Liga, r: number, dom: string, gosc: strin
       // P47 (2.1.22, sesja 2): składy obu drużyn i widzowie do protokołu meczu (engine/protokolMeczu) — sim i na żywo
       w.sklady = live ? { dom: { xi: [...live.dom.start], lawka: [...new Set([...live.dom.lawka, ...live.dom.zagrali.filter((id) => !live.dom.start.includes(id))])] }, gosc: { xi: [...live.gosc.start], lawka: [...new Set([...live.gosc.lawka, ...live.gosc.zagrali.filter((id) => !live.gosc.start.includes(id))])] } }
         : { dom: { xi: [...dD.sklad] }, gosc: { xi: [...dG.sklad] } }; w.widzowie = widzowie;
+      w.lawkaSztab = { dom: osobyFunkcyjne(s, w.dom), gosc: osobyFunkcyjne(s, w.gosc) }; // P47 (2.1.26): osoby funkcyjne na ławce w dniu meczu
       uzgodnij(s, "kary", "mecz-sankcje"); // księga (1.4.2): kary Komisji Ligi za oprawy/pirotechnikę i rachunki za zniszczenia kibiców — wcześniej „Pozostałe”
       po_meczu(s, w.dom === s.mojKlub, w.gd, w.gg, w.dom, w.gosc);
       uzgodnij(s, "premie", "po-meczu");
