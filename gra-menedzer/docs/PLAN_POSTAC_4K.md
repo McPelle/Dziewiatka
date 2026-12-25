@@ -128,9 +128,59 @@ Twarz (skóra, pory, oczy, zęby) · włosy i zarost · ciało (skóra, mięśni
 
 Kolejność E2 przed E4 jest celowa: zbliżenia twarzy (W1) gracz zauważa najpierw, a ruch wymaga gotowej siatki i wag. Po każdym etapie: duże zrzuty 1600×1600 (jak stroje) i tabela „poziom z filmu: osiągnięty / częściowo / jeszcze nie” dla ujęć danego etapu.
 
+## Stan W1/W4 24.12 (sesja 5, po wznowieniu)
+
+Zrzuty 1600×1600 (okno stroju 360°, prawdziwa ścieżka gry: twarz z DNA, oczy, włosy, kołnierz), WebGL/SwiftShader, przed
+(625e65b14) i po (80e7bee04). Cztery DNA z kadry stanu podglądu: jasna karnacja + „boki” bez zarostu (Henriksson), jasna +
+zaczes + kilkudniowy (Marchwiński), jasna + krótkie rude (Bogacz), ciemna + dredy (Burlet). Kadry: twarz frontalnie (W1),
+popiersie (W4), czoło z bliska, ucho, bok, uśmiech/zęby. WebGPU nie zrzucone: okno 360° nie idzie przez fabrykę renderera,
+a SwiftShader bez sprzętowego adaptera wybiera WebGL; tor TSL sprawdza parytet 169 (statycznie). Zrzuty poza repo.
+
+Poprawki tej tury: ucho bez farby włosów (034f9ecd8), zęby z teksturą łuku (653cba671), jaśniejsze pasma i końce nad
+czołem (feeb3cb8f), próg kart brzegu na długości rzeczywistej (80e7bee04). Po żadnej nie jest gorzej niż przed.
+
+| element (W1/W4) | poziom z opisu filmów | co konkretnie odstaje |
+|---|---|---|
+| ucho | osiągnięty (po 034f9ecd8) | wcześniej górna połowa małżowiny w farbie włosów; teraz skóra, włosy do nasady. Obrys ucha kanciasty (mało wierzchołków) |
+| skóra: pory, połysk, SSS | częściowo | pory i ziarno widać z bliska; ciemna karnacja ma twardy, „plastikowy” blik na czole i nosie; światło studia płaskie — mało modelowania policzków |
+| bryła twarzy | częściowo | obrys żuchwy i policzków łamany na fasetki w kadrze W1 (siatka L0 za rzadka na 40% ekranu) |
+| oczy | częściowo | gałki 3D, tęczówka, rzęsy, wilgotny blik są; szpara powiek wąska, spojrzenie „martwe” (słaby odblask), dolne rzęsy rzadkie |
+| brwi | częściowo | malowany pas; w zbliżeniu jasne kreski (pojedyncze „włoski” jaśniejsze od skóry) w środku brwi |
+| zęby | częściowo (po 653cba671) | zęby mają już podział (szczeliny, brzeg sieczny); przy otwarciu żuchwy (e_szczeka) dolny łuk niewidoczny — widać język i różowe dziąsło; u ciemnej karnacji widoczne tylko kły jako dwa białe szpice |
+| mimika (uśmiech) | jeszcze nie | e_usmL/P mocno zamyka oczy (zaczes: oczy zaciśnięte przy uśmiechu); otwarcie ust bez zębów górnych |
+| włosy: zaczes, boki | częściowo (po feeb3cb8f, 80e7bee04) | pasma nad czołem jaśniejsze, mniej strzępków na brzegu; karty nadal czytelne jako płaskie prostokąty z twardą alfą, nasady nad czołem tworzą równy „grzebień” |
+| włosy: krótkie | częściowo | farba + płatki kart; na karku i za uchem płatki odstają od sylwetki (to nie brzeg maski — pełna maska; do osobnej poprawki kształtu kart „krótkie”) |
+| włosy: dredy | jeszcze nie | pasma jak płaskie wstążki, czapka farby nad czołem gładka (bez struktury dredów) |
+| zarost | częściowo | kilkudniowy ledwo widoczny w W1; pełnej brody nie było w próbce DNA (do sprawdzenia osobnym DNA) |
+| kołnierz, szyja | osiągnięty | bez szpar i beżowego pasa |
+
+Następne (kolejność wg tego, co gracz zobaczy najpierw w W1): (1) zęby przy otwartych ustach — dolny łuk za żuchwą i
+górne siekacze spod wargi, (2) gęstsza siatka L0 twarzy w obrysie (żuchwa, policzki, ucho), (3) karty włosów: miękka alfa
+i rozrzut nasad nad czołem, (4) uśmiech bez zaciskania oczu, (5) brwi bez jasnych kresek, (6) blik ciemnej skóry.
+
 ## 9. Ryzyka
 
 - **Rozmiar paczki**: siatka L0 i atlasy 4K mogą dodać kilkadziesiąt MB, więc trzeba je ładować leniwie (zbliżenia) i kompresować (KTX2/Basis, jeśli WebGL2 na to pozwala).
 - **Słabe telefony**: twarde progi profilu; nowa postać nie może obniżyć kl./s względem obecnej w profilu słabym.
 - **Licencje**: każdy asset z zewnątrz trafia do pliku atrybucji przed commitem. Bez wpisu nie ma go w grze.
 - **Przeniesienie strojów** na nowe UV: wszystkie warstwy (kołnierz, rękawy, opaska 3D, naszywki, numery) trzeba przetestować na nowej siatce. Tester parytetu i audyt strojów muszą przejść przed wydaniem E1.
+
+## Wersje docelowe (decyzja koordynatora i gracza, 24.12)
+
+Zasada gracza (nadrzędna): nie budujemy od nowa tego, co już jest. Najpierw szukamy gotowego modułu i go **podłączamy**.
+Nowe zastępuje stare dopiero wtedy, gdy ma wszystko, co stare.
+
+| kolejność | zakres | wersja |
+|---|---|---|
+| 1 | kształt głowy (owal, zwężenie ku brodzie, czoło ~1/3, kości policzkowe) + skóra jasna na poziomie ciemnej | 2.1.24 |
+| 2 | ubiór w nowej scenie meczu (MeczGrany3D): podłączenie `opcjeModeluUbioru` i `warstwyPoUtworzeniu` z kodu Mecz3D — sponsorzy, herby, naszywki, długi rękaw, termo, lajkry, ochraniacze z opaską lub taśmą, opuszczone getry, korki z umowy, brudzenie, koszulka zapasowa; ubiór zależny od pogody i nawyków; hala i plaża: opaski na stopy, lajkry, obuwie z S3. Hak w scenie przygotowuje S4, my podłączamy. Koszt: 22 postacie na telefonie, tekstury wspólne dla drużyny, detale tylko w LOD 0/1 | 2.1.24 |
+| 3 | włosy (miękkie końce, nasady, przejście na bokach) + brwi neutralne | 2.1.24 |
+| 4 | emocje twarzy ze starej sceny podłączone w MeczGrany3D, uśmiech z górnymi zębami | scena wzorcowa 26.12 / 2.1.24 |
+| 5 | oczy z bliska (wilgoć, odblask, menisk, cień powieki) | 2.1.25 |
+| 6 | E4 ruch (główki, strzały, wślizgi, ciężar) — **S4**; sesja 5 udostępnia szkielet i morfy | wg S4 |
+| 7 | W3 (kontuzja z bliska), W7 (zmiana przy linii), W8 (powtórka dynamiczna) | 2.2.0–2.6.0 |
+| 8 | E6 (dłonie z palcami, sędziowie i sztab na nowej postaci, tłum) i E7 (domknięcie, profil słaby, wszystkie W obok siebie) | 2.2.0–2.6.0 |
+| 9 | z listy 150: P55 uraz wynikający ze zdarzenia meczu, P65 wykres testów, P63 podróże UEFA (zmęczenie) | 2.2.0 |
+
+Arkusze porównawcze po każdej turze: scripts/regresja/zrzuty_sesja5/ (te same osoby, przodem / 3/4 / profil, światło stadionowe
+w dzień i w nocy). Koordynator porównuje je z klatkami N1–N14 u siebie; klatek nie ma w repo, bo to obrazy z cudzej gry.

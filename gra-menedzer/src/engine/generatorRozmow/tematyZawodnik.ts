@@ -16,14 +16,14 @@ export const TEMATY_ZAWODNIK: DefTematu[] = [
     npcZaczyna: [
       "[{zwrot}, |]ale [to było|to był mecz|wyszło] w sobotę, co? [Dawno się tak dobrze nie czułem na boisku.|Nogi same niosły.|Wszystko mi siadało.]",
       "[No i jest|Wreszcie|No proszę] — [{gol}|ocena {ostOcena} w raporcie]! [Mówiłem, że się odblokuję.|Czułem, że to przyjdzie.|Trochę na to czekałem, nie powiem.]",
-      "[Ostatnio idzie mi naprawdę #dobrze#.|Mam taki moment, że wszystko wychodzi.|Czuję, że jestem #forma_dobra#.] [Chciałem tylko zapytać, czy pan też to widzi.|Ciekaw jestem, jak pan to ocenia.|Głupio tak przychodzić po pochwały, ale…]",
+      "[Ostatnio idzie mi naprawdę #dobrze#.|Mam taki moment, że wszystko wychodzi.|Czuję, że jestem #forma_dobra#.] [[@Chciałem tylko zapytać, czy pan też to widzi.|Chciałem tylko zapytać, czy pan też to zauważył.|Chciałem tylko wiedzieć, czy pan też to widzi.|Pytam tylko, czy pan też to widzi.]|[@Ciekaw jestem, jak pan to ocenia.|Ciekawi mnie, jak pan to ocenia.|Jestem ciekaw, jak pan to widzi.|Ciekaw jestem pana zdania.]|Głupio tak przychodzić po pochwały, ale…]",
     ],
     trenerZaczyna: [
       "[Słuchaj, |]{zdrob}, [chciałem ci tylko powiedzieć — |krótko: ]#zaPochwale#",
       "[Siadaj na chwilę.|Chodź tu.] [Oglądałem jeszcze raz mecz {zOst}.|Przejrzałem twoje statystyki.] #zaPochwale#",
     ],
     npcOdp: ["[O, dzięki, {zwrot}.|Serio? Dzięki.|Miło słyszeć.] [Nie spodziewałem się.|Robię swoje.|Staram się, jak mogę.]"],
-    pamiec: (c) => { const w = ostatni(c.po, "krytyka"); return w ? [`[Jeszcze ${kiedy(c.teraz, w.k)} <a:mówił pan|mówiła pani>, że gram ${"#slabo#"}.|Pamięta <a:pan|pani>, ${kiedy(c.teraz, w.k)} był ten ochrzan?|Po tamtej rozmowie ${kiedy(c.teraz, w.k)} wziąłem się w garść.] [No i proszę.|Dało mi to do myślenia.|Chyba coś zaskoczyło.]`] : []; },
+    pamiec: (c) => { const w = ostatni(c.po, "krytyka"); return w ? [`[Jeszcze ${kiedy(c.teraz, w.k)} <a:mówił pan|mówiła pani>, że gram ${"#slabo#"}.|Pamięta <a:pan|pani>, ${kiedy(c.teraz, w.k)} był ten ochrzan?|[@Po tamtej rozmowie ${kiedy(c.teraz, w.k)} wziąłem się w garść.|Po tamtej rozmowie ${kiedy(c.teraz, w.k)} zebrałem się w sobie.|${kiedy(c.teraz, w.k)} po tamtej rozmowie wziąłem się do roboty.|Tamta rozmowa ${kiedy(c.teraz, w.k)} postawiła mnie do pionu.]] [No i proszę.|Dało mi to do myślenia.|Chyba coś zaskoczyło.]`] : []; },
     opcje: [
       { id: "chwal", ton: "wspierajacy", sk: { morale: 5, relacja: 3, sympatia: 3, szatnia: 0.5 }, t: ["[Świetna robota|Kawał roboty|Brawo], {zdrob}. [Jesteś w życiowej formie.|Tak trzymaj.|Takiego cię chcę oglądać co tydzień.]", "[Grasz|Wyglądasz] [#swietnie#|jak zawodnik o klasę wyżej]. [Cała ławka to widziała.|Rywale nie wiedzieli, co z tobą zrobić.]"] },
       { id: "laur", ton: "stanowczy", sk: { morale: 2, relacja: 1 }, t: ["[Dobrze|Nieźle], ale [nie osiadaj na laurach|jeden mecz to jeszcze nie sezon|liczę na więcej].", "[Fajnie|Dobra robota], tylko [teraz utrzymaj poziom|nie odlatuj|głowa ma zostać na ziemi]. [W sobotę {nastRywal} — tam pokaż to samo.|Liga szybko weryfikuje.]"] },
@@ -48,8 +48,8 @@ export const TEMATY_ZAWODNIK: DefTematu[] = [
     pilnosc: (c) => (Z(c).forma <= -2.5 ? 0.6 : 0.35), powaga: 0.6,
     emocja: (c) => (c.r.os.ego > 0.65 ? "frustracja" : "smutek"),
     npcZaczyna: [
-      "[Wiem, co pan chce powiedzieć.|Nie musi pan nic mówić.|Wiem, że zawodzę.] [Nic mi nie wychodzi.|Głowa nie ta, nogi nie te.|Jestem #forma_zla#.] [Sam nie wiem, co się dzieje.|Każde przyjęcie mi odskakuje.|W nocy nie mogę spać po tych meczach.]",
-      "[Ta ocena {ostOcena}…|Po meczu {zOst} czytałem komentarze.|Widziałem, jak pan na mnie patrzył przy zmianie.] [Wstyd mi.|Nie tak to miało wyglądać.|Wiem, że to było słabe.]",
+      "[Wiem, co pan chce powiedzieć.|Nie musi pan nic mówić.|Wiem, że zawodzę.] [Nic mi nie wychodzi.|Głowa nie ta, nogi nie te.|Jestem #forma_zla#.] [Sam nie wiem, co się dzieje.|Każde przyjęcie mi odskakuje.|[@W nocy nie mogę spać po tych meczach.|Po tych meczach nie mogę spać w nocy.|Po takich meczach nie śpię po nocach.|W nocy nie zasnę po tych meczach.]]",
+      "[Ta ocena {ostOcena}…|Po meczu {zOst} czytałem komentarze.|Widziałem, [@jak pan na mnie patrzył przy zmianie.|jak pan na mnie spojrzał przy zmianie.|jaką pan miał minę przy zmianie.|jak pan patrzył, kiedy schodziłem.]] [Wstyd mi.|Nie tak to miało wyglądać.|Wiem, że to było słabe.]",
     ],
     trenerZaczyna: ["{zdrob}, [musimy pogadać o twojej formie|chcę porozmawiać o ostatnich meczach|coś się z tobą dzieje i chcę wiedzieć co].", "[Siadaj.|Chodź.] [Mecz {zOst} — co to było?|Ocena {ostOcena}. Wiesz, że stać cię na więcej.]"],
     npcOdp: ["[Wiem…|No tak.|Spodziewałem się.] [Nie mam wytłumaczenia.|Coś mi się zacięło.|Głowa mi siadła, chyba tyle.]", "[To nie tak, że nie walczę.|Haruję na treningach!] [Po prostu nie idzie.|Piłka nie chce siedzieć.]"],
@@ -67,10 +67,10 @@ export const TEMATY_ZAWODNIK: DefTematu[] = [
       "grozba.przyjal": ["[Rozumiem.|Jasne. Wezmę się w garść.|Ma pan rację.] [Nie dam panu powodu.|W sobotę pan zobaczy.]"],
       "grozba.odrzucil": ["[Presja tylko pogarsza sprawę.|Super. Teraz to na pewno mi pójdzie.|Wie pan, ile to mi pomaga? Nic.] [Ale okej.|Rozumiem, że tak to wygląda.]"],
       "zartobliwy.przyjal": ["[Haha… może tego mi trzeba.|Ryby, mówi pan? W sumie czemu nie.|Hehe, pizza to dobry plan.] [Dzięki, {zwrot}.|Lżej mi.]"],
-      "zartobliwy.odrzucil": ["[Pan sobie żartuje, a ja nie śpię po nocach.|Fajnie, że pana to śmieszy.] [Dla mnie to nie jest zabawne.|Dobra, nieważne.]"],
+      "zartobliwy.odrzucil": ["[[@Pan sobie żartuje, a ja nie śpię po nocach.|Pan żartuje, a ja nie mogę spać po nocach.|Panu do śmiechu, a ja po nocach nie śpię.|Pan sobie żarty stroi, a ja nie śpię.]|Fajnie, że pana to śmieszy.] [Dla mnie to nie jest zabawne.|Dobra, nieważne.]"],
       przyjal: ["[Dzięki.|Dobra.] [Spróbuję.|Postaram się.]"], chlodno: ["[No… dobra.|Zobaczymy.]"], odrzucil: ["[Nie pomaga mi pan.|Ech.]"],
     },
-    eskalacja: ["[Ja się zabijam na treningach, a pan mi grozi?!|Wie pan co? To nie jest w porządku!|Tylko ja jestem winny? A reszta?!] [Nikt mi nie podaje piłki, gram na wysepce!|Może zmieńmy ustawienie, zamiast szukać kozła ofiarnego!]"],
+    eskalacja: ["[Ja się zabijam na treningach, a pan mi grozi?!|Wie pan co? To nie jest w porządku!|Tylko ja jestem winny? A reszta?!] [Nikt mi nie podaje piłki, gram na wysepce!|[@Może zmieńmy ustawienie, zamiast szukać kozła ofiarnego!|Może zmieńmy ustawienie, zamiast szukać winnego!|Może lepiej zmienić ustawienie, niż szukać kozła ofiarnego!|Zmieńmy ustawienie, a nie szukajmy kozła ofiarnego!]]"],
   },
   // ——— za mało minut ———
   {
@@ -80,11 +80,11 @@ export const TEMATY_ZAWODNIK: DefTematu[] = [
     emocja: (c) => (zlamal(c) ? "zlosc" : c.r.os.temperament > 0.6 ? "frustracja" : "rozczarowanie"),
     npcZaczyna: [
       "{zwrot}, [chcę grać.|ja muszę grać.|ile jeszcze mam czekać?] [Siedzenie na #lawkaMs# mnie wykańcza.|{meczeZdanie}|Trenuję na sto procent i nic.]",
-      "[Powiem prosto:|Nie będę owijał w bawełnę:|Przyszedłem, bo dłużej nie wytrzymam.] [nie wiem, co jeszcze mam zrobić, żeby wyjść w pierwszym składzie.|czuję się jak piąte koło u wozu.|na treningach jestem lepszy niż połowa tych, co grają.]",
-      "[Znowu ławka w sobotę.|Kolejny mecz z ławki.|Zgrzałem się na rozgrzewce i nic.] [Ja tu nie przyszedłem, żeby nosić znaczniki.|Mam {wiek} lat, nie mogę tracić sezonu.|Rodzina pyta, czemu nie gram — i co mam powiedzieć?]",
+      "[Powiem prosto:|Nie będę owijał w bawełnę:|[@Przyszedłem, bo dłużej nie wytrzymam.|Przyszedłem, bo już nie daję rady.|Przyszedłem, bo dłużej tak nie mogę.|Jestem tu, bo dłużej nie wytrzymam.]] [[@nie wiem, co jeszcze mam zrobić, żeby wyjść w pierwszym składzie.|nie wiem już, co mam zrobić, żeby zagrać od pierwszej minuty.|nie wiem, co jeszcze zrobić, żeby wskoczyć do składu.|nie mam pomysłu, co jeszcze zrobić, żeby wyjść w pierwszej jedenastce.]|[@czuję się jak piąte koło u wozu.|czuję się tu zbędny.|czuję się jak dodatek do drużyny.|czuję się, jakby mnie tu nie było.]|na treningach jestem lepszy niż połowa tych, co grają.]",
+      "[Znowu ławka w sobotę.|Kolejny mecz z ławki.|[@Zgrzałem się na rozgrzewce i nic.|Rozgrzewka, rozgrzewka i nic.|Rozgrzałem się i znowu nic z tego.|Zgrzałem się na rozgrzewce i na tym koniec.]] [[@Ja tu nie przyszedłem, żeby nosić znaczniki.|Nie przyszedłem tu nosić znaczników.|Ja tu nie jestem od noszenia znaczników.|Nie po to tu przyszedłem, żeby nosić znaczniki.]|Mam {wiek} lat, nie mogę tracić sezonu.|[@Rodzina pyta, czemu nie gram — i co mam powiedzieć?|W domu pytają, czemu nie gram — i co ja im mam powiedzieć?|Rodzina dopytuje, czemu nie gram, a ja nie wiem, co mówić.|Bliscy pytają, czemu siedzę — i co mam im odpowiedzieć?]]",
     ],
     trenerZaczyna: ["{zdrob}, [wiem, że jesteś wkurzony na brak minut.|widzę, że chodzisz struty.|porozmawiajmy o twojej sytuacji w składzie.]", "[Siadaj.|Chodź na chwilę.] [Wiem, że chcesz grać.|Nie gram tobą i chcę ci wytłumaczyć dlaczego.]"],
-    npcOdp: ["[No to dobrze, że pan sam zaczął.|Wreszcie.|No właśnie.] [Bo ja już nie wiem, na czym stoję.|Trenuję jak wół i nic.]"],
+    npcOdp: ["[[@No to dobrze, że pan sam zaczął.|No to dobrze, że pan sam o tym zaczął.|Dobrze, że pan pierwszy poruszył temat.|To dobrze, że to pan zaczął.]|Wreszcie.|No właśnie.] [[@Bo ja już nie wiem, na czym stoję.|Bo ja już sam nie wiem, na czym stoję.|Bo ja już się pogubiłem, na czym stoję.|Bo naprawdę nie wiem, czego się spodziewać.]|Trenuję jak wół i nic.]"],
     pamiec: (c) => {
       const z = ostatni(c.po, "zlamana", "minuty"); const o = ostatni(c.po, "obietnica", "minuty");
       const out: string[] = [];
@@ -106,7 +106,7 @@ export const TEMATY_ZAWODNIK: DefTematu[] = [
       "obietnica.odrzucil": ["[Pan już raz to mówił.|Kolejna obietnica? Serio?|Wie pan, ile warte są obietnice w tym klubie?] [Wolałbym konkrety niż słowa.|Uwierzę, jak zobaczę skład.]"],
       "stanowczy.przyjal": ["[Dobra, pokażę, że zasługuję.|Okej. Będę walczył.|Jasne, wezmę się do roboty.]"],
       "stanowczy.odrzucil": ["[Robię to od tygodni.|Przecież to robię!|Ile jeszcze?] [I co z tego mam?|Nikt tego nie widzi.]"],
-      "wspierajacy.przyjal": ["~chlod~[Poczekam, ale nie wiecznie.|Okej. Cierpliwości mi jeszcze trochę zostało.]", "~ulga~[Dobra, dzięki, że pan mówi wprost.|Dobrze to usłyszeć.]"],
+      "wspierajacy.przyjal": ["~chlod~[Poczekam, ale nie wiecznie.|Okej. [@Cierpliwości mi jeszcze trochę zostało.|Jeszcze mam trochę cierpliwości.|Cierpliwości jeszcze mi starcza.|Trochę cierpliwości jeszcze mam.]]", "~ulga~[[@Dobra, dzięki, że pan mówi wprost.|Dobra, dzięki, że pan mówi prosto z mostu.|Okej, dzięki za szczerość.|Dobra, dzięki, że bez owijania.]|Dobrze to usłyszeć.]"],
       "wspierajacy.odrzucil": ["[Cierpliwości? Ja mam {wiek} lat!|Ciągle słyszę to samo.|Klepanie po plecach mi minut nie da.] [Ile mam czekać?|To mi nic nie daje.]"],
       "krytyczny.przyjal": ["~smutek~[Rozumiem… choć to boli.|Dobra. Przynajmniej wiem, na czym stoję.|Dzięki za szczerość.]"],
       "krytyczny.odrzucil": ["[W takim razie pomyślę o zmianie klubu.|To ja nie mam tu czego szukać.|Super. Dzięki.] [Agent już pytał, czy się nie nudzę.|Zimą chcę odejść.]"],
@@ -125,7 +125,7 @@ export const TEMATY_ZAWODNIK: DefTematu[] = [
     dostepny: (c) => Z(c).rola === "gwiazda" && Z(c).wXI,
     pilnosc: (c) => 0.2 + c.r.os.ego * 0.3, powaga: 0.3,
     emocja: (c) => (c.r.os.ego > 0.6 ? "duma" : "neutralna"),
-    npcZaczyna: ["[Czuję, że jestem ważną postacią w tej drużynie.|Chłopaki patrzą na mnie, jak coś nie idzie.|Wiem, że na mnie stoi środek tej drużyny.] [Chciałbym wiedzieć, czy pan też tak to widzi.|Ale potrzebuję czuć, że klub to docenia.]"],
+    npcZaczyna: ["[Czuję, że jestem ważną postacią w tej drużynie.|[@Chłopaki patrzą na mnie, jak coś nie idzie.|Jak coś nie idzie, chłopaki patrzą na mnie.|Kiedy nie idzie, wszyscy patrzą na mnie.|Jak się sypie, chłopaki szukają mnie wzrokiem.]|[@Wiem, że na mnie stoi środek tej drużyny.|Wiem, że środek tej drużyny stoi na mnie.|Wiem, że na mnie opiera się środek drużyny.|Wiem, że to ja trzymam środek tej drużyny.]] [[@Chciałbym wiedzieć, czy pan też tak to widzi.|Chciałbym wiedzieć, czy pan ma podobne zdanie.|Ciekaw jestem, czy pan widzi to tak samo.|Chciałbym wiedzieć, czy się pan zgadza.]|[@Ale potrzebuję czuć, że klub to docenia.|Ale muszę czuć, że klub to docenia.|Ale chcę wiedzieć, że klub to widzi.|Ale potrzebuję poczuć, że klub to szanuje.]]"],
     trenerZaczyna: ["{zdrob}, [chcę ci powiedzieć, jak cię widzę w tej drużynie.|jesteś dla mnie kluczowy — i chcę pogadać, co z tego wynika.]"],
     npcOdp: ["[Słucham.|No to ciekawy jestem.|O, to poważna rozmowa.]"],
     opcje: [
@@ -148,7 +148,7 @@ export const TEMATY_ZAWODNIK: DefTematu[] = [
     dostepny: (c) => Z(c).wiek <= 21,
     pilnosc: (c) => 0.25 + c.r.os.ambicja * 0.25, powaga: 0.3,
     emocja: () => "niepewnosc",
-    npcZaczyna: ["[{zwrot}, mogę o coś zapytać?|Przepraszam, że zawracam głowę…|Tata mi kazał zapytać…] [Chcę się rozwijać jak najszybciej. Co mam robić?|Co muszę poprawić, żeby grać więcej?|Myśli pan, że mam szansę na wyższą ligę?]"],
+    npcZaczyna: ["[{zwrot}, [@mogę o coś zapytać?|mogę o coś spytać?|mogę zapytać o jedną rzecz?|można o coś zapytać?]|[@Przepraszam, że zawracam głowę…|Przepraszam, że głowę zawracam…|Sorry, że przeszkadzam…|Przepraszam, że zabieram czas…]|Tata mi kazał zapytać…] [[@Chcę się rozwijać jak najszybciej.|Chcę się rozwijać jak najszybciej się da.|Chcę iść do przodu, i to szybko.|Zależy mi, żeby szybko robić postępy.] Co mam robić?|[@Co muszę poprawić, żeby grać więcej?|Nad czym mam pracować, żeby grać więcej?|Co mam zrobić, żeby dostawać więcej minut?|Czego mi brakuje, żeby grać częściej?]|[@Myśli pan, że mam szansę na wyższą ligę?|Myśli pan, że dam radę ligę wyżej?|Widzi mnie pan kiedyś w wyższej lidze?|Jak pan myśli, stać mnie na wyższą ligę?]]"],
     trenerZaczyna: ["{zdrob}, [chcę pogadać o twoim rozwoju.|siadaj, porozmawiamy o tym, gdzie możesz dojść.]"],
     npcOdp: ["[O… jasne.|Okej, słucham.|Super, że pan pyta.] [Bardzo mi zależy.|Zrobię wszystko.]"],
     opcje: [
@@ -158,10 +158,10 @@ export const TEMATY_ZAWODNIK: DefTematu[] = [
       { id: "cierpliwie", ton: "krytyczny", sk: { morale: -2 }, t: ["[Na razie słuchaj starszych i nie wychylaj się.|Najpierw nauka, potem ambicje.]"] },
     ],
     reakcje: {
-      "wspierajacy.przyjal": ["[Wow… to mnie motywuje jak nic innego!|Serio? Dzięki, {zwrot}!|Nie zawiodę pana!]"],
-      "stanowczy.przyjal": ["[Będę pierwszy na treningu.|Jasne! Od jutra.|Dobra, spróbuję czegoś nowego.]"],
+      "wspierajacy.przyjal": ["[Wow… [@to mnie motywuje jak nic innego!|to mnie motywuje jak mało co!|to mi daje kopa jak nic innego!|nic mnie tak nie motywuje!]|Serio? Dzięki, {zwrot}!|Nie zawiodę pana!]"],
+      "stanowczy.przyjal": ["[Będę pierwszy na treningu.|Jasne! Od jutra.|[@Dobra, spróbuję czegoś nowego.|Dobra, spróbuję czegoś innego.|Okej, spróbuję nowej rzeczy.|Dobra, wchodzę w coś nowego.]]"],
       "krytyczny.przyjal": ["[Rozumiem, będę cierpliwy.|Okej… będę słuchał.]"],
-      "krytyczny.odrzucil": ["[Myślałem, że dostanę więcej szans…|Aha. Okej.]"],
+      "krytyczny.odrzucil": ["[[@Myślałem, że dostanę więcej szans…|Liczyłem na więcej szans…|Myślałem, że dostanę więcej okazji…|Spodziewałem się więcej szans…]|Aha. Okej.]"],
       przyjal: ["[Dzięki!|Super.]"], chlodno: ["#krotkiChlod#"], odrzucil: ["[No… dobra.]"],
     },
   },
@@ -192,7 +192,7 @@ export const TEMATY_ZAWODNIK: DefTematu[] = [
     dostepny: (c) => Z(c).kontraktMies <= 12 && !Z(c).amator,
     pilnosc: (c) => 0.3 + (Z(c).kontraktMies <= 6 ? 0.3 : 0) + c.r.os.ambicja * 0.15, powaga: 0.7,
     emocja: (c) => (Z(c).zainteresowani.length ? "neutralna" : "niepokoj"),
-    npcZaczyna: ["[Kontrakt kończy mi się {kontraktZa}.|Do końca umowy {kontraktZostalo}.|{zwrot}, sprawa jest prosta: umowa się kończy.] [Co dalej ze mną?|Chciałbym wiedzieć, na czym stoję.|Muszę planować — rodzina, mieszkanie.]", "[Mój agent dzwoni co tydzień.|Są telefony z innych klubów.|{zaint1} pytał o mnie.] [Ale wolałbym najpierw porozmawiać z panem.|Nie chcę nic robić za pana plecami.]"],
+    npcZaczyna: ["[Kontrakt kończy mi się {kontraktZa}.|Do końca umowy {kontraktZostalo}.|{zwrot}, [@sprawa jest prosta: umowa się kończy.|sprawa jest jasna: umowa mi się kończy.|powiem krótko: kończy mi się umowa.|rzecz jest prosta: kontrakt się kończy.]] [Co dalej ze mną?|[@Chciałbym wiedzieć, na czym stoję.|Chciałbym w końcu wiedzieć, na czym stoję.|Chciałbym znać swoją sytuację.|Chcę po prostu wiedzieć, na czym stoję.]|[@Muszę planować — rodzina, mieszkanie.|Muszę myśleć do przodu — rodzina, mieszkanie.|Muszę planować: rodzina, mieszkanie.|Muszę to poukładać — rodzina, mieszkanie.]]", "[Mój agent dzwoni co tydzień.|Są telefony z innych klubów.|{zaint1} pytał o mnie.] [[@Ale wolałbym najpierw porozmawiać z panem.|Ale wolałem najpierw pogadać z panem.|Ale najpierw chciałem porozmawiać z panem.|Ale wolę najpierw przyjść z tym do pana.]|[@Nie chcę nic robić za pana plecami.|Nie chcę niczego robić za pana plecami.|Nie chcę działać za pana plecami.|Wolę nic nie robić za pana plecami.]]"],
     trenerZaczyna: ["{zdrob}, [umowa ci się kończy — pogadajmy.|chcę porozmawiać o twojej przyszłości w klubie.]"],
     npcOdp: ["[No, czekałem na to.|Dobrze, że pan zaczyna.|Słucham.]"],
     pamiec: (c) => { const o = ostatni(c.po, "obietnica", "kontrakt"); return o ? [`[${kiedy(c.teraz, o.k)} <a:mówił pan|mówiła pani>, że porozmawiamy o nowej umowie.|Była mowa o przedłużeniu, ${kiedy(c.teraz, o.k)}.] [I cisza.|Dalej czekam na propozycję.]`] : []; },
@@ -202,13 +202,13 @@ export const TEMATY_ZAWODNIK: DefTematu[] = [
       { id: "nie", ton: "krytyczny", sk: { morale: -8, relacja: -5, szatnia: -0.5 }, t: ["[Nie planuję przedłużenia.|Powiem uczciwie: nie widzę cię tu w przyszłym sezonie.]"] },
     ],
     reakcje: {
-      "obietnica.przyjal": ["[Świetnie, czekam na propozycję!|To mi zdejmuje kamień z serca.|Dzięki. Chcę tu zostać.]"],
+      "obietnica.przyjal": ["[[@Świetnie, czekam na propozycję!|Świetnie, czekam na ofertę!|Super, to czekam na propozycję!|Świetnie, czekam, co pan zaproponuje!]|[@To mi zdejmuje kamień z serca.|Kamień spadł mi z serca.|Ulżyło mi, naprawdę.|To mi zdejmuje ciężar z serca.]|Dzięki. Chcę tu zostać.]"],
       "obietnica.odrzucil": ["[Ostatnio też tak było.|Słowa, słowa…] [Agent mówi, żebym nie czekał.|Dam panu miesiąc.]"],
       "stanowczy.przyjal": ["[Rozumiem, pokażę się.|Okej, fair.]"], "stanowczy.chlodno": ["[Niepewność mnie męczy…|Czyli nic nie wiem.]"],
       "krytyczny.przyjal": ["[Szkoda, ale dziękuję za szczerość.|Przynajmniej wiem.]"], "krytyczny.odrzucil": ["[W takim razie szukam klubu.|Dobra. To idę do {zaint1D}.|Rozumiem. Agent się ucieszy.]"],
       przyjal: ["#krotkaZgoda#"], chlodno: ["#krotkiChlod#"], odrzucil: ["#krotkiZal#"],
     },
-    dopytanie: ["[A konkretnie?|Ale kiedy?|Na ile lat?] [Agent i tak zapyta o liczby.|Muszę coś powiedzieć rodzinie.]"],
+    dopytanie: ["[A konkretnie?|Ale kiedy?|Na ile lat?] [Agent i tak zapyta o liczby.|[@Muszę coś powiedzieć rodzinie.|Muszę coś przekazać rodzinie.|Muszę rodzinie coś powiedzieć.|Rodzina musi coś ode mnie usłyszeć.]]"],
     konkret: ["[Dwa lata i lepsze warunki. Do końca miesiąca.|Propozycja przed przerwą zimową, masz moje słowo.]"],
   },
   // ——— podwyżka ———
@@ -265,7 +265,7 @@ export const TEMATY_ZAWODNIK: DefTematu[] = [
     dostepny: (c) => !Z(c).prosiOTransfer && Z(c).zainteresowani.length > 0,
     pilnosc: () => 0.35, powaga: 0.5,
     emocja: () => "niepewnosc",
-    npcZaczyna: ["[Piszą, że {zaint1} się mną interesuje.|Kolega z {zaint1D} mówi, że trener o mnie pytał.|W internecie huczy, że mam odejść do {zaint1D}.] [Co pan o tym myśli?|Nie chcę, żeby pan myślał, że coś kombinuję.|Chciałem, żeby pan wiedział ode mnie.]"],
+    npcZaczyna: ["[Piszą, że {zaint1} się mną interesuje.|Kolega z {zaint1D} mówi, że trener o mnie pytał.|W internecie huczy, że mam odejść do {zaint1D}.] [Co pan o tym myśli?|[@Nie chcę, żeby pan myślał, że coś kombinuję.|Nie chcę, żeby pan pomyślał, że kombinuję.|Niech pan nie myśli, że coś kręcę.|Nie chcę wyjść na kogoś, kto kombinuje.]|Chciałem, żeby pan wiedział ode mnie.]"],
     trenerZaczyna: ["{zdrob}, [czytałeś, co piszą o {zaint1N}?|słyszałem o zainteresowaniu z {zaint1D}.]"],
     npcOdp: ["[Czytałem…|No, coś słyszałem.] [Ale nic nie wiem na pewno.|Agent na razie milczy.]"],
     opcje: [
@@ -274,7 +274,7 @@ export const TEMATY_ZAWODNIK: DefTematu[] = [
       { id: "cena", ton: "zartobliwy", sk: { morale: -3 }, t: ["[Każdy ma swoją cenę 😄|Jak dadzą dobre pieniądze, to sam cię zawiozę 😄]"] },
     ],
     reakcje: {
-      "wspierajacy.przyjal": ["[To dobrze słyszeć, skupiam się na grze.|Uff. Dzięki.]"],
+      "wspierajacy.przyjal": ["[[@To dobrze słyszeć, skupiam się na grze.|Dobrze to słyszeć, skupiam się na graniu.|Miło słyszeć, myślę tylko o grze.|To dobrze, skupiam się na boisku.]|Uff. Dzięki.]"],
       "stanowczy.przyjal": ["[Racja, nie czytam gazet.|Jasne, głowa na mecz.]"],
       "zartobliwy.odrzucil": ["[Czyli mogę zostać sprzedany w każdej chwili?|Śmieszne. Tylko że to moje życie.]"],
       przyjal: ["[Okej.]"], chlodno: ["#krotkiChlod#"], odrzucil: ["#krotkiZal#"],
@@ -307,9 +307,9 @@ export const TEMATY_ZAWODNIK: DefTematu[] = [
     dostepny: (c) => Z(c).kartki >= 3 || Z(c).zawieszenie > 0 || !!c.kx.ostatni?.czerwona,
     pilnosc: (c) => (c.kx.ostatni?.czerwona ? 0.7 : 0.35), powaga: 0.6,
     emocja: (c) => (c.r.os.ego > 0.6 ? "frustracja" : "zawstydzenie"),
-    npcZaczyna: ["[Wiem, wiem… za dużo kartek.|No dobra, poniosło mnie.|Ta czerwona… głupio wyszło.] [Emocje mnie ponoszą.|Ale sędzia też szukał pretekstu.|Chłopaki musieli przez to grać w dziesięciu.]"],
+    npcZaczyna: ["[Wiem, wiem… za dużo kartek.|No dobra, poniosło mnie.|Ta czerwona… głupio wyszło.] [Emocje mnie ponoszą.|[@Ale sędzia też szukał pretekstu.|Ale sędzia też tylko czekał na okazję.|Ale sędzia szukał pretekstu, nie oszukujmy się.|Ale sędzia też miał mnie na oku.]|[@Chłopaki musieli przez to grać w dziesięciu.|Przeze mnie chłopaki grali w dziesiątkę.|Chłopaki musieli przeze mnie grać w osłabieniu.|Przez to drużyna grała w dziesięciu.]]"],
     trenerZaczyna: ["{zdrob}, [mamy problem z twoimi kartkami.|ta kartka w sobotę — porozmawiajmy.]"],
-    npcOdp: ["[Wiem.|Spodziewałem się.] [Przepraszam drużynę.|Ale tamten mnie prowokował cały mecz.]"],
+    npcOdp: ["[Wiem.|Spodziewałem się.] [Przepraszam drużynę.|[@Ale tamten mnie prowokował cały mecz.|Ale tamten prowokował mnie przez cały mecz.|Ale on mnie zaczepiał cały mecz.|Ale tamten cały mecz mnie podpuszczał.]]"],
     opcje: [
       { id: "pasja", ton: "wspierajacy", sk: { morale: 3, relacja: 2 }, t: ["[Twoja pasja jest cenna — tylko ją kontroluj.|Charakter to plus, ale głowa musi zostać chłodna.]"] },
       { id: "kara", ton: "grozba", sk: { morale: -2 }, akcja: "kara", t: ["[Kolejna głupia kartka = kara finansowa.|Następnym razem płacisz z własnej kieszeni.]"] },
@@ -321,7 +321,7 @@ export const TEMATY_ZAWODNIK: DefTematu[] = [
       "krytyczny.przyjal": ["[Ma pan rację.|Przepraszam.]"], "krytyczny.odrzucil": ["[Nikt nie walczy tak jak ja…|Łatwo oceniać z ławki.]"],
       przyjal: ["#krotkaZgoda#"], chlodno: ["#krotkiChlod#"], odrzucil: ["#krotkiZal#"],
     },
-    eskalacja: ["[To sędzia był skandaliczny, a pan się mnie czepia?!|Wie pan co, następnym razem będę stał jak słup!]"],
+    eskalacja: ["[To sędzia był skandaliczny, a pan się mnie czepia?!|[@Wie pan co, następnym razem będę stał jak słup!|Wie pan co, następnym razem stanę jak słup!|Następnym razem będę stał jak kołek, zobaczy pan!|Wie pan co, na drugi raz się nie ruszę!]]"],
   },
   // ——— nowa pozycja ———
   {
@@ -329,7 +329,7 @@ export const TEMATY_ZAWODNIK: DefTematu[] = [
     dostepny: (c) => !c.r.z?.naukaPozycji && (c.r.z?.pozycjeDodatkowe?.length ?? 0) < 2,
     pilnosc: () => 0.12, powaga: 0.2, poboczny: true,
     emocja: () => "niepewnosc",
-    npcZaczyna: ["[Myśli pan, że mógłbym grać też gdzie indziej?|A gdyby tak spróbować mnie na innej pozycji?|Na juniorach grałem też trochę wyżej.]"],
+    npcZaczyna: ["[[@Myśli pan, że mógłbym grać też gdzie indziej?|Myśli pan, że mógłbym grać też na innej pozycji?|Jak pan myśli, nadałbym się też gdzie indziej?|Widzi mnie pan też w innym miejscu na boisku?]|[@A gdyby tak spróbować mnie na innej pozycji?|A może spróbuje mnie pan na innej pozycji?|A gdyby mnie przestawić na inną pozycję?|A jakby tak sprawdzić mnie gdzie indziej?]|[@Na juniorach grałem też trochę wyżej.|W juniorach grałem też trochę wyżej.|W juniorach zdarzało mi się grać wyżej.|Za juniora grałem też wyżej.]]"],
     trenerZaczyna: ["{zdrob}, [chodzi mi po głowie, żeby przestawić cię na inną pozycję.|myślałem o tobie w innej roli.]"],
     npcOdp: ["[O. Ciekawe.|Hm, czemu nie.]"],
     opcje: [
@@ -413,7 +413,7 @@ export const TEMATY_ZAWODNIK: DefTematu[] = [
     id: "trening", etykieta: "Zaangażowanie na treningach", ikona: "🏃", role: ["zawodnik"],
     dostepny: () => true, pilnosc: () => 0.08, powaga: 0.3, poboczny: true,
     emocja: () => "neutralna",
-    npcZaczyna: ["[Jak pan ocenia moją pracę na zajęciach?|Mogę zapytać, czy jest pan zadowolony z tego, jak trenuję?]"],
+    npcZaczyna: ["[[@Jak pan ocenia moją pracę na zajęciach?|Jak pan ocenia to, jak pracuję na zajęciach?|Jak pan widzi moją pracę na treningach?|Co pan powie o mojej pracy na zajęciach?]|[@Mogę zapytać, czy jest pan zadowolony z tego, jak trenuję?|Mogę zapytać, czy jest pan zadowolony z moich treningów?|Mogę zapytać, czy podoba się panu, jak trenuję?|Jest pan zadowolony z tego, jak trenuję?]]"],
     trenerZaczyna: ["{zdrob}, [chcę pogadać o tym, jak trenujesz.|krótko o treningach.]"],
     npcOdp: ["[Jasne.|Słucham.]"],
     opcje: [
@@ -421,7 +421,7 @@ export const TEMATY_ZAWODNIK: DefTematu[] = [
       { id: "wiecej", ton: "stanowczy", sk: { morale: 0 }, t: ["[Stać cię na więcej intensywności.|Za mało agresji w gierkach.]"] },
       { id: "odpuszczasz", ton: "krytyczny", sk: { morale: -4, relacja: -2 }, t: ["[Odpuszczasz. Widzę to.|Chodzisz po boisku jak na spacerze.]"] },
     ],
-    reakcje: { "wspierajacy.przyjal": ["[Dzięki, daję z siebie wszystko.]"], "stanowczy.przyjal": ["[Podkręcę tempo.]"], "stanowczy.odrzucil": ["[Przecież haruję…]"], "krytyczny.przyjal": ["[Ma pan rację, poprawię się.]"], "krytyczny.odrzucil": ["[To nieprawda!|Pan mnie w ogóle obserwuje?]"], przyjal: ["#krotkaZgoda#"], chlodno: ["#krotkiChlod#"], odrzucil: ["#krotkiZal#"] },
+    reakcje: { "wspierajacy.przyjal": ["[[@Dzięki, daję z siebie wszystko.|Dzięki, robię, co mogę.|Dzięki, staram się na sto procent.|Dzięki, zostawiam serce na boisku.]]"], "stanowczy.przyjal": ["[Podkręcę tempo.]"], "stanowczy.odrzucil": ["[Przecież haruję…]"], "krytyczny.przyjal": ["[Ma pan rację, poprawię się.]"], "krytyczny.odrzucil": ["[To nieprawda!|Pan mnie w ogóle obserwuje?]"], przyjal: ["#krotkaZgoda#"], chlodno: ["#krotkiChlod#"], odrzucil: ["#krotkiZal#"] },
   },
 ];
 
@@ -434,6 +434,6 @@ export const GRAM_ZAWODNIK = {
   samopoczucieOtw: [
     "[Szczerze? Ostatnio coś mi ciąży.|Nie najlepiej, nie będę ściemniał.|Bywało lepiej.] [Atmosfera nie ta.|Czuję się trochę z boku.|Głowa nie tam, gdzie trzeba.]",
     "[Jest w porządku.|Dobrze, nie narzekam.|Jakoś leci.] [Może być lepiej, ale jest okej.|Chłopaki fajni, trener… też.]",
-    "[Jest świetnie!|Dobrze mi tu.|Najlepiej od dawna.] [Czuję, że jestem na swoim miejscu.|Fajna ekipa, fajny klub.]",
+    "[Jest świetnie!|Dobrze mi tu.|Najlepiej od dawna.] [[@Czuję, że jestem na swoim miejscu.|Czuję, że tu jest moje miejsce.|Mam poczucie, że trafiłem na swoje miejsce.|Czuję się tu jak u siebie.]|Fajna ekipa, fajny klub.]",
   ],
 };

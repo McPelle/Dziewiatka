@@ -27,6 +27,7 @@ export interface KontekstOtoczenia {
   scena: THREE.Scene; s: StanGry; m: MeczLive; /** grupa stadionu (trybuny, dach, otoczenie) */ stadion: THREE.Object3D;
   /** wymiary boiska w metrach (11 × 11 105 × 68; hala, plaża — z dyscypliny) */ boisko: { dl: number; sz: number };
   profil: "lekki" | "pelny"; jakosc: number; noc: boolean; pogoda?: unknown; data?: Date; hala: boolean;
+  /** scena powtórki akcji (druga MeczGrany3D nad meczem w MeczNaZywo / Analiza meczu) — bez dźwięku i ciężkiego otoczenia, mecz pod spodem już je ma */ powtorkaAkcji: boolean;
 }
 export interface OtoczenieSceny { klatka?: (t: number, dt: number, o: { m: MeczLive; powtorka: boolean; kamera: THREE.Camera }) => void; zwolnij?: () => void; ustawJakosc?: (j: number, lekka: boolean) => void }
 export type HakOtoczenia = (k: KontekstOtoczenia) => OtoczenieSceny | null | undefined;
@@ -39,6 +40,14 @@ const hakiZdarzen = new Set<HakZdarzen>();
 export function zarejestrujHakZdarzen(f: HakZdarzen): () => void { hakiZdarzen.add(f); return () => { hakiZdarzen.delete(f); }; }
 export function wywolajHakiZdarzen(z: ZdarzenieHaka): void { for (const f of hakiZdarzen) { try { f(z); } catch (e) { console.warn("[mecz3d] hak zdarzeń:", e); } } }
 export const saHakiZdarzen = (): boolean => hakiZdarzen.size > 0;
+
+/** Fazy meczu w scenie (sesja 5 — dresy na wyjście; nadają: przedmecz sesji 3 „wyjscie”, „hymn”, scena „start” przy pierwszej
+ *  minucie gry, „przerwa” i „drugaPolowa”, „koniec”). Jedna faza nadana raz na mecz (poza przerwą przy dogrywce). */
+export type FazaMeczu = "wyjscie" | "hymn" | "start" | "przerwa" | "drugaPolowa" | "koniec";
+export type HakFazy = (faza: FazaMeczu, m: MeczLive) => void;
+const hakiFazy = new Set<HakFazy>();
+export function zarejestrujHakFazy(f: HakFazy): () => void { hakiFazy.add(f); return () => { hakiFazy.delete(f); }; }
+export function wywolajHakiFazy(faza: FazaMeczu, m: MeczLive): void { for (const f of hakiFazy) { try { f(faza, m); } catch (e) { console.warn("[mecz3d] hak fazy:", e); } } }
 
 const hakiPostaci = new Set<HakPostaci>(), hakiOtoczenia = new Set<HakOtoczenia>(), hakiOpcji = new Set<HakOpcjiPostaci>();
 /** Hak PRZED stworzPostac (sesja 5 — opcjeModeluUbioru): wynik scalany po wyglądzie (wyglad3D), a PRZED regułami dyscypliny

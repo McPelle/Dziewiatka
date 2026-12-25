@@ -22,6 +22,8 @@ export interface OpcjeSpikeraZawodow {
   tempo: () => number;
   /** duży stadion z sektorem gości (pożegnanie: „kibice gości proszeni są…”) */
   duzySektorGosci?: boolean;
+  /** powitanie i składy mówi przedmecz nowej sceny (sesja 3: realizm3d/powitanieSpikera) — tu pominięte, bez dwóch powitań */
+  bezPowitania?: boolean;
 }
 
 export interface StanSpikeraZawodow { powitanie: boolean; przerwa: boolean; frek: boolean; koniec: boolean; piro: number; oprawy: Set<string>; doping: boolean; zmiany: number; inc: number; dolicz: number }
@@ -35,11 +37,11 @@ export function stanSpikeraZawodow(s: StanGry, m: MeczLive): StanSpikeraZawodow 
 }
 
 /** Jeden krok (po każdej zmianie stanu meczu): kwestie do powiedzenia teraz i z opóźnieniem (ms) — reguły z bloku spikera Mecz3D. */
-export function krokSpikeraZawodow(s: StanGry, m: MeczLive, spk: StanSpikeraZawodow, o: { widzowie: number; duzySektorGosci?: boolean; jezyk?: string; wolontariusz?: boolean }): { po: number; kw: KwestiaSpikera[] }[] {
+export function krokSpikeraZawodow(s: StanGry, m: MeczLive, spk: StanSpikeraZawodow, o: { widzowie: number; duzySektorGosci?: boolean; jezyk?: string; wolontariusz?: boolean; bezPowitania?: boolean }): { po: number; kw: KwestiaSpikera[] }[] {
   const out: { po: number; kw: KwestiaSpikera[] }[] = [];
   const mow = (kw: KwestiaSpikera[], po = 0) => { if (kw.length) out.push({ po, kw }); };
   const mowSpiker = (t: string, po: number, emocje = 0.3) => { if (t && !o.jezyk) mow([{ kto: "spiker", tekst: t, emocje, po: 0 }], po); }; // dawne polskie teksty — nie za granicą
-  if (!spk.powitanie) { spk.powitanie = true; if (m.min === 0 && m.polowa === 1) mow(kwestiePrzedmeczoweZycie(s, m, { odzew: o.widzowie > 0 }), 1500); }
+  if (!spk.powitanie) { spk.powitanie = true; if (m.min === 0 && m.polowa === 1 && !o.bezPowitania) mow(kwestiePrzedmeczoweZycie(s, m, { odzew: o.widzowie > 0 }), 1500); }
   if (!spk.przerwa && m.wazne?.typ === "przerwa") { spk.przerwa = true; mowSpiker(spikerPrzerwa(s, m), 4000); if (m.polowa <= 2) mow(kwestiePrzerwy(s, m), 9000); }
   for (const p of m.oprawyPlan ?? []) { const kl = `${p.min}|${p.sektor}|${p.o.id}`; if (p.min === m.min && !spk.oprawy.has(kl)) { spk.oprawy.add(kl); mow(kwestieOprawy(s, m, p)); } }
   if (!spk.doping && m.polowa === 2 && m.min === minutaDopingu(s, m)) { spk.doping = true; mow(kwestieDopingu(s, m)); }
@@ -70,7 +72,7 @@ export function useSpikerZawodow(s: StanGry, m: MeczLive, o: OpcjeSpikeraZawodow
     const sp = os.current ?? undefined, O = opc.current, T = timery.current;
     const wolno = () => opc.current.tempo() <= 2 && opc.current.wlaczony;
     let plan: { po: number; kw: KwestiaSpikera[] }[] = [];
-    try { plan = krokSpikeraZawodow(s, m, st.current!, { widzowie: O.widzowie, duzySektorGosci: O.duzySektorGosci, jezyk: sp?.jezyk, wolontariusz: sp?.wolontariusz }); } catch { /* bez spikera — mecz trwa */ }
+    try { plan = krokSpikeraZawodow(s, m, st.current!, { widzowie: O.widzowie, duzySektorGosci: O.duzySektorGosci, jezyk: sp?.jezyk, wolontariusz: sp?.wolontariusz, bezPowitania: O.bezPowitania }); } catch { /* bez spikera — mecz trwa */ }
     if (!O.wlaczony || O.widzowie <= 0 || !sp) return; // stan kroku i tak idzie dalej (bez zaległych zapowiedzi po włączeniu)
     const mowKw = (kw: KwestiaSpikera[]) => { if (wolno()) powiedzSpiker(sp, kw, { wolno, timery: T }); };
     for (const p of plan) { if (p.po > 0) T.push(setTimeout(() => mowKw(p.kw), p.po)); else mowKw(p.kw); }

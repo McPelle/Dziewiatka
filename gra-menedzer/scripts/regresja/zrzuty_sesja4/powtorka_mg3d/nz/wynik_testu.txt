@@ -1,0 +1,52 @@
+  mecz po starcie: {"gd":0,"gg":0,"min":1,"polowa":1,"koniec":false,"skrotyGol":0}
+✓ „⏭ Do przerwy” — klik
+  mecz po „Do przerwy”: {"gd":0,"gg":0,"min":45,"polowa":2,"koniec":false,"skrotyGol":0}
+  skrót gola dołożony przez test: true
+✓ po golu jest „🔁 Powtórka gola”
+  stan przed powtórką: {"wynik":"0–0","minuta":"?","tekst":"DOTKNIJ, ABY POMINĄĆ | PRZERWA | GÓR | 0 – 0 | LPO | PRZERWA | 100. SEZON LIGI | ☰ Mecz | Górnik Zabrze | 0:0 | Lech Poznań | PRZERWA | 🕒 20:15 · 🌇 zachód słońca · pogodnie · 22 124 widzów"} {"gd":0,"gg":0,"min":45,"polowa":2,"koniec":false,"skrotyGol":1}
+✓ „🔁 Powtórka gola” otwiera powtórkę akcji w nowej scenie
+✓ scena powtórki rysuje obraz (kurtyna zdjęta)
+  postacie w powtórce akcji: {"ciala":[11,11],"bramkarze":[1,1],"widoczne":[11,11]}
+✓ w powtórce akcji obie drużyny (ciała 11/11, widoczne 11/11)
+✓ w powtórce akcji obaj bramkarze (1/1)
+✓ po golu w akcji: powtórka gola (napis „DOTKNIJ, ABY POMINĄĆ”)
+✓ dotknięcie pomija powtórkę gola
+✓ „↻ Jeszcze raz” — klik
+  po „Jeszcze raz”: nakładka 1 · płócien 3 · nowe błędy: []
+✓ po „Jeszcze raz” powtórka od nowa (nowa scena, nakładka otwarta)
+✓ „▶ Wróć do meczu” — klik
+✓ nakładka powtórki zamknięta
+  stan po powtórce: {"wynik":"0–0","minuta":"?","tekst":"DOTKNIJ, ABY POMINĄĆ | GÓR | 0 – 0 | LPO | PRZERWA | 100. SEZON LIGI | ☰ Mecz | Górnik Zabrze | 0:0 | Lech Poznań | PRZERWA | 🕒 20:15 · 🌇 zachód słońca · pogodnie · 22 124 widzów"} {"gd":0,"gg":0,"min":45,"polowa":2,"koniec":false,"skrotyGol":1}
+✓ belka: ten sam wynik i minuta/status co przed powtórką (0–0 ? → 0–0 ?)
+✓ mecz: ten sam wynik i minuta (0:0 45' → 0:0 45')
+✓ mecz idzie dalej po powrocie (45' poł. 2 → 46' poł. 2; belka DOTKNIJ, ABY POMINĄĆ | GÓR | 0 – 0 | LPO | 45:00 | 100. SEZON LIGI | ☰ Mecz | Gó)
+  stan po końcu: {"wynik":"1–0","minuta":"?","tekst":"DOTKNIJ, ABY POMINĄĆ | BERNARDO | KOLEJNA ŻÓŁTA KARTKA = CZERWONA | GÓR | 1 – 0 | LPO | KONIEC | ☰ Mecz | ▶ Wróć do meczu | Górnik Zabrze | 1:0 | Lech Poznań | KONIEC | 🕒 20:15 · 🌇 zachód słońca · pogodnie · 22 124 widzów"}
+✓ po końcu „📽 Skróty meczu” — klik skrótu (🔥 26')
+✓ skrót otwiera powtórkę akcji w nowej scenie
+✓ skrót: obie drużyny i obaj bramkarze (ciała 11/11, widoczne 11/11, bramkarze 1/1)
+✓ „✕ Zamknij powtórkę” — klik
+✓ po zamknięciu ten sam wynik końcowy (1–0 → 1–0)
+✓ bez błędów strony
+
+WYNIK:
+✓ „⏭ Do przerwy” — klik
+✓ po golu jest „🔁 Powtórka gola”
+✓ „🔁 Powtórka gola” otwiera powtórkę akcji w nowej scenie
+✓ scena powtórki rysuje obraz (kurtyna zdjęta)
+✓ w powtórce akcji obie drużyny (ciała 11/11, widoczne 11/11)
+✓ w powtórce akcji obaj bramkarze (1/1)
+✓ po golu w akcji: powtórka gola (napis „DOTKNIJ, ABY POMINĄĆ”)
+✓ dotknięcie pomija powtórkę gola
+✓ „↻ Jeszcze raz” — klik
+✓ po „Jeszcze raz” powtórka od nowa (nowa scena, nakładka otwarta)
+✓ „▶ Wróć do meczu” — klik
+✓ nakładka powtórki zamknięta
+✓ belka: ten sam wynik i minuta/status co przed powtórką (0–0 ? → 0–0 ?)
+✓ mecz: ten sam wynik i minuta (0:0 45' → 0:0 45')
+✓ mecz idzie dalej po powrocie (45' poł. 2 → 46' poł. 2; belka DOTKNIJ, ABY POMINĄĆ | GÓR | 0 – 0 | LPO | 45:00 | 100. SEZON LIGI | ☰ Mecz | Gó)
+✓ po końcu „📽 Skróty meczu” — klik skrótu (🔥 26')
+✓ skrót otwiera powtórkę akcji w nowej scenie
+✓ skrót: obie drużyny i obaj bramkarze (ciała 11/11, widoczne 11/11, bramkarze 1/1)
+✓ „✕ Zamknij powtórkę” — klik
+✓ po zamknięciu ten sam wynik końcowy (1–0 → 1–0)
+✓ bez błędów strony

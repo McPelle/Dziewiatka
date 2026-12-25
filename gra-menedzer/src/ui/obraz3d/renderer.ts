@@ -8,6 +8,7 @@
 //    do restartu (UI zostaje przy rysunku 2D),
 //  • moduły z zasobami związanymi z kontekstem (mapa otoczenia PMREM, płótna tekstur) rejestrują sprzątanie (poZwolnieniu).
 import * as THREE from "three";
+import { poGpu } from "./gpu";
 import { zarejestrujDiag } from "./diag";
 import { czekajNaObrazy3D, obrazyWstrzymane } from "./wstrzymanie";
 
@@ -89,3 +90,30 @@ export function zRendererem<T>(nazwa: string, praca: (r: THREE.WebGLRenderer) =>
 
 /** Wymiary płótna renderera (setSize bez stylu: płótno nie jest w dokumencie). */
 export function ustawRozmiar(x: THREE.WebGLRenderer, w: number, h: number) { x.setSize(Math.max(1, Math.round(w)), Math.max(1, Math.round(h)), false); }
+
+/** 2.1.23: pierwszy render sceny w krótkich zadaniach. Bez tego jedno render() wysyłało naraz wszystkie tekstury, geometrie, szkielety
+ *  i shadery cieni i czekało na nie synchronicznie (0,6–2 s jednego zadania: zacięcie „Kariera trenera” i „Album kart”). Tu: tekstury po
+ *  jednej, shadery (compileAsync), potem siatki porcjami w wycinku 1×1 px, a między krokami płot GPU. Właściwy render zaraz po tym czyści
+ *  płótno i rysuje całość z gotowych zasobów, więc obraz jest ten sam. */
+export async function przygotujRender(x: THREE.WebGLRenderer, scena: THREE.Scene, kam: THREE.Camera, porcja = 3) {
+  const gl = x.getContext(), siatki: THREE.Object3D[] = [], tekstury = new Set<THREE.Texture>();
+  scena.traverse((o) => {
+    const m = o as THREE.Mesh; if (!m.isMesh) return; siatki.push(m);
+    for (const mt of Array.isArray(m.material) ? m.material : [m.material]) for (const v of Object.values(mt ?? {})) if ((v as THREE.Texture | null)?.isTexture) tekstury.add(v as THREE.Texture);
+  });
+  for (const t of tekstury) { if (gl.isContextLost()) return; try { x.initTexture(t); } catch { /* wyśle render */ } await nowyTakt(); }
+  await poGpu(gl);
+  try { if (x.compileAsync) await Promise.race([x.compileAsync(scena, kam), new Promise((ok) => setTimeout(ok, 4000))]); else x.compile(scena, kam); } catch { /* skompiluje się przy renderze */ }
+  await poGpu(gl);
+  // haczyki klatki (mikser szkieletu, mimika) wyłączone na czas porcji: poza postaci idzie dalej tylko przy właściwym renderze, jak dotąd
+  const maski = siatki.map((o) => o.layers.mask), haki = siatki.map((o) => (Object.prototype.hasOwnProperty.call(o, "onBeforeRender") ? o.onBeforeRender : null));
+  try {
+    siatki.forEach((o, k) => { if (haki[k]) o.onBeforeRender = () => { /* rozgrzewka */ }; });
+    x.setScissorTest(true); x.setScissor(0, 0, 1, 1);
+    for (let i = 0; i < siatki.length; i += porcja) {
+      if (gl.isContextLost()) return;
+      siatki.forEach((o, k) => { o.layers.mask = k >= i && k < i + porcja ? maski[k] : 0; });
+      x.render(scena, kam); await poGpu(gl);
+    }
+  } catch { /* wyśle właściwy render */ } finally { siatki.forEach((o, k) => { o.layers.mask = maski[k]; if (haki[k]) o.onBeforeRender = haki[k]!; }); x.setScissorTest(false); }
+}

@@ -170,7 +170,7 @@
 </div>
 <div id="root"></div>
 <div id="nowa-wersja" role="status"><div class="nw-glowa" aria-hidden="true"><span class="nw-ikona"></span><div class="nw-teksty"><div id="nw-tytul">Nowa wersja gry jest gotowa</div><div id="nw-opis">Kariera zapisze się i wróci na ten sam ekran.</div></div><span id="nw-proc"></span></div><span id="nw-tekst" class="dz-sr">⚽ Nowa wersja gry jest gotowa. Kariera zapisze się i wróci na ten sam ekran.</span><div id="nw-postep"><div id="nw-postep-pasek"></div></div><div class="nw-przyciski"><button id="nw-pozniej" type="button">Później</button><button id="nw-ok" type="button">Uruchom ponownie</button></div></div>
-<script>window.__WERSJA = "d73139"; window.__WERSJA_NUMER = "2.1.22"; window.__WERSJA_SW = "22f2bd82fd81";</script>
+<script>window.__WERSJA = "ef9070"; window.__WERSJA_NUMER = "2.1.23"; window.__WERSJA_SW = "d044d65e1547";</script>
 <script>// Pasek „Nowa wersja gry jest gotowa” (index.html, wklejany przez scripts/build-strona.mjs; test: scripts/konferencja-restart/pasek.mjs).
 // Zgłoszenie gracza (iPhone, PWA, dzień z kilkoma łatkami): w trakcie konferencji pomeczowej pasek wyskoczył nagle na dole
 // ekranu, dokładnie pod palcem — w miejscu przycisków odpowiedzi — i tapnięcie trafiło w „Uruchom ponownie”: ekran „9”,
@@ -626,7 +626,7 @@
     // pobierane fetch() z licznikiem bajtów („Pobieranie aktualizacji X / Y MB”), zapisywane w pamięci podręcznej (ta sama co
     // service workera) i dopiero potem wstawiane jako <script src> po kolei — drugie zapytanie trafia w pamięć, nie w sieć.
     // Przycisk naprawy: dopiero gdy pobieranie STOI (25 s bez bajtów) albo gra nie wystartowała 20 s po wczytaniu skryptów.
-    var L = window.__dzLadowanie = { skrypty: [["./_expo/static/js/web/__expo-metro-runtime-481f1cd0980a953b.js",3751],["./_expo/static/js/web/index-1-93d894fff3485533.js",5438160],["./_expo/static/js/web/index-2-8b6d47cc2c1f9129.js",4848207],["./_expo/static/js/web/index-3-d593402f6ad1573b.js",5132980]], bajty: 0, gotowe: false, ostatni: Date.now(), t0: Date.now(), ab: null };
+    var L = window.__dzLadowanie = { skrypty: [["./_expo/static/js/web/__expo-metro-runtime-481f1cd0980a953b.js",3751],["./_expo/static/js/web/index-2778c678332a88b7.js",4048603]], bajty: 0, gotowe: false, ostatni: Date.now(), t0: Date.now(), ab: null };
     var MB = function (b) { return (b / 1048576).toFixed(1).replace(".", ","); };
     var RAZEM = L.skrypty.reduce(function (a, s) { return a + s[1]; }, 0);
     var aktualizacja = !!(navigator.serviceWorker && navigator.serviceWorker.controller);

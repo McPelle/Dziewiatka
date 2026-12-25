@@ -362,7 +362,9 @@ function twarz(dane: unknown, m: THREE.Material): THREE.Material {
   			wl.assign( smoothstep( - 0.06, 0.03, pole.add( wlos.sub( 0.5 ).mul( 0.012 ) ) ).mul( mix( add( 0.75, wlos.mul( 0.25 ) ), 1.0, smoothstep( - 0.004, 0.02, pole ) ) ) ); // POWRÓT 1 (pkt 12): lustro GLSL
   		} );
   		const uC = mix( vec3( 0.0753, - 0.0192, - 0.0801 ), vec3( 0.077, - 0.011, - 0.080 ), uOczy3d ), uR = mix( vec3( 0.017, 0.032, 0.024 ), vec3( 0.021, 0.042, 0.031 ), uOczy3d ); // 2.1.20: ucho głowy 4K
-  		wl.mulAssign( smoothstep( 1.0, 1.35, length( vec3( ax, p.y, p.z ).sub( uC ).div( uR ) ) ) );
+  		const uszy = float( smoothstep( 1.0, 1.35, length( vec3( ax, p.y, p.z ).sub( uC ).div( uR ) ) ) ).toVar();
+  		const uszyM = float( sub( 1.0, sub( 1.0, smoothstep( 1.0, 1.2, length( vec3( ax, p.y, p.z ).sub( uC ).div( uR ) ) ) ).mul( smoothstep( 0.0725, 0.0755, ax ) ) ) ).toVar(); // 4K: tylko małżowina odstająca od czaszki (lustro GLSL)
+  		wl.mulAssign( mix( uszy, uszyM, uOczy3d ) );
 
   		If( uLinT.z.greaterThan( 0.0 ), () => {
 
@@ -390,6 +392,7 @@ function twarz(dane: unknown, m: THREE.Material): THREE.Material {
 
   		} );
   		If( uLinT.w.greaterThan( 1.2 ).and( uLinT.w.lessThan( 1.5 ) ), () => { pokrycie.assign( max( max( pokrycie, wl ), smoothstep( 0.0, 0.012, pole ) ) ); } ); // lustro GLSL: skóra 4K pod kartami
+  		If( uOczy3d.greaterThan( 0.5 ), () => { pokrycie.mulAssign( uszyM ); } ); // sesja 5 (24.12): czubek ucha 4K bez farby włosów (lustro GLSL)
 
   		const siw = float( clamp( uSiwT.mul( add( 1.0, bok.mul( 0.9 ) ) ), 0.0, 1.0 ) ).toVar();
   		const kG = vec3( mix( uWlosyT.mul( uWlosyT ), vec3( 0.42, 0.41, 0.4 ), siw.mul( 0.9 ) ) ).toVar();
@@ -397,7 +400,7 @@ function twarz(dane: unknown, m: THREE.Material): THREE.Material {
   		kG.mulAssign( mix( 0.75, 1.0, smoothstep( 0.0, 0.08, pole ) ) );
   		If( uLinT.w.greaterThan( 1.2 ).and( uLinT.w.lessThan( 1.5 ) ), () => { kG.mulAssign( 0.62 ); } ); // 2.1.20: farba pod kartami 4K jak głąb kart (lustro GLSL)
   		// 2.1.20 (E2): cień linii włosów — lustro GLSL; POWRÓT 1: skóra głowy = ciemniejsza skóra + kolor nasad
-  		If( uOczy3d.greaterThan( 0.5 ), () => { alb.assign( mix( alb, alb.mul( 0.7 ).add( kG.mul( 0.2 ) ), smoothstep( - 0.022, 0.01, pole ) ) ); } );
+  		If( uOczy3d.greaterThan( 0.5 ), () => { alb.assign( mix( alb, alb.mul( 0.7 ).add( kG.mul( 0.2 ) ), smoothstep( - 0.022, 0.01, pole ).mul( uszyM ) ) ); } );
   		alb.mulAssign( sub( 1.0, exp( pow( pole.add( 0.01 ).div( 0.014 ), 2.0 ).negate() ).mul( 0.22 ).mul( smoothstep( 1.0, 1.35, length( vec3( ax, p.y, p.z ).sub( uC ).div( uR ) ) ) ).mul( smoothstep( - 0.11, - 0.085, p.y ) ).mul( uOczy3d ) ) );
   		alb.assign( mix( alb, kG, pokrycie ) );
 

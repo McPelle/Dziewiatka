@@ -9,6 +9,8 @@ import {
 import { BudzetTekstur } from "../../src/ui/jakosc4k/budzet";
 import { INWENTARZ_4K, licznik4K } from "../../src/ui/jakosc4k/inwentarz";
 import * as fs from "node:fs";
+import { minaPrzebiegu, nowyPrzebieg, PRZEBIEGI, warstwaZywa } from "../../src/ui/three/twarzMeczu/przebiegEmocji";
+import { EMOCJE_MECZU } from "../../src/ui/three/twarzMeczu/emocjeMeczu";
 
 const baza: CechyUrzadzenia = { ios: false, android: false, iosWersja: 0, rdzenie: 8, pamiecGB: 8, dpr: 1, ekranW: 1920, ekranH: 1080, gpu: "ANGLE (Intel, Intel(R) UHD Graphics 620)", webgpu: false, maxTekstura: 16384 };
 export const URZADZENIA: Record<string, CechyUrzadzenia> = {
@@ -99,6 +101,20 @@ export function sprawdzenieJakosci4k(): [boolean, string][] {
     ok(!zle.length, `elementy ze źródłem 4K: ${n}/${m} — każdy potwierdzony w kodzie${zle.length ? ` — BEZ POTWIERDZENIA: ${zle.map((e) => e.element).join("; ")}` : ""}`);
     ok(n >= 9 && m >= 47, `inwentarz nie maleje (próg 2.1.18: 9/47; dziś ${n}/${m})`);
     ok(md.includes(`Elementy ze źródłem 4K: ${n}/${m}`) && INWENTARZ_4K.every((e) => md.includes(e.element)), "INWENTARZ_4K.md zgodny z danymi (wszystkie elementy, licznik)"); }
+  // E5 (mimika z bliska): przebieg emocji zdarzeń meczu — narastanie, szczyt, wygaszenie; ciągłość (bez skoków między klatkami)
+  { const mina = (n: string, t: number) => { const st = nowyPrzebieg(0.37); st.klucze = PRZEBIEGI[n]; st.t = t; return { ...minaPrzebiegu(st) }; };
+    const zdarzenia = ["gol", "krzyk", "frustracja", "rozpacz", "bol"];
+    ok(zdarzenia.every((n) => EMOCJE_MECZU[n]?.przebieg === n && PRZEBIEGI[n]?.length >= 3), "zdarzenia meczu (gol, krzyk, pudło, rozpacz, ból) mają przebieg w czasie (EMOCJE_MECZU.przebieg)");
+    const g0 = mina("gol", 0.05), g1 = mina("gol", 1.2), g5 = mina("gol", 7);
+    ok((g0.krzyk ?? 0) < 0.4 && (g1.krzyk ?? 0) > 0.6 && (g5.krzyk ?? 0) < 0.2 && (g5.radosc ?? 0) > 0.7, `gol: narastanie → krzyk → uśmiech (krzyk ${(g0.krzyk ?? 0).toFixed(2)} → ${(g1.krzyk ?? 0).toFixed(2)} → ${(g5.krzyk ?? 0).toFixed(2)})`);
+    const f = mina("frustracja", 1.6), f2 = mina("frustracja", 3);
+    ok((f.wydech ?? 0) > 0.7 && (f2.wzrokDol ?? 0) > 0.4 && (f2.smutek ?? 0) > 0.6, "pudło: wydech, potem rozczarowanie ze wzrokiem w dół");
+    let skok = 0; for (const n of zdarzenia) for (let t = 0; t < 6; t += 1 / 30) { const a = mina(n, t), b = mina(n, t + 1 / 30); for (const k of ["radosc", "krzyk", "smutek", "bol", "wydech"] as const) skok = Math.max(skok, Math.abs((a[k] ?? 0) - (b[k] ?? 0))); }
+    ok(skok < 0.15, `przebiegi płynne: największa zmiana składowej na klatkę 30 fps ${skok.toFixed(3)} (< 0,15; mimika i tak wygładzana w twarzModelu)`);
+    const wb: Record<string, number> = { e_szczeka: 0.4 }; warstwaZywa(wb, { bol: 1 });
+    const wu: Record<string, number> = { e_szczeka: 0.18, e_usmL: 1, e_usmP: 0.6 }; warstwaZywa(wu, { radosc: 1 });
+    ok(wb.e_szczeka <= 0.1 && wb.e_wargaGora > 0.6 && wb.e_mruzL > 0.5 && wu.e_szczeka < 0.05 && wu.e_wargaGora >= 0.7 && Math.abs(wu.e_usmL - wu.e_usmP) < 0.15,
+      "warstwa 4K: ból — zaciśnięte zęby i powieki; uśmiech — górne zęby (warga), bez opuszczonej żuchwy, kąciki prawie symetrycznie"); }
   return w;
 }
 
