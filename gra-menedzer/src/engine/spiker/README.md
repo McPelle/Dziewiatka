@@ -140,6 +140,12 @@ Spiker mówi o skutku tylko wtedy, gdy ma on przepis w `PRZEPISY_SPIKERA` (test:
 - 3. krok w rozgrywkach krajowych nie zachodzi (wynik zależy od decyzji organu dyscyplinarnego — brak reguły). Przy remisie
   w dwumeczu UEFA po walkowerze działa dotychczasowe zabezpieczenie rozliczenia (bez osobnej reguły). Ewakuacja — bez osobnego
   komunikatu (brak odczytanej procedury).
+- S3 ewakuacja (sprawdzone 25.12.2026, wersja 2.1.27): silnik nie ma zdarzenia ewakuacji w meczu (`engine/bezpieczenstwo.ts`,
+  `meczNaZywo.ts` — tylko incydenty kibiców, pirotechnika, dyskryminacja; „ewakuacja” występuje wyłącznie w życiu klubu:
+  szkolenie służb, drogi ewakuacyjne w protokole delegata). Brakuje: (1) zdarzenia w silniku z przyczyną (np. zagrożenie
+  w obiekcie) i skutkiem dla meczu, (2) źródła treści komunikatu — ustawa o bezpieczeństwie imprez masowych i regulaminy PZPN
+  wymagają planu ewakuacji i nagłośnienia, ale nie podają wzoru komunikatu spikera. Nowego zdarzenia bez potwierdzenia nie
+  dodajemy — komunikatu brak.
 - S5–S7 — tylko w meczu na żywo (scena 3D);
   w meczu symulowanym nie ma głosu spikera.
 - Pamięć z archiwum dotyczy meczów klubu gracza; innych par klubów spiker nie wspomina.
