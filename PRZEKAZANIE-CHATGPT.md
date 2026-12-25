@@ -1,8 +1,8 @@
 # Dziewiątka — przekazanie pracy ChatGPT
 
-Stan na: 25.12.2026, około 0:05 (czas polski). Plik aktualizuje Claude, czyli sesja koordynująca.
+Stan na: 25.12.2026, około 4:45 (czas polski). Plik aktualizuje Claude, czyli sesja koordynująca.
 
-**Teraz:** wydana jest 2.1.23 (25.12 ok. 1:18 PL; `claude/zrodla-gry` be8f53aa, `gh-pages` 38b6357b). Kandydat 2.1.24: `ff4d7c3f` na `claude/latka-2124`; pełne testy od nowa od 3:03 PL (usunięty przypis przepisu w tekście dla gracza). Kolejka 2.1.25: S3 b7295eaeb; S4 94bb804ba; S7 6cd6681d1 (rękawy i aparat fotoreportera w poprawce); S2 72d4b140c; S5 d2b420ae2; S6 a6191b2f1. Przy scaleniu S3 + S4: w `klatkaSceny` przedmeczu zamiast `offSlonca` wołać `cienS?.klatka(kamera)`.
+**Teraz:** wydana jest 2.1.24 (25.12, 4:34 PL; `claude/zrodla-gry` 42062e56, `gh-pages` d8ae5bc2), trzy kontrole po wydaniu zielone. Kandydat 2.1.25: `cdbbffff` na `claude/latka-2125`, pełne testy od 4:42 PL. Astra zakończyła Test 7 (`astra-praca` b25d9af3): trzy ostatnie pliki scalone trójstronnie do 2.1.25; prace Astry wstrzymane. Kolejka 2.1.26: numery wg protokołu i warstwy sędziego (S5), kamizelka GPS i akredytacje (S7), składy i strzelcy w protokole hali (S3 8db19e598), pierwsza klatka meczu i podpięcie planera (S4), kadra sędziów 1:1 (S6).
 
 ## ⛔ ZMIANA PODZIAŁU (decyzja Patryka, 24.12 ok. 15:05 PL) — ważniejsza niż wszystko poniżej
 
