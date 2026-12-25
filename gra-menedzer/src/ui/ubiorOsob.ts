@@ -19,12 +19,14 @@ export type RolaOsobyTla =
   | "prezes" | "vip" | "dyrektor" | "ambasador"
   | "kibic" | "gniazdowy" | "pirotechnik"
   | "rodzina" | "agent" | "skaut"
+  /** sesja 7 (26.12): operator kamery TV przy boisku (stoi za kamerą na statywie — sprzetRealizacji3d) */
+  | "operator"
   /** 2.1.24: dziecko z eskorty przedmeczowej (akademia gospodarzy) — wariant dziecka postaci (osoby3d.postacZUbioru) */
   | "eskorta";
 
 /** Wszystkie role (tester przechodzi 100%). */
 export const ROLE_OSOB: RolaOsobyTla[] = ["steward", "ochrona", "porzadkowy", "gospodarz", "policjant", "ratownik", "fotoreporter", "dziennikarz", "prowadzacy", "rzecznik",
-  "podajacy", "dzialacz", "greenkeeper", "robotnik", "prezes", "vip", "dyrektor", "ambasador", "kibic", "gniazdowy", "pirotechnik", "rodzina", "agent", "skaut", "eskorta"];
+  "podajacy", "dzialacz", "greenkeeper", "robotnik", "prezes", "vip", "dyrektor", "ambasador", "kibic", "gniazdowy", "pirotechnik", "rodzina", "agent", "skaut", "eskorta", "operator"];
 
 /** 2.1.24: proporcje dziecka 8–10 lat względem dorosłego modelu — ciało ×0,7, głowa ×0,86 (ok. 1,3 m; głowa dziecka względnie większa). */
 export const SKALA_DZIECKA = { cialo: 0.7, glowa: 0.86 } as const;
@@ -57,6 +59,9 @@ export interface UbiorOsoby {
   spodnie: string; buty: string; skarpety: string;
   dlugiRekaw: boolean; kurtka: boolean;
   napis?: string; napisKolor?: string;
+  /** sesja 7 (26.12): numer identyfikacyjny na kamizelce służb imprezy masowej (steward, ochrona) — pod napisem na plecach i na
+   *  piersi (ustawa o bezpieczeństwie imprez masowych, art. 20: członek służby porządkowej/informacyjnej nosi identyfikator
+   *  z numerem); ten sam numer tej samej osoby (z id) */ numerKamizelki?: string;
   /** 2.1.13: garnitur (marynarka, koszula, spodnie w kolorze marynarki) — agent, prezes, VIP, część mediów */ garnitur?: boolean;
   czapka: NakrycieGlowy; kolorCzapki: string; szalik: boolean;
   /** 2.1.26 [stroje] (G10): znak producenta strojów klubu na piersi (odzież klubowa: podający, eskorta); brak — odzież cywilna */ marka?: string;
@@ -99,7 +104,7 @@ const ROLA_DNA: Record<RolaOsobyTla, RolaOsoby> = {
   fotoreporter: "dziennikarz", dziennikarz: "dziennikarz", prowadzacy: "dziennikarz", rzecznik: "sztab",
   podajacy: "junior", dzialacz: "sztab", greenkeeper: "inna", robotnik: "inna",
   prezes: "prezes", vip: "prezes", dyrektor: "prezes", ambasador: "inna",
-  kibic: "kibic", gniazdowy: "kibic", pirotechnik: "kibic", rodzina: "inna", agent: "inna", skaut: "inna", eskorta: "junior",
+  kibic: "kibic", gniazdowy: "kibic", pirotechnik: "kibic", rodzina: "inna", agent: "inna", skaut: "inna", eskorta: "junior", operator: "dziennikarz",
 };
 
 /** Napis kamizelki fotoreportera wg rozgrywek (UEFA/kadra: PHOTO — akredytacja międzynarodowa). */
@@ -131,6 +136,7 @@ export function ubiorOsoby(rola: RolaOsobyTla, osobaId: string, w: WarunkiOsoby 
   const kamizelkaSluzb = (r: "steward" | "ochrona" | "porzadkowy") => {
     const k = KAMIZELKI[r];
     u.koszulka = w.kamizelka ?? k.kolory[h32(id) % 2]; u.napis = k.napis; u.napisKolor = "#111111";
+    if (r !== "porzadkowy") u.numerKamizelki = String(1 + (h32(id + ":nrKamizelki") % 480)); // impreza masowa: numer służby
     u.spodnie = "#1b1b1b"; u.buty = "#16181c"; u.skarpety = "#1b1b1b"; u.kolorCzapki = "#1b1b1b";
     // kamizelka na kurtce / bluzie: rękawy ciemne (wzór „rękaw”), latem — na koszulce z krótkim rękawem
     if (u.dlugiRekaw) { u.wzor = "rekaw"; u.dodatek = u.kurtka ? "#1b1f27" : "#2b2f36"; } else u.dodatek = u.koszulka;
@@ -184,6 +190,9 @@ export function ubiorOsoby(rola: RolaOsobyTla, osobaId: string, w: WarunkiOsoby 
       u.dlugiRekaw = zimno || (!w.wnetrze && temp <= 14); /* jak wszyscy przy boisku: od 14 °C w dół długi rękaw */ u.kurtka = zimno; u.czapka = zimno ? "zimowa" : null; u.kolorCzapki = k1; u.szalik = false;
       u.skala = SKALA_DZIECKA.cialo; u.dziecko = true; u.barwyKlubu = [k1, k2]; if (w.marka) u.marka = w.marka; break;
     }
+    case "operator": // operator kamery: ciemne, praktyczne ubranie (bez kamizelki — nie świeci w kadrze), radio / interkom realizacji
+      cywilnaKurtka(); u.koszulka = u.kurtka ? wyb(["#1b1f27", "#22252b", "#2b2f36"], id, "kurtkaO") : wyb(["#16181c", "#22252b", "#2d3b55"], id, "bluzaO"); u.dodatek = u.koszulka;
+      u.spodnie = wyb(["#16181c", "#22252b", "#3b3e44"], id, "spO"); u.buty = wyb(["#16181c", "#2b2f36"], id, "butyO"); u.akcesoria.push("radio"); break;
     case "rodzina": case "agent": case "skaut":
       if (rola === "agent") garnitur(); else { cywilnaKurtka(); if (rola === "skaut") u.akcesoria.push("notes"); }
       break;
@@ -199,9 +208,9 @@ export function ubiorOsoby(rola: RolaOsobyTla, osobaId: string, w: WarunkiOsoby 
 }
 
 /** Opcje modelu (stworzPostac, model cywila) z ubioru osoby: komplet od butów po napis. */
-export function opcjePostaciOsoby(u: UbiorOsoby): { rola: RolaOsoby; koszulka: string; dodatek: string; wzor: "jednolity" | "rekaw"; spodenki: string; getry: string; buty: string; skarpety: string; dlugiRekaw: boolean; napis?: string; napisKolor?: string; cywil: true; korki: null } {
+export function opcjePostaciOsoby(u: UbiorOsoby): { rola: RolaOsoby; koszulka: string; dodatek: string; wzor: "jednolity" | "rekaw"; spodenki: string; getry: string; buty: string; skarpety: string; dlugiRekaw: boolean; napis?: string; napisKolor?: string; napisNr?: string; cywil: true; korki: null } {
   return { rola: u.rolaDna, koszulka: u.koszulka, dodatek: u.dodatek, wzor: u.wzor, spodenki: u.spodnie, getry: u.spodnie, buty: u.buty, skarpety: u.skarpety, dlugiRekaw: u.dlugiRekaw,
-    ...(u.napis ? { napis: u.napis, napisKolor: u.napisKolor ?? napisNa(u.koszulka) } : {}), cywil: true, korki: null };
+    ...(u.napis ? { napis: u.napis, napisKolor: u.napisKolor ?? napisNa(u.koszulka), ...(u.numerKamizelki ? { napisNr: u.numerKamizelki } : {}) } : {}), cywil: true, korki: null };
 }
 
 /** Grupa rozgrywek z poziomu ligi (1–3 centralna, 4–6 regionalna, 7+ amatorska) i kontekstu meczu. */

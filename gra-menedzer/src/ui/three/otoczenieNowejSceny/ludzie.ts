@@ -37,6 +37,7 @@ import type { Obrys } from "../zasoby/naTrybunie";
 import { krokMapySkory } from "../postac4k/skora4k";
 import { akredytacjaOsoby, nosiAkredytacje, type Akredytacja, type RolaAkredytacji } from "../../../engine/generatorUbioru/akredytacje";
 import type { OprawaStadionu3D } from "../oprawaStadionu3d";
+import { planSprzetuRealizacji } from "../sprzetRealizacji3d";
 
 type Sd = "dom" | "gosc";
 export const herbKlubu = (k: Klub) => (k as { herbWlasny?: string }).herbWlasny ?? uriObrazka(HERBY[kluczHerbu(k) ?? ""]);
@@ -67,7 +68,7 @@ export function daneMeczu(k: KontekstOtoczenia) {
   /** młyn gospodarzy: trybuna za bramką (x < 0), inaczej trybuna naprzeciw kamery (N), inaczej największa — jak Mecz3D */
   const obrysMlyna = () => obrysy.find((b) => Math.abs(b.srX) > DL / 2 && b.srX < 0) ?? obrysy.find((b) => b.srZ < -SZ / 2) ?? obrysy[0];
   const sektorGosci = (m.sektorGosci ?? 0) > 0 || m.komentarz.some((c) => c.tekst.startsWith("🧱")); // stare zapisy: z komentarza
-  return { kd, kg, kdS, idM, widzowie, pusto, derby, uefa, otoP, obrysMlyna, sektorGosci, herbDom: herbKlubu(kd), herbGosc: herbKlubu(kg), lekki, DL, SZ };
+  return { kd, kg, kdS, idM, widzowie, pusto, derby, uefa, otoP, obrysMlyna, sektorGosci, herbDom: herbKlubu(kd), herbGosc: herbKlubu(kg), lekki, DL, SZ, /** liczba kamer realizacji (oprawa szczebla) — operatorzy przy sprzęcie */ kamery: op?.kamery ?? 0 };
 }
 export type DaneMeczu = NonNullable<ReturnType<typeof daneMeczu>>;
 
@@ -209,6 +210,16 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
       const p = postacOsoby("fotoreporter", id, wF, { dna: fr?.dna ?? dnaTla("dziennikarz", idM, sx * 10 + i), seed: 1100 + i * 7 + sx, lekka: lekki, lod: 2 } as never, false);
       if (zaw) stanowiskoFotoreportera(p.g); else wDloni(p, 0, aparatFoto(true), 0.05); return p; }, zaw ? { siedzi: true, foto: true } : {});
   }
+  // sesja 7 (26.12): operatorzy kamer — za każdą kamerą na statywie stoi człowiek (sprzęt: ubiorStadionuMeczu → ten sam plan
+  // planSprzetuRealizacji z liczbą kamer szczebla; dotąd statywy przy boisku stały puste). Kamera patrzy lokalnie ku −z, operator
+  // 0,6 m za nią (lokalne +z), twarzą w stronę obiektywu; na rusztowaniu streamu — na pomoście.
+  try { // także mecz bez widzów (kara) — realizacja i tak jest
+    planSprzetuRealizacji(d.kamery, DL, SZ).kamery.forEach((kq, i) => {
+      const id = `operator-${idM}-${i}`, sn = Math.sin(kq.rotY), cs = Math.cos(kq.rotY), y = kq.rodzaj === "rusztowanie" ? kq.y + 0.05 : 0;
+      dodaj({ x: kq.x + sn * 0.62, z: kq.z + cs * 0.62, ry: kq.rotY + Math.PI, ...(y ? { y } : {}), ...kolUbioru("operator", id, wOs) },
+        () => postacOsoby("operator", id, wOs, { dna: dnaTla("dziennikarz", idM, 400 + i), seed: 1500 + i * 5, lekka: lekki, lod: 2 } as never, false));
+    });
+  } catch { /* bez operatorów */ }
   const barwyDom = [kit("dom").baza, kit("dom").dodatek] as [string, string];
   // 2.1.26 [stroje] (G10): komplet treningowy podającego z logo producenta strojów gospodarzy (ten sam co na bluzach i kurtkach)
   const markaDom = (() => { try { return producentOdziezy(strojUbioru({ baza: barwyDom[0], dodatek: barwyDom[1] }, prodKl.dom)); } catch { return undefined; } })();
