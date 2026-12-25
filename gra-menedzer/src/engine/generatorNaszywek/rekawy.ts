@@ -27,6 +27,7 @@ export interface ElementRekawa {
   /** napis (opaska: C / KAPITAN; sponsor: wiersze) */ napis?: string; wiersze?: string[];
   /** kolor napisu i jego wysokość (m) */ kolorNapisu?: string; wysNapisu?: number;
   /** proporcja obrazu (szer./wys.) — naszywki */ prop?: number;
+  /** G41: opaska dwubarwna — druga barwa (pas środkowy), obwódka „C”, krawędź kontrastowa */ kolor2?: string; obwodkaNapisu?: string; krawedz?: boolean;
 }
 export interface PlanRekawow { lewy: ElementRekawa[]; prawy: ElementRekawa[]; uwagi: string[] }
 
@@ -40,13 +41,41 @@ export function kontrast(a: string, b: string): number { const x = luminancja(a)
 export const napisNa = (tlo: string) => ["#ffffff", "#141414", "#000000"].reduce((a, b) => (kontrast(b, tlo) > kontrast(a, tlo) ? b : a));
 
 // ——— opaska kapitana ———
-export interface OpaskaWejscie { kolor: string; napis: string; obwodka?: string; /** 2.1.18: opaska klubowa (ze znakiem wodnym) — zostaje w barwach klubu */ znak?: unknown }
+export interface OpaskaWejscie { kolor: string; napis: string; obwodka?: string; /** 2.1.18: opaska klubowa (ze znakiem wodnym) — zostaje w barwach klubu */ znak?: unknown;
+  /** G41 (wzór gracza 25.12): TŁO w OBU barwach drużyny (klub / barwy narodowe) — pasy: zewnętrzne w barwie odcinającej się od rękawu, środkowy w drugiej */ tlo?: [string, string];
+  /** G41: opaska jednokolorowa z przepisu (IFAB 4.2, kampania UEFA) — gdy jej kolor zlewa się z rękawem, barwa drużyny zamiast bieli/czerni */ zapas?: string[] }
 export interface OpaskaNaRekaw { kolor: string; obwodka: string; napis: string; kolorNapisu: string; kontrast: number; zmieniona: boolean;
-  /** 2.1.18: cienka kontrastowa krawędź (obwódka) — opaska klubowa w barwach, gdy żadna barwa klubu nie odcina się od rękawu */ krawedz?: boolean; kontrastKrawedzi?: number }
+  /** 2.1.18: cienka kontrastowa krawędź (obwódka) — opaska klubowa w barwach, gdy żadna barwa klubu nie odcina się od rękawu */ krawedz?: boolean; kontrastKrawedzi?: number;
+  /** G41: druga barwa tła (pas środkowy) — opaska dwubarwna */ kolor2?: string;
+  /** G41: obwódka „C”, gdy litera nie ma ≥ 4,5:1 do OBU barw tła (kontrast „C” do obwódki ≥ 4,5) */ obwodkaNapisu?: string }
+const BW = ["#ffffff", "#141414"];
+/** G41: kolor „C” na dwubarwnym tle — biały albo prawie czarny o najwyższym NAJGORSZYM kontraście do obu barw; gdy < 4,5 — obwódka w kontrze. */
+export function napisNaTle(a: string, b?: string): { kolor: string; obwodka?: string } {
+  const ocena = (k: string) => Math.min(kontrast(k, a), b ? kontrast(k, b) : 99);
+  const kolor = BW.reduce((x, y) => (ocena(y) > ocena(x) ? y : x));
+  return ocena(kolor) >= 4.5 ? { kolor } : { kolor, obwodka: kolor === BW[0] ? BW[1] : BW[0] };
+}
+/** G41: opaska dwubarwna na rękawie — barwa zewnętrzna (brzegi opaski) ta z barw drużyny, która najlepiej odcina się od rękawu;
+ *  żadna ≥ 3:1 → cienka krawędź biała/czarna (sama opaska zostaje w barwach drużyny — nigdy cała biała/czarna spoza barw). */
+function opaskaDwubarwna(o: OpaskaWejscie, kolorRekawa: string): OpaskaNaRekaw {
+  const [a, b] = o.tlo!; const rozne = a.toLowerCase() !== b.toLowerCase();
+  const zew = kontrast(a, kolorRekawa) >= 3 && (kontrast(a, kolorRekawa) >= kontrast(b, kolorRekawa) || kontrast(b, kolorRekawa) < 3) ? a : kontrast(b, kolorRekawa) >= kontrast(a, kolorRekawa) ? b : a;
+  const kolor2 = rozne ? (zew === a ? b : a) : undefined; const n = napisNaTle(zew, kolor2); const k = kontrast(zew, kolorRekawa);
+  const kr = k < 3 ? (kontrast("#ffffff", kolorRekawa) >= kontrast("#111111", kolorRekawa) ? "#ffffff" : "#111111") : undefined;
+  return { kolor: zew, ...(kolor2 ? { kolor2 } : {}), obwodka: kr ?? kolor2 ?? napisNa(zew), napis: o.napis || "C", kolorNapisu: n.kolor, ...(n.obwodka ? { obwodkaNapisu: n.obwodka } : {}), kontrast: k,
+    zmieniona: zew.toLowerCase() !== o.kolor.toLowerCase(), ...(kr ? { krawedz: true, kontrastKrawedzi: kontrast(kr, kolorRekawa) } : {}) };
+}
 /** Generator opaski na rękaw: kolor z rozgrywek (liga/UEFA/reprezentacja/klub), ale ZAWSZE widoczny na danym rękawie
  *  (kontrast ≥ 3:1 do koloru rękawa — jeśli nie, obwódka/żółć kapitańska/czerń/biel, co daje najwyższy kontrast);
  *  napis „C” (albo KAPITAN/CAPTAIN) w kontrze do opaski. */
 export function opaskaNaRekaw(o: OpaskaWejscie, kolorRekawa: string): OpaskaNaRekaw {
+  if (o.tlo) return opaskaDwubarwna(o, kolorRekawa);
+  // G41: opaska jednokolorowa z przepisu — zapas w barwach drużyny (najlepszy kontrast; < 3 — z krawędzią), nie biel/czerń/żółć
+  if (o.zapas?.length && kontrast(o.kolor, kolorRekawa) < 3) {
+    const kl = o.zapas; const kolor = kl.find((k) => kontrast(k, kolorRekawa) >= 3) ?? kl.reduce((x, y) => (kontrast(y, kolorRekawa) > kontrast(x, kolorRekawa) ? y : x));
+    const k = kontrast(kolor, kolorRekawa), kr = k < 3 ? (kontrast("#ffffff", kolorRekawa) >= kontrast("#111111", kolorRekawa) ? "#ffffff" : "#111111") : undefined;
+    return { kolor, obwodka: kr ?? napisNa(kolor), napis: o.napis || "C", kolorNapisu: napisNa(kolor), kontrast: k, zmieniona: true, ...(kr ? { krawedz: true, kontrastKrawedzi: kontrast(kr, kolorRekawa) } : {}) };
+  }
   const kand = [o.kolor, o.obwodka, "#ffd200", "#111111", "#ffffff", "#c8102e", "#0b1e5b"].filter((k): k is string => !!k);
   let kolor = o.kolor, zm = false;
   // 2.1.18: opaska klubowa zostaje KLUBOWA — najpierw druga barwa klubu; gdy żadna nie odcina się od rękawu, barwa klubu
@@ -106,7 +135,8 @@ export function planRekawow(w: WejscieRekawow): PlanRekawow {
   if (w.kapitan) {
     const op = opaskaNaRekaw(w.kapitan, w.kolorRekawa);
     if (op.zmieniona) uwagi.push(`opaska ${w.kapitan.kolor} niewidoczna na rękawie ${w.kolorRekawa} — kolor ${op.kolor} (kontrast ${op.kontrast.toFixed(1)}:1)`);
-    lewy.push({ typ: "opaska", t0: o0, t1: o1, th0: -PI, th1: PI, kolor: op.kolor, obwodka: op.obwodka, napis: op.napis, kolorNapisu: op.kolorNapisu, wysNapisu: (o1 - o0) * 0.78 });
+    lewy.push({ typ: "opaska", t0: o0, t1: o1, th0: -PI, th1: PI, kolor: op.kolor, obwodka: op.obwodka, napis: op.napis, kolorNapisu: op.kolorNapisu, wysNapisu: (o1 - o0) * 0.78,
+      ...(op.kolor2 ? { kolor2: op.kolor2 } : {}), ...(op.obwodkaNapisu ? { obwodkaNapisu: op.obwodkaNapisu } : {}), ...(op.krawedz ? { krawedz: true } : {}) });
   }
   if (w.zaloba) (w.kapitan ? prawy : lewy).push({ typ: "zaloba", t0: o0, t1: o1, th0: -PI, th1: PI, kolor: "#111111" });
   else if (w.opaskaWlasna) (w.kapitan ? prawy : lewy).push({ typ: "zaloba", t0: o0, t1: o1, th0: -PI, th1: PI, kolor: w.opaskaWlasna }); // P21: ta sama opaska na drugim ramieniu niż kapitańska
@@ -160,7 +190,7 @@ export function sprawdzPlan(p: PlanRekawow, w: WejscieRekawow, o: { R: number; m
       if (e.t1 > brzeg + 0.0005) bl.push({ strona, opis: `${e.typ} poniżej brzegu rękawa` });
       if (e.wysNapisu != null && e.wysNapisu * pxM < o.minPx) bl.push({ strona, opis: `${e.typ}: napis ${(e.wysNapisu * pxM).toFixed(1)} px < ${o.minPx} px` });
       if (e.typ === "sponsor" && e.kolorNapisu && kontrast(e.kolorNapisu, w.kolorRekawa) < 4.5) bl.push({ strona, opis: `sponsor: kontrast ${kontrast(e.kolorNapisu, w.kolorRekawa).toFixed(1)}:1` });
-      if (e.typ === "opaska") { if (strona !== "lewy") bl.push({ strona, opis: "opaska kapitana nie na lewym ramieniu" }); if (kontrast(e.kolor!, w.kolorRekawa) < 3) bl.push({ strona, opis: `opaska niewidoczna (${kontrast(e.kolor!, w.kolorRekawa).toFixed(2)}:1)` }); if (kontrast(e.kolorNapisu!, e.kolor!) < 3) bl.push({ strona, opis: "litera C nieczytelna" }); }
+      if (e.typ === "opaska") { if (strona !== "lewy") bl.push({ strona, opis: "opaska kapitana nie na lewym ramieniu" }); if (kontrast(e.kolor!, w.kolorRekawa) < 3 && !(e.krawedz && e.obwodka && kontrast(e.obwodka, w.kolorRekawa) >= 3)) bl.push({ strona, opis: `opaska niewidoczna (${kontrast(e.kolor!, w.kolorRekawa).toFixed(2)}:1)` }); if (kontrast(e.kolorNapisu!, e.obwodkaNapisu ?? e.kolor!) < 3) bl.push({ strona, opis: "litera C nieczytelna" }); }
     }
   }
   const nGl = p.prawy.filter((e) => e.typ === "naszywka").length;

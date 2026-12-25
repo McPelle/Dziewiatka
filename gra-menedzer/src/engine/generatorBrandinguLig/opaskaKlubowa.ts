@@ -9,6 +9,10 @@
 // (monogram i wzór — neutralne); UEFA Equipment Regulations 42.01h — w meczach UEFA tylko „C”, bez ozdób (znak wodny
 // wyłączony), w fazie ligowej opaska kampanii UEFA; Ekstraklasa — opaska ligowa (praktyka ligi). Czyste funkcje, bez UI.
 
+import { KOMPLETY_2026 } from "../generatorReprezentacji/stroje";
+import { STROJE_RYWALI } from "../../data/reprezentacje-zagraniczne/stroje";
+import { nazwaRz } from "../generatorSwiataReprezentacji/kraje";
+
 export interface ZnakWodnyOpaski {
   /** monogram drużyny (1–3 litery, wersaliki z polskimi znakami) */ monogram: string;
   /** wzór splotu 0–5: pasy ukośne, jodełka, romby, fale, kratka, promienie */ wzor: number;
@@ -38,11 +42,21 @@ export function monogramDruzyny(nazwa: string): string {
 }
 
 /** Opaska klubowa drużyny (zwykłe mecze: liga od 1. Ligi w dół, puchar, sparingi, juniorzy, rezerwy; reprezentacje spoza Polski). */
-export function projektOpaskiKlubowej(d: DruzynaOpaski, barwy: [string, string] | undefined): { kolor: string; napis: string; obwodka: string; znak: ZnakWodnyOpaski } {
+export function projektOpaskiKlubowej(d: DruzynaOpaski, barwy: [string, string] | undefined): { kolor: string; napis: string; obwodka: string; znak: ZnakWodnyOpaski;
+  /** G41 (wzór gracza 25.12): obie barwy drużyny — tło opaski (pasy); kolejność ustala dopiero rękaw (rekawy.opaskaNaRekaw) */ barwy: [string, string] } {
   const [b0, b1] = barwy ?? ["#ffd200", "#111111"];
   const bialy = (h: string) => h.toLowerCase() === "#ffffff" || jasnoscOpaski(h) > 0.97;
   const kolor = b1 && !bialy(b1) ? b1 : !bialy(b0) ? b0 : "#ffd200";
   const obwodka = kolor.toLowerCase() === b0.toLowerCase() ? b1 : b0;
   const h = h32(`opaska:${d.id}`);
-  return { kolor, napis: "C", obwodka, znak: { monogram: d.kraj ? d.kraj.toLocaleUpperCase("pl-PL").slice(0, 3) : monogramDruzyny(d.nazwa), wzor: h % 6, kolor: tonWTon(kolor, 0.1) } };
+  return { kolor, napis: "C", obwodka, barwy: [b0, b1 ?? b0], znak: { monogram: d.kraj ? d.kraj.toLocaleUpperCase("pl-PL").slice(0, 3) : monogramDruzyny(d.nazwa), wzor: h % 6, kolor: tonWTon(kolor, 0.1) } };
+}
+
+/** G41: barwy narodowe kadry (kod FIFA) — Polska: komplet domowy 2026 (biel + czerwień), inne: komplet domowy kadry A z danych
+ *  reprezentacji zagranicznych (koszulka + drugi kolor). Brak danych — undefined (zapas: kolory kompletu). */
+export function barwyNarodowe(kod: string): [string, string] | undefined {
+  if (/^(POL|polska)$/i.test(kod)) { const d = KOMPLETY_2026.find((x) => x.rola === "domowy" && !x.bramkarz) ?? KOMPLETY_2026[0]; return [d.baza, d.spodenki ?? d.dodatek]; }
+  const k = STROJE_RYWALI[nazwaRz(kod)]?.A?.[0]; if (!k) return undefined;
+  const b = k.kolor2 && k.kolor2.toLowerCase() !== k.koszulka.toLowerCase() ? k.kolor2 : k.spodenki && k.spodenki.toLowerCase() !== k.koszulka.toLowerCase() ? k.spodenki : k.getry ?? k.koszulka;
+  return [k.koszulka, b];
 }

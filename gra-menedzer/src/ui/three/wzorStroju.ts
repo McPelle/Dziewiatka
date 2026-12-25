@@ -5,6 +5,7 @@
 // sponsorzy (wersja jednokolorowa z logoSponsora — nadruk w kontrze do materiału), naszywka ligi, nazwisko i numer.
 // Shader rzutuje panel na tkaninę: nadruk dostaje fałdy, splot i światło materiału (wtopiony, nie naklejony).
 import type { ZnakWodnyOpaski } from "../../engine/generatorBrandinguLig/opaskaKlubowa";
+import { herbWodny, koloryTla, PAS_SRODKOWY, pierwszyPlan, wczytajZnakiOpaski, type UkladOpaski, type ZnakiOpaski } from "./opaskaZnaki"; // G41: ten sam rysunek co bryła 3D
 import { tekstKrojem } from "./krojNapisu"; // 2.1.10
 import type { KrojNapisu } from "../../engine/wygladDodatki";
 import { kolorRekawa } from "../../engine/generatorUbioru";
@@ -32,7 +33,9 @@ export interface EdycjaProjektu {
   herbJubileuszowy?: { od: number; do: number; kolor: string }; piersCharytatywna?: string; kolorNapisow?: string;
 }
 /** Opaski na rękawach: kapitana (lewy rękaw) i czarna żałobna (lewy; u kapitana — prawy). */
-export interface OpaskiProjektu { kapitan?: { kolor: string; napis: string; obwodka?: string; /** 2.1.18: znak wodny opaski klubowej */ znak?: ZnakWodnyOpaski }; zaloba?: boolean;
+export interface OpaskiProjektu { kapitan?: { kolor: string; napis: string; obwodka?: string; /** 2.1.18: znak wodny opaski klubowej */ znak?: ZnakWodnyOpaski;
+    /** G41 (sesja 7): herb (wodny/ostry) i znak rozgrywek obok „C” (obraz naszywki prawego rękawa) — three/opaskaZnaki.ts */ znaki?: ZnakiOpaski;
+    /** G41 (wzór gracza): tło w obu barwach drużyny / barwy zapasowe opaski jednokolorowej (rekawy.OpaskaWejscie) */ tlo?: [string, string]; zapas?: string[] }; zaloba?: boolean;
   /** P21: własna opaska zawodnika z kreatora (czarna albo w barwach klubu) — na ramieniu bez opaski kapitana */ wlasna?: "czarna" | "barwy" }
 /** 2.1.18: druga opaska na ramię jako bryła 3D — żałobna drużyny (czarna) ma pierwszeństwo przed własną z kreatora. */
 export function drugaOpaska3D(p: Pick<ProjektStroju, "wzor" | "baza" | "dodatek" | "wyglad" | "opaski">): { kolor: string } | null {
@@ -255,11 +258,13 @@ function pasRekawa(P: Panel, strona: 1 | -1, t0: number, t1: number, kolor: stri
   return { cx: ax + ux * (t0 + t1) / 2, cy: ay + uy * (t0 + t1) / 2, kat: Math.atan2(uy, ux) };
 }
 /** Opaska (kapitańska / żałobna) na rękawie: pas z obwódką i literą „C” na przodzie. */
-function opaskaNa(P: Panel, strona: 1 | -1, kolor: string, napisO: string, obw?: string) {
+function opaskaNa(P: Panel, strona: 1 | -1, kolor: string, napisO: string, obw?: string, kolor2?: string, napisK?: { kolor?: string; obwodka?: string }) {
   const t0 = 0.1, t1 = 0.126;
   if (obw) pasRekawa(P, strona, t0 - 0.004, t1 + 0.004, obw);
   const c = pasRekawa(P, strona, t0, t1, kolor);
-  if (napisO && !P.tyl) { const { g } = P; g.save(); g.translate(px(P, c.cx), py(P, c.cy)); g.rotate(-(c.kat + Math.PI / 2)); g.font = `900 ${m2p(P, 0.02)}px Arial Black, Arial, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = jasnosc(kolor) > 0.55 ? "#151515" : "#ffffff"; g.fillText(napisO, 0, 0); g.restore(); }
+  if (kolor2) pasRekawa(P, strona, t0 + (t1 - t0) * PAS_SRODKOWY[0], t0 + (t1 - t0) * PAS_SRODKOWY[1], kolor2); // G41: tło w obu barwach drużyny
+  if (napisO && !P.tyl) { const { g } = P; g.save(); g.translate(px(P, c.cx), py(P, c.cy)); g.rotate(-(c.kat + Math.PI / 2)); g.font = `900 ${m2p(P, 0.02)}px Arial Black, Arial, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; if (napisK?.obwodka) { g.strokeStyle = napisK.obwodka; g.lineJoin = "round"; g.lineWidth = m2p(P, 0.002); g.strokeText(napisO, 0, 0); }
+    g.fillStyle = napisK?.kolor ?? (jasnosc(kolor) > 0.55 ? "#151515" : "#ffffff"); g.fillText(napisO, 0, 0); g.restore(); }
 }
 /** Herb jubileuszowy: złoty wieniec (liście laurowe) wokół herbu i lata pod nim (UEFA 14.04: łącznie ≤100 cm²). */
 function wieniec(P: Panel, cx: number, cy: number, kolor: string, od: number, doR: number) {
@@ -290,7 +295,7 @@ export async function malujProjekt(p: ProjektStroju, R = 1024, plotno?: HTMLCanv
   // opaski: kapitańska na lewym rękawie (+x), żałobna na lewym (u kapitana — na prawym)
   const opR = p.opaski?.kapitan ? planRekawow(wejscieRekawow(p)).lewy.find((e) => e.typ === "opaska") : undefined; // kolor zawsze kontrastowy do rękawa
   if (rzutRekawow) for (const P of [przod, tyl]) {
-    if (p.opaski?.kapitan) opaskaNa(P, 1, opR?.kolor ?? p.opaski.kapitan.kolor, p.opaski.kapitan.napis, opR?.obwodka ?? p.opaski.kapitan.obwodka);
+    if (p.opaski?.kapitan) opaskaNa(P, 1, opR?.kolor ?? p.opaski.kapitan.kolor, p.opaski.kapitan.napis, opR?.kolor2 && !opR.krawedz ? undefined : opR?.obwodka ?? p.opaski.kapitan.obwodka, opR?.kolor2, opR?.kolor2 ? { kolor: opR.kolorNapisu, obwodka: opR.obwodkaNapisu } : undefined);
     if (p.opaski?.zaloba) opaskaNa(P, p.opaski.kapitan ? -1 : 1, "#111111", "");
     else if (p.opaski?.wlasna) opaskaNa(P, p.opaski.kapitan ? -1 : 1, kolorOpaskiWlasnej(p)!, ""); // P21
   }
@@ -379,7 +384,7 @@ export async function malujRekawy(p: ProjektStroju, R = 512, plotno?: HTMLCanvas
     const X = (th: number) => ox + (0.5 + f * th / (2 * Math.PI)) * R, Y = (t: number) => t * ky;
     g.save(); g.beginPath(); g.rect(ox, 0, R, R); g.clip();
     tloRekawa(g, p, ox, R, ky, strona);
-    for (const e of L) if (!(o.opaska3d && e.typ === "opaska") && !(o.opaskiDrugie3d && e.typ === "zaloba")) await malujElement(g, e, { X, Y, kx, ky, ox, R, f, nasz, kolorRekawa: kolorRekawaProjektu(p) });
+    for (const e of L) if (!(o.opaska3d && e.typ === "opaska") && !(o.opaskiDrugie3d && e.typ === "zaloba")) await malujElement(g, e, { X, Y, kx, ky, ox, R, f, nasz, kolorRekawa: kolorRekawaProjektu(p), znakiOpaski: p.opaski?.kapitan?.znaki });
     g.restore();
   }
   return c;
@@ -400,7 +405,7 @@ function tloRekawa(g: CanvasRenderingContext2D, p: ProjektStroju, ox: number, R:
   g.restore();
   if (mankiet) { g.fillStyle = mankiet; g.fillRect(ox, brzeg - 0.012 * ky, R, 0.012 * ky); }
 }
-async function malujElement(g: CanvasRenderingContext2D, e: ElementRekawa, k: { X: (th: number) => number; Y: (t: number) => number; kx: number; ky: number; ox: number; R: number; f: number; nasz: Map<string, NaszywkaProjektu>; kolorRekawa: string }) {
+async function malujElement(g: CanvasRenderingContext2D, e: ElementRekawa, k: { X: (th: number) => number; Y: (t: number) => number; kx: number; ky: number; ox: number; R: number; f: number; nasz: Map<string, NaszywkaProjektu>; kolorRekawa: string; /** G41: herb i znak rozgrywek opaski */ znakiOpaski?: ZnakiOpaski }) {
   const y0 = k.Y(e.t0), y1 = k.Y(e.t1), cy = (y0 + y1) / 2, hPx = y1 - y0;
   const xa = k.X(e.th0), xb = k.X(e.th1), x0 = Math.min(xa, xb), wPx = Math.abs(xb - xa), cx = x0 + wPx / 2;
   const tekst = (t: string, x: number, y: number, wysM: number, kol: string, maxSzerPx?: number) => {
@@ -412,6 +417,18 @@ async function malujElement(g: CanvasRenderingContext2D, e: ElementRekawa, k: { 
   switch (e.typ) {
     case "mankiet": case "zaloba": g.fillStyle = e.kolor!; g.fillRect(k.ox, y0, k.R, hPx); break;
     case "opaska": {
+      if (e.kolor2 || k.znakiOpaski) { // G41 (wzór gracza): płaski nadruk jak bryła 3D — tło w obu barwach, herb w tle, „C” + znak rozgrywek
+        g.fillStyle = e.kolor!; g.fillRect(k.ox, y0, k.R, hPx);
+        if (e.kolor2) { g.fillStyle = e.kolor2; g.fillRect(k.ox, y0 + hPx * PAS_SRODKOWY[0], k.R, hPx * (PAS_SRODKOWY[1] - PAS_SRODKOWY[0])); }
+        if (e.krawedz && e.obwodka) { const b = Math.max(1, hPx * 0.06); g.fillStyle = e.obwodka; g.fillRect(k.ox, y0, k.R, b); g.fillRect(k.ox, y1 - b, k.R, b); }
+        const U: UkladOpaski = { W: k.R, H: hPx, xC: k.X(REKAW.TH_NASZYWKI) - k.ox, sx: k.kx / k.ky, lustro: 1, pion: 1, font: hPx * 0.83, wolne: () => true, maxPlan: k.kx * 0.07 };
+        const ob = k.znakiOpaski ? await wczytajZnakiOpaski(k.znakiOpaski, e.kolor!) : {};
+        g.save(); g.beginPath(); g.rect(k.ox, y0, k.R, hPx); g.clip(); g.translate(k.ox, y0);
+        const wodny = k.znakiOpaski?.herb?.tryb === "wodny" && !!ob.herb;
+        if (wodny) herbWodny(g, U, ob.herb!, { kolor: e.kolor!, kolor2: e.kolor2 }, false);
+        pierwszyPlan(g, U, { napis: e.napis ?? "C", kolorNapisu: e.kolorNapisu ?? "#ffffff", kolor: e.kolor!, kolor2: e.kolor2, obwodkaNapisu: e.obwodkaNapisu, tla: koloryTla({ kolor: e.kolor!, kolor2: e.kolor2 }, wodny) }, k.znakiOpaski ?? {}, ob);
+        g.restore(); break;
+      }
       g.fillStyle = e.obwodka ?? e.kolor!; g.fillRect(k.ox, y0, k.R, hPx);
       const b = Math.max(1, hPx * 0.12); g.fillStyle = e.kolor!; g.fillRect(k.ox, y0 + b, k.R, hPx - 2 * b);
       // „C” z przodu-boku i z boku (widoczne z każdej kamery), napis w kontrze
