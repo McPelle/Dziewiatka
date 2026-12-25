@@ -87,6 +87,14 @@ export function StatystykiZawodnika({ s, z }: { s: StanGry; z: Zawodnik }) {
                 <MalyKafel e="Asysty / 90'" v={liczbaPL(w.asystyNa90 ?? 0, 2)} />
                 <MalyKafel e="G + A / 90'" v={liczbaPL(w.kanadyjkaNa90 ?? 0, 2)} />
                 <MalyKafel e="Kartki / 90'" v={liczbaPL(w.kartkiNa90 ?? 0, 2)} />
+                {w.xgNa90 != null ? <>{/* P49 (sesja 2): liczby z modelu meczu na żywo na 90 minut (statystykiLigowe/odczyt.modelNa90) */}
+                  <MalyKafel e="xG / 90'" v={liczbaPL(w.xgNa90, 2)} />
+                  <MalyKafel e="Strzały / 90'" v={liczbaPL(w.strzalyNa90 ?? 0, 2)} pod={`celne ${liczbaPL(w.celneNa90 ?? 0, 2)}`} />
+                  <MalyKafel e="Kl. podania / 90'" v={liczbaPL(w.kluczoweNa90 ?? 0, 2)} />
+                  <MalyKafel e="Podania / 90'" v={liczbaPL(w.podaniaNa90 ?? 0, 1)} pod={`celne ${liczbaPL(w.podaniaCelneNa90 ?? 0, 1)}`} />
+                  <MalyKafel e="Przechwyty / 90'" v={liczbaPL(w.przechwytyNa90 ?? 0, 2)} />
+                  <MalyKafel e="Poj. wygrane / 90'" v={liczbaPL(w.pojedynkiWNa90 ?? 0, 2)} />
+                </> : null}
               </SiatkaKafli>
             </View>
           ) : null}

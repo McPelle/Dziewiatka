@@ -220,6 +220,13 @@ function znakiWierzchu(rig: Rig, w: Wierzch, herb?: string) {
   if (plan.logo) znak(uriLogo(plan.logo, { uklad: "znak", mono: jasna ? "#111111" : "#ffffff", sprzet: true }), ZNAKI_WIERZCHU.logo);
   if (plan.herb) znak(plan.herb, ZNAKI_WIERZCHU.herb);
 }
+/** 2.1.26 [stroje] (G10): znak producenta strojów klubu (i herb) na piersi odzieży klubowej osoby spoza drużyny — komplet
+ *  treningowy podającego piłki, strój akademii dziecka z eskorty — ta sama naszywka co na bluzie i kurtce rezerwowego (znakiWierzchu). */
+export function znakiOdziezyKlubu(rig: Rig | undefined, o: { marka?: string; kolor: string }, herb?: string) {
+  if (!rig || !o.marka) return;
+  usunZnakiWierzchu(rig);
+  znakiWierzchu(rig, { rodzaj: "bluza", kolor: o.kolor, dodatek: o.kolor, herb: !!herb, dlugi: false, rekaw: "dlugi", marka: o.marka }, herb);
+}
 /** Zdejmuje wierzch (wejście na boisko: rezerwowy zdejmuje kurtkę albo znacznik). */
 export function zdejmijWierzch(rig: Rig | undefined) {
   if (rig) usunZnakiWierzchu(rig);

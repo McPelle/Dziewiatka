@@ -4,6 +4,7 @@
 import { naszywkaMeczu, type Emblemat, type MeczOpis, type Naszywka, type NaszywkiMeczu, type OpcjeNaszywek } from "../engine/generatorNaszywek";
 import { reklamyStroju, type ReklamyStroju } from "../engine/generatorReklamStroju";
 import { zasadyReklam } from "../engine/generatorReklamStroju/zasady";
+import { barwyKlubu } from "../data/barwy";
 import type { StanGry } from "../engine/types";
 import { zrodloLogoLigi, zrodloZasobuLigi } from "./LogoLigi";
 import { uriLogo } from "./logoSponsora";
@@ -152,7 +153,9 @@ export function strojMeczu(s: StanUI, mecz: MeczOpis, klubId: string, o: OpcjeSt
   const naszywki = naszywkaMeczu(s, mecz, klubId, o);
   const r = naszywki.rozgrywki;
   const edycja = o.bezEdycji ? null : edycjaMeczu(s as never, r, klubId, { derby: o.derby, data: o.data, u_siebie: o.uSiebie, barwy: o.kit ? [o.kit.baza, o.kit.dodatek] : undefined, wzor: o.kit?.wzor });
-  const kapitan = opaskaKapitana(r, { data: o.data, barwy: o.kit ? [o.kit.baza, o.kit.dodatek] : undefined, druzyna: s.kluby[klubId] ? { id: klubId, nazwa: s.kluby[klubId].nazwa } : undefined }); // 2.1.18: opaska klubowa ze znakiem wodnym
+  // 2.1.26 [stroje] (G8): bez kompletu z doboru (nowa scena meczu, zdjęcia) opaska w barwach klubu z danych gry — dotąd zapasowa żółto-czarna
+  const barwyOpaski = o.kit ? [o.kit.baza, o.kit.dodatek] as [string, string] : s.kluby[klubId] ? ((s.kluby[klubId] as { barwyWlasne?: [string, string] }).barwyWlasne ?? barwyKlubu(s.kluby[klubId].nazwa)) : undefined;
+  const kapitan = opaskaKapitana(r, { data: o.data, barwy: barwyOpaski, druzyna: s.kluby[klubId] ? { id: klubId, nazwa: s.kluby[klubId].nazwa } : undefined }); // 2.1.18: opaska klubowa ze znakiem wodnym
   const zaloba = opaskaZalobna(o.zaloba);
   const k = s.kluby[klubId], lg = s.ligi.find((l) => l.kluby.includes(klubId));
   const nadruki = nadrukiDruzyny(klubId, s.sezon, k?.poziom ?? r.poziom, lg?.nazwa ?? r.nazwaLigi);
