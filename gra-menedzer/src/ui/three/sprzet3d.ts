@@ -264,7 +264,7 @@ export function nalozSprzetOsoby(rig: Rig | undefined, o: OsobaSprzetu3d): { wpu
   // 2.1.11: do kolana — kolor getra na skórze tuż pod rzepkę (nad siatką getra 0,506 m); nad kolano — także rękaw getra (geometria, WebGPU)
   const boso = !!rig.korzen.userData.boso; // 2.1.20: plaża (Przepis 4 BSWW) — bez getrów i ochraniaczy
   const pasG = boso ? null : pasGetraNaSkorze(rig, g.wariant, g.gora); // G135 cz. 3: jedno źródło z ubiorem (4K „do kolana” — bez malowania)
-  if (pasG) rig.korzen.traverse((x) => { const sm = x as THREE.Mesh; if (sm.isMesh && sm.userData.czesc === "Skora") { const U = bieliznaWSkorze(sm.material as THREE.Material); U.uGetK.value.set(o.getry); U.uGetOd.value = pasG[0]; U.uGetDo.value = pasG[1]; } });
+  if (pasG) rig.korzen.traverse((x) => { const sm = x as THREE.Mesh; if (sm.isMesh && sm.userData.czesc === "Skora") { const U = bieliznaWSkorze(sm.material as THREE.Material); U.uGetK.value.set(o.getry); U.uGetOd.value = pasG.od; U.uGetDo.value = pasG.do; U.uGetUkryj.value = pasG.ukryj ? 1 : 0; } });
   if (!boso && g.wariant === "nadKolano") getryNadKolanem(rig, o.getry, g.gora, lekka);
   // tatuaż w miejscu z kreatora (ramię / łydka / szyja) — naklejka na siatce; łydka tylko przy zrolowanym getrze (odsłonięta skóra)
   if (c.tatuazMiejsce) tatuazNaklejka(rig, c.tatuazMiejsce, teksturaNaklejki(c.tatuazMotyw, o.dna, c.tatuazWielkosc, c.tatuazMiejsce !== "szyja"), c.tatuazWielkosc, lekka, g.wariant === "zrolowane" ? g.gora : null);

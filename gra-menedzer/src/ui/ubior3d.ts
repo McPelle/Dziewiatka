@@ -344,7 +344,7 @@ function getryKompletu(rig: Rig, ub: Ubior) {
   rig.korzen.traverse((o) => {
     const sm = o as THREE.Mesh; if (!sm.isMesh) return;
     const cz = sm.userData.czesc as string | undefined;
-    if (cz === "Skora") { const U = lajkryWSkorze(sm.material as THREE.Material); const pas = pasGetraNaSkorze(rig, n.getry.wariant, n.getry.gora); if (pas) { U.uGetK.value.copy(kolor); U.uGetOd.value = pas[0]; U.uGetDo.value = pas[1]; } /* 2.1.11: do kolana (tuż pod rzepką) i nad kolano — nad siatką getra */ else { U.uGetOd.value = 9; U.uGetDo.value = 9; } }
+    if (cz === "Skora") { const U = lajkryWSkorze(sm.material as THREE.Material); const pas = pasGetraNaSkorze(rig, n.getry.wariant, n.getry.gora); U.uGetUkryj.value = pas?.ukryj ? 1 : 0; if (pas) { U.uGetK.value.copy(kolor); U.uGetOd.value = pas.od; U.uGetDo.value = pas.do; } /* 2.1.11: do kolana (tuż pod rzepką) i nad kolano — nad siatką getra */ else { U.uGetOd.value = 9; U.uGetDo.value = 9; } }
     if (cz !== "Getry") return;
     const U = getryWMaterial(sm.material as THREE.Material);
     const prog = (rig as { styl?: { getry?: number } }).styl?.getry ?? 9; // próg getra opuszczonego w modelu (DNA) — ten sam co w pilkarzModel
@@ -385,7 +385,7 @@ function zalozOpaski(sm: THREE.SkinnedMesh, U: UniformyGetrow, n: NonNullable<Ub
   if (!sm.isSkinnedMesh || !sm.skeleton) return;
   const zrodlo = (sm.geometry.userData.zageszczona as THREE.BufferGeometry | undefined) ?? sm.geometry;
   if (!zrodlo.getAttribute("skinIndex")) return;
-  sm.geometry = zageszczonyGetr(zrodlo, lekka ? 4 : 5);
+  sm.geometry = zageszczonyGetr(zrodlo, zrodlo.userData.zeSkory ? 2 : lekka ? 4 : 5); // G135 cz. 5: getr z powierzchni nogi jest już gęsty (skóra LOD 0)
   const pasy: PasOpaski[] = [];
   const dodaj = (o: NonNullable<typeof n.opaski.kolano>, y: number, i: 0 | 1) => pasy.push({ y0: y, y1: y + o.szerCm / 100, rodzaj: o.rodzaj === "opaska" ? 1 : 2, zw: o.zwoje, i });
   if (n.opaski.kolano && poz.kolano != null) dodaj(n.opaski.kolano, poz.kolano, 0);
