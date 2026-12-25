@@ -42,6 +42,8 @@ const FORMACJE_STYLU: Record<StylTrenera, [string, number][]> = {
   pressing: [["4-3-3", 2.5], ["4-2-3-1", 2], ["3-4-3", 1], ["4-4-2 diament", 1], ["3-5-2", 1], ["3-4-1-2", 0.6], ["4-2-2-2", 1]],
   bezposredni: [["4-4-2", 2.5], ["3-5-2", 2], ["4-4-2 diament", 1], ["3-4-1-2", 0.8], ["4-3-2-1", 0.6], ["4-3-1-2", 0.8]],
 };
+/** Repertuar ustawień stylu (P33: plan trenera AI na wynik wybiera z niego ustawienie na pogoń). */
+export const formacjeStylu = (st: StylTrenera): string[] => (FORMACJE_STYLU[st] ?? []).map(([f]) => f);
 const KRYZYS: [string, number][] = [["5-3-2", 2], ["4-5-1", 2], ["5-4-1", 1.5], ["4-1-4-1", 1.5], ["4-4-1-1", 1]];
 
 function wazony(r: () => number, t: [string, number][]): string {

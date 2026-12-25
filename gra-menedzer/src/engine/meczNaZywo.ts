@@ -46,6 +46,7 @@ import { nastawienieKlubuAI } from "./karuzelaTrenerska/formacja"; // punkt 43: 
 import { szczebelRegionalny, zpnSciezki } from "./zpn";
 import { liczySieJakoMlodziezowiec, wymogMlodziezowca } from "./swiat";
 import { detale, IDX, type KluczUm } from "./umiejetnosci";
+import { mnoznikPlanuAI, planyNaWynikAI, zastosujPlanyAI, type PlanyWynikuAI } from "./taktykaZespolu/planWynikuAI"; // P33
 import { kartkiLive, kolejkaSerii, kontrTaktykaLive, krotkiRoznyLive, mnoznikiLive, poStracieLive, sfgLive, zmeczenieLive } from "./taktykaZespolu/hakiMeczu"; // sesja 6: P31/P32/P37/P42
 import { efektTaktyki, planNaWynik, starcieKsztaltow } from "./taktyka";
 import { losujUraz, ryzykoNawrotu } from "./urazy";
@@ -71,7 +72,7 @@ import { rytualyPrzedMeczem, tekstRytualuTunel } from "./tozsamosc/przedmecz"; /
 import { bezProbyGry, bramkarz8s, kartkaPoKorzysci, kartkaPrzyKarnym, tekstKartkiPoKorzysci, odliczanie5s, opiekaPoFaulu, powodCzerwonej, powodZoltej, POWOD_KOSZULKA, tekst8s, tekstOdliczania, tekstOpieki, zdjecieKoszulki } from "./przepisyIfab/sytuacje"; // P13–P14, P8 (wspólne z mecz.ts)
 import { kluczMinuty, przebiegKarnego, rozneZdarzenia, rzutSedziowskiPoUrazie, tekstRzutuPoUrazie, tekstyKarnego, tekstZdarzenia, zdarzeniaMinuty, type WynikKopniecia } from "./przepisyIfab"; // P1–P4: Przepisy 8, 12–16 (wspólne z mecz.ts)
 import {
-  aktorzyZDruzyny, budujAkcje, charakterTrenera, czasBronic, czasGonic, formy, golNieuznany, golUznanySporny, karnyPodyktowany, komentarzBledu, Los,
+  aktorzyZDruzyny, budujAkcje, charakterTrenera, formy, golNieuznany, golUznanySporny, karnyPodyktowany, komentarzBledu, Los,
   minutyZmian, odpowiedzNaTaktyke, opisBleduBramkarza, przedstawTrenera, stylAkcjiTrenera, sytuacjaSporna, szansaBleduBramkarza, tekstGolaZRoznego,
   tekstGolaZWolnego, tekstKarnegoGol, tekstKarnegoObrona, tekstKarnegoPudlo, tekstObronyRoznego, tekstTrenera, tekstWolnegoMur, tekstWolnegoObrona,
   wariantKarnego, wariantRoznego, wariantWolnego, ziarnoMeczu, kodAkcjiNaZywo, type Finisz,
@@ -132,7 +133,7 @@ export function zasadySparingu(s: StanGry): ZasadyZmian {
   return { limit: ZMIANY_SPARINGU, okna: null, powrotne: false, lawka: l.lawka, opis: `Sparing: do ${ZMIANY_SPARINGU} zmian (więcej tylko po porozumieniu drużyn zgłoszonym sędziemu przed meczem) — przepisy gry IFAB` };
 }
 
-export interface ZespolLive { /** P114: plan zmian trenera AI (silnikSymulacja/planZmian) */ planZmian?: number; klubId: string; naBoisku: string[]; lawka: string[]; start: string[]; zagrali: string[]; formacja: string; nastawienie: Nastawienie; zmiany: number; oknaZmian: number[]; czerwoni: string[]; zolte: string[]; /** kto nosi opaskę (engine/kapitanowie) */ opaska?: string }
+export interface ZespolLive { /** P114: plan zmian trenera AI (silnikSymulacja/planZmian) */ planZmian?: number; /** P33: plany trenera AI na wynik (taktykaZespolu/planWynikuAI; pole opcjonalne zapisu) */ planyAI?: PlanyWynikuAI; klubId: string; naBoisku: string[]; lawka: string[]; start: string[]; zagrali: string[]; formacja: string; nastawienie: Nastawienie; zmiany: number; oknaZmian: number[]; czerwoni: string[]; zolte: string[]; /** kto nosi opaskę (engine/kapitanowie) */ opaska?: string }
 export type TypKom = "gol" | "akcja" | "kartka" | "zmiana" | "uraz" | "info" | "taktyka" | "var" | "karny" | "stały" | "kibice";
 export interface Komentarz { min: string; tekst: string; typ: TypKom; strona?: "dom" | "gosc"; /** linia „🔁”: rodzaj budowy akcji (generatorAkcji, Budowa) — czyta transmisja */ akcja?: string }
 export interface ScenGol { pol?: 1 | 2 | 3 | 4; dol?: number; min: number; klubId: string; strzelec: string; asysta?: string; typ: "gol" | "karny" | "samoboj"; /** kod akcji (generatorAkcji/tla.ts) */ akcja?: string }
@@ -421,8 +422,9 @@ export function tempoGoli(s: StanGry, m: MeczLive): [number, number] {
     const sr = (z: ZespolLive, k: KluczUm, f?: (p: Zawodnik) => boolean) => { const l = z.naBoisku.map((id) => s.zawodnicy[id]).filter((p) => p && (!f || f(p))); return l.length ? l.reduce((x, p) => x + u(p, k) - p.umiej, 0) / l.length : 0; };
     return Math.max(0.88, Math.min(1.15, 1 + (sr(a, "wytrz") - sr(b, "wytrz")) / 300 - sr(b, "konc", (p) => p.poz !== "NAP") / 220));
   } : () => 1;
-  let lamD = czD * xg(sd.atak, sg.obrona) * ktx.mn[0] * m.atut * atutSzczebla(pozModelu, m.atut === 1) * nd.swoje * ng.rywala * t * eD.atak * eG.przeciek * kD.atak * kG.przeciek * late(m.dom, m.gosc);
-  let lamG = czG * xg(sg.atak, sd.obrona) * ktx.mn[1] * 0.92 * ng.swoje * nd.rywala * t * eG.atak * eD.przeciek * kG.atak * kD.przeciek * late(m.gosc, m.dom);
+  const pD = mnoznikPlanuAI(m.dom), pG = mnoznikPlanuAI(m.gosc); // P33: pressing i instrukcje planu trenera AI na wynik
+  let lamD = czD * xg(sd.atak, sg.obrona) * ktx.mn[0] * m.atut * atutSzczebla(pozModelu, m.atut === 1) * nd.swoje * ng.rywala * t * eD.atak * eG.przeciek * kD.atak * kG.przeciek * late(m.dom, m.gosc) * pD.atak * pG.przeciek;
+  let lamG = czG * xg(sg.atak, sd.obrona) * ktx.mn[1] * 0.92 * ng.swoje * nd.rywala * t * eG.atak * eD.przeciek * kG.atak * kD.przeciek * late(m.gosc, m.dom) * pG.atak * pD.przeciek;
   // okrzyk z ławki i mowa w szatni działają na Twoją drużynę
   const o = okrz(m);
   const [mojeL, ichL] = o === "naprzod" ? [1.12, 1.06] : o === "spokojnie" ? [0.95, 0.95] : o === "skrzydla" ? [1.04, 1] : o === "pressing" ? [1.05, 0.96] : o === "czas" ? [0.82, 0.88] : [1, 1];
@@ -517,6 +519,7 @@ function krokMinutyWew(s: StanGry, m: MeczLive): boolean {
   // zaległe zmiany AI po kontuzji (zawodnik opatrzony na murawie, zmiana minutę później)
   if (m.zmianyAIPo?.length) { const teraz = m.zmianyAIPo.filter((x) => x.min <= m.min); m.zmianyAIPo = m.zmianyAIPo.filter((x) => x.min > m.min); for (const x of teraz) { const z = x.sd === "dom" ? m.dom : m.gosc; if (z.naBoisku.includes(x.id)) zmienAI(s, m, z, x.id, "kontuzja"); } }
   planyLive(s, m, minTxt);
+  planyAILive(s, m, minTxt, G); // P33: plan trenera AI na wynik — nastawienie, ustawienie, pressing, instrukcje (jak w symulacji)
   hakiAsystenta.zmianyLive?.(s, m); // generatorTaktyki: AUTO przeprowadza zaplanowane zmiany (zmianaGracza — te same przepisy)
   { const wyk = (zz: ZespolLive, a: string, b: string, pw: string) => wykonajZmiane(s, m, zz, a, b, pw); zdarzeniaMinutyL2R(s, m, minZap, minTxt, wyk); wymuszZejscieL2R(s, m, wyk); } // lista 2 #38/#42: rezerwowi w strefie rozgrzewki, urazy głowy
   if (m.chlodzenie?.includes(m.min) && m.polowa <= 2) {
@@ -952,8 +955,7 @@ function krokMinutyWew(s: StanGry, m: MeczLive): boolean {
     if (m.polowa === 2) {
       // trener AI z charakterem: kiedy goni wynik, kiedy się cofa, kiedy zmienia (generatorAkcji/trenerAI)
       const ch = charakterTrenera(s, ai.klubId);
-      if (!autoGracza && czasGonic(ch, m.min) && roznicaAI < 0 && ai.nastawienie !== "ofensywne") { ai.nastawienie = "ofensywne"; m.komentarz.unshift({ min: minTxt, typ: "taktyka", tekst: tekstTrenera(s, ch, "goni", G) }); }
-      if (!autoGracza && czasBronic(ch, m.min) && roznicaAI > 0 && ai.nastawienie !== "obronne") { ai.nastawienie = "obronne"; m.komentarz.unshift({ min: minTxt, typ: "taktyka", tekst: tekstTrenera(s, ch, "broni", G) }); }
+      // P33: „goni wynik / broni wyniku” — plan trenera AI na wynik (planyAILive na początku minuty, ten sam co w symulacji)
       if (poPlanie && m.min === 46 && szansa(Math.min(0.75, (roznicaAI < 0 ? 0.4 : 0.15) * ch.przerwaMn))) { // zmiana w przerwie (wchodzi na 2. połowę)
         const zm = ai.naBoisku.map((x) => s.zawodnicy[x]).filter((z) => z && z.poz !== "BR").sort((a, b) => (m.oceny[a.id] ?? 6) - (m.oceny[b.id] ?? 6))[0];
         if (zm) { if (!autoGracza && G.szansa(0.5)) m.komentarz.unshift({ min: minTxt, typ: "taktyka", tekst: tekstTrenera(s, ch, "przerwa", G) }); zmienAI(s, m, ai, zm.id, "taktyczna"); } // AUTO gracza: bez tekstu „trenera rywala”
@@ -1071,6 +1073,22 @@ function planyLive(s: StanGry, m: MeczLive, minTxt: string) {
   if (p.formacja && FORMACJE[p.formacja] && p.formacja !== ja.formacja && ja.naBoisku.length >= 10) { ja.formacja = p.formacja; zm.push(`ustawienie ${p.formacja}`); }
   if (p.graNaCzas && roz > 0) zm.push("gra na czas");
   if (zm.length) m.komentarz.unshift({ min: minTxt, typ: "taktyka", tekst: `📋 Plan „${roz > 0 ? "prowadzimy" : "przegrywamy"}” wchodzi w życie — ${zm.join(", ")}.` });
+}
+
+/** P33: plany trenerów AI na wynik (taktykaZespolu/planWynikuAI) — ta sama funkcja co w meczu symulowanym; plan liczony
+ *  raz na mecz z wyjściowych składów (w 1. minucie), wchodzi i schodzi ze zmianą wyniku. */
+function planyAILive(s: StanGry, m: MeczLive, minTxt: string, G: ReturnType<typeof losAkcji>) {
+  for (const z of [m.dom, m.gosc]) {
+    if (prowadziGracz(s, z.klubId)) continue; // drużyna gracza: jego plany na wynik (planyLive) — także z AUTO
+    const r = z === m.dom ? m.gosc : m.dom;
+    z.planyAI ??= planyNaWynikAI(s, z.klubId, r.klubId, z.start, r.start, z.formacja, r.formacja);
+    if (m.polowa < 2) continue;
+    const w = zastosujPlanyAI(z, z === m.dom ? m.gd - m.gg : m.gg - m.gd, m.min);
+    if (!w.wszedl) continue;
+    const ch = charakterTrenera(s, z.klubId);
+    if (w.zmiany.some((x) => x.startsWith("nastawienie"))) m.komentarz.unshift({ min: minTxt, typ: "taktyka", tekst: tekstTrenera(s, ch, w.wszedl === "przeg" ? "goni" : "broni", G) });
+    if (!m.tlo) m.komentarz.unshift({ min: minTxt, typ: "taktyka", tekst: `📋 ${s.kluby[z.klubId]?.nazwa ?? "Rywal"}: plan „${w.wszedl === "przeg" ? "gonimy wynik" : "bronimy wyniku"}” — ${w.zmiany.join(", ")}.` });
+  }
 }
 
 /** Minuta po polsku, z doliczonym czasem (45+2', 90+4') i dogrywką (105', 120'). */

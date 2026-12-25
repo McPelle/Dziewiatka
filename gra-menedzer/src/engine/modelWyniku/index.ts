@@ -172,11 +172,12 @@ export const stanGry = (roz: number, minuta: number, ai: boolean, aiRywala: bool
 /** Przebieg goli minuta po minucie (szybki model): Poisson z gęstością tempa w minucie i stanem gry.
  *  `gestosc(min)` — względne tempo w minucie (średnio 1); lam* — oczekiwane gole w CAŁYM meczu przy bieżących mnożnikach. */
 export function przebiegGoli(lamD: number, lamG: number, od: number, doMin: number, gd0: number, gg0: number,
-  o: { aiD: boolean; aiG: boolean; gestosc: (min: number) => number; maks?: number }): { gd: number; gg: number; minD: number[]; minG: number[] } {
+  o: { aiD: boolean; aiG: boolean; gestosc: (min: number) => number; maks?: number; /** P33: plany trenerów AI na wynik (taktykaZespolu/planWynikuAI) — mnożniki [dom, gość] w minucie */ plany?: (t: number, gd: number, gg: number) => [number, number] }): { gd: number; gg: number; minD: number[]; minG: number[] } {
   let gd = gd0, gg = gg0; const minD: number[] = [], minG: number[] = [], maks = o.maks ?? 12;
   for (let t = od; t <= doMin; t++) {
     const g = o.gestosc(t) / 90;
-    const pD = lamD * g * stanGry(gd - gg, t, o.aiD, o.aiG), pG = lamG * g * stanGry(gg - gd, t, o.aiG, o.aiD);
+    const [mpD, mpG] = o.plany ? o.plany(t, gd, gg) : [1, 1];
+    const pD = lamD * g * mpD * stanGry(gd - gg, t, o.aiD, o.aiG), pG = lamG * g * mpG * stanGry(gg - gd, t, o.aiG, o.aiD);
     if (gd < maks && rnd() < 1 - Math.exp(-pD)) { gd++; minD.push(t); }
     if (gg < maks && rnd() < 1 - Math.exp(-pG)) { gg++; minG.push(t); }
   }
