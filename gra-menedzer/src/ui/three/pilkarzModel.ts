@@ -747,7 +747,7 @@ export function ustawLod(g: THREE.Object3D, n: 0 | 1 | 2): void {
     const l = m.userData.lod as number | undefined;
     if (l === 1 || l === 2) { m.visible = l === n; return; }
     if (m.userData.wszystkieLod) return; // sesja 5 (25.12): czapka zimowa — ta sama bryła na każdym planie (kilka tys. trójkątów; w kadrze TV nie znika)
-    if (n === 1 && m.userData.czesc === "WlosyKarty") { if (m.userData.widocznyL0 !== undefined) { m.visible = m.userData.widocznyL0 as boolean; delete m.userData.widocznyL0; } return; } // długie włosy: karty także na planie średnim (sylwetka fryzury)
+    if ((n === 1 || (n === 2 && m.userData.dalekoTez)) && m.userData.czesc === "WlosyKarty") { if (m.userData.widocznyL0 !== undefined) { m.visible = m.userData.widocznyL0 as boolean; delete m.userData.widocznyL0; } return; } // długie włosy: karty także na planie średnim (sylwetka fryzury); 2.1.27 — długie i dredy też na planie ogólnym (dalekoTez, twarzModelu)
     if (m.userData.czesc === undefined && !(m as THREE.SkinnedMesh).isSkinnedMesh && m.parent === g) return; // cień pod postacią, rekwizyty sceny — bez zmian
     if (n === 0) { if (m.userData.widocznyL0 !== undefined) { m.visible = m.userData.widocznyL0 as boolean; delete m.userData.widocznyL0; } }
     else if (m.userData.widocznyL0 === undefined) { m.userData.widocznyL0 = m.visible; m.visible = false; }

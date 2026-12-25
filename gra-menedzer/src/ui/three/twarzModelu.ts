@@ -519,6 +519,9 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
   let kosz4k: THREE.Mesh | undefined; if (skoraM?.geometry.userData.postac4k) root.traverse((o) => { const m = o as THREE.Mesh; if (!kosz4k && m.isMesh && czesc(m) === "Koszulka") kosz4k = m; });
   const g4k = skoraM?.geometry.userData.postac4k ? glowaKart4k(skoraM, czapka, kosz4k, p.opaska > 0 ? wagiTozsamosci(skoraM, baza) : undefined) : null; // 2.1.20: karty na czaszce postaci 4K; agent F: pod opaską — czaszka po morfach tożsamości (ta sama co pas opaski, wyglad3d2110.opaskaDopasowana)
   const kartyW = !foto ? siatkaWlosowModelu(p, kolorWlosow3D(p), g4k) : null;
+  // 2.1.27 (tożsamość, koordynator: ta sama osoba nie może być z daleka łysa): długie włosy i dredy — karty także na planie ogólnym
+  // (LOD 2, pilkarzModel.ustawLod); krótkie fryzury z daleka malowane na bryle planu (kolorujLod) jak dotąd. Ta sama, współdzielona geometria kart.
+  if (kartyW && p.dlugosc >= DLUGIE_WLOSY_DALEKO) kartyW.userData.dalekoTez = true;
   kolorujLod(root, p, kolorWlosow3D(p), skoraPlaska, lysy); // 2.1.20: poziomy LOD 1/2 — linia włosów i oczy osoby w kolorach wierzchołków
   if (kartyW && przyczepDoGlowy(root, skoraM, kartyW, DOPAS_S, DOPAS_T)) { nowe.push(kartyW.material as THREE.Material); const rd = kartyW.getObjectByName("wlosyRdzen") as THREE.Mesh | undefined; if (rd) nowe.push(rd.material as THREE.Material); } // + rdzeń długiej fryzury (wlosyModelu)
   if (p.okulary > 0 && !foto) {
@@ -718,6 +721,8 @@ export function kolorWlosow3D(p: ParametryTwarzy): THREE.Color {
   return new THREE.Color().setRGB(p.wlosy[0] * (1 - sw) + 0.66 * sw, p.wlosy[1] * (1 - sw) + 0.65 * sw, p.wlosy[2] * (1 - sw) + 0.63 * sw, THREE.SRGBColorSpace);
 }
 /** Czy na modelu „czapka” włosów ma być w kolorze skóry (łysy, ogolony, mocno łysiejący) — ta sama reguła co portret. */
+/** Od tej długości fryzury (ParametryTwarzy.dlugosc) karty włosów zostają też na LOD 2 (2.1.27). MODEL. */
+export const DLUGIE_WLOSY_DALEKO = 0.5;
 export function lysyModel(p: ParametryTwarzy): boolean { return p.fryzura === 3 || p.lysina > 0.55 || p.dlugosc < 0.3; }
 
 /** Kolor skóry osoby (sRGB hex) — do materiałów, które nie są głową (np. dłonie, przedramiona). */

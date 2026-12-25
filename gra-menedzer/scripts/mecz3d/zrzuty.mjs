@@ -214,26 +214,42 @@ if (process.argv.includes("--powtorka-ujecia")) {
 // i LOD — dla dnia (15:00) i nocy (20:30) spis każdej postaci na LOD 0 / 1 / 2 (narz.ustawLod): włosy (siatki kart i widoczność),
 // czapka zimowa, barwa skóry i włosów — porównanie dzień ↔ noc; KOD 1 przy różnicy.
 if (process.argv.includes("--tozsamosc")) {
-  const spis = async (noc) => { const { p, c } = await strona(`tempo=1&profil=${process.env.TZ_PROFIL || "iphone17promax"}&noc=${noc ? 1 : 0}&godz=${noc ? "20:30" : "15:00"}`, UA17, { width: 640, height: 300 }, 1);
+  const spis = async (noc) => { const { p, c } = await strona(`tempo=1&profil=${process.env.TZ_PROFIL || "iphone17promax"}&noc=${noc ? 1 : 0}&godz=${noc ? "20:30" : "15:00"}`, UA17, process.env.TZ_KADR ? { width: 1280, height: 600 } : { width: 640, height: 300 }, 1);
     await p.waitForTimeout(9000); await p.evaluate(() => { window.__klatka = 0; });
     const w = await p.evaluate(() => { const r = window.__rdzen, P = r.narz.postacie, out = {};
-      const opis = (g) => { const o = { wlosy: 0, czapka: 0, skora: "", wlos: "" };
+      const opis = (g) => { const o = { wlosy: 0, czapka: 0, skora: "", wlos: "", dlugie: 0, malowane: 0 };
+        g.traverse((x) => { if (x.userData?.dalekoTez) o.dlugie = 1; });
         const widoczny = (x) => { for (let e = x; e && e !== g.parent; e = e.parent) if (!e.visible) return false; return true; };
         g.traverse((x) => { if (!x.isMesh || !widoczny(x)) return; const cz = x.userData?.czesc, m = Array.isArray(x.material) ? x.material[0] : x.material;
           if (x.name === "wlosyKarty" || cz === "WlosyKarty" || cz === "Wlosy") { o.wlosy = 1; if (m?.color) o.wlos = m.color.getHexString(); }
-          if (cz === "CzapkaZimowa") o.czapka = 1; if (cz === "Skora" && !o.skora) o.skora = m?.color?.getHexString?.() ?? ""; });
+          if (cz === "CzapkaZimowa") o.czapka = 1; if (cz === "Skora" && !o.skora) o.skora = m?.color?.getHexString?.() ?? ""; if (cz === "StrojLod") o.malowane = 1; });
+        // plan średni / ogólny: krótkie fryzury malowane na bryle planu (kolorujLod) — to też włosy; długie i dredy — karty obowiązkowo
+        if (!o.wlosy && o.malowane && !o.dlugie) o.wlosy = 1;
         return o; };
       for (const [id, pc] of P) { const akt = pc.g.userData.lodAkt ?? 0, lody = {}; for (const n of [0, 1, 2]) { r.narz.ustawLod(pc.g, n); lody[n] = opis(pc.g); } r.narz.ustawLod(pc.g, akt);
         const z = window.__mecz?.s?.zawodnicy?.[id]; let podCz = 0; pc.g.traverse((x) => { if (x.userData?.geoPrzedCzapka) podCz = 1; });
-        lody.kto = z ? `${z.numer ?? "?"} ${z.nazwisko ?? ""}` : id; lody.podCzapka = podCz; out[id] = lody; }
+        lody.kto = z ? `${z.numer ?? "?"} ${z.nazwisko ?? ""}` : id; lody.podCzapka = podCz;
+        { r.narz.ustawLod(pc.g, 2); const cz = new Set(); pc.g.traverse((x) => { if (!x.isMesh) return; for (let e = x; e && e !== pc.g.parent; e = e.parent) if (!e.visible) return; cz.add(`${x.userData?.czesc ?? x.name ?? "?"}`); }); lody.czesciL2 = [...cz].join(","); r.narz.ustawLod(pc.g, akt);
+          const tw = pc.g.userData?.parametryTwarzy ?? pc.rig?.twarz ?? null; void tw; }
+        out[id] = lody; }
+      // pamięć: unikalne geometrie kart włosów 22 postaci i ich bajty (współdzielone — liczone raz)
+      const geo = new Map(); for (const pc of P.values()) pc.g.traverse((x) => { if (x.isMesh && x.userData?.czesc === "WlosyKarty" && x.geometry) { let b = 0; for (const a of Object.values(x.geometry.attributes)) b += a.array.byteLength; if (x.geometry.index) b += x.geometry.index.array.byteLength; geo.set(x.geometry.uuid, b); } });
+      out.__pamiec = { geometrieKart: geo.size, MB: +([...geo.values()].reduce((a, b) => a + b, 0) / 1048576).toFixed(2), gpu: { ...r.narz.pomiar } };
       return out; });
+    if (noc && process.env.TZ_KADR) { // kadr z daleka (LOD 2) na zawodnika o nazwisku TZ_KADR — wycinek głowy do porównania
+      const xy = await p.evaluate((naz) => { const r = window.__rdzen, f = r.o.__f ?? 1; const id = Object.keys(window.__mecz.s.zawodnicy).find((k) => r.narz.postacie.has(k) && (window.__mecz.s.zawodnicy[k].nazwisko ?? "").includes(naz)); if (!id) return null; const c = r.o.ciala.get(id), x = c.p[0] * f, z = c.p[1] * f;
+        r.narz.kamera = { poz: [x + 35, 20, z + 108], cel: [x, 1.2, z], fov: 20 }; return { id, x, z }; }, process.env.TZ_KADR);
+      if (xy) { await p.evaluate(() => { window.__klatka = 1 / 120; }); await p.waitForTimeout(1800); await p.evaluate(() => { window.__klatka = 0; }); await p.waitForTimeout(500);
+        const lod = await p.evaluate((id) => window.__rdzen.narz.postacie.get(id)?.g.userData.lodAkt, xy.id); const f = path.join(WYJ, "tozsamosc_daleko_noc.png"); await p.screenshot({ path: f }); console.log("kadr z daleka:", f, "LOD", lod, xy.id); } }
     await c.close(); return w; };
   const D = await spis(false), N = await spis(true); let roznic = 0; const wyp = [];
+  console.log("PAMIĘĆ kart włosów (22 postaci):", JSON.stringify(D.__pamiec)); delete D.__pamiec; delete N.__pamiec;
   for (const id of Object.keys(D)) { if (!N[id]) continue;
     for (const n of [0, 1, 2]) { const a = D[id][n], z = N[id][n]; const k = ["wlosy", "skora", "wlos"].filter((x) => a[x] !== z[x]);
       if (k.length) { roznic++; if (wyp.length < 12) wyp.push(`${id} LOD${n}: ${k.map((x) => `${x} ${a[x]}→${z[x]}`).join(", ")}${z.czapka !== a.czapka ? ` (czapka ${a.czapka}→${z.czapka})` : ""}`); } }
-    for (const n of [1, 2]) for (const [pora, T] of [["dzień", D], ["noc", N]]) if (T[id][0].wlosy !== T[id][n].wlosy && !T[id][0].czapka) { roznic++; if (wyp.length < 12) wyp.push(`${id} ${pora}: włosy LOD0 ${T[id][0].wlosy} ≠ LOD${n} ${T[id][n].wlosy}`); } }
+    for (const n of [1, 2]) for (const [pora, T] of [["dzień", D], ["noc", N]]) if (T[id][0].wlosy && !T[id][n].wlosy && !T[id][0].czapka) /* utrata włosów z odległością */ { roznic++; if (wyp.length < 12) wyp.push(`${id} ${pora}: włosy LOD0 ${T[id][0].wlosy} ≠ LOD${n} ${T[id][n].wlosy}`); } }
   for (const [pora, T] of [["dzień", D], ["noc", N]]) console.log(`  czapka / włosy pod czapką (${pora}):`, Object.values(T).filter((x) => x[0].czapka || x.podCzapka).map((x) => `${x.kto} czapka ${x[0].czapka} pod ${x.podCzapka}`).join("; ") || "nikt");
+  if (process.env.TZ_DEBUG) for (const id of Object.keys(D).slice(0, 22)) console.log("  L2", id, D[id].kto, "włosy", D[id][2].wlosy, "|", D[id].czesciL2);
   console.log(`TOŻSAMOŚĆ dzień ↔ noc, LOD 0/1/2: ${Object.keys(D).length} postaci, różnic ${roznic}`); for (const x of wyp) console.log("  ✗", x);
   await b.close(); srv.close(); process.exit(roznic ? 1 : 0);
 }
