@@ -238,10 +238,19 @@ export function fryzuraMeczowa(rig: Rig, rodzaj: FryzuraMeczowa, kolorWlosow: st
 // ——— rękaw getra nad kolanem / pierścienie wokół nogi (oś pionowa) ———
 const rekawy = new WeakMap<THREE.BufferGeometry, Map<string, THREE.BufferGeometry | null>>();
 /** Rękaw wokół obu nóg od y0 do y1 (przekroje co ~2 cm z obrysu siatki, + odstęp); wagi skóry z najbliższego wierzchołka. */
-export function rekawNaNogach(geo: THREE.BufferGeometry, y0: number, y1: number, odstep: number, krok = 0.02): THREE.BufferGeometry | null {
-  const klucz = `${y0.toFixed(3)}|${y1.toFixed(3)}|${odstep}|${krok}`;
+export function rekawNaNogach(geo: THREE.BufferGeometry, y0: number, y1: number, odstep: number, krok = 0.02, wplywy?: ArrayLike<number> | null): THREE.BufferGeometry | null {
+  // 2.1.26 [postac] (G47): ciało 4K (2.1.20, 4102fcab) ma morfy budowy osoby (uda, kolana, łydki). Rękaw liczony z pozycji
+  // spoczynkowej BEZ morfów był za ciasny na rzepce — skóra po morfach przebijała dzianinę. Rękaw z pozycji skóry PO morfach osoby
+  // (wpływy siatki skóry; budowa ciała nie zmienia się w trakcie sceny), klucz pamięci z wpływów.
+  const MP = geo.morphAttributes.position, rel = geo.morphTargetsRelative, akt: number[] = [];
+  if (wplywy && MP) for (let j = 0; j < MP.length && j < wplywy.length; j++) if (Math.abs(wplywy[j]) > 1e-4) akt.push(j);
+  const klucz = `${y0.toFixed(3)}|${y1.toFixed(3)}|${odstep}|${krok}|${akt.map((j) => `${j}:${wplywy![j].toFixed(3)}`).join(",")}`;
   let mm = rekawy.get(geo); if (!mm) { mm = new Map(); rekawy.set(geo, mm); } if (mm.has(klucz)) return mm.get(klucz)!;
-  const P = geo.getAttribute("position"), SI = geo.getAttribute("skinIndex"), SW = geo.getAttribute("skinWeight");
+  const P0 = geo.getAttribute("position"), SI = geo.getAttribute("skinIndex"), SW = geo.getAttribute("skinWeight");
+  let P = P0;
+  if (P0 && akt.length) { const a = Float32Array.from(P0.array as ArrayLike<number>);
+    for (const j of akt) { const m = MP![j], w = wplywy![j]; for (let i = 0; i < P0.count; i++) { a[i * 3] += (m.getX(i) - (rel ? 0 : P0.getX(i))) * w; a[i * 3 + 1] += (m.getY(i) - (rel ? 0 : P0.getY(i))) * w; a[i * 3 + 2] += (m.getZ(i) - (rel ? 0 : P0.getZ(i))) * w; } }
+    P = new THREE.BufferAttribute(a, 3); }
   if (!P || !SI || !SW) { mm.set(klucz, null); return null; }
   const NK = 32, pos: number[] = [], si: number[] = [], sw: number[] = [], idx: number[] = [];
   const n = Math.max(2, Math.round((y1 - y0) / krok) + 1), rzedy = Array.from({ length: n }, (_, i) => y0 + ((y1 - y0) * i) / (n - 1));
@@ -256,9 +265,13 @@ export function rekawNaNogach(geo: THREE.BufferGeometry, y0: number, y1: number,
       for (const i of lista) { const yy = P.getY(i); if (Math.abs(yy - y) > 0.013) continue; const x = P.getX(i), z = P.getZ(i), a = Math.atan2(z - cz, x - cx), k = ((Math.round((a / (2 * Math.PI)) * NK) % NK) + NK) % NK; R[k] = Math.max(R[k], Math.hypot(x - cx, z - cz)); }
       for (let k = 0; k < NK; k++) if (!R[k]) { let a = k, b = k, q = 0; while (!R[a] && q++ < NK) a = (a + NK - 1) % NK; q = 0; while (!R[b] && q++ < NK) b = (b + 1) % NK; R[k] = (R[a] + R[b]) / 2 || 0.06; }
       for (let k = 0; k < NK; k++) {
-        const r = (R[(k + NK - 1) % NK] + 2 * R[k] + R[(k + 1) % NK]) / 4 + odstep, a = (k / NK) * 2 * Math.PI, qx = cx + Math.cos(a) * r, qz = cz + Math.sin(a) * r; pos.push(qx, y, qz);
-        let best = lista[0], bd = 1e9; for (const i of lista) { const d = (P.getX(i) - qx) ** 2 + (P.getY(i) - y) ** 2 + (P.getZ(i) - qz) ** 2; if (d < bd) { bd = d; best = i; } }
-        for (let q = 0; q < 4; q++) { si.push(SI.getComponent(best, q)); sw.push(SW.getComponent(best, q)); }
+        const r = Math.max(R[(k + NK - 1) % NK], R[k], R[(k + 1) % NK]) + odstep, a = (k / NK) * 2 * Math.PI, qx = cx + Math.cos(a) * r, qz = cz + Math.sin(a) * r; pos.push(qx, y, qz); // G47: maks. z sąsiednich kątów (cięciwa między wierzchołkami rękawu nie wchodzi w wypukłość — rzepka, udo); dawniej średnia ważona ściągała rękaw w skórę
+        // G47: wagi kości z 4 najbliższych wierzchołków skóry (ważone odległością) — w ruchu rękaw nie rozjeżdża się ze skórą na granicy
+        // wag uda i miednicy / łydki (dawniej jeden najbliższy wierzchołek: w pozie skóra wychodziła kilka mm poza rękaw)
+        const bl: [number, number][] = []; for (const i of lista) { const d = (P.getX(i) - qx) ** 2 + (P.getY(i) - y) ** 2 + (P.getZ(i) - qz) ** 2; if (bl.length < 4 || d < bl[3][1]) { bl.push([i, d]); bl.sort((a, b) => a[1] - b[1]); if (bl.length > 4) bl.pop(); } }
+        const wg = new Map<number, number>(); let sumW = 0; for (const [i, d] of bl) { const ww = 1 / (Math.sqrt(d) + 0.002); sumW += ww; for (let q = 0; q < 4; q++) { const b = SI.getComponent(i, q), w = SW.getComponent(i, q); if (w > 0) wg.set(b, (wg.get(b) ?? 0) + w * ww); } }
+        const top4 = [...wg.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4), s4 = top4.reduce((a, x) => a + x[1], 0) || 1; void sumW;
+        for (let q = 0; q < 4; q++) { si.push(top4[q]?.[0] ?? 0); sw.push(top4[q] ? top4[q][1] / s4 : 0); }
       }
     }
     for (let w = 0; w < rzedy.length - 1; w++) for (let k = 0; k < NK; k++) { const a = baza + w * NK + k, b = baza + w * NK + (k + 1) % NK; idx.push(a, b, a + NK, b, b + NK, a + NK); }
@@ -277,13 +290,25 @@ function skorowany(rig: Rig, czesc: string, geo: THREE.BufferGeometry | null, m:
     r.castShadow = false; r.userData.czesc = "Dodatek2110"; sm.add(r); return;
   }
 }
+/** Nazwy siatek getra nad kolanem (rękaw i ściągacz) — dodawane i usuwane razem z wariantem getra. */
+export const SIATKI_GETRA_NAD_KOLANEM = ["getrNadKolano2110", "sciagaczGetra2110"] as const;
+/** 2.1.26 [postac] (G47): JEDNO miejsce decyzji o siatkach getra nad kolanem. Usuwa rękaw i ściągacz z poprzedniego wariantu
+ *  (nawyk z DNA przy 15° w nalozSprzetOsoby albo poprzedni komplet), a przy wariancie „nadKolano” zakłada je na nowo. Dotąd
+ *  ubior3d.getryKompletu zmieniał tylko uniformy: przy getrze „do kolana” / „opuszczonym” z chipu (okno 360°) albo z pogody
+ *  (mecz) u osoby z nawykiem „nad kolano” zostawał rękaw nad kolanem — strzępy dzianiny z prześwitującym kolanem i czarny pas. */
+export function getryNadKolanemWariantu(rig: Rig, kolor: string, wariant: string, gora: number, lekka: boolean) {
+  const skora = czesciSiatki(rig, ["Skora"])[0]; if (!skora) return;
+  for (const st of skora.children.filter((c) => (SIATKI_GETRA_NAD_KOLANEM as readonly string[]).includes(c.name))) skora.remove(st);
+  if (wariant === "nadKolano") getryNadKolanem(rig, kolor, gora, lekka);
+}
 /** Getry nad kolano: rękaw getra od kolana do `gora` + ściągacz (ciemniejszy pas) — geometria (też WebGPU). */
 export function getryNadKolanem(rig: Rig, kolor: string, gora: number, lekka: boolean) {
   const skora = czesciSiatki(rig, ["Skora"])[0]; if (!skora) return;
-  const geo = rekawNaNogach(skora.geometry, 0.495, gora, 0.0042);
+  const wp = (skora as THREE.Mesh).morphTargetInfluences; // morfy budowy osoby (ciało 4K)
+  const geo = rekawNaNogach(skora.geometry, 0.495, gora, 0.006, 0.012, wp); // G47: odstęp 6 mm, przekroje co 1,2 cm (dawniej 4,2 mm co 2 cm — za ciasno na rzepce i udzie po morfach)
   skorowany(rig, "Skora", geo, mat(kolor, lekka, { szorstkosc: 0.85 }), "getrNadKolano2110");
   const c = new THREE.Color(kolor); c.multiplyScalar(0.78);
-  const sc = rekawNaNogach(skora.geometry, gora - 0.03, gora, 0.0058, 0.015);
+  const sc = rekawNaNogach(skora.geometry, gora - 0.03, gora, 0.0058, 0.015, wp);
   if (sc) { const r = new THREE.SkinnedMesh(sc, mat("#" + c.getHexString(), lekka, { szorstkosc: 0.9 })); r.name = "sciagaczGetra2110"; const sm = skora as THREE.SkinnedMesh; if (sm.isSkinnedMesh) { for (const st of sm.children.filter((x) => x.name === r.name)) sm.remove(st); r.bind(sm.skeleton, sm.bindMatrix); r.bindMode = sm.bindMode; r.frustumCulled = sm.frustumCulled; r.boundingSphere = sm.boundingSphere?.clone() ?? null; r.castShadow = false; sm.add(r); } }
 }
 

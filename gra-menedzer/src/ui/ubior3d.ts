@@ -24,6 +24,7 @@ import { kolorRekawaProjektu, type ProjektStroju } from "./three/wzorStroju";
 import { brzegCzapki, czapkaZimowaGlowy, limitPodCzapka, SRODEK_CZASZKI, type CzapkaZimowaGlowy, type GlowaKart } from "./three/wlosy/karty";
 import { glowaKart4k, wagiTozsamosci, przyczepDoGlowy, DOPAS_S, DOPAS_T } from "./three/wlosy/wlosyModelu";
 import { daneGlowy } from "./three/twarz3d";
+import { getryNadKolanemWariantu } from "./three/wyglad3d2110";
 import { mapyDzianiny } from "./three/postac4k/dzianina4k";
 import { zrodlo4k } from "./jakosc4k/tekstury3d";
 import type { Zawodnik } from "../engine/types";
@@ -337,6 +338,9 @@ function getryWMaterial(mat: THREE.Material): UniformyGetrow {
 }
 function getryKompletu(rig: Rig, ub: Ubior) {
   const n = ub.nogi!; const kolor = new THREE.Color(ub.getry.kolor);
+  // 2.1.26 [postac] (G47): siatki getra nad kolanem z wariantu UBIORU (nawyk z sprzet3d tylko, gdy ubioru nie ma) — dodawane i usuwane razem z wariantem
+  { let lekka = false; rig.korzen.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && m.userData.czesc === "Skora") lekka = (m.material as THREE.Material).type === "MeshLambertMaterial"; });
+    getryNadKolanemWariantu(rig, ub.getry.kolor, n.getry.wariant, n.getry.gora, lekka); }
   rig.korzen.traverse((o) => {
     const sm = o as THREE.Mesh; if (!sm.isMesh) return;
     const cz = sm.userData.czesc as string | undefined;

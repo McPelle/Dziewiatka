@@ -258,7 +258,8 @@ export function nalozSprzetOsoby(rig: Rig | undefined, o: OsobaSprzetu3d): { wpu
   if (fm) fryzuraMeczowa(rig, fm, o.wlosy ?? "#2b1d12", lekka, ow?.kolor, ow?.marka ?? null);
   if (c.plasterNos) plasterNaNosie(rig, c.plasterNos, lekka);
   if (w.opaskaRamie && !o.projekt && o.rola !== "bramkarz") opaskaNaRamieGeo(rig, w.opaskaRamie === "czarna" ? "#141414" : (o.dodatek && o.koszulka && o.dodatek.toLowerCase() !== o.koszulka.toLowerCase() ? o.dodatek : "#f4f4f4"), lekka);
-  // getry nad kolano z wyboru (sceny bez pełnego ubioru meczowego; z ubiorem robi to warstwyPoUtworzeniu tym samym silnikiem)
+  // getry nad kolano z NAWYKU (sceny bez pełnego ubioru meczowego). Z ubiorem decyduje wariant ubioru: warstwyPoUtworzeniu →
+  // getryKompletu → wyglad3d2110.getryNadKolanemWariantu zdejmuje te siatki i kolor getra na skórze i zakłada wg ubioru (2.1.26, G47)
   const g = wariantGetrow(id, o.dna, { temp: 15 }, o.rola === "bramkarz", o.wiek);
   // 2.1.11: do kolana — kolor getra na skórze tuż pod rzepkę (nad siatką getra 0,506 m); nad kolano — także rękaw getra (geometria, WebGPU)
   const boso = !!rig.korzen.userData.boso; // 2.1.20: plaża (Przepis 4 BSWW) — bez getrów i ochraniaczy
