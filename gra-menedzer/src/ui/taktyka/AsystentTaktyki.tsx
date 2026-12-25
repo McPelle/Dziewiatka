@@ -11,6 +11,7 @@ import type { StanGry } from "../../engine/types";
 import { PlakietkaPoz, Sekcja } from "../komponenty";
 import { CZCIONKA, K, KOLOR_POZ, st } from "../styl";
 import { M } from "../motyw";
+import { DlaczegoPrzepisu } from "../DlaczegoPrzepisu";
 
 type Widok = "odprawa" | "plan" | "xi" | "sfg" | "rywal" | "przepisy" | "raport";
 const WIDOKI: [Widok, string][] = [["odprawa", "Odprawa"], ["plan", "Plan"], ["xi", "Skład XI"], ["sfg", "Stałe fragmenty"], ["rywal", "Rywal"], ["przepisy", "Przepisy"], ["raport", "Uzasadnienie"]];
@@ -26,8 +27,8 @@ function Wiersz({ et, w, kolor }: { et: string; w: string; kolor?: string }) {
     </View>
   );
 }
-function Punkty({ lista, kolor }: { lista: string[]; kolor?: string }) {
-  return <View style={{ marginTop: 4 }}>{lista.map((x, i) => <Text key={i} style={{ ...T, color: kolor ?? K.tekst, fontSize: 13.5, lineHeight: 19, marginTop: 5 }}>• {x}</Text>)}</View>;
+function Punkty({ lista, kolor, dlaczego }: { lista: string[]; kolor?: string; dlaczego?: boolean }) {
+  return <View style={{ marginTop: 4 }}>{lista.map((x, i) => <View key={i}><Text style={{ ...T, color: kolor ?? K.tekst, fontSize: 13.5, lineHeight: 19, marginTop: 5 }}>• {x}</Text>{dlaczego ? <DlaczegoPrzepisu tekst={x} styl={{ marginLeft: 10 }} /> : null}</View>)}</View>;
 }
 
 export function AsystentTaktyki({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
@@ -100,6 +101,7 @@ export function AsystentTaktyki({ s, odswiez }: { s: StanGry; odswiez: () => voi
           </Pressable>
         )}
         {info ? <Text style={[st.maly, { marginTop: 6, color: K.zielony, fontWeight: "700" }]}>{info}</Text> : null}
+        {info ? <DlaczegoPrzepisu key={info} tekst={info} /> : null}
         <View style={[st.wiersz, { flexWrap: "wrap", marginTop: 10 }]}>
           {WIDOKI.map(([v, et]) => {
             const akt = v === widok;
@@ -204,7 +206,7 @@ export function AsystentTaktyki({ s, odswiez }: { s: StanGry; odswiez: () => voi
           </> : <Text style={st.maly}>W tej kolejce nie ma meczu ligowego ani pucharowego.</Text>}
         </View>}
         {widok === "przepisy" && <View>
-          <Punkty lista={plan.przepisy} />
+          <Punkty lista={plan.przepisy} dlaczego />
           {plan.uwagi.length > 0 && <><Text style={{ ...T, color: K.akcent, fontSize: 13, fontWeight: "800", marginTop: 12 }}>Uwagi sztabu</Text><Punkty lista={plan.uwagi} kolor={K.akcent} /></>}
         </View>}
         {widok === "raport" && <Punkty lista={plan.raport} />}

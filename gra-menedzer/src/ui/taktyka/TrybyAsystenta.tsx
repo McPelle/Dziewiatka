@@ -7,6 +7,7 @@ import { TRYBY, TRYBY_LISTA, zastosujTryb, type TrybAsystenta } from "../../engi
 import type { StanGry } from "../../engine/types";
 import { CZCIONKA, K, st } from "../styl";
 import { M } from "../motyw";
+import { DlaczegoPrzepisu } from "../DlaczegoPrzepisu";
 
 export function TrybyAsystenta({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
   const t = s.taktyka;
@@ -48,6 +49,7 @@ export function TrybyAsystenta({ s, odswiez }: { s: StanGry; odswiez: () => void
       {info && (
         <View style={{ marginTop: 6 }}>
           <Text style={{ fontFamily: CZCIONKA, color: info.blad ? K.czerwony : M.akcent, fontSize: 12.5, fontWeight: "800" }}>{info.tytul}</Text>
+          {info.blad ? <DlaczegoPrzepisu key={info.tytul} tekst={info.tytul} /> : null}
           {info.zdania.map((z, i) => <Text key={i} style={[st.maly, { fontSize: 12, marginTop: 2 }]}>• {z}</Text>)}
         </View>
       )}

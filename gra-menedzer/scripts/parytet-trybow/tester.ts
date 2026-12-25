@@ -6939,6 +6939,9 @@ async function sekcja187AutoAZ() {
     // (c) każdy tryb asystenta: zmęczony skład — plan zmian wykonany tak samo w meczu symulowanym i granym, bramkarz tylko za bramkarza,
     // a tryb „oszczędzanie”/„rotacja” planuje co najmniej tyle zmian co „najmocniejszy” (sesja 6, kolejka koordynatora pkt c)
     { const wyn: string[] = []; let zle = 0; const ile: Record<string, number> = {};
+      // izolowany los (wzór S4 05e12d7ae): wynik nie zależy od sekcji uruchomionych wcześniej, a po bloku strumień wraca
+      const r0 = Math.random, t0 = Date.now; ustawZiarno(18707);
+      try {
       for (const tryb of GT.TRYBY_LISTA) {
         const st = klonS6(baza); st.trenerLicencja = "PRO"; st.taktyka.auto = true; for (const id of st.kluby[st.mojKlub].zawodnicy) { const z = st.zawodnicy[id]; if (z) z.kondycja = 74 + (id.length % 7); }
         const ryw = l1.kluby.filter((k) => k !== st.mojKlub)[1]; GT.ustawDruzyneAZ(st, { rywalId: ryw, uSiebie: true, zastosuj: true, tryb } as never); const plan = st.taktyka.asystent?.planZmian ?? []; ile[tryb] = plan.length;
@@ -6950,6 +6953,7 @@ async function sekcja187AutoAZ() {
         const okT = plan.length >= 1 && zgodne(zs, plan) >= plan.length - 1 && zgodne(zl, plan) >= plan.length - 1 && br; if (!okT) zle++;
         wyn.push(`${tryb} ${plan.length}/${zgodne(zs, plan)}/${zgodne(zl, plan)}${br ? "" : " BR!"}`);
       }
+      } finally { Math.random = r0; Date.now = t0; }
       console.log(`   każdy tryb (plan/symulacja/na żywo): ${wyn.join(" · ")}`);
       ok(zle === 0 && ile.oszczedzanie >= ile.najmocniejszy && ile.rotacja >= ile.najmocniejszy, "każdy tryb asystenta: zmęczony skład — plan zmian wykonany tak samo w meczu symulowanym i na żywo, bramkarz tylko za bramkarza; oszczędzanie i rotacja ≥ najmocniejszy"); }
     // rotacja przy RÓWNO zmęczonej kadrze (cała kadra 58%): asystent oszczędza najbardziej zmęczonych także słabszym zmiennikiem (MODEL)

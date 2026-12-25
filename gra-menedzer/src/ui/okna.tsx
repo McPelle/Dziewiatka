@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import { Modal, Platform, Pressable, Text, TextInput, View } from "react-native";
 import { CZCIONKA, K, st, web } from "./styl";
+import { DlaczegoPrzepisu } from "./DlaczegoPrzepisu";
 
 type Przycisk = { tekst: string; rodzaj: "glowny" | "drugi" | "zniszcz"; on?: () => void; onTekst?: (t: string) => void };
 type Okno = { id: number; tytul?: string; tekst: string; przyciski: Przycisk[]; pole?: { wartosc: string } };
@@ -47,6 +48,7 @@ export function OknaGry() {
         <View accessibilityRole="alert" aria-modal role="dialog" style={[st.karta, { width: "100%", maxWidth: 420, marginHorizontal: 0, marginTop: 0, borderColor: K.zlotoLinia, borderWidth: 1 }]}>
           {o.tytul ? <Text style={{ color: K.akcent, fontSize: 12, fontWeight: "900", letterSpacing: 1.2, textTransform: "uppercase", fontFamily: CZCIONKA, marginBottom: 6 }}>{o.tytul}</Text> : null}
           <Text style={[st.tekst, { fontSize: 15, lineHeight: 21 }]}>{o.tekst}</Text>
+          <DlaczegoPrzepisu key={o.id} tekst={o.tekst} styl={{ marginTop: 8 }} />{/* P18: „Dlaczego?” przy blokadzie przepisowej */}
           {o.pole ? (
             <TextInput testID="okno-pole" value={tekstPola} onChangeText={(t) => setWpis({ id: o.id, t })} autoFocus selectTextOnFocus maxLength={40}
               onSubmitEditing={() => zamknij(o.przyciski.find((p) => p.onTekst))}

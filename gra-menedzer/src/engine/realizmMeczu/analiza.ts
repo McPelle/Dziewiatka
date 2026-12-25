@@ -3,6 +3,7 @@
 // Zapis: ostatnie 12 analiz meczów gracza w stanie gry (pole opcjonalne `analizyMeczow` — stare zapisy go nie mają).
 import type { MeczLive, PunktAkcji } from "../meczNaZywo";
 import type { StanGry, Wynik } from "../types";
+import { analizaStref } from "../statystykiMeczu/strefy";
 import type { AnalizaMeczu, KartkaSztabu, MomentSkrotu, StanRealizmu, StrzalAnalizy } from "./typy";
 
 export const SIATKA_ZAW = { kol: 6, wier: 4 };
@@ -89,7 +90,7 @@ export function analizaMeczu(s: StanGry, m: MeczLive, nazwa?: string): AnalizaMe
   return {
     wersja: 1, sezon: s.sezon, kolejka: s.kolejka, dom: m.dom.klubId, gosc: m.gosc.klubId, gd: m.gd, gg: m.gg, nazwa: nazwa ?? m.puchar?.nazwa,
     cieplo: { dom: [...(m.cieplo?.dom ?? Array(96).fill(0))], gosc: [...(m.cieplo?.gosc ?? Array(96).fill(0))] }, cieploZaw, strzaly,
-    xg: [Math.round(m.staty.xg[0] * 100) / 100, Math.round(m.staty.xg[1] * 100) / 100], skroty, kartkiSztabu: R?.kartkiSztabu.length ? [...R.kartkiSztabu] : undefined,
+    xg: [Math.round(m.staty.xg[0] * 100) / 100, Math.round(m.staty.xg[1] * 100) / 100], strefy: analizaStref(m), skroty, kartkiSztabu: R?.kartkiSztabu.length ? [...R.kartkiSztabu] : undefined,
     kontakty, zagrali: { dom: [...m.dom.zagrali], gosc: [...m.gosc.zagrali] }, pogoda: R?.pogoda ? `${R.pogoda.nazwa}${R.pogoda.temp != null ? `, ${R.pogoda.temp}°C` : ""}` : undefined,
   };
 }
