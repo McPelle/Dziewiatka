@@ -210,6 +210,27 @@ if (process.argv.includes("--powtorka-ujecia")) {
   console.log("  piłka na żywo (co 10. klatka, ostatnie 3 s przed powtórką):", JSON.stringify(await p.evaluate(() => { const dd = window.__rdzen.narz.diagPilki, mR = Math.max(...dd.filter((e) => e[4] === 1).map((e) => e[0])); const zyw = dd.filter((e) => !e[4] && e[0] <= mR).slice(-260); return zyw.filter((_, i) => i % 10 === 0).map((e) => [e[0], +e[1].toFixed(1), +e[2].toFixed(1), +e[3].toFixed(1), +e[5].toFixed(2)]); })));
   await c.close(); await b.close(); srv.close(); if (bledy.length) console.log("BŁĘDY strony:", [...new Set(bledy)].slice(0, 10)); process.exit(0);
 }
+// --pamiec-postaci (2.1.27, koordynator: GPU szczyt 647 MB — bufory ~100 MB, tekstury morfów 81 MB): spis geometrii sceny —
+// unikalne geometrie z morfami (liczba celów, wierzchołki, części, ile siatek je dzieli, czy wagi zmieniają się w czasie),
+// bufory (atrybuty) i ich bajty wg rodzaju obiektu (postacie / reszta), tekstury morfów (szac. wierzchołki × wektory × cele × 16 B)
+if (process.argv.includes("--pamiec-postaci")) {
+  const { p, c } = await strona(`tempo=1&profil=${process.env.SW_PROFIL || "iphone17promax"}`, UA17, { width: 956, height: 440 }, 1);
+  await p.waitForTimeout(9000); await p.evaluate(() => { window.__klatka = 1 / 60; });
+  const spis = () => p.evaluate(() => { const r = window.__rdzen; let sc = r.siatki[0]?.mesh; while (sc?.parent) sc = sc.parent;
+    const post = new Set(); for (const pc of r.narz.postacie.values()) pc.g.traverse((x) => post.add(x));
+    const geo = new Map(), attr = new Map(); let bP = 0, bR = 0, nP = 0, nR = 0;
+    sc.traverse((x) => { if (!x.isMesh || !x.geometry) return; const g = x.geometry, jestP = post.has(x);
+      for (const a of [...Object.values(g.attributes), ...(g.index ? [g.index] : [])]) { const arr = a.array; if (attr.has(arr)) continue; attr.set(arr, 1); if (jestP) { bP += arr.byteLength; nP++; } else { bR += arr.byteLength; nR++; } }
+      const ma = g.morphAttributes?.position; if (!ma?.length) return; let e = geo.get(g.uuid);
+      if (!e) { const vec = 1 + (g.morphAttributes.normal ? 1 : 0) + (g.morphAttributes.color ? 1 : 0); e = { cz: x.userData?.czesc ?? x.name, cele: ma.length, wierzch: g.attributes.position.count, wektory: vec, siatek: 0, wagi: (x.morphTargetInfluences ?? []).map((v) => +v.toFixed(3)).join(",").slice(0, 60) }; geo.set(g.uuid, e); }
+      e.siatek++; e.MBtekstury = +((e.wierzch * e.wektory * e.cele * 16) / 1048576).toFixed(1); });
+    return { geometrieZMorfami: [...geo.values()], buforyPostaci: { n: nP, MB: +(bP / 1048576).toFixed(1) }, buforyReszta: { n: nR, MB: +(bR / 1048576).toFixed(1) }, info: r.narz.pomiar ? { geometrie: r.narz.pomiar.geometrie, tekstury: r.narz.pomiar.tekstury } : null }; });
+  const A = await spis(); await p.waitForTimeout(6000); const B = await spis();
+  const G = A.geometrieZMorfami; console.log("PAMIĘĆ POSTACI:", JSON.stringify({ geometrieZMorfami: G.length, MBteksturMorfow: +G.reduce((x, e) => x + e.MBtekstury, 0).toFixed(1), cele: [...new Set(G.map((e) => e.cele))], buforyPostaci: A.buforyPostaci, buforyReszta: A.buforyReszta, info: A.info }));
+  console.log("  morfy:", G.map((e) => `${e.cz}:${e.wierzch}w×${e.cele}=${e.MBtekstury}MB/${e.siatek}`).join(" "));
+  console.log("WAGI po 6 s (zmiana = morfy animowane):", JSON.stringify(B.geometrieZMorfami.map((e, i) => [e.cz, e.wagi !== A.geometrieZMorfami[i]?.wagi])));
+  await c.close(); await b.close(); srv.close(); process.exit(0);
+}
 // --kibice-tv (2.1.27, koordynator: trybuna za bramką pusta w planie TV, pełna w powtórce): kamera TV przy polu karnym, kadr
 // zwykły i po wyłączeniu odcinania (frustumCulled) siatek kibiców — różnica = kibice błędnie odcinani poza kadrem
 if (process.argv.includes("--kibice-tv")) {

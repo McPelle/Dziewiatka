@@ -33,7 +33,7 @@ import { pokazPlansze, warstwaPlanszAktywna } from "../transmisja/plansze/kolejk
 /** Zdarzenia, które scena podpisuje także przy oprawie rozgrywek (PLAN_MECZ3D pkt 10; reszta — oprawa sesji 7). */
 const NAPISY_SCENY_PRZY_OPRAWIE = new Set(["aut", "rozny", "wolny", "obok"]);
 import { opaskaNaBoisku } from "../../engine/kapitanowie";
-import { strojMeczu } from "../naszywkiObraz";
+import { opaskaHali, strojMeczu } from "../naszywkiObraz"; // G41: opaska hali / plaży jak 11 × 11
 import { barwyKibicowGosci } from "../kibice/barwyKibicowGosci";
 import { opcjeSedziegoZHakow, wywolajHakiSedziego, type KontekstSedziego, opcjeZHakow, saHakiZdarzen, wywolajHakiFazy, type FazaMeczu, wywolajHakiPostaci, wywolajHakiZdarzen, zalozOtoczenie, type KontekstPostaci, type ZdarzenieHaka } from "./haki";
 import { aiSedziowFP, meczHali, odgrywaczFP, type HalaSceny, type MeczHali } from "./mostFP";
@@ -480,7 +480,8 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       // [mecz3d] 2.1.24 (audyt koordynatora): opaska w barwach klubu / wg rozgrywek — ten sam strojMeczu co stara scena (Mecz3D.smSd),
       // liczona raz na drużynę; hala / plaża i błąd — dawna żółta „C”
       const OPASKA_ZAPAS = { kolor: "#f2c418", napis: "C" };
-      const opaskaSd = ([m.dom, m.gosc] as const).map((z) => { if (HALA) return OPASKA_ZAPAS; try { return strojMeczu(s, m, z.klubId, { bezEdycji: true }).opaski(true)?.kapitan ?? OPASKA_ZAPAS; } catch { return OPASKA_ZAPAS; } });
+      // G41 (S7, 2.1.27): opaska kapitana w hali i na plaży z tego samego wzoru co 11 × 11 (znak rozgrywek z projektu kompletu, herb)
+      const opaskaSd = ([m.dom, m.gosc] as const).map((z, sd) => { if (HALA) { try { const pr = HALA.h.projekt?.(sd as 0 | 1); return opaskaHali({ dyscyplina: HALA.h.zrodlo.dyscyplina, druzyna: { id: z.klubId, nazwa: HALA.h.nazwy[sd] }, barwy: barwyKlubu(HALA.h.nazwy[sd]), naszywki: pr?.naszywki, herb: pr?.herb }) ?? OPASKA_ZAPAS; } catch { return OPASKA_ZAPAS; } } try { return strojMeczu(s, m, z.klubId, { bezEdycji: true }).opaski(true)?.kapitan ?? OPASKA_ZAPAS; } catch { return OPASKA_ZAPAS; } });
       const kolorKoszulki = new Map<string, string>();
       const nalozOpaske = (id: string, kap: boolean) => { const p = postacie.get(id), c = od.ciala.get(id); if (!p?.rig || !c) return;
         try { opaskaKapitana3D(p.rig, kap ? opaskaSd[c.sd] : null, lekka, kolorKoszulki.get(id)); } catch { /* model bez rig */ } };
