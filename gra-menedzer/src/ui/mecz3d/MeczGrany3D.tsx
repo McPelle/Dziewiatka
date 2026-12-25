@@ -33,7 +33,7 @@ import { pokazPlansze, warstwaPlanszAktywna } from "../transmisja/plansze/kolejk
 /** Zdarzenia, które scena podpisuje także przy oprawie rozgrywek (PLAN_MECZ3D pkt 10; reszta — oprawa sesji 7). */
 const NAPISY_SCENY_PRZY_OPRAWIE = new Set(["aut", "rozny", "wolny", "obok"]);
 import { opaskaNaBoisku } from "../../engine/kapitanowie";
-import { strojMeczu } from "../naszywkiObraz";
+import { opaskaHali, strojMeczu } from "../naszywkiObraz"; // G41: opaska hali / plaży jak 11 × 11
 import { barwyKibicowGosci } from "../kibice/barwyKibicowGosci";
 import { opcjeSedziegoZHakow, wywolajHakiSedziego, type KontekstSedziego, opcjeZHakow, saHakiZdarzen, wywolajHakiFazy, type FazaMeczu, wywolajHakiPostaci, wywolajHakiZdarzen, zalozOtoczenie, type KontekstPostaci, type ZdarzenieHaka } from "./haki";
 import { aiSedziowFP, meczHali, odgrywaczFP, type HalaSceny, type MeczHali } from "./mostFP";
@@ -69,7 +69,7 @@ import { animuj, stworzPostac, wyglad3D, type Postac } from "../three/zawodnik3d
 import { malujProjekt, projektZOpcji } from "../three/wzorStroju";
 import type { ProjektTekstura } from "../three/pilkarzModel";
 import { ladujModele, statRigow, ustawOszczednosc } from "../three/pilkarzModel";
-import { ustawLodSceny, wypalKsztaltLod } from "../three/lodKsztalt";
+import { ustawLodSceny, wypalKsztaltBlisko, wypalKsztaltLod } from "../three/lodKsztalt";
 import { stylGry } from "../three/realizm3d/stylGry";
 import { ulepszObraz } from "../three/jakoscObrazu";
 import { cienKontaktu, ustawCien } from "../three/detaleBoiska"; // Astra test-7: cień kontaktowy piłki (wspólny ze starą sceną)
@@ -203,7 +203,7 @@ const BEZ_KOMPOZYTORA_NOC = { ekspozycja: 1.3, niebo: 1, nasMurawy: 0.84 };
 const MURAWA_NOC = { nas: 0.82, jasn: 0.72, odcien: 4 };
 /** Po golu (2.1.26, kolejność transmisji wg koordynatora): gol na żywo z kamery TV, po ZBL_PO_GOLU s strzelec z bliska (3 s, cieszynka),
  *  powtórka GOL_DO_POWTORKI klatek (1/60 s gry) po golu — po zbliżeniu; potem wznowienie. Było: powtórka po 1,25 s. MODEL. */
-const ZBL_PO_GOLU = 1.2, GOL_DO_POWTORKI = 265;
+const ZBL_PO_GOLU = 1.6, GOL_DO_POWTORKI = 265; // 2.1.27: zbliżenie 1,6 s po golu — koledzy zdążą dobiec (rdzeń: od 0,3 s)
 /** Położenie słońca dnia (cel 0, 0, 0): ok. 36° nad horyzontem, 45° do osi boiska (28° — cień na prawie całym boisku), od strony kamery TV (+z) — pas cienia trybuny głównej. MODEL. */
 const SLONCE_DNIA: [number, number, number] = [92, 95, 93];
 /** Światło sceny 26.12 (decyzja gracza 25.12: kierunek słońca / jupiterów mocniej, mniej równego światła otoczenia, ciemniejsze tło,
@@ -297,7 +297,9 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       // każdą postać drugi raz (pomiar CPU ×4: przebieg cieni ~1/3 wysyłania poleceń). Decyzja przy budowie (bez rekompilacji w grze)
       const nisko = reg.jakosc.nazwa === "niska" || reg.jakosc.nazwa === "minimalna";
       u.renderer.shadowMap.enabled = reg.jakosc.cienie > 0 && !nisko;
-      u.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      // 2.1.27 (koordynator: schodkowa krawędź cienia stadionu w planie szerokim): PCF z promieniem rozmycia (PCFSoft ignoruje shadow.radius) —
+      // krawędź cienia trybuny wygładzona o 2–3 teksele (pudło cienia szerokiego planu: teksel 10–15 cm); ten sam rozmiar mapy
+      u.renderer.shadowMap.type = THREE.PCFShadowMap;
       // ten sam tonemapping co hala sesji 3 (wzorzec jakości całego meczu 3D — decyzja gracza 22.12): ACES; ekspozycja dobrana
       // pomiarem do jasności murawy w kadrze głównym 0,46–0,53 (FILMY_ANALIZA §5, scripts/mecz3d/kontrast_murawy.py)
       // JEDNO ŹRÓDŁO PORY DNIA (poraMeczu: data gry + godzina meczu + miasto → słońce); o.noc — wymuszenie narzędzi
@@ -330,7 +332,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       // trybuny głównej na bliższej części murawy, jasny pas słońca dalej, zawodnicy oświetleni z boku (bryła, twarz nie czarna).
       // Było (60, 80, 45): ok. 47° nad horyzontem — dach nie rzucał cienia na boisko. Tylko dzień 11 × 11 ze słońcem (śnieg / deszcz / mgła bez zmian).
       if (!noc && !wieczor && !dys && pogodaW !== "snieg" && pogodaW !== "deszcz" && pogodaW !== "mgla" && sw.slonce) { sw.slonce.position.set(SLONCE_DNIA[0], SLONCE_DNIA[1], SLONCE_DNIA[2]); sw.slonce.updateMatrixWorld();
-        const D = SWIATLO_26.dzien; sw.slonce.intensity *= D.slonce; sw.hemi.intensity *= D.niebo; sw.slonce.shadow.intensity = Math.min(1, sw.slonce.shadow.intensity * D.cien); dzienSlonca = true; u.renderer.toneMappingExposure = D.ekspozycja; }
+        const D = SWIATLO_26.dzien; sw.slonce.intensity *= D.slonce; sw.hemi.intensity *= D.niebo; sw.slonce.shadow.intensity = Math.min(1, sw.slonce.shadow.intensity * D.cien); dzienSlonca = true; u.renderer.toneMappingExposure = D.ekspozycja; sw.slonce.shadow.radius = Math.max(sw.slonce.shadow.radius, 2.5); }
       if (!noc && sw.slonce) { const p = sw.slonce.position, L = Math.hypot(p.x, p.z) || 1; slonceKier = [p.x / L, p.z / L]; }
       // deszcz: delikatna mgiełka w oddali (trybuny po drugiej stronie lekko przymglone, MODEL) — gra czytelna, bez zasłaniania
       if (pogodaW === "deszcz" && !noc && !(scena.fog instanceof THREE.Fog)) scena.fog = new THREE.Fog(0x9aa3ad, 140, 420);
@@ -479,7 +481,8 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       // [mecz3d] 2.1.24 (audyt koordynatora): opaska w barwach klubu / wg rozgrywek — ten sam strojMeczu co stara scena (Mecz3D.smSd),
       // liczona raz na drużynę; hala / plaża i błąd — dawna żółta „C”
       const OPASKA_ZAPAS = { kolor: "#f2c418", napis: "C" };
-      const opaskaSd = ([m.dom, m.gosc] as const).map((z) => { if (HALA) return OPASKA_ZAPAS; try { return strojMeczu(s, m, z.klubId, { bezEdycji: true }).opaski(true)?.kapitan ?? OPASKA_ZAPAS; } catch { return OPASKA_ZAPAS; } });
+      // G41 (S7, 2.1.27): opaska kapitana w hali i na plaży z tego samego wzoru co 11 × 11 (znak rozgrywek z projektu kompletu, herb)
+      const opaskaSd = ([m.dom, m.gosc] as const).map((z, sd) => { if (HALA) { try { const pr = HALA.h.projekt?.(sd as 0 | 1); return opaskaHali({ dyscyplina: HALA.h.zrodlo.dyscyplina, druzyna: { id: z.klubId, nazwa: HALA.h.nazwy[sd] }, barwy: barwyKlubu(HALA.h.nazwy[sd]), naszywki: pr?.naszywki, herb: pr?.herb }) ?? OPASKA_ZAPAS; } catch { return OPASKA_ZAPAS; } } try { return strojMeczu(s, m, z.klubId, { bezEdycji: true }).opaski(true)?.kapitan ?? OPASKA_ZAPAS; } catch { return OPASKA_ZAPAS; } });
       const kolorKoszulki = new Map<string, string>();
       const nalozOpaske = (id: string, kap: boolean) => { const p = postacie.get(id), c = od.ciala.get(id); if (!p?.rig || !c) return;
         try { opaskaKapitana3D(p.rig, kap ? opaskaSd[c.sd] : null, lekka, kolorKoszulki.get(id)); } catch { /* model bez rig */ } };
@@ -531,7 +534,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         p.g.traverse((x) => { if ((x as THREE.Mesh).isMesh) (x as THREE.Mesh).castShadow = reg.jakosc.cienie > 1; });
         // ręce nie wchodzą w biodra, spodenki, uda ani tułów (strażnik stroju sesji 5): korekta PO mikserze (klatkaRig → poMikserze)
         if (p.rig) { const inr = new InercjaPozy(); p.rig.poMikserze = (r) => { inr.krok(r.kosci, od.t); if (!((p.g.userData.lodAkt ?? 0) > 0)) korygujRece(r.kosci, r.korzen); }; } // G4.25: wygładzanie inercyjne przejść na każdym LOD (kamera TV = LOD 1/2); korekta rąk tylko z bliska
-        wypalKsztaltLod(p.g); // 2.1.26: kształt osoby w siatkach planów 1–2 zamiast tekstury morfów na osobę (pamięć iPhone'a)
+        wypalKsztaltLod(p.g); wypalKsztaltBlisko(p.g); // 2.1.27: też strój i buty planu bliskiego (tekstury morfów −~60 MB). 2.1.26: kształt osoby w siatkach planów 1–2 zamiast tekstury morfów na osobę (pamięć iPhone'a)
         // 2.1.27 (tożsamość, koordynator: nr 59 z włosami w dzień, łysy nocą): postać oznaczona od utworzenia (lodAkt 0) — moduły sceny
         // rozpoznają postacie po userData.lodAkt (przedmecz: przycinanieKorytarza pomija je); bez znacznika przed pierwszą zmianą LOD
         // korytarz tunelu przycinał materiały postaci — nocą wspólny materiał czapki zimowej znikał, a włosy pod nią były już przycięte
@@ -565,7 +568,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         p.g.traverse((x) => { if ((x as THREE.Mesh).isMesh) (x as THREE.Mesh).castShadow = reg.jakosc.cienie > 1; });
         if (p.rig) { const inr = new InercjaPozy(); p.rig.poMikserze = (r) => { inr.krok(r.kosci, od.t); if (!((p.g.userData.lodAkt ?? 0) > 0)) korygujRece(r.kosci, r.korzen); }; } // G4.25: wygładzanie inercyjne przejść na każdym LOD (kamera TV = LOD 1/2); korekta rąk tylko z bliska
         rekwizyty.set(id, dodajRekwizyty(p.g, p.rig, id));
-        wypalKsztaltLod(p.g); p.g.userData.lodAkt ??= 0; scena.add(p.g); sedziowie3d.set(id, p); return p; // lodAkt — jak zawodnicy (tożsamość 2.1.27)
+        wypalKsztaltLod(p.g); wypalKsztaltBlisko(p.g); p.g.userData.lodAkt ??= 0; scena.add(p.g); sedziowie3d.set(id, p); return p; // lodAkt — jak zawodnicy (tożsamość 2.1.27)
       };
       // oficjalna piłka rozgrywek (katalog 2026/27: wzór paneli, barwy, znak) — zimą wersja zimowa
       let matP: THREE.Material; try { matP = materialPilki(pilkaDlaMeczu(s, m as never), { zima: pogodaW === "snieg", jakosc: reg.jakosc.tekstury >= 2048 ? 2 : 1, lekka }); } catch { matP = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.45 }); }
@@ -807,11 +810,11 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
           // AI sesji 6 „wolaPilke”: kolega w miejscu / truchcie podnosi rękę (w biegu woła samym wybiegiem — README sesji 6)
           // cieszynka strzelca (rdzeń: id3d z profilu kreatora, bieg do narożnika / ławki / trybun): klip studia, gdy dobiegł albo w miejscu
           { const cz = od.cieszy; if (cz && cz.kto === id && od.t < cz.do && (Math.hypot(c.v[0], c.v[1]) < 1.2 || cz.id3d === 0 || cz.id3d === 4)) {
-            // 2.1.27 (koordynator): po pierwszym odegraniu klipu (~1,4 s) płynnie kolejna gotowa cieszynka na stojąco — kolejność stała
-            // z osoby (hash id), zamiast tego samego gestu 3–4 razy pod rząd; ślizg, na kolana, gwiazda zostają jednym klipem
-            const k0 = KLIP_CIESZYNKI[cz.id3d] ?? "radoscNiebo", seg = Math.floor((od.t - cz.od) / 1.4);
-            const hId = [...id].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7), nS = STOJACE_RADOSCI.length, i0 = STOJACE_RADOSCI.indexOf(k0);
-            const klip = seg <= 0 || i0 < 0 ? k0 : STOJACE_RADOSCI[(i0 + 1 + ((hId + seg) % (nS - 1))) % nS]; // zawsze inna niż pierwsza
+            // 2.1.27 (koordynator): jeden gol = jedna cieszynka od początku do końca (klip w pętli — ruchStudio); kolejny gol tej osoby
+            // w meczu = następna gotowa cieszynka na stojąco (kolejność stała z osoby); ślizg, na kolana, gwiazda — jak w profilu
+            const k0 = KLIP_CIESZYNKI[cz.id3d] ?? "radoscNiebo", i0 = STOJACE_RADOSCI.indexOf(k0);
+            const nGol = od.zdarzenia.filter((z) => z.typ === "gol" && z.kto === id && z.t < cz.od - 0.01).length;
+            const klip = nGol === 0 || i0 < 0 ? k0 : STOJACE_RADOSCI[(i0 + nGol) % STOJACE_RADOSCI.length];
             const ok = gestStudia(p, klip, 0.3); narz.cieszynka = { kto: id, id3d: cz.id3d, klip, gest: ok }; } }
           // 2.1.26 (wzór gracza, scena 26.12: po golu bramkarz rywali przy słupku ze spuszczoną głową): w czasie cieszynki strzelca
           // bramkarz drużyny, która straciła gola, kuca (klip studia „trenerKucki” — najbliższy istniejący; klipu „spuszczona głowa” brak, 2.2.0)
@@ -963,7 +966,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
           // piłka i zawodnik z piłką na ekranie (układ poziomy) — przycisk nad nimi przygasa
           const ek = (x: number, y: number, z: number): [number, number] => { const v = new THREE.Vector3(x, y, z).project(kamera); return [((v.x + 1) / 2) * W(), ((1 - v.y) / 2) * H()]; };
           const pz: [number, number][] = [ek(bp[0] * f, bp[1], bp[2] * f)]; const cp = od.przy ? od.ciala.get(od.przy) : undefined; if (cp) pz.push(ek(cp.p[0] * f, 1, cp.p[1] * f));
-          setZaslona(pz); setWPowtorce(!!powt);
+          setZaslona(pz); setWPowtorce(!!powt || (rez.wymuszoneTeraz === "zblizenie" && !!od.cieszy && od.t < od.cieszy.do)); /* 2.1.27: HUD gry schowany także w zbliżeniu cieszynki (belka wyniku zostaje) */
         }
       };
       // shadery przed pierwszą klatką: compileAsync (KHR_parallel_shader_compile — kompilacja poza wątkiem głównym, gdzie przeglądarka

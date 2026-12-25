@@ -12,7 +12,7 @@ import type { V3 } from "./pilka";
 
 export type RodzajUjecia = "tv" | "bramka" | "zblizenie" | "wolny" | "rozny" | "karny";
 /** mnożnik szerokości kadru TV przy wznowieniu ze środka (2.1.26, wzór gracza: 18–20 zawodników w kadrze). MODEL. */
-const SZEROKI_SRODEK = 1.6;
+const SZEROKI_SRODEK = 1.45; // 2.1.27: 1,6 → 1,45 — dolna krawędź kadru wchodziła w trybunę (koordynator, 27 s)
 /** Kąty zbliżenia (kierunek kamery od bohatera: wzdłuż jego patrzenia (przód) i w bok, jednostkowe): przód, 3/4, bok, tył z boku —
  *  ostateczność. Wybór: wolny (nikt między kamerą a bohaterem) o najwyższej ocenie (przód + słońce za kamerą). MODEL. */
 const KATY_ZBL: readonly (readonly [number, number])[] = [[0.97, 0.24], [0.97, -0.24], [0.7, 0.71], [0.7, -0.71], [0.2, 0.98], [0.2, -0.98], [-0.6, 0.8], [-0.6, -0.8]];
@@ -116,7 +116,7 @@ export class Rezyser {
     // czysta panorama wzdłuż linii bocznej (kamera równoległa do linii, bez obrotu w poziomie — FILMY_ANALIZA §1.1 / W2);
     // cel przesunięty ku dalszej linii: u góry kadru widać daleką linię boczną z bandami; przy polu karnym — środek pola karnego
     const cz0 = (1 - b) * (-this.bok * 6 + kl(bz * 0.25, -8, 8)) + b * (-this.bok * 4 + kl(bz * 0.3, -8, 8));
-    const cz0s = srodek ? cz0 - this.bok * 9 : cz0; // szeroki plan ze środka: cel dalej — dolna trybuna poza kadrem (uwaga koordynatora 28 s)
+    const cz0s = srodek ? cz0 - this.bok * 12 : cz0; // szeroki plan ze środka: cel dalej — dolna trybuna poza kadrem (uwaga koordynatora 28 s)
     // nachylenie: nominalne, przesunięte tylko tyle, ile trzeba, by punkty toru zmieściły się w pionie (piłka przy bliższej linii,
     // wysoka piłka przy przerzucie / wybiciu)
     const pv = pV(k) * M, a0 = Math.atan2(H, Math.abs(cz0s - camZ));

@@ -682,12 +682,12 @@ export class Odgrywacz {
     // koledzy do strzelca (2.1.27, koordynator: „koledzy podbiegają i cieszą się razem, jeden–dwóch z dystansu, bez przenikania”):
     // bliżsi niż 30 m i dwóch najbliższych dalej; każdy na WŁASNYM miejscu przy strzelcu — z kierunku, z którego biegnie, w odległości
     // rosnącej z kolejnością przybycia (0,95 m + 0,55 m na kolejnego z podobnego kierunku), bez zbiegania w jeden punkt
-    if (this.t - cz.od > 1.2) {
+    if (this.t - cz.od > 0.3) { // 2.1.27: od razu po golu (było 1,2 s) — w zbliżeniu koledzy już są przy strzelcu
       const kol = [...this.ciala.values()].filter((k) => k.sd === c.sd && k.id !== c.id && !k.bramkarz).map((k) => ({ k, d: Math.hypot(k.p[0] - c.p[0], k.p[1] - c.p[1]) })).sort((a, b) => a.d - b.d);
       const bliscy = kol.filter((x) => x.d <= 30), dalecy = kol.filter((x) => x.d > 30).slice(0, 2), zajete: number[] = [];
       for (const { k, d } of [...bliscy, ...dalecy]) {
         const a = Math.atan2(k.p[1] - c.p[1], k.p[0] - c.p[0]); let r = 0.95; for (const z of zajete) if (Math.abs(Math.atan2(Math.sin(a - z), Math.cos(a - z))) < 0.7) r += 0.55;
-        zajete.push(a); k.cel = [c.p[0] + Math.cos(a) * r, c.p[1] + Math.sin(a) * r]; k.celV = d > r + 0.6 ? k.vMax * (d > 30 ? 0.8 : 0.7) : 0;
+        zajete.push(a); k.cel = [c.p[0] + Math.cos(a) * r, c.p[1] + Math.sin(a) * r]; k.celV = d > r + 0.6 ? k.vMax * 0.9 : 0;
       }
     }
   }

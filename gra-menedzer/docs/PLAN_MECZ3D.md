@@ -171,3 +171,13 @@ z tunelu, stadion, kibice, bandy LED, belka wyniku i plansze, minimapa i przycis
 Podział: postać, strój, ręce, twarz, cieszynki — S5; stadion, murawa (materiał), kibice, oprawa TV — S7; reszta i całość — S4.
 Zasady: porównujemy poziom i zasady obrazu (bez kopiowania modeli, znaków, grafiki); realizm i przepisy przed grą; kadry z nagrań
 tylko lokalnie, nigdy do repo; niczego gotowego nie budujemy od nowa.
+
+### Pamięć GPU / JS sceny meczu (koordynator 25.12, po uwagach 1–6, przed głębią ostrości) — start po resecie limitu
+Pomiar 2.1.26 (iPhone Pro Max, 10 min, w tunelu — koordynator powtarza na murawie): GPU szczyt 647 MB (granica 650).
+- A) ~7600 buforów = 99 MB — wspólne geometrie zamiast kopii na zawodnika; 4 tekstury morfów 8192×2×81 RGBA32F = 81 MB —
+  wzór S7 (2818833ce, wyglad3d2110.morfyOpaski / wypalMorfyOpaski; jak lodKsztalt.wypalKsztaltLod): siatka z indeksem, z 81 morfów
+  tylko niezerowe dla postaci, wypalone na CPU — geometria bez morphAttributes (brak DataArrayTexture morfów); albo RGBA16F i wspólna
+  tekstura dla tych samych siatek. Cel: szczyt ≤ 560 MB bez zmiany wyglądu; zmiany modelu postaci uzgodnić z S5; pomiar przed / po.
+- B) JS rośnie ~9 MB/min (664 → 723 MB w 613 s) — sprawdzić po wymuszonym sprzątaniu (gc), czy to wyciek; mierzyć też grę na murawie.
+- Otwarte z arkuszy 26.12: pusta trybuna za bramką w planie TV (S7: wypełnienie trybuny / sektor gości / wychodzenie kibiców —
+  diagnoza zrzuty.mjs --kibice-tv), pasek dolnej trybuny przy wznowieniu ze środka.

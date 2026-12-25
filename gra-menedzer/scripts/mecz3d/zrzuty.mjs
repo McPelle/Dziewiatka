@@ -210,6 +210,74 @@ if (process.argv.includes("--powtorka-ujecia")) {
   console.log("  piłka na żywo (co 10. klatka, ostatnie 3 s przed powtórką):", JSON.stringify(await p.evaluate(() => { const dd = window.__rdzen.narz.diagPilki, mR = Math.max(...dd.filter((e) => e[4] === 1).map((e) => e[0])); const zyw = dd.filter((e) => !e[4] && e[0] <= mR).slice(-260); return zyw.filter((_, i) => i % 10 === 0).map((e) => [e[0], +e[1].toFixed(1), +e[2].toFixed(1), +e[3].toFixed(1), +e[5].toFixed(2)]); })));
   await c.close(); await b.close(); srv.close(); if (bledy.length) console.log("BŁĘDY strony:", [...new Set(bledy)].slice(0, 10)); process.exit(0);
 }
+// --pamiec-postaci (2.1.27, koordynator: GPU szczyt 647 MB — bufory ~100 MB, tekstury morfów 81 MB): spis geometrii sceny —
+// unikalne geometrie z morfami (liczba celów, wierzchołki, części, ile siatek je dzieli, czy wagi zmieniają się w czasie),
+// bufory (atrybuty) i ich bajty wg rodzaju obiektu (postacie / reszta), tekstury morfów (szac. wierzchołki × wektory × cele × 16 B)
+if (process.argv.includes("--pamiec-postaci")) {
+  const { p, c } = await strona(`tempo=1&profil=${process.env.SW_PROFIL || "iphone17promax"}`, UA17, { width: 956, height: 440 }, 1);
+  await p.waitForTimeout(9000); await p.evaluate(() => { window.__klatka = 1 / 60; });
+  const spis = () => p.evaluate(() => { const r = window.__rdzen; let sc = r.siatki[0]?.mesh; while (sc?.parent) sc = sc.parent;
+    const post = new Set(); for (const pc of r.narz.postacie.values()) pc.g.traverse((x) => post.add(x));
+    const geo = new Map(), attr = new Map(); let bP = 0, bR = 0, nP = 0, nR = 0;
+    sc.traverse((x) => { if (!x.isMesh || !x.geometry) return; const g = x.geometry, jestP = post.has(x);
+      for (const a of [...Object.values(g.attributes), ...(g.index ? [g.index] : [])]) { const arr = a.array; if (attr.has(arr)) continue; attr.set(arr, 1); if (jestP) { bP += arr.byteLength; nP++; } else { bR += arr.byteLength; nR++; } }
+      const ma = g.morphAttributes?.position; if (!ma?.length) return; let e = geo.get(g.uuid);
+      if (!e) { const vec = 1 + (g.morphAttributes.normal ? 1 : 0) + (g.morphAttributes.color ? 1 : 0); e = { cz: x.userData?.czesc ?? x.name, cele: ma.length, wierzch: g.attributes.position.count, wektory: vec, siatek: 0, wagi: (x.morphTargetInfluences ?? []).map((v) => +v.toFixed(3)).join(",").slice(0, 60) }; geo.set(g.uuid, e); }
+      e.siatek++; e.MBtekstury = +((e.wierzch * e.wektory * e.cele * 16) / 1048576).toFixed(1); });
+    return { geometrieZMorfami: [...geo.values()], buforyPostaci: { n: nP, MB: +(bP / 1048576).toFixed(1) }, buforyReszta: { n: nR, MB: +(bR / 1048576).toFixed(1) }, info: r.narz.pomiar ? { geometrie: r.narz.pomiar.geometrie, tekstury: r.narz.pomiar.tekstury } : null }; });
+  const A = await spis(); await p.waitForTimeout(6000); const B = await spis();
+  const G = A.geometrieZMorfami; console.log("PAMIĘĆ POSTACI:", JSON.stringify({ geometrieZMorfami: G.length, MBteksturMorfow: +G.reduce((x, e) => x + e.MBtekstury, 0).toFixed(1), cele: [...new Set(G.map((e) => e.cele))], buforyPostaci: A.buforyPostaci, buforyReszta: A.buforyReszta, info: A.info }));
+  console.log("  morfy:", G.map((e) => `${e.cz}:${e.wierzch}w×${e.cele}=${e.MBtekstury}MB/${e.siatek}`).join(" "));
+  console.log("WAGI po 6 s (zmiana = morfy animowane):", JSON.stringify(B.geometrieZMorfami.map((e, i) => [e.cz, e.wagi !== A.geometrieZMorfami[i]?.wagi])));
+  await c.close(); await b.close(); srv.close(); process.exit(0);
+}
+// --wyciek-js (2.1.27, koordynator: JS 670 MB po 229 s → 723 MB po 521 s): sterta JS po wymuszonym GC (CDP) co WJ_CO s przez WJ_S s
+// meczu na murawie, liczba obiektów three (geometrie, tekstury, programy) i największe przyrosty konstruktorów (Runtime.queryObjects)
+if (process.argv.includes("--wyciek-js")) {
+  const { p, c } = await strona(`tempo=1&profil=${process.env.SW_PROFIL || "iphone17promax"}`, UA17, { width: 956, height: 440 }, 1);
+  const cdp = await c.newCDPSession(p); await cdp.send("HeapProfiler.enable");
+  const CO = +(process.env.WJ_CO || 30), ILE = +(process.env.WJ_S || 360), t0 = Date.now(); await p.waitForTimeout(9000);
+  const licz = async () => { const w = {}; for (const k of ["Object", "Array", "Float32Array", "Map", "Set", "Function"]) { try { const { result } = await cdp.send("Runtime.evaluate", { expression: k + ".prototype" });
+      const q = await cdp.send("Runtime.queryObjects", { prototypeObjectId: result.objectId }); const n = await cdp.send("Runtime.callFunctionOn", { objectId: q.objects.objectId, functionDeclaration: "function(){return this.length}", returnByValue: true }); w[k] = n.result.value; } catch { w[k] = -1; } } return w; };
+  const probka = async () => { await cdp.send("HeapProfiler.collectGarbage"); await cdp.send("HeapProfiler.collectGarbage"); const h = await cdp.send("Runtime.getHeapUsage");
+    const r = await p.evaluate(() => { const r = window.__rdzen, i = r.narz.pomiar ?? {}; return { t: +(r.od?.t ?? 0).toFixed(0), geo: i.geometrie, tex: i.tekstury, prog: i.programy }; });
+    return { s: Math.round((Date.now() - t0) / 1000), MB: +(h.usedSize / 1048576).toFixed(1), ...r, ...(process.env.WJ_OBIEKTY ? { obiekty: await licz() } : {}) }; }; // licz: wyniki queryObjects trzyma CDP — sam zawyża przyrost
+  if (process.env.WJ_MIGAWKI) { // dwie migawki sterty co WJ_MIGAWKI s — przyrost wg (typ, nazwa) węzłów
+    const migawka = async () => { await cdp.send("HeapProfiler.collectGarbage"); let txt = ""; const f = (e) => { txt += e.chunk; }; cdp.on("HeapProfiler.addHeapSnapshotChunk", f);
+      await cdp.send("HeapProfiler.takeHeapSnapshot", { reportProgress: false }); cdp.off("HeapProfiler.addHeapSnapshotChunk", f); const S = JSON.parse(txt); txt = "";
+      const m = S.snapshot.meta, NF = m.node_fields.length, iT = m.node_fields.indexOf("type"), iN = m.node_fields.indexOf("name"), iS = m.node_fields.indexOf("self_size"), typy = m.node_types[0];
+      const w = new Map(); for (let i = 0; i < S.nodes.length; i += NF) { const t = typy[S.nodes[i + iT]]; let n = S.strings[S.nodes[i + iN]]; if (t === "string" || t === "concatenated string" || t === "sliced string") n = "(str)"; else if (t === "code") n = "(code)"; else n = n.slice(0, 60);
+        const k = t + " " + n, e = w.get(k) ?? [0, 0]; e[0]++; e[1] += S.nodes[i + iS]; w.set(k, e); } return w; };
+    const A = await migawka(); await p.waitForTimeout(+process.env.WJ_MIGAWKI * 1000); const B = await migawka();
+    const d = [...B].map(([k, v]) => { const a = A.get(k) ?? [0, 0]; return [k, v[0] - a[0], v[1] - a[1]]; }).sort((x, y) => y[2] - x[2]);
+    console.log("PRZYROST MIGAWEK (węzły, KB):"); for (const [k, n, by] of d.slice(0, 30)) console.log("  ", n, (by / 1024).toFixed(0), k);
+    await c.close(); await b.close(); srv.close(); process.exit(0); }
+  if (process.env.WJ_PROBKI) { // miejsca alokacji obiektów, które przeżyły GC (próbkowanie sterty) — kto trzyma przyrost
+    await probka(); await cdp.send("HeapProfiler.startSampling", { samplingInterval: 4096 }); await p.waitForTimeout(+process.env.WJ_PROBKI * 1000);
+    await cdp.send("HeapProfiler.collectGarbage"); await cdp.send("HeapProfiler.collectGarbage"); const { profile } = await cdp.send("HeapProfiler.getSamplingProfile");
+    const naStos = []; const idz = (n, st) => { const f = n.callFrame, s2 = [...st, `${f.functionName || "(anon)"}@${(f.url || "").split("/").pop()}:${f.lineNumber}`]; if (n.selfSize) naStos.push([n.selfSize, s2.slice(-6).join(" < ")]); for (const k of n.children) idz(k, s2); };
+    idz(profile.head, []); const sum = new Map(); for (const [b, k] of naStos) sum.set(k, (sum.get(k) ?? 0) + b);
+    console.log("ALOKACJE ŻYWE (KB, stos od wywołującego):"); for (const [k, v] of [...sum].sort((x, y) => y[1] - x[1]).slice(0, 25)) console.log("  ", (v / 1024).toFixed(0), k.split(" < ").reverse().join(" < "));
+    await c.close(); await b.close(); srv.close(); process.exit(0); }
+  const wyn = [await probka()]; console.log("WYCIEK JS", JSON.stringify(wyn[0]));
+  while ((Date.now() - t0) / 1000 < ILE) { await p.waitForTimeout(CO * 1000); const x = await probka(); wyn.push(x); console.log("WYCIEK JS", JSON.stringify(x)); }
+  const a = wyn[1] ?? wyn[0], z = wyn[wyn.length - 1]; console.log("WYCIEK JS podsumowanie:", JSON.stringify({ MBnaMin: +((z.MB - a.MB) / Math.max(1, (z.s - a.s) / 60)).toFixed(2), od: a.MB, do: z.MB, sek: z.s - a.s }));
+  await c.close(); await b.close(); srv.close(); process.exit(0);
+}
+// --kibice-tv (2.1.27, koordynator: trybuna za bramką pusta w planie TV, pełna w powtórce): kamera TV przy polu karnym, kadr
+// zwykły i po wyłączeniu odcinania (frustumCulled) siatek kibiców — różnica = kibice błędnie odcinani poza kadrem
+if (process.argv.includes("--kibice-tv")) {
+  const { p, c } = await strona("tempo=1&profil=iphone17promax" + (process.env.WIDZOWIE ? "&widzowie=" + process.env.WIDZOWIE : ""), UA17, { width: 956, height: 440 }, 1);
+  await p.waitForTimeout(9000);
+  const ustaw = () => p.evaluate(() => { const r = window.__rdzen; r.narz.kamera = { poz: [22, 30, 95], cel: [44, 0, -6], fov: 24 }; });
+  await ustaw(); await p.evaluate(() => { window.__klatka = 1 / 120; }); await p.waitForTimeout(1500); await p.evaluate(() => { window.__klatka = 0; }); await p.waitForTimeout(400);
+  await p.screenshot({ path: path.join(WYJ, "kibice_tv_A.jpg"), type: "jpeg", quality: 80 });
+  const info = await p.evaluate(() => { const r = window.__rdzen; let sc = r.siatki[0]?.mesh; while (sc?.parent) sc = sc.parent; const w = []; sc.traverse((x) => { if (x.isMesh && /^kibic/.test(x.name)) { w.push([x.name, x.visible, x.frustumCulled, x.isInstancedMesh ? x.count : 1]); x.frustumCulled = false; } }); return w; });
+  await p.evaluate(() => { window.__klatka = 1 / 120; }); await p.waitForTimeout(800); await p.evaluate(() => { window.__klatka = 0; }); await p.waitForTimeout(400);
+  await p.screenshot({ path: path.join(WYJ, "kibice_tv_B.jpg"), type: "jpeg", quality: 80 });
+  console.log("KIBICE:", info.length, JSON.stringify(info.slice(0, 40)));
+  await c.close(); await b.close(); srv.close(); process.exit(0);
+}
 // --koszt-kart (2.1.27): koszt kart włosów na LOD 2 (długie fryzury, dalekoTez) — plan TV, profil SW_PROFIL (domyślnie słaby):
 // wywołania rysowania i czas rysowania z kartami i bez (te same klatki, przełączane na przemian), średnie z serii.
 if (process.argv.includes("--koszt-kart")) {
@@ -304,6 +372,7 @@ if (process.argv.includes("--sekwencja-26")) {
   const kadry = []; const opis = () => p.evaluate(() => { const r = window.__rdzen, n = r.narz; const cz = n.cieszynka, cs = r.o.cieszy && r.o.t < r.o.cieszy.do ? ` · cieszynka ${cz ? cz.klip + (cz.gest ? " ✓" : " ✗") : "bieg"}` : ""; return (n.powtorka ? `powtórka: ${n.powtorka}` : `${r.rezyser.teraz.rodzaj}${r.rezyser.wymuszoneTeraz ? " (" + r.rezyser.wymuszoneTeraz + ")" : ""}`) + cs; });
   const kadr = async (t) => { await p.evaluate(() => { window.__klatka = 0; }); await p.waitForTimeout(250); kadry.push([(await p.screenshot({ type: "jpeg", quality: 72 })).toString("base64"), `${t.toFixed(1)} s · ${await opis()}`]); await p.evaluate((k) => { window.__klatka = k; }, KROK); };
   const czekajKl = async (n) => { const k0 = await p.evaluate(() => window.__kl); await p.waitForFunction((k) => window.__kl >= k, k0 + n, { timeout: 600000, polling: 50 }); };
+  console.log("POMIAR klatki 0:", JSON.stringify(await p.evaluate(() => { const m = window.__rdzen.narz.pomiar; return m ? { wywolania: m.wywolania, trojkaty: m.trojkaty, geometrie: m.geometrie, tekstury: m.tekstury, msRysowania: +m.msRysowania.toFixed(1), szczebel: m.szczebel } : null; })));
   let t = 0; await kadr(t); for (let i = 0; i < 2; i++) { await czekajKl(Math.round(2 / KROK)); t += 2; await kadr(t); } // szeroki plan TV
   await p.evaluate(() => { const r = window.__rdzen, m = window.__mecz.m, a = m.dom.naBoisku[9];
     r.o.minuta({ sek: [{ x: 58, y: 50, nosnik: a }, { x: 72, y: 50, nosnik: a }, { x: 80, y: 49, nosnik: a }, { x: 85, y: 52, nosnik: a }, { x: 100, y: 46, h: 1.4, nosnik: a, zdarzenie: "gol" }], klucz: "sekwencja|gol", delta: { strz: [1, 0], faule: [0, 0], gole: [1, 0] }, kartki: [] }); });

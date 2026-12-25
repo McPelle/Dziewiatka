@@ -7,11 +7,20 @@ import { ustawLod } from "./pilkarzModel";
  *  Safari na iPhonie zamykało mecz 3D). Wagi są stałe dla osoby, a mimika działa tylko na pełnym modelu (haczyk twarzy jest na
  *  siatce planu bliskiego), więc obraz się nie zmienia; w trójkątach planu dalekiego nie ma też liczenia 81 morfów na klatkę.
  *  Ten sam wzór co dzieckoLod.dopisz. Wołać po złożeniu postaci (twarz i sylwetka nałożone). Wielokrotne wywołanie nic nie robi. */
-export function wypalKsztaltLod(g: THREE.Object3D): number {
+export function wypalKsztaltLod(g: THREE.Object3D): number { return wypalKsztalt(g, (cz) => cz === "SkoraLod" || cz === "StrojLod"); }
+
+/** 2.1.27 (koordynator: GPU szczyt 647 MB, tekstury morfów ~98 MB) — kształt osoby wpisany także w siatki planu BLISKIEGO, których
+ *  kształt nie zmienia się w meczu (strój, buty, dłonie, stopy): tekstura 81 morfów jest jedna na geometrię (te same dla 26 osób),
+ *  ale wierzchołki × 81 × 16 B (buty 10 184 w. → 8192 × 2 × 81 RGBA32F = 21 MB) — wypalone pozycje to wierzchołki × 12 B na osobę.
+ *  Głowa zostaje z morfami (mimika twarzy, linia włosów, oczy: twarzModelu / twarzZywa). Wzór S7: wyglad3d2110.wypalMorfyOpaski. */
+export const WYPALANE_BLISKO = new Set(["Koszulka", "Spodenki", "Spodnie", "Buty", "KolnierzButa", "Sznurowki", "Lajkry", "Skarpety", "Przedramie", "Dlonie", "Stopy"]);
+export function wypalKsztaltBlisko(g: THREE.Object3D): number { if (g.userData.lodDziecka) return 0; return wypalKsztalt(g, (cz) => WYPALANE_BLISKO.has(cz)); }
+
+function wypalKsztalt(g: THREE.Object3D, czesc: (cz: string) => boolean): number {
   if (g.userData.lodDziecka) return 0; // dziecko z eskorty: dzieckoLod wpisuje kształt sam
   let ile = 0;
   g.traverse((x) => {
-    const m = x as THREE.SkinnedMesh, cz = m.userData.czesc; if (!m.isMesh || (cz !== "SkoraLod" && cz !== "StrojLod")) return;
+    const m = x as THREE.SkinnedMesh, cz = m.userData.czesc as string | undefined; if (!m.isMesh || !cz || !czesc(cz)) return;
     const geo = m.geometry, mp = geo.morphAttributes.position, wagi = m.morphTargetInfluences; if (!mp?.length || !wagi) return;
     const P = geo.getAttribute("position"), n = P.count, d = new Float32Array(n * 3), rel = geo.morphTargetsRelative; let suma = 0;
     for (let i = 0; i < n; i++) { d[i * 3] = P.getX(i); d[i * 3 + 1] = P.getY(i); d[i * 3 + 2] = P.getZ(i); }
