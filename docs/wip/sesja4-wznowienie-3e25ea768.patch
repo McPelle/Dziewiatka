@@ -1,0 +1,60 @@
+From 3e25ea768123f3b788d7e061acfa7871ed83c62e Mon Sep 17 00:00:00 2001
+From: McPelle <McPelle@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 18:05:46 +0000
+Subject: [PATCH] =?UTF-8?q?[mecz3d]=20WIP:=20kadr=20TV=20na=20=C5=9Brodek?=
+ =?UTF-8?q?=20przed=20wznowieniem=20po=20golu=20(pasek=20trybuny=20u=20do?=
+ =?UTF-8?q?=C5=82u=20nadal=20na=2027=20s=20=E2=80=94=20niedoko=C5=84czone)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01GmL7GQxxBH2GNoJCaahsTJ
+---
+ gra-menedzer/src/ui/mecz3d/MeczGrany3D.tsx    | 8 +++++++-
+ gra-menedzer/src/ui/mecz3d/rdzen/odgrywacz.ts | 3 +++
+ 2 files changed, 10 insertions(+), 1 deletion(-)
+
+diff --git a/gra-menedzer/src/ui/mecz3d/MeczGrany3D.tsx b/gra-menedzer/src/ui/mecz3d/MeczGrany3D.tsx
+index 29b3fb289..ce689e883 100644
+--- a/gra-menedzer/src/ui/mecz3d/MeczGrany3D.tsx
++++ b/gra-menedzer/src/ui/mecz3d/MeczGrany3D.tsx
+@@ -643,6 +643,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
+       // piłka w obrazie z klatki bufora (rdzeń + przesunięcie osłony) — jedna funkcja dla powtórki i pomiaru zgodności z grą
+       const obrazPilki = (k: import("./powtorka").KlatkaPowtorki, out: THREE.Vector3) => out.set(k.pilka[0] + k.osl[0], k.pilka[1] + R_PILKI * 0.6, k.pilka[2] + k.osl[1]);
+       { const kd = nowaKlatka(bufor), v = new THREE.Vector3(); narz.obrazBufora = (n) => n < bufor.pierwszy || n >= bufor.licznik ? null : obrazPilki(bufor.odczyt(n, kd), v).toArray(); }
++      let tPrzedWzn = -1, poPowt = false; // kadr wznowienia po golu (2.1.27)
+       let powt: { odtw: OdtwarzaczPowtorki; xBramki: number; zGolu: number; kam: StanKamery; tkaniny: ReturnType<typeof stanTkanin>; tR: number; wrocila: boolean; /** ostatnia klatka nagrania */ ostR: number; /** dobieg piłki do siatki (x, y, z po 1/60 s) */ ogon: Float64Array } | null = null;
+       const klPrev = nowaKlatka(bufor); // klatka przed ostatnią (ruch ciał w dobiegu)
+       let golZa = -1, golX = 0, golZ = 0, golT = -1, strzalT = -1, zblZa = -1;
+@@ -882,7 +883,12 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
+         const bohater = od.zdarzenia.length ? (() => { const z = [...od.zdarzenia].reverse().find((x) => x.typ === "gol" || x.typ === "strzal"); const c = z?.kto ? od.ciala.get(z.kto) : undefined; ktoB = c ? z!.kto : undefined; kierB = c ? [c.h[0] * f, c.h[1] * f] : undefined; return c ? [c.p[0] * f, c.p[1] * f] as [number, number] : undefined; })() : undefined;
+         // zbliżenie: pozostali zawodnicy (kąt kamery bez zasłony — rezyser), tylko gdy reżyser jest w zbliżeniu
+         const inni = rez.wymuszoneTeraz === "zblizenie" ? [...od.ciala.values()].filter((c) => c.id !== ktoB).map((c) => [c.p[0] * f, c.p[1] * f] as const) : undefined;
+-        const uj = rez.krok({ pilka: [bp[0] * f, bp[1], bp[2] * f], vPilki: [od.pilka.v[0] * f, od.pilka.v[1], od.pilka.v[2] * f], atak, bohater, inni, bohaterKier: kierB, slonce: slonceKier }, dt);
++        // przed rozpoczęciem ze środka: kamera TV (liczona też w tle powtórki) kadruje środek — szeroki plan wznowienia, nie piłkę po golu
++        // przy bliższej bandzie (pasek trybuny u dołu kadru po powrocie z powtórki); od powtórki albo 12 s po golu (bez powtórki) — wcześniej
++        // plan zostaje przy bramce (cieszynka, zbliżenie)
++        if (!od.przedWznowieniem) { tPrzedWzn = -1; poPowt = false; } else { if (tPrzedWzn < 0) tPrzedWzn = od.t; if (powt) poPowt = true; }
++        const wzn = od.przedWznowieniem && (poPowt || od.t - tPrzedWzn > 12);
++        const uj = rez.krok({ pilka: wzn ? [0, 0.11, 0] : [bp[0] * f, bp[1], bp[2] * f], vPilki: wzn ? [0, 0, 0] : [od.pilka.v[0] * f, od.pilka.v[1], od.pilka.v[2] * f], atak, bohater, inni, bohaterKier: kierB, slonce: slonceKier }, dt);
+         rez.aspekt = W() / H(); klinTV?.ustaw(uj.rodzaj === "tv" ? kamera.position : null);
+         { const O = powt?.odtw; narz.powtorka = O ? (O.faza === "ujecie" ? O.odcinek!.uj : "plansza") : null;
+           narz.powtorkaPilka = kl && powt ? [pilka.position.x, pilka.position.y, pilka.position.z, powt.xBramki, ogI] : undefined;
+diff --git a/gra-menedzer/src/ui/mecz3d/rdzen/odgrywacz.ts b/gra-menedzer/src/ui/mecz3d/rdzen/odgrywacz.ts
+index 092afc2c5..2e6119e11 100644
+--- a/gra-menedzer/src/ui/mecz3d/rdzen/odgrywacz.ts
++++ b/gra-menedzer/src/ui/mecz3d/rdzen/odgrywacz.ts
+@@ -122,6 +122,9 @@ export class Odgrywacz {
+   /** wykonawca rzutu karnego w przerwie przed strzałem (stoi na rozbiegu) */ private karnyKto: string | null = null;
+   /** bieżący stały fragment (do wznowienia) — migawka AI: przepis */ private sfgAkt: { rodzaj: string; sd: Strona | undefined; miejsce: [number, number]; krotko?: boolean; posredni?: boolean } | null = null;
+   /** po golu: kto rozpoczyna — ustawienie do wznowienia na końcu przerwy (2.1.26) */ wznowPoGolu: Strona | null = null;
++  /** 2.1.27 (koordynator: pasek trybuny u dołu kadru przy wznowieniu): przerwa przed rozpoczęciem ze środka — kamera TV kadruje środek
++   *  boiska (szeroki plan wznowienia), nie piłkę toczącą się / niesioną po golu. Tylko odczyt (bez wpływu na symulację). */
++  get przedWznowieniem(): boolean { return this.wznowPoGolu !== null || (this.stoi > 0 && this.sfgAkt?.rodzaj === "wznowienie"); }
+   /** cieszynka strzelca po golu (scena gra klip, gdy strzelec dobiegł) */ cieszy: { kto: string; id3d: number; od: number; do: number } | null = null;
+   /** wybór wznowienia bramkarza gracza (krótko / długo) — do migawki AI, ważny, dopóki ten bramkarz ma piłkę */ private zamiarBramkarza: "krotko" | "dlugo" | null = null;
+   private przygot = 0; private stoi = 0; private aiT = 0; private los: Los; private warunki: WarunkiLotu;
+-- 
+2.43.0
+
