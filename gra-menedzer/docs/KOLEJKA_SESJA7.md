@@ -61,3 +61,6 @@ Zasada gracza (nadrzędna): nie budujemy na nowo tego, co już jest — najpierw
 | Spiker hali i plaży (nagłośnienie) + unikalne głosy nowych osób | 2.1.24 | gotowe: testy spiker_fp_naglosnienie, unikalnosc_nowe_osoby |
 | Nazwa stadionu na czołowej krawędzi dachu (Gdynia i inne) | 2.1.24 | po spikerze i otoczeniu |
 | Mozaika krzesełek Gdyni (powrót) | 2.1.24 | gdy z daleka średni kolor sektora = dawny (uśredniać gotowy kolor sektora) |
+| G45 trybuny i osoby z bliska: brzeg kamizelki poszarpany, skóra spod czapki, ręce bez dłoni, kanciaści kibice w 1. rzędach i strzępy, odłamki przy murku, nocą trybuny prawie czarne | 2.2.0 (po resecie) | najpierw przyczyna (LOD, wycinanie alfa, przenikanie siatek). Noc: S4 — mnożniki NOC_TV w MeczGrany3D (misa/krzesła 0,28, tłum 0,25, tłumKoniec 0,55; brak odbicia murawy na trybuny), S7 — materiał kibiców (emisja/albedo); wspólny pomiar L trybun nocą |
+| Zrzuty sceny z kompletem widzów | przy G45 | bez zmiany silnika: harness sceny S4 (scripts/mecz3d/harness.tsx) — `widzowie=N` w haszu → prop widzowie MeczGrany3D; w mecz7.mjs N = pojemność stadionu z danych klubu |
+| G46 napis z krzesełek (POZNAŃ i inne stadiony) | 2.4.0 | dane stadionu nie mają napisu ani mechanizmu (mozaika = losowe kolory; MOZAIKA_GDYNI wyłączona w 2.1.23 — brunatne sektory z kamery TV) |
