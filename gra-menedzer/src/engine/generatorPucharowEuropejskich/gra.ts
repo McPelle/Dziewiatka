@@ -47,6 +47,7 @@ import { bezImiennika } from "../osobyGenerowane/realne";
 import { przytnijSkrzynke } from "../skrzynka";
 import { DEBIUT_LM_OD, wystapili, zapiszWystepyLM } from "../debiutLM";
 import { zakonczenieKrokiem3 } from "../spiker/bezpieczenstwo";
+import { podrozeUefa } from "./podroze";
 
 void wczytajSedziowUefa(); // listy sędziów UEFA (generatorSedziow) — też leniwie
 
@@ -129,6 +130,7 @@ export function dzienUefa(s: StanGry, data: Date) {
   if (sz.mojKlub) zgloszenia(s, sz, dzis);
   zgloszeniaPL(s, sz, dzis); // 2.1.20 P105: te same listy A/B dla polskich klubów AI
   przetworzDo(sz, dzis, silnikGry(s));
+  podrozeUefa(s, sz, dzis, (id) => kadraUefaKlubu(s, sz, id), (t) => wiad(s, t)); // P63: podróż na wyjazd — klub gracza i polskie kluby AI tak samo
   if (sz.mojKlub) { przygotujGosci(s, sz, dzis); ogloszPrzelozenie(s, sz); przedMeczemUefa(s, sz, dzis, (t) => wiad(s, t)); }
   ksieguj(s, sz); doWiadomosci(s, sz); synchronizujEuropa(s, sz);
 }
