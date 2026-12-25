@@ -8,7 +8,7 @@
 //  2. Polska na koszulce: herbKadryUri() = godło RP (plik z Commons, PD), nie rysunek;
 //  3. rysunek zastępczy = tylko neutralne pole (bez motywu z opisu), a luki = kraje bez pliku (liczba zgodna z docs/LUKI_HERBY_KADR.md);
 //  4. jedno źródło: żaden moduł src/ poza herbFederacji.ts nie wczytuje herby.ts ani plików assets/herby/reprezentacje/;
-//  5. parytet karier: ta sama decyzja herbu w karierze menedżera (klub istniejący), własnego klubu i po wczytaniu zapisu (JSON →
+//  5. parytet karier: ta sama decyzja herbu w karierze menedżera (klub istniejący), własnego klubu, zawodnika i po wczytaniu zapisu (JSON →
 //     przygotujZTekstu) — herb kadry nie zależy od stanu kariery.
 import { ustawZiarno } from "../testy-gry/srodowisko"; // MUSI być pierwsze
 import "./png";
@@ -79,6 +79,14 @@ const bledy: string[] = []; const ok = (w: boolean, t: string) => { if (!w) bled
   ustawZiarno(4242);
   const sA = startKariery({ ...sc("istniejacy"), sciezkaId: SCIEZKI[0].id }); kariery.push(["menedżer", sA]);
   const sB = startKariery({ ...sc("wlasny"), sciezkaId: SCIEZKI[0].id, poziom: 99 }); kariery.push(["własny klub", sB]);
+  {
+    const { swiatDlaKreatora, klubyStartowe, stworzKariereZawodnika } = await import("../../src/engine/karieraZawodnika");
+    const { propozycjeTwarzy } = await import("../../src/engine/tworzenieZawodnika");
+    ustawZiarno(5151); const sZ = swiatDlaKreatora(SCIEZKI[0].id); const kl = klubyStartowe(sZ, "amator")[0];
+    stworzKariereZawodnika(sZ, { imie: "Jan", nazwisko: "Kowalski", dataUr: `01.03.${sZ.sezon - 19}`, pozS: "NAP", noga: "lewa", wzrost: 180, start: "amator", klubId: kl.klubId, dna: propozycjeTwarzy(sZ, 1, "hk")[0] });
+    kariery.push(["zawodnik", sZ]);
+    kariery.push(["wczytany zapis (zawodnik)", przygotujZTekstu(JSON.stringify(sZ)) as StanGry]);
+  }
   kariery.push(["wczytany zapis (menedżer)", przygotujZTekstu(JSON.stringify(sA)) as StanGry]);
   const wzor = decyzje(sA);
   for (const [n, s] of kariery) ok(decyzje(s) === wzor, `parytet: ${n} — inna decyzja herbu kadry`);
