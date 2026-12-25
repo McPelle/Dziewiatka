@@ -6356,6 +6356,17 @@ async function sekcja100HalaSesja3() {
         return { suma, tab: t.reduce((x: number, w: any) => x + w.pkt + (w.ujemne ?? 0), 0), wd: t.reduce((x: number, w: any) => x + w.wDogr, 0), wk: t.reduce((x: number, w: any) => x + w.wKarne, 0) }; });
       const okP = JSON.stringify([p1, p2, p3, pf]) === JSON.stringify([[3, 0], [2, 0], [1, 0], [1, 1]]) && zrodla.every(Boolean) && kariery.every((k) => k.suma === k.tab);
       ok(okP, `plaża — punkty 3/2/1/0 (PZPN 2026 art. 8 ust. 1): czas gry ${p1}, dogrywka ${p2}, karne ${p3}, futsal remis ${pf}; ta sama reguła w liga/finały/puchar/turnieje ${zrodla.join("/")}; kariery menedżer i zawodnik: suma punktów meczów = tabela (${kariery.map((k) => `${k.suma}=${k.tab}, po dogrywce ${k.wd}, po karnych ${k.wk}`).join("; ")})`); }
+    // 2.1.27 (G61, sesja 3): prawdziwe osoby Futsal Ekstraklasy 2026/27 — warstwa danych: stałe, unikalne id, te same w każdej karierze,
+    // deterministycznie i bez zapisu w stanie (świat 11 × 11 bez zmian); połączenie z bazą 11 × 11 tylko przy zgodnym nazwisku i dacie urodzenia
+    { const R = await import("../../src/engine/futsalPlaza/realniFP"); const D = await import("../../src/data/kadryFutsalFE");
+      const swiaty = [swiatMenedzera(), swiatZawodnika()].map((w) => JSON.parse(JSON.stringify(w)) as any);
+      const przed = swiaty.map((s) => JSON.stringify(s)); const listy = swiaty.map((s) => R.osobyRealneFE(s)); const po = swiaty.map((s) => JSON.stringify(s));
+      const n = D.KADRY_FE.reduce((x, k) => x + k.kadra.length, 0), ids = listy[0].map((o) => o.id), unik = new Set(ids).size === ids.length;
+      const zgodne = JSON.stringify(listy[0]) === JSON.stringify(listy[1]) && JSON.stringify(listy[0]) === JSON.stringify(R.osobyRealneFE(swiaty[0]));
+      const kolizja = ids.filter((id) => swiaty.some((s) => !!s.zawodnicy[id])).length;
+      const zle = listy.flatMap((l, i) => l.filter((o) => o.polaczonyZ && (swiaty[i].zawodnicy[o.polaczonyZ]?.dataUr !== o.dataUr))).length;
+      const ok1 = ids.length === n && unik && zgodne && przed.every((x, i) => x === po[i]) && kolizja === 0 && zle === 0 && D.KADRY_FE_STRONA.sezon === "2026/2027";
+      ok(ok1, `Futsal Ekstraklasa 2026/27 — ${ids.length}/${n} prawdziwych osób, id unikalne ${unik}, kariery menedżer i zawodnik 1:1 ${zgodne}, stan bez zmian ${przed.every((x, i) => x === po[i])}, kolizje id ${kolizja}, połączenia z 11 × 11 ${listy[0].filter((o) => o.polaczonyZ).length} (błędnych ${zle})`); }
     // 2.1.20: komplety hali i plaży jako dane i ekonomia (FE art. 32.5, 32.1 b, 10.8; umowa sprzętowa wspólnym kodem sponsorów 11 × 11)
     { const KP = await import("../../src/engine/futsalPlaza/komplety"), SZ = await import("../../src/engine/generatorSponsorow/szczebel"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
       const E = FP.ligaFP(s, "fEkstra", 2026, undefined), Z = FP.ligaFP(s, "fZPN", 2026, "mazowieckie"), B = FP.ligaFP(s, "pEkstra", 2027, undefined);
