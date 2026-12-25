@@ -6337,6 +6337,12 @@ async function sekcja100HalaSesja3() {
       const lod = /geo\.setIndex\(indeksLod\(src, c4k, !!o\.boso\)\)/.test(czytaj("src/ui/three/pilkarzModel.ts")); // G56 + scalenie S5 d01b7e9e2: LOD 1/2 boso bez getrów, skarpet i butów w siatce stroju
       ok(okT && zLata === 0 && zZapasu > 0 && droga && lod && JSON.stringify(s) === s0,
         `plaża to lato (G58): temperatura ubioru z terminu plaży = temperaturaPlazy ${okT} (${tMin}–${Math.max(...tP.map(({ t }: any) => t.temp))} °C; futsal bez terminu); w najchłodniejszym terminie zawodnicy i sędziowie bez długich rękawów, rękawiczek, termo, czapek zimowych i długich lajkr: ${zLata} (dawny zapas 16 °C: ${zZapasu}); droga termin → scena (tylko z profilem dyscypliny — 11 × 11 bez zmian) → haki ubioru i tłum areny ${droga}; LOD boso ${lod}; zapis bez zmian`); }
+    // 2.1.27 (G58 reszta, sesja 3): tłum plaży latem — szorty (goła łydka), klapki, więcej czapek z daszkiem przez wspólny uniform
+    // U_UBIOR.uLato; ustawia go TYLKO scena dyscypliny z temperaturą (plaża ≥ LATO_TLUMU) i zeruje przy zwolnieniu — 11 × 11 i hala bez zmian
+    { const UK = await import("../../src/ui/three/zasoby/ubiorKibicow"), k3 = czytaj("src/ui/three/zasoby/kibic3d.ts"), g3 = czytaj("src/ui/mecz3d/MeczGrany3D.tsx");
+      const okL = UK.U_UBIOR.uLato.value === 0 && /sh\.uniforms\.uLato = U_UBIOR\.uLato/.test(k3) && /uLato > 0\.5 && d4 < 0\.7 && vLok\.y < 0\.02\) \? skora : spodnie/.test(k3)
+        && /U_UBIOR\.uLato\.value = dys && o\.temp != null && o\.temp >= LATO_TLUMU \? 1 : 0/.test(g3) && /__zwolnij = \(\) => \{ cancelAnimationFrame\(raf\); U_UBIOR\.uLato\.value = 0;/.test(g3);
+      ok(okL, "plaża latem (G58): tłum w szortach, klapkach i czapkach z daszkiem tylko na plaży (uLato z temperatury terminu), zerowane przy zwolnieniu sceny; 11 × 11 i hala bez zmian"); }
     // 2.1.20: komplety hali i plaży jako dane i ekonomia (FE art. 32.5, 32.1 b, 10.8; umowa sprzętowa wspólnym kodem sponsorów 11 × 11)
     { const KP = await import("../../src/engine/futsalPlaza/komplety"), SZ = await import("../../src/engine/generatorSponsorow/szczebel"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
       const E = FP.ligaFP(s, "fEkstra", 2026, undefined), Z = FP.ligaFP(s, "fZPN", 2026, "mazowieckie"), B = FP.ligaFP(s, "pEkstra", 2027, undefined);
