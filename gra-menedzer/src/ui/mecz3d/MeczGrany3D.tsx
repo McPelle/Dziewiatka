@@ -877,7 +877,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
             zawodnik: (id) => s.zawodnicy[id], sedziowie: sedz, postacie, sedziowie3d,
             eskorta: PM.eskortaMeczu(!dys, m.poziom, !!m.puchar, o.widzowie ?? reg.jakosc.tlum, [o.stroje?.dom.pole.baza ?? barwy[0], o.stroje?.dom.pole.dodatek ?? barwyKlubu(kD.nazwa)[1]]),
             belka: { nazwy: [kD.nazwa, kG.nazwa], herby: [herbKlubu(kD), herbKlubu(kG)], barwy, podpis: PM.podpisBelki(s, m, dz) }, start: (T) => ubior.plansza(T),
-            klatkaSceny: (cz, wy, dtP, cel) => { ubior.klatka(cz, wy, dtP, m, [0, 0]); stad.ledy?.aktualizuj(dtP); if (slonce && offSlonca) { slonce.target.position.set(cel[0], 0, cel[2]); slonce.position.copy(slonce.target.position).add(offSlonca); } },
+            klatkaSceny: (cz, wy, dtP) => { ubior.klatka(cz, wy, dtP, m, [0, 0]); stad.ledy?.aktualizuj(dtP); if (u!.renderer.shadowMap.enabled && slonce?.castShadow) cienS?.klatka(kamera); }, // pudło cienia wg kadru — jak w klatce meczu
             hud: (w) => setWPowtorce(!w), gotowa: () => setGotowa(true), czasNaKlatke: () => (typeof o.czasNaKlatke === "function" ? o.czasNaKlatke() : o.czasNaKlatke),
             stoi: () => !!(oRef.current.ukryta || oRef.current.wstrzymajRender || (oRef.current.tempo ?? 1) === 0), anulowano: () => anul, ...dodatkiPM });
           if (anul) return; } }
