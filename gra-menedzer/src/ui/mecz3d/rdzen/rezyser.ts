@@ -11,6 +11,8 @@ import { BOISKO, G, zmianaBoiska } from "./stale";
 import type { V3 } from "./pilka";
 
 export type RodzajUjecia = "tv" | "bramka" | "zblizenie" | "wolny" | "rozny" | "karny";
+/** mnożnik szerokości kadru TV przy wznowieniu ze środka (2.1.26, wzór gracza: 18–20 zawodników w kadrze). MODEL. */
+const SZEROKI_SRODEK = 1.6;
 export interface Ujecie { rodzaj: RodzajUjecia; poz: V3; cel: V3; fov: number }
 export interface StanSceny {
   pilka: V3; vPilki: V3;
@@ -93,7 +95,11 @@ export class Rezyser {
     const M = 0.76; let aMin = 9, aMax = -9; for (const q of pkt) { const a = Math.atan2(H - q[1], Math.abs(q[2] - camZ)); aMin = Math.min(aMin, a); aMax = Math.max(aMax, a); }
     const pV = (kk: number) => Math.atan((kk * tanH0) / this.aspekt); // połowa pionowego FOV [rad] dla mnożnika kk
     if (aMax - aMin > 2 * M * pV(k)) k = Math.max(k, (Math.tan((aMax - aMin) / (2 * M)) * this.aspekt) / tanH0);
-    k = Math.min(k, 1.45);
+    // 2.1.26 (wzór gracza, noc 26.12): wznowienie ze środka (piłka stoi na środku boiska) — szeroki plan, w kadrze 18–20 zawodników
+    // (ok. 1,6 × szerokości kadru gry, ~60 m); w otwartej grze stały zoom jak dotąd (~35–40 m). Przejście wygładza kaskada w krok().
+    const srodek = Math.hypot(bx, bz) < 1.5 && Math.hypot(vx, vz) < 0.3 && by < 0.35;
+    if (srodek) k = Math.max(k, SZEROKI_SRODEK);
+    k = Math.min(k, srodek ? SZEROKI_SRODEK : 1.45);
     const FOV_H = (360 / Math.PI) * Math.atan(k * tanH0), polSzer = k * tanH0 * dist; // połowa szerokości kadru na wysokości celu
     // położenie linii bramkowej w kadrze (ułamek połowy szerokości od środka): w otwartej grze 0,5 (75% kadru); przy polu karnym
     // bramka po stronie przycisków → 0,24 (ok. 62% kadru), po stronie gałki → 0,4 (ok. 30% kadru). Prawa strona ekranu = +x·bok.
@@ -120,7 +126,8 @@ export class Rezyser {
       // plecy z nazwiskiem z bliska) — zawodnik biegnie do narożnika / ławki / trybun, więc kierunek „od środka” to jego bieg
       const [hx, hz] = s.bohater ?? [bx, bz]; const d = Math.hypot(hx, hz * 1.4);
       const ux = d > 3 ? hx / d : sx, uz = d > 3 ? (hz * 1.4) / d : 0;
-      return { rodzaj: r, poz: [hx - ux * 4.6, 1.75, hz - uz * 4.6], cel: [hx + ux * 4, 1.25, hz + uz * 4], fov: 34 };
+      // 2.1.26: od dołu (wzór gracza — strzelec z dołu), 5,6 m za nim i 1,4 m w bok (bliżej zasłaniał go każdy zawodnik obok)
+      return { rodzaj: r, poz: [hx - ux * 5.6 - uz * 1.4, 0.95, hz - uz * 5.6 + ux * 1.4], cel: [hx + ux * 2, 1.55, hz + uz * 2], fov: 30 };
     }
     if (r === "wolny") { // nisko za wykonawcą, bramka w środku kadru
       const xg = sx * HX, dx = xg - bx, dz = -bz, d = Math.hypot(dx, dz) || 1;

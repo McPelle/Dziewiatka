@@ -210,6 +210,28 @@ if (process.argv.includes("--powtorka-ujecia")) {
   console.log("  piłka na żywo (co 10. klatka, ostatnie 3 s przed powtórką):", JSON.stringify(await p.evaluate(() => { const dd = window.__rdzen.narz.diagPilki, mR = Math.max(...dd.filter((e) => e[4] === 1).map((e) => e[0])); const zyw = dd.filter((e) => !e[4] && e[0] <= mR).slice(-260); return zyw.filter((_, i) => i % 10 === 0).map((e) => [e[0], +e[1].toFixed(1), +e[2].toFixed(1), +e[3].toFixed(1), +e[5].toFixed(2)]); })));
   await c.close(); await b.close(); srv.close(); if (bledy.length) console.log("BŁĘDY strony:", [...new Set(bledy)].slice(0, 10)); process.exit(0);
 }
+// --sekwencja-26 (scena 26.12): Lech – Cracovia, kadr co ok. 2 s czasu gry (stały krok 1/60) — szeroki plan TV → akcja bramkowa
+// (gol wstrzyknięty minutą, jak --powtorka-ujecia) → zbliżenie / powtórki → wznowienie; arkusz z podpisami ujęć.
+// Warunki z env: SEK_PROFIL (iphone17promax | slaby), SEK_NOC=1 (20:30), SEK_W×SEK_H (domyślnie 956×440), WIDZOWIE.
+if (process.argv.includes("--sekwencja-26")) {
+  const W = +(process.env.SEK_W || 956), Hh = +(process.env.SEK_H || 440), noc = process.env.SEK_NOC === "1", prof = process.env.SEK_PROFIL || "iphone17promax";
+  const KROK = 1 / +(process.env.SEK_FPS || 20); // stały krok gry (domyślnie 1/20 s — jak na wolnym telefonie); kadr co 2 s gry
+  const { p, c } = await strona(`tempo=1&profil=${prof}&noc=${noc ? 1 : 0}&godz=${noc ? "20:30" : "15:00"}${process.env.WIDZOWIE ? "&widzowie=" + process.env.WIDZOWIE : ""}`, UA17, { width: W, height: Hh }, 1);
+  await p.waitForTimeout(8000);
+  await p.evaluate((k) => { window.__kl = 0; const f = () => { window.__kl++; requestAnimationFrame(f); }; requestAnimationFrame(f); window.__klatka = k; }, KROK);
+  const kadry = []; const opis = () => p.evaluate(() => { const r = window.__rdzen, n = r.narz; return n.powtorka ? `powtórka: ${n.powtorka}` : `${r.rezyser.teraz.rodzaj}${r.rezyser.wymuszoneTeraz ? " (" + r.rezyser.wymuszoneTeraz + ")" : ""}`; });
+  const kadr = async (t) => { await p.evaluate(() => { window.__klatka = 0; }); await p.waitForTimeout(250); kadry.push([(await p.screenshot({ type: "jpeg", quality: 72 })).toString("base64"), `${t.toFixed(0)} s · ${await opis()}`]); await p.evaluate((k) => { window.__klatka = k; }, KROK); };
+  const czekajKl = async (n) => { const k0 = await p.evaluate(() => window.__kl); await p.waitForFunction((k) => window.__kl >= k, k0 + n, { timeout: 600000, polling: 50 }); };
+  let t = 0; await kadr(t); for (let i = 0; i < 2; i++) { await czekajKl(Math.round(2 / KROK)); t += 2; await kadr(t); } // szeroki plan TV
+  await p.evaluate(() => { const r = window.__rdzen, m = window.__mecz.m, a = m.dom.naBoisku[9];
+    r.o.minuta({ sek: [{ x: 58, y: 50, nosnik: a }, { x: 72, y: 50, nosnik: a }, { x: 80, y: 49, nosnik: a }, { x: 85, y: 52, nosnik: a }, { x: 100, y: 46, h: 1.4, nosnik: a, zdarzenie: "gol" }], klucz: "sekwencja|gol", delta: { strz: [1, 0], faule: [0, 0], gole: [1, 0] }, kartki: [] }); });
+  let poPowt = -1; for (let i = 0; i < 26; i++) { await czekajKl(Math.round(2 / KROK)); t += 2; await kadr(t); const pw = await p.evaluate(() => !!window.__rdzen.narz.powtorka);
+    if (pw) poPowt = 0; else if (poPowt >= 0 && ++poPowt >= 4) break; } // do ok. 8 s po powtórce (zbliżenie strzelca, wznowienie)
+  const ark = await c.newPage(); await ark.setViewportSize({ width: 1500, height: 900 });
+  await ark.setContent(`<body style="margin:0;background:#000;display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px">${kadry.map(([k, o]) => `<div style="position:relative"><img style="width:100%;display:block" src="data:image/jpeg;base64,${k}"><span style="position:absolute;left:4px;top:3px;color:#fff;background:#0009;font:13px sans-serif;padding:1px 4px">${o}</span></div>`).join("")}</body>`);
+  const f = path.join(WYJ, `sekwencja26_${noc ? "noc" : "dzien"}_${prof}_${W}x${Hh}.jpg`); await ark.screenshot({ path: f, type: "jpeg", quality: 70, fullPage: true }); console.log("arkusz", f, kadry.length, "kadrów:", kadry.map((x) => x[1]).join(" | "));
+  await c.close(); await b.close(); srv.close(); if (bledy.length) console.log("BŁĘDY strony:", [...new Set(bledy)].slice(0, 10)); process.exit(0);
+}
 // --powtorka: mecz do pierwszego gola (przyspieszony), potem klatki powtórki (zza bramki i z boku) — arkusz
 if (process.argv.includes("--powtorka")) {
   const { p, c } = await strona("tempo=1&profil=iphone17promax", UA17, { width: 800, height: 367 });
