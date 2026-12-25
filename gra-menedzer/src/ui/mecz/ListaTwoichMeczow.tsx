@@ -16,6 +16,7 @@ import { Herb } from "../Herb";
 import { K, st } from "../styl";
 import { M, akcentA } from "../motyw";
 import { TytulSekcji, ZnakWyniku, rodzajWyniku, type RodzajWyniku } from "../ds/ekrany";
+import { useUklad } from "../ds/responsywnosc"; // Z8
 
 export const MIESIAC = ["Styczeń", "Luty", "Marzec", "Kwiecień", "Maj", "Czerwiec", "Lipiec", "Sierpień", "Wrzesień", "Październik", "Listopad", "Grudzień"];
 /** Kolor temperatury w terminarzu: mróz — niebieski, chłód — błękit, upał — pomarańcz. */
@@ -71,8 +72,10 @@ export function pozycjeTerminarza(s: StanGry, o: { terminarz: [string, string][]
 
 /** Wiersz meczu — ten sam w obu karierach. */
 export function WierszTwojegoMeczu({ p, onLayout }: { p: PozycjaMeczu; onLayout?: (e: LayoutChangeEvent) => void }) {
+  const szerEkranu = useUklad().szer; // Z8
   if (p.pauza || !p.dom || !p.gosc) return <Text style={[st.maly, { paddingVertical: 6 }]} onLayout={onLayout}>{p.nr} kolejka — pauza</Text>;
   const rywal = p.uSiebie ? p.gosc : p.dom;
+  const waski = szerEkranu < 375; // Z8: 320 px — długa nazwa mniejszym krojem (słowo „Termalica” mieści się w kolumnie)
   return (
     <Pressable onPress={p.onPress} disabled={!p.onPress} onLayout={onLayout} accessibilityRole={p.onPress ? "button" : undefined}
       style={({ pressed }) => [st.wiersz, { paddingVertical: 7, minHeight: 48, borderTopWidth: 1, borderTopColor: K.linia, opacity: p.biezacy ? 1 : p.rozegrany ? 0.95 : 0.7 }, p.biezacy && { backgroundColor: akcentA(0.08), borderRadius: 10, paddingHorizontal: 4 }, pressed && { opacity: 0.6 }]}>
@@ -87,7 +90,7 @@ export function WierszTwojegoMeczu({ p, onLayout }: { p: PozycjaMeczu; onLayout?
       </View>
       <Herb klub={rywal} rozmiar={26} />
       <View style={{ flex: 1, minWidth: 0, marginLeft: 8 }}>
-        <Text numberOfLines={3} /* Z8: trzywyrazowe nazwy (Bruk-Bet Termalica Nieciecza) bez „…” */ style={[st.tekst, { fontSize: 14, fontWeight: "700", lineHeight: 17 }]}>{nazwaWyswietlana(rywal.nazwa)}</Text>
+        <Text numberOfLines={3} /* Z8: trzywyrazowe nazwy (Bruk-Bet Termalica Nieciecza) bez „…” */ style={[st.tekst, { fontSize: waski && (nazwaWyswietlana(rywal.nazwa) ?? "").length > 20 ? 12.5 : 14, fontWeight: "700", lineHeight: 17 }]}>{nazwaWyswietlana(rywal.nazwa)}</Text>
         <Text numberOfLines={2} style={{ color: K.szary, fontSize: 11 }}>{p.uSiebie ? "u siebie" : "na wyjeździe"}</Text>
       </View>
       {p.dodatek ? <View style={{ marginLeft: 6, alignItems: "flex-end" }}>{p.dodatek}</View> : null}
