@@ -789,6 +789,7 @@ export interface StanGry {
   zwolniony: boolean;
   licznikId: number;
   koniecSezonu: boolean;
+  dataKoncaSezonu?: string; // G136 (sekcja 351): „dziś” po ostatniej kolejce (RRRR-MM-DD), gdy zmiana klubu przed przełomem przeszła do ligi, która skończyła sezon wcześniej — data nie cofa się (brak = z terminarza ligi, jak dotąd)
   puchar: Puchar | null;
   juniorRozgrywki?: RozgrywkiJun; // ligi i puchary juniorów (U-19, U-17) w regionie
   rekordy?: Rekordy; // rekordy klubu (najlepsze miejsce, punkty, król strzelców, największa wygrana)
