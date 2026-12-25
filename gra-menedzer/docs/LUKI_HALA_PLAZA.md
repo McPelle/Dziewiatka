@@ -11,12 +11,12 @@ Nic nie jest zmyślane: pozycje M i — to lista do uzupełnienia przy kolejnych
 | BSF ABJ Bochnia | P | P | P | M (z herbu) | P | P | P* | P* |
 | Constract Olsztyn | P | P | P | M (z herbu) | P | P | P* | P* |
 | ENEA Red Dragons Pniewy | P | P | P | M (z herbu) | P | P | P* | P* |
-| FC Reiter Toruń | P | P | P | M (z herbu) | P | — | P* | P* |
+| FC Reiter Toruń | P | P | P | M (z herbu) | P | P | P* | P* |
 | Futsal Wiara Lecha | P | P | P | M (z herbu) | P | P | P* | P* |
 | Futsal Świecie | P | P | P | M (z herbu) | P | P | P* | P* |
 | GI Malepszy Leszno | P | P | P | M (z herbu) | P | P | P* | P* |
 | Jagiellonia Białystok | P | P | P | M (z herbu) | P | P | P* | P* |
-| Jaxan Śląsk Wrocław | P | P | P | M (z herbu) | P | — | P* | P* |
+| Jaxan Śląsk Wrocław | P | P | P | M (z herbu) | P | P | P* | P* |
 | KKF Motus Kazimierza Wielka | P | P | P | M (z herbu) | P | P | P* | P* |
 | Legia Warszawa | P | P | P | M (z herbu) | P | P | P* | P* |
 | Piast Gliwice | P | P | P | M (z herbu) | P | P | P* | P* |
@@ -65,7 +65,7 @@ Nic nie jest zmyślane: pozycje M i — to lista do uzupełnienia przy kolejnych
 | Herb | 57% | 0% |
 | Barwy | 0% | 0% |
 | Hala / arena | 54% | 0% |
-| Adres | 46% | 0% |
+| Adres | 54% | 0% |
 | Skład | 57% | 0% |
 | Trener | 57% | 0% |
 
@@ -82,7 +82,7 @@ P* — prawdziwe dane zapisane w plikach danych (src/data/kadryFutsalFE.ts), jes
 | Powołania plaża (prawdziwi zawodnicy) | P* częściowo — skład meczowy z oficjalnego serwisu BSWW (24.05.2026, EBSL El Puerto de Santa María): 12 nazwisk, imię tylko u bramkarza (F. Mańka), bez klubów — src/data/kadryPolskiFP.ts |
 | Trener kadry plażowej | P* — Andrzej Szłapa (BSWW beachsoccer.com/teams/Poland i Wikipedia pl, zgodne) — src/data/kadryPolskiFP.ts |
 
-**Razem:** 304 pól, z czego nie-prawdziwych (M lub —): **216**. Po każdej łatce podać, ile ubyło.
+**Razem:** 304 pól, z czego nie-prawdziwych (M lub —): **214**. Po każdej łatce podać, ile ubyło.
 
 ## Próby (źródła, data)
 
@@ -92,4 +92,5 @@ P* — prawdziwe dane zapisane w plikach danych (src/data/kadryFutsalFE.ts), jes
 - 25.12.2026 — kadry i trenerzy 16 drużyn Futsal Ekstraklasy z oficjalnego serwisu ligi (270 zawodników; strony oznaczone sezonem 2027/2028, wariantu 2026/27 brak w treści) — src/data/kadryFutsalFE.ts.
 - 25.12.2026 — weryfikacja sezonu kadr Futsal Ekstraklasy na 4 drużynach (Piast, Jagiellonia, Legia, Rekord): strony klubów („Sezon 26/27”, „Sezon 2026/27”, „Kadra sezon 2026/2027”, komunikaty Rekordu XII 2026) i protokoły meczów ligi 29.08–03.10.2026 zgodne z kadrami — etykieta 2027/2028 błędna, kadry = 2026/27.
 - 25.12.2026 — kadry Polski: futsal — Wikipedia pl i en (trener B. Korczyński, powołania XI 2026), brak drugiego niezależnego źródła (pzpn.pl 403; uefa.com bez sprawdzonego adresu) → luka; plaża — beachsoccer.com (trener A. Szłapa, skład meczu 24.05.2026 bez imion i klubów), Wikipedia pl zgodna co do trenera; skład z klubami w Wikipedii z 2023 (nieaktualny).
+- 25.12.2026 — hale i adresy Futsal Ekstraklasy: FC Reiter Toruń — adres SP 28 z listy szkół Miasta Torunia (sp28.torun.pl 503); Jaxan Śląsk Wrocław — hala AWF potwierdzona meczami domowymi jesieni 2026 (strona /hala klubu z UPWr nieaktualna), adres ze strony AWF; TEXOM EUROBUS Przemyśl — strona drużyny w serwisie ligi podaje tylko adres kontaktowy klubu (Czarneckiego 7, nie jako hala), strony meczów domowych 05.09–28.11.2026 bez hali, mosir.przemysl.pl nieosiągalny (DNS) — luka.
 - 25.12.2026 — punktacja plaży 3/2/1/0 w turniejach BSWW potwierdzona (beachsoccer.com, „Laws of the game”) — poza tabelą klubów.
