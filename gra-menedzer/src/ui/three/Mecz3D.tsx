@@ -87,6 +87,7 @@ import { podlaczDzwiek3D } from "../dzwiek/most3d";
 import { NapisyKomentarza } from "../komentarz3d/NapisyKomentarza";
 import { ustawStanStroju } from "./zasoby/tkaniny";
 import { naszywkaProjektu, strojMeczu } from "../naszywkiObraz";
+import { barwyKibicowGosci } from "../kibice/barwyKibicowGosci"; // jedna reguła barw sektora gości z MeczGrany3D
 import { DEBIUT_LM_OD, debiutantLM, fazaZDebiutem } from "../../engine/debiutLM";
 import { dataGry } from "../../engine/extranet";
 import { jestDerby } from "../../engine/derby";
@@ -137,7 +138,7 @@ import { gwizdek, gwizdyTrybun, kopniecie, napiecie, oklaski, reakcjaTrybun, ust
 import { planOtoczeniaMeczu, nowyRezyserTrybun, wierzchLawki, miejscePodajacego, celRozgrzewki } from "./otoczenieMeczu"; // otoczenie meczu wg szczebla: służby, media, podający, rozgrzewka, ławka, reakcje trybun
 import { postacOsoby, postacZUbioru } from "./osoby3d";
 import { ubiorOsoby, type UbiorOsoby, type WarunkiOsoby } from "../ubiorOsob";
-import { aparatFoto, racaNaMurawie, rekwizytyPrzyBoisku, tablicaReczna } from "./otoczenieMeczu/sceneria3d";
+import { aparatFoto, racaNaMurawie, rekiFotoreportera, rekwizytyPrzyBoisku, stanowiskoFotoreportera, tablicaReczna } from "./otoczenieMeczu/sceneria3d";
 import { podepnijDiagnostyke } from "./renderer/utworzRenderer";
 import { bajtyTekstury, dprSceny, parametryAktywne, probkiMsaa } from "../jakosc4k/profil"; import { anizotropia4k, zarejestrujTeksture, zrodlo4k } from "../jakosc4k/tekstury3d"; // 2.1.18: fundament 4K — rozdzielczość renderu wg profilu (4K: natywny DPR w limicie 4K)
 import { dnaTreneraGracza } from "../wiekOsoby";
@@ -268,7 +269,7 @@ export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje: strojeWej,
     ustawMeczReklam(zewn?.opis?.dom ?? (meczKadry ? { rodzaj: "reprezentacja", nazwa: meczKadry.faza, kat: meczKadry.kat } : m));
     const stad = zbudujStadion(s, kdS, { noc: ust.noc, wieczor, snieg: ust.pogoda === "snieg", deszcz: ust.pogoda === "deszcz", mroz: mrozDachu(pogPlan?.temp, m.realizm?.pogoda) /* dach rozsuwany zasunięty w mróz (plan pogody TV albo pogoda meczu) */, widzowie: ust.widzowie, lekka: ust.lekka, budowy: kdS === kd && m.dom.klubId === s.mojKlub ? s.budowy : undefined, tablica: kdS === kd ? op?.tablica : undefined,
       // duże stadiony: kibice gości w sektorze trybuny (osobne reakcje); małe boiska: „klatka” gości niżej
-      goscie: !ust.pusto && kdS.pojemnosc >= 3000 && ((m.sektorGosci ?? 0) > 0 || ust.derby) ? { kolory: [stroje.gosc.pole.baza, stroje.gosc.pole.dodatek], ile: Math.min(900, m.sektorGosci ?? 300), kraj: meczKadry && kg && kg.nazwa !== "Polska" ? kg.nazwa : undefined } : undefined });
+      goscie: !ust.pusto && kdS.pojemnosc >= 3000 && ((m.sektorGosci ?? 0) > 0 || ust.derby) ? { kolory: meczKadry ? [stroje.gosc.pole.baza, stroje.gosc.pole.dodatek] : barwyKibicowGosci(kg?.nazwa ?? "", stroje.gosc.pole), ile: Math.min(900, m.sektorGosci ?? 300), kraj: meczKadry && kg && kg.nazwa !== "Polska" ? kg.nazwa : undefined } : undefined });
     ustawMeczReklam(null);
     const golTab = [m.gd, m.gg]; // tablica wyników stadionu: gol pojawia się na niej dopiero po animacji gola 3D
     if (ust.lekka) uproscMaterialy(stad.grupa);
@@ -350,7 +351,7 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
     const obrysMlyna = () => { const o = stad.obrysy ?? []; return o.find((b) => Math.abs(b.srX) > DL / 2 && b.srX < 0) ?? o.find((b) => b.srZ < -SZ / 2) ?? o[0]; };
     if (!ust.pusto && ust.widzowie > 0) {
       // race w młynie gospodarzy (na kibicach, nie przed kamerą): miękki migoczący blask, dym z każdej racy, światło (pełna grafika)
-      racyEf = stworzRace(pozycjeRac(60, obrysMlyna(), DL, SZ), ust.lekka); race = racyEf.punkty; scena.add(racyEf.grupa);
+      racyEf = stworzRace(pozycjeRac(60, obrysMlyna(), DL, SZ), ust.lekka, { noc: !!ust.noc }); race = racyEf.punkty; scena.add(racyEf.grupa);
       dym = new THREE.Mesh(new THREE.SphereGeometry(1, 4, 3), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.0, depthWrite: false })); dym.visible = false; // dym: cząstki w racyEf
     }
     // piłka meczowa (zimą wersja zimowa) + cień — wzór paneli, barwy i znak marki z katalogu piłek 2026/27 (ui/three/pilkaTekstura)
@@ -883,7 +884,7 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
     for (const sx of [-1, 1]) for (let i = 0; i < ileFoto; i++) {
       const fr = sx === -1 && i === 0 ? osobaSwiata(s, m.dom.klubId, "fotoreporter", 0) : undefined; // łatka 1.6.7: fotoreporter lokalnej gazety — ta sama osoba co sezon
       const p = postacOsoby("fotoreporter", fr?.id ?? `foto-${idM}-${sx}-${i}`, { ...wOs, amator: otoP.foto.amator || !otoP.foto.napis }, { dna: fr?.dna ?? dnaTla("dziennikarz", idM, sx * 10 + i), seed: 1100 + i * 7 + sx, lekka: ust.lekka }, false);
-      wDloni(p, 0, aparatFoto(otoP.foto.amator), 0.05);
+      if (otoP.foto.amator) wDloni(p, 0, aparatFoto(true), 0.05); else { stanowiskoFotoreportera(p.g); p.poza = "siedzi"; p.pozaT = 1; p.g.userData.fotoSiedzi = true; } // zawodowy: stołek i monopod (sceneria3d)
       const z = (i % 2 ? 1 : -1) * (6 + Math.floor(i / 2) * 3.5); p.g.position.set(sx * (DL / 2 + 2.4), 0, z); p.g.rotation.y = sx > 0 ? -Math.PI / 2 : Math.PI / 2; p.g.traverse((o) => (o.castShadow = false)); scena.add(p.g); fotografowie.push(p);
     }
     for (let i = 0; i < ileChlopcow; i++) { const dzial = otoP.podajacy.kto === "dzialacz"; // chłopcy od piłek (mniejsi), z zapasową piłką w dłoni
@@ -2069,7 +2070,7 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
         for (const x of sylwetki) { const dal = x.p.g.visible && x.p.g.position.distanceToSquared(cam.position) > (x.d * (x.d >= 90 ? lod.mnZawodnikow : lod.mnSylwetek)) ** 2 && powtorka <= 0; x.s.visible = dal; if (x.p.rig) x.p.rig.korzen.visible = !dal; } }
       // rezerwowi siedzą na ławce przez cały mecz (także w tunelu, celebracji i powtórce)
       // fotoreporterzy: aparat przy oku, gdy akcja zbliża się do ich bramki; chłopcy od piłek podają piłkę przy aucie; sztab przy ławce
-      for (const p of fotografowie) { const sx = Math.sign(p.g.position.x); anim(p, 0, dt); if (Math.sign(pilka.position.x) === sx && Math.abs(pilka.position.x) > 22) { gestZgiety(p, 0, [-0.25, -0.25, 1], [0.35, 0.85, 0.45]); gestZgiety(p, 1, [0.25, -0.3, 1], [-0.3, 0.6, 0.7]); obrocDo(p.g, Math.atan2(pilka.position.x - p.g.position.x, pilka.position.z - p.g.position.z), dt, 2); } }
+      for (const p of fotografowie) { const sx = Math.sign(p.g.position.x); if (p.g.userData.fotoSiedzi) { p.poza = "siedzi"; anim(p, 0, dt); rekiFotoreportera(p); if (Math.sign(pilka.position.x) === sx && Math.abs(pilka.position.x) > 22) obrocDo(p.g, Math.atan2(pilka.position.x - p.g.position.x, pilka.position.z - p.g.position.z), dt, 2); continue; } anim(p, 0, dt); if (Math.sign(pilka.position.x) === sx && Math.abs(pilka.position.x) > 22) { gestZgiety(p, 0, [-0.25, -0.25, 1], [0.35, 0.85, 0.45]); gestZgiety(p, 1, [0.25, -0.3, 1], [-0.3, 0.6, 0.7]); obrocDo(p.g, Math.atan2(pilka.position.x - p.g.position.x, pilka.position.z - p.g.position.z), dt, 2); } }
       if (eskorta && wyjscie <= 2.4 && eskorta.obiekt.visible) { if (!eskorta.zejscie(dt, tunelEsk) && wyjscie <= 0) eskorta.obiekt.visible = false; } // dzieci schodzą do tunelu
       for (const x of chlopcy) { anim(x.p, 0, dt); if (autKierT > 1.6 && x.p.g.position.distanceTo(pilka.position) < 22) { x.p.poza = "aut"; x.p.pozaT = 0.5; } }
       tabRT = Math.max(0, tabRT - dt); tabR.obj.visible = tabRT > 0; if (tabRT > 0 && tabRP?.rig) { tabRP.poza = "trzymaSzal"; tabRP.pozaT = 0.2; } // kierownik z tabliczką nad głową

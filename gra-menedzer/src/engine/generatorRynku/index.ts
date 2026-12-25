@@ -37,6 +37,7 @@ import { czTer } from "../audyt2026/rodzaj";
 import { chronionyBramkarzAI } from "../kadryLimity/bramkarze"; // B5
 import { koniecWypozyczenZZagr, umowaZawodnika, wypozyczenieZZagrAI } from "../przepisyKadrowe/wypozyczenia";
 import { etykietaUefa } from "../klubyUefa/rynek";
+import { dzienSprzedazyZPrzymusu } from "../aiKlubu/sprzedazZPrzymusu";
 
 export { profilAgenta, nowyAgent, prowizjaAgentaDla, stylNegocjacji, agencjaAgenta } from "./agenci";
 export { deklaracjaWazna, zgodaNaZmiane, ZASADY_AMATORA, jestAmatorem } from "./amatorzy";
@@ -61,6 +62,7 @@ export function dzienRynku(s: StanGry): void {
   postepLicytacji(s);
   noweLicytacjeDnia(s);
   zagranicaDnia(s);
+  dzienSprzedazyZPrzymusu(s); // P78: dług / zaległości / licencja → klub AI sprzedaje w oknie (gracz: ostrzeżenie zarządu)
   falszywePlotkiDnia(s);
   opcjeWykupuWOfertach(s);
   dementujStare(s, losRynku(s, st, "dementi"));

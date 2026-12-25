@@ -48,10 +48,11 @@ import { odbierzNoweB } from "../smaczkiB/stan";
 import { dopiszDzien, linijkaTygodnia, migawkaTygodnia, otworzTydzien, zamknijTydzien } from "./tydzien"; // P113: „Mój tydzień”
 
 /** Migawka liczników zawodnika przed dniem (różnica po dniu = jego mecz). */
-interface Migawka { sezon: number; min: number; mecze: number; gole: number; asysty: number; zolte: number; mk: number; gk: number; jun?: { sezon: number; kat: string; m: number; g: number; a: number; oc: number } }
+interface Migawka { sezon: number; min: number; mecze: number; gole: number; asysty: number; zolte: number; mk: number; gk: number; rez?: number[]; jun?: { sezon: number; kat: string; m: number; g: number; a: number; oc: number } }
 function migawka(s: StanGry, z: Zawodnik): Migawka {
   const r = statySezonu(s, z).razem;
-  return { sezon: s.sezon, min: r[LZ.min], mecze: r[LZ.mecze], gole: r[LZ.gole], asysty: r[LZ.asysty], zolte: r[LZ.zolte], mk: z.meczeKariera ?? 0, gk: z.goleKariera ?? 0, jun: z.jun ? { ...z.jun } : undefined };
+  const rz = statySezonu(s, z).wg.REZ; // 2.1.25 (G23): licznik meczów w innym zespole klubu (REZ) osobno — patrz meczeSeniorow
+  return { sezon: s.sezon, min: r[LZ.min], mecze: r[LZ.mecze], gole: r[LZ.gole], asysty: r[LZ.asysty], zolte: r[LZ.zolte], mk: z.meczeKariera ?? 0, gk: z.goleKariera ?? 0, ...(rz ? { rez: [rz[LZ.mecze], rz[LZ.min], rz[LZ.gole], rz[LZ.asysty], rz[LZ.zolte], rz[LZ.wyj]] } : {}), jun: z.jun ? { ...z.jun } : undefined };
 }
 
 /** Wiadomości świata o zawodniku, które zostają w dzienniku kariery (nagrody, plebiscyty, kadry, powołania, urodziny). */
@@ -86,8 +87,8 @@ export function pilnujSwiata(s: StanGry) {
   }
 }
 
-const wynikMeczu = (s: StanGry, w: { dom: string; gosc: string; gd: number; gg: number; karne?: [number, number] }) => {
-  const dom = w.dom === s.mojKlub;
+const wynikMeczu = (s: StanGry, w: { dom: string; gosc: string; gd: number; gg: number; karne?: [number, number] }, klubId = s.mojKlub) => {
+  const dom = w.dom === klubId;
   // puchar rozstrzygnięty w karnych: gd/gg mają +1 dla zwycięzcy serii (puchar.ts) — w rejestrze wynik z boiska + seria karnych
   const k = w.karne, gd = k ? w.gd - (k[0] > k[1] ? 1 : 0) : w.gd, gg = k ? w.gg - (k[1] > k[0] ? 1 : 0) : w.gg;
   const my = dom ? gd : gg, oni = dom ? gg : gd;
@@ -139,13 +140,20 @@ function meczeSeniorow(s: StanGry, z: Zawodnik, m0: Migawka, typDnia: string, ko
     if (w) lista.push({ w, rozgrywki: "Liga" });
   }
   if (s.relacjaPuchar && s.relacjaPuchar.licznik === s.licznikDni && !lista.some((x) => x.w === s.relacjaPuchar!.w)) lista.push({ w: s.relacjaPuchar.w, rozgrywki: s.relacjaPuchar.nazwa });
-  if (!lista.length) return [];
   const r = statySezonu(s, z).razem; const ten = m0.sezon === s.sezon;
-  const sMin = ten ? r[LZ.min] - m0.min : r[LZ.min];
-  const sMecze = Math.max((z.meczeKariera ?? 0) - m0.mk, ten ? r[LZ.mecze] - m0.mecze : r[LZ.mecze]);
-  const sGole = Math.max(ten ? r[LZ.gole] - m0.gole : 0, (z.goleKariera ?? 0) - m0.gk);
-  const sAsysty = ten ? Math.max(0, r[LZ.asysty] - m0.asysty) : 0;
-  const sKartki = ten ? Math.max(0, r[LZ.zolte] - m0.zolte) : 0;
+  // 2.1.25 (G23): mecz zawodnika w INNYM zespole klubu tego dnia (powołanie I↔II, PZPN IX/140; silnik: zaliczWystep →
+  // z.meczeRezerwy, statystykiLigowe → kod REZ) — osobny wpis dziennika z meczem tamtego zespołu. Dawniej liczniki REZ
+  // trafiały do wpisu meczu pierwszego zespołu: kalendarz pokazywał 76 min w meczu, w którym zawodnik nie zagrał.
+  const rz = statySezonu(s, z).wg.REZ, rz0 = ten ? m0.rez ?? [0, 0, 0, 0, 0, 0] : [0, 0, 0, 0, 0, 0];
+  const dRez = rz ? [rz[LZ.mecze] - rz0[0], rz[LZ.min] - rz0[1], rz[LZ.gole] - rz0[2], rz[LZ.asysty] - rz0[3], rz[LZ.zolte] - rz0[4], rz[LZ.wyj] - rz0[5]] : [0, 0, 0, 0, 0, 0];
+  const mRez = dRez[0] > 0 ? meczInnegoZespolu(s, z, kolejka0) : null;
+  const odejmij = mRez ? dRez : [0, 0, 0, 0, 0, 0];
+  if (!lista.length && !mRez) return [];
+  const sMin = (ten ? r[LZ.min] - m0.min : r[LZ.min]) - odejmij[1];
+  const sMecze = Math.max((z.meczeKariera ?? 0) - m0.mk, ten ? r[LZ.mecze] - m0.mecze : r[LZ.mecze]) - odejmij[0];
+  const sGole = Math.max(ten ? r[LZ.gole] - m0.gole : 0, (z.goleKariera ?? 0) - m0.gk) - odejmij[2];
+  const sAsysty = ten ? Math.max(0, r[LZ.asysty] - m0.asysty - odejmij[3]) : 0;
+  const sKartki = ten ? Math.max(0, r[LZ.zolte] - m0.zolte - odejmij[4]) : 0;
   const niedostepny = !!decyzja && ["kontuzja", "zawieszenie", "zaMlody", "niedostepny"].includes(decyzja.status);
   const zbuduj = (w: W, rozgrywki: string, zagral: boolean, xi: boolean, minuty: number, gole: number, asysty: number, kartki: number): MeczZawodnika => {
     const rola: MeczZawodnika["rola"] = zagral ? (xi ? "XI" : "zLawki") : lawka0 ? "lawka" : niedostepny ? "niedostepny" : "pozaKadra";
@@ -153,8 +161,14 @@ function meczeSeniorow(s: StanGry, z: Zawodnik, m0: Migawka, typDnia: string, ko
     const nota = zagral ? Math.max(1, Math.min(10, Math.round(oc * 10) / 10)) : null;
     const sm = statystykiWyniku(w); // P44: pełne statystyki meczu drużyny (te same co w relacji menedżera)
     const czerwona = czerwonaZProtokolu(w, z.id, zagral);
-    return { data: dataWpisu(data), sezon: s.sezon, kolejka: kolejka0 + 1, rozgrywki, druzyna: "seniorzy", klubId: s.mojKlub, ...wynikMeczu(s, w), ...(sm ? { staty: sm } : {}), ...czerwona, rola, minuty: zagral ? Math.max(1, Math.min(120, Math.round(minuty))) : 0, gole: Math.max(0, gole), asysty: Math.max(0, asysty), kartki: Math.max(0, kartki), nota, ...(nota != null ? { opisNoty: opisNoty(nota) } : {}) };
+    const kl = w === mRez?.w ? mRez.klubId : s.mojKlub;
+    return { data: dataWpisu(data), sezon: s.sezon, kolejka: kolejka0 + 1, rozgrywki, druzyna: "seniorzy", klubId: kl, ...wynikMeczu(s, w, kl), ...(sm ? { staty: sm } : {}), ...czerwona, rola, minuty: zagral ? Math.max(1, Math.min(120, Math.round(minuty))) : 0, gole: Math.max(0, gole), asysty: Math.max(0, asysty), kartki: Math.max(0, kartki), nota, ...(nota != null ? { opisNoty: opisNoty(nota) } : {}) };
   };
+  const wpisRez = mRez ? [zbuduj(mRez.w, mRez.rozgrywki, true, mRez.xi || dRez[5] > 0, Math.max(1, dRez[1]), Math.max(0, dRez[2]), Math.max(0, dRez[3]), Math.max(0, dRez[4]))] : [];
+  if (!lista.length) return wpisRez;
+  if (wpisRez.length) return [...meczeWlasne(), ...wpisRez];
+  return meczeWlasne();
+  function meczeWlasne(): MeczZawodnika[] {
   if (lista.length === 1) {
     const { w, rozgrywki } = lista[0];
     let minuty = sMin;
@@ -187,6 +201,24 @@ function meczeSeniorow(s: StanGry, z: Zawodnik, m0: Migawka, typDnia: string, ko
     zbuduj(L.w, L.rozgrywki, zagralL, uL.xi, uL.minuty, Math.min(uL.gole, sGole), zagralL ? sAsysty : 0, uL.kartki),
     zbuduj(P.w, P.rozgrywki, zagralP, uP ? uP.xi : minP >= 60, minP, golP, zagralL ? 0 : sAsysty, Math.max(uP?.kartki ?? 0, sKartki - uL.kartki)),
   ];
+  }
+}
+
+/** 2.1.25 (G23): mecz innego zespołu klubu (rezerwy / pierwszy zespół dla zawodnika rezerw) rozegrany w tej kolejce,
+ *  w którym zagrał zawodnik — ten, w którego protokole jest; inaczej pierwszy mecz zespołu z rodziny klubu w tej kolejce. */
+function meczInnegoZespolu(s: StanGry, z: Zawodnik, kolejka0: number): { w: W; klubId: string; rozgrywki: string; xi: boolean } | null {
+  const moj = s.kluby[s.mojKlub]; if (!moj) return null;
+  const rodzina = new Set(Object.values(s.kluby).filter((k) => k.id !== s.mojKlub && (k.rezerwaDla === s.mojKlub || moj.rezerwaId === k.id || (!!moj.rezerwaDla && (k.id === moj.rezerwaDla || k.rezerwaDla === moj.rezerwaDla)))).map((k) => k.id));
+  if (!rodzina.size) return null;
+  let wybor: { w: W; klubId: string; rozgrywki: string; xi: boolean } | null = null;
+  for (const l of s.ligi) for (const w of l.wyniki[kolejka0] ?? []) {
+    const klubId = rodzina.has(w.dom) ? w.dom : rodzina.has(w.gosc) ? w.gosc : null; if (!klubId) continue;
+    const u = udzialZProtokolu(w, z.id, false);
+    const kand = { w, klubId, rozgrywki: `${s.kluby[klubId]?.nazwa ?? "Inny zespół klubu"} — ${l.nazwa}`, xi: !!u && u.minuty > 0 && u.xi };
+    if (u && u.minuty > 0) return kand;
+    wybor ??= kand;
+  }
+  return wybor;
 }
 
 /** Mecze juniorów dnia (liga juniorów rozgrywana w kolejce seniorów — ligaJuniorow.ts). 2.0.0: junior może zagrać tego samego dnia

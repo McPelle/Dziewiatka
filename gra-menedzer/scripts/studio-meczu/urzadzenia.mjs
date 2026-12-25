@@ -6,6 +6,7 @@ import fs from "node:fs";
 import os from "node:os";
 import { createRequire } from "node:module";
 import { spawn } from "node:child_process";
+import net from "node:net";
 
 const require = createRequire(import.meta.url);
 export function playwright() {
@@ -16,9 +17,10 @@ export function playwright() {
 export const PROFILE = {
   iphone: { nazwa: "iPhone (Safari)", kontekst: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1" }, cpu: 4, budzetMs: 33.3 },
   android: { nazwa: "Android (Pixel 7, Chrome)", kontekst: { viewport: { width: 412, height: 915 }, deviceScaleFactor: 2.625, isMobile: true, hasTouch: true, userAgent: "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36" }, cpu: 6, budzetMs: 33.3 },
+  iphonePM: { nazwa: "iPhone Pro Max poziomo (Safari)", kontekst: { viewport: { width: 956, height: 440 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1" }, cpu: 4, budzetMs: 33.3 },
   desktop: { nazwa: "Komputer (Chrome)", kontekst: { viewport: { width: 1366, height: 768 }, deviceScaleFactor: 1, isMobile: false, hasTouch: false }, cpu: 1, budzetMs: 16.7 },
 };
-export const profil = (n) => { const p = PROFILE[n]; if (!p) throw new Error(`nieznany profil ${n} (iphone | android | desktop)`); return p; };
+export const profil = (n) => { const p = PROFILE[n]; if (!p) throw new Error(`nieznany profil ${n} (iphone | iphonePM | android | desktop)`); return p; };
 
 export const ARGUMENTY_GL = ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"];
 
@@ -54,10 +56,17 @@ export function statyKlatek(czasy, budzetMs) {
 }
 
 /** Lokalny serwer HTTP katalogu strony (build expo albo szybki build studia grafiki). */
-export async function serwer(katalog, port = 8800 + Math.floor(Math.random() * 150)) {
+/** wolny port (próba nasłuchu): losowy z 8800–8949 bywał zajęty przez serwer innego przebiegu (skrypty bez zamknięcia) —
+ *  python nie wstawał, a strona szła ze STAREGO katalogu (zrzuty z nieaktualnego buildu) */
+const portWolny = (port) => new Promise((r) => { const t = net.createServer(); t.once("error", () => r(false)); t.listen(port, "127.0.0.1", () => t.close(() => r(true))); });
+export async function serwer(katalog, port) {
+  if (port == null) for (let i = 0; i < 200; i++) { const k = 8800 + Math.floor(Math.random() * 1000); if (await portWolny(k)) { port = k; break; } }
+  port ??= 8800;
   const s = spawn("python3", ["-m", "http.server", String(port), "--bind", "127.0.0.1"], { cwd: katalog, stdio: "ignore" });
   await new Promise((r) => setTimeout(r, 1200));
-  return { url: `http://127.0.0.1:${port}/`, zamknij: () => s.kill() };
+  const zamknij = () => s.kill();
+  process.once("exit", zamknij); // serwer nie zostaje po skrypcie (część skryptów wołała nieistniejące srv.close)
+  return { url: `http://127.0.0.1:${port}/`, zamknij, close: zamknij };
 }
 
 export const katalogRoboczy = (pod) => {

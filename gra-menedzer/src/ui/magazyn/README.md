@@ -38,6 +38,15 @@ const { wynik, anuluj } = zaplanuj(() => renderuj(), { priorytet: PILNE, ciezka:
   wynik nie jest widoczny. Zaległe czekają, dopóki jest coś pilniejszego.
 - `klucz`: druga prośba o to samo dostaje tę samą obietnicę, a wyższy priorytet ją podbija. `anuluj()` kończy obietnicę wynikiem `undefined`.
 - `limitMs`: najdłuższe czekanie na bezczynność (timeout `requestIdleCallback`). Domyślnie 300 / 1500 / 5000 ms według priorytetu.
+- `nazwa`: opis pracy w diagnostyce (`stanPlanera().prace`, `trwa`; `window.__dzPlaner`), np. „postać”, „przedmiot”.
+- 2.1.25 — pas sceny (budowa sceny 3D, na którą gracz czeka: mecz po „GRAJ”):
+  ```ts
+  const sesja = budowaSceny("mecz 3D");                       // na czas budowy niewidoczne obrazy (ZWYKLE, ZALEGLE) czekają
+  await wBezczynnosci(() => undefined, { scena: true });      // krok budowy: przed kolejką, bez czekania na trwający render obrazu
+  sesja.koniec();                                             // także po błędzie i przy wyjściu z ekranu (finally / sprzątanie)
+  ```
+  Widoczne obrazy (PILNE) idą dalej po jednym; ten, który czeka ponad 1 s, dostaje slot przed krokiem sceny (bez głodzenia).
+  Sesja bez `koniec()` zwalnia kolejkę sama po 90 s.
 - Safari bez `requestIdleCallback`: klatka animacji + 34 ms przerwy, a slot ma własny termin 12 ms.
   Karta w tle (`document.hidden`) wstrzymuje planer. Ciężka praca, która nie kończy się w 8 s, przestaje blokować kolejkę.
 - `KolejkaBezczynnosci` (ui/obraz3d/kolejka.ts: stroje, obrazy przedmiotów i postaci) deleguje do planera.

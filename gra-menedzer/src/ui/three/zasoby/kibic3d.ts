@@ -110,10 +110,13 @@ const U_LOD = { value: 0 };
  * Materiał kibica 3D. `U` = wspólne uniformy ruchu tłumu (U_KIB ze stadionu). Instancje dalej niż `uLod` m od kamery są
  * zwijane (rysuje je impostor z atlasu). Uniform `lod` ustawiać w onBeforeRender siatki.
  */
-export function materialKibica3D(U: Record<string, { value: number }>, barwy: Record<string, THREE.IUniform> = uniformyBarw("#c8102e", "#ffffff")): { mat: THREE.MeshLambertMaterial; lod: { value: number } } {
+/** `noc` (stadion, sesja 7): nocne rozproszone światło jupiterów na trybunie — te same uniformy co sylwetki z atlasu (stadion3d:
+ *  U_NOC_WYS, U_ROZBLASK), żeby bliski kibic 3D i daleka sylwetka tej samej osoby miały nocą tę samą jasność. */
+export function materialKibica3D(U: Record<string, { value: number }>, barwy: Record<string, THREE.IUniform> = uniformyBarw("#c8102e", "#ffffff"), noc?: { uNocWys: { value: number }; uRozbl: { value: number }; realny?: boolean }): { mat: THREE.MeshLambertMaterial; lod: { value: number } } {
   const m = new THREE.MeshLambertMaterial({ color: 0xffffff });
   m.onBeforeCompile = (sh) => {
     for (const k of Object.keys(U)) sh.uniforms[k] = U[k];
+    sh.uniforms.uNocWys3 = noc?.uNocWys ?? { value: 0 }; sh.uniforms.uRozbl3 = noc?.uRozbl ?? { value: 0 };
     sh.uniforms.uLod = U_LOD; sh.uniforms.uZima = U_UBIOR.uZima; sh.uniforms.uCzapki = U_UBIOR.uCzapki; Object.assign(sh.uniforms, barwy);
     const un = Object.keys(U).map((k) => `uniform float ${k};`).join(" ");
     sh.vertexShader = sh.vertexShader
@@ -123,25 +126,37 @@ export function materialKibica3D(U: Record<string, { value: number }>, barwy: Re
 attribute vec2 aPG; attribute vec4 aDna; attribute vec3 aP1; attribute vec3 aN1; attribute vec3 aP2; attribute vec3 aN2; attribute vec3 aCzL; attribute vec3 aKurtka;
 #define aProg aPG.x
 #define aGosc aPG.y
-${un} uniform float uLod; varying float vInd; varying float vLat; varying float vGosc; varying float vCz; varying vec3 vNl; varying float vDna; varying float vYl; varying float vMlyn; varying vec3 vKurtka; varying vec2 vLok;`)
+${un} uniform float uLod; uniform float uZima; varying float vYw3; varying float vInd; varying float vLat; varying float vGosc; varying float vCz; varying vec3 vNl; varying float vDna; varying float vYl; varying float vMlyn; varying vec3 vKurtka; varying vec2 vLok;`)
       .replace("#include <beginnormal_vertex>", `${GLSL_RUCH}
 // ręce w górze: przy wielkich emocjach (gol), w młynie w takt dopingu, przy latarkach telefonów (nie wszyscy)
 float rece = clamp(wstal * smoothstep(0.55, 0.85, em) * step(0.3, aDna.w) + (mlyn + wstal * 0.4) * dop * rytm * step(0.45, fract(ind * 3.7)) + vLat, 0.0, 1.0);
 vec3 objectNormal = normalize(mix(mix(normal, aN1, wstal), aN2, rece * wstal));
+// szyja i spód żuchwy (siatka 4K): normalne w dół / w głąb — tylko światło otoczenia (sine) dawało poszarpaną ciemną plamę pod
+// brodą; normalna odchylona ku górze i do przodu — szyja oświetlona jak twarz
+if (aCzL.x < 0.5 || (aCzL.x > 3.5 && aCzL.x < 4.5 && aCzL.z < -0.15)) objectNormal = normalize(objectNormal + vec3(0.0, 0.9, 0.6));
 vCz = aCzL.x; vNl = objectNormal; vMlyn = mlyn; vKurtka = aKurtka; vLok = aCzL.yz;`)
       .replace("#include <begin_vertex>", `vec3 transformed = mix(mix(position, aP1, wstal), aP2, rece * wstal);
+// zimą ręka w rękawie kurtki: siatka 4K ma cienką rękę spod bufki krótkiego rękawa — w kurtce (ten sam próg co kurtkaKibica
+// w ubiorKibicow) ręka grubsza o warstwę ocieplenia, równo od barku do nadgarstka
+if (aCzL.x > 1.05 && aCzL.x < 1.2) { float kurtV = step(fract(ind * 11.17 + 0.37), min(1.0, uZima * 1.06) - 0.12 * mlyn * (1.0 - uZima)); transformed += objectNormal * 0.014 * kurtV; }
 vYl = transformed.y;
+${noc?.realny ? `// pokrycie trybun (sesja 7): model kibica ma 1,5 m (skala atlasu sprzed poprawki) — na krzesełku czubek głowy 0,57 m nad siedziskiem,
+// barki poniżej oparcia (0,85 m); dorosły 1,79 m: siedzący ~0,75–0,9 m od siedziska do czubka głowy, barki ~0,5 m. Skala od siedziska
+// (siedzi) / od stóp (stoi), żeby nie zapadał się w krzesełko ani stopień.
+{ float pv = mix(-0.02, -0.56, wstal); vec3 skR = mix(vec3(1.08, 1.28, 1.08), vec3(1.06, 1.19, 1.06), wstal);
+  transformed = vec3(transformed.x * skR.x, (transformed.y - pv) * skR.y + pv, transformed.z * skR.z); }` : ""}
 transformed.x += kol * (transformed.y + 0.5);
 transformed.y += skok;
 #ifdef USE_INSTANCING
 vec4 wpK = modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
+vYw3 = wpK.y;
 vDna = fract(sin(dot(floor(wpK.xz * 2.0), vec2(12.9898, 78.233))) * 43758.5453);
 float dK = abs(mod(atan(wpK.x, wpK.z) - uCzas * 1.1 + 3.14159, 6.28318) - 3.14159);
 float fala = uFala * smoothstep(0.5, 0.0, dK); transformed.y += fala * (0.45 + 0.4 * (1.0 - wstal));
 if (uLod > 0.0 && distance(wpK.xyz, cameraPosition) > uLod * (0.8 + 0.4 * aDna.x)) transformed = vec3(0.0); // dalej: impostor z atlasu (granica rozmyta per kibic — bez widocznego szwu)
 #endif`);
     sh.fragmentShader = sh.fragmentShader
-      .replace("#include <common>", "#include <common>\nvarying float vInd; varying float vLat; varying float vGosc; varying float vCz; varying vec3 vNl; varying float vDna; varying float vYl; varying float vMlyn; varying vec3 vKurtka; varying vec2 vLok;\nvec3 lin(vec3 c) { return pow(c, vec3(2.2)); }\n" + GLSL_STARZENIE_KIBICA + GLSL_UBIOR_DEKL + GLSL_UBIOR)
+      .replace("#include <common>", "#include <common>\nuniform float uNocWys3; uniform float uRozbl3; varying float vYw3;\nvarying float vInd; varying float vLat; varying float vGosc; varying float vCz; varying vec3 vNl; varying float vDna; varying float vYl; varying float vMlyn; varying vec3 vKurtka; varying vec2 vLok;\nvec3 lin(vec3 c) { return pow(c, vec3(2.2)); }\n" + GLSL_STARZENIE_KIBICA + GLSL_UBIOR_DEKL + GLSL_UBIOR)
       .replace("#include <color_fragment>", `#include <color_fragment>
 // wygląd z DNA miejsca
 float d1 = vDna, d2 = fract(vDna * 7.13 + vInd), d3 = fract(vDna * 13.7 + 0.31), d4 = fract(vInd * 5.9 + vDna * 3.1);
@@ -162,7 +177,7 @@ vec3 tulow = mix(vColor, vKurtka, kurtka) * (0.9 + 0.2 * d4);
 vec3 spodnie = lin(d4 < 0.45 ? vec3(0.2, 0.27, 0.42) : d4 < 0.75 ? vec3(0.09, 0.09, 0.1) : d4 < 0.9 ? vec3(0.32, 0.33, 0.35) : vec3(0.55, 0.48, 0.36));
 vec3 buty = d2 > 0.6 ? lin(vec3(0.85)) : lin(vec3(0.08));
 vec3 c = vColor; // góra: koszulka/kurtka (barwy klubu, sektor gości)
-if (vCz < 0.5) c = szal > 0.5 ? kolorSzalika(vLok.y * 3.0, vGosc) : skora; // szyja owinięta szalikiem
+if (vCz < 0.5) c = szal > 0.5 ? kolorSzalika(0.75, vGosc) * 0.92 : skora; // szyja owinięta szalikiem — jednolity zwój (prążki na kilku trójkątach szyi dawały poszarpane ciemne plamy pod brodą)
 else if (vCz < 1.05) c = tulow; // ramię (rękaw)
 else if (vCz < 1.2) c = kurtka > 0.5 ? tulow : skora; // przedramię: rękaw kurtki albo goła ręka w koszulce
 else if (vCz < 1.5) { c = tulow; // tułów: koszulka/kurtka; szalik na szyi — pas u góry i u części zwisające końce
@@ -175,13 +190,16 @@ else if (vCz < 4.5) { // głowa: włosy z tyłu i na czubku (albo czapka), twarz
   // linii uszu; dawna reguła z normalnej (kula) malowała łaty na twarzy przy odchylonej głowie
   float wl = step(0.18, vLok.y) + step(vLok.x, -0.12) * step(-0.18, vLok.y);
   c = mix(skora, czapka ? kolCzapki : wlosy, clamp(wl, 0.0, 1.0));
-  if (czapka && vNl.y > -0.1) c = kolCzapki;
+  // czapka = ta sama strefa co włosy (z położenia w spoczynku: nad brwiami, z tyłu od linii uszu). Dawna reguła z normalnej
+  // (vNl.y > −0,1 — półkula kuli z brył 2.1.8) na głowie 4K (G5.18) malowała w kolorze czapki trójkąty oczodołów, nosa i brody
   if (zimowa && vNl.y > 0.85 && step(0.4, fract(vInd * 9.3)) > 0.5) c = barwa2(vGosc) * 0.5 + 0.45; // pompon
 } else c = skora; // dłonie
 c *= (0.72 + 0.28 * clamp((vYl + 0.56) / 1.3, 0.0, 1.0)) * 1.12; // okluzja: nogi i dół sylwetki w cieniu rzędu przed nimi
 diffuseColor.rgb = c;`)
-      .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3(1.0, 0.97, 0.9) * vLat * step(4.5, vCz) * 3.0; // latarka telefonu w uniesionej dłoni");
+      .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3(1.0, 0.97, 0.9) * vLat * step(4.5, vCz) * 3.0; // latarka telefonu w uniesionej dłoni\n" +
+        // sesja 7: nocne światło trybuny jak u sylwetek z atlasu (stadion3d: dolne rzędy jaśniej, górny poziom ok. 0,45)
+        "totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.96, 0.9) * uRozbl3 * uNocWys3 * mix(0.45, 1.0, 1.0 - smoothstep(3.0, 24.0, vYw3));");
   };
-  m.customProgramCacheKey = () => "kibic3d";
+  m.customProgramCacheKey = () => "kibic3d" + (noc?.realny ? "R" : "");
   return { mat: m, lod: U_LOD };
 }

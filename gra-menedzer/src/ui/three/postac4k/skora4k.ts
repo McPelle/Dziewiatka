@@ -74,6 +74,16 @@ export function rozgrzejMapySkory(budzetMs = 40, gotowe?: () => void): void {
     if (ric) ric(dalej, { timeout: 1000 }); else setTimeout(dalej, 0); };
   if (ric) ric(dalej, { timeout: 1000 }); else setTimeout(dalej, 0);
 }
+let genKrokow: ReturnType<typeof mapySkoryKroki> | null = null;
+/** 2.1.25 (start sceny porcjami, S7/S4): ten sam generator kroków co rozgrzejMapySkory, ale synchronicznie w budżecie `budzetMs`
+ *  (krok budowy sceny między await porcja()); true — mapy gotowe (wynik bit w bit jak mapySkory()). */
+export function krokMapySkory(budzetMs = 180): boolean {
+  if (pamiec) return true;
+  genKrokow ??= mapySkoryKroki();
+  const t0 = Date.now();
+  do { if (genKrokow.next().done) { genKrokow = null; return true; } } while (Date.now() - t0 < budzetMs);
+  return !!pamiec;
+}
 function* mapySkoryKroki(): Generator<void, { normalne: THREE.DataTexture; szorstkosc: THREE.DataTexture }, undefined> {
   const H = yield* poleWysokosciKroki(N, 20120), n = N, nor = new Uint8Array(new ArrayBuffer(n * n * 4)), sz = new Uint8Array(new ArrayBuffer(n * n * 4)), wrap = (i: number) => ((i % n) + n) % n;
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {

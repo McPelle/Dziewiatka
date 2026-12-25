@@ -119,8 +119,11 @@ function ciagnij(g: Geo, s: Sciezka, segs: Seg[], yOff?: (t: number) => number, 
         const fa = (z.ao?.[0] ?? 1) * (zac ? zac(z.a[0]) : 1), fb = (z.ao?.[1] ?? 1) * (zac ? zac(z.b[0]) : 1);
         g.quadF(A0, A1, B1, B0, z.kol(k), fa, fa, fb, fb);
       } else if (z.dach) { // sesja 7: rodzaj w wierzchołkach = 1000 + droga wzdłuż trybuny (prosta: t, łuk: promień × kąt) — fale blachy od spodu (shader)
-        const w = (t: number, u: number) => DACH_FALE + (s.luk ? (s.r0 + u) * t : t);
-        const a0 = w(t0, z.a[0]), a1 = w(t1, z.a[0]), b1 = w(t1, z.b[0]), b0 = w(t0, z.b[0]);
+        // łuk (dach narożnika): droga po promieniu środka pasa dla obu krawędzi — fale promieniście. Dawniej (r0 + u) × kąt osobno
+        // na krawędzi wewnętrznej i zewnętrznej: każdy czworokąt dzielony na dwa trójkąty miał inną pochodną drogi w każdym
+        // trójkącie — fale łamały się na przekątnej (zygzaki pod dachem narożników nocą, uwaga koordynatora ze zrzutów sesji 3)
+        const rm = s.luk ? s.r0 + (z.a[0] + z.b[0]) / 2 : 1, w = (t: number) => DACH_FALE + rm * t;
+        const a0 = w(t0), a1 = w(t1), b1 = a1, b0 = a0;
         g.rw = [a0, a1, b1]; g.tri(A0, A1, B1, z.kol(k)); g.rw = [a0, b1, b0]; g.tri(A0, B1, B0, z.kol(k)); g.rw = null;
       } else g.quad(A0, A1, B1, B0, z.kol(k));
     }
@@ -746,6 +749,10 @@ function ukrywana(m: THREE.Mesh, warunek: (cam: THREE.Camera) => boolean) {
 }
 
 export function zbudujTrybuny(ksWe: KsztaltStadionu, poj: number, mat: THREE.Material, o: OpcjeTrybun, ziarno: number): Trybuny3D {
+  const g = budujTrybuny(ksWe, poj, mat, o, ziarno); let r = g.next(); while (!r.done) r = g.next(); return r.value;
+}
+/** Budowa trybun w krokach (generator): po każdej trybunie i po narożnikach przerwa — stadion3d (wKrokach) dzieli ją między klatki. */
+export function* budujTrybuny(ksWe: KsztaltStadionu, poj: number, mat: THREE.Material, o: OpcjeTrybun, ziarno: number): Generator<string, Trybuny3D, unknown> {
   const profil = ksWe as KsztaltStadionu & { bursztyn?: boolean; detaleSiedzen?: boolean };
   const ks = dopasujDoPojemnosci(ksWe, poj); // trybuny z mapy często mieszczą ułamek pojemności klubu — patrz wyżej
   const grupa = new THREE.Group();
@@ -874,6 +881,7 @@ export function zbudujTrybuny(ksWe: KsztaltStadionu, poj: number, mat: THREE.Mat
     if (!gG.pusta) { const m = new THREE.Mesh(gG.zbuduj(), mat); m.name = "trybuna:" + b.st + ":gora"; m.castShadow = cien; m.receiveShadow = cien; ukrywana(m, (cam) => ukryjGorne(cam) || ukryjWszystko(cam)); grupa.add(m); }
     if (!gP.pusta && matPrzezr) { const m = new THREE.Mesh(gP.zbuduj(), matPrzezr); m.name = "trybuna:" + b.st + ":dachPrzezr"; m.renderOrder = 2; ukrywana(m, (cam) => ukryjGorne(cam) || ukryjWszystko(cam)); grupa.add(m); }
     miejsca.push({ klucz: st, dolne, gorne, ukryj: (cam) => ukryjWszystko(cam) ? 2 : ukryjGorne(cam) ? 1 : 0 });
+    yield `trybuny:${b.st}`; // krok budowy na trybunę (scena meczu: stadion3d wKrokach)
   }
   if (rogi.length) {
     const g = new Geo(), gPR = new Geo(), dolne: number[] = [], gorne: number[] = [], krzR: number[] = [];
@@ -896,6 +904,7 @@ export function zbudujTrybuny(ksWe: KsztaltStadionu, poj: number, mat: THREE.Mat
     const m = new THREE.Mesh(g.zbuduj(), mat); m.name = "trybuna:rogi"; m.castShadow = !o.lekka; m.receiveShadow = !o.lekka; grupa.add(m);
     if (!gPR.pusta && matPrzezr) { const mp = new THREE.Mesh(gPR.zbuduj(), matPrzezr); mp.name = "trybuna:rogi:dachPrzezr"; mp.renderOrder = 2; grupa.add(mp); }
     miejsca.push({ klucz: "X", dolne, gorne });
+    yield "trybuny:X";
   }
   // ——— dach rozsuwany nad murawą (Narodowy, Bernabéu, Amsterdam…): zasunięty tylko przy deszczu/śniegu/mrozie ———
   // Membrana na szynach od krawędzi dachu do krawędzi (prostokąt otworu = fronty trybun + okap), lekko półprzezroczysta.

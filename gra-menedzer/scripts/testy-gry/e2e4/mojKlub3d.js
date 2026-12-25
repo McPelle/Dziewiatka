@@ -43,6 +43,8 @@ const { chromium } = require('playwright'); const fs = require('fs'); const zlib
     if (process.env.DZ_PROFIL_CPU) { await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 1000 }); await cdp.send('Profiler.start'); }
     await p.getByText(/Stadion z lotu ptaka/).first().scrollIntoViewIfNeeded({ timeout: 60000 });
     await p.waitForTimeout(8000); const dd = (await p.evaluate(() => globalThis.__dzDlugie)).slice(d1);
+    if (process.env.DZ_PROGRAMY) { const pr = await p.evaluate(() => { try { const r = window.__dzScena3D?.renderer; const l = r?.info?.programs ?? []; return l.map((x) => `${x.name}|${(x.cacheKey || '').length}`); } catch (e) { return ['błąd ' + e]; } });
+      const agg = {}; for (const x of pr) { const n = x.split('|')[0]; agg[n] = (agg[n] || 0) + 1; } console.log(`PROGRAMY ${pr.length}: ` + Object.entries(agg).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k}×${v}`).join(', ')); }
     console.log(`STADION po przewinięciu: ${dd.map(([t, ms]) => `${t - Math.round(t2)}+${ms}`).join(' ')} · maks. ${Math.max(0, ...dd.map((x) => x[1]))} ms · ${JSON.stringify(await p.evaluate(() => globalThis.__dzStadionInfo ?? null))}`);
   }
   if (process.env.DZ_PROFIL_CPU) { const { profile } = await cdp.send('Profiler.stop'); const byId = new Map(profile.nodes.map((n) => [n.id, n])); const self = new Map();

@@ -52,9 +52,11 @@ function materialLudzi(): THREE.MeshLambertMaterial {
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform sampler2D uMaska; uniform float uZima; varying vec3 vKurtka; varying float vIndL;")
       .replace("#include <color_fragment>", `#if defined(USE_COLOR)
 { float mk = texture2D(uMaska, vMapUv).r, yk = fract(vMapUv.y * ${KIBICE_WIER}.0);
-  vec3 gora = mix(vColor, vKurtka, step(fract(vIndL * 11.17 + 0.37), uZima * 0.96));
+  float kurt = step(fract(vIndL * 11.17 + 0.37), min(1.0, uZima * 1.06)), golK = kurt * step(yk, 0.6) * (1.0 - mk); // kurtka zakrywa gołe ręce / nogi osoby atlasu
+  vec3 gora = mix(vColor, vKurtka, kurt);
   vec3 ubr = mix(vec3(0.16, 0.19, 0.26), gora, smoothstep(0.38, 0.44, yk));
-  diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * ubr * 1.15, mk); }
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)) * 1.08), golK);
+  diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * ubr * 1.15, max(mk, golK)); }
 #endif`);
   };
   m.customProgramCacheKey = () => "ludzie-tla";
@@ -139,7 +141,7 @@ export function dodajDetale(grupa: THREE.Group, k: KontekstDetali): Detale {
     if (pos.length) {
       const sg = new THREE.BufferGeometry(); sg.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); sg.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); sg.computeVertexNormals();
       const siatkaP = new THREE.Mesh(sg, new THREE.MeshBasicMaterial({ map: texSiatki(), transparent: true, alphaTest: 0.2, side: THREE.DoubleSide, depthWrite: false }));
-      siatkaP.userData.wyposazenie = slupy.userData.wyposazenie = "pilkochwyt"; // wolno w pasie za bramką (tester kolizji boiska)
+      siatkaP.name = "siatkaPilkochwytu"; siatkaP.userData.wyposazenie = slupy.userData.wyposazenie = "pilkochwyt"; // wolno w pasie za bramką (tester kolizji boiska)
       g.add(siatkaP, slupy);
     }
   }
@@ -188,7 +190,7 @@ export function dodajDetale(grupa: THREE.Group, k: KontekstDetali): Detale {
       cx.fillStyle = a; cx.fillRect(0, 0, 32, 10); cx.fillStyle = b; cx.fillRect(0, 10, 32, 10); if (i === 4) { cx.fillStyle = "#003399"; cx.fillRect(0, 0, 32, 20); cx.fillStyle = "#ffcc00"; for (let s = 0; s < 12; s++) cx.fillRect(16 + Math.cos(s / 1.9) * 6, 10 + Math.sin(s / 1.9) * 6, 1.5, 1.5); }
       const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
       const geo = new THREE.PlaneGeometry(1.8, 1.1, 6, 1); geo.translate(0.9, 0, 0);
-      const fl = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map: t, side: THREE.DoubleSide })); fl.position.set(x + 0.05, h - 0.6, fz); g.add(fl); flagi.push(fl);
+      const fl = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map: t, side: THREE.DoubleSide })); fl.position.set(x + 0.05, h - 0.6, fz); fl.name = "flagaMasztu"; g.add(fl); flagi.push(fl);
     }
     const kier = r() * Math.PI * 2; // kierunek wiatru (z DNA dnia — stały dla obiektu w tej scenie)
     animacje.push((t) => { flagi.forEach((f, i) => { f.rotation.y = kier + Math.sin(t * 1.6 + i) * 0.25; const pz = f.geometry.attributes.position as THREE.BufferAttribute; for (let j = 0; j < pz.count; j++) { const x = pz.getX(j); pz.setZ(j, Math.sin(t * 5 + x * 3 + i) * 0.12 * x); } pz.needsUpdate = true; }); });

@@ -152,7 +152,10 @@ function materialGruntu(pl: Plan, szum: THREE.Texture | null, miedza: THREE.Colo
   const mk = new Uint8Array(maska.length); for (let i = 0; i < maska.length; i++) mk[i] = maska[i] ? 255 : 0;
   const tm = new THREE.DataTexture(mk, 60, 60, THREE.RedFormat, THREE.UnsignedByteType); tm.needsUpdate = true;
   const WI = pl.pola.map((p) => (p.wiel ? 0 : 1)).concat(new Array(16).fill(0)).slice(0, 16);
-  const m = new THREE.MeshLambertMaterial({ vertexColors: true, map: szum });
+  // grunt leży 3 cm pod murawą stadionu, a murawa „wokół boiska” jest odsunięta polygonOffset (stadion3d.podklad: 1, teren 2) —
+  // bez własnego odsunięcia grunt wygrywał test głębi z daleka (kamera szeroka TV ~60–90 m) i przykrywał pas murawy przed
+  // trybuną główną brązowo-żółtą trawą strefy stadionu (grudzień #777a58). Najniższa warstwa: odsunięcie 3.
+  const m = new THREE.MeshLambertMaterial({ vertexColors: true, map: szum, polygonOffset: true, polygonOffsetFactor: 3, polygonOffsetUnits: 3 });
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, { uPola: { value: tex }, uPoleO: { value: O }, uPoleN: { value: N }, uMiedza: { value: miedza }, uMaska: { value: tm }, uWirt: { value: WI }, uSn: { value: w.snieg }, uBl: { value: w.bloto } });
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec2 aPole; varying float vPoleW; flat varying int vPoleI; varying vec2 vPozW;")

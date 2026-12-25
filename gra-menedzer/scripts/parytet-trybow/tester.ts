@@ -5895,8 +5895,9 @@ async function sekcja100HalaSesja3() {
         && !/losStart|CylinderGeometry\(0\.03, 0\.03, 0\.004|kwestiePrzedmeczoweZycie\(/.test(m3)
         && /scenaLosowania3D\(\{/.test(ix) && /monetaLosowania\(/.test(ix) && /kadrLosowania\(/.test(ix) && /powitanieSpikera\(s, m, /.test(g3) && /grajMotywPrzedmeczu\(/.test(g3) && /grajMotywPrzedmeczu\(puchar\.nazwa\)/.test(mz) && !/import\("\.\/hymnUefa"\)/.test(mz)
         && !/CylinderGeometry\(0\.03|kwestiePrzedmeczoweZycie|hymnUefa"|zagrajMotyw/.test(ix + sz);
-      // dzieci: gotowy model podającego piłki (ubiorOsoby „podajacy” → postacZUbioru), BEZ twarzy; zapas (walec + kula) tylko w planie dalekim
-      const okDz = /ubiorOsoby\("podajacy"/.test(sz) && /postacZUbioru\(/.test(sz) && /bezTwarzy: true/.test(sz) && /stworzEskorte\(/.test(sz)
+      // dzieci: gotowa rola „eskorta” sesji 5 (ubiorOsoby „eskorta” → postacZUbioru; 2.1.26), warunki meczu z ubiorPostaci.warunkiOsobMeczu
+      // (zimą kurtka i czapka); zapas (walec + kula) tylko w planie dalekim
+      const okDz = /ubiorOsoby\("eskorta"/.test(sz) && /postacZUbioru\(/.test(sz) && /stworzEskorte\(/.test(sz) && /warunkiOsobMeczu\(m\)/.test(g3)
         && JSON.stringify([...(await import("../../src/ui/mecz3d/przedmecz/szpaler")).UJECIA_BLISKIE]) === JSON.stringify(["tunel", "wyjscie", "szpaler"]) && /eskorta\.widoczne\(!UJECIA_BLISKIE\.includes\(kam\.uj\)\)/.test(ix);
       const okZr = !/\brnd\(|Math\.random|engine\/los\b|silnikSymulacja/.test(nowe);
       ok(bl.length === 0 && losowan === 0 && okFl && okFlU && okWsp && okDz && okZr, `przedmecz nowej sceny 3D (hymn, spiker, kapitanowie): losowanie stron w kole środkowym po szpalerze (moneta, proporczyki, choreografia i kadr — realizm3d/losowanie3d, wydzielone z Mecz3D; kapitan spoza boiska → z opaski), powitanie spikera przy wyjściu (realizm3d/powitanieSpikera — wspólne z Mecz3D), motyw przedmeczowy w szeregu (ui/hymnPrzedmeczu — wspólny z ekranem „Rozpocznij mecz”), jedna flaga „trwa przedmecz” (nakładki oprawy TV i komentarza milczą: ${nakl.length ? "brak w " + nakl.join(", ") : "6 nakładek"}), dzieci z eskorty z modelu podającego piłki bez twarzy (zapas walec + kula tylko w planie dalekim), nikt nie znika, bez rnd() i Math.random (losowań: ${losowan})${bl.length ? " — " + bl.join("; ") : ""}${okFl && okFlU ? "" : " — flaga"}${okWsp ? "" : " — wspólne moduły"}${okDz ? "" : " — dzieci"}${okZr ? "" : " — źródła"}`); }
@@ -9641,7 +9642,7 @@ async function sekcja268SkladBezOdeszlych() {
     const g = gdzie(s, id);
     ok(!g && s.taktyka.sklad.length === 11, `kariera zawodnika: ${z.nazwisko} (kolega z XI) odchodzi — po dniu nie ma go w taktyce ani planie${g ? ` (jest: ${g})` : ""}`); }
   const kod = czytaj("src/engine/dzien.ts");
-  ok(/skladBezOdeszlych\(s\)/.test(kod.split("export function dalejDzien(")[1]?.split("\n}\n")[0] ?? "") && !/karieraZawodnika/.test(czytaj("src/engine/poprawkiGracza/sklad.ts")),
+  ok(/skladBezOdeszlych\(s\)/.test(kod.split("export function* dalejDzienEtapami(")[1]?.split("\n}\n")[0] ?? "") /* 2.1.25: ciało dnia w dalejDzienEtapami (dalejDzien = ten generator do końca) */ && !/karieraZawodnika/.test(czytaj("src/engine/poprawkiGracza/sklad.ts")),
     "jeden strażnik końca dnia (dalejDzien → poprawkiGracza/sklad: skladBezOdeszlych) dla wszystkich ścieżek odejścia, bez rozróżniania trybów");
 }
 
@@ -10245,6 +10246,313 @@ async function sekcja276AstraZapisMeczuNazwy() {
   ok(nowe.length > 0 && powt.length === 0 && !klucze.some((x) => dane.has(x)), `po 10 sezonach: ${nowe.length} nowych klubów — bez powtórek nazw po pominięciu formy prawnej (${powt.length}) i bez nazw istniejących klubów`);
 }
 
+// 2.1.25 (G23 cd.): wspólny sprawdzian liczb zawodnika gracza we WSZYSTKICH oknach karty kariery zawodnika:
+//  • kalendarz / dziennik meczów (kz.mecze: rozegrane, minuty > 0) — źródło „Twoje mecze” i raportów dnia,
+//  • „Mój zawodnik” → kafle „Sezon …” i „Kariera: …” oraz zakładka „Mecze” → „Statystyki sezonu / kariery”
+//    (selektory statystykiSezonu / statystykiKariery → statystyki.ts wierszeSezonu / wierszeKarieryZawodnika),
+//  • „🗂 Pełna karta” (ProfilZawodnika): kafle i „W sezonie” (bilansSezonu), wiersz „Liga juniorów … (sezon)” (z.jun)
+//    i „Juniorzy … sezon” (sezonyJuniorskie), historia kariery „bieżący sezon · liga juniorów” (juniorzyWSezonie).
+// Podział jawny: seniorzy (klub: liga, puchary, rezerwy) | juniorzy U-17 / U-19 (liga i puchar juniorów) | kadra (osobno,
+// z.kadraStat) | sparingi (mecze towarzyskie nie wchodzą do statystyk — jak w oficjalnych statystykach PZPN/90minut).
+type Trojka = [number, number, number];
+async function liczbyKartyZawodnika(s: StanGry) {
+  const SEL = await import("../../src/engine/karieraZawodnika/selektory"), SZ = await import("../../src/engine/sezonZawodnika");
+  const z = mojZawodnik(s); const kz = s.karieraZawodnika!;
+  const KADRA = /^Polska( U-\d+)? — /, SPARING = /Sparing/;
+  const rodzaj = (m: { druzyna: string; rozgrywki: string }) => KADRA.test(m.rozgrywki) ? "kadra" : SPARING.test(m.rozgrywki) ? "sparing" : m.druzyna === "seniorzy" ? "seniorzy" : m.druzyna;
+  const rozegrane = kz.mecze.filter((m) => m.minuty > 0);
+  const t = (l: { gole: number; asysty: number }[]): Trojka => [l.length, l.reduce((a, m) => a + (m.gole ?? 0), 0), l.reduce((a, m) => a + (m.asysty ?? 0), 0)];
+  const tw = (l: { mecze: number; gole: number; asysty: number }[]): Trojka => [l.reduce((a, w) => a + w.mecze, 0), l.reduce((a, w) => a + w.gole, 0), l.reduce((a, w) => a + w.asysty, 0)];
+  const dodaj = (...x: Trojka[]): Trojka => x.reduce((a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]] as Trojka, [0, 0, 0] as Trojka);
+  const biez = rozegrane.filter((m) => m.sezon === s.sezon);
+  const kal = { sen: t(biez.filter((m) => rodzaj(m) === "seniorzy")), rez: t(biez.filter((m) => rodzaj(m) === "seniorzy" && m.klubId !== (z.klubId ?? s.mojKlub))), U17: t(biez.filter((m) => rodzaj(m) === "U17")), U19: t(biez.filter((m) => rodzaj(m) === "U19")),
+    kadra: t(rozegrane.filter((m) => rodzaj(m) === "kadra")), sparing: t(biez.filter((m) => rodzaj(m) === "sparing")),
+    kariera: t(rozegrane.filter((m) => rodzaj(m) === "seniorzy" || rodzaj(m) === "U17" || rodzaj(m) === "U19")) };
+  const sez = SEL.statystykiSezonu(s), kar = SEL.statystykiKariery(s), bil = SZ.bilansSezonu(s, z);
+  const wiersz = (d: string) => tw(sez.wiersze.filter((w) => w.druzyna === d));
+  // „Pełna karta”: wiersz „Liga juniorów KAT (sezon)” (z.jun) + „Juniorzy KAT sezon” z bieżącego sezonu (kawałek po zmianie kategorii)
+  const profKat = (kat: string): Trojka => dodaj(z.jun && z.jun.sezon === s.sezon && z.jun.kat === kat ? [z.jun.m, z.jun.g, z.jun.a] : [0, 0, 0],
+    ...SZ.sezonyJuniorskie(z, s.sezon).filter((j) => j.sezon === s.sezon && j.kat === kat).map((j) => [j.m, j.g, j.a] as Trojka));
+  const jws = SZ.juniorzyWSezonie(z, s.sezon);
+  return {
+    kat: kz.druzyna, wiek: z.wiek, dziennik: kz.mecze.length,
+    kal, kafleSezon: [sez.suma.mecze, sez.suma.gole, sez.suma.asysty] as Trojka, kafleKariera: [kar.suma.mecze, kar.suma.gole, kar.suma.asysty] as Trojka,
+    wierszeSen: wiersz("seniorzy"), wierszeU17: wiersz("U17"), wierszeU19: wiersz("U19"),
+    profil: [bil.mecze, bil.gole, bil.asysty] as Trojka, profilSen: [(z.mecze ?? 0) + bil.rez.mecze, (z.gole ?? 0) + bil.rez.gole, (z.asysty ?? 0) + bil.rez.asysty] as Trojka, profilRez: [bil.rez.mecze, bil.rez.gole, bil.rez.asysty] as Trojka, profilU17: profKat("U17"), profilU19: profKat("U19"),
+    historiaJun: [jws.mecze, jws.gole, jws.asysty] as Trojka, historiaKat: jws.kat, kadraStat: z.kadraStat?.mecze ?? 0,
+    // historia juniorska zakończonych sezonów (profil „Juniorzy … sezon”) = kalendarz tamtych sezonów
+    stareJun: SZ.sezonyJuniorskie(z, s.sezon).filter((j) => j.sezon < s.sezon).map((j) => `${j.sezon}${j.kat}:${j.m}/${j.g}/${j.a}`).join(" "),
+    stareKal: [...new Set(rozegrane.filter((m) => m.sezon < s.sezon && (m.druzyna === "U17" || m.druzyna === "U19")).map((m) => `${m.sezon}|${m.druzyna}`))].sort()
+      .map((k) => { const [se, d] = k.split("|"); const l = t(rozegrane.filter((m) => m.sezon === +se && m.druzyna === d)); return `${se}${d}:${l.join("/")}`; }).join(" "),
+  };
+}
+/** Różnice między oknami karty (pusta lista = wszędzie te same liczby). */
+function rozjazdyKarty(x: Awaited<ReturnType<typeof liczbyKartyZawodnika>>): string[] {
+  const r: string[] = []; const j = (a: unknown) => JSON.stringify(a);
+  const rowne = (opis: string, ...l: unknown[]) => { if (new Set(l.map(j)).size > 1) r.push(`${opis}: ${l.map(j).join(" ≠ ")}`); };
+  const suma = (...l: Trojka[]) => l.reduce((a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]] as Trojka, [0, 0, 0] as Trojka);
+  rowne("seniorzy: kalendarz / wiersze „Statystyki sezonu” / profil (z.mecze + inny zespół klubu)", x.kal.sen, x.wierszeSen, x.profilSen);
+  rowne("inny zespół klubu (rezerwy): kalendarz / profil „w tym w innym zespole klubu”", x.kal.rez, x.profilRez);
+  rowne("U-17: kalendarz / wiersze sezonu / pełna karta", x.kal.U17, x.wierszeU17, x.profilU17);
+  rowne("U-19: kalendarz / wiersze sezonu / pełna karta", x.kal.U19, x.wierszeU19, x.profilU19);
+  rowne("razem w sezonie: kalendarz (seniorzy + juniorzy) / kafle „Sezon” / profil „W sezonie”", suma(x.kal.sen, x.kal.U17, x.kal.U19), x.kafleSezon, x.profil);
+  rowne("juniorzy w sezonie: kalendarz / historia kariery „bieżący sezon · liga juniorów”", suma(x.kal.U17, x.kal.U19), x.historiaJun);
+  if (x.dziennik < 120) rowne("kariera: kalendarz wszystkich sezonów / kafle „Kariera”", x.kal.kariera, x.kafleKariera);
+  rowne("zakończone sezony juniorskie: kalendarz / profil „Juniorzy … sezon”", x.stareKal, x.stareJun);
+  rowne("kadra: kalendarz / profil „Reprezentacja … m.”", x.kal.kadra[0], x.kadraStat);
+  return r;
+}
+const opisKarty = (x: Awaited<ReturnType<typeof liczbyKartyZawodnika>>) =>
+  `${x.kat}, ${x.wiek} l.: sezon ${x.kafleSezon.join("/")} = seniorzy ${x.kal.sen.join("/")} + U-17 ${x.kal.U17.join("/")} + U-19 ${x.kal.U19.join("/")}` +
+  ` (w tym inny zespół klubu ${x.kal.rez.join("/")}; sparingi ${x.kal.sparing[0]}, kadra ${x.kal.kadra[0]}); kariera ${x.kafleKariera.join("/")}; historia „${x.historiaKat ?? "—"}”${x.stareJun ? `; dawne: ${x.stareJun}` : ""}`;
+
+async function graKarieryZawodnika(ziarno: number, start: "akademiaU17" | "akademiaU19", wiek: number, urodziny: string) {
+  const KZ = await import("../../src/engine/karieraZawodnika");
+  const cicho = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
+  ustawZiarno(ziarno); const s = cicho(() => nowaGra("Jan Testowy", SCIEZKI.find((x) => x.id === SCIEZKA)!));
+  const kl = KZ.klubyStartowe(s, start).find((k) => k.poziom <= 3) ?? KZ.klubyStartowe(s, start)[0];
+  // wiek na 1 lipca sezonu = `wiek` (kreator), urodziny w trakcie sezonu (`urodziny` dd.mm, po 1 lipca) → zmiana kategorii w sezonie
+  cicho(() => KZ.stworzKariereZawodnika(s, { imie: "Jan", nazwisko: "Kartowy", dataUr: `${urodziny}.${s.sezon - wiek - 1}`, pozS: "SP", noga: "prawa", wzrost: 178, start, klubId: kl.klubId }));
+  let d = 0; const dzien = () => { ustawZiarno(ziarno * 1000 + d++); cicho(() => KZ.dalejDzienZawodnika(s)); };
+  return { s, dzien, cicho };
+}
+
+async function sekcja293KartaZawodnikaU17U19() {
+  console.log("\n293. 2.1.25 — G23: karta zawodnika (Mój zawodnik, Mecze, Pełna karta, historia kariery) = kalendarz; U-17 → U-19 w trakcie sezonu; zapis i wczytanie");
+  const Z = await import("../../src/ui/zapis");
+  // start w akademii U-19 w wieku 17 lat (przepisy kreatora: U-19 dla 17–18 l.), 18. urodziny 1 listopada: najpierw gra w U-17
+  // (rocznik młodszy, trener wystawia do XI U-17), od 18 lat tylko U-19 (kategoriaGry: wiek > 17) — dwa liczniki w jednym sezonie
+  const { s, dzien, cicho } = await graKarieryZawodnika(2931, "akademiaU19", 17, "01.11");
+  const roz: string[] = []; let pkt = 0; let x = await liczbyKartyZawodnika(s);
+  for (let i = 0; i < 200; i++) {
+    dzien();
+    if (i % 10 === 9) { x = await liczbyKartyZawodnika(s); pkt++; for (const r of rozjazdyKarty(x)) roz.push(`dzień ${i + 1}: ${r}`); }
+    if (x.kal.U17[0] >= 3 && x.kal.U19[0] >= 3 && i >= 160) break;
+  }
+  x = await liczbyKartyZawodnika(s);
+  console.log(`   ${opisKarty(x)}`);
+  ok(x.kal.U17[0] >= 3 && x.kal.U19[0] >= 3, `w jednym sezonie mecze w U-17 (${x.kal.U17[0]}) i w U-19 (${x.kal.U19[0]}) — przypadek zmiany kategorii`);
+  ok(x.kafleSezon[1] + x.kafleSezon[2] > 0, `są gole lub asysty (${x.kafleSezon[1]} / ${x.kafleSezon[2]}) — nie tylko zera`);
+  ok(roz.length === 0 && rozjazdyKarty(x).length === 0, `wszystkie okna karty = kalendarz w ${pkt + 1} punktach kontrolnych${roz.length ? ` — ${roz.slice(0, 3).join("; ")}` : ""}`);
+  ok(x.historiaKat === "U17 i U19", `historia kariery: wiersz „bieżący sezon · liga juniorów ${x.historiaKat}” nazywa obie kategorie (dawniej tylko ostatnią — „U19” przy ${x.historiaJun[0]} meczach, z czego ${x.kal.U17[0]} w U-17)`);
+  const y = await liczbyKartyZawodnika(cicho(() => Z.zapisZTekstu(JSON.stringify(s))));
+  ok(JSON.stringify(x) === JSON.stringify(y), "po zapisie i wczytaniu te same liczby we wszystkich oknach");
+}
+
+async function sekcja294JuniorzyDoSeniorow() {
+  console.log("\n294. 2.1.25 — G23: przejście juniorzy → seniorzy (koniec wieku juniora albo powołanie) — juniorzy w historii, seniorzy w sezonie, kariera = suma; zapis i wczytanie");
+  const Z = await import("../../src/ui/zapis");
+  // start w U-19 w wieku 18 lat, 19. urodziny 1 listopada → po sezonie koniec wieku juniora (WIEK_MAKS_JUNIORA = 19): seniorzy
+  const { s, dzien, cicho } = await graKarieryZawodnika(2941, "akademiaU19", 18, "01.11");
+  const sez0 = s.sezon; const roz: string[] = []; let pkt = 0; let przejscie = "";
+  let x = await liczbyKartyZawodnika(s); const juniorPrzed = x.kat;
+  for (let i = 0; i < 520; i++) {
+    const kat0 = s.karieraZawodnika!.druzyna, sezon0 = s.sezon; dzien();
+    if (s.karieraZawodnika!.druzyna !== kat0 || s.sezon !== sezon0 || i % 15 === 14) {
+      x = await liczbyKartyZawodnika(s); pkt++; for (const r of rozjazdyKarty(x)) roz.push(`dzień ${i + 1}: ${r}`);
+      if (s.karieraZawodnika!.druzyna === "seniorzy" && kat0 !== "seniorzy") przejscie = `dzień ${i + 1} (sezon ${s.sezon}): ${kat0} → seniorzy`;
+    }
+    if (przejscie && s.sezon > sez0 && x.kal.sen[0] >= 3) break;
+  }
+  x = await liczbyKartyZawodnika(s);
+  console.log(`   ${przejscie || "bez przejścia"}; ${opisKarty(x)}`);
+  ok(!!przejscie && juniorPrzed !== "seniorzy", `przejście z juniorów do seniorów: ${przejscie || "brak"}`);
+  ok(s.sezon > sez0 && x.stareJun.length > 0 && x.stareJun === x.stareKal, `juniorzy z poprzedniego sezonu w historii pełnej karty = kalendarz (${x.stareJun || "—"})`);
+  ok(x.kal.sen[0] >= 3 && JSON.stringify(x.kal.sen) === JSON.stringify(x.profilSen), `seniorzy w nowym sezonie: kalendarz ${x.kal.sen.join("/")} = karta ${x.profilSen.join("/")} (juniorzy tego sezonu: ${x.kal.U17[0] + x.kal.U19[0]})`);
+  // rozjazd znaleziony tym testem (2.1.25): mecz w drugim zespole klubu (PZPN IX/140) wpisywany był do kalendarza jako mecz pierwszego
+  // zespołu (76 min w meczu bez zawodnika w protokole), a profil liczył tylko z.mecze — teraz osobny wpis i „w tym w innym zespole klubu”
+  const wpR = s.karieraZawodnika!.mecze.filter((m) => m.sezon === s.sezon && m.minuty > 0 && m.druzyna === "seniorzy" && m.klubId !== mojZawodnik(s).klubId);
+  ok(wpR.length === x.profilRez[0] && wpR.every((m) => !s.karieraZawodnika!.mecze.some((o) => o !== m && o.data === m.data && o.klubId === mojZawodnik(s).klubId && o.minuty > 0)),
+    `mecz w innym zespole klubu: osobny wpis kalendarza (${wpR.map((m) => `${m.data} ${m.rozgrywki} ${m.minuty}'`).join("; ") || "brak w tym przebiegu"}), pierwszy zespół tego dnia bez minut; profil „w tym w innym zespole klubu” ${x.profilRez.join("/")}`);
+  ok(roz.length === 0 && rozjazdyKarty(x).length === 0, `wszystkie okna karty = kalendarz w ${pkt + 1} punktach (także w dniu przejścia i przełomu)${roz.length ? ` — ${roz.slice(0, 3).join("; ")}` : ""}`);
+  const y = await liczbyKartyZawodnika(cicho(() => Z.zapisZTekstu(JSON.stringify(s))));
+  ok(JSON.stringify(x) === JSON.stringify(y), "po zapisie i wczytaniu te same liczby we wszystkich oknach");
+}
+
+async function sekcja295KartaZeStaregoZapisu() {
+  console.log("\n295. 2.1.25 — G23: stary zapis kariery zawodnika (2.1.10 / 2.1.17 / 2.1.20) — wczytany, gra dalej z zapisem i wczytaniem co 20 dni: karta = kalendarz = historia");
+  const zlib = await import("node:zlib"); const os = await import("node:os");
+  const Z = await import("../../src/ui/zapis"); const { dalejDzienZawodnika } = await import("../../src/engine/karieraZawodnika");
+  const KAT = process.env.DZ_STARE_ZAPISY || path.join(os.tmpdir(), "dz-stare-zapisy");
+  const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
+  const wersje = ["2.1.10", "2.1.17", "2.1.20"].filter((w) => fs.existsSync(path.join(KAT, `${w}-zawodnik.json.gz`)));
+  ok(wersje.length >= 2, `stare zapisy kariery zawodnika w ${KAT}: ${wersje.join(", ") || "brak"} (generator: scripts/zapis-migracje/generuj.mjs; sekcja 252 je tworzy)`);
+  for (const w of wersje) {
+    const tekst = zlib.gunzipSync(fs.readFileSync(path.join(KAT, `${w}-zawodnik.json.gz`))).toString("utf8");
+    // (gra ciągła = gra z zapisami w osobnych procesach: test 4 karier, scripts/zapis-migracje/czteryKariery.ts — tu jeden proces)
+    let a = cisza(() => Z.zapisZTekstu(tekst));
+    const roz: string[] = [], obieg: string[] = []; let x = await liczbyKartyZawodnika(a);
+    for (let d = 0; d < 110; d++) {
+      ustawZiarno(29500 + d); cisza(() => dalejDzienZawodnika(a));
+      if (d % 20 === 19) {
+        x = await liczbyKartyZawodnika(a); for (const r of rozjazdyKarty(x)) roz.push(`dzień ${d + 1}: ${r}`);
+        const b = cisza(() => Z.zapisZTekstu(JSON.stringify(a))); const y = await liczbyKartyZawodnika(b);
+        if (JSON.stringify(x) !== JSON.stringify(y)) obieg.push(`dzień ${d + 1}`); a = b; // gra toczy się dalej z wczytanego zapisu
+      }
+    }
+    x = await liczbyKartyZawodnika(a);
+    console.log(`   ${w}: ${opisKarty(x)}`);
+    ok(x.kafleSezon[0] >= 3 && roz.length === 0 && rozjazdyKarty(x).length === 0, `${w}: po 110 dniach gry karta = kalendarz = historia (${x.kafleSezon.join("/")} m/g/a)${roz.length ? ` — ${roz.slice(0, 2).join("; ")}` : ""}`);
+    ok(obieg.length === 0, `${w}: zapis i wczytanie co 20 dni nie zmienia liczb w żadnym oknie karty${obieg.length ? ` — różnica: ${obieg.join(", ")}` : ""}`);
+  }
+}
+async function sekcja297PlanerPasSceny() {
+  console.log("\n297. 2.1.25 — planer: pas budowy sceny meczu (prośba koordynatora/S4) — scena przed obrazami niewidocznymi, widoczne bez głodzenia, sprzątanie po wyjściu");
+  const P = await import("../../src/ui/magazyn/planer");
+  let zegar = 0; const sloty: ((d: { timeRemaining(): number; didTimeout: boolean }) => void)[] = []; const odl: (() => void)[] = [];
+  const srod = () => { zegar = 0; sloty.length = 0; odl.length = 0; P.ustawSrodowiskoPlanera({ idle: (f) => { sloty.push(f); return 1; }, czas: () => zegar, ukryta: () => false, slaby: () => false, odlozenie: (f) => { odl.push(f); }, klatka: (f) => f() }); };
+  const slot = (ms = 50) => { const f = sloty.shift(); if (!f) return false; const t0 = zegar; f({ timeRemaining: () => Math.max(0, ms - (zegar - t0)), didTimeout: false }); return true; };
+  const tick = () => new Promise((r) => setTimeout(r, 0));
+  srod(); const log: string[] = []; const rozw: (() => void)[] = [];
+  // przedmecz: 9 widocznych obrazów postaci (PILNE, asynchroniczne — jak render obrazu) i 3 niewidoczne (ZWYKLE)
+  for (let i = 0; i < 9; i++) P.zaplanuj(() => new Promise<void>((r) => { log.push(`p${i}`); rozw.push(r); }), { priorytet: P.PILNE, nazwa: "postać" });
+  for (let i = 0; i < 3; i++) P.zaplanuj(() => { log.push(`z${i}`); }, { priorytet: P.ZWYKLE, nazwa: "strój" });
+  slot(); ok(log.join() === "p0" && P.stanPlanera().ciezkaTrwa, "przed budową: obraz postaci w toku (asynchroniczny render trzyma ciężki slot)");
+  const st0 = P.stanPlanera(); ok(st0.trwa === "postać" && st0.prace.filter((x) => x === "pilne:postać").length === 8 && st0.prace.includes("zwykłe:strój"), `diagnostyka: nazwy prac w kolejce i trwająca praca (${st0.trwa}; ${st0.prace.length} w kolejce)`);
+  const sesja = P.budowaSceny("mecz 3D"); let kroki = 0, maxCzek = 0;
+  for (let k = 0; k < 6; k++) { const t = zegar; let gotowy = false; void P.wBezczynnosci(() => { kroki++; maxCzek = Math.max(maxCzek, zegar - t); gotowy = true; }, { scena: true, nazwa: "mecz 3D" }); slot(); await tick(); if (gotowy) zegar += 100; }
+  ok(kroki === 6 && maxCzek < 1000 && log.join() === "p0", `kroki sceny w kolejnych slotach mimo trwającego renderu i 8 obrazów przed nimi (${kroki}/6, czekanie ${maxCzek} ms; obrazy nie wcięły się: ${log.join()})`);
+  rozw.shift()!(); await tick(); await tick(); zegar += 1000; // p0 skończony; widoczne obrazy czekają już > 1 s
+  void P.wBezczynnosci(() => { kroki++; log.push("S"); }, { scena: true }); slot(); await tick(); slot(); await tick();
+  ok(log[1] === "p1" && log.includes("S"), `bez głodzenia: widoczny obraz czekający ponad 1 s dostaje slot przed krokiem sceny, scena zaraz po nim (${log.join()})`);
+  for (let i = 0; i < 12 && rozw.length + sloty.length > 0; i++) { while (rozw.length) rozw.shift()!(); await tick(); await tick(); slot(); await tick(); }
+  ok(log.filter((x) => x.startsWith("p")).length === 9 && !log.some((x) => x.startsWith("z")), `w trakcie budowy sceny: wszystkie widoczne obrazy pokazane (${log.filter((x) => x.startsWith("p")).length}/9), niewidoczne czekają`);
+  sesja.koniec(); sesja.koniec(); for (let i = 0; i < 6 && slot(); i++) await tick();
+  ok(log.filter((x) => x.startsWith("z")).join() === "z0,z1,z2" && P.stanPlanera().sceny === 0, "po zbudowaniu sceny kolejka rusza dalej (niewidoczne obrazy w kolejności), koniec() wielokrotnie bez skutków ubocznych");
+  // budowa nieudana / wyjście z ekranu bez koniec(): bezpiecznik sesji zwalnia kolejkę
+  srod(); log.length = 0; P.budowaSceny("mecz 3D"); P.zaplanuj(() => { log.push("z"); }); slot(); slot();
+  ok(log.length === 0 && P.stanPlanera().sceny === 1, "scena bez koniec(): niewidoczne obrazy czekają"); odl.splice(0).forEach((f) => f()); slot();
+  ok(log.join() === "z" && P.stanPlanera().sceny === 0, "bezpiecznik sesji (budowa nieudana albo gracz wyszedł bez sprzątania) — kolejka rusza dalej");
+  srod(); log.length = 0; P.zaplanuj(() => { log.push("zwykla"); }); void P.wBezczynnosci(() => { log.push("scena"); }, { scena: true }); slot(); slot();
+  ok(log.join() === "scena,zwykla", "krok sceny bez sesji: też przed kolejką, a zwykłe prace idą zaraz po nim (bez sesji nic nie czeka)");
+  const rd = czytaj("src/ui/magazyn/README.md"); ok(/budowaSceny/.test(rd) && /scena: true/.test(rd), "pas sceny opisany w README planera");
+  P.ustawSrodowiskoPlanera({});
+}
+async function sekcja296DzienEtapami() {
+  console.log("\n296. 2.1.25 — „Dalej” etapami: dzień liczony w częściach (dalejDzienEtapami) = dalejDzien bit w bit; zapis w trakcie dnia kończy dzień; dni się nie przeplatają");
+  const { swiatKariery } = await import("../latka19/scenariusz");
+  const Z = await import("../../src/ui/zapis"), RM = await import("../../src/engine/resetModulow"), E = await import("../../src/ui/dzienEtapami"), D = await import("../../src/engine/dzien");
+  const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
+  const kanon = (x: unknown): string => JSON.stringify(x, (_k, v) => v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, v[k]])) : v);
+  const tekst0 = JSON.stringify(cisza(() => swiatKariery(296, "menedzer")));
+  const start = () => { RM.wyczyscPamiecModulow(); ustawZiarno(2960); return cisza(() => Z.zapisZTekstu(tekst0)); };
+  const N = 45;
+  // A: zwykły dalejDzien (wynik dnia i kanoniczny stan co dzień)
+  const przebiegSync = () => { const s = start(); const wyn: boolean[] = [], st: string[] = [], typy: string[] = []; const czasy: number[] = [];
+    for (let d = 0; d < N; d++) { ustawZiarno(29600 + d); typy.push(s.okres ? "okres" : D.dzisiaj(s).typ); const t0 = performance.now(); wyn.push(cisza(() => D.dalejDzien(s))); czasy.push(performance.now() - t0); st.push(kanon(s)); } return { wyn, st, czasy, typy }; };
+  const A = przebiegSync(), C = przebiegSync();
+  ok(A.st.every((x, i) => x === C.st[i]), `kontrola: dwa przebiegi dalejDzien w jednym procesie (pamięć modułów wyczyszczona) identyczne — ${N} dni`);
+  // B: etapami, po JEDNYM etapie na zadanie (budżet 0 ms), między etapami przerwa (oddanie wątku + odczyt stanu jak render UI)
+  const s = start(); const wynB: boolean[] = [], stB: string[] = []; let maxEtap = 0, etapow = 0; const czasyB: number[] = [], maxEtapDnia: number[] = [];
+  for (let d = 0; d < N; d++) {
+    ustawZiarno(29600 + d); let t0 = performance.now(), sumaD = 0, maxD = 0;
+    const m = await new Promise<boolean>((gotowe, blad) => cisza(() => E.dalejDzienWEtapach(s, { gotowe, blad, budzetMs: 0,
+      oddaj: async () => { const dt = performance.now() - t0; sumaD += dt; maxEtap = Math.max(maxEtap, dt); maxD = Math.max(maxD, dt); etapow++; await new Promise((r) => setTimeout(r, 0)); void s.sezon; void Object.keys(s.kluby).length; t0 = performance.now(); } })));
+    { const dt = performance.now() - t0; sumaD += dt; maxEtap = Math.max(maxEtap, dt); maxD = Math.max(maxD, dt); } czasyB.push(sumaD); maxEtapDnia.push(maxD);
+    wynB.push(m); stB.push(kanon(s));
+  }
+  const pierwszy = A.st.findIndex((x, i) => x !== stB[i]);
+  ok(pierwszy < 0 && JSON.stringify(A.wyn) === JSON.stringify(wynB), `${N} dni etapami (z przerwami między etapami) = dalejDzien: kanoniczny JSON stanu identyczny każdego dnia, ten sam wynik dnia${pierwszy >= 0 ? ` — pierwsza różnica: dzień ${pierwszy + 1}` : ""}`);
+  const srA = A.czasy.reduce((a, b) => a + b, 0) / N, maxA = Math.max(...A.czasy), srB = czasyB.reduce((a, b) => a + b, 0) / N;
+  const zwykle = A.typy.map((t, i) => [t, i] as const).filter(([t]) => t !== "mecz" && t !== "zalegly" && t !== "europa").map(([, i]) => i);
+  const mx = (l: number[]) => Math.round(Math.max(...l)), sr = (l: number[]) => Math.round(l.reduce((a, b) => a + b, 0) / l.length);
+  console.log(`   pomiar (Node), dni z kartką „Dalej” (bez meczu, ${zwykle.length}): dalejDzien śr. ${sr(zwykle.map((i) => A.czasy[i]))} ms, najdłuższy ${mx(zwykle.map((i) => A.czasy[i]))} ms → etapami najdłuższa blokada wątku śr. ${sr(zwykle.map((i) => maxEtapDnia[i]))} ms, najwyżej ${mx(zwykle.map((i) => maxEtapDnia[i]))} ms`);
+  console.log(`   pomiar (Node): dalejDzien śr. ${Math.round(srA)} ms/dzień, najdłuższy dzień ${Math.round(maxA)} ms; etapami: ${(etapow / N + 1).toFixed(1)} etapu/dzień, najdłuższy etap ${Math.round(maxEtap)} ms, praca śr. ${Math.round(srB)} ms/dzień`);
+  ok(etapow >= N * 5, `dzień dzieli się na etapy (${etapow + N} etapów w ${N} dniach)`);
+  // zapis w połowie dnia: doZapisu najpierw kończy dzień — w zapisie pełny dzień (= stan po dalejDzien), `gotowe` raz
+  // (porównanie bez s.czasSprzetu: doZapisu dopisuje do zapisu zegar sprzętu — pamięć modułu, nie wynik dnia)
+  const bezZegara = (k: string) => { const o = JSON.parse(k); delete o.czasSprzetu; return JSON.stringify(o); };
+  { const s2 = start(); for (let d = 0; d < 10; d++) { ustawZiarno(29600 + d); cisza(() => D.dalejDzien(s2)); }
+    ustawZiarno(29610); let ile = 0, wynik: boolean | null = null; let wznow: (() => void) | null = null;
+    cisza(() => E.dalejDzienWEtapach(s2, { gotowe: (m) => { ile++; wynik = m; }, blad: () => { ile = -99; }, budzetMs: 0, oddaj: () => new Promise<void>((r) => { wznow = r; }) }));
+    const wTrakcie = E.dzienWToku(); const zapis = kanon(JSON.parse(JSON.stringify(cisza(() => Z.doZapisu(s2)))));
+    ok(wTrakcie && !E.dzienWToku() && ile === 1 && wynik === A.wyn[10] && bezZegara(zapis) === bezZegara(A.st[10]), `zapis w połowie dnia (po pierwszym etapie): doZapisu kończy dzień — w zapisie pełny dzień 11 (= dalejDzien), „gotowe” raz, potem brak dnia w toku (w toku przed zapisem: ${wTrakcie}, „gotowe” ${ile}×)`);
+    (wznow as (() => void) | null)?.(); await new Promise((r) => setTimeout(r, 5));
+    ok(ile === 1 && bezZegara(kanon(s2)) === bezZegara(A.st[10]), "wznowiona pętla etapów po dokończeniu nic już nie liczy (ten sam stan, bez drugiego „gotowe”)");
+    // strażnik: inny dalejDzien (np. „Do meczu”), gdy dzień etapami zawieszony → najpierw kończy ten dzień, potem liczy następny
+    ustawZiarno(29611); let ile2 = 0;
+    cisza(() => E.dalejDzienWEtapach(s2, { gotowe: () => { ile2++; }, blad: () => { ile2 = -99; }, budzetMs: 0, oddaj: () => new Promise<void>(() => {}) }));
+    cisza(() => D.dalejDzien(s2)); // bez nowego ziarna: reszta dnia 12 i dzień 13 z tego samego strumienia losowań
+    const k2 = kanon(s2);
+    const s3 = start(); for (let d = 0; d < 11; d++) { ustawZiarno(29600 + d); cisza(() => D.dalejDzien(s3)); }
+    ustawZiarno(29611); cisza(() => D.dalejDzien(s3)); cisza(() => D.dalejDzien(s3)); // wzorzec: dzień 12 i 13 bez przerwy
+    ok(ile2 === 1 && !E.dzienWToku() && bezZegara(k2) === bezZegara(kanon(s3)), `dalejDzien przy zawieszonym dniu etapami: najpierw dokończony poprzedni dzień („gotowe” ${ile2}×), dni się nie przeplatają — stan po 2 dniach = 2 dni bez przerwy`);
+  }
+  // kod: zapis i eksport kończą dzień, przyciski „Dalej” (menedżer: PanelDnia, PanelOkresu) liczą dzień etapami
+  const zp = czytaj("src/ui/zapis.ts"), pd = czytaj("src/ui/PanelDnia.tsx"), po = czytaj("src/ui/PanelOkresu.tsx"), pr = czytaj("src/ui/PrzejscieDnia.tsx"), dz = czytaj("src/engine/dzien.ts");
+  ok(/export function doZapisu\(st: StanGry\): StanGry \{\s*dokonczDzien\(\);/.test(zp) && (zp.match(/dokonczDzien\(\)/g) ?? []).length >= 5, "ui/zapis: doZapisu, zapis po kawałku, zapis do slotu, eksport i schowek najpierw kończą dzień");
+  ok(/dalejDzienWEtapach\(s, \{/.test(pd) && /dalejDzienWEtapach\(s, \{/.test(po) && /liczEtapami/.test(pr) && /if \(etap\.current\.trwa\) dokonczDzien\(\)/.test(pr), "„Dalej” menedżera (dzień i okres przygotowawczy): kartka PrzejscieDnia liczy dzień etapami; dotknięcie w trakcie kończy dzień");
+  ok(/export function dalejDzien\(s: StanGry\): boolean \{[\s\S]{0,300}const g = dalejDzienEtapami\(s\);/.test(dz), "dalejDzien = dalejDzienEtapami wykonany do końca (jeden kod)");
+  // 2.1.25 (koordynator): wczytanie innego zapisu w połowie dnia — zawieszony dzień starej kariery kończy się na SWOIM stanie
+  // (przygotuj → dokonczDzien przed wyczyszczeniem pamięci modułów) i nie dopisuje się do nowej kariery
+  { const tekstB = JSON.stringify(cisza(() => swiatKariery(297, "menedzer")));
+    // wzorzec = gra ciągła: dzień 11 policzony od razu (dalejDzien), potem wczytanie B — ten sam strumień losowań (wczytanie też losuje, np. agentów)
+    const s4 = start(); for (let d = 0; d < 10; d++) { ustawZiarno(29600 + d); cisza(() => D.dalejDzien(s4)); } ustawZiarno(29610); cisza(() => D.dalejDzien(s4));
+    const czystyB = kanon(cisza(() => Z.zapisZTekstu(tekstB)));
+    const s3 = start(); for (let d = 0; d < 10; d++) { ustawZiarno(29600 + d); cisza(() => D.dalejDzien(s3)); }
+    ustawZiarno(29610); let ile3 = 0;
+    cisza(() => E.dalejDzienWEtapach(s3, { gotowe: () => { ile3++; }, blad: () => { ile3 = -99; }, budzetMs: 0, oddaj: () => new Promise<void>(() => {}) }));
+    const wTrakcie3 = E.dzienWToku(); const nowyB = kanon(cisza(() => Z.zapisZTekstu(tekstB)));
+    console.log(`   [diag] wTrakcie ${wTrakcie3}, wToku ${E.dzienWToku()}, gotowe ${ile3}, stary=dzień11 ${bezZegara(kanon(s3)) === bezZegara(A.st[10])}, nowy=czysty ${nowyB === czystyB}`);
+    ok(wTrakcie3 && !E.dzienWToku() && ile3 === 1 && bezZegara(kanon(s3)) === bezZegara(A.st[10]) && nowyB === czystyB,
+      `wczytanie innego zapisu w połowie dnia: stary dzień dokończony na starym stanie (= dzień 11), nowa kariera = to samo co wczytanie po dniu policzonym od razu (gra ciągła)`); }
+
+  // 2.1.25 (koordynator, telefon): gra schowana w tło w połowie dnia — przed zapisem w tle dzień się kończy, gotowy dzień planuje
+  // autozapis (App: odswiez → planujAutozapis), a zapis przy schowaniu obejmuje pełny dzień (bez tego kliknięty dzień by przepadł)
+  { const W = await import("../../src/ui/stabilnosc/wznowienie"); const g = globalThis as unknown as Record<string, unknown>;
+    const stareW = g.window, stareD = g.document; const sl: Record<string, (() => void)[]> = {}; const dodaj = (n: string, f: () => void) => { (sl[n] ??= []).push(f); };
+    const dok = { visibilityState: "visible", addEventListener: dodaj }; g.document = dok; g.window = { addEventListener: dodaj };
+    try {
+      W.podepnijZapisPrzyWyjsciu(() => undefined); // hak przed zapisem rejestruje sam moduł dnia (ui/dzienEtapami)
+      const s5 = start(); for (let d = 0; d < 10; d++) { ustawZiarno(29600 + d); cisza(() => D.dalejDzien(s5)); }
+      ustawZiarno(29610); const zapisy: string[] = [];
+      cisza(() => E.dalejDzienWEtapach(s5, { gotowe: () => { W.planujAutozapis(() => { zapisy.push(kanon(s5)); }); }, blad: () => {}, budzetMs: 0, oddaj: () => new Promise<void>(() => {}) }));
+      const wTrakcie5 = E.dzienWToku(); dok.visibilityState = "hidden"; for (const f of sl.visibilitychange ?? []) f();
+      ok(wTrakcie5 && !E.dzienWToku() && zapisy.length === 1 && zapisy[0] === A.st[10] && !W.czekaZapis(), `schowanie gry w połowie dnia: dzień dokończony i od razu zapisany (pełny dzień 11, jeden zapis) — po ponownym wejściu ani utraconego, ani podwójnego dnia`);
+      ok(/ustawPrzedZapisemWTle\(\(\) => dokonczDzien\(\)\)/.test(czytaj("src/ui/dzienEtapami.ts")) && !/dzienEtapami/.test(czytaj("App.tsx")), "moduł dnia sam rejestruje dokończenie dnia przed zapisem w tle (App bez importu silnika — paczka startowa bez zmian)");
+    } finally { g.window = stareW; g.document = stareD; } }
+
+}
+async function sekcja291PrzygotujRenderOpcje() {
+  console.log("\n291. 2.1.25 — przygotujRender (wspólne z meczem S4): porcje z budżetem czasu, kompozytor raz na końcu, LOD odsłaniane tylko na czas rozgrzania; stan sceny przywrócony");
+  const THREE = await import("three"); const R = await import("../../src/ui/obraz3d/renderer");
+  const sc = new THREE.Scene(); const ms: InstanceType<typeof THREE.Mesh>[] = []; for (let i = 0; i < 50; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial()); m.visible = i % 7 !== 0; sc.add(m); ms.push(m); }
+  const lod = ms[0]; const kompil = new Set<string>(); let rend = 0, komp = 0, maxWidoczne = 0;
+  const gl = { isContextLost: () => false } as never;
+  let porcjiKomp = 0, tekstur = 0; const kompSceny = (s: InstanceType<typeof THREE.Scene>) => { let n = 0; s.traverseVisible((o) => { if ((o as InstanceType<typeof THREE.Mesh>).isMesh) { kompil.add(o.uuid); n++; } }); return n; };
+  const x = { getContext: () => gl, initTexture: () => { tekstur++; }, compile: (s: InstanceType<typeof THREE.Scene>) => { porcjiKomp++; maxWidoczne = Math.max(maxWidoczne, kompSceny(s)); }, compileAsync: async (s: InstanceType<typeof THREE.Scene>) => { kompSceny(s); }, setScissorTest: () => {}, setScissor: () => {}, render: () => { rend++; } } as never;
+  const przed = ms.map((m) => [m.visible, m.layers.mask].join());
+  await R.przygotujRender(x, sc, new THREE.PerspectiveCamera(), 3, 4, { budzetMs: 10, kompozytor: { render: () => { komp++; } }, odslon: [lod] });
+  const po = ms.map((m) => [m.visible, m.layers.mask].join());
+  const widoczne = ms.filter((m) => m.visible || m === lod).length;
+  ok(kompil.size === widoczne && kompil.has(lod.uuid) && !ms.some((m) => !m.visible && m !== lod && kompil.has(m.uuid)), `skompilowane wszystkie widoczne siatki i odsłonięty LOD (${kompil.size}/${widoczne}), żadna ukryta`);
+  ok(komp === 1 && rend >= 1 && rend < 50 / 3, `kompozytor raz na końcu (${komp}); porcje siatek rosną przy krótkich krokach (renderów ${rend} zamiast ${Math.ceil(50 / 3)} przy stałej porcji 3)`);
+  ok(JSON.stringify(przed) === JSON.stringify(po), "visible i warstwy wszystkich siatek przywrócone (także LOD — znów niewidoczny)");
+  // S4 (mecz: 737 materiałów, ~48 programów, setki tekstur → 100 s rozgrzania): z budżetem porcje po kluczu programu, nie po materiale
+  const sc2 = new THREE.Scene(), tx = new THREE.Texture(); for (let i = 0; i < 300; i++) { const mt = i % 3 === 0 ? new THREE.MeshStandardMaterial({ map: tx }) : i % 3 === 1 ? new THREE.MeshBasicMaterial() : new THREE.MeshLambertMaterial(); sc2.add(new THREE.Mesh(new THREE.BoxGeometry(), mt)); }
+  for (let i = 0; i < 40; i++) sc2.add(new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial({ map: new THREE.Texture() })));
+  kompil.clear(); porcjiKomp = 0; tekstur = 0; await R.przygotujRender(x, sc2, new THREE.PerspectiveCamera(), 3, 1, { budzetMs: 1000 });
+  ok(porcjiKomp <= 3 && kompil.size === 340 && tekstur === 41, `z budżetem: ${porcjiKomp} porcji kompilacji dla 3 programów (było 300+ — po materiale), wszystkie 340 siatek skompilowane, ${tekstur}/41 tekstur`);
+  kompil.clear(); porcjiKomp = 0; await R.przygotujRender(x, sc2, new THREE.PerspectiveCamera(), 3, 4);
+  ok(porcjiKomp === Math.ceil(340 / 4) * 0 + Math.ceil(new Set(sc2.children.map((m) => ((m as InstanceType<typeof THREE.Mesh>).material as { uuid: string }).uuid)).size / 4), `bez budżetu (portrety, zdjęcie): porcje po materiale jak dotąd (${porcjiKomp})`);
+  // 2.1.25 (S4, 1c7abe4ce): z kompozytorem compile i porcje idą przy celu kompozytora (ten sam wariant programu co klatka), hak przed każdym
+  const celK = { id: "rt1" }, celEkr = { id: "przed" }; let cur: unknown = celEkr; const przyCelu: unknown[] = []; let haki = 0, hakPrzyCelu = 0;
+  const x2 = { getContext: () => gl, initTexture: () => {}, getRenderTarget: () => cur, setRenderTarget: (t: unknown) => { cur = t; },
+    compile: () => { przyCelu.push(cur); }, compileAsync: async () => { przyCelu.push(cur); }, setScissorTest: () => {}, setScissor: () => {}, render: () => { przyCelu.push(cur); } } as never;
+  await R.przygotujRender(x2, sc, new THREE.PerspectiveCamera(), 3, 4, { kompozytor: { render: () => {}, renderTarget1: celK as never }, przedRenderem: () => { haki++; if (cur === celK) hakPrzyCelu++; } });
+  ok(przyCelu.length > 2 && przyCelu.every((c) => c === celK) && cur === celEkr, `compile/porcje przy celu kompozytora (${przyCelu.length}/${przyCelu.length}), cel przywrócony po rozgrzaniu`);
+  ok(haki === przyCelu.length + 1 && hakPrzyCelu === przyCelu.length, `hak przedRenderem przed każdym compile/render (${haki} = ${przyCelu.length} + kompozytor)`);
+  cur = celEkr; przyCelu.length = 0; await R.przygotujRender(x2, sc, new THREE.PerspectiveCamera(), 3, 4, { cel: null });
+  const bez: unknown[] = [...przyCelu]; cur = celEkr; przyCelu.length = 0; await R.przygotujRender(x2, sc, new THREE.PerspectiveCamera());
+  ok(bez.every((c) => c === null) && przyCelu.every((c) => c === celEkr) && cur === celEkr, "cel: null = ekran; bez opcji cel nietknięty (portrety, stadion — jak dotąd)");
+  // cel wraca także po błędzie renderu i po utracie kontekstu w połowie
+  let utrata = false, wywolan = 0; const gl3 = { isContextLost: () => utrata } as never;
+  const x3 = { getContext: () => gl3, initTexture: () => {}, getRenderTarget: () => cur, setRenderTarget: (t: unknown) => { cur = t; }, compile: () => { if (++wywolan === 3) utrata = true; },
+    compileAsync: async () => {}, setScissorTest: () => {}, setScissor: () => {}, render: () => { throw new Error("render"); } } as never;
+  cur = celEkr; await R.przygotujRender(x3, sc, new THREE.PerspectiveCamera(), 3, 4, { cel: celK as never }); const poUtracie = cur;
+  utrata = false; wywolan = -99; cur = celEkr; await R.przygotujRender(x3, sc, new THREE.PerspectiveCamera(), 3, 4, { cel: celK as never }); const poBledzie = cur;
+  ok(poUtracie === celEkr && poBledzie === celEkr, "poprzedni cel przywrócony po utracie kontekstu w połowie kompilacji i po błędzie renderu");
+}
 async function sekcja290MeczeJuniorowWszedzieTeSame() {
   console.log("\n290. 2.1.24 — G23: kariera zawodnika w U-17 — mecze, gole i asysty juniorów te same w kalendarzu (dziennik meczów) i w profilu; seniorzy osobno; po zapisie i wczytaniu");
   const KZ = await import("../../src/engine/karieraZawodnika"), Z = await import("../../src/ui/zapis"), SZ = await import("../../src/engine/sezonZawodnika");
@@ -10365,7 +10673,9 @@ async function sekcja283ObrazyWOsobnychZadaniach() {
   const zd = czytaj("src/ui/zdjecie/scena3d.ts");
   ok(/if \(\+\+n % 6 === 0\) await klatka\(\); else await nowyTakt\(\);/.test(zd) && fs.existsSync(path.join(GRA, "scripts/testy-gry/e2e4/tloKariery.js")), "zdjęcie drużynowe: oddech po każdej postaci (zadanie = jedna postać, nie 6), klatki co 6 jak dotąd — ten sam rytm mimiki; pomiar tła kariery: tloKariery.js");
   const rdP = czytaj("src/ui/obraz3d/renderer.ts"); // 2.1.23: wspólne przygotujRender (tekstury po jednej na zadanie, siatki porcjami, haczyki klatki wyłączone)
-  ok(/for \(const t of tekstury\)[^\n]*x\.initTexture\(t\);[^\n]*await nowyTakt\(\); \}/.test(rdP) && /if \(haki\[k\]\) o\.onBeforeRender = haki\[k\]!/.test(rdP) && /await przygotujRender\(renderer, scena, cam, \d+\);[\s\S]*renderer\.render\(scena, cam\);\s*odc\("render"\)/.test(zd) && /await przygotujRender\(r, scena, kam\);[\s\S]*r\.render\(scena, kam\);/.test(czytaj("src/ui/obraz3d/postac.ts")), "zdjęcie drużyny i obraz postaci: przygotujRender (krótkie zadania) przed pierwszym renderem");
+  ok(/for \(const t of tekstury\)[^\n]*x\.initTexture\(t\);[^\n]*if \(!B \|\| teraz\(\) - tT > B\) \{ await nowyTakt\(\);/.test(rdP) && /if \(haki\[k\]\) o\.onBeforeRender = haki\[k\]!/.test(rdP) && /await przygotujRender\(renderer, scena, cam, \d+\);[\s\S]*renderer\.render\(scena, cam\);\s*odc\("render"\)/.test(zd) && /await przygotujRender\(r, scena, kam\);[\s\S]*r\.render\(scena, kam\);/.test(czytaj("src/ui/obraz3d/postac.ts")), "zdjęcie drużyny i obraz postaci: przygotujRender (krótkie zadania) przed pierwszym renderem");
+  // 2.1.25: porcje materiałów (to samo rdP)
+  ok(/porcja = 3, porcjaMaterialow = 4, opcje: OpcjePrzygotowania = \{\}\) \{/.test(rdP) && /o\.visible = widocz\[k\] && juz\.has\(o\);/.test(rdP) && /\} finally \{ siatki\.forEach\(\(o, k\) => \{ o\.visible = widocz\[k\]; \}\); \}/.test(rdP), "przygotujRender: shadery porcjami materiałów (reszta siatek niewidoczna tylko na czas compile, potem przywrócona) przed compileAsync — wspólne miejsce dla obrazów 3D i meczu (S4)");
 }
 async function sekcja282MechanizmUrazuTegoDnia() {
   console.log("\n282. 2.1.23 — mechanizm urazu (P55) tylko z losowania tego samego dnia — uraz nadany później taki sam z zapisem i bez");
@@ -10622,7 +10932,7 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [70, sekcja2120RezerwyPonadLige], [71, sekcja71StrojeUltra], [72, sekcja2120ZniknieteHerby], [73, sekcjaK1DuetKomentatorow], [74, sekcja74PrzepisyIfab], [75, sekcja75TabeleKryteria], [76, sekcja2118Fundament4K], [77, sekcja2121PucharyHaliPlazy], [78, sekcja2122Spikerzy], [80, sekcja80WspolczynnikiTabeleFP], [82, sekcja2118FinalyHaliPlazy], [85, sekcja85NadzorFinansowy], [86, sekcja86UnikalneOsoby], [87, sekcja2119Finanse], [90, sekcja90MojTydzien], [91, sekcja91ZapisOdporny], [92, sekcja92RozbicieNoty], [92, sekcja92AIKlubu], [93, sekcja93Porownanie], [94, sekcja94Wyszukiwarka], [95, sekcja95Dostepnosc], [96, sekcja96CentrumPrzepisow], [97, sekcja97RelacjaTrenera], [98, sekcja98DrogaTrenera], [99, sekcja99UprawnieniaTrenera], [100, sekcja100HalaSesja3], [120, sekcja120ObciazeniaUrazy], [121, sekcja121Przedmeczowe], [122, sekcja122TestyPrzygotowan], [123, sekcja123PlanNauki], [124, sekcja124RozwojMinuty], [125, sekcja125Mentoring], [126, sekcja126Potencjal], [127, sekcja127Regeneracja], [128, sekcja128Kryzys], [129, sekcja129MechanizmUrazu], [130, sekcja130Rehabilitacja], [131, sekcja131Antydoping], [132, sekcja132Choroby], [133, sekcja133Przelozenia], [134, sekcja134TurniejHalowy], [135, sekcja135WarunkiUrazow], [136, sekcja136NoweKluby], [137, sekcja137SztabLicencje], [138, sekcja138JedenOrganizmUI], [139, sekcja139ParytetUrazow], [200, sekcja200KompletPlansz], [201, sekcja201PlanszeCzteryKariery], [202, sekcja202DanePlansz], [203, sekcja203ApiPlansz], [204, sekcja204HerbBezTla], [205, sekcja205KoszulkaZawodnikaTV], [210, sekcja210BandyLed], [211, sekcja211HakiOprawy], [215, sekcja215AktualizacjaSwiata], [217, sekcja217Zapis2119], [230, sekcja230LicencjeAI], [231, sekcja231PoprawkiE2E], [232, sekcja232Muzyka], [233, sekcja233ParytetZmeczenia], [234, sekcja234KadryProtokolu], [235, sekcja235MagazynPauza], [236, sekcja236Planer], [237, sekcja237Rozgrzewka], [238, sekcja238ZapisSceny], [239, sekcja239StatystykiMeczu], [240, sekcja240Protokol], [241, sekcja241Przerwa], [246, sekcja246Stabilnosc], [247, sekcja247RezerwyKibice], [249, sekcja249KrokWKrokNegatywna], [216, sekcja216OprawaJuniorow], [79, sekcja2118OpaskiKlubowe], [83, sekcja2118Zrodlo4K], [140, sekcja140Mecz3DParytet], [141, sekcja141Mecz3DDeterminizm], [142, sekcja142Mecz3DFizyka], [143, sekcja143Mecz3DWydajnosc], [160, sekcja2120WygladUnikalny], [161, sekcja2120Determinizm], [162, sekcja2120CzteryKariery], [163, sekcja2120Korki4k], [164, sekcja2120StraznikStroju], [165, sekcja2120Skora4k], [166, sekcja2120Oczy4k], [167, sekcja2120Lod], [168, sekcja2120Kibic4k], [169, sekcja2120Osoby4k], [180, sekcja180Formacje], [181, sekcja181Instrukcje], [182, sekcja182Sfg], [183, sekcja183Kontra], [184, sekcja184Zgranie], [185, sekcja185Odprawa], [186, sekcja186Kapitan], [187, sekcja187AutoAZ], [188, sekcja188Api3D], [189, sekcja189KreatorAudyt], [190, sekcja190AiInterfejs], [191, sekcja191AiZPilka], [192, sekcja192AiBezPilki], [193, sekcja193AiObrona], [194, sekcja194AiSfg], [195, sekcja195AiTrudnosc], [196, sekcja196AiKalibracja], [197, sekcja197SedziowieSklad], [198, sekcja198SedziowieUstawienie], [199, sekcja199SedziowieSygnaly], [242, sekcja242PowtorkaModele], [248, sekcja248HistoriaHerby], [250, sekcja250PrzebiegSezonu], [251, sekcja251PodatekNieruchomosci], [252, sekcja252ZapisyStarychWersji], [253, sekcja253DostepnoscG2C], [254, sekcja254PrzebiegUrazu], [255, sekcja255DotykWykresow], [256, sekcja256PrzegladEkranow], [257, sekcja257GlosyAZ], [258, sekcja258OdmianaMorfeusz], [259, sekcja259KwestieBezPowtorek], [260, sekcja260ZapisGzip], [261, sekcja261KolnierzeZZapisu], [262, sekcja262SplataPozyczki], [263, sekcja263ZapisJakGraCiagla], [264, sekcja264ZapisWTle], [266, sekcja266KarieryRealnePierwszeWczytanie], [267, sekcja267JedenMeczSeniorowDziennie], [268, sekcja268SkladBezOdeszlych], [269, sekcja269EkranyTylkoOdczyt], [265, sekcja265KontynuujPonizejSekundy], [273, sekcja273NowaGraJakWczytana], [274, sekcja274KadryPrzyNowychDanych], [275, sekcja275Okno360Pamiec], [271, sekcja271NaprawaB1], [272, sekcja272AudytEkranowStarychZapisow], [270, sekcja270PamiecModulow], [278, sekcja278Zasada48hPoWczytaniu], [276, sekcja276AstraZapisMeczuNazwy], [277, sekcja277CzerwonaWDzienniku], [279, sekcja279HakiPrzedPierwszymDniem], [280, sekcja280PrzygotowanieWKawalkach], [281, sekcja281OdczytZapisuWTle], [282, sekcja282MechanizmUrazuTegoDnia], [283, sekcja283ObrazyWOsobnychZadaniach], [284, sekcja284KontrastObnizAuto], [285, sekcja285KadryPucharuZawczasu], [286, sekcja286StadionWTrzechZadaniach], [287, sekcja287KlubyPolskieZDnia], [288, sekcja288PamieciKluczowaneStanem], [289, sekcja289TeksturaPilkiSzybciej], [290, sekcja290MeczeJuniorowWszedzieTeSame]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [70, sekcja2120RezerwyPonadLige], [71, sekcja71StrojeUltra], [72, sekcja2120ZniknieteHerby], [73, sekcjaK1DuetKomentatorow], [74, sekcja74PrzepisyIfab], [75, sekcja75TabeleKryteria], [76, sekcja2118Fundament4K], [77, sekcja2121PucharyHaliPlazy], [78, sekcja2122Spikerzy], [80, sekcja80WspolczynnikiTabeleFP], [82, sekcja2118FinalyHaliPlazy], [85, sekcja85NadzorFinansowy], [86, sekcja86UnikalneOsoby], [87, sekcja2119Finanse], [90, sekcja90MojTydzien], [91, sekcja91ZapisOdporny], [92, sekcja92RozbicieNoty], [92, sekcja92AIKlubu], [93, sekcja93Porownanie], [94, sekcja94Wyszukiwarka], [95, sekcja95Dostepnosc], [96, sekcja96CentrumPrzepisow], [97, sekcja97RelacjaTrenera], [98, sekcja98DrogaTrenera], [99, sekcja99UprawnieniaTrenera], [100, sekcja100HalaSesja3], [120, sekcja120ObciazeniaUrazy], [121, sekcja121Przedmeczowe], [122, sekcja122TestyPrzygotowan], [123, sekcja123PlanNauki], [124, sekcja124RozwojMinuty], [125, sekcja125Mentoring], [126, sekcja126Potencjal], [127, sekcja127Regeneracja], [128, sekcja128Kryzys], [129, sekcja129MechanizmUrazu], [130, sekcja130Rehabilitacja], [131, sekcja131Antydoping], [132, sekcja132Choroby], [133, sekcja133Przelozenia], [134, sekcja134TurniejHalowy], [135, sekcja135WarunkiUrazow], [136, sekcja136NoweKluby], [137, sekcja137SztabLicencje], [138, sekcja138JedenOrganizmUI], [139, sekcja139ParytetUrazow], [200, sekcja200KompletPlansz], [201, sekcja201PlanszeCzteryKariery], [202, sekcja202DanePlansz], [203, sekcja203ApiPlansz], [204, sekcja204HerbBezTla], [205, sekcja205KoszulkaZawodnikaTV], [210, sekcja210BandyLed], [211, sekcja211HakiOprawy], [215, sekcja215AktualizacjaSwiata], [217, sekcja217Zapis2119], [230, sekcja230LicencjeAI], [231, sekcja231PoprawkiE2E], [232, sekcja232Muzyka], [233, sekcja233ParytetZmeczenia], [234, sekcja234KadryProtokolu], [235, sekcja235MagazynPauza], [236, sekcja236Planer], [237, sekcja237Rozgrzewka], [238, sekcja238ZapisSceny], [239, sekcja239StatystykiMeczu], [240, sekcja240Protokol], [241, sekcja241Przerwa], [246, sekcja246Stabilnosc], [247, sekcja247RezerwyKibice], [249, sekcja249KrokWKrokNegatywna], [216, sekcja216OprawaJuniorow], [79, sekcja2118OpaskiKlubowe], [83, sekcja2118Zrodlo4K], [140, sekcja140Mecz3DParytet], [141, sekcja141Mecz3DDeterminizm], [142, sekcja142Mecz3DFizyka], [143, sekcja143Mecz3DWydajnosc], [160, sekcja2120WygladUnikalny], [161, sekcja2120Determinizm], [162, sekcja2120CzteryKariery], [163, sekcja2120Korki4k], [164, sekcja2120StraznikStroju], [165, sekcja2120Skora4k], [166, sekcja2120Oczy4k], [167, sekcja2120Lod], [168, sekcja2120Kibic4k], [169, sekcja2120Osoby4k], [180, sekcja180Formacje], [181, sekcja181Instrukcje], [182, sekcja182Sfg], [183, sekcja183Kontra], [184, sekcja184Zgranie], [185, sekcja185Odprawa], [186, sekcja186Kapitan], [187, sekcja187AutoAZ], [188, sekcja188Api3D], [189, sekcja189KreatorAudyt], [190, sekcja190AiInterfejs], [191, sekcja191AiZPilka], [192, sekcja192AiBezPilki], [193, sekcja193AiObrona], [194, sekcja194AiSfg], [195, sekcja195AiTrudnosc], [196, sekcja196AiKalibracja], [197, sekcja197SedziowieSklad], [198, sekcja198SedziowieUstawienie], [199, sekcja199SedziowieSygnaly], [242, sekcja242PowtorkaModele], [248, sekcja248HistoriaHerby], [250, sekcja250PrzebiegSezonu], [251, sekcja251PodatekNieruchomosci], [252, sekcja252ZapisyStarychWersji], [253, sekcja253DostepnoscG2C], [254, sekcja254PrzebiegUrazu], [255, sekcja255DotykWykresow], [256, sekcja256PrzegladEkranow], [257, sekcja257GlosyAZ], [258, sekcja258OdmianaMorfeusz], [259, sekcja259KwestieBezPowtorek], [260, sekcja260ZapisGzip], [261, sekcja261KolnierzeZZapisu], [262, sekcja262SplataPozyczki], [263, sekcja263ZapisJakGraCiagla], [264, sekcja264ZapisWTle], [266, sekcja266KarieryRealnePierwszeWczytanie], [267, sekcja267JedenMeczSeniorowDziennie], [268, sekcja268SkladBezOdeszlych], [269, sekcja269EkranyTylkoOdczyt], [265, sekcja265KontynuujPonizejSekundy], [273, sekcja273NowaGraJakWczytana], [274, sekcja274KadryPrzyNowychDanych], [275, sekcja275Okno360Pamiec], [271, sekcja271NaprawaB1], [272, sekcja272AudytEkranowStarychZapisow], [270, sekcja270PamiecModulow], [278, sekcja278Zasada48hPoWczytaniu], [276, sekcja276AstraZapisMeczuNazwy], [277, sekcja277CzerwonaWDzienniku], [279, sekcja279HakiPrzedPierwszymDniem], [280, sekcja280PrzygotowanieWKawalkach], [281, sekcja281OdczytZapisuWTle], [282, sekcja282MechanizmUrazuTegoDnia], [283, sekcja283ObrazyWOsobnychZadaniach], [284, sekcja284KontrastObnizAuto], [285, sekcja285KadryPucharuZawczasu], [286, sekcja286StadionWTrzechZadaniach], [287, sekcja287KlubyPolskieZDnia], [288, sekcja288PamieciKluczowaneStanem], [289, sekcja289TeksturaPilkiSzybciej], [290, sekcja290MeczeJuniorowWszedzieTeSame], [291, sekcja291PrzygotujRenderOpcje], [293, sekcja293KartaZawodnikaU17U19], [294, sekcja294JuniorzyDoSeniorow], [295, sekcja295KartaZeStaregoZapisu], [296, sekcja296DzienEtapami], [297, sekcja297PlanerPasSceny]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).

@@ -3,13 +3,14 @@
 // co w starej scenie Mecz3D.tsx (blok „spiker zawodów”): powitanie, przerwa, zapowiedź oprawy, doping, frekwencja, zmiany,
 // komunikaty porządkowe (race, zadymy, wtargnięcia — skutki z przepisów: engine/spiker/bezpieczenstwo), doliczony czas, koniec
 // (zbiórka i pożegnanie). Zdarzenia czytane wyłącznie ze stanu meczu (m), więc hak nie zależy od sceny 3D.
-// Wyjątek: wykonawców serii karnych stara scena brała z animacji (kto podchodzi do piłki) — tu z silnika (m.karne), po strzale nie przed.
+// Wyjątek: wykonawców serii karnych stara scena brała z animacji (kto podchodzi do piłki) — tu z kolejki silnika (m.karne.wykD/wykG):
+// następny wykonawca tą samą regułą kolejności co krokKarnych w engine/meczNaZywo, zapowiedziany przed strzałem.
 import { useEffect, useRef } from "react";
 import type { MeczLive } from "../../engine/meczNaZywo";
 import type { StanGry } from "../../engine/types";
 import {
   komunikatyBezpieczenstwa, poKroku2, kwestieDoliczonego, kwestieFrekwencji, kwestiePozegnania, kwestiePrzedmeczoweZycie, kwestiePrzerwy,
-  kwestieZbiorki, kwestieOprawy, minutaDopingu, kwestieDopingu, kwestieZmiany, spikerMeczu, spikerPrzerwa, type KwestiaSpikera,
+  kwestieZbiorki, kwestieOprawy, minutaDopingu, kwestieDopingu, kwestieZmiany, spikerKarny, spikerMeczu, spikerPrzerwa, type KwestiaSpikera,
 } from "../../engine/spiker";
 import { powiedzSpiker } from "./glosSpikera";
 
@@ -26,14 +27,14 @@ export interface OpcjeSpikeraZawodow {
   bezPowitania?: boolean;
 }
 
-export interface StanSpikeraZawodow { powitanie: boolean; przerwa: boolean; frek: boolean; koniec: boolean; piro: number; oprawy: Set<string>; doping: boolean; zmiany: number; inc: number; dolicz: number }
+export interface StanSpikeraZawodow { powitanie: boolean; przerwa: boolean; frek: boolean; koniec: boolean; piro: number; oprawy: Set<string>; doping: boolean; zmiany: number; inc: number; dolicz: number; karny: string }
 
 /** Stan startowy: to, co już minęło (wczytanie w trakcie meczu), nie jest ogłaszane drugi raz — jak w Mecz3D (spk). */
 export function stanSpikeraZawodow(s: StanGry, m: MeczLive): StanSpikeraZawodow {
   const dop = (() => { try { return minutaDopingu(s, m); } catch { return 999; } })();
   return { powitanie: m.min > 0 || m.polowa > 1, przerwa: m.polowa > 1 || !!m.koniec, frek: m.polowa > 2 || (m.polowa === 2 && m.min >= 70), koniec: !!m.koniec, piro: 0,
     oprawy: new Set(), doping: m.polowa > 2 || (m.polowa === 2 && m.min >= dop), zmiany: m.zmianyLog?.length ?? 0, inc: m.incydenty?.length ?? 0,
-    dolicz: m.polowa === 1 && m.min >= 46 ? 1 : m.polowa === 2 && m.min >= 91 ? 2 : m.polowa > 2 ? 2 : 0 };
+    dolicz: m.polowa === 1 && m.min >= 46 ? 1 : m.polowa === 2 && m.min >= 91 ? 2 : m.polowa > 2 ? 2 : 0, karny: "" };
 }
 
 /** Jeden krok (po każdej zmianie stanu meczu): kwestie do powiedzenia teraz i z opóźnieniem (ms) — reguły z bloku spikera Mecz3D. */
@@ -53,6 +54,10 @@ export function krokSpikeraZawodow(s: StanGry, m: MeczLive, spk: StanSpikeraZawo
       const kb = komunikatyBezpieczenstwa(s, { jezyk: o.jezyk, typ: inc.typ, opanowany: inc.opanowany, dyskryminacja: inc.dyskryminacja, poKroku2: poKroku2(m.incydenty ?? [], inc), sektor: inc.sektor, zamaskowani: inc.typ === "race", poziom: m.poziom, puchar: m.puchar, klucz: `${m.dom.klubId}|${m.gosc.klubId}|${inc.min}`, wolontariusz: o.wolontariusz, nr });
       mow(kb.teksty.map((t, i) => ({ kto: "spiker" as const, tekst: t, emocje: 0.1, po: i ? 600 : 0, ...(kb.jezyk ? { jezyk: kb.jezyk, pl: kb.pl?.[i] } : {}) })), 2500); }
   }
+  if (m.karne && !m.karne.zwyciezca && !m.koniec) { const k = m.karne; // seria karnych: następny wykonawca (reguła kolejki z krokKarnych)
+    const kolejD = (k.pierwszy ?? "dom") === "dom" ? k.d.length <= k.g.length : k.d.length < k.g.length;
+    const lista = kolejD ? k.wykD : k.wykG, wid = lista[(kolejD ? k.d : k.g).length % Math.max(1, lista.length)], nrK = k.d.length + k.g.length, kl = `${nrK}|${wid}`;
+    if (wid && spk.karny !== kl) { spk.karny = kl; mowSpiker(spikerKarny(s, m, wid, nrK), 0, 0.5); } }
   const klDol = m.polowa === 1 && m.min >= 46 ? 1 : m.polowa === 2 && m.min >= 91 ? 2 : 0;
   if (klDol && klDol !== spk.dolicz && !m.koniec) { spk.dolicz = klDol; mow(kwestieDoliczonego(s, m, m.dolicz[klDol - 1], klDol)); }
   if (!spk.koniec && m.koniec) { spk.koniec = true; const kr: [number, number] | undefined = m.karne ? [m.karne.d.filter(Boolean).length, m.karne.g.filter(Boolean).length] : undefined;
