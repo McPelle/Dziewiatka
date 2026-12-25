@@ -58,12 +58,14 @@ const W = require('./wspolne'); const ms = require('./men_start'); const { PROFI
         const z = p.getByLabel(/^Zawodnik /); const nz = await z.count(); if (nz) { await z.nth(i % nz).scrollIntoViewIfNeeded().catch(() => {}); await z.nth(i % nz).click({ timeout: 4000 }).catch(() => {}); await p.waitForTimeout(1500); }
         await cdp.send('Input.synthesizePinchGesture', { x: PR.w / 2, y: PR.h / 3, scaleFactor: 1.8, relativeSpeed: 800, gestureSourceType: 'touch' }).catch(() => {}); await p.waitForTimeout(600);
         for (let k = 0; k < 3; k++) { await p.keyboard.press('Escape').catch(() => {}); await p.waitForTimeout(300); }
+        // 2.1.25: Escape na ekranie głównym pyta „Wyjść do menu głównego?” — bez „Anuluj” pytanie zostawało i dalsze obroty stały (prace 3D bez zmian)
+        { const an = p.getByText(/^(Anuluj|Nie|Zostań)$/).last(); if (await an.isVisible().catch(() => false)) { await an.click().catch(() => {}); await p.waitForTimeout(300); } }
       } catch { /* element zniknął */ }
       if (await przeladowano()) { przeladO++; await p.waitForTimeout(3000); await p.evaluate(() => { window.__dzZnacznik = 1; }).catch(() => {}); }
       if (await wMenu()) { resetyO++; await p.getByText(/^Kontynuuj/).first().click().catch(() => {}); await p.waitForTimeout(2500); await W.nakladki(T); }
       if (i === 1 || i % 20 === 0) await pomiar(i);
-      // DZ_MIGAWKI=katalog: migawka sterty (po odśmiecaniu) po 1., 20. i 40. obrocie → <katalog>/sterta-<i>.heapsnapshot (analiza: sterta.mjs)
-      if (process.env.DZ_MIGAWKI && [1, 20, 40].includes(i)) { await cdp.send('HeapProfiler.collectGarbage').catch(() => {}); const f = fs.openSync(path.join(process.env.DZ_MIGAWKI, `sterta-${i}.heapsnapshot`), 'w');
+      // DZ_MIGAWKI=katalog: migawka sterty (po odśmiecaniu) po 1., 20. i 40. obrocie (DZ_MIGAWKI_PRZY=100,160 — po wybranych) → <katalog>/sterta-<i>.heapsnapshot (analiza: sterta.mjs)
+      if (process.env.DZ_MIGAWKI && (process.env.DZ_MIGAWKI_PRZY ? process.env.DZ_MIGAWKI_PRZY.split(',').map(Number) : [1, 20, 40]).includes(i)) { await cdp.send('HeapProfiler.collectGarbage').catch(() => {}); const f = fs.openSync(path.join(process.env.DZ_MIGAWKI, `sterta-${i}.heapsnapshot`), 'w');
         const h = (e) => fs.writeSync(f, e.chunk); cdp.on('HeapProfiler.addHeapSnapshotChunk', h); await cdp.send('HeapProfiler.takeHeapSnapshot', { reportProgress: false, captureNumericValue: false }); cdp.off('HeapProfiler.addHeapSnapshotChunk', h); fs.closeSync(f); }
       // DZ_PROBKI_STERTY: próbkowanie alokacji od 20. do 40. obrotu — po odśmiecaniu zostają obiekty żywe (miejsca alokacji bez limitu)
       if (process.env.DZ_PROBKI_STERTY && i === 20) await cdp.send('HeapProfiler.startSampling', { samplingInterval: 65536 }).catch(() => {});

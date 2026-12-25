@@ -9932,9 +9932,14 @@ async function sekcja292PamiecPrzegladania() {
     ok(R.bajtyMorfow(g1, 4096) === Math.ceil(20000 / 4096) * 4096 * 16 * 5 && R.bajtyMorfow(g2, 4096) === 3000 * 16 * 2 && R.bajtyMorfow(new THREE.BoxGeometry(), 4096) === 0, "rozmiar tekstury morfów liczony jak w three.js (wierzchołki × 1–3 zawinięte do boku tekstury × cele × 16 B); bez morfów — 0");
     const sc = new THREE.Scene(); for (const g of [g1, g2, g3]) sc.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial()));
     const zwolnione: THREE.BufferGeometry[] = []; for (const g of [g1, g2, g3]) g.addEventListener("dispose", () => zwolnione.push(g));
-    const x = { capabilities: { maxTextureSize: 4096 } } as never; R.notujMorfy(x, sc);
-    const przed = R.diagMorfow.zwolnione; R.przytnijMorfy(R.bajtyMorfow(g2) + R.bajtyMorfow(g3)); // limit: zmieszczą się dwie mniejsze
-    ok(zwolnione.length === 1 && zwolnione[0] === g1 && R.diagMorfow.zwolnione === przed + 1, "ponad limit: dispose() najdawniej rysowanej geometrii z morfami (bufory GPU i tekstura morfów; dane geometrii zostają)");
+    const x = { capabilities: { maxTextureSize: 4096 } } as never; R.nowaPracaMorfow(); R.notujMorfy(x, sc);
+    const przed0 = R.diagMorfow.zwolnione; R.przytnijMorfy(R.bajtyMorfow(g1) + 1);
+    ok(zwolnione.length === 2 && zwolnione.includes(g2) && zwolnione.includes(g3) && R.diagMorfow.zwolnione === przed0 + 2, "ostatnia praca sama ponad limit (zdjęcie drużyny): wyrzucane od najmniejszych — największa tekstura zostaje");
+    for (const g of [g2, g3]) R.notujMorfy(x, (() => { const q = new THREE.Scene(); q.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial())); return q; })()); zwolnione.length = 0;
+    const przed = R.diagMorfow.zwolnione;
+    R.nowaPracaMorfow(); const sc2 = new THREE.Scene(); for (const g of [g2, g3]) sc2.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial())); R.notujMorfy(x, sc2);
+    R.przytnijMorfy(R.bajtyMorfow(g2) + R.bajtyMorfow(g3)); // limit: zmieszczą się dwie mniejsze (z ostatniej pracy)
+    ok(zwolnione.length === 1 && zwolnione[0] === g1 && R.diagMorfow.zwolnione === przed + 1, "ponad limit: dispose() najdawniej rysowanej geometrii z morfami spoza ostatniej pracy (bufory GPU i tekstura morfów; dane geometrii zostają)");
     g2.dispose(); R.przytnijMorfy(0); ok(zwolnione.filter((g) => g === g2).length === 1 && zwolnione.includes(g3), "geometria zwolniona gdzie indziej (zwolnijScene) znika z rachunku — bez drugiego dispose");
     const RS = czytaj("src/ui/obraz3d/renderer.ts");
     ok(/nowy\.render = \(s: THREE\.Object3D, k: THREE\.Camera\) => \{ try \{ notujMorfy\(nowy, s\); \}/.test(RS) && /przytnijMorfy\(limitBajtow\("morfy"\)\)/.test(RS) && /odnotujPrace3D\(\)/.test(RS), "renderer obrazów 3D: każde render() notuje geometrie z morfami, po każdej pracy limit MB i zegar bezczynności");

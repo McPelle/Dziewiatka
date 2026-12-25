@@ -42,10 +42,10 @@ export function poZwolnieniu(f: () => void): () => void { sprzatacze.add(f); ret
 // GPU i tekstura morfów; dane geometrii zostają, przy następnym obrazie wgrywają się od nowa — ten sam obraz).
 // Wpisy trzymają geometrię SŁABO (WeakRef): rachunek nie przedłuża życia siatek, które ich właściciel już porzucił (wtedy tekstura
 // morfów odchodzi razem z nimi przy odśmiecaniu — WeakMap three.js).
-interface WpisMorfow { ref: { deref(): THREE.BufferGeometry | undefined }; b: number; f: () => void }
+interface WpisMorfow { ref: { deref(): THREE.BufferGeometry | undefined }; b: number; f: () => void; praca: number }
 const slaba = (g: THREE.BufferGeometry) => (typeof WeakRef !== "undefined" ? new WeakRef(g) : { deref: () => g });
 const morfy = new Map<number, WpisMorfow>(); // geometry.id → wpis (kolejność = ostatnie użycie)
-let morfyB = 0;
+let morfyB = 0, nrPracy = 0; // nrPracy: geometrie z ostatniej pracy nie są wyrzucane (to one wrócą przy następnym obrazie)
 export const diagMorfow = { wpisy: 0, MB: 0, zwolnione: 0 };
 zarejestrujDiag("budzet", stanBudzetu);
 zarejestrujDiag("morfy", () => ({ ...diagMorfow, wpisy: morfy.size, MB: Math.round(morfyB / 104857.6) / 10 }));
@@ -65,18 +65,24 @@ function zapomnijMorfy(id: number): THREE.BufferGeometry | undefined {
 export function notujMorfy(x: Pick<THREE.WebGLRenderer, "capabilities">, scena: THREE.Object3D) {
   scena.traverseVisible((o) => {
     const g = (o as THREE.Mesh).geometry as THREE.BufferGeometry | undefined; if (!(o as THREE.Mesh).isMesh || !g?.morphAttributes) return;
-    const w = morfy.get(g.id); if (w && w.ref.deref() === g) { morfy.delete(g.id); morfy.set(g.id, w); return; } // świeżo użyta
+    const w = morfy.get(g.id); if (w && w.ref.deref() === g) { w.praca = nrPracy; morfy.delete(g.id); morfy.set(g.id, w); return; } // świeżo użyta
     if (w) zapomnijMorfy(g.id);
     const b = bajtyMorfow(g, x.capabilities.maxTextureSize); if (!b) return;
-    const id = g.id, f = () => { zapomnijMorfy(id); }; g.addEventListener("dispose", f); morfy.set(id, { ref: slaba(g), b, f }); morfyB += b;
+    const id = g.id, f = () => { zapomnijMorfy(id); }; g.addEventListener("dispose", f); morfy.set(id, { ref: slaba(g), b, f, praca: nrPracy }); morfyB += b;
   });
 }
-/** Najdawniej rysowane geometrie z morfami dostają dispose(), aż tekstury morfów zmieszczą się w `dop` bajtach. Wpisy siatek już
- *  odśmieconych tylko znikają z rachunku. */
+/** Najdawniej rysowane geometrie z morfami dostają dispose(), aż tekstury morfów zmieszczą się w `dop` bajtach. Najpierw te spoza
+ *  ostatniej pracy; geometrie ostatniej pracy (wrócą przy następnym obrazie tego rodzaju, np. kolejnym stroju) — dopiero gdy same
+ *  przekraczają limit (zdjęcie drużyny: kilkanaście postaci), od najmniejszych: największa tekstura (koszulka modelu) liczy się
+ *  od nowa najrzadziej. Wpisy siatek już odśmieconych tylko znikają z rachunku. */
 export function przytnijMorfy(dop: number) {
   for (const [id, w] of [...morfy]) if (!w.ref.deref()) { morfy.delete(id); morfyB -= w.b; }
-  while (morfyB > dop && morfy.size) { const id = morfy.keys().next().value as number; const g = zapomnijMorfy(id); if (g) { diagMorfow.zwolnione++; try { g.dispose(); } catch { /* */ } } }
+  const wyrzuc = (id: number) => { const g = zapomnijMorfy(id); if (g) { diagMorfow.zwolnione++; try { g.dispose(); } catch { /* */ } } };
+  for (const [id, w] of [...morfy]) { if (morfyB <= dop) return; if (dop <= 0 || w.praca !== nrPracy) wyrzuc(id); }
+  for (const [id] of [...morfy].sort((a, b) => a[1].b - b[1].b)) { if (morfyB <= dop) return; wyrzuc(id); }
 }
+/** Nowa praca renderera (eksport — test parytetu 292). */
+export function nowaPracaMorfow() { nrPracy++; }
 poZwolnieniuPamieci("morfy", () => { if (!zajety) przytnijMorfy(0); });
 
 function zbuduj(): THREE.WebGLRenderer | null {
@@ -122,7 +128,7 @@ export function zRendererem<T>(nazwa: string, praca: (r: THREE.WebGLRenderer) =>
     const x = zbuduj(); if (!x) return null;
     x.setPixelRatio(1); x.outputColorSpace = THREE.SRGBColorSpace; x.toneMapping = THREE.NeutralToneMapping; x.toneMappingExposure = 1.05;
     x.shadowMap.enabled = false; x.setClearColor(0x000000, 0); x.autoClear = true;
-    zajety = true; const t0 = teraz();
+    zajety = true; nowaPracaMorfow(); const t0 = teraz();
     try { return await praca(x); }
     finally {
       zajety = false;
