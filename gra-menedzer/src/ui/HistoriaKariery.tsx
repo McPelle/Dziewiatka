@@ -45,7 +45,7 @@ function Sezony({ z, w, obecny, sezonGry }: { z: Zawodnik; w: WpisKariery; obecn
     ...real.map(([r, liga, m, g, ck, rm]) => ({ r, opis: LIGA[liga] ?? liga, m, g, ck: ck !== null && ck >= 0 ? ck : undefined, rm })),
     ...gra.filter((x) => !real.some((y) => y[0] === x[0])).map(([r, m, g, ck]) => ({ r, opis: "", m, g, ck })),
   ].sort((a, b) => a.r - b.r);
-  if (obecny && (z.mecze || z.gole)) wiersze.push({ r: -1, opis: "bieżący sezon", m: z.mecze, g: z.gole, ck: br ? z.czysteKonta : undefined });
+  if (obecny && (z.mecze || z.gole || z.meczeRezerwy)) wiersze.push({ r: -1, opis: "bieżący sezon", m: z.mecze, g: z.gole, ck: br ? z.czysteKonta : undefined, rm: z.meczeRezerwy || undefined }); // 2.1.25 (G23): rezerwy jak w sezonach zakończonych
   // liga juniorów bieżącego sezonu osobnym wierszem (jak w kalendarzu kariery zawodnika)
   if (obecny && sezonGry != null) { const j = juniorzyWSezonie(z, sezonGry); if (j.mecze) wiersze.push({ r: -1, opis: `bieżący sezon · liga juniorów ${j.kat ?? ""}`.trim(), m: j.mecze, g: j.gole }); }
   if (!wiersze.length) return <Text style={[st.maly, { marginLeft: 52, marginBottom: 4 }]}>Brak rozbicia na sezony.</Text>;

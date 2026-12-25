@@ -65,7 +65,7 @@ import { formacjaNaWynik, opisZmianyUstawienia } from "./silnikSymulacja/trenerM
 import { podpowiedzTrenera, okrzykKolegi, type FaktyMeczu, type SytuacjaLawki, type SytuacjaKolegi } from "./generatorRozmow/meczZawodnika";
 import { czyKarny, kartkaReakcji, kartkaSymulacji, nowyStanOczu, notaNaZywo, ryzykoFaulu, strefaZawodnika, szansaDecyzji, szansaKarnego, wyborAI, xgMiejsca, zbudujMoment, NAZWA_DECYZJI, type Decyzja, type KontekstDecyzji, type MomentDecyzji, type StanOczu, type WyborKarnego, type WyborOczu } from "./silnikSymulacja/decyzje"; // 2.0.3: mecz z oczu zawodnika
 // realizm: pogoda w symulacji, ławka, sędziowie, heatmapy
-import { losowanieKapitanow, losowanieKarnych, warunkiLosowania, opaskaNaBoisku, przekazanieOpaski, rozmowcaZSedzia, type Losowanie } from "./kapitanowie";
+import { losowanieKapitanow, losowanieKarnych, warunkiLosowania, opaskaNaBoisku, przekazanieOpaski, chwilowoBezKapitana, powrotKapitana, rozmowcaZSedzia, type Losowanie } from "./kapitanowie";
 import { wMiejscowosci } from "./audyt2026/miejsce";
 import { bonusOpanowaniaRytualu, mnoznikFauliRywala, mnoznikKartekCharakteru, wplywStylu } from "./tozsamosc/rdzen"; // 2.1.10: charakter — ten sam mnożnik kartek co mecz w tle i z raportem; 2.1.11: styl gry i rytuał (te same funkcje)
 import { rytualyPrzedMeczem, tekstRytualuTunel } from "./tozsamosc/przedmecz"; // 2.1.11: rytuały w relacji z tunelu
@@ -133,7 +133,7 @@ export function zasadySparingu(s: StanGry): ZasadyZmian {
   return { limit: ZMIANY_SPARINGU, okna: null, powrotne: false, lawka: l.lawka, opis: `Sparing: do ${ZMIANY_SPARINGU} zmian (więcej tylko po porozumieniu drużyn zgłoszonym sędziemu przed meczem) — przepisy gry IFAB` };
 }
 
-export interface ZespolLive { /** P114: plan zmian trenera AI (silnikSymulacja/planZmian) */ planZmian?: number; /** P33: plany trenera AI na wynik (taktykaZespolu/planWynikuAI; pole opcjonalne zapisu) */ planyAI?: PlanyWynikuAI; klubId: string; naBoisku: string[]; lawka: string[]; start: string[]; zagrali: string[]; formacja: string; nastawienie: Nastawienie; zmiany: number; oknaZmian: number[]; czerwoni: string[]; zolte: string[]; /** kto nosi opaskę (engine/kapitanowie) */ opaska?: string }
+export interface ZespolLive { /** P114: plan zmian trenera AI (silnikSymulacja/planZmian) */ planZmian?: number; /** P33: plany trenera AI na wynik (taktykaZespolu/planWynikuAI; pole opcjonalne zapisu) */ planyAI?: PlanyWynikuAI; klubId: string; naBoisku: string[]; lawka: string[]; start: string[]; zagrali: string[]; formacja: string; nastawienie: Nastawienie; zmiany: number; oknaZmian: number[]; czerwoni: string[]; zolte: string[]; /** kto nosi opaskę (engine/kapitanowie) */ opaska?: string; /** 2.1.26: kapitan chwilowo poza boiskiem — odzyska opaskę po powrocie */ opaskaPowrot?: string }
 export type TypKom = "gol" | "akcja" | "kartka" | "zmiana" | "uraz" | "info" | "taktyka" | "var" | "karny" | "stały" | "kibice";
 export interface Komentarz { min: string; tekst: string; typ: TypKom; strona?: "dom" | "gosc"; /** linia „🔁”: rodzaj budowy akcji (generatorAkcji, Budowa) — czyta transmisja */ akcja?: string }
 export interface ScenGol { pol?: 1 | 2 | 3 | 4; dol?: number; min: number; klubId: string; strzelec: string; asysta?: string; typ: "gol" | "karny" | "samoboj"; /** kod akcji (generatorAkcji/tla.ts) */ akcja?: string }
@@ -1214,7 +1214,7 @@ function przepisyIfab2026(s: StanGry, m: MeczLive, minTxt: string) {
     for (const x of m.pozaBoiskiem.filter((p) => m.min >= p.wraca)) {
       const z = x.sd === "dom" ? m.dom : m.gosc;
       if (!z.czerwoni.includes(x.id) && !m.zmianyLog.some((q) => q.schodzi === x.id) && !z.naBoisku.includes(x.id)) {
-        z.naBoisku.push(x.id);
+        z.naBoisku.push(x.id); powrotKapitana(z, x.id); // 2.1.26: kapitan odzyskuje opaskę
         const zk = x.krew ? m.koszulkiZapasowe?.find((q) => q.id === x.id) : undefined;
         m.komentarz.unshift({ min: minTxt, typ: "info", strona: x.sd, tekst: zk ? tekstPowrotuKrew(nz(s, x.id), zk) : `↩️ ${nz(s, x.id)} wraca na boisko po minucie przerwy na opatrzenie.` });
       }
@@ -1233,7 +1233,7 @@ function przepisyIfab2026(s: StanGry, m: MeczLive, minTxt: string) {
     const id = pola[h32Sprzetu(`krewZ|${kl}|${sd}`) % pola.length], zw = s.zawodnicy[id]; if (!zw) continue;
     const org = zasadyZmianUefa(s) ? "UEFA" : m.poziom <= 4 ? "PZPN" : "ZPN";
     const zk = zmianaKoszulki({ id, sd, min: m.min, numer: zw.numer ?? 0, poziom: m.poziom, organizator: org, koszulka: s.kluby[z.klubId]?.barwyWlasne?.[0] ?? barwyKlubu(s.kluby[z.klubId]?.nazwa ?? "")[0], klucz: kl, klubId: z.klubId });
-    z.naBoisku = z.naBoisku.filter((x) => x !== id);
+    z.naBoisku = z.naBoisku.filter((x) => x !== id); chwilowoBezKapitana(s, z, id); // 2.1.26: opaska na czas zejścia u następnego kapitana
     (m.pozaBoiskiem ??= []).push({ sd, id, wraca: zk.wraca, krew: true }); (m.koszulkiZapasowe ??= []).push(zk);
     dolicz(m, DOLICZ.krew);
     m.komentarz.unshift({ min: minTxt, typ: "uraz", strona: sd, tekst: tekstZejsciaKrew(nz(s, id), zk) });
@@ -1271,7 +1271,7 @@ function opiekaPoFauluLive(s: StanGry, m: MeczLive, faulujacy: ZespolLive, kartk
   const id = pola[h32Sprzetu(`${kl}|z`) % pola.length]; const bramkarzO = s.zawodnicy[id]?.poz === "BR";
   const o = opiekaPoFaulu(kl, "zywo", { kartka, bramkarz: bramkarzO }); if (!o) return;
   if (o.schodzi && minutaPozaBoiskiem({ bramkarz: bramkarzO, faulZKartka: kartka })) {
-    z.naBoisku = z.naBoisku.filter((x) => x !== id);
+    z.naBoisku = z.naBoisku.filter((x) => x !== id); chwilowoBezKapitana(s, z, id); // 2.1.26: opaska na czas zejścia u następnego kapitana
     (m.pozaBoiskiem ??= []).push({ sd, id, wraca: m.min + 1 + MINUTA_POZA_BOISKIEM });
     dolicz(m, DOLICZ.opieka);
     m.komentarz.unshift({ min: minTxt, typ: "uraz", strona: sd, tekst: `🩹 ${nz(s, id)} opatrywany na murawie po faulu — po opiece musi zejść i wróci dopiero minutę po wznowieniu gry (nowy przepis gry). ${s.kluby[z.klubId].nazwa} chwilę w osłabieniu.` });

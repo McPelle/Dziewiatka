@@ -1,8 +1,20 @@
 # DZIEWIĄTKA — notatka przekazania (punkt zapisu projektu)
 
+⛔⛔ ZASADA NADRZĘDNA GRACZA (25.12.2026): każda postać w grze ma się maksymalnie różnić od innych – twarz (kształt głowy, szczęka, nos, oczy, usta, uszy, wiek, cera), włosy, zarost, sylwetka, postawa i ruch, nie tylko fryzura i wzrost. Dotyczy wszystkich osób, odmian i 4 karier; ta sama osoba wygląda zawsze tak samo.
+
 Ten plik to „punkt zapisu" całej dotychczasowej pracy nad grą. Jeśli czytasz go w nowej sesji/na nowym
 koncie: przeczytaj go w całości, potem powiedz użytkownikowi „gotowe, kontynuujemy" i działaj dalej od
 sekcji **„CO JEST W TOKU"**. Cała gra jest w folderze `gra-menedzer/`.
+
+## ⛔ ZASADA NADRZĘDNA: prawdziwe dane, dociągane do skutku (od 25.12.2026, bez daty końcowej)
+- Piłka 11-osobowa, futsal i plaża: nazwy, herby, barwy, stroje, stadiony i hale, trenerzy, rozgrywki klubów i reprezentacji mają być
+  prawdziwe i takie same we wszystkich 4 karierach. Futsal i plaża: także zawodnicy na start kariery; potem powołania z gry.
+  Składy 11-osobowe od III ligi do klasy C zostają generowane. Fikcyjne nowe kluby i klub założony przez gracza to osobna funkcja.
+- Nic nie zmyślamy. Brak = wpis na liście luk (drużyna, pole, sprawdzone źródła, data) i neutralne pole w grze.
+- Przy KAŻDEJ łatce: ponowna próba dla otwartych luk, potem wynik osobno dla trzech odmian: ile znaleziono, ile zostało, % kompletności.
+  Luka zamyka się dopiero po znalezieniu prawdziwej danej.
+- Szukamy w całym dostępnym internecie: najpierw źródła oficjalne; dana nieoficjalna wymaga dwóch niezależnych, zgodnych źródeł.
+  Bez omijania blokad, logowania i limitów. Źródeł nie pokazujemy w grze.
 
 ## Co to jest
 **DZIEWIĄTKA: PIŁKARSKI ŚWIAT** — polska gra piłkarska: kariera menedżera i (od 2.0.0) kariera zawodnika (nazwa = „9" napastnika + 9 szczebli rozgrywek: Ekstraklasa → klasa B).
@@ -111,6 +123,8 @@ Ikona aplikacji: `assets/ikona/` (źródło SVG + PNG 180/512/1024). `build-html
 - 2.1.25–2.2.0 (do domknięcia po tunelu): budżet sekcji — dziś tylko widok; kara licencyjna nie odejmuje punktów; time-out i zasada 4 sekund nieobecne w silniku minutowym; wybór obuwia nie trafia do 3D; gala nagród; drobne luki H26 i H28.
 - Z audytu listy 150 (po tunelu, 26.12) — NAJPIERW podłączyć do silnika gotowe funkcje z futsalPlaza/przepisyMeczu.ts, których nikt nie woła (2.1.25): P123 walkower w futsalu, P124 limity obcokrajowców i młodzieżowców, P127 protesty, P135 kolejność karnych, P143 walkower na plaży.
 - Dalej (2.2.0): P122 i P140 protokoły; P126 wyjątek dla 15-latka; P128 Fair Play drużyn; P130 gole z 10 m; P132 NNW tylko w tekście; P134 zaległości i wpis w raporcie; P139 burza nie przekłada meczu; P147 kontrola zawsze ujemna; P148 wyniki, kartki, najbliższe mecze; P149 rozgłos; P150 kadra i kolizje w „dlaczego nie gra”.
+- 2.2.0: AI taktyczne sesji 6 w hali na cały mecz (wspólny kod z 11×11; warunki S4: bez rnd(), wynik 1:1 z silnika hali, zmierzony koszt klatki). Dziś AI włącza się tylko przed rzutem z 10 m. Do 26.12 pierwszeństwo: scena wzorcowa Lech – Cracovia.
+- Po scaleniu gałęzi S4/S7 do latka-next (przedmecz 2.1.25): (a) MeczNaZywo — w propsie spiker MostOprawy3D `bezPowitania: <przedmecz 11×11 nadał powitanie>` (S7 b683d5ddb); (b) hak przedmeczu — `odlozPilke: (x, z) => od.odlozPilke(x, z)` (S4 7f9d0b49e), piłka przy losowaniu na (−0,35; −1,5) ze starej sceny po flip(), tylko przed 1. gwizdkiem; (c) nicNieGinie — sprawdzWyjscieDruzyn() wołane z sprawdzNicNieGinie() (S4 8549411fd); kto pierwszy scala, ten dopina i daje znać; (d) hak S4 bdc1ff936 — w przedmecz/ `wywolajHakiFazy("wyjscie", m)` przy wyjściu z tunelu i `wywolajHakiFazy("hymn", m)` przy motywie (import z ../haki) — na tym S5 zakłada i zdejmuje dresy (S5 c173ce099: bluzy przedmeczowe w chłodzie ≤10 °C lub w opadzie; wywolajHakiFazy("wyjscie") PO zbudowaniu postaci; zdjęcie po „hymn” + kilka sekund; potem w nicNieGinie zdjąć brak „wyjście w dresach” po zrzucie noc_szpaler); piłka: `od.odlozPilke(-0.35 * flip(), -1.5 * flip())`.
 - Znana luka danych: I i II liga futsalu — drużyny fikcyjne (brak oficjalnych składów i wyników: pzpn.pl / laczynaspilka.pl 403).
 
 ## CO JEST W TOKU

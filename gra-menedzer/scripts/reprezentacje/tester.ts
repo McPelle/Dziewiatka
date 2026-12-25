@@ -117,7 +117,7 @@ const rgbT = (h: string) => { const n = parseInt(h.slice(1, 7), 16); return [(n 
 const kolnierz = (b: string, d: string) => (["okragly", "V", "polo", "okragly", "V"] as const)[(rgbT(b).reduce((x, y) => x + y, 0) + rgbT(d)[1] * 3) % 5];
 for (const k of KATEGORIE) { ok(kompletyPola(k).length >= 2, `${k}: mniej niż 2 komplety z pola`); ok(kompletyBramkarzy(k).length === 3, `${k}: nie 3 komplety bramkarskie`); }
 for (const k of KOMPLETY_2026) { ok(k.zrodla.length > 0 && k.zrodla.every((u) => u.startsWith("https://")), `${k.id}: brak źródła URL`); if (!k.bramkarz) ok(kolnierz(k.baza, k.dodatek) === "V", `${k.id}: kołnierz ${kolnierz(k.baza, k.dodatek)} zamiast V`); console.log(`  ${k.nazwa.padEnd(34)} ${k.baza}/${k.spodenki}/${k.getry} wzór ${k.wzor}${k.bramkarz ? "" : `, kołnierz ${kolnierz(k.baza, k.dodatek)}`} · ${k.pewnosc}`); }
-ok(herbKadryUri().startsWith("data:image/svg+xml") && decodeURIComponent(herbKadryUri()).includes("<svg"), "herb: zły SVG");
+ok(herbKadryUri().startsWith("data:image/png;base64,") && herbKadryUri().length > 10000, "herb: to nie godło RP z pliku (G60, sesja 7 — data/godloRpDane.ts)");
 ok(HISTORIA_STROJOW.length >= 8, "historia strojów: za mało kompletów");
 for (const [ryw, dom, ocz] of [["Szwecja", true, "pl26-dom"], ["Anglia", false, "pl26-wyj"], ["Niemcy", false, "pl26-wyj"], ["Szwajcaria", false, "pl26-dom"], ["Dania", false, "pl26-dom"]] as [string, boolean, string][]) {
   const w = kompletNaMecz("A", ryw, dom); console.log(`  ${dom ? "Polska –" : ""} ${ryw}${dom ? "" : " – Polska"}: ${w.pole.nazwa} / ${w.bramkarz.nazwa} · rywal ${w.rywalKomplet} · kontrast ${Math.round(rozniceBarw(w.pole.baza, w.rywal.baza))}`);

@@ -27,48 +27,70 @@ import { krokOpraw, oprawyMeczu } from "../otoczenieMeczu/oprawyKibicow";
 import { pozycjeRac, stworzRace, type Race } from "../zasoby/race";
 import { zwolnijScene } from "../sprzatanie";
 import { daneMeczu, ludzieOtoczenia } from "./ludzie";
+import "./gps"; // 2.1.26: kamizelka GPS zawodników (hak postaci — jak Mecz3D)
 
 /** flag widocznych na najniższej jakości (telefon): pierwsze z płotu młyna i barierki — jak limit profilu lekkiego */
 const FLAG_LEKKO = 10;
+/** kroki budowy postaci z bliska (start sceny porcjami: ~40–50 postaci po ~50 ms — ok. 2 s, czyli ~10 kroków po 180 ms) */
+const KROKI_POSTACI = 20; // w tym kawałki mapy skóry przy pierwszej postaci w sesji (puste kroki ~0 ms)
 
 export function otoczenieNowejSceny(k: KontekstOtoczenia): OtoczenieSceny | null {
   if (k.hala) return null; // hala / plaża — obiekt sesji 3 ma własne otoczenie
   const d = daneMeczu(k); if (!d) return null;
   const { scena, m } = k, { DL, SZ, pusto, derby, lekki, obrysMlyna, herbDom, herbGosc, sektorGosci } = d;
   const root = new THREE.Group(); root.name = "otoczenie-nowej-sceny"; scena.add(root);
-  const ludzie = ludzieOtoczenia(k, root, d);
-
+  // 2.1.25 (start sceny, prośba S4: najdłuższe zadanie po GRAJ < 1,5 s): budowa w krokach `kroki` — scena wykonuje je między
+  // `await porcja()`; gdy scena ich nie wykona (starsza wersja), pierwsza klatka dokończy resztę (jak dawniej, jedno zadanie).
+  let ludzie: ReturnType<typeof ludzieOtoczenia> | null = null;
   // —— kibice: flagi z napisami, oprawy z planu meczu, race w młynie ——
   const uFlagi = { value: 0 };
-  const flagi = pusto ? [] : oflagujTrybuny(root, { m, DL, SZ, uFlagi, herbDom, herbGosc, obrysMlyna, sektorGosci, ...(lekki ? { maks: { plot: 8, kije: 2 } } : {}) });
-  const oprawy = oprawyMeczu(root, pusto ? [] : (m.oprawyPlan ?? []), { DL, SZ, herbDom, herbGosc, obrysMlyna });
+  let flagi: THREE.Object3D[] = [], oprawy: ReturnType<typeof oprawyMeczu> = [];
   let race: Race | undefined, raceT = derby && m.min <= 1 ? 8 : 0, raceWidac = 0;
-  // race w wersji bez światła punktowego: światło włączane z racami zmieniałoby liczbę świateł sceny (przebudowa shaderów, koszt piksela)
-  if (!pusto) { race = stworzRace(pozycjeRac(lekki ? 24 : 60, obrysMlyna(), DL, SZ), true); race.grupa.visible = false; root.add(race.grupa); }
   let ostGd = m.gd, ostInc = (m.incydenty ?? []).length;
   let interwencja: THREE.Vector3 | null = null, interwencjaT = 0;
   const kam = new THREE.Vector3();
   // reżyser trybun (jak Mecz3D: otoczenieMeczu/rezyserTrybun — fala na dużych stadionach, latarki wieczorem, wychodzenie po meczu);
   // ruch kibiców liczy shader stadionu (stadion3d: grupa.userData.trybuny), emocje — ubiorStadionuMeczu (reakcjeTrybun3d)
   const trybuny = k.stadion.userData.trybuny as { fala?: (s: number) => void; latarki?: (w: boolean) => void; kibiceWychodza?: (u: number) => void } | undefined;
-  const rezTryb = pusto || !trybuny ? null : nowyRezyserTrybun(d.otoP, dnaTla("inna", d.idM, 7));
-  let nrKlatki = 0;
-  // dźwięk boiska i reakcje trybun ze zdarzeń 3D (dzwiek/most3d — ten sam most co Mecz3D): nowa scena nadaje zdarzenia (szynaZdarzen),
-  // więc relacja minutowa gra wtedy samo tło (relacja.ts: zdarzenia3DZywe) — bez tego mostu reakcji trybun nie było słychać.
-  // Dźwięki reżysera trybun (kartki, koniec) nie idą osobno: te same reakcje daje scenariusz mostu (przestrzen/reakcje) — bez dublowania.
-  // druga scena powtórki akcji nad meczem (sesja 4: KontekstOtoczenia.powtorkaAkcji) — bez dźwięku, inaczej dublowałaby mecz pod spodem;
-  // gwizdki sędziego gra sama scena (gwizdek rdzenia) — ze scenariuszy reakcji bez gwizdków
-  const odpDzwiek = (k as { powtorkaAkcji?: boolean }).powtorkaAkcji ? () => {} : (() => { const od = podlaczDzwiek3D({ derby, bezGwizdka: true }); scena3DNadaje(true); return () => { od(); scena3DNadaje(false); }; })();
-  try { (globalThis as { __otoczenieNowejSceny?: unknown }).__otoczenieNowejSceny = { stan: () => ({ ...ludzie.stan(), oprawy: oprawy.length, race: !!race, raceT, flagi: root.children.length, trybuny: rezTryb?.log.slice(-10) ?? null }), wymus: (typ: string) => typ === "rozgrzewka" ? ludzie.wymusRozgrzewke() : rezTryb?.wymus(typ) }; } catch { /* diagnostyka */ }
+  let rezTryb: ReturnType<typeof nowyRezyserTrybun> | null = null;
+  let nrKlatki = 0, jakosc: [number, boolean] | null = null, zwolnione = false;
+  let odpDzwiek = () => {};
+  const kroki: (() => void)[] = [
+    () => { ludzie = ludzieOtoczenia(k, root, d); if (jakosc) ludzie.ustawJakosc(...jakosc); },
+    // postacie z bliska (ławki, sztab, służby, media, gniazdowy) — po ~180 ms na krok; ostatni dokańcza resztę
+    ...Array.from({ length: KROKI_POSTACI }, (_, i) => () => { ludzie?.zbudujPostacie(i === KROKI_POSTACI - 1 ? Infinity : 180); }),
+    () => { flagi = pusto ? [] : oflagujTrybuny(root, { m, DL, SZ, uFlagi, herbDom, herbGosc, obrysMlyna, sektorGosci, ...(lekki ? { maks: { plot: 8, kije: 2 } } : {}) }); if (jakosc) ustawFlagi(...jakosc); },
+    () => { oprawy = oprawyMeczu(root, pusto ? [] : (m.oprawyPlan ?? []), { DL, SZ, herbDom, herbGosc, obrysMlyna }); },
+    // race w wersji bez światła punktowego: światło włączane z racami zmieniałoby liczbę świateł sceny (przebudowa shaderów, koszt piksela)
+    () => { if (!pusto) { race = stworzRace(pozycjeRac(lekki ? 24 : 60, obrysMlyna(), DL, SZ), lekki, { swiatlo: false, noc: !!k.noc }); race.grupa.visible = false; root.add(race.grupa); } },
+    () => {
+      rezTryb = pusto || !trybuny ? null : nowyRezyserTrybun(d.otoP, dnaTla("inna", d.idM, 7));
+      // dźwięk boiska i reakcje trybun ze zdarzeń 3D (dzwiek/most3d — ten sam most co Mecz3D): nowa scena nadaje zdarzenia (szynaZdarzen),
+      // więc relacja minutowa gra wtedy samo tło (relacja.ts: zdarzenia3DZywe) — bez tego mostu reakcji trybun nie było słychać.
+      // Dźwięki reżysera trybun (kartki, koniec) nie idą osobno: te same reakcje daje scenariusz mostu (przestrzen/reakcje) — bez dublowania.
+      // druga scena powtórki akcji nad meczem (sesja 4: KontekstOtoczenia.powtorkaAkcji) — bez dźwięku, inaczej dublowałaby mecz pod spodem;
+      // gwizdki sędziego gra sama scena (gwizdek rdzenia) — ze scenariuszy reakcji bez gwizdków
+      if (!(k as { powtorkaAkcji?: boolean }).powtorkaAkcji) { const od = podlaczDzwiek3D({ derby, bezGwizdka: true }); scena3DNadaje(true); odpDzwiek = () => { od(); scena3DNadaje(false); }; }
+      try { (globalThis as { __otoczenieNowejSceny?: unknown }).__otoczenieNowejSceny = { stan: () => ({ ...ludzie!.stan(), oprawy: oprawy.length, race: !!race, raceT, flagi: root.children.length, trybuny: rezTryb?.log.slice(-10) ?? null }), wymus: (typ: string) => typ === "rozgrzewka" ? ludzie!.wymusRozgrzewke() : typ === "race" ? void (raceT = 600) : typ === "jakoscOprawy" ? (k.stadion.userData.oprawaStadionu as { ustawJakosc?: (j: number, l: boolean) => void } | undefined)?.ustawJakosc?.(3, false) : rezTryb?.wymus(typ) }; } catch { /* diagnostyka */ }
+    },
+  ];
+  let nastepny = 0;
+  /** wykonaj kolejny krok budowy; false — wszystko gotowe (albo scena zamknięta) */
+  const krok = () => { if (zwolnione || nastepny >= kroki.length) return false; kroki[nastepny++](); return true; };
+  const ustawFlagi = (j: number, l: boolean) => { const lk = l || j <= 0; flagi.forEach((f, i) => { f.visible = !lk || i < FLAG_LEKKO; }); };
 
-  return {
+  const wynik: OtoczenieSceny & { kroki: (() => void)[] } = {
+    // kroki budowy dla sceny (S4: wykonywane między await porcja()); każdy wywołany raz, w kolejności — tu przez krok()
+    kroki: kroki.map(() => () => { krok(); }),
     klatka(t, dt, { m: mm, kamera, powtorka }) {
+      while (krok()); // scena nie wykonała kroków — dokończ przed pierwszą klatką
+      if (!ludzie) return;
       const mL = mm as MeczLive;
       uFlagi.value = t;
       if (rezTryb && trybuny) { const r = rezTryb.krok(dt, mL, { gra: !powtorka && !mL.koniec && mL.min > 0 && !przerwaMeczu(mL), wieczor: k.noc });
         if (++nrKlatki % 10 === 0) { trybuny.fala?.(r.fala); trybuny.latarki?.(r.latarki); trybuny.kibiceWychodza?.(r.wychodza); } rezTryb.dzwieki(); }
       kamera.getWorldPosition(kam);
-      ludzie.klatka(dt, kam);
+      ludzie.klatka(dt, kam, kamera);
       // gol gospodarzy — race w młynie (jak Mecz3D); incydenty i zadyma — race, kordon policji / stewardów przy sektorze
       if (mL.gd > ostGd) raceT = Math.max(raceT, 7); ostGd = mL.gd;
       if (mL.zadyma && !mL.zadyma.koniec) { const z = mL.zadyma, zS = z.sektor === "gosci" ? -SZ / 2 - 8 : SZ / 2 + 8, xS = z.sektor === "gosci" ? DL / 2 - 10 : 0;
@@ -88,13 +110,15 @@ export function otoczenieNowejSceny(k: KontekstOtoczenia): OtoczenieSceny | null
       if (race) { raceT = Math.max(0, raceT - dt); raceWidac = raceT > 0 ? 9 : Math.max(0, raceWidac - dt); // dym wygasa ~8 s po zgaszeniu
         race.grupa.visible = raceWidac > 0; if (raceWidac > 0) race.aktualizuj(dt, raceT > 0); }
     },
-    ustawJakosc(j, l) { ludzie.ustawJakosc(j, l); const lk = l || j <= 0; flagi.forEach((f, i) => { f.visible = !lk || i < FLAG_LEKKO; }); }, // spadek jakości w grze: na najniższym szczeblu postacie ławki / mediów zostają sylwetkami
+    ustawJakosc(j, l) { jakosc = [j, l]; ludzie?.ustawJakosc(j, l); ustawFlagi(j, l); }, // spadek jakości w grze: na najniższym szczeblu postacie ławki / mediów zostają sylwetkami
     zwolnij() {
+      zwolnione = true;
       try { odpDzwiek(); } catch { /* — */ }
-      ludzie.dopnijWszystko(); root.removeFromParent(); // geometrie, materiały, tekstury, szkielety (wspólne zasoby modeli wgrają się ponownie — sprzatanie.ts)
+      ludzie?.dopnijWszystko(); root.removeFromParent(); // geometrie, materiały, tekstury, szkielety (wspólne zasoby modeli wgrają się ponownie — sprzatanie.ts)
       try { zwolnijScene(root); } catch { /* sprzątanie nie zatrzymuje zamknięcia sceny */ }
     },
   };
+  return wynik;
 }
 
 zarejestrujHakOtoczenia(otoczenieNowejSceny);

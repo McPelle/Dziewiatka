@@ -97,7 +97,7 @@ export type ZdarzenieSedziegoFP = "wznowienie" | "timeout";
 export const GESTY_SEDZIEGO_FP: Record<ZdarzenieSedziegoFP, "futsalOdliczanie" | "futsalCzas"> = { wznowienie: "futsalOdliczanie", timeout: "futsalCzas" };
 /** Zdarzenie sędziego z wpisu relacji meczu hali (relacja.ts) — dla sceny meczu: wpis → klip gestu. */
 export function zdarzenieSedziegoFP(tekst: string): ZdarzenieSedziegoFP | undefined {
-  if (/^Time-out: /.test(tekst)) return "timeout";
+  if (/^(?:Przerwa na żądanie|Time-out): /.test(tekst)) return "timeout"; // 2.1.24: wpis po polsku (dawny „Time-out:” ze starych relacji)
   if (/rzut (wolny|z autu|z rogu|od bramki)|wrzut|wybicie od bramki|wznowienie/i.test(tekst)) return "wznowienie";
   return undefined;
 }

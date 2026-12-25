@@ -25,7 +25,7 @@ import { HERBY } from "../data/herby";
 import { LogoLigi } from "./LogoLigi";
 import { CZCIONKA, K, st, G, web } from "./styl";
 import { dobierzStroje, dostepneStroje, kity, type Kit } from "./strojeDane";
-import { zKompletemSedziow } from "./three/strojSedziego3d";
+import { pogodaZapasowaMeczu, zKompletemSedziow, zZimaSedziow } from "./three/strojSedziego3d";
 import { kolegiumZWoj } from "../engine/generatorSedziow/stroje";
 import { StrojSvg } from "./StrojSvg";
 import { Dotknij360 } from "./stroj360/Stroj360";
@@ -34,8 +34,10 @@ import type { Kamera, MeczZewn3D, PowtorkaAkcji, Ustawienia3D } from "./three/Me
 import { Mecz3D, MeczGrany3D, Szatnia3D } from "./leniwe/trojwymiar";
 import { MostOprawy3D } from "./transmisja/most3d";
 import { PowlokaPozioma } from "./mecz3d/PowlokaPozioma";
+import { przedmeczNadaPowitanie } from "./mecz3d/przedmecz/flaga";
 import { poraMeczu } from "./mecz3d/poraMeczu"; // silnik 3D ładowany przy pierwszym meczu
-import { CeremoniaPucharu3D } from "./leniwe/ceremonia"; // wręczenie trofeum po finale (3D, osobny kawałek)
+import { CeremoniaPucharu3D } from "./leniwe/ceremonia";
+import { grajMotywPrzedmeczu, maMotywPrzedmeczu } from "./hymnPrzedmeczu"; // motyw przy wyjściu drużyn (wspólny z mecz3d/przedmecz) // wręczenie trofeum po finale (3D, osobny kawałek)
 import { PrzedMeczem } from "./PrzedMeczem";
 import { planZabezpieczenia, ryzykoIncydentow } from "../engine/bezpieczenstwo";
 import { akcjeKibicow, dojazdKibicow, liczbaDelegacji, pozdrowieniaZgod, sektorGosci, wsparcieKibicow } from "../engine/kibice";
@@ -83,7 +85,8 @@ import { sedziaGlownyTV } from "../engine/realizmMeczu/oprawaTV";
 import { AnalizaMeczu } from "./realizm/AnalizaMeczu";
 import { etykietaFormacji } from "../engine/generatorTaktyki/formacje";
 import { useUklad } from "./ds/responsywnosc";
-import { odm, ziarnoZ } from "../engine/losuj";
+import { odm, ziarnoZ, zLosem } from "../engine/losuj";
+import { ziarnoMeczuNaZywo } from "../engine/ziarnoMeczuGracza"; // P43 (sesja 2): ziarno meczu ze stanu gry
 import { ukaranyKlub } from "../engine/audyt2026/rodzaj";
 import { webglJakikolwiek } from "./sondaWebgl";
 
@@ -173,8 +176,10 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
   const [m] = useState<MeczLive>(() => {
     const z = zapisanyMecz(s, para);
     if (z) { for (const [id, k] of Object.entries(z.kond)) if (s.zawodnicy[id]) s.zawodnicy[id].kondycja = k; z.m.komentarz.unshift({ min: `${z.m.min}'`, typ: "info", tekst: "▶ Wznowiono zapisany mecz." }); przygotujWznowienie(kluczSceny(s, z.m), z.m.min); return z.m; }
-    const nm = rozpocznijMeczNaZywo(s, para[0], para[1], opcjeStartu);
-    { // bezpieczeństwo meczu: plan ochrony (u siebie płaci klub), ryzyko incydentów, oprawa na start
+    // P43 (sesja 2): ziarno meczu ustalone ze stanu gry przed startem (engine/ziarnoMeczuGracza) — zapis przed „GRAJ” i wczytanie
+    // dają ten sam mecz co gra bez przerwy (obie kariery). Mecz spoza świata klubowego (zewn) i podane ziarno — jak dotąd.
+    const nm = rozpocznijMeczNaZywo(s, para[0], para[1], zewn || opcjeStartu?.ziarno != null ? opcjeStartu : { ...opcjeStartu, ziarno: ziarnoMeczuNaZywo(s, para[0], para[1]) });
+    const oprawaStartu = () => { // bezpieczeństwo meczu: plan ochrony (u siebie płaci klub), ryzyko incydentów, oprawa na start
       const u = warunki(s, para[0], para[1], !!puchar, puchar?.oprawa), kd0 = s.kluby[para[0]], kg0 = s.kluby[para[1]];
       const plan = para[0] === s.mojKlub ? planZabezpieczenia(s, kd0, u.widzowie, !!u.derby, kg0) : undefined;
       nm.bezp = { ryzyko: ryzykoIncydentow(s, kd0, kg0, u.widzowie, !!u.derby, plan), plan, derby: !!u.derby, widzowie: u.widzowie, poziom: kd0?.poziom }; // poziom → skala zadymy (engine/zadyma.ts)
@@ -220,7 +225,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
       if (gosci > 0) nm.sektorGosci = gosci; // jawne pole zamiast wykrywania z tekstu komentarza (B58)
       if (gosci > 0) nm.komentarz.unshift({ min: "0'", typ: "kibice", tekst: (kd0Poz <= 4) ? `🧱 Sektor gości („klatka”, ogrodzenie 2,2 m): ${liczba(gosci)} kibiców ${dopKlubu(kg0.nazwa)} na ${odm(sg.miejsca, "miejsce", "miejsca", "miejsc")} (${Math.round(sg.procent * 100)}% stadionu; wymóg licencyjny min. 5%).` : `🧱 Kibice gości: ${liczba(gosci)} ${zKlubem(kg0.nazwa)} w wydzielonej części trybuny.` });
       if (plan) nm.komentarz.unshift({ min: "0'", typ: "info", tekst: plan.masowa ? `🛡 Zabezpieczenie: ${plan.ochroniarze} stewardów, ${plan.koordynatorzy} koordynatorów${plan.zgodne ? "" : " (PONIŻEJ minimum z ustawy!)"} · policja z urzędu: ${plan.policja} funkcjonariuszy${plan.podwyzszoneRyzyko ? " — mecz podwyższonego ryzyka" : ""} · karetka na stadionie.` : `🛡 Porządek zapewnia ${plan.ochroniarze} porządkowych klubu (to nie jest impreza masowa).` });
-    }
+    }; nm.los ? zLosem(nm.los, oprawaStartu) : oprawaStartu(); // P43 (sesja 2): oprawa i ryzyko z ziarna meczu (po wczytaniu te same)
     if (puchar) {
       nm.puchar = { nazwa: puchar.nazwa, dogrywka: puchar.dogrywka, remis: puchar.remis, bilans: puchar.bilans, transmisja: puchar.oprawa?.transmisja, obiekt: puchar.oprawa?.obiekt }; // m.puchar → Mecz3D (naszywki, piłka) + stacja rundy
       if (puchar.neutralny) nm.atut = 1;
@@ -273,15 +278,15 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
   useEffect(() => subskrybujKomentarz(() => setTrybKom(trybKomentarza())), []);
   const [startTxt, setStartTxt] = useState(() => m.min === 0);
   useEffect(() => { // motyw przedmeczowy UEFA (własna kompozycja gry, ui/hymnUefa.ts — leniwie) przy wyjściu drużyn; cichnie z pierwszym gwizdkiem
-    if (!startTxt || !puchar || !/^Liga (Mistrzów|Europy|Konferencji) — /.test(puchar.nazwa) || wyciszonyMecz() || czyWyciszony()) return;
-    let stop: (() => void) | undefined, zyje = true;
-    void import("./hymnUefa").then((h) => { const r = h.rozgZNazwy(puchar.nazwa); if (r) setTimeout(() => { if (zyje) stop = h.zagrajMotyw(r); }, 40); }, () => {});
-    return () => { zyje = false; stop?.(); };
+    if (!startTxt || !puchar || !maMotywPrzedmeczu(puchar.nazwa)) return;
+    return grajMotywPrzedmeczu(puchar.nazwa); // 2.1.25: wspólne z przedmeczem nowej sceny (ui/hymnPrzedmeczu)
   }, [startTxt]);
   const [przed, setPrzed] = useState(() => !zawodnikId && m.min === 0 && !m.przedmecz?.gotowe); // kariera zawodnika: odprawę robi trener AI
   useEffect(() => { if (przed || stronaGotowa) return; const t = setTimeout(() => setStronaGotowa(true), 450); return () => clearTimeout(t); }, [przed, stronaGotowa]);
   const [wyborStroju, setWyborStroju] = useState<[number, number]>(() => { const st0 = dobierzStroje(s.kluby[para[0]], s.kluby[para[1]], para[0] === s.mojKlub ? "dom" : "gosc"); return para[0] === s.mojKlub ? st0.wyborDom : st0.wyborGosc; });
-  const stroje = useMemo(() => zKompletemSedziow(dobierzStroje(s.kluby[para[0]], s.kluby[para[1]], para[0] === s.mojKlub ? "dom" : "gosc", wyborStroju), s.ligi[m.poziom - 1]?.nazwa ?? "", m.poziom, zewn?.kitSedziow === "uefa" ? "Liga Mistrzów" : puchar?.nazwa, zewn?.kitSedziow === "fifa", kolegiumZWoj(s.kluby[para[0]]?.woj), s.sezon), [wyborStroju]); /* świat reprezentacji: komplet UEFA (jeden zestaw dla rozgrywek UEFA) albo z odznaką FIFA */ // studio sędziów: komplet z rozgrywek
+  const stroje = useMemo(() => zZimaSedziow(zKompletemSedziow(dobierzStroje(s.kluby[para[0]], s.kluby[para[1]], para[0] === s.mojKlub ? "dom" : "gosc", wyborStroju), s.ligi[m.poziom - 1]?.nazwa ?? "", m.poziom, zewn?.kitSedziow === "uefa" ? "Liga Mistrzów" : puchar?.nazwa, zewn?.kitSedziow === "fifa", kolegiumZWoj(s.kluby[para[0]]?.woj), s.sezon),
+    // 2.1.24 [stroje]: ubiór zimowy sędziów (długi rękaw, w mrozie rękawiczki) — ta sama reguła i miesiąc gry co bluzy przedmeczowe zawodników
+    { ...pogodaZapasowaMeczu(dzisiaj(s).data.getMonth() + 1, ust.pogoda), klucz: `${para[0]}-${para[1]}` }, { id: `sedzia-${para[0]}-${para[1]}`, dna: (() => { try { return sedziaNaZywo(s, m).obsada.glowny.dna; } catch { return undefined; } })() }), [wyborStroju]); /* świat reprezentacji: komplet UEFA (jeden zestaw dla rozgrywek UEFA) albo z odznaką FIFA */ // studio sędziów: komplet z rozgrywek
   // klucz budowy sceny 3D: składy i stroje z chwili montażu; po odprawie (GRAJ) — raz, jeśli się zmieniły (zmiany w meczu nie przebudowują)
   const podpisSceny = () => `${m.dom.naBoisku.join(",")}|${m.gosc.naBoisku.join(",")}|${JSON.stringify(stroje)}`;
   const [kluczSceny3d, setKluczSceny3d] = useState(podpisSceny);
@@ -438,7 +443,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
           // scena budowana już pod ekranem przedmeczowym (kurtyna): ukryta, bez dźwięku, rysowanie wstrzymane po rozgrzaniu shaderów —
           // po GRAJ obraz jest od razu; inny skład / stroje po odprawie → jedna przebudowa (klucz)
           <View pointerEvents={przed ? "none" : "auto"} style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, zIndex: przed ? 0 : panelMeczu ? 0 : 5, opacity: przed ? 0 : 1 }}>
-            <MeczGrany3D key={kluczSceny3d} ukryta={przed} bezPowloki s={s} m={m} stroje={stroje} tempo={predkosc} silnik={{ poKoncuMinuty: krok }} onGol={odslonGol}
+            <MeczGrany3D key={kluczSceny3d} ukryta={przed} kurtynaBezNapisu={startTxt} bezPowloki s={s} m={m} stroje={stroje} tempo={predkosc} silnik={{ poKoncuMinuty: krok }} onGol={odslonGol}
               onBlad={() => { setStaraScena(true); setPanelMeczu(false); }} sterowany={m.oczy?.id ?? undefined} wstrzymajRender={panelMeczu || !!powtAkcji}
               onDecyzja={decyduj} onWznow={() => graj(ostatniaPr || 1)} /* 2.1.24: przycisk sceny = panel decyzji (z wznowieniem); wyraźne wznowienie w scenie */
               onGotowe={(g) => { odpnijScene.current?.(); odpnijScene.current = zarejestrujScene(kluczSceny(s, m), { migawka: () => g.migawka(), przywroc: (x) => g.przywroc(x as Parameters<typeof g.przywroc>[0]) }); }}
@@ -457,7 +462,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
             {!przed && !startTxt && opr ? <View pointerEvents="box-none" style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, zIndex: 41 }}><WarstwaPlanszTV s={s} m={m} o={opr} powt={powt} wersja={wersja} gol={golNapis} /></View> : null}
             {/* sesja 7 (807952951): belka rozgrywek zamiast tabelki HUD, napisy SPALONY / RZUT KARNY, belka strzału ze zdarzeń 3D; wynik jak w scenie (odsłonięty po golu) */}
             {!przed && !startTxt && opr ? <View pointerEvents="none" style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, zIndex: 42 }}><MostOprawy3D s={s} m={m} o={opr} wynik={odslon ? [odslon.gd, odslon.gg] : [m.gd, m.gg]} powt={powt}
-              spiker={{ wlaczony: !zewn && !ust.pusto, widzowie: ust.pusto ? 0 : ust.widzowie, tempo: () => tempoSpikera.current, duzySektorGosci: kd.pojemnosc >= 3000 }} /></View> : null}
+              spiker={{ wlaczony: !zewn && !ust.pusto, widzowie: ust.pusto ? 0 : ust.widzowie, tempo: () => tempoSpikera.current, duzySektorGosci: kd.pojemnosc >= 3000, bezPowitania: przedmeczNadaPowitanie(m) /* powitanie mówi wyjście drużyn w scenie 3D */ }} /></View> : null}
             {startTxt && !przed ? <Pressable testID="start-meczu" onPress={() => graj(1)} style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, zIndex: 60, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(0,0,0,0.35)" }}><Text style={{ color: "#fff", fontWeight: "900", fontSize: 20 }}>▶ Rozpocznij mecz</Text><Text style={[st.maly, { color: "#ddd" }]}>{m.zasady.opis}</Text></Pressable> : null}
             {przed || powtAkcji ? null : <Pressable testID="panel-meczu" onPress={() => { setPredkosc(0); setPanelMeczu(true); }} accessibilityRole="button" accessibilityLabel="Menu pauzy" style={{ position: "absolute", zIndex: 60, left: 10, top: 8, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, backgroundColor: "rgba(8,14,22,0.55)", borderWidth: 1, borderColor: "rgba(255,255,255,0.25)" }}>
               <Text style={{ color: "#fff", fontWeight: "800", fontSize: 12 }}>☰ Mecz</Text>

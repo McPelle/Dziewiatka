@@ -30,6 +30,7 @@ import { DL, SZ, type Stadion3D } from "./stadion3d";
 import { planSprzetuRealizacji, zbudujSprzetRealizacji } from "./sprzetRealizacji3d";
 import { dzisiaj } from "../../engine/dzien";
 import { planMeczu, type PlanPogodySwiatla } from "./pogodaSwiatlo/plan";
+import { dataStudia } from "./tv/studio";
 import { zbudujSezon, type Sezon3D } from "./pogodaSwiatlo/sezon3d";
 import { zbudujPareZUst, type GlowaOddechu } from "./pogodaSwiatlo/paraZUst";
 import { silaSmug, zbudujSmugiJupiterow } from "./pogodaSwiatlo/smugiJupiterow";
@@ -82,7 +83,7 @@ export function przygotujUbiorStadionu(s: StanGry, m: MeczLive): PrzygotowanieUb
         const bandy = stad.grupa.getObjectByName("bandy") as THREE.Mesh | undefined; let odl: number | undefined;
         if (bandy) { bandy.geometry.computeBoundingBox(); odl = Math.max(1.5, -(bandy.geometry.boundingBox!.min.z) - SZ / 2 - 0.075); }
         const o3 = zbudujOpraweStadionu(plan, { obrysy: stad.obrysy, bandyOdl: odl, jakosc: o.jakosc ?? (lekka ? 0 : 2), lekka, barierka: pb.rodzaj === "banery", logoUri: uriLogoOprawy(plan.logo), pilka: pm, zima });
-        scena.add(o3.grupa); return o3;
+        scena.add(o3.grupa); stad.grupa.userData.oprawaStadionu = o3; return o3; // 2.1.26: hak otoczenia (akredytacje sztabu) czyta oprawę ze stadionu
       } catch { return undefined; } })();
       // sprzęt realizacji TV przy boisku (kamery na statywach, skrzynie) — liczba kamer ze szczebla (realizmMeczu), miejsca wg UEFA
       try { const ps = planSprzetuRealizacji(op?.kamery ?? 0, DL, SZ); if (ps.kamery.length) scena.add(zbudujSprzetRealizacji(ps, { lekka })); } catch { /* bez sprzętu */ }
@@ -93,7 +94,9 @@ export function przygotujUbiorStadionu(s: StanGry, m: MeczLive): PrzygotowanieUb
       const lapKamere = (g: THREE.Object3D | undefined) => g?.traverse((x) => { x.onBeforeRender = (rr, _sc, cam) => { kamOp = cam; oOp.renderer = rr as THREE.WebGLRenderer; }; });
       let pl: PlanPogodySwiatla | null = null;
       try {
-        let data: Date; try { data = o.data ?? dzisiaj(s).data; } catch { data = new Date(2026, 8, 12); } // o.data: data meczu ze sceny (hak S4)
+        // studio zrzutów (dz_studio.data, jak pora meczu w scenie): bez tego plan brał datę stanu gry — zrzut 26.12 miał letnie koszulki
+        // — o.data: data sceny z haka S4 (MeczGrany3D: dataSceny = data studia albo gry); bez niej (wywołanie spoza sceny) — studio, potem dzień gry
+        let data: Date; try { data = o.data ?? dataStudia() ?? dzisiaj(s).data; } catch { data = new Date(2026, 8, 12); } // o.data: data meczu ze sceny (hak S4)
         // pora jak w scenie: noc wymuszona — noc; dzień wymuszony — godzina dzienna (plan sam nie wymusza dnia)
         const kat = o.pogoda === "deszcz" || o.pogoda === "snieg" || o.pogoda === "mgla" || o.pogoda === "slonce" ? o.pogoda : undefined;
         pl = planMeczu(s, obiekt, data, o.noc === false ? "15:00" : undefined, { pogoda: kat, noc: o.noc === true, lekka, telefon: lekka });

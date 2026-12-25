@@ -44,6 +44,12 @@ sed -n '/^PODSUMOWANIE/p' "$LOG/straznik.log"
 # w rejestrze transferów (lista „Przyszli / Odeszli”, start + jeden zasymulowany sezon) zamyka bramkę
 krok herby_transferow timeout 900 npx tsx scripts/herby-transferow/tester.ts
 sed -n '/^PODSUMOWANIE/p' "$LOG/herby_transferow.log"
+# G60 (sesja 7): herby kadr — tylko oryginały z jednego źródła, neutralne pole dla luk (docs/LUKI_HERBY_KADR.md), parytet karier
+krok herby_kadr timeout 600 npx tsx scripts/herby-kadr/tester.ts
+# oprawa stadionu i „czysty stadion” wszystkich rozgrywek (scripts/latka111/tester.ts, 2.1.26): czerwony od 2.1.19 i 2.1.24 bez
+# zauważenia, bo był tylko w regresja/wszystkie.sh — teraz w każdej bramce
+krok oprawa_stadionu timeout 1200 npx tsx scripts/latka111/tester.ts
+tail -n 1 "$LOG/oprawa_stadionu.log"
 if [ "$BUDOWANIE" = 1 ]; then
   if [ -f "$STRONA" ]; then
     krok build_strony_i_start bash "$STRONA"

@@ -22,8 +22,11 @@ import { teksturaNapisuMarki, PROMIEN_LYDKI_KOLANO, PROMIEN_LYDKI_KOSTKA, PROPOR
 import { POGODY_360, type Getry360, type Pogoda360, type Rekaw360 } from "./stroj360/typy";
 import { kolorRekawaProjektu, type ProjektStroju } from "./three/wzorStroju";
 import { brzegCzapki, czapkaZimowaGlowy, limitPodCzapka, SRODEK_CZASZKI, type CzapkaZimowaGlowy, type GlowaKart } from "./three/wlosy/karty";
-import { glowaKart4k, przyczepDoGlowy, DOPAS_S, DOPAS_T } from "./three/wlosy/wlosyModelu";
+import { glowaKart4k, wagiTozsamosci, przyczepDoGlowy, DOPAS_S, DOPAS_T } from "./three/wlosy/wlosyModelu";
 import { daneGlowy } from "./three/twarz3d";
+import { getryNadKolanemWariantu } from "./three/wyglad3d2110";
+import { mapyDzianiny } from "./three/postac4k/dzianina4k";
+import { zrodlo4k } from "./jakosc4k/tekstury3d";
 import type { Zawodnik } from "../engine/types";
 import { kolorBielizny, krojTermo, ubiorZawodnika, type Ubior, type WarunkiUbioru, type StrojUbioru, type Wierzch, type Organizator, type DlugoscLajkr } from "../engine/generatorUbioru";
 import type { Rozgrywki } from "../engine/generatorNaszywek/typy";
@@ -168,8 +171,22 @@ export function nalozWierzch(rig: Rig | undefined, w: Wierzch | null, lekka = fa
     sm.material = zakryj ? (cz === "Przedramie" ? matRek : mat) : orig;
   });
   const gps = rig.korzen.getObjectByName("modulGps"); if (gps) gps.visible = false; // 1.19 C: moduł GPS pod kurtką niewidoczny
+  nadrukPlecowPodWierzchem(rig, true);
   koszulkaPodWierzchem(rig, true); // 2.1.11: kurtka / znacznik na spodenkach, nie wpuszczone w spodenki jak koszulka meczowa
   znakiWierzchu(rig, w, herb);
+}
+/** 2.1.24 [stroje] (zrzuty przedmeczu S3: nazwisko na bluzie w tunelu): numer i nazwisko z pleców koszulki to osobna płaszczyzna
+ *  przyczepiona do kręgosłupa (pilkarzModel: rig.stroj.nr, polygonOffset — zawsze nad tkaniną), więc podmiana materiału koszulki
+ *  na wierzch jej nie zakrywała. Bluza, kurtka i znacznik nie mają nazwiska: płaszczyzna schowana pod wierzchem, wraca przy zdjęciu.
+ *  Numer nadrukowany w projekcie kompletu (tekstura koszulki) znika razem z materiałem koszulki. */
+export function nadrukPlecowPodWierzchem(rig: Rig, wierzch: boolean) {
+  const mat = (rig as Rig & { stroj?: { nr?: { mat: THREE.Material } } }).stroj?.nr?.mat; if (!mat) return;
+  // widoczność z planu bliskiego (pilkarzModel.ustawLod: na planie średnim/dalekim zapamiętana w widocznyL0) — chowamy i przywracamy
+  // tę wartość, której użyje powrót do planu bliskiego, inaczej zmiana LOD odsłoniłaby nazwisko na bluzie
+  rig.korzen.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || m.material !== mat) return;
+    const u = m.userData, l0 = u.widocznyL0 !== undefined;
+    if (wierzch) { if (u.nadrukPodWierzchem === undefined) u.nadrukPodWierzchem = l0 ? u.widocznyL0 : m.visible; if (l0) u.widocznyL0 = false; else m.visible = false; }
+    else if (u.nadrukPodWierzchem !== undefined) { if (l0) u.widocznyL0 = u.nadrukPodWierzchem; else m.visible = u.nadrukPodWierzchem as boolean; delete u.nadrukPodWierzchem; } });
 }
 /** 2.11.1: miejsca znaków na wierzchu (pierś, siatka „Koszulka”, metry) — wspólne z odzieżą sztabu (pilkarzModel: logo −0,09, herb 0,09). */
 export const ZNAKI_WIERZCHU = { logo: { x: -0.09, y: 1.44, rozmiar: 0.05 }, herb: { x: 0.09, y: 1.44, rozmiar: 0.065 } } as const;
@@ -204,12 +221,19 @@ function znakiWierzchu(rig: Rig, w: Wierzch, herb?: string) {
   if (plan.logo) znak(uriLogo(plan.logo, { uklad: "znak", mono: jasna ? "#111111" : "#ffffff", sprzet: true }), ZNAKI_WIERZCHU.logo);
   if (plan.herb) znak(plan.herb, ZNAKI_WIERZCHU.herb);
 }
+/** 2.1.26 [stroje] (G10): znak producenta strojów klubu (i herb) na piersi odzieży klubowej osoby spoza drużyny — komplet
+ *  treningowy podającego piłki, strój akademii dziecka z eskorty — ta sama naszywka co na bluzie i kurtce rezerwowego (znakiWierzchu). */
+export function znakiOdziezyKlubu(rig: Rig | undefined, o: { marka?: string; kolor: string }, herb?: string) {
+  if (!rig || !o.marka) return;
+  usunZnakiWierzchu(rig);
+  znakiWierzchu(rig, { rodzaj: "bluza", kolor: o.kolor, dodatek: o.kolor, herb: !!herb, dlugi: false, rekaw: "dlugi", marka: o.marka }, herb);
+}
 /** Zdejmuje wierzch (wejście na boisko: rezerwowy zdejmuje kurtkę albo znacznik). */
 export function zdejmijWierzch(rig: Rig | undefined) {
   if (rig) usunZnakiWierzchu(rig);
   rig?.korzen.traverse((o) => { const sm = o as THREE.Mesh; if (sm.isMesh && sm.userData.matOrig) { sm.material = sm.userData.matOrig as THREE.Material; delete sm.userData.matOrig; } });
   const gps = rig?.korzen.getObjectByName("modulGps"); if (gps) gps.visible = true;
-  if (rig) koszulkaPodWierzchem(rig, false);
+  if (rig) { nadrukPlecowPodWierzchem(rig, false); koszulkaPodWierzchem(rig, false); }
 }
 
 // ——— getry kompletu meczowego (kompletMeczowy/getry.ts): nad kolano, zrolowane z nagolennikiem, taśma ———
@@ -314,6 +338,9 @@ function getryWMaterial(mat: THREE.Material): UniformyGetrow {
 }
 function getryKompletu(rig: Rig, ub: Ubior) {
   const n = ub.nogi!; const kolor = new THREE.Color(ub.getry.kolor);
+  // 2.1.26 [postac] (G47): siatki getra nad kolanem z wariantu UBIORU (nawyk z sprzet3d tylko, gdy ubioru nie ma) — dodawane i usuwane razem z wariantem
+  { let lekka = false; rig.korzen.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && m.userData.czesc === "Skora") lekka = (m.material as THREE.Material).type === "MeshLambertMaterial"; });
+    getryNadKolanemWariantu(rig, ub.getry.kolor, n.getry.wariant, n.getry.gora, lekka); }
   rig.korzen.traverse((o) => {
     const sm = o as THREE.Mesh; if (!sm.isMesh) return;
     const cz = sm.userData.czesc as string | undefined;
@@ -442,7 +469,7 @@ const wlosyPodCzapka = new WeakMap<THREE.BufferGeometry, Map<string, THREE.Buffe
 function glowaPostaci(rig: Rig): { g: GlowaKart; skora?: THREE.Mesh } {
   let skora: THREE.Mesh | undefined, kosz: THREE.Mesh | undefined;
   rig.korzen.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; if (!skora && m.userData.czesc === "Skora") skora = m; if (!kosz && m.userData.czesc === "Koszulka") kosz = m; });
-  const g4 = skora?.geometry.userData.postac4k ? glowaKart4k(skora, undefined, kosz) : null;
+  const g4 = skora?.geometry.userData.postac4k ? glowaKart4k(skora, undefined, kosz, wagiTozsamosci(skora)) : null; // agent F: kopuła na czaszce po morfach osoby
   if (g4) return { g: g4, skora };
   const d = daneGlowy(); return { g: { base: d.base, nBaza: d.nBaza, idx: d.idx, nSk: d.grupy[0][1] }, skora };
 }
@@ -454,10 +481,27 @@ function czapkaNaGlowie(g: GlowaKart, wlosy: THREE.BufferGeometry | undefined, l
   let geo = geoCzZ.get(kg);
   if (!geo) {
     geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(cz.base, 3)); geo.setIndex(new THREE.BufferAttribute(cz.idx, 1));
-    geo.addGroup(0, cz.nOtok, 1); geo.addGroup(cz.nOtok, cz.idx.length - cz.nOtok, 0); geo.computeVertexNormals(); geo.computeBoundingSphere();
+    geo.setAttribute("uv", new THREE.BufferAttribute(cz.uv, 2)); // agent F: UV dzianiny (mapa splotu 4K)
+    geo.addGroup(0, cz.nOtok, 1); geo.addGroup(cz.nOtok, cz.idx.length - cz.nOtok, 0); geo.computeVertexNormals(); wspolneNormalne(geo); geo.computeBoundingSphere();
     geo.userData.wspolna = true; geoCzZ.set(kg, geo); if (geoCzZ.size > 40) geoCzZ.delete(geoCzZ.keys().next().value as string);
   }
   return { cz, geo };
+}
+/** Wierzchołki w tym samym miejscu (szew UV z tyłu, czubek kopuły) — jedna, uśredniona normalna (bez widocznego szwu cieniowania). */
+function wspolneNormalne(geo: THREE.BufferGeometry): void {
+  const P = geo.getAttribute("position"), N = geo.getAttribute("normal"), grupy = new Map<string, number[]>();
+  for (let i = 0; i < P.count; i++) { const k = `${P.getX(i).toFixed(5)},${P.getY(i).toFixed(5)},${P.getZ(i).toFixed(5)}`; let g = grupy.get(k); if (!g) grupy.set(k, (g = [])); g.push(i); }
+  const n = new THREE.Vector3();
+  for (const g of grupy.values()) { if (g.length < 2) continue; n.set(0, 0, 0); for (const i of g) n.x += N.getX(i), n.y += N.getY(i), n.z += N.getZ(i); n.normalize(); for (const i of g) N.setXYZ(i, n.x, n.y, n.z); }
+  N.needsUpdate = true;
+}
+/** Materiał dzianiny czapki zimowej: pełny profil — splot 4K (mapa normalnych i okluzji z postac4k/dzianina4k; otok w prążek,
+ *  korpus w oczka); słaby — sam kolor. Otok o ton ciemniejszy (podwójna warstwa w cieniu). */
+function materialDzianiny(kolor: string, otok: boolean, lekka: boolean): THREE.Material {
+  const kk = `zim${otok ? "O" : ""}|${kolor}|${lekka ? 0 : 1}`; let m = matCzapki.get(kk) as THREE.MeshStandardMaterial | undefined; if (m) return m;
+  m = new THREE.MeshStandardMaterial({ color: otok ? new THREE.Color(kolor).multiplyScalar(0.8) : kolor, roughness: 0.95, metalness: 0, side: THREE.DoubleSide });
+  if (!lekka) { const d = mapyDzianiny(zrodlo4k()); m.normalMap = d.normalne; m.normalScale = new THREE.Vector2(1, 1); m.aoMap = d.okluzja; m.aoMapIntensity = 1; }
+  m.userData.wspolny = true; matCzapki.set(kk, m); return m;
 }
 /** Margines (rad) nad brzegiem czapki: wierzchołki wyżej są pod dzianiną (ich trójkąty znikają z kopii geometrii kart). */
 export const MARGINES_BRZEGU = 0.03;
@@ -494,9 +538,8 @@ export function czapkaZimowa3d(rig: Rig, kolor: string | null) {
   if (wl && oryg) { wl.geometry = oryg; for (const c of wl.children) if ((c as THREE.Mesh).isMesh) (c as THREE.Mesh).geometry = oryg; delete wl.userData.geoPrzedCzapka; }
   if (wl) delete wl.userData.podCzapke;
   if (!kolor) return;
-  const kk = `zim|${kolor}`; let m = matCzapki.get(kk); if (!m) { m = new THREE.MeshStandardMaterial({ color: kolor, roughness: 0.95, metalness: 0, side: THREE.DoubleSide }); m.userData.wspolny = true; matCzapki.set(kk, m); }
-  const ko = `zimO|${kolor}`; let mo = matCzapki.get(ko); if (!mo) { mo = new THREE.MeshStandardMaterial({ color: new THREE.Color(kolor).multiplyScalar(0.8), roughness: 0.95, metalness: 0, side: THREE.DoubleSide }); mo.userData.wspolny = true; matCzapki.set(ko, mo); }
   const { g, skora } = glowaPostaci(rig), lekka = (skora?.material as THREE.Material | undefined)?.type === "MeshLambertMaterial";
+  const m = materialDzianiny(kolor, false, lekka), mo = materialDzianiny(kolor, true, lekka);
   const { cz, geo } = czapkaNaGlowie(g, wl?.geometry, lekka);
   const mesh = new THREE.Mesh(geo, [m, mo]); mesh.name = "czapkaZimowa"; mesh.userData.czesc = "CzapkaZimowa"; mesh.userData.wszystkieLod = true; mesh.castShadow = true;
   if (!przyczepDoGlowy(rig.korzen, skora, mesh, DOPAS_S, DOPAS_T)) return;

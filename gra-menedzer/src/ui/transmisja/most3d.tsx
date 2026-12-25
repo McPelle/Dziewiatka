@@ -21,6 +21,7 @@ import type { OprawaRozgrywek } from "../../engine/realizmMeczu/oprawaRozgrywek"
 import { BelkaRozgrywek } from "../realizm/OprawaTV";
 import { sluchajZdarzen3D, type Zdarzenie3D } from "../three/zdarzenia3d";
 import { pokazPlansze } from "./plansze/kolejka";
+import { trwaPrzedmecz, useTrwaPrzedmecz } from "../mecz3d/przedmecz/flaga"; // 2.1.25 (S3, za zgodą S7): cisza nakładki podczas przedmeczu nowej sceny 3D (mecz3d/przedmecz/flaga — jedna flaga)
 import { BelkaHalowaTV, type TablicaHalowa } from "./hala/BelkaHalowaTV";
 import { NapisSytuacjiTV, type StylPlansz } from "./plansze/WarstwaPlanszTV";
 import type { ProfilOprawyTV } from "../../engine/realizmMeczu/oprawaTV";
@@ -58,27 +59,28 @@ export function MostOprawy3D({ s, m, o, wynik, powt, hudGry = true, spiker }: { 
   useSpikerZawodow(s, m, spiker ?? BEZ_SPIKERA);
   const stan = useRef({ strzaly: new Map<string, { s: number; c: number }>(), ostatni: new Map<string, number>() });
   const powtRef = useRef(!!powt); powtRef.current = !!powt;
+  const cisza = useTrwaPrzedmecz(); // 2.1.25 (S3, za zgodą S7): cisza nakładki podczas przedmeczu nowej sceny 3D (mecz3d/przedmecz/flaga — jedna flaga)
   useEffect(() => {
     zamontowane++; if (hudGry) zHudem++;
     const od = sluchajZdarzen3D((z) => {
       try {
         const g = grafikiZeZdarzenia3D(stan.current, z, Date.now());
-        if (g && !powtRef.current) pokazPlansze(g.typ, g.dane as never);
+        if (g && !powtRef.current && !trwaPrzedmecz()) pokazPlansze(g.typ, g.dane as never);
       } catch { /* oprawa nie zatrzymuje meczu */ }
     });
     return () => { zamontowane--; if (hudGry) zHudem--; od(); };
   }, []);
   return (
     <View pointerEvents="none" style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, zIndex: 39 }}>
-      {!powt && <BelkaRozgrywek s={s} m={m} o={o} wynik={wynik} />}
-      {spiker?.wlaczony ? <NapisySpikera wlaczony={!powt} /> : null}
+      {!powt && !cisza && <BelkaRozgrywek s={s} m={m} o={o} wynik={wynik} />}
+      {spiker?.wlaczony && !cisza ? <NapisySpikera wlaczony={!powt} /> : null}
     </View>);
 }
 
 // ——— hala i plaża (sesja 7, poziom podstawowy; scena Mecz3DFP sesji 3 na MeczGrany3D) ———
 // Belka ligi halowej / plażowej (BelkaHalowaTV: wynik, okres, czas czystej gry, faule akumulowane, time-out — wg profilu oprawy
 // dyscypliny sesji 3: profilOprawyFP) zamiast tabelki HUD (`mostOprawyAktywny()`), w barwach oprawy rozgrywek (oprawaRozgrywekFP).
-// Napisy pod belką ze zdarzeń szyny 3D: RZUT KARNY; TIME-OUT przy zmianie znacznika time-outu w tablicy (futsal: Przepis 3 —
+// Napisy pod belką ze zdarzeń szyny 3D: RZUT KARNY; PRZERWA NA ŻĄDANIE (2.1.24: dawniej „TIME-OUT”) przy zmianie znacznika przerwy w tablicy (futsal: Przepis 7 —
 // jedna przerwa na żądanie w połowie). Spalonego w futsalu i piłce plażowej nie ma — nie ma też napisu. Realizacja bez napisów
 // (profil: planszaSkladu „brak” / nagranie) — bez napisów. Podpięcie (sesja 3, nad MeczGrany3D w Mecz3DFP):
 //   <MostOprawyFP o={oprawaRozgrywekFP(mo)} prof={profilOprawyFP(mo)} tablica={tablicaTV(...)} klubA={…} klubB={…} herb={…} />
@@ -95,7 +97,7 @@ export function MostOprawyFP({ o, prof, tablica, klubA, klubB, herb, powt }: { o
     return () => { zamontowane--; zHudem--; od(); };
   }, []);
   useEffect(() => { const t = tablica.timeout ?? [false, false];
-    if ((t[0] && !to.current[0]) || (t[1] && !to.current[1])) pokaz(`TIME-OUT · ${(t[0] && !to.current[0] ? tablica.a : tablica.b).toUpperCase()}`, `to:${t[0]}${t[1]}`, 1000);
+    if ((t[0] && !to.current[0]) || (t[1] && !to.current[1])) pokaz(`PRZERWA NA ŻĄDANIE · ${(t[0] && !to.current[0] ? tablica.a : tablica.b).toUpperCase()}`, `to:${t[0]}${t[1]}`, 1000);
     to.current = [!!t[0], !!t[1]]; }, [tablica.timeout?.[0], tablica.timeout?.[1]]);
   return (
     <View pointerEvents="none" style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, zIndex: 39 }}>

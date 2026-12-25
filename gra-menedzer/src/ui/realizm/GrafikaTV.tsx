@@ -11,11 +11,13 @@ import { K, st, CZCIONKA, web } from "../styl";
 import { BelkaRozgrywek } from "./OprawaTV";
 import type { OprawaRozgrywek } from "../../engine/realizmMeczu/oprawaRozgrywek";
 import { etykietaFormacji } from "../../engine/generatorTaktyki/formacje";
+import { useTrwaPrzedmecz } from "../mecz3d/przedmecz/flaga"; // 2.1.25 (S3, za zgodą S7): cisza nakładki podczas przedmeczu nowej sceny 3D (mecz3d/przedmecz/flaga — jedna flaga)
 
 const skr = (n?: string) => (n ?? "").replace(/^(KS|MKS|GKS|LKS|TS|ŁKS|RKS|UKS|GLKS|MLKS|KP|AKS|SKS|OKS|CKS|MZKS|ZKS)\s+/i, "").slice(0, 3).toUpperCase();
 
 /** Belka wyniku w lewym górnym rogu obrazu (nie ma jej w radiu / relacji tekstowej). */
 export function BelkaTV({ s, m, prof, wynik, opr }: { s: StanGry; m: MeczLive; prof: ProfilGrafikiTV; /** wynik do pokazania (gol odsłaniany dopiero po wpadnięciu piłki w 3D) */ wynik?: [number, number]; /** oprawa rozgrywek meczu (engine/realizmMeczu/oprawaRozgrywek) — belka w stylu ligi/pucharu/UEFA */ opr?: OprawaRozgrywek }) {
+  const cisza = useTrwaPrzedmecz(); if (cisza) return null; // 2.1.25 (S3, za zgodą S7): cisza nakładki podczas przedmeczu nowej sceny 3D (mecz3d/przedmecz/flaga — jedna flaga)
   if (opr) return <BelkaRozgrywek s={s} m={m} o={opr} wynik={wynik} />;
   const kd = s.kluby[m.dom.klubId], kg = s.kluby[m.gosc.klubId];
   if (prof.poziom === "brak") return null;

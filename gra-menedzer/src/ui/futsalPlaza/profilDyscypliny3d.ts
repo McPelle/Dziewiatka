@@ -13,6 +13,9 @@ import { PROTOKOL, ROZSTRZYGNIECIE } from "../../engine/futsalPlaza/przepisyMecz
 import type { Dyscyplina } from "../../engine/futsalPlaza/typy";
 import { stadionFP, type StadionFP } from "./stadionFP";
 import type { Obiekt } from "./obiekt3dBudowa";
+import { oprawaRozgrywekFP, type FazaFP } from "../../engine/futsalPlaza/oprawaTV";
+import { rangaPrzedmeczuPlazy, type RangaPrzedmeczu } from "../mecz3d/przedmecz/plan";
+import type { LigaFP } from "../../engine/futsalPlaza/typy";
 
 type V3 = [number, number, number];
 /** Prostokąt na ziemi (x0..x1 wzdłuż boiska, z0..z1 w poprzek; +z — strona ławek i kamery TV). */
@@ -140,4 +143,13 @@ export function profilDyscypliny3d(dysc: "futsal" | "plaza", o: { obiekt: Obiekt
       : "boisko, bramka, słupek: Beach Soccer LotG 2024/25 P1; głębokość siatki: producent (MODEL); naStrone: P3; piłka r, masa: P2 (obwód 68–70 cm, 400–440 g); e, mu, crr: MODEL (piasek); sędziowie: P6; kamera: operatorTV (Mecz3D), MODEL położenia",
     szczegoly: d, modelPostaci: d.stroj.model,
   };
+}
+
+
+/** 2.1.27 (G44): wyjście drużyn na plaży wg rozgrywek meczu — ranga (plan.rangaPrzedmeczuPlazy: poziom ligi, faza, kadra), barwy zawodów
+ *  z oprawy rozgrywek (oprawaTV.PALETA plaży — własne barwy, bez marek) i nazwa rozgrywek na płótnie nad wylotem. Futsal — null. */
+export function wyjsciePlazyFP(L: Pick<LigaFP, "dysc" | "poziom" | "nazwa">, o: { faza?: FazaFP; kadra?: boolean } = {}): { ranga: RangaPrzedmeczu; barwy: [string, string]; nazwa: string } | null {
+  if (L.dysc !== "plaza") return null;
+  const faza = o.faza ?? "liga", op = oprawaRozgrywekFP({ dysc: "plaza", poziom: L.poziom ?? 1, nazwa: L.nazwa, faza });
+  return { ranga: rangaPrzedmeczuPlazy({ poziom: L.poziom, faza, kadra: o.kadra }), barwy: [op.paleta.tlo, op.paleta.akcent], nazwa: /plaż/i.test(L.nazwa) ? L.nazwa : `${L.nazwa} — piłka plażowa` };
 }

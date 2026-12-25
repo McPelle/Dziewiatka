@@ -79,9 +79,9 @@ export const KSZTALTY_STADIONOW: Record<string, KsztaltStadionu> = {
     "Stadion Narodowy w Warszawie: dwupoziomowa misa na ok. 58 tys. miejsc, rozsuwany dach nad całą widownią, elewacja z siatki w biało-czerwonych barwach; finał Pucharu Polski co roku 2 maja.",
     { krzeselkaGorne: ["#ffffff", "#c8102e", "#c8102e"], elewacja: "#c9c2b8", dachKolor: "#e8e8ea", otoczenie: "metropolia" }),
   // ——— PKO BP Ekstraklasa ———
-  "Lech Poznań": misa(2, ["#1d3f94", "#1d3f94", "#16306e", "#1d3f94", "#ffffff"], "mozaika",
-    "Enea Stadion: zamknięta misa, dwa poziomy na wszystkich bokach (trybuna za bramką trzypoziomowa), pełny dach; krzesełka niebieskie z bielą (?).",
-    { trybuny: { S: { u: 0.3, p: 2, dach: true }, N: { u: 0.28, p: 2, dach: true }, W: { u: 0.21, p: 2, dach: true }, E: { u: 0.21, p: 2, dach: true } }, elewacja: "#8a8f96" }),
+  "Lech Poznań": misa(2, ["#1d3f94", "#1d3f94", "#16306e", "#1d3f94"], "mozaika",
+    "Enea Stadion: zamknięta misa, dwa poziomy na wszystkich bokach (trybuna za bramką trzypoziomowa), pełny dach — kremowa membrana na białej kratownicy, telebim pod dachem; krzesełka niebieskie na obu poziomach, biel tylko w napisie „POZNAŃ” z krzesełek na dolnym poziomie (napisu z krzesełek gra jeszcze nie rysuje — brak mechanizmu; dawniej losowe białe krzesełka w mozaice) (sesja 7, nagranie meczu).",
+    { trybuny: { S: { u: 0.3, p: 2, dach: true }, N: { u: 0.28, p: 2, dach: true }, W: { u: 0.21, p: 2, dach: true }, E: { u: 0.21, p: 2, dach: true } }, elewacja: "#8a8f96", dachKolor: "#e6dfcb" }),
   "Legia Warszawa": misa(2, ["#00703c", "#00703c", "#0b5e33"], "mozaika",
     "Stadion Wojska Polskiego: zamknięta misa, dwa poziomy, pełny dach; dolny poziom zielony, górny mieszanka zieleni, bieli i czerwieni.",
     { krzeselkaGorne: ["#00703c", "#00703c", "#ffffff", "#c8102e"], elewacja: "#3d4248" }),

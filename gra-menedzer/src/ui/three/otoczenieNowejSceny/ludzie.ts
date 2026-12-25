@@ -3,7 +3,8 @@
 // osoby3d, ubiorSztabu3d, ubior3d, engine/ludzieSwiata (trwałe osoby świata), engine/generatorUbioru (wierzch rezerwowego).
 // Opis zasad i budżetu — nagłówek index.ts.
 import * as THREE from "three";
-import type { KontekstOtoczenia } from "../../mecz3d/haki";
+import type { KontekstOtoczenia, KontekstPostaci } from "../../mecz3d/haki";
+import { strojRezerwowegoMeczu } from "../../mecz3d/ubiorPostaci";
 import type { Klub } from "../../../engine/types";
 import { szczebelPoziomu } from "../../../engine/obsadaSedziowska";
 import { oprawaMeczuLive } from "../../../engine/realizmMeczu";
@@ -14,7 +15,7 @@ import { osobaSwiata, zapewnijLudziKlubu } from "../../../engine/ludzieSwiata";
 import { dnaTreneraKlubu } from "../../../engine/generatorAkcji/trenerAI";
 import { osobaSztabuMeczu } from "../../../engine/generatorSztabu/sztabWGrze";
 import { producentKlubu } from "../../../engine/generatorReklamStroju/sponsorzyKlubu";
-import { wierzchRezerwowego } from "../../../engine/generatorUbioru";
+import { producentOdziezy, wierzchRezerwowego } from "../../../engine/generatorUbioru";
 import { dzisiaj } from "../../../engine/dzien";
 import { jestDerby } from "../../../engine/derby";
 import { HERBY } from "../../../data/herby";
@@ -25,23 +26,45 @@ import { ubiorOsoby, type RolaOsobyTla, type WarunkiOsoby } from "../../ubiorOso
 import { nalozWierzch, strojUbioru, warunkiUbioru } from "../../ubior3d";
 import { dodajAkcesoriaSztabu, dodajCzapkeISzalik, opcjePostaciSztabu, ubiorSztabuKlubu } from "../../ubiorSztabu3d";
 import { animuj, stworzPostac, wDloni, wyglad3D, type Postac } from "../zawodnik3d";
+import { haszOsoby } from "../pilkarzModel";
+import { ustawLodSceny, wypalKsztaltLod } from "../lodKsztalt";
 import { postacOsoby, postacZUbioru } from "../osoby3d";
 import { uproscMaterialy } from "../stadion3d";
 import { pogodaUbioruMeczu } from "../pogodaSwiatlo/plan";
 import { schowajKrzeslaWiaty, siedziskaLawki, wyposazenieLawkiMeczu } from "../realizm3d/lawkaMeczu3d";
 import { planOtoczeniaMeczu, miejscePodajacego, wierzchLawki, celRozgrzewki } from "../otoczenieMeczu";
-import { aparatFoto, rekwizytyPrzyBoisku } from "../otoczenieMeczu/sceneria3d";
+import { aparatFoto, rekwizytyPrzyBoisku, stanowiskoFotoreportera, rekiFotoreportera } from "../otoczenieMeczu/sceneria3d";
 import { sylwetkiOsob, type WpisSylwetki } from "../otoczenieMeczu/sylwetkiOsob";
 import type { Obrys } from "../zasoby/naTrybunie";
+import { krokMapySkory } from "../postac4k/skora4k";
+import { akredytacjaOsoby, nosiAkredytacje, type Akredytacja, type RolaAkredytacji } from "../../../engine/generatorUbioru/akredytacje";
+import type { OprawaStadionu3D } from "../oprawaStadionu3d";
+import { planSprzetuRealizacji } from "../sprzetRealizacji3d";
 
 type Sd = "dom" | "gosc";
+/** 2.1.26 [stroje]: komplet rezerwowego na ławce — ten sam komplet z doboru co zawodnik tej drużyny na boisku (wzór z danych klubu:
+ *  pasy, połówki, obręcze…), bramkarz w komplecie bramkarskim; spodenki i getry jak w 2D. Tester: scripts/osoby-stadion (G). */
+export function kompletRezerwowego(stroje: { dom: { pole: KitLawki; br: KitLawki }; gosc: { pole: KitLawki; br: KitLawki } } | undefined, sd: Sd, br: boolean, zapas: KitLawki) {
+  const kz = (br ? stroje?.[sd].br : stroje?.[sd].pole) ?? zapas;
+  return { baza: kz.baza, dodatek: kz.dodatek, wzor: kz.wzor, spodenki: kz.spodenki ?? (br ? kz.baza : kz.dodatek), getry: kz.getry ?? kz.baza };
+}
+type KitLawki = { baza: string; dodatek: string; wzor?: string; spodenki?: string; getry?: string };
+/** 2.1.26 [postac] G39 (3): jak siedzi osoba na ławce — gotowe klipy siedzenia modelu (te same co szatnia i rozmowy): dłonie na
+ *  udach („siedzi”), przedramiona na kolanach z dłońmi splecionymi między kolanami („sluchaSiedzi”), ręce skrzyżowane
+ *  („siedziRekeSkrzyz”). Wybór stały z hasza osoby (DNA rezerwowego: id zawodnika) — bez losowania w meczu. */
+type PozaLawki = "siedzi" | "sluchaSiedzi" | "siedziRekeSkrzyz";
+const POZY_LAWKI: PozaLawki[] = ["siedzi", "siedzi", "sluchaSiedzi", "sluchaSiedzi", "siedziRekeSkrzyz"];
+const pozaLawki = (id: string): PozaLawki => POZY_LAWKI[haszOsoby(`lawka|${id}`) % POZY_LAWKI.length];
 export const herbKlubu = (k: Klub) => (k as { herbWlasny?: string }).herbWlasny ?? uriObrazka(HERBY[kluczHerbu(k) ?? ""]);
 /** odległość od kamery, od której postać ławki / mediów rysowana jest jako sylwetka (jak Mecz3D: 45 m; niższa jakość — bliżej) */
 const LOD_SYLWETKI = [25, 35, 45, 45];
 
 /** Osoba poza boiskiem: indeks sylwetki (zawsze) i — na profilu pełnym — postać w LOD 2. */
-interface Osoba { i: number; p?: Postac; siedzi?: boolean; sd?: Sd; idZaw?: string; akum: number; widoczna: boolean; dal: boolean;
-  /** rozgrzewka (jak Mecz3D): siedzący rezerwowy ma stojącego „bliźniaka”, który truchta przy linii — siedzący wtedy znika */ rozgrzewa?: boolean; blizniak?: Osoba; nr?: number }
+interface Osoba { i: number; p?: Postac; siedzi?: boolean; /** 2.1.26 G39 (3): wariant siedzenia z DNA osoby (dłonie na udach, przedramiona na kolanach, ręce skrzyżowane) */ pozaS?: PozaLawki; /** rezerwowy w bluzie / kurtce / znaczniku (nalozWierzch — tylko siatki planu bliskiego) */ wierzch?: boolean; sd?: Sd; idZaw?: string; akum: number; widoczna: boolean; dal: boolean;
+  /** rozgrzewka (jak Mecz3D): siedzący rezerwowy ma stojącego „bliźniaka”, który truchta przy linii — siedzący wtedy znika */ rozgrzewa?: boolean; blizniak?: Osoba; nr?: number;
+  /** fotoreporter na stołku: po pozie ręce do aparatu na monopodzie */ foto?: boolean;
+  /** wysokość stóp (podest gniazdowego) — animuj() modelu zeruje g.position.y, więc po każdej pozie wraca */ y0?: number;
+  /** 2.1.26: imienna akredytacja na smyczy (UEFA, kadry — plan oprawy stadionu; jak Mecz3D) — karta z silnika po zbudowaniu postaci */ karta?: (roz: { napis: string; kolor: string; klucz?: string }) => Akredytacja }
 
 /** Wspólne dane meczu dla otoczenia: kluby, stadion, widzowie, plan otoczenia wg szczebla, młyn gospodarzy. */
 export function daneMeczu(k: KontekstOtoczenia) {
@@ -60,20 +83,24 @@ export function daneMeczu(k: KontekstOtoczenia) {
   /** młyn gospodarzy: trybuna za bramką (x < 0), inaczej trybuna naprzeciw kamery (N), inaczej największa — jak Mecz3D */
   const obrysMlyna = () => obrysy.find((b) => Math.abs(b.srX) > DL / 2 && b.srX < 0) ?? obrysy.find((b) => b.srZ < -SZ / 2) ?? obrysy[0];
   const sektorGosci = (m.sektorGosci ?? 0) > 0 || m.komentarz.some((c) => c.tekst.startsWith("🧱")); // stare zapisy: z komentarza
-  return { kd, kg, kdS, idM, widzowie, pusto, derby, uefa, otoP, obrysMlyna, sektorGosci, herbDom: herbKlubu(kd), herbGosc: herbKlubu(kg), lekki, DL, SZ };
+  return { kd, kg, kdS, idM, widzowie, pusto, derby, uefa, otoP, obrysMlyna, sektorGosci, herbDom: herbKlubu(kd), herbGosc: herbKlubu(kg), lekki, DL, SZ, /** liczba kamer realizacji (oprawa szczebla) — operatorzy przy sprzęcie */ kamery: op?.kamery ?? 0 };
 }
 export type DaneMeczu = NonNullable<ReturnType<typeof daneMeczu>>;
 
 export interface LudzieOtoczenia {
-  klatka: (dt: number, kam: THREE.Vector3) => void;
+  klatka: (dt: number, kam: THREE.Vector3, /** 2.1.26: kamera sceny (fov — plan szczegółu postaci) */ kamera?: THREE.Camera) => void;
   /** studio / tester: rozgrzewka rezerwowych od razu */ wymusRozgrzewke: () => void;
   /** kordon przy incydencie / zadymie: policja przed sektorem gości, stewardzi przed trybuną gospodarzy; null — powrót na miejsca */
   kordon: (cel: THREE.Vector3 | null, dt: number) => void;
   ustawJakosc: (j: number, lekka: boolean) => void;
   /** przed sprzątaniem: odpięte (schowane) postacie wracają do drzewa otoczenia, żeby zwolnić ich zasoby razem z nim */
   dopnijWszystko: () => void;
+  /** 2.1.25 (start sceny porcjami): postacie z bliska budowane w krokach — ile jeszcze czeka (do tego czasu widać sylwetkę) */
+  doZbudowania: () => number;
+  /** zbuduj kolejne postacie, aż minie `ms` milisekund (co najmniej jedną); Infinity — wszystkie */
+  zbudujPostacie: (ms: number) => void;
   /** diagnostyka (window.__otoczenieNowejSceny): osoby, postacie, sylwetki, błędy budowy postaci */
-  stan: () => { kam: number[]; dal: number; osoby: number; postacie: number; widocznePostacie: number; tylkoSylwetki: boolean; bledy: string[] };
+  stan: () => { kam: number[]; dal: number; osoby: number; postacie: number; widocznePostacie: number; tylkoSylwetki: boolean; bledy: string[]; kroki: number[]; karty: { oprawa: boolean; plan: string | null; n: number; w: number; y: number } };
 }
 
 /** Ludzie poza boiskiem — dodaje do `root`. */
@@ -83,7 +110,8 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
   const stroje = (() => { try { return dobierzStroje(kd, kg, m.moja === "gosc" ? "gosc" : "dom"); } catch { return undefined; } })();
   const kit = (sd: Sd) => stroje?.[sd].pole ?? { baza: sd === "dom" ? "#c8102e" : "#1d4ed8", dodatek: "#ffffff", wzor: "jednolity" as const, spodenki: undefined, getry: undefined };
   const prodKl: Record<Sd, string | undefined> = { dom: producentKlubu(s, kd), gosc: producentKlubu(s, kg) };
-  const data = k.data ?? (() => { try { return dzisiaj(s).data; } catch { return new Date(2026, 8, 12); } })();
+  const data = k.data ?? ( // k.data: data sceny z haka S4 (dataSceny = data studia zrzutów albo data gry)
+    () => { try { return dzisiaj(s).data; } catch { return new Date(2026, 8, 12); } })();
   const pogoda = typeof k.pogoda === "string" ? k.pogoda : undefined;
   let temp: number | undefined; try { temp = pogodaUbioruMeczu(s, kdS, data, undefined, pogoda as never)?.temp; } catch { temp = undefined; }
   const mies = data.getMonth() + 1, zimno = pogoda === "snieg" || (temp != null ? temp < 4 : [11, 12, 1, 2, 3].includes(mies)), chlodno = (temp != null ? temp < 10 : [10, 4].includes(mies)) || pogoda === "deszcz";
@@ -96,13 +124,13 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
   // postacie: w scenie tylko widoczne (z bliska) — schowana postać jest odpinana od sceny, więc scena nie liczy macierzy jej
   // szkieletu co klatkę (updateMatrixWorld nie patrzy na widoczność); mikser animacji i tak rusza tylko przy rysowaniu
   const rigi = new THREE.Group(); rigi.name = "otoczenie-postacie"; root.add(rigi);
-  const wpisy: WpisSylwetki[] = [], osoby: Osoba[] = [], postacie: Osoba[] = [], bledyPostaci: string[] = [];
+  const wpisy: WpisSylwetki[] = [], osoby: Osoba[] = [], postacie: Osoba[] = [], bledyPostaci: string[] = [], fotoreporterzy: Osoba[] = [];
+  // postacie (pełny profil) nie powstają od razu: kolejka budowana w krokach startu sceny (zbudujPostacie) — do tego czasu sylwetka
+  const kolejkaPostaci: { os: Osoba; w: WpisSylwetki; p: () => Postac | undefined }[] = [];
   const dodaj = (w: WpisSylwetki, p?: () => Postac | undefined, o: Partial<Osoba> = {}): Osoba => {
-    const os: Osoba = { i: wpisy.length, akum: 0, widoczna: true, dal: false, ...o }; wpisy.push(w); osoby.push(os);
-    if (p && !lekki) { try { const q = p(); if (q) {
-      q.g.position.set(w.x, w.y ?? 0, w.z); q.g.rotation.y = w.ry; q.g.traverse((x) => { x.castShadow = false; });
-      if (q.rig) q.rig.maniera = !os.siedzi;
-      rigi.add(q.g); os.p = q; postacie.push(os); } } catch (e) { bledyPostaci.push(String((e as Error)?.message ?? e).slice(0, 120)); /* zostaje sylwetka */ } }
+    const os: Osoba = { i: wpisy.length, akum: 0, widoczna: true, dal: false, ...(w.y ? { y0: w.y } : {}), ...o }; wpisy.push(w); osoby.push(os);
+    if (os.siedzi && !os.foto && !os.pozaS) os.pozaS = pozaLawki(os.idZaw ?? `${idM}|${wpisy.length}`);
+    if (p && !lekki) kolejkaPostaci.push({ os, w, p });
     return os;
   };
   const kolUbioru = (rola: RolaOsobyTla, id: string, w: WarunkiOsoby) => { try { const u = ubiorOsoby(rola, id, w); return { gora: u.koszulka, dol: u.spodnie, nogi: u.spodnie }; } catch { return { gora: "#2b3038", dol: "#1d2536", nogi: "#1d2536" }; } };
@@ -119,12 +147,18 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
     const kl = s.kluby[m[sd].klubId], kt = kit(sd);
     m[sd].lawka.slice(0, 7).forEach((id, i) => {
       const z = s.zawodnicy[id];
-      let wz: ReturnType<typeof wierzchRezerwowego> = null; try { wz = wierzchLawki(wierzchRezerwowego({ id, wiek: z?.wiek }, warUb, strojUbioru({ baza: kt.baza, dodatek: kt.dodatek, wzor: kt.wzor }, prodKl[sd])), otoP, id, temp ?? 12, [kt.baza, kt.dodatek ?? kt.baza]); } catch { wz = null; }
-      const fab = () => { const p = stworzPostac({ ...wyglad3D(z, { poziom: m.poziom }), koszulka: kt.baza, dodatek: kt.dodatek, spodenki: kt.spodenki ?? kt.dodatek, getry: kt.getry ?? kt.baza, wzor: kt.wzor as never, nr: z?.numer ?? 0, nazwisko: z?.nazwisko, seed: [...id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0), model: true, lekka: lekki, lod: 2 });
+      // 2.1.26 [stroje] (G9): rezerwowy bramkarz w komplecie bramkarskim (dotąd w koszulce z pola), a ubiór (długi rękaw, termo,
+      // lajkry, getry, rękawiczki) z generatora ubioru — ta sama ścieżka co na boisku (ubiorPostaci.ubiorPostaciMeczu, bez zapisu w pamięci meczu)
+      const br = z?.poz === "BR", kb = kompletRezerwowego(stroje, sd, br, kt), kz = kb;
+      const kpu: KontekstPostaci = { id, sd: sd === "dom" ? 0 : 1, bramkarz: br, zawodnik: z, s, m, lekka: lekki, hala: false, pogoda, data, noc: !!k.noc, wieczor: false, kit: kb };
+      let ub: ReturnType<typeof strojRezerwowegoMeczu>; try { ub = strojRezerwowegoMeczu(kpu); } catch { ub = undefined; }
+      let wz: ReturnType<typeof wierzchRezerwowego> = null; try { wz = wierzchLawki(wierzchRezerwowego({ id, wiek: z?.wiek }, warUb, strojUbioru({ baza: kz.baza, dodatek: kz.dodatek, wzor: kz.wzor }, prodKl[sd])), otoP, id, temp ?? 12, [kz.baza, kz.dodatek ?? kz.baza]); } catch { wz = null; }
+      const fab = () => { const p = stworzPostac({ ...wyglad3D(z, { poziom: m.poziom }), ...(ub ? ub.opcje : {}), koszulka: kb.baza, dodatek: kb.dodatek, spodenki: kb.spodenki, getry: kb.getry, wzor: kb.wzor as never, nr: z?.numer ?? 0, nazwisko: z?.nazwisko, seed: [...id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0), model: true, lekka: lekki, lod: 2 });
+          ub?.poBudowie(p);
           if (p.rig) nalozWierzch(p.rig, wz, lekki, kl ? herbKlubu(kl) : undefined); return p; };
-      const os = dodaj({ x: x0(sd) + i * ROZ, z: zLaw, ry: Math.PI, siedzi: true, gora: wz?.kolor ?? kt.baza, dol: kt.spodenki ?? kt.dodatek, nogi: kt.getry ?? kt.baza }, fab, { siedzi: true, sd, idZaw: id });
+      const os = dodaj({ x: x0(sd) + i * ROZ, z: zLaw, ry: Math.PI, siedzi: true, gora: wz?.kolor ?? kt.baza, dol: kt.spodenki ?? kt.dodatek, nogi: kt.getry ?? kt.baza }, fab, { siedzi: true, sd, idZaw: id, ...(wz ? { wierzch: true } : {}) });
       // rozgrzewka (otoczenieMeczu/plan: rozgrzewka.ile, odMin, miejsce) — stojący bliźniak, ukryty do startu rozgrzewki
-      if (!pusto && i < (otoP.rozgrzewka.ile ?? 0)) os.blizniak = dodaj({ x: x0(sd) + i * ROZ, z: zLaw + 0.6, ry: Math.PI, gora: kt.baza, dol: kt.spodenki ?? kt.dodatek, nogi: kt.getry ?? kt.baza }, fab, { sd, idZaw: id, widoczna: false, nr: i + 1 });
+      if (!pusto && i < (otoP.rozgrzewka.ile ?? 0)) os.blizniak = dodaj({ x: x0(sd) + i * ROZ, z: zLaw + 0.6, ry: Math.PI, gora: kt.baza, dol: kt.spodenki ?? kt.dodatek, nogi: kt.getry ?? kt.baza }, fab, { sd, idZaw: id, widoczna: false, nr: i + 1, ...(wz ? { wierzch: true } : {}) });
       lawka.push(os);
     });
   }
@@ -133,11 +167,15 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
   const odzSd = (sd: Sd) => { const kl = s.kluby[m[sd].klubId]; return kl ? { marka: prodKl[sd], herb: herbKlubu(kl), nazwa: kl.nazwa } : undefined; };
   const ubiorSztabuSd = (sd: Sd, rola: Parameters<typeof ubiorSztabuKlubu>[2], osobaId: string) => { const kl = s.kluby[m[sd].klubId]; try { return kl ? ubiorSztabuKlubu(s, kl, rola, osobaId, { ...opUbSztabu, ...(stroje ? { mecz: { stroj: stroje[sd].pole, zawodnicy: [stroje.dom.pole.baza, stroje.gosc.pole.baza, stroje.dom.br.baza, stroje.gosc.br.baza], sedziowie: [stroje.sedzia.baza] } } : {}) }) : undefined; } catch { return undefined; } };
   const kolSztabu = (ub: ReturnType<typeof ubiorSztabuSd>) => { if (!ub) return { gora: "#1d2536", dol: "#1d2536", nogi: "#1d2536" }; const o = opcjePostaciSztabu(ub); return { gora: o.koszulka, dol: o.spodenki, nogi: o.spodenki }; };
+  // osoba na karcie akredytacji (jak Mecz3D: trener klubu / menedżer gracza, kierownik i asystent ze sztabu w grze)
+  const osobaKarty = (sd: Sd, rola: RolaAkredytacji) => { const kId = m[sd].klubId, kl = s.kluby[kId];
+    if (rola === "trener") return kId === s.mojKlub && !s.karieraZawodnika ? { id: "trener-moj", nazwisko: s.trener } : { id: `trener-${kId}`, imie: kl?.trenerImie, nazwisko: kl?.trenerNazwisko };
+    const o = osobaSztabuMeczu(s, kId, rola === "kierownik" ? "kierownik" : "asystent"); return { id: o?.id ?? `sztab-${kId}-${rola}`, imie: o?.imie, nazwisko: o?.nazwisko }; };
   for (const sd of ["dom", "gosc"] as const) { // trenerzy (DNA trenera klubu / menedżera gracza)
     const kTr = m[sd].klubId, idT = kTr === s.mojKlub ? "trener-moj" : `trener-${kTr}`, ubT = ubiorSztabuSd(sd, "trener", idT);
     dodaj({ x: sd === "dom" ? -9 : 9, z: SZ / 2 + 1.2, ry: Math.PI, ...kolSztabu(ubT) }, () => {
       const t = stworzPostac({ dna: dnaTreneraKlubu(s, kTr), budowa: kTr !== s.mojKlub && s.kluby[kTr] ? budowaTreneraKlubu(s.kluby[kTr]) : undefined, rola: "trener", osoba: idT, koszulka: "#1d2536", spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: sd === "dom" ? 21 : 44, model: true, cywil: true, lekka: lekki, lod: 2, ...(ubT ? opcjePostaciSztabu(ubT, odzSd(sd)) : {}) });
-      if (ubT) { dodajAkcesoriaSztabu(t, ubT); dodajCzapkeISzalik(t, ubT); } return t; }, { sd });
+      if (ubT) { dodajAkcesoriaSztabu(t, ubT); dodajCzapkeISzalik(t, ubT); } return t; }, { sd, karta: (roz) => akredytacjaOsoby({ ...osobaKarty(sd, "trener"), rola: "trener" }, roz) });
   }
   if (!lekki) for (const sd of ["dom", "gosc"] as const) { // służba medyczna na skraju ławki, kierownik i asystent przy ławce (jak Mecz3D: nie na lekkiej)
     const klubId = m[sd].klubId;
@@ -145,13 +183,13 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
       const id = `${rola === "lekarz" ? "lekarz" : "fizjo"}-${klubId}`, ub = ubiorSztabuSd(sd, rola, id);
       dodaj({ x: x0(sd) + (7 + i) * ROZ, z: zLaw, ry: Math.PI, siedzi: true, ...kolSztabu(ub) }, () => {
         const p = stworzPostac({ dna: osobaSztabuMeczu(s, klubId, rola === "lekarz" ? "lekarz" : "fizjo")?.dna ?? dnaOsoby("sztab", id), rola: "sztab", osoba: id, koszulka: "#1f8f4a", spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 33 + i + (sd === "dom" ? 0 : 7), model: true, cywil: true, lekka: lekki, lod: 2, ...(ub ? opcjePostaciSztabu(ub, odzSd(sd)) : {}) });
-        if (ub) dodajAkcesoriaSztabu(p, ub); return p; }, { siedzi: true, sd });
+        if (ub) dodajAkcesoriaSztabu(p, ub); return p; }, { siedzi: true, sd, karta: (roz) => { const os = osobaSztabuMeczu(s, klubId, rola === "lekarz" ? "lekarz" : "fizjo"); return akredytacjaOsoby({ id: os?.id ?? `${rola}-${klubId}`, imie: os?.imie, nazwisko: os?.nazwisko, rola }, roz); } });
     });
     for (let i = 0; i < 2; i++) {
       const rola = i ? "asystent" : "kierownik", ub = ubiorSztabuSd(sd, rola, `sztab-${klubId}-${i}`);
       dodaj({ x: sd === "dom" ? -13.6 + i * 0.9 : 12.6 + i * 0.9, z: SZ / 2 + 2.0, ry: Math.PI, ...kolSztabu(ub) }, () => {
         const p = stworzPostac({ dna: osobaSztabuMeczu(s, klubId, rola)?.dna ?? dnaOsoby("sztab", `${klubId}-${rola}`), rola: "sztab", osoba: `sztab-${klubId}-${i}`, koszulka: i ? "#2b3448" : "#3a3f47", spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 1500 + i + (sd === "dom" ? 0 : 9), model: true, cywil: true, lekka: lekki, lod: 2, ...(ub ? opcjePostaciSztabu(ub, odzSd(sd)) : {}) });
-        if (ub) dodajAkcesoriaSztabu(p, ub); return p; }, { sd });
+        if (ub) dodajAkcesoriaSztabu(p, ub); return p; }, { sd, ...(nosiAkredytacje(rola, { organizator: "UEFA" }) ? { karta: (roz: Parameters<NonNullable<Osoba["karta"]>>[0]) => akredytacjaOsoby({ ...osobaKarty(sd, rola), rola }, roz) } : {}) });
     }
   }
 
@@ -163,7 +201,9 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
     const para = i >> 1, strona = para % 4, nPar = Math.max(1, Math.ceil(ileSt / 2) / 4), obok = (i & 1) * 1.2; let x = 0, z = 0, ry = 0;
     if (strona < 2) { x = -DL / 2 + 6 + ((para >> 2) / nPar) * (DL - 12) + obok; z = (strona ? -1 : 1) * (SZ / 2 + 5.2); ry = strona ? Math.PI : 0; }
     else { z = -SZ / 2 + 6 + ((para >> 2) / nPar) * (SZ - 12) + obok; x = (strona === 2 ? -1 : 1) * (DL / 2 + 5.5); ry = strona === 2 ? -Math.PI / 2 : Math.PI / 2; }
-    const o = dodaj({ x, z, ry, ...kolUbioru(otoP.sluzby.rodzaj, os.osoba ?? `steward-${m.dom.klubId}-${i}`, { ...wOs, kamizelka: otoP.sluzby.kolory[i % 2] }) });
+    const idS = os.osoba ?? `steward-${m.dom.klubId}-${i}`, wS = { ...wOs, kamizelka: otoP.sluzby.kolory[i % 2] } as WarunkiOsoby;
+    // pełny profil: z bliska postać (głowa, twarz, kamizelka z ubioru osoby — jak Mecz3D), z daleka sylwetka; lekki — sama sylwetka
+    const o = dodaj({ x, z, ry, ...kolUbioru(otoP.sluzby.rodzaj, idS, wS) }, () => postacOsoby(otoP.sluzby.rodzaj, idS, wS, { dna: os.dna, budowa: os.budowa, seed: 300 + i, lekka: lekki, lod: 2 } as never, false));
     stewardzi.push({ o, baza: new THREE.Vector3(x, 0, z), ry });
   }
   const policja: { o: Osoba; baza: THREE.Vector3; ry: number }[] = [];
@@ -178,14 +218,29 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
     const fr = sx === -1 && i === 0 ? osobaSwiata(s, m.dom.klubId, "fotoreporter", 0) : undefined, id = fr?.id ?? `foto-${idM}-${sx}-${i}`;
     const wF = { ...wOs, amator: otoP.foto.amator || !otoP.foto.napis } as WarunkiOsoby;
     const z = (i % 2 ? 1 : -1) * (6 + Math.floor(i / 2) * 3.5);
-    dodaj({ x: sx * (DL / 2 + 2.4), z, ry: sx > 0 ? -Math.PI / 2 : Math.PI / 2, ...kolUbioru("fotoreporter", id, wF) }, () => {
+    // zawodowy fotoreporter siedzi na stołku za linią końcową z teleobiektywem na monopodzie (sceneria3d: stanowiskoFotoreportera);
+    // amator (działacz z telefonem) stoi z telefonem w dłoni
+    const zaw = !otoP.foto.amator;
+    dodaj({ x: sx * (DL / 2 + 2.4), z, ry: sx > 0 ? -Math.PI / 2 : Math.PI / 2, siedzi: zaw, ...kolUbioru("fotoreporter", id, wF) }, () => {
       const p = postacOsoby("fotoreporter", id, wF, { dna: fr?.dna ?? dnaTla("dziennikarz", idM, sx * 10 + i), seed: 1100 + i * 7 + sx, lekka: lekki, lod: 2 } as never, false);
-      wDloni(p, 0, aparatFoto(otoP.foto.amator), 0.05); return p; });
+      if (zaw) stanowiskoFotoreportera(p.g); else wDloni(p, 0, aparatFoto(true), 0.05); return p; }, zaw ? { siedzi: true, foto: true } : {});
   }
+  // sesja 7 (26.12): operatorzy kamer — za każdą kamerą na statywie stoi człowiek (sprzęt: ubiorStadionuMeczu → ten sam plan
+  // planSprzetuRealizacji z liczbą kamer szczebla; dotąd statywy przy boisku stały puste). Kamera patrzy lokalnie ku −z, operator
+  // 0,6 m za nią (lokalne +z), twarzą w stronę obiektywu; na rusztowaniu streamu — na pomoście.
+  try { // także mecz bez widzów (kara) — realizacja i tak jest
+    planSprzetuRealizacji(d.kamery, DL, SZ).kamery.forEach((kq, i) => {
+      const id = `operator-${idM}-${i}`, sn = Math.sin(kq.rotY), cs = Math.cos(kq.rotY), y = kq.rodzaj === "rusztowanie" ? kq.y + 0.05 : 0;
+      dodaj({ x: kq.x + sn * 0.62, z: kq.z + cs * 0.62, ry: kq.rotY + Math.PI, ...(y ? { y } : {}), ...kolUbioru("operator", id, wOs) },
+        () => postacOsoby("operator", id, wOs, { dna: dnaTla("dziennikarz", idM, 400 + i), seed: 1500 + i * 5, lekka: lekki, lod: 2 } as never, false));
+    });
+  } catch { /* bez operatorów */ }
   const barwyDom = [kit("dom").baza, kit("dom").dodatek] as [string, string];
+  // 2.1.26 [stroje] (G10): komplet treningowy podającego z logo producenta strojów gospodarzy (ten sam co na bluzach i kurtkach)
+  const markaDom = (() => { try { return producentOdziezy(strojUbioru({ baza: barwyDom[0], dodatek: barwyDom[1] }, prodKl.dom)); } catch { return undefined; } })();
   for (let i = 0; i < otoP.podajacy.ile; i++) {
     const dzial = otoP.podajacy.kto === "dzialacz", id = `chlopiec-${idM}-${i}`;
-    const ubP = (() => { try { const u = ubiorOsoby(dzial ? "dzialacz" : "podajacy", id, { ...wOs, barwy: barwyDom }); u.skala = otoP.podajacy.skala; return u; } catch { return undefined; } })();
+    const ubP = (() => { try { const u = ubiorOsoby(dzial ? "dzialacz" : "podajacy", id, { ...wOs, barwy: barwyDom, marka: markaDom }); u.skala = otoP.podajacy.skala; return u; } catch { return undefined; } })();
     const [px, pz, ry] = miejscePodajacego(otoP, i, DL, SZ);
     dodaj({ x: px, z: pz, ry, skala: otoP.podajacy.skala, gora: ubP?.koszulka ?? barwyDom[0], dol: ubP?.spodnie ?? "#1d2536", nogi: ubP?.spodnie ?? "#1d2536" }, ubP ? () => {
       const p = postacZUbioru(ubP, { dna: dnaTla("inna", idM, 300 + i), osoba: id, seed: 1300 + i, lekka: lekki, lod: 2 } as never, false);
@@ -193,13 +248,12 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
   }
   // gniazdowy (prowadzący doping) na podeście przodem do młyna — ten sam co sezon (ludzieSwiata), tylko pełny profil
   if (!lekki && !pusto && (m.kultura?.dom.gniazdowy || derby)) {
-    const pod = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.8, 1.2), new THREE.MeshLambertMaterial({ color: 0x3a3f47 })); pod.position.set(-DL / 2 - 5.2, 0.4, 0); root.add(pod);
+    const pod = podestGniazdowego(); pod.position.set(-DL / 2 - 5.2, 0, 0); root.add(pod);
     const gD = postacSwiata(s, m.dom.klubId, "gniazdowy", 0, { rola: "kibic", kontekst: m.dom.klubId, nr: 0, osoba: `gniazdowy-${m.dom.klubId}` }), idG = gD.osoba ?? `gniazdowy-${m.dom.klubId}`;
     const wG = { ...wOs, barwy: barwyDom };
     dodaj({ x: -DL / 2 - 5.2, y: 0.8, z: 0, ry: -Math.PI / 2, ...kolUbioru("gniazdowy", idG, wG) }, () => postacOsoby("gniazdowy", idG, wG, { dna: gD.dna, budowa: gD.budowa, seed: 401, lekka: lekki, lod: 2 } as never));
   }
-  const sylw = sylwetkiOsob(wpisy); root.add(sylw.obiekt);
-  for (const o of postacie) { sylw.ustaw(o.i, { widoczna: false }); } // z bliska — postać; sylwetka dopiero z daleka
+  const sylw = sylwetkiOsob(wpisy); root.add(sylw.obiekt); // z bliska — postać (po zbudowaniu); sylwetka z daleka i do tego czasu
   sylw.odswiez();
   // radiowozy za trybuną gości, rekwizyty przy boisku (system wielu piłek, strefa rozgrzewki) — pełny profil
   const pelne = new THREE.Group(); pelne.name = "otoczenie-pelne"; root.add(pelne); // dodatki pełnego profilu (chowane przy spadku jakości)
@@ -212,17 +266,48 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
   if (!lekki && (otoP.podajacy.stojaki || otoP.rozgrzewka.trener)) pelne.add(rekwizytyPrzyBoisku(otoP, DL, SZ, pogoda === "snieg" ? "#ff7a1a" : "#f2f2f2"));
 
   // —— animacja postaci: poza ustawiana po kolei kilku postaciom na klatkę (zgromadzony czas); mikser rusza przy rysowaniu ——
-  for (const o of postacie) { const p = o.p!; if (o.siedzi) { p.poza = "siedzi"; p.pozaT = 1; } animuj(p, 0, 0.5); }
+  /** fotoreporter: prawa dłoń na gripie aparatu, lewa pod obiektywem (gesty sceny trwają do następnej pozy — po każdym animuj) */
+  const rekiFoto = (o: Osoba) => { if (o.foto && o.p) rekiFotoreportera(o.p); };
+  /** jedna postać z kolejki: model, poza startowa, w miejsce sylwetki (pokazOsobe) */
+  const zbudujJedna = () => { const x = kolejkaPostaci.shift(); if (!x) return; const { os, w } = x;
+    try { const q = x.p(); if (!q) return;
+      q.g.position.set(w.x, w.y ?? 0, w.z); q.g.rotation.y = w.ry; q.g.traverse((c) => { c.castShadow = false; });
+      if (q.rig) q.rig.maniera = !os.siedzi;
+      rigi.add(q.g); os.p = q; postacie.push(os); if (os.foto) fotoreporterzy.push(os);
+      if (os.siedzi) { q.poza = os.pozaS ?? "siedzi"; q.pozaT = 1; } animuj(q, 0, 0.5); if (os.y0) q.g.position.y = os.y0; rekiFoto(os);
+      if (os.karta) { const opSt = k.stadion.userData.oprawaStadionu as OprawaStadionu3D | undefined, ak = opSt?.plan.akredytacje; // ubiór stadionu (zaloz) przed hakiem
+        if (opSt && ak) opSt.akredytacja(q.g, q.rig?.kosci.neck_01, os.karta({ napis: ak.napis, kolor: ak.kolor, klucz: `${s.sezon}|${ak.napis}` })); }
+      pokazOsobe(os); ostKam.set(0, -999, 0); // następna klatka — podział LOD także dla nowej postaci
+    } catch (e) { bledyPostaci.push(String((e as Error)?.message ?? e).slice(0, 120)); /* zostaje sylwetka */ }
+  };
+  // 2.1.26 [postac] (arkusz B, „ławka z bliska”): postacie otoczenia powstają na planie dalekim (lod 2: scalona bryła bez twarzy,
+  // dłoni i kart włosów) i dotąd na nim zostawały — z bliska rezerwowi z łatami włosów i łysą głową, sztab jako jednolite
+  // sylwetki. Ta sama reguła co zawodnicy nowej sceny (MeczGrany3D.lodyPostaci): wysokość postaci w pikselach ekranu, progi
+  // 160 / 55 px z histerezą 15% — z bliska pełna postać (twarz, dłonie, włosy), dalej plan średni, potem daleki.
+  const PROG_LOD = [160, 55] as const, _lp = new THREE.Vector3();
+  const lodPostaci = (p: Postac, kam: THREE.Vector3, kamera?: THREE.Camera, wierzch = false) => {
+    const tg = Math.tan((((kamera as THREE.PerspectiveCamera | undefined)?.fov ?? 31) * Math.PI) / 360), hb = typeof innerHeight === "number" ? innerHeight : 900;
+    const d = Math.max(0.5, p.g.getWorldPosition(_lp).distanceTo(kam)), px = ((p.g.scale.y || 1) * 1.8 / (2 * d * tg)) * hb;
+    const akt = (p.g.userData.lodAkt as 0 | 1 | 2 | undefined) ?? 0, h = (n: 0 | 1 | 2) => (n === akt ? 1 : n < akt ? 1.15 : 1 / 1.15);
+    // wierzch rezerwowego (bluza, kurtka, znacznik) leży tylko na siatkach planu bliskiego — scalone plany 1/2 pokazałyby koszulkę
+    // meczową; dlatego w wierzchu bez planu średniego (pełna postać aż do 55 px, dalej sylwetka planu dalekiego)
+    const n: 0 | 1 | 2 = px >= PROG_LOD[0] * h(0) ? 0 : px >= PROG_LOD[1] * h(1) ? (wierzch ? 0 : 1) : 2;
+    if (n !== akt) ustawLodSceny(p.g, n);
+  };
+  const czasyKrokow: number[] = []; // diagnostyka startu sceny (stan().kroki)
+  const teraz = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
   let kolej = 0, klatkaNr = 0, tylkoSylwetki = lekki, progLod = LOD_SYLWETKI[Math.max(0, Math.min(3, k.jakosc))]; const ostKam = new THREE.Vector3(0, -999, 0);
-  const pokazOsobe = (o: Osoba) => { const rig = !!o.p && !tylkoSylwetki && !o.dal;
+  const pokazOsobe = (o: Osoba) => { const rig = !!o.p && !tylkoSylwetki && !o.dal; if (o.p) wypalKsztaltLod(o.p.g); // 2.1.26: bez tekstury morfów na osobę
     if (o.p) { const v = o.widoczna && rig; o.p.g.visible = v; if (v && !o.p.g.parent) rigi.add(o.p.g); else if (!v && o.p.g.parent) rigi.remove(o.p.g); }
     sylw.ustaw(o.i, { widoczna: o.widoczna && !rig }); };
   const sluzby = [...policja, ...stewardzi]; let rozproszeni = false; // po kordonie wracają na swoje miejsca
+  /** służba w ruchu (kordon / powrót): sylwetka i — jeśli jest — postać w tym samym miejscu */
+  const przesun = (o: Osoba, z: { x?: number; z?: number; ry: number }) => { sylw.ustaw(o.i, z); if (!o.p) return; const c = sylw.polozenie(o.i); o.p.g.position.set(c.x, 0, c.z); o.p.g.rotation.y = c.ry; };
   const naLawce = (o: Osoba) => !o.idZaw || (o.sd ? m[o.sd].lawka.includes(o.idZaw) : true);
   for (const o of lawka) if (o.blizniak) pokazOsobe(o.blizniak); // bliźniacy rozgrzewki ukryci do startu
   let czasR = 0, rozgrzewkaStart = false, rozgWymus = false;
   return {
-    klatka(dt, kam) {
+    klatka(dt, kam, kamera) {
       klatkaNr++;
       // rezerwowy wszedł na boisko — znika z ławki (scena ma go już wśród zawodników)
       if (klatkaNr % 30 === 0) for (const o of lawka) { const w = naLawce(o) && !o.rozgrzewa; if (w !== o.widoczna) { o.widoczna = w; pokazOsobe(o); }
@@ -239,17 +324,24 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
         if (zmiana) sylw.odswiez(); }
       // LOD: z daleka sylwetka zamiast postaci (co 10. klatkę; po cięciu kamery też wystarcza — postać i sylwetka w tym samym miejscu)
       const skok = kam.distanceToSquared(ostKam) > 64; if (skok) ostKam.copy(kam); // cięcie kamery (> 8 m) — od razu, jak Mecz3D
-      if ((klatkaNr % 10 === 0 || skok) && !tylkoSylwetki) for (const o of postacie) { const dal = o.p!.g.position.distanceToSquared(kam) > progLod * progLod; if (dal !== o.dal) { o.dal = dal; pokazOsobe(o); } }
+      if ((klatkaNr % 10 === 0 || skok) && !tylkoSylwetki) for (const o of postacie) { const dal = o.p!.g.position.distanceToSquared(kam) > progLod * progLod; if (dal !== o.dal) { o.dal = dal; pokazOsobe(o); }
+        if (!dal && o.p!.g.visible) lodPostaci(o.p!, kam, kamera, o.wierzch); }
       // animacja: lekki oddech i maniery — po kolei 3 postacie na klatkę (pozostałe stoją w ostatniej pozie)
       for (const o of postacie) o.akum += dt;
       for (let n = 0; n < Math.min(3, postacie.length); n++) {
         const o = postacie[kolej++ % postacie.length], p = o.p!; if (!p.g.visible || (o.nr && rozgrzewkaStart)) { o.akum = 0; continue; } // rozgrzewka animowana wyżej (trucht)
-        if (o.siedzi) { p.poza = "siedzi"; p.pozaT = 1; }
-        animuj(p, 0, Math.min(0.5, o.akum)); o.akum = 0;
+        if (o.siedzi) { p.poza = o.pozaS ?? "siedzi"; p.pozaT = 1; }
+        animuj(p, 0, Math.min(0.5, o.akum)); o.akum = 0; if (o.y0) p.g.position.y = o.y0; rekiFoto(o);
       }
+      for (const o of fotoreporterzy) if (o.p!.g.visible) rekiFotoreportera(o.p!); // gest trwa jedną klatkę
       sylw.odswiez();
     },
-    stan: () => ({ kam: ostKam.toArray().map((v) => Math.round(v)), dal: postacie.filter((o) => o.dal).length, osoby: osoby.length, postacie: postacie.length, widocznePostacie: postacie.filter((o) => o.p!.g.visible).length, tylkoSylwetki, bledy: bledyPostaci.slice(0, 5) }),
+    doZbudowania: () => kolejkaPostaci.length,
+    zbudujPostacie(ms) { const t0 = teraz();
+      // pierwsza postać w sesji liczyłaby mapę mikrostruktury skóry jednym zadaniem (~1 s, pomiar S4) — najpierw ona, w kawałkach
+      if (kolejkaPostaci.length && ms !== Infinity && !krokMapySkory(ms)) { czasyKrokow.push(Math.round(teraz() - t0)); return; }
+      do zbudujJedna(); while (kolejkaPostaci.length && teraz() - t0 < ms); sylw.odswiez(); czasyKrokow.push(Math.round(teraz() - t0)); },
+    stan: () => ({ kam: ostKam.toArray().map((v) => Math.round(v)), dal: postacie.filter((o) => o.dal).length, osoby: osoby.length, postacie: postacie.length, widocznePostacie: postacie.filter((o) => o.p!.g.visible).length, tylkoSylwetki, bledy: bledyPostaci.slice(0, 5), kroki: czasyKrokow, karty: (() => { const o = k.stadion.userData.oprawaStadionu as OprawaStadionu3D | undefined; let n = 0; let w = 0, y = 0; rigi.traverse((x) => { if (x.name === "akredytacja") { n++; if (x.visible) w++; y = x.position.y; } }); return { oprawa: !!o, plan: o?.plan.akredytacje?.napis ?? null, n, w, y }; })() }),
     wymusRozgrzewke: () => { rozgWymus = true; }, // studio / tester (jak Mecz3D rozgWymus)
     dopnijWszystko: () => { for (const o of postacie) if (!o.p!.g.parent) rigi.add(o.p!.g); },
     kordon(interwencja, dt) {
@@ -257,12 +349,33 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
       const grupa = interwencja.z < 0 && policja.length ? policja.map((x) => x.o) : stewardzi.slice(3, 9).map((x) => x.o);
       const pol = interwencja.z < 0 && policja.length > 0;
       grupa.forEach((o, i) => { const c = sylw.polozenie(o.i), tx = interwencja!.x + (i - (grupa.length - 1) / 2) * 1.1, tz = interwencja!.z + (pol ? 0 : Math.floor(i / 6) * 1.1) * Math.sign(interwencja!.z);
-        const d = Math.hypot(tx - c.x, tz - c.z); if (d > 0.15) { const kr = Math.min(d, 4.5 * dt) / d; sylw.ustaw(o.i, { x: c.x + (tx - c.x) * kr, z: c.z + (tz - c.z) * kr, ry: Math.atan2(tx - c.x, tz - c.z) }); } else sylw.ustaw(o.i, { ry: interwencja!.z < 0 ? Math.PI : 0 }); });
-      } else if (rozproszeni && klatkaNr % 4 === 0) { rozproszeni = false; for (const x of sluzby) { const c = sylw.polozenie(x.o.i), dd = Math.hypot(x.baza.x - c.x, x.baza.z - c.z); if (dd > 0.2) { rozproszeni = true; const kr = Math.min(1, dt * 4 * 0.8); sylw.ustaw(x.o.i, { x: c.x + (x.baza.x - c.x) * kr, z: c.z + (x.baza.z - c.z) * kr, ry: dd < 1 ? x.ry : Math.atan2(x.baza.x - c.x, x.baza.z - c.z) }); } } }
+        const d = Math.hypot(tx - c.x, tz - c.z); if (d > 0.15) { const kr = Math.min(d, 4.5 * dt) / d; przesun(o, { x: c.x + (tx - c.x) * kr, z: c.z + (tz - c.z) * kr, ry: Math.atan2(tx - c.x, tz - c.z) }); } else przesun(o, { ry: interwencja!.z < 0 ? Math.PI : 0 }); });
+      } else if (rozproszeni && klatkaNr % 4 === 0) { rozproszeni = false; for (const x of sluzby) { const c = sylw.polozenie(x.o.i), dd = Math.hypot(x.baza.x - c.x, x.baza.z - c.z); if (dd > 0.2) { rozproszeni = true; const kr = Math.min(1, dt * 4 * 0.8); przesun(x.o, { x: c.x + (x.baza.x - c.x) * kr, z: c.z + (x.baza.z - c.z) * kr, ry: dd < 1 ? x.ry : Math.atan2(x.baza.x - c.x, x.baza.z - c.z) }); } } }
       sylw.odswiez();
     },
     ustawJakosc(j) { // spadek jakości w grze: postacie ławki / mediów wcześniej przechodzą w sylwetki, dodatki pełnego profilu znikają
       progLod = LOD_SYLWETKI[Math.max(0, Math.min(3, j))]; pelne.visible = j > 0; ostKam.set(0, -999, 0); // następna klatka — nowy podział LOD
     },
   };
+}
+
+/** Podest gniazdowego za bramką: stalowa platforma na nogach z rusztowania (pomost ok. 0,8 m), barierka od strony trybuny
+ *  (gniazdowy opiera się o nią, przodem do młyna) i schodki od strony boiska — jak podesty capo przed sektorem, nie skrzynia. */
+function podestGniazdowego(): THREE.Group {
+  const g = new THREE.Group(); g.name = "podest-gniazdowego";
+  const stal = new THREE.MeshLambertMaterial({ color: 0x9aa1a8 }), blat = new THREE.MeshLambertMaterial({ color: 0x6f757c });
+  const H = 0.8, W = 1.2, D = 1.2, rura = (h: number) => new THREE.CylinderGeometry(0.024, 0.024, h, 8);
+  const pomost = new THREE.Mesh(new THREE.BoxGeometry(W, 0.05, D), blat); pomost.position.y = H - 0.025; g.add(pomost);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const n = new THREE.Mesh(rura(H), stal); n.position.set(sx * (W / 2 - 0.04), H / 2, sz * (D / 2 - 0.04)); g.add(n); }
+  for (const sz of [-1, 1]) { const st = new THREE.Mesh(rura(Math.hypot(W - 0.08, H - 0.1)), stal); st.position.set(0, H / 2, sz * (D / 2 - 0.04)); st.rotation.z = Math.atan2(W - 0.08, H - 0.1); g.add(st); } // stężenia krzyżowe boków
+  // barierka od trybuny (−x lokalnie: gniazdowy patrzy na młyn) i z boków
+  const BH = 1.0; for (const sz of [-1, 0, 1]) { const s = new THREE.Mesh(rura(BH), stal); s.position.set(-W / 2 + 0.04, H + BH / 2, sz * (D / 2 - 0.04)); g.add(s); }
+  for (const y of [H + BH, H + BH * 0.5]) { const p = new THREE.Mesh(rura(D - 0.08), stal); p.rotation.x = Math.PI / 2; p.position.set(-W / 2 + 0.04, y, 0); g.add(p);
+    for (const sz of [-1, 1]) { const b = new THREE.Mesh(rura(W - 0.08), stal); b.rotation.z = Math.PI / 2; b.position.set(0, y, sz * (D / 2 - 0.04)); g.add(b); } }
+  for (const sz of [-1, 1]) { const s = new THREE.Mesh(rura(BH), stal); s.position.set(W / 2 - 0.04, H + BH / 2, sz * (D / 2 - 0.04)); g.add(s); }
+  // schodki od boiska (+x): trzy stopnie z blachy na policzkach
+  for (let k = 0; k < 3; k++) { const st = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.04, 0.7), blat); st.position.set(W / 2 + 0.6 - k * 0.22, 0.2 + k * 0.2, 0); g.add(st); }
+  for (const sz of [-1, 1]) { const pl = new THREE.Mesh(new THREE.BoxGeometry(Math.hypot(0.75, 0.8), 0.05, 0.03), stal); pl.position.set(W / 2 + 0.36, 0.38, sz * 0.36); pl.rotation.z = -Math.atan2(0.8, 0.75); g.add(pl); }
+  g.traverse((o) => { o.castShadow = false; o.receiveShadow = true; });
+  return g;
 }

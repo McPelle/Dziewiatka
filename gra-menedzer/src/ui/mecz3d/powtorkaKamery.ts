@@ -1,11 +1,13 @@
 // Powtórka gola z 3–4 ujęć (PLAN_MECZ3D, etap D pkt 25–26) dla MeczGrany3D — czysty moduł (bez three.js), odtwarza bufor
 // stanów (powtorka.ts), niczego nie krokuje: wynik i losowania meczu bez zmian. Reżyser ujęcia TV (rdzen/rezyser.ts) nietknięty.
 //
+// 2.1.26 (wzór gracza, scena 26.12): plan to zaStrzelcem → zaBramka → pilkaWSiatce (na wprost bramkarza) — opis w planPowtorki;
+// niżej opis z 2.1.24 (ujęcia 1–2 zostają w typie, poza planem).
 // Ujęcia (pkt 25), jak u realizatora transmisji — każde odtwarza akcję od nowa, z cięciem między nimi:
 //   1. „wysokoZBoku”   — wysoko z boku (~24 m, od strony kamery TV, na wysokości pola karnego), cała akcja, ~0,9×;
 //   2. „szerokoStadion” — szeroko ze stadionem: z przeciwnej strony boiska, nisko, za akcją, szeroki obiektyw — trybuna za
 //      bramką i dach w kadrze; końcówka akcji (~0,9 s przed strzałem), ~0,75×;
-//   3. „zaBramka”       — zza bramki przy słupku, siatka w kadrze (Gra B N1 @1:06, N8 @0:48; wzorzec postaci W8): strzał i lot;
+//   3. „zaBramka”       — zza bramki przy słupku z poziomu murawy, siatka w kadrze (Gra B N1 @1:06, N8 @0:48; W8; wzór 26.12): strzał i lot;
 //   4. „pilkaWSiatce”   — zbliżenie na piłkę w siatce: nisko przed bramką, z boku, worek siatki za piłką.
 // Krótka akcja (strzał < 1,6 s od początku nagrania) — bez ujęcia 2 (trzy ujęcia). Całość ~13 s + 2 × 0,7 s planszy.
 // Zwolnienie w kluczowej chwili: tempo każdego ujęcia spada płynnie (krzywa Gaussa, σ ≈ 0,35 s nagrania) do „wolno” wokół
@@ -13,8 +15,8 @@
 // Przejście (pkt 26): plansza z logo gry przelatuje przez ekran na wejściu i wyjściu; scena przełącza się, gdy plansza
 // zakrywa kadr. Pominięcie (dotknięcie): od razu plansza wyjścia (z miejsca, w którym jest).
 
-export type UjecieGola = "wysokoZBoku" | "szerokoStadion" | "zaBramka" | "pilkaWSiatce";
-export const NAZWY_UJEC: Record<UjecieGola, string> = { wysokoZBoku: "Z GÓRY", szerokoStadion: "SZEROKO", zaBramka: "ZZA BRAMKI", pilkaWSiatce: "W SIATCE" };
+export type UjecieGola = "zaStrzelcem" | "wysokoZBoku" | "szerokoStadion" | "zaBramka" | "pilkaWSiatce";
+export const NAZWY_UJEC: Record<UjecieGola, string> = { zaStrzelcem: "ZZA STRZELCA", wysokoZBoku: "Z GÓRY", szerokoStadion: "SZEROKO", zaBramka: "ZZA BRAMKI", pilkaWSiatce: "NA BRAMKARZA" };
 
 /** odcinek nagrania jednego ujęcia: numery klatek bufora [od, do], tempo bazowe, tempo w kluczowej chwili i jej klatka */
 export interface OdcinekUjecia { uj: UjecieGola; od: number; do: number; tempo: number; wolno: number; klucz: number }
@@ -26,10 +28,12 @@ export function planPowtorki(k: { pierwszy: number; ostatni: number; strzal: num
   const gol = Math.max(k.pierwszy + 1, Math.min(k.ostatni, k.gol)), strzal = Math.max(k.pierwszy, Math.min(gol - 1, k.strzal));
   const w = (od: number, d: number) => [Math.max(k.pierwszy, od), Math.min(k.ostatni, d)] as const;
   const plan: OdcinekUjecia[] = [];
-  const [a1, b1] = w(strzal - s(2.2), gol + s(0.25)); plan.push({ uj: "wysokoZBoku", od: a1, do: b1, tempo: 0.9, wolno: 0.5, klucz: strzal });
-  if (strzal - k.pierwszy >= s(1.6)) { const [a, b] = w(strzal - s(0.9), gol + s(0.15)); plan.push({ uj: "szerokoStadion", od: a, do: b, tempo: 0.75, wolno: 0.4, klucz: strzal }); }
-  { const [a, b] = w(strzal - s(0.5), gol + s(0.5)); plan.push({ uj: "zaBramka", od: a, do: b, tempo: 0.6, wolno: 0.3, klucz: gol }); }
-  { const [a, b] = w(gol - s(0.55), gol + s(0.9)); plan.push({ uj: "pilkaWSiatce", od: a, do: b, tempo: 0.5, wolno: 0.3, klucz: Math.min(b, gol + s(0.1)) }); }
+  // 2.1.26 (wzór gracza, scena 26.12): akcję widać na żywo z kamery TV, więc powtórka zaczyna od ujęć bliskich:
+  // 1. nisko zza strzelca, zwolnienie przy kontakcie z piłką; 2. zza siatki (siatka na pierwszym planie i jej ruch);
+  // 3. na wprost bramkarza, tłum za bramką w tle. Teleobiektyw, kamera idzie za piłką z opóźnieniem. Z góry / szeroko — w typie, poza planem.
+  { const [a, b] = w(strzal - s(0.8), gol + s(0.2)); plan.push({ uj: "zaStrzelcem", od: a, do: b, tempo: 0.85, wolno: 0.25, klucz: strzal }); }
+  { const [a, b] = w(strzal - s(0.4), gol + s(0.7)); plan.push({ uj: "zaBramka", od: a, do: b, tempo: 0.6, wolno: 0.3, klucz: gol }); }
+  { const [a, b] = w(gol - s(0.6), gol + s(0.8)); plan.push({ uj: "pilkaWSiatce", od: a, do: b, tempo: 0.6, wolno: 0.35, klucz: Math.min(b, gol) }); }
   return plan.filter((o) => o.do - o.od >= s(0.4));
 }
 
@@ -105,22 +109,29 @@ export function kameraUjecia(uj: UjecieGola, k: KontekstKamery, st: StanKamery, 
   const bok = k.bok || 1, zs = (Math.sign(k.zGolu) || 1);
   let celD: [number, number, number], pozD: [number, number, number], fov: number, szyb: number, szybP: number;
   switch (uj) {
+    case "zaStrzelcem": { // nisko za strzelcem: kamera ustawiona przy cięciu za piłką na linii do bramki (piłka u nogi strzelca na
+      // początku odcinka), potem stoi; teleobiektyw idzie za piłką z opóźnieniem — lot ku bramce w głąb kadru
+      const dx = xB - p[0], dz = -p[2], d = Math.hypot(dx, dz) || 1;
+      celD = [lerp(p[0], xB, 0.3), ogr(p[1], 0.6, 2.6), lerp(p[2], 0, 0.3)]; // piłka z bramką w kadrze
+      pozD = ciecie || !st.ok ? [p[0] - (dx / d) * 9 * sk, 1.15, p[2] - (dz / d) * 9 * sk] : [st.poz[0], st.poz[1], st.poz[2]];
+      fov = 22; szyb = 2.6; szybP = 0.05; break; }
     case "wysokoZBoku": { // wysoka kamera po stronie TV, na wysokości pola karnego — patrzy po skosie na akcję i bramkę
       celD = [lerp(p[0], xB - sx * 8 * sk, 0.25), Math.max(0.6, p[1] * 0.5), p[2] * 0.85];
       pozD = [lerp(celD[0], xB - sx * 24 * sk, 0.55), 24 * sk + 4, bok * (pol + 20 * sk)]; fov = 26; szyb = 3; szybP = 1.2; break; }
     case "szerokoStadion": { // przeciwna strona, nisko, szeroki obiektyw — trybuna za bramką i dach w kadrze
       celD = [lerp(p[0], xB, 0.25), Math.max(2.2, p[1] * 0.7), lerp(p[2], 0, 0.3)]; // lob: kadr podnosi się za piłką
       pozD = [ogr(p[0] - sx * 16 * sk, -Math.abs(xB), Math.abs(xB)), 8 * sk + 1.5, -bok * (pol + 6 * sk)]; fov = 44; szyb = 2.4; szybP = 0.6; break; } // za akcją, patrzy ku bramce
-    case "zaBramka": { // za bramką przy słupku, nad siatką — siatka w kadrze na pierwszym planie (N1 @1:06, N8 @0:48, W8)
-      const zSl = zs * (k.bramka.szer / 2 + 1.1);
-      celD = [lerp(p[0], xB, 0.15), ogr(p[1], 0.6, 2.4), lerp(p[2], 0, 0.15)];
-      pozD = [xB + sx * (k.bramka.glebokosc + 4.2 * sk), k.bramka.wys + 1.3, zSl]; fov = 42; szyb = 5; szybP = 0; break; }
-    default: { // zbliżenie na piłkę w siatce: nisko przed bramką, z boku — worek siatki za piłką. Kadr trzyma miejsce gola w siatce;
-      // za piłką idzie tylko, gdy jest w bramce (rdzeń nie zna siatki — po golu piłka bywa już poza nią, worek liczy tkanina)
-      const zc = ogr(k.zGolu, -k.bramka.szer / 2 + 0.5, k.bramka.szer / 2 - 0.5), wSiatce = Math.abs(p[0]) > Math.abs(xB) - 1.5 && Math.abs(p[0]) < Math.abs(xB) + k.bramka.glebokosc + 0.3 && Math.abs(p[2]) < k.bramka.szer / 2 + 1.5;
-      const pkt: [number, number, number] = [xB + sx * 0.9, 0.8, zc];
-      celD = wSiatce ? [lerp(pkt[0], p[0], 0.6), ogr(p[1], 0.3, k.bramka.wys - 0.2), lerp(zc, p[2], 0.6)] : pkt;
-      pozD = [xB - sx * 4.6 * sk, 1.05, zc - zs * 3.2 * sk]; fov = 30; szyb = 6; szybP = 0; break; }
+    case "zaBramka": { // za bramką przy słupku, z poziomu murawy — siatka na pierwszym planie, bramkarz w locie (N1 @1:06, N8 @0:48, W8;
+      // wzór gracza 26.12: Lech nocą, powtórka nisko zza siatki przy słupku). Kamera między tyłem siatki a bandami za bramką
+      // (bandy 4,5 m za linią — ODSTEP_BAND.konce), 0,55 m nad murawą, tuż do środka od słupka: patrzy przez tył siatki na strzał
+      const zSl = zs * (k.bramka.szer / 2 - 0.35);
+      celD = [lerp(p[0], xB, 0.15), ogr(p[1], 0.7, 2.2), lerp(p[2], 0, 0.15)];
+      pozD = [xB + sx * Math.min(k.bramka.glebokosc + 1.4, 4.1), 0.55, zSl]; fov = 48; szyb = 5; szybP = 0; break; }
+    default: { // „pilkaWSiatce” 2.1.26: na wprost bramkarza — kamera przed bramką (ok. 13 m, nisko), teleobiektyw na bramkarza i
+      // bramkę, tłum za bramką w tle; kadr idzie za piłką z opóźnieniem, trzyma się bramki (nie ucieka za piłką w pole)
+      const zc = ogr(k.zGolu, -k.bramka.szer / 2 + 0.5, k.bramka.szer / 2 - 0.5);
+      celD = [lerp(xB, p[0], 0.15), ogr(p[1], 1.0, k.bramka.wys - 0.6), lerp(zc * 0.5, p[2], 0.15)]; // bramka w kadrze, piłka wpada w jej światło
+      pozD = [xB - sx * 13 * sk, 1.3, zc * 0.25]; fov = 20; szyb = 3; szybP = 0; break; }
   }
   if (ciecie || !st.ok) { st.cel = [...celD]; st.poz = [...pozD]; st.ok = true; }
   else { const a = 1 - Math.exp(-dt * szyb), b = szybP > 0 ? 1 - Math.exp(-dt * szybP) : 1;

@@ -230,10 +230,10 @@ function sekcjaD() {
     // hak finansów (S6): klub bez kasy nie podpisuje droższej umowy — następca na minimum licencyjnym
     const c = JSON.parse(JSON.stringify(a)) as StanGry;
     const k = Object.values(c.kluby).find((x) => x.poziom === 1 && x.id !== c.mojKlub && x.sztab?.asystent)!;
-    k.kasa = 0; const p = dopasujDoBudzetuAI(c, k, "kondycja", { ...k.sztab!.asystent!, rola: "kondycja", poziom: 5, pensja: pensjaSztabu(5, 1) });
+    k.kasa = -1; const p = dopasujDoBudzetuAI(c, k, "kondycja", { ...k.sztab!.asystent!, rola: "kondycja", poziom: 5, pensja: pensjaSztabu(5, 1) });
     k.kasa = 1e12; const q = dopasujDoBudzetuAI(c, k, "kondycja", { ...k.sztab!.asystent!, rola: "kondycja", poziom: 5, pensja: pensjaSztabu(5, 1) });
-    const r = dopasujDoBudzetuAI(c, { ...k, kasa: 0 }, "asystent", { ...k.sztab!.asystent!, poziom: 5, pensja: pensjaSztabu(5, 1) });
-    ok(p.poziom === 1 && q.poziom === 5 && r.poziom === 4, `limit budżetu sztabu AI: bez kasy kandydat 5★ → ${p.poziom}★ (rola bez wymogu) / ${r.poziom}★ (asystent, minimum UEFA A), z kasą zostaje ${q.poziom}★`);
+    const r = dopasujDoBudzetuAI(c, { ...k, kasa: -1 }, "asystent", { ...k.sztab!.asystent!, poziom: 5, pensja: pensjaSztabu(5, 1) });
+    ok(p.poziom === 1 && q.poziom === 5 && r.poziom === 4, `limit budżetu sztabu AI: przy ujemnej kasie kandydat 5★ → ${p.poziom}★ (rola bez wymogu) / ${r.poziom}★ (asystent, minimum UEFA A), z kasą zostaje ${q.poziom}★`);
   }
   const ka = cisza(() => rozwojSztabuKlubow(a)), kb = cisza(() => rozwojSztabuKlubow(b));
   const sztaby = (s: StanGry) => JSON.stringify(Object.values(s.kluby).map((k) => k.sztab ?? null));

@@ -50,3 +50,14 @@ Strzelcy w relacjach z Pucharu Polski są tacy sami bez względu na to, czy gra 
 Podgląd stadionu w „Mój klub” pojawia się bez długiego zacięcia ekranu.
 Kluby komputera zwalniają i dobierają zawodników tak samo bez względu na to, czy grę zapisywano i wczytywano.
 Profil zawodnika pokazuje zakończony sezon w juniorach od razu po końcu sezonu, a nie dopiero po pierwszym meczu nowego.
+Mecz 3D po „GRAJ” rusza płynniej: obraz rozgrzewa się wcześniej w tym samym wariancie, w jakim potem jest rysowany.
+Mecz zawodnika w drugim zespole klubu widać w kalendarzu jako osobny mecz, a karta zawodnika liczy go do sezonu z dopiskiem; liczby meczów, goli i asyst są te same w każdym oknie kariery zawodnika.
+Po „Dalej” gra liczy dzień w częściach, więc ekran nie zamiera na słabszym telefonie; wynik dnia jest ten sam, a zapis zawsze obejmuje cały dzień.
+Gra schowana w tło w trakcie liczenia dnia zapisuje cały dzień, a wczytanie innego zapisu w tej chwili nie miesza dwóch karier.
+Mecz 3D: scena meczu buduje się przed obrazami strojów i postaci, których akurat nie widać, więc nie czeka na nie w kolejce.
+Długie przeglądanie klubów i zawodników z grafiką 3D zużywa mniej pamięci (iPhone nie zamyka karty) — portrety wyglądają tak samo.
+Mecz zapisany przed „GRAJ” po wczytaniu gra się tak samo jak bez przerwy — ten sam wynik i te same zdarzenia, w karierze menedżera i zawodnika.
+W statystykach zawodnika „Na 90 minut” pokazuje teraz też xG, strzały, kluczowe podania, podania, przechwyty i wygrane pojedynki (od 90 rozegranych minut) — także w skautingu i porównaniu zawodników.
+Hala i plaża: składy drużyn w lidze są stałe przez sezon i zapisują się z grą — po wczytaniu zapisu protokół meczu pokazuje te same składy co w grze bez przerwy.
+Ten sam mecz gra się tak samo w każdej karierze (menedżer, zawodnik, własny klub, hala/plaża) — przy tych samych składach i warunkach ten sam przebieg i wynik; mecz dnia zawodnika rozegrany bez ekranu meczu ma to samo ziarno co na ekranie.
+Mecz pucharowy, który wypada jeszcze w okresie przygotowawczym, nie rozgrywa się już po cichu przy „Do meczu” i przewijaniu — gra zatrzymuje się w tym dniu, a zawodnik może go zagrać na żywo.

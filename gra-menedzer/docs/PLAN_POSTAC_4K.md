@@ -182,5 +182,118 @@ Nowe zastępuje stare dopiero wtedy, gdy ma wszystko, co stare.
 | 8 | E6 (dłonie z palcami, sędziowie i sztab na nowej postaci, tłum) i E7 (domknięcie, profil słaby, wszystkie W obok siebie) | 2.2.0–2.6.0 |
 | 9 | z listy 150: P55 uraz wynikający ze zdarzenia meczu, P65 wykres testów, P63 podróże UEFA (zmęczenie) | 2.2.0 |
 
+Włosy (poz. 3), decyzja koordynatora z 24.12: linia włosów i boki to **maska z zanikaniem wypalona w Blenderze** z gęstych
+pojedynczych włosków przy skórze (`scripts/postac4k/liniaWlosow/` → `zasoby/liniaWlosowDane.ts`, shader skóry 4K w GLSL i TSL),
+a nie dalsze strojenie kart. Fryzury z maską (jedna tekstura RGBA, kanał na fryzurę): undercut, krótkie, krótkie boki oraz maszynka
+(też ogolona — słabiej — i fryzury tylko malowane). Kolejne fryzury i brwi idą tą samą drogą: wpis w `STYLE` w `wypiek.py`, kanał
+w `pakuj.py` (KANALY) i w `KANAL` w `postac4k/liniaWlosow4k.ts` (przy piątej fryzurze — druga tekstura albo atlas 2×).
+
 Arkusze porównawcze po każdej turze: scripts/regresja/zrzuty_sesja5/ (te same osoby, przodem / 3/4 / profil, światło stadionowe
 w dzień i w nocy). Koordynator porównuje je z klatkami N1–N14 u siebie; klatek nie ma w repo, bo to obrazy z cudzej gry.
+
+## 10. Jeden zawodnik do końca (decyzja gracza 25.12, wersja 2.2.0)
+
+Gracz o obecnej grafice: „w ogóle nie przypomina” jego nagrań. Dlatego wygląd idzie przed dodatkami. Najpierw **jeden**
+zawodnik z pola w stroju Lecha, w profilu 4K i słabym, dopracowany do końca. Dopiero potem reszta osób (bramkarz, sędziowie,
+sztab, eskorta). Kolejność według tego, co najbardziej razi. Każdy krok kończy arkusz **poprzednio | teraz** w tych samych
+kadrach (twarz z bliska, pół postaci, cała postać w biegu, dłoń). Klatki z nagrań gracza nie trafiają do repo, porównuje je koordynator.
+Koszty oznaczone „szac.” to szacunki; pomiar idzie w arkuszu danego kroku.
+
+### 10.0 Gotowe, a niepodłączone (najpierw podłączamy)
+| co | gdzie | stan |
+|---|---|---|
+| oczy 4K (tęczówka, źrenica, błysk), skóra 4K, `korektaBryly4k` (owal głowy) | lokalna gałąź agenta A (c6d72655c, 883308fc3, 24996ca95) | odrzucone 24.12: różnica za mała; wraca jako punkt wyjścia do 10.2 i 10.7 |
+| włosy, tura 1 (B2) | lokalnie 681e82df6, cofnięte b1996bea1 | odrzucone (brwi jak naklejka, pasma na skroni); zostaje tylko jako materiał |
+| maski linii włosów (undercut, krótkie, krótkie boki, maszynka) | w grze (d2b420ae2, E2) | gotowe; kolejne fryzury przez `STYLE` w `wypiek.py` |
+| skóra: albedo 0,56, AO wnęk, pory 0,45; czapka i opaska na mapie czaszki | w grze (F, eea536efc) | gotowe |
+| poziom szczegółu postaci otoczenia wg ekranu | agent B (c7448dfdf) | do scalenia w 2.1.26 |
+| kości palców: 15 na dłoń (index/middle/ring/pinky/thumb_01–03) | szkielet modelu | są w GLB, a 285 klipów trzyma je w jednej stałej pozie (2 klatki, ok. 32°) |
+
+### 10.1 Sylwetka, dłonie, postawa (G39)
+- **Dłoń** (G39 (1), agent B, 2.1.26): nakładka po mikserze tylko przy domyślnej pozie palców. Zgięcie stopniowane od
+  wskazującego do małego, wartości z DNA. Kciuk przy dłoni, w sprincie dłoń półzamknięta. Klipy celowe (radość, chwyty,
+  sygnały) bez zmian. Koszt: 30 kości × kwaternion na postać w klatce (szac. < 0,05 ms na 25 postaci, słaby profil co 2.–3. klatkę jak mikser).
+- **Ławka** (G39 (3)): dłonie na udach, splecione albo ręce skrzyżowane, wariant z DNA osoby.
+- **Postawy stania** (G39 (2), po resecie): 4–5 postaw dobieranych z DNA i sytuacji (czeka, gotowy, zmęczony), asymetrycznie,
+  jak na nagraniu gracza (trening w kole):
+  - ręce na biodrach;
+  - ręce luźno, dłonie przed udami, łokcie lekko ugięte;
+  - gotowość: kolana ugięte, ręce z boku;
+  - ciężar na jednej nodze, tułów pochylony.
+  Najpierw istniejące: klip `stoi`, `r.rece` (zaPlecami, biodra, luzno), `r.pochylenie`. Brakujące jako klucze z Blendera (nasze).
+  Koszt 0 trójkątów, szac. 2–4 klipy po ok. 20 KB.
+- **Sylwetka**: barki i szyja (szyja „prawie jak głowa”, G50), talia i biodra z DNA. Shape keys MPFB, które już są w generatorze, a nie nowe siatki.
+- Czas: G39 (1)+(3) dziś; (2) i sylwetka szac. 1 dzień.
+
+### 10.2 Twarz (G50, zgłoszenie gracza „twarda, źle wygląda”; Dampc w oknie 360°, 2.1.25)
+| wada | przyczyna (ustalona albo do potwierdzenia) | co robimy |
+|---|---|---|
+| skóra jak plastik, płaskie światło, rozmyte oczy, włosy jak naklejka | **prawdopodobny prosty błąd**: okno 360° używa automatycznego poziomu twarzy z meczu (`twarzZywa.sprawdzLod`, progi 36/90 px). Przy całej postaci w kadrze (fov 26) głowa zajmuje ok. 11% płótna, więc na telefonie zostaje poziom 1 lub 0: bez mikrostruktury skóry i bez gęstych kart | sceny bliskie (360°, karta, zdjęcie, kreator) wymuszają poziom 2 (`wymusLod(2)`); może wejść przed 2.2.0 |
+| głowa jak klocek: płaski czubek, równoległe boki, kwadratowa żuchwa | cele MakeHuman głowy i żuchwy, siatka L0 twarzy za rzadka w obrysie | podłączenie `korektaBryly4k` (10.0), gęstszy obrys L0 (szac. +3–5 tys. trójkątów tylko w L0) |
+| szyja prawie tak szeroka jak głowa | proporcje szyi z DNA plus kołnierz | shape key szyi, sprawdzone w kołnierzu i golfie |
+| oczy bez wyrazu: brak źrenicy, błysku, ciemne plamy wokół | AO wnęk (F) za mocne w oczodole przy płaskim świetle; oczy 4K z gałęzi A niepodłączone | ściszyć AO oczodołu, podłączyć oczy 4K (tęczówka 1024 na oko, szac. 4 MB GPU w 4K) |
+| brwi cienkie, przerwane | malowany pas, jasne kreski | brwi przez wypiek z Blendera, tą samą drogą co linia włosów (kanał w masce) |
+| usta blade, wąska kreska, mina zacięta | mimika spoczynkowa zero, kolor warg z palety | rozluźniona mina spoczynkowa z DNA (lekko rozchylone usta, asymetria), kolor warg z karnacji |
+| golf termo: z przodu szczelina ze skórą | geometria golfu (`termoGolf`, bielizna3d) odstaje od szyi z przodu | **prosty błąd**, może wejść wcześniej |
+Zasada: unikalność każdej osoby (DNA) i podobieństwo prawdziwych zawodników (parametry z liczb) muszą zostać.
+
+**Wynik G50 cz. 1 (agent A, 25.12)**: na pełnym oknie 360° twarz była już na najwyższym poziomie szczegółu. Wymuszenie poziomu 2
+zabezpiecza tylko mniejsze podglądy i kartę, a golf ma teraz zakrytą szczelinę. „Twarda twarz” to więc **wygląd samego modelu**,
+nie poziom szczegółów. Zakres na start po resecie limitu, w tej kolejności. Przy każdym punkcie arkusz poprzednio | teraz, a obok
+kadr z filmu gracza (tylko lokalnie u koordynatora):
+1. **Kształt głowy**: zaokrąglony czubek, skronie zwężające się ku górze, żuchwa zwężona ku brodzie, policzki i skronie z miękkim
+   przejściem, szyja węższa od głowy. Środki: `korektaBryly4k` z gałęzi A (24996ca95), shape key szyi, gęstszy obrys L0.
+2. **Żywe oczy z powiekami**: źrenica i tęczówka z kontrastem, błysk (odbicie światła sceny), wilgotny menisk przy dolnej powiece,
+   górna powieka rzucająca cień na gałkę, szpara powiek z DNA. Ściszone AO oczodołu (dziś daje ciemne plamy). Oczy 4K z gałęzi A.
+3. **Brwi**: włoski z wypieku Blendera, tą samą drogą co linia włosów (kanał w masce), gęstość i łuk z DNA, bez przerw i jasnych kresek.
+4. **Usta**: kolor warg z karnacji (nie blady), pełniejsza dolna warga, rozluźniona mina spoczynkowa (lekko rozchylone, mała asymetria z DNA).
+5. **Włosy przy skórze**: odrost i miękka linia dla fryzur bez maski (zaczes, przedziałek, grzywka) oraz karty z miękką alfą.
+6. **Materiał skóry**: przybliżony SSS w L0, ciepło (czerwień pod skórą), pory i mikrocienie bez plastikowego bliku, światło z S4.
+
+### 10.3 Skóra i oczy
+Punkt wyjścia: skóra F (albedo, AO, pory) i oczy z gałęzi A. Do zrobienia: przybliżony SSS (profil czerwieni) w L0, mapa
+potu zależna od minuty, połysk ciemnej skóry bez plastikowego bliku. Koszt w 4K szac. 0,3 ms (L0, 1–2 postaci w zbliżeniu);
+w profilu słabym bez zmian (wrap lighting).
+
+### 10.4 Włosy
+Maski linii włosów są gotowe dla 4 fryzur. Dalej:
+- odrost i miękka linia dla fryzur bez maski (zaczes, przedziałek, grzywka) — druga tekstura albo atlas 2×, ok. +2,7 MB GPU;
+- karty z miękką alfą i rozrzutem nasad;
+- dredy jako pasma okrągłe, a nie wstążki.
+Brwi idą tą samą drogą co linia włosów.
+
+### 10.5 Strój i sprzęt (G43)
+Wzory są nasze, bez znaków producentów.
+| element | dziś | cel |
+|---|---|---|
+| krój koszulki | sztywna, równo przylega | luźna w pasie, przylega na barkach (shape key tkaniny + kości pomocnicze tułowia) |
+| fałdy | brak | przy skręcie tułowia i w biegu: normalna fałd sterowana kątem skrętu i fazą kroku (szac. 0,1 ms) |
+| z bliska | dzianina PBR, splot 4K w czapce | splot i szwy na koszulce (`dzianina4k` dla stroju), szwy boczne i ramion |
+| nadruk nazwiska i numeru | płaszczyzna nad tkaniną | nadruk w atlasie koszulki, układa się z fałdą (ta sama normalna) |
+| spodenki | ruszają się z udem | osobna kość albo przesunięcie wierzchołków od fazy kroku |
+| getry | nawyki i warianty działają (G47 naprawiany w 2.1.26) | marszczenie przy kostce, ochraniacz widoczny pod dzianiną |
+| korki | wzór i znak marki z umowy | podeszwa z kołkami, sznurówki, połysk i brud zależny od murawy i pogody |
+Szczegółowe opisy z 40 nagrań gracza koordynator przekaże po resecie limitu.
+
+### 10.6 Światło na postaci (z S4) i 10.7 płynność ruchu
+- **Światło** należy do S4 (ekspozycja zbliżeń, ACES, bloom). Od nas: materiały bez przepaleń (p95 skóry jest już mierzone, F) i AO kontaktowe.
+- **Ruch**: inercjalizacja przejść jest. Dalej IK stóp z blokadą kontaktu i drugorzędna dynamika ramion i głowy.
+
+### 10.8 Darmowe źródła (CC0 / CC-BY, bez logowania)
+| co | źródło | licencja | uwaga |
+|---|---|---|---|
+| siatka, shape keys, brwi, rzęsy | MakeHuman / MPFB (static.makehumancommunity.org) | CC0 | paczka brwi leży na files.makehumancommunity.org, którego nie ma na liście dozwolonych hostów |
+| tkanina (dzianina, siatka poliestru), skóra (pory jako szum) | ambientCG, Poly Haven | CC0 | hosty spoza listy; do decyzji: dodać hosty albo generować proceduralnie (dziś: proceduralnie) |
+| ruch (chód, bieg, stanie, siedzenie) | CMU Graphics Lab Motion Capture | swobodne użycie, także komercyjne | przed importem sprawdzić aktualny tekst warunków; host spoza listy |
+| narzędzie | Blender 4.5 LTS (download.blender.org) | GPL (tylko narzędzie, wyniki wolne) | już używany |
+Każdy asset dostaje wpis w `LICENCJE/MAPA.md` przed commitem.
+
+### 10.9 Kolejność i czas (szac.)
+| krok | zakres | czas | koszt 4K | koszt słaby |
+|---|---|---|---|---|
+| 1 | dłonie, ławka, postawy, sylwetka (10.1) + proste błędy G50 (poziom twarzy w 360°, golf) | 1–1,5 dnia | 0 trójkątów, < 0,1 ms | 0 |
+| 2 | twarz i oczy (10.2, 10.3) | 2 dni | +3–5 tys. trójkątów L0, +4–8 MB GPU, +0,3 ms | bez zmian |
+| 3 | włosy (10.4) | 1–2 dni | +2,7 MB GPU | bez zmian |
+| 4 | strój z fałdami i sprzęt (10.5) | 2–3 dni | +0,1–0,2 ms, atlas stroju bez zmian rozmiaru | normalna 512 |
+| 5 | światło (S4) i płynność | wg S4 | — | — |
+Po kroku 5 to samo dla bramkarza, sędziów, sztabu i eskorty.

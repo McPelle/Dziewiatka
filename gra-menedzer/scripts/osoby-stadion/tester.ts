@@ -99,7 +99,7 @@ async function main() {
       }
       if (rola === "policjant") { e(u.napis === MUNDUR_POLICJI.napis && u.koszulka === MUNDUR_POLICJI.kolor && u.spodnie === MUNDUR_POLICJI.spodnie && (u.czapka === "kask" || u.czapka === "czapkaPolicyjna"), "mundur policji niekompletny / zły kolor"); }
       if (rola === "ratownik") e(u.napis === "RATOWNIK" && chroma(u.koszulka) > 0.4, "ratownik bez czerwonej kurtki z napisem");
-      if (rola === "fotoreporter") e(grupa === "amatorska" || grupa === "junior" ? !u.napis && u.akcesoria.includes("telefon") : (u.napis === (grupa === "uefa" || grupa === "kadra" ? "PHOTO" : "MEDIA") && u.akcesoria.includes("aparat")), "fotoreporter: kamizelka/akredytacja niezgodna z rozgrywkami");
+      if (rola === "fotoreporter") e(grupa === "amatorska" || grupa === "junior" ? !u.napis && u.akcesoria.includes("telefon") : (u.napis === (grupa === "uefa" || grupa === "kadra" ? "PHOTO" : "FOTO") && u.akcesoria.includes("aparat")), "fotoreporter: kamizelka/akredytacja niezgodna z rozgrywkami");
       if (rola === "robotnik") e(u.czapka === "kaskBudowlany" && u.warstwy.includes("kamizelka"), "robotnik bez kasku / kamizelki");
       if (rola === "greenkeeper") e(!!u.czapka && u.warstwy.includes("kamizelka"), "greenkeeper bez czapki / kamizelki");
       if (rola === "pirotechnik") e(u.czapka === "kominiarka" && jasnoscHex(u.koszulka) < 0.1, "pirotechnik bez kominiarki / czarnego ubioru");
@@ -110,7 +110,7 @@ async function main() {
       combos.add(`${u.koszulka}|${u.spodnie}|${u.buty}|${u.dodatek}`);
     }
     ok(!blad, blad);
-    const minRoz = ["steward", "ochrona", "porzadkowy", "policjant", "ratownik", "robotnik", "greenkeeper", "pirotechnik"].includes(rola) ? 1 : ["podajacy", "kibic", "gniazdowy"].includes(rola) ? 2 : 5;
+    const minRoz = ["steward", "ochrona", "porzadkowy", "policjant", "ratownik", "robotnik", "greenkeeper", "pirotechnik"].includes(rola) ? 1 : ["podajacy", "eskorta", "kibic", "gniazdowy"].includes(rola) ? 2 : 5; // eskorta: jednolity komplet akademii gospodarzy (jak podający) — różnią się buty i dzieci
     ok(combos.size >= minRoz, `${rola} / ${grupa} / ${pg.nazwa}: ${combos.size} różnych ubiorów na ${ID} osób (klony; oczekiwane ≥ ${minRoz})`);
   }
   console.log(`   ${ROLE_OSOB.length} ról × ${GRUPY_ROZGRYWEK.length} grup rozgrywek × ${POGODA.length} warunków × ${ID} osób = ${kombinacji} ubiorów`);
@@ -201,7 +201,8 @@ async function main() {
       const c = o.userData?.czesc as string | undefined; if (c && o.visible) czesci.add(c);
       const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
       const g = (o as THREE.Mesh).geometry as THREE.PlaneGeometry | undefined;
-      if (g?.type === "PlaneGeometry" && Math.abs((g.parameters?.width ?? 0) - 0.36) < 1e-3 && m?.map) napis = true;
+      // sesja 7 (26.12): szerokość napisu na plecach dopasowana do pleców (≤ 0,36 m) — rozpoznanie po nazwie siatki, nie po stałej szerokości
+      if (g?.type === "PlaneGeometry" && (o.name === "napisRoliPlecy" || Math.abs((g.parameters?.width ?? 0) - 0.36) < 1e-3) && m?.map) napis = true;
       if (m?.map && (m.map as THREE.Texture).isTexture && (m.map as THREE.CanvasTexture).isCanvasTexture && m.map.colorSpace !== THREE.SRGBColorSpace) zlyKolor.push(o.name || c || "?");
     });
     const brak = ["Buty", "Skora", "Dlonie", "Koszulka"].filter((c) => !czesci.has(c));
@@ -240,7 +241,85 @@ async function main() {
   { const Z = await import("../../src/ui/three/zawodnik3d"); const z = await cisza(() => Z.stworzPostac({ koszulka: "#c8102e", dodatek: "#ffffff", spodenki: "#ffffff", getry: "#c8102e", nr: 9, nazwisko: "TEST", seed: 3, model: true, rola: "zawodnik" } as Parameters<typeof Z.stworzPostac>[0]));
     ok(!!z.rig && !z.g.getObjectByName("napisRoliPrzod") && !z.g.getObjectByName("napisRoliPlecy"), "zawodnik: koszulka meczowa bez napisu roli (z przodu i z tyłu) — wygląd koszulek zawodników bez zmian"); }
   console.log(`   ${postaci} postaci 3D`);
+  await wzorLawki();
+  await nogiBoso();
   koniec();
+}
+/** H. 2.1.26 [postac] (plaża — zgłoszenie S3/koordynatora: szaro-białe łydki i stopy u jasnej skóry): boso łydka i stopa mają TEN SAM
+ *  materiał i kolor co przedramię — jasna, średnia i ciemna karnacja, zawodnik i sędzia (G56), LOD 0, 1 i 2. Bez przeglądarki:
+ *  LOD 0 — siatka „Stopy” widoczna, w materiale skóry przedramienia, bez butów i getrów; LOD 1/2 — siatka stroju bez trójkątów getrów,
+ *  skarpet i butów (6–8), skóra nóg (część 0, y < 0,6) w tym samym kolorze wierzchołka co przedramię (część 1 lub 2). */
+async function nogiBoso() {
+  console.log("\nH. Plaża boso: łydka i stopa jak przedramię (karnacje × zawodnik/sędzia × LOD 0/1/2)");
+  const Z = await import("../../src/ui/three/zawodnik3d");
+  const { odcienSkory } = await import("../../src/ui/three/pilkarzModel");
+  let n = 0;
+  for (const skora of ["#f1c9a5", "#b07a52", "#4e3220"]) for (const rola of ["zawodnik", "sedzia"] as const) {
+    const tag = `boso ${rola} ${skora}`;
+    const p = await cisza(() => Z.stworzPostac({ koszulka: "#ffd200", dodatek: "#ffffff", spodenki: "#ffffff", getry: "#ffd200", nr: 9, seed: 7, model: true, rola, boso: true, skora } as Parameters<typeof Z.stworzPostac>[0]));
+    let stopy: THREE.Mesh | undefined, przedr: THREE.Material | undefined, widoczneButy = 0;
+    p.g.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || m.userData?.lod) return; const cz = m.userData?.czesc as string | undefined;
+      if (cz === "Stopy") stopy = m; if (/^(Buty|Getry|Skarpety|KolnierzButa|Sznurowki|Korki)$/.test(cz ?? "") && m.visible) widoczneButy++;
+      if (cz === "Skora") przedr ??= m.material as THREE.Material; });
+    ok(!!stopy && stopy.visible, `${tag}: LOD 0 — brak widocznych bosych stóp`);
+    ok(widoczneButy === 0, `${tag}: LOD 0 — widoczne buty/getry (${widoczneButy})`);
+    // LOD 0: stopa = ten sam materiał co skóra ciała i nóg (skoraJednolita.ujednolicSkore); dłonie mają osobny materiał z mnożnikiem
+    // wyrównanym do średniej skóry nóg — jedna skóra, więc wystarczy, że stopa nie ma własnego materiału
+    ok(!!stopy && !!przedr && stopy.material === przedr, `${tag}: LOD 0 — stopa w innym materiale niż skóra nóg (szew tonu przy kostce)`);
+    p.g.traverse((o) => { const m = o as THREE.Mesh; const lod = m.userData?.lod; if (!m.isMesh || !lod) return; const g = m.geometry, nr = g.getAttribute("_czesc"), ix = g.getIndex(), kol = g.getAttribute("color"), P = g.getAttribute("position"); if (!nr || !ix) return;
+      if (m.userData.czesc === "SkoraLod") {
+        let noga: string | null = null, reka: string | null = null; const c = new THREE.Color();
+        for (let t = 0; t < ix.count; t++) { const v = ix.getX(t), k = Math.round(nr.getX(v)); if (!kol) break; c.fromBufferAttribute(kol as THREE.BufferAttribute, v);
+          if (k === 0 && P.getY(v) < 0.6 && noga === null) noga = c.getHexString(); if ((k === 1 || k === 2) && reka === null) reka = c.getHexString(); }
+        ok(noga !== null && noga === reka, `${tag}: LOD ${lod} — łydka (${noga}) w innym kolorze wierzchołka niż przedramię (${reka})`); n++;
+      } else { let getr = 0, stopa = 0; const kSt = new Set<string>(), c = new THREE.Color(), pal = new THREE.Color(odcienSkory(skora)).multiplyScalar(0.85).getHexString();
+        for (let t = 0; t < ix.count; t++) { const v = ix.getX(t), k = Math.round(nr.getX(v)); if (k === 6) getr++; if (k === 8 || k === 7) { stopa++; if (kol) kSt.add(c.fromBufferAttribute(kol as THREE.BufferAttribute, v).getHexString()); } }
+        ok(getr === 0, `${tag}: LOD ${lod} — siatka stroju ma ${getr} wierzchołków getra (przykrywa skórę łydki)`);
+        ok(stopa > 0, `${tag}: LOD ${lod} — brak stopy (kostka i stopa 7–8 wycięte, skóra LOD stopy nie ma)`);
+        ok(kSt.size === 1 && !kSt.has(pal), `${tag}: LOD ${lod} — stopa w kolorze z palety portretu albo niejednolita (${[...kSt].join(",")}), a nie w kolorze skóry nóg`); }
+    });
+  }
+  console.log(`   ${n} porównań łydka–przedramię na LOD 1/2`);
+}
+/** G. 2.1.26 [stroje] (regresja: Lech na ławce bez pasów): wzór koszulki rezerwowego na ławce nowej sceny = wzór zawodnika z pola
+ *  tej samej drużyny na boisku — kluby Ekstraklasy, 1. i 2. ligi. Bez przeglądarki: opcje stworzPostac rezerwowego (otoczenieNowejSceny/
+ *  ludzie: kompletRezerwowego + ubiorPostaci.strojRezerwowegoMeczu) i zawodnika (jak MeczGrany3D.dodajPostac: komplet z doboru,
+ *  wzór kompletu + hak opcji ubiorPostaci.opcjePostaciMeczu) — ten sam wzór i ten sam projekt kompletu (tekstura z pasami). */
+async function wzorLawki() {
+  console.log("\nG. Ławka rezerwowych = boisko: wzór koszulki i projekt kompletu (Ekstraklasa, 1. i 2. liga)");
+  { const d = (globalThis as unknown as { document: Record<string, unknown> }).document; d.getElementById ??= () => null; d.querySelector ??= () => null; d.head ??= { appendChild: () => {} }; }
+  await import("../naszywki-meczu/atrapaRN"); // moduły UI ławki (herb, logo ligi) sięgają po react-native
+  const { nowaGra } = await import("../../src/engine/swiat");
+  const { rozpocznijMeczNaZywo } = await import("../../src/engine/meczNaZywo");
+  const { dobierzStroje } = await import("../../src/ui/strojeDane");
+  const { kompletRezerwowego } = await import("../../src/ui/three/otoczenieNowejSceny/ludzie");
+  const UP = await import("../../src/ui/mecz3d/ubiorPostaci");
+  const s = await cisza(() => nowaGra("Tester"));
+  const wzory = new Map<string, number>(); let pary = 0, zProjektem = 0;
+  for (const poz of [1, 2, 3]) {
+    const kl = Object.values(s.kluby).filter((k) => k.poziom === poz && !/\s(II|III)\b/.test(k.nazwa)).slice(0, SZYBKO ? 4 : 18);
+    for (let i = 0; i < kl.length; i++) {
+      const a = kl[i], b = kl[(i + 1) % kl.length]; if (a.id === b.id) continue;
+      const m = await cisza(() => rozpocznijMeczNaZywo(s, a.id, b.id)); const st = dobierzStroje(a, b, "dom");
+      for (const sd of ["dom", "gosc"] as const) {
+        const zesp = m[sd], pole = st[sd].pole, polowy = zesp.naBoisku.find((id) => s.zawodnicy[id]?.poz !== "BR"), rez = zesp.lawka.find((id) => s.zawodnicy[id]?.poz !== "BR");
+        if (!polowy || !rez) continue;
+        const kontekst = (id: string, kit: { baza: string; dodatek: string; wzor?: string; spodenki?: string; getry?: string }) => ({ id, sd: (sd === "dom" ? 0 : 1) as 0 | 1, bramkarz: false, zawodnik: s.zawodnicy[id], s, m, lekka: false, hala: false, noc: false, wieczor: false,
+          kit: { baza: kit.baza, dodatek: kit.dodatek, wzor: kit.wzor, spodenki: kit.spodenki ?? kit.dodatek, getry: kit.getry ?? kit.baza } });
+        // boisko (MeczGrany3D.dodajPostac): opcje haka, potem wzór kompletu z doboru
+        const naB = { ...(UP.opcjePostaciMeczu(kontekst(polowy, pole)) ?? {}), wzor: pole.wzor };
+        // ławka (otoczenieNowejSceny/ludzie): komplet rezerwowego, strój z generatora i projekt, potem wzór kompletu
+        const kb = kompletRezerwowego(st, sd, false, pole), r = UP.strojRezerwowegoMeczu(kontekst(rez, kb));
+        const naL = { ...(r?.opcje ?? {}), wzor: kb.wzor };
+        pary++; if (naL.projekt) zProjektem++; wzory.set(String(pole.wzor), (wzory.get(String(pole.wzor)) ?? 0) + 1);
+        ok(naL.wzor === naB.wzor, `${a.nazwa}–${b.nazwa} (${sd}): wzór na ławce „${naL.wzor}” ≠ na boisku „${naB.wzor}”`);
+        ok(!!naL.projekt === !!naB.projekt && (!naB.projekt || naL.projekt === naB.projekt), `${a.nazwa}–${b.nazwa} (${sd}): projekt kompletu na ławce ≠ na boisku (pasy/sponsorzy w teksturze)`);
+        ok(kb.baza === pole.baza && kb.dodatek === pole.dodatek, `${a.nazwa}–${b.nazwa} (${sd}): kolory kompletu na ławce ≠ na boisku`);
+      }
+    }
+  }
+  console.log(`   ${pary} par ławka/boisko (z projektem kompletu: ${zProjektem}), wzory: ${[...wzory].map(([w, n]) => `${w} ${n}`).join(", ")}`);
+  ok(pary >= (SZYBKO ? 12 : 60), `za mało par ławka/boisko: ${pary}`);
 }
 const BUTY_ELEG = (b: string) => ["#16181c", "#2a1d14", "#3a2a1e"].includes(b);
 function koniec() {

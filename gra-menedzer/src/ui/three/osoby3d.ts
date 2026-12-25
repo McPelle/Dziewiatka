@@ -6,8 +6,10 @@
 import * as THREE from "three";
 import { stworzPostac, naGlowie, wDloni, type Postac } from "./zawodnik3d";
 import { dodajCzapkeISzalik } from "../ubiorSztabu3d";
-import { opcjePostaciOsoby, ubiorOsoby, type RolaOsobyTla, type UbiorOsoby, type WarunkiOsoby } from "../ubiorOsob";
+import { opcjePostaciOsoby, ubiorOsoby, SKALA_DZIECKA, type RolaOsobyTla, type UbiorOsoby, type WarunkiOsoby } from "../ubiorOsob";
+import { czapkaZimowa3d, nalozWierzch, znakiOdziezyKlubu } from "../ubior3d";
 import type { BudowaCiala } from "../../engine/budowa";
+import { lodDziecka } from "./dzieckoLod";
 
 const MAT = new Map<string, THREE.Material>();
 const mat = (k: string, f: () => THREE.Material) => { let m = MAT.get(k); if (!m) { m = f(); m.userData.wspolny = true; MAT.set(k, m); } return m; };
@@ -54,13 +56,37 @@ export interface OpcjeOsoby3D { dna?: number; budowa?: BudowaCiala; osoba?: stri
 
 /** Postać osoby z gotowego ubioru (komplet, skala, nakrycie głowy, szalik, rekwizyty w dłoniach). */
 export function postacZUbioru(u: UbiorOsoby, o: OpcjeOsoby3D = {}, rekwizyty = true): Postac {
+  if (u.rola === "eskorta") return postacDziecka(u, o);
   const p = stworzPostac({ ...o, ...opcjePostaciOsoby(u), nr: 0, seed: o.seed ?? 1, model: o.model ?? true } as Parameters<typeof stworzPostac>[0]);
   if (u.skala !== 1) p.g.scale.multiplyScalar(u.skala);
   p.g.userData.ubiorOsoby = u;
   if (u.czapka === "zimowa" || u.czapka === "z daszkiem" || u.szalik)
     dodajCzapkeISzalik(p, { czapka: u.czapka === "zimowa" || u.czapka === "z daszkiem" ? u.czapka : "brak", szalik: u.szalik, kolor: u.kolorCzapki, dodatek: u.barwyKlubu?.[1] ?? u.dodatek, barwyKlubu: u.barwyKlubu, pompon: true } as Parameters<typeof dodajCzapkeISzalik>[1]);
   const n = nakrycie(u); if (n) naGlowie(p, n);
+  if (u.marka) znakiOdziezyKlubu(p.rig, { marka: u.marka, kolor: u.koszulka }); // 2.1.26 (G10): komplet treningowy klubu z logo producenta
   if (rekwizyty) { let reka: 0 | 1 = 0; for (const a of u.akcesoria) { const r = rekwizyt(a, u); if (!r) continue; r.name = `rekwizyt-${a}`; wDloni(p, reka, r, a === "pilka" ? 0.05 : 0.06); reka = reka ? 0 : 1; } }
+  return p;
+}
+
+/** 2.1.24 [postac]: wariant DZIECKA (eskorta przedmeczowa, ubiorOsoby("eskorta", id, { barwy, temp, opad })) na tej samej ścieżce
+ *  postaci co dorośli (stworzPostac → model 4K): ciało ×0,7, głowa ×0,86 (kość głowy powiększona względem ciała, także po
+ *  mikserze animacji), twarz młoda z generatora twarzy (rola „junior”, najmłodszy wiek generatora, gładko, krótkie włosy z kart —
+ *  zamiast twarzy bazowej dorosłego modelu i łysej czaszki „czepka” przy bezTwarzy). Zimą kurtka w barwach akademii z długim
+ *  rękawem (nalozWierzch) i czapka zimowa (czapkaZimowa3d). `bezTwarzy` z opcji jest pomijane. Koszt: twarz jak u zawodnika. */
+function postacDziecka(u: UbiorOsoby, o: OpcjeOsoby3D): Postac {
+  const id = o.osoba ?? `eskorta-${o.seed ?? 1}`;
+  const op = { ...o, bezTwarzy: false } as OpcjeOsoby3D & { bezTwarzy?: boolean };
+  const p = stworzPostac({ ...op, ...opcjePostaciOsoby(u), nr: 0, seed: o.seed ?? 1, model: o.model ?? true,
+    twarzOs: { seed: `eskorta:${id}`, dna: o.dna, rola: "junior", wiek: 14, cechy: { stylWlosow: 0, zarost: 0 } } } as Parameters<typeof stworzPostac>[0]);
+  const s = SKALA_DZIECKA.cialo; p.g.scale.multiplyScalar(s); // proporcje dziecka zawsze z SKALA_DZIECKA (u.skala nadpisane przez scenę — bez znaczenia)
+  p.g.userData.ubiorOsoby = u; p.g.userData.dziecko = true;
+  const r = p.rig, glowa = r?.kosci.head;
+  if (r && glowa) { const k = SKALA_DZIECKA.glowa / s, prev = r.poMikserze; glowa.scale.setScalar(k); r.poMikserze = (x) => { prev?.(x); glowa.scale.setScalar(k); }; }
+  if (r && u.kurtka) nalozWierzch(r, { rodzaj: "kurtka", kolor: u.koszulka, dodatek: u.dodatek, herb: false, dlugi: false, rekaw: "dlugi", ...(u.marka ? { marka: u.marka } : {}) }, !!o.lekka);
+  else if (u.marka) znakiOdziezyKlubu(r, { marka: u.marka, kolor: u.koszulka }); // 2.1.26 (G10): strój akademii z logo producenta klubu
+  if (r && u.czapka === "zimowa") czapkaZimowa3d(r, u.kolorCzapki);
+  // 2.1.26 [postac]: poziomy LOD dziecka (dzieckoLod) — plan średni z głową planu bliskiego, ciało i plan daleki w jednej siatce
+  lodDziecka(p, { kurtka: u.kurtka ? u.koszulka : undefined, czapka: u.czapka === "zimowa" ? u.kolorCzapki : null });
   return p;
 }
 

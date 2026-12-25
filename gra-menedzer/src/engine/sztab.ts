@@ -9,6 +9,9 @@ import type { Klub, KontraktTyp, Pracownik, RolaSztabu, StanGry } from "./types"
 import { kosztSieciNaKolejke } from "./poprawkiGracza/siecSkautow";
 import { imieINazwisko } from "./odmiana";
 import { bezImiennika } from "./osobyGenerowane/bariera";
+import { budzetKlubu } from "./generatorFinansow/budzet";
+import { pokrycieSystemu } from "./generatorFinansow/rownowaga";
+import { KOSZTY_TYP, skalaGT, zPoziomu } from "./generatorFinansow/stawki";
 
 // Lokalne odpowiedniki reguł z swiat.ts (świadomie niezależne — sztab nie importuje swiat, by uniknąć cyklu).
 function noweIdSz(s: StanGry): string { s.licznikId++; return `sz${s.licznikId.toString(36)}`; }
@@ -121,16 +124,28 @@ function dopelnijWymogiAI(s: StanGry, klub: Klub): void {
   }
 }
 const minimumRoli = (klub: Klub, rola: RolaSztabu) => wymogiLicencyjne(klub.poziom).find((w) => w.rola === rola)?.minPoziom;
-/** MODEL GRY (sesja 5, P1) — HAK W OBSZARZE FINANSÓW (do akceptacji sesji S6): klub AI nie podpisuje umowy sztabu, na którą
- *  go nie stać. Roczny koszt etatów sztabu (pensje × kolejki szczebla) po zatrudnieniu ≤ BUDZET_SZTABU_AI_KASA × kasa klubu
- *  (kasa tylko do ODCZYTU). Start świata: koszt etatów ≈ 0,2–2,4 × kasa (mediana ~1), więc limit 2,5 rzadko tnie na starcie, ale
- *  pensje nie rosną szybciej niż pieniądze klubu. Gdy nie stać — kandydat słabszy (niższy poziom), nie niżej niż minimum
- *  licencyjne roli. Zmienia `p` w miejscu (poziom, pensja). */
-export const BUDZET_SZTABU_AI_KASA = 2.5;
+/** MODEL GRY (sesja 5, P1; 2.1.25 wg pomiaru S6) — HAK W OBSZARZE FINANSÓW: klub AI nie podpisuje umowy sztabu, na którą
+ *  go nie stać. Ten sam silnik co u klubu gracza (rozliczenie.ts ulozPlanGracza → sztabPonadPlan): roczny koszt etatów sztabu
+ *  (pensje × kolejki szczebla) po zatrudnieniu ≤ BUDZET_SZTABU_AI_TOLERANCJA × pokrycieSystemu("sztab", plan sztabu bez skali GT).
+ *  Dawny próg 2,5 × kasa (2.1.24) dawał zły sygnał: kasa to szum z opóźnieniem — w Ekstraklasie (kasa 0,01–0,05 × przychody)
+ *  ciął sztab 33–47% klubów szczebla 1, na szczeblach 6–9 nie działał wcale (S6, 10 sezonów, ziarna 2026 i 7).
+ *  Kasa zostaje warunkiem dodatkowym: przy ujemnej — nie ponad minimum licencyjne. Gdy nie stać — kandydat słabszy (niższy
+ *  poziom), nie niżej niż minimum licencyjne roli. Zmienia `p` w miejscu (poziom, pensja). Tolerancja ×1,25 — MODEL. */
+export const BUDZET_SZTABU_AI_TOLERANCJA = 1.25;
+/** Plan sztabu klubu (zł/sezon, bez skali GT) BEZ efektów ubocznych: budzetKlubu zapisuje wejścia planu (s.budzetyWe) przy
+ *  pierwszym wołaniu, więc hak zatrudnień wołany wcześniej niż rozliczenie zmieniałby chwilę planu (zapis ≠ gra bez przerwy).
+ *  Plan sezonu już ustalony — czytamy go; jeszcze nie — typowy koszt sztabu szczebla (KOSZTY_TYP). */
+function planSztabuAI(s: StanGry, klub: Klub): number {
+  const we = s.budzetyWe;
+  if (we?.sezon === s.sezon && we.k[`${klub.id}|${klub.poziom}`])
+    return (budzetKlubu(s, klub).koszty.find((x) => x.kod === "sztab")?.kwota ?? 0) / Math.max(1, skalaGT(s, klub.poziom, "koszty"));
+  return zPoziomu(KOSZTY_TYP, klub.poziom)[0];
+}
 export function dopasujDoBudzetuAI(s: StanGry, klub: Klub, rola: RolaSztabu, p: Pracownik): Pracownik {
   const kol = s.ligi[klub.poziom - 1]?.terminarz.length || 30;
   const inni = Object.entries(klub.sztab ?? {}).reduce((a, [r, x]) => a + (r !== rola && x ? x.pensja : 0), 0);
-  const limit = BUDZET_SZTABU_AI_KASA * Math.max(0, klub.kasa) / kol;
+  const plan = planSztabuAI(s, klub);
+  const limit = klub.kasa < 0 ? 0 : BUDZET_SZTABU_AI_TOLERANCJA * pokrycieSystemu("sztab", plan, klub.poziom) / kol;
   const min = Math.max(1, minimumRoli(klub, rola) ?? 1);
   while (p.poziom > min && inni + p.pensja > limit) { p.poziom--; p.pensja = pensjaSztabu(p.poziom, klub.poziom); }
   return p;

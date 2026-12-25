@@ -154,3 +154,20 @@ pozycja z listy braków, która już działa = ✗ „zdejmij z listy”. Stan 2
 - **26.12:** 3–4 ujęcia powtórki (zestawUjec), linia spalonego, IK stóp (mecz3d/ruch/{ik,dopasowanie}.ts — podłączyć albo zapisać powód), szeroki plan TV i kadr transmisji vs N1/N4/N5, tunel i szpaler (S3).
 - **2.2.0:** zmiana i czerwona kartka z zejściem zamiast znikania, kontuzja w 3D (z opatrunkiem), karne w 3D (seria), celowanie przy wolnym i karnym, powtórki spalonego / pudła / faulu, prędkość strzału, zejście na przerwę, reakcje po meczu, cieszynki zawodnika, emocje i zbliżenia twarzy przy kartkach, rękawy z naszywką, zasłony UEFA, stan stroju, zużycie murawy, charakter bramkarza, okazje meczu na strojach, debiut LM.
 - **2.3.0:** strzał i podanie naprawdę kopią piłkę (propozycja wyżej).
+
+### Odłożone do odbioru sceny wzorcowej 26.12 (zasada „jedna scena do końca”) — z wersją
+- **2.1.26 (S3, hala i plaża):** hak `HalaSceny.aiSedziow` w mostFP i MeczGrany3D (`aiSedziow: HALA.h.aiSedziow ?? aiSedziowFP(…)` — sędziowie S6 hali z obsadą); rezerwowi i sztab na ławkach hali i plaży przez hak otoczenia (ścieżka hali z profil.szczegoly.lawki i strefyZmian, z S7); reżyser trybun w hali; sędziowie przy stoliku siedzą (ruch rdzenia).
+- **2.1.25 (S7):** biały nalot śniegu tylko na płytach bez podgrzewania, z maską w zdzbla3d.
+- **2.1.25, po scenie 26.12 (S4):** mnożnik ekspozycji zbliżeń w dyscyplinach — futsal ~1,0, plaża ~0,85 (decyzja koordynatora 25.12).
+- **2.3.0, po 2.2.0 (S4):** prawdziwe kopnięcie (zdarzenieGracza z własnym ziarnem) — warunek: zapis i mecze bez udziału gracza bit w bit jak dziś.
+
+### G51 (polecenie gracza 25.12, prowadzi S4): cały mecz 3D porównany element po elemencie z nagraniami gracza (EA FC 26)
+Start po resecie limitu (~21:30 PL 25.12), razem z analizą nagrań (G42); gotowe przed zmianami wyglądu do 2.2.0.
+Wynik: tabela „element | kadr z nagrania | ten sam moment u nas | różnica (liczbą: kadr, jasność, wielkość zawodnika, czas ujęcia)
+| istniejący moduł do podłączenia / poprawy | łatka”. Działy: kamera i cięcia, przejścia, światło i cienie, pogoda, murawa i linie,
+bramka i siatka, piłka, sylwetka, ruch i przejścia animacji, zwody, strzały, podania, wślizgi, główki, bramkarz, faule i urazy,
+sędziowie, ławki i trenerzy, twarz i emocje, włosy, strój i fałdy, buty i rękawice, stałe fragmenty, cieszynki, powtórki, wyjście
+z tunelu, stadion, kibice, bandy LED, belka wyniku i plansze, minimapa i przyciski, dźwięk i komentarz, zachowanie bez piłki.
+Podział: postać, strój, ręce, twarz, cieszynki — S5; stadion, murawa (materiał), kibice, oprawa TV — S7; reszta i całość — S4.
+Zasady: porównujemy poziom i zasady obrazu (bez kopiowania modeli, znaków, grafiki); realizm i przepisy przed grą; kadry z nagrań
+tylko lokalnie, nigdy do repo; niczego gotowego nie budujemy od nowa.

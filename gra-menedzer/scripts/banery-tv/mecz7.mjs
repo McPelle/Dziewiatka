@@ -2,7 +2,7 @@
 // Zrzuty sesji 7 — trybuny, ławki i otoczenie w PRAWDZIWYM meczu (Mecz3D: oświetlenie TV, ACES, pogoda, kibice), do porównań
 // z wzorcem (Gra B, klatki N1–N14 — tylko podgląd, nie do repo). Szybki mecz Lech–Legia, godzina z ustawień studia
 // (window.__studio, src/ui/three/tv/studio.ts), ujęcia jak w harnessie banery-tv (__studio.ujecie).
-//   bash scripts/studio-grafiki/szybki.sh <build>; node scripts/banery-tv/mecz7.mjs --strona <build> --wyjscie <katalog> [--godz 20:30] [--profil desktop]
+//   bash scripts/studio-grafiki/szybki.sh <build>; node scripts/banery-tv/mecz7.mjs --strona <build> --wyjscie <katalog> [--godz 20:30] [--profil desktop] [--race 1]
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
@@ -30,6 +30,7 @@ await p.evaluate((g) => { localStorage.clear(); localStorage.setItem("muzyka", "
 await p.reload({ timeout: 180000 });
 if (!(await szybkiMecz(p, { dom: DOM, gosc: GOSC, liga: arg("--liga", "") }))) { console.log("brak meczu", bledy.join(" | ")); process.exit(1); }
 await p.waitForTimeout(12000); // mecz trwa: kibice, światło, reżyser
+if (arg("--race", "0") === "1") { await p.evaluate(() => window.__otoczenieNowejSceny?.wymus("race")); await p.waitForTimeout(9000); } // race w młynie (diagnostyka nowej sceny): dym rośnie kilka s
 const zapisz = async (n) => { const png = path.join(WY, `${n}.png`); await zrzutPlotna(p, png); const jpg = path.join(WY, `mecz_${n}_${ETYK}.jpg`);
   execFileSync("python3", ["-I", "-c", "import sys\nfrom PIL import Image\nImage.open(sys.argv[1]).convert('RGB').save(sys.argv[2], quality=88, optimize=True)", png, jpg]); fs.rmSync(png); console.log(jpg); };
 await zapisz("tv");

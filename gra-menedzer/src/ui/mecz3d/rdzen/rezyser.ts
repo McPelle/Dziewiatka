@@ -11,11 +11,19 @@ import { BOISKO, G, zmianaBoiska } from "./stale";
 import type { V3 } from "./pilka";
 
 export type RodzajUjecia = "tv" | "bramka" | "zblizenie" | "wolny" | "rozny" | "karny";
+/** mnożnik szerokości kadru TV przy wznowieniu ze środka (2.1.26, wzór gracza: 18–20 zawodników w kadrze). MODEL. */
+const SZEROKI_SRODEK = 1.6;
+/** Kąty zbliżenia (kierunek kamery od bohatera: wzdłuż jego patrzenia (przód) i w bok, jednostkowe): przód, 3/4, bok, tył z boku —
+ *  ostateczność. Wybór: wolny (nikt między kamerą a bohaterem) o najwyższej ocenie (przód + słońce za kamerą). MODEL. */
+const KATY_ZBL: readonly (readonly [number, number])[] = [[0.97, 0.24], [0.97, -0.24], [0.7, 0.71], [0.7, -0.71], [0.2, 0.98], [0.2, -0.98], [-0.6, 0.8], [-0.6, -0.8]];
 export interface Ujecie { rodzaj: RodzajUjecia; poz: V3; cel: V3; fov: number }
 export interface StanSceny {
   pilka: V3; vPilki: V3;
   /** kierunek ataku drużyny przy piłce (+1 ku +x, −1 ku −x) albo 0 */ atak: 1 | -1 | 0;
   /** pozycja zawodnika do zbliżenia (strzelec, ukarany) */ bohater?: [number, number];
+  /** pozostali zawodnicy (x, z) — zbliżenie wybiera kąt bez zasłony (2.1.26) */ inni?: readonly (readonly [number, number])[];
+  /** kierunek, w który patrzy bohater (x, z) — zbliżenie przodem / z 3/4 */ bohaterKier?: readonly [number, number];
+  /** poziomy kierunek ku słońcu (x, z); brak — noc (jupitery) */ slonce?: readonly [number, number];
   /** wymuszone ujęcie (stały fragment, zbliżenie po zdarzeniu) i czas jego trwania */ wymus?: { rodzaj: RodzajUjecia; s: number; skad?: [number, number] };
 }
 
@@ -93,7 +101,11 @@ export class Rezyser {
     const M = 0.76; let aMin = 9, aMax = -9; for (const q of pkt) { const a = Math.atan2(H - q[1], Math.abs(q[2] - camZ)); aMin = Math.min(aMin, a); aMax = Math.max(aMax, a); }
     const pV = (kk: number) => Math.atan((kk * tanH0) / this.aspekt); // połowa pionowego FOV [rad] dla mnożnika kk
     if (aMax - aMin > 2 * M * pV(k)) k = Math.max(k, (Math.tan((aMax - aMin) / (2 * M)) * this.aspekt) / tanH0);
-    k = Math.min(k, 1.45);
+    // 2.1.26 (wzór gracza, noc 26.12): wznowienie ze środka (piłka stoi na środku boiska) — szeroki plan, w kadrze 18–20 zawodników
+    // (ok. 1,6 × szerokości kadru gry, ~60 m); w otwartej grze stały zoom jak dotąd (~35–40 m). Przejście wygładza kaskada w krok().
+    const srodek = Math.hypot(bx, bz) < 1.5 && Math.hypot(vx, vz) < 0.3 && by < 0.35;
+    if (srodek) k = Math.max(k, SZEROKI_SRODEK);
+    k = Math.min(k, srodek ? SZEROKI_SRODEK : 1.45);
     const FOV_H = (360 / Math.PI) * Math.atan(k * tanH0), polSzer = k * tanH0 * dist; // połowa szerokości kadru na wysokości celu
     // położenie linii bramkowej w kadrze (ułamek połowy szerokości od środka): w otwartej grze 0,5 (75% kadru); przy polu karnym
     // bramka po stronie przycisków → 0,24 (ok. 62% kadru), po stronie gałki → 0,4 (ok. 30% kadru). Prawa strona ekranu = +x·bok.
@@ -104,9 +116,10 @@ export class Rezyser {
     // czysta panorama wzdłuż linii bocznej (kamera równoległa do linii, bez obrotu w poziomie — FILMY_ANALIZA §1.1 / W2);
     // cel przesunięty ku dalszej linii: u góry kadru widać daleką linię boczną z bandami; przy polu karnym — środek pola karnego
     const cz0 = (1 - b) * (-this.bok * 6 + kl(bz * 0.25, -8, 8)) + b * (-this.bok * 4 + kl(bz * 0.3, -8, 8));
+    const cz0s = srodek ? cz0 - this.bok * 9 : cz0; // szeroki plan ze środka: cel dalej — dolna trybuna poza kadrem (uwaga koordynatora 28 s)
     // nachylenie: nominalne, przesunięte tylko tyle, ile trzeba, by punkty toru zmieściły się w pionie (piłka przy bliższej linii,
     // wysoka piłka przy przerzucie / wybiciu)
-    const pv = pV(k) * M, a0 = Math.atan2(H, Math.abs(cz0 - camZ));
+    const pv = pV(k) * M, a0 = Math.atan2(H, Math.abs(cz0s - camZ));
     const aB = Math.atan2(H - by, Math.abs(bz - camZ)); // piłka teraz ma pierwszeństwo, gdy cały tor się nie mieści
     const ac = aMax - aMin > 2 * pv ? kl((aMax + aMin) / 2, aB - pv, aB + pv) : kl(a0, aMax - pv, aMin + pv);
     const cz = camZ - this.bok * (H / Math.tan(ac));
@@ -116,8 +129,27 @@ export class Rezyser {
   private wymuszone(r: RodzajUjecia, s: StanSceny): Ujecie {
     const [bx, , bz] = s.pilka, sx = s.atak || (bx >= 0 ? 1 : -1);
     if (r === "zblizenie") {
-      const [hx, hz] = s.bohater ?? [bx, bz];
-      return { rodzaj: r, poz: [hx - sx * 3.2, 1.8, hz + this.bok * 4.2], cel: [hx, 1.3, hz], fov: 34 };
+      // za plecami bohatera, od strony środka boiska, kadr na bandy (wzór gracza 26.12: po golu bieg wzdłuż bandy z LED w tle,
+      // plecy z nazwiskiem z bliska) — zawodnik biegnie do narożnika / ławki / trybun, więc kierunek „od środka” to jego bieg
+      const [hx, hz] = s.bohater ?? [bx, bz]; const d = Math.hypot(hx, hz * 1.4);
+      const ux = d > 3 ? hx / d : sx, uz = d > 3 ? (hz * 1.4) / d : 0;
+      // 2.1.26: od dołu (wzór gracza — strzelec z dołu), 5,6 m od niego; kąt bez zasłony (uwaga koordynatora: strzelec w kadrze, nikt
+      // między kamerą a nim, rywale nie na pierwszym planie): kolejno za plecami z boku, drugi bok, z boku, z przodu — pierwszy wolny;
+      // wybór trzyma się, dopóki kąt jest wolny (bez skakania kamery)
+      // 2.1.26 (koordynator): strzelec przodem albo z 3/4 (twarz, nie plecy) i słońce za kamerą (twarz w świetle, nie pod słońce);
+      // kąty względem kierunku patrzenia bohatera (bez niego — względem biegu „od środka”), ocena: przód + słońce, pierwszy wolny wg oceny
+      // kierunek bohatera zamrożony przy wyborze kąta — obrót w cieszynce nie kręci kamerą
+      if (this.katZbl < 0) this.kierZbl = s.bohaterKier && Math.hypot(s.bohaterKier[0], s.bohaterKier[1]) > 0.1 ? [s.bohaterKier[0] / Math.hypot(...s.bohaterKier), s.bohaterKier[1] / Math.hypot(...s.bohaterKier)] : [ux, uz];
+      const [fx, fz] = this.kierZbl;
+      const kat = (i: number): [number, number] => { const [a, b] = KATY_ZBL[i]; return [a * fx - b * fz, a * fz + b * fx]; }; // (przód, w bok) → (x, z)
+      const wolny = (i: number) => { const [kx, kz] = kat(i), cx = hx + kx * 5.6, cz = hz + kz * 5.6;
+        for (const [px, pz] of s.inni ?? []) { const vx = hx - cx, vz = hz - cz, L2 = vx * vx + vz * vz, t = ((px - cx) * vx + (pz - cz) * vz) / L2;
+          if (t < 0.03 || t > 0.9) continue; const qx = cx + vx * t - px, qz = cz + vz * t - pz; if (qx * qx + qz * qz < 0.75 * 0.75) return false; }
+        return true; };
+      const ocena = (i: number) => { const [kx, kz] = kat(i); return KATY_ZBL[i][0] + (s.slonce ? 0.8 * (kx * s.slonce[0] + kz * s.slonce[1]) : 0); };
+      if (this.katZbl < 0 || !wolny(this.katZbl)) { let naj = -1, nO = -9; for (let j = 0; j < KATY_ZBL.length; j++) if (wolny(j) && ocena(j) > nO) { nO = ocena(j); naj = j; } this.katZbl = naj >= 0 ? naj : Math.max(0, this.katZbl); }
+      const [kx, kz] = kat(this.katZbl);
+      return { rodzaj: r, poz: [hx + kx * 5.6, 0.95, hz + kz * 5.6], cel: [hx - kx * 2, 1.55, hz - kz * 2], fov: 30 };
     }
     if (r === "wolny") { // nisko za wykonawcą, bramka w środku kadru
       const xg = sx * HX, dx = xg - bx, dz = -bz, d = Math.hypot(dx, dz) || 1;
@@ -133,7 +165,8 @@ export class Rezyser {
   }
 
   /** Wymusza ujęcie na `s` sekund (stały fragment, zbliżenie po zdarzeniu). */
-  wymus(r: RodzajUjecia, s: number) { this.wymusR = r; this.wymusT = s; }
+  wymus(r: RodzajUjecia, s: number) { this.wymusR = r; this.wymusT = s; if (r === "zblizenie") this.katZbl = -1; }
+  private katZbl = -1; private kierZbl: [number, number] = [1, 0];
   /** wymuszone ujęcie w toku (stały fragment, zbliżenie) — HUD chowa minimapę przy wolnym i karnym */ get wymuszoneTeraz(): RodzajUjecia | null { return this.wymusR; }
   /** Ujęcie zza bramki trzyma się jeszcze chwilę po wyjściu piłki ze strefy (bez „ping-ponga” między ujęciami). */
   krok(s: StanSceny, dt: number): Ujecie {

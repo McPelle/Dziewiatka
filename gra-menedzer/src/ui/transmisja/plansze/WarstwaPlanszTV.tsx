@@ -28,6 +28,7 @@ import { LogoOprawy } from "../../realizm/oprawaTV/LogoOprawy";
 import Svg, { Defs, LinearGradient, Path, Stop } from "react-native-svg";
 import { czyKadry, profilKadr, skorkaMeczu } from "../kadry/dane";
 import { subskrybujPlansze, type WpisPlanszy } from "./kolejka";
+import { useTrwaPrzedmecz } from "../../mecz3d/przedmecz/flaga"; // 2.1.25 (S3, za zgodą S7): cisza nakładki podczas przedmeczu nowej sceny 3D (mecz3d/przedmecz/flaga — jedna flaga)
 
 /** Barwy i krój warstwy: oprawa rozgrywek albo skórka turnieju kadr (jedna funkcja — tester parytetu 201). */
 export interface StylPlansz { p: ProfilOprawyTV; tlo: string; tlo2: string; akcent: string; tekst: string; wynikTlo: string; wynikTekst: string }
@@ -280,6 +281,7 @@ const POZ: Record<Miejsce, object> = {
  *  (jak Gra B N8 — karta w trakcie radości, przed powtórką; pokazywana także w czasie powtórki). */
 export function WarstwaPlanszTV({ s, m, o, powt, wersja, gol }: { s: StanGry; m: MeczLive; o: OprawaRozgrywek; powt: boolean; wersja?: number; gol?: boolean }) {
   const st = useMemo(() => stylPlansz(s, m, o), [o]);
+  const cisza = useTrwaPrzedmecz(); // 2.1.25 (S3, za zgodą S7): cisza nakładki podczas przedmeczu nowej sceny 3D (mecz3d/przedmecz/flaga — jedna flaga)
   const kp: KompletPlansz = useMemo(() => kompletPlanszProfilu(st.p), [st]);
   const [rozm, setRozm] = useState({ w: 390, h: 244 });
   const kolejki = useRef<Record<Miejsce, Wpis[]>>({ gora: [], dol: [], srodek: [], ekran: [] });
@@ -343,6 +345,7 @@ export function WarstwaPlanszTV({ s, m, o, powt, wersja, gol }: { s: StanGry; m:
     if (zm) setBiezace(nowe);
   });
   const koniec = (mj: Miejsce) => () => setBiezace((b) => { const n = { ...b }; delete n[mj]; return n; });
+  if (cisza) return null;
   const naUklad = (e: LayoutChangeEvent) => { const { width: w, height: h } = e.nativeEvent.layout; if (Math.abs(w - rozm.w) > 2 || Math.abs(h - rozm.h) > 2) setRozm({ w, h }); };
   return (
     <View pointerEvents="none" onLayout={naUklad} style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0 }}>

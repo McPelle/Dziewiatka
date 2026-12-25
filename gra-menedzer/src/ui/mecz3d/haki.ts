@@ -16,6 +16,8 @@ import type { Postac, stworzPostac } from "../three/zawodnik3d";
 
 export interface KontekstPostaci { id: string; sd: 0 | 1; bramkarz: boolean; zawodnik?: Zawodnik; s: StanGry; m: MeczLive; lekka: boolean; hala: boolean;
   /** pogoda meczu (jak w scenie), data i godzina meczu, pora (noc / wieczór z poraMeczu) */ pogoda?: string; data?: Date; godz?: string; noc: boolean; wieczor: boolean;
+  /** 2.1.27 (G58, sesja 3): temperatura dnia meczu [°C] z silnika dyscypliny (plaża: futsalPlaza/nawierzchnia.temperaturaPlazy z terminu) —
+   *  ubiór z niej zamiast planu pogody klubu; brak (11 × 11, hala) — jak dotąd */ temp?: number;
   /** komplet drużyny w tym meczu (dobór strojów MeczNaZywo albo barwy klubu) — pole albo bramkarz wg `bramkarz` */
   kit: { baza: string; dodatek: string; wzor?: string; spodenki: string; getry: string } }
 export type HakPostaci = (p: Postac, k: KontekstPostaci) => void;
@@ -29,7 +31,9 @@ export interface KontekstOtoczenia {
   profil: "lekki" | "pelny"; jakosc: number; noc: boolean; pogoda?: unknown; data?: Date; hala: boolean;
   /** scena powtórki akcji (druga MeczGrany3D nad meczem w MeczNaZywo / Analiza meczu) — bez dźwięku i ciężkiego otoczenia, mecz pod spodem już je ma */ powtorkaAkcji: boolean;
 }
-export interface OtoczenieSceny { klatka?: (t: number, dt: number, o: { m: MeczLive; powtorka: boolean; kamera: THREE.Camera }) => void; zwolnij?: () => void; ustawJakosc?: (j: number, lekka: boolean) => void }
+export interface OtoczenieSceny { klatka?: (t: number, dt: number, o: { m: MeczLive; powtorka: boolean; kamera: THREE.Camera }) => void; zwolnij?: () => void; ustawJakosc?: (j: number, lekka: boolean) => void;
+  /** 2.1.25 (S7): budowa porcjami — synchroniczne kroki, które scena wykona po kolei z porcją planera między nimi, przed pierwszą
+   *  klatką (start bez długich zadań); nie wykonane kroki dokończy pierwsza klatka haka, jak dawniej */ kroki?: (() => void)[] }
 export type HakOtoczenia = (k: KontekstOtoczenia) => OtoczenieSceny | null | undefined;
 
 /** Zdarzenie meczu dla reakcji postaci (sesja 5 — emocje twarzy): jedno źródło — szyna zdarzeń rdzenia w scenie (+ urazy i koniec
@@ -60,6 +64,22 @@ export function opcjeZHakow(k: KontekstPostaci): OpcjePostaci {
   for (const f of hakiOpcji) { try { const o = f(k); if (o) w = { ...w, ...o }; } catch (e) { console.warn("[mecz3d] hak opcji postaci:", e); } }
   return w;
 }
+/** 2.1.26 [stroje] (sesja 5, hak dla sędziów — nicNieGinie „sędziowie: ubiór z generatora”): zespół sędziowski nowej sceny
+ *  dostaje ubiór z generatora (engine/generatorUbioru/sedzia → ubior3d.opcjeSedziego3d / warstwySedziego), jak stara scena Mecz3D.
+ *  Scena: `opcjeSedziegoZHakow(k)` scala po stroju kolegium (strojS), przed nr/seed; `wywolajHakiSedziego(p, k)` po stworzPostac. */
+export interface KontekstSedziego { id: string; /** DNA osoby (obsada), brak — z id */ dna?: number; s: StanGry; m: MeczLive; lekka: boolean;
+  pogoda?: string; data?: Date; godz?: string; /** 2.1.27 (G58): temperatura dnia meczu z silnika dyscypliny (jak KontekstPostaci.temp) */ temp?: number; /** strój kolegium rozgrywek w tej scenie (parametrySedziego3d) */ strojS: Record<string, unknown> }
+export type HakOpcjiSedziego = (k: KontekstSedziego) => OpcjePostaci | undefined;
+export type HakSedziego = (p: Postac, k: KontekstSedziego) => void;
+const hakiOpcjiSedziego = new Set<HakOpcjiSedziego>(), hakiSedziego = new Set<HakSedziego>();
+export function zarejestrujHakOpcjiSedziego(f: HakOpcjiSedziego): () => void { hakiOpcjiSedziego.add(f); return () => { hakiOpcjiSedziego.delete(f); }; }
+export function zarejestrujHakSedziego(f: HakSedziego): () => void { hakiSedziego.add(f); return () => { hakiSedziego.delete(f); }; }
+export function opcjeSedziegoZHakow(k: KontekstSedziego): OpcjePostaci {
+  let w: OpcjePostaci = {};
+  for (const f of hakiOpcjiSedziego) { try { const o = f(k); if (o) w = { ...w, ...o }; } catch (e) { console.warn("[mecz3d] hak opcji sędziego:", e); } }
+  return w;
+}
+export function wywolajHakiSedziego(p: Postac, k: KontekstSedziego): void { for (const f of hakiSedziego) { try { f(p, k); } catch (e) { console.warn("[mecz3d] hak sędziego:", e); } } }
 export function zarejestrujHakPostaci(f: HakPostaci): () => void { hakiPostaci.add(f); return () => { hakiPostaci.delete(f); }; }
 export function zarejestrujHakOtoczenia(f: HakOtoczenia): () => void { hakiOtoczenia.add(f); return () => { hakiOtoczenia.delete(f); }; }
 
@@ -75,5 +95,6 @@ export function zalozOtoczenie(k: KontekstOtoczenia): Required<OtoczenieSceny> {
     klatka: (t, dt, o) => { for (const x of lista) { try { x.klatka?.(t, dt, o); } catch { /* otoczenie nie zatrzymuje meczu */ } } },
     ustawJakosc: (j, l) => { for (const x of lista) { try { x.ustawJakosc?.(j, l); } catch { /* — */ } } },
     zwolnij: () => { for (const x of lista.splice(0)) { try { x.zwolnij?.(); } catch { /* — */ } } },
+    kroki: lista.flatMap((x) => (x.kroki ?? []).map((f) => () => { try { f(); } catch (e) { console.warn("[mecz3d] krok otoczenia:", e); } })),
   };
 }

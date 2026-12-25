@@ -9,7 +9,7 @@ import * as THREE from "three";
 /** Powtórzenie kafla mikrostruktury na atlasie UV skóry. */
 export const REPEAT_SKORY = 16;
 /** Siła mapy normalnych (0–1): wyraźne pory z bliska, bez „pomarańczowej skórki”. */
-export const SILA_POROW = 0.34;
+export const SILA_POROW = 0.45;
 const N = 1024;
 
 let pamiec: { normalne: THREE.DataTexture; szorstkosc: THREE.DataTexture } | null = null;
@@ -73,6 +73,16 @@ export function rozgrzejMapySkory(budzetMs = 40, gotowe?: () => void): void {
   const dalej = () => { const t0 = Date.now(); for (;;) { if (pamiec) { gotowe?.(); return; } const k0 = Date.now(); const r = g.next(); krok = Date.now() - k0; if (r.done) { gotowe?.(); return; } if (Date.now() - t0 + krok >= budzetMs) break; }
     if (ric) ric(dalej, { timeout: 1000 }); else setTimeout(dalej, 0); };
   if (ric) ric(dalej, { timeout: 1000 }); else setTimeout(dalej, 0);
+}
+let genKrokow: ReturnType<typeof mapySkoryKroki> | null = null;
+/** 2.1.25 (start sceny porcjami, S7/S4): ten sam generator kroków co rozgrzejMapySkory, ale synchronicznie w budżecie `budzetMs`
+ *  (krok budowy sceny między await porcja()); true — mapy gotowe (wynik bit w bit jak mapySkory()). */
+export function krokMapySkory(budzetMs = 180): boolean {
+  if (pamiec) return true;
+  genKrokow ??= mapySkoryKroki();
+  const t0 = Date.now();
+  do { if (genKrokow.next().done) { genKrokow = null; return true; } } while (Date.now() - t0 < budzetMs);
+  return !!pamiec;
 }
 function* mapySkoryKroki(): Generator<void, { normalne: THREE.DataTexture; szorstkosc: THREE.DataTexture }, undefined> {
   const H = yield* poleWysokosciKroki(N, 20120), n = N, nor = new Uint8Array(new ArrayBuffer(n * n * 4)), sz = new Uint8Array(new ArrayBuffer(n * n * 4)), wrap = (i: number) => ((i % n) + n) % n;

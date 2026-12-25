@@ -163,6 +163,10 @@ float bzGoraTermo(vec3 q, float typ) {
   return typ > 1.5 ? mix(1.634, 1.668, tyl) : mix(1.599, 1.634, tyl);
 }
 float bzRSzyi(vec3 q) { return length(vec2(q.x, q.z - 0.025)); }
+// 2.1.26 [postac] (G50): golf termo — promień szyi od osi, do którego sięga dzianina nad 1,6 m. Szyja ciała 4K jest z przodu grubsza
+// (krtań: 0,079–0,084 m od osi na 1,60–1,62 m), a dawny próg 0,075 zostawiał z przodu pionową szczelinę skóry w golfie. Podbródek
+// zaczyna się od ~0,106 m (pomiar 3 osób, ciało 4K po morfach) — próg 0,092 go nie obejmuje.
+#define BZ_R_GOLFU 0.092
 `);
 /** P6 (tester): pomocniki GLSL modułu — każdy musi mieć strażnika, żeby podwójne wstrzyknięcie nie psuło programu. */
 export const GLSL_POMOCNIKI_BIELIZNY = { GLSL_RAMIE, GLSL_SZYJA, GLSL_BRZEG_NOG } as const;
@@ -422,7 +426,7 @@ export function bieliznaWSkorze(mat: THREE.Material): UniformyBielizny {
   lancuch(mat, "bielizna2", (sh) => {
     Object.assign(sh.uniforms, U);
     // golf: kołnierz odsunięty od szyi o 3 mm (grubość dzianiny), przy górnym brzegu wraca do skóry — bez przenikania przez brodę
-    vert(sh, "vBzK", `\nif (uTermoTyp > 1.5 && position.y > 1.57 && abs(position.x) < 0.12 && bzRSzyi(position) < 0.075) { float gt = bzGoraTermo(position, uTermoTyp); transformed += objectNormal * 0.003 * smoothstep(1.57, 1.6, position.y) * (1.0 - smoothstep(gt - 0.008, gt, position.y)); }`);
+    vert(sh, "vBzK", `\nif (uTermoTyp > 1.5 && position.y > 1.57 && abs(position.x) < 0.12 && bzRSzyi(position) < BZ_R_GOLFU) { float gt = bzGoraTermo(position, uTermoTyp); transformed += objectNormal * 0.003 * smoothstep(1.57, 1.6, position.y) * (1.0 - smoothstep(gt - 0.008, gt, position.y)); }`);
     sh.vertexShader = sh.vertexShader.replace("#include <common>", `#include <common>\nuniform float uTermoTyp;\n${GLSL_SZYJA}`);
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vBzK;\nuniform vec3 uLajk; uniform float uCut; uniform sampler2D uLjL; uniform vec3 uLjLK; uniform float uLjLN; uniform vec3 uGetK; uniform float uGetOd; uniform float uGetDo; uniform vec3 uTermo; uniform float uTermoTyp;\n${GLSL_SZYJA}${GLSL_BRZEG_NOG}`)
       .replace("#include <alphamap_fragment>", `#include <alphamap_fragment>
@@ -440,7 +444,7 @@ if (uTermoTyp > 0.5 && abs(vBzK.x) < 0.2 && vBzK.y > 1.3) {
   float gt = bzGoraTermo(vBzK, uTermoTyp);
   float rs = bzRSzyi(vBzK);
   // termo okrywa cały tułów i barki: skóra widoczna nad koszulką na mięśniu czworobocznym (poza szyją) też jest termo
-  if ((vBzK.y < gt && (vBzK.y < 1.6 || rs < 0.075)) || (abs(vBzK.x) > 0.06 && rs > 0.072 && vBzK.y < 1.632)) {
+  if ((vBzK.y < gt && (vBzK.y < 1.6 || rs < BZ_R_GOLFU)) || (abs(vBzK.x) > 0.06 && rs > 0.072 && vBzK.y < 1.632)) {
     bzR = 0.94; diffuseColor.rgb = uTermo * 0.93;
     if (uTermoTyp > 1.5) { // golf: pionowy ściągacz, zawinięty górny brzeg 1,2 cm, cień przy kołnierzu koszulki
       float kat = atan(vBzK.x, vBzK.z - 0.025);

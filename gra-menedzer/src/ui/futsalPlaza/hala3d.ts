@@ -18,6 +18,9 @@ import { PRZEPIS_1 } from "../../engine/futsalPlaza/obiekty";
 import type { ProjektHali } from "./generatorObiektow";
 import { tlumFP, miejscaZModulu, type MiejsceKibica } from "./tlumFP";
 import { teksturaTablicy } from "./tablicaFP";
+import { zbudujStanowiskoCzwartego } from "../three/lawkaRezerwowych3d";
+import { lawka3d } from "../ubiorSztabu3d";
+import type { WyposazenieLawki } from "../../engine/generatorUbioru";
 
 export const HALA = {
   strefa: { min: 1.5, konce: 3, lawki: 4.5, bok: 3 }, // m od linii; min — PZPN; reszta — MODEL (≥ min)
@@ -68,6 +71,17 @@ export function geometriaKrzeselka(lekka: boolean): THREE.BufferGeometry {
   g.computeVertexNormals(); return g;
 }
 
+/** 2.1.27 (nagrania transmisji FE od gracza): trybuny w półcieniu, parkiet jasny — oświetlenie hali skierowane na pole gry (normy
+ *  oświetlenia obiektów sportowych podają natężenie tylko na polu gry, PN-EN 12193), widownia dostaje światło rozproszone. Jasność
+ *  krzesełek, balustrad i kibiców × 0,62 — MODEL (z kadrów nagrań, bez pomiaru). Materiały klonowane — wspólny moduł trybun bez zmian. */
+export const CIEN_TRYBUN = 0.62;
+function przyciemnijTrybune(gr: THREE.Object3D, k: number) {
+  const kopie = new Map<THREE.Material, THREE.Material>();
+  const ciemny = (m: THREE.Material) => { if ((m as THREE.ShaderMaterial).isShaderMaterial || !(m as THREE.MeshStandardMaterial).color) return m;
+    let c = kopie.get(m); if (!c) { c = m.clone(); c.onBeforeCompile = m.onBeforeCompile; c.customProgramCacheKey = m.customProgramCacheKey; (c as THREE.MeshStandardMaterial).color.multiplyScalar(k); kopie.set(m, c); } return c; };
+  gr.traverse((o) => { const ms = o as THREE.Mesh; if (!ms.isMesh || !ms.material) return; ms.material = Array.isArray(ms.material) ? ms.material.map(ciemny) : ciemny(ms.material); });
+}
+
 export type Strona = "N" | "S" | "E" | "W";
 /** Ramy współrzędnych boku: punkt (t wzdłuż, u od frontu w głąb, y) → świat. */
 export function rama(st: Strona, front: number): (t: number, u: number, y: number) => THREE.Vector3 {
@@ -90,17 +104,17 @@ export function zbudujHale(o: { nazwa: string; dl: number; szer: number; pojemno
   const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
   // ——— trybuny: wspólny moduł stadionu (sesja 7: zbudujTrybuneModulowa — rzędy, przejścia, krzesełka 3D z LOD, balustrada przed
   // pierwszym rzędem jak w hali); tu tylko układ hali (generator: boki, rzędy, barwy, wyblaknięcie)
-  const geoK = geometriaKrzeselka(lekka); let nK = 0; const miejscaK: MiejsceKibica[] = [];
+  let nK = 0; const miejscaK: MiejsceKibica[] = [];
   const kolory = (TR?.kolory ?? [W.kolMiejsc, W.kolMiejsc2]).map((c) => new THREE.Color(c).lerp(new THREE.Color(0xd8d8d0), TR?.wyblakniecie ?? 0)); /* wyblaknięcie od światła */ const uklad = TR?.uklad ?? "sektory";
   const wzor = kolory.length === 1 ? "jednolity" : uklad === "sektory" ? "sektory" : uklad === "gora-dol" ? "pasy" : "mozaika";
   for (const b of W.boki) {
     const t = zbudujTrybuneModulowa({ st: b.strona, front: front[b.strona], dl: dlBoku[b.strona] - (b.typ === "stala" ? 0.4 : 1.0), rzedy: b.rzedy, y0: b.typ === "teleskop" ? HALA.teleskop.wznios : HALA.stala.wznios,
       krzeselka: kolory.map((c) => `#${c.getHexString()}`), wzor, barierka: true, lekka, ziarno: W.ziarno ^ hashS(b.strona) });
-    g.add(t.grupa); const mk = miejscaZModulu(t.miejsca); nK += mk.length; for (const m of mk) miejscaK.push(m);
+    przyciemnijTrybune(t.grupa, CIEN_TRYBUN); g.add(t.grupa); const mk = miejscaZModulu(t.miejsca); nK += mk.length; for (const m of mk) miejscaK.push(m);
   }
   { // kibice (wspólny tłum 3D gry) — zapełnienie z frekwencji (widok), barwy z ziarna hali
     const RK = los(W.ziarno ^ 0x7c1b); const k1 = new THREE.Color().setHSL(RK(), 0.65, 0.42), k2 = RK() < 0.5 ? new THREE.Color(0xf4f4f2) : new THREE.Color().setHSL(RK(), 0.6, 0.3);
-    const tl = tlumFP(miejscaK, `${o.nazwa}|${W.ziarno}`, `#${k1.getHexString()}`, `#${k2.getHexString()}`, o.zapelnienie ?? 0.5 + RK() * 0.4, lekka); if (tl.siatka) g.add(tl.siatka); g.userData.emocje = tl.emocje; }
+    const tl = tlumFP(miejscaK, `${o.nazwa}|${W.ziarno}`, `#${k1.getHexString()}`, `#${k2.getHexString()}`, o.zapelnienie ?? 0.5 + RK() * 0.4, lekka); if (tl.siatka) { (tl.siatka.material as THREE.MeshLambertMaterial).color?.setScalar(CIEN_TRYBUN); g.add(tl.siatka); } g.userData.emocje = tl.emocje; }
   // ——— ściany: cokół (maty ochronne z listwą albo deska odbojowa), okładzina górna (pionowa / pozioma / kaseton), okna (pas górny)
   const tekst = (w: number, h: number, rys: (x: CanvasRenderingContext2D) => void) => { if (!plotno) return null; const c = document.createElement("canvas"); c.width = w; c.height = h; rys(c.getContext("2d")!); const t2 = new THREE.CanvasTexture(c); t2.wrapS = t2.wrapT = THREE.RepeatWrapping; t2.anisotropy = 8; return t2; };
   const cokol = B?.cokol ?? "mata"; const hC = cokol === "mata" ? 2 : 1.2; // wysokość cokołu — MODEL
@@ -219,14 +233,16 @@ export function zbudujHale(o: { nazwa: string; dl: number; szer: number; pojemno
       xx.beginPath(); xx.arc(42, 34, 10, 0, 7); xx.fill(); xx.lineWidth = 9; xx.strokeStyle = "#fff"; xx.beginPath(); xx.moveTo(42, 46); xx.lineTo(36, 78); xx.lineTo(22, 104); xx.moveTo(36, 78); xx.lineTo(56, 100); xx.moveTo(40, 56); xx.lineTo(60, 66); xx.moveTo(40, 56); xx.lineTo(22, 64); xx.stroke(); });
     if (zn) zn.colorSpace = THREE.SRGBColorSpace; const mZn = new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffffff, emissiveMap: zn ?? undefined, emissiveIntensity: 1.3 });
     for (let i = 0; i < Math.min(nWej, 4); i++) { const [x, z, ry] = pozW[i]; const s2 = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.3), mZn); s2.position.set(x + Math.sin(ry) * 0.06, 3.15, z + Math.cos(ry) * 0.06); s2.rotation.y = ry; g.add(s2); } }
-  // ——— ławki rezerwowych i stolik sędziego czasowego
-  const Z = PRZEPIS_1.futsal.znaki; const zL = S / 2 + 1 + 0.5; const pozL: THREE.Matrix4[] = [];
-  for (const k of [-1, 1]) { const xs = k * (Z.zmianaOd + Z.zmianaDl / 2); const rama2 = new THREE.Mesh(new RoundedBoxGeometry(5.2, 0.05, 0.5, 2, 0.01), mStal); rama2.position.set(xs, 0.4, zL + 0.25); g.add(rama2);
-    for (const dx of [-2.4, 0, 2.4]) { const n2 = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.4, 10), mStal); n2.position.set(xs + dx, 0.2, zL + 0.25); g.add(n2); }
-    for (let i = 0; i < 9; i++) pozL.push(new THREE.Matrix4().makeRotationY(Math.PI).setPosition(xs - 2.3 + i * 0.575, 0.425, zL + 0.25)); }
-  const imL = new THREE.InstancedMesh(geoK, new THREE.MeshPhysicalMaterial({ color: 0x23272b, roughness: 0.4, clearcoat: 0.3 }), pozL.length); pozL.forEach((m, i) => imL.setMatrixAt(i, m)); g.add(imL);
-  const blat = new THREE.Mesh(new RoundedBoxGeometry(2.4, 0.04, 0.8, 2, 0.01), new THREE.MeshStandardMaterial({ color: 0xf2f2f2, roughness: 0.5 })); blat.position.set(0, 0.75, S / 2 + 2.1); g.add(blat);
-  for (const [dx, dz] of [[-1.1, -0.35], [1.1, -0.35], [-1.1, 0.35], [1.1, 0.35]]) { const n2 = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.73, 10), mStal); n2.position.set(dx, 0.365, S / 2 + 2.1 + dz); g.add(n2); }
+  // ——— ławki rezerwowych i stolik sędziego mierzącego czas — 2.1.26: gotowe moduły sesji 7 zamiast własnych brył (dane miejsc bez zmian:
+  // profilDyscypliny3d.lawki / stolik). Ławka: ubiorSztabu3d.lawka3d (generator ubioru — fotele / krzesełka / ławka gimnastyczna wg szczebla,
+  // skrzynka bidonów; bez wiaty — hala jest zadaszona), 9 miejsc co 0,575 m przed strefą zmian, oparcia za plecami (obrót jak siedziskaLawki).
+  // Stolik: dwa stanowiska sędziego technicznego (lawkaRezerwowych3d.zbudujStanowiskoCzwartego — stolik i krzesło) przy linii środkowej:
+  // trzeci sędzia i mierzący czas (Przepis 6 Futsal FIFA 2025/26). Typ siedzisk wg poziomu rozgrywek — MODEL (brak regulaminu ławek hali).
+  const Z = PRZEPIS_1.futsal.znaki; const zL = S / 2 + 1 + 0.5; const pz = P?.poziom ?? 3;
+  const wyp: WyposazenieLawki = { typ: pz <= 1 ? "foteleStadionowe" : pz <= 3 ? "wiataAkrylowa" : "lawkaDrewniana", zadaszona: false, podgrzewane: false, miejsc: 9, koce: 0, bidony: 6, tablet: false, skrzynkaNapojow: true, opis: "ławka rezerwowych hali" };
+  for (const k of [-1, 1]) { const lw = lawka3d(wyp, `#${kolory[0].clone().lerp(new THREE.Color(0x23272b), 0.55).getHexString()}`, 9, 0.575); lw.name = "lawka-rezerwowych-hali";
+    lw.rotation.y = Math.PI; lw.position.set(k * (Z.zmianaOd + Z.zmianaDl / 2), 0, zL + 0.25); g.add(lw); }
+  for (const dx of [-0.6, 0.6]) { const st4 = zbudujStanowiskoCzwartego(lekka); st4.position.set(dx, 0, S / 2 + 2.1); g.add(st4); }
   // 2.1.20: akustyka dla dźwięku meczu (sesja 7, dzwiek/relacja.startZHali → akustykaHali, Sabine): wnętrze hali tak, jak je zbudowano —
   // długość i szerokość między ścianami, wysokość pod poszycie; sufit pominięty (sesja 7: brak danych → typowy sufit hali, MODEL — goły „false” dawał 4 s pogłosu)
   g.userData.akustyka = { hala: { dl: Math.round(2 * X * 10) / 10, sz: Math.round((Zn + Zs) * 10) / 10, wys: Math.round((H + 1.6) * 10) / 10 }, pojemnosc: nK, nazwaHali: o.nazwa };

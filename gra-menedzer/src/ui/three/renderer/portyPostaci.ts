@@ -124,11 +124,11 @@ const skoraJednolita = FnL( ( [ alb_immutable, jas_immutable ]: W[] ) => {
 /** 2.1.20 (E2, skóra wg N10): lustro GLSL twarzModelu — „wrap lighting” rozproszenia podpowierzchniowego (światło za granicą cienia,
  *  ciepły pas w strefie przejścia) tylko dla skóry 4K (uOczy3d); połysk jak w PhysicalLightingModel (twarde dotNL). */
 class SkoraLM extends (PhysicalLightingModel as unknown as new () => { direct(a: unknown): void }) {
-  constructor(private uO: W) { super(); }
+  constructor(private uO: W, private ao: W = float(1)) { super(); }
   direct({ lightDirection, lightColor, reflectedLight }: { lightDirection: W; lightColor: W; reflectedLight: W }): void {
     const nl: W = transformedNormalView.dot(lightDirection), irr: W = nl.clamp().mul(lightColor);
-    const wr: W = nl.add(0.4).div(1.4).clamp(), tr: W = smoothstep(-0.4, 0.1, nl).mul(sub(1.0, smoothstep(0.1, 0.55, nl)));
-    const dW: W = lightColor.mul(vec3(0.93, 0.95, 0.96).mul(wr).add(vec3(0.08, 0.03, 0.015).mul(tr)));
+    const wr: W = nl.add(0.25).div(1.25).clamp(), tr: W = smoothstep(-0.4, 0.1, nl).mul(sub(1.0, smoothstep(0.1, 0.55, nl))); // sesja 5 (agent F): węższe owinięcie (0,4 → 0,25)
+    const dW: W = lightColor.mul(vec3(0.93, 0.95, 0.96).mul(wr).add(vec3(0.08, 0.03, 0.015).mul(tr))).mul(mix(float(1.0), this.ao, 0.4)); // mikrocień wnęk (aoTwarzy)
     reflectedLight.directDiffuse.addAssign(select(this.uO.greaterThan(0.5), dW, irr).mul(BRDF_Lambert({ diffuseColor: diffuseColor.rgb })));
     reflectedLight.directSpecular.addAssign(irr.mul(BRDF_GGX({ lightDirection, f0: specularColor, f90: float(1.0), roughness: roughnessW } as never)));
   }
@@ -136,9 +136,9 @@ class SkoraLM extends (PhysicalLightingModel as unknown as new () => { direct(a:
 function twarz(dane: unknown, m: THREE.Material): THREE.Material {
   const n = wezlowy(m); const U = dane as U | undefined;
   if (!U?.uTwS) return n; // klon bez danych (np. czapka bez tekstury) — sam materiał
-  { const uO = zU(U.uOczy3d, 0); (n as unknown as { setupLightingModel: () => unknown }).setupLightingModel = () => new SkoraLM(uO); }
   const uWlosyT = zU(U.uWlosyT), uSiwT = zU(U.uSiwT), uZarT = zU(U.uZarT), uBrwiT = zU(U.uBrwiT), uOkoT = zU(U.uOkoT), uFrT = zU(U.uFrT), uOczy3d = zU(U.uOczy3d, 0); // 2.1.20: prawdziwe oczy postaci 4K
   const uSkoraP = zU(U.uSkoraP), uLinT = zU(U.uLinT), uTwS = zU(U.uTwS), uTwT = zU(U.uTwT);
+  const tLiniaW = (U.tLiniaW?.value as THREE.Texture | undefined) ?? null, uLiniaW = zU(U.uLiniaW, 0), uKanalW = zU(U.uKanalW, new THREE.Vector4(1, 0, 0, 0)), uKartW = zU(U.uKartW, new THREE.Vector4(200, 201, 2, 3)); // sesja 5: maska linii włosów (postac4k/liniaWlosow4k)
   const uZOko = zU(U.uZOko, new THREE.Vector4(1, 1, 0, 0)), uZMim = zU(U.uZMim, new THREE.Vector4()), uZSkora = zU(U.uZSkora, new THREE.Vector4()), uZStarz = zU(U.uZStarz, new THREE.Vector4());
   const uZDet = zU(U.uZDet, new THREE.Vector4()), uZPiep0 = zU(U.uZPiep0, new THREE.Vector4()), uZPiep1 = zU(U.uZPiep1, new THREE.Vector4()), uZPiep2 = zU(U.uZPiep2, new THREE.Vector4()), uZPiep3 = zU(U.uZPiep3, new THREE.Vector4());
   const uZBlizna = zU(U.uZBlizna, new THREE.Vector4()), uZUsta = zU(U.uZUsta, new THREE.Vector4());
@@ -146,6 +146,20 @@ function twarz(dane: unknown, m: THREE.Material): THREE.Material {
   const uKrajT: W = uniformArray(kraj as never, "vec2");
   // pozycja i normalna spoczynkowa w układzie głowy portretu (przed morfami i kośćmi — jak vTw/vTwN w GLSL)
   const vTw: W = varying(positionGeometry.sub(uTwT).mul(uTwS)), vTwN: W = varying(normalGeometry);
+  // sesja 5 (agent F): okluzja otoczenia twarzy 4K — lustro GLSL_AO_TWARZY (twarzModelu): światło pośrednie (aoNode) i ×0,4 bezpośrednie
+  const aoTw: W = FnL(() => { const p = vec3(vTw); const ax = abs(p.x), prz = smoothstep(-0.02, 0.01, p.z);
+    const g = (dx: W, sx: number, dy: W, sy: number) => exp(pow(dx.div(sx), 2.0).negate().sub(pow(dy.div(sy), 2.0)));
+    const ocz = g(ax.sub(0.03), 0.018, p.y.sub(0.004), 0.007).mul(prz).add(g(ax.sub(0.015), 0.007, p.y, 0.009).mul(prz).mul(0.8));
+    const nosB = g(ax.sub(0.017), 0.006, p.y.add(0.042), 0.01).mul(smoothstep(0.015, 0.035, p.z));
+    const podN = g(ax, 0.013, p.y.add(0.056), 0.0055).mul(smoothstep(0.02, 0.04, p.z));
+    const fal = g(ax.sub(0.028), 0.007, p.y.add(0.062), 0.013).mul(prz), kac = g(ax.sub(0.026), 0.005, p.y.add(0.072), 0.005).mul(prz);
+    const podW = g(ax, 0.018, p.y.add(0.088), 0.005).mul(prz), polC = g(ax.sub(0.052), 0.018, p.y.add(0.058), 0.012).mul(smoothstep(-0.03, 0.0, p.z));
+    const szyja = exp(pow(p.y.add(0.128).div(0.018), 2.0).negate()).mul(smoothstep(0.065, 0.03, ax)).mul(smoothstep(-0.06, -0.02, p.z));
+    const glowa = mix(float(1.0), float(0.88), smoothstep(-0.2, -0.12, p.y));
+    const a = glowa.mul(clamp(sub(1.0, ocz.mul(0.55).add(nosB.mul(0.45)).add(podN.mul(0.5)).add(fal.mul(0.35)).add(kac.mul(0.35)).add(podW.mul(0.4)).add(polC.mul(0.25)).add(szyja.mul(0.45))), 0.35, 1.0));
+    return select(uOczy3d.greaterThan(0.5), a, float(1.0)); })();
+  n.aoNode = aoTw;
+  (n as unknown as { setupLightingModel: () => unknown }).setupLightingModel = () => new SkoraLM(uOczy3d, aoTw);
   const liniaT = FnL( ( [ az_immutable ]: W[] ) => {
 
   	const az = float( az_immutable ).toVar();
@@ -354,6 +368,7 @@ function twarz(dane: unknown, m: THREE.Material): THREE.Material {
   		const q = vec3( p.sub( vec3( 0.0, 0.012, - 0.072 ) ) ).toVar();
   		const r = float( length( q ) ).toVar();
   		const el = float( asin( clamp( q.y.div( r ), - 1.0, 1.0 ) ) ).toVar(), az = float( abs( atan2( q.x, q.z ) ) ).toVar();
+  		const stara = (): void => { // dawna farba włosów (lustro GLSL)
   		const nW = float( szumT( p.mul( 150.0 ) ).mul( 0.6 ).add( szumT( p.mul( 420.0 ) ).mul( 0.4 ) ) ).toVar();
   		const pole = float( el.sub( liniaT( az ) ).add( nW.sub( 0.5 ).mul( mix( 0.035, 0.012, uOczy3d ) ) ).add( select( uLinT.w.greaterThan( 1.5 ), 0.08, 0.0 ) ) ).toVar();
   		const wl = float( smoothstep( - 0.012, 0.012, pole ) ).toVar();
@@ -403,6 +418,27 @@ function twarz(dane: unknown, m: THREE.Material): THREE.Material {
   		If( uOczy3d.greaterThan( 0.5 ), () => { alb.assign( mix( alb, alb.mul( 0.7 ).add( kG.mul( 0.2 ) ), smoothstep( - 0.022, 0.01, pole ).mul( uszyM ) ) ); } );
   		alb.mulAssign( sub( 1.0, exp( pow( pole.add( 0.01 ).div( 0.014 ), 2.0 ).negate() ).mul( 0.22 ).mul( smoothstep( 1.0, 1.35, length( vec3( ax, p.y, p.z ).sub( uC ).div( uR ) ) ) ).mul( smoothstep( - 0.11, - 0.085, p.y ) ).mul( uOczy3d ) ) );
   		alb.assign( mix( alb, kG, pokrycie ) );
+  		};
+  		if ( tLiniaW ) { // sesja 5: maska linii włosów wypalona w Blenderze (lustro GLSL #ifdef LINIA_W; tylko skóra 4K w pełnej grafice)
+  			If( uLiniaW.greaterThan( 0.5 ), () => {
+  				const uCM = vec3( 0.077, - 0.011, - 0.080 ), uRM = vec3( 0.021, 0.042, 0.031 ); // małżowina 4K (lustro GLSL)
+  				const uszyM = float( sub( 1.0, sub( 1.0, smoothstep( 1.0, 1.2, length( vec3( ax, p.y, p.z ).sub( uCM ).div( uRM ) ) ) ).mul( smoothstep( 0.0725, 0.0755, ax ) ) ) ).toVar();
+  				const bok = smoothstep( 50.0, 75.0, degrees( az ) ).mul( sub( 1.0, smoothstep( 0.05, 0.4, el ) ) ), krotkie = sub( 1.0, smoothstep( 0.3, 1.6, uFrT.y ) );
+  				const kG = vec3( mix( uWlosyT.mul( uWlosyT ), vec3( 0.42, 0.41, 0.4 ), clamp( uSiwT.mul( add( 1.0, bok.mul( 0.9 ) ) ), 0.0, 1.0 ).mul( 0.9 ) ) ).toVar();
+  				kG.mulAssign( mul( 1.3, add( 0.75, mul( 0.45, szumT( p.mul( vec3( 380.0, 380.0, 120.0 ) ) ) ).mul( mix( 1.0, 0.6, krotkie ) ) ) ) ); // jeden szum zamiast pięciu
+  				const azD = degrees( az ), przM = sub( 1.0, smoothstep( 28.0, 50.0, azD ) ); // tylko łuk czoła (lustro GLSL)
+  				const elM = degrees( el.sub( uLinT.x.mul( przM ) ).sub( uLinT.y.mul( 0.26 ).mul( exp( pow( azD.sub( 40.0 ).div( 16.0 ), 2.0 ).negate() ) ) ).sub( uLinT.y.mul( 0.05 ).mul( przM ) ) ).toVar();
+  				const uvW = vec2( az.mul( 0.31830989 ), elM.add( 56.0 ).div( 108.0 ) );
+  				const aW = dot( texture( tLiniaW, uvW ), uKanalW ).toVar(), cW = dot( texture( tLiniaW, uvW ).bias( 2.5 ), uKanalW ); // kanał fryzury (lustro GLSL)
+  				const kartW = smoothstep( uKartW.x, uKartW.y, elM ).mul( sub( 1.0, smoothstep( uKartW.z, uKartW.w, cos( el ).mul( sin( az ) ) ) ) );
+  				const lysW = float( uszyM ).toVar();
+  				If( uLinT.z.greaterThan( 0.0 ), () => { lysW.mulAssign( smoothstep( uLinT.z.sub( 0.1 ), uLinT.z.add( 0.08 ), acos( clamp( q.y.mul( 0.97 ).sub( q.z.mul( 0.24 ) ).div( r ), - 1.0, 1.0 ) ) ) ); } );
+  				const kM = kG.mul( mix( 1.0, 0.62, kartW ) ).mul( add( 0.7, aW.mul( 0.3 ) ) ).toVar();
+  				kM.assign( mix( kM, vec3( dot( kM, vec3( 0.3, 0.55, 0.15 ) ) ), sub( 1.0, kartW ).mul( 0.25 ) ) ); // krótkie boki mniej nasycone (lustro GLSL)
+  				alb.assign( mix( alb, mix( alb, vec3( dot( alb, vec3( 0.3, 0.55, 0.15 ) ) ), 0.45 ).mul( 0.66 ).add( kM.mul( 0.1 ) ), cW.mul( lysW ) ) );
+  				alb.assign( mix( alb, kM, aW.mul( lysW ) ) );
+  			} ).Else( stara );
+  		} else stara();
 
   	} );
 

@@ -515,7 +515,7 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                   />
                 )}
                 {z.doplataMacierzystego ? <Wiersz etyk="Dopłata macierzystego" wart={`${zl(z.doplataMacierzystego)}/kolejkę`} /> : null}
-                <Wiersz etyk="W sezonie" wart={`${bilansSezonu(s, z).mecze} mecz. · ${bilansSezonu(s, z).gole} gol. · 🟨${z.kartki}${z.zawieszenie ? ` · ⛔${z.zawieszenie}` : ""}`} />
+                {(() => { const b = bilansSezonu(s, z); return <Wiersz etyk="W sezonie" wart={`${b.mecze} mecz. · ${b.gole} gol. · 🟨${z.kartki}${z.zawieszenie ? ` · ⛔${z.zawieszenie}` : ""}${b.rez.mecze ? ` (w tym w innym zespole klubu: ${b.rez.mecze} mecz. · ${b.rez.gole} gol.)` : ""}`} />; })() /* 2.1.25 (G23): jawny podział — rezerwy (PZPN IX/140) */}
                 {(() => { const l = licznikiKartek(s, z); if (l.length < 2 && !l[0]?.pauza) return null; return <Wiersz etyk="Kartki wg rozgrywek" wart={l.map((x) => `${x.rozgrywki}: 🟨${x.zolte}${x.pauza ? ` ⛔${x.pauza}` : ""}`).join(" · ")} />; })() /* 2.1.21 (P25): osobne liczniki — liga, Puchar Polski, UEFA */}
                 {(() => { const d = dorobekSpozaKlubu(z); if (!d) return null; const k = statyKlubowe(s, z); return <Wiersz etyk="W obecnym klubie" wart={`${k.mecze} mecz. · ${k.gole} gol. (wcześniej w innym klubie: ${d.mecze} mecz. · ${d.gole} gol.)`} />; })()}
                 {z.kontuzja > 0 && <Wiersz etyk="Kontuzja" wart={z.uraz ? opisPowrotu(s, z) : `${odm(z.kontuzja, "kolejka", "kolejki", "kolejek")}`} kolor={K.czerwony} />}

@@ -5,6 +5,7 @@
 // (ostre tekstury, atlas, decale) trafia tu sama. Światło studyjne jak w 360° (klucz z cieniem, wypełnienie, kontra), cienie
 // własne postaci (ręce na tułowiu, koszulka na spodenkach). Tło przezroczyste — bez plamy cienia na podłodze (decyzja gracza).
 // Render na wspólnym rendererze offscreen (renderer.ts) — kontekst zwalniany zaraz po pracy.
+import { parametryAktywne } from "../jakosc4k/profil";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { ladujModelPilkarza } from "../three/pilkarzModel";
@@ -73,6 +74,7 @@ export async function renderujPostac(o: OpcjePostaci3D): Promise<{ blob: Blob; c
       try { warstwyPoUtworzeniu(post.rig, ub); } catch { /* model bez rig */ }
       try { if (post.rig) opaskaKapitana3D(post.rig, p.opaski?.kapitan ?? null, false, kolorRekawaProjektu(p), drugaOpaska3D(p)); } catch { /* model bez rig */ } // 2.1.15: opaska kapitana 3D
       try { ustawPozeZdjecia(post, "stoi", (seed % 100) / 100); rozluznijRece(post, seed); } catch { /* postać proceduralna */ }
+      if (parametryAktywne().profil !== "slaby") post.twarzM?.zywa?.wymusLod(2); // 2.1.26 (G50): jedna postać z bliska — pełny poziom twarzy (obraz z jednego renderu)
       await nowyTakt();
       post.g.traverse((x) => {
         const m = x as THREE.Mesh; if (!m.isMesh) return;

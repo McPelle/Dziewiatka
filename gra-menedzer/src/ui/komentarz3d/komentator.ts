@@ -405,10 +405,10 @@ export class Komentator {
   }
   /** K14: futsal (Futsal Laws of the Game, Przepis 13): od 6. faulu akumulowanego drużyny w połowie — rzut wolny
    *  z 10 m bez muru. Ostrzeżenie przy 5., przepis przy 6. i kolejnych. Licznik zeruje się w drugiej połowie. */
-  private faulAkumulowany(s: Strona, t: number) {
+  private faulAkumulowany(s: Strona, t: number, bezRzutu = false) {
     const n = ++this.fauleF[s];
     if (n === 5) this.pozniej(t, 1600, () => { this.powiedz("fFaul5", 7, 0.5, t + 1600, { ...this.druzynaPola(s), n: "5" }, true, { wazna: 5000 }); });
-    else if (n >= 6) this.pozniej(t, 1600, () => { this.powiedz("fFaul6", 8, 0.6, t + 1600, { ...this.druzynaPola(s), n: String(n) }, true, { wazna: 5000 }); });
+    else if (n >= 6) this.pozniej(t, 1600, () => { this.powiedz(bezRzutu ? "fFaul6Bez" : "fFaul6", 8, 0.6, t + 1600, { ...this.druzynaPola(s), n: String(n) }, true, { wazna: 5000 }); });
   }
   /** 2.1.23: plaża — minuta w tercji (Beach Soccer Laws, Przepis 7: 3 × 12 min). `z.polowa` = numer tercji (1–3). Koniec 1. i 2. tercji
    *  — wynik i krótka ocena eksperta (bez typu 1X2 — na piasku nie ma remisów); start 2. i 3. tercji; koniec meczu jak w 11 × 11 (remis → plRemis, K14). */
@@ -431,11 +431,11 @@ export class Komentator {
   }
   /** 2.1.23: futsal — faule akumulowane z licznika silnika hali (ten sam, który pokazuje belka TV), gdy kontekst ma `fauleZZewnatrz`.
    *  Zdanie przy 5. i każdym kolejnym faulu (K14: od 6. — rzut z 10 m). */
-  fauleAkumulowane(dom: number, gosc: number, t: number) {
+  fauleAkumulowane(dom: number, gosc: number, t: number, /** 2.1.24 (sesja 3): faulujący, których rzutu z 10 m scena w tej minucie nie gra — zdanie bez zapowiedzi rzutu */ bezRzutu?: Partial<Record<Strona, boolean>>) {
     if (this.duet.profil.id !== "futsal") return;
     for (const [s, n] of [["dom", dom], ["gosc", gosc]] as [Strona, number][]) {
       if (n < this.fauleF[s]) { this.fauleF[s] = n; continue; } // nowa połowa — licznik od zera
-      while (this.fauleF[s] < n) this.faulAkumulowany(s, t);
+      while (this.fauleF[s] < n) this.faulAkumulowany(s, t, !!bezRzutu?.[s]);
     }
   }
   /** K10: pola statystyk (strzały, celne, rożne) z policzonych zdarzeń silnika. */

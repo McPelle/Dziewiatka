@@ -1,0 +1,72 @@
+[
+ {
+  "stan": "maszty_1",
+  "profil": "iphone",
+  "noc": 1,
+  "szczebel": "wysoka",
+  "msCPU": 19.05,
+  "msRysowania": 15.32,
+  "wywolania": 335,
+  "trojkaty": 757269,
+  "rafMed": 3116.6,
+  "rafP95": 4033.1,
+  "commit": "07bdf337b + 2 maszty na „wysokiej”",
+  "maszty": 2
+ },
+ {
+  "stan": "maszty_1",
+  "profil": "iphone",
+  "noc": 1,
+  "szczebel": "wysoka",
+  "msCPU": 20.71,
+  "msRysowania": 16.73,
+  "wywolania": 335,
+  "trojkaty": 757269,
+  "rafMed": 3216.4,
+  "rafP95": 3933.2,
+  "commit": "07bdf337b + 2 maszty na „wysokiej”",
+  "maszty": 2
+ },
+ {
+  "stan": "maszty_1",
+  "profil": "iphone17promax",
+  "noc": 1,
+  "szczebel": "4K",
+  "msCPU": 43.71,
+  "msRysowania": 37.96,
+  "wywolania": 1152,
+  "trojkaty": 3287646,
+  "rafMed": 6533.1,
+  "rafP95": 6949.7,
+  "commit": "07bdf337b + 2 maszty na „wysokiej”",
+  "maszty": 4
+ },
+ {
+  "stan": "maszty_2",
+  "profil": "iphone",
+  "noc": 1,
+  "szczebel": "wysoka",
+  "msCPU": 17.49,
+  "msRysowania": 14.12,
+  "wywolania": 339,
+  "trojkaty": 787537,
+  "rafMed": 2983.2,
+  "rafP95": 3116.5,
+  "commit": "07bdf337b + 2 maszty na „wysokiej”",
+  "maszty": 2
+ },
+ {
+  "stan": "maszty_2",
+  "profil": "iphone",
+  "noc": 1,
+  "szczebel": "wysoka",
+  "msCPU": 18.26,
+  "msRysowania": 14.9,
+  "wywolania": 339,
+  "trojkaty": 787537,
+  "rafMed": 2966.5,
+  "rafP95": 3049.8,
+  "commit": "07bdf337b + 2 maszty na „wysokiej”",
+  "maszty": 2
+ }
+]
