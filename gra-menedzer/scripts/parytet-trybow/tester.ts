@@ -9926,6 +9926,16 @@ async function sekcja291PrzygotujRenderOpcje() {
   ok(kompil.size === widoczne && kompil.has(lod.uuid) && !ms.some((m) => !m.visible && m !== lod && kompil.has(m.uuid)), `skompilowane wszystkie widoczne siatki i odsłonięty LOD (${kompil.size}/${widoczne}), żadna ukryta`);
   ok(komp === 1 && rend >= 1 && rend < 50 / 3, `kompozytor raz na końcu (${komp}); porcje siatek rosną przy krótkich krokach (renderów ${rend} zamiast ${Math.ceil(50 / 3)} przy stałej porcji 3)`);
   ok(JSON.stringify(przed) === JSON.stringify(po), "visible i warstwy wszystkich siatek przywrócone (także LOD — znów niewidoczny)");
+  // 2.1.25 (S4, 1c7abe4ce): z kompozytorem compile i porcje idą przy celu kompozytora (ten sam wariant programu co klatka), hak przed każdym
+  const celK = { id: "rt1" }, celEkr = { id: "przed" }; let cur: unknown = celEkr; const przyCelu: unknown[] = []; let haki = 0, hakPrzyCelu = 0;
+  const x2 = { getContext: () => gl, initTexture: () => {}, getRenderTarget: () => cur, setRenderTarget: (t: unknown) => { cur = t; },
+    compile: () => { przyCelu.push(cur); }, compileAsync: async () => { przyCelu.push(cur); }, setScissorTest: () => {}, setScissor: () => {}, render: () => { przyCelu.push(cur); } } as never;
+  await R.przygotujRender(x2, sc, new THREE.PerspectiveCamera(), 3, 4, { kompozytor: { render: () => {}, renderTarget1: celK as never }, przedRenderem: () => { haki++; if (cur === celK) hakPrzyCelu++; } });
+  ok(przyCelu.length > 2 && przyCelu.every((c) => c === celK) && cur === celEkr, `compile/porcje przy celu kompozytora (${przyCelu.length}/${przyCelu.length}), cel przywrócony po rozgrzaniu`);
+  ok(haki === przyCelu.length + 1 && hakPrzyCelu === przyCelu.length, `hak przedRenderem przed każdym compile/render (${haki} = ${przyCelu.length} + kompozytor)`);
+  cur = celEkr; przyCelu.length = 0; await R.przygotujRender(x2, sc, new THREE.PerspectiveCamera(), 3, 4, { cel: null });
+  const bez: unknown[] = [...przyCelu]; cur = celEkr; przyCelu.length = 0; await R.przygotujRender(x2, sc, new THREE.PerspectiveCamera());
+  ok(bez.every((c) => c === null) && przyCelu.every((c) => c === celEkr) && cur === celEkr, "cel: null = ekran; bez opcji cel nietknięty (portrety, stadion — jak dotąd)");
 }
 async function sekcja290MeczeJuniorowWszedzieTeSame() {
   console.log("\n290. 2.1.24 — G23: kariera zawodnika w U-17 — mecze, gole i asysty juniorów te same w kalendarzu (dziennik meczów) i w profilu; seniorzy osobno; po zapisie i wczytaniu");

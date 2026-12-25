@@ -97,12 +97,22 @@ export function ustawRozmiar(x: THREE.WebGLRenderer, w: number, h: number) { x.s
  *  płótno i rysuje całość z gotowych zasobów, więc obraz jest ten sam. */
 /** Opcje przygotujRender (2.1.25, prośby S4 — mecz po „GRAJ”): budżet czasu porcji zamiast stałej liczby, przejścia kompozytora,
  *  obiekty odsłaniane tylko na czas rozgrzania (np. poziomy LOD, które pokażą się dopiero z bliska). */
-export interface OpcjePrzygotowania { budzetMs?: number; kompozytor?: { render: () => void }; odslon?: THREE.Object3D[] }
+export interface OpcjePrzygotowania {
+  budzetMs?: number; kompozytor?: { render: () => void; renderTarget1?: THREE.WebGLRenderTarget }; odslon?: THREE.Object3D[];
+  /** 2.1.25 (S4): cel renderu przy kompilacji i porcjach. Z kompozytorem scena idzie do jego celu (HalfFloat, srgb-linear, bez tone mappingu),
+   *  a nie na ekran — programy kompilowane przy ekranie byłyby innym wariantem i kompilowały się drugi raz w 1. klatce. Domyślnie
+   *  kompozytor.renderTarget1, gdy jest; null = ekran. */
+  cel?: THREE.WebGLRenderTarget | null;
+  /** 2.1.25 (S4): wołane przed każdym compile/render rozgrzewki — np. włączenie cięcia (clipping), którego compile() sam nie zna. */
+  przedRenderem?: () => void;
+}
 export async function przygotujRender(x: THREE.WebGLRenderer, scena: THREE.Scene, kam: THREE.Camera, porcja = 3, porcjaMaterialow = 4, opcje: OpcjePrzygotowania = {}) {
   const gl = x.getContext(), siatki: THREE.Object3D[] = [], tekstury = new Set<THREE.Texture>();
   const odsl = (opcje.odslon ?? []).map((o) => [o, o.visible] as const); for (const [o] of odsl) o.visible = true; // LOD itp. — tylko na czas rozgrzania
   // budżet: porcja rośnie (×2, do 64), gdy krok trwał < połowy budżetu, maleje (÷2, od 1), gdy przekroczył — mniej płotów GPU przy setkach siatek
   const B = opcje.budzetMs ?? 0, dopasuj = (n: number, ms: number) => (!B ? n : ms < B / 2 ? Math.min(64, n * 2) : ms > B ? Math.max(1, Math.floor(n / 2)) : n);
+  const cel = opcje.cel !== undefined ? opcje.cel : opcje.kompozytor?.renderTarget1, zmienCel = cel !== undefined, celPrzed = zmienCel ? x.getRenderTarget() : null;
+  const przed = () => { if (zmienCel) x.setRenderTarget(cel ?? null); try { opcje.przedRenderem?.(); } catch { /* hak wywołującego */ } };
   try {
   scena.traverse((o) => {
     const m = o as THREE.Mesh; if (!m.isMesh) return; siatki.push(m);
@@ -121,13 +131,13 @@ export async function przygotujRender(x: THREE.WebGLRenderer, scena: THREE.Scene
       for (let i = 0, n = porcjaMaterialow; i < lista.length; ) {
         if (gl.isContextLost()) return;
         const juz = new Set(lista.slice(i, i + n).flat()); siatki.forEach((o, k) => { o.visible = widocz[k] && juz.has(o); });
-        const t0 = teraz(); try { x.compile(scena, kam); } catch { /* skompiluje się niżej / przy renderze */ } const ms = teraz() - t0;
+        przed(); const t0 = teraz(); try { x.compile(scena, kam); } catch { /* skompiluje się niżej / przy renderze */ } const ms = teraz() - t0;
         siatki.forEach((o, k) => { o.visible = widocz[k]; }); await poGpu(gl); await nowyTakt();
         i += n; n = dopasuj(n, ms);
       }
     } finally { siatki.forEach((o, k) => { o.visible = widocz[k]; }); }
   }
-  try { if (x.compileAsync) await Promise.race([x.compileAsync(scena, kam), new Promise((ok) => setTimeout(ok, 4000))]); else x.compile(scena, kam); } catch { /* skompiluje się przy renderze */ }
+  przed(); try { if (x.compileAsync) await Promise.race([x.compileAsync(scena, kam), new Promise((ok) => setTimeout(ok, 4000))]); else x.compile(scena, kam); } catch { /* skompiluje się przy renderze */ }
   await poGpu(gl);
   // haczyki klatki (mikser szkieletu, mimika) wyłączone na czas porcji: poza postaci idzie dalej tylko przy właściwym renderze, jak dotąd
   const maski = siatki.map((o) => o.layers.mask), haki = siatki.map((o) => (Object.prototype.hasOwnProperty.call(o, "onBeforeRender") ? o.onBeforeRender : null));
@@ -137,11 +147,11 @@ export async function przygotujRender(x: THREE.WebGLRenderer, scena: THREE.Scene
     for (let i = 0, n = porcja; i < siatki.length; ) {
       if (gl.isContextLost()) return;
       siatki.forEach((o, k) => { o.layers.mask = k >= i && k < i + n ? maski[k] : 0; });
-      const t0 = teraz(); x.render(scena, kam); const ms = teraz() - t0; await poGpu(gl);
+      przed(); const t0 = teraz(); x.render(scena, kam); const ms = teraz() - t0; await poGpu(gl);
       i += n; n = dopasuj(n, ms);
     }
-  } catch { /* wyśle właściwy render */ } finally { siatki.forEach((o, k) => { o.layers.mask = maski[k]; if (haki[k]) o.onBeforeRender = haki[k]!; }); x.setScissorTest(false); }
+  } catch { /* wyśle właściwy render */ } finally { siatki.forEach((o, k) => { o.layers.mask = maski[k]; if (haki[k]) o.onBeforeRender = haki[k]!; }); x.setScissorTest(false); if (zmienCel) x.setRenderTarget(celPrzed); }
   // przejścia kompozytora (poświata, korekta, wyjście): ich programy kompilują się przy pierwszym render() kompozytora — raz tutaj
-  if (opcje.kompozytor && !gl.isContextLost()) { await nowyTakt(); try { opcje.kompozytor.render(); } catch { /* skompiluje pierwsza klatka */ } await poGpu(gl); }
-  } finally { for (const [o, v] of odsl) o.visible = v; }
+  if (opcje.kompozytor && !gl.isContextLost()) { await nowyTakt(); try { opcje.przedRenderem?.(); opcje.kompozytor.render(); } catch { /* skompiluje pierwsza klatka */ } await poGpu(gl); }
+  } finally { for (const [o, v] of odsl) o.visible = v; if (zmienCel) x.setRenderTarget(celPrzed); }
 }
