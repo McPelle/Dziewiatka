@@ -48,9 +48,15 @@ const W = require('./wspolne'); const ms = require('./men_start'); const { PROFI
   console.log('miary (co 20 kroków):', JSON.stringify(miary.map((m) => [m.heap, m.plotna, m.webgl])));
   // 2b) 2.1.24 (G24): DZ_OBROTY=N — obrót = Tabela → klub → zawodnik → przybliżenie → zamknięcie; pomiar po 1, 20, 40, 60… obrotach
   //     (pamięć JS, płótna, żywe konteksty WebGL, renderer obrazów 3D: konteksty utworzone/zwolnione, prace, pamięć obrazów)
-  if (process.env.DZ_OBROTY) { const NO = Number(process.env.DZ_OBROTY); const pomiar = async (i) => { await cdp.send('HeapProfiler.collectGarbage').catch(() => {}); await p.waitForTimeout(500); const m = await miara(); const o = await p.evaluate(() => { try { const s = window.__dzObraz3d?.stan?.() ?? {}; const r = s.renderer ?? {}; const pm = s.pamiec ?? {}; return { kont: `${r.utworzone ?? r.utworzono ?? '?'}/${r.zwolnione ?? r.zwolniono ?? '?'}`, prace: r.prace ?? null, pamiecMB: Math.round(Object.values(pm).reduce((a, x) => a + (x?.kB ?? 0), 0) / 1024), wpisy: Object.values(pm).reduce((a, x) => a + (x?.wpisy ?? 0), 0) }; } catch (e) { return { blad: String(e).slice(0, 60) }; } });
+  if (process.env.DZ_OBROTY) { const NO = Number(process.env.DZ_OBROTY); const pomiar = async (i) => {
+      // DZ_MIEDZY_PRACAMI=1 (gra z __dzPamiec3d.wstrzymaj, 2.1.25): obrazy 3D wstrzymane na czas pomiaru, a pomiar po zakończeniu bieżącej
+      // pracy (≤ 60 s) — pamięć trzymana MIĘDZY pracami (bez sceny i tekstur obrazu, który właśnie się liczy); potem prace ruszają dalej
+      const miedzy = process.env.DZ_MIEDZY_PRACAMI && (await p.evaluate(() => { const w = window.__dzPamiec3d?.wstrzymaj; if (!w) return false; window.__dzPuscObrazy = w(); return true; }).catch(() => false));
+      if (miedzy) await p.waitForFunction(() => !window.__dzObraz3d?.stan?.()?.renderer?.zajety, null, { timeout: 60000, polling: 250 }).catch(() => {});
+      try { await pomiar0(i); } finally { if (miedzy) await p.evaluate(() => { window.__dzPuscObrazy?.(); window.__dzPuscObrazy = null; }).catch(() => {}); } };
+    const pomiar0 = async (i) => { await cdp.send('HeapProfiler.collectGarbage').catch(() => {}); await p.waitForTimeout(500); const m = await miara(); const o = await p.evaluate(() => { try { const s = window.__dzObraz3d?.stan?.() ?? {}; const r = s.renderer ?? {}; const pm = s.pamiec ?? {}; return { kont: `${r.utworzone ?? r.utworzono ?? '?'}/${r.zwolnione ?? r.zwolniono ?? '?'}`, prace: r.prace ?? null, pamiecMB: Math.round(Object.values(pm).reduce((a, x) => a + (x?.kB ?? 0), 0) / 1024), wpisy: Object.values(pm).reduce((a, x) => a + (x?.wpisy ?? 0), 0) }; } catch (e) { return { blad: String(e).slice(0, 60) }; } });
       console.log(`OBRÓT ${i}: JS ${m.heap} MB · <canvas> ${m.plotna} · WebGL żywe ${m.webgl} · węzły ${m.wezly ?? '?'} · obrazy 3D: konteksty ${o.kont}, prace ${o.prace}, pamięć ${o.pamiecMB} MB (${o.wpisy} wpisów)`); };
-    let resetyO = 0, przeladO = 0;
+    let resetyO = 0, przeladO = 0, bladObrotu = 0; // 2.1.25: pierwszy nieudany obrót — zrzut ekranu (obrót_N.png) i przyczyna
     for (let i = 1; i <= NO; i++) {
       try {
         await p.getByText('Tabela', { exact: true }).last().click({ timeout: 4000 }); await p.waitForTimeout(500);
@@ -60,7 +66,7 @@ const W = require('./wspolne'); const ms = require('./men_start'); const { PROFI
         for (let k = 0; k < 3; k++) { await p.keyboard.press('Escape').catch(() => {}); await p.waitForTimeout(300); }
         // 2.1.25: Escape na ekranie głównym pyta „Wyjść do menu głównego?” — bez „Anuluj” pytanie zostawało i dalsze obroty stały (prace 3D bez zmian)
         { const an = p.getByText(/^(Anuluj|Nie|Zostań)$/).last(); if (await an.isVisible().catch(() => false)) { await an.click().catch(() => {}); await p.waitForTimeout(300); } }
-      } catch { /* element zniknął */ }
+      } catch (e) { /* element zniknął */ if (!bladObrotu) { bladObrotu = i; console.log(`obrót ${i}: ${String(e).split('\n')[0].slice(0, 120)}`); await p.screenshot({ path: path.join(kat, `obrot_${i}.png`) }).catch(() => {}); } }
       if (await przeladowano()) { przeladO++; await p.waitForTimeout(3000); await p.evaluate(() => { window.__dzZnacznik = 1; }).catch(() => {}); }
       if (await wMenu()) { resetyO++; await p.getByText(/^Kontynuuj/).first().click().catch(() => {}); await p.waitForTimeout(2500); await W.nakladki(T); }
       if (i === 1 || i % 20 === 0) await pomiar(i);

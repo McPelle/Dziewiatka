@@ -9923,7 +9923,7 @@ async function sekcja292PamiecPrzegladania() {
     const zw = B.zwolnijPamieci3D("test"); ok(p.rozmiar === 0 && p.bajty === 0 && zw >= 900 / 1048576 && B.diagBudzetu.ostatnie === "test", "zwolnijPamieci3D: wszystkie pamięci MB puste (karta w tle / bezczynność)"); }
   // 2) słaby telefon (profil „Słaby”, iPhone, ≤ 4 GB) — mniejsze limity
   { B.ustawSlabeUrzadzenie(true); const s = B.limitBajtow("morfy"), sp = B.limitBajtow("przekroje"), so = B.limitBajtow("opaski"); B.ustawSlabeUrzadzenie(false); const m = B.limitBajtow("morfy"), mp = B.limitBajtow("przekroje"), mo = B.limitBajtow("opaski"); B.ustawSlabeUrzadzenie(null);
-    ok(s < m && sp < mp && so < mo && m === 64 * 1048576 && s === 24 * 1048576, `limity MB: tekstury morfów ${m / 1048576}/${s / 1048576}, przekroje ${mp / 1048576}/${sp / 1048576}, opaski ${mo / 1048576}/${so / 1048576} (pełny/słaby telefon)`);
+    ok(s < m && sp < mp && so < mo && m === 64 * 1048576 && s === 32 * 1048576, `limity MB: tekstury morfów ${m / 1048576}/${s / 1048576}, przekroje ${mp / 1048576}/${sp / 1048576}, opaski ${mo / 1048576}/${so / 1048576} (pełny/słaby telefon)`);
     ok(B.zwlokaMs() >= 60000, `zwolnienie po ${B.zwlokaMs() / 60000} min bez obrazów 3D`); }
   // 3) tekstury morfów renderera obrazów 3D: rozmiar jak w WebGLMorphtargets; najdawniej rysowane dostają dispose() ponad limit
   { const geo = (n: number, cele: number, norm: boolean) => { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(new Float32Array(n * 3), 3));
@@ -9958,6 +9958,9 @@ async function sekcja292PamiecPrzegladania() {
     B.zwolnijPamieci3D("test-opaski"); const b = O.geometriaOpasek(gz, pasy, pl)!;
     const tak = (n: string) => { const x = a.getAttribute(n).array, y = b.getAttribute(n).array; return x.length === y.length && Array.prototype.every.call(x, (v: number, i: number) => Object.is(v, y[i])); };
     ok(b !== a && zwolnionaA && ["position", "normal", "skinIndex", "skinWeight", "aOp"].every(tak) && a.index!.array.length === b.index!.array.length && Array.prototype.every.call(a.index!.array, (v: number, i: number) => v === b.index!.array[i]), "po zwolnieniu pamięci pierścień opasek liczy się od nowa — position, normal, skinIndex, skinWeight, aOp i indeks bit w bit te same (Object.is)"); }
+  // pomiar w przeglądarce: stabilnosc.js DZ_OBROTY + DZ_MIEDZY_PRACAMI (prace wstrzymane, pomiar po bieżącej pracy), pierwszyPortret.js
+  { const ST = czytaj("scripts/testy-gry/e2e4/stabilnosc.js"), BZ = czytaj("src/ui/obraz3d/budzet.ts"), RS = czytaj("src/ui/obraz3d/renderer.ts");
+    ok(/DZ_MIEDZY_PRACAMI/.test(ST) && /__dzPamiec3d\?\.wstrzymaj/.test(ST) && /wstrzymaj: wstrzymajObrazy3D/.test(BZ) && /diagRenderera\.zajety = true/.test(RS) && fs.existsSync(path.join(GRA, "scripts/testy-gry/e2e4/pierwszyPortret.js")), "pomiar: stabilnosc.js (DZ_OBROTY, DZ_MIEDZY_PRACAMI — pamięć między pracami), pierwszyPortret.js (profil android, po zwolnieniu i po zejściu w tło)"); }
   // 5) obrazy gotowe (adresy blob:) zostają — limit bajtów RAM jak dotąd (bez migania portretów po powrocie z tła)
   { const PM = czytaj("src/ui/obraz3d/pamiec.ts"), BZ = czytaj("src/ui/obraz3d/budzet.ts");
     ok(/while \(this\.bajty > this\.o\.ramKB \* 1024/.test(PM) && !/budzet/.test(PM) && /document\.visibilityState === "hidden"\) \{ zwolnionePo = true; zwolnijPamieci3D\("karta w tle"\)/.test(BZ), "pamięć obrazów 3D (PamiecObrazow) ma limit bajtów i nie jest czyszczona w tle — portrety bez migania; w tle zwalniane są tylko pamięci geometrii"); }

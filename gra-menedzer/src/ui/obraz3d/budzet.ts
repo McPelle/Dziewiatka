@@ -6,6 +6,7 @@
 // Wspólne zwalnianie: zejście karty w tło (visibilitychange → hidden) i ZWLOKA_MS bez żadnego obrazu 3D (portrety, stroje, zdjęcia)
 // — wołane są zarejestrowane zwalniacze (zwolnijPamieci3D). Obrazy już gotowe (PamiecObrazow — adresy blob:) zostają: bez migania.
 import { profilAktywny } from "../jakosc4k/profil";
+import { wstrzymajObrazy3D } from "./wstrzymanie";
 
 let slabe: boolean | null = null;
 /** Słabe urządzenie dla pamięci: profil grafiki „Słaby”, iPhone/iPad (limit pamięci WebContent w Safari) albo ≤ 4 GB pamięci. */
@@ -24,8 +25,9 @@ export function ustawSlabeUrzadzenie(v: boolean | null) { slabe = v; }
 
 /** Limity w MB: [pełny, słaby telefon]. */
 export const LIMITY_MB = {
-  /** tekstury morfów (Float32 na wierzchołek × cel morfu) trzymane przez renderer obrazów 3D między pracami */
-  morfy: [64, 24],
+  /** tekstury morfów (Float32 na wierzchołek × cel morfu) trzymane przez renderer obrazów 3D między pracami; słaby telefon 32 MB —
+   *  komplet jednego stroju (koszulka modelu 20 MB + reszta ~7 MB) mieści się, kolejne stroje nie liczą tekstur od nowa */
+  morfy: [64, 32],
   /** przekroje getra (opaski3d) — odcinki z wagami kości */
   przekroje: [12, 4],
   /** geometrie pierścieni opasek/taśmy (opaski3d) */
@@ -105,4 +107,5 @@ export function odnotujPrace3D() {
 }
 if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") { zwolnionePo = true; zwolnijPamieci3D("karta w tle"); } });
 // pomiary w przeglądarce (scripts/testy-gry/e2e4/pierwszyPortret.js): stan pamięci MB i zwolnienie na żądanie
-if (typeof window !== "undefined") (window as unknown as { __dzPamiec3d?: unknown }).__dzPamiec3d = { stan: stanBudzetu, zwolnij: (powod = "pomiar") => zwolnijPamieci3D(powod) };
+// wstrzymaj: prace obrazów 3D czekają (jak przy oknie 360°) — pomiar pamięci między pracami (stabilnosc.js DZ_MIEDZY_PRACAMI)
+if (typeof window !== "undefined") (window as unknown as { __dzPamiec3d?: unknown }).__dzPamiec3d = { stan: stanBudzetu, zwolnij: (powod = "pomiar") => zwolnijPamieci3D(powod), wstrzymaj: wstrzymajObrazy3D };

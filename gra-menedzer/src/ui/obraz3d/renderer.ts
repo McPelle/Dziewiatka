@@ -25,7 +25,7 @@ const teraz = () => (typeof performance !== "undefined" ? performance.now() : Da
 export const nowyTakt = () => new Promise<void>((ok) => setTimeout(ok, 0));
 
 /** Diagnostyka (window.__dzObraz3d.renderer): ile kontekstów powstało/zwolniono, czasy prac. */
-export const diagRenderera = { utworzone: 0, zwolnione: 0, utraty: 0, prace: 0, msOstatniej: 0, msSuma: 0, msMaks: 0, zywy: false, ostatnia: "" };
+export const diagRenderera = { utworzone: 0, zwolnione: 0, utraty: 0, prace: 0, msOstatniej: 0, msSuma: 0, msMaks: 0, zywy: false, ostatnia: "", zajety: false };
 zarejestrujDiag("renderer", () => diagRenderera);
 
 /** Czy obrazy 3D mogą działać (WebGL2/WebGL, nie wyłączone po serii błędów). */
@@ -38,7 +38,7 @@ export function poZwolnieniu(f: () => void): () => void { sprzatacze.add(f); ret
 // teksturę Float32 (wierzchołki × cele morfów × 16 B — 1,5–20 MB na siatkę) aż do geometry.dispose(). Siatki ze wspólnych pamięci
 // (model stroju, warianty koszulki, siatki modelu) nie dostają dispose po obrazie, a przy ciągłym przeglądaniu kadr kontekst nie
 // zdąży się zwolnić (CZAS_ZYCIA) — tekstury rosły do ~100 MB sterty JS. Tu: renderer odnotowuje geometrie z morfami, które rysował,
-// a po każdej pracy trzyma je w limicie MB (budzet.ts: 64 MB, słaby telefon 24 MB) — najdawniej użyte dostają dispose() (bufory
+// a po każdej pracy trzyma je w limicie MB (budzet.ts: 64 MB, słaby telefon 32 MB) — najdawniej użyte dostają dispose() (bufory
 // GPU i tekstura morfów; dane geometrii zostają, przy następnym obrazie wgrywają się od nowa — ten sam obraz).
 // Wpisy trzymają geometrię SŁABO (WeakRef): rachunek nie przedłuża życia siatek, które ich właściciel już porzucił (wtedy tekstura
 // morfów odchodzi razem z nimi przy odśmiecaniu — WeakMap three.js).
@@ -128,10 +128,10 @@ export function zRendererem<T>(nazwa: string, praca: (r: THREE.WebGLRenderer) =>
     const x = zbuduj(); if (!x) return null;
     x.setPixelRatio(1); x.outputColorSpace = THREE.SRGBColorSpace; x.toneMapping = THREE.NeutralToneMapping; x.toneMappingExposure = 1.05;
     x.shadowMap.enabled = false; x.setClearColor(0x000000, 0); x.autoClear = true;
-    zajety = true; nowaPracaMorfow(); const t0 = teraz();
+    zajety = true; diagRenderera.zajety = true; nowaPracaMorfow(); const t0 = teraz();
     try { return await praca(x); }
     finally {
-      zajety = false;
+      zajety = false; diagRenderera.zajety = false;
       const ms = Math.round(teraz() - t0);
       Object.assign(diagRenderera, { prace: diagRenderera.prace + 1, msOstatniej: ms, msSuma: diagRenderera.msSuma + ms, msMaks: Math.max(diagRenderera.msMaks, ms), ostatnia: nazwa });
       try { x.renderLists.dispose(); } catch { /* */ }
