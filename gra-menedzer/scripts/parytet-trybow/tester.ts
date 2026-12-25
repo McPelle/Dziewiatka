@@ -9936,6 +9936,13 @@ async function sekcja291PrzygotujRenderOpcje() {
   cur = celEkr; przyCelu.length = 0; await R.przygotujRender(x2, sc, new THREE.PerspectiveCamera(), 3, 4, { cel: null });
   const bez: unknown[] = [...przyCelu]; cur = celEkr; przyCelu.length = 0; await R.przygotujRender(x2, sc, new THREE.PerspectiveCamera());
   ok(bez.every((c) => c === null) && przyCelu.every((c) => c === celEkr) && cur === celEkr, "cel: null = ekran; bez opcji cel nietknięty (portrety, stadion — jak dotąd)");
+  // cel wraca także po błędzie renderu i po utracie kontekstu w połowie
+  let utrata = false, wywolan = 0; const gl3 = { isContextLost: () => utrata } as never;
+  const x3 = { getContext: () => gl3, initTexture: () => {}, getRenderTarget: () => cur, setRenderTarget: (t: unknown) => { cur = t; }, compile: () => { if (++wywolan === 3) utrata = true; },
+    compileAsync: async () => {}, setScissorTest: () => {}, setScissor: () => {}, render: () => { throw new Error("render"); } } as never;
+  cur = celEkr; await R.przygotujRender(x3, sc, new THREE.PerspectiveCamera(), 3, 4, { cel: celK as never }); const poUtracie = cur;
+  utrata = false; wywolan = -99; cur = celEkr; await R.przygotujRender(x3, sc, new THREE.PerspectiveCamera(), 3, 4, { cel: celK as never }); const poBledzie = cur;
+  ok(poUtracie === celEkr && poBledzie === celEkr, "poprzedni cel przywrócony po utracie kontekstu w połowie kompilacji i po błędzie renderu");
 }
 async function sekcja290MeczeJuniorowWszedzieTeSame() {
   console.log("\n290. 2.1.24 — G23: kariera zawodnika w U-17 — mecze, gole i asysty juniorów te same w kalendarzu (dziennik meczów) i w profilu; seniorzy osobno; po zapisie i wczytaniu");
