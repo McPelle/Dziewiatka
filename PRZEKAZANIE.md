@@ -4,6 +4,16 @@ Ten plik to „punkt zapisu" całej dotychczasowej pracy nad grą. Jeśli czytas
 koncie: przeczytaj go w całości, potem powiedz użytkownikowi „gotowe, kontynuujemy" i działaj dalej od
 sekcji **„CO JEST W TOKU"**. Cała gra jest w folderze `gra-menedzer/`.
 
+## ⛔ ZASADA NADRZĘDNA: prawdziwe dane, dociągane do skutku (od 25.12.2026, bez daty końcowej)
+- Piłka 11-osobowa, futsal i plaża: nazwy, herby, barwy, stroje, stadiony i hale, trenerzy, rozgrywki klubów i reprezentacji mają być
+  prawdziwe i takie same we wszystkich 4 karierach. Futsal i plaża: także zawodnicy na start kariery; potem powołania z gry.
+  Składy 11-osobowe od III ligi do klasy C zostają generowane. Fikcyjne nowe kluby i klub założony przez gracza to osobna funkcja.
+- Nic nie zmyślamy. Brak = wpis na liście luk (drużyna, pole, sprawdzone źródła, data) i neutralne pole w grze.
+- Przy KAŻDEJ łatce: ponowna próba dla otwartych luk, potem wynik osobno dla trzech odmian: ile znaleziono, ile zostało, % kompletności.
+  Luka zamyka się dopiero po znalezieniu prawdziwej danej.
+- Szukamy w całym dostępnym internecie: najpierw źródła oficjalne; dana nieoficjalna wymaga dwóch niezależnych, zgodnych źródeł.
+  Bez omijania blokad, logowania i limitów. Źródeł nie pokazujemy w grze.
+
 ## Co to jest
 **DZIEWIĄTKA: PIŁKARSKI ŚWIAT** — polska gra piłkarska: kariera menedżera i (od 2.0.0) kariera zawodnika (nazwa = „9" napastnika + 9 szczebli rozgrywek: Ekstraklasa → klasa B).
 Gra **wyłącznie po polsku**. Silnik w czystym TypeScript (`src/engine/`), interfejs React Native + Expo (`src/ui/`).
