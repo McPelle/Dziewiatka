@@ -6,6 +6,7 @@ import { nacieciaGetrow } from "./akcesoria3d";
 import { dodatekTSL, oznaczTSL } from "./renderer/zgodnosc"; // P16: porty TSL postaci (WebGPU)
 import { KOLNIERZ3D_GLSL, UNIFORMY_KOLNIERZA_GLSL, parametryKolnierza3d } from "./kolnierz3d";
 import * as THREE from "three";
+import { zageszczSkoreKolana } from "./skoraKolana";
 import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
 import * as SkeletonUtils from "three/examples/jsm/utils/SkeletonUtils.js";
 import { PILKARZ_GLB } from "./modelPilkarza";
@@ -849,6 +850,95 @@ if (vWzorL > 0.5) {
   const kl = `strojLod-${pr ? 1 : 0}`; m.customProgramCacheKey = () => kl;
   oznaczTSL(m, "strojLod", { uWzor, uDod, uKosz, projekt: pr, rzut: rz });
 }
+/** 2.1.27 (G135, gracz: zygzak górnego brzegu getra w zgięciu kolana) — geometria getra postaci 4K kończyła się poszarpaną krawędzią po
+ *  trójkątach (y spoczynkowe 0,471–0,535: zęby do 6 cm) na samym stawie kolanowym. Teraz górny brzeg to JEDEN równy pierścień na
+ *  wysokości BRZEG_GETRA_Y — pod rzepką i guzowatością piszczeli — na oryginalnej powierzchni getra (6 mm nad skórą, ≥ 5 mm nad
+ *  skórą także między rzadkimi wierzchołkami), a pierścień i pas PAS_SZTYWNY pod nim ważone wyłącznie kością podudzia: sztywna, równa
+ *  obręcz w każdej pozie. Raz na wspólną geometrię modelu (klony postaci ją współdzielą). */
+export const BRZEG_GETRA_Y = 0.48;
+/** G135 cz. 3: pas pod brzegiem (m) ważony wyłącznie kością podudzia — sztywna obręcz w każdej pozie; niżej 1,5 cm przejścia do wag modelu. */
+const PAS_SZTYWNY = 0.035, PAS_PRZEJSCIA = 0.015, OD_Y = 0.38;
+const BRZEG_GETRA_GOTOWY = new WeakSet<THREE.BufferGeometry>();
+function wyrownajBrzegGetra(korzen: THREE.Object3D): void {
+  // 2.1.27 (G135 cz. 3, koordynator): brzeg „do kolana” POD rzepką i guzowatością piszczeli. Pomiar skóry modelu: staw kolanowy
+  // (kość calf) 0,558 m; skóra ważona kością podudzia ≥ 0,95 do 0,49 m, wyżej 0,39–0,7 (tam siatka łamie się w zgięciu). Dawny
+  // pierścień 0,53 m leżał na stawie. Wierzchołki nad 0,48 m (dawny mankiet) spadają na pierścień: promień, normalna, delty morfów
+  // (budowa z DNA) i wagi z oryginalnej powierzchni getra na 0,48 m pod tym samym kątem (rzut z osi na trójkąty oryginału).
+  let getr: THREE.SkinnedMesh | undefined, sk: THREE.Mesh | undefined;
+  korzen.traverse((o) => { const m = o as THREE.SkinnedMesh; if (!m.isMesh) return; const n = (m.material as THREE.Material | undefined)?.name; if (n === "Getry") getr = m; else if (n === "Skora") sk ??= m; });
+  const g = getr?.geometry, sg = sk?.geometry; if (!g || !sg || !g.userData?.skoraPod || BRZEG_GETRA_GOTOWY.has(g)) return;
+  const kosci = getr!.skeleton?.bones ?? []; const calf = { l: kosci.findIndex((x) => x.name === "calf_l"), r: kosci.findIndex((x) => x.name === "calf_r") };
+  if (calf.l < 0 || calf.r < 0) return;
+  BRZEG_GETRA_GOTOWY.add(g);
+  const P = g.getAttribute("position") as THREE.BufferAttribute, I = g.getIndex(), SI = g.getAttribute("skinIndex") as THREE.BufferAttribute | undefined, SW = g.getAttribute("skinWeight") as THREE.BufferAttribute | undefined, N = g.getAttribute("normal") as THREE.BufferAttribute | undefined;
+  if (!I || !SI || !SW) return;
+  const kraw = new Map<number, number>(), kl = (a: number, b: number) => (a < b ? a * 1e6 + b : b * 1e6 + a);
+  // krawędzie po POŁOŻENIU (siatka zagęszczona opaskami ma osobne wierzchołki trójkątów)
+  const zsp = new Map<string, number>(), rep = new Int32Array(P.count); for (let i = 0; i < P.count; i++) { const k = `${Math.round(P.getX(i) * 1e5)},${Math.round(P.getY(i) * 1e5)},${Math.round(P.getZ(i) * 1e5)}`; const r0 = zsp.get(k); if (r0 === undefined) { zsp.set(k, i); rep[i] = i; } else rep[i] = r0; }
+  for (let t = 0; t < I.count; t += 3) for (let k = 0; k < 3; k++) { const a0 = rep[I.getX(t + k)], b0 = rep[I.getX(t + ((k + 1) % 3))]; if (a0 !== b0) { const q = kl(a0, b0); kraw.set(q, (kraw.get(q) ?? 0) + 1); } }
+  const brzegR = new Set<number>(); for (const [q, n] of kraw) if (n === 1) for (const v of [Math.floor(q / 1e6), q % 1e6]) if (P.getY(v) > 0.44) brzegR.add(v);
+  if (brzegR.size < 8) return;
+  const morfy = Object.values(g.morphAttributes.position ?? []) as THREE.BufferAttribute[];
+  const Y = BRZEG_GETRA_Y, Y0 = OD_Y;
+  // kopia oryginału (źródło próbek)
+  const SPa = sg.getAttribute("position") as THREE.BufferAttribute, SIdx = sg.getIndex() ? Array.from(sg.getIndex()!.array as ArrayLike<number>) : Array.from({ length: SPa.count }, (_, i) => i);
+  const kop = (a: THREE.BufferAttribute | THREE.InterleavedBufferAttribute, n: number) => { const o = new Float32Array(a.count * n); for (let i = 0; i < a.count; i++) for (let k = 0; k < n; k++) o[i * n + k] = a.getComponent(i, k); return o; }; // też atrybuty przeplatane (GLTF)
+  const SP0 = kop(SPa, 3), P0 = kop(P, 3), N0 = N ? kop(N, 3) : null, M0 = morfy.map((m) => kop(m, 3)), SI0 = kop(SI, 4), SW0 = kop(SW, 4);
+  for (const lewa of [true, false]) {
+    const noga: number[] = []; let yTop = -9; for (let i = 0; i < P.count; i++) if ((P0[i * 3] > 0) === lewa && P0[i * 3 + 1] > Y0 - 0.02) { noga.push(i); yTop = Math.max(yTop, P0[i * 3 + 1]); }
+    if (noga.length < 32 || yTop <= Y) continue;
+    // środek przekroju getra: kubełki co 2 mm wysokości, średnia z okna ±1,6 cm
+    const KY = 0.002, srodek = new Map<number, [number, number, number]>();
+    for (const i of noga) { const k = Math.round(P0[i * 3 + 1] / KY); const c = srodek.get(k) ?? [0, 0, 0]; c[0] += P0[i * 3]; c[1] += P0[i * 3 + 2]; c[2]++; srodek.set(k, c); }
+    const sr = (y: number): [number, number] => { let x = 0, z = 0, n = 0; const k0 = Math.round(y / KY); for (let d = -8; d <= 8; d++) { const c = srodek.get(k0 + d); if (c) { x += c[0]; z += c[1]; n += c[2]; } } return n ? [x / n, z / n] : [lewa ? 0.17 : -0.17, 0]; }; // okno ±1,6 cm (siatka modelu rzadka: ~2,7 cm między rzędami)
+    // trójkąty oryginału tej nogi — promień z osi na wysokości pierścienia trafia w powierzchnię getra
+    const PG = P0, T: number[] = [], TG = T; for (let t = 0; t < I.count; t += 3) { const a0 = I.getX(t), b0 = I.getX(t + 1), c0 = I.getX(t + 2); if ((P0[a0 * 3] > 0) !== lewa) continue;
+      if (Math.max(P0[a0 * 3 + 1], P0[b0 * 3 + 1], P0[c0 * 3 + 1]) < Y0 - 0.03) continue; T.push(a0, b0, c0); }
+    // trójkąty skóry tej nogi: pierścień zawsze ≥ 5 mm nad nimi (także między wierzchołkami skóry)
+    const TS: number[] = []; for (let t = 0; t < SIdx.length; t += 3) { const a0 = SIdx[t], b0 = SIdx[t + 1], c0 = SIdx[t + 2]; if ((SP0[a0 * 3] > 0) !== lewa || Math.abs(SP0[a0 * 3]) > 0.25) continue;
+      const y0 = SP0[a0 * 3 + 1], y1 = SP0[b0 * 3 + 1], y2 = SP0[c0 * 3 + 1]; if (Math.max(y0, y1, y2) < Y0 || Math.min(y0, y1, y2) > Y + 0.02) continue; TS.push(a0, b0, c0); }
+    const trafienie = (ox: number, oy: number, oz: number, dx: number, dz: number, P0: Float32Array = PG, T: number[] = TG): [number, number, number, number] | null => { // [t, wagi u, v, indeks trójkąta]
+      let best: [number, number, number, number] | null = null;
+      for (let k = 0; k < T.length; k += 3) { const A = T[k] * 3, B = T[k + 1] * 3, C = T[k + 2] * 3;
+        const y0 = P0[A + 1], y1 = P0[B + 1], y2 = P0[C + 1]; if ((y0 > oy && y1 > oy && y2 > oy) || (y0 < oy && y1 < oy && y2 < oy)) continue;
+        const e1x = P0[B] - P0[A], e1y = y1 - y0, e1z = P0[B + 2] - P0[A + 2], e2x = P0[C] - P0[A], e2y = y2 - y0, e2z = P0[C + 2] - P0[A + 2];
+        const px = -e2y * dz, py = dz * e2x - dx * e2z, pz = dx * e2y; const det = e1x * px + e1y * py + e1z * pz; if (Math.abs(det) < 1e-12) continue;
+        const inv = 1 / det, tx = ox - P0[A], ty = oy - y0, tz = oz - P0[A + 2], u = (tx * px + ty * py + tz * pz) * inv; if (u < -1e-6 || u > 1 + 1e-6) continue;
+        const qx = ty * e1z - tz * e1y, qy = tz * e1x - tx * e1z, qz = tx * e1y - ty * e1x, v = (dx * qx + dz * qz) * inv; if (v < -1e-6 || u + v > 1 + 1e-6) continue;
+        const t = (e2x * qx + e2y * qy + e2z * qz) * inv; if (t > 0 && (!best || t > best[0])) best = [t, u, v, k]; }
+      return best; };
+    const c = lewa ? calf.l : calf.r;
+    for (const i of noga) {
+      const y = P0[i * 3 + 1]; if (y <= Y0) continue;
+      const brz = brzegR.has(rep[i]) || brzegR.has(i);
+      // poniżej brzegu getr zostaje DOKŁADNIE taki jak w modelu (położenie, normalne, morfy — pełny luz nad skórą); zmieniają się
+      // tylko wagi w pasie pod brzegiem. Wierzchołki powyżej (dawny mankiet 0,48–0,535 m) spadają na równy pierścień 0,48 m.
+      if (!brz && y <= Y) { const s0 = Math.min(1, Math.max(0, (y - (Y - PAS_SZTYWNY - PAS_PRZEJSCIA)) / PAS_PRZEJSCIA)); if (s0 <= 0) continue;
+        const w0 = new Map<number, number>(); for (let q = 0; q < 4; q++) { const wk = SW0[i * 4 + q] * (1 - s0); if (wk > 0) w0.set(SI0[i * 4 + q], (w0.get(SI0[i * 4 + q]) ?? 0) + wk); }
+        w0.set(lewa ? calf.l : calf.r, (w0.get(lewa ? calf.l : calf.r) ?? 0) + s0);
+        const t0 = [...w0.entries()].sort((x1, x2) => x2[1] - x1[1]).slice(0, 4), sw0 = t0.reduce((x1, x2) => x1 + x2[1], 0) || 1;
+        for (let k = 0; k < 4; k++) { SI.setComponent(i, k, t0[k]?.[0] ?? 0); SW.setComponent(i, k, t0[k] ? t0[k][1] / sw0 : 0); }
+        continue; }
+      const ny = Y;
+      const [cx, cz] = sr(y), a = Math.atan2(P0[i * 3 + 2] - cz, P0[i * 3] - cx), [mx, mz] = sr(ny), dx = Math.cos(a), dz = Math.sin(a);
+      const h = trafienie(mx, ny, mz, dx, dz), w = new Map<number, number>(), s = Math.min(1, Math.max(0, (ny - (Y - PAS_SZTYWNY - PAS_PRZEJSCIA)) / PAS_PRZEJSCIA));
+      if (h) { const [t, u, v, k] = h, bw = [1 - u - v, u, v], wi = [T[k], T[k + 1], T[k + 2]], rq = t + 0.003; // pierścień 3 mm nad powierzchnią getra — wyraźna, równa krawędź z grubością
+        const hs = trafienie(mx, ny, mz, dx, dz, SP0, TS), rmin = hs ? hs[0] + 0.005 : 0;
+        P.setXYZ(i, mx + dx * Math.max(rq, rmin), ny, mz + dz * Math.max(rq, rmin));
+        if (N && N0) { if (brz) N.setXYZ(i, dx, 0, dz); else { let nx = 0, ny2 = 0, nz = 0; for (let j = 0; j < 3; j++) { nx += N0[wi[j] * 3] * bw[j]; ny2 += N0[wi[j] * 3 + 1] * bw[j]; nz += N0[wi[j] * 3 + 2] * bw[j]; } const l = Math.hypot(nx, ny2, nz) || 1; N.setXYZ(i, nx / l, ny2 / l, nz / l); } }
+        morfy.forEach((m, kk) => { let x = 0, yy = 0, z = 0; for (let j = 0; j < 3; j++) { x += M0[kk][wi[j] * 3] * bw[j]; yy += M0[kk][wi[j] * 3 + 1] * bw[j]; z += M0[kk][wi[j] * 3 + 2] * bw[j]; } m.setXYZ(i, x, yy, z); });
+        for (let j = 0; j < 3; j++) for (let q = 0; q < 4; q++) { const wk = SW0[wi[j] * 4 + q] * bw[j] * (1 - s); if (wk > 0) w.set(SI0[wi[j] * 4 + q], (w.get(SI0[wi[j] * 4 + q]) ?? 0) + wk); }
+      } else { P.setXYZ(i, P0[i * 3], ny, P0[i * 3 + 2]); for (let q = 0; q < 4; q++) { const wk = SW0[i * 4 + q] * (1 - s); if (wk > 0) w.set(SI0[i * 4 + q], (w.get(SI0[i * 4 + q]) ?? 0) + wk); } }
+      // wagi: pas pod brzegiem — tylko podudzie; niżej przejście do wag oryginału
+      if (s > 0) w.set(c, (w.get(c) ?? 0) + s);
+      const top = [...w.entries()].sort((x1, x2) => x2[1] - x1[1]).slice(0, 4), sw = top.reduce((x1, x2) => x1 + x2[1], 0) || 1;
+      for (let k = 0; k < 4; k++) { SI.setComponent(i, k, top[k]?.[0] ?? 0); SW.setComponent(i, k, top[k] ? top[k][1] / sw : 0); }
+    }
+  }
+  // opaski3d.zageszczonyGetr: krzywizna PN kończy się pod podwójnym mankietem (dawniej 0,462 m) — ta sama granica po ściśnięciu
+  P.needsUpdate = true; SI.needsUpdate = true; SW.needsUpdate = true; if (N) N.needsUpdate = true; for (const m of morfy) m.needsUpdate = true;
+  g.computeBoundingBox(); g.computeBoundingSphere();
+}
 export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null {
   // 2.1.20 (sesja 5, G5.19): osoby spoza drużyn (sztab, trener, ochrona, policja, sędziowie w dresie, dziennikarze) — ta sama
   // postać 4K co zawodnik: długi rękaw (kurtka/bluza z ubioru roli) i długie spodnie z warstw nóg w kolorze spodni.
@@ -858,7 +948,7 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
   const zrodlo = o.cywil && !c4k ? gltfCywil : gltf;
   if (!zrodlo) return null;
   const g = new THREE.Group();
-  const korzen = SkeletonUtils.clone(zrodlo.scene); g.add(korzen); korzen.userData.boso = !!o.boso; // 2.1.20: plaża — sprzęt i warstwy ubioru bez getrów, ochraniaczy i skarpet (sprzet3d, ubior3d)
+  const korzen = SkeletonUtils.clone(zrodlo.scene); g.add(korzen); zageszczSkoreKolana(korzen); /* 2.1.27 (G135 cz. 4): gęsta skóra kolana 4K (raz na wspólną geometrię) */ wyrownajBrzegGetra(korzen); /* 2.1.27 (G135): równy pierścień górnego brzegu getra 4K (raz na wspólną geometrię) */ korzen.userData.boso = !!o.boso; // 2.1.20: plaża — sprzęt i warstwy ubioru bez getrów, ochraniaczy i skarpet (sprzet3d, ubior3d)
   if (o.dna == null && o.osoba === "trener-moj" && dnaTreneraGracza != null) o = { ...o, dna: dnaTreneraGracza }; // sceny bez stanu gry (konferencja, rozmowa)
   if (!o.budowa && o.osoba === "trener-moj" && budowaTreneraGracza) o = { ...o, budowa: budowaTreneraGracza };
   const h0 = o.dna != null ? o.dna >>> 0 : haszDna(o.osoba ?? `seed:${o.seed}`), styl = stylZDna(h0, o.rola, o.wiek ?? (o as { twarzOs?: { wiek?: number } }).twarzOs?.wiek ?? wiekZRejestru(h0) ?? (o.rola ? wiekDomyslny(h0, o.rola) : undefined));

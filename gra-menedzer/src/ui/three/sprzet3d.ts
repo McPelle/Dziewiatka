@@ -19,7 +19,7 @@ import { wariantGetrow, WYSOKOSC_GETRA } from "../../engine/kompletMeczowy/getry
 import { bieliznaWSkorze } from "./bielizna3d";
 import { cechyWygladu } from "../../engine/wygladDodatki";
 import { bandazOsoby, opaskaWlosowOsoby, zakresBandaza } from "../../engine/generatorKorkow/akcesoria";
-import { ZAPAS_FROTKI_NA_BANDAZU, bandazNaRekach, fryzuraMeczowa, getryNadKolanem, opaskaDopasowana, opaskaNaRamieGeo, pierscienNadgarstka, plasterNaNosie, tatuazNaklejka, tejpPalcow } from "./wyglad3d2110";
+import { ZAPAS_FROTKI_NA_BANDAZU, bandazNaRekach, fryzuraMeczowa, getryNadKolanem, opaskaDopasowana, pasGetraNaSkorze, opaskaNaRamieGeo, pierscienNadgarstka, plasterNaNosie, tatuazNaklejka, tejpPalcow } from "./wyglad3d2110";
 import { teksturaNaklejki } from "./tatuaze3d"; // 2.1.10
 
 const ss = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -263,7 +263,8 @@ export function nalozSprzetOsoby(rig: Rig | undefined, o: OsobaSprzetu3d): { wpu
   const g = wariantGetrow(id, o.dna, { temp: 15 }, o.rola === "bramkarz", o.wiek);
   // 2.1.11: do kolana — kolor getra na skórze tuż pod rzepkę (nad siatką getra 0,506 m); nad kolano — także rękaw getra (geometria, WebGPU)
   const boso = !!rig.korzen.userData.boso; // 2.1.20: plaża (Przepis 4 BSWW) — bez getrów i ochraniaczy
-  if (!boso && g.wariant !== "zrolowane" && g.gora > WYSOKOSC_GETRA.siatka + 0.001) rig.korzen.traverse((x) => { const sm = x as THREE.Mesh; if (sm.isMesh && sm.userData.czesc === "Skora") { const U = bieliznaWSkorze(sm.material as THREE.Material); U.uGetK.value.set(o.getry); U.uGetOd.value = 0.49; U.uGetDo.value = g.gora; } });
+  const pasG = boso ? null : pasGetraNaSkorze(rig, g.wariant, g.gora); // G135 cz. 3: jedno źródło z ubiorem (4K „do kolana” — bez malowania)
+  if (pasG) rig.korzen.traverse((x) => { const sm = x as THREE.Mesh; if (sm.isMesh && sm.userData.czesc === "Skora") { const U = bieliznaWSkorze(sm.material as THREE.Material); U.uGetK.value.set(o.getry); U.uGetOd.value = pasG[0]; U.uGetDo.value = pasG[1]; } });
   if (!boso && g.wariant === "nadKolano") getryNadKolanem(rig, o.getry, g.gora, lekka);
   // tatuaż w miejscu z kreatora (ramię / łydka / szyja) — naklejka na siatce; łydka tylko przy zrolowanym getrze (odsłonięta skóra)
   if (c.tatuazMiejsce) tatuazNaklejka(rig, c.tatuazMiejsce, teksturaNaklejki(c.tatuazMotyw, o.dna, c.tatuazWielkosc, c.tatuazMiejsce !== "szyja"), c.tatuazWielkosc, lekka, g.wariant === "zrolowane" ? g.gora : null);

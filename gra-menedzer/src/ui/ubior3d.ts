@@ -24,7 +24,7 @@ import { kolorRekawaProjektu, type ProjektStroju } from "./three/wzorStroju";
 import { brzegCzapki, czapkaZimowaGlowy, limitPodCzapka, SRODEK_CZASZKI, type CzapkaZimowaGlowy, type GlowaKart } from "./three/wlosy/karty";
 import { glowaKart4k, wagiTozsamosci, przyczepDoGlowy, DOPAS_S, DOPAS_T } from "./three/wlosy/wlosyModelu";
 import { daneGlowy } from "./three/twarz3d";
-import { getryNadKolanemWariantu } from "./three/wyglad3d2110";
+import { getryNadKolanemWariantu, pasGetraNaSkorze } from "./three/wyglad3d2110";
 import { mapyDzianiny } from "./three/postac4k/dzianina4k";
 import { zrodlo4k } from "./jakosc4k/tekstury3d";
 import type { Zawodnik } from "../engine/types";
@@ -344,7 +344,7 @@ function getryKompletu(rig: Rig, ub: Ubior) {
   rig.korzen.traverse((o) => {
     const sm = o as THREE.Mesh; if (!sm.isMesh) return;
     const cz = sm.userData.czesc as string | undefined;
-    if (cz === "Skora") { const U = lajkryWSkorze(sm.material as THREE.Material); if (n.getry.wariant !== "zrolowane" && n.getry.gora > WYSOKOSC_GETRA.siatka + 0.001) { U.uGetK.value.copy(kolor); U.uGetOd.value = 0.49; U.uGetDo.value = n.getry.gora; } /* 2.1.11: do kolana (tuż pod rzepką) i nad kolano — nad siatką getra */ else { U.uGetOd.value = 9; U.uGetDo.value = 9; } }
+    if (cz === "Skora") { const U = lajkryWSkorze(sm.material as THREE.Material); const pas = pasGetraNaSkorze(rig, n.getry.wariant, n.getry.gora); if (pas) { U.uGetK.value.copy(kolor); U.uGetOd.value = pas[0]; U.uGetDo.value = pas[1]; } /* 2.1.11: do kolana (tuż pod rzepką) i nad kolano — nad siatką getra */ else { U.uGetOd.value = 9; U.uGetDo.value = 9; } }
     if (cz !== "Getry") return;
     const U = getryWMaterial(sm.material as THREE.Material);
     const prog = (rig as { styl?: { getry?: number } }).styl?.getry ?? 9; // próg getra opuszczonego w modelu (DNA) — ten sam co w pilkarzModel
