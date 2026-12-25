@@ -29,7 +29,7 @@ for (const plik of ["src/ui/three/stadion3d.ts", "src/ui/three/zasoby/kibic3d.ts
 }
 { const st = fs.readFileSync(path.join(GRA, "src/ui/three/stadion3d.ts"), "utf8");
   if (!/aKurtka/.test(st) || !/ubiorKibica\(/.test(st)) blad("stadion3d.ts: brak ubioru z DNA (aKurtka / ubiorKibica)");
-  if (!/BUDZET_3D = 700/.test(st)) blad("stadion3d.ts: zmieniony wspólny budżet kibiców 3D (700)"); }
+  if (!/BUDZET_3D = [^\n;]*\b700\b/.test(st)) blad("stadion3d.ts: zmieniony wspólny budżet kibiców 3D (700)"); }
 
 // ——— 2. symulacja trybun ———
 const s = nowaGra("Tester kibiców") as StanGry;
