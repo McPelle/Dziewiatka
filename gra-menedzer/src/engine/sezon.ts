@@ -91,7 +91,7 @@ import { maksGrupyZpn, ograniczWzrostGrupy } from "./liczebnoscGrupZpn";
 import { odrealnijImiennikow, odrealnijKluby } from "./osobyGenerowane/straz";
 import { nazwaLigi as oficjalnaLigi } from "../data/nazwyLigOficjalne";
 import { brakLicencjiNaAwans, brakLicencjiNaAwansKlubu, LIC_POJEMNOSC as LIC_POJEMNOSC_PZPN, minPojemnoscLicencji, pojemnoscMeczowa } from "./licencjaKlubu";
-import { premieUmowyAI } from "./aiKlubu/premieUmowy";
+import { premieUmowyAI, premieUmowyBezNegocjacji } from "./aiKlubu/premieUmowy";
 import { rozliczObietnice } from "./rozmowy";
 import { tydzienRozmow } from "./generatorRozmow/swiatReaguje";
 import { dataOkresu, dniRazem, rozpocznijOkres } from "./okres";
@@ -182,6 +182,7 @@ import { zpnSciezki, zpnGracza } from "./zpn";
 import { koniecSezonuRynku, prowizjaAgentaDla, transferRynkuAI, wiescRynku, wypozyczenieRynkuAI } from "./generatorRynku";
 import { limitWypozyczenPro, wolnoWypozyczycAI } from "./rynekTransferowy/przepisy";
 import { maPrawoGracza, progZakupuAI } from "./rynekTransferowy/operacje";
+import { zapiszWplywZPrawa } from "./rynekTransferowy/stan";
 import { kasaStartu } from "./generatorFinansow/stawki";
 import { komunikatSkaliGT, migrujSkaleGT } from "./generatorFinansow/migracja";
 import { budzetKlubu, debetSekcjiNaMatke, hamulecNadwyzki, karaZaDlug, PRAWA_TV, przelomSezonuFinanse, rozliczKolejkeAI, SPONSOR_MIN, narzutSezonuGracza, nagrodyKoncaSezonuAI, placeWyplacane, premiaSamorzaduZaAwans, premieZwyciestwAmatorow, wlascicielKlubu, wplywyKolejkiGraczaKsiega, wplywyStaleGracza } from "./generatorFinansow";
@@ -622,7 +623,7 @@ function zapewnijBramkarza(s: StanGry) {
 /** Losuje nieobecności amatorów (klasa okręgowa i niżej) przed kolejką i ustawia skład. */
 /** Premie kontraktowe za gole i występy (z negocjacji transferowych) — od ostatniego rozliczenia. SIL-034: wołane też
  *  w nowySezon przed wyzerowaniem statystyk, żeby ostatnia kolejka sezonu nie przepadała. */
-function rozliczPremieKontraktowe(s: StanGry) {
+export function rozliczPremieKontraktowe(s: StanGry) { // eksport: tester klauzul (P67)
   // 2.1.19 P76: każdy klub (gracz i AI) płaci premie z umów za gole i występy — z księgi („premie”)
   let moja = 0;
   for (const z of Object.values(s.zawodnicy)) {
@@ -4993,6 +4994,7 @@ export function wyplacUdzialOdsprzedazy(s: StanGry, ods: { klubId: string; proc:
   const sprz = sprzedajacyId ? s.kluby[sprzedajacyId] : undefined;
   if (sprz) { sprz.kasa -= payout; ksieguj(s, sprz.id, -payout, "transfery"); }
   if (sprz && sprz.id === s.mojKlub) wiadomosc(s, `📄 Klauzula odsprzedaży: ${zl(payout)} (${ods.proc}%) trafia do ${dopKlubu(benef.nazwa)} z transferu ${kto}.`);
+  if (benef.id === s.mojKlub) zapiszWplywZPrawa(s, { n: kto, typ: "odsprzedaz", kw: payout, proc: ods.proc, gdzie: gdzie || (sprz ? sprz.nazwa : undefined) }); // P68
   if (benef.id === s.mojKlub) wiadomosc(s, `📄 Klauzula odsprzedaży: ${kto} zmienia klub${gdzie ? ` ${gdzie}` : sprz ? ` (sprzedaje ${sprz.nazwa})` : ""} za ${zl(cena)} — ${ods.proc}% kwoty, ${zl(payout)}, wpływa do Waszej kasy.`);
   return payout;
 }
@@ -5073,6 +5075,7 @@ export function kup(s: StanGry, zawodnikId: string): string | null {
   z.pensja = pensja;
   z.kontraktTyp = kontraktTyp(moj.poziom);
   z.kontraktDo = koniecUmowy(s, dlug, z.wiek);
+  premieUmowyBezNegocjacji(s, z, moj); // P67: premie i zapisy z oczekiwań zawodnika (jak w negocjacjach i umowach AI)
   if (!z.agent && maAgenta(moj.poziom)) z.agent = losujAgenta(moj.poziom); // u zawodowców pojawia się agent
   moj.zawodnicy.push(z.id);
   przejscieDoKlubu(s, z, moj.nazwa);
@@ -5109,6 +5112,7 @@ export function wykupKlauzula(s: StanGry, zawodnikId: string): string | null {
   moj.kasa -= koszt;
   z.klubId = moj.id; z.pensja = pensja; z.kontraktTyp = kontraktTyp(moj.poziom); z.kontraktDo = koniecUmowy(s, dlug, z.wiek);
   const kwota = z.klauzula; delete z.klauzula; // nowy klub negocjuje własne warunki — stara klauzula znika
+  premieUmowyBezNegocjacji(s, z, moj); // P67: premie i zapisy z oczekiwań zawodnika (jak w negocjacjach i umowach AI)
   if (!z.agent && maAgenta(moj.poziom)) z.agent = losujAgenta(moj.poziom);
   moj.zawodnicy.push(z.id);
   przejscieDoKlubu(s, z, moj.nazwa);
