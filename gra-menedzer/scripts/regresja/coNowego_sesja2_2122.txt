@@ -50,3 +50,4 @@ Strzelcy w relacjach z Pucharu Polski są tacy sami bez względu na to, czy gra 
 Podgląd stadionu w „Mój klub” pojawia się bez długiego zacięcia ekranu.
 Kluby komputera zwalniają i dobierają zawodników tak samo bez względu na to, czy grę zapisywano i wczytywano.
 Profil zawodnika pokazuje zakończony sezon w juniorach od razu po końcu sezonu, a nie dopiero po pierwszym meczu nowego.
+Mecz zawodnika w drugim zespole klubu widać w kalendarzu jako osobny mecz, a karta zawodnika liczy go do sezonu z dopiskiem; liczby meczów, goli i asyst są te same w każdym oknie kariery zawodnika.
