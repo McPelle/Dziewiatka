@@ -4,7 +4,7 @@ export * from "./typy";
 export { gminaKlubu, samorzadNazwa } from "./gminy";
 export { firmaDuza, firmaLokalna, firmaRoli } from "./firmy";
 export { budzetKlubu, odswiezBudzety, osobaWlasciciela, placeKlubu, placeTypowe, placeWyplacane, prawaTV, wlascicielKlubu, zaokrPlan } from "./budzet";
-export { hamulecNadwyzki, karaZaDlug, ratunekKlubu, planGracza, przelomSezonuFinanse, rozliczKolejkeAI, stanEkonomii, wplywyKolejkiGracza, wplywyKolejkiGraczaKsiega, wplywyStaleGracza, narzutSezonuGracza, premieZwyciestwAmatorow } from "./rozliczenie";
+export { debetSekcjiNaMatke, hamulecNadwyzki, karaZaDlug, ratunekKlubu, planGracza, przelomSezonuFinanse, rozliczKolejkeAI, stanEkonomii, wplywyKolejkiGracza, wplywyKolejkiGraczaKsiega, wplywyStaleGracza, narzutSezonuGracza, premieZwyciestwAmatorow } from "./rozliczenie";
 export { narzutGracza, nagrodyKoncaSezonuAI, ochronaAI, premiaSamorzaduZaAwans, sponsorzyRynkowi, SPONSOR_MIN } from "./rownowaga";
 export { migrujEkonomie, migrujSkaleGT, starePensje } from "./migracja";
 export { charakterystykaFinansow, opisBudzetu } from "./opis";

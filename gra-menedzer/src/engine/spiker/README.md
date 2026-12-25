@@ -85,6 +85,19 @@ Spiker mówi o skutku tylko wtedy, gdy ma on przepis w `PRZEPISY_SPIKERA` (test:
 - Hala i plaża (zawsze symulowane) — spiker streszczony jednym zdaniem w raporcie meczu osoby, tylko ze zdarzeń liczonych
   przez silnik i przepisów FIFA z `futsalPlaza/README.md`: faule akumulowane (rzuty z 10 m), czerwona kartka (2 minuty
   osłabienia; futsal — albo do straconego gola), plaża — remis → dogrywka i karne (flaga `dk`, bez zmiany losowania).
+- Luka (2.1.26): 15 krajów UEFA bez zestawu języka — spiker gospodarza mówi tam po angielsku. Język dodajemy tylko, gdy
+  (a) jest głos TTS tego języka z licencją do gry (jak Piper „gosia”/„darkman”/„mc”: MIT, nagrania CC0/CC BY), bez logowania, i
+  (b) jest pewne źródło formuł spikera w tym języku (oficjalne komunikaty stadionowe / regulaminy federacji lub UEFA).
+  Warunek (b) nie jest spełniony dla żadnego z nich: federacje i UEFA nie publikują tekstów komunikatów stadionowych
+  w tych językach (procedura UEFA i regulaminy podają treść, nie gotowe zdania), a własne tłumaczenie byłoby zgadywaniem.
+  Głosy (zwiad 25.12.2026, huggingface.co/rhasspy/piper-voices, MODEL_CARD; gra i tak czyta obce języki głosem systemowym):
+  - Łotwa — lv_LV „aivars”, CC0; Albania, Kosowo — sq_AL „edon”, CC0; Estonia — et_EE „news”, CC BY: głos jest, brak (b).
+  - Litwa — lt_LT „ingute”: Open RAIL-D (ograniczenia użycia); Armenia — hy_AM „gor”: GPL 2.0; Andora — ca_ES „upc_ona”:
+    CC BY-SA 3.0 ES (ta sama licencja dla pochodnych); Gruzja — ka_GE „natia” (RHVoice), Islandia — is_IS, Izrael — he_IL:
+    licencja „zob. źródło”, niezweryfikowana: licencja wątpliwa, brak (b).
+  - Azerbejdżan, Wyspy Owcze, Macedonia Północna, Bośnia i Hercegowina (bośniacki), Czarnogóra (czarnogórski) — brak głosu
+    Piper w tym języku, brak (b). Bośni i Czarnogóry nie mapujemy na zestaw serbski/chorwacki: język klubu zależy od miasta,
+    a czarnogórski i bośniacki są ijekawskie (zestaw serbski — ekawski).
 - Głos wg szczebla (istniejące filtry generatora głosów, `Emocje.naglosnienie`): pełne nagłośnienie — pogłos stadionu;
   skromne głośniki — ciszej; megafon (klasa C) — filtr pasmowy 320–3400 Hz, bez pogłosu trybun, mocniej. Web Speech — głośność.
 

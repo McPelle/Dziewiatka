@@ -116,8 +116,11 @@ export class Rezyser {
   private wymuszone(r: RodzajUjecia, s: StanSceny): Ujecie {
     const [bx, , bz] = s.pilka, sx = s.atak || (bx >= 0 ? 1 : -1);
     if (r === "zblizenie") {
-      const [hx, hz] = s.bohater ?? [bx, bz];
-      return { rodzaj: r, poz: [hx - sx * 3.2, 1.8, hz + this.bok * 4.2], cel: [hx, 1.3, hz], fov: 34 };
+      // za plecami bohatera, od strony środka boiska, kadr na bandy (wzór gracza 26.12: po golu bieg wzdłuż bandy z LED w tle,
+      // plecy z nazwiskiem z bliska) — zawodnik biegnie do narożnika / ławki / trybun, więc kierunek „od środka” to jego bieg
+      const [hx, hz] = s.bohater ?? [bx, bz]; const d = Math.hypot(hx, hz * 1.4);
+      const ux = d > 3 ? hx / d : sx, uz = d > 3 ? (hz * 1.4) / d : 0;
+      return { rodzaj: r, poz: [hx - ux * 4.6, 1.75, hz - uz * 4.6], cel: [hx + ux * 4, 1.25, hz + uz * 4], fov: 34 };
     }
     if (r === "wolny") { // nisko za wykonawcą, bramka w środku kadru
       const xg = sx * HX, dx = xg - bx, dz = -bz, d = Math.hypot(dx, dz) || 1;

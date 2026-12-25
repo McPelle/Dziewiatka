@@ -4,6 +4,9 @@
 //  B6 — przebudowa kadr AI w nowySezon (sezon.ts, odswiezAI): klub AI nie zwalnia/usuwa wypożyczonych (nie jest właścicielem).
 //  B3 — co najmniej 8 Polaków w zespole (uchwała PZPN VIII/124 § 35 ust. 8, mecz.ts MIN_POLAKOW / brakPolakow): odejście Polaka
 //       (sprzedaż, wypożyczenie od klubu, rozwiązanie umowy) zablokowane przy 8, przechodzi przy 9; AI przy 7 woli Polaka.
+//  B7 — kadry rezerw i niższych lig (aktualizacjaSwiata → kadraTygodniaAI / przelomKadrAI, kadryLimity/ai → dopelnijRezerwyAI):
+//       rezerwy AI poniżej minimum dopełnia najpierw pierwszy zespół (młodzi; IX/140 § 4 — wspólna kadra klubu), potem dobór;
+//       klub z poziomu 7 też do minimum; debet kasy rezerw przechodzi na klub-matkę (rozliczenie → debetSekcjiNaMatke, MODEL).
 import { ustawZiarno } from "../testy-gry/srodowisko"; // MUSI być pierwsze
 import type { StanGry, Zawodnik } from "../../src/engine/types";
 import { nowaGra } from "../../src/engine/swiat";
@@ -18,7 +21,11 @@ import { porzadkujKadreAI } from "../../src/engine/kadryLimity";
 import { przepisyKadry } from "../../src/engine/kadryLimity/przepisy";
 import { indeksWolnegoAI } from "../../src/engine/rownowaga/szczeble";
 import { kandydaciWyjazdu } from "../../src/engine/generatorRynku/zagranica";
-import { oknoOtwarte, przyjmijOferte, wypozyczDoKlubu, wypozyczDoSiebie, zwolnijZawodnika } from "../../src/engine/sezon";
+import { oknoOtwarte, przyjmijOferte, wypozyczDoKlubu, wypozyczDoSiebie, zwolnijZawodnika, uzupelnijKadreAI } from "../../src/engine/sezon";
+import { brakiKadry, kadraTygodniaAI, przelomKadrAI } from "../../src/engine/aktualizacjaSwiata";
+import { ZAPAS_PIERWSZEGO_DLA_REZERW } from "../../src/engine/kadryLimity/ai";
+import { rozliczKolejkeAI } from "../../src/engine/generatorFinansow";
+import { kadraProtokolu } from "../../src/engine/zmiany";
 
 const bledy: string[] = [];
 const ok = (w: boolean, opis: string) => { if (w) console.log(`✓ ${opis}`); else { bledy.push(opis); console.log(`✗ ${opis}`); } };
@@ -168,5 +175,59 @@ function ustawPolakow(s: StanGry, kid: string, n: number, polacy: string[] = [])
   }
 }
 
+// ——— B7: rezerwy i niższe ligi — kadra do minimum, debet rezerw na klub-matkę ———
+console.log("\nB7. Kadry rezerw i poziomu 7 do minimum; kasa rezerw rozliczana z klubem-matką");
+{
+  const s = gra();
+  const minK = (k: { poziom: number }) => Math.max(16, kadraProtokolu(s, k.poziom));
+  const ok2 = (k: { rezerwaDla?: string; pozaLiga?: boolean; pozaPiramida?: boolean; wycofany?: boolean; id: string }) => !k.pozaLiga && !k.pozaPiramida && !k.wycofany && k.id !== s.mojKlub && k.rezerwaDla !== s.mojKlub;
+  const wLigach = new Set(s.ligi.flatMap((l) => l.kluby));
+  const mlodzi = (id: string) => s.kluby[id].zawodnicy.filter((x) => s.zawodnicy[x].wiek <= 20).length;
+  const rez = Object.values(s.kluby).filter((k) => k.rezerwaDla && ok2(k) && wLigach.has(k.id) && s.kluby[k.rezerwaDla] && ok2(s.kluby[k.rezerwaDla]) && !s.kluby[k.rezerwaDla].wycofany)
+    .sort((a, b) => mlodzi(b.rezerwaDla!) - mlodzi(a.rezerwaDla!) || (a.id < b.id ? -1 : 1))[0];
+  const p7 = Object.values(s.kluby).find((k) => k.poziom === 7 && !k.rezerwaDla && ok2(k) && wLigach.has(k.id));
+  ok(!!rez && !!p7, `są: drużyna rezerw AI (${rez?.nazwa}, poziom ${rez?.poziom}) i klub z poziomu 7 (${p7?.nazwa})`);
+  /** Kadra zespołu ścięta do `n` (nadmiar → wolni; bramkarze zostają po jednym, żeby sprawdzić też brak bramkarza). */
+  const tnij = (s2: StanGry, id: string, n: number) => {
+    const k = s2.kluby[id]; let br = 0;
+    const zost = k.zawodnicy.filter((x) => { const z = s2.zawodnicy[x]; if (z.macierzysty) return false; if (z.poz === "BR") return br++ < 1; return true; }).slice(0, n);
+    for (const x of k.zawodnicy) if (!zost.includes(x)) { const z = s2.zawodnicy[x]; z.klubId = null; if (z.macierzysty) { z.macierzysty = undefined; z.wypozyczenieDo = undefined; } if (!s2.wolni.includes(x)) s2.wolni.push(x); }
+    k.zawodnicy = zost;
+  };
+  const br = (s2: StanGry, id: string) => s2.kluby[id].zawodnicy.filter((x) => s2.zawodnicy[x].poz === "BR").length;
+  if (rez && p7) {
+    const m0 = s.kluby[rez.rezerwaDla!];
+    for (const [opis, krok] of [["tydzień (kadraTygodniaAI)", (s2: StanGry) => { kadraTygodniaAI(s2, s2.kluby[rez.id], uzupelnijKadreAI); kadraTygodniaAI(s2, s2.kluby[p7.id], uzupelnijKadreAI); }],
+      ["przełom sezonu (przelomKadrAI)", (s2: StanGry) => { przelomKadrAI(s2, uzupelnijKadreAI); }]] as [string, (s2: StanGry) => void][]) {
+      const wynik = () => {
+        const s2 = structuredClone(s) as StanGry; tnij(s2, rez.id, 12); tnij(s2, p7.id, 12);
+        const przed = new Set(s2.kluby[m0.id].zawodnicy); const nM = przed.size;
+        ustawZiarno(7); krok(s2);
+        const r = s2.kluby[rez.id], m = s2.kluby[m0.id], k7 = s2.kluby[p7.id];
+        return { s2, r: r.zawodnicy.length, brR: br(s2, rez.id), zM: r.zawodnicy.filter((x) => przed.has(x)).length, m: m.zawodnicy.length, nM, k7: k7.zawodnicy.length, br7: br(s2, p7.id),
+          zw: r.zawodnicy.filter((x) => przed.has(x)).every((x) => s2.zawodnicy[x].klubId === rez.id && !m.zawodnicy.includes(x)), slad: JSON.stringify([r.zawodnicy, m.zawodnicy, k7.zawodnicy]) };
+      };
+      const a = wynik(), b = wynik();
+      ok(a.r >= minK(rez) && a.brR >= 2 && !brakiKadry(a.s2, a.s2.kluby[rez.id]), `${opis}: rezerwy ${rez.nazwa} z 12 (1 BR) → ${a.r} (min ${minK(rez)}), bramkarzy ${a.brR}`);
+      ok(a.zM > 0 && a.zw, `${opis}: pierwszy zespół ${m0.nazwa} oddał ${a.zM} młodych (przesunięcie w klubie, jedna kadra)`);
+      ok(a.m >= Math.min(a.nM, minK(m0) + ZAPAS_PIERWSZEGO_DLA_REZERW), `${opis}: pierwszy zespół zostaje z ${a.m} ≥ min ${minK(m0)} + zapas ${ZAPAS_PIERWSZEGO_DLA_REZERW} (było ${a.nM})`);
+      ok(a.k7 >= minK(p7) && a.br7 >= 2, `${opis}: klub z poziomu 7 ${p7.nazwa} z 12 (1 BR) → ${a.k7} (min ${minK(p7)}), bramkarzy ${a.br7}`);
+      ok(a.slad === b.slad, `${opis}: determinizm (ten sam stan i ziarno → te same kadry)`);
+    }
+    // kasa: debet rezerw po kolejce przechodzi na klub-matkę (sekcja klubu), suma kas obu zespołów jak bez przeksięgowania
+    const kasa = (debet: number) => {
+      const s2 = structuredClone(s) as StanGry; const r = s2.kluby[rez.id], m = s2.kluby[m0.id];
+      r.kasa = debet; m.kasa = 5_000_000; ustawZiarno(9);
+      const sumaPrzed = r.kasa + m.kasa; rozliczKolejkeAI(s2, r, 30, 0);
+      return { r: r.kasa, m: m.kasa, suma: r.kasa + m.kasa - sumaPrzed };
+    };
+    const d = kasa(-400_000), z0 = kasa(10_000_000);
+    ok(d.r >= 0, `debet rezerw 400 tys. zł po kolejce: kasa rezerw ${Math.round(d.r)} zł (nie ujemna)`);
+    ok(d.m < 5_000_000 - 300_000, `debet przechodzi na klub-matkę: kasa ${m0.nazwa} 5 000 000 → ${Math.round(d.m)} zł`);
+    ok(z0.m === 5_000_000, "rezerwy z dodatnią kasą: klub-matka bez przeksięgowania");
+    ok(JSON.stringify(kasa(-400_000)) === JSON.stringify(d), "rozliczenie deterministyczne");
+  }
+}
+
 if (bledy.length) { console.log(`\n✗ ${bledy.length} błędów`); process.exit(1); }
-console.log("\nOK — łatka 21.22: odejście decyzją Izby i przebudowa kadr AI nie gubią zawodników; w zespole zostaje 8 Polaków");
+console.log("\nOK — łatka 21.22: odejście decyzją Izby i przebudowa kadr AI nie gubią zawodników; w zespole zostaje 8 Polaków; rezerwy i niższe ligi z pełną kadrą");

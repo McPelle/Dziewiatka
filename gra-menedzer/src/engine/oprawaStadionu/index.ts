@@ -160,7 +160,11 @@ export function planOprawyStadionu(w: WejscieOprawyStadionu): PlanOprawyStadionu
   else if (kadra) { const org = t.organizator || "UEFA"; flagi.push({ tekst: org.toUpperCase(), tlo: org === "FIFA" ? "#1d3f8f" : "#0b1f4b", akcent: "#ffffff" }, { tekst: org === "UEFA" ? "RESPECT" : "FAIR PLAY", tlo: "#ffffff", akcent: "#0b1f4b" }, pl(nazwa, t.znak)); }
   const owijki = (czysty && uefa) || TURNIEJ_KADR(t) || finalPP ? pl(nazwa, t.znak) : null;
   const kubiki = sz === "1liga" || (sz === "2liga" && tv) ? pl(nazwa) : null;
-  const akredytacje = uefa || kadra ? { kolor: uefa ? "#0b1f4b" : t.organizator === "FIFA" ? "#1d3f8f" : P.tlo, napis: uefa ? "UEFA" : (t.organizator || "UEFA").toUpperCase() } : null;
+  // sesja 7 (2.1.26): mecz towarzyski kadr — akredytacje wydaje związek gospodarza, nie UEFA/FIFA (jak flagi wyżej): PZPN u siebie,
+  // za granicą nazwa kraju gospodarza (skrótów obcych związków gra nie ma — nie zmyślamy)
+  const towarzyskiKadr = kadra && (t.kadra?.repr === "towarzyski" || t.klucz.startsWith("repr:towarzyski:"));
+  const akredytacje = uefa || kadra ? { kolor: uefa ? "#0b1f4b" : t.organizator === "FIFA" && !(towarzyskiKadr && w.kraje) ? "#1d3f8f" : P.tlo,
+    napis: uefa ? "UEFA" : towarzyskiKadr && w.kraje ? (w.kraje[0] === "Polska" ? "PZPN" : w.kraje[0].toUpperCase()) : (t.organizator || "UEFA").toUpperCase() } : null;
   const finalZpn = (t.rodzaj === "pucharZPN" && t.uroczystosc >= 2) || t.rodzaj === "superpucharZPN";
   const hR = hymnRozgrywek(t, uefaPelna);
   // ceremonia (kolejność jak w realiach): wyjście → hymn rozgrywek (UEFA/kadry) → hymny narodowe (kadry) / hymn państwowy (finał

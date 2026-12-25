@@ -14,7 +14,7 @@ import { szlifStyluAkademii } from "../aiKlubu/stylKlubu";
 import { liczySieJakoMlodziezowiec, nadajNumerNowemu, nowyZawodnik, pensjaDla, kontraktTyp, koniecUmowy, dlugoscKontraktu, przejscieDoKlubu, wymogMlodziezowca } from "../swiat";
 import { oknoSzczebla } from "../generatorRynku/okna";
 import { liczySieDoLimituUE, limitSpozaUE } from "../mecz";
-import { porzadkujKadreAI } from "../kadryLimity/ai";
+import { dopelnijRezerwyAI, porzadkujKadreAI } from "../kadryLimity/ai";
 import { przepisyKadry } from "../kadryLimity/przepisy";
 import { zapiszTransfer } from "../rejestrTransferow";
 import { kadraProtokolu } from "../zmiany"; // 2.1.22
@@ -34,7 +34,17 @@ const bramkarze = (s: StanGry, k: Klub) => k.zawodnicy.filter((id) => s.zawodnic
 /** Klub bez dwóch bramkarzy albo poniżej minimum kadry. */
 // 2.1.22: minimum = co najmniej pełny protokół szczebla (11 + rezerwowi z przepisu PZPN/ZPN — zmiany.ts: kadraProtokolu);
 // dotąd stałe 16 — kluby III ligi (ławka 9) miały 18 zawodników i ławkę 7 (audyt danych rzeczywistych, sesja 2)
+const minimumKadry = (s: StanGry, k: Klub): number => Math.max(MIN_KADRY, kadraProtokolu(s, k.poziom));
 export const brakiKadry = (s: StanGry, k: Klub): boolean => k.zawodnicy.length < Math.max(MIN_KADRY, kadraProtokolu(s, k.poziom)) || bramkarze(s, k) < 2;
+/** B7 (2.1.23): braki kadry — drużynę rezerw najpierw dopełnia pierwszy zespół (młodzi, kadryLimity/ai → dopelnijRezerwyAI),
+ *  resztę (i każdy pierwszy zespół) — dobór klubu (sezon.ts → uzupelnijKadreAI: wolny na miarę ligi, rezerwy bez „klasy ponad
+ *  ligę”, potem zawodnik z miejscowej drużyny). Dotąd rezerwy w trakcie sezonu pomijano: kadra 14 przez cały sezon. */
+function dopelnijBraki(s: StanGry, k: Klub, uzupelnij: (s: StanGry, k: Klub) => void, partii: number): boolean {
+  if (!brakiKadry(s, k)) return false;
+  if (k.rezerwaDla) dopelnijRezerwyAI(s, k, (x) => minimumKadry(s, x));
+  for (let i = 0; i < partii && brakiKadry(s, k); i++) uzupelnij(s, k);
+  return true;
+}
 
 /** Ilu młodzieżowców klub powinien mieć w kadrze: wymóg szczebla + 1 zapasowy (0, gdy wymogu nie ma). */
 export function potrzebaMlodziezowcow(s: StanGry, k: Klub): number {
@@ -109,7 +119,7 @@ export function kadraTygodniaAI(s: StanGry, k: Klub, uzupelnij: (s: StanGry, k: 
   // Ekstraklasa: lista A bywa pełna — wolny bramkarz spoza listy byłby od razu skreślany (porządki kadr) i znów podpisywany;
   // brakującego bramkarza daje więc akademia (młodzieżowiec z polskim obywatelstwem idzie na listę B)
   if (!k.rezerwaDla && przepisyKadry(s, k.poziom).listaA && bramkarze(s, k) < 2) wychowanekDoKadry(s, k);
-  if (!k.rezerwaDla && brakiKadry(s, k)) uzupelnij(s, k); // rezerwy dobiera pierwszy zespół (rezerwyKlubu)
+  dopelnijBraki(s, k, uzupelnij, 1); // B7: rezerwy — najpierw z pierwszego zespołu, potem dobór (jak każdy klub AI)
   dobierzMlodziezowcow(s, k); // rezerwy też muszą spełnić wymóg młodzieżowca swojej ligi
   dobierzZUe(s, k); // limit spoza UE na boisku musi dać się spełnić
 }
@@ -130,7 +140,7 @@ export function przelomKadrAI(s: StanGry, uzupelnij: (s: StanGry, k: Klub) => vo
   //    po spadku, wycofani do wolnych), więc uzupełnienie partiami (sezon.ts dobiera do 6 naraz: wolni, potem nabór niżej)
   for (const k of kluby) {
     if (przepisyKadry(s, k.poziom).listaA && bramkarze(s, k) < 2) wychowanekDoKadry(s, k);
-    if (brakiKadry(s, k)) { for (let i = 0; i < 4 && brakiKadry(s, k); i++) uzupelnij(s, k); w.uzupelnione++; }
+    if (dopelnijBraki(s, k, uzupelnij, 4)) w.uzupelnione++;
     w.mlodziezowcy += dobierzMlodziezowcow(s, k);
     dobierzZUe(s, k);
   }

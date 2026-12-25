@@ -112,7 +112,11 @@ for (const t of katalog) {
     if (r === "final") spr(plan.postument?.co === "trofeum" && !!plan.owijki && plan.hymn === "narodowe", `${t.klucz}: finał PP — trofeum, owijki, hymn`);
   }
   if (t.rodzaj === "superpuchar") spr(plan.postument?.co === "trofeum" && !!plan.koloSrodkowe, `${t.klucz}: Superpuchar — trofeum i koło`);
-  if (t.rodzaj === "reprezentacja") spr(!!plan.akredytacje && plan.flagi.length >= 2 && plan.hymn === "narodowe" && plan.skalaTV === "pelna", `${t.klucz}: kadry — akredytacje, flagi, hymny, pełna TV`);
+  // 2.1.26 (S7): flagi na masztach (UEFA, FIFA, rozgrywek, Respect, flagi państw) — protokół meczu Regulaminu Ligi Narodów UEFA
+  // 2026/27 art. 50.01 i turniejów organizatora; mecz towarzyski organizuje związek gospodarza, bez tego protokołu — od fbc1e2c7a
+  // (23.12, 2.1.19) gra świadomie bez flag organizatora (engine/oprawaStadionu). Towarzyski: akredytacje, hymny, pełna TV — bez flag.
+  { const tow = t.kadra?.repr === "towarzyski" || t.klucz.startsWith("repr:towarzyski:");
+    if (t.rodzaj === "reprezentacja") spr(!!plan.akredytacje && (tow ? plan.flagi.length === 0 : plan.flagi.length >= 2) && plan.hymn === "narodowe" && plan.skalaTV === "pelna", `${t.klucz}: kadry — akredytacje, ${tow ? "bez flag organizatora (towarzyski)" : "flagi"}, hymny, pełna TV`); }
   if ((t.rodzaj === "pucharZPN" && t.uroczystosc >= 2) || t.rodzaj === "superpucharZPN") spr(plan.stolTrofeum && plan.skalaTV === "regionalna", `${t.klucz}: finał/superpuchar ZPN — stół z trofeum, stream związku`);
   if (plan.czysty) spr(!plan.tablicaCentralna && !plan.ledDoliczonyLigi, `${t.klucz}: czysty stadion bez tablicy i czasu ligi`);
   for (const p of [plan.tablicaCentralna, plan.luk, plan.postument?.plansza, plan.koloSrodkowe, plan.owijki, plan.kubiki, plan.banerZwiazku, ...plan.flagi]) if (p) { tekstyStadionu.push(p.tekst, p.pod ?? ""); spr(!!p.tekst.trim() && /^#[0-9a-f]{6}$/i.test(p.tlo) && /^#[0-9a-f]{6}$/i.test(p.akcent), `${t.klucz}: plansza bez napisu lub barw (${p.tekst})`); }
@@ -214,7 +218,9 @@ if (!SZYBKO) {
   log("\n══ 2. MECZE NA ŻYWO: czysty stadion i oprawa (scenariusze oprawy TV) ══");
   const { SCENARIUSZE, przygotujScen } = await import("../oprawa-tv/scenariusze");
   // P3 (17.12) dodała scenariusze lm_final i superpuchar_uefa — UEFA od fazy ligowej wzwyż, więc też stadion „czysty”
-  const CZYSTE = new Set(["lm_liga", "le_puchar", "lm_final", "superpuchar_uefa", "pp_final", "superpuchar", "kadra_pl", "kadra_ms_final", "kadra_pna", "kadra_euro", "kadra_tow"]);
+  // 2.1.26 (S7): le_dlugie (scenariusz z 24.12, 5f4778ef6 — Liga Europy, 1/8 finału) — faza po fazie ligowej, więc „czysty stadion”:
+  // Regulamin LE 2026/27 art. 73.01 (i LM 2026/27 art. 74.01) — engine/reklamyStadionu/bandyTV.ts; gra była dobra, lista nieaktualna
+  const CZYSTE = new Set(["lm_liga", "le_puchar", "le_dlugie", "lm_final", "superpuchar_uefa", "pp_final", "superpuchar", "kadra_pl", "kadra_ms_final", "kadra_pna", "kadra_euro", "kadra_tow"]);
   for (const sc of SCENARIUSZE) {
     cisza(); let d; try { d = await przygotujScen(sc); } catch (e) { glos(); spr(false, `${sc.id}: ${(e as Error).message}`); continue; } glos();
     const { s, m, o } = d; const kd = s.kluby[m.dom.klubId];

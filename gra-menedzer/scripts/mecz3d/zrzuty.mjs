@@ -563,9 +563,9 @@ if (process.argv.includes("--kalibracja")) {
   const { p, c } = await strona("tempo=1&profil=" + (process.env.KAL_PROFIL || "iphone17promax") + (NOC ? "&noc=1" : "") + (process.env.KAL_HASH || ""), UA17, { width: 800, height: 367 });
   await p.waitForTimeout(8000); await p.evaluate(() => { window.__klatka = 0.0; });
   for (const u of (process.env.KAL || "1.6,0.85").split(";")) {
-    const [e, n, j, wn, tr, tg, tb, bj, ms, ml, ot] = u.split(",").map(Number); // ot — mnożnik światła nieba (hemi) // tr,tg,tb — mnożnik barw korekty; bj — barwa jupiterów (0xRRGGBB); ms, ml — nasycenie i jasność albeda murawy (względem pierwotnego)
-    if (Number.isFinite(ms)) await p.evaluate(([ms, ml]) => { const r = window.__rdzen; let sc = r.siatki[0]?.mesh; while (sc?.parent) sc = sc.parent;
-      sc.traverse((x) => { const U = x.material?.userData?.murawa; if (!U?.uKol) return; const k = U.uKol.value; k.__baza ??= k.clone(); const hsl = {}; k.__baza.getHSL(hsl); k.setHSL(hsl.h, Math.min(1, hsl.s * ms), hsl.l * (Number.isFinite(ml) ? ml : 1)); }); }, [ms, ml]);
+    const [e, n, j, wn, tr, tg, tb, bj, ms, ml, ot, mh] = u.split(",").map(Number); // mh — przesunięcie odcienia albeda murawy (stopnie) // ot — mnożnik światła nieba (hemi) // tr,tg,tb — mnożnik barw korekty; bj — barwa jupiterów (0xRRGGBB); ms, ml — nasycenie i jasność albeda murawy (względem pierwotnego)
+    if (Number.isFinite(ms)) await p.evaluate(([ms, ml, mh]) => { const r = window.__rdzen; let sc = r.siatki[0]?.mesh; while (sc?.parent) sc = sc.parent;
+      sc.traverse((x) => { const U = x.material?.userData?.murawa; if (!U?.uKol) return; const k = U.uKol.value; k.__baza ??= k.clone(); const hsl = {}; k.__baza.getHSL(hsl); k.setHSL((hsl.h + (Number.isFinite(mh) ? mh / 360 : 0) + 1) % 1, Math.min(1, hsl.s * ms), hsl.l * (Number.isFinite(ml) ? ml : 1)); }); }, [ms, ml, mh]);
     const w = await p.evaluate((k) => window.__rdzen.narz.obraz(k), { ekspozycja: e, nasycenie: n, ...(Number.isFinite(j) ? { jupitery: j } : {}), ...(Number.isFinite(wn) ? { winieta: wn } : {}), ...(Number.isFinite(tb) ? { ton: [tr, tg, tb] } : {}), ...(Number.isFinite(bj) ? { barwaJupiterow: bj } : {}), ...(Number.isFinite(ot) ? { otoczenie: ot } : {}) });
     await p.waitForTimeout(1500); const f = path.join(wyj, `kal_${NOC ? "noc" : "dzien"}_${u.replace(/,/g, "_")}.jpg`); await p.screenshot({ path: f, type: "jpeg", quality: 85 });
     console.log("KAL", u, JSON.stringify(w), f);
