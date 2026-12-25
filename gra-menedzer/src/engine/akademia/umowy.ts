@@ -79,6 +79,7 @@ export function rozmowaZRodzicami(s: StanGry, st: StanAkademii, id: string): str
 /** Co tydzień: agenci zaczepiają zdolnych juniorów bez kontraktu, presja rośnie (umowa szkoleniowa ją spowalnia). */
 export function tydzienAgentow(s: StanGry, st: StanAkademii, r: () => number): void {
   const k = s.kluby[s.mojKlub];
+  st.agenci = st.agenci.filter((a) => s.zawodnicy[a.zid]); // przed losami presji — jak po wczytaniu zapisu
   for (const a of st.agenci) {
     const u = st.umowy[a.zid];
     a.presja = Math.min(100, a.presja + (u?.typ === "szkoleniowa" ? 1.2 : 2.6) * (0.6 + r() * 0.8));

@@ -10273,6 +10273,12 @@ async function sekcja270PamiecModulow() {
   ok(!/pamiecGlobalna/.test(czytaj("src/engine/generatorRozmow/swiatReaguje.ts")), "przecieki do prasy (s.prasa): pamięć fraz artykułu, nie globalna pamięć sesji rozmów");
   const zr = czytaj("src/engine/rownowaga/rozwoj.ts") + czytaj("src/engine/rownowaga/index.ts");
   ok(!/new WeakMap/.test(zr) && /s\.standardySezonu = \{/.test(zr) && /s\.weteraniKolejki = \{/.test(zr), "rownowaga: pamięć standardów i weteranów w stanie gry, nie w pamięci modułu");
+  // 6) 2.1.24: agent i umowa juniora, którego nie ma już w świecie (sprzedaż za granicę) — znikają na koniec dnia, jak po wczytaniu
+  const ga = swiatKariery(2707, "menedzer"); const { stanAkademii } = await import("../../src/engine/akademia"); const sa = stanAkademii(ga)!;
+  const zyje = Object.keys(ga.zawodnicy)[0], ag = (zid: string) => ({ id: `akad:agent:${zid}`, imie: "Jan", nazwisko: "Próbny", dna: 1, zid, od: sa.tyg, presja: 30 }) as never;
+  sa.agenci = [ag("z_nie_ma"), ag(zyje)]; sa.umowy.z_nie_ma = { typ: "szkoleniowa" } as never;
+  console.log = () => {}; try { dalejDzien(ga); } finally { console.log = cisza; }
+  ok(!ga.akademiaKlubu!.agenci.some((x) => x.zid === "z_nie_ma") && !ga.akademiaKlubu!.umowy.z_nie_ma && JSON.stringify(ga.akademiaKlubu!.agenci) === JSON.stringify(wczytaj(ga).akademiaKlubu!.agenci), "akademia: agent i umowa po zawodniku spoza świata gry znikają na koniec dnia — tak samo jak po wczytaniu zapisu");
 }
 
 async function main() {
