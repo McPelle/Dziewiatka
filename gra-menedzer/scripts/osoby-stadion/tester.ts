@@ -241,7 +241,40 @@ async function main() {
     ok(!!z.rig && !z.g.getObjectByName("napisRoliPrzod") && !z.g.getObjectByName("napisRoliPlecy"), "zawodnik: koszulka meczowa bez napisu roli (z przodu i z tyłu) — wygląd koszulek zawodników bez zmian"); }
   console.log(`   ${postaci} postaci 3D`);
   await wzorLawki();
+  await nogiBoso();
   koniec();
+}
+/** H. 2.1.26 [postac] (plaża — zgłoszenie S3/koordynatora: szaro-białe łydki i stopy u jasnej skóry): boso łydka i stopa mają TEN SAM
+ *  materiał i kolor co przedramię — jasna, średnia i ciemna karnacja, zawodnik i sędzia (G56), LOD 0, 1 i 2. Bez przeglądarki:
+ *  LOD 0 — siatka „Stopy” widoczna, w materiale skóry przedramienia, bez butów i getrów; LOD 1/2 — siatka stroju bez trójkątów getrów,
+ *  skarpet i butów (6–8), skóra nóg (część 0, y < 0,6) w tym samym kolorze wierzchołka co przedramię (część 1 lub 2). */
+async function nogiBoso() {
+  console.log("\nH. Plaża boso: łydka i stopa jak przedramię (karnacje × zawodnik/sędzia × LOD 0/1/2)");
+  const Z = await import("../../src/ui/three/zawodnik3d");
+  let n = 0;
+  for (const skora of ["#f1c9a5", "#b07a52", "#4e3220"]) for (const rola of ["zawodnik", "sedzia"] as const) {
+    const tag = `boso ${rola} ${skora}`;
+    const p = await cisza(() => Z.stworzPostac({ koszulka: "#ffd200", dodatek: "#ffffff", spodenki: "#ffffff", getry: "#ffd200", nr: 9, seed: 7, model: true, rola, boso: true, skora } as Parameters<typeof Z.stworzPostac>[0]));
+    let stopy: THREE.Mesh | undefined, przedr: THREE.Material | undefined, widoczneButy = 0;
+    p.g.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || m.userData?.lod) return; const cz = m.userData?.czesc as string | undefined;
+      if (cz === "Stopy") stopy = m; if (/^(Buty|Getry|Skarpety|KolnierzButa|Sznurowki|Korki)$/.test(cz ?? "") && m.visible) widoczneButy++;
+      if (cz === "Skora") przedr ??= m.material as THREE.Material; });
+    ok(!!stopy && stopy.visible, `${tag}: LOD 0 — brak widocznych bosych stóp`);
+    ok(widoczneButy === 0, `${tag}: LOD 0 — widoczne buty/getry (${widoczneButy})`);
+    // LOD 0: stopa = ten sam materiał co skóra ciała i nóg (skoraJednolita.ujednolicSkore); dłonie mają osobny materiał z mnożnikiem
+    // wyrównanym do średniej skóry nóg — jedna skóra, więc wystarczy, że stopa nie ma własnego materiału
+    ok(!!stopy && !!przedr && stopy.material === przedr, `${tag}: LOD 0 — stopa w innym materiale niż skóra nóg (szew tonu przy kostce)`);
+    p.g.traverse((o) => { const m = o as THREE.Mesh; const lod = m.userData?.lod; if (!m.isMesh || !lod) return; const g = m.geometry, nr = g.getAttribute("_czesc"), ix = g.getIndex(), kol = g.getAttribute("color"), P = g.getAttribute("position"); if (!nr || !ix) return;
+      if (m.userData.czesc === "SkoraLod") {
+        let noga: string | null = null, reka: string | null = null; const c = new THREE.Color();
+        for (let t = 0; t < ix.count; t++) { const v = ix.getX(t), k = Math.round(nr.getX(v)); if (!kol) break; c.fromBufferAttribute(kol as THREE.BufferAttribute, v);
+          if (k === 0 && P.getY(v) < 0.6 && noga === null) noga = c.getHexString(); if ((k === 1 || k === 2) && reka === null) reka = c.getHexString(); }
+        ok(noga !== null && noga === reka, `${tag}: LOD ${lod} — łydka (${noga}) w innym kolorze wierzchołka niż przedramię (${reka})`); n++;
+      } else { let zle = 0; for (let t = 0; t < ix.count; t++) { const k = Math.round(nr.getX(ix.getX(t))); if (k === 6 || k === 7 || k === 8) zle++; }
+        ok(zle === 0, `${tag}: LOD ${lod} — siatka stroju ma ${zle} wierzchołków getrów/skarpet/butów (przykrywają skórę nóg)`); }
+    });
+  }
+  console.log(`   ${n} porównań łydka–przedramię na LOD 1/2`);
 }
 /** G. 2.1.26 [stroje] (regresja: Lech na ławce bez pasów): wzór koszulki rezerwowego na ławce nowej sceny = wzór zawodnika z pola
  *  tej samej drużyny na boisku — kluby Ekstraklasy, 1. i 2. ligi. Bez przeglądarki: opcje stworzPostac rezerwowego (otoczenieNowejSceny/
