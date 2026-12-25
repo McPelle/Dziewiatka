@@ -49,6 +49,11 @@ Spiker mówi o skutku tylko wtedy, gdy ma on przepis w `PRZEPISY_SPIKERA` (test:
   PZPN: regulamin 1.–3. Ligi opisuje krok 3, ale wyniku nie ustala — art. 8 ust. 1 (dokończenie/powtórka) dotyczy tylko przyczyn
   niezależnych od klubów i kibiców, a RD PZPN (styczeń 2026) art. 67 § 1 pkt 1 lit. b i art. 28 dają walkower (0:3) jako jedną
   z możliwych kar organu dyscyplinarnego. Brak reguły w źródle → w 1.–3. Lidze gra zatrzymuje się na kroku 2 (wynik z boiska).
+  Ponowne sprawdzenie (25.12.2026, wersja 2.1.27): wyszukiwanie regulaminów rozgrywek PZPN 2026/27 (Ekstraklasa, 1.–3. Liga,
+  Puchar Polski) i RD PZPN pod kątem kroku 3 — w dostępnych publicznie dokumentach (pzpn.pl: manual „Piłka nożna bez
+  dyskryminacji”, zał. 2; RD PZPN styczeń 2026) nie ma przepisu, który po kroku 3 ustala wynik meczu (tylko kary organu
+  dyscyplinarnego do wyboru). Regulaminów Ekstraklasy i ZPN na 2026/27 z tym przepisem nie odczytano. Luka bez zmian:
+  w rozgrywkach krajowych `zakonczenieKrokiem3` zwraca brak (gra kończy się na kroku 2, wynik z boiska).
 
 ## S5 i S6 — życie klubu i trybuny (KROK 0, `zycie.ts`)
 - Przepisu dla tych komunikatów nie ma (ustawa o bezpieczeństwie imprez masowych, regulamin 1.–3. Ligi PZPN i UEFA SSR nie
