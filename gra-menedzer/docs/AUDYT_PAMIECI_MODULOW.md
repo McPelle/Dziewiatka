@@ -92,7 +92,7 @@ w grze bez przerwy przestarzała, a po wczytaniu świeża.
 | kibiceRelacje/druzyna.ts | kluby po nazwie | obiekt + `podpisKlubow` | bezpieczne | jw. |
 | trybunyKibicow/zgody.ts | kluby po nazwie | obiekt + `podpisKlubow` | bezpieczne | jw. |
 | generatorSwiata/fakty.ts | duże miasta (szczeble 1–3) | obiekt + `podpisKlubow` | bezpieczne | jw. |
-| futsalPlaza/skladyFP.ts | kadry lig FP | obiekt + sygnatura udziałów + obecność osób | bezpieczne (4 kariery: hala/plaża 0 różnic) | — |
+| futsalPlaza/skladyFP.ts | kadry lig FP | obiekt + sygnatura udziałów + obecność osób | poprawione (sesja 2, latka-2126) | pamięć modułu usunięta: kadra w stanie gry (LigaFP.kadryFP), raz na sezon, podmiana tylko odchodzących — od 2.1.26 skład z dnia meczu (MeczFP.sklady) szedł do zapisu, a pamięć była w grze ciągłej przestarzała (4 kariery: menedżer 9, własny klub 22 różnice; sekcja 320) |
 | kadryLimity/zgloszenie.ts | nazwy polskich klubów | sam obiekt | poprawione 2.1.23 | dzień gry + liczba klubów (sekcja 287) |
 | urodziny/index.ts | indeks „DD.MM → id” | obiekt + liczba zawodników | poprawione 2.1.24 | + podpis zbioru id (sekcja 288) |
 | rezerwy.ts | indeks zespołów (rdzeń nazwy + miasto) | obiekt + sezon/kolejka | poprawione 2.1.24 | + dzień gry i liczba klubów (sekcja 288) |

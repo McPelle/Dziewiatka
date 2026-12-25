@@ -57,7 +57,8 @@ export function opisFormy(z: Zawodnik): { tekst: string; kolor: "dobra" | "sredn
 }
 
 /** Wskaźniki „per 90” i udziały (jak w serwisach statystycznych). */
-/** P49 (2.1.22): jedno źródło wskaźników „na 90 minut” (profil, kariera zawodnika, porównanie, skauting) — od 90 rozegranych minut. */
+/** P49 (2.1.22): jedno źródło wskaźników „na 90 minut” (profil, kariera zawodnika, porównanie, skauting) — od 90 rozegranych minut.
+ *  MODEL: próg 90 minut to parametr gry (nie przepis) — poniżej próbka za mała, wskaźnik „—”. */
 export const MIN_MINUT_NA_90 = 90;
 export const na90 = (x: number, min: number): number | null => (min >= MIN_MINUT_NA_90 ? Math.round((x / min) * 90 * 100) / 100 : null);
 /** wszystkie kartki zawodnika (żółte, czerwone wprost, czerwone po drugiej żółtej) — jak dziennik kariery zawodnika */
@@ -71,11 +72,26 @@ export function wskazniki(l: Licznik, meczeDruzyny?: number) {
     goleNa90: per90(l[LZ.gole]),
     kanadyjkaNa90: per90(l[LZ.gole] + l[LZ.asysty]),
     asystyNa90: per90(l[LZ.asysty]), kartkiNa90: per90(kartkiRazem(l)), czysteKontaNa90: per90(l[LZ.czysteKonta]), // P49
+    ...modelNa90(l),
     procWyj: m ? Math.round((l[LZ.wyj] / m) * 100) : 0,
     procPelnych: m ? Math.round((l[LZ.pelne] / m) * 100) : 0,
     procMinutDruzyny: meczeDruzyny ? Math.round((min / (meczeDruzyny * 90)) * 100) : null,
     bilans: `${l[LZ.wygrane]}-${l[LZ.remisy]}-${l[LZ.porazki]}`,
     procZwyciestw: m ? Math.round((l[LZ.wygrane] / m) * 100) : 0,
+  };
+}
+
+/** P49 (sesja 2): liczby z modelu meczu na żywo (engine/statystykiMeczu: xG, strzały, kluczowe podania, podania, przechwyty,
+ *  pojedynki) na 90 minut. Mianownik = minuty w meczach tego modelu (LZ.minP), nie wszystkie minuty — mecze bez tych liczb
+ *  (stary zapis, inny model) nie zaniżają wskaźnika. Próg ten sam (MIN_MINUT_NA_90, MODEL). xG — wartość modelu gry (MODEL).
+ *  Stary licznik (krótsza tablica sprzed 2.1.19) — brak pól = 0 minut modelu → null. */
+export function modelNa90(l: Licznik) {
+  const minP = l[LZ.minP] ?? 0, p = (i: number) => na90(l[i] ?? 0, minP);
+  return {
+    minModelu: minP,
+    xgNa90: na90((l[LZ.xg100] ?? 0) / 100, minP),
+    strzalyNa90: p(LZ.strzaly), celneNa90: p(LZ.celne), kluczoweNa90: p(LZ.kluczowe),
+    podaniaNa90: p(LZ.podania), podaniaCelneNa90: p(LZ.podCelne), przechwytyNa90: p(LZ.przechwyty), pojedynkiWNa90: p(LZ.pojedynkiW),
   };
 }
 
