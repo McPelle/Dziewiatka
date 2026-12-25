@@ -67,7 +67,7 @@ export function postacZUbioru(u: UbiorOsoby, o: OpcjeOsoby3D = {}, rekwizyty = t
 }
 
 /** 2.1.24 [postac]: wariant DZIECKA (eskorta przedmeczowa, ubiorOsoby("eskorta", id, { barwy, temp, opad })) na tej samej ścieżce
- *  postaci co dorośli (stworzPostac → model 4K): ciało ×0,6, głowa ×0,8 (kość głowy powiększona względem ciała, także po
+ *  postaci co dorośli (stworzPostac → model 4K): ciało ×0,7, głowa ×0,86 (kość głowy powiększona względem ciała, także po
  *  mikserze animacji), twarz młoda z generatora twarzy (rola „junior”, najmłodszy wiek generatora, gładko, krótkie włosy z kart —
  *  zamiast twarzy bazowej dorosłego modelu i łysej czaszki „czepka” przy bezTwarzy). Zimą kurtka w barwach akademii z długim
  *  rękawem (nalozWierzch) i czapka zimowa (czapkaZimowa3d). `bezTwarzy` z opcji jest pomijane. Koszt: twarz jak u zawodnika. */
