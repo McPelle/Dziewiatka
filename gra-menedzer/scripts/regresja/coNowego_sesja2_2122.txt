@@ -54,3 +54,4 @@ Mecz 3D po „GRAJ” rusza płynniej: obraz rozgrzewa się wcześniej w tym sam
 Mecz zawodnika w drugim zespole klubu widać w kalendarzu jako osobny mecz, a karta zawodnika liczy go do sezonu z dopiskiem; liczby meczów, goli i asyst są te same w każdym oknie kariery zawodnika.
 Po „Dalej” gra liczy dzień w częściach, więc ekran nie zamiera na słabszym telefonie; wynik dnia jest ten sam, a zapis zawsze obejmuje cały dzień.
 Gra schowana w tło w trakcie liczenia dnia zapisuje cały dzień, a wczytanie innego zapisu w tej chwili nie miesza dwóch karier.
+Mecz 3D: scena meczu buduje się przed obrazami strojów i postaci, których akurat nie widać, więc nie czeka na nie w kolejce.
