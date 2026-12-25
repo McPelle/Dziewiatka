@@ -6004,6 +6004,37 @@ async function sekcja100HalaSesja3() {
         okOb &&= typeof f === "function" && (L === E ? !!ob.trzeci && !!ob.czas : !ob.trzeci && !ob.czas); }
       const brak = Object.entries(mod).filter(([, v]) => !v).map(([k]) => k);
       ok(!brak.length && okLos && okOb, `2.1.26 — oprawa 3D hali i plaży z gotowych modułów (${brak.length ? `NIE: ${brak.join(", ")}` : Object.keys(mod).join(", ")}); bez rnd() w oprawie (${okLos}); obsada sędziów sceny z obsadaFP (${okOb})`); }
+    // P122 / P140 / P128: protokół zawodów hali i plaży (składy, sędziowie, wynik, kartki, faule w połowach, 10 m; plaża: 3–12, dogrywka /
+    // karne, seria karnych) i klasyfikacja Fair Play drużyn — czyste funkcje z istniejących danych (bez losowania, bez zapisu, bez wpływu na tabelę)
+    { const PZ = await import("../../src/engine/futsalPlaza/protokolZawodow"), LGz = await import("../../src/engine/futsalPlaza/liga"), PMz = await import("../../src/engine/futsalPlaza/przepisyMeczu");
+      const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
+      const grajZ = (L: any, od: number, doK: number) => { for (let k = od; k < doK; k++) L.wyniki[k] = L.terminarz[k].map(([a, b]: [number, number]) => LGz.symulujMecz(s, L, k, a, b)); };
+      const E: any = LGz.ligaFP(s, "fEkstra", 2026, undefined), B: any = LGz.ligaFP(s, "pEkstra", 2027, undefined); grajZ(E, 0, 4); grajZ(B, 0, B.terminarz.length);
+      let okF = true, nF = 0, numery = 0, bezNumeru = 0, sedz = 0;
+      for (let k = 0; k < 4; k++) for (const m of E.wyniki[k]) { const p = PZ.protokolZawodowFP(s, E, k, m); nF++;
+        const sn = JSON.stringify(s); const p2 = PZ.protokolZawodowFP(s, E, k, m); okF &&= JSON.stringify(p) === JSON.stringify(p2) && JSON.stringify(s) === sn; // bez losowania i bez zapisu
+        okF &&= p.wynik === `${m.ga}:${m.gb}` && p.limit.max === PMz.PROTOKOL.futsal.max && !p.rozstrzygniecie && !p.karne;
+        for (const j of [0, 1]) { const d = p.druzyny[j]; okF &&= d.piatka.length <= 5 && d.piatka.length + d.lawka.length <= 14 && d.zolte === (m.zolte?.[j] ?? 0) && d.czerwone === (m.czerw?.[j] ?? 0)
+          && JSON.stringify(d.faule) === JSON.stringify(m.fa?.[j]) && d.rzuty10m === m.z10m?.[j] && d.gole10m === m.z10mG?.[j];
+          for (const z of [...d.piatka, ...d.lawka]) { const nr = s.zawodnicy[z.id]?.numer; okF &&= z.numer === (nr || undefined); if (z.numer) numery++; else bezNumeru++; } }
+        if (p.sedziowie?.sedzia && p.sedziowie.trzeci && p.sedziowie.czas) sedz++; }
+      okF &&= nF > 0 && sedz === nF;
+      let okP = true, roz = 0, karne = 0;
+      B.wyniki.forEach((w: any[], k: number) => w.forEach((m: any) => { const p = PZ.protokolZawodowFP(s, B, k, m); okP &&= p.limit.min === 3 && p.limit.max === 12 && p.druzyny.every((d) => d.piatka.length + d.lawka.length <= 12 && !d.faule && d.rzuty10m === undefined) && !("tercje" in p);
+        if (m.roz) { roz++; okP &&= p.rozstrzygniecie === (m.roz === "dogr" ? "po dogrywce" : "po rzutach karnych"); } else okP &&= !p.rozstrzygniecie;
+        if (m.karne) { karne++; okP &&= p.karne === `${m.karne[0]}:${m.karne[1]}` && p.druzyny.every((d) => (d.karne?.length ?? 0) >= 3); } }));
+      okP &&= roz > 0 && karne > 0;
+      // walkower bez gry: wynik 0:5 / 5:0, bez kartek i fauli
+      const W = { ...E.wyniki[0][0], ga: 0, gb: 5, wo: { winna: 0, powod: "niestawienie" } }; const pw = PZ.protokolZawodowFP(s, E, 0, W);
+      const okW = !!pw.walkower && pw.wynik === "0:5" && pw.druzyny.every((d) => d.zolte === 0 && d.czerwone === 0 && !d.faule) && !pw.sedziowie;
+      // P128: suma punktów = suma punktyFairPlay po meczach, kolejność rosnąco, tabela ligi bez zmian
+      let okFP = true; for (const L of [E, B]) { const t0 = JSON.stringify(LGz.tabelaFP(L)); const f = PZ.fairPlayLigiFP(L);
+        const suma = L.wyniki.flatMap((k: any) => k ?? []).reduce((a: number, m: any) => a + PMz.punktyFairPlay((m.zolte?.[0] ?? 0) + (m.zolte?.[1] ?? 0), (m.czerw?.[0] ?? 0) + (m.czerw?.[1] ?? 0)), 0);
+        okFP &&= f.length === L.druzyny.length && f.reduce((a, w) => a + w.pkt, 0) === suma && f.every((w, i) => i === 0 || f[i - 1].pkt <= w.pkt) && f.every((w, i) => w.poz === i + 1) && JSON.stringify(LGz.tabelaFP(L)) === t0; }
+      const zr = czytaj("src/engine/futsalPlaza/protokolZawodow.ts").replace(/\/\/.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, ""), wd = czytaj("src/engine/futsalPlaza/widok.ts"), ui = czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx");
+      const okZr = !/losFP|Math\.random|\brnd\(|engine\/los"/.test(zr) && /fairPlayLigiFP\(L\)/.test(wd) && /protokolZawodowFP\(s, L, kol, m\)/.test(wd) && /"Protokół zawodów"/.test(ui) && /"Klasyfikacja Fair Play"/.test(ui)
+        && !/fairPlay|FairPlay|punktyFairPlay|protokolZawodow/.test(czytaj("src/engine/futsalPlaza/liga.ts"));
+      ok(okF && okP && okW && okFP && okZr, `P122 / P140 / P128 — protokół zawodów: futsal ${nF} meczów (numery ${numery}, bez numeru ${bezNumeru}, pełna obsada ${sedz}) ${okF}; plaża (dogrywka/karne ${roz}, serie ${karne}) ${okP}; walkower ${okW}; Fair Play drużyn (suma, kolejność, tabela bez zmian) ${okFP}; bez losowania, widok i panel ${okZr}`); }
     // 2.1.20: komplety hali i plaży jako dane i ekonomia (FE art. 32.5, 32.1 b, 10.8; umowa sprzętowa wspólnym kodem sponsorów 11 × 11)
     { const KP = await import("../../src/engine/futsalPlaza/komplety"), SZ = await import("../../src/engine/generatorSponsorow/szczebel"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
       const E = FP.ligaFP(s, "fEkstra", 2026, undefined), Z = FP.ligaFP(s, "fZPN", 2026, "mazowieckie"), B = FP.ligaFP(s, "pEkstra", 2027, undefined);
