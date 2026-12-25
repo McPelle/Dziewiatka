@@ -243,15 +243,20 @@ if (process.argv.includes("--sekwencja-26")) {
   await p.waitForTimeout(8000);
   await p.evaluate((k) => { window.__kl = 0; const f = () => { window.__kl++; requestAnimationFrame(f); }; requestAnimationFrame(f); window.__klatka = k; }, KROK);
   const kadry = []; const opis = () => p.evaluate(() => { const r = window.__rdzen, n = r.narz; return n.powtorka ? `powtórka: ${n.powtorka}` : `${r.rezyser.teraz.rodzaj}${r.rezyser.wymuszoneTeraz ? " (" + r.rezyser.wymuszoneTeraz + ")" : ""}`; });
-  const kadr = async (t) => { await p.evaluate(() => { window.__klatka = 0; }); await p.waitForTimeout(250); kadry.push([(await p.screenshot({ type: "jpeg", quality: 72 })).toString("base64"), `${t.toFixed(0)} s · ${await opis()}`]); await p.evaluate((k) => { window.__klatka = k; }, KROK); };
+  const kadr = async (t) => { await p.evaluate(() => { window.__klatka = 0; }); await p.waitForTimeout(250); kadry.push([(await p.screenshot({ type: "jpeg", quality: 72 })).toString("base64"), `${t.toFixed(1)} s · ${await opis()}`]); await p.evaluate((k) => { window.__klatka = k; }, KROK); };
   const czekajKl = async (n) => { const k0 = await p.evaluate(() => window.__kl); await p.waitForFunction((k) => window.__kl >= k, k0 + n, { timeout: 600000, polling: 50 }); };
   let t = 0; await kadr(t); for (let i = 0; i < 2; i++) { await czekajKl(Math.round(2 / KROK)); t += 2; await kadr(t); } // szeroki plan TV
   await p.evaluate(() => { const r = window.__rdzen, m = window.__mecz.m, a = m.dom.naBoisku[9];
     r.o.minuta({ sek: [{ x: 58, y: 50, nosnik: a }, { x: 72, y: 50, nosnik: a }, { x: 80, y: 49, nosnik: a }, { x: 85, y: 52, nosnik: a }, { x: 100, y: 46, h: 1.4, nosnik: a, zdarzenie: "gol" }], klucz: "sekwencja|gol", delta: { strz: [1, 0], faule: [0, 0], gole: [1, 0] }, kartki: [] }); });
-  let poPowt = -1; for (let i = 0; i < 26; i++) { await czekajKl(Math.round(2 / KROK)); t += 2; await kadr(t); const pw = await p.evaluate(() => !!window.__rdzen.narz.powtorka);
-    if (pw) poPowt = 0; else if (poPowt >= 0 && ++poPowt >= 4) break; } // do ok. 8 s po powtórce (zbliżenie strzelca, wznowienie)
+  // do gola co 2 s; od gola co 0,5 s przez 6 s (gol na żywo, cieszynka, zbliżenie), potem co 2 s do ok. 8 s po powtórce
+  let poPowt = -1, golK = -1, n = 0; const jestGol = () => p.evaluate(() => window.__rdzen.o.zdarzenia.some((z) => z.typ === "gol"));
+  for (let i = 0; i < 60; i++) { const gesto = golK >= 0 && golK < 12, dt = gesto ? 0.5 : 2;
+    if (golK < 0) { const k0 = await p.evaluate(() => window.__kl); for (let j = 0; j < 4 && golK < 0; j++) { await czekajKl(Math.round(0.5 / KROK)); if (await jestGol()) golK = 0; } t += (await p.evaluate(() => window.__kl) - k0) * KROK; }
+    else { await czekajKl(Math.round(dt / KROK)); t += dt; if (golK >= 0) golK++; }
+    await kadr(t); const pw = await p.evaluate(() => !!window.__rdzen.narz.powtorka);
+    if (pw) poPowt = 0; else if (poPowt >= 0 && ++poPowt >= 4) break; if (++n > 40) break; }
   const ark = await c.newPage(); await ark.setViewportSize({ width: 1500, height: 900 });
-  await ark.setContent(`<body style="margin:0;background:#000;display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px">${kadry.map(([k, o]) => `<div style="position:relative"><img style="width:100%;display:block" src="data:image/jpeg;base64,${k}"><span style="position:absolute;left:4px;top:3px;color:#fff;background:#0009;font:13px sans-serif;padding:1px 4px">${o}</span></div>`).join("")}</body>`);
+  await ark.setContent(`<body style="margin:0;background:#000;display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:2px">${kadry.map(([k, o]) => `<div style="position:relative"><img style="width:100%;display:block" src="data:image/jpeg;base64,${k}"><span style="position:absolute;left:4px;top:3px;color:#fff;background:#0009;font:13px sans-serif;padding:1px 4px">${o}</span></div>`).join("")}</body>`);
   const f = path.join(WYJ, `sekwencja26_${noc ? "noc" : "dzien"}_${prof}_${W}x${Hh}.jpg`); await ark.screenshot({ path: f, type: "jpeg", quality: 70, fullPage: true }); console.log("arkusz", f, kadry.length, "kadrów:", kadry.map((x) => x[1]).join(" | "));
   await c.close(); await b.close(); srv.close(); if (bledy.length) console.log("BŁĘDY strony:", [...new Set(bledy)].slice(0, 10)); process.exit(0);
 }

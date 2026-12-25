@@ -192,6 +192,9 @@ const BEZ_KOMPOZYTORA_NOC = { ekspozycja: 1.3, niebo: 1, nasMurawy: 0.84 };
  *  ok. H 100°, S 0,55, L 0,45 (zrzuty.mjs --kalibracja --noc, mh). Wszystkie szczeble (niska/minimalna dokładają BEZ_KOMPOZYTORA_NOC);
  *  dzień bez zmian. MODEL. */
 const MURAWA_NOC = { nas: 0.82, jasn: 0.72, odcien: 4 };
+/** Po golu (2.1.26, kolejność transmisji wg koordynatora): gol na żywo z kamery TV, po ZBL_PO_GOLU s strzelec z bliska (3 s, cieszynka),
+ *  powtórka GOL_DO_POWTORKI klatek (1/60 s gry) po golu — po zbliżeniu; potem wznowienie. Było: powtórka po 1,25 s. MODEL. */
+const ZBL_PO_GOLU = 1.2, GOL_DO_POWTORKI = 265;
 /** Położenie słońca dnia (cel 0, 0, 0): ok. 36° nad horyzontem, 45° do osi boiska (28° — cień na prawie całym boisku), od strony kamery TV (+z) — pas cienia trybuny głównej. MODEL. */
 const SLONCE_DNIA: [number, number, number] = [92, 95, 93];
 /** Światło sceny 26.12 (decyzja gracza 25.12: kierunek słońca / jupiterów mocniej, mniej równego światła otoczenia, ciemniejsze tło,
@@ -601,7 +604,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       { const kd = nowaKlatka(bufor), v = new THREE.Vector3(); narz.obrazBufora = (n) => n < bufor.pierwszy || n >= bufor.licznik ? null : obrazPilki(bufor.odczyt(n, kd), v).toArray(); }
       let powt: { odtw: OdtwarzaczPowtorki; xBramki: number; zGolu: number; kam: StanKamery; tkaniny: ReturnType<typeof stanTkanin>; tR: number; wrocila: boolean; /** ostatnia klatka nagrania */ ostR: number; /** dobieg piłki do siatki (x, y, z po 1/60 s) */ ogon: Float64Array } | null = null;
       const klPrev = nowaKlatka(bufor); // klatka przed ostatnią (ruch ciał w dobiegu)
-      let golZa = -1, golX = 0, golZ = 0, golT = -1, strzalT = -1, zblPoGolu = false;
+      let golZa = -1, golX = 0, golZ = 0, golT = -1, strzalT = -1, zblZa = -1;
       const pomin = () => { powt?.odtw.pomin(); }; window.addEventListener("pointerdown", pomin);
       let minutaGotowa = true, czekaNaMinute = false, przedM: ReturnType<typeof przedMinuta> | null = null, prosbaT = 0;
       // LOD szkieletów wg szczebla: dalekie postacie przeliczane co 2.–3. klatkę na słabszych szczeblach (wygląd z bliska bez zmian,
@@ -677,7 +680,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
           acc -= 1 / 60; n++;
           const fs = flip(), bpp = od.pilka.p; _pil.set(bpp[0] * fs, bpp[1], bpp[2] * fs);
           bufor.zacznij(bpp[0] * fs, bpp[1], bpp[2] * fs, od.t); for (const c of od.ciala.values()) bufor.cialo(c.id, c.p[0] * fs, c.y, c.p[1] * fs, Math.atan2(c.h[0] * fs, c.h[1] * fs), Math.hypot(c.v[0], c.v[1]));
-          if (golZa > 0 && --golZa === 0) { const nk = Math.min(bufor.dlugosc, 60 * 7); if (nk > 60) {
+          if (golZa > 0 && --golZa === 0) { const nk = Math.min(bufor.dlugosc, 60 * 9); if (nk > 60) { // 9 s: powtórka startuje ok. 4,4 s po golu (GOL_DO_POWTORKI)
             const pierwszy = bufor.licznik - nk, nG = bufor.numerCzasu(golT), gol = nG >= 0 ? nG : bufor.licznik - 76;
             // koniec nagrania: przed ustawieniem do wznowienia (rdzeń przenosi piłkę i ciała na środek — skok piłki > 3 m w klatce)
             let ostatni = bufor.licznik - 1; { const a = nowaKlatka(bufor), b = nowaKlatka(bufor); for (let n = Math.max(pierwszy, gol); n < ostatni; n++) { bufor.odczyt(n, a); bufor.odczyt(n + 1, b);
@@ -686,7 +689,6 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
             const og = (() => { if (ostatni - 1 < pierwszy) return new Float64Array(0); const a = nowaKlatka(bufor), b = nowaKlatka(bufor); bufor.odczyt(ostatni - 1, a); bufor.odczyt(ostatni, b); return dobiegPilki([...a.pilka], [...b.pilka], golX, BRAMKA, R_PILKI * 1.6); })();
             const nS = strzalT >= 0 && golT - strzalT < 4 ? bufor.numerCzasu(strzalT) : -1, plan = planPowtorki({ pierwszy, ostatni: ostatni + og.length / 3, gol, strzal: nS >= 0 ? nS : gol - 42 });
             if (plan.length) powt = { odtw: new OdtwarzaczPowtorki(plan), xBramki: golX, zGolu: golZ, kam: nowyStanKamery(), tkaniny: stanTkanin(siatki), tR: 0, wrocila: false, ostR: ostatni, ogon: og }; } }
-          if (golZa === 0 && !powt && zblPoGolu) { zblPoGolu = false; rez.wymus("zblizenie", 3.2); } // bez powtórki (krótkie nagranie) — zbliżenie od razu
           let iz = 0; for (const c of od.ciala.values()) if (Math.abs(c.p[0]) > 46) { (_zaw[iz] ??= new THREE.Vector3()).set(c.p[0] * fs, c.y, c.p[1] * fs); iz++; }
           _zaw.length = iz;
           krokTkaninSceny(siatki, 1 / 60, narz.samaPilka ? narz.t : od.t, _pil, R_PILKI, _zaw, wiatrSiatki);
@@ -700,9 +702,9 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
             if (rz) wywolajHakiZdarzen({ rodzaj: rz, id: z.kto, sd: z.sd, minuta: m.min, m, powtorka: !!powt, ofiara: z.ofiara });
             if (z.kartka) wywolajHakiZdarzen({ rodzaj: "kartka", id: z.kto, sd: z.sd, minuta: m.min, m, powtorka: !!powt, kartka: z.kartka }); }
           if (z.typ === "strzal") strzalT = z.t;
-          if (z.typ === "gol") { try { oRef.current.onGol?.(); } catch { /* */ } golZa = 75; golX = Math.sign(z.x * flip()) * (BOISKO.dl / 2); golZ = z.z * flip(); golT = z.t; } // bramka z wymiarów boiska (hala / plaża — nie 52,5 m 11 × 11) // powtórka: 1,25 s po golu (radość, siatka)
+          if (z.typ === "gol") { try { oRef.current.onGol?.(); } catch { /* */ } golZa = GOL_DO_POWTORKI; golX = Math.sign(z.x * flip()) * (BOISKO.dl / 2); golZ = z.z * flip(); golT = z.t; } // bramka z wymiarów boiska (hala / plaża — nie 52,5 m 11 × 11) // powtórka: 1,25 s po golu (radość, siatka)
           if (z.typ === "gol" && z.sd !== undefined) { wynik = z.sd === 0 ? [wynik[0] + 1, wynik[1]] : [wynik[0], wynik[1] + 1]; (ubior as { ledGola?: (mm: MeczLive, st: "dom" | "gosc", k?: string) => void }).ledGola?.(m, z.sd === 0 ? "dom" : "gosc", z.kto); // LED gola wg rozgrywek (sesja 7, cf8068629: tylko gospodarze, UEFA czysto) rez.wymus("zblizenie", 3.2);
-            zblPoGolu = true; // 2.1.26 (wzór gracza): akcja w TV → powtórki → strzelec z bliska ok. 3 s; bez powtórki — zbliżenie od razu (niżej)
+            zblZa = ZBL_PO_GOLU; // 2.1.26 (koordynator): gol na żywo → cieszynka → strzelec z bliska (ZBL_PO_GOLU s po golu, 3 s) → powtórka → wznowienie
             }
           const t = napisZdarzenia(z.typ); if (t && z.typ !== "gol") { napis = t; napisT = 2.6; }
           // rzut wolny (PLAN_MECZ3D pkt 18, film 6): w zasięgu strzału (≤ 35 m od środka bramki — MODEL) kamera nisko za wykonawcą
@@ -721,12 +723,13 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
           if (p && z.typ === "obrona") { p.poza = "rzut"; p.pozaT = 0.7; p.kierParady = z.z > 0 ? 1 : -1; }
         }
         if (napisT > 0) { napisT -= dt; if (napisT <= 0) napis = null; }
+        if (zblZa > 0 && !powt && (zblZa -= dt) <= 0) rez.wymus("zblizenie", 3); // strzelec z bliska po golu (przed powtórką)
         // powtórka: klatka z bufora wg odtwarzacza ujęć (zwolnienie, cięcia, plansza), siatki liczone z odtwarzanej piłki — przy cięciu
         // z migawki sprzed powtórki; od połowy planszy wyjścia gra (i siatki z migawki) wraca
         let kl: import("./powtorka").KlatkaPowtorki | null = null, nrOdtw = -1, ogI = -1; const dtR = ck ?? Math.min(0.05, msK / 1000);
         if (powt) {
           const O = powt.odtw; O.krok(dtR); powt.tR += dtR;
-          if (O.naZywo && !powt.wrocila) { powt.wrocila = true; przywrocTkaniny(siatki, powt.tkaniny); if (zblPoGolu) { zblPoGolu = false; rez.wymus("zblizenie", 3.2); } } // strzelec z bliska po powtórkach (gra stała w powtórce)
+          if (O.naZywo && !powt.wrocila) { powt.wrocila = true; przywrocTkaniny(siatki, powt.tkaniny); }
           if (O.faza === "koniec") { powt = null; napis = null; napisT = 0; }
           else if (O.pokazuje) {
             nrOdtw = O.numerKlatki; ogI = powt.ogon.length && nrOdtw > powt.ostR ? Math.min(nrOdtw - powt.ostR - 1, powt.ogon.length / 3 - 1) : -1;
@@ -825,8 +828,11 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         ustawCien(cienP, pilka.position, R_PILKI * 1.6, 1.6); // piłka rysowana 1,6 × R: plama w tej samej skali
         // kamera
         const atak = od.ostSd === null ? 0 : ((od.ostSd === 0 ? 1 : -1) * f) as 1 | -1;
-        const bohater = od.zdarzenia.length ? (() => { const z = [...od.zdarzenia].reverse().find((x) => x.typ === "gol" || x.typ === "strzal"); const c = z?.kto ? od.ciala.get(z.kto) : undefined; return c ? [c.p[0] * f, c.p[1] * f] as [number, number] : undefined; })() : undefined;
-        const uj = rez.krok({ pilka: [bp[0] * f, bp[1], bp[2] * f], vPilki: [od.pilka.v[0] * f, od.pilka.v[1], od.pilka.v[2] * f], atak, bohater }, dt);
+        let ktoB: string | undefined;
+        const bohater = od.zdarzenia.length ? (() => { const z = [...od.zdarzenia].reverse().find((x) => x.typ === "gol" || x.typ === "strzal"); const c = z?.kto ? od.ciala.get(z.kto) : undefined; ktoB = c ? z!.kto : undefined; return c ? [c.p[0] * f, c.p[1] * f] as [number, number] : undefined; })() : undefined;
+        // zbliżenie: pozostali zawodnicy (kąt kamery bez zasłony — rezyser), tylko gdy reżyser jest w zbliżeniu
+        const inni = rez.wymuszoneTeraz === "zblizenie" ? [...od.ciala.values()].filter((c) => c.id !== ktoB).map((c) => [c.p[0] * f, c.p[1] * f] as const) : undefined;
+        const uj = rez.krok({ pilka: [bp[0] * f, bp[1], bp[2] * f], vPilki: [od.pilka.v[0] * f, od.pilka.v[1], od.pilka.v[2] * f], atak, bohater, inni }, dt);
         rez.aspekt = W() / H(); klinTV?.ustaw(uj.rodzaj === "tv" ? kamera.position : null);
         { const O = powt?.odtw; narz.powtorka = O ? (O.faza === "ujecie" ? O.odcinek!.uj : "plansza") : null;
           narz.powtorkaPilka = kl && powt ? [pilka.position.x, pilka.position.y, pilka.position.z, powt.xBramki, ogI] : undefined;

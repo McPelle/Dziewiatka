@@ -121,6 +121,7 @@ export class Odgrywacz {
    *  pole karne) — czas ustawiania ukryty cięciem, jak w transmisji (PLAN_MECZ3D pkt 18–20); skrót bez dobiegania przez przerwę */ private ustawSfg = false;
   /** wykonawca rzutu karnego w przerwie przed strzałem (stoi na rozbiegu) */ private karnyKto: string | null = null;
   /** bieżący stały fragment (do wznowienia) — migawka AI: przepis */ private sfgAkt: { rodzaj: string; sd: Strona | undefined; miejsce: [number, number]; krotko?: boolean; posredni?: boolean } | null = null;
+  /** po golu: kto rozpoczyna — ustawienie do wznowienia na końcu przerwy (2.1.26) */ wznowPoGolu: Strona | null = null;
   /** cieszynka strzelca po golu (scena gra klip, gdy strzelec dobiegł) */ cieszy: { kto: string; id3d: number; od: number; do: number } | null = null;
   /** wybór wznowienia bramkarza gracza (krótko / długo) — do migawki AI, ważny, dopóki ten bramkarz ma piłkę */ private zamiarBramkarza: "krotko" | "dlugo" | null = null;
   private przygot = 0; private stoi = 0; private aiT = 0; private los: Los; private warunki: WarunkiLotu;
@@ -170,6 +171,7 @@ export class Odgrywacz {
 
   /** Nowa minuta silnika: plan zagrań i kolejka zadań. */
   minuta(w: WejscieMinuty) {
+    if (this.wznowPoGolu !== null) { const rz = this.wznowPoGolu; this.wznowPoGolu = null; this.ustawDoWznowienia(rz); } // minuta przed końcem przerwy po golu — ustawienie od razu
     this.tMinuty = this.t;
     this.wejscie = w; this.czasMinuty = 0; this.los = new Los(`${this.o.ziarno}|${w.klucz}`);
     // zmiany i czerwone kartki: schodzący znika z boiska (ciało zostaje w statystykach), wchodzący przejmuje jego slot
@@ -292,7 +294,7 @@ export class Odgrywacz {
     this.t += dt; this.czasMinuty += dt;
     this.aiT -= dt;
     if (this.aiT <= 0) { this.aiT = 0.1; this.tickAI(); }
-    if (this.stoi > 0) { this.stoi -= dt; } else this.wykonaj(dt);
+    if (this.stoi > 0) { this.stoi -= dt; if (this.stoi <= 0 && this.wznowPoGolu !== null) { const rz = this.wznowPoGolu; this.wznowPoGolu = null; this.ustawDoWznowienia(rz); } } else this.wykonaj(dt);
     // tryb pełny: minuta silnika trwa 60 s — reszta minuty to przerwa w grze (piłka poza grą)
     if (this.o.tryb === "pelny" && this.zadania.length === 0 && !this.lot && this.stoi <= 0 && this.czasMinuty < 60) this.stoi = 60 - this.czasMinuty;
     // sterowany zawodnik: joystick
@@ -534,7 +536,10 @@ export class Odgrywacz {
         if (z.typ === "karny" || this.sfgAkt?.rodzaj === "dfksaf") { c.p = [this.pilka.p[0] - sx * 2.2, this.pilka.p[2] + sx * 1.1]; c.v = [0, 0]; obrocKu(c, sx, 0, 1); this.karnyKto = z.kto; this.przy = null; }
         else { c.p = [this.pilka.p[0] - sx * 0.6, this.pilka.p[2]]; this.przy = z.kto; }
         this.ostSd = this.sd(z.kto)!; }
-      if (z.typ === "gol") { const strz = this.ostSd ?? 0; this.ustawDoWznowienia((1 - strz) as Strona); }
+      // 2.1.26 (scena 26.12, uwaga koordynatora): po golu przerwa to cieszynka — ustawienie do rozpoczęcia (teleport na połowy) dopiero
+      // na KOŃCU przerwy; w przerwie AI ma już przepis wznowienia (zawodnicy wracają na swoje połowy), strzelec biegnie z cieszynką.
+      // Stan po przerwie (pozycje, piłka na środku) identyczny jak dotąd — zmienia się tylko obraz w czasie przerwy.
+      if (z.typ === "gol") { const strz = this.ostSd ?? 0, rozp = (1 - strz) as Strona; if (z.s > 0) { this.wznowPoGolu = rozp; this.sfgAkt = { rodzaj: "wznowienie", sd: rozp, miejsce: [0, 0] }; } else this.ustawDoWznowienia(rozp); }
       return;
     }
     if (z.r === "obieg") {
