@@ -5,7 +5,7 @@
 // K2: profil transmisji (styl, atmosfera, oprawa) wg rodzaju meczu i szczebla z nazwy ligi (duet/profile, duet/szczebel).
 // K1: na każdym meczu DUET (sprawozdawca + ekspert, duet/przydzial). Napis pokazuje, kto mówi (nazwisko i kolor roli).
 import { useEffect, useRef, useState } from "react";
-import { Text, View } from "react-native";
+import { Text, View, useWindowDimensions } from "react-native";
 import type { MeczLive } from "../../engine/meczNaZywo";
 import type { StanGry } from "../../engine/types";
 import { sluchajZdarzen3D, type Strona } from "../three/zdarzenia3d";
@@ -18,13 +18,16 @@ import { szczebelLigi } from "../../engine/obsadaSedziowska";
 import { duetMeczu, duetMeczuSwiata, faktyKadry, faktyMeczu, hitMeczu, pamiecDuetu, rodzajZMeczu, zapamietajMecz } from "./duet";
 import { tabelaLigi } from "../../engine/swiat";
 import { skutekZoltejLigowej } from "../../engine/przepisyPzpn/kartki";
+import { wieczorPowitania } from "./poraPowitania";
 import { wojKlubu } from "../../engine/regiony";
 import { useTrwaPrzedmecz } from "../mecz3d/przedmecz/flaga"; // 2.1.25 (S3, za zgodą S7): cisza nakładki podczas przedmeczu nowej sceny 3D (mecz3d/przedmecz/flaga — jedna flaga)
 
 /** Kolor oznaczenia mówiącego: sprawozdawca złoty, ekspert błękitny (napis i lewa krawędź). */
 const KOLOR_MOWCY = { sprawozdawca: "#f2c14e", ekspert: "#7cc7ff" } as const;
 
-export interface OpcjeKomentarza { widzow: number; pojemnosc: number; derby?: boolean; uefa?: boolean }
+export interface OpcjeKomentarza { widzow: number; pojemnosc: number; derby?: boolean; uefa?: boolean;
+  /** 2.1.27: pora sceny (noc || wieczór — warunki meczu) → „Dobry wieczór” / „Dzień dobry”; brak → poraPowitania (warunki meczu na żywo) */
+  wieczor?: boolean }
 
 const CZAS_NAPISU = (w: Wypowiedz) => Math.min(6500, 2200 + w.tekst.length * 55 + (w.prio >= 9 ? 1200 : 0));
 
@@ -35,6 +38,7 @@ export interface KomentarzWlasny { kontekst: KontekstKomentarza; klucz: string; 
 
 export function NapisyKomentarza({ s, m, o, wlaczony = true, wlasny }: { s: StanGry; m?: MeczLive; o: OpcjeKomentarza; wlaczony?: boolean; wlasny?: KomentarzWlasny }) {
   const [tryb, setTryb] = useState(trybKomentarza());
+  const { height: wys } = useWindowDimensions();
   const cisza = useTrwaPrzedmecz(); // 2.1.25 (S3, za zgodą S7): cisza nakładki podczas przedmeczu nowej sceny 3D (mecz3d/przedmecz/flaga — jedna flaga)
   const [linie, setLinie] = useState<{ w: Wypowiedz; id: number; do: number }[]>([]);
   const nr = useRef(0);
@@ -102,7 +106,7 @@ export function NapisyKomentarza({ s, m, o, wlaczony = true, wlasny }: { s: Stan
     const ligowy = !m.puchar && !m.juniorzy && !o.uefa && rodzaj.rozgrywki === "liga" && !rodzaj.mlodziez && !!ligaD && ligaD === ligaGracza && ligaD.kluby.includes(m.gosc.klubId)
       && (m.dom.klubId === s.mojKlub || m.gosc.klubId === s.mojKlub);
     const zolteSezonu = ligowy ? (id: string) => (m.kartki.filter((x) => x.id === id && x.typ === "zolta").length <= 1 ? skutekZoltejLigowej(s, id) : null) : undefined;
-    const k = new Komentator({ duet, pamiec, fakty, var: varMeczu, puchar: pucharK, zolteSezonu,
+    const k = new Komentator({ duet, pamiec, fakty, var: varMeczu, puchar: pucharK, zolteSezonu, wieczor: wieczorPowitania(s, m, o.wieczor),
       naKoniec: (w) => { try { zapamietajMecz(s, duet, { s: sezonMeczu, d: m.dom.klubId, g: m.gosc.klubId, w: `${w.gd}:${w.gg}`, ...(w.typ ? { typ: w.typ, ok: !!w.ok } : {}) }); } catch { /* */ } },
       osoba: (id) => { const z = s.zawodnicy[id], sd = strona(id); return z && sd ? { imie: z.imie, nazwisko: z.nazwisko || z.imie, kraj: z.kraj, strona: sd, bramkarz: z.poz === "BR" } : undefined; },
       bramkarz: (sd) => m[sd].naBoisku.find((id) => s.zawodnicy[id]?.poz === "BR"),
@@ -114,14 +118,19 @@ export function NapisyKomentarza({ s, m, o, wlaczony = true, wlasny }: { s: Stan
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [m, wlasny?.klucz, wlaczony, tryb === "wyl"]);
   if (!wlaczony || cisza || !komentarzNapisy(tryb) || !linie.length) return null;
+  // 2.1.27 (zgłoszenie z 2.1.26: dwa duże pasy zasłaniały środek boiska na telefonie poziomo): na niskim ekranie (telefon
+  // poziomo, wysokość < 520 px) — tylko bieżące zdanie, mniejsza czcionka, przy dolnej krawędzi pola napisów (nad mini-mapą,
+  // między padem a przyciskami akcji — pole napisów zostawia po 22% z boków), z dala od koła środkowego
+  const niski = wys < 520;
+  const widoczne = niski ? linie.slice(-1) : linie;
   return (
-    <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, bottom: "16%", alignItems: "center", paddingHorizontal: 12 }}>
-      {linie.map(({ w, id }, i) => {
-        const wazne = w.prio >= 7, stare = i < linie.length - 1, kolor = KOLOR_MOWCY[w.mowca ?? "sprawozdawca"];
+    <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, bottom: niski ? 0 : "16%", alignItems: "center", paddingHorizontal: niski ? 4 : 12 }}>
+      {widoczne.map(({ w, id }, i) => {
+        const wazne = w.prio >= 7, stare = i < widoczne.length - 1, kolor = KOLOR_MOWCY[w.mowca ?? "sprawozdawca"];
         return (
-          <View key={id} style={{ maxWidth: "92%", marginTop: 4, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 6, backgroundColor: wazne ? "rgba(8,14,28,0.82)" : "rgba(8,14,28,0.62)", borderLeftWidth: 3, borderLeftColor: kolor, opacity: stare ? 0.55 : 1 }}>
-            <Text style={{ color: "#fff", fontSize: wazne ? 15 : 13.5, fontWeight: wazne ? "800" : "600", textAlign: "center", textShadowColor: "rgba(0,0,0,0.6)", textShadowRadius: 2 }} numberOfLines={2}>
-              {w.osoba ? <Text style={{ color: kolor, fontWeight: "800", fontSize: 12 }}>{w.osoba.nazwisko}: </Text> : null}{w.tekst}
+          <View key={id} style={{ maxWidth: niski ? "100%" : "92%", marginTop: niski ? 0 : 4, paddingHorizontal: niski ? 7 : 10, paddingVertical: niski ? 2 : 4, borderRadius: 6, backgroundColor: wazne ? "rgba(8,14,28,0.78)" : "rgba(8,14,28,0.58)", borderLeftWidth: niski ? 2 : 3, borderLeftColor: kolor, opacity: stare ? 0.55 : 1 }}>
+            <Text style={{ color: "#fff", fontSize: niski ? (wazne ? 12 : 11) : wazne ? 15 : 13.5, fontWeight: wazne ? "800" : "600", textAlign: "center", textShadowColor: "rgba(0,0,0,0.6)", textShadowRadius: 2 }} numberOfLines={niski ? 1 : 2}>
+              {w.osoba ? <Text style={{ color: kolor, fontWeight: "800", fontSize: niski ? 10.5 : 12 }}>{w.osoba.nazwisko}: </Text> : null}{w.tekst}
             </Text>
           </View>
         );

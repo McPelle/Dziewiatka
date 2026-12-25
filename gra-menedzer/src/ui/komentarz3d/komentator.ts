@@ -62,6 +62,9 @@ export interface KontekstKomentarza {
   puchar?: { nazwa: string; dogrywka?: boolean; remis?: boolean; bilans?: { d: number; g: number } };
   /** K8/K9: VAR w tym meczu (generatorSedziow/zasady: skladObsady — Konwencja Sędziowska PZPN zał. 6); brak = liga szczebla 1 */
   var?: boolean;
+  /** K2 (2.1.27): pora powitania z godziny meczu — true „Dobry wieczór”, false „Dzień dobry” (podział gry: poraKomentarza w
+   *  NapisyKomentarza / transmisjaFP); brak = zdania z powitaniem pominięte (bez zgadywania pory) */
+  wieczor?: boolean;
   /** K8: ewidencja żółtych kartek z silnika (przepisyPzpn/kartki: skutekZoltejLigowej) — tylko mecz ligowy ligi gracza (podaje
    *  NapisyKomentarza); brak = komentator nie mówi o akumulacji (puchar, UEFA, kadra, sparing, hala i plaża — inne ewidencje) */
   zolteSezonu?: (id: string) => { n: number; pauza: number; nastepna: number } | null | undefined;
@@ -147,7 +150,7 @@ export class Komentator {
     return { d, dD: dopKlubu(d), dN: narzKlubu(d), r, rD: dopKlubu(r), rN: narzKlubu(r), zR: zKlubem(r), zD: zKlubem(d), rS: s === "dom" ? "gości" : "gospodarzy" };
   }
   private get wynik() { return `${this.gd}:${this.gg}`; }
-  private wspolne(): Pola { return { w: this.wynik, min: String(Math.max(1, this.min)) }; }
+  private wspolne(): Pola { return { w: this.wynik, min: String(Math.max(1, this.min)), ...(this.k.wieczor !== undefined ? { pw: this.k.wieczor ? "Dobry wieczór" : "Dzień dobry" } : {}) }; }
 
   /** Mówi (o ile wolno teraz): kategoria → zdanie z worka; `pola` — nazwiska i drużyny. */
   private powiedz(kat: KategoriaKomentarza, prio: number, emocja: number, t: number, pola: Pola, wymus = false, o: { mowca?: RolaKomentatora; wazna?: number; scisle?: boolean } = {}): boolean {
@@ -236,8 +239,14 @@ export class Komentator {
       }
       case "gwizdek":
         if (z.rodzaj === "start" && this.ruszyl < -1e8) this.ruszyl = t;
-        if (z.rodzaj === "start" && this.powiedz("start", 8, 0.5, t, this.druzynaPola("dom"), true)) // K2: zapowiedź wg profilu transmisji
-          this.pozniej(t, 2600, () => { this.powiedz(this.duet.waga === "hit" ? "zap_hit" : this.duet.waga === "derby" ? "zap_derby" : this.duet.profil.zapowiedz, 8, 0.4, t + 2600, this.druzynaPola("dom"), true, { wazna: 6000 }); this.pamiecNaStart(t + 2600); });
+        // K2: najpierw powitanie i zapowiedź wg profilu transmisji (pora powitania z godziny meczu — `wieczor`), potem pierwszy gwizdek
+        // (2.1.27: zgłoszenie z 2.1.26 — „Pierwszy gwizdek!” padał przed „Dobry wieczór! Transmisja…”)
+        if (z.rodzaj === "start") {
+          const pd = this.druzynaPola("dom");
+          const zap = this.powiedz(this.duet.waga === "hit" ? "zap_hit" : this.duet.waga === "derby" ? "zap_derby" : this.duet.profil.zapowiedz, 8, 0.4, t, pd, true, { wazna: 6000 });
+          const poStarcie = () => { this.powiedz("start", 8, 0.5, t + (zap ? 2600 : 0), pd, true); this.pamiecNaStart(t + (zap ? 2600 : 0)); };
+          if (zap) this.pozniej(t, 2600, poStarcie); else poStarcie();
+        }
         else if (z.rodzaj === "koniec") this.koniec(t);
         return;
       case "kopniecie": {

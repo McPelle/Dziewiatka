@@ -2408,7 +2408,7 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
   useEffect(() => { sterowanie.current?.stroje?.(stroje); }, [stroje]);
   // łatka 1.8: komentarz zsynchronizowany ze zdarzeniami 3D (napisy domyślnie, głos z ustawień) — nakładka nad płótnem
   const kdK = s.kluby[m.dom.klubId];
-  const opcjeKom = useMemo(() => ({ widzow: ust.pusto ? 0 : ust.widzowie ?? 0, pojemnosc: Math.max(1, kdK?.pojemnosc ?? 1000), derby: (() => { try { return /derb/i.test(String(jestDerby(s, m.dom.klubId, m.gosc.klubId) ?? "")); } catch { return false; } })(), uefa: /^Liga (Mistrzów|Europy|Konferencji)/.test(m.puchar?.nazwa ?? "") }), [m]);
+  const opcjeKom = useMemo(() => ({ widzow: ust.pusto ? 0 : ust.widzowie ?? 0, pojemnosc: Math.max(1, kdK?.pojemnosc ?? 1000), derby: (() => { try { return /derb/i.test(String(jestDerby(s, m.dom.klubId, m.gosc.klubId) ?? "")); } catch { return false; } })(), uefa: /^Liga (Mistrzów|Europy|Konferencji)/.test(m.puchar?.nazwa ?? ""), wieczor: !!(ust.noc || ust.wieczor) /* 2.1.27: powitanie wg pory sceny */ }), [m]);
   return (
     <View style={{ width: "100%", aspectRatio: 16 / 10, backgroundColor: "#0b1226", borderRadius: 10, overflow: "hidden" }}>
       <View ref={host} style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0 }} />
