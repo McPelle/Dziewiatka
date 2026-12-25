@@ -18,6 +18,7 @@ import { M } from "./motyw";
 import { SekcjeOkresu } from "./SekcjeOkresu";
 import { odm } from "../engine/losuj";
 import { kartaDnia, type PerspektywaZawodnika } from "./perspektywaKalendarza";
+import { dalejDzienWEtapach } from "./dzienEtapami"; // 2.1.25: „Dalej” etapami
 import type { MeczDniaZawodnika } from "../engine/karieraZawodnika/mecz";
 import { komunikat, potwierdz } from "./okna";
 import { zasadySparingu } from "../engine/meczNaZywo"; // S6: sparing — IFAB 3.2 „Other matches”
@@ -35,11 +36,11 @@ export function PanelOkresu({ s, odswiez, zawodnik }: { s: StanGry; odswiez: () 
   const md: MeczDniaZawodnika | null = zawodnik ? zawodnik.meczDnia : null;
   const [miesiac, setMiesiac] = useState(false);
   const [sparingLive, setSparingLive] = useState<[string, string] | null>(null);
-  const [przejscie, setPrzejscie] = useState<{ stary: DzienKarty; nowy?: DzienKarty; licz?: () => DzienKarty | null } | null>(null);
+  const [przejscie, setPrzejscie] = useState<{ stary: DzienKarty; nowy?: DzienKarty; licz?: () => DzienKarty | null; liczEtapami?: (gotowe: (n: DzienKarty | null) => void) => void } | null>(null);
   const kand = zawodnik ? [] : (o.kandydaci ?? []).map((id) => s.zawodnicy[id]).filter((z) => z && !z.klubId);
   return (
     <View style={[st.karta, { borderColor: K.niebieski, borderWidth: 1 }]}>
-      {przejscie && <PrzejscieDnia stary={przejscie.stary} nowy={przejscie.nowy} licz={przejscie.licz} onKoniec={() => setPrzejscie(null)} />}
+      {przejscie && <PrzejscieDnia stary={przejscie.stary} nowy={przejscie.nowy} licz={przejscie.licz} liczEtapami={przejscie.liczEtapami} onKoniec={() => setPrzejscie(null)} />}
       <View style={[st.wiersz, { alignItems: "flex-start", gap: 10 }]}>
         <Text style={{ flex: 1, color: K.niebieski, fontWeight: "900", fontSize: 12, letterSpacing: 0.6, fontFamily: CZCIONKA, lineHeight: 17 }}>
           {o.rodzaj === "lato" ? "☀️ OKRES LETNI" : "❄️ PRZERWA ZIMOWA"}{"\n"}{nazwaDnia(d).toUpperCase()} {fmtData(d)}
@@ -121,10 +122,10 @@ export function PanelOkresu({ s, odswiez, zawodnik }: { s: StanGry; odswiez: () 
           const urlop = (x: typeof o) => x.dzien < x.dniUrlopu;
           const stary = { data: d, nazwa: nazwaDnia(d), ikona: urlop(o) ? "🏖" : "🏃", tytul: urlop(o) ? "Urlop" : "Przygotowania" };
           // kartka pojawia się od razu, dzień liczony w tle jej animacji (PrzejscieDnia → licz) — bez zamrożenia przycisku
-          setPrzejscie({ stary, licz: () => {
-            dalejDzien(s); odswiez();
-            return s.okres ? kartaDnia(s) : null;
-          } });
+          const poDniu = () => { odswiez(); return s.okres ? kartaDnia(s) : null; };
+          setPrzejscie({ stary, licz: () => { dalejDzien(s); return poDniu(); },
+            // 2.1.25: dzień okresu przygotowawczego etapami (ui/dzienEtapami) — ten sam wynik co dalejDzien
+            liczEtapami: (gotowe) => dalejDzienWEtapach(s, { gotowe: () => gotowe(poDniu()), blad: (e) => { console.error("Dalej — błąd dnia:", e); odswiez(); gotowe(null); } }) });
         }}>
           <Text style={st.przyciskTekst}>Dalej ›</Text>
         </Pressable>
