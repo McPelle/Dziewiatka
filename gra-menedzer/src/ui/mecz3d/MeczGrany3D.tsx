@@ -329,6 +329,8 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       fz("d_zbudujStadion"); const otoczenie = zalozOtoczenie({ scena, s, m, stadion: stad.grupa, boisko: { dl: BOISKO.dl, sz: BOISKO.sz }, profil: lekka ? "lekki" : "pelny",
         jakosc: reg.jakosc.nazwa === "minimalna" ? 0 : reg.jakosc.nazwa === "niska" ? 1 : reg.jakosc.nazwa === "średnia" ? 2 : 3, noc, pogoda: pogodaW, data: dataSceny, hala: !!HALA, powtorkaAkcji: !!o.powtorkaAkcji });
       await porcja(); if (anul) return;
+      // budowa otoczenia porcjami (S7: ludzie → flagi → oprawy → race → reżyser trybun i most dźwięku) — przed pierwszą klatką
+      { let i = 0; for (const f of otoczenie.kroki) { f(); fz(`d_otoczenieKrok${i++}`); await porcja(); if (anul) return; } }
       // daleki tłum jak w transmisji (bez mozaiki prostokątów), nocą ciemna misa (N4) — mecz3d/tlumTV
       const misa = noc ? misaNocaTV(stad.grupa, NOC_TV.misa, NOC_TV.krzesla) : null;
       fz("d_otoczenie"); const tlum = tlumTV(stad.grupa, { dal: 1, jasnosc: noc ? NOC_TV.tlum : 1, ton: new THREE.Color(barwy[0]).lerp(new THREE.Color("#2b2e35"), 0.6) });
