@@ -22,6 +22,7 @@ import { losowanieKapitanow, warunkiLosowania, wpisLosowania } from "./kapitanow
 import { zbierzMinute } from "./statystykiMeczu/zbieranie";
 import { delegatDoProtokolu } from "./przepisyPzpn/delegat";
 import { dodajFormacjeZespolu } from "./taktykaZespolu/formacje"; // sesja 6: P30
+import { planyAISym } from "./taktykaZespolu/planWynikuAI"; // P33: plan trenera AI na wynik w meczu
 import { kartkiOdKapitana, kontraSym, korektaUdzialow, mnoznikiGoli, poMeczuTaktyka, reakcjaPoStracieSym, sfgSilnika, taktykaMeczu, wagaKrycia } from "./taktykaZespolu/hakiMeczu"; // sesja 6: P31/P32/P37/P38/P42
 import { bonusInstrukcji, efektTaktyki, kluczZnajomosci, kryjNajEfekt, NAST_MN, planNaWynik, starcieKsztaltow, udzialyGoli, wagaStrzelcaInstr, type EfektTaktyki } from "./taktyka";
 import { detale, IDX, type KluczUm } from "./umiejetnosci";
@@ -809,7 +810,8 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
   // Gole minuta po minucie (modelWyniku.przebiegGoli): Poisson z narastającym tempem i STANEM GRY (prowadzący zwalnia,
   // przegrywający ryzykuje, przegrywający wysoko się poddaje) — ten sam stan gry działa w meczu na żywo (tempoGoli).
   const aiD = !domMoj, aiG = !goscMoj;
-  const p1 = przebiegGoli(lamD * tempoAll, lamG * tempoAll, 1, 60, 0, 0, { aiD, aiG, gestosc: (t) => tempoWMinucie(t) });
+  const plany = planyAISym(s, dom, gosc); // P33: plany trenerów AI na wynik (nastawienie, ustawienie, pressing, instrukcje) — jak w meczu na żywo
+  const p1 = przebiegGoli(lamD * tempoAll, lamG * tempoAll, 1, 60, 0, 0, { aiD, aiG, gestosc: (t) => tempoWMinucie(t), plany });
   const gd1 = p1.gd, gg1 = p1.gg;
   let mD2 = 1, mG2 = 1, tempo2 = tempoAll;
   // Efekt wyniku (drużyny AI): prowadzący po godzinie gry cofa się, przegrywający idzie do przodu. Drużyna gracza — wg jej planu.
@@ -834,7 +836,7 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
   const obrK = (xi: Zawodnik[]) => sredniaU(xi.filter((z) => z.poz === "OBR" || z.poz === "BR" || z.poz === "POM"), "konc");
   const late = (a: Zawodnik[], b: Zawodnik[]) => Math.max(0.88, Math.min(1.15, 1 + (sredniaU(a, "wytrz") - sredniaU(b, "wytrz")) / 300 - obrK(b) / 220));
   mD2 *= reakcjaPoStracieSym(s, dom.klubId, pD.linia, gg1); mG2 *= reakcjaPoStracieSym(s, gosc.klubId, pG.linia, gd1); // sesja 6 P42: kapitan/lider po straconym golu
-  const p2 = przebiegGoli(lamD * tempo2 * mD2 * late(xiDz, xiGz), lamG * tempo2 * mG2 * late(xiGz, xiDz), 61, 90, gd1, gg1, { aiD, aiG, gestosc: (t) => tempoWMinucie(t) });
+  const p2 = przebiegGoli(lamD * tempo2 * mD2 * late(xiDz, xiGz), lamG * tempo2 * mG2 * late(xiGz, xiDz), 61, 90, gd1, gg1, { aiD, aiG, gestosc: (t) => tempoWMinucie(t), plany });
   let gd = p2.gd, gg = p2.gg;
   const minutyD = [...p1.minD, ...p2.minD], minutyG = [...p1.minG, ...p2.minG];
   // B2 (2.1.21, Przepis 3 IFAB): mniej niż 7 zawodników na boisku (czerwone kartki, urazy bez wolnej zmiany) — sędzia kończy mecz,
