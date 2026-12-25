@@ -1,5 +1,5 @@
 {
-  "numer": "2.1.23",
+  "numer": "2.1.24",
   "data": "25.12.2026",
   "wydana": true,
   "coNowego": [
@@ -17,6 +17,24 @@
     "Spiker na hali: „przerwa na żądanie” i zapowiedź przedłużonego rzutu karnego tylko wtedy, gdy naprawdę jest."
   ],
   "historia": [
+    {
+      "numer": "2.1.24",
+      "data": "25.12.2026",
+      "coNowego": [
+        "Mecz 3D: powtórka gola z kilku ujęć i skróty, ławki, sztab, służby i flagi wokół boiska, reżyser trybun, rozgrzewka rezerwowych.",
+        "Dźwięk meczu 3D: kopnięcia, gwizdki i reakcje trybun słychać dokładnie wtedy, gdy coś się dzieje, bez podwojeń.",
+        "Twarze zawodników: emocje po golu, pudle i urazie, naturalniejsze włosy, dredy, zarost, brwi, uszy i zęby.",
+        "Stroje w meczu 3D z czytelnym sponsorem, herbem i naszywkami rozgrywek; bluzy na wyjście z tunelu, brud i mokry strój, czapki zimowe.",
+        "Ubiór i pogoda: para z ust i śnieg wyglądają spokojniej, obraz zgodny z planem pogody na dany dzień.",
+        "Profil zawodnika pokazuje zakończony sezon w juniorach od razu po jego końcu (wcześniej znikał na całe lato).",
+        "Kontrakty: klauzula procentu od kolejnej sprzedaży działa w obie strony i za granicę, a kwota odstępnego zależy od szczebla.",
+        "Taktyka: rozsądniejsza rotacja zmęczonych zawodników, a plan zmian działa tak samo w meczu oglądanym i symulowanym.",
+        "Rozmowy z zawodnikami: każdy mówi po swojemu, bez powtarzania tych samych zdań u wszystkich.",
+        "Szybciej: „Mój klub”, zdjęcie drużyny, Tabela i podgląd stadionu mniej zacinają ekran na słabszych telefonach.",
+        "Zapis gry: ryzyko urazu od butów po wczytaniu jest takie samo jak w grze bez przerwy.",
+        "Spiker na hali: „przerwa na żądanie” i zapowiedź przedłużonego rzutu karnego tylko wtedy, gdy naprawdę jest."
+      ]
+    },
     {
       "numer": "2.1.23",
       "data": "25.12.2026",

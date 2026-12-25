@@ -101,7 +101,7 @@ const klubPolski = (s: StanGry, klubId: string) => { const k = s.kluby[klubId] a
 export function blokadaOdejsciaPolaka(s: StanGry, klubId: string, z: Zawodnik | undefined): string | null {
   if (!z || !maObywatelstwoPolskie(z) || !s.kluby[klubId]?.zawodnicy.includes(z.id) || !klubPolski(s, klubId)) return null;
   if (!brakPolakow(s, klubId, z.id)) return null;
-  return `Po tym odejściu w zespole zostałoby ${ilePolakow(s, klubId) - 1} zawodników z polskim obywatelstwem — musi być co najmniej ${MIN_POLAKOW} (uchwała PZPN VIII/124 § 35 ust. 8).`;
+  return `Po tym odejściu w zespole zostałoby ${ilePolakow(s, klubId) - 1} zawodników z polskim obywatelstwem — musi być co najmniej ${MIN_POLAKOW}.`; // uchwała PZPN VIII/124 § 35 ust. 8 (bez przypisu w tekście dla gracza)
 }
 /** B3: polski klub ma mniej niż MIN_POLAKOW Polaków — nabór generowanego zawodnika (rekrut, wychowanek) daje Polaka. */
 export const brakujePolakow = (s: StanGry, klubId: string) => klubPolski(s, klubId) && ilePolakow(s, klubId) < MIN_POLAKOW;
