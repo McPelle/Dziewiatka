@@ -6,7 +6,9 @@ import { dataB, decydujeGracz, dzienB, isoB, logB, osobaB, osobyB, pelne } from 
 import { odm } from "../losuj";
 import { losFP, odczytFP, osobaFP, stanFP, terminDzis } from "./stan";
 import { rozgrywki } from "./rozgrywki";
-import { ligaFP, symulujMecz, tabelaFP } from "./liga";
+import { ligaFP, symulujMecz, tabelaFP, walkowerMeczuFP } from "./liga";
+import { protokolMeczuFP } from "./skladyFP";
+import { PROTESTY, rozpatrzProtest } from "./przepisyMeczu";
 import { mlodziezDnia } from "./mlodziez";
 import { NAZWA_DYSC, klauzula, poprosOAneks, poprosOZgode, sekcjaFutsalu, sezonDaty, uprawnienie, zgodyDnia } from "./zgoda";
 import { prefHalaPlaza } from "../kontrakty/zapisy";
@@ -39,6 +41,7 @@ import type { Dyscyplina, LigaFP, MeczFP, OfertaFP, OsobaFP, UdzialFP } from "./
 import { spikerHaliPlazy } from "../spiker/hala";
 import { zarejestrujSpikeraFP } from "../spiker/osoba";
 import { ocenaDyscypliny } from "./kategorieMMP";
+import { ustawUjemneLicencji } from "./licencja";
 export { ocenaDyscypliny } from "./kategorieMMP";
 
 /** P138: zmęczenie w turnieju plażowym (mecze dzień po dniu w zjeździe) — model: kara oceny i kondycji za każdy kolejny dzień. */
@@ -237,6 +240,36 @@ function graOsoby(s: StanGry, z: Zawodnik, o: OsobaFP, u: UdzialFP, L: LigaFP, k
   kontrolaPoMeczu(s, z, o, L, kol); // P147: kontrola antydopingowa (wspólne zasady z piłką 11-osobową, osobny los)
 }
 
+/** 2.1.25 (przepisyMeczu podłączone): protokoły obu drużyn (skladyFP.protokolMeczuFP — P122, P124, P140) przy meczu ligi hali i plaży.
+ *  • Drużyna bez protokołu (mniej niż 3 zawodników) nie może rozpocząć meczu — walkower 0:5 bez gry: futsal P123 (Regulamin FE art. 5.6.1,
+ *    PZPN II/25 art. 19 i art. 9 ust. 4 — kara 5000 / 2000 zł), plaża P143 (PZPN II/29 art. 7, art. 12 ust. 1 — 1000 zł); obie — walkower
+ *    obustronny (FE art. 5.7).
+ *  • Protokół z błędem, którego asystent nie usunął (np. plaża: mniej niż 3 Polaków na boisku — II/29 art. 6 ust. 7, „jak gra
+ *    nieuprawnionego”): mecz się odbywa, rywal składa protest — P127, rozpatrzProtest (FE art. 16, II/25 art. 20: 48 h; II/29 art. 16: 2 h;
+ *    kaucja 500 zł). MODEL: godzina złożenia i kaucja z NOWEGO strumienia losFP „protestFP” (losowany tylko przy naruszeniu); uwzględniony —
+ *    walkower (futsal: art. 5.8 — korzystniejszy wynik z boiska zostaje), mecz z boiska w `wo.boisko`.
+ *  Zwykły mecz (protokoły bez błędów) — ten sam obiekt wyniku `m`, bez losowania. */
+export function przepisyMeczuLigi(s: StanGry, L: LigaFP, k: number, a: number, b: number, m: MeczFP): MeczFP {
+  const P = [protokolMeczuFP(s, L, a), protokolMeczuFP(s, L, b)];
+  if (P[0].brak || P[1].brak) return walkowerMeczuFP(L, k, a, b, P[0].brak && P[1].brak ? 2 : P[0].brak ? 0 : 1, L.dysc === "futsal" ? "mniejNiz3" : "niestawienie");
+  if (!P[0].bledy.length && !P[1].bledy.length) return m;
+  const r = losFP(s, "protestFP", L.key, k, a, b); const winne: (0 | 1)[] = []; let protest: NonNullable<MeczFP["wo"]>["protest"];
+  for (const j of [0, 1] as const) { if (!P[j].bledy.length) continue;
+    const godzin = L.dysc === "futsal" ? r.int(1, 60) : r.int(0, 3); const w = rozpatrzProtest({ dysc: L.dysc, godzinPoMeczu: godzin, kaucja: r.szansa(0.95), zasadny: true });
+    if (w.uwzgledniony) { winne.push(j); protest = { godzin, kaucjaZwrot: w.kaucjaZwrot, odwolanie: w.odwolanie }; } }
+  if (!winne.length) return m;
+  const winna = winne.length === 2 ? 2 : winne[0]; const polacy = P[winne[0]].bledy.some((x) => /Polaków/.test(x));
+  const wo = walkowerMeczuFP(L, k, a, b, winna, L.dysc === "plaza" && polacy ? "mniej-niz-3-polakow" : "nieuprawniony", m);
+  return { ...wo, wo: { ...wo.wo!, protest } };
+}
+/** Wpis w dzienniku osoby o walkowerze (bez źródeł — te są w README). */
+function tekstWalkowera(L: LigaFP, m: MeczFP): string {
+  const w = m.wo!; const A = L.druzyny[m.a].nazwa, B = L.druzyny[m.b].nazwa; const winna = w.winna === 2 ? "obie drużyny" : w.winna === 0 ? A : B;
+  const powod = w.powod === "mniej-niz-3-polakow" ? "na boisku było mniej niż trzech Polaków" : w.powod === "nieuprawniony" ? "w protokole był zawodnik nieuprawniony" : "drużyna nie skompletowała protokołu (mniej niż trzech zawodników)";
+  const pr = w.protest ? ` Rywal złożył protest${L.dysc === "plaza" ? ` w Komisji Technicznej po ${w.protest.godzin} h` : ` po ${w.protest.godzin} h`} z kaucją ${PROTESTY[L.dysc].kaucja} zł (zwrócona)${w.protest.odwolanie ? "; od decyzji przysługuje odwołanie w 3 dni" : " — decyzja ostateczna"}.` : "";
+  return `${A} — ${B}: walkower ${m.ga}:${m.gb}${w.winna === 2 ? " (obustronny, bez punktów)" : ""} — ${winna}: ${powod}${w.kara ? `, kara ${w.kara} zł` : ""}.${w.boisko ? ` Na boisku było ${w.boisko.ga}:${w.boisko.gb}.` : ""}${pr}`;
+}
+
 function rozegrajLigi(s: StanGry, osoby: { z: Zawodnik; o: OsobaFP }[], flagi: FlagiDniaFP) {
   const zagrali = new Map<string, string>(); // 2.1.19 (H43): zid|data → dyscyplina (kalendarz bez kolizji: jeden mecz dziennie)
   const st = stanFP(s); const dzis = isoB(dataB(s)); const wczoraj = (() => { const d = dataB(s); d.setDate(d.getDate() - 1); return isoB(d); })();
@@ -249,6 +282,7 @@ function rozegrajLigi(s: StanGry, osoby: { z: Zawodnik; o: OsobaFP }[], flagi: F
   } catch (e) { if (scisly()) throw e; }
   for (const key of [...aktywne].sort()) {
     const L = st.ligi[key]; if (!L) continue;
+    if (L.ujemne === undefined) ustawUjemneLicencji(s, L); // 2.1.26 (H29): stary zapis — sankcja licencyjna w tabeli przed rozliczeniem
     const gracze = osoby.flatMap(({ z, o }) => { const u = o.udzial[L.dysc]; return u && u.ligaKey === key ? [{ z, o, u, idx: L.druzyny.findIndex((d) => d.nazwa === u.druzyna) }] : []; });
     for (let k = 0; k < L.terminarz.length; k++) {
       if (L.wyniki[k] || L.terminy[k] > dzis) continue;
@@ -277,8 +311,11 @@ function rozegrajLigi(s: StanGry, osoby: { z: Zawodnik; o: OsobaFP }[], flagi: F
         const bon = (i: number) => ok.filter((g) => g.idx === i).reduce((x, g) => x + Math.max(0, (g.z.umiej ?? 50) - 45) / 6, 0);
         // sesja 6: taktyka drużyny hali/plaży (taktykaFP — asystent = 0, wybór ręczny gorzej dopasowany = minus)
         const tak = (i: number, r: number) => efektTaktykiFP(taktykaFP(s, L.dysc, L.druzyny[i].nazwa), L.dysc, L.druzyny[i].sila - L.druzyny[r].sila);
-        const m = symulujMecz(s, L, k, a, b, bon(a) + tak(a, b), bon(b) + tak(b, a));
-        for (const g of ok) { zagrali.set(`${g.z.id}|${L.terminy[k]}`, L.key); graOsoby(s, g.z, g.o, g.u, L, k, m, g.idx, flagi); }
+        const m0 = symulujMecz(s, L, k, a, b, bon(a) + tak(a, b), bon(b) + tak(b, a));
+        // 2.1.25 (P123, P124, P127, P143): protokoły obu drużyn — walkower albo protest tylko przy naruszeniu przepisu (zwykły mecz: m = m0)
+        const m = przepisyMeczuLigi(s, L, k, a, b, m0);
+        if (m !== m0) for (const g of grajacy) logB(s, osobaB(s, g.z.id), 31, "⚖️", tekstWalkowera(L, m), 2);
+        if (!m.wo || m.wo.boisko) for (const g of ok) { zagrali.set(`${g.z.id}|${L.terminy[k]}`, L.key); graOsoby(s, g.z, g.o, g.u, L, k, m0, g.idx, flagi); } // walkower po proteście: statystyki z meczu na boisku
         return m;
       });
       L.wyniki[k] = wynikiK;

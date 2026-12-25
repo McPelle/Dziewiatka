@@ -139,6 +139,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 |---|---|---|
 | 1 | Kibice: kluby AI płacą w meczach świata kary za pirotechnikę w oprawach i akcje kibiców, z tych samych reguł co w meczu gracza… | `parytet-trybow (92)` [łańcuch], `ekonomia-rownowaga --szczeble 1,4` |
 | 2 | Umowy: kluby AI dają premie za gole i mecze według tej samej reguły co oczekiwania zawodnika wobec gracza… | `parytet-trybow (92)` [łańcuch], `ekonomia-rownowaga --szczeble 1` |
+| 3 | Hala i plaża: przepisy meczowe podłączone do silnika ligi — protokół meczu z limitami spoza UE, młodzieżowców i 3 Polaków (P124), walkower przy niestawieniu (P123, P143), protest przy naruszeniu (P127), kolejność karnych w relacji (P135); zwykłe mecze bez zmian… | `parytet-trybow (100)` [łańcuch], `futsalPlaza3d/sonda10.ts --sezony 2` |
 
 ## 2.1.24
 
@@ -970,11 +971,11 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 33 | Hala i plaża: stroje drugiej dyscypliny — plaża boso albo opaski na stopy (obuwie i pełne skarpety niedozwolone — Przepis 4.4), futsal — obowiązkowe obuwie halowe (Przepis 4); kolory (H49) | `parytet-trybow (100)` [łańcuch] |
 | 34 | Hala i plaża: jeden organizm — rok gry dzień po dniu w świecie menedżera i zawodnika: identyczny stan przy dwóch przebiegach, te same rozgrywki w tle; 24 nowe moduły bez rozróżniania trybów (H50) | `parytet-trybow (100)` [łańcuch] |
 | 35 | Hala: protokół meczu futsalu — do 14 zawodników (5 + 9), mecz nie rusza przy mniej niż 3, zmiany lotne bez limitu; sekcja „Przepisy meczu” w Zasadach (P122) | `parytet-trybow (100)` [łańcuch] |
-| 36 | Hala: walkower 0:5 (powody z regulaminu, korzystniejszy wynik z boiska zostaje, obustronny) i wycofanie (Ekstraklasa −2 klasy, I/II liga −1, anulowanie <50%, wykluczenie po 3 meczach, kary) (P123) | `parytet-trybow (100)` [łańcuch] |
-| 37 | Hala i plaża: limity w protokole — futsal najwyżej 2 spoza UE (kobiety 1), 2 młodzieżowców w Ekstraklasie i I lidze (brak = mniej miejsc); plaża 1 spoza UE, 3 Polaków na boisku, 3 młodzieżowców w Ekstraklasie (P124) | `parytet-trybow (100)` [łańcuch] |
+| 36 | Hala: walkower 0:5 (powody z regulaminu, korzystniejszy wynik z boiska zostaje, obustronny) i wycofanie (Ekstraklasa −2 klasy, I/II liga −1, anulowanie <50%, wykluczenie po 3 meczach, kary) (P123) — od 2.1.25 w silniku ligi: drużyna bez protokołu (mniej niż 3) — walkower bez gry, kara I/II ligi | `parytet-trybow (100)` [łańcuch] |
+| 37 | Hala i plaża: limity w protokole — futsal najwyżej 2 spoza UE (kobiety 1), 2 młodzieżowców w Ekstraklasie i I lidze (brak = mniej miejsc); plaża 1 spoza UE, 3 Polaków na boisku, 3 młodzieżowców w Ekstraklasie (P124) — od 2.1.25 protokół meczu (skladyFP.protokolMeczuFP) z limitami: nadmiarowi spoza UE i brak młodzieżowców poza protokołem, 3 Polaków w rotacji | `parytet-trybow (100)` [łańcuch] |
 | 38 | Hala: uprawnienie w Extranecie — w ostatnim dniu okna do 16:00, badania ważne 12 miesięcy, sprawozdanie sędziego w 12 godzin (P125) | `parytet-trybow (100)` [łańcuch] |
 | 39 | Hala: junior w seniorskim futsalu — od 16 lat, 15-latek tylko ze zgodą rodziców i opinią lekarza sportowego (P126) | `parytet-trybow (100)` [łańcuch] |
-| 40 | Hala i plaża: protesty — futsal 48 h i kaucja 500 zł (zwrot po uwzględnieniu, odwołanie w 3 dni), plaża 2 h do Komisji Technicznej, decyzji sędziego nie można oprotestować (P127) | `parytet-trybow (100)` [łańcuch] |
+| 40 | Hala i plaża: protesty — futsal 48 h i kaucja 500 zł (zwrot po uwzględnieniu, odwołanie w 3 dni), plaża 2 h do Komisji Technicznej, decyzji sędziego nie można oprotestować (P127) — od 2.1.25 protest rywala przy protokole z naruszeniem (los „protestFP”), uwzględniony — walkower, relacja z meczu na boisku | `parytet-trybow (100)` [łańcuch] |
 | 41 | Hala i plaża: Fair Play — klasyfikacja kartek osoby w sezonie (model: żółta 1, czerwona 3 pkt), bez wpływu na tabelę (regulaminy nie przewidują) (P128) | `parytet-trybow (100)` [łańcuch] |
 | 42 | Hala i plaża: profil — statystyki futsalu i plaży osobno od piłki 11-osobowej: minuty, gole i asysty na 40 min (plaża — na 36), najlepszy sezon (P130) | `parytet-trybow (100)` [łańcuch] |
 | 43 | Hala i plaża: zgodność z WSPOLNE_ZASADY — liczby przepisowe futsalu i plaży tylko z jednego modułu (PRZEPIS_1), widok 3D bez kształtów zastępczych, stroje 3D tylko przez agenta 4K (przegląd) | `parytet-trybow (100)` [łańcuch] |
@@ -982,14 +983,14 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 45 | Hala i plaża: zdrowie — uraz z hali i plaży to wspólny uraz zawodnika (wyklucza też z 11-osobowej) + dziennik urazów; plaża bez NNW i dokumentu — brak dopuszczenia (P132) | `parytet-trybow (100)` [łańcuch] |
 | 46 | Hala i plaża: mecz pucharowy bez zwycięzcy — dogrywka 2 × 5 min (plaża 3 min), potem karne; kontrola wszystkich meczów jednorazowych Pucharu Polski (P133) | `parytet-trybow (100)` [łańcuch] |
 | 47 | Hala i plaża: kary sekcji z regulaminów — niestawienie 5000 / 2000 zł (futsal) i 1000 zł (plaża), wycofania 2000 / 5000 zł, trzecia czerwona na plaży — walkower; kara licencyjna w budżecie drużyny (P134) | `parytet-trybow (100)` [łańcuch] |
-| 48 | Hala i plaża: kolejność karnych — strzelają wszyscy uprawnieni (bez wykluczonych i kontuzjowanych), każdy przed drugim rzutem kogokolwiek, liczba wyrównana do rywala (P135) | `parytet-trybow (100)` [łańcuch] |
+| 48 | Hala i plaża: kolejność karnych — strzelają wszyscy uprawnieni (bez wykluczonych i kontuzjowanych), każdy przed drugim rzutem kogokolwiek, liczba wyrównana do rywala (P135) — od 2.1.25 kolejność z protokołu w relacji serii karnych plaży (bez wykluczonego) | `parytet-trybow (100)` [łańcuch] |
 | 49 | Plaża: czerwona kartka — uzupełnienie składu po 2 min albo po golu rywala (wpływ na wynik od 2.1.16), trzecia jednoczesna czerwona — przerwanie i walkower 0:5 (P137) | `parytet-trybow (100)` [łańcuch] |
 | 50 | Plaża: zjazd piątek–niedziela — kolejne mecze dzień po dniu męczą bardziej i obniżają ocenę (model), przerwa między zjazdami ok. 4 tygodni (P138) | `parytet-trybow (100)` [łańcuch] |
 | 51 | Plaża: pogoda — temperatura i wiatr w relacji, upał ≥ 30 °C → przerwa na napój w każdej tercji, burza → przerwa i wznowienie decyzją sędziów (Przepisy 5 i 7.5) (P139) | `parytet-trybow (100)` [łańcuch] |
 | 52 | Plaża: protokół meczu 3–12 zawodników (5 + 7 rezerwowych) i 4 osoby towarzyszące, 45 min przed meczem; zmiany bez limitu; kadra do 24, w sezonie do 3 spoza klubu (P140) | `parytet-trybow (100)` [łańcuch] |
 | 53 | Plaża: zgłoszenia drużyn do 22.03 (Ekstraklasa) / 18.05, listy zawodników 7 dni przed rozgrywkami, później — od kolejnego zjazdu (P141) | `parytet-trybow (100)` [łańcuch] |
 | 54 | Plaża: gole z przewrotki i nożyc jako osobny typ gola w statystykach osoby (model udziału; Przepis 12 chroni takie strzały) (P142) | `parytet-trybow (100)` [łańcuch] |
-| 55 | Plaża: walkower 0:5 — niestawienie (+1000 zł), nieuprawniony, druga drużyna w sezonie, brak 3 Polaków, trzecia czerwona; zwycięzca 3 pkt (P143) | `parytet-trybow (100)` [łańcuch] |
+| 55 | Plaża: walkower 0:5 — niestawienie (+1000 zł), nieuprawniony, druga drużyna w sezonie, brak 3 Polaków, trzecia czerwona; zwycięzca 3 pkt (P143) — od 2.1.25 w silniku ligi plażowej (niestawienie, brak 3 Polaków po proteście) | `parytet-trybow (100)` [łańcuch] |
 | 56 | Hala i plaża: okres przygotowawczy klubu 11-osobowego — gracz wybiera drużynę albo obóz, menedżer może nie puścić zawodnika, klub AI zatrzymuje zawodnika z kontraktem (model); opuszczony mecz w raporcie dnia (P144) | `parytet-trybow (100)` [łańcuch] |
 | 57 | Plaża: sędziowie w komentarzu relacji — decyzje obu sędziów, trzeci sędzia i mierzący czas z obsady (P145) | `parytet-trybow (100)` [łańcuch] |
 | 58 | Hala i plaża: antydoping — wspólny moduł zasad z piłką 11-osobową (POLADA, 4 / 2 lata, kara na wszystkie dyscypliny), kontrole po meczach hali i plaży z ujemnym wynikiem (model) (P147) | `parytet-trybow (100)` [łańcuch] |

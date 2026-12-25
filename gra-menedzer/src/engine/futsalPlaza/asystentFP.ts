@@ -7,7 +7,7 @@
 // Czyste funkcje, bez losowań i bez zapisu w stanie.
 import type { StanGry } from "../types";
 import type { Dyscyplina } from "./typy";
-import { ocenaDyscypliny } from "./dzien";
+import { ocenaDyscypliny } from "./kategorieMMP"; // 2.1.25: wprost z modułu (dzien.ts tylko ją re-eksportuje) — bez cyklu dzien → skladyFP → asystentFP → dzien
 
 export const ROTACJA_FP = { cykl: 7, pierwsza: 4 } as const;
 export const LOTNY_FP = { odMinuty: 35, strataMin: 1, strataMax: 2 } as const;

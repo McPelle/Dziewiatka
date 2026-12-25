@@ -18,6 +18,7 @@ import { szczebelLigi } from "../../engine/obsadaSedziowska";
 import { duetMeczu, duetMeczuSwiata, faktyKadry, faktyMeczu, hitMeczu, pamiecDuetu, rodzajZMeczu, zapamietajMecz } from "./duet";
 import { tabelaLigi } from "../../engine/swiat";
 import { wojKlubu } from "../../engine/regiony";
+import { useTrwaPrzedmecz } from "../mecz3d/przedmecz/flaga"; // 2.1.25 (S3, za zgodą S7): cisza nakładki podczas przedmeczu nowej sceny 3D (mecz3d/przedmecz/flaga — jedna flaga)
 
 /** Kolor oznaczenia mówiącego: sprawozdawca złoty, ekspert błękitny (napis i lewa krawędź). */
 const KOLOR_MOWCY = { sprawozdawca: "#f2c14e", ekspert: "#7cc7ff" } as const;
@@ -33,6 +34,7 @@ export interface KomentarzWlasny { kontekst: KontekstKomentarza; klucz: string; 
 
 export function NapisyKomentarza({ s, m, o, wlaczony = true, wlasny }: { s: StanGry; m?: MeczLive; o: OpcjeKomentarza; wlaczony?: boolean; wlasny?: KomentarzWlasny }) {
   const [tryb, setTryb] = useState(trybKomentarza());
+  const cisza = useTrwaPrzedmecz(); // 2.1.25 (S3, za zgodą S7): cisza nakładki podczas przedmeczu nowej sceny 3D (mecz3d/przedmecz/flaga — jedna flaga)
   const [linie, setLinie] = useState<{ w: Wypowiedz; id: number; do: number }[]>([]);
   const nr = useRef(0);
   useEffect(() => subskrybujKomentarz(() => { setTryb(trybKomentarza()); if (!komentarzGlos()) glosMeczu.zatrzymaj(); }), []);
@@ -104,7 +106,7 @@ export function NapisyKomentarza({ s, m, o, wlaczony = true, wlasny }: { s: Stan
     return uruchom(k);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [m, wlasny?.klucz, wlaczony, tryb === "wyl"]);
-  if (!wlaczony || !komentarzNapisy(tryb) || !linie.length) return null;
+  if (!wlaczony || cisza || !komentarzNapisy(tryb) || !linie.length) return null;
   return (
     <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, bottom: "16%", alignItems: "center", paddingHorizontal: 12 }}>
       {linie.map(({ w, id }, i) => {

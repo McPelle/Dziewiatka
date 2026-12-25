@@ -28,6 +28,8 @@ export interface ZrodloFP {
   /** rezerwowi (wejście po czerwonej kartce) — gdy brak, rezerwowy dostaje stały identyfikator z klucza */ lawka?: [string[], string[]];
   /** profil ciała zawodnika (atrybuty hali); brak → profil przeciętny (MODEL) */ profil?: (id: string, sd: 0 | 1) => ProfilCiala | undefined;
   minuta: (min: number) => MinutaFPWejscie;
+  /** 2.1.24 (sesja 3, dopisane): AI zawodnika z zewnątrz dla odgrywacza hali (rdzeń: opcja `ai`) — np. ustawienie przy rzucie z 10 m
+   *  (DFKSAF, Przepis 13) z engine/aiZawodnika3d/hala; brak = AI rdzenia jak dotąd */ ai?: import("./rdzen/hakAI").AiZewnetrzne;
 }
 
 /** MODEL: ustawienie 1-2-1 (fixo, dwa skrzydła, pivot) — sloty rdzenia, z których liczy się ustawienie do rozpoczęcia. */
@@ -87,7 +89,7 @@ export class MeczFP3D {
 /** Odgrywacz meczu hali / plaży: składy 5 × 5 ze źródła, ziarno z klucza meczu. Wymiary boiska i podłoże — z profilu dyscypliny
  *  (ustawDyscypline przed utworzeniem, jak w scenie). */
 export function odgrywaczFP(z: ZrodloFP, o: Partial<OpcjeOdgrywacza> = {}) {
-  return new Odgrywacz({ ...o, sklady: skladyFP(z), ziarno: o.ziarno ?? z.klucz, tryb: o.tryb ?? "skrot", dyscyplina: z.dyscyplina });
+  return new Odgrywacz({ ...o, sklady: skladyFP(z), ziarno: o.ziarno ?? z.klucz, tryb: o.tryb ?? "skrot", dyscyplina: z.dyscyplina, ...(o.ai ?? z.ai ? { ai: o.ai ?? z.ai } : {}) });
 }
 
 /** Mecz hali / plaży dla sceny (MeczGrany3D, prop `hala`): źródło minut silnika sesji 3, nazwy drużyn, numery i nazwiska. */

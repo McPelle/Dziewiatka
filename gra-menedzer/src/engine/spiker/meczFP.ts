@@ -17,7 +17,7 @@
 import type { StanGry, Zawodnik } from "../types";
 import type { LigaFP, MeczFP } from "../futsalPlaza/typy";
 import type { MinutaFP } from "../futsalPlaza/minutaFP";
-import { planRelacjiFP, type PlanRelacjiFP } from "../futsalPlaza/relacja";
+import { planRelacjiFP, RE_PRZERWY_NA_ZADANIE, type PlanRelacjiFP } from "../futsalPlaza/relacja";
 import { obsadaFP } from "../futsalPlaza/sedziowie";
 import { haszDna, losDna } from "../dna";
 import { dopKlubu } from "../odmiana";
@@ -110,7 +110,7 @@ export function kwestieMinutyFP(s: StanGry, M: MeczSpikeraFP, min: number, w: Mi
   }
   if (h) {
     // time-out (Przepis 7 — z planu relacji, te same minuty co w relacji i komentarzu)
-    for (const x of P.wpisy) { const mm = x.t >= t0 && x.t < t1 ? /^Time-out: (.+) \(1 minuta\)\.$/.exec(x.tekst) : null;
+    for (const x of P.wpisy) { const mm = x.t >= t0 && x.t < t1 ? RE_PRZERWY_NA_ZADANIE.exec(x.tekst) : null;
       if (mm) out.push(K(`Przerwa na żądanie drużyny ${mm[1]}. Jedna minuta.`, 0.2, out.length ? 700 : 0)); }
     // faule akumulowane (Przepis 13) — progi 5. i 6. faulu drużyny w połowie, z MinutaFP
     for (const j of [0, 1] as const) {

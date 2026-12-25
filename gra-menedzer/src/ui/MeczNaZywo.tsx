@@ -35,7 +35,8 @@ import { Mecz3D, MeczGrany3D, Szatnia3D } from "./leniwe/trojwymiar";
 import { MostOprawy3D } from "./transmisja/most3d";
 import { PowlokaPozioma } from "./mecz3d/PowlokaPozioma";
 import { poraMeczu } from "./mecz3d/poraMeczu"; // silnik 3D ładowany przy pierwszym meczu
-import { CeremoniaPucharu3D } from "./leniwe/ceremonia"; // wręczenie trofeum po finale (3D, osobny kawałek)
+import { CeremoniaPucharu3D } from "./leniwe/ceremonia";
+import { grajMotywPrzedmeczu, maMotywPrzedmeczu } from "./hymnPrzedmeczu"; // motyw przy wyjściu drużyn (wspólny z mecz3d/przedmecz) // wręczenie trofeum po finale (3D, osobny kawałek)
 import { PrzedMeczem } from "./PrzedMeczem";
 import { planZabezpieczenia, ryzykoIncydentow } from "../engine/bezpieczenstwo";
 import { akcjeKibicow, dojazdKibicow, liczbaDelegacji, pozdrowieniaZgod, sektorGosci, wsparcieKibicow } from "../engine/kibice";
@@ -273,10 +274,8 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
   useEffect(() => subskrybujKomentarz(() => setTrybKom(trybKomentarza())), []);
   const [startTxt, setStartTxt] = useState(() => m.min === 0);
   useEffect(() => { // motyw przedmeczowy UEFA (własna kompozycja gry, ui/hymnUefa.ts — leniwie) przy wyjściu drużyn; cichnie z pierwszym gwizdkiem
-    if (!startTxt || !puchar || !/^Liga (Mistrzów|Europy|Konferencji) — /.test(puchar.nazwa) || wyciszonyMecz() || czyWyciszony()) return;
-    let stop: (() => void) | undefined, zyje = true;
-    void import("./hymnUefa").then((h) => { const r = h.rozgZNazwy(puchar.nazwa); if (r) setTimeout(() => { if (zyje) stop = h.zagrajMotyw(r); }, 40); }, () => {});
-    return () => { zyje = false; stop?.(); };
+    if (!startTxt || !puchar || !maMotywPrzedmeczu(puchar.nazwa)) return;
+    return grajMotywPrzedmeczu(puchar.nazwa); // 2.1.25: wspólne z przedmeczem nowej sceny (ui/hymnPrzedmeczu)
   }, [startTxt]);
   const [przed, setPrzed] = useState(() => !zawodnikId && m.min === 0 && !m.przedmecz?.gotowe); // kariera zawodnika: odprawę robi trener AI
   useEffect(() => { if (przed || stronaGotowa) return; const t = setTimeout(() => setStronaGotowa(true), 450); return () => clearTimeout(t); }, [przed, stronaGotowa]);

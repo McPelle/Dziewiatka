@@ -24,7 +24,7 @@ jedna drużyna w sezonie (inaczej walkower 0:5); kartki: 2. i 4.+ żółta = pau
 - Źródła: Regulamin Rozgrywek Piłki Plażowej 2026 (uchwała II/29 z 19.02.2026, PDF komunikatu na cdn.laczynaspilka.pl): art. 2 ust. 1 — „Wszystkie rozgrywki w sezonie prowadzone są systemem jednorundowym”; art. 2 ust. 3 pkt 2 — punkty startowe MP „po turniejach eliminacyjnych”; art. 3 ust. 3–4 — terminy, miejsca i harmonogramy turniejów ustala Komisja ds. Futsalu i Piłki Plażowej PZPN; art. 10 ust. 7 — drużyna może grać „więcej niż jeden mecz w ciągu dnia”. Kujawsko-Pomorski ZPN (kpzpn.pl, 18.08.2026): „Droga do podium rozpoczęła się od dwóch turniejów Ekstraklasy w sezonie 2026”, finały MP „w dniach 6–8 sierpnia na Stadionie Letnim w Gdańsku”.
 - Gra: Ekstraklasa plażowa — 2 turnieje eliminacyjne piątek–niedziela (9 kolejek: 2+2+1 i 1+2+1, do 2 meczów dziennie); MP od pierwszego czwartku sierpnia (3 dni), nie wcześniej niż 7 dni po lidze (2026: 6–8.08 jak w źródle). Mecz 11 × 11 tego samego dnia ma pierwszeństwo, ligi hali (od końca sierpnia) i Puchar plażowy (lipiec) nie mają wspólnych dni z turniejami. Zapisy sprzed 2.1.22 zachowują terminy ligi (MP 14 dni po ostatniej kolejce).
 - MODEL: daty turniejów (pierwszy od 12.06, drugi od 17.07 — przed Pucharem plażowym, od 2.1.23 czwartek od 23.07 jak w 2026 wg Pomorskiego ZPN), podział kolejek na dni, reguła MP w kolejnych latach; 1 Liga i turnieje amatorskie — bez zmian (formułę 1 Ligi ustala Komisja wg liczby zgłoszeń, art. 2 ust. 3 pkt 3).
-- Luki: oficjalny terminarz turniejów 2026 (miejsca, daty eliminacji) — w dostępnych źródłach brak (pzpn.pl i artykuły laczynaspilka.pl odpowiadają 403); format MP w źródle KPZPN obejmuje półfinał (Zgoda Chodecz: 3 mecze grupowe, półfinał, mecz o 3. miejsce), w grze po grupach od razu finał i mecz o 3. miejsce — do weryfikacji regulaminem MP.
+- Luki: oficjalny terminarz turniejów 2026 (miejsca, daty eliminacji) — w dostępnych źródłach brak (pzpn.pl i artykuły laczynaspilka.pl odpowiadają 403); format MP w źródle KPZPN obejmuje półfinał (Zgoda Chodecz: 3 mecze grupowe, półfinał, mecz o 3. miejsce), od 2.1.26 w grze po grupach półfinały A1–B2 i B1–A2, finał i mecz o 3. miejsce (pary — MODEL, do weryfikacji regulaminem MP).
 
 ## Futsal 2026/27
 Futsal Ekstraklasa (start 29–30.08.2026), I i II liga futsalu, ligi ZPN, Puchar Polski, MMP U-19/U-17/U-15/U-13
@@ -475,6 +475,37 @@ Czyste funkcje i teksty zakładki Zasady → „Przepisy meczu” (w UI bez źr�
 
 - **P143 — walkower na plaży**: Regulamin Rozgrywek Piłki Plażowej 2026 (PZPN II/29) art. 7 (walkower 0:5 wg IX/140), art. 12 ust. 1 (nieusprawiedliwione niestawienie — 0:5 i 1000 zł), ust. 1a–1b (wycofanie — wykluczenie, 2000 / 5000 zł), jedna drużyna w sezonie (gra w drugiej — 0:5), art. 10 ust. 6 (trzecia jednoczesna czerwona — 0:5), art. 6 ust. 7 (mniej niż 3 Polaków — jak nieuprawniony), art. 8 ust. 1 (3 pkt za zwycięstwo w czasie regulaminowym). Gra: `walkowerPlaza`. MODEL zapisu: walkower jako 5:0 bez dogrywki (3 pkt).
 
+### Przepisy meczowe w silniku ligi (2.1.25 — P123, P124, P127, P135, P143 podłączone)
+Funkcje z `przepisyMeczu.ts` (bez zmian) wołane z silnika ligi hali i plaży — jeden kod w symulacji, relacji i scenie 3D (sim = live = 3D):
+- **Protokół meczu (P124, P122, P140)** — `skladyFP.protokolMeczuFP` (i `skladMeczowyFP` na nim): kadra ligi w kolejności asystenta AUTO, potem
+  `LIMITY_PROTOKOLU` (najwyżej 2 spoza UE w futsalu — FE art. 32.6, II/25 art. 10 ust. 8; 1 na plaży — II/29 art. 6 ust. 5; nadmiarowi, najsłabsi,
+  poza protokołem), `brakMlodziezowcow` (FE art. 32.7, II/29 art. 6 ust. 9 — mniej miejsc, wypadają najsłabsi nie-młodzieżowcy), `polacyNaBoisku`
+  (II/29 art. 6 ust. 7 — 3 Polaków w piątce i w drugiej czwórce zmian hokejowych: zamiana z ławki, a gdy Polaków brak — obcokrajowcy z ławki poza
+  rotacją), na koniec `sprawdzProtokol`. Polak / UE — ta sama reguła co `mecz.czyUE` 11 × 11 (`maObywatelstwoPolskie`, `data/narodowosci`).
+  MODEL: obywatele Ukrainy liczą się do limitu spoza UE (wyjątek uchwały XI/200 dotyczy piłki 11-osobowej; regulaminy FE, II/25 i II/29 go nie powtarzają).
+- **Walkower bez gry (P123, P143)** — `dzien.przepisyMeczuLigi` → `liga.walkowerMeczuFP` (`walkowerFutsal`, `walkowerPlaza`): drużyna z protokołem
+  poniżej 3 zawodników nie może rozpocząć meczu (Przepis 3.1 futsalu i plaży) — walkower 0:5; futsal: kara za niestawienie z `WALKOWER`
+  (II/25 art. 9 ust. 4: I liga 5000 zł, II liga 2000 zł; FE — bez kwoty w regulaminie), plaża 1000 zł (II/29 art. 12 ust. 1); obie drużyny —
+  walkower obustronny (FE art. 5.7; zapis 0:0, bez punktów, w tabeli porażka obu — MODEL, na plaży jak w futsalu). Mecz się nie odbył: bez
+  statystyk osób, relacja — jeden wpis.
+- **Protest (P127)** — protokół z błędem, którego asystent nie usunął (np. plaża: mniej niż 3 Polaków w całym protokole): mecz się odbywa,
+  poszkodowany składa protest — `rozpatrzProtest` (FE art. 16, II/25 art. 20: 48 h; II/29 art. 16: 2 h; kaucja 500 zł). MODEL: godzina złożenia
+  (futsal 1–60 h, plaża 0–3 h) i kaucja (95%) z nowego strumienia `losFP(s, "protestFP", …)`, losowanego tylko przy naruszeniu. Uwzględniony —
+  walkower (futsal: art. 5.8 — korzystniejszy wynik z boiska zostaje; plaża — 0:5); mecz z boiska w `MeczFP.wo.boisko` (statystyki osób, relacja,
+  scena 3D — mecz rozegrany; tabela — walkower).
+- **Kolejność karnych (P135)** — `skladyFP.karneMeczuFP` → `kolejnoscKarnych`: uprawnieni z protokołu obu drużyn, bez wykluczonego czerwoną kartką
+  (ten sam zawodnik co w scenie 3D — `wykluczonyFP`, wybór jak w `minutaFP`); wpis w relacji przed końcem meczu. Liczba rzutów — dłuższa seria
+  wyniku, co najmniej 3 (MODEL serii plaży z symulacji).
+- Zwykłe mecze (protokoły bez błędów) — wynik symulacji bez zmian (ten sam obiekt, bez losowania); sprawdzone na pełnej piramidzie (1305 meczów,
+  18 lig) i na roku gry (wyniki lig, pucharów i finałów identyczne przed i po). Nowe pole zapisu `MeczFP.wo` — opcjonalne.
+- **Luki (silnik nie ma danych):** spóźnienie ponad 15 minut i wykluczony, który nie zszedł w 2 minuty (P123) — silnik nie modeluje przyjazdu
+  drużyn ani czasu zejścia; nieuprawniony zawodnik w protokole — silnik nie dopuszcza osób bez uprawnienia (dzien: `uprawnienie`, okna), więc
+  protest „o nieuprawnionego” nie powstaje; gra w drugiej drużynie w sezonie (P143) — zablokowana przy dołączaniu (jeden klub drugiej dyscypliny);
+  trzecia jednoczesna czerwona (P143, `czerwonePlaza`) — symulacja losuje najwyżej jedną czerwoną na drużynę; kontuzja w trakcie meczu (P135) —
+  silnik nie zna kontuzjowanych w meczu; walkower i kolejność karnych w Pucharze Polski, finałach, turniejach (puchar.ts, finaly.ts, turniej.ts) —
+  drużyny tych rozgrywek nie mają kadr z osób (tylko ligi — `kadryLigiFP`); kary za walkower trafiają do dziennika, nie do budżetu drużyny
+  (budżet liczony z modelu, bez księgowania kar); decyzja sędziego jako przedmiot protestu (P127) — silnik nie ma spornych decyzji.
+
 ## Okres przygotowawczy w klubie 11-osobowym (2.1.19 — P144)
 Moduł `oboz.ts` (los `obozFP`, nowe pole opcjonalne `oboz`); wpływ na grę: mecz drugiej dyscypliny w okresie przygotowawczym klubu macierzystego opuszczony, gdy zawodnik wybrał obóz albo klub go nie puszcza (wpis w raporcie dnia).
 - Źródło: uchwała Zarządu PZPN nr VII/104 z 30.07.2024 — prawo gry w drugiej dyscyplinie zależy od klubu macierzystego (art. 5: zawodnik z kontraktem — zgoda klubu w Extranecie, cofnięcie → utrata prawa po 7 dniach); zapis w umowie o hali i plaży (kontrakty/zapisy.ts, 2.1.9).
@@ -747,9 +778,19 @@ Dane: oficjalne terminarze fazy zasadniczej Futsal Ekstraklasy z wynikami (futsa
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.
 - Nazwy i liczebność I/II ligi futsalu 2026/27, ligi ZPN — model; terminy kolejek niższych lig — model (Ekstraklasa 2026/27 — z terminarza, wyżej).
 - Terminy zgrupowań kadr futsalu i plaży, rywale — model; drużyny fikcyjne.
-- Kary za żółte kartki w futsalu — uproszczone (co 3. żółta).
+- Kary za żółte kartki w futsalu — uproszczone (co 3. żółta), bez orzeczeń Wydziału Dyscypliny (do 2.2.0).
 - Puchar Polski: regulaminy pucharów wojewódzkich ZPN i formuła pucharu plażowego — model (wyżej); śledzona tylko drużyna osoby, statystyki indywidualne w pucharze — nie.
 
 ### Taktyka hali i plaży (sesja 6, 2.1.20) — MODEL GRY
 - Opcje: futsal 3-1 / 4-0 / 2-2 / 1-2-1 (FIFA Futsal Coaching Manual, rozdz. 11.3.1), lotny bramkarz (Futsal LotG 2025/26, P3), nastawienie, pressing; plaża 1-2-1 / 2-1-1 / 1-1-2 i nastawienie (Beach Soccer LotG 2024/25, P3). Kod: `taktykaFP.ts`, ekran `ui/taktyka/TaktykaHaliPlazy.tsx` (wspólny `Wybor` z 11-osobową).
 - MODEL GRY: asystent dobiera nastawienie i pressing z różnicy sił z rywalem (≤ −6 obronne / niski, ≥ +6 ofensywne / wysoki). Skutek w punktach siły (`efektTaktykiFP`, hak `bonusA/bonusB` w `symulujMecz`, `dzien.ts`): AUTO = 0 dla wszystkich drużyn (wyniki lig bez zmian); ręcznie — nastawienie trafione +1, krok obok −1; pressing +0,5 / −0,5 za krok; system spoza podstawowego −0,5 (2-2 −1); lotny bramkarz „często” −0,5 (FIFA TSG 2024: 4,2% akcji 5 na 4 z golem, 6,5% z golem straconym). Suma w granicach −3…+1,5.
+
+## Domknięcia po audycie hali i plaży (2.1.26)
+Opis zmian tej wersji (bez pełnej tabeli audytu). Nic nie budowano od nowa — podłączone gotowe moduły; nowe losowania — brak.
+- **H29 — sankcja punktowa licencji w tabeli.** Decyzja licencyjna (`licencja.ts`, PZPN V/85 — sankcja 1–5 pkt) zapisuje się w lidze (`LigaFP.ujemne`, pole opcjonalne) i `tabelaFP` odejmuje punkty przed ustaleniem kolejności (wiersz `ujemne`, w zakładce „w tym −n — licencja”). Ten sam los „licencjaFP” co widok licencji. Stare zapisy: liczone przy pierwszym użyciu ligi; ligi już rozliczone — bez zmian. Kara w złotych — jak dotąd w kosztach budżetu.
+- **H32 — budżet sekcji w kasie klubu.** Drużyna „<klub> Futsal” (sekcja futsalu klubu 11-osobowego — `zgoda.sekcjaFutsalu`) po rozliczeniu ligi przekazuje saldo sezonu (`budzetDruzyny`: przychody − koszty, z karami) do kasy klubu wspólną księgą 11 × 11 (`ksiegaFinansow.wplac`, kategoria „inne”), raz na ligę i klub (`LigaFP.budzetKlubu`). MODEL: rozliczenie raz po sezonie. Samodzielne kluby hali i plaży — bez zmian. Do 2.2.0: wydatki sekcji w trakcie sezonu, zakazy przy deficycie i premie z budżetu (jak budżet zarządu 11 × 11 — `budzetZarzadu.ts`).
+- **H25 — time-out i 4 sekundy w minucie sceny.** `minutaFP` podaje `timeouty` (wpisy relacji — FIFA Futsal Laws 2025/26, Przepis 7.3) i `czterySekundy` (liczba z wyniku silnika — nowe pole `MeczFP.c4`, zapis wartości już losowanej w `symulujMecz`; czas w minucie — hasz, MODEL). Tylko do pokazania: sekwencja, gole, minuty goli i wynik bez zmian.
+- **H26 — plaża: rzut wolny wykonuje sfaulowany.** Beach Soccer Laws of the Game 2024/25 (FIFA, w mocy od 4.11.2024), Przepis 13.2 („If the offence was a foul, the player who was fouled must take the kick, unless this player has been seriously injured…”), Przepis 14.1 — to samo przy rzucie karnym. Gra: `przepisyMeczu.wykonawcaRzutu`, `minutaFP.wolnyWykonuje` (plaża), wpis w relacji. Od kiedy reguła obowiązuje — wcześniejszych wydań nie sprawdzono.
+- **H4 — półfinały MP w piłce plażowej.** Po grupach półfinały A1–B2 i B1–A2 (drugi dzień), finał i mecz o 3. miejsce (trzeci dzień). Źródło formatu: kpzpn.pl (Zgoda Chodecz — 3 mecze grupowe, półfinał, mecz o 3. miejsce); pary krzyżowe — MODEL (regulaminu MP z parami nie znaleziono). Półfinały — osobny strumień losu („|pf”), finał i mecz o 3. miejsce z dotychczasowymi numerami losowań; turnieje utworzone w starych zapisach — bez zmian.
+- **H49 — strój z kreatora dla 3D.** `stroje.strojSceny3dFP(s, zid, dysc)`: futsal — kolor obuwia (`buty`) i podeszwa bez kołków (`korki: null`), plaża — `boso`, opaski w kolorze z kreatora. Scena meczu i widok 360° (obszar sesji 4/5) muszą go jeszcze odczytać dla zawodnika z protokołu.
+- Bez zmian (luki): I i II liga futsalu, ligi ZPN i część drużyn plażowych — fikcyjne, terminarze poza Futsal Ekstraklasą — model (brak oficjalnych źródeł: pzpn.pl / laczynaspilka.pl 403); kary za kartki w futsalu — uproszczone, bez orzeczeń Wydziału Dyscypliny (do 2.2.0 — wymaga tekstu przepisów o karach w futsalu); gala nagród — nagrody indywidualne są, samej gali (wydarzenia jak Gala Ekstraklasy w `engine/nagrody.ts`) nie ma — do 2.2.0, kategorie wymagają źródła.
