@@ -19,6 +19,12 @@ export interface UdzialFP {
   wypozyczenie?: { z: string; ligaKey: string; ligaNazwa: string; zwrot: number; do: string };
   /** 2.1.22 (d): plaża — zawodnik dopisany w trakcie sezonu (po terminie list; II/29 art. 6 ust. 4: najwyżej 3 spoza klubu) */
   dopisany?: boolean;
+  /** P130 (sesja 3): gole osoby z rzutów z 10 m (futsal; przydział z goli drużyny MeczFP.z10mG — los „gole10mFP”). Pole opcjonalne. */
+  z10m?: number;
+  /** P132 (sesja 3): plaża — zgłoszenie do drużyny z ubezpieczeniem NNW (PZPN II/29 art. 6 ust. 6, art. 14 ust. 3). Brak (stary zapis) = ubezpieczony. */
+  nnw?: boolean;
+  /** P134 (sesja 3): decyzja licencyjna drużyny wpisana do dziennika osoby (raz na udział). Pole opcjonalne. */
+  licencjaWpis?: true;
   przewrotki?: number;                   // 2.1.19 (P142): gole z przewrotki i nożyc (plaża) // 2.1.19 (P138): kolejne mecze turnieju plażowego dzień po dniu // 2.1.19 (H46): ostatni mecz osoby (relacja tekstowa)                  // 2.1.19 (H33): uprawnienie w Extranecie od otwarcia okna (dołączenie poza oknem)
 }
 export interface PowolanieFP { d: number; data: string; kadra: string; dysc: Dyscyplina; rywal: string; wynik?: string; gole: number; zagral: boolean; turniej?: string /* 2.1.19: mecz turnieju reprezentacji (swiat.ts) */; /** 2.1.20: okno FIFA zgrupowania (zwolnienie z klubu od–do, ISO) */ od?: string; do?: string }
@@ -40,6 +46,9 @@ export interface OsobaFP {
   zrobione?: string[];
   nagrody?: { d: number; nazwa: string; dysc: Dyscyplina; sezon: string; liga: string; wart?: string }[]; // 2.1.15: nagrody indywidualne po sezonie
   nastepny?: Partial<Record<Dyscyplina, import("./finaly").NastepnyFP>>; // 2.1.18: ta sama drużyna w następnym sezonie (po awansie / spadku / w tej samej lidze)
+  /** P126 (sesja 3): 15-latek w seniorach — pisemna zgoda rodziców i opinia lekarza medycyny sportowej (FE art. 9.14–9.15); `false` — odmowa
+   *  w sezonie `sezon`. Pole opcjonalne: brak = bez zgód (jak przed zmianą). */
+  junior?: { rodzice?: boolean; lekarz?: boolean; sezon: number };
   aneks?: number;                         // 2.1.9: sezon ostatniej prośby o aneks (hala i plaża) — raz na sezon                    // terminy już obsłużone (oferty, okna kadr) — dni gry potrafią przeskakiwać
 }
 export interface MeczFP { a: number; b: number; ga: number; gb: number; data: string; d?: number; strzelcy?: string[]; czerw?: [number, number]; /** 2.1.20: żółte kartki drużyn (futsal) */ zolte?: [number, number]; z10m?: [number, number]; /** 2.1.24: gole z rzutów z 10 m po faulach drużyny i (indeks jak z10m; brak w starszych zapisach) */ z10mG?: [number, number];
@@ -66,5 +75,8 @@ export interface LigaFP {
   ujemne?: Record<string, number>;
   /** 2.1.26 (H32): saldo sezonu sekcji futsalu klubu 11-osobowego zaksięgowane w kasie klubu (finaly.ksiegujSekcje). Pole opcjonalne. */
   budzetKlubu?: { klubId: string; druzyna: string; saldo: number }[];
+  /** P139 (sesja 3): plaża — kolejki przełożone przez burzę (indeks kolejki → pierwotna data i przerwa w minutach); L.terminy[k] ma już nową datę.
+   *  Pole opcjonalne. */
+  przelozone?: Record<number, { z: string; przerwa: number }>;
 }
 export interface StanFP { /** 2.1.23 (c): historia mistrzów i strzelców — rozstrzygnięte edycje ostatnich sezonów (statystykiFP.ts) */ kronika?: import("./statystykiFP").WpisKronikiFP[]; /** 2.1.18: CLJ U-19 i MMP w futsalu (mlodziez.ts) */ mlodziez?: import("./mlodziez").StanMlodziezy; /** 2.1.18: play-off, Superpuchar, MP plażowe, baraże (finaly.ts) */ finaly?: Record<string, import("./finaly").FinalFP>; /** 2.1.17: Puchar Polski w futsalu i w piłce plażowej (puchar.ts), klucz pp|dyscyplina|sezon */ puchary?: Record<string, import("./puchar").PucharPP>; v: 1; /** 2.1.23 (miasta ZPN): pierwszy sezon III ligi futsalu (fZPN) z miastami drużyn z ich województwa (liga.ts, progMiastZPN); brak — ustalany przy pierwszym użyciu */ miastaZPNOd?: number; ostatniDzien?: string; osoby: Record<string, OsobaFP>; ligi: Record<string, LigaFP>; wnioski: { zid: string; dysc: Dyscyplina; d: number }[]; /** 2.1.9: prośby o aneks (zakaz → za zgodą) do decyzji menedżera */ aneksy?: { zid: string; d: number }[] }

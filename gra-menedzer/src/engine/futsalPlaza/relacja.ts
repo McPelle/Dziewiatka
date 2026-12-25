@@ -68,7 +68,8 @@ export function planRelacjiFP(s: StanGry, L: LigaFP, kol: number, m0: MeczFP, na
   } else {
     for (const p of [1, 2]) out.push({ t: p * okres, tekst: `Koniec ${p === 1 ? "pierwszej" : "drugiej"} tercji.` });
     // P139: pogoda na plaży (Przepis 5 — decyzja sędziów, Przepis 7.5 — przerwy na napój)
-    const pg = pogodaPlazy(s, L.terminy[kol]); out.push({ t: 1, tekst: `Pogoda: ${pg.temp} °C, wiatr ${pg.wiatr} km/h${pg.wiatr >= 35 ? " — piłka w powietrzu znosi na bok" : ""}.` });
+    const pg = pogodaPlazy(s, L.terminy[kol]); const prz = L.przelozone?.[kol]; // P139: kolejka przełożona przez burzę (dzien.ts)
+    out.push({ t: 1, tekst: `Pogoda: ${pg.temp} °C, wiatr ${pg.wiatr} km/h${pg.wiatr >= 35 ? " — piłka w powietrzu znosi na bok" : ""}.${prz ? ` Mecz przełożony z ${prz.z} — burza przerwała grę na ${prz.przerwa} minut.` : ""}` });
     if (pg.napoj) for (const p of [0, 1, 2]) out.push({ t: p * okres + 360, tekst: `Upał — przerwa na napój (1 minuta).` });
     // P145: sędziowie plażowi w komentarzu — decyzje dwóch sędziów, trzeci sędzia i mierzący czas (Przepisy 5–6)
     out.push({ t: r.int(60, okres - 60), tekst: `${ob.sedzia} odgwizduje faul przy próbie przewrotki — rzut wolny bez muru dla drużyny poszkodowanej; wykonuje go sfaulowany zawodnik.` }); // 2.1.26 (H26): Beach Soccer Laws 2024/25, Przepis 13.2
