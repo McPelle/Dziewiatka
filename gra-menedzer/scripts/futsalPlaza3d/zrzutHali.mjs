@@ -59,6 +59,60 @@ if (process.argv.includes("--zblizenia")) {
   }
   console.log(bledy.length ? "BŁĘDY: " + JSON.stringify(bledy.slice(0, 8)) : "bez błędów strony"); await b.close(); srv.close(); process.exit(0);
 }
+// --nagrania (2.1.27, porównanie z nagraniami transmisji MŚ w piłce plażowej): plaża na profilu iPhone 17 Pro Max, kadry po zdarzeniach
+// szyny 3D — gol z przewrotki (klatki od kontaktu do lądowania na plecach), strzał (rozprysk piasku), parada (bramkarz na piasku),
+// gol (powtórka, trybuny), szeroki kadr TV (cienie słońca). --prefiks przed|po, STARE=1 — pora dnia jak przed podłączeniem terminu.
+if (process.argv.includes("--nagrania")) {
+  const pref = arg("--prefiks", "po"); const kadr = (n) => path.join(WYJ, `${pref}_${n}.jpg`);
+  const { p, c } = await strona(`hala=plaza&tempo=1&profil=iphone17promax&nagrania=1${process.env.STARE ? "&stare=1" : ""}`, ua);
+  const zrzut = async (n) => { await p.waitForTimeout(500); const f = kadr(n); await p.screenshot({ path: f, type: "jpeg", quality: 72 }); console.log("zrzut", path.relative(GRA, f), (fs.statSync(f).size / 1024).toFixed(0) + " kB"); };
+  const doCzasu = async (dt) => { const t0 = await p.evaluate(() => window.__rdzen.o.t); await p.evaluate(() => { if (window.__pauza) { window.__pauzaZ = window.__pauza; window.__pauza = null; } window.__klatka = 1 / 60; });
+    await p.waitForFunction((t) => window.__rdzen.o.t >= t, t0 + dt, { timeout: 60000 }).catch(() => console.log("  (czas sceny stoi — powtórka?)")); await p.evaluate(() => { window.__klatka = 0; }); };
+  const kamera = (x, z, o = {}) => p.evaluate(({ x, z, o }) => { window.__rdzen.narz.kamera = o.tv ? null : { poz: [x + (o.dx ?? 0), o.h ?? 1.3, z + (o.dz ?? 5.5)], cel: [x, o.hc ?? 0.7, z], fov: o.fov ?? 50 }; }, { x, z, o });
+  const tech = process.env.TECH ? JSON.parse(process.env.TECH) : await p.evaluate(() => window.__tech); console.log("techniki goli:", JSON.stringify(tech));
+  console.log("pora:", await p.evaluate(() => window.__rdzen.narz.pora));
+  console.log("cienie:", JSON.stringify(await p.evaluate(() => { const r = window.__rdzen; let k = r.siatki?.[0]?.mesh; while (k?.parent) k = k.parent; if (!k) return null;
+    const o = { slonca: [], piasek: [], rzucaPostaci: 0, siatekPostaci: 0, cien: r.narz.pomiar?.szczebel };
+    k.traverse((x) => { if (x.isDirectionalLight) o.slonca.push({ cien: x.castShadow, i: +x.intensity.toFixed(2), poz: x.position.toArray().map((v) => Math.round(v)), si: x.shadow?.intensity, mapa: x.shadow?.mapSize?.x });
+      if (x.isMesh && /piasek/i.test(x.name)) o.piasek.push(x.name + ":" + x.receiveShadow); if (x.isSkinnedMesh) { o.siatekPostaci++; if (x.castShadow) o.rzucaPostaci++; } }); return o; })));
+  await p.evaluate(() => { if (window.__pauza) { window.__pauzaZ = window.__pauza; window.__pauza = null; } window.__klatka = 1 / 60; }); await p.waitForTimeout(7000); await p.evaluate(() => { window.__klatka = 0; }); await zrzut("cienie_tv");
+  const zrob = { przewrotka: true, strzal: true, obrona: true, gol: true }; let ix = 0, minA = 0; const t0w = Date.now();
+  const minPrz = Math.min(...Object.entries(tech ?? {}).filter(([, r]) => Object.values(r).includes("przewrotka")).map(([k]) => +k), 99);
+  const tempo = () => (zrob.przewrotka && minA < minPrz - 1 ? 0.25 : 0.05); // do minuty gola z przewrotki szybko, potem wolniej (zdarzenia w kadrze)
+  await p.evaluate((k) => { window.__klatka = k; window.__pauza = (z) => (z.typ === "kopniecie" && z.rodzaj === "strzal") || (z.typ === "odcinek" && z.zd === "obrona") || z.typ === "gol"; }, tempo());
+  ix = await p.evaluate(() => window.__zd.length); minA = (await p.evaluate(() => window.__zd.filter((z) => z.typ === "minuta").pop()?.min)) ?? 0; // tylko zdarzenia od teraz
+  while (Object.values(zrob).some(Boolean) && Date.now() - t0w < 600000) {
+    await p.waitForTimeout(120);
+    const nowe = await p.evaluate((i) => window.__zd.slice(i), ix); const baza = ix; ix += nowe.length;
+    for (const [iz, z] of nowe.entries()) { const dalej = () => { ix = baza + iz + 1; };
+      if (z.typ === "minuta") minA = z.min;
+      if (z.typ === "kopniecie" && z.rodzaj === "strzal") {
+        const przew = zrob.przewrotka && [minA - 1, minA].some((mm) => tech?.[mm]?.[z.kto] === "przewrotka");
+        if (!przew && !zrob.strzal) continue;
+        await p.evaluate(() => { window.__klatka = 0; }); await kamera(z.x, z.z, { dz: 5, dx: 1.5 });
+        if (przew) { zrob.przewrotka = false; await zrzut("przewrotka_0_kontakt"); await doCzasu(0.5); await zrzut("przewrotka_1"); await doCzasu(0.6); await zrzut("przewrotka_2_plecy"); await doCzasu(0.9); await zrzut("przewrotka_3_wstaje"); }
+        else { zrob.strzal = false; await doCzasu(0.12); await zrzut("strzal_rozprysk_0"); console.log("rozprysk:", JSON.stringify(await p.evaluate(() => { const r = window.__rdzen; let k = r.siatki?.[0]?.mesh; while (k?.parent) k = k.parent; let o = null;
+          k?.traverse((x) => { if (x.name === "rozpryskPiasku") { const a = x.geometry.attributes.position.array; let n = 0; for (let i = 1; i < a.length; i += 3) if (a[i] > -500) n++; o = { wid: x.visible, ziaren: n, ost: Math.round(performance.now() - (x.userData.ostRender ?? 0)) }; } }); return o; }))); await doCzasu(0.25); await zrzut("strzal_rozprysk_1"); }
+        await kamera(0, 0, { tv: true }); await p.evaluate((k) => { window.__pauza = window.__pauzaZ ?? window.__pauza; window.__klatka = k; }, tempo()); dalej(); break;
+      }
+      if (z.typ === "odcinek" && z.zd === "obrona" && zrob.obrona) {
+        zrob.obrona = false; await p.evaluate(() => { window.__klatka = 0; });
+        await kamera(z.x, z.z, { dz: 6, dx: -Math.sign(z.x || 1) * 3, h: 1.6 });
+        await doCzasu(0.35); await zrzut("parada_0"); await doCzasu(0.9); await zrzut("parada_1_na_piasku"); await doCzasu(0.9); await zrzut("parada_2");
+        await kamera(0, 0, { tv: true }); await p.evaluate((k) => { window.__pauza = window.__pauzaZ ?? window.__pauza; window.__klatka = k; }, tempo()); dalej(); break;
+      }
+      if (z.typ === "gol" && zrob.gol && !zrob.strzal) {
+        zrob.gol = false; await p.evaluate(() => { window.__klatka = 0; }); const graj = async (ms) => { await p.evaluate(() => { if (window.__pauza) { window.__pauzaZ = window.__pauza; window.__pauza = null; } window.__klatka = 1 / 30; }); await p.waitForTimeout(ms); await p.evaluate(() => { window.__klatka = 0; }); };
+        for (let n = 0; n < 40 && !(await p.evaluate(() => window.__rdzen.narz.powtorka ?? false)); n++) await graj(400);
+        await graj(1500); await zrzut("gol_powtorka_0"); await graj(3000); await zrzut("gol_powtorka_1"); await graj(9000); await zrzut("gol_po_powtorce");
+        await p.evaluate((k) => { window.__pauza = window.__pauzaZ ?? window.__pauza; window.__klatka = k; }, tempo()); dalej(); break;
+      }
+    }
+    await p.evaluate((k) => { window.__pauza = window.__pauzaZ ?? window.__pauza; window.__klatka = k; }, tempo()); // wznowienie po pauzie w klatce zdarzenia
+  }
+  console.log("niezrobione:", Object.entries(zrob).filter(([, v]) => v).map(([k]) => k).join(", ") || "—");
+  await c.close(); console.log(bledy.length ? "BŁĘDY: " + JSON.stringify(bledy.slice(0, 8)) : "bez błędów strony"); await b.close(); srv.close(); process.exit(0);
+}
 for (const d of ["futsal", "plaza"]) {
   const { p, c } = await strona(`hala=${d}&tempo=1`, ua);
   await p.evaluate(() => { window.__klatka = 0.25; }); await p.waitForTimeout(Number(process.env.CZEKAJ_MS || 20000));

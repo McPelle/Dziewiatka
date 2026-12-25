@@ -16,6 +16,7 @@ import { oprawaRozgrywekFP, profilOprawyFP } from "../../src/engine/futsalPlaza/
 import { tablicaTV } from "../../src/engine/futsalPlaza/grafikaTV";
 import { relacjaMeczu } from "../../src/engine/futsalPlaza/relacja";
 import { herbBelki } from "../../src/ui/futsalPlaza/HerbFP";
+import { sluchajZdarzen3D } from "../../src/ui/three/zdarzenia3d";
 
 const q = new URLSearchParams(location.hash.slice(1));
 let a = 42; Math.random = () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -29,8 +30,12 @@ async function start() {
   const nz = [L.druzyny[m.a].nazwa, L.druzyny[m.b].nazwa]; const hu = (n: string) => { const x = HERBY_FUTSAL[n] as any; return typeof x === "string" ? x : x?.uri ?? x?.default ?? null; };
   const p0 = sc.hala.projekt; sc.hala.projekt = (sd) => ({ ...(p0?.(sd) ?? {}), herb: hu(nz[sd]), naszywki: naszywkiProjektu(naszywkiFP(s, L, nz[sd])) });
   (window as any).__mecz = { s, L, m, ob };
+  // 2.1.27 (zrzuty nagrań MŚ, --nagrania): zdarzenia szyny 3D do okna i techniki goli z minut silnika (przewrotka / wolej wg relacji)
+  if (q.get("nagrania")) { const zd: any[] = ((window as any).__zd = []); sluchajZdarzen3D((z: any) => { zd.push({ ...z, tw: performance.now() }); if ((window as any).__pauza?.(z)) (window as any).__klatka = 0; }); // pauza w klatce zdarzenia
+    const tech: Record<number, Record<string, string>> = {}; for (let mm = 0; mm < sc.hala.zrodlo.dlugosc; mm++) { const w: any = sc.hala.zrodlo.minuta(mm); if (w.technika) tech[mm] = w.technika; }
+    (window as any).__tech = tech; }
   createRoot(document.getElementById("root")!).render(<div style={{ position: "absolute", inset: 0 }}>
-    <MeczGrany3D s={s} hala={sc.hala} dyscyplina={sc.dyscyplina} noc={false} profil={(q.get("profil") as any) ?? undefined} tempo={+(q.get("tempo") ?? "1")}
+    <MeczGrany3D s={s} hala={sc.hala} dyscyplina={sc.dyscyplina} noc={false} data={q.get("stare") ? undefined : sc.termin?.data} godz={q.get("stare") ? undefined : sc.termin?.godz} profil={(q.get("profil") as any) ?? undefined} tempo={+(q.get("tempo") ?? "1")}
       czasNaKlatke={() => (window as any).__klatka ?? 0.05} onGotowe={(u) => { (window as any).__rdzen = u; }} />
     {/* nakładka 2D oprawy TV jak w Mecz3DFP (tablica po całej relacji — zrzut belki) */}
     {(() => { const mo = { dysc: d, poziom: L.poziom ?? 1, nazwa: L.nazwa, faza: "liga" as const, etap: "1. KOLEJKA", sezon: s.sezon }; const w = relacjaMeczu(s, L, 0, m);
