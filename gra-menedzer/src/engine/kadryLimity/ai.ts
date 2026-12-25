@@ -11,7 +11,7 @@ import { szlifStyluAkademii } from "../aiKlubu/stylKlubu";
 import { wolnoRejestrowac } from "../nadzorFinansowy";
 import { chronieniZawodnicy, dlugoscKontraktu, koniecUmowy, kontraktTyp, liczySieJakoMlodziezowiec, naPolaka, nadajNumerNowemu, nowyZawodnik, pensjaDla, przejscieDoKlubu, wymogMlodziezowca, zakresUmiej } from "../swiat";
 import { ostatniKlub, zapiszTransfer } from "../rejestrTransferow";
-import { zespolyKlubu, nrZespolu } from "../rezerwy";
+import { zespolyKlubu, nrZespolu, wiekWRokuKonca } from "../rezerwy";
 import { koncowkaOkna, oknoSzczebla } from "../generatorRynku/okna";
 import { warunkiAI, wykonajTransferAI } from "../generatorRynku/umowy";
 import { wiesc } from "../generatorRynku/stan";
@@ -95,6 +95,45 @@ function doRezerw(s: StanGry, z: Zawodnik, k: Klub): Klub | null {
   z.klubId = rez.id; rez.zawodnicy.push(z.id);
   nadajNumerNowemu(s, rez, z);
   return rez;
+}
+/** B7 (2.1.23): zapas kadry pierwszego zespołu ponad jego minimum, którego nie oddaje do rezerw (MODEL). */
+export const ZAPAS_PIERWSZEGO_DLA_REZERW = 2;
+/** B7 (2.1.23): drużyna rezerw AI poniżej minimum — najpierw dopełnia ją pierwszy zespół (wyższe zespoły tego samego klubu):
+ *  przesunięcie w obrębie klubu jest możliwe w każdej chwili (wspólna kadra zespołów — uchwała PZPN IX/140 § 4; to samo, co
+ *  droga „rezerwy” w porządkach kadr), więc schodzą młodzi (wiek bez limitu IX/140: do 22 lat w roku końca sezonu) z najmniejszą
+ *  liczbą meczów. Pierwszy zespół zachowuje swoje minimum + ZAPAS_PIERWSZEGO_DLA_REZERW, 2 bramkarzy i minimum pozycji,
+ *  młodzieżowców do wymogu i 8 Polaków (B3); chronieni, wypożyczeni do klubu i z prawami gracza zostają. Zwraca liczbę
+ *  przesuniętych. `minimum` — minimum kadry zespołu (aktualizacjaSwiata: 16 / pełny protokół szczebla). */
+export function dopelnijRezerwyAI(s: StanGry, rez: Klub, minimum: (k: Klub) => number): number {
+  if (!rez.rezerwaDla || !aktywny(rez)) return 0;
+  const nr = nrZespolu(rez); const chron = chronieniZawodnicy(s); const P = przepisyRezerw(s);
+  const wyzsze = zespolyKlubu(s, rez.id).filter((x) => x.id !== rez.id && nrZespolu(x) < nr && aktywny(x) && (x.id !== s.mojKlub || !!s.karieraZawodnika));
+  const brakBR = () => rez.zawodnicy.filter((id) => s.zawodnicy[id]?.poz === "BR").length < MIN_POZ.BR;
+  const brak = () => rez.zawodnicy.length < minimum(rez) || brakBR();
+  let ile = 0;
+  for (const k of wyzsze) {
+    if (!brak()) break;
+    const dol = minimum(k) + ZAPAS_PIERWSZEGO_DLA_REZERW;
+    const wym = wymogMlodziezowca(k.poziom, s.sciezka, s.ligi[k.poziom - 1]?.nazwa ?? "");
+    const minMlodych = wym > 0 ? wym * 2 + 1 : 0;
+    const kadra = () => k.zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean) as Zawodnik[];
+    const pomin = new Set<string>();
+    while (brak() && k.zawodnicy.length > dol) {
+      const teraz = kadra(); const tylkoBR = brakBR() && rez.zawodnicy.length >= minimum(rez); const wolaBR = brakBR();
+      const z = teraz.filter((x) => !pomin.has(x.id) && !x.macierzysty && !chron.has(x.id) && !maPrawoGracza(s, x.id) && !x.przyszlyKlub && wiekWRokuKonca(s, x) <= P.centralny.wiekBezLimitu && (!tylkoBR || x.poz === "BR"))
+        .sort((a, b) => (wolaBR ? (b.poz === "BR" ? 1 : 0) - (a.poz === "BR" ? 1 : 0) : 0) || a.mecze - b.mecze || a.umiej - b.umiej || (a.id < b.id ? -1 : 1))[0];
+      if (!z) break;
+      pomin.add(z.id);
+      if (teraz.filter((x) => x.poz === z.poz).length <= MIN_POZ[z.poz]) continue;
+      if (minMlodych && liczySieJakoMlodziezowiec(z, k.poziom, s.sciezka) && teraz.filter((x) => liczySieJakoMlodziezowiec(x, k.poziom, s.sciezka)).length <= minMlodych) continue;
+      if (blokadaOdejsciaPolaka(s, k.id, z)) continue; // B3
+      k.zawodnicy = k.zawodnicy.filter((x) => x !== z.id);
+      z.klubId = rez.id; rez.zawodnicy.push(z.id);
+      nadajNumerNowemu(s, rez, z);
+      ile++;
+    }
+  }
+  return ile;
 }
 function sprzedaj(s: StanGry, z: Zawodnik, k: Klub, r: Rng): { kupiec: Klub; kwota: number } | null {
   return sprzedajKrajowo(s, z, k, r, 0.75, 0, 2); // wyprzedaż nadmiaru: ~¾ ceny

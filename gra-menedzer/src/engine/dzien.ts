@@ -1,3 +1,4 @@
+import { migrujAkademie } from "./akademia"; // B7: porządek akademii codziennie
 import { ujednolicOsoby } from "./osobyGenerowane/unikalnosc";
 import { przedDniem } from "./przedDniem"; // B5
 import { zapewnijDna } from "./dna";
@@ -284,6 +285,7 @@ function dalejDzienRdzen(s: StanGry): boolean {
   for (const t of synchronizujUrazy(s)) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t }); // urazy liczone w dniach
   zakonczMisjeJesliCzas(s); // raporty skautów po realnej liczbie dni
   { const mk = s.kluby[s.mojKlub]; if (mk?.juniorzy) mk.juniorzy = mk.juniorzy.filter((id, i, t) => t.indexOf(id) === i && s.zawodnicy[id]?.klubId === mk.id && !mk.zawodnicy.includes(id)); } // akademia: bez zwolnionych/promowanych (naprawia też stare zapisy)
+  migrujAkademie(s); // B7 (2.1.23): umowy i agenci zawodników, których już nie ma w świecie — codziennie, jak przy wczytaniu zapisu (ui/zapis: krok „akademia klubu”); dotąd gra bez przerwy trzymała je do tygodnia akademii (agent bez juniora zużywał los) ≠ zapis
   { const mk = s.kluby[s.mojKlub]; if (mk) { uzupelnijNumery(s, mk); if (mk.rezerwaId && s.kluby[mk.rezerwaId]) uzupelnijNumery(s, s.kluby[mk.rezerwaId]); } } // numery na koszulkach dla nowych zawodników
   s.licznikDni = (s.licznikDni ?? 0) + 1;
   for (const t of dzienBudowy(s, s.okres ? dataOkresu(s) : dataGry(s))) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t }); // waga: urlop, uraz, trening, „po weselu”

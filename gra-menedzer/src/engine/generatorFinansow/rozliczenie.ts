@@ -38,6 +38,20 @@ export function hamulecNadwyzki(k: Klub, budzet: number): number {
   return koszty;
 }
 
+/** B7 (2.1.23): drużyna rezerw to sekcja klubu macierzystego, nie osobny podmiot (rezerwyKlubu/sekcja: budżet sekcji gracza
+ *  to przydział z kasy klubu-matki; uchwała PZPN IX/140 — zespoły jednego klubu). Debet kasy rezerw prowadzonych przez AI
+ *  przechodzi więc na klub-matkę (MODEL: rozliczenie co kolejkę i na przełomie sezonu) — tam podlega zwykłym konsekwencjom
+ *  długu (nadzorFinansowy, ratunek, kary). Dotąd kasa rezerw bywała ujemna bez żadnych skutków (rezerwy pomija nadzór).
+ *  Rezerwy prowadzone przez gracza rozlicza sekcja (kolejkaSekcji) — tu pomijane. Zwraca przeksięgowaną kwotę. */
+export function debetSekcjiNaMatke(s: StanGry, k: Klub): number {
+  if (k.id === s.mojKlub || !(k.kasa < 0)) return 0;
+  const m = klubMatki(s, k); if (!m) return 0;
+  const x = Math.ceil(-k.kasa); if (x <= 0) return 0;
+  k.kasa += x; m.kasa -= x;
+  ksieguj(s, k.id, x, "wlasciciel"); ksieguj(s, m.id, -x, "inne");
+  return x;
+}
+
 /** Jedna kolejka klubu AI: wpływy, koszty, pensje i dopłaty właściciela. `tv` = roczne prawa TV klubu. `bezMeczu` — kolejka
  *  dogrywana w tle bez meczu ligi gracza (wpływy z biletów szacowane z planu, bo mecz nie liczy bramki). */
 export function rozliczKolejkeAI(s: StanGry, k: Klub, kolejek: number, tv: number, bezMeczu = false): void {
@@ -57,6 +71,7 @@ export function rozliczKolejkeAI(s: StanGry, k: Klub, kolejek: number, tv: numbe
   doplata = Math.min(doplata, b.limitDoplat / n);
   koszty += hamulecNadwyzki(k, budzet);
   k.kasa += wplywy + doplata - koszty - place;
+  debetSekcjiNaMatke(s, k); // B7: debet drużyny rezerw pokrywa klub-matka
   // księga finansów (kluby ligi gracza): te same kategorie, co u gracza — porównanie gracz–AI
   if (s.ksiega?.kluby[k.id]) {
     const tvK = tv / n, bilK = bezMeczu ? b.biletyPlan / n : 0;
@@ -193,6 +208,7 @@ export function ratunekKlubu(s: StanGry, k: Klub, b: { przychodyRazem: number; w
 }
 export function przelomSezonuFinanse(s: StanGry): number {
   przelomRealiow(s); // 2.1.19 (P88, P91): rozliczenie dotacji gminy, kapitał własny netto do licencji, pożyczki — każdy klub
+  for (const k of Object.values(s.kluby)) if (k.rezerwaDla && !k.wycofany) debetSekcjiNaMatke(s, k); // B7: przed oceną długu klubów-matek
   let ile = 0;
   for (const k of Object.values(s.kluby)) {
     if (k.pozaLiga || k.pozaPiramida || k.wycofany || k.rezerwaDla) continue;
