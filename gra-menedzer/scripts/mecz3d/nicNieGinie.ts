@@ -58,7 +58,7 @@ const LISTA: Poz[] = [
   { nazwa: "ubiór: decyzja generatora (ubiorZawodnika)", symbole: ["ubiorZawodnika"] },
   { nazwa: "komplet meczowy: projekt stroju (wzór, sponsorzy, naszywki)", symbole: ["strojMeczu", "malujProjekt"] },
   { nazwa: "rękawy z naszywką i opaską (tekstura rękawa)", symbole: ["wlaczRekawy"] },
-  { nazwa: "numery wg protokołu, napis i krój nad numerem", symbole: ["numeryMeczowe", "napisNaKoszulce", "krojNaKoszulce"], brak: B("2.1.26", "S5", "nazwisko przez hak opcji postaci") },
+  { nazwa: "numery wg protokołu, napis i krój nad numerem", symbole: ["numeryMeczowe", "napisNaKoszulce", "krojNaKoszulce"] },
   { nazwa: "zasłony sponsorów UEFA na koszulce", symbole: ["zaslonNaKoszulce"], brak: B("2.2.0", "S4") },
   { nazwa: "opaska kapitana 3D w barwach rozgrywek", symbole: ["opaskaKapitana3D"] },
   { nazwa: "opaska: przejęcie (zmiana / czerwona / uraz)", symbole: ["aktualizujOpaski"] },
@@ -116,7 +116,7 @@ const LISTA: Poz[] = [
   { nazwa: "jakość obrazu (postprocess)", symbole: ["ulepszObraz"] },
   // sędziowie, mecz
   { nazwa: "sędziowie: obsada, strój, gesty IFAB", symbole: ["sedziaNaZywo", "parametrySedziego3d", "gestStudia"] },
-  { nazwa: "sędziowie: ubiór z generatora (warstwy sędziego)", symbole: ["opcjeSedziego3d", "warstwySedziego"], brak: B("2.1.26", "S5", "hak dla sędziów do dodania na prośbę S5") },
+  { nazwa: "sędziowie: ubiór z generatora (warstwy sędziego)", symbole: ["opcjeSedziego3d", "warstwySedziego"] },
   { nazwa: "wstrząśnienie mózgu: znak nad zawodnikiem, zmiana gracza", symbole: ["urazGlowyNaBoisku", "zmianaGracza"] },
   { nazwa: "styl gry drużyny (postawa)", symbole: ["stylGry"] },
   { nazwa: "charakter bramkarza w 3D", symbole: ["charakterBramkarza"], brak: B("2.2.0", "S4") },
