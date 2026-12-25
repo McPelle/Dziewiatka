@@ -115,7 +115,7 @@ export interface NarzedziaSceny { /** narzędzia: zmiana szczebla jakości w tra
   /** misa nocą (tlumTV.misaNocaTV): mnożniki konstrukcji i krzesełek w locie */ misa?: ReturnType<typeof misaNocaTV>;
   /** daleki tłum TV (tlumTV): uniformy w locie i liczba podpiętych materiałów */ tlum?: { uDalTlum: { value: number }; uJasTlum: { value: number }; uTonTlum: { value: THREE.Color }; uKonTlum?: { value: number }; uDomTlum?: { value: number }; materialy: number };
   /** narzędzia kalibracji obrazu (pomiar murawy względem Gry B): ekspozycja ACES, nasycenie korekty barwnej, mnożnik jupiterów */
-  obraz?: (u: { ekspozycja?: number; nasycenie?: number; jupitery?: number; otoczenie?: number; winieta?: number; ton?: [number, number, number]; barwaJupiterow?: number }) => { ekspozycja: number; nasycenie: number };
+  obraz?: (u: { ekspozycja?: number; nasycenie?: number; jupitery?: number; otoczenie?: number; winieta?: number; ton?: [number, number, number]; barwaJupiterow?: number; slonce?: number; srodowisko?: number; cien?: number }) => { ekspozycja: number; nasycenie: number };
   /** narzędzia wydajności: obciążenie sceny wg grup (widoczne siatki, trójkąty z instancjami) */ rozbicie?: () => { grupa: string; siatki: number; trojkaty: number }[];
   /** pomiar (narzędzia wydajności): czas logiki klatki na CPU [ms, średnia krocząca], rysowania (wysłanie poleceń) [ms],
    *  szczebel jakości, trójkąty i wywołania rysowania ostatniej klatki, liczba geometrii i tekstur w pamięci GPU */
@@ -192,6 +192,15 @@ const BEZ_KOMPOZYTORA_NOC = { ekspozycja: 1.3, niebo: 1, nasMurawy: 0.84 };
  *  ok. H 100°, S 0,55, L 0,45 (zrzuty.mjs --kalibracja --noc, mh). Wszystkie szczeble (niska/minimalna dokładają BEZ_KOMPOZYTORA_NOC);
  *  dzień bez zmian. MODEL. */
 const MURAWA_NOC = { nas: 0.82, jasn: 0.72, odcien: 4 };
+/** Po golu (2.1.26, kolejność transmisji wg koordynatora): gol na żywo z kamery TV, po ZBL_PO_GOLU s strzelec z bliska (3 s, cieszynka),
+ *  powtórka GOL_DO_POWTORKI klatek (1/60 s gry) po golu — po zbliżeniu; potem wznowienie. Było: powtórka po 1,25 s. MODEL. */
+const ZBL_PO_GOLU = 1.2, GOL_DO_POWTORKI = 265;
+/** Położenie słońca dnia (cel 0, 0, 0): ok. 36° nad horyzontem, 45° do osi boiska (28° — cień na prawie całym boisku), od strony kamery TV (+z) — pas cienia trybuny głównej. MODEL. */
+const SLONCE_DNIA: [number, number, number] = [92, 95, 93];
+/** Światło sceny 26.12 (decyzja gracza 25.12: kierunek słońca / jupiterów mocniej, mniej równego światła otoczenia, ciemniejsze tło,
+ *  wyraźny cień pod zawodnikiem i własny na ciele; twarz bez przepaleń i nie czarna). Dzień ze słońcem: słońce ×, niebo (półkula) ×,
+ *  mapa otoczenia ×, siła cienia ×, ekspozycja ACES; noc: mapa otoczenia × (niebo już ×0,1), jupitery ×. Kadry: zrzuty.mjs --swiatlo. MODEL. */
+const SWIATLO_26 = { dzien: { slonce: 1.25, niebo: 0.65, hdri: 0.65, cien: 1.3, ekspozycja: 1.45 }, noc: { hdri: 0.6, jupitery: 1.12 } };
 /** Zbliżenia (rez „zblizenie”, kamera narzędzi / studia, odległość kamera–cel < odleglosc m; 2.1.24): niższa ekspozycja ACES (biel
  *  strojów ≤ ~90%, skóra z rysami — arkusz S5 2.1.24; noc pod jupiterami biel jaśniejsza → 0,6) i blask tylko ze źródeł światła (próg bloomu przed ACES wyżej, słabszy).
  *  Przejście płynne (stała czasu `tau` s, ~95% po 3·tau). Szeroki plan TV (W1 dzień/noc 74ecd27bd / 20bb1e032) bez zmian. MODEL. */
@@ -301,7 +310,13 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       else if (pogodaW === "deszcz" && !noc) u.renderer.toneMappingExposure = DESZCZ_DZIEN.ekspozycja; // mokra, ciemniejsza murawa — bez zmian
       ustawWymiaryBoiska(dys ? dys.boisko.dl : 105, dys ? dys.boisko.sz : 68);
       const lekka = reg.jakosc.tlum < 9000;
+      let dzienSlonca = false; // dzień 11 × 11 ze słońcem — światło sceny 26.12 (SWIATLO_26)
       const sw = swiatla(scena, noc, pogodaW === "mgla", lekka, wieczor, pogodaW === "snieg" || pogodaW === "deszcz" ? pogodaW : null);
+      // 2.1.26 (decyzja gracza 25.12 i nagranie dzienne z Poznania): słońce dnia nisko i z boku, od strony kamery TV — ostry pas cienia
+      // trybuny głównej na bliższej części murawy, jasny pas słońca dalej, zawodnicy oświetleni z boku (bryła, twarz nie czarna).
+      // Było (60, 80, 45): ok. 47° nad horyzontem — dach nie rzucał cienia na boisko. Tylko dzień 11 × 11 ze słońcem (śnieg / deszcz / mgła bez zmian).
+      if (!noc && !wieczor && !dys && pogodaW !== "snieg" && pogodaW !== "deszcz" && pogodaW !== "mgla" && sw.slonce) { sw.slonce.position.set(SLONCE_DNIA[0], SLONCE_DNIA[1], SLONCE_DNIA[2]); sw.slonce.updateMatrixWorld();
+        const D = SWIATLO_26.dzien; sw.slonce.intensity *= D.slonce; sw.hemi.intensity *= D.niebo; sw.slonce.shadow.intensity = Math.min(1, sw.slonce.shadow.intensity * D.cien); dzienSlonca = true; u.renderer.toneMappingExposure = D.ekspozycja; }
       // deszcz: delikatna mgiełka w oddali (trybuny po drugiej stronie lekko przymglone, MODEL) — gra czytelna, bez zasłaniania
       if (pogodaW === "deszcz" && !noc && !(scena.fog instanceof THREE.Fog)) scena.fog = new THREE.Fog(0x9aa3ad, 140, 420);
       // hala: pod dachem nie ma słońca ani nieba — zostaje słabe światło kierunkowe (cień pod zawodnikami z opraw nad boiskiem, MODEL)
@@ -327,7 +342,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         // scena wzorcowa 26.12: nocą stadion nie rzuca cienia (jupitery na masztach / pod dachem — bez ostrych klinów trybun i dachu na murawie),
         // więc przebiegi cieni rysują tylko postacie i piłkę; ile masztów rzuca cień — cienieJupiterow() niżej (wg szczebla, też przy zmianie)
         sw.spoty.forEach((sp, i) => {
-          sp.intensity *= JUPITERY_NOC.moc; sp.color.set(JUPITERY_NOC.barwa); /* ok. 5600 K — w zakresie UEFA 4200–6200 K; N4:9 R−Y, H */ sp.decay = 1.6; sp.distance = 260; sp.angle = 0.62; sp.penumbra = 0.85;
+          sp.intensity *= JUPITERY_NOC.moc * (dys ? 1 : SWIATLO_26.noc.jupitery); sp.color.set(JUPITERY_NOC.barwa); /* ok. 5600 K — w zakresie UEFA 4200–6200 K; N4:9 R−Y, H */ sp.decay = 1.6; sp.distance = 260; sp.angle = 0.62; sp.penumbra = 0.85;
           sp.target.position.set(Math.sign(sp.position.x) * 14, 0, Math.sign(sp.position.z) * 6); sp.target.updateMatrixWorld();
           sp.shadow.mapSize.set(1024, 1024); sp.shadow.radius = 4; sp.shadow.bias = -0.0006; sp.shadow.intensity = 0.55; sp.shadow.camera.near = 20; sp.shadow.camera.far = 230;
         });
@@ -388,9 +403,10 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       const aniso = Math.min(reg.jakosc.tekstury >= 2048 ? 16 : 4, u.renderer.capabilities?.getMaxAnisotropy?.() ?? 4);
       scena.traverse((x) => { const mm = (x as THREE.Mesh).material as THREE.MeshStandardMaterial | THREE.MeshStandardMaterial[] | undefined; for (const mt of Array.isArray(mm) ? mm : mm ? [mm] : []) for (const k of ["map", "normalMap", "roughnessMap"] as const) { const tx = mt[k]; if (tx && tx.anisotropy < aniso) { tx.anisotropy = aniso; tx.needsUpdate = true; } } });
       // odbicia (stroje, piłka, bandy): mapa otoczenia z PMREM — tylko WebGL i szczeble ≥ średnia
-      if (u.tryb === "webgl" && reg.jakosc.bloom) { try { const pm = new THREE.PMREMGenerator(u.renderer); scena.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scena.environmentIntensity = noc ? 0.25 : 0.4; pm.dispose(); } catch { /* bez mapy otoczenia */ }
+      const mnHdri = noc && !dys ? SWIATLO_26.noc.hdri : dzienSlonca ? SWIATLO_26.dzien.hdri : 1; // światło otoczenia sceny 26.12
+      if (u.tryb === "webgl" && reg.jakosc.bloom) { try { const pm = new THREE.PMREMGenerator(u.renderer); scena.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scena.environmentIntensity = (noc ? 0.25 : 0.4) * mnHdri; pm.dispose(); } catch { /* bez mapy otoczenia */ }
         // niebo HDRI zamiast pokoju studyjnego (sesja 7, cb93b19e9: Poly Haven CC0, ładowane leniwie) — przy błędzie zostaje RoomEnvironment
-        otoczenieHdri(u.renderer, nieboDlaMeczu(noc, wieczor, pogodaW)).then((tx) => { if (anul) return; scena.environment = tx; scena.environmentIntensity = (noc ? 0.25 : 0.4) * SILA_HDRI; }).catch(() => {}); }
+        otoczenieHdri(u.renderer, nieboDlaMeczu(noc, wieczor, pogodaW)).then((tx) => { if (anul) return; scena.environment = tx; scena.environmentIntensity = (noc ? 0.25 : 0.4) * SILA_HDRI * mnHdri; }).catch(() => {}); }
       // cień słońca: ciasne pudło wokół akcji (przesuwane za kamerą) → ostre cienie zawodników przy tej samej mapie
       const slonce = sw.slonce; if (slonce) { Object.assign(slonce.shadow.camera, { left: -38, right: 38, top: 38, bottom: -38, near: 1, far: 400 }); slonce.shadow.camera.updateProjectionMatrix(); slonce.shadow.bias = -0.00025; slonce.shadow.normalBias = 0.03; }
       // murawa (wspólny moduł zasoby/murawa — bez kopii): wzór koszenia klubu (engine/murawa: wybór gracza) albo wariant stadionu;
@@ -594,7 +610,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       { const kd = nowaKlatka(bufor), v = new THREE.Vector3(); narz.obrazBufora = (n) => n < bufor.pierwszy || n >= bufor.licznik ? null : obrazPilki(bufor.odczyt(n, kd), v).toArray(); }
       let powt: { odtw: OdtwarzaczPowtorki; xBramki: number; zGolu: number; kam: StanKamery; tkaniny: ReturnType<typeof stanTkanin>; tR: number; wrocila: boolean; /** ostatnia klatka nagrania */ ostR: number; /** dobieg piłki do siatki (x, y, z po 1/60 s) */ ogon: Float64Array } | null = null;
       const klPrev = nowaKlatka(bufor); // klatka przed ostatnią (ruch ciał w dobiegu)
-      let golZa = -1, golX = 0, golZ = 0, golT = -1, strzalT = -1, zblPoGolu = false;
+      let golZa = -1, golX = 0, golZ = 0, golT = -1, strzalT = -1, zblZa = -1;
       const pomin = () => { powt?.odtw.pomin(); }; window.addEventListener("pointerdown", pomin);
       let minutaGotowa = true, czekaNaMinute = false, przedM: ReturnType<typeof przedMinuta> | null = null, prosbaT = 0;
       // LOD szkieletów wg szczebla: dalekie postacie przeliczane co 2.–3. klatkę na słabszych szczeblach (wygląd z bliska bez zmian,
@@ -670,7 +686,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
           acc -= 1 / 60; n++;
           const fs = flip(), bpp = od.pilka.p; _pil.set(bpp[0] * fs, bpp[1], bpp[2] * fs);
           bufor.zacznij(bpp[0] * fs, bpp[1], bpp[2] * fs, od.t); for (const c of od.ciala.values()) bufor.cialo(c.id, c.p[0] * fs, c.y, c.p[1] * fs, Math.atan2(c.h[0] * fs, c.h[1] * fs), Math.hypot(c.v[0], c.v[1]));
-          if (golZa > 0 && --golZa === 0) { const nk = Math.min(bufor.dlugosc, 60 * 7); if (nk > 60) {
+          if (golZa > 0 && --golZa === 0) { const nk = Math.min(bufor.dlugosc, 60 * 9); if (nk > 60) { // 9 s: powtórka startuje ok. 4,4 s po golu (GOL_DO_POWTORKI)
             const pierwszy = bufor.licznik - nk, nG = bufor.numerCzasu(golT), gol = nG >= 0 ? nG : bufor.licznik - 76;
             // koniec nagrania: przed ustawieniem do wznowienia (rdzeń przenosi piłkę i ciała na środek — skok piłki > 3 m w klatce)
             let ostatni = bufor.licznik - 1; { const a = nowaKlatka(bufor), b = nowaKlatka(bufor); for (let n = Math.max(pierwszy, gol); n < ostatni; n++) { bufor.odczyt(n, a); bufor.odczyt(n + 1, b);
@@ -679,7 +695,6 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
             const og = (() => { if (ostatni - 1 < pierwszy) return new Float64Array(0); const a = nowaKlatka(bufor), b = nowaKlatka(bufor); bufor.odczyt(ostatni - 1, a); bufor.odczyt(ostatni, b); return dobiegPilki([...a.pilka], [...b.pilka], golX, BRAMKA, R_PILKI * 1.6); })();
             const nS = strzalT >= 0 && golT - strzalT < 4 ? bufor.numerCzasu(strzalT) : -1, plan = planPowtorki({ pierwszy, ostatni: ostatni + og.length / 3, gol, strzal: nS >= 0 ? nS : gol - 42 });
             if (plan.length) powt = { odtw: new OdtwarzaczPowtorki(plan), xBramki: golX, zGolu: golZ, kam: nowyStanKamery(), tkaniny: stanTkanin(siatki), tR: 0, wrocila: false, ostR: ostatni, ogon: og }; } }
-          if (golZa === 0 && !powt && zblPoGolu) { zblPoGolu = false; rez.wymus("zblizenie", 3.2); } // bez powtórki (krótkie nagranie) — zbliżenie od razu
           let iz = 0; for (const c of od.ciala.values()) if (Math.abs(c.p[0]) > 46) { (_zaw[iz] ??= new THREE.Vector3()).set(c.p[0] * fs, c.y, c.p[1] * fs); iz++; }
           _zaw.length = iz;
           krokTkaninSceny(siatki, 1 / 60, narz.samaPilka ? narz.t : od.t, _pil, R_PILKI, _zaw, wiatrSiatki);
@@ -693,9 +708,9 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
             if (rz) wywolajHakiZdarzen({ rodzaj: rz, id: z.kto, sd: z.sd, minuta: m.min, m, powtorka: !!powt, ofiara: z.ofiara });
             if (z.kartka) wywolajHakiZdarzen({ rodzaj: "kartka", id: z.kto, sd: z.sd, minuta: m.min, m, powtorka: !!powt, kartka: z.kartka }); }
           if (z.typ === "strzal") strzalT = z.t;
-          if (z.typ === "gol") { try { oRef.current.onGol?.(); } catch { /* */ } golZa = 75; golX = Math.sign(z.x * flip()) * (BOISKO.dl / 2); golZ = z.z * flip(); golT = z.t; } // bramka z wymiarów boiska (hala / plaża — nie 52,5 m 11 × 11) // powtórka: 1,25 s po golu (radość, siatka)
+          if (z.typ === "gol") { try { oRef.current.onGol?.(); } catch { /* */ } golZa = GOL_DO_POWTORKI; golX = Math.sign(z.x * flip()) * (BOISKO.dl / 2); golZ = z.z * flip(); golT = z.t; } // bramka z wymiarów boiska (hala / plaża — nie 52,5 m 11 × 11) // powtórka: 1,25 s po golu (radość, siatka)
           if (z.typ === "gol" && z.sd !== undefined) { wynik = z.sd === 0 ? [wynik[0] + 1, wynik[1]] : [wynik[0], wynik[1] + 1]; (ubior as { ledGola?: (mm: MeczLive, st: "dom" | "gosc", k?: string) => void }).ledGola?.(m, z.sd === 0 ? "dom" : "gosc", z.kto); // LED gola wg rozgrywek (sesja 7, cf8068629: tylko gospodarze, UEFA czysto) rez.wymus("zblizenie", 3.2);
-            zblPoGolu = true; // 2.1.26 (wzór gracza): akcja w TV → powtórki → strzelec z bliska ok. 3 s; bez powtórki — zbliżenie od razu (niżej)
+            zblZa = ZBL_PO_GOLU; // 2.1.26 (koordynator): gol na żywo → cieszynka → strzelec z bliska (ZBL_PO_GOLU s po golu, 3 s) → powtórka → wznowienie
             }
           const t = napisZdarzenia(z.typ); if (t && z.typ !== "gol") { napis = t; napisT = 2.6; }
           // rzut wolny (PLAN_MECZ3D pkt 18, film 6): w zasięgu strzału (≤ 35 m od środka bramki — MODEL) kamera nisko za wykonawcą
@@ -714,12 +729,13 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
           if (p && z.typ === "obrona") { p.poza = "rzut"; p.pozaT = 0.7 + (HALA?.h.lezeniePoParadzie ?? 0); p.kierParady = z.z > 0 ? 1 : -1; } // plaża (sesja 3): bramkarz chwilę zostaje na piasku na boku (klip parady zatrzymany na końcu)
         }
         if (napisT > 0) { napisT -= dt; if (napisT <= 0) napis = null; }
+        if (zblZa > 0 && !powt && (zblZa -= dt) <= 0) rez.wymus("zblizenie", 3); // strzelec z bliska po golu (przed powtórką)
         // powtórka: klatka z bufora wg odtwarzacza ujęć (zwolnienie, cięcia, plansza), siatki liczone z odtwarzanej piłki — przy cięciu
         // z migawki sprzed powtórki; od połowy planszy wyjścia gra (i siatki z migawki) wraca
         let kl: import("./powtorka").KlatkaPowtorki | null = null, nrOdtw = -1, ogI = -1; const dtR = ck ?? Math.min(0.05, msK / 1000);
         if (powt) {
           const O = powt.odtw; O.krok(dtR); powt.tR += dtR;
-          if (O.naZywo && !powt.wrocila) { powt.wrocila = true; przywrocTkaniny(siatki, powt.tkaniny); if (zblPoGolu) { zblPoGolu = false; rez.wymus("zblizenie", 3.2); } } // strzelec z bliska po powtórkach (gra stała w powtórce)
+          if (O.naZywo && !powt.wrocila) { powt.wrocila = true; przywrocTkaniny(siatki, powt.tkaniny); }
           if (O.faza === "koniec") { powt = null; napis = null; napisT = 0; }
           else if (O.pokazuje) {
             nrOdtw = O.numerKlatki; ogI = powt.ogon.length && nrOdtw > powt.ostR ? Math.min(nrOdtw - powt.ostR - 1, powt.ogon.length / 3 - 1) : -1;
@@ -759,6 +775,9 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
           // cieszynka strzelca (rdzeń: id3d z profilu kreatora, bieg do narożnika / ławki / trybun): klip studia, gdy dobiegł albo w miejscu
           { const cz = od.cieszy; if (cz && cz.kto === id && od.t < cz.do && (Math.hypot(c.v[0], c.v[1]) < 1.2 || cz.id3d === 0 || cz.id3d === 4)) {
             const klip = KLIP_CIESZYNKI[cz.id3d] ?? "radoscNiebo"; const ok = gestStudia(p, klip, 0.3); narz.cieszynka = { kto: id, id3d: cz.id3d, klip, gest: ok }; } }
+          // 2.1.26 (wzór gracza, scena 26.12: po golu bramkarz rywali przy słupku ze spuszczoną głową): w czasie cieszynki strzelca
+          // bramkarz drużyny, która straciła gola, kuca (klip studia „trenerKucki” — najbliższy istniejący; klipu „spuszczona głowa” brak, 2.2.0)
+          { const cz = od.cieszy; if (cz && c.bramkarz && od.t < cz.do && od.t > cz.od + 1 && Math.hypot(c.v[0], c.v[1]) < 0.8) { const sz = od.ciala.get(cz.kto); if (sz && sz.sd !== c.sd) gestStudia(p, "trenerKucki", 0.3); } }
           { const vw = Math.hypot(c.v[0], c.v[1]), tw = od.wolaPilke.get(id); if (tw !== undefined && od.t - tw < 1.4 && vw < 2.6) gestStudia(p, "wolaPilke", 0.2); }
           animuj(p, Math.hypot(c.v[0], c.v[1]), dt);
           // wysokość: animuj zeruje korzeń modelu (y = 0) — ciało w powietrzu z rdzenia (Cialo.y), minus lot zawarty w klipie „glowka”
@@ -815,8 +834,11 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         ustawCien(cienP, pilka.position, R_PILKI * 1.6, 1.6); // piłka rysowana 1,6 × R: plama w tej samej skali
         // kamera
         const atak = od.ostSd === null ? 0 : ((od.ostSd === 0 ? 1 : -1) * f) as 1 | -1;
-        const bohater = od.zdarzenia.length ? (() => { const z = [...od.zdarzenia].reverse().find((x) => x.typ === "gol" || x.typ === "strzal"); const c = z?.kto ? od.ciala.get(z.kto) : undefined; return c ? [c.p[0] * f, c.p[1] * f] as [number, number] : undefined; })() : undefined;
-        const uj = rez.krok({ pilka: [bp[0] * f, bp[1], bp[2] * f], vPilki: [od.pilka.v[0] * f, od.pilka.v[1], od.pilka.v[2] * f], atak, bohater }, dt);
+        let ktoB: string | undefined;
+        const bohater = od.zdarzenia.length ? (() => { const z = [...od.zdarzenia].reverse().find((x) => x.typ === "gol" || x.typ === "strzal"); const c = z?.kto ? od.ciala.get(z.kto) : undefined; ktoB = c ? z!.kto : undefined; return c ? [c.p[0] * f, c.p[1] * f] as [number, number] : undefined; })() : undefined;
+        // zbliżenie: pozostali zawodnicy (kąt kamery bez zasłony — rezyser), tylko gdy reżyser jest w zbliżeniu
+        const inni = rez.wymuszoneTeraz === "zblizenie" ? [...od.ciala.values()].filter((c) => c.id !== ktoB).map((c) => [c.p[0] * f, c.p[1] * f] as const) : undefined;
+        const uj = rez.krok({ pilka: [bp[0] * f, bp[1], bp[2] * f], vPilki: [od.pilka.v[0] * f, od.pilka.v[1], od.pilka.v[2] * f], atak, bohater, inni }, dt);
         rez.aspekt = W() / H(); klinTV?.ustaw(uj.rodzaj === "tv" ? kamera.position : null);
         { const O = powt?.odtw; narz.powtorka = O ? (O.faza === "ujecie" ? O.odcinek!.uj : "plansza") : null;
           narz.powtorkaPilka = kl && powt ? [pilka.position.x, pilka.position.y, pilka.position.z, powt.xBramki, ogI] : undefined;
@@ -975,7 +997,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
           sw.spoty.forEach((x, i) => { x.intensity = spBazaPM[i]; }); // jupitery meczu (przyciszone tylko z kamerą w tunelu)
           if (anul) return; } }
       raf = requestAnimationFrame(petla);
-      { const sp0 = sw.spoty.map((x) => x.intensity), h0 = sw.hemi.intensity;
+      { const sp0 = sw.spoty.map((x) => x.intensity), h0 = sw.hemi.intensity, s0 = sw.slonce?.intensity ?? 0, c0 = sw.slonce?.shadow.intensity ?? 1; let eB: number | undefined;
         narz.obraz = (k) => {
           if (k.ekspozycja !== undefined) { ekspBaza = k.ekspozycja; u!.renderer.toneMappingExposure = k.ekspozycja * (1 + ((noc ? ZBLIZENIE.ekspozycjaNoc : ZBLIZENIE.ekspozycja) - 1) * bliskosc); }
           if (k.nasycenie !== undefined) nasBaza = k.nasycenie;
@@ -984,6 +1006,10 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
           if (k.otoczenie !== undefined) sw.hemi.intensity = h0 * k.otoczenie;
           if (k.ton && korekta) (korekta.uniforms.ton.value as THREE.Vector3).set(...k.ton);
           if (k.barwaJupiterow !== undefined) sw.spoty.forEach((x) => x.color.set(k.barwaJupiterow!));
+          // strojenie światła (zrzuty.mjs --swiatlo): słońce / poświata, mapa otoczenia (HDRI), siła cienia słońca — mnożniki wartości sceny
+          if (k.slonce !== undefined && sw.slonce) sw.slonce.intensity = s0 * k.slonce;
+          if (k.srodowisko !== undefined) { eB ??= scena.environmentIntensity; scena.environmentIntensity = eB * k.srodowisko; } // baza przy pierwszym wywołaniu (HDRI wczytuje się później)
+          if (k.cien !== undefined && sw.slonce) sw.slonce.shadow.intensity = Math.min(1, c0 * k.cien);
           return { ekspozycja: ekspBaza, nasycenie: nasBaza };
         }; }
       { const mur: THREE.Mesh[] = [], tryb: THREE.Object3D[] = []; const prostaMat = new THREE.MeshLambertMaterial({ color: 0x3f8f2c }); const orygMat = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>();
