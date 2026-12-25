@@ -6564,6 +6564,7 @@ async function sekcja143Mecz3DWydajnosc() {
   console.log("\n143. Sesja 4 — mecz 3D: profile urządzeń (iPhone 17 Pro Max 4K / słaby telefon) i płynny regulator jakości");
   const K = await import("../mecz3d/kontrole");
   for (const [w, o] of K.kontrolaWydajnosci()) ok(w, o);
+  ok(/kurtynaBezNapisu=\{startTxt\}/.test(czytaj("src/ui/MeczNaZywo.tsx")) && /o\.kurtynaBezNapisu \? null/.test(czytaj("src/ui/mecz3d/MeczGrany3D.tsx")), "start meczu 3D: „Rozpocznij mecz” bez drugiego napisu kurtyny pod spodem");
   // 2.1.26 — pamięć na iPhonie: kształt osoby wpisany w siatki planów 1–2 (bez tekstury morfów na osobę) daje te same wierzchołki
   const T3 = await import("three"), { wypalKsztaltLod } = await import("../../src/ui/three/lodKsztalt"), cz = czytaj;
   for (const wzgl of [true, false]) {

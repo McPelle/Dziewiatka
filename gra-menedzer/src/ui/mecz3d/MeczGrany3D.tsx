@@ -160,6 +160,7 @@ export interface OpcjeMeczuGranego {
   onKoniec?: () => void;
   /** narzędzia (zrzuty na wolnym renderowaniu programowym): stały czas gry na wyrenderowaną klatkę [s] zamiast zegara ściennego */ czasNaKlatke?: number | (() => number);
   /** dostęp do rdzenia (zapis krok po kroku sesji 2, zrzuty, testy): odgrywacz, siatki-tkaniny, migawka całej sceny */
+  /** 2.1.26: nad sceną stoi przycisk „Rozpocznij mecz” — kurtyna bez własnego napisu (dwa napisy nachodziły na siebie) */ kurtynaBezNapisu?: boolean;
   onGotowe?: (u: { o: Odgrywacz; rezyser: Rezyser; kamera: THREE.PerspectiveCamera; narz: NarzedziaSceny; siatki: SiatkaSceny[];
     /** JSON-owalna migawka sceny: rdzeń + siatki */ migawka: () => MigawkaSceny; przywroc: (m: MigawkaSceny) => void }) => void;
 }
@@ -1111,7 +1112,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       {/* kurtyna: do pierwszej klatki (porcje budowy i shadery za nią — bez widoku półgotowej sceny) */}
       {przedmecz && o.silnik ? <NapisySpikera wlaczony={!o.ukryta} /> : null}
       {gotowa ? null : <View testID="kurtyna-meczu" style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, backgroundColor: "#0b1622", alignItems: "center", justifyContent: "center" }}>
-        <Text style={{ color: "#cfd8e3", fontWeight: "800", fontSize: 14, letterSpacing: 1 }}>Przygotowuję mecz…</Text></View>}
+        {o.kurtynaBezNapisu ? null : <Text style={{ color: "#cfd8e3", fontWeight: "800", fontSize: 14, letterSpacing: 1 }}>Przygotowuję mecz…</Text>}</View>}
     </View>
   );
 }
