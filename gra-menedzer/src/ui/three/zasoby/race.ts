@@ -3,7 +3,7 @@
 // punktowe migoczące na czerwono nad grupą rac. Pozycje rac: wspólny bufor `punkty.geometry.position` (zgodny z Mecz3D).
 import * as THREE from "three";
 
-function teksturaKola(wew: string, sr: string, zew: string, rozm = 64): THREE.Texture {
+export function teksturaKola(wew: string, sr: string, zew: string, rozm = 64): THREE.Texture {
   if (typeof document === "undefined") return new THREE.Texture();
   const c = document.createElement("canvas"); c.width = c.height = rozm; const g = c.getContext("2d")!;
   const gr = g.createRadialGradient(rozm / 2, rozm / 2, 0, rozm / 2, rozm / 2, rozm / 2);

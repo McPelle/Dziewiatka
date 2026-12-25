@@ -24,7 +24,11 @@ const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).
 
 /** Plan relacji (2.1.19): te same losowania co tekst relacji — czasy goli (z drużyną), czerwonej kartki i fauli; czyta go też
  *  minutaFP (scena 3D sesji 4), więc gole w 3D padają w tych samych minutach co w relacji i w wyniku ligi. */
-export interface PlanRelacjiFP { wpisy: { t: number; tekst: string; gol?: boolean }[]; gole: { t: number; kto: number }[]; czerwona?: { t: number; kto: number }; czas: number; okres: number }
+/** 2.1.27 (nagrania MŚ, P142): technika gola plażowego z tekstu relacji („przewrotka!”, „nożyce z powietrza”, „strzał z woleja”) — scena 3D
+ *  gra wtedy klip studia strzalPrzewrotka / strzalWolej; bez nowego losowania (sposób losowany jak dotąd). */
+export type TechnikaGolaFP = "przewrotka" | "wolej";
+const TECHNIKA_SPOSOBU: Record<string, TechnikaGolaFP> = { "przewrotka!": "przewrotka", "nożyce z powietrza": "przewrotka", "strzał z woleja po podaniu z autu": "wolej" };
+export interface PlanRelacjiFP { wpisy: { t: number; tekst: string; gol?: boolean }[]; gole: { t: number; kto: number; technika?: TechnikaGolaFP }[]; czerwona?: { t: number; kto: number }; czas: number; okres: number }
 export function relacjaMeczu(s: StanGry, L: LigaFP, kol: number, m: MeczFP, nasza?: number, strzelec?: string): WpisRelacji[] {
   const P = planRelacjiFP(s, L, kol, m, nasza, strzelec); const A = L.druzyny[m.a].nazwa, B = L.druzyny[m.b].nazwa;
   if (m.wo && !m.wo.boisko) return [{ min: mmss(0), tekst: `Mecz ${A} — ${B} nie odbył się: walkower ${m.ga}:${m.gb}.` }]; // 2.1.25 (P123, P143)
@@ -45,13 +49,14 @@ export function planRelacjiFP(s: StanGry, L: LigaFP, kol: number, m0: MeczFP, na
   const ob = obsadaFP(s, L, kol, m.a, m.b);
   const out: { t: number; tekst: string; gol?: boolean }[] = [];
   out.push({ t: 0, tekst: `Początek meczu: ${A} — ${B}. Sędziują: ${ob.sedzia} i ${ob.drugi}${ob.trzeci ? `, trzeci sędzia ${ob.trzeci}` : ""}${ob.czas ? `, czas mierzy ${ob.czas}` : ""}.${fut ? " Dwie połowy po 20 minut czystej gry." : " Trzy tercje po 12 minut, gra boso na piasku."}` });
-  const gole: { t: number; kto: number }[] = [];
+  const gole: { t: number; kto: number; technika?: TechnikaGolaFP }[] = [];
   for (let i = 0; i < m.ga; i++) gole.push({ t: r.int(30, czas - 5), kto: m.a }); for (let i = 0; i < m.gb; i++) gole.push({ t: r.int(30, czas - 5), kto: m.b });
   gole.sort((x, y) => x.t - y.t); let ga = 0, gb = 0; let nasz = 0;
   for (const g of gole) {
     if (g.kto === m.a) ga++; else gb++; const druz = g.kto === m.a ? A : B; const my = nasza === g.kto;
     const kto = my && strzelec && nasz === 0 && r.szansa(0.6) ? strzelec : druz; if (my) nasz++;
     const sposob = fut ? r.wybierz(["strzał z woleja po podaniu z autu", "uderzenie czubkiem buta", "dobitka przy słupku", "akcja z lotnym bramkarzem", "strzał z dystansu po rogu"]) : r.wybierz(["przewrotka!", "nożyce z powietrza", "strzał z wyrzutu bramkarza", "uderzenie z rzutu wolnego bez muru", "główka po podbiciu"]);
+    if (TECHNIKA_SPOSOBU[sposob]) g.technika = TECHNIKA_SPOSOBU[sposob];
     out.push({ t: g.t, gol: true, tekst: `GOL! ${kto}${kto !== druz ? ` (${druz})` : ""} — ${sposob}. ${ga}:${gb}.` });
   }
   if (fut) {

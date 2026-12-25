@@ -6149,6 +6149,36 @@ async function sekcja100HalaSesja3() {
         && /if \(fut && o\.herbSrodka\) g\.add\(herbKolaSrodkowego\(o\.herbSrodka, PRZEPIS_1\.futsal\.koloSrodkowe\)\)/.test(ob) && /herbSrodka = mecz\.L\.dysc === "futsal" \? herbUri\(mecz\.nazwy\[0\]\) \?\? herbSekcji\(s, mecz\.nazwy\[0\]\)/.test(m3);
       const okP = /portret=\{\(sd, z, r\) => portretFP\(s, /.test(oz) && /\(zw\.wiek \?\? 0\) >= 18\) return <TwarzZawodnika /.test(oz) && /\{portret \? <View/.test(ps) && !/zdjecie=/.test(oz.slice(oz.indexOf("function portretFP"), oz.indexOf("export function OprawaZdarzenFP")));
       ok(okS && okH && okP, `nagrania transmisji FE — plansza końcowa (strzały celne z sekwencji minut silnika hali, faule w połowach, kartki), portrety na planszy składów (junior < 18 i tło — twarz generowana, bez zdjęcia), herb gospodarzy w kole środkowym (Ø 4,2 m pod liniami); silnik i losy bez zmian: ${wy.join("; ")}${okH ? "" : " — herb ✗"}${okP ? "" : " — portrety ✗"}`); }
+    // 2.1.27 (nagrania transmisji MŚ w piłce plażowej, agent B): gol z przewrotki / woleja z relacji → minuta silnika → scena (klip studia),
+    // bramkarz po paradzie na piasku, termin meczu plaży dla słońca, rozprysk piasku ze zdarzeń szyny (deterministyczny); RNG relacji bez zmian
+    { const MF = await import("../../src/ui/futsalPlaza/scenaMeczuFP"), LG = await import("../../src/engine/futsalPlaza/liga"), RL = await import("../../src/engine/futsalPlaza/relacja");
+      const MO = await import("../../src/ui/mecz3d/mostFP"), RP = await import("../../src/ui/futsalPlaza/rozpryskPiasku");
+      const s2 = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s2.futsalPlaza;
+      const L = LG.ligaFP(s2, "pEkstra", s2.sezon, undefined); let golePrz = 0, tekstPrz = 0, minTech = 0, minZgodne = 0, scenaTech = 0, meczy = 0;
+      for (let k = 0; k < L.terminarz.length && k < 9; k++) for (const [i, j] of L.terminarz[k]) { const m = LG.symulujMecz(s2, L, k, i, j); meczy++;
+        const P = RL.planRelacjiFP(s2, L, k, m); golePrz += P.gole.filter((g) => g.technika === "przewrotka").length;
+        tekstPrz += P.wpisy.filter((w) => w.gol && /— (przewrotka!|nożyce z powietrza)\./.test(w.tekst)).length;
+        const sc = MF.scenaMeczuFP(s2, L, k, m, { nazwa: "Arena", dysc: "plaza", dl: 36, szer: 27, pojemnosc: 500 } as any, [L.druzyny[m.a].nazwa, L.druzyny[m.b].nazwa]);
+        const mh = MO.meczHali(sc.hala); mh.start();
+        for (let t = 0; t < 36; t++) { const w: any = sc.hala.zrodlo.minuta(t); mh.nastepna();
+          if (w.technika) { minTech++; const [kto, tech] = Object.entries(w.technika)[0] as [string, string]; const gp = w.sek[w.sek.length - 1];
+            if (gp.zdarzenie === "gol" && gp.nosnik === kto && P.gole.some((g) => Math.floor(g.t / 60) === t && g.technika === tech)) minZgodne++;
+            if (mh.technikaStrzalu(kto) === tech) scenaTech++; } } }
+      const sP = MF.scenaMeczuFP(s2, L, 2, LG.symulujMecz(s2, L, 2, ...L.terminarz[2][0] as [number, number]), { nazwa: "Arena", dysc: "plaza", dl: 36, szer: 27, pojemnosc: 500 } as any, ["A", "B"]);
+      const F = LG.ligaFP(s2, "fEkstra", s2.sezon, undefined); const mF = LG.symulujMecz(s2, F, 0, ...F.terminarz[0][0] as [number, number]);
+      const sF = MF.scenaMeczuFP(s2, F, 0, mF, { nazwa: "Hala", dysc: "futsal", dl: 40, szer: 20, pojemnosc: 500 } as any, ["A", "B"]);
+      const okT = sP.termin?.godz === MF.GODZINA_MECZU_PLAZA && sP.termin.data.toISOString().slice(0, 10) === L.terminy[2] && !sF.termin
+        && sP.hala.lezeniePoParadzie === MF.LEZENIE_PO_PARADZIE_PLAZA && sF.hala.lezeniePoParadzie === undefined;
+      // rozprysk: płaski piasek, strzał + upadek; ziarna lecą i wpadają w piasek; dwa przebiegi identyczne (bez losowania)
+      const przebieg = () => { const r = RP.rozpryskPiasku(() => 0, false); r.wyrzut(3, -2, "strzal", 0.9); r.wyrzut(-5, 1, "upadek"); const a: number[] = [];
+        for (let n = 0; n < 120; n++) { r.krok(1 / 60); a.push(r.aktywne()); } return { a, poz: Array.from((r.obiekt.geometry.attributes.position.array as Float32Array).slice(0, 30)) }; };
+      const r1 = przebieg(), r2 = przebieg();
+      const okR = r1.a[5] > 50 && r1.a[119] === 0 && JSON.stringify(r1) === JSON.stringify(r2);
+      const okW = /HALA\.technikaStrzalu\(z\.kto\)/.test(czytaj("src/ui/mecz3d/MeczGrany3D.tsx")) && /lezeniePoParadzie/.test(czytaj("src/ui/mecz3d/MeczGrany3D.tsx")) && /pm\.plan\.slonce\.kier/.test(czytaj("src/ui/mecz3d/MeczGrany3D.tsx")) && /krokEfektow\?\.\(dt\)/.test(czytaj("src/ui/mecz3d/MeczGrany3D.tsx"))
+        && /rozpryskPiasku\(/.test(czytaj("src/ui/futsalPlaza/stadionFP.ts")) && /"przewrotka"\) baza = "strzalPrzewrotka"/.test(czytaj("src/ui/three/ruchStudio.ts")) && /data=\{sc\.termin\?\.data\}/.test(czytaj("src/ui/futsalPlaza/Mecz3DFP.tsx"));
+      ok(golePrz > 0 && golePrz === tekstPrz && minTech > 0 && minZgodne === minTech && scenaTech === minTech && okT && okR && okW,
+        `nagrania MŚ (plaża): ${meczy} meczów — gole z przewrotki / nożyc w relacji ${tekstPrz} = w planie ${golePrz}; minuty z techniką ${minTech} (gol strzelca w sekwencji ${minZgodne}, scena: klip ${scenaTech}); `
+        + `termin plaży ${sP.termin?.data.toISOString().slice(0, 10)} ${sP.termin?.godz} (hala bez), bramkarz na piasku ${sP.hala.lezeniePoParadzie} s; rozprysk: ${r1.a[5]} ziaren → ${r1.a[119]} po 2 s, deterministyczny ${JSON.stringify(r1) === JSON.stringify(r2)}; podłączenie w scenie ${okW}`); }
     // 2.1.20: komplety hali i plaży jako dane i ekonomia (FE art. 32.5, 32.1 b, 10.8; umowa sprzętowa wspólnym kodem sponsorów 11 × 11)
     { const KP = await import("../../src/engine/futsalPlaza/komplety"), SZ = await import("../../src/engine/generatorSponsorow/szczebel"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
       const E = FP.ligaFP(s, "fEkstra", 2026, undefined), Z = FP.ligaFP(s, "fZPN", 2026, "mazowieckie"), B = FP.ligaFP(s, "pEkstra", 2027, undefined);
