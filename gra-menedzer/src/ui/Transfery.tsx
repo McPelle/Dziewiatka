@@ -36,6 +36,7 @@ import { ArkuszEkranu } from "./ds/arkusz";
 import { KolumnyUkladu } from "./ds/uklad";
 import { komunikat as oknoGry } from "./okna";
 import { przepisyKadry } from "../engine/kadryLimity/przepisy";
+import { DlaczegoPrzepisu } from "./DlaczegoPrzepisu";
 
 const komunikat = (t: string) => oknoGry(t, "Transfer"); // okno w stylu gry (ui/okna)
 
@@ -596,6 +597,7 @@ function NegocjacjeTresc({ s, z, onClose, odswiez }: { s: StanGry; z: Zawodnik; 
           {blad && (
             <View style={[st.karta, { marginTop: 12, borderColor: K.czerwony }]}>
               <Text style={[st.maly, { color: K.czerwony }]}>{blad}</Text>
+              <DlaczegoPrzepisu key={blad} tekst={blad} />
             </View>
           )}
 
