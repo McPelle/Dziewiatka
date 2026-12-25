@@ -58,4 +58,8 @@ export interface StanEkonomii {
   gracz?: { sezon: number; klubId: string; doplata: number; dotacja: number; partnerzy: number; ogloszony?: boolean };
   /** kluby AI ratowane w danym sezonie (oddłużenie) — tylko do raportu */
   ratunki?: { sezon: number; ile: number };
+  /** P78 sprzedaż z przymusu (aiKlubu/sprzedazZPrzymusu): liczba sprzedaży klubu w oknie `o` = "sezon|okno" */
+  przymus?: Record<string, { o: string; n: number }>;
+  /** P78: okno ("sezon|okno"), w którym zarząd ostrzegł menedżera-gracza */
+  przymusGracz?: string;
 }

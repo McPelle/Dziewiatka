@@ -117,17 +117,23 @@ export function kandydaciWyjazdu(s: StanGry): Zawodnik[] {
   const out: Zawodnik[] = [];
   for (const k of Object.values(s.kluby)) {
     if (k.poziom > 2 || k.pozaLiga || k.pozaPiramida || k.wycofany || k.rezerwaDla || k.zawodnicy.length <= 18) continue;
-    const prog = k.poziom === 1 ? zakresUmiej(1)[1] - 7 : zakresUmiej(2)[1] - 1;
     for (const id of k.zawodnicy) {
       const z = s.zawodnicy[id];
-      if (!z || z.macierzysty || zZagr.has(id) || z.przyszlyKlub || chron.has(id) || z.umiej < prog || z.wiek > 31) continue;
-      if (chronionyBramkarzAI(s, k, z)) continue; // B5: klub AI nie sprzedaje za granicę jednego z dwóch ostatnich bramkarzy
-      if (k.id !== s.mojKlub && blokadaOdejsciaPolaka(s, k.id, z)) continue; // B3: klub AI zostaje z 8 Polakami (klub gracza — blokada przy przyjęciu oferty)
-      if (z.wiek < 18 && !wyjazdMaloletniegoMozliwy(z)) continue; // RSTP FIFA art. 19: przed 16. r.ż. nie; 16–17 tylko w UE/EOG (obywatel UE/EOG)
-      out.push(z);
+      if (z && kandydatWyjazdu(s, k, z, chron, zZagr)) out.push(z);
     }
   }
   return out;
+}
+/** Czy zawodnik klubu szczebla centralnego (1–2) nadaje się na wyjazd za granicę — warunki z kandydaciWyjazdu (poziom
+ *  czołówki ligi, wiek ≤ 31, nie wypożyczony, B5, B3, RSTP art. 19). Wspólne z aiKlubu/sprzedazZPrzymusu (P78). */
+export function kandydatWyjazdu(s: StanGry, k: Klub, z: Zawodnik, chron: Set<string>, zZagr: Set<string>): boolean {
+  if (k.poziom > 2) return false;
+  const prog = k.poziom === 1 ? zakresUmiej(1)[1] - 7 : zakresUmiej(2)[1] - 1;
+  if (z.macierzysty || zZagr.has(z.id) || z.przyszlyKlub || chron.has(z.id) || z.umiej < prog || z.wiek > 31) return false;
+  if (chronionyBramkarzAI(s, k, z)) return false; // B5: klub AI nie sprzedaje za granicę jednego z dwóch ostatnich bramkarzy
+  if (k.id !== s.mojKlub && blokadaOdejsciaPolaka(s, k.id, z)) return false; // B3: klub AI zostaje z 8 Polakami (klub gracza — blokada przy przyjęciu oferty)
+  if (z.wiek < 18 && !wyjazdMaloletniegoMozliwy(z)) return false; // RSTP FIFA art. 19: przed 16. r.ż. nie; 16–17 tylko w UE/EOG (obywatel UE/EOG)
+  return true;
 }
 
 /** Klauzula sell-on w umowie sprzedaży za granicę (ta sama reguła co między klubami gry — umowy.odsprzedazAI; kupiec

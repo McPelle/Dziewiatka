@@ -39,7 +39,7 @@ export const STAT_KADR = { wypozyczenie: 0, rezerwy: 0, sprzedaz: 0, rozwiazanie
 export const PRZYKLADY_KADR: string[] = [];
 export function zerujStatKadr() { for (const k of Object.keys(STAT_KADR) as (keyof typeof STAT_KADR)[]) STAT_KADR[k] = 0; PRZYKLADY_KADR.length = 0; }
 
-const MIN_POZ: Record<Pozycja, number> = { BR: 2, OBR: 5, POM: 5, NAP: 3 };
+export const MIN_POZ: Record<Pozycja, number> = { BR: 2, OBR: 5, POM: 5, NAP: 3 };
 const aktywny = (k?: Klub) => !!k && !k.pozaLiga && !k.pozaPiramida && !k.wycofany;
 const wolne = (s: StanGry, k: Klub) => przepisyKadry(s, k.poziom).limit - k.zawodnicy.length;
 
@@ -97,10 +97,16 @@ function doRezerw(s: StanGry, z: Zawodnik, k: Klub): Klub | null {
   return rez;
 }
 function sprzedaj(s: StanGry, z: Zawodnik, k: Klub, r: Rng): { kupiec: Klub; kwota: number } | null {
+  return sprzedajKrajowo(s, z, k, r, 0.75, 0, 2); // wyprzedaż nadmiaru: ~¾ ceny
+}
+/** Sprzedaż zawodnika klubu AI do innego klubu gry (ta sama droga co wyprzedaż nadmiaru): kupcy z `cele` (szczeble
+ *  k.poziom+od … k.poziom+doP, miejsce w kadrze, region od IV ligi, bez zakazu rejestracji), realny transfer, warunki AI
+ *  z `presja` (ułamek ceny), kupca stać. `filtr` — dodatkowy warunek kupca. Wołane też przez aiKlubu/sprzedazZPrzymusu (P78). */
+export function sprzedajKrajowo(s: StanGry, z: Zawodnik, k: Klub, r: Rng, presja: number, od: number, doP: number, filtr?: (c: Klub) => boolean): { kupiec: Klub; kwota: number } | null {
   if (z.kontraktTyp === "amator") return null;
-  const lista = cele(s, k, z, 0, 2).filter((c) => realnyTransfer(s, z, k, c) === "kupno");
+  const lista = cele(s, k, z, od, doP).filter((c) => (!filtr || filtr(c)) && realnyTransfer(s, z, k, c) === "kupno");
   for (const c of r.tasuj(lista).slice(0, 6)) {
-    const w = warunkiAI(s, z, k, c, r, 0.75); // wyprzedaż nadmiaru: ~¾ ceny
+    const w = warunkiAI(s, z, k, c, r, presja);
     if (!w || w.kwota < progSprzedazy(s, k)) continue; // grosze — taniej rozwiązać umowę (zawodnik odejdzie jako wolny)
     if (c.kasa < w.kwota / Math.max(1, w.raty ?? 1) || c.kasa < 0) continue;
     wykonajTransferAI(s, z, k, c, w, r);
@@ -109,7 +115,7 @@ function sprzedaj(s: StanGry, z: Zawodnik, k: Klub, r: Rng): { kupiec: Klub; kwo
   return null;
 }
 /** Najniższa kwota, za którą klub sprzedaje nadmiarowego zawodnika (niżej — rozwiązanie umowy, odejście za darmo). */
-function progSprzedazy(s: StanGry, k: Klub): number {
+export function progSprzedazy(s: StanGry, k: Klub): number {
   const c = CENNIK[szczebelPoziomu(s, k.poziom)];
   return Math.max(500, Math.round(c.sred * (k.poziom <= 3 ? 0.25 : 0.5)));
 }
