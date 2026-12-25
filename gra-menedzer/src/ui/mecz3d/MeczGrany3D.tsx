@@ -38,7 +38,7 @@ import { barwyKibicowGosci } from "../kibice/barwyKibicowGosci";
 import { opcjeZHakow, saHakiZdarzen, wywolajHakiFazy, type FazaMeczu, wywolajHakiPostaci, wywolajHakiZdarzen, zalozOtoczenie, type KontekstPostaci, type ZdarzenieHaka } from "./haki";
 import { aiSedziowFP, meczHali, odgrywaczFP, type HalaSceny, type MeczHali } from "./mostFP";
 import { BOISKO, BRAMKA, ustawDyscypline } from "./rdzen/stale";
-import { PILNE, stanPlanera, wBezczynnosci } from "../magazyn/planer";
+import { budowaSceny, stanPlanera, wBezczynnosci } from "../magazyn/planer";
 import { krokTkaninSceny, podepnijTkaniny, przywrocTkaniny, stanTkanin, type SiatkaSceny } from "../three/siatkaTkanina";
 import type { MigawkaGrafu } from "./rdzen/migawkaStanu";
 /** Migawka całej sceny meczu (zapis krok po kroku, sesja 2): rdzeń (odgrywacz) + stan siatek-tkanin. */
@@ -234,6 +234,8 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
     const timerySpikera: ReturnType<typeof setTimeout>[] = []; // 2.1.25: powitanie spikera w przedmeczu (kwestie z opóźnieniem)
     let zrzutStu7: ((url: string) => void) | null = null, zapisStu7: (t: number) => void = () => undefined, ujecieStu7: ReturnType<typeof setTimeout> | undefined; // Poprawka w obszarze sceny 3D (właściciel: sesja 4): studio zrzutów
     const scena = new THREE.Scene();
+    // pas sceny planera (S2, 2.1.26): kroki budowy przed wszystkimi kolejkami, ciężkie obrazy ZWYKLE/ZALEGLE czekają do końca budowy
+    const sesjaPlanera = budowaSceny("mecz 3D");
     (async () => {
       // budowa porcjami (planer bezczynności sesji 2: jedna ciężka praca na slot, wątek główny oddycha między krokami) —
       // pomiar faz w narz.start (ms od montażu), diagnostyka window.__startSceny
@@ -243,9 +245,9 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       // slot planera (czekanie_*: wg ostatniej fazy) — bez flagi bez zmian (porcja jak dotąd)
       const diagStartu = !!(window as unknown as { __diagStartu?: boolean }).__diagStartu, fz = (n: string) => { if (diagStartu) faza(n); };
       if (diagStartu) fazy.t0abs = Math.round(t0); let ostFaza = "start"; const fazaPrzed = faza; const faza2 = (n: string) => { ostFaza = n; fazaPrzed(n); };
-      const porcja = !diagStartu ? () => wBezczynnosci(() => undefined, { priorytet: PILNE, ciezka: true }) : async () => {
-        const t = performance.now(), k = `czekanie_${ostFaza}`, pl = stanPlanera(); await wBezczynnosci(() => undefined, { priorytet: PILNE, ciezka: true });
-        fazy[k] = (fazy[k] ?? 0) + Math.round(performance.now() - t); if (pl.ciezkaTrwa || pl.kolejki.some((x) => x > 0)) fazy[`planer_${ostFaza}`] = pl.kolejki.reduce((a, b) => a + b, 0) + (pl.ciezkaTrwa ? 100 : 0); };
+      const porcja = !diagStartu ? () => wBezczynnosci(() => undefined, { scena: true, nazwa: "mecz 3D" }) : async () => {
+        const t = performance.now(), k = `czekanie_${ostFaza}`, pl = stanPlanera(); await wBezczynnosci(() => undefined, { scena: true, nazwa: "mecz 3D" });
+        fazy[k] = (fazy[k] ?? 0) + Math.round(performance.now() - t); { const ms = Math.round(performance.now() - t); if (ms > 100) ((window as unknown as { __czekaniePlanera?: unknown[] }).__czekaniePlanera ??= []).push({ f: ostFaza, ms, prace: pl.prace.slice(0, 6), trwa: pl.trwa }); } /* kto trzymał slot */ if (pl.ciezkaTrwa || pl.kolejki.some((x) => x > 0)) fazy[`planer_${ostFaza}`] = pl.kolejki.reduce((a, b) => a + b, 0) + (pl.ciezkaTrwa ? 100 : 0); };
       await Promise.race([ladujModele().catch(() => false), new Promise((r) => setTimeout(r, 6000))]);
       if (anul) return; (diagStartu ? faza2 : faza)("modele"); await porcja(); if (anul) return;
       // GPU z WEBGL_debug_renderer_info (rozpoznanie najsłabszych Androidów: Mali-G52 itd.) — tymczasowy kontekst, od razu zwalniany
@@ -847,7 +849,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         // Poprawka w obszarze sceny 3D (właściciel: sesja 4): studio zrzutów — klatka zaraz po renderze (no-op poza studiem)
         if (zrzutStu7) { const z = zrzutStu7; zrzutStu7 = null; try { z(u!.renderer.domElement.toDataURL("image/png")); } catch { z(""); } }
         zapisStu7(teraz);
-        if (klatek === 2) { faza("pierwszaKlatka"); setGotowa(true); }
+        if (klatek === 2) { if (fazy.pierwszaKlatka === undefined) faza("pierwszaKlatka"); setGotowa(true); }
         // pomiar programów (zgłoszenie: długie zadanie po GRAJ — kompilacja i wysyłka w pierwszej klatce): programy renderera po 2. i 120.
         // klatce, materiały w scenie, unikalne klucze programu (typ + customProgramCacheKey) i ile z nich ma własny onBeforeCompile
         if (klatek === 2 || klatek === 120) { const pr = (u!.renderer.info as { programs?: unknown[] | null }).programs; fazy[`programyKl${klatek}`] = pr ? pr.length : -1;
@@ -919,7 +921,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
             eskorta: PM.eskortaMeczu(!dys, m.poziom, !!m.puchar, o.widzowie ?? reg.jakosc.tlum, [o.stroje?.dom.pole.baza ?? barwy[0], o.stroje?.dom.pole.dodatek ?? barwyKlubu(kD.nazwa)[1]]),
             belka: { nazwy: [kD.nazwa, kG.nazwa], herby: [herbKlubu(kD), herbKlubu(kG)], barwy, podpis: PM.podpisBelki(s, m, dz) }, start: (T) => ubior.plansza(T),
             klatkaSceny: (cz, wy, dtP) => { ubior.klatka(cz, wy, dtP, m, [0, 0]); stad.ledy?.aktualizuj(dtP); if (u!.renderer.shadowMap.enabled && slonce?.castShadow) cienS?.klatka(kamera); }, // pudło cienia wg kadru — jak w klatce meczu
-            hud: (w) => setWPowtorce(!w), gotowa: () => setGotowa(true), czasNaKlatke: () => (typeof o.czasNaKlatke === "function" ? o.czasNaKlatke() : o.czasNaKlatke),
+            hud: (w) => setWPowtorce(!w), gotowa: () => { if (fazy.pierwszaKlatka === undefined) faza("pierwszaKlatka"); setGotowa(true); }, czasNaKlatke: () => (typeof o.czasNaKlatke === "function" ? o.czasNaKlatke() : o.czasNaKlatke),
             stoi: () => !!(oRef.current.ukryta || oRef.current.wstrzymajRender || (oRef.current.tempo ?? 1) === 0), anulowano: () => anul, ...dodatkiPM });
           if (anul) return; } }
       raf = requestAnimationFrame(petla);
@@ -962,8 +964,8 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         migawka: () => ({ wersja: 1, rdzen: od.migawkaStanu(), tkaniny: stanTkanin(siatki) }),
         przywroc: (mg) => { if (mg?.wersja !== 1) throw new Error("migawka sceny: inna wersja"); od.przywrocStan(mg.rdzen); if (mg.tkaniny.length === siatki.length) przywrocTkaniny(siatki, mg.tkaniny); } });
       (el as HTMLDivElement & { __zwolnij?: () => void }).__zwolnij = () => { cancelAnimationFrame(raf); for (const x of timerySpikera) clearTimeout(x); timerySpikera.length = 0; ustawOszczednosc(0); window.removeEventListener("pointerdown", pomin); window.removeEventListener("pointerdown", startDz); try { if (dzwiekStart) stopDzwieku(); } catch { /* */ } ustawDopisekFps(null); otoczenie.zwolnij(); u?.zwolnij(scena); };
-    })().catch((e) => { if (anul) return; console.error("MeczGrany3D", e); try { oRef.current.onBlad?.(); } catch { /* */ } });
-    return () => { anul = true; ustawDyscypline(null); cancelAnimationFrame(raf); const z = (el as HTMLDivElement & { __zwolnij?: () => void }).__zwolnij; if (z) z(); else u?.zwolnij(scena); };
+    })().catch((e) => { if (anul) return; console.error("MeczGrany3D", e); try { oRef.current.onBlad?.(); } catch { /* */ } }).finally(() => sesjaPlanera.koniec());
+    return () => { anul = true; sesjaPlanera.koniec(); ustawDyscypline(null); cancelAnimationFrame(raf); const z = (el as HTMLDivElement & { __zwolnij?: () => void }).__zwolnij; if (z) z(); else u?.zwolnij(scena); };
   }, []);
 
   const akcja = (a: Akcja, sila: number) => {

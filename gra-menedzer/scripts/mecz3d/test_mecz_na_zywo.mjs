@@ -38,8 +38,10 @@ const cdp = await c.newCDPSession(p); if (process.env.DLAW) await cdp.send("Emul
 await p.goto(URL0); await p.waitForTimeout(+(process.env.ODPRAWA_MS || 15000));
 console.log("przed GRAJ: scena zbudowana za kurtyną:", JSON.stringify(await p.evaluate(() => window.__startSceny ?? null)));
 if (process.env.PROFIL) { await cdp.send("Profiler.enable"); await cdp.send("Profiler.start"); }
-const tGraj = await p.evaluate(() => performance.now());
+let tGraj = await p.evaluate(() => performance.now());
 await p.getByText("Zasymuluj przedmecz", { exact: false }).first().click();
+// 2.1.25: po odprawie ekran „▶ Rozpocznij mecz” (przedmecz 3D stoi do startu) — GRAJ to stuknięcie w niego
+{ const stM = p.locator('[data-testid="start-meczu"]'); try { await stM.first().waitFor({ timeout: 4000 }); const tZ = tGraj; tGraj = await p.evaluate(() => performance.now()); for (let i = 0; i < 20 && (await stM.count()); i++) { if (i) { const n = p.getByRole("button", { name: "Następna plansza" }); if (await n.count()) await n.first().click({ force: true }).catch(() => undefined); } await p.mouse.click(220, 478); await p.waitForTimeout(250); if (await stM.count()) { await p.mouse.move(478, 220); await p.mouse.down(); await p.mouse.up(); await p.waitForTimeout(250); } } console.log("start po kliknięciu:", await stM.count()); console.log("ekran startu po", Math.round(tGraj - tZ), "ms od odprawy — GRAJ = Rozpocznij mecz"); } catch { /* stary przebieg: bez ekranu startu */ } }
 // od GRAJ do pierwszej widocznej klatki nowej sceny: kurtyna zdjęta, kontener widoczny, 2 klatki rAF
 const poGraj = await p.evaluate(async (t0) => { const jest = () => !!window.__startSceny?.pierwszaKlatka && !document.querySelector('[data-testid="kurtyna-meczu"]') && [...document.querySelectorAll("canvas")].some((c) => { let e = c; while (e) { if (getComputedStyle(e).opacity === "0") return false; e = e.parentElement; } const r = c.getBoundingClientRect(); return r.width * r.height > 200 * 150; });
   for (;;) { if (jest()) { await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))); return Math.round(performance.now() - t0); } await new Promise((ok) => setTimeout(ok, 20)); } }, tGraj);
@@ -72,7 +74,7 @@ console.log("fazy sceny (programy, materiały):", JSON.stringify(await p.evaluat
 if (process.env.FAZY) { // FAZY=1: rozpiska startu — fazy sceny (bezwzględne ms), długie zadania i zasoby na tej samej osi czasu
   const r = await p.evaluate((tG) => { const f = window.__startSceny ?? {}, t0 = f.t0abs ?? 0;
     const zas = performance.getEntriesByType("resource").map((e) => ({ n: e.name.split("/").pop().split("?")[0].slice(0, 60), s: Math.round(e.startTime), k: Math.round(e.responseEnd), sz: Math.round((e.encodedBodySize || e.transferSize || 0) / 1024) }));
-    return { tGraj: Math.round(tG), t0, fazy: f, dlugie: window.__dlugie, zasoby: zas }; }, tGraj);
+    return { tGraj: Math.round(tG), t0, fazy: f, dlugie: window.__dlugie, zasoby: zas, czekaniePlanera: window.__czekaniePlanera ?? [], planer: window.__dzPlaner ?? null }; }, tGraj);
   fs.writeFileSync((process.env.TMPDIR || "/tmp") + "/fazy_" + (process.env.DLAW || "0") + "_" + Date.now() + ".json", JSON.stringify(r));
   console.log("FAZY zapisane, montaż sceny", r.t0, "GRAJ", r.tGraj); }
 await b.close(); srv.close(); process.exit(0);
