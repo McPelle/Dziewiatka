@@ -30,7 +30,9 @@ function portretFP(s: StanGry, nazwa: string, z: ZawodnikPlanszy, r: number): Re
   const zw = s.zawodnicy[z.id];
   if (zw && (zw.wiek ?? 0) >= 18) return <TwarzZawodnika s={s} z={zw} rozmiar={r} />;
   const b = barwyKlubu(nazwa);
-  return <Twarz seed={`${nazwa}|${z.id}|${z.nazwisko}`} rozmiar={r} jersey={b[0]} dodatek={b[1]} dna={dnaOsoby("zawodnik", z.id)} rola={zw ? "junior" : z.br ? "bramkarz" : "zawodnik"} wiek={zw?.wiek} bezRamki />;
+  // zasada projektu: junior < 18 (osoba świata gry — także z prawdziwych kadr) BEZ twarzy — krążek w barwach drużyny
+  if (zw) return <View style={{ width: r, height: r, borderRadius: r / 2, backgroundColor: b[0], borderWidth: Math.max(1, r * 0.06), borderColor: b[1] }} />;
+  return <Twarz seed={`${nazwa}|${z.id}|${z.nazwisko}`} rozmiar={r} jersey={b[0]} dodatek={b[1]} dna={dnaOsoby("zawodnik", z.id)} rola={z.br ? "bramkarz" : "zawodnik"} bezRamki />;
 }
 
 export function OprawaZdarzenFP({ s, o, prof, tr, powt, gotowa, herb }: { s: StanGry; o: OprawaRozgrywek; prof: ProfilOprawyTV; tr: TransmisjaFP; powt: boolean; /** scena gotowa (pierwsza klatka) — plansze przedmeczowe */ gotowa: boolean; herb: (nazwa: string, rozmiar: number) => ReactNode }) {
