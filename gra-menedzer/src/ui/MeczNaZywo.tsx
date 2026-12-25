@@ -34,6 +34,7 @@ import type { Kamera, MeczZewn3D, PowtorkaAkcji, Ustawienia3D } from "./three/Me
 import { Mecz3D, MeczGrany3D, Szatnia3D } from "./leniwe/trojwymiar";
 import { MostOprawy3D } from "./transmisja/most3d";
 import { PowlokaPozioma } from "./mecz3d/PowlokaPozioma";
+import { przedmeczNadaPowitanie } from "./mecz3d/przedmecz/flaga";
 import { poraMeczu } from "./mecz3d/poraMeczu"; // silnik 3D ładowany przy pierwszym meczu
 import { CeremoniaPucharu3D } from "./leniwe/ceremonia";
 import { grajMotywPrzedmeczu, maMotywPrzedmeczu } from "./hymnPrzedmeczu"; // motyw przy wyjściu drużyn (wspólny z mecz3d/przedmecz) // wręczenie trofeum po finale (3D, osobny kawałek)
@@ -458,7 +459,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
             {!przed && !startTxt && opr ? <View pointerEvents="box-none" style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, zIndex: 41 }}><WarstwaPlanszTV s={s} m={m} o={opr} powt={powt} wersja={wersja} gol={golNapis} /></View> : null}
             {/* sesja 7 (807952951): belka rozgrywek zamiast tabelki HUD, napisy SPALONY / RZUT KARNY, belka strzału ze zdarzeń 3D; wynik jak w scenie (odsłonięty po golu) */}
             {!przed && !startTxt && opr ? <View pointerEvents="none" style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, zIndex: 42 }}><MostOprawy3D s={s} m={m} o={opr} wynik={odslon ? [odslon.gd, odslon.gg] : [m.gd, m.gg]} powt={powt}
-              spiker={{ wlaczony: !zewn && !ust.pusto, widzowie: ust.pusto ? 0 : ust.widzowie, tempo: () => tempoSpikera.current, duzySektorGosci: kd.pojemnosc >= 3000 }} /></View> : null}
+              spiker={{ wlaczony: !zewn && !ust.pusto, widzowie: ust.pusto ? 0 : ust.widzowie, tempo: () => tempoSpikera.current, duzySektorGosci: kd.pojemnosc >= 3000, bezPowitania: przedmeczNadaPowitanie(m) /* powitanie mówi wyjście drużyn w scenie 3D */ }} /></View> : null}
             {startTxt && !przed ? <Pressable testID="start-meczu" onPress={() => graj(1)} style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, zIndex: 60, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(0,0,0,0.35)" }}><Text style={{ color: "#fff", fontWeight: "900", fontSize: 20 }}>▶ Rozpocznij mecz</Text><Text style={[st.maly, { color: "#ddd" }]}>{m.zasady.opis}</Text></Pressable> : null}
             {przed || powtAkcji ? null : <Pressable testID="panel-meczu" onPress={() => { setPredkosc(0); setPanelMeczu(true); }} accessibilityRole="button" accessibilityLabel="Menu pauzy" style={{ position: "absolute", zIndex: 60, left: 10, top: 8, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, backgroundColor: "rgba(8,14,22,0.55)", borderWidth: 1, borderColor: "rgba(255,255,255,0.25)" }}>
               <Text style={{ color: "#fff", fontWeight: "800", fontSize: 12 }}>☰ Mecz</Text>

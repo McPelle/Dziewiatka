@@ -6104,6 +6104,21 @@ async function sekcja100HalaSesja3() {
         && (!Pg || Pg.strzelcy.some((x: string) => x.startsWith(`${z.imie} ${z.nazwisko}`))) && !!Pi && Pi.skladyBiezace === true && !inne.m.sklady
         && JSON.stringify(L.wyniki) === JSON.stringify(L2.wyniki) && /Skład orientacyjny/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx"));
       ok(okZ, `P122 / P140 — skład z dnia meczu: ${zSklad.length} meczów z zapisanym składem = rozegrane przez osobę gry ${u.mecze} (drużyna ${moje.length}; opuszczone bez składu) (osoba w składzie ${wJednym}); gole osoby w meczach ${goleMeczow} = w udziale ${u.gole}; strzelcy ${Pg ? Pg.strzelcy.join(", ") : "—"}; mecz bez osoby gry — skład orientacyjny ${Pi?.skladyBiezace}; ciągła gra = gra z zapisem`); }
+    // 2.1.26 (zgłoszenie S5 i koordynatora 25.12): przez całe ujęcie „tunel” kamera przedmeczu jest WEWNĄTRZ bryły korytarza (piłka 11
+    // i futsal) — bez kadrów zza drzwi szatni (czarny prostokąt); start kolumn i czas sekwencji bez zmian (glab z korytarz.dl planu)
+    { const PL = await import("../../src/ui/mecz3d/przedmecz/plan"), IX = await import("../../src/ui/mecz3d/przedmecz/index");
+      const wyniki: string[] = []; let okT = true;
+      for (const [d, boisko] of [["11", { dl: 105, sz: 68 }], ["futsal", { dl: 40, sz: 20 }]] as const) {
+        const ids = (sd: number) => Array.from({ length: d === "11" ? 11 : 5 }, (_, i) => `z${sd}_${i}`);
+        const p = IX.planKontekstu({ dyscyplina: d as never, boisko, druzyny: [ids(0), ids(1)], kapitanowie: ["z0_3", "z1_2"], zawodnik: () => undefined, sedziowie: d === "11" ? ["S", "A1", "A2", "T"] : ["S", "A1", "T"], eskorta: d === "11" ? ["#fff", "#000"] : false, losowanie: null } as never);
+        const sr = IX.srodekCzola(p), B = PL.brylaTunelu(p, sr), L = B.dl, k = p.ob.korytarz!, uj = p.ujecia.find((u: any) => u.rodzaj === "tunel")!;
+        const [wx, wz] = p.ob.wylot, [kx, kz] = p.ob.kierunek; let mx = 0, poza = 0;
+        for (let t = uj.od; t <= uj.do; t += 0.02) { const c = PL.kameraPrzedmeczu(p, t, sr).poz; const gl = -((c[0] - wx) * kx + (c[2] - wz) * kz), bok = Math.abs((c[0] - wx) * kz - (c[2] - wz) * kx);
+          mx = Math.max(mx, gl); if (gl > L - 0.5 || bok > B.szer / 2 - 0.6 || c[1] > k.wys) poza++; }
+        okT &&= poza === 0 && L >= mx + 1 && k.dl === (d === "11" ? 14 : 6);
+        wyniki.push(`${d}: kamera do ${mx.toFixed(1)} m w głąb, bryła ${L} × ${B.szer} m (korytarz planu ${k.dl} × ${k.szer} m), klatek poza bryłą ${poza}`);
+      }
+      ok(okT && /brylaTunelu\(p, srodek\)/.test(czytaj("src/ui/mecz3d/przedmecz/index.ts")), `przedmecz — kamera w ujęciu „tunel” wewnątrz korytarza: ${wyniki.join("; ")}`); }
     // 2.1.20: komplety hali i plaży jako dane i ekonomia (FE art. 32.5, 32.1 b, 10.8; umowa sprzętowa wspólnym kodem sponsorów 11 × 11)
     { const KP = await import("../../src/engine/futsalPlaza/komplety"), SZ = await import("../../src/engine/generatorSponsorow/szczebel"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
       const E = FP.ligaFP(s, "fEkstra", 2026, undefined), Z = FP.ligaFP(s, "fZPN", 2026, "mazowieckie"), B = FP.ligaFP(s, "pEkstra", 2027, undefined);
