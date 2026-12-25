@@ -18,16 +18,47 @@ export interface ObiektPrzedmeczu {
   /** linia szeregu: z (x = 0 to środek) i rozstaw zawodników w szeregu [m] */ zSzeregu: number; rozstaw: number;
   /** prędkość marszu [m/s] i odstęp między kolejnymi w kolumnie [m] */ v: number; odstep: number;
   /** podpis wyjścia w obiekcie (dla belki i testów) */ nazwaWyjscia: "tunel" | "drzwi" | "wejście";
+  /** 2.1.27 (plaża): ranga wyjścia, brama wejściowa (ranga „brama”, bez korytarza) i długość maty / podestu od wylotu do linii bocznej [m] */
+  ranga?: RangaPrzedmeczu; brama?: { szer: number; wys: number } | null; mata?: number;
+}
+
+/** 2.1.27 (prośba gracza G44 — na plaży też wyjście z tunelu): ranga wyjścia na arenie plażowej z danych rozgrywek meczu.
+ *  „pelny” — kadra (reprezentacja) i finały (mecz finałowy, finał Pucharu, Superpuchar, turniej finałowy MP): pełny tunel z płótnem;
+ *  „krotszy” — Ekstraklasa i I liga plażowa (poziom 1–2; Puchar Polski poza finałem): krótszy tunel; „brama” — niższe szczeble i turnieje
+ *  amatorskie (poziom ≥ 3): prosta brama wejściowa. FIFA Beach Soccer Laws of the Game 2024/25 nie opisują wyjścia drużyn ani tunelu
+ *  (Przepis 1 — tylko pole gry, strefa zmian i reklamy ≥ 1 m od linii): podział na rangi i wymiary — MODEL. */
+export type RangaPrzedmeczu = "pelny" | "krotszy" | "brama";
+const FINALY = ["final", "pucharFinal", "superpuchar", "turniejMP"];
+export function rangaPrzedmeczuPlazy(r?: { poziom?: number; faza?: string; kadra?: boolean } | null): RangaPrzedmeczu {
+  if (!r) return "krotszy";
+  if (r.kadra || (r.faza && FINALY.includes(r.faza))) return "pelny";
+  return (r.poziom ?? 1) <= 2 ? "krotszy" : "brama";
+}
+/** Wymiary wyjścia wg rangi (MODEL — lekkie konstrukcje aren tymczasowych: stelaż z rur i płótno; brak wzoru w źródłach). */
+export const WYJSCIE_PLAZY: Record<RangaPrzedmeczu, { korytarz: { szer: number; wys: number; dl: number } | null; brama: { szer: number; wys: number } | null }> = {
+  pelny: { korytarz: { szer: 2.6, wys: 2.7, dl: 9 }, brama: null },
+  krotszy: { korytarz: { szer: 2.4, wys: 2.5, dl: 5 }, brama: null },
+  brama: { korytarz: null, brama: { szer: 2.8, wys: 2.6 } },
+};
+/** Wylot na plaży: narożna przerwa między trybuną po stronie kamery TV (S: front sz/2 + 6, długość dl + 4 — arena3d.ARENA.odLinii)
+ *  a trybuną za linią końcową (E: front dl/2 + 5, długość sz + 6); kierunek ukośny ku narożnikowi pola, tak by mata (podest) z wylotu
+ *  sięgała linii bocznej przy chorągiewce, a kolumny mijały koniec siatki za bramką (x = dl/2 + 3,2, z ≤ sz/2 + 2) i ławki (|x| ≤ 9,2). Wylot (dl/2 + 3; sz/2 + 4).
+ *  MODEL; test sekcji 100 sprawdza obrys prawdziwej areny (Box3 trybun, ławek, siatek) — tunel nie wchodzi w żadną z brył. */
+export function wylotPlazy(boisko: { dl: number; sz: number }): { wylot: Punkt; kierunek: Punkt } {
+  const k = Math.hypot(0.7, 0.714); return { wylot: [boisko.dl / 2 + 3, boisko.sz / 2 + 4], kierunek: [-0.7 / k, -0.714 / k] };
 }
 
 /** Obiekt przedmeczu wg dyscypliny — stadion: tunel pod trybuną główną (strona kamery TV, +z) między ławkami; hala: drzwi
- *  w narożniku przy trybunie głównej (krótki korytarz); plaża: wejście z piasku za linią boczną (bez korytarza). MODEL. */
-export function obiektPrzedmeczu(d: Dyscyplina3D, boisko: { dl: number; sz: number }): ObiektPrzedmeczu {
+ *  w narożniku przy trybunie głównej (krótki korytarz); plaża (2.1.27): tunel z płótna w narożnej przerwie między trybunami
+ *  tymczasowymi, długość wg rangi rozgrywek, najniższe szczeble — brama wejściowa (bez korytarza). MODEL. */
+export function obiektPrzedmeczu(d: Dyscyplina3D, boisko: { dl: number; sz: number }, /** 2.1.27: plaża — ranga wyjścia (rangaPrzedmeczuPlazy); bez — „krotszy” */ ranga?: RangaPrzedmeczu): ObiektPrzedmeczu {
   const { dl, sz } = boisko;
   if (d === "futsal") return { dyscyplina: d, boisko, wylot: [-(dl / 4), sz / 2 + 3.2], kierunek: [0, -1], korytarz: { szer: 2.4, wys: 2.6, dl: 6 },
     zSzeregu: sz / 2 - 4, rozstaw: 0.95, v: 1.9, odstep: 1.15, nazwaWyjscia: "drzwi" };
-  if (d === "plaza") return { dyscyplina: d, boisko, wylot: [0, sz / 2 + 5], kierunek: [0, -1], korytarz: null,
-    zSzeregu: sz / 2 - 5, rozstaw: 0.95, v: 1.7, odstep: 1.2, nazwaWyjscia: "wejście" };
+  if (d === "plaza") { // 2.1.27 (G44): tunel plażowy wg rangi rozgrywek w narożnej przerwie między trybunami tymczasowymi (wylotPlazy)
+    const r = ranga ?? "krotszy", W = WYJSCIE_PLAZY[r], { wylot, kierunek } = wylotPlazy(boisko);
+    return { dyscyplina: d, boisko, wylot, kierunek, korytarz: W.korytarz, ranga: r, brama: W.brama, mata: Math.round(((wylot[1] - sz / 2) / -kierunek[1] + 0.6) * 100) / 100,
+      zSzeregu: sz / 2 - 5, rozstaw: 0.95, /* 2.1.27: dłuższa droga z narożnika (MODEL) */ v: 1.9, odstep: 1.1, nazwaWyjscia: r === "brama" ? "wejście" : "tunel" }; }
   return { dyscyplina: d, boisko, wylot: [0, sz / 2 + 4.6], kierunek: [0, -1], korytarz: { szer: 3.4, wys: 3.1, dl: 14 },
     zSzeregu: sz / 2 - 13, rozstaw: 0.95, v: 2.1, odstep: 1.2, nazwaWyjscia: "tunel" };
 }
@@ -39,6 +70,15 @@ export interface Uczestnik {
   /** miejsce w kolejności wyjścia (0 = pierwszy z tunelu) */ nr: number;
   /** opóźnienie startu [s] i droga (łamana) z tunelu na miejsce w szeregu */ start: number; droga: Punkt[];
   /** dziecko: indeks instancji eskorty i zawodnik, którego prowadzi */ esk?: number; prowadzi?: string;
+  /** 2.1.27: rezerwowy (plaża — wychodzi z drużyną i staje w szeregu; ciało buduje scena tylko na przedmecz) */ rezerwowy?: true;
+}
+
+/** 2.1.27 (G44, plaża): kolejność kolumny — kapitan na czele i reszta wg realizm3d/wyjscieDruzyn.kolejnoscWyjscia (podane `ids`), za piątką
+ *  rezerwowi; bramkarz zamyka kolumnę (na końcu), a gdy sam jest kapitanem — prowadzi ją (z przodu). MODEL (Laws 2024/25 nie opisują). */
+export function kolumnaPlazy(ids: readonly string[], rezerwowi: readonly string[], kapitan: string | null, bramkarz: string | null): string[] {
+  const reszta = [...ids, ...rezerwowi.filter((x) => !ids.includes(x))];
+  if (!bramkarz || !reszta.includes(bramkarz) || bramkarz === kapitan) return reszta;
+  return [...reszta.filter((x) => x !== bramkarz), bramkarz];
 }
 
 /** Ujęcie kamery sekwencji (czasy względem początku przedmeczu). */
@@ -60,7 +100,11 @@ const dlugosc = (d: Punkt[]) => { let s = 0; for (let i = 1; i < d.length; i++) 
  * kolejnosc — kolejność kolumny jednej drużyny (wspólna ze starą sceną: realizm3d/wyjscieDruzyn.kolejnoscWyjscia), eskorta — czy wychodzą dzieci. Kolumny: gospodarze po lewej (−x z perspektywy kamery głównej), goście po prawej.
  */
 export function planPrzedmeczu(ob: ObiektPrzedmeczu, druzyny: [readonly string[], readonly string[]], kapitanowie: [string | null, string | null],
-  kolejnosc: (ids: readonly string[], kapitan: string | null) => string[], sedziowie: readonly string[], eskorta: boolean, losowanie = false): PlanPrzedmeczu {
+  kolejnosc: (ids: readonly string[], kapitan: string | null) => string[], sedziowie: readonly string[], eskorta: boolean, losowanie = false,
+  /** 2.1.27 (plaża, G44): rezerwowi [gospodarze, goście] — wychodzą za piątką i stają w drugim rzędzie szeregu (Beach Soccer LotG 2024/25, Przepis 3:
+   *  5 na boisku, w protokole do 12 — skład z protokołu meczu); bramkarze na boisku — miejsce w kolumnie (kolumnaPlazy). Stroje boso — Przepis 4
+   *  (profil dyscypliny: modelPostaci.boso), rezerwowi w tym samym komplecie co piątka */
+  opcje: { rezerwowi?: [readonly string[], readonly string[]]; bramkarze?: [string | null, string | null] } = {}): PlanPrzedmeczu {
   const [wx, wz] = ob.wylot, [kx, kz] = ob.kierunek, bx = -kz, bz = kx; // bok kolumny (prostopadle do kierunku)
   const glab = ob.korytarz ? ob.korytarz.dl - 2 : 6; // start w głębi tunelu (plaża: za wejściem)
   const naPlycie: Punkt = [wx + kx * 5, wz + kz * 5], zS = ob.zSzeregu;
@@ -80,15 +124,19 @@ export function planPrzedmeczu(ob: ObiektPrzedmeczu, druzyny: [readonly string[]
   const xSedz = sedz.length ? Math.ceil((sedz.length - 1) / 2) * 0.9 + 1.1 : 0.6;
   let xMin = 0, xMax = 0, esk = 0;
   for (const sd of [0, 1] as const) {
-    const ids = kolejnosc(druzyny[sd], kapitanowie[sd]), str = sd === 0 ? -1 : 1;
+    const ids0 = kolejnosc(druzyny[sd], kapitanowie[sd]), str = sd === 0 ? -1 : 1;
+    const rez = (opcje.rezerwowi?.[sd] ?? []).filter((id) => !ids0.includes(id));
+    const ids = ob.dyscyplina === "plaza" ? kolumnaPlazy(ids0, rez, kapitanowie[sd], opcje.bramkarze?.[sd] ?? null) : [...ids0, ...rez];
+    let iP = 0, iR = 0; // miejsce w szeregu: piątka (i bramkarz) w pierwszym rzędzie, rezerwowi (2.1.27, plaża) w drugim — 1,15 m za nim
     ids.forEach((id, i) => {
-      const xs = str * (xSedz + i * ob.rozstaw); // kapitan najbliżej sędziów
+      const r = rez.includes(id), xs = r ? str * (xSedz + (iR++ + 0.5) * ob.rozstaw) : str * (xSedz + iP++ * ob.rozstaw); // kapitan najbliżej sędziów
       const cx = str * kolX;
       const gl = glab + zaS + i * ob.odstep, st: Punkt = [wx - kx * gl + bx * cx, wz - kz * gl + bz * cx];
-      const droga: Punkt[] = [st, [wx + bx * cx, wz + bz * cx], [naPlycie[0] + bx * cx, naPlycie[1] + bz * cx], [xs, zS + 1.6], [xs, zS]];
+      const droga: Punkt[] = r ? [st, [wx + bx * cx, wz + bz * cx], [naPlycie[0] + bx * cx, naPlycie[1] + bz * cx], [xs, zS - 2.6], [xs, zS - 1.15]] // drugi rząd: podchodzą od strony boiska, za plecami piątki
+        : [st, [wx + bx * cx, wz + bz * cx], [naPlycie[0] + bx * cx, naPlycie[1] + bz * cx], [xs, zS + 1.6], [xs, zS]];
       const start = 0;
-      uczestnicy.push({ id, rola: i === 0 && id === kapitanowie[sd] ? "kapitan" : "zawodnik", kol: sd, nr: nr++, start, droga });
-      xMin = Math.min(xMin, xs); xMax = Math.max(xMax, xs);
+      uczestnicy.push({ id, rola: i === 0 && id === kapitanowie[sd] ? "kapitan" : "zawodnik", kol: sd, nr: nr++, start, droga, ...(rez.includes(id) ? { rezerwowy: true } : {}) });
+      if (!r) { xMin = Math.min(xMin, xs); xMax = Math.max(xMax, xs); }
       // dziecko z eskorty: po zewnętrznej stronie zawodnika, za rękę; w szeregu staje przed nim (twarzą do kamery)
       if (eskorta) uczestnicy.push({ id: `esk:${id}`, rola: "dziecko", kol: sd, nr: nr++, start, droga: droga.map(([x, z], j) => [j < droga.length - 1 ? x + str * 0.48 : x, j < droga.length - 1 ? z : z + 0.78] as Punkt), esk: esk++, prowadzi: id });
     });
@@ -155,7 +203,7 @@ export function kameraPrzedmeczu(p: PlanPrzedmeczu, t: number, srodekKolumny: (t
   }
   if (uj.rodzaj === "wyjscie") { // na płycie, nisko z boku wylotu: kolumny wychodzą na kamerę (belka z herbami)
     const [cx, cz] = srodekKolumny(t), bok = ob.dyscyplina === "11" ? 5.5 : 4;
-    const px = wx + kx * 11 + bok, pz = wz + kz * 11;
+    const px = wx + kx * 11 - kz * bok, pz = wz + kz * 11 + kx * bok; // bok prostopadle do wyjścia (stadion i hala: kierunek −z → +x jak dotąd)
     return { poz: [px, 1.55, pz], cel: [cx * 0.6 + wx * 0.4, 1.45, cz], fov: 40 - 6 * g, uj: uj.rodzaj };
   }
   if (uj.rodzaj === "przejscie") { // szeroko z góry od strony kamery głównej: drużyny idą na miejsca w szeregu

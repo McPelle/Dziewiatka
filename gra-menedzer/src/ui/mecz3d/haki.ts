@@ -16,6 +16,8 @@ import type { Postac, stworzPostac } from "../three/zawodnik3d";
 
 export interface KontekstPostaci { id: string; sd: 0 | 1; bramkarz: boolean; zawodnik?: Zawodnik; s: StanGry; m: MeczLive; lekka: boolean; hala: boolean;
   /** pogoda meczu (jak w scenie), data i godzina meczu, pora (noc / wieczór z poraMeczu) */ pogoda?: string; data?: Date; godz?: string; noc: boolean; wieczor: boolean;
+  /** 2.1.27 (G58, sesja 3): temperatura dnia meczu [°C] z silnika dyscypliny (plaża: futsalPlaza/nawierzchnia.temperaturaPlazy z terminu) —
+   *  ubiór z niej zamiast planu pogody klubu; brak (11 × 11, hala) — jak dotąd */ temp?: number;
   /** komplet drużyny w tym meczu (dobór strojów MeczNaZywo albo barwy klubu) — pole albo bramkarz wg `bramkarz` */
   kit: { baza: string; dodatek: string; wzor?: string; spodenki: string; getry: string } }
 export type HakPostaci = (p: Postac, k: KontekstPostaci) => void;
@@ -66,7 +68,7 @@ export function opcjeZHakow(k: KontekstPostaci): OpcjePostaci {
  *  dostaje ubiór z generatora (engine/generatorUbioru/sedzia → ubior3d.opcjeSedziego3d / warstwySedziego), jak stara scena Mecz3D.
  *  Scena: `opcjeSedziegoZHakow(k)` scala po stroju kolegium (strojS), przed nr/seed; `wywolajHakiSedziego(p, k)` po stworzPostac. */
 export interface KontekstSedziego { id: string; /** DNA osoby (obsada), brak — z id */ dna?: number; s: StanGry; m: MeczLive; lekka: boolean;
-  pogoda?: string; data?: Date; godz?: string; /** strój kolegium rozgrywek w tej scenie (parametrySedziego3d) */ strojS: Record<string, unknown> }
+  pogoda?: string; data?: Date; godz?: string; /** 2.1.27 (G58): temperatura dnia meczu z silnika dyscypliny (jak KontekstPostaci.temp) */ temp?: number; /** strój kolegium rozgrywek w tej scenie (parametrySedziego3d) */ strojS: Record<string, unknown> }
 export type HakOpcjiSedziego = (k: KontekstSedziego) => OpcjePostaci | undefined;
 export type HakSedziego = (p: Postac, k: KontekstSedziego) => void;
 const hakiOpcjiSedziego = new Set<HakOpcjiSedziego>(), hakiSedziego = new Set<HakSedziego>();

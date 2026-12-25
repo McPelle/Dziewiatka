@@ -269,6 +269,8 @@ import { skanujTwarz, modelPunktow, punktyModelu, MORFY_SKANU } from "../../src/
 import { opcjeSkanu } from "../../src/ui/skaner/adapter";
 import { skanerDostepny } from "../../src/ui/skaner/dostepnosc";
 import { wartosciBazowe } from "../../src/ui/zawodnik/wygladSchemat";
+import { dataGry, poOstatnimMeczuJesieni } from "../../src/engine/extranet";
+import { polowaLigi } from "../../src/engine/kalendarz";
 
 const GRA = path.resolve(__dirname, "../..");
 const argv = process.argv.slice(2);
@@ -925,6 +927,16 @@ console.log("20. Kalendarz 1:1 menedżer/zawodnik — te same komponenty, te sam
   zs = cisza(() => stworzKariereZawodnika(zs, { imie: "Karol", nazwisko: "Kalendarzowy", dataUr: `03.03.${zs.sezon - 20}`, pozS: "NAP", noga: "prawa", wzrost: 181, start: "amator", klubId: kl.klubId }));
   // ten sam świat bez kariery zawodnika = widok menedżera tego klubu (kalendarz czyta tylko świat i klub)
   const ms = JSON.parse(JSON.stringify(zs)) as typeof zs; delete ms.karieraZawodnika;
+  // 2.1.26: data nigdy się nie cofa — „koniec jesieni” (extranet.poOstatnimMeczuJesieni) to ta sama kolejka co przerwa zimowa
+  // (kalendarz.polowaLigi), na KAŻDYM szczeblu, w tym i w przyszłym sezonie (1. Liga: 18 z 34; dotąd 17 = tydzień grudnia dwa razy)
+  { const moj = ms.mojKlub, sez = ms.sezon, okr = ms.okres, kol = ms.kolejka, dz = ms.dzien, zim = ms.zimaSezon, zle: string[] = []; let szczebli = 0, par = 0;
+    ms.okres = undefined;
+    for (const ds of [0, 1]) for (const lg of ms.ligi) { const id = lg.kluby.find((x) => ms.kluby[x]?.poziom === lg.poziom); const n = lg.terminarz.length; if (!id || n < 4) continue;
+      ms.mojKlub = id; ms.sezon = sez + ds; ms.zimaSezon = undefined; szczebli++; const pol = polowaLigi(ms, undefined, n); let pop = 0;
+      for (let k = 0; k < n; k++) { ms.kolejka = k; par++; if (poOstatnimMeczuJesieni(ms, n) !== (k === pol && k > 0)) zle.push(`${lg.nazwa} ${ms.sezon}: koniec jesieni w ${k}, przerwa po ${pol}`);
+        if (k === pol) ms.zimaSezon = ms.sezon; ms.dzien = 0; const t = dataGry(ms).getTime(); if (t < pop) zle.push(`${lg.nazwa} ${ms.sezon}: kolejka ${k + 1} przed dniem kolejki ${k}`); ms.dzien = 5; pop = dataGry(ms).getTime(); } }
+    ms.mojKlub = moj; ms.sezon = sez; ms.okres = okr; ms.kolejka = kol; ms.dzien = dz; ms.zimaSezon = zim;
+    ok(szczebli >= 10 && !zle.length, `data nie cofa się między kolejkami na żadnym szczeblu (${szczebli} lig × sezonów, ${par} kolejek): ${zle.length ? zle.slice(0, 4).join("; ") : "bez błędu"}`); }
   const KOL = { zielony: "z", czerwony: "c", akcent: "a", szary: "s" };
   const dzis = kartaDnia(zs)?.data ?? new Date(zs.sezon, 6, 1);
   const wpisy = (s: typeof ms) => JSON.stringify([...zdarzeniaKalendarza(s, dzis, KOL).entries()].sort(([a], [b]) => a.localeCompare(b)).map(([k, w]) => [k, w.map((x) => [x.ikona, x.tekst])]));
@@ -3250,7 +3262,10 @@ async function sekcja2122Spikerzy() {
     }
     ok(zle.length === 0 && Object.keys(J).length >= 20, `zestawy zdań spikera: ${Object.keys(J).length} języków (${Object.keys(J).join(", ")}), komplet ${KLUCZE.length} formuł, bez polskich liter w obcych, właściwe pismo, liczby z silnika, liczba mnoga minut${zle.length ? ` — BŁĘDY: ${zle.join("; ")}` : ""}`);
     const wyniki: string[] = [];
-    for (const [tryb, sw0] of [["menedżer", swiatMenedzera()], ["zawodnik", swiatZawodnika()]] as const) {
+    // Poprawka S6 (izolacja testu): świeże światy z ziarnem 4242 — wspólny swiatMenedzera() zmieniają wcześniejsze sekcje (74 gra na nim
+    // 480 meczów: forma, mecze, urazy), więc porównanie 1:1 zależało od kolejności sekcji (tak jak sekcje przy „czas wczytania” i 2.1.18)
+    ustawZiarno(4242); const swiatM78 = nowaGra("Trener Parytetu", SCIEZKI.find((x) => x.id === SCIEZKA)!); ustawZiarno(4242); const swiatZ78 = swiatDlaKreatora(SCIEZKA);
+    for (const [tryb, sw0] of [["menedżer", swiatM78], ["zawodnik", swiatZ78]] as const) {
       const st = JSON.parse(JSON.stringify(sw0)) as any; if (tryb === "zawodnik") { st.ludzieSwiata = JSON.parse(JSON.stringify((swiatMenedzera() as any).ludzieSwiata)); st.spikerzy = JSON.parse(JSON.stringify((swiatMenedzera() as any).spikerzy)); }
       const l = st.ligi[0]; st.mojKlub = l.kluby[l.kluby.length - 1];
       const polskie = Object.keys(st.kluby).map((id) => SP.spikerMeczu(st, { dom: { klubId: id }, gosc: { klubId: l.kluby[0] }, poziom: st.kluby[id].poziom } as any));
@@ -5794,11 +5809,11 @@ async function sekcja100HalaSesja3() {
           const okSz = zaw.every((u) => { const q = kon(u); return q.naMiejscu && Math.abs(q.z - p.ob.zSzeregu) < 1e-6 && q.ry === 0 && Math.sign(q.x) === (u.kol ? 1 : -1) && Math.abs(q.x) > Math.max(...xS); })
             && ([0, 1] as const).every((sd) => { const t = zaw.filter((u) => u.kol === sd).map((u) => Math.abs(kon(u).x)); return t.every((x, i) => i === 0 || x > t[i - 1]); })
             && dzieci.every((u) => kon(u).z > p.ob.zSzeregu);
-          const rodz = p.ujecia.map((u) => u.rodzaj).join(","), okUj = rodz === (d === "plaza" ? "wyjscie,przejscie,szpaler,sklad" : "tunel,wyjscie,przejscie,szpaler,sklad")
-            && p.ujecia.every((u, i) => i === 0 || u.od === p.ujecia[i - 1].do) && p.belka[0] >= p.ujecia[d === "plaza" ? 0 : 1].od && p.T === p.ujecia.at(-1)!.do
+          const rodz = p.ujecia.map((u) => u.rodzaj).join(","), okUj = rodz === "tunel,wyjscie,przejscie,szpaler,sklad" // 2.1.27 (G44): plaża też z tunelu (bez rangi — „krotszy”)
+            && p.ujecia.every((u, i) => i === 0 || u.od === p.ujecia[i - 1].do) && p.belka[0] >= p.ujecia[1].od && p.T === p.ujecia.at(-1)!.do
             && Math.max(...kol.map((u) => u.start + u.droga.slice(1).reduce((s, q, i) => s + Math.hypot(q[0] - u.droga[i][0], q[1] - u.droga[i][1]), 0) / v)) <= p.ujecia.find((u) => u.rodzaj === "szpaler")!.od;
           const sp = p.ujecia.find((u) => u.rodzaj === "szpaler")!, xs = Array.from({ length: 11 }, (_, i) => PL.kameraPrzedmeczu(p, sp.od + ((sp.do - sp.od) * i) / 10.001, () => [0, 0]).poz[0]);
-          const okKam = xs.every((x, i) => i === 0 || x > xs[i - 1]) && xs[0] < p.szereg.xMin && xs[10] > p.szereg.xMax - 1.5 && PL.kameraPrzedmeczu(p, 0.1, () => p.ob.wylot).uj === (d === "plaza" ? "wyjscie" : "tunel");
+          const okKam = xs.every((x, i) => i === 0 || x > xs[i - 1]) && xs[0] < p.szereg.xMin && xs[10] > p.szereg.xMax - 1.5 && PL.kameraPrzedmeczu(p, 0.1, () => p.ob.wylot).uj === "tunel";
           if (!(okKol && okEsk && okSz && okUj && okKam)) bledyP.push(`${d}: ${[okKol, okEsk, okSz, okUj, okKam].map((x, i) => (x ? "" : `#${i + 1}`)).join("")} ujęcia=${rodz}`);
           if (PI.planKontekstu({ dyscyplina: d, boisko: bo, druzyny: [A, B], kapitanowie: kap, zawodnik: () => undefined, sedziowie: sedz, eskorta: esk }) && JSON.stringify(PI.planKontekstu({ dyscyplina: d, boisko: bo, druzyny: [A, B], kapitanowie: kap, zawodnik: () => undefined, sedziowie: sedz, eskorta: esk })) !== plany[d]) bledyP.push(`${d}: plan niedeterministyczny`);
         }
@@ -5812,7 +5827,7 @@ async function sekcja100HalaSesja3() {
       const kopie = ["src/ui/futsalPlaza/Mecz3DFP.tsx", "src/ui/futsalPlaza/scenaMeczuFP.ts", "src/ui/futsalPlaza/OprawaZdarzenFP.tsx"].filter((f) => /przedmecz\/|planPrzedmeczu|szpaler/i.test(czytaj(f)));
       const okZr = !/\brnd\(|Math\.random|engine\/los|silnikSymulacja|\.minuta\(|\.krok\(/.test(zrodla) && g3.split('import("./przedmecz")').length === 2 && studio > 0 && hak > studio && petla > hak && petla - hak < 3000
         && /dyscyplina: dz, boisko: dys \? dys\.boisko/.test(g3) && kopie.length === 0 && PI.czyPrzedmecz({ min: 0, koniec: false, narzedzia: false }) && !PI.czyPrzedmecz({ min: 0, koniec: false, narzedzia: true }) && !PI.czyPrzedmecz({ min: 30, koniec: false, narzedzia: false });
-      ok(bledyP.length === 0 && losowan === 0 && okZr && okWsp, `przedmecz nowej sceny 3D (tunel i szpaler): kolejność wyjścia — sędziowie (główny w środku), kapitanowie na czele kolumn (kolumna, rytuały przy linii i eskorta wspólnym kodem ze starą sceną: realizm3d/wyjscieDruzyn, eskorta3d — bez kopii), dzieci z eskortą przy zawodnikach (11 × 11; hala i plaża bez), szereg twarzą do kamery głównej (sędziowie w środku, gospodarze po lewej), przejazd kamery wzdłuż szeregu, ujęcia tunel → wyjście → przejście → szpaler → składy (plaża bez tunelu); jeden moduł dla 11 × 11, hali i plaży, jeden hak w MeczGrany3D przed pętlą meczu, bez rnd() i Math.random (losowań: ${losowan}), plan deterministyczny${bledyP.length ? " — " + bledyP.join("; ") : ""}${okZr ? "" : " — źródła / hak"}${okWsp ? "" : " — wspólny kod ze starą sceną"}`); }
+      ok(bledyP.length === 0 && losowan === 0 && okZr && okWsp, `przedmecz nowej sceny 3D (tunel i szpaler): kolejność wyjścia — sędziowie (główny w środku), kapitanowie na czele kolumn (kolumna, rytuały przy linii i eskorta wspólnym kodem ze starą sceną: realizm3d/wyjscieDruzyn, eskorta3d — bez kopii), dzieci z eskortą przy zawodnikach (11 × 11; hala i plaża bez), szereg twarzą do kamery głównej (sędziowie w środku, gospodarze po lewej), przejazd kamery wzdłuż szeregu, ujęcia tunel → wyjście → przejście → szpaler → składy (plaża — tunel wg rangi rozgrywek, 2.1.27); jeden moduł dla 11 × 11, hali i plaży, jeden hak w MeczGrany3D przed pętlą meczu, bez rnd() i Math.random (losowań: ${losowan}), plan deterministyczny${bledyP.length ? " — " + bledyP.join("; ") : ""}${okZr ? "" : " — źródła / hak"}${okWsp ? "" : " — wspólny kod ze starą sceną"}`); }
     // 2.1.24 (rzut z 10 m / przerwa na żądanie): DFKSAF w scenie 3D z minut silnika hali (Futsal Laws 2025/26, Przepis 13 — drugi punkt karny
     //   10 m, bez muru), wynik rzutu = gol relacji (bez nowych losowań, wynik ligi i relacja bez zmian), komentarz bez zapowiedzi niewidocznego
     //   rzutu, stan powtórki wystawiany przez halę (bez odpytywania), belka: „PRZERWA NA ŻĄDANIE” i znak z polskim opisem dostępności
@@ -6108,15 +6123,18 @@ async function sekcja100HalaSesja3() {
     // i futsal) — bez kadrów zza drzwi szatni (czarny prostokąt); start kolumn i czas sekwencji bez zmian (glab z korytarz.dl planu)
     { const PL = await import("../../src/ui/mecz3d/przedmecz/plan"), IX = await import("../../src/ui/mecz3d/przedmecz/index");
       const wyniki: string[] = []; let okT = true;
-      for (const [d, boisko] of [["11", { dl: 105, sz: 68 }], ["futsal", { dl: 40, sz: 20 }]] as const) {
-        const ids = (sd: number) => Array.from({ length: d === "11" ? 11 : 5 }, (_, i) => `z${sd}_${i}`);
-        const p = IX.planKontekstu({ dyscyplina: d as never, boisko, druzyny: [ids(0), ids(1)], kapitanowie: ["z0_3", "z1_2"], zawodnik: () => undefined, sedziowie: d === "11" ? ["S", "A1", "A2", "T"] : ["S", "A1", "T"], eskorta: d === "11" ? ["#fff", "#000"] : false, losowanie: null } as never);
+      // 2.1.27 (G44): także plaża — tunel z płótna w randze „pelny” i „krotszy” (z rezerwowymi: 5 + 7 na drużynę); „brama” — bez korytarza i bez ujęcia „tunel”
+      for (const [d, boisko, ranga] of [["11", { dl: 105, sz: 68 }, null], ["futsal", { dl: 40, sz: 20 }, null], ["plaza", { dl: 36, sz: 27 }, "pelny"], ["plaza", { dl: 37, sz: 28 }, "krotszy"], ["plaza", { dl: 35, sz: 26 }, "brama"]] as const) {
+        const ids = (sd: number) => Array.from({ length: d === "11" ? 11 : 5 }, (_, i) => `z${sd}_${i}`), rez = (sd: number) => Array.from({ length: 7 }, (_, i) => `r${sd}_${i}`);
+        const p = IX.planKontekstu({ dyscyplina: d as never, boisko, druzyny: [ids(0), ids(1)], kapitanowie: ["z0_3", "z1_2"], zawodnik: () => undefined, sedziowie: d === "11" ? ["S", "A1", "A2", "T"] : ["S", "A1", "T"], eskorta: d === "11" ? ["#fff", "#000"] : false, losowanie: null,
+          ...(ranga ? { plaza: { ranga, barwy: ["#0b4f8a", "#f2c230"], nazwa: "Ekstraklasa" }, rezerwowi: { ids: [rez(0), rez(1)], postac: () => null }, bramkarze: ["z0_0", "z1_0"] } : {}) } as never);
+        if (ranga === "brama") { const okB = !p.ob.korytarz && !!p.ob.brama && p.ujecia[0].rodzaj === "wyjscie" && PL.brylaTunelu(p, IX.srodekCzola(p)).dl === 0; okT &&= okB; wyniki.push(`plaża (brama): bez korytarza, pierwsze ujęcie „${p.ujecia[0].rodzaj}” ${okB ? "✓" : "✗"}`); continue; }
         const sr = IX.srodekCzola(p), B = PL.brylaTunelu(p, sr), L = B.dl, k = p.ob.korytarz!, uj = p.ujecia.find((u: any) => u.rodzaj === "tunel")!;
         const [wx, wz] = p.ob.wylot, [kx, kz] = p.ob.kierunek; let mx = 0, poza = 0;
         for (let t = uj.od; t <= uj.do; t += 0.02) { const c = PL.kameraPrzedmeczu(p, t, sr).poz; const gl = -((c[0] - wx) * kx + (c[2] - wz) * kz), bok = Math.abs((c[0] - wx) * kz - (c[2] - wz) * kx);
           mx = Math.max(mx, gl); if (gl > L - 0.5 || bok > B.szer / 2 - 0.6 || c[1] > k.wys) poza++; }
-        okT &&= poza === 0 && L >= mx + 1 && k.dl === (d === "11" ? 14 : 6);
-        wyniki.push(`${d}: kamera do ${mx.toFixed(1)} m w głąb, bryła ${L} × ${B.szer} m (korytarz planu ${k.dl} × ${k.szer} m), klatek poza bryłą ${poza}`);
+        okT &&= poza === 0 && L >= mx + 1 && k.dl === (ranga ? PL.WYJSCIE_PLAZY[ranga].korytarz!.dl : d === "11" ? 14 : 6);
+        wyniki.push(`${d}${ranga ? ` (${ranga})` : ""}: kamera do ${mx.toFixed(1)} m w głąb, bryła ${L} × ${B.szer} m (korytarz planu ${k.dl} × ${k.szer} m), klatek poza bryłą ${poza}`);
       }
       ok(okT && /brylaTunelu\(p, srodek\)/.test(czytaj("src/ui/mecz3d/przedmecz/index.ts")), `przedmecz — kamera w ujęciu „tunel” wewnątrz korytarza: ${wyniki.join("; ")}`); }
     // 2.1.27 (nagrania transmisji Futsal Ekstraklasy od gracza): braki dorobione istniejącymi modułami — plansza końcowa ze strzałami
@@ -6149,6 +6167,176 @@ async function sekcja100HalaSesja3() {
         && /if \(fut && o\.herbSrodka\) g\.add\(herbKolaSrodkowego\(o\.herbSrodka, PRZEPIS_1\.futsal\.koloSrodkowe\)\)/.test(ob) && /herbSrodka = mecz\.L\.dysc === "futsal" \? herbUri\(mecz\.nazwy\[0\]\) \?\? herbSekcji\(s, mecz\.nazwy\[0\]\)/.test(m3);
       const okP = /portret=\{\(sd, z, r\) => portretFP\(s, /.test(oz) && /\(zw\.wiek \?\? 0\) >= 18\) return <TwarzZawodnika /.test(oz) && /\{portret \? <View/.test(ps) && !/zdjecie=/.test(oz.slice(oz.indexOf("function portretFP"), oz.indexOf("export function OprawaZdarzenFP")));
       ok(okS && okH && okP, `nagrania transmisji FE — plansza końcowa (strzały celne z sekwencji minut silnika hali, faule w połowach, kartki), portrety na planszy składów (junior < 18 i tło — twarz generowana, bez zdjęcia), herb gospodarzy w kole środkowym (Ø 4,2 m pod liniami); silnik i losy bez zmian: ${wy.join("; ")}${okH ? "" : " — herb ✗"}${okP ? "" : " — portrety ✗"}`); }
+    // 2.1.27 (nagrania transmisji MŚ w piłce plażowej, agent B): gol z przewrotki / woleja z relacji → minuta silnika → scena (klip studia),
+    // bramkarz po paradzie na piasku, termin meczu plaży dla słońca, rozprysk piasku ze zdarzeń szyny (deterministyczny); RNG relacji bez zmian
+    { const MF = await import("../../src/ui/futsalPlaza/scenaMeczuFP"), LG = await import("../../src/engine/futsalPlaza/liga"), RL = await import("../../src/engine/futsalPlaza/relacja");
+      const MO = await import("../../src/ui/mecz3d/mostFP"), RP = await import("../../src/ui/futsalPlaza/rozpryskPiasku");
+      const s2 = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s2.futsalPlaza;
+      const L = LG.ligaFP(s2, "pEkstra", s2.sezon, undefined); let golePrz = 0, tekstPrz = 0, minTech = 0, minZgodne = 0, scenaTech = 0, meczy = 0;
+      for (let k = 0; k < L.terminarz.length && k < 9; k++) for (const [i, j] of L.terminarz[k]) { const m = LG.symulujMecz(s2, L, k, i, j); meczy++;
+        const P = RL.planRelacjiFP(s2, L, k, m); golePrz += P.gole.filter((g) => g.technika === "przewrotka").length;
+        tekstPrz += P.wpisy.filter((w) => w.gol && /— (przewrotka!|nożyce z powietrza)\./.test(w.tekst)).length;
+        const sc = MF.scenaMeczuFP(s2, L, k, m, { nazwa: "Arena", dysc: "plaza", dl: 36, szer: 27, pojemnosc: 500 } as any, [L.druzyny[m.a].nazwa, L.druzyny[m.b].nazwa]);
+        const mh = MO.meczHali(sc.hala); mh.start();
+        for (let t = 0; t < 36; t++) { const w: any = sc.hala.zrodlo.minuta(t); mh.nastepna();
+          if (w.technika) { minTech++; const [kto, tech] = Object.entries(w.technika)[0] as [string, string]; const gp = w.sek[w.sek.length - 1];
+            if (gp.zdarzenie === "gol" && gp.nosnik === kto && P.gole.some((g) => Math.floor(g.t / 60) === t && g.technika === tech)) minZgodne++;
+            if (mh.technikaStrzalu(kto) === tech) scenaTech++; } } }
+      const sP = MF.scenaMeczuFP(s2, L, 2, LG.symulujMecz(s2, L, 2, ...L.terminarz[2][0] as [number, number]), { nazwa: "Arena", dysc: "plaza", dl: 36, szer: 27, pojemnosc: 500 } as any, ["A", "B"]);
+      const F = LG.ligaFP(s2, "fEkstra", s2.sezon, undefined); const mF = LG.symulujMecz(s2, F, 0, ...F.terminarz[0][0] as [number, number]);
+      const sF = MF.scenaMeczuFP(s2, F, 0, mF, { nazwa: "Hala", dysc: "futsal", dl: 40, szer: 20, pojemnosc: 500 } as any, ["A", "B"]);
+      const okT = sP.termin?.godz === MF.GODZINA_MECZU_PLAZA && sP.termin.data.toISOString().slice(0, 10) === L.terminy[2] && !sF.termin
+        && sP.hala.lezeniePoParadzie === MF.LEZENIE_PO_PARADZIE_PLAZA && sF.hala.lezeniePoParadzie === undefined;
+      // rozprysk: płaski piasek, strzał + upadek; ziarna lecą i wpadają w piasek; dwa przebiegi identyczne (bez losowania)
+      const przebieg = () => { const r = RP.rozpryskPiasku(() => 0, false); r.wyrzut(3, -2, "strzal", 0.9); r.wyrzut(-5, 1, "upadek"); const a: number[] = [];
+        for (let n = 0; n < 120; n++) { r.krok(1 / 60); a.push(r.aktywne()); } return { a, poz: Array.from((r.obiekt.geometry.attributes.position.array as Float32Array).slice(0, 30)) }; };
+      const r1 = przebieg(), r2 = przebieg();
+      const okR = r1.a[5] > 50 && r1.a[119] === 0 && JSON.stringify(r1) === JSON.stringify(r2);
+      const okW = /HALA\.technikaStrzalu\(z\.kto\)/.test(czytaj("src/ui/mecz3d/MeczGrany3D.tsx")) && /lezeniePoParadzie/.test(czytaj("src/ui/mecz3d/MeczGrany3D.tsx")) && /pm\.plan\.slonce\.kier/.test(czytaj("src/ui/mecz3d/MeczGrany3D.tsx")) && /krokEfektow\?\.\(dt\)/.test(czytaj("src/ui/mecz3d/MeczGrany3D.tsx"))
+        && /rozpryskPiasku\(/.test(czytaj("src/ui/futsalPlaza/stadionFP.ts")) && /"przewrotka"\) baza = "strzalPrzewrotka"/.test(czytaj("src/ui/three/ruchStudio.ts")) && /data=\{sc\.termin\?\.data\}/.test(czytaj("src/ui/futsalPlaza/Mecz3DFP.tsx"));
+      ok(golePrz > 0 && golePrz === tekstPrz && minTech > 0 && minZgodne === minTech && scenaTech === minTech && okT && okR && okW,
+        `nagrania MŚ (plaża): ${meczy} meczów — gole z przewrotki / nożyc w relacji ${tekstPrz} = w planie ${golePrz}; minuty z techniką ${minTech} (gol strzelca w sekwencji ${minZgodne}, scena: klip ${scenaTech}); `
+        + `termin plaży ${sP.termin?.data.toISOString().slice(0, 10)} ${sP.termin?.godz} (hala bez), bramkarz na piasku ${sP.hala.lezeniePoParadzie} s; rozprysk: ${r1.a[5]} ziaren → ${r1.a[119]} po 2 s, deterministyczny ${JSON.stringify(r1) === JSON.stringify(r2)}; podłączenie w scenie ${okW}`); }
+    // 2.1.27 (prośba gracza G44 — wyjście z tunelu także na plaży): ranga z danych meczu (poziom ligi, faza, kadra) → pełny tunel z płótnem /
+    // krótszy tunel / brama; wylot w narożnej przerwie między trybunami — obrys PRAWDZIWEJ areny (trybuny, ławki, siatki, bandy, tablica): tunel,
+    // mata i drogi kolumn bez kolizji; kolumna 5 + rezerwowi, bramkarz na końcu (albo z przodu, gdy jest kapitanem); płótno w barwach zawodów,
+    // ściany jednostronne do środka, powłoka zewnętrzna, tunelWidoczny, przycinanieKorytarza, podest i mata na piasku; bez losowania (świat przez JSON)
+    { const PL = await import("../../src/ui/mecz3d/przedmecz/plan"), IX = await import("../../src/ui/mecz3d/przedmecz/index"), TN = await import("../../src/ui/mecz3d/przedmecz/tunel");
+      const PD = await import("../../src/ui/futsalPlaza/profilDyscypliny3d"), A3 = await import("../../src/ui/futsalPlaza/arena3d"), THREE = await import("three"), LGp = await import("../../src/engine/futsalPlaza/liga");
+      const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
+      // obiekty spoza przedmeczu (arena z generatora, ligi) — budowane PRZED licznikiem losowań (liczy się tylko przedmecz)
+      const ligi = ["pEkstra", "pI"].map((kod) => LGp.ligaFP(s, kod, 2026, undefined));
+      const areny = ([[36, 27, 3500], [37, 28, 1200], [35, 26, 2000], [36, 27, 400]] as const).map(([dl, sz, poj]) => { const ar = A3.zbudujArene({ nazwa: `Arena plażowa ${dl}×${sz}`, dl, szer: sz, pojemnosc: poj }, true, () => 0); ar.grupa.updateMatrixWorld(true); return { dl, sz, poj, ar }; });
+      const s0 = JSON.stringify(s);
+      const losy = Math.random; let losowan = 0; Math.random = () => { losowan++; return losy(); };
+      const wy: string[] = []; let okR = true, okK = true, okA = true, okG = true, losPlanu = -1;
+      const barwy: [string, string] = ["#0b4f8a", "#f2c230"], sedz = ["S", "S2", "S3", "CZ"];
+      const rz = (x: string) => Array.from({ length: 7 }, (_, i) => `${x}r${i}`), A = ["a0", "a1", "a2", "a3", "a4"], B = ["b0", "b1", "b2", "b3", "b4"];
+      const plan = (r: "pelny" | "krotszy" | "brama", boisko: { dl: number; sz: number }, kap: [string, string] = ["a2", "b1"], br: [string, string] = ["a0", "b0"]) => IX.planKontekstu({ dyscyplina: "plaza", boisko, druzyny: [A, B], kapitanowie: kap, zawodnik: () => undefined, sedziowie: sedz, eskorta: false, losowanie: null,
+        plaza: { ranga: r, barwy, nazwa: "Ekstraklasa" }, rezerwowi: { ids: [rz("a"), rz("b")], postac: () => null }, bramkarze: br });
+      try {
+        // (2) ranga z danych meczu
+        const R = PL.rangaPrzedmeczuPlazy;
+        okR = R({ poziom: 1 }) === "krotszy" && R({ poziom: 2 }) === "krotszy" && R({ poziom: 3 }) === "brama" && R({ poziom: 5 }) === "brama" && R({ poziom: 1, faza: "final" }) === "pelny" && R({ poziom: 2, faza: "turniejMP" }) === "pelny"
+          && R({ poziom: 1, faza: "pucharFinal" }) === "pelny" && R({ poziom: 1, faza: "puchar" }) === "krotszy" && R({ poziom: 3, kadra: true }) === "pelny" && R(null) === "krotszy";
+        const Wy = PL.WYJSCIE_PLAZY; okR &&= Wy.pelny.korytarz!.dl > Wy.krotszy.korytarz!.dl && !Wy.brama.korytarz && !!Wy.brama.brama;
+        for (const L of ligi) { const kod = L.kod; const w = PD.wyjsciePlazyFP(L)!, wf = PD.wyjsciePlazyFP(L, { faza: "final" })!, wk = PD.wyjsciePlazyFP({ ...L, poziom: 4 })!;
+          const okL = w.ranga === "krotszy" && wf.ranga === "pelny" && wk.ranga === "brama" && PD.wyjsciePlazyFP(L, { kadra: true })!.ranga === "pelny" && w.nazwa.startsWith(L.nazwa) && /^#[0-9a-f]{6}$/i.test(w.barwy[0]) && w.barwy[0] !== w.barwy[1];
+          okR &&= okL; wy.push(`${kod} (poziom ${L.poziom}): ${w.ranga}, finał ${wf.ranga}, kadra pełny, poziom 4 ${wk.ranga} — „${w.nazwa}”${okL ? "" : " ✗"}`); }
+        okR &&= PD.wyjsciePlazyFP({ dysc: "futsal", poziom: 1, nazwa: "Futsal Ekstraklasa" } as any) === null;
+        const pP = plan("pelny", { dl: 36, sz: 27 }), pK = plan("krotszy", { dl: 36, sz: 27 }), pB = plan("brama", { dl: 36, sz: 27 });
+        okR &&= pP.ob.korytarz!.dl === 9 && pK.ob.korytarz!.dl === 5 && !pB.ob.korytarz && !!pB.ob.brama && pP.ujecia[0].rodzaj === "tunel" && pK.ujecia[0].rodzaj === "tunel" && pB.ujecia[0].rodzaj === "wyjscie"
+          && pP.ob.nazwaWyjscia === "tunel" && pB.ob.nazwaWyjscia === "wejście";
+        // (3) kolejność: kapitan na czele, za piątką rezerwowi, bramkarz zamyka kolumnę; bramkarz-kapitan prowadzi; wszyscy w szeregu
+        for (const [kap, opis] of [[["a2", "b1"], "bramkarz na końcu"], [["a0", "b1"], "bramkarz-kapitan z przodu"]] as const) {
+          const p = plan("pelny", { dl: 36, sz: 27 }, [...kap] as [string, string]); const br = ["a0", "b0"];
+          for (const sd of [0, 1] as const) { const kol = p.uczestnicy.filter((u) => u.kol === sd).sort((a, b) => a.nr - b.nr), ids = kol.map((u) => u.id), rez = rz(sd ? "b" : "a"), five = sd ? B : A;
+            const okS = ids.length === 12 && ids[0] === kap[sd] && (br[sd] === kap[sd] ? ids[0] === br[sd] : ids[11] === br[sd]) && rez.every((id) => kol.find((u) => u.id === id)?.rezerwowy === true)
+              && five.filter((x) => x !== br[sd]).every((x) => ids.indexOf(x) < Math.min(...rez.map((r) => ids.indexOf(r))))
+              && kol.every((u) => { const q = PL.polozenie(u, p.ob.v, p.T); return q.naMiejscu && Math.abs(q.z - p.ob.zSzeregu + (u.rezerwowy ? 1.15 : 0)) < 1e-6 && Math.sign(q.x) === (sd ? 1 : -1); }); // rezerwowi w drugim rzędzie
+            okK &&= okS; if (sd === 0) wy.push(`${opis}: ${ids.join(" ")}${okS ? "" : " ✗"}`); } }
+        okK &&= PL.kolumnaPlazy(["k", "g", "x"], ["r"], "k", "g").join() === "k,x,r,g" && PL.kolumnaPlazy(["g", "x"], ["r"], "g", "g").join() === "g,x,r" && PL.kolumnaPlazy(["k", "x"], [], "k", null).join() === "k,x";
+        const pFut = IX.planKontekstu({ dyscyplina: "futsal", boisko: { dl: 40, sz: 20 }, druzyny: [A, B], kapitanowie: ["a2", "b1"], zawodnik: () => undefined, sedziowie: sedz, eskorta: false, losowanie: null, bramkarze: ["a0", "b0"] });
+        okK &&= pFut.uczestnicy.filter((u) => u.kol === 0).sort((a, b) => a.nr - b.nr).map((u) => u.id).join() === "a2,a0,a1,a3,a4"; // hala bez zmian (kolejnoscWyjscia)
+        losPlanu = losowan; // plan, ranga i kolejność: bez Math.random (dalej three.js losuje tylko UUID obiektów — nie wynik ani plan)
+        // (4) obrys prawdziwej areny: tunel (cała bryła kamery), mata i drogi kolumn nie wchodzą w trybuny, ławki, siatki, bandy ani tablicę
+        const [U, W] = [0, 1];
+        for (const { dl, sz, poj, ar } of areny) {
+          const bryly: { n: string; b: any }[] = [];
+          ar.grupa.traverse((o: any) => { if (!o.isMesh) return; const b = new THREE.Box3().setFromObject(o); if (o.name === "kibiceFP" || b.isEmpty() || b.max.y < 0.05 || b.max.x - b.min.x > 150 || b.max.z - b.min.z > 150) return; let n = o.name; /* kibice: jedna siatka na wszystkie trybuny (obrys sumy) — trybuny osobno niżej */ for (let q = o.parent; !n && q; q = q.parent) n = q.name; bryly.push({ n: n || "?", b }); });
+          const kolizje: string[] = [];
+          for (const r of ["pelny", "krotszy", "brama"] as const) {
+            const p = plan(r, { dl, sz }), Bt = PL.brylaTunelu(p, IX.srodekCzola(p)), k = p.ob.korytarz;
+            const [wx, wz] = p.ob.wylot, [kx, kz] = p.ob.kierunek; const sw = (u: number, w: number): [number, number] => [wx - u * kz - w * kx, wz + u * kx - w * kz];
+            const pol = (k ? Math.max(Bt.szer, k.szer) : p.ob.brama!.szer) / 2 + 0.12 + 0.05, gl = k ? Bt.dl + 0.06 : 0.2;
+            const prost = (u0: number, u1: number, w0: number, w1: number) => [sw(u0, w0), sw(u1, w0), sw(u1, w1), sw(u0, w1)];
+            const ax: [number, number][] = [[1, 0], [0, 1], [-kz, kx], [-kx, -kz]];
+            const tnie = (rog: [number, number][], b: any) => ax.every(([a, c]) => { const pr = rog.map(([x, z]) => x * a + z * c), bb = [[b.min.x, b.min.z], [b.max.x, b.min.z], [b.max.x, b.max.z], [b.min.x, b.max.z]].map(([x, z]) => x * a + z * c);
+              return Math.max(...pr) > Math.min(...bb) + 1e-6 && Math.max(...bb) > Math.min(...pr) + 1e-6; });
+            for (const [nazwa, rog] of [["tunel", prost(-pol, pol, 0, gl)], ["mata", prost(-1.2, 1.2, -(p.ob.mata ?? 5), 0)], ...(r === "pelny" ? [["banery", prost(-pol - 1.1, pol + 1.1, -0.4, -0.3)]] : [])] as const)
+              for (const x of bryly) if (tnie(rog as [number, number][], x.b)) kolizje.push(`${r}: ${nazwa} × ${x.n}`);
+            for (const u of p.uczestnicy) for (let i = 1; i < u.droga.length; i++) for (let f = 0; f <= 1; f += 0.1) { const x = u.droga[i - 1][0] + (u.droga[i][0] - u.droga[i - 1][0]) * f, z = u.droga[i - 1][1] + (u.droga[i][1] - u.droga[i - 1][1]) * f;
+              const traf = bryly.find((q) => q.b.max.y > 0.3 && x > q.b.min.x - 0.2 && x < q.b.max.x + 0.2 && z > q.b.min.z - 0.2 && z < q.b.max.z + 0.2); if (traf) { kolizje.push(`${r}: droga ${u.id} × ${traf.n}`); break; } }
+            void U; void W;
+          }
+          const uniq = [...new Set(kolizje)]; okA &&= uniq.length === 0 && bryly.some((x) => /^trybuna/.test(x.n)) && bryly.some((x) => x.n === "lawka-rezerwowych");
+          wy.push(`arena ${dl} × ${sz} (${poj} miejsc, ${bryly.length} brył): ${uniq.length ? "KOLIZJE " + uniq.slice(0, 4).join(", ") : "bez kolizji"}`);
+        }
+        // (1) i (4) geometria: płótno w barwach zawodów, jedna siatka, ściany jednostronne do środka, powłoka na zewnątrz, mata, podest na piasku
+        for (const r of ["pelny", "krotszy", "brama"] as const) {
+          const p = plan(r, { dl: 36, sz: 27 }), sr = IX.srodekCzola(p), Bt = PL.brylaTunelu(p, sr);
+          const m = TN.zbudujTunel(p.ob, "#d62828", false, Bt.dl, Bt.szer, { barwy, nazwa: "Ekstraklasa", teren: () => 0.12 })!;
+          const g = m.geometry as any, pos = g.attributes.position, kol = g.attributes.color, mt = m.material as any, mata = m.userData.mata as any, podl = m.userData.podloze as (x: number, z: number) => number | null;
+          const trojkaty = pos.count / 3; let zle = 0, wew = 0, zew = 0, plotno = 0;
+          const hP = new THREE.Color(barwy[0]).getHSL({ h: 0, s: 0, l: 0 }).h, hA = new THREE.Color(barwy[1]).getHSL({ h: 0, s: 0, l: 0 }).h;
+          for (let i = 0; i < pos.count; i += 3) { const a = new THREE.Vector3().fromBufferAttribute(pos, i), b = new THREE.Vector3().fromBufferAttribute(pos, i + 1), c = new THREE.Vector3().fromBufferAttribute(pos, i + 2);
+            const n = b.clone().sub(a).cross(c.clone().sub(a)).normalize(), cx = (a.x + b.x + c.x) / 3; const S = (p.ob.korytarz?.szer ?? 0) / 2;
+            if (p.ob.korytarz && Math.abs(n.x) > 0.9 && cx * Math.sign(cx) > 0.3) { const wnetrze = Math.abs(Math.abs(cx) - Math.max(S, Bt.szer / 2)) < 0.03; const zewn = Math.abs(cx) > Math.max(S, Bt.szer / 2) + 0.03;
+              if (wnetrze) { wew++; if (n.x * cx >= 0) zle++; } else if (zewn) { zew++; if (n.x * cx <= 0) zle++; } }
+            const hc = { h: 0, s: 0, l: 0 }; new THREE.Color().fromBufferAttribute(kol, i).getHSL(hc); if (hc.s > 0.3 && [hP, hA].some((h) => Math.abs(hc.h - h) < 0.03)) plotno++; } // płótno w barwach zawodów (odcień płótna lub pasa)
+          const wnetrzeKam = p.ob.korytarz ? PL.kameraPrzedmeczu(p, p.ujecia[0].od + 0.5, sr).poz : null;
+          const zaTunelem = (() => { const [wx, wz] = p.ob.wylot, [kx, kz] = p.ob.kierunek; return new THREE.Vector3(wx - kx * (Bt.dl + 3) + kz * 3, 2, wz - kz * (Bt.dl + 3) - kx * 3); })();
+          const naBoisku = new THREE.Vector3(0, 1.6, 0);
+          const okGeo = trojkaty > 20 && trojkaty < 4000 && mt.side === THREE.FrontSide && mt.vertexColors && mt.isMeshBasicMaterial && !m.children.some((x: any) => x.isLight) && !!mata && mata.isMesh
+            && zle === 0 && plotno >= (r === "brama" ? 3 : 10) && (r === "brama" ? !m.userData.korytarz : wew > 0 && zew > 0 && !!m.userData.korytarz)
+            && Math.abs(m.position.y - (r === "brama" ? 0.15 : 0.16)) < 1e-9 && podl(...(p.ob.wylot as [number, number])) !== null && podl(0, 0) === null
+            && (r === "brama" || (TN.tunelWidoczny(m, new THREE.Vector3(wnetrzeKam![0], wnetrzeKam![1], wnetrzeKam![2])) && !TN.tunelWidoczny(m, zaTunelem) && TN.tunelWidoczny(m, naBoisku)));
+          // przycinanieKorytarza: obiekt w korytarzu dostaje płaszczyznę (tylko w ujęciu „tunel”), obiekt daleko — nie; zdjęcie przywraca
+          let okPrz = true; if (p.ob.korytarz) { const sc = new THREE.Scene(); sc.add(m); const [wx, wz] = p.ob.wylot, [kx, kz] = p.ob.kierunek;
+            const wKor = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.5), new THREE.MeshBasicMaterial()); wKor.position.set(wx - kx * 3, 1, wz - kz * 3); sc.add(wKor);
+            const daleko = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.5), new THREE.MeshBasicMaterial()); daleko.position.set(-30, 1, -30); sc.add(daleko); sc.updateMatrixWorld(true);
+            let wl = false; const pr = TN.przycinanieKorytarza(sc, m, (on) => { wl = on; });
+            okPrz = !!pr && pr.ile === 1 && wl && ((wKor.material as any).clippingPlanes?.length ?? 0) === 1 && !(daleko.material as any).clippingPlanes?.length; pr?.zdejmij(); okPrz &&= !wl && !(wKor.material as any).clippingPlanes?.length; }
+          okG &&= okGeo && okPrz; wy.push(`${r}: ${trojkaty} trójkątów (1 siatka, MeshBasic, bez świateł), wnętrze ${wew} / powłoka ${zew}, ścian odwróconych ${zle}, podest ${m.position.y.toFixed(2)} m${okGeo && okPrz ? "" : " ✗"}`);
+          TN.zwolnijTunel(m);
+        }
+      } finally { Math.random = losy; }
+      const fl = czytaj("src/ui/mecz3d/przedmecz/flaga.ts"), ix = czytaj("src/ui/mecz3d/przedmecz/index.ts"), g3 = czytaj("src/ui/mecz3d/MeczGrany3D.tsx"), sc3 = czytaj("src/ui/futsalPlaza/scenaMeczuFP.ts"), sfp = czytaj("src/ui/futsalPlaza/stadionFP.ts");
+      const okH = /const WYJSCIE_GOTOWE = true;/.test(fl) && /tunelWidoczny\(tunel, k\.kamera\.position\)/.test(ix) && /przycinanieKorytarza\(k\.scena, tunel, k\.przycinanie\)/.test(ix) && /k\.lod\?\.\(dodatkoweLod/.test(ix)
+        && /\.\.\.dodatkiPM, \.\.\.dodatkiPlazy \}\)/.test(g3) && /rezerwowi: lawkaPM \? \{ ids: lawkaPM, postac: \(id: string, sd: 0 \| 1\) => dodajPostac\(id, \{ sd, bramkarz:/.test(g3) && /teren: stad\.grupa\.userData\.terenPiasku/.test(g3)
+        && /przedmecz: wyjsciePlazyFP\(L, rozgrywki\)/.test(sc3) && /scena\.userData\.terenPiasku = /.test(sfp) && JSON.stringify(s) === s0;
+      ok(okR && okK && okA && okG && okH && losPlanu === 0, `przedmecz plaży (G44): ranga z danych meczu — pełny tunel z płótnem (finały, kadra) / krótszy (Ekstraklasa, I liga) / brama (niżej) ${okR}; kolumna 5 + 7 rezerwowych (drugi rząd szeregu), bramkarz na końcu albo z przodu ${okK}; obrys prawdziwej areny bez kolizji ${okA}; geometria i haki ${okG && okH}; bez losowania w planie (${losPlanu}): ${wy.join("; ")}`); }
+    // 2.1.27 (G56): sędziowie na plaży boso jak zawodnicy (Beach Soccer FIFA 2024/25, Przepis 4 — zawodnicy; o sędziach przepisy milczą:
+    // praktyka BSWW = MODEL). Jedna droga budowy sędziego w scenie (dodajSedziego: mecz, kamera TV, z bliska, powtórki) i przedmecz (tunel,
+    // wyjście, szpaler) na tych samych postaciach (sedziowie3d); opcja `boso` modelu sesji 5 — na każdym LOD. Futsal i 11 × 11 bez zmian.
+    { const PD = await import("../../src/ui/futsalPlaza/profilDyscypliny3d"); const s0 = JSON.stringify(swiatMenedzera());
+      const ob = (d: "futsal" | "plaza") => ({ nazwa: "A", dysc: d, dl: 36, szer: 27, pojemnosc: 500 }) as any;
+      const pp = PD.profilDyscypliny3d("plaza", { obiekt: ob("plaza") }), pf = PD.profilDyscypliny3d("futsal", { obiekt: ob("futsal") });
+      const g3 = czytaj("src/ui/mecz3d/MeczGrany3D.tsx"), pm = czytaj("src/ui/three/pilkarzModel.ts"), sp = czytaj("src/ui/three/sprzet3d.ts"), u3 = czytaj("src/ui/ubior3d.ts");
+      const pmz = ["index.ts", "szpaler.ts", "plan.ts"].map((f) => czytaj(`src/ui/mecz3d/przedmecz/${f}`)).join("\n");
+      const ds = g3.slice(g3.indexOf("const dodajSedziego = (id: string) => {"), g3.indexOf("// oficjalna piłka rozgrywek"));
+      const plazaS = /const plazaS = \(o\.dyscyplina as \{ modelPostaci\?: \{ boso\?: true \} \} \| undefined\)\?\.modelPostaci\?\.boso \? \{ boso: true, lajkry: undefined, lajkryDlugie: false, termo: undefined, rekawiczki: undefined, dlugiRekaw: false, producent: undefined, naszywka: false \} : \{\};/.test(ds);
+      const kolejnosc = /stworzPostac\(\{ \.\.\.wyglad3D\(undefined, \{ poziom: m\.poziom \}\), \.\.\.strojS, \.\.\.opcjeSedziegoZHakow\(ks\), \.\.\.plazaS, nr: 0,/.test(ds); // po stroju kolegium i haku ubioru — boso wygrywa
+      const jednaDroga = (g3.match(/stworzPostac\(/g) ?? []).length === 2 && (g3.match(/sedziowie3d\.set\(/g) ?? []).length === 1 && (g3.match(/dodajSedziego\(id\)/g) ?? []).length >= 3
+        && !/stworzPostac\(/.test(pmz) && /k\.sedziowie3d\.get\(u\.id\)/.test(pmz) && /sedziowie: k\.sedziowie3d/.test(pmz); // przedmecz: te same postacie sędziów
+      const lod = /if \(o\.boso && \(sm\.userData\.rodzajKorkow \|\| \/\^\(Buty\|KolnierzButa\|Sznurowki\|Getry\|Skarpety\)\$\//.test(pm) && /nazwa === "Stopy"\) \{ sm\.material = skora\(\); sm\.visible = !!o\.boso;/.test(pm)
+        && /P\.getY\(i\) < 1\.0 && !o\.boso\) kom\(o\.spodenki\)/.test(pm) && /else if \(o\.boso && \(n === 6 \|\| n === 7 \|\| n === 8\)\) c\.copy\(kSkora\)/.test(pm) && /korzen\.userData\.boso = !!o\.boso/.test(pm)
+        && /const boso = !!rig\.korzen\.userData\.boso/.test(sp) && /if \(ub\.nogi && !rig\.korzen\.userData\.boso\)/.test(u3);
+      const dysc = pp.modelPostaci?.boso === true && !pf.modelPostaci?.boso; // futsal bez boso (plazaS = {}); 11 × 11: o.dyscyplina brak → {}
+      ok(plazaS && kolejnosc && jednaDroga && lod && dysc && JSON.stringify(swiatMenedzera()) === s0,
+        `sędziowie plaży boso (G56): opcja boso z profilu plaży przekazana sędziom ${plazaS && kolejnosc} (po stroju kolegium i haku ubioru; krótki rękaw, bez lajkr, rękawiczek, znaku producenta i naszywki — MODEL z nagrań); jedna droga budowy sędziego — mecz, TV, z bliska, powtórki, tunel, wyjście, szpaler ${jednaDroga}; model sesji 5: buty, getry, skarpety ukryte, stopy widoczne, LOD 1/2 w kolorze skóry, sprzęt i ubiór bez getrów ${lod}; futsal i 11 × 11 bez boso ${dysc}; zapis bez zmian`); }
+    // 2.1.27 (G58): plaża to lato — ubiór sceny z temperatury terminu meczu (silnik plaży: nawierzchnia.temperaturaPlazy, los „pogodaFP” —
+    // bez nowego losowania), nie z zapasu miesiąca (16 °C: długie rękawy i rękawiczki). Droga: scenaMeczuFP.terminScenyFP → Mecz3DFP / harness
+    // → MeczGrany3D (temp, tylko z profilem dyscypliny) → KontekstPostaci / KontekstSedziego.temp → ubiorPostaci.warunkiMeczu; tłum areny — U_UBIOR.
+    { const SC = await import("../../src/ui/futsalPlaza/scenaMeczuFP"), NW = await import("../../src/engine/futsalPlaza/nawierzchnia"), GU = await import("../../src/engine/generatorUbioru"), GS = await import("../../src/engine/generatorUbioru/sedzia");
+      const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
+      const P = FP.ligaFP(s, "pEkstra", 2027, undefined), F = FP.ligaFP(s, "fEkstra", 2027, undefined), s0 = JSON.stringify(s); // termin i temperatura sceny nie zmieniają stanu
+      const tP = P.terminy.map((d: string, k: number) => ({ d, t: SC.terminScenyFP(P, k, s) }));
+      const okT = tP.length > 0 && tP.every(({ d, t }: any) => t && t.temp === NW.temperaturaPlazy(s, d) && t.temp >= 16 && t.temp <= 36 && ([6, 7, 8].includes(Number(d.slice(5, 7))) ? t.temp >= 20 : true))
+        && SC.terminScenyFP(F, 0, s) === undefined && SC.terminScenyFP(P, 0)?.temp === undefined; // futsal (pod dachem) bez terminu; bez stanu — jak dotąd
+      const tMin = Math.min(...tP.map(({ t }: any) => t.temp)), zs = Object.values(s.zawodnicy).slice(0, 60) as any[], st = { koszulka: "#ffffff", dodatek: "#111111", spodenki: "#111111", getry: "#ffffff" } as any;
+      const zimowo = (t: number) => { const w = { temp: t, opad: null, organizator: "PZPN", klucz: "plaza" } as any; let n = 0;
+        for (const z of zs) { const u: any = GU.ubiorZawodnika({ id: z.id, wiek: z.wiek, dna: z.dna }, w, st, "pole"); if (u.koszulka?.rekaw === "dlugi" || u.rekawiczki || u.termo || u.czapka?.rodzaj === "zimowa" || (u.lajkry && !["krotkie", "udo"].includes(u.lajkry.dlugosc))) n++; }
+        for (let i = 0; i < 12; i++) { const u: any = GS.ubiorSedziego({ id: `s${i}` }, w, st, { id: "s0" }); if (u.koszulka?.rekaw === "dlugi" || u.rekawiczki) n++; } return n; };
+      const zLata = zimowo(tMin), zZapasu = zimowo(16); // najchłodniejszy termin plaży vs dawny zapas miesiąca
+      const g3 = czytaj("src/ui/mecz3d/MeczGrany3D.tsx"), up = czytaj("src/ui/mecz3d/ubiorPostaci.ts"), hk = czytaj("src/ui/mecz3d/haki.ts"), sc3 = czytaj("src/ui/futsalPlaza/scenaMeczuFP.ts"), m3 = czytaj("src/ui/futsalPlaza/Mecz3DFP.tsx"), hh = czytaj("scripts/futsalPlaza3d/harnessHali.tsx");
+      const droga = /const termin = terminScenyFP\(L, kol, s\);/.test(sc3) && /temp=\{sc\.termin\?\.temp\}/.test(m3) && /temp=\{q\.get\("stare"\) \? undefined : sc\.termin\?\.temp\}/.test(hh)
+        && /const tempDysc = dys && o\.temp != null \? \{ temp: o\.temp \} : \{\};/.test(g3) && /noc, wieczor, \.\.\.tempDysc,/.test(g3) && /godz: stu7\?\.godz \?\? o\.godz, \.\.\.tempDysc, strojS/.test(g3)
+        && /if \(dys && o\.temp != null\) \{ U_UBIOR\.uZima\.value = o\.temp >= LATO_TLUMU \? 0 : zimaUbioru\(o\.temp, dataSceny\); U_UBIOR\.uCzapki\.value = 0; \}/.test(g3)
+        && (hk.match(/temp\?: number;/g) ?? []).length === 2 && /if \(k\.temp != null\) pog = \{ temp: k\.temp, opad: null \};/.test(up) && /\.\.\.\(k\.temp != null \? \{ temp: k\.temp \} : \{\}\), noc: false,/.test(up);
+      const lod = /geo\.setIndex\(indeksLod\(src, c4k, !!o\.boso\)\)/.test(czytaj("src/ui/three/pilkarzModel.ts")); // G56 + scalenie S5 d01b7e9e2: LOD 1/2 boso bez getrów, skarpet i butów w siatce stroju
+      ok(okT && zLata === 0 && zZapasu > 0 && droga && lod && JSON.stringify(s) === s0,
+        `plaża to lato (G58): temperatura ubioru z terminu plaży = temperaturaPlazy ${okT} (${tMin}–${Math.max(...tP.map(({ t }: any) => t.temp))} °C; futsal bez terminu); w najchłodniejszym terminie zawodnicy i sędziowie bez długich rękawów, rękawiczek, termo, czapek zimowych i długich lajkr: ${zLata} (dawny zapas 16 °C: ${zZapasu}); droga termin → scena (tylko z profilem dyscypliny — 11 × 11 bez zmian) → haki ubioru i tłum areny ${droga}; LOD boso ${lod}; zapis bez zmian`); }
     // 2.1.20: komplety hali i plaży jako dane i ekonomia (FE art. 32.5, 32.1 b, 10.8; umowa sprzętowa wspólnym kodem sponsorów 11 × 11)
     { const KP = await import("../../src/engine/futsalPlaza/komplety"), SZ = await import("../../src/engine/generatorSponsorow/szczebel"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
       const E = FP.ligaFP(s, "fEkstra", 2026, undefined), Z = FP.ligaFP(s, "fZPN", 2026, "mazowieckie"), B = FP.ligaFP(s, "pEkstra", 2027, undefined);
@@ -6388,6 +6576,18 @@ async function sekcja143Mecz3DWydajnosc() {
   console.log("\n143. Sesja 4 — mecz 3D: profile urządzeń (iPhone 17 Pro Max 4K / słaby telefon) i płynny regulator jakości");
   const K = await import("../mecz3d/kontrole");
   for (const [w, o] of K.kontrolaWydajnosci()) ok(w, o);
+  ok(/kurtynaBezNapisu=\{startTxt\}/.test(czytaj("src/ui/MeczNaZywo.tsx")) && /o\.kurtynaBezNapisu \? null/.test(czytaj("src/ui/mecz3d/MeczGrany3D.tsx")), "start meczu 3D: „Rozpocznij mecz” bez drugiego napisu kurtyny pod spodem");
+  // 2.1.26 — pamięć na iPhonie: kształt osoby wpisany w siatki planów 1–2 (bez tekstury morfów na osobę) daje te same wierzchołki
+  const T3 = await import("three"), { wypalKsztaltLod } = await import("../../src/ui/three/lodKsztalt"), cz = czytaj;
+  for (const wzgl of [true, false]) {
+    const N = 40, los = (k: number) => Math.sin(k * 12.9898) * 0.5, tab = (z: number) => new T3.Float32BufferAttribute(Float32Array.from({ length: N * 3 }, (_, i) => los(i + z)), 3);
+    const geo = new T3.BufferGeometry(); geo.setAttribute("position", tab(1)); geo.setAttribute("normal", tab(7)); geo.setIndex([0, 1, 2]); geo.morphAttributes.position = [tab(100), tab(300), tab(500)]; geo.morphTargetsRelative = wzgl;
+    const m = new T3.Mesh(geo), g = new T3.Group(); g.add(m); m.userData.czesc = "SkoraLod"; m.updateMorphTargets(); m.morphTargetInfluences = [0.35, 0, 0.8];
+    const v = new T3.Vector3(), przed = Array.from({ length: N }, (_, i) => m.getVertexPosition(i, v).toArray()), kolor = geo.getAttribute("normal"), n1 = wypalKsztaltLod(g), n2 = wypalKsztaltLod(g);
+    let maks = 0; for (let i = 0; i < N; i++) { m.getVertexPosition(i, v).toArray().forEach((x, c) => { maks = Math.max(maks, Math.abs(x - przed[i][c])); }); }
+    ok(n1 === 1 && n2 === 0 && maks < 1e-5 && !m.geometry.morphAttributes.position && m.geometry.getAttribute("normal") === kolor && geo.morphAttributes.position.length === 3, `kształt osoby na planach 1–2 bez zmian po wpisaniu w siatkę (morfy ${wzgl ? "względne" : "bezwzględne"}, największa różnica ${maks.toExponential(1)}), wzorzec wspólny nietknięty`);
+  }
+  ok((cz("src/ui/mecz3d/MeczGrany3D.tsx").match(/wypalKsztaltLod\(p\.g\)/g) ?? []).length === 2 && /wypalKsztaltLod\(o\.p\.g\)/.test(cz("src/ui/three/otoczenieNowejSceny/ludzie.ts")), "zawodnicy, sędziowie oraz ławki i służby: siatki planów 1–2 bez osobnej tekstury morfów");
 }
 
 // ═══════════════ Sesja 6 — taktyka (180–187): P30, P31, P32, P37, P38, P39, P42, #76 ═══════════════
@@ -9377,7 +9577,7 @@ async function sekcja2120Osoby4k() {
     "stworzModel({ cywil }) bierze postać 4K (dawny model kurtki tylko awaryjnie), spodnie widoczne tylko u osoby w ubraniu cywilnym");
   ok(/rekawNaPrzedramieniu/.test(pm) && /geo\.userData\.morfy/.test(czytaj("src/ui/three/kolnierzSzyja3d.ts")), "długi rękaw bez schodka przy łokciu; kołnierz 3D z morfami ciała (bez szpary u starszych i tęższych)");
   const lod = czytaj("scripts/postac4k/lod.mjs");
-  ok(/Spodnie: \[420, 220\]/.test(lod) && /"Oczy", "Spodnie"\]/.test(lod) && /function indeksLod\(src: THREE\.BufferGeometry, cywil: boolean\)/.test(pm) && /setIndex\(indeksLod\(src, c4k\)\)/.test(pm),
+  ok(/Spodnie: \[420, 220\]/.test(lod) && /"Oczy", "Spodnie"\]/.test(lod) && /function indeksLod\(src: THREE\.BufferGeometry, cywil: boolean(, boso = false)?\)/.test(pm) && /setIndex\(indeksLod\(src, c4k(, !!o\.boso)?\)\)/.test(pm),
     "z daleka (LOD 1/2) ten sam strój: spodnie w scalonej siatce, trójkąty wg osoby (zawodnik bez spodni, cywil bez spodenek, getrów i kolan) — bez przeskoku");
   // E2 POWRÓT 1: mora tkanin, kołnierz idealnie gładki, dekolt bez malowanej „skóry”, owale na potylicy
   const tk = czytaj("src/ui/three/zasoby/tkaniny.ts"), pp = czytaj("src/ui/three/renderer/portyPostaci.ts"), ks = czytaj("src/ui/three/kolnierzSzyja3d.ts"), tw = czytaj("src/ui/three/twarzModelu.ts");

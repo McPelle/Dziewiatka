@@ -15,6 +15,7 @@ zawodnik symulowany/grany). Silniki wołają wyłącznie `hakiMeczu.ts`; moduł 
 | P39 | `odprawa.ts` | odprawa z danymi o rywalu; szczegółowość wg raportu skauta |
 | P42 | `kapitan.ts` | odporność drużyny (kapitan z `engine/kapitanowie`, liderzy) — reakcja po straconym golu, skłonność do kartek |
 | #76 | `auto.ts` | AUTO A–Z: część sesji 6 w `generatorTaktyki/index.ts: zastosujPlan` (każdy tryb, obie kariery) |
+| P33 (audyt 150) | `planWynikuAI.ts` | plan trenera AI na wynik w meczu: poza nastawieniem także pressing (`efektPressingu` z `taktyka.ts`), instrukcje oszczędzające siły (`dobierzInstrukcje` z `oszczedzaj`) i ustawienie (kryzysowe z tożsamości / najbardziej ofensywne z repertuaru stylu; tylko trener elastyczny ≥ 0,55); jedna funkcja `zastosujPlanyAI` w meczu na żywo/tła (`planyAILive`) i w symulacji (`planyAISym` w `przebiegGoli`, minuta po minucie, z kontrtaktyką P37); pressing planu widzi też 3D (`intencjaZMeczuNaZywo`) |
 | — | `plan.ts` | `planZespolu` / `efektPlanu` — jeden plan i jeden efekt dla klubu gracza i AI |
 
 ## Haki w cudzych modułach (minimalne, opisane w commitach)

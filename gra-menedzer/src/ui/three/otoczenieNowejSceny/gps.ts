@@ -12,5 +12,8 @@ zarejestrujHakPostaci((p, k) => {
   const kadra = [m.dom.klubId, m.gosc.klubId].some((id) => id === KADRA_PL || id === KADRA_RYWAL);
   const org = /Liga (Mistrzów|Europy|Konferencji)|UEFA/.test(m.puchar?.nazwa ?? "") ? "UEFA" : m.poziom >= 5 ? "ZPN" : "PZPN";
   const kg = kamizelkaGps({ id: k.id, poziom: (kl?.poziom ?? 9) <= 2 || org === "UEFA" || kadra ? 3 : 0, scena: "mecz", bramkarz: k.bramkarz, szczebel: kl?.poziom, kadra, organizator: org });
-  if (kg.nosi) kamizelkaGps3d(p.rig, kg, k.lekka);
+  // 2.1.26 (klatka z tunelu 25.12): osobna bryła modułu nad koszulką wyglądała z bliska jak guz i zasłaniała nazwisko oraz napis na
+  // plecach. W meczu moduł jest pod koszulką: zostaje decyzja (userData.gps), a bryła tylko dla samej kamizelki (bez koszulki na niej).
+  // Delikatne wybrzuszenie w siatce koszulki pod nadrukiem — 2.2.0 (G104).
+  if (kg.nosi) { p.g.userData.gps = kg; if (kg.widok === "naWierzchu") kamizelkaGps3d(p.rig, kg, k.lekka); }
 });

@@ -165,16 +165,9 @@ export function LegendaStref({ strefy, styl }: { strefy: StrefaLegendy[]; styl?:
   );
 }
 
-/** Kolory stref tabeli (jedno źródło dla wierszy i legendy). */
-export const KOLOR_STREFY = {
-  awans: "#3fd47f",
-  lm: "#5aa9ff",
-  le: "#ff9f43",
-  lk: "#2ed3b7",
-  barazA: "#7fd0ff",
-  barazU: "#ffb347",
-  spadek: "#ff6470",
-} as const;
+/** Kolory stref tabeli — JEDNO źródło (dostepnosc/strefy: także tryb dla daltonistów, P118). Dawna kopia palety tutaj sprawiała,
+ *  że zakładka Tabela (Tabela.tsx) nie zmieniała kolorów w trybie dla daltonistów, a kafel „Tabela wokół Ciebie” tak (2.1.26, paczka-p6). */
+export { KOLOR_STREFY } from "../dostepnosc/strefy";
 
 export { kwotaSkrot } from "./kwota"; // czysta funkcja (testy, selektory belek bez react-native)
 

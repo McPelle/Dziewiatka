@@ -47,6 +47,26 @@ export function wykryjProfil(o: { ua: string; szer: number; wys: number; dpr: nu
   return (o.rdzenie ?? 8) <= 2 ? "slaby" : "komputer";
 }
 
+/** Bok mapy cieni słońca: 4096 na szczeblu 4K, 2048 wysoka, 1024 niżej. iPhone/iPad najwyżej 2048 — mapa 4096 z buforem głębi to
+ *  128 MB pamięci karty (2048: 32 MB), a Safari zamyka stronę po przekroczeniu limitu (zgłoszenie gracza 25.12, iPhone Pro Max). */
+export const bokMapyCieni = (j: SzczebelJakosci, ios: boolean): number => (j.nazwa === "4K" && !ios ? 4096 : j.cienie > 1 ? 2048 : 1024);
+
+/** Próbki MSAA celu kompozytora. Ekran z gęstością ≥ 2,5 — nigdy: decyduje gęstość EKRANU, nie chwilowa gęstość renderu. Do 2.1.25
+ *  regulator, schodząc z rozdzielczością przy spadku płynności (×3 → ×2,4), włączał tu MSAA ×4: +222 MB w chwili przeciążenia. */
+export const probkiMsaaEkranu = (dprEkranu: number, gestoscRenderu: number, probki: number): number => (dprEkranu >= 2.5 || gestoscRenderu >= 2.5 ? 0 : probki);
+
+/** O ile szczebli niżej zacząć mecz 3D po awarii strony w meczu (czarna skrzynka: strona zginęła na ekranie „mecz”). Każda awaria
+ *  tej samej wersji gry z 14 dni = szczebel niżej; awarie starszych wersji z 3 dni = razem najwyżej jeden. Czysta funkcja. */
+export function obnizkaPoAwariach(historia: readonly { kiedy: number; przyczyna: string; poprzednia?: { ekran?: string | null; wersja?: string } }[], wersja: string | undefined, teraz: number): number {
+  const DOBA = 86_400_000, awarie = historia.filter((r) => r.przyczyna === "awaria" && /mecz/.test(r.poprzednia?.ekran ?? ""));
+  const te = awarie.filter((r) => r.poprzednia?.wersja === wersja && teraz - r.kiedy < 14 * DOBA).length;
+  const stare = awarie.some((r) => r.poprzednia?.wersja !== wersja && teraz - r.kiedy < 3 * DOBA) ? 1 : 0;
+  return te + stare;
+}
+/** Profil z niższym szczeblem startowym (i sufitem regulatora); najniżej „niska” — chyba że profil sam zaczyna niżej. */
+export const profilPoAwariach = (p: ProfilUrzadzenia, o: number): ProfilUrzadzenia =>
+  o > 0 ? { ...p, szczebelStartowy: Math.max(Math.min(1, p.szczebelStartowy), p.szczebelStartowy - o) } : p;
+
 export interface StanRegulatora { szczebel: number; skala: number; srMs: number; p95: number; kl: number; zmiany: number; historia: number[] }
 /** Regulator: wołać co klatkę z czasem klatki [ms]. Zwraca true, gdy zmienił szczebel albo skalę (scena przelicza). */
 export class RegulatorJakosci {

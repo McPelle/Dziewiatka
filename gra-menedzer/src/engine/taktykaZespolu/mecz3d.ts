@@ -18,6 +18,7 @@ import { PRZEPIS_1 } from "../przepisyIfab/wymiary";
 import { KARNY_ODLEGLOSC_M, MUR_ODSTEP_ATAKUJACYCH_M, MUR_PROG_ZAWODNIKOW, ROZNY_ODLEGLOSC_M, RZUT_WOLNY_ODLEGLOSC_M, WRZUT_ODLEGLOSC_M } from "../przepisyIfab/odleglosci";
 import { obsadaSfg } from "../generatorTaktyki/sfg";
 import { tozsamoscTrenera } from "../karuzelaTrenerska/tozsamosc";
+import { pressingPlanuAI, type ZespolPlanuAI } from "./planWynikuAI"; // P33: pressing z planu trenera AI na wynik
 import type { Nastawienie, PozycjaSzczegolowa, StanGry, Taktyka, Zawodnik } from "../types";
 import { planZespolu } from "./plan";
 import type { PlanZespolu } from "./typy";
@@ -39,6 +40,7 @@ export interface ZapytanieTaktyki3D {
   klubId: string; rywalId: string;
   naBoisku: string[]; naBoiskuRywala: string[];
   formacja: string; nastawienie: Nastawienie;
+  /** P33: pressing z aktywnego planu trenera AI na wynik (taktykaZespolu/planWynikuAI) */ pressing?: "wysoki" | "niski";
   /** piłka w ramce tej drużyny */ pilka: Punkt;
   faza: FazaGry;
   wyzwalacz?: Wyzwalacz;
@@ -102,7 +104,7 @@ const odl = (a: Punkt, b: Punkt) => Math.hypot(a.x - b.x, a.y - b.y);
 /** Zapytanie 3D: kształt i zamiary drużyny w tej chwili meczu. */
 export function intencjaTaktyczna3D(s: StanGry, q: ZapytanieTaktyki3D, gotowyPlan?: PlanZespolu, /** pamięć wywołującego (tick 10 Hz) */ gotowyPrzydzial?: ReturnType<typeof przydzielSloty>): IntencjaZespolu3D {
   const B = q.boisko ?? BOISKO_DOMYSLNE;
-  const t = taktykaKlubu(s, q.klubId);
+  const t = q.pressing && q.klubId !== s.mojKlub ? { ...taktykaKlubu(s, q.klubId), pressing: q.pressing } : taktykaKlubu(s, q.klubId);
   const xi = q.naBoisku.map((id) => s.zawodnicy[id]).filter(Boolean) as Zawodnik[];
   const xiR = q.naBoiskuRywala.map((id) => s.zawodnicy[id]).filter(Boolean) as Zawodnik[];
   const plan = gotowyPlan ?? planZespolu(s, q.klubId, xi, xiR);
@@ -322,9 +324,9 @@ export function miejsceZaslony(plan: PlanZespolu, mur: Punkt[]): Punkt | null {
 }
 
 /** Wygodne zapytanie z meczu na żywo (MeczLive): skład po zmianach, formacja i nastawienie w tej minucie. `sd` — drużyna. */
-export function intencjaZMeczuNaZywo(s: StanGry, m: { dom: { klubId: string; naBoisku: string[]; formacja: string; nastawienie: Nastawienie }; gosc: { klubId: string; naBoisku: string[]; formacja: string; nastawienie: Nastawienie } },
+export function intencjaZMeczuNaZywo(s: StanGry, m: { dom: ZespolPlanuAI; gosc: ZespolPlanuAI },
   sd: "dom" | "gosc", pilka: Punkt, faza: FazaGry, o: { wyzwalacz?: Wyzwalacz; sfg?: StalyFragment; boisko?: Boisko } = {}): IntencjaZespolu3D {
   const z = sd === "dom" ? m.dom : m.gosc, r = sd === "dom" ? m.gosc : m.dom;
   const reczne = z.klubId === s.mojKlub && !!s.taktyka?.reczneSloty && z.naBoisku.length === 11 && z.formacja === s.taktyka.formacja; // jak `sila` w meczNaZywo
-  return intencjaTaktyczna3D(s, { klubId: z.klubId, rywalId: r.klubId, naBoisku: z.naBoisku, naBoiskuRywala: r.naBoisku, formacja: z.formacja, nastawienie: z.nastawienie, pilka, faza, reczne, ...o });
+  return intencjaTaktyczna3D(s, { klubId: z.klubId, rywalId: r.klubId, naBoisku: z.naBoisku, naBoiskuRywala: r.naBoisku, formacja: z.formacja, nastawienie: z.nastawienie, pressing: pressingPlanuAI(z), pilka, faza, reczne, ...o });
 }
