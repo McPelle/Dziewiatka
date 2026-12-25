@@ -6035,6 +6035,53 @@ async function sekcja100HalaSesja3() {
       const okZr = !/losFP|Math\.random|\brnd\(|engine\/los"/.test(zr) && /fairPlayLigiFP\(L\)/.test(wd) && /protokolZawodowFP\(s, L, kol, m\)/.test(wd) && /"Protokół zawodów"/.test(ui) && /"Klasyfikacja Fair Play"/.test(ui)
         && !/fairPlay|FairPlay|punktyFairPlay|protokolZawodow/.test(czytaj("src/engine/futsalPlaza/liga.ts"));
       ok(okF && okP && okW && okFP && okZr, `P122 / P140 / P128 — protokół zawodów: futsal ${nF} meczów (numery ${numery}, bez numeru ${bezNumeru}, pełna obsada ${sedz}) ${okF}; plaża (dogrywka/karne ${roz}, serie ${karne}) ${okP}; walkower ${okW}; Fair Play drużyn (suma, kolejność, tabela bez zmian) ${okFP}; bez losowania, widok i panel ${okZr}`); }
+    // P126, P130, P132, P134, P139 (sesja 3, audyt): 15-latek ze zgodą rodziców i opinią lekarza, gole z 10 m osoby, NNW na plaży, kary
+    // walkowerowe i wpis licencyjny, burza przekładająca kolejkę plaży — świat kopiowany przez JSON (niezależnie od kolejności sekcji)
+    { const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; s.okres = { start: "2026-08-20", dzien: 0 };
+      const z: any = Object.values(s.zawodnicy).find((x: any) => x.klubId && !x.uraz); z.wiek = 15; z.uraz = undefined; z.kontuzja = 0;
+      const przed = FP.dlaczegoNieGra(s, z.id, "futsal").powody.find((p: any) => p.kod === "wiek")!;
+      z.uraz = { typ: "stłuczenie", dni: 5 }; const lekUraz = FP.zgodaJuniora(s, z.id, "lekarz"); z.uraz = undefined;
+      const rodz = FP.zgodaJuniora(s, z.id, "rodzice"), lek = FP.zgodaJuniora(s, z.id, "lekarz"); const j = FP.stanJuniora(s, z.id)!;
+      const po = FP.dlaczegoNieGra(s, z.id, "futsal").powody.find((p: any) => p.kod === "wiek")!; const zapis = JSON.parse(JSON.stringify(s));
+      const kod = czytaj("src/engine/futsalPlaza/dzien.ts");
+      ok(!przed.ok && /zgoda rodziców/.test(przed.tekst) && /po wyleczeniu/.test(lekUraz) && j.lekarz === true && /lekarz/i.test(lek) && po.ok === (j.rodzice === true) && JSON.stringify(FP.stanJuniora(zapis, z.id)) === JSON.stringify(j)
+        && /juniorMozeGracSeniorow\(z\.wiek, o\.junior\?\.rodzice === true, o\.junior\?\.lekarz === true\)\.moze/.test(kod) && !/z\.wiek < 16/.test(kod) && /zgodaJuniora\(s, zid, "rodzice"\)/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")),
+        `P126 — 15-latek: bez zgód nie gra z seniorami (${przed.tekst}); rodzice: ${rodz}; lekarz z urazem — „${lekUraz}”, zdrowy — opinia; po zgodach: ${po.tekst}; stan w zapisie (OsobaFP.junior), oferty z juniorMozeGracSeniorow`); }
+    { const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; s.okres = { start: "2026-08-20", dzien: 0 };
+      const E = FP.ligaFP(s, "fI", 2026, undefined); const dr = E.druzyny[2];
+      const kand = (Object.values(s.zawodnicy) as any[]).filter((x: any) => x.klubId && x.wiek >= 20 && !x.uraz && FP.uprawnienie(s, x, "futsal", dr.nazwa).moze); const z: any = kand.find((x: any) => x.poz === "N") ?? kand[0]; s.mojKlub = z.klubId; z.kondycja = 100;
+      const o: any = FS.osobaFP(s, z.id); o.oferty = [{ id: "t1", dysc: "futsal", druzyna: dr.nazwa, miasto: dr.miasto, ligaKod: "fI", ligaNazwa: E.nazwa, poziom: 2, zwrot: 100, d: 0 }]; FP.przyjmijOferteFP(s, z.id, "t1");
+      const L: any = FS.stanFP(s).ligi[o.udzial.futsal.ligaKey]; let zaZapis: any = null;
+      for (let k = 0; k < Math.min(12, L.terminy.length); k++) { s.okres = { start: L.terminy[k], dzien: 0 }; z.kondycja = 100; z.uraz = undefined; z.kontuzja = 0; FP.futsalPlazaDnia(s); if (k === 5) zaZapis = JSON.parse(JSON.stringify(s)); }
+      for (let k = 6; k < Math.min(12, L.terminy.length); k++) { zaZapis.okres = { start: L.terminy[k], dzien: 0 }; const zz = zaZapis.zawodnicy[z.id]; zz.kondycja = 100; zz.uraz = undefined; zz.kontuzja = 0; FP.futsalPlazaDnia(zaZapis); }
+      const u = o.udzial.futsal, u2 = zaZapis.futsalPlaza.osoby[z.id].udzial.futsal; const pr = FP.profilFP(o, "futsal");
+      const druzyny10 = L.wyniki.flatMap((w: any) => w ?? []).filter((m: any) => m.a === L.druzyny.findIndex((d: any) => d.nazwa === dr.nazwa) || m.b === L.druzyny.findIndex((d: any) => d.nazwa === dr.nazwa)).reduce((x: number, m: any) => x + (m.z10mG?.[m.a === L.druzyny.findIndex((d: any) => d.nazwa === dr.nazwa) ? 1 : 0] ?? 0), 0);
+      ok(!!u && (u.z10m ?? 0) <= u.gole && (u.z10m ?? 0) <= druzyny10 && pr.z10m === (u.z10m ?? 0) && JSON.stringify(u) === JSON.stringify(u2) && /losFP\(s, "gole10mFP"/.test(czytaj("src/engine/futsalPlaza/dzien.ts")) && /Gole z rzutów z 10 metrów/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")),
+        `P130 — gole z 10 m osoby: ${u?.z10m ?? 0} z ${u?.gole} goli (drużyna z 10 m: ${druzyny10}) w ${u?.mecze} meczach; profil i panel; ciągła gra = gra z zapisem`);
+      // P134: kary walkowerowe w budżecie (karaSekcji) i wpis licencyjny w dzienniku
+      const LGw = await import("../../src/engine/futsalPlaza/liga"); const Lw = JSON.parse(JSON.stringify(L)); const idx = Lw.druzyny.findIndex((d: any) => d.nazwa === dr.nazwa); const [pa, pb] = Lw.terminarz[0].find(([a, b]: number[]) => a === idx || b === idx);
+      Lw.wyniki[0] = Lw.wyniki[0].map((m: any) => (m.a === pa && m.b === pb ? LGw.walkowerMeczuFP(Lw, 0, pa, pb, pa === idx ? 0 : 1, "niestawienie") : m));
+      const b0 = FP.budzetDruzyny(s, L, dr.nazwa, 100), b1 = FP.budzetDruzyny(s, Lw, dr.nazwa, 100); const kw = b1.koszty.find((k: any) => /kary walkowerowe/.test(k.tytul));
+      const lic = FP.licencjaLigi(s, L, dr.nazwa)!;
+      const SB = await import("../../src/engine/smaczkiB/stan"); const log = SB.osobaB(s, z.id).log.map((x: any) => x.tekst).join("\n");
+      ok(!!kw && kw.kwota === FP.karaSekcji("niestawienie-fI")!.zl && !b0.koszty.some((k: any) => /kary walkowerowe/.test(k.tytul)) && (lic.decyzja === "przyznana" ? !/Komisja ds\. Licencji/.test(log) : /Komisja ds\. Licencji Klubowych PZPN/.test(log) && u.licencjaWpis === true),
+        `P134 — walkower z niestawienia: koszt „${kw?.tytul}” ${kw?.kwota} zł (karaSekcji); licencja drużyny: ${lic.decyzja}${lic.sankcja ? ` (${lic.sankcja})` : ""} — ${lic.decyzja === "przyznana" ? "bez wpisu" : "wpis w dzienniku"}`); }
+    { const s0 = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s0.futsalPlaza; let traf: any = null;
+      for (let rok = 2027; rok <= 2040 && !traf; rok++) for (const kod of ["pEkstra", "pI"]) { if (traf) break; const s = JSON.parse(JSON.stringify(s0)); const B = FP.ligaFP(s, kod, rok, undefined);
+        const k = B.terminy.findIndex((t: string) => FP.burzaPrzeklada(FP.pogodaPlazy(s, t))); if (k >= 0) traf = { s, B, k, kod, rok }; }
+      if (!traf) ok(false, "P139 — nie znaleziono dnia zjazdu z długą burzą (2027–2040)");
+      else { const { s, B, k } = traf; const T = B.terminy[k]; const pg = FP.pogodaPlazy(s, T);
+        s.okres = { start: T, dzien: 0 }; for (let j = 0; j < k; j++) B.wyniki[j] = B.wyniki[j] ?? B.terminarz[j].map(([a, b]: number[]) => FP.symulujMecz(s, B, j, a, b));
+        FS.stanFP(s).ligi[B.key] = B; const dr = B.druzyny[B.terminarz[k][0][0]]; const z: any = Object.values(s.zawodnicy).find((x: any) => x.klubId && x.wiek >= 20 && !x.uraz); s.mojKlub = z.klubId;
+        FS.osobaFP(s, z.id).udzial.plaza = { dysc: "plaza", druzyna: dr.nazwa, ligaKey: B.key, ligaNazwa: B.nazwa, sezon: B.sezon, od: 0, mecze: 0, gole: 0, asysty: 0, zolte: 0, czerwone: 0, minuty: 0, oceny: 0, opuszczone: 0, zwrot: 0, zarobek: 0, mvp: 0 };
+        const dl = FP.dlaczegoNieGra(s, z.id, "plaza").powody.find((p: any) => p.kod === "nnw")!;
+        FP.futsalPlazaDnia(s); const nowa = B.terminy[k]; const przel = B.przelozone?.[k]; const pusta = !B.wyniki[k];
+        s.okres = { start: nowa, dzien: 0 }; z.uraz = undefined; FP.futsalPlazaDnia(s); const m = B.wyniki[k]?.[0];
+        const W = m ? FP.relacjaMeczu(s, B, k, m) : []; const pg2 = FP.pogodaPlazy(s, nowa); const tw = W.map((x: any) => x.tekst).join("\n");
+        const b = FP.budzetDruzyny(s, B, dr.nazwa, 0);
+        ok(pusta && nowa > T && przel?.z === T && przel.przerwa === pg.przerwaMin && !!m && /Mecz przełożony z/.test(tw) && tw.includes(`Pogoda: ${pg2.temp} °C, wiatr ${pg2.wiatr} km/h`) && (!pg2.burza || tw.includes(`na ${pg2.przerwaMin} minut`))
+          && dl.ok && /NNW/.test(dl.tekst) && b.koszty.some((x: any) => /ubezpieczenie NNW/.test(x.tytul)) && /przełożone na następny dzień zjazdu/.test(czytaj("src/engine/futsalPlaza/przepisyMeczu.ts")),
+          `P139 — ${traf.kod} ${traf.rok}: burza ${T} (przerwa ${pg.przerwaMin} min > ${FP.POGODA_PLAZY.przelozeniePowyzejMin}) — kolejka przełożona na ${nowa}, rozegrana; relacja: ta sama pogoda nowego dnia; P132 — dopuszczenie: ${dl.tekst}, koszt NNW w budżecie`); } }
     // 2.1.20: komplety hali i plaży jako dane i ekonomia (FE art. 32.5, 32.1 b, 10.8; umowa sprzętowa wspólnym kodem sponsorów 11 × 11)
     { const KP = await import("../../src/engine/futsalPlaza/komplety"), SZ = await import("../../src/engine/generatorSponsorow/szczebel"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
       const E = FP.ligaFP(s, "fEkstra", 2026, undefined), Z = FP.ligaFP(s, "fZPN", 2026, "mazowieckie"), B = FP.ligaFP(s, "pEkstra", 2027, undefined);
@@ -6164,7 +6211,7 @@ async function sekcja100HalaSesja3() {
       ok(ok1.ok && !bP.ok && /mniej miejsc/.test(bP.bledy.join()) && FP.sprawdzProtokol("futsal", bez.slice(0, 12), ctx).ok && !oP.ok && /spoza UE/.test(oP.bledy.join()) && !pl.ok && FP.mlodziezowiec({ id: "a", wiek: 21, rokUr: 2005, polak: true, ue: true }, ctx, "futsal") === false && FP.mlodziezowiec({ id: "a", wiek: 20, rokUr: 2006, polak: true, ue: true }, ctx, "futsal"), "P124 — 2 młodzieżowców (ur. 2006+ w 2026/27) albo mniej miejsc w protokole (12 zamiast 14), najwyżej 2 spoza UE, na plaży co najmniej 3 Polaków na boisku"); }
     { const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; const L = FP.ligaFP(s, "fEkstra", 2026, undefined);
       ok(FP.wniosekWTerminie(L, "2026-08-28", 15) && !FP.wniosekWTerminie(L, "2026-08-28", 16) && !FP.wniosekWTerminie(L, "2026-09-05", 10) && FP.badaniaWazne("2026-01-10", "2027-01-09") && !FP.badaniaWazne("2026-01-10", "2027-01-10"), "P125 — Extranet: ostatni dzień okna (28.08) do 16:00, później — poza oknem; badania ważne 12 miesięcy"); }
-    ok(FP.juniorMozeGracSeniorow(16).moze && !FP.juniorMozeGracSeniorow(15, true).moze && FP.juniorMozeGracSeniorow(15, true, true).moze && !FP.juniorMozeGracSeniorow(14, true, true).moze && /if \(!t \|\| .*z\.wiek < 16/.test(czytaj("src/engine/futsalPlaza/dzien.ts")), "P126 — senior od 16 lat; 15-latek tylko ze zgodą rodziców i opinią lekarza; 14 — nie; oferty dla osób od 16 lat");
+    ok(FP.juniorMozeGracSeniorow(16).moze && !FP.juniorMozeGracSeniorow(15, true).moze && FP.juniorMozeGracSeniorow(15, true, true).moze && !FP.juniorMozeGracSeniorow(14, true, true).moze && /if \(!t \|\| .*juniorMozeGracSeniorow\(z\.wiek/.test(czytaj("src/engine/futsalPlaza/dzien.ts")), "P126 — senior od 16 lat; 15-latek tylko ze zgodą rodziców i opinią lekarza; 14 — nie; oferty wg juniorMozeGracSeniorow");
     { const a = FP.rozpatrzProtest({ dysc: "futsal", godzinPoMeczu: 47, kaucja: true, zasadny: true }), b = FP.rozpatrzProtest({ dysc: "futsal", godzinPoMeczu: 49, kaucja: true, zasadny: true }), c = FP.rozpatrzProtest({ dysc: "plaza", godzinPoMeczu: 1, kaucja: true, decyzjaSedziego: true, zasadny: true }), d = FP.rozpatrzProtest({ dysc: "plaza", godzinPoMeczu: 3, kaucja: true, zasadny: true }), e = FP.rozpatrzProtest({ dysc: "futsal", godzinPoMeczu: 10, kaucja: false, zasadny: true });
       ok(a.uwzgledniony && a.kaucjaZwrot && a.odwolanie && !b.rozpatrzony && !c.rozpatrzony && !d.rozpatrzony && !e.rozpatrzony, "P127 — protest: futsal 48 h + kaucja 500 zł (zwrot po uwzględnieniu, odwołanie), plaża 2 h, decyzja sędziego bez protestu, bez kaucji — nierozpatrywany"); }
     ok(FP.punktyFairPlay(3, 1) === 6 && !/fairPlay|FairPlay|punktyFairPlay/.test(czytaj("src/engine/futsalPlaza/liga.ts")), "P128 — klasyfikacja kartek (model: żółta 1, czerwona 3) bez wpływu na tabelę (regulamin FE nie przewiduje Fair Play w kryteriach)");

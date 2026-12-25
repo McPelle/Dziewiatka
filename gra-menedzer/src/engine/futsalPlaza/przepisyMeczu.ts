@@ -243,8 +243,10 @@ export function czerwonePlaza(jednoczesnieWykluczonych: number): { przerwany: bo
 /** Uzupełnienie składu: po 2 min albo po golu rywala (Przepis 3.8). */
 export const uzupelnienie = (sekundOdKartki: number, golRywala: boolean) => golRywala || sekundOdKartki >= 120;
 
-// ——— P139: pogoda na plaży — opis w Zasadach (logika: nawierzchnia.ts → pogodaPlazy) ———
-dodaj({ kod: "P139", dysc: "plaza", tresc: "Pogoda na plaży: o tym, czy da się grać, decydują sędziowie — burza przerywa mecz, który wznawia się po jej przejściu; w upale regulamin może dać przerwę na napój do 1 minuty w każdej tercji." });
+// ——— P139: pogoda na plaży — opis w Zasadach (logika: nawierzchnia.ts → pogodaPlazy, burzaPrzeklada; dzień: dzien.ts → rozegrajLigi) ———
+// Przepisy Gry w Piłkę Nożną Plażową FIFA 2024/25, Przepis 5 (sędzia może mecz przerwać lub zakończyć) i 7.5 (przerwy na napój). Próg przełożenia
+// (przerwa ponad 30 minut) i termin zaległego meczu — MODEL GRY (README).
+dodaj({ kod: "P139", dysc: "plaza", tresc: "Pogoda na plaży: o tym, czy da się grać, decydują sędziowie — burza przerywa mecz, który wznawia się po jej przejściu. Gdy burza nie mija przez ponad pół godziny, mecze zjazdu tego dnia zostają przełożone na następny dzień zjazdu (po ostatnim dniu zjazdu — na kolejny zjazd); w nowym terminie burza już tylko przerywa grę. W upale regulamin może dać przerwę na napój do 1 minuty w każdej tercji." });
 
 // ——— P140: protokół meczu plażowego ———
 // Przepisy Gry w Piłkę Nożną Plażową FIFA 2024/25, Przepis 3.1–3.2: 5 zawodników (w tym bramkarz), mecz nie rusza przy mniej niż 3; zmiany bez
