@@ -313,15 +313,20 @@ export interface Wynik {
   walkower?: boolean; // wynik zweryfikowany jako walkower (bez protestu do Wydziału Gier)
   karne?: [number, number]; // puchar: seria rzutów karnych (trafione gospodarzy, gości) — gd/gg mają wtedy +1 dla zwycięzcy serii (puchar.ts)
   staty?: { pos: [number, number]; strz: [number, number]; celne: [number, number]; rozne: [number, number]; xg?: [number, number]; faule?: [number, number]; spalone?: [number, number]; slupki?: [number, number]; obronione?: [number, number] }; // statystyki meczu (posiadanie %, strzały, celne, rożne, xG, faule, spalone, słupki, obrony)
-  sedzia?: { /** 2.1.19: delegat meczowy (PZPN: 1.–3. Liga i Ekstraklasa; ZPN: mecz podwyższonego ryzyka) — przepisyPzpn/delegat */ delegat?: { nazwisko: string; organ: "PZPN" | "ZPN"; profil: string }; glowny: string; styl: "łagodny" | "normalny" | "surowy"; asystenci: string[]; techniczny?: string; var: boolean; avar: boolean; klasa?: string; varSedzia?: string; avarSedzia?: string; fifa?: boolean; real?: boolean; region?: string; /** P22: chorągiewki u klubowych asystentów gospodarzy i gości (klasy A–C) */ klubowi?: true }; // obsada sędziowska meczu (PZPN): komplet + uprawnienia/klasa + VAR/AVAR; realni na szczeblu centralnym
+  sedzia?: { /** 2.1.19: delegat meczowy (PZPN: 1.–3. Liga i Ekstraklasa; ZPN: mecz podwyższonego ryzyka) — przepisyPzpn/delegat */ delegat?: { nazwisko: string; organ: "PZPN" | "ZPN"; profil: string; /** P47: ocena organizacji i uwagi z raportu delegata (przepisyPzpn/delegat) */ ocena?: string; uwagi?: string[] }; /** P47: obserwator sędziów (generatorSedziow/oceny): obecność i rodzaj obserwacji, imię i nazwisko (gdy znane) */ obserwacja?: "stadion" | "tv" | "komisja" | "brak"; obserwator?: string; glowny: string; styl: "łagodny" | "normalny" | "surowy"; asystenci: string[]; techniczny?: string; var: boolean; avar: boolean; klasa?: string; varSedzia?: string; avarSedzia?: string; fifa?: boolean; real?: boolean; region?: string; /** P22: chorągiewki u klubowych asystentów gospodarzy i gości (klasy A–C) */ klubowi?: true }; // obsada sędziowska meczu (PZPN): komplet + uprawnienia/klasa + VAR/AVAR; realni na szczeblu centralnym
   oceny?: { id: string; ocena: number }[]; // oceny Twoich zawodników w tym meczu (Mecze → relacja)
   doliczony?: [number, number]; // doliczony czas gry [I połowa, II połowa] w minutach
   /** P47 (2.1.22): składy meczu gracza obu drużyn do protokołu (XI z protokołu meczu; ławka — w meczu na żywo cała, w symulacji z rezerwowych, którzy weszli) */
   sklady?: { dom: { xi: string[]; lawka?: string[] }; gosc: { xi: string[]; lawka?: string[] } };
   /** P47: liczba widzów meczu gracza (ten sam licznik co frekwencja ligi) */
   widzowie?: number;
+  /** P47 (2.1.26): osoby funkcyjne na ławce obu drużyn w dniu meczu (IFAB Przepis 3 — osoby funkcyjne zespołu; engine/protokolMeczu) */
+  lawkaSztab?: { dom: OsobaLawki[]; gosc: OsobaLawki[] };
   zt?: string; // mecz tła (każda liga piramidy): krótki zapis strzelców/kartek/urazów (engine/zdarzeniaKompakt.ts) — relacja w karcie meczu
 }
+
+/** P47: osoba funkcyjna drużyny w protokole meczu (funkcja, imię i nazwisko). */
+export interface OsobaLawki { funkcja: string; nazwa: string }
 
 export interface Zdarzenie {
   min: number;

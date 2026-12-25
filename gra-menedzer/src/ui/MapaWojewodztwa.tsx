@@ -596,7 +596,7 @@ export function MapaWojewodztwa({ s, odswiez }: { s: StanGry; odswiez?: () => vo
       {rywaleLista.map(({ p, d }) => (
         <Pressable key={p.id} onPress={() => { setWyb(p.id); doPunktu(p.x, p.y, Math.max(r.z, zFit * 2.5), true); }} style={[st.wiersz, { gap: 10, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: K.linia, backgroundColor: p.id === wyb ? "rgba(255,206,71,0.1)" : "transparent" }]}>
           <Herb klub={p.k} rozmiar={26} />
-          <Text style={[st.tekst, { fontSize: 13, flexShrink: 1 }]} numberOfLines={1}>{p.k.nazwa}</Text>
+          <Text style={[st.tekst, { fontSize: 13, flexShrink: 1 }]} numberOfLines={2} /* Z8: długie nazwy (Bruk-Bet Termalica Nieciecza) bez „…” */>{p.k.nazwa}</Text>
           {/* derby: ikona wektorowa (było emoji 🔥) */}
           {derby.has(p.id) ? <Ikona nazwa="ogien" rozmiar={14} kolor="#ff7a45" /> : null}
           <View style={{ flex: 1 }} />

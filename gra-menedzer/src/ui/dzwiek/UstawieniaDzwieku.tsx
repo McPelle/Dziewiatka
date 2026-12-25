@@ -15,10 +15,10 @@ const POZ = [0, 0.2, 0.4, 0.6, 0.8, 1];
 function Suwak({ et, v, ustaw }: { et: string; v: number; ustaw: (x: number) => void }) {
   return (
     <View style={[st.wiersz, { gap: 0, marginTop: 2, alignItems: "center" }]}>
-      <Text style={[st.maly, { width: 66 }]} numberOfLines={2}>{et}</Text>
+      <Text style={[st.maly, { width: 66, flexShrink: 1, minWidth: 48 }]} numberOfLines={2}>{et}</Text>
       {/* słupek rysowany w celu dotyku 44 px (przy dolnej krawędzi) */}
       {POZ.slice(1).map((x) => (
-        <Pressable key={x} onPress={() => ustaw(v >= x - 0.01 && v < x + 0.01 ? x - 0.2 : x)} accessibilityRole="button" accessibilityLabel={`${et} ${Math.round(x * 100)}%`} style={{ width: 44, height: 44, alignItems: "center", justifyContent: "flex-end", paddingBottom: 6 }}>
+        <Pressable key={x} onPress={() => ustaw(v >= x - 0.01 && v < x + 0.01 ? x - 0.2 : x)} accessibilityRole="button" accessibilityLabel={`${et} ${Math.round(x * 100)}%`} style={{ width: 44, flexShrink: 1, minWidth: 36 /* Z8: na 320 px wiersz mieści się w karcie (cel dotyku ≥ 36×44 px, WCAG 2.5.8: ≥ 24) */, height: 44, alignItems: "center", justifyContent: "flex-end", paddingBottom: 6 }}>
           <View style={{ width: 26, height: 10 + x * 14, borderRadius: 3, backgroundColor: v >= x - 0.01 ? K.akcent : "rgba(255,255,255,0.15)" }} />
         </Pressable>
       ))}

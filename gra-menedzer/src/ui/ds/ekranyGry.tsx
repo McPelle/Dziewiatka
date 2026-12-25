@@ -40,9 +40,9 @@ export const PasekLiczb = memo(function PasekLiczb({ statystyki, styl, wKarcie, 
         {statystyki.map((st, i) => (
           <View key={st.e} style={{ flex: 1, minWidth: 0, paddingVertical: duzy ? ODST.m : ODST.s + 2, paddingHorizontal: 4, alignItems: "center", justifyContent: "center", borderLeftWidth: i ? 1 : 0, borderLeftColor: "rgba(255,255,255,0.07)", ...kaskada(i + 1, 50) }}>
             {typeof st.v === "string" || typeof st.v === "number"
-              ? <Text numberOfLines={1} style={[duzy ? TYP.h2 : TYP.h3, { color: st.kolor ?? KOL.tekst, fontWeight: "900" }, rozmiarLiczby(String(st.v), duzy, statystyki.length)]}>{st.v}</Text>
+              ? <Text numberOfLines={1} style={[duzy ? TYP.h2 : TYP.h3, { color: st.kolor ?? KOL.tekst, fontWeight: "900" }, rozmiarLiczby(String(st.v), duzy, statystyki.length, u.szer)]}>{st.v}</Text>
               : <View style={{ minHeight: duzy ? 24 : 21, justifyContent: "center" }}>{st.v}</View>}
-            <Text numberOfLines={1} style={[TYP.etykieta, { color: KOL.tekst3, marginTop: 2 }, etykietaLiczby(st.e, duzy, statystyki.length)]}>{st.e}</Text>
+            <Text numberOfLines={1} style={[TYP.etykieta, { color: KOL.tekst3, marginTop: 2 }, etykietaLiczby(st.e, duzy, statystyki.length, u.szer)]}>{st.e}</Text>
           </View>
         ))}
       </View>

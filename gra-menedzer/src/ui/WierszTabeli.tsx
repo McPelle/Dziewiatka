@@ -15,21 +15,11 @@ import { trybDaltonizmu } from "./dostepnosc";
 /** Kolory stref tabeli — wspólne dla wiersza i legendy. */
 export { KOLOR_STREFY, STREFY_DALTONIZM, ZNAK_STREFY } from "./dostepnosc/strefy"; // P118: kolory stref zależne od trybu dla daltonistów
 import { ZNAK_STREFY, type Strefa } from "./dostepnosc/strefy";
-import { KOLOR_STREFY } from "./dostepnosc/strefy";
+import { KOLOR_STREFY, strefaMiejsca as strefaMiejscaCzysta } from "./dostepnosc/strefy";
 export type { Strefa };
 /** Strefa miejsca (0-based i) wg stref ligi — wspólne dla zakładki Tabela i kafla „Tabela wokół Ciebie”. */
-export function strefaMiejsca(i: number, n: number, z: { awans: number; spadek: number; barazA: [number, number] | null; barazU: [number, number] | null; pomin?: number[] }): Strefa | null {
-  // `pomin` — miejsca drużyn bez prawa awansu (rezerwy): strefa awansu i baraży przesuwa się na kolejne drużyny tabeli
-  const pom = z.pomin ?? [];
-  const skok = pom.filter((m) => m <= i).length; // pominięte drużyny powyżej
-  const bez = pom.includes(i + 1);
-  const j = i - skok; // miejsce wśród drużyn uprawnionych do awansu (0-based)
-  const w = (r: [number, number] | null, x: number) => !!r && x + 1 >= r[0] && x + 1 <= r[1];
-  if (!bez && j < z.awans) return "awans";
-  if (i >= n - z.spadek) return "spadek";
-  if (!bez && w(z.barazA, j)) return "barazA";
-  return w(z.barazU, i) ? "barazU" : null;
-}
+// Z16 (2.1.26): reguła w czystym module dostepnosc/strefy (tester, pełna tabela, kafel) — tu ta sama funkcja
+export function strefaMiejsca(...a: Parameters<typeof strefaMiejscaCzysta>): Strefa | null { return strefaMiejscaCzysta(...a); }
 
 export function WierszTabeli({ klub, w, nr, ja, strefa, onPress, kolumny }: {
   klub: Klub; w: Wiersz; nr: number; ja: boolean;
