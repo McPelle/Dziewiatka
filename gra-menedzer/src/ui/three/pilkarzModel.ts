@@ -793,11 +793,16 @@ function mankietCywila(korzen: THREE.Object3D, kolor: string, skora: THREE.MeshS
 const CYWIL_4K = true;
 /** G5.19: indeks trójkątów scalonego LOD wg osoby — zawodnik bez spodni (11), osoba w ubraniu cywilnym bez spodenek (5), getrów (6),
  *  skarpet (7), lajkr (3) i skóry nóg pod spodniami. Pamięć podręczna na geometrię źródłową i wariant. */
-const LOD_IX = new WeakMap<THREE.BufferGeometry, Partial<Record<"z" | "c", THREE.BufferAttribute | null>>>();
-function indeksLod(src: THREE.BufferGeometry, cywil: boolean): THREE.BufferAttribute | null {
+const LOD_IX = new WeakMap<THREE.BufferGeometry, Partial<Record<"z" | "c" | "zb" | "cb", THREE.BufferAttribute | null>>>();
+// 2.1.26 (sesja 5, plaża — zgłoszenie S3: szaro-białe łydki i stopy na LOD 1/2): `boso` — z grupy stroju znikają getry, skarpety
+// i buty (n 6, 7, 8), które przykrywały skórę nóg (SkoraLod, materiał skóry jak ręce) kolorem z palety portretu.
+function indeksLod(src: THREE.BufferGeometry, cywil: boolean, boso = false): THREE.BufferAttribute | null {
   const ix = src.getIndex(), nr = src.getAttribute("_czesc"), P = src.getAttribute("position"); if (!ix || !nr) return ix;
-  const zap = LOD_IX.get(src) ?? {}; const kl = cywil ? "c" : "z"; if (zap[kl] !== undefined) return zap[kl]!;
-  const ukryj = (v: number) => { const n = Math.round(nr.getX(v)); return cywil ? n === 5 || n === 6 || n === 7 || n === 3 || (n === 0 && P.getY(v) < 0.98) : n === 11; };
+  const zap = LOD_IX.get(src) ?? {}; const kl = ((cywil ? "c" : "z") + (boso ? "b" : "")) as "z" | "c" | "zb" | "cb"; if (zap[kl] !== undefined) return zap[kl]!;
+  const stroj = boso && src.userData.scalone !== "SkoraLod";
+  const ukryj = (v: number) => { const n = Math.round(nr.getX(v));
+    if (stroj && (n === 6 || n === 7 || n === 8)) return true;
+    return cywil ? n === 5 || n === 6 || n === 7 || n === 3 || (n === 0 && P.getY(v) < 0.98) : n === 11; };
   const wy: number[] = []; for (let t = 0; t < ix.count; t += 3) { const a = ix.getX(t), b = ix.getX(t + 1), c = ix.getX(t + 2); if (!(ukryj(a) && ukryj(b) && ukryj(c))) wy.push(a, b, c); }
   const at = wy.length === ix.count ? ix : new THREE.BufferAttribute(P.count > 65535 ? Uint32Array.from(wy) : Uint16Array.from(wy), 1);
   zap[kl] = at; LOD_IX.set(src, zap); return at;
@@ -912,7 +917,7 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
     const grupa = sm.geometry.userData.scalone as string, src = sm.geometry, nr = src.getAttribute("_czesc"), P = src.getAttribute("position");
     const geo = new THREE.BufferGeometry(); for (const k of Object.keys(src.attributes)) geo.setAttribute(k, src.attributes[k]);
     for (const k of Object.keys(src.morphAttributes)) geo.morphAttributes[k] = src.morphAttributes[k];
-    geo.morphTargetsRelative = src.morphTargetsRelative; geo.setIndex(indeksLod(src, c4k)); geo.userData = src.userData; geo.boundingSphere = src.boundingSphere;
+    geo.morphTargetsRelative = src.morphTargetsRelative; geo.setIndex(indeksLod(src, c4k, !!o.boso)); geo.userData = src.userData; geo.boundingSphere = src.boundingSphere;
     const kol = new Float32Array(P.count * 3), c = new THREE.Color(), kom = (hex: string) => c.set(hex).multiplyScalar(1.45); // ×1,45: tekstura skóry ≈ 0,7
     const kKosz = new THREE.Color(o.koszulka), kDod = new THREE.Color(dod ?? o.koszulka), kSkora = new THREE.Color(odcienSkory(o.skora));
     // kołnierz (kolor ściągacza jak shader koszulki) i lamówka krótkiego rękawa — widoczne z daleka, bez „przeskoku” przy zmianie poziomu
