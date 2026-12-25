@@ -242,7 +242,7 @@ if (process.argv.includes("--sekwencja-26")) {
   const { p, c } = await strona(`tempo=1&profil=${prof}&noc=${noc ? 1 : 0}&godz=${noc ? "20:30" : "15:00"}${process.env.WIDZOWIE ? "&widzowie=" + process.env.WIDZOWIE : ""}`, UA17, { width: W, height: Hh }, 1);
   await p.waitForTimeout(8000);
   await p.evaluate((k) => { window.__kl = 0; const f = () => { window.__kl++; requestAnimationFrame(f); }; requestAnimationFrame(f); window.__klatka = k; }, KROK);
-  const kadry = []; const opis = () => p.evaluate(() => { const r = window.__rdzen, n = r.narz; return n.powtorka ? `powtórka: ${n.powtorka}` : `${r.rezyser.teraz.rodzaj}${r.rezyser.wymuszoneTeraz ? " (" + r.rezyser.wymuszoneTeraz + ")" : ""}`; });
+  const kadry = []; const opis = () => p.evaluate(() => { const r = window.__rdzen, n = r.narz; const cz = n.cieszynka, cs = r.o.cieszy && r.o.t < r.o.cieszy.do ? ` · cieszynka ${cz ? cz.klip + (cz.gest ? " ✓" : " ✗") : "bieg"}` : ""; return (n.powtorka ? `powtórka: ${n.powtorka}` : `${r.rezyser.teraz.rodzaj}${r.rezyser.wymuszoneTeraz ? " (" + r.rezyser.wymuszoneTeraz + ")" : ""}`) + cs; });
   const kadr = async (t) => { await p.evaluate(() => { window.__klatka = 0; }); await p.waitForTimeout(250); kadry.push([(await p.screenshot({ type: "jpeg", quality: 72 })).toString("base64"), `${t.toFixed(1)} s · ${await opis()}`]); await p.evaluate((k) => { window.__klatka = k; }, KROK); };
   const czekajKl = async (n) => { const k0 = await p.evaluate(() => window.__kl); await p.waitForFunction((k) => window.__kl >= k, k0 + n, { timeout: 600000, polling: 50 }); };
   let t = 0; await kadr(t); for (let i = 0; i < 2; i++) { await czekajKl(Math.round(2 / KROK)); t += 2; await kadr(t); } // szeroki plan TV
