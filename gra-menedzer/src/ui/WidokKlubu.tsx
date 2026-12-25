@@ -41,6 +41,7 @@ import { przydomek } from "../data/przydomki";
 import { stazTrenera, trenerKlubu } from "../data/trenerzy";
 import { Twarz, TwarzSztabu, dnaOsoby } from "./Twarz";
 import { dnaTreneraKlubu } from "../engine/generatorAkcji/trenerAI";
+import { czyKarieraZawodnika } from "../engine/karieraZawodnika/wspolne"; // Z7
 import { ProfilTreneraRywala } from "./menu/ProfilTreneraRywala";
 import { Sponsorzy } from "./Sponsorzy";
 import { Bezpieczenstwo } from "./Bezpieczenstwo";
@@ -85,6 +86,7 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
   useEffect(() => (klubId ? oknoOtwarte("klub", klubId) : undefined), [klubId]); // 2.1.22: po restarcie strony wracamy do tego okna
   const klub = klubId ? s.kluby[klubId] : undefined;
   const moj = klubId === s.mojKlub;
+  const trenerMoj = moj && !czyKarieraZawodnika(s); // Z7 (2.1.26): w karierze zawodnika klub gracza prowadzi trener AI — jego twarz, wiek i opis jak w każdym klubie
   const real = klub ? STADIONY[klub.nazwa] : undefined;
   const liga = klub ? s.ligi[klub.poziom - 1] : undefined;
   const miejsce = klub && liga ? tabelaLigi(s, liga).findIndex((w) => w.klubId === klub.id) + 1 : 0;
@@ -163,11 +165,11 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
               <View style={{ marginTop: 14 }}>
                 <Text style={st.naglowek}>👔 Trener</Text>
                 <View style={[st.wiersz, { gap: 12, marginTop: 4 }]}>
-                  <TwarzSztabu s={s} klubId={klub.id} osobaId={moj ? "trener-moj" : `trener:${klub.id}`} seed={moj ? (s.trenerSeed ?? s.trener ?? "Trener") : trenerKlubu(klub)} realna={!moj && !!klub.trenerReal} rozmiar={48} zdjecie={moj ? s.trenerZdjecie : undefined} rola="trener" wiek={moj ? wiekTreneraGracza(s) : klub.trenerWiek} dna={moj ? dnaTreneraGracza(s) : dnaTreneraKlubu(s, klub.id)} />
+                  <TwarzSztabu s={s} klubId={klub.id} osobaId={trenerMoj ? "trener-moj" : `trener:${klub.id}`} seed={trenerMoj ? (s.trenerSeed ?? s.trener ?? "Trener") : trenerKlubu(klub)} realna={!trenerMoj && !!klub.trenerReal} rozmiar={48} zdjecie={trenerMoj ? s.trenerZdjecie : undefined} rola="trener" wiek={trenerMoj ? wiekTreneraGracza(s) : klub.trenerWiek} dna={trenerMoj ? dnaTreneraGracza(s) : dnaTreneraKlubu(s, klub.id)} />
                   <View style={{ flex: 1 }}>
-                    <Text style={[st.tekst, { fontSize: 15, fontWeight: "700" }]}>{moj ? `${s.trener} (Ty)` : trenerKlubu(klub)}</Text>
+                    <Text style={[st.tekst, { fontSize: 15, fontWeight: "700" }]}>{trenerMoj ? `${s.trener} (Ty)` : trenerKlubu(klub)}</Text>
                     <Text style={st.maly}>
-                      {moj ? (s.trenerLicencja ? `Licencja UEFA ${s.trenerLicencja}` : "Trener-menedżer") : [klub.trenerLicencja ? `Licencja UEFA ${klub.trenerLicencja}` : null, klub.trenerOd != null ? `w klubie od ${klub.trenerOd} (${stazTrenera(klub, s.sezon)} sez.)` : null].filter(Boolean).join(" · ")}
+                      {trenerMoj ? (s.trenerLicencja ? `Licencja UEFA ${s.trenerLicencja}` : "Trener-menedżer") : [klub.trenerLicencja ? `Licencja UEFA ${klub.trenerLicencja}` : null, klub.trenerOd != null ? `w klubie od ${klub.trenerOd} (${stazTrenera(klub, s.sezon)} sez.)` : null].filter(Boolean).join(" · ")}
                     </Text>
                     {moj ? (
                       urEdycja ? (
@@ -210,7 +212,7 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
                     if (!p) return null;
                     return (
                       <View key={rola} style={[st.wiersz, { gap: 10, paddingVertical: 4, borderTopWidth: 1, borderTopColor: K.linia }]}>
-                        <TwarzSztabu s={s} klubId={klub.id} osobaId={`${klub.id}:${imieINazwisko(p)}`} seed={`${imieINazwisko(p)}`} rozmiar={30} wiek={p.wiek} rola="sztab" dna={p.dna ?? dnaOsoby("sztab", `${klub.id}:${imieINazwisko(p)}`)} />
+                        <TwarzSztabu s={s} klubId={klub.id} osobaId={`${klub.id}:${imieINazwisko(p)}`} seed={`${imieINazwisko(p)}`} rozmiar={30} wiek={p.wiek} kraj={p.kraj} rola="sztab" dna={p.dna ?? dnaOsoby("sztab", `${klub.id}:${imieINazwisko(p)}`)} />
                         <View style={{ flex: 1 }}>
                           <Text style={[st.tekst, { fontSize: 13 }]}>{p.imie} {p.nazwisko}</Text>
                           <Text style={st.maly}>{NAZWA_ROLI[rola]} · {"★".repeat(p.poziom)}{"☆".repeat(5 - p.poziom)}{p.kontraktDo != null ? ` · do ${p.kontraktDo}` : ""}</Text>
