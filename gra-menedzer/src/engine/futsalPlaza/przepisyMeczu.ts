@@ -179,6 +179,18 @@ export const czasDogrywki = (d: Dyscyplina) => ROZSTRZYGNIECIE[d].dogrywka.reduc
 // (Regulamin FE art. 16, II/25 art. 20, II/29 art. 16); Futsal Ekstraklasa — wycofanie: spadek o dwie klasy i sankcje finansowe (art. 8).
 // Plaża — trzecia jednoczesna czerwona kartka w drużynie: przerwanie meczu i walkower 0:5 (II/29 art. 10 ust. 6). Kary za kartki zawodników —
 // rozwoj / dzien (2.0.6, uproszczone — README „Luki”).
+/** 2.1.26 (H26) — plaża: kto wykonuje rzut wolny i rzut karny. Beach Soccer Laws of the Game 2024/25 (FIFA, w mocy od 4.11.2024), Przepis 13.2:
+ *  „If the offence was a foul, the player who was fouled must take the kick, unless this player has been seriously injured, in which case it
+ *  must be taken by the substitute who replaces the fouled player. If the offence was not a foul, e.g. handball, the free kick may be taken by
+ *  any player or substitute”; Przepis 14.1 — to samo przy rzucie karnym; Przepis 13.2 — wykonanie przez kolegę wskazanego zawodnika: napomnienie
+ *  i rzut wolny dla broniących. Wcześniejszych wydań przepisów nie sprawdzano (od kiedy reguła obowiązuje — niezweryfikowane). Futsal — reguły
+ *  nie ma (FIFA Futsal Laws 2025/26, Przepis 13: wykonuje dowolny zawodnik). */
+export const WYKONAWCA_RZUTU_PLAZA = { przepis: "Beach Soccer Laws 2024/25, Przepis 13.2 i 14.1", faulowany: true, zmiennikGdyUraz: true } as const;
+/** Wykonawca rzutu wolnego / karnego po przewinieniu: plaża i faul — sfaulowany (przy poważnym urazie jego zmiennik); inaczej — dowolny (undefined). */
+export function wykonawcaRzutu(dysc: Dyscyplina, faul: boolean, faulowany: string, zmiennik?: string, uraz = false): string | undefined {
+  if (dysc !== "plaza" || !faul) return undefined; return uraz ? zmiennik : faulowany;
+}
+
 export const KARY_SEKCJI: { kod: string; dysc: Dyscyplina; opis: string; zl?: number; zlZakres?: [number, number]; pkt?: [number, number]; skutek?: string }[] = [
   { kod: "niestawienie-fI", dysc: "futsal", opis: "niestawienie się na mecz — I liga futsalu", zl: 5000, skutek: "walkower 0:5" },
   { kod: "niestawienie-fII", dysc: "futsal", opis: "niestawienie się na mecz — II liga futsalu", zl: 2000, skutek: "walkower 0:5" },

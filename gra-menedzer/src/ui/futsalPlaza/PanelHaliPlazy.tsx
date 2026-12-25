@@ -93,7 +93,7 @@ function Dysc({ s, zid, d, w, gracz, akcja, odsw, styl }: { s: StanGry; zid: str
           {x.liga ? (
             <View style={{ marginTop: 8 }}>
               <Text style={[st.maly, { fontWeight: "800", color: K.tekst }]}>Tabela ({x.liga.rozegrane}/{x.liga.kolejek} kolejek)</Text>
-              {x.liga.tabela.map((r) => <View key={r.i} style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 2 }}><HerbFP nazwa={r.nazwa} rozmiar={16} /><Text style={[st.maly, { flex: 1 }, r.moja ? { color: K.akcent, fontWeight: "800" } : null]}>{r.poz}. {r.nazwa} — {r.pkt} pkt ({r.m} m., {r.bz}:{r.bs}){r.strefa ? <Text style={{ color: KOLOR_STREFY[r.kodStrefy ?? ""] ?? K.szary }}>{`  · ${r.strefa}`}</Text> : null}</Text></View>)}
+              {x.liga.tabela.map((r) => <View key={r.i} style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 2 }}><HerbFP nazwa={r.nazwa} rozmiar={16} /><Text style={[st.maly, { flex: 1 }, r.moja ? { color: K.akcent, fontWeight: "800" } : null]}>{r.poz}. {r.nazwa} — {r.pkt} pkt{r.ujemne ? ` (w tym −${r.ujemne} — licencja)` : ""} ({r.m} m., {r.bz}:{r.bs}){r.strefa ? <Text style={{ color: KOLOR_STREFY[r.kodStrefy ?? ""] ?? K.szary }}>{`  · ${r.strefa}`}</Text> : null}</Text></View>)}
             </View>
           ) : null}
           {gracz ? <Przycisk t="Zakończ grę w tej drużynie" kolor="#ff6470" na={() => potwierdz("Odejść z drużyny? W tym sezonie nie zagrasz już w innym klubie tej dyscypliny.", () => akcja(zakonczUdzial(s, zid, d)), "Odejdź")} /> : null}
@@ -119,7 +119,7 @@ function Dysc({ s, zid, d, w, gracz, akcja, odsw, styl }: { s: StanGry; zid: str
       </Sekcja>
       {x.licencja ? (
         <Sekcja tytul={`Licencja klubowa ${x.licencja.sezon}/${String(x.licencja.sezon + 1).slice(2)}`} ikona="📄" styl={styl}>
-          <WierszDanych pierwszy etyk="Decyzja" wart={`${x.licencja.decyzja}${x.licencja.sankcja ? ` · ${x.licencja.sankcja}` : ""} (${x.licencja.data})`} kolor={x.licencja.decyzja === "przyznana" ? "#3fd47f" : "#ffd166"} />
+          <WierszDanych pierwszy etyk="Decyzja" wart={`${x.licencja.decyzja}${x.licencja.sankcja ? ` · ${x.licencja.sankcja}${/pkt/.test(x.licencja.sankcja) ? " (odjęte w tabeli)" : " (w kosztach budżetu)"}` : ""} (${x.licencja.data})`} kolor={x.licencja.decyzja === "przyznana" ? "#3fd47f" : "#ffd166"} />
           {w.katalog.kryteriaLicencji.map((k) => <Text key={k.kod} style={[st.maly, { marginTop: 2, color: x.licencja!.niespelnione.includes(k.kod) ? "#ff9f43" : undefined }]}>{x.licencja!.niespelnione.includes(k.kod) ? "✗" : "✓"} {k.kod} ({k.grupa}): {k.opis}</Text>)}
         </Sekcja>
       ) : null}

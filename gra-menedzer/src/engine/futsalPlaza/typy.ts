@@ -43,6 +43,8 @@ export interface OsobaFP {
   aneks?: number;                         // 2.1.9: sezon ostatniej prośby o aneks (hala i plaża) — raz na sezon                    // terminy już obsłużone (oferty, okna kadr) — dni gry potrafią przeskakiwać
 }
 export interface MeczFP { a: number; b: number; ga: number; gb: number; data: string; d?: number; strzelcy?: string[]; czerw?: [number, number]; /** 2.1.20: żółte kartki drużyn (futsal) */ zolte?: [number, number]; z10m?: [number, number]; /** 2.1.24: gole z rzutów z 10 m po faulach drużyny i (indeks jak z10m; brak w starszych zapisach) */ z10mG?: [number, number];
+  /** 2.1.26 (H25): przekroczenia 4 sekund przy wznowieniu — drużyna i, która przekroczyła (futsal; FIFA Futsal Laws 2025/26, Przepis 13–17:
+   *  rzut wolny pośredni dla rywala); z tych samych losowań co wynik; brak w starszych zapisach i przy [0, 0] */ c4?: [number, number];
   /** 2.1.19: faule drużyn w połowach [a: [I, II], b: [I, II]] (futsal; z tych samych losowań co wynik) */ fa?: [[number, number], [number, number]];
   /** plaża (P136): rozstrzygnięcie remisu — „dogr” (dogrywka 3 min) albo „karne” (wynik ga:gb to remis po dogrywce, `karne` — seria) */
   roz?: "dogr" | "karne"; karne?: [number, number];
@@ -59,5 +61,10 @@ export interface LigaFP {
   wyniki: (MeczFP[] | null)[];
   final?: { opis: string; miejsca: string[] };
   rozliczona?: boolean;                   // 2.1.18: strefy tabeli rozliczone (awanse, spadki, baraże, play-off, MP)
+  /** 2.1.26 (H29): punkty ujemne z decyzji licencyjnej na ten sezon (nazwa drużyny → pkt; licencja.ts, PZPN V/85 — sankcja 1–5 pkt).
+   *  Pole opcjonalne: brak — liczone przy pierwszym użyciu ligi (ligi już rozliczone zostają bez zmian). */
+  ujemne?: Record<string, number>;
+  /** 2.1.26 (H32): saldo sezonu sekcji futsalu klubu 11-osobowego zaksięgowane w kasie klubu (finaly.ksiegujSekcje). Pole opcjonalne. */
+  budzetKlubu?: { klubId: string; druzyna: string; saldo: number }[];
 }
 export interface StanFP { /** 2.1.23 (c): historia mistrzów i strzelców — rozstrzygnięte edycje ostatnich sezonów (statystykiFP.ts) */ kronika?: import("./statystykiFP").WpisKronikiFP[]; /** 2.1.18: CLJ U-19 i MMP w futsalu (mlodziez.ts) */ mlodziez?: import("./mlodziez").StanMlodziezy; /** 2.1.18: play-off, Superpuchar, MP plażowe, baraże (finaly.ts) */ finaly?: Record<string, import("./finaly").FinalFP>; /** 2.1.17: Puchar Polski w futsalu i w piłce plażowej (puchar.ts), klucz pp|dyscyplina|sezon */ puchary?: Record<string, import("./puchar").PucharPP>; v: 1; /** 2.1.23 (miasta ZPN): pierwszy sezon III ligi futsalu (fZPN) z miastami drużyn z ich województwa (liga.ts, progMiastZPN); brak — ustalany przy pierwszym użyciu */ miastaZPNOd?: number; ostatniDzien?: string; osoby: Record<string, OsobaFP>; ligi: Record<string, LigaFP>; wnioski: { zid: string; dysc: Dyscyplina; d: number }[]; /** 2.1.9: prośby o aneks (zakaz → za zgodą) do decyzji menedżera */ aneksy?: { zid: string; d: number }[] }

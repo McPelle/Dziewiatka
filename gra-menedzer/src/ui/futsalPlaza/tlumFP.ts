@@ -30,8 +30,10 @@ export function tlumFP(miejsca: MiejsceKibica[], klucz: string, kol1: string, ko
     pg[k * 2] = Math.min(0.99, Math.max(0.01, 0.15 + pw.ruch.nerwowosc * 0.6 + (pw.mimika.neutralna + 0.6) * 0.2 * (rD - 0.5) * 2)); pg[k * 2 + 1] = 0; });
   geo.setAttribute("aPG", new THREE.InstancedBufferAttribute(pg, 2)); geo.setAttribute("aDna", new THREE.InstancedBufferAttribute(aDna, 4)); geo.setAttribute("aKurtka", new THREE.InstancedBufferAttribute(aKurtka, 3));
   im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;
-  const t0 = typeof performance !== "undefined" ? performance.now() : 0; im.onBeforeRender = () => { U.uCzas.value = ((typeof performance !== "undefined" ? performance.now() : 0) - t0) / 1000; };
-  return { siatka: im, emocje: (e: number) => { U.uEmocje.value = e; } };
+  // 2.1.26: emocje jako impuls wygasający (~4 s) nad spokojnym tłem 0,1 — reakcja trybun na gol / okazję (stadionFP: szyna zdarzeń 3D)
+  const teraz = () => (typeof performance !== "undefined" ? performance.now() : 0); const t0 = teraz(); let szczyt = 0, tSz = 0;
+  im.onBeforeRender = () => { const t = (teraz() - t0) / 1000; U.uCzas.value = t; U.uEmocje.value = Math.max(0.1, szczyt * Math.exp(-Math.max(0, t - tSz) / 4)); im.userData.ostRender = teraz(); };
+  return { siatka: im, emocje: (e: number) => { const t = (teraz() - t0) / 1000, akt = szczyt * Math.exp(-Math.max(0, t - tSz) / 4); if (e >= akt) { szczyt = e; tSz = t; } } };
 }
 
 /** Miejsca kibiców z trybuny wspólnego modułu (sesja 7: MiejscaKibicow — płaskie xyz, dolny i górny poziom) → miejsca tłumu. */
