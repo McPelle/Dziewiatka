@@ -20,7 +20,9 @@ export interface StadionFP {
   /** futsal: klip gestu sędziego dla wpisu relacji (sesja 4: gestStudia(p, klip)) — odliczanie 4 s przy wznowieniu, time-out „T” */ gestSedziego: (wpis: string) => "futsalOdliczanie" | "futsalCzas" | undefined;
 }
 export function stadionFP(o: Obiekt, lekka: boolean): StadionFP {
-  const { scena } = zbudujObiektFP(o, lekka); const sub = scena.getObjectByName(o.dysc === "futsal" ? "halaFP" : "arenaFP");
+  const { scena } = zbudujObiektFP(o, lekka);
+  if (o.dysc === "plaza") scena.userData.terenPiasku = (x: number, z: number) => wysPiasku(x, z, o.dl, o.szer); // 2.1.27: podest tunelu i mata przedmeczu leżą na piasku areny
+  const sub = scena.getObjectByName(o.dysc === "futsal" ? "halaFP" : "arenaFP");
   const kibice = scena.getObjectByName("kibiceFP") as THREE.InstancedMesh | undefined; const siatki: THREE.Mesh[] = []; const reflektory: THREE.Object3D[] = [];
   scena.traverse((x) => { if ((x as THREE.Mesh).isMesh && x.name === "siatka") siatki.push(x as THREE.Mesh); if ((x as THREE.Light).isLight && !(x as THREE.HemisphereLight).isHemisphereLight) reflektory.push(x); });
   const emocje = (sub?.userData.emocje as ((e: number) => void) | undefined) ?? (() => undefined); const rysuj = sub?.userData.tablica as ((d: string, g: string, a: number, b: number, c: string, k?: number) => void) | undefined;

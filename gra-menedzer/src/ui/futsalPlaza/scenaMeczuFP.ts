@@ -5,7 +5,7 @@ import type { LigaFP, MeczFP } from "../../engine/futsalPlaza/typy";
 import { minutaFP, skladZastepczyFP } from "../../engine/futsalPlaza/minutaFP";
 import type { HalaSceny } from "../mecz3d/mostFP";
 import type { ProfilSceny } from "../mecz3d/dyscyplinaSceny";
-import { profilDyscypliny3d } from "./profilDyscypliny3d";
+import { profilDyscypliny3d, wyjsciePlazyFP } from "./profilDyscypliny3d";
 import type { Obiekt } from "./obiekt3dBudowa";
 import { reklamyStrojuFP } from "../../engine/futsalPlaza/umowy";
 import { skladMeczowyFP } from "../../engine/futsalPlaza/skladyFP";
@@ -14,6 +14,7 @@ import { decyzjeTicku } from "../../engine/aiZawodnika3d/decyzje";
 import type { AiZewnetrzne } from "../mecz3d/rdzen/hakAI";
 import { aiSedziowHaliDlaRdzenia } from "../../engine/aiSedziow3d";
 import { obsadaFP } from "../../engine/futsalPlaza/sedziowie";
+import type { FazaFP } from "../../engine/futsalPlaza/oprawaTV";
 
 /** 2.1.24: ustawienie przy rzucie z 10 m (DFKSAF) z gotowego modułu AI hali (engine/aiZawodnika3d/hala — ustawSfgHali, Futsal Laws
  *  2025/26, Przepis 13: bez muru, pozostali za linią piłki ≥ 5 m i poza polem karnym, bramkarz ≥ 5 m) — tylko w przerwie przed rzutem
@@ -42,7 +43,7 @@ export function terminScenyFP(L: LigaFP, kol: number): { data: Date; godz: strin
 }
 
 /** Źródło sceny dla meczu `m` kolejki `kol` ligi `L` w obiekcie gospodarza: minuty silnika hali + profil dyscypliny z obiektem. */
-export function scenaMeczuFP(s: StanGry, L: LigaFP, kol: number, m: MeczFP, obiekt: Obiekt, nazwy: [string, string]): { hala: HalaSceny; dyscyplina: ProfilSceny; termin?: { data: Date; godz: string } } {
+export function scenaMeczuFP(s: StanGry, L: LigaFP, kol: number, m: MeczFP, obiekt: Obiekt, nazwy: [string, string], /** 2.1.27: rozgrywki meczu dla wyjścia na plaży (faza, kadra) */ rozgrywki: { faza?: FazaFP; kadra?: boolean } = {}): { hala: HalaSceny; dyscyplina: ProfilSceny & { przedmecz?: ReturnType<typeof wyjsciePlazyFP> }; termin?: { data: Date; godz: string } } {
   // 2.1.20: kadry z prawdziwych osób świata (skladyFP — ta sama osoba co w 11 × 11: twarz, nazwisko, numer); niepełna kadra → skład zastępczy
   const ka = skladMeczowyFP(s, L, m.a), kb = skladMeczowyFP(s, L, m.b);
   const pelne = ka.piatka.length === 5 && kb.piatka.length === 5;
@@ -55,6 +56,6 @@ export function scenaMeczuFP(s: StanGry, L: LigaFP, kol: number, m: MeczFP, obie
     nazwy, zawodnik: (id) => { const n = Number(id.split(":").pop()); return Number.isFinite(n) ? { numer: n + 1 } : undefined; }, // numery 1–5 (bramkarz „1” — UEFA Futsal CL art. 37.01)
   };
   const termin = terminScenyFP(L, kol);
-  return { hala, dyscyplina: { ...profilDyscypliny3d(L.dysc, { obiekt }), dyscyplina: L.dysc }, ...(termin ? { termin } : {}) };
+  return { hala, dyscyplina: { ...profilDyscypliny3d(L.dysc, { obiekt }), dyscyplina: L.dysc, przedmecz: wyjsciePlazyFP(L, rozgrywki) }, ...(termin ? { termin } : {}) }; // 2.1.27: wyjście na plaży wg rangi (przedmecz), termin plaży
 }
 

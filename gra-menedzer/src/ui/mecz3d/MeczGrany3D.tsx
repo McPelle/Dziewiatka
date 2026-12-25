@@ -462,9 +462,9 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         void malujProjekt(pr, 1024, cv).then(() => { tex.needsUpdate = true; pt.gotowe.value = 1; }).catch(() => undefined);
         return pt;
       };
-      const dodajPostac = (id: string) => {
-        if (postacie.has(id)) return;
-        const c = od.ciala.get(id); if (!c) return;
+      const dodajPostac = (id: string, /** Poprawka w obszarze sceny 3D (właściciel: sesja 4): 2.1.27 — rezerwowy plaży na czas przedmeczu (bez ciała rdzenia, poza mapą postaci meczu) */ rez?: { sd: 0 | 1; bramkarz: boolean }): Postac | undefined => {
+        if (!rez && postacie.has(id)) return;
+        const c = rez ?? od.ciala.get(id); if (!c) return;
         const z = s.zawodnicy[id], br = c.bramkarz, kol = c.sd === 0 ? barwyKlubu(kD.nazwa) : barwyKlubu(kG.nazwa);
         // stroje z doboru meczu (MeczNaZywo: PZPN IX/140 § 13 — bez kolizji barw, bramkarz kontrastuje), inaczej barwy klubu
         const kit = o.stroje ? (c.sd === 0 ? o.stroje.dom : o.stroje.gosc)[br ? "br" : "pole"] : undefined;
@@ -494,7 +494,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         p.g.traverse((x) => { if ((x as THREE.Mesh).isMesh) (x as THREE.Mesh).castShadow = reg.jakosc.cienie > 1; });
         // ręce nie wchodzą w biodra, spodenki, uda ani tułów (strażnik stroju sesji 5): korekta PO mikserze (klatkaRig → poMikserze)
         if (p.rig) { const inr = new InercjaPozy(); p.rig.poMikserze = (r) => { inr.krok(r.kosci, od.t); if (!((p.g.userData.lodAkt ?? 0) > 0)) korygujRece(r.kosci, r.korzen); }; } // G4.25: wygładzanie inercyjne przejść na każdym LOD (kamera TV = LOD 1/2); korekta rąk tylko z bliska
-        scena.add(p.g); postacie.set(id, p);
+        scena.add(p.g); if (rez) return p; postacie.set(id, p); return undefined;
       };
       { let i = 0; for (const id of od.ciala.keys()) { dodajPostac(id); if (++i % 6 === 0) { await porcja(); if (anul) return; } } }
       (diagStartu ? faza2 : faza)("postacie");
@@ -951,6 +951,15 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         odlozPilke: (x: number, z: number) => { if (m.min !== 0 || m.koniec) return; const f = flip(); od.odlozPilke(x * f, z * f);
           const bp = od.pilka.p; pilka.position.set(bp[0] * f, bp[1] + R_PILKI * 0.6, bp[2] * f); }
       };
+      const plazaD = dys?.dyscyplina === "plaza";
+      // Poprawka w obszarze sceny 3D (właściciel: sesja 4): 2.1.27 (S3, prośba gracza G44 — tunel także na plaży): wyjście wg rangi rozgrywek
+      // (profil dyscypliny sesji 3: `przedmecz` — ranga, barwy i nazwa zawodów), piasek areny pod podestem i matą (stadionFP: terenPiasku),
+      // rezerwowi z protokołu (HalaSceny.lawka) — postacie tym samym dodajPostac co w meczu, tylko na przedmecz — i bramkarze w kolumnie
+      const plazaPM = plazaD ? (dys as { przedmecz?: { ranga: "pelny" | "krotszy" | "brama"; barwy: [string, string]; nazwa: string } | null } | undefined)?.przedmecz ?? null : null;
+      const lawkaPM = plazaD ? HALA?.h.zrodlo.lawka : undefined;
+      const dodatkiPlazy = plazaD ? { plaza: plazaPM, teren: stad.grupa.userData.terenPiasku as ((x: number, z: number) => number) | undefined,
+        bramkarze: ([0, 1] as const).map((sd) => [...od.ciala.values()].find((c) => c.sd === sd && c.bramkarz)?.id ?? null) as [string | null, string | null],
+        rezerwowi: lawkaPM ? { ids: lawkaPM, postac: (id: string, sd: 0 | 1) => dodajPostac(id, { sd, bramkarz: s.zawodnicy[id]?.poz === "BR" }) } : null } : {};
       if (!o.powtorkaAkcji && wyjscieWGrze()) { const PM = await import("./przedmecz"); const dz = dys ? dys.dyscyplina : "11";
         if (PM.czyPrzedmecz({ min: m.min, koniec: m.koniec, narzedzia: o.czasNaKlatke !== undefined || o.stopMinuta !== undefined })) {
           const ids = (sd: 0 | 1) => [...od.ciala.values()].filter((c) => c.sd === sd).map((c) => c.id);
@@ -959,10 +968,10 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
           await PM.odegrajPrzedmecz({ host: el, scena, kamera, rysuj, W, H, dyscyplina: dz, boisko: dys ? dys.boisko : { dl: 105, sz: 68 }, druzyny: [ids(0), ids(1)], kapitanowie,
             zawodnik: (id) => s.zawodnicy[id], sedziowie: sedz, postacie, sedziowie3d,
             eskorta: PM.eskortaMeczu(!dys, m.poziom, !!m.puchar, o.widzowie ?? reg.jakosc.tlum, [o.stroje?.dom.pole.baza ?? barwy[0], o.stroje?.dom.pole.dodatek ?? barwyKlubu(kD.nazwa)[1]]),
-            belka: { nazwy: [kD.nazwa, kG.nazwa], herby: [herbKlubu(kD), herbKlubu(kG)], barwy, podpis: PM.podpisBelki(s, m, dz) }, start: (T) => ubior.plansza(T),
+            belka: { nazwy: [kD.nazwa, kG.nazwa], herby: [herbKlubu(kD), herbKlubu(kG)], barwy, podpis: PM.podpisBelki(s, m, dz, plazaPM?.nazwa) }, start: (T) => ubior.plansza(T),
             klatkaSceny: (cz, wy, dtP) => { if (diagStartu) { const inf = u!.renderer.info; ((window as unknown as { __infoPM?: number[][] }).__infoPM ??= []).push([inf.render.calls, inf.render.triangles]); inf.autoReset = false; inf.reset(); } /* FAZY: wywołania i trójkąty poprzedniej klatki przedmeczu */ if (noc) swiatloTunelu(dtP); /* 2.1.26: kamera w tunelu nocą — jupitery ciszej (patrz swiatloTunelu) */ /* 2.1.26: LOD postaci i dzieci z eskorty wg kadru także w przedmeczu (bez tego kadr wyjścia ~5,2 mln trójkątów, eskorta 1,75 mln) */ ubior.klatka(cz, wy, dtP, m, [0, 0]); stad.ledy?.aktualizuj(dtP); if (u!.renderer.shadowMap.enabled && slonce?.castShadow) cienS?.klatka(kamera); }, // pudło cienia wg kadru — jak w klatce meczu
             hud: (w) => setWPowtorce(!w), gotowa: () => { if (fazy.pierwszaKlatka === undefined) faza("pierwszaKlatka"); setGotowa(true); }, czasNaKlatke: () => (typeof o.czasNaKlatke === "function" ? o.czasNaKlatke() : o.czasNaKlatke),
-            stoi: () => !!(oRef.current.ukryta || oRef.current.wstrzymajRender || (oRef.current.tempo ?? 1) === 0), anulowano: () => anul, ...dodatkiPM });
+            stoi: () => !!(oRef.current.ukryta || oRef.current.wstrzymajRender || (oRef.current.tempo ?? 1) === 0), anulowano: () => anul, ...dodatkiPM, ...dodatkiPlazy });
           sw.spoty.forEach((x, i) => { x.intensity = spBazaPM[i]; }); // jupitery meczu (przyciszone tylko z kamerą w tunelu)
           if (anul) return; } }
       raf = requestAnimationFrame(petla);
