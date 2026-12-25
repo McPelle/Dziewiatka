@@ -1,0 +1,203 @@
+From dd22840bd7da5476598bf6a966cf1ad1a569077d Mon Sep 17 00:00:00 2001
+From: McPelle <McPelle@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 18:05:00 +0000
+Subject: [PATCH] =?UTF-8?q?WIP=20=E2=80=94=20niew=C5=82=C4=85cza=C4=87:=20?=
+ =?UTF-8?q?R101=20bara=C5=BCe=20bez=20licencji=20(miejsce=20dla=20kolejnej?=
+ =?UTF-8?q?=20dru=C5=BCyny),=20sekcje=20351=20G/H=20i=20353=20(niezweryfik?=
+ =?UTF-8?q?owane)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01GmL7GS7TS8eFAZMidCvEmR
+---
+ gra-menedzer/scripts/parytet-trybow/tester.ts | 86 ++++++++++++++++++-
+ gra-menedzer/src/engine/sezon.ts              | 17 ++--
+ 2 files changed, 95 insertions(+), 8 deletions(-)
+
+diff --git a/gra-menedzer/scripts/parytet-trybow/tester.ts b/gra-menedzer/scripts/parytet-trybow/tester.ts
+index 7a38b3aea..028a2fec3 100644
+--- a/gra-menedzer/scripts/parytet-trybow/tester.ts
++++ b/gra-menedzer/scripts/parytet-trybow/tester.ts
+@@ -11769,10 +11769,10 @@ async function sekcja351StykPrzypadki() {
+   const ustawTabele = (s: StanGry, li: number, kolej: string[]) => { const r = new Map(kolej.map((id, i) => [id, i])); const l = s.ligi[li];
+     l.wyniki = l.terminarz.map((k) => k.map(([d, g]) => ({ dom: d, gosc: g, gd: r.get(d)! < r.get(g)! ? 1 : 0, gg: r.get(d)! < r.get(g)! ? 0 : 1 }))); };
+   /** Stan po ostatniej kolejce (jak sezon.ts po 34. kolejce): klub gracza na `pos`. miejscu szczebla `p`, przygotowane baraże. */
+-  const poSezonie = (s: StanGry, p: number, pos: number) => { const l = s.ligi[p - 1], kl = l.kluby.filter((x) => s.kluby[x]?.poziom === p); const ja = kl[0];
++  const poSezonie = (s: StanGry, p: number, pos: number, bezLicencji = false) => { const l = s.ligi[p - 1], kl = l.kluby.filter((x) => s.kluby[x]?.poziom === p); const ja = kl[0];
+     s.mojKlub = ja; s.okres = undefined; const kolej = kl.filter((x) => x !== ja); kolej.splice(pos - 1, 0, ja);
+     for (let li = 0; li < s.ligi.length; li++) ustawTabele(s, li, li === p - 1 ? kolej : s.ligi[li].kluby);
+-    s.kolejka = l.terminarz.length; s.dzien = 0; s.koniecSezonu = true; s.tydzienPrzerwy = 0; s.zarzad = 90; s.zwolniony = false; s.licencjaAwans = undefined;
++    s.kolejka = l.terminarz.length; s.dzien = 0; s.koniecSezonu = true; s.tydzienPrzerwy = 0; s.zarzad = 90; s.zwolniony = false; s.licencjaAwans = bezLicencji ? { sezon: s.sezon, przyznana: false } : undefined;
+     cisza(() => SZ.przygotujBarazeGracza(s)); return ja; };
+   /** Każdy krok: data nie cofa się (zwraca opis cofnięcia). */
+   const krok = (s: StanGry, f: () => unknown, co: string, zle: string[]) => { const a = dataGry(s); cisza(f); const b = dataGry(s); if (dz(b) < dz(a)) zle.push(`${co}: ${fd(a)} → ${fd(b)}`); };
+@@ -11841,6 +11841,51 @@ async function sekcja351StykPrzypadki() {
+   { const s = JSON.parse(baza) as StanGry; poSezonie(s, 3, 8); const a = dataGry(s); const nk = s.ligi[4].kluby.find((x) => s.kluby[x]?.poziom === 5)!; cisza(() => SZ.przejmijKlub(s, nk));
+     const s2 = JSON.parse(baza) as StanGry; poSezonie(s2, 5, 8); const nk2 = s2.ligi[1].kluby.find((x) => s2.kluby[x]?.poziom === 2)!; cisza(() => SZ.przejmijKlub(s2, nk2)); const k2 = s2.dataKoncaSezonu; cisza(() => dalejDzien(s2));
+     ok(s.dataKoncaSezonu === undefined && dz(dataGry(s)) >= dz(a) && !!k2 && s2.dataKoncaSezonu === undefined, `pole dataKoncaSezonu: brak przy zmianie do ligi kończącej później (stary zapis = data z terminarza), ${k2} przy zmianie do ligi kończącej wcześniej, usunięte na przełomie`); }
++  // G. (sesja 2) baraże ZPN w innych województwach (regulaminy w engine/regulyZpn.ts): mini-turnieje wewnątrz grupy grane przez gracza
++  //    — Świętokrzyski ZPN (okręgówka, miejsca 2.–5. o IV ligę, uchwała 76/VII/2026) i Śląski ZPN, podokręg Tychy (klasa A, mini-baraż
++  //    2.–5. o okręgówkę) — oraz półfinał i finał wicemistrzów IV lig o III ligę (Pomorski ZPN, IV liga pomorska; PZPN VI/85)
++  const RZ = await import("../../src/engine/regulyZpn");
++  const swiaty = new Map<string, string>();
++  const swiatSciezki = (id: string) => { if (!swiaty.has(id)) { ustawZiarno(1351); swiaty.set(id, JSON.stringify(cisza(() => nowaGra("Trener Parytetu", SCIEZKI.find((x) => x.id === id)!)))); } return JSON.parse(swiaty.get(id)!) as StanGry; };
++  for (const [id, typ, pos, wygr] of [["swietokrzyskie-kielce-i", "OKR", 2, true], ["swietokrzyskie-kielce-i", "OKR", 4, false], ["slaskie-b-tychy", "A", 3, true], ["slaskie-b-tychy", "A", 5, false], ["pomorskie-gdansk", "IV", 2, true], ["pomorskie-gdansk", "IV", 2, false]] as const) {
++    const s = swiatSciezki(id); const p = s.ligi.findIndex((l) => RZ.typLigi(l.nazwa) === typ) + 1; const nazwaLigi = s.ligi[p - 1]?.nazwa ?? typ;
++    const ja = poSezonie(s, p, pos), b = s.barazeGracza; const zle: string[] = [];
++    if (!b || b.sezon !== s.sezon || b.kontekst !== "awans" || !b.mecze.some((m) => m.dom === ja || m.gosc === ja)) { ok(false, `baraże ZPN (${id}, ${nazwaLigi}, ${pos}. miejsce): klub gracza bez baraży`); continue; }
++    let n = 0; for (let i = 0; i < 6 && SZ.barazDoRozegrania(s); i++) { const dom = SZ.barazDoRozegrania(s)!.dom === ja; n++; krok(s, () => SZ.zapiszBaraz(s, dom === wygr ? 3 : 0, dom === wygr ? 0 : 3, false), "baraż", zle); }
++    if (SZ.barazDoRozegrania(s)) zle.push("baraż gracza nie kończy się po 6 meczach");
++    const moje = () => JSON.stringify(b.mecze.filter((m) => m.dom === ja || m.gosc === ja).map((m) => [m.runda, m.wynik, m.zwyc]));
++    const przed = moje(), p0 = s.kluby[ja].poziom, ost = dataGry(s), sez = s.sezon + 1; krok(s, () => dalejDzien(s), "przełom", zle);
++    const p1 = s.kluby[ja].poziom, start = s.okres ? dz(dataGry(s)) : 0;
++    if (moje() !== przed) zle.push("przełom zmienił / dograł rozegrane baraże gracza"); if (wygr ? p1 !== p0 - 1 : p1 !== p0) zle.push(`szczebel ${p0}→${p1} wbrew barażom`);
++    if (!s.okres || start <= dz(ost)) zle.push(`lato od ${s.okres ? fd(dataGry(s)) : "—"}, koniec sezonu ${fd(ost)}`);
++    const opis = doKolejki(s, sez, dalejDzien, zle);
++    ok(!zle.length, `baraże ZPN ${b.nazwa} (${id}, ${nazwaLigi}, ${pos}. miejsce) ${wygr ? "wygrane" : "przegrane"}: ${n} m. gracza raz (${b.mecze.filter((m) => m.dom === ja || m.gosc === ja).map((m) => m.runda).join(", ")}), szczebel ${p0}→${p1}, koniec ${fd(ost)} → lato ${s.okres || start ? fd(new Date(start * 864e5)) : "—"}, ${opis}${zle.length ? `; błędy: ${zle.slice(0, 4).join("; ")}` : ""}`);
++  }
++  // H. (sesja 2) baraż o awans bez licencji na wyższy szczebel (R101, licencjaKlubu.proceduraLicencyjna — szczeble 2.–5.): klub gracza nie przystępuje
++  //    do baraży (brak meczów do rozegrania, bez zaproszenia „zagraj na żywo”), nie awansuje, a jego miejsce w barażach bierze kolejna drużyna tabeli:
++  //    2. Liga (4. miejsce, baraże o 1. Ligę — strefa przesuwa się za kluby bez licencji), III liga (wicemistrz, I etap baraży o II ligę),
++  //    IV liga (wicemistrz, baraże wicemistrzów IV lig o III ligę). Wcześniej w drabince PZPN (III i IV liga) z grupy gracza nie grał nikt.
++  const LK = await import("../../src/engine/licencjaKlubu"), DB = await import("../../src/engine/generatorAwansowSpadkow/wydarzenia");
++  const etapI = (s: StanGry) => DB.dziennikBarazy(s).filter((w) => /I etap/.test(w.etap)).map((w) => `${w.dom} — ${w.gosc}`);
++  for (const [p, pos] of [[3, 4], [4, 2], [5, 2]] as const) {
++    const s0 = JSON.parse(baza) as StanGry; const zle: string[] = []; const ja = poSezonie(s0, p, pos, true), b = s0.barazeGracza, nazwaLigi = s0.ligi[p - 1].nazwa;
++    const kolej = s0.ligi[p - 1].kluby.filter((x) => s0.kluby[x]?.poziom === p && x !== ja); kolej.splice(pos - 1, 0, ja); // kolejność tabeli (poSezonie)
++    if (!b || b.kontekst !== "awans" || b.mecze.length || !b.koniec || SZ.barazDoRozegrania(s0)) zle.push(`baraże gracza: ${JSON.stringify(b?.mecze ?? null)}`);
++    if (!s0.wiadomosci.some((w) => /nie przystępuje do baraży o awans/.test(w.tekst)) || s0.wiadomosci.some((w) => w.tekst.startsWith("⚔️"))) zle.push("komunikaty: brak „nie przystępuje” albo zaproszenie do baraży");
++    const bezLicAI = new Set(kolej.filter((x) => x !== ja && LK.brakLicencjiNaAwansKlubu(s0, x)));
++    const przejscie = JSON.stringify(s0); const awansSpoza: string[] = []; let prob = 0, jaAwans = false; const daty: string[] = [];
++    for (let z = 0; z < 12 && !awansSpoza.length; z++) { const s = JSON.parse(przejscie) as StanGry; prob++; ustawZiarno(1360 + z);
++      const przed = Object.fromEntries(Object.values(s.kluby).map((k) => [k.id, k.poziom])); const ost = dataGry(s); krok(s, () => dalejDzien(s), "przełom", zle);
++      if (!s.okres || dz(dataGry(s)) <= dz(ost)) zle.push(`lato od ${s.okres ? fd(dataGry(s)) : "—"}, koniec ${fd(ost)}`); daty.push(`${fd(ost)} → ${fd(dataGry(s))}`);
++      if (s.kluby[ja].poziom !== p) jaAwans = true;
++      const awans = kolej.filter((x) => przed[x] === p && s.kluby[x].poziom === p - 1);
++      const uprawnieni = kolej.filter((x) => x !== ja && !bezLicAI.has(x)); // tabela bez klubu gracza i klubów AI bez licencji
++      if (p === 3) { if (awans.length !== 3 || !uprawnieni.slice(0, 2).every((x) => awans.includes(x)) || !awans.every((x) => uprawnieni.slice(0, 6).includes(x))) zle.push(`awans z 2. Ligi: ${awans.map((x) => `${kolej.indexOf(x) + 1}.`).join(", ")}`); }
++      awansSpoza.push(...awans.filter((x) => kolej.indexOf(x) > (p === 3 ? 1 : 0)).map((x) => `${s.kluby[x].nazwa} (${kolej.indexOf(x) + 1}.)`));
++      if (p === 4 && !etapI(s).some((w) => w.includes(s.kluby[kolej[2]].nazwa))) zle.push(`I etap baraży o II ligę bez ${s.kluby[kolej[2]].nazwa} (3.): ${etapI(s).join("; ")}`); }
++    if (jaAwans) zle.push("klub bez licencji awansował"); if (!awansSpoza.length) zle.push(`w ${prob} przełomach miejsce barażowe nie przeszło na kolejną drużynę ${nazwaLigi}`);
++    ok(!zle.length, `bez licencji: ${nazwaLigi}, ${pos}. miejsce — klub nie przystępuje do baraży, zostaje na szczeblu ${p}; miejsce w barażach bierze kolejna drużyna (awans przez baraże: ${awansSpoza.join(", ") || "—"}, ${prob} przełom.${bezLicAI.size ? `; kluby AI bez licencji: ${bezLicAI.size}` : ""}); data ${[...new Set(daty)].join("; ")}${zle.length ? `; błędy: ${zle.slice(0, 4).join("; ")}` : ""}`);
++  }
+ }
+ 
+ // ——— 352. G136 cd. — lato klubów AI od dnia po końcu ICH ligi (obóz i sparingi nie przed ostatnią kolejką) ———
+@@ -11875,6 +11920,41 @@ async function sekcja352StykAI() {
+   ok(!zleS.length && zima && T.najwczesniejKlubu(bez, Object.keys(planyBez)[0], "lato") === undefined, `stary zapis (bez stykSezonuAI): ${Object.keys(planyBez).length} planów AI w ramach szczebla jak dotąd; zima bez zmian${zleS.length ? `; różne: ${zleS.slice(0, 3).join(", ")}` : ""}`);
+ }
+ 
++// ——— 353. Kalendarz dzień po dniu przez 2 sezony (menedżer i zawodnik): każde „Dalej” = następna data ———
++async function sekcja353KalendarzDzienPoDniu() {
++  console.log("\n353. Kalendarz dzień po dniu (2 sezony, menedżer i zawodnik): data nie cofa się ani nie powtarza; „dziś” planu tygodnia = data gry; jedyne znane luki — niedziela po sobotnim meczu ligowym i dni między końcem sezonu a startem lata ramą szczebla (zapisane jako uwagi do przebudowy silnika tygodnia)");
++  const D = await import("../../src/engine/dzien");
++  const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
++  const dz = (d: Date) => Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
++  const fd = (d: Date) => `${d.getDate()}.${String(d.getMonth() + 1).padStart(2, "0")}.${d.getFullYear()}`;
++  const SEZ = Math.max(1, Number(process.env.DZ_353_SEZONY ?? 2));
++  ustawZiarno(1353); let zs = swiatDlaKreatora(SCIEZKA); const kl = klubyStartowe(zs, "amator")[0];
++  zs = cisza(() => stworzKariereZawodnika(zs, { imie: "Stefan", nazwisko: "Kalendarzowy", dataUr: `03.03.${zs.sezon - 22}`, pozS: "SP", noga: "prawa", wzrost: 180, start: "amator", klubId: kl.klubId }));
++  const ms = JSON.parse(JSON.stringify(swiatMenedzera())) as StanGry;
++  for (const [nazwa, s, krok] of [["menedżer", ms, () => dalejDzien(ms)], ["zawodnik", zs, () => dalejDzienZawodnika(zs)]] as const) {
++    const zle: string[] = []; let dni = 0, niedziele = 0, styk = 0; const przykNd: string[] = [], przykStyk: string[] = []; const sez0 = s.sezon; let ostatniDzien = "";
++    ustawZiarno(1353_000);
++    for (; dni < 400 * SEZ + 60 && s.sezon < sez0 + SEZ; dni++) {
++      if (s.zwolniony) { s.zwolniony = false; s.zarzad = 80; } // zarząd zostaje przy trenerze — test kalendarza, nie karuzeli
++      const a = dataGry(s), przed = s.okres || s.koniecSezonu ? null : D.dzisiaj(s);
++      if (przed && dz(przed.data) !== dz(a)) zle.push(`„dziś” planu ${fd(przed.data)} ≠ data gry ${fd(a)}`);
++      if (przed && dni % 7 === 0) { const pt = D.planTygodnia(s); if (pt.length !== 7 || pt.some((x, i) => dz(x.data) !== dz(pt[0].data) + i) || pt[0].data.getDay() !== 1) zle.push(`plan tygodnia od ${fd(pt[0].data)}: ${pt.length} dni, nie pn–nd po kolei`); }
++      const koniec = s.koniecSezonu; cisza(krok); const b = dataGry(s), r = dz(b) - dz(a);
++      if (r === 1) continue;
++      if (r === 2 && przed?.typ === "mecz" && przed.idx === 5 && b.getDay() === 1) { niedziele++; if (przykNd.length < 2) przykNd.push(`${fd(a)} sb (mecz) → ${fd(b)} pn`); continue; }
++      if (r > 1 && (koniec || czyPrzelom(s, a)) && s.okres?.rodzaj === "lato") { styk++; przykStyk.push(`${fd(a)} → ${fd(b)} (+${r})`); continue; }
++      zle.push(`${fd(a)} → ${fd(b)} (${r >= 0 ? "+" : ""}${r}${przed ? `, ${przed.typ}` : s.okres ? ", okres" : ""})`);
++    }
++    ostatniDzien = fd(dataGry(s));
++    if (s.sezon < sez0 + SEZ) zle.push(`po ${dni} dniach dopiero sezon ${s.sezon}`);
++    const uw = (x: string) => { uwagi.push(x); console.log(`  uwaga: ${x}`); };
++    if (niedziele) uw(`353 ${nazwa}: ${niedziele} niedziel po sobotnim meczu ligowym pominiętych (kolejka podbita w dniu meczu, nowy tydzień od poniedziałku — przebudowa silnika tygodnia), np. ${przykNd.join(", ")}`);
++    if (styk) uw(`353 ${nazwa}: styk sezonów — lato rusza ramą szczebla później niż dzień po końcu sezonu: ${przykStyk.join(", ")}`);
++    ok(!zle.length, `${nazwa}: ${dni} dni (${SEZ} sezony, do ${ostatniDzien}) — data rośnie o 1 dzień na „Dalej” poza znanymi lukami (niedziele po sobotnim meczu: ${niedziele}, styk sezonów: ${styk}); „dziś” = data gry, plan tygodnia pn–nd${zle.length ? `; błędy: ${zle.slice(0, 5).join("; ")}` : ""}`);
++  }
++  function czyPrzelom(s: StanGry, a: Date) { return !!s.okres && s.okres.rodzaj === "lato" && s.okres.dzien === 0 && dz(new Date(s.okres.start)) > dz(a); }
++}
++
+ async function main() {
+   const chce = (n: number) => !TYLKO || TYLKO.has(n);
+   const sekcje: [number, () => void | Promise<void>][] = [[1, sekcjaSwiat], [2, sekcjaRejestry], [3, sekcjaImporty], [4, sekcjaDuplikaty], [5, sekcjaParytetDoc], [6, sekcjaKreatory], [7, sekcjaSwiatZawodnika], [8, sekcjaKreatorKlubu], [9, sekcjaKontrakty], [10, sekcjaMeczZawodnika], [11, sekcjaRozglos], [12, sekcjaKoniecKariery], [13, sekcjaPilkaZimowa], [14, sekcjaKreatory112],
+@@ -11883,7 +11963,7 @@ async function main() {
+     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
+     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
+     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
+-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [70, sekcja2120RezerwyPonadLige], [71, sekcja71StrojeUltra], [72, sekcja2120ZniknieteHerby], [73, sekcjaK1DuetKomentatorow], [74, sekcja74PrzepisyIfab], [75, sekcja75TabeleKryteria], [76, sekcja2118Fundament4K], [77, sekcja2121PucharyHaliPlazy], [78, sekcja2122Spikerzy], [80, sekcja80WspolczynnikiTabeleFP], [82, sekcja2118FinalyHaliPlazy], [85, sekcja85NadzorFinansowy], [86, sekcja86UnikalneOsoby], [87, sekcja2119Finanse], [90, sekcja90MojTydzien], [91, sekcja91ZapisOdporny], [92, sekcja92RozbicieNoty], [92, sekcja92AIKlubu], [93, sekcja93Porownanie], [94, sekcja94Wyszukiwarka], [95, sekcja95Dostepnosc], [96, sekcja96CentrumPrzepisow], [97, sekcja97RelacjaTrenera], [98, sekcja98DrogaTrenera], [99, sekcja99UprawnieniaTrenera], [100, sekcja100HalaSesja3], [120, sekcja120ObciazeniaUrazy], [121, sekcja121Przedmeczowe], [122, sekcja122TestyPrzygotowan], [123, sekcja123PlanNauki], [124, sekcja124RozwojMinuty], [125, sekcja125Mentoring], [126, sekcja126Potencjal], [127, sekcja127Regeneracja], [128, sekcja128Kryzys], [129, sekcja129MechanizmUrazu], [130, sekcja130Rehabilitacja], [131, sekcja131Antydoping], [132, sekcja132Choroby], [133, sekcja133Przelozenia], [134, sekcja134TurniejHalowy], [135, sekcja135WarunkiUrazow], [136, sekcja136NoweKluby], [137, sekcja137SztabLicencje], [138, sekcja138JedenOrganizmUI], [139, sekcja139ParytetUrazow], [200, sekcja200KompletPlansz], [201, sekcja201PlanszeCzteryKariery], [202, sekcja202DanePlansz], [203, sekcja203ApiPlansz], [204, sekcja204HerbBezTla], [205, sekcja205KoszulkaZawodnikaTV], [210, sekcja210BandyLed], [211, sekcja211HakiOprawy], [215, sekcja215AktualizacjaSwiata], [217, sekcja217Zapis2119], [230, sekcja230LicencjeAI], [231, sekcja231PoprawkiE2E], [232, sekcja232Muzyka], [233, sekcja233ParytetZmeczenia], [234, sekcja234KadryProtokolu], [235, sekcja235MagazynPauza], [236, sekcja236Planer], [237, sekcja237Rozgrzewka], [238, sekcja238ZapisSceny], [239, sekcja239StatystykiMeczu], [240, sekcja240Protokol], [241, sekcja241Przerwa], [246, sekcja246Stabilnosc], [247, sekcja247RezerwyKibice], [249, sekcja249KrokWKrokNegatywna], [216, sekcja216OprawaJuniorow], [79, sekcja2118OpaskiKlubowe], [83, sekcja2118Zrodlo4K], [140, sekcja140Mecz3DParytet], [141, sekcja141Mecz3DDeterminizm], [142, sekcja142Mecz3DFizyka], [143, sekcja143Mecz3DWydajnosc], [160, sekcja2120WygladUnikalny], [161, sekcja2120Determinizm], [162, sekcja2120CzteryKariery], [163, sekcja2120Korki4k], [164, sekcja2120StraznikStroju], [165, sekcja2120Skora4k], [166, sekcja2120Oczy4k], [167, sekcja2120Lod], [168, sekcja2120Kibic4k], [169, sekcja2120Osoby4k], [180, sekcja180Formacje], [181, sekcja181Instrukcje], [182, sekcja182Sfg], [183, sekcja183Kontra], [184, sekcja184Zgranie], [185, sekcja185Odprawa], [186, sekcja186Kapitan], [187, sekcja187AutoAZ], [188, sekcja188Api3D], [189, sekcja189KreatorAudyt], [190, sekcja190AiInterfejs], [191, sekcja191AiZPilka], [192, sekcja192AiBezPilki], [193, sekcja193AiObrona], [194, sekcja194AiSfg], [195, sekcja195AiTrudnosc], [196, sekcja196AiKalibracja], [197, sekcja197SedziowieSklad], [198, sekcja198SedziowieUstawienie], [199, sekcja199SedziowieSygnaly], [242, sekcja242PowtorkaModele], [248, sekcja248HistoriaHerby], [250, sekcja250PrzebiegSezonu], [251, sekcja251PodatekNieruchomosci], [252, sekcja252ZapisyStarychWersji], [253, sekcja253DostepnoscG2C], [254, sekcja254PrzebiegUrazu], [255, sekcja255DotykWykresow], [256, sekcja256PrzegladEkranow], [257, sekcja257GlosyAZ], [258, sekcja258OdmianaMorfeusz], [259, sekcja259KwestieBezPowtorek], [260, sekcja260ZapisGzip], [261, sekcja261KolnierzeZZapisu], [262, sekcja262SplataPozyczki], [263, sekcja263ZapisJakGraCiagla], [264, sekcja264ZapisWTle], [266, sekcja266KarieryRealnePierwszeWczytanie], [267, sekcja267JedenMeczSeniorowDziennie], [268, sekcja268SkladBezOdeszlych], [269, sekcja269EkranyTylkoOdczyt], [265, sekcja265KontynuujPonizejSekundy], [273, sekcja273NowaGraJakWczytana], [274, sekcja274KadryPrzyNowychDanych], [275, sekcja275Okno360Pamiec], [271, sekcja271NaprawaB1], [272, sekcja272AudytEkranowStarychZapisow], [270, sekcja270PamiecModulow], [278, sekcja278Zasada48hPoWczytaniu], [276, sekcja276AstraZapisMeczuNazwy], [277, sekcja277CzerwonaWDzienniku], [279, sekcja279HakiPrzedPierwszymDniem], [280, sekcja280PrzygotowanieWKawalkach], [281, sekcja281OdczytZapisuWTle], [282, sekcja282MechanizmUrazuTegoDnia], [283, sekcja283ObrazyWOsobnychZadaniach], [284, sekcja284KontrastObnizAuto], [285, sekcja285KadryPucharuZawczasu], [286, sekcja286StadionWTrzechZadaniach], [287, sekcja287KlubyPolskieZDnia], [288, sekcja288PamieciKluczowaneStanem], [289, sekcja289TeksturaPilkiSzybciej], [290, sekcja290MeczeJuniorowWszedzieTeSame], [291, sekcja291PrzygotujRenderOpcje], [293, sekcja293KartaZawodnikaU17U19], [294, sekcja294JuniorzyDoSeniorow], [295, sekcja295KartaZeStaregoZapisu], [296, sekcja296DzienEtapami], [298, sekcja298ZiarnoMeczuPrzedStartem], [299, sekcja299Na90Modelu], [297, sekcja297PlanerPasSceny], [340, sekcja340PucharWOkresie], [292, sekcja292PamiecPrzegladania], [320, sekcja320KadryFPWStanie], [330, sekcja330TenSamMecz4Kariery], [310, sekcja310ProtokolUzupelniony], [311, sekcja311StrefySkroconejTabeli], [312, sekcja312KontrastHerbow], [314, sekcja314WaskieEkrany], [315, sekcja315PrzewijanieList], [331, sekcja331CoRosnieWZapisie], [332, sekcja332PodrozeUefa], [313, sekcja313TaSamaTwarz], [350, sekcja350StykSezonow], [351, sekcja351StykPrzypadki], [352, sekcja352StykAI]];
++    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [70, sekcja2120RezerwyPonadLige], [71, sekcja71StrojeUltra], [72, sekcja2120ZniknieteHerby], [73, sekcjaK1DuetKomentatorow], [74, sekcja74PrzepisyIfab], [75, sekcja75TabeleKryteria], [76, sekcja2118Fundament4K], [77, sekcja2121PucharyHaliPlazy], [78, sekcja2122Spikerzy], [80, sekcja80WspolczynnikiTabeleFP], [82, sekcja2118FinalyHaliPlazy], [85, sekcja85NadzorFinansowy], [86, sekcja86UnikalneOsoby], [87, sekcja2119Finanse], [90, sekcja90MojTydzien], [91, sekcja91ZapisOdporny], [92, sekcja92RozbicieNoty], [92, sekcja92AIKlubu], [93, sekcja93Porownanie], [94, sekcja94Wyszukiwarka], [95, sekcja95Dostepnosc], [96, sekcja96CentrumPrzepisow], [97, sekcja97RelacjaTrenera], [98, sekcja98DrogaTrenera], [99, sekcja99UprawnieniaTrenera], [100, sekcja100HalaSesja3], [120, sekcja120ObciazeniaUrazy], [121, sekcja121Przedmeczowe], [122, sekcja122TestyPrzygotowan], [123, sekcja123PlanNauki], [124, sekcja124RozwojMinuty], [125, sekcja125Mentoring], [126, sekcja126Potencjal], [127, sekcja127Regeneracja], [128, sekcja128Kryzys], [129, sekcja129MechanizmUrazu], [130, sekcja130Rehabilitacja], [131, sekcja131Antydoping], [132, sekcja132Choroby], [133, sekcja133Przelozenia], [134, sekcja134TurniejHalowy], [135, sekcja135WarunkiUrazow], [136, sekcja136NoweKluby], [137, sekcja137SztabLicencje], [138, sekcja138JedenOrganizmUI], [139, sekcja139ParytetUrazow], [200, sekcja200KompletPlansz], [201, sekcja201PlanszeCzteryKariery], [202, sekcja202DanePlansz], [203, sekcja203ApiPlansz], [204, sekcja204HerbBezTla], [205, sekcja205KoszulkaZawodnikaTV], [210, sekcja210BandyLed], [211, sekcja211HakiOprawy], [215, sekcja215AktualizacjaSwiata], [217, sekcja217Zapis2119], [230, sekcja230LicencjeAI], [231, sekcja231PoprawkiE2E], [232, sekcja232Muzyka], [233, sekcja233ParytetZmeczenia], [234, sekcja234KadryProtokolu], [235, sekcja235MagazynPauza], [236, sekcja236Planer], [237, sekcja237Rozgrzewka], [238, sekcja238ZapisSceny], [239, sekcja239StatystykiMeczu], [240, sekcja240Protokol], [241, sekcja241Przerwa], [246, sekcja246Stabilnosc], [247, sekcja247RezerwyKibice], [249, sekcja249KrokWKrokNegatywna], [216, sekcja216OprawaJuniorow], [79, sekcja2118OpaskiKlubowe], [83, sekcja2118Zrodlo4K], [140, sekcja140Mecz3DParytet], [141, sekcja141Mecz3DDeterminizm], [142, sekcja142Mecz3DFizyka], [143, sekcja143Mecz3DWydajnosc], [160, sekcja2120WygladUnikalny], [161, sekcja2120Determinizm], [162, sekcja2120CzteryKariery], [163, sekcja2120Korki4k], [164, sekcja2120StraznikStroju], [165, sekcja2120Skora4k], [166, sekcja2120Oczy4k], [167, sekcja2120Lod], [168, sekcja2120Kibic4k], [169, sekcja2120Osoby4k], [180, sekcja180Formacje], [181, sekcja181Instrukcje], [182, sekcja182Sfg], [183, sekcja183Kontra], [184, sekcja184Zgranie], [185, sekcja185Odprawa], [186, sekcja186Kapitan], [187, sekcja187AutoAZ], [188, sekcja188Api3D], [189, sekcja189KreatorAudyt], [190, sekcja190AiInterfejs], [191, sekcja191AiZPilka], [192, sekcja192AiBezPilki], [193, sekcja193AiObrona], [194, sekcja194AiSfg], [195, sekcja195AiTrudnosc], [196, sekcja196AiKalibracja], [197, sekcja197SedziowieSklad], [198, sekcja198SedziowieUstawienie], [199, sekcja199SedziowieSygnaly], [242, sekcja242PowtorkaModele], [248, sekcja248HistoriaHerby], [250, sekcja250PrzebiegSezonu], [251, sekcja251PodatekNieruchomosci], [252, sekcja252ZapisyStarychWersji], [253, sekcja253DostepnoscG2C], [254, sekcja254PrzebiegUrazu], [255, sekcja255DotykWykresow], [256, sekcja256PrzegladEkranow], [257, sekcja257GlosyAZ], [258, sekcja258OdmianaMorfeusz], [259, sekcja259KwestieBezPowtorek], [260, sekcja260ZapisGzip], [261, sekcja261KolnierzeZZapisu], [262, sekcja262SplataPozyczki], [263, sekcja263ZapisJakGraCiagla], [264, sekcja264ZapisWTle], [266, sekcja266KarieryRealnePierwszeWczytanie], [267, sekcja267JedenMeczSeniorowDziennie], [268, sekcja268SkladBezOdeszlych], [269, sekcja269EkranyTylkoOdczyt], [265, sekcja265KontynuujPonizejSekundy], [273, sekcja273NowaGraJakWczytana], [274, sekcja274KadryPrzyNowychDanych], [275, sekcja275Okno360Pamiec], [271, sekcja271NaprawaB1], [272, sekcja272AudytEkranowStarychZapisow], [270, sekcja270PamiecModulow], [278, sekcja278Zasada48hPoWczytaniu], [276, sekcja276AstraZapisMeczuNazwy], [277, sekcja277CzerwonaWDzienniku], [279, sekcja279HakiPrzedPierwszymDniem], [280, sekcja280PrzygotowanieWKawalkach], [281, sekcja281OdczytZapisuWTle], [282, sekcja282MechanizmUrazuTegoDnia], [283, sekcja283ObrazyWOsobnychZadaniach], [284, sekcja284KontrastObnizAuto], [285, sekcja285KadryPucharuZawczasu], [286, sekcja286StadionWTrzechZadaniach], [287, sekcja287KlubyPolskieZDnia], [288, sekcja288PamieciKluczowaneStanem], [289, sekcja289TeksturaPilkiSzybciej], [290, sekcja290MeczeJuniorowWszedzieTeSame], [291, sekcja291PrzygotujRenderOpcje], [293, sekcja293KartaZawodnikaU17U19], [294, sekcja294JuniorzyDoSeniorow], [295, sekcja295KartaZeStaregoZapisu], [296, sekcja296DzienEtapami], [298, sekcja298ZiarnoMeczuPrzedStartem], [299, sekcja299Na90Modelu], [297, sekcja297PlanerPasSceny], [340, sekcja340PucharWOkresie], [292, sekcja292PamiecPrzegladania], [320, sekcja320KadryFPWStanie], [330, sekcja330TenSamMecz4Kariery], [310, sekcja310ProtokolUzupelniony], [311, sekcja311StrefySkroconejTabeli], [312, sekcja312KontrastHerbow], [314, sekcja314WaskieEkrany], [315, sekcja315PrzewijanieList], [331, sekcja331CoRosnieWZapisie], [332, sekcja332PodrozeUefa], [313, sekcja313TaSamaTwarz], [350, sekcja350StykSezonow], [351, sekcja351StykPrzypadki], [352, sekcja352StykAI], [353, sekcja353KalendarzDzienPoDniu]];
+   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
+   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
+   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).
+diff --git a/gra-menedzer/src/engine/sezon.ts b/gra-menedzer/src/engine/sezon.ts
+index 04567e452..d7b698831 100644
+--- a/gra-menedzer/src/engine/sezon.ts
++++ b/gra-menedzer/src/engine/sezon.ts
+@@ -2383,18 +2383,22 @@ function klubZGrupy(s: StanGry, grupy: string[], poziom: number): string | null
+ }
+ 
+ const WICE_INNEJ_GRUPY = "wicemistrz innej grupy 3. Ligi";
++/** R101: klub gracza wycofany z baraży o awans z braku licencji (przygotujBarazeGracza) — w drabince PZPN jego miejsce bierze kolejna drużyna. */
++const bezBarazyGracza = (s: StanGry, id: string) => id === s.mojKlub && s.barazeGracza?.sezon === s.sezon && s.barazeGracza.kontekst === "awans" && !!s.barazeGracza.koniec && !s.barazeGracza.mecze.length && brakLicencjiNaAwans(s);
+ /** II liga ↔ III liga (VI/78 art. 11): mistrz Twojej grupy III ligi awansuje bezpośrednio; II liga 15–18 spada;
+  *  I etap baraży — 4 wicemistrzów grup, 2 mecze (pary i gospodarze losowani, dogrywka i karne);
+  *  II etap — zwycięzcy grają DWUMECZE z 13. i 14. drużyną II ligi (pierwszy mecz u drużyny z III ligi). */
+ function granicaIIiIII(s: StanGry, gorna: string[], dolnaE: string[]): { awans: string[]; wirt: string[]; spadaja: string[] } {
+   const nazwaG = s.ligi[2].nazwa, nazwaD = s.ligi[3].nazwa;
+-  const mistrz = dolnaE[0], wice = dolnaE[1];
++  // R101 (sesja 2): wicemistrz gracza bez licencji nie przystępuje do baraży (przygotujBarazeGracza: mecze = []) — jego miejsce
++  // w barażach bierze kolejna drużyna tabeli; wcześniej z grupy gracza nikt nie grał, a miejsce dostawał klub spoza symulacji
++  const mistrz = dolnaE[0], wice = dolnaE.slice(1).find((x) => !bezBarazyGracza(s, x));
+   const awans = mistrz ? [mistrz] : [], wirt: string[] = [];
+   const spadaja = gorna.slice(Math.max(0, gorna.length - 4)); // 15–18 bezpośrednio
+   if (!wice || gorna.length < 16) return { awans, wirt, spadaja };
+   const moj = (id?: string) => !!id && id === s.mojKlub;
+   const sV = () => silaWirtualna(s, dolnaE.slice(1, 5));
+-  const bg = s.barazeGracza?.sezon === s.sezon && s.barazeGracza.format === "IIiIII" ? s.barazeGracza : null;
++  const bg = s.barazeGracza?.sezon === s.sezon && s.barazeGracza.format === "IIiIII" && !bezBarazyGracza(s, s.mojKlub) ? s.barazeGracza : null;
+   if (bg) return granicaIIiIIIGracz(s, bg, gorna, dolnaE, awans, wirt, spadaja, sV);
+   // I etap: 4 wicemistrzów (Twój + 3 z grup spoza symulacji), losowanie par i gospodarzy
+   type U = { id?: string; sila: number };
+@@ -2473,13 +2477,15 @@ function granicaIIIiIV(s: StanGry, dolnaE: string[]): { awans: string[]; wirt: s
+   const nazwaG = s.ligi[3].nazwa, nazwaD = s.ligi[4].nazwa;
+   const mojeWoj = wojLigi(nazwaD)?.[0];
+   const wojGrupy = (wojLigi(nazwaG) ?? []).filter((w) => w !== mojeWoj);
+-  const mistrz = dolnaE[0], wice = dolnaE[1];
++  // R101 (sesja 2): wicemistrz gracza bez licencji nie przystępuje do baraży (przygotujBarazeGracza: mecze = []) — jego miejsce
++  // w barażach bierze kolejna drużyna tabeli; wcześniej z grupy gracza nikt nie grał, a miejsce dostawał klub spoza symulacji
++  const mistrz = dolnaE[0], wice = dolnaE.slice(1).find((x) => !bezBarazyGracza(s, x));
+   const awans = mistrz ? [mistrz] : [], wirt: string[] = [];
+   const zrodlaWoj = (w: string) => { const out: string[] = []; for (const g of rodzenstwo(nazwaG, nazwaD)) if ((wojLigi(g) ?? []).includes(w as never)) out.push(g); return out; };
+   // mistrzowie IV lig pozostałych województw grupy
+   for (const w of wojGrupy) { const id = klubZWojewodztwa(s, w, 4, zrodlaWoj(w)); if (id) wirt.push(id); }
+   if (!wice) return { awans, wirt };
+-  const bg = s.barazeGracza?.sezon === s.sezon && s.barazeGracza.format === "IIIiIV" ? s.barazeGracza : null;
++  const bg = s.barazeGracza?.sezon === s.sezon && s.barazeGracza.format === "IIIiIV" && !bezBarazyGracza(s, s.mojKlub) ? s.barazeGracza : null;
+   if (bg) { // Twoje baraże rozegrane (na żywo/symulacja) — rozstrzygnięcie z ich wyników
+     const fin = bg.mecze.find((m) => m.runda === "Finał");
+     const zw = fin?.zwyc ?? bg.mecze.find((m) => m.runda === "Półfinał" && m.zwyc && m.zwyc !== s.mojKlub)?.zwyc;
+@@ -5280,12 +5286,13 @@ export function wolneKlubyDlaZwolnionego(s: StanGry): string[] {
+ // w strefie, mecz u wyżej sklasyfikowanego, zwycięzcy grają dalej (finał u lepiej rozstawionego). Pozostałe pary są
+ // rozgrywane od razu (symulacja z dogrywką i karnymi), więc rywala w finale znasz po swoim półfinale.
+ export function przygotujBarazeGracza(s: StanGry) {
+-  const juz = s.barazeGracza?.sezon === s.sezon;
++  const juz = s.barazeGracza?.sezon === s.sezon; const przed = juz ? null : new Set(s.wiadomosci);
+   przygotujBarazeGraczaW(s);
+   // R101: bez licencji na wyższy szczebel klub nie przystępuje do baraży o awans (miejsce w barażach bierze kolejna drużyna)
+   const b = s.barazeGracza;
+   if (!juz && b?.sezon === s.sezon && b.kontekst === "awans" && brakLicencjiNaAwans(s) && b.mecze.some((m) => m.dom === s.mojKlub || m.gosc === s.mojKlub)) {
+     b.mecze = []; b.koniec = true;
++    if (przed) s.wiadomosci = s.wiadomosci.filter((w) => przed.has(w) || !w.tekst.startsWith("⚔️")); // sesja 2: bez zaproszenia „Zagraj na żywo” do baraży, do których klub nie przystępuje
+     wiadomosc(s, `⛔ Brak licencji na wyższy szczebel — ${s.kluby[s.mojKlub].nazwa} nie przystępuje do baraży o awans (regulamin rozgrywek).`);
+   }
+ }
+-- 
+2.43.0
+
