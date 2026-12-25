@@ -383,6 +383,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       // sezon3d 11 × 11; ≥ 20 °C — MODEL: same koszulki, bez czapek zimowych). Bez profilu dyscypliny albo temperatury — bez zmian.
       const tempDysc = dys && o.temp != null ? { temp: o.temp } : {};
       if (dys && o.temp != null) { U_UBIOR.uZima.value = o.temp >= LATO_TLUMU ? 0 : zimaUbioru(o.temp, dataSceny); U_UBIOR.uCzapki.value = 0; }
+      U_UBIOR.uLato.value = dys && o.temp != null && o.temp >= LATO_TLUMU ? 1 : 0; // 2.1.27 (G58): letni ubiór tłumu tylko na plaży; zerowany przy zwolnieniu
       // 2.1.25 (rozpiska startu: stadion + ubiór + otoczenie szły jednym zadaniem 3,2 s, DLAW=4 11–12 s) — porcje między krokami
       await porcja(); if (anul) return;
       // ubiór stadionu wg rozgrywek (reklamy, tablica, oprawa) — tylko stadion 11 × 11; hala / arena ma własną oprawę (sesja 3)
@@ -1064,7 +1065,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       o.onGotowe?.({ o: od, rezyser: rez, kamera, narz, siatki,
         migawka: () => ({ wersja: 1, rdzen: od.migawkaStanu(), tkaniny: stanTkanin(siatki) }),
         przywroc: (mg) => { if (mg?.wersja !== 1) throw new Error("migawka sceny: inna wersja"); od.przywrocStan(mg.rdzen); if (mg.tkaniny.length === siatki.length) przywrocTkaniny(siatki, mg.tkaniny); } });
-      (el as HTMLDivElement & { __zwolnij?: () => void }).__zwolnij = () => { cancelAnimationFrame(raf); for (const x of timerySpikera) clearTimeout(x); timerySpikera.length = 0; ustawOszczednosc(0); window.removeEventListener("pointerdown", pomin); window.removeEventListener("pointerdown", startDz); try { if (dzwiekStart) stopDzwieku(); } catch { /* */ } ustawDopisekFps(null); otoczenie.zwolnij(); u?.zwolnij(scena); };
+      (el as HTMLDivElement & { __zwolnij?: () => void }).__zwolnij = () => { cancelAnimationFrame(raf); U_UBIOR.uLato.value = 0; for (const x of timerySpikera) clearTimeout(x); timerySpikera.length = 0; ustawOszczednosc(0); window.removeEventListener("pointerdown", pomin); window.removeEventListener("pointerdown", startDz); try { if (dzwiekStart) stopDzwieku(); } catch { /* */ } ustawDopisekFps(null); otoczenie.zwolnij(); u?.zwolnij(scena); };
     })().catch((e) => { if (anul) return; console.error("MeczGrany3D", e); try { oRef.current.onBlad?.(); } catch { /* */ } }).finally(() => sesjaPlanera.koniec());
     return () => { anul = true; sesjaPlanera.koniec(); ustawDyscypline(null); cancelAnimationFrame(raf); const z = (el as HTMLDivElement & { __zwolnij?: () => void }).__zwolnij; if (z) z(); else u?.zwolnij(scena); };
   }, []);
