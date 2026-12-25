@@ -60,3 +60,4 @@ Mecz zapisany przed „GRAJ” po wczytaniu gra się tak samo jak bez przerwy �
 W statystykach zawodnika „Na 90 minut” pokazuje teraz też xG, strzały, kluczowe podania, podania, przechwyty i wygrane pojedynki (od 90 rozegranych minut) — także w skautingu i porównaniu zawodników.
 Hala i plaża: składy drużyn w lidze są stałe przez sezon i zapisują się z grą — po wczytaniu zapisu protokół meczu pokazuje te same składy co w grze bez przerwy.
 Ten sam mecz gra się tak samo w każdej karierze (menedżer, zawodnik, własny klub, hala/plaża) — przy tych samych składach i warunkach ten sam przebieg i wynik; mecz dnia zawodnika rozegrany bez ekranu meczu ma to samo ziarno co na ekranie.
+Mecz pucharowy, który wypada jeszcze w okresie przygotowawczym, nie rozgrywa się już po cichu przy „Do meczu” i przewijaniu — gra zatrzymuje się w tym dniu, a zawodnik może go zagrać na żywo.

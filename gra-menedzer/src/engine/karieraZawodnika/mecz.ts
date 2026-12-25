@@ -5,7 +5,7 @@
 // jedno źródło prawdy; tu dokładamy tylko podsumowanie decyzji i rozmowy po meczu (generator rozmów).
 import { statyZawodnikaWMeczu } from "../statystykiMeczu";
 import type { StanGry } from "../types";
-import { dzisiaj } from "../dzien";
+import { dzienPucharuDzisWOkresie, dzisiaj } from "../dzien";
 import { meczPucharuGracza } from "../puchar";
 import { lawkaMeczu, paraMojegoMeczu, rozpocznijMeczNaZywo, sledzZawodnika, type MeczLive, type OpcjeStartu } from "../meczNaZywo";
 import type { KatJun, Zawodnik } from "../types";
@@ -76,6 +76,10 @@ export function meczNaZywoDnia(s: StanGry): MeczDniaZawodnika | null {
   // ta sama ławka co przy starcie meczu na żywo (meczNaZywo.lawkaMeczu)
   const rolaSeniora = (): MeczDniaZawodnika["rola"] => kz.druzyna !== "seniorzy" ? "poza" : s.taktyka.sklad.includes(z.id) ? "XI" : lawkaMeczu(s, s.mojKlub, s.taktyka.sklad).includes(z.id) ? "lawka" : "poza";
   if (s.okres) {
+    // 2.1.26: runda pucharu kraju w dniu pucharowym okresu (dzien.ts: dzienPucharuDzisWOkresie) — wejście na żywo jak w dniu pucharowym
+    // sezonu; sparing tego dnia i tak ustępuje meczowi o stawkę (dalejDzien: „koliduje z meczem pucharowym”)
+    if (kz.druzyna === "seniorzy" && !s.meczLivePuchar && dzienPucharuDzisWOkresie(s)) { const p = meczPucharuGracza(s);
+      if (p) return { para: p.para, puchar: { nazwa: p.nazwa, dogrywka: p.dogrywka, neutralny: p.neutralny, oprawa: p.oprawa }, rola: rolaSeniora(), rodzaj: "puchar" }; }
     const o = s.okres; const sp = o.sparingi.find((x) => x.dzien === o.dzien && !x.wynik); if (!sp || s.meczLiveSparing) return null;
     const rk = Object.values(s.kluby).find((x) => x.nazwa === sp.rywal && x.id !== s.mojKlub); if (!rk) return null;
     return { para: [s.mojKlub, rk.id], rola: rolaSeniora(), rodzaj: "sparing", puchar: { nazwa: `Sparing — ${rk.nazwa}`, dogrywka: false, neutralny: false, remis: true } };
@@ -98,7 +102,11 @@ export function meczNaZywoDnia(s: StanGry): MeczDniaZawodnika | null {
 /** Czy dziś drużyna zawodnika gra mecz (przewijanie „Do meczu” staje w tym dniu — jak doMeczu u menedżera). */
 export function dzienMeczuZawodnika(s: StanGry): boolean {
   if (meczNaZywoDnia(s)) return true;
-  if (s.okres || s.koniecSezonu) return false;
+  if (s.koniecSezonu) return false;
+  // 2.1.26 (kalendarz zawodnika): runda pucharu kraju seniorów w swoim dniu pucharowym jeszcze w okresie przygotowawczym (np. PP ZPN
+  // 12.08) — „Do meczu” staje, jak u menedżera (dzien.ts: dzienPucharuDzisWOkresie). Dotąd okres uznawał za mecz tylko sparing,
+  // a runda rozgrywała się po cichu w trakcie przewijania
+  if (s.okres) return kzStan(s).druzyna === "seniorzy" && !!dzienPucharuDzisWOkresie(s) && !s.meczLivePuchar;
   const d = dzisiaj(s); if (!d) return false;
   if (d.typ === "europa") return true;
   if (d.typ === "puchar") return !!meczPucharuGracza(s);
