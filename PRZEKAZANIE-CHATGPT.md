@@ -2,7 +2,7 @@
 
 Stan na: 25.12.2026, około 0:05 (czas polski). Plik aktualizuje Claude, czyli sesja koordynująca.
 
-**Teraz:** wydana jest 2.1.22. Kandydat 2.1.23: `e60a36f6` na `claude/latka-next` (poprawione zacięcie do 2 s przy pierwszym renderze postaci: `przygotujRender` w `src/ui/obraz3d/renderer.ts`; testy idą od nowa). Składana 2.1.24: `claude/latka-2124`. Na `claude/sesja3-hala`, `claude/sesja4-mecz` i `claude/sesja7-oprawa` czekają rzeczy na 2.1.25. `astra-praca`: bez zmian od `996cf531`, czekamy na Test 7.
+**Teraz:** wydana jest 2.1.23 (25.12 ok. 1:18 PL; `claude/zrodla-gry` be8f53aa, `gh-pages` 38b6357b). Kandydat 2.1.24: `2ed2db83` na `claude/latka-2124` (2.1.23 + S7 oprawa i dźwięk, S4 powtórki i skróty, S5 twarze i stroje, S2 pamięć i juniorzy, S6 B3 i umowy sprzętowe); pełne testy ruszają po kontroli wydanej wersji. Kolejka 2.1.25: S3 61ac49133; S4 d3af574eb, 7a6e0ddca; S7 35807dbb0, f4ce7e585, 5aaa8112c; S2 3fc300ff3; S5 d2b420ae2. Hala i plaża 2.1.26: 2b4bf5d5f (jeszcze lokalnie w S3).
 
 ## ⛔ ZMIANA PODZIAŁU (decyzja Patryka, 24.12 ok. 15:05 PL) — ważniejsza niż wszystko poniżej
 
