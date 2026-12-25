@@ -1146,6 +1146,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 57 | (2.1.24) Płynność ekranów z postaciami i piłką: opaski na ochraniaczach, tekstury zdjęcia drużynowego, wzór piłki liczony szybciej — te same obrazy | `parytet-trybow (288, 283, 289)` [łańcuch] |
 | 58 | (2.1.24) G23: kariera zawodnika w U-17 — mecze, gole i asysty juniorów te same w kalendarzu i profilu („W sezonie” = seniorzy + juniorzy), także po zapisie i wczytaniu | `parytet-trybow (290)` [łańcuch] |
 | 59 | (2.1.25) G23: profil zawodnika pokazuje zakończony sezon juniorski także w przerwie między sezonami (jak kalendarz) — mecze, gole, asysty | `parytet-trybow (290)` [łańcuch] |
+| 60 | (2.1.25) Rozgrzanie obrazu 3D (wspólne z meczem S4): porcje z budżetem czasu, kompozytor raz, LOD na czas rozgrzania; shadery kompilowane przy celu kompozytora (ten sam wariant co klatka) i hak przed renderem (cięcie kamery TV) | `parytet-trybow (291, 283)` [łańcuch] |
 | 14 | P48: przerwa meczu — analiza 1. połowy i zalecenie asystenta (mowa trenera AI, podpowiedzi silnika), obie kariery | `parytet-trybow (241)` [łańcuch]; przeglądarka: `testy-gry/e2e4/pauza.js DZ_PRZERWA=1` |
 | 20 | Rezerwy II/III mają kibiców pierwszej drużyny 1:1 — zgody, układy, kosy, młyn, grupy, flagi i herb; mecz rezerw z rywalem jak mecz pierwszej drużyny (regresja łatki 1.9) | `parytet-trybow (247)` [łańcuch]; `latka19` [wszystkie.sh]; przeglądarka: `testy-gry/e2e4/rezerwyKibice.js` |
 
