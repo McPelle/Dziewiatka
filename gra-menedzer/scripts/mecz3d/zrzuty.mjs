@@ -210,6 +210,65 @@ if (process.argv.includes("--powtorka-ujecia")) {
   console.log("  piłka na żywo (co 10. klatka, ostatnie 3 s przed powtórką):", JSON.stringify(await p.evaluate(() => { const dd = window.__rdzen.narz.diagPilki, mR = Math.max(...dd.filter((e) => e[4] === 1).map((e) => e[0])); const zyw = dd.filter((e) => !e[4] && e[0] <= mR).slice(-260); return zyw.filter((_, i) => i % 10 === 0).map((e) => [e[0], +e[1].toFixed(1), +e[2].toFixed(1), +e[3].toFixed(1), +e[5].toFixed(2)]); })));
   await c.close(); await b.close(); srv.close(); if (bledy.length) console.log("BŁĘDY strony:", [...new Set(bledy)].slice(0, 10)); process.exit(0);
 }
+// --koszt-kart (2.1.27): koszt kart włosów na LOD 2 (długie fryzury, dalekoTez) — plan TV, profil SW_PROFIL (domyślnie słaby):
+// wywołania rysowania i czas rysowania z kartami i bez (te same klatki, przełączane na przemian), średnie z serii.
+if (process.argv.includes("--koszt-kart")) {
+  const { p, c } = await strona(`tempo=1&profil=${process.env.SW_PROFIL || "slaby"}&noc=${process.env.KK_NOC ? 1 : 0}`, UA17, { width: 956, height: 440 }, 1);
+  await p.waitForTimeout(9000); await p.evaluate(() => { window.__klatka = 1 / 60; });
+  const ustaw = (z) => p.evaluate((z) => { const r = window.__rdzen; let n = 0; for (const pc of r.narz.postacie.values()) pc.g.traverse((x) => { if (x.userData?.czesc === "WlosyKarty" && x.parent?.userData?.czesc !== "WlosyKarty") { if (x.userData.dalekoTez || x.userData.__bylo) { x.userData.__bylo = true; x.userData.dalekoTez = z; n++; } } });
+    for (const pc of r.narz.postacie.values()) { const a = pc.g.userData.lodAkt ?? 0; r.narz.ustawLod(pc.g, a === 2 ? 1 : 0); r.narz.ustawLod(pc.g, a); } return n; }, z);
+  const seria = async () => { const w = []; for (let i = 0; i < 40; i++) { await p.waitForTimeout(120); const m = await p.evaluate(() => { const m = window.__rdzen.narz.pomiar; return m ? [m.wywolania, m.msRysowania, m.trojkaty] : null; }); if (m) w.push(m); } const sr = (k) => w.reduce((a, b) => a + b[k], 0) / w.length; return { wywolania: +sr(0).toFixed(1), msRysowania: +sr(1).toFixed(2), trojkaty: Math.round(sr(2)) }; };
+  const lody = await p.evaluate(() => { const r = window.__rdzen, l = [0, 0, 0]; for (const pc of r.narz.postacie.values()) l[pc.g.userData.lodAkt ?? 0]++; return l; });
+  const wyn = { z: [], bez: [] }; let ile = 0;
+  for (let k = 0; k < 3; k++) { ile = await ustaw(true); wyn.z.push(await seria()); await ustaw(false); wyn.bez.push(await seria()); }
+  const sr = (a, k) => +(a.reduce((x, y) => x + y[k], 0) / a.length).toFixed(2);
+  const Z = { wywolania: sr(wyn.z, "wywolania"), msRysowania: sr(wyn.z, "msRysowania"), trojkaty: sr(wyn.z, "trojkaty") }, B = { wywolania: sr(wyn.bez, "wywolania"), msRysowania: sr(wyn.bez, "msRysowania"), trojkaty: sr(wyn.bez, "trojkaty") };
+  console.log("KOSZT KART LOD 2:", JSON.stringify({ profil: process.env.SW_PROFIL || "slaby", lody, kartDalekich: ile, zKartami: Z, bezKart: B, wzrostWywolan: +((Z.wywolania / B.wywolania - 1) * 100).toFixed(1) + "%", wzrostRysowania: +((Z.msRysowania / B.msRysowania - 1) * 100).toFixed(1) + "%" }));
+  await c.close(); await b.close(); srv.close(); process.exit(0);
+}
+// --tozsamosc (2.1.27, koordynator: nr 59 z włosami w dzień, łysy nocą): ten sam zawodnik wygląda tak samo niezależnie od pory dnia
+// i LOD — dla dnia (15:00) i nocy (20:30) spis każdej postaci na LOD 0 / 1 / 2 (narz.ustawLod): włosy (siatki kart i widoczność),
+// czapka zimowa, barwa skóry i włosów — porównanie dzień ↔ noc; KOD 1 przy różnicy.
+if (process.argv.includes("--tozsamosc")) {
+  const spis = async (noc) => { const { p, c } = await strona(`tempo=1&profil=${process.env.TZ_PROFIL || "iphone17promax"}&noc=${noc ? 1 : 0}&godz=${noc ? "20:30" : "15:00"}`, UA17, process.env.TZ_KADR ? { width: 1280, height: 600 } : { width: 640, height: 300 }, 1);
+    await p.waitForTimeout(9000); await p.evaluate(() => { window.__klatka = 0; });
+    const w = await p.evaluate(() => { const r = window.__rdzen, P = r.narz.postacie, out = {};
+      const opis = (g) => { const o = { wlosy: 0, czapka: 0, skora: "", wlos: "", dlugie: 0, malowane: 0 };
+        g.traverse((x) => { if (x.userData?.dalekoTez) o.dlugie = 1; });
+        const widoczny = (x) => { for (let e = x; e && e !== g.parent; e = e.parent) if (!e.visible) return false; return true; };
+        g.traverse((x) => { if (!x.isMesh || !widoczny(x)) return; const cz = x.userData?.czesc, m = Array.isArray(x.material) ? x.material[0] : x.material;
+          if (x.name === "wlosyKarty" || cz === "WlosyKarty" || cz === "Wlosy") { o.wlosy = 1; if (m?.color) o.wlos = m.color.getHexString(); }
+          if (cz === "CzapkaZimowa") o.czapka = 1; if (cz === "Skora" && !o.skora) o.skora = m?.color?.getHexString?.() ?? ""; if (cz === "StrojLod") o.malowane = 1; });
+        // plan średni / ogólny: krótkie fryzury malowane na bryle planu (kolorujLod) — to też włosy; długie i dredy — karty obowiązkowo
+        if (!o.wlosy && o.malowane && !o.dlugie) o.wlosy = 1;
+        return o; };
+      for (const [id, pc] of P) { const akt = pc.g.userData.lodAkt ?? 0, lody = {}; for (const n of [0, 1, 2]) { r.narz.ustawLod(pc.g, n); lody[n] = opis(pc.g); } r.narz.ustawLod(pc.g, akt);
+        const z = window.__mecz?.s?.zawodnicy?.[id]; let podCz = 0; pc.g.traverse((x) => { if (x.userData?.geoPrzedCzapka) podCz = 1; });
+        lody.kto = z ? `${z.numer ?? "?"} ${z.nazwisko ?? ""}` : id; lody.podCzapka = podCz;
+        { r.narz.ustawLod(pc.g, 2); const cz = new Set(); pc.g.traverse((x) => { if (!x.isMesh) return; for (let e = x; e && e !== pc.g.parent; e = e.parent) if (!e.visible) return; cz.add(`${x.userData?.czesc ?? x.name ?? "?"}`); }); lody.czesciL2 = [...cz].join(","); r.narz.ustawLod(pc.g, akt);
+          const tw = pc.g.userData?.parametryTwarzy ?? pc.rig?.twarz ?? null; void tw; }
+        out[id] = lody; }
+      // pamięć: unikalne geometrie kart włosów 22 postaci i ich bajty (współdzielone — liczone raz)
+      const geo = new Map(); for (const pc of P.values()) pc.g.traverse((x) => { if (x.isMesh && x.userData?.czesc === "WlosyKarty" && x.geometry) { let b = 0; for (const a of Object.values(x.geometry.attributes)) b += a.array.byteLength; if (x.geometry.index) b += x.geometry.index.array.byteLength; geo.set(x.geometry.uuid, b); } });
+      out.__pamiec = { geometrieKart: geo.size, MB: +([...geo.values()].reduce((a, b) => a + b, 0) / 1048576).toFixed(2), gpu: { ...r.narz.pomiar } };
+      return out; });
+    if (noc && process.env.TZ_KADR) { // kadr z daleka (LOD 2) na zawodnika o nazwisku TZ_KADR — wycinek głowy do porównania
+      const xy = await p.evaluate((naz) => { const r = window.__rdzen, f = r.o.__f ?? 1; const id = Object.keys(window.__mecz.s.zawodnicy).find((k) => r.narz.postacie.has(k) && (window.__mecz.s.zawodnicy[k].nazwisko ?? "").includes(naz)); if (!id) return null; const c = r.o.ciala.get(id), x = c.p[0] * f, z = c.p[1] * f;
+        r.narz.kamera = { poz: [x + 35, 20, z + 108], cel: [x, 1.2, z], fov: 20 }; return { id, x, z }; }, process.env.TZ_KADR);
+      if (xy) { await p.evaluate(() => { window.__klatka = 1 / 120; }); await p.waitForTimeout(1800); await p.evaluate(() => { window.__klatka = 0; }); await p.waitForTimeout(500);
+        const lod = await p.evaluate((id) => window.__rdzen.narz.postacie.get(id)?.g.userData.lodAkt, xy.id); const f = path.join(WYJ, "tozsamosc_daleko_noc.png"); await p.screenshot({ path: f }); console.log("kadr z daleka:", f, "LOD", lod, xy.id); } }
+    await c.close(); return w; };
+  const D = await spis(false), N = await spis(true); let roznic = 0; const wyp = [];
+  console.log("PAMIĘĆ kart włosów (22 postaci):", JSON.stringify(D.__pamiec)); delete D.__pamiec; delete N.__pamiec;
+  for (const id of Object.keys(D)) { if (!N[id]) continue;
+    for (const n of [0, 1, 2]) { const a = D[id][n], z = N[id][n]; const k = ["wlosy", "skora", "wlos"].filter((x) => a[x] !== z[x]);
+      if (k.length) { roznic++; if (wyp.length < 12) wyp.push(`${id} LOD${n}: ${k.map((x) => `${x} ${a[x]}→${z[x]}`).join(", ")}${z.czapka !== a.czapka ? ` (czapka ${a.czapka}→${z.czapka})` : ""}`); } }
+    for (const n of [1, 2]) for (const [pora, T] of [["dzień", D], ["noc", N]]) if (T[id][0].wlosy && !T[id][n].wlosy && !T[id][0].czapka) /* utrata włosów z odległością */ { roznic++; if (wyp.length < 12) wyp.push(`${id} ${pora}: włosy LOD0 ${T[id][0].wlosy} ≠ LOD${n} ${T[id][n].wlosy}`); } }
+  for (const [pora, T] of [["dzień", D], ["noc", N]]) console.log(`  czapka / włosy pod czapką (${pora}):`, Object.values(T).filter((x) => x[0].czapka || x.podCzapka).map((x) => `${x.kto} czapka ${x[0].czapka} pod ${x.podCzapka}`).join("; ") || "nikt");
+  if (process.env.TZ_DEBUG) for (const id of Object.keys(D).slice(0, 22)) console.log("  L2", id, D[id].kto, "włosy", D[id][2].wlosy, "|", D[id].czesciL2);
+  console.log(`TOŻSAMOŚĆ dzień ↔ noc, LOD 0/1/2: ${Object.keys(D).length} postaci, różnic ${roznic}`); for (const x of wyp) console.log("  ✗", x);
+  await b.close(); srv.close(); process.exit(roznic ? 1 : 0);
+}
 // --swiatlo [--noc]: strojenie światła sceny 26.12 (decyzja gracza: mocniejszy kierunek słońca / jupiterów, wyraźne cienie, mniej
 // równego światła otoczenia, ciemniejsze tło). SW="ekspozycja,słońce,otoczenie,środowisko,jupitery,cień;…" — mnożniki narz.obraz
 // (ekspozycja bezwzględnie, „x” = bez zmian). Każde ustawienie: zbliżenie (ciało ~4,5 m), plan średni (~13 m), plan szeroki TV.

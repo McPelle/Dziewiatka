@@ -61,6 +61,11 @@ export const klipyStudia = (): string[] => (klipy ? [...klipy.keys()].filter((n)
 interface Stan { poza: string; klip?: string; n: number; lezal?: string; wst?: string }
 const stany = new WeakMap<Rig, Stan>();
 const LEZACE = new Set(["upadekFaul", "strzalPrzewrotka", "lezyBol"]);
+/** 2.1.27 (koordynator: cieszynka strzelca „prawie się nie rusza”): cieszynki na stojąco trwają 1,3–1,5 s, a scena trzyma pozę
+ *  radości przez całą cieszynkę (do 5 s) — jako klip jednorazowy stały po końcu w ostatniej klatce (ręce opuszczone, postać jak
+ *  zamrożona). Te klipy grają w pętli, dopóki scena trzyma pozę; ślizg, na kolana, gwiazda — jednorazowo (kończą się na murawie). */
+const PETLE_RADOSCI = new Set(["radoscSalut", "radoscNiebo", "radoscHerb", "radoscUcho", "radoscKolyska", "radoscTaniec"]);
+const wPetli = (nazwa: string) => petle.has(nazwa) || PETLE_RADOSCI.has(nazwa.split("@")[0]);
 const h32 = (a: number, b: number) => { let h = Math.imul((a ^ 0x9e3779b9) >>> 0, 2654435761) ^ Math.imul(b + 0x7f4a7c15, 2246822519); h = Math.imul(h ^ (h >>> 15), 3266489917); return (h ^ (h >>> 16)) >>> 0; };
 
 /** Sufiks stylu z DNA: szeroki wymach i szybki rytm → „@dynamiczny”, oszczędny ruch → „@oszczedny”. */
@@ -77,7 +82,7 @@ function akcja(r: Rig, baza: string): string | undefined {
   if (!nazwa) return undefined;
   if (!r.akcje[nazwa]) {
     const a = r.mixer.clipAction(klipy.get(nazwa)!);
-    if (!petle.has(nazwa)) { a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; }
+    if (!wPetli(nazwa)) { a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; }
     r.akcje[nazwa] = a;
   }
   return nazwa;
@@ -96,7 +101,7 @@ export function klipStudia(r: Rig, poza: string, klip: string | undefined, lustr
     st.wst = undefined; st.klip = undefined; st.poza = poza; // koniec wstawania: z powrotem lokomocja (albo nowa poza sceny)
     if (poza !== "lezy") return undefined;
   }
-  if (poza === st.poza) { if (!st.klip) return undefined; if (r.jednorazowa?.replace(/@lustro$/, "") === st.klip || petle.has(st.klip)) return st.klip; }
+  if (poza === st.poza) { if (!st.klip) return undefined; if (r.jednorazowa?.replace(/@lustro$/, "") === st.klip || wPetli(st.klip)) return st.klip; }
   const poprzedni = st.poza, lezal = st.klip && LEZACE.has(st.klip.split("@")[0]) ? st.klip.split("@")[0] : undefined;
   st.poza = poza; st.n++;
   const seed = Math.floor((r.styl?.faza ?? 0) * 1e5) ^ ((r.styl?.cieszynka ?? 0) << 8);
