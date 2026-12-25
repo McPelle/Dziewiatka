@@ -53,6 +53,697 @@
       "sprawdzono": "2026-12-25",
       "sezon": "2026/27",
       "oficjalne": false
+    },
+    "herb": {
+      "wartosc": "herby/polska/malopolskie/korona-beskidu-tylicz.png",
+      "zrodla": [
+        "https://malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/nowy_sacz_klasa_a/e250ca38-3d59-4451-998d-f07d9b0a7fef/",
+        "https://cdn.laczynaspilka.pl/content/static/pz/images/2/c/0/6311b7bf92382fb95583a0c2__w64__h64"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "rozmiarHerbu": {
+      "wartosc": "64 × 64 px, mała rozdzielczość",
+      "zrodla": [
+        "https://cdn.laczynaspilka.pl/content/static/pz/images/2/c/0/6311b7bf92382fb95583a0c2__w64__h64"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    }
+  },
+  {
+    "nazwaWGrze": {
+      "wartosc": "Delta Pieniążkowice",
+      "zrodla": [
+        "ZADANIE_ASTRA_PILKA_11.md#lista-1"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "nazwaWTabeli": {
+      "wartosc": "Delta Pieniążkowice",
+      "zrodla": [
+        "https://tarnow.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/podhalanski_klasa_b_grupa_1/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "liga": {
+      "wartosc": "Podhalański, klasa B grupa 1",
+      "zrodla": [
+        "https://tarnow.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/podhalanski_klasa_b_grupa_1/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "obiektMeczowDomowych": {
+      "wartosc": "Stadion (Czarny Dunajec, Targowa 55)",
+      "zrodla": [
+        "https://tarnow.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/podhalanski_klasa_b_grupa_1/336d7841-3a4a-438d-b4a1-89cd4616055d/",
+        "https://tarnow.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/podhalanski_klasa_b_grupa_1/3557fb28-ee12-4e87-8fce-a71124925bcb/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "datyMeczow": {
+      "wartosc": [
+        "2026-08-30",
+        "2026-10-04"
+      ],
+      "zrodla": [
+        "https://tarnow.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/podhalanski_klasa_b_grupa_1/336d7841-3a4a-438d-b4a1-89cd4616055d/",
+        "https://tarnow.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/podhalanski_klasa_b_grupa_1/3557fb28-ee12-4e87-8fce-a71124925bcb/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    }
+  },
+  {
+    "nazwaWGrze": {
+      "wartosc": "For Fun Lipnica Wielka",
+      "zrodla": [
+        "ZADANIE_ASTRA_PILKA_11.md#lista-1"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "nazwaWTabeli": {
+      "wartosc": "For Fun Lipnica Wielka",
+      "zrodla": [
+        "https://tarnow.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/podhalanski_klasa_b_grupa_1/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "liga": {
+      "wartosc": "Podhalański, klasa B grupa 1",
+      "zrodla": [
+        "https://tarnow.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/podhalanski_klasa_b_grupa_1/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "obiektMeczowDomowych": {
+      "wartosc": "Gminy Stadion w Lipnicy Wielkiej (Lipnica Wielka 560A)",
+      "zrodla": [
+        "https://tarnow.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/podhalanski_klasa_b_grupa_1/fee09152-0858-401f-a04e-295bbb5533be/",
+        "https://tarnow.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/podhalanski_klasa_b_grupa_1/b0cf468b-b5e4-4c68-8ffe-0223c9d0a868/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "datyMeczow": {
+      "wartosc": [
+        "2026-08-22",
+        "2026-09-05"
+      ],
+      "zrodla": [
+        "https://tarnow.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/podhalanski_klasa_b_grupa_1/fee09152-0858-401f-a04e-295bbb5533be/",
+        "https://tarnow.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/podhalanski_klasa_b_grupa_1/b0cf468b-b5e4-4c68-8ffe-0223c9d0a868/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "herb": {
+      "wartosc": "herby/polska/malopolskie/for-fun-lipnica-wielka.png",
+      "zrodla": [
+        "https://tarnow.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/podhalanski_klasa_b_grupa_1/",
+        "https://cdn.laczynaspilka.pl/content/static/pz/images/5/4/d/68ab812ba893e47ddc14bd45__w64__h64"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "rozmiarHerbu": {
+      "wartosc": "64 × 64 px, mała rozdzielczość",
+      "zrodla": [
+        "https://cdn.laczynaspilka.pl/content/static/pz/images/5/4/d/68ab812ba893e47ddc14bd45__w64__h64"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    }
+  },
+  {
+    "nazwaWGrze": {
+      "wartosc": "Hot Boys Wolbrom",
+      "zrodla": [
+        "ZADANIE_ASTRA_PILKA_11.md#lista-1"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "nazwaWTabeli": {
+      "wartosc": "Hot Boys Wolbrom",
+      "zrodla": [
+        "https://tarnow.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/olkusz_klasa_b/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "liga": {
+      "wartosc": "Olkusz, klasa B",
+      "zrodla": [
+        "https://tarnow.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/olkusz_klasa_b/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "obiektMeczowDomowych": {
+      "wartosc": "Szkolna 55 , 32-045 Wielmoża",
+      "zrodla": [
+        "https://tarnow.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/olkusz_klasa_b/5ba15ca6-2c01-4f2f-8711-6868e2e6d37b/",
+        "https://tarnow.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/olkusz_klasa_b/5a5f0a6f-c6f5-4c23-9f74-3418db07c28e/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "datyMeczow": {
+      "wartosc": [
+        "2026-09-05",
+        "2026-09-13"
+      ],
+      "zrodla": [
+        "https://tarnow.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/olkusz_klasa_b/5ba15ca6-2c01-4f2f-8711-6868e2e6d37b/",
+        "https://tarnow.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/olkusz_klasa_b/5a5f0a6f-c6f5-4c23-9f74-3418db07c28e/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "herb": {
+      "wartosc": "herby/polska/malopolskie/hot-boys-wolbrom.png",
+      "zrodla": [
+        "https://tarnow.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/olkusz_klasa_b/",
+        "https://cdn.laczynaspilka.pl/content/static/pz/images/e/4/5/66d6041ca893e47ddc07c54e__w64__h64"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "rozmiarHerbu": {
+      "wartosc": "64 × 64 px, mała rozdzielczość",
+      "zrodla": [
+        "https://cdn.laczynaspilka.pl/content/static/pz/images/e/4/5/66d6041ca893e47ddc07c54e__w64__h64"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    }
+  },
+  {
+    "nazwaWGrze": {
+      "wartosc": "Janosik Sieniawa",
+      "zrodla": [
+        "ZADANIE_ASTRA_PILKA_11.md#lista-1"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "nazwaWTabeli": {
+      "wartosc": "Janosik Sieniawa",
+      "zrodla": [
+        "https://tarnow.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/podhalanski_klasa_b_grupa_1/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "liga": {
+      "wartosc": "Podhalański, klasa B grupa 1",
+      "zrodla": [
+        "https://tarnow.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/podhalanski_klasa_b_grupa_1/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "obiektMeczowDomowych": {
+      "wartosc": "LKS Janosik Sieniawa (Sieniawa 304)",
+      "zrodla": [
+        "https://tarnow.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/podhalanski_klasa_b_grupa_1/5fc8f07b-f45b-4757-a116-c0037a365453/",
+        "https://tarnow.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/podhalanski_klasa_b_grupa_1/2ff33ec7-f8f5-4a84-a6bf-4d81f09e3d54/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "datyMeczow": {
+      "wartosc": [
+        "2026-08-16",
+        "2026-08-30"
+      ],
+      "zrodla": [
+        "https://tarnow.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/podhalanski_klasa_b_grupa_1/5fc8f07b-f45b-4757-a116-c0037a365453/",
+        "https://tarnow.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/podhalanski_klasa_b_grupa_1/2ff33ec7-f8f5-4a84-a6bf-4d81f09e3d54/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "herb": {
+      "wartosc": "herby/polska/malopolskie/janosik-sieniawa.png",
+      "zrodla": [
+        "https://tarnow.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/podhalanski_klasa_b_grupa_1/",
+        "https://cdn.laczynaspilka.pl/content/static/pz/images/0/b/a/66e403fea893e47ddc07fab0__w64__h64"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "rozmiarHerbu": {
+      "wartosc": "64 × 64 px, mała rozdzielczość",
+      "zrodla": [
+        "https://cdn.laczynaspilka.pl/content/static/pz/images/0/b/a/66e403fea893e47ddc07fab0__w64__h64"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    }
+  },
+  {
+    "nazwaWGrze": {
+      "wartosc": "Orzeł Niedzica",
+      "zrodla": [
+        "ZADANIE_ASTRA_PILKA_11.md#lista-1"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "nazwaWTabeli": {
+      "wartosc": "Orzeł Niedzica",
+      "zrodla": [
+        "https://brzesko.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/podhalanski_klasa_b_grupa_2/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "liga": {
+      "wartosc": "Podhalański, klasa B grupa 2",
+      "zrodla": [
+        "https://brzesko.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/podhalanski_klasa_b_grupa_2/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "obiektMeczowDomowych": {
+      "wartosc": "Boisko sportowe w Niedzicy (Niedzica, Świętej Rozalii 11)",
+      "zrodla": [
+        "https://brzesko.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/podhalanski_klasa_b_grupa_2/2c712ca4-e6e4-4749-b380-e08b54940307/",
+        "https://brzesko.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/podhalanski_klasa_b_grupa_2/5f4dd42f-1744-4043-a033-61e9f51b3481/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "datyMeczow": {
+      "wartosc": [
+        "2026-08-23",
+        "2026-09-06"
+      ],
+      "zrodla": [
+        "https://brzesko.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/podhalanski_klasa_b_grupa_2/2c712ca4-e6e4-4749-b380-e08b54940307/",
+        "https://brzesko.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/podhalanski_klasa_b_grupa_2/5f4dd42f-1744-4043-a033-61e9f51b3481/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "herb": {
+      "wartosc": "herby/polska/malopolskie/orzel-niedzica.png",
+      "zrodla": [
+        "https://brzesko.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/podhalanski_klasa_b_grupa_2/",
+        "https://cdn.laczynaspilka.pl/content/static/pz/images/4/d/7/6a817597a893e47ddc1507d4__w64__h64"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "rozmiarHerbu": {
+      "wartosc": "64 × 64 px, mała rozdzielczość",
+      "zrodla": [
+        "https://cdn.laczynaspilka.pl/content/static/pz/images/4/d/7/6a817597a893e47ddc1507d4__w64__h64"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    }
+  },
+  {
+    "nazwaWGrze": {
+      "wartosc": "Spisz Krempachy",
+      "zrodla": [
+        "ZADANIE_ASTRA_PILKA_11.md#lista-1"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "nazwaWTabeli": {
+      "wartosc": "SPISZ KREMPACHY",
+      "zrodla": [
+        "https://brzesko.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/podhalanski_klasa_b_grupa_2/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "liga": {
+      "wartosc": "Podhalański, klasa B grupa 2",
+      "zrodla": [
+        "https://brzesko.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/podhalanski_klasa_b_grupa_2/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "obiektMeczowDomowych": {
+      "wartosc": "LKS Spisz Krempachy (Krempachy, Kamieniec 1)",
+      "zrodla": [
+        "https://brzesko.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/podhalanski_klasa_b_grupa_2/38bb8c2a-e220-4f65-8ca8-2bd9b720d850/",
+        "https://brzesko.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/podhalanski_klasa_b_grupa_2/23599ba2-d66c-4e9b-a616-e7ea0b7d9e47/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "datyMeczow": {
+      "wartosc": [
+        "2026-08-23",
+        "2026-09-06"
+      ],
+      "zrodla": [
+        "https://brzesko.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/podhalanski_klasa_b_grupa_2/38bb8c2a-e220-4f65-8ca8-2bd9b720d850/",
+        "https://brzesko.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/podhalanski_klasa_b_grupa_2/23599ba2-d66c-4e9b-a616-e7ea0b7d9e47/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "herb": {
+      "wartosc": "herby/polska/malopolskie/spisz-krempachy.png",
+      "zrodla": [
+        "https://brzesko.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/podhalanski_klasa_b_grupa_2/",
+        "https://cdn.laczynaspilka.pl/content/static/pz/images/8/0/3/6144683994a3b9d06f427308__w64__h64"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "rozmiarHerbu": {
+      "wartosc": "64 × 64 px, mała rozdzielczość",
+      "zrodla": [
+        "https://cdn.laczynaspilka.pl/content/static/pz/images/8/0/3/6144683994a3b9d06f427308__w64__h64"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    }
+  },
+  {
+    "nazwaWGrze": {
+      "wartosc": "Spływ Sromowce Wyżne",
+      "zrodla": [
+        "ZADANIE_ASTRA_PILKA_11.md#lista-1"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "nazwaWTabeli": {
+      "wartosc": "Spływ Sromowce Wyżne",
+      "zrodla": [
+        "https://brzesko.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/podhalanski_klasa_b_grupa_2/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "liga": {
+      "wartosc": "Podhalański, klasa B grupa 2",
+      "zrodla": [
+        "https://brzesko.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/podhalanski_klasa_b_grupa_2/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "obiektMeczowDomowych": {
+      "wartosc": "Stadion LKS Spływ (Sromowce Wyżne, Graniczna 32)",
+      "zrodla": [
+        "https://brzesko.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/podhalanski_klasa_b_grupa_2/264eb5f1-9399-49f7-bf51-677a2f8cfb86/",
+        "https://brzesko.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/podhalanski_klasa_b_grupa_2/6bfc27d0-1095-4cf9-b0e7-e158973f52b2/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "datyMeczow": {
+      "wartosc": [
+        "2026-08-16",
+        "2026-09-06"
+      ],
+      "zrodla": [
+        "https://brzesko.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/podhalanski_klasa_b_grupa_2/264eb5f1-9399-49f7-bf51-677a2f8cfb86/",
+        "https://brzesko.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/podhalanski_klasa_b_grupa_2/6bfc27d0-1095-4cf9-b0e7-e158973f52b2/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "herb": {
+      "wartosc": "herby/polska/malopolskie/splyw-sromowce-wyzne.png",
+      "zrodla": [
+        "https://brzesko.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/podhalanski_klasa_b_grupa_2/",
+        "https://cdn.laczynaspilka.pl/content/static/pz/images/4/f/f/6310836f92382fb955839ff4__w64__h64"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "rozmiarHerbu": {
+      "wartosc": "64 × 64 px, mała rozdzielczość",
+      "zrodla": [
+        "https://cdn.laczynaspilka.pl/content/static/pz/images/4/f/f/6310836f92382fb955839ff4__w64__h64"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    }
+  },
+  {
+    "nazwaWGrze": {
+      "wartosc": "Szczyt Murzasichle",
+      "zrodla": [
+        "ZADANIE_ASTRA_PILKA_11.md#lista-1"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "nazwaWTabeli": {
+      "wartosc": "Szczyt Murzasichle",
+      "zrodla": [
+        "https://brzesko.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/podhalanski_klasa_b_grupa_2/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "liga": {
+      "wartosc": "Podhalański, klasa B grupa 2",
+      "zrodla": [
+        "https://brzesko.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/podhalanski_klasa_b_grupa_2/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "obiektMeczowDomowych": {
+      "wartosc": "Stadion Poronin (Poronin, Tatrzańska 1)",
+      "zrodla": [
+        "https://brzesko.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/podhalanski_klasa_b_grupa_2/a29d7dcf-270f-49ed-8804-fce34eb97db0/",
+        "https://brzesko.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/podhalanski_klasa_b_grupa_2/b4a56645-42c9-4ed6-be2e-f3ba85012f6d/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "datyMeczow": {
+      "wartosc": [
+        "2026-09-04",
+        "2026-09-18"
+      ],
+      "zrodla": [
+        "https://brzesko.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/podhalanski_klasa_b_grupa_2/a29d7dcf-270f-49ed-8804-fce34eb97db0/",
+        "https://brzesko.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/podhalanski_klasa_b_grupa_2/b4a56645-42c9-4ed6-be2e-f3ba85012f6d/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "herb": {
+      "wartosc": "herby/polska/malopolskie/szczyt-murzasichle.png",
+      "zrodla": [
+        "https://brzesko.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/podhalanski_klasa_b_grupa_2/",
+        "https://cdn.laczynaspilka.pl/content/static/pz/images/6/8/7/6a7f3d69a893e47ddc150786__w64__h64"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "rozmiarHerbu": {
+      "wartosc": "64 × 64 px, mała rozdzielczość",
+      "zrodla": [
+        "https://cdn.laczynaspilka.pl/content/static/pz/images/6/8/7/6a7f3d69a893e47ddc150786__w64__h64"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    }
+  },
+  {
+    "nazwaWGrze": {
+      "wartosc": "Topór Toporzysko",
+      "zrodla": [
+        "ZADANIE_ASTRA_PILKA_11.md#lista-1"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "nazwaWTabeli": {
+      "wartosc": "Topór Toporzysko",
+      "zrodla": [
+        "https://tarnow.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/podhalanski_klasa_b_grupa_1/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "liga": {
+      "wartosc": "Podhalański, klasa B grupa 1",
+      "zrodla": [
+        "https://tarnow.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/podhalanski_klasa_b_grupa_1/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "obiektMeczowDomowych": {
+      "wartosc": "LKS JORDAN JORDANÓW (Jordanów, Kolejowa 114)",
+      "zrodla": [
+        "https://tarnow.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/podhalanski_klasa_b_grupa_1/fab628c2-a4e8-4ea9-bc40-6be1dca80b82/",
+        "https://tarnow.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/podhalanski_klasa_b_grupa_1/190bfe1c-ba0a-4e6d-8aa6-9c9af5c52cea/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "datyMeczow": {
+      "wartosc": [
+        "2026-08-23",
+        "2026-09-06"
+      ],
+      "zrodla": [
+        "https://tarnow.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/podhalanski_klasa_b_grupa_1/fab628c2-a4e8-4ea9-bc40-6be1dca80b82/",
+        "https://tarnow.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/podhalanski_klasa_b_grupa_1/190bfe1c-ba0a-4e6d-8aa6-9c9af5c52cea/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    }
+  },
+  {
+    "nazwaWGrze": {
+      "wartosc": "Wierchy Lasek",
+      "zrodla": [
+        "ZADANIE_ASTRA_PILKA_11.md#lista-1"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "nazwaWTabeli": {
+      "wartosc": "Wierchy Lasek",
+      "zrodla": [
+        "https://brzesko.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/podhalanski_klasa_b_grupa_2/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "liga": {
+      "wartosc": "Podhalański, klasa B grupa 2",
+      "zrodla": [
+        "https://brzesko.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/podhalanski_klasa_b_grupa_2/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "obiektMeczowDomowych": {
+      "wartosc": "STADION LASEK (Lasek 1)",
+      "zrodla": [
+        "https://brzesko.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/podhalanski_klasa_b_grupa_2/21f4685b-11dd-4ef3-a7eb-fbed51ee401f/",
+        "https://brzesko.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/podhalanski_klasa_b_grupa_2/4f9b504e-0902-43cf-a179-e8f5380ac531/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "datyMeczow": {
+      "wartosc": [
+        "2026-08-23",
+        "2026-09-05"
+      ],
+      "zrodla": [
+        "https://brzesko.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/podhalanski_klasa_b_grupa_2/21f4685b-11dd-4ef3-a7eb-fbed51ee401f/",
+        "https://brzesko.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/podhalanski_klasa_b_grupa_2/4f9b504e-0902-43cf-a179-e8f5380ac531/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "herb": {
+      "wartosc": "herby/polska/malopolskie/wierchy-lasek.png",
+      "zrodla": [
+        "https://brzesko.malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/podhalanski_klasa_b_grupa_2/",
+        "https://cdn.laczynaspilka.pl/content/static/pz/images/f/2/2/6a9dbbdaa893e47ddc15122f__w64__h64"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "rozmiarHerbu": {
+      "wartosc": "64 × 64 px, mała rozdzielczość",
+      "zrodla": [
+        "https://cdn.laczynaspilka.pl/content/static/pz/images/f/2/2/6a9dbbdaa893e47ddc15122f__w64__h64"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
     }
   }
 ]

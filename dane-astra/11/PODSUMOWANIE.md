@@ -1,5 +1,5 @@
 # Piłka 11-osobowa • 25.12.2026
 
-Etap A w toku. Wstępnie sprawdzono 6 pozycji Listy 1. Trzy częściowe rekordy, jeden stadion wraz z adresem potwierdzony dla konkretnego meczu. Oryginalne herby polskich klubów 0/63 (0%), federacji 0/69 (0%). Brak kompletnych etapów A–I.
+Etap A. Zbadano 16 pierwszych pozycji Listy 1, uzyskano 13 częściowych rekordów. Kluby 9/63 herbów (14,3%), wyłącznie mała rozdzielczość. Federacje 0/69. Obiekty 11 klubów potwierdzone dla 21 spotkań. Żaden etap A–I nie jest kompletny.
 
-Wznowić od pozyskania grafik pierwszych sześciu klubów z BRAKI.md. Kolejna pozycja do identyfikacji to Delta Pieniążkowice. Źródłem nazw w grze jest załącznik użytkownika, Lista 1.
+Dalej Lista 1 od AP Wisłok Strzyżów. Pozostają braki pierwszych 16 klubów. Nie zastępować nazw klubów nazwami miejscowości z protokołów. Źródłem nazwaWGrze jest Lista 1 użytkownika.
