@@ -6284,6 +6284,47 @@ async function sekcja100HalaSesja3() {
         && /\.\.\.dodatkiPM, \.\.\.dodatkiPlazy \}\)/.test(g3) && /rezerwowi: lawkaPM \? \{ ids: lawkaPM, postac: \(id: string, sd: 0 \| 1\) => dodajPostac\(id, \{ sd, bramkarz:/.test(g3) && /teren: stad\.grupa\.userData\.terenPiasku/.test(g3)
         && /przedmecz: wyjsciePlazyFP\(L, rozgrywki\)/.test(sc3) && /scena\.userData\.terenPiasku = /.test(sfp) && JSON.stringify(s) === s0;
       ok(okR && okK && okA && okG && okH && losPlanu === 0, `przedmecz plaży (G44): ranga z danych meczu — pełny tunel z płótnem (finały, kadra) / krótszy (Ekstraklasa, I liga) / brama (niżej) ${okR}; kolumna 5 + 7 rezerwowych (drugi rząd szeregu), bramkarz na końcu albo z przodu ${okK}; obrys prawdziwej areny bez kolizji ${okA}; geometria i haki ${okG && okH}; bez losowania w planie (${losPlanu}): ${wy.join("; ")}`); }
+    // 2.1.27 (G56): sędziowie na plaży boso jak zawodnicy (Beach Soccer FIFA 2024/25, Przepis 4 — zawodnicy; o sędziach przepisy milczą:
+    // praktyka BSWW = MODEL). Jedna droga budowy sędziego w scenie (dodajSedziego: mecz, kamera TV, z bliska, powtórki) i przedmecz (tunel,
+    // wyjście, szpaler) na tych samych postaciach (sedziowie3d); opcja `boso` modelu sesji 5 — na każdym LOD. Futsal i 11 × 11 bez zmian.
+    { const PD = await import("../../src/ui/futsalPlaza/profilDyscypliny3d"); const s0 = JSON.stringify(swiatMenedzera());
+      const ob = (d: "futsal" | "plaza") => ({ nazwa: "A", dysc: d, dl: 36, szer: 27, pojemnosc: 500 }) as any;
+      const pp = PD.profilDyscypliny3d("plaza", { obiekt: ob("plaza") }), pf = PD.profilDyscypliny3d("futsal", { obiekt: ob("futsal") });
+      const g3 = czytaj("src/ui/mecz3d/MeczGrany3D.tsx"), pm = czytaj("src/ui/three/pilkarzModel.ts"), sp = czytaj("src/ui/three/sprzet3d.ts"), u3 = czytaj("src/ui/ubior3d.ts");
+      const pmz = ["index.ts", "szpaler.ts", "plan.ts"].map((f) => czytaj(`src/ui/mecz3d/przedmecz/${f}`)).join("\n");
+      const ds = g3.slice(g3.indexOf("const dodajSedziego = (id: string) => {"), g3.indexOf("// oficjalna piłka rozgrywek"));
+      const plazaS = /const plazaS = \(o\.dyscyplina as \{ modelPostaci\?: \{ boso\?: true \} \} \| undefined\)\?\.modelPostaci\?\.boso \? \{ boso: true, lajkry: undefined, lajkryDlugie: false, termo: undefined, rekawiczki: undefined, dlugiRekaw: false, producent: undefined, naszywka: false \} : \{\};/.test(ds);
+      const kolejnosc = /stworzPostac\(\{ \.\.\.wyglad3D\(undefined, \{ poziom: m\.poziom \}\), \.\.\.strojS, \.\.\.opcjeSedziegoZHakow\(ks\), \.\.\.plazaS, nr: 0,/.test(ds); // po stroju kolegium i haku ubioru — boso wygrywa
+      const jednaDroga = (g3.match(/stworzPostac\(/g) ?? []).length === 2 && (g3.match(/sedziowie3d\.set\(/g) ?? []).length === 1 && (g3.match(/dodajSedziego\(id\)/g) ?? []).length >= 3
+        && !/stworzPostac\(/.test(pmz) && /k\.sedziowie3d\.get\(u\.id\)/.test(pmz) && /sedziowie: k\.sedziowie3d/.test(pmz); // przedmecz: te same postacie sędziów
+      const lod = /if \(o\.boso && \(sm\.userData\.rodzajKorkow \|\| \/\^\(Buty\|KolnierzButa\|Sznurowki\|Getry\|Skarpety\)\$\//.test(pm) && /nazwa === "Stopy"\) \{ sm\.material = skora\(\); sm\.visible = !!o\.boso;/.test(pm)
+        && /P\.getY\(i\) < 1\.0 && !o\.boso\) kom\(o\.spodenki\)/.test(pm) && /else if \(o\.boso && \(n === 6 \|\| n === 7 \|\| n === 8\)\) c\.copy\(kSkora\)/.test(pm) && /korzen\.userData\.boso = !!o\.boso/.test(pm)
+        && /const boso = !!rig\.korzen\.userData\.boso/.test(sp) && /if \(ub\.nogi && !rig\.korzen\.userData\.boso\)/.test(u3);
+      const dysc = pp.modelPostaci?.boso === true && !pf.modelPostaci?.boso; // futsal bez boso (plazaS = {}); 11 × 11: o.dyscyplina brak → {}
+      ok(plazaS && kolejnosc && jednaDroga && lod && dysc && JSON.stringify(swiatMenedzera()) === s0,
+        `sędziowie plaży boso (G56): opcja boso z profilu plaży przekazana sędziom ${plazaS && kolejnosc} (po stroju kolegium i haku ubioru; krótki rękaw, bez lajkr, rękawiczek, znaku producenta i naszywki — MODEL z nagrań); jedna droga budowy sędziego — mecz, TV, z bliska, powtórki, tunel, wyjście, szpaler ${jednaDroga}; model sesji 5: buty, getry, skarpety ukryte, stopy widoczne, LOD 1/2 w kolorze skóry, sprzęt i ubiór bez getrów ${lod}; futsal i 11 × 11 bez boso ${dysc}; zapis bez zmian`); }
+    // 2.1.27 (G58): plaża to lato — ubiór sceny z temperatury terminu meczu (silnik plaży: nawierzchnia.temperaturaPlazy, los „pogodaFP” —
+    // bez nowego losowania), nie z zapasu miesiąca (16 °C: długie rękawy i rękawiczki). Droga: scenaMeczuFP.terminScenyFP → Mecz3DFP / harness
+    // → MeczGrany3D (temp, tylko z profilem dyscypliny) → KontekstPostaci / KontekstSedziego.temp → ubiorPostaci.warunkiMeczu; tłum areny — U_UBIOR.
+    { const SC = await import("../../src/ui/futsalPlaza/scenaMeczuFP"), NW = await import("../../src/engine/futsalPlaza/nawierzchnia"), GU = await import("../../src/engine/generatorUbioru"), GS = await import("../../src/engine/generatorUbioru/sedzia");
+      const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
+      const P = FP.ligaFP(s, "pEkstra", 2027, undefined), F = FP.ligaFP(s, "fEkstra", 2027, undefined), s0 = JSON.stringify(s); // termin i temperatura sceny nie zmieniają stanu
+      const tP = P.terminy.map((d: string, k: number) => ({ d, t: SC.terminScenyFP(P, k, s) }));
+      const okT = tP.length > 0 && tP.every(({ d, t }: any) => t && t.temp === NW.temperaturaPlazy(s, d) && t.temp >= 16 && t.temp <= 36 && ([6, 7, 8].includes(Number(d.slice(5, 7))) ? t.temp >= 20 : true))
+        && SC.terminScenyFP(F, 0, s) === undefined && SC.terminScenyFP(P, 0)?.temp === undefined; // futsal (pod dachem) bez terminu; bez stanu — jak dotąd
+      const tMin = Math.min(...tP.map(({ t }: any) => t.temp)), zs = Object.values(s.zawodnicy).slice(0, 60) as any[], st = { koszulka: "#ffffff", dodatek: "#111111", spodenki: "#111111", getry: "#ffffff" } as any;
+      const zimowo = (t: number) => { const w = { temp: t, opad: null, organizator: "PZPN", klucz: "plaza" } as any; let n = 0;
+        for (const z of zs) { const u: any = GU.ubiorZawodnika({ id: z.id, wiek: z.wiek, dna: z.dna }, w, st, "pole"); if (u.koszulka?.rekaw === "dlugi" || u.rekawiczki || u.termo || u.czapka?.rodzaj === "zimowa" || (u.lajkry && !["krotkie", "udo"].includes(u.lajkry.dlugosc))) n++; }
+        for (let i = 0; i < 12; i++) { const u: any = GS.ubiorSedziego({ id: `s${i}` }, w, st, { id: "s0" }); if (u.koszulka?.rekaw === "dlugi" || u.rekawiczki) n++; } return n; };
+      const zLata = zimowo(tMin), zZapasu = zimowo(16); // najchłodniejszy termin plaży vs dawny zapas miesiąca
+      const g3 = czytaj("src/ui/mecz3d/MeczGrany3D.tsx"), up = czytaj("src/ui/mecz3d/ubiorPostaci.ts"), hk = czytaj("src/ui/mecz3d/haki.ts"), sc3 = czytaj("src/ui/futsalPlaza/scenaMeczuFP.ts"), m3 = czytaj("src/ui/futsalPlaza/Mecz3DFP.tsx"), hh = czytaj("scripts/futsalPlaza3d/harnessHali.tsx");
+      const droga = /const termin = terminScenyFP\(L, kol, s\);/.test(sc3) && /temp=\{sc\.termin\?\.temp\}/.test(m3) && /temp=\{q\.get\("stare"\) \? undefined : sc\.termin\?\.temp\}/.test(hh)
+        && /const tempDysc = dys && o\.temp != null \? \{ temp: o\.temp \} : \{\};/.test(g3) && /noc, wieczor, \.\.\.tempDysc,/.test(g3) && /godz: stu7\?\.godz \?\? o\.godz, \.\.\.tempDysc, strojS/.test(g3)
+        && /if \(dys && o\.temp != null\) \{ U_UBIOR\.uZima\.value = o\.temp >= LATO_TLUMU \? 0 : zimaUbioru\(o\.temp, dataSceny\); U_UBIOR\.uCzapki\.value = 0; \}/.test(g3)
+        && (hk.match(/temp\?: number;/g) ?? []).length === 2 && /if \(k\.temp != null\) pog = \{ temp: k\.temp, opad: null \};/.test(up) && /\.\.\.\(k\.temp != null \? \{ temp: k\.temp \} : \{\}\), noc: false,/.test(up);
+      const lod = /geo\.setIndex\(indeksLod\(src, c4k, !!o\.boso\)\)/.test(czytaj("src/ui/three/pilkarzModel.ts")); // G56 + scalenie S5 d01b7e9e2: LOD 1/2 boso bez getrów, skarpet i butów w siatce stroju
+      ok(okT && zLata === 0 && zZapasu > 0 && droga && lod && JSON.stringify(s) === s0,
+        `plaża to lato (G58): temperatura ubioru z terminu plaży = temperaturaPlazy ${okT} (${tMin}–${Math.max(...tP.map(({ t }: any) => t.temp))} °C; futsal bez terminu); w najchłodniejszym terminie zawodnicy i sędziowie bez długich rękawów, rękawiczek, termo, czapek zimowych i długich lajkr: ${zLata} (dawny zapas 16 °C: ${zZapasu}); droga termin → scena (tylko z profilem dyscypliny — 11 × 11 bez zmian) → haki ubioru i tłum areny ${droga}; LOD boso ${lod}; zapis bez zmian`); }
     // 2.1.20: komplety hali i plaży jako dane i ekonomia (FE art. 32.5, 32.1 b, 10.8; umowa sprzętowa wspólnym kodem sponsorów 11 × 11)
     { const KP = await import("../../src/engine/futsalPlaza/komplety"), SZ = await import("../../src/engine/generatorSponsorow/szczebel"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
       const E = FP.ligaFP(s, "fEkstra", 2026, undefined), Z = FP.ligaFP(s, "fZPN", 2026, "mazowieckie"), B = FP.ligaFP(s, "pEkstra", 2027, undefined);

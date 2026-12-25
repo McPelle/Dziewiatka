@@ -52,8 +52,11 @@ function pamiecMeczu(k: KontekstPostaci): PamiecMeczu {
 function warunkiMeczu(k: KontekstPostaci, p: PamiecMeczu, bezPamieci = false): WarunkiUbioru {
   if (p.warunki) return p.warunki;
   const [d, g] = klubyMeczu(k.m), kd = k.s.kluby[d];
-  let pog: ReturnType<typeof pogodaUbioruMeczu> | undefined;
-  try { if (kd && k.data) pog = pogodaUbioruMeczu(k.s, kd, k.data, k.godz, k.pogoda as never); } catch { pog = undefined; }
+  let pog: Parameters<typeof warunkiUbioru>[0];
+  // Poprawka w obszarze ubioru postaci (właściciel: sesja 5) — 2.1.27 (G58, sesja 3): plaża — temperatura dnia meczu z silnika plaży
+  // (KontekstPostaci.temp: temperaturaPlazy z terminu) zamiast zapasu miesiąca (16 °C); klubu plaży nie ma w planie pogody 11 × 11
+  if (k.temp != null) pog = { temp: k.temp, opad: null };
+  else try { if (kd && k.data) pog = pogodaUbioruMeczu(k.s, kd, k.data, k.godz, k.pogoda as never); } catch { pog = undefined; }
   let roz: Parameters<typeof organizatorUbioru>[0];
   try { roz = rozgrywkiMeczu(k.s, k.m as never, d); } catch { roz = undefined; } // te same rozgrywki co naszywki meczu (strojMeczu → naszywkaMeczu)
   // zapas bez planu pogody (gra nie podaje scenie daty): miesiąc z DATY GRY (dawniej z zegara komputera), ta sama reguła co sędziowie
@@ -228,7 +231,7 @@ export function zarejestrujUbiorPostaci(): void {
 }
 /** Warunki ubioru sędziów = warunki meczu zawodników (ten sam plan pogody i organizator). */
 function warunkiSedziow(k: KontekstSedziego): WarunkiUbioru | undefined {
-  try { const kp = { id: k.id, sd: 0, bramkarz: false, s: k.s, m: k.m, lekka: k.lekka, hala: false, pogoda: k.pogoda, data: k.data, godz: k.godz, noc: false, wieczor: false, kit: { baza: "", dodatek: "", spodenki: "", getry: "" } } as KontekstPostaci;
+  try { const kp = { id: k.id, sd: 0, bramkarz: false, s: k.s, m: k.m, lekka: k.lekka, hala: false, pogoda: k.pogoda, data: k.data, godz: k.godz, ...(k.temp != null ? { temp: k.temp } : {}), noc: false, wieczor: false, kit: { baza: "", dodatek: "", spodenki: "", getry: "" } } as KontekstPostaci;
     return warunkiMeczu(kp, pamiecMeczu(kp)); } catch { return undefined; }
 }
 /** Sędzia główny zespołu (wspólny nawyk zespołu w generatorze ubioru) — klucz meczu jak w starej scenie. */
