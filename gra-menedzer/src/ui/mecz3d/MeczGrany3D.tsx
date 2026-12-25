@@ -93,7 +93,7 @@ import { widokMurawy } from "../../engine/murawa";
 /** Narzędzia (zrzuty, laboratorium wizualne): sama piłka bez gry (fizyka rdzenia) i stała kamera. */
 /** próbki MSAA celu kompozytora przy gęstości pikseli < 2,5 (pomiar na profilu „slaby”: zrzuty.mjs --msaa) */
 const PROBKI_MSAA = 4;
-export interface NarzedziaSceny { /** liczba podpiętych siatek-tkanin */ siatki?: number; /** pora sceny (diagnostyka) */ pora?: string; /** trwa powtórka: ujęcie */ powtorka?: string | null;
+export interface NarzedziaSceny { /** narzędzia: zmiana szczebla jakości w trakcie meczu (0 minimalna … 4 „4K”) — test przełączania cieni jupiterów */ ustawSzczebel?: (n: number) => void; /** maszty z cieniem nocą (indeksy jupiterów) */ masztyCienia?: number[]; /** liczba podpiętych siatek-tkanin */ siatki?: number; /** pora sceny (diagnostyka) */ pora?: string; /** trwa powtórka: ujęcie */ powtorka?: string | null;
   /** pomiar (testy): gdy tablica — każda klatka dopisuje [nr klatki bufora, x, y, z piłki w obrazie, 1 = powtórka, 2 = dobieg do siatki (poza nagraniem), |przesunięcie osłony|] */ diagPilki?: [number, number, number, number, number, number][];
   /** MSAA celu kompozytora: wymuszona liczba próbek (pomiar), bieżąca (−1: bez kompozytora, antialias płótna) */ msaa?: number; probkiMsaa?: number; /** cel z MSAA niekompletny na tym sprzęcie — MSAA wyłączone na stałe */ msaaZepsute?: boolean;
   /** diagnostyka: kibice gości w sektorach stadionu („W:ile/n”) i liczba z meczu (m.sektorGosci) */ goscie?: { sektory: string[]; mecz: number; kolory?: [string, string] };
@@ -293,15 +293,14 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         sw.hemi.intensity *= 0.1;
         sw.slonce.intensity = 0.55; sw.slonce.color.set(0xfff3e2); // ciepła biel jak jupitery (N4: murawa żółtawa, nie niebieska)
         // scena wzorcowa 26.12: nocą stadion nie rzuca cienia (jupitery na masztach / pod dachem — bez ostrych klinów trybun i dachu na murawie),
-        // więc przebiegi cieni rysują tylko postacie i piłkę — cztery miękkie cienie od czterech masztów na każdym szczeblu z cieniami postaci
-        const cieniSpotow = reg.jakosc.cienie > 1 ? 4 : 0;
+        // więc przebiegi cieni rysują tylko postacie i piłkę; ile masztów rzuca cień — cienieJupiterow() niżej (wg szczebla, też przy zmianie)
         sw.spoty.forEach((sp, i) => {
           sp.intensity *= JUPITERY_NOC.moc; sp.color.set(JUPITERY_NOC.barwa); /* ok. 5600 K — w zakresie UEFA 4200–6200 K; N4:9 R−Y, H */ sp.decay = 1.6; sp.distance = 260; sp.angle = 0.62; sp.penumbra = 0.85;
           sp.target.position.set(Math.sign(sp.position.x) * 14, 0, Math.sign(sp.position.z) * 6); sp.target.updateMatrixWorld();
-          if (i < cieniSpotow) { sp.castShadow = true; sp.shadow.mapSize.set(1024, 1024); sp.shadow.radius = 4; sp.shadow.bias = -0.0006; sp.shadow.intensity = 0.55; sp.shadow.camera.near = 20; sp.shadow.camera.far = 230; }
+          sp.shadow.mapSize.set(1024, 1024); sp.shadow.radius = 4; sp.shadow.bias = -0.0006; sp.shadow.intensity = 0.55; sp.shadow.camera.near = 20; sp.shadow.camera.far = 230;
         });
       }
-      if (sw.slonce) { const ms = reg.jakosc.nazwa === "4K" ? 4096 : reg.jakosc.cienie > 1 ? 2048 : 1024; sw.slonce.castShadow = reg.jakosc.cienie > 0 && !(noc && reg.jakosc.cienie > 1); sw.slonce.shadow.mapSize.set(ms, ms); } // noc: poświata bez własnego cienia, gdy cienie dają 4 jupitery
+      if (sw.slonce) { const ms = reg.jakosc.nazwa === "4K" ? 4096 : reg.jakosc.cienie > 1 ? 2048 : 1024; sw.slonce.castShadow = reg.jakosc.cienie > 0 && !(noc && reg.jakosc.cienie > 1); sw.slonce.shadow.mapSize.set(ms, ms); } // noc: poświata bez własnego cienia, gdy cienie dają jupitery
       // ubiór stadionu wg rozgrywek (sesja 7, ubiorStadionuMeczu): reklamy z umów / czysty stadion UEFA, tablica wg szczebla, oprawa, LED
       const ubP = dys ? null : przygotujUbiorStadionu(s, m);
       const stad = dys ? dys.obiekt(lekka) : zbudujStadion(s, ubP!.obiekt(kD), { tablica: ubP!.tablica, noc, wieczor, snieg: pogodaW === "snieg", deszcz: pogodaW === "deszcz", widzowie: o.widzowie ?? reg.jakosc.tlum, lekka,
@@ -535,9 +534,18 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       let minutaGotowa = true, czekaNaMinute = false, przedM: ReturnType<typeof przedMinuta> | null = null, prosbaT = 0;
       // LOD szkieletów wg szczebla: dalekie postacie przeliczane co 2.–3. klatkę na słabszych szczeblach (wygląd z bliska bez zmian,
       // mechanika bez zmian — tylko częstotliwość miksera animacji)
-      const oszczedz = () => { const n = reg.jakosc.nazwa; ustawOszczednosc(n === "minimalna" || n === "niska" ? 2 : n === "średnia" ? 1 : 0);
+      // noc: cienie postaci i piłki od jupiterów wg szczebla (decyzja koordynatora, wariant b): „4K” — 4 maszty, „wysoka” — 2 maszty po
+      // przekątnej (lewy bliższy + prawy dalszy: cienie w dwóch różnych kierunkach, czytelne w szerokim planie TV), niżej — bez.
+      // Wyłączany jupiter: castShadow = false, zwolniona mapa cienia (shadow.map), materiały do przebudowy (liczba cieni w shaderze).
+      // Kolejność swiatla(): x −1, z −1 | x −1, z +1 | x +1, z −1 | x +1, z +1 (kamera TV po stronie +z).
+      const cienieJupiterow = () => { if (!noc) return; const n = reg.jakosc.nazwa, wl = n === "4K" ? [0, 1, 2, 3] : reg.jakosc.cienie > 1 ? [1, 2] : [];
+        let zm = false; sw.spoty.forEach((sp, i) => { const ma = wl.includes(i); if (sp.castShadow === ma) return; zm = true; sp.castShadow = ma;
+          if (!ma && sp.shadow.map) { sp.shadow.map.dispose(); sp.shadow.map = null; } });
+        narz.masztyCienia = wl;
+        if (zm) scena.traverse((x) => { const mm = (x as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined; if (mm) for (const q of Array.isArray(mm) ? mm : [mm]) q.needsUpdate = true; }); };
+      const oszczedz = () => { cienieJupiterow(); const n = reg.jakosc.nazwa; ustawOszczednosc(n === "minimalna" || n === "niska" ? 2 : n === "średnia" ? 1 : 0);
         ubior.ustawJakosc(n === "minimalna" ? 0 : n === "niska" ? 1 : n === "średnia" ? 2 : 3, lekka); otoczenie.ustawJakosc(n === "minimalna" ? 0 : n === "niska" ? 1 : n === "średnia" ? 2 : 3, lekka); };
-      oszczedz();
+      oszczedz(); narz.ustawSzczebel = (n) => { reg.st.szczebel = Math.max(0, Math.min(4, n)); oszczedz(); };
       const fazyNadane = new Set<FazaMeczu>();
       let urazyHaka = ((m as { urazy?: unknown[] }).urazy ?? []).length, koniecHaka = !!m.koniec;
       let klatek = 0, autoT = 0, rozmiarR = "", polUbioru = 0, powtWgrana = false, bezPostaci = false;

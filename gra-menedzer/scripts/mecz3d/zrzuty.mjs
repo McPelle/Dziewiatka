@@ -459,6 +459,25 @@ if (process.argv.includes("--cienie")) {
   console.table(czasy); fs.writeFileSync(path.join(WYJ, `cien_${STAN}_czasy.json`), JSON.stringify(czasy, null, 1));
   await b.close(); srv.close(); if (bledy.length) console.log("BŁĘDY strony:", [...new Set(bledy)].slice(0, 10)); process.exit(0);
 }
+// --maszty: noc, cienie postaci od jupiterów — ten sam kadr (TV z piłką na środku, niski jak S7) na profilu PROFIL (iphone = „wysoka”,
+// iphone17promax = „4K”); WARIANT — sufiks pliku. PRZELACZ=1: na 4K zrzut, zmiana szczebla 4K → wysoka → 4K (narz.ustawSzczebel) i zrzut
+// po każdej zmianie — ślady po starych mapach cieni widać jako różnicę między pierwszym a ostatnim zrzutem 4K.
+if (process.argv.includes("--maszty")) {
+  const PROFIL = process.env.PROFIL ?? "iphone", WAR = process.env.WARIANT ?? PROFIL;
+  const NISKI = { poz: [0, 22, 58], cel: [0, 0, 2], fov: 62 };
+  const { p, c } = await strona(`tempo=1&profil=${PROFIL}&noc=1&data=2026-12-26&staly=1`, UA17, { width: 640, height: 293 });
+  await p.waitForTimeout(5000);
+  const ujecie = async (nazwa, kam) => {
+    await p.evaluate(({ kam }) => { window.__klatka = 0; const r = window.__rdzen; r.narz.samaPilka = true; r.narz.kamera = kam ?? null; r.o.przy = null;
+      const b = r.o.pilka; b.p = [0, 0.11, 0]; b.v = [0, 0, 0]; b.w = [0, 0, 0]; b.ziemia = true; r.narz.t = 0; window.__klatka = 0.5; }, { kam });
+    await p.waitForFunction(() => window.__rdzen.narz.t >= 4, null, { timeout: 900000, polling: 200 }); await p.evaluate(() => { window.__klatka = 0; }); await p.waitForTimeout(800);
+    const f = path.join(WYJ, `maszty_${WAR}_${nazwa}.jpg`); await p.screenshot({ path: f, type: "jpeg", quality: 82, timeout: 600000 });
+    console.log("zrzut", f, JSON.stringify(await p.evaluate(() => ({ szczebel: window.__rdzen.narz.pomiar?.szczebel, maszty: window.__rdzen.narz.masztyCienia })))); };
+  if (process.env.PRZELACZ) {
+    for (const [i, sz] of [[0, null], [1, 3], [2, 4]]) { if (sz !== null) await p.evaluate((sz) => window.__rdzen.narz.ustawSzczebel(sz), sz); await ujecie(`przelacz${i}_${sz === 3 ? "wysoka" : "4K"}`, NISKI); }
+  } else { await ujecie("tv", null); await ujecie("niski", NISKI); }
+  await c.close(); await b.close(); srv.close(); if (bledy.length) console.log("BŁĘDY strony:", [...new Set(bledy)].slice(0, 10)); process.exit(0);
+}
 // --siatka: fizyka siatki bramki — klatki mocnego (30 m/s) i lekkiego (9 m/s) strzału z bliska (arkusz obok siebie)
 if (process.argv.includes("--siatka")) {
   const { p, c } = await strona("tempo=1&profil=iphone17promax&widzowie=0", UA17, { width: 800, height: 367 });
