@@ -9918,7 +9918,8 @@ async function sekcja291PrzygotujRenderOpcje() {
   const sc = new THREE.Scene(); const ms: InstanceType<typeof THREE.Mesh>[] = []; for (let i = 0; i < 50; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial()); m.visible = i % 7 !== 0; sc.add(m); ms.push(m); }
   const lod = ms[0]; const kompil = new Set<string>(); let rend = 0, komp = 0, maxWidoczne = 0;
   const gl = { isContextLost: () => false } as never;
-  const x = { getContext: () => gl, initTexture: () => {}, compile: (s: InstanceType<typeof THREE.Scene>) => { let n = 0; s.traverseVisible((o) => { if ((o as InstanceType<typeof THREE.Mesh>).isMesh) { kompil.add(o.uuid); n++; } }); maxWidoczne = Math.max(maxWidoczne, n); }, compileAsync: async () => {}, setScissorTest: () => {}, setScissor: () => {}, render: () => { rend++; } } as never;
+  let porcjiKomp = 0, tekstur = 0; const kompSceny = (s: InstanceType<typeof THREE.Scene>) => { let n = 0; s.traverseVisible((o) => { if ((o as InstanceType<typeof THREE.Mesh>).isMesh) { kompil.add(o.uuid); n++; } }); return n; };
+  const x = { getContext: () => gl, initTexture: () => { tekstur++; }, compile: (s: InstanceType<typeof THREE.Scene>) => { porcjiKomp++; maxWidoczne = Math.max(maxWidoczne, kompSceny(s)); }, compileAsync: async (s: InstanceType<typeof THREE.Scene>) => { kompSceny(s); }, setScissorTest: () => {}, setScissor: () => {}, render: () => { rend++; } } as never;
   const przed = ms.map((m) => [m.visible, m.layers.mask].join());
   await R.przygotujRender(x, sc, new THREE.PerspectiveCamera(), 3, 4, { budzetMs: 10, kompozytor: { render: () => { komp++; } }, odslon: [lod] });
   const po = ms.map((m) => [m.visible, m.layers.mask].join());
@@ -9926,6 +9927,13 @@ async function sekcja291PrzygotujRenderOpcje() {
   ok(kompil.size === widoczne && kompil.has(lod.uuid) && !ms.some((m) => !m.visible && m !== lod && kompil.has(m.uuid)), `skompilowane wszystkie widoczne siatki i odsłonięty LOD (${kompil.size}/${widoczne}), żadna ukryta`);
   ok(komp === 1 && rend >= 1 && rend < 50 / 3, `kompozytor raz na końcu (${komp}); porcje siatek rosną przy krótkich krokach (renderów ${rend} zamiast ${Math.ceil(50 / 3)} przy stałej porcji 3)`);
   ok(JSON.stringify(przed) === JSON.stringify(po), "visible i warstwy wszystkich siatek przywrócone (także LOD — znów niewidoczny)");
+  // S4 (mecz: 737 materiałów, ~48 programów, setki tekstur → 100 s rozgrzania): z budżetem porcje po kluczu programu, nie po materiale
+  const sc2 = new THREE.Scene(), tx = new THREE.Texture(); for (let i = 0; i < 300; i++) { const mt = i % 3 === 0 ? new THREE.MeshStandardMaterial({ map: tx }) : i % 3 === 1 ? new THREE.MeshBasicMaterial() : new THREE.MeshLambertMaterial(); sc2.add(new THREE.Mesh(new THREE.BoxGeometry(), mt)); }
+  for (let i = 0; i < 40; i++) sc2.add(new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial({ map: new THREE.Texture() })));
+  kompil.clear(); porcjiKomp = 0; tekstur = 0; await R.przygotujRender(x, sc2, new THREE.PerspectiveCamera(), 3, 1, { budzetMs: 1000 });
+  ok(porcjiKomp <= 3 && kompil.size === 340 && tekstur === 41, `z budżetem: ${porcjiKomp} porcji kompilacji dla 3 programów (było 300+ — po materiale), wszystkie 340 siatek skompilowane, ${tekstur}/41 tekstur`);
+  kompil.clear(); porcjiKomp = 0; await R.przygotujRender(x, sc2, new THREE.PerspectiveCamera(), 3, 4);
+  ok(porcjiKomp === Math.ceil(340 / 4) * 0 + Math.ceil(new Set(sc2.children.map((m) => ((m as InstanceType<typeof THREE.Mesh>).material as { uuid: string }).uuid)).size / 4), `bez budżetu (portrety, zdjęcie): porcje po materiale jak dotąd (${porcjiKomp})`);
   // 2.1.25 (S4, 1c7abe4ce): z kompozytorem compile i porcje idą przy celu kompozytora (ten sam wariant programu co klatka), hak przed każdym
   const celK = { id: "rt1" }, celEkr = { id: "przed" }; let cur: unknown = celEkr; const przyCelu: unknown[] = []; let haki = 0, hakPrzyCelu = 0;
   const x2 = { getContext: () => gl, initTexture: () => {}, getRenderTarget: () => cur, setRenderTarget: (t: unknown) => { cur = t; },
@@ -10064,7 +10072,7 @@ async function sekcja283ObrazyWOsobnychZadaniach() {
   const zd = czytaj("src/ui/zdjecie/scena3d.ts");
   ok(/if \(\+\+n % 6 === 0\) await klatka\(\); else await nowyTakt\(\);/.test(zd) && fs.existsSync(path.join(GRA, "scripts/testy-gry/e2e4/tloKariery.js")), "zdjęcie drużynowe: oddech po każdej postaci (zadanie = jedna postać, nie 6), klatki co 6 jak dotąd — ten sam rytm mimiki; pomiar tła kariery: tloKariery.js");
   const rdP = czytaj("src/ui/obraz3d/renderer.ts"); // 2.1.23: wspólne przygotujRender (tekstury po jednej na zadanie, siatki porcjami, haczyki klatki wyłączone)
-  ok(/for \(const t of tekstury\)[^\n]*x\.initTexture\(t\);[^\n]*await nowyTakt\(\); \}/.test(rdP) && /if \(haki\[k\]\) o\.onBeforeRender = haki\[k\]!/.test(rdP) && /await przygotujRender\(renderer, scena, cam, \d+\);[\s\S]*renderer\.render\(scena, cam\);\s*odc\("render"\)/.test(zd) && /await przygotujRender\(r, scena, kam\);[\s\S]*r\.render\(scena, kam\);/.test(czytaj("src/ui/obraz3d/postac.ts")), "zdjęcie drużyny i obraz postaci: przygotujRender (krótkie zadania) przed pierwszym renderem");
+  ok(/for \(const t of tekstury\)[^\n]*x\.initTexture\(t\);[^\n]*if \(!B \|\| teraz\(\) - tT > B\) \{ await nowyTakt\(\);/.test(rdP) && /if \(haki\[k\]\) o\.onBeforeRender = haki\[k\]!/.test(rdP) && /await przygotujRender\(renderer, scena, cam, \d+\);[\s\S]*renderer\.render\(scena, cam\);\s*odc\("render"\)/.test(zd) && /await przygotujRender\(r, scena, kam\);[\s\S]*r\.render\(scena, kam\);/.test(czytaj("src/ui/obraz3d/postac.ts")), "zdjęcie drużyny i obraz postaci: przygotujRender (krótkie zadania) przed pierwszym renderem");
   // 2.1.25: porcje materiałów (to samo rdP)
   ok(/porcja = 3, porcjaMaterialow = 4, opcje: OpcjePrzygotowania = \{\}\) \{/.test(rdP) && /o\.visible = widocz\[k\] && juz\.has\(o\);/.test(rdP) && /\} finally \{ siatki\.forEach\(\(o, k\) => \{ o\.visible = widocz\[k\]; \}\); \}/.test(rdP), "przygotujRender: shadery porcjami materiałów (reszta siatek niewidoczna tylko na czas compile, potem przywrócona) przed compileAsync — wspólne miejsce dla obrazów 3D i meczu (S4)");
 }
