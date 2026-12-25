@@ -30,6 +30,8 @@ import { daneMeczu, ludzieOtoczenia } from "./ludzie";
 
 /** flag widocznych na najniższej jakości (telefon): pierwsze z płotu młyna i barierki — jak limit profilu lekkiego */
 const FLAG_LEKKO = 10;
+/** kroki budowy postaci z bliska (start sceny porcjami: ~40–50 postaci po ~50 ms — ok. 2 s, czyli ~10 kroków po 180 ms) */
+const KROKI_POSTACI = 12;
 
 export function otoczenieNowejSceny(k: KontekstOtoczenia): OtoczenieSceny | null {
   if (k.hala) return null; // hala / plaża — obiekt sesji 3 ma własne otoczenie
@@ -54,6 +56,8 @@ export function otoczenieNowejSceny(k: KontekstOtoczenia): OtoczenieSceny | null
   let odpDzwiek = () => {};
   const kroki: (() => void)[] = [
     () => { ludzie = ludzieOtoczenia(k, root, d); if (jakosc) ludzie.ustawJakosc(...jakosc); },
+    // postacie z bliska (ławki, sztab, służby, media, gniazdowy) — po ~180 ms na krok; ostatni dokańcza resztę
+    ...Array.from({ length: KROKI_POSTACI }, (_, i) => () => { ludzie?.zbudujPostacie(i === KROKI_POSTACI - 1 ? Infinity : 180); }),
     () => { flagi = pusto ? [] : oflagujTrybuny(root, { m, DL, SZ, uFlagi, herbDom, herbGosc, obrysMlyna, sektorGosci, ...(lekki ? { maks: { plot: 8, kije: 2 } } : {}) }); if (jakosc) ustawFlagi(...jakosc); },
     () => { oprawy = oprawyMeczu(root, pusto ? [] : (m.oprawyPlan ?? []), { DL, SZ, herbDom, herbGosc, obrysMlyna }); },
     // race w wersji bez światła punktowego: światło włączane z racami zmieniałoby liczbę świateł sceny (przebudowa shaderów, koszt piksela)

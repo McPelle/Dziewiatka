@@ -95,8 +95,8 @@ export function przygotujUbiorStadionu(s: StanGry, m: MeczLive): PrzygotowanieUb
       let pl: PlanPogodySwiatla | null = null;
       try {
         // studio zrzutów (dz_studio.data, jak pora meczu w scenie): bez tego plan brał datę stanu gry — zrzut 26.12 miał letnie koszulki
-        // — studio PRZED o.data: scena podaje dzień stanu gry (o.data), a pora dnia idzie już z daty studia (zrzut 13.12 miał młyn w koszulkach)
-        let data: Date; try { data = dataStudia() ?? o.data ?? dzisiaj(s).data; } catch { data = new Date(2026, 8, 12); } // o.data: data meczu ze sceny (hak S4)
+        // — o.data: data sceny z haka S4 (MeczGrany3D: dataSceny = data studia albo gry); bez niej (wywołanie spoza sceny) — studio, potem dzień gry
+        let data: Date; try { data = o.data ?? dataStudia() ?? dzisiaj(s).data; } catch { data = new Date(2026, 8, 12); } // o.data: data meczu ze sceny (hak S4)
         // pora jak w scenie: noc wymuszona — noc; dzień wymuszony — godzina dzienna (plan sam nie wymusza dnia)
         const kat = o.pogoda === "deszcz" || o.pogoda === "snieg" || o.pogoda === "mgla" || o.pogoda === "slonce" ? o.pogoda : undefined;
         pl = planMeczu(s, obiekt, data, o.noc === false ? "15:00" : undefined, { pogoda: kat, noc: o.noc === true, lekka, telefon: lekka });

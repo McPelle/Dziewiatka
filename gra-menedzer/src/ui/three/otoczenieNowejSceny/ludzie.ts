@@ -30,10 +30,9 @@ import { uproscMaterialy } from "../stadion3d";
 import { pogodaUbioruMeczu } from "../pogodaSwiatlo/plan";
 import { schowajKrzeslaWiaty, siedziskaLawki, wyposazenieLawkiMeczu } from "../realizm3d/lawkaMeczu3d";
 import { planOtoczeniaMeczu, miejscePodajacego, wierzchLawki, celRozgrzewki } from "../otoczenieMeczu";
-import { aparatFoto, rekwizytyPrzyBoisku } from "../otoczenieMeczu/sceneria3d";
+import { aparatFoto, rekwizytyPrzyBoisku, stanowiskoFotoreportera, rekiFotoreportera } from "../otoczenieMeczu/sceneria3d";
 import { sylwetkiOsob, type WpisSylwetki } from "../otoczenieMeczu/sylwetkiOsob";
 import type { Obrys } from "../zasoby/naTrybunie";
-import { dataStudia } from "../tv/studio";
 
 type Sd = "dom" | "gosc";
 export const herbKlubu = (k: Klub) => (k as { herbWlasny?: string }).herbWlasny ?? uriObrazka(HERBY[kluczHerbu(k) ?? ""]);
@@ -43,6 +42,7 @@ const LOD_SYLWETKI = [25, 35, 45, 45];
 /** Osoba poza boiskiem: indeks sylwetki (zawsze) i — na profilu pełnym — postać w LOD 2. */
 interface Osoba { i: number; p?: Postac; siedzi?: boolean; sd?: Sd; idZaw?: string; akum: number; widoczna: boolean; dal: boolean;
   /** rozgrzewka (jak Mecz3D): siedzący rezerwowy ma stojącego „bliźniaka”, który truchta przy linii — siedzący wtedy znika */ rozgrzewa?: boolean; blizniak?: Osoba; nr?: number;
+  /** fotoreporter na stołku: po pozie ręce do aparatu na monopodzie */ foto?: boolean;
   /** wysokość stóp (podest gniazdowego) — animuj() modelu zeruje g.position.y, więc po każdej pozie wraca */ y0?: number }
 
 /** Wspólne dane meczu dla otoczenia: kluby, stadion, widzowie, plan otoczenia wg szczebla, młyn gospodarzy. */
@@ -74,6 +74,10 @@ export interface LudzieOtoczenia {
   ustawJakosc: (j: number, lekka: boolean) => void;
   /** przed sprzątaniem: odpięte (schowane) postacie wracają do drzewa otoczenia, żeby zwolnić ich zasoby razem z nim */
   dopnijWszystko: () => void;
+  /** 2.1.25 (start sceny porcjami): postacie z bliska budowane w krokach — ile jeszcze czeka (do tego czasu widać sylwetkę) */
+  doZbudowania: () => number;
+  /** zbuduj kolejne postacie, aż minie `ms` milisekund (co najmniej jedną); Infinity — wszystkie */
+  zbudujPostacie: (ms: number) => void;
   /** diagnostyka (window.__otoczenieNowejSceny): osoby, postacie, sylwetki, błędy budowy postaci */
   stan: () => { kam: number[]; dal: number; osoby: number; postacie: number; widocznePostacie: number; tylkoSylwetki: boolean; bledy: string[] };
 }
@@ -85,7 +89,8 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
   const stroje = (() => { try { return dobierzStroje(kd, kg, m.moja === "gosc" ? "gosc" : "dom"); } catch { return undefined; } })();
   const kit = (sd: Sd) => stroje?.[sd].pole ?? { baza: sd === "dom" ? "#c8102e" : "#1d4ed8", dodatek: "#ffffff", wzor: "jednolity" as const, spodenki: undefined, getry: undefined };
   const prodKl: Record<Sd, string | undefined> = { dom: producentKlubu(s, kd), gosc: producentKlubu(s, kg) };
-  const data = dataStudia() ?? k.data ?? (() => { try { return dzisiaj(s).data; } catch { return new Date(2026, 8, 12); } })();
+  const data = k.data ?? ( // k.data: data sceny z haka S4 (dataSceny = data studia zrzutów albo data gry)
+    () => { try { return dzisiaj(s).data; } catch { return new Date(2026, 8, 12); } })();
   const pogoda = typeof k.pogoda === "string" ? k.pogoda : undefined;
   let temp: number | undefined; try { temp = pogodaUbioruMeczu(s, kdS, data, undefined, pogoda as never)?.temp; } catch { temp = undefined; }
   const mies = data.getMonth() + 1, zimno = pogoda === "snieg" || (temp != null ? temp < 4 : [11, 12, 1, 2, 3].includes(mies)), chlodno = (temp != null ? temp < 10 : [10, 4].includes(mies)) || pogoda === "deszcz";
@@ -98,13 +103,12 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
   // postacie: w scenie tylko widoczne (z bliska) — schowana postać jest odpinana od sceny, więc scena nie liczy macierzy jej
   // szkieletu co klatkę (updateMatrixWorld nie patrzy na widoczność); mikser animacji i tak rusza tylko przy rysowaniu
   const rigi = new THREE.Group(); rigi.name = "otoczenie-postacie"; root.add(rigi);
-  const wpisy: WpisSylwetki[] = [], osoby: Osoba[] = [], postacie: Osoba[] = [], bledyPostaci: string[] = [];
+  const wpisy: WpisSylwetki[] = [], osoby: Osoba[] = [], postacie: Osoba[] = [], bledyPostaci: string[] = [], fotoreporterzy: Osoba[] = [];
+  // postacie (pełny profil) nie powstają od razu: kolejka budowana w krokach startu sceny (zbudujPostacie) — do tego czasu sylwetka
+  const kolejkaPostaci: { os: Osoba; w: WpisSylwetki; p: () => Postac | undefined }[] = [];
   const dodaj = (w: WpisSylwetki, p?: () => Postac | undefined, o: Partial<Osoba> = {}): Osoba => {
     const os: Osoba = { i: wpisy.length, akum: 0, widoczna: true, dal: false, ...(w.y ? { y0: w.y } : {}), ...o }; wpisy.push(w); osoby.push(os);
-    if (p && !lekki) { try { const q = p(); if (q) {
-      q.g.position.set(w.x, w.y ?? 0, w.z); q.g.rotation.y = w.ry; q.g.traverse((x) => { x.castShadow = false; });
-      if (q.rig) q.rig.maniera = !os.siedzi;
-      rigi.add(q.g); os.p = q; postacie.push(os); } } catch (e) { bledyPostaci.push(String((e as Error)?.message ?? e).slice(0, 120)); /* zostaje sylwetka */ } }
+    if (p && !lekki) kolejkaPostaci.push({ os, w, p });
     return os;
   };
   const kolUbioru = (rola: RolaOsobyTla, id: string, w: WarunkiOsoby) => { try { const u = ubiorOsoby(rola, id, w); return { gora: u.koszulka, dol: u.spodnie, nogi: u.spodnie }; } catch { return { gora: "#2b3038", dol: "#1d2536", nogi: "#1d2536" }; } };
@@ -182,9 +186,12 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
     const fr = sx === -1 && i === 0 ? osobaSwiata(s, m.dom.klubId, "fotoreporter", 0) : undefined, id = fr?.id ?? `foto-${idM}-${sx}-${i}`;
     const wF = { ...wOs, amator: otoP.foto.amator || !otoP.foto.napis } as WarunkiOsoby;
     const z = (i % 2 ? 1 : -1) * (6 + Math.floor(i / 2) * 3.5);
-    dodaj({ x: sx * (DL / 2 + 2.4), z, ry: sx > 0 ? -Math.PI / 2 : Math.PI / 2, ...kolUbioru("fotoreporter", id, wF) }, () => {
+    // zawodowy fotoreporter siedzi na stołku za linią końcową z teleobiektywem na monopodzie (sceneria3d: stanowiskoFotoreportera);
+    // amator (działacz z telefonem) stoi z telefonem w dłoni
+    const zaw = !otoP.foto.amator;
+    dodaj({ x: sx * (DL / 2 + 2.4), z, ry: sx > 0 ? -Math.PI / 2 : Math.PI / 2, siedzi: zaw, ...kolUbioru("fotoreporter", id, wF) }, () => {
       const p = postacOsoby("fotoreporter", id, wF, { dna: fr?.dna ?? dnaTla("dziennikarz", idM, sx * 10 + i), seed: 1100 + i * 7 + sx, lekka: lekki, lod: 2 } as never, false);
-      wDloni(p, 0, aparatFoto(otoP.foto.amator), 0.05); return p; });
+      if (zaw) stanowiskoFotoreportera(p.g); else wDloni(p, 0, aparatFoto(true), 0.05); return p; }, zaw ? { siedzi: true, foto: true } : {});
   }
   const barwyDom = [kit("dom").baza, kit("dom").dodatek] as [string, string];
   for (let i = 0; i < otoP.podajacy.ile; i++) {
@@ -202,8 +209,7 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
     const wG = { ...wOs, barwy: barwyDom };
     dodaj({ x: -DL / 2 - 5.2, y: 0.8, z: 0, ry: -Math.PI / 2, ...kolUbioru("gniazdowy", idG, wG) }, () => postacOsoby("gniazdowy", idG, wG, { dna: gD.dna, budowa: gD.budowa, seed: 401, lekka: lekki, lod: 2 } as never));
   }
-  const sylw = sylwetkiOsob(wpisy); root.add(sylw.obiekt);
-  for (const o of postacie) { sylw.ustaw(o.i, { widoczna: false }); } // z bliska — postać; sylwetka dopiero z daleka
+  const sylw = sylwetkiOsob(wpisy); root.add(sylw.obiekt); // z bliska — postać (po zbudowaniu); sylwetka z daleka i do tego czasu
   sylw.odswiez();
   // radiowozy za trybuną gości, rekwizyty przy boisku (system wielu piłek, strefa rozgrzewki) — pełny profil
   const pelne = new THREE.Group(); pelne.name = "otoczenie-pelne"; root.add(pelne); // dodatki pełnego profilu (chowane przy spadku jakości)
@@ -216,7 +222,19 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
   if (!lekki && (otoP.podajacy.stojaki || otoP.rozgrzewka.trener)) pelne.add(rekwizytyPrzyBoisku(otoP, DL, SZ, pogoda === "snieg" ? "#ff7a1a" : "#f2f2f2"));
 
   // —— animacja postaci: poza ustawiana po kolei kilku postaciom na klatkę (zgromadzony czas); mikser rusza przy rysowaniu ——
-  for (const o of postacie) { const p = o.p!; if (o.siedzi) { p.poza = "siedzi"; p.pozaT = 1; } animuj(p, 0, 0.5); if (o.y0) p.g.position.y = o.y0; }
+  /** fotoreporter: prawa dłoń na gripie aparatu, lewa pod obiektywem (gesty sceny trwają do następnej pozy — po każdym animuj) */
+  const rekiFoto = (o: Osoba) => { if (o.foto && o.p) rekiFotoreportera(o.p); };
+  /** jedna postać z kolejki: model, poza startowa, w miejsce sylwetki (pokazOsobe) */
+  const zbudujJedna = () => { const x = kolejkaPostaci.shift(); if (!x) return; const { os, w } = x;
+    try { const q = x.p(); if (!q) return;
+      q.g.position.set(w.x, w.y ?? 0, w.z); q.g.rotation.y = w.ry; q.g.traverse((c) => { c.castShadow = false; });
+      if (q.rig) q.rig.maniera = !os.siedzi;
+      rigi.add(q.g); os.p = q; postacie.push(os); if (os.foto) fotoreporterzy.push(os);
+      if (os.siedzi) { q.poza = "siedzi"; q.pozaT = 1; } animuj(q, 0, 0.5); if (os.y0) q.g.position.y = os.y0; rekiFoto(os);
+      pokazOsobe(os); ostKam.set(0, -999, 0); // następna klatka — podział LOD także dla nowej postaci
+    } catch (e) { bledyPostaci.push(String((e as Error)?.message ?? e).slice(0, 120)); /* zostaje sylwetka */ }
+  };
+  const teraz = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
   let kolej = 0, klatkaNr = 0, tylkoSylwetki = lekki, progLod = LOD_SYLWETKI[Math.max(0, Math.min(3, k.jakosc))]; const ostKam = new THREE.Vector3(0, -999, 0);
   const pokazOsobe = (o: Osoba) => { const rig = !!o.p && !tylkoSylwetki && !o.dal;
     if (o.p) { const v = o.widoczna && rig; o.p.g.visible = v; if (v && !o.p.g.parent) rigi.add(o.p.g); else if (!v && o.p.g.parent) rigi.remove(o.p.g); }
@@ -251,10 +269,13 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
       for (let n = 0; n < Math.min(3, postacie.length); n++) {
         const o = postacie[kolej++ % postacie.length], p = o.p!; if (!p.g.visible || (o.nr && rozgrzewkaStart)) { o.akum = 0; continue; } // rozgrzewka animowana wyżej (trucht)
         if (o.siedzi) { p.poza = "siedzi"; p.pozaT = 1; }
-        animuj(p, 0, Math.min(0.5, o.akum)); o.akum = 0; if (o.y0) p.g.position.y = o.y0;
+        animuj(p, 0, Math.min(0.5, o.akum)); o.akum = 0; if (o.y0) p.g.position.y = o.y0; rekiFoto(o);
       }
+      for (const o of fotoreporterzy) if (o.p!.g.visible) rekiFotoreportera(o.p!); // gest trwa jedną klatkę
       sylw.odswiez();
     },
+    doZbudowania: () => kolejkaPostaci.length,
+    zbudujPostacie(ms) { const t0 = teraz(); do zbudujJedna(); while (kolejkaPostaci.length && teraz() - t0 < ms); sylw.odswiez(); },
     stan: () => ({ kam: ostKam.toArray().map((v) => Math.round(v)), dal: postacie.filter((o) => o.dal).length, osoby: osoby.length, postacie: postacie.length, widocznePostacie: postacie.filter((o) => o.p!.g.visible).length, tylkoSylwetki, bledy: bledyPostaci.slice(0, 5) }),
     wymusRozgrzewke: () => { rozgWymus = true; }, // studio / tester (jak Mecz3D rozgWymus)
     dopnijWszystko: () => { for (const o of postacie) if (!o.p!.g.parent) rigi.add(o.p!.g); },

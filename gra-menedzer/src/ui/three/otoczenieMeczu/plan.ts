@@ -94,7 +94,7 @@ export function planOtoczeniaMeczu(w: WejscieOtoczenia): PlanOtoczenia {
   // ——— fotoreporterzy (łącznie za obiema bramkami z oprawy szczebla) ———
   const nFoto = widz <= 0 ? 0 : w.op ? w.op.fotoreporterzy : grupa === "centralna" ? 8 : grupa === "regionalna" ? 2 : h % 3 === 0 ? 1 : 0;
   const naBramke = clamp(Math.ceil(nFoto / 2), 0, lekka ? 2 : 4);
-  const foto = { naBramke, amator: grupa === "amatorska" || (nFoto <= 1 && grupa !== "centralna"), napis: grupa === "amatorska" ? "" : "MEDIA" };
+  const foto = { naBramke, amator: grupa === "amatorska" || (nFoto <= 1 && grupa !== "centralna"), napis: grupa === "amatorska" ? "" : "FOTO" };
 
   // ——— podający piłki ———
   const nPod = w.op ? w.op.podajacy : grupa === "centralna" ? 8 : grupa === "regionalna" ? 2 : 0;
