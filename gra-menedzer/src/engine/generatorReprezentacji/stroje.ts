@@ -6,6 +6,7 @@
 //   brak — brak publicznych danych: komplet zastępczy gry (oznaczony w UI).
 // Zasady gry: bez znaku marki producenta (rysujemy tylko kolory i krój), herb — własny stylizowany rysunek orła na tarczy
 // (nie kopia pliku godła ani logo PZPN), bez reklam sponsorów (UEFA Equipment Regulations, generatorReklamStroju: rodzaj „reprezentacja”).
+import { GODLO_RP_URI } from "../../data/godloRpDane";
 import type { Kat } from "./typy";
 
 export type Pewnosc = "V" | "V2" | "NV" | "brak";
@@ -113,31 +114,14 @@ export const HISTORIA_STROJOW: StrojHistoryczny[] = [
   { rok: "2024", okazja: "EURO 2024", producent: "Nike", dom: H("#ffffff", "#f40018", "#f40018", "#ffffff"), wyj: H("#f9001c", "#ffffff", "#f9001c", "#f9001c"), opis: "Domowy biały, wyjazdowy czerwony.", zrodla: [Z.plA] },
 ];
 
-// ——— herb na koszulce: własny stylizowany orzeł w koronie na czerwonej tarczy (SVG) ———
-let _herb: string | null = null;
-/** Herb na koszulce (data URI SVG). Własny rysunek: biały orzeł z rozpostartymi skrzydłami, głowa w prawo, złota korona,
- *  dziób i szpony — na czerwonej tarczy z białą obwódką. Nie jest kopią godła ani logo federacji. */
-export function herbKadryUri(): string {
-  if (_herb) return _herb;
-  const skrzydlo = "M100 92 C84 74 62 66 34 70 C40 76 44 80 46 84 C38 84 31 86 26 90 C34 92 40 95 44 99 C37 101 32 105 29 110 C38 110 46 111 52 114 C49 118 48 123 48 128 C58 120 70 116 84 114 Z";
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 240">
-<path d="M14 10 H186 V128 C186 186 146 218 100 232 C54 218 14 186 14 128 Z" fill="#d7112b" stroke="#ffffff" stroke-width="8"/>
-<g fill="#ffffff" stroke="#e9e9ee" stroke-width="1.5">
-<path d="${skrzydlo}"/><path d="${skrzydlo}" transform="translate(200 0) scale(-1 1)"/>
-<path d="M88 84 C86 70 94 60 104 60 C114 60 120 68 118 80 L114 118 C122 130 124 146 118 160 L100 172 L82 160 C76 146 78 130 86 118 Z"/>
-<path d="M82 158 L66 186 L78 182 L84 194 L92 180 L100 196 L108 180 L116 194 L122 182 L134 186 L118 158 Z"/>
-<path d="M86 132 C70 134 60 140 54 150 C64 148 72 148 80 150 Z"/><path d="M114 132 C130 134 140 140 146 150 C136 148 128 148 120 150 Z"/>
-</g>
-<g fill="#f2c230" stroke="#b88a10" stroke-width="1.5">
-<path d="M92 56 L94 42 L100 50 L106 38 L111 50 L117 42 L118 56 Z"/>
-<path d="M117 66 L130 70 L118 76 Z"/>
-<path d="M80 168 L72 174 L76 176 L70 182 L80 178 Z"/><path d="M120 168 L128 174 L124 176 L130 182 L120 178 Z"/>
-</g>
-<circle cx="111" cy="67" r="2.6" fill="#1a1a1a"/>
-</svg>`;
-  _herb = "data:image/svg+xml;utf8," + encodeURIComponent(svg);
-  return _herb;
-}
+// ——— herb na koszulce: godło RP (G60, sesja 7) ———
+// Na strojach meczowych reprezentacji Polski jest herb państwowy (godło RP), nie logo PZPN — pl.wikipedia (sekcja „Stroje”:
+// „Ubiór reprezentacji tradycyjnie ozdabiany jest polskim herbem państwowym”, od 2014 bez marki PZPN; obowiązek ustawowy od 2012)
+// i en.wikipedia (infoboks: Badge = Herb Polski.svg; „The kit has traditionally been adorned with the coat of arms of Poland”) —
+// dwa zgodne źródła (sprawdzone 25.12.2026; pzpn.pl odpowiedział 403). Logo PZPN (herb federacji POL w herby.ts) zostaje
+// tam, gdzie pokazujemy federację. Plik: data/godloRpDane.ts (Commons, domena publiczna — LICENCJE/MAPA.md).
+/** Herb na koszulce reprezentacji Polski (data URI PNG): prawdziwe godło RP, bez tła. */
+export function herbKadryUri(): string { return GODLO_RP_URI; }
 
 // ——— barwy rywali i wybór kompletu na mecz ———
 export interface StrojRywala { baza: string; spodenki: string; getry?: string; dodatek?: string; wzor?: WzorK }
