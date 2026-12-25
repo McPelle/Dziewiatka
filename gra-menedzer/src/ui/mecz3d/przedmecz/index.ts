@@ -141,7 +141,10 @@ export function odegrajPrzedmecz(k: KontekstPrzedmeczu): Promise<void> {
         const kl = kadrLosowania(tL, moneta?.position.y ?? 0, k.boisko.sz); kam.poz = kl.poz; kam.cel = kl.cel;
       }
       if (tunel) tunel.visible = kam.uj === "tunel" || kam.uj === "wyjscie"; // z wysoka korytarz za trybuną byłby widać jako bryła — tylko w ujęciach przy wylocie
-      klatkaUczestnikow(p, { postacie: k.postacie, sedziowie: k.sedziowie3d, eskorta, zawodnik: k.zawodnik }, t, teraz / 1000, dt, kam.uj === "szpaler" || kam.uj === "sklad", tL >= 0 ? pominLos : undefined);
+      klatkaUczestnikow(p, { postacie: k.postacie, sedziowie: k.sedziowie3d, eskorta, zawodnik: k.zawodnik }, t, teraz / 1000, dt,
+        // 2.1.26 (usterki 26.12, pkt 6): rytuał przy linii (przeżegnanie — dłoń przy twarzy, klaśnięcie, machanie) tylko w szerokim
+        // planie obu składów; w przejeździe kamery wzdłuż szeregu (twarze z bliska) wszyscy stoją, ręce wzdłuż ciała
+        kam.uj === "sklad", tL >= 0 ? pominLos : undefined);
       const c = k.kamera; c.position.set(...kam.poz); c.lookAt(...kam.cel);
       const asp = k.W() / k.H(); if (Math.abs(c.fov - kam.fov) > 0.01 || Math.abs(c.aspect - asp) > 0.001) { c.fov = kam.fov; c.aspect = asp; c.updateProjectionMatrix(); }
       try { k.klatkaSceny?.(teraz / 1000, Math.max(0.01, 10 * (1 - t / p.T)), dt, kam.cel); } catch { /* */ }
