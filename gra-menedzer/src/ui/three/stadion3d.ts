@@ -429,7 +429,11 @@ float pasSz = smoothstep(0.615, 0.63, yk) * smoothstep(0.715, 0.7, yk);
 float konce = step(0.5, fract(vInd * 2.31)) * smoothstep(0.08, 0.06, abs(xk - 0.5 - (fract(vInd * 6.1) - 0.5) * 0.06)) * smoothstep(0.46, 0.5, yk) * step(yk, 0.66);
 float sz = szal * max(pasSz, konce);
 ubr = mix(ubr, kolorSzalika(pasSz > 0.5 ? xk * 4.0 : yk * 18.0, vGosc), sz);
-diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * ubr * 1.15, max(mk, sz * step(0.6, yk)));
+// kurtka: część osób atlasu (Blender) ma gołe ręce i nogi poza maską ubrania (top bez rękawów, szorty) — w kurtce rękawy i nogawki
+// zakrywają je (poniżej ramion: rękaw / spodnie / rękawiczka), żeby w grudniu nikt nie stał „w krótkim rękawie”
+float golK = kurtka * step(yk, 0.6) * (1.0 - mk);
+diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)) * 1.08), golK);
+diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * ubr * 1.15, max(max(mk, golK), sz * step(0.6, yk)));
 #endif
 diffuseColor.rgb *= mix(0.82 + vInd * 0.36, 1.0, mk); // odcień skóry / włosów różny u każdego
 #ifdef KIB_KOLOR
@@ -505,7 +509,12 @@ export function zbudujStadion(s: StanGry | null, klub: Klub, o: OpcjeStadionu): 
   const zuzycie = s ? zuzycieMurawy(s, klub, nisko, o.deszcz || o.snieg) : 0.2;
   // murawa wokół boiska (pas do band i za nie — pokrywaSniegu: śnieg na całej płycie i wokół niej, każdy wymiar boiska)
   const pokr = prostokatPokrywy(DL, SZ, !!ks.bieznia);
-  const murawa = new THREE.Mesh(new THREE.PlaneGeometry(pokr.dl, pokr.sz));
+  // od strony kamery głównej (+z) pas sięga pod trybunę główną: w szerokim planie TV kamera stoi w trybunie S (schowanej), dół
+  // kadru to ziemia ok. 40–50 m od osi — dawniej grunt otoczenia (otoczenie/teren: strefa stadionu w kolorze trawy miesiąca,
+  // w grudniu #777a58 — brązowo-żółty pas odcięty od boiska). Teraz ta sama murawa co wokół boiska (materiał, uniformy, pogoda).
+  const zaS = ks.bieznia ? 0 : Math.max(0, frontBoku("S") + 18 - pokr.sz / 2);
+  const gMur = new THREE.PlaneGeometry(pokr.dl, pokr.sz + zaS); gMur.translate(0, -zaS / 2, 0); // lokalne y = −z świata
+  const murawa = new THREE.Mesh(gMur);
   murawa.rotation.x = -Math.PI / 2; murawa.receiveShadow = true; grupa.add(murawa);
   // pełna grafika: murawa PBR (zasoby/murawa.ts) — darń z map źdźbeł, pasy koszenia z połyskiem zależnym od kąta kamery,
   // jakość wg ligi, zużycie, błoto, kałuże, szron, śnieg; tryb lekki: dotychczasowa tekstura z canvasu
@@ -938,7 +947,7 @@ transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;`);
     x.beginPath(); x.moveTo(0, 16); x.lineTo(16, 0); x.lineTo(32, 16); x.lineTo(16, 32); x.closePath(); x.stroke();
     const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace;
     const sg = new THREE.BufferGeometry(); sg.setAttribute("position", new THREE.Float32BufferAttribute(siatkaPos, 3)); sg.setAttribute("uv", new THREE.Float32BufferAttribute(siatkaUv, 2)); sg.computeVertexNormals();
-    grupa.add(new THREE.Mesh(sg, new THREE.MeshBasicMaterial({ map: t, transparent: true, alphaTest: 0.3, side: THREE.DoubleSide, depthWrite: false })));
+    const siatka = new THREE.Mesh(sg, new THREE.MeshBasicMaterial({ map: t, transparent: true, alphaTest: 0.3, side: THREE.DoubleSide, depthWrite: false })); siatka.name = "siatkaOgrodzenia"; grupa.add(siatka);
   }
   // ——— otoczenie: metropolia / miasto / wieś (#32) ———
   const typ = typOtoczenia(klub, s, ksReal); let otoczenieGr: THREE.Group | undefined;

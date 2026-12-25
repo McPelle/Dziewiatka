@@ -162,6 +162,8 @@ kol *= 1.0 + uSheen * wysF * sheen * (0.55 + 0.45 * skos) * niereg * (uSztuczna 
 // zużycie: mapa boiska + plamistość + poszarpany brzeg (szum i źdźbła)
 vec2 mu = vec2(pp.x / uZasieg.x, pp.y / uZasieg.y) * 0.5 + 0.5;
 vec4 zm = texture2D(uMapa, mu);
+// poza zasięgiem mapy (pas pod trybuną od strony kamery) bez rozciągniętego skraju mapy (smugi zużycia) — zanik do darni bez śladów
+{ vec2 poza = smoothstep(0.49, 0.5, abs(mu - 0.5)); zm = mix(zm, vec4(0.0, 0.0, 0.0, 0.5), max(poza.x, poza.y)); }
 float zuz = zm.r * uZuz * uLys * 1.25 + zm.g * min(1.0, uZuz * 1.6) * 0.85 + max(0.0, zm.a - 0.5) * 2.0 * uPlamy * (0.5 + uZuz);
 zuz += ((uProste > 0.5 ? mSzum(pp * 1.3) : mFbm(pp * 1.3)) - 0.5) * 0.4 + (tA.b - 0.5) * 0.25;
 zuz += texture2D(uSlady, mu).r * 0.95; // sesja 7 (pkt 30): ślady meczu — wślizgi, interwencje bramkarzy, wyrwana darń (malujSladMurawy)

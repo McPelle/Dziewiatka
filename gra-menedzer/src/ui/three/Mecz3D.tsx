@@ -349,7 +349,7 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
     const obrysMlyna = () => { const o = stad.obrysy ?? []; return o.find((b) => Math.abs(b.srX) > DL / 2 && b.srX < 0) ?? o.find((b) => b.srZ < -SZ / 2) ?? o[0]; };
     if (!ust.pusto && ust.widzowie > 0) {
       // race w młynie gospodarzy (na kibicach, nie przed kamerą): miękki migoczący blask, dym z każdej racy, światło (pełna grafika)
-      racyEf = stworzRace(pozycjeRac(60, obrysMlyna(), DL, SZ), ust.lekka); race = racyEf.punkty; scena.add(racyEf.grupa);
+      racyEf = stworzRace(pozycjeRac(60, obrysMlyna(), DL, SZ), ust.lekka, { noc: !!ust.noc }); race = racyEf.punkty; scena.add(racyEf.grupa);
       dym = new THREE.Mesh(new THREE.SphereGeometry(1, 4, 3), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.0, depthWrite: false })); dym.visible = false; // dym: cząstki w racyEf
     }
     // piłka meczowa (zimą wersja zimowa) + cień — wzór paneli, barwy i znak marki z katalogu piłek 2026/27 (ui/three/pilkaTekstura)

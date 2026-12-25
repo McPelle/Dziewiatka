@@ -15,8 +15,15 @@ export const U_UBIOR = { uZima: { value: 0.5 }, uCzapki: { value: 0 } };
 /** Średnia temperatura miesiąca w Polsce (°C, dzień meczowy) — gdy brak planu pogody (podgląd stadionu, menu). */
 const SREDNIA_MIESIACA = [-1, 0, 4, 9, 14, 17, 19, 19, 14, 9, 4, 0];
 
-/** Ile kibiców w kurtkach przy danej temperaturze: ≥ 22°C nikt, ≤ 3°C wszyscy (poza „morsami”, por. próg w shaderze). */
+/** Ile kibiców w kurtkach przy danej temperaturze: ≥ 22°C nikt, ≤ 3°C wszyscy (próg w shaderze: progKurtki — od ok. 4°C komplet). */
+export const progKurtki = (z: number) => Math.min(1, z * 1.06);
 export function zimaZTemperatury(t: number): number { return Math.max(0, Math.min(1, (22 - t) / 19)); }
+/** Ubiór tłumu w dniu meczu: z temperatury, ale nie lżej niż pora roku — w grudniu–lutym cały stadion (też młyn) w kurtkach
+ *  / bluzach z długim rękawem nawet w odwilż (+8°C), w listopadzie i marcu prawie cały (kibic ubiera się na 2 h w bezruchu). */
+export function zimaUbioru(temp: number, data?: Date): number {
+  const m = data ? data.getMonth() : -1, min = m === 11 || (m >= 0 && m <= 1) ? 1 : m === 10 || m === 2 ? 0.9 : 0;
+  return Math.max(min, zimaZTemperatury(temp));
+}
 /** Ubiór tłumu z samej daty (średnia miesiąca). */
 export function zimaZDaty(d: Date): number { return zimaZTemperatury(SREDNIA_MIESIACA[d.getMonth()] ?? 12); }
 /** Udział czapek zimowych z samej daty (jak engine/pogoda sezonSceny: ≤ 0°C 78%, ≤ 4°C 55%, ≤ 8°C 28%). */
@@ -62,11 +69,13 @@ export const GLSL_UBIOR_DEKL = "uniform float uZima; uniform float uCzapki; unif
 
 /**
  * Wspólne funkcje GLSL (fragment): `ind` = ułamek DNA kibica (vInd), `gosc` 0/1, `mlyn` 0/1.
- *  kurtkaKibica — czy ma na sobie kurtkę (próg z DNA vs uZima; „morsy” w koszulce nawet w mrozie, w młynie częściej);
+ *  kurtkaKibica — czy ma na sobie kurtkę / bluzę z długim rękawem (próg z DNA vs uZima; w młynie przy łagodnej pogodzie
+ *    częściej koszulki, ale w zimie — uZima ≈ 1, grudzień–luty — WSZYSCY, także młyn: zero krótkich rękawów);
  *  szalikKibica — czy ma szalik na szyi; czapkaKibica — czy ma czapkę zimową; kolorCzapki — barwa czapki (pas/pompon osobno).
  */
 export const GLSL_UBIOR = /* glsl */ `
-float kurtkaKibica(float ind, float mlyn) { float h = fract(ind * 11.17 + 0.37); return step(h, uZima * (0.96 - 0.12 * mlyn)); }
+float progKurtki(float z) { return min(1.0, z * 1.06); }
+float kurtkaKibica(float ind, float mlyn) { float h = fract(ind * 11.17 + 0.37); return step(h, progKurtki(uZima) - 0.12 * mlyn * (1.0 - uZima)); }
 float szalikKibica(float ind, float mlyn) { return step(fract(ind * 5.71 + 0.11), mix(0.07, 0.36, uZima) + mlyn * 0.3); }
 float czapkaKibica(float ind) { return step(fract(ind * 7.31 + 0.13), uCzapki); }
 vec3 barwa1(float gosc) { return mix(uKlub1, uGosc1, gosc); }
