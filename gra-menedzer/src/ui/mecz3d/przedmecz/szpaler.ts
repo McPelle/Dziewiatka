@@ -27,7 +27,7 @@ export interface EskortaPrzedmeczu {
   zwolnij: () => void;
 }
 
-/** 2.1.25: wzrost dziecka z eskorty (≈ 6–10 lat) względem modelu dorosłego; podający piłki (starsi) mają w ubiorze 0,8. */
+/** 2.1.25: wzrost dziecka z eskorty (≈ 6–10 lat) względem modelu dorosłego — dziś tylko zapasowa sylwetka (eskorta3d); model z roli „eskorta” sesji 5. */
 export const SKALA_ESKORTY = 0.72;
 
 /** Eskorta dla planu: tyle dzieci, ile zawodników ją ma; koszulki akademii gospodarzy (barwa, dodatek). */
@@ -36,9 +36,12 @@ export function eskortaPlanu(p: PlanPrzedmeczu, barwy: [string, string], scena: 
   if (o.model !== false) try {
     const g = new THREE.Group(); g.name = "przedmecz:eskorta"; const dzieci: Postac[] = [];
     for (let i = 0; i < n; i++) {
-      const id = `eskorta-${i}`, u = ubiorOsoby("podajacy", id, { ...o.warunki, barwy });
-      u.skala = SKALA_ESKORTY; u.akcesoria = u.akcesoria.filter((a) => a !== "pilka"); // za rękę z zawodnikiem — bez zapasowej piłki
-      const pc = postacZUbioru(u, { osoba: id, seed: 2500 + i, lekka: o.lekka, bezTwarzy: true } as Parameters<typeof postacZUbioru>[1], false);
+      // 2.1.26 (usterki 26.12, pkt 4): rola „eskorta” sesji 5 (ubiorOsob, d7c51c067) — ciało dziecka ×0,6, głowa ×0,8, młoda twarz
+      // z generatora, zwykłe włosy (bez czepka); zimą (≤ 10 °C albo opad — warunki meczu z ubiorPostaci.warunkiOsobMeczu) kurtka
+      // w barwach akademii i czapka. Skalę i twarz daje rola — bez własnego mnożnika i bez bezTwarzy
+      const id = `eskorta-${i}`, u = ubiorOsoby("eskorta", id, { ...o.warunki, barwy });
+      u.akcesoria = u.akcesoria.filter((a) => a !== "pilka"); // za rękę z zawodnikiem — bez piłki
+      const pc = postacZUbioru(u, { osoba: id, seed: 2500 + i, lekka: o.lekka }, false);
       pc.g.traverse((x) => { x.castShadow = false; }); pc.g.position.set(0, -50, 0); g.add(pc.g); dzieci.push(pc);
     }
     scena.add(g);
