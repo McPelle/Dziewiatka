@@ -10340,8 +10340,14 @@ async function sekcja294JuniorzyDoSeniorow() {
   // rozjazd znaleziony tym testem (2.1.25): mecz w drugim zespole klubu (PZPN IX/140) wpisywany był do kalendarza jako mecz pierwszego
   // zespołu (76 min w meczu bez zawodnika w protokole), a profil liczył tylko z.mecze — teraz osobny wpis i „w tym w innym zespole klubu”
   const wpR = s.karieraZawodnika!.mecze.filter((m) => m.sezon === s.sezon && m.minuty > 0 && m.druzyna === "seniorzy" && m.klubId !== mojZawodnik(s).klubId);
-  ok(wpR.length === x.profilRez[0] && wpR.every((m) => !s.karieraZawodnika!.mecze.some((o) => o !== m && o.data === m.data && o.klubId === mojZawodnik(s).klubId && o.minuty > 0)),
-    `mecz w innym zespole klubu: osobny wpis kalendarza (${wpR.map((m) => `${m.data} ${m.rozgrywki} ${m.minuty}'`).join("; ") || "brak w tym przebiegu"}), pierwszy zespół tego dnia bez minut; profil „w tym w innym zespole klubu” ${x.profilRez.join("/")}`);
+  // 2.1.25 (koordynator, kandydat bdd44c79): w tym samym dniu zawodnik może mieć też minuty w pierwszym zespole — uchwała PZPN IX/140 §4
+  // (zasada 48 h): w innym zespole klubu zagra w ciągu 48 h, jeśli w poprzednim meczu rozegrał nie więcej niż połowę czasu gry (silnik:
+  // blokadaPowolania, próg 45 min). Warunek testu: wpis rezerw osobno, a w parze meczów tego dnia co najmniej jeden występ ≤ 45 min
+  // (dawny warunek „pierwszy zespół bez minut” był za ostry: np. 21 min z ławki w Ekstraklasie, potem 83 min w IV lidze — zgodnie z przepisem)
+  const prog48 = 45;
+  const zTegoDnia = (m: (typeof wpR)[number]) => s.karieraZawodnika!.mecze.filter((o) => o !== m && o.data === m.data && o.klubId === mojZawodnik(s).klubId && o.minuty > 0);
+  ok(wpR.length === x.profilRez[0] && wpR.every((m) => zTegoDnia(m).every((o) => Math.min(o.minuty, m.minuty) <= prog48)),
+    `mecz w innym zespole klubu: osobny wpis kalendarza (${wpR.map((m) => `${m.data} ${m.rozgrywki} ${m.minuty}'${zTegoDnia(m).map((o) => ` + I zespół ${o.minuty}'`).join("")}`).join("; ") || "brak w tym przebiegu"}); dwa mecze jednego dnia tylko w granicach zasady 48 h (IX/140 §4, ≤ ${prog48} min w jednym z nich); profil „w tym w innym zespole klubu” ${x.profilRez.join("/")}`);
   ok(roz.length === 0 && rozjazdyKarty(x).length === 0, `wszystkie okna karty = kalendarz w ${pkt + 1} punktach (także w dniu przejścia i przełomu)${roz.length ? ` — ${roz.slice(0, 3).join("; ")}` : ""}`);
   const y = await liczbyKartyZawodnika(cicho(() => Z.zapisZTekstu(JSON.stringify(s))));
   ok(JSON.stringify(x) === JSON.stringify(y), "po zapisie i wczytaniu te same liczby we wszystkich oknach");
