@@ -609,9 +609,10 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       // histereza 15% (bez migotania na granicy). Progi wg szczebla: 4K ×0,55, wysoka ×0,7 (pełna postać w kadrze TV), średnia ×1,
       // niska/minimalna ×1,35 (wcześniej uproszczenie — wywołania rysowania na Mali). Mechanika bez zmian.
       const PROG_LOD = [160, 55] as const, _lp = new THREE.Vector3();
-      const lodyPostaci = () => {
+      const lodyPostaci = (dodatkowe?: THREE.Object3D) => { // dodatkowe: grupa postaci spoza składu (przedmecz: dzieci z eskorty)
         const hb = u!.renderer.domElement.height, tg = Math.tan((kamera.fov * Math.PI) / 360), sl = ({ "4K": 0.55, wysoka: 0.7, "średnia": 1, niska: 2.2, minimalna: 2.2 } as Record<string, number>)[reg.jakosc.nazwa] ?? 1;
-        for (const mp of [postacie, sedziowie3d]) for (const p of mp.values()) {
+        const grupy: { g: THREE.Object3D }[] = []; if (dodatkowe) for (const g of dodatkowe.children) if (!(g as THREE.Mesh).isMesh) grupy.push({ g }); // zapasowe sylwetki (instancje) bez LOD
+        for (const mp of [postacie, sedziowie3d, grupy]) for (const p of mp.values()) {
           if (!p.g.visible) continue;
           const d = Math.max(0.5, p.g.getWorldPosition(_lp).distanceTo(kamera.position)), px = (1.8 / (2 * d * tg)) * hb;
           const akt = (p.g.userData.lodAkt as 0 | 1 | 2 | undefined) ?? 0, h = (n: 0 | 1 | 2) => (n === akt ? 1 : n < akt ? 1.15 : 1 / 1.15);
@@ -904,6 +905,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       // Poprawka w obszarze sceny 3D (właściciel: sesja 4): hak sekwencji przedmeczowej — 2.1.24 (tunel i szpaler, PLAN_MECZ3D pkt 3 i 5):
       // mecz3d/przedmecz (jedna wersja 11 × 11 / hala / plaża) z własną mini-pętlą i kamerą PRZED pętlą meczu, potem kamera wraca do
       // reżysera; odgrywacz i silnik nietknięte (bez rnd()); pominięcie dotknięciem; narzędzia na stałym kroku czasu — bez przedmeczu
+      let eskortaPM: THREE.Object3D | undefined; // dzieci z eskorty (S3 przedmecz:eskorta) — LOD w hakach klatki przedmeczu
       const dodatkiPM = { // przed hakiem (hak przedmeczu krótki — test sekcji 100)
         // Poprawka w obszarze sceny 3D (właściciel: sesja 4): 2.1.25 — dzieci z eskorty (model podającego piłki, bez twarzy),
         // losowanie stron z silnika (m.losowanie — bez rnd()), powitanie spikera (11 × 11; hala i plaża — spiker FP sesji 3)
@@ -931,7 +933,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
             zawodnik: (id) => s.zawodnicy[id], sedziowie: sedz, postacie, sedziowie3d,
             eskorta: PM.eskortaMeczu(!dys, m.poziom, !!m.puchar, o.widzowie ?? reg.jakosc.tlum, [o.stroje?.dom.pole.baza ?? barwy[0], o.stroje?.dom.pole.dodatek ?? barwyKlubu(kD.nazwa)[1]]),
             belka: { nazwy: [kD.nazwa, kG.nazwa], herby: [herbKlubu(kD), herbKlubu(kG)], barwy, podpis: PM.podpisBelki(s, m, dz) }, start: (T) => ubior.plansza(T),
-            klatkaSceny: (cz, wy, dtP) => { ubior.klatka(cz, wy, dtP, m, [0, 0]); stad.ledy?.aktualizuj(dtP); if (u!.renderer.shadowMap.enabled && slonce?.castShadow) cienS?.klatka(kamera); }, // pudło cienia wg kadru — jak w klatce meczu
+            klatkaSceny: (cz, wy, dtP) => { if (diagStartu) { const inf = u!.renderer.info; ((window as unknown as { __infoPM?: number[][] }).__infoPM ??= []).push([inf.render.calls, inf.render.triangles]); inf.autoReset = false; inf.reset(); } /* FAZY: wywołania i trójkąty poprzedniej klatki przedmeczu */ lodyPostaci(eskortaPM ??= scena.getObjectByName("przedmecz:eskorta")); /* 2.1.26: LOD postaci i dzieci z eskorty wg kadru także w przedmeczu (bez tego kadr wyjścia ~5,2 mln trójkątów, eskorta 1,75 mln) */ ubior.klatka(cz, wy, dtP, m, [0, 0]); stad.ledy?.aktualizuj(dtP); if (u!.renderer.shadowMap.enabled && slonce?.castShadow) cienS?.klatka(kamera); }, // pudło cienia wg kadru — jak w klatce meczu
             hud: (w) => setWPowtorce(!w), gotowa: () => { if (fazy.pierwszaKlatka === undefined) faza("pierwszaKlatka"); setGotowa(true); }, czasNaKlatke: () => (typeof o.czasNaKlatke === "function" ? o.czasNaKlatke() : o.czasNaKlatke),
             stoi: () => !!(oRef.current.ukryta || oRef.current.wstrzymajRender || (oRef.current.tempo ?? 1) === 0), anulowano: () => anul, ...dodatkiPM });
           if (anul) return; } }
