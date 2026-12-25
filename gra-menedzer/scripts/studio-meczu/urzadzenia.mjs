@@ -6,6 +6,7 @@ import fs from "node:fs";
 import os from "node:os";
 import { createRequire } from "node:module";
 import { spawn } from "node:child_process";
+import net from "node:net";
 
 const require = createRequire(import.meta.url);
 export function playwright() {
@@ -55,10 +56,17 @@ export function statyKlatek(czasy, budzetMs) {
 }
 
 /** Lokalny serwer HTTP katalogu strony (build expo albo szybki build studia grafiki). */
-export async function serwer(katalog, port = 8800 + Math.floor(Math.random() * 150)) {
+/** wolny port (próba nasłuchu): losowy z 8800–8949 bywał zajęty przez serwer innego przebiegu (skrypty bez zamknięcia) —
+ *  python nie wstawał, a strona szła ze STAREGO katalogu (zrzuty z nieaktualnego buildu) */
+const portWolny = (port) => new Promise((r) => { const t = net.createServer(); t.once("error", () => r(false)); t.listen(port, "127.0.0.1", () => t.close(() => r(true))); });
+export async function serwer(katalog, port) {
+  if (port == null) for (let i = 0; i < 200; i++) { const k = 8800 + Math.floor(Math.random() * 1000); if (await portWolny(k)) { port = k; break; } }
+  port ??= 8800;
   const s = spawn("python3", ["-m", "http.server", String(port), "--bind", "127.0.0.1"], { cwd: katalog, stdio: "ignore" });
   await new Promise((r) => setTimeout(r, 1200));
-  return { url: `http://127.0.0.1:${port}/`, zamknij: () => s.kill() };
+  const zamknij = () => s.kill();
+  process.once("exit", zamknij); // serwer nie zostaje po skrypcie (część skryptów wołała nieistniejące srv.close)
+  return { url: `http://127.0.0.1:${port}/`, zamknij, close: zamknij };
 }
 
 export const katalogRoboczy = (pod) => {
