@@ -13,7 +13,8 @@ import { projektHali, projektAreny, strumien, type ProjektHali, type ProjektAren
 import { mapaZuzycia } from "./odbicieParkietu";
 import { scalStatyczne } from "./scalanieFP";
 
-export type Obiekt = { nazwa: string; dysc: "futsal" | "plaza"; dl: number; szer: number; pojemnosc: number; /** ziarno wyglądu (drużyna|miasto|dyscyplina) i poziom rozgrywek — generatorObiektow */ ziarno?: string; poziom?: number; piasekCm?: number; /** zapełnienie trybun 0..1 (frekwencja H35) */ zapelnienie?: number; /** hala wielofunkcyjna — linie innych sportów (domyślnie wg projektu) */ wielofunkcyjna?: boolean };
+export type Obiekt = { nazwa: string; dysc: "futsal" | "plaza"; dl: number; szer: number; pojemnosc: number; /** ziarno wyglądu (drużyna|miasto|dyscyplina) i poziom rozgrywek — generatorObiektow */ ziarno?: string; poziom?: number; piasekCm?: number; /** zapełnienie trybun 0..1 (frekwencja H35) */ zapelnienie?: number; /** hala wielofunkcyjna — linie innych sportów (domyślnie wg projektu) */ wielofunkcyjna?: boolean;
+  /** 2.1.27: herb gospodarzy w kole środkowym parkietu (URI obrazu herbu z HERBY_FUTSAL / herbu sekcji — dokłada widok w przeglądarce); brak → bez herbu */ herbSrodka?: string };
 
 /** Wysokość piasku (m) w punkcie świata — teren zryty grą (terenPiasku.ts — MODEL wizualny); wariant areny z ziarna nazwy. */
 let _teren: { k: string; f: Teren } | null = null; let _ziarnoTerenu = 1; let _optTerenu: { odciski?: number; kopki?: number } = {};
@@ -133,6 +134,21 @@ function liniePozostale(g: THREE.Group, L: number, S: number, kol: { reczna: num
   return n;
 }
 
+/** 2.1.27 (nagrania transmisji FE od gracza): herb gospodarzy malowany w kole środkowym parkietu, pod liniami i pod lakierem (połysk jak
+ *  parkiet, lekkie prześwitywanie drewna). Średnica 0,7 × średnicy koła (r 3 m — Przepis 1) — MODEL proporcji z nagrań. Herb górą ku dalszej (−z)
+ *  linii bocznej (kamera TV hali na galerii po stronie ławek, +z — profilDyscypliny3d), czytelny z kamery TV. Bez obrazu (Node, błąd ładowania) — przezroczysty krążek bez śladu. */
+export function herbKolaSrodkowego(uri: string, r: number): THREE.Mesh {
+  const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0, roughness: 0.35, metalness: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 });
+  const d = 2 * r * 0.7, m = new THREE.Mesh(new THREE.PlaneGeometry(d, d), mat);
+  m.rotation.set(-Math.PI / 2, 0, 0); m.position.set(0, 0.011, 0); m.name = "herbKolaSrodkowego"; m.renderOrder = 2;
+  if (typeof document !== "undefined" && typeof Image !== "undefined") { const im = new Image(); im.crossOrigin = "anonymous";
+    im.onload = () => { try { const c = document.createElement("canvas"); c.width = c.height = 512; const x = c.getContext("2d")!; const k = Math.min(512 / im.width, 512 / im.height) * 0.96;
+      x.drawImage(im, (512 - im.width * k) / 2, (512 - im.height * k) / 2, im.width * k, im.height * k);
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; mat.map = t; mat.opacity = 0.9; mat.needsUpdate = true; } catch { /* bez herbu */ } };
+    im.src = uri; }
+  return m;
+}
+
 /** Budowa sceny obiektu (eksport do testów: liczba linii i wymiary zgodne z Przepisem 1). */
 export function zbudujObiektFP(o: Obiekt, lekka = false): { scena: THREE.Group; elementy: Record<string, number> } {
   const g = new THREE.Group(); const L = o.dl, S = o.szer; const fut = o.dysc === "futsal"; _ziarnoTerenu = hashNazwy(o.ziarno ?? o.nazwa);
@@ -203,6 +219,7 @@ export function zbudujObiektFP(o: Obiekt, lekka = false): { scena: THREE.Group; 
   if (!fut && !lekka) g.traverse((ob) => { const m = ob as THREE.Mesh; if (m.isMesh && !["piasekBoiska", "grunt", "morze", "jezioro", "niebo"].includes(m.name) && m.geometry && (m.geometry.boundingSphere ?? (m.geometry.computeBoundingSphere(), m.geometry.boundingSphere))!.radius < 60) m.castShadow = true; }); // cienie słońca (trybuny, bramki, maszty, kibice)
   g.userData.cienie = !fut && !lekka;
   const sc = scalStatyczne(g); // statyczna geometria → jedna siatka na materiał (mniej wywołań rysowania)
+  if (fut && o.herbSrodka) g.add(herbKolaSrodkowego(o.herbSrodka, PRZEPIS_1.futsal.koloSrodkowe)); // po scaleniu: nazwana, przezroczysta, tekstura ładowana później
   return { scena: g, elementy: { linie, rzedy, siatkiPrzed: sc.przed, siatkiPo: sc.po } };
 }
 

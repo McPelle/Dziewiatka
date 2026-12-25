@@ -164,8 +164,10 @@ export function PlanszaSkladuTV(props: Props) {
 
 /** Statyczna plansza „SKŁADY” streamu (związek, klub): dwie kolumny tekstu z herbami — jak szablon w OBS. */
 /** 2.1.23 (hala i plaża): `herb` — herb drużyny spoza klubów świata gry (sam, bez tła) po stronie planszy; pusty `trener` — bez wiersza
- *  trenera (dane drużyny go nie mają). Bez tych pól — jak dotąd. */
-export function PlanszaListySkladowTV({ s, o, p, pl, szer, animuj = true, herb }: { s: StanGry; o: OprawaRozgrywek; p: ProfilOprawyTV; pl: [PlanszaSkladuTV, PlanszaSkladuTV]; szer: number; animuj?: boolean; herb?: (strona: "dom" | "gosc", rozmiar: number) => ReactNode }) {
+ *  trenera (dane drużyny go nie mają). Bez tych pól — jak dotąd.
+ *  2.1.27 (sesja 3, nagrania transmisji FE): `portret` — portret zawodnika podstawowego składu przed numerem (plansza składów hali z twarzami);
+ *  bez pola — wiersze jak dotąd. */
+export function PlanszaListySkladowTV({ s, o, p, pl, szer, animuj = true, herb, portret }: { s: StanGry; o: OprawaRozgrywek; p: ProfilOprawyTV; pl: [PlanszaSkladuTV, PlanszaSkladuTV]; szer: number; animuj?: boolean; herb?: (strona: "dom" | "gosc", rozmiar: number) => ReactNode; portret?: (strona: "dom" | "gosc", z: ZawodnikPlanszy, rozmiar: number) => ReactNode }) {
   const a = useOs(700, animuj);
   const P = o.paleta; const W = Math.min(szer, 560); const fs = Math.max(10.5, Math.min(14, W / 34));
   return (
@@ -183,7 +185,8 @@ export function PlanszaListySkladowTV({ s, o, p, pl, szer, animuj = true, herb }
               <NapisDopasowany style={tekstTV(p, { flex: 1, color: P.tekst, fontSize: fs, textTransform: "uppercase" })}>{x.nazwa}</NapisDopasowany>
             </View>
             {x.xi.map((z) => (
-              <View key={z.id} style={{ flexDirection: "row", alignItems: "center", paddingVertical: 1 }}>
+              <View key={z.id} style={{ flexDirection: "row", alignItems: "center", paddingVertical: portret ? 2 : 1 }}>
+                {portret ? <View style={{ width: Math.round(fs * 2.3), height: Math.round(fs * 2.3), marginRight: 2, borderRadius: Math.round(fs * 1.15), overflow: "hidden", backgroundColor: rgba(x.barwy[0], 0.35) }}>{portret(x.strona, z, Math.round(fs * 2.3))}</View> : null}
                 <Text style={tekstTV(p, { width: fs * 1.8, textAlign: "right", color: P.akcent, fontSize: fs * 0.92, marginRight: 4 })}>{z.nr}</Text>
                 <Text style={tekstTV(p, { color: P.tekst, fontSize: fs * 0.92, fontWeight: "600", flexShrink: 1 })} numberOfLines={1}>{nazwiskoNaPlansze(z.imie, z.nazwisko, 18)}</Text>
                 <Oznaczenia z={z} p={p} kolor={P.akcent} fs={fs * 0.92} />
