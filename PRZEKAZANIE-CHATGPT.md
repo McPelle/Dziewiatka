@@ -1,5 +1,7 @@
 # Dziewiątka — przekazanie pracy ChatGPT
 
+⛔⛔ 10 KLUCZY (GRACZ 25.12, ZATWIERDZONE) — na tym się skupiamy, na maksa do 3 LUTEGO: 1 grafika (poziom nagrań EA FC 26), 2 silnik i płynność, 3 fizyka, 4 mechanika gry, 5 mądrzejszy przeciwnik, 6 dialogi/rozmowy/konferencje, 7 dźwięk i komentarz (głos nr 1), 8 ruch i animacje, 9 żywa kariera, 10 niezawodność i wygoda (menu bez zmian). Ponad tym: prawdziwe dane i każda postać inna. Pierwotny plan (226 pkt) obowiązuje. Po każdej łatce: ocena 10 kluczy dla gracza.
+
 Stan na: 25.12.2026, około 4:45 (czas polski). Plik aktualizuje Claude, czyli sesja koordynująca.
 
 **Teraz:** wydana jest 2.1.25 (25.12, 9:11 PL; `claude/zrodla-gry` 89e6a8d56, `gh-pages` 7e919fb93). Następna 2.1.26 zbiera się na `claude/latka-2126`: wyjście drużyn z tunelu, murawa nocą, powtórki goli, opaska w barwach klubu, tunel futsalu; wydanie planowane 25.12 ok. 21:00 PL. Astra zakończyła pracę (`astra-praca` b25d9af3), wszystko scalone trójstronnie w 2.1.25. Wspólna lista: 258 otwartych punktów.
