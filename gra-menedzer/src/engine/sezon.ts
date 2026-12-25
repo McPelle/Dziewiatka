@@ -149,7 +149,7 @@ import { mnoznikRozwojuTalentu, profilujTalent, rocznyPrzegladTalentow } from ".
 import { rocznyRozwojCiala } from "./budowaGra";
 import { awanseSpadkiJun, dokonczLigiJun, inicjujRozgrywkiJun, juniorKolejka, tabelaJun } from "./ligaJuniorow";
 import { maKontraktAkademii, sezonAkademii } from "./akademia";
-import { dataMeczuKolejki, dateKolejki, dzienMeczuTygodnia, kalendarzSzczebla, okresyDlaPoziomu, oknoTransferowe, rokJesieni, type InfoOkna, polowaLigi } from "./kalendarz";
+import { dataMeczuKolejki, dateKolejki, dzienMeczuTygodnia, kalendarzSzczebla, okresyDlaPoziomu, oknoTransferowe, rokJesieni, type InfoOkna, polowaLigi, poniedzialekTygodnia } from "./kalendarz";
 import { odlegloscDrogowa } from "../data/miasta";
 import { odswiezRynekTestow, rozwojTestow, sprzatnijRynekTestow } from "./testy";
 import { nagrodyIndywidualneSezonu, nagrodyMiesieczne, plebiscytPilkiNoznej, sezonNagrody, trofeaKoncaSezonu, trofeumPucharu } from "./nagrody";
@@ -511,6 +511,8 @@ export function* rozpocznijKariereEtapami(s: StanGry, klubId: string): Generator
   const zmianaKlubu = s.mojKlub !== klubId;
   // data „dziś” u poprzedniego klubu — nowy klub przejmujesz tego samego dnia (kalendarz nie cofa się i nie przeskakuje)
   const nrDniaPrzed = zmianaKlubu && !poczatek && !s.okres && !s.koniecSezonu && s.mojKlub && s.kluby[s.mojKlub] ? nrDnia(dataGry(s)) : null;
+  // G136 (sekcja 351): „dziś” przed zmianą klubu także po ostatniej kolejce (przed przełomem) — liga nowego klubu mogła skończyć sezon wcześniej
+  const dataPrzed = zmianaKlubu && !poczatek && !s.okres && s.mojKlub && s.kluby[s.mojKlub] ? dataGry(s) : null;
   // Odchodząc z klubu zostawiasz jego akademię: juniorzy poprzedniego klubu nie są już prowadzeni przez grę (nie „zamarzają").
   if (zmianaKlubu && s.mojKlub && s.kluby[s.mojKlub]) { const stary = s.kluby[s.mojKlub]; for (const id of stary.juniorzy ?? []) delete s.zawodnicy[id]; stary.juniorzy = []; for (const id of stary.testowani ?? []) { const z = s.zawodnicy[id]; if (z) { z.test = undefined; if (!z.klubId && !s.wolni.includes(id)) s.wolni.push(id); } } stary.testowani = []; if (s.budowy?.length) { wiadomosc(s, `🏗 Budowy na stadionie ${dopKlubu(stary.nazwa)} prowadzi dalej tamtejszy zarząd — nie przechodzą z Tobą do nowego klubu.`); s.budowy = []; } }
   // SIL-014: przejęcie innego klubu w trakcie / po sezonie — europejskie puchary, droga w Pucharze Polski, kwalifikacja do STS PP,
@@ -587,6 +589,8 @@ export function* rozpocznijKariereEtapami(s: StanGry, klubId: string): Generator
     if (razem !== dniRazem(o)) { if (razem - o.dniUrlopu < 1) o.dniUrlopu = Math.max(0, razem - 1); o.dniPrzygotowan = razem - o.dniUrlopu; }
   }
   if (nrDniaPrzed != null) hakKalendarzaZmianyKlubu?.(s, nrDniaPrzed); // wyrównanie kalendarza do terminarza ligi nowego klubu (dzien.ts)
+  if (dataPrzed && s.koniecSezonu && !s.okres && nrDnia(dataGry(s)) < nrDnia(dataPrzed)) // po sezonie w lidze nowego klubu: zostaje dzień przejęcia (przełom i lato liczą się od niego)
+    s.dataKoncaSezonu = `${dataPrzed.getFullYear()}-${String(dataPrzed.getMonth() + 1).padStart(2, "0")}-${String(dataPrzed.getDate()).padStart(2, "0")}`;
   try { zapewnijLudziSwiata(s); } catch (e) { console.warn("ludzie świata — start", e); } // łatka 1.6.7: ludzie ligi klubu (oba tryby)
   // sesja 7 (audyt 10 sezonów): osoby urodzone przy starcie kariery (kluby Pucharu Polski, akademia, kadry rywali) — unikalne
   // od razu, zanim gracz je zobaczy; wcześniej dopiero przejście pierwszego dnia zmieniało imiona już pokazanych osób (71–189
@@ -2680,7 +2684,10 @@ export function nowySezon(s: StanGry) {
   try { rozliczSezonSedziow(s); } catch { /* generator sędziów nie może zatrzymać zmiany sezonu */ } // kolegium: awanse/spadki sędziów
   try { zapewnijPrzynaleznosc(s); } catch { /* przynależność nie może zatrzymać zmiany sezonu */ } // kluby dodane w trakcie sezonu (klub gracza, rezerwy)
   const mZap = (() => { try { return migawkaZapisow(s); } catch { return {}; } })(); // 2.1.9: zapisy umów — stan przed awansami i spadkami
+  const styk = (() => { try { return migawkaStykuAI(s); } catch { return undefined; } })(); // G136 (sekcja 352): koniec lig klubów AI — przed awansami i spadkami
   try { nowySezonWlasciwy(s, ostatniDzien); } finally { wprowadzoneTeraz = new Set(); /* lista jednego przełomu — nie przechodzi do następnego ani do innej gry */ for (const id of Object.keys(s.kluby)) { unikalneNazwiska(s, id); uzupelnijNumery(s, s.kluby[id]); } przytnijDoJednejRundy(s); }
+  if (styk) { const zmiany: Record<string, number> = {}; for (const [id, p] of Object.entries(styk.poziomy)) { const k = s.kluby[id]; if (k && k.poziom !== p) zmiany[id] = p; }
+    s.stykSezonuAI = { sezon: s.sezon, dni: styk.dni, zmiany }; } // G136: ramy lata klubów AI (generatorOkresuPrzygotowawczego/terminy.najwczesniejKlubu)
   try { zmianySwiataNaDzis(s); } catch { /* sesja 7: zmiany prawdziwego świata od nowego sezonu (nazwy lig i klubów, przepisy) */ }
   try { rozliczZapisySezonu(s, mZap, (zid) => s.karieraZawodnika?.zawodnikId === zid); } catch (e) { console.warn("Zapisy umów po sezonie", e); } // premie za awans/utrzymanie/występy/lojalność, obniżka i klauzula po spadku
   try { realniOdchodzaPoSpadku(s, (z, kl) => zapiszTransfer(s, z, kl, undefined, "rozwiazanie")); } catch { /* łowca N24: prawdziwi zawodowcy nie zostają w IV lidze i niżej po spadku klubu */ }
@@ -2768,6 +2775,16 @@ function wyzszyZespolWLidze(s: StanGry, k: Klub, ids: string[]): boolean {
   return ids.some((x) => x !== k.id && s.kluby[x]?.rezerwaDla === k.rezerwaDla && numerZespolu(s.kluby[x]) < n);
 }
 
+/** G136 (sekcja 352): ostatni dzień sezonu każdego szczebla (jak dataGry po ostatniej kolejce: poniedziałek po tygodniu ostatniej
+ *  kolejki) i szczebel każdego klubu przed awansami i spadkami — lato klubu AI rusza najwcześniej dzień po końcu JEGO ligi. */
+function migawkaStykuAI(s: StanGry): { dni: Record<number, string>; poziomy: Record<string, number> } {
+  const dni: Record<number, string> = {};
+  for (const lg of s.ligi) { const n = lg.terminarz.length; if (n < 1) continue;
+    const d = poniedzialekTygodnia(dateKolejki(s.sezon, n, n - 1, kalendarzSzczebla(lg.nazwa, lg.poziom))); d.setDate(d.getDate() + 7);
+    dni[lg.poziom] = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
+  const poziomy: Record<string, number> = {}; for (const k of Object.values(s.kluby)) if (s.ligi[k.poziom - 1]?.kluby.includes(k.id)) poziomy[k.id] = k.poziom;
+  return { dni, poziomy };
+}
 function nowySezonWlasciwy(s: StanGry, ostatniDzien?: Date) {
   wprowadzoneTeraz = new Set();
   wyczyscAwanseSpozaStrefy(s.sezon); // generatorAwansowSpadkow: rejestr awansów spoza strefy (rezerwy, uzupełnienie) — dla testów gry
@@ -3554,7 +3571,10 @@ function nowySezonWlasciwy(s: StanGry, ostatniDzien?: Date) {
   przelomSezonuFinansow(s); // księga finansów (+ monitoring kosztów kadry UEFA): domknięcie sezonu (sumy kategorii → historia)
   s.sezon++;
   dotacjaGminy(s); // klub amatorski: dotacja z gminy na nowy sezon
-  if (!s.zwolniony) rozpocznijOkres(s, "lato", ostatniDzien); // okres letni: urlop + przygotowania (sparingi, obóz, testy)
+  // okres letni: urlop + przygotowania (sparingi, obóz, testy). G136 (sekcja 351): także gdy trener jest bez pracy, a lato mija w
+  // tydzienSwiata (karuzelaTrenerska/bezPracy — klub prowadzi AI) — wcześniej bez okresu kalendarz skakał w jednym „tygodniu”
+  // z końca maja do 1. kolejki (8 tygodni lata), a oferta w lipcu trafiała w sezon bez przygotowań. Jak po zwolnieniu po sezonie.
+  if (s.kluby[s.mojKlub]) rozpocznijOkres(s, "lato", ostatniDzien);
   // Jubileusz klubu: okrągła rocznica założenia (25/50/75/100…) — mecz gali, oprawa kibiców, zastrzyk entuzjazmu.
   { const mk = s.kluby[s.mojKlub];
     if (mk?.zalozony) {
@@ -3587,6 +3607,7 @@ function nowySezonWlasciwy(s: StanGry, ostatniDzien?: Date) {
   s.kolejka = 0;
   s.tydzienPrzerwy = 0; // przerwa reprezentacyjna (dzien.ts) nie przechodzi na nowy sezon
   s.koniecSezonu = false;
+  if (s.dataKoncaSezonu) delete s.dataKoncaSezonu; // G136: dzień przejęcia po sezonie — już w ostatnimDniu (nowySezon)
   s.oferty = [];
   s.xiHistoria = [];
   s.xiKolejki = undefined;

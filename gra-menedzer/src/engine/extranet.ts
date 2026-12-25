@@ -70,6 +70,7 @@ export function dataGry(s: StanGry): Date {
   const d = dateKolejki(s.sezon, n, kol, kalendarzSzczebla(lg?.nazwa ?? "", lg?.poziom ?? 1));
   // poniedziałek prawdziwego tygodnia kolejki (jak planTygodnia); mecz gracza w sobotę lub niedzielę (dzienMeczuTygodnia — także przełożenia z powodu pucharów UEFA)
   const pon = poniedzialekTygodnia(d); pon.setDate(pon.getDate() + Math.min(6, s.dzien ?? 0) + (s.koniecSezonu ? 7 : 0) - 7 * Math.max(0, s.tydzienPrzerwy ?? 0)); // tydzień przerwy reprezentacyjnej (dzien.ts)
+  if (s.koniecSezonu && s.dataKoncaSezonu) { const [r, m, dd] = s.dataKoncaSezonu.split("-").map(Number); const a = new Date(r, m - 1, dd); if (nrDnia(a) > nrDnia(pon)) return a; } // G136: zmiana klubu przed przełomem — „dziś” nie cofa się do końca krótszej ligi
   return pon;
 }
 export const nrDnia = (d: Date) => Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
