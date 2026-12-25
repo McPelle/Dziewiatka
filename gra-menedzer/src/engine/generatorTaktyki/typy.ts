@@ -44,7 +44,8 @@ export interface AnalizaRywala {
   uSiebie: boolean;
   derby: string | null;
   puchar: boolean;
-  silaWzgl: number;                      // (nasza siła − jego) w pkt OVR
+  silaWzgl: number;                      // (nasza siła − jego) w pkt OVR; 0, gdy bezKadry
+  bezKadry?: boolean;                    // jedna ze stron bez kadry w świecie gry — porównania sił i powietrza nie ma z czego liczyć
   gwiazda?: string;                      // najgroźniejszy zawodnik
   slabaStrona?: "lewa" | "prawa";        // JEGO słabsza flanka (my atakujemy tą stroną — po naszej prawej, gdy jego lewa)
   slabyWPowietrzu: boolean;

@@ -195,7 +195,7 @@ export function AsystentTaktyki({ s, odswiez }: { s: StanGry; odswiez: () => voi
           {r ? <>
             <Wiersz et="Ustawienie rywala" w={r.formacja} />
             <Wiersz et="Styl" w={r.styl} />
-            <Wiersz et="Siła względem nas" w={r.silaWzgl > 1 ? `słabszy (${r.silaWzgl.toFixed(1).replace(".", ",")} pkt)` : r.silaWzgl < -1 ? `mocniejszy (${(-r.silaWzgl).toFixed(1).replace(".", ",")} pkt)` : "wyrównany"} kolor={r.silaWzgl > 1 ? K.zielony : r.silaWzgl < -1 ? K.czerwony : undefined} />
+            <Wiersz et="Siła względem nas" w={r.bezKadry ? "brak danych o kadrze" : r.silaWzgl > 1 ? `słabszy (${r.silaWzgl.toFixed(1).replace(".", ",")} pkt)` : r.silaWzgl < -1 ? `mocniejszy (${(-r.silaWzgl).toFixed(1).replace(".", ",")} pkt)` : "wyrównany"} kolor={r.silaWzgl > 1 ? K.zielony : r.silaWzgl < -1 ? K.czerwony : undefined} />
             {r.gwiazda && <Wiersz et="Najgroźniejszy" w={imieINazwisko(s.zawodnicy[r.gwiazda])} />}
             {r.slabaStrona && <Wiersz et="Słabsza flanka" w={r.slabaStrona === "lewa" ? "lewa (nasza prawa)" : "prawa (nasza lewa)"} />}
             {r.derby && <Wiersz et="Uwaga" w={/ryzyka/i.test(r.derby) ? "mecz podwyższonego ryzyka" : "derby"} kolor={K.akcent} />}

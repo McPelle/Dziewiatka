@@ -37,6 +37,9 @@ export function analizujRywala(s: StanGry, r: { klubId: string; uSiebie: boolean
   const k = s.kluby[r.klubId];
   const { formacja, xi, sloty } = przewidywanaXI(s, r.klubId);
   const ovr = sr(xi.map((z) => z.umiej));
+  // 6.1g: rywal (albo my) bez kadry w świecie gry (np. klub niższej ligi, którego kadra powstaje dopiero na mecz pucharowy) —
+  // średnia z pustej listy to 0, więc różnica sił wychodziła jak cała nasza średnia („słabszy o 76 pkt”); bez danych: siły wyrównane
+  const bezKadry = !xi.length || !nasi.length;
   const naszOvr = sr(nasi.map((z) => z.umiej));
   const naSlocie = (p: string[]) => sloty.filter((x) => x.id && p.includes(x.slot)).map((x) => s.zawodnicy[x.id!]).filter(Boolean);
   const lewa = naSlocie(["LO", "LWA", "LP", "LS"]), prawa = naSlocie(["PO", "PWA", "PP", "PS"]);
@@ -53,10 +56,11 @@ export function analizujRywala(s: StanGry, r: { klubId: string; uSiebie: boolean
   const derby = s.kluby[s.mojKlub] && k ? jestDerby(s, r.uSiebie ? s.mojKlub : r.klubId, r.uSiebie ? r.klubId : s.mojKlub) : null;
   return {
     klubId: r.klubId, nazwa: k?.nazwa ?? "rywal", formacja, uSiebie: r.uSiebie, derby, puchar: r.puchar,
-    silaWzgl: Math.round((naszOvr - ovr) * 10) / 10,
+    silaWzgl: bezKadry ? 0 : Math.round((naszOvr - ovr) * 10) / 10,
+    ...(bezKadry ? { bezKadry: true } : {}),
     gwiazda: gw?.id,
     slabaStrona,
-    slabyWPowietrzu: top3(xi) < top3(nasi) - 4,
+    slabyWPowietrzu: !bezKadry && top3(xi) < top3(nasi) - 4,
     wolniObroncy: obr.length > 0 && naszNap.length > 0 && szybkosc(obr) < szybkosc(naszNap) - 5,
     slabyBramkarz: !!br && br.umiej < ovr - 4,
     wysokiPressing: pf.nap >= 3 || (pf.nap + pf.skrzydla >= 4 && pf.stoperzy <= 2),
