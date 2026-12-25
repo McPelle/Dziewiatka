@@ -159,7 +159,9 @@ export function dodajSponsorowStadionu(grupa: THREE.Group, s: StanGry | null, kl
     if (n.rodzaj === "mata") { // maty perspektywiczne obok bramek, za linią bramkową, ≥ 1 m od siatki (bok siatki: z = ±3,66)
       const tex = teksturaLogo([n.sponsor], 512, 128, null);
       for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-        const m = plaszczyzna(tex, 6, 1.6); m.rotation.x = -Math.PI / 2; m.rotation.z = sx > 0 ? Math.PI / 2 : -Math.PI / 2;
+        // napis czyta się z kamery głównej (+z, MeczGrany3D: Rezyser(1)) — góra liter od boiska (za linią końcową), czytanie ku
+        // dalszemu narożnikowi po lewej (−z) i ku bliższemu po prawej (+z); z kamery za bramką (od boiska) tak samo. Było odwrotnie (do góry nogami).
+        const m = plaszczyzna(tex, 6, 1.6); m.rotation.x = -Math.PI / 2; m.rotation.z = sx > 0 ? -Math.PI / 2 : Math.PI / 2;
         m.position.set(sx * (DL / 2 + 1.6), 0.02, sz * 8.2); m.renderOrder = 2; const mm = m.material as THREE.MeshStandardMaterial; mm.polygonOffset = true; mm.polygonOffsetFactor = -2; g.add(m);
       }
     }

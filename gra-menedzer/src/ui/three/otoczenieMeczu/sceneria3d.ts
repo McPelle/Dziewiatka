@@ -5,6 +5,7 @@
 //  • płonąca raca na murawie (rzucona z sektora) — blask i dym, gaszona przez stewarda; czas życia sterowany z Mecz3D.
 import * as THREE from "three";
 import type { PlanOtoczenia } from "./plan";
+import { gestZgiety, type Postac } from "../zawodnik3d";
 
 /** Ręczna tabliczka zmian (dwie strony: czerwony numer schodzącego, zielony wchodzącego). */
 export function tablicaReczna(): { obj: THREE.Mesh; pokaz: (schodzi: string, wchodzi: string) => void } {
@@ -88,11 +89,45 @@ export function racaNaMurawie(): { obj: THREE.Group; start: (x: number, z: numbe
   };
 }
 
-/** Sprzęt fotografa: lustrzanka z długim obiektywem (fotoreporter) albo telefon (działacz robi zdjęcia na profil klubu). */
+/** Sprzęt fotografa: lustrzanka z długim obiektywem (fotoreporter) albo telefon (działacz robi zdjęcia na profil klubu).
+ *  Teleobiektyw jak prawdziwy 400 mm f/2.8: jasnoszary (biało-szary) tubus, czarne pierścienie (ostrość, zoom, mocowanie statywu),
+ *  czarna osłona przeciwsłoneczna z przodu, czarny korpus z gripem i wizjerem. Oś obiektywu wzdłuż +z (od fotografa). */
 export function aparatFoto(amator: boolean): THREE.Object3D {
   if (amator) { const tel = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.15, 0.012), new THREE.MeshLambertMaterial({ color: 0x15171b })); tel.rotation.x = -0.4; return tel; }
-  const aparat = new THREE.Group(); const korp = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.1, 0.08), new THREE.MeshLambertMaterial({ color: 0x151515 })); aparat.add(korp);
-  const obiektyw = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.045, 0.34, 10), new THREE.MeshLambertMaterial({ color: 0xd9d6cf })); // jasny teleobiektyw 400 mm
-  obiektyw.rotation.x = Math.PI / 2; obiektyw.position.z = 0.2; aparat.add(obiektyw);
+  const czarny = new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.55 }), szary = new THREE.MeshStandardMaterial({ color: 0xd4d6d6, roughness: 0.45 });
+  const aparat = new THREE.Group(); aparat.name = "aparatFoto";
+  const korp = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.11, 0.08), czarny); aparat.add(korp);
+  const grip = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.11, 0.07), czarny); grip.position.set(-0.07, -0.005, 0.01); aparat.add(grip);
+  const pryzmat = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.035, 0.06), czarny); pryzmat.position.set(0, 0.07, -0.005); aparat.add(pryzmat);
+  const tuba = (r0: number, r1: number, l: number, z: number, m: THREE.Material) => { const t = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, l, 16), m); t.rotation.x = Math.PI / 2; t.position.z = z; aparat.add(t); return t; };
+  tuba(0.032, 0.034, 0.04, 0.06, czarny); // bagnet i pierścień mocowania
+  tuba(0.034, 0.042, 0.16, 0.16, szary); // tył tubusu
+  tuba(0.043, 0.043, 0.03, 0.255, czarny); // pierścień ostrości
+  tuba(0.045, 0.06, 0.16, 0.35, szary); // przód tubusu (szerszy — duża soczewka)
+  tuba(0.061, 0.061, 0.012, 0.432, czarny); // pierścień przedni
+  const oslona = tuba(0.062, 0.066, 0.12, 0.5, czarny); (oslona.geometry as THREE.CylinderGeometry).dispose(); oslona.geometry = new THREE.CylinderGeometry(0.066, 0.062, 0.12, 16, 1, true); czarny.side = THREE.DoubleSide; // osłona przeciwsłoneczna
+  const stopka = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.05, 0.08), czarny); stopka.position.set(0, -0.06, 0.2); aparat.add(stopka); // stopka statywowa obiektywu
   return aparat;
+}
+
+/** Stanowisko fotoreportera za linią końcową (jak w Ekstraklasie): siedzi na niskim składanym stołku, aparat z teleobiektywem
+ *  na monopodzie przed sobą (obiektyw na wysokości oka, ku boisku). Dodaje do postaci (układ postaci: przód +z). */
+export function stanowiskoFotoreportera(postac: THREE.Object3D, wysOka = 1.12): THREE.Group {
+  const g = new THREE.Group(); g.name = "stanowiskoFotoreportera";
+  const czarny = new THREE.MeshStandardMaterial({ color: 0x1a1b1d, roughness: 0.6 }), stal = new THREE.MeshStandardMaterial({ color: 0x5c6166, roughness: 0.4, metalness: 0.5 });
+  // stołek: siedzisko z tkaniny na trzech nogach (składany „trójnóg” fotoreporterów)
+  const H = 0.44, siedz = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.15, 0.03, 14), czarny); siedz.position.set(0, H, -0.08); g.add(siedz);
+  for (let k = 0; k < 3; k++) { const a = (k / 3) * Math.PI * 2, n = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, H / Math.cos(0.18), 6), stal);
+    n.position.set(Math.sin(a) * 0.08, H / 2, -0.08 + Math.cos(a) * 0.08); n.rotation.set(Math.cos(a) * 0.18, 0, -Math.sin(a) * 0.18); g.add(n); }
+  // aparat na monopodzie: obiektyw ku boisku, korpus przed twarzą
+  const ap = aparatFoto(false); ap.position.set(0.02, wysOka, 0.34); g.add(ap);
+  const mono = wysOka - 0.06 - 0.03, rura = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.011, mono, 8), czarny); rura.position.set(0.02, mono / 2, 0.54); g.add(rura);
+  g.traverse((o) => { o.castShadow = false; });
+  postac.add(g); return g;
+}
+
+/** Ręce siedzącego fotoreportera przy aparacie na monopodzie: prawa na gripie, lewa pod obiektywem. Gesty sceny trwają jedną
+ *  klatkę (zawodnik3d: gest) — wołać CO KLATKĘ dla widocznej postaci. */
+export function rekiFotoreportera(p: Postac): void {
+  gestZgiety(p, 0, [-0.1, -0.7, 0.7], [0.35, 0.85, 0.3]); gestZgiety(p, 1, [-0.1, -0.65, 0.75], [-0.35, 0.6, 0.7]);
 }

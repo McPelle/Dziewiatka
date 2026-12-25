@@ -311,6 +311,56 @@ if (process.argv.includes("--noc-trybuny")) {
   }
   await c.close(); await b.close(); srv.close(); if (bledy.length) console.log("BŁĘDY strony:", [...new Set(bledy)].slice(0, 10)); process.exit(0);
 }
+// --noc-cien (26.12): rozdzielenie — cień stadionu w mapach jupiterów wł./wył. NA TYCH SAMYCH trybunach (tylko pomiar) i mnożniki misy/tłumu
+// WAR="cien,misa,krzesla,tlum;…" (cien 1 = trybuny/dach/bandy rzucają cień jak przed cabb7d4af); kadry: W1 (TV) i niski kadr nocny
+if (process.argv.includes("--noc-cien")) {
+  const { p, c } = await strona(`tempo=1&profil=${process.env.PROFIL_URZ || "iphone17promax"}&noc=1`, UA17, { width: 800, height: 367 });
+  await p.waitForTimeout(8000); await p.evaluate(() => { window.__klatka = 0; Object.assign(window.__rdzen.narz.zblizenie ?? {}, { ekspozycja: 1, ekspozycjaNoc: 1, prog: 0, sila: 1 }); });
+  await p.waitForTimeout(Number(process.env.USTAL_MS || 90000)); // uniform „gora” korekty dochodzi do celu ~0,02 na klatkę przy zatrzymanym czasie — bez dryfu między wariantami
+  for (const w of (process.env.WAR || "0,0.28,0.28,0.25;1,0.28,0.28,0.25").split(";")) {
+    const [cien, mi, kr, tl, ko] = w.split(",").map(Number); const suf = w.replace(/,/g, "_");
+    const n = await p.evaluate(([cien, mi, kr, tl, ko]) => { const r = window.__rdzen; let sc = r.siatki[0]?.mesh; while (sc?.parent) sc = sc.parent; let n = 0;
+      sc.traverse((x) => { if (x.isMesh && /^(trybun|dach|bandy|tablica|lawk|tunel|reklam)/.test(x.name)) { x.castShadow = !!cien; n++; } });
+      if (r.narz.misa) { r.narz.misa.uJasMisy.value = mi; r.narz.misa.uJasKrzesel.value = kr; } r.narz.tlum.uJasTlum.value = tl; if (r.narz.tlum.uKonTlum) r.narz.tlum.uKonTlum.value = Number.isFinite(ko) ? ko : 1; r.narz.kamera = null; return n; }, [cien, mi, kr, tl, ko]);
+    await p.waitForTimeout(1500); await zapisz(p, `noccien_W1_${suf}`);
+    await p.evaluate(() => { window.__rdzen.narz.kamera = { poz: [22, 3.2, 30], cel: [44, 7, -30], fov: 50 }; }); await p.waitForTimeout(1500); await zapisz(p, `noccien_nisko_${suf}`);
+    console.log("  wariant", w, "siatek z cieniem:", n);
+  }
+  await c.close(); await b.close(); srv.close(); if (bledy.length) console.log("BŁĘDY strony:", [...new Set(bledy)].slice(0, 10)); process.exit(0);
+}
+// --daleko-trybuny (2.1.25, S7): trybuna naprzeciw z daleka (za kamerą TV) dzień i noc — z kibicami i bez (maska), warianty
+// DOM="1;0.25" (narz.tlum.uDomTlum: 1 = ton sektora jak przed 2.1.25, 0,25 = kurtki z domieszką klubu)
+if (process.argv.includes("--daleko-trybuny")) {
+  for (const noc of [0, 1]) {
+    const { p, c } = await strona(`tempo=1&profil=iphone17promax&noc=${noc}`, UA17, { width: 800, height: 367 });
+    await p.waitForTimeout(8000); await p.evaluate(() => { window.__klatka = 0; }); await p.waitForTimeout(400); const pre = noc ? "noc" : "dzien";
+    await p.evaluate(() => Object.assign(window.__rdzen.narz.zblizenie, { ekspozycja: 1, ekspozycjaNoc: 1, prog: 0, sila: 1 })); // kamera narzędzi daleko — ekspozycja szerokiego planu
+    const kibice = (wid) => p.evaluate((wid) => { const r = window.__rdzen; let sc = r.siatki[0]?.mesh; while (sc?.parent) sc = sc.parent;
+      sc.traverse((x) => { const m = x.material; for (const mm of Array.isArray(m) ? m : m ? [m] : []) if (/^kibic-atlas/.test(mm.customProgramCacheKey?.() ?? "")) mm.visible = wid; }); }, wid);
+    for (const d of (process.env.DOM || "1;0.25").split(";")) {
+      await p.evaluate((d) => { const n = window.__rdzen.narz; n.tlum.uDomTlum.value = +d; n.kamera = null; }, d);
+      await p.waitForTimeout(1200); await zapisz(p, `${pre}_W1_dom${d}`);
+      await p.evaluate(() => { window.__rdzen.narz.kamera = { poz: [0, 24, 80], cel: [0, 10, -52], fov: 28 }; }); await p.waitForTimeout(1500); await zapisz(p, `${pre}_daleko_dom${d}`);
+      await kibice(false); await p.waitForTimeout(1200); await zapisz(p, `${pre}_daleko_bez_dom${d}`); await kibice(true);
+    }
+    await c.close();
+  }
+  await b.close(); srv.close(); if (bledy.length) console.log("BŁĘDY strony:", [...new Set(bledy)].slice(0, 10)); process.exit(0);
+}
+// --noc-profile: W1 nocą na profilach urządzeń (PROFILE="iphone17promax,android"), REND=auto|webgl, STUDIO_JAK=N (dz_studio jakosc)
+if (process.argv.includes("--noc-profile")) {
+  for (const prof of (process.env.PROFILE || "iphone17promax,android").split(",")) {
+    const c = await b.newContext({ viewport: { width: 800, height: 367 }, deviceScaleFactor: 2, userAgent: prof.startsWith("iphone") ? UA17 : "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36", hasTouch: true });
+    const p = await c.newPage(); p.on("pageerror", (e) => bledy.push(String(e).slice(0, 200)));
+    await p.addInitScript(([rend, jak]) => { localStorage.setItem("dz_renderer", rend); if (jak) localStorage.setItem("dz_studio", JSON.stringify({ tv: true, jakosc: +jak })); }, [process.env.REND || "webgl", process.env.STUDIO_JAK || ""]);
+    await p.goto(URL0 + `#tempo=1&profil=${prof}&noc=${process.env.DZIEN ? 0 : 1}${process.env.HASH ?? ""}`);
+    await p.waitForFunction(() => !!window.__rdzen, null, { timeout: 240000 }); await p.waitForTimeout(8000); await p.evaluate(() => { window.__klatka = 0; }); await p.waitForTimeout(400);
+    await zapisz(p, `${process.env.DZIEN ? "dzien" : "noc"}_W1_${prof}${process.env.REND ? "_" + process.env.REND : ""}`);
+    console.log("  ", prof, JSON.stringify(await p.evaluate(() => { const r = window.__rdzen, m = r.narz.pomiar ?? {}; return { szczebel: m.szczebel, tryb: r.narz.tryb, kompozytor: r.narz.kompozytor, bufor: document.querySelector("canvas")?.width + "×" + document.querySelector("canvas")?.height, eksp: r.narz.obraz?.({})?.ekspozycja }; })));
+    await c.close();
+  }
+  await b.close(); srv.close(); if (bledy.length) console.log("BŁĘDY strony:", [...new Set(bledy)].slice(0, 10)); process.exit(0);
+}
 // --noc-blisko: noc — W1 i zbliżenie zawodnika (poświata bloomu na strojach i liniach; porównanie przed ↔ po i z N4)
 if (process.argv.includes("--noc-blisko")) {
   const DZ = process.env.DZIEN === "1", pre = DZ ? "dzien" : "noc"; // DZIEN=1 — to samo w dzień (kontrola, że zmiana nocy nie rusza dnia)
@@ -510,11 +560,13 @@ if (process.argv.includes("--siatka")) {
 // zrzuty do scratchpadu, metryki: python3 -I scripts/mecz3d/kontrast_murawy.py (jasność, nasycenie, pasy)
 if (process.argv.includes("--kalibracja")) {
   const NOC = process.argv.includes("--noc"), wyj = process.env.KAL_WYJ || H;
-  const { p, c } = await strona("tempo=1&profil=iphone17promax" + (NOC ? "&noc=1" : "") + (process.env.KAL_HASH || ""), UA17, { width: 800, height: 367 });
+  const { p, c } = await strona("tempo=1&profil=" + (process.env.KAL_PROFIL || "iphone17promax") + (NOC ? "&noc=1" : "") + (process.env.KAL_HASH || ""), UA17, { width: 800, height: 367 });
   await p.waitForTimeout(8000); await p.evaluate(() => { window.__klatka = 0.0; });
   for (const u of (process.env.KAL || "1.6,0.85").split(";")) {
-    const [e, n, j, wn, tr, tg, tb, bj] = u.split(",").map(Number); // tr,tg,tb — mnożnik barw korekty; bj — barwa jupiterów (0xRRGGBB)
-    const w = await p.evaluate((k) => window.__rdzen.narz.obraz(k), { ekspozycja: e, nasycenie: n, ...(Number.isFinite(j) ? { jupitery: j } : {}), ...(Number.isFinite(wn) ? { winieta: wn } : {}), ...(Number.isFinite(tb) ? { ton: [tr, tg, tb] } : {}), ...(Number.isFinite(bj) ? { barwaJupiterow: bj } : {}) });
+    const [e, n, j, wn, tr, tg, tb, bj, ms, ml, ot] = u.split(",").map(Number); // ot — mnożnik światła nieba (hemi) // tr,tg,tb — mnożnik barw korekty; bj — barwa jupiterów (0xRRGGBB); ms, ml — nasycenie i jasność albeda murawy (względem pierwotnego)
+    if (Number.isFinite(ms)) await p.evaluate(([ms, ml]) => { const r = window.__rdzen; let sc = r.siatki[0]?.mesh; while (sc?.parent) sc = sc.parent;
+      sc.traverse((x) => { const U = x.material?.userData?.murawa; if (!U?.uKol) return; const k = U.uKol.value; k.__baza ??= k.clone(); const hsl = {}; k.__baza.getHSL(hsl); k.setHSL(hsl.h, Math.min(1, hsl.s * ms), hsl.l * (Number.isFinite(ml) ? ml : 1)); }); }, [ms, ml]);
+    const w = await p.evaluate((k) => window.__rdzen.narz.obraz(k), { ekspozycja: e, nasycenie: n, ...(Number.isFinite(j) ? { jupitery: j } : {}), ...(Number.isFinite(wn) ? { winieta: wn } : {}), ...(Number.isFinite(tb) ? { ton: [tr, tg, tb] } : {}), ...(Number.isFinite(bj) ? { barwaJupiterow: bj } : {}), ...(Number.isFinite(ot) ? { otoczenie: ot } : {}) });
     await p.waitForTimeout(1500); const f = path.join(wyj, `kal_${NOC ? "noc" : "dzien"}_${u.replace(/,/g, "_")}.jpg`); await p.screenshot({ path: f, type: "jpeg", quality: 85 });
     console.log("KAL", u, JSON.stringify(w), f);
   }

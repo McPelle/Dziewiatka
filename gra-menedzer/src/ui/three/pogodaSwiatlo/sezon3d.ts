@@ -11,7 +11,7 @@
 import * as THREE from "three";
 import { DL, SZ } from "../trybuny3d";
 import { losDnia, type PlanPogodySwiatla } from "./plan";
-import { U_UBIOR, zimaZTemperatury } from "../zasoby/ubiorKibicow";
+import { U_UBIOR, zimaUbioru } from "../zasoby/ubiorKibicow";
 
 export interface Sezon3D { grupa: THREE.Group; aktualizuj: (czas: number, kam: THREE.Camera) => void; ustawGestosc: (x: number) => void; wlacz: (b: boolean) => void }
 
@@ -52,7 +52,7 @@ function doklejSzron(m: THREE.Material): void {
 /** Ubiór tłumu wg dnia meczu: kurtki/koszulki z temperatury planu, czapki z mechanizmu pogody (sezonSceny.czapki).
  *  Shadery kibiców (sylwetki z atlasu i kibice 3D) czytają U_UBIOR — bez doklejek i rekompilacji (zasoby/ubiorKibicow.ts). */
 function ustawUbior(p: PlanPogodySwiatla, wl = true): void {
-  U_UBIOR.uZima.value = zimaZTemperatury(p.temp);
+  U_UBIOR.uZima.value = zimaUbioru(p.temp, p.data);
   U_UBIOR.uCzapki.value = wl ? p.sezon?.czapki ?? 0 : 0;
 }
 

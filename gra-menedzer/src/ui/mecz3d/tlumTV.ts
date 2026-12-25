@@ -8,11 +8,13 @@
 import * as THREE from "three";
 import { KIBICE_WIER } from "../three/zasoby/kibice";
 
-export interface UstawieniaTlumuTV { /** 0…1 — siła zlewania dalekiego tłumu */ dal: number; /** mnożnik jasności tłumu (noc < 1) */ jasnosc: number; /** ton sektora (liniowy RGB) */ ton: THREE.Color }
+/** udział barwy klubu w tonie dalekiego tłumu (reszta — neutralne kurtki). MODEL (S7: szaliki ~20–30%). */
+export const DOMIESZKA_KLUBU = 0.25;
+export interface UstawieniaTlumuTV { /** udział barwy klubu (domyślnie DOMIESZKA_KLUBU) */ domieszka?: number; /** 0…1 — siła zlewania dalekiego tłumu */ dal: number; /** mnożnik jasności tłumu (noc < 1) */ jasnosc: number; /** mnożnik końcowy (po świetle i emisji; noc < 1) */ koniec?: number; /** ton sektora (liniowy RGB) */ ton: THREE.Color }
 
 /** Podpina krok „optyki TV” pod materiały kibiców z atlasu w grupie stadionu. Zwraca uniformy (zmiana w locie) i liczbę materiałów. */
-export function tlumTV(grupa: THREE.Object3D, u: UstawieniaTlumuTV): { uniformy: { uDalTlum: { value: number }; uJasTlum: { value: number }; uTonTlum: { value: THREE.Color } }; materialy: number } {
-  const uniformy = { uDalTlum: { value: u.dal }, uJasTlum: { value: u.jasnosc }, uTonTlum: { value: u.ton.clone() } };
+export function tlumTV(grupa: THREE.Object3D, u: UstawieniaTlumuTV): { uniformy: { uDalTlum: { value: number }; uJasTlum: { value: number }; uTonTlum: { value: THREE.Color }; uKonTlum: { value: number }; uDomTlum: { value: number } }; materialy: number } {
+  const uniformy = { uDalTlum: { value: u.dal }, uJasTlum: { value: u.jasnosc }, uTonTlum: { value: u.ton.clone() }, uKonTlum: { value: u.koniec ?? 1 }, uDomTlum: { value: u.domieszka ?? DOMIESZKA_KLUBU } };
   const widziane = new Set<THREE.Material>();
   grupa.traverse((x) => {
     const mm = (x as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;
@@ -25,12 +27,16 @@ export function tlumTV(grupa: THREE.Object3D, u: UstawieniaTlumuTV): { uniformy:
       m.onBeforeCompile = (sh, r) => {
         poprz(sh, r);
         Object.assign(sh.uniforms, uniformy);
-        sh.fragmentShader = "uniform float uDalTlum; uniform float uJasTlum; uniform vec3 uTonTlum;\n" + sh.fragmentShader.replace("#include <alphatest_fragment>", `
+        sh.fragmentShader = "uniform float uDalTlum; uniform float uJasTlum; uniform vec3 uTonTlum; uniform float uKonTlum; uniform float uDomTlum;\n" + sh.fragmentShader.replace("#include <dithering_fragment>", "gl_FragColor.rgb *= uKonTlum; // noc: także emisja (rozbłysk jupiterów na tłumie S7)\n#include <dithering_fragment>").replace("#include <alphatest_fragment>", `
 #ifdef USE_MAP
 { float pxT = fwidth(vMapUv.y) * ${KIBICE_WIER}.0;            // ułamek kafla na piksel (1 / wysokość osoby w px)
   float f = smoothstep(0.06, 0.3, pxT) * uDalTlum;             // od ~16 px w dół: zlewanie w ton sektora
   float l = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
-  vec3 zlany = mix(vec3(l), uTonTlum, 0.55);                    // jasność osoby zostaje (faktura), barwa — wspólna sektora
+  // 2.1.25 (S7): ton z daleka to ciemne kurtki (czarna, granat, grafit, beż — z ziarna osoby vInd, bez losowania w klatce), barwa
+  // klubu tylko domieszką (szaliki) — wcześniej cały sektor w barwie gospodarzy (Lech: niebieskoszary jak krzesełka → zajęte = puste)
+  float hK = fract(vInd * 13.73 + 0.17);
+  vec3 kurtkaT = hK < 0.3 ? vec3(0.015, 0.015, 0.017) : hK < 0.55 ? vec3(0.011, 0.016, 0.033) : hK < 0.8 ? vec3(0.042, 0.045, 0.05) : vec3(0.26, 0.19, 0.12);
+  vec3 zlany = mix(vec3(l), mix(kurtkaT, uTonTlum, uDomTlum), 0.55); // jasność osoby zostaje (faktura), barwa — kurtka z domieszką klubu
   diffuseColor.rgb = mix(diffuseColor.rgb, zlany, f * 0.8);
   diffuseColor.a = mix(diffuseColor.a, 1.0, smoothstep(0.15, 0.32, pxT) * uDalTlum); // domknięcie rzędów (bez kratki)
 }

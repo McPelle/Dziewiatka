@@ -31,8 +31,9 @@ const c = await b.newContext({ viewport: { width: 440, height: 956 }, deviceScal
 if (process.env.STARA) await p.addInitScript(() => { localStorage.setItem("dz_scena_meczu", "stara"); });
 if (process.env.NOC) await p.addInitScript(() => { localStorage.setItem("dz_zrzuty_warunki", JSON.stringify({ pogoda: "slonce", noc: true })); });
 const bl = []; p.on("pageerror", (e) => bl.push(String(e).slice(0, 300))); p.on("console", (m) => { if (m.type() === "error") bl.push(m.text().slice(0, 300)); });
-await p.addInitScript(() => { window.__dlugie = []; try { new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__dlugie.push([Math.round(performance.now()), Math.round(e.duration)]); }).observe({ type: "longtask", buffered: true }); } catch { /* */ } });
+await p.addInitScript(() => { window.__dlugie = []; try { new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__dlugie.push([Math.round(e.startTime), Math.round(e.duration)]); }).observe({ type: "longtask", buffered: true }); } catch { /* */ } });
 // DLAW=4: dławienie CPU jak telefon (bramka scen); ODPRAWA_MS: ile gracz siedzi na ekranie przedmeczowym przed GRAJ
+if (process.env.FAZY) await p.addInitScript(() => { window.__diagStartu = true; });
 const cdp = await c.newCDPSession(p); if (process.env.DLAW) await cdp.send("Emulation.setCPUThrottlingRate", { rate: +process.env.DLAW });
 await p.goto(URL0); await p.waitForTimeout(+(process.env.ODPRAWA_MS || 15000));
 console.log("przed GRAJ: scena zbudowana za kurtyną:", JSON.stringify(await p.evaluate(() => window.__startSceny ?? null)));
@@ -68,4 +69,10 @@ console.log("nowe programy w 1. klatce:", JSON.stringify(await p.evaluate(() => 
     for (const [, k2] of kand) { const a = pola(k), b = pola(k2); let d = 0; const r = []; for (let i = 0; i < Math.max(a.length, b.length); i++) if (a[i] !== b[i]) { d++; if (r.length < 6) r.push(`${i}:${b[i]}→${a[i]}`); } if (d < nd) { nd = d; naj = r; } }
     return `${n || "?"}${naj ? " ≈ różnice " + nd + " [" + naj.join(" ") + "]" : " (nowa nazwa)"}`; }) }; })));
 console.log("fazy sceny (programy, materiały):", JSON.stringify(await p.evaluate(() => window.__startSceny ?? null)));
+if (process.env.FAZY) { // FAZY=1: rozpiska startu — fazy sceny (bezwzględne ms), długie zadania i zasoby na tej samej osi czasu
+  const r = await p.evaluate((tG) => { const f = window.__startSceny ?? {}, t0 = f.t0abs ?? 0;
+    const zas = performance.getEntriesByType("resource").map((e) => ({ n: e.name.split("/").pop().split("?")[0].slice(0, 60), s: Math.round(e.startTime), k: Math.round(e.responseEnd), sz: Math.round((e.encodedBodySize || e.transferSize || 0) / 1024) }));
+    return { tGraj: Math.round(tG), t0, fazy: f, dlugie: window.__dlugie, zasoby: zas }; }, tGraj);
+  fs.writeFileSync((process.env.TMPDIR || "/tmp") + "/fazy_" + (process.env.DLAW || "0") + "_" + Date.now() + ".json", JSON.stringify(r));
+  console.log("FAZY zapisane, montaż sceny", r.t0, "GRAJ", r.tGraj); }
 await b.close(); srv.close(); process.exit(0);

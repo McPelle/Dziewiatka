@@ -94,7 +94,7 @@ const ROLA_DNA: Record<RolaOsobyTla, RolaOsoby> = {
 };
 
 /** Napis kamizelki fotoreportera wg rozgrywek (UEFA/kadra: PHOTO — akredytacja międzynarodowa). */
-const napisFoto = (g: GrupaRozgrywek) => (g === "uefa" || g === "kadra" ? "PHOTO" : "MEDIA");
+const napisFoto = (g: GrupaRozgrywek) => (g === "uefa" || g === "kadra" ? "PHOTO" : "FOTO"); // plastron fotoreportera: krajowe rozgrywki FOTO, UEFA/kadra PHOTO
 
 /**
  * Ubiór osoby (deterministyczny z id, roli i warunków). Ta sama osoba w tych samych warunkach — ten sam ubiór w każdym widoku.

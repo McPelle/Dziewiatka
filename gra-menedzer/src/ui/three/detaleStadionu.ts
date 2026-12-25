@@ -52,9 +52,11 @@ function materialLudzi(): THREE.MeshLambertMaterial {
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform sampler2D uMaska; uniform float uZima; varying vec3 vKurtka; varying float vIndL;")
       .replace("#include <color_fragment>", `#if defined(USE_COLOR)
 { float mk = texture2D(uMaska, vMapUv).r, yk = fract(vMapUv.y * ${KIBICE_WIER}.0);
-  vec3 gora = mix(vColor, vKurtka, step(fract(vIndL * 11.17 + 0.37), uZima * 0.96));
+  float kurt = step(fract(vIndL * 11.17 + 0.37), min(1.0, uZima * 1.06)), golK = kurt * step(yk, 0.6) * (1.0 - mk); // kurtka zakrywa gołe ręce / nogi osoby atlasu
+  vec3 gora = mix(vColor, vKurtka, kurt);
   vec3 ubr = mix(vec3(0.16, 0.19, 0.26), gora, smoothstep(0.38, 0.44, yk));
-  diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * ubr * 1.15, mk); }
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)) * 1.08), golK);
+  diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * ubr * 1.15, max(mk, golK)); }
 #endif`);
   };
   m.customProgramCacheKey = () => "ludzie-tla";
