@@ -85,6 +85,7 @@ import { podlaczDzwiek3D } from "../dzwiek/most3d";
 import { NapisyKomentarza } from "../komentarz3d/NapisyKomentarza";
 import { ustawStanStroju } from "./zasoby/tkaniny";
 import { naszywkaProjektu, strojMeczu } from "../naszywkiObraz";
+import { barwyKibicowGosci } from "../kibice/barwyKibicowGosci"; // jedna reguła barw sektora gości z MeczGrany3D
 import { DEBIUT_LM_OD, debiutantLM, fazaZDebiutem } from "../../engine/debiutLM";
 import { dataGry } from "../../engine/extranet";
 import { jestDerby } from "../../engine/derby";
@@ -266,7 +267,7 @@ export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje: strojeWej,
     ustawMeczReklam(zewn?.opis?.dom ?? (meczKadry ? { rodzaj: "reprezentacja", nazwa: meczKadry.faza, kat: meczKadry.kat } : m));
     const stad = zbudujStadion(s, kdS, { noc: ust.noc, wieczor, snieg: ust.pogoda === "snieg", deszcz: ust.pogoda === "deszcz", mroz: mrozDachu(pogPlan?.temp, m.realizm?.pogoda) /* dach rozsuwany zasunięty w mróz (plan pogody TV albo pogoda meczu) */, widzowie: ust.widzowie, lekka: ust.lekka, budowy: kdS === kd && m.dom.klubId === s.mojKlub ? s.budowy : undefined, tablica: kdS === kd ? op?.tablica : undefined,
       // duże stadiony: kibice gości w sektorze trybuny (osobne reakcje); małe boiska: „klatka” gości niżej
-      goscie: !ust.pusto && kdS.pojemnosc >= 3000 && ((m.sektorGosci ?? 0) > 0 || ust.derby) ? { kolory: [stroje.gosc.pole.baza, stroje.gosc.pole.dodatek], ile: Math.min(900, m.sektorGosci ?? 300), kraj: meczKadry && kg && kg.nazwa !== "Polska" ? kg.nazwa : undefined } : undefined });
+      goscie: !ust.pusto && kdS.pojemnosc >= 3000 && ((m.sektorGosci ?? 0) > 0 || ust.derby) ? { kolory: meczKadry ? [stroje.gosc.pole.baza, stroje.gosc.pole.dodatek] : barwyKibicowGosci(kg?.nazwa ?? "", stroje.gosc.pole), ile: Math.min(900, m.sektorGosci ?? 300), kraj: meczKadry && kg && kg.nazwa !== "Polska" ? kg.nazwa : undefined } : undefined });
     ustawMeczReklam(null);
     const golTab = [m.gd, m.gg]; // tablica wyników stadionu: gol pojawia się na niej dopiero po animacji gola 3D
     if (ust.lekka) uproscMaterialy(stad.grupa);

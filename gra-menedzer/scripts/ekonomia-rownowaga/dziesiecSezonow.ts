@@ -5,7 +5,11 @@
 // względem przychodów planu, zakazy rejestracji, postępowania restrukturyzacyjne i upadłości (nadzorFinansowy).
 // Progi (README): upadłości ≤ 1% aktywnych klubów na sezon, pod kreską ≤ 30%, inflacja płac ≤ +60% w 10 sezonów,
 // mediana salda AI ≤ 3× roczne przychody (brak „nieskończonych pieniędzy”), saldo klubu gracza ≤ max(1, 2× p90 AI).
-//   npx tsx scripts/ekonomia-rownowaga/dziesiecSezonow.ts [--sezony 10] [--ziarno 2026] [--kariery m,z] [--sciezka krakow-i]
+//   npx tsx scripts/ekonomia-rownowaga/dziesiecSezonow.ts [--sezony 10] [--ziarno 2026] [--kariery m,z] [--sciezka krakow-i] [--kasa]
+// --kasa (pytanie S5, 24.12.2026): kasa klubów AI na szczeblach 1–9 na start i po każdym sezonie — mediana i p90 kasy, zmiana
+// mediany od startu, mediana kasa/przychody planu, udział klubów z kasą > 1× i > 2× rocznych przychodów; do tego sztab:
+// plan „sztab” / przychody, roczny koszt etatów sztabu (pensje k.sztab × kolejki) / przychody i odsetek klubów, w których
+// koszt etatów > 2,5 × kasa (próg haka dopasujDoBudzetuAI, sztab.ts — gdzie hak się włącza).
 import "../testy-gry/srodowisko";
 import { ustawZiarno } from "../testy-gry/srodowisko";
 const arg = (n: string, d: string) => { const i = process.argv.indexOf(n); return i > 0 && process.argv[i + 1] ? process.argv[i + 1] : d; };
@@ -30,6 +34,29 @@ async function main() {
     const dzien = () => (kariera === "z" ? KZ.dalejDzienZawodnika(s) : dalejDzien(s));
     const pens0 = srPensja(); const upadli = new Set<string>();
     console.log(`— kariera ${kariera === "m" ? "menedżera" : "zawodnika"} (ziarno ${ziarno})`);
+    const kasa0: Record<number, number> = {};
+    const raportKasy = (etyk: string) => {
+      if (!process.argv.includes("--kasa")) return;
+      const fmt = (x: number) => Math.abs(x) >= 1e6 ? `${(x / 1e6).toFixed(2)} mln` : `${(x / 1e3).toFixed(1)} tys.`;
+      const q = (a: number[], f: number) => a[Math.min(a.length - 1, Math.floor(a.length * f))];
+      console.log(`    kasa AI — ${etyk}`);
+      for (let p = 1; p <= 9; p++) {
+        const L = Object.values(s.kluby).filter((k) => k.poziom === p && k.id !== s.mojKlub && !k.rezerwaDla && !k.pozaLiga && !k.pozaPiramida && !k.wycofany);
+        if (!L.length) continue;
+        const kasa = L.map((k) => k.kasa).sort((a, b) => a - b);
+        const bud = L.map((k) => budzetKlubu(s, k));
+        const rel = L.map((k, i) => k.kasa / Math.max(1000, bud[i].przychodyRazem)).sort((a, b) => a - b);
+        const plan = L.map((k, i) => (bud[i].koszty.find((x) => x.kod === "sztab")?.kwota ?? 0) / Math.max(1000, bud[i].przychodyRazem)).sort((a, b) => a - b);
+        const etat = L.map((k) => Object.values(k.sztab ?? {}).reduce((a, x) => a + (x?.pensja ?? 0), 0) * kolejekKlubu(s, k));
+        const etatRel = L.map((k, i) => etat[i] / Math.max(1000, bud[i].przychodyRazem)).sort((a, b) => a - b);
+        const hak = L.filter((k, i) => etat[i] > 2.5 * Math.max(0, k.kasa)).length / L.length;
+        const m = q(kasa, 0.5); kasa0[p] ??= m;
+        const zm = kasa0[p] ? `${m >= kasa0[p] ? "+" : ""}${((m / kasa0[p] - 1) * 100).toFixed(0)}%` : "—";
+        const pc = (x: number) => `${(x * 100).toFixed(0)}%`;
+        console.log(`      szczebel ${p} (${L.length}): kasa mediana ${fmt(m)} (${zm} od startu) p90 ${fmt(q(kasa, 0.9))} · kasa/przychody mediana ${q(rel, 0.5).toFixed(2)} p90 ${q(rel, 0.9).toFixed(2)} · >1× ${pc(rel.filter((x) => x > 1).length / L.length)} >2× ${pc(rel.filter((x) => x > 2).length / L.length)} · sztab plan/przych. ${q(plan, 0.5).toFixed(3)} etaty/przych. ${q(etatRel, 0.5).toFixed(3)} (p90 ${q(etatRel, 0.9).toFixed(3)}) · etaty > 2,5×kasa ${pc(hak)}`);
+      }
+    };
+    raportKasy("start");
     for (let n = 0; n < N; n++) {
       for (let d = 0; d < 600 && !s.koniecSezonu; d++) {
         if (s.zwolniony) { const w = wolneKlubyDlaZwolnionego(s)[0]; if (w) przejmijKlub(s, w); else break; }
@@ -74,6 +101,7 @@ async function main() {
           console.log(`    szczebel ${p}: przychody planu śr. ${mln(sr(pr))} (mediana ${mln(med(pr))}) · płace śr. ${mln(sr(pl))} (mediana ${mln(med(pl))}) · płace/przychody ${(sr(pl) / sr(pr)).toFixed(2)} · sprzedaże ${mln(sprz.reduce((a, x) => a + x.k!, 0))} (za granicę ${zagr.length} za ${mln(zagr.reduce((a, x) => a + x.k!, 0))}) · kasa śr. ${mln(sr(kasa))} mln zł`);
         }
       }
+      raportKasy(`po sezonie ${s.sezon}`);
       if (nowiUp.length > ai.length * 0.01) bledy.push(`${kariera}/${s.sezon}: masowe upadłości (${nowiUp.length})`);
       if (pod > 0.3) bledy.push(`${kariera}/${s.sezon}: ${(pod * 100).toFixed(0)}% klubów AI pod kreską`);
       if (mRel > Math.max(1, p90 * 2)) bledy.push(`${kariera}/${s.sezon}: klub gracza ${mRel.toFixed(2)}× przychodów — ponad 2× p90 klubów AI (akumulacja bez hamulca)`);

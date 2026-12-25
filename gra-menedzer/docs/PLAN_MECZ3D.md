@@ -130,7 +130,7 @@ Ocena wg kodu na claude/sesja4-mecz. ✅ gotowe, 🟡 częściowo, ⬜ brak. Nat
 - ✅ (b) „Śledź zawodnika” w trakcie meczu od razu steruje; menedżer bez śledzenia — po pierwszym ruchu najbliższy przy piłce (3624f8a43).
 - ✅ (c) kariera zawodnika: ZMIANA nie przełącza na kolegę (3624f8a43).
 - ✅ (d) napisy przy oprawie rozgrywek (decyzja koordynatora): AUT, ROŻNY, WOLNY, OD BRAMKI ze sceny przez kolejkę plansz sesji 7 (wygląd oprawy, bez nakładania); PRZERWA, KONIEC, POWTÓRKA, SPALONY, KARNY daje oprawa sesji 7.
-- 🟡 (e) „Powtórka gola” i „Skróty” w nowej scenie — agent B w toku.
+- ✅ (e) „Powtórka gola” i „Skróty” w nowej scenie: powtórka gola z 3–4 ujęć z planszą (af5c58cff), przyciski w meczu / analizie / po meczu odtwarzają akcję w MeczGrany3D (gotowy tryb powtorkaAkcji, jak PowtorkaSkrotu3D).
 
 ### Audyt koordynatora 2.1.24 — regresje nowej sceny wobec starej
 - ✅ Opaska kapitana w barwach klubu / wg rozgrywek (strojMeczu, jak stara scena) i przejęcie po zmianie / czerwonej / urazie (268a176c0).
@@ -154,3 +154,9 @@ pozycja z listy braków, która już działa = ✗ „zdejmij z listy”. Stan 2
 - **26.12:** 3–4 ujęcia powtórki (zestawUjec), linia spalonego, IK stóp (mecz3d/ruch/{ik,dopasowanie}.ts — podłączyć albo zapisać powód), szeroki plan TV i kadr transmisji vs N1/N4/N5, tunel i szpaler (S3).
 - **2.2.0:** zmiana i czerwona kartka z zejściem zamiast znikania, kontuzja w 3D (z opatrunkiem), karne w 3D (seria), celowanie przy wolnym i karnym, powtórki spalonego / pudła / faulu, prędkość strzału, zejście na przerwę, reakcje po meczu, cieszynki zawodnika, emocje i zbliżenia twarzy przy kartkach, rękawy z naszywką, zasłony UEFA, stan stroju, zużycie murawy, charakter bramkarza, okazje meczu na strojach, debiut LM.
 - **2.3.0:** strzał i podanie naprawdę kopią piłkę (propozycja wyżej).
+
+### Odłożone do odbioru sceny wzorcowej 26.12 (zasada „jedna scena do końca”) — z wersją
+- **2.1.26 (S3, hala i plaża):** hak `HalaSceny.aiSedziow` w mostFP i MeczGrany3D (`aiSedziow: HALA.h.aiSedziow ?? aiSedziowFP(…)` — sędziowie S6 hali z obsadą); rezerwowi i sztab na ławkach hali i plaży przez hak otoczenia (ścieżka hali z profil.szczegoly.lawki i strefyZmian, z S7); reżyser trybun w hali; sędziowie przy stoliku siedzą (ruch rdzenia).
+- **2.1.25 (S7):** biały nalot śniegu tylko na płytach bez podgrzewania, z maską w zdzbla3d.
+- **2.1.25, po scenie 26.12 (S4):** mnożnik ekspozycji zbliżeń w dyscyplinach — futsal ~1,0, plaża ~0,85 (decyzja koordynatora 25.12).
+- **2.3.0, po 2.2.0 (S4):** prawdziwe kopnięcie (zdarzenieGracza z własnym ziarnem) — warunek: zapis i mecze bez udziału gracza bit w bit jak dziś.

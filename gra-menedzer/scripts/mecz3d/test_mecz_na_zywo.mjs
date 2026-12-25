@@ -61,4 +61,11 @@ console.log("minuta na tabelce:", await p.evaluate(() => [...document.querySelec
 console.log("pora sceny:", await p.evaluate(() => { const c = [...document.querySelectorAll("*")]; return (window).__poraSceny ?? null; }));
 console.log("komentarz3d:", await p.evaluate(() => JSON.stringify(window.__komentarz3d ?? null).slice(0, 300)));
 console.log("canvas:", await p.evaluate(() => document.querySelectorAll("canvas").length), "błędy:", [...new Set(bl)].slice(0, 6));
+console.log("nowe programy w 1. klatce:", JSON.stringify(await p.evaluate(() => { const ps = window.__programySceny; if (!ps?.poKl1) return null; const st = new Set(ps.poKompilacji.map((x) => x[1]));
+  const nowe = ps.poKl1.filter((x) => !st.has(x[1])), pola = (k) => k.split(",");
+  // dla każdego nowego: najbliższy program z kompilacji o tej samej nazwie — różniące się pola klucza (indeks:stara→nowa)
+  return { przed: ps.poKompilacji.length, po1: ps.poKl1.length, po120: ps.poKl120?.length, nowe: nowe.map(([n, k]) => { const kand = ps.poKompilacji.filter((x) => x[0] === n); let naj = null, nd = 1e9;
+    for (const [, k2] of kand) { const a = pola(k), b = pola(k2); let d = 0; const r = []; for (let i = 0; i < Math.max(a.length, b.length); i++) if (a[i] !== b[i]) { d++; if (r.length < 6) r.push(`${i}:${b[i]}→${a[i]}`); } if (d < nd) { nd = d; naj = r; } }
+    return `${n || "?"}${naj ? " ≈ różnice " + nd + " [" + naj.join(" ") + "]" : " (nowa nazwa)"}`; }) }; })));
+console.log("fazy sceny (programy, materiały):", JSON.stringify(await p.evaluate(() => window.__startSceny ?? null)));
 await b.close(); srv.close(); process.exit(0);

@@ -46,20 +46,26 @@ diffuseColor.rgb *= uJasTlum;
 
 /** Noc (N4): misa stadionu w półmroku — mnożnik jasności materiałów konstrukcji trybun i dachu (bez świateł, LED-ów i murawy).
  *  Krok na końcu shadera, materiały sesji 7 bez zmian (klucz programu „-noc”). Zwraca uniform (zmiana w locie) i liczbę materiałów. */
-export function misaNocaTV(grupa: THREE.Object3D, jasnosc: number): { uJasMisy: { value: number }; materialy: number } {
-  const uJasMisy = { value: jasnosc }, widziane = new Set<THREE.Material>();
+export function misaNocaTV(grupa: THREE.Object3D, jasnosc: number, jasKrzesel = jasnosc): { uJasMisy: { value: number }; uJasKrzesel: { value: number }; materialy: number; krzesla: number } {
+  const uJasMisy = { value: jasnosc }, uJasKrzesel = { value: jasKrzesel }, widziane = new Set<THREE.Material>(); let krzesla = 0;
+  const RE = /^(trybun|dach|trybuna-modulowa)/;
   grupa.traverse((x) => {
-    const mesh = x as THREE.Mesh; if (!mesh.isMesh || !/^(trybun|dach|trybuna-modulowa)/.test(x.name) || /swiatl/i.test(x.name)) return;
+    const mesh = x as THREE.Mesh; if (!mesh.isMesh || /swiatl/i.test(x.name)) return;
+    // 2.1.24 (S7): krzesełka (siatki instancjonowane trybun, klucz programu „…krzesla…”) — wcześniej poza misą: nocą jasne puste
+    // krzesła przy ciemnych kibicach; łapane po kluczu programu (nazwa siatki może nie zaczynać się od „trybun”)
+    const wTrybunie = RE.test(x.name);
     for (const m of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
       if (!m || widziane.has(m) || (m as THREE.MeshBasicMaterial).isMeshBasicMaterial) continue;
-      widziane.add(m);
-      const poprz = m.onBeforeCompile.bind(m), kl = m.customProgramCacheKey?.() ?? "";
+      const kl = m.customProgramCacheKey?.() ?? "", krz = /krzesla-nocWys/.test(kl); // „trybuna-krzesla” to konstrukcja (misa)
+      if (/^kibic-atlas/.test(kl) || (!wTrybunie && !krz)) continue; // kibice — własny mnożnik (tlumTV)
+      widziane.add(m); if (krz) krzesla++;
+      const poprz = m.onBeforeCompile.bind(m), u = krz ? uJasKrzesel : uJasMisy;
       m.onBeforeCompile = (sh, r) => {
-        poprz(sh, r); sh.uniforms.uJasMisy = uJasMisy;
+        poprz(sh, r); sh.uniforms.uJasMisy = u;
         sh.fragmentShader = "uniform float uJasMisy;\n" + sh.fragmentShader.replace("#include <dithering_fragment>", "gl_FragColor.rgb *= uJasMisy;\n#include <dithering_fragment>");
       };
       m.customProgramCacheKey = () => kl + "-noc"; m.needsUpdate = true;
     }
   });
-  return { uJasMisy, materialy: widziane.size };
+  return { uJasMisy, uJasKrzesel, materialy: widziane.size, krzesla };
 }

@@ -47,13 +47,16 @@ export function zegarPoWczytaniu(s: StanGry): void {
 }
 
 // indeks „DD.MM → id” (pamięć podręczna, przebudowa gdy zmieni się liczba zawodników)
-let indeks: { klucz: object; n: number; mapa: Map<number, string[]> } | null = null;
+// 2.1.24 (sesja 2, zapis = gra bez przerwy): klucz także z podpisu zbioru id — ta sama liczba zawodników przy innym składzie
+// (jeden odszedł, inny przybył tego samego dnia) nie zostawia starego indeksu (po wczytaniu indeks byłby świeży)
+let indeks: { klucz: object; n: number; h: number; mapa: Map<number, string[]> } | null = null;
 function indeksUrodzin(s: StanGry): Map<number, string[]> {
   const ids = Object.keys(s.zawodnicy);
-  if (indeks && indeks.klucz === s.zawodnicy && indeks.n === ids.length) return indeks.mapa;
+  let h = 2166136261 >>> 0; for (const id of ids) { for (let i = 0; i < id.length; i++) { h ^= id.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= 124; h = Math.imul(h, 16777619); } h >>>= 0;
+  if (indeks && indeks.klucz === s.zawodnicy && indeks.n === ids.length && indeks.h === h) return indeks.mapa;
   const mapa = new Map<number, string[]>();
   for (const id of ids) { const z = s.zawodnicy[id]; if (!z) continue; const u = dzienUrodzin(z); const k = u.m * 100 + u.d; const l = mapa.get(k); if (l) l.push(id); else mapa.set(k, [id]); }
-  indeks = { klucz: s.zawodnicy, n: ids.length, mapa };
+  indeks = { klucz: s.zawodnicy, n: ids.length, h, mapa };
   return mapa;
 }
 
