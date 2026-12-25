@@ -12,7 +12,7 @@
 
 Stan na: 25.12.2026, około 4:45 (czas polski). Plik aktualizuje Claude, czyli sesja koordynująca.
 
-**Teraz:** wydana jest 2.1.26 (25.12, 17:38 PL; `claude/zrodla-gry` 8e47dc40b, `gh-pages` fc94592dc). Treść: mecz 3D na iPhonie (mniej pamięci), getry, stroje, kalendarz bez cofania daty jesienią. Następna 2.1.27 zbiera się na `claude/latka-next`: S2 894cc92dd (data między sezonami G136, trener klubu w karierze zawodnika), S3 0b5127514, S4 279ea8976, S5 b9c3c7ffd (getry G135 w poprawie), S6 P31, S7 9d0be63d6. Dane futsalu, plaży i piłki 11-osobowej z całego świata zbiera Astra na gałęzi `astra-dane` (katalog `dane-astra/`); najpierw sprawdzić źródła, nie scalać wprost.
+**Teraz:** wydana jest 2.1.27 (25.12, 23:50 PL; `claude/zrodla-gry` b1c284f5, `gh-pages` b525be78; 3/3 kontrole po wydaniu zielone). Treść: getry i opaska kapitana 1:1, mniej pamięci w meczu 3D, trybuny, instrukcje taktyczne, „Dlaczego?” w przepisach, prawa ze sprzedaży, kalendarz na styku sezonów, protokół meczu. Wszystkie sesje S2–S7 wstrzymane do 29.12 18:01 PL; niedokończona praca jest jako łatki w `docs/wip` na gałęziach sesji (nie scalać bez testów). Czeka też f317b37af (S2, 6.1g): najpierw 4 kariery. Następna: 2.2.0 (grafika, dopasowanie całego stroju, twarze, ruch). Dane z całego świata: gałąź `astra-dane` (5dd7cd62, `dane-astra/`); najpierw sprawdzić źródła, nie scalać wprost.
 
 ## ⛔ ZMIANA PODZIAŁU (decyzja Patryka, 24.12 ok. 15:05 PL) — ważniejsza niż wszystko poniżej
 
