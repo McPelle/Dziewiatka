@@ -85,6 +85,7 @@ const jestKZ = (s: StanGry | null | undefined) => !!s?.karieraZawodnika;
 import { kolnierzePrzyWczytaniu } from "./zapisKolnierze"; // czas wczytania: kołnierze z zapisu
 import { rozpakuj, spakuj, strumienGzip, type WartoscGzip } from "./zapisGzip"; // G2-F: kompresja zapisu
 import { tekstWKawalkach, zglosZmianeStanu, zmianyStanu } from "./zapisWKawalkach"; // autozapis w tle bez zacięć
+import { dokonczDzien } from "./dzienEtapami"; // 2.1.25: zapis tylko po zakończonym dniu („Dalej” etapami)
 import { MAG, WEB, klucze, pobierz, usun, ustawSpakowany, wezOdczytWTle, wstaw } from "./zapisMagazyn"; // magazyn (IndexedDB / AsyncStorage) — 2.1.23 osobny lekki moduł
 const PIERSCIEN = (kz: boolean) => (kz ? "zawodnik" : "menedzer");
 const dzienZapisu = (s: StanGry): string | undefined => { try { const d = dataBiezaca(s); return `${d.getDate()}.${String(d.getMonth() + 1).padStart(2, "0")}.${d.getFullYear()}`; } catch { return undefined; } };
@@ -175,6 +176,7 @@ let _wToku: Promise<void> | null = null, _nastepny: StanGry | null = null;
 /** Sesja 2 (zapis = gra bez przerwy): pamięć modułów, od której zależy dalsza gra, idzie do zapisu. Zegar sprzętu
  *  (generatorKorkow: ostatnia data rejestru butów — zużycie butów, a z nim ryzyko urazu w meczu) — po wczytaniu ten sam. */
 export function doZapisu(st: StanGry): StanGry {
+  dokonczDzien(); // 2.1.25: dzień liczony etapami — najpierw do końca (w zapisie nigdy pół dnia)
   try { const c = czasSprzetu(); st.czasSprzetu = { sezon: c.sezon, ...(c.data ? { data: c.data.toISOString() } : {}) }; } catch { /* zapis bez zegara — jak dotąd */ }
   return st;
 }
@@ -195,6 +197,7 @@ function podepnijWejscie() {
  * jak dotąd (ostatni stan zawsze trafia do zapisu; w tle przeglądarka dławi zegary, a iOS może zaraz zamrozić kartę).
  */
 async function tekstZapisu(st: StanGry, pm?: PomiarZapisu): Promise<{ t: string; w?: string | WartoscGzip; suma?: string }> {
+  dokonczDzien(); // 2.1.25: przed nakładką UEFA (bezNakladki niżej) — dzień nie może się liczyć na zdjętej nakładce
   // kalibracja UEFA (2.1.22): mecz z nakładką — zapis jednym kawałkiem, z oryginalnymi umiejętnościami gości (bezNakladki)
   if (nakladkaAktywna(st)) { if (pm) pm.sciezka = "całość"; return { t: bezNakladki(st, () => JSON.stringify(doZapisu(st))) }; }
   for (let proba = 1; proba <= 2 && !ukryta(); proba++) {
@@ -296,6 +299,7 @@ function metaZeStanu(s: StanGry, id: string, dl: number): MetaZapisu {
 /** Zapisuje bieżący stan do slotu. Bez `id` nadpisuje slot tej kariery (s.slotId), a gdy go nie ma — tworzy nowy.
  *  `nowy: true` wymusza nowy slot. Zwraca metę albo rzuca czytelny błąd. */
 export async function zapiszSlot(s: StanGry, opcje: { nowy?: boolean; id?: string } = {}): Promise<MetaZapisu> {
+  dokonczDzien(); // 2.1.25: zapis tylko po zakończonym dniu (przed nakładką UEFA w bezNakladki niżej)
   dokonczPrzygotowanieNowejGry();
   const klub = s.kluby?.[s.mojKlub]; const kz = jestKZ(s);
   const id = (kz ? null : slotJednegoZapisu(s)) ?? opcje.id ?? (!opcje.nowy && s.slotId ? s.slotId : String(Date.now())); // „jeden zapis” — zawsze ten sam slot
@@ -365,6 +369,7 @@ export function dokonczPrzygotowanieNowejGry(): void {
 export const przygotowanieNowejGryTrwa = () => !!_oczekujace;
 
 function przygotuj(s: StanGry, o: { nowaGra?: boolean; kolejka?: KrokiPrzygotowania } = {}): StanGry {
+  dokonczDzien(); // 2.1.25: dzień poprzedniej kariery liczony etapami kończy się na SWOIM stanie, zanim pamięć modułów zostanie wyczyszczona — nie dopisze się do nowej
   if (!o.nowaGra) wyczyscPamiecModulow(); // łatka 1.14: wczytany zapis nie dziedziczy pamięci modułów poprzedniej gry
   try { const c = s.czasSprzetu; if (c) ustawCzasSprzetu(c.sezon, c.data ? new Date(c.data) : undefined); } catch { /* stary zapis: zegar sprzętu od pierwszego użycia */ } // zegar sprzętu z zapisu (doZapisu)
   // SIL-004: każda migracja osobno — błąd jednej (nietypowe pole w starym zapisie) nie może sprawić, że zapis „zniknie”
@@ -526,6 +531,7 @@ export function eksportujDoPliku(s: StanGry): string | null {
   if (Platform.OS !== "web") return "Eksport do pliku działa w wersji przeglądarkowej.";
   const klub = s.kluby?.[s.mojKlub];
   const nazwa = `dziewiatka-${(klub?.nazwa ?? "kariera").replace(/[^\p{L}\p{N}]+/gu, "-")}-sezon-${s.sezon}.json`;
+  dokonczDzien(); // 2.1.25: eksport tylko po zakończonym dniu
   const tekst = JSON.stringify(zEksportemWizerunkow(s)); // plik zawiera zdjęcia trenera i własnych zawodników (zapis w pamięci — tylko klucze)
   // iPhone/iPad (szczególnie gra dodana do ekranu początkowego) ignoruje „pobierz plik” — tam okno Udostępnij → „Zachowaj w Plikach”
   try {
@@ -556,7 +562,7 @@ export function zapisZTekstu(t: string): StanGry {
 /** Kopiuje zapis do schowka (zapas, gdy plik nie chce się zapisać/otworzyć — np. przeniesienie przez notatkę lub wiadomość). */
 export async function kopiujZapisDoSchowka(s: StanGry): Promise<string> {
   if (Platform.OS !== "web" || !navigator.clipboard) return "Schowek niedostępny w tej przeglądarce.";
-  await navigator.clipboard.writeText(JSON.stringify(zEksportemWizerunkow(s)));
+  dokonczDzien(); await navigator.clipboard.writeText(JSON.stringify(zEksportemWizerunkow(s))); // 2.1.25: tylko pełny dzień
   return "📋 Zapis skopiowany do schowka — wklej go np. do Notatek, a w nowej grze użyj „Wklej zapis ze schowka”.";
 }
 /** Wczytuje zapis wklejony ze schowka. */

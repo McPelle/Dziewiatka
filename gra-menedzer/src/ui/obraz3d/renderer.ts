@@ -95,6 +95,17 @@ export function ustawRozmiar(x: THREE.WebGLRenderer, w: number, h: number) { x.s
  *  i shadery cieni i czekało na nie synchronicznie (0,6–2 s jednego zadania: zacięcie „Kariera trenera” i „Album kart”). Tu: tekstury po
  *  jednej, shadery (compileAsync), potem siatki porcjami w wycinku 1×1 px, a między krokami płot GPU. Właściwy render zaraz po tym czyści
  *  płótno i rysuje całość z gotowych zasobów, więc obraz jest ten sam. */
+/** Przybliżony klucz programu WebGL siatki (bez świateł i mgły — te są wspólne dla sceny). Pomyłka grupowania nie zmienia obrazu:
+ *  co nie skompiluje się w porcji, skompiluje końcowe compileAsync. */
+function kluczProgramu(m: THREE.Mesh): string {
+  const ms = Array.isArray(m.material) ? m.material : [m.material], g = m.geometry?.attributes ?? {};
+  const mat = ms.map((mt) => { if (!mt) return ""; const r = mt as unknown as Record<string, unknown>;
+    let ck = ""; try { ck = mt.customProgramCacheKey?.() ?? ""; } catch { ck = mt.uuid; }
+    return [mt.type, ck, JSON.stringify(mt.defines ?? {}), Object.keys(r).filter((k) => (r[k] as THREE.Texture | null)?.isTexture).sort().join(","), mt.vertexColors ? 1 : 0, mt.side, r.flatShading ? 1 : 0,
+      mt.transparent ? 1 : 0, mt.alphaTest > 0 ? 1 : 0, (mt.clippingPlanes ?? []).length, (r as { isShaderMaterial?: boolean }).isShaderMaterial ? mt.uuid : ""].join("~"); }).join("+");
+  const s = m as unknown as { isSkinnedMesh?: boolean; isInstancedMesh?: boolean; isPoints?: boolean; isLine?: boolean };
+  return `${mat}|${s.isSkinnedMesh ? 1 : 0}${s.isInstancedMesh ? 1 : 0}|${m.morphTargetInfluences?.length ?? 0}|${Object.keys(g).sort().join(",")}`;
+}
 /** Opcje przygotujRender (2.1.25, prośby S4 — mecz po „GRAJ”): budżet czasu porcji zamiast stałej liczby, przejścia kompozytora,
  *  obiekty odsłaniane tylko na czas rozgrzania (np. poziomy LOD, które pokażą się dopiero z bliska). */
 export interface OpcjePrzygotowania {
@@ -118,24 +129,29 @@ export async function przygotujRender(x: THREE.WebGLRenderer, scena: THREE.Scene
     const m = o as THREE.Mesh; if (!m.isMesh) return; siatki.push(m);
     for (const mt of Array.isArray(m.material) ? m.material : [m.material]) for (const v of Object.values(mt ?? {})) if ((v as THREE.Texture | null)?.isTexture) tekstury.add(v as THREE.Texture);
   });
-  for (const t of tekstury) { if (gl.isContextLost()) return; try { x.initTexture(t); } catch { /* wyśle render */ } await nowyTakt(); }
+  // z budżetem (mecz S4: setki tekstur): tyle tekstur na zadanie, ile mieści się w budżecie; bez budżetu — po jednej (portrety, jak dotąd)
+  let tT = teraz();
+  for (const t of tekstury) { if (gl.isContextLost()) return; try { x.initTexture(t); } catch { /* wyśle render */ } if (!B || teraz() - tT > B) { await nowyTakt(); tT = teraz(); } }
   await poGpu(gl);
   // 2.1.25 (sesja 2, wspólne z S4 — mecz po „GRAJ”): shadery PORCJAMI materiałów. Bez KHR_parallel_shader_compile (headless, część
   // telefonów) compileAsync całej sceny kompiluje wszystkie programy w jednym zadaniu (stadion meczu: kilka sekund). compile() chodzi
   // po widocznych obiektach (traverseVisible): na czas porcji reszta siatek ma visible = false, światła zostają — te same klucze
   // programów co przy kompilacji całości; potem visible wraca, a końcowe compileAsync niczego już nie kompiluje (z KHR — jak dotąd).
   if (porcjaMaterialow > 0) {
-    const grupy = new Map<string, THREE.Object3D[]>(); for (const o of siatki) { const m = (o as THREE.Mesh).material; const k = (Array.isArray(m) ? m : [m]).map((q) => q?.uuid ?? "").join("+"); (grupy.get(k) ?? grupy.set(k, []).get(k)!).push(o); }
-    const widocz = siatki.map((o) => o.visible), lista = [...grupy.values()];
+    // z budżetem: grupy po przybliżonym kluczu programu (typ, defines, tekstury, szkielet…), po jednej siatce na grupę — stadion meczu ma
+    // 737 materiałów, ale ~48 programów; reszta materiałów tego samego programu kompiluje się tanio w końcowym compileAsync
+    const grupy = new Map<string, THREE.Object3D[]>(); for (const o of siatki) { const m = (o as THREE.Mesh).material; const k = B ? kluczProgramu(o as THREE.Mesh) : (Array.isArray(m) ? m : [m]).map((q) => q?.uuid ?? "").join("+"); (grupy.get(k) ?? grupy.set(k, []).get(k)!).push(o); }
+    const widocz = siatki.map((o) => o.visible), lista = [...grupy.values()].map((g) => (B ? [g.find((o) => o.visible) ?? g[0]] : g));
     try {
       for (let i = 0, n = porcjaMaterialow; i < lista.length; ) {
         if (gl.isContextLost()) return;
         const juz = new Set(lista.slice(i, i + n).flat()); siatki.forEach((o, k) => { o.visible = widocz[k] && juz.has(o); });
         przed(); const t0 = teraz(); try { x.compile(scena, kam); } catch { /* skompiluje się niżej / przy renderze */ } const ms = teraz() - t0;
-        siatki.forEach((o, k) => { o.visible = widocz[k]; }); await poGpu(gl); await nowyTakt();
+        siatki.forEach((o, k) => { o.visible = widocz[k]; }); if (!B) await poGpu(gl); await nowyTakt();
         i += n; n = dopasuj(n, ms);
       }
     } finally { siatki.forEach((o, k) => { o.visible = widocz[k]; }); }
+    if (B) await poGpu(gl); // z budżetem płot GPU raz na fazę, nie po każdej porcji
   }
   przed(); try { if (x.compileAsync) await Promise.race([x.compileAsync(scena, kam), new Promise((ok) => setTimeout(ok, 4000))]); else x.compile(scena, kam); } catch { /* skompiluje się przy renderze */ }
   await poGpu(gl);
@@ -147,9 +163,10 @@ export async function przygotujRender(x: THREE.WebGLRenderer, scena: THREE.Scene
     for (let i = 0, n = porcja; i < siatki.length; ) {
       if (gl.isContextLost()) return;
       siatki.forEach((o, k) => { o.layers.mask = k >= i && k < i + n ? maski[k] : 0; });
-      przed(); const t0 = teraz(); x.render(scena, kam); const ms = teraz() - t0; await poGpu(gl);
+      przed(); const t0 = teraz(); x.render(scena, kam); const ms = teraz() - t0; if (B) await nowyTakt(); else await poGpu(gl);
       i += n; n = dopasuj(n, ms);
     }
+    if (B) await poGpu(gl);
   } catch { /* wyśle właściwy render */ } finally { siatki.forEach((o, k) => { o.layers.mask = maski[k]; if (haki[k]) o.onBeforeRender = haki[k]!; }); x.setScissorTest(false); if (zmienCel) x.setRenderTarget(celPrzed); }
   // przejścia kompozytora (poświata, korekta, wyjście): ich programy kompilują się przy pierwszym render() kompozytora — raz tutaj
   if (opcje.kompozytor && !gl.isContextLost()) { await nowyTakt(); try { opcje.przedRenderem?.(); opcje.kompozytor.render(); } catch { /* skompiluje pierwsza klatka */ } await poGpu(gl); }

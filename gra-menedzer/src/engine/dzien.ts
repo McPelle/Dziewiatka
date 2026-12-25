@@ -1,5 +1,5 @@
 import { ujednolicOsoby } from "./osobyGenerowane/unikalnosc";
-import { przedDniem } from "./przedDniem"; // B5
+import { przedDniem, strazDnia } from "./przedDniem"; // B5
 import { zapewnijDna } from "./dna";
 import { wpisyPrzepisowMeczu, wynikMojejKolejki } from "./przepisyIfab/raport"; // P108: przepisy gry i VAR w raporcie dnia
 import { zapewnijLudziSwiata } from "./ludzieSwiata";
@@ -252,6 +252,15 @@ export function przelomSezonuMenedzera(s: StanGry): WynikPrzelomu | null {
 /** Jeden dzień gry z księgą finansów (engine/ksiegaFinansow): etapy dnia przypisują kategorie zmian kasy, raz w tygodniu
  *  próbka kasy do wykresu. Księga nie może zatrzymać dnia. */
 export function dalejDzien(s: StanGry): boolean {
+  // 2.1.25: ten sam kod co dalejDzienEtapami — wykonany od razu do końca (bez przerw), więc wynik i kolejność losowań bit w bit te same
+  const g = dalejDzienEtapami(s);
+  for (;;) { const r = g.next(); if (r.done) return r.value; }
+}
+/** 2.1.25: dzień gry w częściach (generator) — „Dalej” na słabym telefonie liczy dzień etapami między klatkami animacji
+ *  (ui/dzienEtapami.ts). Etap = niezależne kroki dnia w tej samej kolejności co zawsze; przerwa tylko między krokami, nigdy
+ *  w środku kroku. Między etapami nikt nie może zmieniać stanu ani zapisywać gry (ui/zapis: doZapisu najpierw kończy dzień). */
+export function* dalejDzienEtapami(s: StanGry): Generator<string, boolean, undefined> {
+  strazDnia(); // poprzedni dzień liczony etapami (jeśli zawieszony) — najpierw do końca
   przedDniem(); // B5: odroczone przygotowanie nowej kariery (ui/zapis) — przed pierwszym dniem
   try { rozegrajZalegle(s, s.okres ? dataOkresu(s) : dzisiaj(s).data); } catch (e) { console.warn("zaległe mecze", e); } // [rozgrywki] 2.1.22: zaległe mecze AI w terminie zastępczym
   try { if (!s.okres && (s.dzien ?? 0) === 0) { // początek tygodnia: zaległy mecz gracza bez wolnego dnia — tydzień później (nie po cichu w tle)
@@ -262,7 +271,8 @@ export function dalejDzien(s: StanGry): boolean {
   if (czasNaPrzelom(s) && !s.karieraZawodnika) { przelomSezonuMenedzera(s); return false; } // łatka 1.14: kalendarz sam przechodzi przez przełom sezonu
   try { uzgodnij(s, "inne", "przed-dniem"); } catch { /* księga */ }
   const dzien0 = dzienGry(s);
-  try { const r = dalejDzienRdzen(s); odnowaMD1(s); return r; }
+  yield "kalendarz";
+  try { const r = yield* dalejDzienRdzen(s); odnowaMD1(s); yield "osoby"; return r; }
   finally { sprzatnijNieobecnych(s); try { ujednolicOsoby(s, "dzien", { bezIndeksu: true }); zapewnijDna(s as any); } catch { /* 2.1.19: osoby urodzone w ciągu dnia (nabory, kadry AI) unikalne już na koniec dnia; indeks generatorów — jak dotąd, rano (tożsamość ludzi świata); po przemianowaniu od razu strażnik DNA jak rano (determinizm: zapewnijDna po dniu bez zmian) */ } try { if (dzienGry(s) !== dzien0) dryfMorale(s, s.taktyka.sklad); } catch { /* łatka 2.0.1: morale wraca ku sytuacji zawodnika (oba tryby) */ } try { if (dzienGry(s) !== dzien0) rozglosDnia(s); } catch { /* łatka 2.0.4: kadra, media, kibice i sponsor zawodnika (engine/rozglos, oba tryby) */ } try { if (dzienGry(s) !== dzien0) smaczkiDnia(s); } catch { /* łatka 2.0.6: smaczki — szkoła, dieta, zdrowie, bliscy, praca, dojazdy, portfel, media, życie lokalne (engine/smaczki, oba tryby) */ } try { if (dzienGry(s) !== dzien0) kronikaDnia(s); } catch { /* łatka 1.13: kronika żywego świata (oba tryby) */ } try { koniecDniaKsiegi(s, Math.floor((s.okres ? dataOkresu(s) : dataGry(s)).getTime() / 86400000)); } catch { /* księga */ } try { ujednolicSkrzynke(s); } catch { /* nazwy lig */ } try { zapewnijWarunki(s); } catch { /* sesja 2: warunki umów nowych sponsorów w logice dnia (ekran sponsorów tylko czyta) */ } try { zapewnijPrzynaleznosc(s); } catch { /* sesja 2: kluby dodane w ciągu dnia (goście pucharu, rezerwy) dostają stałą przynależność od razu — jak przy wczytaniu (ui/zapis), nie dopiero na przełomie */ } try { ustawCzasSprzetu(s.sezon); } catch { /* sesja 2: sezon zegara sprzętu w logice dnia (ekran sprzętu tylko czyta) */ } try { skladBezOdeszlych(s); } catch { /* łowca B6: odeszli z klubu gracza znikają ze składu, ławki i planu najpóźniej na koniec dnia (oba tryby) */ } }
 }
 /** engine/rownowaga: MD-1 — sztab odrabia zmęczenie zwykłego tygodnia zajęć przed meczem o punkty (liga i puchar; 2.0.3:
@@ -272,7 +282,7 @@ function odnowaMD1(s: StanGry): void {
   const t = dzisiaj(s)?.typ;
   if (t === "mecz" || t === "puchar") odnowaPrzedMeczem(s, intensywnosc(s).zmeczenie);
 }
-function dalejDzienRdzen(s: StanGry): boolean {
+function* dalejDzienRdzen(s: StanGry): Generator<string, boolean, undefined> {
   const osoby = Object.values(s.zawodnicy ?? {}); // jedna lista dla strażników (żaden z nich nie dodaje ani nie usuwa zawodników)
   zapewnijUmiejetnosci(s, osoby); zarejestrujFormacjeWlasne(s); // umiejętności szczegółowe (nowi zawodnicy, zmiany z edytora) + własne formacje
   try { zapewnijLudziSwiata(s); } catch { /* łatka 1.6.7: ludzie świata (nowa liga / stary zapis) — przed strażnikiem DNA */ }
@@ -282,6 +292,7 @@ function dalejDzienRdzen(s: StanGry): boolean {
   zapewnijBiografie(s, osoby); // generatorKarier: każdy nowy zawodnik (junior, regen, wolny, nowe województwo) dostaje biografię
   przytnijSkrzynke(s); // skrzynka: wspólny limit + ochrona ważnych wiadomości (moduły dodające „na surowo”) — engine/skrzynka.ts
   if (s.koniecSezonu || s.zwolniony) return false;
+  yield "osoby-swiata";
   for (const t of synchronizujUrazy(s)) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t }); // urazy liczone w dniach
   zakonczMisjeJesliCzas(s); // raporty skautów po realnej liczbie dni
   { const mk = s.kluby[s.mojKlub]; if (mk?.juniorzy) mk.juniorzy = mk.juniorzy.filter((id, i, t) => t.indexOf(id) === i && s.zawodnicy[id]?.klubId === mk.id && !mk.zawodnicy.includes(id)); } // akademia: bez zwolnionych/promowanych (naprawia też stare zapisy)
@@ -295,6 +306,7 @@ function dalejDzienRdzen(s: StanGry): boolean {
   ofertyRynkuGracza(s, true); // oferty za wystawionych także w okresie przygotowawczym (okno transferowe)
   przetworzNegocjacje(s); dzienPoprawek(s); dzienRynku(s); dzienKontraktow(s); pzpnDzien(s); // dzienPoprawek: przedłużenia, sparingi (zaproszenia), testy z klubów, sieć skautów // Extranet: badania, ITC, potwierdzenia // odpowiedzi klubów/agentów, badania, rejestracje
   uzgodnij(s, "transfery", "rynek-poprawki-pzpn");
+  yield "rynek";
   postepBudow(s); // budowy na stadionie idą dzień po dniu
   uzgodnij(s, "budowy", "budowy");
   try { dzienSklepuKibica(s, s.okres ? dataOkresu(s) : dataGry(s)); } catch { /* sklep kibica: sprzedaż dnia, dostawy, zarządca, akcje */ }
@@ -302,6 +314,7 @@ function dalejDzienRdzen(s: StanGry): boolean {
   try { for (const t of dzienWydarzenKlubu(s, s.okres ? dataOkresu(s) : dataGry(s))) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t }); } catch { /* łowca B3: opłatek w grudniu, plebiscyty w styczniu */ }
   try { dzienSponsorow(s, s.okres ? dataOkresu(s) : dataGry(s)); } catch (e) { if (typeof console !== "undefined") console.warn("generatorSponsorow:", e); }
   uzgodnij(s, "sponsorzy", "sponsorzy-dzien");
+  yield "sponsorzy";
   try { dzienMurawy(s, s.okres ? dataOkresu(s) : dataGry(s)); } catch (e) { console.warn("murawa:", e); } // murawa dnia — PRZED meczem (koszenie, plandeki, odśnieżanie, polewanie; ocena po meczu następnego dnia)
   uzgodnij(s, "obiekt", "murawa");
   try { dzienSprzetu(s, s.okres ? dataOkresu(s) : dataGry(s)); } catch { /* generatorKorkow (#1156): wiadomości sprzętowe (kontrakty butowe, pęcherze, szczęśliwe buty) */ }
@@ -309,23 +322,29 @@ function dalejDzienRdzen(s: StanGry): boolean {
   try { uefaDzien(s, s.okres ? dataOkresu(s) : dataGry(s)); } catch { /* puchary europejskie: losowania, mecze (także klubu gracza), premie */ }
   try { superpucharUefaDzien(s, s.okres ? dataOkresu(s) : dataGry(s)); } catch { /* paczka P3: Superpuchar UEFA (obrońca LM – obrońca LE, sierpień) */ }
   uzgodnij(s, "nagrody", "puchary-uefa-dzien");
+  yield "puchary";
   rezyserDnia(s); // reżyser wydarzeń: afery, zarząd, finanse, sponsorzy, kibice, świat (generatorWydarzen/)
   uzgodnij(s, "inne", "rezyser");
+  yield "rezyser";
   zycieKlubuDnia(s); // studio życia klubu: ludzie, sprawy dnia, zebrania, decyzje (generatorZyciaKlubu/)
   try { kibiceDzien(s); } catch (e) { console.warn("zaufanieKibicow:", e); } // punkt 43: zaufanie kibiców — powrót do równowagi, ceny, transfery, pamięć (engine/zaufanieKibicow)
   try { trudnoscDzien(s); } catch (e) { console.warn("trudnosc:", e); } // poziom trudności (#1159): skala zmian zaufania zarządu, cel, media, pamięć kibiców, asystent (engine/trudnosc)
   uzgodnij(s, "inne", "zycie-klubu");
+  yield "zycie-klubu";
   try { dzienSztabu(s, s.okres ? dataOkresu(s) : dataGry(s), !s.okres && dzisiaj(s).typ === "mecz"); } catch (e) { zglosBladSztabu(e); /* sztab i personel (generatorSztabu/): urodziny, kursy, odprawa, typer, spory, kuszenie, kontrola licencyjna */ }
   try { dzienWakatowSztabu(s); } catch (e) { console.warn("wakaty sztabu:", e); } // wakat etatu wymaganego licencją: termin, kara co 4 tygodnie, dyrektor sportowy
   try { dzienStatystykLigowych(s); } catch { /* statystyki ligowe: rozliczenie planów rozwoju, raport dyrektora sportowego (engine/statystykiLigowe) */ }
   uzgodnij(s, "sztab", "zycie-sztab");
+  yield "sztab";
   dodatkiDnia(s); // engine/dodatkiDnia: urodziny (wiek z daty), fair play na koniec sezonu, piłka kobieca w tle
   reprezentacjeDnia(s); // kadry PZPN: powołania, mecze, tabele, ranking FIFA (generatorReprezentacji/)
   uzgodnij(s, "inne", "reprezentacje");
+  yield "reprezentacje";
   swiatReprezentacjiDnia(s); // świat reprezentacji (generatorSwiataReprezentacji/) — po kadrach PZPN (lustro wyników Polski)
   try { const pt = s.okres ? null : planTygodnia(s), d0 = Math.min(s.dzien ?? 0, 6); smaczkiBDnia(s); futsalPlazaDnia(s, { mecz11: pt?.[d0]?.typ === "mecz", mecz11Jutro: pt?.[d0 + 1]?.typ === "mecz" }); } catch (e) { if ((globalThis as { __smaczkiScisle?: boolean }).__smaczkiScisle) throw e; } // 2.0.6 B (engine/smaczkiB, engine/futsalPlaza)
   try { przepisyKadroweDnia(s); } catch (e) { console.warn("przepisyKadrowe:", e); } // punkt 43: zgody 14/15-latków, przyjęcia do akademii, wypożyczenia (gwarancja minut, raporty), pensje miesięczne
   uzgodnij(s, "transfery", "przepisy-kadrowe");
+  yield "przepisy-kadrowe";
   // Przerwa zimowa: po rundzie jesiennej, przed pierwszym tygodniem wiosny — okres zimowy (urlop + przygotowania).
   const pol = polowaLigi(s, undefined, ileKolejek(s));
   if (!s.okres && s.kolejka === pol && (s.dzien ?? 0) === 0 && s.zimaSezon !== s.sezon) { s.zimaSezon = s.sezon; rozpocznijOkres(s, "zima"); }

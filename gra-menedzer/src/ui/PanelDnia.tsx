@@ -21,6 +21,7 @@ import { dzwiekUI, ustawNastroj } from "./muzyka";
 import { hotseatCzekaNaTure } from "../engine/hotseat/stan";
 import { TuraHotseat } from "./TuraHotseat";
 import { kartaDnia, type PerspektywaZawodnika } from "./perspektywaKalendarza";
+import { dalejDzienWEtapach } from "./dzienEtapami"; // 2.1.25: „Dalej” etapami (ten sam dzień co dalejDzien)
 import type { MeczDniaZawodnika } from "../engine/karieraZawodnika/mecz";
 
 /** Panel kalendarza: dzisiejszy dzień, plan tygodnia, raport ostatniego dnia, przyciski Dalej / Do meczu, mecze na żywo.
@@ -38,7 +39,7 @@ export function PanelDnia({ s, odswiez, pokazMecz, zawodnik }: { s: StanGry; ods
   const [miesiac, setMiesiac] = useState(false);
   const [treningLive, setTreningLive] = useState(false);
   const [karta, setKarta] = useState<number | null>(null);
-  const [przejscie, setPrzejscie] = useState<{ stary: DzienKarty; nowy?: DzienKarty; licz?: () => DzienKarty | null } | null>(null);
+  const [przejscie, setPrzejscie] = useState<{ stary: DzienKarty; nowy?: DzienKarty; licz?: () => DzienKarty | null; liczEtapami?: (gotowe: (n: DzienKarty | null) => void) => void } | null>(null);
   if (!zawodnik && hotseatCzekaNaTure(s)) return <TuraHotseat s={s} odswiez={odswiez} />; // gra wieloosobowa: dzień rusza, gdy wszyscy zakończą turę
   if (s.okres) return <PanelOkresu s={s} odswiez={odswiez} zawodnik={zawodnik} />;
   const plan = planTygodnia(s);
@@ -55,19 +56,25 @@ export function PanelDnia({ s, odswiez, pokazMecz, zawodnik }: { s: StanGry; ods
   const dalej = () => {
     if (zawodnik) { if (!zawodnik.pracuje) zawodnik.dalej(); return; } // dzień kariery zawodnika (ta sama kartka PrzejscieDnia)
     const stary = { data: d.data, nazwa: d.nazwa, ikona: d.ikona, tytul: d.tytul };
-    const policz = (): DzienKarty | null => {
-      const mecz = dalejDzien(s); odswiez();
+    const poDniu = (mecz: boolean): DzienKarty | null => {
+      odswiez();
       if (mecz) { pokazMecz(); return null; }
       return s.okres ? null : kartaDnia(s);
     };
+    const policz = (): DzienKarty | null => poDniu(dalejDzien(s));
+    // 2.1.25: zwykły dzień etapami (ui/dzienEtapami) — ten sam wynik co dalejDzien, bez jednej długiej blokady wątku
+    const liczEtapami = (gotowe: (n: DzienKarty | null) => void) => dalejDzienWEtapach(s, {
+      gotowe: (mecz) => gotowe(poDniu(mecz)),
+      blad: (e) => { console.error("Dalej — błąd dnia:", e); odswiez(); gotowe(null); },
+    });
     // dzień meczowy: jak dawniej (mecz rozgrywa się od razu i przechodzimy do relacji); zwykły dzień: kartka kalendarza
     // pojawia się NATYCHMIAST po dotknięciu, a silnik liczy dzień w tle jej animacji (bez zamrożonego przycisku)
     if (d.typ === "mecz" || d.typ === "zalegly" || d.typ === "europa" || meczPucharu) { policz(); return; }
-    setPrzejscie({ stary, licz: policz });
+    setPrzejscie({ stary, licz: policz, liczEtapami });
   };
   return (
     <View style={[st.karta, { borderColor: M.akcent, borderWidth: 1 }]}>
-      {przejscie && <PrzejscieDnia stary={przejscie.stary} nowy={przejscie.nowy} licz={przejscie.licz} onKoniec={() => setPrzejscie(null)} />}
+      {przejscie && <PrzejscieDnia stary={przejscie.stary} nowy={przejscie.nowy} licz={przejscie.licz} liczEtapami={przejscie.liczEtapami} onKoniec={() => setPrzejscie(null)} />}
       <View style={[st.wiersz, { justifyContent: "space-between" }]}>
         <View style={{ flex: 1 }}>
           <Text style={{ color: M.akcent, fontWeight: "900", fontSize: 12, letterSpacing: 0.6, fontFamily: CZCIONKA }}>{d.nazwa.toUpperCase()} · {fmtData(d.data)}</Text>
