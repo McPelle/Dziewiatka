@@ -4,13 +4,13 @@
 // tak samo. Tekstura krążka — wspólna z racami (three/zasoby/race.teksturaKola). Krok symulacji w czasie sceny (StadionFP.krokEfektow —
 // pauza, zwolnienie i klatka narzędzi jak cała gra); bez wołania kroku przez scenę — zapasowo z rysowania (czas ścienny). Słuchacz odpina
 // się sam, gdy rozprysk przestał być rysowany (zamknięta scena).
-// MODEL (bez źródła liczbowego, z obrazu transmisji): liczba ziaren, prędkości wyrzutu 1,5–4,5 m/s, wielkość ziarna w obrazie 4–7 cm
+// MODEL (bez źródła liczbowego, z obrazu transmisji): liczba ziaren, prędkości wyrzutu 1,5–4,5 m/s, wielkość grudki w obrazie 6–9 cm, barwa ciemniejsza od piasku w słońcu (wilgotny piasek spod wierzchu)
 // (grudki i obłok drobin czytelne z kamery TV), grawitacja 9,81 m/s².
 import * as THREE from "three";
 import { sluchajZdarzen3D } from "../three/zdarzenia3d";
 import { teksturaKola } from "../three/zasoby/race";
 
-export const ROZPRYSK = { pula: 900, strzal: 70, upadek: 110, parada: 140, vMin: 1.5, vMax: 4.5, g: 9.81, rozmiar: 0.06, zycie: 1.6 };
+export const ROZPRYSK = { pula: 1200, strzal: 110, upadek: 150, parada: 180, vMin: 1.5, vMax: 4.5, g: 9.81, rozmiar: 0.09, zycie: 1.6 };
 type Rodzaj = "strzal" | "upadek" | "parada";
 const hs = (i: number, k: number) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
 
@@ -21,7 +21,7 @@ export function rozpryskPiasku(wysPiasku: (x: number, z: number) => number, lekk
   const N = lekka ? Math.round(ROZPRYSK.pula / 2) : ROZPRYSK.pula;
   const poz = new Float32Array(N * 3).fill(-1000), v = new Float32Array(N * 3), wiek = new Float32Array(N).fill(1e9);
   const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(poz, 3));
-  const mat = new THREE.PointsMaterial({ size: ROZPRYSK.rozmiar, sizeAttenuation: true, map: teksturaKola("rgba(226,200,150,1)", "rgba(214,186,136,0.9)", "rgba(200,170,120,0)", 32),
+  const mat = new THREE.PointsMaterial({ size: ROZPRYSK.rozmiar, sizeAttenuation: true, map: teksturaKola("rgba(170,138,92,1)", "rgba(160,128,84,0.85)", "rgba(150,120,80,0)", 32),
     color: 0xffffff, transparent: true, depthWrite: false, alphaTest: 0.05 });
   const pkt = new THREE.Points(geo, mat); pkt.name = "rozpryskPiasku"; pkt.frustumCulled = false; pkt.renderOrder = 2;
   let nast = 0, nr = 0, akt = 0;

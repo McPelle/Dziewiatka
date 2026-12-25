@@ -24,7 +24,7 @@ async function start() {
   const s: any = nowaGra("Zrzuty hali 3D");
   const d = (q.get("hala") ?? "futsal") as "futsal" | "plaza";
   const L = ligaFP(s, d === "futsal" ? "fEkstra" : "pEkstra", s.sezon, undefined);
-  const [i, j] = L.terminarz[0][0]; const m = symulujMecz(s, L, 0, i, j); L.wyniki[0] = [m];
+  const [i, j] = L.terminarz[0][+(q.get("para") ?? 0)]; /* para kolejki (zrzuty nagrań: gol z przewrotki na początku) */ const m = symulujMecz(s, L, 0, i, j); L.wyniki[0] = [m];
   const dom = L.druzyny[m.a]; const ob = obiektDruzyny(s, dom.nazwa, dom.miasto ?? "", d, L.poziom);
   const sc = scenaMeczuFP(s, L, 0, m, ob as any, [L.druzyny[m.a].nazwa, L.druzyny[m.b].nazwa]);
   const nz = [L.druzyny[m.a].nazwa, L.druzyny[m.b].nazwa]; const hu = (n: string) => { const x = HERBY_FUTSAL[n] as any; return typeof x === "string" ? x : x?.uri ?? x?.default ?? null; };
@@ -32,7 +32,8 @@ async function start() {
   (window as any).__mecz = { s, L, m, ob };
   // 2.1.27 (zrzuty nagrań MŚ, --nagrania): zdarzenia szyny 3D do okna i techniki goli z minut silnika (przewrotka / wolej wg relacji)
   if (q.get("nagrania")) { const zd: any[] = ((window as any).__zd = []); sluchajZdarzen3D((z: any) => { zd.push({ ...z, tw: performance.now() }); if ((window as any).__pauza?.(z)) (window as any).__klatka = 0; }); // pauza w klatce zdarzenia
-    const tech: Record<number, Record<string, string>> = {}; for (let mm = 0; mm < sc.hala.zrodlo.dlugosc; mm++) { const w: any = sc.hala.zrodlo.minuta(mm); if (w.technika) tech[mm] = w.technika; }
+    const tech: Record<number, Record<string, string>> = {}; for (let mm = 0; mm < sc.hala.zrodlo.dlugosc; mm++) { const w: any = sc.hala.zrodlo.minuta(mm); if (w.technika) tech[mm] = w.technika;
+      const ost = w.sek[w.sek.length - 1]; if (ost?.zdarzenie === "obrona" && !(window as any).__obrona) (window as any).__obrona = { min: mm, kto: ost.nosnik }; }
     (window as any).__tech = tech; }
   createRoot(document.getElementById("root")!).render(<div style={{ position: "absolute", inset: 0 }}>
     <MeczGrany3D s={s} hala={sc.hala} dyscyplina={sc.dyscyplina} noc={false} data={q.get("stare") ? undefined : sc.termin?.data} godz={q.get("stare") ? undefined : sc.termin?.godz} profil={(q.get("profil") as any) ?? undefined} tempo={+(q.get("tempo") ?? "1")}

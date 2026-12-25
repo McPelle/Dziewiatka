@@ -59,6 +59,53 @@ if (process.argv.includes("--zblizenia")) {
   }
   console.log(bledy.length ? "BŁĘDY: " + JSON.stringify(bledy.slice(0, 8)) : "bez błędów strony"); await b.close(); srv.close(); process.exit(0);
 }
+// --przewrotka (2.1.27): kamera z boku podąża za strzelcem pierwszego gola z przewrotki (mecz --para, domyślnie 2. para 1. kolejki plaży:
+// gol z przewrotki w 1. minucie) — klatki od zamachu przez lądowanie na plecach do wstawania, z rozpryskiem piasku spod stopy
+if (process.argv.includes("--przewrotka")) {
+  const pref = arg("--prefiks", "po"), para = arg("--para", "2");
+  const { p, c } = await strona(`hala=plaza&tempo=1&profil=iphone17promax&nagrania=1&para=${para}`, ua);
+  const tech = process.env.TECH ? JSON.parse(process.env.TECH) : await p.evaluate(() => window.__tech); console.log("techniki goli:", JSON.stringify(tech));
+  const [min0, r0] = Object.entries(tech).find(([, r]) => Object.values(r).includes("przewrotka")); const kto = Object.keys(r0).find((k) => r0[k] === "przewrotka"); console.log("strzelec", kto, "minuta", min0);
+  { await p.evaluate(() => { window.__klatka = 1 / 60; }); await p.waitForTimeout(6000); await p.evaluate(() => { window.__klatka = 0; }); await p.waitForTimeout(600);
+    const f = path.join(WYJ, `${pref}_cienie_tv.jpg`); await p.screenshot({ path: f, type: "jpeg", quality: 72 }); console.log("zrzut", path.relative(GRA, f)); } // szeroki kadr TV: cienie słońca
+  const klatki = []; let tS = -1, ix = await p.evaluate(() => window.__zd.length); await p.evaluate(() => { window.__klatka = 1 / 60; });
+  for (let n = 0; n < 2400; n++) {
+    const st = await p.evaluate((id) => { const r = window.__rdzen, ci = r.o.ciala.get(id); if (!ci) return null; const f = r.o.__f ?? 1, x = ci.p[0] * f, z = ci.p[1] * f;
+      r.narz.kamera = { poz: [x + 2.2, 1.25, z + 4.6], cel: [x, 0.85, z], fov: 52 }; return { t: r.o.t, x, z }; }, kto);
+    const nowe = await p.evaluate((i) => window.__zd.slice(i), ix); ix += nowe.length;
+    for (const z of nowe) if (z.typ === "kopniecie" && z.rodzaj === "strzal" && z.kto === kto && tS < 0) { tS = st?.t ?? 0; console.log("strzał przewrotką t =", tS.toFixed(2), "piłka", z.x.toFixed(1), z.z.toFixed(1), "strzelec", st?.x.toFixed(1), st?.z.toFixed(1)); }
+    if (tS < 0 && n % 4) continue; // przed strzałem rzadko (czekanie), od strzału każda klatka
+    if (!st) continue;
+    if (tS >= 0 || st.t > 0) klatki.push({ t: st.t, b: await p.screenshot({ type: "jpeg", quality: 70 }) }); if (klatki.length > 12 && tS < 0) klatki.shift();
+    if (tS >= 0 && (st.t > tS + 2.6 || klatki.filter((k) => k.t >= tS).length > 45)) break; // po golu czas rdzenia stoi (powtórka)
+  }
+  const wyb = tS < 0 ? klatki.slice(-6) : [...new Set([-0.4, -0.2, 0, 0.2, 0.4, 0.7, 1.0, 1.4, 1.8, 2.2, 2.6].map((d) => klatki.reduce((a, k) => (Math.abs(k.t - tS - d) < Math.abs(a.t - tS - d) ? k : a))))];
+  let nr = 0; for (const k of wyb) { const f = path.join(WYJ, `${pref}_przewrotka_${String(nr++).padStart(2, "0")}_t${tS >= 0 ? (k.t - tS).toFixed(2) : k.t.toFixed(1)}.jpg`); fs.writeFileSync(f, k.b); }
+  console.log("klatek", nr, tS < 0 ? "(strzału nie było)" : "");
+  await c.close(); console.log(bledy.length ? "BŁĘDY: " + JSON.stringify(bledy.slice(0, 8)) : "bez błędów strony"); await b.close(); srv.close(); process.exit(0);
+}
+// --parada (2.1.27): kamera podąża za bramkarzem przy pierwszej obronie meczu (z minut silnika) — parada i leżenie na piasku
+if (process.argv.includes("--parada")) {
+  const pref = arg("--prefiks", "po"), para = arg("--para", "2");
+  const { p, c } = await strona(`hala=plaza&tempo=1&profil=iphone17promax&nagrania=1&para=${para}`, ua);
+  const ob = await p.evaluate(() => window.__obrona); console.log("obrona:", JSON.stringify(ob)); const kto = ob.kto;
+  const klatki = []; let tS = -1, ix = await p.evaluate(() => window.__zd.length), minA = 0;
+  await p.evaluate(() => { window.__klatka = 0.25; });
+  for (let n = 0; n < 4000; n++) {
+    const nowe = await p.evaluate((i) => window.__zd.slice(i), ix); ix += nowe.length;
+    for (const z of nowe) { if (z.typ === "minuta") minA = z.min; if (z.typ === "odcinek" && z.zd === "obrona" && tS < 0 && z.kto === kto) tS = await p.evaluate(() => window.__rdzen.o.t); }
+    if (minA < ob.min) { await p.waitForTimeout(200); continue; }
+    const st = await p.evaluate((id) => { const r = window.__rdzen, ci = r.o.ciala.get(id); window.__klatka = 1 / 60; if (!ci) return null; const f = r.o.__f ?? 1, x = ci.p[0] * f, z = ci.p[1] * f;
+      r.narz.kamera = { poz: [x - Math.sign(x) * 3.5, 1.4, z + 4.5], cel: [x, 0.6, z], fov: 52 }; return { t: r.o.t }; }, kto);
+    if (!st) continue; if (tS < 0 && n % 3) continue;
+    klatki.push({ t: st.t, b: await p.screenshot({ type: "jpeg", quality: 70 }) }); if (klatki.length > 8 && tS < 0) klatki.shift();
+    if (tS >= 0 && (st.t > tS + 2.6 || klatki.filter((k) => k.t >= tS).length > 40)) break;
+  }
+  const wyb = tS < 0 ? klatki.slice(-4) : [...new Set([-0.3, 0, 0.3, 0.6, 1.0, 1.4, 1.8, 2.2, 2.6].map((d) => klatki.reduce((a, k) => (Math.abs(k.t - tS - d) < Math.abs(a.t - tS - d) ? k : a))))];
+  let nr = 0; for (const k of wyb) fs.writeFileSync(path.join(WYJ, `${pref}_parada_${String(nr++).padStart(2, "0")}_t${tS >= 0 ? (k.t - tS).toFixed(2) : k.t.toFixed(1)}.jpg`), k.b);
+  console.log("klatek", nr, tS < 0 ? "(obrony nie było)" : "");
+  await c.close(); console.log(bledy.length ? "BŁĘDY: " + JSON.stringify(bledy.slice(0, 8)) : "bez błędów strony"); await b.close(); srv.close(); process.exit(0);
+}
 // --nagrania (2.1.27, porównanie z nagraniami transmisji MŚ w piłce plażowej): plaża na profilu iPhone 17 Pro Max, kadry po zdarzeniach
 // szyny 3D — gol z przewrotki (klatki od kontaktu do lądowania na plecach), strzał (rozprysk piasku), parada (bramkarz na piasku),
 // gol (powtórka, trybuny), szeroki kadr TV (cienie słońca). --prefiks przed|po, STARE=1 — pora dnia jak przed podłączeniem terminu.
@@ -86,9 +133,12 @@ if (process.argv.includes("--nagrania")) {
     const nowe = await p.evaluate((i) => window.__zd.slice(i), ix); const baza = ix; ix += nowe.length;
     for (const [iz, z] of nowe.entries()) { const dalej = () => { ix = baza + iz + 1; };
       if (z.typ === "minuta") minA = z.min;
+      if (process.env.GLOSNO_ZD && (z.typ === "kopniecie" && z.rodzaj === "strzal" || z.typ === "odcinek" || z.typ === "gol" || z.typ === "minuta")) console.log("  zd", minA, z.typ, z.rodzaj ?? z.zd ?? "", z.kto ?? "");
       if (z.typ === "kopniecie" && z.rodzaj === "strzal") {
         const przew = zrob.przewrotka && [minA - 1, minA].some((mm) => tech?.[mm]?.[z.kto] === "przewrotka");
         if (!przew && !zrob.strzal) continue;
+        const ci = await p.evaluate((id) => { const r = window.__rdzen, c = r.o.ciala.get(id); return { c: c ? [c.p[0], c.p[1]] : null, b: [...r.o.pilka.p], kam: r.kamera.position.toArray() }; }, z.kto);
+        console.log("strzał:", z.kto, z.x?.toFixed?.(1), z.z?.toFixed?.(1), JSON.stringify(ci));
         await p.evaluate(() => { window.__klatka = 0; }); await kamera(z.x, z.z, { dz: 5, dx: 1.5 });
         if (przew) { zrob.przewrotka = false; await zrzut("przewrotka_0_kontakt"); await doCzasu(0.5); await zrzut("przewrotka_1"); await doCzasu(0.6); await zrzut("przewrotka_2_plecy"); await doCzasu(0.9); await zrzut("przewrotka_3_wstaje"); }
         else { zrob.strzal = false; await doCzasu(0.12); await zrzut("strzal_rozprysk_0"); console.log("rozprysk:", JSON.stringify(await p.evaluate(() => { const r = window.__rdzen; let k = r.siatki?.[0]?.mesh; while (k?.parent) k = k.parent; let o = null;
