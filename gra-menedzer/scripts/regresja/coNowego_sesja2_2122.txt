@@ -51,3 +51,5 @@ Podgląd stadionu w „Mój klub” pojawia się bez długiego zacięcia ekranu.
 Kluby komputera zwalniają i dobierają zawodników tak samo bez względu na to, czy grę zapisywano i wczytywano.
 Profil zawodnika pokazuje zakończony sezon w juniorach od razu po końcu sezonu, a nie dopiero po pierwszym meczu nowego.
 Mecz 3D po „GRAJ” rusza płynniej: obraz rozgrzewa się wcześniej w tym samym wariancie, w jakim potem jest rysowany.
+Mecz zawodnika w drugim zespole klubu widać w kalendarzu jako osobny mecz, a karta zawodnika liczy go do sezonu z dopiskiem; liczby meczów, goli i asyst są te same w każdym oknie kariery zawodnika.
+Po „Dalej” gra liczy dzień w częściach, więc ekran nie zamiera na słabszym telefonie; wynik dnia jest ten sam, a zapis zawsze obejmuje cały dzień.
