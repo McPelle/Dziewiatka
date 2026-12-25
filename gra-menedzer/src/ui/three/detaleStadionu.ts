@@ -139,7 +139,7 @@ export function dodajDetale(grupa: THREE.Group, k: KontekstDetali): Detale {
     if (pos.length) {
       const sg = new THREE.BufferGeometry(); sg.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); sg.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); sg.computeVertexNormals();
       const siatkaP = new THREE.Mesh(sg, new THREE.MeshBasicMaterial({ map: texSiatki(), transparent: true, alphaTest: 0.2, side: THREE.DoubleSide, depthWrite: false }));
-      siatkaP.userData.wyposazenie = slupy.userData.wyposazenie = "pilkochwyt"; // wolno w pasie za bramką (tester kolizji boiska)
+      siatkaP.name = "siatkaPilkochwytu"; siatkaP.userData.wyposazenie = slupy.userData.wyposazenie = "pilkochwyt"; // wolno w pasie za bramką (tester kolizji boiska)
       g.add(siatkaP, slupy);
     }
   }
@@ -188,7 +188,7 @@ export function dodajDetale(grupa: THREE.Group, k: KontekstDetali): Detale {
       cx.fillStyle = a; cx.fillRect(0, 0, 32, 10); cx.fillStyle = b; cx.fillRect(0, 10, 32, 10); if (i === 4) { cx.fillStyle = "#003399"; cx.fillRect(0, 0, 32, 20); cx.fillStyle = "#ffcc00"; for (let s = 0; s < 12; s++) cx.fillRect(16 + Math.cos(s / 1.9) * 6, 10 + Math.sin(s / 1.9) * 6, 1.5, 1.5); }
       const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
       const geo = new THREE.PlaneGeometry(1.8, 1.1, 6, 1); geo.translate(0.9, 0, 0);
-      const fl = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map: t, side: THREE.DoubleSide })); fl.position.set(x + 0.05, h - 0.6, fz); g.add(fl); flagi.push(fl);
+      const fl = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map: t, side: THREE.DoubleSide })); fl.position.set(x + 0.05, h - 0.6, fz); fl.name = "flagaMasztu"; g.add(fl); flagi.push(fl);
     }
     const kier = r() * Math.PI * 2; // kierunek wiatru (z DNA dnia — stały dla obiektu w tej scenie)
     animacje.push((t) => { flagi.forEach((f, i) => { f.rotation.y = kier + Math.sin(t * 1.6 + i) * 0.25; const pz = f.geometry.attributes.position as THREE.BufferAttribute; for (let j = 0; j < pz.count; j++) { const x = pz.getX(j); pz.setZ(j, Math.sin(t * 5 + x * 3 + i) * 0.12 * x); } pz.needsUpdate = true; }); });

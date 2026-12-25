@@ -44,7 +44,7 @@ export function otoczenieNowejSceny(k: KontekstOtoczenia): OtoczenieSceny | null
   const oprawy = oprawyMeczu(root, pusto ? [] : (m.oprawyPlan ?? []), { DL, SZ, herbDom, herbGosc, obrysMlyna });
   let race: Race | undefined, raceT = derby && m.min <= 1 ? 8 : 0, raceWidac = 0;
   // race w wersji bez światła punktowego: światło włączane z racami zmieniałoby liczbę świateł sceny (przebudowa shaderów, koszt piksela)
-  if (!pusto) { race = stworzRace(pozycjeRac(lekki ? 24 : 60, obrysMlyna(), DL, SZ), true); race.grupa.visible = false; root.add(race.grupa); }
+  if (!pusto) { race = stworzRace(pozycjeRac(lekki ? 24 : 60, obrysMlyna(), DL, SZ), lekki, { swiatlo: false, noc: !!k.noc }); race.grupa.visible = false; root.add(race.grupa); }
   let ostGd = m.gd, ostInc = (m.incydenty ?? []).length;
   let interwencja: THREE.Vector3 | null = null, interwencjaT = 0;
   const kam = new THREE.Vector3();
@@ -59,7 +59,7 @@ export function otoczenieNowejSceny(k: KontekstOtoczenia): OtoczenieSceny | null
   // druga scena powtórki akcji nad meczem (sesja 4: KontekstOtoczenia.powtorkaAkcji) — bez dźwięku, inaczej dublowałaby mecz pod spodem;
   // gwizdki sędziego gra sama scena (gwizdek rdzenia) — ze scenariuszy reakcji bez gwizdków
   const odpDzwiek = (k as { powtorkaAkcji?: boolean }).powtorkaAkcji ? () => {} : (() => { const od = podlaczDzwiek3D({ derby, bezGwizdka: true }); scena3DNadaje(true); return () => { od(); scena3DNadaje(false); }; })();
-  try { (globalThis as { __otoczenieNowejSceny?: unknown }).__otoczenieNowejSceny = { stan: () => ({ ...ludzie.stan(), oprawy: oprawy.length, race: !!race, raceT, flagi: root.children.length, trybuny: rezTryb?.log.slice(-10) ?? null }), wymus: (typ: string) => typ === "rozgrzewka" ? ludzie.wymusRozgrzewke() : rezTryb?.wymus(typ) }; } catch { /* diagnostyka */ }
+  try { (globalThis as { __otoczenieNowejSceny?: unknown }).__otoczenieNowejSceny = { stan: () => ({ ...ludzie.stan(), oprawy: oprawy.length, race: !!race, raceT, flagi: root.children.length, trybuny: rezTryb?.log.slice(-10) ?? null }), wymus: (typ: string) => typ === "rozgrzewka" ? ludzie.wymusRozgrzewke() : typ === "race" ? void (raceT = 600) : rezTryb?.wymus(typ) }; } catch { /* diagnostyka */ }
 
   return {
     klatka(t, dt, { m: mm, kamera, powtorka }) {
