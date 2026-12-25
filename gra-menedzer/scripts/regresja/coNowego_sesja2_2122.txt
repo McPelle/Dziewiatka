@@ -56,3 +56,4 @@ Po „Dalej” gra liczy dzień w częściach, więc ekran nie zamiera na słabs
 Gra schowana w tło w trakcie liczenia dnia zapisuje cały dzień, a wczytanie innego zapisu w tej chwili nie miesza dwóch karier.
 Mecz 3D: scena meczu buduje się przed obrazami strojów i postaci, których akurat nie widać, więc nie czeka na nie w kolejce.
 Długie przeglądanie klubów i zawodników z grafiką 3D zużywa mniej pamięci (iPhone nie zamyka karty) — portrety wyglądają tak samo.
+Mecz zapisany przed „GRAJ” po wczytaniu gra się tak samo jak bez przerwy — ten sam wynik i te same zdarzenia, w karierze menedżera i zawodnika.

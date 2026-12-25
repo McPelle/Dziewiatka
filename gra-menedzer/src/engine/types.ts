@@ -600,6 +600,7 @@ export interface StanGry {
   znaniZawodnicy?: string[]; // kadra przy ostatniej prezentacji (do wykrywania nowych)
   prognoza?: import("./pogoda").Prognoza; // prognoza pogody na mecz tej kolejki
   ziarnoPogody?: string; // ziarno generatora pogody (engine/generatorPogody) — stała historia pogody kariery
+  ziarnoMeczow?: string; // P43 (sesja 2): baza ziarna meczów gracza (engine/ziarnoMeczuGracza) — przypięta przed meczem, jedzie w zapisie
   wedrujacaOprawa?: import("./trybunyKibicow/typy").WedrujacaOprawa; // łatka 1.10: wędrująca oprawa „Do boju Polsko” (własny projekt) — przechodzi przez zgody i układy, historia trasy
   trudnosc?: string; // poziom trudności (engine/trudnosc): latwy | sredni | trudny | bardzoTrudny | legendarny (dawny „normalny” = sredni)
   trudnoscKariery?: import("./trudnosc/stan").StanTrudnosci; // historia poziomu: start, obniżenia, jeden zapis, pamięć kibiców

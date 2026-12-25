@@ -24,6 +24,7 @@ import { akcentA, M } from "./motyw";
 export function SzybkiMecz({ onWstecz }: { onWstecz: () => void }) {
   // świat gry per region (podokręg) — prawdziwe kluby od Ekstraklasy po B-klasę z oryginalnymi herbami; tworzony na żądanie
   const swiaty = useRef(new Map<number, StanGry>());
+  const ziarnoQ = useRef(0); // P43 (sesja 2): szybki mecz to nie kariera — każde „Graj” losuje nowe ziarno (jak dotąd)
   const [region, setRegion] = useState(() => Math.max(0, SCIEZKI.findIndex((x) => x.nazwa.startsWith("Pomorskie"))));
   const swiat = (i: number) => { let w = swiaty.current.get(i); if (!w) { w = nowaGra("Trener", SCIEZKI[i]); swiaty.current.set(i, w); } return w; };
   const s = useMemo(() => swiat(region), [region]);
@@ -56,6 +57,7 @@ export function SzybkiMecz({ onWstecz }: { onWstecz: () => void }) {
     rozpocznijKariere(w, dom); // „Twoja” drużyna = gospodarz (sterujesz nią w meczu)
     w.samouczekZrobiony = true; // 1.19 C: szybki mecz to nie kariera — bez samouczka „Witaj, trenerze!” nad sceną
     w.okres = undefined;
+    ziarnoQ.current = Math.floor(Math.random() * 4294967296) >>> 0;
     setGra(w); setWynik(null); setGram([dom, g]);
   };
   // Po powrocie z meczu pojawia się wskazówka dla wybranej pary w tym samym regionie.
@@ -103,7 +105,7 @@ export function SzybkiMecz({ onWstecz }: { onWstecz: () => void }) {
           </Pressable>); })}
         </>}
       </ScrollView>
-      {gram && gra && <MeczNaZywo s={gra} para={gram} puchar={puchar ? { nazwa: "Szybki mecz — puchar", dogrywka: true, neutralny: false } : undefined}
+      {gram && gra && <MeczNaZywo s={gra} para={gram} opcje={{ ziarno: ziarnoQ.current }} puchar={puchar ? { nazwa: "Szybki mecz — puchar", dogrywka: true, neutralny: false } : undefined}
         onAnuluj={() => setGram(null)} onKoniec={(m) => { setGram(null); setWynik(m); }} />}
       <Modal visible={!!wynik} transparent animationType="fade" onRequestClose={() => setWynik(null)}>
         <View style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.7)", justifyContent: "center", padding: 24 }}>
