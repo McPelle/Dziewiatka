@@ -65,6 +65,9 @@ export function meczT(s: StanGry, E: EdycjaT, nr: string, a: number, b: number, 
 }
 
 /** Tabela grupy: futsal 3/1/0, plaża 3/2/1; przy równej liczbie punktów — mecze bezpośrednie (punkty, bramki), bilans, gole, rozstawienie. */
+/** Tabela grupy turnieju (międzynarodowe i klubowe w tle). Plaża: 3 pkt — zwycięstwo w czasie gry, 2 — po dogrywce, 1 — po karnych,
+ *  0 — porażka (Beach Soccer Worldwide, zasady rozgrywek na beachsoccer.com — „Laws of the game”, sprawdzone 25.12.2026; ta sama
+ *  punktacja co regulamin PZPN 2026 art. 8 ust. 1); futsal 3/1/0. */
 export function tabelaT(E: EdycjaT, ids: number[], mecze: MeczT[]): WierszT[] {
   const licz = (zb: Set<number>) => {
     const t = new Map(ids.filter((i) => zb.has(i)).map((i) => [i, { i, m: 0, pkt: 0, bz: 0, bs: 0 }]));

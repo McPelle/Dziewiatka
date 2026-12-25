@@ -6340,6 +6340,36 @@ async function sekcja100HalaSesja3() {
       const lod = /geo\.setIndex\(indeksLod\(src, c4k, !!o\.boso\)\)/.test(czytaj("src/ui/three/pilkarzModel.ts")); // G56 + scalenie S5 d01b7e9e2: LOD 1/2 boso bez getrów, skarpet i butów w siatce stroju
       ok(okT && zLata === 0 && zZapasu > 0 && droga && lod && JSON.stringify(s) === s0,
         `plaża to lato (G58): temperatura ubioru z terminu plaży = temperaturaPlazy ${okT} (${tMin}–${Math.max(...tP.map(({ t }: any) => t.temp))} °C; futsal bez terminu); w najchłodniejszym terminie zawodnicy i sędziowie bez długich rękawów, rękawiczek, termo, czapek zimowych i długich lajkr: ${zLata} (dawny zapas 16 °C: ${zZapasu}); droga termin → scena (tylko z profilem dyscypliny — 11 × 11 bez zmian) → haki ubioru i tłum areny ${droga}; LOD boso ${lod}; zapis bez zmian`); }
+    // 2.1.27 (G58 reszta, sesja 3): tłum plaży latem — szorty (goła łydka), klapki, więcej czapek z daszkiem przez wspólny uniform
+    // U_UBIOR.uLato; ustawia go TYLKO scena dyscypliny z temperaturą (plaża ≥ LATO_TLUMU) i zeruje przy zwolnieniu — 11 × 11 i hala bez zmian
+    { const UK = await import("../../src/ui/three/zasoby/ubiorKibicow"), k3 = czytaj("src/ui/three/zasoby/kibic3d.ts"), g3 = czytaj("src/ui/mecz3d/MeczGrany3D.tsx");
+      const okL = UK.U_UBIOR.uLato.value === 0 && /sh\.uniforms\.uLato = U_UBIOR\.uLato/.test(k3) && /uLato > 0\.5 && d4 < 0\.7 && vLok\.y < 0\.02\) \? skora : spodnie/.test(k3)
+        && /U_UBIOR\.uLato\.value = dys && o\.temp != null && o\.temp >= LATO_TLUMU \? 1 : 0/.test(g3) && /__zwolnij = \(\) => \{ cancelAnimationFrame\(raf\); U_UBIOR\.uLato\.value = 0;/.test(g3);
+      ok(okL, "plaża latem (G58): tłum w szortach, klapkach i czapkach z daszkiem tylko na plaży (uLato z temperatury terminu), zerowane przy zwolnieniu sceny; 11 × 11 i hala bez zmian"); }
+    // 2.1.27 (G118, sesja 3): punkty za mecz na plaży — 3 w czasie gry, 2 po dogrywce, 1 po karnych, 0 porażka (regulamin rozgrywek piłki
+    // plażowej PZPN 2026, art. 8 ust. 1; MP — art. 2 ust. 3 pkt 2 i art. 8); ta sama reguła we wszystkich tabelach plaży (liga, finały MP,
+    // grupy Pucharu Polski, turnieje międzynarodowe i klubowe w tle) i 1:1 w każdej karierze (jeden moduł silnika); futsal 3/1/0
+    { const L0 = (await import("../../src/engine/futsalPlaza/liga")); const m = (o: any) => ({ a: 0, b: 1, ga: 4, gb: 4, data: "2026-07-01", ...o });
+      const p1 = L0.punktyFP("plaza", m({ ga: 5, gb: 3 })), p2 = L0.punktyFP("plaza", m({ roz: "dogr", ga: 5, gb: 4 })), p3 = L0.punktyFP("plaza", m({ roz: "karne", karne: [3, 2] })), pf = L0.punktyFP("futsal", m({ ga: 2, gb: 2 }));
+      const reg = /karne \? 1 : (?:m\.|x\.)?dogr \? 2 : 3|roz === "karne" \? 1 : m\.roz === "dogr" \? 2 : 3/;
+      const zrodla = ["src/engine/futsalPlaza/liga.ts", "src/engine/futsalPlaza/finaly.ts", "src/engine/futsalPlaza/puchar.ts", "src/engine/futsalPlaza/turniej.ts"].map((f) => reg.test(czytaj(f)));
+      const kariery = [swiatMenedzera(), swiatZawodnika()].map((w) => { const s = JSON.parse(JSON.stringify(w)) as any; delete s.futsalPlaza; const L = FP.ligaFP(s, "pEkstra", 2026, undefined);
+        for (let k = 0; k < L.terminy.length; k++) L.wyniki[k] = L.terminarz[k].filter(([a, b]: number[]) => a >= 0 && b >= 0).map(([a, b]: number[]) => FP.symulujMecz(s, L, k, a, b));
+        const t = FP.tabelaFP(L), suma = L.wyniki.flat().reduce((x: number, mm: any) => { const [a, b] = L0.punktyFP("plaza", mm); return x + a + b; }, 0);
+        return { suma, tab: t.reduce((x: number, w: any) => x + w.pkt + (w.ujemne ?? 0), 0), wd: t.reduce((x: number, w: any) => x + w.wDogr, 0), wk: t.reduce((x: number, w: any) => x + w.wKarne, 0) }; });
+      const okP = JSON.stringify([p1, p2, p3, pf]) === JSON.stringify([[3, 0], [2, 0], [1, 0], [1, 1]]) && zrodla.every(Boolean) && kariery.every((k) => k.suma === k.tab);
+      ok(okP, `plaża — punkty 3/2/1/0 (PZPN 2026 art. 8 ust. 1): czas gry ${p1}, dogrywka ${p2}, karne ${p3}, futsal remis ${pf}; ta sama reguła w liga/finały/puchar/turnieje ${zrodla.join("/")}; kariery menedżer i zawodnik: suma punktów meczów = tabela (${kariery.map((k) => `${k.suma}=${k.tab}, po dogrywce ${k.wd}, po karnych ${k.wk}`).join("; ")})`); }
+    // 2.1.27 (G61, sesja 3): prawdziwe osoby Futsal Ekstraklasy 2026/27 — warstwa danych: stałe, unikalne id, te same w każdej karierze,
+    // deterministycznie i bez zapisu w stanie (świat 11 × 11 bez zmian); połączenie z bazą 11 × 11 tylko przy zgodnym nazwisku i dacie urodzenia
+    { const R = await import("../../src/engine/futsalPlaza/realniFP"); const D = await import("../../src/data/kadryFutsalFE");
+      const swiaty = [swiatMenedzera(), swiatZawodnika()].map((w) => JSON.parse(JSON.stringify(w)) as any);
+      const przed = swiaty.map((s) => JSON.stringify(s)); const listy = swiaty.map((s) => R.osobyRealneFE(s)); const po = swiaty.map((s) => JSON.stringify(s));
+      const n = D.KADRY_FE.reduce((x, k) => x + k.kadra.length, 0), ids = listy[0].map((o) => o.id), unik = new Set(ids).size === ids.length;
+      const zgodne = JSON.stringify(listy[0]) === JSON.stringify(listy[1]) && JSON.stringify(listy[0]) === JSON.stringify(R.osobyRealneFE(swiaty[0]));
+      const kolizja = ids.filter((id) => swiaty.some((s) => !!s.zawodnicy[id])).length;
+      const zle = listy.flatMap((l, i) => l.filter((o) => o.polaczonyZ && (swiaty[i].zawodnicy[o.polaczonyZ]?.dataUr !== o.dataUr))).length;
+      const ok1 = ids.length === n && unik && zgodne && przed.every((x, i) => x === po[i]) && kolizja === 0 && zle === 0 && D.KADRY_FE_STRONA.sezon === "2026/2027";
+      ok(ok1, `Futsal Ekstraklasa 2026/27 — ${ids.length}/${n} prawdziwych osób, id unikalne ${unik}, kariery menedżer i zawodnik 1:1 ${zgodne}, stan bez zmian ${przed.every((x, i) => x === po[i])}, kolizje id ${kolizja}, połączenia z 11 × 11 ${listy[0].filter((o) => o.polaczonyZ).length} (błędnych ${zle})`); }
     // 2.1.20: komplety hali i plaży jako dane i ekonomia (FE art. 32.5, 32.1 b, 10.8; umowa sprzętowa wspólnym kodem sponsorów 11 × 11)
     { const KP = await import("../../src/engine/futsalPlaza/komplety"), SZ = await import("../../src/engine/generatorSponsorow/szczebel"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
       const E = FP.ligaFP(s, "fEkstra", 2026, undefined), Z = FP.ligaFP(s, "fZPN", 2026, "mazowieckie"), B = FP.ligaFP(s, "pEkstra", 2027, undefined);
