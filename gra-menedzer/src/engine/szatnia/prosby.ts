@@ -70,6 +70,10 @@ export function osobowoscTrenera(s: StanGry): OsobowoscTrenera {
   return { opis: `${ch.temperament}, ${ch.styl}; ${ch.slaba}`, otwartosc: otw, ton, mlodzi: ml };
 }
 
+function maUstalenieSfg(s: StanGry, zid: string, rodzaj: RodzajSfg): boolean {
+  return s.szatnia?.ustalenia?.[zid]?.some((u) => u.typ === "sfg" && u.rodzaj === rodzaj && u.doDnia > dzienGry(s)) ?? false;
+}
+
 const ogr = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
 
 /** Ocena prośby (czysta): argumenty, szansa zgody, zalecenie. Szansa = uzasadnienie prośby (zasługa) + zaufanie do trenera
@@ -127,12 +131,15 @@ export function ocenProsbe(s: StanGry, zid: string, p: ProsbaZawodnika, ton: Ton
   } else if (SFG.has(p.rola)) {
     const rodzaj = p.rola as RodzajSfg;
     const ob = wykonawca(s, rodzaj);
-    if (ob === zid) blokada = `Już wykonujesz: ${NAZWA_SFG[rodzaj].toLowerCase()}.`;
+    // AUTO wyznacza wykonawcę na bieżący mecz. Ustalenie na 60 dni obowiązuje też podczas pobytu na ławce.
+    if (maUstalenieSfg(s, zid, rodzaj)) blokada = `Masz już ustalenie z trenerem: ${NAZWA_SFG[rodzaj].toLowerCase()}.`;
+    else if (ob === zid && !s.taktyka.auto) blokada = `Już wykonujesz: ${NAZWA_SFG[rodzaj].toLowerCase()}.`;
     if (z.poz === "BR") blokada = "Bramkarz nie wykonuje stałych fragmentów w tej drużynie.";
     const f = OCENA_SFG[rodzaj]; const diff = f(z) - (ob && s.zawodnicy[ob] ? f(s.zawodnicy[ob]) : 0);
     m = ogr(diff * 0.3, -3, 2);
     baza = -0.3;
-    arg.push(diff >= 0 ? "+ na treningach wykonujesz je lepiej" : `− ${ob ? imieINazwisko(s.zawodnicy[ob]) : "obecny wykonawca"} jest skuteczniejszy (różnica ${PL(Math.abs(diff))})`);
+    if (ob === zid) arg.push("± jesteś wykonawcą w bieżącym planie meczowym");
+    else arg.push(diff >= 0 ? "+ na treningach wykonujesz je lepiej" : `− ${ob ? imieINazwisko(s.zawodnicy[ob]) : "obecny wykonawca"} jest skuteczniejszy (różnica ${PL(Math.abs(diff))})`);
   } else {
     const rk = rankingKapitanski(s, kid).indexOf(zid) + 1;
     m = (z.wiek >= 24 ? 0.6 : z.wiek <= 20 ? -0.8 : 0) + (rk > 0 && rk <= 5 ? 0.7 : rk > 10 || rk === 0 ? -0.7 : 0);
@@ -163,7 +170,7 @@ export function faktyProsby(s: StanGry, zid: string, p: ProsbaZawodnika, ton: To
     const l = kadraKlubu(s, kid).find((y) => y.id !== zid && y.poz === z.poz && (y.kontuzja > 0 || y.zawieszenie > 0) && minutyZawodnika(s, y).udzial >= 50);
     if (l) f.luka = { imie: l.imie, nazwisko: l.nazwisko };
   }
-  if (SFG.has(temat as RolaProsby)) { const ob = wykonawca(s, temat as RodzajSfg); const o = ob ? s.zawodnicy[ob] : undefined; if (o && o.id !== zid) f.wykonawca = { imie: o.imie, nazwisko: o.nazwisko }; }
+  if (SFG.has(temat as RolaProsby)) { const ob = wykonawca(s, temat as RodzajSfg); const o = ob ? s.zawodnicy[ob] : undefined; if (ob === zid && s.taktyka.auto) f.przedluzenieSfg = true; else if (o && o.id !== zid) f.wykonawca = { imie: o.imie, nazwisko: o.nazwisko }; }
   const h = hierarchiaKapitanow(s, kid); const kap = h[0] && h[0] !== zid ? s.zawodnicy[h[0]] : undefined; if (kap) f.kapitan = { imie: kap.imie, nazwisko: kap.nazwisko };
   const ost = s.szatnia?.rozmowy[zid]?.[0];
   if (ost) f.poprzednia = { temat: ost.temat, decyzja: ost.decyzja, dni: Math.max(1, dzienGry(s) - ost.licznik) };
@@ -272,7 +279,7 @@ export function prosbaZawodnika(s: StanGry, zid: string): ProsbaZawodnika | null
   if (z.kontuzja > 0 || z.zawieszenie > 0) return null;
   for (const rodzaj of ["karne", "wolne", "rozne"] as RodzajSfg[]) {
     const ob = wykonawca(s, rodzaj);
-    if (z.poz !== "BR" && ob && ob !== zid && s.zawodnicy[ob] && OCENA_SFG[rodzaj](z) >= OCENA_SFG[rodzaj](s.zawodnicy[ob]) + 4) return { temat: "rola", rola: rodzaj };
+    if (z.poz !== "BR" && ob && ob !== zid && s.zawodnicy[ob] && !maUstalenieSfg(s, zid, rodzaj) && OCENA_SFG[rodzaj](z) >= OCENA_SFG[rodzaj](s.zawodnicy[ob]) + 4) return { temat: "rola", rola: rodzaj };
   }
   if (z.prosiOTransfer && !z.wystawiony && z.morale < 45) return { temat: "transfer" }; // 2.0.2
   if (z.kontraktTyp !== "amator" && z.kontraktDo <= s.sezon && s.kolejka >= 8 && z.morale >= 50 && !(s.negocjacje ?? []).some((n) => n.zawodnikId === zid && n.etap !== "zakonczona" && n.etap !== "zerwana")) return { temat: "kontrakt" }; // 2.0.2
