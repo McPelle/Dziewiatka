@@ -18,7 +18,7 @@ import { profil, materialPierscienia, type UniformyOpaski } from "./opaski3d"; /
 import { teksturaNapisuMarki } from "./teksturaLogo";
 import { opaskaNaRekaw } from "../../engine/generatorNaszywek/rekawy";
 import { projektOpaskiKlubowej, tonWTon, type DruzynaOpaski, type ZnakWodnyOpaski } from "../../engine/generatorBrandinguLig/opaskaKlubowa"; // 2.1.18: opaski klubowe
-import { herbWodny, kluczZnakowOpaski, pierwszyPlan, wczytajZnakiOpaski, type ObrazyOpaski, type UkladOpaski, type ZnakiOpaski } from "./opaskaZnaki"; // G41: herb i znak rozgrywek na opasce
+import { herbWodny, kluczZnakowOpaski, koloryTla, pierwszyPlan, tloOpaski, wczytajZnakiOpaski, type ObrazyOpaski, type PomiarPlanu, type UkladOpaski, type ZnakiOpaski } from "./opaskaZnaki"; // G41: herb i znak rozgrywek na opasce
 import { dostosujTeksture, zrodlo4k } from "../jakosc4k/tekstury3d"; // 2.1.18: tekstury opasek przez potok 4K // 2.1.15: opaska kapitana zawsze kontrastowa do rękawa (ten sam generator co nadruk)
 import { KOLUMNY } from "./wlosy/karty";
 import type { FryzuraMeczowa, PlasterNosa } from "../../engine/wygladDodatki";
@@ -572,7 +572,9 @@ export function brzegRekawa(geo: THREE.BufferGeometry, zn: 1 | -1, os: OsRamieni
 /** Szerokość opaski kapitana (m) i odstęp od dołu rękawa. */
 export const OPASKA_KAPITANA = { szer: 0.05, odBrzegu: 0.036 } as const;
 export interface OpaskaKapitana3D { kolor: string; napis: string; obwodka?: string; kolorNapisu?: string; /** 2.1.18: znak wodny ton w ton (opaska klubowa) */ znak?: ZnakWodnyOpaski; /** 2.1.18: cienka krawędź w kolorze obwódki */ krawedz?: boolean;
-  /** G41 (sesja 7): herb (wodny/ostry) i znak rozgrywek obok „C” — opaskaZnaki.ts */ znaki?: ZnakiOpaski }
+  /** G41 (sesja 7): herb (wodny/ostry) i znak rozgrywek obok „C” — opaskaZnaki.ts */ znaki?: ZnakiOpaski;
+  /** G41 (wzór gracza): obie barwy drużyny (wejście) i barwy zapasowe opaski jednokolorowej — rekawy.opaskaNaRekaw */ tlo?: [string, string]; zapas?: string[];
+  /** G41: po ułożeniu do rękawu — druga barwa (pas środkowy) i obwódka „C” */ kolor2?: string; obwodkaNapisu?: string }
 const texKapitana = new Map<string, THREE.CanvasTexture>();
 /** Szerokość płótna tekstur opaski (obwód) i wysokość (szerokość taśmy) — „ultra”: 2048×256 (splot widać z bliska). */
 const OPW = 2048, OPH = 256;
@@ -612,19 +614,21 @@ function znakWodnyOpaski(g: CanvasRenderingContext2D, z: ZnakWodnyOpaski) {
 export function teksturaOpaskiKapitana(o: OpaskaKapitana3D): THREE.Texture | null {
   if (typeof document === "undefined") return null;
   const W4 = zrodlo4k(OPH / OPW), sk = W4 / OPW; // 2.1.18: rozdzielczość wg profilu (4K 4096×512, słaby 1024×128), rysunek w skali
-  const k = `${o.kolor}|${o.napis}|${o.kolorNapisu ?? ""}|${o.krawedz ? o.obwodka : ""}|${o.znak ? `${o.znak.monogram}:${o.znak.wzor}:${o.znak.kolor}` : ""}|${kluczZnakowOpaski(o.znaki)}|${W4}`; let t = texKapitana.get(k); if (t) return t;
+  const k = `${o.kolor}|${o.kolor2 ?? ""}|${o.obwodkaNapisu ?? ""}|${o.napis}|${o.kolorNapisu ?? ""}|${o.krawedz ? o.obwodka : ""}|${o.znak ? `${o.znak.monogram}:${o.znak.wzor}:${o.znak.kolor}` : ""}|${kluczZnakowOpaski(o.znaki)}|${W4}`; let t = texKapitana.get(k); if (t) return t;
   const c = document.createElement("canvas"); c.width = W4; c.height = Math.round(OPH * sk); const g = c.getContext("2d")!;
   const U: UkladOpaski = { W: OPW, H: OPH, xC: OP_C.x, sx: OP_C.sx, lustro: OP_C.lustro, font: OP_C.font, wolne: (x) => !(Math.abs(x - OP_C.x) < 300 || (x > OP_RZEP.x0 - 140 && x < OP_RZEP.x1 + 50)) };
   // G41: rysunek jako funkcja — pierwszy raz bez obrazów (od razu), drugi po wczytaniu herbu i znaku (ta sama tekstura, needsUpdate)
+  let pomiar: PomiarPlanu | undefined;
   const rysuj = (ob: ObrazyOpaski) => { g.setTransform(sk, 0, 0, sk, 0, 0);
   const jas = (h: string) => { const n = parseInt(h.slice(1), 16); return ((n >> 16) * 0.299 + ((n >> 8) & 255) * 0.587 + (n & 255) * 0.114) / 255; };
   const J = jas(o.kolor), cien = J > 0.5 ? "0,0,0" : "0,0,0", swiatlo = "255,255,255";
-  g.fillStyle = o.kolor; g.fillRect(0, 0, OPW, OPH);
+  tloOpaski(g, U, { kolor: o.kolor, kolor2: o.kolor2 }); // G41: tło w obu barwach drużyny (pasy) — jedna barwa tylko z przepisu
   // dzianina: rzędy oczek (prążek poprzeczny ton w ton) + pojedyncze włókna — ziarno stałe, ten sam wzór na każdej opasce
   let z = 1234567; const los = () => ((z = (z * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
   for (let y = 0; y < OPH; y += 4) for (let x = (y / 4) % 2 ? 0 : 3; x < OPW; x += 6) { g.fillStyle = `rgba(${swiatlo},${0.035 + los() * 0.03})`; g.fillRect(x, y, 4, 2); g.fillStyle = `rgba(${cien},${0.05 + los() * 0.03})`; g.fillRect(x, y + 2, 4, 1); }
   for (let i = 0; i < 2600; i++) { const x = los() * OPW, y = los() * OPH; g.fillStyle = `rgba(${los() > 0.5 ? swiatlo : cien},${0.04 + los() * 0.05})`; g.fillRect(x, y, 1 + los() * 5, 1); }
-  if (o.znaki?.herb?.tryb === "wodny" && ob.herb) herbWodny(g, U, ob.herb, o.kolor, W4 >= 4096); // G41: herb klubu ton w ton zamiast monogramu
+  const wodny = o.znaki?.herb?.tryb === "wodny" && !!ob.herb;
+  if (wodny) herbWodny(g, U, ob.herb!, { kolor: o.kolor, kolor2: o.kolor2 }, W4 >= 4096); // G41: herb klubu ton w ton zamiast monogramu
   else if (o.znak) znakWodnyOpaski(g, W4 >= 4096 ? { ...o.znak, kolor: tonWTon(o.kolor, 0.17) } : o.znak); // 4K: znak czytelny z bliska (nadal ton w ton); zapas: klub bez herbu
   // cienka krawędź kontrastowa (opaska klubowa w barwach na rękawie w tym samym kolorze) — 2,5 mm przy brzegach
   if (o.krawedz && o.obwodka) { g.fillStyle = o.obwodka; g.fillRect(0, 4, OPW, 13); g.fillRect(0, OPH - 17, OPW, 13); }
@@ -645,7 +649,8 @@ export function teksturaOpaskiKapitana(o: OpaskaKapitana3D): THREE.Texture | nul
   g.strokeStyle = ciemna ? "rgba(255,255,255,0.42)" : "rgba(0,0,0,0.45)"; g.lineWidth = 3; g.setLineDash([11, 8]); g.strokeRect(OP_RZEP.x0 + 12, 28, 144, 200); g.setLineDash([]);
   // „C” haftowane — zewnątrz ramienia (u = 0) i z przodu (u ≈ 0,17), bez lustra: cień haftu, nici ukośne z połyskiem
   const kn0 = o.kolorNapisu ?? (J > 0.6 ? "#111111" : "#ffffff");
-  if (o.znaki && (ob.znak || (o.znaki.herb?.tryb === "ostry" && ob.herb))) pierwszyPlan(g, U, { napis: o.napis, kolorNapisu: kn0, kolor: o.kolor }, o.znaki, ob); // G41: „C” + znak obok, razem na środku zewnętrznej strony
+  if ((o.znaki && (ob.znak || (o.znaki.herb?.tryb === "ostry" && ob.herb))) || o.kolor2 || o.obwodkaNapisu) // G41: „C” + znak obok, razem na środku zewnętrznej strony; dwubarwne tło — „C” z obwódką
+    pomiar = pierwszyPlan(g, U, { napis: o.napis, kolorNapisu: kn0, kolor: o.kolor, kolor2: o.kolor2, obwodkaNapisu: o.obwodkaNapisu, tla: koloryTla({ kolor: o.kolor, kolor2: o.kolor2 }, wodny, W4 >= 4096) }, o.znaki ?? {}, ob);
   else if (o.napis) {
     const kn = kn0;
     g.font = `900 ${OP_C.font}px 'Arial Black', Arial, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
@@ -658,7 +663,7 @@ export function teksturaOpaskiKapitana(o: OpaskaKapitana3D): THREE.Texture | nul
   }
   };
   rysuj({});
-  t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.userData.wspolna = true;
+  t = new THREE.CanvasTexture(c); t.userData.pomiar = () => pomiar; t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.userData.wspolna = true;
   if (o.znaki && (o.znaki.herb || o.znaki.znakR)) { const tt = t; tt.userData.gotowa = wczytajZnakiOpaski(o.znaki, o.kolor).then((ob) => { if (ob.herb || ob.znak) { rysuj(ob); tt.needsUpdate = true; } return ob; }).catch(() => undefined); } // G41
   dostosujTeksture(t, undefined, { nazwa: "opaska-kapitana", scena: "wspolne" }); t.anisotropy = Math.max(8, t.anisotropy);
   if (texKapitana.size > 8) { const [k0, t0] = texKapitana.entries().next().value as [string, THREE.CanvasTexture]; texKapitana.delete(k0); t0.dispose(); }
@@ -827,7 +832,8 @@ function geometriaOpaskiKapitana(zr: THREE.BufferGeometry, t0: number, t1: numbe
 }
 /** Opaska klubowa kapitana (sceny bez rozgrywek: ceremonie, feta) — jak engine/generatorBrandinguLig/edycje.opaskaKapitana dla
  *  zwykłego meczu: drugi kolor klubu, gdy nie jest biały; inaczej żółć kapitańska. Kontrast do rękawa pilnuje opaskaKapitana3D. */
-export function opaskaKlubowa(kit: { baza: string; dodatek?: string }, druzyna?: DruzynaOpaski): OpaskaKapitana3D {
+export function opaskaKlubowa(kit: { baza: string; dodatek?: string }, druzyna?: DruzynaOpaski, /** G41: opaska z rozgrywek sceny (naszywkiObraz.opaskaSceny) — ta sama co w meczu */ zRozgrywek?: OpaskaKapitana3D | null): OpaskaKapitana3D {
+  if (zRozgrywek) return zRozgrywek;
   if (druzyna) { const p = projektOpaskiKlubowej(druzyna, [kit.baza, kit.dodatek ?? kit.baza]); return { kolor: p.kolor, napis: "C", obwodka: p.obwodka, znak: p.znak }; } // 2.1.18: ten sam generator co mecz
   const d = kit.dodatek?.toLowerCase(); return { kolor: d && d !== "#ffffff" ? kit.dodatek! : "#ffd200", napis: "C" };
 }
@@ -857,7 +863,7 @@ const geoKapitana = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
 export function opaskaKapitana3D(rig: Rig, o0: OpaskaKapitana3D | null, lekka: boolean, kolorRekawa?: string, druga?: { kolor: string } | null) {
   // kolor z rozgrywek, ale ZAWSZE widoczny na rękawie (kontrast ≥ 3:1 — biały strój nie dostaje białej opaski); znak wodny ton w ton
   // przeliczony do koloru po korekcie kontrastu
-  const o = o0 && kolorRekawa ? (() => { const r = opaskaNaRekaw({ ...o0, znak: o0.znak ?? o0.znaki }, kolorRekawa); return { kolor: r.kolor, napis: r.napis, obwodka: r.obwodka, kolorNapisu: r.kolorNapisu, krawedz: r.krawedz,
+  const o = o0 && kolorRekawa ? (() => { const r = opaskaNaRekaw({ ...o0, znak: o0.znak ?? o0.znaki }, kolorRekawa); return { kolor: r.kolor, napis: r.napis, obwodka: r.obwodka, kolorNapisu: r.kolorNapisu, krawedz: r.krawedz, kolor2: r.kolor2, obwodkaNapisu: r.obwodkaNapisu,
     znak: o0.znak ? { ...o0.znak, kolor: r.kolor.toLowerCase() === o0.kolor.toLowerCase() ? o0.znak.kolor : tonWTon(r.kolor, 0.1) } : undefined, znaki: o0.znaki }; })() : o0;
   for (const sm of czesciSiatki(rig, ["Koszulka"])) for (const st of sm.children.filter((c) => c.name === "opaskaKapitana2115" || c.name === "opaskaDruga2118")) sm.remove(st);
   for (const sm of czesciSiatki(rig, ["Koszulka"])) uniformOpaski(sm.material as THREE.Material).value.set(0, 0); // maska rękawu tylko tam, gdzie opaska jest

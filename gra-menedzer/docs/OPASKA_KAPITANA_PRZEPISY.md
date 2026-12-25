@@ -47,6 +47,28 @@ W danych gry kategoria nie zmienia organizatora.
 W UEFA i w kadrach ten wariant nie występuje.
 **Opaska żałobna** bez zmian: czarna, IFAB 4.5 (neutralny znak żałoby).
 
+## Wzór gracza (25.12.2026, wersja 2.1.27)
+
+Słowa gracza: „w tle BARWY KLUBU ORAZ HERB jako znak wodny, na wierzchu „C” i znak rozgrywek, w których grają”. Dotyczy wszystkich drużyn:
+klubów (Ekstraklasa → klasa C, puchary, sparingi, hala, plaża) i reprezentacji (A, młodzież, kobiety, futsal, plaża — każdej federacji).
+
+- TŁO — obie barwy drużyny w pasach wzdłuż opaski (`rekawy.opaskaNaRekaw`, `opaskaZnaki.tloOpaski`). Pasy zewnętrzne mają barwę,
+  która lepiej odcina się od rękawu. Pas środkowy ma drugą barwę. Klub: barwy klubu z danych gry, nie kolory kompletu. Kadra:
+  barwy narodowe (`opaskaKlubowa.barwyNarodowe`: Polska — biel i czerwień kompletu domowego 2026, inne — komplet domowy kadry A
+  z danych reprezentacji zagranicznych). Biel i czerń pojawiają się tylko wtedy, gdy są barwą drużyny (wyjątek: cienka krawędź,
+  gdy żadna barwa nie ma ≥ 3:1 do rękawu).
+- HERB — duży znak wodny ton w ton w barwie każdego pasu. Jest na środku strony do kamery, za „C” i znakiem, i powtarza się
+  co 1/5 obwodu (`opaskaZnaki.herbWodny`). Tylko tam, gdzie tabela daje `herb wodny`.
+- WIERZCH — „C” i obok znak rozgrywek (naszywka prawego rękawu tego meczu). Obie rzeczy są w pełnym kolorze i mieszczą się na
+  widocznej stronie ramienia (`pierwszyPlan` zmniejsza je, gdy są za szerokie). „C” dostaje obwódkę, gdy nie ma ≥ 4,5:1 do każdej
+  barwy tła i do odcieni znaku wodnego. Znak dostaje obwódkę haftu, gdy zlewa się z którąś barwą.
+- Przepis ma pierwszeństwo przed wzorem. UEFA (eliminacje, kadry) i FIFA (kadry poza turniejami finałowymi): tło w barwach drużyny,
+  „C” i herb ostry, bez znaku wodnego i bez znaku rozgrywek. Opaska organizatora (faza ligowa UEFA, turnieje finałowe FIFA)
+  i BSWW: jedna barwa wg tabeli. Gdy ta barwa zlewa się z rękawem, gra bierze barwę drużyny (`zapas`), a nie biel ani czerń.
+  Kadra Polski w finale MŚ ma więc opaskę czerwoną.
+- Sceny poza meczem (ceremonia mistrzostwa, feta) mają tę samą opaskę (`naszywkiObraz.opaskaSceny`). Hala i plaża — `naszywkiObraz.opaskaHali`.
+  Płaski nadruk rękawu (`wzorStroju.malujElement`) rysuje się tym samym kodem co bryła 3D.
+
 ## Kontrast
 
 - „C” — biała albo prawie czarna, zawsze ta z wyższym kontrastem do opaski (`rekawy.napisNa`). Kontrast ≥ 4,5:1 (minimum dla dowolnego koloru opaski to 4,58:1); sprawdza to tester.
