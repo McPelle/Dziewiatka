@@ -1,12 +1,16 @@
 // G61 (sesja 3): PRAWDZIWE kadry i trenerzy drużyn Futsal Ekstraklasy — dosłownie ze stron kadr oficjalnego serwisu ligi
-// (futsalekstraklasa.pl, /zawodnicy/<drużyna> i /zespol/<drużyna>; odczyt 25.12.2026, strony oznaczone „Aktualny sezon 2027/2028” —
-// wariantu 2026/27 serwis nie udostępnia w treści strony). Imię i nazwisko jednym ciągiem jak na stronie (bez rozdzielania i poprawek);
+// (futsalekstraklasa.pl, /zawodnicy/<drużyna> i /zespol/<drużyna>; odczyt 25.12.2026). Etykieta strony „Aktualny sezon 2027/2028” jest
+// błędna — to kadry sezonu 2026/27. Dowód (sprawdzone 25.12.2026, 4 drużyny): strony klubów — piastgliwice.com „Sezon 26/27” (kadra z tymi
+// samymi numerami, trener Juninho), legiafutsal.com „Sezon 2026/27” (kadra, sztab M. Karczyński), jagielloniafutsal.pl „Kadra sezon 2026/2027”
+// (trener „Vasko Vujović”), bts.rekord.com.pl (14.12.2026 „sezonu 2026/27”, 23.12.2026 trener J. López García); składy meczowe z protokołów
+// ligi 29.08–03.10.2026 (mecze 2756, 2770, 2778, 2785, 2799, 2808) z tymi samymi zawodnikami i numerami; regulamin ligi 2026-27. Zmiany po
+// starcie sezonu (np. 21.12.2026 odejście J. Garcíi z Piasta) — świat gry żyje dalej sam, kadry tu = stan na start kariery. Imię i nazwisko jednym ciągiem jak na stronie (bez rozdzielania i poprawek);
 // poz: BR bramkarz, ROZ rozgrywający, SKR skrzydłowy, PIV pivot (brak — strona nie podaje); ur — data urodzenia (brak — strona nie
 // podaje albo podaje błędną: Dmytro Dibrova „26.10.176”); kraj — narodowość ze strony („Polskie” u M. Suchockiego zapisane jako Polska).
 // Dane jeszcze NIE są podłączone do świata gry (kadry z osób świata — skladyFP); podłączenie: G61, osobny krok. Źródło tylko tu i w README.
 export interface ZawodnikKadryFE { nazwa: string; nr?: number; ur?: string; poz?: "BR" | "ROZ" | "SKR" | "PIV"; kraj?: string }
 export interface KadraFE { druzyna: string; trener: string; kadra: ZawodnikKadryFE[] }
-export const KADRY_FE_STRONA = { odczyt: "2026-12-25", sezonStrony: "2027/2028" } as const;
+export const KADRY_FE_STRONA = { odczyt: "2026-12-25", sezonStrony: "2027/2028", sezon: "2026/2027" } as const;
 export const KADRY_FE: KadraFE[] = [
   { druzyna: "Piast Gliwice", trener: "Juninho", kadra: [
     { nazwa: "Bruno Graça", nr: 2, ur: "1999-10-26", poz: "ROZ", kraj: "Portugalia" },

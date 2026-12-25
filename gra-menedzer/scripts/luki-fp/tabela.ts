@@ -37,13 +37,17 @@ w.push("## Kompletność pól (odsetek prawdziwych)", "", `| Pole | Futsal (${pr
 w.push("## Kadry reprezentacji (futsal, plaża)", "", "| Pole | Stan |", "|---|---|",
   "| Herb federacji | P dla krajów z plikiem (data/reprezentacje-zagraniczne/herby.ts, G60 sesji 7); inne — neutralne pole |",
   "| Strój kadry | — (mecze kadr hali i plaży nie mają sceny 3D ani widoku stroju) |",
-  "| Powołania (prawdziwi zawodnicy) | — (kadry z osób świata gry; prawdziwe powołania — G61 pkt 3) |",
-  "| Trener kadry | — |", "",
+  "| Powołania futsal (prawdziwi zawodnicy) | — (jedyne źródło: Wikipedia pl i en, powołania na dwumecz z Irlandią Północną, XI 2026 — bez drugiego niezależnego źródła; PZPN 403) |",
+  "| Trener kadry futsalu | — (Błażej Korczyński wg Wikipedii pl i en — bez drugiego niezależnego źródła; PZPN 403) |",
+  "| Powołania plaża (prawdziwi zawodnicy) | P* częściowo — skład meczowy z oficjalnego serwisu BSWW (24.05.2026, EBSL El Puerto de Santa María): 12 nazwisk, imię tylko u bramkarza (F. Mańka), bez klubów — src/data/kadryPolskiFP.ts |",
+  "| Trener kadry plażowej | P* — Andrzej Szłapa (BSWW beachsoccer.com/teams/Poland i Wikipedia pl, zgodne) — src/data/kadryPolskiFP.ts |", "",
   `**Razem:** ${wszystkie} pól, z czego nie-prawdziwych (M lub —): **${luki}**. Po każdej łatce podać, ile ubyło.`, "",
   "## Próby (źródła, data)", "", "- 25.12.2026 — stan wyjściowy tabeli (bez nowych wyszukiwań; herby klubów sprawdza sesja 7 w G64).",
   "- 25.12.2026 — lista uczestników Ekstraklasy piłki plażowej 2026: Wikipedia (pl, en — liczba drużyn 10, mistrz 2025 KP Łódź) NIE podaje składu sezonu 2026; komunikaty PZPN z listą — pzpn.pl odmawia (403), laczynaspilka.pl odmawia (403); wyszukiwarka bez innych źródeł. Zostaje 6 drużyn z kpzpn.pl (finały MP 2026), 4 modelowe.",
   "- 25.12.2026 — I liga futsalu 2026/27 (grupy, drużyny): terminarze PZPN tylko jako PDF na pzpn.pl (403); serwisy z wyników wyszukiwania dotyczą piłki 11-osobowej. Drużyny I ligi modelowe.",
   "- 25.12.2026 — kadry i trenerzy 16 drużyn Futsal Ekstraklasy z oficjalnego serwisu ligi (270 zawodników; strony oznaczone sezonem 2027/2028, wariantu 2026/27 brak w treści) — src/data/kadryFutsalFE.ts.",
+  "- 25.12.2026 — weryfikacja sezonu kadr Futsal Ekstraklasy na 4 drużynach (Piast, Jagiellonia, Legia, Rekord): strony klubów („Sezon 26/27”, „Sezon 2026/27”, „Kadra sezon 2026/2027”, komunikaty Rekordu XII 2026) i protokoły meczów ligi 29.08–03.10.2026 zgodne z kadrami — etykieta 2027/2028 błędna, kadry = 2026/27.",
+  "- 25.12.2026 — kadry Polski: futsal — Wikipedia pl i en (trener B. Korczyński, powołania XI 2026), brak drugiego niezależnego źródła (pzpn.pl 403; uefa.com bez sprawdzonego adresu) → luka; plaża — beachsoccer.com (trener A. Szłapa, skład meczu 24.05.2026 bez imion i klubów), Wikipedia pl zgodna co do trenera; skład z klubami w Wikipedii z 2023 (nieaktualny).",
   "- 25.12.2026 — punktacja plaży 3/2/1/0 w turniejach BSWW potwierdzona (beachsoccer.com, „Laws of the game”) — poza tabelą klubów.", "");
 const out = path.resolve(process.cwd(), process.argv[2] ?? "docs/LUKI_HALA_PLAZA.md"); fs.writeFileSync(out, w.join("\n"));
 console.log(`zapisano ${out}: ${wszystkie} pól, luk ${luki}`);
