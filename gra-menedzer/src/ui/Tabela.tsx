@@ -219,7 +219,7 @@ export function Tabela({ s, juniorzy, zawodnik }: { s: StanGry; juniorzy?: KatJu
                 <View key={w.klubId} style={[st.wiersz, { gap: 8, paddingVertical: 6, borderTopWidth: i ? 1 : 0, borderTopColor: K.linia }]}>
                   <Text style={[st.maly, { width: 18, fontWeight: "800" }]}>{i + 1}.</Text>
                   <Herb klub={s.kluby[w.klubId]} rozmiar={22} />
-                  <Text style={[st.tekst, { flex: 1, fontSize: 14 }]} numberOfLines={1}>{nazwaWyswietlana(s.kluby[w.klubId].nazwa)}</Text>
+                  <Text style={[st.tekst, { flex: 1, fontSize: 14 }]} numberOfLines={2} /* Z8: długie nazwy klubów bez „…” */>{nazwaWyswietlana(s.kluby[w.klubId].nazwa)}</Text>
                   <Text style={{ color: K.zielony, fontWeight: "900", fontSize: 15 }}>{w.bs}</Text>
                   <Text style={[st.maly, { fontSize: 11 }]}>str.</Text>
                 </View>
