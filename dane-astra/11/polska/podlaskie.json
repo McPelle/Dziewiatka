@@ -1,0 +1,31 @@
+[
+  {
+    "nazwaWGrze": {
+      "wartosc": "Verta Suwałki",
+      "zrodla": [
+        "ZADANIE_ASTRA_PILKA_11.md#lista-1"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "nazwaWZrodle": {
+      "wartosc": "KS Verta Suwałki",
+      "zrodla": [
+        "https://podlaskizpn.org/index.php/2026/07/08/a-klasa-podzial-na-grupy-w-sezonie-2026-27/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "liga": {
+      "wartosc": "Klasa A, grupa 1",
+      "zrodla": [
+        "https://podlaskizpn.org/index.php/2026/07/08/a-klasa-podzial-na-grupy-w-sezonie-2026-27/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    }
+  }
+]

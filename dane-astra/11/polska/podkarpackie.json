@@ -1,0 +1,272 @@
+[
+  {
+    "nazwaWGrze": {
+      "wartosc": "AP Wisłok Strzyżów",
+      "zrodla": [
+        "ZADANIE_ASTRA_PILKA_11.md#lista-1"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "nazwaWZrodle": {
+      "wartosc": "Akademia Piłkarska Wisłok Strzyżów",
+      "zrodla": [
+        "https://podkarpackizpn.pl/kluby-2/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "wykaz ZPN bez sezonu",
+      "oficjalne": true
+    },
+    "liga": {
+      "wartosc": "Klasa B, Rzeszów II (Strzyżów)",
+      "zrodla": [
+        "https://pilkalokalna.pl/club/ap-wislok-strzyzow/",
+        "https://symuliga.pl/team/8095/ap-wislok-strzyzow"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "herb": {
+      "wartosc": "herby/polska/podkarpackie/ap-wislok-strzyzow.png",
+      "zrodla": [
+        "https://apwislokstrzyzow.pl/kontakt/",
+        "https://apwislokstrzyzow.pl/wp-content/uploads/elementor/thumbs/cropped-AP-Wislok-Strzyzow-Logo_Akademia_256-q8ywf4ljpjn6h53sxbxcloakdslrmydh2ughfap1hs.webp"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "rozmiarHerbu": {
+      "wartosc": "200 × 200 px, mała rozdzielczość",
+      "zrodla": [
+        "https://apwislokstrzyzow.pl/wp-content/uploads/elementor/thumbs/cropped-AP-Wislok-Strzyzow-Logo_Akademia_256-q8ywf4ljpjn6h53sxbxcloakdslrmydh2ughfap1hs.webp"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    }
+  },
+  {
+    "nazwaWGrze": {
+      "wartosc": "GAS Baranów Sandomierski",
+      "zrodla": [
+        "ZADANIE_ASTRA_PILKA_11.md#lista-1"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "nazwaWZrodle": {
+      "wartosc": "Gminna Akademia Sportu Baranów Sandomierski",
+      "zrodla": [
+        "https://podkarpackizpn.pl/kluby-2/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "wykaz ZPN bez sezonu",
+      "oficjalne": true
+    },
+    "liga": {
+      "wartosc": "Klasa B, Stalowa Wola I",
+      "zrodla": [
+        "https://radarmeczy.pl/klub/1557-gas-baranow-sandomierski",
+        "https://www.podkarpacielive.pl/stalowa-wola/stalowa-wola-klasa-b-gr-i"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "rokZalozenia": {
+      "wartosc": 2020,
+      "zrodla": [
+        "https://baranowsandomierski.pl/wp-content/uploads/2021/06/raport-2020.pdf#page=47",
+        "https://baranowsandomierski.pl/o-gminie/stowarzyszenia/kluby-sportowe/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2020",
+      "oficjalne": true
+    }
+  },
+  {
+    "nazwaWGrze": {
+      "wartosc": "KS Pełnatycze",
+      "zrodla": [
+        "ZADANIE_ASTRA_PILKA_11.md#lista-1"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "nazwaWZrodle": {
+      "wartosc": "KS w Pełnatyczach",
+      "zrodla": [
+        "https://podkarpackizpn.pl/kluby-2/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "wykaz ZPN bez sezonu",
+      "oficjalne": true
+    },
+    "liga": {
+      "wartosc": "Klasa B, Przeworsk",
+      "zrodla": [
+        "https://pilkalokalna.pl/klasa-b-przeworsk/",
+        "https://sprytne.pl/pilka-nozna/podkarpacki-zpn-klasa-b-grupa-przeworsk"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    }
+  },
+  {
+    "nazwaWGrze": {
+      "wartosc": "Korona Bojanów",
+      "zrodla": [
+        "ZADANIE_ASTRA_PILKA_11.md#lista-1"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "nazwaWZrodle": {
+      "wartosc": "Gminny Klub Sportowy KORONA Bojanów",
+      "zrodla": [
+        "https://bojanow.pl/asp/wyniki-otwartego-konkursu-ofert-z-zakresu-kultury-fizycznej-i-sportu%2C345%2Cartykul%2C1%2C1387"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026",
+      "oficjalne": true
+    },
+    "liga": {
+      "wartosc": "Klasa B, Stalowa Wola II",
+      "zrodla": [
+        "https://pilkalokalna.pl/club/korona-bojanow/",
+        "https://www.podkarpacielive.pl/zawodnik/27334%2Cmoskal-wiktor"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    }
+  },
+  {
+    "nazwaWGrze": {
+      "wartosc": "LKS Olszynka",
+      "zrodla": [
+        "ZADANIE_ASTRA_PILKA_11.md#lista-1"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "nazwaWZrodle": {
+      "wartosc": "LKS Olszynka w Olszynce",
+      "zrodla": [
+        "https://podkarpackizpn.pl/kluby-2/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "wykaz ZPN bez sezonu",
+      "oficjalne": true
+    },
+    "liga": {
+      "wartosc": "Klasa B, Przemyśl (Jarosław II)",
+      "zrodla": [
+        "https://pilkalokalna.pl/match/lks-olszynka-czuwaj-ii-przemy%C5%9Bl-2026-10-24/",
+        "https://regionalnyfutbol.pl/liga%2Cklasa-b-podkarpacka-grupa-jaroslaw-ii-sezon-2026-2027%2Cks-ii-arlamow.html"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    }
+  },
+  {
+    "nazwaWGrze": {
+      "wartosc": "Olimpia Boratyn",
+      "zrodla": [
+        "ZADANIE_ASTRA_PILKA_11.md#lista-1"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "nazwaWZrodle": {
+      "wartosc": "Olimpia Boratyn",
+      "zrodla": [
+        "https://pilkalokalna.pl/match/olimpia-boratyn-ks-przedmie%C5%9Bcie-jaros%C5%82aw-2026-10-11/",
+        "https://regionalnyfutbol.pl/liga%2Cklasa-b-podkarpacka-grupa-jaroslaw-i-sezon-2026-2027%2Colimpia-boratyn.html"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "liga": {
+      "wartosc": "Klasa B, Jarosław I",
+      "zrodla": [
+        "https://pilkalokalna.pl/match/olimpia-boratyn-ks-przedmie%C5%9Bcie-jaros%C5%82aw-2026-10-11/",
+        "https://regionalnyfutbol.pl/liga%2Cklasa-b-podkarpacka-grupa-jaroslaw-i-sezon-2026-2027%2Colimpia-boratyn.html"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    }
+  },
+  {
+    "nazwaWGrze": {
+      "wartosc": "Pasja Krosno",
+      "zrodla": [
+        "ZADANIE_ASTRA_PILKA_11.md#lista-1"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "nazwaWZrodle": {
+      "wartosc": "Klub Sportowy Pasja Krosno",
+      "zrodla": [
+        "https://podkarpackizpn.pl/kluby-2/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "wykaz ZPN bez sezonu",
+      "oficjalne": true
+    },
+    "liga": {
+      "wartosc": "Klasa B, Krosno IV",
+      "zrodla": [
+        "https://radarmeczy.pl/mecz/28980",
+        "https://www.podkarpacielive.pl/statystyki/krosno/krosno-klasa-b-gr-iv"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    }
+  },
+  {
+    "nazwaWGrze": {
+      "wartosc": "Wiar Sierakośce",
+      "zrodla": [
+        "ZADANIE_ASTRA_PILKA_11.md#lista-1"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "nazwaWZrodle": {
+      "wartosc": "WKS Wiar Sierakośce",
+      "zrodla": [
+        "https://podkarpackizpn.pl/wp-content/uploads/2026/04/OBSADA-24-26.04.pdf#page=14"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2025/26",
+      "oficjalne": true
+    },
+    "liga": {
+      "wartosc": "Klasa B, Przemyśl (Jarosław II)",
+      "zrodla": [
+        "https://pilkalokalna.pl/club/wiar-sierakosce/",
+        "https://regionalnyfutbol.pl/liga%2Cklasa-b-podkarpacka-grupa-jaroslaw-ii-sezon-2026-2027%2Cwiar-sierakosce.html"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    }
+  }
+]

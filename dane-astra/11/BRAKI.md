@@ -19,3 +19,15 @@ Dziewięć PNG z tabel i protokołu MZPN ma 64 × 64 px. Potrzebne większe wers
 ### Uzupełnienie AFC • 25.12.2026
 
 Rozwiązano wcześniejszy brak BHU i BRU. Potwierdzono wizualnie znaki w [katalogu AFC](https://www.the-afc.com/en/about_afc/member_associations.html/). Zachowano tła i proporcje. BRU, MAC, SIN, TJK i TKM przekonwertowano z JPEG do PNG. KGZ 300 × 300 i TLS 300 × 324 wymagają większych wersji. [Statut Timoru Wschodniego](https://assets.the-afc.com/downloads/member-associations/Statutes__Electoral_Codes/Timor-Leste/FFTL-Statutes-%28Edition-2024%29---Portuguese.pdf) potwierdza siedzibę, rok powstania pozostaje otwarty. Prezesi według wykazu AFC z dnia odczytu. Nie ustalono wszystkich dat objęcia funkcji. Dalsza weryfikacja NEP w BLEDY.md.
+
+## Lista 1 • pozycje 17–25 • 25.12.2026
+
+AP Wisłok Strzyżów ma mały plik z [oficjalnego kontaktu](https://apwislokstrzyzow.pl/kontakt/). Pozostałe źródła poniżej służą do porównania grafik. Nie importować bez potwierdzenia.
+
+- [GAS Baranów Sandomierski](https://pilkalokalna.pl/wp-content/uploads/2026/12/IMG_6498.png) • pojedyncze źródło lub rozbieżność opisana w BLEDY.md.
+- [LKS Olszynka](https://pilkalokalna.pl/wp-content/uploads/2023/07/358489251_6225752504139915_3234377365739354058_n.png) • pojedyncze źródło lub rozbieżność opisana w BLEDY.md.
+- [Olimpia Boratyn](https://pilkalokalna.pl/wp-content/uploads/2026/05/IMG_6789.png) • pojedyncze źródło lub rozbieżność opisana w BLEDY.md.
+- [Wiar Sierakośce](https://pilkalokalna.pl/wp-content/uploads/2025/07/IMG_8181.png) • pojedyncze źródło lub rozbieżność opisana w BLEDY.md.
+- [Korona Bojanów](https://pilkalokalna.pl/wp-content/uploads/2026/07/IMG_8883.png) • pojedyncze źródło lub rozbieżność opisana w BLEDY.md.
+- [Drugi plik GAS](https://www.podkarpacielive.pl/userfiles/arms/gas_baranow_1784803350.png), [archiwum gminy Bojanów](https://www.archiwum.bojanow.pl/sport30/klub-sportowy/345-gminny-klub-sportowy-qkoronaq-bojanow.html), [profil Pełnatycz](https://sprytne.pl/pilka-nozna/podkarpacki-zpn-klasa-b-grupa-przeworsk/ks-pelnatycze) i [profil Wiaru](https://pilkalokalna.pl/club/wiar-sierakosce/) nie otworzyły się bezpośrednio. Facebook zablokował wyszukiwanie Olimpii Boratyn.
+- Bez potwierdzonego znaku także [KS Pełnatycze](https://pilkalokalna.pl/klasa-b-przeworsk/), [Pasja Krosno](https://www.youtube.com/watch?v=wuBh8vHajjE), [Verta Suwałki](https://podlaskizpn.org/index.php/2026/07/08/a-klasa-podzial-na-grupy-w-sezonie-2026-27/). Dla pozostałych braków sprawdzić gminy, protokoły i transmisje z WIDEO.md. Nazwy źródłowe z wykazów nie przesądzają o aktualnej pełnej nazwie prawnej. Nie ustalono pozostałych roczników, barw i pojemności.
