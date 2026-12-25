@@ -70,3 +70,6 @@ Nic nie jest zmyślane: pozycje M i — to lista do uzupełnienia przy kolejnych
 ## Próby (źródła, data)
 
 - 25.12.2026 — stan wyjściowy tabeli (bez nowych wyszukiwań; herby klubów sprawdza sesja 7 w G64).
+- 25.12.2026 — lista uczestników Ekstraklasy piłki plażowej 2026: Wikipedia (pl, en — liczba drużyn 10, mistrz 2025 KP Łódź) NIE podaje składu sezonu 2026; komunikaty PZPN z listą — pzpn.pl odmawia (403), laczynaspilka.pl odmawia (403); wyszukiwarka bez innych źródeł. Zostaje 6 drużyn z kpzpn.pl (finały MP 2026), 4 modelowe.
+- 25.12.2026 — I liga futsalu 2026/27 (grupy, drużyny): terminarze PZPN tylko jako PDF na pzpn.pl (403); serwisy z wyników wyszukiwania dotyczą piłki 11-osobowej. Drużyny I ligi modelowe.
+- 25.12.2026 — punktacja plaży 3/2/1/0 w turniejach BSWW potwierdzona (beachsoccer.com, „Laws of the game”) — poza tabelą klubów.
