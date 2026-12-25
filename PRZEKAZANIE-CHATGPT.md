@@ -1,6 +1,7 @@
 # Dziewiątka — przekazanie pracy ChatGPT
 
 ⛔⛔ 10 KLUCZY (GRACZ 25.12, ZATWIERDZONE) — na tym się skupiamy, na maksa do 3 LUTEGO: 1 grafika (poziom nagrań EA FC 26), 2 silnik i płynność, 3 fizyka, 4 mechanika gry, 5 mądrzejszy przeciwnik, 6 dialogi/rozmowy/konferencje, 7 dźwięk i komentarz (głos nr 1), 8 ruch i animacje, 9 żywa kariera, 10 niezawodność i wygoda (menu bez zmian). Ponad tym: prawdziwe dane i każda postać inna. Pierwotny plan (226 pkt) obowiązuje. Po każdej łatce: ocena 10 kluczy dla gracza.
+⛔ 5 STAŁYCH ZASAD MECZU 3D (ZATWIERDZONE przez gracza 25.12): światło i pogoda; kamera jak w TV; twarze i emocje z bliska; żywy stadion; sterowanie palcem. Kolejność: jeden zawodnik, jedna kamera, jedno światło do końca, potem reszta. Przy KAŻDEJ zmianie grafiki pomiar pamięci (bin/pamiec_mecz.mjs, szczyt ≤ 650 MB na profilu iPhone Pro Max). Klucz 8 (ruch) razem z grafiką i fizyką, klucz 10 w każdej łatce, klucz 9 w 2.4.0 z rozmowami.
 
 Stan na: 25.12.2026, około 4:45 (czas polski). Plik aktualizuje Claude, czyli sesja koordynująca.
 
