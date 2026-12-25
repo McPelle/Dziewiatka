@@ -1,5 +1,5 @@
 {
-  "numer": "2.1.26",
+  "numer": "2.1.27",
   "data": "25.12.2026",
   "wydana": true,
   "coNowego": [
@@ -18,6 +18,25 @@
     "Komentator wita widzów stosownie do godziny; mały ekran: pełne nazwy klubów i płynniejsze listy."
   ],
   "historia": [
+    {
+      "numer": "2.1.27",
+      "data": "25.12.2026",
+      "coNowego": [
+        "Getry: jeden materiał od buta do góry, równo przylegają do nogi i pracują razem z kolanem.",
+        "Opaska kapitana: barwy i herb klubu oraz dokładnie ten sam znak rozgrywek co na rękawie koszulki; zmienia się z ligą, województwem i pucharem.",
+        "Mecz 3D: mniej pamięci na telefonie, po golu koledzy biegną do strzelca, a ustawienie do wznowienia jest zgodne z przepisami.",
+        "Trybuny: pełniejsze miejsca za bramkami i w dolnych rzędach; na plaży kibice w letnich ubraniach.",
+        "Futsal i plaża: klub bez prawdziwego herbu w danych ma neutralne pole ze skrótem nazwy, nie wymyślony znak.",
+        "Herby reprezentacji tylko oryginalne, z jednego źródła.",
+        "Taktyka: dwie nowe instrukcje dla zawodnika i bramkarza; analiza w przerwie ze strefami strat i jakością sytuacji obu drużyn.",
+        "Asystent przepisów: przycisk „Dlaczego?” przy blokadach i ostrzeżeniach.",
+        "Transfery: premie od zawodników kupionych i ekran „Ile mamy na sprzedanych”.",
+        "Kalendarz: data nie cofa się na styku sezonów, a przygotowania klubów ruszają po końcu ich własnej ligi.",
+        "Protokół meczu: powody kartek, osoby na ławce, delegat i obserwator.",
+        "Kariera zawodnika: prawdziwy trener klubu, zawsze z tą samą twarzą.",
+        "Komentator wita widzów stosownie do godziny; mały ekran: pełne nazwy klubów i płynniejsze listy."
+      ]
+    },
     {
       "numer": "2.1.26",
       "data": "25.12.2026",
