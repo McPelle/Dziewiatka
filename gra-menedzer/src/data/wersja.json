@@ -3,18 +3,17 @@
   "data": "25.12.2026",
   "wydana": true,
   "coNowego": [
-    "Mecz 3D: powtórka gola z kilku ujęć i skróty, ławki, sztab, służby i flagi wokół boiska, reżyser trybun, rozgrzewka rezerwowych.",
-    "Dźwięk meczu 3D: kopnięcia, gwizdki i reakcje trybun słychać dokładnie wtedy, gdy coś się dzieje, bez podwojeń.",
-    "Twarze zawodników: emocje po golu, pudle i urazie, naturalniejsze włosy, dredy, zarost, brwi, uszy i zęby.",
-    "Stroje w meczu 3D z czytelnym sponsorem, herbem i naszywkami rozgrywek; bluzy na wyjście z tunelu, brud i mokry strój, czapki zimowe.",
-    "Ubiór i pogoda: para z ust i śnieg wyglądają spokojniej, obraz zgodny z planem pogody na dany dzień.",
-    "Profil zawodnika pokazuje zakończony sezon w juniorach od razu po jego końcu (wcześniej znikał na całe lato).",
-    "Kontrakty: klauzula procentu od kolejnej sprzedaży działa w obie strony i za granicę, a kwota odstępnego zależy od szczebla.",
-    "Taktyka: rozsądniejsza rotacja zmęczonych zawodników, a plan zmian działa tak samo w meczu oglądanym i symulowanym.",
-    "Rozmowy z zawodnikami: każdy mówi po swojemu, bez powtarzania tych samych zdań u wszystkich.",
-    "Szybciej: „Mój klub”, zdjęcie drużyny, Tabela i podgląd stadionu mniej zacinają ekran na słabszych telefonach.",
-    "Zapis gry: ryzyko urazu od butów po wczytaniu jest takie samo jak w grze bez przerwy.",
-    "Spiker na hali: „przerwa na żądanie” i zapowiedź przedłużonego rzutu karnego tylko wtedy, gdy naprawdę jest."
+    "Mecz 3D: wyjście drużyn z tunelu z dziećmi z eskorty, powitanie i losowanie; w zimie kurtki i czapki, sędziowie z długim rękawem.",
+    "Mecz 3D rusza płynniej po „GRAJ”: stadion i otoczenie budują się małymi krokami, bez kilkusekundowych przestojów.",
+    "Herb klubu na koszulkach i bluzach w meczu 3D; numer i nazwisko chowają się pod kurtką, opaska kapitana leży równo.",
+    "Trybuny i noc: ciemniejsze widownie przy sztucznym świetle, ostrzejsze cienie, naturalniejsze twarze i ubrania kibiców.",
+    "Twarze i fryzury: naturalniejsza linia włosów.",
+    "Karta zawodnika: liczby meczów, goli i asyst są takie same jak w kalendarzu, także po przejściu z juniorów do seniorów i w drugim zespole klubu.",
+    "„Dalej” liczy dzień w częściach, więc ekran nie zamiera na słabszym telefonie; gra schowana w tło zapisuje cały dzień.",
+    "Finanse: klub komputera w długach albo z zagrożoną licencją sprzedaje zawodników w oknie, zamiast się zadłużać; Twój klub dostaje ostrzeżenie zarządu.",
+    "Hala i plaża: uzupełnione protokoły meczów i klasyfikacja fair play.",
+    "Spiker zapowiada serię rzutów karnych.",
+    "Rozmowa o stałych fragmentach: zawodnik odróżnia wybór na jeden mecz od roli ustalonej na dwa miesiące i nie prosi drugi raz o to samo."
   ],
   "historia": [
     {
