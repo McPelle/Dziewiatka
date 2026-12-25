@@ -13,7 +13,7 @@
 import * as THREE from "three";
 import { uniformOpaski } from "./bielizna3d";
 import { DOPAS_S, DOPAS_T, glowaKart4k, wagiTozsamosci, przyczepDoGlowy, siatkaOpaskiModelu } from "./wlosy/wlosyModelu"; // 2.1.13: opaska na włosy jak na portrecie
-import type { Rig } from "./pilkarzModel";
+import { BRZEG_GETRA_Y, type Rig } from "./pilkarzModel";
 import { profil, materialPierscienia, type UniformyOpaski } from "./opaski3d"; // 2.1.14: frotki i bandaże — ten sam pierścień i rysunek co opaski na ochraniaczach
 import { teksturaNapisuMarki } from "./teksturaLogo";
 import { opaskaNaRekaw } from "../../engine/generatorNaszywek/rekawy";
@@ -325,6 +325,14 @@ export function getryNadKolanemWariantu(rig: Rig, kolor: string, wariant: string
   // na skórze (bielizna3d, uGetOd–uGetDo z malowanym ściągaczem), bez osobnego rękawa i ściągacza. Rękaw 8 mm nad skórą w zgięciu
   // kolana przenikał się z pomalowaną skórą (łaty, poszarpana linia przez udo, „płetwy” za kolanem). Starszy model — rękaw jak w G47.
   if (wariant === "nadKolano") getryNadKolanem(rig, kolor, gora, lekka);
+}
+/** G135 cz. 3: pas dzianiny getra malowany na skórze [od, do] (m, poza spoczynkowa) albo null. Postać 4K: „do kolana” — nic (nad
+ *  brzegiem pod rzepką odsłonięta skóra), „nad kolano” — od pierścienia getra (0,48 m) do góry wariantu. Starszy model: jak 2.1.11
+ *  (0,49 m → góra, gdy getr sięga nad siatkę). Jedno miejsce dla ubior3d.getryKompletu i sprzet3d (nawyk). */
+export function pasGetraNaSkorze(rig: Rig, wariant: string, gora: number): [number, number] | null {
+  if (wariant === "zrolowane" || gora <= WYS_SIATKI_GETRA + 0.001) return null;
+  if (!getrNaSkorze4k(rig)) return [0.49, gora];
+  return wariant === "nadKolano" ? [0.3, gora] : null; // od 0,30 m: skóra spod getra, wyciągana w głębokim zgięciu ponad sztywną obręcz, też jest dzianiną (pod getrem niewidoczna)
 }
 /** G135: czy getr postaci leży na prawdziwej skórze (model 4K, uPod = 1 w materiale getra — pilkarzModel). */
 export function getrNaSkorze4k(rig: Rig): boolean {
