@@ -3250,7 +3250,10 @@ async function sekcja2122Spikerzy() {
     }
     ok(zle.length === 0 && Object.keys(J).length >= 20, `zestawy zdań spikera: ${Object.keys(J).length} języków (${Object.keys(J).join(", ")}), komplet ${KLUCZE.length} formuł, bez polskich liter w obcych, właściwe pismo, liczby z silnika, liczba mnoga minut${zle.length ? ` — BŁĘDY: ${zle.join("; ")}` : ""}`);
     const wyniki: string[] = [];
-    for (const [tryb, sw0] of [["menedżer", swiatMenedzera()], ["zawodnik", swiatZawodnika()]] as const) {
+    // Poprawka S6 (izolacja testu): świeże światy z ziarnem 4242 — wspólny swiatMenedzera() zmieniają wcześniejsze sekcje (74 gra na nim
+    // 480 meczów: forma, mecze, urazy), więc porównanie 1:1 zależało od kolejności sekcji (tak jak sekcje przy „czas wczytania” i 2.1.18)
+    ustawZiarno(4242); const swiatM78 = nowaGra("Trener Parytetu", SCIEZKI.find((x) => x.id === SCIEZKA)!); ustawZiarno(4242); const swiatZ78 = swiatDlaKreatora(SCIEZKA);
+    for (const [tryb, sw0] of [["menedżer", swiatM78], ["zawodnik", swiatZ78]] as const) {
       const st = JSON.parse(JSON.stringify(sw0)) as any; if (tryb === "zawodnik") { st.ludzieSwiata = JSON.parse(JSON.stringify((swiatMenedzera() as any).ludzieSwiata)); st.spikerzy = JSON.parse(JSON.stringify((swiatMenedzera() as any).spikerzy)); }
       const l = st.ligi[0]; st.mojKlub = l.kluby[l.kluby.length - 1];
       const polskie = Object.keys(st.kluby).map((id) => SP.spikerMeczu(st, { dom: { klubId: id }, gosc: { klubId: l.kluby[0] }, poziom: st.kluby[id].poziom } as any));
