@@ -48,3 +48,10 @@ export function skutekZoltejLigowej(s: StanGry, id: string): { n: number; pauza:
   const n = (z.kartki ?? 0) + 1;
   return { n, pauza: PAUZA_ZA_NAPOMNIENIA.pauza(n), nastepna: PAUZA_ZA_NAPOMNIENIA.pauza(n + 1) };
 }
+
+/** Czy silnik prowadzi ewidencję napomnień dla tego meczu ligowego: obie drużyny w lidze prowadzonego klubu i jedna z nich to ten klub.
+ *  Ten sam warunek w każdej karierze (menedżer, zawodnik, własny klub) — widok komentarza pyta silnik i sam nie zna klubu gracza. */
+export function ewidencjaZoltychMeczu(s: StanGry, domId: string, goscId: string): boolean {
+  const liga = s.ligi[(s.kluby[s.mojKlub]?.poziom ?? 0) - 1];
+  return !!liga && liga.kluby.includes(domId) && liga.kluby.includes(goscId) && (domId === s.mojKlub || goscId === s.mojKlub);
+}
