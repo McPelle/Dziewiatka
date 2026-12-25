@@ -667,6 +667,10 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       let urazyHaka = ((m as { urazy?: unknown[] }).urazy ?? []).length, koniecHaka = !!m.koniec;
       let klatek = 0, autoT = 0, rozmiarR = "", polUbioru = 0, powtWgrana = false, bezPostaci = false;
       const KLIP_Z_MIEJSCA = 0.46; // studio ruchu: przyjecieGlowa — kontakt 0,46 s (RUCH_STUDIO_KONTAKT)
+      // 2.1.27 (sesja 3): przewrotka — chwile kontaktu (czas rdzenia) do uniesienia piłki w obrazie (na żywo i w powtórce ta sama krzywa)
+      const przewK: number[] = [], H_PRZEW = 1.15;
+      const uniesieniePrzewrotki = (t: number) => { let h = 0; for (const tk of przewK) { const d = t - tk;
+        if (d >= -0.32 && d <= 0) { const s = (d + 0.32) / 0.32; h = Math.max(h, H_PRZEW * s * s * (3 - 2 * s)); } else if (d > 0 && d < 1.2) h = Math.max(h, H_PRZEW * Math.exp(-d / 0.18)); } return h; };
       const oslP: [number, number] = [0, 0]; // Astra test-7: przesunięcie piłki w obrazie (osłona przy prowadzeniu), układ rdzenia
       // LOD postaci (sesja 5: ustawLod 0/1/2 w locie, bez klonu) wg wysokości postaci na ekranie w pikselach bufora — kamera TV ma
       // wąski obiektyw, więc liczy się obraz, nie metry. Progi: pełna ≥ 160 px (zbliżenia, powtórki), średnia ≥ 55 px, dalej daleka;
@@ -797,7 +801,8 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
           // zamach strzału / podania przed kontaktem (rdzeń: odgrywacz.zamach — kopnięcie po stałym przygotowaniu): klip rusza wcześniej,
           // tak by kontakt stopy z klipu (KONTAKT klipu studia / generatora) wypadł w chwili, gdy rdzeń wypuszcza piłkę
           const zam = od.zamach, zamT = zam && zam.kto === id ? zam : null;
-          if (zamT) { p.poza = zamT.strzal ? "strzal" : "podanie"; p.pozaT = Math.max(p.pozaT, 0.45); if (HALA) p.g.userData.typStrzalu = zamT.strzal ? HALA.technikaStrzalu(id) : undefined; } // hala / plaża: gol z przewrotki / woleja wg relacji (klip studia)
+          if (zamT) { p.poza = zamT.strzal ? "strzal" : "podanie"; p.pozaT = Math.max(p.pozaT, 0.45); if (HALA) p.g.userData.typStrzalu = zamT.strzal ? HALA.technikaStrzalu(id) : undefined; }
+          if (zamT?.strzal && HALA?.technikaStrzalu(id) === "przewrotka") { const tk = od.t + zamT.za, i = przewK.findIndex((x) => Math.abs(x - tk) < 0.6); if (i >= 0) przewK[i] = tk; else { przewK.push(tk); if (przewK.length > 8) przewK.shift(); } } // hala / plaża: gol z przewrotki / woleja wg relacji (klip studia)
           { const gl = od.glowka;
             if (gl && (id === gl.zw || id === gl.rw)) {
               const h = od.wyskokGlowki(id); skokG = h > 0;
@@ -871,6 +876,9 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
           if (!kl && og && tg >= 0 && tg < 0.8) { const yv = og.p[1] - 4.905 * tg * tg;
             if (yv > bp[1]) { const s2 = Math.min(1, tg / Math.sqrt(Math.max(0.05, og.p[1] - R_PILKI) / 4.905)), e = s2 * s2 * (3 - 2 * s2);
               pilka.position.set((og.p[0] + (bp[0] - og.p[0]) * e) * f, yv + R_PILKI * 0.6, (og.p[2] + (bp[2] - og.p[2]) * e) * f); } } }
+        // 2.1.27 (sesja 3, poprawka w obszarze sesji 4): przewrotka — piłka w powietrzu w chwili kontaktu (rdzeń prowadzi ją przy ziemi): w obrazie
+        // unosi się w ostatnich 0,32 s przed kontaktem na ~1,15 m i po kontakcie płynnie wraca na tor strzału rdzenia. Tylko obraz (wynik bez zmian).
+        if (przewK.length) pilka.position.y += uniesieniePrzewrotki(kl ? kl.t : od.t);
         // Astra test-7 → MeczGrany3D: osłona piłki przy prowadzeniu (kontaktPrzyPilce.oslonaPilki — ten sam moduł co stara scena). Rdzeń trzyma
         // piłkę stale 0,6 m przed zawodnikiem; w obrazie najbliższy rywal (< 2,3 m, nie w wślizgu/upadku) skraca wypuszczenie i odsuwa piłkę
         // na bok od siebie. Tylko przesunięcie w obrazie (wygładzone) — rdzeń, zdarzenia, wynik i losowania bez zmian.
