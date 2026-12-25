@@ -6254,7 +6254,8 @@ async function sekcja143Mecz3DWydajnosc() {
 // przebiegu modyfikowane przez wcześniejsze sekcje (mecze, kariery) i przestają być porównywalne między trybami.
 let _m6: StanGry | null = null, _z6: StanGry | null = null;
 const swiatM6 = () => { if (!_m6) { ustawZiarno(4242); _m6 = nowaGra("Trener Parytetu", SCIEZKI.find((x) => x.id === SCIEZKA)!); } return _m6; };
-const swiatZ6 = () => { if (!_z6) { ustawZiarno(4242); _z6 = swiatDlaKreatora(SCIEZKA); } return _z6; };
+/** G6-74: rozpoczęta kariera zawodnika (karieraZawodnika ustawione) — zawodnik w klubie amatorskim spoza meczów testowych. */
+const swiatZ6 = () => { if (!_z6) { ustawZiarno(4242); let z = swiatDlaKreatora(SCIEZKA); const kl = klubyStartowe(z, "amator"); z = stworzKariereZawodnika(z, { imie: "Jan", nazwisko: "Parytetowy", dataUr: `04.04.${z.sezon - 19}`, pozS: "SP", noga: "prawa", wzrost: 181, start: "amator", klubId: kl[kl.length - 1].klubId }); _z6 = z; } return _z6; };
 const klonS6 = (s0: StanGry) => { const s = JSON.parse(JSON.stringify(s0)) as StanGry; if (!s.mojKlub || !s.kluby[s.mojKlub]) { const l = s.ligi[0]; s.mojKlub = l.kluby[l.kluby.length - 1]; } if (!s.taktyka.sklad?.length) s.taktyka.sklad = []; return s; };
 const kodTZ = () => kodModulu("src/engine/taktykaZespolu");
 function wspolneTZ6(nazwa: string) {
@@ -6281,7 +6282,7 @@ async function sekcja180Formacje() {
   ok(nowe.every((f) => F.formacjeGry(Object.keys(ME.FORMACJE)).includes(f)) && /formacjeGry\(Object\.keys\(FORMACJE\)\)/.test(czytaj("src/ui/TaktykaPanel.tsx")) && /formacjeGry\(Object\.keys\(FORMACJE\)\)/.test(czytaj("src/ui/MeczNaZywo.tsx")), "gracz wybiera je w Taktyce i w meczu na żywo");
   ok(nowe.every((f) => GT.formacjeAsystenta().includes(f)) && new Set(GT.formacjeAsystenta()).size === GT.formacjeAsystenta().length, "asystent AUTO rozważa je w rankingu formacji (bez duplikatów z wariantami)");
   const m = klonS6(swiatM6()), z = klonS6(swiatZ6());
-  const ul = (s: StanGry) => Object.keys(s.kluby).map((k) => TZ.tozsamoscTrenera(s, k).ulubiona);
+  const ul = (s: StanGry) => Object.keys(swiatM6().kluby).map((k) => TZ.tozsamoscTrenera(s, k).ulubiona); // po kluczu klubu (kariera zawodnika zmienia kolejność kluczy)
   const uM = ul(m), uZ = ul(z);
   ok(uM.filter((f) => nowe.includes(f)).length > 0, `trenerzy AI grają nowymi formacjami (ulubiona: ${uM.filter((f) => nowe.includes(f)).length} z ${uM.length} klubów)`);
   ok(JSON.stringify(uM) === JSON.stringify(uZ), "ta sama tożsamość taktyczna trenerów w świecie menedżera i zawodnika");
