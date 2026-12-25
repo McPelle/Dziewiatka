@@ -210,6 +210,29 @@ if (process.argv.includes("--powtorka-ujecia")) {
   console.log("  piłka na żywo (co 10. klatka, ostatnie 3 s przed powtórką):", JSON.stringify(await p.evaluate(() => { const dd = window.__rdzen.narz.diagPilki, mR = Math.max(...dd.filter((e) => e[4] === 1).map((e) => e[0])); const zyw = dd.filter((e) => !e[4] && e[0] <= mR).slice(-260); return zyw.filter((_, i) => i % 10 === 0).map((e) => [e[0], +e[1].toFixed(1), +e[2].toFixed(1), +e[3].toFixed(1), +e[5].toFixed(2)]); })));
   await c.close(); await b.close(); srv.close(); if (bledy.length) console.log("BŁĘDY strony:", [...new Set(bledy)].slice(0, 10)); process.exit(0);
 }
+// --swiatlo [--noc]: strojenie światła sceny 26.12 (decyzja gracza: mocniejszy kierunek słońca / jupiterów, wyraźne cienie, mniej
+// równego światła otoczenia, ciemniejsze tło). SW="ekspozycja,słońce,otoczenie,środowisko,jupitery,cień;…" — mnożniki narz.obraz
+// (ekspozycja bezwzględnie, „x” = bez zmian). Każde ustawienie: zbliżenie (ciało ~4,5 m), plan średni (~13 m), plan szeroki TV.
+if (process.argv.includes("--swiatlo")) {
+  const NOC = process.argv.includes("--noc"), prof = process.env.SW_PROFIL || "iphone17promax";
+  const { p, c } = await strona(`tempo=1&profil=${prof}&noc=${NOC ? 1 : 0}&godz=${NOC ? "20:30" : "15:00"}`, UA17, { width: 956, height: 440 }, 1);
+  await p.waitForTimeout(8000); await p.evaluate(() => { window.__klatka = 0; });
+  const kadry = [];
+  const ustaw = (rodzaj) => p.evaluate((rodzaj) => { const r = window.__rdzen, f = r.o.__f ?? 1; const cc = [...r.o.ciala.values()].filter((x) => !x.bramkarz).sort((a, b) => Math.hypot(a.p[0], a.p[1]) - Math.hypot(b.p[0], b.p[1]))[0];
+    const x = cc.p[0] * f, z = cc.p[1] * f; r.narz.kamera = rodzaj === "tv" ? null : rodzaj === "blisko" ? { poz: [x + 3.0, 1.6, z + 3.4], cel: [x, 1.15, z], fov: 34 } : { poz: [x + 8.5, 4.2, z + 10], cel: [x, 1.0, z], fov: 34 }; }, rodzaj);
+  for (const u of (process.env.SW || "x,1,1,1,1,1").split(";")) {
+    const [e, sl, ot, sr, ju, ci] = u.split(",").map(Number); const k = {};
+    if (Number.isFinite(e)) k.ekspozycja = e; if (Number.isFinite(sl)) k.slonce = sl; if (Number.isFinite(ot)) k.otoczenie = ot; if (Number.isFinite(sr)) k.srodowisko = sr; if (Number.isFinite(ju)) k.jupitery = ju; if (Number.isFinite(ci)) k.cien = ci;
+    const w = await p.evaluate((k) => window.__rdzen.narz.obraz(k), k);
+    for (const rodzaj of ["blisko", "sredni", "tv"]) { await ustaw(rodzaj); await p.evaluate(() => { window.__klatka = 1 / 120; }); await p.waitForTimeout(1600); await p.evaluate(() => { window.__klatka = 0; }); await p.waitForTimeout(500);
+      kadry.push([(await p.screenshot({ type: "jpeg", quality: 75 })).toString("base64"), `${u} · ${rodzaj}`]); }
+    console.log("SW", u, JSON.stringify(w)); }
+  const ark = await c.newPage(); await ark.setViewportSize({ width: 1500, height: 900 });
+  await ark.setContent(`<body style="margin:0;background:#000;display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px">${kadry.map(([kk, o]) => `<div style="position:relative"><img style="width:100%;display:block" src="data:image/jpeg;base64,${kk}"><span style="position:absolute;left:4px;top:3px;color:#fff;background:#0009;font:13px sans-serif;padding:1px 4px">${o}</span></div>`).join("")}</body>`);
+  const f = path.join(WYJ, `swiatlo_${NOC ? "noc" : "dzien"}_${prof}.jpg`); await ark.screenshot({ path: f, type: "jpeg", quality: 72, fullPage: true }); console.log("arkusz", f);
+  for (let i = 0; i < kadry.length; i++) fs.writeFileSync(path.join(WYJ, `sw_${NOC ? "noc" : "dzien"}_${i}.jpg`), Buffer.from(kadry[i][0], "base64"));
+  await c.close(); await b.close(); srv.close(); if (bledy.length) console.log("BŁĘDY strony:", [...new Set(bledy)].slice(0, 10)); process.exit(0);
+}
 // --sekwencja-26 (scena 26.12): Lech – Cracovia, kadr co ok. 2 s czasu gry (stały krok 1/60) — szeroki plan TV → akcja bramkowa
 // (gol wstrzyknięty minutą, jak --powtorka-ujecia) → zbliżenie / powtórki → wznowienie; arkusz z podpisami ujęć.
 // Warunki z env: SEK_PROFIL (iphone17promax | slaby), SEK_NOC=1 (20:30), SEK_W×SEK_H (domyślnie 956×440), WIDZOWIE.
