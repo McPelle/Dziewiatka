@@ -23,7 +23,7 @@
 // • „z zagranicy" = cudzoziemiec, którego poprzedni klub w karierze nie jest klubem z polskiej piramidy gry
 //   (albo bez historii klubowej w Polsce);
 // • zasady dotyczą tylko Twojego klubu (kluby AI pilnują dokumentów same).
-import { dateKolejki, kalendarzSzczebla, poniedzialekTygodnia } from "./kalendarz";
+import { dateKolejki, kalendarzSzczebla, polowaLigi, poniedzialekTygodnia } from "./kalendarz";
 import { losInt, szansa, zl } from "./losuj";
 import type { StanGry, Zawodnik } from "./types";
 import { imieINazwisko } from "./odmiana";
@@ -55,7 +55,9 @@ const wiad = (s: StanGry, t: string) => { s.wiadomosci.unshift({ sezon: s.sezon,
 export function poOstatnimMeczuJesieni(s: StanGry, n?: number): boolean {
   if (s.okres || s.koniecSezonu || s.tydzienPrzerwy || s.zimaSezon === s.sezon || s.kolejka <= 0) return false;
   const lg = s.ligi[(s.kluby[s.mojKlub]?.poziom ?? 1) - 1];
-  return s.kolejka === Math.ceil((n ?? Math.max(1, lg?.terminarz.length ?? 30)) / 2);
+  // 2.1.26: ta sama połowa sezonu co przerwa zimowa (dzien.ts → polowaLigi: prawdziwa liczba kolejek jesieni, np. 1. Liga 18 z 34);
+  // zwykłe n / 2 cofało datę o tydzień po 17. kolejce i ten sam tydzień leciał drugi raz
+  return s.kolejka === polowaLigi(s, undefined, n ?? Math.max(1, lg?.terminarz.length ?? 30));
 }
 /** Data „dziś" w kalendarzu gry (okres przygotowawczy albo tydzień kolejki: poniedziałek tygodnia kolejki + dzień tygodnia). */
 export function dataGry(s: StanGry): Date {

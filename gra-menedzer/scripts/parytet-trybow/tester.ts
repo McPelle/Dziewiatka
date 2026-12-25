@@ -269,6 +269,8 @@ import { skanujTwarz, modelPunktow, punktyModelu, MORFY_SKANU } from "../../src/
 import { opcjeSkanu } from "../../src/ui/skaner/adapter";
 import { skanerDostepny } from "../../src/ui/skaner/dostepnosc";
 import { wartosciBazowe } from "../../src/ui/zawodnik/wygladSchemat";
+import { dataGry, poOstatnimMeczuJesieni } from "../../src/engine/extranet";
+import { polowaLigi } from "../../src/engine/kalendarz";
 
 const GRA = path.resolve(__dirname, "../..");
 const argv = process.argv.slice(2);
@@ -925,6 +927,16 @@ console.log("20. Kalendarz 1:1 menedżer/zawodnik — te same komponenty, te sam
   zs = cisza(() => stworzKariereZawodnika(zs, { imie: "Karol", nazwisko: "Kalendarzowy", dataUr: `03.03.${zs.sezon - 20}`, pozS: "NAP", noga: "prawa", wzrost: 181, start: "amator", klubId: kl.klubId }));
   // ten sam świat bez kariery zawodnika = widok menedżera tego klubu (kalendarz czyta tylko świat i klub)
   const ms = JSON.parse(JSON.stringify(zs)) as typeof zs; delete ms.karieraZawodnika;
+  // 2.1.26: data nigdy się nie cofa — „koniec jesieni” (extranet.poOstatnimMeczuJesieni) to ta sama kolejka co przerwa zimowa
+  // (kalendarz.polowaLigi), na KAŻDYM szczeblu, w tym i w przyszłym sezonie (1. Liga: 18 z 34; dotąd 17 = tydzień grudnia dwa razy)
+  { const moj = ms.mojKlub, sez = ms.sezon, okr = ms.okres, kol = ms.kolejka, dz = ms.dzien, zim = ms.zimaSezon, zle: string[] = []; let szczebli = 0, par = 0;
+    ms.okres = undefined;
+    for (const ds of [0, 1]) for (const lg of ms.ligi) { const id = lg.kluby.find((x) => ms.kluby[x]?.poziom === lg.poziom); const n = lg.terminarz.length; if (!id || n < 4) continue;
+      ms.mojKlub = id; ms.sezon = sez + ds; ms.zimaSezon = undefined; szczebli++; const pol = polowaLigi(ms, undefined, n); let pop = 0;
+      for (let k = 0; k < n; k++) { ms.kolejka = k; par++; if (poOstatnimMeczuJesieni(ms, n) !== (k === pol && k > 0)) zle.push(`${lg.nazwa} ${ms.sezon}: koniec jesieni w ${k}, przerwa po ${pol}`);
+        if (k === pol) ms.zimaSezon = ms.sezon; ms.dzien = 0; const t = dataGry(ms).getTime(); if (t < pop) zle.push(`${lg.nazwa} ${ms.sezon}: kolejka ${k + 1} przed dniem kolejki ${k}`); ms.dzien = 5; pop = dataGry(ms).getTime(); } }
+    ms.mojKlub = moj; ms.sezon = sez; ms.okres = okr; ms.kolejka = kol; ms.dzien = dz; ms.zimaSezon = zim;
+    ok(szczebli >= 10 && !zle.length, `data nie cofa się między kolejkami na żadnym szczeblu (${szczebli} lig × sezonów, ${par} kolejek): ${zle.length ? zle.slice(0, 4).join("; ") : "bez błędu"}`); }
   const KOL = { zielony: "z", czerwony: "c", akcent: "a", szary: "s" };
   const dzis = kartaDnia(zs)?.data ?? new Date(zs.sezon, 6, 1);
   const wpisy = (s: typeof ms) => JSON.stringify([...zdarzeniaKalendarza(s, dzis, KOL).entries()].sort(([a], [b]) => a.localeCompare(b)).map(([k, w]) => [k, w.map((x) => [x.ikona, x.tekst])]));
