@@ -728,6 +728,8 @@ Zrzuty: `node scripts/futsalPlaza3d/zrzutHali.mjs --zblizenia` (2 zawodników z 
 
 Co z ✗: boso na plaży i brak getrów — kod sesji 5 (93b7484fc) wejdzie przy scaleniu łatki; opaska kapitana i sędziowie w scenie hali / plaży — zgłoszone sesji 4 (scena) i sesji 5 (opaska na ciele 4K).
 
+**2.1.27 (G56) — sędziowie na plaży boso.** Przepisy Gry w Piłkę Nożną Plażową FIFA 2024/25 o stroju sędziów nie mówią (Przepis 4 dotyczy wyposażenia zawodników: „Footwear is not permitted”), więc **sędziowie boso — praktyka BSWW = MODEL** (nagrania transmisji: bez butów, getrów i skarpet, koszulka z krótkim rękawem w kolorze odmiennym od obu drużyn i bramkarzy — komplet kolegium dobrany jak dotąd, `strojSedziego3d.zKompletemSedziow` — ciemne krótkie spodenki, gołe nogi, bez znaków producentów i FIFA). Scena (`MeczGrany3D.dodajSedziego`, poprawka w obszarze sesji 4) podaje sędziom tę samą opcję `boso` modelu postaci sesji 5 co zawodnikom (`profilDyscypliny3d` → `modelPostaci.boso`): `pilkarzModel` ukrywa buty, getry, skarpety, kołnierz buta i sznurówki i pokazuje stopy na każdym poziomie LOD, `sprzet3d` / `ubior3d` omijają getry; sędzia jest jedną postacią w tunelu, przy wyjściu, w szpalerze, w meczu, z bliska i w powtórkach (przedmecz bierze `sedziowie3d` sceny). Na plaży bez lajkr, termo i rękawiczek, bez znaku producenta i naszywki kolegium (MODEL — z nagrań). Stały test: parytet 100.
+
 ### Kontrakty strojowe i sponsorzy (2.1.20, wspólny kod 11 × 11)
 - `engine/futsalPlaza/umowy.ts`:
   - `umowyDruzynyFP(s, L, nazwa)` woła `generatorReklamStroju/sponsorzyKlubu.umowyKlubu`, tę samą funkcję co dla klubów AI: sponsorzy według szczebla, producent strojów z przetargiem co 3–5 sezonów, katalog marek własnych gry;

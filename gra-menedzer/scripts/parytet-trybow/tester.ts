@@ -6281,6 +6281,25 @@ async function sekcja100HalaSesja3() {
         && /\.\.\.dodatkiPM, \.\.\.dodatkiPlazy \}\)/.test(g3) && /rezerwowi: lawkaPM \? \{ ids: lawkaPM, postac: \(id: string, sd: 0 \| 1\) => dodajPostac\(id, \{ sd, bramkarz:/.test(g3) && /teren: stad\.grupa\.userData\.terenPiasku/.test(g3)
         && /przedmecz: wyjsciePlazyFP\(L, rozgrywki\)/.test(sc3) && /scena\.userData\.terenPiasku = /.test(sfp) && JSON.stringify(s) === s0;
       ok(okR && okK && okA && okG && okH && losPlanu === 0, `przedmecz plaży (G44): ranga z danych meczu — pełny tunel z płótnem (finały, kadra) / krótszy (Ekstraklasa, I liga) / brama (niżej) ${okR}; kolumna 5 + 7 rezerwowych (drugi rząd szeregu), bramkarz na końcu albo z przodu ${okK}; obrys prawdziwej areny bez kolizji ${okA}; geometria i haki ${okG && okH}; bez losowania w planie (${losPlanu}): ${wy.join("; ")}`); }
+    // 2.1.27 (G56): sędziowie na plaży boso jak zawodnicy (Beach Soccer FIFA 2024/25, Przepis 4 — zawodnicy; o sędziach przepisy milczą:
+    // praktyka BSWW = MODEL). Jedna droga budowy sędziego w scenie (dodajSedziego: mecz, kamera TV, z bliska, powtórki) i przedmecz (tunel,
+    // wyjście, szpaler) na tych samych postaciach (sedziowie3d); opcja `boso` modelu sesji 5 — na każdym LOD. Futsal i 11 × 11 bez zmian.
+    { const PD = await import("../../src/ui/futsalPlaza/profilDyscypliny3d"); const s0 = JSON.stringify(swiatMenedzera());
+      const ob = (d: "futsal" | "plaza") => ({ nazwa: "A", dysc: d, dl: 36, szer: 27, pojemnosc: 500 }) as any;
+      const pp = PD.profilDyscypliny3d("plaza", { obiekt: ob("plaza") }), pf = PD.profilDyscypliny3d("futsal", { obiekt: ob("futsal") });
+      const g3 = czytaj("src/ui/mecz3d/MeczGrany3D.tsx"), pm = czytaj("src/ui/three/pilkarzModel.ts"), sp = czytaj("src/ui/three/sprzet3d.ts"), u3 = czytaj("src/ui/ubior3d.ts");
+      const pmz = ["index.ts", "szpaler.ts", "plan.ts"].map((f) => czytaj(`src/ui/mecz3d/przedmecz/${f}`)).join("\n");
+      const ds = g3.slice(g3.indexOf("const dodajSedziego = (id: string) => {"), g3.indexOf("// oficjalna piłka rozgrywek"));
+      const plazaS = /const plazaS = \(o\.dyscyplina as \{ modelPostaci\?: \{ boso\?: true \} \} \| undefined\)\?\.modelPostaci\?\.boso \? \{ boso: true, lajkry: undefined, lajkryDlugie: false, termo: undefined, rekawiczki: undefined, dlugiRekaw: false, producent: undefined, naszywka: false \} : \{\};/.test(ds);
+      const kolejnosc = /stworzPostac\(\{ \.\.\.wyglad3D\(undefined, \{ poziom: m\.poziom \}\), \.\.\.strojS, \.\.\.opcjeSedziegoZHakow\(ks\), \.\.\.plazaS, nr: 0,/.test(ds); // po stroju kolegium i haku ubioru — boso wygrywa
+      const jednaDroga = (g3.match(/stworzPostac\(/g) ?? []).length === 2 && (g3.match(/sedziowie3d\.set\(/g) ?? []).length === 1 && (g3.match(/dodajSedziego\(id\)/g) ?? []).length >= 3
+        && !/stworzPostac\(/.test(pmz) && /k\.sedziowie3d\.get\(u\.id\)/.test(pmz) && /sedziowie: k\.sedziowie3d/.test(pmz); // przedmecz: te same postacie sędziów
+      const lod = /if \(o\.boso && \(sm\.userData\.rodzajKorkow \|\| \/\^\(Buty\|KolnierzButa\|Sznurowki\|Getry\|Skarpety\)\$\//.test(pm) && /nazwa === "Stopy"\) \{ sm\.material = skora\(\); sm\.visible = !!o\.boso;/.test(pm)
+        && /P\.getY\(i\) < 1\.0 && !o\.boso\) kom\(o\.spodenki\)/.test(pm) && /else if \(o\.boso && \(n === 6 \|\| n === 7 \|\| n === 8\)\) c\.copy\(kSkora\)/.test(pm) && /korzen\.userData\.boso = !!o\.boso/.test(pm)
+        && /const boso = !!rig\.korzen\.userData\.boso/.test(sp) && /if \(ub\.nogi && !rig\.korzen\.userData\.boso\)/.test(u3);
+      const dysc = pp.modelPostaci?.boso === true && !pf.modelPostaci?.boso; // futsal bez boso (plazaS = {}); 11 × 11: o.dyscyplina brak → {}
+      ok(plazaS && kolejnosc && jednaDroga && lod && dysc && JSON.stringify(swiatMenedzera()) === s0,
+        `sędziowie plaży boso (G56): opcja boso z profilu plaży przekazana sędziom ${plazaS && kolejnosc} (po stroju kolegium i haku ubioru; krótki rękaw, bez lajkr, rękawiczek, znaku producenta i naszywki — MODEL z nagrań); jedna droga budowy sędziego — mecz, TV, z bliska, powtórki, tunel, wyjście, szpaler ${jednaDroga}; model sesji 5: buty, getry, skarpety ukryte, stopy widoczne, LOD 1/2 w kolorze skóry, sprzęt i ubiór bez getrów ${lod}; futsal i 11 × 11 bez boso ${dysc}; zapis bez zmian`); }
     // 2.1.20: komplety hali i plaży jako dane i ekonomia (FE art. 32.5, 32.1 b, 10.8; umowa sprzętowa wspólnym kodem sponsorów 11 × 11)
     { const KP = await import("../../src/engine/futsalPlaza/komplety"), SZ = await import("../../src/engine/generatorSponsorow/szczebel"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
       const E = FP.ligaFP(s, "fEkstra", 2026, undefined), Z = FP.ligaFP(s, "fZPN", 2026, "mazowieckie"), B = FP.ligaFP(s, "pEkstra", 2027, undefined);
