@@ -55,4 +55,9 @@ export interface StanRynkuTr {
   nal: Naleznosc[];
   kron: WpisKroniki[];
   okno?: { klucz: string; otw: boolean; dd?: boolean }; // ostatni stan okna (ogłoszenia otwarcia / zamknięcia / ostatniego dnia)
+  /** P68: wpływy klubu gracza z praw do sprzedanych zawodników (sell-on, wkład solidarnościowy) — ekran „Ile mamy na sprzedanych”. */
+  wpl?: WplywZPrawa[];
 }
+
+/** P68: jeden wpływ z praw do sprzedanego zawodnika (kwota zaksięgowana w księdze, kategoria „transfery”). */
+export interface WplywZPrawa { s: number; n: string; typ: "odsprzedaz" | "solidarnosc"; kw: number; proc: number; gdzie?: string }

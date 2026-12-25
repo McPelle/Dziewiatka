@@ -1,5 +1,6 @@
 // Panel „Rynek transferowy” w zakładce Transfery: okno (daty, odliczanie, ostatni dzień), limity (wypożyczenia FIFA,
-// spoza UE, młodzieżowcy, kadra), moje propozycje (kontroferty, pierwokup „Wyrównaj”), kronika okna (media) i zasady.
+// spoza UE, młodzieżowcy, kadra), moje propozycje (kontroferty, pierwokup „Wyrównaj”), kronika okna (media), „Ile mamy na
+// sprzedanych” (P68: prawa do odsprzedaży, odkupu, pierwokupu, solidarność) i zasady.
 // Logika: src/engine/rynekTransferowy.
 import { useState } from "react";
 import { Alert, Platform, Pressable, Text, View } from "react-native";
@@ -14,6 +15,7 @@ import {
 import type { StanGry } from "../../engine/types";
 import { ZgloszenieKadry } from "../kadryLimity/ZgloszenieKadry";
 import { komunikat as oknoGry } from "../okna";
+import { PrawaZeSprzedazy } from "./PrawaZeSprzedazy"; // P68
 
 const komunikat = (t: string) => oknoGry(t, "Transfery"); // okno w stylu gry (ui/okna)
 const TYP_PROP = { sprzedaz: "sprzedaż", wypOut: "wypożyczenie", wypIn: "wypożyczenie do Ciebie", wymiana: "wymiana", pierwokup: "pierwokup" } as const;
@@ -93,6 +95,8 @@ export function PanelRynku({ s, odswiez }: { s: StanGry; odswiez: () => void }) 
         </View>
       ))}
       {kron.length > 3 && <Pressable onPress={() => setKronAll(!kronAll)} style={{ minHeight: DOTYK, justifyContent: "center" }}><Text style={[TYP.maly, { color: KOL.akcent }]}>{kronAll ? "Zwiń" : `Więcej (${Math.min(15, kron.length) - 3})`}</Text></Pressable>}
+
+      <PrawaZeSprzedazy s={s} />
 
       <Pressable onPress={() => setZasady(!zasady)} style={{ minHeight: DOTYK, justifyContent: "center", marginTop: ODST.xs }}>
         <Text style={[TYP.maly, { color: KOL.akcent, fontWeight: "700" }]}>{zasady ? "▾" : "▸"} Zasady rynku (PZPN, FIFA)</Text>

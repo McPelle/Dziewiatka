@@ -37,7 +37,7 @@ import { rozmowcaAgent } from "./generatorRozmow/osobowosc";
 const osAgenta = (s: StanGry, z: Zawodnik) => (z.agent ? rozmowcaAgent(s, z).os : undefined);
 export const progAgenta = (s: StanGry, z: Zawodnik) => { const o = osAgenta(s, z); return progZawodnika(s) + (o ? (o.ego - 0.5) * 0.06 : 0); };
 export const rundyAgenta = (s: StanGry, z: Zawodnik) => { const o = osAgenta(s, z); return Math.max(1, rundyZawodnika(s) + (!o ? 0 : o.temperament > 0.7 ? -1 : o.temperament < 0.3 ? 1 : 0)); };
-import { premieUmowy } from "./aiKlubu/premieUmowy";
+import { premieUmowy, premieUmowyBezNegocjacji } from "./aiKlubu/premieUmowy";
 
 export type EtapNeg = "klub" | "zawodnik" | "medyczne" | "rejestracja" | "zakonczona" | "zerwana";
 export type Rola = "kluczowy" | "rotacja" | "rezerwowy" | "perspektywa";
@@ -413,6 +413,7 @@ export function wykupZWypozyczenia(s: StanGry, zId: string): string | null {
   przejscieDoKlubu(s, z, moj.nazwa); // ścieżka klubowa: wypożyczenie → etap własny od tego sezonu
   if (z.pensjaPelna) { z.pensja = z.pensjaPelna; z.pensjaPelna = undefined; z.doplataMacierzystego = undefined; }
   z.kontraktDo = Math.max(z.kontraktDo, s.sezon + 2);
+  premieUmowyBezNegocjacji(s, z, moj); // P67: umowa z klubem gracza — premie i zapisy z oczekiwań (umowa z klubem macierzystym nie wiąże)
   wiad(s, `✍️ Wykupiony z wypożyczenia: ${imieINazwisko(z)} za ${zl(z.wykup.kwota)}.`);
   z.wykup = undefined;
   return null;

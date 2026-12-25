@@ -23,6 +23,7 @@ import { bierOsoby, dopKlubu, dopOsoby, imieINazwisko, zZe, zKlubem, zKlubu } fr
 import { zl } from "../losuj";
 import { limitWypozyczenPro } from "./przepisy";
 import { wycenaTransferowa } from "./wycena";
+import { premieUmowyBezNegocjacji } from "../aiKlubu/premieUmowy";
 import { blokadaZgloszenia } from "../kadryLimity/zgloszenie";
 import { dzisTr, losStalyTr, losTr, stanRynkuTr } from "./stan";
 import type { Propozycja, WarunkiWypozyczenia } from "./typy";
@@ -394,7 +395,7 @@ export function wykonajOdkup(s: StanGry, zId: string): string | null {
   zapiszTransfer(s, z, u.nazwa, m.nazwa, "odkup", pr.kw);
   z.klubId = m.id; m.zawodnicy.push(z.id); przejscieDoKlubu(s, z, m.nazwa);
   z.pensja = Math.max(z.pensja, zadaniePlacowe(s, z, m.poziom)); z.kontraktTyp = kontraktTyp(m.poziom);
-  z.kontraktDo = koniecUmowy(s, dlugoscKontraktu(m.poziom, false, z.wiek), z.wiek); delete z.klauzula; delete z.wystawiony;
+  z.kontraktDo = koniecUmowy(s, dlugoscKontraktu(m.poziom, false, z.wiek), z.wiek); delete z.klauzula; delete z.wystawiony; premieUmowyBezNegocjacji(s, z, m); // P67
   nadajNumerNowemu(s, m, z);
   stanRynkuTr(s).prawa = stanRynkuTr(s).prawa.filter((p) => p.z !== zId);
   wiadomosc(s, `↩️ Klauzula odkupu: ${imieINazwisko(z)} wraca do klubu — zapłaciliście ${dopKlubu(u.nazwa)} ${zl(pr.kw ?? 0)}.`);
@@ -416,7 +417,7 @@ export function skorzystajZPierwokupu(s: StanGry, propId: string): string | null
   zapiszTransfer(s, z, u.nazwa, m.nazwa, "kupno", p.kw);
   z.klubId = m.id; m.zawodnicy.push(z.id); przejscieDoKlubu(s, z, m.nazwa);
   z.pensja = Math.max(z.pensja, zadaniePlacowe(s, z, m.poziom)); z.kontraktTyp = kontraktTyp(m.poziom);
-  z.kontraktDo = koniecUmowy(s, dlugoscKontraktu(m.poziom, false, z.wiek), z.wiek); delete z.wystawiony; delete z.klauzula;
+  z.kontraktDo = koniecUmowy(s, dlugoscKontraktu(m.poziom, false, z.wiek), z.wiek); delete z.wystawiony; delete z.klauzula; premieUmowyBezNegocjacji(s, z, m); // P67
   nadajNumerNowemu(s, m, z);
   const l = stanRynku(s).lic.find((x) => x.id === p.lic); if (l) { l.faza = "koniec"; l.wyn = m.id; }
   stanRynkuTr(s).prawa = stanRynkuTr(s).prawa.filter((x) => x.z !== z.id);

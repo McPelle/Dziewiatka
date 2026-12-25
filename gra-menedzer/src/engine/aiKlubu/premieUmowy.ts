@@ -7,7 +7,9 @@
 // (szczeble 1–4), premia za mecz 15% pensji (szczeble 1–6). Umowa amatorska (klasa okręgowa i niżej) jest bez premii,
 // tak jak w kontrakty/oferty.
 import type { Klub, StanGry, Zawodnik } from "../types";
+import type { WarunkiKontraktu } from "../transfery";
 import { kontraktTyp } from "../swiat";
+import { ustawZapisy, zapisyOczekiwane } from "../kontrakty/zapisy";
 
 /** Premie umowy z oczekiwań zawodnika (zł): za gola i za rozegrany mecz. */
 export function premieUmowy(poziom: number, poz: Zawodnik["poz"], pensja: number): { gol: number; mecz: number } {
@@ -24,4 +26,16 @@ export function premieUmowyAI(s: StanGry, z: Zawodnik, k: Klub): void {
   if (kontraktTyp(k.poziom) === "amator") { z.bonusy = undefined; return; }
   const p = premieUmowy(k.poziom, z.poz, z.pensja ?? 0);
   z.bonusy = p.gol || p.mecz ? p : undefined;
+}
+
+/** P67: umowa klubu gracza zawarta bez rozmów o warunkach (kupno od ręki, odstępne, odkup, pierwokup, wykup z wypożyczenia).
+ *  Zawodnik podpisuje swoje oczekiwania — te same co w negocjacjach (transfery.zadaniaKontraktowe): premie za gola i za mecz
+ *  wg reguły premieUmowy (jak umowy klubów AI), zapisy z kontrakty/zapisy.zapisyOczekiwane. Premie i zapisy umowy z poprzednim
+ *  klubem nie wiążą nowego (wcześniej przechodziły na klub gracza). Wypłata — ten sam kod co u AI (sezon.rozliczPremieKontraktowe,
+ *  kontrakty/zapisy.rozliczZapisySezonu). Wołane po ustaleniu pensji i z.klubId = klub gracza. */
+export function premieUmowyBezNegocjacji(s: StanGry, z: Zawodnik, k: Klub): void {
+  const p = premieUmowy(k.poziom, z.poz, z.pensja ?? 0);
+  z.bonusy = p.gol || p.mecz ? p : undefined;
+  z.bonusLicz = { g: z.gole, m: z.mecze }; // premie liczone od podpisu (gole dla poprzedniego klubu nie obciążają nowego)
+  ustawZapisy(s, z, zapisyOczekiwane(s, z, k.id, z.pensja ?? 0) as unknown as WarunkiKontraktu, k.id);
 }
