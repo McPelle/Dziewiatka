@@ -11,15 +11,19 @@ import type { ParametryTwarzy } from "../twarzParametry";
 export const LOD_SCENY = 0.35;
 /** Dopasowanie układu głowy portretowej do kości głowy modelu: x_model = x_portret / S + T (twarzModelu, karty włosów, opaska). */
 export const DOPAS_S = 0.9, DOPAS_T = new THREE.Vector3(0, 1.7736, 0.1379); // 2.1.20: głowa postaci 4K (oczy, nasada nosa); dawniej 0,8568 / (0,0005; 1,7764; 0,1336)
-const geoOpaski = new Map<string, THREE.BufferGeometry>();
+const geoOpaski = new WeakMap<Float32Array, Map<string, THREE.BufferGeometry>>();
 /** 2.1.13: opaska na włosy modelu — TA SAMA siatka co na portrecie (wlosy/karty.siatkaOpaskiGlowy, ten sam pas co docisk kart włosów),
- *  ten sam materiał (faktura frotte), przyczepiana do kości głowy przez przyczepDoGlowy. */
-export function siatkaOpaskiModelu(rodzaj: "frotka" | "opaska", kolor: string, lekka = false, marka: string | null = null): THREE.Mesh {
-  let geo = geoOpaski.get(rodzaj);
+ *  ten sam materiał (faktura frotte), przyczepiana do kości głowy przez przyczepDoGlowy.
+ *  `g` — sesja 5 (25.12): głowa postaci 4K (glowaKart4k), na której rosną karty włosów i która dociska je pod opaskę. Pas
+ *  z głowy portretu (inna czaszka: wyższa, węższa) odstawał od głowy 4K jak obręcz z logo nad czołem. */
+export function siatkaOpaskiModelu(rodzaj: "frotka" | "opaska", kolor: string, lekka = false, marka: string | null = null, g?: GlowaKart | null): THREE.Mesh {
+  const d = g ? null : daneGlowy(), gl: GlowaKart = g ?? { base: d!.base, nBaza: d!.nBaza, idx: d!.idx, nSk: d!.grupy[0][1] };
+  let mg = geoOpaski.get(gl.base); if (!mg) { mg = new Map(); geoOpaski.set(gl.base, mg); }
+  let geo = mg.get(rodzaj);
   if (!geo) {
-    const d = daneGlowy(), so = siatkaOpaskiGlowy({ base: d.base, nBaza: d.nBaza, idx: d.idx, nSk: d.grupy[0][1] }, rodzaj, 1);
+    const so = siatkaOpaskiGlowy(gl, rodzaj, 1);
     geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(so.base, 3)); geo.setAttribute("uv", new THREE.BufferAttribute(so.uv, 2));
-    geo.setIndex(new THREE.BufferAttribute(so.idx, 1)); geo.computeVertexNormals(); geo.computeBoundingSphere(); geo.userData.wspolna = true; geoOpaski.set(rodzaj, geo);
+    geo.setIndex(new THREE.BufferAttribute(so.idx, 1)); geo.computeVertexNormals(); geo.computeBoundingSphere(); geo.userData.wspolna = true; mg.set(rodzaj, geo);
   }
   const m = new THREE.Mesh(geo, materialOpaskiGlowy(rodzaj, lekka)); (m.material as THREE.MeshStandardMaterial).color.set(kolor);
   ustawLogoOpaskiGlowy(m.material as THREE.Material, marka); // 2.1.14: logo marki butów (umowa osobista) — jak na portrecie
@@ -153,12 +157,29 @@ export function geometriaWlosow(p: ParametryTwarzy, lod: number, g4k?: GlowaKart
       const N = geo.getAttribute("normal") as THREE.BufferAttribute, v = new THREE.Vector3(), q = new THREE.Vector3();
       for (let i = 0; i < w.nV; i++) { q.set(B[i * 3], B[i * 3 + 1] - 0.012, B[i * 3 + 2] + 0.072).normalize(); v.set(N.getX(i), N.getY(i), N.getZ(i)); if (v.dot(q) < 0) v.negate(); v.multiplyScalar(0.25).addScaledVector(q, 0.75).normalize(); N.setXYZ(i, v.x, v.y, v.z); }
     }
-    if (g4k && w.tan) { const T = new Float32Array(w.nV * 4); for (let i = 0; i < w.nV; i++) { T[i * 4] = w.tan[i * 3]; T[i * 4 + 1] = w.tan[i * 3 + 1]; T[i * 4 + 2] = w.tan[i * 3 + 2]; T[i * 4 + 3] = 1; } geo.setAttribute("tangent", new THREE.BufferAttribute(T, 4)); } // 2.1.20: połysk anizotropowy wzdłuż pasma
+    if (g4k && w.tan) { // 2.1.20: połysk anizotropowy wzdłuż pasma
+      // sesja 5 (25.12): styczna prostopadła do normalnej (Gram–Schmidt). Normalna jest promieniowa (×0,75, wyżej), a pasma
+      // odstające od czaszki (dredy, loki, kosmyki) mają styczną ~równoległą do niej: cross(normal, tangent) = 0 → normalize → NaN
+      // w anizotropowym GGX — piksel NaN/Inf rozlany przez bloom w czarny albo biały prostokąt (zbliżenia, noc) i białe kropki we włosach
+      const N = geo.getAttribute("normal") as THREE.BufferAttribute, T = new Float32Array(w.nV * 4), t = new THREE.Vector3(), n = new THREE.Vector3();
+      for (let i = 0; i < w.nV; i++) {
+        n.set(N.getX(i), N.getY(i), N.getZ(i)); t.set(w.tan[i * 3], w.tan[i * 3 + 1], w.tan[i * 3 + 2]); t.addScaledVector(n, -t.dot(n));
+        if (!(t.lengthSq() > 1e-4)) { t.set(0, 1, 0).addScaledVector(n, -n.y); if (t.lengthSq() < 1e-4) t.set(1, 0, 0).addScaledVector(n, -n.x); }
+        t.normalize(); T[i * 4] = t.x; T[i * 4 + 1] = t.y; T[i * 4 + 2] = t.z; T[i * 4 + 3] = 1;
+      }
+      geo.setAttribute("tangent", new THREE.BufferAttribute(T, 4));
+    }
     if (w.t) { // 2.1.20 (E2): nasady ciemniejsze (cień w gęstwinie), końcówki jaśniejsze (słońce, rozjaśnienie) — kolor wierzchołków (WebGL i WebGPU)
       const c = new Float32Array(w.nV * 3);
       const krotkie = p.fryzura3d === "krotkie"; // 2.1.20: krótkie pasma przy samej skórze — kolor jak farba pod spodem (bez przyciemnienia „głębi” i nasad)
       for (let i = 0; i < w.nV; i++) { const t = w.t[i], dz = Math.min(1, Math.max(0, w.dist[i] / 0.022)), glab = krotkie ? 1 : 0.5 + 0.5 * dz * dz * (3 - 2 * dz); // 2.1.20: warstwy przy czaszce ciemniejsze (głębia fryzury — bez płaskiej „słomy”)
-        const f = krotkie ? KOLOR_KROTKICH : (0.38 + 0.62 * Math.min(1, t / 0.45) + 0.1 * Math.max(0, t - 0.6)) * glab; c[i * 3] = c[i * 3 + 1] = c[i * 3 + 2] = f; }
+        // sesja 5 (24.12): przód głowy 4K (zaczes, grzywka — pasma przy czole) w świetle: bez cienia „gęstwiny” i ciemnych nasad,
+        // końce jaśniejsze — z bliska ciemne końce kart nad czołem wyglądały jak przypalone klocki. Środek czaszki jak normalne (wyżej)
+        let przod = 0; if (g4k && !krotkie) { const qx = B[i * 3], qy = B[i * 3 + 1] - 0.012, qz = B[i * 3 + 2] + 0.072, ql = Math.hypot(qx, qy, qz) || 1;
+          const sm = (a: number, b: number, x: number) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+          przod = sm(0.3, 0.75, qz / ql) * (1 - sm(0.6, 0.9, qy / ql)); }
+        const nas = 0.38 + 0.47 * przod, gl = glab + (1 - glab) * przod, kon = Math.min(1, Math.max(0, (t - 0.5) / 0.5));
+        const f = krotkie ? KOLOR_KROTKICH : (nas + (1 - nas) * Math.min(1, t / 0.45) + 0.1 * Math.max(0, t - 0.6)) * gl * (1 + 0.3 * przod * kon * kon * (3 - 2 * kon)); c[i * 3] = c[i * 3 + 1] = c[i * 3 + 2] = f; }
       geo.setAttribute("color", new THREE.BufferAttribute(c, 3));
     }
     geometrie.set(k, geo);

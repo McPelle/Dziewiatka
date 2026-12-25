@@ -85,6 +85,13 @@ export function migrujAkademie(s: StanGry): void {
   const st = s.akademiaKlubu; if (!st) return;
   st.umowy ??= {}; st.agenci ??= []; st.osoby ??= []; st.ksiega ??= []; st.kronika ??= []; st.zdjecia ??= []; st.puchary ??= [];
   st.polityka ??= { skladka: 120, korektaRae: false, obozy: true, internat: false, sms: false, uksPartnerzy: 1 };
-  for (const id of Object.keys(st.umowy)) if (!s.zawodnicy[id]) delete st.umowy[id];
-  st.agenci = st.agenci.filter((a) => s.zawodnicy[a.zid]);
+  sprzatnijNieobecnych(s);
+}
+
+/** Umowy i agenci po zawodnikach, których nie ma już w świecie gry (sprzedaż za granicę, koniec kariery): znikają na koniec dnia,
+ *  a nie dopiero po wczytaniu zapisu — inaczej zapis i gra bez przerwy miały inny stan (i inne losy tygodnia agentów). */
+export function sprzatnijNieobecnych(s: StanGry): void {
+  const st = s.akademiaKlubu; if (!st) return;
+  for (const id of Object.keys(st.umowy ?? {})) if (!s.zawodnicy[id]) delete st.umowy[id];
+  if (st.agenci?.some((a) => !s.zawodnicy[a.zid])) st.agenci = st.agenci.filter((a) => s.zawodnicy[a.zid]);
 }

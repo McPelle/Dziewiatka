@@ -79,3 +79,21 @@ Poza pamięcią modułów (ten sam cel, inne przyczyny — naprawione w sesji 2)
 dnia lub przełomu sezonu (przynależność, trybuny, relacje kibiców, statystyki ligowe, umowy sponsorów, kołnierze, DNA),
 wczytanie nie przepisuje historii karier, współdzielone referencje zamienione na kopie, ekrany sponsorów i sprzętu tylko
 czytają stan, nowa kariera przechodzi przez kroki wczytania (B5).
+
+## Przegląd 2.1.24: pamięci kluczowane obiektem stanu (s.kluby / s.zawodnicy)
+
+Ten sam rodzaj błędu co `kadryLimity/zgloszenie.ts` (2.1.23): obiekt `s.kluby` / `s.zawodnicy` w grze bez przerwy żyje cały czas
+(nowe kluby i osoby, zmiany nazw), a po wczytaniu jest nowy — pamięć kluczowana samym obiektem (albo obiektem i liczbą) jest
+w grze bez przerwy przestarzała, a po wczytaniu świeża.
+
+| moduł | pamięć | klucz przed | stan | uwagi |
+|---|---|---|---|---|
+| kibiceRelacje/transfer.ts | kluby po nazwie | obiekt + `podpisKlubow` | bezpieczne | podpis obejmuje id, nazwę, miasto, województwo, szczebel |
+| kibiceRelacje/druzyna.ts | kluby po nazwie | obiekt + `podpisKlubow` | bezpieczne | jw. |
+| trybunyKibicow/zgody.ts | kluby po nazwie | obiekt + `podpisKlubow` | bezpieczne | jw. |
+| generatorSwiata/fakty.ts | duże miasta (szczeble 1–3) | obiekt + `podpisKlubow` | bezpieczne | jw. |
+| futsalPlaza/skladyFP.ts | kadry lig FP | obiekt + sygnatura udziałów + obecność osób | bezpieczne (4 kariery: hala/plaża 0 różnic) | — |
+| kadryLimity/zgloszenie.ts | nazwy polskich klubów | sam obiekt | poprawione 2.1.23 | dzień gry + liczba klubów (sekcja 287) |
+| urodziny/index.ts | indeks „DD.MM → id” | obiekt + liczba zawodników | poprawione 2.1.24 | + podpis zbioru id (sekcja 288) |
+| rezerwy.ts | indeks zespołów (rdzeń nazwy + miasto) | obiekt + sezon/kolejka | poprawione 2.1.24 | + dzień gry i liczba klubów (sekcja 288) |
+| generatorRozmow/konferencja.ts | nazwy własne (wielka litera) | sam obiekt, bez unieważnienia | poprawione 2.1.24 | dzień gry + liczby (sekcja 288) |

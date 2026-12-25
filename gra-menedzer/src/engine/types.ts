@@ -151,6 +151,7 @@ export interface Zawodnik {
   testyHist?: { s: number; r: string; yoyo: number; sprint30: number; cmj: number; tluszcz: number; beep: string }[]; // P65 (2.1.20): wyniki testów okresu przygotowawczego (max 8, najnowszy na końcu)
   rozwoj?: number[]; // historia umiejętności (próbka co sezon) — do wykresu rozwoju
   macierzysty?: string; // klub właściciel, gdy zawodnik jest na wypożyczeniu (klubId)
+  wypZwolniony?: boolean; // sesja 6 (2.1.23): wypożyczenie zawarte przed końcem sezonu, w którym kończy 21 lat — poza limitem do końca tej umowy (VIII/124 § 26)
   wypozyczenieDo?: number; // sezon, po którym wraca do klubu macierzystego
   pensjaPelna?: number; // pełna pensja na czas wypożyczenia (do przywrócenia po powrocie)
   doplataMacierzystego?: number; // zł/kolejkę, które klub macierzysty dopłaca za wypożyczonego (gdy biedniejszy nie daje rady)
