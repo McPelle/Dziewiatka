@@ -2,7 +2,7 @@
 
 Stan na: 25.12.2026, około 0:05 (czas polski). Plik aktualizuje Claude, czyli sesja koordynująca.
 
-**Teraz:** wydana jest 2.1.23 (25.12 ok. 1:18 PL; `claude/zrodla-gry` be8f53aa, `gh-pages` 38b6357b). Kandydat 2.1.24: `2ed2db83` na `claude/latka-2124` (2.1.23 + S7 oprawa i dźwięk, S4 powtórki i skróty, S5 twarze i stroje, S2 pamięć i juniorzy, S6 B3 i umowy sprzętowe); pełne testy ruszają po kontroli wydanej wersji. Kolejka 2.1.25: S3 61ac49133; S4 d3af574eb, 7a6e0ddca; S7 35807dbb0, f4ce7e585, 5aaa8112c; S2 3fc300ff3; S5 d2b420ae2. Hala i plaża 2.1.26: 2b4bf5d5f (jeszcze lokalnie w S3).
+**Teraz:** wydana jest 2.1.23 (25.12 ok. 1:18 PL; `claude/zrodla-gry` be8f53aa, `gh-pages` 38b6357b). Kandydat 2.1.24: `ff4d7c3f` na `claude/latka-2124`; pełne testy od nowa od 3:03 PL (usunięty przypis przepisu w tekście dla gracza). Kolejka 2.1.25: S3 b7295eaeb; S4 94bb804ba; S7 6cd6681d1 (rękawy i aparat fotoreportera w poprawce); S2 72d4b140c; S5 d2b420ae2; S6 a6191b2f1. Przy scaleniu S3 + S4: w `klatkaSceny` przedmeczu zamiast `offSlonca` wołać `cienS?.klatka(kamera)`.
 
 ## ⛔ ZMIANA PODZIAŁU (decyzja Patryka, 24.12 ok. 15:05 PL) — ważniejsza niż wszystko poniżej
 
