@@ -210,6 +210,33 @@ if (process.argv.includes("--powtorka-ujecia")) {
   console.log("  piłka na żywo (co 10. klatka, ostatnie 3 s przed powtórką):", JSON.stringify(await p.evaluate(() => { const dd = window.__rdzen.narz.diagPilki, mR = Math.max(...dd.filter((e) => e[4] === 1).map((e) => e[0])); const zyw = dd.filter((e) => !e[4] && e[0] <= mR).slice(-260); return zyw.filter((_, i) => i % 10 === 0).map((e) => [e[0], +e[1].toFixed(1), +e[2].toFixed(1), +e[3].toFixed(1), +e[5].toFixed(2)]); })));
   await c.close(); await b.close(); srv.close(); if (bledy.length) console.log("BŁĘDY strony:", [...new Set(bledy)].slice(0, 10)); process.exit(0);
 }
+// --tozsamosc (2.1.27, koordynator: nr 59 z włosami w dzień, łysy nocą): ten sam zawodnik wygląda tak samo niezależnie od pory dnia
+// i LOD — dla dnia (15:00) i nocy (20:30) spis każdej postaci na LOD 0 / 1 / 2 (narz.ustawLod): włosy (siatki kart i widoczność),
+// czapka zimowa, barwa skóry i włosów — porównanie dzień ↔ noc; KOD 1 przy różnicy.
+if (process.argv.includes("--tozsamosc")) {
+  const spis = async (noc) => { const { p, c } = await strona(`tempo=1&profil=${process.env.TZ_PROFIL || "iphone17promax"}&noc=${noc ? 1 : 0}&godz=${noc ? "20:30" : "15:00"}`, UA17, { width: 640, height: 300 }, 1);
+    await p.waitForTimeout(9000); await p.evaluate(() => { window.__klatka = 0; });
+    const w = await p.evaluate(() => { const r = window.__rdzen, P = r.narz.postacie, out = {};
+      const opis = (g) => { const o = { wlosy: 0, czapka: 0, skora: "", wlos: "" };
+        const widoczny = (x) => { for (let e = x; e && e !== g.parent; e = e.parent) if (!e.visible) return false; return true; };
+        g.traverse((x) => { if (!x.isMesh || !widoczny(x)) return; const cz = x.userData?.czesc, m = Array.isArray(x.material) ? x.material[0] : x.material;
+          if (x.name === "wlosyKarty" || cz === "WlosyKarty" || cz === "Wlosy") { o.wlosy = 1; if (m?.color) o.wlos = m.color.getHexString(); }
+          if (cz === "CzapkaZimowa") o.czapka = 1; if (cz === "Skora" && !o.skora) o.skora = m?.color?.getHexString?.() ?? ""; });
+        return o; };
+      for (const [id, pc] of P) { const akt = pc.g.userData.lodAkt ?? 0, lody = {}; for (const n of [0, 1, 2]) { r.narz.ustawLod(pc.g, n); lody[n] = opis(pc.g); } r.narz.ustawLod(pc.g, akt);
+        const z = window.__mecz?.s?.zawodnicy?.[id]; let podCz = 0; pc.g.traverse((x) => { if (x.userData?.geoPrzedCzapka) podCz = 1; });
+        lody.kto = z ? `${z.numer ?? "?"} ${z.nazwisko ?? ""}` : id; lody.podCzapka = podCz; out[id] = lody; }
+      return out; });
+    await c.close(); return w; };
+  const D = await spis(false), N = await spis(true); let roznic = 0; const wyp = [];
+  for (const id of Object.keys(D)) { if (!N[id]) continue;
+    for (const n of [0, 1, 2]) { const a = D[id][n], z = N[id][n]; const k = ["wlosy", "skora", "wlos"].filter((x) => a[x] !== z[x]);
+      if (k.length) { roznic++; if (wyp.length < 12) wyp.push(`${id} LOD${n}: ${k.map((x) => `${x} ${a[x]}→${z[x]}`).join(", ")}${z.czapka !== a.czapka ? ` (czapka ${a.czapka}→${z.czapka})` : ""}`); } }
+    for (const n of [1, 2]) for (const [pora, T] of [["dzień", D], ["noc", N]]) if (T[id][0].wlosy !== T[id][n].wlosy && !T[id][0].czapka) { roznic++; if (wyp.length < 12) wyp.push(`${id} ${pora}: włosy LOD0 ${T[id][0].wlosy} ≠ LOD${n} ${T[id][n].wlosy}`); } }
+  for (const [pora, T] of [["dzień", D], ["noc", N]]) console.log(`  czapka / włosy pod czapką (${pora}):`, Object.values(T).filter((x) => x[0].czapka || x.podCzapka).map((x) => `${x.kto} czapka ${x[0].czapka} pod ${x.podCzapka}`).join("; ") || "nikt");
+  console.log(`TOŻSAMOŚĆ dzień ↔ noc, LOD 0/1/2: ${Object.keys(D).length} postaci, różnic ${roznic}`); for (const x of wyp) console.log("  ✗", x);
+  await b.close(); srv.close(); process.exit(roznic ? 1 : 0);
+}
 // --swiatlo [--noc]: strojenie światła sceny 26.12 (decyzja gracza: mocniejszy kierunek słońca / jupiterów, wyraźne cienie, mniej
 // równego światła otoczenia, ciemniejsze tło). SW="ekspozycja,słońce,otoczenie,środowisko,jupitery,cień;…" — mnożniki narz.obraz
 // (ekspozycja bezwzględnie, „x” = bez zmian). Każde ustawienie: zbliżenie (ciało ~4,5 m), plan średni (~13 m), plan szeroki TV.
