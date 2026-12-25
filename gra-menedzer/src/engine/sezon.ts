@@ -184,7 +184,7 @@ import { limitWypozyczenPro, wolnoWypozyczycAI } from "./rynekTransferowy/przepi
 import { maPrawoGracza, progZakupuAI } from "./rynekTransferowy/operacje";
 import { kasaStartu } from "./generatorFinansow/stawki";
 import { komunikatSkaliGT, migrujSkaleGT } from "./generatorFinansow/migracja";
-import { budzetKlubu, hamulecNadwyzki, karaZaDlug, PRAWA_TV, przelomSezonuFinanse, rozliczKolejkeAI, SPONSOR_MIN, narzutSezonuGracza, nagrodyKoncaSezonuAI, placeWyplacane, premiaSamorzaduZaAwans, premieZwyciestwAmatorow, wlascicielKlubu, wplywyKolejkiGraczaKsiega, wplywyStaleGracza } from "./generatorFinansow";
+import { budzetKlubu, debetSekcjiNaMatke, hamulecNadwyzki, karaZaDlug, PRAWA_TV, przelomSezonuFinanse, rozliczKolejkeAI, SPONSOR_MIN, narzutSezonuGracza, nagrodyKoncaSezonuAI, placeWyplacane, premiaSamorzaduZaAwans, premieZwyciestwAmatorow, wlascicielKlubu, wplywyKolejkiGraczaKsiega, wplywyStaleGracza } from "./generatorFinansow";
 import { etap, ksieguj, uzgodnij, wplac } from "./ksiegaFinansow/ksiega";
 import { przelomSezonuFinansow } from "./ksiegaFinansow/haki"; // księga operacji finansowych (kategorie wpływów i wydatków)
 import { mnoznikOferty } from "./generatorReklamStroju/wycena";
@@ -1887,6 +1887,7 @@ function tydzien(s: StanGry) {
     finanseKolejkiAI(s, k, kolejek, tvE);
     // łatka 2.1.19 (P88, P91): raty kredytu i pożyczki, potrącenia faktora; umowa dotacji gminy na sezon — każdy klub
     { const tvK = k.poziom === 1 && tvE.has(k.id) ? tvE.get(k.id)! : (PRAWA_TV[k.poziom - 1] ?? 0); obslugaFinansowania(s, k, kolejek, tvK); umowaDotacji(s, k); }
+    if (k.rezerwaDla) debetSekcjiNaMatke(s, k); // B7: po wszystkich rozliczeniach tygodnia — debet rezerw AI na klub-matkę
     if (k.id !== s.mojKlub) continue;
     uzgodnij(s, "inne", "tydzien-przed-gracz"); wplywyKolejkiGraczaKsiega(s, kolejek, k.poziom === 1 && tvE.has(k.id) ? tvE.get(k.id)! : (PRAWA_TV[k.poziom - 1] ?? 0)); // generatorFinansow (księga: dotacje / partnerzy / właściciel / TV): dotacja, stali partnerzy, dopłata właściciela + prawa TV
     try { for (const w of rozliczPodatekNieruchomosci(s)) wiadomosc(s, w); } catch { /* punkt 108: podatek od nieruchomości za własny obiekt */ }
@@ -3714,7 +3715,7 @@ function odswiezAI(s: StanGry, klubId: string, chron?: Set<string>) {
  *  — po sprzedażach, wypożyczeniach i odejściach dobiera najpierw wolnego zawodnika (niezrzeszonego można potwierdzić do gry także
  *  poza oknem transferowym — Uchwała PZPN o statusie zawodników), a gdy nikt nie pasuje — zawodnika „z miejscowej drużyny” (nowy, z DNA). */
 export const MIN_KADRA_AI = 16;
-function uzupelnijKadreAI(s: StanGry, k: Klub) {
+export function uzupelnijKadreAI(s: StanGry, k: Klub) { // B7: eksport dla testera (latka2122)
   const brakBR = () => k.zawodnicy.filter((id) => s.zawodnicy[id]?.poz === "BR").length < 2;
   // drużyna rezerw nie dobiera wolnego „klasy ponad ligę” (zasada klubu: OVR > mediana samodzielnych klubów ligi + progPonadLige) —
   // grałby w rezerwach każdy mecz poza limitem zejść (2.1.17: Wieczysta II z wolnymi seniorami ~65 OVR w IV lidze, 34-0-0)

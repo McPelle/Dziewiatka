@@ -12,6 +12,7 @@ import { pojemnoscKlubu } from "../data/pojemnosci";
 import { przypiszTrenera } from "../data/trenerzy";
 import { obsadzSztabKlubu, odswiezRynekSztabu } from "./sztab";
 import { generujPuleSedziow } from "../data/sedziowie";
+import { kadraSedziow } from "./generatorSedziow/kadra";
 import { nowyAgent } from "./generatorRynku/agenci";
 import { klubDoKariery } from "./generatorKarier/klubyKariery";
 import { POZIOM_REALNYCH, wiekWgKlasy } from "./osobyGenerowane/osoby";
@@ -917,6 +918,7 @@ export function* nowaGraEtapami(trener: string, sciezka: Sciezka = SCIEZKA_DOMYS
   yield etap("Stroje");
   dopelnijPolakow(s); // sesja 7 (2.1.22): polskie kluby z generowaną kadrą — co najmniej 8 Polaków (PZPN, mecz.ts MIN_POLAKOW) od startu
   zastosujPaczkiSwiata(s); // sesja 7 (hak): zmiany prawdziwego świata ze źródłami (engine/aktualizacjaSwiata/rocznik) — te same co przy wczytaniu zapisu
+  kadraSedziow(s); // G6-77: kadra kolegium ZPN powstaje w świecie bazowym (ten sam dla 4 karier tej ścieżki i ziarna) — nie leniwie po starcie kariery, gdzie osoby świata zależą już od klubu gracza / postaci
   if (ujednolicOsoby(s, "start").zmienionych) zapewnijDna(s); // każda osoba generowana z własnym imieniem i nazwiskiem (osobyGenerowane/unikalnosc) — przed pierwszym dniem gry
   try { s.karieryWersja = karieryWersja(); } catch { /* dane karier niewczytane — jak dotąd */ } // B1 (2.1.20): nowy świat ma już aktualne kariery realne — pierwsze wczytanie nie liczy ich drugi raz
   s.frekwencjaL1 = 1; // sesja 6: frekwencja I ligi wg raportu GT 2025/26 od startu nowej gry

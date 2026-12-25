@@ -6926,6 +6926,32 @@ async function sekcja197SedziowieSklad() {
   ok(zgodniKlub, "asystenci klubowi (tylko wyjście piłki) dokładnie wtedy, gdy silnik ocenia spalone obsadą „klubowy” (bledySpalonego)");
   ok(techOk && wiersze[0]?.startsWith("1:VAR+T"), "Ekstraklasa: sędzia, 2 asystentów, techniczny, VAR, AVAR (komunikat obsady KS PZPN)");
   ok(zgodneKariery, "ten sam mecz i ziarno → ten sam zespół sędziowski z nazwiskami (kadra sędziów bez nazwiska trenera w ziarnie) w karierze menedżera i zawodnika");
+  // G6-77: PRAWDZIWE kariery w tym samym świecie (ta sama ścieżka i ziarno) — menedżer po rozpocznijKariere w klubie X, zawodnik
+  // (kreator → stworzKariereZawodnika) w klubie amatorskim Y ≠ X: ta sama kadra sędziów (osoby, imiona, DNA, klasy, kolegia) i ten sam
+  // zespół sędziowski meczu AI z nazwiskami. Kadra powstaje w nowaGra (świat bazowy), ziarno bez klubu gracza i bez nazwiska trenera.
+  {
+    const { rozpocznijKariere } = await import("../../src/engine/sezon"); const KS = await import("../../src/engine/generatorSedziow/kadra");
+    ustawZiarno(4242); const mk = nowaGra("Trener Parytetu", SCIEZKI.find((x) => x.id === SCIEZKA)!);
+    ustawZiarno(4242); const zk = swiatDlaKreatora(SCIEZKA); const am = klubyStartowe(zk, "amator");
+    const klY = am[am.length - 1].klubId;
+    stworzKariereZawodnika(zk, { imie: "Jan", nazwisko: "Parytetowy", dataUr: `04.04.${zk.sezon - 19}`, pozS: "SP", noga: "prawa", wzrost: 181, start: "amator", klubId: klY });
+    const klX = [...mk.ligi].sort((a, b) => b.poziom - a.poziom)[0].kluby.find((k) => k !== klY)!;
+    ustawZiarno(4343); rozpocznijKariere(mk, klX);
+    const kadraZNowejGry = !!(mk as { kadraSedziow?: unknown }).kadraSedziow && !!(zk as { kadraSedziow?: unknown }).kadraSedziow;
+    const sig = (s: StanGry) => { const k = KS.kadraSedziow(s); return r6({ z: k.ziarno, zpn: k.zpn, o: Object.values(k.osoby).map((o) => [o.id, o.imie, o.nazwisko, o.dna, o.plec, o.rokUr, o.okreg, o.klasa, o.rola, o.odSezonu, o.debiut, o.real ?? null]) }); };
+    const sm = sig(mk), sz = sig(zk);
+    const nM = Object.keys(KS.kadraSedziow(mk).osoby).length; const rozne = Object.values(KS.kadraSedziow(mk).osoby).filter((o) => { const p = KS.kadraSedziow(zk).osoby[o.id]; return !p || p.imie !== o.imie || p.nazwisko !== o.nazwisko || p.dna !== o.dna; }).length;
+    ok(mk.mojKlub === klX && zk.mojKlub === klY && klX !== klY && kadraZNowejGry && sm === sz,
+      `prawdziwe kariery: menedżer w ${klX}, zawodnik w ${klY} (ta sama ścieżka i ziarno) → ta sama kadra sędziów (${nM} osób, ${rozne} różnic; kadra z nowaGra: ${kadraZNowejGry})`);
+    let mecze = 0, zgodne = 0;
+    for (const l of [...mk.ligi].sort((a, b) => a.poziom - b.poziom)) {
+      const [a, b] = l.kluby.filter((k) => k !== klX && k !== klY && zk.kluby[k]).slice(0, 2); if (!a || !b) continue;
+      const m1 = ML.rozpocznijMeczNaZywo(mk, a, b); m1.tlo = true; const m2 = ML.rozpocznijMeczNaZywo(zk, a, b); m2.tlo = true;
+      const z1 = SD.zespolSedziowski3D(mk, m1), z2 = SD.zespolSedziowski3D(zk, m2);
+      mecze++; if (r6(z1) === r6(z2) && r6(GSO.sedziaNaZywo(mk, m1)) === r6(GSO.sedziaNaZywo(zk, m2))) zgodne++;
+    }
+    ok(mecze > 0 && zgodne === mecze, `prawdziwe kariery: ten sam mecz AI → ten sam zespół sędziowski z nazwiskami i ten sam sędzia meczu w karierze menedżera i zawodnika (${zgodne}/${mecze} szczebli)`);
+  }
   // Puchar Polski od 1/32 (Konwencja Sędziowska PZPN zał. 6): VAR także na niższym szczeblu; runda wstępna — bez VAR
   const OB = await import("../../src/engine/generatorSedziow/obsada");
   const nis = [...st.ligi].sort((x, y) => y.poziom - x.poziom).find((l) => l.poziom >= 4)!; const ek = st.ligi.find((l) => l.poziom === 1)!;

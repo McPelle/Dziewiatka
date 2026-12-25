@@ -3,7 +3,7 @@
 // ładowany leniwie: silnikGlosow().
 import type { WlasnyGlos } from "./generator";
 import { imieINazwisko } from "../../engine/odmiana";
-import { dnaTreneraGracza } from "../wiekOsoby";
+import { dnaTreneraGracza, wiekTreneraGracza } from "../wiekOsoby";
 
 export const CACHE_GLOSOW = "dziewiatka-glosy-v1";
 const LS = () => (typeof window !== "undefined" ? window.localStorage : undefined);
@@ -47,7 +47,9 @@ export function zarejestrujGlosyZeStanu(s: StanLuzny) {
   if (!s) return;
   const k = s.mojKlub ? s.kluby?.[s.mojKlub] : undefined;
   const region = k?.przynaleznosc?.woj ?? k?.miasto;
-  if (s.trener) { ustawWlasnyGlos(s.trener, s.glosTrenera as WlasnyGlos | undefined); OSOBY.set(s.trener, { dna: dnaTreneraGracza(s), region: s.trenerMiasto ?? region }); }
+  if (s.trener) { ustawWlasnyGlos(s.trener, s.glosTrenera as WlasnyGlos | undefined); // G21 (2.1.26): także wiek — szatnia, mecz i trening (mow bez wieku) mówiły innym głosem niż konferencja i rozmowy (z wiekiem)
+    let wiek: number | undefined; try { wiek = typeof (s as { sezon?: unknown }).sezon === "number" ? wiekTreneraGracza(s as never) : undefined; } catch { /* stan niepełny */ }
+    OSOBY.set(s.trener, { dna: dnaTreneraGracza(s), wiek, region: s.trenerMiasto ?? region }); }
   for (const id of k?.zawodnicy ?? []) {
     const z = s.zawodnicy?.[id]; if (!z?.imie || !z.nazwisko) continue;
     const o: OsobaGlosu = { dna: z.dna, wiek: z.wiek, region };

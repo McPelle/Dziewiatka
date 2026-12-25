@@ -3,7 +3,8 @@
 // osoby3d, ubiorSztabu3d, ubior3d, engine/ludzieSwiata (trwałe osoby świata), engine/generatorUbioru (wierzch rezerwowego).
 // Opis zasad i budżetu — nagłówek index.ts.
 import * as THREE from "three";
-import type { KontekstOtoczenia } from "../../mecz3d/haki";
+import type { KontekstOtoczenia, KontekstPostaci } from "../../mecz3d/haki";
+import { ubiorPostaciMeczu } from "../../mecz3d/ubiorPostaci";
 import type { Klub } from "../../../engine/types";
 import { szczebelPoziomu } from "../../../engine/obsadaSedziowska";
 import { oprawaMeczuLive } from "../../../engine/realizmMeczu";
@@ -14,7 +15,7 @@ import { osobaSwiata, zapewnijLudziKlubu } from "../../../engine/ludzieSwiata";
 import { dnaTreneraKlubu } from "../../../engine/generatorAkcji/trenerAI";
 import { osobaSztabuMeczu } from "../../../engine/generatorSztabu/sztabWGrze";
 import { producentKlubu } from "../../../engine/generatorReklamStroju/sponsorzyKlubu";
-import { wierzchRezerwowego } from "../../../engine/generatorUbioru";
+import { producentOdziezy, wierzchRezerwowego } from "../../../engine/generatorUbioru";
 import { dzisiaj } from "../../../engine/dzien";
 import { jestDerby } from "../../../engine/derby";
 import { HERBY } from "../../../data/herby";
@@ -22,7 +23,7 @@ import { kluczHerbu } from "../../Herb";
 import { uriObrazka } from "../Konferencja3D";
 import { dobierzStroje } from "../../strojeDane";
 import { ubiorOsoby, type RolaOsobyTla, type WarunkiOsoby } from "../../ubiorOsob";
-import { nalozWierzch, strojUbioru, warunkiUbioru } from "../../ubior3d";
+import { nalozWierzch, opcjeModeluUbioru, strojUbioru, warstwyPoUtworzeniu, warunkiUbioru } from "../../ubior3d";
 import { dodajAkcesoriaSztabu, dodajCzapkeISzalik, opcjePostaciSztabu, ubiorSztabuKlubu } from "../../ubiorSztabu3d";
 import { animuj, stworzPostac, wDloni, wyglad3D, type Postac } from "../zawodnik3d";
 import { postacOsoby, postacZUbioru } from "../osoby3d";
@@ -129,8 +130,15 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
     const kl = s.kluby[m[sd].klubId], kt = kit(sd);
     m[sd].lawka.slice(0, 7).forEach((id, i) => {
       const z = s.zawodnicy[id];
-      let wz: ReturnType<typeof wierzchRezerwowego> = null; try { wz = wierzchLawki(wierzchRezerwowego({ id, wiek: z?.wiek }, warUb, strojUbioru({ baza: kt.baza, dodatek: kt.dodatek, wzor: kt.wzor }, prodKl[sd])), otoP, id, temp ?? 12, [kt.baza, kt.dodatek ?? kt.baza]); } catch { wz = null; }
-      const fab = () => { const p = stworzPostac({ ...wyglad3D(z, { poziom: m.poziom }), koszulka: kt.baza, dodatek: kt.dodatek, spodenki: kt.spodenki ?? kt.dodatek, getry: kt.getry ?? kt.baza, wzor: kt.wzor as never, nr: z?.numer ?? 0, nazwisko: z?.nazwisko, seed: [...id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0), model: true, lekka: lekki, lod: 2 });
+      // 2.1.26 [stroje] (G9): rezerwowy bramkarz w komplecie bramkarskim (dotąd w koszulce z pola), a ubiór (długi rękaw, termo,
+      // lajkry, getry, rękawiczki) z generatora ubioru — ta sama ścieżka co na boisku (ubiorPostaci.ubiorPostaciMeczu, bez zapisu w pamięci meczu)
+      const br = z?.poz === "BR", kz = (br ? stroje?.[sd].br : undefined) ?? kt;
+      const kb = { baza: kz.baza, dodatek: kz.dodatek, wzor: kz.wzor, spodenki: kz.spodenki ?? (br ? kz.baza : kz.dodatek), getry: kz.getry ?? kz.baza };
+      const kpu: KontekstPostaci = { id, sd: sd === "dom" ? 0 : 1, bramkarz: br, zawodnik: z, s, m, lekka: lekki, hala: false, pogoda, data, noc: !!k.noc, wieczor: false, kit: kb };
+      let ub: ReturnType<typeof ubiorPostaciMeczu>; try { ub = ubiorPostaciMeczu(kpu, { bezPamieci: true }); } catch { ub = undefined; }
+      let wz: ReturnType<typeof wierzchRezerwowego> = null; try { wz = wierzchLawki(wierzchRezerwowego({ id, wiek: z?.wiek }, warUb, strojUbioru({ baza: kz.baza, dodatek: kz.dodatek, wzor: kz.wzor }, prodKl[sd])), otoP, id, temp ?? 12, [kz.baza, kz.dodatek ?? kz.baza]); } catch { wz = null; }
+      const fab = () => { const p = stworzPostac({ ...wyglad3D(z, { poziom: m.poziom }), ...(ub ? opcjeModeluUbioru(ub) : {}), koszulka: kb.baza, dodatek: kb.dodatek, spodenki: kb.spodenki, getry: kb.getry, wzor: kb.wzor as never, nr: z?.numer ?? 0, nazwisko: z?.nazwisko, seed: [...id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0), model: true, lekka: lekki, lod: 2 });
+          if (ub) { try { warstwyPoUtworzeniu(p.rig, ub); } catch { /* warstwy ubioru */ } }
           if (p.rig) nalozWierzch(p.rig, wz, lekki, kl ? herbKlubu(kl) : undefined); return p; };
       const os = dodaj({ x: x0(sd) + i * ROZ, z: zLaw, ry: Math.PI, siedzi: true, gora: wz?.kolor ?? kt.baza, dol: kt.spodenki ?? kt.dodatek, nogi: kt.getry ?? kt.baza }, fab, { siedzi: true, sd, idZaw: id });
       // rozgrzewka (otoczenieMeczu/plan: rozgrzewka.ile, odMin, miejsce) — stojący bliźniak, ukryty do startu rozgrzewki
@@ -202,9 +210,11 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
       if (zaw) stanowiskoFotoreportera(p.g); else wDloni(p, 0, aparatFoto(true), 0.05); return p; }, zaw ? { siedzi: true, foto: true } : {});
   }
   const barwyDom = [kit("dom").baza, kit("dom").dodatek] as [string, string];
+  // 2.1.26 [stroje] (G10): komplet treningowy podającego z logo producenta strojów gospodarzy (ten sam co na bluzach i kurtkach)
+  const markaDom = (() => { try { return producentOdziezy(strojUbioru({ baza: barwyDom[0], dodatek: barwyDom[1] }, prodKl.dom)); } catch { return undefined; } })();
   for (let i = 0; i < otoP.podajacy.ile; i++) {
     const dzial = otoP.podajacy.kto === "dzialacz", id = `chlopiec-${idM}-${i}`;
-    const ubP = (() => { try { const u = ubiorOsoby(dzial ? "dzialacz" : "podajacy", id, { ...wOs, barwy: barwyDom }); u.skala = otoP.podajacy.skala; return u; } catch { return undefined; } })();
+    const ubP = (() => { try { const u = ubiorOsoby(dzial ? "dzialacz" : "podajacy", id, { ...wOs, barwy: barwyDom, marka: markaDom }); u.skala = otoP.podajacy.skala; return u; } catch { return undefined; } })();
     const [px, pz, ry] = miejscePodajacego(otoP, i, DL, SZ);
     dodaj({ x: px, z: pz, ry, skala: otoP.podajacy.skala, gora: ubP?.koszulka ?? barwyDom[0], dol: ubP?.spodnie ?? "#1d2536", nogi: ubP?.spodnie ?? "#1d2536" }, ubP ? () => {
       const p = postacZUbioru(ubP, { dna: dnaTla("inna", idM, 300 + i), osoba: id, seed: 1300 + i, lekka: lekki, lod: 2 } as never, false);

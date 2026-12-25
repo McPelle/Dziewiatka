@@ -6,7 +6,7 @@
 // Nie dotyka odgrywacza ani silnika (bez rnd(), bez Math.random): wynik meczu i losowania bez zmian.
 import * as THREE from "three";
 import { brylaTunelu, kameraPrzedmeczu, obiektPrzedmeczu, planPrzedmeczu, polozenie, spoczynekSedziego, type Dyscyplina3D, type PlanPrzedmeczu, type Punkt } from "./plan";
-import { nocSceny, tunelWidoczny, zbudujTunel, zwolnijTunel } from "./tunel";
+import { nocSceny, przycinanieKorytarza, tunelWidoczny, zbudujTunel, zwolnijTunel } from "./tunel";
 import { UJECIA_BLISKIE, eskortaPlanu, klatkaUczestnikow } from "./szpaler";
 import { warstwaPrzedmeczu, type DaneBelki } from "./belka";
 import { animuj, type Postac } from "../../three/zawodnik3d";
@@ -48,6 +48,8 @@ export interface KontekstPrzedmeczu {
   /** 2.1.26 (profil przedmeczu, pomiar S3 25.12): LOD postaci jak w pętli meczu (MeczGrany3D.lodyPostaci — wysokość na ekranie, te same
    *  progi) w każdej klatce przedmeczu; `dodatkowe` — dzieci z eskorty (model). Bez tego wszystkie postacie zostawały w pełnym LOD 0 */
   lod?: (dodatkowe?: readonly Postac[]) => void;
+  /** 2.1.26: lokalne płaszczyzny przycinania renderera (renderer.localClippingEnabled) — przycinanieKorytarza na czas przedmeczu */
+  przycinanie?: (on: boolean) => void;
   ekspozycja?: (poz: [number, number, number], cel: [number, number, number], blisko: boolean, ms: number) => void;
   /** HUD meczu (tabelka, joystick, przyciski) — schowany na czas przedmeczu */ hud?: (widoczny: boolean) => void;
   /** pierwsza narysowana klatka (zdjęcie kurtyny) */ gotowa?: () => void;
@@ -115,6 +117,7 @@ export function odegrajPrzedmecz(k: KontekstPrzedmeczu): Promise<void> {
   const srodek = srodekCzola(p);
   // 2.1.26: bryła korytarza na całą drogę kamery w ujęciu „tunel” (plan.brylaTunelu: długość i szerokość) — bez kadrów zza drzwi szatni
   const bryla = brylaTunelu(p, srodek), tunel = zbudujTunel(p.ob, k.belka.barwy[0], nocSceny(k.scena, k.noc), bryla.dl, bryla.szer); if (tunel) k.scena.add(tunel);
+  const przyc = tunel ? przycinanieKorytarza(k.scena, tunel, k.przycinanie) : null; // 2.1.26: hala / stadion nie wchodzi do korytarza
   k.start?.(p.T);
   // postacie (zawodnicy, sędziowie, dzieci) zbudowane i ustawione w tunelu — faza „wyjscie” dla haków (S5: bluzy w chłodzie / opadzie)
   try { k.faza?.("wyjscie"); } catch { /* hak nie zatrzymuje przedmeczu */ }
@@ -122,7 +125,7 @@ export function odegrajPrzedmecz(k: KontekstPrzedmeczu): Promise<void> {
     let t = 0, ost = performance.now(), raf = 0, koniec = false, klatki = 0;
     const zakoncz = () => {
       if (koniec) return; koniec = true; cancelAnimationFrame(raf); window.removeEventListener("pointerdown", pomin);
-      if (tunel) zwolnijTunel(tunel);
+      przyc?.zdejmij(); if (tunel) zwolnijTunel(tunel);
       eskorta?.zwolnij();
       for (const x of [moneta, ...(proporczyki ?? [])]) if (x) { k.scena.remove(x); x.geometry.dispose(); const mt = x.material as THREE.MeshStandardMaterial; mt.map?.dispose(); mt.dispose(); }
       stopHymn?.(); stopHymn = null; koniecFlagi();
@@ -162,6 +165,7 @@ export function odegrajPrzedmecz(k: KontekstPrzedmeczu): Promise<void> {
       // z wysoka korytarz za trybuną byłby widać jako bryła — tylko w ujęciach przy wylocie; 2.1.26: i tylko z kamery po stronie boiska
       // albo w korytarzu (tunelWidoczny — zgłoszenie S5: kamera za ścianą tunelu widziała czarny prostokąt od murawy ponad dach)
       if (tunel) tunel.visible = (kam.uj === "tunel" || kam.uj === "wyjscie") && tunelWidoczny(tunel, k.kamera.position);
+      przyc?.ustaw(kam.uj === "tunel" && !!tunel?.visible);
       klatkaUczestnikow(p, { postacie: k.postacie, sedziowie: k.sedziowie3d, eskorta, zawodnik: k.zawodnik }, t, teraz / 1000, dt,
         // 2.1.26 (usterki 26.12, pkt 6): rytuał przy linii (przeżegnanie — dłoń przy twarzy, klaśnięcie, machanie) tylko w szerokim
         // planie obu składów; w przejeździe kamery wzdłuż szeregu (twarze z bliska) wszyscy stoją, ręce wzdłuż ciała

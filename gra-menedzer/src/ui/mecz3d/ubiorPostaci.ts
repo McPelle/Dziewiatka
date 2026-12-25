@@ -49,7 +49,7 @@ function pamiecMeczu(k: KontekstPostaci): PamiecMeczu {
 }
 
 /** Warunki ubioru meczu (raz na mecz): pogoda z planu pogody stadionu gospodarza (jak stara scena), organizator z rozgrywek meczu. */
-function warunkiMeczu(k: KontekstPostaci, p: PamiecMeczu): WarunkiUbioru {
+function warunkiMeczu(k: KontekstPostaci, p: PamiecMeczu, bezPamieci = false): WarunkiUbioru {
   if (p.warunki) return p.warunki;
   const [d, g] = klubyMeczu(k.m), kd = k.s.kluby[d];
   let pog: ReturnType<typeof pogodaUbioruMeczu> | undefined;
@@ -58,19 +58,21 @@ function warunkiMeczu(k: KontekstPostaci, p: PamiecMeczu): WarunkiUbioru {
   try { roz = rozgrywkiMeczu(k.s, k.m as never, d); } catch { roz = undefined; } // te same rozgrywki co naszywki meczu (strojMeczu → naszywkaMeczu)
   // zapas bez planu pogody (gra nie podaje scenie daty): miesiąc z DATY GRY (dawniej z zegara komputera), ta sama reguła co sędziowie
   let dataGry: Date; try { dataGry = k.data ?? dzisiaj(k.s).data; } catch { dataGry = new Date(); }
-  p.warunki = warunkiUbioru(pog, organizatorUbioru(roz), `${d}-${g}`, pogodaZapasowaMeczu(dataGry.getMonth() + 1, k.pogoda));
-  return p.warunki;
+  const w = warunkiUbioru(pog, organizatorUbioru(roz), `${d}-${g}`, pogodaZapasowaMeczu(dataGry.getMonth() + 1, k.pogoda));
+  if (!bezPamieci) p.warunki = w;
+  return w;
 }
 
 /** Ubiór zawodnika w tym meczu (ten sam obiekt dla opcji przed budową i warstw po budowie). */
-export function ubiorPostaciMeczu(k: KontekstPostaci): Ubior | undefined {
+export function ubiorPostaciMeczu(k: KontekstPostaci, o: { /** 2.1.26 [stroje] (G9, ławka rezerwowych — otoczenie sceny budowane
+  *  przed zawodnikami i bez godziny meczu): bez zapisu warunków i ubioru w pamięci meczu, żeby nie zmienić ubioru z boiska */ bezPamieci?: boolean } = {}): Ubior | undefined {
   const p = pamiecMeczu(k);
   const juz = p.ubiory.get(k.id); if (juz) return juz;
   const z = k.zawodnik ?? k.s.zawodnicy[k.id];
   const ub = ubiorZawodnika({ id: k.id, wiek: z?.wiek, dna: z?.dna, wzrost: z?.wzrost, imie: z?.imie, nazwisko: z?.nazwisko, numer: z?.numer, kraj: z?.kraj },
-    warunkiMeczu(k, p), strojUbioru({ baza: k.kit.baza, dodatek: k.kit.dodatek, wzor: k.kit.wzor, spodenki: k.kit.spodenki, getry: k.kit.getry }, p.producent[k.sd]),
+    warunkiMeczu(k, p, o.bezPamieci), strojUbioru({ baza: k.kit.baza, dodatek: k.kit.dodatek, wzor: k.kit.wzor, spodenki: k.kit.spodenki, getry: k.kit.getry }, p.producent[k.sd]),
     k.bramkarz ? "bramkarz" : "pole");
-  p.ubiory.set(k.id, ub);
+  if (!o.bezPamieci) p.ubiory.set(k.id, ub);
   return ub;
 }
 
@@ -187,8 +189,9 @@ function zdejmijBluzy(pm: PamiecMeczu): void {
 
 /** 2.1.24 [postac]: warunki dla osób przedmeczu (eskorta: ubiorOsoby("eskorta", id, { barwy, ...warunkiOsobMeczu(m) })) — te same
  *  temperatura i opad meczu co bluzy zawodników (warunki liczone przy budowie postaci). Brak — mecz bez postaci 11 × 11 jeszcze. */
-export function warunkiOsobMeczu(m: Mecz): { temp: number; opad: "deszcz" | "snieg" | null } | undefined {
-  const w = pamiec.get(m)?.warunki; return w ? { temp: w.temp, opad: w.opad === "deszcz" || w.opad === "snieg" ? w.opad : null } : undefined;
+export function warunkiOsobMeczu(m: Mecz): { temp: number; opad: "deszcz" | "snieg" | null; marka?: string } | undefined {
+  // 2.1.26 [stroje] (G10): + producent strojów gospodarzy — dzieci z eskorty w stroju akademii z jego logo (jak bluzy zawodników)
+  const p = pamiec.get(m), w = p?.warunki; return w ? { temp: w.temp, opad: w.opad === "deszcz" || w.opad === "snieg" ? w.opad : null, ...(p.producent[0] ? { marka: p.producent[0] } : {}) } : undefined;
 }
 
 let zarejestrowane = false;
