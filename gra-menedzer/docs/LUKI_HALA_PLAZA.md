@@ -7,22 +7,22 @@ Nic nie jest zmyślane: pozycje M i — to lista do uzupełnienia przy kolejnych
 
 | Klub | Nazwa | Miasto | Herb | Barwy | Hala / arena | Adres | Skład | Trener |
 |---|---|---|---|---|---|---|---|---|
-| AZS UŚ Katowice | P | P | P | M (z herbu) | P | P | M | — |
-| BSF ABJ Bochnia | P | P | P | M (z herbu) | P | P | M | — |
-| Constract Olsztyn | P | P | P | M (z herbu) | P | P | M | — |
-| ENEA Red Dragons Pniewy | P | P | P | M (z herbu) | P | P | M | — |
-| FC Reiter Toruń | P | P | P | M (z herbu) | P | — | M | — |
-| Futsal Wiara Lecha | P | P | P | M (z herbu) | P | P | M | — |
-| Futsal Świecie | P | P | P | M (z herbu) | P | P | M | — |
-| GI Malepszy Leszno | P | P | P | M (z herbu) | P | P | M | — |
-| Jagiellonia Białystok | P | P | P | M (z herbu) | P | P | M | — |
-| Jaxan Śląsk Wrocław | P | P | P | M (z herbu) | P | — | M | — |
-| KKF Motus Kazimierza Wielka | P | P | P | M (z herbu) | P | P | M | — |
-| Legia Warszawa | P | P | P | M (z herbu) | P | P | M | — |
-| Piast Gliwice | P | P | P | M (z herbu) | P | P | M | — |
-| Rekord Bielsko-Biała | P | P | P | M (z herbu) | P | P | M | — |
-| TEXOM EUROBUS PRZEMYŚL | P | P | P | M (z herbu) | — | — | M | — |
-| We-Met Futsal Club Gmina Sierakowice | P | P | P | M (z herbu) | P | P | M | — |
+| AZS UŚ Katowice | P | P | P | M (z herbu) | P | P | P* | P* |
+| BSF ABJ Bochnia | P | P | P | M (z herbu) | P | P | P* | P* |
+| Constract Olsztyn | P | P | P | M (z herbu) | P | P | P* | P* |
+| ENEA Red Dragons Pniewy | P | P | P | M (z herbu) | P | P | P* | P* |
+| FC Reiter Toruń | P | P | P | M (z herbu) | P | — | P* | P* |
+| Futsal Wiara Lecha | P | P | P | M (z herbu) | P | P | P* | P* |
+| Futsal Świecie | P | P | P | M (z herbu) | P | P | P* | P* |
+| GI Malepszy Leszno | P | P | P | M (z herbu) | P | P | P* | P* |
+| Jagiellonia Białystok | P | P | P | M (z herbu) | P | P | P* | P* |
+| Jaxan Śląsk Wrocław | P | P | P | M (z herbu) | P | — | P* | P* |
+| KKF Motus Kazimierza Wielka | P | P | P | M (z herbu) | P | P | P* | P* |
+| Legia Warszawa | P | P | P | M (z herbu) | P | P | P* | P* |
+| Piast Gliwice | P | P | P | M (z herbu) | P | P | P* | P* |
+| Rekord Bielsko-Biała | P | P | P | M (z herbu) | P | P | P* | P* |
+| TEXOM EUROBUS PRZEMYŚL | P | P | P | M (z herbu) | — | — | P* | P* |
+| We-Met Futsal Club Gmina Sierakowice | P | P | P | M (z herbu) | P | P | P* | P* |
 
 ## I liga futsalu (12 drużyn)
 
@@ -56,6 +56,21 @@ Nic nie jest zmyślane: pozycje M i — to lista do uzupełnienia przy kolejnych
 | Przypływ Kołobrzeg | M | M | — | M | — | — | M | — |
 | Mewa Gdynia | M | M | — | M | — | — | M | — |
 
+## Kompletność pól (odsetek prawdziwych)
+
+| Pole | Futsal (28 drużyn) | Plaża (10 drużyn) |
+|---|---|---|
+| Nazwa | 57% | 60% |
+| Miasto | 57% | 60% |
+| Herb | 57% | 0% |
+| Barwy | 0% | 0% |
+| Hala / arena | 54% | 0% |
+| Adres | 46% | 0% |
+| Skład | 57% | 0% |
+| Trener | 57% | 0% |
+
+P* — prawdziwe dane zapisane w plikach danych (src/data/kadryFutsalFE.ts), jeszcze niepodłączone do świata gry (w grze dziś skład z osób świata).
+
 ## Kadry reprezentacji (futsal, plaża)
 
 | Pole | Stan |
@@ -72,4 +87,5 @@ Nic nie jest zmyślane: pozycje M i — to lista do uzupełnienia przy kolejnych
 - 25.12.2026 — stan wyjściowy tabeli (bez nowych wyszukiwań; herby klubów sprawdza sesja 7 w G64).
 - 25.12.2026 — lista uczestników Ekstraklasy piłki plażowej 2026: Wikipedia (pl, en — liczba drużyn 10, mistrz 2025 KP Łódź) NIE podaje składu sezonu 2026; komunikaty PZPN z listą — pzpn.pl odmawia (403), laczynaspilka.pl odmawia (403); wyszukiwarka bez innych źródeł. Zostaje 6 drużyn z kpzpn.pl (finały MP 2026), 4 modelowe.
 - 25.12.2026 — I liga futsalu 2026/27 (grupy, drużyny): terminarze PZPN tylko jako PDF na pzpn.pl (403); serwisy z wyników wyszukiwania dotyczą piłki 11-osobowej. Drużyny I ligi modelowe.
+- 25.12.2026 — kadry i trenerzy 16 drużyn Futsal Ekstraklasy z oficjalnego serwisu ligi (270 zawodników; strony oznaczone sezonem 2027/2028, wariantu 2026/27 brak w treści) — src/data/kadryFutsalFE.ts.
 - 25.12.2026 — punktacja plaży 3/2/1/0 w turniejach BSWW potwierdzona (beachsoccer.com, „Laws of the game”) — poza tabelą klubów.

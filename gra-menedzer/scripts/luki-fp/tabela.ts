@@ -5,11 +5,14 @@ import { nowaGra } from "../../src/engine/swiat";
 import { ligaFP } from "../../src/engine/futsalPlaza/liga";
 import { KLUBY_FE_2026, KLUBY_PE_2026 } from "../../src/engine/futsalPlaza/kluby2026";
 import { HALE_FUTSAL_EKSTRAKLASY_2026 } from "../../src/data/haleFutsalu";
+import { KADRY_FE } from "../../src/data/kadryFutsalFE";
 
 const HERBY = new Set(fs.readFileSync(path.resolve(__dirname, "../../src/data/herbyFutsal.ts"), "utf8").match(/^\s*"([^"]+)":\s*require/gm)?.map((l) => l.match(/"([^"]+)"/)![1]) ?? []);
 const s: any = nowaGra("Tabela luk");
 const realne = new Set([...KLUBY_FE_2026, ...KLUBY_PE_2026].map((k) => k.nazwa));
-const hala = new Map(HALE_FUTSAL_EKSTRAKLASY_2026.map((h) => [h.klub, h]));
+const hala = new Map(HALE_FUTSAL_EKSTRAKLASY_2026.map((h) => [h.klub, h])), kadry = new Map(KADRY_FE.map((k) => [k.druzyna, k]));
+const POLA = ["Nazwa", "Miasto", "Herb", "Barwy", "Hala / arena", "Adres", "Skład", "Trener"];
+const proc: Record<string, { p: number[]; n: number }> = { futsal: { p: POLA.map(() => 0), n: 0 }, plaza: { p: POLA.map(() => 0), n: 0 } };
 const LIGI: [string, string][] = [["fEkstra", "Futsal Ekstraklasa"], ["fI", "I liga futsalu"], ["pEkstra", "Ekstraklasa piłki plażowej"]];
 const w: string[] = ["# Luki danych — kluby hali i plaży (G61, sesja 3)", "",
   "Stan generowany skryptem `scripts/luki-fp/tabela.ts` z danych gry. **P** — prawdziwe (dane ze źródła w plikach danych), **M** — modelowe (wygenerowane przez grę), **—** — brak (w grze pole neutralne albo model do zastąpienia).",
@@ -20,12 +23,17 @@ for (const [kod, nazwaL] of LIGI) {
   w.push(`## ${nazwaL} (${L.druzyny.length} drużyn)`, "", "| Klub | Nazwa | Miasto | Herb | Barwy | Hala / arena | Adres | Skład | Trener |", "|---|---|---|---|---|---|---|---|---|");
   for (const d of L.druzyny) {
     const r = realne.has(d.nazwa), h = hala.get(d.nazwa);
-    const pola = [r ? "P" : "M", r ? "P" : "M", HERBY.has(d.nazwa) ? "P" : "—", HERBY.has(d.nazwa) ? "M (z herbu)" : "M", h ? "P" : "—", h?.adres ? "P" : "—", "M", "—"];
+    const k = kadry.get(d.nazwa);
+    const pola = [r ? "P" : "M", r ? "P" : "M", HERBY.has(d.nazwa) ? "P" : "—", HERBY.has(d.nazwa) ? "M (z herbu)" : "M", h ? "P" : "—", h?.adres ? "P" : "—", k ? "P*" : "M", k?.trener ? "P*" : "—"];
+    const pr = proc[kod.startsWith("f") ? "futsal" : "plaza"]; pr.n++; pola.forEach((x, i) => { if (x.startsWith("P")) pr.p[i]++; });
     wszystkie += pola.length; luki += pola.filter((x) => x !== "P").length;
     w.push(`| ${d.nazwa} | ${pola.join(" | ")} |`);
   }
   w.push("");
 }
+w.push("## Kompletność pól (odsetek prawdziwych)", "", `| Pole | Futsal (${proc.futsal.n} drużyn) | Plaża (${proc.plaza.n} drużyn) |`, "|---|---|---|",
+  ...POLA.map((pl, i) => `| ${pl} | ${Math.round(100 * proc.futsal.p[i] / Math.max(1, proc.futsal.n))}% | ${Math.round(100 * proc.plaza.p[i] / Math.max(1, proc.plaza.n))}% |`),
+  "", "P* — prawdziwe dane zapisane w plikach danych (src/data/kadryFutsalFE.ts), jeszcze niepodłączone do świata gry (w grze dziś skład z osób świata).", "");
 w.push("## Kadry reprezentacji (futsal, plaża)", "", "| Pole | Stan |", "|---|---|",
   "| Herb federacji | P dla krajów z plikiem (data/reprezentacje-zagraniczne/herby.ts, G60 sesji 7); inne — neutralne pole |",
   "| Strój kadry | — (mecze kadr hali i plaży nie mają sceny 3D ani widoku stroju) |",
@@ -35,6 +43,7 @@ w.push("## Kadry reprezentacji (futsal, plaża)", "", "| Pole | Stan |", "|---|-
   "## Próby (źródła, data)", "", "- 25.12.2026 — stan wyjściowy tabeli (bez nowych wyszukiwań; herby klubów sprawdza sesja 7 w G64).",
   "- 25.12.2026 — lista uczestników Ekstraklasy piłki plażowej 2026: Wikipedia (pl, en — liczba drużyn 10, mistrz 2025 KP Łódź) NIE podaje składu sezonu 2026; komunikaty PZPN z listą — pzpn.pl odmawia (403), laczynaspilka.pl odmawia (403); wyszukiwarka bez innych źródeł. Zostaje 6 drużyn z kpzpn.pl (finały MP 2026), 4 modelowe.",
   "- 25.12.2026 — I liga futsalu 2026/27 (grupy, drużyny): terminarze PZPN tylko jako PDF na pzpn.pl (403); serwisy z wyników wyszukiwania dotyczą piłki 11-osobowej. Drużyny I ligi modelowe.",
+  "- 25.12.2026 — kadry i trenerzy 16 drużyn Futsal Ekstraklasy z oficjalnego serwisu ligi (270 zawodników; strony oznaczone sezonem 2027/2028, wariantu 2026/27 brak w treści) — src/data/kadryFutsalFE.ts.",
   "- 25.12.2026 — punktacja plaży 3/2/1/0 w turniejach BSWW potwierdzona (beachsoccer.com, „Laws of the game”) — poza tabelą klubów.", "");
 const out = path.resolve(process.cwd(), process.argv[2] ?? "docs/LUKI_HALA_PLAZA.md"); fs.writeFileSync(out, w.join("\n"));
 console.log(`zapisano ${out}: ${wszystkie} pól, luk ${luki}`);
