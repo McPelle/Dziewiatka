@@ -135,6 +135,7 @@ export interface Rig {
   styl?: StylOsoby;
   /** Kości modyfikowane po mikserze i ich wartości z miksera (przywracane przed kolejną aktualizacją — korekty się nie kumulują). */
   zapK?: THREE.Object3D[]; zapQ?: THREE.Quaternion[]; bind?: Map<THREE.Object3D, THREE.Quaternion>;
+  /** 2.1.26 [postac] G39: dłonie — kości palców (2 × 15), ich poza bind, wynik miksera z poprzedniej klatki i parametry osoby z DNA */ dlonie?: DlonieRig;
   /** Gesty sceny na tę klatkę: dodatkowe pochylenie tułowia (zmęczenie: ręce na kolanach), maniera w staniu (sceny ją włączają). */
   pochylenie?: number; maniera?: boolean; czasW?: number;
   /** Stałe ułożenie rąk w staniu (zdjęcie drużyny, sceny): ręce splecione za plecami / na biodrach — co klatkę, bez ponawiania przez scenę. */
@@ -354,9 +355,63 @@ function patrzGlowa(r: Rig, dt: number) {
  *  Daleko od kamery mikser liczony rzadziej (co 2.–3. klatkę) — mniej pracy procesora na iPhonie przy ~100 postaciach. */
 /** Licznik kosztu szkieletów (studio meczu, łatka 1.7): łączny czas klatkaRig [ms], liczba przeliczeń i pominięć (LOD). */
 export const statRigow = { ms: 0, n: 0, pominiete: 0 };
+// ——— 2.1.26 [postac] G39 (1): dłoń po mikserze ———
+// Klipy ruchu (285 klipów studia ruchu: stała poza palców, śr. 32°; klipy modelu: palce w pozie bind) dawały „deskę” — palce
+// prawie proste i równe, kciuk odstający. Gdy palce są w DOMYŚLNEJ pozie klipu (zgięcie stawu _02 względem bind < 40°), nakładamy
+// ułożenie dłoni osoby: zgięcie stopniowane od wskazującego do małego (z DNA, bez losowania w meczu), staw _01 bez rozstawienia
+// (splay), kciuk przy dłoni, nadgarstek w osi przedramienia; w sprincie dłoń półzamknięta (waga akcji sprint). Klipy celowe
+// (radość, piąstkowanie, sygnały, chwyty bramkarza: 68–76°) — powyżej 60° bez zmian, między 40° a 60° płynne przejście.
+// Oś zginania: z delty klipu względem bind dla stawu _02 (zawias); gdy klip trzyma palce w bind — oś samego zgięcia bind.
+// Koszt: 2 × 15 kości, kilka operacji na kwaternionach, tylko w klatkach, w których mikser przeliczył pozę.
+const PALCE_DL = ["index", "middle", "ring", "pinky"] as const;
+export interface DlonieRig { k: THREE.Bone[]; bind: THREE.Quaternion[]; zap: THREE.Quaternion[]; os: THREE.Vector3[]; reka: (THREE.Bone | undefined)[];
+  /** zgięcie _02 wskazującego [rad], przyrost na palec, kciuk, prostowanie nadgarstka (0..1) */ c0: number; dc: number; kc: number; nad: number }
+/** Statystyka kosztu (tester / studio): łączny czas [ms] i liczba wywołań. */
+export const statDloni = { ms: 0, n: 0 };
+function przygotujDlonie(korzen: THREE.Object3D, h0: number, kosci: Record<string, THREE.Bone | undefined>): DlonieRig | undefined {
+  const k: THREE.Bone[] = [];
+  for (const st of ["l", "r"]) for (const f of ["thumb", ...PALCE_DL]) for (const j of [1, 2, 3]) { const b = korzen.getObjectByName(`${f}_0${j}_${st}`) as THREE.Bone | undefined; if (!b) return undefined; k.push(b); }
+  const bind = k.map((b) => b.quaternion.clone());
+  // oś zawiasu z samego zgięcia bind stawu _02 (zapas, gdy klip trzyma palce w bind); delta klipu nadpisze ją w pierwszej klatce
+  const os = k.map((_, i) => { const q = bind[i - ((i % 3) - 1)] ?? bind[i]; const v = new THREE.Vector3(q.x, q.y, q.z); return v.lengthSq() > 1e-6 ? v.normalize() : new THREE.Vector3(1, 0, 0); });
+  const u = (n: number) => (((h0 >>> n) ^ (h0 >>> (n + 11))) % 1000) / 1000;
+  return { k, bind, zap: bind.map((q) => q.clone()), os, reka: [kosci.hand_l, kosci.hand_r], c0: 0.34 + u(3) * 0.22, dc: 0.07 + u(7) * 0.09, kc: 0.18 + u(13) * 0.2, nad: 0.35 + u(17) * 0.3 };
+}
+const _dq = new THREE.Quaternion(), _dq2 = new THREE.Quaternion(), _dv = new THREE.Vector3(), _dc = new THREE.Quaternion();
+function ulozDlonie(r: Rig, d: DlonieRig) {
+  const wS = r.jednorazowa ? 0 : r.akcje.sprint?.getEffectiveWeight() ?? 0;
+  for (let s = 0; s < 2; s++) {
+    const b0 = s * 15;
+    // poza domyślna? średnie zgięcie _02 czterech palców względem bind
+    let suma = 0;
+    for (let f = 1; f <= 4; f++) { const i = b0 + f * 3 + 1; _dq.copy(d.bind[i]).invert().multiply(d.k[i].quaternion); const a = 2 * Math.acos(Math.min(1, Math.abs(_dq.w))); suma += a;
+      if (a > 0.07) { _dv.set(_dq.x, _dq.y, _dq.z).multiplyScalar(_dq.w < 0 ? -1 : 1); if (_dv.lengthSq() > 1e-8) d.os[i].copy(_dv.normalize()); } }
+    const sr = suma / 4, w = Math.max(0, Math.min(1, (1.047 - sr) / 0.349)); // pełna < 40°, zero > 60°
+    if (w <= 0.001) continue;
+    for (let f = 0; f <= 4; f++) {
+      const kciuk = f === 0, i1 = b0 + f * 3, a = kciuk ? d.kc + 0.25 * wS : d.c0 + d.dc * (f - 1) + 0.55 * wS; // sprint: dłoń półzamknięta
+      const os2 = d.os[i1 + 1];
+      for (let j = 0; j < 3; j++) {
+        const i = i1 + j, kos = d.k[i];
+        if (kciuk && j === 0) { _dc.copy(d.bind[i]); } // kciuk przy dłoni: staw nasady w pozie bind (bez odwiedzenia z klipu)
+        else {
+          // oś zawiasu _02 przeniesiona do układu stawu: _01 — przez bind _02, _03 — przez odwrotność bind _03; _01 bez rozstawienia
+          _dv.copy(os2); if (j === 0) _dv.applyQuaternion(d.bind[i1 + 1]); else if (j === 2) _dv.applyQuaternion(_dq2.copy(d.bind[i]).invert());
+          const kat = a * (j === 0 ? (kciuk ? 0.5 : 0.8) : j === 1 ? 1 : 0.7);
+          _dc.copy(d.bind[i]).multiply(_dq.setFromAxisAngle(_dv, kat)); // kąt liczony od bind (zgięcie spoczynkowe zostaje)
+        }
+        kos.quaternion.slerp(_dc, w);
+      }
+    }
+    // nadgarstek w osi przedramienia: część odchylenia dłoni z klipu zdjęta (w staniu i biegu)
+    const rk = d.reka[s], bq = rk ? r.bind?.get(rk) : undefined; if (rk && bq) rk.quaternion.slerp(bq, d.nad * w);
+  }
+}
+
 export function klatkaRig(r: Rig, cam?: THREE.Camera) {
   const t0 = performance.now(), n0 = statRigow.n;
   klatkaRigW(r, cam);
+  if (statRigow.n !== n0 && r.dlonie) { const t1 = performance.now(); ulozDlonie(r, r.dlonie); statDloni.ms += performance.now() - t1; statDloni.n++; } // G39: po mikserze, przed hakiem sceny
   if (statRigow.n !== n0) r.poMikserze?.(r); // tylko gdy mikser przeliczył pozę (LOD pomija klatki — korekta się nie kumuluje)
   statRigow.ms += performance.now() - t0; if (statRigow.n === n0) statRigow.pominiete++;
 }
@@ -380,7 +435,9 @@ function klatkaRigW(r: Rig, cam?: THREE.Camera) {
   // zdejmij gesty i korektę postawy z poprzedniej klatki: mikser nadpisuje kość tylko wtedy, gdy wartość z klipu się zmieniła —
   // przy stałych kanałach (pozy statyczne, stopy, głowa) korekty kumulowały się klatka po klatce i wykręcały ciało
   if (r.zapK && r.zapQ) for (let i = 0; i < r.zapK.length; i++) r.zapK[i].quaternion.copy(r.zapQ[i]);
+  const dl = r.dlonie; if (dl) for (let i = 0; i < dl.k.length; i++) dl.k[i].quaternion.copy(dl.zap[i]); // G39: wynik miksera (nie poprawka) — mikser pisze kość tylko przy zmianie klipu
   r.mixer.update(dt);
+  if (dl) for (let i = 0; i < dl.k.length; i++) dl.zap[i].copy(dl.k[i].quaternion);
   if (r.zapK && r.zapQ) for (let i = 0; i < r.zapK.length; i++) r.zapQ[i].copy(r.zapK[i].quaternion); // wynik miksera — do przywrócenia
   r.czasW = (r.czasW ?? 0) + dt;
   // wyskok do główki: skoczność i waga osoby (sylwetka3d) dodane do lotu z klipu (oderwanie ~0,40 s, lądowanie ~0,97 s);
@@ -995,6 +1052,7 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
   let przodGlowy: THREE.Vector3 | undefined;
   if (kosci.head) { g.updateMatrixWorld(true); const qh = kosci.head.getWorldQuaternion(new THREE.Quaternion()), qg = g.getWorldQuaternion(new THREE.Quaternion()); przodGlowy = new THREE.Vector3(0, 0, 1).applyQuaternion(qg).applyQuaternion(qh.invert()).normalize(); }
   const bind = new Map<THREE.Object3D, THREE.Quaternion>(zapK.map((k) => [k, k.quaternion.clone()]));
+  const dlonie = przygotujDlonie(korzen, h0, kosci);
   albedoTkanin(matKosz, matSpod, matGetry); // 2.1.24: biel tkaniny ≤ 0,8 liniowo (~90% sRGB) — prawdziwa biała dzianina, bez poświaty w zbliżeniach
   // tkaniny PBR (dzianina, splot, ściągacz, fałdy, szwy, nadruk sponsora; brud/błoto/deszcz przez ustawStanStroju) — pełna grafika, stroje meczowe
   if (!lekka && !o.cywil) { nalozTkanine(matKosz, "koszulka", { sponsor: o.projekt ? undefined : o.sponsor }); if (matRekawaC) nalozTkanine(matRekawaC, "koszulka", { sponsor: undefined }); if (matSpod) nalozTkanine(matSpod, "spodenki"); if (matGetry) nalozTkanine(matGetry, "getry"); } // z projektem sponsorzy są w jego teksturze
@@ -1026,7 +1084,7 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
     // P6: akcesoria 3D — nacięte getry od razu (materiał getrów), opaska i taśma na skórze po twarzy (nalozAkcesoriaPostaci)
     if (o.akcesoria) { g.userData.akcesoria3d = o.akcesoria; if (o.akcesoria.getryNaciete && matGetry && skarp.styl === "ciete") nacieciaGetrow(matGetry); }
   }
-  const rig: Rig = { przodGlowy, syl, gen, faza: ((h0 >>> 9) % 1000) / 1000, czesci, korzen, mixer, akcje, lustro: false, kosci, ost: 0, tempo: styl.tempo, postawa, g, styl, zapK, zapQ: zapK.map((k) => k.quaternion.clone()), bind, stroj: { kosz: matKosz, spod: matSpod, getry: matGetry, nr: matNr, skarpety: matSkarpet, skarpetyWKolorGetra: !!matSkarpet && skarp.kolor.toLowerCase() === o.getry.toLowerCase() }, falowanie };
+  const rig: Rig = { przodGlowy, syl, gen, faza: ((h0 >>> 9) % 1000) / 1000, czesci, korzen, mixer, akcje, lustro: false, kosci, ost: 0, tempo: styl.tempo, postawa, g, styl, zapK, zapQ: zapK.map((k) => k.quaternion.clone()), bind, ...(dlonie ? { dlonie } : {}), stroj: { kosz: matKosz, spod: matSpod, getry: matGetry, nr: matNr, skarpety: matSkarpet, skarpetyWKolorGetra: !!matSkarpet && skarp.kolor.toLowerCase() === o.getry.toLowerCase() }, falowanie };
   // mikser z rysowania: haczyk na KAŻDEJ siatce ze szkieletem (raz na klatkę) — przy LOD 1/2 siatki LOD 0 są ukryte i sam
   // haczyk na pierwszej z nich nie odpalał miksera (dalecy zawodnicy w kamerze TV bez animacji; poprawka S4, G4.25)
   { let klatka = -1; const hak = (rend: THREE.WebGLRenderer, _s: THREE.Scene, cam: THREE.Camera) => { const f = rend.info.render.frame; if (f !== klatka) { klatka = f; klatkaRig(rig, cam); } };
