@@ -98,6 +98,12 @@ Spiker mówi o skutku tylko wtedy, gdy ma on przepis w `PRZEPISY_SPIKERA` (test:
   - Azerbejdżan, Wyspy Owcze, Macedonia Północna, Bośnia i Hercegowina (bośniacki), Czarnogóra (czarnogórski) — brak głosu
     Piper w tym języku, brak (b). Bośni i Czarnogóry nie mapujemy na zestaw serbski/chorwacki: język klubu zależy od miasta,
     a czarnogórski i bośniacki są ijekawskie (zestaw serbski — ekawski).
+  - Ponowne sprawdzenie (b) dla krajów z głosem (25.12.2026, wersja 2.1.27): Łotwa — lff.lv (Stadionu un infrastruktūras
+    noteikumi: wymagania obiektu, bez tekstów komunikatów); Albania/Kosowo — fshf.org (Rregullore e infrastrukturës 2025,
+    regulamin stadionu: wejście i bilety) oraz decyzja rządu Albanii nr 56/2022 (bezpieczeństwo imprez: definicja nagłośnienia,
+    bez treści komunikatów); Estonia — jalgpall.ee (brak publicznego wzoru komunikatów spikera). Nigdzie gotowych formuł
+    komunikatów stadionowych w lv/sq/et; dwóch zgodnych źródeł nieoficjalnych też brak. Wynik: luki bez zmian — 15 krajów,
+    spiker po angielsku. Formuł nie tłumaczymy sami.
 - Głos wg szczebla (istniejące filtry generatora głosów, `Emocje.naglosnienie`): pełne nagłośnienie — pogłos stadionu;
   skromne głośniki — ciszej; megafon (klasa C) — filtr pasmowy 320–3400 Hz, bez pogłosu trybun, mocniej. Web Speech — głośność.
 
