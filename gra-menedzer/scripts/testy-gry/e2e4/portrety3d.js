@@ -1,6 +1,6 @@
 // Sesja 2 (2.1.25): czas do gotowych obrazów 3D (portrety postaci, zdjęcie drużyny) po wejściu w ekran z „Więcej” — porównanie wersji.
 // Mierzy chwile, w których obraz trafia do pamięci (URL.createObjectURL z obrazem — portret/zdjęcie gotowe do pokazania), i długie zadania od kliknięcia. Grafika 3D włączona, CPU wg profilu.
-// NODE_PATH=$(npm root -g) DZ_URL=… DZ_PROFIL=se2|android|pro DZ_EKRAN="Kariera trenera" [DZ_SEK=40] node portrety3d.js <zapis.json.gz>
+// NODE_PATH=$(npm root -g) DZ_URL=… DZ_PROFIL=se2|android|pro DZ_EKRAN="Kariera trenera" [DZ_SEK=40] [DZ_SKROTY=1] node portrety3d.js <zapis.json.gz>
 const { chromium } = require('playwright'); const fs = require('fs'); const zlib = require('zlib'); const { PROFILE } = require('./lib');
 (async () => {
   const URL = process.env.DZ_URL || 'http://localhost:8776/'; const PR = PROFILE[process.env.DZ_PROFIL || 'se2']; const EKRAN = process.env.DZ_EKRAN || 'Kariera trenera'; const SEK = Number(process.env.DZ_SEK || 40);
@@ -11,7 +11,7 @@ const { chromium } = require('playwright'); const fs = require('fs'); const zlib
     globalThis.__dzDlugie = []; globalThis.__dzObrazy = [];
     try { new PerformanceObserver((l) => { for (const e of l.getEntries()) globalThis.__dzDlugie.push([Math.round(e.startTime), Math.round(e.duration)]); }).observe({ type: 'longtask', buffered: true }); } catch {}
     const tb = HTMLCanvasElement.prototype.toBlob; HTMLCanvasElement.prototype.toBlob = function (cb, ...r) { const w = this.width, h = this.height; return tb.call(this, (bl) => { globalThis.__dzObrazy.push([Math.round(performance.now()), w, h]); cb(bl); }, ...r); };
-    const cu = URL.createObjectURL; URL.createObjectURL = function (o) { if (o && /^image\//.test(o.type || '')) { globalThis.__dzUrle = (globalThis.__dzUrle || 0) + 1; globalThis.__dzObrazy.push([Math.round(performance.now()), o.size, 0]); } return cu.call(URL, o); };
+    const cu = URL.createObjectURL; URL.createObjectURL = function (o) { if (o && /^image\//.test(o.type || '')) { globalThis.__dzSkroty = globalThis.__dzSkroty || []; o.arrayBuffer().then((ab) => crypto.subtle.digest('SHA-256', ab)).then((h) => globalThis.__dzSkroty.push(o.type + ':' + o.size + ':' + [...new Uint8Array(h)].slice(0, 6).map((x) => x.toString(16).padStart(2, '0')).join(''))).catch(() => {}); globalThis.__dzUrle = (globalThis.__dzUrle || 0) + 1; globalThis.__dzObrazy.push([Math.round(performance.now()), o.size, 0]); } return cu.call(URL, o); };
   });
   const p = await ctx.newPage(); const bledy = []; p.on('pageerror', (e) => bledy.push(e.message.slice(0, 160)));
   await p.goto(URL); await p.waitForTimeout(4000);
@@ -38,5 +38,6 @@ const { chromium } = require('playwright'); const fs = require('fs'); const zlib
   console.log(`DŁUGIE ${dl.length}: maks. ${Math.max(0, ...dl.map((x) => x[1]))} ms, łącznie ${dl.reduce((a, x) => a + x[1], 0)} ms · ${dl.map(([t, ms]) => `${Math.round(t - tKlik)}+${ms}`).join(' ')}`);
   if (process.env.DZ_FOTO) await p.screenshot({ path: process.env.DZ_FOTO });
   console.log(`adresów obrazów (createObjectURL): ${await p.evaluate(() => globalThis.__dzUrle || 0)}`);
+  if (process.env.DZ_SKROTY) console.log(`SKROTY ${JSON.stringify((await p.evaluate(() => globalThis.__dzSkroty || [])).sort())}`); // obrazy 3D bajt w bajt (porównanie wersji)
   console.log('błędy strony: ' + (bledy.join(' | ') || 'brak')); await b.close();
 })().catch((e) => { console.error(e); process.exit(1); });

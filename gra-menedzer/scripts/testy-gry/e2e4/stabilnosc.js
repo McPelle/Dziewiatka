@@ -48,9 +48,15 @@ const W = require('./wspolne'); const ms = require('./men_start'); const { PROFI
   console.log('miary (co 20 kroków):', JSON.stringify(miary.map((m) => [m.heap, m.plotna, m.webgl])));
   // 2b) 2.1.24 (G24): DZ_OBROTY=N — obrót = Tabela → klub → zawodnik → przybliżenie → zamknięcie; pomiar po 1, 20, 40, 60… obrotach
   //     (pamięć JS, płótna, żywe konteksty WebGL, renderer obrazów 3D: konteksty utworzone/zwolnione, prace, pamięć obrazów)
-  if (process.env.DZ_OBROTY) { const NO = Number(process.env.DZ_OBROTY); const pomiar = async (i) => { await cdp.send('HeapProfiler.collectGarbage').catch(() => {}); await p.waitForTimeout(500); const m = await miara(); const o = await p.evaluate(() => { try { const s = window.__dzObraz3d?.stan?.() ?? {}; const r = s.renderer ?? {}; const pm = s.pamiec ?? {}; return { kont: `${r.utworzone ?? r.utworzono ?? '?'}/${r.zwolnione ?? r.zwolniono ?? '?'}`, prace: r.prace ?? null, pamiecMB: Math.round(Object.values(pm).reduce((a, x) => a + (x?.kB ?? 0), 0) / 1024), wpisy: Object.values(pm).reduce((a, x) => a + (x?.wpisy ?? 0), 0) }; } catch (e) { return { blad: String(e).slice(0, 60) }; } });
+  if (process.env.DZ_OBROTY) { const NO = Number(process.env.DZ_OBROTY); const pomiar = async (i) => {
+      // DZ_MIEDZY_PRACAMI=1 (gra z __dzPamiec3d.wstrzymaj, 2.1.25): obrazy 3D wstrzymane na czas pomiaru, a pomiar po zakończeniu bieżącej
+      // pracy (≤ 60 s) — pamięć trzymana MIĘDZY pracami (bez sceny i tekstur obrazu, który właśnie się liczy); potem prace ruszają dalej
+      const miedzy = process.env.DZ_MIEDZY_PRACAMI && (await p.evaluate(() => { const w = window.__dzPamiec3d?.wstrzymaj; if (!w) return false; window.__dzPuscObrazy = w(); return true; }).catch(() => false));
+      if (miedzy) await p.waitForFunction(() => !window.__dzObraz3d?.stan?.()?.renderer?.zajety, null, { timeout: 60000, polling: 250 }).catch(() => {});
+      try { await pomiar0(i); } finally { if (miedzy) await p.evaluate(() => { window.__dzPuscObrazy?.(); window.__dzPuscObrazy = null; }).catch(() => {}); } };
+    const pomiar0 = async (i) => { await cdp.send('HeapProfiler.collectGarbage').catch(() => {}); await p.waitForTimeout(500); const m = await miara(); const o = await p.evaluate(() => { try { const s = window.__dzObraz3d?.stan?.() ?? {}; const r = s.renderer ?? {}; const pm = s.pamiec ?? {}; return { kont: `${r.utworzone ?? r.utworzono ?? '?'}/${r.zwolnione ?? r.zwolniono ?? '?'}`, prace: r.prace ?? null, pamiecMB: Math.round(Object.values(pm).reduce((a, x) => a + (x?.kB ?? 0), 0) / 1024), wpisy: Object.values(pm).reduce((a, x) => a + (x?.wpisy ?? 0), 0) }; } catch (e) { return { blad: String(e).slice(0, 60) }; } });
       console.log(`OBRÓT ${i}: JS ${m.heap} MB · <canvas> ${m.plotna} · WebGL żywe ${m.webgl} · węzły ${m.wezly ?? '?'} · obrazy 3D: konteksty ${o.kont}, prace ${o.prace}, pamięć ${o.pamiecMB} MB (${o.wpisy} wpisów)`); };
-    let resetyO = 0, przeladO = 0;
+    let resetyO = 0, przeladO = 0, bladObrotu = 0; // 2.1.25: pierwszy nieudany obrót — zrzut ekranu (obrót_N.png) i przyczyna
     for (let i = 1; i <= NO; i++) {
       try {
         await p.getByText('Tabela', { exact: true }).last().click({ timeout: 4000 }); await p.waitForTimeout(500);
@@ -58,12 +64,14 @@ const W = require('./wspolne'); const ms = require('./men_start'); const { PROFI
         const z = p.getByLabel(/^Zawodnik /); const nz = await z.count(); if (nz) { await z.nth(i % nz).scrollIntoViewIfNeeded().catch(() => {}); await z.nth(i % nz).click({ timeout: 4000 }).catch(() => {}); await p.waitForTimeout(1500); }
         await cdp.send('Input.synthesizePinchGesture', { x: PR.w / 2, y: PR.h / 3, scaleFactor: 1.8, relativeSpeed: 800, gestureSourceType: 'touch' }).catch(() => {}); await p.waitForTimeout(600);
         for (let k = 0; k < 3; k++) { await p.keyboard.press('Escape').catch(() => {}); await p.waitForTimeout(300); }
-      } catch { /* element zniknął */ }
+        // 2.1.25: Escape na ekranie głównym pyta „Wyjść do menu głównego?” — bez „Anuluj” pytanie zostawało i dalsze obroty stały (prace 3D bez zmian)
+        { const an = p.getByText(/^(Anuluj|Nie|Zostań)$/).last(); if (await an.isVisible().catch(() => false)) { await an.click().catch(() => {}); await p.waitForTimeout(300); } }
+      } catch (e) { /* element zniknął */ if (!bladObrotu) { bladObrotu = i; console.log(`obrót ${i}: ${String(e).split('\n')[0].slice(0, 120)}`); await p.screenshot({ path: path.join(kat, `obrot_${i}.png`) }).catch(() => {}); } }
       if (await przeladowano()) { przeladO++; await p.waitForTimeout(3000); await p.evaluate(() => { window.__dzZnacznik = 1; }).catch(() => {}); }
       if (await wMenu()) { resetyO++; await p.getByText(/^Kontynuuj/).first().click().catch(() => {}); await p.waitForTimeout(2500); await W.nakladki(T); }
       if (i === 1 || i % 20 === 0) await pomiar(i);
-      // DZ_MIGAWKI=katalog: migawka sterty (po odśmiecaniu) po 1., 20. i 40. obrocie → <katalog>/sterta-<i>.heapsnapshot (analiza: sterta.mjs)
-      if (process.env.DZ_MIGAWKI && [1, 20, 40].includes(i)) { await cdp.send('HeapProfiler.collectGarbage').catch(() => {}); const f = fs.openSync(path.join(process.env.DZ_MIGAWKI, `sterta-${i}.heapsnapshot`), 'w');
+      // DZ_MIGAWKI=katalog: migawka sterty (po odśmiecaniu) po 1., 20. i 40. obrocie (DZ_MIGAWKI_PRZY=100,160 — po wybranych) → <katalog>/sterta-<i>.heapsnapshot (analiza: sterta.mjs)
+      if (process.env.DZ_MIGAWKI && (process.env.DZ_MIGAWKI_PRZY ? process.env.DZ_MIGAWKI_PRZY.split(',').map(Number) : [1, 20, 40]).includes(i)) { await cdp.send('HeapProfiler.collectGarbage').catch(() => {}); const f = fs.openSync(path.join(process.env.DZ_MIGAWKI, `sterta-${i}.heapsnapshot`), 'w');
         const h = (e) => fs.writeSync(f, e.chunk); cdp.on('HeapProfiler.addHeapSnapshotChunk', h); await cdp.send('HeapProfiler.takeHeapSnapshot', { reportProgress: false, captureNumericValue: false }); cdp.off('HeapProfiler.addHeapSnapshotChunk', h); fs.closeSync(f); }
       // DZ_PROBKI_STERTY: próbkowanie alokacji od 20. do 40. obrotu — po odśmiecaniu zostają obiekty żywe (miejsca alokacji bez limitu)
       if (process.env.DZ_PROBKI_STERTY && i === 20) await cdp.send('HeapProfiler.startSampling', { samplingInterval: 65536 }).catch(() => {});
