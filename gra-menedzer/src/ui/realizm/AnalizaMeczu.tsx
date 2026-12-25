@@ -13,8 +13,9 @@ import { M } from "../motyw";
 import { dec } from "../format";
 import { leniwy } from "../leniwe/leniwy";
 import { czKlubu } from "../../engine/audyt2026/rodzaj";
+import { StrefyMeczu } from "../mecz/StrefyMeczu"; // P48
 
-type Tryb = "strzaly" | "xg" | "druzyny" | "zawodnik" | "skroty";
+type Tryb = "strzaly" | "xg" | "strefy" | "druzyny" | "zawodnik" | "skroty";
 const KOL_D = "#ffce47", KOL_G = "#5aa9ff";
 const cieploKolor = (f: number) => (f > 0.75 ? "#ff3b30" : f > 0.5 ? "#ff7a1a" : f > 0.25 ? "#ffb020" : "#ffe066");
 
@@ -78,7 +79,7 @@ export function AnalizaMeczu({ s, a, on3D }: { s: StanGry; a: AnalizaMeczu; on3D
   return (
     <View>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
-        {([["strzaly", "🎯 Strzały i xG"], ["xg", "📈 Przebieg xG"], ["druzyny", "🔥 Heatmapa drużyny"], ["zawodnik", "👤 Heatmapa zawodnika"], ["skroty", `📽 Skróty (${a.skroty.length})`]] as [Tryb, string][]).map(([k, t]) => <Chip key={k} t={t} akt={tryb === k} on={() => setTryb(k)} />)}
+        {([["strzaly", "🎯 Strzały i xG"], ["xg", "📈 Przebieg xG"], ...(a.strefy ? [["strefy", "🧭 Strefy strat i xG"]] : []), ["druzyny", "🔥 Heatmapa drużyny"], ["zawodnik", "👤 Heatmapa zawodnika"], ["skroty", `📽 Skróty (${a.skroty.length})`]] as [Tryb, string][]).map(([k, t]) => <Chip key={k} t={t} akt={tryb === k} on={() => setTryb(k)} />)}
       </View>
       {(tryb === "druzyny" || tryb === "zawodnik") && <View style={{ flexDirection: "row", gap: 6 }}><Chip t={kd?.nazwa ?? "Gospodarze"} akt={druz === "dom"} on={() => { setDruz("dom"); setZaw(null); }} /><Chip t={kg?.nazwa ?? "Goście"} akt={druz === "gosc"} on={() => { setDruz("gosc"); setZaw(null); }} /></View>}
 
@@ -101,6 +102,8 @@ export function AnalizaMeczu({ s, a, on3D }: { s: StanGry; a: AnalizaMeczu; on3D
         </Svg>
         <Text style={[st.maly, { marginTop: 4 }]}>Narastające gole oczekiwane — kropki to bramki. {a.xg[0] > a.xg[1] + 0.8 ? `${kd?.nazwa} ${czKlubu(kd?.nazwa ?? "", "stworzył", "stworzyli")} wyraźnie więcej.` : a.xg[1] > a.xg[0] + 0.8 ? `${kg?.nazwa} ${czKlubu(kg?.nazwa ?? "", "miał", "mieli")} lepsze sytuacje.` : "Wyrównany mecz pod względem sytuacji."}</Text>
       </>)}
+
+      {tryb === "strefy" && a.strefy && <StrefyMeczu a={a.strefy} nazwy={[kd?.nazwa ?? "Gospodarze", kg?.nazwa ?? "Goście"]} />}
 
       {tryb === "druzyny" && (<>
         <BoiskoSvg><Heat arr={druz === "dom" ? a.cieplo.dom : a.cieplo.gosc} kol={12} wier={8} /></BoiskoSvg>

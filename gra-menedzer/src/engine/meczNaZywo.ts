@@ -314,7 +314,7 @@ function rozpocznijMeczNaZywoWew(s: StanGry, domId: string, goscId: string, opc?
     gole: [], kartki: [], urazy: [], zmianyLog: [], komentarz: [],
     staty: { strz: [0, 0], celne: [0, 0], rozne: [0, 0], faule: [0, 0], spalone: [0, 0], posD: 0, posN: 0, xg: [0, 0], slupki: [0, 0], obrony: [0, 0], strzaly: [] },
     pilka: { x: 50, y: 50, strona: "dom" }, zasady: zas, atut: 1.12, kondStart: {},
-    oceny: {}, stP: { v: 1, zaw: {}, nStrz: 0 }, momentum: 0, sekwencja: [{ x: 50, y: 50 }], wazne: null, motMoj: 1, var: varMeczu(s, domId, goscId), poziom, dotkniecia: {},
+    oceny: {}, stP: { v: 1, zaw: {}, nStrz: 0, xg0: [0, 0] }, momentum: 0, sekwencja: [{ x: 50, y: 50 }], wazne: null, motMoj: 1, var: varMeczu(s, domId, goscId), poziom, dotkniecia: {},
   };
   for (const id of [...m.dom.naBoisku, ...m.dom.lawka, ...m.gosc.naBoisku, ...m.gosc.lawka]) {
     const z = s.zawodnicy[id]; m.kondStart[id] = z?.kondycja ?? 90;
