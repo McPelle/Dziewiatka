@@ -21,6 +21,9 @@ import { obrazNaszywkiReprezentacji } from "../engine/naszywkiReprezentacji";
 import { obrazNaszywkiKonfederacji } from "./naszywkiKonfederacji";
 import { obrazNaszywkiZagranicznej } from "./naszywkiZagraniczne";
 import { LIGI_ZAGRANICZNE } from "../engine/generatorNaszywek/zagraniczne";
+import { HERBY } from "../data/herby";
+import { kluczHerbu } from "./herbKlucz";
+import type { ZnakiOpaski } from "./three/opaskaZnaki";
 import "./naszywkiReprezentacjiOficjalne"; // prawdziwe pliki logo rozgrywek reprezentacji → rejestr silnika (#1162 C)
 
 /** Znak prawdziwego sponsora tytularnego (śliniak Betclic 1./2./3. Ligi) — wektor z polem znaku, bez zmian w logotypie. */
@@ -137,6 +140,8 @@ export interface OpcjeStrojuMeczu extends OpcjeNaszywek {
   uSiebie?: boolean;
   /** powód żałoby (np. „pamięć zmarłego kibica”) → czarne opaski całej drużyny */ zaloba?: string | null;
   /** bez edycji okolicznościowej (podgląd zwykłego kompletu) */ bezEdycji?: boolean;
+  /** G41: herb drużyny na opasce (kadra: godło/herb związku jak na koszulce); brak — herb klubu z danych gry */ herbOpaski?: string;
+  /** G41: futsal / plaża (opaskaPrzepisy) */ dyscyplina?: "pilka" | "futsal" | "plaza";
 }
 export interface StrojMeczu {
   naszywki: NaszywkiMeczu; projekt: NaszywkiProjektu; reklamy: ReklamyStroju;
@@ -155,14 +160,33 @@ export function strojMeczu(s: StanUI, mecz: MeczOpis, klubId: string, o: OpcjeSt
   const edycja = o.bezEdycji ? null : edycjaMeczu(s as never, r, klubId, { derby: o.derby, data: o.data, u_siebie: o.uSiebie, barwy: o.kit ? [o.kit.baza, o.kit.dodatek] : undefined, wzor: o.kit?.wzor });
   // 2.1.26 [stroje] (G8): bez kompletu z doboru (nowa scena meczu, zdjęcia) opaska w barwach klubu z danych gry — dotąd zapasowa żółto-czarna
   const barwyOpaski = o.kit ? [o.kit.baza, o.kit.dodatek] as [string, string] : s.kluby[klubId] ? ((s.kluby[klubId] as { barwyWlasne?: [string, string] }).barwyWlasne ?? barwyKlubu(s.kluby[klubId].nazwa)) : undefined;
-  const kapitan = opaskaKapitana(r, { data: o.data, barwy: barwyOpaski, druzyna: s.kluby[klubId] ? { id: klubId, nazwa: s.kluby[klubId].nazwa } : undefined }); // 2.1.18: opaska klubowa ze znakiem wodnym
+  const kapitan = opaskaKapitana(r, { data: o.data, barwy: barwyOpaski, dyscyplina: o.dyscyplina, druzyna: s.kluby[klubId] ? { id: klubId, nazwa: s.kluby[klubId].nazwa, ...(r.rodzaj === "reprezentacja" && r.kraj ? { kraj: r.kraj } : {}) } : undefined }); // 2.1.18 / G41: opaska z przepisów (opaskaPrzepisy)
   const zaloba = opaskaZalobna(o.zaloba);
   const k = s.kluby[klubId], lg = s.ligi.find((l) => l.kluby.includes(klubId));
   const nadruki = nadrukiDruzyny(klubId, s.sezon, k?.poziom ?? r.poziom, lg?.nazwa ?? r.nazwaLigi);
   rejestrujNadruki(k?.zawodnicy, nadruki); // ui/ubior3d: zawodnik bez nazwiska na plecach w ligach ZPN, które ich nie noszą
+  const projekt = naszywkiProjektu(naszywki);
+  const znaki = znakiOpaski(kapitan, projekt, o.herbOpaski ?? (k ? uriHerbuDruzyny(k) : undefined));
   return {
     nadruki, sliniak: sliniakMeczu(naszywki),
-    naszywki, projekt: naszywkiProjektu(naszywki), reklamy: reklamyStroju(s, mecz, klubId), edycja, edycjaProjektu: edycja?.projekt as EdycjaProjektu | undefined, kapitan, zaloba,
-    opaski: (kap) => (kap || zaloba ? { kapitan: kap ? { kolor: kapitan.kolor, napis: kapitan.napis, obwodka: kapitan.obwodka, znak: kapitan.znak } : undefined, zaloba: !!zaloba } : undefined),
+    naszywki, projekt, reklamy: reklamyStroju(s, mecz, klubId), edycja, edycjaProjektu: edycja?.projekt as EdycjaProjektu | undefined, kapitan, zaloba,
+    opaski: (kap) => (kap || zaloba ? { kapitan: kap ? { kolor: kapitan.kolor, napis: kapitan.napis, obwodka: kapitan.obwodka, znak: kapitan.znak, ...(znaki ? { znaki } : {}) } : undefined, zaloba: !!zaloba } : undefined),
   };
+}
+
+const uriObr = (x: unknown): string | undefined => (typeof x === "string" ? x : (x as { uri?: string; default?: string } | undefined)?.uri ?? (typeof (x as { default?: unknown })?.default === "string" ? (x as { default: string }).default : undefined));
+/** Herb drużyny do opaski: herb własny (nowe kluby, klub gracza) przed plikiem z HERBY — jak Mecz3D.uriHerbuKlubu. */
+function uriHerbuDruzyny(k: { nazwa: string; herb?: string; herbWlasny?: string }): string | undefined {
+  if (k.herbWlasny) return k.herbWlasny;
+  try { const kl = kluczHerbu(k as never); return kl ? uriZasobu(HERBY[kl] as never) ?? uriObr(HERBY[kl]) : undefined; } catch { return undefined; }
+}
+/** G41: znaki opaski kapitana z przepisów (edycje.opaskaKapitana → herb/znakRozgrywek) i z TEJ SAMEJ naszywki prawego rękawa
+ *  (projekt.prawy[0] ← naszywkaMeczu) — żadnej drugiej tabeli rozgrywek; brak logo ligi → znak ZPN/PZPN, dokładnie jak naszywka. */
+export function znakiOpaski(kap: Opaska, projekt: NaszywkiProjektu, herbUri: string | undefined): ZnakiOpaski | undefined {
+  const n = kap.znakRozgrywek ? projekt.prawy[0] : undefined;
+  const z: ZnakiOpaski = {
+    ...(kap.herb && herbUri ? { herb: { uri: herbUri, tryb: kap.herb } } : {}),
+    ...(n?.uri ? { znakR: { uri: n.uri, prop: n.prop, ...(n.pole ? { pole: true } : {}), ...(n.kolor ? { kolor: n.kolor } : {}), ...(n.warianty ? { warianty: n.warianty } : {}) } } : {}),
+  };
+  return z.herb || z.znakR ? z : undefined;
 }
