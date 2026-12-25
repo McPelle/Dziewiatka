@@ -815,6 +815,10 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
           // 2.1.26 (wzór gracza, scena 26.12: po golu bramkarz rywali przy słupku ze spuszczoną głową): w czasie cieszynki strzelca
           // bramkarz drużyny, która straciła gola, kuca (klip studia „trenerKucki” — najbliższy istniejący; klipu „spuszczona głowa” brak, 2.2.0)
           { const cz = od.cieszy; if (cz && c.bramkarz && od.t < cz.do && od.t > cz.od + 1 && Math.hypot(c.v[0], c.v[1]) < 0.8) { const sz = od.ciala.get(cz.kto); if (sz && sz.sd !== c.sd) gestStudia(p, "trenerKucki", 0.3); } }
+          // 2.1.27: koledzy przy strzelcu (rdzeń: biegCieszynki — każdy na własnym miejscu) cieszą się razem — poza „radosc” (klip
+          // cieszynki osoby ze studia ruchu, ruchStudio), gdy stoją przy nim; klipu objęć grupy brak (2.2.0)
+          { const cz = od.cieszy; if (cz && cz.kto !== id && !c.bramkarz && od.t < cz.do) { const sc = od.ciala.get(cz.kto);
+            if (sc && sc.sd === c.sd && Math.hypot(c.p[0] - sc.p[0], c.p[1] - sc.p[1]) < 2.6 && Math.hypot(c.v[0], c.v[1]) < 1.5) { p.poza = "radosc"; p.pozaT = Math.max(p.pozaT, 0.3); } } }
           { const vw = Math.hypot(c.v[0], c.v[1]), tw = od.wolaPilke.get(id); if (tw !== undefined && od.t - tw < 1.4 && vw < 2.6) gestStudia(p, "wolaPilke", 0.2); }
           animuj(p, Math.hypot(c.v[0], c.v[1]), dt);
           // wysokość: animuj zeruje korzeń modelu (y = 0) — ciało w powietrzu z rdzenia (Cialo.y), minus lot zawarty w klipie „glowka”

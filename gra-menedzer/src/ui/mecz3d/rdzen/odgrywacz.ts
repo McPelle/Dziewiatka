@@ -155,8 +155,12 @@ export class Odgrywacz {
       // małe boisko (futsal 40 × 20, plaża 37 × 28 — profil dyscypliny): to samo ustawienie w skali boiska (11 × 11: skala 1, bez zmian)
       const skX = HX / 52.5, skZ = BOISKO.sz / 68;
       const gl = this.slotGl(z.slot), x = c.bramkarz ? -d.kier * (HX - 1) : -d.kier * Math.max(1.2, 1.2 + (1 - (gl - 19) / 57) * 21 * skX);
-      const zz = d.kier * ((this.slotBok(z.slot) - 50) / 50) * 24 * skZ; // goście: obrót o 180° (lewy obrońca po swojej lewej)
-      c.p = [x, zz]; c.v = [0, 0]; c.cel = [x, zz]; c.celV = 0;
+      let zz = d.kier * ((this.slotBok(z.slot) - 50) / 50) * 24 * skZ; // goście: obrót o 180° (lewy obrońca po swojej lewej)
+      // Przepis 8 (G57, 2.1.27): drużyna, która NIE rozpoczyna — co najmniej 9,15 m od piłki (poza kołem środkowym; mniejsze boisko
+      // w skali), na własnej połowie; dotąd jej napastnicy stali 1,2 m od linii środkowej w kole, obok piłki
+      let xx = x; if (d !== this.druzyny[rozpoczyna] && !c.bramkarz) { const R = 9.4 * skX, dd = Math.hypot(xx, zz);
+        if (dd < R) { const k = R / Math.max(dd, 0.01); xx *= k; zz *= k; if (Math.sign(xx) !== -d.kier) { xx = -d.kier * Math.abs(xx); } } }
+      c.p = [xx, zz]; c.v = [0, 0]; c.cel = [xx, zz]; c.celV = 0;
     }
     this.pilka = nowaPilka(0, 0);
     // rozpoczęcie gry (Przepis 8, G6-47): w przerwie przed wznowieniem AI dostaje przepis — wszyscy na własnej połowie, rywale poza kołem
@@ -675,10 +679,16 @@ export class Odgrywacz {
     const cel: [number, number] = cz.id3d === 1 ? [sx * (HX - 1.5), sz * (H - 1.5)] : cz.id3d === 2 ? [sx * 6, H - 1] : cz.id3d === 5 ? [c.p[0], sz * (H - 2.5)]
       : cz.id3d === 3 ? [kl(c.p[0] - sx * 9, -HX + 2, HX - 2), kl(c.p[1] + sz * 4, -H + 2, H - 2)] : [c.p[0], c.p[1]];
     c.cel = cel; c.celV = cz.id3d === 0 || cz.id3d === 4 ? 0 : c.vMax * 0.85;
-    if (this.t - cz.od > 1.2) for (const k of this.ciala.values()) {
-      if (k.sd !== c.sd || k.id === c.id || k.bramkarz) continue;
-      const d = Math.hypot(k.p[0] - c.p[0], k.p[1] - c.p[1]); if (d > 30) continue;
-      k.cel = [c.p[0] - (k.p[0] - c.p[0]) * 0.05, c.p[1] - (k.p[1] - c.p[1]) * 0.05]; k.celV = d > 3 ? k.vMax * 0.7 : 0;
+    // koledzy do strzelca (2.1.27, koordynator: „koledzy podbiegają i cieszą się razem, jeden–dwóch z dystansu, bez przenikania”):
+    // bliżsi niż 30 m i dwóch najbliższych dalej; każdy na WŁASNYM miejscu przy strzelcu — z kierunku, z którego biegnie, w odległości
+    // rosnącej z kolejnością przybycia (0,95 m + 0,55 m na kolejnego z podobnego kierunku), bez zbiegania w jeden punkt
+    if (this.t - cz.od > 1.2) {
+      const kol = [...this.ciala.values()].filter((k) => k.sd === c.sd && k.id !== c.id && !k.bramkarz).map((k) => ({ k, d: Math.hypot(k.p[0] - c.p[0], k.p[1] - c.p[1]) })).sort((a, b) => a.d - b.d);
+      const bliscy = kol.filter((x) => x.d <= 30), dalecy = kol.filter((x) => x.d > 30).slice(0, 2), zajete: number[] = [];
+      for (const { k, d } of [...bliscy, ...dalecy]) {
+        const a = Math.atan2(k.p[1] - c.p[1], k.p[0] - c.p[0]); let r = 0.95; for (const z of zajete) if (Math.abs(Math.atan2(Math.sin(a - z), Math.cos(a - z))) < 0.7) r += 0.55;
+        zajete.push(a); k.cel = [c.p[0] + Math.cos(a) * r, c.p[1] + Math.sin(a) * r]; k.celV = d > r + 0.6 ? k.vMax * (d > 30 ? 0.8 : 0.7) : 0;
+      }
     }
   }
 
