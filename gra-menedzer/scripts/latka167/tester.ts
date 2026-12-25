@@ -15,7 +15,7 @@ import { symuluj, haszPrzebiegu, haszWProcesie, type Przebieg } from "./symulacj
 import fs from "node:fs"; import path from "node:path";
 import { starzenieTwarzy } from "../../src/engine/generatorStarzenia";
 import { parametryTwarzy } from "../../src/ui/three/twarzParametry";
-import { spisOsobDna } from "../../src/engine/dna";
+import { spisOsobDna, zapewnijDna } from "../../src/engine/dna";
 import { rolaOsobySwiata, nazwaFunkcji, wszyscyLudzieSwiata, osobaSwiata, FUNKCJE_SWIATA, ludzieNowySezon, type FunkcjaSwiata } from "../../src/engine/ludzieSwiata";
 import { rozmowcaPrezes } from "../../src/engine/generatorRozmow/osobowosc";
 import { dziennikarzeKlubu } from "../../src/engine/generatorRozmow/konferencja";
@@ -60,6 +60,12 @@ function sprawdzPrzebieg(p: Przebieg) {
   ok(sedP > 0 && sedZle === 0, `${T}: sędziowie kolegium — to samo DNA, wiek +1 (${sedP} par, błędów ${sedZle})`);
   if (p.pelne) ok(zawP > 0 && zawZle === 0, `${T}: zawodnicy świata — to samo DNA, wiek +1 na sezon (urodziny; ${zawP} zawodników przez cały przebieg, błędów ${zawZle})`);
   ok(sztP > 0 && sztZle === 0, `${T}: sztaby klubów — to samo DNA, wiek +1 (${sztP} par, błędów ${sztZle})`);
+  { // 2.1.27: nowy zawodnik z DNA zajętym przez pracownika sztabu — twarz zachowuje pracownik (zawodnik dostaje nową); prawdziwy zawodnik ustępstwa nie robi
+    const kopia = structuredClone(p.s); const prac = Object.values(kopia.kluby).flatMap((k) => Object.values(k.sztab ?? {})).find((x) => x?.dna != null)!; const przed = prac.dna!;
+    const zaw = Object.values(kopia.zawodnicy).filter((z) => z && z.dna !== przed && !(z as { realny?: unknown }).realny && !(z as { real?: unknown }).real && z.id !== kopia.karieraZawodnika?.zawodnikId).pop()!; zaw.dna = przed;
+    zapewnijDna(kopia as never); const po = zaw.dna; zapewnijDna(kopia as never);
+    ok(prac.dna === przed && po !== przed && zaw.dna === po, `${T}: kolizja DNA nowego zawodnika z pracownikiem — pracownik zachowuje twarz, zawodnik dostaje nową, drugi dzień bez zmian`);
+  }
   // 4. rotacja realistyczna: 3–25% na sezon, następcy z ławki
   const ileSezonow = M.length - 1, sr = odeszlo / Math.max(1, par + odeszlo);
   ok(sr >= 0.03 && sr <= 0.25, `${T}: rotacja ${(sr * 100).toFixed(1)}% na sezon (odeszło ${odeszlo}, nowych ${nowi}; ${Object.entries(funkcjeOdejsc).map(([f, n]) => `${f} ${n}`).join(", ")})`);

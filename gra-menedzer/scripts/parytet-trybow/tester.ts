@@ -804,8 +804,10 @@ async function sekcjaKibiceRelacje() {
   for (const typ of ["kosa", "zgoda"] as const) {
     // pełna kolejka krok w krok: mecz klubu gracza z relacją (zmienioną w grze — ten sam mechanizm co dane)
     const { m, z, rozne, dni, innyLos, stanZgodny } = kolejkaZRelacja(typ);
+    const opisRoznic = [rozne ? `kroki różne: ${rozne}` : "", stanZgodny ? "" : "stan relacji różny", !m.zagrany || !z.zagrany ? "kolejka niezagrana" : "",
+      ...m.teksty.map((x, i) => (x === z.teksty[i] ? "" : `wpis ${i + 1}: M „${x}” / Z „${z.teksty[i] ?? "brak"}”`)), z.teksty.length > m.teksty.length ? `dodatkowe w Z: ${z.teksty.slice(m.teksty.length).join(" | ")}` : ""].filter(Boolean).join("; ");
     ok(m.zagrany && z.zagrany && z.teksty.length > 0 && rozne === 0 && JSON.stringify(m.teksty) === JSON.stringify(z.teksty) && stanZgodny,
-      `${typ}: pełna kolejka (${dni} dni) krok w krok — te same wpisy o meczu (${z.teksty.length}) i ten sam stan relacji w obu trybach (kategoria ${z.kat}; dni z innym strumieniem losowań: ${innyLos})`);
+      `${typ}: pełna kolejka (${dni} dni) krok w krok — te same wpisy o meczu (${z.teksty.length}) i ten sam stan relacji w obu trybach (kategoria ${z.kat}; dni z innym strumieniem losowań: ${innyLos})${opisRoznic ? ` — ${opisRoznic}` : ""}`);
   }
   const kod = kodModulu("src/engine/kibiceRelacje");
   ok(!/karieraZawodnika|trybGry|czyKarieraZawodnika/.test(kod), "engine/kibiceRelacje nie rozróżnia trybów");

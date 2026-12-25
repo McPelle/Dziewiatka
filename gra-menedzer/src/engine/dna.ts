@@ -255,9 +255,20 @@ export function zapewnijDna(s: { zawodnicy?: Record<string, { dna?: number }>; k
   else {
     const uzyte = new Map<number, unknown>(); // DNA → tożsamość (ta sama osoba w kilku strukturach zachowuje DNA)
     let zmiana = 0;
+    // 2.1.27: DNA nowego zawodnika jest losowe (swiat.nowyZawodnik) i bywa równe DNA kogoś, kto już pracuje (sztab, sędzia, ludzie klubu).
+    // Ustępuje wtedy zawodnik — wcześniej nowe DNA (inną twarz) dostawał wieloletni pracownik, bo zawodnicy są odwiedzani pierwsi.
+    // Zawodnik prawdziwy i zawodnik gracza (kariera zawodnika) zachowują DNA jak dotąd.
+    const wszyscyZ = lista ?? Object.values(s.zawodnicy ?? {}), zawodnicy = new Set<object>(); for (const z of wszyscyZ) if (z) zawodnicy.add(z);
+    const pozostali = new Map<number, unknown>(); // DNA osób spoza listy zawodników → tożsamość
+    odwiedzOsoby(s, lista, (o) => { if (typeof o.dna === "number" && !zawodnicy.has(o) && !pozostali.has(o.dna)) pozostali.set(o.dna, tozsamoscDna(o)); return true; }, "AB");
+    const zGracza = (s as { karieraZawodnika?: { zawodnikId?: string } }).karieraZawodnika?.zawodnikId;
+    const ustepuje = (o: { dna?: number }, k: unknown) => {
+      if (!zawodnicy.has(o) || !pozostali.has(o.dna!) || pozostali.get(o.dna!) === k) return false;
+      const z = o as { id?: string; realny?: unknown; real?: unknown }; return !z.realny && !z.real && !(zGracza && z.id === zGracza);
+    };
     const nadaj = (o: { dna?: number }) => {
       const k = tozsamoscDna(o);
-      if (o.dna == null || (uzyte.has(o.dna) && uzyte.get(o.dna) !== k)) { let d = noweDna(); while (uzyte.has(d)) d = noweDna(); o.dna = d; zmiana++; }
+      if (o.dna == null || (uzyte.has(o.dna) && uzyte.get(o.dna) !== k) || ustepuje(o, k)) { let d = noweDna(); while (uzyte.has(d) || pozostali.has(d)) d = noweDna(); o.dna = d; zmiana++; }
       uzyte.set(o.dna, k);
       return true;
     };
