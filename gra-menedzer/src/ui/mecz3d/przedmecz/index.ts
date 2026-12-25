@@ -41,6 +41,9 @@ export interface KontekstPrzedmeczu {
   klatkaSceny?: (czas: number, wyjscie: number, dt: number, cel: [number, number, number]) => void;
   /** 2.1.26 (usterki 26.12, pkt 5): ekspozycja i blask kadru jak w meczu — funkcja sceny S4 `ekspozycjaKadru(poz, cel, blisko, ms)`
    *  (MeczGrany3D, 8d8b147f5: zbliżenia ciemniej, wyższy próg bloomu); jedno miejsce stałych, przedmecz tylko woła co klatkę */
+  /** 2.1.26 (profil przedmeczu, pomiar S3 25.12): LOD postaci jak w pętli meczu (MeczGrany3D.lodyPostaci — wysokość na ekranie, te same
+   *  progi) w każdej klatce przedmeczu; `dodatkowe` — dzieci z eskorty (model). Bez tego wszystkie postacie zostawały w pełnym LOD 0 */
+  lod?: (dodatkowe?: readonly Postac[]) => void;
   ekspozycja?: (poz: [number, number, number], cel: [number, number, number], blisko: boolean, ms: number) => void;
   /** HUD meczu (tabelka, joystick, przyciski) — schowany na czas przedmeczu */ hud?: (widoczny: boolean) => void;
   /** pierwsza narysowana klatka (zdjęcie kurtyny) */ gotowa?: () => void;
@@ -149,6 +152,7 @@ export function odegrajPrzedmecz(k: KontekstPrzedmeczu): Promise<void> {
         // planie obu składów; w przejeździe kamery wzdłuż szeregu (twarze z bliska) wszyscy stoją, ręce wzdłuż ciała
         kam.uj === "sklad", tL >= 0 ? pominLos : undefined);
       const c = k.kamera; c.position.set(...kam.poz); c.lookAt(...kam.cel);
+      try { k.lod?.(eskorta?.postacie); } catch { /* bez LOD — pełne postacie */ }
       const asp = k.W() / k.H(); if (Math.abs(c.fov - kam.fov) > 0.01 || Math.abs(c.aspect - asp) > 0.001) { c.fov = kam.fov; c.aspect = asp; c.updateProjectionMatrix(); }
       // ekspozycja kadru (S4): plany bliskie (tunel, wyjście, szpaler, losowanie) — twarze; inne — decyduje odległość kamery
       try { k.ekspozycja?.(kam.poz, kam.cel, UJECIA_BLISKIE.includes(kam.uj) || tL >= 0, ms); } catch { /* bez ekspozycji kadru */ }
