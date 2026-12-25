@@ -17,7 +17,7 @@ import { M } from "./motyw";
 import { AsystentTaktyki } from "./taktyka/AsystentTaktyki";
 import { EdytorSfg } from "./taktyka/EdytorSfg"; // sesja 6: P32
 import { OdprawaRywala } from "./taktyka/OdprawaRywala"; // sesja 6: P39
-import { formacjeGry, paskiZgrania } from "../engine/taktykaZespolu"; // sesja 6: P30, P38
+import { dodajInstrukcje, formacjeGry, paskiZgrania } from "../engine/taktykaZespolu"; // sesja 6: P30, P38
 import { najblizszyRywal, przewidywanaXI } from "../engine/generatorTaktyki/rywal"; // sesja 6: P31 — cel krycia
 import { PasekLiczb } from "./ds/ekranyGry";
 import { TytulSekcji } from "./ds/ekrany";
@@ -232,7 +232,7 @@ export function TaktykaPanel({ s, odswiez }: { s: StanGry; odswiez: () => void }
                   {dost.map((d) => {
                     const akt = ins.includes(d.kod);
                     return (
-                      <Pressable key={d.kod} accessibilityLabel={`${d.nazwa}: ${d.opis}`} onPress={() => { const nowe = akt ? ins.filter((x) => x !== d.kod) : [...ins, d.kod].filter((x) => !(d.kod === "zostanZTylu" && x === "podlaczaj") && !(d.kod === "podlaczaj" && x === "zostanZTylu")); t.instrukcjeZaw = { ...(t.instrukcjeZaw ?? {}), [z.id]: nowe }; odswiez(); }}
+                      <Pressable key={d.kod} accessibilityLabel={`${d.nazwa}: ${d.opis}`} onPress={() => { const nowe = akt ? ins.filter((x) => x !== d.kod) : dodajInstrukcje(ins, d.kod); t.instrukcjeZaw = { ...(t.instrukcjeZaw ?? {}), [z.id]: nowe }; odswiez(); }}
                         style={[st.chip, akt && st.chipAktywny, { paddingVertical: 4 }]}>
                         <Text style={{ color: akt ? K.naZlocie : K.tekst, fontSize: 11.5 }}>{d.nazwa}</Text>
                       </Pressable>
@@ -251,7 +251,7 @@ export function TaktykaPanel({ s, odswiez }: { s: StanGry; odswiez: () => void }
             );
           });
         })()}
-        <Text style={[st.maly, { fontSize: 11, marginTop: 6 }]}>Instrukcja działa, gdy zawodnik ma do niej umiejętności (np. „strzelaj z dystansu” przy słabym strzale z dystansu szkodzi). Role ustawisz w profilu zawodnika.</Text>
+        <Text style={[st.maly, { fontSize: 11, marginTop: 6 }]}>Instrukcja działa, gdy zawodnik ma do niej umiejętności (np. „strzelaj z dystansu” przy słabym strzale z dystansu szkodzi). Bramkarz: „wychodź wysoko” / „zostań na linii”, bez zaznaczenia — normalnie (rola bramkarza-libero działa jak „wysoko” przy wysokiej linii). Role ustawisz w profilu zawodnika.</Text>
       </Sekcja>
     </KolumnyUkladu>
   );

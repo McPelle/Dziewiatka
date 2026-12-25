@@ -16,14 +16,32 @@ export const INSTRUKCJE_ZESPOLU: DefInstrukcjiZespolu[] = [
   { kod: "trzymajSzerokosc", nazwa: "Trzymaj szerokość", opis: "Zostaje przy linii bocznej, rozciąga obronę rywala — więcej dośrodkowań i rożnych.", dla: ["OBR", "POM", "NAP"] },
   { kod: "wracaj", nazwa: "Wracaj do obrony", opis: "Po stracie piłki biegnie za akcją rywala — kosztem udziału w kontrze.", dla: ["POM", "NAP"] },
   { kod: "wykonujAuty", nazwa: "Wykonuj wrzuty z autu", opis: "Wrzuca z autu; przy planie „długie auty” piłka leci w pole karne (siła rzutu).", dla: ["OBR", "POM"] },
+  // P31 (audyt listy 150, „więcej instrukcji indywidualnych”) — dwie brakujące instrukcje
+  { kod: "bezPojedynkow", nazwa: "Nie wdawaj się w pojedynki", opis: "Zamiast dryblingu i doskoku 1×1 — podanie i asekuracja: mniej strat i fauli, mniej przebojowości.", dla: ["OBR", "POM", "NAP"] },
+  { kod: "brWysoko", nazwa: "Wychodź wysoko z bramki", opis: "Bramkarz gra daleko od linii: przechwytuje prostopadłe i dośrodkowania, ale ryzykuje lob i strzał z dystansu.", dla: ["BR"] },
+  { kod: "brNaLinii", nazwa: "Zostań na linii", opis: "Bramkarz nie wychodzi z bramki: mniej ryzyka lobu, za to rywal łatwiej wchodzi za obronę i w pole karne.", dla: ["BR"] },
 ];
 export const KODY_ZESPOLU = new Set(INSTRUKCJE_ZESPOLU.map((d) => d.kod));
+/** Instrukcje wykluczające się (UI i asystent AUTO): wyjście bramkarza — wysoko / normalnie (żadna) / na linii;
+ *  pojedynki — „nie wdawaj się” kontra „częściej drybluj”; zostań z tyłu kontra podłączaj się. */
+export const WYKLUCZA: Record<string, string[]> = {
+  brWysoko: ["brNaLinii"], brNaLinii: ["brWysoko"], bezPojedynkow: ["drybluj"], drybluj: ["bezPojedynkow"], zostanZTylu: ["podlaczaj"], podlaczaj: ["zostanZTylu"],
+};
+/** Dodaje instrukcję `kod` do listy, usuwając wykluczone przez nią. */
+export const dodajInstrukcje = (ins: string[], kod: string) => [...ins.filter((x) => x !== kod && !(WYKLUCZA[kod] ?? []).includes(x)), kod];
 
 const A = (z: Zawodnik, k: KluczUm) => detale(z)[IDX[k]];
 /** Atut zawodnika względem jego poziomu: −1…1 (umiejętności z klucza ponad / poniżej OVR). */
 export const rel = (z: Zawodnik, ks: KluczUm[]) => Math.max(-1, Math.min(1, (ks.reduce((a, k) => a + A(z, k), 0) / ks.length - z.umiej) / 15));
 const relZ = (zs: Zawodnik[], ks: KluczUm[]) => (zs.length ? zs.reduce((a, z) => a + rel(z, ks), 0) / zs.length : 0);
 const BOK = new Set(["LO", "PO", "LWA", "PWA", "LP", "PP", "LS", "PS"]);
+
+/** Umiejętności bramkarza do wyjść z bramki (gra na przedpolu, sam na sam, przyspieszenie). */
+export const WYJSCIA_BR: KluczUm[] = ["przed", "jeden", "przysp"];
+/** MODEL (pomiar świata gry, 382 bramkarzy klubów: p10 −0,46, mediana −0,23, p90 −0,02): typowe rel(bramkarz, WYJSCIA_BR). */
+export const TYPOWE_WYJSCIA_BR = -0.23;
+/** Atut bramkarza w wyjściach z bramki względem typowego bramkarza (dobór „wychodź wysoko” / „zostań na linii”). */
+export const wyjsciaWzgledemTypowego = (z: Zawodnik) => rel(z, WYJSCIA_BR) - TYPOWE_WYJSCIA_BR;
 
 /** Groźność zawodnika z pola (do krycia indywidualnego i odprawy). */
 export const groznosc = (z: Zawodnik) => A(z, "wyk") * 0.4 + A(z, "dryb") * 0.2 + z.umiej * 0.4;
@@ -55,11 +73,20 @@ export function dobierzInstrukcje(xi: Zawodnik[], rywalXi: Zawodnik[], narzedzia
   // auty: zawodnik z najmocniejszym wrzutem (siła, równowaga, dośrodkowanie) z obrony/pomocy
   const au = po(pole.filter((z) => z.poz === "OBR" || z.poz === "POM"), (z) => A(z, "sila") * 0.6 + A(z, "rown") * 0.2 + A(z, "dosr") * 0.2)[0];
   if (au) dodaj(au.id, "wykonujAuty");
+  // nie wdawaj się w pojedynki: słaby w pojedynkach (drybling, odbiór, siła), a dobrze podaje / ustawia się — najwyżej dwóch
+  const poj = (z: Zawodnik) => rel(z, ["dryb", "odb", "sila"]), asek = (z: Zawodnik) => rel(z, ["podK", "ust", "dec"]);
+  for (const z of po(pole.filter((z) => !instr[z.id]?.some((k) => k === "zaPlecy" || k === "pressWyzwalacz")), (z) => asek(z) - poj(z)).slice(0, 2))
+    if (poj(z) < -0.25 && asek(z) > 0) dodaj(z.id, "bezPojedynkow");
+  // wyjście bramkarza: dobry na przedpolu, w sam na sam i szybki → wysoko; słaby w wyjściach → zostań na linii; inaczej normalnie
+  const br = xi.find((z) => z.poz === "BR");
+  // względem TYPOWEGO bramkarza: w danych gry wyjścia bramkarzy są zwykle poniżej ich ogólnej oceny (mediana −0,23), więc
+  // porównanie z własną oceną dawało prawie samo „na linii”
+  if (br) { const w = wyjsciaWzgledemTypowego(br); if (w > 0.18) dodaj(br.id, "brWysoko"); else if (w < -0.18) dodaj(br.id, "brNaLinii"); }
   // krycie indywidualne (pełne narzędzia): gwiazda rywala wyraźnie ponad resztę i dobrze kryjący u nas
   if (narzedzia >= 3 && rywalXi.length) {
     const ryw = rywalXi.filter((z) => z.poz === "NAP" || z.poz === "POM");
     const gw = po(ryw, groznosc)[0], srR = ryw.reduce((a, z) => a + z.umiej, 0) / Math.max(1, ryw.length);
-    const kr = po(pole.filter((z) => (z.poz === "OBR" || z.pozS === "DP") && !instr[z.id]?.includes("wykonujAuty")), (z) => A(z, "kryc") + A(z, "konc") + A(z, "przysp"))[0];
+    const kr = po(pole.filter((z) => (z.poz === "OBR" || z.pozS === "DP") && !instr[z.id]?.includes("wykonujAuty") && !instr[z.id]?.includes("bezPojedynkow")), (z) => A(z, "kryc") + A(z, "konc") + A(z, "przysp"))[0];
     if (gw && kr && gw.umiej >= srR + 7 && rel(kr, ["kryc", "konc", "przysp"]) > 0.1) { dodaj(kr.id, "kryjCzlowieka"); kryj[kr.id] = gw.id; }
   }
   return { instr, kryj };
@@ -81,6 +108,13 @@ export function efektInstrukcji(xi: Zawodnik[], rywalXi: Zawodnik[], instr: Reco
       else if (k === "pressWyzwalacz") { atak += 0.008 * (0.5 + rel(z, ["dec", "przew", "prac"])); przeciek += 0.002; zmecz += 0.012; }
       else if (k === "trzymajSzerokosc") { atak += 0.005 * (0.3 + rel(z, ["dosr", "szyb"])); przeciek += 0.002; rozny += 0.02; }
       else if (k === "wracaj") { przeciek -= 0.006 * (0.5 + rel(z, ["prac", "wytrz"])); atak -= 0.004; zmecz += 0.006; }
+      // MODEL (brak publicznych danych o wielkości efektu): odpuszczenie pojedynków — mniej strat i fauli, mniej przebojowości;
+      // koszt rośnie z atutem w pojedynkach (drybling, odbiór, siła), zysk z podaniem i ustawianiem się
+      else if (k === "bezPojedynkow") { const pj = rel(z, ["dryb", "odb", "sila"]), as = rel(z, ["podK", "ust", "dec"]); atak += 0.004 * (as - pj) - 0.003; przeciek += 0.004 * pj - 0.003 * (0.5 + as); kartki -= 0.015; }
+      // MODEL: bramkarz wysoko — przechwyty prostopadłych i dośrodkowań (przedpole, sam na sam, szybkość) kontra lob / strzał z dystansu
+      // (ustawianie się, decyzje); na linii — odwrotnie: mniej ryzyka lobu, ale za plecami obrony rywal ma więcej miejsca
+      else if (k === "brWysoko") przeciek += -0.01 * (0.4 + rel(z, WYJSCIA_BR)) + 0.006 * (0.6 - 0.4 * rel(z, ["ust", "dec"]));
+      else if (k === "brNaLinii") przeciek += 0.006 * (0.4 + rel(z, WYJSCIA_BR)) - 0.004 * (0.6 + 0.4 * rel(z, ["ref", "ust"]));
       else if (k === "wykonujAuty" && dlugieAuty) rozny += 0.08 * Math.max(0, rel(z, ["sila", "rown"]));
       else if (k === "kryjCzlowieka") {
         const cel = atakujacyR.find((c) => c.id === kryj[z.id]); if (!cel) continue; // rywal nie gra — brak efektu

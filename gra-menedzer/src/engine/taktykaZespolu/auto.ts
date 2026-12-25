@@ -5,7 +5,7 @@
 import { autoSklad } from "../mecz";
 import { poziomOpcji } from "../taktyka";
 import type { StanGry, Zawodnik } from "../types";
-import { dobierzInstrukcje, KODY_ZESPOLU } from "./instrukcje";
+import { dobierzInstrukcje, dodajInstrukcje, KODY_ZESPOLU } from "./instrukcje";
 import { planSfgAuto } from "./sfg";
 import type { PlanSfg } from "./typy";
 
@@ -20,10 +20,12 @@ export function zastosujAutoZespolu(s: StanGry, xiIds: string[], rywal: { klubId
   const { instr, kryj } = dobierzInstrukcje(xi, rywalXi, P, { oszczedzaj });
   // krycie indywidualne: jedno (dawne „kryj najgroźniejszego” z asystenta ma pierwszeństwo — nie dublujemy cienia)
   if (o.kryjNajAktywne) for (const id of Object.keys(kryj)) { delete kryj[id]; instr[id] = (instr[id] ?? []).filter((k) => k !== "kryjCzlowieka"); }
+  // rola bramkarza-libero i „zostań na linii” wykluczają się — przy tej roli AUTO zostawia wyjście „normalnie”
+  for (const z of xi) if (z.poz === "BR" && (t.role?.[z.id] === "rozgrywajacy" || t.role?.[z.id] === "libero_br") && instr[z.id]) instr[z.id] = instr[z.id].filter((k) => k !== "brNaLinii");
   t.instrukcjeZaw = { ...(t.instrukcjeZaw ?? {}) };
   for (const z of xi) {
     const stare = (t.instrukcjeZaw[z.id] ?? []).filter((k) => !KODY_ZESPOLU.has(k));
-    const nowe = [...stare, ...(instr[z.id] ?? [])];
+    const nowe = (instr[z.id] ?? []).reduce(dodajInstrukcje, stare); // wykluczające się (np. drybluj ↔ nie wdawaj się w pojedynki) — wygrywa dobór AUTO
     if (nowe.length) t.instrukcjeZaw[z.id] = nowe; else delete t.instrukcjeZaw[z.id];
   }
   const sfg: PlanSfg = planSfgAuto(s, xi, rywalXi, s.kluby[s.mojKlub]?.poziom ?? 6);
