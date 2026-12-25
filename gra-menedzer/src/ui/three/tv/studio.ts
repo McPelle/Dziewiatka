@@ -13,6 +13,10 @@ export const ustawieniaStudia = (): UstawieniaStudia | null => {
   try { const t = typeof window !== "undefined" ? window.localStorage?.getItem("dz_studio") : null; return t ? JSON.parse(t) as UstawieniaStudia : null; } catch { return null; }
 };
 
+/** Data gry ze studia zrzutów (dz_studio.data) — PIERWSZEŃSTWO przed datą meczu ze sceny: zrzut „grudzień” ma grudzień w całym
+ *  otoczeniu (tłum, służby, media), nie tylko w porze dnia (scena podaje hakom o.data = dzień stanu gry, por. MeczGrany3D). */
+export const dataStudia = (): Date | undefined => { const d = ustawieniaStudia()?.data; if (!d) return undefined; const t = new Date(`${d}T12:00:00`); return isNaN(+t) ? undefined : t; };
+
 export interface UchwytStudia {
   renderer: THREE.WebGLRenderer; perf: () => Record<string, unknown>; /** zerowanie liczników sceny razem z reset() (łatka 1.7: koszt szkieletów) */ resetLicznikow?: () => void;
   pomiar: (n?: number) => Record<string, number>; kamera: (tryb: string | null) => void; zrzut: () => Promise<string>; jakosc: (j: number) => number; powtorka: () => boolean; ujecie: (poz: number[], cel: number[], t?: number, fov?: number) => void;

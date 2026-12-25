@@ -782,6 +782,10 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
   const M = lekka ? THREE.MeshLambertMaterial : THREE.MeshStandardMaterial;
   const dod = o.dodatek ?? o.spodenki;
   const matKosz = materialStroju(o.koszulka, dod, o.wzor, lekka, lekka || o.cywil ? undefined : o.projekt); // wspólny dla tułowia i (przy długim rękawie) przedramion
+  // długi rękaw przy wzorze „rekaw” (inne rękawy: kurtka pod kamizelką służb / plastronem fotoreportera, koszulka z rękawami w
+  // kolorze dodatku): przedramię w kolorze RĘKAWA, nie tułowia — dawniej rękaw do łokcia w dodatku, a od łokcia w kolorze kamizelki
+  let matRekawaC: THREE.Material | undefined;
+  const matRekawa = () => o.wzor !== "rekaw" ? matKosz : (matRekawaC ??= materialStroju(dod, dod, "jednolity", lekka));
   let matSpod: THREE.Material | undefined, matGetry: THREE.Material | undefined, matSkarpet: THREE.Material | undefined;
   const skarp = skarpetyDomyslne({ ...o, rola: o.rola }); // łatka 1.4: nawyk skarpet (cięte + antypoślizgowe / klasyczne)
   let matNr: { mat: THREE.MeshBasicMaterial; nr: number; nazwisko?: string; kolor: string; kroj?: KrojNapisu } | undefined;
@@ -826,8 +830,8 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
     else if (nazwa === "Lajkry") sm.material = c4k ? (matSpod ??= new M({ color: o.spodenki })) : skora(); // 1.6.6: pas uda pod nogawką — ten sam materiał co skóra: lajkry maluje shader bielizny (bieliznaWSkorze) od skośnego brzegu nogawki / cięcia w górę, niżej skóra bez szwu koloru
     else if (nazwa === "Skarpety") sm.material = c4k ? (matSpod ??= new M({ color: o.spodenki })) : o.cywil ? new M({ color: o.skarpety ?? "#f4f4f4" }) : skarp.styl === "klasyczne" ? (matGetry ??= materialGetrow(o.getry, styl.getry, odcienSkory(o.skora), lekka, false, sredniaTeksturySkory(zrodlo.scene, PAS_NOGI))) // klasyczny getr ze stopą: ta sama tkanina do buta
       : (matSkarpet = materialSkarpety(skarp, lekka)); // getr cięty nad kostką, pod nim skarpeta antypoślizgowa (kropki, ściągacz, taśma)
-    else if (nazwa === "Przedramie" && dlugi && zrodlo === gltf && !lekka) { sm.material = matKosz; sm.geometry = rekawNaPrzedramieniu(sm.geometry); } // G5.19: długi rękaw bez schodka przy łokciu
-    else if (nazwa === "Przedramie") sm.material = dlugi ? matKosz : o.termo ? materialTermo(o.termo, lekka, o.termoMarka) : skora(); // koszulka z długim rękawem albo termoaktywna pod spodem
+    else if (nazwa === "Przedramie" && dlugi && zrodlo === gltf && !lekka) { sm.material = matRekawa(); sm.geometry = rekawNaPrzedramieniu(sm.geometry); } // G5.19: długi rękaw bez schodka przy łokciu
+    else if (nazwa === "Przedramie") sm.material = dlugi ? matRekawa() : o.termo ? materialTermo(o.termo, lekka, o.termoMarka) : skora(); // koszulka z długim rękawem albo termoaktywna pod spodem
     else if (nazwa === "Dlonie") sm.material = o.rekawiczki ? materialRekawic({ kolor: o.rekawiczki, bramkarskie: !!o.rekawiceBr, kroj: o.rekawiceBr ? KOD_KROJU_REKAWIC[krojRekawicOsoby({ id: o.osoba ?? `seed:${o.seed}`, dna: o.dna })] : 0, akcent: o.rekawiceBr?.akcent, dlon: o.rekawiceBr?.dlon, napis: o.rekawiceBr?.napis, marka: o.rekawiceMarka }, lekka) : skora(); // 1.6.3: kształt i detale rękawic (bielizna3d)
     for (const mm of [sm.material as THREE.MeshStandardMaterial]) if ("roughness" in mm && nazwa !== "Koszulka" && !mm.userData.skarpety && !mm.userData.termo && !mm.userData.rekawice && !mm.userData.kolnierzButa && !mm.userData.oczy4k && !mm.userData.sznurowki && !mm.userData.skora4k) { mm.roughness = nazwa === "Buty" ? 0.35 : mm.userData.skoraPostaci ? SZORSTKOSC_SKORY : 0.75; mm.metalness = 0; }
   });
@@ -851,7 +855,7 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
       const n = Math.round(nr ? nr.getX(i) : 0), x = P.getX(i);
       if (grupa === "SkoraLod") {
         if (c4k && n === 0 && P.getY(i) < 1.0) kom(o.spodenki); // G5.19: z daleka nogi w spodniach (bez gołego kolana)
-        else if (n === 1 && dlugi) kom(o.koszulka); else if (n === 2 && (o.rekawiceBr || o.rekawiczki)) kom(o.rekawiceBr?.dlon ?? o.rekawiczki ?? "#222222"); else if (n === 3 && (o.lajkry || c4k)) kom(c4k ? o.spodenki : o.lajkry!); else c.setRGB(1, 1, 1);
+        else if (n === 1 && dlugi) kom(o.wzor === "rekaw" ? dod : o.koszulka); // przedramię długiego rękawa w kolorze rękawa (wzór „rekaw”: kurtka pod kamizelką) else if (n === 2 && (o.rekawiceBr || o.rekawiczki)) kom(o.rekawiceBr?.dlon ?? o.rekawiczki ?? "#222222"); else if (n === 3 && (o.lajkry || c4k)) kom(c4k ? o.spodenki : o.lajkry!); else c.setRGB(1, 1, 1);
       } else if (n === 4) {
         const y = P.getY(i), z = P.getZ(i);
         c.copy((o.wzor === "pasy" && ((x + 0.5) * 7.5) % 1 > 0.5 && Math.abs(x) < 0.2) || (o.wzor === "rekaw" && Math.abs(x) > 0.21) ? kDod : kKosz);
@@ -993,11 +997,11 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
   const bind = new Map<THREE.Object3D, THREE.Quaternion>(zapK.map((k) => [k, k.quaternion.clone()]));
   albedoTkanin(matKosz, matSpod, matGetry); // 2.1.24: biel tkaniny ≤ 0,8 liniowo (~90% sRGB) — prawdziwa biała dzianina, bez poświaty w zbliżeniach
   // tkaniny PBR (dzianina, splot, ściągacz, fałdy, szwy, nadruk sponsora; brud/błoto/deszcz przez ustawStanStroju) — pełna grafika, stroje meczowe
-  if (!lekka && !o.cywil) { nalozTkanine(matKosz, "koszulka", { sponsor: o.projekt ? undefined : o.sponsor }); if (matSpod) nalozTkanine(matSpod, "spodenki"); if (matGetry) nalozTkanine(matGetry, "getry"); } // z projektem sponsorzy są w jego teksturze
+  if (!lekka && !o.cywil) { nalozTkanine(matKosz, "koszulka", { sponsor: o.projekt ? undefined : o.sponsor }); if (matRekawaC) nalozTkanine(matRekawaC, "koszulka", { sponsor: undefined }); if (matSpod) nalozTkanine(matSpod, "spodenki"); if (matGetry) nalozTkanine(matGetry, "getry"); } // z projektem sponsorzy są w jego teksturze
   // P9 r2: ubrania cywilne — wełna garnituru, dzianina swetra, dres sztabu (proceduralne mapy, bez zmian shadera; tylko pełna grafika)
   // P16: także w trybie lekkim (Lambert: sama mapa normalnych — jedna tekstura, bez zmiany shadera)
-  else if (c4k && !lekka) { nalozTkanine(matKosz, "koszulka", { sponsor: undefined }); if (matSpod) nalozTkanine(matSpod, "spodenki"); } // G5.19: tkaniny 4K (mipmapy, UV 1 = 1 m) — proceduralna faktura cywilna dawała morę na nowym UV
-  else if (o.cywil) { const tk = tkaninaDlaRoli(o.rola, !!o.odziez); nalozTkanineCywilna(matKosz, tk); nalozTkanineCywilna(matSpod, tk === "dres" ? "dres" : "welna"); }
+  else if (c4k && !lekka) { nalozTkanine(matKosz, "koszulka", { sponsor: undefined }); if (matRekawaC) nalozTkanine(matRekawaC, "koszulka", { sponsor: undefined }); if (matSpod) nalozTkanine(matSpod, "spodenki"); } // G5.19: tkaniny 4K (mipmapy, UV 1 = 1 m) — proceduralna faktura cywilna dawała morę na nowym UV
+  else if (o.cywil) { const tk = tkaninaDlaRoli(o.rola, !!o.odziez); nalozTkanineCywilna(matKosz, tk); nalozTkanineCywilna(matSpod, tk === "dres" ? "dres" : "welna"); if (matRekawaC) nalozTkanineCywilna(matRekawaC, tk); }
   const falowanie = !lekka ? { value: new THREE.Vector2() } : undefined; if (falowanie) dodajFalowanie(matKosz, falowanie);
   // łatka 1.6.2 (bielizna3d): brzeg krótkiego rękawa i nogawki (lamówka, nitka, grubość, odstawanie), termo w dekolcie; skórę
   // (lajkry na udzie, termo/golf przy szyi) nakłada stworzPostac po twarzy — nalozBieliznePostaci(g.userData.bielizna)

@@ -94,15 +94,24 @@ const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftsha
 for (const [prof, opcje] of Object.entries(PROFILE)) {
   const ctx = await b.newContext({ ...opcje, timezoneId: "Europe/Warsaw", locale: "pl-PL", serviceWorkers: "block" });
   await ctx.addInitScript(() => {
-    window.__lt = []; window.__ev = []; window.__cls = 0;
+    window.__lt = []; window.__ev = []; window.__cls = 0; window.__clsPod = 0;
+    // 2.1.25: przesunięcie POD pełnoekranową zasłoną (kartka „Następny dzień”) — gracz go nie widzi, więc idzie do osobnej liczby
+    // clsPodZaslona. Warunek ścisły: w 5 punktach ekranu na wierzchu leży ta sama zasłona (≥ 98% okna, tło ≥ 0,8 krycia, bez
+    // zanikania), a żaden przesunięty element nie leży w niej. Bez zasłony każdy przeskok liczy się jak dotąd.
+    window.__podZaslona = (e) => { const W = innerWidth, H = innerHeight; let z = null;
+      for (const [x, y] of [[0.5, 0.5], [0.05, 0.05], [0.95, 0.05], [0.05, 0.95], [0.95, 0.95]]) { let n = document.elementFromPoint(W * x, H * y), q = null;
+        for (; n && n !== document.body; n = n.parentElement) { const r = n.getBoundingClientRect(), c = getComputedStyle(n), m = /rgba?\(([^)]+)\)/.exec(c.backgroundColor), k = m ? m[1].split(",").map(Number) : [0, 0, 0, 0];
+          if (r.width >= W * 0.98 && r.height >= H * 0.98 && (k.length < 4 ? 1 : k[3]) * +c.opacity >= 0.8) { q = n; break; } }
+        if (!q || (z && z !== q)) return false; z = q; }
+      const zr = [...(e.sources ?? [])].map((s) => s.node).filter(Boolean); return zr.length > 0 && zr.every((n) => !z.contains(n) && !n.contains(z)); };
     try { new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__lt.push(e.duration); }).observe({ type: "longtask", buffered: true }); } catch {}
     try { new PerformanceObserver((l) => { for (const e of l.getEntries()) if (e.interactionId) window.__ev.push(e.duration); }).observe({ type: "event", buffered: true, durationThreshold: 16 }); } catch {}
-    try { new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value; }).observe({ type: "layout-shift", buffered: true }); } catch {}
+    try { new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) { if (window.__podZaslona?.(e)) window.__clsPod += e.value; else window.__cls += e.value; } }).observe({ type: "layout-shift", buffered: true }); } catch {}
   });
   const p = await ctx.newPage(); const bledy = []; p.on("pageerror", (e) => bledy.push(e.message)); p.on("dialog", (d) => d.accept().catch(() => {}));
   const cdp = await ctx.newCDPSession(p); await cdp.send("Emulation.setCPUThrottlingRate", { rate: WSZYSTKIE_PROFILE[prof]?.cpu ?? CPU }); // słabszy Android: własne spowolnienie profilu (×4)
   const ekrany = []; wynik.profile[prof] = { ekrany, bledy };
-  const reset = () => p.evaluate(() => { window.__lt = []; window.__ev = []; window.__cls = 0; });
+  const reset = () => p.evaluate(() => { window.__lt = []; window.__ev = []; window.__cls = 0; window.__clsPod = 0; });
   const klik = async (t, ex = false) => { try { const l = ex ? p.getByText(t, { exact: true }) : p.getByText(t); await l.last().click({ timeout: 8000 }); return true; } catch { return false; } };
   // otwarte okno (np. Centrum treningowe) zasłania dolne menu — bez zamknięcia wszystkie dalsze „ekrany” były zdjęciami tego samego okna
   const zamknijOkna = async () => { for (let i = 0; i < 5; i++) {
@@ -110,7 +119,7 @@ for (const [prof, opcje] of Object.entries(PROFILE)) {
     if (!(await z.count().catch(() => 0))) return; await z.click({ timeout: 3000 }).catch(() => p.keyboard.press("Escape").catch(() => {})); await p.waitForTimeout(700); } };
   async function ekran(n, akcja) {
     await reset(); const ok = akcja ? await akcja() : true; await p.waitForTimeout(2200);
-    const pl = await p.evaluate(() => ({ reakcjaMs: Math.round(Math.max(0, ...window.__ev)), dlugie: window.__lt.length, najdluzszeMs: Math.round(Math.max(0, ...window.__lt)), cls: +window.__cls.toFixed(3) }));
+    const pl = await p.evaluate(() => ({ reakcjaMs: Math.round(Math.max(0, ...window.__ev)), dlugie: window.__lt.length, najdluzszeMs: Math.round(Math.max(0, ...window.__lt)), cls: +window.__cls.toFixed(3), ...(window.__clsPod > 0.001 ? { clsPodZaslona: +window.__clsPod.toFixed(3) } : {}) }));
     const f = path.join(WY, `${prof}_${String(ekrany.length + 1).padStart(2, "0")}_${n}.png`); await p.screenshot({ path: f });
     const a = await p.evaluate(analizaStrony);
     const kl = await p.evaluate(async () => { const s = [...document.querySelectorAll("div")].filter((e) => { const c = getComputedStyle(e); return (c.overflowY === "auto" || c.overflowY === "scroll") && e.scrollHeight > e.clientHeight + 40 && e.clientHeight > 200; }).sort((x, y) => y.clientHeight - x.clientHeight)[0];

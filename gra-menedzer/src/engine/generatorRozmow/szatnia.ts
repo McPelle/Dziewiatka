@@ -35,6 +35,7 @@ export interface FaktyProsby {
   rywal?: Osoba & { ocena: number }; mojaOcena?: number;
   luka?: Osoba;
   wykonawca?: Osoba;
+  przedluzenieSfg?: boolean;
   kapitan?: Osoba;
   /** wynik zgody na opaskę: 0 = kapitan, 1 = wice, 2 = trzeci */
   rolaKapitana?: number;
@@ -256,6 +257,11 @@ const G: Gramatyka = {
   dec_kapitan_zgoda2: ["[Na razie trzeci kapitan.|Będziesz trzecim kapitanem.] [Hierarchia zostaje, ale widzę cię wyżej.|Od czegoś trzeba zacząć.]"],
   dec_kapitan_odmowa: ["[Nie.|Nie teraz.|Opaski nie oddam z prośby.] [Pracuj na nią w szatni.|Wrócimy do tego za rok.|Najpierw zostań liderem bez opaski.]"],
   dec_sfg_zgoda: ["[Dobra.|Zgoda.|Okej.] [Od najbliższego meczu {sfg} są twoje.|{sfg} — ty podchodzisz do piłki.|Dostajesz {sfg} na dwa miesiące, potem ocenimy.] [Nie zawiedź.|Trenuj je dalej.]"],
+  temat_stale: ["[Wiem, że teraz to ja wykonuję {sfg}.|W planie na ten mecz mam {sfg}.] [Czy mogę je wykonywać przez najbliższe dwa miesiące?|Chciałbym zachować tę rolę przez kolejne dwa miesiące.]"],
+  roz_stale_plus: ["[Twoje ostatnie treningi mnie przekonały.|Widzę, ile czasu poświęcasz na te zagrania.]"],
+  roz_stale_minus: ["[Wybór zależy też od rywala.|Chcę jeszcze sprawdzić inne warianty na treningu.]"],
+  dec_stale_zgoda: ["[Zgoda.|Dobrze.] [Przez dwa miesiące {sfg} należą do ciebie, kiedy jesteś na boisku.|Przez najbliższe dwa miesiące masz pierwszeństwo, gdy grasz.]"],
+  dec_stale_odmowa: ["[Na ten mecz zostajesz przy piłce.|Na razie trzymamy się planu na ten mecz.] [Na kolejne spotkania niczego nie obiecuję.|Potem zdecyduję przed każdym spotkaniem.]"],
   dec_sfg_odmowa: ["[Nie.|Na razie nie.|Zostaje, jak jest.] [{sfg} zostają u {wykD}.|Wykonawcą zostaje {wyk}.|Za mało cię widzę przy piłce na treningu.] [Pracuj nad tym.|Przekonaj mnie na treningu.]"],
   dec_lider_zgoda: ["[Dobrze.|Zgoda.] [Od dziś jesteś w radzie drużyny.|Chcę cię widzieć w roli lidera — w szatni i na boisku.|Bierzesz młodych pod skrzydła.] [To zobowiązuje.|Pokaż to.]"],
   dec_transfer_zgoda: ["[Dobrze.|Zgoda.|Niech będzie.] [Zarząd wystawi cię na listę transferową.|Przy dobrej ofercie dostaniesz zgodę.] [Ale do końca grasz dla nas na sto procent.|Do tego czasu pełne zaangażowanie.]"],
@@ -293,7 +299,7 @@ const SFG_T = new Set<TematRozmowy>(["karne", "wolne", "rozne"]);
 
 function czescZawodnika(s: StanGry, z: Zawodnik, f: FaktyProsby, r: Los, sl: Record<string, WartoscSlotu>, pa: "M" | "K"): string[] {
   const g = gen(r, sl, "M", pa);
-  const otw = [zdanie(g, "otwarcie"), f.poprzednia ? zdanie(g, "nawiazanie") : null, zdanie(g, `temat_${f.temat}`), f.ton !== "spokojnie" ? zdanie(g, `ton_${f.ton}`) : null];
+  const otw = [zdanie(g, "otwarcie"), f.poprzednia ? zdanie(g, "nawiazanie") : null, zdanie(g, f.przedluzenieSfg ? "temat_stale" : `temat_${f.temat}`), f.ton !== "spokojnie" ? zdanie(g, `ton_${f.ton}`) : null];
   const kand: string[] = [];
   if (f.temat === "minuty") { if (f.rywal) kand.push("arg_rywal"); if (sl.udzial) kand.push("arg_udzial"); if (f.luka) kand.push("arg_luka"); }
   if (SFG_T.has(f.temat) && f.wykonawca) kand.push("arg_wyk");
@@ -329,7 +335,7 @@ export function rozmowaOProsbe(s: StanGry, zid: string, f: FaktyProsby, decyzja?
       const r2 = losZ(`${baza}|${decyzja}|${proba}`);
       const g2 = gen(r2, sl, pt, "M");
       const plus = decyzja !== "odmowa";
-      const grupa = SFG_T.has(f.temat) ? "sfg" : f.temat;
+      const grupa = f.przedluzenieSfg ? "stale" : SFG_T.has(f.temat) ? "sfg" : f.temat;
       const roz = [zdanie(g2, `roz_${grupa}_${plus ? "plus" : "minus"}`), r2() < 0.6 ? zdanie(g2, "roz_tabela") : null, r2() < 0.75 ? zdanie(g2, `nawyk_${prof.styl}`) : null];
       const decSym = f.temat === "minuty" ? `dec_minuty_${plus ? "obietnica" : "odmowa"}` : f.temat === "kapitan" && plus ? `dec_kapitan_zgoda${f.rolaKapitana ?? 0}` : `dec_${grupa}_${plus ? "zgoda" : "odmowa"}`;
       linie.push({ kto: "trener", tekst: zlaczBezPowtorzen([...(r2() < 0.5 ? roz.reverse() : roz)]) });

@@ -144,7 +144,7 @@ export function zbudujOtoczenieOsm(d: OtoczenieOsm, strefa: StrefaStadionu, o: O
   const matPlaski = (kol: number) => new THREE.MeshLambertMaterial({ vertexColors: true, map: szum, side: THREE.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -kol, polygonOffsetUnits: -kol * 2 });
   // ——— podłoże (zastępuje zieloną płaszczyznę stadionu) ———
   { const g = new THREE.PlaneGeometry(2 * R, 2 * R); g.rotateX(-Math.PI / 2); const uv = g.getAttribute("uv") as THREE.BufferAttribute; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 60, uv.getY(i) * 60);
-    const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: sn ? 0xe8eef2 : o.wies ? 0x5d7f3a : 0x557a3a, map: szum })); m.position.y = -0.03; m.receiveShadow = true; m.renderOrder = -6; grupa.add(m); }
+    const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: sn ? 0xe8eef2 : o.wies ? 0x5d7f3a : 0x557a3a, map: szum, polygonOffset: true, polygonOffsetFactor: 3, polygonOffsetUnits: 3 }) /* pod murawą stadionu (odsunięta 1) — jak grunt otoczenia */); m.position.y = -0.03; m.receiveShadow = true; m.renderOrder = -6; grupa.add(m); }
   // ——— użytki i lasy (podszyt) ———
   const KOL_UZ = sn ? ["#eef2f5", "#e9eef2", "#dfe4e8", "#d8dde0", "#e6ebee", "#e8edf0", "#e4e9ec", "#e9eef1", "#e2e7ea", "#dfe3e5", "#e3e8eb", "#e6ebee", "#e9e6df"]
     : ["", "#6c9a45", "#7d8c6a", "#8b8b84", "#4f6b45", "#5f8a45", "#6f8f4a", "#4f8a3f", "#6b7a45", "#8a7f6a", "#7c8f68", "#5f8f4a", "#d8c890"];

@@ -6,6 +6,7 @@
 // ✗ „lista nieaktualna”.
 //   npx tsx scripts/mecz3d/nicNieGinie.ts [--braki]   (--braki: wypisz też listę braków z wersjami)
 import fs from "node:fs"; import path from "node:path";
+import { CZAS_LOSOWANIA, obiektPrzedmeczu, planPrzedmeczu, polozenie, type Dyscyplina3D } from "../../src/ui/mecz3d/przedmecz/plan"; // 2.1.25 (S3): wyjście drużyn
 const GRA = path.resolve(__dirname, "../.."), SRC = path.join(GRA, "src");
 const czytaj = (p: string) => fs.readFileSync(p, "utf8");
 const bezKomentarzy = new Map<string, string>(); // komentarz „woła X” nie jest wywołaniem
@@ -53,18 +54,18 @@ type Poz = { nazwa: string; symbole: string[]; /** użycia w tym katalogu (modu�
 const B = (wersja: string, kto: string, uwaga?: string) => ({ wersja, kto, uwaga });
 const LISTA: Poz[] = [
   // ubiór i stroje
-  { nazwa: "ubiór zawodnika z generatora (pogoda, warunki, organizator) — opcje i warstwy modelu", symbole: ["opcjeModeluUbioru", "warstwyPoUtworzeniu"], brak: B("2.1.24", "S5", "hak opcji i hak po utworzeniu gotowe (421c5b565), moduł S5 mecz3d/ubiorPostaci.ts w toku") },
-  { nazwa: "ubiór: decyzja generatora (ubiorZawodnika)", symbole: ["ubiorZawodnika"], brak: B("2.1.24", "S5") },
+  { nazwa: "ubiór zawodnika z generatora (pogoda, warunki, organizator) — opcje i warstwy modelu", symbole: ["opcjeModeluUbioru", "warstwyPoUtworzeniu"] },
+  { nazwa: "ubiór: decyzja generatora (ubiorZawodnika)", symbole: ["ubiorZawodnika"] },
   { nazwa: "komplet meczowy: projekt stroju (wzór, sponsorzy, naszywki)", symbole: ["strojMeczu", "malujProjekt"] },
-  { nazwa: "rękawy z naszywką i opaską (tekstura rękawa)", symbole: ["wlaczRekawy"], brak: B("2.2.0", "S4") },
-  { nazwa: "numery wg protokołu, napis i krój nad numerem", symbole: ["numeryMeczowe", "napisNaKoszulce", "krojNaKoszulce"], brak: B("2.1.24", "S5", "nazwisko przez hak opcji postaci") },
+  { nazwa: "rękawy z naszywką i opaską (tekstura rękawa)", symbole: ["wlaczRekawy"] },
+  { nazwa: "numery wg protokołu, napis i krój nad numerem", symbole: ["numeryMeczowe", "napisNaKoszulce", "krojNaKoszulce"], brak: B("2.1.26", "S5", "nazwisko przez hak opcji postaci") },
   { nazwa: "zasłony sponsorów UEFA na koszulce", symbole: ["zaslonNaKoszulce"], brak: B("2.2.0", "S4") },
   { nazwa: "opaska kapitana 3D w barwach rozgrywek", symbole: ["opaskaKapitana3D"] },
   { nazwa: "opaska: przejęcie (zmiana / czerwona / uraz)", symbole: ["aktualizujOpaski"] },
-  { nazwa: "stan stroju (brud, mokry) i koszulka zapasowa / zmiana stroju", symbole: ["ustawStanStroju", "koszulkaZapasowa3d", "zmienStroj"], brak: B("2.2.0", "S5") },
+  { nazwa: "stan stroju (brud, mokry) i koszulka zapasowa / zmiana stroju", symbole: ["ustawStanStroju", "koszulkaZapasowa3d", "zmienStroj"] },
   { nazwa: "opatrunek na głowie (wstrząśnienie)", symbole: ["opatrunek3d"], brak: B("2.2.0", "S4", "z kontuzją w 3D") },
   { nazwa: "znaczniki i wierzch rezerwowych", symbole: ["znacznikiMeczu", "wierzchRezerwowego"] }, // 2.1.24 S7: wierzch na ławce przez hak otoczenia (otoczenieNowejSceny); znaczniki rozgrzewki — brak rozgrzewki w nowej scenie
-  { nazwa: "kamizelka GPS / akredytacje", symbole: ["kamizelkaGps", "akredytacjaOsoby"], brak: B("2.1.24", "S7", "otoczenie przez hak") },
+  { nazwa: "kamizelka GPS / akredytacje", symbole: ["kamizelkaGps", "akredytacjaOsoby"], brak: B("2.1.26", "S7", "otoczenie przez hak") },
   { nazwa: "debiut LM (naszywka debiutanta)", symbole: ["debiutantLM"], brak: B("2.2.0", "S4") },
   // ławki, sztab, służby, otoczenie
   { nazwa: "ławka meczu: wyposażenie, siedziska", symbole: ["wyposazenieLawkiMeczu", "siedziskaLawki"] }, // 2.1.24 S7: hak otoczenia (otoczenieNowejSceny)
@@ -80,25 +81,29 @@ const LISTA: Poz[] = [
   { nazwa: "pirotechnicy w kominiarkach (race gości), akcje specjalne: dron, balony, kukła", symbole: ["peleryna", "usunGrupe"], brak: B("2.2.0", "S7") },
   { nazwa: "tabliczka ręczna kierownika (zmiany w niższych ligach)", symbole: ["tablicaReczna"], brak: B("2.2.0", "S7") },
   { nazwa: "akredytacje mediów i służb", symbole: ["akredytacjaOsoby"], brak: B("2.2.0", "S7") },
-  { nazwa: "osoby tła 3D (stewardzi, policja, fotoreporterzy)", symbole: ["postacOsoby", "ubiorOsoby"] }, // 2.1.24 S7: hak otoczenia (służby jako sylwetki w instancjach, media — LOD 2)
+  { nazwa: "osoby tła 3D (stewardzi, policja, fotoreporterzy)", symbole: ["postacOsoby", "ubiorOsoby"], /* 2.1.25 (S3): dzieci z eskorty w przedmeczu to model podającego (ubiorOsoby) — nie osoby tła */ poza: "ui/mecz3d/przedmecz/" }, // 2.1.24 S7: hak otoczenia (służby jako sylwetki w instancjach, media — LOD 2)
   { nazwa: "sceneria przy boisku (aparat, tablica ręczna, rekwizyty)", symbole: ["aparatFoto", "tablicaReczna", "rekwizytyPrzyBoisku"] }, // 2.1.24 S7: hak otoczenia (tablica ręczna — jeszcze nie)
   { nazwa: "flagi i oprawy kibiców", symbole: ["flagiOprawy", "meshOprawy", "rysujFlage", "ulozNaTrybunie"] }, // 2.1.24 S7: otoczenieMeczu/flagiKibicow + oprawyKibicow (wspólne z Mecz3D) przez hak
   { nazwa: "race (tylko gdzie realia)", symbole: ["stworzRace", "pozycjeRac"] }, // 2.1.24 S7: hak otoczenia
   { nazwa: "oprawa stadionu wg rozgrywek (3D, przez ubiór stadionu sesji 7)", symbole: ["zbudujOpraweStadionu"] },
   { nazwa: "reklamy stadionu: umowy na bandach, plan band TV", symbole: ["przygotujUbiorStadionu"] },
-  { nazwa: "eskorta dzieci i rytuał przy wyjściu, wyjście drużyny w dresach", symbole: ["stworzEskorte", "gestRytualu3d", "wyjscieDruzyny"], brak: B("26.12", "S3", "tunel i szpaler — mecz3d/przedmecz") },
+  // 2.1.25 (S3): pozycja rozdzielona — eskorta i rytuał są w przedmeczu (mecz3d/przedmecz, wspólne realizm3d/wyjscieDruzyn); dresy czekają na S5
+  { nazwa: "eskorta dzieci i rytuał przy wyjściu (kolejność kolumny, rytuał przy linii)", symbole: ["stworzEskorte", "gestRytualu3d", "kolejnoscWyjscia", "rytualPrzyLinii"] },
+  { nazwa: "wyjście drużyny w dresach (wierzch zdejmowany przy hymnie / powitaniu)", symbole: ["wyjscieDruzyny", "nalozWierzch"] }, // 2.1.25: JEST (otoczenieNowejSceny/ludzie.ts S7 + bluzy S5 przez hak faz S4)
+  { nazwa: "losowanie stron w kole środkowym (moneta, proporczyki, uścisk dłoni)", symbole: ["scenaLosowania3D", "monetaLosowania", "kadrLosowania"] },
+  { nazwa: "powitanie spikera przy wyjściu drużyn", symbole: ["powitanieSpikera"] },
   // dźwięk, spiker, komentarz
   { nazwa: "spiker stadionowy (głos)", symbole: ["powiedzSpiker"] },
-  { nazwa: "napisy spikera na ekranie", symbole: ["NapisySpikera"], brak: B("2.1.24", "S4") },
+  { nazwa: "napisy spikera na ekranie", symbole: ["NapisySpikera"] }, // 2.1.25 (S3): w przedmeczu MeczGrany3D; w meczu — most oprawy S7
   { nazwa: "komentarz 3D (duet) z szyny zdarzeń", symbole: ["NapisyKomentarza"] },
   { nazwa: "dźwięk 3D sceny (most dźwięku)", symbole: ["podlaczDzwiek3D", "nadajZRdzenia"] },
   // powtórki, kamera, twarze
   { nazwa: "powtórka gola z zestawu ujęć TV (3–4 kamery)", symbole: ["zestawUjec"], brak: B("26.12", "S4", "agent B: powtórka z kilku kamer w nowej scenie") },
   { nazwa: "linia spalonego (blok obrony, linie)", symbole: ["linieSpalonego"], brak: B("26.12", "S4") },
   { nazwa: "cieszynka wybrana przez zawodnika i plan cieszynki", symbole: ["cieszynkaMeczu", "planCieszynki"], brak: B("2.2.0", "S4") },
-  { nazwa: "emocje twarzy, wzrok za piłką, zbliżenia twarzy", symbole: ["emocja", "ustawCelWzroku", "kadrTwarzy"], brak: B("2.2.0", "S5", "zbliżenia przy kartkach") },
+  { nazwa: "emocje twarzy, wzrok za piłką, zbliżenia twarzy", symbole: ["emocja", "ustawCelWzroku", "kadrTwarzy"] },
   { nazwa: "siatka reaguje na gola (stara: siatkaReakcja; nowa: tkanina siatkaTkanina — ten sam gotowy moduł co Mecz3DFP)", symbole: ["krokSiatek", "trafienieSiatki", "krokTkaninSceny"] },
-  { nazwa: "oświetlenie i obiektyw TV, słońce wg godziny i miasta", symbole: ["oswietlenieTV", "obiektywTV", "polozenieSlonca"], brak: B("26.12", "S7", "nowa scena ma poraMeczu + swiatla; obiektyw TV przy szerokim planie") },
+  { nazwa: "oświetlenie i obiektyw TV, słońce wg godziny i miasta", symbole: ["oswietlenieTV", "obiektywTV", "polozenieSlonca"] },
   { nazwa: "kadr transmisji (operator kamery głównej)", symbole: ["kadrTransmisji"], brak: B("26.12", "S4", "nowy reżyser rdzen/rezyser.ts — porównać z N1/N4/N5 (agent C)") },
   { nazwa: "para z ust", symbole: ["paraZUst"] },
   { nazwa: "klin kamery TV (otoczenie nie wchodzi w kadr)", symbole: ["klinKameryTV"] },
@@ -111,7 +116,7 @@ const LISTA: Poz[] = [
   { nazwa: "jakość obrazu (postprocess)", symbole: ["ulepszObraz"] },
   // sędziowie, mecz
   { nazwa: "sędziowie: obsada, strój, gesty IFAB", symbole: ["sedziaNaZywo", "parametrySedziego3d", "gestStudia"] },
-  { nazwa: "sędziowie: ubiór z generatora (warstwy sędziego)", symbole: ["opcjeSedziego3d", "warstwySedziego"], brak: B("2.1.24", "S5", "hak dla sędziów do dodania na prośbę S5") },
+  { nazwa: "sędziowie: ubiór z generatora (warstwy sędziego)", symbole: ["opcjeSedziego3d", "warstwySedziego"], brak: B("2.1.26", "S5", "hak dla sędziów do dodania na prośbę S5") },
   { nazwa: "wstrząśnienie mózgu: znak nad zawodnikiem, zmiana gracza", symbole: ["urazGlowyNaBoisku", "zmianaGracza"] },
   { nazwa: "styl gry drużyny (postawa)", symbole: ["stylGry"] },
   { nazwa: "charakter bramkarza w 3D", symbole: ["charakterBramkarza"], brak: B("2.2.0", "S4") },
@@ -132,9 +137,37 @@ export function terminMinal(wersja: string, teraz = new Date()): boolean | null 
 }
 
 export interface WynikNicNieGinie { bledy: string[]; obecne: string[]; braki: string[] }
+
+/** 2.1.25 (S3): wyjście drużyn w przedmeczu nowej sceny — wszystkie postacie z protokołu (obie jedenastki / piątki i zespół
+ *  sędziowski) wychodzą, nikt nie znika (w każdej chwili położenie skończone i przy boisku, na końcu każdy na miejscu w szeregu),
+ *  sekwencja się kończy (ostatnie ujęcie = koniec), a po niej kamera wraca do reżysera (pętla meczu startuje zaraz po przedmeczu). */
+export function sprawdzWyjscieDruzyn(): string[] {
+  const bl: string[] = [];
+  for (const [d, bo, n, sedz] of [["11", { dl: 105, sz: 68 }, 11, ["S", "A1", "A2", "T"]], ["futsal", { dl: 40, sz: 20 }, 5, ["S", "S2", "S3", "CZ"]], ["plaza", { dl: 37, sz: 28 }, 5, ["S", "S2", "S3", "CZ"]]] as const)
+    for (const esk of [false, true]) for (const los of [false, true]) {
+      const A = Array.from({ length: n }, (_, i) => `d${i}`), B = Array.from({ length: n }, (_, i) => `g${i}`);
+      const p = planPrzedmeczu(obiektPrzedmeczu(d as Dyscyplina3D, bo), [A, B], [A[0], B[0]], (ids, k) => (k && ids.includes(k) ? [k, ...ids.filter((x) => x !== k)] : [...ids]), sedz, esk, los);
+      const kto = `${d}${esk ? " z eskortą" : ""}${los ? " z losowaniem" : ""}`;
+      for (const id of [...A, ...B, ...sedz]) { const ile = p.uczestnicy.filter((u) => u.id === id).length; if (ile !== 1) bl.push(`wyjście drużyn (${kto}): ${id} — ${ile} razy w sekwencji (ma być raz)`); }
+      if (esk && p.uczestnicy.filter((u) => u.rola === "dziecko").length !== 2 * n) bl.push(`wyjście drużyn (${kto}): dzieci z eskorty ≠ liczbie zawodników`);
+      const zasieg = (x: number, z: number) => Number.isFinite(x) && Number.isFinite(z) && Math.abs(x) < bo.dl / 2 + 30 && Math.abs(z) < bo.sz / 2 + 40;
+      let znika = ""; for (let t = 0; t <= p.T + 1e-9 && !znika; t += 0.2) for (const u of p.uczestnicy) { const q = polozenie(u, p.ob.v, t); if (!zasieg(q.x, q.z)) { znika = `${u.id} w ${t.toFixed(1)} s`; break; } }
+      if (znika) bl.push(`wyjście drużyn (${kto}): postać znika z obiektu (${znika})`);
+      const nieDoszli = p.uczestnicy.filter((u) => !polozenie(u, p.ob.v, p.T).naMiejscu).map((u) => u.id);
+      if (nieDoszli.length) bl.push(`wyjście drużyn (${kto}): nie doszli na miejsce przed końcem sekwencji: ${nieDoszli.join(", ")}`);
+      const ost = p.ujecia[p.ujecia.length - 1];
+      if (Math.abs(ost.do - p.T) > 1e-9 || ost.rodzaj !== (los ? "losowanie" : "sklad") || (los && Math.abs(ost.do - ost.od - CZAS_LOSOWANIA) > 1e-9)) bl.push(`wyjście drużyn (${kto}): sekwencja nie kończy się ostatnim ujęciem (${ost.rodzaj}, ${ost.do} ≠ ${p.T})`);
+    }
+  // kamera wraca do reżysera: po `await PM.odegrajPrzedmecz(` scena startuje pętlę meczu (kamera z reżysera rdzenia) — bez innej kamery pomiędzy
+  const g3 = kodPliku(GLOWNY), i0 = g3.indexOf("await PM.odegrajPrzedmecz("), i1 = g3.indexOf("raf = requestAnimationFrame(petla);", i0), ix = kodPliku(path.join(SRC, "ui/mecz3d/przedmecz/index.ts"));
+  if (i0 < 0 || i1 < 0 || /kamera\.(position|lookAt)/.test(g3.slice(i0, i1))) bl.push("wyjście drużyn: po przedmeczu kamera nie wraca do reżysera (pętla meczu nie startuje zaraz po odegrajPrzedmecz)");
+  if (!/const zakoncz = \(\) => \{[\s\S]*?ok\(\);/.test(ix) || !/pc\.g\.visible = true/.test(kodPliku(path.join(SRC, "ui/mecz3d/przedmecz/szpaler.ts")))) bl.push("wyjście drużyn: przedmecz/index.ts bez zakończenia (ok) albo szpaler.ts nie pokazuje postaci z planu");
+  return bl;
+}
 /** Strażnik „nic nie ginie” (także w strażniku wydania scripts/straznik/sprawdz.ts). */
 export function sprawdzNicNieGinie(teraz = new Date()): WynikNicNieGinie {
   const w: WynikNicNieGinie = { bledy: [], obecne: [], braki: [] };
+  { const bw = sprawdzWyjscieDruzyn(); if (bw.length) w.bledy.push(...bw); else w.obecne.push("wyjście drużyn w przedmeczu: wszyscy z protokołu wychodzą, nikt nie znika, kamera wraca do reżysera (11 × 11, hala, plaża)"); }
   for (const p of LISTA) {
     // symbole, które są w starej scenie (lista ma odpowiadać Mecz3D); symbol tylko nowej sceny (np. aktualizujOpaski) — pomijany
     const wStarej = p.symbole.filter((s) => uzywa(stara, s));

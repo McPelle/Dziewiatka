@@ -215,15 +215,19 @@ function sekcjaZgody(s: StanGry) {
 function sekcjaUefa(s: StanGry) {
   console.log("\n5. Puchary europejskie — kary UEFA");
   const k = s.kluby[s.mojKlub]; const T = zapewnijTrybuny(s); // klub gracza — komunikaty idą do niego (oba tryby)
-  const przed = T.kary.length; const teksty: string[] = []; let zakaz = false, trybuna = false;
+  // Rejestr usuwa najstarsze zdarzenia razem z karami. Po przycięciu długość nie wskazuje początku nowych wpisów.
+  const przed = new Set(T.kary.map((x) => x.id));
+  const licznik = T.licz.kary;
+  const teksty: string[] = []; let zakaz = false, trybuna = false;
   for (let i = 0; i < 12; i++) {
     const dom = i % 2 === 0;
     teksty.push(...kibiceUefa(s, { id: `test-uefa-${i}`, dom: dom ? k.id : undefined, gosc: dom ? undefined : k.id, domNazwa: dom ? k.nazwa : "Rywal FC", goscNazwa: dom ? "Rywal FC" : k.nazwa, pirotechnika: true }));
     zakaz ||= zakazWyjazduUefa(s, k.id); trybuna ||= sankcjeUefa(s, k.id).trybuna > 0;
   }
-  const nowe = T.kary.slice(przed).filter((x) => x.organ === ORGAN_UEFA);
+  const nowe = T.kary.filter((x) => !przed.has(x.id) && x.organ === ORGAN_UEFA);
+  const komplet = nowe.length === T.licz.kary - licznik && new Set(nowe.map((x) => x.id)).size === nowe.length;
   const zd = new Map(T.zdarzenia.map((z) => [z.id, z]));
-  ok(nowe.length > 0 && nowe.every((x) => zd.get(x.zdarzenie)?.rozgrywki === "uefa"), `kary ${ORGAN_UEFA} (${nowe.length}) — każda za zdarzenie w meczu UEFA`);
+  ok(komplet && nowe.length > 0 && nowe.every((x) => zd.get(x.zdarzenie)?.rozgrywki === "uefa"), `kary ${ORGAN_UEFA} (${nowe.length}) — każda za zdarzenie w meczu UEFA`);
   ok(nowe.filter((x) => x.sankcja === "uefa_grzywna").every((x) => (x.euro ?? 0) > 0 && x.kwota > x.euro!), "grzywny UEFA w euro (i przeliczone na złote)");
   ok(zakaz || trybuna || nowe.some((x) => x.sankcja !== "uefa_grzywna"), `recydywa: zamknięta trybuna / zakaz wyjazdu (trybuna: ${trybuna}, wyjazd: ${zakaz})`);
   ok(teksty.every((t) => !ZAKAZANE.test(t)) && teksty.length > 0, `komunikaty UEFA bez treści przewinień (${teksty.length})`);

@@ -85,7 +85,7 @@ export function zbudujArene(o: { nazwa: string; dl: number; szer: number; pojemn
   const zL = S / 2 + 2.6; const uL: UkladLawek = { miejsca: 10, naOsobe: 0.58, odLinii: zL - SZ / 2 + LAWKA.zPrzod, x0Gosp: -(4 + 9 * 0.58), x0Gosc: 4 };
   const lawki = ([-1, 1] as const).map((sx) => zbudujLawkeRezerwowych(sx, uL, "#f1f1f1", lekka)); for (const l of lawki) g.add(l);
   const strefa = lawki.map((l) => { l.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(l); return { x0: bb.min.x, x1: bb.max.x, zTyl: bb.max.z }; });
-  { const st4 = zbudujStanowiskoCzwartego(lekka, uL); st4.position.set(0, 0, S / 2 + 1.6); g.add(st4); } // stolik sędziego czasowego i trzeciego (Przepis 6) przy wyobrażonej linii środkowej
+  for (const dx of [-0.6, 0.6]) { const st4 = zbudujStanowiskoCzwartego(lekka, uL); st4.position.set(dx, 0, S / 2 + 1.6); g.add(st4); } // 2.1.26: dwa stanowiska — trzeci sędzia i mierzący czas (Przepis 6) przy wyobrażonej linii środkowej
 
   // bandy reklamowe ≥ 1 m od linii bocznych (Przepis 1) — wspólne bandy LED stadionu (sesja 7: zbudujBandy, emisja pod bloom, rotacja reklam);
   // marki fikcyjne (bez logo), paleta z generatora

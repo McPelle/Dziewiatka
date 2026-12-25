@@ -8,14 +8,16 @@
 //  • H4 — turniej finałowy Mistrzostw Polski w piłce nożnej plażowej: miejsca 1–8 Ekstraklasy, grupy 1-4-5-8 i 2-3-6-7, miejsca 1–2 z
 //    2 pkt na start, 3–4 z 1 pkt; punktacja 3/2/1 (regulamin piłki plażowej 2026, art. 2 ust. 3 pkt 2 i art. 8).
 //  • H5 — awanse, spadki i baraże piramidy futsalu (piramida.ts).
-// Model gry (README): terminy play-off, MP, baraży i Superpucharu; po fazie grupowej MP finał zwycięzców grup i mecz o 3. miejsce drugich
-// drużyn; gospodarz pierwszego meczu baraży — los; rywale spoza lig gry — drużyny fikcyjne. Osobny los (losFP „finalyFP”).
+// Model gry (README): terminy play-off, MP, baraży i Superpucharu; po fazie grupowej MP (od 2.1.26) półfinały A1–B2 i B1–A2, finał i mecz
+// o 3. miejsce (pary krzyżowe — MODEL); gospodarz pierwszego meczu baraży — los; rywale spoza lig gry — drużyny fikcyjne. Osobny los (losFP „finalyFP”).
 import type { StanGry, Zawodnik } from "../types";
 import { dataB, dzienB, isoB, logB, osobaB, pelne } from "../smaczkiB/stan";
 import { losFP, stanFP } from "./stan";
 import { tabelaFP } from "./liga";
 import { rozgrywki } from "./rozgrywki";
-import { sezonDaty } from "./zgoda";
+import { sekcjaFutsalu, sezonDaty } from "./zgoda";
+import { budzetDruzyny } from "./budzet";
+import { wplac } from "../ksiegaFinansow/ksiega";
 import { tekstFP } from "./rozmowy";
 import { MIASTA } from "./puchar";
 import { GRUPY_I_LIGI, PIRAMIDA, normWoj, paraZPN, strefa } from "./piramida";
@@ -116,10 +118,17 @@ export function turniejMP(s: StanGry, F: FinalFP, start: string) {
   const UKL = [[[0, 1], [2, 3]], [[0, 2], [1, 3]], [[0, 3], [1, 2]]];
   UKL.forEach((k, dz) => F.grupy!.forEach((g, gi) => k.forEach(([x, y]) => F.mecze.push(meczF(s, F.key, F.mecze.length, "plaza", F.druzyny, g[x], g[y], { etap: `grupa ${gi ? "B" : "A"} — ${dz + 1}. kolejka`, data: plus(start, dz === 0 ? 0 : dz === 1 ? 0 : 1), dom: -1, dalej: "dogrywka" })))));
   const [A, B] = F.grupy.map((g) => tabelaGrupyMP(F, g).map((x) => x.i));
-  const o3 = meczF(s, F.key, F.mecze.length, "plaza", F.druzyny, A[1], B[1], { etap: "mecz o 3. miejsce", data: plus(start, 2), dom: -1, dalej: "dogrywka" }); F.mecze.push(o3);
-  const f = meczF(s, F.key, F.mecze.length, "plaza", F.druzyny, A[0], B[0], { etap: "finał", data: plus(start, 2), dom: -1, dalej: "dogrywka" }); F.mecze.push(f);
+  // 2.1.26 (H4): półfinały A1–B2 i B1–A2 (kpzpn.pl: Zgoda Chodecz — 3 mecze grupowe, półfinał, mecz o 3. miejsce; pary krzyżowe — MODEL jak
+  // MMP U-21), drugi dzień po 3. kolejce (art. 10 ust. 7 — więcej niż jeden mecz dziennie). Osobny strumień losu (klucz „|pf”); finał i mecz
+  // o 3. miejsce zachowują numery losowań sprzed 2.1.26 (12 i 13). Turnieje utworzone wcześniej (zapisy) — bez zmian.
+  const n0 = F.mecze.length;
+  const pf = [[A[0], B[1]], [B[0], A[1]]].map(([a, b], k) => meczF(s, `${F.key}|pf`, k, "plaza", F.druzyny, a, b, { etap: "półfinał", data: plus(start, 1), dom: -1, dalej: "dogrywka" }));
+  F.mecze.push(...pf);
+  const [w1, w2] = pf.map(wygrany), [p1, p2] = pf.map((m) => (wygrany(m) === m.a ? m.b : m.a));
+  const o3 = meczF(s, F.key, n0, "plaza", F.druzyny, p1, p2, { etap: "mecz o 3. miejsce", data: plus(start, 2), dom: -1, dalej: "dogrywka" }); F.mecze.push(o3);
+  const f = meczF(s, F.key, n0 + 1, "plaza", F.druzyny, w1, w2, { etap: "finał", data: plus(start, 2), dom: -1, dalej: "dogrywka" }); F.mecze.push(f);
   const fw = wygrany(f), ow = wygrany(o3);
-  F.klasyfikacja = [fw, fw === A[0] ? B[0] : A[0], ow, ow === A[1] ? B[1] : A[1], A[2], B[2], A[3], B[3]];
+  F.klasyfikacja = [fw, fw === w1 ? w2 : w1, ow, ow === p1 ? p2 : p1, A[2], B[2], A[3], B[3]];
 }
 
 /** Dwumecz barażowy (I/II Liga futsalu, art. 7 ust. 4): punkty, różnica bramek, dogrywka 2×5 min, rzuty karne. */
@@ -156,6 +165,7 @@ export function rozliczLige(s: StanGry, L: LigaFP, osoby: { z: Zawodnik; o: Osob
   const P = PIRAMIDA[L.kod]; if (!P) return;
   const ost = L.terminy[L.terminy.length - 1] ?? dzis;
   if (plus(ost, 30) < dzis) return; // zapis sprzed 2.1.18 — dawno zakończone ligi bez wstecznych rozgrywek
+  ksiegujSekcje(s, L, osoby); // 2.1.26 (H32)
   const tab = tabelaFP(L); const n = tab.length; const F = stF(s);
   const nastSez = L.sezon + 1; const reg = (L.key.split("|")[2] ?? "PL");
   if (L.kod === "fEkstra" && n >= 8) {
@@ -292,3 +302,19 @@ export const finalyOsoby = (fin: Record<string, FinalFP> | undefined, o: OsobaFP
   return (["futsal", "plaza"] as Dyscyplina[]).flatMap((d) => Object.values(fin ?? {}).filter((F) => F.dysc === d).map((F) => ({ F, n: druzynyOsoby(o, d, F.ligaKey) })).filter(({ F, n }) => F.druzyny.some((x) => n.has(x.nazwa))))
     .sort((a, b) => b.F.koniec.localeCompare(a.F.koniec)).slice(0, 4).map(({ F, n }) => widokFinalu(F, n));
 };
+
+/** 2.1.26 (H32): budżet sekcji futsalu klubu 11-osobowego trafia do kasy klubu. Drużyna „<klub> Futsal” (sekcja własnego klubu — zgoda.sekcjaFutsalu,
+ *  oferta wlasnaSekcja) rozlicza sezon w kasie klubu macierzystego: saldo budżetu drużyny (budzet.ts — przychody minus koszty, w tym kary i
+ *  kara licencyjna) jednym wpisem w księdze klubu (kategoria „inne”) po rozliczeniu ligi. Raz na ligę i klub (L.budzetKlubu). Drużyny spoza
+ *  klubów 11 × 11 (samodzielne kluby futsalu i plaży) — bez zmian. Bez losowań poza tymi, które budżet już ma (los „budzetFP”, czysty odczyt).
+ *  MODEL GRY: rozliczenie raz po sezonie (zamiast co miesiąc). */
+export function ksiegujSekcje(s: StanGry, L: LigaFP, osoby: { z: Zawodnik; o: OsobaFP }[]): void {
+  if (L.dysc !== "futsal") return; const zrob = (L.budzetKlubu ??= []);
+  for (const { z, o } of osoby) {
+    const k = z.klubId ? s.kluby[z.klubId] : undefined; if (!k || !sekcjaFutsalu(s, k.id)) continue;
+    const druzyna = `${k.nazwa} Futsal`; if (zrob.some((x) => x.klubId === k.id) || !L.druzyny.some((d) => d.nazwa === druzyna)) continue;
+    const h = o.historia.find((x) => x.ligaKey === L.key && x.druzyna === druzyna) ?? (o.udzial.futsal?.ligaKey === L.key ? o.udzial.futsal : undefined); if (!h) continue;
+    const saldo = budzetDruzyny(s, L, druzyna, h.zwrot).saldo; zrob.push({ klubId: k.id, druzyna, saldo });
+    if (saldo) wplac(s, k.id, saldo, "inne");
+  }
+}

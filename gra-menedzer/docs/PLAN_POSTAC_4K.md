@@ -182,5 +182,10 @@ Nowe zastępuje stare dopiero wtedy, gdy ma wszystko, co stare.
 | 8 | E6 (dłonie z palcami, sędziowie i sztab na nowej postaci, tłum) i E7 (domknięcie, profil słaby, wszystkie W obok siebie) | 2.2.0–2.6.0 |
 | 9 | z listy 150: P55 uraz wynikający ze zdarzenia meczu, P65 wykres testów, P63 podróże UEFA (zmęczenie) | 2.2.0 |
 
+Włosy (poz. 3), decyzja koordynatora z 24.12: linia włosów i boki to **maska z zanikaniem wypalona w Blenderze** z gęstych
+pojedynczych włosków przy skórze (`scripts/postac4k/liniaWlosow/` → `zasoby/liniaWlosowDane.ts`, shader skóry 4K w GLSL i TSL),
+a nie dalsze strojenie kart. Pierwsza fryzura: undercut (Marchwiński i inni z tym stylem). Kolejne fryzury i brwi idą tą samą drogą:
+nowy wpis w `LINIA` w `wypiek.py` i nazwa w `FRYZURY` w `postac4k/liniaWlosow4k.ts`.
+
 Arkusze porównawcze po każdej turze: scripts/regresja/zrzuty_sesja5/ (te same osoby, przodem / 3/4 / profil, światło stadionowe
 w dzień i w nocy). Koordynator porównuje je z klatkami N1–N14 u siebie; klatek nie ma w repo, bo to obrazy z cudzej gry.

@@ -92,6 +92,30 @@ export function brakPolakow(s: StanGry, klubId: string, bez?: string): string | 
   const n = ilePolakow(s, klubId) - (bez && s.zawodnicy[bez] && maObywatelstwoPolskie(s.zawodnicy[bez]) && s.kluby[klubId]?.zawodnicy.includes(bez) ? 1 : 0);
   return n < MIN_POLAKOW ? `W zespole musi być co najmniej ${MIN_POLAKOW} uprawnionych zawodników z polskim obywatelstwem (jest ${n}).` : null;
 }
+/** Klub z polskich rozgrywek (wymóg PZPN) — klub zagraniczny w świecie gry ma `kraj` inny niż Polska (jak swiat.ts dopelnijPolakow). */
+const klubPolski = (s: StanGry, klubId: string) => { const k = s.kluby[klubId] as { kraj?: string } | undefined; return !!k && (!k.kraj || k.kraj === "Polska"); };
+/** Łowca błędów B3 (VIII/124 § 35 ust. 8, jak MIN_POLAKOW): odejście zawodnika z kadry zespołu — sprzedaż, wypożyczenie OD klubu,
+ *  rozwiązanie umowy, wyjazd za granicę, przesunięcie do rezerw. null = wolno; powód (brakPolakow), gdy odchodzi zawodnik z polskim
+ *  obywatelstwem, a w zespole zostałoby mniej niż MIN_POLAKOW. Cudzoziemiec odchodzi zawsze (liczby Polaków nie zmienia). Ten sam
+ *  warunek dla klubów AI i klubu gracza (jeden silnik); szczeble — wszystkie, jak MIN_POLAKOW („w każdym zespole”). */
+export function blokadaOdejsciaPolaka(s: StanGry, klubId: string, z: Zawodnik | undefined): string | null {
+  if (!z || !maObywatelstwoPolskie(z) || !s.kluby[klubId]?.zawodnicy.includes(z.id) || !klubPolski(s, klubId)) return null;
+  if (!brakPolakow(s, klubId, z.id)) return null;
+  return `Po tym odejściu w zespole zostałoby ${ilePolakow(s, klubId) - 1} zawodników z polskim obywatelstwem — musi być co najmniej ${MIN_POLAKOW}.`; // uchwała PZPN VIII/124 § 35 ust. 8 (bez przypisu w tekście dla gracza)
+}
+/** B3: polski klub ma mniej niż MIN_POLAKOW Polaków — nabór generowanego zawodnika (rekrut, wychowanek) daje Polaka. */
+export const brakujePolakow = (s: StanGry, klubId: string) => klubPolski(s, klubId) && ilePolakow(s, klubId) < MIN_POLAKOW;
+/** B3 (MODEL): zapas ponad MIN_POLAKOW, do którego klub AI przy doborze woli Polaka — jak POLAKOW_START w swiat.ts (8 + 2). */
+export const ZAPAS_POLAKOW_AI = 2;
+/** B3 (MODEL): premia oceny kandydata (punkty OVR) dla Polaka przy doborze AI — duża, gdy klubowi brakuje do MIN_POLAKOW, mała
+ *  do zapasu ZAPAS_POLAKOW_AI. Liczba Polaków liczona raz (zwraca funkcję oceny dla wielu kandydatów). */
+export const PREMIA_POLAKA_AI = { brak: 15, zapas: 4 };
+export function premiaPolakaAI(s: StanGry, klubId: string): (z: Zawodnik) => number {
+  if (!klubPolski(s, klubId)) return () => 0;
+  const n = ilePolakow(s, klubId);
+  const p = n < MIN_POLAKOW ? PREMIA_POLAKA_AI.brak : n < MIN_POLAKOW + ZAPAS_POLAKOW_AI ? PREMIA_POLAKA_AI.zapas : 0;
+  return p ? (z) => (maObywatelstwoPolskie(z) ? p : 0) : () => 0;
+}
 
 export const FORMACJE: Record<string, Record<Pozycja, number>> = {
   "4-4-2": { BR: 1, OBR: 4, POM: 4, NAP: 2 },

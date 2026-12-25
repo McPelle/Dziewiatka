@@ -74,6 +74,18 @@ akumulacji, który mają kluby AI (`hamulecNadwyzki` — nadwyżka ponad 25% bud
 po 5 sezonach trzymał ponad 2× roczne przychody. Poprawka: ten sam hamulec dla tego klubu (`finanseKolejkiAI` w sezon.ts).
 Kariera menedżera bez zmian (wydatki to decyzje gracza). Bez masowych upadłości i bez nieograniczonych pieniędzy.
 
+## `--kasa` — kasa klubów AI na szczeblach 1–9 (pytanie S5, 24.12.2026)
+
+`npx tsx scripts/ekonomia-rownowaga/dziesiecSezonow.ts --sezony 10 --kariery m --kasa [--ziarno 7]` — na start i po każdym
+sezonie: mediana i p90 kasy, zmiana mediany od startu, kasa/przychody planu (mediana, p90), odsetek klubów z kasą > 1× i > 2×
+przychodów; sztab: plan „sztab”/przychody, roczny koszt etatów (pensje `k.sztab` × kolejki)/przychody, odsetek klubów z etatami
+> 2,5 × kasa (próg haka `dopasujDoBudzetuAI`).
+
+Wynik (ziarna 2026 i 7, 2026–2035, mediana kasa/przychody start → koniec): szczeble 1–4 0,09–0,13 → 0,03–0,22,
+5–6 0,12–0,13 → 0,18–0,31, 7–9 0,07–0,14 → 0,31–0,37; kasa > 2× przychodów: 0% wszędzie, > 1×: 0% (raz 7% w klasie B).
+Wzrost mediany kasy o +100–500% na szczeblach 5–9 to dojście z kasy startowej (`KASA_START`, ~10–25% budżetu × los 0,6–1,5)
+do równowagi hamulca akumulacji (`hamulecNadwyzki`, ~25–35% budżetu), nie nieograniczona akumulacja — po 3. sezonie płasko.
+
 ## 2.1.20 — Ekstraklasa −11,5% → −2,9%
 
 Przyczyna: sponsorzy gracza zrywali umowy z klauzuli etycznej po „aferach”, których klub nie popełnił. `skanujSkandale`

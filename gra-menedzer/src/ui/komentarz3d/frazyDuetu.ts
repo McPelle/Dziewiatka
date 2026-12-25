@@ -119,6 +119,8 @@ export const FRAZY_DUETU = {
   // ——— K14: hala i plaża (Futsal / Beach Soccer Laws of the Game 2025/26, BSWW — źródła w zrodla.ts) ———
   fFaul5: ["Piąty faul {dD} w tej połowie. Kolejny to rzut z 10 metrów.", "{d}: pięć fauli w połowie. Następny — rzut z 10 metrów."],
   fFaul6: ["{n}. faul {dD} w połowie — rzut z 10 metrów, bez muru.", "Faul akumulowany numer {n}. Rzut z 10 metrów, bez muru."],
+  // 2.1.24 (sesja 3): faul od 6. w górę, gdy scena NIE gra rzutu z tej minuty — tylko to, co widać (bez zapowiedzi rzutu)
+  fFaul6Bez: ["{n}. faul {dD} w tej połowie.", "Faul akumulowany numer {n} — {d}."],
   // 2.1.23: mecz hali i plaży w scenie 3D — tercje plaży, przerwa na żądanie i osłabienie po czerwonej kartce
   plKoniecTercji: ["Koniec {t} tercji, na tablicy {w}.", "Gwizdek na koniec {t} tercji. Jest {w}.", "{w} po {t} tercji."],
   plTercja: ["Zaczynamy {t} tercję przy wyniku {w}.", "Piłka w grze, {t} tercja rozpoczęta.", "Wracamy na piasek, {t} tercja, {w}."],

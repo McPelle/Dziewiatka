@@ -8,6 +8,7 @@ import { zarejestrujHistorieSwiata } from "../engine/historiaOsob";
 import { migrujNapisy } from "../engine/napisKoszulki";
 import { zarejestrujMenedzera } from "../engine/kreatorMenedzera";
 import { zarejestrujGlosyZeStanu } from "./glosy/stan";
+import { synchronizujSprzet } from "../engine/rozglos/sponsor";
 import { stanKlubowUefa, wczytajDaneRynkuUefa } from "../engine/klubyUefa/rynek";
 import { migrujPrzepisyPzpn } from "../engine/przepisyPzpn/typy";
 import { migrujSklepKibica } from "../engine/sklepKibica";
@@ -428,6 +429,7 @@ function przygotuj(s: StanGry, o: { nowaGra?: boolean; kolejka?: KrokiPrzygotowa
   krok("zycie klubu", () => { migrujZycieKlubu(s); }); // studio życia klubu: stan ludzi, decyzji i pamięci klubu gracza (stare zapisy — pusty stan)
   krok("reprezentacje", () => { migrujReprezentacje(s); });
   krok("poprawki gracza", () => { migrujPoprawkiGracza(s); }); // poprawkiGracza: stan (sieć skautów, zaproszenia na sparingi, księga sponsorów), nazwy sponsorów bez podobieństwa do prawdziwych firm
+  krok("umowy sprzętowe", () => { synchronizujSprzet(s); }); // generatorKorkow: umowy sprzętowe zawodników (rozglos) w pamięci modułu — wyczyszczonej wyżej (wyczyscPamiecModulow); gra bez przerwy ma je od końca poprzedniego dnia (rozglosDnia), więc bez tego pierwszy dzień po wczytaniu grał w butach bez umów (inne ryzyko urazu w meczu, 4 kariery 2026-08)
   krok("glosy", () => { zarejestrujGlosyZeStanu(s); }); // generator głosów (ui/glosy): głos trenera gracza (własny/z DNA) i DNA własnej kadry dla mow() // generatorReprezentacji: kadry PZPN, rozgrywki i ranking (stare zapisy — stan od 1 lipca sezonu, dni do dziś po cichu)
   krok("przepisy pzpn", () => { migrujPrzepisyPzpn(s); }); // engine/przepisyPzpn: licencja, mecze przerwane, cennik, reforma PKR (stare zapisy — pusty stan)
   krok("nazwy marek", () => { if (!s.migracjaMarek) { migrujNazwyMarek(s); s.migracjaMarek = 1; } }); // raz na zapis: przejście całego stanu kosztowało 0,3–0,6 s każdego wczytania na SE2 // 1.6.3: dawne nazwy fikcyjnych marek (Pumax → Wichura) — PRZED sponsoringiem

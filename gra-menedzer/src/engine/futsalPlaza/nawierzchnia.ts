@@ -29,7 +29,13 @@ export const upal = (t: number) => t >= UPAL.prog;
 // MODEL GRY: wiatr 5–45 km/h, burza z szansą 6% (lipiec–sierpień), przerwa wtedy 10–40 min i wznowienie (wynik meczu z silnika bez zmian);
 // upał ≥ 30 °C — przerwa na napój 1 min w każdej tercji.
 export interface PogodaPlazy { temp: number; wiatr: number; burza: boolean; przerwaMin: number; napoj: boolean }
-export const POGODA_PLAZY = { burzaSzansa: 0.06, wiatr: [5, 45] as [number, number], przerwaBurzy: [10, 40] as [number, number], napojMin: 1 };
+// P139 (sesja 3, dzień meczu): burza z przerwą dłuższą niż `przelozeniePowyzejMin` — sędziowie nie wznawiają meczu tego dnia (Przepis 5: sędzia
+// może mecz przerwać lub zakończyć); kolejka zjazdu zostaje przełożona na następny dzień zjazdu, a gdy to ostatni dzień zjazdu — na pierwszy dzień
+// kolejnego zjazdu (mecz zaległy, jak zaległe mecze 11 × 11 — zalegleMecze.ts), po ostatnim zjeździe sezonu — na dzień następny. MODEL GRY: próg
+// 30 minut, przełożenie raz (w nowym terminie burza tylko przerywa mecz). Regulamin PZPN II/29 progu nie podaje. Dzień (dzien.ts), relacja
+// i scena 3D liczą pogodę tą samą funkcją z daty kolejki (L.terminy[k] — po przełożeniu nowa data).
+export const POGODA_PLAZY = { burzaSzansa: 0.06, wiatr: [5, 45] as [number, number], przerwaBurzy: [10, 40] as [number, number], napojMin: 1, przelozeniePowyzejMin: 30 };
+export const burzaPrzeklada = (pg: PogodaPlazy) => pg.burza && pg.przerwaMin > POGODA_PLAZY.przelozeniePowyzejMin;
 export function pogodaPlazy(s: StanGry, data: string): PogodaPlazy {
   const temp = temperaturaPlazy(s, data); const r = losFP(s, "pogodaFP", data, "wiatr"); const m = Number(data.slice(5, 7));
   const burza = (m === 7 || m === 8) && r.szansa(POGODA_PLAZY.burzaSzansa);

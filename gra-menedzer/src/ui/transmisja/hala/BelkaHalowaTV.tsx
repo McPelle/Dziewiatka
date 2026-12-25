@@ -19,6 +19,14 @@ const Faule = ({ n, prawa }: { n: number; prawa: boolean }) => (
       : Array.from({ length: 5 }, (_, i) => <View key={i} style={{ width: 5, height: 5, borderRadius: 2.5, backgroundColor: i < n ? "#f2c230" : "rgba(255,255,255,0.22)" }} />)}
   </View>);
 
+/** 2.1.24: przerwa na żądanie drużyny (Futsal Laws 2025/26, Przepis 7.3: jedna 1-minutowa w każdej połowie) — na wąskiej belce
+ *  znak pauzy (dwie belki) zamiast angielskiego „T”; czytnik ekranu dostaje pełny polski opis. */
+const ZnakPrzerwy = ({ rz }: { rz: number }) => (
+  <View accessible accessibilityRole="image" accessibilityLabel="Przerwa na żądanie wykorzystana w tej połowie"
+    style={{ borderWidth: 1, borderColor: "#fff", paddingHorizontal: 2.5, paddingVertical: 1.5, borderRadius: 2, flexDirection: "row", gap: 1.5 }}>
+    <View style={{ width: 1.6, height: Math.max(5, rz * 0.55), backgroundColor: "#fff" }} /><View style={{ width: 1.6, height: Math.max(5, rz * 0.55), backgroundColor: "#fff" }} />
+  </View>);
+
 /** `prof` — pola profilu oprawy hali/plaży sesji 3 (profilOprawyFP: faule, timeout); brak = pokazuj, gdy tablica je ma. */
 /** `herb` — herb drużyny hali/plaży z modułu sesji 3 (ui/futsalPlaza/HerbFP: prawdziwy herb klubu futsalowego wg nazwy z tabeli,
  *  zastępczy w barwach, gdy go brak — decyzja gracza 23.12); wołany z nazwą drużyny z tablicy (t.a / t.b) i rozmiarem w px.
@@ -31,7 +39,7 @@ export function BelkaHalowaTV({ t, klubA, klubB, kolA = "#c8102e", kolB = "#1e3d
         <View style={{ width: 3, height: rz * 1.4, backgroundColor: kol }} />
         {herb ? herb(skr, Math.round(rz * 1.3)) : k ? <HerbTV klub={k} rozmiar={Math.round(rz * 1.3)} /> : null}
         <Text style={{ color: "#fff", fontSize: rz, fontWeight: "900", fontFamily: CZCIONKA, letterSpacing: 0.5 }}>{skr}</Text>
-        {to && pokTO ? <View style={{ borderWidth: 1, borderColor: "#fff", paddingHorizontal: 3, borderRadius: 2 }}><Text style={{ color: "#fff", fontSize: 7.5 /* ds: drobny druk — grafika TV/mapa/karta/boisko */, fontWeight: "900" }}>T</Text></View> : null}
+        {to && pokTO ? <ZnakPrzerwy rz={rz} /> : null}
       </View>
       {faule != null && pokFaule ? <Faule n={faule} prawa={prawa} /> : null}
     </View>);

@@ -99,7 +99,7 @@ async function main() {
       }
       if (rola === "policjant") { e(u.napis === MUNDUR_POLICJI.napis && u.koszulka === MUNDUR_POLICJI.kolor && u.spodnie === MUNDUR_POLICJI.spodnie && (u.czapka === "kask" || u.czapka === "czapkaPolicyjna"), "mundur policji niekompletny / zły kolor"); }
       if (rola === "ratownik") e(u.napis === "RATOWNIK" && chroma(u.koszulka) > 0.4, "ratownik bez czerwonej kurtki z napisem");
-      if (rola === "fotoreporter") e(grupa === "amatorska" || grupa === "junior" ? !u.napis && u.akcesoria.includes("telefon") : (u.napis === (grupa === "uefa" || grupa === "kadra" ? "PHOTO" : "MEDIA") && u.akcesoria.includes("aparat")), "fotoreporter: kamizelka/akredytacja niezgodna z rozgrywkami");
+      if (rola === "fotoreporter") e(grupa === "amatorska" || grupa === "junior" ? !u.napis && u.akcesoria.includes("telefon") : (u.napis === (grupa === "uefa" || grupa === "kadra" ? "PHOTO" : "FOTO") && u.akcesoria.includes("aparat")), "fotoreporter: kamizelka/akredytacja niezgodna z rozgrywkami");
       if (rola === "robotnik") e(u.czapka === "kaskBudowlany" && u.warstwy.includes("kamizelka"), "robotnik bez kasku / kamizelki");
       if (rola === "greenkeeper") e(!!u.czapka && u.warstwy.includes("kamizelka"), "greenkeeper bez czapki / kamizelki");
       if (rola === "pirotechnik") e(u.czapka === "kominiarka" && jasnoscHex(u.koszulka) < 0.1, "pirotechnik bez kominiarki / czarnego ubioru");
@@ -110,7 +110,7 @@ async function main() {
       combos.add(`${u.koszulka}|${u.spodnie}|${u.buty}|${u.dodatek}`);
     }
     ok(!blad, blad);
-    const minRoz = ["steward", "ochrona", "porzadkowy", "policjant", "ratownik", "robotnik", "greenkeeper", "pirotechnik"].includes(rola) ? 1 : ["podajacy", "kibic", "gniazdowy"].includes(rola) ? 2 : 5;
+    const minRoz = ["steward", "ochrona", "porzadkowy", "policjant", "ratownik", "robotnik", "greenkeeper", "pirotechnik"].includes(rola) ? 1 : ["podajacy", "eskorta", "kibic", "gniazdowy"].includes(rola) ? 2 : 5; // eskorta: jednolity komplet akademii gospodarzy (jak podający) — różnią się buty i dzieci
     ok(combos.size >= minRoz, `${rola} / ${grupa} / ${pg.nazwa}: ${combos.size} różnych ubiorów na ${ID} osób (klony; oczekiwane ≥ ${minRoz})`);
   }
   console.log(`   ${ROLE_OSOB.length} ról × ${GRUPY_ROZGRYWEK.length} grup rozgrywek × ${POGODA.length} warunków × ${ID} osób = ${kombinacji} ubiorów`);

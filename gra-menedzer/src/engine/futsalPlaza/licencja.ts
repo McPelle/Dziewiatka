@@ -40,3 +40,13 @@ export function licencjaDruzyny(s: StanGry, druzyna: string, kod: "fEkstra" | "f
 export function licencjaLigi(s: StanGry, L: LigaFP | undefined, druzyna: string | undefined): LicencjaFP | undefined {
   if (!L || !druzyna || (L.kod !== "fEkstra" && L.kod !== "fI")) return undefined; return licencjaDruzyny(s, druzyna, L.kod, L.sezon);
 }
+
+/** 2.1.26 (H29): punkty ujemne z decyzji licencyjnych drużyn ligi (Futsal Ekstraklasa / I liga) na sezon L.sezon — sankcja „n pkt ujemne”
+ *  (PZPN V/85: 1–5 pkt) odejmowana w tabeli (tabelaFP). Ten sam los „licencjaFP” co widok licencji — bez nowych losowań. */
+export function ujemneLicencji(s: StanGry, L: LigaFP): Record<string, number> {
+  const out: Record<string, number> = {}; if (L.kod !== "fEkstra" && L.kod !== "fI") return out;
+  for (const d of L.druzyny) { const lic = licencjaDruzyny(s, d.nazwa, L.kod, L.sezon); const m = lic.sankcja?.match(/^(\d+) pkt ujemne$/); if (m) out[d.nazwa] = Number(m[1]); }
+  return out;
+}
+/** Ustawia L.ujemne (nowa liga, zmiana drużyny osoby, liga ze starego zapisu przed rozliczeniem). */
+export function ustawUjemneLicencji(s: StanGry, L: LigaFP): void { if (L.rozliczona || (L.kod !== "fEkstra" && L.kod !== "fI")) return; L.ujemne = ujemneLicencji(s, L); }
