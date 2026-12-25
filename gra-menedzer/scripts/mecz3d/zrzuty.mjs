@@ -210,6 +210,20 @@ if (process.argv.includes("--powtorka-ujecia")) {
   console.log("  piłka na żywo (co 10. klatka, ostatnie 3 s przed powtórką):", JSON.stringify(await p.evaluate(() => { const dd = window.__rdzen.narz.diagPilki, mR = Math.max(...dd.filter((e) => e[4] === 1).map((e) => e[0])); const zyw = dd.filter((e) => !e[4] && e[0] <= mR).slice(-260); return zyw.filter((_, i) => i % 10 === 0).map((e) => [e[0], +e[1].toFixed(1), +e[2].toFixed(1), +e[3].toFixed(1), +e[5].toFixed(2)]); })));
   await c.close(); await b.close(); srv.close(); if (bledy.length) console.log("BŁĘDY strony:", [...new Set(bledy)].slice(0, 10)); process.exit(0);
 }
+// --kibice-tv (2.1.27, koordynator: trybuna za bramką pusta w planie TV, pełna w powtórce): kamera TV przy polu karnym, kadr
+// zwykły i po wyłączeniu odcinania (frustumCulled) siatek kibiców — różnica = kibice błędnie odcinani poza kadrem
+if (process.argv.includes("--kibice-tv")) {
+  const { p, c } = await strona("tempo=1&profil=iphone17promax" + (process.env.WIDZOWIE ? "&widzowie=" + process.env.WIDZOWIE : ""), UA17, { width: 956, height: 440 }, 1);
+  await p.waitForTimeout(9000);
+  const ustaw = () => p.evaluate(() => { const r = window.__rdzen; r.narz.kamera = { poz: [22, 30, 95], cel: [44, 0, -6], fov: 24 }; });
+  await ustaw(); await p.evaluate(() => { window.__klatka = 1 / 120; }); await p.waitForTimeout(1500); await p.evaluate(() => { window.__klatka = 0; }); await p.waitForTimeout(400);
+  await p.screenshot({ path: path.join(WYJ, "kibice_tv_A.jpg"), type: "jpeg", quality: 80 });
+  const info = await p.evaluate(() => { const r = window.__rdzen; let sc = r.siatki[0]?.mesh; while (sc?.parent) sc = sc.parent; const w = []; sc.traverse((x) => { if (x.isMesh && /^kibic/.test(x.name)) { w.push([x.name, x.visible, x.frustumCulled, x.isInstancedMesh ? x.count : 1]); x.frustumCulled = false; } }); return w; });
+  await p.evaluate(() => { window.__klatka = 1 / 120; }); await p.waitForTimeout(800); await p.evaluate(() => { window.__klatka = 0; }); await p.waitForTimeout(400);
+  await p.screenshot({ path: path.join(WYJ, "kibice_tv_B.jpg"), type: "jpeg", quality: 80 });
+  console.log("KIBICE:", info.length, JSON.stringify(info.slice(0, 40)));
+  await c.close(); await b.close(); srv.close(); process.exit(0);
+}
 // --koszt-kart (2.1.27): koszt kart włosów na LOD 2 (długie fryzury, dalekoTez) — plan TV, profil SW_PROFIL (domyślnie słaby):
 // wywołania rysowania i czas rysowania z kartami i bez (te same klatki, przełączane na przemian), średnie z serii.
 if (process.argv.includes("--koszt-kart")) {
@@ -304,6 +318,7 @@ if (process.argv.includes("--sekwencja-26")) {
   const kadry = []; const opis = () => p.evaluate(() => { const r = window.__rdzen, n = r.narz; const cz = n.cieszynka, cs = r.o.cieszy && r.o.t < r.o.cieszy.do ? ` · cieszynka ${cz ? cz.klip + (cz.gest ? " ✓" : " ✗") : "bieg"}` : ""; return (n.powtorka ? `powtórka: ${n.powtorka}` : `${r.rezyser.teraz.rodzaj}${r.rezyser.wymuszoneTeraz ? " (" + r.rezyser.wymuszoneTeraz + ")" : ""}`) + cs; });
   const kadr = async (t) => { await p.evaluate(() => { window.__klatka = 0; }); await p.waitForTimeout(250); kadry.push([(await p.screenshot({ type: "jpeg", quality: 72 })).toString("base64"), `${t.toFixed(1)} s · ${await opis()}`]); await p.evaluate((k) => { window.__klatka = k; }, KROK); };
   const czekajKl = async (n) => { const k0 = await p.evaluate(() => window.__kl); await p.waitForFunction((k) => window.__kl >= k, k0 + n, { timeout: 600000, polling: 50 }); };
+  console.log("POMIAR klatki 0:", JSON.stringify(await p.evaluate(() => { const m = window.__rdzen.narz.pomiar; return m ? { wywolania: m.wywolania, trojkaty: m.trojkaty, geometrie: m.geometrie, tekstury: m.tekstury, msRysowania: +m.msRysowania.toFixed(1), szczebel: m.szczebel } : null; })));
   let t = 0; await kadr(t); for (let i = 0; i < 2; i++) { await czekajKl(Math.round(2 / KROK)); t += 2; await kadr(t); } // szeroki plan TV
   await p.evaluate(() => { const r = window.__rdzen, m = window.__mecz.m, a = m.dom.naBoisku[9];
     r.o.minuta({ sek: [{ x: 58, y: 50, nosnik: a }, { x: 72, y: 50, nosnik: a }, { x: 80, y: 49, nosnik: a }, { x: 85, y: 52, nosnik: a }, { x: 100, y: 46, h: 1.4, nosnik: a, zdarzenie: "gol" }], klucz: "sekwencja|gol", delta: { strz: [1, 0], faule: [0, 0], gole: [1, 0] }, kartki: [] }); });
