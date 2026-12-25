@@ -63,7 +63,7 @@ for (const u of ["LM", "LE", "LK"] as PucharUefa[]) for (const f of ["eliminacje
 const REPR: ReprRodzaj[] = ["towarzyski", "ligaNarodow", "ligaNarodowFinaly", "eliminacjeME", "turniejME", "eliminacjeMS", "turniejMS", "turniej", "eliminacjeU21", "turniejU21", "eliminacjeU19", "turniejU19", "eliminacjeU17", "turniejU17", "msU20", "msU17", "kontynentalny", "eliminacjeKontynentalne", "olimpijski"];
 for (const repr of REPR) kat.push([{ ...B, rodzaj: "reprezentacja", repr, organizator: /^(turniejMS|msU)/.test(repr) ? "FIFA" : "UEFA" }, `kadra ${repr}`]);
 for (const d of ["futsal", "plaza"] as const) {
-  kat.push([{ ...B, poziom: 5, nazwaLigi: `${d}:ekstraklasa` }, `${d} PZPN (z nazwaLigi)`]);
+  kat.push([{ ...B, poziom: 5, nazwaLigi: `${d}:${d === "futsal" ? "fEkstra" : "pEkstra"}|2026|pl` }, `${d} PZPN (z nazwaLigi, jak futsalPlaza/umowy.naszywkiFP)`]);
   kat.push([{ ...B, poziom: 6, organizator: "UEFA", nazwa: d === "futsal" ? "UEFA Futsal Champions League" : "Euro Beach Soccer League" }, `${d} UEFA/BSWW`, d]);
   kat.push([{ ...B, poziom: 6, organizator: "FIFA", nazwa: "Puchar Świata FIFA" }, `${d} FIFA`, d]);
 }

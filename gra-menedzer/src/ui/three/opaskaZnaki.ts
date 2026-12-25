@@ -46,7 +46,7 @@ export interface UkladOpaski { W: number; H: number; xC: number; sx: number; lus
 /** Szerokość (jednostki pionowe) pierwszego planu: „C” + odstęp + znak — do wyśrodkowania. */
 function planPierwszy(g: CanvasRenderingContext2D, u: UkladOpaski, napis: string, znak: { prop: number } | null) {
   g.font = `900 ${u.font}px 'Arial Black', Arial, sans-serif`;
-  const wC = napis ? g.measureText(napis).width : 0, hZ = u.font * 0.74, wZ = znak ? Math.min(znak.prop * hZ, u.font * 1.9) : 0, hZr = znak ? wZ / znak.prop : 0, gap = napis && znak ? u.font * 0.16 : 0;
+  const wC = napis ? g.measureText(napis).width : 0, hZ = u.font * 0.74, wZ = znak ? Math.min(znak.prop * hZ, u.font * 1.25) : 0, hZr = znak ? wZ / znak.prop : 0, gap = napis && znak ? u.font * 0.16 : 0;
   return { wC, wZ, hZ: hZr, gap, razem: wC + gap + wZ };
 }
 /** Znak wodny: sylwetka herbu ton w ton + rysunek herbu na 10% (tylko w obrębie sylwetki) — w kilku miejscach obwodu, poza „C”. */

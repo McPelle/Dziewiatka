@@ -9093,7 +9093,8 @@ async function sekcja2118OpaskiKlubowe() {
       const rek = GU.kolorRekawa({ koszulka: kit.baza, dodatek: kit.dodatek, wzor: kit.wzor ?? "jednolity", spodenki: kit.baza, getry: kit.baza });
       const na = RK.opaskaNaRekaw(op, rek), barwy = [kit.baza, kit.dodatek].map((x) => x.toLowerCase());
       if (barwy.includes(na.kolor.toLowerCase())) g.zBarw++;
-      if ((!d.kraj || !/^polska$/i.test(d.kraj)) && (!op.znak || !op.znak.monogram) || (!!op.znak && op.znak.kolor.toLowerCase() === op.kolor.toLowerCase()) || (na.kontrast < 3 && !(na.krawedz && (na.kontrastKrawedzi ?? 0) >= 3))) g.zle.push(`${nazwa} → ${op.kolor}/${op.znak?.monogram ?? "—"} (${na.kontrast.toFixed(1)})`);
+      // G41 (sesja 7): reprezentacje — UEFA 42.01h / FIFA 13.8.2: bez znaku wodnego (ozdoba), herb ostry; kluby — herb ton w ton (monogram — zapas)
+      if (d.kraj ? (!!op.znak || op.herb !== "ostry") : (!op.znak || !op.znak.monogram || op.herb !== "wodny") || (!!op.znak && op.znak.kolor.toLowerCase() === op.kolor.toLowerCase()) || (na.kontrast < 3 && !(na.krawedz && (na.kontrastKrawedzi ?? 0) >= 3))) g.zle.push(`${nazwa} → ${op.kolor}/${op.znak?.monogram ?? "—"} (${na.kontrast.toFixed(1)})`);
     }
   };
   for (const k of RJ.klubyKanonicznie()) {
@@ -9112,7 +9113,7 @@ async function sekcja2118OpaskiKlubowe() {
   const uL = ED.opaskaKapitana({ rodzaj: "uefa", fazaUefa: "liga", poziom: 0 } as never, { barwy: b, druzyna: d }), uE = ED.opaskaKapitana({ rodzaj: "uefa", fazaUefa: "eliminacje", poziom: 0 } as never, { barwy: b, druzyna: d });
   const ek = ED.opaskaKapitana({ rodzaj: "liga", poziom: 1 } as never, { barwy: b, druzyna: d }), pl = ED.opaskaKapitana({ rodzaj: "reprezentacja", poziom: 0 } as never, { barwy: ["#ffffff", "#d4213d"], druzyna: { id: "p", nazwa: "Polska", kraj: "Polska" } });
   ok(!uL.znak && !uE.znak && uL.napis === "C" && uE.napis === "C", "UEFA (42.01h): tylko „C”, bez ozdób — faza ligowa opaska kampanii, eliminacje opaska drużyny bez znaku wodnego");
-  ok(!ek.znak && ek.kolor === "#0e1d45" && pl.kolor === "#ffffff" && !pl.znak, "Ekstraklasa — opaska ligowa; reprezentacja Polski — biało-czerwona (bez znaku wodnego)");
+  ok(ek.herb === "wodny" && !!ek.znakRozgrywek && ek.regula === "ekstraklasa" && ek.status === "MODEL" && pl.kolor === "#ffffff" && !pl.znak && pl.herb === "ostry", "G41: Ekstraklasa — opaska klubowa (herb ton w ton, „C” + znak ligi; MODEL — wzór zatwierdzony przez organizatora); reprezentacja Polski — biało-czerwona z godłem, bez znaku wodnego");
   ok(OK.monogramDruzyny("Lech Poznań") === "LP" && OK.monogramDruzyny("Wisła Kraków II") === "WK" && OK.monogramDruzyny("KS Cracovia") === "CR" && OK.monogramDruzyny("GKS Katowice U-19") === "KA", "monogram z nazwy właściwej (bez form prawnych, rezerw i kategorii)");
   // 3D: jedno źródło bryły, oba ramiona, tekstury przez potok 4K, znak wodny w scenach
   const W = czytaj("src/ui/three/wyglad3d2110.ts");

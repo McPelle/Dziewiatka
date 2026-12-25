@@ -10,7 +10,7 @@ import { zrodlo } from "../generatorNaszywek/zrodla";
 import { rokZalozenia } from "../../data/zalozenie";
 import { jubileusz } from "./smaczki";
 import { projektOpaskiKlubowej, type DruzynaOpaski, type ZnakWodnyOpaski } from "./opaskaKlubowa";
-import { regulaOpaski, type DyscyplinaOpaski, type KategoriaOpaski, type StatusOpaski } from "./opaskaPrzepisy";
+import { regulaOpaski, type DyscyplinaOpaski, type KategoriaOpaski, type StatusOpaski, type ZakazOpaski } from "./opaskaPrzepisy";
 
 export type RodzajEdycji = "jubileusz" | "derby" | "niepodlegla" | "retro" | "charytatywna" | "rozowa";
 
@@ -121,7 +121,7 @@ export interface Opaska { kolor: string; napis: string; obwodka?: string; opis: 
   /** G41 (sesja 7): herb drużyny na opasce — „wodny” (tło, ton w ton), „ostry” (oznaczenie drużyny obok „C”: UEFA/FIFA); brak — bez herbu */ herb?: "wodny" | "ostry";
   /** G41: obok „C” znak rozgrywek = obraz naszywki prawego rękawa (ten sam emblemat — naszywkaMeczu), pełne kolory */ znakRozgrywek?: boolean;
   /** G41: kategoria przepisów (opaskaPrzepisy.PRZEPISY_OPASKI) i status zgodności: V / MODEL / V2 */ regula?: KategoriaOpaski; status?: StatusOpaski;
-  /** G41: elementy projektu wyłączone przez przepis (opis dla twórców — w grze nie pokazujemy) */ wylaczone?: string[] }
+  /** G41: elementy projektu wyłączone przez przepis (opis dla twórców — w grze nie pokazujemy) */ wylaczone?: ZakazOpaski[] }
 
 /** Opaska kapitana w TYM meczu (G41, sesja 7 — projekt gracza z poprawką przepisów, opaskaPrzepisy.ts):
  *  TŁO barwy klubu + herb jako znak wodny ton w ton; PIERWSZY PLAN „C” + znak rozgrywek (naszywka rękawa) — rozgrywki krajowe
