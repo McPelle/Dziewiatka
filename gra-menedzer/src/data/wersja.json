@@ -1,6 +1,6 @@
 {
-  "numer": "2.1.22",
-  "data": "24.12.2026",
+  "numer": "2.1.23",
+  "data": "25.12.2026",
   "wydana": true,
   "coNowego": [
     "Menu na iPhonie: murawa na stadionie w tle nie zamienia się już w szarą płytę.",
@@ -17,6 +17,24 @@
     "Zapis gry: po wczytaniu te same opisy urazów i ci sami strzelcy w wiadomościach o finale Pucharu Polski."
   ],
   "historia": [
+    {
+      "numer": "2.1.23",
+      "data": "25.12.2026",
+      "coNowego": [
+        "Menu na iPhonie: murawa na stadionie w tle nie zamienia się już w szarą płytę.",
+        "Mecz 3D: lepsze sterowanie, główkowanie i dośrodkowania, zbliżenie strzelca po golu, opaska kapitana, naturalniejsze kolory murawy w dzień i w nocy, spokojniejsza kamera, szron i śnieg zimą.",
+        "Spiker w meczu 3D zapowiada składy, gole, zmiany i zawodnika meczu; długie nazwy klubów na planszach nie są ucinane.",
+        "Zapis w trakcie meczu jest pewniejszy: przy wyjściu gra zapisuje spotkanie, a „Wznów mecz” pokazuje minutę.",
+        "Nowa kariera i ekran klubu działają płynniej: postacie i stadion 3D wczytują się krótszymi krokami, menu pokazuje się szybciej.",
+        "Stadiony: dach w Gdańsku bliższy prawdziwemu i pełniejsze trybuny.",
+        "Hala i plaża: pełny komentarz i belka wyniku, spiker, zapisane wyniki futsalu, ochraniacze na kolana i czapka bramkarza na plaży.",
+        "Sztab: najlepsi trenerzy potrafią odejść z polskich lig, a pensje sztabu mieszczą się w budżecie klubu.",
+        "Finanse i transfery: solidarność FIFA, wypożyczenia z zagranicy, zimowe wypożyczenia do końca sezonu.",
+        "Czerwona kartka widoczna w dzienniku meczów zawodnika; nazwy nowych klubów się nie powtarzają.",
+        "Ludzie świata: brak imienników wśród osób klubowych, a po powrocie do dawnego klubu spotykasz te same osoby.",
+        "Zapis gry: po wczytaniu te same opisy urazów i ci sami strzelcy w wiadomościach o finale Pucharu Polski."
+      ]
+    },
     {
       "numer": "2.1.22",
       "data": "24.12.2026",
