@@ -21,6 +21,7 @@ import { proporcjaZdjecia, wejscieZdjecia3D } from "./zdjecie/opis";
 import { przygotujZdjecie3D, sluchajPodgladu, zdjecie3D, zdjecie3DZPamieci } from "./zdjecie/zdjecie3d";
 import type { WejscieZdjecia3D } from "./zdjecie/typy";
 import { inicjalINazwisko, imieINazwisko } from "../engine/odmiana";
+import { kontrast } from "../engine/realizmMeczu/oprawaRozgrywek/kolory";
 import { ArkuszEkranu } from "./ds/arkusz";
 
 const sezTxt = (r: number) => `${r}/${String((r + 1) % 100).padStart(2, "0")}`;
@@ -104,6 +105,8 @@ export function przygotujZdjecieDruzyny(s: StanGry, opoznienie?: number): () => 
   }, opoznienie);
 }
 
+/** Kolor numeru na szkicu: barwa stroju, a gdy zlewa się z koszulką (np. numer pola na stroju bramkarza) — czerń albo biel (zawsze ≥ 4,5:1). */
+const numerNa = (koszulka: string, dodatek: string) => kontrast(koszulka, dodatek) >= 4.5 ? dodatek : kontrast(koszulka, "#000000") > kontrast(koszulka, "#ffffff") ? "#000000" : "#ffffff";
 /** Szkic od razu (zanim obraz 3D będzie gotowy): sylwetki w barwach stroju w trzech rzędach — tani, bez portretów i renderów. */
 function SzkicZdjecia({ we, W, H }: { we: WejscieZdjecia3D; W: number; H: number }) {
   const rzad = (l: WejscieZdjecia3D["tyl"], y: number, sk: number, siedzi: boolean) => {
@@ -116,7 +119,7 @@ function SzkicZdjecia({ we, W, H }: { we: WejscieZdjecia3D; W: number; H: number
             <View key={i} style={{ width: w, alignItems: "center" }}>
               <View style={{ width: w * 0.42, height: w * 0.42, borderRadius: w, backgroundColor: "#d9b49a" }} />
               <View style={{ width: w * 0.86, height: w * (siedzi ? 0.8 : 1.15), borderTopLeftRadius: w * 0.3, borderTopRightRadius: w * 0.3, backgroundColor: kol, marginTop: 1, alignItems: "center", justifyContent: "center" }}>
-                {m.typ === "zawodnik" && m.o.numer ? <Text style={{ color: we.pole.dodatek, fontWeight: "900", fontSize: Math.max(7, w * 0.26) }}>{m.o.numer}</Text> : null}
+                {m.typ === "zawodnik" && m.o.numer ? <Text style={{ color: numerNa(kol, br ? we.bramkarz.dodatek : we.pole.dodatek), fontWeight: "900", fontSize: Math.max(7, w * 0.26) }}>{m.o.numer}</Text> : null}
               </View>
             </View>
           );

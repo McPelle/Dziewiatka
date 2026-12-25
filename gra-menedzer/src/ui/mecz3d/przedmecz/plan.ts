@@ -129,6 +129,21 @@ export function polozenie(u: Uczestnik, v: number, t: number): { x: number; z: n
 /** Ujęcie w chwili t (ostatnie po końcu). */
 export const ujecieW = (p: PlanPrzedmeczu, t: number): UjeciePrzedmeczu => p.ujecia.find((u) => t < u.do) ?? p.ujecia[p.ujecia.length - 1];
 
+/** 2.1.26 (zgłoszenie S5 i koordynatora 25.12 — czarny prostokąt w ujęciu „tunel”): kamera stoi 4,2 m za czołem kolumn, a czoło startuje
+ *  na głębokości glab + zaS — piłka 11 do ok. 19,6 m od wylotu przy korytarzu 14 m (futsal 11,4 m przy 6 m), więc przez pierwsze ~2,5–3 s
+ *  była za drzwiami szatni. Długość BRYŁY korytarza = największa głębokość kamery w ujęciu „tunel” + zapas 1,5 m (próbki co 0,05 s), nie
+ *  mniej niż korytarz planu. Start kolumn (glab z korytarz.dl) i czas sekwencji bez zmian — rośnie tylko geometria. */
+export function dlugoscBrylyTunelu(p: PlanPrzedmeczu, srodekKolumny: (t: number) => Punkt, zapas = 1.5): number { return brylaTunelu(p, srodekKolumny, zapas).dl; }
+/** Bryła korytarza na całą drogę kamery: długość (jak wyżej) i szerokość — ściana co najmniej 0,75 m od kamery (bliższą przycina
+ *  płaszczyzna bliska kamery 0,5 m: futsal, korytarz 2,4 m — przy lewej krawędzi kadru było widać halę za ścianą). */
+export function brylaTunelu(p: PlanPrzedmeczu, srodekKolumny: (t: number) => Punkt, zapas = 1.5): { dl: number; szer: number } {
+  const k = p.ob.korytarz; if (!k) return { dl: 0, szer: 0 }; const uj = p.ujecia.find((u) => u.rodzaj === "tunel"); if (!uj) return { dl: k.dl, szer: k.szer };
+  const [wx, wz] = p.ob.wylot, [kx, kz] = p.ob.kierunek; let mx = k.dl, bok = 0;
+  for (let t = uj.od; t <= uj.do + 1e-6; t += 0.05) { const c = kameraPrzedmeczu(p, t, srodekKolumny); const dx = c.poz[0] - wx, dz = c.poz[2] - wz;
+    mx = Math.max(mx, -(dx * kx + dz * kz) + zapas); bok = Math.max(bok, Math.abs(dx * kz - dz * kx)); }
+  return { dl: Math.ceil(mx * 4) / 4, szer: Math.max(k.szer, Math.ceil((bok + 0.75) * 2 * 10) / 10) };
+}
+
 /** Kamera przedmeczu: pozycja, cel, kąt widzenia (MODEL ujęć z filmów 1, 7, 10: za plecami w tunelu, nisko przy wylocie,
  *  szeroko z góry, przejazd wzdłuż szeregu na wysokości klatki piersiowej, szeroko na oba składy). */
 export function kameraPrzedmeczu(p: PlanPrzedmeczu, t: number, srodekKolumny: (t: number) => Punkt): { poz: [number, number, number]; cel: [number, number, number]; fov: number; uj: UjeciePrzedmeczu["rodzaj"] } {

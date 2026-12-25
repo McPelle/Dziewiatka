@@ -6104,6 +6104,21 @@ async function sekcja100HalaSesja3() {
         && (!Pg || Pg.strzelcy.some((x: string) => x.startsWith(`${z.imie} ${z.nazwisko}`))) && !!Pi && Pi.skladyBiezace === true && !inne.m.sklady
         && JSON.stringify(L.wyniki) === JSON.stringify(L2.wyniki) && /Skład orientacyjny/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx"));
       ok(okZ, `P122 / P140 — skład z dnia meczu: ${zSklad.length} meczów z zapisanym składem = rozegrane przez osobę gry ${u.mecze} (drużyna ${moje.length}; opuszczone bez składu) (osoba w składzie ${wJednym}); gole osoby w meczach ${goleMeczow} = w udziale ${u.gole}; strzelcy ${Pg ? Pg.strzelcy.join(", ") : "—"}; mecz bez osoby gry — skład orientacyjny ${Pi?.skladyBiezace}; ciągła gra = gra z zapisem`); }
+    // 2.1.26 (zgłoszenie S5 i koordynatora 25.12): przez całe ujęcie „tunel” kamera przedmeczu jest WEWNĄTRZ bryły korytarza (piłka 11
+    // i futsal) — bez kadrów zza drzwi szatni (czarny prostokąt); start kolumn i czas sekwencji bez zmian (glab z korytarz.dl planu)
+    { const PL = await import("../../src/ui/mecz3d/przedmecz/plan"), IX = await import("../../src/ui/mecz3d/przedmecz/index");
+      const wyniki: string[] = []; let okT = true;
+      for (const [d, boisko] of [["11", { dl: 105, sz: 68 }], ["futsal", { dl: 40, sz: 20 }]] as const) {
+        const ids = (sd: number) => Array.from({ length: d === "11" ? 11 : 5 }, (_, i) => `z${sd}_${i}`);
+        const p = IX.planKontekstu({ dyscyplina: d as never, boisko, druzyny: [ids(0), ids(1)], kapitanowie: ["z0_3", "z1_2"], zawodnik: () => undefined, sedziowie: d === "11" ? ["S", "A1", "A2", "T"] : ["S", "A1", "T"], eskorta: d === "11" ? ["#fff", "#000"] : false, losowanie: null } as never);
+        const sr = IX.srodekCzola(p), B = PL.brylaTunelu(p, sr), L = B.dl, k = p.ob.korytarz!, uj = p.ujecia.find((u: any) => u.rodzaj === "tunel")!;
+        const [wx, wz] = p.ob.wylot, [kx, kz] = p.ob.kierunek; let mx = 0, poza = 0;
+        for (let t = uj.od; t <= uj.do; t += 0.02) { const c = PL.kameraPrzedmeczu(p, t, sr).poz; const gl = -((c[0] - wx) * kx + (c[2] - wz) * kz), bok = Math.abs((c[0] - wx) * kz - (c[2] - wz) * kx);
+          mx = Math.max(mx, gl); if (gl > L - 0.5 || bok > B.szer / 2 - 0.6 || c[1] > k.wys) poza++; }
+        okT &&= poza === 0 && L >= mx + 1 && k.dl === (d === "11" ? 14 : 6);
+        wyniki.push(`${d}: kamera do ${mx.toFixed(1)} m w głąb, bryła ${L} × ${B.szer} m (korytarz planu ${k.dl} × ${k.szer} m), klatek poza bryłą ${poza}`);
+      }
+      ok(okT && /brylaTunelu\(p, srodek\)/.test(czytaj("src/ui/mecz3d/przedmecz/index.ts")), `przedmecz — kamera w ujęciu „tunel” wewnątrz korytarza: ${wyniki.join("; ")}`); }
     // 2.1.20: komplety hali i plaży jako dane i ekonomia (FE art. 32.5, 32.1 b, 10.8; umowa sprzętowa wspólnym kodem sponsorów 11 × 11)
     { const KP = await import("../../src/engine/futsalPlaza/komplety"), SZ = await import("../../src/engine/generatorSponsorow/szczebel"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
       const E = FP.ligaFP(s, "fEkstra", 2026, undefined), Z = FP.ligaFP(s, "fZPN", 2026, "mazowieckie"), B = FP.ligaFP(s, "pEkstra", 2027, undefined);
@@ -10365,8 +10380,14 @@ async function sekcja294JuniorzyDoSeniorow() {
   // rozjazd znaleziony tym testem (2.1.25): mecz w drugim zespole klubu (PZPN IX/140) wpisywany był do kalendarza jako mecz pierwszego
   // zespołu (76 min w meczu bez zawodnika w protokole), a profil liczył tylko z.mecze — teraz osobny wpis i „w tym w innym zespole klubu”
   const wpR = s.karieraZawodnika!.mecze.filter((m) => m.sezon === s.sezon && m.minuty > 0 && m.druzyna === "seniorzy" && m.klubId !== mojZawodnik(s).klubId);
-  ok(wpR.length === x.profilRez[0] && wpR.every((m) => !s.karieraZawodnika!.mecze.some((o) => o !== m && o.data === m.data && o.klubId === mojZawodnik(s).klubId && o.minuty > 0)),
-    `mecz w innym zespole klubu: osobny wpis kalendarza (${wpR.map((m) => `${m.data} ${m.rozgrywki} ${m.minuty}'`).join("; ") || "brak w tym przebiegu"}), pierwszy zespół tego dnia bez minut; profil „w tym w innym zespole klubu” ${x.profilRez.join("/")}`);
+  // 2.1.25 (koordynator, kandydat bdd44c79): w tym samym dniu zawodnik może mieć też minuty w pierwszym zespole — uchwała PZPN IX/140 §4
+  // (zasada 48 h): w innym zespole klubu zagra w ciągu 48 h, jeśli w poprzednim meczu rozegrał nie więcej niż połowę czasu gry (silnik:
+  // blokadaPowolania, próg 45 min). Warunek testu: wpis rezerw osobno, a w parze meczów tego dnia co najmniej jeden występ ≤ 45 min
+  // (dawny warunek „pierwszy zespół bez minut” był za ostry: np. 21 min z ławki w Ekstraklasie, potem 83 min w IV lidze — zgodnie z przepisem)
+  const prog48 = 45;
+  const zTegoDnia = (m: (typeof wpR)[number]) => s.karieraZawodnika!.mecze.filter((o) => o !== m && o.data === m.data && o.klubId === mojZawodnik(s).klubId && o.minuty > 0);
+  ok(wpR.length === x.profilRez[0] && wpR.every((m) => zTegoDnia(m).every((o) => Math.min(o.minuty, m.minuty) <= prog48)),
+    `mecz w innym zespole klubu: osobny wpis kalendarza (${wpR.map((m) => `${m.data} ${m.rozgrywki} ${m.minuty}'${zTegoDnia(m).map((o) => ` + I zespół ${o.minuty}'`).join("")}`).join("; ") || "brak w tym przebiegu"}); dwa mecze jednego dnia tylko w granicach zasady 48 h (IX/140 §4, ≤ ${prog48} min w jednym z nich); profil „w tym w innym zespole klubu” ${x.profilRez.join("/")}`);
   ok(roz.length === 0 && rozjazdyKarty(x).length === 0, `wszystkie okna karty = kalendarz w ${pkt + 1} punktach (także w dniu przejścia i przełomu)${roz.length ? ` — ${roz.slice(0, 3).join("; ")}` : ""}`);
   const y = await liczbyKartyZawodnika(cicho(() => Z.zapisZTekstu(JSON.stringify(s))));
   ok(JSON.stringify(x) === JSON.stringify(y), "po zapisie i wczytaniu te same liczby we wszystkich oknach");
