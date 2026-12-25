@@ -1,5 +1,5 @@
 {
-  "numer": "2.1.25",
+  "numer": "2.1.26",
   "data": "25.12.2026",
   "wydana": true,
   "coNowego": [
@@ -18,6 +18,25 @@
     "Tabela: kolory stref czytelne także w trybie dla daltonistów."
   ],
   "historia": [
+    {
+      "numer": "2.1.26",
+      "data": "25.12.2026",
+      "coNowego": [
+        "Mecz 3D: wyjście drużyn z tunelu z dziećmi z eskorty, a po golu zbliżenie strzelca przodem i od razu powtórka.",
+        "Mecz 3D na iPhonie potrzebuje znacznie mniej pamięci, a po awarii strony następny mecz rusza w lżejszej grafice.",
+        "Herby reprezentacji: prawdziwe na dużym boisku, w futsalu i na plaży; Polska z godłem na koszulce.",
+        "Plaża to lato: zawodnicy i sędziowie boso, bez zimowych kurtek na trybunach, wyjście z tunelu, wyraźniejszy piasek i przewrotka.",
+        "Trener rywala reaguje na wynik: atakuje, gdy przegrywa, i pilnuje prowadzenia.",
+        "Stroje: getry bez resztek nad kolanem, opaska kapitana w barwach klubu, spodenki z właściwego kompletu.",
+        "Ławka rezerwowych z bliska: naturalne dłonie i włosy, ten sam strój co na boisku.",
+        "Stadion Lecha: niebieskie krzesełka i jasny dach; stewardzi z numerami, operatorzy przy kamerach; cieplejsza murawa nocą.",
+        "Futsal: tunel w halach, portrety, plansza końcowa i herb w kole.",
+        "Ten sam mecz we wszystkich czterech karierach i po wczytaniu zapisu; statystyki zawodnika liczone na 90 minut.",
+        "„Do meczu” zatrzymuje się także przed meczem pucharu w okresie przygotowawczym.",
+        "Kalendarz: w Betclic 1. Lidze i Ekstraklasie ostatni tydzień jesieni nie leci już drugi raz.",
+        "Tabela: kolory stref czytelne także w trybie dla daltonistów."
+      ]
+    },
     {
       "numer": "2.1.25",
       "data": "25.12.2026",
