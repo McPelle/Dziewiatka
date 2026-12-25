@@ -87,8 +87,8 @@ export function WierszTwojegoMeczu({ p, onLayout }: { p: PozycjaMeczu; onLayout?
       </View>
       <Herb klub={rywal} rozmiar={26} />
       <View style={{ flex: 1, minWidth: 0, marginLeft: 8 }}>
-        <Text numberOfLines={2} style={[st.tekst, { fontSize: 14, fontWeight: "700", lineHeight: 17 }]}>{nazwaWyswietlana(rywal.nazwa)}</Text>
-        <Text numberOfLines={1} style={{ color: K.szary, fontSize: 11 }}>{p.uSiebie ? "u siebie" : "na wyjeździe"}</Text>
+        <Text numberOfLines={3} /* Z8: trzywyrazowe nazwy (Bruk-Bet Termalica Nieciecza) bez „…” */ style={[st.tekst, { fontSize: 14, fontWeight: "700", lineHeight: 17 }]}>{nazwaWyswietlana(rywal.nazwa)}</Text>
+        <Text numberOfLines={2} style={{ color: K.szary, fontSize: 11 }}>{p.uSiebie ? "u siebie" : "na wyjeździe"}</Text>
       </View>
       {p.dodatek ? <View style={{ marginLeft: 6, alignItems: "flex-end" }}>{p.dodatek}</View> : null}
       <View style={{ marginLeft: 6 }}>

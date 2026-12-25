@@ -42,6 +42,8 @@ import { stazTrenera, trenerKlubu } from "../data/trenerzy";
 import { Twarz, TwarzSztabu, dnaOsoby } from "./Twarz";
 import { dnaTreneraKlubu } from "../engine/generatorAkcji/trenerAI";
 import { czyKarieraZawodnika } from "../engine/karieraZawodnika/wspolne"; // Z7
+import { etykietaLiczby } from "./ds/etykietaLiczby"; // Z8
+import { useUklad } from "./ds/responsywnosc"; // Z8
 import { ProfilTreneraRywala } from "./menu/ProfilTreneraRywala";
 import { Sponsorzy } from "./Sponsorzy";
 import { Bezpieczenstwo } from "./Bezpieczenstwo";
@@ -86,6 +88,7 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
   useEffect(() => (klubId ? oknoOtwarte("klub", klubId) : undefined), [klubId]); // 2.1.22: po restarcie strony wracamy do tego okna
   const klub = klubId ? s.kluby[klubId] : undefined;
   const moj = klubId === s.mojKlub;
+  const szerEkranu = useUklad().szer; // Z8
   const trenerMoj = moj && !czyKarieraZawodnika(s); // Z7 (2.1.26): w karierze zawodnika klub gracza prowadzi trener AI — jego twarz, wiek i opis jak w każdym klubie
   const real = klub ? STADIONY[klub.nazwa] : undefined;
   const liga = klub ? s.ligi[klub.poziom - 1] : undefined;
@@ -145,7 +148,7 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
                     ] as const).map(([e, v], i) => (
                       <View key={e} style={[{ flex: 1, alignItems: "center", paddingVertical: 9, borderLeftWidth: i ? 1 : 0, borderLeftColor: "rgba(255,255,255,0.08)" }, kaskada(i + 1, 50)]}>
                         <Text style={{ color: i === 0 ? M.akcent : K.tekst, fontSize: 16, fontWeight: "900" }} numberOfLines={1}>{v}</Text>
-                        <Text style={{ color: K.szary, fontSize: 10, fontWeight: "900", letterSpacing: 1, textTransform: "uppercase", marginTop: 2 }} numberOfLines={1}>{e}</Text>
+                        <Text style={[{ color: K.szary, fontSize: 10, fontWeight: "900", letterSpacing: 1, textTransform: "uppercase", marginTop: 2 }, szerEkranu < 375 ? etykietaLiczby(e, false, 4, szerEkranu) : null /* Z8: 320 px — „POJEMNOŚĆ” bez „…” */]} numberOfLines={1}>{e}</Text>
                       </View>
                     ))}
                   </View>

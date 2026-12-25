@@ -27,7 +27,7 @@ const IK: Record<string, string> = { klub: "⚽", zagraniczny: "🌍", orlik: "�
 
 function Przycisk({ t, onPress, kolor, aktywny }: { t: string; onPress: () => void; kolor?: string; aktywny?: boolean }) {
   return (
-    <Pressable onPress={onPress} style={[st.przyciskMaly, { marginBottom: 0, borderColor: kolor ?? K.linia, backgroundColor: aktywny ? "rgba(90,160,255,0.16)" : undefined }]}>
+    <Pressable onPress={onPress} style={[st.przyciskMaly, { marginBottom: 0, maxWidth: "100%" /* Z8: wąski ekran (320 px) — tekst się zawija, przycisk nie wychodzi poza kartę */, borderColor: kolor ?? K.linia, backgroundColor: aktywny ? "rgba(90,160,255,0.16)" : undefined }]}>
       <Text style={[st.przyciskMalyTekst, kolor ? { color: kolor } : null]}>{t}</Text>
     </Pressable>
   );
