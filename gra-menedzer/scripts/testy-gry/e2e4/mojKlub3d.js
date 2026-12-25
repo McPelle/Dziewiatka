@@ -21,6 +21,11 @@ const { chromium } = require('playwright'); const fs = require('fs'); const zlib
   const ktore = await Promise.race([kont.waitFor({ timeout: 120000 }).then(() => 'menu'), nagl.waitFor({ timeout: 120000 }).then(() => 'gra')]);
   if (ktore === 'menu') await kont.click({ timeout: 60000 });
   await p.getByText(/kolejka \d+\/\d+ · sezon/).first().waitFor({ timeout: 120000 }); await p.waitForTimeout(6000);
+  // konferencja prasowa zasłania ekran: pierwsza odpowiedź do skutku (najwyżej 12 pytań/kroków)
+  for (let i = 0; i < 12; i++) { if (!(await p.getByText(/Twoja odpowiedź/).first().isVisible().catch(() => false))) { const dalej = p.getByText(/^(Zakończ konferencję|Zakończ|Zamknij|Dalej)$/).last(); if (await dalej.isVisible().catch(() => false)) { await dalej.click({ force: true }).catch(() => {}); await p.waitForTimeout(800); continue; } break; }
+    const ok = await p.evaluate(() => { const el = [...document.querySelectorAll('div')].find((e) => e.childNodes.length && [...e.childNodes].some((n) => n.nodeType === 3 && /Twoja odpowiedź/.test(n.textContent))); let x = el?.nextElementSibling; while (x && !(x.textContent || '').trim()) x = x.nextElementSibling; if (!x) return false; x.click(); x.dispatchEvent(new MouseEvent('click', { bubbles: true })); return true; });
+    await p.waitForTimeout(ok ? 1200 : 400); }
+  { const pom = p.getByText(/^Pomiń samouczek$/).first(); for (let i = 0; i < 3; i++) { if (await pom.isVisible().catch(() => false)) { await pom.click({ force: true }).catch(() => {}); await p.waitForTimeout(700); } } }
   await p.getByText(/^Więcej$/).last().click({ force: true, timeout: 60000 }); await p.waitForTimeout(1500);
   if (process.env.DZ_PROFIL_CPU && !process.env.DZ_PRZEWIN) { await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 1000 }); await cdp.send('Profiler.start'); }
   const d0 = await p.evaluate(() => globalThis.__dzDlugie.length); const tKlik = await p.evaluate(() => performance.now());

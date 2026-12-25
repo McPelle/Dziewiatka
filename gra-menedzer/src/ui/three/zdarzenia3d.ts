@@ -40,7 +40,11 @@ export function nadajZdarzenie3D(z: Zdarzenie3D) {
 /** Subskrypcja — zwraca funkcję odpinającą. */
 export function sluchajZdarzen3D(f: Sluchacz): () => void { sluchacze.add(f); return () => { sluchacze.delete(f); }; }
 /** Czy widok 3D nadawał w ostatnich `ms` (relacja minutowa nie dubluje wtedy reakcji, które gra już 3D). */
-export const zdarzenia3DZywe = (ms = 8000) => teraz() - ostatnieT < ms;
+/** 2.1.24: scena 3D, która nadaje zdarzenia przez cały mecz (MeczGrany3D przez hak otoczenia) — relacja minutowa nie gra wtedy
+ *  reakcji także w przestojach gry dłuższych niż okno czasu (inaczej reakcja trybun grała dwa razy: z relacji i z mostu dźwięku). */
+let scen3D = 0;
+export function scena3DNadaje(wl: boolean): void { scen3D = Math.max(0, scen3D + (wl ? 1 : -1)); }
+export const zdarzenia3DZywe = (ms = 8000) => scen3D > 0 || teraz() - ostatnieT < ms;
 export const liczbaZdarzen3D = () => licznik;
 /** Tylko testy: czyści stan szyny. */
 export function wyczyscZdarzenia3D() { sluchacze.clear(); ostatnieT = -1e9; licznik = 0; }

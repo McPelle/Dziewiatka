@@ -940,12 +940,18 @@ function dopelnijPolakow(s: StanGry): number {
     if (pol >= POLAKOW_START) continue;
     for (const z of kadra.filter((x) => !x.realny && !maObywatelstwoPolskie(x)).reverse()) {
       if (pol >= POLAKOW_START) break;
-      delete z.kraj; delete (z as { obywatelstwo2?: string }).obywatelstwo2;
-      ({ imie: z.imie, nazwisko: z.nazwisko } = bezImiennika(wybierz(IMIONA), nazwiskoRegionalne(s.sciezka), () => wybierz(IMIONA), () => nazwiskoRegionalne(s.sciezka)));
-      if (maObywatelstwoPolskie(z)) { pol++; n++; }
+      if (naPolaka(s, z)) { pol++; n++; }
     }
   }
   return n;
+}
+/** Generowany cudzoziemiec (nigdy prawdziwy) staje się Polakiem z regionalnym imieniem i nazwiskiem (dopelnijPolakow; B3 — nabór
+ *  klubu AI poniżej MIN_POLAKOW). Zwraca, czy ma teraz polskie obywatelstwo. */
+export function naPolaka(s: StanGry, z: Zawodnik): boolean {
+  if (z.realny || maObywatelstwoPolskie(z)) return maObywatelstwoPolskie(z);
+  delete z.kraj; delete (z as { obywatelstwo2?: string }).obywatelstwo2;
+  ({ imie: z.imie, nazwisko: z.nazwisko } = bezImiennika(wybierz(IMIONA), nazwiskoRegionalne(s.sciezka), () => wybierz(IMIONA), () => nazwiskoRegionalne(s.sciezka)));
+  return maObywatelstwoPolskie(z);
 }
 
 /** Łączy zespoły rezerw („X II") z pierwszym zespołem („X") w wyższej lidze tego świata (przepisy PZPN). */

@@ -18,7 +18,7 @@ import { nogiZawodnika } from "../../engine/kompletMeczowy";
 import { opaskaKapitana3D } from "../three/wyglad3d2110";
 import { kolorNapisow, kolorRekawaProjektu, malujProjekt, malujRekawy, projektZOpcji, RZUT, ukladPiersi, wlaczRekawy } from "../three/wzorStroju";
 import { zwolnijScene } from "../three/sprzatanie";
-import { nowyTakt, ustawRozmiar, zRendererem } from "../obraz3d/renderer";
+import { nowyTakt, przygotujRender, ustawRozmiar, zRendererem } from "../obraz3d/renderer";
 import { poGpu } from "../obraz3d/gpu";
 import { rysujTloStadionu } from "./tloStadionu";
 export { odciskProjektu } from "../obraz3d/odcisk";
@@ -263,13 +263,8 @@ export async function renderujZdjecie3D(we: WejscieZdjecia3D, podglad?: PodgladZ
     { const c = slonce.shadow.camera; const R = polSzer + 1.2; c.left = -R; c.right = R; c.top = 3.2; c.bottom = -2.4; c.near = 2; c.far = 25; slonce.target.position.set(0, 0.8, 0); c.updateProjectionMatrix(); }
 
     // ——— kompilacja shaderów (równolegle, jeśli przeglądarka umie) i jedna klatka ———
-    try { if (renderer.compileAsync) await renderer.compileAsync(scena, cam); else renderer.compile(scena, cam); } catch { /* skompiluje się przy renderze */ }
+    await przygotujRender(renderer, scena, cam, 12); // 2.1.23: tekstury, shadery i siatki w krótkich zadaniach
     odc("shadery");
-    // 2.1.24 (sesja 2): tekstury do GPU po jednej na zadanie przed pierwszym renderem (initTexture — to samo, co zrobiłby render;
-    // ten sam obraz), żeby pierwsza klatka nie wysyłała wszystkich naraz w jednym długim zadaniu
-    { const tex = new Set<THREE.Texture>(); scena.traverse((x) => { const mt = (x as THREE.Mesh).material; if (!mt) return; for (const m of Array.isArray(mt) ? mt : [mt]) for (const v of Object.values(m as unknown as Record<string, unknown>)) if (v && (v as THREE.Texture).isTexture) tex.add(v as THREE.Texture); });
-      for (const t of tex) { try { renderer.initTexture(t); } catch { /* wyśle render */ } await nowyTakt(); } }
-    odc("tekstury");
     await klatka(); // mimika (uśmiech) dochodzi w czasie — co najmniej jedna klatka od stworzenia ostatniej postaci
     // render progresywny: gdy ktoś czeka na zdjęcie (okno otwarte), najpierw szybka klatka w niskiej rozdzielczości
     // (ta sama scena i skompilowane shadery — koszt to tylko piksele), potem pełna
@@ -284,7 +279,7 @@ export async function renderujZdjecie3D(we: WejscieZdjecia3D, podglad?: PodgladZ
       await klatka(); // przeglądarka pokazuje podgląd, zanim zajmiemy ją pełną klatką
       ustawRozmiar(renderer, pelny[0], pelny[1]);
     }
-    renderer.render(scena, cam);
+    await nowyTakt(); renderer.render(scena, cam);
     odc("render");
     await poGpu(renderer.getContext(), 15000); // pełna klatka (cienie, ~25 postaci): wątek wolny, gdy GPU rysuje — odczyt już bez czekania
     odc("gpu");

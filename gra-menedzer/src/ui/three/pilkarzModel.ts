@@ -600,7 +600,7 @@ function teksturaPlecow(nr: number, nazwisko: string | undefined, kolor: string,
   // 2.1.10: krój napisu (krojNapisu.ts — ten sam rysunek co tekstura projektu stroju); 256 px — litery czytelne z bliska
   if (nazwisko) tekstKrojem(g, nazwisko.toLocaleUpperCase("pl-PL").slice(0, 14), 128, 46, 34, kroj, kolor, { maxW: 236 });
   tekstKrojem(g, String(nr), 128, 158, 148, kroj, kolor, { maxW: 236 });
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.userData.narysowany = c.width > 0 && c.height > 0; return t;
 }
 /** 1.19 C: numer z taśmy na czystej zapasowej koszulce (krwawiąca rana) — cyfry sklejone z pasków taśmy (układ 7 odcinków,
  *  lekko krzywe końce i półprzezroczysty połysk), bez nazwiska. Deterministyczne z numeru. */
@@ -613,7 +613,7 @@ function teksturaNumeruZTasmy(nr: number, kolor: string): THREE.CanvasTexture {
     g.fillStyle = kolor; g.globalAlpha = 0.93; g.fillRect(-2, -gr / 2, l + 4, gr); g.globalAlpha = 0.18; g.fillStyle = "#ffffff"; g.fillRect(-2, -gr / 2, l + 4, 2); g.globalAlpha = 1; g.restore(); };
   cyfry.forEach((d, i) => { const x = x0 + i * (w + 10), y = y0, m = y + h / 2, b = y + h;
     for (const sg of SEG[d] ?? "") { if (sg === "a") pasek(x, y, x + w, y); if (sg === "b") pasek(x + w, y, x + w, m); if (sg === "c") pasek(x + w, m, x + w, b); if (sg === "d") pasek(x, b, x + w, b); if (sg === "e") pasek(x, m, x, b); if (sg === "f") pasek(x, y, x, m); if (sg === "g") pasek(x, m, x + w, m); } });
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.userData.narysowany = true; return t;
 }
 /** 1.19 C: zapasowa koszulka po krwawiącej ranie (engine/generatorUbioru/krew): „pelna” — bez zmian, „bezNazwiska” — sam numer,
  *  „numerTasma” — numer z taśmy (kolor taśmy z silnika). Podmienia tylko teksturę pleców (te same materiały). */
@@ -667,6 +667,7 @@ export function ustawLod(g: THREE.Object3D, n: 0 | 1 | 2): void {
     const m = x as THREE.Mesh; if (!m.isMesh) return;
     const l = m.userData.lod as number | undefined;
     if (l === 1 || l === 2) { m.visible = l === n; return; }
+    if (m.userData.wszystkieLod) return; // sesja 5 (25.12): czapka zimowa — ta sama bryła na każdym planie (kilka tys. trójkątów; w kadrze TV nie znika)
     if (n === 1 && m.userData.czesc === "WlosyKarty") { if (m.userData.widocznyL0 !== undefined) { m.visible = m.userData.widocznyL0 as boolean; delete m.userData.widocznyL0; } return; } // długie włosy: karty także na planie średnim (sylwetka fryzury)
     if (m.userData.czesc === undefined && !(m as THREE.SkinnedMesh).isSkinnedMesh && m.parent === g) return; // cień pod postacią, rekwizyty sceny — bez zmian
     if (n === 0) { if (m.userData.widocznyL0 !== undefined) { m.visible = m.userData.widocznyL0 as boolean; delete m.userData.widocznyL0; } }
@@ -949,7 +950,10 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
       // 2.1.20 (sesja 5): numer nadrukowany w projekcie kompletu (wzorStroju: dataset.numer) — płaski numer znika (podwójny „110”
       // pod kątem 3/4 z tyłu); projekt maluje się asynchronicznie, więc sprawdzenie przy każdym rysowaniu
       const ds = (!lekka && !o.cywil ? (o.projekt?.tex.image as { dataset?: { numer?: string } } | undefined) : undefined);
-      if (ds) pl.onBeforeRender = () => { (pl.material as THREE.Material).visible = !ds.dataset?.numer; };
+      // sesja 5 (25.12): płaszczyzna tylko z narysowanym nadrukiem — tekstura bez danych (pusta / zwolniona kanwa po zmianie
+      // kontrastu, zanim się wgra) próbkowana jest jako czarny nieprzezroczysty kwadrat 0,3 m na plecach (zbliżenia: „czarny prostokąt”)
+      const mP = pl.material as THREE.MeshBasicMaterial;
+      pl.onBeforeRender = () => { const mp = mP.map, im = mp?.image as { width?: number } | undefined; mP.visible = !!mp && !!mp.userData.narysowany && !!im?.width && !(ds && ds.dataset?.numer); };
     }
   }
   // jeden szkielet na postać: części (koszulka, spodenki, skóra…) po klonowaniu miały osobne kopie Skeleton → macierze kości
@@ -987,6 +991,7 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
   let przodGlowy: THREE.Vector3 | undefined;
   if (kosci.head) { g.updateMatrixWorld(true); const qh = kosci.head.getWorldQuaternion(new THREE.Quaternion()), qg = g.getWorldQuaternion(new THREE.Quaternion()); przodGlowy = new THREE.Vector3(0, 0, 1).applyQuaternion(qg).applyQuaternion(qh.invert()).normalize(); }
   const bind = new Map<THREE.Object3D, THREE.Quaternion>(zapK.map((k) => [k, k.quaternion.clone()]));
+  albedoTkanin(matKosz, matSpod, matGetry); // 2.1.24: biel tkaniny ≤ 0,8 liniowo (~90% sRGB) — prawdziwa biała dzianina, bez poświaty w zbliżeniach
   // tkaniny PBR (dzianina, splot, ściągacz, fałdy, szwy, nadruk sponsora; brud/błoto/deszcz przez ustawStanStroju) — pełna grafika, stroje meczowe
   if (!lekka && !o.cywil) { nalozTkanine(matKosz, "koszulka", { sponsor: o.projekt ? undefined : o.sponsor }); if (matSpod) nalozTkanine(matSpod, "spodenki"); if (matGetry) nalozTkanine(matGetry, "getry"); } // z projektem sponsorzy są w jego teksturze
   // P9 r2: ubrania cywilne — wełna garnituru, dzianina swetra, dres sztabu (proceduralne mapy, bez zmian shadera; tylko pełna grafika)
@@ -1209,12 +1214,23 @@ function lokomocjaGen(r: Rig, v: number, dt: number) {
 }
 
 /** Zmiana stroju postaci w locie (kolory, dodatek, wzór) — bez nowych materiałów i bez przebudowy sceny. */
+/** 2.1.24 (sesja 5): albedo tkaniny stroju jak w realu — biała dzianina poliestrowa odbija ok. 80% światła (liniowo), nie 100%.
+ * Kolor = 1,0 w ACES z ekspozycją sceny dawał biel ponad progiem bloomu (poświata spodenek w zbliżeniach). Odcień zostaje, skaluje
+ * się tylko jasność koloru powyżej progu (kolor podstawowy i kolor dodatku wzoru). Koszt: zero (raz przy budowie / zmianie kompletu). */
+const MAKS_ALBEDO_TKANINY = 0.8;
+function albedoTkanin(...mm: (THREE.Material | null | undefined)[]) {
+  for (const m of mm) {
+    const s = m as THREE.MeshStandardMaterial | undefined; if (!s?.color) continue;
+    for (const c of [s.color, s.userData?.uDod as THREE.Color | undefined]) { if (!c || !(c as THREE.Color).isColor) continue; const mx = Math.max(c.r, c.g, c.b); if (mx > MAKS_ALBEDO_TKANINY) c.multiplyScalar(MAKS_ALBEDO_TKANINY / mx); }
+  }
+}
 export function zmienStroj(r: Rig | undefined, k: { koszulka: string; dodatek: string; wzor?: "pasy" | "rekaw" | "jednolity"; spodenki: string; getry: string }) {
   if (!r?.stroj) return;
   const kz = r.stroj.kosz as THREE.MeshStandardMaterial; kz.color.set(k.koszulka); (kz.userData.uDod as THREE.Color | undefined)?.set(k.dodatek);
   const uw = kz.userData.uWzor as { value: number } | undefined; if (uw) uw.value = k.wzor === "pasy" ? 1 : k.wzor === "rekaw" ? 2 : 0;
   const up = kz.userData.uProj as { value: number } | undefined; if (up) up.value = 0; // zmiana kompletu: wzór z kolorów (projekt dotyczył poprzedniego)
   (r.stroj.spod as THREE.MeshStandardMaterial | undefined)?.color.set(k.spodenki); (r.stroj.getry as THREE.MeshStandardMaterial | undefined)?.color.set(k.getry);
+  albedoTkanin(r.stroj.kosz, r.stroj.spod, r.stroj.getry);
   if (r.stroj.skarpetyWKolorGetra) kolorSkarpety3d(r.stroj.skarpety, k.getry); // skarpeta antypoślizgowa w kolorze getra — razem z kompletem
   // numer i nazwisko na plecach: kolor kontrastowy do nowej koszulki (nowa tekstura tylko przy zmianie koloru)
   const n = r.stroj.nr; if (n) { const kol = kontrast(k.koszulka); if (kol !== n.kolor) { n.mat.map?.dispose(); n.mat.map = teksturaPlecow(n.nr, n.nazwisko, kol, n.kroj); n.mat.needsUpdate = true; n.kolor = kol; } }

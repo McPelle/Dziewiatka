@@ -17,7 +17,7 @@ import type { PolitykaAkademii } from "./typy";
 import { imieINazwisko } from "../odmiana";
 
 export * from "./typy";
-export { stanAkademii, migrujAkademie, legendaAkademii, duzeMiasto } from "./stan";
+export { stanAkademii, migrujAkademie, sprzatnijNieobecnych, legendaAkademii, duzeMiasto } from "./stan";
 export { NAZWA_CERT, GWIAZDKI_CERT, KOLEJNOSC_CERT, WYMAGANIA_CERT, KWOTA_NA_DRUZYNE, GRUPY_KADR, NAZWA_ZPN_WOJ, profilSzczebla, typowaSkladka, stypendiumSzczebla, URAZY_WZROSTOWE } from "./realia";
 export { druzynyDzieciece, ocenaCertyfikatu, dotacjaCertyfikatu, zlozWniosekCertyfikatu, type DruzynaDziecieca, type OcenaCert } from "./certyfikacja";
 export { finanseAkademii, dzieciWSzkoleniu, type FinanseAkademii } from "./finanse";

@@ -3,6 +3,7 @@
 // obowiązek wykupu — także warunkowy, klauzula gry) w obie strony, wymiana zawodników z dopłatą, rozwiązanie umowy
 // (jednostronne albo za porozumieniem stron), odkup i pierwokup. Kluby AI odpowiadają po 1–2 dniach (przyjęcie,
 // kontroferta, odmowa) wg potrzeb kadrowych, budżetu szczebla i realiów polskiej piłki (rynekRealia, generatorRynku).
+import { blokadaOdejsciaPolaka } from "../mecz"; // B3
 import { zlMies } from "../przepisyKadrowe/pensje"; // punkt 43 (#19): pensje w zł/mies.
 import { ekwiwalentKlubu } from "../sezon";
 import { KALIBRACJA, zSzczebla } from "../kalibracja";
@@ -18,7 +19,7 @@ import { zapiszTransfer } from "../rejestrTransferow";
 import { autoSklad } from "../mecz";
 import { uzupelnijZPlanu } from "../poprawkiGracza/sklad";
 import { zakazTransferow } from "../wydzialGier";
-import { dopKlubu, dopOsoby, imieINazwisko, zZe, zKlubem, zKlubu } from "../odmiana";
+import { bierOsoby, dopKlubu, dopOsoby, imieINazwisko, zZe, zKlubem, zKlubu } from "../odmiana";
 import { zl } from "../losuj";
 import { limitWypozyczenPro } from "./przepisy";
 import { wycenaTransferowa } from "./wycena";
@@ -386,6 +387,7 @@ export function wykonajOdkup(s: StanGry, zId: string): string | null {
   if (zakazTransferow(s)) return "⛔ Zakaz transferów (Izba PZPN).";
   if (m.kasa < (pr.kw ?? 0)) return `Brakuje ${zl((pr.kw ?? 0) - m.kasa)}.`;
   if (z.macierzysty) return "Zawodnik jest teraz na wypożyczeniu — odkup po jego powrocie.";
+  { const bp = blokadaOdejsciaPolaka(s, u.id, z); if (bp) return `${u.nazwa} nie puści ${bierOsoby(z)}: ${bp.charAt(0).toLowerCase()}${bp.slice(1)}`; } // B3: klub zostaje z 8 Polakami (VIII/124 § 35 ust. 8)
   m.kasa -= pr.kw ?? 0; u.kasa += pr.kw ?? 0;
   wyplacOdsprzedaz(s, z, pr.kw ?? 0, u.id, m.id); // sell-on (np. klubu-wychowawcy) także od kwoty odkupu
   u.zawodnicy = u.zawodnicy.filter((x) => x !== z.id);
@@ -407,6 +409,7 @@ export function skorzystajZPierwokupu(s: StanGry, propId: string): string | null
   if (!oknoOtwarte(s)) return "Okno transferowe jest zamknięte.";
   { const bl = blokadaZgloszenia(s, m.id, z); if (bl) return `⛔ ${bl}`; }
   if (m.kasa < p.kw) return `Brakuje ${zl(p.kw - m.kasa)}.`;
+  { const bp = blokadaOdejsciaPolaka(s, u.id, z); if (bp) return `${u.nazwa} nie puści ${bierOsoby(z)}: ${bp.charAt(0).toLowerCase()}${bp.slice(1)}`; } // B3: klub zostaje z 8 Polakami (VIII/124 § 35 ust. 8)
   m.kasa -= p.kw; u.kasa += p.kw;
   wyplacOdsprzedaz(s, z, p.kw, u.id, m.id); // sell-on od kwoty wyrównanej oferty
   u.zawodnicy = u.zawodnicy.filter((x) => x !== z.id);
