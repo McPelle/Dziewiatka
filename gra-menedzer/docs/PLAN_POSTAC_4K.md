@@ -237,6 +237,19 @@ Koszty oznaczone „szac.” to szacunki; pomiar idzie w arkuszu danego kroku.
 | golf termo: z przodu szczelina ze skórą | geometria golfu (`termoGolf`, bielizna3d) odstaje od szyi z przodu | **prosty błąd**, może wejść wcześniej |
 Zasada: unikalność każdej osoby (DNA) i podobieństwo prawdziwych zawodników (parametry z liczb) muszą zostać.
 
+**Wynik G50 cz. 1 (agent A, 25.12)**: na pełnym oknie 360° twarz była już na najwyższym poziomie szczegółu. Wymuszenie poziomu 2
+zabezpiecza tylko mniejsze podglądy i kartę, a golf ma teraz zakrytą szczelinę. „Twarda twarz” to więc **wygląd samego modelu**,
+nie poziom szczegółów. Zakres na start po resecie limitu, w tej kolejności. Przy każdym punkcie arkusz poprzednio | teraz, a obok
+kadr z filmu gracza (tylko lokalnie u koordynatora):
+1. **Kształt głowy**: zaokrąglony czubek, skronie zwężające się ku górze, żuchwa zwężona ku brodzie, policzki i skronie z miękkim
+   przejściem, szyja węższa od głowy. Środki: `korektaBryly4k` z gałęzi A (24996ca95), shape key szyi, gęstszy obrys L0.
+2. **Żywe oczy z powiekami**: źrenica i tęczówka z kontrastem, błysk (odbicie światła sceny), wilgotny menisk przy dolnej powiece,
+   górna powieka rzucająca cień na gałkę, szpara powiek z DNA. Ściszone AO oczodołu (dziś daje ciemne plamy). Oczy 4K z gałęzi A.
+3. **Brwi**: włoski z wypieku Blendera, tą samą drogą co linia włosów (kanał w masce), gęstość i łuk z DNA, bez przerw i jasnych kresek.
+4. **Usta**: kolor warg z karnacji (nie blady), pełniejsza dolna warga, rozluźniona mina spoczynkowa (lekko rozchylone, mała asymetria z DNA).
+5. **Włosy przy skórze**: odrost i miękka linia dla fryzur bez maski (zaczes, przedziałek, grzywka) oraz karty z miękką alfą.
+6. **Materiał skóry**: przybliżony SSS w L0, ciepło (czerwień pod skórą), pory i mikrocienie bez plastikowego bliku, światło z S4.
+
 ### 10.3 Skóra i oczy
 Punkt wyjścia: skóra F (albedo, AO, pory) i oczy z gałęzi A. Do zrobienia: przybliżony SSS (profil czerwieni) w L0, mapa
 potu zależna od minuty, połysk ciemnej skóry bez plastikowego bliku. Koszt w 4K szac. 0,3 ms (L0, 1–2 postaci w zbliżeniu);
