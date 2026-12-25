@@ -6,8 +6,9 @@
 //  D. ubiór przy -6/4/12/22/31°C: rękawy, termo/lajkry w kolorach kompletu, rękawiczki, getry (zrolowane/do kolana/nad kolano),
 //     taśma = kolor getra, nagolenniki zawsze, komin nigdy na boisku, buty i korki wg murawy; zgodnoscZPrzepisami = 0 naruszeń;
 //  E. numery i nazwiska wg szczebla (Ekstraklasa–3. Liga obowiązkowe, ligi ZPN — maleją ze szczeblem);
-//  F. kolory: bramkarz różny od obu drużyn, gość nie zlewa się z gospodarzem, sędzia wolny (dobierzStroje).
-//   npx tsx scripts/komplet-meczowy/tester.ts [--szybko] [--sezony 2] [--szczegoly]
+//  F. kolory: bramkarz różny od obu drużyn, gość nie zlewa się z gospodarzem, sędzia wolny (dobierzStroje);
+//  G. (2.1.26, G47) getry na modelu 3D: każdy wariant × każda kolejność przełączania × zawodnik i bramkarz — bez resztek siatek (getry3d.ts).
+//   npx tsx scripts/komplet-meczowy/tester.ts [--szybko] [--sezony 2] [--szczegoly] [--bez-3d]
 import "../testy-gry/srodowisko";
 import "../naszywki-meczu/atrapaRN";
 import { ustawZiarno } from "../testy-gry/srodowisko";
@@ -22,6 +23,7 @@ import { zgodnoscZPrzepisami, type StrojUbioru } from "../../src/engine/generato
 import { dobierzStroje, kity, zlewaSie, zlewaSieBr, roznicaKolorow } from "../../src/ui/strojeDane";
 import type { MeczOpis } from "../../src/engine/generatorNaszywek";
 import type { StanGry } from "../../src/engine/types";
+import { sprawdzGetry3d } from "./getry3d";
 
 const arg = (n: string) => { const i = process.argv.indexOf(n); return i >= 0 ? process.argv[i + 1] : undefined; };
 const SZYBKO = process.argv.includes("--szybko"), SZCZ = process.argv.includes("--szczegoly");
@@ -164,5 +166,9 @@ const g = STAT.getry, sg = g.zrolowane + g.doKolana + g.nadKolano || 1;
 ok((STAT.fgSzt ?? 0) <= 0.12 * Math.max(1, STAT.szt ?? 0), "D-korki", `lane korki na sztucznej: ${STAT.fgSzt}/${STAT.szt} (limit 12%)`);
 log0(`Getry (12°C): ${Object.entries(g).map(([w, n]) => `${NAZWA_WARIANTU_GETROW[w as keyof typeof NAZWA_WARIANTU_GETROW]} ${Math.round((n / sg) * 100)}%`).join(", ")}; taśma: ${STAT.tasma}; korki: ${Object.entries(STAT.korki).map(([k, n]) => `${k} ${n}`).join(", ")}`);
 ok(g.zrolowane > 0 && g.doKolana > 0 && g.nadKolano > 0, "D-warianty", "brak któregoś wariantu getrów");
-log0(`\n${bledy ? "✗" : "✓"} testy: ${testy}, błędy: ${bledy}${bl.size ? ` (${[...bl.entries()].map(([k, n]) => `${k}: ${n}`).join(", ")})` : ""} · ${Math.round((performance.now() - t0) / 1000)} s`);
-process.exit(bledy ? 1 : 0);
+// G. (2.1.26, G47) getry na modelu 3D bez przeglądarki: warianty × kolejność przełączania × zawodnik i bramkarz (getry3d.ts)
+void (async () => {
+  if (!process.argv.includes("--bez-3d")) { log0("\nG. Getry na modelu 3D (siatki nad kolanem, kolor getra na skórze, próg getra, rękaw bez przebić)"); await sprawdzGetry3d(ok, log0); }
+  log0(`\n${bledy ? "✗" : "✓"} testy: ${testy}, błędy: ${bledy}${bl.size ? ` (${[...bl.entries()].map(([k, n]) => `${k}: ${n}`).join(", ")})` : ""} · ${Math.round((performance.now() - t0) / 1000)} s`);
+  process.exit(bledy ? 1 : 0);
+})();

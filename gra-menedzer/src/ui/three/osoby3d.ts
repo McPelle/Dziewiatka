@@ -9,6 +9,7 @@ import { dodajCzapkeISzalik } from "../ubiorSztabu3d";
 import { opcjePostaciOsoby, ubiorOsoby, SKALA_DZIECKA, type RolaOsobyTla, type UbiorOsoby, type WarunkiOsoby } from "../ubiorOsob";
 import { czapkaZimowa3d, nalozWierzch, znakiOdziezyKlubu } from "../ubior3d";
 import type { BudowaCiala } from "../../engine/budowa";
+import { lodDziecka } from "./dzieckoLod";
 
 const MAT = new Map<string, THREE.Material>();
 const mat = (k: string, f: () => THREE.Material) => { let m = MAT.get(k); if (!m) { m = f(); m.userData.wspolny = true; MAT.set(k, m); } return m; };
@@ -84,6 +85,8 @@ function postacDziecka(u: UbiorOsoby, o: OpcjeOsoby3D): Postac {
   if (r && u.kurtka) nalozWierzch(r, { rodzaj: "kurtka", kolor: u.koszulka, dodatek: u.dodatek, herb: false, dlugi: false, rekaw: "dlugi", ...(u.marka ? { marka: u.marka } : {}) }, !!o.lekka);
   else if (u.marka) znakiOdziezyKlubu(r, { marka: u.marka, kolor: u.koszulka }); // 2.1.26 (G10): strój akademii z logo producenta klubu
   if (r && u.czapka === "zimowa") czapkaZimowa3d(r, u.kolorCzapki);
+  // 2.1.26 [postac]: poziomy LOD dziecka (dzieckoLod) — plan średni z głową planu bliskiego, ciało i plan daleki w jednej siatce
+  lodDziecka(p, { kurtka: u.kurtka ? u.koszulka : undefined, czapka: u.czapka === "zimowa" ? u.kolorCzapki : null });
   return p;
 }
 
