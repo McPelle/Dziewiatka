@@ -21,7 +21,8 @@ import { HERBY_FUTSAL } from "../../data/herbyFutsal";
 import { HERBY } from "../../data/herby";
 import { kluczHerbu } from "../Herb";
 import { uriObrazka } from "../three/Konferencja3D";
-import { naszywkiProjektu } from "../naszywkiObraz";
+import { herbKadry, naszywkiProjektu } from "../naszywkiObraz";
+import { kodKadry, wczytajHerbyFederacji } from "../reprezentacje/herbFederacji";
 import { naszywkiFP } from "../../engine/futsalPlaza/umowy";
 import { MostOprawyFP } from "../transmisja/most3d";
 import type { TablicaHalowa } from "../transmisja/hala/BelkaHalowaTV";
@@ -42,6 +43,11 @@ import type { MinutaFP } from "../../engine/futsalPlaza/minutaFP";
 /** Sekcja klubu: drużyna o nazwie klubu świata gry (np. sekcja plażowa) nosi herb tego klubu — ten sam kod co 11 × 11 (Herb.kluczHerbu). */
 const herbSekcji = (s: StanGry, n: string): string | null => { const k = Object.values(s.kluby).find((x) => x.nazwa === n.trim()); if (!k) return null;
   const kk = k as { herbWlasny?: string; nazwa: string; herb?: string }; return kk.herbWlasny ?? (uriObrazka(HERBY[kluczHerbu(kk) ?? ""]) || null); };
+/** G60 (sesja 7): drużyna reprezentacji — herb z jednego źródła kadr (herbFederacji przez naszywkiObraz.herbKadry: oryginał z herby.ts,
+ *  Polska na koszulce godło RP, kraj bez pliku — neutralne pole w barwach strojów); null — to nie kadra. */
+const herbKadryFP = (n: string): string | null => { const k = kodKadry(n); return k ? herbKadry(k) ?? null : null; };
+/** Herb drużyny w scenie (koszulka, koło środkowe) — kolejność jak HerbFP w 2D: klub futsalowy, kadra, sekcja klubu świata gry. */
+const herbDruzyny = (s: StanGry, n: string): string | null => herbUri(n) ?? herbKadryFP(n) ?? herbSekcji(s, n);
 const herbUri = (n: string): string | null => { const a = HERBY_FUTSAL[n.trim()] as unknown; return typeof a === "string" ? a : (a as { uri?: string; default?: string } | undefined)?.uri ?? (a as { default?: string } | undefined)?.default ?? null; };
 
 /** 2.1.24: drużyny faulujące, których rzut z 10 m w tej minucie scena NIE gra (inny rzut albo gol w tej samej minucie) — komentarz
@@ -55,9 +61,10 @@ const bezRzutu10m = (w: MinutaFP): { dom?: boolean; gosc?: boolean } | undefined
 /** Przycisk „Obejrzyj mecz w 3D” i scena na pełnym ekranie (zamknięcie po meczu albo przyciskiem). */
 export function Mecz3DFP({ s, mecz }: { s: StanGry; mecz: { L: LigaFP; kol: number; m: MeczFP; obiekt: Obiekt; nazwy: [string, string] } | null }) {
   const [gra, setGra] = useState(false);
+  useEffect(() => { void wczytajHerbyFederacji(); }, []); // herby kadr i spis strojów przed budową sceny (koszulka, koło środkowe)
   if (!mecz) return null;
   if (!gra) return (
-    <Pressable onPress={() => setGra(true)} style={{ backgroundColor: "#1e3a8a", padding: 10, borderRadius: 8, marginVertical: 6 }}>
+    <Pressable onPress={() => { void wczytajHerbyFederacji().finally(() => setGra(true)); }} style={{ backgroundColor: "#1e3a8a", padding: 10, borderRadius: 8, marginVertical: 6 }}>
       <Text style={{ color: "#fff", fontWeight: "800", textAlign: "center" }}>🎬 Obejrzyj mecz w 3D — {mecz.nazwy[0]} {mecz.m.ga}:{mecz.m.gb} {mecz.nazwy[1]}</Text>
     </Pressable>);
   return <ScenaFP s={s} mecz={mecz} zamknij={() => setGra(false)} />;
@@ -82,7 +89,7 @@ function ScenaFP({ s, mecz, zamknij }: { s: StanGry; mecz: { L: LigaFP; kol: num
     const zapelnienie = fr && fr.pojemnosc > 0 ? Math.min(1, fr.widzowie / fr.pojemnosc) : 0.6;
     const widzow = Math.round(mecz.obiekt.pojemnosc * zapelnienie);
     // 2.1.27: herb gospodarzy w kole środkowym parkietu (futsal; ten sam herb co na koszulce — HERBY_FUTSAL / herb sekcji klubu)
-    const herbSrodka = mecz.L.dysc === "futsal" ? herbUri(mecz.nazwy[0]) ?? herbSekcji(s, mecz.nazwy[0]) ?? undefined : undefined;
+    const herbSrodka = mecz.L.dysc === "futsal" ? herbDruzyny(s, mecz.nazwy[0]) ?? undefined : undefined;
     const b = scenaMeczuFP(s, mecz.L, mecz.kol, mecz.m, { ...mecz.obiekt, herbSrodka, zapelnienie }, mecz.nazwy);
     // 2.1.23: spiker zawodów — wspólny moduł spikera 11 × 11 (engine/spiker/meczFP + ui/spiker: głos z nagłośnieniem w pogłosie obiektu, napisy)
     const zr = b.hala.zrodlo; const kadry = zr.lawka ? ([0, 1] as const).map((j) => ({ piatka: zr.sklady[j], lawka: zr.lawka![j] })) as [{ piatka: string[]; lawka: string[] }, { piatka: string[]; lawka: string[] }] : undefined;
@@ -105,7 +112,7 @@ function ScenaFP({ s, mecz, zamknij }: { s: StanGry; mecz: { L: LigaFP; kol: num
         for (const sd of r.timeouty) kom.current?.czasNaZadanie(sd, t); kom.current?.fauleAkumulowane(w.fauleAkum[0], w.fauleAkum[1], t, bezRzutu10m(w as MinutaFP)); tr.wyslij(r.grafiki); setWersjaTv((x) => x + 1); } catch { /* transmisja nie zatrzymuje meczu */ } }
       spiker.minuta(min, w); // spiker: gole gospodarzy, time-out, faule akumulowane, przerwa, ostatnia minuta, frekwencja (napisy także bez głosu)
       return w; };
-    const projekt = (sd: 0 | 1) => ({ ...(b.hala.projekt?.(sd) ?? {}), herb: herbUri(mecz.nazwy[sd]) ?? herbSekcji(s, mecz.nazwy[sd]),
+    const projekt = (sd: 0 | 1) => ({ ...(b.hala.projekt?.(sd) ?? {}), herb: herbDruzyny(s, mecz.nazwy[sd]),
       naszywki: (() => { try { return naszywkiProjektu(naszywkiFP(s, mecz.L, mecz.nazwy[sd])); } catch { return undefined; } })() });
     // 2.1.26: zespół sędziowski z modułu AI sędziów hali (aiSedziowMeczuFP — obsada meczu); scena S4 czyta pole `aiSedziow` po dopisaniu haka
     return { termin: b.termin, hala: { ...b.hala, projekt, zrodlo: { ...b.hala.zrodlo, minuta }, aiSedziow: aiSedziowMeczuFP(s, mecz.L, mecz.kol, mecz.m) }, dyscyplina: { ...b.dyscyplina, obiekt } as typeof b.dyscyplina, spiker, tr, komentarz, widzow };
