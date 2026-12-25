@@ -1,0 +1,30 @@
+{
+  "herbFederacji": {
+    "wartosc": "herby/federacje/PAK.png",
+    "zrodla": [
+      "https://www.the-afc.com/en/south/pakistan.html",
+      "https://www.the-afc.com/image/Member_Association_Logos/Pakistan-Football-Federation-%28PFF%29_AD3tU4g.png?f=webp&q=80&w=1880"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "rozmiarHerbu": {
+    "wartosc": "1000 × 880 px",
+    "zrodla": [
+      "https://www.the-afc.com/image/Member_Association_Logos/Pakistan-Football-Federation-%28PFF%29_AD3tU4g.png?f=webp&q=80&w=1880"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "prezesFederacji": {
+    "wartosc": "Syed Mohsen Gilani",
+    "zrodla": [
+      "https://www.the-afc.com/en/south/pakistan.html"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "herbFederacji": {
+    "wartosc": "herby/federacje/KGZ.png",
+    "zrodla": [
+      "https://www.the-afc.com/en/central/kyrgyz_republic.html",
+      "https://www.the-afc.com/image/About%20AFC/Member_Association_Logos/The-Kyrgyz-Football-Union-%28KFU%29---237x237.png?f=webp&q=80&w=300"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "rozmiarHerbu": {
+    "wartosc": "300 × 300 px, mała rozdzielczość",
+    "zrodla": [
+      "https://www.the-afc.com/image/About%20AFC/Member_Association_Logos/The-Kyrgyz-Football-Union-%28KFU%29---237x237.png?f=webp&q=80&w=300"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "prezesFederacji": {
+    "wartosc": "Adylbek Kasymaliev",
+    "zrodla": [
+      "https://www.the-afc.com/en/central/kyrgyz_republic.html"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  }
+}

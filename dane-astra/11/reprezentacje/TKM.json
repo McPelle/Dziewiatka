@@ -1,0 +1,30 @@
+{
+  "herbFederacji": {
+    "wartosc": "herby/federacje/TKM.png",
+    "zrodla": [
+      "https://www.the-afc.com/en/central/turkmenistan.html",
+      "https://www.the-afc.com/image/Associations/MA26.png?f=webp&q=80&w=1880"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "rozmiarHerbu": {
+    "wartosc": "936 × 1000 px",
+    "zrodla": [
+      "https://www.the-afc.com/image/Associations/MA26.png?f=webp&q=80&w=1880"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "prezesFederacji": {
+    "wartosc": "Guvanchmuhammet Ovekov",
+    "zrodla": [
+      "https://www.the-afc.com/en/central/turkmenistan.html"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  }
+}

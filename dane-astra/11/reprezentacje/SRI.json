@@ -1,0 +1,30 @@
+{
+  "herbFederacji": {
+    "wartosc": "herby/federacje/SRI.png",
+    "zrodla": [
+      "https://www.the-afc.com/en/south/sri_lanka.html",
+      "https://www.the-afc.com/image/Member_Association_Logos/Football-Federation-of-Sri-Lanka-%28FFSL%29.png?f=webp&q=80&w=1880"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "rozmiarHerbu": {
+    "wartosc": "1000 × 1000 px",
+    "zrodla": [
+      "https://www.the-afc.com/image/Member_Association_Logos/Football-Federation-of-Sri-Lanka-%28FFSL%29.png?f=webp&q=80&w=1880"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "prezesFederacji": {
+    "wartosc": "U.L. Jaswar",
+    "zrodla": [
+      "https://www.the-afc.com/en/south/sri_lanka.html"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "herbFederacji": {
+    "wartosc": "herby/federacje/NEP.png",
+    "zrodla": [
+      "https://www.the-afc.com/en/south/nepal.html",
+      "https://www.the-afc.com/image/Associations/MA44.png?f=webp&q=80&w=1880"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "rozmiarHerbu": {
+    "wartosc": "1000 × 1000 px",
+    "zrodla": [
+      "https://www.the-afc.com/image/Associations/MA44.png?f=webp&q=80&w=1880"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "prezesFederacji": {
+    "wartosc": "Pankaj Bikram Nembang",
+    "zrodla": [
+      "https://www.the-afc.com/en/south/nepal.html",
+      "https://inside.fifa.com/en/associations/NEP/organisation"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  }
+}

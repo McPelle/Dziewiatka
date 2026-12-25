@@ -1,0 +1,30 @@
+{
+  "herbFederacji": {
+    "wartosc": "herby/federacje/BHU.png",
+    "zrodla": [
+      "https://www.the-afc.com/en/south/bhutan.html",
+      "https://www.the-afc.com/image/Associations/MA41.png?f=webp&q=80&w=1880"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "rozmiarHerbu": {
+    "wartosc": "1000 × 1000 px",
+    "zrodla": [
+      "https://www.the-afc.com/image/Associations/MA41.png?f=webp&q=80&w=1880"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "prezesFederacji": {
+    "wartosc": "Dasho Ugen Tsechup",
+    "zrodla": [
+      "https://www.the-afc.com/en/south/bhutan.html"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  }
+}

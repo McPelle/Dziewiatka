@@ -1,0 +1,39 @@
+{
+  "herbFederacji": {
+    "wartosc": "herby/federacje/BRU.png",
+    "zrodla": [
+      "https://www.the-afc.com/en/asean/brunei_darussalam.html",
+      "https://www.the-afc.com/image/Associations/MA01_3.png?f=webp&q=80&w=1880"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "rozmiarHerbu": {
+    "wartosc": "1000 × 1000 px",
+    "zrodla": [
+      "https://www.the-afc.com/image/Associations/MA01_3.png?f=webp&q=80&w=1880"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "prezesFederacji": {
+    "wartosc": "Siti Zuraina Abdullah",
+    "zrodla": [
+      "https://www.the-afc.com/en/asean/brunei_darussalam.html"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "siedzibaFederacji": {
+    "wartosc": "FABD House, Jalan Pusat Persidangan, Berakas, BB4313, Bandar Seri Begawan, Brunei Darussalam",
+    "zrodla": [
+      "https://www.the-afc.com/en/asean/brunei_darussalam.html"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  }
+}

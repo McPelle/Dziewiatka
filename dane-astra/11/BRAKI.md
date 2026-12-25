@@ -15,3 +15,7 @@ Dziewięć PNG z tabel i protokołu MZPN ma 64 × 64 px. Potrzebne większe wers
 ## Lista 6 • 25.12.2026
 
 [OFC](https://www.oceaniafootball.com/member-associations) udostępnia znaki o rozmiarze 150 × 150. Warianty bez parametrów miniatury nie otworzyły się w przeglądzie. Pełne adresy miniatur w JSON. Potrzebne większe pliki federacji. [Bhutan](https://www.the-afc.com/en/south/bhutan.html) i [Brunei](https://www.the-afc.com/en/asean/brunei_darussalam.html) mają materiały ilustracyjne, ale nie potwierdzono samodzielnych plików znaków. [FIFA Bhutan](https://inside.fifa.com/associations/BHU) i [FIFA Sri Lanka](https://inside.fifa.com/associations/SRI) nie otworzyły się bezpośrednio. Kolejne źródła to krajowe serwisy i [katalog AFC](https://www.the-afc.com/en/about_afc/member_associations.html/).
+
+### Uzupełnienie AFC • 25.12.2026
+
+Rozwiązano wcześniejszy brak BHU i BRU. Potwierdzono wizualnie znaki w [katalogu AFC](https://www.the-afc.com/en/about_afc/member_associations.html/). Zachowano tła i proporcje. BRU, MAC, SIN, TJK i TKM przekonwertowano z JPEG do PNG. KGZ 300 × 300 i TLS 300 × 324 wymagają większych wersji. [Statut Timoru Wschodniego](https://assets.the-afc.com/downloads/member-associations/Statutes__Electoral_Codes/Timor-Leste/FFTL-Statutes-%28Edition-2024%29---Portuguese.pdf) potwierdza siedzibę, rok powstania pozostaje otwarty. Prezesi według wykazu AFC z dnia odczytu. Nie ustalono wszystkich dat objęcia funkcji. Dalsza weryfikacja NEP w BLEDY.md.

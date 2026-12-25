@@ -1,0 +1,39 @@
+{
+  "herbFederacji": {
+    "wartosc": "herby/federacje/SIN.png",
+    "zrodla": [
+      "https://www.the-afc.com/en/asean/singapore.html",
+      "https://www.the-afc.com/image/Associations/MA08.png?f=webp&q=80&w=1880"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "rozmiarHerbu": {
+    "wartosc": "1000 × 1000 px",
+    "zrodla": [
+      "https://www.the-afc.com/image/Associations/MA08.png?f=webp&q=80&w=1880"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "prezesFederacji": {
+    "wartosc": "Forrest Li",
+    "zrodla": [
+      "https://www.the-afc.com/en/asean/singapore.html"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "siedzibaFederacji": {
+    "wartosc": "100 Tyrwhitt Road, #01-02 Jalan Besar Stadium, Singapore 207542",
+    "zrodla": [
+      "https://www.the-afc.com/en/asean/singapore.html"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  }
+}

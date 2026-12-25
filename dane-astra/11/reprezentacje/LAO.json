@@ -1,0 +1,39 @@
+{
+  "herbFederacji": {
+    "wartosc": "herby/federacje/LAO.png",
+    "zrodla": [
+      "https://www.the-afc.com/en/asean/laos.html",
+      "https://www.the-afc.com/image/Associations/MA04.png?f=webp&q=80&w=1880"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "rozmiarHerbu": {
+    "wartosc": "785 × 1000 px",
+    "zrodla": [
+      "https://www.the-afc.com/image/Associations/MA04.png?f=webp&q=80&w=1880"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "prezesFederacji": {
+    "wartosc": "Viphet Sihachakr",
+    "zrodla": [
+      "https://www.the-afc.com/en/asean/laos.html"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "siedzibaFederacji": {
+    "wartosc": "Lao Football Federation HQ, FIFA Training Center, Ban Houay Hong, Chanthabouly District, Vientiane Capital Laos PO Box 1800",
+    "zrodla": [
+      "https://www.the-afc.com/en/asean/laos.html"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  }
+}

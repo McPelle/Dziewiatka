@@ -1,0 +1,40 @@
+{
+  "herbFederacji": {
+    "wartosc": "herby/federacje/TLS.png",
+    "zrodla": [
+      "https://www.the-afc.com/en/asean/timor-leste.html",
+      "https://www.the-afc.com/image/Associations/2021/Federac%C3%A3o-Futebol-de-Timor-Leste-%28FFTL%29---09122021---250x250.png?f=webp&q=80&w=300"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "rozmiarHerbu": {
+    "wartosc": "300 × 324 px, mała rozdzielczość",
+    "zrodla": [
+      "https://www.the-afc.com/image/Associations/2021/Federac%C3%A3o-Futebol-de-Timor-Leste-%28FFTL%29---09122021---250x250.png?f=webp&q=80&w=300"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "prezesFederacji": {
+    "wartosc": "Nilton Telmo Gusmão dos Santos",
+    "zrodla": [
+      "https://www.the-afc.com/en/asean/timor-leste.html"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "siedzibaFederacji": {
+    "wartosc": "FFTL House, Campo Democracia, Av. Nu Laran Nu. 04, Bairro Formosa (GRICENFOR) Dili, Timor-Leste",
+    "zrodla": [
+      "https://www.the-afc.com/en/asean/timor-leste.html",
+      "https://assets.the-afc.com/downloads/member-associations/Statutes__Electoral_Codes/Timor-Leste/FFTL-Statutes-%28Edition-2024%29---Portuguese.pdf"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  }
+}

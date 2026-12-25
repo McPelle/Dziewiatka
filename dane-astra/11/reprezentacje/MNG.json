@@ -1,0 +1,39 @@
+{
+  "herbFederacji": {
+    "wartosc": "herby/federacje/MNG.png",
+    "zrodla": [
+      "https://www.the-afc.com/en/east/mongolia.html",
+      "https://www.the-afc.com/image/Associations/MA20.png?f=webp&q=80&w=1880"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "rozmiarHerbu": {
+    "wartosc": "1000 × 1000 px",
+    "zrodla": [
+      "https://www.the-afc.com/image/Associations/MA20.png?f=webp&q=80&w=1880"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "prezesFederacji": {
+    "wartosc": "Anandbazar Tsogt-Ochir",
+    "zrodla": [
+      "https://www.the-afc.com/en/east/mongolia.html"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "siedzibaFederacji": {
+    "wartosc": "Ulaanbaatar Khan-uul district, 15th khoroo, Chinggis Avenue 210646, Football Centre P.O box 259 210646",
+    "zrodla": [
+      "https://www.the-afc.com/en/east/mongolia.html"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  }
+}

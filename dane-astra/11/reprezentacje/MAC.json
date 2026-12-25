@@ -1,0 +1,39 @@
+{
+  "herbFederacji": {
+    "wartosc": "herby/federacje/MAC.png",
+    "zrodla": [
+      "https://www.the-afc.com/en/east/macau.html",
+      "https://www.the-afc.com/image/Associations/MA19_01.jpg?f=webp&q=80&w=1880"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "rozmiarHerbu": {
+    "wartosc": "939 × 1000 px",
+    "zrodla": [
+      "https://www.the-afc.com/image/Associations/MA19_01.jpg?f=webp&q=80&w=1880"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "prezesFederacji": {
+    "wartosc": "Cheung Lup Kwan, Victor",
+    "zrodla": [
+      "https://www.the-afc.com/en/east/macau.html"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "siedzibaFederacji": {
+    "wartosc": "Ave. Olimpica, Taipa, Macau Olympic Sports Centre - Stadium (Room GS 10-11)",
+    "zrodla": [
+      "https://www.the-afc.com/en/east/macau.html"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  }
+}
