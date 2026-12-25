@@ -1,6 +1,6 @@
 import type { MiejscaKibicow } from "./trybuny3d";
 
-/** Limit renderowania zmniejsza gęstość całej zajętej części stadionu. */
+/** Limit renderowania zmniejsza gęstość zajętej części stadionu — najmniej za bramkami i w dolnych rzędach (sesja 7, plan TV). */
 export function rozlozWidownie(zrodla: MiejscaKibicow[], zajete: number, limit: number, DL: number, SZ: number, r: () => number) {
   const ile = Math.min(zajete, limit);
   // Rozmieszczenie jak na prawdziwym meczu: każde miejsce dostaje „atrakcyjność” — trybuna główna (S) pierwsza, potem
@@ -33,13 +33,26 @@ export function rozlozWidownie(zrodla: MiejscaKibicow[], zajete: number, limit: 
   });
   kand.sort((a, b) => b.s - a.s);
   const wybrane = zrodla.map(() => ({ dol: [] as number[], gor: [] as number[] }));
-  // Pozycje w rankingu są rozłożone równomiernie. Bez limitu wybór jest identyczny.
-  // Nie pobieramy kolejnych liczb z generatora wykorzystywanego przez stadion.
+  // Nie pobieramy kolejnych liczb z generatora wykorzystywanego przez stadion. Bez limitu wybór jest identyczny (zajęte = najlepsze miejsca).
   const zakres = Math.min(zajete, kand.length);
   const ileRysowac = Math.min(ile, zakres);
-  for (let i = 0; i < ileRysowac; i++) {
-    const c = kand[Math.floor((i + 0.5) * zakres / ileRysowac)];
-    (c.tier ? wybrane[c.zi].gor : wybrane[c.zi].dol).push(c.i);
-  }
+  if (ileRysowac >= zakres) { for (let i = 0; i < zakres; i++) { const c = kand[i]; (c.tier ? wybrane[c.zi].gor : wybrane[c.zi].dol).push(c.i); } return wybrane; }
+  // Limit renderowania (profil urządzenia) mniejszy niż liczba widzów: każdy rysowany kibic „zastępuje” kilku. Sesja 7 (koordynator,
+  // zrzuty S4 sekwencja26): przy jednakowej gęstości całej widowni (dawniej: co n-te miejsce rankingu) komplet 41 600 widzów na profilu
+  // „średni” (22 000 postaci) dawał ok. 53% gęstości wszędzie — z wysokiej kamery TV przy polu karnym trybuna za bramką (rzędy widziane
+  // z góry, z bliska) wyglądała na pustą, a w powtórce z wysokości murawy (rzędy nachodzą na siebie) na pełną. Teraz gęstość
+  // obniżamy najpierw tam, gdzie luk z kamer transmisji nie widać: górny poziom trybuny głównej (kamera TV na niej — schowany),
+  // naprzeciwko (≥ 70 m, tłum zlewa się w ton sektora — mecz3d/tlumTV) i narożniki; trybuny za bramkami i dolne rzędy (bliskie
+  // plany TV, powtórki) zostają najgęstsze. Wagi — MODEL (dobrane zrzutami planu TV, scripts/regresja/zrzuty_sesja7/trybuna_za_bramka_przed_po.jpg).
+  const WAGA: Record<string, [number, number]> = { W: [1, 0.9], E: [1, 0.9], S: [0.6, 0.3], L: [0.6, 0.3], N: [0.55, 0.3], X: [0.45, 0.3] };
+  const zaj = kand.slice(0, zakres), w = zaj.map((c) => (WAGA[zrodla[c.zi].klucz] ?? [0.5, 0.3])[c.tier]);
+  // λ: Σ min(1, λ·w) = ileRysowac (bisekcja), potem wybór dyfuzją błędu po rankingu (deterministycznie, rozłożone równo w grupie)
+  const suma = (l: number) => { let t = 0; for (const x of w) t += Math.min(1, l * x); return t; };
+  let lo = 0, hi = 1 / Math.min(...w); for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2; if (suma(m) < ileRysowac) lo = m; else hi = m; }
+  const lam = hi; let akum = 0.5, n = 0;
+  for (let i = 0; i < zaj.length && n < ileRysowac; i++) { akum += Math.min(1, lam * w[i]); if (akum >= 1) { akum -= 1; const c = zaj[i]; (c.tier ? wybrane[c.zi].gor : wybrane[c.zi].dol).push(c.i); n++; } }
+  // domknięcie liczby (zaokrąglenia): brakujące — z pominiętych od góry rankingu
+  if (n < ileRysowac) { const wz = new Set(wybrane.flatMap((x, zi) => [...x.dol.map((i) => `${zi}:0:${i}`), ...x.gor.map((i) => `${zi}:1:${i}`)]));
+    for (const c of zaj) { if (n >= ileRysowac) break; if (wz.has(`${c.zi}:${c.tier}:${c.i}`)) continue; (c.tier ? wybrane[c.zi].gor : wybrane[c.zi].dol).push(c.i); n++; } }
   return wybrane;
 }
