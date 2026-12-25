@@ -14,9 +14,25 @@ export function wstrzymajObrazy3D(): () => void {
  *  Renderer obrazów zostaje (inaczej niż przy oknie 360°). Zwolnienie jednorazowe; po `maks` ms zwalnia się samo. */
 let starty = 0;
 export const scenaStartuje = () => starty > 0;
+const puscCzekajacych = () => { if (okna || starty) return; const c = czekajacy; czekajacy = []; for (const f of c) f(); };
 export function startSceny3D(maks = 5000): () => void {
   starty++; let raz = false;
-  const pusc = () => { if (raz) return; raz = true; clearTimeout(t); starty--; if (!starty) { const c = czekajacy; czekajacy = []; for (const f of c) f(); } };
+  const pusc = () => { if (raz) return; raz = true; clearTimeout(t); starty--; puscCzekajacych(); };
   const t = setTimeout(pusc, maks); return pusc;
+}
+/** Z18 (2.1.26): przewijanie (lista piłkarzy, tabela, kadra) — obrazy i portrety 3D liczone w tle czekają, aż przewijanie ustanie
+ *  (CISZA_PRZEWIJANIA ms bez zdarzenia „scroll”). Dotąd każdy nowy wiersz listy zlecał portret 3D w trakcie ruchu palca: na słabym
+ *  telefonie (profil android, CPU ×6) „Transfery → Z klubów” stawało na 2,1 s, średnio 31 klatek/s. Obraz po zatrzymaniu — ten sam. */
+export const CISZA_PRZEWIJANIA = 220;
+let przewija = false, zegarPrzewijania: ReturnType<typeof setTimeout> | null = null;
+export const trwaPrzewijanie = () => przewija;
+export function przewijanieListy(): void {
+  if (!przewija) { przewija = true; starty++; }
+  if (zegarPrzewijania) clearTimeout(zegarPrzewijania);
+  zegarPrzewijania = setTimeout(() => { zegarPrzewijania = null; if (!przewija) return; przewija = false; starty--; puscCzekajacych(); }, CISZA_PRZEWIJANIA);
+}
+// jedno nasłuchiwanie na cały dokument (zdarzenie „scroll” nie bąbelkuje — faza przechwytywania łapie każdą przewijaną listę)
+if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
+  try { document.addEventListener("scroll", przewijanieListy, { capture: true, passive: true }); } catch { /* środowisko bez DOM */ }
 }
 export async function czekajNaObrazy3D(): Promise<void> { while (okna > 0 || starty > 0) await new Promise<void>((ok) => { czekajacy.push(ok); }); }

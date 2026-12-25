@@ -365,7 +365,7 @@ export function Transfery({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
         renderItem={({ item: z }) =>
           sprzedaz
             ? <WierszSprzedazy s={s} z={z} odswiez={odswiez} />
-            : <WierszRynku s={s} z={z} wyp={wyp} cena={cenaZa(z)} onKup={() => kupuj(z)} onNeg={() => setNeg(z)} onWykup={(o) => wypZWykupem(z, o)} onProfil={() => setProfil(z.id)} />
+            : <WierszRynku s={s} z={z} bilans0={bilKol} wyp={wyp} cena={cenaZa(z)} onKup={() => kupuj(z)} onNeg={() => setNeg(z)} onWykup={(o) => wypZWykupem(z, o)} onProfil={() => setProfil(z.id)} />
         }
       />
       <NegocjacjeModal s={s} z={neg} onClose={() => setNeg(null)} odswiez={odswiez} />
@@ -374,11 +374,13 @@ export function Transfery({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
   </>);
 }
 
-function WierszRynku({ s, z, wyp, cena, onKup, onNeg, onWykup, onProfil }: { s: StanGry; z: Zawodnik; wyp: boolean; cena: number; onKup: () => void; onNeg: () => void; onWykup: (obowiazek: boolean) => void; onProfil?: () => void }) {
+function WierszRynku({ s, z, wyp, cena, onKup, onNeg, onWykup, onProfil, bilans0 }: { s: StanGry; z: Zawodnik; /** Z18: bilans kolejki bez nowej pensji — liczony raz na listę */ bilans0?: number; wyp: boolean; cena: number; onKup: () => void; onNeg: () => void; onWykup: (obowiazek: boolean) => void; onProfil?: () => void }) {
   const klub = s.kluby[s.mojKlub];
   const parent = z.klubId ? s.kluby[z.klubId] : undefined;
   const pensja = pensjaPoTransferze(s, z.id);
-  const poBilans = bilansKolejki(s, wyp ? z.pensja : pensja).bilans;
+  // Z18 (2.1.26): bilansKolejki przegląda wszystkich zawodników świata (dopłaty) — ~0,9 ms na wiersz (×6 na słabym telefonie) przy
+  // każdym nowym wierszu listy; bilans jest liniowy w dodatkowej pensji, więc liczony raz na listę (ten sam wynik)
+  const poBilans = bilans0 != null ? bilans0 - (wyp ? z.pensja : pensja) : bilansKolejki(s, wyp ? z.pensja : pensja).bilans;
   const doplaci = wyp && parent && parent.poziom < klub.poziom;
   return (
     <View style={[st.karta, { marginTop: 6, paddingVertical: 10 }]}>
