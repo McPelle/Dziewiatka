@@ -432,7 +432,7 @@ if (process.argv.includes("--cienie")) {
   const STAN = process.env.STAN ?? "po", D = "&data=2026-12-26&staly=1";
   const SZEROKI = { poz: [0, 44, 104], cel: [0, 0, -6], fov: 46 }, NISKI = { poz: [0, 22, 58], cel: [0, 0, 2], fov: 62 }; // NISKI: jak zrzuty sesji 7 (pas przed trybuną S i tunel w dole kadru)
   const ujecia = { 0: [["dzien_prawa_polowa", [34, 8]], ["dzien_przed_lawkami", [9, 31]], ["dzien_szeroki", [0, 0], SZEROKI], ["dzien_niski_jak_s7", [0, 0], NISKI]], 1: [["noc_przed_tunelem", [0, 31]], ["noc_szeroki", [0, 0], SZEROKI], ["noc_niski_jak_s7", [0, 0], NISKI]] };
-  for (const noc of (process.env.PORY ?? "0,1").split(",").map(Number)) {
+  for (const noc of process.env.TYLKO_CZASY ? [] : (process.env.PORY ?? "0,1").split(",").map(Number)) {
     const { p, c } = await strona(`tempo=1&profil=iphone17promax&noc=${noc}${D}`, UA17, noc ? { width: 640, height: 293 } : { width: 960, height: 440 }); // noc: mniejsze okno (SwiftShader + 4 mapy jupiterów)
     await p.waitForTimeout(5000);
     for (const [nazwa, [x, z], kam] of ujecia[noc].filter(([n]) => !process.env.UJECIA || process.env.UJECIA.split(",").includes(n))) {
@@ -445,7 +445,10 @@ if (process.argv.includes("--cienie")) {
   }
   const UA_AND = "Mozilla/5.0 (Linux; Android 13; SM-A135F) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36";
   const czasy = []; if (process.env.CZASY === "0") { await b.close(); srv.close(); process.exit(0); }
-  for (const [profil, ua, vp, dl] of [["slaby", UA_AND, { width: 800, height: 360 }, 4], ["iphone17promax", UA17, { width: 956, height: 440 }, 1]]) for (const noc of [0, 1]) {
+  // CZ="slaby:0,slaby:1,iphone:1" — własna lista przebiegów (profil:noc, powtórzenia dozwolone); domyślnie slaby i 4K, dzień i noc
+  const PR = { slaby: [UA_AND, { width: 800, height: 360 }, 4], iphone17promax: [UA17, { width: 956, height: 440 }, 1], iphone: [UA17, { width: 956, height: 440 }, 1] };
+  const lista = (process.env.CZ ?? "slaby:0,slaby:1,iphone17promax:0,iphone17promax:1").split(",").map((x) => { const [pr, n] = x.split(":"); return [pr, ...PR[pr], +n]; });
+  for (const [profil, ua, vp, dl, noc] of lista) {
     const { p, c } = await strona(`tempo=1&profil=${profil}&noc=${noc}${D}`, ua, vp); const cdp = await c.newCDPSession(p); await cdp.send("Emulation.setCPUThrottlingRate", { rate: dl });
     await p.evaluate(() => { window.__klatka = 1 / 60; }); await p.waitForTimeout(12000);
     const kl = await p.evaluate(() => new Promise((ok) => { const t = []; let o = performance.now(); const f = (x) => { t.push(x - o); o = x; if (t.length < 70) requestAnimationFrame(f); else ok(t.slice(5)); }; requestAnimationFrame(f); }));
