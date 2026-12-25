@@ -45,7 +45,7 @@ Nic nie jest zmyślane: pozycje M i — to lista do uzupełnienia przy kolejnych
 
 | Klub | Nazwa | Miasto | Herb | Barwy | Hala / arena | Adres | Skład | Trener |
 |---|---|---|---|---|---|---|---|---|
-| KP Łódź | P | P | — | M | — | — | M | — |
+| KP Łódź | P | P | — | M | — | — | P* (część — kadra turnieju) | P* |
 | BSC Termy Poddębice | P | P | — | M | — | — | M | — |
 | Zgoda Chodecz BST | P | P | — | M | — | — | M | — |
 | Hemako Sztutowo | P | P | — | M | — | — | M | — |
@@ -66,8 +66,8 @@ Nic nie jest zmyślane: pozycje M i — to lista do uzupełnienia przy kolejnych
 | Barwy | 0% | 0% |
 | Hala / arena | 54% | 0% |
 | Adres | 54% | 0% |
-| Skład | 57% | 0% |
-| Trener | 57% | 0% |
+| Skład | 57% | 10% |
+| Trener | 57% | 10% |
 
 P* — prawdziwe dane zapisane w plikach danych (src/data/kadryFutsalFE.ts), jeszcze niepodłączone do świata gry (w grze dziś skład z osób świata).
 
@@ -94,4 +94,5 @@ P* — prawdziwe dane zapisane w plikach danych (src/data/kadryFutsalFE.ts), jes
 - 25.12.2026 — kadry Polski: futsal — Wikipedia pl i en (trener B. Korczyński, powołania XI 2026), brak drugiego niezależnego źródła (pzpn.pl 403; uefa.com bez sprawdzonego adresu) → luka; plaża — beachsoccer.com (trener A. Szłapa, skład meczu 24.05.2026 bez imion i klubów), Wikipedia pl zgodna co do trenera; skład z klubami w Wikipedii z 2023 (nieaktualny).
 - 25.12.2026 — hale i adresy Futsal Ekstraklasy: FC Reiter Toruń — adres SP 28 z listy szkół Miasta Torunia (sp28.torun.pl 503); Jaxan Śląsk Wrocław — hala AWF potwierdzona meczami domowymi jesieni 2026 (strona /hala klubu z UPWr nieaktualna), adres ze strony AWF; TEXOM EUROBUS Przemyśl — strona drużyny w serwisie ligi podaje tylko adres kontaktowy klubu (Czarneckiego 7, nie jako hala), strony meczów domowych 05.09–28.11.2026 bez hali, mosir.przemysl.pl nieosiągalny (DNS) — luka.
 - 25.12.2026 — I liga futsalu 2026/27 (druga próba): futsal-polska.pl 403, 90minut.pl 503 (dwa razy), wzpn.pl i slzpn.katowice.pl 403; Wikipedia — brak artykułu 2026/27, jest tylko sezon 2025/26 (spadek z FE: Dreman Opole Komprachcice, Widzew Łódź, Ruch Chorzów; awans: Wiara Lecha, KKF Motus, Jagiellonia); strony klubów w Wikipedii (Ruch, Widzew, Dreman, Team Lębork, Red Devils Chojnice, Futsal Team Brzeg) bez potwierdzenia grupy 2026/27 → drużyny I ligi zostają modelowe (bez dwóch zgodnych źródeł).
+- 25.12.2026 — plaża: BSWW Euro Winners Cup 2026 — jedyny polski klub KP Łódź (trener J. Bistuła, 6 zgłoszonych zawodników) → src/data/kadryPlazaPE.ts; 4 brakujące drużyny Ekstraklasy 2026 i areny turniejów — kpzpn.pl bez wpisów o plaży, lodzkizpn.pl i pomorskizpn.pl nieosiągalne (DNS), PZPN 403 → luka.
 - 25.12.2026 — punktacja plaży 3/2/1/0 w turniejach BSWW potwierdzona (beachsoccer.com, „Laws of the game”) — poza tabelą klubów.

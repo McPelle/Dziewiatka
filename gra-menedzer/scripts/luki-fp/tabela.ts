@@ -6,11 +6,12 @@ import { ligaFP } from "../../src/engine/futsalPlaza/liga";
 import { KLUBY_FE_2026, KLUBY_PE_2026 } from "../../src/engine/futsalPlaza/kluby2026";
 import { HALE_FUTSAL_EKSTRAKLASY_2026 } from "../../src/data/haleFutsalu";
 import { KADRY_FE } from "../../src/data/kadryFutsalFE";
+import { KADRY_PE } from "../../src/data/kadryPlazaPE";
 
 const HERBY = new Set(fs.readFileSync(path.resolve(__dirname, "../../src/data/herbyFutsal.ts"), "utf8").match(/^\s*"([^"]+)":\s*require/gm)?.map((l) => l.match(/"([^"]+)"/)![1]) ?? []);
 const s: any = nowaGra("Tabela luk");
 const realne = new Set([...KLUBY_FE_2026, ...KLUBY_PE_2026].map((k) => k.nazwa));
-const hala = new Map(HALE_FUTSAL_EKSTRAKLASY_2026.map((h) => [h.klub, h])), kadry = new Map(KADRY_FE.map((k) => [k.druzyna, k]));
+const hala = new Map(HALE_FUTSAL_EKSTRAKLASY_2026.map((h) => [h.klub, h])), kadry = new Map<string, { trener?: string; czesciowa?: true }>([...KADRY_FE, ...KADRY_PE].map((k) => [k.druzyna, k]));
 const POLA = ["Nazwa", "Miasto", "Herb", "Barwy", "Hala / arena", "Adres", "Skład", "Trener"];
 const proc: Record<string, { p: number[]; n: number }> = { futsal: { p: POLA.map(() => 0), n: 0 }, plaza: { p: POLA.map(() => 0), n: 0 } };
 const LIGI: [string, string][] = [["fEkstra", "Futsal Ekstraklasa"], ["fI", "I liga futsalu"], ["pEkstra", "Ekstraklasa piłki plażowej"]];
@@ -24,7 +25,7 @@ for (const [kod, nazwaL] of LIGI) {
   for (const d of L.druzyny) {
     const r = realne.has(d.nazwa), h = hala.get(d.nazwa);
     const k = kadry.get(d.nazwa);
-    const pola = [r ? "P" : "M", r ? "P" : "M", HERBY.has(d.nazwa) ? "P" : "—", HERBY.has(d.nazwa) ? "M (z herbu)" : "M", h ? "P" : "—", h?.adres ? "P" : "—", k ? "P*" : "M", k?.trener ? "P*" : "—"];
+    const pola = [r ? "P" : "M", r ? "P" : "M", HERBY.has(d.nazwa) ? "P" : "—", HERBY.has(d.nazwa) ? "M (z herbu)" : "M", h ? "P" : "—", h?.adres ? "P" : "—", k ? (k.czesciowa ? "P* (część — kadra turnieju)" : "P*") : "M", k?.trener ? "P*" : "—"];
     const pr = proc[kod.startsWith("f") ? "futsal" : "plaza"]; pr.n++; pola.forEach((x, i) => { if (x.startsWith("P")) pr.p[i]++; });
     wszystkie += pola.length; luki += pola.filter((x) => x !== "P").length;
     w.push(`| ${d.nazwa} | ${pola.join(" | ")} |`);
@@ -50,6 +51,7 @@ w.push("## Kadry reprezentacji (futsal, plaża)", "", "| Pole | Stan |", "|---|-
   "- 25.12.2026 — kadry Polski: futsal — Wikipedia pl i en (trener B. Korczyński, powołania XI 2026), brak drugiego niezależnego źródła (pzpn.pl 403; uefa.com bez sprawdzonego adresu) → luka; plaża — beachsoccer.com (trener A. Szłapa, skład meczu 24.05.2026 bez imion i klubów), Wikipedia pl zgodna co do trenera; skład z klubami w Wikipedii z 2023 (nieaktualny).",
   "- 25.12.2026 — hale i adresy Futsal Ekstraklasy: FC Reiter Toruń — adres SP 28 z listy szkół Miasta Torunia (sp28.torun.pl 503); Jaxan Śląsk Wrocław — hala AWF potwierdzona meczami domowymi jesieni 2026 (strona /hala klubu z UPWr nieaktualna), adres ze strony AWF; TEXOM EUROBUS Przemyśl — strona drużyny w serwisie ligi podaje tylko adres kontaktowy klubu (Czarneckiego 7, nie jako hala), strony meczów domowych 05.09–28.11.2026 bez hali, mosir.przemysl.pl nieosiągalny (DNS) — luka.",
   "- 25.12.2026 — I liga futsalu 2026/27 (druga próba): futsal-polska.pl 403, 90minut.pl 503 (dwa razy), wzpn.pl i slzpn.katowice.pl 403; Wikipedia — brak artykułu 2026/27, jest tylko sezon 2025/26 (spadek z FE: Dreman Opole Komprachcice, Widzew Łódź, Ruch Chorzów; awans: Wiara Lecha, KKF Motus, Jagiellonia); strony klubów w Wikipedii (Ruch, Widzew, Dreman, Team Lębork, Red Devils Chojnice, Futsal Team Brzeg) bez potwierdzenia grupy 2026/27 → drużyny I ligi zostają modelowe (bez dwóch zgodnych źródeł).",
+  "- 25.12.2026 — plaża: BSWW Euro Winners Cup 2026 — jedyny polski klub KP Łódź (trener J. Bistuła, 6 zgłoszonych zawodników) → src/data/kadryPlazaPE.ts; 4 brakujące drużyny Ekstraklasy 2026 i areny turniejów — kpzpn.pl bez wpisów o plaży, lodzkizpn.pl i pomorskizpn.pl nieosiągalne (DNS), PZPN 403 → luka.",
   "- 25.12.2026 — punktacja plaży 3/2/1/0 w turniejach BSWW potwierdzona (beachsoccer.com, „Laws of the game”) — poza tabelą klubów.", "");
 const out = path.resolve(process.cwd(), process.argv[2] ?? "docs/LUKI_HALA_PLAZA.md"); fs.writeFileSync(out, w.join("\n"));
 console.log(`zapisano ${out}: ${wszystkie} pól, luk ${luki}`);
