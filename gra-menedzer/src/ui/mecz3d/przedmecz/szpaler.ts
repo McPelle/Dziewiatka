@@ -22,6 +22,7 @@ export interface UczestnicyScena {
  *  instancjonowana realizm3d/eskorta3d (walec + kula — tylko w planie dalekim, w ujęciach bliskich ukryta: ustawWidoczne). */
 export interface EskortaPrzedmeczu {
   obiekt: THREE.Object3D; ile: number; model: boolean;
+  /** 2.1.26 (profil przedmeczu): postacie dzieci z modelu — do doboru LOD sceny (brak — zapasowa sylwetka) */ postacie?: Postac[];
   ustaw: (i: number, x: number, z: number, ry: number, v: number, dt: number) => void;
   /** ujęcie bliskie bez modelu — sylwetki zapasowe chowane (nie pokazujemy walca i kuli z bliska) */ widoczne: (tak: boolean) => void;
   zwolnij: () => void;
@@ -42,7 +43,7 @@ export function eskortaPlanu(p: PlanPrzedmeczu, barwy: [string, string], scena: 
       pc.g.traverse((x) => { x.castShadow = false; }); pc.g.position.set(0, -50, 0); g.add(pc.g); dzieci.push(pc);
     }
     scena.add(g);
-    return { obiekt: g, ile: n, model: true, widoczne: () => undefined,
+    return { obiekt: g, ile: n, model: true, postacie: dzieci, widoczne: () => undefined,
       ustaw: (i, x, z, ry, v, dt) => { const pc = dzieci[i]; if (!pc) return; pc.g.position.set(x, 0, z); pc.g.rotation.y = ry; animuj(pc, v, dt); },
       zwolnij: () => { scena.remove(g); } };
   } catch { /* model niedostępny — zapas niżej */ }
