@@ -201,7 +201,8 @@ async function main() {
       const c = o.userData?.czesc as string | undefined; if (c && o.visible) czesci.add(c);
       const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
       const g = (o as THREE.Mesh).geometry as THREE.PlaneGeometry | undefined;
-      if (g?.type === "PlaneGeometry" && Math.abs((g.parameters?.width ?? 0) - 0.36) < 1e-3 && m?.map) napis = true;
+      // sesja 7 (26.12): szerokość napisu na plecach dopasowana do pleców (≤ 0,36 m) — rozpoznanie po nazwie siatki, nie po stałej szerokości
+      if (g?.type === "PlaneGeometry" && (o.name === "napisRoliPlecy" || Math.abs((g.parameters?.width ?? 0) - 0.36) < 1e-3) && m?.map) napis = true;
       if (m?.map && (m.map as THREE.Texture).isTexture && (m.map as THREE.CanvasTexture).isCanvasTexture && m.map.colorSpace !== THREE.SRGBColorSpace) zlyKolor.push(o.name || c || "?");
     });
     const brak = ["Buty", "Skora", "Dlonie", "Koszulka"].filter((c) => !czesci.has(c));

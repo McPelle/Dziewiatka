@@ -893,6 +893,14 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
     korzen.traverse((ob) => { const m = ob as THREE.Mesh; if (!m.isMesh || m.userData.czesc !== "Koszulka") return; const p = m.geometry.getAttribute("position");
       for (let i = 0; i < p.count; i++) { const vx = p.getX(i), vy = p.getY(i); if (Math.abs(vx - x) <= w / 2 + 0.01 && Math.abs(vy - y) <= h / 2 + 0.01) z = Math.max(z, p.getZ(i)); } });
     return z > 0.05 && z < 0.3 ? z + 0.003 : zap; };
+  /** sesja 7 (26.12): plecy koszulki w pasie napisu (wierzchołki tułowia z < 0): środek w x, szerokość i powierzchnia — napis służb
+   *  (STEWARD + numer) na plecach, nie szerszy niż plecy. Dawniej stała płaszczyzna 0,36 m na z = −0,16 wisiała ~6 cm za plecami
+   *  (plecy z ≈ −0,10): z kamery z boku napis wyglądał na przesunięty i wychodził na bok. Brak danych — dawne wartości. */
+  // tylko tułów |x| < 0,2 (rękawy są w tej samej siatce koszulki — x do ±0,35)
+  const plecyKoszulki = (y: number, h: number) => { let x0 = Infinity, x1 = -Infinity, z = 1;
+    korzen.traverse((ob) => { const m = ob as THREE.Mesh; if (!m.isMesh || m.userData.czesc !== "Koszulka") return; const p = m.geometry.getAttribute("position");
+      for (let i = 0; i < p.count; i++) { const vz = p.getZ(i), vy = p.getY(i); if (vz < -0.03 && Math.abs(vy - y) <= h / 2 && Math.abs(p.getX(i)) < 0.2) { const vx = p.getX(i); x0 = Math.min(x0, vx); x1 = Math.max(x1, vx); z = Math.min(z, vz); } } });
+    return x1 - x0 > 0.15 && x1 - x0 < 0.45 && z < -0.05 && z > -0.3 ? { x: (x0 + x1) / 2, w: x1 - x0, z: z - 0.004 } : null; };
   if (o.naszywka) { // emblemat Kolegium Sędziów na piersi (tarcza z herbem PZPN)
     korzen.updateMatrixWorld(true);
     const kosc = korzen.getObjectByName("spine_03") ?? korzen.getObjectByName("spine_02");
@@ -947,9 +955,11 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
     if (kosc) {
       const nrK = o.napisNr, kH = nrK ? NAPIS_NR_H : 1; // z numerem: płaszczyzna wyższa w dół (napis zostaje na swoim miejscu)
       const t = nrK ? teksturaNapisuRoliNr(o.napis, nrK, o.napisKolor ?? "#ffffff") : teksturaNapisuRoli(o.napis, o.napisKolor ?? "#ffffff");
-      const pl = new THREE.Mesh(new THREE.PlaneGeometry(NAPIS_ROLI.plecy.w, NAPIS_ROLI.plecy.h * kH), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }));
+      const yPl = NAPIS_ROLI.plecy.y - NAPIS_ROLI.plecy.h * (kH - 1) / 2, hPl = NAPIS_ROLI.plecy.h * kH, pk = plecyKoszulki(yPl, hPl);
+      const wPl = pk ? Math.min(NAPIS_ROLI.plecy.w, pk.w * 0.78) : NAPIS_ROLI.plecy.w; // proporcje tekstury zachowane (wysokość skalowana z szerokością)
+      const pl = new THREE.Mesh(new THREE.PlaneGeometry(wPl, hPl * (wPl / NAPIS_ROLI.plecy.w)), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }));
       pl.name = "napisRoliPlecy"; pl.userData.wszystkieLod = true; // sesja 7 (26.12): napis służb także na planie średnim/dalekim (otoczenie meczu buduje osoby w LOD 2 — STEWARD/FOTO znikały)
-       pl.position.set(0, NAPIS_ROLI.plecy.y - NAPIS_ROLI.plecy.h * (kH - 1) / 2, -0.16); pl.rotation.y = Math.PI; g.add(pl); g.updateMatrixWorld(true); kosc.attach(pl);
+       pl.position.set(pk?.x ?? 0, yPl, pk?.z ?? -0.16); pl.rotation.y = Math.PI; g.add(pl); g.updateMatrixWorld(true); kosc.attach(pl);
       // 2.1.13: przód — mniejszy napis na piersi (nad mostkiem; pod znakami odzieży sztabu, gdy są), płaszczyzna na wypukłej klatce (zPiersi)
       const hP = NAPIS_ROLI.przod.h * kH, yP = (o.odziez ? NAPIS_ROLI.przod.yPodZnakami : NAPIS_ROLI.przod.y) - NAPIS_ROLI.przod.h * (kH - 1) / 2, wP = NAPIS_ROLI.przod.w;
       const pp = new THREE.Mesh(new THREE.PlaneGeometry(wP, hP), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }));
