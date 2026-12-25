@@ -210,6 +210,22 @@ if (process.argv.includes("--powtorka-ujecia")) {
   console.log("  piłka na żywo (co 10. klatka, ostatnie 3 s przed powtórką):", JSON.stringify(await p.evaluate(() => { const dd = window.__rdzen.narz.diagPilki, mR = Math.max(...dd.filter((e) => e[4] === 1).map((e) => e[0])); const zyw = dd.filter((e) => !e[4] && e[0] <= mR).slice(-260); return zyw.filter((_, i) => i % 10 === 0).map((e) => [e[0], +e[1].toFixed(1), +e[2].toFixed(1), +e[3].toFixed(1), +e[5].toFixed(2)]); })));
   await c.close(); await b.close(); srv.close(); if (bledy.length) console.log("BŁĘDY strony:", [...new Set(bledy)].slice(0, 10)); process.exit(0);
 }
+// --koszt-kart (2.1.27): koszt kart włosów na LOD 2 (długie fryzury, dalekoTez) — plan TV, profil SW_PROFIL (domyślnie słaby):
+// wywołania rysowania i czas rysowania z kartami i bez (te same klatki, przełączane na przemian), średnie z serii.
+if (process.argv.includes("--koszt-kart")) {
+  const { p, c } = await strona(`tempo=1&profil=${process.env.SW_PROFIL || "slaby"}&noc=${process.env.KK_NOC ? 1 : 0}`, UA17, { width: 956, height: 440 }, 1);
+  await p.waitForTimeout(9000); await p.evaluate(() => { window.__klatka = 1 / 60; });
+  const ustaw = (z) => p.evaluate((z) => { const r = window.__rdzen; let n = 0; for (const pc of r.narz.postacie.values()) pc.g.traverse((x) => { if (x.userData?.czesc === "WlosyKarty" && x.parent?.userData?.czesc !== "WlosyKarty") { if (x.userData.dalekoTez || x.userData.__bylo) { x.userData.__bylo = true; x.userData.dalekoTez = z; n++; } } });
+    for (const pc of r.narz.postacie.values()) { const a = pc.g.userData.lodAkt ?? 0; r.narz.ustawLod(pc.g, a === 2 ? 1 : 0); r.narz.ustawLod(pc.g, a); } return n; }, z);
+  const seria = async () => { const w = []; for (let i = 0; i < 40; i++) { await p.waitForTimeout(120); const m = await p.evaluate(() => { const m = window.__rdzen.narz.pomiar; return m ? [m.wywolania, m.msRysowania, m.trojkaty] : null; }); if (m) w.push(m); } const sr = (k) => w.reduce((a, b) => a + b[k], 0) / w.length; return { wywolania: +sr(0).toFixed(1), msRysowania: +sr(1).toFixed(2), trojkaty: Math.round(sr(2)) }; };
+  const lody = await p.evaluate(() => { const r = window.__rdzen, l = [0, 0, 0]; for (const pc of r.narz.postacie.values()) l[pc.g.userData.lodAkt ?? 0]++; return l; });
+  const wyn = { z: [], bez: [] }; let ile = 0;
+  for (let k = 0; k < 3; k++) { ile = await ustaw(true); wyn.z.push(await seria()); await ustaw(false); wyn.bez.push(await seria()); }
+  const sr = (a, k) => +(a.reduce((x, y) => x + y[k], 0) / a.length).toFixed(2);
+  const Z = { wywolania: sr(wyn.z, "wywolania"), msRysowania: sr(wyn.z, "msRysowania"), trojkaty: sr(wyn.z, "trojkaty") }, B = { wywolania: sr(wyn.bez, "wywolania"), msRysowania: sr(wyn.bez, "msRysowania"), trojkaty: sr(wyn.bez, "trojkaty") };
+  console.log("KOSZT KART LOD 2:", JSON.stringify({ profil: process.env.SW_PROFIL || "slaby", lody, kartDalekich: ile, zKartami: Z, bezKart: B, wzrostWywolan: +((Z.wywolania / B.wywolania - 1) * 100).toFixed(1) + "%", wzrostRysowania: +((Z.msRysowania / B.msRysowania - 1) * 100).toFixed(1) + "%" }));
+  await c.close(); await b.close(); srv.close(); process.exit(0);
+}
 // --tozsamosc (2.1.27, koordynator: nr 59 z włosami w dzień, łysy nocą): ten sam zawodnik wygląda tak samo niezależnie od pory dnia
 // i LOD — dla dnia (15:00) i nocy (20:30) spis każdej postaci na LOD 0 / 1 / 2 (narz.ustawLod): włosy (siatki kart i widoczność),
 // czapka zimowa, barwa skóry i włosów — porównanie dzień ↔ noc; KOD 1 przy różnicy.
