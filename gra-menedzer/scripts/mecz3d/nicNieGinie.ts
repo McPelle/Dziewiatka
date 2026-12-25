@@ -79,7 +79,8 @@ const LISTA: Poz[] = [
   { nazwa: "transparenty kibiców (napis w trakcie meczu)", symbole: ["pokazTransparent"], brak: B("2.2.0", "S7") },
   { nazwa: "pirotechnicy w kominiarkach (race gości), akcje specjalne: dron, balony, kukła", symbole: ["peleryna", "usunGrupe"], brak: B("2.2.0", "S7") },
   { nazwa: "tabliczka ręczna kierownika (zmiany w niższych ligach)", symbole: ["tablicaReczna"], brak: B("2.2.0", "S7") },
-  { nazwa: "akredytacje mediów i służb", symbole: ["akredytacjaOsoby"] },
+  // akredytacje SZTABU przy ławce są w nowej scenie (pozycja „kamizelka GPS / akredytacje”); mediów i służb nie ma w żadnej scenie
+  { nazwa: "akredytacje mediów i służb", symbole: ["akredytacjaMediowSluzb"], zPlanu: true, brak: B("2.2.0", "S7", "sztab przy ławce gotowy (65a2ecd07); fotoreporterzy, stewardzi, policja — bez kart") },
   { nazwa: "osoby tła 3D (stewardzi, policja, fotoreporterzy)", symbole: ["postacOsoby", "ubiorOsoby"] }, // 2.1.24 S7: hak otoczenia (służby jako sylwetki w instancjach, media — LOD 2)
   { nazwa: "sceneria przy boisku (aparat, tablica ręczna, rekwizyty)", symbole: ["aparatFoto", "tablicaReczna", "rekwizytyPrzyBoisku"] }, // 2.1.24 S7: hak otoczenia (tablica ręczna — jeszcze nie)
   { nazwa: "flagi i oprawy kibiców", symbole: ["flagiOprawy", "meshOprawy", "rysujFlage", "ulozNaTrybunie"] }, // 2.1.24 S7: otoczenieMeczu/flagiKibicow + oprawyKibicow (wspólne z Mecz3D) przez hak
