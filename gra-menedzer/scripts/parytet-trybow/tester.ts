@@ -6564,6 +6564,17 @@ async function sekcja143Mecz3DWydajnosc() {
   console.log("\n143. Sesja 4 — mecz 3D: profile urządzeń (iPhone 17 Pro Max 4K / słaby telefon) i płynny regulator jakości");
   const K = await import("../mecz3d/kontrole");
   for (const [w, o] of K.kontrolaWydajnosci()) ok(w, o);
+  // 2.1.26 — pamięć na iPhonie: kształt osoby wpisany w siatki planów 1–2 (bez tekstury morfów na osobę) daje te same wierzchołki
+  const T3 = await import("three"), { wypalKsztaltLod } = await import("../../src/ui/three/lodKsztalt"), cz = czytaj;
+  for (const wzgl of [true, false]) {
+    const N = 40, los = (k: number) => Math.sin(k * 12.9898) * 0.5, tab = (z: number) => new T3.Float32BufferAttribute(Float32Array.from({ length: N * 3 }, (_, i) => los(i + z)), 3);
+    const geo = new T3.BufferGeometry(); geo.setAttribute("position", tab(1)); geo.setAttribute("normal", tab(7)); geo.setIndex([0, 1, 2]); geo.morphAttributes.position = [tab(100), tab(300), tab(500)]; geo.morphTargetsRelative = wzgl;
+    const m = new T3.Mesh(geo), g = new T3.Group(); g.add(m); m.userData.czesc = "SkoraLod"; m.updateMorphTargets(); m.morphTargetInfluences = [0.35, 0, 0.8];
+    const v = new T3.Vector3(), przed = Array.from({ length: N }, (_, i) => m.getVertexPosition(i, v).toArray()), kolor = geo.getAttribute("normal"), n1 = wypalKsztaltLod(g), n2 = wypalKsztaltLod(g);
+    let maks = 0; for (let i = 0; i < N; i++) { m.getVertexPosition(i, v).toArray().forEach((x, c) => { maks = Math.max(maks, Math.abs(x - przed[i][c])); }); }
+    ok(n1 === 1 && n2 === 0 && maks < 1e-5 && !m.geometry.morphAttributes.position && m.geometry.getAttribute("normal") === kolor && geo.morphAttributes.position.length === 3, `kształt osoby na planach 1–2 bez zmian po wpisaniu w siatkę (morfy ${wzgl ? "względne" : "bezwzględne"}, największa różnica ${maks.toExponential(1)}), wzorzec wspólny nietknięty`);
+  }
+  ok((cz("src/ui/mecz3d/MeczGrany3D.tsx").match(/wypalKsztaltLod\(p\.g\)/g) ?? []).length === 2 && /wypalKsztaltLod\(o\.p\.g\)/.test(cz("src/ui/three/otoczenieNowejSceny/ludzie.ts")), "zawodnicy, sędziowie oraz ławki i służby: siatki planów 1–2 bez osobnej tekstury morfów");
 }
 
 // ═══════════════ Sesja 6 — taktyka (180–187): P30, P31, P32, P37, P38, P39, P42, #76 ═══════════════

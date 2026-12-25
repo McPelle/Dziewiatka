@@ -68,7 +68,8 @@ import { gwizdek as gwizdekDz, startDzwieku, stopDzwieku } from "../dzwiek/zgodn
 import { animuj, stworzPostac, wyglad3D, type Postac } from "../three/zawodnik3d";
 import { malujProjekt, projektZOpcji } from "../three/wzorStroju";
 import type { ProjektTekstura } from "../three/pilkarzModel";
-import { ladujModele, statRigow, ustawLod, ustawOszczednosc } from "../three/pilkarzModel";
+import { ladujModele, statRigow, ustawOszczednosc } from "../three/pilkarzModel";
+import { ustawLodSceny, wypalKsztaltLod } from "../three/lodKsztalt";
 import { stylGry } from "../three/realizm3d/stylGry";
 import { ulepszObraz } from "../three/jakoscObrazu";
 import { cienKontaktu, ustawCien } from "../three/detaleBoiska"; // Astra test-7: cień kontaktowy piłki (wspólny ze starą sceną)
@@ -88,7 +89,8 @@ import { R as R_PILKI, krokPilki } from "./rdzen/pilka";
 import { nawierzchnia } from "./rdzen/stale";
 import { odlegloscWolnego, ZASIEG_WOLNEGO, type Odgrywacz } from "./rdzen/odgrywacz";
 import { KLIP_GLOWKI, lotKlipuGlowki, przesuniecieGlowki } from "./rdzen/glowka"; // pojedynek główkowy: klip z wyskokiem w czasie lotu piłki
-import { PROFILE, RegulatorJakosci, wykryjProfil, type NazwaProfilu } from "./wydajnosc";
+import { bokMapyCieni, obnizkaPoAwariach, probkiMsaaEkranu, PROFILE, profilPoAwariach, RegulatorJakosci, wykryjProfil, type NazwaProfilu } from "./wydajnosc";
+import { historiaRestartow } from "../stabilnosc/czarnaSkrzynka";
 import { MiniMapa, Tabelka, Znacznik, skrotKlubu, type StanTabelki } from "./hud/Hud";
 import { Galka, PrzyciskiMeczu, type Akcja } from "./hud/Sterowanie";
 import { PowlokaPozioma } from "./PowlokaPozioma";
@@ -272,7 +274,9 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       // GPU z WEBGL_debug_renderer_info (rozpoznanie najsłabszych Androidów: Mali-G52 itd.) — tymczasowy kontekst, od razu zwalniany
       const gpu = (() => { try { const c = document.createElement("canvas").getContext("webgl"); const e = c?.getExtension("WEBGL_debug_renderer_info"); const s = e && c ? String(c.getParameter(e.UNMASKED_RENDERER_WEBGL)) : undefined; c?.getExtension("WEBGL_lose_context")?.loseContext(); return s; } catch { return undefined; } })();
       fz("d_gpuWykryte");
-      const prof = PROFILE[o.profil ?? wykryjProfil({ ua: navigator.userAgent, szer: innerWidth, wys: innerHeight, dpr: devicePixelRatio, rdzenie: navigator.hardwareConcurrency, pamiecGB: (navigator as { deviceMemory?: number }).deviceMemory, gpu })];
+      const profUrz = PROFILE[o.profil ?? wykryjProfil({ ua: navigator.userAgent, szer: innerWidth, wys: innerHeight, dpr: devicePixelRatio, rdzenie: navigator.hardwareConcurrency, pamiecGB: (navigator as { deviceMemory?: number }).deviceMemory, gpu })];
+      // po awarii strony w meczu 3D (Safari zamknęło kartę) następny mecz zaczyna od lżejszej grafiki, zamiast paść drugi raz
+      const prof = o.profil || o.szczebel !== undefined ? profUrz : profilPoAwariach(profUrz, obnizkaPoAwariach(historiaRestartow(), (window as unknown as { __WERSJA?: string }).__WERSJA, Date.now()));
       const reg = new RegulatorJakosci(prof); if (o.szczebel !== undefined) reg.st.szczebel = Math.max(0, Math.min(4, o.szczebel)); // narzędzia: szczebel na sztywno
       // Safari na iPhonie: główna ścieżka WebGL2 (decyzja: gracz gra w przeglądarce/PWA); WebGPU tam, gdzie stabilne (Chrome)
       const ios = /iPhone|iPad/.test(navigator.userAgent);
@@ -337,7 +341,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         // MODEL: proporcja słońce : niebo dobrana do kontrastu cieni w transmisjach, jasność piasku w słońcu bez zmian (ekspozycja plaży 1,1)
         sw.hemi.intensity *= 0.6; sw.slonce.intensity *= 1.2; }
       if (dys?.dyscyplina === "futsal") { sw.hemi.intensity = 0; if (sw.slonce) { sw.slonce.intensity = 0; sw.slonce.castShadow = false; } for (const sp of sw.spoty) sp.intensity = 0; } // hala: tylko światło obiektu (hala3d sesji 3: półkula + 4 oprawy + panele LED)
-      // mapa cieni: 4096 na szczeblu 4K (iPhone 17 Pro Max), 2048 wysoka, 1024 niżej
+      // mapa cieni: bokMapyCieni (4096 na szczeblu 4K, na iPhonie najwyżej 2048, 1024 niżej)
       // noc jak Gra B N4: czarne niebo, mgła prawie czarna (misa stadionu ciemna i kontrastowa, boisko w świetle jupiterów)
       if (noc) {
         scena.background = new THREE.Color(0x020306); if (scena.fog instanceof THREE.Fog) scena.fog.color.set(0x05070b);
@@ -354,7 +358,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
           sp.shadow.mapSize.set(1024, 1024); sp.shadow.radius = 4; sp.shadow.bias = -0.0006; sp.shadow.intensity = 0.55; sp.shadow.camera.near = 20; sp.shadow.camera.far = 230;
         });
       }
-      if (sw.slonce) { const ms = reg.jakosc.nazwa === "4K" ? 4096 : reg.jakosc.cienie > 1 ? 2048 : 1024; sw.slonce.castShadow = reg.jakosc.cienie > 0 && !(noc && reg.jakosc.cienie > 1); sw.slonce.shadow.mapSize.set(ms, ms); } // noc: poświata bez własnego cienia, gdy cienie dają jupitery
+      if (sw.slonce) { const ms = bokMapyCieni(reg.jakosc, ios); sw.slonce.castShadow = reg.jakosc.cienie > 0 && !(noc && reg.jakosc.cienie > 1); sw.slonce.shadow.mapSize.set(ms, ms); } // noc: poświata bez własnego cienia, gdy cienie dają jupitery
       // ubiór stadionu wg rozgrywek (sesja 7, ubiorStadionuMeczu): reklamy z umów / czysty stadion UEFA, tablica wg szczebla, oprawa, LED
       fz("d_przedUbiorem"); const ubP = dys ? null : przygotujUbiorStadionu(s, m); fz("d_ubiorStadionu");
       const stad = dys ? dys.obiekt(lekka) : zbudujStadion(s, ubP!.obiekt(kD), { tablica: ubP!.tablica, noc, wieczor, snieg: pogodaW === "snieg", deszcz: pogodaW === "deszcz", widzowie: o.widzowie ?? reg.jakosc.tlum, lekka,
@@ -522,6 +526,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         p.g.traverse((x) => { if ((x as THREE.Mesh).isMesh) (x as THREE.Mesh).castShadow = reg.jakosc.cienie > 1; });
         // ręce nie wchodzą w biodra, spodenki, uda ani tułów (strażnik stroju sesji 5): korekta PO mikserze (klatkaRig → poMikserze)
         if (p.rig) { const inr = new InercjaPozy(); p.rig.poMikserze = (r) => { inr.krok(r.kosci, od.t); if (!((p.g.userData.lodAkt ?? 0) > 0)) korygujRece(r.kosci, r.korzen); }; } // G4.25: wygładzanie inercyjne przejść na każdym LOD (kamera TV = LOD 1/2); korekta rąk tylko z bliska
+        wypalKsztaltLod(p.g); // 2.1.26: kształt osoby w siatkach planów 1–2 zamiast tekstury morfów na osobę (pamięć iPhone'a)
         scena.add(p.g); if (rez) return p; postacie.set(id, p); return undefined;
       };
       { let i = 0; for (const id of od.ciala.keys()) { dodajPostac(id); if (++i % 6 === 0) { await porcja(); if (anul) return; } } }
@@ -551,7 +556,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         p.g.traverse((x) => { if ((x as THREE.Mesh).isMesh) (x as THREE.Mesh).castShadow = reg.jakosc.cienie > 1; });
         if (p.rig) { const inr = new InercjaPozy(); p.rig.poMikserze = (r) => { inr.krok(r.kosci, od.t); if (!((p.g.userData.lodAkt ?? 0) > 0)) korygujRece(r.kosci, r.korzen); }; } // G4.25: wygładzanie inercyjne przejść na każdym LOD (kamera TV = LOD 1/2); korekta rąk tylko z bliska
         rekwizyty.set(id, dodajRekwizyty(p.g, p.rig, id));
-        scena.add(p.g); sedziowie3d.set(id, p); return p;
+        wypalKsztaltLod(p.g); scena.add(p.g); sedziowie3d.set(id, p); return p;
       };
       // oficjalna piłka rozgrywek (katalog 2026/27: wzór paneli, barwy, znak) — zimą wersja zimowa
       let matP: THREE.Material; try { matP = materialPilki(pilkaDlaMeczu(s, m as never), { zima: pogodaW === "snieg", jakosc: reg.jakosc.tekstury >= 2048 ? 2 : 1, lekka }); } catch { matP = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.45 }); }
@@ -599,13 +604,14 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       // MSAA celu kompozytora (kontury postaci i linii): antialias płótna nie działa, gdy scena idzie przez EffectComposer, więc przy
       // gęstości pikseli < 2,5 (dpr × skala po przycięciu do pikseleMax: telefony na „średniej”, iPhone SE/XR, DPR 1) cel ma próbki
       // MSAA (WebGL2 — three r170 nie ma WebGL1); przy ≥ 2,5 (iPhone 17 Pro Max ×3) gęstość wygładza sama — bez kosztu.
+      // 2.1.26: ekran ≥ 2,5 nie dostaje MSAA także po obniżeniu gęstości przez regulator (+222 MB w chwili przeciążenia, iPhone).
       // Zmiana gęstości przez regulator: nowa liczba próbek, cel odtwarzany przy następnym rysowaniu. Pomiar: zrzuty.mjs --msaa.
       // cel kompozytora to HalfFloat: wielopróbkowy bufor RGBA16F wymaga EXT_color_buffer_(half_)float — bez niego bez MSAA (czarny kadr)
       const msaaMozliwe = (() => { try { const e = u.renderer.extensions; return e.has("EXT_color_buffer_float") || e.has("EXT_color_buffer_half_float"); } catch { return false; } })();
       // bezpiecznik (koordynator): po (od)tworzeniu celu z MSAA — checkFramebufferStatus; niekompletny bufor (sterownik bez RGBA16F
       // wielopróbkowego) → na stałe 0 próbek, żeby na żadnym telefonie nie wyszedł czarny kadr
       let msaaZepsute = false, sprawdzMsaa = false;
-      const probkiMsaa = (r: number) => (!msaaMozliwe || msaaZepsute ? 0 : narz.msaa ?? (r < 2.5 ? PROBKI_MSAA : 0));
+      const probkiMsaa = (r: number) => (!msaaMozliwe || msaaZepsute ? 0 : narz.msaa ?? probkiMsaaEkranu(devicePixelRatio, r, PROBKI_MSAA));
       const celMsaaKompletny = (rt: THREE.WebGLRenderTarget): boolean => { try { const gl = u!.renderer.getContext(), pop = u!.renderer.getRenderTarget();
           u!.renderer.setRenderTarget(rt); const st = gl.checkFramebufferStatus(gl.FRAMEBUFFER); u!.renderer.setRenderTarget(pop); return st === gl.FRAMEBUFFER_COMPLETE; } catch { return false; } };
       const rysuj = () => { if (composer) { const r = u!.renderer.getPixelRatio(), n = probkiMsaa(r);
@@ -663,7 +669,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
           const akt = (p.g.userData.lodAkt as 0 | 1 | 2 | undefined) ?? 0, h = (n: 0 | 1 | 2) => (n === akt ? 1 : n < akt ? 1.15 : 1 / 1.15);
           // dzieci z eskorty (dodatkowe): najwyżej plan średni — 22 pełne postacie dzieci to ⅓ trójkątów klatki wyjścia (pomiar S3 25.12)
           const n: 0 | 1 | 2 = Math.max(min, px >= PROG_LOD[0] * sl * h(0) ? 0 : px >= PROG_LOD[1] * sl * h(1) ? 1 : 2) as 0 | 1 | 2;
-          if (n !== akt) ustawLod(p.g, n);
+          if (n !== akt) ustawLodSceny(p.g, n);
         }
       };
       const petla = () => {

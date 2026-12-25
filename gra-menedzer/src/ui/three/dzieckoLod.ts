@@ -24,8 +24,12 @@ export const GLOWA_DZIECKA = { skora: 1.555, cialo: 1.58 } as const;
 const GLOWA_L1 = new Set(["Skora", "Oczy", "Rogowka", "Rzesy", "WlosyKarty", "CzapkaZimowa", "KolnierzSzyi"]);
 
 const indeksyGlowy = new WeakMap<THREE.BufferGeometry, THREE.BufferAttribute>();
+/** 2.1.26: JEDNA geometria głowy na siatkę źródłową (wspólna dla całej eskorty). Osobna dla każdego dziecka dawała 22 tekstury morfów
+ *  po ~7,5 MB (165 MB pamięci karty; zgłoszenie gracza 25.12: Safari na iPhonie zamykało mecz 3D). */
+const geoGlowyWspolna = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
 /** Geometria skóry planu bliskiego tylko z głową i szyją (te same atrybuty i morfy, własny indeks). */
 function geoGlowy(g: THREE.BufferGeometry): THREE.BufferGeometry {
+  const gotowa = geoGlowyWspolna.get(g); if (gotowa) return gotowa;
   let ix = indeksyGlowy.get(g);
   if (!ix) {
     const I = g.getIndex()!, P = g.getAttribute("position"), wy: number[] = [];
@@ -34,7 +38,7 @@ function geoGlowy(g: THREE.BufferGeometry): THREE.BufferGeometry {
   }
   const h = new THREE.BufferGeometry(); for (const k of Object.keys(g.attributes)) h.setAttribute(k, g.attributes[k]);
   for (const k of Object.keys(g.morphAttributes)) h.morphAttributes[k] = g.morphAttributes[k];
-  h.morphTargetsRelative = g.morphTargetsRelative; h.setIndex(ix); h.boundingSphere = g.boundingSphere; h.userData = { ...g.userData, glowaDziecka: true }; return h;
+  h.morphTargetsRelative = g.morphTargetsRelative; h.setIndex(ix); h.boundingSphere = g.boundingSphere; h.userData = { ...g.userData, glowaDziecka: true }; geoGlowyWspolna.set(g, h); return h;
 }
 
 interface Czesc { pos: number[]; nor: number[]; uv: number[]; si: number[]; sw: number[]; kol: number[]; wz: number[]; idx: number[] }
