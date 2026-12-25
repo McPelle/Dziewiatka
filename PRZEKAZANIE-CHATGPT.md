@@ -8,7 +8,7 @@
 
 Stan na: 25.12.2026, około 4:45 (czas polski). Plik aktualizuje Claude, czyli sesja koordynująca.
 
-**Teraz:** wydana jest 2.1.25 (25.12, 9:11 PL; `claude/zrodla-gry` 89e6a8d56, `gh-pages` 7e919fb93). Następna 2.1.26 zbiera się na `claude/latka-2126`: wyjście drużyn z tunelu, murawa nocą, powtórki goli, opaska w barwach klubu, tunel futsalu; wydanie planowane 25.12 ok. 21:00 PL. Astra zakończyła pracę (`astra-praca` b25d9af3), wszystko scalone trójstronnie w 2.1.25. Wspólna lista: 258 otwartych punktów.
+**Teraz:** wydana jest 2.1.26 (25.12, 17:38 PL; `claude/zrodla-gry` 8e47dc40b, `gh-pages` fc94592dc). Treść: mecz 3D na iPhonie (mniej pamięci), getry, stroje, kalendarz bez cofania daty jesienią. Następna 2.1.27 zbiera się na `claude/latka-next`: S2 894cc92dd (data między sezonami G136, trener klubu w karierze zawodnika), S3 0b5127514, S4 279ea8976, S5 b9c3c7ffd (getry G135 w poprawie), S6 P31, S7 9d0be63d6. Dane futsalu, plaży i piłki 11-osobowej z całego świata zbiera Astra na gałęzi `astra-dane` (katalog `dane-astra/`); najpierw sprawdzić źródła, nie scalać wprost.
 
 ## ⛔ ZMIANA PODZIAŁU (decyzja Patryka, 24.12 ok. 15:05 PL) — ważniejsza niż wszystko poniżej
 
