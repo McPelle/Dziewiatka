@@ -9339,8 +9339,11 @@ async function sekcja2120Osoby4k() {
       "dyrektorzy a stare kariery: zapis bez pól → gracz prowadzi sztab i nabór sam (migracja + wiadomość), nowa gra — automaty jawnie; nabór dyrektora nie w karierze zawodnika (scripts/audyt-szkolenia/migracjaDyrektorow.ts)");
     ok(/morfy\["rzezba"\] = rz/.test(gen) && /baza\.rzezba = \(p\.plec === "M" \? 1 : 0\.35\)/.test(czytaj("src/ui/three/twarzModelu.ts")),
       "twarz wg N10 przez bryłę: morf „rzezba” modelu 4K (łuk brwiowy, kości policzkowe, zapadnięcie policzka, kąt żuchwy), waga z DNA");
-    ok(/float wrW = saturate\( \( nlW \+ 0\.4 \) \/ 1\.4 \)/.test(czytaj("src/ui/three/twarzModelu.ts")) && /class SkoraLM extends/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")) && /setupLightingModel = \(\) => new SkoraLM\(uO\)/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")),
-      "skóra 4K bez „wosku”: wrap lighting rozproszenia podpowierzchniowego (ciepły pas w półcieniu) — WebGL i WebGPU (SkoraLM)");
+    ok(/float wrW = saturate\( \( nlW \+ 0\.25 \) \/ 1\.25 \)/.test(czytaj("src/ui/three/twarzModelu.ts")) && /class SkoraLM extends/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")) && /setupLightingModel = \(\) => new SkoraLM\(uOczy3d, aoTw\)/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")),
+      "skóra 4K bez „wosku”: wrap lighting rozproszenia podpowierzchniowego (ciepły pas w półcieniu; sesja 5 agent F: owinięcie 0,25 i okluzja wnęk aoTwarzy) — WebGL i WebGPU (SkoraLM)");
+    { const tw = czytaj("src/ui/three/twarzModelu.ts"), pp = czytaj("src/ui/three/renderer/portyPostaci.ts");
+      ok(/float aoTwarzy\(vec3 p\)/.test(tw) && /indirectDiffuse \*= aoTw/.test(tw) && /n\.aoNode = aoTw/.test(pp) && /ALBEDO_SKORY_MAKS = 0\.\d+/.test(tw) && /skoraKol\.multiplyScalar\(fAlb\)/.test(tw),
+        "sesja 5 (agent F): skóra 4K w zbliżeniu nie biała — albedo ≤ ALBEDO_SKORY_MAKS (jedna skóra: twarz, ręce, nogi), okluzja wnęk twarzy WebGL (GLSL_AO_TWARZY) i WebGPU (aoNode)"); }
     ok(/totalEmissiveRadiance \+= vec3\(ckl\)/.test(czytaj("src/ui/three/twarzModelu.ts")) && /n\.emissiveNode = FnL/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")),
       "oczy 4K żywe: wilgotny refleks oka w układzie kamery, wygaszony pod powieką — WebGL i WebGPU");
     ok(/float wUst = exp\(-pow\(ax \/ 0\.029, 2\.0\) - pow\(\(p\.y \+ 0\.072\) \/ 0\.012, 2\.0\)\)/.test(czytaj("src/ui/three/twarzModelu.ts")) && /const wUst = ex\( ax, 0\.029 \)/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")),
