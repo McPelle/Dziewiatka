@@ -20,6 +20,9 @@ import { malujProjekt, malujRekawy, projektZOpcji, wlaczRekawy } from "../three/
 import type { ProjektTekstura } from "../three/pilkarzModel";
 import { bajtyTekstury, parametryAktywne } from "../jakosc4k/profil";
 import { anizotropia4k, zarejestrujTeksture, zrodlo4k } from "../jakosc4k/tekstury3d";
+import { uriHerbu } from "../Herb";
+import { dzisiaj } from "../../engine/dzien";
+import { pogodaZapasowaMeczu, zimnoNaMeczu } from "../three/strojSedziego3d";
 
 type Mecz = KontekstPostaci["m"];
 interface PamiecMeczu { warunki?: WarunkiUbioru; producent: [string | undefined, string | undefined]; ubiory: Map<string, Ubior>;
@@ -45,13 +48,13 @@ function pamiecMeczu(k: KontekstPostaci): PamiecMeczu {
 function warunkiMeczu(k: KontekstPostaci, p: PamiecMeczu): WarunkiUbioru {
   if (p.warunki) return p.warunki;
   const [d, g] = klubyMeczu(k.m), kd = k.s.kluby[d];
-  const opad = k.pogoda === "deszcz" ? "deszcz" : k.pogoda === "snieg" ? "snieg" : null;
   let pog: ReturnType<typeof pogodaUbioruMeczu> | undefined;
   try { if (kd && k.data) pog = pogodaUbioruMeczu(k.s, kd, k.data, k.godz, k.pogoda as never); } catch { pog = undefined; }
   let roz: Parameters<typeof organizatorUbioru>[0];
   try { roz = rozgrywkiMeczu(k.s, k.m as never, d); } catch { roz = undefined; } // te same rozgrywki co naszywki meczu (strojMeczu → naszywkaMeczu)
-  const mies = (k.data ?? new Date()).getMonth() + 1, zimno = k.pogoda === "snieg" || [11, 12, 1, 2, 3].includes(mies), chlodno = [10, 4].includes(mies) || k.pogoda === "deszcz";
-  p.warunki = warunkiUbioru(pog, organizatorUbioru(roz), `${d}-${g}`, { temp: zimno ? 2 : chlodno ? 8 : 16, opad });
+  // zapas bez planu pogody (gra nie podaje scenie daty): miesiąc z DATY GRY (dawniej z zegara komputera), ta sama reguła co sędziowie
+  let dataGry: Date; try { dataGry = k.data ?? dzisiaj(k.s).data; } catch { dataGry = new Date(); }
+  p.warunki = warunkiUbioru(pog, organizatorUbioru(roz), `${d}-${g}`, pogodaZapasowaMeczu(dataGry.getMonth() + 1, k.pogoda));
   return p.warunki;
 }
 
@@ -65,6 +68,14 @@ export function ubiorPostaciMeczu(k: KontekstPostaci): Ubior | undefined {
     k.bramkarz ? "bramkarz" : "pole");
   p.ubiory.set(k.id, ub);
   return ub;
+}
+
+/** 2.1.24 [stroje] (zrzuty S3: zaślepka zamiast herbu na bluzie): herb klubu drużyny z danych gry — uriHerbu, ten sam obraz co herb
+ *  w UI i na belce przedmeczu (herb własny klubu gracza przed plikiem z HERBY). Jedno źródło dla koszulki (projekt kompletu: lewa
+ *  pierś i nogawka — dotąd projekt nowej sceny malował się bez herbu) i dla bluzy przedmeczowej (znak na lewej piersi). */
+function herbDruzyny(k: KontekstPostaci): string | undefined {
+  const kl = k.s.kluby[k.sd === 0 ? k.m.dom.klubId : k.m.gosc.klubId];
+  try { return (kl && uriHerbu(kl)) || undefined; } catch { return undefined; }
 }
 
 /** 2.1.24: projekt kompletu 11 × 11 jak w starej scenie (three/Mecz3D.projektDruzyny): strojMeczu (naszywki rozgrywek, reklamy wg
@@ -93,7 +104,7 @@ function projektKompletu(k: KontekstPostaci): { pt: ProjektTekstura; rekawy: THR
       if (u4k) { zarejestrujTeksture(tex, { nazwa: "stroj-meczu", scena: "mecz", bajty: bajtyTekstury(2 * Rp, 2 * Rp) }); zarejestrujTeksture(texR, { nazwa: "rekawy-meczu", scena: "mecz", bajty: bajtyTekstury(2 * Rr, Rr) }); }
       const pt: ProjektTekstura = { tex, gotowe: { value: 0 } };
       const pr = projektZOpcji({ baza: k.kit.baza, dodatek: k.kit.dodatek, wzor: (k.kit.wzor ?? "jednolity") as never, spodenki: k.kit.dodatek, getry: k.kit.baza,
-        bramkarz: k.bramkarz, sponsorzy: sm.reklamy.naKoszulce, naszywki: sm.projekt, edycja: k.bramkarz ? undefined : sm.edycjaProjektu });
+        bramkarz: k.bramkarz, sponsorzy: sm.reklamy.naKoszulce, naszywki: sm.projekt, edycja: k.bramkarz ? undefined : sm.edycjaProjektu, herb: herbDruzyny(k) ?? null });
       void Promise.all([malujProjekt(pr, Rp, c, { rekawy: "osobno" }), malujRekawy(pr, Rr, cR, { opaska3d: true, opaskiDrugie3d: true })])
         .then(() => { tex.needsUpdate = true; texR.needsUpdate = true; pt.gotowe.value = 1; }).catch(() => undefined);
       wynik = { pt, rekawy: texR };
@@ -130,12 +141,12 @@ const stanyMeczow = new WeakMap<object, KontekstPostaci["s"]>();
  *  (przed losowaniem i zdjęciem drużyn) — najpóźniej przy „start”. Tylko w chłodzie (≤ 10 °C) albo w opadzie; w cieple wychodzą w samych strojach.
  *  Mecz wczytany w trakcie dostaje od razu „start” (bez „wyjscie”) — nic się nie zakłada. Koszt: raz na fazę, kilkanaście postaci. */
 function bluzaWyjscia(p: Postac, k: KontekstPostaci, pm: PamiecMeczu): void {
-  nalozWierzch(p.rig, { rodzaj: "bluza", kolor: k.kit.baza, dodatek: k.kit.dodatek, herb: true, dlugi: false, rekaw: "dlugi", marka: pm.producent[k.sd] }, k.lekka);
+  nalozWierzch(p.rig, { rodzaj: "bluza", kolor: k.kit.baza, dodatek: k.kit.dodatek, herb: true, dlugi: false, rekaw: "dlugi", marka: pm.producent[k.sd] }, k.lekka, herbDruzyny(k));
 }
 export function fazaUbioru(f: FazaMeczu, m: Mecz): void {
   const pm = pamiec.get(m); if (!pm) return;
   if (f === "wyjscie") {
-    const w = pm.warunki; if (!w || !(w.temp <= 10 || !!w.opad)) return;
+    const w = pm.warunki; if (!w || !zimnoNaMeczu(w)) return; // ta sama reguła co ubiór zimowy sędziów (strojSedziego3d)
     pm.wBluzach = true; for (const [p, k] of pm.wyjscie) bluzaWyjscia(p, k, pm);
   } else if (f === "hymn" && pm.wBluzach) {
     setTimeout(() => zdejmijBluzy(pm), PO_HYMNIE_MS); // jak w transmisjach: bluzy schodzą po hymnie, przed losowaniem i zdjęciem drużyn
@@ -145,6 +156,12 @@ const PO_HYMNIE_MS = 6000;
 function zdejmijBluzy(pm: PamiecMeczu): void {
   if (!pm.wBluzach) return;
   pm.wBluzach = false; for (const p of pm.wyjscie.keys()) zdejmijWierzch(p.rig);
+}
+
+/** 2.1.24 [postac]: warunki dla osób przedmeczu (eskorta: ubiorOsoby("eskorta", id, { barwy, ...warunkiOsobMeczu(m) })) — te same
+ *  temperatura i opad meczu co bluzy zawodników (warunki liczone przy budowie postaci). Brak — mecz bez postaci 11 × 11 jeszcze. */
+export function warunkiOsobMeczu(m: Mecz): { temp: number; opad: "deszcz" | "snieg" | null } | undefined {
+  const w = pamiec.get(m)?.warunki; return w ? { temp: w.temp, opad: w.opad === "deszcz" || w.opad === "snieg" ? w.opad : null } : undefined;
 }
 
 let zarejestrowane = false;
