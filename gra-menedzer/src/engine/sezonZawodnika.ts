@@ -13,6 +13,15 @@ export function juniorzyWSezonie(z: Zawodnik, sezon: number): BilansSezonu["jun"
   return { mecze: m, gole: g, asysty: a, kat };
 }
 
+/** 2.1.25 (G23): zakończone sezony juniorskie (historia) — z.junKariera i licznik z.jun z poprzedniego sezonu, którego silnik
+ *  ligi juniorów jeszcze nie przeniósł do archiwum (przenosi go dopiero przy pierwszym meczu juniorów nowego sezonu — przez
+ *  przerwę letnią poprzedni sezon był w kalendarzu, a w profilu nie). Ten sam zestaw co kalendarz (karieraZawodnika/statystyki). */
+export function sezonyJuniorskie(z: Zawodnik, sezonGry: number): { sezon: number; kat: string; m: number; g: number; a: number; sr: number }[] {
+  const out = (z.junKariera ?? []).filter((x) => x.m > 0).map((x) => ({ sezon: x.sezon, kat: x.kat, m: x.m, g: x.g, a: x.a, sr: x.sr }));
+  const j = z.jun; if (j && j.sezon !== sezonGry && j.m > 0) out.push({ sezon: j.sezon, kat: j.kat, m: j.m, g: j.g, a: j.a, sr: Math.round((j.oc / j.m) * 10) / 10 });
+  return out.sort((x, y) => x.sezon - y.sezon);
+}
+
 export function bilansSezonu(s: StanGry, z: Zawodnik): BilansSezonu {
   const jun = juniorzyWSezonie(z, s.sezon);
   return { mecze: (z.mecze ?? 0) + jun.mecze, gole: (z.gole ?? 0) + jun.gole, asysty: (z.asysty ?? 0) + jun.asysty, jun };

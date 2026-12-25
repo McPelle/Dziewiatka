@@ -11,7 +11,7 @@ const W = require('./wspolne'); const ms = require('./men_start'); const { PROFI
   const PR = PROFILE[process.env.DZ_PROFIL || 'pro'] || PROFILE.pro; const N = Number(process.env.DZ_KROKI || 200);
   const b = await chromium.launch({ args: ['--disable-dev-shm-usage', '--enable-precise-memory-info'] });
   const ctx = await b.newContext({ viewport: { width: PR.w, height: PR.h }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'pl-PL', serviceWorkers: 'block' });
-  await ctx.addInitScript(() => { try { localStorage.setItem('dz_3d', '0'); } catch {} });
+  if (!process.env.DZ_3D) await ctx.addInitScript(() => { try { localStorage.setItem('dz_3d', '0'); } catch {} }); // DZ_3D=1: grafika 3D jak u gracza (portrety, modele)
   const p = await ctx.newPage(); const bledy = []; p.on('pageerror', (e) => bledy.push(e.message.slice(0, 200)));
   const T = { p, zrzut: async () => {}, klik: async (re, o = {}) => { const l = p.getByText(re).nth(o.nth ?? 0); await l.waitFor({ state: 'visible', timeout: 15000 }); await l.click(); await p.waitForTimeout(500); } };
   const goto = p.goto.bind(p); p.goto = (u, o) => goto(URL, o);
@@ -46,6 +46,33 @@ const W = require('./wspolne'); const ms = require('./men_start'); const { PROFI
   }
   console.log(`pętla ${N} kroków (${process.env.DZ_PROFIL || 'pro'}): resety do menu ${resety}, przeładowania ${przelad}`);
   console.log('miary (co 20 kroków):', JSON.stringify(miary.map((m) => [m.heap, m.plotna, m.webgl])));
+  // 2b) 2.1.24 (G24): DZ_OBROTY=N — obrót = Tabela → klub → zawodnik → przybliżenie → zamknięcie; pomiar po 1, 20, 40, 60… obrotach
+  //     (pamięć JS, płótna, żywe konteksty WebGL, renderer obrazów 3D: konteksty utworzone/zwolnione, prace, pamięć obrazów)
+  if (process.env.DZ_OBROTY) { const NO = Number(process.env.DZ_OBROTY); const pomiar = async (i) => { await cdp.send('HeapProfiler.collectGarbage').catch(() => {}); await p.waitForTimeout(500); const m = await miara(); const o = await p.evaluate(() => { try { const s = window.__dzObraz3d?.stan?.() ?? {}; const r = s.renderer ?? {}; const pm = s.pamiec ?? {}; return { kont: `${r.utworzone ?? r.utworzono ?? '?'}/${r.zwolnione ?? r.zwolniono ?? '?'}`, prace: r.prace ?? null, pamiecMB: Math.round(Object.values(pm).reduce((a, x) => a + (x?.kB ?? 0), 0) / 1024), wpisy: Object.values(pm).reduce((a, x) => a + (x?.wpisy ?? 0), 0) }; } catch (e) { return { blad: String(e).slice(0, 60) }; } });
+      console.log(`OBRÓT ${i}: JS ${m.heap} MB · <canvas> ${m.plotna} · WebGL żywe ${m.webgl} · węzły ${m.wezly ?? '?'} · obrazy 3D: konteksty ${o.kont}, prace ${o.prace}, pamięć ${o.pamiecMB} MB (${o.wpisy} wpisów)`); };
+    let resetyO = 0, przeladO = 0;
+    for (let i = 1; i <= NO; i++) {
+      try {
+        await p.getByText('Tabela', { exact: true }).last().click({ timeout: 4000 }); await p.waitForTimeout(500);
+        const w = p.getByLabel(/^\d+\. .+ pkt$/); const n = await w.count(); if (n) { await w.nth(i % n).click({ timeout: 4000 }); await p.waitForTimeout(1200); }
+        const z = p.getByLabel(/^Zawodnik /); const nz = await z.count(); if (nz) { await z.nth(i % nz).scrollIntoViewIfNeeded().catch(() => {}); await z.nth(i % nz).click({ timeout: 4000 }).catch(() => {}); await p.waitForTimeout(1500); }
+        await cdp.send('Input.synthesizePinchGesture', { x: PR.w / 2, y: PR.h / 3, scaleFactor: 1.8, relativeSpeed: 800, gestureSourceType: 'touch' }).catch(() => {}); await p.waitForTimeout(600);
+        for (let k = 0; k < 3; k++) { await p.keyboard.press('Escape').catch(() => {}); await p.waitForTimeout(300); }
+      } catch { /* element zniknął */ }
+      if (await przeladowano()) { przeladO++; await p.waitForTimeout(3000); await p.evaluate(() => { window.__dzZnacznik = 1; }).catch(() => {}); }
+      if (await wMenu()) { resetyO++; await p.getByText(/^Kontynuuj/).first().click().catch(() => {}); await p.waitForTimeout(2500); await W.nakladki(T); }
+      if (i === 1 || i % 20 === 0) await pomiar(i);
+      // DZ_MIGAWKI=katalog: migawka sterty (po odśmiecaniu) po 1., 20. i 40. obrocie → <katalog>/sterta-<i>.heapsnapshot (analiza: sterta.mjs)
+      if (process.env.DZ_MIGAWKI && [1, 20, 40].includes(i)) { await cdp.send('HeapProfiler.collectGarbage').catch(() => {}); const f = fs.openSync(path.join(process.env.DZ_MIGAWKI, `sterta-${i}.heapsnapshot`), 'w');
+        const h = (e) => fs.writeSync(f, e.chunk); cdp.on('HeapProfiler.addHeapSnapshotChunk', h); await cdp.send('HeapProfiler.takeHeapSnapshot', { reportProgress: false, captureNumericValue: false }); cdp.off('HeapProfiler.addHeapSnapshotChunk', h); fs.closeSync(f); }
+      // DZ_PROBKI_STERTY: próbkowanie alokacji od 20. do 40. obrotu — po odśmiecaniu zostają obiekty żywe (miejsca alokacji bez limitu)
+      if (process.env.DZ_PROBKI_STERTY && i === 20) await cdp.send('HeapProfiler.startSampling', { samplingInterval: 65536 }).catch(() => {});
+      if (process.env.DZ_PROBKI_STERTY && i === 40) { await cdp.send('HeapProfiler.collectGarbage').catch(() => {}); const { profile } = await cdp.send('HeapProfiler.getSamplingProfile'); await cdp.send('HeapProfiler.stopSampling').catch(() => {});
+        const agg = new Map(); const idz = (n, sciezka) => { const f = n.callFrame; const nm = `${f.functionName || 'anon'}@${(f.url || '').split('/').pop().replace(/-[0-9a-f]{16}\.js$/, '').slice(0, 20)}:${f.lineNumber}`; const sc = [...sciezka, nm]; if (n.selfSize) { const k = sc.slice(-4).join(' < '); agg.set(k, (agg.get(k) || 0) + n.selfSize); } for (const c of n.children || []) idz(c, sc); };
+        idz(profile.head, []); console.log('STERTA 20→40 (żywe po GC, MB): ' + [...agg].sort((a, c) => c[1] - a[1]).slice(0, 15).map(([k, v]) => `${(v / 1048576).toFixed(1)} ${k}`).join('\n')); }
+    }
+    console.log(`OBROTY ${NO}: resety do menu ${resetyO}, przeładowania ${przeladO}`);
+  }
   // 3) przeładowanie przy otwartym klubie → to samo okno
   for (let i = 0; i < 4; i++) { await p.keyboard.press('Escape').catch(() => {}); await p.waitForTimeout(300); const anuluj = p.getByText(/^(Anuluj|Nie|Zostań)$/).last(); if (await anuluj.isVisible().catch(() => false)) await anuluj.click().catch(() => {}); }
   await p.getByText('Tabela', { exact: true }).last().click().catch(() => {}); await p.waitForTimeout(600);

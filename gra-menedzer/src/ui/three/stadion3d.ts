@@ -10,11 +10,12 @@ import { KIBICE_ATLAS, KIBICE_KOL, KIBICE_MASKA, KIBICE_N, KIBICE_WIER } from ".
 import { KRZESLA_TEX } from "./zasoby/krzesla";
 import { TRAWA_TEX } from "./zasoby/trawa";
 import { BETON_PH_TEX, BLACHA_PH_TEX } from "./zasoby/konstrukcjePHDane"; // sesja 7: baza z Blendera + detal Poly Haven (CC0)
+import { BLACHA_TRAPEZ_TEX, BLACHA_TRAPEZ_FAL } from "./zasoby/blachaTrapezDane"; // sesja 7: profil blachy trapezowej spodu dachów (ambientCG, CC0)
 import type { Klub, StanGry } from "../../engine/types";
 import type { Budowa } from "../../engine/budowy";
 import { barwyKlubu } from "../../data/barwy";
 import { ksztaltOgolny, ksztaltRealny, ksztaltZDachami } from "./ksztaltTrybun";
-import { DL, SZ, DL as DL_SC, SZ as SZ_SC, Geo, frontBoku, kolor, zbudujTrybuny, type MiejscaKibicow, type Strona, type Trybuny3D } from "./trybuny3d";
+import { DL, SZ, DL as DL_SC, SZ as SZ_SC, DACH_FALE, Geo, frontBoku, kolor, zbudujTrybuny, type MiejscaKibicow, type Strona, type Trybuny3D } from "./trybuny3d";
 import { typOtoczenia, zbudujOtoczenieKlubu } from "./otoczenie3d";
 import { dodajDetale, dnaStadionu, lokalneFirmy, paletaBand, type OprawaTablicy } from "./detaleStadionu";
 import { czesciDetalu } from "./zasobyBlender";
@@ -565,16 +566,22 @@ export function zbudujStadion(s: StanGry | null, klub: Klub, o: OpcjeStadionu): 
   { const tk = new THREE.TextureLoader().load(KRZESLA_TEX); tk.wrapS = tk.wrapT = THREE.RepeatWrapping; tk.anisotropy = 4;
     const tb = new THREE.TextureLoader().load(BETON_PH_TEX); tb.wrapS = tb.wrapT = THREE.RepeatWrapping; tb.anisotropy = 4;
     const tm = new THREE.TextureLoader().load(BLACHA_PH_TEX); tm.wrapS = tm.wrapT = THREE.RepeatWrapping; tm.anisotropy = 4;
-    matTryb.userData.tekstury = [tk, tb, tm]; // tekstury z shadera (onBeforeCompile) — zwolnijScene zwalnia je razem z materiałem
+    const tt = new THREE.TextureLoader().load(BLACHA_TRAPEZ_TEX); tt.wrapS = tt.wrapT = THREE.RepeatWrapping; tt.anisotropy = 4; // 256 × 4 px (1 KB pamięci GPU z mipmapami)
+    matTryb.userData.tekstury = [tk, tb, tm, tt]; // tekstury z shadera (onBeforeCompile) — zwolnijScene zwalnia je razem z materiałem
     matTryb.onBeforeCompile = (sh) => {
-      sh.uniforms.uNocWys = U_NOC_WYS; sh.uniforms.uKrz = { value: tk }; sh.uniforms.uOdbicie = { value: o.noc ? 0.03 : o.wieczor ? 0.14 : 0.32 }; sh.uniforms.uBet = { value: tb }; sh.uniforms.uBla = { value: tm };
+      sh.uniforms.uNocWys = U_NOC_WYS; sh.uniforms.uKrz = { value: tk }; sh.uniforms.uOdbicie = { value: o.noc ? 0.03 : o.wieczor ? 0.14 : 0.32 }; sh.uniforms.uBet = { value: tb }; sh.uniforms.uBla = { value: tm }; sh.uniforms.uTrap = { value: tt };
       // sesja 7: atrybut „rodzaj” z Geo (trybuny3d): 2 — stopień trybuny (beton z góry), 1 — dach (blacha); brak atrybutu → 0
       sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vPosW; varying vec3 vNorW; attribute float rodzaj; varying float vRodzaj;")
         .replace("#include <worldpos_vertex>", "#include <worldpos_vertex>\nvPosW = (modelMatrix * vec4(transformed, 1.0)).xyz; vNorW = normalize(mat3(modelMatrix) * objectNormal); vRodzaj = rodzaj;");
-      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vPosW; varying vec3 vNorW; varying float vRodzaj; uniform float uOdbicie; uniform float uNocWys; uniform sampler2D uKrz; uniform sampler2D uBet; uniform sampler2D uBla;")
+      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vPosW; varying vec3 vNorW; varying float vRodzaj; uniform float uOdbicie; uniform float uNocWys; uniform sampler2D uKrz; uniform sampler2D uBet; uniform sampler2D uBla; uniform sampler2D uTrap;")
         .replace("#include <color_fragment>", `#include <color_fragment>
 float ny = abs(vNorW.y); float odbicieDach = 0.0;
-if (vRodzaj > 2.5) { // okładzina z paneli (ściany tylne, balustrady poziomów, domknięcie pod dachem): fugi 1,5 × 1,25 m, odcienie paneli
+if (vRodzaj > 500.0) { // dach z drogą wzdłuż trybuny (trybuny3d: DACH_FALE + droga): blacha z góry, od spodu fale trapezu (ambientCG), światło odbite
+  if (ny > 0.9) diffuseColor.rgb *= 0.75 + texture2D(uBla, vPosW.xz / 3.0).r * 0.35;
+  if (vNorW.y * (gl_FrontFacing ? 1.0 : -1.0) < -0.5) { odbicieDach = uOdbicie;${o.lekka ? "" : `
+    float tcT = (vRodzaj - ${DACH_FALE}.0) / ${(BLACHA_TRAPEZ_FAL * 0.3).toFixed(2)}, falNaPx = fwidth(tcT) * ${BLACHA_TRAPEZ_FAL}.0; // fala 0,3 m (T-135/T-160 na dachach stadionów)
+    diffuseColor.rgb *= 1.0 + (texture2D(uTrap, vec2(tcT, 0.5)).r - 0.5) * (1.0 - smoothstep(0.2, 0.45, falNaPx));`} } // z daleka (fala < ~3 px) średnia — bez mory; tryb lekki (słabe telefony): bez fal
+} else if (vRodzaj > 2.5) { // okładzina z paneli (ściany tylne, balustrady poziomów, domknięcie pod dachem): fugi 1,5 × 1,25 m, odcienie paneli
   float u3 = abs(vNorW.z) > abs(vNorW.x) ? vPosW.x : vPosW.z;
   vec2 pk = vec2(u3 / 1.5, vPosW.y / 1.25), id = floor(pk), fr = fract(pk);
   float odc = fract(sin(dot(id, vec2(12.9898, 78.233))) * 43758.5453);
@@ -596,9 +603,9 @@ if (vRodzaj > 2.5) { // okładzina z paneli (ściany tylne, balustrady poziomów
   diffuseColor.rgb *= 0.75 + texture2D(uBla, vPosW.xz / 3.0).r * 0.35;
 }
 // sesja 7: nocą jupitery świecą na boisko — trybuny ciemnieją z wysokością (wzorzec N4: jasne dolne rzędy, ciemna góra misy)
-if (vRodzaj < 0.5 || vRodzaj > 1.5) diffuseColor.rgb *= mix(1.0, 0.42, smoothstep(3.0, 30.0, vPosW.y) * uNocWys);`).replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * odbicieDach;");
+if (vRodzaj < 0.5 || (vRodzaj > 1.5 && vRodzaj < 500.0)) diffuseColor.rgb *= mix(1.0, 0.42, smoothstep(3.0, 30.0, vPosW.y) * uNocWys);`).replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * odbicieDach;");
     };
-    matTryb.customProgramCacheKey = () => "trybuna-krzesla"; matTryb.userData.shaderDlaLamberta = true; }
+    matTryb.customProgramCacheKey = () => (o.lekka ? "trybuna-krzesla-l" : "trybuna-krzesla"); matTryb.userData.shaderDlaLamberta = true; }
   const zrodla: MiejscaKibicow[] = [];
   let tryb: Trybuny3D | undefined;
   if (poj < 150) {

@@ -53,15 +53,15 @@ type Poz = { nazwa: string; symbole: string[]; /** użycia w tym katalogu (modu�
 const B = (wersja: string, kto: string, uwaga?: string) => ({ wersja, kto, uwaga });
 const LISTA: Poz[] = [
   // ubiór i stroje
-  { nazwa: "ubiór zawodnika z generatora (pogoda, warunki, organizator) — opcje i warstwy modelu", symbole: ["opcjeModeluUbioru", "warstwyPoUtworzeniu"], brak: B("2.1.24", "S5", "hak opcji i hak po utworzeniu gotowe (421c5b565), moduł S5 mecz3d/ubiorPostaci.ts w toku") },
-  { nazwa: "ubiór: decyzja generatora (ubiorZawodnika)", symbole: ["ubiorZawodnika"], brak: B("2.1.24", "S5") },
+  { nazwa: "ubiór zawodnika z generatora (pogoda, warunki, organizator) — opcje i warstwy modelu", symbole: ["opcjeModeluUbioru", "warstwyPoUtworzeniu"] },
+  { nazwa: "ubiór: decyzja generatora (ubiorZawodnika)", symbole: ["ubiorZawodnika"] },
   { nazwa: "komplet meczowy: projekt stroju (wzór, sponsorzy, naszywki)", symbole: ["strojMeczu", "malujProjekt"] },
-  { nazwa: "rękawy z naszywką i opaską (tekstura rękawa)", symbole: ["wlaczRekawy"], brak: B("2.2.0", "S4") },
+  { nazwa: "rękawy z naszywką i opaską (tekstura rękawa)", symbole: ["wlaczRekawy"] },
   { nazwa: "numery wg protokołu, napis i krój nad numerem", symbole: ["numeryMeczowe", "napisNaKoszulce", "krojNaKoszulce"], brak: B("2.1.24", "S5", "nazwisko przez hak opcji postaci") },
   { nazwa: "zasłony sponsorów UEFA na koszulce", symbole: ["zaslonNaKoszulce"], brak: B("2.2.0", "S4") },
   { nazwa: "opaska kapitana 3D w barwach rozgrywek", symbole: ["opaskaKapitana3D"] },
   { nazwa: "opaska: przejęcie (zmiana / czerwona / uraz)", symbole: ["aktualizujOpaski"] },
-  { nazwa: "stan stroju (brud, mokry) i koszulka zapasowa / zmiana stroju", symbole: ["ustawStanStroju", "koszulkaZapasowa3d", "zmienStroj"], brak: B("2.2.0", "S5") },
+  { nazwa: "stan stroju (brud, mokry) i koszulka zapasowa / zmiana stroju", symbole: ["ustawStanStroju", "koszulkaZapasowa3d", "zmienStroj"] },
   { nazwa: "opatrunek na głowie (wstrząśnienie)", symbole: ["opatrunek3d"], brak: B("2.2.0", "S4", "z kontuzją w 3D") },
   { nazwa: "znaczniki i wierzch rezerwowych", symbole: ["znacznikiMeczu", "wierzchRezerwowego"] }, // 2.1.24 S7: wierzch na ławce przez hak otoczenia (otoczenieNowejSceny); znaczniki rozgrzewki — brak rozgrzewki w nowej scenie
   { nazwa: "kamizelka GPS / akredytacje", symbole: ["kamizelkaGps", "akredytacjaOsoby"], brak: B("2.1.24", "S7", "otoczenie przez hak") },
@@ -96,9 +96,9 @@ const LISTA: Poz[] = [
   { nazwa: "powtórka gola z zestawu ujęć TV (3–4 kamery)", symbole: ["zestawUjec"], brak: B("26.12", "S4", "agent B: powtórka z kilku kamer w nowej scenie") },
   { nazwa: "linia spalonego (blok obrony, linie)", symbole: ["linieSpalonego"], brak: B("26.12", "S4") },
   { nazwa: "cieszynka wybrana przez zawodnika i plan cieszynki", symbole: ["cieszynkaMeczu", "planCieszynki"], brak: B("2.2.0", "S4") },
-  { nazwa: "emocje twarzy, wzrok za piłką, zbliżenia twarzy", symbole: ["emocja", "ustawCelWzroku", "kadrTwarzy"], brak: B("2.2.0", "S5", "zbliżenia przy kartkach") },
+  { nazwa: "emocje twarzy, wzrok za piłką, zbliżenia twarzy", symbole: ["emocja", "ustawCelWzroku", "kadrTwarzy"] },
   { nazwa: "siatka reaguje na gola (stara: siatkaReakcja; nowa: tkanina siatkaTkanina — ten sam gotowy moduł co Mecz3DFP)", symbole: ["krokSiatek", "trafienieSiatki", "krokTkaninSceny"] },
-  { nazwa: "oświetlenie i obiektyw TV, słońce wg godziny i miasta", symbole: ["oswietlenieTV", "obiektywTV", "polozenieSlonca"], brak: B("26.12", "S7", "nowa scena ma poraMeczu + swiatla; obiektyw TV przy szerokim planie") },
+  { nazwa: "oświetlenie i obiektyw TV, słońce wg godziny i miasta", symbole: ["oswietlenieTV", "obiektywTV", "polozenieSlonca"] },
   { nazwa: "kadr transmisji (operator kamery głównej)", symbole: ["kadrTransmisji"], brak: B("26.12", "S4", "nowy reżyser rdzen/rezyser.ts — porównać z N1/N4/N5 (agent C)") },
   { nazwa: "para z ust", symbole: ["paraZUst"] },
   { nazwa: "klin kamery TV (otoczenie nie wchodzi w kadr)", symbole: ["klinKameryTV"] },
