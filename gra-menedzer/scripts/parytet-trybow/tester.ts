@@ -2979,12 +2979,16 @@ async function sekcja2115OpaskaKapitana() {
   const rozg = [{ rodzaj: "uefa", fazaUefa: "liga", poziom: 0 }, { rodzaj: "uefa", fazaUefa: "eliminacje", poziom: 0 }, { rodzaj: "liga", poziom: 1 }, { rodzaj: "liga", poziom: 5 }, { rodzaj: "pucharPolski", poziom: 3 }];
   const typ = (k: { euro?: boolean; kategoria?: string; nazwa: string; poziom: number }) => k.euro ? "kluby UEFA" : k.kategoria ? `juniorzy ${k.kategoria}` : /\s(II|III|IV)(\s|$)/.test(k.nazwa) ? "rezerwy" : k.poziom <= 4 ? "seniorzy (szczebel centralny)" : "seniorzy (ZPN)";
   const grupy = new Map<string, { n: number; zle: string[] }>();
+  // 2.1.18 / G41 (2.1.27): opaska odcina się od rękawu kontrastem ≥ 3:1 ALBO cienką kontrastową krawędzią (krawedz, kontrastKrawedzi ≥ 3)
+  // — opaska w barwach klubu zostaje klubowa (wzór gracza: tło w barwach drużyny), zamiast uciekać w biel/czerń/żółć
+  const odcina = (op: { kolor: string; kontrast: number; krawedz?: boolean; kontrastKrawedzi?: number }, rek: string) =>
+    (op.kontrast >= 3 && op.kolor.toLowerCase() !== rek.toLowerCase()) || (!!op.krawedz && (op.kontrastKrawedzi ?? 0) >= 3);
   for (const k of RJ.klubyKanonicznie()) {
     const kt = kity({ nazwa: k.nazwa } as never, k.kategoria as never), g = grupy.get(typ(k)) ?? { n: 0, zle: [] }; grupy.set(typ(k), g);
     for (const kit of [...kt.pole, ...kt.bramkarz]) for (const r of rozg) {
       const rek = GU.kolorRekawa({ koszulka: kit.baza, dodatek: kit.dodatek, wzor: kit.wzor, spodenki: kit.baza, getry: kit.baza, rekaw: (kit as { wyglad?: { rekawy?: { kolor?: string } } }).wyglad?.rekawy?.kolor });
       const op = RK.opaskaNaRekaw(ED.opaskaKapitana(r as never, { barwy: [kit.baza, kit.dodatek] }), rek); g.n++;
-      if (op.kontrast < 3 || op.kolor.toLowerCase() === rek.toLowerCase()) g.zle.push(`${k.nazwa} ${kit.baza}/${kit.dodatek} → ${op.kolor} (${op.kontrast.toFixed(2)})`);
+      if (!odcina(op, rek)) g.zle.push(`${k.nazwa} ${kit.baza}/${kit.dodatek} → ${op.kolor} (${op.kontrast.toFixed(2)})`);
     }
   }
   // reprezentacje (wszystkie kraje z danych, każda kategoria wiekowa z kompletami) — opaska reprezentacji i kampanii UEFA
@@ -2993,13 +2997,13 @@ async function sekcja2115OpaskaKapitana() {
     for (const kat of Object.keys(r.kategorie)) for (const kit of RZ.kompletyZ(r, kat as never)) for (const rr of [{ rodzaj: "reprezentacja", poziom: 0 }, ...rozg.slice(0, 2)]) {
       const kk = kit as unknown as { baza: string; dodatek: string; wzor?: string }; const rek = GU.kolorRekawa({ koszulka: kk.baza, dodatek: kk.dodatek, wzor: kk.wzor ?? "jednolity", spodenki: kk.baza, getry: kk.baza });
       const op = RK.opaskaNaRekaw(ED.opaskaKapitana(rr as never, { barwy: [kk.baza, kk.dodatek] }), rek); gR.n++;
-      if (op.kontrast < 3 || op.kolor.toLowerCase() === rek.toLowerCase()) gR.zle.push(`${kraj} ${kat} ${kk.baza}/${kk.dodatek} → ${op.kolor}`);
+      if (!odcina(op, rek)) gR.zle.push(`${kraj} ${kat} ${kk.baza}/${kk.dodatek} → ${op.kolor}`);
     } }
-  for (const [g, x] of [...grupy].sort()) ok(x.n > 0 && !x.zle.length, `opaska kapitana ≠ rękaw (kontrast ≥ 3:1) — ${g}: ${x.n} kombinacji (stroje pola i bramkarza × rodzaj opaski)${x.zle.length ? ` — ZŁE: ${x.zle.slice(0, 4).join("; ")}` : ""}`);
+  for (const [g, x] of [...grupy].sort()) ok(x.n > 0 && !x.zle.length, `opaska kapitana ≠ rękaw (kontrast ≥ 3:1 albo krawędź) — ${g}: ${x.n} kombinacji (stroje pola i bramkarza × rodzaj opaski)${x.zle.length ? ` — ZŁE: ${x.zle.slice(0, 4).join("; ")}` : ""}`);
   { const op = RK.opaskaNaRekaw({ kolor: "#ffffff", napis: "C" }, "#ffffff"); ok(op.kolor !== "#ffffff" && op.kontrast >= 3, `biały strój i biała opaska z rozgrywek → ${op.kolor} (kontrast ${op.kontrast.toFixed(1)})`); }
   // ——— jedno źródło bryły: wyglad3d2110.opaskaKapitana3D (powłoka na rękawie z osi ramienia, ścianki brzegów, generator kontrastu) ———
   const W = czytaj("src/ui/three/wyglad3d2110.ts");
-  ok(/export function opaskaKapitana3D\(/.test(W) && /opaskaNaRekaw\(o0, kolorRekawa\)/.test(W) && /oblozenieReki\(\[sm\], t0, t1, \[(1|zn)\], GRUBOSC_OPASKI_KAPITANA, 0, os\)/.test(W) && /osRamieniaGornego\(sm\.skeleton\)/.test(W),
+  ok(/export function opaskaKapitana3D\(/.test(W) && /opaskaNaRekaw\((o0|\{ \.\.\.o0[^)]*\}), kolorRekawa\)/.test(W) && /oblozenieReki\(\[sm\], t0, t1, \[(1|zn)\], GRUBOSC_OPASKI_KAPITANA, 0, os\)/.test(W) && /osRamieniaGornego\(sm\.skeleton\)/.test(W),
     "opaskaKapitana3D: lewe ramię, powłoka dociśnięta do rękawa (oś ramienia — prostopadle), kolor z generatora kontrastu");
   ok(/GRUBOSC_OPASKI_KAPITANA = 0\.00[2-4]/.test(W) && /ścianki brzegów/.test(W), "opaska ma grubość (2–4 mm) i widoczne brzegi (ścianki)");
   // ——— każda scena z postacią: bryła 3D, nadruk opaski wyłączony (malujRekawy opaska3d) ———
