@@ -240,7 +240,48 @@ async function main() {
   { const Z = await import("../../src/ui/three/zawodnik3d"); const z = await cisza(() => Z.stworzPostac({ koszulka: "#c8102e", dodatek: "#ffffff", spodenki: "#ffffff", getry: "#c8102e", nr: 9, nazwisko: "TEST", seed: 3, model: true, rola: "zawodnik" } as Parameters<typeof Z.stworzPostac>[0]));
     ok(!!z.rig && !z.g.getObjectByName("napisRoliPrzod") && !z.g.getObjectByName("napisRoliPlecy"), "zawodnik: koszulka meczowa bez napisu roli (z przodu i z tyłu) — wygląd koszulek zawodników bez zmian"); }
   console.log(`   ${postaci} postaci 3D`);
+  await wzorLawki();
   koniec();
+}
+/** G. 2.1.26 [stroje] (regresja: Lech na ławce bez pasów): wzór koszulki rezerwowego na ławce nowej sceny = wzór zawodnika z pola
+ *  tej samej drużyny na boisku — kluby Ekstraklasy, 1. i 2. ligi. Bez przeglądarki: opcje stworzPostac rezerwowego (otoczenieNowejSceny/
+ *  ludzie: kompletRezerwowego + ubiorPostaci.strojRezerwowegoMeczu) i zawodnika (jak MeczGrany3D.dodajPostac: komplet z doboru,
+ *  wzór kompletu + hak opcji ubiorPostaci.opcjePostaciMeczu) — ten sam wzór i ten sam projekt kompletu (tekstura z pasami). */
+async function wzorLawki() {
+  console.log("\nG. Ławka rezerwowych = boisko: wzór koszulki i projekt kompletu (Ekstraklasa, 1. i 2. liga)");
+  { const d = (globalThis as unknown as { document: Record<string, unknown> }).document; d.getElementById ??= () => null; d.querySelector ??= () => null; d.head ??= { appendChild: () => {} }; }
+  await import("../naszywki-meczu/atrapaRN"); // moduły UI ławki (herb, logo ligi) sięgają po react-native
+  const { nowaGra } = await import("../../src/engine/swiat");
+  const { rozpocznijMeczNaZywo } = await import("../../src/engine/meczNaZywo");
+  const { dobierzStroje } = await import("../../src/ui/strojeDane");
+  const { kompletRezerwowego } = await import("../../src/ui/three/otoczenieNowejSceny/ludzie");
+  const UP = await import("../../src/ui/mecz3d/ubiorPostaci");
+  const s = await cisza(() => nowaGra("Tester"));
+  const wzory = new Map<string, number>(); let pary = 0, zProjektem = 0;
+  for (const poz of [1, 2, 3]) {
+    const kl = Object.values(s.kluby).filter((k) => k.poziom === poz && !/\s(II|III)\b/.test(k.nazwa)).slice(0, SZYBKO ? 4 : 18);
+    for (let i = 0; i < kl.length; i++) {
+      const a = kl[i], b = kl[(i + 1) % kl.length]; if (a.id === b.id) continue;
+      const m = await cisza(() => rozpocznijMeczNaZywo(s, a.id, b.id)); const st = dobierzStroje(a, b, "dom");
+      for (const sd of ["dom", "gosc"] as const) {
+        const zesp = m[sd], pole = st[sd].pole, polowy = zesp.naBoisku.find((id) => s.zawodnicy[id]?.poz !== "BR"), rez = zesp.lawka.find((id) => s.zawodnicy[id]?.poz !== "BR");
+        if (!polowy || !rez) continue;
+        const kontekst = (id: string, kit: { baza: string; dodatek: string; wzor?: string; spodenki?: string; getry?: string }) => ({ id, sd: (sd === "dom" ? 0 : 1) as 0 | 1, bramkarz: false, zawodnik: s.zawodnicy[id], s, m, lekka: false, hala: false, noc: false, wieczor: false,
+          kit: { baza: kit.baza, dodatek: kit.dodatek, wzor: kit.wzor, spodenki: kit.spodenki ?? kit.dodatek, getry: kit.getry ?? kit.baza } });
+        // boisko (MeczGrany3D.dodajPostac): opcje haka, potem wzór kompletu z doboru
+        const naB = { ...(UP.opcjePostaciMeczu(kontekst(polowy, pole)) ?? {}), wzor: pole.wzor };
+        // ławka (otoczenieNowejSceny/ludzie): komplet rezerwowego, strój z generatora i projekt, potem wzór kompletu
+        const kb = kompletRezerwowego(st, sd, false, pole), r = UP.strojRezerwowegoMeczu(kontekst(rez, kb));
+        const naL = { ...(r?.opcje ?? {}), wzor: kb.wzor };
+        pary++; if (naL.projekt) zProjektem++; wzory.set(String(pole.wzor), (wzory.get(String(pole.wzor)) ?? 0) + 1);
+        ok(naL.wzor === naB.wzor, `${a.nazwa}–${b.nazwa} (${sd}): wzór na ławce „${naL.wzor}” ≠ na boisku „${naB.wzor}”`);
+        ok(!!naL.projekt === !!naB.projekt && (!naB.projekt || naL.projekt === naB.projekt), `${a.nazwa}–${b.nazwa} (${sd}): projekt kompletu na ławce ≠ na boisku (pasy/sponsorzy w teksturze)`);
+        ok(kb.baza === pole.baza && kb.dodatek === pole.dodatek, `${a.nazwa}–${b.nazwa} (${sd}): kolory kompletu na ławce ≠ na boisku`);
+      }
+    }
+  }
+  console.log(`   ${pary} par ławka/boisko (z projektem kompletu: ${zProjektem}), wzory: ${[...wzory].map(([w, n]) => `${w} ${n}`).join(", ")}`);
+  ok(pary >= (SZYBKO ? 12 : 60), `za mało par ławka/boisko: ${pary}`);
 }
 const BUTY_ELEG = (b: string) => ["#16181c", "#2a1d14", "#3a2a1e"].includes(b);
 function koniec() {
