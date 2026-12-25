@@ -231,6 +231,39 @@ if (process.argv.includes("--pamiec-postaci")) {
   console.log("WAGI po 6 s (zmiana = morfy animowane):", JSON.stringify(B.geometrieZMorfami.map((e, i) => [e.cz, e.wagi !== A.geometrieZMorfami[i]?.wagi])));
   await c.close(); await b.close(); srv.close(); process.exit(0);
 }
+// --wyciek-js (2.1.27, koordynator: JS 670 MB po 229 s → 723 MB po 521 s): sterta JS po wymuszonym GC (CDP) co WJ_CO s przez WJ_S s
+// meczu na murawie, liczba obiektów three (geometrie, tekstury, programy) i największe przyrosty konstruktorów (Runtime.queryObjects)
+if (process.argv.includes("--wyciek-js")) {
+  const { p, c } = await strona(`tempo=1&profil=${process.env.SW_PROFIL || "iphone17promax"}`, UA17, { width: 956, height: 440 }, 1);
+  const cdp = await c.newCDPSession(p); await cdp.send("HeapProfiler.enable");
+  const CO = +(process.env.WJ_CO || 30), ILE = +(process.env.WJ_S || 360), t0 = Date.now(); await p.waitForTimeout(9000);
+  const licz = async () => { const w = {}; for (const k of ["Object", "Array", "Float32Array", "Map", "Set", "Function"]) { try { const { result } = await cdp.send("Runtime.evaluate", { expression: k + ".prototype" });
+      const q = await cdp.send("Runtime.queryObjects", { prototypeObjectId: result.objectId }); const n = await cdp.send("Runtime.callFunctionOn", { objectId: q.objects.objectId, functionDeclaration: "function(){return this.length}", returnByValue: true }); w[k] = n.result.value; } catch { w[k] = -1; } } return w; };
+  const probka = async () => { await cdp.send("HeapProfiler.collectGarbage"); await cdp.send("HeapProfiler.collectGarbage"); const h = await cdp.send("Runtime.getHeapUsage");
+    const r = await p.evaluate(() => { const r = window.__rdzen, i = r.narz.pomiar ?? {}; return { t: +(r.od?.t ?? 0).toFixed(0), geo: i.geometrie, tex: i.tekstury, prog: i.programy }; });
+    return { s: Math.round((Date.now() - t0) / 1000), MB: +(h.usedSize / 1048576).toFixed(1), ...r, ...(process.env.WJ_OBIEKTY ? { obiekty: await licz() } : {}) }; }; // licz: wyniki queryObjects trzyma CDP — sam zawyża przyrost
+  if (process.env.WJ_MIGAWKI) { // dwie migawki sterty co WJ_MIGAWKI s — przyrost wg (typ, nazwa) węzłów
+    const migawka = async () => { await cdp.send("HeapProfiler.collectGarbage"); let txt = ""; const f = (e) => { txt += e.chunk; }; cdp.on("HeapProfiler.addHeapSnapshotChunk", f);
+      await cdp.send("HeapProfiler.takeHeapSnapshot", { reportProgress: false }); cdp.off("HeapProfiler.addHeapSnapshotChunk", f); const S = JSON.parse(txt); txt = "";
+      const m = S.snapshot.meta, NF = m.node_fields.length, iT = m.node_fields.indexOf("type"), iN = m.node_fields.indexOf("name"), iS = m.node_fields.indexOf("self_size"), typy = m.node_types[0];
+      const w = new Map(); for (let i = 0; i < S.nodes.length; i += NF) { const t = typy[S.nodes[i + iT]]; let n = S.strings[S.nodes[i + iN]]; if (t === "string" || t === "concatenated string" || t === "sliced string") n = "(str)"; else if (t === "code") n = "(code)"; else n = n.slice(0, 60);
+        const k = t + " " + n, e = w.get(k) ?? [0, 0]; e[0]++; e[1] += S.nodes[i + iS]; w.set(k, e); } return w; };
+    const A = await migawka(); await p.waitForTimeout(+process.env.WJ_MIGAWKI * 1000); const B = await migawka();
+    const d = [...B].map(([k, v]) => { const a = A.get(k) ?? [0, 0]; return [k, v[0] - a[0], v[1] - a[1]]; }).sort((x, y) => y[2] - x[2]);
+    console.log("PRZYROST MIGAWEK (węzły, KB):"); for (const [k, n, by] of d.slice(0, 30)) console.log("  ", n, (by / 1024).toFixed(0), k);
+    await c.close(); await b.close(); srv.close(); process.exit(0); }
+  if (process.env.WJ_PROBKI) { // miejsca alokacji obiektów, które przeżyły GC (próbkowanie sterty) — kto trzyma przyrost
+    await probka(); await cdp.send("HeapProfiler.startSampling", { samplingInterval: 4096 }); await p.waitForTimeout(+process.env.WJ_PROBKI * 1000);
+    await cdp.send("HeapProfiler.collectGarbage"); await cdp.send("HeapProfiler.collectGarbage"); const { profile } = await cdp.send("HeapProfiler.getSamplingProfile");
+    const naStos = []; const idz = (n, st) => { const f = n.callFrame, s2 = [...st, `${f.functionName || "(anon)"}@${(f.url || "").split("/").pop()}:${f.lineNumber}`]; if (n.selfSize) naStos.push([n.selfSize, s2.slice(-6).join(" < ")]); for (const k of n.children) idz(k, s2); };
+    idz(profile.head, []); const sum = new Map(); for (const [b, k] of naStos) sum.set(k, (sum.get(k) ?? 0) + b);
+    console.log("ALOKACJE ŻYWE (KB, stos od wywołującego):"); for (const [k, v] of [...sum].sort((x, y) => y[1] - x[1]).slice(0, 25)) console.log("  ", (v / 1024).toFixed(0), k.split(" < ").reverse().join(" < "));
+    await c.close(); await b.close(); srv.close(); process.exit(0); }
+  const wyn = [await probka()]; console.log("WYCIEK JS", JSON.stringify(wyn[0]));
+  while ((Date.now() - t0) / 1000 < ILE) { await p.waitForTimeout(CO * 1000); const x = await probka(); wyn.push(x); console.log("WYCIEK JS", JSON.stringify(x)); }
+  const a = wyn[1] ?? wyn[0], z = wyn[wyn.length - 1]; console.log("WYCIEK JS podsumowanie:", JSON.stringify({ MBnaMin: +((z.MB - a.MB) / Math.max(1, (z.s - a.s) / 60)).toFixed(2), od: a.MB, do: z.MB, sek: z.s - a.s }));
+  await c.close(); await b.close(); srv.close(); process.exit(0);
+}
 // --kibice-tv (2.1.27, koordynator: trybuna za bramką pusta w planie TV, pełna w powtórce): kamera TV przy polu karnym, kadr
 // zwykły i po wyłączeniu odcinania (frustumCulled) siatek kibiców — różnica = kibice błędnie odcinani poza kadrem
 if (process.argv.includes("--kibice-tv")) {
