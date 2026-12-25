@@ -1,0 +1,35 @@
+{
+  "prezesFederacji": {
+    "wartosc": "Abdolmola Elmograbi",
+    "zrodla": [
+      "https://www.cafonline.com/en/inside-caf/member-associations/libya/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "herbFederacji": {
+    "wartosc": "herby/federacje/LBY.png",
+    "zrodla": [
+      "https://football-logos.cc/libya/libya-national-team/",
+      "https://assets.football-logos.cc/logos/libya/3000x3000/libya-national-team.a3451244.png",
+      "https://www.thesportsdb.com/team/136489-libya",
+      "https://r2.thesportsdb.com/images/media/team/badge/zmx1de1553368954.png"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": false
+  },
+  "rozmiarHerbu": {
+    "wartosc": "3000 × 3000 px",
+    "zrodla": [
+      "https://football-logos.cc/libya/libya-national-team/",
+      "https://assets.football-logos.cc/logos/libya/3000x3000/libya-national-team.a3451244.png",
+      "https://www.thesportsdb.com/team/136489-libya",
+      "https://r2.thesportsdb.com/images/media/team/badge/zmx1de1553368954.png"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": false
+  }
+}

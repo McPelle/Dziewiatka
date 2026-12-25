@@ -1,0 +1,45 @@
+{
+  "prezesFederacji": {
+    "wartosc": "Hussein Mohammed Rashid",
+    "zrodla": [
+      "https://footballkenya.org/about",
+      "https://www.cafonline.com/en/inside-caf/member-associations/kenya/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "siedziba": {
+    "wartosc": "Willmary Garden Estate - NAIROBI",
+    "zrodla": [
+      "https://www.cafonline.com/en/inside-caf/member-associations/kenya/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "herbFederacji": {
+    "wartosc": "herby/federacje/KEN.png",
+    "zrodla": [
+      "https://footballkenya.org/fkf-logo.webp",
+      "https://www.footballkenya.org/news/junior-starlets-begin-journey-to-2026-fifa-u17-womens-world-cup",
+      "https://wmcfdzqntemdnrguqijw.supabase.co/storage/v1/object/public/news-images/gallery-oqs3720k5eb-1765861805370.png",
+      "https://www.footballkenya.org/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "rozmiarHerbu": {
+    "wartosc": "512 × 512 px",
+    "zrodla": [
+      "https://footballkenya.org/fkf-logo.webp",
+      "https://www.footballkenya.org/news/junior-starlets-begin-journey-to-2026-fifa-u17-womens-world-cup",
+      "https://wmcfdzqntemdnrguqijw.supabase.co/storage/v1/object/public/news-images/gallery-oqs3720k5eb-1765861805370.png",
+      "https://www.footballkenya.org/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  }
+}

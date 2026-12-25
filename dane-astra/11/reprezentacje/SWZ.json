@@ -1,0 +1,35 @@
+{
+  "prezesFederacji": {
+    "wartosc": "Peter 'Samora' Simelane",
+    "zrodla": [
+      "https://www.cafonline.com/en/inside-caf/member-associations/eswaitini/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "herbFederacji": {
+    "wartosc": "herby/federacje/SWZ.png",
+    "zrodla": [
+      "https://football-logos.cc/eswatini/eswatini-national-team/",
+      "https://assets.football-logos.cc/logos/eswatini/3000x3000/eswatini-national-team.713ac73e.png",
+      "https://seeklogo.com/vector-logo/633675/eswatini-football-association",
+      "https://images.seeklogo.com/logo-png/63/1/eswatini-football-association-logo-png_seeklogo-633675.png"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": false
+  },
+  "rozmiarHerbu": {
+    "wartosc": "3000 × 3000 px",
+    "zrodla": [
+      "https://football-logos.cc/eswatini/eswatini-national-team/",
+      "https://assets.football-logos.cc/logos/eswatini/3000x3000/eswatini-national-team.713ac73e.png",
+      "https://seeklogo.com/vector-logo/633675/eswatini-football-association",
+      "https://images.seeklogo.com/logo-png/63/1/eswatini-football-association-logo-png_seeklogo-633675.png"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": false
+  }
+}

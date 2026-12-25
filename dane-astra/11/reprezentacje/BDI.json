@@ -1,0 +1,44 @@
+{
+  "prezesFederacji": {
+    "wartosc": "Alexandre Muyenge",
+    "zrodla": [
+      "https://www.cafonline.com/en/inside-caf/member-associations/burundi/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "siedziba": {
+    "wartosc": "Avenue Muyinga - BUJUMBURA",
+    "zrodla": [
+      "https://www.cafonline.com/en/inside-caf/member-associations/burundi/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "herbFederacji": {
+    "wartosc": "herby/federacje/BDI.png",
+    "zrodla": [
+      "https://football-logos.cc/burundi/burundi-national-team/",
+      "https://assets.football-logos.cc/logos/burundi/1500x1500/burundi-national-team.70e86e5c.png",
+      "https://www.thesportsdb.com/team/136499-burundi",
+      "https://r2.thesportsdb.com/images/media/team/badge/gru5fp1593280015.png"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": false
+  },
+  "rozmiarHerbu": {
+    "wartosc": "1500 × 1500 px",
+    "zrodla": [
+      "https://football-logos.cc/burundi/burundi-national-team/",
+      "https://assets.football-logos.cc/logos/burundi/1500x1500/burundi-national-team.70e86e5c.png",
+      "https://www.thesportsdb.com/team/136499-burundi",
+      "https://r2.thesportsdb.com/images/media/team/badge/gru5fp1593280015.png"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": false
+  }
+}

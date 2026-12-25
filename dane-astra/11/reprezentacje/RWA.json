@@ -1,0 +1,45 @@
+{
+  "prezesFederacji": {
+    "wartosc": "Claudine Gasarabwe (p.o.)",
+    "zrodla": [
+      "https://www.academy.ferwafa.rw/public/index.php/single-news/211",
+      "https://www.cafonline.com/en/inside-caf/member-associations/rwanda/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "siedziba": {
+    "wartosc": "KIGALI",
+    "zrodla": [
+      "https://www.cafonline.com/en/inside-caf/member-associations/rwanda/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "herbFederacji": {
+    "wartosc": "herby/federacje/RWA.png",
+    "zrodla": [
+      "https://www.ferwafa.rw/images/file.png",
+      "https://www.ferwafa.rw/all-news",
+      "https://www.ferwafa.rw/news-file/Lsg6oXQ8ojJbKS0U0uEtSyNhwmG5nRL61YL2AdrT.png",
+      "https://www.ferwafa.rw/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "rozmiarHerbu": {
+    "wartosc": "700 × 719 px",
+    "zrodla": [
+      "https://www.ferwafa.rw/images/file.png",
+      "https://www.ferwafa.rw/all-news",
+      "https://www.ferwafa.rw/news-file/Lsg6oXQ8ojJbKS0U0uEtSyNhwmG5nRL61YL2AdrT.png",
+      "https://www.ferwafa.rw/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  }
+}

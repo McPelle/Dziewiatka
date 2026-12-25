@@ -1,0 +1,44 @@
+{
+  "prezesFederacji": {
+    "wartosc": "Véron Mosengo-Omba",
+    "zrodla": [
+      "https://www.cafonline.com/en/inside-caf/member-associations/congo-dr/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "siedziba": {
+    "wartosc": "31, avenue de la Justice c/Gombe - KINSHASA",
+    "zrodla": [
+      "https://www.cafonline.com/en/inside-caf/member-associations/congo-dr/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "herbFederacji": {
+    "wartosc": "herby/federacje/COD.png",
+    "zrodla": [
+      "https://www.footylogos.com/es/logos/dr-congo-national-team",
+      "https://assets.footylogos.com/previews/dr-congo-national-team/dr-congo-national-team-logo-footylogos-1200.webp",
+      "https://fecofa.cd/images/logo/fecofa-logo-boot.webp",
+      "https://www.fecofa.cd/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": false
+  },
+  "rozmiarHerbu": {
+    "wartosc": "1200 × 1200 px",
+    "zrodla": [
+      "https://www.footylogos.com/es/logos/dr-congo-national-team",
+      "https://assets.footylogos.com/previews/dr-congo-national-team/dr-congo-national-team-logo-footylogos-1200.webp",
+      "https://fecofa.cd/images/logo/fecofa-logo-boot.webp",
+      "https://www.fecofa.cd/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": false
+  }
+}

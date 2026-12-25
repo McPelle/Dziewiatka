@@ -1,0 +1,29 @@
+{
+  "prezesFederacji": {
+    "wartosc": "Carlos Alberto TEIXEIRA",
+    "zrodla": [
+      "https://inside.fifa.com/en/associations/GNB/organisation"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "wariantNazwyCAF": {
+    "wartosc": "Carlos Alberto Mendes Texeira",
+    "zrodla": [
+      "https://www.cafonline.com/en/inside-caf/member-associations/guinea-bissau/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "siedziba": {
+    "wartosc": "Alto Bandim Nova Sede - BISSAU",
+    "zrodla": [
+      "https://www.cafonline.com/en/inside-caf/member-associations/guinea-bissau/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "prezesFederacji": {
+    "wartosc": "Yanindji Celestin",
+    "zrodla": [
+      "https://www.cafonline.com/en/inside-caf/member-associations/central-african-republic/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "siedziba": {
+    "wartosc": "Avenue des Martyrs - BANGUI",
+    "zrodla": [
+      "https://www.cafonline.com/en/inside-caf/member-associations/central-african-republic/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "herbFederacji": {
+    "wartosc": "herby/federacje/CTA.png",
+    "zrodla": [
+      "https://www.thesportsdb.com/team/136497-central-african-republic",
+      "https://r2.thesportsdb.com/images/media/team/badge/zhqnbk1553348771.png",
+      "https://seeklogo.com/vector-logo/366822/federation-centrafricaine-de-football",
+      "https://images.seeklogo.com/logo-png/36/1/federation-centrafricaine-de-football-logo-png_seeklogo-366822.png"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": false
+  },
+  "rozmiarHerbu": {
+    "wartosc": "512 × 512 px",
+    "zrodla": [
+      "https://www.thesportsdb.com/team/136497-central-african-republic",
+      "https://r2.thesportsdb.com/images/media/team/badge/zhqnbk1553348771.png",
+      "https://seeklogo.com/vector-logo/366822/federation-centrafricaine-de-football",
+      "https://images.seeklogo.com/logo-png/36/1/federation-centrafricaine-de-football-logo-png_seeklogo-366822.png"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": false
+  }
+}

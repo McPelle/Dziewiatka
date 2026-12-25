@@ -1,0 +1,40 @@
+{
+  "prezesFederacji": {
+    "wartosc": "Guy Kossi Akpovy",
+    "zrodla": [
+      "https://www.cafonline.com/en/inside-caf/member-associations/togo/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "siedziba": {
+    "wartosc": "Route de Kegué - LOME",
+    "zrodla": [
+      "https://www.cafonline.com/en/inside-caf/member-associations/togo/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "herbFederacji": {
+    "wartosc": "herby/federacje/TOG.png",
+    "zrodla": [
+      "https://www.ftftogo.com/qualifs-cdm-2026-les-eperviers-sinclinent-0-1-face-a-la-rd-congo/",
+      "https://www.ftftogo.com/media/2023/10/cropped-FTF-logo-recycle-8.png"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "rozmiarHerbu": {
+    "wartosc": "512 × 512 px",
+    "zrodla": [
+      "https://www.ftftogo.com/qualifs-cdm-2026-les-eperviers-sinclinent-0-1-face-a-la-rd-congo/",
+      "https://www.ftftogo.com/media/2023/10/cropped-FTF-logo-recycle-8.png"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  }
+}

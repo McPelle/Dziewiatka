@@ -1,0 +1,40 @@
+{
+  "prezesFederacji": {
+    "wartosc": "Éric Alain Mantot",
+    "zrodla": [
+      "https://www.cafonline.com/en/inside-caf/member-associations/congo/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "siedziba": {
+    "wartosc": "80, Rue Eugène Etienne,Brazzaville Centre - BRAZZAVILLE",
+    "zrodla": [
+      "https://www.cafonline.com/en/inside-caf/member-associations/congo/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "herbFederacji": {
+    "wartosc": "herby/federacje/CGO.png",
+    "zrodla": [
+      "https://fecofoot.cg/fecofoot-tv/",
+      "https://fecofoot.cg/wp-content/uploads/2023/06/LOGO-512-s-512-1.png"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "rozmiarHerbu": {
+    "wartosc": "512 × 512 px",
+    "zrodla": [
+      "https://fecofoot.cg/fecofoot-tv/",
+      "https://fecofoot.cg/wp-content/uploads/2023/06/LOGO-512-s-512-1.png"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  }
+}

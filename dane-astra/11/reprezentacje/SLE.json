@@ -1,0 +1,40 @@
+{
+  "prezesFederacji": {
+    "wartosc": "Babadi Kamara",
+    "zrodla": [
+      "https://www.cafonline.com/en/inside-caf/member-associations/sierra-leone/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "siedziba": {
+    "wartosc": "21 Battery Street, Kingtom - FREETOWN",
+    "zrodla": [
+      "https://www.cafonline.com/en/inside-caf/member-associations/sierra-leone/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "herbFederacji": {
+    "wartosc": "herby/federacje/SLE.png",
+    "zrodla": [
+      "https://slfa.sl/",
+      "https://slfa.sl/wp-content/uploads/2019/10/slfa-new-logo-3.png"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "rozmiarHerbu": {
+    "wartosc": "719 × 719 px",
+    "zrodla": [
+      "https://slfa.sl/",
+      "https://slfa.sl/wp-content/uploads/2019/10/slfa-new-logo-3.png"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  }
+}

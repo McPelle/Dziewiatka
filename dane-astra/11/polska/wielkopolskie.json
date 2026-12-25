@@ -1,0 +1,1245 @@
+[
+  {
+    "nazwaWGrze": {
+      "wartosc": "Lampart Poznań",
+      "zrodla": [
+        "ZADANIE_ASTRA_PILKA_11.md#lista-1"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "nazwaWZrodle": {
+      "wartosc": "APR Lampart Poznań",
+      "zrodla": [
+        "https://regionalnyfutbol.pl/liga%2Cklasa-okregowa-wielkopolska-grupa-poznan-iii-sezon-2026-2027%2Capr-lampart-poznan.html",
+        "https://www.ktowygral.info/druzyna/apr-lampart-poznan",
+        "https://radarmeczy.pl/mecz/29236",
+        "https://historyof.football/club/apr-lampart-poznan"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "liga": {
+      "wartosc": "Klasa okręgowa • wielkopolska, grupa III",
+      "zrodla": [
+        "https://regionalnyfutbol.pl/liga%2Cklasa-okregowa-wielkopolska-grupa-poznan-iii-sezon-2026-2027%2Capr-lampart-poznan.html",
+        "https://www.ktowygral.info/druzyna/apr-lampart-poznan",
+        "https://radarmeczy.pl/mecz/29236",
+        "https://historyof.football/club/apr-lampart-poznan"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "wojewodztwo": {
+      "wartosc": "wielkopolskie",
+      "zrodla": [
+        "https://regionalnyfutbol.pl/liga%2Cklasa-okregowa-wielkopolska-grupa-poznan-iii-sezon-2026-2027%2Capr-lampart-poznan.html",
+        "https://www.ktowygral.info/druzyna/apr-lampart-poznan",
+        "https://radarmeczy.pl/mecz/29236",
+        "https://historyof.football/club/apr-lampart-poznan"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "stronaAkademii": {
+      "wartosc": "https://www.aprlampart.pl/kontakt",
+      "zrodla": [
+        "https://www.aprlampart.pl/kontakt"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    }
+  },
+  {
+    "nazwaWGrze": {
+      "wartosc": "Huragan Podrzewie",
+      "zrodla": [
+        "ZADANIE_ASTRA_PILKA_11.md#lista-1"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "nazwaWZrodle": {
+      "wartosc": "Huragan Podrzewie",
+      "zrodla": [
+        "https://regionalnyfutbol.pl/liga%2Cklasa-a-wielkopolska-grupa-poznan-iii-sezon-2026-2027%2Churagan-podrzewie.html",
+        "https://www.ktowygral.info/druzyna/huragan-podrzewie/2026-2027",
+        "https://radarmeczy.pl/klub/1009-huragan-podrzewie"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "liga": {
+      "wartosc": "Klasa A • wielkopolska, grupa III",
+      "zrodla": [
+        "https://regionalnyfutbol.pl/liga%2Cklasa-a-wielkopolska-grupa-poznan-iii-sezon-2026-2027%2Churagan-podrzewie.html",
+        "https://www.ktowygral.info/druzyna/huragan-podrzewie/2026-2027",
+        "https://radarmeczy.pl/klub/1009-huragan-podrzewie"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "wojewodztwo": {
+      "wartosc": "wielkopolskie",
+      "zrodla": [
+        "https://regionalnyfutbol.pl/liga%2Cklasa-a-wielkopolska-grupa-poznan-iii-sezon-2026-2027%2Churagan-podrzewie.html",
+        "https://www.ktowygral.info/druzyna/huragan-podrzewie/2026-2027",
+        "https://radarmeczy.pl/klub/1009-huragan-podrzewie"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "obiekt": {
+      "wartosc": "Boisko sportowe w Podrzewiu",
+      "zrodla": [
+        "https://www.duszniki.eu/aktualnosci/odnowienie-boiska-sportowego-w-podrzewiu"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    }
+  },
+  {
+    "nazwaWGrze": {
+      "wartosc": "Kamile Dobrojewo",
+      "zrodla": [
+        "ZADANIE_ASTRA_PILKA_11.md#lista-1"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "nazwaWZrodle": {
+      "wartosc": "Kamile Dobrojewo",
+      "zrodla": [
+        "https://wielkopolskizpn.pl/rozgrywki?class=202&group=4124&liga=76&queue=2&round=2&year=21"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "liga": {
+      "wartosc": "Klasa A • wielkopolska, grupa II",
+      "zrodla": [
+        "https://wielkopolskizpn.pl/rozgrywki?class=202&group=4124&liga=76&queue=2&round=2&year=21"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "wojewodztwo": {
+      "wartosc": "wielkopolskie",
+      "zrodla": [
+        "https://wielkopolskizpn.pl/rozgrywki?class=202&group=4124&liga=76&queue=2&round=2&year=21"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "weryfikacjaMeczu": {
+      "wartosc": "15.11.2026 • Nielba Wągrowiec II – Kamile Dobrojewo 3:0, walkower. Decyzja z 24.11.2026.",
+      "zrodla": [
+        "https://wielkopolskizpn.pl/aktualnosci/komunikat-wydzialu-gier-i-ewidencji-wielkopolskiego-zpn-z-dnia-02122026-r"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "herb": {
+      "wartosc": "herby/polska/wielkopolskie/kamile-dobrojewo.png",
+      "zrodla": [
+        "https://wielkopolskizpn.pl/rozgrywki?class=202&group=4124&liga=76&queue=2&round=2&year=21",
+        "https://cdn.laczynaspilka.pl/content/static/pz/images/3/9/8/6899da86a893e47ddc14b893__w64__h64"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "rozmiarHerbu": {
+      "wartosc": "64 × 64 px, mała rozdzielczość",
+      "zrodla": [
+        "https://wielkopolskizpn.pl/rozgrywki?class=202&group=4124&liga=76&queue=2&round=2&year=21",
+        "https://cdn.laczynaspilka.pl/content/static/pz/images/3/9/8/6899da86a893e47ddc14b893__w64__h64"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    }
+  },
+  {
+    "nazwaWGrze": {
+      "wartosc": "Okoń Skrzynki",
+      "zrodla": [
+        "ZADANIE_ASTRA_PILKA_11.md#lista-1"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "nazwaWZrodle": {
+      "wartosc": "Okoń Skrzynki",
+      "zrodla": [
+        "https://www.ktowygral.info/druzyna/okon-skrzynki/2026-2027",
+        "https://radarmeczy.pl/klub/1738-okon-skrzynki"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "liga": {
+      "wartosc": "Klasa A • wielkopolska, grupa III",
+      "zrodla": [
+        "https://www.ktowygral.info/druzyna/okon-skrzynki/2026-2027",
+        "https://radarmeczy.pl/klub/1738-okon-skrzynki"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "wojewodztwo": {
+      "wartosc": "wielkopolskie",
+      "zrodla": [
+        "https://www.ktowygral.info/druzyna/okon-skrzynki/2026-2027",
+        "https://radarmeczy.pl/klub/1738-okon-skrzynki"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    }
+  },
+  {
+    "nazwaWGrze": {
+      "wartosc": "Sokół Świba",
+      "zrodla": [
+        "ZADANIE_ASTRA_PILKA_11.md#lista-1"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "nazwaWZrodle": {
+      "wartosc": "Sokół Świba",
+      "zrodla": [
+        "https://regionalnyfutbol.pl/klub%2Csokol-swiba%2Csezon-2026-2027.html",
+        "https://www.ktowygral.info/druzyna/sokol-swiba/2026-2027"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "liga": {
+      "wartosc": "Klasa A • wielkopolska, grupa IX",
+      "zrodla": [
+        "https://regionalnyfutbol.pl/klub%2Csokol-swiba%2Csezon-2026-2027.html",
+        "https://www.ktowygral.info/druzyna/sokol-swiba/2026-2027"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "wojewodztwo": {
+      "wartosc": "wielkopolskie",
+      "zrodla": [
+        "https://regionalnyfutbol.pl/klub%2Csokol-swiba%2Csezon-2026-2027.html",
+        "https://www.ktowygral.info/druzyna/sokol-swiba/2026-2027"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    }
+  },
+  {
+    "nazwaWGrze": {
+      "wartosc": "Błysk Daniszyn",
+      "zrodla": [
+        "ZADANIE_ASTRA_PILKA_11.md#lista-1"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "nazwaWZrodle": {
+      "wartosc": "BŁYSK Daniszyn",
+      "zrodla": [
+        "https://wielkopolskizpn.pl/rozgrywki?class=203&group=4140&liga=76&queue=6&round=2&year=21"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "liga": {
+      "wartosc": "Klasa B • wielkopolska, grupa XIV",
+      "zrodla": [
+        "https://wielkopolskizpn.pl/rozgrywki?class=203&group=4140&liga=76&queue=6&round=2&year=21"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "wojewodztwo": {
+      "wartosc": "wielkopolskie",
+      "zrodla": [
+        "https://wielkopolskizpn.pl/rozgrywki?class=203&group=4140&liga=76&queue=6&round=2&year=21"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    }
+  },
+  {
+    "nazwaWGrze": {
+      "wartosc": "Future Puszczykowo",
+      "zrodla": [
+        "ZADANIE_ASTRA_PILKA_11.md#lista-1"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "nazwaWZrodle": {
+      "wartosc": "FUTURE APK Puszczykowo",
+      "zrodla": [
+        "https://wielkopolskizpn.pl/rozgrywki?class=203&group=4129&liga=76&year=21"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "liga": {
+      "wartosc": "Klasa B • wielkopolska, grupa VII",
+      "zrodla": [
+        "https://wielkopolskizpn.pl/rozgrywki?class=203&group=4129&liga=76&year=21"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "wojewodztwo": {
+      "wartosc": "wielkopolskie",
+      "zrodla": [
+        "https://wielkopolskizpn.pl/rozgrywki?class=203&group=4129&liga=76&year=21"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    }
+  },
+  {
+    "nazwaWGrze": {
+      "wartosc": "Huragan Jastrowie",
+      "zrodla": [
+        "ZADANIE_ASTRA_PILKA_11.md#lista-1"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "nazwaWZrodle": {
+      "wartosc": "Huragan Jastrowie",
+      "zrodla": [
+        "https://regionalnyfutbol.pl/liga%2Cklasa-b-wielkopolska-grupa-poznan-i-sezon-2026-2027%2Churagan-jastrowie.html",
+        "https://radarmeczy.pl/klub/5110-huragan-jastrowie",
+        "https://radarmeczy.pl/liga/370",
+        "http://www.90minut.pl/liga/1/liga15120.html"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "liga": {
+      "wartosc": "Klasa B • wielkopolska, grupa I",
+      "zrodla": [
+        "https://regionalnyfutbol.pl/liga%2Cklasa-b-wielkopolska-grupa-poznan-i-sezon-2026-2027%2Churagan-jastrowie.html",
+        "https://radarmeczy.pl/klub/5110-huragan-jastrowie",
+        "https://radarmeczy.pl/liga/370",
+        "http://www.90minut.pl/liga/1/liga15120.html"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "wojewodztwo": {
+      "wartosc": "wielkopolskie",
+      "zrodla": [
+        "https://regionalnyfutbol.pl/liga%2Cklasa-b-wielkopolska-grupa-poznan-i-sezon-2026-2027%2Churagan-jastrowie.html",
+        "https://radarmeczy.pl/klub/5110-huragan-jastrowie",
+        "https://radarmeczy.pl/liga/370",
+        "http://www.90minut.pl/liga/1/liga15120.html"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "nazwaWGminie": {
+      "wartosc": "Koleżeński Klub Sportowy „HURAGAN” Jastrowie",
+      "zrodla": [
+        "https://www.jastrowie.pl/asp/?menu=261&schemat=6&typ=14"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    }
+  },
+  {
+    "nazwaWGrze": {
+      "wartosc": "Igliczna Cisew",
+      "zrodla": [
+        "ZADANIE_ASTRA_PILKA_11.md#lista-1"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "nazwaWZrodle": {
+      "wartosc": "Igliczna Cisew",
+      "zrodla": [
+        "https://regionalnyfutbol.pl/liga%2Cklasa-b-wielkopolska-grupa-poznan-xii-sezon-2026-2027%2Cigliczna-cisew.html",
+        "https://www.ktowygral.info/druzyna/igliczna-cisew/2026-2027"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "liga": {
+      "wartosc": "Klasa B • wielkopolska, grupa XII",
+      "zrodla": [
+        "https://regionalnyfutbol.pl/liga%2Cklasa-b-wielkopolska-grupa-poznan-xii-sezon-2026-2027%2Cigliczna-cisew.html",
+        "https://www.ktowygral.info/druzyna/igliczna-cisew/2026-2027"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "wojewodztwo": {
+      "wartosc": "wielkopolskie",
+      "zrodla": [
+        "https://regionalnyfutbol.pl/liga%2Cklasa-b-wielkopolska-grupa-poznan-xii-sezon-2026-2027%2Cigliczna-cisew.html",
+        "https://www.ktowygral.info/druzyna/igliczna-cisew/2026-2027"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    }
+  },
+  {
+    "nazwaWGrze": {
+      "wartosc": "Iskra Wonieść",
+      "zrodla": [
+        "ZADANIE_ASTRA_PILKA_11.md#lista-1"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "nazwaWZrodle": {
+      "wartosc": "Iskra Wonieść",
+      "zrodla": [
+        "https://regionalnyfutbol.pl/klub%2Ciskra-woniesc%2Csezon-2026-2027.html",
+        "https://www.ktowygral.info/druzyna/iskra-woniesc/2026-2027",
+        "https://radarmeczy.pl/klub/3535-iskra-woniesc"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "liga": {
+      "wartosc": "Klasa B • wielkopolska, grupa IX",
+      "zrodla": [
+        "https://regionalnyfutbol.pl/klub%2Ciskra-woniesc%2Csezon-2026-2027.html",
+        "https://www.ktowygral.info/druzyna/iskra-woniesc/2026-2027",
+        "https://radarmeczy.pl/klub/3535-iskra-woniesc"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "wojewodztwo": {
+      "wartosc": "wielkopolskie",
+      "zrodla": [
+        "https://regionalnyfutbol.pl/klub%2Ciskra-woniesc%2Csezon-2026-2027.html",
+        "https://www.ktowygral.info/druzyna/iskra-woniesc/2026-2027",
+        "https://radarmeczy.pl/klub/3535-iskra-woniesc"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    }
+  },
+  {
+    "nazwaWGrze": {
+      "wartosc": "KS Dąbie",
+      "zrodla": [
+        "ZADANIE_ASTRA_PILKA_11.md#lista-1"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "nazwaWZrodle": {
+      "wartosc": "KS Dąbie",
+      "zrodla": [
+        "https://regionalnyfutbol.pl/klub%2Cks-dabie%2Csezon-2026-2027.html",
+        "https://www.ktowygral.info/druzyna/ks-dabie/2026-2027"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "liga": {
+      "wartosc": "Klasa B • wielkopolska, grupa XII",
+      "zrodla": [
+        "https://regionalnyfutbol.pl/klub%2Cks-dabie%2Csezon-2026-2027.html",
+        "https://www.ktowygral.info/druzyna/ks-dabie/2026-2027"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "wojewodztwo": {
+      "wartosc": "wielkopolskie",
+      "zrodla": [
+        "https://regionalnyfutbol.pl/klub%2Cks-dabie%2Csezon-2026-2027.html",
+        "https://www.ktowygral.info/druzyna/ks-dabie/2026-2027"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    }
+  },
+  {
+    "nazwaWGrze": {
+      "wartosc": "KS Kamień",
+      "zrodla": [
+        "ZADANIE_ASTRA_PILKA_11.md#lista-1"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "nazwaWZrodle": {
+      "wartosc": "KS Kamień",
+      "zrodla": [
+        "http://www.90minut.pl/liga/1/liga15132.html",
+        "https://symuliga.pl/match/161515/ks-kamien-unia-blizanow"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "liga": {
+      "wartosc": "Klasa B • wielkopolska, grupa XIII",
+      "zrodla": [
+        "http://www.90minut.pl/liga/1/liga15132.html",
+        "https://symuliga.pl/match/161515/ks-kamien-unia-blizanow"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "wojewodztwo": {
+      "wartosc": "wielkopolskie",
+      "zrodla": [
+        "http://www.90minut.pl/liga/1/liga15132.html",
+        "https://symuliga.pl/match/161515/ks-kamien-unia-blizanow"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    }
+  },
+  {
+    "nazwaWGrze": {
+      "wartosc": "Karamba Czerwonak",
+      "zrodla": [
+        "ZADANIE_ASTRA_PILKA_11.md#lista-1"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "nazwaWZrodle": {
+      "wartosc": "Karamba Czerwonak",
+      "zrodla": [
+        "https://radarmeczy.pl/liga/375",
+        "http://www.90minut.pl/liga/1/liga15125.html",
+        "https://symuliga.pl/liga/806/klasa-b-wielkopolska-vi"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "liga": {
+      "wartosc": "Klasa B • wielkopolska, grupa VI",
+      "zrodla": [
+        "https://radarmeczy.pl/liga/375",
+        "http://www.90minut.pl/liga/1/liga15125.html",
+        "https://symuliga.pl/liga/806/klasa-b-wielkopolska-vi"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "wojewodztwo": {
+      "wartosc": "wielkopolskie",
+      "zrodla": [
+        "https://radarmeczy.pl/liga/375",
+        "http://www.90minut.pl/liga/1/liga15125.html",
+        "https://symuliga.pl/liga/806/klasa-b-wielkopolska-vi"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    }
+  },
+  {
+    "nazwaWGrze": {
+      "wartosc": "Krajna Sławianowo",
+      "zrodla": [
+        "ZADANIE_ASTRA_PILKA_11.md#lista-1"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "nazwaWZrodle": {
+      "wartosc": "Krajna Sławianowo",
+      "zrodla": [
+        "https://regionalnyfutbol.pl/liga%2Cklasa-b-wielkopolska-grupa-poznan-i-sezon-2026-2027%2Churagan-jastrowie.html",
+        "https://radarmeczy.pl/liga/370",
+        "http://www.90minut.pl/liga/1/liga15120.html"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "liga": {
+      "wartosc": "Klasa B • wielkopolska, grupa I",
+      "zrodla": [
+        "https://regionalnyfutbol.pl/liga%2Cklasa-b-wielkopolska-grupa-poznan-i-sezon-2026-2027%2Churagan-jastrowie.html",
+        "https://radarmeczy.pl/liga/370",
+        "http://www.90minut.pl/liga/1/liga15120.html"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "wojewodztwo": {
+      "wartosc": "wielkopolskie",
+      "zrodla": [
+        "https://regionalnyfutbol.pl/liga%2Cklasa-b-wielkopolska-grupa-poznan-i-sezon-2026-2027%2Churagan-jastrowie.html",
+        "https://radarmeczy.pl/liga/370",
+        "http://www.90minut.pl/liga/1/liga15120.html"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    }
+  },
+  {
+    "nazwaWGrze": {
+      "wartosc": "LKS Gorzyce Małe",
+      "zrodla": [
+        "ZADANIE_ASTRA_PILKA_11.md#lista-1"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "nazwaWZrodle": {
+      "wartosc": "LKS Gorzyce Małe Baby",
+      "zrodla": [
+        "https://wielkopolskizpn.pl/rozgrywki?class=203&group=4140&liga=76&queue=6&round=2&year=21"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "liga": {
+      "wartosc": "Klasa B • wielkopolska, grupa XIV",
+      "zrodla": [
+        "https://wielkopolskizpn.pl/rozgrywki?class=203&group=4140&liga=76&queue=6&round=2&year=21"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "wojewodztwo": {
+      "wartosc": "wielkopolskie",
+      "zrodla": [
+        "https://wielkopolskizpn.pl/rozgrywki?class=203&group=4140&liga=76&queue=6&round=2&year=21"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "herb": {
+      "wartosc": "herby/polska/wielkopolskie/lks-gorzyce-male.png",
+      "zrodla": [
+        "https://wielkopolskizpn.pl/rozgrywki?class=203&group=4140&liga=76&queue=6&round=2&year=21",
+        "https://cdn.laczynaspilka.pl/content/static/pz/images/6/0/b/649ed03da893e47ddc069b06__w64__h64"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "rozmiarHerbu": {
+      "wartosc": "64 × 64 px, mała rozdzielczość",
+      "zrodla": [
+        "https://wielkopolskizpn.pl/rozgrywki?class=203&group=4140&liga=76&queue=6&round=2&year=21",
+        "https://cdn.laczynaspilka.pl/content/static/pz/images/6/0/b/649ed03da893e47ddc069b06__w64__h64"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    }
+  },
+  {
+    "nazwaWGrze": {
+      "wartosc": "LKS Piotrowo",
+      "zrodla": [
+        "ZADANIE_ASTRA_PILKA_11.md#lista-1"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "nazwaWZrodle": {
+      "wartosc": "LKS PIOTROWO",
+      "zrodla": [
+        "https://wielkopolskizpn.pl/rozgrywki?class=203&group=4135&liga=76&queue=1&round=2&year=21"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "liga": {
+      "wartosc": "Klasa B • wielkopolska, grupa III",
+      "zrodla": [
+        "https://wielkopolskizpn.pl/rozgrywki?class=203&group=4135&liga=76&queue=1&round=2&year=21"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "wojewodztwo": {
+      "wartosc": "wielkopolskie",
+      "zrodla": [
+        "https://wielkopolskizpn.pl/rozgrywki?class=203&group=4135&liga=76&queue=1&round=2&year=21"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    }
+  },
+  {
+    "nazwaWGrze": {
+      "wartosc": "LZS Wąsowo",
+      "zrodla": [
+        "ZADANIE_ASTRA_PILKA_11.md#lista-1"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "nazwaWZrodle": {
+      "wartosc": "LZS Wąsowo",
+      "zrodla": [
+        "https://wielkopolskizpn.pl/rozgrywki?class=203&group=4134&liga=76&queue=1&round=2&year=21"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "liga": {
+      "wartosc": "Klasa B • wielkopolska, grupa IV",
+      "zrodla": [
+        "https://wielkopolskizpn.pl/rozgrywki?class=203&group=4134&liga=76&queue=1&round=2&year=21"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "wojewodztwo": {
+      "wartosc": "wielkopolskie",
+      "zrodla": [
+        "https://wielkopolskizpn.pl/rozgrywki?class=203&group=4134&liga=76&queue=1&round=2&year=21"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "herb": {
+      "wartosc": "herby/polska/wielkopolskie/lzs-wasowo.png",
+      "zrodla": [
+        "https://wielkopolskizpn.pl/rozgrywki?class=203&group=4134&liga=76&queue=1&round=2&year=21",
+        "https://cdn.laczynaspilka.pl/content/static/pz/images/c/d/3/614b875b94a3b9d06f4273dc__w64__h64"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "rozmiarHerbu": {
+      "wartosc": "64 × 64 px, mała rozdzielczość",
+      "zrodla": [
+        "https://wielkopolskizpn.pl/rozgrywki?class=203&group=4134&liga=76&queue=1&round=2&year=21",
+        "https://cdn.laczynaspilka.pl/content/static/pz/images/c/d/3/614b875b94a3b9d06f4273dc__w64__h64"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    }
+  },
+  {
+    "nazwaWGrze": {
+      "wartosc": "Lampart Gostyń",
+      "zrodla": [
+        "ZADANIE_ASTRA_PILKA_11.md#lista-1"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "nazwaWZrodle": {
+      "wartosc": "Lampart Gostyń",
+      "zrodla": [
+        "https://regionalnyfutbol.pl/klub%2Clampart-gostyn%2Csezon-2026-2027.html",
+        "http://www.90minut.pl/liga/1/liga15129.html",
+        "https://radarmeczy.pl/mecz/19810"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "liga": {
+      "wartosc": "Klasa B • wielkopolska, grupa X",
+      "zrodla": [
+        "https://regionalnyfutbol.pl/klub%2Clampart-gostyn%2Csezon-2026-2027.html",
+        "http://www.90minut.pl/liga/1/liga15129.html",
+        "https://radarmeczy.pl/mecz/19810"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "wojewodztwo": {
+      "wartosc": "wielkopolskie",
+      "zrodla": [
+        "https://regionalnyfutbol.pl/klub%2Clampart-gostyn%2Csezon-2026-2027.html",
+        "http://www.90minut.pl/liga/1/liga15129.html",
+        "https://radarmeczy.pl/mecz/19810"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    }
+  },
+  {
+    "nazwaWGrze": {
+      "wartosc": "Leśnik Świętno",
+      "zrodla": [
+        "ZADANIE_ASTRA_PILKA_11.md#lista-1"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "nazwaWZrodle": {
+      "wartosc": "LEŚNIK Świętno",
+      "zrodla": [
+        "https://wielkopolskizpn.pl/rozgrywki?class=203&group=4130&liga=76&queue=2&round=2&year=21"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "liga": {
+      "wartosc": "Klasa B • wielkopolska, grupa VIII",
+      "zrodla": [
+        "https://wielkopolskizpn.pl/rozgrywki?class=203&group=4130&liga=76&queue=2&round=2&year=21"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "wojewodztwo": {
+      "wartosc": "wielkopolskie",
+      "zrodla": [
+        "https://wielkopolskizpn.pl/rozgrywki?class=203&group=4130&liga=76&queue=2&round=2&year=21"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "herb": {
+      "wartosc": "herby/polska/wielkopolskie/lesnik-swietno.png",
+      "zrodla": [
+        "https://wielkopolskizpn.pl/rozgrywki?class=203&group=4130&liga=76&queue=2&round=2&year=21",
+        "https://cdn.laczynaspilka.pl/content/static/pz/images/7/9/5/6a745e93a893e47ddc150597__w64__h64"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "rozmiarHerbu": {
+      "wartosc": "64 × 64 px, mała rozdzielczość",
+      "zrodla": [
+        "https://wielkopolskizpn.pl/rozgrywki?class=203&group=4130&liga=76&queue=2&round=2&year=21",
+        "https://cdn.laczynaspilka.pl/content/static/pz/images/7/9/5/6a745e93a893e47ddc150597__w64__h64"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    }
+  },
+  {
+    "nazwaWGrze": {
+      "wartosc": "Olimpia Stary Lubosz",
+      "zrodla": [
+        "ZADANIE_ASTRA_PILKA_11.md#lista-1"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "nazwaWZrodle": {
+      "wartosc": "Olimpia Stary Lubosz",
+      "zrodla": [
+        "https://regionalnyfutbol.pl/liga%2Cklasa-b-wielkopolska-grupa-poznan-ix-sezon-2026-2027%2Cpks-ii-racot-turew.html",
+        "https://www.ktowygral.info/druzyna/olimpia-stary-lubosz/2026-2027",
+        "https://radarmeczy.pl/klub/3530-olimpia-stary-lubosz"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "liga": {
+      "wartosc": "Klasa B • wielkopolska, grupa IX",
+      "zrodla": [
+        "https://regionalnyfutbol.pl/liga%2Cklasa-b-wielkopolska-grupa-poznan-ix-sezon-2026-2027%2Cpks-ii-racot-turew.html",
+        "https://www.ktowygral.info/druzyna/olimpia-stary-lubosz/2026-2027",
+        "https://radarmeczy.pl/klub/3530-olimpia-stary-lubosz"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "wojewodztwo": {
+      "wartosc": "wielkopolskie",
+      "zrodla": [
+        "https://regionalnyfutbol.pl/liga%2Cklasa-b-wielkopolska-grupa-poznan-ix-sezon-2026-2027%2Cpks-ii-racot-turew.html",
+        "https://www.ktowygral.info/druzyna/olimpia-stary-lubosz/2026-2027",
+        "https://radarmeczy.pl/klub/3530-olimpia-stary-lubosz"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    }
+  },
+  {
+    "nazwaWGrze": {
+      "wartosc": "Piast Zalesie",
+      "zrodla": [
+        "ZADANIE_ASTRA_PILKA_11.md#lista-1"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "nazwaWZrodle": {
+      "wartosc": "Piast Zalesie",
+      "zrodla": [
+        "https://regionalnyfutbol.pl/liga%2Cklasa-b-wielkopolska-grupa-poznan-i-sezon-2026-2027%2Cjednosc-zakrzewo.html",
+        "https://radarmeczy.pl/liga/370",
+        "http://www.90minut.pl/liga/1/liga15120.html"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "liga": {
+      "wartosc": "Klasa B • wielkopolska, grupa I",
+      "zrodla": [
+        "https://regionalnyfutbol.pl/liga%2Cklasa-b-wielkopolska-grupa-poznan-i-sezon-2026-2027%2Cjednosc-zakrzewo.html",
+        "https://radarmeczy.pl/liga/370",
+        "http://www.90minut.pl/liga/1/liga15120.html"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "wojewodztwo": {
+      "wartosc": "wielkopolskie",
+      "zrodla": [
+        "https://regionalnyfutbol.pl/liga%2Cklasa-b-wielkopolska-grupa-poznan-i-sezon-2026-2027%2Cjednosc-zakrzewo.html",
+        "https://radarmeczy.pl/liga/370",
+        "http://www.90minut.pl/liga/1/liga15120.html"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    }
+  },
+  {
+    "nazwaWGrze": {
+      "wartosc": "Rzemieślnik Mąkoszyce",
+      "zrodla": [
+        "ZADANIE_ASTRA_PILKA_11.md#lista-1"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "nazwaWZrodle": {
+      "wartosc": "KS RZEMIEŚLNIK MĄKOSZYCE",
+      "zrodla": [
+        "https://wielkopolskizpn.pl/rozgrywki?class=203&group=4140&liga=76&queue=6&round=2&year=21"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "liga": {
+      "wartosc": "Klasa B • wielkopolska, grupa XIV",
+      "zrodla": [
+        "https://wielkopolskizpn.pl/rozgrywki?class=203&group=4140&liga=76&queue=6&round=2&year=21"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "wojewodztwo": {
+      "wartosc": "wielkopolskie",
+      "zrodla": [
+        "https://wielkopolskizpn.pl/rozgrywki?class=203&group=4140&liga=76&queue=6&round=2&year=21"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    }
+  },
+  {
+    "nazwaWGrze": {
+      "wartosc": "Skorpion Rożnowo",
+      "zrodla": [
+        "ZADANIE_ASTRA_PILKA_11.md#lista-1"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "nazwaWZrodle": {
+      "wartosc": "Skorpion Rożnowo",
+      "zrodla": [
+        "https://wielkopolskizpn.pl/rozgrywki?class=203&group=4136&liga=76&queue=7&round=2&year=21"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "liga": {
+      "wartosc": "Klasa B • wielkopolska, grupa V",
+      "zrodla": [
+        "https://wielkopolskizpn.pl/rozgrywki?class=203&group=4136&liga=76&queue=7&round=2&year=21"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "wojewodztwo": {
+      "wartosc": "wielkopolskie",
+      "zrodla": [
+        "https://wielkopolskizpn.pl/rozgrywki?class=203&group=4136&liga=76&queue=7&round=2&year=21"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    }
+  },
+  {
+    "nazwaWGrze": {
+      "wartosc": "Sparta Kluczewo",
+      "zrodla": [
+        "ZADANIE_ASTRA_PILKA_11.md#lista-1"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "nazwaWZrodle": {
+      "wartosc": "SPARTA KLUCZEWO",
+      "zrodla": [
+        "https://wielkopolskizpn.pl/rozgrywki?class=203&group=4136&liga=76&queue=7&round=2&year=21"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "liga": {
+      "wartosc": "Klasa B • wielkopolska, grupa V",
+      "zrodla": [
+        "https://wielkopolskizpn.pl/rozgrywki?class=203&group=4136&liga=76&queue=7&round=2&year=21"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "wojewodztwo": {
+      "wartosc": "wielkopolskie",
+      "zrodla": [
+        "https://wielkopolskizpn.pl/rozgrywki?class=203&group=4136&liga=76&queue=7&round=2&year=21"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    }
+  },
+  {
+    "nazwaWGrze": {
+      "wartosc": "Sueños Dorados Kórnik",
+      "zrodla": [
+        "ZADANIE_ASTRA_PILKA_11.md#lista-1"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "nazwaWZrodle": {
+      "wartosc": "Suenos Dorados Kórnik",
+      "zrodla": [
+        "https://wielkopolskizpn.pl/rozgrywki?class=203&group=4129&liga=76&year=21"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "liga": {
+      "wartosc": "Klasa B • wielkopolska, grupa VII",
+      "zrodla": [
+        "https://wielkopolskizpn.pl/rozgrywki?class=203&group=4129&liga=76&year=21"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "wojewodztwo": {
+      "wartosc": "wielkopolskie",
+      "zrodla": [
+        "https://wielkopolskizpn.pl/rozgrywki?class=203&group=4129&liga=76&year=21"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    }
+  },
+  {
+    "nazwaWGrze": {
+      "wartosc": "Talenty Poznań",
+      "zrodla": [
+        "ZADANIE_ASTRA_PILKA_11.md#lista-1"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "nazwaWZrodle": {
+      "wartosc": "AP TALENTY POZNAŃ",
+      "zrodla": [
+        "https://wielkopolskizpn.pl/rozgrywki?class=203&group=4136&liga=76&queue=7&round=2&year=21"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "liga": {
+      "wartosc": "Klasa B • wielkopolska, grupa V",
+      "zrodla": [
+        "https://wielkopolskizpn.pl/rozgrywki?class=203&group=4136&liga=76&queue=7&round=2&year=21"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "wojewodztwo": {
+      "wartosc": "wielkopolskie",
+      "zrodla": [
+        "https://wielkopolskizpn.pl/rozgrywki?class=203&group=4136&liga=76&queue=7&round=2&year=21"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "herb": {
+      "wartosc": "herby/polska/wielkopolskie/talenty-poznan.png",
+      "zrodla": [
+        "https://wielkopolskizpn.pl/rozgrywki?class=203&group=4136&liga=76&queue=7&round=2&year=21",
+        "https://cdn.laczynaspilka.pl/content/static/pz/images/0/7/e/610e7272eeb389649d4a9e70__w64__h64"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "rozmiarHerbu": {
+      "wartosc": "64 × 64 px, mała rozdzielczość",
+      "zrodla": [
+        "https://wielkopolskizpn.pl/rozgrywki?class=203&group=4136&liga=76&queue=7&round=2&year=21",
+        "https://cdn.laczynaspilka.pl/content/static/pz/images/0/7/e/610e7272eeb389649d4a9e70__w64__h64"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    }
+  },
+  {
+    "nazwaWGrze": {
+      "wartosc": "Unia Blizanów",
+      "zrodla": [
+        "ZADANIE_ASTRA_PILKA_11.md#lista-1"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "nazwaWZrodle": {
+      "wartosc": "Unia Blizanów",
+      "zrodla": [
+        "https://regionalnyfutbol.pl/klub%2Cunia-blizanow%2Csezon-2026-2027.html",
+        "http://www.90minut.pl/liga/1/liga15132.html",
+        "https://symuliga.pl/match/161515/ks-kamien-unia-blizanow"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "liga": {
+      "wartosc": "Klasa B • wielkopolska, grupa XIII",
+      "zrodla": [
+        "https://regionalnyfutbol.pl/klub%2Cunia-blizanow%2Csezon-2026-2027.html",
+        "http://www.90minut.pl/liga/1/liga15132.html",
+        "https://symuliga.pl/match/161515/ks-kamien-unia-blizanow"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    },
+    "wojewodztwo": {
+      "wartosc": "wielkopolskie",
+      "zrodla": [
+        "https://regionalnyfutbol.pl/klub%2Cunia-blizanow%2Csezon-2026-2027.html",
+        "http://www.90minut.pl/liga/1/liga15132.html",
+        "https://symuliga.pl/match/161515/ks-kamien-unia-blizanow"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    }
+  }
+]

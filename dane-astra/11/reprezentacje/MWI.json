@@ -1,0 +1,44 @@
+{
+  "prezesFederacji": {
+    "wartosc": "Fleetwood Haiya",
+    "zrodla": [
+      "https://www.cafonline.com/en/inside-caf/member-associations/malawi/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "siedziba": {
+    "wartosc": "Chiwembe Technical Centre,Off Chiwembe Road - LIMBE",
+    "zrodla": [
+      "https://www.cafonline.com/en/inside-caf/member-associations/malawi/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "herbFederacji": {
+    "wartosc": "herby/federacje/MWI.png",
+    "zrodla": [
+      "https://www.thesportsdb.com/team/136494-malawi",
+      "https://r2.thesportsdb.com/images/media/team/badge/dr3txb1718412985.png",
+      "https://football-logos.cc/malawi/malawi-national-team/",
+      "https://assets.football-logos.cc/logos/malawi/700x700/malawi-national-team.45f1259c.png"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": false
+  },
+  "rozmiarHerbu": {
+    "wartosc": "512 × 512 px",
+    "zrodla": [
+      "https://www.thesportsdb.com/team/136494-malawi",
+      "https://r2.thesportsdb.com/images/media/team/badge/dr3txb1718412985.png",
+      "https://football-logos.cc/malawi/malawi-national-team/",
+      "https://assets.football-logos.cc/logos/malawi/700x700/malawi-national-team.45f1259c.png"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": false
+  }
+}
