@@ -308,7 +308,11 @@ export function dobierzStroje(dom: Klub, gosc: Klub, mojaStrona: "dom" | "gosc",
   // sędzia: najpierw komplet wyraźnie odmienny (ostry próg jak u bramkarza — np. czarny sędzia nie do czarno-białych pasów),
   // potem zwykły próg, na końcu najmniej podobny
   const sedzia = SEDZIA.find((k) => !wszystkie.some((w) => zlewaSieBr(k, w))) ?? SEDZIA.find((k) => !wszystkie.some((w) => zlewaSie(k, w))) ?? SEDZIA[najlepszy(SEDZIA, wszystkie)];
-  return { dom: { pole: kd.pole[d0], br: brD }, gosc: { pole: kg.pole[g0], br: brG }, sedzia, wyborDom: [d0, d1], wyborGosc: [g0, g1], kolizja, uwagi };
+  // 2.1.26 [stroje] (G13, Podhale: spodenki w kolorze barw zamiast z kompletu): komplet z pola bez spodenek / getrów w danych
+  // dostaje je jawnie — tak jak rysuje go podgląd 2D (StrojSvg) i generator ubioru (strojUbioru): spodenki = dodatek, getry = baza.
+  // Sceny 3D brały brakujące spodenki z barw klubu (nowa scena: barwyKlubu[1]) — czerwono-biały komplet z żółtymi spodenkami.
+  const jawny = (k: Kit): Kit => (k.spodenki && k.getry ? k : { ...k, spodenki: k.spodenki ?? k.dodatek, getry: k.getry ?? k.baza });
+  return { dom: { pole: jawny(kd.pole[d0]), br: brD }, gosc: { pole: jawny(kg.pole[g0]), br: brG }, sedzia, wyborDom: [d0, d1], wyborGosc: [g0, g1], kolizja, uwagi };
 }
 /** Zapasowa koszulka bramkarza (łatka 1.3): pierwszy kolor z palety bramkarskiej (kolejność z nazwy klubu — każdy klub wozi
  *  inne zapasowe), który wyraźnie odróżnia się od `inne` (obie drużyny i drugi bramkarz) i zostawia sędziom kolor PZPN;
