@@ -1,5 +1,7 @@
 # DZIEWIĄTKA — notatka przekazania (punkt zapisu projektu)
 
+⛔⛔ ZASADA NADRZĘDNA GRACZA (25.12.2026): każda postać w grze ma się maksymalnie różnić od innych – twarz (kształt głowy, szczęka, nos, oczy, usta, uszy, wiek, cera), włosy, zarost, sylwetka, postawa i ruch, nie tylko fryzura i wzrost. Dotyczy wszystkich osób, odmian i 4 karier; ta sama osoba wygląda zawsze tak samo.
+
 Ten plik to „punkt zapisu" całej dotychczasowej pracy nad grą. Jeśli czytasz go w nowej sesji/na nowym
 koncie: przeczytaj go w całości, potem powiedz użytkownikowi „gotowe, kontynuujemy" i działaj dalej od
 sekcji **„CO JEST W TOKU"**. Cała gra jest w folderze `gra-menedzer/`.
