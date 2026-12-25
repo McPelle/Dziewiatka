@@ -13,3 +13,17 @@ export const KOLOR_STREFY = Object.defineProperties({}, Object.fromEntries((Obje
 /** P118: znak strefy (nie tylko kolor — WCAG 2.1, kryterium 1.4.1) w trybie dla daltonistów. */
 export const ZNAK_STREFY: Record<keyof typeof STREFY_BAZA, string> = { awans: "▲", lm: "★", le: "☆", lk: "☆", barazA: "△", barazU: "▽", spadek: "▼" };
 export type Strefa = keyof typeof STREFY_BAZA;
+
+/** Strefa miejsca (0-based i) wg stref ligi — wspólne dla zakładki Tabela i kafla „Tabela wokół Ciebie” (przeniesione z WierszTabeli, Z16). */
+export function strefaMiejsca(i: number, n: number, z: { awans: number; spadek: number; barazA: [number, number] | null; barazU: [number, number] | null; pomin?: number[] }): Strefa | null {
+  // `pomin` — miejsca drużyn bez prawa awansu (rezerwy): strefa awansu i baraży przesuwa się na kolejne drużyny tabeli
+  const pom = z.pomin ?? [];
+  const skok = pom.filter((m) => m <= i).length; // pominięte drużyny powyżej
+  const bez = pom.includes(i + 1);
+  const j = i - skok; // miejsce wśród drużyn uprawnionych do awansu (0-based)
+  const w = (r: [number, number] | null, x: number) => !!r && x + 1 >= r[0] && x + 1 <= r[1];
+  if (!bez && j < z.awans) return "awans";
+  if (i >= n - z.spadek) return "spadek";
+  if (!bez && w(z.barazA, j)) return "barazA";
+  return w(z.barazU, i) ? "barazU" : null;
+}

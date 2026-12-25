@@ -34,6 +34,7 @@ export interface MeczU {
   k?: [number, number]; // rzuty karne (gospodarz, gość)
   para?: string;        // id pary (dwumecz)
   neutr?: boolean;      // finał — neutralny stadion
+  pdr?: 1;              // P63: podróż drużyn przyjezdnych rozliczona (generatorPucharowEuropejskich/podroze)
   obiekt?: string;      // stadion meczu (np. zastępczy, finał)
   gracz?: boolean;      // mecz klubu gracza
   sedzia?: string;      // obsada (mecze gracza i polskich klubów)

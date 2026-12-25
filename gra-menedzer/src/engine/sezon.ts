@@ -50,6 +50,7 @@ import { epokaPoSezonie, miejscowosciOkregu, migawkaEpoki, nadajTozsamosc, nazwa
 import { stanSwiata } from "./generatorSwiata/stan";
 import { zakazTransferow } from "./wydzialGier";
 import { pzpnPoKolejce, pzpnPrzedKolejka, pzpnPrzedSkladem } from "./pzpnCykl";
+import { osobyFunkcyjne } from "./protokolMeczu"; // P47
 import { zastosujReformePkr } from "./przepisyPzpn/reformaPkr";
 import { aktualizujKronike } from "./dziennik";
 import { serwisKolejki } from "./serwisKraj";
@@ -1660,6 +1661,7 @@ function meczKolejki(s: StanGry, liga: Liga, r: number, dom: string, gosc: strin
       // P47 (2.1.22, sesja 2): składy obu drużyn i widzowie do protokołu meczu (engine/protokolMeczu) — sim i na żywo
       w.sklady = live ? { dom: { xi: [...live.dom.start], lawka: [...new Set([...live.dom.lawka, ...live.dom.zagrali.filter((id) => !live.dom.start.includes(id))])] }, gosc: { xi: [...live.gosc.start], lawka: [...new Set([...live.gosc.lawka, ...live.gosc.zagrali.filter((id) => !live.gosc.start.includes(id))])] } }
         : { dom: { xi: [...dD.sklad] }, gosc: { xi: [...dG.sklad] } }; w.widzowie = widzowie;
+      w.lawkaSztab = { dom: osobyFunkcyjne(s, w.dom), gosc: osobyFunkcyjne(s, w.gosc) }; // P47 (2.1.26): osoby funkcyjne na ławce w dniu meczu
       uzgodnij(s, "kary", "mecz-sankcje"); // księga (1.4.2): kary Komisji Ligi za oprawy/pirotechnikę i rachunki za zniszczenia kibiców — wcześniej „Pozostałe”
       po_meczu(s, w.dom === s.mojKlub, w.gd, w.gg, w.dom, w.gosc);
       uzgodnij(s, "premie", "po-meczu");
@@ -2668,6 +2670,7 @@ function poZaleglym(s: StanGry, liga: Liga, r: number, w: Wynik) {
 }
 
 export function nowySezon(s: StanGry) {
+  const ostatniDzien = (() => { try { return dataGry(s); } catch { return undefined; } })(); // G136: ostatni dzień starego sezonu — przed awansami (data ze szczebla, na którym klub grał)
   rozegrajZalegle(s, null); // 2.1.22: zaległe mecze — najpóźniej przed rozliczeniem sezonu (np. koniec sezonu po zmianie klubu)
   wlaczPrzelozenia(s); // 2.1.22: zaległe mecze w terminie zastępczym — stary zapis od nowego sezonu
   try { zamrozStalych(s); } catch { /* sesja 7: imiona osób stałych do narodzin ludzi świata w tym przełomie — zanim gałęzie trybu rozejdą losowania */ }
@@ -2677,7 +2680,7 @@ export function nowySezon(s: StanGry) {
   try { rozliczSezonSedziow(s); } catch { /* generator sędziów nie może zatrzymać zmiany sezonu */ } // kolegium: awanse/spadki sędziów
   try { zapewnijPrzynaleznosc(s); } catch { /* przynależność nie może zatrzymać zmiany sezonu */ } // kluby dodane w trakcie sezonu (klub gracza, rezerwy)
   const mZap = (() => { try { return migawkaZapisow(s); } catch { return {}; } })(); // 2.1.9: zapisy umów — stan przed awansami i spadkami
-  try { nowySezonWlasciwy(s); } finally { wprowadzoneTeraz = new Set(); /* lista jednego przełomu — nie przechodzi do następnego ani do innej gry */ for (const id of Object.keys(s.kluby)) { unikalneNazwiska(s, id); uzupelnijNumery(s, s.kluby[id]); } przytnijDoJednejRundy(s); }
+  try { nowySezonWlasciwy(s, ostatniDzien); } finally { wprowadzoneTeraz = new Set(); /* lista jednego przełomu — nie przechodzi do następnego ani do innej gry */ for (const id of Object.keys(s.kluby)) { unikalneNazwiska(s, id); uzupelnijNumery(s, s.kluby[id]); } przytnijDoJednejRundy(s); }
   try { zmianySwiataNaDzis(s); } catch { /* sesja 7: zmiany prawdziwego świata od nowego sezonu (nazwy lig i klubów, przepisy) */ }
   try { rozliczZapisySezonu(s, mZap, (zid) => s.karieraZawodnika?.zawodnikId === zid); } catch (e) { console.warn("Zapisy umów po sezonie", e); } // premie za awans/utrzymanie/występy/lojalność, obniżka i klauzula po spadku
   try { realniOdchodzaPoSpadku(s, (z, kl) => zapiszTransfer(s, z, kl, undefined, "rozwiazanie")); } catch { /* łowca N24: prawdziwi zawodowcy nie zostają w IV lidze i niżej po spadku klubu */ }
@@ -2765,7 +2768,7 @@ function wyzszyZespolWLidze(s: StanGry, k: Klub, ids: string[]): boolean {
   return ids.some((x) => x !== k.id && s.kluby[x]?.rezerwaDla === k.rezerwaDla && numerZespolu(s.kluby[x]) < n);
 }
 
-function nowySezonWlasciwy(s: StanGry) {
+function nowySezonWlasciwy(s: StanGry, ostatniDzien?: Date) {
   wprowadzoneTeraz = new Set();
   wyczyscAwanseSpozaStrefy(s.sezon); // generatorAwansowSpadkow: rejestr awansów spoza strefy (rezerwy, uzupełnienie) — dla testów gry
   skautingNowySezon(s);
@@ -3551,7 +3554,7 @@ function nowySezonWlasciwy(s: StanGry) {
   przelomSezonuFinansow(s); // księga finansów (+ monitoring kosztów kadry UEFA): domknięcie sezonu (sumy kategorii → historia)
   s.sezon++;
   dotacjaGminy(s); // klub amatorski: dotacja z gminy na nowy sezon
-  if (!s.zwolniony) rozpocznijOkres(s, "lato"); // okres letni: urlop + przygotowania (sparingi, obóz, testy)
+  if (!s.zwolniony) rozpocznijOkres(s, "lato", ostatniDzien); // okres letni: urlop + przygotowania (sparingi, obóz, testy)
   // Jubileusz klubu: okrągła rocznica założenia (25/50/75/100…) — mecz gali, oprawa kibiców, zastrzyk entuzjazmu.
   { const mk = s.kluby[s.mojKlub];
     if (mk?.zalozony) {

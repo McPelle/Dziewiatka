@@ -52,6 +52,11 @@ export function smaczkiBDnia(s: StanGry): void {
   const st = stanB(s); const dzis = isoB(dataB(s));
   if (st.ostatniDzien === dzis) return; // ten sam dzień kalendarza (koniec sezonu: data stoi) — bez powtórek
   st.ostatniDzien = dzis;
+  // 5.2 (sesja 2): porządek w zapisie — wpisy osób, których nie ma już w świecie gry (koniec kariery, odejście ze świata), rosły
+  // bez końca (dziennik, wyjazdy, testy…). Zostaje zawodnik kariery (licencje i wybory po karierze — koniecKariery/poKarierze)
+  // i każdy, kto jest w świecie (powrót do klubu gracza — ta sama historia). Ta sama reguła w obu trybach, co dzień gry.
+  { const kz = (s as StanGry & { karieraZawodnika?: { zawodnikId?: string } }).karieraZawodnika?.zawodnikId;
+    for (const id of Object.keys(st.osoby)) if (!s.zawodnicy[id] && id !== kz) delete st.osoby[id]; }
   const kluby = new Map<string, OsobaB[]>();
   for (const id of ids) {
     const z = s.zawodnicy[id]; if (!z) continue;

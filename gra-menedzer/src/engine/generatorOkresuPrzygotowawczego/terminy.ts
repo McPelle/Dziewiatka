@@ -14,8 +14,8 @@ import { dataSlownie, iso, plusDni, zIso } from "./los";
 export interface RamyOkresu { start: Date; urlop: number; przygotowania: number; koniec: Date; startRundy: Date; koniecRundy?: Date }
 
 /** Ramy okresu klubu na danym szczeblu: data startu urlopu, długości i pierwszy mecz rundy. */
-export function ramyOkresu(s: StanGry, poziom: number, rodzaj: Rodzaj): RamyOkresu {
-  const o = okresyDlaPoziomu(s, poziom, rodzaj);
+export function ramyOkresu(s: StanGry, poziom: number, rodzaj: Rodzaj, najwczesniej?: Date): RamyOkresu {
+  const o = okresyDlaPoziomu(s, poziom, rodzaj, najwczesniej);
   let start = new Date(o.start.getFullYear(), o.start.getMonth(), o.start.getDate());
   let urlop = o.urlop, przyg = o.przygotowania;
   const koniec = plusDni(start, urlop + przyg);
@@ -47,7 +47,8 @@ export function klubWEuropie(s: StanGry, klubId: string): boolean {
 /** Wszystkie terminy okresu dla klubu (gracza lub AI). */
 export function terminyOkresu(s: StanGry, klubId: string, rodzaj: Rodzaj): Termin[] {
   const k = s.kluby[klubId]; if (!k) return [];
-  const r = ramyOkresu(s, k.poziom, rodzaj);
+  const najw = klubId === s.mojKlub && s.okres?.rodzaj === rodzaj && s.okres.najwczesniej ? new Date(s.okres.najwczesniej) : undefined; // G136: styk sezonów
+  const r = ramyOkresu(s, k.poziom, rodzaj, najw);
   const od = iso(r.start), doD = iso(r.koniec);
   const w = (d: string) => d >= od && d <= doD;
   const t: Termin[] = [];

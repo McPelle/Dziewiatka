@@ -21,6 +21,7 @@ import { CeremoniaMistrza } from "./CeremoniaMistrza";
 import { statyKlubowe } from "../engine/statyKlubowe";
 import { kwalifikacjaEuropejska } from "../engine/europa";
 import { KOLOR_STREFY, LegendaStref, NaglowekZakladki, type StrefaLegendy } from "./ds/ekrany";
+import { strefaMiejsca } from "./WierszTabeli"; // Z16
 import { useUklad, uklad, wg } from "./ds/responsywnosc";
 import { wierszWirtualny } from "./ds/listaStopniowa";
 import type { KatJun } from "../engine/types";
@@ -50,13 +51,15 @@ export function Tabela({ s, juniorzy, zawodnik }: { s: StanGry; juniorzy?: KatJu
   const liga = s.ligi[Math.max(0, poziom - 1)];
   const tabela = tabelaLigi(s, liga);
   const strefy = strefyTabeli(s, poziom, tabela.length);
-  const wStrefie = (i: number, z: [number, number] | null) => !!z && i + 1 >= z[0] && i + 1 <= z[1];
   // puchary europejskie z Ekstraklasy (engine/europa → lista dostępu UEFA): mistrz i wicemistrz — eliminacje LM, kolejne — LK
   // (zdobywca Pucharu Polski nieznany w trakcie sezonu — gdy wygra klub z czołówki, 3. miejsce przechodzi do LE)
   const euro = (i: number) => (poziom === 1 ? kwalifikacjaEuropejska(1, i + 1, false) : null);
-  const kolorStrefy = (i: number): string => i < strefy.awans ? KOLOR_STREFY.awans : i >= tabela.length - strefy.spadek ? KOLOR_STREFY.spadek
+  // Z16 (2.1.26): strefa miejsca z tej samej funkcji co skrócona tabela na pulpicie (WierszTabeli.strefaMiejsca) — z pominięciem
+  // drużyn bez prawa awansu (rezerwy: strefa awansu i baraży przechodzi na kolejne drużyny); dotąd pełna tabela tego nie robiła
+  const kolorStrefy = (i: number): string => { const z = strefaMiejsca(i, tabela.length, strefy);
+    return z === "awans" || z === "spadek" ? KOLOR_STREFY[z]
     : euro(i) === "LM" ? KOLOR_STREFY.lm : euro(i) === "LE" ? KOLOR_STREFY.le : euro(i) === "LK" ? KOLOR_STREFY.lk
-    : wStrefie(i, strefy.barazA) ? KOLOR_STREFY.barazA : wStrefie(i, strefy.barazU) ? KOLOR_STREFY.barazU : "transparent";
+    : z ? KOLOR_STREFY[z] : "transparent"; };
   const zakres = (z: [number, number]) => (z[0] === z[1] ? `${z[0]}.` : `${z[0]}–${z[1]}.`);
   const legenda: StrefaLegendy[] = [
     ...(strefy.awans ? [{ kolor: KOLOR_STREFY.awans, tekst: `Awans · ${zakres([1, strefy.awans])}` }] : []),
@@ -183,7 +186,7 @@ export function Tabela({ s, juniorzy, zawodnik }: { s: StanGry; juniorzy?: KatJu
                       <Text style={{ color: kolor === "transparent" ? K.tekst : "#08130c", fontWeight: "900", fontSize: 12 }}>{i + 1}</Text>
                     </View>
                     <Herb klub={k} rozmiar={herbW} />
-                    <Text numberOfLines={2} style={[st.tekst, { flex: 1, minWidth: 0, marginLeft: Math.max(6, KOL.herb - 22), fontWeight: moj ? "800" : "500", fontSize: k.nazwa.length > 20 ? 12.5 : k.nazwa.length > 15 ? 13.5 : 14, lineHeight: k.nazwa.length > 15 ? 16 : undefined }]}>{nazwaWyswietlana(k.nazwa)}{k.karaPunktowa ? ` (−${k.karaPunktowa} pkt)` : ""}{k.wycofanaZRozgrywek != null ? " (wycofana)" : ""}</Text>
+                    <Text numberOfLines={3} /* Z8: 320 px — „Bruk-Bet Termalica Nieciecza” w 3 liniach */ style={[st.tekst, { flex: 1, minWidth: 0, marginLeft: Math.max(6, KOL.herb - 22), fontWeight: moj ? "800" : "500", fontSize: k.nazwa.length > 20 ? 12.5 : k.nazwa.length > 15 ? 13.5 : 14, lineHeight: k.nazwa.length > 15 ? 16 : undefined }]}>{nazwaWyswietlana(k.nazwa)}{k.karaPunktowa ? ` (−${k.karaPunktowa} pkt)` : ""}{k.wycofanaZRozgrywek != null ? " (wycofana)" : ""}</Text>
                     {pelna ? <>
                       <Text style={{ width: KOL.ovr, textAlign: "center", color: M.akcent, fontWeight: "800", fontSize: 12.5 }}>{silaKlubu(s, w.klubId).toFixed(0)}</Text>
                       {[w.m, w.w, w.r, w.p].map((x, j) => (
@@ -216,7 +219,7 @@ export function Tabela({ s, juniorzy, zawodnik }: { s: StanGry; juniorzy?: KatJu
                 <View key={w.klubId} style={[st.wiersz, { gap: 8, paddingVertical: 6, borderTopWidth: i ? 1 : 0, borderTopColor: K.linia }]}>
                   <Text style={[st.maly, { width: 18, fontWeight: "800" }]}>{i + 1}.</Text>
                   <Herb klub={s.kluby[w.klubId]} rozmiar={22} />
-                  <Text style={[st.tekst, { flex: 1, fontSize: 14 }]} numberOfLines={1}>{nazwaWyswietlana(s.kluby[w.klubId].nazwa)}</Text>
+                  <Text style={[st.tekst, { flex: 1, fontSize: 14 }]} numberOfLines={2} /* Z8: długie nazwy klubów bez „…” */>{nazwaWyswietlana(s.kluby[w.klubId].nazwa)}</Text>
                   <Text style={{ color: K.zielony, fontWeight: "900", fontSize: 15 }}>{w.bs}</Text>
                   <Text style={[st.maly, { fontSize: 11 }]}>str.</Text>
                 </View>

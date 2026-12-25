@@ -141,6 +141,7 @@ export function delegatPoMeczu(s: StanGry, w: Wynik | undefined, r: number): str
   let nagranie = 0;
   if (rap) {
     const d = rap.delegat;
+    if (w.sedzia) w.sedzia.delegat = { nazwisko: pelne(d), organ: d.organ, profil: d.profil, ocena: rap.ocena, uwagi: [...rap.uwagi] }; // P47: protokół meczu (delegat i jego uwagi)
     const koszt = kosztDelegata(s, k.poziom);
     // pierwszy mecz sezonu z delegatem: informacja, kto płaci (szczebel centralny — PZPN)
     const pierwszy = !(st.delegaci ?? []).some((x) => x.sezon === s.sezon);
