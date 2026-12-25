@@ -269,6 +269,8 @@ import { skanujTwarz, modelPunktow, punktyModelu, MORFY_SKANU } from "../../src/
 import { opcjeSkanu } from "../../src/ui/skaner/adapter";
 import { skanerDostepny } from "../../src/ui/skaner/dostepnosc";
 import { wartosciBazowe } from "../../src/ui/zawodnik/wygladSchemat";
+import { dataGry, poOstatnimMeczuJesieni } from "../../src/engine/extranet";
+import { polowaLigi } from "../../src/engine/kalendarz";
 
 const GRA = path.resolve(__dirname, "../..");
 const argv = process.argv.slice(2);
@@ -925,6 +927,16 @@ console.log("20. Kalendarz 1:1 menedżer/zawodnik — te same komponenty, te sam
   zs = cisza(() => stworzKariereZawodnika(zs, { imie: "Karol", nazwisko: "Kalendarzowy", dataUr: `03.03.${zs.sezon - 20}`, pozS: "NAP", noga: "prawa", wzrost: 181, start: "amator", klubId: kl.klubId }));
   // ten sam świat bez kariery zawodnika = widok menedżera tego klubu (kalendarz czyta tylko świat i klub)
   const ms = JSON.parse(JSON.stringify(zs)) as typeof zs; delete ms.karieraZawodnika;
+  // 2.1.26: data nigdy się nie cofa — „koniec jesieni” (extranet.poOstatnimMeczuJesieni) to ta sama kolejka co przerwa zimowa
+  // (kalendarz.polowaLigi), na KAŻDYM szczeblu, w tym i w przyszłym sezonie (1. Liga: 18 z 34; dotąd 17 = tydzień grudnia dwa razy)
+  { const moj = ms.mojKlub, sez = ms.sezon, okr = ms.okres, kol = ms.kolejka, dz = ms.dzien, zim = ms.zimaSezon, zle: string[] = []; let szczebli = 0, par = 0;
+    ms.okres = undefined;
+    for (const ds of [0, 1]) for (const lg of ms.ligi) { const id = lg.kluby.find((x) => ms.kluby[x]?.poziom === lg.poziom); const n = lg.terminarz.length; if (!id || n < 4) continue;
+      ms.mojKlub = id; ms.sezon = sez + ds; ms.zimaSezon = undefined; szczebli++; const pol = polowaLigi(ms, undefined, n); let pop = 0;
+      for (let k = 0; k < n; k++) { ms.kolejka = k; par++; if (poOstatnimMeczuJesieni(ms, n) !== (k === pol && k > 0)) zle.push(`${lg.nazwa} ${ms.sezon}: koniec jesieni w ${k}, przerwa po ${pol}`);
+        if (k === pol) ms.zimaSezon = ms.sezon; ms.dzien = 0; const t = dataGry(ms).getTime(); if (t < pop) zle.push(`${lg.nazwa} ${ms.sezon}: kolejka ${k + 1} przed dniem kolejki ${k}`); ms.dzien = 5; pop = dataGry(ms).getTime(); } }
+    ms.mojKlub = moj; ms.sezon = sez; ms.okres = okr; ms.kolejka = kol; ms.dzien = dz; ms.zimaSezon = zim;
+    ok(szczebli >= 10 && !zle.length, `data nie cofa się między kolejkami na żadnym szczeblu (${szczebli} lig × sezonów, ${par} kolejek): ${zle.length ? zle.slice(0, 4).join("; ") : "bez błędu"}`); }
   const KOL = { zielony: "z", czerwony: "c", akcent: "a", szary: "s" };
   const dzis = kartaDnia(zs)?.data ?? new Date(zs.sezon, 6, 1);
   const wpisy = (s: typeof ms) => JSON.stringify([...zdarzeniaKalendarza(s, dzis, KOL).entries()].sort(([a], [b]) => a.localeCompare(b)).map(([k, w]) => [k, w.map((x) => [x.ikona, x.tekst])]));
@@ -2979,12 +2991,16 @@ async function sekcja2115OpaskaKapitana() {
   const rozg = [{ rodzaj: "uefa", fazaUefa: "liga", poziom: 0 }, { rodzaj: "uefa", fazaUefa: "eliminacje", poziom: 0 }, { rodzaj: "liga", poziom: 1 }, { rodzaj: "liga", poziom: 5 }, { rodzaj: "pucharPolski", poziom: 3 }];
   const typ = (k: { euro?: boolean; kategoria?: string; nazwa: string; poziom: number }) => k.euro ? "kluby UEFA" : k.kategoria ? `juniorzy ${k.kategoria}` : /\s(II|III|IV)(\s|$)/.test(k.nazwa) ? "rezerwy" : k.poziom <= 4 ? "seniorzy (szczebel centralny)" : "seniorzy (ZPN)";
   const grupy = new Map<string, { n: number; zle: string[] }>();
+  // 2.1.18 / G41 (2.1.27): opaska odcina się od rękawu kontrastem ≥ 3:1 ALBO cienką kontrastową krawędzią (krawedz, kontrastKrawedzi ≥ 3)
+  // — opaska w barwach klubu zostaje klubowa (wzór gracza: tło w barwach drużyny), zamiast uciekać w biel/czerń/żółć
+  const odcina = (op: { kolor: string; kontrast: number; krawedz?: boolean; kontrastKrawedzi?: number }, rek: string) =>
+    (op.kontrast >= 3 && op.kolor.toLowerCase() !== rek.toLowerCase()) || (!!op.krawedz && (op.kontrastKrawedzi ?? 0) >= 3);
   for (const k of RJ.klubyKanonicznie()) {
     const kt = kity({ nazwa: k.nazwa } as never, k.kategoria as never), g = grupy.get(typ(k)) ?? { n: 0, zle: [] }; grupy.set(typ(k), g);
     for (const kit of [...kt.pole, ...kt.bramkarz]) for (const r of rozg) {
       const rek = GU.kolorRekawa({ koszulka: kit.baza, dodatek: kit.dodatek, wzor: kit.wzor, spodenki: kit.baza, getry: kit.baza, rekaw: (kit as { wyglad?: { rekawy?: { kolor?: string } } }).wyglad?.rekawy?.kolor });
       const op = RK.opaskaNaRekaw(ED.opaskaKapitana(r as never, { barwy: [kit.baza, kit.dodatek] }), rek); g.n++;
-      if (op.kontrast < 3 || op.kolor.toLowerCase() === rek.toLowerCase()) g.zle.push(`${k.nazwa} ${kit.baza}/${kit.dodatek} → ${op.kolor} (${op.kontrast.toFixed(2)})`);
+      if (!odcina(op, rek)) g.zle.push(`${k.nazwa} ${kit.baza}/${kit.dodatek} → ${op.kolor} (${op.kontrast.toFixed(2)})`);
     }
   }
   // reprezentacje (wszystkie kraje z danych, każda kategoria wiekowa z kompletami) — opaska reprezentacji i kampanii UEFA
@@ -2993,13 +3009,13 @@ async function sekcja2115OpaskaKapitana() {
     for (const kat of Object.keys(r.kategorie)) for (const kit of RZ.kompletyZ(r, kat as never)) for (const rr of [{ rodzaj: "reprezentacja", poziom: 0 }, ...rozg.slice(0, 2)]) {
       const kk = kit as unknown as { baza: string; dodatek: string; wzor?: string }; const rek = GU.kolorRekawa({ koszulka: kk.baza, dodatek: kk.dodatek, wzor: kk.wzor ?? "jednolity", spodenki: kk.baza, getry: kk.baza });
       const op = RK.opaskaNaRekaw(ED.opaskaKapitana(rr as never, { barwy: [kk.baza, kk.dodatek] }), rek); gR.n++;
-      if (op.kontrast < 3 || op.kolor.toLowerCase() === rek.toLowerCase()) gR.zle.push(`${kraj} ${kat} ${kk.baza}/${kk.dodatek} → ${op.kolor}`);
+      if (!odcina(op, rek)) gR.zle.push(`${kraj} ${kat} ${kk.baza}/${kk.dodatek} → ${op.kolor}`);
     } }
-  for (const [g, x] of [...grupy].sort()) ok(x.n > 0 && !x.zle.length, `opaska kapitana ≠ rękaw (kontrast ≥ 3:1) — ${g}: ${x.n} kombinacji (stroje pola i bramkarza × rodzaj opaski)${x.zle.length ? ` — ZŁE: ${x.zle.slice(0, 4).join("; ")}` : ""}`);
+  for (const [g, x] of [...grupy].sort()) ok(x.n > 0 && !x.zle.length, `opaska kapitana ≠ rękaw (kontrast ≥ 3:1 albo krawędź) — ${g}: ${x.n} kombinacji (stroje pola i bramkarza × rodzaj opaski)${x.zle.length ? ` — ZŁE: ${x.zle.slice(0, 4).join("; ")}` : ""}`);
   { const op = RK.opaskaNaRekaw({ kolor: "#ffffff", napis: "C" }, "#ffffff"); ok(op.kolor !== "#ffffff" && op.kontrast >= 3, `biały strój i biała opaska z rozgrywek → ${op.kolor} (kontrast ${op.kontrast.toFixed(1)})`); }
   // ——— jedno źródło bryły: wyglad3d2110.opaskaKapitana3D (powłoka na rękawie z osi ramienia, ścianki brzegów, generator kontrastu) ———
   const W = czytaj("src/ui/three/wyglad3d2110.ts");
-  ok(/export function opaskaKapitana3D\(/.test(W) && /opaskaNaRekaw\(o0, kolorRekawa\)/.test(W) && /oblozenieReki\(\[sm\], t0, t1, \[(1|zn)\], GRUBOSC_OPASKI_KAPITANA, 0, os\)/.test(W) && /osRamieniaGornego\(sm\.skeleton\)/.test(W),
+  ok(/export function opaskaKapitana3D\(/.test(W) && /opaskaNaRekaw\((o0|\{ \.\.\.o0[^)]*\}), kolorRekawa\)/.test(W) && /oblozenieReki\(\[sm\], t0, t1, \[(1|zn)\], GRUBOSC_OPASKI_KAPITANA, 0, os\)/.test(W) && /osRamieniaGornego\(sm\.skeleton\)/.test(W),
     "opaskaKapitana3D: lewe ramię, powłoka dociśnięta do rękawa (oś ramienia — prostopadle), kolor z generatora kontrastu");
   ok(/GRUBOSC_OPASKI_KAPITANA = 0\.00[2-4]/.test(W) && /ścianki brzegów/.test(W), "opaska ma grubość (2–4 mm) i widoczne brzegi (ścianki)");
   // ——— każda scena z postacią: bryła 3D, nadruk opaski wyłączony (malujRekawy opaska3d) ———
@@ -9293,7 +9309,7 @@ async function sekcja2118OpaskiKlubowe() {
     const gl = await wczytajGlb(M.PILKARZ_GLB); KR.dopasujKrojStroju(gl.scene); let ko: import("three").SkinnedMesh | undefined;
     gl.scene.traverse((x) => { const m = x as import("three").SkinnedMesh; if (m.isSkinnedMesh && (m.material as import("three").Material).name === "Koszulka") ko ??= m; });
     for (const zn of [1, -1] as const) { const m = ko ? W.opaskaWRuchu(ko, zn) : null, g = ko ? W.geometriaOpaskiNaRamie(ko, zn) : null, p = g?.userData.opaska as { wchodzi: number } | undefined;
-      ok(!!m && !!p && m.n > 3000 && m.wchodzi <= 0.0003 && m.odstaje < W.GRUBOSC_OPASKI_KAPITANA + 0.0015 && m.bezRekawa < 0.2 && p.wchodzi <= 0.0002,
+      ok(!!m && !!p && m.n > 600 /* G59: siatka z indeksem — wspólne wierzchołki (dawniej 6 kopii na węzeł, > 3000) */ && m.wchodzi <= 0.0003 && m.odstaje < W.GRUBOSC_OPASKI_KAPITANA + 0.0015 && m.bezRekawa < 0.2 && p.wchodzi <= 0.0002,
         `opaska ${zn > 0 ? "lewa" : "prawa"} w ruchu (${W.POZY_STRAZNIKA_OPASKI.length} póz: bieg, sprint, strzał, ręce w górze, upadek, skręt; skórowane, ${m?.n ?? 0} wierzchołków wierzchu): `
         + `odstaje max ${((m?.odstaje ?? 0) * 1000).toFixed(1)} mm (${m?.pozaO}) < ścianka brzegu ${((W.GRUBOSC_OPASKI_KAPITANA + 0.0015) * 1000).toFixed(1)} mm, rękaw przebija ${((m?.wchodzi ?? 0) * 1000).toFixed(1)} mm${m?.pozaW ? ` (${m.pozaW})` : ""}, bez rękawu pod spodem ${(((m?.bezRekawa ?? 0) * 100)).toFixed(0)}% (strona pachy)`); }
     const src = czytaj("src/ui/three/wyglad3d2110.ts");
@@ -9311,7 +9327,8 @@ async function sekcja2118OpaskiKlubowe() {
       const rek = GU.kolorRekawa({ koszulka: kit.baza, dodatek: kit.dodatek, wzor: kit.wzor ?? "jednolity", spodenki: kit.baza, getry: kit.baza });
       const na = RK.opaskaNaRekaw(op, rek), barwy = [kit.baza, kit.dodatek].map((x) => x.toLowerCase());
       if (barwy.includes(na.kolor.toLowerCase())) g.zBarw++;
-      if ((!d.kraj || !/^polska$/i.test(d.kraj)) && (!op.znak || !op.znak.monogram) || (!!op.znak && op.znak.kolor.toLowerCase() === op.kolor.toLowerCase()) || (na.kontrast < 3 && !(na.krawedz && (na.kontrastKrawedzi ?? 0) >= 3))) g.zle.push(`${nazwa} → ${op.kolor}/${op.znak?.monogram ?? "—"} (${na.kontrast.toFixed(1)})`);
+      // G41 (sesja 7): reprezentacje — UEFA 42.01h / FIFA 13.8.2: bez znaku wodnego (ozdoba), herb ostry; kluby — herb ton w ton (monogram — zapas)
+      if (d.kraj ? (!!op.znak || op.herb !== "ostry") : (!op.znak || !op.znak.monogram || op.herb !== "wodny") || (!!op.znak && op.znak.kolor.toLowerCase() === op.kolor.toLowerCase()) || (na.kontrast < 3 && !(na.krawedz && (na.kontrastKrawedzi ?? 0) >= 3))) g.zle.push(`${nazwa} → ${op.kolor}/${op.znak?.monogram ?? "—"} (${na.kontrast.toFixed(1)})`);
     }
   };
   for (const k of RJ.klubyKanonicznie()) {
@@ -9330,7 +9347,7 @@ async function sekcja2118OpaskiKlubowe() {
   const uL = ED.opaskaKapitana({ rodzaj: "uefa", fazaUefa: "liga", poziom: 0 } as never, { barwy: b, druzyna: d }), uE = ED.opaskaKapitana({ rodzaj: "uefa", fazaUefa: "eliminacje", poziom: 0 } as never, { barwy: b, druzyna: d });
   const ek = ED.opaskaKapitana({ rodzaj: "liga", poziom: 1 } as never, { barwy: b, druzyna: d }), pl = ED.opaskaKapitana({ rodzaj: "reprezentacja", poziom: 0 } as never, { barwy: ["#ffffff", "#d4213d"], druzyna: { id: "p", nazwa: "Polska", kraj: "Polska" } });
   ok(!uL.znak && !uE.znak && uL.napis === "C" && uE.napis === "C", "UEFA (42.01h): tylko „C”, bez ozdób — faza ligowa opaska kampanii, eliminacje opaska drużyny bez znaku wodnego");
-  ok(!ek.znak && ek.kolor === "#0e1d45" && pl.kolor === "#ffffff" && !pl.znak, "Ekstraklasa — opaska ligowa; reprezentacja Polski — biało-czerwona (bez znaku wodnego)");
+  ok(ek.herb === "wodny" && !!ek.znakRozgrywek && ek.regula === "ekstraklasa" && ek.status === "MODEL" && !!ek.tlo && pl.tlo?.join("/") === "#ffffff/#d4213d" && !pl.znak && pl.herb === "ostry", "G41: Ekstraklasa — opaska klubowa (tło w barwach klubu, herb ton w ton, „C” + znak ligi; MODEL — wzór zatwierdzony przez organizatora); reprezentacja Polski — tło biało-czerwone z godłem, bez znaku wodnego");
   ok(OK.monogramDruzyny("Lech Poznań") === "LP" && OK.monogramDruzyny("Wisła Kraków II") === "WK" && OK.monogramDruzyny("KS Cracovia") === "CR" && OK.monogramDruzyny("GKS Katowice U-19") === "KA", "monogram z nazwy właściwej (bez form prawnych, rezerw i kategorii)");
   // 3D: jedno źródło bryły, oba ramiona, tekstury przez potok 4K, znak wodny w scenach
   const W = czytaj("src/ui/three/wyglad3d2110.ts");

@@ -10,6 +10,7 @@ import { zrodlo } from "../generatorNaszywek/zrodla";
 import { rokZalozenia } from "../../data/zalozenie";
 import { jubileusz } from "./smaczki";
 import { projektOpaskiKlubowej, type DruzynaOpaski, type ZnakWodnyOpaski } from "./opaskaKlubowa";
+import { regulaOpaski, type DyscyplinaOpaski, type KategoriaOpaski, type StatusOpaski, type ZakazOpaski } from "./opaskaPrzepisy";
 
 export type RodzajEdycji = "jubileusz" | "derby" | "niepodlegla" | "retro" | "charytatywna" | "rozowa";
 
@@ -116,22 +117,48 @@ export function edycjaMeczu(s: S, r: Rozgrywki, klubId: string, o: Parameters<ty
 
 // ————————————————————————————— opaski —————————————————————————————
 export interface Opaska { kolor: string; napis: string; obwodka?: string; opis: string; pewnosc: "V" | "V2" | "NV" | "gra"; zrodlo: string;
-  /** 2.1.18: znak wodny ton w ton opaski klubowej (monogram + wzór splotu); brak — opaska rozgrywek albo UEFA (tylko „C”) */ znak?: ZnakWodnyOpaski }
+  /** 2.1.18: znak wodny ton w ton opaski klubowej (monogram + wzór splotu) — zapas, gdy herbu nie ma (klub bez pliku herbu) */ znak?: ZnakWodnyOpaski;
+  /** G41 (sesja 7): herb drużyny na opasce — „wodny” (tło, ton w ton), „ostry” (oznaczenie drużyny obok „C”: UEFA/FIFA); brak — bez herbu */ herb?: "wodny" | "ostry";
+  /** G41: obok „C” znak rozgrywek = obraz naszywki prawego rękawa (ten sam emblemat — naszywkaMeczu), pełne kolory */ znakRozgrywek?: boolean;
+  /** G41: kategoria przepisów (opaskaPrzepisy.PRZEPISY_OPASKI) i status zgodności: V / MODEL / V2 */ regula?: KategoriaOpaski; status?: StatusOpaski;
+  /** G41: elementy projektu wyłączone przez przepis (opis dla twórców — w grze nie pokazujemy) */ wylaczone?: ZakazOpaski[];
+  /** G41 (wzór gracza 25.12): TŁO w obu barwach drużyny (klub / barwy narodowe) — rekawy.opaskaNaRekaw układa pasy do rękawu */ tlo?: [string, string];
+  /** G41: opaska jednokolorowa z przepisu — barwy drużyny na wypadek, gdy kolor przepisu zlewa się z rękawem (zamiast bieli/czerni) */ zapas?: string[] }
 
-/** Opaska kapitana w TYM meczu: UEFA (klubowa/kampanii UEFA), Ekstraklasa (ligowa), 11.11 (biało-czerwona), reszta klubowa.
- *  Bez haseł politycznych/światopoglądowych (IFAB Przepis 4 pkt 5; UEFA 42.01h — bez ozdób poza słowem „kapitan”). */
-export function opaskaKapitana(r: Rozgrywki, o: { data?: Date; barwy?: [string, string]; /** 2.1.18: drużyna — opaska klubowa ze znakiem wodnym */ druzyna?: DruzynaOpaski } = {}): Opaska {
+/** Opaska kapitana w TYM meczu (G41, sesja 7 — projekt gracza z poprawką przepisów, opaskaPrzepisy.ts):
+ *  TŁO barwy klubu + herb jako znak wodny ton w ton; PIERWSZY PLAN „C” + znak rozgrywek (naszywka rękawa) — rozgrywki krajowe
+ *  (MODEL: wzór zatwierdzony przez organizatora, IFAB 4.2). UEFA eliminacje i kadry: barwy + „C” + herb ostry (42.01h — jedno
+ *  oznaczenie drużyny, bez ozdób); UEFA od fazy ligowej — opaska kampanii UEFA; turnieje finałowe FIFA i BSWW — jednokolorowa „C”.
+ *  11.11 — biało-czerwona (kolejka niepodległościowa, za zgodą organizatora). Bez haseł (IFAB 4.5). */
+export function opaskaKapitana(r: Rozgrywki, o: { data?: Date; barwy?: [string, string]; /** 2.1.18: drużyna — opaska klubowa */ druzyna?: DruzynaOpaski; /** G41: futsal / plaża (inaczej z nazwaLigi) */ dyscyplina?: DyscyplinaOpaski } = {}): Opaska {
   const dt = o.data; const niep = !!dt && dt.getMonth() === 10 && dt.getDate() >= 7 && dt.getDate() <= 15;
-  if (r.rodzaj === "uefa") return r.fazaUefa && r.fazaUefa !== "eliminacje" && r.fazaUefa !== "playoff"
-    ? { kolor: "#0b1e5b", napis: "C", obwodka: BIALY, opis: "opaska kampanii UEFA (RESPECT) — dostarcza UEFA w fazie ligowej", pewnosc: "V2", zrodlo: zrodlo("uefaArt10_11") }
-    : { kolor: o.barwy?.[0] ?? "#ffd200", napis: "C", opis: "opaska drużyny: jedno oznaczenie ≤50 cm², bez producenta i ozdób", pewnosc: "V", zrodlo: zrodlo("uefaArt10_11") };
-  if (r.rodzaj === "reprezentacja" && o.druzyna?.kraj && !/^polska$/i.test(o.druzyna.kraj)) { const p = projektOpaskiKlubowej(o.druzyna, o.barwy);
-    return { kolor: p.kolor, napis: "C", obwodka: p.obwodka, znak: p.znak, opis: `opaska reprezentacji (${o.druzyna.kraj}) w barwach narodowych`, pewnosc: "gra", zrodlo: zrodlo("ifabPrawo4") }; }
-  if (r.rodzaj === "reprezentacja") return { kolor: BIALY, napis: "C", obwodka: CZERWONY, opis: "opaska reprezentacji (biało-czerwona)", pewnosc: "V2", zrodlo: zrodlo("uefaArt10_11") };
-  if (niep) return { kolor: BIALY, napis: "C", obwodka: CZERWONY, opis: "biało-czerwona opaska w kolejce niepodległościowej (za zgodą organizatora)", pewnosc: "gra", zrodlo: zrodlo("ifabPrawo4") };
-  if (r.poziom === 1 && r.rodzaj === "liga") return { kolor: "#0e1d45", napis: "C", obwodka: "#c9a227", opis: "opaska ligowa (granat, znak Ekstraklasy) — praktyka ligi, regulamin strojów niepubliczny", pewnosc: "NV", zrodlo: zrodlo("regEkstra2627") };
-  if (o.druzyna) { const p = projektOpaskiKlubowej(o.druzyna, o.barwy); return { kolor: p.kolor, napis: "C", obwodka: p.obwodka, znak: p.znak, opis: "opaska klubowa w barwach klubu (znak wodny ton w ton)", pewnosc: "V", zrodlo: zrodlo("pmBetclic2526") }; }
-  return { kolor: o.barwy?.[1] && o.barwy[1].toLowerCase() !== BIALY ? o.barwy[1] : "#ffd200", napis: "C", opis: "opaska klubowa", pewnosc: "V", zrodlo: zrodlo("pmBetclic2526") };
+  const reg = regulaOpaski(r, o.dyscyplina);
+  const z = (x: Omit<Opaska, "regula" | "status" | "wylaczone" | "herb" | "znakRozgrywek"> & { herb?: "wodny" | "ostry"; znakRozgrywek?: boolean }): Opaska =>
+    ({ ...x, regula: reg.kategoria, status: reg.status, wylaczone: reg.wylaczone, ...(x.herb ? { herb: x.herb } : {}), ...(x.znakRozgrywek ? { znakRozgrywek: true } : {}) });
+  const herbReg = reg.herb === "brak" ? undefined : reg.herb;
+  // G41 (wzór gracza): barwy drużyny — klub: barwy klubu; reprezentacja: barwy narodowe (Polska biało-czerwona, gdy brak danych)
+  const kadraPl = r.rodzaj === "reprezentacja" && (!o.druzyna?.kraj || /^(polska|pol)$/i.test(o.druzyna.kraj));
+  const barwy: [string, string] | undefined = o.barwy ?? (kadraPl ? [BIALY, CZERWONY] : undefined);
+  const p = o.druzyna || barwy ? projektOpaskiKlubowej(o.druzyna ?? { id: "druzyna", nazwa: "Drużyna" }, barwy) : null;
+  const tlo = p && barwy ? p.barwy : undefined;
+  const zapas = p && barwy ? [...new Set([p.kolor, ...p.barwy])] : undefined;
+  const zz = (x: Parameters<typeof z>[0]) => z({ ...x, ...(tlo ? { tlo } : {}) }); // opaska dwubarwna (tam, gdzie przepis nie każe jednego koloru)
+  // opaska dostarczana przez organizatora: UEFA (faza ligowa i dalej) — kampania UEFA, wzór własny gry bez znaków UEFA (jednokolorowa)
+  if (reg.kategoria === "uefaFaza") return z({ kolor: "#0b1e5b", napis: "C", obwodka: BIALY, ...(zapas ? { zapas } : {}), opis: "opaska kampanii UEFA (RESPECT) — dostarcza UEFA w fazie ligowej", pewnosc: "V2", zrodlo: zrodlo("uefaArt10_11") });
+  // FIFA (turnieje finałowe), BSWW: jednokolorowa z „C” — wariant pewny IFAB 4.2 (wzoru opaski organizatora nie zgadujemy); kolor — barwa drużyny
+  if (reg.herb === "brak" && !reg.znakRozgrywek) { const k = p?.kolor ?? o.barwy?.[0] ?? "#ffd200";
+    return z({ kolor: k, napis: "C", ...(zapas ? { zapas } : {}), opis: "opaska jednokolorowa z „C” w barwie drużyny (przepis organizatora — bez herbu i znaków)", pewnosc: "V", zrodlo: zrodlo("ifabPrawo4") }); }
+  if (r.rodzaj === "reprezentacja" || reg.kategoria === "kadraUefa" || reg.kategoria === "kadraFifa") {
+    if (p) return zz({ kolor: p.kolor, napis: "C", obwodka: p.obwodka, herb: herbReg, opis: kadraPl ? "opaska reprezentacji w barwach narodowych (biało-czerwona) z godłem jak na koszulce" : `opaska reprezentacji${o.druzyna?.kraj ? ` (${o.druzyna.kraj})` : ""} w barwach narodowych, z herbem związku`, pewnosc: kadraPl ? "V2" : "gra", zrodlo: zrodlo(kadraPl ? "uefaArt10_11" : "ifabPrawo4") });
+    return z({ kolor: BIALY, napis: "C", obwodka: CZERWONY, tlo: [BIALY, CZERWONY], herb: herbReg, opis: "opaska reprezentacji (biało-czerwona) z godłem jak na koszulce", pewnosc: "V2", zrodlo: zrodlo("uefaArt10_11") });
+  }
+  if (reg.herb === "ostry") return zz({ // UEFA eliminacje, UEFA futsal: jedno oznaczenie drużyny (herb), bez znaku wodnego i znaku rozgrywek
+    kolor: p?.kolor ?? o.barwy?.[0] ?? "#ffd200", napis: "C", obwodka: p?.obwodka, herb: "ostry", opis: "opaska drużyny w jej barwach: jedno oznaczenie (herb) ≤50 cm², bez producenta i ozdób", pewnosc: "V", zrodlo: zrodlo("uefaArt10_11") });
+  if (niep) return z({ kolor: BIALY, napis: "C", obwodka: CZERWONY, tlo: [BIALY, CZERWONY], opis: "biało-czerwona opaska w kolejce niepodległościowej (za zgodą organizatora)", pewnosc: "gra", zrodlo: zrodlo("ifabPrawo4") });
+  // rozgrywki krajowe (Ekstraklasa → klasa C, puchary, sparingi, futsal i plaża PZPN): projekt gracza — MODEL
+  const zr = reg.kategoria === "ekstraklasa" ? zrodlo("regEkstra2627") : reg.kategoria === "ligaZpn" ? zrodlo("ix140") : zrodlo("pmBetclic2526");
+  if (p && o.druzyna) return zz({ kolor: p.kolor, napis: "C", obwodka: p.obwodka, znak: p.znak, herb: "wodny", znakRozgrywek: true, opis: "opaska klubowa: tło w barwach klubu z herbem jako znakiem wodnym, na wierzchu „C” i znak rozgrywek (wzór zatwierdzony przez organizatora)", pewnosc: "gra", zrodlo: zr });
+  return zz({ kolor: o.barwy?.[1] && o.barwy[1].toLowerCase() !== BIALY ? o.barwy[1] : o.barwy?.[0] ?? "#ffd200", napis: "C", znakRozgrywek: true, opis: "opaska klubowa", pewnosc: "gra", zrodlo: zr });
 }
 
 /** Czarna opaska żałobna całej drużyny: pamięć zmarłego (kibic, zasłużony działacz) — minuta ciszy przed meczem. */
