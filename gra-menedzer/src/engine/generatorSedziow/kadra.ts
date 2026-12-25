@@ -1,5 +1,5 @@
 // Kadra sędziowska kolegium wojewódzkiego ZPN — GENEROWANA (III liga → klasa B), per kolegium/podokręg.
-// Tworzona leniwie przy pierwszym użyciu (stare zapisy: bez migracji danych — kadra powstaje z ziarna kariery).
+// Tworzona w nowaGra (świat bazowy — ta sama kadra w 4 karierach); stare zapisy bez kadry — leniwie przy pierwszym użyciu (z ziarna ścieżki).
 // Działa dla każdego województwa z rejestru engine/zpn.ts (także przyszłych): kolegia = DaneZpn.okregi.
 //
 // Liczebności (główni na kolegium) są modelem gry — realnie ZPN ma kilkaset sędziów; w grze trzymamy tylu,
@@ -50,12 +50,12 @@ const WIEK: Record<KlasaSedziego, [number, number]> = { "3liga": [26, 39], "4lig
 const KLUCZ = "kadraSedziow";
 type Z = { kadraSedziow?: KadraSedziow; trenerDna?: number; sciezka?: string };
 
-/** Ziarno kariery (stałe dla zapisu). */
-// Ziarno kadry: ścieżka świata i klub gracza — BEZ nazwiska trenera (sesja 6, 23.12): ta sama kariera menedżera i zawodnika
-// w tym samym świecie musi mieć tę samą kadrę sędziów (jeden organizm, 4 kariery 1:1). Zapisane kadry zachowują swoje ziarno.
+/** Ziarno kadry (stałe dla zapisu — zapisane w kadrze, stare zapisy zachowują swoje). */
+// G6-77: ziarno = sama ścieżka świata — BEZ nazwiska trenera i BEZ klubu gracza (w karierze zawodnika mojKlub to klub postaci).
+// Kadra powstaje w nowaGra (świat bazowy, wspólny dla 4 karier tej ścieżki i ziarna), więc także unikalność imion i DNA
+// (zajetaWSwiecie, zajeteDna) liczona jest względem tych samych osób — menedżer w klubie X i zawodnik w klubie Y mają tę samą kadrę.
 function ziarnoKariery(s: StanGry): number {
-  const z = s as unknown as Z & { trener?: string; trenerSeed?: string };
-  return haszDna(`sedziowie:${z.sciezka ?? ""}:${s.mojKlub}`); // kadra sędziów świata — bez nazwiska trenera (ten sam świat sędziów w karierze menedżera i zawodnika); ziarno zapisywane raz — zapisy bez zmian
+  return haszDna(`sedziowie:${(s as unknown as Z).sciezka ?? ""}`);
 }
 
 /** Kadra sędziowska świata gry (tworzona przy pierwszym użyciu; po zmianie województwa — nowa). */
