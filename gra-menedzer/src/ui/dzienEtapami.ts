@@ -9,12 +9,15 @@ import { dalejDzienEtapami } from "../engine/dzien";
 import { ustawStrazDnia } from "../engine/przedDniem";
 import type { StanGry } from "../engine/types";
 import { oddajWatek, zglosZmianeStanu } from "./zapisWKawalkach";
+import { ustawPrzedZapisemWTle } from "./stabilnosc/wznowienie";
 
 interface Trwajacy { s: StanGry; g: Generator<string, boolean, undefined>; gotowe: (mecz: boolean) => void; blad: (e: unknown) => void; etapy: number; wKroku: boolean }
 let trwa: Trwajacy | null = null;
 // każdy nowy dzień (dalejDzien z innego miejsca: „Do meczu”, przewijanie, kariera zawodnika) najpierw kończy zawieszony dzień;
 // pomija dzień, który właśnie wykonuje swój etap (to on woła strażnika na starcie)
 ustawStrazDnia(() => { if (trwa && !trwa.wKroku) dokonczDzien(); });
+// gra schowana w tło / zamykana w połowie dnia: najpierw pełny dzień, potem zapis (stabilnosc/wznowienie)
+ustawPrzedZapisemWTle(() => dokonczDzien());
 
 /** Czy dzień jest w trakcie liczenia (między etapami). */
 export const dzienWToku = (): boolean => !!trwa;

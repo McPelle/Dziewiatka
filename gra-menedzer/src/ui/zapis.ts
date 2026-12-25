@@ -368,6 +368,7 @@ export function dokonczPrzygotowanieNowejGry(): void {
 export const przygotowanieNowejGryTrwa = () => !!_oczekujace;
 
 function przygotuj(s: StanGry, o: { nowaGra?: boolean; kolejka?: KrokiPrzygotowania } = {}): StanGry {
+  dokonczDzien(); // 2.1.25: dzień poprzedniej kariery liczony etapami kończy się na SWOIM stanie, zanim pamięć modułów zostanie wyczyszczona — nie dopisze się do nowej
   if (!o.nowaGra) wyczyscPamiecModulow(); // łatka 1.14: wczytany zapis nie dziedziczy pamięci modułów poprzedniej gry
   try { const c = s.czasSprzetu; if (c) ustawCzasSprzetu(c.sezon, c.data ? new Date(c.data) : undefined); } catch { /* stary zapis: zegar sprzętu od pierwszego użycia */ } // zegar sprzętu z zapisu (doZapisu)
   // SIL-004: każda migracja osobno — błąd jednej (nietypowe pole w starym zapisie) nie może sprawić, że zapis „zniknie”

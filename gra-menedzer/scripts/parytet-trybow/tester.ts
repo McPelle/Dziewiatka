@@ -10117,6 +10117,35 @@ async function sekcja296DzienEtapami() {
   ok(/export function doZapisu\(st: StanGry\): StanGry \{\s*dokonczDzien\(\);/.test(zp) && (zp.match(/dokonczDzien\(\)/g) ?? []).length >= 5, "ui/zapis: doZapisu, zapis po kawałku, zapis do slotu, eksport i schowek najpierw kończą dzień");
   ok(/dalejDzienWEtapach\(s, \{/.test(pd) && /dalejDzienWEtapach\(s, \{/.test(po) && /liczEtapami/.test(pr) && /if \(etap\.current\.trwa\) dokonczDzien\(\)/.test(pr), "„Dalej” menedżera (dzień i okres przygotowawczy): kartka PrzejscieDnia liczy dzień etapami; dotknięcie w trakcie kończy dzień");
   ok(/export function dalejDzien\(s: StanGry\): boolean \{[\s\S]{0,300}const g = dalejDzienEtapami\(s\);/.test(dz), "dalejDzien = dalejDzienEtapami wykonany do końca (jeden kod)");
+  // 2.1.25 (koordynator): wczytanie innego zapisu w połowie dnia — zawieszony dzień starej kariery kończy się na SWOIM stanie
+  // (przygotuj → dokonczDzien przed wyczyszczeniem pamięci modułów) i nie dopisuje się do nowej kariery
+  { const tekstB = JSON.stringify(cisza(() => swiatKariery(297, "menedzer")));
+    // wzorzec = gra ciągła: dzień 11 policzony od razu (dalejDzien), potem wczytanie B — ten sam strumień losowań (wczytanie też losuje, np. agentów)
+    const s4 = start(); for (let d = 0; d < 10; d++) { ustawZiarno(29600 + d); cisza(() => D.dalejDzien(s4)); } ustawZiarno(29610); cisza(() => D.dalejDzien(s4));
+    const czystyB = kanon(cisza(() => Z.zapisZTekstu(tekstB)));
+    const s3 = start(); for (let d = 0; d < 10; d++) { ustawZiarno(29600 + d); cisza(() => D.dalejDzien(s3)); }
+    ustawZiarno(29610); let ile3 = 0;
+    cisza(() => E.dalejDzienWEtapach(s3, { gotowe: () => { ile3++; }, blad: () => { ile3 = -99; }, budzetMs: 0, oddaj: () => new Promise<void>(() => {}) }));
+    const wTrakcie3 = E.dzienWToku(); const nowyB = kanon(cisza(() => Z.zapisZTekstu(tekstB)));
+    console.log(`   [diag] wTrakcie ${wTrakcie3}, wToku ${E.dzienWToku()}, gotowe ${ile3}, stary=dzień11 ${bezZegara(kanon(s3)) === bezZegara(A.st[10])}, nowy=czysty ${nowyB === czystyB}`);
+    ok(wTrakcie3 && !E.dzienWToku() && ile3 === 1 && bezZegara(kanon(s3)) === bezZegara(A.st[10]) && nowyB === czystyB,
+      `wczytanie innego zapisu w połowie dnia: stary dzień dokończony na starym stanie (= dzień 11), nowa kariera = to samo co wczytanie po dniu policzonym od razu (gra ciągła)`); }
+
+  // 2.1.25 (koordynator, telefon): gra schowana w tło w połowie dnia — przed zapisem w tle dzień się kończy, gotowy dzień planuje
+  // autozapis (App: odswiez → planujAutozapis), a zapis przy schowaniu obejmuje pełny dzień (bez tego kliknięty dzień by przepadł)
+  { const W = await import("../../src/ui/stabilnosc/wznowienie"); const g = globalThis as unknown as Record<string, unknown>;
+    const stareW = g.window, stareD = g.document; const sl: Record<string, (() => void)[]> = {}; const dodaj = (n: string, f: () => void) => { (sl[n] ??= []).push(f); };
+    const dok = { visibilityState: "visible", addEventListener: dodaj }; g.document = dok; g.window = { addEventListener: dodaj };
+    try {
+      W.podepnijZapisPrzyWyjsciu(() => undefined); // hak przed zapisem rejestruje sam moduł dnia (ui/dzienEtapami)
+      const s5 = start(); for (let d = 0; d < 10; d++) { ustawZiarno(29600 + d); cisza(() => D.dalejDzien(s5)); }
+      ustawZiarno(29610); const zapisy: string[] = [];
+      cisza(() => E.dalejDzienWEtapach(s5, { gotowe: () => { W.planujAutozapis(() => { zapisy.push(kanon(s5)); }); }, blad: () => {}, budzetMs: 0, oddaj: () => new Promise<void>(() => {}) }));
+      const wTrakcie5 = E.dzienWToku(); dok.visibilityState = "hidden"; for (const f of sl.visibilitychange ?? []) f();
+      ok(wTrakcie5 && !E.dzienWToku() && zapisy.length === 1 && zapisy[0] === A.st[10] && !W.czekaZapis(), `schowanie gry w połowie dnia: dzień dokończony i od razu zapisany (pełny dzień 11, jeden zapis) — po ponownym wejściu ani utraconego, ani podwójnego dnia`);
+      ok(/ustawPrzedZapisemWTle\(\(\) => dokonczDzien\(\)\)/.test(czytaj("src/ui/dzienEtapami.ts")) && !/dzienEtapami/.test(czytaj("App.tsx")), "moduł dnia sam rejestruje dokończenie dnia przed zapisem w tle (App bez importu silnika — paczka startowa bez zmian)");
+    } finally { g.window = stareW; g.document = stareD; } }
+
 }
 async function sekcja291PrzygotujRenderOpcje() {
   console.log("\n291. 2.1.25 — przygotujRender (wspólne z meczem S4): porcje z budżetem czasu, kompozytor raz na końcu, LOD odsłaniane tylko na czas rozgrzania; stan sceny przywrócony");

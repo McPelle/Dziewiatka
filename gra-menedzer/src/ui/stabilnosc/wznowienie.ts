@@ -70,13 +70,19 @@ export const czekaZapis = () => !!biezacy;
 let podpieto = false;
 /** Raz na start: zapis przy przejściu w tło / zamykaniu strony + hak dla index.html (przycisk „Uruchom ponownie” po aktualizacji
  *  najpierw czeka na zapis — scripts/build-strona.mjs woła window.__dzPrzedPrzeladowaniem). */
+// 2.1.25: hak przed zapisem w tle — ui/dzienEtapami.ts rejestruje tu dokończenie dnia liczonego etapami (gotowy dzień planuje
+// autozapis, więc gra schowana w połowie dnia zapisuje pełny dzień; bez tego kliknięty dzień przepadłby, gdy system zamknie kartę).
+// Rejestracja od strony dnia: App i paczka startowa nie importują silnika (sekcja 265).
+let przedZapisem: (() => void) | null = null;
+export function ustawPrzedZapisemWTle(f: (() => void) | null) { przedZapisem = f; }
 export function podepnijZapisPrzyWyjsciu(zapisPelny: () => Promise<unknown> | unknown) {
   if (podpieto || typeof window === "undefined" || typeof document === "undefined") return;
   podpieto = true;
-  const teraz = () => { if (czekaZapis()) zapiszTeraz(); };
+  const teraz = () => { try { przedZapisem?.(); } catch { /* zapis i tak */ } if (czekaZapis()) zapiszTeraz(); };
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") teraz(); });
   window.addEventListener("pagehide", teraz);
   (window as unknown as { __dzPrzedPrzeladowaniem?: () => Promise<unknown> }).__dzPrzedPrzeladowaniem = () => {
+    try { przedZapisem?.(); } catch { /* zapis i tak */ }
     const p = czekaZapis() ? zapiszTeraz() : zapisPelny();
     return Promise.race([Promise.resolve(p).catch(() => undefined), new Promise((ok) => setTimeout(ok, 4000))]);
   };
