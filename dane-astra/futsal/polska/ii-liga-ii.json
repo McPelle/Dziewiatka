@@ -1,0 +1,56 @@
+{
+  "nazwa": {
+    "wartosc": "II liga futsalu • makroregion II",
+    "zrodla": [
+      "https://wielkopolskizpn.pl/aktualnosci/cztery-zespoly-z-wielkopolski-w-ii-lidze-rusza-nowy-sezon"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "liczba_druzyn": {
+    "wartosc": 8,
+    "zrodla": [
+      "https://wielkopolskizpn.pl/aktualnosci/cztery-zespoly-z-wielkopolski-w-ii-lidze-rusza-nowy-sezon"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "uczestnicy": {
+    "wartosc": [
+      "KKF Konin",
+      "SAF Szczecin",
+      "Futsal Powiat Pilski Piła",
+      "Jaguar Gdańsk",
+      "Jankowski Budownictwo Futsal Gostyń",
+      "Dakars Hetman Gniew",
+      "TAF Toruń",
+      "Tartak Krzemiński Futsal Kościan"
+    ],
+    "zrodla": [
+      "https://wielkopolskizpn.pl/aktualnosci/cztery-zespoly-z-wielkopolski-w-ii-lidze-rusza-nowy-sezon"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "kraj": {
+    "wartosc": "Polska",
+    "zrodla": [
+      "https://wielkopolskizpn.pl/aktualnosci/cztery-zespoly-z-wielkopolski-w-ii-lidze-rusza-nowy-sezon"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "awans": {
+    "wartosc": "Bezpośredni do I ligi",
+    "zrodla": [
+      "https://wielkopolskizpn.pl/aktualnosci/cztery-zespoly-z-wielkopolski-w-ii-lidze-rusza-nowy-sezon"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  }
+}

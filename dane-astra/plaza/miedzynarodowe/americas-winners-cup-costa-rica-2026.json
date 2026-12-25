@@ -1,0 +1,106 @@
+{
+  "nazwa": {
+    "wartosc": "Americas Winners Cup Costa Rica",
+    "zrodla": [
+      "https://beachsoccer.com/event/americas-winners-cup-costa-rica-2026/standings"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "liczba_druzyn": {
+    "wartosc": 24,
+    "zrodla": [
+      "https://beachsoccer.com/event/americas-winners-cup-costa-rica-2026/standings"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "uczestnicy": {
+    "wartosc": [
+      "Colosal Yunis LM",
+      "BSVB",
+      "HBSA",
+      "Nopaleros PDC",
+      "Sportivo Luqueño",
+      "BS-UES",
+      "Cruzn Academy",
+      "USAC FP",
+      "Barra de Santiago",
+      "Corinthians",
+      "Escazu FP",
+      "Fuego FC",
+      "CRUZN",
+      "San Andres FC",
+      "Puntarenas Academy",
+      "Chirilagua FP",
+      "Garita Palmera BS",
+      "Union BS",
+      "Inter Detroit",
+      "CD Milenio",
+      "SoCal BSC",
+      "Arcos FC",
+      "BS CDMX",
+      "Puntarenas FC"
+    ],
+    "zrodla": [
+      "https://beachsoccer.com/event/americas-winners-cup-costa-rica-2026/standings"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "grupy": {
+    "wartosc": [
+      [
+        "A",
+        "Colosal Yunis LM",
+        "BSVB",
+        "HBSA",
+        "Nopaleros PDC"
+      ],
+      [
+        "B",
+        "Sportivo Luqueño",
+        "BS-UES",
+        "Cruzn Academy",
+        "USAC FP"
+      ],
+      [
+        "C",
+        "Barra de Santiago",
+        "Corinthians",
+        "Escazu FP",
+        "Fuego FC"
+      ],
+      [
+        "D",
+        "CRUZN",
+        "San Andres FC",
+        "Puntarenas Academy",
+        "Chirilagua FP"
+      ],
+      [
+        "E",
+        "Garita Palmera BS",
+        "Union BS",
+        "Inter Detroit",
+        "CD Milenio"
+      ],
+      [
+        "F",
+        "SoCal BSC",
+        "Arcos FC",
+        "BS CDMX",
+        "Puntarenas FC"
+      ]
+    ],
+    "zrodla": [
+      "https://beachsoccer.com/event/americas-winners-cup-costa-rica-2026/standings"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  }
+}

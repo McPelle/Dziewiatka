@@ -1,0 +1,71 @@
+{
+  "nazwa": {
+    "wartosc": "Serie A KINTO",
+    "zrodla": [
+      "https://divisionecalcioa5.it/wp-content/uploads/2026/08/Calendario-Serie-A-KINTO-2026_27.pdf"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "liczba_druzyn": {
+    "wartosc": 14,
+    "zrodla": [
+      "https://divisionecalcioa5.it/wp-content/uploads/2026/08/Calendario-Serie-A-KINTO-2026_27.pdf"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "uczestnicy": {
+    "wartosc": [
+      "Feldi Eboli",
+      "GTS Global Work Capurso",
+      "Sandro Abate",
+      "Covei Meta Catania Bricocity",
+      "Roma 1927",
+      "Vinumitaly Petrarca",
+      "Fortitudo Pomezia",
+      "Active Network",
+      "GG Team Wear Benevento 5",
+      "Defender Giovinazzo",
+      "Came Treviso",
+      "L84 Torino",
+      "Napoli Futsal",
+      "Sporting Sala Consilina"
+    ],
+    "zrodla": [
+      "https://divisionecalcioa5.it/wp-content/uploads/2026/08/Calendario-Serie-A-KINTO-2026_27.pdf"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "kraj": {
+    "wartosc": "Włochy",
+    "zrodla": [
+      "https://divisionecalcioa5.it/wp-content/uploads/2026/08/Calendario-Serie-A-KINTO-2026_27.pdf"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "start": {
+    "wartosc": "2026-09-19",
+    "zrodla": [
+      "https://divisionecalcioa5.it/news/serie-a/serie-a-kinto-26-27-il-calendario-completo-l84-roma-la-prima-diretta-sky-castiglia-il-futsal-al-centro-della-casa-dello-sport/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "transmisja_inauguracyjna": {
+    "wartosc": "Sky • L84 Torino – Roma 1927",
+    "zrodla": [
+      "https://divisionecalcioa5.it/news/serie-a/serie-a-kinto-26-27-il-calendario-completo-l84-roma-la-prima-diretta-sky-castiglia-il-futsal-al-centro-della-casa-dello-sport/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  }
+}

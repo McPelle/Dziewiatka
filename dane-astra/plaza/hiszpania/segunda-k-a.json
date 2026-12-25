@@ -1,0 +1,59 @@
+{
+  "nazwa": {
+    "wartosc": "Segunda División Femenina – Grupo A",
+    "zrodla": [
+      "https://rfef.es/es/noticias/celebrados-los-sorteos-de-las-competiciones-nacionales-de-futbol-playa"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2025/26",
+    "oficjalne": true
+  },
+  "liczba_druzyn": {
+    "wartosc": 11,
+    "zrodla": [
+      "https://rfef.es/es/noticias/celebrados-los-sorteos-de-las-competiciones-nacionales-de-futbol-playa"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2025/26",
+    "oficjalne": true
+  },
+  "uczestnicy": {
+    "wartosc": [
+      "Mazarrón Féminas",
+      "AIS Playas de San Javier",
+      "CD Fútbol y Voley Playa Sol de Alicante",
+      "Barcelona Beach Soccer Club",
+      "Club Deportivo Spartan Beach Soccer",
+      "Alhama Club de Fútbol",
+      "Higicontrol Melilla",
+      "CD Zeneta",
+      "CF Femenino Cáceres",
+      "Roses Platja",
+      "CD Peña Real Madrid"
+    ],
+    "zrodla": [
+      "https://rfef.es/es/noticias/celebrados-los-sorteos-de-las-competiciones-nacionales-de-futbol-playa"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2025/26",
+    "oficjalne": true
+  },
+  "kraj": {
+    "wartosc": "Hiszpania",
+    "zrodla": [
+      "https://rfef.es/es/noticias/celebrados-los-sorteos-de-las-competiciones-nacionales-de-futbol-playa"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2025/26",
+    "oficjalne": true
+  },
+  "etap": {
+    "wartosc": "Losowanie RFEF w 2026 r.",
+    "zrodla": [
+      "https://rfef.es/es/noticias/celebrados-los-sorteos-de-las-competiciones-nacionales-de-futbol-playa"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2025/26",
+    "oficjalne": true
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "nazwa": {
+    "wartosc": "Puchar Polski w futsalu mężczyzn",
+    "zrodla": [
+      "https://www.pzpn.pl/federacja/aktualnosci/2026-10-20/pary-1-32-finalu-pucharu-polski-w-futsalu-mezczyzn",
+      "https://www.pzpn.pl/federacja/aktualnosci/2026-11-19/poznalismy-pary-1-16-finalu-pucharu-polski-w-futsalu"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "losowanie_1_32": {
+    "wartosc": [
+      "1. PODLASKI ZPN / MOKS II Słoneczny Stok Białystok – BAF Bonito Białystok",
+      "2. GKS Staltom Futsal Bedlno – KS Constract Olsztyn",
+      "3. Futsal Team Gostynin – Legia Warszawa",
+      "4. Elite Futsal Team Ząbki / Pegaz Drobin – AZS KU UW Wilanów",
+      "5. 2 Ośrodek Radioelektroniczny Przasnysz / KS Constract II Gmina Lubawa – Jagiellonia Białystok",
+      "6. 16 Dywizja Zmechanizowana – Futbalo Białystok",
+      "7. Widzew Łódź Futsal – KS Dąbrówka",
+      "8. Futsal Powiat Pilski Piła – LSSS Team Lębork",
+      "9. PreEfekt Piotrex Chojnice – FC Reiter Toruń",
+      "10. KKF Konin – Futsal Wiara Lecha Poznań",
+      "11. KUJAWSKO-POMORSKI ZPN / Dakars Hetman Gniew – KS Gniezno",
+      "12. Tartak Krzemiński Futsal Kościan – WE-MET Futsal Club Gmina Sierakowice",
+      "13. SAF Szczecin – LZS Dragon Bojano",
+      "14. Futsal Świecie – GI MALEPSZY Leszno",
+      "15. Futsal Szczecin – ENEA Red Dragons Pniewy",
+      "16. AZS UG Gdańsk – Red Devils Chojnice",
+      "17. GSM Nasz Dom Ruda Śląska – SP Ruch Chorzów Futsal",
+      "18. AZS UE Kraków – Akademia Orzeł Jelcz-Laskowice",
+      "19. LS Futbol-5 Legnica – SR-S Gwiazda Ruda Śląska",
+      "20. KS Sośnica II Gliwice – KS Sośnica Gliwice",
+      "21. Przylep Park Świdnica / JAXAN WKS Śląsk II Futsal Wrocław – A SEREE TEE Krotoszyn",
+      "22. GLKS NACOMI Wilkowice – JAXAN WKS Śląsk Wrocław Futsal",
+      "23. LKS Alibaba II Wiking Opole / Orzeł Ząbkowice Śląskie – AZS UŚ Katowice",
+      "24. Polonia Bielany Wrocławskie – Futsal Team Brzeg",
+      "25. Górnik Polkowice – AZS AWF Profi Sport Wrocław",
+      "26. GKS Futsal Tychy – Rekord Bielsko-Biała SSA",
+      "27. Piast Gliwice Futsal – WOLNY LOS",
+      "28. Olimp Team Kamienica – KKF Motus Kazimierza Wielka",
+      "29. MB Geodezja Futsal Team Victoria Skalbmierz – Futsal Club Tarnów",
+      "30. Bosmart Żubry Lublin – Futsal Team Busko-Zdrój",
+      "31. Futsal Aniela Nowa Sarzyna / Calcio Vazoni – BSF ABJ Bochnia",
+      "32. KS Moravia Tompawex Obice – Texom Eurobus Przemyśl"
+    ],
+    "zrodla": [
+      "https://www.pzpn.pl/federacja/aktualnosci/2026-10-20/pary-1-32-finalu-pucharu-polski-w-futsalu-mezczyzn"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "losowanie_1_16_polnoc": {
+    "wartosc": [
+      "We-Met Futsal Gmina Sierakowice – FC Reiter Toruń",
+      "Fenix Spedycja Futsal Bydgoszcz – Jagiellonia Białystok Futsal",
+      "Pegaz Drobin – Team Lębork",
+      "SAF Szczecin – GI Malepszy Leszno",
+      "Red Devils Chojnice – PLP Białystok/MOKS II Białystok/BAF Bonito Białystok *",
+      "16 Dywizja Zmechanizowana – Enea Red Dragons Pniewy",
+      "Wiara Lecha Poznań – Constract Olsztyn",
+      "Widzew Łódź Futsal – Legia Warszawa Futsal"
+    ],
+    "zrodla": [
+      "https://www.pzpn.pl/federacja/aktualnosci/2026-11-19/poznalismy-pary-1-16-finalu-pucharu-polski-w-futsalu"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "losowanie_1_16_poludnie": {
+    "wartosc": [
+      "Gwiazda Ruda Śląska – Piast Gliwice Futsal",
+      "BSF ABJ Bochnia – AZS UŚ Katowice",
+      "Olimp Team Kamienica – Akademia Orzeł Jelcz-Laskowice",
+      "Futsal Team Busko-Zdrój – Futsal Club Tarnów",
+      "A Seree Tee Krotoszyn – Rekord Bielsko-Biała",
+      "Supra Brokers Profi-Sport Futsal Wrocław – KS Futsal Team Brzeg",
+      "Ruch Chorzów Futsal – KS Sośnica Gliwice",
+      "Texom Eurobus Przemyśl – Jaxan WKS Śląsk Futsal Wrocław"
+    ],
+    "zrodla": [
+      "https://www.pzpn.pl/federacja/aktualnosci/2026-11-19/poznalismy-pary-1-16-finalu-pucharu-polski-w-futsalu"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  }
+}

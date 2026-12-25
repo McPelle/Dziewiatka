@@ -16,3 +16,14 @@ Potwierdzono publikacje lub zapowiedzi w serwisach. Nie sprawdzono obrazu ani do
 ## Uwagi do danych polskich
 
 W pliku ekstraklasa-kluby są opisowe barwy, trenerzy i lata założenia według ligi dla 13 zespołów. Profile Wiary Lecha i KKF Motus wymagają dalszej weryfikacji. Adresów biur nie uznano za adresy hal. W powołaniach z 28 września zachowano pisownię PZPN, w tym KS Constract Lubawa. Tabela ligowa używa Constract Olsztyn. Przed scaleniem sprawdzić zmianę nazwy. Wykaz 40 sędziów plażowych pochodzi ze sprawozdania PZPN z października 2026, s. 169.
+
+## YouTube • 25.12.2026 • do obejrzenia
+
+- [Futsal & Beach Soccer Kolbudy](https://www.youtube.com/watch?v=SKBLS3khvGo)
+- [Puchar Polski Mężczyzn Beach Soccer na żywo! - piątek](https://www.youtube.com/watch?v=p501BP-TPr8)
+- [L84 Torino-Roma 1927 3-1 | 1ª giornata | Serie A KINTO 2026/2027](https://www.youtube.com/watch?v=Mvd0XtRUmKI)
+- [World Winners Cup Alanya 2026– Best Goals](https://www.youtube.com/watch?v=CD2ixIBGA4A)
+- [JOGO COMPLETO | LNF SILVER 2026 | ACEL X VASCO | FINAL - IDA](https://www.youtube.com/watch?v=jSwErHYpIYM)
+- [Al via la Superfinal della EuroBeach Soccer a Viareggio](https://www.youtube.com/watch?v=mq4RXm-zEPM)
+- [J10 : UJS Toulouse - Nice Futsal Club (5-2), le résumé](https://www.youtube.com/watch?v=Unpszxv1JfA)
+- [Highlights: 11. Spieltag SC Preußen Münster vs MCH Futsal Club Bielefeld](https://www.youtube.com/watch?v=izZp6V7CDVA)

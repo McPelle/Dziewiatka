@@ -1,0 +1,50 @@
+{
+  "nazwa": {
+    "wartosc": "II liga futsalu • makroregion III",
+    "zrodla": [
+      "https://www.futsal-polska.pl/ii-liga-grupa-iii/tabela",
+      "https://regionalnyfutbol.pl/liga%2Cii-liga-futsalu-makroregion-iii-sezon-2026-2027%2Ctabela-terminarz.html"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": false
+  },
+  "liczba_druzyn": {
+    "wartosc": 7,
+    "zrodla": [
+      "https://www.futsal-polska.pl/ii-liga-grupa-iii/tabela",
+      "https://regionalnyfutbol.pl/liga%2Cii-liga-futsalu-makroregion-iii-sezon-2026-2027%2Ctabela-terminarz.html"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": false
+  },
+  "uczestnicy": {
+    "wartosc": [
+      "WKS Śląsk II Futsal Wrocław",
+      "BKS Stal Bielsko-Biała",
+      "Orzeł Ząbkowice Śląskie",
+      "KS Sośnica II Carbo Gliwice",
+      "Górnik Sosnowiec",
+      "Wiking Alibaba Opole",
+      "GLKS Nacomi Wilkowice"
+    ],
+    "zrodla": [
+      "https://www.futsal-polska.pl/ii-liga-grupa-iii/tabela",
+      "https://regionalnyfutbol.pl/liga%2Cii-liga-futsalu-makroregion-iii-sezon-2026-2027%2Ctabela-terminarz.html"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": false
+  },
+  "kraj": {
+    "wartosc": "Polska",
+    "zrodla": [
+      "https://www.futsal-polska.pl/ii-liga-grupa-iii/tabela",
+      "https://regionalnyfutbol.pl/liga%2Cii-liga-futsalu-makroregion-iii-sezon-2026-2027%2Ctabela-terminarz.html"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": false
+  }
+}

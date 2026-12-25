@@ -1,0 +1,74 @@
+{
+  "nazwa": {
+    "wartosc": "Euro Beach Soccer League Superfinal Viareggio",
+    "zrodla": [
+      "https://beachsoccer.com/euro-beach-soccer-league-superfinal-viareggio-2026-groups-confirmed"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "kobiety_A": {
+    "wartosc": [
+      "Italy",
+      "Spain",
+      "Ukraine"
+    ],
+    "zrodla": [
+      "https://beachsoccer.com/euro-beach-soccer-league-superfinal-viareggio-2026-groups-confirmed"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "kobiety_B": {
+    "wartosc": [
+      "Switzerland",
+      "Portugal",
+      "Poland"
+    ],
+    "zrodla": [
+      "https://beachsoccer.com/euro-beach-soccer-league-superfinal-viareggio-2026-groups-confirmed"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "mezczyzni_A": {
+    "wartosc": [
+      "Italy",
+      "Denmark",
+      "Germany",
+      "Moldova"
+    ],
+    "zrodla": [
+      "https://beachsoccer.com/euro-beach-soccer-league-superfinal-viareggio-2026-groups-confirmed"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "mezczyzni_B": {
+    "wartosc": [
+      "Spain",
+      "Portugal",
+      "Belarus",
+      "Switzerland"
+    ],
+    "zrodla": [
+      "https://beachsoccer.com/euro-beach-soccer-league-superfinal-viareggio-2026-groups-confirmed"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "awans": {
+    "wartosc": "Dwie pierwsze reprezentacje z każdej grupy do półfinałów.",
+    "zrodla": [
+      "https://beachsoccer.com/euro-beach-soccer-league-superfinal-viareggio-2026-groups-confirmed"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "nazwa": {
+    "wartosc": "Futsal-Bundesliga",
+    "zrodla": [
+      "https://www.dfb.de/news/futsal-bundesliga-startet-in-saison-2026/2027-das-muessen-fans-wissen/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "liczba_druzyn": {
+    "wartosc": 10,
+    "zrodla": [
+      "https://www.dfb.de/news/futsal-bundesliga-startet-in-saison-2026/2027-das-muessen-fans-wissen/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "uczestnicy": {
+    "wartosc": [
+      "TSV Weilimdorf",
+      "HOT 05 Futsal",
+      "ESV 1927 Regensburg",
+      "SV Pars Neu-Isenburg",
+      "FC Liria Berlin",
+      "MCH Futsal Club Bielefeld",
+      "Futsal Panthers Köln",
+      "YB Balkan Pfarrkirchen",
+      "SC Preußen Münster",
+      "PCF Mülheim"
+    ],
+    "zrodla": [
+      "https://www.dfb.de/news/futsal-bundesliga-startet-in-saison-2026/2027-das-muessen-fans-wissen/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "kraj": {
+    "wartosc": "Niemcy",
+    "zrodla": [
+      "https://www.dfb.de/news/futsal-bundesliga-startet-in-saison-2026/2027-das-muessen-fans-wissen/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "sezon_zasadniczy": {
+    "wartosc": "05–06.09.2026 do 13–14.03.2027, mecz i rewanż, 18 spotkań na zespół",
+    "zrodla": [
+      "https://www.dfb.de/news/futsal-bundesliga-startet-in-saison-2026/2027-das-muessen-fans-wissen/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "playoff": {
+    "wartosc": "Pierwsza ósemka, ćwierćfinały od 20–21.03, do dwóch zwycięstw. Pierwszy mecz u niżej sklasyfikowanego. Finał od 08–09.05.2027.",
+    "zrodla": [
+      "https://www.dfb.de/news/futsal-bundesliga-startet-in-saison-2026/2027-das-muessen-fans-wissen/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "spadek": {
+    "wartosc": "10. miejsce do Regionalligi. Dziewiąty zespół w barażach z pięcioma mistrzami lig regionalnych.",
+    "zrodla": [
+      "https://www.dfb.de/news/futsal-bundesliga-startet-in-saison-2026/2027-das-muessen-fans-wissen/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  }
+}

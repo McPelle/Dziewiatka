@@ -1,0 +1,54 @@
+{
+  "nazwa": {
+    "wartosc": "División de Honor Cadete Masculina",
+    "zrodla": [
+      "https://rfef.es/es/noticias/celebrados-los-sorteos-de-las-competiciones-nacionales-de-futbol-playa"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2025/26",
+    "oficjalne": true
+  },
+  "liczba_druzyn": {
+    "wartosc": 10,
+    "zrodla": [
+      "https://rfef.es/es/noticias/celebrados-los-sorteos-de-las-competiciones-nacionales-de-futbol-playa"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2025/26",
+    "oficjalne": true
+  },
+  "uczestnicy": {
+    "wartosc": [
+      "Alicante Sun FC",
+      "AIS Playas de San Javier",
+      "Roses Platja",
+      "Higicontrol Melilla",
+      "Club de Fútbol Benidorm Foietes",
+      "Bahía de Mazarrón Beach Soccer Club"
+    ],
+    "zrodla": [
+      "https://rfef.es/es/noticias/celebrados-los-sorteos-de-las-competiciones-nacionales-de-futbol-playa"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2025/26",
+    "oficjalne": true
+  },
+  "kraj": {
+    "wartosc": "Hiszpania",
+    "zrodla": [
+      "https://rfef.es/es/noticias/celebrados-los-sorteos-de-las-competiciones-nacionales-de-futbol-playa"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2025/26",
+    "oficjalne": true
+  },
+  "etap": {
+    "wartosc": "Losowanie RFEF w 2026 r.",
+    "zrodla": [
+      "https://rfef.es/es/noticias/celebrados-los-sorteos-de-las-competiciones-nacionales-de-futbol-playa"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2025/26",
+    "oficjalne": true
+  }
+}

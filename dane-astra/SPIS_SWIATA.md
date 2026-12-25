@@ -30,7 +30,7 @@ Punktem wyjścia jest [wykaz FIFA z 2018 r.](https://resources.fifa.com/image/up
 - [ ] **Boliwia** · futsal [M 2026, K 2025](kadry/futsal/boliwia.json) · plaża [M 2026](kadry/plaza/boliwia.json) · ligi do sprawdzenia
 - [ ] **Bośnia i Hercegowina** · futsal [M 2026/27, K 2026 (EURO 2027)](kadry/futsal/bosnia-i-hercegowina.json) · plaża — · ligi do sprawdzenia
 - [ ] **Botswana** · futsal — · plaża — · ligi do sprawdzenia
-- [ ] **Brazylia** · futsal [M 2026, K 2025](kadry/futsal/brazylia.json) · plaża [M 2026, K 2026](kadry/plaza/brazylia.json) · [Liga Nacional de Futsal (16) ](futsal/brazylia/lnf.json)
+- [ ] **Brazylia** · futsal [M 2026, K 2025](kadry/futsal/brazylia.json) · plaża [M 2026, K 2026](kadry/plaza/brazylia.json) · [Liga Nacional de Futsal (16) ](futsal/brazylia/lnf.json) · [LNF Silver (16)](futsal/brazylia/lnf-silver.json)
 - [ ] **Brunei** · futsal [M 2025 (el. 2026)](kadry/futsal/brunei.json) · plaża — · ligi do sprawdzenia
 - [ ] **Brytyjskie Wyspy Dziewicze** · futsal — · plaża — · ligi do sprawdzenia
 - [ ] **Bułgaria** · futsal [M 2026](kadry/futsal/bulgaria.json) · plaża — · ligi do sprawdzenia
@@ -75,7 +75,7 @@ Punktem wyjścia jest [wykaz FIFA z 2018 r.](https://resources.fifa.com/image/up
 - [ ] **Gwinea Bissau** · futsal — · plaża — · ligi do sprawdzenia
 - [ ] **Gwinea Równikowa** · futsal — · plaża — · ligi do sprawdzenia
 - [ ] **Haiti** · futsal [M 2024](kadry/futsal/haiti.json) · plaża — · ligi do sprawdzenia
-- [ ] **Hiszpania** · futsal [M 2026/27, K 2026 (EURO 2027)](kadry/futsal/hiszpania.json) · plaża [M 2026, K 2026](kadry/plaza/hiszpania.json) · [Liga Prime Futsal (16) ](futsal/hiszpania/liga-prime.json)
+- [ ] **Hiszpania** · futsal [M 2026/27, K 2026 (EURO 2027)](kadry/futsal/hiszpania.json) · plaża [M 2026, K 2026](kadry/plaza/hiszpania.json) · [Liga Prime Futsal (16) ](futsal/hiszpania/liga-prime.json) · [Segunda División de Fútbol Sala (16)](futsal/hiszpania/segunda.json) · [Primera División Masculina (12)](plaza/hiszpania/primera-m.json) · [Primera División Femenina (11)](plaza/hiszpania/primera-k.json) · [Segunda División Masculina – Grupo A (12)](plaza/hiszpania/segunda-m-a.json) · [Segunda División Masculina – Grupo B (12)](plaza/hiszpania/segunda-m-b.json) · [Segunda División Femenina – Grupo A (11)](plaza/hiszpania/segunda-k-a.json) · [Segunda División Femenina – Grupo B (12)](plaza/hiszpania/segunda-k-b.json) · [División de Honor Cadete Masculina (6/10)](plaza/hiszpania/cadete-m.json)
 - [ ] **Holandia** · futsal [M 2026/27, K 2026 (EURO 2027)](kadry/futsal/holandia.json) · plaża [K 2026](kadry/plaza/holandia.json) · ligi do sprawdzenia
 - [ ] **Honduras** · futsal [M 2026](kadry/futsal/honduras.json) · plaża — · ligi do sprawdzenia
 - [ ] **Hongkong** · futsal [M 2025 (el. 2026), K 2025](kadry/futsal/hongkong.json) · plaża — · ligi do sprawdzenia
@@ -136,7 +136,7 @@ Punktem wyjścia jest [wykaz FIFA z 2018 r.](https://resources.fifa.com/image/up
 - [ ] **Mozambik** · futsal [M 2026](kadry/futsal/mozambik.json) · plaża [M 2026](kadry/plaza/mozambik.json) · ligi do sprawdzenia
 - [ ] **Namibia** · futsal [M 2026, K 2025](kadry/futsal/namibia.json) · plaża — · ligi do sprawdzenia
 - [ ] **Nepal** · futsal — · plaża — · ligi do sprawdzenia
-- [ ] **Niemcy** · futsal [M 2026/27](kadry/futsal/niemcy.json) · plaża [M 2026](kadry/plaza/niemcy.json) · ligi do sprawdzenia
+- [ ] **Niemcy** · futsal [M 2026/27](kadry/futsal/niemcy.json) · plaża [M 2026](kadry/plaza/niemcy.json) · [Futsal-Bundesliga (10)](futsal/niemcy/bundesliga.json)
 - [ ] **Niger** · futsal — · plaża — · ligi do sprawdzenia
 - [ ] **Nigeria** · futsal — · plaża [M 2026](kadry/plaza/nigeria.json) · ligi do sprawdzenia
 - [ ] **Nikaragua** · futsal [M 2024](kadry/futsal/nikaragua.json) · plaża — · ligi do sprawdzenia
@@ -150,7 +150,7 @@ Punktem wyjścia jest [wykaz FIFA z 2018 r.](https://resources.fifa.com/image/up
 - [ ] **Papua-Nowa Gwinea** · futsal — · plaża [M 2026](kadry/plaza/papua-nowa-gwinea.json) · ligi do sprawdzenia
 - [ ] **Paragwaj** · futsal [M 2026, K 2025](kadry/futsal/paragwaj.json) · plaża [M 2026, K 2026](kadry/plaza/paragwaj.json) · ligi do sprawdzenia
 - [ ] **Peru** · futsal [M 2026, K 2025](kadry/futsal/peru.json) · plaża [M 2026](kadry/plaza/peru.json) · ligi do sprawdzenia
-- [ ] **Polska** · futsal [M 2026/27, K 2026 (EURO 2027)](kadry/futsal/polska.json) · plaża [M 2026, K 2026](kadry/plaza/polska.json) · [I Liga • grupa północna (12) ](futsal/polska/i-liga-polnoc.json), [I liga futsalu • grupa południowa (12) ](futsal/polska/i-liga-poludnie.json), [Futsal Ekstraklasa (15) ](futsal/polska/ekstraklasa.json), [Ekstraklasa mężczyzn (10) ](plaza/polska/ekstraklasa.json), [Ekstraliga kobiet (6) ](plaza/polska/ekstraliga-kobiet.json)
+- [ ] **Polska** · futsal [M 2026/27, K 2026 (EURO 2027)](kadry/futsal/polska.json) · plaża [M 2026, K 2026](kadry/plaza/polska.json) · [I Liga • grupa północna (12) ](futsal/polska/i-liga-polnoc.json), [I liga futsalu • grupa południowa (12) ](futsal/polska/i-liga-poludnie.json), [Futsal Ekstraklasa (15) ](futsal/polska/ekstraklasa.json), [Ekstraklasa mężczyzn (10) ](plaza/polska/ekstraklasa.json), [Ekstraliga kobiet (6) ](plaza/polska/ekstraliga-kobiet.json) · [II liga futsalu • makroregion I (7/8)](futsal/polska/ii-liga-i.json) · [II liga futsalu • makroregion II (8)](futsal/polska/ii-liga-ii.json) · [II liga futsalu • makroregion III (7)](futsal/polska/ii-liga-iii.json) · [II liga futsalu • makroregion IV (6)](futsal/polska/ii-liga-iv.json) · [Ekstraliga Futsalu Kobiet (11)](futsal/polska/ekstraliga-kobiet.json)
 - [ ] **Portoryko** · futsal — · plaża — · ligi do sprawdzenia
 - [ ] **Portugalia** · futsal [M 2026/27, K 2026 (EURO 2027)](kadry/futsal/portugalia.json) · plaża [M 2026, K 2026](kadry/plaza/portugalia.json) · ligi do sprawdzenia
 - [ ] **Republika Południowej Afryki** · futsal — · plaża — · ligi do sprawdzenia
@@ -206,7 +206,7 @@ Punktem wyjścia jest [wykaz FIFA z 2018 r.](https://resources.fifa.com/image/up
 - [ ] **Wenezuela** · futsal [M 2026, K 2025](kadry/futsal/wenezuela.json) · plaża [M 2026](kadry/plaza/wenezuela.json) · ligi do sprawdzenia
 - [ ] **Węgry** · futsal [M 2026/27, K 2026 (EURO 2027)](kadry/futsal/wegry.json) · plaża [M 2026](kadry/plaza/wegry.json) · ligi do sprawdzenia
 - [ ] **Wietnam** · futsal [M 2025 (el. 2026), K 2025](kadry/futsal/wietnam.json) · plaża [M 2026](kadry/plaza/wietnam.json) · ligi do sprawdzenia
-- [ ] **Włochy** · futsal [M 2026/27, K 2026 (EURO 2027)](kadry/futsal/wlochy.json) · plaża [M 2026, K 2026](kadry/plaza/wlochy.json) · ligi do sprawdzenia
+- [ ] **Włochy** · futsal [M 2026/27, K 2026 (EURO 2027)](kadry/futsal/wlochy.json) · plaża [M 2026, K 2026](kadry/plaza/wlochy.json) · [Serie A KINTO (14)](futsal/wlochy/serie-a.json)
 - [ ] **Wyspy Cooka** · futsal — · plaża — · ligi do sprawdzenia
 - [ ] **Wyspy Dziewicze Stanów Zjednoczonych** · futsal — · plaża — · ligi do sprawdzenia
 - [ ] **Wyspy Owcze** · futsal — · plaża — · ligi do sprawdzenia
@@ -269,3 +269,95 @@ Praia Clube • Atlântico • Magnus • Joinville • Jaraguá • ACBF • Ca
 ### Japonia · [メットライフ生命Ｆリーグ2026-27 ディビジョン2](futsal/japonia/f2.json) · 2026/27 · 9
 
 ヴォスクオーレ仙台 • マルバ水戸FC • リガーレヴィア葛飾 • Y．S．C．C．横浜 • ヴィンセドール白山 • アグレミーナ浜松 • デウソン神戸 • ポルセイド浜田 • ミラクルスマイル新居浜
+
+### Polska · [II liga futsalu • makroregion I](futsal/polska/ii-liga-i.json) · 2026/27 · 7
+
+Constract II Gmina Lubawa • GKS Staltom Futsal Bedlno • Futsal Team Gostynin • Pegaz Drobin • AZS AWF Warszawa • Elite Futsal Team Ząbki • MOKS Słoneczny Stok II Białystok
+
+### Polska · [II liga futsalu • makroregion II](futsal/polska/ii-liga-ii.json) · 2026/27 · 8
+
+KKF Konin • SAF Szczecin • Futsal Powiat Pilski Piła • Jaguar Gdańsk • Jankowski Budownictwo Futsal Gostyń • Dakars Hetman Gniew • TAF Toruń • Tartak Krzemiński Futsal Kościan
+
+### Polska · [II liga futsalu • makroregion III](futsal/polska/ii-liga-iii.json) · 2026/27 · 7
+
+WKS Śląsk II Futsal Wrocław • BKS Stal Bielsko-Biała • Orzeł Ząbkowice Śląskie • KS Sośnica II Carbo Gliwice • Górnik Sosnowiec • Wiking Alibaba Opole • GLKS Nacomi Wilkowice
+
+### Polska · [II liga futsalu • makroregion IV](futsal/polska/ii-liga-iv.json) · 2026/27 · 6
+
+AZS UEK Kraków • Futsal Club Słomniki Warriors • KS Calcio Vazoni Lublin • GKS Futsal Nowiny • Karpatia Zaczernie • Heiro Rzeszów
+
+### Polska · [Ekstraliga Futsalu Kobiet](futsal/polska/ekstraliga-kobiet.json) · 2026/27 · 11
+
+KS Nowy Świt Górzno • Rekord Bielsko-Biała • Sanier Futsal Team Wierzbno • AZS UAM Poznań • AZS UJD Częstochowa • AZS UWM High Heels Olsztyn • AZS Uniwersytet Warszawski • FC 2016 Siemianowice Śl. • LUKS Rolnik Biedrzychowice-Głogówek • Targowianka Targowisko • Amplus Słomniczanka Słomniki
+
+### Niemcy · [Futsal-Bundesliga](futsal/niemcy/bundesliga.json) · 2026/27 · 10
+
+TSV Weilimdorf • HOT 05 Futsal • ESV 1927 Regensburg • SV Pars Neu-Isenburg • FC Liria Berlin • MCH Futsal Club Bielefeld • Futsal Panthers Köln • YB Balkan Pfarrkirchen • SC Preußen Münster • PCF Mülheim
+
+### Hiszpania · [Segunda División de Fútbol Sala](futsal/hiszpania/segunda.json) · 2026/27 · 16
+
+Family Cash Alzira FS • CD Leganés FS • REYCO Burela FS • ElPozo Murcia Costa Cálida • Gasifred Atlético Ibiza • Sala 5 Martorell MCD Grup • CD Futsal Gestoria Luis Mataró • Unión África Ceutí • CD Melistar • Zambú CFS Pinatar Cerramientos Abatibles • MRB FS Móstoles • Barça Atlètic • Ribera Navarra FS • Entrerríos Automatización • Xerez Toyota Nimauto • Avanza Jaén Paraíso Interior
+
+### Włochy · [Serie A KINTO](futsal/wlochy/serie-a.json) · 2026/27 · 14
+
+Feldi Eboli • GTS Global Work Capurso • Sandro Abate • Covei Meta Catania Bricocity • Roma 1927 • Vinumitaly Petrarca • Fortitudo Pomezia • Active Network • GG Team Wear Benevento 5 • Defender Giovinazzo • Came Treviso • L84 Torino • Napoli Futsal • Sporting Sala Consilina
+
+### Brazylia · [LNF Silver](futsal/brazylia/lnf-silver.json) · 2026 · 16
+
+Vasco • São Caetano • ACEL • América-RN • São Lourenço • Camaquã • Dracena • Apodi • Joaçaba • Lages • Sport • Concórdia • Juventude • Blumenau • São Miguel • Balsas
+
+### Hiszpania · [Primera División Masculina](plaza/hiszpania/primera-m.json) · 2025/26 · 12
+
+CD Atlético Torroxeño • Barcelona Beach Soccer Club • Mentidero Cádiz CD • CD Santamaría CF • Club Polideportivo Córdoba • Fútbol Playa Huelva CD • CD Fútbol Playa Marbella • Barriada La Playa CD • Club de Fútbol Benidorm Foietes • CD Enpie Málaga Fútbol Playa • Roses Platja • Club Deportivo de Fútbol Fran Mejías
+
+### Hiszpania · [Primera División Femenina](plaza/hiszpania/primera-k.json) · 2025/26 · 11
+
+Black Wolf Academy • Pozoalbense Femenino CD • Barcelona Beach Soccer Club • Mazarrón Féminas • Higicontrol Melilla • Fútbol Playa Huelva CD • Turia Beach Soccer Club • Aguadulce Polideportivo AD • CD Atlético Torroxeño • Barriada La Playa CD • CD Fun And Learning
+
+### Hiszpania · [Segunda División Masculina – Grupo A](plaza/hiszpania/segunda-m-a.json) · 2025/26 · 12
+
+AIS Playas de San Javier • Talitrus Fútbol Playa • Roses Platja • Los Alcázares FP • AD Torrejón CF • CD Rivas Jarama • Fútbol Playa Águilas • Club Deportivo Spartan Beach Soccer • Alicante Sun FC • Higicontrol Melilla • Bahía de Mazarrón Beach Soccer Club • Black Wolf Academy
+
+### Hiszpania · [Segunda División Masculina – Grupo B](plaza/hiszpania/segunda-m-b.json) · 2025/26 · 12
+
+Club Deportivo Mijas Beach Soccer • CD Las Favelas Beach Soccer • Club Deportivo de Fútbol Fran Mejías • Atlético Rusadir • AD El Viso • CD Unión Balompédica Andalusí • CPD Ciudad de Cádiz • CD Cultural Úbeda San Ignacio • CD Atlético Portuense Fútbol Playa • Mentidero Cádiz CD • Victoria Beach Soccer CD • CD Ceuta Arena FC
+
+### Hiszpania · [Segunda División Femenina – Grupo A](plaza/hiszpania/segunda-k-a.json) · 2025/26 · 11
+
+Mazarrón Féminas • AIS Playas de San Javier • CD Fútbol y Voley Playa Sol de Alicante • Barcelona Beach Soccer Club • Club Deportivo Spartan Beach Soccer • Alhama Club de Fútbol • Higicontrol Melilla • CD Zeneta • CF Femenino Cáceres • Roses Platja • CD Peña Real Madrid
+
+### Hiszpania · [Segunda División Femenina – Grupo B](plaza/hiszpania/segunda-k-b.json) · 2025/26 · 12
+
+Pozoalbense Femenino CD • CD Las Favelas Beach Soccer • CD Cultural Asako Motril • Club Fútbol Femenino Barbate • CF Femenino Ciudad de Dos Hermanas • Barriada La Playa CD • Guadalcacín CD • CD Sierra de Pozo Alcón • CD Enpie Málaga Fútbol Playa • Club Deportivo de Fútbol Fran Mejías • CD Córdoba City Ladies FC • CPD Ciudad de Cádiz
+
+### Hiszpania · [División de Honor Cadete Masculina](plaza/hiszpania/cadete-m.json) · 2025/26 · 6
+
+Alicante Sun FC • AIS Playas de San Javier • Roses Platja • Higicontrol Melilla • Club de Fútbol Benidorm Foietes • Bahía de Mazarrón Beach Soccer Club
+
+### Międzynarodowe · [World Winners Cup Alanya](plaza/miedzynarodowe/world-winners-cup-alanya-2026.json) · 2026 · 32
+
+Amal Mogador BSC • Sportivo Luqueño • BSC Sunrise Kyiv • Falfala KQ BSC • BSC Yurkas-Vitoblsport • Serenity Alanya Bld • Marseille BT • Qadsia BS • Rostocker Robben • TMS FC • Colosal Yunis LM • Equator BSC • Altaawoun FC • Union Vrede BS • BS Zeeland • Alanya Belediyespor B • Garita Palmera BS • Naxos BS • Napoli Patron BSC • BSC Partizan • BSC BetVam • SK Bosnia Teplice • BS Bohemians 1905 • MFC Spartak • Cevennes • Marafon IK • BSC Malaisary • Portsmouth BSC • Mare di Roma • Batumi SC • CB Viseu • Bonyhád BFC
+
+### Międzynarodowe · [Women’s World Winners Cup Alanya](plaza/miedzynarodowe/womens-world-winners-cup-alanya-2026.json) · 2026 · 16
+
+Rayo Barcelona BSC • São Pedro BS • Red Devils Ladies • NMD BSC • CD Higicontrol Melilla • Tokyo Verdy BS • DFA Hrobce • Ceilândia EC • BSC Partizanochka • Barra de Santiago • Cali BSC • BSZ Ladies • VJS Velletri • BSC Dnipro • Union Vrede BS • Alanyaspor
+
+### Międzynarodowe · [Women’s Americas Winners Cup Costa Rica](plaza/miedzynarodowe/womens-americas-winners-cup-costa-rica-2026.json) · 2026 · 16
+
+Ceilândia EC • San Salvador BSC • São Pedro BS • Fuego FC • NMD BSC • Garita Palmera BS • Terremoto • Las Costeñas FF • BSVB • CRUZN • Cali BSC • Dimas Escazú • BS CDMX • BS-UES • Fierce Tide BS • Zarcero FP
+
+### Międzynarodowe · [Women’s Euro Winners Cup](plaza/miedzynarodowe/womens-euro-winners-cup-2026.json) · 2026 · 24
+
+Higicontrol • BARCELONA BSC • Red Devils Ladies • ACD O Sótão • AD Pastéis • Cagliari BS • Cadizfornia • Pozoalbense • Havana Shots • Isle of Wight • BSC Mriya 2006 • Marseille BT • SC Rappiranhas • Minots de Marseille • BSZ Ladies • Brussels Football • Fútbol Playa Huelva • CD Atletico Torroxeño • AD Nazaré 2022 • FC Lieberampool • Motor Clube • Eger SE • HC Terästriitat • ACD O Sótão B
+
+### Międzynarodowe · [Euro Winners Challenge](plaza/miedzynarodowe/euro-winners-challenge-2026.json) · 2026 · 16
+
+GD Sesimbra • Marseille BT • GDU Ericeirense • Naxos BS • Kefallinia AO BS • Hamrun • ACD O Sótão B • Mouilleron SF • Union Vrede BS • FC Genappe • Chiavari BS • Iraklis Xyl. • CB Viseu • AD Nazaré B • AD Pasteis • CCD Porto Mendo
+
+### Międzynarodowe · [Americas Winners Cup Costa Rica](plaza/miedzynarodowe/americas-winners-cup-costa-rica-2026.json) · 2026 · 24
+
+Colosal Yunis LM • BSVB • HBSA • Nopaleros PDC • Sportivo Luqueño • BS-UES • Cruzn Academy • USAC FP • Barra de Santiago • Corinthians • Escazu FP • Fuego FC • CRUZN • San Andres FC • Puntarenas Academy • Chirilagua FP • Garita Palmera BS • Union BS • Inter Detroit • CD Milenio • SoCal BSC • Arcos FC • BS CDMX • Puntarenas FC
+
+## Dodatkowe dokumenty
+
+[Losowania PP mężczyzn](futsal/polska/puchar-polski.json) · [Regulamin PZPN 2026](plaza/polska/regulamin.json) · [EBSL Viareggio, grupy obu turniejów](plaza/miedzynarodowe/ebsl-superfinal-viareggio-2026.json)

@@ -1,0 +1,50 @@
+{
+  "nazwa": {
+    "wartosc": "II liga futsalu • makroregion I",
+    "zrodla": [
+      "https://www.futsal-polska.pl/ii-liga-grupa-i/tabela",
+      "https://regionalnyfutbol.pl/liga%2Cii-liga-futsalu-makroregion-i-sezon-2026-2027%2Ckolejka-6.html"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": false
+  },
+  "liczba_druzyn": {
+    "wartosc": 8,
+    "zrodla": [
+      "https://www.futsal-polska.pl/ii-liga-grupa-i/tabela",
+      "https://regionalnyfutbol.pl/liga%2Cii-liga-futsalu-makroregion-i-sezon-2026-2027%2Ckolejka-6.html"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": false
+  },
+  "uczestnicy": {
+    "wartosc": [
+      "Constract II Gmina Lubawa",
+      "GKS Staltom Futsal Bedlno",
+      "Futsal Team Gostynin",
+      "Pegaz Drobin",
+      "AZS AWF Warszawa",
+      "Elite Futsal Team Ząbki",
+      "MOKS Słoneczny Stok II Białystok"
+    ],
+    "zrodla": [
+      "https://www.futsal-polska.pl/ii-liga-grupa-i/tabela",
+      "https://regionalnyfutbol.pl/liga%2Cii-liga-futsalu-makroregion-i-sezon-2026-2027%2Ckolejka-6.html"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": false
+  },
+  "kraj": {
+    "wartosc": "Polska",
+    "zrodla": [
+      "https://www.futsal-polska.pl/ii-liga-grupa-i/tabela",
+      "https://regionalnyfutbol.pl/liga%2Cii-liga-futsalu-makroregion-i-sezon-2026-2027%2Ckolejka-6.html"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": false
+  }
+}

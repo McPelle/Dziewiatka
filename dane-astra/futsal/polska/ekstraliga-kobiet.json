@@ -1,0 +1,54 @@
+{
+  "nazwa": {
+    "wartosc": "Ekstraliga Futsalu Kobiet",
+    "zrodla": [
+      "https://www.futsal-polska.pl/ekstraliga/tabela",
+      "https://regionalnyfutbol.pl/liga%2Cekstraklasa-futsalu-kobiet-sezon-2026-2027%2Ctabela-terminarz.html"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": false
+  },
+  "liczba_druzyn": {
+    "wartosc": 11,
+    "zrodla": [
+      "https://www.futsal-polska.pl/ekstraliga/tabela",
+      "https://regionalnyfutbol.pl/liga%2Cekstraklasa-futsalu-kobiet-sezon-2026-2027%2Ctabela-terminarz.html"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": false
+  },
+  "uczestnicy": {
+    "wartosc": [
+      "KS Nowy Świt Górzno",
+      "Rekord Bielsko-Biała",
+      "Sanier Futsal Team Wierzbno",
+      "AZS UAM Poznań",
+      "AZS UJD Częstochowa",
+      "AZS UWM High Heels Olsztyn",
+      "AZS Uniwersytet Warszawski",
+      "FC 2016 Siemianowice Śl.",
+      "LUKS Rolnik Biedrzychowice-Głogówek",
+      "Targowianka Targowisko",
+      "Amplus Słomniczanka Słomniki"
+    ],
+    "zrodla": [
+      "https://www.futsal-polska.pl/ekstraliga/tabela",
+      "https://regionalnyfutbol.pl/liga%2Cekstraklasa-futsalu-kobiet-sezon-2026-2027%2Ctabela-terminarz.html"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": false
+  },
+  "kraj": {
+    "wartosc": "Polska",
+    "zrodla": [
+      "https://www.futsal-polska.pl/ekstraliga/tabela",
+      "https://regionalnyfutbol.pl/liga%2Cekstraklasa-futsalu-kobiet-sezon-2026-2027%2Ctabela-terminarz.html"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": false
+  }
+}

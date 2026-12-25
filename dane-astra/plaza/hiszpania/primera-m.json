@@ -1,0 +1,60 @@
+{
+  "nazwa": {
+    "wartosc": "Primera División Masculina",
+    "zrodla": [
+      "https://rfef.es/es/noticias/celebrados-los-sorteos-de-las-competiciones-nacionales-de-futbol-playa"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2025/26",
+    "oficjalne": true
+  },
+  "liczba_druzyn": {
+    "wartosc": 12,
+    "zrodla": [
+      "https://rfef.es/es/noticias/celebrados-los-sorteos-de-las-competiciones-nacionales-de-futbol-playa"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2025/26",
+    "oficjalne": true
+  },
+  "uczestnicy": {
+    "wartosc": [
+      "CD Atlético Torroxeño",
+      "Barcelona Beach Soccer Club",
+      "Mentidero Cádiz CD",
+      "CD Santamaría CF",
+      "Club Polideportivo Córdoba",
+      "Fútbol Playa Huelva CD",
+      "CD Fútbol Playa Marbella",
+      "Barriada La Playa CD",
+      "Club de Fútbol Benidorm Foietes",
+      "CD Enpie Málaga Fútbol Playa",
+      "Roses Platja",
+      "Club Deportivo de Fútbol Fran Mejías"
+    ],
+    "zrodla": [
+      "https://rfef.es/es/noticias/celebrados-los-sorteos-de-las-competiciones-nacionales-de-futbol-playa"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2025/26",
+    "oficjalne": true
+  },
+  "kraj": {
+    "wartosc": "Hiszpania",
+    "zrodla": [
+      "https://rfef.es/es/noticias/celebrados-los-sorteos-de-las-competiciones-nacionales-de-futbol-playa"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2025/26",
+    "oficjalne": true
+  },
+  "etap": {
+    "wartosc": "Losowanie RFEF w 2026 r.",
+    "zrodla": [
+      "https://rfef.es/es/noticias/celebrados-los-sorteos-de-las-competiciones-nacionales-de-futbol-playa"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2025/26",
+    "oficjalne": true
+  }
+}

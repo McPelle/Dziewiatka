@@ -1,0 +1,71 @@
+{
+  "nazwa": {
+    "wartosc": "World Winners Cup Alanya",
+    "zrodla": [
+      "https://beachsoccer.com/event/world-winners-cup-alanya-2026/standings"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "liczba_druzyn": {
+    "wartosc": 32,
+    "zrodla": [
+      "https://beachsoccer.com/event/world-winners-cup-alanya-2026/standings"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "uczestnicy": {
+    "wartosc": [
+      "Amal Mogador BSC",
+      "Sportivo Luqueño",
+      "BSC Sunrise Kyiv",
+      "Falfala KQ BSC",
+      "BSC Yurkas-Vitoblsport",
+      "Serenity Alanya Bld",
+      "Marseille BT",
+      "Qadsia BS",
+      "Rostocker Robben",
+      "TMS FC",
+      "Colosal Yunis LM",
+      "Equator BSC",
+      "Altaawoun FC",
+      "Union Vrede BS",
+      "BS Zeeland",
+      "Alanya Belediyespor B",
+      "Garita Palmera BS",
+      "Naxos BS",
+      "Napoli Patron BSC",
+      "BSC Partizan",
+      "BSC BetVam",
+      "SK Bosnia Teplice",
+      "BS Bohemians 1905",
+      "MFC Spartak",
+      "Cevennes",
+      "Marafon IK",
+      "BSC Malaisary",
+      "Portsmouth BSC",
+      "Mare di Roma",
+      "Batumi SC",
+      "CB Viseu",
+      "Bonyhád BFC"
+    ],
+    "zrodla": [
+      "https://beachsoccer.com/event/world-winners-cup-alanya-2026/standings"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "kolejnosc": {
+    "wartosc": "BSWW • Overall",
+    "zrodla": [
+      "https://beachsoccer.com/event/world-winners-cup-alanya-2026/standings"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  }
+}

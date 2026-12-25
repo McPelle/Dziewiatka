@@ -1,0 +1,55 @@
+{
+  "nazwa": {
+    "wartosc": "Euro Winners Challenge",
+    "zrodla": [
+      "https://beachsoccer.com/event/euro-winners-challenge-2026/standings"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "liczba_druzyn": {
+    "wartosc": 16,
+    "zrodla": [
+      "https://beachsoccer.com/event/euro-winners-challenge-2026/standings"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "uczestnicy": {
+    "wartosc": [
+      "GD Sesimbra",
+      "Marseille BT",
+      "GDU Ericeirense",
+      "Naxos BS",
+      "Kefallinia AO BS",
+      "Hamrun",
+      "ACD O Sótão B",
+      "Mouilleron SF",
+      "Union Vrede BS",
+      "FC Genappe",
+      "Chiavari BS",
+      "Iraklis Xyl.",
+      "CB Viseu",
+      "AD Nazaré B",
+      "AD Pasteis",
+      "CCD Porto Mendo"
+    ],
+    "zrodla": [
+      "https://beachsoccer.com/event/euro-winners-challenge-2026/standings"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "kolejnosc": {
+    "wartosc": "BSWW • Overall",
+    "zrodla": [
+      "https://beachsoccer.com/event/euro-winners-challenge-2026/standings"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  }
+}

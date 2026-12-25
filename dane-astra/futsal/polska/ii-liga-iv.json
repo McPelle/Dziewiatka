@@ -1,0 +1,49 @@
+{
+  "nazwa": {
+    "wartosc": "II liga futsalu • makroregion IV",
+    "zrodla": [
+      "https://www.futsal-polska.pl/ii-liga-grupa-iv",
+      "https://regionalnyfutbol.pl/liga%2Cii-liga-futsalu-makroregion-iv-sezon-2026-2027%2Ctabela-terminarz.html"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": false
+  },
+  "liczba_druzyn": {
+    "wartosc": 6,
+    "zrodla": [
+      "https://www.futsal-polska.pl/ii-liga-grupa-iv",
+      "https://regionalnyfutbol.pl/liga%2Cii-liga-futsalu-makroregion-iv-sezon-2026-2027%2Ctabela-terminarz.html"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": false
+  },
+  "uczestnicy": {
+    "wartosc": [
+      "AZS UEK Kraków",
+      "Futsal Club Słomniki Warriors",
+      "KS Calcio Vazoni Lublin",
+      "GKS Futsal Nowiny",
+      "Karpatia Zaczernie",
+      "Heiro Rzeszów"
+    ],
+    "zrodla": [
+      "https://www.futsal-polska.pl/ii-liga-grupa-iv",
+      "https://regionalnyfutbol.pl/liga%2Cii-liga-futsalu-makroregion-iv-sezon-2026-2027%2Ctabela-terminarz.html"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": false
+  },
+  "kraj": {
+    "wartosc": "Polska",
+    "zrodla": [
+      "https://www.futsal-polska.pl/ii-liga-grupa-iv",
+      "https://regionalnyfutbol.pl/liga%2Cii-liga-futsalu-makroregion-iv-sezon-2026-2027%2Ctabela-terminarz.html"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": false
+  }
+}

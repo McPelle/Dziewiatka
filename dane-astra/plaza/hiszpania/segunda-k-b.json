@@ -1,0 +1,60 @@
+{
+  "nazwa": {
+    "wartosc": "Segunda División Femenina – Grupo B",
+    "zrodla": [
+      "https://rfef.es/es/noticias/celebrados-los-sorteos-de-las-competiciones-nacionales-de-futbol-playa"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2025/26",
+    "oficjalne": true
+  },
+  "liczba_druzyn": {
+    "wartosc": 12,
+    "zrodla": [
+      "https://rfef.es/es/noticias/celebrados-los-sorteos-de-las-competiciones-nacionales-de-futbol-playa"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2025/26",
+    "oficjalne": true
+  },
+  "uczestnicy": {
+    "wartosc": [
+      "Pozoalbense Femenino CD",
+      "CD Las Favelas Beach Soccer",
+      "CD Cultural Asako Motril",
+      "Club Fútbol Femenino Barbate",
+      "CF Femenino Ciudad de Dos Hermanas",
+      "Barriada La Playa CD",
+      "Guadalcacín CD",
+      "CD Sierra de Pozo Alcón",
+      "CD Enpie Málaga Fútbol Playa",
+      "Club Deportivo de Fútbol Fran Mejías",
+      "CD Córdoba City Ladies FC",
+      "CPD Ciudad de Cádiz"
+    ],
+    "zrodla": [
+      "https://rfef.es/es/noticias/celebrados-los-sorteos-de-las-competiciones-nacionales-de-futbol-playa"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2025/26",
+    "oficjalne": true
+  },
+  "kraj": {
+    "wartosc": "Hiszpania",
+    "zrodla": [
+      "https://rfef.es/es/noticias/celebrados-los-sorteos-de-las-competiciones-nacionales-de-futbol-playa"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2025/26",
+    "oficjalne": true
+  },
+  "etap": {
+    "wartosc": "Losowanie RFEF w 2026 r.",
+    "zrodla": [
+      "https://rfef.es/es/noticias/celebrados-los-sorteos-de-las-competiciones-nacionales-de-futbol-playa"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2025/26",
+    "oficjalne": true
+  }
+}

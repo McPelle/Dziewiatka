@@ -1,0 +1,73 @@
+{
+  "nazwa": {
+    "wartosc": "Segunda División de Fútbol Sala",
+    "zrodla": [
+      "https://futsal.rfef.es/noticia/calendario-completo-de-segunda-division-de-futbol-sala-temporada-202627/69447"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "liczba_druzyn": {
+    "wartosc": 16,
+    "zrodla": [
+      "https://futsal.rfef.es/noticia/calendario-completo-de-segunda-division-de-futbol-sala-temporada-202627/69447"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "uczestnicy": {
+    "wartosc": [
+      "Family Cash Alzira FS",
+      "CD Leganés FS",
+      "REYCO Burela FS",
+      "ElPozo Murcia Costa Cálida",
+      "Gasifred Atlético Ibiza",
+      "Sala 5 Martorell MCD Grup",
+      "CD Futsal Gestoria Luis Mataró",
+      "Unión África Ceutí",
+      "CD Melistar",
+      "Zambú CFS Pinatar Cerramientos Abatibles",
+      "MRB FS Móstoles",
+      "Barça Atlètic",
+      "Ribera Navarra FS",
+      "Entrerríos Automatización",
+      "Xerez Toyota Nimauto",
+      "Avanza Jaén Paraíso Interior"
+    ],
+    "zrodla": [
+      "https://futsal.rfef.es/noticia/calendario-completo-de-segunda-division-de-futbol-sala-temporada-202627/69447"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "kraj": {
+    "wartosc": "Hiszpania",
+    "zrodla": [
+      "https://futsal.rfef.es/noticia/calendario-completo-de-segunda-division-de-futbol-sala-temporada-202627/69447"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "kolejka_1": {
+    "wartosc": "2026-09-19",
+    "zrodla": [
+      "https://futsal.rfef.es/noticia/calendario-completo-de-segunda-division-de-futbol-sala-temporada-202627/69447"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "kolejka_30": {
+    "wartosc": "2027-05-08",
+    "zrodla": [
+      "https://futsal.rfef.es/noticia/calendario-completo-de-segunda-division-de-futbol-sala-temporada-202627/69447"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  }
+}

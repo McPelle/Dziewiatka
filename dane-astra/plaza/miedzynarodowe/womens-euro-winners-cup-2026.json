@@ -1,0 +1,63 @@
+{
+  "nazwa": {
+    "wartosc": "Women’s Euro Winners Cup",
+    "zrodla": [
+      "https://beachsoccer.com/event/womens-euro-winners-cup-2026/standings"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "liczba_druzyn": {
+    "wartosc": 24,
+    "zrodla": [
+      "https://beachsoccer.com/event/womens-euro-winners-cup-2026/standings"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "uczestnicy": {
+    "wartosc": [
+      "Higicontrol",
+      "BARCELONA BSC",
+      "Red Devils Ladies",
+      "ACD O Sótão",
+      "AD Pastéis",
+      "Cagliari BS",
+      "Cadizfornia",
+      "Pozoalbense",
+      "Havana Shots",
+      "Isle of Wight",
+      "BSC Mriya 2006",
+      "Marseille BT",
+      "SC Rappiranhas",
+      "Minots de Marseille",
+      "BSZ Ladies",
+      "Brussels Football",
+      "Fútbol Playa Huelva",
+      "CD Atletico Torroxeño",
+      "AD Nazaré 2022",
+      "FC Lieberampool",
+      "Motor Clube",
+      "Eger SE",
+      "HC Terästriitat",
+      "ACD O Sótão B"
+    ],
+    "zrodla": [
+      "https://beachsoccer.com/event/womens-euro-winners-cup-2026/standings"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "kolejnosc": {
+    "wartosc": "BSWW • Overall",
+    "zrodla": [
+      "https://beachsoccer.com/event/womens-euro-winners-cup-2026/standings"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  }
+}

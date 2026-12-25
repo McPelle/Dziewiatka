@@ -1,0 +1,60 @@
+{
+  "nazwa": {
+    "wartosc": "Segunda División Masculina – Grupo B",
+    "zrodla": [
+      "https://rfef.es/es/noticias/celebrados-los-sorteos-de-las-competiciones-nacionales-de-futbol-playa"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2025/26",
+    "oficjalne": true
+  },
+  "liczba_druzyn": {
+    "wartosc": 12,
+    "zrodla": [
+      "https://rfef.es/es/noticias/celebrados-los-sorteos-de-las-competiciones-nacionales-de-futbol-playa"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2025/26",
+    "oficjalne": true
+  },
+  "uczestnicy": {
+    "wartosc": [
+      "Club Deportivo Mijas Beach Soccer",
+      "CD Las Favelas Beach Soccer",
+      "Club Deportivo de Fútbol Fran Mejías",
+      "Atlético Rusadir",
+      "AD El Viso",
+      "CD Unión Balompédica Andalusí",
+      "CPD Ciudad de Cádiz",
+      "CD Cultural Úbeda San Ignacio",
+      "CD Atlético Portuense Fútbol Playa",
+      "Mentidero Cádiz CD",
+      "Victoria Beach Soccer CD",
+      "CD Ceuta Arena FC"
+    ],
+    "zrodla": [
+      "https://rfef.es/es/noticias/celebrados-los-sorteos-de-las-competiciones-nacionales-de-futbol-playa"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2025/26",
+    "oficjalne": true
+  },
+  "kraj": {
+    "wartosc": "Hiszpania",
+    "zrodla": [
+      "https://rfef.es/es/noticias/celebrados-los-sorteos-de-las-competiciones-nacionales-de-futbol-playa"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2025/26",
+    "oficjalne": true
+  },
+  "etap": {
+    "wartosc": "Losowanie RFEF w 2026 r.",
+    "zrodla": [
+      "https://rfef.es/es/noticias/celebrados-los-sorteos-de-las-competiciones-nacionales-de-futbol-playa"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2025/26",
+    "oficjalne": true
+  }
+}

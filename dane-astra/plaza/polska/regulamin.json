@@ -1,0 +1,87 @@
+{
+  "organizator": {
+    "wartosc": "PZPN i Komisja ds. Futsalu i Piłki Plażowej PZPN",
+    "zrodla": [
+      "https://www.pzpn.pl/public/system/files/articles/13472/7190-Z.KOMUNIKAT-73-82.pdf#page=1"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "rozgrywki": {
+    "wartosc": [
+      "Ekstraklasa mężczyzn",
+      "1 Liga mężczyzn",
+      "Puchar Polski mężczyzn",
+      "Mistrzostwa Polski mężczyzn",
+      "Młodzieżowe Mistrzostwa Polski U-21 mężczyzn",
+      "Mistrzostwa Polski kobiet",
+      "Puchar Polski kobiet",
+      "Ekstraklasa kobiet"
+    ],
+    "zrodla": [
+      "https://www.pzpn.pl/public/system/files/articles/13472/7190-Z.KOMUNIKAT-73-82.pdf#page=1"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "u21_rocznik": {
+    "wartosc": "2005 i młodsi",
+    "zrodla": [
+      "https://www.pzpn.pl/public/system/files/articles/13472/7190-Z.KOMUNIKAT-73-82.pdf#page=1"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "ekstraklasa_mezczyzn": {
+    "wartosc": "10 klubów, każdy z każdym, jedna runda. Miejsca 1–8 w finałach MP.",
+    "zrodla": [
+      "https://www.pzpn.pl/public/system/files/articles/13472/7190-Z.KOMUNIKAT-73-82.pdf#page=1"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "grupy_finalowe_mp_mezczyzn": {
+    "wartosc": [
+      [
+        1,
+        4,
+        5,
+        8
+      ],
+      [
+        2,
+        3,
+        6,
+        7
+      ]
+    ],
+    "zrodla": [
+      "https://www.pzpn.pl/public/system/files/articles/13472/7190-Z.KOMUNIKAT-73-82.pdf#page=1"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "punkty_startowe_mp": {
+    "wartosc": "Miejsca 1–2 po eliminacjach otrzymują 2 pkt, miejsca 3–4 po 1 pkt.",
+    "zrodla": [
+      "https://www.pzpn.pl/public/system/files/articles/13472/7190-Z.KOMUNIKAT-73-82.pdf#page=1"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "awans_z_1_ligi": {
+    "wartosc": "Miejsca 1–2 poza kolejnymi zespołami uczestników Ekstraklasy.",
+    "zrodla": [
+      "https://www.pzpn.pl/public/system/files/articles/13472/7190-Z.KOMUNIKAT-73-82.pdf#page=1"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  }
+}
