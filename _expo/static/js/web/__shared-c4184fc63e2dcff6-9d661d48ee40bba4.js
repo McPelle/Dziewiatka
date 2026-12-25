@@ -1,2 +1,0 @@
-__d(function(g,_r,i,a,m,e,d){"use strict";Object.defineProperty(e,'__esModule',{value:!0}),e.rozluznijRece=function(t,o){const n=t.rig;if(!n)return;n.rece="luzno",n.korPrev=void 0,n.dtZal=0,(0,r.klatkaRig)(n),t.g.updateMatrixWorld(!0)};var r=_r(d[0])},12440,[12543]);
-(function(){var s=typeof document!=="undefined"&&document.currentScript;if(s&&s.namespaceURI==="http://www.w3.org/1999/xhtml"&&s.tagName==="SCRIPT"&&typeof s.src==="string"&&s.src){var k="__expo_chunk_completion__";(globalThis[k]||(globalThis[k]=new Set())).add(s.src);}})();
