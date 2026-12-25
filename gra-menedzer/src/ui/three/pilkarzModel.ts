@@ -849,6 +849,51 @@ if (vWzorL > 0.5) {
   const kl = `strojLod-${pr ? 1 : 0}`; m.customProgramCacheKey = () => kl;
   oznaczTSL(m, "strojLod", { uWzor, uDod, uKosz, projekt: pr, rzut: rz });
 }
+/** 2.1.27 (G135, gracz: zygzak górnego brzegu getra w zgięciu kolana) — geometria getra postaci 4K kończyła się poszarpaną krawędzią po
+ *  trójkątach (y spoczynkowe 0,471–0,535: zęby do 6 cm) odsuniętą 6 mm od skóry; pas getra malowany na skórze (bielizna3d) do górnego
+ *  brzegu był płaski, więc z boku i w zgięciu widać było zęby z grubością. Wierzchołki górnej krawędzi trafiają na JEDEN pierścień
+ *  na wysokości BRZEG_GETRA_Y (górny brzeg getra do kolana — tam kończy się pas malowany na skórze), położony na skórze tej wysokości
+ *  + 2,5 mm (grubość wygasza się ku brzegowi z 6 mm rzędu niżej — bez schodka), z wagami kości i deltami morfów uśrednionymi po obwodzie
+ *  każdej nogi (pierścień zgina się jednolicie, bez zębów). Raz na wspólną geometrię modelu (klony postaci ją współdzielą). */
+export const BRZEG_GETRA_Y = 0.53;
+const BRZEG_GETRA_GOTOWY = new WeakSet<THREE.BufferGeometry>();
+function wyrownajBrzegGetra(korzen: THREE.Object3D): void {
+  let getr: THREE.Mesh | undefined, sk: THREE.Mesh | undefined;
+  korzen.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; const n = (m.material as THREE.Material | undefined)?.name; if (n === "Getry") getr = m; else if (n === "Skora") sk ??= m; });
+  const g = getr?.geometry, sg = sk?.geometry; if (!g || !sg || !g.userData?.skoraPod || BRZEG_GETRA_GOTOWY.has(g)) return;
+  BRZEG_GETRA_GOTOWY.add(g);
+  const P = g.getAttribute("position") as THREE.BufferAttribute, I = g.getIndex(), SI = g.getAttribute("skinIndex") as THREE.BufferAttribute | undefined, SW = g.getAttribute("skinWeight") as THREE.BufferAttribute | undefined, N = g.getAttribute("normal") as THREE.BufferAttribute | undefined;
+  if (!I || !SI || !SW) return;
+  const kraw = new Map<number, number>(), kl = (a: number, b: number) => (a < b ? a * 1e6 + b : b * 1e6 + a);
+  for (let t = 0; t < I.count; t += 3) for (let k = 0; k < 3; k++) { const q = kl(I.getX(t + k), I.getX(t + ((k + 1) % 3))); kraw.set(q, (kraw.get(q) ?? 0) + 1); }
+  const brzeg = new Set<number>(); for (const [q, n] of kraw) if (n === 1) { const a = Math.floor(q / 1e6), b = q % 1e6; for (const v of [a, b]) if (P.getY(v) > 0.44) brzeg.add(v); }
+  if (brzeg.size < 8) return;
+  const Y = BRZEG_GETRA_Y, SP = sg.getAttribute("position");
+  for (const lewa of [true, false]) {
+    const B = [...brzeg].filter((v) => (P.getX(v) > 0) === lewa); if (B.length < 4) continue;
+    // przekrój skóry nogi na wysokości pierścienia: środek i promień w funkcji kąta
+    const pk: { x: number; z: number }[] = []; for (let j = 0; j < SP.count; j++) { const x = SP.getX(j); if ((x > 0) !== lewa || Math.abs(x) > 0.25 || Math.abs(SP.getY(j) - Y) > 0.012) continue; pk.push({ x, z: SP.getZ(j) }); }
+    if (pk.length < 8) continue;
+    const cx = pk.reduce((a, p) => a + p.x, 0) / pk.length, cz = pk.reduce((a, p) => a + p.z, 0) / pk.length;
+    const rk = pk.map((p) => ({ a: Math.atan2(p.z - cz, p.x - cx), r: Math.hypot(p.x - cx, p.z - cz) }));
+    const promien = (a: number) => { let s = 0, w = 0; for (const q of rk) { let d = Math.abs(q.a - a); d = Math.min(d, 2 * Math.PI - d); if (d < 0.5) { const ww = 1 / (0.05 + d); s += q.r * ww; w += ww; } } return w ? s / w : 0.05; };
+    // wspólne wagi kości pierścienia (suma wag po obwodzie → 4 największe, znormalizowane)
+    const sumW = new Map<number, number>(); for (const v of B) for (let c = 0; c < 4; c++) { const w = SW.getComponent(v, c); if (w > 0) sumW.set(SI.getComponent(v, c), (sumW.get(SI.getComponent(v, c)) ?? 0) + w); }
+    const top = [...sumW.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4), sw = top.reduce((a, x) => a + x[1], 0) || 1;
+    // wspólne delty morfów (budowa osoby) — pierścień podąża za nogą jak całość
+    const morfy = Object.values(g.morphAttributes.position ?? []) as THREE.BufferAttribute[];
+    const srM = morfy.map((m) => { let x = 0, y = 0, z = 0; for (const v of B) { x += m.getX(v); y += m.getY(v); z += m.getZ(v); } return [x / B.length, y / B.length, z / B.length]; });
+    for (const v of B) {
+      const a = Math.atan2(P.getZ(v) - cz, P.getX(v) - cx), r = promien(a) + 0.0025;
+      P.setXYZ(v, cx + Math.cos(a) * r, Y, cz + Math.sin(a) * r);
+      if (N) N.setXYZ(v, Math.cos(a), 0, Math.sin(a));
+      for (let c = 0; c < 4; c++) { SI.setComponent(v, c, top[c]?.[0] ?? 0); SW.setComponent(v, c, top[c] ? top[c][1] / sw : 0); }
+      morfy.forEach((m, k) => m.setXYZ(v, srM[k][0], srM[k][1], srM[k][2]));
+    }
+  }
+  P.needsUpdate = true; SI.needsUpdate = true; SW.needsUpdate = true; if (N) N.needsUpdate = true; for (const m of Object.values(g.morphAttributes.position ?? [])) (m as THREE.BufferAttribute).needsUpdate = true;
+  g.computeBoundingBox(); g.computeBoundingSphere();
+}
 export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null {
   // 2.1.20 (sesja 5, G5.19): osoby spoza drużyn (sztab, trener, ochrona, policja, sędziowie w dresie, dziennikarze) — ta sama
   // postać 4K co zawodnik: długi rękaw (kurtka/bluza z ubioru roli) i długie spodnie z warstw nóg w kolorze spodni.
@@ -858,7 +903,7 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
   const zrodlo = o.cywil && !c4k ? gltfCywil : gltf;
   if (!zrodlo) return null;
   const g = new THREE.Group();
-  const korzen = SkeletonUtils.clone(zrodlo.scene); g.add(korzen); korzen.userData.boso = !!o.boso; // 2.1.20: plaża — sprzęt i warstwy ubioru bez getrów, ochraniaczy i skarpet (sprzet3d, ubior3d)
+  const korzen = SkeletonUtils.clone(zrodlo.scene); g.add(korzen); wyrownajBrzegGetra(korzen); /* 2.1.27 (G135): równy pierścień górnego brzegu getra 4K (raz na wspólną geometrię) */ korzen.userData.boso = !!o.boso; // 2.1.20: plaża — sprzęt i warstwy ubioru bez getrów, ochraniaczy i skarpet (sprzet3d, ubior3d)
   if (o.dna == null && o.osoba === "trener-moj" && dnaTreneraGracza != null) o = { ...o, dna: dnaTreneraGracza }; // sceny bez stanu gry (konferencja, rozmowa)
   if (!o.budowa && o.osoba === "trener-moj" && budowaTreneraGracza) o = { ...o, budowa: budowaTreneraGracza };
   const h0 = o.dna != null ? o.dna >>> 0 : haszDna(o.osoba ?? `seed:${o.seed}`), styl = stylZDna(h0, o.rola, o.wiek ?? (o as { twarzOs?: { wiek?: number } }).twarzOs?.wiek ?? wiekZRejestru(h0) ?? (o.rola ? wiekDomyslny(h0, o.rola) : undefined));

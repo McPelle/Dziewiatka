@@ -64,6 +64,61 @@ export async function sprawdzGetry3d(ok: Ok, log: (s: string) => void): Promise<
       }
     }
   }
+  // 2.1.27 (G135, gracz: zygzak górnego brzegu getra w zgięciu kolana): górna krawędź siatki getra 4K to jeden pierścień
+  // (pilkarzModel.wyrownajBrzegGetra). W spoczynku rozrzut wysokości < 1 mm; w pozach z mocno zgiętym kolanem (strzał, sprint, wślizg,
+  // klęk w cieszynce) × 3 wysokości × zawodnik i bramkarz × 2 budowy z DNA — punkty krawędzi wokół osi łydki: odchyłka wysokości od
+  // gładkiej krzywej (średnia ±15° po obwodzie) < 4 mm, skok między sąsiadami < 6 mm. Dawna krawędź po trójkątach: 0,471–0,535 (zęby do 6 cm).
+  {
+    let pomiarow = 0, maksOdch = 0, maksSkok = 0, gdzieM = "", rozrzut = 0;
+    for (const br of [false, true]) {
+      const dna = await dnaNawykow(br), id = `g135-${br ? "br" : "pole"}`;
+      const P = { baza: "#1c1c1c", dodatek: "#d8b600", wzor: "jednolity", spodenki: "#1c1c1c", getry: "#1c1c1c", bramkarz: br, kolnierz: "okragly" } as never as Parameters<typeof U.ubiorPodgladu>[1];
+      for (const d of Object.values(dna).slice(0, 2)) for (const wariant of ["doKolana", "nadKolano", "opuszczone"] as const) {
+        const zw = { id, dna: d, wiek: 27, poz: br ? "BR" : "POM" } as never, ub = U.ubiorPodgladu({ pogoda: "lato", zawodnik: zw, rekaw: "termo", getry: wariant }, P);
+        const { nazwisko: _n, ...warstwy } = U.opcjeModeluUbioru(ub);
+        const post = Z.stworzPostac({ osoba: id, rola: br ? "bramkarz" : "zawodnik", koszulka: "#1c1c1c", dodatek: "#d8b600", wzor: "jednolity", spodenki: "#1c1c1c", getry: "#1c1c1c", nr: 1, seed: 7, model: true, dna: d, wiek: 27, ...warstwy } as never);
+        if (!post.rig) continue; U.warstwyPoUtworzeniu(post.rig, ub);
+        let getr: THREE.SkinnedMesh | undefined; post.g.traverse((o) => { const m = o as THREE.SkinnedMesh; if (m.isMesh && m.userData.czesc === "Getry") getr = m; });
+        if (!getr) { ok(false, "G-brzeg", `${id} ${wariant}: brak getra`); continue; }
+        const G = getr.geometry, PS = G.getAttribute("position"), I = G.getIndex()!;
+        // wierzchołki zespawane po położeniu (siatka zagęszczona opaskami ma osobne wierzchołki na trójkąt — inaczej każda krawędź „brzegowa”)
+        const zsp = new Map<string, number>(), rep = new Int32Array(PS.count); for (let i = 0; i < PS.count; i++) { const k = `${Math.round(PS.getX(i) * 1e5)},${Math.round(PS.getY(i) * 1e5)},${Math.round(PS.getZ(i) * 1e5)}`; const r0 = zsp.get(k); if (r0 === undefined) { zsp.set(k, i); rep[i] = i; } else rep[i] = r0; }
+        const kraw = new Map<number, number>(), kl = (a: number, b: number) => (a < b ? a * 1e7 + b : b * 1e7 + a);
+        for (let t = 0; t < I.count; t += 3) for (let k = 0; k < 3; k++) { const a0 = rep[I.getX(t + k)], b0 = rep[I.getX(t + ((k + 1) % 3))]; if (a0 === b0) continue; const q = kl(a0, b0); kraw.set(q, (kraw.get(q) ?? 0) + 1); }
+        const brzeg0: number[] = []; { const jest = new Set<number>(); for (const [q, n] of kraw) if (n === 1) for (const v of [Math.floor(q / 1e7), q % 1e7]) if (PS.getY(v) > 0.44 && !jest.has(v)) { jest.add(v); brzeg0.push(v); } }
+        // najwyższy pierścień krawędzi (przy „nad kolano” getr ma też drugą, wyższą krawędź — rękaw/ściągacz agenta G47 — liczy się widoczna, górna)
+        const yMaxB = Math.max(...brzeg0.map((v) => PS.getY(v))), brzeg = brzeg0.filter((v) => PS.getY(v) > yMaxB - 0.03);
+        let y0 = 9, y1 = -9; for (const v of brzeg) { y0 = Math.min(y0, PS.getY(v)); y1 = Math.max(y1, PS.getY(v)); } rozrzut = Math.max(rozrzut, y1 - y0);
+        const rig = post.rig as unknown as { mixer: THREE.AnimationMixer; akcje: Record<string, THREE.AnimationAction>; korzen: THREE.Object3D };
+        const kosc = (n: string) => rig.korzen.getObjectByName(n)!, w = (o: THREE.Object3D) => o.getWorldPosition(new THREE.Vector3());
+        for (const klip of ["strzal", "sprint", "wslizg", "radoscKolana"]) {
+          const a = rig.akcje[klip]; if (!a) continue;
+          for (const a2 of Object.values(rig.akcje)) a2.setEffectiveWeight(0);
+          a.enabled = true; a.play(); a.setEffectiveWeight(1);
+          let bt = 0, bz = -1; for (let i = 0; i < 32; i++) { a.time = (i / 32) * a.getClip().duration; rig.mixer.update(0); rig.korzen.updateMatrixWorld(true);
+            for (const st of ["l", "r"]) { const A = w(kosc(`thigh_${st}`)), B = w(kosc(`calf_${st}`)), C = w(kosc(`foot_${st}`)); const z = B.clone().sub(A).angleTo(C.clone().sub(B)); if (z > bz) { bz = z; bt = i / 32; } } }
+          a.time = bt * a.getClip().duration; rig.mixer.update(0); rig.korzen.updateMatrixWorld(true); getr.skeleton.update();
+          const V = wPozie(getr);
+          for (const st of ["l", "r"]) {
+            const B = w(kosc(`calf_${st}`)), C = w(kosc(`foot_${st}`)), os = C.clone().sub(B).normalize();
+            const e1 = new THREE.Vector3(1, 0, 0).cross(os); if (e1.lengthSq() < 1e-6) e1.set(0, 0, 1).cross(os); e1.normalize(); const e2 = os.clone().cross(e1);
+            const pkt: [number, number][] = [];
+            for (const v of brzeg) { if ((PS.getX(v) > 0) !== (st === "l")) continue; const p = new THREE.Vector3(V[v * 3], V[v * 3 + 1], V[v * 3 + 2]).sub(B); pkt.push([Math.atan2(p.dot(e2), p.dot(e1)), p.dot(os)]); }
+            if (pkt.length < 12) continue;
+            pkt.sort((x, y) => x[0] - y[0]); pomiarow++;
+            for (let i = 0; i < pkt.length; i++) {
+              let s0 = 0, n0 = 0; for (const q of pkt) { let da = Math.abs(q[0] - pkt[i][0]); da = Math.min(da, 2 * Math.PI - da); if (da < 0.26) { s0 += q[1]; n0++; } }
+              const od = Math.abs(pkt[i][1] - s0 / n0), sk = Math.abs(pkt[i][1] - pkt[(i + 1) % pkt.length][1]);
+              if (od > maksOdch) { maksOdch = od; gdzieM = `${id} ${wariant} ${klip} ${st}`; } maksSkok = Math.max(maksSkok, sk);
+            }
+          }
+        }
+      }
+    }
+    ok(rozrzut < 0.001, "G-brzeg", `górna krawędź siatki getra w spoczynku: rozrzut wysokości ${(rozrzut * 1000).toFixed(1)} mm (zęby po trójkątach) — próg 1 mm`);
+    ok(pomiarow >= 24 && maksOdch < 0.004 && maksSkok < 0.006, "G-brzeg", `brzeg getra w zgięciu kolana: ${pomiarow} pomiarów, odchyłka od gładkiej krzywej ${(maksOdch * 1000).toFixed(1)} mm (${gdzieM}), skok sąsiadów ${(maksSkok * 1000).toFixed(1)} mm — próg 4 / 6 mm`);
+    log(`  G. brzeg getra (G135): spoczynek — rozrzut ${(rozrzut * 1000).toFixed(1)} mm; zgięcie (strzał, sprint, wślizg, klęk × 3 wysokości × zawodnik/bramkarz × 2 budowy) — ${pomiarow} pomiarów, odchyłka maks. ${(maksOdch * 1000).toFixed(1)} mm, skok maks. ${(maksSkok * 1000).toFixed(1)} mm`);
+  }
   // podpis = obraz (2.1.26, G47 cz. 3): każda pogoda × każdy rękaw okna 360° — opis ubioru (opisUbioru, podpis pod chipami) zgodny
   // z tym, co rysuje model: lajkry (do brzegu nogawki — zasada 2.1.18; spodnie bramkarskie do kostki), termo (okrągłe / golf), wariant getra
   const GU = await import("../../src/engine/generatorUbioru"), BZ = await import("../../src/ui/three/bielizna3d"), T360 = await import("../../src/ui/stroj360/typy");
