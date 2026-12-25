@@ -58,3 +58,4 @@ Mecz 3D: scena meczu buduje się przed obrazami strojów i postaci, których aku
 Długie przeglądanie klubów i zawodników z grafiką 3D zużywa mniej pamięci (iPhone nie zamyka karty) — portrety wyglądają tak samo.
 Protokół meczu (rozwiń w relacji): przy każdej kartce powód i kategoria z Przepisów Gry (np. niesportowe zachowanie, drugie napomnienie), osoby funkcyjne na ławce obu drużyn, delegat meczowy, obserwator sędziów i uwagi — tak samo w karierze menedżera i zawodnika.
 Tabela: drugi zespół bez prawa awansu nie jest już kolorowany na miejscu awansu ani baraży — pełna tabela pokazuje strefy tak samo jak kafel „Tabela wokół Ciebie”.
+Herby ciemne na ciemnym tle (np. czarne, granatowe, ciemnozielone) mają wyraźną jasną obwódkę — nie zlewają się z tłem list, tabel i kart meczu.
