@@ -30,11 +30,13 @@ export function bezczynnosc(limitMs = 1200): Promise<void> {
  *  najwyżej jeden ciężki render na slot bezczynności w całej grze, nie po jednym na kolejkę. */
 export class KolejkaBezczynnosci {
   private ile = 0;
+  /** 2.1.25: nazwa prac w diagnostyce planera (stanPlanera().prace) */
+  constructor(private readonly nazwa = "obraz") {}
   /** liczba prac w kolejce (diagnostyka) */
   get dlugosc() { return this.ile; }
   dodaj<T>(praca: () => Promise<T>, o: { pilne?: boolean; limitMs?: number } = {}): Promise<T> {
     this.ile++;
-    return zaplanuj(praca, { priorytet: o.pilne ? PILNE : ZWYKLE, ciezka: true, limitMs: o.limitMs ?? (o.pilne ? 300 : 1500) }).wynik.finally(() => { this.ile--; });
+    return zaplanuj(praca, { priorytet: o.pilne ? PILNE : ZWYKLE, ciezka: true, limitMs: o.limitMs ?? (o.pilne ? 300 : 1500), nazwa: this.nazwa }).wynik.finally(() => { this.ile--; });
   }
 }
 

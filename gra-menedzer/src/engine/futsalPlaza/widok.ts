@@ -45,6 +45,7 @@ import { NAZWA_STREFY, piramidaDoUI, strefa } from "./piramida";
 import { rozgrywki, isoFP } from "./rozgrywki";
 import { umowaButowFP, umowyDruzynyFP } from "./umowy";
 import { kronikaFPDoUI } from "./statystykiFP";
+import { fairPlayLigiFP, protokolZawodowFP } from "./protokolZawodow";
 
 export const zasadyFPDoUI = () => ZASADY_FP.map((z) => ({ kod: z.kod, tresc: z.tresc, model: z.pewnosc === "model" }));
 
@@ -77,6 +78,10 @@ export function widokFP(s: StanGry, zid: string) {
       tv: L && u?.ostatni ? { tabela: planszaTabeliTV(L), tablica: (n: number, w: ReturnType<typeof relacjaMeczu>) => tablicaTV(L, u.ostatni!.a, u.ostatni!.b, w, n) } : undefined, // H47
       relacja: L && u?.ostatni ? (() => { const m = L.wyniki[u.ostatni!.kol]?.find((x) => x.a === u.ostatni!.a && x.b === u.ostatni!.b); return m ? relacjaMeczu(s, L, u.ostatni!.kol, m, idx, `${z.imie} ${z.nazwisko}`) : undefined; })() : undefined, // H46
       // 2.1.20: kontrakty strojowe i sponsorzy drużyny + umowa butów osoby — wspólny kod piłki 11-osobowej (umowy.ts)
+      // P122 / P140: protokół zawodów meczów drużyny (ostatni pierwszy; liczony przy odczycie) i P128: klasyfikacja Fair Play drużyn ligi
+      meczeProtokolu: L && idx >= 0 ? L.wyniki.flatMap((w, k) => (w ?? []).filter((m) => m.a === idx || m.b === idx).map((m) => ({ kol: k, a: m.a, b: m.b, opis: `${k + 1}. kolejka: ${L.druzyny[m.a].nazwa} — ${L.druzyny[m.b].nazwa} ${m.ga}:${m.gb}` }))).reverse() : [],
+      protokolZawodow: L ? (kol: number, a: number, b: number) => { const m = L.wyniki[kol]?.find((x) => x.a === a && x.b === b); return m ? protokolZawodowFP(s, L, kol, m) : undefined; } : undefined,
+      fairPlay: L ? fairPlayLigiFP(L) : undefined,
       zarzad: L && u ? celZarzaduFP(L, u.druzyna) : undefined,
       komplety: L && u ? kompletyDruzynyFP(s, L, u.druzyna) : undefined, // 2.1.20: komplety (dane i ekonomia, komplety.ts) // 2.1.20: cel zarządu sekcji (zarzad.ts, zasada zarządu 11 × 11)
       umowy: L && u ? { ...umowyDruzynyFP(s, L, u.druzyna), buty: umowaButowFP(s, zid)?.marka } : undefined,

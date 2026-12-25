@@ -6,7 +6,7 @@
 // w tym samym pogłosie obiektu (dzwiekMeczu → glosy/stan.ustawPoglosObiektu, sesja 7).
 import type { StanGry } from "../../engine/types";
 import type { LigaFP, MeczFP } from "../../engine/futsalPlaza/typy";
-import { relacjaMeczu } from "../../engine/futsalPlaza/relacja";
+import { relacjaMeczu, RE_PRZERWY_NA_ZADANIE } from "../../engine/futsalPlaza/relacja";
 import type { StartDzwieku } from "../dzwiek/dzwiekMeczu";
 import { atmosferaMeczu } from "../dzwiek/atmosfera";
 import type { StadionFP } from "./stadionFP";
@@ -30,7 +30,7 @@ export function wypowiedziMinutyFP(s: StanGry, L: LigaFP, kol: number, m: MeczFP
   const W = relacjaMeczu(s, L, kol, m);
   return (min: number): { komentator: string[]; spiker: string[] } => {
     const tu = W.filter((w) => Number(w.min.split(":")[0]) === min);
-    const wazne = tu.filter((w) => w.gol || /czerwon|Time-out|faul akumulowany|rzut karny|rzuty karne/i.test(w.tekst));
+    const wazne = tu.filter((w) => w.gol || (/czerwon|faul akumulowany|rzut karny|rzuty karne/i.test(w.tekst) || RE_PRZERWY_NA_ZADANIE.test(w.tekst)));
     const komentator = wazne.map((w) => w.tekst.replace(/\s*\d+:\d+\.$/, "."));
     const golDom = (t: string) => t.startsWith(`GOL! ${nazwy[0]} —`) || t.includes(`(${nazwy[0]})`); // relacja: „GOL! <strzelec> (<drużyna>) — …”
     const spiker = tu.filter((w) => w.gol && golDom(w.tekst)).map(() => `Bramka dla drużyny ${nazwy[0]}!`);

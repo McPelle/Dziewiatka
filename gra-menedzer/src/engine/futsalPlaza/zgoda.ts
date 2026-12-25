@@ -6,7 +6,7 @@ import { haszDna } from "../dna";
 import { aneksHalaPlaza, decyzjaAneksuAI, hpKlubuStart, prefHalaPlaza, zapisyZawodnika } from "../kontrakty/zapisy";
 import { czyKarieraZawodnika, dataB, decydujeGracz, dzienB, logB, maKontrakt, osobaB, pelne } from "../smaczkiB/stan";
 import { LACZENIE } from "./przepisy";
-import { losFP, osobaFP, stanFP } from "./stan";
+import { losFP, odczytFP, osobaFP, stanFP } from "./stan";
 import { tekstFP } from "./rozmowy";
 import type { Dyscyplina, Klauzula, Zgoda } from "./typy";
 
@@ -80,6 +80,33 @@ export function poprosOZgode(s: StanGry, zid: string, dysc: Dyscyplina): string 
   ustaw(s, z, dysc, { dysc, status: "wniosek", d: dzienB(s), klubId: z.klubId, sezon: sez });
   if (czyMenedzerDecyduje(s, z)) stanFP(s).wnioski.push({ zid, dysc, d: dzienB(s) });
   return "Wniosek złożony — decyzja klubu w Extranecie.";
+}
+/** P126 (sesja 3): 15-latek w rozgrywkach seniorskich — wyjątek z Regulaminu Futsal Ekstraklasy art. 9.14–9.15: pisemna zgoda rodziców
+ *  (opiekunów) i pozytywna opinia przychodni sportowo-lekarskiej. MODEL GRY (README): rodzice zgadzają się z szansą ZGODA_JUNIORA.rodzice
+ *  (nowy los „zgodaRodzicowFP”, raz na sezon — odmowa obowiązuje do końca sezonu); lekarz wydaje pozytywną opinię zdrowemu zawodnikowi
+ *  (z urazem — opinia dopiero po wyleczeniu). Stan w OsobaFP.junior (pole opcjonalne). */
+export const ZGODA_JUNIORA = { rodzice: 0.8 };
+export function stanJuniora(s: StanGry, zid: string): { wiek: number; rodzice?: boolean; lekarz?: boolean; potrzebna: boolean } | undefined {
+  const z = s.zawodnicy[zid]; if (!z) return undefined; const j = odczytFP(s)?.osoby[zid]?.junior; const sez = sezonDaty(dataB(s));
+  const akt = (k: "rodzice" | "lekarz") => j?.[k] === true ? true : j?.sezon === sez ? j?.[k] : undefined; // zgoda trwa; odmowa — do końca sezonu
+  const x = { rodzice: akt("rodzice"), lekarz: akt("lekarz") };
+  return { wiek: z.wiek, rodzice: x.rodzice, lekarz: x.lekarz, potrzebna: z.wiek === 15 };
+}
+export function zgodaJuniora(s: StanGry, zid: string, co: "rodzice" | "lekarz"): string {
+  const z = s.zawodnicy[zid]; if (!z) return "Brak zawodnika.";
+  if (z.wiek >= 16) return "Masz 16 lat — zgody nie są potrzebne."; if (z.wiek < 15) return "Poniżej 15 lat — tylko rozgrywki młodzieżowe.";
+  const o = osobaFP(s, zid); const sez = sezonDaty(dataB(s)); const j = (o.junior ??= { sezon: sez });
+  if (j.sezon !== sez) { if (j.rodzice === false) delete j.rodzice; if (j.lekarz === false) delete j.lekarz; j.sezon = sez; }
+  if (co === "rodzice") {
+    if (j.rodzice === true) return "Rodzice już wyrazili pisemną zgodę."; if (j.rodzice === false) return "Rodzice odmówili w tym sezonie.";
+    j.rodzice = losFP(s, "zgodaRodzicowFP", zid, sez).szansa(ZGODA_JUNIORA.rodzice);
+    logB(s, osobaB(s, zid), 31, j.rodzice ? "✍️" : "⛔", j.rodzice ? `Rodzice ${pelne(z)} podpisują zgodę na grę w rozgrywkach seniorskich hali i plaży.` : `Rodzice ${pelne(z)} nie zgadzają się na grę w rozgrywkach seniorskich — wrócą do tematu w kolejnym sezonie.`, 1);
+    return j.rodzice ? "Rodzice podpisali zgodę." : "Rodzice odmówili — spróbuj w kolejnym sezonie.";
+  }
+  if (j.lekarz === true) return "Opinia lekarza już jest.";
+  if (z.uraz || (z.kontuzja ?? 0) > 0) return "Lekarz wyda opinię dopiero po wyleczeniu urazu.";
+  j.lekarz = true; logB(s, osobaB(s, zid), 31, "🩺", `Lekarz medycyny sportowej wydaje ${pelne(z)} pozytywną opinię — może grać z seniorami.`, 1);
+  return "Lekarz medycyny sportowej wydał pozytywną opinię.";
 }
 /** Menedżer (klub macierzysty) rozpatruje wniosek. */
 export function rozpatrzWniosek(s: StanGry, zid: string, dysc: Dyscyplina, zgoda: boolean, powod?: string): string {

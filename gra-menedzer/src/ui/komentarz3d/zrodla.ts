@@ -23,6 +23,7 @@ export const ZRODLA_ZDAN: Record<string, ZrodloZdania> = {
   cisza_uefa: { organ: "UEFA", zrodlo: "decyzja Komitetu Wykonawczego UEFA z 24.06.2021 — zniesienie zasady bramek na wyjeździe od sezonu 2021/22" },
   fFaul5: { organ: "FIFA", zrodlo: "Futsal Laws of the Game 2025/26, Przepis 13 (faule akumulowane: od 6. faulu drużyny w połowie rzut wolny bezpośredni z punktu 10 m) i Przepis 1 (punkt 10 m)" },
   fFaul6: { organ: "FIFA", zrodlo: "Futsal Laws of the Game 2025/26, Przepis 13 (od 6. faulu akumulowanego rzut wolny z punktu 10 m, bez muru; bramkarz 5 m od piłki)" },
+  fFaul6Bez: { organ: "FIFA", zrodlo: "Futsal Laws of the Game 2025/26, Przepis 13 (faule akumulowane drużyny liczone w każdej połowie)" },
   plRemis: { organ: "FIFA / BSWW", zrodlo: "Beach Soccer Laws of the Game 2025/26, Przepis 10 (dogrywka nie dłuższa niż 3 min, potem rzuty karne: po 5, dalej do rozstrzygnięcia); BSWW „Laws of the game”: 3 × 12 min, bez remisów" },
   fTimeout: { organ: "FIFA", zrodlo: "Futsal Laws of the Game 2025/26, Przepis 7 (każda drużyna ma prawo do jednej 1-minutowej przerwy na żądanie w każdej połowie)" },
   fOslabienie: { organ: "FIFA", zrodlo: "Futsal Laws of the Game 2025/26, Przepis 3 (po wykluczeniu rezerwowy może wejść po 2 pełnych minutach gry albo wcześniej, gdy drużyna osłabiona straci bramkę)" },

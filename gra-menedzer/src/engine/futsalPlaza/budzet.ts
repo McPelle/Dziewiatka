@@ -1,5 +1,5 @@
-// H32 (sesja 3) — budżet sekcji / drużyny futsalu i piłki plażowej: sponsorzy, nagrody, premie, koszty (wersja streszczona, tylko widok —
-// finanse klubu 11-osobowego bez zmian). Los: losFP "budzetFP".
+// H32 (sesja 3) — budżet sekcji / drużyny futsalu i piłki plażowej: sponsorzy, nagrody, premie, koszty (wersja streszczona; od 2.1.26 saldo
+// sekcji futsalu klubu 11-osobowego trafia po sezonie do kasy klubu — finaly.ksiegujSekcje). Los: losFP "budzetFP".
 // Źródła (kwoty z regulaminów): Superpuchar Polski w futsalu — 10 000 zł zwycięzca / 5 000 zł finalista (uchwała PZPN II/24 z 11.08.2025, art. 4);
 // MMP U-19 w futsalu — 6 / 5 / 3 / 2 tys. zł za miejsca 1–4 (II/28 z 11.08.2025, art. 9); piłka plażowa 2026 — wpisowe Ekstraklasa M 1000 zł,
 // I liga 500 zł (II/29 z 19.02.2026, art. 5 ust. 3), nagrody kobiet: mistrz Polski 13 000 zł, zdobywca Pucharu 12 000 zł (art. 15); kary za
@@ -12,6 +12,7 @@ import { losFP, stanFP } from "./stan";
 import { obiektDruzyny } from "./obiekty";
 import { frekwencjaDruzyny } from "./frekwencja";
 import { licencjaLigi } from "./licencja";
+import { karaSekcji } from "./przepisyMeczu";
 import type { Dyscyplina, LigaFP } from "./typy";
 import { szczebelFinansowyFP, umowyDruzynyFP } from "./umowy";
 import { szczebelSponsorski, widelki } from "../generatorSponsorow/szczebel";
@@ -20,6 +21,9 @@ import { ochronaAI } from "../generatorFinansow/rownowaga";
 const NAZWA_TYPU: Partial<Record<string, string>> = { glowny: "główny", rekaw: "rękaw", plecy: "plecy", techniczny: "techniczny", spodenki: "spodenki", bandy: "bandy", napoje: "napoje", medialny: "medialny" };
 
 export const NAGRODY_REGULAMINOWE = { superpuchar: [10000, 5000], mmpU19: [6000, 5000, 3000, 2000], plazaKobiety: { mp: 13000, pp: 12000 }, wpisowePlaza: { pEkstra: 1000, pI: 500 }, karyNiestawienie: { fI: 5000, fII: 2000, plaza: 1000 } };
+/** P132 (sesja 3): plaża — ubezpieczenie NNW zawodników zgłoszonych do drużyny (PZPN II/29 art. 6 ust. 6 i art. 14 ust. 3 — wymóg bez kwoty).
+ *  MODEL GRY: składka za zawodnika na sezon (kwoty w regulaminach i w repozytorium nie ma) × 12 miejsc w protokole. */
+export const NNW_PLAZY = { skladkaZawodnika: 50, zawodnikow: 12 };
 const SPONSOR: Record<number, [number, number]> = { 1: [150000, 600000], 2: [40000, 150000], 3: [10000, 40000], 4: [2000, 10000], 5: [0, 3000] };
 export interface PozycjaBudzetu { tytul: string; kwota: number; model?: boolean }
 export interface BudzetFP { druzyna: string; sezon: number; przychody: PozycjaBudzetu[]; koszty: PozycjaBudzetu[]; saldo: number }
@@ -53,16 +57,24 @@ export function budzetDruzyny(s: StanGry, L: LigaFP, druzyna: string, zwrotZaMec
   const premia = amator ? PREMIA_ZWYCIESTWA_AMATOROW.A * 14 : zaokr((p <= 2 ? 500 : p <= 3 ? 200 : 50) * 14);
   // FE art. 14.2: co najmniej pięciu zawodników jednej drużyny z kartką w meczu — kara 500 zł dla klubu
   const kartkiKara = L.kod === "fEkstra" ? L.wyniki.flatMap((k) => k ?? []).filter((m) => (m.a === idx || m.b === idx) && (() => { const j = m.a === idx ? 0 : 1; return (m.zolte?.[j] ?? 0) + (m.czerw?.[j] ?? 0) >= 5; })()).length * 500 : 0;
+  // P134 (sesja 3): kary walkowerowe — walkowery z L.wyniki, w których drużyna była winna (MeczFP.wo, walkower obustronny — obie); kwota
+  // z KARY_SEKCJI (karaSekcji: niestawienie I liga futsalu 5000 zł, II liga 2000 zł — PZPN II/25 art. 9 ust. 4; plaża 1000 zł — II/29 art. 12
+  // ust. 1), a gdy brak kodu — kara zapisana w meczu (m.wo.kara). Walkower bez kary (np. nieuprawniony po proteście) — bez kosztu.
+  const kodKary = L.dysc === "plaza" ? "niestawienie-plaza" : L.kod === "fI" ? "niestawienie-fI" : L.kod === "fII" ? "niestawienie-fII" : "";
+  const woKary = L.wyniki.flatMap((k) => k ?? []).filter((m) => m.wo?.kara && (m.wo.winna === 2 ? m.a === idx || m.b === idx : (m.wo.winna === 0 ? m.a : m.b) === idx));
+  const karyWo = woKary.reduce((x, m) => x + (karaSekcji(kodKary)?.zl ?? m.wo!.kara!), 0);
   const koszty: PozycjaBudzetu[] = [
     { tytul: L.dysc === "plaza" ? "arena plażowa (sezon)" : `wynajem hali (${domowe} meczów u siebie)`, kwota: L.dysc === "plaza" ? ob.koszt : ob.koszt * domowe, model: true },
     amator ? { tytul: "zwrot kosztów zawodników (14 w protokole)", kwota: zaokr(zwrotZaMecz * 14 * mecze), model: true }
       : { tytul: "wynagrodzenia zawodników (14 w protokole)", kwota: zaokr(zwrotZaMecz * 14 * mecze), model: true },
     ...(fr?.mecze ? [{ tytul: "porządek i bezpieczeństwo meczów", kwota: zaokr(ochronaAI(fr.srednia, fr.mecze, szF)), model: true }] : []),
     ...(kartkiKara ? [{ tytul: "kary za kartki", kwota: kartkiKara }] : []),
+    ...(karyWo ? [{ tytul: `kary walkowerowe (${woKary.length})`, kwota: karyWo }] : []),
     { tytul: "podróże", kwota: zaokr((p <= 2 ? 2500 : 800) * Math.max(0, mecze - domowe)), model: true },
     { tytul: L.kod === "fEkstra" ? "sędziowie (pokrywa PZPN)" : "sędziowie", kwota: L.kod === "fEkstra" ? 0 : zaokr((p <= 3 ? 600 : 300) * domowe), model: L.kod !== "fEkstra" },
     { tytul: `premie za zwycięstwa (${wyg})`, kwota: premia * wyg, model: true },
   ];
+  if (L.dysc === "plaza") koszty.push({ tytul: `ubezpieczenie NNW zawodników (${NNW_PLAZY.zawodnikow} w protokole)`, kwota: NNW_PLAZY.skladkaZawodnika * NNW_PLAZY.zawodnikow, model: true });
   if (L.dysc === "plaza" && (L.kod === "pEkstra" || L.kod === "pI")) koszty.push({ tytul: "wpisowe", kwota: NAGRODY_REGULAMINOWE.wpisowePlaza[L.kod] });
   // P134: kara licencyjna (zł) w kosztach sezonu
   const lic = licencjaLigi(s, L, druzyna); if (lic?.sankcja && /zł/.test(lic.sankcja)) koszty.push({ tytul: "kara licencyjna (Komisja ds. Licencji Klubowych)", kwota: Number(lic.sankcja.split(" ")[0]) });

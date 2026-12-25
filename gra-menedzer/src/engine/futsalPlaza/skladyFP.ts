@@ -4,10 +4,14 @@
 // amatorskich i półzawodowych klubów z regionu — MODEL doboru). Każda osoba gra w lidze tylko w jednej drużynie, numery w drużynie się
 // nie powtarzają (Futsal Ekstraklasa art. 32.2: stałe numery 1–99), bramkarz pierwszy. Deterministycznie (hasz), bez losowania świata.
 // Juniorzy poniżej 18 lat nie trafiają do kadr (zasada gry: bez twarzy juniorów).
-import type { StanGry } from "../types";
-import type { Dyscyplina, LigaFP } from "./typy";
+import type { StanGry, Zawodnik } from "../types";
+import type { Dyscyplina, LigaFP, MeczFP } from "./typy";
+import { LIMITY_PROTOKOLU, PROTOKOL, brakMlodziezowcow, kolejnoscKarnych, mlodziezowiec, polacyNaBoisku, sprawdzProtokol, type ZawodnikProtokolu } from "./przepisyMeczu";
+import { narodowoscKraju } from "../../data/narodowosci";
+import { maObywatelstwoPolskie } from "../lista2Reszta/obywatelstwo";
+import { ocenaDyscypliny } from "./kategorieMMP";
+import { ROTACJA_FP, naBoiskuAuto, piatkaAuto } from "./asystentFP";
 import { odczytFP } from "./stan";
-import { piatkaAuto } from "./asystentFP";
 import { wojKlubu } from "../regiony";
 import { GRUPY_I_LIGI, GRUPY_II_LIGI, normWoj, regionLigi } from "./piramida";
 
@@ -101,7 +105,67 @@ export function kadryLigiFP(s: StanGry, L: LigaFP): string[][] {
   m.set(kl, { sig, k: out }); return out;
 }
 
-/** Piątka meczowa drużyny (bramkarz + 4) i ławka — z kadry ligi. */
+/** Piątka meczowa drużyny (bramkarz + 4) i ławka — z protokołu meczu (2.1.25: limity P124, protokolMeczuFP). */
 export function skladMeczowyFP(s: StanGry, L: LigaFP, i: number): { piatka: string[]; lawka: string[] } {
-  const k = kadryLigiFP(s, L)[i] ?? []; return piatkaAuto(s, k, L.dysc as Dyscyplina); // 2.1.20: asystent AUTO (asystentFP) — najlepsza piątka, gracz i AI tak samo
+  const p = protokolMeczuFP(s, L, i); return { piatka: p.piatka, lawka: p.lawka }; // 2.1.20: asystent AUTO (asystentFP) — najlepsza piątka, gracz i AI tak samo
+}
+
+// ——— 2.1.25: przepisy meczowe (przepisyMeczu.ts, P124 / P135) podłączone do protokołu meczu ———
+/** Zawodnik świata w protokole (P124): Polak — obywatelstwo polskie (lista2Reszta/obywatelstwo.maObywatelstwoPolskie); UE — ta sama
+ *  reguła co mecz.czyUE w 11 × 11 (kraj z UE/EOG albo obywatelstwo polskie; dane: data/narodowosci). Rok urodzenia z daty (DD.MM.RRRR),
+ *  inaczej z wieku. Obywatele Ukrainy liczą się do limitu spoza UE: wyjątek uchwały XI/200 dotyczy piłki 11-osobowej — regulaminy FE
+ *  (art. 32.6), II/25 (art. 10 ust. 8) i II/29 (art. 6 ust. 5) go nie powtarzają (MODEL, README). */
+export function zawodnikProtokolu(z: Zawodnik): ZawodnikProtokolu {
+  const polak = maObywatelstwoPolskie(z); const ur = Number(z.dataUr?.split(".")[2]);
+  return { id: z.id, wiek: z.wiek ?? 0, ...(Number.isFinite(ur) && ur > 1900 ? { rokUr: ur } : {}), polak, ue: polak || !z.kraj || (narodowoscKraju(z.kraj)?.ue ?? true), ...(z.poz === "BR" ? { bramkarz: true } : {}) };
+}
+export interface ProtokolMeczuFP { piatka: string[]; lawka: string[]; /** błędy protokołu po ułożeniu (sprawdzProtokol + plaża: 3 Polaków na boisku) */ bledy: string[];
+  /** zawodnicy kadry poza protokołem z powodu przepisu (P124) */ poza: { id: string; powod: string }[]; /** mniej niż 3 zawodników — mecz nie może się rozpocząć (P122/P123/P143) */ brak: boolean }
+/** Protokół meczu drużyny `i` (P122, P124, P140): kadra ligi (kadryLigiFP) w kolejności asystenta AUTO (piatkaAuto), potem przepisy
+ *  z przepisyMeczu: najwyżej `spozaUE` zawodników spoza UE (LIMITY_PROTOKOLU — nadmiarowi, najsłabsi, poza protokołem), miejsca
+ *  w protokole PROTOKOL.max minus brakujący młodzieżowcy (brakMlodziezowcow — z protokołu wypadają najsłabsi nie-młodzieżowcy),
+ *  na plaży co najmniej 3 Polaków na boisku (polacyNaBoisku — w piątce i w drugiej czwórce zmian hokejowych asystenta), na koniec
+ *  kontrola sprawdzProtokol. Bez losowania (kolejność z oceny i hasza kadr) — ten sam protokół w symulacji, relacji i scenie 3D. */
+export function protokolMeczuFP(s: StanGry, L: LigaFP, i: number): ProtokolMeczuFP {
+  const d = L.dysc as Dyscyplina; const ctx = { kod: L.kod, sezon: L.sezon }; const lim = LIMITY_PROTOKOLU[L.kod];
+  const k0 = piatkaAuto(s, kadryLigiFP(s, L)[i] ?? [], d); const zp = new Map<string, ZawodnikProtokolu>();
+  for (const id of [...k0.piatka, ...k0.lawka]) { const z = s.zawodnicy[id]; if (z) zp.set(id, zawodnikProtokolu(z)); }
+  const poza: ProtokolMeczuFP["poza"] = []; let lista = [...zp.keys()];
+  if (lim) { let n = 0; lista = lista.filter((id) => { if (zp.get(id)!.ue || n++ < lim.spozaUE) return true; poza.push({ id, powod: `limit zawodników spoza UE (${lim.spozaUE})` }); return false; }); }
+  const max = PROTOKOL[d].max - brakMlodziezowcow(d, lista.map((id) => zp.get(id)!), ctx);
+  while (lista.length > max) { let j = lista.length - 1; while (j > 0 && mlodziezowiec(zp.get(lista[j])!, ctx, d)) j--; if (j <= 0) break;
+    poza.push({ id: lista[j], powod: `brak młodzieżowców — ${max} miejsc w protokole` }); lista.splice(j, 1); }
+  let { piatka, lawka } = piatkaAuto(s, lista, d); const bledy: string[] = [];
+  if (lim?.polakowNaBoisku) {
+    const pol = (id: string) => !!zp.get(id)?.polak; const ilu = (b: string[]) => b.filter(pol).length;
+    // piątka: obcokrajowiec z pola (od najsłabszego) ustępuje najlepszemu Polakowi z ławki
+    for (let j = piatka.length - 1; j >= 1 && ilu(piatka) < lim.polakowNaBoisku; j--) { if (pol(piatka[j])) continue;
+      const x = lawka.findIndex((id) => pol(id) && s.zawodnicy[id]?.poz !== "BR"); if (x < 0) break; [piatka[j], lawka[x]] = [lawka[x], piatka[j]]; piatka = [...piatka]; lawka = [...lawka]; }
+    // druga czwórka (naBoiskuAuto): Polak z dalszej ławki przed obcokrajowca z pierwszej czwórki ławki
+    const blok = () => naBoiskuAuto(s, piatka, lawka, ROTACJA_FP.pierwsza);
+    for (let p = 0; p < lawka.length && ilu(blok()) < lim.polakowNaBoisku; p++) { const b = blok(); const obcy = lawka.findIndex((id) => b.includes(id) && !pol(id));
+      const pl = lawka.findIndex((id) => !b.includes(id) && pol(id) && s.zawodnicy[id]?.poz !== "BR"); if (obcy < 0 || pl < 0) break; lawka = [...lawka]; [lawka[obcy], lawka[pl]] = [lawka[pl], lawka[obcy]]; }
+    // nadal za mało Polaków w drugiej czwórce: Polacy z pola piątki zostają na boisku (naBoiskuAuto przy niepełnej czwórce zostawia pierwszych
+    // z piątki), a obcokrajowcy z ławki, przez których rotacja łamałaby przepis, wypadają z protokołu (od najsłabszego)
+    if (ilu(blok()) < lim.polakowNaBoisku) { const pole = piatka.slice(1); piatka = [piatka[0], ...pole.filter(pol), ...pole.filter((id) => !pol(id))];
+      for (let j = lawka.length - 1; j >= 0 && ilu(blok()) < lim.polakowNaBoisku; j--) { const id = lawka[j]; if (pol(id) || s.zawodnicy[id]?.poz === "BR" || !blok().includes(id)) continue;
+        poza.push({ id, powod: `co najmniej ${lim.polakowNaBoisku} Polaków na boisku — poza rotacją` }); lawka = lawka.filter((x) => x !== id); } }
+    for (const b of [piatka, blok()]) { const w = polacyNaBoisku(L.kod, b.map((id) => zp.get(id)!).filter(Boolean)); if (!w.ok && b.length) { bledy.push(w.powod!); break; } }
+  }
+  const w = sprawdzProtokol(d, [...piatka, ...lawka].map((id) => zp.get(id)!).filter(Boolean), ctx);
+  return { piatka, lawka, bledy: [...w.bledy, ...bledy], poza, brak: piatka.length + lawka.length < PROTOKOL[d].min };
+}
+
+/** Zawodnik wykluczony czerwoną kartką (ten sam wybór co minutaFP — scena 3D: hasz klucza meczu w polu piątki). */
+export function wykluczonyFP(L: LigaFP, kol: number, m: MeczFP, kto: 0 | 1, piatka: string[]): string | undefined {
+  const pole = piatka.slice(1); return pole.length ? pole[h32(`${L.key}|${kol}|${m.a}|${m.b}|cz`) % pole.length] : undefined;
+}
+/** P135: kolejność wykonawców serii rzutów karnych meczu (kolejnoscKarnych z przepisyMeczu): uprawnieni — protokół obu drużyn bez
+ *  wykluczonego czerwoną kartką (wykluczonyFP); liczba rzutów — dłuższa seria wyniku (`m.karne`), co najmniej 3 (seria plaży w symulacji). */
+export function karneMeczuFP(s: StanGry, L: LigaFP, kol: number, m: MeczFP): { a: string[]; b: string[]; uprawnionych: number } | undefined {
+  if (!m.karne) return undefined; const d = L.dysc as Dyscyplina;
+  const wyk = ([m.a, m.b] as const).map((i, j) => { const p = protokolMeczuFP(s, L, i); const cz = m.czerw?.[j] ? wykluczonyFP(L, kol, m, j as 0 | 1, p.piatka) : undefined;
+    return [...p.piatka, ...p.lawka].flatMap((id) => { const z = s.zawodnicy[id]; return z ? [{ id, ocena: ocenaDyscypliny(z, d), ...(z.poz === "BR" ? { bramkarz: true } : {}), ...(id === cz ? { wykluczony: true } : {}) }] : []; }); });
+  if (!wyk[0].length || !wyk[1].length) return undefined;
+  return kolejnoscKarnych(wyk[0], wyk[1], Math.max(3, m.karne[0], m.karne[1]));
 }

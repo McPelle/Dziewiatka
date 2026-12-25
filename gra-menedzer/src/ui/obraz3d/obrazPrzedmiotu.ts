@@ -15,7 +15,7 @@ export type { OpcjePrzedmiotu } from "./typyPrzedmiotu";
 
 export const WERSJA_OBRAZU_PRZEDMIOTU = 2; // 2.1.17: nowy klucz — puste klatki zapisane przez wersję 1 nie wracają z pamięci
 const pamiec = new PamiecObrazow("przedmioty", { ramKB: 6 * 1024, idbWpisy: 400 });
-const kolejka = new KolejkaBezczynnosci();
+const kolejka = new KolejkaBezczynnosci("przedmiot");
 let modul: Promise<typeof Przedmiot> | null = null;
 const zaladuj = () => (modul ??= import("./przedmiot").catch((e) => { modul = null; throw e; }));
 const wToku = new Map<string, Promise<string | null>>();

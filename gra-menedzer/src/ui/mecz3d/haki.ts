@@ -29,7 +29,9 @@ export interface KontekstOtoczenia {
   profil: "lekki" | "pelny"; jakosc: number; noc: boolean; pogoda?: unknown; data?: Date; hala: boolean;
   /** scena powtórki akcji (druga MeczGrany3D nad meczem w MeczNaZywo / Analiza meczu) — bez dźwięku i ciężkiego otoczenia, mecz pod spodem już je ma */ powtorkaAkcji: boolean;
 }
-export interface OtoczenieSceny { klatka?: (t: number, dt: number, o: { m: MeczLive; powtorka: boolean; kamera: THREE.Camera }) => void; zwolnij?: () => void; ustawJakosc?: (j: number, lekka: boolean) => void }
+export interface OtoczenieSceny { klatka?: (t: number, dt: number, o: { m: MeczLive; powtorka: boolean; kamera: THREE.Camera }) => void; zwolnij?: () => void; ustawJakosc?: (j: number, lekka: boolean) => void;
+  /** 2.1.25 (S7): budowa porcjami — synchroniczne kroki, które scena wykona po kolei z porcją planera między nimi, przed pierwszą
+   *  klatką (start bez długich zadań); nie wykonane kroki dokończy pierwsza klatka haka, jak dawniej */ kroki?: (() => void)[] }
 export type HakOtoczenia = (k: KontekstOtoczenia) => OtoczenieSceny | null | undefined;
 
 /** Zdarzenie meczu dla reakcji postaci (sesja 5 — emocje twarzy): jedno źródło — szyna zdarzeń rdzenia w scenie (+ urazy i koniec
@@ -75,5 +77,6 @@ export function zalozOtoczenie(k: KontekstOtoczenia): Required<OtoczenieSceny> {
     klatka: (t, dt, o) => { for (const x of lista) { try { x.klatka?.(t, dt, o); } catch { /* otoczenie nie zatrzymuje meczu */ } } },
     ustawJakosc: (j, l) => { for (const x of lista) { try { x.ustawJakosc?.(j, l); } catch { /* — */ } } },
     zwolnij: () => { for (const x of lista.splice(0)) { try { x.zwolnij?.(); } catch { /* — */ } } },
+    kroki: lista.flatMap((x) => (x.kroki ?? []).map((f) => () => { try { f(); } catch (e) { console.warn("[mecz3d] krok otoczenia:", e); } })),
   };
 }

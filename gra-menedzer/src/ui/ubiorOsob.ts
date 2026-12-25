@@ -18,11 +18,18 @@ export type RolaOsobyTla =
   | "podajacy" | "dzialacz" | "greenkeeper" | "robotnik"
   | "prezes" | "vip" | "dyrektor" | "ambasador"
   | "kibic" | "gniazdowy" | "pirotechnik"
-  | "rodzina" | "agent" | "skaut";
+  | "rodzina" | "agent" | "skaut"
+  /** 2.1.24: dziecko z eskorty przedmeczowej (akademia gospodarzy) — wariant dziecka postaci (osoby3d.postacZUbioru) */
+  | "eskorta";
 
 /** Wszystkie role (tester przechodzi 100%). */
 export const ROLE_OSOB: RolaOsobyTla[] = ["steward", "ochrona", "porzadkowy", "gospodarz", "policjant", "ratownik", "fotoreporter", "dziennikarz", "prowadzacy", "rzecznik",
-  "podajacy", "dzialacz", "greenkeeper", "robotnik", "prezes", "vip", "dyrektor", "ambasador", "kibic", "gniazdowy", "pirotechnik", "rodzina", "agent", "skaut"];
+  "podajacy", "dzialacz", "greenkeeper", "robotnik", "prezes", "vip", "dyrektor", "ambasador", "kibic", "gniazdowy", "pirotechnik", "rodzina", "agent", "skaut", "eskorta"];
+
+/** 2.1.24: proporcje dziecka 8–10 lat względem dorosłego modelu — ciało ×0,7, głowa ×0,86 (ok. 1,3 m; głowa dziecka względnie większa). */
+export const SKALA_DZIECKA = { cialo: 0.7, glowa: 0.86 } as const;
+/** Chłód dla kurtki i czapki eskorty — ta sama reguła co bluzy przedmeczowe (≤ 10 °C albo opad). */
+export const ZIMNO_ESKORTY = 10;
 
 /** Rozgrywki / środowisko: te same reguły wszędzie (różnią się tylko napisy akredytacji i liczba osób — plan otoczenia). */
 export type GrupaRozgrywek = "uefa" | "kadra" | "centralna" | "regionalna" | "amatorska" | "junior";
@@ -90,7 +97,7 @@ const ROLA_DNA: Record<RolaOsobyTla, RolaOsoby> = {
   fotoreporter: "dziennikarz", dziennikarz: "dziennikarz", prowadzacy: "dziennikarz", rzecznik: "sztab",
   podajacy: "junior", dzialacz: "sztab", greenkeeper: "inna", robotnik: "inna",
   prezes: "prezes", vip: "prezes", dyrektor: "prezes", ambasador: "inna",
-  kibic: "kibic", gniazdowy: "kibic", pirotechnik: "kibic", rodzina: "inna", agent: "inna", skaut: "inna",
+  kibic: "kibic", gniazdowy: "kibic", pirotechnik: "kibic", rodzina: "inna", agent: "inna", skaut: "inna", eskorta: "junior",
 };
 
 /** Napis kamizelki fotoreportera wg rozgrywek (UEFA/kadra: PHOTO — akredytacja międzynarodowa). */
@@ -168,6 +175,13 @@ export function ubiorOsoby(rola: RolaOsobyTla, osobaId: string, w: WarunkiOsoby 
       if (rola === "gniazdowy") u.akcesoria.push("megafon"); break;
     }
     case "pirotechnik": u.koszulka = "#0d0d0f"; u.dodatek = "#0d0d0f"; u.spodnie = "#0d0d0f"; u.buty = "#0d0d0f"; u.skarpety = "#0d0d0f"; u.dlugiRekaw = true; u.czapka = "kominiarka"; u.kolorCzapki = "#121214"; u.szalik = false; u.akcesoria.push("raca"); break;
+    case "eskorta": { // 2.1.24 [postac]: dziecko z eskorty (8–10 lat) w komplecie akademii gospodarzy; zimą (ta sama reguła co bluzy
+      // przedmeczowe zawodników: ≤ 10 °C albo opad) kurtka w barwach akademii z długim rękawem i czapka zimowa (osoby3d — nalozWierzch, czapkaZimowa3d)
+      const [k1, k2] = barwy ?? ["#2050c0", "#f2f2f2"], zimno = !w.wnetrze && (temp <= ZIMNO_ESKORTY || !!opad);
+      u.koszulka = k1; u.dodatek = k2; u.wzor = "rekaw"; u.spodnie = k2; u.buty = wyb(["#16181c", "#f4f4f4"], id, "butyE"); u.skarpety = k1;
+      u.dlugiRekaw = zimno || (!w.wnetrze && temp <= 14); /* jak wszyscy przy boisku: od 14 °C w dół długi rękaw */ u.kurtka = zimno; u.czapka = zimno ? "zimowa" : null; u.kolorCzapki = k1; u.szalik = false;
+      u.skala = SKALA_DZIECKA.cialo; u.dziecko = true; u.barwyKlubu = [k1, k2]; break;
+    }
     case "rodzina": case "agent": case "skaut":
       if (rola === "agent") garnitur(); else { cywilnaKurtka(); if (rola === "skaut") u.akcesoria.push("notes"); }
       break;

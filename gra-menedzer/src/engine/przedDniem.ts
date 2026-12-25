@@ -3,3 +3,9 @@
 let zadanie: (() => void) | null = null;
 export function ustawPrzedDniem(f: (() => void) | null): void { zadanie = f; }
 export function przedDniem(): void { const f = zadanie; if (!f) return; zadanie = null; try { f(); } catch { /* zadanie nie zatrzymuje dnia */ } }
+
+// 2.1.25: strażnik dnia liczonego etapami (ui/dzienEtapami.ts) — dalejDzien / dalejDzienEtapami wołają go na starcie:
+// jeśli poprzedni dzień jeszcze trwa (zawieszony między etapami), najpierw kończy się do końca — dni nigdy się nie przeplatają.
+let straz: (() => void) | null = null;
+export function ustawStrazDnia(f: (() => void) | null): void { straz = f; }
+export function strazDnia(): void { if (straz) straz(); }
