@@ -488,6 +488,16 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         // (czarny „dach” bramki — kanciasty kształt, D5). Wróci jako SSGI/AO z pominięciem materiałów przezroczystych (warstwa TOP).
       }
       let ekspBaza = u.renderer.toneMappingExposure, bliskosc = 0; narz.zblizenie = ZBLIZENIE; const blaskBaza: [number, number] = blask ? [blask.threshold, blask.strength] : [0, 0];
+      /** Ekspozycja i blask kadru (zbliżenia: biel strojów i skóra bez przepaleń) — JEDNO miejsce dla pętli meczu i przedmeczu
+       *  (S3: tunel, szpaler, losowanie — ta sama ekspozycja co w meczu). `blisko` — wymuszenie zbliżenia (ujęcie reżysera, studio);
+       *  inaczej z odległości kamery od celu (< 15 m). Przejście w czasie ściennym `ms` (działa też przy zatrzymanej grze). */
+      const ekspozycjaKadru = (poz: ArrayLike<number>, cel: ArrayLike<number>, blisko: boolean, ms: number) => {
+        const dK = Math.hypot(poz[0] - cel[0], poz[1] - cel[1], poz[2] - cel[2]);
+        const celB = blisko || dK < ZBLIZENIE.odleglosc ? 1 : 0;
+        bliskosc += (celB - bliskosc) * (1 - Math.exp(-Math.min(0.25, ms / 1000) / ZBLIZENIE.tau)); if (Math.abs(bliskosc - celB) < 1e-3) bliskosc = celB;
+        u!.renderer.toneMappingExposure = ekspBaza * (1 + ((noc ? ZBLIZENIE.ekspozycjaNoc : ZBLIZENIE.ekspozycja) - 1) * bliskosc);
+        if (blask) { blask.threshold = blaskBaza[0] + (Math.max(blaskBaza[0], ZBLIZENIE.prog) - blaskBaza[0]) * bliskosc; blask.strength = blaskBaza[1] * (1 + (ZBLIZENIE.sila - 1) * bliskosc); }
+        narz.bliskosc = bliskosc; };
       // MSAA celu kompozytora (kontury postaci i linii): antialias płótna nie działa, gdy scena idzie przez EffectComposer, więc przy
       // gęstości pikseli < 2,5 (dpr × skala po przycięciu do pikseleMax: telefony na „średniej”, iPhone SE/XR, DPR 1) cel ma próbki
       // MSAA (WebGL2 — three r170 nie ma WebGL1); przy ≥ 2,5 (iPhone 17 Pro Max ×3) gęstość wygładza sama — bez kosztu.
@@ -742,12 +752,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         kamera.position.set(...ujK.poz); kamera.lookAt(...ujK.cel); if (Math.abs(kamera.fov - ujK.fov) > 0.01) { kamera.fov = ujK.fov; kamera.updateProjectionMatrix(); }
         if (Math.abs(kamera.aspect - W() / H()) > 0.001) { kamera.aspect = W() / H(); kamera.updateProjectionMatrix(); }
         // ekspozycja i blask zbliżeń: cel 1 przy bliskim ujęciu, przejście w czasie ściennym (działa też przy zatrzymanej grze)
-        { const dK = Math.hypot(ujK.poz[0] - ujK.cel[0], ujK.poz[1] - ujK.cel[1], ujK.poz[2] - ujK.cel[2]);
-          const celB = narz.kamera || (!powt && rez.teraz.rodzaj === "zblizenie") || dK < ZBLIZENIE.odleglosc ? 1 : 0;
-          bliskosc += (celB - bliskosc) * (1 - Math.exp(-Math.min(0.25, msK / 1000) / ZBLIZENIE.tau)); if (Math.abs(bliskosc - celB) < 1e-3) bliskosc = celB;
-          u!.renderer.toneMappingExposure = ekspBaza * (1 + ((noc ? ZBLIZENIE.ekspozycjaNoc : ZBLIZENIE.ekspozycja) - 1) * bliskosc);
-          if (blask) { blask.threshold = blaskBaza[0] + (Math.max(blaskBaza[0], ZBLIZENIE.prog) - blaskBaza[0]) * bliskosc; blask.strength = blaskBaza[1] * (1 + (ZBLIZENIE.sila - 1) * bliskosc); }
-          narz.bliskosc = bliskosc; }
+        ekspozycjaKadru(ujK.poz, ujK.cel, !!narz.kamera || (!powt && rez.teraz.rodzaj === "zblizenie"), msK);
         stad.ledy?.aktualizuj(dt);
         ubior.klatka(teraz / 1000, 0, dt, m, wynik);
         otoczenie.klatka(teraz / 1000, dt, { m, powtorka: !!powt, kamera });
