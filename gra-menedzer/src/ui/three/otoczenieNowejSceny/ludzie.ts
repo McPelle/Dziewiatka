@@ -34,6 +34,8 @@ import { aparatFoto, rekwizytyPrzyBoisku, stanowiskoFotoreportera, rekiFotorepor
 import { sylwetkiOsob, type WpisSylwetki } from "../otoczenieMeczu/sylwetkiOsob";
 import type { Obrys } from "../zasoby/naTrybunie";
 import { krokMapySkory } from "../postac4k/skora4k";
+import { akredytacjaOsoby, nosiAkredytacje, type Akredytacja, type RolaAkredytacji } from "../../../engine/generatorUbioru/akredytacje";
+import type { OprawaStadionu3D } from "../oprawaStadionu3d";
 
 type Sd = "dom" | "gosc";
 export const herbKlubu = (k: Klub) => (k as { herbWlasny?: string }).herbWlasny ?? uriObrazka(HERBY[kluczHerbu(k) ?? ""]);
@@ -44,7 +46,8 @@ const LOD_SYLWETKI = [25, 35, 45, 45];
 interface Osoba { i: number; p?: Postac; siedzi?: boolean; sd?: Sd; idZaw?: string; akum: number; widoczna: boolean; dal: boolean;
   /** rozgrzewka (jak Mecz3D): siedzący rezerwowy ma stojącego „bliźniaka”, który truchta przy linii — siedzący wtedy znika */ rozgrzewa?: boolean; blizniak?: Osoba; nr?: number;
   /** fotoreporter na stołku: po pozie ręce do aparatu na monopodzie */ foto?: boolean;
-  /** wysokość stóp (podest gniazdowego) — animuj() modelu zeruje g.position.y, więc po każdej pozie wraca */ y0?: number }
+  /** wysokość stóp (podest gniazdowego) — animuj() modelu zeruje g.position.y, więc po każdej pozie wraca */ y0?: number;
+  /** 2.1.26: imienna akredytacja na smyczy (UEFA, kadry — plan oprawy stadionu; jak Mecz3D) — karta z silnika po zbudowaniu postaci */ karta?: (roz: { napis: string; kolor: string; klucz?: string }) => Akredytacja }
 
 /** Wspólne dane meczu dla otoczenia: kluby, stadion, widzowie, plan otoczenia wg szczebla, młyn gospodarzy. */
 export function daneMeczu(k: KontekstOtoczenia) {
@@ -140,11 +143,15 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
   const odzSd = (sd: Sd) => { const kl = s.kluby[m[sd].klubId]; return kl ? { marka: prodKl[sd], herb: herbKlubu(kl), nazwa: kl.nazwa } : undefined; };
   const ubiorSztabuSd = (sd: Sd, rola: Parameters<typeof ubiorSztabuKlubu>[2], osobaId: string) => { const kl = s.kluby[m[sd].klubId]; try { return kl ? ubiorSztabuKlubu(s, kl, rola, osobaId, { ...opUbSztabu, ...(stroje ? { mecz: { stroj: stroje[sd].pole, zawodnicy: [stroje.dom.pole.baza, stroje.gosc.pole.baza, stroje.dom.br.baza, stroje.gosc.br.baza], sedziowie: [stroje.sedzia.baza] } } : {}) }) : undefined; } catch { return undefined; } };
   const kolSztabu = (ub: ReturnType<typeof ubiorSztabuSd>) => { if (!ub) return { gora: "#1d2536", dol: "#1d2536", nogi: "#1d2536" }; const o = opcjePostaciSztabu(ub); return { gora: o.koszulka, dol: o.spodenki, nogi: o.spodenki }; };
+  // osoba na karcie akredytacji (jak Mecz3D: trener klubu / menedżer gracza, kierownik i asystent ze sztabu w grze)
+  const osobaKarty = (sd: Sd, rola: RolaAkredytacji) => { const kId = m[sd].klubId, kl = s.kluby[kId];
+    if (rola === "trener") return kId === s.mojKlub && !s.karieraZawodnika ? { id: "trener-moj", nazwisko: s.trener } : { id: `trener-${kId}`, imie: kl?.trenerImie, nazwisko: kl?.trenerNazwisko };
+    const o = osobaSztabuMeczu(s, kId, rola === "kierownik" ? "kierownik" : "asystent"); return { id: o?.id ?? `sztab-${kId}-${rola}`, imie: o?.imie, nazwisko: o?.nazwisko }; };
   for (const sd of ["dom", "gosc"] as const) { // trenerzy (DNA trenera klubu / menedżera gracza)
     const kTr = m[sd].klubId, idT = kTr === s.mojKlub ? "trener-moj" : `trener-${kTr}`, ubT = ubiorSztabuSd(sd, "trener", idT);
     dodaj({ x: sd === "dom" ? -9 : 9, z: SZ / 2 + 1.2, ry: Math.PI, ...kolSztabu(ubT) }, () => {
       const t = stworzPostac({ dna: dnaTreneraKlubu(s, kTr), budowa: kTr !== s.mojKlub && s.kluby[kTr] ? budowaTreneraKlubu(s.kluby[kTr]) : undefined, rola: "trener", osoba: idT, koszulka: "#1d2536", spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: sd === "dom" ? 21 : 44, model: true, cywil: true, lekka: lekki, lod: 2, ...(ubT ? opcjePostaciSztabu(ubT, odzSd(sd)) : {}) });
-      if (ubT) { dodajAkcesoriaSztabu(t, ubT); dodajCzapkeISzalik(t, ubT); } return t; }, { sd });
+      if (ubT) { dodajAkcesoriaSztabu(t, ubT); dodajCzapkeISzalik(t, ubT); } return t; }, { sd, karta: (roz) => akredytacjaOsoby({ ...osobaKarty(sd, "trener"), rola: "trener" }, roz) });
   }
   if (!lekki) for (const sd of ["dom", "gosc"] as const) { // służba medyczna na skraju ławki, kierownik i asystent przy ławce (jak Mecz3D: nie na lekkiej)
     const klubId = m[sd].klubId;
@@ -152,13 +159,13 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
       const id = `${rola === "lekarz" ? "lekarz" : "fizjo"}-${klubId}`, ub = ubiorSztabuSd(sd, rola, id);
       dodaj({ x: x0(sd) + (7 + i) * ROZ, z: zLaw, ry: Math.PI, siedzi: true, ...kolSztabu(ub) }, () => {
         const p = stworzPostac({ dna: osobaSztabuMeczu(s, klubId, rola === "lekarz" ? "lekarz" : "fizjo")?.dna ?? dnaOsoby("sztab", id), rola: "sztab", osoba: id, koszulka: "#1f8f4a", spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 33 + i + (sd === "dom" ? 0 : 7), model: true, cywil: true, lekka: lekki, lod: 2, ...(ub ? opcjePostaciSztabu(ub, odzSd(sd)) : {}) });
-        if (ub) dodajAkcesoriaSztabu(p, ub); return p; }, { siedzi: true, sd });
+        if (ub) dodajAkcesoriaSztabu(p, ub); return p; }, { siedzi: true, sd, karta: (roz) => { const os = osobaSztabuMeczu(s, klubId, rola === "lekarz" ? "lekarz" : "fizjo"); return akredytacjaOsoby({ id: os?.id ?? `${rola}-${klubId}`, imie: os?.imie, nazwisko: os?.nazwisko, rola }, roz); } });
     });
     for (let i = 0; i < 2; i++) {
       const rola = i ? "asystent" : "kierownik", ub = ubiorSztabuSd(sd, rola, `sztab-${klubId}-${i}`);
       dodaj({ x: sd === "dom" ? -13.6 + i * 0.9 : 12.6 + i * 0.9, z: SZ / 2 + 2.0, ry: Math.PI, ...kolSztabu(ub) }, () => {
         const p = stworzPostac({ dna: osobaSztabuMeczu(s, klubId, rola)?.dna ?? dnaOsoby("sztab", `${klubId}-${rola}`), rola: "sztab", osoba: `sztab-${klubId}-${i}`, koszulka: i ? "#2b3448" : "#3a3f47", spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 1500 + i + (sd === "dom" ? 0 : 9), model: true, cywil: true, lekka: lekki, lod: 2, ...(ub ? opcjePostaciSztabu(ub, odzSd(sd)) : {}) });
-        if (ub) dodajAkcesoriaSztabu(p, ub); return p; }, { sd });
+        if (ub) dodajAkcesoriaSztabu(p, ub); return p; }, { sd, ...(nosiAkredytacje(rola, { organizator: "UEFA" }) ? { karta: (roz: Parameters<NonNullable<Osoba["karta"]>>[0]) => akredytacjaOsoby({ ...osobaKarty(sd, rola), rola }, roz) } : {}) });
     }
   }
 
@@ -232,6 +239,8 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
       if (q.rig) q.rig.maniera = !os.siedzi;
       rigi.add(q.g); os.p = q; postacie.push(os); if (os.foto) fotoreporterzy.push(os);
       if (os.siedzi) { q.poza = "siedzi"; q.pozaT = 1; } animuj(q, 0, 0.5); if (os.y0) q.g.position.y = os.y0; rekiFoto(os);
+      if (os.karta) { const opSt = k.stadion.userData.oprawaStadionu as OprawaStadionu3D | undefined, ak = opSt?.plan.akredytacje; // ubiór stadionu (zaloz) przed hakiem
+        if (opSt && ak) opSt.akredytacja(q.g, q.rig?.kosci.neck_01, os.karta({ napis: ak.napis, kolor: ak.kolor, klucz: `${s.sezon}|${ak.napis}` })); }
       pokazOsobe(os); ostKam.set(0, -999, 0); // następna klatka — podział LOD także dla nowej postaci
     } catch (e) { bledyPostaci.push(String((e as Error)?.message ?? e).slice(0, 120)); /* zostaje sylwetka */ }
   };

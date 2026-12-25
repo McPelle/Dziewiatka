@@ -27,6 +27,7 @@ import { krokOpraw, oprawyMeczu } from "../otoczenieMeczu/oprawyKibicow";
 import { pozycjeRac, stworzRace, type Race } from "../zasoby/race";
 import { zwolnijScene } from "../sprzatanie";
 import { daneMeczu, ludzieOtoczenia } from "./ludzie";
+import "./gps"; // 2.1.26: kamizelka GPS zawodników (hak postaci — jak Mecz3D)
 
 /** flag widocznych na najniższej jakości (telefon): pierwsze z płotu młyna i barierki — jak limit profilu lekkiego */
 const FLAG_LEKKO = 10;
