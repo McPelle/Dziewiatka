@@ -51,7 +51,10 @@ function czescA() {
   ok(/strefaKafla/.test(kaf) && /OPIS_STREFY/.test(kaf) && /"lm"/.test(kaf), "„Tabela wokół Ciebie”: strefy (z pucharami w Ekstraklasie) i legenda");
   ok(/numberOfLines=\{2\}/.test(czytaj("src/ui/WierszTabeli.tsx")), "wiersz skróconej tabeli: pełna nazwa w dwóch liniach (bez ucinania)");
   const wt = czytaj("src/ui/WierszTabeli.tsx");
-  ok(/export function strefaMiejsca/.test(wt) && /lm: "#5aa9ff"/.test(wt) && /lk: "#2ed3b7"/.test(wt), "strefy miejsc (awans, baraż, spadek, puchary) — jedna funkcja i jedna paleta");
+  // P118 (22.12, 2772db43b): paleta stref przeniesiona do dostepnosc/strefy.ts (tryb dla daltonistów); 2.1.26: ds/ekrany bez własnej kopii
+  const sp = czytaj("src/ui/dostepnosc/strefy.ts"), ekr = czytaj("src/ui/ds/ekrany.tsx");
+  ok(/export function strefaMiejsca/.test(wt) && /lm: "#5aa9ff"/.test(sp) && /lk: "#2ed3b7"/.test(sp) && /from "\.\/dostepnosc\/strefy"/.test(wt)
+    && /export \{ KOLOR_STREFY \} from "\.\.\/dostepnosc\/strefy"/.test(ekr) && !/lm: "#5aa9ff"/.test(ekr), "strefy miejsc (awans, baraż, spadek, puchary) — jedna funkcja i jedna paleta");
   const sn = czytaj("src/ui/tlo3d/scenyNaglowka.ts");
   ok(/strefa\?: string/.test(sn) && /measureText\(w\.nazwa\)/.test(sn) && !/w\.nazwa\.slice\(0, 26\)/.test(sn), "tablica LED w nagłówku: strefy i pełne nazwy (czcionka zwęża się zamiast ucinać)");
   // wirtualizacja
