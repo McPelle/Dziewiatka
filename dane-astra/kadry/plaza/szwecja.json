@@ -1,0 +1,78 @@
+{
+  "mezczyzni": {
+    "nazwa": {
+      "wartosc": "Sweden",
+      "zrodla": [
+        "https://beachsoccer.com/rankings"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026",
+      "oficjalne": true
+    },
+    "ranking": {
+      "wartosc": "82",
+      "zrodla": [
+        "https://beachsoccer.com/rankings"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026",
+      "oficjalne": true
+    },
+    "punkty": {
+      "wartosc": 27.5,
+      "zrodla": [
+        "https://beachsoccer.com/rankings"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026",
+      "oficjalne": true
+    },
+    "data_rankingu": {
+      "wartosc": "2026-10-02",
+      "zrodla": [
+        "https://beachsoccer.com/rankings"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026",
+      "oficjalne": true
+    }
+  },
+  "kobiety": {
+    "nazwa": {
+      "wartosc": "Sweden",
+      "zrodla": [
+        "https://beachsoccer.com/rankings"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026",
+      "oficjalne": true
+    },
+    "ranking": {
+      "wartosc": "19",
+      "zrodla": [
+        "https://beachsoccer.com/rankings"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026",
+      "oficjalne": true
+    },
+    "punkty": {
+      "wartosc": 22.5,
+      "zrodla": [
+        "https://beachsoccer.com/rankings"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026",
+      "oficjalne": true
+    },
+    "data_rankingu": {
+      "wartosc": "2026-10-02",
+      "zrodla": [
+        "https://beachsoccer.com/rankings"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026",
+      "oficjalne": true
+    }
+  }
+}

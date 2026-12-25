@@ -1,0 +1,42 @@
+{
+  "nazwa": {
+    "wartosc": "CONMEBOL Libertadores Futsal",
+    "zrodla": [
+      "https://gol.conmebol.com/libertadores/es/news/empieza-el-sueno-la-conmebol-libertadores-futsal-ya-tiene-su-hoja-de-ruta"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "liczba_druzyn": {
+    "wartosc": 12,
+    "zrodla": [
+      "https://gol.conmebol.com/libertadores/es/news/empieza-el-sueno-la-conmebol-libertadores-futsal-ya-tiene-su-hoja-de-ruta"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "uczestnicy": {
+    "wartosc": [
+      "Peñarol (Uruguay)",
+      "Fantasmas Morales Moralitos (Bolivia)",
+      "Boca Juniors (Argentina)",
+      "Carlos Barbosa (Brasil)",
+      "Magnus Futsal (Brasil)",
+      "Centauros (Venezuela)",
+      "Panta Walon (Perú)",
+      "Divino Niño (Ecuador)",
+      "Nacional (Uruguay)",
+      "Cerro Porteño (Paraguay)",
+      "Lyon Cali (Colombia)",
+      "Colo-Colo (Chile)"
+    ],
+    "zrodla": [
+      "https://gol.conmebol.com/libertadores/es/news/empieza-el-sueno-la-conmebol-libertadores-futsal-ya-tiene-su-hoja-de-ruta"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  }
+}

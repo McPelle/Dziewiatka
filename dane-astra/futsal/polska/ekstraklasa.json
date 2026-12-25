@@ -1,0 +1,54 @@
+{
+  "nazwa": {
+    "wartosc": "Futsal Ekstraklasa",
+    "zrodla": [
+      "https://www.futsalekstraklasa.pl/index.php"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "liczba_druzyn": {
+    "wartosc": 15,
+    "zrodla": [
+      "https://www.futsalekstraklasa.pl/index.php"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "uczestnicy": {
+    "wartosc": [
+      "TEXOM EUROBUS PRZEMYŚL",
+      "Rekord Bielsko-Biała",
+      "Jaxan Śląsk Wrocław",
+      "Piast Gliwice",
+      "Constract Olsztyn",
+      "Futsal Wiara Lecha",
+      "BSF ABJ Bochnia",
+      "GI Malepszy Leszno",
+      "Futsal Świecie",
+      "We-Met Futsal Club Gmina Sierakowice",
+      "Legia Warszawa",
+      "FC Reiter Toruń",
+      "AZS UŚ Katowice",
+      "Jagiellonia Białystok",
+      "KKF Motus Kazimierza Wielka"
+    ],
+    "zrodla": [
+      "https://www.futsalekstraklasa.pl/index.php"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "kraj": {
+    "wartosc": "Polska",
+    "zrodla": [
+      "https://www.futsalekstraklasa.pl/index.php"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  }
+}

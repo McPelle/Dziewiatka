@@ -1,0 +1,128 @@
+{
+  "nazwa": {
+    "wartosc": "Ekstraklasa mężczyzn",
+    "zrodla": [
+      "https://www.pomorski-zpn.pl/aktualnosci/ekstraklasa-beach-soccera-w-gda%C5%84sku-brze%C5%BAnie-wielkie-emocje-na-stadionie-letnim-gda%C5%84sk/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "liczba_druzyn": {
+    "wartosc": 10,
+    "zrodla": [
+      "https://www.pomorski-zpn.pl/aktualnosci/ekstraklasa-beach-soccera-w-gda%C5%84sku-brze%C5%BAnie-wielkie-emocje-na-stadionie-letnim-gda%C5%84sk/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "uczestnicy": {
+    "wartosc": [
+      "KP Łódź",
+      "BSC Laktoza Łyszkowice",
+      "BSC Hemako Sztutowo",
+      "BSC Termy Poddębice",
+      "Red Devils Dragon Chojnice Bojano",
+      "MUKS Włókniarz Pabianice",
+      "Zgoda Chodecz BST",
+      "13F Kostrzyn nad Odrą",
+      "BS Currenda Sopot",
+      "Gubernatorzy Zgierz"
+    ],
+    "zrodla": [
+      "https://www.pomorski-zpn.pl/aktualnosci/ekstraklasa-beach-soccera-w-gda%C5%84sku-brze%C5%BAnie-wielkie-emocje-na-stadionie-letnim-gda%C5%84sk/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "system": {
+    "wartosc": "9 kolejek, każdy z każdym. Pierwsza ósemka gra w finale MP, dwie ostatnie drużyny spadają.",
+    "zrodla": [
+      "https://www.pomorski-zpn.pl/aktualnosci/ekstraklasa-beach-soccera-w-gda%C5%84sku-brze%C5%BAnie-wielkie-emocje-na-stadionie-letnim-gda%C5%84sk/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "wariant_w_tabeli": {
+    "wartosc": "BSC Laktoza Łyszowice",
+    "zrodla": [
+      "https://www.pomorski-zpn.pl/aktualnosci/ekstraklasa-beach-soccera-w-gda%C5%84sku-brze%C5%BAnie-wielkie-emocje-na-stadionie-letnim-gda%C5%84sk/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "miejsca_finalu_mp": {
+    "wartosc": [
+      "KP Łódź",
+      "BSC Termy Poddębice",
+      "Zgoda Chodecz",
+      "Hemako Sztutowo",
+      "Red Devils Dragon Chojnice/Bojano",
+      "Laktoza Łyszkowice",
+      "13F Kostrzyn nad Odrą",
+      "Włókniarz Pabianice"
+    ],
+    "zrodla": [
+      "https://lzpn.org/aktualno%C5%9Bci/kp-%C5%82%C3%B3d%C5%BA-mistrzem-termy-ze-srebrem/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "kp_lodz_final_mp": {
+    "wartosc": [
+      "Filip Mańka",
+      "Dzianis Samsonov",
+      "Grzegorz Brochocki",
+      "Łukasz Kubiak",
+      "Mateusz Niesler",
+      "Kuba Bistuła",
+      "Michał Witkowski",
+      "Łukasz Łoś",
+      "Jakub Jesionowski",
+      "Kamil Mainka",
+      "Wiktor Szadkowski",
+      "Dominik Stefański"
+    ],
+    "zrodla": [
+      "https://lzpn.org/aktualno%C5%9Bci/kp-%C5%82%C3%B3d%C5%BA-mistrzem-termy-ze-srebrem/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "kraj": {
+    "wartosc": "Polska",
+    "zrodla": [
+      "https://www.pomorski-zpn.pl/aktualnosci/ekstraklasa-beach-soccera-w-gda%C5%84sku-brze%C5%BAnie-wielkie-emocje-na-stadionie-letnim-gda%C5%84sk/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "nazwaWGrze": {
+    "wartosc": [
+      "KP Łódź",
+      "BSC Laktoza Łyszkowice",
+      "Hemako Sztutowo",
+      "BSC Termy Poddębice",
+      null,
+      "MUKS Włókniarz Pabianice",
+      "Zgoda Chodecz BST",
+      null,
+      null,
+      null
+    ],
+    "zrodla": [
+      "https://www.pomorski-zpn.pl/aktualnosci/ekstraklasa-beach-soccera-w-gda%C5%84sku-brze%C5%BAnie-wielkie-emocje-na-stadionie-letnim-gda%C5%84sk/",
+      "https://lzpn.org/aktualno%C5%9Bci/kp-%C5%82%C3%B3d%C5%BA-mistrzem-termy-ze-srebrem/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": false
+  }
+}

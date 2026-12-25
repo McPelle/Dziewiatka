@@ -1,0 +1,1076 @@
+{
+  "data": {
+    "wartosc": "2026-11-18",
+    "zrodla": [
+      "https://beachsoccer.com/rankings"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "miejsce_nazwa_punkty": {
+    "wartosc": [
+      [
+        1,
+        "CD Higicontrol Melilla",
+        "5084"
+      ],
+      [
+        2,
+        "São Pedro BS",
+        "4890"
+      ],
+      [
+        3,
+        "Red Devils Ladies",
+        "2690"
+      ],
+      [
+        4,
+        "BSZ Ladies",
+        "2618"
+      ],
+      [
+        5,
+        "Cali BSC",
+        "2563"
+      ],
+      [
+        6,
+        "Barra de Santiago",
+        "2220"
+      ],
+      [
+        7,
+        "Rayo Barcelona BSC",
+        "1950"
+      ],
+      [
+        8,
+        "Marseille BT",
+        "1803"
+      ],
+      [
+        9,
+        "BS-UES",
+        "1449"
+      ],
+      [
+        10,
+        "Cagliari BS",
+        "1347"
+      ],
+      [
+        11,
+        "CRUZN",
+        "1231"
+      ],
+      [
+        12,
+        "BSC Mriya 2006",
+        "1225"
+      ],
+      [
+        13,
+        "AD Pastéis",
+        "1099"
+      ],
+      [
+        14,
+        "ACD O Sótão",
+        "1029"
+      ],
+      [
+        15,
+        "Tokyo Verdy BS",
+        "958"
+      ],
+      [
+        16,
+        "San Marcelino",
+        "944"
+      ],
+      [
+        17,
+        "Pozoalbense",
+        "922"
+      ],
+      [
+        18,
+        "Ceilândia EC",
+        "910"
+      ],
+      [
+        19,
+        "Cadizfornia",
+        "854"
+      ],
+      [
+        20,
+        "Lazo Apego",
+        "834"
+      ],
+      [
+        21,
+        "BSVB",
+        "809"
+      ],
+      [
+        22,
+        "SC Rappiranhas",
+        "797"
+      ],
+      [
+        23,
+        "Isle of Wight",
+        "770"
+      ],
+      [
+        24,
+        "Fútbol Playa Huelva",
+        "760"
+      ],
+      [
+        25,
+        "CD Atletico Torroxeño",
+        "750"
+      ],
+      [
+        26,
+        "Vasco da Gama",
+        "750"
+      ],
+      [
+        27,
+        "NMD BSC",
+        "650"
+      ],
+      [
+        28,
+        "Las Costeñas FF",
+        "606"
+      ],
+      [
+        29,
+        "FC10 Ladies",
+        "530"
+      ],
+      [
+        30,
+        "DFA Hrobce",
+        "523"
+      ],
+      [
+        31,
+        "Terrassa",
+        "456"
+      ],
+      [
+        32,
+        "BSC Partizanochka",
+        "450"
+      ],
+      [
+        33,
+        "AD Nazaré 2022",
+        "443"
+      ],
+      [
+        34,
+        "Minots de Marseille",
+        "403"
+      ],
+      [
+        35,
+        "Havana Shots",
+        "402"
+      ],
+      [
+        36,
+        "Enpie Malaga",
+        "382"
+      ],
+      [
+        37,
+        "Mazarron",
+        "366"
+      ],
+      [
+        38,
+        "P San Javier",
+        "359"
+      ],
+      [
+        39,
+        "Garita Palmera BS",
+        "310"
+      ],
+      [
+        40,
+        "Peñarol",
+        "296"
+      ],
+      [
+        41,
+        "SandGames",
+        "280"
+      ],
+      [
+        42,
+        "BS Nadeshiko",
+        "270"
+      ],
+      [
+        43,
+        "CFP Cáceres F",
+        "270"
+      ],
+      [
+        44,
+        "San Salvador BSC",
+        "260"
+      ],
+      [
+        45,
+        "BSC Dnipro",
+        "254"
+      ],
+      [
+        46,
+        "Zarcero FP",
+        "251"
+      ],
+      [
+        47,
+        "Botafogo USA",
+        "248"
+      ],
+      [
+        48,
+        "Lady Grembach",
+        "240"
+      ],
+      [
+        49,
+        "Brussels Football",
+        "231"
+      ],
+      [
+        50,
+        "Costa del Sol",
+        "229"
+      ],
+      [
+        51,
+        "VJS Velletri",
+        "225"
+      ],
+      [
+        52,
+        "FC Lieberampool",
+        "208"
+      ],
+      [
+        53,
+        "Nassau BSC",
+        "205"
+      ],
+      [
+        54,
+        "Madrid CFF",
+        "200"
+      ],
+      [
+        55,
+        "Dimas Escazú",
+        "199"
+      ],
+      [
+        56,
+        "Corral de Mulas",
+        "192"
+      ],
+      [
+        57,
+        "Union Vrede BS",
+        "180"
+      ],
+      [
+        58,
+        "Riga FC",
+        "167"
+      ],
+      [
+        59,
+        "Alanyaspor",
+        "165"
+      ],
+      [
+        60,
+        "Zvezda",
+        "150"
+      ],
+      [
+        61,
+        "Lady Terracina",
+        "144"
+      ],
+      [
+        62,
+        "Riviera Maya",
+        "135"
+      ],
+      [
+        63,
+        "Estoril Praia",
+        "130"
+      ],
+      [
+        64,
+        "FBA Beach Soccer",
+        "130"
+      ],
+      [
+        65,
+        "ACD O Sótão B",
+        "128"
+      ],
+      [
+        66,
+        "Win. Panthers",
+        "125"
+      ],
+      [
+        67,
+        "Newteam Brus.",
+        "122"
+      ],
+      [
+        68,
+        "Municipal Poás",
+        "120"
+      ],
+      [
+        69,
+        "BSC Batumi",
+        "112"
+      ],
+      [
+        70,
+        "HC Terästriitat",
+        "80"
+      ],
+      [
+        71,
+        "Motor Clube",
+        "80"
+      ],
+      [
+        72,
+        "Beachkick LB",
+        "76"
+      ],
+      [
+        73,
+        "Mr Football Academy",
+        "74"
+      ],
+      [
+        74,
+        "BDA La Playa",
+        "72"
+      ],
+      [
+        75,
+        "Liaoning Normal University",
+        "64"
+      ],
+      [
+        76,
+        "AO Kefallinia",
+        "64"
+      ],
+      [
+        77,
+        "South Coast BS",
+        "62"
+      ],
+      [
+        78,
+        "KS Pogon Dekpol Tczew",
+        "62"
+      ],
+      [
+        79,
+        "GD Ilha",
+        "57"
+      ],
+      [
+        80,
+        "Domino's",
+        "50"
+      ],
+      [
+        81,
+        "Kylävainion",
+        "50"
+      ],
+      [
+        82,
+        "BT Cevennes Meridionales",
+        "48"
+      ],
+      [
+        83,
+        "Vetlanda UIF",
+        "48"
+      ],
+      [
+        84,
+        "FK Zlichov 1914",
+        "46"
+      ],
+      [
+        85,
+        "Lokrians",
+        "45"
+      ],
+      [
+        86,
+        "FC Hradec Kralove",
+        "44"
+      ],
+      [
+        87,
+        "BS 030",
+        "42"
+      ],
+      [
+        88,
+        "Shengzhou High Middle School",
+        "42"
+      ],
+      [
+        89,
+        "Tukums 2000",
+        "42"
+      ],
+      [
+        90,
+        "Newteam RCSB",
+        "41"
+      ],
+      [
+        91,
+        "Samara ADG",
+        "38"
+      ],
+      [
+        92,
+        "Shanklin BS",
+        "36"
+      ],
+      [
+        93,
+        "Shengjie SLU",
+        "36"
+      ],
+      [
+        94,
+        "Genova BS",
+        "36"
+      ],
+      [
+        95,
+        "Hangzhou Yuhang Qihang",
+        "34"
+      ],
+      [
+        96,
+        "Beach Kings",
+        "34"
+      ],
+      [
+        97,
+        "Djurgardens IF",
+        "34"
+      ],
+      [
+        98,
+        "GD Os Nazarenos",
+        "33"
+      ],
+      [
+        99,
+        "Bavaria Beach Bazis",
+        "33"
+      ],
+      [
+        100,
+        "Kristianstads DFF",
+        "32"
+      ],
+      [
+        101,
+        "WFC Servit",
+        "32"
+      ],
+      [
+        102,
+        "Keresztes Lovagok",
+        "32"
+      ],
+      [
+        103,
+        "BSC Rishon Lezion",
+        "32"
+      ],
+      [
+        104,
+        "Shohadaye Sangar Gilan",
+        "32"
+      ],
+      [
+        105,
+        "BS Slavia Praha",
+        "30"
+      ],
+      [
+        106,
+        "FSV SILVESTER",
+        "30"
+      ],
+      [
+        107,
+        "BS Bohemians Praha 1905",
+        "30"
+      ],
+      [
+        108,
+        "AD Roquetas 2018",
+        "30"
+      ],
+      [
+        109,
+        "Gibraltar Wave",
+        "30"
+      ],
+      [
+        110,
+        "Vineta Audorf",
+        "28"
+      ],
+      [
+        111,
+        "CSO Amneville BS",
+        "27"
+      ],
+      [
+        112,
+        "SC Kiryat Gat",
+        "24"
+      ],
+      [
+        113,
+        "SG Ingelheim/Drais",
+        "24"
+      ],
+      [
+        114,
+        "Bandar Abbas Municipality",
+        "24"
+      ],
+      [
+        115,
+        "Csepel TC",
+        "24"
+      ],
+      [
+        116,
+        "Isla Tropical",
+        "24"
+      ],
+      [
+        117,
+        "Blues FC",
+        "24"
+      ],
+      [
+        118,
+        "UKS Sparta Dal.",
+        "24"
+      ],
+      [
+        119,
+        "WFC Mariupol",
+        "21"
+      ],
+      [
+        120,
+        "GAIS Futsal",
+        "20"
+      ],
+      [
+        121,
+        "BS ALKMAAR",
+        "20"
+      ],
+      [
+        122,
+        "KNUBA",
+        "20"
+      ],
+      [
+        123,
+        "Puerto San Jose",
+        "19"
+      ],
+      [
+        124,
+        "Citta di Milano BS",
+        "18"
+      ],
+      [
+        125,
+        "The Blues",
+        "18"
+      ],
+      [
+        126,
+        "SSS",
+        "16"
+      ],
+      [
+        127,
+        "FK Valor",
+        "16"
+      ],
+      [
+        128,
+        "Nyirseg NSC",
+        "16"
+      ],
+      [
+        129,
+        "Moghavemat Golsapoosh Yazd",
+        "16"
+      ],
+      [
+        130,
+        "Hapoel Petach Tikva",
+        "16"
+      ],
+      [
+        131,
+        "TSV Motor",
+        "16"
+      ],
+      [
+        132,
+        "NUBIP-Alternativa",
+        "14"
+      ],
+      [
+        133,
+        "Lucavsala",
+        "12"
+      ],
+      [
+        134,
+        "MONTERRIVO FP",
+        "12"
+      ],
+      [
+        135,
+        "Limmattal",
+        "12"
+      ],
+      [
+        136,
+        "Collerense",
+        "11"
+      ],
+      [
+        137,
+        "Mudeford",
+        "10"
+      ],
+      [
+        138,
+        "ADF Alvorninha",
+        "9"
+      ],
+      [
+        139,
+        "Zhejiang Blue Wing FC",
+        "9"
+      ],
+      [
+        140,
+        "Baotou Sunday FC",
+        "9"
+      ],
+      [
+        141,
+        "Valencia",
+        "9"
+      ],
+      [
+        142,
+        "WINTI PANTHERS DAMEN B",
+        "9"
+      ],
+      [
+        143,
+        "Asa Tel Aviv",
+        "8"
+      ],
+      [
+        144,
+        "Setaresaz Jam Boushehr",
+        "8"
+      ],
+      [
+        145,
+        "WFC Lieder - team of Poltava region",
+        "8"
+      ],
+      [
+        146,
+        "LKS Czarni Rzasnia",
+        "8"
+      ],
+      [
+        147,
+        "Eger SE",
+        "8"
+      ],
+      [
+        148,
+        "Martve Kutaisi",
+        "8"
+      ],
+      [
+        149,
+        "",
+        "8"
+      ],
+      [
+        150,
+        "FC Einheit Bad Berka",
+        "8"
+      ],
+      [
+        151,
+        "Dalian",
+        "8"
+      ],
+      [
+        152,
+        "Damashian",
+        "8"
+      ],
+      [
+        153,
+        "Turia BSC",
+        "7"
+      ],
+      [
+        154,
+        "Sipacate FP",
+        "6"
+      ],
+      [
+        155,
+        "Imanta",
+        "6"
+      ],
+      [
+        156,
+        "Fareham Girls Reds",
+        "5"
+      ],
+      [
+        157,
+        "Azul Pacifico FC",
+        "5"
+      ],
+      [
+        158,
+        "Guangzhou Rock-Goal FC",
+        "5"
+      ],
+      [
+        159,
+        "Chirilagua FP",
+        "5"
+      ],
+      [
+        160,
+        "La Canoa BS",
+        "5"
+      ],
+      [
+        161,
+        "Allesia Russo FC",
+        "5"
+      ],
+      [
+        162,
+        "Cl. Condeixa ACD",
+        "5"
+      ],
+      [
+        163,
+        "Newport Girls Lions",
+        "5"
+      ],
+      [
+        164,
+        "Newport Girls Tigers",
+        "5"
+      ],
+      [
+        165,
+        "SK Bosnia Teplice",
+        "5"
+      ],
+      [
+        166,
+        "WFC Energy",
+        "5"
+      ],
+      [
+        167,
+        "Wheathampstead Ladies",
+        "5"
+      ],
+      [
+        168,
+        "Wight Eagles",
+        "5"
+      ],
+      [
+        169,
+        "Wight Eagles",
+        "5"
+      ],
+      [
+        170,
+        "Zhujiang",
+        "5"
+      ],
+      [
+        171,
+        "Ella Toone FC",
+        "5"
+      ],
+      [
+        172,
+        "Fareham Girls Blues",
+        "5"
+      ],
+      [
+        173,
+        "Khazar Poushan",
+        "4.4"
+      ],
+      [
+        174,
+        "Oghab Kermanshah",
+        "4.4"
+      ],
+      [
+        175,
+        "FC Nagykanizsa",
+        "4"
+      ],
+      [
+        176,
+        "Shahrdari",
+        "4"
+      ],
+      [
+        177,
+        "Lidercek",
+        "4"
+      ],
+      [
+        178,
+        "Huizhou YFA",
+        "4"
+      ],
+      [
+        179,
+        "Shegefti Sazan Jouybar",
+        "4"
+      ],
+      [
+        180,
+        "Maltai SE",
+        "4"
+      ],
+      [
+        181,
+        "",
+        "4"
+      ],
+      [
+        182,
+        "Kolkheti Khobi",
+        "4"
+      ],
+      [
+        183,
+        "WFC Metalurg",
+        "4"
+      ],
+      [
+        184,
+        "KS Zdrowie Garwolin",
+        "4"
+      ],
+      [
+        185,
+        "Wierzbowianka Wierzbno",
+        "4"
+      ],
+      [
+        186,
+        "Cadima",
+        "4"
+      ],
+      [
+        187,
+        "Zamlynie Z.A. Kombud Radom",
+        "4"
+      ],
+      [
+        188,
+        "Metis NFC",
+        "4"
+      ],
+      [
+        189,
+        "Budapest Honved",
+        "4"
+      ],
+      [
+        190,
+        "Goicochea",
+        "4"
+      ],
+      [
+        191,
+        "Barracudas",
+        "3"
+      ],
+      [
+        192,
+        "Zandhappers",
+        "3"
+      ],
+      [
+        193,
+        "Mix",
+        "3"
+      ],
+      [
+        194,
+        "FCP PELICANO",
+        "3"
+      ],
+      [
+        195,
+        "St. Faz",
+        "3"
+      ],
+      [
+        196,
+        "Oosterwolde",
+        "3"
+      ],
+      [
+        197,
+        "Villas del Mil.",
+        "3"
+      ],
+      [
+        198,
+        "Petapa Starbus",
+        "3"
+      ],
+      [
+        199,
+        "Tukums 2000 B",
+        "3"
+      ],
+      [
+        200,
+        "Dreamteam",
+        "3"
+      ],
+      [
+        201,
+        "St. Luisa CH",
+        "3"
+      ],
+      [
+        202,
+        "Bahía Fem.",
+        "3"
+      ],
+      [
+        203,
+        "BS Zwolle",
+        "3"
+      ],
+      [
+        204,
+        "Féminas Fuensalida",
+        "2"
+      ],
+      [
+        205,
+        "Alicante Sun",
+        "2"
+      ],
+      [
+        206,
+        "Dinami Sokhumi",
+        "2"
+      ],
+      [
+        207,
+        "Sirik",
+        "2"
+      ],
+      [
+        208,
+        "Roses Platja",
+        "2"
+      ],
+      [
+        209,
+        "Khatoon Bam",
+        "0.8"
+      ],
+      [
+        210,
+        "Peykan Riz",
+        "0.4"
+      ],
+      [
+        211,
+        "Sadrshimi Yazd",
+        "0.4"
+      ]
+    ],
+    "zrodla": [
+      "https://beachsoccer.com/rankings"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  }
+}

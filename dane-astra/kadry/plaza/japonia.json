@@ -1,0 +1,78 @@
+{
+  "mezczyzni": {
+    "nazwa": {
+      "wartosc": "Japan",
+      "zrodla": [
+        "https://beachsoccer.com/rankings"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026",
+      "oficjalne": true
+    },
+    "ranking": {
+      "wartosc": "8",
+      "zrodla": [
+        "https://beachsoccer.com/rankings"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026",
+      "oficjalne": true
+    },
+    "punkty": {
+      "wartosc": 1289.5,
+      "zrodla": [
+        "https://beachsoccer.com/rankings"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026",
+      "oficjalne": true
+    },
+    "data_rankingu": {
+      "wartosc": "2026-10-02",
+      "zrodla": [
+        "https://beachsoccer.com/rankings"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026",
+      "oficjalne": true
+    }
+  },
+  "kobiety": {
+    "nazwa": {
+      "wartosc": "Japan",
+      "zrodla": [
+        "https://beachsoccer.com/rankings"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026",
+      "oficjalne": true
+    },
+    "ranking": {
+      "wartosc": "18",
+      "zrodla": [
+        "https://beachsoccer.com/rankings"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026",
+      "oficjalne": true
+    },
+    "punkty": {
+      "wartosc": 60,
+      "zrodla": [
+        "https://beachsoccer.com/rankings"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026",
+      "oficjalne": true
+    },
+    "data_rankingu": {
+      "wartosc": "2026-10-02",
+      "zrodla": [
+        "https://beachsoccer.com/rankings"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026",
+      "oficjalne": true
+    }
+  }
+}

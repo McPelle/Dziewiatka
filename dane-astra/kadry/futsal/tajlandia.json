@@ -1,0 +1,24 @@
+{
+  "mezczyzni": {
+    "nazwa": {
+      "wartosc": "Thailand",
+      "zrodla": [
+        "https://assets.the-afc.com/2026_AFC_Futsal_Asian_Cup/Qualifiers/Download/Draw-Results-%26-Match-Schedule---11-july.pdf#page=1"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2025 (el. 2026)",
+      "oficjalne": true
+    }
+  },
+  "kobiety": {
+    "nazwa": {
+      "wartosc": "Thailand",
+      "zrodla": [
+        "https://www.oceaniafootball.com/new-zealand-find-out-their-opponents-at-fifa-womens-futsal-world-cup/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2025",
+      "oficjalne": true
+    }
+  }
+}

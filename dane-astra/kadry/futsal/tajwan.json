@@ -1,0 +1,24 @@
+{
+  "mezczyzni": {
+    "nazwa": {
+      "wartosc": "Chinese Taipei",
+      "zrodla": [
+        "https://assets.the-afc.com/2026_AFC_Futsal_Asian_Cup/Qualifiers/Download/Draw-Results-%26-Match-Schedule---11-july.pdf#page=1"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2025 (el. 2026)",
+      "oficjalne": true
+    }
+  },
+  "kobiety": {
+    "nazwa": {
+      "wartosc": "Chinese Taipei",
+      "zrodla": [
+        "https://assets.the-afc.com/2025_AFC_Womens_Futsal_Asian_Cup/Qualifiers/Draw/AFC-Women%27s-Futsal-Asian-Cup-2025-Qualifiers-Official-Match-Schedule.pdf#page=1"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2025",
+      "oficjalne": true
+    }
+  }
+}

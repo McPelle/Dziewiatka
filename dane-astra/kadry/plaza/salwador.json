@@ -1,0 +1,78 @@
+{
+  "mezczyzni": {
+    "nazwa": {
+      "wartosc": "El Salvador",
+      "zrodla": [
+        "https://beachsoccer.com/rankings"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026",
+      "oficjalne": true
+    },
+    "ranking": {
+      "wartosc": "13",
+      "zrodla": [
+        "https://beachsoccer.com/rankings"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026",
+      "oficjalne": true
+    },
+    "punkty": {
+      "wartosc": 918.5,
+      "zrodla": [
+        "https://beachsoccer.com/rankings"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026",
+      "oficjalne": true
+    },
+    "data_rankingu": {
+      "wartosc": "2026-10-02",
+      "zrodla": [
+        "https://beachsoccer.com/rankings"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026",
+      "oficjalne": true
+    }
+  },
+  "kobiety": {
+    "nazwa": {
+      "wartosc": "El Salvador",
+      "zrodla": [
+        "https://beachsoccer.com/rankings"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026",
+      "oficjalne": true
+    },
+    "ranking": {
+      "wartosc": "11",
+      "zrodla": [
+        "https://beachsoccer.com/rankings"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026",
+      "oficjalne": true
+    },
+    "punkty": {
+      "wartosc": 290,
+      "zrodla": [
+        "https://beachsoccer.com/rankings"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026",
+      "oficjalne": true
+    },
+    "data_rankingu": {
+      "wartosc": "2026-10-02",
+      "zrodla": [
+        "https://beachsoccer.com/rankings"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026",
+      "oficjalne": true
+    }
+  }
+}

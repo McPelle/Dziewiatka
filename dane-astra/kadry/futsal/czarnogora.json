@@ -1,0 +1,22 @@
+{
+  "mezczyzni": {
+    "nazwa": {
+      "wartosc": "Montenegro",
+      "zrodla": [
+        "https://www.uefa.com/futsalworldcup/news/02a4-2056ba3a1f10-b55b4f69d430-1000--2028-futsal-world-cup-qualifying-main-round-group-phase-draw/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "ranking_grudzien": {
+      "wartosc": 64,
+      "zrodla": [
+        "https://inside.fifa.com/organisation/news/futsal-world-ranking-mens-womens-brazil-top-spain-finland-climb"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026",
+      "oficjalne": true
+    }
+  }
+}

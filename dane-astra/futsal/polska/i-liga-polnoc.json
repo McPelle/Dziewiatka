@@ -1,0 +1,51 @@
+{
+  "nazwa": {
+    "wartosc": "I Liga • grupa północna",
+    "zrodla": [
+      "https://wielkopolskizpn.pl/aktualnosci/przed-startem-nowego-sezonu-i-ligi_1"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "liczba_druzyn": {
+    "wartosc": 12,
+    "zrodla": [
+      "https://wielkopolskizpn.pl/aktualnosci/przed-startem-nowego-sezonu-i-ligi_1"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "uczestnicy": {
+    "wartosc": [
+      "Widzew Łódź",
+      "Grodno Dąbrówka",
+      "A Seree Tee Krotoszyn",
+      "Grinbud KS Gniezno",
+      "AZS UG Gdańsk",
+      "AZS UW Kupczyk Wilanów",
+      "BAF Bonito Białystok",
+      "Futbalo Białystok",
+      "Futsal Szczecin",
+      "LZS Dragon Bojano",
+      "Red Devils Chojnice",
+      "Team Lębork"
+    ],
+    "zrodla": [
+      "https://wielkopolskizpn.pl/aktualnosci/przed-startem-nowego-sezonu-i-ligi_1"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "kraj": {
+    "wartosc": "Polska",
+    "zrodla": [
+      "https://wielkopolskizpn.pl/aktualnosci/przed-startem-nowego-sezonu-i-ligi_1"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  }
+}

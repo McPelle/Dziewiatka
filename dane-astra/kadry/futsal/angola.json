@@ -1,0 +1,33 @@
+{
+  "mezczyzni": {
+    "nazwa": {
+      "wartosc": "Angola",
+      "zrodla": [
+        "https://www.cafonline.com/news/totalenergies-caf-futsal-afcon-morocco-2026-qualifiers-draw-to-be-held-in-rabat-on-07-january/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026",
+      "oficjalne": true
+    },
+    "ranking_grudzien": {
+      "wartosc": 41,
+      "zrodla": [
+        "https://inside.fifa.com/organisation/news/futsal-world-ranking-mens-womens-brazil-top-spain-finland-climb"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026",
+      "oficjalne": true
+    }
+  },
+  "kobiety": {
+    "nazwa": {
+      "wartosc": "Angola",
+      "zrodla": [
+        "https://www.cafonline.com/caf-womens-futsal-africa-cup-of-nations/news/the-final-draw-for-the-caf-womens-futsal-africa-cup-of-nations-morocco-2025/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2025",
+      "oficjalne": true
+    }
+  }
+}

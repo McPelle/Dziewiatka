@@ -1,0 +1,24 @@
+{
+  "mezczyzni": {
+    "nazwa": {
+      "wartosc": "Bosnia and Herzegovina",
+      "zrodla": [
+        "https://www.uefa.com/futsalworldcup/news/02a4-2056ba3a1f10-b55b4f69d430-1000--2028-futsal-world-cup-qualifying-main-round-group-phase-draw/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    }
+  },
+  "kobiety": {
+    "nazwa": {
+      "wartosc": "Bosnia and Herzegovina",
+      "zrodla": [
+        "https://www.uefa.com/womensfutsaleuro/news/02a0-1f635f6cbef3-12df67236b25-1000--uefa-women-s-futsal-euro-2027-main-round-and-elite-round/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026 (EURO 2027)",
+      "oficjalne": true
+    }
+  }
+}

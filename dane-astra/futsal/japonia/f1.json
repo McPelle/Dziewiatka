@@ -1,0 +1,86 @@
+{
+  "nazwa": {
+    "wartosc": "メットライフ生命Ｆリーグ2026-27 ディビジョン1",
+    "zrodla": [
+      "https://www.fleague.jp/final/teamrank.html",
+      "https://www.fleague.jp/league/outline.html"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "liczba_druzyn": {
+    "wartosc": 12,
+    "zrodla": [
+      "https://www.fleague.jp/final/teamrank.html",
+      "https://www.fleague.jp/league/outline.html"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "uczestnicy": {
+    "wartosc": [
+      "エスポラーダ北海道",
+      "バルドラール浦安",
+      "フウガドールすみだ",
+      "しながわシティ",
+      "立川アスレティックFC",
+      "ペスカドーラ町田",
+      "湘南ベルマーレ",
+      "ボアルース長野",
+      "名古屋オーシャンズ",
+      "シュライカー大阪",
+      "ボルクバレット北九州",
+      "バサジィ大分"
+    ],
+    "zrodla": [
+      "https://www.fleague.jp/final/teamrank.html",
+      "https://www.fleague.jp/league/outline.html"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "transliteracja": {
+    "wartosc": [
+      "Esuporāda Hokkaidō",
+      "Barudorāru Urayasu",
+      "Fūgadōru Sumida",
+      "Shinagawa Shiti",
+      "Tachikawa Athletic FC",
+      "Pesukadōra Machida",
+      "Shōnan Berumāre",
+      "Boarūsu Nagano",
+      "Nagoya Ōshanzu",
+      "Shuraikā Ōsaka",
+      "Borukubaretto Kitakyūshū",
+      "Basajī Ōita"
+    ],
+    "zrodla": [
+      "https://www.fleague.jp/final/teamrank.html"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "termin": {
+    "wartosc": "2026-05-30 / 2027-01-31",
+    "zrodla": [
+      "https://www.fleague.jp/league/outline.html"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "kraj": {
+    "wartosc": "Japonia",
+    "zrodla": [
+      "https://www.fleague.jp/final/teamrank.html",
+      "https://www.fleague.jp/league/outline.html"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  }
+}

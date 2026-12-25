@@ -1,0 +1,55 @@
+{
+  "nazwa": {
+    "wartosc": "I liga futsalu • grupa południowa",
+    "zrodla": [
+      "https://www.ugk.pl/files/cumulus/1/__hidden/cms_document_fields/tuKobierzyce%20_21_grudzien_www.pdf#page=12",
+      "https://radarmeczy.pl/mecz/33042"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": false
+  },
+  "liczba_druzyn": {
+    "wartosc": 12,
+    "zrodla": [
+      "https://www.ugk.pl/files/cumulus/1/__hidden/cms_document_fields/tuKobierzyce%20_21_grudzien_www.pdf#page=12",
+      "https://radarmeczy.pl/mecz/33042"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": false
+  },
+  "uczestnicy": {
+    "wartosc": [
+      "Ruch Chorzów Futsal",
+      "Górnik Polkowice",
+      "Sośnica Gliwice",
+      "Tompawex Obice",
+      "AZS AWF Wrocław",
+      "GKS Tychy",
+      "Polonia Bielany Wrocławskie",
+      "Futsal Team Brzeg",
+      "Futsal Club Tarnów",
+      "Gwiazda Ruda Śląska",
+      "Orzeł Futsal Jelcz-Laskowice",
+      "Futsal Team Busko Zdrój"
+    ],
+    "zrodla": [
+      "https://www.ugk.pl/files/cumulus/1/__hidden/cms_document_fields/tuKobierzyce%20_21_grudzien_www.pdf#page=12",
+      "https://radarmeczy.pl/mecz/33042"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": false
+  },
+  "kraj": {
+    "wartosc": "Polska",
+    "zrodla": [
+      "https://www.ugk.pl/files/cumulus/1/__hidden/cms_document_fields/tuKobierzyce%20_21_grudzien_www.pdf#page=12",
+      "https://radarmeczy.pl/mecz/33042"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": false
+  }
+}

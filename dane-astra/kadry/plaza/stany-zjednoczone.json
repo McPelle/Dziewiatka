@@ -1,0 +1,78 @@
+{
+  "mezczyzni": {
+    "nazwa": {
+      "wartosc": "United States",
+      "zrodla": [
+        "https://beachsoccer.com/rankings"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026",
+      "oficjalne": true
+    },
+    "ranking": {
+      "wartosc": "16",
+      "zrodla": [
+        "https://beachsoccer.com/rankings"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026",
+      "oficjalne": true
+    },
+    "punkty": {
+      "wartosc": 651.75,
+      "zrodla": [
+        "https://beachsoccer.com/rankings"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026",
+      "oficjalne": true
+    },
+    "data_rankingu": {
+      "wartosc": "2026-10-02",
+      "zrodla": [
+        "https://beachsoccer.com/rankings"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026",
+      "oficjalne": true
+    }
+  },
+  "kobiety": {
+    "nazwa": {
+      "wartosc": "United States",
+      "zrodla": [
+        "https://beachsoccer.com/rankings"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026",
+      "oficjalne": true
+    },
+    "ranking": {
+      "wartosc": "10",
+      "zrodla": [
+        "https://beachsoccer.com/rankings"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026",
+      "oficjalne": true
+    },
+    "punkty": {
+      "wartosc": 367.75,
+      "zrodla": [
+        "https://beachsoccer.com/rankings"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026",
+      "oficjalne": true
+    },
+    "data_rankingu": {
+      "wartosc": "2026-10-02",
+      "zrodla": [
+        "https://beachsoccer.com/rankings"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026",
+      "oficjalne": true
+    }
+  }
+}

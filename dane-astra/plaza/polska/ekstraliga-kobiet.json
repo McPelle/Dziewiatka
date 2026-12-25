@@ -1,0 +1,45 @@
+{
+  "nazwa": {
+    "wartosc": "Ekstraliga kobiet",
+    "zrodla": [
+      "https://www.pomorski-zpn.pl/aktualnosci/ekstraklasa-beach-soccera-w-gda%C5%84sku-brze%C5%BAnie-wielkie-emocje-na-stadionie-letnim-gda%C5%84sk/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "liczba_druzyn": {
+    "wartosc": 6,
+    "zrodla": [
+      "https://www.pomorski-zpn.pl/aktualnosci/ekstraklasa-beach-soccera-w-gda%C5%84sku-brze%C5%BAnie-wielkie-emocje-na-stadionie-letnim-gda%C5%84sk/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "uczestnicy": {
+    "wartosc": [
+      "Red Devils Ladies Chojnice",
+      "FC10 Ladies",
+      "Pogoń Dekpol Tczew",
+      "LKS Czarni Rząśnia",
+      "Zamłynie Radom",
+      "Zdrowie Garwolin"
+    ],
+    "zrodla": [
+      "https://www.pomorski-zpn.pl/aktualnosci/ekstraklasa-beach-soccera-w-gda%C5%84sku-brze%C5%BAnie-wielkie-emocje-na-stadionie-letnim-gda%C5%84sk/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "kraj": {
+    "wartosc": "Polska",
+    "zrodla": [
+      "https://www.pomorski-zpn.pl/aktualnosci/ekstraklasa-beach-soccera-w-gda%C5%84sku-brze%C5%BAnie-wielkie-emocje-na-stadionie-letnim-gda%C5%84sk/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  }
+}

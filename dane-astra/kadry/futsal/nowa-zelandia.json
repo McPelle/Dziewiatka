@@ -1,0 +1,24 @@
+{
+  "mezczyzni": {
+    "nazwa": {
+      "wartosc": "New Zealand",
+      "zrodla": [
+        "https://www.oceaniafootball.com/solomon-islands-and-new-zealand-drawn-for-opening-match-at-the-ofc-futsal-mens-cup-in-fiji-next-month/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2025",
+      "oficjalne": true
+    }
+  },
+  "kobiety": {
+    "nazwa": {
+      "wartosc": "New Zealand",
+      "zrodla": [
+        "https://www.oceaniafootball.com/new-zealand-find-out-their-opponents-at-fifa-womens-futsal-world-cup/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2025",
+      "oficjalne": true
+    }
+  }
+}

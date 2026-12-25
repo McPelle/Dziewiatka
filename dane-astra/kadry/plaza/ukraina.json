@@ -1,0 +1,78 @@
+{
+  "mezczyzni": {
+    "nazwa": {
+      "wartosc": "Ukraine",
+      "zrodla": [
+        "https://beachsoccer.com/rankings"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026",
+      "oficjalne": true
+    },
+    "ranking": {
+      "wartosc": "23",
+      "zrodla": [
+        "https://beachsoccer.com/rankings"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026",
+      "oficjalne": true
+    },
+    "punkty": {
+      "wartosc": 499.75,
+      "zrodla": [
+        "https://beachsoccer.com/rankings"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026",
+      "oficjalne": true
+    },
+    "data_rankingu": {
+      "wartosc": "2026-10-02",
+      "zrodla": [
+        "https://beachsoccer.com/rankings"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026",
+      "oficjalne": true
+    }
+  },
+  "kobiety": {
+    "nazwa": {
+      "wartosc": "Ukraine",
+      "zrodla": [
+        "https://beachsoccer.com/rankings"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026",
+      "oficjalne": true
+    },
+    "ranking": {
+      "wartosc": "3",
+      "zrodla": [
+        "https://beachsoccer.com/rankings"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026",
+      "oficjalne": true
+    },
+    "punkty": {
+      "wartosc": 672.5,
+      "zrodla": [
+        "https://beachsoccer.com/rankings"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026",
+      "oficjalne": true
+    },
+    "data_rankingu": {
+      "wartosc": "2026-10-02",
+      "zrodla": [
+        "https://beachsoccer.com/rankings"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026",
+      "oficjalne": true
+    }
+  }
+}

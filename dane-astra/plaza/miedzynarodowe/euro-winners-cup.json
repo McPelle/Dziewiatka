@@ -1,0 +1,65 @@
+{
+  "nazwa": {
+    "wartosc": "Euro Winners Cup",
+    "zrodla": [
+      "https://beachsoccer.com/event/euro-winners-cup-2026/standings"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "liczba_druzyn": {
+    "wartosc": 35,
+    "zrodla": [
+      "https://beachsoccer.com/event/euro-winners-cup-2026/standings"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "uczestnicy": {
+    "wartosc": [
+      "BSC 54",
+      "BSC Minsk",
+      "Lenergy Pisa BS",
+      "Falfala KQ BSC",
+      "ACD \"O Sótão\"",
+      "Beach Royals",
+      "Cevennes",
+      "Ecoris Viareggio BS",
+      "Rosh Haayin",
+      "BSC Sunrise Kyiv",
+      "Napoli Patron BSC",
+      "Pafos BSC",
+      "Fútbol Playa Huelva",
+      "Cadiz CF",
+      "BSC Partizan",
+      "Bonyhád BFC",
+      "KP Lodz",
+      "KFUM Stavanger",
+      "BSC Husty",
+      "Montpellier HBS",
+      "Bavaria Beach Bazis",
+      "SA MVR Sofia",
+      "Rostocker Robben",
+      "Portsmouth BSC",
+      "SK Bosnia",
+      "Manavgat",
+      "GD Alfarim",
+      "Avenir BS",
+      "Cityline Alanya",
+      "AD Nazaré 2022",
+      "BSC Nistru",
+      "BS Altena",
+      "Sliema BS",
+      "BSC Hobby",
+      "Torroxeño"
+    ],
+    "zrodla": [
+      "https://beachsoccer.com/event/euro-winners-cup-2026/standings"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  }
+}

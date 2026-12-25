@@ -1,0 +1,24 @@
+{
+  "mezczyzni": {
+    "nazwa": {
+      "wartosc": "Indonesia",
+      "zrodla": [
+        "https://www.the-afc.com/en/national/afc_futsal_asian_cup.html/news/ir-iran-hold-off-valiant-indonesia-to-continue-reign"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026",
+      "oficjalne": true
+    }
+  },
+  "kobiety": {
+    "nazwa": {
+      "wartosc": "Indonesia",
+      "zrodla": [
+        "https://assets.the-afc.com/2025_AFC_Womens_Futsal_Asian_Cup/Qualifiers/Draw/AFC-Women%27s-Futsal-Asian-Cup-2025-Qualifiers-Official-Match-Schedule.pdf#page=1"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2025",
+      "oficjalne": true
+    }
+  }
+}

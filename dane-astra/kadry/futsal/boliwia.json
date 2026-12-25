@@ -1,0 +1,24 @@
+{
+  "mezczyzni": {
+    "nazwa": {
+      "wartosc": "Bolivia",
+      "zrodla": [
+        "https://cdn.conmebol.com/wp-content/uploads/2025/12/CONMEBOL-Copa-America-Futsal-2026-Reglamento.pdf#page=9"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026",
+      "oficjalne": true
+    }
+  },
+  "kobiety": {
+    "nazwa": {
+      "wartosc": "Bolivia",
+      "zrodla": [
+        "https://cdn.conmebol.com/wp-content/uploads/2026/03/CA-FUTSAL-FEM-2025-ING.pdf#page=9"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2025",
+      "oficjalne": true
+    }
+  }
+}

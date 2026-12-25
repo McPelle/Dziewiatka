@@ -1,0 +1,55 @@
+{
+  "nazwa": {
+    "wartosc": "Liga Prime Futsal",
+    "zrodla": [
+      "https://futsal.rfef.es/competicion/liga-prime-futsal/2027/calendario/1"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "liczba_druzyn": {
+    "wartosc": 16,
+    "zrodla": [
+      "https://futsal.rfef.es/competicion/liga-prime-futsal/2027/calendario/1"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "uczestnicy": {
+    "wartosc": [
+      "Magna Xota FS",
+      "Jaén Paraíso Interior",
+      "Catgas Energia",
+      "Illes Balears Palma Futsal",
+      "Wanapix",
+      "Servigroup Peñíscola FS",
+      "Sur Seeds El Ejido Futsal",
+      "Córdoba Patrimonio Humanidad",
+      "Viña Albali Valdepeñas",
+      "Barça",
+      "Noia Portus Apostoli",
+      "ElPozo Murcia Costa Cálida",
+      "Jimbee Cartagena Costa Cálida",
+      "Inter JP Financial",
+      "O Parrulo Ferrol",
+      "Quesos Hidalgo Manzanares FS"
+    ],
+    "zrodla": [
+      "https://futsal.rfef.es/competicion/liga-prime-futsal/2027/calendario/1"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "kraj": {
+    "wartosc": "Hiszpania",
+    "zrodla": [
+      "https://futsal.rfef.es/competicion/liga-prime-futsal/2027/calendario/1"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  }
+}

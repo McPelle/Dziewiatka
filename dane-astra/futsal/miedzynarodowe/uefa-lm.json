@@ -1,0 +1,86 @@
+{
+  "nazwa": {
+    "wartosc": "UEFA Futsal Champions League",
+    "zrodla": [
+      "https://www.uefa.com/uefafutsalchampionsleague/news/02a6-20efce289388-8463b19248d5-1000--uefa-futsal-champions-league-preliminary-and-main-round-/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "liczba_druzyn": {
+    "wartosc": 56,
+    "zrodla": [
+      "https://www.uefa.com/uefafutsalchampionsleague/news/02a6-20efce289388-8463b19248d5-1000--uefa-futsal-champions-league-preliminary-and-main-round-/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "uczestnicy": {
+    "wartosc": [
+      "FC Vrhnika (SVN)",
+      "Athletic Futsal Club Graz (AUT)",
+      "KMF Proekt (MKD)",
+      "Maccabi Netanya Futsal (ISR)",
+      "Hjørring Futsal Klub (DEN)",
+      "Tirana Futsal (ALB)",
+      "APOEL FC Nicosia (CYP)",
+      "Futsal Club Cardiff (WAL)",
+      "MNK Buba Mara (BIH)",
+      "MFC CIU (GEO)",
+      "Utleira Idrettslag (NOR)",
+      "Lynx FC (GIB)",
+      "Drenica Futsal (KOS)",
+      "Újpest FC (HUN)",
+      "S.S. Murata (SMR)",
+      "Sakarya Karasu 1933 SK (TUR)",
+      "TSV Weilimdorf (GER)",
+      "FC Tallinn B.P. (EST)",
+      "Unisport FC (ARM)",
+      "KM Reykjavik (ISL)",
+      "Doukas SAC (GRE)",
+      "Blue Magic FC Dublin (IRL)",
+      "Sparta Belfast (NIR)",
+      "London Genesis Futsal (ENG)",
+      "FK Chrudim (CZE)",
+      "KMF Studentski Dom (MNE)",
+      "FC Kalmar (SWE)",
+      "PYF Saltires (SCO)",
+      "Futsal Mad Max (FIN)",
+      "FC Clic Chişinău (MDA)",
+      "Amigo Northwest (BUL)",
+      "Ranger’s FC (AND)",
+      "Barça (ESP)",
+      "Futsal Club Semey (KAZ)",
+      "Futsal Klub Lučenec (SVK)",
+      "Futsal Minerva (SUI)",
+      "Kairat Almaty (KAZ)",
+      "Sporting Anderlecht Futsal (BEL)",
+      "United Galati (ROU)",
+      "TFK Beitar (LVA)",
+      "Sporting Clube de Portugal (POR)",
+      "Etoile Lavalloise (FRA)",
+      "MNK Olmissum (CRO)",
+      "FC Stalitsa Minsk (BLR)",
+      "SL Benfica (POR)",
+      "ElPozo Murcia (ESP)",
+      "FC HIT Kyiv (UKR)",
+      "Tigers Roermond (NED)",
+      "Piast Gliwice (POL)",
+      "Araz-Naxçivan (AZE)",
+      "Kauno Žalgiris (LTU)",
+      "FC Differdange 03 (LUX)",
+      "Luxol St. Andrews Futsal (MLT)",
+      "L84 Torino (ITA)",
+      "KMF Loznica-Grad 2018 (SRB)",
+      "SC Athletic Futsal (UKR)"
+    ],
+    "zrodla": [
+      "https://www.uefa.com/uefafutsalchampionsleague/news/02a6-20efce289388-8463b19248d5-1000--uefa-futsal-champions-league-preliminary-and-main-round-/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  }
+}

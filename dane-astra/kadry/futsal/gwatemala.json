@@ -1,0 +1,24 @@
+{
+  "mezczyzni": {
+    "nazwa": {
+      "wartosc": "Guatemala",
+      "zrodla": [
+        "https://www.concacaf.com/competitions/futsal-championship/news/2024-concacaf-futsal-championship-all-you-need-to-know"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2024",
+      "oficjalne": true
+    }
+  },
+  "kobiety": {
+    "nazwa": {
+      "wartosc": "Guatemala",
+      "zrodla": [
+        "https://www.concacaf.com/competitions/w-futsal-championship/news/2025-concacaf-w-futsal-final-rosters-confirmed"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2025",
+      "oficjalne": true
+    }
+  }
+}

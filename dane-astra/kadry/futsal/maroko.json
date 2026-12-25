@@ -1,0 +1,24 @@
+{
+  "mezczyzni": {
+    "nazwa": {
+      "wartosc": "Morocco",
+      "zrodla": [
+        "https://www.cafonline.com/news/totalenergies-caf-futsal-afcon-morocco-2026-qualifiers-draw-to-be-held-in-rabat-on-07-january/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026",
+      "oficjalne": true
+    }
+  },
+  "kobiety": {
+    "nazwa": {
+      "wartosc": "Morocco",
+      "zrodla": [
+        "https://www.oceaniafootball.com/new-zealand-find-out-their-opponents-at-fifa-womens-futsal-world-cup/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2025",
+      "oficjalne": true
+    }
+  }
+}

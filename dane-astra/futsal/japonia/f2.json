@@ -1,0 +1,80 @@
+{
+  "nazwa": {
+    "wartosc": "メットライフ生命Ｆリーグ2026-27 ディビジョン2",
+    "zrodla": [
+      "https://www.fleague.jp/final/teamrank.html",
+      "https://www.fleague.jp/league/outline.html"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "liczba_druzyn": {
+    "wartosc": 9,
+    "zrodla": [
+      "https://www.fleague.jp/final/teamrank.html",
+      "https://www.fleague.jp/league/outline.html"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "uczestnicy": {
+    "wartosc": [
+      "ヴォスクオーレ仙台",
+      "マルバ水戸FC",
+      "リガーレヴィア葛飾",
+      "Y．S．C．C．横浜",
+      "ヴィンセドール白山",
+      "アグレミーナ浜松",
+      "デウソン神戸",
+      "ポルセイド浜田",
+      "ミラクルスマイル新居浜"
+    ],
+    "zrodla": [
+      "https://www.fleague.jp/final/teamrank.html",
+      "https://www.fleague.jp/league/outline.html"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "transliteracja": {
+    "wartosc": [
+      "Vosukuōre Sendai",
+      "Maruba Mito FC",
+      "Rigārevia Katsushika",
+      "Y.S.C.C. Yokohama",
+      "Vinsedōru Hakusan",
+      "Aguremina Hamamatsu",
+      "Deuson Kōbe",
+      "Poruseidō Hamada",
+      "Mirakuru Sumairu Niihama"
+    ],
+    "zrodla": [
+      "https://www.fleague.jp/final/teamrank.html"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "termin": {
+    "wartosc": "2026-05-29 / 2026-12-26",
+    "zrodla": [
+      "https://www.fleague.jp/league/outline.html"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "kraj": {
+    "wartosc": "Japonia",
+    "zrodla": [
+      "https://www.fleague.jp/final/teamrank.html",
+      "https://www.fleague.jp/league/outline.html"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  }
+}
