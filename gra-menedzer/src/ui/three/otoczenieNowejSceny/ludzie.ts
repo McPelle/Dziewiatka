@@ -33,6 +33,7 @@ import { planOtoczeniaMeczu, miejscePodajacego, wierzchLawki, celRozgrzewki } fr
 import { aparatFoto, rekwizytyPrzyBoisku, stanowiskoFotoreportera, rekiFotoreportera } from "../otoczenieMeczu/sceneria3d";
 import { sylwetkiOsob, type WpisSylwetki } from "../otoczenieMeczu/sylwetkiOsob";
 import type { Obrys } from "../zasoby/naTrybunie";
+import { krokMapySkory } from "../postac4k/skora4k";
 
 type Sd = "dom" | "gosc";
 export const herbKlubu = (k: Klub) => (k as { herbWlasny?: string }).herbWlasny ?? uriObrazka(HERBY[kluczHerbu(k) ?? ""]);
@@ -79,7 +80,7 @@ export interface LudzieOtoczenia {
   /** zbuduj kolejne postacie, aż minie `ms` milisekund (co najmniej jedną); Infinity — wszystkie */
   zbudujPostacie: (ms: number) => void;
   /** diagnostyka (window.__otoczenieNowejSceny): osoby, postacie, sylwetki, błędy budowy postaci */
-  stan: () => { kam: number[]; dal: number; osoby: number; postacie: number; widocznePostacie: number; tylkoSylwetki: boolean; bledy: string[] };
+  stan: () => { kam: number[]; dal: number; osoby: number; postacie: number; widocznePostacie: number; tylkoSylwetki: boolean; bledy: string[]; kroki: number[] };
 }
 
 /** Ludzie poza boiskiem — dodaje do `root`. */
@@ -234,6 +235,7 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
       pokazOsobe(os); ostKam.set(0, -999, 0); // następna klatka — podział LOD także dla nowej postaci
     } catch (e) { bledyPostaci.push(String((e as Error)?.message ?? e).slice(0, 120)); /* zostaje sylwetka */ }
   };
+  const czasyKrokow: number[] = []; // diagnostyka startu sceny (stan().kroki)
   const teraz = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
   let kolej = 0, klatkaNr = 0, tylkoSylwetki = lekki, progLod = LOD_SYLWETKI[Math.max(0, Math.min(3, k.jakosc))]; const ostKam = new THREE.Vector3(0, -999, 0);
   const pokazOsobe = (o: Osoba) => { const rig = !!o.p && !tylkoSylwetki && !o.dal;
@@ -275,8 +277,11 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
       sylw.odswiez();
     },
     doZbudowania: () => kolejkaPostaci.length,
-    zbudujPostacie(ms) { const t0 = teraz(); do zbudujJedna(); while (kolejkaPostaci.length && teraz() - t0 < ms); sylw.odswiez(); },
-    stan: () => ({ kam: ostKam.toArray().map((v) => Math.round(v)), dal: postacie.filter((o) => o.dal).length, osoby: osoby.length, postacie: postacie.length, widocznePostacie: postacie.filter((o) => o.p!.g.visible).length, tylkoSylwetki, bledy: bledyPostaci.slice(0, 5) }),
+    zbudujPostacie(ms) { const t0 = teraz();
+      // pierwsza postać w sesji liczyłaby mapę mikrostruktury skóry jednym zadaniem (~1 s, pomiar S4) — najpierw ona, w kawałkach
+      if (kolejkaPostaci.length && ms !== Infinity && !krokMapySkory(ms)) { czasyKrokow.push(Math.round(teraz() - t0)); return; }
+      do zbudujJedna(); while (kolejkaPostaci.length && teraz() - t0 < ms); sylw.odswiez(); czasyKrokow.push(Math.round(teraz() - t0)); },
+    stan: () => ({ kam: ostKam.toArray().map((v) => Math.round(v)), dal: postacie.filter((o) => o.dal).length, osoby: osoby.length, postacie: postacie.length, widocznePostacie: postacie.filter((o) => o.p!.g.visible).length, tylkoSylwetki, bledy: bledyPostaci.slice(0, 5), kroki: czasyKrokow }),
     wymusRozgrzewke: () => { rozgWymus = true; }, // studio / tester (jak Mecz3D rozgWymus)
     dopnijWszystko: () => { for (const o of postacie) if (!o.p!.g.parent) rigi.add(o.p!.g); },
     kordon(interwencja, dt) {
