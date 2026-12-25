@@ -550,7 +550,7 @@ function lodPostaci(r: Rig, d2: number) {
 }
 
 const BAZA_SKORY = new THREE.Color("#e6c2a6");
-function odcienSkory(hex?: string) {
+export function odcienSkory(hex?: string) {
   const c = new THREE.Color(hex ?? "#e6c2a6");
   return new THREE.Color(Math.min(1.25, c.r / BAZA_SKORY.r), Math.min(1.25, c.g / BAZA_SKORY.g), Math.min(1.25, c.b / BAZA_SKORY.b));
 }
@@ -794,14 +794,14 @@ const CYWIL_4K = true;
 /** G5.19: indeks trójkątów scalonego LOD wg osoby — zawodnik bez spodni (11), osoba w ubraniu cywilnym bez spodenek (5), getrów (6),
  *  skarpet (7), lajkr (3) i skóry nóg pod spodniami. Pamięć podręczna na geometrię źródłową i wariant. */
 const LOD_IX = new WeakMap<THREE.BufferGeometry, Partial<Record<"z" | "c" | "zb" | "cb", THREE.BufferAttribute | null>>>();
-// 2.1.26 (sesja 5, plaża — zgłoszenie S3: szaro-białe łydki i stopy na LOD 1/2): `boso` — z grupy stroju znikają getry, skarpety
-// i buty (n 6, 7, 8), które przykrywały skórę nóg (SkoraLod, materiał skóry jak ręce) kolorem z palety portretu.
+// 2.1.26 (sesja 5, plaża — zgłoszenia S3: szaro-białe łydki i stopy, potem brak stóp na LOD 1/2): `boso` — z grupy stroju znika getr
+// (n 6), który przykrywał skórę łydki (SkoraLod, materiał skóry jak ręce); kostka i stopa (7, 8) zostają dla kształtu stopy, w kolorze skóry.
 function indeksLod(src: THREE.BufferGeometry, cywil: boolean, boso = false): THREE.BufferAttribute | null {
   const ix = src.getIndex(), nr = src.getAttribute("_czesc"), P = src.getAttribute("position"); if (!ix || !nr) return ix;
   const zap = LOD_IX.get(src) ?? {}; const kl = ((cywil ? "c" : "z") + (boso ? "b" : "")) as "z" | "c" | "zb" | "cb"; if (zap[kl] !== undefined) return zap[kl]!;
   const stroj = boso && src.userData.scalone !== "SkoraLod";
   const ukryj = (v: number) => { const n = Math.round(nr.getX(v));
-    if (stroj && (n === 6 || n === 7 || n === 8)) return true;
+    if (stroj && n === 6) return true; // getr; stopa i kostka (7–8) zostają w kolorze skóry (skoraJednolita.ujednolicSkore)
     return cywil ? n === 5 || n === 6 || n === 7 || n === 3 || (n === 0 && P.getY(v) < 0.98) : n === 11; };
   const wy: number[] = []; for (let t = 0; t < ix.count; t += 3) { const a = ix.getX(t), b = ix.getX(t + 1), c = ix.getX(t + 2); if (!(ukryj(a) && ukryj(b) && ukryj(c))) wy.push(a, b, c); }
   const at = wy.length === ix.count ? ix : new THREE.BufferAttribute(P.count > 65535 ? Uint32Array.from(wy) : Uint16Array.from(wy), 1);

@@ -251,6 +251,7 @@ async function main() {
 async function nogiBoso() {
   console.log("\nH. Plaża boso: łydka i stopa jak przedramię (karnacje × zawodnik/sędzia × LOD 0/1/2)");
   const Z = await import("../../src/ui/three/zawodnik3d");
+  const { odcienSkory } = await import("../../src/ui/three/pilkarzModel");
   let n = 0;
   for (const skora of ["#f1c9a5", "#b07a52", "#4e3220"]) for (const rola of ["zawodnik", "sedzia"] as const) {
     const tag = `boso ${rola} ${skora}`;
@@ -270,8 +271,11 @@ async function nogiBoso() {
         for (let t = 0; t < ix.count; t++) { const v = ix.getX(t), k = Math.round(nr.getX(v)); if (!kol) break; c.fromBufferAttribute(kol as THREE.BufferAttribute, v);
           if (k === 0 && P.getY(v) < 0.6 && noga === null) noga = c.getHexString(); if ((k === 1 || k === 2) && reka === null) reka = c.getHexString(); }
         ok(noga !== null && noga === reka, `${tag}: LOD ${lod} — łydka (${noga}) w innym kolorze wierzchołka niż przedramię (${reka})`); n++;
-      } else { let zle = 0; for (let t = 0; t < ix.count; t++) { const k = Math.round(nr.getX(ix.getX(t))); if (k === 6 || k === 7 || k === 8) zle++; }
-        ok(zle === 0, `${tag}: LOD ${lod} — siatka stroju ma ${zle} wierzchołków getrów/skarpet/butów (przykrywają skórę nóg)`); }
+      } else { let getr = 0, stopa = 0; const kSt = new Set<string>(), c = new THREE.Color(), pal = new THREE.Color(odcienSkory(skora)).multiplyScalar(0.85).getHexString();
+        for (let t = 0; t < ix.count; t++) { const v = ix.getX(t), k = Math.round(nr.getX(v)); if (k === 6) getr++; if (k === 8 || k === 7) { stopa++; if (kol) kSt.add(c.fromBufferAttribute(kol as THREE.BufferAttribute, v).getHexString()); } }
+        ok(getr === 0, `${tag}: LOD ${lod} — siatka stroju ma ${getr} wierzchołków getra (przykrywa skórę łydki)`);
+        ok(stopa > 0, `${tag}: LOD ${lod} — brak stopy (kostka i stopa 7–8 wycięte, skóra LOD stopy nie ma)`);
+        ok(kSt.size === 1 && !kSt.has(pal), `${tag}: LOD ${lod} — stopa w kolorze z palety portretu albo niejednolita (${[...kSt].join(",")}), a nie w kolorze skóry nóg`); }
     });
   }
   console.log(`   ${n} porównań łydka–przedramię na LOD 1/2`);

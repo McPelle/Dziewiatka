@@ -113,6 +113,17 @@ export function ujednolicSkore(korzen: THREE.Object3D): void {
     if (noga) noga.value.copy(plaski(wzor));
     if (dekolt) dekolt.value.copy(plaski(sSzyi));
   });
+  // 2.1.26 (sesja 5, plaża — zgłoszenia S3): boso na LOD 1/2 stopa i kostka zostają w scalonej siatce stroju (części 7–8 dają kształt
+  // stopy; skóra LOD stopy nie ma), ale w kolorze skóry nóg tej postaci (ta sama płaska karnacja co skóra nad skarpetą), a nie z palety
+  // portretu (dawniej u jasnej karnacji szaro-białe łydki i stopy). Getr (6) wypada z indeksu (pilkarzModel.indeksLod).
+  let boso = false; korzen.traverse((o) => { if (o.userData?.boso) boso = true; });
+  if (boso) {
+    const kS = plaski(wzor);
+    korzen.traverse((o) => { const g = (o as THREE.Mesh).geometry as THREE.BufferGeometry | undefined; if (!(o as THREE.Mesh).isMesh || g?.userData?.scalone !== "StrojLod") return;
+      const nr = g.getAttribute("_czesc"), kol = g.getAttribute("color") as THREE.BufferAttribute | undefined; if (!nr || !kol) return;
+      for (let i = 0; i < kol.count; i++) { const n = Math.round(nr.getX(i)); if (n === 7 || n === 8) kol.setXYZ(i, kS.r, kS.g, kS.b); }
+      kol.needsUpdate = true; });
+  }
 }
 /** Średnia tekstury skóry, gdy nie dało się jej policzyć (brak canvasu) — typowa wartość tekstury MakeHuman (liniowo). */
 const SREDNIA_DOMYSLNA = new THREE.Color(0.6, 0.29, 0.185);
