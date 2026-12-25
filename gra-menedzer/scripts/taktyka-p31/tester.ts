@@ -2,8 +2,8 @@
 // pressing, instrukcje i ustawienie — jednym mechanizmem (taktykaZespolu/planWynikuAI) w meczu symulowanym (mecz.ts:
 // przebiegGoli + planyAISym) i na żywo / w tle (meczNaZywo.ts: planyAILive + tempoGoli).
 //   npx tsx scripts/taktyka-p31/tester.ts
-// P31 („brakują dwie instrukcje”): w repozytorium nie ma opisu, których dwóch instrukcji brakuje (RAPORT_SESJA6 i
-// taktykaZespolu/README wymieniają 7 zrobionych) — tester sprawdza tylko istniejące 16 instrukcji (efekt ≠ 0, oba silniki).
+// P31 („więcej instrukcji indywidualnych”): dwie brakujące instrukcje — „nie wdawaj się w pojedynki” i wyjście bramkarza
+// (wysoko / normalnie / zostań na linii) — sekcja 6: efekt ≠ 0, ten sam w symulacji i na żywo, AI i AUTO, determinizm, zapis.
 import { ustawZiarno } from "../testy-gry/srodowisko";
 import { SCIEZKI } from "../../src/data/sciezki";
 import { nowaGra } from "../../src/engine/swiat";
@@ -12,7 +12,11 @@ import { formacjaAI } from "../../src/engine/sezon";
 import { krokMinuty, rozpocznijMeczNaZywo, tempoGoli, type MeczLive } from "../../src/engine/meczNaZywo";
 import { mnoznikPlanuAI, planyAISym, planyNaWynikAI, zastosujPlanyAI } from "../../src/engine/taktykaZespolu/planWynikuAI";
 import { INSTRUKCJE_ZAW, NAST_MN } from "../../src/engine/taktyka";
-import { efektInstrukcji } from "../../src/engine/taktykaZespolu/instrukcje";
+import { dobierzInstrukcje, efektInstrukcji, rel, WYJSCIA_BR, wyjsciaWzgledemTypowego } from "../../src/engine/taktykaZespolu/instrukcje";
+import { narzedziaKlubu, planZespolu } from "../../src/engine/taktykaZespolu/plan";
+import { zastosujAutoZespolu } from "../../src/engine/taktykaZespolu/auto";
+import { intencjaTaktyczna3D } from "../../src/engine/taktykaZespolu/mecz3d";
+import * as Z from "../../src/ui/zapis";
 import { taktykaMeczu } from "../../src/engine/taktykaZespolu/hakiMeczu";
 import type { StanGry } from "../../src/engine/types";
 
@@ -118,6 +122,81 @@ console.log("\n5. Determinizm z ziarna");
     return out.join(","); };
   const w1 = wyniki(), w2 = wyniki();
   ok(w1 === w2, `to samo ziarno → te same wyniki i plany (symulacja i na żywo): ${w1.slice(0, 80)}…`);
+}
+
+// ——— 6. Nowe instrukcje P31: „nie wdawaj się w pojedynki”, wyjście bramkarza ———
+console.log("\n6. „Nie wdawaj się w pojedynki” i wyjście bramkarza (wysoko / normalnie / na linii)");
+{
+  const s = klon(); const NOWE = ["bezPojedynkow", "brWysoko", "brNaLinii"];
+  const [a, b] = pary(s, 1)[0]; const A = druzyna(s, a, b), B = druzyna(s, b, a);
+  const xi = A.sklad.map((id) => s.zawodnicy[id]), xr = B.sklad.map((id) => s.zawodnicy[id]);
+  const br = xi.find((z) => z.poz === "BR")!, pol = xi.find((z) => z.poz === "POM")!;
+  const e0 = efektInstrukcji(xi, xr, {}, {}, 1, false);
+  const eP = efektInstrukcji(xi, xr, { [pol.id]: ["bezPojedynkow"] }, {}, 1, false);
+  const eW = efektInstrukcji(xi, xr, { [br.id]: ["brWysoko"] }, {}, 1, false), eL = efektInstrukcji(xi, xr, { [br.id]: ["brNaLinii"] }, {}, 1, false);
+  ok(eP.kartki < e0.kartki && (Math.abs(eP.atak - 1) > 1e-6 || Math.abs(eP.przeciek - 1) > 1e-6), `pojedynki: mniej kartek (${eP.kartki.toFixed(3)}), atak ${eP.atak.toFixed(4)}, przeciek ${eP.przeciek.toFixed(4)}`);
+  ok(Math.abs(eW.przeciek - 1) > 1e-6 && Math.abs(eL.przeciek - 1) > 1e-6 && eW.przeciek !== eL.przeciek, `bramkarz: wysoko ${eW.przeciek.toFixed(4)}, na linii ${eL.przeciek.toFixed(4)} (≠ 1)`);
+  // sens: bramkarz dobry w wyjściach zyskuje na „wysoko” względem „na linii”, słaby — odwrotnie
+  const bramkarze = Object.values(s.zawodnicy).filter((z) => z.poz === "BR" && z.klubId);
+  const dobry = bramkarze.sort((x, y) => rel(y, WYJSCIA_BR) - rel(x, WYJSCIA_BR) || (x.id < y.id ? -1 : 1))[0], slaby = bramkarze[bramkarze.length - 1];
+  const prz = (g: typeof br, k: string) => efektInstrukcji([g, ...xi.filter((z) => z.poz !== "BR")], xr, { [g.id]: [k] }, {}, 1, false).przeciek;
+  ok(prz(dobry, "brWysoko") < prz(dobry, "brNaLinii") && prz(slaby, "brNaLinii") < prz(slaby, "brWysoko"), `dobry w wyjściach (${rel(dobry, WYJSCIA_BR).toFixed(2)}) → wysoko lepiej; słaby (${rel(slaby, WYJSCIA_BR).toFixed(2)}) → na linii lepiej`);
+  // AI (trener klubu) i AUTO dobierają je wg cech — liczba klubów z każdą instrukcją
+  const uzycie: Record<string, number> = Object.fromEntries(NOWE.map((k) => [k, 0])); let kluby = 0, sens = 0, nBR = 0;
+  for (const l of s.ligi) for (const [x, y] of pary(s, l.poziom)) {
+    const X = druzyna(s, x, y), Y = druzyna(s, y, x); const xX = X.sklad.map((id) => s.zawodnicy[id]), xY = Y.sklad.map((id) => s.zawodnicy[id]);
+    const p = planZespolu(s, x, xX, xY); kluby++;
+    for (const k of NOWE) if (Object.values(p.instr).some((l2) => l2.includes(k))) uzycie[k]++;
+    const g = xX.find((z) => z.poz === "BR"); if (g && p.instr[g.id]?.some((k) => k.startsWith("br"))) { nBR++; if ((p.instr[g.id].includes("brWysoko") ? 1 : -1) * wyjsciaWzgledemTypowego(g) > 0.18) sens++; }
+    for (const [id, l2] of Object.entries(p.instr)) if (l2.includes("bezPojedynkow") && rel(s.zawodnicy[id], ["dryb", "odb", "sila"]) >= -0.25) sens = -999;
+    if (narzedziaKlubu(s, x) < 2 && Object.keys(p.instr).length) sens = -999;
+  }
+  ok(NOWE.every((k) => uzycie[k] > 0), `trener AI używa nowych instrukcji (${NOWE.map((k) => `${k} ${uzycie[k]}`).join(", ")} / ${kluby} klubów)`);
+  ok(nBR > 0 && sens === nBR, `dobór wg cech: wyjście bramkarza zgodne z jego wyjściami (${sens}/${nBR}), pojedynki tylko u słabych w pojedynkach`);
+  // AUTO klubu gracza: te same reguły
+  const sA = klon(); sA.trenerLicencja = "A"; const mk = sA.mojKlub; const ryw = sA.ligi.find((l) => l.kluby.includes(mk))!.kluby.find((k) => k !== mk)!;
+  let autoN = 0, autoZgodne = 0;
+  for (const k of sA.ligi.flatMap((l) => l.kluby).slice(0, 60)) {
+    sA.mojKlub = k; const f = formacjaAI(k, sA, ryw); const xiIds = autoSklad(sA, k, f); sA.taktyka.instrukcjeZaw = { [xiIds[3]]: ["drybluj"] };
+    zastosujAutoZespolu(sA, xiIds, { klubId: ryw === k ? mk : ryw, formacja: "4-4-2" });
+    const oczek = dobierzInstrukcje(xiIds.map((id) => sA.zawodnicy[id]), autoSklad(sA, ryw === k ? mk : ryw, "4-4-2").map((id) => sA.zawodnicy[id]), 3).instr;
+    const ma = (src: Record<string, string[]>) => NOWE.flatMap((kk) => Object.entries(src).filter(([, l2]) => l2.includes(kk)).map(([id]) => `${kk}:${id}`)).sort().join();
+    if (ma(sA.taktyka.instrukcjeZaw ?? {})) autoN++;
+    if (ma(sA.taktyka.instrukcjeZaw ?? {}) === ma(oczek)) autoZgodne++;
+    const l3 = sA.taktyka.instrukcjeZaw?.[xiIds[3]] ?? []; if (l3.includes("drybluj") && l3.includes("bezPojedynkow")) autoZgodne = -999;
+  }
+  sA.mojKlub = mk;
+  ok(autoN > 0 && autoZgodne === 60, `asystent AUTO ustawia nowe instrukcje tymi samymi regułami (${autoN} klubów z nimi, zgodnych ${autoZgodne}/60, bez „drybluj” + „pojedynki”)`);
+  // ten sam efekt w symulacji i na żywo (klub z nowymi instrukcjami)
+  let para: [string, string] | undefined;
+  for (const l of s.ligi) for (const [x, y] of pary(s, l.poziom)) if (!para) { const X = druzyna(s, x, y), Y = druzyna(s, y, x); const p = planZespolu(s, x, X.sklad.map((id) => s.zawodnicy[id]), Y.sklad.map((id) => s.zawodnicy[id])); if (Object.values(p.instr).some((l2) => l2.some((k) => NOWE.includes(k)))) para = [x, y]; }
+  if (para) {
+    const [x, y] = para, X = druzyna(s, x, y), Y = druzyna(s, y, x);
+    const tS = taktykaMeczu(s, x, y, X.sklad, Y.sklad);
+    const m = rozpocznijMeczNaZywo(s, x, y, { tlo: true, dom: { sklad: X.sklad, formacja: X.formacja, nastawienie: X.nastawienie }, gosc: { sklad: Y.sklad, formacja: Y.formacja, nastawienie: Y.nastawienie } });
+    const tL = taktykaMeczu(s, x, y, m.dom.naBoisku, m.gosc.naBoisku);
+    const bez = JSON.parse(JSON.stringify(tS.pD)); for (const id of Object.keys(bez.instr)) bez.instr[id] = bez.instr[id].filter((k: string) => !NOWE.includes(k));
+    ok(JSON.stringify(tS) === JSON.stringify(tL) && Object.values(tS.pD.instr).some((l2) => l2.some((k) => NOWE.includes(k))), `${x}: nowe instrukcje w planie — ten sam plan i efekt w symulacji i na żywo (atak ${tS.eD.atak.toFixed(4)}, przeciek ${tS.eD.przeciek.toFixed(4)}, kartki ${tS.eD.kartki.toFixed(4)})`);
+    // 3D: pozycja wyjścia bramkarza z planu (ten sam plan zespołu)
+    const g = X.sklad.map((id) => s.zawodnicy[id]).find((z) => z.poz === "BR")!;
+    const celBR = (ins: string[]) => { const s3 = klon(); const k3 = s3.mojKlub; s3.mojKlub = "__brak"; const p = planZespolu(s3, x, X.sklad.map((id) => s3.zawodnicy[id]), Y.sklad.map((id) => s3.zawodnicy[id])); p.instr[g.id] = ins; s3.mojKlub = k3;
+      const it = intencjaTaktyczna3D(s3, { klubId: x, rywalId: y, naBoisku: X.sklad, naBoiskuRywala: Y.sklad, formacja: X.formacja, nastawienie: "zrownowazone", pilka: { x: 50, y: 34 }, faza: "obrona" }, p);
+      return it.zawodnicy.find((z: { id: string }) => z.id === g.id)!.cel.x; };
+    let c3: number[] = []; try { c3 = [celBR(["brWysoko"]), celBR([]), celBR(["brNaLinii"])]; } catch (e) { console.log(`   3D: ${(e as Error).message}`); }
+    ok(c3.length === 3 && c3[0] > c3[1] && c3[1] > c3[2], `3D: bramkarz wysoko / normalnie / na linii — x celu ${c3.map((v) => v.toFixed(1)).join(" / ")}`);
+  } else ok(false, "brak klubu AI z nowymi instrukcjami");
+  // determinizm i zapis/odczyt instrukcji w stanie (gra ciągła = po wczytaniu)
+  const d1 = JSON.stringify(dobierzInstrukcje(xi, xr, 3)), d2 = JSON.stringify(dobierzInstrukcje(xi, xr, 3));
+  ok(d1 === d2, "determinizm doboru instrukcji (te same cechy → te same instrukcje)");
+  const sZ = klon(); sZ.trenerLicencja = "A"; const xiZ = autoSklad(sZ, sZ.mojKlub, sZ.taktyka.formacja);
+  const gZ = xiZ.map((id) => sZ.zawodnicy[id]).find((z) => z.poz === "BR"), pZ = xiZ.map((id) => sZ.zawodnicy[id]).find((z) => z.poz === "POM");
+  sZ.taktyka.instrukcjeZaw = { ...(gZ ? { [gZ.id]: ["brNaLinii"] } : {}), ...(pZ ? { [pZ.id]: ["bezPojedynkow"] } : {}) };
+  const sW = Z.zapisZTekstu(JSON.stringify(Z.doZapisu(JSON.parse(JSON.stringify(sZ)))));
+  const ryZ = sZ.ligi.find((l) => l.kluby.includes(sZ.mojKlub))!.kluby.find((k) => k !== sZ.mojKlub)!; const xrZ = autoSklad(sZ, ryZ, "4-4-2");
+  const t1 = taktykaMeczu(sZ, sZ.mojKlub, ryZ, xiZ, xrZ), t2 = taktykaMeczu(sW, sW.mojKlub, ryZ, xiZ, xrZ);
+  ok(JSON.stringify(sW.taktyka.instrukcjeZaw) === JSON.stringify(sZ.taktyka.instrukcjeZaw) && JSON.stringify(t1) === JSON.stringify(t2) && Object.values(t1.pD.instr).flat().includes("bezPojedynkow"), "zapis → odczyt: instrukcje gracza zachowane, ten sam plan i efekt");
+  const wy = (): string => { const s5 = klon(); const out: string[] = []; for (const [x, y] of pary(s5, 2).slice(0, 3)) { ustawZiarno(55); const w = zagrajMecz(s5, druzyna(s5, x, y), druzyna(s5, y, x), true); out.push(`${w.gd}:${w.gg}`); } return out.join(","); };
+  ok(wy() === wy(), "determinizm meczów z nowymi instrukcjami (to samo ziarno → te same wyniki)");
 }
 
 console.log(bledy ? `\n✗ błędów: ${bledy}` : "\nOK — P33: plan trenera AI na wynik jednym mechanizmem w symulacji i na żywo");
