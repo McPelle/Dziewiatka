@@ -64,6 +64,7 @@ Mecz pucharowy, który wypada jeszcze w okresie przygotowawczym, nie rozgrywa si
 Protokół meczu (rozwiń w relacji): przy każdej kartce powód i kategoria z Przepisów Gry (np. niesportowe zachowanie, drugie napomnienie), osoby funkcyjne na ławce obu drużyn, delegat meczowy, obserwator sędziów i uwagi — tak samo w karierze menedżera i zawodnika.
 Tabela: drugi zespół bez prawa awansu nie jest już kolorowany na miejscu awansu ani baraży — pełna tabela pokazuje strefy tak samo jak kafel „Tabela wokół Ciebie”.
 Herby ciemne na ciemnym tle (np. czarne, granatowe, ciemnozielone) mają wyraźną jasną obwódkę — nie zlewają się z tłem list, tabel i kart meczu.
+Ta sama osoba ma tę samą twarz wszędzie: specjalista zatrudniony z rynku wygląda jak na liście kandydatów, a w karierze zawodnika trener klubu ma własną twarz (także po zmianie trenera) i nie jest podpisany jako „Ty”.
 Na wąskim telefonie (320 px) przyciski, liczby w nagłówkach i podpisy kafli mieszczą się bez ucinania, a długie nazwy klubów (np. Bruk-Bet Termalica Nieciecza) widać w całości w terminarzu i tabeli.
 Listy piłkarzy w Transferach przewijają się płynniej na słabszym telefonie: portrety dorysowują się, gdy przestajesz przewijać.
 Zapis gry rośnie wolniej z sezonu na sezon (po 5 sezonach menedżera ok. 460 KB mniej): gra nie trzyma już dzienników osób, które zniknęły ze świata, a tabele eliminacji reprezentacji zakończonych ponad sezon temu zostają w skrócie (faza pucharowa, awans i mecze Polski) — Twoja historia bez zmian.

@@ -25,8 +25,9 @@ import { PrzyciskZamknij } from "./ds/zamknij";
  *  i prezes w odzieży klubu (TwarzSztabu — ta sama co w gabinecie i na ławce), skaut, dziennikarz, kibic, sędzia — w stroju swojej roli. */
 function PortretRozmowcy({ s, r, rozmiar, nastroj }: { s: StanGry; r: Rozmowca; rozmiar: number; nastroj?: number }) {
   const p = PORTRET_ROZMOWCY[r.rola] ?? PORTRET_ROZMOWCY.asystent;
-  if (p.ubior === "sztabKlubu" || p.ubior === "prezesKlubu") return <TwarzSztabu s={s} klubId={s.mojKlub} osobaId={r.klucz} seed={r.klucz} rozmiar={rozmiar} dna={r.dna} rola={p.ubior === "prezesKlubu" ? "prezes" : "sztab"} nastroj={nastroj} />;
-  return <Twarz seed={r.klucz} rozmiar={rozmiar} dna={r.dna} rola={p.twarz} ubior={p.ubior === "druzyna" ? undefined : p.ubior} nastroj={nastroj} />;
+  // Z7 (2.1.26): wiek, kraj i płeć rozmówcy jak na kartach sztabu (dotąd brak: płeć z technicznego klucza „p:…”, wiek domyślny z DNA)
+  if (p.ubior === "sztabKlubu" || p.ubior === "prezesKlubu") return <TwarzSztabu s={s} klubId={s.mojKlub} osobaId={r.klucz} seed={r.klucz} rozmiar={rozmiar} dna={r.dna} rola={p.ubior === "prezesKlubu" ? "prezes" : "sztab"} nastroj={nastroj} wiek={r.wiek} kraj={r.kraj} plec={r.plec} />;
+  return <Twarz seed={r.klucz} rozmiar={rozmiar} dna={r.dna} rola={p.twarz} ubior={p.ubior === "druzyna" ? undefined : p.ubior} nastroj={nastroj} wiek={r.wiek} kraj={r.kraj} plec={r.plec} />;
 }
 const NAZWA_ROLI: Record<string, string> = { zawodnik: "zawodnik", asystent: "asystent trenera", bramkarzy: "trener bramkarzy", fizjo: "fizjoterapeuta", kondycja: "trener przygotowania", skaut: "skaut", analityk: "analityk", lekarz: "lekarz klubowy", kierownik: "kierownik drużyny", prezes: "prezes", agent: "agent", dziennikarz: "dziennikarz" };
 
@@ -95,7 +96,7 @@ export function Rozmowa({ s, z, rozmowca, cel, widoczny, onClose, odswiez }: { s
     const e = infoEmocji(k.emocja);
     return (
       <View style={[st.wiersz, { gap: 8, marginTop: 8, flexDirection: trenera ? "row-reverse" : "row" }]}>
-        {trenera ? <TwarzSztabu s={s} klubId={s.mojKlub} osobaId="trener-moj" seed={s.trenerSeed ?? s.trener} wiek={wiekTreneraGracza(s)} rozmiar={32} zdjecie={s.trenerZdjecie} rola="trener" dna={dnaTreneraGracza(s)} />
+        {trenera ? <TwarzSztabu s={s} klubId={s.mojKlub} osobaId="trener-moj" seed={s.trenerSeed ?? s.trener} wiek={wiekTreneraGracza(s)} rozmiar={32} zdjecie={s.karieraZawodnika ? undefined : s.trenerZdjecie} realna={!!s.karieraZawodnika && !!s.kluby[s.mojKlub]?.trenerReal} rola="trener" dna={dnaTreneraGracza(s)} /* Z7: kariera zawodnika — trener AI klubu */ />
           : zz ? <TwarzZawodnika s={s} z={zz} rozmiar={32} /> : <PortretRozmowcy s={s} r={r} rozmiar={32} nastroj={e.walencja} />}
         <View style={{ flex: 1, backgroundColor: trenera ? K.karta2 : "rgba(90,169,255,0.14)", borderRadius: 14, padding: 10, maxWidth: "85%", borderWidth: 1, borderColor: trenera ? akcentA(0.25) : "rgba(90,169,255,0.35)", ...(trenera ? { borderTopRightRadius: 4 } : { borderTopLeftRadius: 4 }), ...web({ backgroundImage: trenera ? "linear-gradient(180deg, #23344c 0%, #17263a 100%)" : "linear-gradient(180deg, rgba(90,169,255,0.28) 0%, rgba(40,80,140,0.22) 100%)", boxShadow: "0 3px 0 rgba(0,0,0,0.4), 0 8px 16px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.12)" }) }}>
           {k.gest ? <Text style={[st.maly, { fontStyle: "italic", marginBottom: 3 }]}>({k.gest})</Text> : null}
