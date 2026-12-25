@@ -12,6 +12,9 @@ import { DolnaBelkaTV, PlanszaSedziowTVKarta, StatystykiTVKarta, StingerTV, type
 import { PrzerywnikPowtorki } from "../realizm/OprawaTV";
 import { PlanszaListySkladowTV } from "../realizm/oprawaTV/PlanszaSkladuTV";
 import { NapisSytuacjiTV, type StylPlansz } from "../transmisja/plansze/WarstwaPlanszTV";
+import { Twarz, TwarzZawodnika } from "../Twarz";
+import { dnaOsoby } from "../../engine/dna";
+import type { ZawodnikPlanszy } from "../../engine/realizmMeczu/oprawaTV";
 import { sluchajZdarzen3D } from "../three/zdarzenia3d";
 import { barwyKlubu } from "../../data/barwy";
 import { skrotTV } from "../../engine/futsalPlaza/grafikaTV";
@@ -19,6 +22,16 @@ import { planszaSedziowFP, planszaSkladuFP, type TransmisjaFP, type WpisOprawyFP
 
 type Belka = Extract<WpisOprawyFP, { g: unknown }>;
 type Srodek = { id: number; typ: "sklady" } | { id: number; typ: "sedziowie" } | { id: number; typ: "statystyki"; st: StatystykiTV; zostaje: boolean };
+
+/** 2.1.27 (nagrania transmisji FE od gracza: plansza składów z twarzami): portret zawodnika piątki. Osoba świata gry (≥ 18 lat) — jej
+ *  portret w stroju (TwarzZawodnika, jak belka strzelca); junior < 18 i zawodnik tła drużyny — twarz generowana z ziarna (bez zdjęcia,
+ *  bez cech prawdziwej osoby), w barwach drużyny. */
+function portretFP(s: StanGry, nazwa: string, z: ZawodnikPlanszy, r: number): ReactNode {
+  const zw = s.zawodnicy[z.id];
+  if (zw && (zw.wiek ?? 0) >= 18) return <TwarzZawodnika s={s} z={zw} rozmiar={r} />;
+  const b = barwyKlubu(nazwa);
+  return <Twarz seed={`${nazwa}|${z.id}|${z.nazwisko}`} rozmiar={r} jersey={b[0]} dodatek={b[1]} dna={dnaOsoby("zawodnik", z.id)} rola={zw ? "junior" : z.br ? "bramkarz" : "zawodnik"} wiek={zw?.wiek} bezRamki />;
+}
 
 export function OprawaZdarzenFP({ s, o, prof, tr, powt, gotowa, herb }: { s: StanGry; o: OprawaRozgrywek; prof: ProfilOprawyTV; tr: TransmisjaFP; powt: boolean; /** scena gotowa (pierwsza klatka) — plansze przedmeczowe */ gotowa: boolean; herb: (nazwa: string, rozmiar: number) => ReactNode }) {
   const P = o.paleta, st: StylPlansz = { p: prof, tlo: P.tlo, tlo2: P.tlo2, akcent: P.akcent, tekst: P.tekst, wynikTlo: P.wynikTlo, wynikTekst: P.wynikTekst };
@@ -62,7 +75,7 @@ export function OprawaZdarzenFP({ s, o, prof, tr, powt, gotowa, herb }: { s: Sta
   }, [srodek?.id]);
   let tresc: ReactNode = null;
   if (srodek && !powt) {
-    tresc = srodek.typ === "sklady" ? (sklady && <PlanszaListySkladowTV s={s} o={o} p={prof} pl={[sklady[0], sklady[1]]} szer={szer - 24} herb={(sd, r) => herb(tr.t.nazwy[sd === "dom" ? 0 : 1], r)} />)
+    tresc = srodek.typ === "sklady" ? (sklady && <PlanszaListySkladowTV s={s} o={o} p={prof} pl={[sklady[0], sklady[1]]} szer={szer - 24} herb={(sd, r) => herb(tr.t.nazwy[sd === "dom" ? 0 : 1], r)} portret={(sd, z, r) => portretFP(s, tr.t.nazwy[sd === "dom" ? 0 : 1], z, r)} />)
       : srodek.typ === "sedziowie" ? (sedziowie && <PlanszaSedziowTVKarta o={o} p={prof} sd={sedziowie} szer={szer - 24} />)
       : <StatystykiTVKarta s={s} m={{ dom: { klubId: "" }, gosc: { klubId: "" }, gd: tr.wynik[0], gg: tr.wynik[1] } as never} o={o} p={prof} st={srodek.st} szer={szer - 24} druzyny={druzyny} />;
   }
