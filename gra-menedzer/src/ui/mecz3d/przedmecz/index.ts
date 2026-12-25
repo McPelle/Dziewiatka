@@ -39,6 +39,9 @@ export interface KontekstPrzedmeczu {
   /** start sekwencji (czas trwania [s]) — np. plansza rozgrywek na bandach LED */ start?: (T: number) => void;
   /** co klatkę: oprawa obiektu (łuk wejściowy, baner koła — `wyjscie` w skali 10 → 0 jak w starej scenie), LED, cień słońca za kadrem */
   klatkaSceny?: (czas: number, wyjscie: number, dt: number, cel: [number, number, number]) => void;
+  /** 2.1.26 (usterki 26.12, pkt 5): ekspozycja i blask kadru jak w meczu — funkcja sceny S4 `ekspozycjaKadru(poz, cel, blisko, ms)`
+   *  (MeczGrany3D, 8d8b147f5: zbliżenia ciemniej, wyższy próg bloomu); jedno miejsce stałych, przedmecz tylko woła co klatkę */
+  ekspozycja?: (poz: [number, number, number], cel: [number, number, number], blisko: boolean, ms: number) => void;
   /** HUD meczu (tabelka, joystick, przyciski) — schowany na czas przedmeczu */ hud?: (widoczny: boolean) => void;
   /** pierwsza narysowana klatka (zdjęcie kurtyny) */ gotowa?: () => void;
   /** stały czas na klatkę (narzędzia) */ czasNaKlatke?: () => number | undefined;
@@ -147,6 +150,8 @@ export function odegrajPrzedmecz(k: KontekstPrzedmeczu): Promise<void> {
         kam.uj === "sklad", tL >= 0 ? pominLos : undefined);
       const c = k.kamera; c.position.set(...kam.poz); c.lookAt(...kam.cel);
       const asp = k.W() / k.H(); if (Math.abs(c.fov - kam.fov) > 0.01 || Math.abs(c.aspect - asp) > 0.001) { c.fov = kam.fov; c.aspect = asp; c.updateProjectionMatrix(); }
+      // ekspozycja kadru (S4): plany bliskie (tunel, wyjście, szpaler, losowanie) — twarze; inne — decyduje odległość kamery
+      try { k.ekspozycja?.(kam.poz, kam.cel, UJECIA_BLISKIE.includes(kam.uj) || tL >= 0, ms); } catch { /* bez ekspozycji kadru */ }
       try { k.klatkaSceny?.(teraz / 1000, Math.max(0.01, 10 * (1 - t / p.T)), dt, kam.cel); } catch { /* */ }
       warstwa.belka(t >= p.belka[0] && t < p.belka[1]);
       warstwa.zaciemnij(narz.stop === undefined ? Math.max(0, (t - (p.T - 0.5)) / 0.5) : 0);
