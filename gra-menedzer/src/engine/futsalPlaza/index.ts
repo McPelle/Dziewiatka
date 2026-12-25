@@ -56,3 +56,4 @@ export { raportTygodniaFP, raportTygodniaDnia } from "./raportTygodnia";
 export { wplywNaWycene, PREMIA_WYCENY } from "./wycena";
 export { dlaczegoNieGra, type PowodFP } from "./dlaczego";
 export { kronikaFPDnia, kronikaFPDoUI, wpisLigiFP, LIMIT_KRONIKI, type WpisKronikiFP } from "./statystykiFP"; // 2.1.23 (c): historia mistrzów i strzelców
+export { protokolZawodowFP, fairPlayLigiFP, type ProtokolZawodowFP, type DruzynaZawodowFP, type WierszFairPlayFP } from "./protokolZawodow"; // P122 / P140 protokół zawodów, P128 Fair Play drużyn

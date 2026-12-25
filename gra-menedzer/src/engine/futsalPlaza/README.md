@@ -475,6 +475,22 @@ Czyste funkcje i teksty zakładki Zasady → „Przepisy meczu” (w UI bez źr�
 
 - **P143 — walkower na plaży**: Regulamin Rozgrywek Piłki Plażowej 2026 (PZPN II/29) art. 7 (walkower 0:5 wg IX/140), art. 12 ust. 1 (nieusprawiedliwione niestawienie — 0:5 i 1000 zł), ust. 1a–1b (wycofanie — wykluczenie, 2000 / 5000 zł), jedna drużyna w sezonie (gra w drugiej — 0:5), art. 10 ust. 6 (trzecia jednoczesna czerwona — 0:5), art. 6 ust. 7 (mniej niż 3 Polaków — jak nieuprawniony), art. 8 ust. 1 (3 pkt za zwycięstwo w czasie regulaminowym). Gra: `walkowerPlaza`. MODEL zapisu: walkower jako 5:0 bez dogrywki (3 pkt).
 
+### Protokół zawodów i Fair Play drużyn (P122, P140, P128 — `protokolZawodow.ts`)
+Czyste funkcje liczone przy odczycie z danych, które gra już zapisuje — bez losowania, bez nowych pól w zapisie (widok `widokFP` → sekcje
+„Protokół zawodów” i „Klasyfikacja Fair Play” w `ui/futsalPlaza/PanelHaliPlazy.tsx`).
+- **`protokolZawodowFP(s, L, kol, m)`** — protokół meczu: składy obu drużyn z `skladyFP.protokolMeczuFP` (pierwsza piątka i rezerwowi; limit
+  `PROTOKOL` — futsal do 14: Przepisy Gry w Futsal FIFA 2025/26, Przepis 3.1–3.2, Regulamin FE art. 32.4 i 26.5; plaża 3–12: Przepisy Gry w Piłkę
+  Nożną Plażową FIFA 2024/25, Przepis 3.1–3.2, PZPN II/29 art. 6 ust. 8), numery koszulek tylko z `Zawodnik.numer` (brak numeru — bez numeru),
+  sędziowie z `sedziowie.obsadaFP` (futsal Przepisy 5–6: sędzia, drugi, trzeci sędzia, mierzący czas), wynik (walkower — `MeczFP.wo`, wynik
+  z boiska po proteście), strzelcy tylko z `MeczFP.strzelcy`, kartki drużyn (`zolte` / `czerw`), faule akumulowane w połowach (`fa`; Przepis
+  13.4–13.5), rzuty i gole z 10 m (`z10m` / `z10mG`); plaża — rozstrzygnięcie remisu `MeczFP.roz` (dogrywka / rzuty karne, `karne`) i kolejność
+  wykonawców serii z `skladyFP.karneMeczuFP`. Tercji w zapisie meczu nie ma — protokół podaje tylko wynik końcowy i rozstrzygnięcie.
+  MODEL: gra nie zapisuje składów rozegranych meczów, więc protokół liczy je z obecnej kadry drużyny (ten sam `protokolMeczuFP` co w symulacji).
+- **`fairPlayLigiFP(L)`** — klasyfikacja Fair Play drużyn ligi: suma kartek z `L.wyniki` (walkower po proteście — kartki z boiska, walkower bez gry
+  — bez kartek) przez `punktyFairPlay` (MODEL: żółta 1, czerwona 3). Regulamin FE art. 18 nakazuje przestrzegać zasad Fair Play, kryteria tabeli
+  (art. 5.2) Fair Play nie zawierają, a kolejności takiej klasyfikacji regulaminy nie podają — MODEL: mniej punktów wyżej, potem mniej czerwonych,
+  więcej meczów, nazwa. Bez wpływu na tabelę ligi (`liga.ts` nie korzysta z Fair Play — test parytetu).
+
 ### Przepisy meczowe w silniku ligi (2.1.25 — P123, P124, P127, P135, P143 podłączone)
 Funkcje z `przepisyMeczu.ts` (bez zmian) wołane z silnika ligi hali i plaży — jeden kod w symulacji, relacji i scenie 3D (sim = live = 3D):
 - **Protokół meczu (P124, P122, P140)** — `skladyFP.protokolMeczuFP` (i `skladMeczowyFP` na nim): kadra ligi w kolejności asystenta AUTO, potem

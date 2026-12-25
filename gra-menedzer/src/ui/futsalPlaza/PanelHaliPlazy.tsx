@@ -114,6 +114,8 @@ function Dysc({ s, zid, d, w, gracz, akcja, odsw, styl }: { s: StanGry; zid: str
       {x.relacja ? <Mecz3DFP s={s} mecz={ostatniMeczFP(s, zid, d)} /> : null /* 2.1.20: mecz w nowej scenie 3D w prawdziwej hali / na arenie */}
       {x.relacja ? <Relacja wpisy={x.relacja} styl={styl} tablica={x.tv?.tablica} prof={x.liga ? profilOprawyFP({ dysc: d, poziom: x.liga.poziom ?? 1, nazwa: x.liga.nazwa, faza: "liga" }) : undefined} /> : null}
       {x.tv ? <PlanszaTabeli wiersze={x.tv.tabela} nazwa={x.liga?.nazwa ?? ""} styl={styl} /> : null}
+      {x.protokolZawodow && x.meczeProtokolu.length ? <ProtokolZawodow mecze={x.meczeProtokolu} protokol={x.protokolZawodow} styl={styl} /> : null}
+      {x.fairPlay?.length ? <KlasyfikacjaFairPlay wiersze={x.fairPlay} moja={u?.druzyna} styl={styl} /> : null}
       <Sekcja tytul={x.dlaczego.gra ? "Asystent przepisów: może grać" : "Asystent przepisów: dlaczego nie gra?"} ikona="❓" styl={styl}>
         {x.dlaczego.powody.map((p) => <Text key={p.kod} style={[st.maly, { marginTop: 2, color: p.ok ? undefined : "#ff9f43" }]}>{p.ok ? "✓" : "✗"} {p.tekst}</Text>)}
       </Sekcja>
@@ -225,6 +227,47 @@ function Obiekt3D({ obiekt, styl }: { obiekt: { nazwa: string; dysc: "futsal" | 
   );
 }
 type TablicaUI = { dysc: string; a: string; b: string; nazwaA?: string; nazwaB?: string; ga: number; gb: number; okres: string; czas: string; faule?: [number, number]; timeout?: [boolean, boolean] };
+/** P122 / P140: protokół zawodów meczu drużyny (ostatni albo wybrany) — dane z silnika (protokolZawodowFP), bez źródeł w UI. */
+function ProtokolZawodow({ mecze, protokol, styl }: { mecze: WidokFP["futsal"]["meczeProtokolu"]; protokol: NonNullable<WidokFP["futsal"]["protokolZawodow"]>; styl?: object }) {
+  const [n, ustawN] = useState(0); const wyb = mecze[Math.min(n, mecze.length - 1)]; const p = wyb ? protokol(wyb.kol, wyb.a, wyb.b) : undefined;
+  if (!p) return null; const fut = p.dysc === "futsal";
+  const osoba = (z: { nazwisko: string; numer?: number; bramkarz?: boolean }) => `${z.numer ? `${z.numer}. ` : ""}${z.nazwisko}${z.bramkarz ? " (bramkarz)" : ""}`;
+  return (
+    <Sekcja tytul="Protokół zawodów" ikona="📋" styl={styl}>
+      <View style={{ flexDirection: "row", gap: 6, alignItems: "center" }}>
+        <Przycisk t="◀ wcześniejszy" na={() => ustawN(Math.min(mecze.length - 1, n + 1))} />
+        <Text style={[st.maly, { flex: 1, textAlign: "center" }]}>{wyb.opis}</Text>
+        <Przycisk t="późniejszy ▶" na={() => ustawN(Math.max(0, n - 1))} />
+      </View>
+      <WierszDanych pierwszy etyk="Rozgrywki" wart={`${p.liga} · ${p.kolejka}. kolejka · ${p.data}`} />
+      <WierszDanych etyk="Wynik" wart={`${p.druzyny[0].nazwa} — ${p.druzyny[1].nazwa} ${p.wynik}${p.rozstrzygniecie ? ` (${p.rozstrzygniecie}${p.karne ? `, karne ${p.karne}` : ""})` : ""}`} />
+      {p.walkower ? <WierszDanych etyk="Walkower" wart={`${p.walkower}${p.boisko ? ` · na boisku ${p.boisko}` : ""}`} kolor="#ffd166" /> : null}
+      {p.sedziowie ? <WierszDanych etyk="Sędziowie" wart={`${p.sedziowie.sedzia}, ${p.sedziowie.drugi}${p.sedziowie.trzeci ? ` · trzeci sędzia: ${p.sedziowie.trzeci}` : ""}${p.sedziowie.czas ? ` · mierzący czas: ${p.sedziowie.czas}` : ""} · ${p.sedziowie.organ}`} /> : null}
+      {p.strzelcy.length ? <WierszDanych etyk="Strzelcy" wart={p.strzelcy.join(", ")} /> : null}
+      {p.druzyny.map((dr) => (
+        <View key={dr.nazwa} style={{ marginTop: 8 }}>
+          <Text style={[st.maly, { fontWeight: "800", color: K.tekst }]}>{dr.nazwa} · bramki: {dr.gole} · {dr.piatka.length + dr.lawka.length} w protokole</Text>
+          <Text style={[st.maly, { marginTop: 2 }]}>Pierwsza piątka: {dr.piatka.map(osoba).join(", ") || "—"}</Text>
+          <Text style={[st.maly, { marginTop: 2 }]}>Rezerwowi: {dr.lawka.map(osoba).join(", ") || "—"}</Text>
+          <Text style={[st.maly, { marginTop: 2 }]}>Kartki: żółte {dr.zolte}, czerwone {dr.czerwone}{fut && dr.faule ? ` · faule akumulowane: I połowa ${dr.faule[0]}, II połowa ${dr.faule[1]}` : ""}{fut && dr.rzuty10m !== undefined ? ` · rzuty z 10 m: ${dr.rzuty10m}${dr.gole10m !== undefined ? `, gole ${dr.gole10m}` : ""}` : ""}</Text>
+          {dr.karne?.length ? <Text style={[st.maly, { marginTop: 2 }]}>Seria rzutów karnych (kolejność): {dr.karne.join(", ")}</Text> : null}
+        </View>
+      ))}
+      <Text style={[st.maly, { marginTop: 6, color: K.szary }]}>Protokół: {fut ? `do ${p.limit.max} zawodników` : `od ${p.limit.min} do ${p.limit.max} zawodników`}, {p.limit.naBoisku} rozpoczyna mecz. Składy według obecnej kadry drużyny.{fut ? "" : " Wynik końcowy bez podziału na tercje."}</Text>
+    </Sekcja>
+  );
+}
+
+/** P128: klasyfikacja Fair Play drużyn ligi (żółta 1 pkt, czerwona 3 pkt) — tylko informacja, tabela ligi bez zmian. */
+function KlasyfikacjaFairPlay({ wiersze, moja, styl }: { wiersze: NonNullable<WidokFP["futsal"]["fairPlay"]>; moja?: string; styl?: object }) {
+  return (
+    <Sekcja tytul="Klasyfikacja Fair Play" ikona="🤝" styl={styl}>
+      {wiersze.map((r) => <Text key={r.i} style={[st.maly, { marginTop: 2 }, r.nazwa === moja ? { color: K.akcent, fontWeight: "800" } : null]}>{r.poz}. {r.nazwa} — {r.pkt} pkt karnych (żółte {r.zolte}, czerwone {r.czerwone}, {r.mecze} meczów)</Text>)}
+      <Text style={[st.maly, { marginTop: 4, color: K.szary }]}>Mniej punktów — wyżej. Klasyfikacja nie wpływa na tabelę ligi.</Text>
+    </Sekcja>
+  );
+}
+
 function PlanszaTabeli({ wiersze, nazwa, styl }: { wiersze: { poz: number; skrot: string; nazwa: string; pkt: number; strefa?: string }[]; nazwa: string; styl?: object }) {
   return (
     <Sekcja tytul={`Plansza TV · ${nazwa}`} ikona="📺" styl={styl}>
