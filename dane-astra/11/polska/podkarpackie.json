@@ -32,20 +32,23 @@
       "wartosc": "herby/polska/podkarpackie/ap-wislok-strzyzow.png",
       "zrodla": [
         "https://apwislokstrzyzow.pl/kontakt/",
-        "https://apwislokstrzyzow.pl/wp-content/uploads/elementor/thumbs/cropped-AP-Wislok-Strzyzow-Logo_Akademia_256-q8ywf4ljpjn6h53sxbxcloakdslrmydh2ughfap1hs.webp"
+        "https://apwislokstrzyzow.protrainup.com/pl",
+        "https://apwislokstrzyzow.protrainup.com/storage/system/assets/skins/apwislokstrzyzow/logo.png"
       ],
       "sprawdzono": "2026-12-25",
       "sezon": "2026/27",
-      "oficjalne": true
+      "oficjalne": false
     },
     "rozmiarHerbu": {
-      "wartosc": "200 × 200 px, mała rozdzielczość",
+      "wartosc": "500 × 500 px, mała rozdzielczość",
       "zrodla": [
-        "https://apwislokstrzyzow.pl/wp-content/uploads/elementor/thumbs/cropped-AP-Wislok-Strzyzow-Logo_Akademia_256-q8ywf4ljpjn6h53sxbxcloakdslrmydh2ughfap1hs.webp"
+        "https://apwislokstrzyzow.pl/kontakt/",
+        "https://apwislokstrzyzow.protrainup.com/pl",
+        "https://apwislokstrzyzow.protrainup.com/storage/system/assets/skins/apwislokstrzyzow/logo.png"
       ],
       "sprawdzono": "2026-12-25",
       "sezon": "2026/27",
-      "oficjalne": true
+      "oficjalne": false
     }
   },
   {

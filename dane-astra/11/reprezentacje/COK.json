@@ -17,5 +17,27 @@
     "sprawdzono": "2026-12-25",
     "sezon": "2026",
     "oficjalne": true
+  },
+  "herbWariantuStatutowego": {
+    "wartosc": "herby/federacje/warianty/COK-statut-2024.png",
+    "zrodla": [
+      "https://www.cookislandsfootball.com/cms/wp-content/uploads/2025/10/Cook-Islands-Football-Association-Statutes-18-April-2024.pdf#page=1",
+      "https://www.ranker.com/list/best-ofc-soccer-teams/patrick-alexander",
+      "https://imgix.ranker.com/user_node_img/39/772418/original/772418-photo-u-1199415050?auto=format&dpr=2&fit=crop&fm=pjpg&q=60&w=650"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2024",
+    "oficjalne": false
+  },
+  "rozmiarWariantuStatutowego": {
+    "wartosc": "1300 × 1300 px",
+    "zrodla": [
+      "https://www.cookislandsfootball.com/cms/wp-content/uploads/2025/10/Cook-Islands-Football-Association-Statutes-18-April-2024.pdf#page=1",
+      "https://www.ranker.com/list/best-ofc-soccer-teams/patrick-alexander",
+      "https://imgix.ranker.com/user_node_img/39/772418/original/772418-photo-u-1199415050?auto=format&dpr=2&fit=crop&fm=pjpg&q=60&w=650"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2024",
+    "oficjalne": false
   }
 }

@@ -3,20 +3,23 @@
     "wartosc": "herby/federacje/SAM.png",
     "zrodla": [
       "https://www.oceaniafootball.com/member-associations",
-      "https://i0.wp.com/www.oceaniafootball.com/cms/wp-content/uploads/2026/07/Samoa-FF.png?resize=150%2C150&ssl=1"
+      "https://www.thesportsdb.com/team/140255-samoa",
+      "https://r2.thesportsdb.com/images/media/team/badge/97ornl1744823672.png"
     ],
     "sprawdzono": "2026-12-25",
     "sezon": "2026",
-    "oficjalne": true
+    "oficjalne": false
   },
   "rozmiarHerbu": {
-    "wartosc": "150 × 150 px, mała rozdzielczość",
+    "wartosc": "512 × 512 px",
     "zrodla": [
-      "https://i0.wp.com/www.oceaniafootball.com/cms/wp-content/uploads/2026/07/Samoa-FF.png?resize=150%2C150&ssl=1"
+      "https://www.oceaniafootball.com/member-associations",
+      "https://www.thesportsdb.com/team/140255-samoa",
+      "https://r2.thesportsdb.com/images/media/team/badge/97ornl1744823672.png"
     ],
     "sprawdzono": "2026-12-25",
     "sezon": "2026",
-    "oficjalne": true
+    "oficjalne": false
   },
   "prezesFederacji": {
     "wartosc": "Sam Petaia",
