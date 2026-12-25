@@ -90,7 +90,7 @@ export function otoczenieNowejSceny(k: KontekstOtoczenia): OtoczenieSceny | null
       if (rezTryb && trybuny) { const r = rezTryb.krok(dt, mL, { gra: !powtorka && !mL.koniec && mL.min > 0 && !przerwaMeczu(mL), wieczor: k.noc });
         if (++nrKlatki % 10 === 0) { trybuny.fala?.(r.fala); trybuny.latarki?.(r.latarki); trybuny.kibiceWychodza?.(r.wychodza); } rezTryb.dzwieki(); }
       kamera.getWorldPosition(kam);
-      ludzie.klatka(dt, kam);
+      ludzie.klatka(dt, kam, kamera);
       // gol gospodarzy — race w młynie (jak Mecz3D); incydenty i zadyma — race, kordon policji / stewardów przy sektorze
       if (mL.gd > ostGd) raceT = Math.max(raceT, 7); ostGd = mL.gd;
       if (mL.zadyma && !mL.zadyma.koniec) { const z = mL.zadyma, zS = z.sektor === "gosci" ? -SZ / 2 - 8 : SZ / 2 + 8, xS = z.sektor === "gosci" ? DL / 2 - 10 : 0;
