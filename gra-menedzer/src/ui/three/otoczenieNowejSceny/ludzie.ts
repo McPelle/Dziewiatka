@@ -26,7 +26,8 @@ import { ubiorOsoby, type RolaOsobyTla, type WarunkiOsoby } from "../../ubiorOso
 import { nalozWierzch, strojUbioru, warunkiUbioru } from "../../ubior3d";
 import { dodajAkcesoriaSztabu, dodajCzapkeISzalik, opcjePostaciSztabu, ubiorSztabuKlubu } from "../../ubiorSztabu3d";
 import { animuj, stworzPostac, wDloni, wyglad3D, type Postac } from "../zawodnik3d";
-import { haszOsoby, ustawLod } from "../pilkarzModel";
+import { haszOsoby } from "../pilkarzModel";
+import { ustawLodSceny, wypalKsztaltLod } from "../lodKsztalt";
 import { postacOsoby, postacZUbioru } from "../osoby3d";
 import { uproscMaterialy } from "../stadion3d";
 import { pogodaUbioruMeczu } from "../pogodaSwiatlo/plan";
@@ -291,12 +292,12 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
     // wierzch rezerwowego (bluza, kurtka, znacznik) leży tylko na siatkach planu bliskiego — scalone plany 1/2 pokazałyby koszulkę
     // meczową; dlatego w wierzchu bez planu średniego (pełna postać aż do 55 px, dalej sylwetka planu dalekiego)
     const n: 0 | 1 | 2 = px >= PROG_LOD[0] * h(0) ? 0 : px >= PROG_LOD[1] * h(1) ? (wierzch ? 0 : 1) : 2;
-    if (n !== akt) ustawLod(p.g, n);
+    if (n !== akt) ustawLodSceny(p.g, n);
   };
   const czasyKrokow: number[] = []; // diagnostyka startu sceny (stan().kroki)
   const teraz = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
   let kolej = 0, klatkaNr = 0, tylkoSylwetki = lekki, progLod = LOD_SYLWETKI[Math.max(0, Math.min(3, k.jakosc))]; const ostKam = new THREE.Vector3(0, -999, 0);
-  const pokazOsobe = (o: Osoba) => { const rig = !!o.p && !tylkoSylwetki && !o.dal;
+  const pokazOsobe = (o: Osoba) => { const rig = !!o.p && !tylkoSylwetki && !o.dal; if (o.p) wypalKsztaltLod(o.p.g); // 2.1.26: bez tekstury morfów na osobę
     if (o.p) { const v = o.widoczna && rig; o.p.g.visible = v; if (v && !o.p.g.parent) rigi.add(o.p.g); else if (!v && o.p.g.parent) rigi.remove(o.p.g); }
     sylw.ustaw(o.i, { widoczna: o.widoczna && !rig }); };
   const sluzby = [...policja, ...stewardzi]; let rozproszeni = false; // po kordonie wracają na swoje miejsca

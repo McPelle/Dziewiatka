@@ -33,7 +33,7 @@ export function planPowtorki(k: { pierwszy: number; ostatni: number; strzal: num
   // 3. na wprost bramkarza, tłum za bramką w tle. Teleobiektyw, kamera idzie za piłką z opóźnieniem. Z góry / szeroko — w typie, poza planem.
   { const [a, b] = w(strzal - s(0.8), gol + s(0.2)); plan.push({ uj: "zaStrzelcem", od: a, do: b, tempo: 0.85, wolno: 0.25, klucz: strzal }); }
   { const [a, b] = w(strzal - s(0.4), gol + s(0.7)); plan.push({ uj: "zaBramka", od: a, do: b, tempo: 0.6, wolno: 0.3, klucz: gol }); }
-  { const [a, b] = w(strzal - s(0.3), gol + s(0.6)); plan.push({ uj: "pilkaWSiatce", od: a, do: b, tempo: 0.6, wolno: 0.35, klucz: Math.min(b, gol) }); }
+  { const [a, b] = w(gol - s(0.6), gol + s(0.8)); plan.push({ uj: "pilkaWSiatce", od: a, do: b, tempo: 0.6, wolno: 0.35, klucz: Math.min(b, gol) }); }
   return plan.filter((o) => o.do - o.od >= s(0.4));
 }
 
@@ -130,7 +130,7 @@ export function kameraUjecia(uj: UjecieGola, k: KontekstKamery, st: StanKamery, 
     default: { // „pilkaWSiatce” 2.1.26: na wprost bramkarza — kamera przed bramką (ok. 13 m, nisko), teleobiektyw na bramkarza i
       // bramkę, tłum za bramką w tle; kadr idzie za piłką z opóźnieniem, trzyma się bramki (nie ucieka za piłką w pole)
       const zc = ogr(k.zGolu, -k.bramka.szer / 2 + 0.5, k.bramka.szer / 2 - 0.5);
-      celD = [lerp(xB, p[0], 0.35), ogr(p[1], 0.9, k.bramka.wys - 0.3), lerp(zc * 0.6, p[2], 0.35)];
+      celD = [lerp(xB, p[0], 0.15), ogr(p[1], 1.0, k.bramka.wys - 0.6), lerp(zc * 0.5, p[2], 0.15)]; // bramka w kadrze, piłka wpada w jej światło
       pozD = [xB - sx * 13 * sk, 1.3, zc * 0.25]; fov = 20; szyb = 3; szybP = 0; break; }
   }
   if (ciecie || !st.ok) { st.cel = [...celD]; st.poz = [...pozD]; st.ok = true; }

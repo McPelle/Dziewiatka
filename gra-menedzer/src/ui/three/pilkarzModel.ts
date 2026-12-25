@@ -550,7 +550,7 @@ function lodPostaci(r: Rig, d2: number) {
 }
 
 const BAZA_SKORY = new THREE.Color("#e6c2a6");
-function odcienSkory(hex?: string) {
+export function odcienSkory(hex?: string) {
   const c = new THREE.Color(hex ?? "#e6c2a6");
   return new THREE.Color(Math.min(1.25, c.r / BAZA_SKORY.r), Math.min(1.25, c.g / BAZA_SKORY.g), Math.min(1.25, c.b / BAZA_SKORY.b));
 }
@@ -731,8 +731,19 @@ export interface OpcjeModelu { /** 2.1.20 (sesja 5): plaża — bose stopy (FIFA
  *  Widoczność części pełnej postaci (np. ukryte sznurówki) zapamiętywana i przywracana. Wołać po złożeniu postaci (stworzPostac). */
 export function ustawLod(g: THREE.Object3D, n: 0 | 1 | 2): void {
   g.userData.lodAkt = n;
+  if (n > 0) (g.userData.lodDziecka as (() => void) | undefined)?.(); // 2.1.26 [postac]: dziecko z eskorty (dzieckoLod) — siatki planów 1–2 przy pierwszym użyciu
   g.traverse((x) => {
     const m = x as THREE.Mesh; if (!m.isMesh) return;
+    const ly = m.userData.lodyDziecka as (boolean | "glowa" | "T" | "C")[] | undefined;
+    if (ly) { // dziecko: widoczność na poziomie (true — jak na planie bliskim), „glowa” — skóra planu bliskiego przycięta do głowy i szyi
+      const u = m.userData, w = ly[n], tw = !!g.userData.lodTwarz, jest = w === true || ((w === "glowa" || w === "T") && tw) || (w === "C" && !tw); // „T”/„C”: plan średni z twarzą / bez (dzieckoLod)
+      if (u.wlasnaLod) m.visible = jest;
+      else if (n === 0) { if (u.widocznyL0 !== undefined) { m.visible = u.widocznyL0 as boolean; delete u.widocznyL0; } }
+      else { if (u.widocznyL0 === undefined) u.widocznyL0 = m.visible; m.visible = jest && (u.widocznyL0 as boolean); }
+      if (ly[n] === "glowa" && tw && u.geoGlowy && m.geometry !== u.geoGlowy) { u.geoL0 ??= m.geometry; m.geometry = u.geoGlowy as THREE.BufferGeometry; }
+      else if (!(ly[n] === "glowa" && tw) && u.geoL0) { m.geometry = u.geoL0 as THREE.BufferGeometry; delete u.geoL0; }
+      return;
+    }
     const l = m.userData.lod as number | undefined;
     if (l === 1 || l === 2) { m.visible = l === n; return; }
     if (m.userData.wszystkieLod) return; // sesja 5 (25.12): czapka zimowa — ta sama bryła na każdym planie (kilka tys. trójkątów; w kadrze TV nie znika)
@@ -794,14 +805,14 @@ const CYWIL_4K = true;
 /** G5.19: indeks trójkątów scalonego LOD wg osoby — zawodnik bez spodni (11), osoba w ubraniu cywilnym bez spodenek (5), getrów (6),
  *  skarpet (7), lajkr (3) i skóry nóg pod spodniami. Pamięć podręczna na geometrię źródłową i wariant. */
 const LOD_IX = new WeakMap<THREE.BufferGeometry, Partial<Record<"z" | "c" | "zb" | "cb", THREE.BufferAttribute | null>>>();
-// 2.1.26 (sesja 5, plaża — zgłoszenie S3: szaro-białe łydki i stopy na LOD 1/2): `boso` — z grupy stroju znikają getry, skarpety
-// i buty (n 6, 7, 8), które przykrywały skórę nóg (SkoraLod, materiał skóry jak ręce) kolorem z palety portretu.
+// 2.1.26 (sesja 5, plaża — zgłoszenia S3: szaro-białe łydki i stopy, potem brak stóp na LOD 1/2): `boso` — z grupy stroju znika getr
+// (n 6), który przykrywał skórę łydki (SkoraLod, materiał skóry jak ręce); kostka i stopa (7, 8) zostają dla kształtu stopy, w kolorze skóry.
 function indeksLod(src: THREE.BufferGeometry, cywil: boolean, boso = false): THREE.BufferAttribute | null {
   const ix = src.getIndex(), nr = src.getAttribute("_czesc"), P = src.getAttribute("position"); if (!ix || !nr) return ix;
   const zap = LOD_IX.get(src) ?? {}; const kl = ((cywil ? "c" : "z") + (boso ? "b" : "")) as "z" | "c" | "zb" | "cb"; if (zap[kl] !== undefined) return zap[kl]!;
   const stroj = boso && src.userData.scalone !== "SkoraLod";
   const ukryj = (v: number) => { const n = Math.round(nr.getX(v));
-    if (stroj && (n === 6 || n === 7 || n === 8)) return true;
+    if (stroj && n === 6) return true; // getr; stopa i kostka (7–8) zostają w kolorze skóry (skoraJednolita.ujednolicSkore)
     return cywil ? n === 5 || n === 6 || n === 7 || n === 3 || (n === 0 && P.getY(v) < 0.98) : n === 11; };
   const wy: number[] = []; for (let t = 0; t < ix.count; t += 3) { const a = ix.getX(t), b = ix.getX(t + 1), c = ix.getX(t + 2); if (!(ukryj(a) && ukryj(b) && ukryj(c))) wy.push(a, b, c); }
   const at = wy.length === ix.count ? ix : new THREE.BufferAttribute(P.count > 65535 ? Uint32Array.from(wy) : Uint16Array.from(wy), 1);

@@ -393,6 +393,19 @@ export interface EfektTaktyki {
 }
 export const NEUTRALNY: EfektTaktyki = { atak: 1, przeciek: 1, tempo: 1, zmeczenie: 1, kartki: 1, posiadanie: 0, spaloneRywala: 0, glowki: 1, dystans: 1, kontra: 1, opis: [] };
 
+/** Efekt pressingu (jedna definicja): instrukcja zespołowa gracza (efektTaktyki) i plan trenera AI na wynik
+ *  (taktykaZespolu/planWynikuAI — P33). `J` — jakość wykonania 0,3–1. Pressing średni = efekt neutralny. */
+export function efektPressingu(xi: Zawodnik[], pr: string, J: number): { atak: number; przeciek: number; zmeczenie: number; kartki: number; posiadanie: number; opis?: string } {
+  if (pr === "wysoki") {
+    const ovr = sr(xi.map((z) => z.umiej));
+    const f = xi.length ? Math.max(-1, Math.min(1, (srA(xi, ["prac", "wytrz", "agr"]) - ovr) / 15)) : 0;
+    const wytrz = sr(xi.map((z) => atr(z, "wytrz")));
+    return { atak: 1 + 0.05 * (0.5 + 0.5 * f) * J, przeciek: 1.02 + 0.04 * (1 - J), zmeczenie: 1.18 * (1.1 - wytrz / 500), kartki: 1.12, posiadanie: 3,
+      opis: f > 0 ? "Intensywny pressing: pracowici zawodnicy odbierają wysoko." : "Intensywny pressing ponad siły tej drużyny — szybciej opadnie z sił." };
+  }
+  if (pr === "niski") return { atak: 0.96, przeciek: 0.95, zmeczenie: 0.92, kartki: 1, posiadanie: -3 };
+  return { atak: 1, przeciek: 1, zmeczenie: 1, kartki: 1, posiadanie: 0 };
+}
 /** Efekt instrukcji zespołowych drużyny gracza (AI gra na ustawieniach neutralnych — kalibracja ligi bez zmian).
  *  Każda instrukcja ma zysk i koszt; zysk rośnie z dopasowaniem zawodników (np. wysoka linia + szybcy stoperzy)
  *  i z jakością wykonania (licencja, sztab, inteligencja piłkarzy, zgranie). `t` — taktyka (domyślnie s.taktyka). */
@@ -422,13 +435,8 @@ export function efektTaktyki(s: StanGry, klubId: string, xi: Zawodnik[], opcje: 
     e.opis.push(J >= 0.7 && f > -0.2 ? "Pułapka ofsajdowa działa — zgrana linia wychodzi razem." : "Pułapka ofsajdowa ryzykowna: linia nie wychodzi równo (koncentracja / zgranie).");
   }
   // pressing — intensywność i linia
-  const pr = t.pressing ?? "sredni";
   const wytrz = sr(xi.map((z) => atr(z, "wytrz")));
-  if (pr === "wysoki") {
-    const f = rel(xi, ["prac", "wytrz", "agr"]);
-    e.atak *= 1 + 0.05 * (0.5 + 0.5 * f) * J; e.przeciek *= 1.02 + 0.04 * (1 - J); e.zmeczenie *= 1.18 * (1.1 - wytrz / 500); e.posiadanie += 3; e.kartki *= 1.12;
-    e.opis.push(f > 0 ? "Intensywny pressing: pracowici zawodnicy odbierają wysoko." : "Intensywny pressing ponad siły tej drużyny — szybciej opadnie z sił.");
-  } else if (pr === "niski") { e.atak *= 0.96; e.przeciek *= 0.95; e.zmeczenie *= 0.92; e.posiadanie -= 3; }
+  { const p = efektPressingu(xi, t.pressing ?? "sredni", J); e.atak *= p.atak; e.przeciek *= p.przeciek; e.zmeczenie *= p.zmeczenie; e.posiadanie += p.posiadanie; e.kartki *= p.kartki; if (p.opis) e.opis.push(p.opis); }
   if (P >= 2) {
     const lp = t.liniaPressingu ?? "srednia";
     if (lp === "wysoka") { e.atak *= 1 + 0.025 * J; e.przeciek *= 1.025; e.zmeczenie *= 1.05; }

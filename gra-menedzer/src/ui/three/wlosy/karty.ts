@@ -445,6 +445,14 @@ function rozmyjMape(R: Float32Array, n: number): void {
   for (let it = 0; it < n; it++) { const S = R.slice();
     for (let e = 0; e < NE; e++) for (let a = 0; a < NA; a++) { let s = 0, k = 0; for (let de = -1; de <= 1; de++) for (let da = -1; da <= 1; da++) { const ee = e + de; if (ee < 0 || ee >= NE) continue; s += S[ee * NA + (a + da + NA) % NA]; k++; } R[e * NA + a] = s / k; } }
 }
+/** Rozmycie mapy (NE × NA) po azymucie o stałej szerokości łuku (~2 kosze na równiku): okno ±2/cos(el) − 2 koszy, przy biegunie cały pierścień. */
+function rozmyjBiegun(R: Float32Array): void {
+  for (let e = 0; e < NE; e++) {
+    const el = ((e + 0.5) / NE) * Math.PI - Math.PI / 2, h = Math.min(NA >> 1, Math.round(2 / Math.max(0.02, Math.cos(el))) - 2); if (el <= 0 || h < 1) continue;
+    const S = R.slice(e * NA, e * NA + NA);
+    for (let a = 0; a < NA; a++) { let s = 0, k = 0; for (let d = -h; d <= h; d++) { if (h === NA >> 1 && d === h) continue; s += S[(a + d + NA) % NA]; k++; } R[e * NA + a] = s / k; }
+  }
+}
 /** Kopuła czapki zimowej na głowie `g` (współrzędne portretu). `wlosy` — pozycje wierzchołków kart włosów osoby (te same
  *  współrzędne) albo null (łysy, fryzura malowana): kopuła obejmuje część objętości fryzury. */
 export function czapkaZimowaGlowy(g: GlowaKart, wlosy: ArrayLike<number> | null, lod = 1): CzapkaZimowaGlowy {
@@ -454,7 +462,11 @@ export function czapkaZimowaGlowy(g: GlowaKart, wlosy: ArrayLike<number> | null,
   const Rc = new Float32Array(NE * NA);
   for (let k = 0; k < NE * NA; k++) Rc[k] = Ds[k] + CZAPKA_ZIMOWA.luz + Math.min(CZAPKA_ZIMOWA.wlosyMax, Math.max(0, (Rh[k] - Ds[k]) * CZAPKA_ZIMOWA.wlosyK));
   rozmyjMape(Rc, 5); // gładka bryła dzianiny (bez guzów po pojedynczych pasmach)
-  for (let k = 0; k < NE * NA; k++) Rc[k] = Math.max(Rc[k], Ds[k] + CZAPKA_ZIMOWA.luz);
+  // 2.1.26 [postac] (arkusz S5 25.12: 2–3 „kosmyki” z czubka) — przy biegunie kosze mapy mają kilka mm obwodu, więc rozmycie ±1
+  // kosza po azymucie nie wygładzało pojedynczych pasm: kopuła dzianiny dostawała ostre szpice (to one sterczały z czubka, w kolorze
+  // czapki). Rozmycie po azymucie o stałej szerokości w metrach (rośnie ku biegunowi, przy samym czubku — cały pierścień).
+  const Dc = Ds.slice(); rozmyjBiegun(Rc); rozmyjBiegun(Dc);
+  for (let k = 0; k < NE * NA; k++) Rc[k] = Math.max(Rc[k], Dc[k] + CZAPKA_ZIMOWA.luz);
   const NAZ = lod < 0.6 ? 48 : 112, PR = 28, W = NAZ + 1; // prążki otoku; W — wierzchołków w rzędzie (ostatni = pierwszy, szew UV)
   const pos: number[] = [], ind: number[] = [], uv: number[] = [], szew: number[] = [];
   const kier = (az: number, e: number): V => [Math.cos(e) * Math.sin(az), Math.sin(e), Math.cos(e) * Math.cos(az)];

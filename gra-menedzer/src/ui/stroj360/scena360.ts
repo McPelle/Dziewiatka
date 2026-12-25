@@ -15,6 +15,7 @@ import { opcjeModeluUbioru, ubiorPodgladu, warstwyPoUtworzeniu } from "../ubior3
 import { dodajCzapkeISzalik, opcjePostaciSztabu, ubiorSztabuZBarw } from "../ubiorSztabu3d";
 import { ustawPreferencjeStrojuTrenera } from "../../engine/generatorUbioru/lawka";
 import { stworzPostac, ustawPozeZdjecia, wyglad3D, type Postac } from "../three/zawodnik3d";
+import { parametryAktywne } from "../jakosc4k/profil";
 import { ustawLod } from "../three/pilkarzModel";
 import { rozluznijRece } from "./poza360";
 import { opaskaKapitana3D } from "../three/wyglad3d2110";
@@ -266,7 +267,7 @@ export class Widok360 {
   private kamera = new THREE.PerspectiveCamera(26, 1, 0.05, 30);
   private obrotnica = new THREE.Group();
   private klucz!: THREE.DirectionalLight;
-  private postac: Postac | null = null;
+  private postac: Postac | null = null; private lodTwarzyPostac: Postac | null = null;
   private kluczBez = ""; // komplet bieżącej postaci bez trybu (przełącznik trybu nie buduje postaci — TrybyPostaci)
   /** budowa w toku (komplet bez trybu) — przełącznik w trakcie tylko zmienia tryb docelowy */ private budowa: { klB: string; p: Promise<boolean> } | null = null;
   private trybCel: Tryb360 = "postac"; private przel = 0;
@@ -704,6 +705,10 @@ export class Widok360 {
     this.kamera.near = Math.max(0.02, d * 0.1); this.kamera.updateProjectionMatrix();
     this.kamera.lookAt(cel);
     r.render(this.scena, this.kamera);
+    // 2.1.26 (G50, sesja 5): okno 360° to JEDNA postać z bliska — twarz na pełnym poziomie szczegółu (skóra 4K, gęste karty, oczy).
+    // Automatyczny poziom z meczu (twarzZywa: wysokość głowy na ekranie) przy całej postaci w kadrze telefonu zostawał na 1/0
+    // („plastikowa” skóra, włosy jak naklejka). Dopiero po pierwszej klatce (bez skoku pamięci przy otwarciu); profil słaby — bez zmian.
+    if (this.postac && this.lodTwarzyPostac !== this.postac) { this.lodTwarzyPostac = this.postac; if (parametryAktywne().profil !== "slaby") this.postac.twarzM?.zywa?.wymusLod(2); }
     staty.msKlatki = Math.round((performance.now() - t0) * 10) / 10; staty.kat = this.kat; staty.zoom = this.zoom; staty.pochyl = this.pochyl;
     staty.pamiec = { geometrie: r.info.memory.geometries, tekstury: r.info.memory.textures }; staty.wywolania = r.info.render.calls; staty.trojkaty = r.info.render.triangles;
   }

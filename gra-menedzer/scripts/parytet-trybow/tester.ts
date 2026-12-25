@@ -269,6 +269,8 @@ import { skanujTwarz, modelPunktow, punktyModelu, MORFY_SKANU } from "../../src/
 import { opcjeSkanu } from "../../src/ui/skaner/adapter";
 import { skanerDostepny } from "../../src/ui/skaner/dostepnosc";
 import { wartosciBazowe } from "../../src/ui/zawodnik/wygladSchemat";
+import { dataGry, poOstatnimMeczuJesieni } from "../../src/engine/extranet";
+import { polowaLigi } from "../../src/engine/kalendarz";
 
 const GRA = path.resolve(__dirname, "../..");
 const argv = process.argv.slice(2);
@@ -925,6 +927,16 @@ console.log("20. Kalendarz 1:1 menedżer/zawodnik — te same komponenty, te sam
   zs = cisza(() => stworzKariereZawodnika(zs, { imie: "Karol", nazwisko: "Kalendarzowy", dataUr: `03.03.${zs.sezon - 20}`, pozS: "NAP", noga: "prawa", wzrost: 181, start: "amator", klubId: kl.klubId }));
   // ten sam świat bez kariery zawodnika = widok menedżera tego klubu (kalendarz czyta tylko świat i klub)
   const ms = JSON.parse(JSON.stringify(zs)) as typeof zs; delete ms.karieraZawodnika;
+  // 2.1.26: data nigdy się nie cofa — „koniec jesieni” (extranet.poOstatnimMeczuJesieni) to ta sama kolejka co przerwa zimowa
+  // (kalendarz.polowaLigi), na KAŻDYM szczeblu, w tym i w przyszłym sezonie (1. Liga: 18 z 34; dotąd 17 = tydzień grudnia dwa razy)
+  { const moj = ms.mojKlub, sez = ms.sezon, okr = ms.okres, kol = ms.kolejka, dz = ms.dzien, zim = ms.zimaSezon, zle: string[] = []; let szczebli = 0, par = 0;
+    ms.okres = undefined;
+    for (const ds of [0, 1]) for (const lg of ms.ligi) { const id = lg.kluby.find((x) => ms.kluby[x]?.poziom === lg.poziom); const n = lg.terminarz.length; if (!id || n < 4) continue;
+      ms.mojKlub = id; ms.sezon = sez + ds; ms.zimaSezon = undefined; szczebli++; const pol = polowaLigi(ms, undefined, n); let pop = 0;
+      for (let k = 0; k < n; k++) { ms.kolejka = k; par++; if (poOstatnimMeczuJesieni(ms, n) !== (k === pol && k > 0)) zle.push(`${lg.nazwa} ${ms.sezon}: koniec jesieni w ${k}, przerwa po ${pol}`);
+        if (k === pol) ms.zimaSezon = ms.sezon; ms.dzien = 0; const t = dataGry(ms).getTime(); if (t < pop) zle.push(`${lg.nazwa} ${ms.sezon}: kolejka ${k + 1} przed dniem kolejki ${k}`); ms.dzien = 5; pop = dataGry(ms).getTime(); } }
+    ms.mojKlub = moj; ms.sezon = sez; ms.okres = okr; ms.kolejka = kol; ms.dzien = dz; ms.zimaSezon = zim;
+    ok(szczebli >= 10 && !zle.length, `data nie cofa się między kolejkami na żadnym szczeblu (${szczebli} lig × sezonów, ${par} kolejek): ${zle.length ? zle.slice(0, 4).join("; ") : "bez błędu"}`); }
   const KOL = { zielony: "z", czerwony: "c", akcent: "a", szary: "s" };
   const dzis = kartaDnia(zs)?.data ?? new Date(zs.sezon, 6, 1);
   const wpisy = (s: typeof ms) => JSON.stringify([...zdarzeniaKalendarza(s, dzis, KOL).entries()].sort(([a], [b]) => a.localeCompare(b)).map(([k, w]) => [k, w.map((x) => [x.ikona, x.tekst])]));
@@ -3250,7 +3262,10 @@ async function sekcja2122Spikerzy() {
     }
     ok(zle.length === 0 && Object.keys(J).length >= 20, `zestawy zdań spikera: ${Object.keys(J).length} języków (${Object.keys(J).join(", ")}), komplet ${KLUCZE.length} formuł, bez polskich liter w obcych, właściwe pismo, liczby z silnika, liczba mnoga minut${zle.length ? ` — BŁĘDY: ${zle.join("; ")}` : ""}`);
     const wyniki: string[] = [];
-    for (const [tryb, sw0] of [["menedżer", swiatMenedzera()], ["zawodnik", swiatZawodnika()]] as const) {
+    // Poprawka S6 (izolacja testu): świeże światy z ziarnem 4242 — wspólny swiatMenedzera() zmieniają wcześniejsze sekcje (74 gra na nim
+    // 480 meczów: forma, mecze, urazy), więc porównanie 1:1 zależało od kolejności sekcji (tak jak sekcje przy „czas wczytania” i 2.1.18)
+    ustawZiarno(4242); const swiatM78 = nowaGra("Trener Parytetu", SCIEZKI.find((x) => x.id === SCIEZKA)!); ustawZiarno(4242); const swiatZ78 = swiatDlaKreatora(SCIEZKA);
+    for (const [tryb, sw0] of [["menedżer", swiatM78], ["zawodnik", swiatZ78]] as const) {
       const st = JSON.parse(JSON.stringify(sw0)) as any; if (tryb === "zawodnik") { st.ludzieSwiata = JSON.parse(JSON.stringify((swiatMenedzera() as any).ludzieSwiata)); st.spikerzy = JSON.parse(JSON.stringify((swiatMenedzera() as any).spikerzy)); }
       const l = st.ligi[0]; st.mojKlub = l.kluby[l.kluby.length - 1];
       const polskie = Object.keys(st.kluby).map((id) => SP.spikerMeczu(st, { dom: { klubId: id }, gosc: { klubId: l.kluby[0] }, poziom: st.kluby[id].poziom } as any));
@@ -6561,6 +6576,18 @@ async function sekcja143Mecz3DWydajnosc() {
   console.log("\n143. Sesja 4 — mecz 3D: profile urządzeń (iPhone 17 Pro Max 4K / słaby telefon) i płynny regulator jakości");
   const K = await import("../mecz3d/kontrole");
   for (const [w, o] of K.kontrolaWydajnosci()) ok(w, o);
+  ok(/kurtynaBezNapisu=\{startTxt\}/.test(czytaj("src/ui/MeczNaZywo.tsx")) && /o\.kurtynaBezNapisu \? null/.test(czytaj("src/ui/mecz3d/MeczGrany3D.tsx")), "start meczu 3D: „Rozpocznij mecz” bez drugiego napisu kurtyny pod spodem");
+  // 2.1.26 — pamięć na iPhonie: kształt osoby wpisany w siatki planów 1–2 (bez tekstury morfów na osobę) daje te same wierzchołki
+  const T3 = await import("three"), { wypalKsztaltLod } = await import("../../src/ui/three/lodKsztalt"), cz = czytaj;
+  for (const wzgl of [true, false]) {
+    const N = 40, los = (k: number) => Math.sin(k * 12.9898) * 0.5, tab = (z: number) => new T3.Float32BufferAttribute(Float32Array.from({ length: N * 3 }, (_, i) => los(i + z)), 3);
+    const geo = new T3.BufferGeometry(); geo.setAttribute("position", tab(1)); geo.setAttribute("normal", tab(7)); geo.setIndex([0, 1, 2]); geo.morphAttributes.position = [tab(100), tab(300), tab(500)]; geo.morphTargetsRelative = wzgl;
+    const m = new T3.Mesh(geo), g = new T3.Group(); g.add(m); m.userData.czesc = "SkoraLod"; m.updateMorphTargets(); m.morphTargetInfluences = [0.35, 0, 0.8];
+    const v = new T3.Vector3(), przed = Array.from({ length: N }, (_, i) => m.getVertexPosition(i, v).toArray()), kolor = geo.getAttribute("normal"), n1 = wypalKsztaltLod(g), n2 = wypalKsztaltLod(g);
+    let maks = 0; for (let i = 0; i < N; i++) { m.getVertexPosition(i, v).toArray().forEach((x, c) => { maks = Math.max(maks, Math.abs(x - przed[i][c])); }); }
+    ok(n1 === 1 && n2 === 0 && maks < 1e-5 && !m.geometry.morphAttributes.position && m.geometry.getAttribute("normal") === kolor && geo.morphAttributes.position.length === 3, `kształt osoby na planach 1–2 bez zmian po wpisaniu w siatkę (morfy ${wzgl ? "względne" : "bezwzględne"}, największa różnica ${maks.toExponential(1)}), wzorzec wspólny nietknięty`);
+  }
+  ok((cz("src/ui/mecz3d/MeczGrany3D.tsx").match(/wypalKsztaltLod\(p\.g\)/g) ?? []).length === 2 && /wypalKsztaltLod\(o\.p\.g\)/.test(cz("src/ui/three/otoczenieNowejSceny/ludzie.ts")), "zawodnicy, sędziowie oraz ławki i służby: siatki planów 1–2 bez osobnej tekstury morfów");
 }
 
 // ═══════════════ Sesja 6 — taktyka (180–187): P30, P31, P32, P37, P38, P39, P42, #76 ═══════════════
