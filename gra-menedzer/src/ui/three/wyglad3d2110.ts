@@ -910,8 +910,13 @@ function opaskaNaRamie3D(rig: Rig, o: OpaskaKapitana3D, zn: 1 | -1, nazwa: strin
   const m = lekka ? new THREE.MeshLambertMaterial({ color: tex ? "#ffffff" : o.kolor, map: tex, side: THREE.DoubleSide }) : new THREE.MeshPhysicalMaterial({ color: tex ? "#ffffff" : o.kolor, map: tex, roughness: 0.78, metalness: 0, side: THREE.DoubleSide,
     bumpMap: bump, bumpScale: 0.9, sheen: 0.5, sheenRoughness: 0.5, sheenColor: new THREE.Color(o.kolor).lerp(new THREE.Color("#ffffff"), 0.4) }); // „ultra”: dzianina (wypukłości oczek, haft, rzep) i żywy połysk włókna
   m.name = nazwa;
-  // styk ramienia z tułowiem (poza spoczynkowa): opaska rysowana o włos przed koszulką — brzeg bez postrzępionej linii przecięcia
-  m.polygonOffset = true; m.polygonOffsetFactor = -3; m.polygonOffsetUnits = -12;
+  // styk ramienia z tułowiem (poza spoczynkowa): opaska rysowana o włos przed koszulką — brzeg bez postrzępionej linii przecięcia.
+  // 2.1.24 [postac] (zrzuty S3: „opaska odstaje od ramienia”): bez przesunięcia zależnego od nachylenia (polygonOffsetFactor) —
+  // przy krawędzi sylwetki ramienia nachylenie rośnie bez granic, więc factor −3 wyciągał przed rękaw dalszą połowę taśmy (obie
+  // strony, DoubleSide) i ścianki brzegów sięgające 4 mm w głąb: z boku taśma wyglądała jak odstający płat z postrzępionym końcem.
+  // Wierzch opaski leży ~1 mm nad rękawem, a opaska jest tylko na planie bliskim (LOD 0) — tam głębia rozróżnia 1 mm bez pomocy;
+  // zostaje małe stałe przesunięcie (units) na styk z tułowiem.
+  m.polygonOffset = true; m.polygonOffsetFactor = 0; m.polygonOffsetUnits = -4;
   skorowany(rig, "Koszulka", g, m, nazwa);
   { const op = sm.children.find((c) => c.name === nazwa) as THREE.SkinnedMesh | undefined; // wpływy morfów jak koszulka (ta sama kolejność celów)
     if (op && g.morphAttributes.position?.length && sm.morphTargetInfluences) { op.morphTargetDictionary = { ...(sm.morphTargetDictionary ?? {}) }; op.morphTargetInfluences = sm.morphTargetInfluences.slice();

@@ -168,8 +168,22 @@ export function nalozWierzch(rig: Rig | undefined, w: Wierzch | null, lekka = fa
     sm.material = zakryj ? (cz === "Przedramie" ? matRek : mat) : orig;
   });
   const gps = rig.korzen.getObjectByName("modulGps"); if (gps) gps.visible = false; // 1.19 C: moduł GPS pod kurtką niewidoczny
+  nadrukPlecowPodWierzchem(rig, true);
   koszulkaPodWierzchem(rig, true); // 2.1.11: kurtka / znacznik na spodenkach, nie wpuszczone w spodenki jak koszulka meczowa
   znakiWierzchu(rig, w, herb);
+}
+/** 2.1.24 [stroje] (zrzuty przedmeczu S3: nazwisko na bluzie w tunelu): numer i nazwisko z pleców koszulki to osobna płaszczyzna
+ *  przyczepiona do kręgosłupa (pilkarzModel: rig.stroj.nr, polygonOffset — zawsze nad tkaniną), więc podmiana materiału koszulki
+ *  na wierzch jej nie zakrywała. Bluza, kurtka i znacznik nie mają nazwiska: płaszczyzna schowana pod wierzchem, wraca przy zdjęciu.
+ *  Numer nadrukowany w projekcie kompletu (tekstura koszulki) znika razem z materiałem koszulki. */
+export function nadrukPlecowPodWierzchem(rig: Rig, wierzch: boolean) {
+  const mat = (rig as Rig & { stroj?: { nr?: { mat: THREE.Material } } }).stroj?.nr?.mat; if (!mat) return;
+  // widoczność z planu bliskiego (pilkarzModel.ustawLod: na planie średnim/dalekim zapamiętana w widocznyL0) — chowamy i przywracamy
+  // tę wartość, której użyje powrót do planu bliskiego, inaczej zmiana LOD odsłoniłaby nazwisko na bluzie
+  rig.korzen.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || m.material !== mat) return;
+    const u = m.userData, l0 = u.widocznyL0 !== undefined;
+    if (wierzch) { if (u.nadrukPodWierzchem === undefined) u.nadrukPodWierzchem = l0 ? u.widocznyL0 : m.visible; if (l0) u.widocznyL0 = false; else m.visible = false; }
+    else if (u.nadrukPodWierzchem !== undefined) { if (l0) u.widocznyL0 = u.nadrukPodWierzchem; else m.visible = u.nadrukPodWierzchem as boolean; delete u.nadrukPodWierzchem; } });
 }
 /** 2.11.1: miejsca znaków na wierzchu (pierś, siatka „Koszulka”, metry) — wspólne z odzieżą sztabu (pilkarzModel: logo −0,09, herb 0,09). */
 export const ZNAKI_WIERZCHU = { logo: { x: -0.09, y: 1.44, rozmiar: 0.05 }, herb: { x: 0.09, y: 1.44, rozmiar: 0.065 } } as const;
@@ -209,7 +223,7 @@ export function zdejmijWierzch(rig: Rig | undefined) {
   if (rig) usunZnakiWierzchu(rig);
   rig?.korzen.traverse((o) => { const sm = o as THREE.Mesh; if (sm.isMesh && sm.userData.matOrig) { sm.material = sm.userData.matOrig as THREE.Material; delete sm.userData.matOrig; } });
   const gps = rig?.korzen.getObjectByName("modulGps"); if (gps) gps.visible = true;
-  if (rig) koszulkaPodWierzchem(rig, false);
+  if (rig) { nadrukPlecowPodWierzchem(rig, false); koszulkaPodWierzchem(rig, false); }
 }
 
 // ——— getry kompletu meczowego (kompletMeczowy/getry.ts): nad kolano, zrolowane z nagolennikiem, taśma ———

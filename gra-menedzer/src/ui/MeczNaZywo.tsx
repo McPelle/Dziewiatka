@@ -25,7 +25,7 @@ import { HERBY } from "../data/herby";
 import { LogoLigi } from "./LogoLigi";
 import { CZCIONKA, K, st, G, web } from "./styl";
 import { dobierzStroje, dostepneStroje, kity, type Kit } from "./strojeDane";
-import { zKompletemSedziow } from "./three/strojSedziego3d";
+import { pogodaZapasowaMeczu, zKompletemSedziow, zZimaSedziow } from "./three/strojSedziego3d";
 import { kolegiumZWoj } from "../engine/generatorSedziow/stroje";
 import { StrojSvg } from "./StrojSvg";
 import { Dotknij360 } from "./stroj360/Stroj360";
@@ -280,7 +280,9 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
   const [przed, setPrzed] = useState(() => !zawodnikId && m.min === 0 && !m.przedmecz?.gotowe); // kariera zawodnika: odprawę robi trener AI
   useEffect(() => { if (przed || stronaGotowa) return; const t = setTimeout(() => setStronaGotowa(true), 450); return () => clearTimeout(t); }, [przed, stronaGotowa]);
   const [wyborStroju, setWyborStroju] = useState<[number, number]>(() => { const st0 = dobierzStroje(s.kluby[para[0]], s.kluby[para[1]], para[0] === s.mojKlub ? "dom" : "gosc"); return para[0] === s.mojKlub ? st0.wyborDom : st0.wyborGosc; });
-  const stroje = useMemo(() => zKompletemSedziow(dobierzStroje(s.kluby[para[0]], s.kluby[para[1]], para[0] === s.mojKlub ? "dom" : "gosc", wyborStroju), s.ligi[m.poziom - 1]?.nazwa ?? "", m.poziom, zewn?.kitSedziow === "uefa" ? "Liga Mistrzów" : puchar?.nazwa, zewn?.kitSedziow === "fifa", kolegiumZWoj(s.kluby[para[0]]?.woj), s.sezon), [wyborStroju]); /* świat reprezentacji: komplet UEFA (jeden zestaw dla rozgrywek UEFA) albo z odznaką FIFA */ // studio sędziów: komplet z rozgrywek
+  const stroje = useMemo(() => zZimaSedziow(zKompletemSedziow(dobierzStroje(s.kluby[para[0]], s.kluby[para[1]], para[0] === s.mojKlub ? "dom" : "gosc", wyborStroju), s.ligi[m.poziom - 1]?.nazwa ?? "", m.poziom, zewn?.kitSedziow === "uefa" ? "Liga Mistrzów" : puchar?.nazwa, zewn?.kitSedziow === "fifa", kolegiumZWoj(s.kluby[para[0]]?.woj), s.sezon),
+    // 2.1.24 [stroje]: ubiór zimowy sędziów (długi rękaw, w mrozie rękawiczki) — ta sama reguła i miesiąc gry co bluzy przedmeczowe zawodników
+    { ...pogodaZapasowaMeczu(dzisiaj(s).data.getMonth() + 1, ust.pogoda), klucz: `${para[0]}-${para[1]}` }, { id: `sedzia-${para[0]}-${para[1]}`, dna: (() => { try { return sedziaNaZywo(s, m).obsada.glowny.dna; } catch { return undefined; } })() }), [wyborStroju]); /* świat reprezentacji: komplet UEFA (jeden zestaw dla rozgrywek UEFA) albo z odznaką FIFA */ // studio sędziów: komplet z rozgrywek
   // klucz budowy sceny 3D: składy i stroje z chwili montażu; po odprawie (GRAJ) — raz, jeśli się zmieniły (zmiany w meczu nie przebudowują)
   const podpisSceny = () => `${m.dom.naBoisku.join(",")}|${m.gosc.naBoisku.join(",")}|${JSON.stringify(stroje)}`;
   const [kluczSceny3d, setKluczSceny3d] = useState(podpisSceny);
