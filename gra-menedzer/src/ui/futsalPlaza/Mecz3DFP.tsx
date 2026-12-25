@@ -117,7 +117,7 @@ function ScenaFP({ s, mecz, zamknij }: { s: StanGry; mecz: { L: LigaFP; kol: num
   useEffect(() => { wyciszMuzyke(true); return () => { wyciszMuzyke(false); zamilknij(); try { dzwiekMeczu.stop(); } catch { /* — */ } }; }, []);
   return (
     <View style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, zIndex: 50, backgroundColor: "#000" }}>
-      <MeczGrany3D s={s} hala={sc.hala} dyscyplina={sc.dyscyplina} data={sc.termin?.data} godz={sc.termin?.godz} onKoniec={koniec} onGotowe={(u) => { stanPowt.podepnij(u.narz); setGotowa(true); }} />
+      <MeczGrany3D s={s} hala={sc.hala} dyscyplina={sc.dyscyplina} data={sc.termin?.data} godz={sc.termin?.godz} temp={sc.termin?.temp} onKoniec={koniec} onGotowe={(u) => { stanPowt.podepnij(u.narz); setGotowa(true); }} />
       {tv ? (() => { const t0 = tablicaTV(mecz.L, mecz.m.a, mecz.m.b, tv.wpisy, nTv), tb = (sc.tr ? sc.tr.tablica(t0) : t0) as TablicaHalowa;
         return <MostOprawyFP o={tv.o} prof={tv.prof} tablica={tb} herb={herbBelki(tb)} powt={powt} />; })() : null}
       {tv && sc.tr ? <OprawaZdarzenFP s={s} o={tv.o} prof={tv.prof} tr={sc.tr} powt={powt} gotowa={gotowa} herb={(n, r) => <HerbFP nazwa={n} rozmiar={r} />} /> : null}

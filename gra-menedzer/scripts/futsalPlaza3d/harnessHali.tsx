@@ -1,7 +1,8 @@
 // Harness zrzutów meczu hali i plaży w nowej scenie 3D (sesja 3): MeczGrany3D (sesja 4) w PRAWDZIWYM obiekcie gospodarza (stadionFP),
 // minuty z silnika hali (minutaFP), profil dyscypliny (profilDyscypliny3d). #hala=futsal|plaza, profil=…, tempo=N.
 // 2.1.27 (tunel plaży wg rangi): #liga=pEkstra|pI (rozgrywki z gry), #poziom=N (np. 3 — turniej amatorski / niższy szczebel), #faza=final|turniejMP|…,
-// #kadra=1 (reprezentacja), #noc=1 i #godz=HH:MM (pora meczu).
+// #kadra=1 (reprezentacja), #noc=1 i #godz=HH:MM (pora meczu). 2.1.27 (G58): temperatura ubioru z terminu plaży (#stare=1 — bez terminu,
+// jak przed poprawką: data gry i zapas miesiąca).
 import React from "react";
 import { createRoot } from "react-dom/client";
 import { nowaGra } from "../../src/engine/swiat";
@@ -47,7 +48,7 @@ async function start() {
       const ost = w.sek[w.sek.length - 1]; if (ost?.zdarzenie === "obrona" && !(window as any).__obrona) (window as any).__obrona = { min: mm, kto: ost.nosnik }; }
     (window as any).__tech = tech; }
   createRoot(document.getElementById("root")!).render(<div style={{ position: "absolute", inset: 0 }}>
-    <MeczGrany3D s={s} hala={sc.hala} dyscyplina={sc.dyscyplina} noc={q.get("noc") === "1"} data={q.get("stare") ? undefined : sc.termin?.data} godz={q.get("godz") ?? (q.get("stare") ? undefined : sc.termin?.godz)} profil={(q.get("profil") as any) ?? undefined} tempo={+(q.get("tempo") ?? "1")}
+    <MeczGrany3D s={s} hala={sc.hala} dyscyplina={sc.dyscyplina} noc={q.get("noc") === "1"} data={q.get("stare") ? undefined : sc.termin?.data} godz={q.get("godz") ?? (q.get("stare") ? undefined : sc.termin?.godz)} temp={q.get("stare") ? undefined : sc.termin?.temp} profil={(q.get("profil") as any) ?? undefined} tempo={+(q.get("tempo") ?? "1")}
       czasNaKlatke={() => (window as any).__klatka ?? 0.05} onGotowe={(u) => { (window as any).__rdzen = u; }} />
     {/* nakładka 2D oprawy TV jak w Mecz3DFP (tablica po całej relacji — zrzut belki) */}
     {(() => { const mo = { dysc: d, poziom: L.poziom ?? 1, nazwa: L.nazwa, faza: "liga" as const, etap: "1. KOLEJKA", sezon: s.sezon }; const w = relacjaMeczu(s, L, 0, m);

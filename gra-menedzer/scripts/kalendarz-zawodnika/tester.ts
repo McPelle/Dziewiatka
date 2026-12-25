@@ -102,7 +102,9 @@ console.log("C. Senior: liga, puchar, sparing — wejście na żywo z tą samą 
       if (md.rodzaj === "sparing") { const o = s.okres; const sp = o?.sparingi.find((x) => x.dzien === o.dzien && !x.wynik); const d = !o ? dzisiaj(s) : null;
         const para = o ? [s.mojKlub, Object.values(s.kluby).find((x) => x.nazwa === sp?.rywal && x.id !== s.mojKlub)?.id] : d?.akt?.uSiebie !== false ? [s.mojKlub, d?.akt?.rywalId] : [d?.akt?.rywalId, s.mojKlub];
         if (JSON.stringify(para) === JSON.stringify(md.para)) sparing++; else bledy.push(`sparing: para ${md.para} ≠ ${para}`); }
-      if (md.rodzaj === "liga") { if (JSON.stringify(md.para) === JSON.stringify(paraMojegoMeczu(s))) liga++; else bledy.push(`liga: para ${md.para} ≠ ${paraMojegoMeczu(s)}`); }
+      // zaległy mecz ligowy (2.1.22: termin zastępczy, np. boisko niezdatne do gry) — para z dnia zaległego, nie z bieżącej kolejki
+      if (md.rodzaj === "liga") { const dz = dzisiaj(s); const ocz = dz.typ === "zalegly" && dz.zalegly ? [dz.zalegly.dom, dz.zalegly.gosc] : paraMojegoMeczu(s);
+        if (JSON.stringify(md.para) === JSON.stringify(ocz)) liga++; else bledy.push(`liga: para ${md.para} ≠ ${ocz}`); }
       if (md.rodzaj === "puchar") { const p = meczPucharuGracza(s); if (p && JSON.stringify(md.para) === JSON.stringify(p.para) && md.puchar?.nazwa === p.nazwa && JSON.stringify(md.puchar?.oprawa ?? null) === JSON.stringify(p.oprawa ?? null)) puchar++; else bledy.push(`puchar: ${md.para} / ${md.puchar?.nazwa} ≠ ${p?.para} / ${p?.nazwa}`); }
       if (md.rola === "poza") poza++;
       if ((md.rodzaj === "liga" || md.rodzaj === "puchar") && zagrane < 3) { // mecz na żywo oczami zawodnika → protokół → raport

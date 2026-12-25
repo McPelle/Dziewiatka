@@ -57,6 +57,9 @@ import { grajMotywPrzedmeczu } from "../hymnPrzedmeczu"; // 2.1.25: motyw przedm
 import { dodajRekwizyty, type Rekwizyty } from "./rekwizytySedziow";
 import { gestStudia, maKlipStudia } from "../three/sedziowie3d";
 import { parametrySedziego3d, zKompletemSedziow } from "../three/strojSedziego3d";
+import { U_UBIOR, zimaUbioru } from "../three/zasoby/ubiorKibicow";
+/** 2.1.27 (G58): od tej temperatury tłum plaży w samych koszulkach (MODEL; silnik plaży: VI 20–30 °C, VII–VIII 24–36 °C) */
+const LATO_TLUMU = 20;
 import { dobierzStroje } from "../strojeDane";
 import { kolegiumZWoj } from "../../engine/generatorSedziow/stroje";
 import { kontaktKlipu, ladujRuchStudio } from "../three/ruchStudio";
@@ -129,6 +132,8 @@ export interface OpcjeMeczuGranego {
   /** [mecz3d] 2.1.24: wznowienie gry przyciskiem w scenie, gdy tempo 0 (pauza przy decyzji) — bez szukania przycisku pod sceną */ onWznow?: () => void;
   /** wymuszenie nocy / dnia (narzędzia); bez — pora z daty gry, godziny meczu i miasta (poraMeczu) */ noc?: boolean;
   /** data i godzina meczu (terminarz, oprawa pucharu); bez — dzień gry i godzina z terminarza */ data?: Date; godz?: string;
+  /** Poprawka w obszarze sceny 3D (właściciel: sesja 4) — 2.1.27 (G58, sesja 3): temperatura dnia meczu [°C] z silnika dyscypliny (plaża:
+   *  scenaMeczuFP.terminScenyFP → temperaturaPlazy z terminu) dla ubioru zawodników, rezerwowych, sędziów i tłumu; tylko z profilem dyscypliny */ temp?: number;
   pogoda?: "slonce" | "deszcz" | "snieg" | "mgla"; widzowie?: number;
   /** wymuszony profil (test, ustawienia) */ profil?: NazwaProfilu;
   /** narzędzia (pomiar obciążenia szczebla): regulator jakości nie zmienia szczebla */ regulatorStaly?: boolean;
@@ -351,6 +356,11 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       { const krokiSt = (stad as { kroki?: (() => void)[] }).kroki ?? [];
         for (let i = 0; i < krokiSt.length; i++) { krokiSt[i](); fz(`d_stadionKrok${i}`); await porcja(); if (anul) { (stad as { dokoncz?: () => void }).dokoncz?.(); return; } } }
       scena.add(stad.grupa);
+      // Poprawka w obszarze sceny 3D (właściciel: sesja 4) — 2.1.27 (G58, sesja 3): plaża to lato — temperatura dnia meczu z silnika plaży
+      // (o.temp) dla ubioru postaci (tempDysc → haki ubioru sesji 5) i tłumu areny (wspólne U_UBIOR kibiców: uZima z temperatury, jak
+      // sezon3d 11 × 11; ≥ 20 °C — MODEL: same koszulki, bez czapek zimowych). Bez profilu dyscypliny albo temperatury — bez zmian.
+      const tempDysc = dys && o.temp != null ? { temp: o.temp } : {};
+      if (dys && o.temp != null) { U_UBIOR.uZima.value = o.temp >= LATO_TLUMU ? 0 : zimaUbioru(o.temp, dataSceny); U_UBIOR.uCzapki.value = 0; }
       // 2.1.25 (rozpiska startu: stadion + ubiór + otoczenie szły jednym zadaniem 3,2 s, DLAW=4 11–12 s) — porcje między krokami
       await porcja(); if (anul) return;
       // ubiór stadionu wg rozgrywek (reklamy, tablica, oprawa) — tylko stadion 11 × 11; hala / arena ma własną oprawę (sesja 3)
@@ -482,7 +492,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         const strojBramkarza = br ? { rekawiczki: dod, rekawiceBr: { dlon: dod } } : {}; // kolor rękawic = dodatek stroju bramkarza (MODEL)
         const pt = HALA?.h.projekt ? projektHali(c.sd, br, kos, dod, kit?.spodenki ?? (br ? "#111111" : kol[1]), kit?.getry ?? kos, kit?.wzor) : undefined;
         // [mecz3d] 2.1.24: haki sesji 5 — opcje ubioru PRZED budową (opcjeModeluUbioru), warstwy po budowie (warstwyPoUtworzeniu)
-        const kh: KontekstPostaci = { id, sd: c.sd, bramkarz: br, zawodnik: z, s, m, lekka, hala: !!HALA, pogoda: pogodaW, data: dataSceny, godz: stu7?.godz ?? o.godz, noc, wieczor,
+        const kh: KontekstPostaci = { id, sd: c.sd, bramkarz: br, zawodnik: z, s, m, lekka, hala: !!HALA, pogoda: pogodaW, data: dataSceny, godz: stu7?.godz ?? o.godz, noc, wieczor, ...tempDysc,
           kit: { baza: kos, dodatek: dod, wzor: kit?.wzor, spodenki: kit?.spodenki ?? (br ? "#111111" : kol[1]), getry: kit?.getry ?? kos } };
         const oh = opcjeZHakow(kh); // po wyglądzie, przed regułami dyscypliny (plaża boso, podeszwa halowa wygrywa), kolorami kompletu i numerem
         const p = stworzPostac({ ...wyglad3D(z, { poziom: m.poziom }), ...oh, ...strojDyscypliny, ...strojBramkarza, ...(pt ? { projekt: pt } : {}), koszulka: kos, dodatek: dod, spodenki: kit?.spodenki ?? (br ? "#111111" : kol[1]), getry: kit?.getry ?? kos, ...(kit ? { wzor: kit.wzor } : {}), nr: oh.nr ?? z?.numer ?? zh?.numer ?? 0, nazwisko: oh.nazwisko ?? z?.nazwisko ?? zh?.nazwisko, seed: [...id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0), model: true, lekka });
@@ -511,8 +521,14 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       window.addEventListener("pointerdown", startDz, { once: true });
       const dodajSedziego = (id: string) => {
         // 2.1.26 (S5): ubiór sędziego z generatora przez hak (jak opcjeSedziego3d / warstwySedziego starej sceny); bez haka — strój kolegium
-        const ks: KontekstSedziego = { id, s, m, lekka, pogoda: pogodaW, data: dataSceny, godz: stu7?.godz ?? o.godz, strojS: strojS as Record<string, unknown> };
-        const p = stworzPostac({ ...wyglad3D(undefined, { poziom: m.poziom }), ...strojS, ...opcjeSedziegoZHakow(ks), nr: 0, seed: [...id].reduce((a, ch) => a + ch.charCodeAt(0) * 13, 977), model: true, lekka } as Parameters<typeof stworzPostac>[0]);
+        const ks: KontekstSedziego = { id, s, m, lekka, pogoda: pogodaW, data: dataSceny, godz: stu7?.godz ?? o.godz, ...tempDysc, strojS: strojS as Record<string, unknown> };
+        // Poprawka w obszarze sceny 3D (właściciel: sesja 4) — G56 (sesja 3): na plaży sędziowie boso, jak zawodnicy (opcja `boso` modelu
+        // postaci sesji 5: bez butów, getrów i skarpet, bose stopy — każdy poziom LOD; sprzęt i warstwy ubioru bez getrów). Przepisy Gry
+        // w Piłkę Nożną Plażową FIFA 2024/25 (Przepis 4 — obuwie zawodników niedozwolone) o sędziach nie mówią — praktyka BSWW = MODEL
+        // (README futsalPlaza, nagrania transmisji): krótki rękaw, gołe nogi (bez lajkr, termo i rękawiczek), bez znaku producenta i naszywki
+        // kolegium; kolor koszulki — komplet kolegium jak dotąd (odmienny od obu drużyn i bramkarzy). Po haku ubioru, żeby wygrał.
+        const plazaS = (o.dyscyplina as { modelPostaci?: { boso?: true } } | undefined)?.modelPostaci?.boso ? { boso: true, lajkry: undefined, lajkryDlugie: false, termo: undefined, rekawiczki: undefined, dlugiRekaw: false, producent: undefined, naszywka: false } : {};
+        const p = stworzPostac({ ...wyglad3D(undefined, { poziom: m.poziom }), ...strojS, ...opcjeSedziegoZHakow(ks), ...plazaS, nr: 0, seed: [...id].reduce((a, ch) => a + ch.charCodeAt(0) * 13, 977), model: true, lekka } as Parameters<typeof stworzPostac>[0]);
         wywolajHakiSedziego(p, ks);
         p.g.traverse((x) => { if ((x as THREE.Mesh).isMesh) (x as THREE.Mesh).castShadow = reg.jakosc.cienie > 1; });
         if (p.rig) { const inr = new InercjaPozy(); p.rig.poMikserze = (r) => { inr.krok(r.kosci, od.t); if (!((p.g.userData.lodAkt ?? 0) > 0)) korygujRece(r.kosci, r.korzen); }; } // G4.25: wygładzanie inercyjne przejść na każdym LOD (kamera TV = LOD 1/2); korekta rąk tylko z bliska
