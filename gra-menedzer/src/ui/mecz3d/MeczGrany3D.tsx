@@ -187,6 +187,11 @@ const BLISKO_NAS = 1.08;
  *  ciemniejsza i bardziej nasycona niż W1 z kompozytorem — kompensacja ekspozycją ACES (×), światłem nieba (×) i nasyceniem albeda
  *  murawy (×). Cel: W1 noc „slaby” ≈ iPhone 17 (L murawy ~0,56, nasycenie ~0,65; kontrast_murawy.py). MODEL. */
 const BEZ_KOMPOZYTORA_NOC = { ekspozycja: 1.3, niebo: 1, nasMurawy: 0.84 };
+/** Murawa nocą, scena 26.12 (wzór gracza: wieczorny mecz Lecha w transmisji — średnia, ciepła zieleń, równe światło; było limonkowo
+ *  i za jasno: W1 noc H 93°, S 0,65, L 0,56). Albedo murawy nocą: nasycenie ×nas, jasność ×jasn, odcień +odcien° (HSL) — W1 noc
+ *  ok. H 100°, S 0,55, L 0,45 (zrzuty.mjs --kalibracja --noc, mh). Wszystkie szczeble (niska/minimalna dokładają BEZ_KOMPOZYTORA_NOC);
+ *  dzień bez zmian. MODEL. */
+const MURAWA_NOC = { nas: 0.82, jasn: 0.72, odcien: 4 };
 /** Zbliżenia (rez „zblizenie”, kamera narzędzi / studia, odległość kamera–cel < odleglosc m; 2.1.24): niższa ekspozycja ACES (biel
  *  strojów ≤ ~90%, skóra z rysami — arkusz S5 2.1.24; noc pod jupiterami biel jaśniejsza → 0,6) i blask tylko ze źródeł światła (próg bloomu przed ACES wyżej, słabszy).
  *  Przejście płynne (stała czasu `tau` s, ~95% po 3·tau). Szeroki plan TV (W1 dzień/noc 74ecd27bd / 20bb1e032) bez zmian. MODEL. */
@@ -406,6 +411,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         const szronMurawy = pogodaW === "snieg" && (kD as { murawa?: string }).murawa !== "podgrzewana" ? ((wm?.snieg ?? 0) > 0.3 ? 0.6 : 0.3) : 0;
         const wk = wariantKoszenia(kD.nazwa, kD.poziom ?? 1);
         for (const mm of mats) ustawMurawe(mm, wm ? { wzor: wm.wzor, pasy: wm.pasy, wysokosc: wm.wysokoscMm, logo: wm.logo, sztuczna: wm.sztuczna, zuzycie: wm.zuzycie, snieg: wm.snieg > 0.3, mokro: pogodaW === "deszcz" ? 0.8 : 0, szron: szronMurawy } : { wzor: wk.wzor === "brak" ? "pasy" : wk.wzor, pasy: Math.max(18, wk.pasy), wysokosc: 10, zuzycie: 0, snieg: false, mokro: pogodaW === "deszcz" ? 0.8 : 0, szron: szronMurawy }); } // wysokość — parametr modułu murawy dobrany pomiarem do kontrastu pasów 6–9% (FILMY_ANALIZA §5, scripts/mecz3d/kontrast_murawy.py)
+        if (noc && !dys) { const kol = new Set<THREE.Color>(); stad.grupa.traverse((x) => { const kU = ((x as THREE.Mesh).material as THREE.Material | undefined)?.userData?.murawa?.uKol?.value as THREE.Color | undefined; if (kU && !kol.has(kU)) { kol.add(kU); const h = { h: 0, s: 0, l: 0 }; kU.getHSL(h); kU.setHSL((h.h + MURAWA_NOC.odcien / 360) % 1, h.s * MURAWA_NOC.nas, h.l * MURAWA_NOC.jasn); } }); } // murawa nocą (MURAWA_NOC)
         if (kompNoc) { const kol = new Set<THREE.Color>(); stad.grupa.traverse((x) => { const kU = ((x as THREE.Mesh).material as THREE.Material | undefined)?.userData?.murawa?.uKol?.value as THREE.Color | undefined; if (kU && !kol.has(kU)) { kol.add(kU); const h = { h: 0, s: 0, l: 0 }; kU.getHSL(h); kU.setHSL(h.h, h.s * BEZ_KOMPOZYTORA_NOC.nasMurawy, h.l); } }); }
         // słaby szczebel (niska / minimalna): tani wariant materiału murawy sesji 7 (47b8e6a5e) o wspólnych uniformach — pomiar SE2/Mali CPU ×4
         if (nisko) stad.grupa.traverse((x) => { const ms = x as THREE.Mesh; if (ms.isMesh && !Array.isArray(ms.material) && (ms.material as THREE.Material)?.userData?.murawa) ms.material = tanaMurawa(ms.material as THREE.Material) ?? ms.material; });
@@ -582,7 +588,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       { const kd = nowaKlatka(bufor), v = new THREE.Vector3(); narz.obrazBufora = (n) => n < bufor.pierwszy || n >= bufor.licznik ? null : obrazPilki(bufor.odczyt(n, kd), v).toArray(); }
       let powt: { odtw: OdtwarzaczPowtorki; xBramki: number; zGolu: number; kam: StanKamery; tkaniny: ReturnType<typeof stanTkanin>; tR: number; wrocila: boolean; /** ostatnia klatka nagrania */ ostR: number; /** dobieg piłki do siatki (x, y, z po 1/60 s) */ ogon: Float64Array } | null = null;
       const klPrev = nowaKlatka(bufor); // klatka przed ostatnią (ruch ciał w dobiegu)
-      let golZa = -1, golX = 0, golZ = 0, golT = -1, strzalT = -1;
+      let golZa = -1, golX = 0, golZ = 0, golT = -1, strzalT = -1, zblPoGolu = false;
       const pomin = () => { powt?.odtw.pomin(); }; window.addEventListener("pointerdown", pomin);
       let minutaGotowa = true, czekaNaMinute = false, przedM: ReturnType<typeof przedMinuta> | null = null, prosbaT = 0;
       // LOD szkieletów wg szczebla: dalekie postacie przeliczane co 2.–3. klatkę na słabszych szczeblach (wygląd z bliska bez zmian,
@@ -667,6 +673,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
             const og = (() => { if (ostatni - 1 < pierwszy) return new Float64Array(0); const a = nowaKlatka(bufor), b = nowaKlatka(bufor); bufor.odczyt(ostatni - 1, a); bufor.odczyt(ostatni, b); return dobiegPilki([...a.pilka], [...b.pilka], golX, BRAMKA, R_PILKI * 1.6); })();
             const nS = strzalT >= 0 && golT - strzalT < 4 ? bufor.numerCzasu(strzalT) : -1, plan = planPowtorki({ pierwszy, ostatni: ostatni + og.length / 3, gol, strzal: nS >= 0 ? nS : gol - 42 });
             if (plan.length) powt = { odtw: new OdtwarzaczPowtorki(plan), xBramki: golX, zGolu: golZ, kam: nowyStanKamery(), tkaniny: stanTkanin(siatki), tR: 0, wrocila: false, ostR: ostatni, ogon: og }; } }
+          if (golZa === 0 && !powt && zblPoGolu) { zblPoGolu = false; rez.wymus("zblizenie", 3.2); } // bez powtórki (krótkie nagranie) — zbliżenie od razu
           let iz = 0; for (const c of od.ciala.values()) if (Math.abs(c.p[0]) > 46) { (_zaw[iz] ??= new THREE.Vector3()).set(c.p[0] * fs, c.y, c.p[1] * fs); iz++; }
           _zaw.length = iz;
           krokTkaninSceny(siatki, 1 / 60, narz.samaPilka ? narz.t : od.t, _pil, R_PILKI, _zaw, wiatrSiatki);
@@ -682,7 +689,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
           if (z.typ === "strzal") strzalT = z.t;
           if (z.typ === "gol") { try { oRef.current.onGol?.(); } catch { /* */ } golZa = 75; golX = Math.sign(z.x * flip()) * (BOISKO.dl / 2); golZ = z.z * flip(); golT = z.t; } // bramka z wymiarów boiska (hala / plaża — nie 52,5 m 11 × 11) // powtórka: 1,25 s po golu (radość, siatka)
           if (z.typ === "gol" && z.sd !== undefined) { wynik = z.sd === 0 ? [wynik[0] + 1, wynik[1]] : [wynik[0], wynik[1] + 1]; (ubior as { ledGola?: (mm: MeczLive, st: "dom" | "gosc", k?: string) => void }).ledGola?.(m, z.sd === 0 ? "dom" : "gosc", z.kto); // LED gola wg rozgrywek (sesja 7, cf8068629: tylko gospodarze, UEFA czysto) rez.wymus("zblizenie", 3.2);
-            rez.wymus("zblizenie", 3.2); // [mecz3d] 2.1.24: zbliżenie po golu — wywołanie przypadkiem trafiło do komentarza przy scaleniu haka LED (509a56a1e)
+            zblPoGolu = true; // 2.1.26 (wzór gracza): akcja w TV → powtórki → strzelec z bliska ok. 3 s; bez powtórki — zbliżenie od razu (niżej)
             }
           const t = napisZdarzenia(z.typ); if (t && z.typ !== "gol") { napis = t; napisT = 2.6; }
           // rzut wolny (PLAN_MECZ3D pkt 18, film 6): w zasięgu strzału (≤ 35 m od środka bramki — MODEL) kamera nisko za wykonawcą
@@ -706,7 +713,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         let kl: import("./powtorka").KlatkaPowtorki | null = null, nrOdtw = -1, ogI = -1; const dtR = ck ?? Math.min(0.05, msK / 1000);
         if (powt) {
           const O = powt.odtw; O.krok(dtR); powt.tR += dtR;
-          if (O.naZywo && !powt.wrocila) { powt.wrocila = true; przywrocTkaniny(siatki, powt.tkaniny); }
+          if (O.naZywo && !powt.wrocila) { powt.wrocila = true; przywrocTkaniny(siatki, powt.tkaniny); if (zblPoGolu) { zblPoGolu = false; rez.wymus("zblizenie", 3.2); } } // strzelec z bliska po powtórkach (gra stała w powtórce)
           if (O.faza === "koniec") { powt = null; napis = null; napisT = 0; }
           else if (O.pokazuje) {
             nrOdtw = O.numerKlatki; ogI = powt.ogon.length && nrOdtw > powt.ostR ? Math.min(nrOdtw - powt.ostR - 1, powt.ogon.length / 3 - 1) : -1;
