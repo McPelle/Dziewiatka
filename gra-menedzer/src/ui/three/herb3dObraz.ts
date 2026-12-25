@@ -12,7 +12,7 @@ import type { Klub, StanGry } from "../../engine/types";
 import { kluczHerbu, nazwaPierwszejDruzyny } from "../herbKlucz";
 import { herbDlaNazwy } from "../herbZNazwy";
 import { kontrast, projektHerbuGen, type ProjektHerbuGen, type ProjektHerbuWlasny } from "../herbGenProjekt";
-import { herbFederacji, svgFederacji, wczytajHerbyFederacji } from "../reprezentacje/herbFederacji";
+import { herbFederacji, kodKadry, svgFederacji, wczytajHerbyFederacji } from "../reprezentacje/herbFederacji";
 
 export type KlubHerbu3D = Pick<Klub, "nazwa" | "herb"> & Partial<Pick<Klub, "herbWlasny" | "zalozony" | "herbProjekt" | "id">>;
 /** Czyj herb: klub ze świata gry, klub po nazwie albo federacja (reprezentacja, kod FIFA: „POL”, „ESP”…). */
@@ -45,6 +45,9 @@ export function zrodloHerbu3D(cel: CelHerbu3D): ZrodloObrazuHerbu3D {
     return f ? { typ: "zasob", zasob: f, klucz: `fed:${kod}` } : { typ: "svg", svg: svgFederacji(kod, cel.emblemat, cel.barwy), klucz: `fedsvg:${kod}` };
   }
   const h = herbDlaNazwy(cel.s, cel.nazwa, "bezKlubu", cel.kraj);
+  // G60 (sesja 7): nazwa reprezentacji (hala/plaża, kadry z nazwy) — herb federacji z tego samego źródła co w 2D, nie emblemat z nazwy
+  const kodK = h.typ === "klub" ? undefined : kodKadry(cel.nazwa); // klub ze świata gry ma pierwszeństwo; dopasowanie pliku po nazwie (np. „Jordania Sopot”) — nie
+  if (kodK) return zrodloHerbu3D({ federacja: kodK });
   if (h.typ === "klub") return zrodloKlubu(h.klub);
   if (h.typ === "plik") return zrodloKlubu({ nazwa: h.nazwa, herb: h.klucz });
   if (h.typ === "barwy") return { typ: "emblemat", nazwa: h.nazwa, tlo: h.barwy[0], akcent: h.barwy[1], rok: h.rok, klucz: `gen:${h.nazwa}:${h.barwy.join("")}:{}` };
@@ -107,7 +110,7 @@ function rysujEmblemat(g: CanvasRenderingContext2D, N: number, pj: ProjektHerbuG
 /** Płótno N×N z herbem (przezroczyste tło), wpisanym w `wypelnienie` boku. null — brak herbu / błąd obrazu. */
 export async function obrazHerbu3D(cel: CelHerbu3D, N = 512, wypelnienie = 0.9): Promise<{ plotno: HTMLCanvasElement; klucz: string } | null> {
   if (typeof document === "undefined") return null;
-  if ("federacja" in cel) await wczytajHerbyFederacji();
+  if ("federacja" in cel || ("nazwa" in cel && kodKadry(cel.nazwa))) await wczytajHerbyFederacji();
   const z = zrodloHerbu3D(cel); if (z.typ === "brak") return null;
   const c = document.createElement("canvas"); c.width = c.height = N; const g = c.getContext("2d"); if (!g) return null;
   if (z.typ === "emblemat") {
