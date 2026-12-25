@@ -22,3 +22,8 @@ export function subskrybujPrzedmecz(f: () => void): () => void { sluchacze.add(f
 
 /** Hak Reacta: nakładka przerysowuje się przy zmianie flagi. */
 export const useTrwaPrzedmecz = (): boolean => useSyncExternalStore(subskrybujPrzedmecz, trwaPrzedmecz, trwaPrzedmecz);
+
+/** 2.1.25: wyjście drużyn czeka na dłuższy korytarz (kamera ujęcia „tunel” startowała za jego końcem) — mecz zaczyna się od razu, jak w 2.1.24.
+ *  Narzędzia i testy włączają je kluczem dz_przedmecz="1"; w 2.1.26 wraca na stałe (true). */
+const WYJSCIE_GOTOWE = false;
+export const wyjscieWGrze = (): boolean => { if (WYJSCIE_GOTOWE) return true; try { return typeof localStorage !== "undefined" && localStorage.getItem("dz_przedmecz") === "1"; } catch { return false; } };
