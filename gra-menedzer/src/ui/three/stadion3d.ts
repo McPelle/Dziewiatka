@@ -15,7 +15,7 @@ import type { Klub, StanGry } from "../../engine/types";
 import type { Budowa } from "../../engine/budowy";
 import { barwyKlubu } from "../../data/barwy";
 import { ksztaltOgolny, ksztaltRealny, ksztaltZDachami } from "./ksztaltTrybun";
-import { DL, SZ, DL as DL_SC, SZ as SZ_SC, DACH_FALE, Geo, frontBoku, kolor, zbudujTrybuny, type MiejscaKibicow, type Strona, type Trybuny3D } from "./trybuny3d";
+import { DL, SZ, DL as DL_SC, SZ as SZ_SC, DACH_FALE, Geo, frontBoku, kolor, budujTrybuny, type MiejscaKibicow, type Strona, type Trybuny3D } from "./trybuny3d";
 import { typOtoczenia, zbudujOtoczenieKlubu } from "./otoczenie3d";
 import { dodajDetale, dnaStadionu, lokalneFirmy, paletaBand, type OprawaTablicy } from "./detaleStadionu";
 import { czesciDetalu } from "./zasobyBlender";
@@ -306,7 +306,8 @@ export function wysokoscKameryOrbity(grupa: THREE.Object3D, r: number, y: number
   const h = (grupa.userData.wysokoscTrybun as number | undefined) ?? 0;
   return h <= 30 ? y : Math.max(y, r * Math.min(0.9, ((h - 30) / 30) * 0.9));
 }
-export interface OpcjeStadionu { wiatrRozny?: WiatrRozny; noc: boolean; wieczor?: boolean; snieg: boolean; deszcz: boolean; widzowie: number; budowy?: Budowa[]; lekka?: boolean;
+export interface OpcjeStadionu { /** budowa w krokach (scena meczu: Stadion3D.kroki wykonywane po kolei z przerwą na klatkę);
+  bez tej opcji — jednym ciągiem jak dotąd (podglądy, menu, stara scena, testy) */ wKrokach?: boolean; wiatrRozny?: WiatrRozny; noc: boolean; wieczor?: boolean; snieg: boolean; deszcz: boolean; widzowie: number; budowy?: Budowa[]; lekka?: boolean;
   /** P6: mini-miasto dnia meczowego wokół stadionu (bramy, kasy, parkingi, budki) — tylko widok stadionu z menu */ miniMiasto?: boolean;
   /** mróz w dniu meczu (temperatura ≤ 0 °C z pogody meczu) — zasuwa dach rozsuwany jak deszcz i śnieg */ mroz?: boolean;
   /** 2.1.20 (sesja 5, G5.18): kibice 3D (postać 4K) w bliskich rzędach także w trybie lekkim — budżet osób na klatkę i zasięg [m]
@@ -475,7 +476,11 @@ vec3 albKib = diffuseColor.rgb; // albedo kibica przed krokami sceny (np. przyci
 export interface ObrysTrybuny { klucz: string; min: THREE.Vector3; max: THREE.Vector3; srX: number; srZ: number }
 export interface Stadion3D { /** grupa otoczenia (miasto/wieś/OSM) — klin kamery TV */ otoczenie?: THREE.Object3D; /** obrysy trybun z miejscami (S, N, W, E, narożniki…) */ obrysy?: ObrysTrybuny[]; grupa: THREE.Group; kibice?: THREE.InstancedMesh; kibiceBaza: Float32Array; reflektory: THREE.Object3D[]; siatki: THREE.Mesh[]; aktualizuj: (t: number, emocje: number, r?: ReakcjeTrybun) => void; ledy?: Ledy; goscieDiag?: string[];
   /** tablica wyników (skróty drużyn, wynik, minuta) — przerysowywana tylko przy zmianie */ tablica?: (dom: string, gosc: string, gd: number, gg: number, min: number, karne?: string, oprawa?: OprawaTablicy) => void;
-  /** fala meksykańska (0 = brak, 1 = pełna), latarki telefonów, wychodzenie kibiców (ułamek, który wyszedł) */ fala?: (sila: number) => void; latarki?: (wl: boolean) => void; kibiceWychodza?: (ulamek: number) => void }
+  /** fala meksykańska (0 = brak, 1 = pełna), latarki telefonów, wychodzenie kibiców (ułamek, który wyszedł) */ fala?: (sila: number) => void; latarki?: (wl: boolean) => void; kibiceWychodza?: (ulamek: number) => void;
+  /** tylko przy OpcjeStadionu.wKrokach: kroki budowy do wykonania PO KOLEI (między nimi przerwa na klatkę). Lista rośnie w trakcie
+   *  (kibice — krok na trybunę): iterować `for (let i = 0; i < kroki.length; i++)`. Po ostatnim kroku obiekt jest kompletny,
+   *  identyczny jak bez kroków; do tego czasu poza `grupa` pola stadionu mogą być puste. */ kroki?: (() => void)[];
+  /** dokończenie budowy od razu (pozostałe kroki jednym ciągiem) — np. przy przerwaniu ładowania */ dokoncz?: () => void }
 
 /** R35: zużycie murawy z liczby meczów rozegranych na tym boisku w sezonie (gospodarz w lidze), pory roku i pogody — zamiast
  *  „kolejka % 17”, które resetowało murawę w połowie rundy. Podgrzewana regeneruje się lepiej; po przerwie zimowej odrost. */
@@ -491,8 +496,23 @@ export function zuzycieMurawy(s: StanGry, klub: Klub, nisko: boolean, mokro: boo
 export { mrozDachu } from "./dachMroz";
 
 export function zbudujStadion(s: StanGry | null, klub: Klub, o: OpcjeStadionu): Stadion3D {
+  // budowa jako generator: te same instrukcje w tej samej kolejności (to samo losowanie r()), przerwy tylko między działami —
+  // bez wKrokach wszystko od razu (wynik bit w bit jak dotąd); z wKrokach pierwszy dział od razu, reszta w Stadion3D.kroki
+  const wynik = {} as Stadion3D, gen = budujStadion(s, klub, o, wynik), ms: Record<string, number> = {};
+  const krok = (): boolean => { const t0 = performance.now(); const r = gen.next(); const nazwa = r.done ? "koniec" : r.value; ms[nazwa] = Math.round((ms[nazwa] ?? 0) + performance.now() - t0); return !r.done; };
+  if (typeof window !== "undefined") (window as unknown as { __stadionKrokiMs?: Record<string, number> }).__stadionKrokiMs = ms; // diagnostyka (studio): czasy działów ostatniej budowy
+  if (!o.wKrokach) { while (krok()) { /* jednym ciągiem */ } wynik.grupa.userData.krokiMs = ms; return wynik; }
+  const kroki: (() => void)[] = []; let koniec = false;
+  const dalej = () => { if (koniec) return; if (krok()) kroki.push(dalej); else { koniec = true; wynik.grupa.userData.krokiMs = ms; } };
+  dalej(); // pierwszy dział (podłoże, murawa, bramki, ławki, bandy) od razu — grupa istnieje
+  wynik.kroki = kroki; wynik.dokoncz = () => { while (!koniec) dalej(); };
+  wynik.grupa.userData.krokiMs = ms;
+  return wynik;
+}
+
+function* budujStadion(s: StanGry | null, klub: Klub, o: OpcjeStadionu, wynik: Stadion3D): Generator<string, void, unknown> {
   const r = rng(klub.nazwa);
-  const grupa = new THREE.Group();
+  const grupa = new THREE.Group(); wynik.grupa = grupa;
   const [kol1, kol2] = barwyKlubu(klub.nazwa);
   const poj = klub.pojemnosc;
   const nisko = klub.poziom >= 7;
@@ -586,6 +606,7 @@ export function zbudujStadion(s: StanGry | null, klub: Klub, o: OpcjeStadionu): 
     }
     grupa.add(oznaczWyposazenie(new THREE.Mesh(g.zbuduj(), new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0.6, roughness: 0.4 })), "barierka"));
   }
+  yield "boisko-bandy";
   // ——— trybuny: prawdziwy kształt stadionu (#31) albo typowy wg pojemności ———
   const matTryb = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: THREE.DoubleSide });
   // rzędy krzesełek z Blendera nakładane w shaderze na skośne płaszczyzny trybun (bez UV): u wzdłuż trybuny, v wzdłuż wysokości
@@ -648,7 +669,7 @@ if (vRodzaj < 0.5 || (vRodzaj > 1.5 && vRodzaj < 500.0)) diffuseColor.rgb *= mix
     const m = new THREE.Mesh(g.zbuduj(), matTryb); m.castShadow = !o.lekka; grupa.add(m);
     zrodla.push({ klucz: "L", dolne: lawkiPoz, gorne: [] });
   } else {
-    tryb = zbudujTrybuny(ks, poj, matTryb, { lekka: !!o.lekka, snieg: o.snieg, kol1, kol2, y0: klub.poziom <= 3 ? 1.2 : nisko ? 0.5 : 0.9, dachZamkniety: o.deszcz || o.snieg || !!o.mroz }, Math.floor(r() * 1e6));
+    tryb = yield* budujTrybuny(ks, poj, matTryb, { lekka: !!o.lekka, snieg: o.snieg, kol1, kol2, y0: klub.poziom <= 3 ? 1.2 : nisko ? 0.5 : 0.9, dachZamkniety: o.deszcz || o.snieg || !!o.mroz }, Math.floor(r() * 1e6));
     grupa.add(tryb.grupa); zrodla.push(...tryb.miejsca);
     // sesja 7 (wzorzec Gra B N4): nocą misa ciemna — trybuny dostają ułamek natężenia murawy (Ekstraklasa ~1500–2000 lx na
     // płycie, trybuny wielokrotnie mniej), a stożki jupiterów w scenie świecą na nie prawie jak na boisko; ściemniamy albedo
@@ -659,6 +680,7 @@ if (vRodzaj < 0.5 || (vRodzaj > 1.5 && vRodzaj < 500.0)) diffuseColor.rgb *= mix
     if (zmrok < 1) { matTryb.color.setScalar(zmrok); tryb.grupa.traverse((x) => { const mm = (x as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined; if (mm && /^krzeslaTrybun/.test(mm.name ?? "")) mm.color.setScalar(zmrok); }); }
     grupa.userData.wysokoscTrybun = tryb.gora; // kamery orbitalne podglądu (Stadion3DWidok/Menu): wyżej nad wysoką misą
   }
+  yield "trybuny-wykonczenie";
   const strony = tryb?.strony ?? {};
   // ——— kibice (instancje; osobno dla każdej trybuny, by chować je razem z trybuną przy kamerze „na trybunie") ———
   // każdy kibic: próg wstawania (różne reakcje), czy ma szalik; młyn (trybuna za bramką gospodarzy) stoi i skacze cały mecz
@@ -714,6 +736,7 @@ if (vRodzaj < 0.5 || (vRodzaj > 1.5 && vRodzaj < 500.0)) diffuseColor.rgb *= mix
     (geoK as unknown as { parameters: { height: number } }).parameters.height = 0.9;
     const mtx = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3(1, 1, 1), col = new THREE.Color();
     const wybrane = rozlozWidownie(zrodla, zajete, limitWidowni, DL, SZ, r);
+    yield "widownia";
 
     for (let zi = 0; zi < zrodla.length; zi++) {
       const z = zrodla[zi];
@@ -850,6 +873,7 @@ transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;`);
         grupa.add(im2); rekwizyty.push(rk);
       }
       grupyKibicow.push({ im, baza, prog, mlyn, szal, szalIdx, yaw });
+      yield `kibice:${z.klucz}`; // krok na trybunę (profilWygladu, ubiór, szaliki, flagi)
     }
   }
   const glowni = grupyKibicow.slice().sort((a, b) => b.baza.length - a.baza.length)[0];
@@ -888,6 +912,7 @@ transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;`);
       panel.position.set(mp.x, h + 1, mp.z); panel.lookAt(0, 0, 0); grupa.add(panel); reflektory.push(panel);
     }
   }
+  yield "oswietlenie";
   // ——— tablica wyników (modele z Blendera w detalach stadionu; prosta bryła tylko, gdy modele jeszcze niewczytane) ———
   const tp = tryb?.tablica;
   const detale = dodajDetale(grupa, { nazwa: klub.nazwa, skrot: klub.skrot ?? klub.nazwa.slice(0, 3), poziom: klub.poziom, poj, kol1, kol2, ks, strony, y0: klub.poziom <= 3 ? 1.2 : nisko ? 0.5 : 0.9,
@@ -949,6 +974,7 @@ transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;`);
     const sg = new THREE.BufferGeometry(); sg.setAttribute("position", new THREE.Float32BufferAttribute(siatkaPos, 3)); sg.setAttribute("uv", new THREE.Float32BufferAttribute(siatkaUv, 2)); sg.computeVertexNormals();
     const siatka = new THREE.Mesh(sg, new THREE.MeshBasicMaterial({ map: t, transparent: true, alphaTest: 0.3, side: THREE.DoubleSide, depthWrite: false })); siatka.name = "siatkaOgrodzenia"; grupa.add(siatka);
   }
+  yield "detale";
   // ——— otoczenie: metropolia / miasto / wieś (#32) ———
   const typ = typOtoczenia(klub, s, ksReal); let otoczenieGr: THREE.Group | undefined;
   { // prawdziwe otoczenie z OSM (bez zabudowy w prostokącie stadionu) albo proceduralne
@@ -959,6 +985,7 @@ transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;`);
     ot.grupa.userData.otoczenie = true; otoczenieGr = ot.grupa; // klin kamery TV (klinKameryTV) tnie tylko otoczenie
     grupa.add(ot.grupa);
   }
+  yield "otoczenie";
   // ——— place budowy: ogrodzenie, dźwig, robotnicy ———
   for (const b of o.budowy ?? []) {
     const bud = new THREE.Group();
@@ -1001,7 +1028,7 @@ transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;`);
   if (o.miniMiasto) { try { dodajMiniMiasto(grupa, s, klub, { obrysy, lekka: !!o.lekka, noc: o.noc, wieczor: !!o.wieczor, snieg: o.snieg, deszcz: o.deszcz, widzowie: o.widzowie, goscie: o.goscie?.ile, kol1, kol2, skrot: klub.skrot, zasieg: tryb?.zasieg ?? 75 }); } catch { /* mini-miasto to dodatek — nigdy nie psuje sceny */ } }
   grupa.userData.trybuny = { fala, latarki, kibiceWychodza }; // 2.1.24: reżyser trybun nowej sceny (hak otoczenia) — fala, latarki, wychodzenie
   grupa.userData.obrysy = obrysy; // 2.1.24: obrysy trybun dla haka otoczenia nowej sceny (mecz3d/haki — kontekst daje samą grupę): młyn, race, oprawy
-  return { obrysy, grupa, kibice, kibiceBaza, reflektory, siatki, aktualizuj, ledy, tablica: detale.tablica, fala, latarki, kibiceWychodza, goscieDiag, otoczenie: otoczenieGr };
+  Object.assign(wynik, { obrysy, grupa, kibice, kibiceBaza, reflektory, siatki, aktualizuj, ledy, tablica: detale.tablica, fala, latarki, kibiceWychodza, goscieDiag, otoczenie: otoczenieGr });
 }
 
 /** Robotnik budowlany (2.1.12): pełna postać z ubiorem roli (kamizelka z napisem, spodnie robocze, buty, kask) z jednego źródła

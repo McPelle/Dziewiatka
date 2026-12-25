@@ -749,6 +749,10 @@ function ukrywana(m: THREE.Mesh, warunek: (cam: THREE.Camera) => boolean) {
 }
 
 export function zbudujTrybuny(ksWe: KsztaltStadionu, poj: number, mat: THREE.Material, o: OpcjeTrybun, ziarno: number): Trybuny3D {
+  const g = budujTrybuny(ksWe, poj, mat, o, ziarno); let r = g.next(); while (!r.done) r = g.next(); return r.value;
+}
+/** Budowa trybun w krokach (generator): po każdej trybunie i po narożnikach przerwa — stadion3d (wKrokach) dzieli ją między klatki. */
+export function* budujTrybuny(ksWe: KsztaltStadionu, poj: number, mat: THREE.Material, o: OpcjeTrybun, ziarno: number): Generator<string, Trybuny3D, unknown> {
   const profil = ksWe as KsztaltStadionu & { bursztyn?: boolean; detaleSiedzen?: boolean };
   const ks = dopasujDoPojemnosci(ksWe, poj); // trybuny z mapy często mieszczą ułamek pojemności klubu — patrz wyżej
   const grupa = new THREE.Group();
@@ -877,6 +881,7 @@ export function zbudujTrybuny(ksWe: KsztaltStadionu, poj: number, mat: THREE.Mat
     if (!gG.pusta) { const m = new THREE.Mesh(gG.zbuduj(), mat); m.name = "trybuna:" + b.st + ":gora"; m.castShadow = cien; m.receiveShadow = cien; ukrywana(m, (cam) => ukryjGorne(cam) || ukryjWszystko(cam)); grupa.add(m); }
     if (!gP.pusta && matPrzezr) { const m = new THREE.Mesh(gP.zbuduj(), matPrzezr); m.name = "trybuna:" + b.st + ":dachPrzezr"; m.renderOrder = 2; ukrywana(m, (cam) => ukryjGorne(cam) || ukryjWszystko(cam)); grupa.add(m); }
     miejsca.push({ klucz: st, dolne, gorne, ukryj: (cam) => ukryjWszystko(cam) ? 2 : ukryjGorne(cam) ? 1 : 0 });
+    yield `trybuny:${b.st}`; // krok budowy na trybunę (scena meczu: stadion3d wKrokach)
   }
   if (rogi.length) {
     const g = new Geo(), gPR = new Geo(), dolne: number[] = [], gorne: number[] = [], krzR: number[] = [];
@@ -899,6 +904,7 @@ export function zbudujTrybuny(ksWe: KsztaltStadionu, poj: number, mat: THREE.Mat
     const m = new THREE.Mesh(g.zbuduj(), mat); m.name = "trybuna:rogi"; m.castShadow = !o.lekka; m.receiveShadow = !o.lekka; grupa.add(m);
     if (!gPR.pusta && matPrzezr) { const mp = new THREE.Mesh(gPR.zbuduj(), matPrzezr); mp.name = "trybuna:rogi:dachPrzezr"; mp.renderOrder = 2; grupa.add(mp); }
     miejsca.push({ klucz: "X", dolne, gorne });
+    yield "trybuny:X";
   }
   // ——— dach rozsuwany nad murawą (Narodowy, Bernabéu, Amsterdam…): zasunięty tylko przy deszczu/śniegu/mrozie ———
   // Membrana na szynach od krawędzi dachu do krawędzi (prostokąt otworu = fronty trybun + okap), lekko półprzezroczysta.
