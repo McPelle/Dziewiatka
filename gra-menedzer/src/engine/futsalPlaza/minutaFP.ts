@@ -40,6 +40,9 @@ export interface MinutaFP {
   /** 2.1.26 (H25): przekroczenia 4 sekund przy wznowieniu w tej minucie (futsal; Przepisy 13–17 — sędzia odlicza ręką, rzut wolny pośredni
    *  dla rywala): drużyna, która przekroczyła, czas [s]. Liczba z wyniku silnika (MeczFP.c4), czas — hasz (MODEL). Tylko do pokazania. */ czterySekundy?: { kto: 0 | 1; t: number }[];
   /** 2.1.26 (H26): plaża — faul w tej minucie: rzut wolny wykonuje sfaulowany (Beach Soccer Laws 2024/25, Przepis 13.2 — przepisyMeczu.wykonawcaRzutu) */ wolnyWykonuje?: string;
+  /** 2.1.27 (nagrania MŚ, P142): technika strzału gola tej minuty z relacji (planRelacjiFP — „przewrotka!”, „nożyce z powietrza”, wolej):
+   *  strzelec → technika; scena 3D gra klip studia strzalPrzewrotka (lądowanie na plecach, wstawanie) / strzalWolej. Tylko do pokazania. */
+  technika?: Record<string, import("./relacja").TechnikaGolaFP>;
 }
 
 /** Rzut z 10 m (DFKSAF) w planie meczu: czas [s], drużyna wykonująca (0 — gospodarze), który to faul akumulowany faulujących w połowie,
@@ -157,6 +160,7 @@ export function minutaFP(s: StanGry, L: LigaFP, kol: number, m0: MeczFP, min: nu
   if (r10) { /* sekwencja rzutu z 10 m już zakończona strzałem */ }
   else if (dG[kto]) sek.push({ x: X(100), y: 44 + u01(`${K}|g|${min}`) * 12, h: 0.4, nosnik: strzelec, zdarzenie: "gol" });
   else if (strz[kto]) sek.push({ x: X(99), y: 44 + u01(`${K}|o|${min}`) * 12, h: 0.8, nosnik: sk[1 - kto][0], zdarzenie: u01(`${K}|c|${min}`) < 0.45 ? "obrona" : "strzal" });
+  const techG = !r10 && dG[kto] && strzelec ? P.gole.find((g) => g.t >= t0 && g.t < t1 && (g.kto === m.a ? 0 : 1) === kto)?.technika : undefined; // 2.1.27
   // 2.1.20: asystent AUTO — wynik przed tą minutą (z relacji), lotny bramkarz i zmiany hokejowe (ta sama funkcja dla obu drużyn)
   const przed: [number, number] = [P.gole.filter((g) => g.t < t0 && g.kto === m.a).length, P.gole.filter((g) => g.t < t0 && g.kto !== m.a).length];
   const lotny: [boolean, boolean] = [lotnyAuto(L.dysc, min, przed[0], przed[1]), lotnyAuto(L.dysc, min, przed[1], przed[0])];
@@ -166,5 +170,5 @@ export function minutaFP(s: StanGry, L: LigaFP, kol: number, m0: MeczFP, min: nu
   const A = L.druzyny[m.a]?.nazwa;
   const timeouty = fut ? P.wpisy.filter((w) => w.t >= t0 && w.t < t1).flatMap((w) => { const x = RE_PRZERWY_NA_ZADANIE.exec(w.tekst); return x ? [{ kto: (x[1] === A ? 0 : 1) as 0 | 1, t: w.t }] : []; }) : [];
   const czterySekundy = fut && m.c4 ? ([0, 1] as const).flatMap((j) => Array.from({ length: m.c4![j] }, (_, k) => ({ kto: j, t: 30 + Math.floor(u01(`${K}|4s|${j}|${k}`) * (P.czas - 60)) }))).filter((c) => c.t >= t0 && c.t < t1) : [];
-  return { sek, delta: { strz, faule, gole: dG }, kartki, fauleAkum: akum, okres, lotny, ...(naBoisku ? { naBoisku } : {}), ...(rzuty10m.length ? { rzuty10m } : {}), ...(timeouty.length ? { timeouty } : {}), ...(czterySekundy.length ? { czterySekundy } : {}), ...(wolny ? { wolnyWykonuje: wolny } : {}) };
+  return { sek, delta: { strz, faule, gole: dG }, kartki, fauleAkum: akum, okres, lotny, ...(naBoisku ? { naBoisku } : {}), ...(rzuty10m.length ? { rzuty10m } : {}), ...(timeouty.length ? { timeouty } : {}), ...(czterySekundy.length ? { czterySekundy } : {}), ...(wolny ? { wolnyWykonuje: wolny } : {}), ...(techG && strzelec ? { technika: { [strzelec]: techG } } : {}) };
 }

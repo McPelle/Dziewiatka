@@ -755,6 +755,12 @@ Co z ✗: boso na plaży i brak getrów — kod sesji 5 (93b7484fc) wejdzie przy
 - Ta sama osoba ma tę samą twarz, DNA, głos, imię i nazwisko co w 11 × 11. Każdy gra w lidze w jednej drużynie, numery w drużynie się nie powtarzają, bramkarz jest pierwszy. Dobór jest deterministyczny (hasz), bez losowania świata, ok. 7 ms na ligę.
 - MODEL: dobór z klubów regionu (futsal i plaża w Polsce to głównie zawodnicy klubów amatorskich i półzawodowych) i kadra 12 osób.
 - `scenaMeczuFP` gra tymi osobami (piątka i ławka). Przy niepełnej kadrze zostaje skład zastępczy.
+- 2.1.26 (sesja 2, a6cf8abdc): kadry są w STANIE GRY, nie w pamięci modułu — opcjonalne pole `LigaFP.kadryFP = { sig, k, dr }`:
+  `sig` — podpis udziałów osób gry w dyscyplinie (dołączenie, przejście, koniec), `k` — kadry drużyn (indeks drużyny → id, [0] = bramkarz),
+  `dr` — nazwy drużyn w chwili liczenia. Zasada: kadra zapisana obowiązuje, dopóki zgadzają się `sig`, liczba i nazwy drużyn oraz wszystkie
+  osoby kadry są w świecie; inaczej liczona od nowa (ten sam deterministyczny dobór) i zapisywana. Dzięki temu gra ciągła i gra po wczytaniu
+  zapisu dają te same kadry, a więc ten sam `MeczFP.sklady` (protokół zawodów, skład z dnia meczu). Kadry innych lig (`kadryFP` w ich stanie)
+  wykluczają osoby już zajęte — niezależnie od kolejności wywołań. Dawna pamięć modułu (CACHE po `s.zawodnicy`) usunięta.
 
 ### Budżet z umów (2.1.20)
 - `budzet.budzetDruzyny`: przychody od sponsorów i producenta strojów są teraz pozycjami z umów drużyny (`umowyDruzynyFP` — wspólny `umowyKlubu`), z nazwą firmy i typem umowy. Kwoty idą z widełek generatora sponsorów 11 × 11 (`generatorSponsorow.widelki`) dla szczebla finansowego drużyny. Dotacja miasta, bilety, nagrody i koszty bez zmian; strumień losowań budżetu bez zmian.
@@ -813,3 +819,10 @@ Opis zmian tej wersji (bez pełnej tabeli audytu). Nic nie budowano od nowa — 
 - **H4 — półfinały MP w piłce plażowej.** Po grupach półfinały A1–B2 i B1–A2 (drugi dzień), finał i mecz o 3. miejsce (trzeci dzień). Źródło formatu: kpzpn.pl (Zgoda Chodecz — 3 mecze grupowe, półfinał, mecz o 3. miejsce); pary krzyżowe — MODEL (regulaminu MP z parami nie znaleziono). Półfinały — osobny strumień losu („|pf”), finał i mecz o 3. miejsce z dotychczasowymi numerami losowań; turnieje utworzone w starych zapisach — bez zmian.
 - **H49 — strój z kreatora dla 3D.** `stroje.strojSceny3dFP(s, zid, dysc)`: futsal — kolor obuwia (`buty`) i podeszwa bez kołków (`korki: null`), plaża — `boso`, opaski w kolorze z kreatora. Scena meczu i widok 360° (obszar sesji 4/5) muszą go jeszcze odczytać dla zawodnika z protokołu.
 - Bez zmian (luki): I i II liga futsalu, ligi ZPN i część drużyn plażowych — fikcyjne, terminarze poza Futsal Ekstraklasą — model (brak oficjalnych źródeł: pzpn.pl / laczynaspilka.pl 403); kary za kartki w futsalu — uproszczone, bez orzeczeń Wydziału Dyscypliny (do 2.2.0 — wymaga tekstu przepisów o karach w futsalu); gala nagród — nagrody indywidualne są, samej gali (wydarzenia jak Gala Ekstraklasy w `engine/nagrody.ts`) nie ma — do 2.2.0, kategorie wymagają źródła.
+
+## Plaża w 3D wg nagrań transmisji mistrzostw świata (2.1.27)
+- Gol z przewrotki / nożyc i z woleja: technika z tekstu relacji (`relacja.planRelacjiFP` — `gole[].technika`, bez nowego losowania; P142, Przepisy Gry w Piłkę Nożną Plażową FIFA 2024/25, Przepis 12) → minuta silnika (`minutaFP.technika`: strzelec → technika) → scena (`mostFP.meczHali.technikaStrzalu` → `userData.typStrzalu`) → gotowe klipy studia ruchu `strzalPrzewrotka` (lądowanie na plecach, `wstawaniePlecy`) i `strzalWolej` (ruchStudio). Piłka przy przewrotce leci z ziemi jak dotąd (luka: bez podbicia w sekwencji).
+- Rozprysk piasku (`ui/futsalPlaza/rozpryskPiasku`): strzał, upadek po faulu, parada — zdarzenia szyny 3D, rozrzut z hasza (bez losowania), krok w czasie sceny. MODEL: liczba ziaren, prędkości 1,5–4,5 m/s, wielkość ziarna w obrazie.
+- Bramkarz po paradzie zostaje na piasku 1,4 s (`scenaMeczuFP.LEZENIE_PO_PARADZIE_PLAZA`, MODEL).
+- Słońce: data meczu z terminarza ligi plażowej (`L.terminy`), godzina 13:00 (`GODZINA_MECZU_PLAZA`, MODEL — silnik nie podaje godzin), położenie słońca z planu pory (tv/slonce) zamiast stałego położenia 11 × 11 — krótkie, ostre cienie.
+- Ślady i nierówności piasku na całym boisku (terenPiasku, 2.1.19), powtórka gola, reakcja trybun i belka strzelca (OprawaZdarzenFP) — były, bez zmian.

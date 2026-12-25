@@ -308,6 +308,12 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       // śnieg (dzień): pełne zachmurzenie — słońce za chmurami (rozproszone, bez ostrych cieni), więcej światła nieba, chłodny balans
       // (MODEL; nasycenie i ekspozycja niżej — niżej, przy korekcie barwnej)
       if (pogodaW === "snieg" && !noc && !dys) { if (sw.slonce) { sw.slonce.intensity *= 0.3; sw.slonce.color.set(0xe6ecf5); sw.slonce.shadow.radius = 8; } sw.hemi.intensity *= 1.35; sw.hemi.color.set(0xdfe7f2); scena.background = new THREE.Color(0xc9d0d8); }
+      // plaża (sesja 3, nagrania transmisji MŚ): słońce z planu pory meczu (poraMeczu: data z terminarza plaży, godzina, miasto — tv/slonce),
+      // nie stałe położenie stadionu 11 × 11 (ok. 47°) — w południe wysoko: krótkie, ostre cienie jak w transmisjach z piasku
+      if (dys?.dyscyplina === "plaza" && sw.slonce && pm.plan && !noc && pm.plan.wysSt > 5) { sw.slonce.position.copy(sw.slonce.target.position).addScaledVector(pm.plan.slonce.kier, 110); sw.slonce.shadow.radius = Math.min(sw.slonce.shadow.radius, 1.5);
+        // bezchmurne południe nad piaskiem: więcej światła wprost ze słońca, mniej rozproszonego (jasny piasek odbija i „zalewał” cienie) —
+        // MODEL: proporcja słońce : niebo dobrana do kontrastu cieni w transmisjach, jasność piasku w słońcu bez zmian (ekspozycja plaży 1,1)
+        sw.hemi.intensity *= 0.6; sw.slonce.intensity *= 1.2; }
       if (dys?.dyscyplina === "futsal") { sw.hemi.intensity = 0; if (sw.slonce) { sw.slonce.intensity = 0; sw.slonce.castShadow = false; } for (const sp of sw.spoty) sp.intensity = 0; } // hala: tylko światło obiektu (hala3d sesji 3: półkula + 4 oprawy + panele LED)
       // mapa cieni: 4096 na szczeblu 4K (iPhone 17 Pro Max), 2048 wysoka, 1024 niżej
       // noc jak Gra B N4: czarne niebo, mgła prawie czarna (misa stadionu ciemna i kontrastowa, boisko w świetle jupiterów)
@@ -704,8 +710,8 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
             napis = null; napisT = 0; }
           const uj: Partial<Record<string, RodzajUjecia>> = { rozny: "rozny", wolny: "wolny", karny: "karny" }; if (uj[z.typ] && (z.typ !== "wolny" || dWolny <= ZASIEG_WOLNEGO)) rez.wymus(uj[z.typ]!, z.typ === "wolny" ? 3.2 : 2.2);
           const p = z.kto ? postacie.get(z.kto) : undefined;
-          if (p && (z.typ === "strzal" || z.typ === "podanie")) { const pz = z.typ === "strzal" ? "strzal" : "podanie"; p.pozaT = p.poza === pz ? Math.max(p.pozaT, 0.4) : 0.45; p.poza = pz; } // zamach zaczęty wcześniej (od.zamach) — bez restartu klipu
-          if (p && z.typ === "obrona") { p.poza = "rzut"; p.pozaT = 0.7; p.kierParady = z.z > 0 ? 1 : -1; }
+          if (p && (z.typ === "strzal" || z.typ === "podanie")) { const pz = z.typ === "strzal" ? "strzal" : "podanie"; p.pozaT = p.poza === pz ? Math.max(p.pozaT, 0.4) : 0.45; p.poza = pz; if (HALA) p.g.userData.typStrzalu = pz === "strzal" ? HALA.technikaStrzalu(z.kto) : undefined; } // zamach zaczęty wcześniej (od.zamach) — bez restartu klipu
+          if (p && z.typ === "obrona") { p.poza = "rzut"; p.pozaT = 0.7 + (HALA?.h.lezeniePoParadzie ?? 0); p.kierParady = z.z > 0 ? 1 : -1; } // plaża (sesja 3): bramkarz chwilę zostaje na piasku na boku (klip parady zatrzymany na końcu)
         }
         if (napisT > 0) { napisT -= dt; if (napisT <= 0) napis = null; }
         // powtórka: klatka z bufora wg odtwarzacza ujęć (zwolnienie, cięcia, plansza), siatki liczone z odtwarzanej piłki — przy cięciu
@@ -739,7 +745,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
           // zamach strzału / podania przed kontaktem (rdzeń: odgrywacz.zamach — kopnięcie po stałym przygotowaniu): klip rusza wcześniej,
           // tak by kontakt stopy z klipu (KONTAKT klipu studia / generatora) wypadł w chwili, gdy rdzeń wypuszcza piłkę
           const zam = od.zamach, zamT = zam && zam.kto === id ? zam : null;
-          if (zamT) { p.poza = zamT.strzal ? "strzal" : "podanie"; p.pozaT = Math.max(p.pozaT, 0.45); }
+          if (zamT) { p.poza = zamT.strzal ? "strzal" : "podanie"; p.pozaT = Math.max(p.pozaT, 0.45); if (HALA) p.g.userData.typStrzalu = zamT.strzal ? HALA.technikaStrzalu(id) : undefined; } // hala / plaża: gol z przewrotki / woleja wg relacji (klip studia)
           { const gl = od.glowka;
             if (gl && (id === gl.zw || id === gl.rw)) {
               const h = od.wyskokGlowki(id); skokG = h > 0;
@@ -823,6 +829,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         // ekspozycja i blask zbliżeń: cel 1 przy bliskim ujęciu, przejście w czasie ściennym (działa też przy zatrzymanej grze)
         ekspozycjaKadru(ujK.poz, ujK.cel, !!narz.kamera || (!powt && rez.teraz.rodzaj === "zblizenie"), msK);
         stad.ledy?.aktualizuj(dt);
+        (stad as { krokEfektow?: (dt: number) => void }).krokEfektow?.(dt); // hala / plaża (sesja 3): rozprysk piasku w czasie sceny (pauza, zwolnienie)
         ubior.klatka(teraz / 1000, 0, dt, m, wynik);
         otoczenie.klatka(teraz / 1000, dt, { m, powtorka: !!powt, kamera });
         { // fazy meczu dla haków (sesja 5: dresy zdjęte najpóźniej przy pierwszej minucie gry); przedmecz (sesja 3) nadaje „wyjscie” i „hymn”
