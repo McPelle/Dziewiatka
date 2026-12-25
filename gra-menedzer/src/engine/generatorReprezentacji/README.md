@@ -15,7 +15,7 @@ Wszystko jest deterministyczne z ziarna kariery i nie używa `Math.random`.
 | `kadrowiczeRealne.ts` | 144 prawdziwych kadrowiczów (A, U-21, U-20, U-17) z datą urodzenia, klubem i dorobkiem. Generuje go `scripts/reprezentacje/dane/ekstrakt.py` |
 | `rozgrywki.ts` | daty i okna, terminarz „każdy z każdym”, symulacja wyniku (Poisson, dogrywka, karne), tabele UEFA z „małą tabelą”, losowanie grup z koszyków |
 | `pula.ts` | pula kandydatów (szczegóły niżej) |
-| `powolania.ts` | wybór kadry według pozycji, oceny sztabu i dostępności; lista rezerwowa; kadry na siebie nie nachodzą (pierwszeństwo ma starsza) |
+| `powolania.ts` | wybór kadry według pozycji, oceny sztabu i dostępności; lista rezerwowa; kadry na siebie nie nachodzą (pierwszeństwo ma starsza). P106: jedna pula (`pulaZgrupowania`) i reguła dostępności (`powodNiedostepnosci`) dla AI i gracza-selekcjonera; `werdyktSztabu` — status i składniki oceny jednego zawodnika dla rozmowy z selekcjonerem (`rozglos/selekcjoner.ts`) |
 | `mecz.ts` | skład, siła z jedenastki, strzelcy, kartki (pauza po 3., 5.… żółtej i po czerwonej), urazy, statystyki (szczegóły niżej) |
 | `etapy.ts` | sezon 2026/27 z rzeczywistości i cykl dla kolejnych sezonów (szczegóły niżej) |
 | `studio.ts` | przetwarzanie dzień po dniu, wiadomości (limit 4 na tydzień, mecze kadry A zawsze), skutki dla klubu, ranking FIFA, świadczenia dla klubów, migracja, przełącznik |

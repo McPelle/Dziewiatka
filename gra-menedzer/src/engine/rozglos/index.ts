@@ -7,3 +7,4 @@ export { PROG_FANKLUBU, zalozFanklub } from "./kibice";
 export { ocenaOferty, przyjmijOferteSponsora, odrzucOferteSponsora, zerwijUmoweSponsora, widokSponsora, type WidokSponsora } from "./sponsor";
 export { rozglosDnia } from "./dzien";
 export { TONY_WYWIADU, NAZWA_TONU_WYWIADU, NAZWA_TONU_WPISU, type TonWywiadu, type TonWpisu } from "../generatorRozmow/rozglos";
+export { analizaSelekcjonera, rozmowaZSelekcjonerem, rozmowaSelekcjoneraZKlubem, zasadyZwolnienia, kwalifikacjaDoKadry, brakiKadrowe, type AnalizaSelekcjonera, type BrakKadrowy, type TematSelekcjonera } from "./selekcjoner"; // P106
