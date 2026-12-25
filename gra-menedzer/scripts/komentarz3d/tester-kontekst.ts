@@ -1,8 +1,10 @@
 // Tester K7 + K8 komentarza: kontekst z danych gry (tabela, forma, serie, rewanż, nowi, kariera gracza, taktyka menedżera)
-// i przepisy ze źródłem (IFAB / PZPN). Uruchom: npx tsx scripts/komentarz3d/tester-kontekst.ts  (GADAJ=1 — każda kontrola)
+// i przepisy ze źródłem (IFAB / PZPN), akumulacja żółtych z ewidencji silnika (K8). Uruchom: npx tsx scripts/komentarz3d/tester-kontekst.ts  (GADAJ=1 — każda kontrola)
 import { ustawZiarno } from "../testy-gry/srodowisko";
 import "../../src/engine/osobyGenerowane/realne";
 import { nowaGra, tabelaLigi } from "../../src/engine/swiat";
+import { skutekZoltejLigowej } from "../../src/engine/przepisyPzpn/kartki";
+import { PAUZA_ZA_NAPOMNIENIA } from "../../src/engine/generatorDyscypliny/przepisy";
 import { rozpocznijKariere } from "../../src/engine/sezon";
 import { dalejDzien } from "../../src/engine/dzien";
 import { SCIEZKI } from "../../src/data/sciezki";
@@ -136,6 +138,47 @@ console.log("• K8: przepisy ze źródłem (IFAB / PZPN), raz w meczu, bez hali
   kh.przyjmij({ typ: "gwizdek", rodzaj: "start" }, 0);
   for (let i = 1; i < 200; i++) { kh.przyjmij({ typ: "odcinek", zd: "spalony", kto: "x", strona: "dom", x: 0, z: 0 }, i * 9000); for (let k = 0; k < 36; k++) kh.tik(i * 9000 + k * 250); }
   ok(hala.profil.oprawa.streszczony ? !wh.some((x) => k8.includes(x.kat)) : true, "hala i plaża: bez przepisów piłki 11-osobowej");
+}
+
+console.log("• K8: akumulacja żółtych kartek — liczba i pauza tylko z ewidencji silnika (liga gracza)");
+{
+  // progi zgodne z rozliczeniem meczu na żywo (mecz.ts: z.kartki % 4 === 0 → pauza, od 12. — 2 mecze)
+  ok(Array.from({ length: 20 }, (_, i) => i + 1).every((n) => PAUZA_ZA_NAPOMNIENIA.pauza(n) === (n % 4 === 0 ? (n >= 12 ? 2 : 1) : 0)), "progi PAUZA_ZA_NAPOMNIENIA = rozliczenie meczu (mecz.ts)");
+  const kadra = s.kluby[s.mojKlub].zawodnicy.slice(0, 3); const [a, b, c] = kadra; const zA = s.zawodnicy[a], zB = s.zawodnicy[b], zC = s.zawodnicy[c];
+  const kop = [zA.kartki, zB.kartki, zC.kartki];
+  zA.kartki = 3; zB.kartki = 2; zC.kartki = 0;
+  const eA = skutekZoltejLigowej(s, a), eB = skutekZoltejLigowej(s, b), eC = skutekZoltejLigowej(s, c);
+  ok(eA?.n === 4 && eA.pauza === 1 && eB?.n === 3 && eB.pauza === 0 && eB.nastepna === 1 && eC?.n === 1 && eC.pauza === 0 && eC.nastepna === 0, `silnik: 3 ŻK + żółta → 4. i pauza 1; 2 ŻK → 3. bez pauzy (${JSON.stringify([eA, eB, eC])})`);
+  zA.kartki = 11; ok(skutekZoltejLigowej(s, a)?.pauza === 2, "12. napomnienie — 2 mecze pauzy");
+  zA.kartki = 3;
+  const strony: Record<string, "dom" | "gosc"> = { [a]: "dom", [b]: "dom", [c]: "gosc" }, nazw: Record<string, string> = { [a]: "Nowak", [b]: "Kowal", [c]: "Wiśniewski" };
+  const graj = (zs: ((id: string) => ReturnType<typeof skutekZoltejLigowej>) | undefined, kto: string, ziarno: number) => {
+    const w: Wypowiedz[] = [];
+    const kom = new Komentator({ osoba: (id) => (strony[id] ? { imie: "Jan", nazwisko: nazw[id], strona: strony[id] } : undefined), bramkarz: () => undefined,
+      druzyny: { dom: "Lech Poznań", gosc: "Pogoń Szczecin" }, poziom: 3, widzow: 3000, pojemnosc: 8000, ziarno, duet: duetMeczu({ dom: "Lech Poznań", gosc: "Pogoń Szczecin", poziom: 3, rozgrywki: "liga" }), zolteSezonu: zs }, (x) => w.push(x));
+    let t = 0; kom.przyjmij({ typ: "gwizdek", rodzaj: "start" }, t);
+    for (let min = 1; min <= 30; min++) { t += 9000; kom.przyjmij({ typ: "minuta", min, polowa: 1, gd: 0, gg: 0, dom: "", gosc: "" }, t);
+      if (min === 20) kom.przyjmij({ typ: "kartka", kolor: "zolta", kto, strona: strony[kto] }, t);
+      for (let k = 0; k < 36; k++) { t += 250; kom.tik(t); } }
+    return w;
+  };
+  const zs = (id: string) => skutekZoltejLigowej(s, id);
+  let pauz = 0, zla = 0, krawedz = 0, bez = 0, bezDanych = 0;
+  for (let z = 1; z <= 20; z++) {
+    const wA = graj(zs, a, z), p = wA.find((x) => x.kat === "kPauzaZolte");
+    if (p) { pauz++; if (!/\b4\./.test(p.tekst) || !/następnym meczu/.test(p.tekst) || !/Now/.test(p.tekst)) zla++; }
+    const wB = graj(zs, b, z), kb = wB.find((x) => x.kat === "kZolteKrawedz");
+    if (kb && /\b3\./.test(kb.tekst) && !wB.some((x) => x.kat === "kPauzaZolte")) krawedz++;
+    if (graj(zs, c, z).some((x) => x.kat === "kPauzaZolte" || x.kat === "kZolteKrawedz")) bez++;
+    if (graj(undefined, a, z).some((x) => x.kat === "kPauzaZolte" || x.kat === "kZolteKrawedz") || graj(() => null, a, z).some((x) => x.kat === "kPauzaZolte")) bezDanych++;
+  }
+  ok(pauz === 20 && !zla, `4. żółta → zdanie z liczbą z silnika i skutkiem „pauza w następnym meczu” (${pauz}/20, złych ${zla})`);
+  ok(krawedz === 20, `3. żółta → „kolejna oznacza pauzę”, bez zdania o pauzie (${krawedz}/20)`);
+  ok(bez === 0, `1. żółta (bez progu) → brak zdania o pauzie (${bez})`);
+  ok(bezDanych === 0, `bez ewidencji ligowej (puchar, UEFA, kadra, hala) albo klasa bez pauz za żółte → nic o akumulacji (${bezDanych})`);
+  const nk = readFileSync("src/ui/komentarz3d/NapisyKomentarza.tsx", "utf8");
+  ok(/const ligowy = !m\.puchar && !m\.juniorzy && !o\.uefa && rodzaj\.rozgrywki === "liga"/.test(nk) && /zolteSezonu = ligowy \?/.test(nk), "NapisyKomentarza: ewidencja żółtych tylko w meczu ligowym ligi gracza");
+  zA.kartki = kop[0]; zB.kartki = kop[1]; zC.kartki = kop[2];
 }
 
 console.log("• K9: puchary i kadry — runda, finał, Superpuchar, dwumecz z silnika; słownik wymowy; VAR wg składu obsady");

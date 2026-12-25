@@ -62,6 +62,9 @@ export interface KontekstKomentarza {
   puchar?: { nazwa: string; dogrywka?: boolean; remis?: boolean; bilans?: { d: number; g: number } };
   /** K8/K9: VAR w tym meczu (generatorSedziow/zasady: skladObsady — Konwencja Sędziowska PZPN zał. 6); brak = liga szczebla 1 */
   var?: boolean;
+  /** K8: ewidencja żółtych kartek z silnika (przepisyPzpn/kartki: skutekZoltejLigowej) — tylko mecz ligowy ligi gracza (podaje
+   *  NapisyKomentarza); brak = komentator nie mówi o akumulacji (puchar, UEFA, kadra, sparing, hala i plaża — inne ewidencje) */
+  zolteSezonu?: (id: string) => { n: number; pauza: number; nastepna: number } | null | undefined;
   /** 2.1.23 (hala): faule akumulowane podaje oprawa z licznika silnika hali (Komentator.fauleAkumulowane), nie ze zdarzeń „faul” */
   fauleZZewnatrz?: boolean;
   /** 2.1.23 (hala): faule akumulowane drużyn w bieżącej połowie na starcie widoku (wznowienie po powtórce) */
@@ -274,8 +277,12 @@ export class Komentator {
         const pola = { ...this.osobaPola("k", z.kto), ...this.druzynaPola(s) }, cz = z.kolor === "czerwona";
         const zolte = this.zolte.get(z.kto) ?? 0; if (!cz) this.zolte.set(z.kto, zolte + 1);
         const druga = (cz && zolte >= 1) || (!cz && zolte >= 1); // K8: druga żółta w meczu (silnik podaje ją jako czerwoną albo żółtą)
+        // K8: akumulacja żółtych w lidze — liczba i skutek WYŁĄCZNIE z ewidencji silnika (pierwsza żółta zawodnika w tym meczu);
+        // mówione także, gdy sam napis o kartce przepadł w kolejce (to informacja o skutku, nie opis akcji)
+        const akum = !cz && !druga && this.akumulacja(z.kto, t, pola);
         if (this.powiedz(cz ? "czerwona" : "zolta", cz ? 9 : 6, cz ? 0.75 : 0.4, t, pola, cz)) {
           if (druga) { this.przepis("eDrugaZolta", t, 3000, pola, 1); return; }
+          if (akum) return; // zamiast oceny kartki przez eksperta
           // ekspert ocenia kartkę: odważny i w słabo zgranym duecie częściej się nie zgadza (opinia postaci, nie przepis)
           // 2.1.23: hala i plaża — osłabienie 2 minuty (futsal: albo do straconego gola) zamiast oceny eksperta
           if (cz && (this.duet.profil.id === "futsal" || this.duet.profil.id === "plaza")) { const kat = this.duet.profil.id === "futsal" ? "fOslabienie" : "plOslabienie"; this.pozniej(t, 2600, () => { this.powiedz(kat, 8, 0.5, t + 2600, this.druzynaPola(s), true, { wazna: 6000 }); }); }
@@ -471,6 +478,18 @@ export class Komentator {
     const runda = p.nazwa.split(/\s+[—–-]\s+/).slice(1).join(" — ").trim();
     if (/^fina[łl]$/i.test(runda)) this.powiedz("pFinal", 6, 0.5, t, {}, true, { wazna: 7000 });
     else if (runda && runda.length <= 32 && !/\d{3,}/.test(runda)) this.powiedz("pRunda", 6, 0.4, t, { f: runda }, true, { wazna: 7000 });
+  }
+  /** K8: akumulacja żółtych kartek (sprawozdawca): próg pauzy → „{n}. żółta w sezonie — pauza w następnym meczu”, jedna od progu →
+   *  „kolejna oznacza pauzę”; bez progu i bez danych — nic (true = powiedziane, zamiast oceny kartki przez eksperta). */
+  private akumulacja(kto: string | undefined, t: number, pola: Pola): boolean {
+    if (!kto || !this.k.zolteSezonu || this.duet.profil.oprawa.streszczony) return false;
+    const zs = this.k.zolteSezonu, e = (() => { try { return zs(kto); } catch { return null; } })();
+    if (!e || e.n < 1) return false;
+    const kat: KategoriaKomentarza | undefined = e.pauza > 0 ? "kPauzaZolte" : e.nastepna > 0 ? "kZolteKrawedz" : undefined;
+    if (!kat) return false;
+    const f = e.pauza === 1 ? "w następnym meczu" : e.pauza === 2 ? "w dwóch kolejnych meczach" : `w ${e.pauza} kolejnych meczach`;
+    this.pozniej(t, 2400, () => { this.powiedz(kat, 6.5, 0.35, t + 2400, { ...pola, n: String(e.n), f }, true, { wazna: 8000 }); });
+    return true;
   }
   /** K8: ekspert wyjaśnia przepis po zdarzeniu — raz w meczu na przepis; bez tego w hali i na plaży (inne przepisy). */
   private przepis(kat: KategoriaKomentarza, t: number, ms: number, pola: Pola, szansa: number) {

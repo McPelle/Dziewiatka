@@ -153,6 +153,11 @@ export const FRAZY_DUETU = {
   ePrzepisAut: ["Z autu nie można zdobyć bramki bezpośrednio.", "Bezpośrednio z autu nie ma spalonego."],
   ePrzepisKarny: ["Przy karnym bramkarz musi mieć choć część stopy na linii bramkowej.", "Przy karnym bramkarz zostaje na linii bramkowej do chwili kopnięcia."],
   eDrugaZolta: ["Druga żółta kartka w meczu oznacza czerwoną.", "Dwie żółte to czerwona — zawodnik musi zejść."],
+  // K8: akumulacja żółtych w lidze — {n} i pauza ({f}) z ewidencji silnika (przepisyPzpn/kartki: skutekZoltejLigowej)
+  kPauzaZolte: ["Dla {kD} to {n}. żółta w sezonie — pauza {f}.", "{k} pauzuje {f}: {n}. żółta kartka w sezonie.",
+    "{n}. żółta kartka w sezonie oznacza dla {kD} pauzę {f}.", "{n}. napomnienie {kD} w sezonie — pauza {f}."],
+  kZolteKrawedz: ["{n}. żółta kartka {kD} w sezonie — kolejna oznacza pauzę.", "Dla {kD} to {n}. żółta w sezonie, jest o krok od pauzy.",
+    "{k} ma {n}. żółtą kartkę w sezonie. Następna to pauza."],
   eVar: ["Przy bramce sędzia VAR sprawdza, czy nie było przewinienia.", "VAR jeszcze sprawdzi tę bramkę."],
   // ——— K2: profile transmisji (duet/profile.ts): zapowiedź po pierwszym gwizdku i uwagi w ciszy wg rodzaju meczu ———
   zap_lokalna: ["Witamy przy boisku! Gramy: {d} kontra {r}.", "Lokalna transmisja, {d} u siebie. Zapraszamy!", "Witamy wszystkich kibiców {dD}!"],
