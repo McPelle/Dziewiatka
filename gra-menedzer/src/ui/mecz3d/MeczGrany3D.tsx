@@ -931,6 +931,9 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         ekspozycja: (poz: [number, number, number], cel: [number, number, number], blisko: boolean, ms: number) => ekspozycjaKadru(poz, cel, blisko, ms), // 2.1.26: pora meczu dla tunelu przedmeczu (nocą ciemniejsze wnętrze, mocniejszy blask lamp)
         // 2.1.26 (profil przedmeczu, pomiar S3): LOD postaci w każdej klatce przedmeczu — ta sama funkcja co w pętli meczu
         lod: (d?: readonly Postac[]) => lodyPostaci(d),
+        // 2.1.26 (kadry S3 w hali): obiekt nie wchodzi do korytarza tunelu — lokalne przycinanie na czas przedmeczu (tunel.przycinanieKorytarza)
+        // (klin kamery TV — klinKameryTV — może już mieć lokalne przycinanie włączone: po przedmeczu wraca poprzedni stan)
+        przycinanie: (() => { let przed = false; return (on: boolean) => { const r = u!.renderer; if (on) { przed = r.localClippingEnabled; r.localClippingEnabled = true; } else r.localClippingEnabled = przed; }; })(),
         losowanie: m.losowanie && m.min === 0 && !m.koniec ? { los: m.losowanie, stroje: ([o.stroje?.dom.pole ?? { baza: barwy[0], dodatek: barwyKlubu(kD.nazwa)[1] }, o.stroje?.gosc.pole ?? { baza: barwy[1], dodatek: barwyKlubu(kG.nazwa)[1] }] as [{ baza: string; dodatek: string }, { baza: string; dodatek: string }]) } : null,
         powitanie: () => { if (dys || !o.silnik || (o.widzowie ?? 0) <= 0 || anul) return;
           powitanieSpikera(s, m, { odzew: true, wolno: () => (oRef.current.tempo ?? 1) <= 2 && !oRef.current.ukryta, timery: timerySpikera }); },
