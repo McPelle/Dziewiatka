@@ -69,7 +69,7 @@ import { animuj, stworzPostac, wyglad3D, type Postac } from "../three/zawodnik3d
 import { malujProjekt, projektZOpcji } from "../three/wzorStroju";
 import type { ProjektTekstura } from "../three/pilkarzModel";
 import { ladujModele, statRigow, ustawOszczednosc } from "../three/pilkarzModel";
-import { ustawLodSceny, wypalKsztaltLod } from "../three/lodKsztalt";
+import { ustawLodSceny, wypalKsztaltBlisko, wypalKsztaltLod } from "../three/lodKsztalt";
 import { stylGry } from "../three/realizm3d/stylGry";
 import { ulepszObraz } from "../three/jakoscObrazu";
 import { cienKontaktu, ustawCien } from "../three/detaleBoiska"; // Astra test-7: cień kontaktowy piłki (wspólny ze starą sceną)
@@ -533,7 +533,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         p.g.traverse((x) => { if ((x as THREE.Mesh).isMesh) (x as THREE.Mesh).castShadow = reg.jakosc.cienie > 1; });
         // ręce nie wchodzą w biodra, spodenki, uda ani tułów (strażnik stroju sesji 5): korekta PO mikserze (klatkaRig → poMikserze)
         if (p.rig) { const inr = new InercjaPozy(); p.rig.poMikserze = (r) => { inr.krok(r.kosci, od.t); if (!((p.g.userData.lodAkt ?? 0) > 0)) korygujRece(r.kosci, r.korzen); }; } // G4.25: wygładzanie inercyjne przejść na każdym LOD (kamera TV = LOD 1/2); korekta rąk tylko z bliska
-        wypalKsztaltLod(p.g); // 2.1.26: kształt osoby w siatkach planów 1–2 zamiast tekstury morfów na osobę (pamięć iPhone'a)
+        wypalKsztaltLod(p.g); wypalKsztaltBlisko(p.g); // 2.1.27: też strój i buty planu bliskiego (tekstury morfów −~60 MB). 2.1.26: kształt osoby w siatkach planów 1–2 zamiast tekstury morfów na osobę (pamięć iPhone'a)
         // 2.1.27 (tożsamość, koordynator: nr 59 z włosami w dzień, łysy nocą): postać oznaczona od utworzenia (lodAkt 0) — moduły sceny
         // rozpoznają postacie po userData.lodAkt (przedmecz: przycinanieKorytarza pomija je); bez znacznika przed pierwszą zmianą LOD
         // korytarz tunelu przycinał materiały postaci — nocą wspólny materiał czapki zimowej znikał, a włosy pod nią były już przycięte
@@ -567,7 +567,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         p.g.traverse((x) => { if ((x as THREE.Mesh).isMesh) (x as THREE.Mesh).castShadow = reg.jakosc.cienie > 1; });
         if (p.rig) { const inr = new InercjaPozy(); p.rig.poMikserze = (r) => { inr.krok(r.kosci, od.t); if (!((p.g.userData.lodAkt ?? 0) > 0)) korygujRece(r.kosci, r.korzen); }; } // G4.25: wygładzanie inercyjne przejść na każdym LOD (kamera TV = LOD 1/2); korekta rąk tylko z bliska
         rekwizyty.set(id, dodajRekwizyty(p.g, p.rig, id));
-        wypalKsztaltLod(p.g); p.g.userData.lodAkt ??= 0; scena.add(p.g); sedziowie3d.set(id, p); return p; // lodAkt — jak zawodnicy (tożsamość 2.1.27)
+        wypalKsztaltLod(p.g); wypalKsztaltBlisko(p.g); p.g.userData.lodAkt ??= 0; scena.add(p.g); sedziowie3d.set(id, p); return p; // lodAkt — jak zawodnicy (tożsamość 2.1.27)
       };
       // oficjalna piłka rozgrywek (katalog 2026/27: wzór paneli, barwy, znak) — zimą wersja zimowa
       let matP: THREE.Material; try { matP = materialPilki(pilkaDlaMeczu(s, m as never), { zima: pogodaW === "snieg", jakosc: reg.jakosc.tekstury >= 2048 ? 2 : 1, lekka }); } catch { matP = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.45 }); }
