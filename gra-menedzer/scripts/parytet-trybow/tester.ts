@@ -9309,7 +9309,7 @@ async function sekcja2118OpaskiKlubowe() {
     const gl = await wczytajGlb(M.PILKARZ_GLB); KR.dopasujKrojStroju(gl.scene); let ko: import("three").SkinnedMesh | undefined;
     gl.scene.traverse((x) => { const m = x as import("three").SkinnedMesh; if (m.isSkinnedMesh && (m.material as import("three").Material).name === "Koszulka") ko ??= m; });
     for (const zn of [1, -1] as const) { const m = ko ? W.opaskaWRuchu(ko, zn) : null, g = ko ? W.geometriaOpaskiNaRamie(ko, zn) : null, p = g?.userData.opaska as { wchodzi: number } | undefined;
-      ok(!!m && !!p && m.n > 3000 && m.wchodzi <= 0.0003 && m.odstaje < W.GRUBOSC_OPASKI_KAPITANA + 0.0015 && m.bezRekawa < 0.2 && p.wchodzi <= 0.0002,
+      ok(!!m && !!p && m.n > 600 /* G59: siatka z indeksem — wspólne wierzchołki (dawniej 6 kopii na węzeł, > 3000) */ && m.wchodzi <= 0.0003 && m.odstaje < W.GRUBOSC_OPASKI_KAPITANA + 0.0015 && m.bezRekawa < 0.2 && p.wchodzi <= 0.0002,
         `opaska ${zn > 0 ? "lewa" : "prawa"} w ruchu (${W.POZY_STRAZNIKA_OPASKI.length} póz: bieg, sprint, strzał, ręce w górze, upadek, skręt; skórowane, ${m?.n ?? 0} wierzchołków wierzchu): `
         + `odstaje max ${((m?.odstaje ?? 0) * 1000).toFixed(1)} mm (${m?.pozaO}) < ścianka brzegu ${((W.GRUBOSC_OPASKI_KAPITANA + 0.0015) * 1000).toFixed(1)} mm, rękaw przebija ${((m?.wchodzi ?? 0) * 1000).toFixed(1)} mm${m?.pozaW ? ` (${m.pozaW})` : ""}, bez rękawu pod spodem ${(((m?.bezRekawa ?? 0) * 100)).toFixed(0)}% (strona pachy)`); }
     const src = czytaj("src/ui/three/wyglad3d2110.ts");

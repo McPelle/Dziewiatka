@@ -32,4 +32,4 @@ try {
   await p.waitForTimeout(400);
   fs.mkdirSync(path.dirname(OUT), { recursive: true }); fs.writeFileSync(OUT, await p.screenshot({ fullPage: true, type: "jpeg", quality: 86 }));
   console.log(`warianty: ${OUT}`); for (const w of ["A", "B", "C"]) for (const m of wyn[w].pamiec) console.log(`  ${w} ${m.id}: ${m.wierzcholki} wierzch., ${m.morfy} morfów, tekstury ${m.mapa}/${m.wypuklosci}, ${m.msBudowy} ms`);
-} finally { await b.close(); }
+} finally { await b.close(); fs.rmSync(TMP, { recursive: true, force: true }); }

@@ -752,6 +752,25 @@ function dopasujElipse(p: number[], bierz: (a: number) => boolean): ((a: number)
   if (!(A > 0 && C > 0 && 4 * A * C - B * B > 0)) return null;
   return (a: number) => { const c = Math.cos(a), s = Math.sin(a), q = A * c * c + B * c * s + C * s * s, l = D * c + E * s; return (-l + Math.sqrt(l * l + 4 * q)) / (2 * q); };
 }
+/** G59 (zadanie 2, pamięć): siatka opaski z INDEKSEM — wierzchołki o tej samej pozycji, normalnej i UV (sąsiednie quady, rzędy
+ *  wierzchu, pierścienie brzegu) jeden raz: 15 360 → ok. 2,7 tys. wierzchołków bez zmiany kształtu i cieniowania (te same trójkąty). */
+function geometriaIndeksowana(t: { pos: number[]; nor: number[]; uv: number[]; si: number[]; sw: number[]; siatka: number[]; kotwice?: number[] }, NA: number, NL: number, os: number[], nazwa: string): THREE.BufferGeometry {
+  const n = t.pos.length / 3, mapa = new Map<string, number>(), idx: number[] = [], P: number[] = [], N: number[] = [], U: number[] = [], SI: number[] = [], SW: number[] = [], KR: number[] = [], K: number[] = [];
+  const r = (x: number, m: number) => Math.round(x * m);
+  for (let i = 0; i < n; i++) {
+    const kl = `${r(t.pos[i * 3], 1e7)},${r(t.pos[i * 3 + 1], 1e7)},${r(t.pos[i * 3 + 2], 1e7)}|${r(t.nor[i * 3], 1e4)},${r(t.nor[i * 3 + 1], 1e4)},${r(t.nor[i * 3 + 2], 1e4)}|${r(t.uv[i * 2], 1e6)},${r(t.uv[i * 2 + 1], 1e6)}|${t.siatka[i * 2 + 1]}`;
+    let j = mapa.get(kl);
+    if (j === undefined) { j = P.length / 3; mapa.set(kl, j);
+      P.push(t.pos[i * 3], t.pos[i * 3 + 1], t.pos[i * 3 + 2]); N.push(t.nor[i * 3], t.nor[i * 3 + 1], t.nor[i * 3 + 2]); U.push(t.uv[i * 2], t.uv[i * 2 + 1]);
+      for (let c = 0; c < 4; c++) { SI.push(t.si[i * 4 + c]); SW.push(t.sw[i * 4 + c]); } KR.push(t.siatka[i * 2], t.siatka[i * 2 + 1]); if (t.kotwice) for (let c = 0; c < 6; c++) K.push(t.kotwice[i * 6 + c]); }
+    idx.push(j);
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(N, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(U, 2));
+  // indeksy kości i wagi w mniejszych typach (jak w GLB: Uint16 / znormalizowane Uint8 wystarczają dla 4 wag) — bajty geometrii ↓
+  g.setAttribute("skinIndex", new THREE.Uint16BufferAttribute(SI, 4)); g.setAttribute("skinWeight", new THREE.Float32BufferAttribute(SW, 4));
+  g.setIndex(P.length / 3 > 65535 ? new THREE.Uint32BufferAttribute(idx, 1) : new THREE.Uint16BufferAttribute(idx, 1)); g.computeBoundingSphere(); g.name = nazwa;
+  g.userData.siatka = { kr: Int16Array.from(KR), NA, NL, os }; if (t.kotwice) g.userData.kotwice = K; return g;
+}
 function geometriaOpaskiKapitana(zr: THREE.BufferGeometry, t0: number, t1: number, os: OsRamienia, koszulka?: THREE.BufferGeometry, zn: 1 | -1 = 1, kosciRamienia?: Set<number>): THREE.BufferGeometry {
   const P = zr.getAttribute("position") as THREE.BufferAttribute, SI = zr.getAttribute("skinIndex") as THREE.BufferAttribute, SW = zr.getAttribute("skinWeight") as THREE.BufferAttribute, OP = zr.getAttribute("aOp") as THREE.BufferAttribute;
   const NA = 160, NL = 8, G = GRUBOSC_OPASKI_KAPITANA, d = new THREE.Vector3();
@@ -908,12 +927,10 @@ function geometriaOpaskiKapitana(zr: THREE.BufferGeometry, t0: number, t1: numbe
   // lewa ręka: oś +x (punkty liczone z |x|) — ten sam znak co powłoka
   if (P.count && P.getX(0) < 0) for (let i = 0; i < pos.length; i += 3) { pos[i] = -pos[i]; nor[i] = -nor[i]; } // G59: normalne też w lustrze (światło i morfy prawej opaski)
   const cPos = pos.splice(n0 * 3), cNor = nor.splice(n0 * 3), cUv = uv.splice(n0 * 2), cSi = si.splice(n0 * 4), cSw = sw.splice(n0 * 4), cSiat = siatka.splice(n0 * 2); kotwice.splice(n0 * 6);
-  const cien = new THREE.BufferGeometry(); cien.setAttribute("position", new THREE.Float32BufferAttribute(cPos, 3)); cien.setAttribute("normal", new THREE.Float32BufferAttribute(cNor, 3)); cien.setAttribute("uv", new THREE.Float32BufferAttribute(cUv, 2));
-  cien.setAttribute("skinIndex", new THREE.Float32BufferAttribute(cSi, 4)); cien.setAttribute("skinWeight", new THREE.Float32BufferAttribute(cSw, 4)); cien.computeBoundingSphere(); cien.name = "opaskaCien";
-  { const lustro = P.count && P.getX(0) < 0 ? -1 : 1; cien.userData.siatka = { kr: Int16Array.from(cSiat), NA, NL, os: [os.A.x * lustro, os.A.y, os.A.z] }; }
-  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
-  g.setAttribute("skinIndex", new THREE.Float32BufferAttribute(si, 4)); g.setAttribute("skinWeight", new THREE.Float32BufferAttribute(sw, 4)); g.computeBoundingSphere(); g.name = "opaskaKapitana2115"; g.userData.pomiar = pomiarOp; g.userData.kotwice = kotwice; g.userData.cien = cien;
-  { const lustro = P.count && P.getX(0) < 0 ? -1 : 1; g.userData.siatka = { kr: Int16Array.from(siatka), NA, NL, os: [os.A.x * lustro, os.A.y, os.A.z] }; } return g;
+  const lustroOs = P.count && P.getX(0) < 0 ? -1 : 1, osS = [os.A.x * lustroOs, os.A.y, os.A.z];
+  const cien = geometriaIndeksowana({ pos: cPos, nor: cNor, uv: cUv, si: cSi, sw: cSw, siatka: cSiat }, NA, NL, osS, "opaskaCien");
+  const g = geometriaIndeksowana({ pos, nor, uv, si, sw, siatka, kotwice }, NA, NL, osS, "opaskaKapitana2115");
+  g.userData.pomiar = pomiarOp; g.userData.cien = cien; return g;
 }
 /** Opaska klubowa kapitana (sceny bez rozgrywek: ceremonie, feta) — jak engine/generatorBrandinguLig/edycje.opaskaKapitana dla
  *  zwykłego meczu: drugi kolor klubu, gdy nie jest biały; inaczej żółć kapitańska. Kontrast do rękawa pilnuje opaskaKapitana3D. */
@@ -927,7 +944,9 @@ const bumpOpaski = new Map<string, THREE.CanvasTexture>();
  *  pętelki rzepu i schodek zakładki. */
 function wypuklosciOpaski(zC = true, wr: WariantOpaski = "A"): THREE.Texture | null {
   if (typeof document === "undefined") return null;
-  const W4 = zrodlo4k(OPH / OPW), sk = W4 / OPW, kl = `${zC ? 1 : 0}|${W4}|${wr}`; const jest = bumpOpaski.get(kl); if (jest) return jest; // 2.1.18: rozdzielczość wg profilu; żałobna/własna — bez „C”
+  // G59 (zadanie 2): wypukłości w połowie rozdzielczości koloru na 4K (2048×256 zamiast 4096×512 — prążek, ściegi i rzep to łagodne
+  // przejścia wysokości, z bliska bez różnicy; −8,4 MB karty); niższe profile jak dotąd (2048 / 1024)
+  const W4 = Math.min(2048, zrodlo4k(OPH / OPW)), sk = W4 / OPW, kl = `${zC ? 1 : 0}|${W4}|${wr}`; const jest = bumpOpaski.get(kl); if (jest) return jest; // 2.1.18: rozdzielczość wg profilu; żałobna/własna — bez „C”
   const c = document.createElement("canvas"); c.width = W4; c.height = Math.round(OPH * sk); const g = c.getContext("2d")!; g.scale(sk, sk);
   g.fillStyle = "#808080"; g.fillRect(0, 0, OPW, OPH);
   // 2.1.18 (FILMY_ANALIZA: opaska gładka, ściśle przylega): gładka elastyczna taśma — bez oczek dzianiny, tylko delikatne
@@ -982,7 +1001,7 @@ export function geometriaOpaskiNaRamie(sm: THREE.SkinnedMesh, zn: 1 | -1): THREE
  *  więc odstęp 4–5 mm zostaje u każdej budowy (wcześniej rękaw przebijał opaskę od tyłu, a maskowało to duże przesunięcie głębi,
  *  które z kolei wyciągało opaskę przed tułów przy pasze — jasne drobiny i poszarpany koniec opaski z przodu). */
 function morfyOpaski(g: THREE.BufferGeometry, kg: THREE.BufferGeometry, zn: 1 | -1) {
-  const MK = kg.morphAttributes.position; if (!MK?.length || g.morphAttributes.position?.length) return;
+  const MK = kg.morphAttributes.position; if (!MK?.length || g.morphAttributes.position?.length || g.userData.morfyCPU) return;
   const P = g.getAttribute("position"), N = g.getAttribute("normal"), K = kg.getAttribute("position"), C = 0.02, mp = new Map<string, number[]>(), key = (x: number, y: number, z: number) => `${Math.floor(x / C)},${Math.floor(y / C)},${Math.floor(z / C)}`;
   for (let i = 0; i < K.count; i++) { if (K.getX(i) * zn < 0.12) continue; const k = key(K.getX(i), K.getY(i), K.getZ(i)); (mp.get(k) ?? mp.set(k, []).get(k)!).push(i); }
   const najblizszy = (x: number, y: number, z: number) => { let bd = 9, bi = -1; const cx = Math.floor(x / C), cy = Math.floor(y / C), cz = Math.floor(z / C);
@@ -1005,7 +1024,7 @@ function morfyOpaski(g: THREE.BufferGeometry, kg: THREE.BufferGeometry, zn: 1 | 
     if (Math.abs(nx * A.x + ny * A.y + nz * A.z) > 0.2) continue; // wierzch (normalna promieniowa), nie ścianka brzegu
     wezel[id] = najblizszy(P.getX(v), P.getY(v), P.getZ(v)); nor[id * 3] = nx; nor[id * 3 + 1] = ny; nor[id * 3 + 2] = nz; }
   const kolo = (T: Float32Array, w: number, razy = 1) => { let a = T; for (let r = 0; r < razy; r++) { const o = new Float32Array(NA); for (let k = 0; k < NA; k++) { let s2 = 0; for (let j = -w; j <= w; j++) s2 += a[(k + j + NA) % NA]; o[k] = s2 / (2 * w + 1); } a = o; } return a; };
-  g.morphAttributes.position = MK.map((a) => {
+  const WEZLY = MK.map((a) => {
     const sOs: Float32Array[] = [], sPr: Float32Array[] = [], sSt: Float32Array[][] = [];
     for (let l = 0; l < R; l++) {
       const os = new Float32Array(NA), pr = new Float32Array(NA), st = [new Float32Array(NA), new Float32Array(NA), new Float32Array(NA)];
@@ -1021,9 +1040,28 @@ function morfyOpaski(g: THREE.BufferGeometry, kg: THREE.BufferGeometry, zn: 1 | 
       let ax = 0, rr = 0; const sc = [0, 0, 0]; for (let q = 0; q < 3; q++) { const L = lw[q]; ax += sOs[L][k] * ww[q]; rr += sPr[L][k] * ww[q]; for (let c = 0; c < 3; c++) sc[c] += sSt[L][c][k] * ww[q]; }
       rr = Math.max(rr, sPr[l][k]); const id = l * NA + k, n = [nor[id * 3], nor[id * 3 + 1], nor[id * 3 + 2]], Av = [A.x, A.y, A.z];
       for (let c = 0; c < 3; c++) W[id * 3 + c] = ax * Av[c] + rr * n[c] + sc[c]; }
-    const d = new Float32Array(P.count * 3); for (let v = 0; v < P.count; v++) { const id = kr[2 * v + 1] * NA + kr[2 * v]; d[v * 3] = W[id * 3]; d[v * 3 + 1] = W[id * 3 + 1]; d[v * 3 + 2] = W[id * 3 + 2]; }
-    return new THREE.Float32BufferAttribute(d, 3); });
-  g.morphTargetsRelative = true;
+    return W; });
+  // G59 (zadanie 2): morfy NIE trafiają do karty — kształt osoby (budowa, tusza) jest stały w meczu, jak lodKsztalt.wypalKsztaltLod:
+  // na CPU zostają tylko cele, które ruszają opaską (> 0,05 mm), na węzłach siatki (nie na wierzchołkach); wypalMorfyOpaski wpisuje
+  // kształt w pozycje kopii geometrii każdej postaci i przelicza go tylko, gdy wagi tych celów się zmienią (zmiana budowy w kreatorze).
+  const cele: number[] = [], dane: Float32Array[] = [];
+  WEZLY.forEach((W, j) => { let mx = 0; for (let i = 0; i < W.length; i++) mx = Math.max(mx, Math.abs(W[i])); if (mx > 0.00005) { cele.push(j); dane.push(W); } });
+  g.userData.morfyCPU = { cele, dane, bajty: dane.reduce((s2, d) => s2 + d.byteLength, 0), wszystkich: MK.length };
+}
+/** G59 (zadanie 2): kształt osoby wpisany w pozycje opaski (kopia geometrii tej postaci) zamiast 81 morfów w karcie; przeliczenie
+ *  tylko przy zmianie wag celów, które ruszają opaską. Zwraca funkcję do onBeforeRender. */
+function wypalMorfyOpaski(geo: THREE.BufferGeometry, sm: THREE.SkinnedMesh): THREE.BufferGeometry & { odswiez?: () => void } {
+  const M = geo.userData.morfyCPU as { cele: number[]; dane: Float32Array[] } | undefined, S = geo.userData.siatka as { kr: Int16Array; NA: number } | undefined;
+  if (!M || !S || !M.cele.length) return geo;
+  const P0 = geo.getAttribute("position") as THREE.BufferAttribute, n = P0.count, baza = P0.array as Float32Array, poz = new Float32Array(baza.length);
+  const h = new THREE.BufferGeometry() as THREE.BufferGeometry & { odswiez?: () => void }; for (const k of Object.keys(geo.attributes)) if (k !== "position") h.setAttribute(k, geo.attributes[k]);
+  const PA = new THREE.BufferAttribute(poz, 3); h.setAttribute("position", PA); h.setIndex(geo.getIndex()); h.userData = geo.userData; h.boundingSphere = geo.boundingSphere; h.name = geo.name;
+  const ostatnie = new Float32Array(M.cele.length).fill(NaN), kr = S.kr, NA = S.NA;
+  h.odswiez = () => { const w = sm.morphTargetInfluences; let zm = false; for (let j = 0; j < M.cele.length; j++) { const x = w?.[M.cele[j]] ?? 0; if (x !== ostatnie[j]) { ostatnie[j] = x; zm = true; } } if (!zm) return;
+    poz.set(baza); for (let j = 0; j < M.cele.length; j++) { const x = ostatnie[j]; if (Math.abs(x) < 1e-5) continue; const D = M.dane[j];
+      for (let v = 0; v < n; v++) { const id = (kr[2 * v + 1] * NA + kr[2 * v]) * 3; poz[v * 3] += x * D[id]; poz[v * 3 + 1] += x * D[id + 1]; poz[v * 3 + 2] += x * D[id + 2]; } }
+    PA.needsUpdate = true; };
+  h.odswiez(); return h;
 }
 /** Atrybut `aOpaska` koszulki (x lewe, y prawe ramię): 1 w pasie opaski (wzdłuż osi ramienia ±4 mm poza brzegami, łagodnie
  *  do 0 w 6 mm), tylko wierzchołki z dominującą kością ramienia. Shader (bielizna3d.GLSL_OPASKA_MASKA) nie odsuwa tam rękawa. */
@@ -1052,7 +1090,9 @@ function opaskaNaRamie3D(rig: Rig, o: OpaskaKapitana3D, zn: 1 | -1, nazwa: strin
   const sm = czesciSiatki(rig, ["Koszulka"])[0]; if (!sm) return;
   if (!sm.isSkinnedMesh || !sm.skeleton) return;
   const t0b = typeof performance !== "undefined" ? performance.now() : 0;
-  const g = geometriaOpaskiNaRamie(sm, zn); if (!g) return;
+  const g0 = geometriaOpaskiNaRamie(sm, zn); if (!g0) return;
+  // G59 (zadanie 2): kształt osoby wypalony w kopię pozycji (bez 81 morfów w karcie) — przeliczany przy zmianie wag rękawu
+  const g = wypalMorfyOpaski(g0, sm);
   const wr = wariantOpaski(), tex = teksturaOpaskiKapitana(o), bump = lekka ? null : wypuklosciOpaski(!!o.napis, wr);
   // G59: materiał wg wariantu — A: dzianina matowa (jak dotąd); B: przędza z połyskiem (sheen mocniejszy, mniej szorstka); C: satyna
   // żakardowa (gładsza, lekka warstwa lakieru połysku). Słaby telefon (lekka): Lambert bez wypukłości — jak dotąd.
@@ -1068,18 +1108,15 @@ function opaskaNaRamie3D(rig: Rig, o: OpaskaKapitana3D, zn: 1 | -1, nazwa: strin
   // zostaje małe stałe przesunięcie (units) na styk z tułowiem.
   m.polygonOffset = true; m.polygonOffsetFactor = 0; m.polygonOffsetUnits = -4;
   skorowany(rig, "Koszulka", g, m, nazwa);
-  { const op = sm.children.find((c) => c.name === nazwa) as THREE.SkinnedMesh | undefined; // wpływy morfów jak koszulka (ta sama kolejność celów)
-    if (op && g.morphAttributes.position?.length && sm.morphTargetInfluences) { op.morphTargetDictionary = { ...(sm.morphTargetDictionary ?? {}) }; op.morphTargetInfluences = sm.morphTargetInfluences.slice();
-      op.onBeforeRender = () => { const w = sm.morphTargetInfluences, inf = op.morphTargetInfluences; if (w && inf) for (let i = 0; i < inf.length; i++) inf[i] = w[i] ?? 0; }; } }
+  { const op = sm.children.find((c) => c.name === nazwa) as THREE.SkinnedMesh | undefined; if (op && g.odswiez) { const f = g.odswiez; op.onBeforeRender = () => f(); } }
   // G59 (B/C): miękki cień pod krawędzią na rękawie — gradient alfy po v, bez zapisu głębi, przed rękawem o włos
   for (const st of sm.children.filter((c) => c.name === nazwa + "Cien")) sm.remove(st);
   const gc = g.userData.cien as THREE.BufferGeometry | undefined;
-  if (gc && !lekka && wr !== "A") { morfyOpaski(gc, sm.geometry, zn);
+  if (gc && !lekka && wr !== "A") { morfyOpaski(gc, sm.geometry, zn); const gcw = wypalMorfyOpaski(gc, sm);
     const mc = new THREE.MeshBasicMaterial({ color: "#000000", transparent: true, opacity: 0.34, alphaMap: gradientCienia(), depthWrite: false, side: THREE.DoubleSide }); mc.name = nazwa + "Cien"; mc.polygonOffset = true; mc.polygonOffsetUnits = -6;
-    skorowany(rig, "Koszulka", gc, mc, nazwa + "Cien");
+    skorowany(rig, "Koszulka", gcw, mc, nazwa + "Cien");
     const oc = sm.children.find((c) => c.name === nazwa + "Cien") as THREE.SkinnedMesh | undefined;
-    if (oc && gc.morphAttributes.position?.length && sm.morphTargetInfluences) { oc.morphTargetDictionary = { ...(sm.morphTargetDictionary ?? {}) }; oc.morphTargetInfluences = sm.morphTargetInfluences.slice(); oc.renderOrder = 1;
-      oc.onBeforeRender = () => { const w = sm.morphTargetInfluences, inf = oc.morphTargetInfluences; if (w && inf) for (let i = 0; i < inf.length; i++) inf[i] = w[i] ?? 0; }; } }
+    if (oc) { oc.renderOrder = 1; if (gcw.odswiez) { const f = gcw.odswiez; oc.onBeforeRender = () => f(); } } }
   // 2.1.18: pod opaską shader nie odsuwa rękawa (maska aOpaska × uOpaska) — rękaw dociśnięty, bez przebić w ruchu
   for (const k of czesciSiatki(rig, ["Koszulka"])) { const mm = k.material as THREE.Material; uniformOpaski(mm).value.setComponent(zn > 0 ? 0 : 1, 1); }
   { const op = sm.children.find((c) => c.name === nazwa) as THREE.Mesh | undefined; if (op) { op.userData.pomiarPamieci = pomiarPamieciOpaski(op, typeof performance !== "undefined" ? performance.now() - t0b : 0);
@@ -1094,7 +1131,8 @@ export function pomiarPamieciOpaski(op: THREE.Mesh, ms: number) {
   const tex = (t: THREE.Texture | null | undefined) => { const i = t?.image as { width?: number; height?: number } | undefined; return i?.width ? Math.round((i.width * (i.height ?? 0) * 4 * 4) / 3) : 0; };
   const m = op.material as THREE.MeshStandardMaterial;
   const mapa = m.map?.image as { width?: number; height?: number } | undefined, bump = m.bumpMap?.image as { width?: number; height?: number } | undefined;
-  return { wierzcholki: n, trojkaty: (g.getIndex()?.count ?? n) / 3, morfy: mp, bajtyGeometrii: geo, bajtyMorfowGpu: morfyGpu, bajtyMorfowCpu: cpuMorfy, bajtyTekstur: tex(m.map) + tex(m.bumpMap),
+  const mc = g.userData.morfyCPU as { cele: number[] } | undefined;
+  return { wierzcholki: n, trojkaty: (g.getIndex()?.count ?? n) / 3, morfy: mp, morfyWypalone: mc?.cele.length ?? 0, bajtyGeometrii: geo, bajtyMorfowGpu: morfyGpu, bajtyMorfowCpu: cpuMorfy, bajtyTekstur: tex(m.map) + tex(m.bumpMap),
     mapa: mapa ? `${mapa.width}×${mapa.height}` : "-", wypuklosci: bump ? `${bump.width}×${bump.height}` : "-", msBudowy: +ms.toFixed(1) };
 }
 

@@ -60,4 +60,4 @@ try {
   await p.waitForTimeout(500);
   fs.mkdirSync(path.dirname(OUT), { recursive: true }); fs.writeFileSync(OUT, await p.screenshot({ fullPage: true, type: "jpeg", quality: 88 }));
   console.log(`render 3D: ${OUT} (${zdjecia.length} kadrów)`); if (process.env.ZRZUTY) fs.writeFileSync(process.env.ZRZUTY, JSON.stringify({ zdjecia, pamiec })); if (bledy.length) console.log("błędy:", bledy.slice(0, 6).join("\n"));
-} finally { await b.close(); srv.kill(); }
+} finally { await b.close(); srv.kill(); fs.rmSync(BUD, { recursive: true, force: true }); } // G59: bez śmieci (paczka z GLB ~ setki MB)
