@@ -9,6 +9,9 @@ import { wczytajDaneGry } from "../../src/ui/zapis";
 import * as THREE from "three";
 import { zrodloProbneFP } from "./zrodloProbneFP";
 import type { ProfilSceny } from "../../src/ui/mecz3d/dyscyplinaSceny";
+import { dobierzStroje } from "../../src/ui/strojeDane";
+import { sektorGosci } from "../../src/engine/kibice";
+import { zKompletemSedziow } from "../../src/ui/three/strojSedziego3d";
 
 /** #hala=futsal|plaza: test ścieżki hali (mostFP) na prostym obiekcie testowym — właściwa hala / arena: sesja 3 (stadionFP). */
 function profilTestowy(d: "futsal" | "plaza"): ProfilSceny {
@@ -39,15 +42,23 @@ const lech = Object.values(s.kluby).find((k: any) => k.nazwa === "Lech Poznań")
 // mecz dwóch drużyn AI (składy z autoSkładu silnika); „mój klub” z innej ligi — jak w laboratorium
 const gosp = (liga === s.ligi[0] ? lech?.id : undefined) ?? liga.kluby[0];
 s.mojKlub = s.ligi[1].kluby[0];
-const para = liga.terminarz.flat().find(([d, g]: [string, string]) => d === gosp && g !== PAUZA) ?? liga.terminarz[0][0];
+// mecz wzorcowy (scena wzorcowa 26.12): Lech Poznań – Cracovia; #rywal=<nazwa> — inny gość; inna liga — pierwszy mecz gospodarza
+const rywal = Object.values(s.kluby).find((k: any) => k.nazwa === (q.get("rywal") ?? "Cracovia")) as any;
+const para = (gosp === lech?.id && rywal && rywal.id !== gosp ? [gosp, rywal.id] : null) ?? liga.terminarz.flat().find(([d, g]: [string, string]) => d === gosp && g !== PAUZA) ?? liga.terminarz[0][0];
 const m = rozpocznijMeczNaZywo(s, para[0], para[1]);
 const do_ = +(q.get("minuta") ?? "0"); while (m.min < do_ && !m.koniec) krokMinuty(s, m);
 const ster = m.dom.naBoisku.find((id: string) => s.zawodnicy[id]?.poz === "N") ?? m.dom.naBoisku[9];
 sledzZawodnika(m, ster, "zawodnik", true);
+// sektor gości jak w grze (MeczNaZywo: kibice gości z engine/kibice.sektorGosci, mecz bez derby) — bez tego m.sektorGosci = 0
+// i scena nie sadza kibiców gości w ich barwach (warunek goscie w MeczGrany3D)
+{ const kd = s.kluby[para[0]], kg = s.kluby[para[1]], sg = sektorGosci(s, kd, false); const g = sg.zamkniety ? 0 : Math.min(sg.miejsca, Math.round(sg.miejsca * (0.35 + kg.renoma * 0.5)));
+  if (g > 0 && !(q.get("widzowie") === "0")) m.sektorGosci = g; }
 (window as any).__mecz = { s, m };
+// stroje jak w grze (MeczNaZywo / PowtorkaSkrotu3D): dobór wg uchwały PZPN (bez kolizji barw, bramkarz kontrastuje) + komplet sędziów
+const stroje = zKompletemSedziow(dobierzStroje(s.kluby[para[0]], s.kluby[para[1]], para[0] === s.mojKlub ? "dom" : "gosc"), s.ligi[m.poziom - 1]?.nazwa ?? "", m.poziom);
 createRoot(document.getElementById("root")!).render(
   <div style={{ position: "absolute", inset: 0 }}>
-    <MeczGrany3D s={s} m={m} sterowany={ster} pogoda={(q.get("pogoda") as any) ?? undefined} data={q.get("data") ? new Date(q.get("data")!) : undefined} widzowie={q.get("widzowie") ? +q.get("widzowie")! : undefined} noc={q.get("noc") === "1" ? true : q.get("noc") === "auto" ? undefined : false} godz={q.get("godz") ?? undefined} profil={(q.get("profil") as any) ?? undefined} tempo={+(q.get("tempo") ?? "1")} aiSesji6={q.get("ai6") !== "0"} regulatorStaly={q.get("staly") === "1"} czasNaKlatke={() => (window as any).__klatka ?? 0.05}
+    <MeczGrany3D s={s} m={m} stroje={stroje} szczebel={q.get("szczebel") ? +q.get("szczebel")! : undefined} sterowany={ster} pogoda={(q.get("pogoda") as any) ?? undefined} data={q.get("data") ? new Date(q.get("data")!) : undefined} widzowie={q.get("widzowie") ? +q.get("widzowie")! : undefined} noc={q.get("noc") === "1" ? true : q.get("noc") === "auto" ? undefined : false} godz={q.get("godz") ?? undefined} profil={(q.get("profil") as any) ?? undefined} tempo={+(q.get("tempo") ?? "1")} aiSesji6={q.get("ai6") !== "0"} regulatorStaly={q.get("staly") === "1"} czasNaKlatke={() => (window as any).__klatka ?? 0.05}
       onGotowe={(u) => { (window as any).__rdzen = u; }} />
   </div>,
 );

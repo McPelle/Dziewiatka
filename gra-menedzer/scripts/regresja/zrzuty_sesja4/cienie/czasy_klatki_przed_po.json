@@ -1,0 +1,98 @@
+[
+ {
+  "stan": "przed",
+  "profil": "slaby",
+  "noc": 0,
+  "szczebel": "niska",
+  "msCPU": 33.79,
+  "msRysowania": 26.66,
+  "wywolania": 112,
+  "trojkaty": 186305,
+  "rafMed": 349.9,
+  "rafP95": 516.7
+ },
+ {
+  "stan": "przed",
+  "profil": "slaby",
+  "noc": 1,
+  "szczebel": "niska",
+  "msCPU": 40.41,
+  "msRysowania": 28.39,
+  "wywolania": 113,
+  "trojkaty": 186701,
+  "rafMed": 433.3,
+  "rafP95": 600.1
+ },
+ {
+  "stan": "przed",
+  "profil": "iphone17promax",
+  "noc": 0,
+  "szczebel": "4K",
+  "msCPU": 34.15,
+  "msRysowania": 28.29,
+  "wywolania": 558,
+  "trojkaty": 1768441,
+  "rafMed": 3549.8,
+  "rafP95": 4733.1
+ },
+ {
+  "stan": "przed",
+  "profil": "iphone17promax",
+  "noc": 1,
+  "szczebel": "4K",
+  "msCPU": 63.05,
+  "msRysowania": 55.45,
+  "wywolania": 1461,
+  "trojkaty": 4146301,
+  "rafMed": 8983,
+  "rafP95": 12666.1
+ },
+ {
+  "stan": "po",
+  "profil": "slaby",
+  "noc": 0,
+  "szczebel": "niska",
+  "msCPU": 39.01,
+  "msRysowania": 32.08,
+  "wywolania": 112,
+  "trojkaty": 186305,
+  "rafMed": 416.6,
+  "rafP95": 550
+ },
+ {
+  "stan": "po",
+  "profil": "slaby",
+  "noc": 1,
+  "szczebel": "niska",
+  "msCPU": 47.29,
+  "msRysowania": 35.72,
+  "wywolania": 114,
+  "trojkaty": 186729,
+  "rafMed": 483.4,
+  "rafP95": 599.9
+ },
+ {
+  "stan": "po",
+  "profil": "iphone17promax",
+  "noc": 0,
+  "szczebel": "4K",
+  "msCPU": 37.75,
+  "msRysowania": 31.23,
+  "wywolania": 563,
+  "trojkaty": 1784593,
+  "rafMed": 3966.5,
+  "rafP95": 4833.1
+ },
+ {
+  "stan": "po",
+  "profil": "iphone17promax",
+  "noc": 1,
+  "szczebel": "4K",
+  "msCPU": 55.98,
+  "msRysowania": 48.94,
+  "wywolania": 1148,
+  "trojkaty": 3225878,
+  "rafMed": 6816.4,
+  "rafP95": 10732.9
+ }
+]

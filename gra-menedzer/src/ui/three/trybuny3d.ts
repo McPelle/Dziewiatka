@@ -119,8 +119,11 @@ function ciagnij(g: Geo, s: Sciezka, segs: Seg[], yOff?: (t: number) => number, 
         const fa = (z.ao?.[0] ?? 1) * (zac ? zac(z.a[0]) : 1), fb = (z.ao?.[1] ?? 1) * (zac ? zac(z.b[0]) : 1);
         g.quadF(A0, A1, B1, B0, z.kol(k), fa, fa, fb, fb);
       } else if (z.dach) { // sesja 7: rodzaj w wierzchołkach = 1000 + droga wzdłuż trybuny (prosta: t, łuk: promień × kąt) — fale blachy od spodu (shader)
-        const w = (t: number, u: number) => DACH_FALE + (s.luk ? (s.r0 + u) * t : t);
-        const a0 = w(t0, z.a[0]), a1 = w(t1, z.a[0]), b1 = w(t1, z.b[0]), b0 = w(t0, z.b[0]);
+        // łuk (dach narożnika): droga po promieniu środka pasa dla obu krawędzi — fale promieniście. Dawniej (r0 + u) × kąt osobno
+        // na krawędzi wewnętrznej i zewnętrznej: każdy czworokąt dzielony na dwa trójkąty miał inną pochodną drogi w każdym
+        // trójkącie — fale łamały się na przekątnej (zygzaki pod dachem narożników nocą, uwaga koordynatora ze zrzutów sesji 3)
+        const rm = s.luk ? s.r0 + (z.a[0] + z.b[0]) / 2 : 1, w = (t: number) => DACH_FALE + rm * t;
+        const a0 = w(t0), a1 = w(t1), b1 = a1, b0 = a0;
         g.rw = [a0, a1, b1]; g.tri(A0, A1, B1, z.kol(k)); g.rw = [a0, b1, b0]; g.tri(A0, B1, B0, z.kol(k)); g.rw = null;
       } else g.quad(A0, A1, B1, B0, z.kol(k));
     }
