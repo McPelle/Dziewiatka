@@ -177,7 +177,7 @@ console.log(`3. świat: ${swiaty.length} światów, ${nKlubow} klubów, ${nSw} o
   ok(!!nL && !!nC, "Lech i Cracovia mają naszywkę prawego rękawu");
   const NO = readFileSync(new URL("../../src/ui/naszywkiObraz.ts", import.meta.url), "utf8");
   ok(/const n = kap\.znakRozgrywek \? projekt\.prawy\[0\]/.test(NO), "znak rozgrywek opaski = projekt.prawy[0] (ta sama naszywka co rękaw)");
-  ok(/if \(\/\^\(POL\|polska\)\$\/i\.test\(kod\)\) return herbKadryUri\(\);/.test(NO) && /kadra \? herbKadry\(r\.kraj!/.test(NO) && herbKadryUri().startsWith("data:image/svg+xml"), "godło na opasce kadry Polski = herbKadryUri() — ten sam obraz co na koszulce (StrojeKadry, NaszywkiMeczuR)"); }
+  ok(/if \(\/\^\(POL\|polska\)\$\/i\.test\(kod\)\) return herbKadryUri\(\);/.test(NO) && /kadra \? herbKadry\(r\.kraj!/.test(NO) && /^data:image\/(svg\+xml|png)/.test(herbKadryUri()) /* G60 (2.1.26): godło RP w PNG */, "godło na opasce kadry Polski = herbKadryUri() — ten sam obraz co na koszulce (StrojeKadry, NaszywkiMeczuR)"); }
 
 for (const t of pierwsze) console.log(`  ✗ ${t}`);
 console.log(`\n${testy} testów, ${bledy} błędów`);
