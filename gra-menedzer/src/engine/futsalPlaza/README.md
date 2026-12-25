@@ -830,3 +830,9 @@ Opis zmian tej wersji (bez pełnej tabeli audytu). Nic nie budowano od nowa — 
 - Bramkarz po paradzie zostaje na piasku 1,4 s (`scenaMeczuFP.LEZENIE_PO_PARADZIE_PLAZA`, MODEL).
 - Słońce: data meczu z terminarza ligi plażowej (`L.terminy`), godzina 13:00 (`GODZINA_MECZU_PLAZA`, MODEL — silnik nie podaje godzin), położenie słońca z planu pory (tv/slonce) zamiast stałego położenia 11 × 11 — krótkie, ostre cienie.
 - Ślady i nierówności piasku na całym boisku (terenPiasku, 2.1.19), powtórka gola, reakcja trybun i belka strzelca (OprawaZdarzenFP) — były, bez zmian.
+
+### Punkty za mecz na plaży (G118, 2.1.27)
+- 3 — zwycięstwo w czasie gry, 2 — po dogrywce, 1 — po rzutach karnych, 0 — porażka. Rozgrywki krajowe: regulamin rozgrywek piłki plażowej
+  PZPN 2026, art. 8 ust. 1 (MP: art. 2 ust. 3 pkt 2 i art. 8). Turnieje międzynarodowe i klubowe (BSWW): zasady na beachsoccer.com
+  („Laws of the game”, sprawdzone 25.12.2026) — ta sama punktacja. Jedna reguła w `liga.punktyFP`, `finaly.tabelaGrupyMP`,
+  `puchar.tabelaGrupyPP` i `turniej.tabelaT`; test w sekcji 100 (wszystkie kariery tym samym modułem).
