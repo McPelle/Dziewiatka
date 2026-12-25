@@ -7,7 +7,7 @@ const h32 = (t: string) => { let h = 2166136261; for (let i = 0; i < t.length; i
 export interface UwagaOchraniaczy { kto: "sedzia" | "kierownik" | "trener"; zawodnikId?: string; tekst: string; kod: "wystaje" | "brak" | "dzieci" | "zsuniete" | "rozmiar" | "stare" }
 
 /** Uwagi przy kontroli sprzętu. `druzyna` — zawodnicy meczowi z nogami (albo bez — liczone z DNA), `poziom` 1–10, `wiek` kadry. */
-export function kontrolaOchraniaczy(druzyna: { id: string; nazwisko?: string; dna?: number; wiek?: number; bramkarz?: boolean; nogi?: NogiZawodnika }[], o: { poziom?: number; klucz: string; temp?: number }): UwagaOchraniaczy[] {
+export function kontrolaOchraniaczy(druzyna: { id: string; nazwisko?: string; dna?: number; wiek?: number; bramkarz?: boolean; nogi?: NogiZawodnika }[], o: { poziom?: number; klucz: string; temp?: number; /** G21 (2.1.27): numer meczu — kolejny wariant zdania w kolejnym meczu (bez losowania) */ wariant?: number }): UwagaOchraniaczy[] {
   const out: UwagaOchraniaczy[] = []; const p = o.poziom ?? 5;
   const lista = druzyna.map((z) => ({ ...z, nogi: z.nogi ?? nogiZawodnika({ id: z.id, dna: z.dna, wiek: z.wiek }, { temp: o.temp ?? 14, poziom: p }, "#808080", !!z.bramkarz) }));
   const nz = (z: { nazwisko?: string }) => z.nazwisko ?? "zawodnik";
@@ -20,7 +20,9 @@ export function kontrolaOchraniaczy(druzyna: { id: string; nazwisko?: string; dn
     const z = wyst[x("wystKto") % wyst.length];
     out.push({ kto: "sedzia", kod: "wystaje", zawodnikId: z.id, tekst: dzieci
       ? `${nz(z)} ma getry zsunięte do kostek — sędzia prosi, żeby je podciągnąć na ochraniacze. Trener poprawia jeszcze w przerwie.`
-      : `Sędzia przy kontroli zagląda pod zrolowany getr: ${nz(z)} ma mały ochraniacz cały pod dzianiną — przepisy każą go zakryć, więc przepuszcza bez uwag.` });
+      : [`Sędzia przy kontroli zagląda pod zrolowany getr: ${nz(z)} ma mały ochraniacz cały pod dzianiną — przepisy każą go zakryć, więc przepuszcza bez uwag.`,
+        `${nz(z)} gra w zrolowanych getrach — sędzia sprawdza palcem: mały ochraniacz schowany pod dzianiną, wszystko zgodnie z przepisami.`,
+        `Przy kontroli sprzętu sędzia podwija getr ${nz(z)}: ochraniacz jest, cały zakryty — można wychodzić.`][(o.wariant ?? 0) % 3] });
   }
   // brak ochraniaczy (zapomniał) — częściej w niższych ligach i u dzieci; zapasowa para z torby kierownika
   if (lista.length && x("brak") % (dzieci ? 8 : p >= 6 ? 14 : p >= 3 ? 30 : 60) === 0) {

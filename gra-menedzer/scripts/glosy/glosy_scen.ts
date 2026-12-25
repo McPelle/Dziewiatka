@@ -101,6 +101,7 @@ for (const [n, w] of Object.entries(W)) {
 console.log(`szatnia: ta sama osoba to samo zdanie w dwóch kolejnych meczach: ${powtOsoby.length} na ${iloscMeczy} meczów${powtOsoby.length ? " — " + [...new Set(powtOsoby)].slice(0, 6).join(" | ") : ""}`);
 // przed 2.1.26: 361 powtórek (stałe zdania kitmana, asystenta, kapitana…); reszta (≤ 12) to zdania generatora przemów
 // (przemowaTrenera, reakcjaSzatni) i kontroli ochraniaczy — inne moduły, krótkie frazy taktyczne
-ok(powtOsoby.length <= 12, `szatnia: powtórki tej samej osoby w kolejnych meczach ≤ 12 (${powtOsoby.length}; przed 2.1.26: 361)`);
+// 2.1.27: także mowa trenera, reakcje szatni i kontrola ochraniaczy (ślad zdań osoby z poprzedniego meczu, warianty z numeru meczu)
+ok(powtOsoby.length === 0, `szatnia: powtórki tej samej osoby w kolejnych meczach = 0 (${powtOsoby.length}; przed 2.1.26: 361, 2.1.26: 10)`);
 console.log(bl ? `\nBŁĘDY: ${bl}` : "\nOK");
 process.exit(bl ? 1 : 0);
