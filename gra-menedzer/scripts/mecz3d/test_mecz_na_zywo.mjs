@@ -38,24 +38,28 @@ const cdp = await c.newCDPSession(p); if (process.env.DLAW) await cdp.send("Emul
 await p.goto(URL0); await p.waitForTimeout(+(process.env.ODPRAWA_MS || 15000));
 console.log("przed GRAJ: scena zbudowana za kurtyną:", JSON.stringify(await p.evaluate(() => window.__startSceny ?? null)));
 if (process.env.PROFIL) { await cdp.send("Profiler.enable"); await cdp.send("Profiler.start"); }
-const tGraj = await p.evaluate(() => performance.now());
+let tGraj = await p.evaluate(() => performance.now());
 await p.getByText("Zasymuluj przedmecz", { exact: false }).first().click();
+// 2.1.25: po odprawie ekran „▶ Rozpocznij mecz” (przedmecz 3D stoi do startu) — GRAJ to stuknięcie w niego
+{ const stM = p.locator('[data-testid="start-meczu"]'); try { await stM.first().waitFor({ timeout: 4000 }); const tZ = tGraj; tGraj = await p.evaluate(() => performance.now()); for (let i = 0; i < 20 && (await stM.count()); i++) { if (i) { const n = p.getByRole("button", { name: "Następna plansza" }); if (await n.count()) await n.first().click({ force: true }).catch(() => undefined); } await p.mouse.click(220, 478); await p.waitForTimeout(250); if (await stM.count()) { await p.mouse.move(478, 220); await p.mouse.down(); await p.mouse.up(); await p.waitForTimeout(250); } } console.log("start po kliknięciu:", await stM.count()); console.log("ekran startu po", Math.round(tGraj - tZ), "ms od odprawy — GRAJ = Rozpocznij mecz"); } catch { /* stary przebieg: bez ekranu startu */ } }
 // od GRAJ do pierwszej widocznej klatki nowej sceny: kurtyna zdjęta, kontener widoczny, 2 klatki rAF
 const poGraj = await p.evaluate(async (t0) => { const jest = () => !!window.__startSceny?.pierwszaKlatka && !document.querySelector('[data-testid="kurtyna-meczu"]') && [...document.querySelectorAll("canvas")].some((c) => { let e = c; while (e) { if (getComputedStyle(e).opacity === "0") return false; e = e.parentElement; } const r = c.getBoundingClientRect(); return r.width * r.height > 200 * 150; });
   for (;;) { if (jest()) { await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))); return Math.round(performance.now() - t0); } await new Promise((ok) => setTimeout(ok, 20)); } }, tGraj);
 const dl = await p.evaluate((t0) => window.__dlugie, tGraj);
+if (process.env.FAZY) { await p.waitForTimeout(15000); console.log("przedmecz [wywołania, trójkąty] na klatkę:", JSON.stringify(await p.evaluate(() => (window.__infoPM ?? []).slice(0, 6)))); }
 if (process.env.PROFIL) { const { profile: pr } = await cdp.send("Profiler.stop"); const self = new Map(); const dt = pr.timeDeltas; const byId = new Map(pr.nodes.map((n) => [n.id, n]));
   pr.samples.forEach((id, i) => { const n = byId.get(id); const k = `${n.callFrame.functionName || "(anon)"} ${n.callFrame.url.split("/").pop()}:${n.callFrame.lineNumber}`; self.set(k, (self.get(k) || 0) + (dt[i] || 0) / 1000); });
   console.log("PROFIL po GRAJ (ms własne):", [...self].sort((a, b) => b[1] - a[1]).slice(0, 15).map(([k, v]) => `${v.toFixed(0)} ${k}`).join(" | ")); }
 console.log(`GRAJ → pierwsza klatka nowej sceny: ${poGraj} ms; długie zadania po GRAJ: ${JSON.stringify(dl.filter(([t]) => t >= tGraj).map(([, d]) => d))}; przed GRAJ maks: ${Math.max(0, ...dl.filter(([t]) => t < tGraj).map(([, d]) => d))} ms`);
 await p.waitForTimeout(3000);
-await p.screenshot({ path: (process.env.TMPDIR || "/tmp") + "/nz1.jpg", type: "jpeg", quality: 70 });
+await p.screenshot({ path: (process.env.TMPDIR || "/tmp") + "/nz1.jpg", type: "jpeg", quality: 70, timeout: 120000 });
 for (let i = 0; i < 30; i++) { const n = p.getByRole("button", { name: "Następna plansza" }); if (!(await n.count())) break; await n.first().click({ force: true }); await p.waitForTimeout(700); }
 const st = p.locator('[data-testid="start-meczu"]'); console.log("start widoczny:", await st.count());
 console.log("BUTTON:", await p.evaluate(() => { const e = document.elementFromPoint(478, 220); const b = e?.closest("button"); return b ? b.outerHTML.slice(0, 300) + " | testid przodków: " + [...(function* () { for (let x = b; x; x = x.parentElement) yield x.getAttribute("data-testid"); })()].filter(Boolean).join(",") : "brak"; }));
 console.log("przed kliknięciem w środku:", await p.evaluate(() => { const e = document.elementFromPoint(220, 478); let s = ""; for (let x = e, i = 0; x && i < 6; x = x.parentElement, i++) s += (x.getAttribute("data-testid") || x.tagName) + " < "; return s; }));
 if (await st.count()) { const bb = await st.first().boundingBox(); console.log("bbox", bb); await p.mouse.click(220, 478); await p.waitForTimeout(1500); console.log("po stuknięciu (mysz):", await st.count()); if (await st.count()) { await p.mouse.move(478, 220); await p.mouse.down(); await p.waitForTimeout(120); await p.mouse.up(); await p.waitForTimeout(1500); console.log("po myszy down/up:", await st.count()); } if (await st.count()) { await p.evaluate(() => document.querySelector('[data-testid="start-meczu"]').click()); await p.waitForTimeout(1500); console.log("po click():", await st.count()); } const el = await p.evaluate(() => { const r = document.querySelector('[data-testid="start-meczu"]')?.getBoundingClientRect(); if (!r) return null; const e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return e ? (e.getAttribute("data-testid") || e.tagName + "." + (e.className || "").toString().slice(0, 40)) : null; }); console.log("element w środku:", el); }
-const kadr = async (n) => { await p.waitForTimeout(40000); await p.screenshot({ path: `${process.env.TMPDIR || "/tmp"}/nz${process.env.STARA ? "_stara" : ""}${process.env.NOC ? "_noc" : ""}${n}.jpg`, type: "jpeg", quality: 70 }); };
+if (process.env.POMIN) { for (let i = 0; i < 4; i++) { await p.waitForTimeout(8000); await p.screenshot({ path: `${process.env.TMPDIR || "/tmp"}/pm${i}.jpg`, type: "jpeg", quality: 80, timeout: 120000 }).catch(() => undefined); } await p.mouse.click(220, 300); } // przedmecz: kadry, potem pominięcie
+const kadr = async (n) => { await p.waitForTimeout(40000); await p.screenshot({ path: `${process.env.TMPDIR || "/tmp"}/nz${process.env.STARA ? "_stara" : ""}${process.env.NOC ? "_noc" : ""}${n}.jpg`, type: "jpeg", quality: 70, timeout: 120000 }); };
 
 await kadr(2); await kadr(3);
 console.log("minuta na tabelce:", await p.evaluate(() => [...document.querySelectorAll("div")].map((d) => d.textContent).find((x) => /^\d+'$/.test(x ?? "")) ?? "?"));
@@ -72,7 +76,7 @@ console.log("fazy sceny (programy, materiały):", JSON.stringify(await p.evaluat
 if (process.env.FAZY) { // FAZY=1: rozpiska startu — fazy sceny (bezwzględne ms), długie zadania i zasoby na tej samej osi czasu
   const r = await p.evaluate((tG) => { const f = window.__startSceny ?? {}, t0 = f.t0abs ?? 0;
     const zas = performance.getEntriesByType("resource").map((e) => ({ n: e.name.split("/").pop().split("?")[0].slice(0, 60), s: Math.round(e.startTime), k: Math.round(e.responseEnd), sz: Math.round((e.encodedBodySize || e.transferSize || 0) / 1024) }));
-    return { tGraj: Math.round(tG), t0, fazy: f, dlugie: window.__dlugie, zasoby: zas }; }, tGraj);
+    return { tGraj: Math.round(tG), t0, fazy: f, dlugie: window.__dlugie, zasoby: zas, czekaniePlanera: window.__czekaniePlanera ?? [], planer: window.__dzPlaner ?? null }; }, tGraj);
   fs.writeFileSync((process.env.TMPDIR || "/tmp") + "/fazy_" + (process.env.DLAW || "0") + "_" + Date.now() + ".json", JSON.stringify(r));
   console.log("FAZY zapisane, montaż sceny", r.t0, "GRAJ", r.tGraj); }
 await b.close(); srv.close(); process.exit(0);

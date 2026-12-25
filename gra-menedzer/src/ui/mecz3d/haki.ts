@@ -62,6 +62,22 @@ export function opcjeZHakow(k: KontekstPostaci): OpcjePostaci {
   for (const f of hakiOpcji) { try { const o = f(k); if (o) w = { ...w, ...o }; } catch (e) { console.warn("[mecz3d] hak opcji postaci:", e); } }
   return w;
 }
+/** 2.1.26 [stroje] (sesja 5, hak dla sędziów — nicNieGinie „sędziowie: ubiór z generatora”): zespół sędziowski nowej sceny
+ *  dostaje ubiór z generatora (engine/generatorUbioru/sedzia → ubior3d.opcjeSedziego3d / warstwySedziego), jak stara scena Mecz3D.
+ *  Scena: `opcjeSedziegoZHakow(k)` scala po stroju kolegium (strojS), przed nr/seed; `wywolajHakiSedziego(p, k)` po stworzPostac. */
+export interface KontekstSedziego { id: string; /** DNA osoby (obsada), brak — z id */ dna?: number; s: StanGry; m: MeczLive; lekka: boolean;
+  pogoda?: string; data?: Date; godz?: string; /** strój kolegium rozgrywek w tej scenie (parametrySedziego3d) */ strojS: Record<string, unknown> }
+export type HakOpcjiSedziego = (k: KontekstSedziego) => OpcjePostaci | undefined;
+export type HakSedziego = (p: Postac, k: KontekstSedziego) => void;
+const hakiOpcjiSedziego = new Set<HakOpcjiSedziego>(), hakiSedziego = new Set<HakSedziego>();
+export function zarejestrujHakOpcjiSedziego(f: HakOpcjiSedziego): () => void { hakiOpcjiSedziego.add(f); return () => { hakiOpcjiSedziego.delete(f); }; }
+export function zarejestrujHakSedziego(f: HakSedziego): () => void { hakiSedziego.add(f); return () => { hakiSedziego.delete(f); }; }
+export function opcjeSedziegoZHakow(k: KontekstSedziego): OpcjePostaci {
+  let w: OpcjePostaci = {};
+  for (const f of hakiOpcjiSedziego) { try { const o = f(k); if (o) w = { ...w, ...o }; } catch (e) { console.warn("[mecz3d] hak opcji sędziego:", e); } }
+  return w;
+}
+export function wywolajHakiSedziego(p: Postac, k: KontekstSedziego): void { for (const f of hakiSedziego) { try { f(p, k); } catch (e) { console.warn("[mecz3d] hak sędziego:", e); } } }
 export function zarejestrujHakPostaci(f: HakPostaci): () => void { hakiPostaci.add(f); return () => { hakiPostaci.delete(f); }; }
 export function zarejestrujHakOtoczenia(f: HakOtoczenia): () => void { hakiOtoczenia.add(f); return () => { hakiOtoczenia.delete(f); }; }
 

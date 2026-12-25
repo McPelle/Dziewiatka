@@ -34,6 +34,10 @@ export interface KontekstPrzedmeczu {
   losowanie?: { los: Losowanie; stroje: [{ baza: string; dodatek: string }, { baza: string; dodatek: string }] } | null;
   /** 2.1.25: powitanie spikera (realizm3d/powitanieSpikera — ten sam kod co stara scena) */ powitanie?: () => void;
   /** 2.1.25: motyw przedmeczowy (ui/hymnPrzedmeczu — ten sam co ekran „Rozpocznij mecz”); zwraca zatrzymanie */ hymn?: () => () => void;
+  /** 2.1.25: fazy dla haków sceny (mecz3d/haki: wywolajHakiFazy) — „wyjscie” po zbudowaniu postaci przy wyjściu z tunelu, „hymn” przy
+   *  motywie w szpalerze (sesja 5: bluzy przedmeczowe zakładane / zdejmowane) */ faza?: (f: "wyjscie" | "hymn") => void;
+  /** 2.1.25: piłka rdzenia odłożona przy losowaniu (S4 odgrywacz.odlozPilke) — współrzędne WYŚWIETLANIA (jak stara scena: −0,35; −1,5),
+   *  scena przelicza je przez flip(); tylko przed pierwszym gwizdkiem */ odlozPilke?: (x: number, z: number) => void;
   belka: DaneBelki;
   /** 2.1.26: pora meczu (tunel: nocą ciemniejsze wnętrze i mocniejszy blask lamp); bez — z tła sceny */ noc?: boolean;
   /** start sekwencji (czas trwania [s]) — np. plansza rozgrywek na bandach LED */ start?: (T: number) => void;
@@ -106,6 +110,8 @@ export function odegrajPrzedmecz(k: KontekstPrzedmeczu): Promise<void> {
   const czolo = p.uczestnicy.filter((u) => u.rola === "kapitan" || (u.kol !== -1 && u.rola === "zawodnik")).slice(0, 2);
   const srodek = (t: number): Punkt => { if (!czolo.length) return p.ob.wylot; let x = 0, z = 0; for (const u of czolo) { const q = polozenie(u, p.ob.v, t); x += q.x; z += q.z; } return [x / czolo.length, z / czolo.length]; };
   k.start?.(p.T);
+  // postacie (zawodnicy, sędziowie, dzieci) zbudowane i ustawione w tunelu — faza „wyjscie” dla haków (S5: bluzy w chłodzie / opadzie)
+  try { k.faza?.("wyjscie"); } catch { /* hak nie zatrzymuje przedmeczu */ }
   return new Promise<void>((ok) => {
     let t = 0, ost = performance.now(), raf = 0, koniec = false, klatki = 0;
     const zakoncz = () => {
@@ -135,12 +141,13 @@ export function odegrajPrzedmecz(k: KontekstPrzedmeczu): Promise<void> {
       const kam = kameraPrzedmeczu(p, t, srodek); narz.uj = kam.uj;
       // 2.1.25: powitanie spikera (drużyny wychodzą), motyw przedmeczowy w szeregu (cichnie przed losowaniem / z cięciem do gwizdka)
       if (!powitano && t >= p.powitanie && narz.stop === undefined) { powitano = true; try { k.powitanie?.(); } catch { /* bez spikera */ } }
-      if (!hymnBylo && t >= p.hymn[0] && t < p.hymn[1] && narz.stop === undefined) { hymnBylo = true; try { stopHymn = k.hymn?.() ?? null; } catch { stopHymn = null; } }
+      if (!hymnBylo && t >= p.hymn[0] && t < p.hymn[1] && narz.stop === undefined) { hymnBylo = true; try { stopHymn = k.hymn?.() ?? null; } catch { stopHymn = null; } try { k.faza?.("hymn"); } catch { /* */ } }
       if (stopHymn && t >= p.hymn[1]) { stopHymn(); stopHymn = null; }
       if (eskorta && !eskorta.model) eskorta.widoczne(!UJECIA_BLISKIE.includes(kam.uj)); // zapasowa sylwetka dzieci — tylko w planie dalekim
       const tL = p.losowanie && kam.uj === "losowanie" ? t - p.losowanie[0] : -1;
       if (tL >= 0 && kapL && choreo) {
         if (!losStart) { losStart = true; choreo.reset(); // cięcie montażowe: sędzia i kapitanowie już w kole środkowym (reszta w szeregu, za kamerą)
+          try { k.odlozPilke?.(-0.35, -1.5); } catch { /* */ } // piłka za sędzią — nie zasłania monety i dłoni w zbliżeniu (stara scena)
           for (const [id, poz, ry] of [[kapL.S, S_REF, 0], [kapL.dom, S_KAP.dom, Math.PI / 2], [kapL.gosc, S_KAP.gosc, -Math.PI / 2]] as const) { const pc = cialoLos(id); if (pc) { pc.g.visible = true; pc.g.position.copy(poz); pc.g.rotation.y = ry; } } }
         const S = cialoLos(kapL.S), kd = cialoLos(kapL.dom), kg = cialoLos(kapL.gosc);
         if (S) choreo.klatka(S, null, tL, dt); if (kd) choreo.klatka(kd, "dom", tL, dt, kapL.dom); if (kg) choreo.klatka(kg, "gosc", tL, dt, kapL.gosc);

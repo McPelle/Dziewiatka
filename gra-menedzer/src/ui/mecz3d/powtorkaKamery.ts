@@ -5,7 +5,7 @@
 //   1. „wysokoZBoku”   — wysoko z boku (~24 m, od strony kamery TV, na wysokości pola karnego), cała akcja, ~0,9×;
 //   2. „szerokoStadion” — szeroko ze stadionem: z przeciwnej strony boiska, nisko, za akcją, szeroki obiektyw — trybuna za
 //      bramką i dach w kadrze; końcówka akcji (~0,9 s przed strzałem), ~0,75×;
-//   3. „zaBramka”       — zza bramki przy słupku, siatka w kadrze (Gra B N1 @1:06, N8 @0:48; wzorzec postaci W8): strzał i lot;
+//   3. „zaBramka”       — zza bramki przy słupku z poziomu murawy, siatka w kadrze (Gra B N1 @1:06, N8 @0:48; W8; wzór 26.12): strzał i lot;
 //   4. „pilkaWSiatce”   — zbliżenie na piłkę w siatce: nisko przed bramką, z boku, worek siatki za piłką.
 // Krótka akcja (strzał < 1,6 s od początku nagrania) — bez ujęcia 2 (trzy ujęcia). Całość ~13 s + 2 × 0,7 s planszy.
 // Zwolnienie w kluczowej chwili: tempo każdego ujęcia spada płynnie (krzywa Gaussa, σ ≈ 0,35 s nagrania) do „wolno” wokół
@@ -111,10 +111,12 @@ export function kameraUjecia(uj: UjecieGola, k: KontekstKamery, st: StanKamery, 
     case "szerokoStadion": { // przeciwna strona, nisko, szeroki obiektyw — trybuna za bramką i dach w kadrze
       celD = [lerp(p[0], xB, 0.25), Math.max(2.2, p[1] * 0.7), lerp(p[2], 0, 0.3)]; // lob: kadr podnosi się za piłką
       pozD = [ogr(p[0] - sx * 16 * sk, -Math.abs(xB), Math.abs(xB)), 8 * sk + 1.5, -bok * (pol + 6 * sk)]; fov = 44; szyb = 2.4; szybP = 0.6; break; } // za akcją, patrzy ku bramce
-    case "zaBramka": { // za bramką przy słupku, nad siatką — siatka w kadrze na pierwszym planie (N1 @1:06, N8 @0:48, W8)
-      const zSl = zs * (k.bramka.szer / 2 + 1.1);
-      celD = [lerp(p[0], xB, 0.15), ogr(p[1], 0.6, 2.4), lerp(p[2], 0, 0.15)];
-      pozD = [xB + sx * (k.bramka.glebokosc + 4.2 * sk), k.bramka.wys + 1.3, zSl]; fov = 42; szyb = 5; szybP = 0; break; }
+    case "zaBramka": { // za bramką przy słupku, z poziomu murawy — siatka na pierwszym planie, bramkarz w locie (N1 @1:06, N8 @0:48, W8;
+      // wzór gracza 26.12: Lech nocą, powtórka nisko zza siatki przy słupku). Kamera między tyłem siatki a bandami za bramką
+      // (bandy 4,5 m za linią — ODSTEP_BAND.konce), 0,55 m nad murawą, tuż do środka od słupka: patrzy przez tył siatki na strzał
+      const zSl = zs * (k.bramka.szer / 2 - 0.35);
+      celD = [lerp(p[0], xB, 0.15), ogr(p[1], 0.7, 2.2), lerp(p[2], 0, 0.15)];
+      pozD = [xB + sx * Math.min(k.bramka.glebokosc + 1.4, 4.1), 0.55, zSl]; fov = 48; szyb = 5; szybP = 0; break; }
     default: { // zbliżenie na piłkę w siatce: nisko przed bramką, z boku — worek siatki za piłką. Kadr trzyma miejsce gola w siatce;
       // za piłką idzie tylko, gdy jest w bramce (rdzeń nie zna siatki — po golu piłka bywa już poza nią, worek liczy tkanina)
       const zc = ogr(k.zGolu, -k.bramka.szer / 2 + 0.5, k.bramka.szer / 2 - 0.5), wSiatce = Math.abs(p[0]) > Math.abs(xB) - 1.5 && Math.abs(p[0]) < Math.abs(xB) + k.bramka.glebokosc + 0.3 && Math.abs(p[2]) < k.bramka.szer / 2 + 1.5;

@@ -27,3 +27,12 @@ export const useTrwaPrzedmecz = (): boolean => useSyncExternalStore(subskrybujPr
  *  Narzędzia i testy włączają je kluczem dz_przedmecz="1"; w 2.1.26 wraca na stałe (true). */
 const WYJSCIE_GOTOWE = false;
 export const wyjscieWGrze = (): boolean => { if (WYJSCIE_GOTOWE) return true; try { return typeof localStorage !== "undefined" && localStorage.getItem("dz_przedmecz") === "1"; } catch { return false; } };
+
+/** 2.1.25: czy powitanie spikera mówi przedmecz nowej sceny (11 × 11, początek meczu, przedmecz nie wyłączony dz_przedmecz = 0) —
+ *  spiker zawodów nad sceną (ui/spiker/spikerZawodow: bezPowitania) wtedy milczy przy powitaniu, bez dwóch powitań. `trwa` — flaga
+ *  sekwencji (scena zbudowana pod ekranem przedmeczowym); sam początek meczu wystarcza, gdy scena jeszcze się buduje. */
+export function przedmeczNadaPowitanie(m: { min: number; polowa: number; koniec?: boolean }, trwa = trwaPrzedmecz()): boolean {
+  if (trwa) return true;
+  let lk: string | null = null; try { lk = typeof localStorage !== "undefined" ? localStorage.getItem("dz_przedmecz") : null; } catch { lk = null; }
+  return lk !== "0" && m.min === 0 && m.polowa === 1 && !m.koniec;
+}

@@ -12,7 +12,7 @@
 //   • tatuaże na łydce i szyi — naklejka cylindryczna na skórze (ten sam generator wzorów co przedramiona: tatuaze3d).
 import * as THREE from "three";
 import { uniformOpaski } from "./bielizna3d";
-import { DOPAS_S, DOPAS_T, glowaKart4k, przyczepDoGlowy, siatkaOpaskiModelu } from "./wlosy/wlosyModelu"; // 2.1.13: opaska na włosy jak na portrecie
+import { DOPAS_S, DOPAS_T, glowaKart4k, wagiTozsamosci, przyczepDoGlowy, siatkaOpaskiModelu } from "./wlosy/wlosyModelu"; // 2.1.13: opaska na włosy jak na portrecie
 import type { Rig } from "./pilkarzModel";
 import { profil, materialPierscienia, type UniformyOpaski } from "./opaski3d"; // 2.1.14: frotki i bandaże — ten sam pierścień i rysunek co opaski na ochraniaczach
 import { teksturaNapisuMarki } from "./teksturaLogo";
@@ -132,7 +132,7 @@ export function opaskaDopasowana(rig: Rig, kolor: string, rodzaj: "frotka" | "op
   const glowa = rig.kosci.head; if (!glowa) return false;
   for (const n of ["opaskaWlosowP21", "opaskaWlosow2110", "opaskaGlowy"]) { const st = glowa.getObjectByName(n); if (st) st.removeFromParent(); }
   // sesja 5 (25.12): na postaci 4K pas z czaszki 4K (ta sama głowa, z której rosną i pod którą są dociśnięte karty włosów) — przylega
-  const skora = czesciSiatki(rig, ["Skora"])[0], g4k = skora?.geometry.userData.postac4k ? glowaKart4k(skora, undefined, czesciSiatki(rig, ["Koszulka"])[0]) : null;
+  const skora = czesciSiatki(rig, ["Skora"])[0], g4k = skora?.geometry.userData.postac4k ? glowaKart4k(skora, undefined, czesciSiatki(rig, ["Koszulka"])[0], wagiTozsamosci(skora)) : null; // agent F: czaszka po morfach osoby (bez tego pas 10–15 mm nad skórą z boku i z tyłu)
   const m = siatkaOpaskiModelu(rodzaj, kolor, lekka, marka, g4k); m.name = "opaskaWlosow2110"; // 2.1.14: logo marki butów
   if (przyczepDoGlowy(rig.korzen, skora, m, DOPAS_S, DOPAS_T)) return true;
   const g = glowaRig(rig); if (!g) return false;

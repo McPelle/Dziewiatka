@@ -124,11 +124,11 @@ const skoraJednolita = FnL( ( [ alb_immutable, jas_immutable ]: W[] ) => {
 /** 2.1.20 (E2, skóra wg N10): lustro GLSL twarzModelu — „wrap lighting” rozproszenia podpowierzchniowego (światło za granicą cienia,
  *  ciepły pas w strefie przejścia) tylko dla skóry 4K (uOczy3d); połysk jak w PhysicalLightingModel (twarde dotNL). */
 class SkoraLM extends (PhysicalLightingModel as unknown as new () => { direct(a: unknown): void }) {
-  constructor(private uO: W) { super(); }
+  constructor(private uO: W, private ao: W = float(1)) { super(); }
   direct({ lightDirection, lightColor, reflectedLight }: { lightDirection: W; lightColor: W; reflectedLight: W }): void {
     const nl: W = transformedNormalView.dot(lightDirection), irr: W = nl.clamp().mul(lightColor);
-    const wr: W = nl.add(0.4).div(1.4).clamp(), tr: W = smoothstep(-0.4, 0.1, nl).mul(sub(1.0, smoothstep(0.1, 0.55, nl)));
-    const dW: W = lightColor.mul(vec3(0.93, 0.95, 0.96).mul(wr).add(vec3(0.08, 0.03, 0.015).mul(tr)));
+    const wr: W = nl.add(0.25).div(1.25).clamp(), tr: W = smoothstep(-0.4, 0.1, nl).mul(sub(1.0, smoothstep(0.1, 0.55, nl))); // sesja 5 (agent F): węższe owinięcie (0,4 → 0,25)
+    const dW: W = lightColor.mul(vec3(0.93, 0.95, 0.96).mul(wr).add(vec3(0.08, 0.03, 0.015).mul(tr))).mul(mix(float(1.0), this.ao, 0.4)); // mikrocień wnęk (aoTwarzy)
     reflectedLight.directDiffuse.addAssign(select(this.uO.greaterThan(0.5), dW, irr).mul(BRDF_Lambert({ diffuseColor: diffuseColor.rgb })));
     reflectedLight.directSpecular.addAssign(irr.mul(BRDF_GGX({ lightDirection, f0: specularColor, f90: float(1.0), roughness: roughnessW } as never)));
   }
@@ -136,7 +136,6 @@ class SkoraLM extends (PhysicalLightingModel as unknown as new () => { direct(a:
 function twarz(dane: unknown, m: THREE.Material): THREE.Material {
   const n = wezlowy(m); const U = dane as U | undefined;
   if (!U?.uTwS) return n; // klon bez danych (np. czapka bez tekstury) — sam materiał
-  { const uO = zU(U.uOczy3d, 0); (n as unknown as { setupLightingModel: () => unknown }).setupLightingModel = () => new SkoraLM(uO); }
   const uWlosyT = zU(U.uWlosyT), uSiwT = zU(U.uSiwT), uZarT = zU(U.uZarT), uBrwiT = zU(U.uBrwiT), uOkoT = zU(U.uOkoT), uFrT = zU(U.uFrT), uOczy3d = zU(U.uOczy3d, 0); // 2.1.20: prawdziwe oczy postaci 4K
   const uSkoraP = zU(U.uSkoraP), uLinT = zU(U.uLinT), uTwS = zU(U.uTwS), uTwT = zU(U.uTwT);
   const tLiniaW = (U.tLiniaW?.value as THREE.Texture | undefined) ?? null, uLiniaW = zU(U.uLiniaW, 0); // sesja 5: maska linii włosów (postac4k/liniaWlosow4k)
@@ -147,6 +146,20 @@ function twarz(dane: unknown, m: THREE.Material): THREE.Material {
   const uKrajT: W = uniformArray(kraj as never, "vec2");
   // pozycja i normalna spoczynkowa w układzie głowy portretu (przed morfami i kośćmi — jak vTw/vTwN w GLSL)
   const vTw: W = varying(positionGeometry.sub(uTwT).mul(uTwS)), vTwN: W = varying(normalGeometry);
+  // sesja 5 (agent F): okluzja otoczenia twarzy 4K — lustro GLSL_AO_TWARZY (twarzModelu): światło pośrednie (aoNode) i ×0,4 bezpośrednie
+  const aoTw: W = FnL(() => { const p = vec3(vTw); const ax = abs(p.x), prz = smoothstep(-0.02, 0.01, p.z);
+    const g = (dx: W, sx: number, dy: W, sy: number) => exp(pow(dx.div(sx), 2.0).negate().sub(pow(dy.div(sy), 2.0)));
+    const ocz = g(ax.sub(0.03), 0.018, p.y.sub(0.004), 0.007).mul(prz).add(g(ax.sub(0.015), 0.007, p.y, 0.009).mul(prz).mul(0.8));
+    const nosB = g(ax.sub(0.017), 0.006, p.y.add(0.042), 0.01).mul(smoothstep(0.015, 0.035, p.z));
+    const podN = g(ax, 0.013, p.y.add(0.056), 0.0055).mul(smoothstep(0.02, 0.04, p.z));
+    const fal = g(ax.sub(0.028), 0.007, p.y.add(0.062), 0.013).mul(prz), kac = g(ax.sub(0.026), 0.005, p.y.add(0.072), 0.005).mul(prz);
+    const podW = g(ax, 0.018, p.y.add(0.088), 0.005).mul(prz), polC = g(ax.sub(0.052), 0.018, p.y.add(0.058), 0.012).mul(smoothstep(-0.03, 0.0, p.z));
+    const szyja = exp(pow(p.y.add(0.128).div(0.018), 2.0).negate()).mul(smoothstep(0.065, 0.03, ax)).mul(smoothstep(-0.06, -0.02, p.z));
+    const glowa = mix(float(1.0), float(0.88), smoothstep(-0.2, -0.12, p.y));
+    const a = glowa.mul(clamp(sub(1.0, ocz.mul(0.55).add(nosB.mul(0.45)).add(podN.mul(0.5)).add(fal.mul(0.35)).add(kac.mul(0.35)).add(podW.mul(0.4)).add(polC.mul(0.25)).add(szyja.mul(0.45))), 0.35, 1.0));
+    return select(uOczy3d.greaterThan(0.5), a, float(1.0)); })();
+  n.aoNode = aoTw;
+  (n as unknown as { setupLightingModel: () => unknown }).setupLightingModel = () => new SkoraLM(uOczy3d, aoTw);
   const liniaT = FnL( ( [ az_immutable ]: W[] ) => {
 
   	const az = float( az_immutable ).toVar();

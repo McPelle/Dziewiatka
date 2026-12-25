@@ -58,14 +58,14 @@ const LISTA: Poz[] = [
   { nazwa: "ubiór: decyzja generatora (ubiorZawodnika)", symbole: ["ubiorZawodnika"] },
   { nazwa: "komplet meczowy: projekt stroju (wzór, sponsorzy, naszywki)", symbole: ["strojMeczu", "malujProjekt"] },
   { nazwa: "rękawy z naszywką i opaską (tekstura rękawa)", symbole: ["wlaczRekawy"] },
-  { nazwa: "numery wg protokołu, napis i krój nad numerem", symbole: ["numeryMeczowe", "napisNaKoszulce", "krojNaKoszulce"], brak: B("2.1.26", "S5", "nazwisko przez hak opcji postaci") },
+  { nazwa: "numery wg protokołu, napis i krój nad numerem", symbole: ["numeryMeczowe", "napisNaKoszulce", "krojNaKoszulce"] },
   { nazwa: "zasłony sponsorów UEFA na koszulce", symbole: ["zaslonNaKoszulce"], brak: B("2.2.0", "S4") },
   { nazwa: "opaska kapitana 3D w barwach rozgrywek", symbole: ["opaskaKapitana3D"] },
   { nazwa: "opaska: przejęcie (zmiana / czerwona / uraz)", symbole: ["aktualizujOpaski"] },
   { nazwa: "stan stroju (brud, mokry) i koszulka zapasowa / zmiana stroju", symbole: ["ustawStanStroju", "koszulkaZapasowa3d", "zmienStroj"] },
   { nazwa: "opatrunek na głowie (wstrząśnienie)", symbole: ["opatrunek3d"], brak: B("2.2.0", "S4", "z kontuzją w 3D") },
   { nazwa: "znaczniki i wierzch rezerwowych", symbole: ["znacznikiMeczu", "wierzchRezerwowego"] }, // 2.1.24 S7: wierzch na ławce przez hak otoczenia (otoczenieNowejSceny); znaczniki rozgrzewki — brak rozgrzewki w nowej scenie
-  { nazwa: "kamizelka GPS / akredytacje", symbole: ["kamizelkaGps", "akredytacjaOsoby"], brak: B("2.1.26", "S7", "otoczenie przez hak") },
+  { nazwa: "kamizelka GPS / akredytacje", symbole: ["kamizelkaGps", "akredytacjaOsoby"] },
   { nazwa: "debiut LM (naszywka debiutanta)", symbole: ["debiutantLM"], brak: B("2.2.0", "S4") },
   // ławki, sztab, służby, otoczenie
   { nazwa: "ławka meczu: wyposażenie, siedziska", symbole: ["wyposazenieLawkiMeczu", "siedziskaLawki"] }, // 2.1.24 S7: hak otoczenia (otoczenieNowejSceny)
@@ -80,7 +80,8 @@ const LISTA: Poz[] = [
   { nazwa: "transparenty kibiców (napis w trakcie meczu)", symbole: ["pokazTransparent"], brak: B("2.2.0", "S7") },
   { nazwa: "pirotechnicy w kominiarkach (race gości), akcje specjalne: dron, balony, kukła", symbole: ["peleryna", "usunGrupe"], brak: B("2.2.0", "S7") },
   { nazwa: "tabliczka ręczna kierownika (zmiany w niższych ligach)", symbole: ["tablicaReczna"], brak: B("2.2.0", "S7") },
-  { nazwa: "akredytacje mediów i służb", symbole: ["akredytacjaOsoby"], brak: B("2.2.0", "S7") },
+  // akredytacje SZTABU przy ławce są w nowej scenie (pozycja „kamizelka GPS / akredytacje”); mediów i służb nie ma w żadnej scenie
+  { nazwa: "akredytacje mediów i służb", symbole: ["akredytacjaMediowSluzb"], zPlanu: true, brak: B("2.2.0", "S7", "sztab przy ławce gotowy (65a2ecd07); fotoreporterzy, stewardzi, policja — bez kart") },
   { nazwa: "osoby tła 3D (stewardzi, policja, fotoreporterzy)", symbole: ["postacOsoby", "ubiorOsoby"], /* 2.1.25 (S3): dzieci z eskorty w przedmeczu to model podającego (ubiorOsoby) — nie osoby tła */ poza: "ui/mecz3d/przedmecz/" }, // 2.1.24 S7: hak otoczenia (służby jako sylwetki w instancjach, media — LOD 2)
   { nazwa: "sceneria przy boisku (aparat, tablica ręczna, rekwizyty)", symbole: ["aparatFoto", "tablicaReczna", "rekwizytyPrzyBoisku"] }, // 2.1.24 S7: hak otoczenia (tablica ręczna — jeszcze nie)
   { nazwa: "flagi i oprawy kibiców", symbole: ["flagiOprawy", "meshOprawy", "rysujFlage", "ulozNaTrybunie"] }, // 2.1.24 S7: otoczenieMeczu/flagiKibicow + oprawyKibicow (wspólne z Mecz3D) przez hak
@@ -116,7 +117,7 @@ const LISTA: Poz[] = [
   { nazwa: "jakość obrazu (postprocess)", symbole: ["ulepszObraz"] },
   // sędziowie, mecz
   { nazwa: "sędziowie: obsada, strój, gesty IFAB", symbole: ["sedziaNaZywo", "parametrySedziego3d", "gestStudia"] },
-  { nazwa: "sędziowie: ubiór z generatora (warstwy sędziego)", symbole: ["opcjeSedziego3d", "warstwySedziego"], brak: B("2.1.26", "S5", "hak dla sędziów do dodania na prośbę S5") },
+  { nazwa: "sędziowie: ubiór z generatora (warstwy sędziego)", symbole: ["opcjeSedziego3d", "warstwySedziego"] },
   { nazwa: "wstrząśnienie mózgu: znak nad zawodnikiem, zmiana gracza", symbole: ["urazGlowyNaBoisku", "zmianaGracza"] },
   { nazwa: "styl gry drużyny (postawa)", symbole: ["stylGry"] },
   { nazwa: "charakter bramkarza w 3D", symbole: ["charakterBramkarza"], brak: B("2.2.0", "S4") },

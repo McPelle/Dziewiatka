@@ -77,8 +77,22 @@ const glowy4k = new WeakMap<THREE.BufferGeometry, GlowaKart>();
 /** 2.1.20 (sesja 5, E2): głowa postaci 4K dla generatora kart (karty.ts) w układzie głowy portretu (x_p = (x − T)·S): skóra głowy
  *  i czapka włosów (korzenie, mapa promieni czaszki) + barki koszulki (mapa wysokości ramion). Karty rosną z prawdziwej czaszki
  *  4K — bez pasm wiszących w powietrzu, wchodzących w twarz i ucho (dawniej: głowa portretu dopasowana tylko oczami). */
-export function glowaKart4k(skora: THREE.Mesh, czapka?: THREE.Mesh, kosz?: THREE.Mesh): GlowaKart | null {
-  const z = glowy4k.get(skora.geometry); if (z) return z;
+/** Sesja 5 (agent F): wagi morfów TOŻSAMOŚCI siatki skóry (kształt głowy, twarzy, uszu, szyi z DNA) — bez mimiki (e_, c_),
+ *  „lysy” i „grzywka”. Do głowy kart po morfach (glowaKart4k z `wagi`): opaska, czapka zimowa i karty pod opaską na tej samej
+ *  czaszce co widoczna skóra. `baza` — wagi z ustawTwarz (przed nałożeniem na siatkę); bez niej — bieżące wpływy siatki. */
+export function wagiTozsamosci(skora: THREE.Mesh, baza?: Record<string, number>): number[] | undefined {
+  const d = skora.morphTargetDictionary, inf = skora.morphTargetInfluences; if (!d || !inf || !skora.geometry.morphAttributes.position?.length) return undefined;
+  const w = new Array<number>(inf.length).fill(0); let ile = 0;
+  for (const [n, i] of Object.entries(d)) { if (/^(e_|c_)/.test(n) || n === "lysy" || n === "grzywka") continue; const v = baza ? baza[n] ?? 0 : inf[i] ?? 0; if (Math.abs(v) > 1e-4) { w[i] = v; ile++; } }
+  return ile ? w : undefined;
+}
+const glowy4kM = new Map<string, GlowaKart>();
+export function glowaKart4k(skora: THREE.Mesh, czapka?: THREE.Mesh, kosz?: THREE.Mesh, wagi?: number[]): GlowaKart | null {
+  // agent F: głowa po morfach tożsamości osoby (kopia pozycji skóry + Σ waga × przesunięcie morfa) — morfy zwężają/poszerzają czaszkę
+  // nawet o 1–1,5 cm z boku i z tyłu (pomiar: opaska na głowie spoczynkowej stała 10–15 mm nad skórą po morfach)
+  const MA = wagi ? skora.geometry.morphAttributes.position : undefined;
+  const kM = MA ? `${skora.geometry.uuid}|${wagi!.map((x) => x.toFixed(3)).join(",")}` : "";
+  if (MA) { const zm = glowy4kM.get(kM); if (zm) return zm; } else { const z = glowy4k.get(skora.geometry); if (z) return z; }
   const pos: number[] = [], nor: number[] = [], ind: number[] = [];
   // 2.1.20 (sesja 5): mapa promieni czaszki i korzenie ze SKÓRY głowy — czapka 4K jest niewidoczna, a w pozie spoczynkowej (bez
   // morfa „lysy”, który dociska ją do czaszki) leży ~2 cm nad farbą: korzenie kart wisiały nad skórą („kask”)
@@ -89,12 +103,15 @@ export function glowaKart4k(skora: THREE.Mesh, czapka?: THREE.Mesh, kosz?: THREE
       const a = I.getX(t), b = I.getX(t + 1), c = I.getX(t + 2), yc = (P.getY(a) + P.getY(b) + P.getY(c)) / 3;
       if ((yc - DOPAS_T.y) * DOPAS_S < -0.26) continue; // tylko głowa, szyja i barki
       for (const v of [a, b, c]) { let k = mapa.get(v); if (k === undefined) { k = baza + mapa.size; mapa.set(v, k);
-        pos.push((P.getX(v) - DOPAS_T.x) * DOPAS_S, (P.getY(v) - DOPAS_T.y) * DOPAS_S, (P.getZ(v) - DOPAS_T.z) * DOPAS_S); nor.push(N.getX(v), N.getY(v), N.getZ(v)); } ind.push(k); }
+        let x = P.getX(v), y = P.getY(v), z = P.getZ(v);
+        if (MA && m === skora) for (let j = 0; j < MA.length; j++) { const f = wagi![j]; if (!f) continue; x += MA[j].getX(v) * f; y += MA[j].getY(v) * f; z += MA[j].getZ(v) * f; }
+        pos.push((x - DOPAS_T.x) * DOPAS_S, (y - DOPAS_T.y) * DOPAS_S, (z - DOPAS_T.z) * DOPAS_S); nor.push(N.getX(v), N.getY(v), N.getZ(v)); } ind.push(k); }
     }
   }
   if (!ind.length || pos.length / 3 > 65535) return null;
   const g: GlowaKart = { base: Float32Array.from(pos), nBaza: Float32Array.from(nor), idx: Uint16Array.from(ind), nSk: ind.length };
-  glowy4k.set(skora.geometry, g); return g;
+  if (MA) { glowy4kM.set(kM, g); if (glowy4kM.size > 48) glowy4kM.delete(glowy4kM.keys().next().value as string); } else glowy4k.set(skora.geometry, g);
+  return g;
 }
 const pamiec4k = new Map<string, ReturnType<typeof kartyWlosow>>();
 function karty4k(p: ParametryTwarzy, lod: number, g: GlowaKart): ReturnType<typeof kartyWlosow> | null {

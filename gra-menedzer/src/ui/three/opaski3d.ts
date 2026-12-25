@@ -14,6 +14,7 @@
 import * as THREE from "three";
 import { PROPORCJA_NAPISU_MARKI } from "./teksturaLogo";
 import { oznaczTSL } from "./renderer/zgodnosc";
+import { bajtyGeometrii, limitBajtow, PamiecMB } from "../obraz3d/budzet";
 
 /** Pas opaski/taśmy na getrze (m, poza spoczynkowa): y0–y1, rodzaj 1 opaska / 2 taśma, zwoje taśmy, i: 0 pod kolanem, 1 nad kostką. */
 export interface PasOpaski { y0: number; y1: number; rodzaj: 1 | 2; zw: number; i: 0 | 1 }
@@ -132,12 +133,15 @@ type Odcinek = [PunktPrzekroju, PunktPrzekroju];
 // daje odcinka (krawędź przecina y tylko, gdy min < y ≤ max), więc pomijamy go bez liczenia; kolejność i wartości odcinków te same
 // (bit w bit). Do tego pamięć przekrojów dla DOKŁADNEJ wartości y (ta sama siatka getra u wielu postaci — SkeletonUtils dzieli geometrie).
 const zakresyTrojkatow = new WeakMap<THREE.BufferGeometry, { mn: Float64Array; mx: Float64Array; wersja: number }>();
-const przekroje = new WeakMap<THREE.BufferGeometry, { wersja: number; m: Map<number, Odcinek[]> }>();
+// 2.1.25 (G24): przekroje w pamięci z limitem w MB (budzet.ts: 12 MB, słaby telefon 4 MB) zamiast 400 wpisów na siatkę (~16 MB sterty
+// po kilkudziesięciu zawodnikach). Klucz: siatka + jej wersja + DOKŁADNE y; wyrzucony przekrój liczy się od nowa tak samo (bit w bit).
+const BAJTY_ODCINKA = 640; // dwa punkty (x, z, nz) z mapą wag kości + para — szacunek sterty V8
+const przekroje = new PamiecMB<string, Odcinek[]>("przekroje", () => limitBajtow("przekroje"));
 function wersjaSiatki(geo: THREE.BufferGeometry): number { const P = geo.getAttribute("position") as THREE.BufferAttribute; return (P.version ?? 0) * 1e6 + (geo.index?.version ?? 0) * 1e3 + P.count; }
 function przekroj(geo: THREE.BufferGeometry, y: number): Odcinek[] {
-  const wer = wersjaSiatki(geo); let pm = przekroje.get(geo); if (!pm || pm.wersja !== wer) { pm = { wersja: wer, m: new Map() }; przekroje.set(geo, pm); }
-  const gotowy = pm.m.get(y); if (gotowy) return gotowy;
-  const wynik = przekrojLicz(geo, y, wer); if (pm.m.size > 400) pm.m.clear(); pm.m.set(y, wynik); return wynik;
+  const wer = wersjaSiatki(geo), k = `${geo.uuid}|${wer}|${y}`;
+  const gotowy = przekroje.get(k); if (gotowy) return gotowy;
+  const wynik = przekrojLicz(geo, y, wer); return przekroje.set(k, wynik, 64 + wynik.length * BAJTY_ODCINKA);
 }
 function przekrojLicz(geo: THREE.BufferGeometry, y: number, wer: number): Odcinek[] {
   const P = geo.getAttribute("position"), Nn = geo.getAttribute("normal"), SI = geo.getAttribute("skinIndex"), SW = geo.getAttribute("skinWeight");
@@ -207,7 +211,8 @@ export function profil(p: Omit<PasOpaski, "rodzaj"> & { rodzaj: 1 | 2 | 3 }): Pr
   return out;
 }
 
-const geoOpasek = new Map<string, THREE.BufferGeometry>();
+// 2.1.25 (G24): limit w MB (budzet.ts: 16 MB, słaby telefon 6 MB) zamiast 160 wpisów; wyrzucona geometria — dispose() jak dotąd
+const geoOpasek = new PamiecMB<string, THREE.BufferGeometry>("opaski", () => limitBajtow("opaski"), (g) => g.dispose());
 /** Pierścienie opasek/taśmy dla siatki getra (obie nogi, oba pasy): jedna geometria na rozmiar (siatka, pasy w 0,1 mm, płytka). */
 export function geometriaOpasek(getr: THREE.BufferGeometry, pasy: PasOpaski[], pl: PlytkaOchr): THREE.BufferGeometry | null {
   const k = `${getr.uuid}|${pasy.map((p) => [p.y0, p.y1].map((x) => Math.round(x * 1e4)).join(":") + `:${p.rodzaj}:${p.zw}:${p.i}`).join("/")}|${[pl.od, pl.do, pl.g].map((x) => Math.round(x * 1e4)).join(":")}`;
@@ -262,8 +267,7 @@ export function geometriaOpasek(getr: THREE.BufferGeometry, pasy: PasOpaski[], p
   g.setAttribute("position", new THREE.Float32BufferAttribute(oP, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(oN, 3));
   g.setAttribute("skinIndex", new THREE.Uint16BufferAttribute(oSI, 4)); g.setAttribute("skinWeight", new THREE.Float32BufferAttribute(oSW, 4));
   g.setAttribute("aOp", new THREE.Float32BufferAttribute(oOp, 4)); g.setIndex(oI); g.name = "opaskiP20b";
-  if (geoOpasek.size > 160) { const pierwszy = geoOpasek.keys().next().value as string; geoOpasek.get(pierwszy)?.dispose(); geoOpasek.delete(pierwszy); }
-  geoOpasek.set(k, g); return g;
+  return geoOpasek.set(k, g, bajtyGeometrii(g));
 }
 
 /** Rysunek opaski/taśmy (P20, przeniesiony z ubior3d w 2.1.14 — JEDNA funkcja dla opasek na ochraniaczach, frotek na nadgarstkach
