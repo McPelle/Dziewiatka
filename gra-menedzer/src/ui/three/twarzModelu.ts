@@ -95,7 +95,7 @@ uniform vec2 uKrajT[9]; // krawędź „czapki” włosów: min/max elewacji co 
 uniform vec3 uSkoraP;   // płaska karnacja (jak czapka bez tekstury) — skóra przy styku dostaje ten sam kolor, styk znika
 uniform vec4 uLinT; // linia włosów, zakola, łysina, tryb: 0 bez włosów, 1 malowane wg linii włosów, 2 czapka dłuższej fryzury (gęste włosy, linia nieco niżej)
 #ifdef LINIA_W
-uniform sampler2D tLiniaW; uniform float uLiniaW; // sesja 5: maska linii włosów wypalona w Blenderze (postac4k/liniaWlosow4k.ts); uLiniaW = 1 po wczytaniu
+uniform sampler2D tLiniaW; uniform float uLiniaW; uniform vec4 uKanalW, uKartW; // sesja 5: maski linii włosów z Blendera (postac4k/liniaWlosow4k.ts): uLiniaW = 1 po wczytaniu, uKanalW — kanał fryzury (waga), uKartW — strefa kart
 #endif
 varying vec3 vTw; varying vec3 vTwN; // vTwN: normalna spoczynkowa (wnętrze ust)
 float h13t(vec3 p){ p = fract(p * 0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
@@ -186,8 +186,8 @@ vec3 twarzKolor(vec3 alb){
       float azD = degrees(az), przM = 1.0 - smoothstep(28.0, 50.0, azD);
       float elM = degrees(el - uLinT.x * przM - uLinT.y * 0.26 * exp(-pow((azD - 40.0) / 16.0, 2.0)) - uLinT.y * 0.05 * przM);
       vec2 uvW = vec2(az * 0.31830989, (elM + 56.0) / 108.0);
-      float aW = texture2D(tLiniaW, uvW).r, cW = texture2D(tLiniaW, uvW, 2.5).r; // pokrycie włoskami; cień nasad (mipmapa ≈ 1,5 mm)
-      float kartW = smoothstep(17.0, 27.0, elM) * (1.0 - smoothstep(0.56, 0.7, cos(el) * sin(az))); // pod kartami (wypiek.py: strefa_kart)
+      float aW = dot(texture2D(tLiniaW, uvW), uKanalW), cW = dot(texture2D(tLiniaW, uvW, 2.5), uKanalW); // pokrycie włoskami (kanał fryzury); cień nasad (mipmapa ≈ 1,5 mm)
+      float kartW = smoothstep(uKartW.x, uKartW.y, elM) * (1.0 - smoothstep(uKartW.z, uKartW.w, cos(el) * sin(az))); // pod kartami (wypiek.py: strefa_kart)
       float lysW = uszyM; if (uLinT.z > 0.0) lysW *= smoothstep(uLinT.z - 0.1, uLinT.z + 0.08, acos(clamp((q.y * 0.97 - q.z * 0.24) / r, -1.0, 1.0)));
       vec3 kM = kG * mix(1.0, 0.62, kartW) * (0.7 + 0.3 * aW); // pojedyncze włoski (niskie pokrycie) nieco ciemniejsze od gęstych
       kM = mix(kM, vec3(dot(kM, vec3(0.3, 0.55, 0.15))), 0.25 * (1.0 - kartW)); // krótkie boki mniej nasycone (bez rudego połysku)
@@ -361,7 +361,7 @@ function krajCzapki(geo: THREE.BufferGeometry): THREE.Vector2[] {
 
 function przygotujMaterial(m: THREE.Material, p: ParametryTwarzy, trybWlosow = 1, kraj?: THREE.Vector2[], skoraP?: THREE.Color, zu: UniformyZywe = uniformyZywe(p), oczy3d = false): THREE.Material {
   const mat = m.clone() as THREE.MeshStandardMaterial;
-  const mW = oczy3d && trybWlosow > 0.5 && !(m as THREE.MeshLambertMaterial).isMeshLambertMaterial ? maskaLiniiWlosow(p.fryzura3d) : null;
+  const mW = oczy3d && trybWlosow > 0.5 && !(m as THREE.MeshLambertMaterial).isMeshLambertMaterial ? maskaLiniiWlosow(p) : null;
   // (2.1.20: próba „sheen” jako rozpraszania podpowierzchniowego odrzucona — czerwona poświata na włosach malowanych na skórze)
   const uni = {
     uKrajT: { value: kraj ?? Array.from({ length: 9 }, () => new THREE.Vector2(9, 9)) }, uSkoraP: { value: skoraP ?? new THREE.Color(0, 0, 0) },
@@ -370,7 +370,7 @@ function przygotujMaterial(m: THREE.Material, p: ParametryTwarzy, trybWlosow = 1
     uZarT: { value: new THREE.Vector4(p.zarost, p.zarostDl, p.zarostCien, 0) }, uBrwiT: { value: new THREE.Vector4(p.brwiGrub, p.brwiLuk, p.brwiKat, p.brwiPrzerwa) },
     uTwS: { value: DOPAS_S }, uOkoT: { value: new THREE.Color(p.oczy[0], p.oczy[1], p.oczy[2]) }, uOczy3d: { value: oczy3d ? 1 : 0 }, uTwT: { value: DOPAS_T.clone() }, uSkMokro: WILGOC_SKORY, ...zu,
     // sesja 5: maska linii włosów z Blendera — tylko skóra 4K w pełnej grafice (profil słaby, Lambert: bez tekstury i bez kodu w shaderze)
-    ...(mW ? { tLiniaW: { value: mW.tex }, uLiniaW: mW.gotowa } : {}),
+    ...(mW ? { tLiniaW: { value: mW.tex }, uLiniaW: mW.gotowa, uKanalW: { value: mW.kanal }, uKartW: { value: mW.kart } } : {}),
   };
   if (mW) mat.defines = { ...(mat.defines ?? {}), LINIA_W: "" };
   mat.onBeforeCompile = (sh) => {
@@ -402,7 +402,7 @@ function przygotujMaterial(m: THREE.Material, p: ParametryTwarzy, trybWlosow = 1
       .replace("roughnessFactor = zPolysk(roughnessFactor);", "roughnessFactor = zPolysk(roughnessFactor);\n  if (uOczy3d > 0.5) roughnessFactor *= 1.0 - 0.45 * strefaT(vTw);\n  roughnessFactor *= 1.0 - 0.45 * uSkMokro; diffuseColor.rgb *= 1.0 - 0.08 * uSkMokro; // 2.1.20: mokra skóra w deszczu")
       .replace("vec3 twarzKolor(vec3 alb){", GLSL_AO_TWARZY + "float strefaT(vec3 p){ float ax = abs(p.x); return clamp((smoothstep(0.0, 0.04, p.y) * smoothstep(0.075, 0.05, p.y) * smoothstep(0.06, 0.03, ax) + exp(-pow(ax / 0.008, 2.0) - pow((p.y + 0.02) / 0.022, 2.0)) + 0.7 * exp(-pow((ax - 0.045) / 0.014, 2.0) - pow((p.y + 0.03) / 0.01, 2.0)) + 2.0 * exp(-pow(ax / 0.015, 2.0) - pow((p.y + 0.0775) / 0.0045, 2.0))) * smoothstep(-0.01, 0.02, p.z), 0.0, 1.0); }\nvec3 twarzKolor(vec3 alb){");
   };
-  mat.customProgramCacheKey = () => (mW ? "twarzModelu35lw" : "twarzModelu35");
+  mat.customProgramCacheKey = () => (mW ? "twarzModelu36lw" : "twarzModelu36");
   mat.userData.twarz = uni;
   oznaczTSL(mat, "twarz", uni); // P16: port WebGPU (portyPostaci.ts — ta sama funkcja twarzy w TSL)
   return mat;
