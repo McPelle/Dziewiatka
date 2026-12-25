@@ -11,6 +11,7 @@ import * as THREE from "three";
 import { poGpu } from "./gpu";
 import { zarejestrujDiag } from "./diag";
 import { czekajNaObrazy3D, obrazyWstrzymane } from "./wstrzymanie";
+import { limitBajtow, odnotujPrace3D, poZwolnieniuPamieci, stanBudzetu } from "./budzet";
 
 const CZAS_ZYCIA = 2500;
 const BLEDY_MAX = 5;
@@ -33,6 +34,51 @@ export function obrazy3dMozliwe(): boolean { return !wylaczony && typeof documen
 /** Sprzątanie wołane przy zwolnieniu kontekstu (zasoby GPU modułu tracą ważność). Zwraca funkcję odpinającą. */
 export function poZwolnieniu(f: () => void): () => void { sprzatacze.add(f); return () => sprzatacze.delete(f); }
 
+// 2.1.25 (G24): tekstury morfów. three.js trzyma w rendererze, dla każdej geometrii z morfami (koszulka HD, skóra, warianty siatek),
+// teksturę Float32 (wierzchołki × cele morfów × 16 B — 1,5–20 MB na siatkę) aż do geometry.dispose(). Siatki ze wspólnych pamięci
+// (model stroju, warianty koszulki, siatki modelu) nie dostają dispose po obrazie, a przy ciągłym przeglądaniu kadr kontekst nie
+// zdąży się zwolnić (CZAS_ZYCIA) — tekstury rosły do ~100 MB sterty JS. Tu: renderer odnotowuje geometrie z morfami, które rysował,
+// a po każdej pracy trzyma je w limicie MB (budzet.ts: 64 MB, słaby telefon 24 MB) — najdawniej użyte dostają dispose() (bufory
+// GPU i tekstura morfów; dane geometrii zostają, przy następnym obrazie wgrywają się od nowa — ten sam obraz).
+// Wpisy trzymają geometrię SŁABO (WeakRef): rachunek nie przedłuża życia siatek, które ich właściciel już porzucił (wtedy tekstura
+// morfów odchodzi razem z nimi przy odśmiecaniu — WeakMap three.js).
+interface WpisMorfow { ref: { deref(): THREE.BufferGeometry | undefined }; b: number; f: () => void }
+const slaba = (g: THREE.BufferGeometry) => (typeof WeakRef !== "undefined" ? new WeakRef(g) : { deref: () => g });
+const morfy = new Map<number, WpisMorfow>(); // geometry.id → wpis (kolejność = ostatnie użycie)
+let morfyB = 0;
+export const diagMorfow = { wpisy: 0, MB: 0, zwolnione: 0 };
+zarejestrujDiag("budzet", stanBudzetu);
+zarejestrujDiag("morfy", () => ({ ...diagMorfow, wpisy: morfy.size, MB: Math.round(morfyB / 104857.6) / 10 }));
+/** Bajty tekstury morfów geometrii (jak WebGLMorphtargets: szerokość = wierzchołki × 1–3, zawijana do maks. boku tekstury). */
+export function bajtyMorfow(g: THREE.BufferGeometry, maxTex = 4096): number {
+  const ma = g.morphAttributes, n = g.attributes.position?.count ?? 0, cele = (ma.position ?? ma.normal ?? ma.color ?? []).length;
+  const vdc = ma.color ? 3 : ma.normal ? 2 : ma.position ? 1 : 0; if (!n || !cele || !vdc) return 0;
+  let w = n * vdc, h = 1; if (w > maxTex) { h = Math.ceil(w / maxTex); w = maxTex; }
+  return w * h * 16 * cele;
+}
+/** Usuwa wpis z rachunku; zwraca geometrię, jeśli jeszcze żyje. */
+function zapomnijMorfy(id: number): THREE.BufferGeometry | undefined {
+  const w = morfy.get(id); if (!w) return undefined; morfy.delete(id); morfyB -= w.b;
+  const g = w.ref.deref(); g?.removeEventListener("dispose", w.f); return g;
+}
+/** Odnotowuje geometrie z morfami widoczne w scenie (wołane przy każdym render() renderera obrazów; eksport — test parytetu 292). */
+export function notujMorfy(x: Pick<THREE.WebGLRenderer, "capabilities">, scena: THREE.Object3D) {
+  scena.traverseVisible((o) => {
+    const g = (o as THREE.Mesh).geometry as THREE.BufferGeometry | undefined; if (!(o as THREE.Mesh).isMesh || !g?.morphAttributes) return;
+    const w = morfy.get(g.id); if (w && w.ref.deref() === g) { morfy.delete(g.id); morfy.set(g.id, w); return; } // świeżo użyta
+    if (w) zapomnijMorfy(g.id);
+    const b = bajtyMorfow(g, x.capabilities.maxTextureSize); if (!b) return;
+    const id = g.id, f = () => { zapomnijMorfy(id); }; g.addEventListener("dispose", f); morfy.set(id, { ref: slaba(g), b, f }); morfyB += b;
+  });
+}
+/** Najdawniej rysowane geometrie z morfami dostają dispose(), aż tekstury morfów zmieszczą się w `dop` bajtach. Wpisy siatek już
+ *  odśmieconych tylko znikają z rachunku. */
+export function przytnijMorfy(dop: number) {
+  for (const [id, w] of [...morfy]) if (!w.ref.deref()) { morfy.delete(id); morfyB -= w.b; }
+  while (morfyB > dop && morfy.size) { const id = morfy.keys().next().value as number; const g = zapomnijMorfy(id); if (g) { diagMorfow.zwolnione++; try { g.dispose(); } catch { /* */ } } }
+}
+poZwolnieniuPamieci("morfy", () => { if (!zajety) przytnijMorfy(0); });
+
 function zbuduj(): THREE.WebGLRenderer | null {
   // kontekst zabrany przez system, a zdarzenie webglcontextlost jeszcze nie doszło — renderer od nowa (bez rysowania w próżnię)
   if (r) { let stracony = false; try { stracony = r.getContext().isContextLost(); } catch { stracony = true; } if (!stracony) return r; diagRenderera.utraty++; r = null; diagRenderera.zywy = false; sprzataj(); }
@@ -41,6 +87,8 @@ function zbuduj(): THREE.WebGLRenderer | null {
     const canvas = document.createElement("canvas"); canvas.width = 2; canvas.height = 2;
     const nowy = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true, premultipliedAlpha: false, powerPreference: "low-power" });
     canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); if (wlasneZwolnienie) return; diagRenderera.utraty++; if (r === nowy) { r = null; diagRenderera.zywy = false; sprzataj(); } });
+    const render0 = nowy.render.bind(nowy); // 2.1.25 (G24): geometrie z morfami rysowane przez ten renderer (limit MB tekstur morfów)
+    nowy.render = (s: THREE.Object3D, k: THREE.Camera) => { try { notujMorfy(nowy, s); } catch { /* */ } render0(s, k); };
     r = nowy; bledy = 0; diagRenderera.utworzone++; diagRenderera.zywy = true;
     return r;
   } catch {
@@ -48,7 +96,7 @@ function zbuduj(): THREE.WebGLRenderer | null {
     return null;
   }
 }
-function sprzataj() { for (const f of sprzatacze) { try { f(); } catch { /* */ } } }
+function sprzataj() { for (const f of sprzatacze) { try { f(); } catch { /* */ } } for (const id of [...morfy.keys()]) zapomnijMorfy(id); } // tekstury morfów odchodzą z rendererem
 function zwolnij() {
   if (zwolnienie) { clearTimeout(zwolnienie); zwolnienie = null; }
   const x = r; if (!x || zajety) return;
@@ -81,6 +129,7 @@ export function zRendererem<T>(nazwa: string, praca: (r: THREE.WebGLRenderer) =>
       const ms = Math.round(teraz() - t0);
       Object.assign(diagRenderera, { prace: diagRenderera.prace + 1, msOstatniej: ms, msSuma: diagRenderera.msSuma + ms, msMaks: Math.max(diagRenderera.msMaks, ms), ostatnia: nazwa });
       try { x.renderLists.dispose(); } catch { /* */ }
+      try { przytnijMorfy(limitBajtow("morfy")); } catch { /* */ } odnotujPrace3D(); // 2.1.25 (G24): limit MB tekstur morfów; zegar bezczynności
       if (typeof document !== "undefined" && (document.visibilityState === "hidden" || obrazyWstrzymane())) zwolnij(); else planujZwolnienie();
     }
   });
