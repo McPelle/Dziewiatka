@@ -21,6 +21,7 @@ import { CeremoniaMistrza } from "./CeremoniaMistrza";
 import { statyKlubowe } from "../engine/statyKlubowe";
 import { kwalifikacjaEuropejska } from "../engine/europa";
 import { KOLOR_STREFY, LegendaStref, NaglowekZakladki, type StrefaLegendy } from "./ds/ekrany";
+import { strefaMiejsca } from "./WierszTabeli"; // Z16
 import { useUklad, uklad, wg } from "./ds/responsywnosc";
 import { wierszWirtualny } from "./ds/listaStopniowa";
 import type { KatJun } from "../engine/types";
@@ -50,13 +51,15 @@ export function Tabela({ s, juniorzy, zawodnik }: { s: StanGry; juniorzy?: KatJu
   const liga = s.ligi[Math.max(0, poziom - 1)];
   const tabela = tabelaLigi(s, liga);
   const strefy = strefyTabeli(s, poziom, tabela.length);
-  const wStrefie = (i: number, z: [number, number] | null) => !!z && i + 1 >= z[0] && i + 1 <= z[1];
   // puchary europejskie z Ekstraklasy (engine/europa → lista dostępu UEFA): mistrz i wicemistrz — eliminacje LM, kolejne — LK
   // (zdobywca Pucharu Polski nieznany w trakcie sezonu — gdy wygra klub z czołówki, 3. miejsce przechodzi do LE)
   const euro = (i: number) => (poziom === 1 ? kwalifikacjaEuropejska(1, i + 1, false) : null);
-  const kolorStrefy = (i: number): string => i < strefy.awans ? KOLOR_STREFY.awans : i >= tabela.length - strefy.spadek ? KOLOR_STREFY.spadek
+  // Z16 (2.1.26): strefa miejsca z tej samej funkcji co skrócona tabela na pulpicie (WierszTabeli.strefaMiejsca) — z pominięciem
+  // drużyn bez prawa awansu (rezerwy: strefa awansu i baraży przechodzi na kolejne drużyny); dotąd pełna tabela tego nie robiła
+  const kolorStrefy = (i: number): string => { const z = strefaMiejsca(i, tabela.length, strefy);
+    return z === "awans" || z === "spadek" ? KOLOR_STREFY[z]
     : euro(i) === "LM" ? KOLOR_STREFY.lm : euro(i) === "LE" ? KOLOR_STREFY.le : euro(i) === "LK" ? KOLOR_STREFY.lk
-    : wStrefie(i, strefy.barazA) ? KOLOR_STREFY.barazA : wStrefie(i, strefy.barazU) ? KOLOR_STREFY.barazU : "transparent";
+    : z ? KOLOR_STREFY[z] : "transparent"; };
   const zakres = (z: [number, number]) => (z[0] === z[1] ? `${z[0]}.` : `${z[0]}–${z[1]}.`);
   const legenda: StrefaLegendy[] = [
     ...(strefy.awans ? [{ kolor: KOLOR_STREFY.awans, tekst: `Awans · ${zakres([1, strefy.awans])}` }] : []),
