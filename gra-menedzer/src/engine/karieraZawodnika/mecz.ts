@@ -10,6 +10,7 @@ import { meczPucharuGracza } from "../puchar";
 import { lawkaMeczu, paraMojegoMeczu, rozpocznijMeczNaZywo, sledzZawodnika, type MeczLive, type OpcjeStartu } from "../meczNaZywo";
 import type { KatJun, Zawodnik } from "../types";
 import { FORMACJE } from "../mecz";
+import { ziarnoMeczuNaZywo } from "../ziarnoMeczuGracza";
 import { skladJun } from "../juniorzy";
 import { meczPucharuJun, xiJun } from "../ligaJuniorow";
 import { kadraRywalaJun, usunGosciJun } from "./rywalJun";
@@ -139,7 +140,9 @@ export function anulujMeczZawodnika(s: StanGry) { usunGosciJun(s); usunKadreNaZy
 export function startMeczuZawodnika(s: StanGry): MeczLive | null {
   const d0 = meczNaZywoDnia(s); if (!d0) return null;
   const d = przygotujMeczZawodnika(s, d0); if (!d) return null;
-  const m = rozpocznijMeczNaZywo(s, d.para[0], d.para[1], d.opcje);
+  // P107 (sesja 2): ziarno meczu ze stanu gry — jak ekran meczu (ui/MeczNaZywo.tsx: ziarnoMeczuNaZywo, P43). Wcześniej start bez UI
+  // losował ziarno z rnd() przy starcie, więc ten sam mecz w karierze zawodnika (symulacja dnia, testy) różnił się od kariery menedżera.
+  const m = rozpocznijMeczNaZywo(s, d.para[0], d.para[1], d.opcje?.ziarno != null ? d.opcje : { ...d.opcje, ziarno: ziarnoMeczuNaZywo(s, d.para[0], d.para[1]) });
   if (d.rodzaj === "junior" && d.jun) { const lj = s.juniorRozgrywki?.ligi.find((l) => l.kat === d.jun!.kat && l.kluby.includes(s.mojKlub)); // sesja 7: oprawa juniorska
     m.juniorzy = { liga: lj?.nazwa ?? `Liga juniorów ${d.jun.kat}`, poziom: lj?.poziom ?? 6, ...(d.jun.puchar ? { puchar: d.jun.puchar } : {}) }; }
   if (d.puchar) { m.puchar = { nazwa: d.puchar.nazwa, dogrywka: d.puchar.dogrywka, transmisja: d.puchar.oprawa?.transmisja, obiekt: d.puchar.oprawa?.obiekt, ...(d.puchar.remis ? { remis: true } : {}), ...(d.puchar.bilans ? { bilans: d.puchar.bilans } : {}) }; if (d.puchar.neutralny) m.atut = 1; }
