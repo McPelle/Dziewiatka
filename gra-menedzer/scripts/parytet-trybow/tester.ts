@@ -11707,6 +11707,14 @@ async function sekcja350StykSezonow() {
         opis.push(`${fd(ost)} → ${fd(d1)} (${p1 < p0 ? "awans" : p1 > p0 ? "spadek" : "utrzymanie"}, poziom ${p0}→${p1})`); }
       ok(dobrze, `${nazwa}: dwa przełomy, data rośnie — ${opis.join("; ")}`); }
   }
+  // umowa wstępna (transfery.zlozOferte): „ostatnie 6 miesięcy kontraktu (od rundy wiosennej)” = kolejka po przerwie zimowej
+  // (kalendarz.polowaLigi) — w Ekstraklasie jesień ma 18 kolejek z 34, więc n/2 = 17 wpuszczało umowę przed 18. kolejką (grudzień)
+  { const TR = await import("../../src/engine/transfery"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as StanGry; const lg = s.ligi[0], n = lg.terminarz.length;
+    s.mojKlub = lg.kluby[0]; s.okres = undefined; s.koniecSezonu = false; s.negocjacje = [];
+    const z = Object.values(s.zawodnicy).find((x) => x.klubId && x.klubId !== s.mojKlub && !x.macierzysty && x.wiek >= 20 && x.kontraktTyp !== "amator")!; z.kontraktDo = s.sezon;
+    const pol = polowaLigi(s), komunikat = (k: number) => { s.kolejka = k; s.negocjacje = []; return cisza(() => TR.zlozOferte(s, z.id, { kwota: 0, pensja: 1000, lata: 2 }, { wstepna: true })) ?? ""; };
+    const przed = komunikat(pol - 1), po = komunikat(pol);
+    ok(n === 34 && pol === 18 && /dopiero w ostatnich 6 miesiącach/.test(przed) && !/dopiero w ostatnich 6 miesiącach/.test(po), `umowa wstępna w Ekstraklasie: po ${pol - 1} kolejkach odmowa („${przed.slice(0, 60)}…”), od przerwy zimowej (po ${pol}) bez tej odmowy`); }
   ok(/rozpocznijOkres\(s, "lato", ostatniDzien\)/.test(fs.readFileSync(path.join(GRA, "src/engine/sezon.ts"), "utf8")) && /const ostatniDzien = [^\n]*dataGry\(s\)/.test(fs.readFileSync(path.join(GRA, "src/engine/sezon.ts"), "utf8")), "nowySezon: ostatni dzień starego sezonu liczony przed awansami i spadkami (szczebel, na którym klub grał) — jeden kod dla 4 karier");
 }
 
