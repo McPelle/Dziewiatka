@@ -28,6 +28,7 @@ import type { KontekstKomentarza } from "../komentarz3d/komentator";
 import { duetMeczu, duetMeczuSwiata } from "../komentarz3d/duet";
 import type { MeczDoPrzydzialu } from "../komentarz3d/duet/typy";
 import { barwyKlubu } from "../../data/barwy";
+import { barwyKadryPoNazwie } from "../reprezentacje/herbFederacji"; // kadra: barwy ze strojów kraju (G60, sesja 7)
 
 export interface MeczTransmisjiFP { L: LigaFP; kol: number; m: MeczFP; nazwy: [string, string]; sklady: [string[], string[]]; lawka?: [string[], string[]];
   /** numer z protokołu, gdy osoba nie jest zawodnikiem świata gry (skład zastępczy) */ zawodnik?: (id: string) => { numer?: number; nazwisko?: string } | undefined;
@@ -173,7 +174,7 @@ export class TransmisjaFP {
 /** Plansza składu drużyny hali / plaży w kształcie planszy 11 × 11 (PlanszaListySkladowTV): piątka (bramkarz pierwszy, kapitan
  *  jak opaska w scenie) i rezerwowi z protokołu. Bez trenera (dane drużyn hali go nie mają) i bez formacji (zmiany lotne). */
 export function planszaSkladuFP(s: StanGry, t: MeczTransmisjiFP, sd: 0 | 1): PlanszaSkladuTV {
-  const nazwa = t.nazwy[sd], b = barwyKlubu(nazwa), kap = t.kapitanowie?.[sd] ?? t.sklady[sd][1];
+  const nazwa = t.nazwy[sd], b = barwyKadryPoNazwie(nazwa) ?? barwyKlubu(nazwa), kap = t.kapitanowie?.[sd] ?? t.sklady[sd][1];
   const zaw = (id: string, i: number): ZawodnikPlanszy => { const o = osobaFP(s, t, id); const nz = o?.nazwisko ?? "";
     return { id, nr: o?.nr ?? 0, imie: o?.imie ?? "", nazwisko: nz, pelne: [o?.imie, nz].filter(Boolean).join(" "), poz: i === 0 ? "BR" : "", slot: "", br: i === 0, k: id === kap, m: false, x: 50, y: 50 }; };
   return { strona: SD[sd] as "dom" | "gosc", klubId: "", nazwa, skrot: skrotTV(nazwa), barwy: [b[0], b[1]], koszulka: { baza: b[0], dodatek: b[1], wzor: "gladka" }, koszulkaBr: { baza: "#f2c418", dodatek: "#111111", wzor: "gladka" },

@@ -59,7 +59,13 @@ klubów (Ekstraklasa → klasa C, puchary, sparingi, hala, plaża) i reprezentac
   gdy żadna barwa nie ma ≥ 3:1 do rękawu).
 - HERB — duży znak wodny ton w ton w barwie każdego pasu. Jest na środku strony do kamery, za „C” i znakiem, i powtarza się
   co 1/5 obwodu (`opaskaZnaki.herbWodny`). Tylko tam, gdzie tabela daje `herb wodny`.
-- WIERZCH — „C” i obok znak rozgrywek (naszywka prawego rękawu tego meczu). Obie rzeczy są w pełnym kolorze i mieszczą się na
+- WIERZCH — „C” i obok znak rozgrywek = DOKŁADNIE naszywka prawego rękawu tego meczu, 1:1 (ta sama funkcja i ten sam plik:
+  `naszywkaMeczu` → `naszywkiProjektu` → `projekt.prawy[0]` → `naszywkiObraz.znakiOpaski`; opaska nie wybiera własnego logo ani wersji
+  jasnej/ciemnej). Jedne rozgrywki = jeden znak u wszystkich drużyn (gracz 25.12, uwaga do arkusza G59): Ekstraklasa — ta sama naszywka
+  u 18 klubów (w 2026/27 logo 100. sezonu, jeden plik — bez wariantu granatowego wg rękawu; złota naszywka mistrza wyłączona:
+  `smaczki.NASZYWKA_MISTRZA_NA_REKAWIE`), Betclic 1.–3. Liga, ligi ZPN wg ligi i województwa, PP ZPN wg województwa związku
+  (`kluby.wojZwiazkuKlubu` — także kluby lig centralnych), STS PP, Superpuchar, hala i plaża wg ligi. Znak zmienia się z rozgrywkami
+  meczu i po awansie/spadku, jak naszywka. Sprawdza `scripts/opaska-kapitana/jedenZnak.ts` (tester, sekcja 7). Obie rzeczy są w pełnym kolorze i mieszczą się na
   widocznej stronie ramienia (`pierwszyPlan` zmniejsza je, gdy są za szerokie). „C” dostaje obwódkę, gdy nie ma ≥ 4,5:1 do każdej
   barwy tła i do odcieni znaku wodnego. Znak dostaje obwódkę haftu, gdy zlewa się z którąś barwą.
 - Przepis ma pierwszeństwo przed wzorem. UEFA (eliminacje, kadry) i FIFA (kadry poza turniejami finałowymi): tło w barwach drużyny,
@@ -67,6 +73,11 @@ klubów (Ekstraklasa → klasa C, puchary, sparingi, hala, plaża) i reprezentac
   i BSWW: jedna barwa wg tabeli. Gdy ta barwa zlewa się z rękawem, gra bierze barwę drużyny (`zapas`), a nie biel ani czerń.
   Kadra Polski w finale MŚ ma więc opaskę czerwoną.
 - Sceny poza meczem (ceremonia mistrzostwa, feta) mają tę samą opaskę (`naszywkiObraz.opaskaSceny`). Hala i plaża — `naszywkiObraz.opaskaHali`.
+- Kadry jak kluby (G53/G60, sesja 7): każda federacja, A i młodzież, kobiety, futsal i plaża — ten sam mechanizm (`strojMeczu`, w hali
+  `opaskaHali` rozpoznaje kadrę z nazwy przez `herbFederacji.kodKadry`): barwy narodowe (`barwyNarodowe`; komplet domowy w jednej barwie,
+  np. Izrael cały biały — druga barwa z kompletu wyjazdowego tych samych danych), herb związku z tego samego źródła co na koszulce
+  (`herbKadry` → `herbFederacji`, Polska — godło; brak pliku — neutralne pole), przepisy z tabeli (w hali domyślnie organizator UEFA:
+  `futsalUefa` herb ostry bez znaku, plaża `plazaBsww`). Sprawdza `jedenZnak.ts`, sekcja 8 (211 federacji).
   Płaski nadruk rękawu (`wzorStroju.malujElement`) rysuje się tym samym kodem co bryła 3D.
 
 ## Kontrast
@@ -74,7 +85,7 @@ klubów (Ekstraklasa → klasa C, puchary, sparingi, hala, plaża) i reprezentac
 - „C” — biała albo prawie czarna, zawsze ta z wyższym kontrastem do opaski (`rekawy.napisNa`). Kontrast ≥ 4,5:1 (minimum dla dowolnego koloru opaski to 4,58:1); sprawdza to tester.
 - Opaska a rękaw — ≥ 3:1 (`rekawy.opaskaNaRekaw`). Gdy żadna barwa klubu nie spełnia progu, opaska dostaje cienką krawędź białą albo czarną (bez zmiany barw).
   FIFA art. 13.8.2.1 wymaga „clear contrast” z rękawem.
-- Znak rozgrywek albo herb ostry, który zlewa się z opaską (kontrast < 2:1), dostaje obwódkę haftu w kształcie znaku (`naszywkiWektorowe.obwodkaHaftu`), tak jak naszywka na rękawie. Kolory logo się nie zmieniają.
+- Znak rozgrywek albo herb ostry, który zlewa się z opaską (kontrast < 2:1), dostaje obwódkę haftu w kształcie znaku (`naszywkiWektorowe.obwodkaHaftu`), tak jak naszywka na rękawie. Kolory logo się nie zmieniają, a plik nie jest zamieniany na inny wariant (kontrast — tylko obwódką).
   Znak z własnym polem (Betclic, odznaki) obwódki nie dostaje.
 
 ## Luki (bez wymyślania)

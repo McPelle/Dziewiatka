@@ -18,6 +18,7 @@ import { wczytajHerbyFederacji } from "../../src/ui/reprezentacje/herbFederacji"
 import { HERBY_FUTSAL } from "../../src/data/herbyFutsal";
 import { tonWTon } from "../../src/engine/generatorBrandinguLig/opaskaKlubowa";
 import type { StanGry } from "../../src/engine/types";
+import { obwodkaHaftu, rysujZnakBezTla } from "../../src/ui/naszywkiWektorowe";
 
 type Wiersz = { tytul: string; op: OpaskaKapitana3D; rekaw: string; status: string; kontrola?: string[]; d3?: { id: string; kit: { baza: string; dodatek: string; wzor: string } } };
 // stan świata z Node (stanArkusza.ts — nowaGra + rozpocznijKariere), bo w przeglądarce dane gry wczytuje ui/zapis
@@ -133,4 +134,53 @@ async function main() {
   Object.assign(window, { __kontrole: kontrole, __kap3d: d3 });
   (window as unknown as { __arkusz: string }).__arkusz = c.toDataURL("image/jpeg", 0.9);
 }
-main().catch((e) => { (window as unknown as { __blad: string }).__blad = String(e?.stack ?? e); });
+// ——— sesja 7 (gracz 25.12): arkusz „naszywka rękawu = znak na opasce, 1:1” — INIT {"__tryb1do1":true}, STAN2=<ścieżka innego woj.> ———
+// Lech i Cracovia (Ekstraklasa) + po 2 kluby z IV ligi, klasy B i PP ZPN z dwóch województw (STAN2=ścieżka1,ścieżka2). Naszywka rysowana jak w grze
+// (wzorStroju: rysujZnakBezTla + obwodkaHaftu wg rękawu), opaska — tekstura z gry (teksturaOpaskiKapitana), plik obu — z strojMeczu.
+async function arkusz1do1() {
+  const swiaty: StanGry[] = []; for (const f of ["stan2.json", "stan3.json"]) { try { const r = await fetch(new URL(f, import.meta.url)); if (r.ok) swiaty.push(await r.json()); } catch { /* bez świata */ } }
+  type W1 = { tytul: string; W: StanGry; id: string; mecz?: string };
+  const lista: W1[] = [];
+  if (lech) lista.push({ tytul: "Ekstraklasa (mistrz)", W: s, id: lech }); if (cra) lista.push({ tytul: "Ekstraklasa", W: s, id: cra });
+  for (const W of swiaty.length ? swiaty : [s]) { // ligi ZPN i PP ZPN — światy prawdziwych ścieżek (województwo z danych), nie świat domyślny
+    const lg = (p: number) => W.ligi.find((l) => (p === 8 ? /Klasa B/i.test(l.nazwa) : l.poziom === p)); // klasa B — po nazwie (szczebel różny w województwach)
+    const woj = (id: string) => { const k = W.kluby[id] as { przynaleznosc?: { woj?: string }; woj?: string }; return k.przynaleznosc?.woj ?? k.woj ?? ""; };
+    for (const [p, t] of [[5, "IV liga"], [8, "Klasa B"]] as const) for (const id of (lg(p)?.kluby ?? []).slice(0, 2)) lista.push({ tytul: `${t} (${woj(id)})`, W, id });
+    for (const id of [lg(5)?.kluby[2], lg(8)?.kluby[2]].filter((x): x is string => !!x)) lista.push({ tytul: `PP ZPN (${woj(id)})`, W, id, mecz: "Puchar Polski (ZPN) — 1. runda" });
+  }
+  const WY = 196, NG = 76; const C = document.createElement("canvas"); C.width = 1900; C.height = NG + lista.length * WY + 20; const G = C.getContext("2d")!;
+  G.fillStyle = "#11151c"; G.fillRect(0, 0, C.width, C.height); G.fillStyle = "#fff"; G.font = "700 26px Arial";
+  G.fillText("Naszywka prawego rękawu = znak rozgrywek na opasce kapitana, 1:1 — jedne rozgrywki, jeden znak (arkusz z modułów gry, 2.1.27)", 20, 34);
+  G.font = "15px Arial"; G.fillStyle = "#aab"; G.fillText("kolumny: naszywka na rękawie (jak wzorStroju: plik + obwódka haftu wg tkaniny) · opaska płasko (tekstura z gry) · opaska na rękawie z bliska · plik naszywki / plik znaku opaski", 20, 60);
+  const wczytaj = (u: string) => new Promise<HTMLImageElement | null>((ok) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = u; });
+  const plikRoz = new Map<string, Set<string>>(); const nazwaPliku = (u?: string) => (!u ? "—" : u.startsWith("data:") ? `data:… (${u.length} zn.)` : u.split("/").pop()!);
+  for (let i = 0; i < lista.length; i++) {
+    const { tytul, W, id, mecz } = lista[i]; const y = NG + i * WY;
+    const sm = strojMeczu(W, mecz as never, id, { bezEdycji: true }); const k = sm.opaski(true)!.kapitan!;
+    const kit = kity(W.kluby[id] as never).pole[0]; const rekaw = rekawKitu(kit);
+    const n = sm.projekt.prawy[0]; const zn = k.znaki?.znakR?.uri; const roz = `${sm.naszywki.rozgrywki.rodzaj}|${sm.naszywki.rozgrywki.rodzaj === "pucharZPN" ? "" : sm.naszywki.rozgrywki.nazwaLigi ?? ""}|${/\(([^)]+)\)/.exec(tytul.replace(" (mistrz)", ""))?.[1] ?? ""}`;
+    const zgodny = !!n && zn === n.uri; kontrole.push(`${zgodny ? "OK" : "BŁĄD"} naszywka = opaska: ${W.kluby[id].nazwa} / ${sm.naszywki.rozgrywki.nazwa} — ${nazwaPliku(n?.uri)}`);
+    const zb = plikRoz.get(sm.naszywki.rozgrywki.nazwa + "|" + roz) ?? new Set<string>(); if (zn) zb.add(zn); plikRoz.set(sm.naszywki.rozgrywki.nazwa + "|" + roz, zb);
+    G.fillStyle = "#fff"; G.font = "700 17px Arial"; G.fillText(`${tytul}: ${W.kluby[id].nazwa} — ${sm.naszywki.rozgrywki.nazwa}`, 20, y + 22);
+    G.font = "14px Arial"; G.fillStyle = zgodny ? "#8f8" : "#f88"; G.fillText(`rękaw: ${sm.naszywki.naszywki.find((x) => x.miejsce === "rekawPrawy")?.nazwa ?? "—"} · plik naszywki ${nazwaPliku(n?.uri)} · plik znaku opaski ${nazwaPliku(zn)} · ${zgodny ? "TEN SAM PLIK" : "RÓŻNE"}`, 20, y + 42);
+    // 1. naszywka na rękawie (kwadrat tkaniny 150 × 130)
+    G.fillStyle = rekaw; G.fillRect(20, y + 54, 170, 130);
+    if (n) { const im = await wczytaj(n.uri); if (im) { let h = 92, w = h * n.prop; if (w > 150) { w = 150; h = w / n.prop; } rysujZnakBezTla(G, im, 20 + (170 - w) / 2, y + 54 + (130 - h) / 2, w, h, n.pole ? null : obwodkaHaftu(n.kolor, rekaw), !!n.pole); } }
+    // 2. opaska płasko i 3. na rękawie z bliska (jak w głównym arkuszu)
+    const nr = opaskaNaRekaw({ ...k, znak: k.znak ?? k.znaki }, rekaw);
+    const o: OpaskaKapitana3D = { ...k, kolor: nr.kolor, kolor2: nr.kolor2, obwodkaNapisu: nr.obwodkaNapisu, kolorNapisu: nr.kolorNapisu, krawedz: nr.krawedz, obwodka: nr.obwodka, znak: k.znak ? { ...k.znak, kolor: nr.kolor === k.kolor ? k.znak.kolor : tonWTon(nr.kolor, 0.1) } : undefined };
+    const t = teksturaOpaskiKapitana(o)!; await (t.userData.gotowa as Promise<unknown> | undefined); const im = t.image as HTMLCanvasElement;
+    const pr = document.createElement("canvas"); pr.width = im.width; pr.height = im.height; const q = pr.getContext("2d")!; q.translate(im.width, im.height); q.scale(-1, -1); q.drawImage(im, 0, 0);
+    G.drawImage(pr, 210, y + 64, 880, 110); G.strokeStyle = "#555"; G.strokeRect(210, y + 64, 880, 110);
+    const x0 = 1110, sw = 470, sh = 140; G.fillStyle = rekaw; G.fillRect(x0, y + 50, sw, sh);
+    const u0 = 0.6, u1 = 0.9, srcW = (u1 - u0) * pr.width, dh = 96, dw = Math.min(sw - 20, srcW / pr.height * dh / 1.4);
+    G.drawImage(pr, u0 * pr.width, 0, srcW, pr.height, x0 + (sw - dw) / 2, y + 50 + (sh - dh) / 2, dw, dh);
+    const gr = G.createLinearGradient(x0 + (sw - dw) / 2, 0, x0 + (sw + dw) / 2, 0); gr.addColorStop(0, "rgba(0,0,0,0.35)"); gr.addColorStop(0.5, "rgba(255,255,255,0.04)"); gr.addColorStop(1, "rgba(0,0,0,0.35)");
+    G.fillStyle = gr; G.fillRect(x0 + (sw - dw) / 2, y + 50 + (sh - dh) / 2, dw, dh);
+    G.fillStyle = "#aab"; G.font = "13px Arial"; G.fillText(`opaska ${nr.kolor}${nr.kolor2 ? `/${nr.kolor2}` : ""} · rękaw ${rekaw}`, 1600, y + 80); G.fillText(`${sm.kapitan.regula} · ${sm.kapitan.status}`, 1600, y + 100);
+  }
+  for (const [r, z] of plikRoz) kontrole.push(`${z.size <= 1 ? "OK" : "BŁĄD"} jeden znak na rozgrywki: ${r.split("|")[0]} — ${z.size} plik(i)`);
+  Object.assign(window, { __kontrole: kontrole, __kap3d: [] });
+  (window as unknown as { __arkusz: string }).__arkusz = C.toDataURL("image/jpeg", 0.9);
+}
+((window as unknown as { __tryb1do1?: boolean }).__tryb1do1 ? arkusz1do1() : main()).catch((e) => { (window as unknown as { __blad: string }).__blad = String(e?.stack ?? e); });

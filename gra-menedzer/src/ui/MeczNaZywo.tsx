@@ -35,6 +35,7 @@ import { Mecz3D, MeczGrany3D, Szatnia3D } from "./leniwe/trojwymiar";
 import { MostOprawy3D } from "./transmisja/most3d";
 import { PowlokaPozioma } from "./mecz3d/PowlokaPozioma";
 import { przedmeczNadaPowitanie } from "./mecz3d/przedmecz/flaga";
+import { ustawPorePowitania } from "./komentarz3d/poraPowitania";
 import { poraMeczu } from "./mecz3d/poraMeczu"; // silnik 3D ładowany przy pierwszym meczu
 import { CeremoniaPucharu3D } from "./leniwe/ceremonia";
 import { grajMotywPrzedmeczu, maMotywPrzedmeczu } from "./hymnPrzedmeczu"; // motyw przy wyjściu drużyn (wspólny z mecz3d/przedmecz) // wręczenie trofeum po finale (3D, osobny kawałek)
@@ -241,6 +242,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
   const [pauzaDecyzji, setPauzaDecyzji] = useState(true); // pauza w kluczowym momencie (wybór decyzji)
   const [listaSledz, setListaSledz] = useState(false);
   const ust = useMemo(() => ({ ...warunki(s, para[0], para[1], !!puchar, puchar?.oprawa), ...zewn?.ust }), []);
+  useMemo(() => { try { ustawPorePowitania(para[0], para[1], ust); } catch { /* — */ } }, [ust]); // 2.1.27: pora powitania komentatora = pora sceny
   const [wersja, setWersja] = useState(0);
   const uk = useUklad(); // ds/responsywnosc
   const [opcje, setOpcje] = useState(false);

@@ -49,6 +49,11 @@ Spiker mówi o skutku tylko wtedy, gdy ma on przepis w `PRZEPISY_SPIKERA` (test:
   PZPN: regulamin 1.–3. Ligi opisuje krok 3, ale wyniku nie ustala — art. 8 ust. 1 (dokończenie/powtórka) dotyczy tylko przyczyn
   niezależnych od klubów i kibiców, a RD PZPN (styczeń 2026) art. 67 § 1 pkt 1 lit. b i art. 28 dają walkower (0:3) jako jedną
   z możliwych kar organu dyscyplinarnego. Brak reguły w źródle → w 1.–3. Lidze gra zatrzymuje się na kroku 2 (wynik z boiska).
+  Ponowne sprawdzenie (25.12.2026, wersja 2.1.27): wyszukiwanie regulaminów rozgrywek PZPN 2026/27 (Ekstraklasa, 1.–3. Liga,
+  Puchar Polski) i RD PZPN pod kątem kroku 3 — w dostępnych publicznie dokumentach (pzpn.pl: manual „Piłka nożna bez
+  dyskryminacji”, zał. 2; RD PZPN styczeń 2026) nie ma przepisu, który po kroku 3 ustala wynik meczu (tylko kary organu
+  dyscyplinarnego do wyboru). Regulaminów Ekstraklasy i ZPN na 2026/27 z tym przepisem nie odczytano. Luka bez zmian:
+  w rozgrywkach krajowych `zakonczenieKrokiem3` zwraca brak (gra kończy się na kroku 2, wynik z boiska).
 
 ## S5 i S6 — życie klubu i trybuny (KROK 0, `zycie.ts`)
 - Przepisu dla tych komunikatów nie ma (ustawa o bezpieczeństwie imprez masowych, regulamin 1.–3. Ligi PZPN i UEFA SSR nie
@@ -98,6 +103,12 @@ Spiker mówi o skutku tylko wtedy, gdy ma on przepis w `PRZEPISY_SPIKERA` (test:
   - Azerbejdżan, Wyspy Owcze, Macedonia Północna, Bośnia i Hercegowina (bośniacki), Czarnogóra (czarnogórski) — brak głosu
     Piper w tym języku, brak (b). Bośni i Czarnogóry nie mapujemy na zestaw serbski/chorwacki: język klubu zależy od miasta,
     a czarnogórski i bośniacki są ijekawskie (zestaw serbski — ekawski).
+  - Ponowne sprawdzenie (b) dla krajów z głosem (25.12.2026, wersja 2.1.27): Łotwa — lff.lv (Stadionu un infrastruktūras
+    noteikumi: wymagania obiektu, bez tekstów komunikatów); Albania/Kosowo — fshf.org (Rregullore e infrastrukturës 2025,
+    regulamin stadionu: wejście i bilety) oraz decyzja rządu Albanii nr 56/2022 (bezpieczeństwo imprez: definicja nagłośnienia,
+    bez treści komunikatów); Estonia — jalgpall.ee (brak publicznego wzoru komunikatów spikera). Nigdzie gotowych formuł
+    komunikatów stadionowych w lv/sq/et; dwóch zgodnych źródeł nieoficjalnych też brak. Wynik: luki bez zmian — 15 krajów,
+    spiker po angielsku. Formuł nie tłumaczymy sami.
 - Głos wg szczebla (istniejące filtry generatora głosów, `Emocje.naglosnienie`): pełne nagłośnienie — pogłos stadionu;
   skromne głośniki — ciszej; megafon (klasa C) — filtr pasmowy 320–3400 Hz, bez pogłosu trybun, mocniej. Web Speech — głośność.
 
@@ -129,6 +140,12 @@ Spiker mówi o skutku tylko wtedy, gdy ma on przepis w `PRZEPISY_SPIKERA` (test:
 - 3. krok w rozgrywkach krajowych nie zachodzi (wynik zależy od decyzji organu dyscyplinarnego — brak reguły). Przy remisie
   w dwumeczu UEFA po walkowerze działa dotychczasowe zabezpieczenie rozliczenia (bez osobnej reguły). Ewakuacja — bez osobnego
   komunikatu (brak odczytanej procedury).
+- S3 ewakuacja (sprawdzone 25.12.2026, wersja 2.1.27): silnik nie ma zdarzenia ewakuacji w meczu (`engine/bezpieczenstwo.ts`,
+  `meczNaZywo.ts` — tylko incydenty kibiców, pirotechnika, dyskryminacja; „ewakuacja” występuje wyłącznie w życiu klubu:
+  szkolenie służb, drogi ewakuacyjne w protokole delegata). Brakuje: (1) zdarzenia w silniku z przyczyną (np. zagrożenie
+  w obiekcie) i skutkiem dla meczu, (2) źródła treści komunikatu — ustawa o bezpieczeństwie imprez masowych i regulaminy PZPN
+  wymagają planu ewakuacji i nagłośnienia, ale nie podają wzoru komunikatu spikera. Nowego zdarzenia bez potwierdzenia nie
+  dodajemy — komunikatu brak.
 - S5–S7 — tylko w meczu na żywo (scena 3D);
   w meczu symulowanym nie ma głosu spikera.
 - Pamięć z archiwum dotyczy meczów klubu gracza; innych par klubów spiker nie wspomina.

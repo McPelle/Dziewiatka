@@ -105,7 +105,7 @@ export const FRAZY = {
   ciszaSrednie: ["Kibice dopingują swoich.", "Na trybunach całkiem sporo ludzi.", "Kibice nie zawodzą, głośno na trybunach.", "Trybuny żyją tym meczem."],
   ciszaPelne: ["Pełne trybuny, świetna atmosfera.", "Doping nie ustaje ani na chwilę.", "Młyn śpiewa od pierwszej minuty.", "Stadion huczy."],
   ciszaPuste: ["Na trybunach pustawo.", "Niewielu kibiców dziś na stadionie, echo niesie się po trybunach."],
-  ciszaUefa: ["Europejskie puchary — tu każdy błąd kosztuje.", "Pucharowy wieczór, stadion żyje.", "Wieczór z Europą, emocje na najwyższym poziomie."],
+  ciszaUefa: ["Europejskie puchary — tu każdy błąd kosztuje.", "Pucharowe emocje, stadion żyje.", "Mecz z Europą, emocje na najwyższym poziomie."],
   ciszaDerby: ["Derby! Tu nikt nie odpuszcza.", "Wielkie emocje, to przecież derby."],
   koncowka: ["Ostatnie minuty, robi się nerwowo.", "Końcówka meczu, każda piłka na wagę złota.", "Czas ucieka!", "Już niewiele zostało do końca."],
 } as const;
