@@ -204,7 +204,7 @@ const SWIATLO_26 = { dzien: { slonce: 1.25, niebo: 0.65, hdri: 0.65, cien: 1.3, 
 /** Zbliżenia (rez „zblizenie”, kamera narzędzi / studia, odległość kamera–cel < odleglosc m; 2.1.24): niższa ekspozycja ACES (biel
  *  strojów ≤ ~90%, skóra z rysami — arkusz S5 2.1.24; noc pod jupiterami biel jaśniejsza → 0,6) i blask tylko ze źródeł światła (próg bloomu przed ACES wyżej, słabszy).
  *  Przejście płynne (stała czasu `tau` s, ~95% po 3·tau). Szeroki plan TV (W1 dzień/noc 74ecd27bd / 20bb1e032) bez zmian. MODEL. */
-const ZBLIZENIE = { ekspozycja: 0.72, ekspozycjaNoc: 0.6, prog: 2.6, sila: 0.6, odleglosc: 15, tau: 0.1 };
+const ZBLIZENIE = { ekspozycja: 0.85, /* 2.1.26: 0,72 → 0,85 — zbliżenie dnia przy nowym, niższym słońcu było prawie czarne (koordynator); kąt ze słońcem za kamerą — rezyser */ ekspozycjaNoc: 0.6, prog: 2.6, sila: 0.6, odleglosc: 15, tau: 0.1 };
 /** id3d cieszynki (engine/tozsamosc/katalog: 0 w miejscu, 1 narożnik, 2 ławka, 3 ślizg, 4 herb, 5 trybuny) → klip studia ruchu */
 const KLIP_CIESZYNKI: Record<number, string> = { 0: "radoscNiebo", 1: "radoscTaniec", 2: "radoscGwiazda", 3: "radoscSlizgKolana", 4: "radoscHerb", 5: "radoscSalut" };
 /** mnożnik barw RGB korekty kadru (lekko ciepło: murawa wzorca H ≈ 95°, B−Y ujemne). MODEL. */
@@ -310,6 +310,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       else if (pogodaW === "deszcz" && !noc) u.renderer.toneMappingExposure = DESZCZ_DZIEN.ekspozycja; // mokra, ciemniejsza murawa — bez zmian
       ustawWymiaryBoiska(dys ? dys.boisko.dl : 105, dys ? dys.boisko.sz : 68);
       const lekka = reg.jakosc.tlum < 9000;
+      let slonceKier: [number, number] | undefined; // poziomy kierunek ku słońcu (zbliżenie: słońce za kamerą); noc — brak
       let dzienSlonca = false; // dzień 11 × 11 ze słońcem — światło sceny 26.12 (SWIATLO_26)
       const sw = swiatla(scena, noc, pogodaW === "mgla", lekka, wieczor, pogodaW === "snieg" || pogodaW === "deszcz" ? pogodaW : null);
       // 2.1.26 (decyzja gracza 25.12 i nagranie dzienne z Poznania): słońce dnia nisko i z boku, od strony kamery TV — ostry pas cienia
@@ -317,6 +318,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       // Było (60, 80, 45): ok. 47° nad horyzontem — dach nie rzucał cienia na boisko. Tylko dzień 11 × 11 ze słońcem (śnieg / deszcz / mgła bez zmian).
       if (!noc && !wieczor && !dys && pogodaW !== "snieg" && pogodaW !== "deszcz" && pogodaW !== "mgla" && sw.slonce) { sw.slonce.position.set(SLONCE_DNIA[0], SLONCE_DNIA[1], SLONCE_DNIA[2]); sw.slonce.updateMatrixWorld();
         const D = SWIATLO_26.dzien; sw.slonce.intensity *= D.slonce; sw.hemi.intensity *= D.niebo; sw.slonce.shadow.intensity = Math.min(1, sw.slonce.shadow.intensity * D.cien); dzienSlonca = true; u.renderer.toneMappingExposure = D.ekspozycja; }
+      if (!noc && sw.slonce) { const p = sw.slonce.position, L = Math.hypot(p.x, p.z) || 1; slonceKier = [p.x / L, p.z / L]; }
       // deszcz: delikatna mgiełka w oddali (trybuny po drugiej stronie lekko przymglone, MODEL) — gra czytelna, bez zasłaniania
       if (pogodaW === "deszcz" && !noc && !(scena.fog instanceof THREE.Fog)) scena.fog = new THREE.Fog(0x9aa3ad, 140, 420);
       // hala: pod dachem nie ma słońca ani nieba — zostaje słabe światło kierunkowe (cień pod zawodnikami z opraw nad boiskiem, MODEL)
@@ -723,7 +725,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
           if (p && z.typ === "obrona") { p.poza = "rzut"; p.pozaT = 0.7; p.kierParady = z.z > 0 ? 1 : -1; }
         }
         if (napisT > 0) { napisT -= dt; if (napisT <= 0) napis = null; }
-        if (zblZa > 0 && !powt && (zblZa -= dt) <= 0) rez.wymus("zblizenie", 3); // strzelec z bliska po golu (przed powtórką)
+        if (zblZa > 0 && !powt && (zblZa -= dt) <= 0) rez.wymus("zblizenie", 4.5); // strzelec z bliska po golu, do planszy powtórki (bez mignięcia planu szerokiego przed nią)
         // powtórka: klatka z bufora wg odtwarzacza ujęć (zwolnienie, cięcia, plansza), siatki liczone z odtwarzanej piłki — przy cięciu
         // z migawki sprzed powtórki; od połowy planszy wyjścia gra (i siatki z migawki) wraca
         let kl: import("./powtorka").KlatkaPowtorki | null = null, nrOdtw = -1, ogI = -1; const dtR = ck ?? Math.min(0.05, msK / 1000);
@@ -828,11 +830,11 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         ustawCien(cienP, pilka.position, R_PILKI * 1.6, 1.6); // piłka rysowana 1,6 × R: plama w tej samej skali
         // kamera
         const atak = od.ostSd === null ? 0 : ((od.ostSd === 0 ? 1 : -1) * f) as 1 | -1;
-        let ktoB: string | undefined;
-        const bohater = od.zdarzenia.length ? (() => { const z = [...od.zdarzenia].reverse().find((x) => x.typ === "gol" || x.typ === "strzal"); const c = z?.kto ? od.ciala.get(z.kto) : undefined; ktoB = c ? z!.kto : undefined; return c ? [c.p[0] * f, c.p[1] * f] as [number, number] : undefined; })() : undefined;
+        let ktoB: string | undefined, kierB: [number, number] | undefined;
+        const bohater = od.zdarzenia.length ? (() => { const z = [...od.zdarzenia].reverse().find((x) => x.typ === "gol" || x.typ === "strzal"); const c = z?.kto ? od.ciala.get(z.kto) : undefined; ktoB = c ? z!.kto : undefined; kierB = c ? [c.h[0] * f, c.h[1] * f] : undefined; return c ? [c.p[0] * f, c.p[1] * f] as [number, number] : undefined; })() : undefined;
         // zbliżenie: pozostali zawodnicy (kąt kamery bez zasłony — rezyser), tylko gdy reżyser jest w zbliżeniu
         const inni = rez.wymuszoneTeraz === "zblizenie" ? [...od.ciala.values()].filter((c) => c.id !== ktoB).map((c) => [c.p[0] * f, c.p[1] * f] as const) : undefined;
-        const uj = rez.krok({ pilka: [bp[0] * f, bp[1], bp[2] * f], vPilki: [od.pilka.v[0] * f, od.pilka.v[1], od.pilka.v[2] * f], atak, bohater, inni }, dt);
+        const uj = rez.krok({ pilka: [bp[0] * f, bp[1], bp[2] * f], vPilki: [od.pilka.v[0] * f, od.pilka.v[1], od.pilka.v[2] * f], atak, bohater, inni, bohaterKier: kierB, slonce: slonceKier }, dt);
         rez.aspekt = W() / H(); klinTV?.ustaw(uj.rodzaj === "tv" ? kamera.position : null);
         { const O = powt?.odtw; narz.powtorka = O ? (O.faza === "ujecie" ? O.odcinek!.uj : "plansza") : null;
           narz.powtorkaPilka = kl && powt ? [pilka.position.x, pilka.position.y, pilka.position.z, powt.xBramki, ogI] : undefined;
