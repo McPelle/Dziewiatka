@@ -720,8 +720,19 @@ export interface OpcjeModelu { /** 2.1.20 (sesja 5): plaża — bose stopy (FIFA
  *  Widoczność części pełnej postaci (np. ukryte sznurówki) zapamiętywana i przywracana. Wołać po złożeniu postaci (stworzPostac). */
 export function ustawLod(g: THREE.Object3D, n: 0 | 1 | 2): void {
   g.userData.lodAkt = n;
+  if (n > 0) (g.userData.lodDziecka as (() => void) | undefined)?.(); // 2.1.26 [postac]: dziecko z eskorty (dzieckoLod) — siatki planów 1–2 przy pierwszym użyciu
   g.traverse((x) => {
     const m = x as THREE.Mesh; if (!m.isMesh) return;
+    const ly = m.userData.lodyDziecka as (boolean | "glowa" | "T" | "C")[] | undefined;
+    if (ly) { // dziecko: widoczność na poziomie (true — jak na planie bliskim), „glowa” — skóra planu bliskiego przycięta do głowy i szyi
+      const u = m.userData, w = ly[n], tw = !!g.userData.lodTwarz, jest = w === true || ((w === "glowa" || w === "T") && tw) || (w === "C" && !tw); // „T”/„C”: plan średni z twarzą / bez (dzieckoLod)
+      if (u.wlasnaLod) m.visible = jest;
+      else if (n === 0) { if (u.widocznyL0 !== undefined) { m.visible = u.widocznyL0 as boolean; delete u.widocznyL0; } }
+      else { if (u.widocznyL0 === undefined) u.widocznyL0 = m.visible; m.visible = jest && (u.widocznyL0 as boolean); }
+      if (ly[n] === "glowa" && tw && u.geoGlowy && m.geometry !== u.geoGlowy) { u.geoL0 ??= m.geometry; m.geometry = u.geoGlowy as THREE.BufferGeometry; }
+      else if (!(ly[n] === "glowa" && tw) && u.geoL0) { m.geometry = u.geoL0 as THREE.BufferGeometry; delete u.geoL0; }
+      return;
+    }
     const l = m.userData.lod as number | undefined;
     if (l === 1 || l === 2) { m.visible = l === n; return; }
     if (m.userData.wszystkieLod) return; // sesja 5 (25.12): czapka zimowa — ta sama bryła na każdym planie (kilka tys. trójkątów; w kadrze TV nie znika)
