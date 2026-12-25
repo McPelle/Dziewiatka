@@ -31,7 +31,7 @@ import { daneMeczu, ludzieOtoczenia } from "./ludzie";
 /** flag widocznych na najniższej jakości (telefon): pierwsze z płotu młyna i barierki — jak limit profilu lekkiego */
 const FLAG_LEKKO = 10;
 /** kroki budowy postaci z bliska (start sceny porcjami: ~40–50 postaci po ~50 ms — ok. 2 s, czyli ~10 kroków po 180 ms) */
-const KROKI_POSTACI = 12;
+const KROKI_POSTACI = 20; // w tym kawałki mapy skóry przy pierwszej postaci w sesji (puste kroki ~0 ms)
 
 export function otoczenieNowejSceny(k: KontekstOtoczenia): OtoczenieSceny | null {
   if (k.hala) return null; // hala / plaża — obiekt sesji 3 ma własne otoczenie
