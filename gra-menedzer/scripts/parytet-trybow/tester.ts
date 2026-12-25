@@ -2698,7 +2698,7 @@ async function sekcja2111PrzegladPol() {
 async function sekcja2111Audyt3D() {
   console.log("\n57. Łatka 2.1.11 — audyt 3D (skrót: scripts/audyt3d/tester.ts --szybko): geometria, materiały, przenikanie, z-fighting, IFAB, postacie, pogoda, wycieki — ta sama grafika w obu trybach");
   const { spawnSync } = await import("node:child_process");
-  const wyn = spawnSync("npx", ["tsx", "scripts/audyt3d/tester.ts", "--szybko"], { cwd: path.join(__dirname, "../.."), encoding: "utf8", timeout: 300000, maxBuffer: 1 << 24 });
+  const wyn = spawnSync("npx", ["tsx", "scripts/audyt3d/tester.ts", "--szybko"], { cwd: GRA, encoding: "utf8", timeout: 300000, maxBuffer: 1 << 24 });
   const out = `${wyn.stdout ?? ""}`, pods = out.split("\n").find((l) => l.startsWith("AUDYT 3D")) ?? "brak podsumowania";
   const wykr = out.split("\n").filter((l) => /^ {2}\[|^ {5}•/.test(l)).slice(0, 8);
   ok(wyn.status === 0, `audyt 3D bez wykryć — ${pods.replace(/^AUDYT 3D( \(skrót\))?: /, "")}${wyn.status === 0 ? "" : ":\n    " + (wykr.join("\n    ") || String(wyn.stderr ?? "").slice(-600))}`);
@@ -2904,7 +2904,7 @@ async function sekcja2112Bledy() {
 async function sekcja2112Osoby() {
   console.log("\n61. Łatka 2.1.12 — osoby na stadionie i w całej grze (skrót: scripts/osoby-stadion/tester.ts --szybko): ubiór z jednego źródła, komplet od stóp do głów, pogoda, napisy ról, LOD, tłum wszystkich klubów");
   const { spawnSync } = await import("node:child_process");
-  const wyn = spawnSync("npx", ["tsx", "scripts/osoby-stadion/tester.ts", "--szybko"], { cwd: path.join(__dirname, "../.."), encoding: "utf8", timeout: 600000, maxBuffer: 1 << 24 });
+  const wyn = spawnSync("npx", ["tsx", "scripts/osoby-stadion/tester.ts", "--szybko"], { cwd: GRA, encoding: "utf8", timeout: 600000, maxBuffer: 1 << 24 });
   const out = `${wyn.stdout ?? ""}`, pods = out.split("\n").find((l) => l.startsWith("OSOBY")) ?? "brak podsumowania";
   const wykr = out.split("\n").filter((l) => /^ {2}✗/.test(l)).slice(0, 8);
   ok(wyn.status === 0, `osoby spoza drużyn bez braków — ${pods}${wyn.status === 0 ? "" : ":\n    " + (wykr.join("\n    ") || String(wyn.stderr ?? "").slice(-600))}`);
@@ -6924,13 +6924,13 @@ async function sekcja187AutoAZ() {
       const r = pl("rotacja"), a2 = pl("auto");
       ok(r.length >= 1 && r.length >= a2.length, `rotacja przy równo zmęczonej kadrze (58%): plan ${r.length} zmian (auto ${a2.length}) — oszczędza najbardziej zmęczonych`); }
     // podpowiedzi w meczu (sesja 6): licznik zmian zawsze na końcu listy, minuty z planu na wynik, „wpuść napastnika” tylko przy wolnych zmianach
-    { const src = (await import("node:fs")).readFileSync("src/engine/meczNaZywo.ts", "utf8");
+    { const src = (await import("node:fs")).readFileSync(path.join(GRA, "src/engine/meczNaZywo.ts"), "utf8");
       ok(/return \[\.\.\.out\.slice\(0, 5\), licznik\]/.test(src) && /plany\?\.przegrywamy\?\.odMinuty \?\? 65/.test(src) && /zmianyZostaly \?/.test(src),
         "podpowiedzi asystenta w meczu: licznik zmian zawsze widoczny, minuta z planu „gdy przegrywamy”, bez „wpuść napastnika” po wykorzystaniu zmian"); }
     // sparing (sesja 6): IFAB Przepis 3.2 „Other matches” — do 6 zmian bez limitu przerw; asystent i mecz na żywo z tej samej reguły
     { const fs = await import("node:fs"); const GP = await import("../../src/engine/generatorTaktyki/przepisy"); const st = klonS6(baza);
       const MZs = await import("../../src/engine/meczNaZywo"); const r = GP.regulyZmianMeczu(st, "sparing"), zl = MZs.zasadySparingu(st);
-      const ui = ["src/ui/PanelDnia.tsx", "src/ui/PanelOkresu.tsx"].every((f) => /opcje=\{\{ zasady: zasadySparingu\(s\) \}\}/.test(fs.readFileSync(f, "utf8")));
+      const ui = ["src/ui/PanelDnia.tsx", "src/ui/PanelOkresu.tsx"].every((f) => /opcje=\{\{ zasady: zasadySparingu\(s\) \}\}/.test(fs.readFileSync(path.join(GRA, f), "utf8")));
       ok(r.limit === 6 && r.okienka === null && zl.limit === 6 && zl.okna === null && r.rezerwowi === zl.lawka && ui,
         "sparing: do 6 zmian bez limitu przerw (IFAB 3.2 „Other matches”) — ta sama reguła w planie asystenta i w meczu na żywo"); }
     // kluby AI: ten sam rdzeń oceny co AUTO gracza (ocena tygodnia, przydział węgierski, młodzieżowiec, limit spoza UE) — tania ścieżka
@@ -7458,7 +7458,7 @@ async function sekcja199SedziowieSygnaly() {
         const zle = { auto: false, system: "2-2", nastawienie: "ofensywne", pressing: "wysoki", lotny: "czesto" } as const;
         const dobre = { auto: false, ...TF.autoTaktykaFP("futsal", -10) };
         const wszystkie3d = (["futsal", "plaza"] as const).every((d) => TF.SYSTEMY_FP[d].every(([k]) => !!HZ.SYSTEMY_HALI[k]));
-        const dz = fs.readFileSync("src/engine/futsalPlaza/dzien.ts", "utf8"), tp = fs.readFileSync("src/ui/TaktykaPanel.tsx", "utf8"), th = fs.readFileSync("src/ui/taktyka/TaktykaHaliPlazy.tsx", "utf8");
+        const dz = fs.readFileSync(path.join(GRA, "src/engine/futsalPlaza/dzien.ts"), "utf8"), tp = fs.readFileSync(path.join(GRA, "src/ui/TaktykaPanel.tsx"), "utf8"), th = fs.readFileSync(path.join(GRA, "src/ui/taktyka/TaktykaHaliPlazy.tsx"), "utf8");
         ok(TF.efektTaktykiFP(auto, "futsal", -10) === 0 && TF.efektTaktykiFP(dobre, "futsal", -10) === 1.5 && TF.efektTaktykiFP(zle, "futsal", -10) === -3
           && TF.autoTaktykaFP("plaza", 8).nastawienie === "ofensywne" && wszystkie3d && /efektTaktykiFP\(taktykaFP\(s, L\.dysc/.test(dz)
           && /from "\.\/taktyka\/WyborOpcji"/.test(tp) && /from "\.\/WyborOpcji"/.test(th),

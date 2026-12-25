@@ -3,6 +3,8 @@
 //   npx tsx scripts/dialogi/test-warianty-odpowiedzi.ts
 import { ustawZiarno } from "../testy-gry/srodowisko"; // MUSI być pierwsze
 import { readFileSync } from "node:fs";
+import { join as sciezkaGry } from "node:path";
+const GRA = sciezkaGry(__dirname, "../..");   // katalog gry wg położenia skryptu — działa z dowolnego katalogu startowego
 import { nowaGra } from "../../src/engine/swiat";
 import { SCIEZKI } from "../../src/data/sciezki";
 import { rozpocznijKariere } from "../../src/engine/sezon";
@@ -12,7 +14,7 @@ import type { StanGry } from "../../src/engine/types";
 let bl = 0; const ok = (w: boolean, t: string) => { console.log(`${w ? "✓" : "✗"} ${t}`); if (!w) bl++; };
 const log = console.log; const cicho = <T>(f: () => T): T => { console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = log; } };
 // wszystkie opcje z wariantami prosto z pliku (jak je widzi silnik)
-const src = readFileSync("src/engine/konferencje.ts", "utf8");
+const src = readFileSync(sciezkaGry(GRA, "src/engine/konferencje.ts"), "utf8");
 const opcje = [...src.matchAll(/\{ tekst: "(\[[^"]*\|[^"]*\])", morale: (-?\d+), zarzad: (-?\d+)(?:, kibice: (-?\d+))?(?:, motywacja: (-?[\d.]+))?/g)]
   .map((m) => ({ tekst: m[1], morale: +m[2], zarzad: +m[3], ...(m[4] ? { kibice: +m[4] } : {}), ...(m[5] ? { motywacja: +m[5] } : {}), odzew: "x" }));
 ok(opcje.length >= 40 && opcje.every((o) => WARIANTY_RE.test(o.tekst)), `opcje z wariantami w engine/konferencje.ts: ${opcje.length}`);

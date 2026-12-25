@@ -1,8 +1,9 @@
 # Arkusz było → jest (zwrot przełączenia) z miarą całego kadru (L, nasycenie) i liczbami wzorca Gra B (klatki tylko z artefaktu, nie w repo).
-# Użycie: python3 -I scripts/mecz3d/arkusz_bylo_jest.py (katalog „było”: zrzuty z 738cc937b w scratchpadzie).
-import sys, numpy as np
+# Użycie: python3 -I scripts/mecz3d/arkusz_bylo_jest.py [KATALOG_BYŁO] (katalog „było”: zrzuty z 738cc937b w scratchpadzie; też env BYLO).
+import os, sys, numpy as np
 from PIL import Image, ImageDraw, ImageFont
-B='/tmp/claude-0/s/149175749006/scratchpad/bylo/'; J='scripts/regresja/zrzuty_sesja4/'
+B=os.path.join(sys.argv[1] if len(sys.argv)>1 else os.environ.get('BYLO','/tmp/claude-0/s/149175749006/scratchpad/bylo'),'')
+J=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'regresja','zrzuty_sesja4','')  # względem skryptu, nie katalogu startowego
 def miary(im):
     a=np.asarray(im.convert('RGB')).astype(float)/255; lum=0.2126*a[...,0]+0.7152*a[...,1]+0.0722*a[...,2]
     mx=a.max(2); mn=a.min(2); sat=np.where(mx>1e-6,(mx-mn)/np.maximum(mx,1e-6),0); return lum.mean(), sat.mean()
