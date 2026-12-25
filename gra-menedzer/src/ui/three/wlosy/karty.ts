@@ -29,6 +29,7 @@ export interface OpcjeKart {
   /** 2.1.20: kosmyki postaci 4K (długie fryzury): zewnętrzna warstwa szerszych kart na większym odstępie (masa, objętość),
    *  pasma ucinane przed strefą twarzy (bez kosmyka przez czoło, oczy i policzki) */ kosmyki?: boolean;
   /** 2.1.20: karty na czaszce postaci 4K (każda fryzura): gładki promień czaszki i korzenie bez odrzucania całych trójkątów */ czaszka4k?: boolean;
+  /** sesja 5 (tura 2): mnożnik szerokości kart (profil 4K: węższe i gęstsze pasma na czubku — bez płaskich „wstążek”) */ szerK?: number;
 }
 export interface KartyWlosow {
   nV: number; base: Float32Array; uv: Float32Array; idx: Uint16Array | Uint32Array;
@@ -181,7 +182,7 @@ export function kartyWlosow(g: GlowaKart, styl: StylKart, o: OpcjeKart): KartyWl
   const r = los(Math.floor(o.ziarno * 1e6) ^ hashStylu(styl));
   const pos: number[] = [], uv: number[] = [], dist: number[] = [], tan: number[] = [], sk: number[] = [], ind: number[] = [], tt: number[] = [];
   const B = g.base, N = g.nBaza;
-  const szerL = 1 / Math.sqrt(lod); // mniej kart w LOD — szersze
+  const szerL = (o.szerK ?? 1) / Math.sqrt(lod); // mniej kart w LOD — szersze; szerK — profil 4K (węższe)
   const pasmoKarty = (pts: V[], szer: number, kol: number, skv: number, v0: number, ramie: V | null, krzyz = false, odlMin = 0, szpicK = 0) => {
     const n = pts.length; if (n < 2) return; const uc = !!(pts as V[] & { uciete?: boolean }).uciete;
     const u0 = (kol + 0.08 + r() * 0.42) / KOLUMNY, u1 = u0 + 0.42 / KOLUMNY;

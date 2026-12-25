@@ -82,19 +82,27 @@ def azel(p):
 # ——— 2. pola fryzury (w stopniach azymutu |az| i elewacji; odległość od linii włosów w mm) ———
 # Linia włosów od środka czoła do środka karku (dolny brzeg owłosionej skóry, połowa głowy x ≥ 0). Pomiar skóry 4K
 # (skr/mapa.py): oczy el ≈ −8°, ucho az 80–110°, el −32…−2° (środek ≈ 96°, −17°).
-LINIA = {
-    "undercut": [
-        (0, 29.0), (14, 28.6), (28, 27.3), (40, 25.2), (49, 22.6),       # łagodny łuk przez czoło
-        (55, 20.2), (59.5, 19.6),                                        # lekkie zakole przed skronią
-        (61.8, 17.4),                                                    # RÓG skroni
-        (62.0, 10.0), (62.2, 2.0), (62.3, -6.0), (62.5, -12.5),         # pionowo w dół przed uchem (stały azymut = pion na głowie;
-                                                                         # w pozie głowa lekko pochylona — linia nie może uciekać w tył)
-        (62.9, -16.8), (64.5, -18.6), (70.0, -19.2), (75.5, -18.4),      # krótki bokobrod — płaski koniec na wysokości środka ucha
-        (77.8, -12.0), (79.5, -4.0), (83.0, 2.6), (90.0, 5.6), (98.0, 5.2), (105.0, 1.5),   # przed i nad uchem
-        (110.0, -6.0), (113.0, -16.0), (115.5, -26.0),                   # za uchem (wyrostek sutkowy)
-        (128.0, -33.0), (145.0, -38.5), (162.0, -41.5), (180.0, -42.5),  # kark
-    ],
-}[FRYZURA]
+LINIA = [
+    (0, 29.0), (14, 28.6), (28, 27.3), (40, 25.2), (49, 22.6),       # łagodny łuk przez czoło
+    (55, 20.2), (59.5, 19.6),                                        # lekkie zakole przed skronią
+    (61.8, 17.4),                                                    # RÓG skroni
+    (62.0, 10.0), (62.2, 2.0), (62.3, -6.0), (62.5, -12.5),         # pionowo w dół przed uchem (stały azymut = pion na głowie;
+                                                                     # w pozie głowa lekko pochylona — linia nie może uciekać w tył)
+    (62.9, -16.8), (64.5, -18.6), (70.0, -19.2), (75.5, -18.4),      # krótki bokobrod — płaski koniec na wysokości środka ucha
+    (77.8, -12.0), (79.5, -4.5), (83.0, 0.6), (90.0, 2.8), (98.0, 2.4), (105.0, -1.0),   # przed i nad uchem (sesja 5, tura 2: pas
+    (110.0, -7.5), (113.0, -16.0), (115.5, -26.0),                   # gołej skóry nad uchem węższy o ~2,5° ≈ 4 mm); za uchem
+    (128.0, -33.0), (145.0, -38.5), (162.0, -41.5), (180.0, -42.5),  # kark
+]
+# Fryzury (kanał atlasu w pakuj.py: R undercut, G krotkie, B boki, A maszynka). karty: strefa kart fryzury (wlosy/karty.ts) —
+# (el0, el1 [°], |u.x|0, |u.x|1) albo None; dl_gora/dl_bok — długość włosków [mm]; fade — gęstość boków nisko/wysoko; przod — kierunek
+# włosków z przodu głowy (0 zaczesane do tyłu, 1 do przodu, na czoło).
+STYLE = {
+    "undercut": dict(karty=(17.0, 27.0, 0.56, 0.7), dl_gora=(7.0, 5.0), dl_bok=(3.4, 2.2), fade=(0.45, 0.55), gest_bok=1.3, przod=0.0),
+    "krotkie": dict(karty=(10.0, 24.0, 0.66, 0.82), dl_gora=(7.0, 3.0), dl_bok=(4.6, 1.6), fade=(0.72, 0.28), gest_bok=1.35, przod=0.75),
+    "boki": dict(karty=(10.0, 28.0, 0.66, 0.86), dl_gora=(7.0, 5.0), dl_bok=(3.8, 2.2), fade=(0.55, 0.45), gest_bok=1.3, przod=0.3),
+    "maszynka": dict(karty=None, dl_gora=(3.0, 0.8), dl_bok=(2.4, 0.8), fade=(0.8, 0.2), gest_bok=1.25, przod=0.4),
+}
+ST = STYLE[FRYZURA]
 LA = np.array([p[0] for p in LINIA]); LE = np.array([p[1] for p in LINIA])
 
 
@@ -121,9 +129,10 @@ def ss(a, b, x):
 
 
 def strefa_kart(az, el):
-    """1 — pod kartami włosów (dłuższa góra undercutu, wlosy/karty.ts: el(u) 0,35–0,6 rad, |u.x| < 0,55–0,75)."""
-    ux = np.cos(np.radians(el)) * np.abs(np.sin(np.radians(az)))
-    return ss(17.0, 27.0, el) * (1 - ss(0.56, 0.7, ux))
+    """1 — pod kartami włosów (np. dłuższa góra undercutu, wlosy/karty.ts: el(u) 0,35–0,6 rad, |u.x| < 0,55–0,75); shader: uKartW."""
+    if ST["karty"] is None: return np.zeros_like(np.asarray(el, float))
+    e0, e1, u0, u1 = ST["karty"]; ux = np.cos(np.radians(el)) * np.abs(np.sin(np.radians(az)))
+    return ss(e0, e1, el) * (1 - ss(u0, u1, ux))
 
 
 def pole(az, el):
@@ -137,10 +146,11 @@ def pole(az, el):
     pas_k = ss(-1.5, 15.0, d) ** 1.3
     brzeg = przod * pas_p + (1 - przod) * ((1 - kark) * pas_b + kark * pas_k)
     # boki undercutu: stopniowanie (fade) — rzadziej nisko przy uchu i na karku, gęściej ku górze boku
-    fade = 0.45 + 0.55 * ss(-16.0, 12.0, el) + 0.08 * ss(4.0, 25.0, d)
-    gest = 700.0 * brzeg * (g * 1.35 + (1 - g) * fade * 1.3 * (0.8 + 0.2 * bokobrod))   # boki/kark gęściej (ciemne krótkie boki, N10)
+    fade = ST["fade"][0] + ST["fade"][1] * ss(-16.0, 12.0, el) + 0.08 * ss(4.0, 25.0, d)
+    gest = 700.0 * brzeg * (g * 1.35 + (1 - g) * fade * ST["gest_bok"] * (0.8 + 0.2 * bokobrod))   # boki/kark gęściej (ciemne krótkie boki, N10)
     gest = np.where(d < -2.5, 0.0, gest)
-    dl = g * (7.0 + 5.0 * ss(0, 20, d)) + (1 - g) * (3.4 + 2.2 * ss(-12, 18, el)) * (1 - 0.2 * bokobrod)
+    (g0, g1), (b0, b1) = ST["dl_gora"], ST["dl_bok"]
+    dl = g * (g0 + g1 * ss(0, 20, d)) + (1 - g) * (b0 + b1 * ss(-12, 18, el)) * (1 - 0.2 * bokobrod)
     dl = dl * (0.55 + 0.45 * ss(-2, 5, d))                       # przy samym brzegu krótsze, cieńsze włoski (meszek)
     gr = 0.045 + 0.075 * ss(-1.5, 4.0, d)   # grubość „optyczna” (włos + jego cień na skórze), 0,05–0,12 mm
     jas = 0.92 + 0.18 * (1 - ss(-1.5, 4.0, d))                   # meszek przy brzegu nieco jaśniejszy
@@ -150,7 +160,8 @@ def pole(az, el):
 def kierunek_wzrostu(p, n, az, el, g):
     """Kierunek włoska (styczny do skóry): góra zaczesana do tyłu, boki w dół i do tyłu, bokobrody w dół, kark w dół do środka."""
     a = abs(az); sx = 1.0 if p[0] >= 0 else -1.0
-    tyl = np.array([0.0, 0.35, -1.0])
+    pz = ST["przod"] * float(ss(-0.1, 0.6, (p[2] - C[2]) / (np.linalg.norm(p - C) + 1e-9)))   # przód głowy (jak karty.przodG)
+    tyl = np.array([0.0, 0.35, -1.0]) * (1 - pz) + np.array([sx * 0.15, 0.05, 1.0]) * pz
     bok = np.array([0.0, -1.0, -0.55])
     bokobrod = np.array([0.0, -1.0, -0.12])
     kark = np.array([-sx * 0.35, -1.0, 0.1])

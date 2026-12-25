@@ -122,7 +122,10 @@ export function sprawdzenieJakosci4k(): [boolean, string][] {
     ok(!!el && !!el2 && +el[1] === +el2[1] && +el[2] === +el2[2] && G.includes(`(elM + ${-+el[1]}.0) / ${+el[2] - +el[1]}.0`) && T.includes(`elM.add( ${-+el[1]}.0 ).div( ${+el[2] - +el[1]}.0 )`),
       `linia włosów 4K: zakres elewacji mapy ${el?.[1]}…${el?.[2]}° zgodny w danych, module i obu shaderach (GLSL, TSL)`);
     const kb = Buffer.from((/base64,([^"]+)"/.exec(D) ?? ["", ""])[1], "base64").length / 1024;
-    ok(kb > 20 && kb < 300 && /import\("\.\.\/zasoby\/liniaWlosowDane"\)/.test(L), `linia włosów 4K: maska ${kb.toFixed(0)} KB (< 300 KB), ładowana leniwie; GPU R8 1024×512 + mipmapy ≈ 0,7 MB`);
+    const fr = JSON.parse((/LINIA_WLOSOW_FRYZURY = (\[[^\]]*\])/.exec(D) ?? ["", "[]"])[1]) as string[];
+    const kan = [...L.matchAll(/(\w+): \{ k: (\d), kart:/g)].map((m) => [m[1], +m[2]] as const), gpuMB = (1024 * 512 * 4 * 4) / 3 / 1048576;
+    ok(kb > 20 && kb < 700 && /import\("\.\.\/zasoby\/liniaWlosowDane"\)/.test(L) && fr.length === 4 && kan.length === 4 && kan.every(([n, k]) => fr[k] === n) && gpuMB <= 3,
+      `linia włosów 4K: atlas ${fr.length} fryzur (${fr.join(", ")}) ${kb.toFixed(0)} KB (< 700 KB), ładowany leniwie, kanały zgodne z modułem; GPU: jedna RGBA 1024×512 + mipmapy ≈ ${gpuMB.toFixed(2)} MB (≤ 3 MB)`);
     ok(/isMeshLambertMaterial \? maskaLiniiWlosow|!\(m as THREE\.MeshLambertMaterial\)\.isMeshLambertMaterial \? maskaLiniiWlosow/.test(G) && /#ifdef LINIA_W/.test(G), "linia włosów 4K: profil słaby (Lambert) bez maski i bez jej kodu w shaderze (#ifdef LINIA_W)"); }
   return w;
 }
