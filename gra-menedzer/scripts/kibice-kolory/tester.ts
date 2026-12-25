@@ -10,7 +10,7 @@ import { nowaGra } from "../../src/engine/swiat";
 import { dateKolejki, kalendarzSzczebla } from "../../src/engine/kalendarz";
 import { dnaTla } from "../../src/engine/dna";
 import { barwyKlubu } from "../../src/data/barwy";
-import { czapkiZDaty, ubiorKibica, zimaZDaty, zimaZTemperatury } from "../../src/ui/three/zasoby/ubiorKibicow";
+import { czapkiZDaty, progKurtki, ubiorKibica, zimaZDaty, zimaZTemperatury } from "../../src/ui/three/zasoby/ubiorKibicow";
 import type { Klub, StanGry } from "../../src/engine/types";
 
 const arg = (n: string, d: number) => { const i = process.argv.indexOf(n); return i > 0 ? +process.argv[i + 1] : d; };
@@ -54,7 +54,7 @@ for (const [opis, liga] of wybrane) {
       const g = i % 20 === 0; // ok. 5% sektor gości
       const dna = dnaTla("kibic", `${klub.nazwa}:S:0`, i + k * 7919 + sz * 104729), ind = ((dna >>> 2) % 9973) / 9973;
       const u = ubiorKibica(dna, g ? g1 : k1, g ? g2 : k2, { gosc: g });
-      const maKurtke = fr(ind * 11.17 + 0.37) < zima * 0.96, maSzal = fr(ind * 5.71 + 0.11) < 0.07 + (0.36 - 0.07) * zima, maCzap = fr(ind * 7.31 + 0.13) < czapki;
+      const maKurtke = fr(ind * 11.17 + 0.37) < progKurtki(zima), maSzal = fr(ind * 5.71 + 0.11) < 0.07 + (0.36 - 0.07) * zima, maCzap = fr(ind * 7.31 + 0.13) < czapki;
       const wierzch = maKurtke ? u.kurtka : u.koszulka; kolory.add(wierzch);
       const barwy = g ? [g1, g2] : [k1, k2];
       const klubowo = barwy.includes(u.koszulka) && !maKurtke || maSzal || (maCzap && fr(ind * 3.7) < 0.48) || (maKurtke && u.kurtka !== u.koszulka && !/^#(17181b|1e2a44|3b3e44|4a5236|5b1e27|8b7a5c|2d3a2e|454a55|1d2333|b0282e|2649a8|d0632a|d8d8d8|2e7d5b)$/.test(u.kurtka));

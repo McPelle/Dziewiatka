@@ -429,7 +429,11 @@ float pasSz = smoothstep(0.615, 0.63, yk) * smoothstep(0.715, 0.7, yk);
 float konce = step(0.5, fract(vInd * 2.31)) * smoothstep(0.08, 0.06, abs(xk - 0.5 - (fract(vInd * 6.1) - 0.5) * 0.06)) * smoothstep(0.46, 0.5, yk) * step(yk, 0.66);
 float sz = szal * max(pasSz, konce);
 ubr = mix(ubr, kolorSzalika(pasSz > 0.5 ? xk * 4.0 : yk * 18.0, vGosc), sz);
-diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * ubr * 1.15, max(mk, sz * step(0.6, yk)));
+// kurtka: część osób atlasu (Blender) ma gołe ręce i nogi poza maską ubrania (top bez rękawów, szorty) — w kurtce rękawy i nogawki
+// zakrywają je (poniżej ramion: rękaw / spodnie / rękawiczka), żeby w grudniu nikt nie stał „w krótkim rękawie”
+float golK = kurtka * step(yk, 0.6) * (1.0 - mk);
+diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)) * 1.08), golK);
+diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * ubr * 1.15, max(max(mk, golK), sz * step(0.6, yk)));
 #endif
 diffuseColor.rgb *= mix(0.82 + vInd * 0.36, 1.0, mk); // odcień skóry / włosów różny u każdego
 #ifdef KIB_KOLOR
