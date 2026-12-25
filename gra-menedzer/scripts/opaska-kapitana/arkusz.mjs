@@ -26,6 +26,7 @@ const port = await new Promise((ok) => { const f = (d) => { const m = /port (\d+
 const b = await chromium.launch({ executablePath: fs.existsSync("/usr/bin/google-chrome") ? "/usr/bin/google-chrome" : undefined, args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 try {
   const p = await b.newPage(); const bl = []; p.on("pageerror", (e) => { bl.push(e.message); console.log("pageerror:", e.message); }); p.on("console", (m) => { if (m.type() === "error") { bl.push(m.text()); console.log("konsola:", m.text().slice(0, 300)); } });
+  if (process.env.INIT) await p.addInitScript((init) => { Object.assign(window, init); }, JSON.parse(process.env.INIT)); // G59: np. {"__wariantOpaski":"B"}
   await p.goto(`http://127.0.0.1:${port}${BUD}/index.html`);
   await p.waitForFunction(() => window.__arkusz || window.__blad, null, { timeout: +(process.env.LIMIT_MS || 300000) });
   const blad = await p.evaluate(() => window.__blad); if (blad) throw new Error(blad);

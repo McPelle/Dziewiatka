@@ -32,15 +32,16 @@ const ctx = await b.newContext({ viewport: { width: 430, height: 760 }, deviceSc
 // kadry: [nazwa, kąt (rad), punkt modelu, zoom] — lewe ramię (opaska kapitana) z boku i z bliska, ćwierć z przodu
 const KADRY = process.env.KADRY ? JSON.parse(process.env.KADRY) : [["bok", -1.4, [0.2, 1.34, 0], 3.2], ["blisko", -1.4, [0.2, 1.36, 0.01], 7], ["przod", -0.75, [0.18, 1.34, 0.03], 3]];
 const KAP0 = process.env.TYLKO ? KAP.filter((k) => process.env.TYLKO.split(",").includes(k.id)) : KAP;
-const zdjecia = []; const bledy = [];
+const zdjecia = []; const bledy = []; const pamiec = [];
 try {
   for (const k of KAP0) {
     const p = await ctx.newPage(); p.on("pageerror", (e) => bledy.push(`${k.id}: ${e.message}`));
-    await p.addInitScript((kap) => { window.__kap = kap; }, k.kap);
+    await p.addInitScript(({ kap, init }) => { window.__kap = kap; Object.assign(window, init); if (init.__profil) try { localStorage.setItem("dz_profil", init.__profil); } catch { /* */ } }, { kap: k.kap, init: { ...(process.env.INIT ? JSON.parse(process.env.INIT) : {}), ...(k.init ?? {}) } }); // G59: przełączniki (np. __wariantOpaski) z INIT albo z wpisu
     const q = new URLSearchParams({ baza: k.kit.baza, dod: k.kit.dodatek, wzor: k.kit.wzor || "jednolity", kol: "okragly" });
     await p.goto(`http://127.0.0.1:${port}/index.html?${q}`);
     await p.waitForFunction(() => window.__stroj360?.staty?.gotowy === true, null, { timeout: 240000 });
     await p.evaluate(() => window.__stroj360.ustaw(0, 1)); await p.waitForTimeout(2500);
+    { const pm = await p.evaluate(() => window.__opaskaPamiec); if (pm) { console.log(`pamięć opaski ${k.id}:`, JSON.stringify(pm)); pamiec.push({ id: k.id, ...pm }); } } // G59: pomiar pamięci bryły
     for (const [n, kat, pt, zoom] of KADRY) {
       await p.evaluate(({ kat, pt, zoom }) => { const w = window.__stroj360.widok(); const s = w.skala || 1; const t = w.tgt.clone().set(pt[0] * s, pt[1] * s, pt[2] * s).applyAxisAngle(w.tgt.clone().set(0, 1, 0), kat);
         const kk = w.kat + Math.atan2(Math.sin(kat - w.kat), Math.cos(kat - w.kat)); w.auto = false; w.v = 0; w.cel = { kat: kk, zoom, pochyl: 0.04, t }; w.budz(); }, { kat, pt, zoom });
@@ -58,5 +59,5 @@ try {
     <h1>Opaska kapitana G41 — render 3D z gry (bryła opaskaKapitana3D na postaci okna 360°, dzień) · 2.1.27</h1>${wiersze}</body></html>`);
   await p.waitForTimeout(500);
   fs.mkdirSync(path.dirname(OUT), { recursive: true }); fs.writeFileSync(OUT, await p.screenshot({ fullPage: true, type: "jpeg", quality: 88 }));
-  console.log(`render 3D: ${OUT} (${zdjecia.length} kadrów)`); if (bledy.length) console.log("błędy:", bledy.slice(0, 6).join("\n"));
+  console.log(`render 3D: ${OUT} (${zdjecia.length} kadrów)`); if (process.env.ZRZUTY) fs.writeFileSync(process.env.ZRZUTY, JSON.stringify({ zdjecia, pamiec })); if (bledy.length) console.log("błędy:", bledy.slice(0, 6).join("\n"));
 } finally { await b.close(); srv.kill(); }
