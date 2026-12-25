@@ -51,7 +51,7 @@ import { CZAS_PLANSZY, dobiegPilki, kameraUjecia, nowyStanKamery, OdtwarzaczPowt
 import { LOGO_TARCZA } from "../zasoby/logo";
 import { NapisyKomentarza } from "../komentarz3d/NapisyKomentarza";
 import { NapisySpikera } from "../spiker"; // 2.1.25: napisy powitania spikera w przedmeczu
-import { useTrwaPrzedmecz } from "./przedmecz/flaga";
+import { useTrwaPrzedmecz, wyjscieWGrze } from "./przedmecz/flaga";
 import { powitanieSpikera } from "../three/realizm3d/powitanieSpikera"; // 2.1.25: powitanie spikera — wspólne ze starą sceną
 import { grajMotywPrzedmeczu } from "../hymnPrzedmeczu"; // 2.1.25: motyw przedmeczowy — wspólny z ekranem „Rozpocznij mecz” // 2.1.25: jedna flaga „trwa przedmecz” (lekki plik, bez three.js)
 import { dodajRekwizyty, type Rekwizyty } from "./rekwizytySedziow";
@@ -920,7 +920,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         odlozPilke: (x: number, z: number) => { if (m.min !== 0 || m.koniec) return; const f = flip(); od.odlozPilke(x * f, z * f);
           const bp = od.pilka.p; pilka.position.set(bp[0] * f, bp[1] + R_PILKI * 0.6, bp[2] * f); }
       };
-      if (!o.powtorkaAkcji) { const PM = await import("./przedmecz"); const dz = dys ? dys.dyscyplina : "11";
+      if (!o.powtorkaAkcji && wyjscieWGrze()) { const PM = await import("./przedmecz"); const dz = dys ? dys.dyscyplina : "11";
         if (PM.czyPrzedmecz({ min: m.min, koniec: m.koniec, narzedzia: o.czasNaKlatke !== undefined || o.stopMinuta !== undefined })) {
           const ids = (sd: 0 | 1) => [...od.ciala.values()].filter((c) => c.sd === sd).map((c) => c.id);
           // zespół sędziowski: z rdzenia, a przed pierwszą minutą (AI sędziów jeszcze nie ruszyło) — role z profilu / 11 × 11 (S, A1, A2, T)

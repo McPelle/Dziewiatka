@@ -31,3 +31,7 @@ export function przedmeczNadaPowitanie(m: { min: number; polowa: number; koniec?
   let lk: string | null = null; try { lk = typeof localStorage !== "undefined" ? localStorage.getItem("dz_przedmecz") : null; } catch { lk = null; }
   return lk !== "0" && m.min === 0 && m.polowa === 1 && !m.koniec;
 }
+/** 2.1.25: wyjście drużyn czeka na dłuższy korytarz (kamera ujęcia „tunel” startowała za jego końcem) — mecz zaczyna się od razu, jak w 2.1.24.
+ *  Narzędzia i testy włączają je kluczem dz_przedmecz="1"; w 2.1.26 wraca na stałe (true). */
+const WYJSCIE_GOTOWE = true; // 2.1.26 (S3): tunel na całą drogę kamery (plan.brylaTunelu) — wyjście z powrotem w grze
+export const wyjscieWGrze = (): boolean => { if (WYJSCIE_GOTOWE) return true; try { return typeof localStorage !== "undefined" && localStorage.getItem("dz_przedmecz") === "1"; } catch { return false; } };

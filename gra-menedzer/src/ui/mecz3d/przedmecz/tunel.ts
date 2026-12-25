@@ -28,8 +28,8 @@ export function nocSceny(scena: THREE.Scene, noc?: boolean): boolean {
   const bg = scena.background; return bg instanceof THREE.Color ? bg.r + bg.g + bg.b < 0.03 : false;
 }
 
-export function zbudujTunel(ob: ObiektPrzedmeczu, barwa: string, noc = false): THREE.Mesh | null {
-  const k = ob.korytarz; if (!k) return null;
+export function zbudujTunel(ob: ObiektPrzedmeczu, barwa: string, noc = false, /** 2.1.26: długość bryły (plan.brylaTunelu: długość i szerokość) — cała droga kamery; lampy rozłożone na nią */ dlBryly?: number, /** 2.1.26: szerokość bryły (plan.brylaTunelu) */ szerBryly?: number): THREE.Mesh | null {
+  const k0 = ob.korytarz; if (!k0) return null; const k = { ...k0, dl: Math.max(k0.dl, dlBryly ?? 0), szer: Math.max(k0.szer, szerBryly ?? 0) };
   const pos: number[] = [], kol: number[] = [];
   const kB = new THREE.Color(barwa), kBpas = kB.clone().multiplyScalar(0.75), bialy = new THREE.Color(0xe8ecf2);
   const beton = new THREE.Color(0x3a3d43), cokol = new THREE.Color(0x15171a), strop = new THREE.Color(0x222428), podl = new THREE.Color(0x1b1e22);
@@ -99,7 +99,18 @@ export function zbudujTunel(ob: ObiektPrzedmeczu, barwa: string, noc = false): T
   // ustawienie: wylot w ob.wylot, głąb przeciwnie do kierunku wyjścia
   const [kx, kz] = ob.kierunek; m.position.set(ob.wylot[0], 0, ob.wylot[1]); m.rotation.y = Math.atan2(-kx, -kz);
   m.name = "przedmecz:tunel"; m.castShadow = false; m.receiveShadow = false; m.frustumCulled = false;
+  m.userData.korytarz = { S: S + F, H: H + F, dl: k.dl }; // 2.1.26: obrys dla tunelWidoczny (kamera po stronie boiska albo w korytarzu)
   return m;
+}
+
+const _lok = new THREE.Vector3();
+/** 2.1.26 (zgłoszenie S5 25.12 — czarny prostokąt nad wylotem): korytarz to jedna siatka DoubleSide w ciemnych barwach wnętrza; z kamery
+ *  stojącej za jego ścianą (w obrysie trybuny, za ścianą szatni) widać go od zewnątrz jako czarną bryłę od murawy w górę. Rysujemy go
+ *  tylko, gdy kamera jest po stronie boiska (przed licem wylotu) albo wewnątrz korytarza — wtedy widać wyłącznie wnętrze i portal. */
+export function tunelWidoczny(m: THREE.Mesh, kamera: THREE.Vector3): boolean {
+  const w = m.userData.korytarz as { S: number; H: number; dl: number } | undefined; if (!w) return true;
+  m.updateMatrixWorld(); const l = m.worldToLocal(_lok.copy(kamera));
+  return l.z <= 0.05 || (Math.abs(l.x) < w.S && l.y < w.H && l.z < w.dl);
 }
 
 /** Zdjęcie tunelu ze sceny i zwolnienie geometrii, materiałów i tekstury poświaty. */
