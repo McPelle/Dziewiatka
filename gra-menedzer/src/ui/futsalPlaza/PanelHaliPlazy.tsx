@@ -4,7 +4,7 @@
 import { useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import type { StanGry } from "../../engine/types";
-import { wyborOboz, zakazOboz, punktyFairPlay, ustawStroj, odpowiedzFP, wybierzProgram, zapiszNaKurs, przejdzDoDyscypliny, widokFP, historiaFP, przyjmijOferteFP, odrzucOferteFP, zakonczUdzial, poprosOZgode, poprosOAneks, rozpatrzAneks, rozpatrzWniosek, cofnijZgode, type Dyscyplina, type WidokFP } from "../../engine/futsalPlaza";
+import { wyborOboz, zakazOboz, punktyFairPlay, ustawStroj, odpowiedzFP, wybierzProgram, zapiszNaKurs, przejdzDoDyscypliny, widokFP, historiaFP, przyjmijOferteFP, odrzucOferteFP, zakonczUdzial, poprosOZgode, zgodaJuniora, stanJuniora, poprosOAneks, rozpatrzAneks, rozpatrzWniosek, cofnijZgode, type Dyscyplina, type WidokFP } from "../../engine/futsalPlaza";
 import { aneksHalaPlaza, NAZWA_HP } from "../../engine/kontrakty/zapisy";
 import { decydujeGracz } from "../../engine/smaczkiB/stan";
 import { zl } from "../../engine/losuj";
@@ -48,6 +48,12 @@ function Dysc({ s, zid, d, w, gracz, akcja, odsw, styl }: { s: StanGry; zid: str
         {x.zgoda ? <WierszDanych etyk="Zgoda klubu (Extranet)" wart={`${STATUS[x.zgoda.status]}${x.zgoda.powod ? ` — ${x.zgoda.powod}` : ""}`} /> : null}
         <SiatkaKafli kolumny={2} styl={{ marginTop: 6 }} kafle={[{ etykieta: d === "futsal" ? "Ocena halowa" : "Ocena plażowa", wartosc: x.ocena }, { etykieta: "Forma w drużynie", wartosc: x.rating || "—" }]} />
         {gracz && !x.uprawnienie.moze && x.uprawnienie.potrzebnaZgoda && w.kodKlauzuli !== "zakaz" && x.zgoda?.status !== "wniosek" ? <Przycisk t="Poproś klub o zgodę" na={() => akcja(poprosOZgode(s, zid, d))} /> : null}
+        {(() => { const j = stanJuniora(s, zid); if (!j?.potrzebna) return null; // P126: 15-latek w seniorach — zgoda rodziców i opinia lekarza
+          return (<View style={{ marginTop: 6 }}>
+            <WierszDanych etyk="Gra z seniorami w wieku 15 lat" wart={`zgoda rodziców: ${j.rodzice ? "jest" : j.rodzice === false ? "odmowa w tym sezonie" : "brak"} · opinia lekarza: ${j.lekarz ? "jest" : "brak"}`} kolor={j.rodzice && j.lekarz ? "#3fd47f" : "#ff9f43"} />
+            {gracz && j.rodzice === undefined ? <Przycisk t="Poproś rodziców o pisemną zgodę" na={() => akcja(zgodaJuniora(s, zid, "rodzice"))} /> : null}
+            {gracz && !j.lekarz ? <Przycisk t="Idź po opinię do lekarza medycyny sportowej" na={() => akcja(zgodaJuniora(s, zid, "lekarz"))} /> : null}
+          </View>); })()}
         {w.menedzerDecyduje && x.zgoda?.status === "wniosek" ? (
           <View style={{ flexDirection: "row", gap: 8 }}>
             <Przycisk t="Wyraź zgodę" kolor="#3fd47f" na={() => akcja(rozpatrzWniosek(s, zid, d, true))} />
@@ -366,6 +372,7 @@ function Historia({ w, styl, s, zid, akcja }: { w: WidokFP; styl?: object; s: St
       <WierszDanych etyk="Nagrody" wart={b.nagrody ? String(b.nagrody) : "—"} />
       <WierszDanych etyk="Minuty" wart={`${w.profil[d].minuty} (śr. ${w.profil[d].naMecz} na mecz)`} />
       <WierszDanych etyk={`Na ${w.profil[d].okresMin} minut gry`} wart={`${PL(w.profil[d].golePerOkres, 2)} gola · ${PL(w.profil[d].asystyPerOkres, 2)} asysty`} />
+      {d === "futsal" ? <WierszDanych etyk="Gole z rzutów z 10 metrów" wart={`${w.profil.futsal.z10m} z ${w.profil.futsal.gole}`} /> : null}
       {d === "plaza" ? <WierszDanych etyk="Gole z przewrotki i nożyc" wart={`${w.profil.plaza.przewrotki} z ${w.profil.plaza.gole}`} /> : null}
       {w.profil[d].najlepszySezon ? <WierszDanych etyk="Najlepszy sezon" wart={`${w.profil[d].najlepszySezon!.druzyna} (${w.profil[d].najlepszySezon!.liga} ${w.profil[d].najlepszySezon!.sezon}) — ${w.profil[d].najlepszySezon!.gole} goli w ${w.profil[d].najlepszySezon!.mecze} meczach`} /> : null}
       <WierszDanych etyk="Reprezentacja" wart={b.powolania ? `${b.powolania} powołań · ${b.wKadrze} meczów · ${b.goleKadra} goli` : "bez powołań"} />

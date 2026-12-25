@@ -1,6 +1,6 @@
 // Futsal i piłka plażowa (2.0.6 B) — czynny piłkarz w drugiej dyscyplinie. Jeden silnik dla obu trybów.
 export { futsalPlazaDnia, przyjmijOferteFP, odrzucOferteFP, zakonczUdzial, ocenaDyscypliny, type FlagiDniaFP } from "./dzien";
-export { poprosOZgode, poprosOAneks, rozpatrzAneks, rozpatrzWniosek, cofnijZgode, uprawnienie, klauzula, sekcjaFutsalu, decyzjaKlubuAI, NAZWA_DYSC } from "./zgoda";
+export { poprosOZgode, poprosOAneks, rozpatrzAneks, rozpatrzWniosek, cofnijZgode, uprawnienie, klauzula, sekcjaFutsalu, decyzjaKlubuAI, NAZWA_DYSC, zgodaJuniora, stanJuniora, ZGODA_JUNIORA } from "./zgoda";
 export { widokFP, zasadyFPDoUI, historiaFP, ostatniMeczFP, type WidokFP } from "./widok";
 export { minutaFP, skladZastepczyFP, STRZALY_FP, planRzutow10mFP, RZUT_10M, type MinutaFP, type Rzut10mFP } from "./minutaFP"; // 2.1.19: minuta meczu hali i plaży dla sceny 3D (sesja 4)
 export { planRelacjiFP, type PlanRelacjiFP } from "./relacja";
@@ -49,7 +49,7 @@ export { oprawaRozgrywekFP, profilOprawyFP, realizacjaFP, zasadyFP, GESTY_SEDZIE
 export { ustawStroj, dozwolony as strojDozwolony, strojOsoby, STROJ_FP, KOLORY_FP, KOLORY_FP_HEX, strojSceny3dFP } from "./stroje";
 export { walkowerPlaza, ZGLOSZENIA_PLAZY, terminZgloszeniaPlazy, KADRA_PLAZY, kadraPlazyOk, czerwonePlaza, uzupelnienie, poGoluWOslabieniu, kolejnoscKarnych, KARY_SEKCJI, karaSekcji, WYKONAWCA_RZUTU_PLAZA, wykonawcaRzutu, ROZSTRZYGNIECIE, czasDogrywki, UBEZPIECZENIE, dopuszczenieNaPlaze, IMPREZA_MASOWA, imprezaMasowa, FAIR_PLAY, punktyFairPlay, PROTESTY, rozpatrzProtest, WIEK_SENIORA, juniorMozeGracSeniorow, EXTRANET, wniosekWTerminie, badaniaWazne, LIMITY_PROTOKOLU, mlodziezowiec, brakMlodziezowcow, polacyNaBoisku, walkowerFutsal, wycofanieFutsal, WALKOWER, PRZEPISY_MECZU, PROTOKOL, sprawdzProtokol, zmianaDozwolona, WARUNKI_PROTOKOLU, type ZawodnikProtokolu } from "./przepisyMeczu";
 export { profilFP } from "./profil";
-export { pogodaPlazy, POGODA_PLAZY, type PogodaPlazy } from "./nawierzchnia";
+export { pogodaPlazy, burzaPrzeklada, POGODA_PLAZY, type PogodaPlazy } from "./nawierzchnia";
 export { graWOkresiePrzygotowawczym, wyborOboz, zakazOboz, okresPrzygotowawczy, OKRES_PRZYGOTOWAWCZY, obozDoUI } from "./oboz";
 export { kontrolaPoMeczu, KONTROLE_FP } from "./antydopingFP";
 export { raportTygodniaFP, raportTygodniaDnia } from "./raportTygodnia";

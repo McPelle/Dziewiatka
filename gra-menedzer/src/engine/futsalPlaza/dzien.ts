@@ -8,7 +8,7 @@ import { losFP, odczytFP, osobaFP, stanFP, terminDzis } from "./stan";
 import { rozgrywki } from "./rozgrywki";
 import { ligaFP, symulujMecz, tabelaFP, walkowerMeczuFP } from "./liga";
 import { protokolMeczuFP } from "./skladyFP";
-import { PROTESTY, rozpatrzProtest } from "./przepisyMeczu";
+import { PROTESTY, dopuszczenieNaPlaze, juniorMozeGracSeniorow, rozpatrzProtest } from "./przepisyMeczu";
 import { mlodziezDnia } from "./mlodziez";
 import { NAZWA_DYSC, klauzula, poprosOAneks, poprosOZgode, sekcjaFutsalu, sezonDaty, uprawnienie, zgodyDnia } from "./zgoda";
 import { prefHalaPlaza } from "../kontrakty/zapisy";
@@ -31,7 +31,7 @@ import { KOLEJEK_W_ROKU, rozliczenieAgenta } from "../generatorRynku/agenciFifa"
 import { glowna, glownaDnia } from "./glowna";
 import { trenerDnia } from "./trener";
 import { treningDnia } from "./trening";
-import { temperaturaPlazy, upal } from "./nawierzchnia";
+import { burzaPrzeklada, pogodaPlazy, temperaturaPlazy, upal } from "./nawierzchnia";
 import { artykulFP } from "./prasa";
 import { graWOkresiePrzygotowawczym } from "./oboz";
 import { kontrolaPoMeczu } from "./antydopingFP";
@@ -41,7 +41,7 @@ import type { Dyscyplina, LigaFP, MeczFP, OfertaFP, OsobaFP, UdzialFP } from "./
 import { spikerHaliPlazy } from "../spiker/hala";
 import { zarejestrujSpikeraFP } from "../spiker/osoba";
 import { ocenaDyscypliny } from "./kategorieMMP";
-import { ustawUjemneLicencji } from "./licencja";
+import { licencjaLigi, ustawUjemneLicencji } from "./licencja";
 export { ocenaDyscypliny } from "./kategorieMMP";
 
 /** P138: zmęczenie w turnieju plażowym (mecze dzień po dniu w zjeździe) — model: kara oceny i kondycji za każdy kolejny dzień. */
@@ -147,7 +147,7 @@ export function powrotZWypozyczenia(s: StanGry, z: Zawodnik, o: OsobaFP) {
 function ofertyDnia(s: StanGry, z: Zawodnik, o: OsobaFP) {
   const dt = dataB(s); o.oferty = o.oferty.filter((x) => dzienB(s) - x.d <= 45);
   const t = TERMINY_OFERT.find((x) => (!o.udzial[x.dysc] || moznaPrzejsc(s, z, o, x.dysc)) && terminDzis(o, dt, x.m, x.d, "of"));
-  if (!t || (!z.klubId && glowna(o) !== t.dysc) || z.wiek < 16 || z.wiek > 40 || (o.udzial[t.dysc] && !moznaPrzejsc(s, z, o, t.dysc))) return; // 2.1.19 (H37): bez klubu 11-osobowego — oferty tylko w dyscyplinie głównej
+  if (!t || (!z.klubId && glowna(o) !== t.dysc) || !juniorMozeGracSeniorow(z.wiek, o.junior?.rodzice === true, o.junior?.lekarz === true).moze || z.wiek > 40 || (o.udzial[t.dysc] && !moznaPrzejsc(s, z, o, t.dysc))) return; // 2.1.19 (H37): bez klubu 11-osobowego — oferty tylko w dyscyplinie głównej
   const r = losFP(s, "oferta", z.id, dzienB(s));
   const poz = (z.klubId ? s.kluby[z.klubId]?.poziom : undefined) ?? 5;
   const szansa = (z.wiek <= 30 ? 0.3 : 0.22) + (poz >= 5 ? 0.15 : poz >= 3 ? 0.05 : -0.1) + (z.umiej >= 50 ? 0.05 : 0); // niższe ligi: halówka i plażówka to codzienność; skala umiejętności zależy od szczebla
@@ -185,6 +185,7 @@ function dolacz(s: StanGry, z: Zawodnik, o: OsobaFP, of: OfertaFP) {
   const u: UdzialFP = { dysc: of.dysc, druzyna: of.druzyna, ligaKey: L.key, ligaNazwa: L.nazwa, sezon: rok, od: dzienB(s), mecze: 0, gole: 0, asysty: 0, zolte: 0, czerwone: 0, minuty: 0, oceny: 0, opuszczone: 0, zwrot: of.zwrot, zarobek: 0, mvp: 0 };
   if (odKiedy > isoB(dt)) u.uprawnionyOd = odKiedy;
   if (poTerminieList(L, isoB(dt))) u.dopisany = true;
+  if (of.dysc === "plaza") u.nnw = true; // P132: drużyna zgłasza zawodnika z ubezpieczeniem NNW (PZPN II/29 art. 14 ust. 3; MODEL — polisa przy zgłoszeniu)
   o.udzial[of.dysc] = u; const sez = sezonDaty(dt);
   (o.kluby[sez] ??= []).push(`${of.dysc}:${of.druzyna}`);
   o.oferty = o.oferty.filter((x) => x.dysc !== of.dysc);
@@ -221,6 +222,11 @@ function graOsoby(s: StanGry, z: Zawodnik, o: OsobaFP, u: UdzialFP, L: LigaFP, k
   const seria = L.dysc === "plaza" && u.seria && dniMiedzy(u.seria.data, L.terminy[kol]) <= 1 ? u.seria.n + 1 : 0; if (L.dysc === "plaza") u.seria = { data: L.terminy[kol], n: seria };
   u.ostatni = { kol, a: mecz.a, b: mecz.b, gole: g }; // 2.1.19 (H46)
   if (L.dysc === "plaza" && g) { const rp = losFP(s, "golePlazaFP", z.id, L.key, kol); let p = 0; for (let i = 0; i < g; i++) if (rp.szansa(TYPY_GOLI_PLAZA.przewrotka)) p++; u.przewrotki = (u.przewrotki ?? 0) + p; } // P142
+  // P130 (sesja 3): futsal — część goli osoby z rzutów z 10 m (gole drużyny z 10 m: MeczFP.z10mG[j] — po faulach rywala, j = indeks faulującego).
+  // MODEL GRY: każdy gol osoby jest golem z 10 m z prawdopodobieństwem równym udziałowi takich goli w golach drużyny (najwyżej tyle, ile
+  // drużyna strzeliła z 10 m); nowy los „gole10mFP” — pozostałe losowania meczu i osoby bez zmian.
+  if (L.dysc === "futsal" && g && nasz) { const zd = mecz.z10mG?.[mecz.a === idx ? 1 : 0] ?? 0;
+    if (zd > 0) { const r10 = losFP(s, "gole10mFP", z.id, L.key, kol); let p = 0; for (let i = 0; i < g && p < zd; i++) if (r10.szansa(Math.min(1, zd / nasz))) p++; if (p) u.z10m = (u.z10m ?? 0) + p; } }
   u.mecze++; u.gole += g; u.asysty += Math.max(0, a); u.minuty += minuty; u.zarobek += u.zwrot;
   const ocena = Math.max(4, Math.min(10, Math.round((6 + (nasz - ich) * 0.3 + g * 0.8 + a * 0.4 + r.f() * 1.2 - 0.6 - ZMECZENIE_TURNIEJU.ocena * seria) * 10) / 10));
   u.oceny += ocena; if (ocena >= 8.5) u.mvp++;
@@ -284,8 +290,20 @@ function rozegrajLigi(s: StanGry, osoby: { z: Zawodnik; o: OsobaFP }[], flagi: F
     const L = st.ligi[key]; if (!L) continue;
     if (L.ujemne === undefined) ustawUjemneLicencji(s, L); // 2.1.26 (H29): stary zapis — sankcja licencyjna w tabeli przed rozliczeniem
     const gracze = osoby.flatMap(({ z, o }) => { const u = o.udzial[L.dysc]; return u && u.ligaKey === key ? [{ z, o, u, idx: L.druzyny.findIndex((d) => d.nazwa === u.druzyna) }] : []; });
+    // P134 (sesja 3): decyzja licencyjna drużyny osoby (licencja.ts — PZPN V/85: kara 100–5000 zł albo 1–5 pkt ujemnych w tabeli, L.ujemne)
+    // wpisana raz do dziennika (u.licencjaWpis); licencja przyznana bez sankcji — bez wpisu. Ten sam los „licencjaFP” (czysty odczyt).
+    if (L.kod === "fEkstra" || L.kod === "fI") for (const g of gracze) { if (g.u.licencjaWpis) continue; const lic = licencjaLigi(s, L, g.u.druzyna);
+      if (!lic || lic.decyzja === "przyznana") continue; g.u.licencjaWpis = true;
+      logB(s, osobaB(s, g.z.id), 31, "📋", `Komisja ds. Licencji Klubowych PZPN: ${g.u.druzyna} — ${lic.decyzja === "z nadzorem" ? "licencja z nadzorem" : "odmowa licencji, odwołanie uwzględnione"}${lic.sankcja ? `, sankcja: ${lic.sankcja}${/pkt/.test(lic.sankcja) ? " (odjęte w tabeli)" : ""}` : ""}. Niespełnione kryteria: ${lic.niespelnione.join(", ")}.`, 2); }
     for (let k = 0; k < L.terminarz.length; k++) {
       if (L.wyniki[k] || L.terminy[k] > dzis) continue;
+      // P139 (sesja 3): burza na plaży (nawierzchnia.pogodaPlazy — ta sama co w relacji i scenie 3D) z przerwą ponad próg — kolejka przełożona
+      if (L.dysc === "plaza" && !L.przelozone?.[k]) { const pg = pogodaPlazy(s, L.terminy[k]); if (burzaPrzeklada(pg)) {
+        const T = L.terminy[k], jutro = (() => { const [y, m, d] = T.split("-").map(Number); return isoB(new Date(y, m - 1, d + 1)); })();
+        const pozniej = L.terminy.filter((t, j) => j > k && t > T); const nowa = pozniej.includes(jutro) ? jutro : pozniej.length ? pozniej.reduce((x, y) => (y < x ? y : x)) : jutro;
+        (L.przelozone ??= {})[k] = { z: T, przerwa: pg.przerwaMin }; L.terminy[k] = nowa;
+        for (const g of gracze) if (L.terminarz[k].some(([a, b]) => g.idx === a || g.idx === b) && T >= wczoraj) logB(s, osobaB(s, g.z.id), 31, "⛈", `Burza nad plażą — sędziowie przerywają mecze zjazdu na ${pg.przerwaMin} minut i nie wznawiają gry. Mecz drużyny ${g.u.druzyna} przełożony na ${nowa}.`, 1);
+        continue; } }
       const wynikiK = L.terminarz[k].map(([a, b]) => {
         const grajacy = gracze.filter((g) => (g.idx === a || g.idx === b) && L.terminy[k] >= wczoraj);
         const ok = grajacy.filter((g) => {
@@ -293,6 +311,9 @@ function rozegrajLigi(s: StanGry, osoby: { z: Zawodnik; o: OsobaFP }[], flagi: F
           if (g.u.uprawnionyOd && L.terminy[k] < g.u.uprawnionyOd) return false; // 2.1.19 (H33): jeszcze bez uprawnienia (okno)
           const kz = `${g.z.id}|${L.terminy[k]}`; if (zagrali.has(kz) && zagrali.get(kz) !== L.key) { g.u.opuszczone++; logB(s, osobaB(s, g.z.id), 31, "📅", tekstFP(s, "kolizja", `kolfp|${g.z.id}|${L.key}|${k}`, { imie: pelne(g.z), druzyna: g.u.druzyna, dysc: NAZWA_DYSC[L.dysc] }), 1); return false; }
           if (!up.moze || g.z.uraz || (g.z.kontuzja ?? 0) > 0 || (g.z.kondycja ?? 100) < 35) { g.u.opuszczone++; return false; } // 2.1.20: także uraz 11 × 11 zapisany jeszcze w kolejkach (z.kontuzja przed synchronizacją urazów)
+          // P132: plaża — bez ważnego dokumentu tożsamości i NNW zawodnik nie zostaje dopuszczony do turnieju (PZPN II/29 art. 6 ust. 6).
+          // MODEL: dokument ma każdy zawodnik; NNW — z udziału (u.nnw; brak w starym zapisie = ubezpieczony przy zgłoszeniu).
+          if (L.dysc === "plaza") { const nw = dopuszczenieNaPlaze(true, g.u.nnw !== false); if (!nw.ok) { g.u.opuszczone++; logB(s, osobaB(s, g.z.id), 31, "🛡", `${pelne(g.z)} nie zostaje dopuszczony do meczu drużyny ${g.u.druzyna}: ${nw.powod}.`, 1); return false; } }
           { const ob = graWOkresiePrzygotowawczym(s, g.z, g.o, L.terminy[k]); if (!ob.moze) { g.u.opuszczone++; logB(s, osobaB(s, g.z.id), 31, "⛺", `${pelne(g.z)} opuszcza mecz drużyny ${g.u.druzyna}: ${ob.powod}.`, 1); return false; } } // 2.1.19 (P144)
           if ((g.u.pauza ?? 0) > 0) { g.u.pauza!--; g.u.opuszczone++; return false; }
           // 2.1.20: powołanie do reprezentacji 11 × 11 w dniu meczu (wspólne API klubów: generatorReprezentacji.naKadrze) — mecz hali opuszcza
