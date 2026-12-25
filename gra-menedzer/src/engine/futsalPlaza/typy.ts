@@ -51,7 +51,12 @@ export interface OsobaFP {
   junior?: { rodzice?: boolean; lekarz?: boolean; sezon: number };
   aneks?: number;                         // 2.1.9: sezon ostatniej prośby o aneks (hala i plaża) — raz na sezon                    // terminy już obsłużone (oferty, okna kadr) — dni gry potrafią przeskakiwać
 }
-export interface MeczFP { a: number; b: number; ga: number; gb: number; data: string; d?: number; strzelcy?: string[]; czerw?: [number, number]; /** 2.1.20: żółte kartki drużyn (futsal) */ zolte?: [number, number]; z10m?: [number, number]; /** 2.1.24: gole z rzutów z 10 m po faulach drużyny i (indeks jak z10m; brak w starszych zapisach) */ z10mG?: [number, number];
+export interface MeczFP { a: number; b: number; ga: number; gb: number; data: string; d?: number; strzelcy?: string[];
+  /** 2.1.26 (P122, P140, sesja 3): skład z dnia meczu [gospodarz, gość] → [piątka, ławka] (id zawodników z protokolMeczuFP przy rozegraniu;
+   *  tylko mecze z osobą gry; brak w starszych zapisach — protokół pokazuje obecną kadrę jako „skład orientacyjny”) */
+  sklady?: [[string[], string[]], [string[], string[]]];
+  /** 2.1.26 (P122, P140): gole osób gry w meczu (id → liczba; z graOsoby — silnik nie przydziela goli pozostałym zawodnikom) */
+  goleOsob?: Record<string, number>; czerw?: [number, number]; /** 2.1.20: żółte kartki drużyn (futsal) */ zolte?: [number, number]; z10m?: [number, number]; /** 2.1.24: gole z rzutów z 10 m po faulach drużyny i (indeks jak z10m; brak w starszych zapisach) */ z10mG?: [number, number];
   /** 2.1.26 (H25): przekroczenia 4 sekund przy wznowieniu — drużyna i, która przekroczyła (futsal; FIFA Futsal Laws 2025/26, Przepis 13–17:
    *  rzut wolny pośredni dla rywala); z tych samych losowań co wynik; brak w starszych zapisach i przy [0, 0] */ c4?: [number, number];
   /** 2.1.19: faule drużyn w połowach [a: [I, II], b: [I, II]] (futsal; z tych samych losowań co wynik) */ fa?: [[number, number], [number, number]];
