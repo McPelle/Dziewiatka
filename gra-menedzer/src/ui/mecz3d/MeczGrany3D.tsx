@@ -903,7 +903,10 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         // Poprawka w obszarze sceny 3D (właściciel: sesja 4): 2.1.25 — dzieci z eskorty (model podającego piłki, bez twarzy),
         // losowanie stron z silnika (m.losowanie — bez rnd()), powitanie spikera (11 × 11; hala i plaża — spiker FP sesji 3)
         // i motyw przedmeczowy: te same moduły co stara scena (realizm3d/losowanie3d, realizm3d/powitanieSpikera, ui/hymnPrzedmeczu)
-        eskortaModel: { lekka }, noc, // 2.1.26: pora meczu dla tunelu przedmeczu (nocą ciemniejsze wnętrze, mocniejszy blask lamp)
+        // 2.1.26 (usterki 26.12): warunki meczu dla eskorty (sesja 5: ubiorPostaci.warunkiOsobMeczu — te same co bluzy zawodników;
+        // zimą kurtka i czapka) i ekspozycja kadru zbliżeń (ekspozycjaKadru — jedno miejsce stałych) w każdej klatce przedmeczu
+        eskortaModel: { lekka, warunki: await import("./ubiorPostaci").then((u) => u.warunkiOsobMeczu(m)).catch(() => undefined) }, noc,
+        ekspozycja: (poz: [number, number, number], cel: [number, number, number], blisko: boolean, ms: number) => ekspozycjaKadru(poz, cel, blisko, ms), // 2.1.26: pora meczu dla tunelu przedmeczu (nocą ciemniejsze wnętrze, mocniejszy blask lamp)
         losowanie: m.losowanie && m.min === 0 && !m.koniec ? { los: m.losowanie, stroje: ([o.stroje?.dom.pole ?? { baza: barwy[0], dodatek: barwyKlubu(kD.nazwa)[1] }, o.stroje?.gosc.pole ?? { baza: barwy[1], dodatek: barwyKlubu(kG.nazwa)[1] }] as [{ baza: string; dodatek: string }, { baza: string; dodatek: string }]) } : null,
         powitanie: () => { if (dys || !o.silnik || (o.widzowie ?? 0) <= 0 || anul) return;
           powitanieSpikera(s, m, { odzew: true, wolno: () => (oRef.current.tempo ?? 1) <= 2 && !oRef.current.ukryta, timery: timerySpikera }); },
