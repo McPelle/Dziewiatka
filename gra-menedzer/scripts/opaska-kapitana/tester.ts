@@ -7,6 +7,11 @@
 // 3. ŚWIAT — wszystkie kluby świata gry × ich liga, STS PP, PP ZPN, UEFA el. i faza ligowa, sparing: opaska zgodna z tabelą, „C” ≥ 4,5:1,
 //    opaska do rękawa (oba komplety) ≥ 3:1 (z krawędzią), znak rozgrywek ma źródło — naszywkę prawego rękawa (naszywkaMeczu).
 // 4. AWANS — ten sam klub przed i po awansie: naszywka (a więc i znak na opasce) zmienia się sama, opaska dalej z herbem i znakiem.
+// 5. WZÓR GRACZA (25.12): tło w OBU barwach drużyny — każdy klub × każdy komplet (rękaw z kompletu) × rozgrywki: 0 opasek
+//    jednobarwnych tam, gdzie przepis pozwala na dwie barwy; 0 opasek z bielą/czernią spoza barw klubu; „C” ≥ 4,5:1 do obu barw tła
+//    (albo do obwódki); opaska do rękawu ≥ 3:1 (albo krawędź). Kadry: każda federacja z danymi strojów × rodzaj meczu (A i młodzież)
+//    — tło w 2 barwach narodowych (gdzie przepis pozwala), jednokolorowa z przepisu — w barwie narodowej (Polska nie biała).
+// 6. ZNAK I GODŁO — Lech (mistrz) i Cracovia: znak na opasce = naszywka prawego rękawu (naszywkaMeczu); godło kadry = herbKadryUri().
 import { readFileSync } from "node:fs";
 import { nowaGra } from "../../src/engine/swiat";
 import { SCIEZKI } from "../../src/data/sciezki";
@@ -15,7 +20,13 @@ import { naszywkaMeczu, rozgrywkiMeczu } from "../../src/engine/generatorNaszywe
 import type { FazaUefa, PucharUefa, ReprRodzaj, Rozgrywki } from "../../src/engine/generatorNaszywek/typy";
 import { opaskaKapitana, opaskaZalobna, type Opaska } from "../../src/engine/generatorBrandinguLig/edycje";
 import { PRZEPISY_OPASKI, regulaOpaski, type KategoriaOpaski } from "../../src/engine/generatorBrandinguLig/opaskaPrzepisy";
-import { kontrast, napisNa, opaskaNaRekaw } from "../../src/engine/generatorNaszywek/rekawy";
+import { kontrast, napisNa, napisNaTle, opaskaNaRekaw, luminancja } from "../../src/engine/generatorNaszywek/rekawy";
+import { barwyNarodowe } from "../../src/engine/generatorBrandinguLig/opaskaKlubowa";
+import { STROJE_RYWALI } from "../../src/data/reprezentacje-zagraniczne/stroje";
+import { kodKraju } from "../../src/engine/generatorSwiataReprezentacji/kraje";
+import { KOMPLETY_2026, herbKadryUri } from "../../src/engine/generatorReprezentacji/stroje";
+import { kity } from "../../src/ui/strojeDane";
+import { kolorRekawa } from "../../src/engine/generatorUbioru";
 import { barwyKlubu } from "../../src/data/barwy";
 import type { StanGry } from "../../src/engine/types";
 
@@ -27,7 +38,9 @@ const ok = (w: boolean, t: string) => { testy++; if (!w) { bledy++; if (pierwsze
 const widziane = new Set<KategoriaOpaski>();
 
 /** Opaska zgodna z tabelą? (dla 11.11 w rozgrywkach krajowych — biało-czerwona, bez herbu i znaku) */
-function sprawdz(r: Rozgrywki, op: Opaska, opis: string, o: { niep?: boolean; dysc?: "futsal" | "plaza" } = {}) {
+/** Kategorie, w których przepis nie każe opaski jednokolorowej / opaski organizatora — tło w obu barwach drużyny (wzór gracza). */
+const DWIE = new Set<KategoriaOpaski>((Object.keys(PRZEPISY_OPASKI) as KategoriaOpaski[]).filter((k) => !PRZEPISY_OPASKI[k].odOrganizatora && k !== "plazaBsww"));
+function sprawdz(r: Rozgrywki, op: Opaska, opis: string, o: { niep?: boolean; dysc?: "futsal" | "plaza"; barwy?: [string, string] } = {}) {
   const reg = regulaOpaski(r, o.dysc); widziane.add(reg.kategoria);
   ok(op.regula === reg.kategoria && op.status === reg.status, `${opis}: reguła ${op.regula}/${op.status} ≠ tabela ${reg.kategoria}/${reg.status}`);
   if (reg.herb === "brak") ok(!op.herb, `${opis}: herb na opasce, a tabela zabrania (${reg.kategoria})`);
@@ -36,7 +49,9 @@ function sprawdz(r: Rozgrywki, op: Opaska, opis: string, o: { niep?: boolean; dy
   else if (!o.niep) ok(!!op.znakRozgrywek, `${opis}: brak znaku rozgrywek, a projekt go wymaga (${reg.kategoria})`);
   if (reg.herb !== "wodny") ok(!op.znak, `${opis}: znak wodny (monogram) w rozgrywkach, które zabraniają ozdób (${reg.kategoria})`);
   if (o.niep) ok(op.kolor === "#ffffff" && !op.herb && !op.znakRozgrywek, `${opis}: 11.11 — biało-czerwona bez znaków`);
-  ok(kontrast(napisNa(op.kolor), op.kolor) >= 4.5, `${opis}: „C” kontrast < 4,5 na ${op.kolor}`);
+  { const n = op.tlo ? napisNaTle(op.tlo[0], op.tlo[1]) : { kolor: napisNa(op.kolor) } as { kolor: string; obwodka?: string };
+    ok(n.obwodka ? kontrast(n.kolor, n.obwodka) >= 4.5 : kontrast(n.kolor, op.kolor) >= 4.5 && (!op.tlo || op.tlo.every((b) => kontrast(n.kolor, b) >= 4.5)), `${opis}: „C” kontrast < 4,5 na ${op.tlo?.join("/") ?? op.kolor}`); }
+  if (DWIE.has(reg.kategoria) && !o.niep && o.barwy && o.barwy[0].toLowerCase() !== o.barwy[1].toLowerCase()) ok(!!op.tlo && op.tlo.length === 2 && op.tlo.every((b) => o.barwy!.map((x) => x.toLowerCase()).includes(b.toLowerCase())), `${opis}: tło nie w obu barwach drużyny (${op.tlo?.join("/") ?? op.kolor})`);
   ok(!/polit|relig|hasło/i.test(op.opis.replace(/bez haseł/g, "")), `${opis}: opis opaski z hasłem`);
 }
 
@@ -72,7 +87,8 @@ let nKat = 0;
 for (const [r, opis, dysc] of kat) {
   for (const druzyna of [D, { id: "kadra-ger", nazwa: "Niemcy", kraj: "GER" }, { id: "kadra-pol", nazwa: "Polska", kraj: "POL" }]) {
     if (druzyna.id !== "lech" && r.rodzaj !== "reprezentacja") continue;
-    sprawdz(r, opaskaKapitana(r, { barwy: druzyna.id === "kadra-ger" ? ["#ffffff", "#111111"] : BAR, druzyna, dyscyplina: dysc }), `${opis} / ${druzyna.nazwa}`, { dysc }); nKat++;
+    const bd: [string, string] = druzyna.id === "kadra-ger" ? ["#ffffff", "#111111"] : druzyna.id === "kadra-pol" ? ["#ffffff", "#d7112b"] : BAR;
+    sprawdz(r, opaskaKapitana(r, { barwy: bd, druzyna, dyscyplina: dysc }), `${opis} / ${druzyna.nazwa}`, { dysc, barwy: bd }); nKat++;
     sprawdz(r, opaskaKapitana(r, { barwy: BAR, dyscyplina: dysc }), `${opis} / bez drużyny`, { dysc }); nKat++;
   }
   // 11.11 tylko w rozgrywkach krajowych (UEFA, kadry, FIFA/BSWW — bez wariantu niepodległościowego)
@@ -96,11 +112,11 @@ for (const s of swiaty) for (const [id, k] of Object.entries(s.kluby)) {
   for (const mecz of [undefined, "STS Puchar Polski — 1/16 finału", "Puchar Polski (ZPN) — 1. runda", "Liga Konferencji UEFA — 2. runda eliminacji", "Liga Mistrzów UEFA — Faza ligowa", "Sparing"]) {
     let nm, r: Rozgrywki; try { nm = naszywkaMeczu(s, mecz as never, id); r = rozgrywkiMeczu(s, mecz as never, id); } catch { continue; }
     const op = opaskaKapitana(r, { barwy, druzyna: { id, nazwa: k.nazwa } }); nSw++;
-    sprawdz(r, op, `${k.nazwa} / ${mecz ?? "liga"}`);
+    sprawdz(r, op, `${k.nazwa} / ${mecz ?? "liga"}`, { barwy });
     if (op.znakRozgrywek && !nm.naszywki.some((n) => n.miejsce === "rekawPrawy")) bezZnaku++;
     for (const rekaw of barwy) { const nr = opaskaNaRekaw({ ...op, znak: op.znak ?? (op.herb ? {} : undefined) }, rekaw);
       ok(nr.kontrast >= 3 || (nr.krawedz === true && (nr.kontrastKrawedzi ?? 0) >= 3), `${k.nazwa}: opaska ${nr.kolor} na rękawie ${rekaw} — kontrast ${nr.kontrast.toFixed(2)}`);
-      ok(kontrast(nr.kolorNapisu, nr.kolor) >= 4.5, `${k.nazwa}: „C” ${nr.kolorNapisu} na ${nr.kolor} < 4,5`); }
+      ok(nr.obwodkaNapisu ? kontrast(nr.kolorNapisu, nr.obwodkaNapisu) >= 4.5 : [nr.kolor, nr.kolor2].every((x) => !x || kontrast(nr.kolorNapisu, x) >= 4.5), `${k.nazwa}: „C” ${nr.kolorNapisu} na ${nr.kolor}/${nr.kolor2 ?? "—"} < 4,5`); }
   }
 }
 console.log(`3. świat: ${swiaty.length} światów, ${nKlubow} klubów, ${nSw} opasek; znak rozgrywek bez naszywki rękawa: ${bezZnaku} (mecze bez naszywki rękawa — sparing: na opasce samo „C”, 1:1 jak rękaw)`);
@@ -114,6 +130,54 @@ console.log(`3. świat: ${swiaty.length} światów, ${nKlubow} klubów, ${nSw} o
   ok(!!opP.znakRozgrywek && !!opA.znakRozgrywek && opP.herb === "wodny" && opA.herb === "wodny", `awans ${k.nazwa}: opaska bez herbu/znaku`);
   console.log(`4. awans: ${k.nazwa} — naszywka ${przed} → ${po}`);
   l3.kluby = l3.kluby.filter((x) => x !== id); lg.kluby.unshift(id); k.poziom = pz; }
+
+// ——— 5. wzór gracza: tło w obu barwach drużyny (każdy komplet, rękaw z kompletu) ———
+{ const bw = (h: string) => luminancja(h) > 0.85 || luminancja(h) < 0.012; const w = (b: string[], k: string) => b.some((x) => kontrast(x, k) < 1.15);
+  let n = 0, jedno = 0, spoza = 0, slabe = 0, klJedno = new Set<string>(), klSpoza = new Set<string>(), nK = 0; const zle: string[] = [];
+  const ocen = (nazwa: string, barwy: [string, string], op: Opaska, rekaw: string, kat: KategoriaOpaski) => {
+    const nr = opaskaNaRekaw({ ...op, znak: op.znak ?? (op.herb ? {} : undefined) }, rekaw); n++;
+    const dwie = barwy[0].toLowerCase() !== barwy[1].toLowerCase();
+    if (DWIE.has(kat) && dwie && !nr.kolor2) { jedno++; klJedno.add(nazwa); if (zle.length < 8) zle.push(`${nazwa}: jednobarwna ${nr.kolor} (${kat})`); }
+    for (const k of [nr.kolor, nr.kolor2].filter((x): x is string => !!x)) if (bw(k) && !w(barwy, k)) { spoza++; klSpoza.add(nazwa); if (zle.length < 8) zle.push(`${nazwa}: ${k} spoza barw ${barwy.join("/")} na rękawie ${rekaw} (${kat})`); }
+    const tla = [nr.kolor, ...(nr.kolor2 ? [nr.kolor2] : [])];
+    const cOk = nr.obwodkaNapisu ? kontrast(nr.kolorNapisu, nr.obwodkaNapisu) >= 4.5 : tla.every((b) => kontrast(nr.kolorNapisu, b) >= 4.5);
+    const rOk = nr.kontrast >= 3 || (!!nr.krawedz && (nr.kontrastKrawedzi ?? 0) >= 3);
+    if (!cOk || !rOk) { slabe++; if (zle.length < 8) zle.push(`${nazwa}: „C” ${cOk ? "ok" : "< 4,5"}, rękaw ${nr.kontrast.toFixed(2)} (${kat})`); }
+  };
+  for (const s of swiaty) for (const [id, k] of Object.entries(s.kluby)) {
+    const barwy = (k as { barwyWlasne?: [string, string] }).barwyWlasne ?? barwyKlubu(k.nazwa); nK++;
+    for (const kit of kity(k as never).pole) for (const mecz of [undefined, "STS Puchar Polski — 1/16 finału", "Liga Konferencji UEFA — 2. runda eliminacji", "Liga Mistrzów UEFA — Faza ligowa"]) {
+      let r: Rozgrywki; try { r = rozgrywkiMeczu(s, mecz as never, id); } catch { continue; }
+      const op = opaskaKapitana(r, { barwy, druzyna: { id, nazwa: k.nazwa } });
+      ocen(k.nazwa, barwy, op, kolorRekawa({ koszulka: kit.baza, dodatek: kit.dodatek, wzor: kit.wzor, spodenki: kit.baza, getry: kit.baza, rekaw: kit.wyglad?.rekawy?.kolor } as never), op.regula!);
+    }
+  }
+  console.log(`5. kluby: ${nK} klubów, ${n} opasek (każdy komplet × liga, STS PP, UEFA el. i faza ligowa): jednobarwne tam, gdzie wolno dwie barwy — ${klJedno.size} klubów (${jedno} opasek); biel/czerń spoza barw — ${klSpoza.size} klubów (${spoza}); kontrast poniżej progu — ${slabe}`);
+  ok(jedno === 0 && spoza === 0 && slabe === 0, `wzór gracza (kluby): ${zle.join("; ")}`);
+  // kadry: każda federacja z danymi strojów (A) × rodzaj meczu, w tym młodzież (te same barwy narodowe)
+  const kraje = ["POL", ...Object.keys(STROJE_RYWALI).map((n) => kodKraju(n)).filter((x): x is string => !!x)];
+  const rodzaje: ReprRodzaj[] = ["towarzyski", "eliminacjeMS", "ligaNarodow", "turniejMS", "eliminacjeME", "eliminacjeU21", "turniejU19", "msU20"];
+  let nKr = 0; const zleK: string[] = []; const n0 = n, j0 = jedno, s0 = spoza, w0 = slabe; zle.length = 0;
+  for (const kod of [...new Set(kraje)]) { const b = barwyNarodowe(kod); if (!b) continue; nKr++;
+    const rekawy = kod === "POL" ? KOMPLETY_2026.filter((x) => !x.bramkarz).map((x) => x.baza) : (STROJE_RYWALI[Object.keys(STROJE_RYWALI).find((n) => kodKraju(n) === kod)!]?.A ?? []).map((x) => x.koszulka);
+    for (const repr of rodzaje) { const r: Rozgrywki = { ...B, rodzaj: "reprezentacja", repr, kraj: kod, organizator: /^(turniejMS|msU)/.test(repr) ? "FIFA" : "UEFA", poziom: 0 };
+      const op = opaskaKapitana(r, { barwy: b, druzyna: { id: `kadra:${kod}`, nazwa: kod, kraj: kod } });
+      if (kod === "POL" && op.regula === "kadraFifaFinal") ok(op.kolor.toLowerCase() !== "#ffffff", `Polska ${repr}: opaska jednokolorowa biała zamiast barwy narodowej`);
+      if (op.regula && DWIE.has(op.regula) && b[0].toLowerCase() !== b[1].toLowerCase() && !op.tlo) zleK.push(`${kod} ${repr}: bez dwóch barw narodowych`);
+      ok(op.regula === "kadraFifaFinal" || op.herb === "ostry", `${kod} ${repr}: bez herbu związku (ostry)`);
+      for (const rk of rekawy) ocen(`${kod} ${repr}`, b, op, rk, op.regula!); } }
+  console.log(`   kadry: ${nKr} federacji × ${rodzaje.length} rodzajów meczu (A i młodzież), ${n - n0} opasek: jednobarwne tam, gdzie wolno dwie barwy — ${jedno - j0}; biel/czerń spoza barw — ${spoza - s0}; kontrast poniżej progu — ${slabe - w0}`);
+  ok(!zleK.length && jedno === j0 && spoza === s0 && slabe === w0, `wzór gracza (kadry): ${[...zleK, ...zle].slice(0, 8).join("; ")}`);
+  ok(barwyNarodowe("POL")?.map((x) => x.toLowerCase()).join("/") === "#ffffff/#d7112b", `Polska: barwy narodowe ${barwyNarodowe("POL")?.join("/")} ≠ biel/czerwień kompletu domowego`);
+}
+// ——— 6. znak rozgrywek = naszywka prawego rękawu; godło kadry = koszulka ———
+{ const s = swiaty[0]; const po = (n: string) => Object.keys(s.kluby).find((id) => s.kluby[id].nazwa === n)!;
+  const nL = naszywkaMeczu(s, undefined as never, po("Lech Poznań")).naszywki.find((x) => x.miejsce === "rekawPrawy"), nC = naszywkaMeczu(s, undefined as never, po("Cracovia")).naszywki.find((x) => x.miejsce === "rekawPrawy");
+  console.log(`6. Lech: ${nL?.id} („${nL?.nazwa}”) · Cracovia: ${nC?.id} („${nC?.nazwa}”) — znak na opasce = projekt.prawy[0] (naszywkiObraz.znakiOpaski; sprawdza też arkusz)`);
+  ok(!!nL && !!nC, "Lech i Cracovia mają naszywkę prawego rękawu");
+  const NO = readFileSync(new URL("../../src/ui/naszywkiObraz.ts", import.meta.url), "utf8");
+  ok(/const n = kap\.znakRozgrywek \? projekt\.prawy\[0\]/.test(NO), "znak rozgrywek opaski = projekt.prawy[0] (ta sama naszywka co rękaw)");
+  ok(/if \(\/\^\(POL\|polska\)\$\/i\.test\(kod\)\) return herbKadryUri\(\);/.test(NO) && /kadra \? herbKadry\(r\.kraj!/.test(NO) && herbKadryUri().startsWith("data:image/svg+xml"), "godło na opasce kadry Polski = herbKadryUri() — ten sam obraz co na koszulce (StrojeKadry, NaszywkiMeczuR)"); }
 
 for (const t of pierwsze) console.log(`  ✗ ${t}`);
 console.log(`\n${testy} testów, ${bledy} błędów`);

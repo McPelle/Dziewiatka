@@ -32,4 +32,8 @@ try {
   const uri = await p.evaluate(() => window.__arkusz);
   fs.mkdirSync(path.dirname(OUT), { recursive: true }); fs.writeFileSync(OUT, Buffer.from(uri.split(",")[1], "base64"));
   console.log(`arkusz: ${OUT}`); if (bl.length) console.log("błędy strony:", bl.slice(0, 8).join("\n"));
+  // G41: kontrole z modułów gry (znak = naszywka rękawu, godło = koszulka, zmierzony kontrast „C”) i opaski do renderu 3D (render3d.mjs)
+  const kontrole = await p.evaluate(() => window.__kontrole ?? []); for (const k of kontrole) console.log(" ", k);
+  const kap = await p.evaluate(() => window.__kap3d ?? []); const plikKap = process.env.KAP3D || path.join(BUD, "kap3d.json"); fs.writeFileSync(plikKap, JSON.stringify(kap)); console.log(`opaski 3D: ${plikKap} (${kap.length})`);
+  process.exitCode = kontrole.some((k) => k.startsWith("BŁĄD")) ? 1 : 0;
 } finally { await b.close(); srv.kill(); }
