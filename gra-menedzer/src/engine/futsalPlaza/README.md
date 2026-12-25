@@ -755,6 +755,12 @@ Co z ✗: boso na plaży i brak getrów — kod sesji 5 (93b7484fc) wejdzie przy
 - Ta sama osoba ma tę samą twarz, DNA, głos, imię i nazwisko co w 11 × 11. Każdy gra w lidze w jednej drużynie, numery w drużynie się nie powtarzają, bramkarz jest pierwszy. Dobór jest deterministyczny (hasz), bez losowania świata, ok. 7 ms na ligę.
 - MODEL: dobór z klubów regionu (futsal i plaża w Polsce to głównie zawodnicy klubów amatorskich i półzawodowych) i kadra 12 osób.
 - `scenaMeczuFP` gra tymi osobami (piątka i ławka). Przy niepełnej kadrze zostaje skład zastępczy.
+- 2.1.26 (sesja 2, a6cf8abdc): kadry są w STANIE GRY, nie w pamięci modułu — opcjonalne pole `LigaFP.kadryFP = { sig, k, dr }`:
+  `sig` — podpis udziałów osób gry w dyscyplinie (dołączenie, przejście, koniec), `k` — kadry drużyn (indeks drużyny → id, [0] = bramkarz),
+  `dr` — nazwy drużyn w chwili liczenia. Zasada: kadra zapisana obowiązuje, dopóki zgadzają się `sig`, liczba i nazwy drużyn oraz wszystkie
+  osoby kadry są w świecie; inaczej liczona od nowa (ten sam deterministyczny dobór) i zapisywana. Dzięki temu gra ciągła i gra po wczytaniu
+  zapisu dają te same kadry, a więc ten sam `MeczFP.sklady` (protokół zawodów, skład z dnia meczu). Kadry innych lig (`kadryFP` w ich stanie)
+  wykluczają osoby już zajęte — niezależnie od kolejności wywołań. Dawna pamięć modułu (CACHE po `s.zawodnicy`) usunięta.
 
 ### Budżet z umów (2.1.20)
 - `budzet.budzetDruzyny`: przychody od sponsorów i producenta strojów są teraz pozycjami z umów drużyny (`umowyDruzynyFP` — wspólny `umowyKlubu`), z nazwą firmy i typem umowy. Kwoty idą z widełek generatora sponsorów 11 × 11 (`generatorSponsorow.widelki`) dla szczebla finansowego drużyny. Dotacja miasta, bilety, nagrody i koszty bez zmian; strumień losowań budżetu bez zmian.
