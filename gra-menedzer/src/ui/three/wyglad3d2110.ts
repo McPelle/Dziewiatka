@@ -321,11 +321,20 @@ export const SIATKI_GETRA_NAD_KOLANEM = ["getrNadKolano2110", "sciagaczGetra2110
 export function getryNadKolanemWariantu(rig: Rig, kolor: string, wariant: string, gora: number, lekka: boolean) {
   const skora = czesciSiatki(rig, ["Skora"])[0]; if (!skora) return;
   for (const st of skora.children.filter((c) => (SIATKI_GETRA_NAD_KOLANEM as readonly string[]).includes(c.name))) skora.remove(st);
+  // 2.1.27 [postac] (G135): postać 4K (pod getrem prawdziwa skóra, uPod) — nad kolanem JEDNA widoczna warstwa: dzianina malowana
+  // na skórze (bielizna3d, uGetOd–uGetDo z malowanym ściągaczem), bez osobnego rękawa i ściągacza. Rękaw 8 mm nad skórą w zgięciu
+  // kolana przenikał się z pomalowaną skórą (łaty, poszarpana linia przez udo, „płetwy” za kolanem). Starszy model — rękaw jak w G47.
   if (wariant === "nadKolano") getryNadKolanem(rig, kolor, gora, lekka);
+}
+/** G135: czy getr postaci leży na prawdziwej skórze (model 4K, uPod = 1 w materiale getra — pilkarzModel). */
+export function getrNaSkorze4k(rig: Rig): boolean {
+  let tak = false;
+  rig.korzen.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && m.userData.czesc === "Getry" && (((m.material as THREE.Material).userData?.uPod?.value as number | undefined) ?? 0) > 0.5) tak = true; });
+  return tak;
 }
 /** Getry nad kolano: rękaw getra od kolana do `gora` + ściągacz (ciemniejszy pas) — geometria (też WebGPU). */
 export function getryNadKolanem(rig: Rig, kolor: string, gora: number, lekka: boolean) {
-  const skora = czesciSiatki(rig, ["Skora"])[0]; if (!skora) return;
+  const skora = czesciSiatki(rig, ["Skora"])[0]; if (!skora || getrNaSkorze4k(rig)) return; // G135: 4K — jedna warstwa (dzianina na skórze)
   const wp = (skora as THREE.Mesh).morphTargetInfluences; // morfy budowy osoby (ciało 4K)
   // G47: jeden ciągły getr — rękaw zaczyna się 3,5 cm niżej, na getrze (zakładka 1,2 mm nad jego dzianiną), odstęp od skóry narasta
   // do 6 mm 3,5 cm nad krawędzią siatki getra (dawniej osobna, szersza rura od 0,495 m ze schodkiem w połowie łydki)
