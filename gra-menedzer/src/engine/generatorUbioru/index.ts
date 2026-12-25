@@ -418,7 +418,9 @@ export function opisUbioru(ub: Ubior): string {
   t.push(ub.koszulka.wpuszczona ? "koszulka w spodenkach" : "koszulka na wierzchu");
   if (ub.tejpy) t.push(ub.tejpy === "kostki" ? "tejpy na kostkach" : ub.tejpy === "nadgarstki" ? "tejpy na nadgarstkach" : "tejpy na palcach");
   if (ub.termo) t.push(ub.termo.kroj === "golf" ? "termo z golfem pod spodem" : "termo pod spodem");
-  if (ub.lajkry) t.push(ub.lajkry.dlugosc === "krotkie" ? "krótkie lajkry" : ub.lajkry.dlugosc === "udo" ? "lajkry do połowy uda" : "długie lajkry do kostki");
+  // 2.1.26 [postac] (G47, podpis = obraz): od 2.1.18 (decyzja gracza 22.12) lajkry każdej długości kończą się z brzegiem nogawki
+  // (three/bielizna3d.ciecieLajkr) — podpis „długie lajkry do kostki” przy gołym kolanie w oknie 360° był nieprawdą
+  if (ub.lajkry) t.push(ub.lajkry.dlugosc === "krotkie" ? "krótkie lajkry" : "lajkry pod spodenkami");
   if (ub.spodnieBramkarza) t.push("spodnie bramkarskie");
   if (ub.czapka) t.push(ub.czapka.rodzaj === "zimowa" ? "czapka zimowa" : "czapka z daszkiem (słońce)");
   if (ub.rekawiczki && !ub.rekawiczki.bramkarskie) t.push("rękawiczki");
