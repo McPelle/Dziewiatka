@@ -52,8 +52,11 @@ function pamiecMeczu(k: KontekstPostaci): PamiecMeczu {
 function warunkiMeczu(k: KontekstPostaci, p: PamiecMeczu, bezPamieci = false): WarunkiUbioru {
   if (p.warunki) return p.warunki;
   const [d, g] = klubyMeczu(k.m), kd = k.s.kluby[d];
-  let pog: ReturnType<typeof pogodaUbioruMeczu> | undefined;
-  try { if (kd && k.data) pog = pogodaUbioruMeczu(k.s, kd, k.data, k.godz, k.pogoda as never); } catch { pog = undefined; }
+  let pog: Parameters<typeof warunkiUbioru>[0];
+  // Poprawka w obszarze ubioru postaci (właściciel: sesja 5) — 2.1.27 (G58, sesja 3): plaża — temperatura dnia meczu z silnika plaży
+  // (KontekstPostaci.temp: temperaturaPlazy z terminu) zamiast zapasu miesiąca (16 °C); klubu plaży nie ma w planie pogody 11 × 11
+  if (k.temp != null) pog = { temp: k.temp, opad: null };
+  else try { if (kd && k.data) pog = pogodaUbioruMeczu(k.s, kd, k.data, k.godz, k.pogoda as never); } catch { pog = undefined; }
   let roz: Parameters<typeof organizatorUbioru>[0];
   try { roz = rozgrywkiMeczu(k.s, k.m as never, d); } catch { roz = undefined; } // te same rozgrywki co naszywki meczu (strojMeczu → naszywkaMeczu)
   // zapas bez planu pogody (gra nie podaje scenie daty): miesiąc z DATY GRY (dawniej z zegara komputera), ta sama reguła co sędziowie
@@ -154,6 +157,18 @@ export function opcjePostaciMeczu(k: KontekstPostaci): OpcjePostaci | undefined 
   return o;
 }
 
+/** 2.1.26 [stroje] (regresja z kadrów pL/pL2: Lech na ławce bez pasów): rezerwowy na ławce nowej sceny (otoczenieNowejSceny/
+ *  ludzie) — ubiór z generatora BEZ zapisu w pamięci meczu (ławka powstaje przed zawodnikami) i PROJEKT KOMPLETU jak na boisku
+ *  (pasy, obręcze, sponsorzy, herb — wzór malowany w teksturze; sam materiał koszulki planu bliskiego wzoru „pasy” nie rysuje,
+ *  rysowała go tylko scalona bryła planu dalekiego). `poBudowie` — warstwy ubioru i tekstura rękawów po stworzPostac. */
+export function strojRezerwowegoMeczu(k: KontekstPostaci): { opcje: OpcjePostaci; poBudowie: (p: Postac) => void } | undefined {
+  const ub = ubiorPostaciMeczu(k, { bezPamieci: true }); if (!ub) return undefined;
+  const opcje = { ...(opcjeModeluUbioru(ub) as OpcjePostaci) };
+  let pk: ReturnType<typeof projektKompletu> = null; try { pk = projektKompletu(k); } catch { pk = null; } if (pk) opcje.projekt = pk.pt;
+  return { opcje, poBudowie: (p) => { try { warstwyPoUtworzeniu(p.rig, ub); } catch { /* warstwy */ }
+    if (pk && p.rig?.stroj) wlaczRekawy(p.rig.stroj.kosz, pk.rekawy, pk.pt.gotowe, { poz: "vPozM", kotwica: "diffuseColor.rgb = mix(cT, cP, przod);" }); } };
+}
+
 /** Stan stroju (brud, błoto, mokro) wg minuty — ta sama krzywa co stara scena (three/Mecz3D.stanStrojow): rośnie przez mecz,
  *  błoto w deszczu i w niskich ligach na naturalnej murawie. Wołane przy tworzeniu postaci i przy zdarzeniach meczu (nie co klatkę). */
 function stanStrojowMeczu(m: Mecz, s: KontekstPostaci["s"], p: PamiecMeczu, tylko?: Postac): void {
@@ -216,7 +231,7 @@ export function zarejestrujUbiorPostaci(): void {
 }
 /** Warunki ubioru sędziów = warunki meczu zawodników (ten sam plan pogody i organizator). */
 function warunkiSedziow(k: KontekstSedziego): WarunkiUbioru | undefined {
-  try { const kp = { id: k.id, sd: 0, bramkarz: false, s: k.s, m: k.m, lekka: k.lekka, hala: false, pogoda: k.pogoda, data: k.data, godz: k.godz, noc: false, wieczor: false, kit: { baza: "", dodatek: "", spodenki: "", getry: "" } } as KontekstPostaci;
+  try { const kp = { id: k.id, sd: 0, bramkarz: false, s: k.s, m: k.m, lekka: k.lekka, hala: false, pogoda: k.pogoda, data: k.data, godz: k.godz, ...(k.temp != null ? { temp: k.temp } : {}), noc: false, wieczor: false, kit: { baza: "", dodatek: "", spodenki: "", getry: "" } } as KontekstPostaci;
     return warunkiMeczu(kp, pamiecMeczu(kp)); } catch { return undefined; }
 }
 /** Sędzia główny zespołu (wspólny nawyk zespołu w generatorze ubioru) — klucz meczu jak w starej scenie. */

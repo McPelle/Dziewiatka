@@ -177,6 +177,10 @@ function dzienPucharuWOkresie(s: StanGry, data: Date): Dzien | null {
   const d = planTygodnia(s).find((x) => x.typ === "puchar");
   return d && kluczDnia(d.data) === kluczDnia(data) ? d : null;
 }
+/** 2.1.26 (sesja 2, kalendarz zawodnika): dzisiejszy dzień pucharowy w okresie przygotowawczym (np. runda PP ZPN 12.08 przed startem
+ *  ligi) — „Do meczu”, „Do startu rozgrywek” i przewijanie stają w tym dniu, jak w dniu meczu w sezonie (gra nie rozgrywa po cichu
+ *  meczu drużyny gracza). Ten sam warunek, którym dalejDzien rozgrywa rundę w okresie. */
+export function dzienPucharuDzisWOkresie(s: StanGry): Dzien | null { return s.okres ? dzienPucharuWOkresie(s, dataOkresu(s)) : null; }
 function zapiszRaport(s: StanGry, d: Dzien, wpisy: string[]) {
   (s.raportyDni ??= []).unshift({ data: `${d.nazwa}, ${fmtData(d.data)}`, tytul: d.tytul, ikona: d.ikona, wpisy });
   s.raportyDni = s.raportyDni.slice(0, 21);
@@ -511,7 +515,7 @@ ustawHakKalendarzaZmianyKlubu(wyrownajKalendarzPoZmianieKlubu);
 export function doMeczu(s: StanGry) {
   let g = 0;
   if (czasNaPrzelom(s)) dalejDzien(s); // łatka 1.14: „Do meczu” po ostatniej kolejce — najpierw przełom sezonu
-  if (s.okres) { while (s.okres && g++ < 200) dalejDzien(s); return; }
+  if (s.okres) { while (s.okres && !dzienPucharuDzisWOkresie(s) && g++ < 200) dalejDzien(s); return; } // 2.1.26: stop w dniu pucharowym okresu
   while (dzisiaj(s).typ !== "mecz" && g++ < 8 + 7 * Math.max(0, s.tydzienPrzerwy ?? 0)) dalejDzien(s);
 }
 
@@ -561,6 +565,7 @@ export function przewin(s: StanGry, o: OpcjePrzewijania): WynikPrzewijania {
       if (!o.mecze && d.typ === "zalegly" && !s.meczLive) { w.powod = "⚽ Zaległy mecz ligowy — zagraj na żywo albo rozegraj sam."; break; }
       if (!o.mecze && d.typ === "europa" && !s.meczLiveUefa) { w.powod = "⭐ Mecz europejski Twojej drużyny — zagraj na żywo albo przejdź dalej."; break; }
       if (!o.mecze && d.typ === "puchar" && meczPucharuGracza(s) && !s.meczLivePuchar) { w.powod = "🏆 Mecz pucharowy Twojej drużyny — zagraj na żywo albo przejdź dalej."; break; }
+    } else if (!o.mecze && dzienPucharuDzisWOkresie(s) && !s.meczLivePuchar) { w.powod = "🏆 Mecz pucharowy Twojej drużyny (jeszcze w okresie przygotowawczym) — rozegraj go „Dalej”."; break; // 2.1.26
     }
     const k0 = kontuzjowani(), of0 = s.oferty.length, ot0 = (s.ofertyTrenera ?? []).length, n0 = czekajace(), okres0 = !!s.okres, dec0 = decyzjeRezysera(s).length, dz0 = decyzjeZycia(s).length;
     const dzien = s.okres ? null : dzisiaj(s);

@@ -11,7 +11,7 @@ import { zrodloProbneFP } from "./zrodloProbneFP";
 export { zrodloProbneFP };
 import { celuj, symuluj, R } from "../../src/ui/mecz3d/rdzen/pilka";
 import { BOISKO, nawierzchnia, ustawDyscypline } from "../../src/ui/mecz3d/rdzen/stale";
-import { PROFILE, RegulatorJakosci, wykryjProfil } from "../../src/ui/mecz3d/wydajnosc";
+import { bokMapyCieni, obnizkaPoAwariach, probkiMsaaEkranu, PROFILE, profilPoAwariach, RegulatorJakosci, SZCZEBLE, wykryjProfil } from "../../src/ui/mecz3d/wydajnosc";
 import { testyNawierzchni } from "./laboratorium";
 import { WZORCE_NAWIERZCHNI } from "./wzorce3d";
 
@@ -171,6 +171,15 @@ export function kontrolaWydajnosci(): Kontrola[] {
   const slaby = new RegulatorJakosci(PROFILE.slaby); let ost = slaby.st.skala, skok = 0;
   for (let i = 0; i < 20 * 30; i++) { slaby.klatka(55); skok = Math.max(skok, Math.abs(slaby.st.skala - ost)); ost = slaby.st.skala; }
   out.push([slaby.jakosc.nazwa === "minimalna" && skok <= 0.16, `słaby telefon (18 kl./s): zejście do „minimalnej” bez dużych skoków skali (maks. ${skok.toFixed(2)})`]);
+  // 2.1.26 — pamięć na iPhonie (zgłoszenie gracza 25.12: mecz 3D zamykał stronę w Safari)
+  const gest = [1, 0.95, 0.8, 0.6].map((k) => probkiMsaaEkranu(3, 3 * k, 4));
+  out.push([gest.every((n) => n === 0) && probkiMsaaEkranu(2, 2, 4) === 4 && probkiMsaaEkranu(2, 1.2, 4) === 4, `ekran ×3: spadek rozdzielczości przy przeciążeniu nie włącza MSAA (${gest.join(", ")}); ekran ×2 bez zmian (4)`]);
+  out.push([bokMapyCieni(SZCZEBLE[4], true) === 2048 && bokMapyCieni(SZCZEBLE[4], false) === 4096 && bokMapyCieni(SZCZEBLE[3], true) === 2048 && bokMapyCieni(SZCZEBLE[2], true) === 1024, "mapa cieni: iPhone najwyżej 2048 (32 MB zamiast 128 MB), inne urządzenia 4K 4096"]);
+  const T = 1_800_000_000_000, D = 86_400_000, aw = (dni: number, wersja: string, ekran = "mecz", przyczyna = "awaria") => ({ kiedy: T - dni * D, przyczyna, poprzednia: { ekran, wersja } });
+  const ob = [[], [aw(0, "b")], [aw(0, "b"), aw(1, "b")], [aw(1, "a"), aw(2, "a")], [aw(5, "a"), aw(20, "b")], [aw(0, "b", "konferencja"), aw(0, "b", "mecz", "tlo")]].map((h) => obnizkaPoAwariach(h, "b", T));
+  out.push([ob.join() === "0,1,2,1,0,0", `awaria strony w meczu 3D: następny mecz lżejszy o szczebel, dawna wersja najwyżej o jeden, zejście w tło i inne ekrany nie liczą się (${ob.join(", ")})`]);
+  const pa = [0, 1, 2, 9].map((o) => new RegulatorJakosci(profilPoAwariach(PROFILE.iphone17promax, o))); for (let i = 0; i < 60 * 60; i++) pa[1].klatka(9);
+  out.push([pa.map((x) => x.jakosc.nazwa).join() === "4K,wysoka,średnia,niska" && profilPoAwariach(PROFILE.slaby, 3).szczebelStartowy === 1, `po awarii: start 4K → wysoka → średnia → niska i regulator nie wraca wyżej (${pa.map((x) => x.jakosc.nazwa).join(", ")})`]);
   const roz = r.rozmiar(440, 956, 3);
   out.push([roz.w * roz.h <= PROFILE.iphone17promax.pikseleMax + 1, `bufor renderowania iPhone'a w limicie 4K (${roz.w}×${roz.h})`]);
   return out;

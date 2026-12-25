@@ -159,9 +159,27 @@ export function rozmowcaZSedzia(s: StanGry, klubId: string, naBoisku: string[], 
   return opaskaNaBoisku(s, klubId, naBoisku.filter((id) => s.zawodnicy[id]?.poz !== "BR"));
 }
 
-export interface ZespolZOpaska { klubId: string; naBoisku: string[]; opaska?: string }
+export interface ZespolZOpaska { klubId: string; naBoisku: string[]; opaska?: string; /** 2.1.26: kapitan chwilowo poza boiskiem (rana, opieka) — odzyska opaskę po powrocie */ opaskaPowrot?: string }
+
+/** 2.1.26 [stroje] (decyzja koordynatora, Przepis 3/5 IFAB — drużyna zawsze z kapitanem na boisku): kapitan schodzi CHWILOWO
+ *  (krwawiąca rana, minuta poza boiskiem po opiece) — opaskę na ten czas zakłada następny z kolejności kapitanów klubu wśród
+ *  zostających (opaskaNaBoisku); kapitan ją odzyskuje po powrocie (powrotKapitana). Bez losowania — strumień RNG meczu bez zmian.
+ *  Wołać PO zdjęciu zawodnika z naBoisku. */
+export function chwilowoBezKapitana(s: StanGry, z: ZespolZOpaska, schodzi: string): void {
+  if (z.opaska !== schodzi) return;
+  const nowy = opaskaNaBoisku(s, z.klubId, z.naBoisku.filter((id) => id !== schodzi));
+  if (!nowy) return;
+  if (!z.opaskaPowrot) z.opaskaPowrot = schodzi; // pierwszy (właściwy) kapitan — zastępca, który też chwilowo zejdzie, nie nadpisze
+  z.opaska = nowy;
+}
+/** 2.1.26: zawodnik wrócił na boisko po chwilowym zejściu — jeśli to kapitan, odzyskuje opaskę. Wołać PO dodaniu do naBoisku. */
+export function powrotKapitana(z: ZespolZOpaska, wraca: string): void {
+  if (z.opaskaPowrot !== wraca || !z.naBoisku.includes(wraca)) return;
+  z.opaska = wraca; z.opaskaPowrot = undefined;
+}
 /** Po zejściu zawodnika (zmiana / czerwona / uraz): jeśli nosił opaskę — przechodzi na następnego. Zwraca tekst komentarza albo null. */
 export function przekazanieOpaski(s: StanGry, z: ZespolZOpaska, schodzi: string, powod: "zmiana" | "czerwona" | "uraz", klucz = ""): string | null {
+  if (z.opaskaPowrot === schodzi) z.opaskaPowrot = undefined; // 2.1.26: kapitan poza boiskiem zmieniony / wyrzucony — nie wróci po opaskę
   if (z.opaska && z.opaska !== schodzi && z.naBoisku.includes(z.opaska)) return null;
   const nowy = opaskaPoPrzywodztwie(s, z.klubId, z.naBoisku.filter((id) => id !== schodzi)); const stary = z.opaska; z.opaska = nowy ?? undefined;
   if (!nowy || !stary || nowy === stary) return null;

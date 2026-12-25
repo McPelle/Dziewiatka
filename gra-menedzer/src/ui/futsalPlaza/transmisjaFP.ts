@@ -11,7 +11,8 @@
 // bez spalonego, zmiany bez limitu, po czerwonej kartce uzupełnienie po 2 min (FIFA Beach Soccer Laws of the Game 2024/25, Przepisy 3,
 // 7, 10, 12). Sędziowie: sędzia, drugi sędzia, trzeci sędzia, sędzia mierzący czas (Przepisy 5–6 obu dyscyplin).
 // MODEL: poziom komentarza wg realizacji (pełna TV / internet — duet, stream — jeden głos, nagranie — amatorski), minuta gola na belce
-// (minuta silnika hali, w której padł gol w 3D), statystyki = suma minut silnika hali (strzały i faule — MinutaFP.delta).
+// (minuta silnika hali, w której padł gol w 3D), statystyki = suma minut silnika hali (strzały i faule — MinutaFP.delta; strzały celne —
+// gol albo obrona kończąca sekwencję minuty; faule w połowach — jak plansza końcowa transmisji FE z nagrań gracza).
 // Czysty moduł (bez Reacta) — tester parytetu sekcja 100.
 import type { StanGry } from "../../engine/types";
 import type { LigaFP, MeczFP } from "../../engine/futsalPlaza/typy";
@@ -63,14 +64,17 @@ export function kontekstKomentarzaFP(s: StanGry, t: MeczTransmisjiFP, o: { reali
   return { kontekst, klucz };
 }
 
-export interface StatyFP { strz: [number, number]; faule: [number, number]; czerw: [number, number] }
+/** `celne` — strzały celne (gol albo obrona bramkarza w sekwencji minuty silnika hali — to samo, co gra scena 3D); `faulePol` — faule
+ *  drużyn w 1. i 2. połowie (futsal; suma = `faule`). Strzałów w obramowanie, zablokowanych i rzutów rożnych silnik hali nie gra. */
+export interface StatyFP { strz: [number, number]; faule: [number, number]; czerw: [number, number]; celne: [number, number]; faulePol: [number, number][] }
+const nowyStaty = (): StatyFP => ({ strz: [0, 0], faule: [0, 0], czerw: [0, 0], celne: [0, 0], faulePol: [] });
 /** Grafika zdarzenia do kolejki belki (gol, czerwona kartka) i napis pod belką. */
 export type WpisOprawyFP = { g: Extract<GrafikaZdarzenia, { typ: "gol" | "kartka" }>; sd: 0 | 1 } | { napis: string } | { statystyki: StatystykiTV };
 
 /** Stan transmisji jednego meczu hali / plaży: minuty silnika hali → szyna zdarzeń (komentarz, dźwięk), belka, grafiki. */
 export class TransmisjaFP {
   min = -1; okres = 1; przed: [number, number] = [0, 0]; wynik: [number, number] = [0, 0]; fauleAkum: [number, number] = [0, 0];
-  staty: StatyFP = { strz: [0, 0], faule: [0, 0], czerw: [0, 0] };
+  staty: StatyFP = nowyStaty();
   private goleZaw = new Map<string, number>(); private nrG = 0;
   readonly dlugosc: number; readonly dl: number;
   constructor(readonly s: StanGry, readonly t: MeczTransmisjiFP, readonly p: Pick<ProfilOprawyTV, "gol" | "kartka" | "statystyki">, readonly wpisy: WpisRelacji[] = []) {
@@ -86,11 +90,11 @@ export class TransmisjaFP {
   /** Grafiki dla warstwy oprawy (OprawaZdarzenFP); zwraca odpięcie. */
   sluchaj(f: (w: WpisOprawyFP) => void): () => void { this.sluchacze.add(f); return () => { this.sluchacze.delete(f); }; }
   wyslij(ws: WpisOprawyFP[]) { for (const w of ws) for (const f of this.sluchacze) { try { f(w); } catch { /* oprawa nie zatrzymuje meczu */ } } }
-  private reset() { this.min = -1; this.okres = 1; this.przed = [0, 0]; this.wynik = [0, 0]; this.fauleAkum = [0, 0]; this.staty = { strz: [0, 0], faule: [0, 0], czerw: [0, 0] }; this.goleZaw.clear(); }
+  private reset() { this.min = -1; this.okres = 1; this.przed = [0, 0]; this.wynik = [0, 0]; this.fauleAkum = [0, 0]; this.staty = nowyStaty(); this.goleZaw.clear(); }
 
   /** Minuta `min` pobrana przez scenę (MinutaFP silnika hali). Zwraca zdarzenia do nadania na szynę 3D (gwizdki, minuta — jak
    *  nadajMinute w 11 × 11), przerwy na żądanie w tej minucie (strony) i grafiki (koniec okresu: napis i statystyki). */
-  minuta(min: number, w: Pick<MinutaFP, "delta" | "fauleAkum" | "okres"> & { kartki: readonly MinutaFP["kartki"][number][] }): { szyna: Zdarzenie3D[]; timeouty: Strona[]; grafiki: WpisOprawyFP[] } {
+  minuta(min: number, w: Pick<MinutaFP, "delta" | "fauleAkum" | "okres"> & { kartki: readonly MinutaFP["kartki"][number][]; sek?: readonly Pick<MinutaFP["sek"][number], "nosnik" | "zdarzenie">[] }): { szyna: Zdarzenie3D[]; timeouty: Strona[]; grafiki: WpisOprawyFP[] } {
     if (min <= this.min || min === 0) this.reset(); // scena zbudowana od nowa — mecz od pierwszej minuty (ten sam przebieg z klucza)
     const szyna: Zdarzenie3D[] = [], grafiki: WpisOprawyFP[] = []; const [dom, gosc] = this.t.nazwy;
     this.wynik = [...this.przed] as [number, number];
@@ -102,7 +106,12 @@ export class TransmisjaFP {
     }
     this.okres = w.okres; this.min = min; this.fauleAkum = [...w.fauleAkum] as [number, number];
     szyna.push(ev(w.okres));
-    for (const j of [0, 1] as const) { this.staty.strz[j] += w.delta.strz[j]; this.staty.faule[j] += w.delta.faule[j]; this.przed[j] += w.delta.gole[j]; }
+    const S = this.staty, fp = (S.faulePol[w.okres - 1] ??= [0, 0]);
+    for (const j of [0, 1] as const) { S.strz[j] += w.delta.strz[j]; S.faule[j] += w.delta.faule[j]; fp[j] += w.delta.faule[j]; this.przed[j] += w.delta.gole[j]; S.celne[j] += w.delta.gole[j]; }
+    // strzał celny bez gola: sekwencja minuty kończy się obroną bramkarza (zdarzenie „obrona” — scena gra ją tak samo); atakuje drużyna
+    // pierwszego nośnika sekwencji. Bez nowych losowań — tylko odczyt minuty silnika hali.
+    { const sq = w.sek ?? [], ost = sq[sq.length - 1], kto = sq.length ? this.strona(sq[0].nosnik) : undefined;
+      if (ost?.zdarzenie === "obrona" && kto !== undefined && S.celne[kto] < S.strz[kto]) S.celne[kto]++; }
     for (const k of w.kartki) this.staty.czerw[k.kto]++;
     // przerwa na żądanie (futsal, Przepis 7) — wpis relacji meczu w tej minucie (ten sam tekst co w panelu i na tablicy)
     const timeouty = this.t.L.dysc !== "futsal" ? [] : this.wpisy.filter((x) => Number(x.min.split(":")[0]) === min && RE_PRZERWY_NA_ZADANIE.test(x.tekst))
@@ -118,6 +127,8 @@ export class TransmisjaFP {
     const grafiki: WpisOprawyFP[] = [{ napis: `KONIEC MECZU${dop}` }]; const st = this.statystyki("koniec"); if (st) grafiki.push({ statystyki: st });
     return { szyna, grafiki };
   }
+  private strona(id?: string): 0 | 1 | undefined { if (!id) return undefined; const t = this.t;
+    return t.sklady[0].includes(id) || t.lawka?.[0].includes(id) ? 0 : t.sklady[1].includes(id) || t.lawka?.[1].includes(id) ? 1 : undefined; }
   /** Napis pod belką po okresie: futsal „PRZERWA”, plaża „KONIEC 1. TERCJI” (Przepis 7). */
   napisOkresu(okres: number) { return this.t.L.dysc === "futsal" ? "PRZERWA" : `KONIEC ${okres}. TERCJI`; }
 
@@ -149,9 +160,11 @@ export class TransmisjaFP {
   statystyki(etap: "przerwa" | "koniec"): StatystykiTV | null {
     if (this.p.statystyki === "brak") return null;
     const w = (etykieta: string, a: number, b: number): WierszStatystykTV => ({ etykieta, dom: String(a), gosc: String(b), udzial: a + b > 0 ? a / (a + b) : 0.5 });
-    const S = this.staty, wiersze = [w("STRZAŁY", S.strz[0], S.strz[1]), w("FAULE", S.faule[0], S.faule[1])];
-    if (this.t.L.dysc === "futsal" && etap === "przerwa") wiersze.push(w("FAULE AKUMULOWANE", this.fauleAkum[0], this.fauleAkum[1]));
-    if (S.czerw[0] || S.czerw[1]) wiersze.push(w("CZERWONE KARTKI", S.czerw[0], S.czerw[1]));
+    const S = this.staty, fut = this.t.L.dysc === "futsal", wiersze = [w("STRZAŁY", S.strz[0], S.strz[1]), w("STRZAŁY CELNE", S.celne[0], S.celne[1]), w("FAULE", S.faule[0], S.faule[1])];
+    if (fut && etap === "przerwa") wiersze.push(w("FAULE AKUMULOWANE", this.fauleAkum[0], this.fauleAkum[1]));
+    // po meczu (futsal): faule w każdej połowie — jak plansza końcowa transmisji (faule akumulowane liczone osobno w połowie, Przepis 12)
+    if (fut && etap === "koniec") S.faulePol.slice(0, 2).forEach((f, i) => wiersze.push(w(`FAULE · ${i + 1}. POŁOWA`, f?.[0] ?? 0, f?.[1] ?? 0)));
+    if (etap === "koniec" || S.czerw[0] || S.czerw[1]) wiersze.push(w("CZERWONE KARTKI", S.czerw[0], S.czerw[1]));
     const naglowek = etap === "koniec" ? "STATYSTYKI MECZU" : this.t.L.dysc === "futsal" ? "STATYSTYKI · 1. POŁOWA" : `STATYSTYKI · PO ${this.okres}. TERCJI`;
     return { naglowek, wiersze };
   }

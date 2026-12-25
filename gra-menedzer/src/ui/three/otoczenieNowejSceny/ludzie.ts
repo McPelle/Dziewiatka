@@ -4,7 +4,7 @@
 // Opis zasad i budżetu — nagłówek index.ts.
 import * as THREE from "three";
 import type { KontekstOtoczenia, KontekstPostaci } from "../../mecz3d/haki";
-import { ubiorPostaciMeczu } from "../../mecz3d/ubiorPostaci";
+import { strojRezerwowegoMeczu } from "../../mecz3d/ubiorPostaci";
 import type { Klub } from "../../../engine/types";
 import { szczebelPoziomu } from "../../../engine/obsadaSedziowska";
 import { oprawaMeczuLive } from "../../../engine/realizmMeczu";
@@ -23,9 +23,11 @@ import { kluczHerbu } from "../../Herb";
 import { uriObrazka } from "../Konferencja3D";
 import { dobierzStroje } from "../../strojeDane";
 import { ubiorOsoby, type RolaOsobyTla, type WarunkiOsoby } from "../../ubiorOsob";
-import { nalozWierzch, opcjeModeluUbioru, strojUbioru, warstwyPoUtworzeniu, warunkiUbioru } from "../../ubior3d";
+import { nalozWierzch, strojUbioru, warunkiUbioru } from "../../ubior3d";
 import { dodajAkcesoriaSztabu, dodajCzapkeISzalik, opcjePostaciSztabu, ubiorSztabuKlubu } from "../../ubiorSztabu3d";
 import { animuj, stworzPostac, wDloni, wyglad3D, type Postac } from "../zawodnik3d";
+import { haszOsoby } from "../pilkarzModel";
+import { ustawLodSceny, wypalKsztaltLod } from "../lodKsztalt";
 import { postacOsoby, postacZUbioru } from "../osoby3d";
 import { uproscMaterialy } from "../stadion3d";
 import { pogodaUbioruMeczu } from "../pogodaSwiatlo/plan";
@@ -40,12 +42,25 @@ import type { OprawaStadionu3D } from "../oprawaStadionu3d";
 import { planSprzetuRealizacji } from "../sprzetRealizacji3d";
 
 type Sd = "dom" | "gosc";
+/** 2.1.26 [stroje]: komplet rezerwowego na ławce — ten sam komplet z doboru co zawodnik tej drużyny na boisku (wzór z danych klubu:
+ *  pasy, połówki, obręcze…), bramkarz w komplecie bramkarskim; spodenki i getry jak w 2D. Tester: scripts/osoby-stadion (G). */
+export function kompletRezerwowego(stroje: { dom: { pole: KitLawki; br: KitLawki }; gosc: { pole: KitLawki; br: KitLawki } } | undefined, sd: Sd, br: boolean, zapas: KitLawki) {
+  const kz = (br ? stroje?.[sd].br : stroje?.[sd].pole) ?? zapas;
+  return { baza: kz.baza, dodatek: kz.dodatek, wzor: kz.wzor, spodenki: kz.spodenki ?? (br ? kz.baza : kz.dodatek), getry: kz.getry ?? kz.baza };
+}
+type KitLawki = { baza: string; dodatek: string; wzor?: string; spodenki?: string; getry?: string };
+/** 2.1.26 [postac] G39 (3): jak siedzi osoba na ławce — gotowe klipy siedzenia modelu (te same co szatnia i rozmowy): dłonie na
+ *  udach („siedzi”), przedramiona na kolanach z dłońmi splecionymi między kolanami („sluchaSiedzi”), ręce skrzyżowane
+ *  („siedziRekeSkrzyz”). Wybór stały z hasza osoby (DNA rezerwowego: id zawodnika) — bez losowania w meczu. */
+type PozaLawki = "siedzi" | "sluchaSiedzi" | "siedziRekeSkrzyz";
+const POZY_LAWKI: PozaLawki[] = ["siedzi", "siedzi", "sluchaSiedzi", "sluchaSiedzi", "siedziRekeSkrzyz"];
+const pozaLawki = (id: string): PozaLawki => POZY_LAWKI[haszOsoby(`lawka|${id}`) % POZY_LAWKI.length];
 export const herbKlubu = (k: Klub) => (k as { herbWlasny?: string }).herbWlasny ?? uriObrazka(HERBY[kluczHerbu(k) ?? ""]);
 /** odległość od kamery, od której postać ławki / mediów rysowana jest jako sylwetka (jak Mecz3D: 45 m; niższa jakość — bliżej) */
 const LOD_SYLWETKI = [25, 35, 45, 45];
 
 /** Osoba poza boiskiem: indeks sylwetki (zawsze) i — na profilu pełnym — postać w LOD 2. */
-interface Osoba { i: number; p?: Postac; siedzi?: boolean; sd?: Sd; idZaw?: string; akum: number; widoczna: boolean; dal: boolean;
+interface Osoba { i: number; p?: Postac; siedzi?: boolean; /** 2.1.26 G39 (3): wariant siedzenia z DNA osoby (dłonie na udach, przedramiona na kolanach, ręce skrzyżowane) */ pozaS?: PozaLawki; /** rezerwowy w bluzie / kurtce / znaczniku (nalozWierzch — tylko siatki planu bliskiego) */ wierzch?: boolean; sd?: Sd; idZaw?: string; akum: number; widoczna: boolean; dal: boolean;
   /** rozgrzewka (jak Mecz3D): siedzący rezerwowy ma stojącego „bliźniaka”, który truchta przy linii — siedzący wtedy znika */ rozgrzewa?: boolean; blizniak?: Osoba; nr?: number;
   /** fotoreporter na stołku: po pozie ręce do aparatu na monopodzie */ foto?: boolean;
   /** wysokość stóp (podest gniazdowego) — animuj() modelu zeruje g.position.y, więc po każdej pozie wraca */ y0?: number;
@@ -73,7 +88,7 @@ export function daneMeczu(k: KontekstOtoczenia) {
 export type DaneMeczu = NonNullable<ReturnType<typeof daneMeczu>>;
 
 export interface LudzieOtoczenia {
-  klatka: (dt: number, kam: THREE.Vector3) => void;
+  klatka: (dt: number, kam: THREE.Vector3, /** 2.1.26: kamera sceny (fov — plan szczegółu postaci) */ kamera?: THREE.Camera) => void;
   /** studio / tester: rozgrzewka rezerwowych od razu */ wymusRozgrzewke: () => void;
   /** kordon przy incydencie / zadymie: policja przed sektorem gości, stewardzi przed trybuną gospodarzy; null — powrót na miejsca */
   kordon: (cel: THREE.Vector3 | null, dt: number) => void;
@@ -114,6 +129,7 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
   const kolejkaPostaci: { os: Osoba; w: WpisSylwetki; p: () => Postac | undefined }[] = [];
   const dodaj = (w: WpisSylwetki, p?: () => Postac | undefined, o: Partial<Osoba> = {}): Osoba => {
     const os: Osoba = { i: wpisy.length, akum: 0, widoczna: true, dal: false, ...(w.y ? { y0: w.y } : {}), ...o }; wpisy.push(w); osoby.push(os);
+    if (os.siedzi && !os.foto && !os.pozaS) os.pozaS = pozaLawki(os.idZaw ?? `${idM}|${wpisy.length}`);
     if (p && !lekki) kolejkaPostaci.push({ os, w, p });
     return os;
   };
@@ -133,17 +149,16 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
       const z = s.zawodnicy[id];
       // 2.1.26 [stroje] (G9): rezerwowy bramkarz w komplecie bramkarskim (dotąd w koszulce z pola), a ubiór (długi rękaw, termo,
       // lajkry, getry, rękawiczki) z generatora ubioru — ta sama ścieżka co na boisku (ubiorPostaci.ubiorPostaciMeczu, bez zapisu w pamięci meczu)
-      const br = z?.poz === "BR", kz = (br ? stroje?.[sd].br : undefined) ?? kt;
-      const kb = { baza: kz.baza, dodatek: kz.dodatek, wzor: kz.wzor, spodenki: kz.spodenki ?? (br ? kz.baza : kz.dodatek), getry: kz.getry ?? kz.baza };
+      const br = z?.poz === "BR", kb = kompletRezerwowego(stroje, sd, br, kt), kz = kb;
       const kpu: KontekstPostaci = { id, sd: sd === "dom" ? 0 : 1, bramkarz: br, zawodnik: z, s, m, lekka: lekki, hala: false, pogoda, data, noc: !!k.noc, wieczor: false, kit: kb };
-      let ub: ReturnType<typeof ubiorPostaciMeczu>; try { ub = ubiorPostaciMeczu(kpu, { bezPamieci: true }); } catch { ub = undefined; }
+      let ub: ReturnType<typeof strojRezerwowegoMeczu>; try { ub = strojRezerwowegoMeczu(kpu); } catch { ub = undefined; }
       let wz: ReturnType<typeof wierzchRezerwowego> = null; try { wz = wierzchLawki(wierzchRezerwowego({ id, wiek: z?.wiek }, warUb, strojUbioru({ baza: kz.baza, dodatek: kz.dodatek, wzor: kz.wzor }, prodKl[sd])), otoP, id, temp ?? 12, [kz.baza, kz.dodatek ?? kz.baza]); } catch { wz = null; }
-      const fab = () => { const p = stworzPostac({ ...wyglad3D(z, { poziom: m.poziom }), ...(ub ? opcjeModeluUbioru(ub) : {}), koszulka: kb.baza, dodatek: kb.dodatek, spodenki: kb.spodenki, getry: kb.getry, wzor: kb.wzor as never, nr: z?.numer ?? 0, nazwisko: z?.nazwisko, seed: [...id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0), model: true, lekka: lekki, lod: 2 });
-          if (ub) { try { warstwyPoUtworzeniu(p.rig, ub); } catch { /* warstwy ubioru */ } }
+      const fab = () => { const p = stworzPostac({ ...wyglad3D(z, { poziom: m.poziom }), ...(ub ? ub.opcje : {}), koszulka: kb.baza, dodatek: kb.dodatek, spodenki: kb.spodenki, getry: kb.getry, wzor: kb.wzor as never, nr: z?.numer ?? 0, nazwisko: z?.nazwisko, seed: [...id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0), model: true, lekka: lekki, lod: 2 });
+          ub?.poBudowie(p);
           if (p.rig) nalozWierzch(p.rig, wz, lekki, kl ? herbKlubu(kl) : undefined); return p; };
-      const os = dodaj({ x: x0(sd) + i * ROZ, z: zLaw, ry: Math.PI, siedzi: true, gora: wz?.kolor ?? kt.baza, dol: kt.spodenki ?? kt.dodatek, nogi: kt.getry ?? kt.baza }, fab, { siedzi: true, sd, idZaw: id });
+      const os = dodaj({ x: x0(sd) + i * ROZ, z: zLaw, ry: Math.PI, siedzi: true, gora: wz?.kolor ?? kt.baza, dol: kt.spodenki ?? kt.dodatek, nogi: kt.getry ?? kt.baza }, fab, { siedzi: true, sd, idZaw: id, ...(wz ? { wierzch: true } : {}) });
       // rozgrzewka (otoczenieMeczu/plan: rozgrzewka.ile, odMin, miejsce) — stojący bliźniak, ukryty do startu rozgrzewki
-      if (!pusto && i < (otoP.rozgrzewka.ile ?? 0)) os.blizniak = dodaj({ x: x0(sd) + i * ROZ, z: zLaw + 0.6, ry: Math.PI, gora: kt.baza, dol: kt.spodenki ?? kt.dodatek, nogi: kt.getry ?? kt.baza }, fab, { sd, idZaw: id, widoczna: false, nr: i + 1 });
+      if (!pusto && i < (otoP.rozgrzewka.ile ?? 0)) os.blizniak = dodaj({ x: x0(sd) + i * ROZ, z: zLaw + 0.6, ry: Math.PI, gora: kt.baza, dol: kt.spodenki ?? kt.dodatek, nogi: kt.getry ?? kt.baza }, fab, { sd, idZaw: id, widoczna: false, nr: i + 1, ...(wz ? { wierzch: true } : {}) });
       lawka.push(os);
     });
   }
@@ -259,16 +274,30 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
       q.g.position.set(w.x, w.y ?? 0, w.z); q.g.rotation.y = w.ry; q.g.traverse((c) => { c.castShadow = false; });
       if (q.rig) q.rig.maniera = !os.siedzi;
       rigi.add(q.g); os.p = q; postacie.push(os); if (os.foto) fotoreporterzy.push(os);
-      if (os.siedzi) { q.poza = "siedzi"; q.pozaT = 1; } animuj(q, 0, 0.5); if (os.y0) q.g.position.y = os.y0; rekiFoto(os);
+      if (os.siedzi) { q.poza = os.pozaS ?? "siedzi"; q.pozaT = 1; } animuj(q, 0, 0.5); if (os.y0) q.g.position.y = os.y0; rekiFoto(os);
       if (os.karta) { const opSt = k.stadion.userData.oprawaStadionu as OprawaStadionu3D | undefined, ak = opSt?.plan.akredytacje; // ubiór stadionu (zaloz) przed hakiem
         if (opSt && ak) opSt.akredytacja(q.g, q.rig?.kosci.neck_01, os.karta({ napis: ak.napis, kolor: ak.kolor, klucz: `${s.sezon}|${ak.napis}` })); }
       pokazOsobe(os); ostKam.set(0, -999, 0); // następna klatka — podział LOD także dla nowej postaci
     } catch (e) { bledyPostaci.push(String((e as Error)?.message ?? e).slice(0, 120)); /* zostaje sylwetka */ }
   };
+  // 2.1.26 [postac] (arkusz B, „ławka z bliska”): postacie otoczenia powstają na planie dalekim (lod 2: scalona bryła bez twarzy,
+  // dłoni i kart włosów) i dotąd na nim zostawały — z bliska rezerwowi z łatami włosów i łysą głową, sztab jako jednolite
+  // sylwetki. Ta sama reguła co zawodnicy nowej sceny (MeczGrany3D.lodyPostaci): wysokość postaci w pikselach ekranu, progi
+  // 160 / 55 px z histerezą 15% — z bliska pełna postać (twarz, dłonie, włosy), dalej plan średni, potem daleki.
+  const PROG_LOD = [160, 55] as const, _lp = new THREE.Vector3();
+  const lodPostaci = (p: Postac, kam: THREE.Vector3, kamera?: THREE.Camera, wierzch = false) => {
+    const tg = Math.tan((((kamera as THREE.PerspectiveCamera | undefined)?.fov ?? 31) * Math.PI) / 360), hb = typeof innerHeight === "number" ? innerHeight : 900;
+    const d = Math.max(0.5, p.g.getWorldPosition(_lp).distanceTo(kam)), px = ((p.g.scale.y || 1) * 1.8 / (2 * d * tg)) * hb;
+    const akt = (p.g.userData.lodAkt as 0 | 1 | 2 | undefined) ?? 0, h = (n: 0 | 1 | 2) => (n === akt ? 1 : n < akt ? 1.15 : 1 / 1.15);
+    // wierzch rezerwowego (bluza, kurtka, znacznik) leży tylko na siatkach planu bliskiego — scalone plany 1/2 pokazałyby koszulkę
+    // meczową; dlatego w wierzchu bez planu średniego (pełna postać aż do 55 px, dalej sylwetka planu dalekiego)
+    const n: 0 | 1 | 2 = px >= PROG_LOD[0] * h(0) ? 0 : px >= PROG_LOD[1] * h(1) ? (wierzch ? 0 : 1) : 2;
+    if (n !== akt) ustawLodSceny(p.g, n);
+  };
   const czasyKrokow: number[] = []; // diagnostyka startu sceny (stan().kroki)
   const teraz = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
   let kolej = 0, klatkaNr = 0, tylkoSylwetki = lekki, progLod = LOD_SYLWETKI[Math.max(0, Math.min(3, k.jakosc))]; const ostKam = new THREE.Vector3(0, -999, 0);
-  const pokazOsobe = (o: Osoba) => { const rig = !!o.p && !tylkoSylwetki && !o.dal;
+  const pokazOsobe = (o: Osoba) => { const rig = !!o.p && !tylkoSylwetki && !o.dal; if (o.p) wypalKsztaltLod(o.p.g); // 2.1.26: bez tekstury morfów na osobę
     if (o.p) { const v = o.widoczna && rig; o.p.g.visible = v; if (v && !o.p.g.parent) rigi.add(o.p.g); else if (!v && o.p.g.parent) rigi.remove(o.p.g); }
     sylw.ustaw(o.i, { widoczna: o.widoczna && !rig }); };
   const sluzby = [...policja, ...stewardzi]; let rozproszeni = false; // po kordonie wracają na swoje miejsca
@@ -278,7 +307,7 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
   for (const o of lawka) if (o.blizniak) pokazOsobe(o.blizniak); // bliźniacy rozgrzewki ukryci do startu
   let czasR = 0, rozgrzewkaStart = false, rozgWymus = false;
   return {
-    klatka(dt, kam) {
+    klatka(dt, kam, kamera) {
       klatkaNr++;
       // rezerwowy wszedł na boisko — znika z ławki (scena ma go już wśród zawodników)
       if (klatkaNr % 30 === 0) for (const o of lawka) { const w = naLawce(o) && !o.rozgrzewa; if (w !== o.widoczna) { o.widoczna = w; pokazOsobe(o); }
@@ -295,12 +324,13 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
         if (zmiana) sylw.odswiez(); }
       // LOD: z daleka sylwetka zamiast postaci (co 10. klatkę; po cięciu kamery też wystarcza — postać i sylwetka w tym samym miejscu)
       const skok = kam.distanceToSquared(ostKam) > 64; if (skok) ostKam.copy(kam); // cięcie kamery (> 8 m) — od razu, jak Mecz3D
-      if ((klatkaNr % 10 === 0 || skok) && !tylkoSylwetki) for (const o of postacie) { const dal = o.p!.g.position.distanceToSquared(kam) > progLod * progLod; if (dal !== o.dal) { o.dal = dal; pokazOsobe(o); } }
+      if ((klatkaNr % 10 === 0 || skok) && !tylkoSylwetki) for (const o of postacie) { const dal = o.p!.g.position.distanceToSquared(kam) > progLod * progLod; if (dal !== o.dal) { o.dal = dal; pokazOsobe(o); }
+        if (!dal && o.p!.g.visible) lodPostaci(o.p!, kam, kamera, o.wierzch); }
       // animacja: lekki oddech i maniery — po kolei 3 postacie na klatkę (pozostałe stoją w ostatniej pozie)
       for (const o of postacie) o.akum += dt;
       for (let n = 0; n < Math.min(3, postacie.length); n++) {
         const o = postacie[kolej++ % postacie.length], p = o.p!; if (!p.g.visible || (o.nr && rozgrzewkaStart)) { o.akum = 0; continue; } // rozgrzewka animowana wyżej (trucht)
-        if (o.siedzi) { p.poza = "siedzi"; p.pozaT = 1; }
+        if (o.siedzi) { p.poza = o.pozaS ?? "siedzi"; p.pozaT = 1; }
         animuj(p, 0, Math.min(0.5, o.akum)); o.akum = 0; if (o.y0) p.g.position.y = o.y0; rekiFoto(o);
       }
       for (const o of fotoreporterzy) if (o.p!.g.visible) rekiFotoreportera(o.p!); // gest trwa jedną klatkę

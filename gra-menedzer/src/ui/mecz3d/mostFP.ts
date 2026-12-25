@@ -17,6 +17,8 @@ export interface MinutaFPWejscie {
   kartki: readonly { kto: 0 | 1; typ: "czerwona"; id: string }[];
   fauleAkum: [number, number];
   okres: number;
+  /** 2.1.27 (sesja 3, nagrania MŚ): technika strzału gola tej minuty z relacji (strzelec → przewrotka / wolej) — tylko obraz (klip studia) */
+  technika?: Readonly<Record<string, "przewrotka" | "wolej">>;
 }
 
 /** Źródło meczu hali / plaży: składy z protokołu (bramkarz pierwszy) i minuty silnika. */
@@ -53,12 +55,13 @@ export class MeczFP3D {
   private oslabienia: { sd: 0 | 1; od: number; gD: number }[] = [];
   private rez: [number, number] = [0, 0];
   /** strona każdego zawodnika (skład i rezerwowi po osłabieniu) */ readonly strona = new Map<string, 0 | 1>();
+  /** 2.1.27: technika strzału gola bieżącej minuty (z relacji silnika) */ technika: Readonly<Record<string, "przewrotka" | "wolej">> = {};
   constructor(readonly z: ZrodloFP) { for (const sd of [0, 1] as const) for (const id of z.sklady[sd].slice(0, 5)) { this.naBoisku.add(id); this.strona.set(id, sd); } }
   get koniec() { return this.min >= this.z.dlugosc; }
 
   /** Kolejna minuta: wejście odgrywacza (sekwencja z silnika, przyrosty, kartki, faule akumulowane, zmiany po osłabieniu). */
   nastepna(): WejscieMinuty {
-    const min = this.min, w = this.z.minuta(min); this.min++; this.okres = w.okres; this.fauleAkum = [...w.fauleAkum];
+    const min = this.min, w = this.z.minuta(min); this.min++; this.okres = w.okres; this.fauleAkum = [...w.fauleAkum]; this.technika = w.technika ?? {};
     const nowi: SkladOdgrywacza[] = [];
     // koniec osłabienia: 2 pełne minuty albo gol drużyny w przewadze (rywala osłabionej) od kartki
     for (const os of [...this.oslabienia]) {
@@ -95,6 +98,7 @@ export function odgrywaczFP(z: ZrodloFP, o: Partial<OpcjeOdgrywacza> = {}) {
 /** Mecz hali / plaży dla sceny (MeczGrany3D, prop `hala`): źródło minut silnika sesji 3, nazwy drużyn, numery i nazwiska. */
 export interface HalaSceny {
   zrodlo: ZrodloFP; nazwy: [string, string];
+  /** 2.1.27 (sesja 3, nagrania MŚ): bramkarz po paradzie zostaje na piasku [s] (plaża — z profilu dyscypliny, MODEL); brak = jak 11 × 11 */ lezeniePoParadzie?: number;
   /** numer i nazwisko na koszulce (protokół sesji 3); brak → bez numeru */ zawodnik?: (id: string) => { numer?: number; nazwisko?: string } | undefined;
   /** kapitanowie z protokołu [dom, gość] (Przepis 4: opaska obowiązkowa); brak → pierwszy zawodnik z pola */ kapitanowie?: [string | undefined, string | undefined];
   /** 2.1.20 (sesja 3): nadruki kompletu drużyny (wspólny malarz 11 × 11 — wzorStroju.projektZOpcji/malujProjekt): sponsorzy na miejscach stroju
@@ -117,6 +121,8 @@ export function meczHali(h: HalaSceny) {
   return {
     m, h, get stan() { return M; },
     start() { M = new MeczFP3D(z); sync(); },
+    /** 2.1.27: technika strzału zawodnika `kto` w bieżącej minucie (gol z przewrotki / woleja wg relacji) — klip studia w scenie */
+    technikaStrzalu: (kto: string | undefined): "przewrotka" | "wolej" | undefined => (kto ? M.technika[kto] : undefined),
     /** kolejna minuta silnika hali → wejście odgrywacza; pola meczu zsynchronizowane */ nastepna(): WejscieMinuty { const w = M.nastepna(); sync(); return w; },
     /** belka TV hali: zegar okresu odliczany jak w transmisjach (futsal 20:00 → 0:00 w połowie, plaża 12:00 w tercji — Przepis 7 obu
      *  dyscyplin; czysty czas gry, rozdzielczość minuty silnika), koniec meczu */

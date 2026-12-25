@@ -7,7 +7,7 @@
 // Jedna funkcja dla kariery menedżera i zawodnika (tryb nie jest sprawdzany).
 import type { StanGry, Zawodnik } from "./types";
 import { ETYKIETA_ATRYB, SKILL } from "./atrybuty";
-import { kartkiRazem, na90, statySezonu } from "./statystykiLigowe/odczyt";
+import { kartkiRazem, modelNa90, na90, statySezonu } from "./statystykiLigowe/odczyt";
 import { LZ } from "./statystykiLigowe/typy";
 import { wartosc } from "./swiat";
 import { przyNowejGrze } from "./resetModulow";
@@ -22,6 +22,7 @@ export interface KolumnaPorownania {
   ovr: [number, number] | null; potencjal: [number, number] | null;
   atrybuty: Record<string, number | null>;
   mecze: number; minuty: number; gole90: number | null; asysty90: number | null; kartki90: number | null; srOcena: number | null;
+  /** P49 (sesja 2): z modelu meczu na żywo, na 90 minut tego modelu */ xg90: number | null; kluczowe90: number | null; strzaly90: number | null;
   kontraktDo: number | null; pensja: number | null; pensjaSzacunek: boolean; wartosc: number;
 }
 export interface WierszPorownania { klucz: string; etykieta: string; wartosci: (number | null)[]; tekst: string[]; lepiej: "wiecej" | "mniej" | null; najlepsi: number[] }
@@ -48,6 +49,7 @@ export function kolumnaPorownania(s: StanGry, z: Zawodnik): KolumnaPorownania {
     potencjal: w === "pelna" ? null : r ? [r.potMin, r.potMax] : null, // potencjał własnego zawodnika — jak w karcie (osobny opis), tu bez liczby
     atrybuty, mecze: st[LZ.mecze], minuty: min,
     gole90: n90(st[LZ.gole]), asysty90: n90(st[LZ.asysty]), kartki90: n90(kartkiRazem(st)),
+    ...(() => { const q = modelNa90(st); return { xg90: q.xgNa90, kluczowe90: q.kluczoweNa90, strzaly90: q.strzalyNa90 }; })(), // P49 (sesja 2)
     srOcena: st[LZ.ileOcen] > 0 ? Math.round(st[LZ.sumaOcen] / st[LZ.ileOcen]) / 10 : null,
     kontraktDo: z.klubId ? z.kontraktDo ?? null : null,
     pensja: w === "pelna" ? z.pensja : r ? r.pensja : null, pensjaSzacunek: w !== "pelna",
@@ -78,6 +80,9 @@ export function porownajZawodnikow(s: StanGry, ids: string[]): { kolumny: Kolumn
   dodaj("g90", "Gole / 90 min", (k) => k.gole90, (x) => pl(x), "wiecej");
   dodaj("a90", "Asysty / 90 min", (k) => k.asysty90, (x) => pl(x), "wiecej");
   dodaj("k90", "Kartki / 90 min", (k) => k.kartki90, (x) => pl(x), "mniej");
+  dodaj("xg90", "xG / 90 min", (k) => k.xg90, (x) => pl(x), "wiecej"); // P49 (sesja 2)
+  dodaj("kp90", "Kluczowe podania / 90 min", (k) => k.kluczowe90, (x) => pl(x), "wiecej");
+  dodaj("s90", "Strzały / 90 min", (k) => k.strzaly90, (x) => pl(x), "wiecej");
   dodaj("nota", "Średnia nota", (k) => k.srOcena, (x) => pl(x, 2), "wiecej");
   dodaj("kontrakt", "Kontrakt do", (k) => k.kontraktDo, (x) => `koniec sezonu ${sezonTxt(x)}`, null);
   dodaj("pensja", "Pensja / kolejkę", (k) => k.pensja, (x, k) => `${k.pensjaSzacunek ? "~" : ""}${Math.round(x).toLocaleString("pl")} zł`, null);

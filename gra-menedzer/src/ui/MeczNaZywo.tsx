@@ -85,7 +85,8 @@ import { sedziaGlownyTV } from "../engine/realizmMeczu/oprawaTV";
 import { AnalizaMeczu } from "./realizm/AnalizaMeczu";
 import { etykietaFormacji } from "../engine/generatorTaktyki/formacje";
 import { useUklad } from "./ds/responsywnosc";
-import { odm, ziarnoZ } from "../engine/losuj";
+import { odm, ziarnoZ, zLosem } from "../engine/losuj";
+import { ziarnoMeczuNaZywo } from "../engine/ziarnoMeczuGracza"; // P43 (sesja 2): ziarno meczu ze stanu gry
 import { ukaranyKlub } from "../engine/audyt2026/rodzaj";
 import { webglJakikolwiek } from "./sondaWebgl";
 
@@ -175,8 +176,10 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
   const [m] = useState<MeczLive>(() => {
     const z = zapisanyMecz(s, para);
     if (z) { for (const [id, k] of Object.entries(z.kond)) if (s.zawodnicy[id]) s.zawodnicy[id].kondycja = k; z.m.komentarz.unshift({ min: `${z.m.min}'`, typ: "info", tekst: "▶ Wznowiono zapisany mecz." }); przygotujWznowienie(kluczSceny(s, z.m), z.m.min); return z.m; }
-    const nm = rozpocznijMeczNaZywo(s, para[0], para[1], opcjeStartu);
-    { // bezpieczeństwo meczu: plan ochrony (u siebie płaci klub), ryzyko incydentów, oprawa na start
+    // P43 (sesja 2): ziarno meczu ustalone ze stanu gry przed startem (engine/ziarnoMeczuGracza) — zapis przed „GRAJ” i wczytanie
+    // dają ten sam mecz co gra bez przerwy (obie kariery). Mecz spoza świata klubowego (zewn) i podane ziarno — jak dotąd.
+    const nm = rozpocznijMeczNaZywo(s, para[0], para[1], zewn || opcjeStartu?.ziarno != null ? opcjeStartu : { ...opcjeStartu, ziarno: ziarnoMeczuNaZywo(s, para[0], para[1]) });
+    const oprawaStartu = () => { // bezpieczeństwo meczu: plan ochrony (u siebie płaci klub), ryzyko incydentów, oprawa na start
       const u = warunki(s, para[0], para[1], !!puchar, puchar?.oprawa), kd0 = s.kluby[para[0]], kg0 = s.kluby[para[1]];
       const plan = para[0] === s.mojKlub ? planZabezpieczenia(s, kd0, u.widzowie, !!u.derby, kg0) : undefined;
       nm.bezp = { ryzyko: ryzykoIncydentow(s, kd0, kg0, u.widzowie, !!u.derby, plan), plan, derby: !!u.derby, widzowie: u.widzowie, poziom: kd0?.poziom }; // poziom → skala zadymy (engine/zadyma.ts)
@@ -222,7 +225,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
       if (gosci > 0) nm.sektorGosci = gosci; // jawne pole zamiast wykrywania z tekstu komentarza (B58)
       if (gosci > 0) nm.komentarz.unshift({ min: "0'", typ: "kibice", tekst: (kd0Poz <= 4) ? `🧱 Sektor gości („klatka”, ogrodzenie 2,2 m): ${liczba(gosci)} kibiców ${dopKlubu(kg0.nazwa)} na ${odm(sg.miejsca, "miejsce", "miejsca", "miejsc")} (${Math.round(sg.procent * 100)}% stadionu; wymóg licencyjny min. 5%).` : `🧱 Kibice gości: ${liczba(gosci)} ${zKlubem(kg0.nazwa)} w wydzielonej części trybuny.` });
       if (plan) nm.komentarz.unshift({ min: "0'", typ: "info", tekst: plan.masowa ? `🛡 Zabezpieczenie: ${plan.ochroniarze} stewardów, ${plan.koordynatorzy} koordynatorów${plan.zgodne ? "" : " (PONIŻEJ minimum z ustawy!)"} · policja z urzędu: ${plan.policja} funkcjonariuszy${plan.podwyzszoneRyzyko ? " — mecz podwyższonego ryzyka" : ""} · karetka na stadionie.` : `🛡 Porządek zapewnia ${plan.ochroniarze} porządkowych klubu (to nie jest impreza masowa).` });
-    }
+    }; nm.los ? zLosem(nm.los, oprawaStartu) : oprawaStartu(); // P43 (sesja 2): oprawa i ryzyko z ziarna meczu (po wczytaniu te same)
     if (puchar) {
       nm.puchar = { nazwa: puchar.nazwa, dogrywka: puchar.dogrywka, remis: puchar.remis, bilans: puchar.bilans, transmisja: puchar.oprawa?.transmisja, obiekt: puchar.oprawa?.obiekt }; // m.puchar → Mecz3D (naszywki, piłka) + stacja rundy
       if (puchar.neutralny) nm.atut = 1;
@@ -440,7 +443,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
           // scena budowana już pod ekranem przedmeczowym (kurtyna): ukryta, bez dźwięku, rysowanie wstrzymane po rozgrzaniu shaderów —
           // po GRAJ obraz jest od razu; inny skład / stroje po odprawie → jedna przebudowa (klucz)
           <View pointerEvents={przed ? "none" : "auto"} style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, zIndex: przed ? 0 : panelMeczu ? 0 : 5, opacity: przed ? 0 : 1 }}>
-            <MeczGrany3D key={kluczSceny3d} ukryta={przed} bezPowloki s={s} m={m} stroje={stroje} tempo={predkosc} silnik={{ poKoncuMinuty: krok }} onGol={odslonGol}
+            <MeczGrany3D key={kluczSceny3d} ukryta={przed} kurtynaBezNapisu={startTxt} bezPowloki s={s} m={m} stroje={stroje} tempo={predkosc} silnik={{ poKoncuMinuty: krok }} onGol={odslonGol}
               onBlad={() => { setStaraScena(true); setPanelMeczu(false); }} sterowany={m.oczy?.id ?? undefined} wstrzymajRender={panelMeczu || !!powtAkcji}
               onDecyzja={decyduj} onWznow={() => graj(ostatniaPr || 1)} /* 2.1.24: przycisk sceny = panel decyzji (z wznowieniem); wyraźne wznowienie w scenie */
               onGotowe={(g) => { odpnijScene.current?.(); odpnijScene.current = zarejestrujScene(kluczSceny(s, m), { migawka: () => g.migawka(), przywroc: (x) => g.przywroc(x as Parameters<typeof g.przywroc>[0]) }); }}

@@ -5,11 +5,12 @@
 // jedno źródło prawdy; tu dokładamy tylko podsumowanie decyzji i rozmowy po meczu (generator rozmów).
 import { statyZawodnikaWMeczu } from "../statystykiMeczu";
 import type { StanGry } from "../types";
-import { dzisiaj } from "../dzien";
+import { dzienPucharuDzisWOkresie, dzisiaj } from "../dzien";
 import { meczPucharuGracza } from "../puchar";
 import { lawkaMeczu, paraMojegoMeczu, rozpocznijMeczNaZywo, sledzZawodnika, type MeczLive, type OpcjeStartu } from "../meczNaZywo";
 import type { KatJun, Zawodnik } from "../types";
 import { FORMACJE } from "../mecz";
+import { ziarnoMeczuNaZywo } from "../ziarnoMeczuGracza";
 import { skladJun } from "../juniorzy";
 import { meczPucharuJun, xiJun } from "../ligaJuniorow";
 import { kadraRywalaJun, usunGosciJun } from "./rywalJun";
@@ -75,6 +76,10 @@ export function meczNaZywoDnia(s: StanGry): MeczDniaZawodnika | null {
   // ta sama ławka co przy starcie meczu na żywo (meczNaZywo.lawkaMeczu)
   const rolaSeniora = (): MeczDniaZawodnika["rola"] => kz.druzyna !== "seniorzy" ? "poza" : s.taktyka.sklad.includes(z.id) ? "XI" : lawkaMeczu(s, s.mojKlub, s.taktyka.sklad).includes(z.id) ? "lawka" : "poza";
   if (s.okres) {
+    // 2.1.26: runda pucharu kraju w dniu pucharowym okresu (dzien.ts: dzienPucharuDzisWOkresie) — wejście na żywo jak w dniu pucharowym
+    // sezonu; sparing tego dnia i tak ustępuje meczowi o stawkę (dalejDzien: „koliduje z meczem pucharowym”)
+    if (kz.druzyna === "seniorzy" && !s.meczLivePuchar && dzienPucharuDzisWOkresie(s)) { const p = meczPucharuGracza(s);
+      if (p) return { para: p.para, puchar: { nazwa: p.nazwa, dogrywka: p.dogrywka, neutralny: p.neutralny, oprawa: p.oprawa }, rola: rolaSeniora(), rodzaj: "puchar" }; }
     const o = s.okres; const sp = o.sparingi.find((x) => x.dzien === o.dzien && !x.wynik); if (!sp || s.meczLiveSparing) return null;
     const rk = Object.values(s.kluby).find((x) => x.nazwa === sp.rywal && x.id !== s.mojKlub); if (!rk) return null;
     return { para: [s.mojKlub, rk.id], rola: rolaSeniora(), rodzaj: "sparing", puchar: { nazwa: `Sparing — ${rk.nazwa}`, dogrywka: false, neutralny: false, remis: true } };
@@ -97,7 +102,11 @@ export function meczNaZywoDnia(s: StanGry): MeczDniaZawodnika | null {
 /** Czy dziś drużyna zawodnika gra mecz (przewijanie „Do meczu” staje w tym dniu — jak doMeczu u menedżera). */
 export function dzienMeczuZawodnika(s: StanGry): boolean {
   if (meczNaZywoDnia(s)) return true;
-  if (s.okres || s.koniecSezonu) return false;
+  if (s.koniecSezonu) return false;
+  // 2.1.26 (kalendarz zawodnika): runda pucharu kraju seniorów w swoim dniu pucharowym jeszcze w okresie przygotowawczym (np. PP ZPN
+  // 12.08) — „Do meczu” staje, jak u menedżera (dzien.ts: dzienPucharuDzisWOkresie). Dotąd okres uznawał za mecz tylko sparing,
+  // a runda rozgrywała się po cichu w trakcie przewijania
+  if (s.okres) return kzStan(s).druzyna === "seniorzy" && !!dzienPucharuDzisWOkresie(s) && !s.meczLivePuchar;
   const d = dzisiaj(s); if (!d) return false;
   if (d.typ === "europa") return true;
   if (d.typ === "puchar") return !!meczPucharuGracza(s);
@@ -139,7 +148,9 @@ export function anulujMeczZawodnika(s: StanGry) { usunGosciJun(s); usunKadreNaZy
 export function startMeczuZawodnika(s: StanGry): MeczLive | null {
   const d0 = meczNaZywoDnia(s); if (!d0) return null;
   const d = przygotujMeczZawodnika(s, d0); if (!d) return null;
-  const m = rozpocznijMeczNaZywo(s, d.para[0], d.para[1], d.opcje);
+  // P107 (sesja 2): ziarno meczu ze stanu gry — jak ekran meczu (ui/MeczNaZywo.tsx: ziarnoMeczuNaZywo, P43). Wcześniej start bez UI
+  // losował ziarno z rnd() przy starcie, więc ten sam mecz w karierze zawodnika (symulacja dnia, testy) różnił się od kariery menedżera.
+  const m = rozpocznijMeczNaZywo(s, d.para[0], d.para[1], d.opcje?.ziarno != null ? d.opcje : { ...d.opcje, ziarno: ziarnoMeczuNaZywo(s, d.para[0], d.para[1]) });
   if (d.rodzaj === "junior" && d.jun) { const lj = s.juniorRozgrywki?.ligi.find((l) => l.kat === d.jun!.kat && l.kluby.includes(s.mojKlub)); // sesja 7: oprawa juniorska
     m.juniorzy = { liga: lj?.nazwa ?? `Liga juniorów ${d.jun.kat}`, poziom: lj?.poziom ?? 6, ...(d.jun.puchar ? { puchar: d.jun.puchar } : {}) }; }
   if (d.puchar) { m.puchar = { nazwa: d.puchar.nazwa, dogrywka: d.puchar.dogrywka, transmisja: d.puchar.oprawa?.transmisja, obiekt: d.puchar.oprawa?.obiekt, ...(d.puchar.remis ? { remis: true } : {}), ...(d.puchar.bilans ? { bilans: d.puchar.bilans } : {}) }; if (d.puchar.neutralny) m.atut = 1; }

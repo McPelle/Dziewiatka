@@ -71,6 +71,17 @@ export function geometriaKrzeselka(lekka: boolean): THREE.BufferGeometry {
   g.computeVertexNormals(); return g;
 }
 
+/** 2.1.27 (nagrania transmisji FE od gracza): trybuny w półcieniu, parkiet jasny — oświetlenie hali skierowane na pole gry (normy
+ *  oświetlenia obiektów sportowych podają natężenie tylko na polu gry, PN-EN 12193), widownia dostaje światło rozproszone. Jasność
+ *  krzesełek, balustrad i kibiców × 0,62 — MODEL (z kadrów nagrań, bez pomiaru). Materiały klonowane — wspólny moduł trybun bez zmian. */
+export const CIEN_TRYBUN = 0.62;
+function przyciemnijTrybune(gr: THREE.Object3D, k: number) {
+  const kopie = new Map<THREE.Material, THREE.Material>();
+  const ciemny = (m: THREE.Material) => { if ((m as THREE.ShaderMaterial).isShaderMaterial || !(m as THREE.MeshStandardMaterial).color) return m;
+    let c = kopie.get(m); if (!c) { c = m.clone(); c.onBeforeCompile = m.onBeforeCompile; c.customProgramCacheKey = m.customProgramCacheKey; (c as THREE.MeshStandardMaterial).color.multiplyScalar(k); kopie.set(m, c); } return c; };
+  gr.traverse((o) => { const ms = o as THREE.Mesh; if (!ms.isMesh || !ms.material) return; ms.material = Array.isArray(ms.material) ? ms.material.map(ciemny) : ciemny(ms.material); });
+}
+
 export type Strona = "N" | "S" | "E" | "W";
 /** Ramy współrzędnych boku: punkt (t wzdłuż, u od frontu w głąb, y) → świat. */
 export function rama(st: Strona, front: number): (t: number, u: number, y: number) => THREE.Vector3 {
@@ -99,11 +110,11 @@ export function zbudujHale(o: { nazwa: string; dl: number; szer: number; pojemno
   for (const b of W.boki) {
     const t = zbudujTrybuneModulowa({ st: b.strona, front: front[b.strona], dl: dlBoku[b.strona] - (b.typ === "stala" ? 0.4 : 1.0), rzedy: b.rzedy, y0: b.typ === "teleskop" ? HALA.teleskop.wznios : HALA.stala.wznios,
       krzeselka: kolory.map((c) => `#${c.getHexString()}`), wzor, barierka: true, lekka, ziarno: W.ziarno ^ hashS(b.strona) });
-    g.add(t.grupa); const mk = miejscaZModulu(t.miejsca); nK += mk.length; for (const m of mk) miejscaK.push(m);
+    przyciemnijTrybune(t.grupa, CIEN_TRYBUN); g.add(t.grupa); const mk = miejscaZModulu(t.miejsca); nK += mk.length; for (const m of mk) miejscaK.push(m);
   }
   { // kibice (wspólny tłum 3D gry) — zapełnienie z frekwencji (widok), barwy z ziarna hali
     const RK = los(W.ziarno ^ 0x7c1b); const k1 = new THREE.Color().setHSL(RK(), 0.65, 0.42), k2 = RK() < 0.5 ? new THREE.Color(0xf4f4f2) : new THREE.Color().setHSL(RK(), 0.6, 0.3);
-    const tl = tlumFP(miejscaK, `${o.nazwa}|${W.ziarno}`, `#${k1.getHexString()}`, `#${k2.getHexString()}`, o.zapelnienie ?? 0.5 + RK() * 0.4, lekka); if (tl.siatka) g.add(tl.siatka); g.userData.emocje = tl.emocje; }
+    const tl = tlumFP(miejscaK, `${o.nazwa}|${W.ziarno}`, `#${k1.getHexString()}`, `#${k2.getHexString()}`, o.zapelnienie ?? 0.5 + RK() * 0.4, lekka); if (tl.siatka) { (tl.siatka.material as THREE.MeshLambertMaterial).color?.setScalar(CIEN_TRYBUN); g.add(tl.siatka); } g.userData.emocje = tl.emocje; }
   // ——— ściany: cokół (maty ochronne z listwą albo deska odbojowa), okładzina górna (pionowa / pozioma / kaseton), okna (pas górny)
   const tekst = (w: number, h: number, rys: (x: CanvasRenderingContext2D) => void) => { if (!plotno) return null; const c = document.createElement("canvas"); c.width = w; c.height = h; rys(c.getContext("2d")!); const t2 = new THREE.CanvasTexture(c); t2.wrapS = t2.wrapT = THREE.RepeatWrapping; t2.anisotropy = 8; return t2; };
   const cokol = B?.cokol ?? "mata"; const hC = cokol === "mata" ? 2 : 1.2; // wysokość cokołu — MODEL

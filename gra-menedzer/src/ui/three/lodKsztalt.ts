@@ -1,0 +1,31 @@
+import * as THREE from "three";
+import { ustawLod } from "./pilkarzModel";
+
+/** 2.1.26 — kształt osoby (budowa ciała, twarz, wiek) wpisany raz w pozycje siatek planu średniego i dalekiego (SkoraLod, StrojLod).
+ *  Każda postać ma własną geometrię tych siatek (kolory wierzchołków), a three trzyma osobną teksturę 81 morfów na KAŻDĄ geometrię:
+ *  przy 26–68 osobach 100–180 MB pamięci karty i tyle samo w pamięci strony, choć dane morfów są te same (zgłoszenie gracza 25.12:
+ *  Safari na iPhonie zamykało mecz 3D). Wagi są stałe dla osoby, a mimika działa tylko na pełnym modelu (haczyk twarzy jest na
+ *  siatce planu bliskiego), więc obraz się nie zmienia; w trójkątach planu dalekiego nie ma też liczenia 81 morfów na klatkę.
+ *  Ten sam wzór co dzieckoLod.dopisz. Wołać po złożeniu postaci (twarz i sylwetka nałożone). Wielokrotne wywołanie nic nie robi. */
+export function wypalKsztaltLod(g: THREE.Object3D): number {
+  if (g.userData.lodDziecka) return 0; // dziecko z eskorty: dzieckoLod wpisuje kształt sam
+  let ile = 0;
+  g.traverse((x) => {
+    const m = x as THREE.SkinnedMesh, cz = m.userData.czesc; if (!m.isMesh || (cz !== "SkoraLod" && cz !== "StrojLod")) return;
+    const geo = m.geometry, mp = geo.morphAttributes.position, wagi = m.morphTargetInfluences; if (!mp?.length || !wagi) return;
+    const P = geo.getAttribute("position"), n = P.count, d = new Float32Array(n * 3), rel = geo.morphTargetsRelative; let suma = 0;
+    for (let i = 0; i < n; i++) { d[i * 3] = P.getX(i); d[i * 3 + 1] = P.getY(i); d[i * 3 + 2] = P.getZ(i); }
+    for (let j = 0; j < mp.length; j++) {
+      const w = wagi[j] ?? 0, a = mp[j]; if (Math.abs(w) < 1e-5) continue; suma += w;
+      for (let i = 0; i < n; i++) { d[i * 3] += w * a.getX(i); d[i * 3 + 1] += w * a.getY(i); d[i * 3 + 2] += w * a.getZ(i); }
+    }
+    if (!rel && suma) for (let i = 0; i < n; i++) { d[i * 3] -= suma * P.getX(i); d[i * 3 + 1] -= suma * P.getY(i); d[i * 3 + 2] -= suma * P.getZ(i); }
+    const h = new THREE.BufferGeometry(); for (const k of Object.keys(geo.attributes)) h.setAttribute(k, geo.attributes[k]);
+    h.setAttribute("position", new THREE.BufferAttribute(d, 3)); h.setIndex(geo.getIndex()); h.userData = geo.userData; h.boundingSphere = geo.boundingSphere; h.name = geo.name;
+    for (const gr of geo.groups) h.addGroup(gr.start, gr.count, gr.materialIndex);
+    m.geometry = h; m.morphTargetDictionary = {}; m.morphTargetInfluences = []; ile++;
+  });
+  return ile;
+}
+/** Plan w locie w scenach meczu: najpierw kształt osoby wpisany w dalsze plany, potem przełączenie. */
+export function ustawLodSceny(g: THREE.Object3D, n: 0 | 1 | 2): void { if (n > 0) wypalKsztaltLod(g); ustawLod(g, n); }
