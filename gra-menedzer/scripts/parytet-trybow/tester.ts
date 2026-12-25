@@ -6119,6 +6119,36 @@ async function sekcja100HalaSesja3() {
         wyniki.push(`${d}: kamera do ${mx.toFixed(1)} m w głąb, bryła ${L} × ${B.szer} m (korytarz planu ${k.dl} × ${k.szer} m), klatek poza bryłą ${poza}`);
       }
       ok(okT && /brylaTunelu\(p, srodek\)/.test(czytaj("src/ui/mecz3d/przedmecz/index.ts")), `przedmecz — kamera w ujęciu „tunel” wewnątrz korytarza: ${wyniki.join("; ")}`); }
+    // 2.1.27 (nagrania transmisji Futsal Ekstraklasy od gracza): braki dorobione istniejącymi modułami — plansza końcowa ze strzałami
+    //   celnymi (gol albo obrona kończąca sekwencję minuty silnika hali — to, co gra scena), faulami w 1. i 2. połowie i kartkami;
+    //   plansza składów z portretami (PlanszaListySkladowTV `portret`); herb gospodarzy w kole środkowym parkietu (obiekt `herbSrodka`).
+    //   Bez nowych losowań: wynik, relacja i minuty silnika bez zmian (świat z kopii JSON).
+    { const MF = await import("../../src/ui/futsalPlaza/scenaMeczuFP"), LG = await import("../../src/engine/futsalPlaza/liga"), RL = await import("../../src/engine/futsalPlaza/relacja"),
+        OT = await import("../../src/engine/futsalPlaza/oprawaTV"), TR = await import("../../src/ui/futsalPlaza/transmisjaFP"), OB = await import("../../src/ui/futsalPlaza/obiekt3dBudowa");
+      const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; delete s.komentatorzy;
+      const L = FP.ligaFP(s, "fEkstra", 2026, undefined); const wy: string[] = []; let okS = true;
+      for (let n = 0; n < 4; n++) { const [i, j] = L.terminarz[0][n]; const m = LG.symulujMecz(s, L, 0, i, j); L.wyniki[0] = [...(L.wyniki[0] ?? []), m];
+        const mPrzed = JSON.stringify(m), relPrzed = JSON.stringify(RL.relacjaMeczu(s, L, 0, m)); const nazwy: [string, string] = [L.druzyny[m.a].nazwa, L.druzyny[m.b].nazwa];
+        const sc = MF.scenaMeczuFP(s, L, 0, m, { nazwa: "Obiekt", dysc: "futsal", dl: 40, szer: 20, pojemnosc: 800, herbSrodka: "herb.png" } as any, nazwy); const zr = sc.hala.zrodlo;
+        const mo = { dysc: "futsal", poziom: 1, nazwa: L.nazwa, faza: "liga", etap: "1. KOLEJKA", sezon: s.sezon } as const;
+        const tr = new TR.TransmisjaFP(s, { L, kol: 0, m, nazwy, sklady: zr.sklady, lawka: zr.lawka, zawodnik: sc.hala.zawodnik }, { ...OT.profilOprawyFP(mo), statystyki: "pelne" as any }, RL.relacjaMeczu(s, L, 0, m));
+        const graf: any[] = []; tr.sluchaj((w) => graf.push(w)); const fa = [0, 0], fp = [[0, 0], [0, 0]], go = [0, 0]; let obr = 0;
+        for (let min = 0; min < zr.dlugosc; min++) { const w = zr.minuta(min); tr.wyslij(tr.minuta(min, w).grafiki);
+          for (const k of [0, 1]) { fa[k] += w.delta.faule[k]; fp[w.okres - 1][k] += w.delta.faule[k]; go[k] += w.delta.gole[k]; } if (w.sek.at(-1)?.zdarzenie === "obrona") obr++; }
+        tr.wyslij(tr.koniec().grafiki); const st = graf.filter((g) => "statystyki" in g).map((g) => g.statystyki); const kon = st.at(-1), prz = st[0];
+        const wiersz = (x: any, e: string) => x?.wiersze.find((r: any) => r.etykieta === e); const S = tr.staty;
+        const okM = [0, 1].every((k) => S.celne[k] >= go[k] && S.celne[k] <= S.strz[k] && S.faulePol[0][k] + (S.faulePol[1]?.[k] ?? 0) === S.faule[k] && S.faule[k] === fa[k] && S.faulePol[0][k] === fp[0][k])
+          && S.celne[0] + S.celne[1] <= go[0] + go[1] + obr && S.celne[0] + S.celne[1] >= go[0] + go[1] && go[0] === m.ga && go[1] === m.gb
+          && kon?.naglowek === "STATYSTYKI MECZU" && kon.wiersze[0].etykieta === "STRZAŁY" && wiersz(kon, "STRZAŁY CELNE")?.dom === String(S.celne[0]) && wiersz(kon, "FAULE · 1. POŁOWA")?.gosc === String(fp[0][1])
+          && wiersz(kon, "FAULE · 2. POŁOWA")?.dom === String(fp[1][0]) && !!wiersz(kon, "CZERWONE KARTKI") && !!wiersz(prz, "STRZAŁY CELNE") && !wiersz(prz, "FAULE · 1. POŁOWA")
+          && !st.some((x: any) => x.wiersze.some((r: any) => /[A-Za-z]{2,}/.test(r.etykieta.replace(/[A-ZĄĆĘŁŃÓŚŹŻ ·.0-9]/g, "")))) // polskie etykiety, bez angielskich skrótów
+          && JSON.stringify(m) === mPrzed && JSON.stringify(RL.relacjaMeczu(s, L, 0, m)) === relPrzed;
+        okS &&= okM; wy.push(`${m.ga}:${m.gb} strzały ${S.strz.join(":")} celne ${S.celne.join(":")} faule ${fp[0].join(":")}/${fp[1].join(":")}${okM ? "" : " ✗"}`); }
+      const hk = OB.herbKolaSrodkowego("herb.png", 3), oz = czytaj("src/ui/futsalPlaza/OprawaZdarzenFP.tsx"), ps = czytaj("src/ui/realizm/oprawaTV/PlanszaSkladuTV.tsx"), m3 = czytaj("src/ui/futsalPlaza/Mecz3DFP.tsx"), ob = czytaj("src/ui/futsalPlaza/obiekt3dBudowa.ts");
+      const okH = hk.name === "herbKolaSrodkowego" && Math.abs((hk.geometry as any).parameters.width - 4.2) < 1e-9 && hk.position.y < 0.012 && hk.position.y > 0.002 && (hk.material as any).opacity === 0
+        && /if \(fut && o\.herbSrodka\) g\.add\(herbKolaSrodkowego\(o\.herbSrodka, PRZEPIS_1\.futsal\.koloSrodkowe\)\)/.test(ob) && /herbSrodka = mecz\.L\.dysc === "futsal" \? herbUri\(mecz\.nazwy\[0\]\) \?\? herbSekcji\(s, mecz\.nazwy\[0\]\)/.test(m3);
+      const okP = /portret=\{\(sd, z, r\) => portretFP\(s, /.test(oz) && /\(zw\.wiek \?\? 0\) >= 18\) return <TwarzZawodnika /.test(oz) && /\{portret \? <View/.test(ps) && !/zdjecie=/.test(oz.slice(oz.indexOf("function portretFP"), oz.indexOf("export function OprawaZdarzenFP")));
+      ok(okS && okH && okP, `nagrania transmisji FE — plansza końcowa (strzały celne z sekwencji minut silnika hali, faule w połowach, kartki), portrety na planszy składów (junior < 18 i tło — twarz generowana, bez zdjęcia), herb gospodarzy w kole środkowym (Ø 4,2 m pod liniami); silnik i losy bez zmian: ${wy.join("; ")}${okH ? "" : " — herb ✗"}${okP ? "" : " — portrety ✗"}`); }
     // 2.1.20: komplety hali i plaży jako dane i ekonomia (FE art. 32.5, 32.1 b, 10.8; umowa sprzętowa wspólnym kodem sponsorów 11 × 11)
     { const KP = await import("../../src/engine/futsalPlaza/komplety"), SZ = await import("../../src/engine/generatorSponsorow/szczebel"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
       const E = FP.ligaFP(s, "fEkstra", 2026, undefined), Z = FP.ligaFP(s, "fZPN", 2026, "mazowieckie"), B = FP.ligaFP(s, "pEkstra", 2027, undefined);

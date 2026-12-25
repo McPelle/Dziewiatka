@@ -59,6 +59,23 @@ if (process.argv.includes("--zblizenia")) {
   }
   console.log(bledy.length ? "BŁĘDY: " + JSON.stringify(bledy.slice(0, 8)) : "bez błędów strony"); await b.close(); srv.close(); process.exit(0);
 }
+// --plansze (2.1.27): plansza składów z portretami przed meczem i statystyki po meczu (futsal) + kadry (herb w kole, trybuny)
+if (process.argv.includes("--plansze")) {
+  const dop = process.env.HASH_DOP ?? "";
+  for (const [pl, czek] of [["sklady", 6000], ["koniec", 9000]]) {
+    const { p, c } = await strona(`hala=futsal&tempo=1&plansze=${pl}${dop}`, ua);
+    await p.evaluate(() => { window.__klatka = 0.02; }); await p.waitForTimeout(czek);
+    const f = path.join(WYJ, `plansza_${pl}.jpg`); await p.screenshot({ path: f, type: "jpeg", quality: 78 }); console.log("zrzut", path.relative(GRA, f), (fs.statSync(f).size / 1024).toFixed(0) + " kB");
+    await c.close();
+  }
+  { const { p, c } = await strona(`hala=futsal&tempo=1${dop}`, ua); await p.evaluate(() => { window.__klatka = 0; }); await p.waitForTimeout(1500);
+    for (const [n, poz, cel, fov] of [["kolo", [0, 9, 13], [0, 0, 0], 40], ["tv", [0, 7, 16.5], [0, 0, 0], 30], ["trybuna", [0, 9, -24], [0, 0, 4], 58]]) {
+      await p.evaluate(({ poz, cel, fov }) => { window.__rdzen.narz.kamera = { poz, cel, fov }; }, { poz, cel, fov });
+      await p.evaluate(() => { window.__klatka = 1 / 240; }); await p.waitForTimeout(1500); await p.evaluate(() => { window.__klatka = 0; }); await p.waitForTimeout(500);
+      const f = path.join(WYJ, `kadr_${n}.jpg`); await p.screenshot({ path: f, type: "jpeg", quality: 78 }); console.log("zrzut", path.relative(GRA, f), (fs.statSync(f).size / 1024).toFixed(0) + " kB"); }
+    await c.close(); }
+  console.log(bledy.length ? "BŁĘDY: " + JSON.stringify(bledy.slice(0, 8)) : "bez błędów strony"); await b.close(); srv.close(); process.exit(0);
+}
 for (const d of ["futsal", "plaza"]) {
   const { p, c } = await strona(`hala=${d}&tempo=1`, ua);
   await p.evaluate(() => { window.__klatka = 0.25; }); await p.waitForTimeout(Number(process.env.CZEKAJ_MS || 20000));
