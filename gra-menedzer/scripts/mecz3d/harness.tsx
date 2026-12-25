@@ -5,6 +5,12 @@ import { createRoot } from "react-dom/client";
 import { nowaGra, PAUZA } from "../../src/engine/swiat";
 import { rozpocznijMeczNaZywo, krokMinuty, sledzZawodnika } from "../../src/engine/meczNaZywo";
 import { MeczGrany3D } from "../../src/ui/mecz3d/MeczGrany3D";
+// Poprawka w obszarze harnessu zrzutów 3D (właściciel: sesja 4), 2.1.26: haki nowej sceny jak w aplikacji (ui/leniwe/trojwymiar) —
+// ubiór, projekt kompletu z herbem i sponsorem, bluzy przedmeczowe (S5), emocje twarzy (S5), otoczenie meczu (S7); bez nich zrzuty
+// narzędzi pokazywały koszulki bez nadruków (sprawdzenie S3 25.12: przedmecz i mecz z 2,6 m)
+import "../../src/ui/mecz3d/ubiorPostaci";
+import "../../src/ui/mecz3d/emocjePostaci";
+import "../../src/ui/three/otoczenieNowejSceny";
 import { wczytajDaneGry } from "../../src/ui/zapis";
 import * as THREE from "three";
 import { zrodloProbneFP } from "./zrodloProbneFP";

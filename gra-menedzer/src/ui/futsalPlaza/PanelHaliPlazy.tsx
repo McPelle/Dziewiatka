@@ -259,7 +259,7 @@ function ProtokolZawodow({ mecze, protokol, styl }: { mecze: WidokFP["futsal"]["
           {dr.karne?.length ? <Text style={[st.maly, { marginTop: 2 }]}>Seria rzutów karnych (kolejność): {dr.karne.join(", ")}</Text> : null}
         </View>
       ))}
-      <Text style={[st.maly, { marginTop: 6, color: K.szary }]}>Protokół: {fut ? `do ${p.limit.max} zawodników` : `od ${p.limit.min} do ${p.limit.max} zawodników`}, {p.limit.naBoisku} rozpoczyna mecz. Składy według obecnej kadry drużyny.{fut ? "" : " Wynik końcowy bez podziału na tercje."}</Text>
+      <Text style={[st.maly, { marginTop: 6, color: K.szary }]}>Protokół: {fut ? `do ${p.limit.max} zawodników` : `od ${p.limit.min} do ${p.limit.max} zawodników`}, {p.limit.naBoisku} rozpoczyna mecz. {p.skladyBiezace ? "Skład orientacyjny (według obecnej kadry drużyny)." : "Skład z dnia meczu."}{fut ? "" : " Wynik końcowy bez podziału na tercje."}</Text>
     </Sekcja>
   );
 }

@@ -337,6 +337,12 @@ function rozegrajLigi(s: StanGry, osoby: { z: Zawodnik; o: OsobaFP }[], flagi: F
         const m = przepisyMeczuLigi(s, L, k, a, b, m0);
         if (m !== m0) for (const g of grajacy) logB(s, osobaB(s, g.z.id), 31, "⚖️", tekstWalkowera(L, m), 2);
         if (!m.wo || m.wo.boisko) for (const g of ok) { zagrali.set(`${g.z.id}|${L.terminy[k]}`, L.key); graOsoby(s, g.z, g.o, g.u, L, k, m0, g.idx, flagi); } // walkower po proteście: statystyki z meczu na boisku
+        // 2.1.26 (P122, P140): protokół meczu osoby gry — skład z dnia meczu (ten sam protokolMeczuFP co przepisy meczu; bez losowania)
+        // i gole osób gry z graOsoby; pola opcjonalne, tylko przy rozegranym meczu z osobą gry
+        if (ok.length && (!m.wo || m.wo.boisko)) {
+          try { m.sklady = [a, b].map((i) => { const p = protokolMeczuFP(s, L, i); return [[...p.piatka], [...p.lawka]]; }) as NonNullable<MeczFP["sklady"]>; } catch { /* bez składu — protokół orientacyjny */ }
+          for (const g of ok) if (g.u.ostatni?.kol === k && g.u.ostatni.gole > 0) (m.goleOsob ??= {})[g.z.id] = g.u.ostatni.gole;
+        }
         return m;
       });
       L.wyniki[k] = wynikiK;

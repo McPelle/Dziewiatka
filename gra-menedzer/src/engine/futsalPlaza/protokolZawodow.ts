@@ -22,8 +22,9 @@ export interface ProtokolZawodowFP {
   /** plaża: rozstrzygnięcie remisu (MeczFP.roz) i seria rzutów karnych (MeczFP.karne) */ rozstrzygniecie?: string; karne?: string;
   sedziowie?: { sedzia: string; drugi: string; trzeci?: string; czas?: string; organ: string };
   druzyny: [DruzynaZawodowFP, DruzynaZawodowFP];
-  /** MeczFP.strzelcy — tylko gdy zapisane w meczu (gra nie dopisuje nazwisk, których nie ma w danych) */ strzelcy: string[];
-  /** protokół składów liczony z obecnej kadry drużyny (MODEL: gra nie zapisuje składów rozegranych meczów) */ skladyBiezace: true;
+  /** strzelcy: osoby gry z MeczFP.goleOsob (2.1.26; „Imię Nazwisko” albo „Imię Nazwisko ×n”) i MeczFP.strzelcy — tylko z danych; silnik nie
+   *  przydziela goli pozostałym zawodnikom (luka do 2.1.26 / 2.2.0) */ strzelcy: string[];
+  /** true — składy z obecnej kadry drużyny („skład orientacyjny”: mecz sprzed 2.1.26 albo bez osoby gry); false — skład z dnia meczu (MeczFP.sklady) */ skladyBiezace: boolean;
 }
 
 const zaw = (s: StanGry, id: string): ZawodnikZawodowFP => { const z = s.zawodnicy[id];
@@ -33,7 +34,9 @@ const zaw = (s: StanGry, id: string): ZawodnikZawodowFP => { const z = s.zawodni
 export function protokolZawodowFP(s: StanGry, L: LigaFP, kol: number, m: MeczFP): ProtokolZawodowFP {
   const d = L.dysc as Dyscyplina; const P = PROTOKOL[d]; const fut = d === "futsal";
   const mb: MeczFP | undefined = m.wo ? (m.wo.boisko ? { ...m.wo.boisko } as MeczFP : undefined) : m; // mecz z boiska (walkower bez gry — brak)
-  const prot = [protokolMeczuFP(s, L, m.a), protokolMeczuFP(s, L, m.b)];
+  const zap = (m.wo ? m.wo.boisko ? m : undefined : m)?.sklady; // 2.1.26: skład z dnia meczu (zapisany przy rozegraniu)
+  const prot = zap ? zap.map(([piatka, lawka]) => ({ piatka, lawka })) : [protokolMeczuFP(s, L, m.a), protokolMeczuFP(s, L, m.b)];
+  const strzOsob = Object.entries(m.goleOsob ?? {}).filter(([, n]) => n > 0).map(([id, n]) => `${zaw(s, id).nazwisko}${n > 1 ? ` ×${n}` : ""}`);
   let sedz: ProtokolZawodowFP["sedziowie"]; if (mb) { try { const o = obsadaFP(s, L, kol, m.a, m.b); sedz = { sedzia: o.sedzia, drugi: o.drugi, trzeci: o.trzeci, czas: o.czas, organ: o.organ }; } catch { sedz = undefined; } }
   const K = mb && !fut ? karneMeczuFP(s, L, kol, mb) : undefined;
   const druz = ([0, 1] as const).map((j): DruzynaZawodowFP => {
@@ -51,7 +54,7 @@ export function protokolZawodowFP(s: StanGry, L: LigaFP, kol: number, m: MeczFP)
     ...(m.wo ? { walkower: `walkower — ${winna}${m.wo.winna === 2 ? " (obustronny)" : ""}${m.wo.boisko ? ", orzeczony po proteście" : ", mecz się nie odbył"}` } : {}),
     ...(!fut && mb?.roz ? { rozstrzygniecie: mb.roz === "dogr" ? "po dogrywce" : "po rzutach karnych" } : {}),
     ...(!fut && mb?.karne ? { karne: `${mb.karne[0]}:${mb.karne[1]}` } : {}),
-    sedziowie: sedz, druzyny: druz, strzelcy: [...(mb?.strzelcy ?? [])], skladyBiezace: true,
+    sedziowie: sedz, druzyny: druz, strzelcy: [...strzOsob, ...(mb?.strzelcy ?? [])], skladyBiezace: !zap,
   };
 }
 

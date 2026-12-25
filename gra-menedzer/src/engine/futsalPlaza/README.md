@@ -485,7 +485,10 @@ Czyste funkcje liczone przy odczycie z danych, które gra już zapisuje — bez 
   z boiska po proteście), strzelcy tylko z `MeczFP.strzelcy`, kartki drużyn (`zolte` / `czerw`), faule akumulowane w połowach (`fa`; Przepis
   13.4–13.5), rzuty i gole z 10 m (`z10m` / `z10mG`); plaża — rozstrzygnięcie remisu `MeczFP.roz` (dogrywka / rzuty karne, `karne`) i kolejność
   wykonawców serii z `skladyFP.karneMeczuFP`. Tercji w zapisie meczu nie ma — protokół podaje tylko wynik końcowy i rozstrzygnięcie.
-  MODEL: gra nie zapisuje składów rozegranych meczów, więc protokół liczy je z obecnej kadry drużyny (ten sam `protokolMeczuFP` co w symulacji).
+  2.1.26: mecz z osobą gry zapisuje przy rozegraniu skład z dnia meczu (`MeczFP.sklady`, ten sam `protokolMeczuFP` co przepisy meczu, bez
+  losowania) i gole osób gry (`MeczFP.goleOsob` z `graOsoby`) — protokół pokazuje je jako „Skład z dnia meczu” i strzelców. Pozostałe mecze
+  i zapisy sprzed 2.1.26 — obecna kadra z dopiskiem „skład orientacyjny” (MODEL). LUKA: silnik hali i plaży nie przydziela goli zawodnikom
+  bez osoby gry (wynik drużyny bez strzelców) — strzelcy tylko osób gry.
 - **`fairPlayLigiFP(L)`** — klasyfikacja Fair Play drużyn ligi: suma kartek z `L.wyniki` (walkower po proteście — kartki z boiska, walkower bez gry
   — bez kartek) przez `punktyFairPlay` (MODEL: żółta 1, czerwona 3). Regulamin FE art. 18 nakazuje przestrzegać zasad Fair Play, kryteria tabeli
   (art. 5.2) Fair Play nie zawierają, a kolejności takiej klasyfikacji regulaminy nie podają — MODEL: mniej punktów wyżej, potem mniej czerwonych,

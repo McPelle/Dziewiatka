@@ -22,3 +22,16 @@ export function subskrybujPrzedmecz(f: () => void): () => void { sluchacze.add(f
 
 /** Hak Reacta: nakładka przerysowuje się przy zmianie flagi. */
 export const useTrwaPrzedmecz = (): boolean => useSyncExternalStore(subskrybujPrzedmecz, trwaPrzedmecz, trwaPrzedmecz);
+
+/** 2.1.25: czy powitanie spikera mówi przedmecz nowej sceny (11 × 11, początek meczu, przedmecz nie wyłączony dz_przedmecz = 0) —
+ *  spiker zawodów nad sceną (ui/spiker/spikerZawodow: bezPowitania) wtedy milczy przy powitaniu, bez dwóch powitań. `trwa` — flaga
+ *  sekwencji (scena zbudowana pod ekranem przedmeczowym); sam początek meczu wystarcza, gdy scena jeszcze się buduje. */
+export function przedmeczNadaPowitanie(m: { min: number; polowa: number; koniec?: boolean }, trwa = trwaPrzedmecz()): boolean {
+  if (trwa) return true;
+  if (!wyjscieWGrze()) return false;
+  let lk: string | null = null; try { lk = typeof localStorage !== "undefined" ? localStorage.getItem("dz_przedmecz") : null; } catch { lk = null; }
+  return lk !== "0" && m.min === 0 && m.polowa === 1 && !m.koniec;
+}
+/** Wyjście drużyn w grze (false = mecz zaczyna się od razu, jak w 2.1.24–2.1.25; narzędzia włączają je wtedy kluczem dz_przedmecz="1"). */
+const WYJSCIE_GOTOWE = true; // 2.1.26 (S3): tunel na całą drogę kamery (plan.brylaTunelu) — wyjście z powrotem w grze
+export const wyjscieWGrze = (): boolean => { if (WYJSCIE_GOTOWE) return true; try { return typeof localStorage !== "undefined" && localStorage.getItem("dz_przedmecz") === "1"; } catch { return false; } };

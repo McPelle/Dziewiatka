@@ -42,6 +42,12 @@ function kontekst(s: StanGry, m: MeczLive) {
   return { ja, on, faworyt: roznica > 0.12, underdog: roznica < -0.12, uSiebie: m.moja === "dom", puchar: !!m.puchar };
 }
 
+/** G21 (2.1.26): stałe kwestie szatni (kitman, asystent, kapitan, bramkarz…) — wariant kolejny w każdym meczu, przesunięty o osobę.
+ *  Dotąd te same osoby mówiły co tydzień to samo zdanie słowo w słowo (pomiar: scripts/glosy/glosy_scen.ts). Bez losowania. */
+const nrMeczu = (s: StanGry, m: MeczLive) => s.sezon * 64 + s.kolejka + (m.puchar ? 32 : 0);
+const hasz = (t: string) => { let h = 0; for (let i = 0; i < t.length; i++) h = (Math.imul(h, 31) + t.charCodeAt(i)) | 0; return h >>> 0; };
+const rot = <T>(s: StanGry, m: MeczLive, kto: string, w: T[]): T => w[(nrMeczu(s, m) + hasz(kto)) % w.length];
+
 /** Rozmowy w szatni (przebranie przed rozgrzewką albo tuż przed wyjściem). */
 export function rozmowySzatni(s: StanGry, m: MeczLive, etap: "przebranie" | "wyjscie", opcje?: { derby?: boolean; deszcz?: boolean }): Kwestia[] {
   const k = kontekst(s, m);
@@ -58,37 +64,38 @@ export function rozmowySzatni(s: StanGry, m: MeczLive, etap: "przebranie" | "wyj
   const out: Kwestia[] = [];
   const dodaj = (z: Zawodnik | undefined | string, tekst: string) => { if (!z) return; out.push({ id: typeof z === "string" ? z : z.id, tekst }); };
   if (etap === "przebranie") {
-    dodaj("kitman", wybierz(["Stroje wiszą, getry poukładane, korki wyczyszczone. Kto nie ma kompletu, ręka w górę!", "Panowie, koszulki meczowe na haczykach. Treningowe zostawiacie w koszu, nie na podłodze!"]));
-    if (nerwowy) dodaj(nerwowy, wybierz(["Kto widział moje getry?! Kitman!", "Gdzie są moje nagolenniki? Przed chwilą tu leżały…"]));
-    if (nerwowy) dodaj("kitman", "Wiszą na twoim haczyku. Jak co tydzień.");
-    if (opcje?.deszcz) dodaj(br ?? kap, "Murawa mokra — wkręcane korki dziś, panowie. Piłka będzie śliska.");
-    if (mlody) dodaj(mlody, wybierz(["Ale mam motyle w brzuchu… pełne trybuny dziś?", "Pierwszy raz w tej koszulce w takim meczu. Ręce mi się trzęsą."]));
-    if (mlody && weteran && weteran.id !== mlody.id) dodaj(weteran, "Spokojnie, młody. Pierwsze podanie do najbliższego i od razu wejdziesz w mecz.");
-    if (gwiazdaRywala) dodaj(kap, `Uważajmy na ich ${gwiazdaRywala.nazwisko}. Ostatnio strzela jak na zawołanie — nie dajemy mu się obrócić.`);
-    if (snajper && snajper.gole > 0) dodaj(snajper, wybierz(["Dajcie mi dziś jedną piłkę w szesnastkę, resztę zrobię sam.", "Ktoś dziś stawia pizzę po meczu?"]));
-    if (snajper) dodaj(wybierz(xi.filter((z) => z.id !== snajper.id)) ?? kap, "Stawia ten, kto strzeli! Czyli pewnie ty…");
-    if (opcje?.derby) dodaj(weteran ?? kap, "To są derby, panowie. Tego się nie przegrywa — całe miasto na to patrzy.");
-    if (k.puchar) dodaj(kap, "Puchar rządzi się swoimi prawami. Dziś nie ma jutra — wygrany idzie dalej.");
-    if (lawkowy) dodaj(lawkowy, "Znowu ławka… Nic, będę gotowy, jak trener zawoła.");
+    const W = <T>(kto: string, w: T[]) => rot(s, m, kto, w);
+    dodaj("kitman", W("kitman", ["Stroje wiszą, getry poukładane, korki wyczyszczone. Kto nie ma kompletu, ręka w górę!", "Panowie, koszulki meczowe na haczykach. Treningowe zostawiacie w koszu, nie na podłodze!", "Sprzęt gotowy: komplety na haczykach, bidony napełnione. Brakuje czegoś — mówcie teraz, nie na rozgrzewce!"]));
+    if (nerwowy) { const [pyt, odp] = W(`nerw|${nerwowy.id}`, [["Kto widział moje getry?! Kitman!", "Wiszą na twoim haczyku. Jak co tydzień."], ["Gdzie są moje nagolenniki? Przed chwilą tu leżały…", "W twojej torbie, w bocznej kieszeni. Sprawdzałem przed wyjazdem."], ["Kitman, nie mogę znaleźć korków! Kto je przestawił?", "Pod twoją ławką, wyczyszczone. Tam, gdzie zawsze."]]); dodaj(nerwowy, pyt); dodaj("kitman", odp); }
+    if (opcje?.deszcz) dodaj(br ?? kap, W(`deszcz|${(br ?? kap)?.id}`, ["Murawa mokra — wkręcane korki dziś, panowie. Piłka będzie śliska.", "Pada od rana — korki wkręcane, a przy podaniach po ziemi piłka przyspieszy.", "Mokro jak w basenie. Wkręty w korki i uwaga na odbicia przed bramką."]));
+    if (mlody) dodaj(mlody, W(`mlody|${mlody.id}`, ["Ale mam motyle w brzuchu… pełne trybuny dziś?", "Pierwszy raz w tej koszulce w takim meczu. Ręce mi się trzęsą.", "Rodzina siedzi na trybunie. Nie mogę ich dziś zawieść."]));
+    if (mlody && weteran && weteran.id !== mlody.id) dodaj(weteran, W(`weteran|${weteran.id}`, ["Spokojnie, młody. Pierwsze podanie do najbliższego i od razu wejdziesz w mecz.", "Oddychaj, młody. Pierwszy kontakt prosto, bez fajerwerków — reszta przyjdzie sama.", "Młody, każdy z nas kiedyś tak miał. Graj swoje, my cię asekurujemy."]));
+    if (gwiazdaRywala) { const n = gwiazdaRywala.nazwisko; dodaj(kap, W(`gwiazda|${kap?.id}`, [`Uważajmy na ich ${n}. Ostatnio strzela jak na zawołanie — nie dajemy mu się obrócić.`, `${n} to ich największa broń. Blisko przy nim, zero miejsca na przyjęcie.`, `Ich ${n} czeka na jeden nasz błąd. Jak dostanie piłkę — od razu podwajamy.`])); }
+    if (snajper && snajper.gole > 0) dodaj(snajper, W(`snajper|${snajper.id}`, ["Dajcie mi dziś jedną piłkę w szesnastkę, resztę zrobię sam.", "Ktoś dziś stawia pizzę po meczu?", "Czuję dziś bramkę. Szukajcie mnie przy dalszym słupku."]));
+    if (snajper) dodaj(wybierz(xi.filter((z) => z.id !== snajper.id)) ?? kap, W("stawia", ["Stawia ten, kto strzeli! Czyli pewnie ty…", "Ty strzelasz, ty stawiasz — taka zasada.", "Jak trafisz, to zamawiamy podwójną porcję."]));
+    if (opcje?.derby) dodaj(weteran ?? kap, W(`derby|${(weteran ?? kap)?.id}`, ["To są derby, panowie. Tego się nie przegrywa — całe miasto na to patrzy.", "Derby gra się dla ludzi z tego miasta. Oni będą to pamiętać latami.", "W derbach forma się nie liczy. Liczy się, kto bardziej chce."]));
+    if (k.puchar) dodaj(kap, W(`puchar|${kap?.id}`, ["Puchar rządzi się swoimi prawami. Dziś nie ma jutra — wygrany idzie dalej.", "W pucharze nie ma rewanżu. Jeden mecz, jedna szansa.", "Przegrany odpada, proste. Dziś gramy jak o wszystko."]));
+    if (lawkowy) dodaj(lawkowy, W(`lawka|${lawkowy.id}`, ["Znowu ławka… Nic, będę gotowy, jak trener zawoła.", "Dziś zaczynam z ławki. Trudno — wejdę i pokażę, że na więcej zasługuję.", "Ławka, ale rozgrzewam się jak do pierwszego składu. Każda minuta się liczy."]));
     const nowy = [...xi, ...law].find((z) => polski(z) < 25);
     if (nowy) {
       const polak = xi.find((z) => polski(z) >= 100 && z.id !== nowy.id);
       dodaj("kitman", `(kitman pokazuje ${nowy.nazwisko} na migi, gdzie wisi jego koszulka z numerem ${nowy.numer ?? ""})`);
-      if (polak) dodaj(polak, `${nowy.imie}, ready? Gotowy? No, gotowy… ready!`);
-      out.push({ id: nowy.id, tekst: "Jestem gotowy, trenerze!", kat: "gotowy" });
+      if (polak) dodaj(polak, W(`polak|${polak.id}`, [`${nowy.imie}, ready? Gotowy? No, gotowy… ready!`, `${nowy.imie}, all good? Wszystko dobrze? No… all good?`, `${nowy.imie}, come on, together! Razem, rozumiesz? Razem!`]));
+      out.push({ id: nowy.id, tekst: W(`gotowy|${nowy.id}`, ["Jestem gotowy, trenerze!", "Gotowy do gry, trenerze!", "Jestem gotów. Możemy zaczynać!"]), kat: "gotowy" });
     }
     const uczy = [...xi, ...law].find((z) => polski(z) >= 25 && polski(z) < 55);
-    if (uczy) out.push({ id: uczy.id, tekst: "Kto stawia pizzę po meczu?", kat: "pizza" });
-    dodaj("asystent", `Panowie, za pięć minut wychodzimy na rozgrzewkę. ${br ? `${br.nazwisko} — ty wcześniej, z trenerem bramkarzy.` : ""}`);
+    if (uczy) out.push({ id: uczy.id, tekst: W(`pizza|${uczy.id}`, ["Kto stawia pizzę po meczu?", "Po meczu pizza? Kto stawia?", "Pizza po meczu? Ja wybieram!"]), kat: "pizza" });
+    dodaj("asystent", `${W("asystent", ["Panowie, za pięć minut wychodzimy na rozgrzewkę.", "Pięć minut i wychodzimy na rozgrzewkę, panowie.", "Za pięć minut rozgrzewka. Zbierajcie się powoli."])} ${br ? W("asystent|br", [`${br.nazwisko} — ty wcześniej, z trenerem bramkarzy.`, `${br.nazwisko}, ty idziesz pierwszy — trener bramkarzy już czeka.`, `${br.nazwisko} — wychodzisz wcześniej, bramkarze mają swoją rozgrzewkę.`]) : ""}`.trim());
   } else {
     // kontrola sprzętu przed wyjściem: ochraniacze (obowiązkowe, zakryte getrem) — deterministyczne smaczki, bez kar w meczu
     for (const q of kontrolaOchraniaczy(xi.map((z) => ({ id: z.id, nazwisko: z.nazwisko, dna: z.dna, wiek: z.wiek, bramkarz: z.poz === "BR" })), { poziom: k.ja.poziom, klucz: `${s.sezon}:${k.ja.id}:${k.on.id}:${m.moja}` }).slice(0, 2))
       dodaj(q.kto === "trener" ? "trener" : q.kto === "sedzia" ? "asystent" : "kitman", q.tekst);
-    if (br) dodaj(br, "Obrona, gadamy ze sobą przy stałych fragmentach. Każdy ma swojego!");
-    if (weteran && weteran.id !== kap?.id) dodaj(weteran, "Pierwsze piętnaście minut — pełna koncentracja. Zero głupich strat.");
-    if (k.underdog) dodaj(kap, `Nikt na nas nie stawia. I bardzo dobrze — niech ${k.on.nazwa} się zdziwi.`);
-    else if (k.faworyt) dodaj(kap, "Wszyscy myślą, że to będzie spacer. Nie będzie — szanujemy rywala i robimy swoje.");
-    if (mlody) dodaj(mlody, "Dam z siebie wszystko.");
+    const W = <T>(kto: string, w: T[]) => rot(s, m, kto, w);
+    if (br) dodaj(br, W(`br|${br.id}`, ["Obrona, gadamy ze sobą przy stałych fragmentach. Każdy ma swojego!", "Przy rożnych krzyczę ja — słuchajcie mnie i nikt nie zostaje sam.", "Stałe fragmenty: każdy pilnuje swojego, nie patrzymy tylko na piłkę!"]));
+    if (weteran && weteran.id !== kap?.id) dodaj(weteran, W(`wet|${weteran.id}`, ["Pierwsze piętnaście minut — pełna koncentracja. Zero głupich strat.", "Początek spokojnie, bez prezentów. Pierwszy kwadrans gramy prosto.", "Pierwsze minuty na zero z tyłu, potem nasza gra przyjdzie."]));
+    if (k.underdog) dodaj(kap, W(`ud|${kap?.id}`, [`Nikt na nas nie stawia. I bardzo dobrze — niech ${k.on.nazwa} się zdziwi.`, "Wszyscy już nas skreślili. Pokażmy, że niesłusznie.", "Oni są faworytem, nie my. Zero presji — gramy odważnie."]));
+    else if (k.faworyt) dodaj(kap, W(`fw|${kap?.id}`, ["Wszyscy myślą, że to będzie spacer. Nie będzie — szanujemy rywala i robimy swoje.", "Jesteśmy faworytem, ale punkty trzeba wywalczyć. Pełna koncentracja od pierwszej minuty.", "Na papierze jesteśmy lepsi. Na boisku trzeba to udowodnić."]));
+    if (mlody) dodaj(mlody, W(`ml|${mlody.id}`, ["Dam z siebie wszystko.", "Zostawię dziś serce na boisku.", "Nie zawiodę was, obiecuję."]));
   }
   // łatka 2.0.1: pełna rozmowa w szatni unikalna w zapisie — przy kolizji didaskalia z ramą kontekstową (miejsce, pora, tabela)
   try {
@@ -132,7 +139,7 @@ export function mowaPrzedMeczem(s: StanGry, m: MeczLive, t: MowaPrzed, opcje?: {
   // ktoś nie zrozumiał? (cudzoziemiec bez polskiego, bez tłumacza)
   const zagubiony = xi.find((z, i) => roz[i] < 0.5);
   if (zagubiony) {
-    reakcje.unshift({ id: zagubiony.id, tekst: "Przepraszam… nie rozumiem.", kat: "nierozumiem" });
+    reakcje.unshift({ id: zagubiony.id, tekst: rot(s, m, `nr|${zagubiony.id}`, ["Przepraszam… nie rozumiem.", "Przepraszam, nie wszystko zrozumiałem…", "Sorry… nie rozumiem dobrze."]), kat: "nierozumiem" });
     const rodak = xi.find((x) => x.id !== zagubiony.id && jezykZawodnika(x) === jezykZawodnika(zagubiony) && polski(x) >= 55);
     if (rodak) reakcje.splice(1, 0, { id: rodak.id, tekst: `(${rodak.nazwisko} po cichu tłumaczy koledze ${PO_JEZYKU[jezykZawodnika(rodak)]})`, kat: "ok" });
   }
@@ -146,7 +153,9 @@ export function mowaPrzedMeczem(s: StanGry, m: MeczLive, t: MowaPrzed, opcje?: {
   try {
     tekst = przemowaTrenera(s, { rodzaj: "przed", typ: t, klubId: moj(m).klubId, rywalId: rywal(m).klubId, uSiebie: k.uSiebie, derby: opcje?.derby, underdog: k.underdog, faworyt: k.faworyt, formacja: s.taktyka.formacja, pressing: s.taktyka.pressing, kapitan: kap });
     const nastr = e >= 0.03 ? "plus" : e >= 0 ? "zero" : "minus";
-    reakcje.forEach((r, i) => { if (!r.kat && !r.tekst.startsWith("Na trzy!")) r.tekst = reakcjaSzatni(s, nastr, `${tekst.length}|${r.id}|${i}|${s.kolejka}|${s.sezon}`); });
+    // G21 (2.1.26): dwie osoby w jednej szatni nie odpowiadają tym samym zdaniem (dotąd każda reakcja z osobnej pamięci fraz)
+    const uzyte = new Set<string>();
+    reakcje.forEach((r, i) => { if (!r.kat && !r.tekst.startsWith("Na trzy!")) { let t = ""; for (let p = 0; p < 8; p++) { t = reakcjaSzatni(s, nastr, `${tekst.length}|${r.id}|${i}|${s.kolejka}|${s.sezon}${p ? `|${p}` : ""}`); if (!uzyte.has(t)) break; } uzyte.add(t); r.tekst = t; } });
   } catch { /* zostaje tekst bazowy */ }
   return { efekt: e, opis, tekst, reakcje };
 }

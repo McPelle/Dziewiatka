@@ -28,8 +28,8 @@ export function nocSceny(scena: THREE.Scene, noc?: boolean): boolean {
   const bg = scena.background; return bg instanceof THREE.Color ? bg.r + bg.g + bg.b < 0.03 : false;
 }
 
-export function zbudujTunel(ob: ObiektPrzedmeczu, barwa: string, noc = false): THREE.Mesh | null {
-  const k = ob.korytarz; if (!k) return null;
+export function zbudujTunel(ob: ObiektPrzedmeczu, barwa: string, noc = false, /** 2.1.26: długość bryły (plan.brylaTunelu: długość i szerokość) — cała droga kamery; lampy rozłożone na nią */ dlBryly?: number, /** 2.1.26: szerokość bryły (plan.brylaTunelu) */ szerBryly?: number): THREE.Mesh | null {
+  const k0 = ob.korytarz; if (!k0) return null; const k = { ...k0, dl: Math.max(k0.dl, dlBryly ?? 0), szer: Math.max(k0.szer, szerBryly ?? 0) };
   const pos: number[] = [], kol: number[] = [];
   const kB = new THREE.Color(barwa), kBpas = kB.clone().multiplyScalar(0.75), bialy = new THREE.Color(0xe8ecf2);
   const beton = new THREE.Color(0x3a3d43), cokol = new THREE.Color(0x15171a), strop = new THREE.Color(0x222428), podl = new THREE.Color(0x1b1e22);
@@ -49,8 +49,16 @@ export function zbudujTunel(ob: ObiektPrzedmeczu, barwa: string, noc = false): T
   const wylot = (w: number) => wylotJ * Math.exp(-w / 2.2);
   const barwaW = (c: THREE.Color, w: number, wysW: number) => { const j = jasn(w, wysW), e = wylot(w); return new THREE.Color(c.r * j + wylotK.r * c.r * e * 2.2, c.g * j + wylotK.g * c.g * e * 2.2, c.b * j + wylotK.b * c.b * e * 2.2); };
   // kwadrat w układzie korytarza: u — w poprzek (−szer/2..szer/2), w — w głąb (0 = wylot, dl = koniec), y — wysokość
-  const quad = (a: number[], b: number[], c: number[], d: number[], ca: THREE.Color, cb: THREE.Color, cc: THREE.Color, cd: THREE.Color) => {
-    for (const [p, q] of [[a, ca], [b, cb], [c, cc], [a, ca], [c, cc], [d, cd]] as const) { pos.push(p[0], p[1], p[2]); kol.push(q.r, q.g, q.b); } };
+  // 2.1.26 (kadry S3 w prawdziwej hali: korytarz widoczny z zewnątrz w ujęciu wyjścia): każdy kwadrat zwrócony DO ŚRODKA korytarza
+  // (podłoga w górę, strop i lampy w dół, ściany do osi, drzwi szatni i portal — w stronę boiska), materiał jednostronny — z zewnątrz
+  // korytarz znika, zostaje portal i wnętrze widziane przez wylot
+  const quad = (a: number[], b: number[], c: number[], d: number[], ca: THREE.Color, cb: THREE.Color, cc: THREE.Color, cd: THREE.Color, /** powłoka zewnętrzna — na zewnątrz */ zew = false) => {
+    const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+    const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], sr = [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2, (a[2] + c[2]) / 2];
+    const [ax, ay, az] = n.map(Math.abs), chce = ay >= ax && ay >= az ? [0, sr[1] < H / 2 ? 1 : -1, 0] : ax >= az ? [sr[0] > 0 ? -1 : 1, 0, 0] : [0, 0, -1];
+    const odwr = (n[0] * chce[0] + n[1] * chce[1] + n[2] * chce[2] < 0) !== zew;
+    const kolej = odwr ? [[a, ca], [d, cd], [c, cc], [a, ca], [c, cc], [b, cb]] : [[a, ca], [b, cb], [c, cc], [a, ca], [c, cc], [d, cd]];
+    for (const [p, q] of kolej as [number[], THREE.Color][]) { pos.push(p[0], p[1], p[2]); kol.push(q.r, q.g, q.b); } };
   // pas ściany od y0 do y1 na stronie s (−1 lewa, +1 prawa), w0..w1, odsunięty o `od` od ściany do środka
   const pasSciany = (s: -1 | 1, y0: number, y1: number, w0: number, w1: number, c: THREE.Color, od = 0) => {
     const x = s * (S - od), hy0 = y0 / H, hy1 = y1 / H;
@@ -88,8 +96,15 @@ export function zbudujTunel(ob: ObiektPrzedmeczu, barwa: string, noc = false): T
   quad([-S - F, H, z], [S + F, H, z], [S + F, H + F, z], [-S - F, H + F, z], kP, kP, kP, kP);
   quad([-S - F, 0, z], [-S, 0, z], [-S, H + F, z], [-S - F, H + F, z], kP, kP, kP, kP); quad([S, 0, z], [S + F, 0, z], [S + F, H + F, z], [S, H + F, z], kP, kP, kP, kP);
   const ciem = new THREE.Color(0x0d0e10).multiplyScalar(noc ? 0.6 : 1); quad([S, 0, k.dl], [-S, 0, k.dl], [-S, H, k.dl], [S, H, k.dl], ciem, ciem, ciem, ciem);
+  // 2.1.26 (kadry S3 w prawdziwej hali, ujęcie wyjścia): powłoka zewnętrzna — tunel widziany z boku (hala: korytarz stoi między linią boczną
+  // a trybuną, jak tunel teleskopowy na meczach futsalu; MODEL) w barwie gospodarzy zamiast przezroczystej skorupy z widocznym wnętrzem
+  { const G = 0.06, Z = k.dl, zw = kB.clone().multiplyScalar(0.55), zwG = kB.clone().multiplyScalar(0.4), zwP = bialy.clone().multiplyScalar(0.7);
+    for (const s of [-1, 1] as const) { const x = s * (S + G);
+      quad([x, 0, 0], [x, H + G, 0], [x, H + G, Z], [x, 0, Z], zw, zw, zw, zw, true);
+      quad([x + s * 0.004, H * 0.62, 0], [x + s * 0.004, H * 0.7, 0], [x + s * 0.004, H * 0.7, Z], [x + s * 0.004, H * 0.62, Z], zwP, zwP, zwP, zwP, true); } // biały pas na boku
+    quad([-S - G, H + G, 0], [S + G, H + G, 0], [S + G, H + G, Z], [-S - G, H + G, Z], zwG, zwG, zwG, zwG, true); }
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(kol, 3));
-  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, fog: false }));
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.FrontSide, fog: false }));
   // poświata lamp: jedna chmura punktów (1 wywołanie) — miękki krążek jak poświata jupiterów, addytywnie, zasłaniana przez postacie
   const pp = new Float32Array(N * 3); for (let i = 0; i < N; i++) pp.set([0, H - 0.08, i * seg + seg / 2], i * 3);
   const gp = new THREE.BufferGeometry(); gp.setAttribute("position", new THREE.BufferAttribute(pp, 3));
@@ -99,7 +114,38 @@ export function zbudujTunel(ob: ObiektPrzedmeczu, barwa: string, noc = false): T
   // ustawienie: wylot w ob.wylot, głąb przeciwnie do kierunku wyjścia
   const [kx, kz] = ob.kierunek; m.position.set(ob.wylot[0], 0, ob.wylot[1]); m.rotation.y = Math.atan2(-kx, -kz);
   m.name = "przedmecz:tunel"; m.castShadow = false; m.receiveShadow = false; m.frustumCulled = false;
+  m.userData.korytarz = { S: S + F, H: H + F, dl: k.dl }; // 2.1.26: obrys dla tunelWidoczny (kamera po stronie boiska albo w korytarzu)
   return m;
+}
+
+const _lok = new THREE.Vector3();
+/** 2.1.26 (zgłoszenie S5 25.12 — czarny prostokąt nad wylotem): korytarz to jedna siatka DoubleSide w ciemnych barwach wnętrza; z kamery
+ *  stojącej za jego ścianą (w obrysie trybuny, za ścianą szatni) widać go od zewnątrz jako czarną bryłę od murawy w górę. Rysujemy go
+ *  tylko, gdy kamera jest po stronie boiska (przed licem wylotu) albo wewnątrz korytarza — wtedy widać wyłącznie wnętrze i portal. */
+export function tunelWidoczny(m: THREE.Mesh, kamera: THREE.Vector3): boolean {
+  const w = m.userData.korytarz as { S: number; H: number; dl: number } | undefined; if (!w) return true;
+  m.updateMatrixWorld(); const l = m.worldToLocal(_lok.copy(kamera));
+  return l.z <= 0.05 || (Math.abs(l.x) < w.S && l.y < w.H && l.z < w.dl);
+}
+
+/** 2.1.26 (kadry S3 w prawdziwej hali: belka i słup hali w korytarzu w ujęciu „tunel”): siatki obiektu (hala, stadion) przecinające bryłę
+ *  korytarza dostają płaszczyznę przycinania w licu wylotu — w ujęciu „tunel” znika to, co leży za wylotem (w korytarzu), w innych ujęciach
+ *  płaszczyzna stoi daleko (bez skutku; programy shaderów się nie zmieniają). Postacie i sam tunel bez przycinania. `zdejmij` — koniec przedmeczu. */
+export function przycinanieKorytarza(scena: THREE.Scene, m: THREE.Mesh, wlacz?: (on: boolean) => void) {
+  const w = m.userData.korytarz as { S: number; H: number; dl: number } | undefined; if (!w || !wlacz) return null;
+  m.updateMatrixWorld(); const inv = m.matrixWorld.clone().invert(), mats = new Set<THREE.Material>(), bb = new THREE.Box3();
+  scena.traverse((x) => { const o = x as THREE.Mesh; if (!o.isMesh || o === m || o.parent === m) return;
+    for (let p: THREE.Object3D | null = o; p; p = p.parent) if (p.userData?.lodAkt !== undefined || p.name === "przedmecz:eskorta") return;
+    if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); bb.copy(o.geometry.boundingBox!).applyMatrix4(o.matrixWorld).applyMatrix4(inv);
+    if (bb.max.x > -w.S && bb.min.x < w.S && bb.min.y < w.H && bb.max.z > 0.05 && bb.min.z < w.dl) for (const mt of ([] as THREE.Material[]).concat(o.material)) if (!mt.clipIntersection) mats.add(mt); }); // klin kamery TV (clipIntersection) — bez zmian
+  if (!mats.size) return null;
+  // normalna w stronę boiska (lokalne −z tunelu): zostaje to, co przed licem wylotu
+  const nrm = new THREE.Vector3(0, 0, -1).transformDirection(m.matrixWorld), pkt = new THREE.Vector3(0, 0, 0.05).applyMatrix4(m.matrixWorld);
+  const pl = new THREE.Plane().setFromNormalAndCoplanarPoint(nrm, pkt), c0 = pl.constant, DALEKO = 1e6;
+  const stare = new Map<THREE.Material, THREE.Plane[] | null>(); for (const mt of mats) { stare.set(mt, mt.clippingPlanes); mt.clippingPlanes = [...(mt.clippingPlanes ?? []), pl]; mt.needsUpdate = true; }
+  wlacz(true); pl.constant = DALEKO;
+  return { ile: mats.size, ustaw: (tunel: boolean) => { pl.constant = tunel ? c0 : DALEKO; },
+    zdejmij: () => { for (const [mt, st] of stare) { mt.clippingPlanes = st; mt.needsUpdate = true; } wlacz(false); } };
 }
 
 /** Zdjęcie tunelu ze sceny i zwolnienie geometrii, materiałów i tekstury poświaty. */

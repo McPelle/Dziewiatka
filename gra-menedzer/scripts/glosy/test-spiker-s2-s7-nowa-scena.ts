@@ -5,7 +5,7 @@ import { ustawZiarno } from "../testy-gry/srodowisko"; // MUSI być pierwsze
 import { startKariery } from "../testy-gry/kariera";
 import { rozpocznijMeczNaZywo, krokMinuty, type MeczLive } from "../../src/engine/meczNaZywo";
 import { krokSpikeraZawodow, stanSpikeraZawodow } from "../../src/ui/spiker/spikerZawodow";
-import { kwestieZyciaKlubu, kwestieDerby, kwestiePrzerwy, spikerMeczu, JEZYK_KRAJU } from "../../src/engine/spiker";
+import { kwestieZyciaKlubu, kwestieDerby, kwestiePrzerwy, spikerMeczu, JEZYK_KRAJU, JEZYKI } from "../../src/engine/spiker";
 import type { StanGry } from "../../src/engine/types";
 
 ustawZiarno(2125);
@@ -66,7 +66,16 @@ const teksty = (k: K[]) => k.filter((x) => x.kto === "spiker").map((x) => x.teks
     const kb = zbierz(m, spk, { widzowie: 8000, jezyk: sp.jezyk });
     ok(kb.length > 0 && kb.every((k) => k.jezyk && k.pl), "S7 komunikat porządkowy za granicą: język gospodarza + napis PL"); }
   finally { kd.krajUefa = dawny; } }
+// 2.1.26: każdy zestaw języka (także dodany później) ma komplet pól wzorca polskiego (napisy PL biorą to samo pole z „pl”),
+// funkcje zwracają niepusty tekst, a każdy kraj z JEZYK_KRAJU wskazuje istniejący zestaw
+{ const wz = JEZYKI.pl as unknown as Record<string, unknown>, klucze = Object.keys(wz); const zle: string[] = [];
+  for (const [kod, z] of Object.entries(JEZYKI) as [string, Record<string, unknown>][]) for (const k of klucze) {
+    const v = z[k], w = wz[k]; if (typeof v !== typeof w) { zle.push(`${kod}.${k}`); continue; }
+    const t = typeof v === "function" ? String((v as (...a: unknown[]) => unknown)(...(k === "doliczony" || k === "frekwencja" ? [3] : ["Ab", "Cd", "Ef"]))) : String(v);
+    if (!t.trim()) zle.push(`${kod}.${k} (pusty)`); }
+  const bezZestawu = Object.entries(JEZYK_KRAJU).filter(([, j]) => !JEZYKI[j]).map(([k]) => k);
+  ok(!zle.length && !bezZestawu.length, `S7 zestawy języków: ${Object.keys(JEZYKI).length} × ${klucze.length} pól — komplet${zle.length ? `; braki: ${zle.slice(0, 6).join(", ")}` : ""}${bezZestawu.length ? `; kraje bez zestawu: ${bezZestawu.join(", ")}` : ""}`); }
 const bez = ["Litwa", "Łotwa", "Estonia", "Gruzja", "Armenia", "Azerbejdżan", "Islandia", "Wyspy Owcze", "Albania", "Macedonia Północna", "Kosowo", "Czarnogóra", "Bośnia i Hercegowina", "Izrael", "Andora"].filter((k) => !JEZYK_KRAJU[k]);
-log(`ℹ S7 luka: ${bez.length} krajów UEFA bez zestawu języka (spiker mówi po angielsku): ${bez.join(", ")}`);
+log(`ℹ S7 luka: ${bez.length} krajów UEFA bez zestawu języka (spiker mówi po angielsku; powody — engine/spiker/README.md, S7): ${bez.join(", ")}`);
 log(bledy ? `BŁĘDY: ${bledy}` : "OK — S2–S7 w nowej scenie");
 process.exit(bledy ? 1 : 0);

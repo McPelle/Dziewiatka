@@ -198,11 +198,14 @@ function grajPlik(u: Utwor, gen: number): boolean {
     zatrzymajPlik();
     plikEl.onended = () => { if (gen === generacja) nastepny(true); };
     plikEl.onerror = () => { if (gen === generacja && !plan) { plan = zbudujPlan(u); krok = 0; nastepnyCzas = c.currentTime + 0.12; startCzas = nastepnyCzas; powiadom(); } }; // brak pliku → synteza
-    plikEl.src = bazaMuzyki() + u.plik; void plikEl.play().catch(() => plikEl?.onerror?.(new Event("error")));
+    // G22 (2.1.26): start bez gestu (pageshow/focus) — przeglądarka odrzuca play() (NotAllowedError). Dotąd traktowane jak brak
+    // pliku → do końca utworu grała synteza zamiast MP3. Teraz czekamy na gest: wznowMuzyke() ponawia play() tego samego pliku.
+    czekaNaGest = false; plikEl.src = bazaMuzyki() + u.plik;
+    void plikEl.play().catch((e: unknown) => { if ((e as { name?: string })?.name === "NotAllowedError" && gen === generacja) czekaNaGest = true; else plikEl?.onerror?.(new Event("error")); });
     return true;
   } catch { return false; }
 }
-let generacja = 0;
+let generacja = 0, czekaNaGest = false;
 function uruchomUtwor(i: number) {
   idx = numer(i); zapisz("muzykaUtwor", String(idx));
   const gen = ++generacja; plan = null; krok = 0;
@@ -248,6 +251,7 @@ export function wznowMuzyke() {
   if (c.state !== "running") { try { void c.resume(); } catch { /* */ } }
   if (!timer) startMuzyki();
   else if (plan && nastepnyCzas < c.currentTime) nastepnyCzas = c.currentTime + 0.05;
+  else if (czekaNaGest && plikEl && plikEl.paused) { const gen = generacja; czekaNaGest = false; void plikEl.play().catch((e: unknown) => { if (gen !== generacja) return; if ((e as { name?: string })?.name === "NotAllowedError") czekaNaGest = true; else plikEl?.onerror?.(new Event("error")); }); }
 }
 /** Instaluje menedżer raz, w korzeniu aplikacji (App.tsx). Bez wywołań start/stop w ekranach. */
 export function zainstalujMuzyke() {
@@ -277,7 +281,7 @@ export function stanMuzyki(): { wlaczona: boolean; gra: boolean; kontekst: strin
   return { wlaczona: muzykaWlaczona(), gra: !!timer, kontekst: ctx?.state ?? "brak", wyciszenia: licznikWyciszen };
 }
 export function stopMuzyki() {
-  if (timer) clearInterval(timer); timer = null; plan = null; generacja++; zatrzymajPlik();
+  if (timer) clearInterval(timer); timer = null; plan = null; generacja++; czekaNaGest = false; zatrzymajPlik();
   try { master?.disconnect(); } catch { /* */ } master = null; duck = null; echoIn = null; pogIn = null;
   powiadom();
 }

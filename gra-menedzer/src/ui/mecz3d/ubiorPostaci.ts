@@ -8,9 +8,12 @@
 // Hak nie woła rnd() silnika (generator ubioru jest deterministyczny z id osoby i klucza meczu); błąd nie zatrzymuje meczu.
 import { ustawStanStroju } from "../three/zasoby/tkaniny";
 import type { Postac } from "../three/zawodnik3d";
-import { zarejestrujHakOpcjiPostaci, zarejestrujHakPostaci, zarejestrujHakZdarzen, zarejestrujHakFazy, type FazaMeczu, type KontekstPostaci, type OpcjePostaci } from "./haki";
+import { zarejestrujHakOpcjiPostaci, zarejestrujHakPostaci, zarejestrujHakZdarzen, zarejestrujHakFazy, zarejestrujHakOpcjiSedziego, zarejestrujHakSedziego, type FazaMeczu, type KontekstPostaci, type KontekstSedziego, type OpcjePostaci } from "./haki";
+import { numeryMeczowe } from "../../engine/kompletMeczowy/nadruki";
+import { napisNaKoszulce } from "../../engine/napisKoszulki";
+import { krojNaKoszulce } from "../../engine/wygladDodatki";
 import { ubiorZawodnika, type Ubior, type WarunkiUbioru } from "../../engine/generatorUbioru";
-import { organizatorUbioru, warunkiUbioru, strojUbioru, opcjeModeluUbioru, warstwyPoUtworzeniu, nalozWierzch, zdejmijWierzch } from "../ubior3d";
+import { organizatorUbioru, warunkiUbioru, strojUbioru, opcjeModeluUbioru, warstwyPoUtworzeniu, nalozWierzch, zdejmijWierzch, opcjeSedziego3d, warstwySedziego } from "../ubior3d";
 import { pogodaUbioruMeczu } from "../three/pogodaSwiatlo/plan";
 import { producentKlubu } from "../../engine/generatorReklamStroju/sponsorzyKlubu";
 import { rozgrywkiMeczu } from "../../engine/generatorNaszywek/rozgrywki";
@@ -29,7 +32,8 @@ interface PamiecMeczu { warunki?: WarunkiUbioru; producent: [string | undefined,
   /** postacie meczu (brud, błoto, mokry strój — jak stara scena Mecz3D.stanStrojow), pogoda z kontekstu */ postacie: Set<Postac>; pogoda?: string;
   /** 2.1.24: dresy na wyjście — kontekst postaci (barwy, bramkarz, lekka) i czy bluza jest założona */ wyjscie: Map<Postac, KontekstPostaci>; wBluzach?: boolean;
   /** projekt kompletu 11 × 11 (sponsorzy, herb, naszywki rozgrywek) — jedna tekstura tułowia + rękawów na drużynę i bramkarza */
-  projekty: Map<string, { pt: ProjektTekstura; rekawy: THREE.Texture } | null>; strojSd?: [ReturnType<typeof strojMeczu> | null, ReturnType<typeof strojMeczu> | null] }
+  projekty: Map<string, { pt: ProjektTekstura; rekawy: THREE.Texture } | null>; strojSd?: [ReturnType<typeof strojMeczu> | null, ReturnType<typeof strojMeczu> | null];
+  /** 2.1.26: numery wg protokołu na drużynę (null — numery z kadry) */ numery?: [Map<string, number> | null | undefined, Map<string, number> | null | undefined] }
 const pamiec = new WeakMap<object, PamiecMeczu>();
 
 const klubyMeczu = (m: Mecz): [string, string] => [m.dom.klubId, m.gosc.klubId];
@@ -45,7 +49,7 @@ function pamiecMeczu(k: KontekstPostaci): PamiecMeczu {
 }
 
 /** Warunki ubioru meczu (raz na mecz): pogoda z planu pogody stadionu gospodarza (jak stara scena), organizator z rozgrywek meczu. */
-function warunkiMeczu(k: KontekstPostaci, p: PamiecMeczu): WarunkiUbioru {
+function warunkiMeczu(k: KontekstPostaci, p: PamiecMeczu, bezPamieci = false): WarunkiUbioru {
   if (p.warunki) return p.warunki;
   const [d, g] = klubyMeczu(k.m), kd = k.s.kluby[d];
   let pog: ReturnType<typeof pogodaUbioruMeczu> | undefined;
@@ -54,20 +58,50 @@ function warunkiMeczu(k: KontekstPostaci, p: PamiecMeczu): WarunkiUbioru {
   try { roz = rozgrywkiMeczu(k.s, k.m as never, d); } catch { roz = undefined; } // te same rozgrywki co naszywki meczu (strojMeczu → naszywkaMeczu)
   // zapas bez planu pogody (gra nie podaje scenie daty): miesiąc z DATY GRY (dawniej z zegara komputera), ta sama reguła co sędziowie
   let dataGry: Date; try { dataGry = k.data ?? dzisiaj(k.s).data; } catch { dataGry = new Date(); }
-  p.warunki = warunkiUbioru(pog, organizatorUbioru(roz), `${d}-${g}`, pogodaZapasowaMeczu(dataGry.getMonth() + 1, k.pogoda));
-  return p.warunki;
+  const w = warunkiUbioru(pog, organizatorUbioru(roz), `${d}-${g}`, pogodaZapasowaMeczu(dataGry.getMonth() + 1, k.pogoda));
+  if (!bezPamieci) p.warunki = w;
+  return w;
 }
 
 /** Ubiór zawodnika w tym meczu (ten sam obiekt dla opcji przed budową i warstw po budowie). */
-export function ubiorPostaciMeczu(k: KontekstPostaci): Ubior | undefined {
+export function ubiorPostaciMeczu(k: KontekstPostaci, o: { /** 2.1.26 [stroje] (G9, ławka rezerwowych — otoczenie sceny budowane
+  *  przed zawodnikami i bez godziny meczu): bez zapisu warunków i ubioru w pamięci meczu, żeby nie zmienić ubioru z boiska */ bezPamieci?: boolean } = {}): Ubior | undefined {
   const p = pamiecMeczu(k);
   const juz = p.ubiory.get(k.id); if (juz) return juz;
   const z = k.zawodnik ?? k.s.zawodnicy[k.id];
   const ub = ubiorZawodnika({ id: k.id, wiek: z?.wiek, dna: z?.dna, wzrost: z?.wzrost, imie: z?.imie, nazwisko: z?.nazwisko, numer: z?.numer, kraj: z?.kraj },
-    warunkiMeczu(k, p), strojUbioru({ baza: k.kit.baza, dodatek: k.kit.dodatek, wzor: k.kit.wzor, spodenki: k.kit.spodenki, getry: k.kit.getry }, p.producent[k.sd]),
+    warunkiMeczu(k, p, o.bezPamieci), strojUbioru({ baza: k.kit.baza, dodatek: k.kit.dodatek, wzor: k.kit.wzor, spodenki: k.kit.spodenki, getry: k.kit.getry }, p.producent[k.sd]),
     k.bramkarz ? "bramkarz" : "pole");
-  p.ubiory.set(k.id, ub);
+  if (!o.bezPamieci) p.ubiory.set(k.id, ub);
   return ub;
+}
+
+/** Strój meczu obu drużyn (naszywki, reklamy, nadruki wg rozgrywek) — raz na mecz. */
+function strojeSd(k: KontekstPostaci, p: PamiecMeczu): NonNullable<PamiecMeczu["strojSd"]> {
+  if (!p.strojSd) {
+    const [d, g] = klubyMeczu(k.m);
+    const sm = (id: string, uSiebie: boolean) => { try { return strojMeczu(k.s, k.m as never, id, { uSiebie, data: k.data }); } catch { return null; } };
+    p.strojSd = [sm(d, true), sm(g, false)];
+  }
+  return p.strojSd;
+}
+/** 2.1.26 [stroje] (nicNieGinie: „numery wg protokołu, napis i krój nad numerem”) — jak stara scena Mecz3D: numer meczowy wg
+ *  zasad drużyny (stałe z kadry / meczowe 1–18 wg protokołu w ligach ZPN), napis nad numerem wybrany przez zawodnika (przepisy
+ *  szczebla, UEFA) i krój napisu drużyny. Hala i plaża — numer i nazwisko z protokołu sesji 3 (scena), tu nic. */
+function nadrukMeczowy(k: KontekstPostaci, p: PamiecMeczu): Pick<OpcjePostaci, "nr" | "krojNapisu"> & { nazwisko?: string } {
+  if (k.hala) return {};
+  const nr = (p.numery ??= [undefined, undefined]);
+  if (nr[k.sd] === undefined) {
+    try { const d = k.sd === 0 ? k.m.dom : k.m.gosc; nr[k.sd] = numeryMeczowe(strojeSd(k, p)[k.sd]?.nadruki, d.start, d.lawka, (x) => k.s.zawodnicy[x]); } catch { nr[k.sd] = null; }
+  }
+  const z = k.zawodnik ?? k.s.zawodnicy[k.id], uefa = /Liga (Mistrzów|Europy|Konferencji)/.test((k.m as { puchar?: { nazwa?: string } }).puchar?.nazwa ?? "");
+  const o: Pick<OpcjePostaci, "nr" | "krojNapisu"> & { nazwisko?: string } = {};
+  const n = nr[k.sd]?.get(k.id); if (n != null) o.nr = n;
+  if (z) {
+    try { o.nazwisko = napisNaKoszulce(z, { poziom: k.m.poziom, uefa, zawszeNapis: true }); } catch { /* kartoteka */ }
+    try { o.krojNapisu = krojNaKoszulce(z.dna, { poziom: k.m.poziom, uefa, klub: k.sd === 0 ? k.m.dom.klubId : k.m.gosc.klubId }); } catch { /* krój z DNA */ }
+  }
+  return o;
 }
 
 /** 2.1.24 [stroje] (zrzuty S3: zaślepka zamiast herbu na bluzie): herb klubu drużyny z danych gry — uriHerbu, ten sam obraz co herb
@@ -88,12 +122,7 @@ function projektKompletu(k: KontekstPostaci): { pt: ProjektTekstura; rekawy: THR
   if (p.projekty.has(kl)) return p.projekty.get(kl)!;
   let wynik: { pt: ProjektTekstura; rekawy: THREE.Texture } | null = null;
   try {
-    if (!p.strojSd) {
-      const [d, g] = klubyMeczu(k.m);
-      const sm = (id: string, uSiebie: boolean) => { try { return strojMeczu(k.s, k.m as never, id, { uSiebie, data: k.data }); } catch { return null; } };
-      p.strojSd = [sm(d, true), sm(g, false)];
-    }
-    const sm = p.strojSd[k.sd];
+    const sm = strojeSd(k, p)[k.sd];
     if (sm) {
       const c = document.createElement("canvas"), tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = Math.max(4, anizotropia4k());
       const cR = document.createElement("canvas"), texR = new THREE.CanvasTexture(cR); texR.colorSpace = THREE.SRGBColorSpace; texR.anisotropy = tex.anisotropy;
@@ -118,9 +147,9 @@ function projektKompletu(k: KontekstPostaci): { pt: ProjektTekstura; rekawy: THR
  *  (scena i tak nadpisuje strojem dyscypliny); nazwisko na koszulce wg zasad rozgrywek (opcjeModeluUbioru: nadruki). */
 export function opcjePostaciMeczu(k: KontekstPostaci): OpcjePostaci | undefined {
   const ub = ubiorPostaciMeczu(k); if (!ub) return undefined;
-  const o = opcjeModeluUbioru(ub) as OpcjePostaci & { nazwisko?: string };
+  const o = { ...(opcjeModeluUbioru(ub) as OpcjePostaci & { nazwisko?: string }), ...nadrukMeczowy(k, pamiecMeczu(k)) } as OpcjePostaci & { nazwisko?: string };
   // rozgrywki bez nazwisk na koszulkach (ub.nadruki.nazwiska = false): pusty napis — scena bierze kartotekę tylko przy braku wartości (??)
-  if (ub.nadruki && !ub.nadruki.nazwiska) o.nazwisko = ""; else delete o.nazwisko;
+  if (ub.nadruki && !ub.nadruki.nazwiska) o.nazwisko = "";
   const pk = projektKompletu(k); if (pk) o.projekt = pk.pt; // scena 11 × 11 nie podaje projektu (tylko hala) — nasz zostaje
   return o;
 }
@@ -160,8 +189,9 @@ function zdejmijBluzy(pm: PamiecMeczu): void {
 
 /** 2.1.24 [postac]: warunki dla osób przedmeczu (eskorta: ubiorOsoby("eskorta", id, { barwy, ...warunkiOsobMeczu(m) })) — te same
  *  temperatura i opad meczu co bluzy zawodników (warunki liczone przy budowie postaci). Brak — mecz bez postaci 11 × 11 jeszcze. */
-export function warunkiOsobMeczu(m: Mecz): { temp: number; opad: "deszcz" | "snieg" | null } | undefined {
-  const w = pamiec.get(m)?.warunki; return w ? { temp: w.temp, opad: w.opad === "deszcz" || w.opad === "snieg" ? w.opad : null } : undefined;
+export function warunkiOsobMeczu(m: Mecz): { temp: number; opad: "deszcz" | "snieg" | null; marka?: string } | undefined {
+  // 2.1.26 [stroje] (G10): + producent strojów gospodarzy — dzieci z eskorty w stroju akademii z jego logo (jak bluzy zawodników)
+  const p = pamiec.get(m), w = p?.warunki; return w ? { temp: w.temp, opad: w.opad === "deszcz" || w.opad === "snieg" ? w.opad : null, ...(p.producent[0] ? { marka: p.producent[0] } : {}) } : undefined;
 }
 
 let zarejestrowane = false;
@@ -180,5 +210,15 @@ export function zarejestrujUbiorPostaci(): void {
   // brud i mokry strój narastają z minutą: odświeżenie przy zdarzeniach meczu (gol, strzał, faul…) — kilkanaście materiałów, nie co klatkę
   zarejestrujHakZdarzen((z) => { const pm = pamiec.get(z.m), s = stanyMeczow.get(z.m); if (pm && s) stanStrojowMeczu(z.m, s, pm); });
   zarejestrujHakFazy((f, m) => fazaUbioru(f, m));
+  // 2.1.26: zespół sędziowski — ubiór z generatora (jak stara scena: opcjeSedziego3d przed budową, warstwySedziego po budowie)
+  zarejestrujHakOpcjiSedziego((k) => { const w = warunkiSedziow(k); return w ? opcjeSedziego3d({ id: k.id, dna: k.dna }, w, k.strojS as never, glownySedzia(k)) as OpcjePostaci : undefined; });
+  zarejestrujHakSedziego((p, k) => { const w = warunkiSedziow(k); if (w) warstwySedziego(p.rig, { id: k.id, dna: k.dna }, w, k.strojS as never, glownySedzia(k)); });
 }
+/** Warunki ubioru sędziów = warunki meczu zawodników (ten sam plan pogody i organizator). */
+function warunkiSedziow(k: KontekstSedziego): WarunkiUbioru | undefined {
+  try { const kp = { id: k.id, sd: 0, bramkarz: false, s: k.s, m: k.m, lekka: k.lekka, hala: false, pogoda: k.pogoda, data: k.data, godz: k.godz, noc: false, wieczor: false, kit: { baza: "", dodatek: "", spodenki: "", getry: "" } } as KontekstPostaci;
+    return warunkiMeczu(kp, pamiecMeczu(kp)); } catch { return undefined; }
+}
+/** Sędzia główny zespołu (wspólny nawyk zespołu w generatorze ubioru) — klucz meczu jak w starej scenie. */
+const glownySedzia = (k: KontekstSedziego) => ({ id: `sedzia-${k.m.dom.klubId}-${k.m.gosc.klubId}` });
 zarejestrujUbiorPostaci();
