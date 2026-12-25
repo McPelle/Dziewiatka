@@ -9,6 +9,8 @@
 import { ustawZiarno } from "../testy-gry/srodowisko"; // MUSI być pierwsze
 import { performance } from "node:perf_hooks";
 import { readFileSync } from "node:fs";
+import { join as sciezkaGry } from "node:path";
+const GRA = sciezkaGry(__dirname, "../..");   // katalog gry wg położenia skryptu — działa z dowolnego katalogu startowego
 import type { StanGry, Wynik } from "../../src/engine/types";
 import { nowaGra } from "../../src/engine/swiat";
 import { rozpocznijKariere } from "../../src/engine/sezon";
@@ -160,7 +162,7 @@ for (const [tryb, fabryka] of [["kariera menedżera", () => swiatMenedzera(501)]
   const sys = Object.keys(SYSTEMY_ROZMOW).filter((x) => (m[x] ?? 0) > 0 || (k[x] ?? 0) > 0);
   const roz = sys.filter((x) => !(m[x] > 0) || !(k[x] > 0));
   wynik(roz.length === 0, `parytet: te same systemy rejestru w obu trybach (${sys.join(", ")})`, roz.map((x) => `tylko w jednym trybie: ${x}`));
-  const kz = readFileSync("src/engine/karieraZawodnika/dzien.ts", "utf8"), pm = readFileSync("src/engine/przedmecz.ts", "utf8"), nz = readFileSync("src/engine/meczNaZywo.ts", "utf8");
+  const kz = readFileSync(sciezkaGry(GRA, "src/engine/karieraZawodnika/dzien.ts"), "utf8"), pm = readFileSync(sciezkaGry(GRA, "src/engine/przedmecz.ts"), "utf8"), nz = readFileSync(sciezkaGry(GRA, "src/engine/meczNaZywo.ts"), "utf8");
   const ok = [kz, pm, nz].every((t) => t.includes('from "./generatorRozmow/przemowy"') || t.includes('from "../generatorRozmow/przemowy"'));
   wynik(ok, "parytet: przemowy w karierze zawodnika (dzien.ts) i u menedżera (przedmecz, meczNaZywo) z tego samego modułu generatorRozmow/przemowy");
 }

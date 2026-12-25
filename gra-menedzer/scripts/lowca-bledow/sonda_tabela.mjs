@@ -1,12 +1,12 @@
 // Sonda łatki 1.3 (naprawy): przyciski zakładki Tabela tą samą procedurą co klikacz.mjs (klik → 900 ms → sygnatura DOM),
 // na zapisie z łowcy i profilu słabego Androida; wypisuje MARTWY/ok i stan warstw (okna aria-modal) przed i po kliknięciu.
 //   node scripts/lowca-bledow/sonda_tabela.mjs --katalog <strona> --zapis plik.json [--profil android-slaby] [--wiersze-najpierw]
-import { createRequire } from "node:module"; import fs from "node:fs"; import http from "node:http"; import path from "node:path";
+import { createRequire } from "node:module"; import { fileURLToPath } from "node:url"; import fs from "node:fs"; import http from "node:http"; import path from "node:path";
 import { PROFILE, kontekstProfilu } from "../studio-grafiki/profile.mjs";
 const require = createRequire(import.meta.url);
 let chromium; try { ({ chromium } = require("playwright")); } catch { ({ chromium } = require(path.join(process.env.NODE_PATH || "/opt/node22/lib/node_modules", "playwright"))); }
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
-const K = path.resolve(arg("--katalog", "/home/user/Dziewiatka/strona")), ZAP = arg("--zapis"), PROF = arg("--profil", "android-slaby");
+const K = path.resolve(arg("--katalog", path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../strona"))), ZAP = arg("--zapis"), PROF = arg("--profil", "android-slaby");
 const srv = http.createServer((q, r) => { let p = decodeURIComponent((q.url ?? "/").split("?")[0]); if (p.endsWith("/")) p += "index.html"; const f = path.join(K, p);
   if (!f.startsWith(K) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }
   r.writeHead(200, { "content-type": { ".html": "text/html; charset=utf-8", ".js": "application/javascript", ".json": "application/json", ".css": "text/css" }[path.extname(f)] ?? "application/octet-stream" }); fs.createReadStream(f).pipe(r); });

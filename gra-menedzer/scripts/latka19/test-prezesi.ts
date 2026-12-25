@@ -5,6 +5,8 @@
 // (3) stary zapis (2.1.19, bez znacznika s.prezesiRealni) — prezesi generowani jak dotąd, po wczytaniu, dniach i przełomie.
 import { ustawZiarno } from "../testy-gry/srodowisko"; // MUSI być pierwsze
 import { readFileSync } from "node:fs";
+import { join as sciezkaGry } from "node:path";
+const GRA = sciezkaGry(__dirname, "../..");   // katalog gry wg położenia skryptu — działa z dowolnego katalogu startowego
 import { gunzipSync } from "node:zlib";
 import { nowaGra } from "../../src/engine/swiat";
 import { SCIEZKI } from "../../src/data/sciezki";
@@ -47,7 +49,7 @@ ok(nm(osobaSwiata(s, gracz.id, "prezes")) === nm(P) || osobaSwiata(s, gracz.id, 
 // (3) stary zapis: bez znacznika — prezesi generowani jak dotąd
 ustawZiarno(2119);
 for (const t of ["menedzer", "zawodnik"]) {
-  const tekst = gunzipSync(readFileSync(`scripts/parytet-trybow/dane/zapis2119_${t}.json.gz`)).toString("utf8");
+  const tekst = gunzipSync(readFileSync(sciezkaGry(GRA, `scripts/parytet-trybow/dane/zapis2119_${t}.json.gz`))).toString("utf8");
   const z = cisza(() => { const r = przygotujZTekstu(tekst) as unknown as { s?: StanGry }; return (r.s ?? r) as StanGry; });
   const przed = new Map(Object.keys(z.kluby).map((id) => [id, nm(osobaSwiata(z, id, "prezes"))]));
   cisza(() => { for (let i = 0; i < 10; i++) dalejDzien(z); });
