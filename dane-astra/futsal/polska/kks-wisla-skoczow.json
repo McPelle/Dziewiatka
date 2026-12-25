@@ -1,0 +1,69 @@
+{
+  "nazwa": {
+    "wartosc": "Kobiecy Klub Sportowy „Wisła” w Skoczowie",
+    "zrodla": [
+      "https://wisla.skoczow.pl/?page_id=13201"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "miasto": {
+    "wartosc": "Skoczów",
+    "zrodla": [
+      "https://wisla.skoczow.pl/?page_id=13201"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "rozgrywki": {
+    "wartosc": "I liga futsalu kobiet",
+    "zrodla": [
+      "https://wisla.skoczow.pl/?page_id=13201"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "trener": {
+    "wartosc": "Sonia Gustowska",
+    "zrodla": [
+      "https://wisla.skoczow.pl/?page_id=13201"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "herb_zrodlo": {
+    "wartosc": "https://wisla.skoczow.pl/wp-content/uploads/2025/02/herb_KKS.png",
+    "zrodla": [
+      "https://wisla.skoczow.pl/?page_id=13201",
+      "https://wisla.skoczow.pl/wp-content/uploads/2025/02/herb_KKS.png"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "wymiary_png": {
+    "wartosc": [
+      460,
+      466
+    ],
+    "zrodla": [
+      "https://wisla.skoczow.pl/wp-content/uploads/2025/02/herb_KKS.png"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "miejsce_zapowiedzianego_meczu_z_unia_opole": {
+    "wartosc": "Hala Uniwersytetu Śląskiego w Cieszynie",
+    "zrodla": [
+      "https://www.instagram.com/p/Deyy0Yem9GU"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  }
+}

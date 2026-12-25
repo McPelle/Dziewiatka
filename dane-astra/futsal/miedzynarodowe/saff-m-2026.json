@@ -1,0 +1,94 @@
+{
+  "nazwa": {
+    "wartosc": "SAFF Futsal Championship",
+    "zrodla": [
+      "https://saffederation.org/maldives-crowned-champions-of-the-inaugural-2026-saff-futsal-championship/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "uczestnicy": {
+    "wartosc": [
+      "Bangladesh",
+      "Bhutan",
+      "India",
+      "Maldives",
+      "Nepal",
+      "Pakistan",
+      "Sri Lanka"
+    ],
+    "zrodla": [
+      "https://saffederation.org/maldives-crowned-champions-of-the-inaugural-2026-saff-futsal-championship/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "miasto": {
+    "wartosc": "Bangkok",
+    "zrodla": [
+      "https://saffederation.org/maldives-crowned-champions-of-the-inaugural-2026-saff-futsal-championship/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "obiekty": {
+    "wartosc": [
+      "Nonthaburi Stadium",
+      "Hua Mak Indoor Stadium"
+    ],
+    "zrodla": [
+      "https://saffederation.org/maldives-crowned-champions-of-the-inaugural-2026-saff-futsal-championship/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "od": {
+    "wartosc": "2026-01-14",
+    "zrodla": [
+      "https://saffederation.org/maldives-crowned-champions-of-the-inaugural-2026-saff-futsal-championship/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "do": {
+    "wartosc": "2026-01-26",
+    "zrodla": [
+      "https://saffederation.org/maldives-crowned-champions-of-the-inaugural-2026-saff-futsal-championship/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "mecze": {
+    "wartosc": 21,
+    "zrodla": [
+      "https://saffederation.org/maldives-crowned-champions-of-the-inaugural-2026-saff-futsal-championship/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "gole": {
+    "wartosc": 129,
+    "zrodla": [
+      "https://saffederation.org/maldives-crowned-champions-of-the-inaugural-2026-saff-futsal-championship/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "zwyciezca": {
+    "wartosc": "Maldives",
+    "zrodla": [
+      "https://saffederation.org/maldives-crowned-champions-of-the-inaugural-2026-saff-futsal-championship/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  }
+}

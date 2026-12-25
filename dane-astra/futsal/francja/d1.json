@@ -1,0 +1,60 @@
+{
+  "kraj": {
+    "wartosc": "Francja",
+    "zrodla": [
+      "https://media.fff.fr/uploads/documents/cffs-260609.pdf#page=2"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "nazwa": {
+    "wartosc": "Championnat de France D1 Futsal",
+    "zrodla": [
+      "https://media.fff.fr/uploads/documents/cffs-260609.pdf#page=2"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "liczba_druzyn": {
+    "wartosc": 12,
+    "zrodla": [
+      "https://media.fff.fr/uploads/documents/cffs-260609.pdf#page=2"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "uczestnicy": {
+    "wartosc": [
+      "Artistes Futsal",
+      "AS Avion Futsal",
+      "Etoile Lavalloise FC",
+      "Garges Djibson Futsal",
+      "Goal Futsal Club",
+      "Montpellier Méditerranée Futsal",
+      "Nantes Métropole Futsal",
+      "Nice Futsal Club",
+      "Paris Acasa Futsal",
+      "Sporting Club Paris",
+      "Toulon Métropole Futsal",
+      "UJS Toulouse"
+    ],
+    "zrodla": [
+      "https://media.fff.fr/uploads/documents/cffs-260609.pdf#page=2"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "status_listy": {
+    "wartosc": "Wykaz przygotowawczy FFF. Możliwe zmiany po odwołaniach.",
+    "zrodla": [
+      "https://media.fff.fr/uploads/documents/cffs-260609.pdf#page=2"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  }
+}

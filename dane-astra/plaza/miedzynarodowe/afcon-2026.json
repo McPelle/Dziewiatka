@@ -1,0 +1,39 @@
+{
+  "nazwa": {
+    "wartosc": "CAF Beach Soccer Africa Cup of Nations Senegal 2026",
+    "zrodla": [
+      "https://www.cafonline.com/en/caf-beach-soccer-africa-cup-of-nations/news/everything-you-need-to-know-about-the-caf-beach-soccer-africa-cup-of-nations-senegal-2026/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "grupa_A": {
+    "wartosc": [
+      "Senegal",
+      "Mozambique",
+      "Uganda",
+      "Ghana"
+    ],
+    "zrodla": [
+      "https://www.cafonline.com/en/caf-beach-soccer-africa-cup-of-nations/news/everything-you-need-to-know-about-the-caf-beach-soccer-africa-cup-of-nations-senegal-2026/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "grupa_B": {
+    "wartosc": [
+      "Mauritania",
+      "Morocco",
+      "Malawi",
+      "Angola"
+    ],
+    "zrodla": [
+      "https://www.cafonline.com/en/caf-beach-soccer-africa-cup-of-nations/news/everything-you-need-to-know-about-the-caf-beach-soccer-africa-cup-of-nations-senegal-2026/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  }
+}

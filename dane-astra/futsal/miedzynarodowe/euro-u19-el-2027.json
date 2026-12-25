@@ -1,0 +1,196 @@
+{
+  "nazwa": {
+    "wartosc": "UEFA Under-19 Futsal EURO 2027",
+    "zrodla": [
+      "https://www.uefa.com/futsalunder19/news/02a9-21acb7f21695-a7efa0163c33-1000--2027-under-19-futsal-euro-preliminary-and-main-round-draws/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "data_losowania_komunikat": {
+    "wartosc": "2026-10-02",
+    "zrodla": [
+      "https://www.uefa.com/futsalunder19/news/02a9-21acb7f21695-a7efa0163c33-1000--2027-under-19-futsal-euro-preliminary-and-main-round-draws/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "liczba_reprezentacji_w_eliminacjach": {
+    "wartosc": 37,
+    "zrodla": [
+      "https://www.uefa.com/futsalunder19/news/02a9-21acb7f21695-a7efa0163c33-1000--2027-under-19-futsal-euro-preliminary-and-main-round-draws/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "gospodarz_finalow": {
+    "wartosc": "Kazakhstan",
+    "zrodla": [
+      "https://www.uefa.com/futsalunder19/news/02a9-21acb7f21695-a7efa0163c33-1000--2027-under-19-futsal-euro-preliminary-and-main-round-draws/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "miasto_finalow": {
+    "wartosc": "Astana",
+    "zrodla": [
+      "https://www.uefa.com/futsalunder19/news/02a9-21acb7f21695-a7efa0163c33-1000--2027-under-19-futsal-euro-preliminary-and-main-round-draws/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "hala_finalow": {
+    "wartosc": "Jekpe-Jek Hall",
+    "zrodla": [
+      "https://www.uefa.com/futsalunder19/news/02a9-21acb7f21695-a7efa0163c33-1000--2027-under-19-futsal-euro-preliminary-and-main-round-draws/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "wstepna_A": {
+    "wartosc": [
+      "Kosovo",
+      "Estonia",
+      "Gibraltar",
+      "San Marino (hosts)"
+    ],
+    "zrodla": [
+      "https://www.uefa.com/futsalunder19/news/02a9-21acb7f21695-a7efa0163c33-1000--2027-under-19-futsal-euro-preliminary-and-main-round-draws/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "wstepna_B": {
+    "wartosc": [
+      "Andorra",
+      "Georgia",
+      "Lithuania (hosts)",
+      "Albania"
+    ],
+    "zrodla": [
+      "https://www.uefa.com/futsalunder19/news/02a9-21acb7f21695-a7efa0163c33-1000--2027-under-19-futsal-euro-preliminary-and-main-round-draws/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "wstepna_C": {
+    "wartosc": [
+      "Germany",
+      "Malta (hosts)",
+      "North Macedonia",
+      "Israel"
+    ],
+    "zrodla": [
+      "https://www.uefa.com/futsalunder19/news/02a9-21acb7f21695-a7efa0163c33-1000--2027-under-19-futsal-euro-preliminary-and-main-round-draws/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "glowna_1": {
+    "wartosc": [
+      "Slovenia (hosts)",
+      "Belgium",
+      "Belarus",
+      "Preliminary round Group B winners"
+    ],
+    "zrodla": [
+      "https://www.uefa.com/futsalunder19/news/02a9-21acb7f21695-a7efa0163c33-1000--2027-under-19-futsal-euro-preliminary-and-main-round-draws/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "glowna_2": {
+    "wartosc": [
+      "Italy (hosts)",
+      "Serbia",
+      "Finland",
+      "Montenegro"
+    ],
+    "zrodla": [
+      "https://www.uefa.com/futsalunder19/news/02a9-21acb7f21695-a7efa0163c33-1000--2027-under-19-futsal-euro-preliminary-and-main-round-draws/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "glowna_3": {
+    "wartosc": [
+      "France",
+      "Bosnia and Herzegovina",
+      "Slovakia",
+      "Moldova (hosts)"
+    ],
+    "zrodla": [
+      "https://www.uefa.com/futsalunder19/news/02a9-21acb7f21695-a7efa0163c33-1000--2027-under-19-futsal-euro-preliminary-and-main-round-draws/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "glowna_4": {
+    "wartosc": [
+      "Czechia",
+      "Türkiye (hosts)",
+      "Latvia",
+      "Preliminary round Group A winners"
+    ],
+    "zrodla": [
+      "https://www.uefa.com/futsalunder19/news/02a9-21acb7f21695-a7efa0163c33-1000--2027-under-19-futsal-euro-preliminary-and-main-round-draws/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "glowna_5": {
+    "wartosc": [
+      "Spain",
+      "Hungary",
+      "Netherlands",
+      "Romania (hosts)"
+    ],
+    "zrodla": [
+      "https://www.uefa.com/futsalunder19/news/02a9-21acb7f21695-a7efa0163c33-1000--2027-under-19-futsal-euro-preliminary-and-main-round-draws/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "glowna_6": {
+    "wartosc": [
+      "Portugal (hosts)",
+      "Poland",
+      "England",
+      "Preliminary round Group C winners"
+    ],
+    "zrodla": [
+      "https://www.uefa.com/futsalunder19/news/02a9-21acb7f21695-a7efa0163c33-1000--2027-under-19-futsal-euro-preliminary-and-main-round-draws/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "glowna_7": {
+    "wartosc": [
+      "Ukraine",
+      "Croatia (hosts)",
+      "Greece",
+      "Azerbaijan"
+    ],
+    "zrodla": [
+      "https://www.uefa.com/futsalunder19/news/02a9-21acb7f21695-a7efa0163c33-1000--2027-under-19-futsal-euro-preliminary-and-main-round-draws/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "nazwa": {
+    "wartosc": "Puchar Polski kobiet w futsalu",
+    "zrodla": [
+      "https://www.pzpn.pl/federacja/aktualnosci/2026-12-02/pary-pierwszej-rundy-pucharu-polski-w-futsalu-kobiet"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "losowanie": {
+    "wartosc": "2026-12-02",
+    "zrodla": [
+      "https://www.pzpn.pl/federacja/aktualnosci/2026-12-02/pary-pierwszej-rundy-pucharu-polski-w-futsalu-kobiet"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "terminy": {
+    "wartosc": [
+      "2027-01-02",
+      "2027-01-03",
+      "2027-01-06"
+    ],
+    "zrodla": [
+      "https://www.pzpn.pl/federacja/aktualnosci/2026-12-02/pary-pierwszej-rundy-pucharu-polski-w-futsalu-kobiet"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "makroregion_I": {
+    "wartosc": [
+      "GKS Polonia Iłowo (W-MZPN) – BKS Tęcza Biskupiec",
+      "Łódzki ZPN – AZS-AWF Warszawa",
+      "Unia Ostrów Mazowiecka (Mazowiecki ZPN) – Orlęta Czyżew",
+      "WOLNY LOS – AS Stomil Olsztyn",
+      "AZS II KU Uniwersytetu Warszawy – Helios Białystok"
+    ],
+    "zrodla": [
+      "https://www.pzpn.pl/federacja/aktualnosci/2026-12-02/pary-pierwszej-rundy-pucharu-polski-w-futsalu-kobiet"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "makroregion_II": {
+    "wartosc": [
+      "Wikęd Luzino (Pomorski ZPN) – Tęcza Bydgoszcz",
+      "Wielkopolski ZPN – TAF Toruń",
+      "Pogoń Szczecin Sp. z o. o. (Zachodniopomorski ZPN) – WOLNY LOS",
+      "GKS Gedania 1922 – AP Chemik Bydgoszcz",
+      "GSS Grodzisk Wielkopolski – Energetyk Junior Gryfino"
+    ],
+    "zrodla": [
+      "https://www.pzpn.pl/federacja/aktualnosci/2026-12-02/pary-pierwszej-rundy-pucharu-polski-w-futsalu-kobiet"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "makroregion_III": {
+    "wartosc": [
+      "Dolnośląski ZPN – KS KOMAX Unia Opole",
+      "Reprezentacja Policji (Lubuski ZPN) – Chaos Wrocław",
+      "Śląski ZPN – MTS Knurów",
+      "LKS Tęcza Wielowieś – KKS Wisła Skoczów",
+      "LUKS ROLNIK II Biedrzychowice – Głogówek – TS ROW Rybnik"
+    ],
+    "zrodla": [
+      "https://www.pzpn.pl/federacja/aktualnosci/2026-12-02/pary-pierwszej-rundy-pucharu-polski-w-futsalu-kobiet"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "makroregion_IV": {
+    "wartosc": [
+      "PCRM/KU AZS Politechnika Rzeszowska (Podkarpacki ZPN) – TS Iskra Tarnów",
+      "FSA Kraków (Małopolski ZPN) – KS Tyniec",
+      "Lubelski ZPN – SKS Futsal Team II Wierzbno",
+      "Świętokrzyski ZPN – Puszcza Niepołomice",
+      "KU AZS PWSZ w Tarnowie – Pogorzanka Pogorzyce",
+      "Jutrzenka Giebułtów – Olimpia Osieczany"
+    ],
+    "zrodla": [
+      "https://www.pzpn.pl/federacja/aktualnosci/2026-12-02/pary-pierwszej-rundy-pucharu-polski-w-futsalu-kobiet"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  }
+}

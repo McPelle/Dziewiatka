@@ -1,0 +1,55 @@
+{
+  "kraj": {
+    "wartosc": "Polska",
+    "zrodla": [
+      "https://kobiecyfutbol.pl/i-liga-futsalu-kobiet-makroregion-4-2026-2027/",
+      "https://tarnow.pl/Dla-mieszkancow/Aktualnosci/Sport/Ruszaja-futsalowe-rozgrywki-kobiet",
+      "https://www.pzpn.pl/federacja/aktualnosci/2026-12-02/pary-pierwszej-rundy-pucharu-polski-w-futsalu-kobiet"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": false
+  },
+  "nazwa": {
+    "wartosc": "I liga futsalu kobiet • makroregion IV",
+    "zrodla": [
+      "https://kobiecyfutbol.pl/i-liga-futsalu-kobiet-makroregion-4-2026-2027/",
+      "https://tarnow.pl/Dla-mieszkancow/Aktualnosci/Sport/Ruszaja-futsalowe-rozgrywki-kobiet",
+      "https://www.pzpn.pl/federacja/aktualnosci/2026-12-02/pary-pierwszej-rundy-pucharu-polski-w-futsalu-kobiet"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": false
+  },
+  "liczba_druzyn": {
+    "wartosc": 8,
+    "zrodla": [
+      "https://kobiecyfutbol.pl/i-liga-futsalu-kobiet-makroregion-4-2026-2027/",
+      "https://tarnow.pl/Dla-mieszkancow/Aktualnosci/Sport/Ruszaja-futsalowe-rozgrywki-kobiet",
+      "https://www.pzpn.pl/federacja/aktualnosci/2026-12-02/pary-pierwszej-rundy-pucharu-polski-w-futsalu-kobiet"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": false
+  },
+  "uczestnicy": {
+    "wartosc": [
+      "TS Iskra Tarnów",
+      "SKS Futsal Team II Wierzbno",
+      "Olimpia Osieczany",
+      "KU AZS PWSZ w Tarnowie",
+      "Puszcza Niepołomice",
+      "Pogorzanka Pogorzyce",
+      "Jutrzenka Giebułtów",
+      "KS Tyniec"
+    ],
+    "zrodla": [
+      "https://kobiecyfutbol.pl/i-liga-futsalu-kobiet-makroregion-4-2026-2027/",
+      "https://tarnow.pl/Dla-mieszkancow/Aktualnosci/Sport/Ruszaja-futsalowe-rozgrywki-kobiet",
+      "https://www.pzpn.pl/federacja/aktualnosci/2026-12-02/pary-pierwszej-rundy-pucharu-polski-w-futsalu-kobiet"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": false
+  }
+}

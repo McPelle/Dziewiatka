@@ -1,0 +1,97 @@
+{
+  "nazwa": {
+    "wartosc": "Taça de Portugal de Futsal Placard",
+    "zrodla": [
+      "https://www.fpf.pt/Portals/0/CO%20223_TACA%20DE%20PORTUGAL%20FUTSAL%20PLACARD%202026_2027_FORMATO_1.pdf"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "liczba_druzyn": {
+    "wartosc": 101,
+    "zrodla": [
+      "https://www.fpf.pt/Portals/0/CO%20223_TACA%20DE%20PORTUGAL%20FUTSAL%20PLACARD%202026_2027_FORMATO_1.pdf"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "liga_placard": {
+    "wartosc": 12,
+    "zrodla": [
+      "https://www.fpf.pt/Portals/0/CO%20223_TACA%20DE%20PORTUGAL%20FUTSAL%20PLACARD%202026_2027_FORMATO_1.pdf"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "ii_liga": {
+    "wartosc": 24,
+    "zrodla": [
+      "https://www.fpf.pt/Portals/0/CO%20223_TACA%20DE%20PORTUGAL%20FUTSAL%20PLACARD%202026_2027_FORMATO_1.pdf"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "iii_liga": {
+    "wartosc": 46,
+    "zrodla": [
+      "https://www.fpf.pt/Portals/0/CO%20223_TACA%20DE%20PORTUGAL%20FUTSAL%20PLACARD%202026_2027_FORMATO_1.pdf"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "okregowe": {
+    "wartosc": 19,
+    "zrodla": [
+      "https://www.fpf.pt/Portals/0/CO%20223_TACA%20DE%20PORTUGAL%20FUTSAL%20PLACARD%202026_2027_FORMATO_1.pdf"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "liczba_rund_przed_final_eight": {
+    "wartosc": 5,
+    "zrodla": [
+      "https://www.fpf.pt/Portals/0/CO%20223_TACA%20DE%20PORTUGAL%20FUTSAL%20PLACARD%202026_2027_FORMATO_1.pdf"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "wolne_losy_runda_1": {
+    "wartosc": 25,
+    "zrodla": [
+      "https://www.fpf.pt/Portals/0/CO%20223_TACA%20DE%20PORTUGAL%20FUTSAL%20PLACARD%202026_2027_FORMATO_1.pdf"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "liczba_klubow_w_iii_lidze": {
+    "wartosc": 50,
+    "zrodla": [
+      "https://www.fpf.pt/Portals/0/CO%20223_TACA%20DE%20PORTUGAL%20FUTSAL%20PLACARD%202026_2027_FORMATO_1.pdf"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "rezerwy_wykluczone_z_pucharu": {
+    "wartosc": [
+      "CRC Quinta Lombos B",
+      "CR Leões Porto Salvo B",
+      "GCR Nun´Álvares B",
+      "SL Benfica B"
+    ],
+    "zrodla": [
+      "https://www.fpf.pt/Portals/0/CO%20223_TACA%20DE%20PORTUGAL%20FUTSAL%20PLACARD%202026_2027_FORMATO_1.pdf"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  }
+}

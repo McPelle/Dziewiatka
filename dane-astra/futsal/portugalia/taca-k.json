@@ -1,0 +1,92 @@
+{
+  "nazwa": {
+    "wartosc": "Taça de Portugal Feminina de Futsal Placard",
+    "zrodla": [
+      "https://www.fpf.pt/Portals/0/CO220_TP%20FemFutsal%20PLACARD_Formato_26_27_Formato_VF_1.pdf"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "liczba_druzyn": {
+    "wartosc": 93,
+    "zrodla": [
+      "https://www.fpf.pt/Portals/0/CO220_TP%20FemFutsal%20PLACARD_Formato_26_27_Formato_VF_1.pdf"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "liga_feminina_placard": {
+    "wartosc": 10,
+    "zrodla": [
+      "https://www.fpf.pt/Portals/0/CO220_TP%20FemFutsal%20PLACARD_Formato_26_27_Formato_VF_1.pdf"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "ii_liga": {
+    "wartosc": 16,
+    "zrodla": [
+      "https://www.fpf.pt/Portals/0/CO220_TP%20FemFutsal%20PLACARD_Formato_26_27_Formato_VF_1.pdf"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "okregowe": {
+    "wartosc": 67,
+    "zrodla": [
+      "https://www.fpf.pt/Portals/0/CO220_TP%20FemFutsal%20PLACARD_Formato_26_27_Formato_VF_1.pdf"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "liczba_rund_przed_final_four": {
+    "wartosc": 5,
+    "zrodla": [
+      "https://www.fpf.pt/Portals/0/CO220_TP%20FemFutsal%20PLACARD_Formato_26_27_Formato_VF_1.pdf"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "wolne_losy_runda_1": {
+    "wartosc": 5,
+    "zrodla": [
+      "https://www.fpf.pt/Portals/0/CO220_TP%20FemFutsal%20PLACARD_Formato_26_27_Formato_VF_1.pdf"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "runda_2_norte": {
+    "wartosc": 16,
+    "zrodla": [
+      "https://www.fpf.pt/Portals/0/CO220_TP%20FemFutsal%20PLACARD_Formato_26_27_Formato_VF_1.pdf"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "runda_2_centro": {
+    "wartosc": 14,
+    "zrodla": [
+      "https://www.fpf.pt/Portals/0/CO220_TP%20FemFutsal%20PLACARD_Formato_26_27_Formato_VF_1.pdf"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "runda_2_sul": {
+    "wartosc": 14,
+    "zrodla": [
+      "https://www.fpf.pt/Portals/0/CO220_TP%20FemFutsal%20PLACARD_Formato_26_27_Formato_VF_1.pdf"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  }
+}

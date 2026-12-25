@@ -1,0 +1,124 @@
+{
+  "kraj": {
+    "wartosc": "Polska",
+    "zrodla": [
+      "https://futsalkolobrzeg.pl/beach-soccer-kolobrzeg-2026/",
+      "https://www.gostynin24.pl/artykul/16182%2Co-dwa-gole-od-ekstraklasy-o-kilka-minut-od-awansu",
+      "https://lodzkips.pl/2026/07/13/pierwszoligowe-druzyny-z-lodzkiego-bez-awansu-do-ekstraklasy-beach-soccera/",
+      "https://lodzkifutbol.pl/beach-soccer-bez-sukcesow-w-gdansku/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": false
+  },
+  "nazwa": {
+    "wartosc": "1 Liga Beach Soccer",
+    "zrodla": [
+      "https://futsalkolobrzeg.pl/beach-soccer-kolobrzeg-2026/",
+      "https://www.gostynin24.pl/artykul/16182%2Co-dwa-gole-od-ekstraklasy-o-kilka-minut-od-awansu",
+      "https://lodzkips.pl/2026/07/13/pierwszoligowe-druzyny-z-lodzkiego-bez-awansu-do-ekstraklasy-beach-soccera/",
+      "https://lodzkifutbol.pl/beach-soccer-bez-sukcesow-w-gdansku/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": false
+  },
+  "uczestnicy": {
+    "wartosc": [
+      "Beach Soccer Kołobrzeg",
+      "KS Jaworzanka 1946 Jawor",
+      "UKS Trampkarz 22 Zabrze",
+      "LKS Błękitni Ciosny",
+      "Heiro Rzeszów",
+      "Futsal BKS Stal Bielsko-Biała",
+      "FBS Kolbudy",
+      "LZS Izbiszcze",
+      "GregoBus Poker Team Lublin",
+      "BSC Termy Poddębice",
+      "Gwiazda Ruda Śląska",
+      "MKP Boruta Zgierz",
+      "KS Rekord Brzeziny",
+      "BSC Przystanek Jantar",
+      "Zdrowie Garwolin"
+    ],
+    "zrodla": [
+      "https://futsalkolobrzeg.pl/beach-soccer-kolobrzeg-2026/",
+      "https://www.gostynin24.pl/artykul/16182%2Co-dwa-gole-od-ekstraklasy-o-kilka-minut-od-awansu",
+      "https://lodzkips.pl/2026/07/13/pierwszoligowe-druzyny-z-lodzkiego-bez-awansu-do-ekstraklasy-beach-soccera/",
+      "https://lodzkifutbol.pl/beach-soccer-bez-sukcesow-w-gdansku/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": false
+  },
+  "mecze_kolobrzegu": {
+    "wartosc": [
+      "Grupa | Beach Soccer Kołobrzeg 11–2 KS Jaworzanka 1946 Jawor",
+      "Grupa | Beach Soccer Kołobrzeg 12–0 UKS Trampkarz 22 Zabrze",
+      "Grupa | Beach Soccer Kołobrzeg 6–5 LKS Błękitni Ciosny",
+      "1/8 | Beach Soccer Kołobrzeg 5–1 Heiro Rzeszów",
+      "1/4 | Beach Soccer Kołobrzeg 8–3 Futsal BKS Stal Bielsko-Biała",
+      "1/2 | Beach Soccer Kołobrzeg 3–4 FBS Kolbudy"
+    ],
+    "zrodla": [
+      "https://futsalkolobrzeg.pl/beach-soccer-kolobrzeg-2026/",
+      "https://www.gostynin24.pl/artykul/16182%2Co-dwa-gole-od-ekstraklasy-o-kilka-minut-od-awansu"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "awans": {
+    "wartosc": [
+      "FBS Kolbudy",
+      "LZS Izbiszcze"
+    ],
+    "zrodla": [
+      "https://www.gostynin24.pl/artykul/16182%2Co-dwa-gole-od-ekstraklasy-o-kilka-minut-od-awansu",
+      "https://lodzkips.pl/2026/07/13/pierwszoligowe-druzyny-z-lodzkiego-bez-awansu-do-ekstraklasy-beach-soccera/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": false
+  },
+  "inne_wyniki_1_8": {
+    "wartosc": [
+      "BSC Termy Poddębice 3–5 Gwiazda Ruda Śląska",
+      "MKP Boruta Zgierz 3–4 GregoBus Poker Team Lublin",
+      "KS Rekord Brzeziny 2–4 Futsal BKS Stal Bielsko-Biała"
+    ],
+    "zrodla": [
+      "https://lodzkips.pl/2026/07/13/pierwszoligowe-druzyny-z-lodzkiego-bez-awansu-do-ekstraklasy-beach-soccera/",
+      "https://lodzkifutbol.pl/beach-soccer-bez-sukcesow-w-gdansku/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": false
+  },
+  "nazwaWGrze": {
+    "wartosc": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      "BSC Termy Poddębice",
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "zrodla": [
+      "https://lodzkips.pl/2026/07/13/pierwszoligowe-druzyny-z-lodzkiego-bez-awansu-do-ekstraklasy-beach-soccera/",
+      "https://lodzkifutbol.pl/beach-soccer-bez-sukcesow-w-gdansku/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": false
+  }
+}

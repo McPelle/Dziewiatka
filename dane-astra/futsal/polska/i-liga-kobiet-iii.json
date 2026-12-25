@@ -1,0 +1,58 @@
+{
+  "kraj": {
+    "wartosc": "Polska",
+    "zrodla": [
+      "https://kobiecyfutbol.pl/i-liga-futsalu-kobiet-makroregion-3-2026-2027/",
+      "https://opolska360.pl/futsalistki-komax-unia-opole-i-rolnik-ii-glogowek-ruszaja-do-gry",
+      "https://przeglad.nazwa.pl/pora-na-futsal",
+      "https://www.pzpn.pl/federacja/aktualnosci/2026-12-02/pary-pierwszej-rundy-pucharu-polski-w-futsalu-kobiet"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": false
+  },
+  "nazwa": {
+    "wartosc": "I liga futsalu kobiet • makroregion III",
+    "zrodla": [
+      "https://kobiecyfutbol.pl/i-liga-futsalu-kobiet-makroregion-3-2026-2027/",
+      "https://opolska360.pl/futsalistki-komax-unia-opole-i-rolnik-ii-glogowek-ruszaja-do-gry",
+      "https://przeglad.nazwa.pl/pora-na-futsal",
+      "https://www.pzpn.pl/federacja/aktualnosci/2026-12-02/pary-pierwszej-rundy-pucharu-polski-w-futsalu-kobiet"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": false
+  },
+  "liczba_druzyn": {
+    "wartosc": 7,
+    "zrodla": [
+      "https://kobiecyfutbol.pl/i-liga-futsalu-kobiet-makroregion-3-2026-2027/",
+      "https://opolska360.pl/futsalistki-komax-unia-opole-i-rolnik-ii-glogowek-ruszaja-do-gry",
+      "https://przeglad.nazwa.pl/pora-na-futsal",
+      "https://www.pzpn.pl/federacja/aktualnosci/2026-12-02/pary-pierwszej-rundy-pucharu-polski-w-futsalu-kobiet"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": false
+  },
+  "uczestnicy": {
+    "wartosc": [
+      "Chaos Wrocław",
+      "LKS Tęcza Wielowieś",
+      "MTS Knurów",
+      "TS ROW Rybnik",
+      "LUKS Rolnik II Biedrzychowice-Głogówek",
+      "KS Komax Unia Opole",
+      "KKS Wisła Skoczów"
+    ],
+    "zrodla": [
+      "https://kobiecyfutbol.pl/i-liga-futsalu-kobiet-makroregion-3-2026-2027/",
+      "https://opolska360.pl/futsalistki-komax-unia-opole-i-rolnik-ii-glogowek-ruszaja-do-gry",
+      "https://przeglad.nazwa.pl/pora-na-futsal",
+      "https://www.pzpn.pl/federacja/aktualnosci/2026-12-02/pary-pierwszej-rundy-pucharu-polski-w-futsalu-kobiet"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": false
+  }
+}

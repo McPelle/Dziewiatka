@@ -1,0 +1,142 @@
+{
+  "kraj": {
+    "wartosc": "Portugalia",
+    "zrodla": [
+      "https://resultados.fpf.pt/Competition/Details?competitionId=29307&seasonId=105",
+      "https://www.cm-nazare.pt/autarquia/noticias/noticia/acd-o-sotao-revalida-titulo-de-campeao-nacional-de-futebol-de-praia"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "nazwa": {
+    "wartosc": "Campeonato Elite Futebol Praia",
+    "zrodla": [
+      "https://resultados.fpf.pt/Competition/Details?competitionId=29307&seasonId=105",
+      "https://www.cm-nazare.pt/autarquia/noticias/noticia/acd-o-sotao-revalida-titulo-de-campeao-nacional-de-futebol-de-praia"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "liczba_druzyn": {
+    "wartosc": 8,
+    "zrodla": [
+      "https://resultados.fpf.pt/Competition/Details?competitionId=29307&seasonId=105",
+      "https://www.cm-nazare.pt/autarquia/noticias/noticia/acd-o-sotao-revalida-titulo-de-campeao-nacional-de-futebol-de-praia"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "uczestnicy": {
+    "wartosc": [
+      "Acd O Sótão",
+      "Vila Flor Sc",
+      "Grap Hallstar",
+      "Gd Sesimbra",
+      "Gdu Ericeirense",
+      "Cf Chelas",
+      "Leixões Sc",
+      "Ad Buarcos 2017"
+    ],
+    "zrodla": [
+      "https://resultados.fpf.pt/Competition/Details?competitionId=29307&seasonId=105",
+      "https://www.cm-nazare.pt/autarquia/noticias/noticia/acd-o-sotao-revalida-titulo-de-campeao-nacional-de-futebol-de-praia"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "mecze_w_pierwszej_fazie_w_kolejnosci_tabeli": {
+    "wartosc": [
+      12,
+      12,
+      12,
+      12,
+      12,
+      12,
+      12,
+      0
+    ],
+    "zrodla": [
+      "https://resultados.fpf.pt/Competition/Details?competitionId=29307&seasonId=105",
+      "https://www.cm-nazare.pt/autarquia/noticias/noticia/acd-o-sotao-revalida-titulo-de-campeao-nacional-de-futebol-de-praia"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "punkty_w_kolejnosci_tabeli": {
+    "wartosc": [
+      30,
+      26,
+      20,
+      15,
+      12,
+      9,
+      5,
+      0
+    ],
+    "zrodla": [
+      "https://resultados.fpf.pt/Competition/Details?competitionId=29307&seasonId=105",
+      "https://www.cm-nazare.pt/autarquia/noticias/noticia/acd-o-sotao-revalida-titulo-de-campeao-nacional-de-futebol-de-praia"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "polfinaly": {
+    "wartosc": [
+      "Acd O Sótão 3–2 Gd Sesimbra",
+      "Vila Flor Sc 4–2 Grap Hallstar"
+    ],
+    "zrodla": [
+      "https://resultados.fpf.pt/Competition/Details?competitionId=29307&seasonId=105",
+      "https://www.cm-nazare.pt/autarquia/noticias/noticia/acd-o-sotao-revalida-titulo-de-campeao-nacional-de-futebol-de-praia"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "trzecie_miejsce_mecz": {
+    "wartosc": "Gd Sesimbra 2–1 Grap",
+    "zrodla": [
+      "https://resultados.fpf.pt/Competition/Details?competitionId=29307&seasonId=105",
+      "https://www.cm-nazare.pt/autarquia/noticias/noticia/acd-o-sotao-revalida-titulo-de-campeao-nacional-de-futebol-de-praia"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "final": {
+    "wartosc": "ACD O Sótão 4–3 Vila Flor SC",
+    "zrodla": [
+      "https://resultados.fpf.pt/Competition/Details?competitionId=29307&seasonId=105",
+      "https://www.cm-nazare.pt/autarquia/noticias/noticia/acd-o-sotao-revalida-titulo-de-campeao-nacional-de-futebol-de-praia"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "data_finalu": {
+    "wartosc": "2026-08-23",
+    "zrodla": [
+      "https://resultados.fpf.pt/Competition/Details?competitionId=29307&seasonId=105",
+      "https://www.cm-nazare.pt/autarquia/noticias/noticia/acd-o-sotao-revalida-titulo-de-campeao-nacional-de-futebol-de-praia"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "obiekt_finalu": {
+    "wartosc": "Complexo Desportivo da Rodovia, Braga",
+    "zrodla": [
+      "https://resultados.fpf.pt/Competition/Details?competitionId=29307&seasonId=105",
+      "https://www.cm-nazare.pt/autarquia/noticias/noticia/acd-o-sotao-revalida-titulo-de-campeao-nacional-de-futebol-de-praia"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  }
+}

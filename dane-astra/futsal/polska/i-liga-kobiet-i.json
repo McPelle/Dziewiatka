@@ -1,0 +1,41 @@
+{
+  "kraj": {
+    "wartosc": "Polska",
+    "zrodla": [
+      "https://regionalnyfutbol.pl/liga%2Ci-liga-futsalu-kobiet-makroregion-i-sezon-2026-2027%2Ctabela-terminarz.html",
+      "https://kobiecyfutbol.pl/makroregion-i/",
+      "https://www.pzpn.pl/federacja/aktualnosci/2026-12-02/pary-pierwszej-rundy-pucharu-polski-w-futsalu-kobiet"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": false
+  },
+  "nazwa": {
+    "wartosc": "I liga futsalu kobiet • makroregion I",
+    "zrodla": [
+      "https://regionalnyfutbol.pl/liga%2Ci-liga-futsalu-kobiet-makroregion-i-sezon-2026-2027%2Ctabela-terminarz.html",
+      "https://kobiecyfutbol.pl/makroregion-i/",
+      "https://www.pzpn.pl/federacja/aktualnosci/2026-12-02/pary-pierwszej-rundy-pucharu-polski-w-futsalu-kobiet"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": false
+  },
+  "uczestnicy": {
+    "wartosc": [
+      "Helios Białystok",
+      "AZS-AWF Warszawa",
+      "AS Stomil Olsztyn",
+      "BKS Tęcza Biskupiec",
+      "Orlęta Czyżew"
+    ],
+    "zrodla": [
+      "https://regionalnyfutbol.pl/liga%2Ci-liga-futsalu-kobiet-makroregion-i-sezon-2026-2027%2Ctabela-terminarz.html",
+      "https://kobiecyfutbol.pl/makroregion-i/",
+      "https://www.pzpn.pl/federacja/aktualnosci/2026-12-02/pary-pierwszej-rundy-pucharu-polski-w-futsalu-kobiet"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": false
+  }
+}

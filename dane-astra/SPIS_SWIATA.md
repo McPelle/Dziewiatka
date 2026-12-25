@@ -7,7 +7,7 @@ Punktem wyjścia jest [wykaz FIFA z 2018 r.](https://resources.fifa.com/image/up
 - [ ] **Algieria** · futsal [M 2026](kadry/futsal/algieria.json) · plaża — · ligi do sprawdzenia
 - [ ] **Andora** · futsal [M 2026/27](kadry/futsal/andora.json) · plaża — · ligi do sprawdzenia
 - [ ] **Anglia** · futsal [M 2026, K 2026 (EURO 2027)](kadry/futsal/anglia.json) · plaża [M 2026, K 2026](kadry/plaza/anglia.json) · ligi do sprawdzenia
-- [ ] **Angola** · futsal [M 2026, K 2025](kadry/futsal/angola.json) · plaża — · ligi do sprawdzenia
+- [ ] **Angola** · futsal [M 2026, K 2025](kadry/futsal/angola.json) · plaża [M 2026](kadry/plaza/angola.json) · ligi do sprawdzenia
 - [ ] **Anguilla** · futsal — · plaża — · ligi do sprawdzenia
 - [ ] **Antigua i Barbuda** · futsal — · plaża — · ligi do sprawdzenia
 - [ ] **Arabia Saudyjska** · futsal [M 2025 (el. 2026)](kadry/futsal/arabia-saudyjska.json) · plaża [M 2026](kadry/plaza/arabia-saudyjska.json) · ligi do sprawdzenia
@@ -19,13 +19,13 @@ Punktem wyjścia jest [wykaz FIFA z 2018 r.](https://resources.fifa.com/image/up
 - [ ] **Azerbejdżan** · futsal [M 2026/27](kadry/futsal/azerbejdzan.json) · plaża [M 2026](kadry/plaza/azerbejdzan.json) · ligi do sprawdzenia
 - [ ] **Bahamy** · futsal — · plaża [M 2026, K 2026](kadry/plaza/bahamy.json) · ligi do sprawdzenia
 - [ ] **Bahrajn** · futsal [M 2025 (el. 2026), K 2025](kadry/futsal/bahrajn.json) · plaża [M 2026](kadry/plaza/bahrajn.json) · ligi do sprawdzenia
-- [ ] **Bangladesz** · futsal [M 2025 (el. 2026)](kadry/futsal/bangladesz.json) · plaża — · ligi do sprawdzenia
+- [ ] **Bangladesz** · futsal [M 2026, K 2026](kadry/futsal/bangladesz.json) · plaża — · ligi do sprawdzenia
 - [ ] **Barbados** · futsal — · plaża — · ligi do sprawdzenia
 - [ ] **Belgia** · futsal [M 2026/27, K 2026 (EURO 2027)](kadry/futsal/belgia.json) · plaża [M 2026, K 2026](kadry/plaza/belgia.json) · ligi do sprawdzenia
 - [ ] **Belize** · futsal — · plaża [M 2026](kadry/plaza/belize.json) · ligi do sprawdzenia
 - [ ] **Benin** · futsal — · plaża — · ligi do sprawdzenia
 - [ ] **Bermudy** · futsal — · plaża — · ligi do sprawdzenia
-- [ ] **Bhutan** · futsal — · plaża — · ligi do sprawdzenia
+- [ ] **Bhutan** · futsal [M 2026, K 2026](kadry/futsal/bhutan.json) · plaża — · ligi do sprawdzenia
 - [ ] **Białoruś** · futsal [M 2026/27, K 2026 (EURO 2027)](kadry/futsal/bialorus.json) · plaża [M 2026](kadry/plaza/bialorus.json) · ligi do sprawdzenia
 - [ ] **Boliwia** · futsal [M 2026, K 2025](kadry/futsal/boliwia.json) · plaża [M 2026](kadry/plaza/boliwia.json) · ligi do sprawdzenia
 - [ ] **Bośnia i Hercegowina** · futsal [M 2026/27, K 2026 (EURO 2027)](kadry/futsal/bosnia-i-hercegowina.json) · plaża — · ligi do sprawdzenia
@@ -35,7 +35,7 @@ Punktem wyjścia jest [wykaz FIFA z 2018 r.](https://resources.fifa.com/image/up
 - [ ] **Brytyjskie Wyspy Dziewicze** · futsal — · plaża — · ligi do sprawdzenia
 - [ ] **Bułgaria** · futsal [M 2026](kadry/futsal/bulgaria.json) · plaża — · ligi do sprawdzenia
 - [ ] **Burkina Faso** · futsal — · plaża — · ligi do sprawdzenia
-- [ ] **Burundi** · futsal — · plaża — · ligi do sprawdzenia
+- [ ] **Burundi** · futsal — · plaża [M 2026 (losowanie el.)](kadry/plaza/burundi.json) · ligi do sprawdzenia
 - [ ] **Chile** · futsal [M 2026, K 2025](kadry/futsal/chile.json) · plaża [M 2026](kadry/plaza/chile.json) · ligi do sprawdzenia
 - [ ] **Chiny** · futsal [M 2025 (el. 2026)](kadry/futsal/chiny.json) · plaża [M 2026](kadry/plaza/chiny.json) · ligi do sprawdzenia
 - [ ] **Chorwacja** · futsal [M 2026/27, K 2026 (EURO 2027)](kadry/futsal/chorwacja.json) · plaża — · ligi do sprawdzenia
@@ -59,7 +59,7 @@ Punktem wyjścia jest [wykaz FIFA z 2018 r.](https://resources.fifa.com/image/up
 - [ ] **Fidżi** · futsal [M 2025](kadry/futsal/fidzi.json) · plaża [M 2026](kadry/plaza/fidzi.json) · ligi do sprawdzenia
 - [ ] **Filipiny** · futsal [K 2025](kadry/futsal/filipiny.json) · plaża — · ligi do sprawdzenia
 - [ ] **Finlandia** · futsal [M 2026/27, K 2026 (EURO 2027)](kadry/futsal/finlandia.json) · plaża — · ligi do sprawdzenia
-- [ ] **Francja** · futsal [M 2026/27, K 2026 (EURO 2027)](kadry/futsal/francja.json) · plaża [M 2026](kadry/plaza/francja.json) · ligi do sprawdzenia
+- [ ] **Francja** · futsal [M 2026/27, K 2026 (EURO 2027)](kadry/futsal/francja.json) · plaża [M 2026](kadry/plaza/francja.json) · [Championnat de France D1 Futsal (12)](futsal/francja/d1.json) · [Championnat de France D2 Futsal (20)](futsal/francja/d2.json)
 - [ ] **Gabon** · futsal — · plaża — · ligi do sprawdzenia
 - [ ] **Gambia** · futsal — · plaża — · ligi do sprawdzenia
 - [ ] **Ghana** · futsal [M 2026](kadry/futsal/ghana.json) · plaża [M 2026](kadry/plaza/ghana.json) · ligi do sprawdzenia
@@ -75,11 +75,11 @@ Punktem wyjścia jest [wykaz FIFA z 2018 r.](https://resources.fifa.com/image/up
 - [ ] **Gwinea Bissau** · futsal — · plaża — · ligi do sprawdzenia
 - [ ] **Gwinea Równikowa** · futsal — · plaża — · ligi do sprawdzenia
 - [ ] **Haiti** · futsal [M 2024](kadry/futsal/haiti.json) · plaża — · ligi do sprawdzenia
-- [ ] **Hiszpania** · futsal [M 2026/27, K 2026 (EURO 2027)](kadry/futsal/hiszpania.json) · plaża [M 2026, K 2026](kadry/plaza/hiszpania.json) · [Liga Prime Futsal (16) ](futsal/hiszpania/liga-prime.json) · [Segunda División de Fútbol Sala (16)](futsal/hiszpania/segunda.json) · [Primera División Masculina (12)](plaza/hiszpania/primera-m.json) · [Primera División Femenina (11)](plaza/hiszpania/primera-k.json) · [Segunda División Masculina – Grupo A (12)](plaza/hiszpania/segunda-m-a.json) · [Segunda División Masculina – Grupo B (12)](plaza/hiszpania/segunda-m-b.json) · [Segunda División Femenina – Grupo A (11)](plaza/hiszpania/segunda-k-a.json) · [Segunda División Femenina – Grupo B (12)](plaza/hiszpania/segunda-k-b.json) · [División de Honor Cadete Masculina (6/10)](plaza/hiszpania/cadete-m.json)
+- [ ] **Hiszpania** · futsal [M 2026/27, K 2026 (EURO 2027)](kadry/futsal/hiszpania.json) · plaża [M 2026, K 2026](kadry/plaza/hiszpania.json) · [Liga Prime Futsal (16) ](futsal/hiszpania/liga-prime.json) · [Segunda División de Fútbol Sala (16)](futsal/hiszpania/segunda.json) · [Primera División Masculina (12)](plaza/hiszpania/primera-m.json) · [Primera División Femenina (11)](plaza/hiszpania/primera-k.json) · [Segunda División Masculina – Grupo A (12)](plaza/hiszpania/segunda-m-a.json) · [Segunda División Masculina – Grupo B (12)](plaza/hiszpania/segunda-m-b.json) · [Segunda División Femenina – Grupo A (11)](plaza/hiszpania/segunda-k-a.json) · [Segunda División Femenina – Grupo B (12)](plaza/hiszpania/segunda-k-b.json) · [División de Honor Cadete Masculina (6/10)](plaza/hiszpania/cadete-m.json) · [Primera FS Iberdrola (16)](futsal/hiszpania/primera-iberdrola.json)
 - [ ] **Holandia** · futsal [M 2026/27, K 2026 (EURO 2027)](kadry/futsal/holandia.json) · plaża [K 2026](kadry/plaza/holandia.json) · ligi do sprawdzenia
 - [ ] **Honduras** · futsal [M 2026](kadry/futsal/honduras.json) · plaża — · ligi do sprawdzenia
 - [ ] **Hongkong** · futsal [M 2025 (el. 2026), K 2025](kadry/futsal/hongkong.json) · plaża — · ligi do sprawdzenia
-- [ ] **Indie** · futsal [M 2025 (el. 2026), K 2025](kadry/futsal/indie.json) · plaża [M 2026](kadry/plaza/indie.json) · ligi do sprawdzenia
+- [ ] **Indie** · futsal [M 2026, K 2026](kadry/futsal/indie.json) · plaża [M 2026](kadry/plaza/indie.json) · ligi do sprawdzenia
 - [ ] **Indonezja** · futsal [M 2026, K 2025](kadry/futsal/indonezja.json) · plaża [M 2026](kadry/plaza/indonezja.json) · ligi do sprawdzenia
 - [ ] **Irak** · futsal [M 2025 (el. 2026), K 2025](kadry/futsal/irak.json) · plaża [M 2026](kadry/plaza/irak.json) · ligi do sprawdzenia
 - [ ] **Iran** · futsal [M 2025 (el. 2026), K 2025](kadry/futsal/iran.json) · plaża [M 2026](kadry/plaza/iran.json) · ligi do sprawdzenia
@@ -121,13 +121,13 @@ Punktem wyjścia jest [wykaz FIFA z 2018 r.](https://resources.fifa.com/image/up
 - [ ] **Madagaskar** · futsal [K 2025](kadry/futsal/madagaskar.json) · plaża [M 2026](kadry/plaza/madagaskar.json) · ligi do sprawdzenia
 - [ ] **Makau** · futsal [M 2025 (el. 2026), K 2025](kadry/futsal/makau.json) · plaża — · ligi do sprawdzenia
 - [ ] **Malawi** · futsal — · plaża [M 2026](kadry/plaza/malawi.json) · ligi do sprawdzenia
-- [ ] **Malediwy** · futsal [M 2025 (el. 2026)](kadry/futsal/malediwy.json) · plaża — · ligi do sprawdzenia
+- [ ] **Malediwy** · futsal [M 2026, K 2026](kadry/futsal/malediwy.json) · plaża — · ligi do sprawdzenia
 - [ ] **Malezja** · futsal [M 2025 (el. 2026)](kadry/futsal/malezja.json) · plaża [M 2026](kadry/plaza/malezja.json) · ligi do sprawdzenia
 - [ ] **Mali** · futsal — · plaża — · ligi do sprawdzenia
 - [ ] **Malta** · futsal [M 2026](kadry/futsal/malta.json) · plaża [M 2026](kadry/plaza/malta.json) · ligi do sprawdzenia
 - [ ] **Maroko** · futsal [M 2026, K 2025](kadry/futsal/maroko.json) · plaża [M 2026](kadry/plaza/maroko.json) · ligi do sprawdzenia
 - [ ] **Mauretania** · futsal [M 2026](kadry/futsal/mauretania.json) · plaża [M 2026](kadry/plaza/mauretania.json) · ligi do sprawdzenia
-- [ ] **Mauritius** · futsal — · plaża — · ligi do sprawdzenia
+- [ ] **Mauritius** · futsal — · plaża [M 2026 (losowanie el.)](kadry/plaza/mauritius.json) · ligi do sprawdzenia
 - [ ] **Meksyk** · futsal [M 2024, K 2025](kadry/futsal/meksyk.json) · plaża [M 2026, K 2026](kadry/plaza/meksyk.json) · ligi do sprawdzenia
 - [ ] **Mjanma (Birma)** · futsal [M 2025 (el. 2026), K 2025](kadry/futsal/mjanma-birma-.json) · plaża — · ligi do sprawdzenia
 - [ ] **Mołdawia** · futsal [M 2026/27](kadry/futsal/moldawia.json) · plaża [M 2026](kadry/plaza/moldawia.json) · ligi do sprawdzenia
@@ -135,7 +135,7 @@ Punktem wyjścia jest [wykaz FIFA z 2018 r.](https://resources.fifa.com/image/up
 - [ ] **Montserrat** · futsal — · plaża — · ligi do sprawdzenia
 - [ ] **Mozambik** · futsal [M 2026](kadry/futsal/mozambik.json) · plaża [M 2026](kadry/plaza/mozambik.json) · ligi do sprawdzenia
 - [ ] **Namibia** · futsal [M 2026, K 2025](kadry/futsal/namibia.json) · plaża — · ligi do sprawdzenia
-- [ ] **Nepal** · futsal — · plaża — · ligi do sprawdzenia
+- [ ] **Nepal** · futsal [M 2026, K 2026](kadry/futsal/nepal.json) · plaża — · ligi do sprawdzenia
 - [ ] **Niemcy** · futsal [M 2026/27](kadry/futsal/niemcy.json) · plaża [M 2026](kadry/plaza/niemcy.json) · [Futsal-Bundesliga (10)](futsal/niemcy/bundesliga.json)
 - [ ] **Niger** · futsal — · plaża — · ligi do sprawdzenia
 - [ ] **Nigeria** · futsal — · plaża [M 2026](kadry/plaza/nigeria.json) · ligi do sprawdzenia
@@ -144,15 +144,15 @@ Punktem wyjścia jest [wykaz FIFA z 2018 r.](https://resources.fifa.com/image/up
 - [ ] **Nowa Kaledonia** · futsal [M 2023](kadry/futsal/nowa-kaledonia.json) · plaża — · ligi do sprawdzenia
 - [ ] **Nowa Zelandia** · futsal [M 2025, K 2025](kadry/futsal/nowa-zelandia.json) · plaża — · ligi do sprawdzenia
 - [ ] **Oman** · futsal — · plaża [M 2026](kadry/plaza/oman.json) · ligi do sprawdzenia
-- [ ] **Pakistan** · futsal [M 2025 (el. 2026), K 2025](kadry/futsal/pakistan.json) · plaża — · ligi do sprawdzenia
+- [ ] **Pakistan** · futsal [M 2026, K 2026](kadry/futsal/pakistan.json) · plaża — · ligi do sprawdzenia
 - [ ] **Palestyna** · futsal [M 2025 (el. 2026), K 2025](kadry/futsal/palestyna.json) · plaża [M 2026](kadry/plaza/palestyna.json) · ligi do sprawdzenia
 - [ ] **Panama** · futsal [M 2024, K 2025](kadry/futsal/panama.json) · plaża [M 2026](kadry/plaza/panama.json) · ligi do sprawdzenia
 - [ ] **Papua-Nowa Gwinea** · futsal — · plaża [M 2026](kadry/plaza/papua-nowa-gwinea.json) · ligi do sprawdzenia
 - [ ] **Paragwaj** · futsal [M 2026, K 2025](kadry/futsal/paragwaj.json) · plaża [M 2026, K 2026](kadry/plaza/paragwaj.json) · ligi do sprawdzenia
 - [ ] **Peru** · futsal [M 2026, K 2025](kadry/futsal/peru.json) · plaża [M 2026](kadry/plaza/peru.json) · ligi do sprawdzenia
-- [ ] **Polska** · futsal [M 2026/27, K 2026 (EURO 2027)](kadry/futsal/polska.json) · plaża [M 2026, K 2026](kadry/plaza/polska.json) · [I Liga • grupa północna (12) ](futsal/polska/i-liga-polnoc.json), [I liga futsalu • grupa południowa (12) ](futsal/polska/i-liga-poludnie.json), [Futsal Ekstraklasa (15) ](futsal/polska/ekstraklasa.json), [Ekstraklasa mężczyzn (10) ](plaza/polska/ekstraklasa.json), [Ekstraliga kobiet (6) ](plaza/polska/ekstraliga-kobiet.json) · [II liga futsalu • makroregion I (7/8)](futsal/polska/ii-liga-i.json) · [II liga futsalu • makroregion II (8)](futsal/polska/ii-liga-ii.json) · [II liga futsalu • makroregion III (7)](futsal/polska/ii-liga-iii.json) · [II liga futsalu • makroregion IV (6)](futsal/polska/ii-liga-iv.json) · [Ekstraliga Futsalu Kobiet (11)](futsal/polska/ekstraliga-kobiet.json)
+- [ ] **Polska** · futsal [M 2026/27, K 2026 (EURO 2027)](kadry/futsal/polska.json) · plaża [M 2026, K 2026](kadry/plaza/polska.json) · [I Liga • grupa północna (12) ](futsal/polska/i-liga-polnoc.json), [I liga futsalu • grupa południowa (12) ](futsal/polska/i-liga-poludnie.json), [Futsal Ekstraklasa (15) ](futsal/polska/ekstraklasa.json), [Ekstraklasa mężczyzn (10) ](plaza/polska/ekstraklasa.json), [Ekstraliga kobiet (6) ](plaza/polska/ekstraliga-kobiet.json) · [II liga futsalu • makroregion I (7/8)](futsal/polska/ii-liga-i.json) · [II liga futsalu • makroregion II (8)](futsal/polska/ii-liga-ii.json) · [II liga futsalu • makroregion III (7)](futsal/polska/ii-liga-iii.json) · [II liga futsalu • makroregion IV (6)](futsal/polska/ii-liga-iv.json) · [Ekstraliga Futsalu Kobiet (11)](futsal/polska/ekstraliga-kobiet.json) · [I liga futsalu kobiet • makroregion I (5, częściowo)](futsal/polska/i-liga-kobiet-i.json) · [I liga futsalu kobiet • makroregion II (6)](futsal/polska/i-liga-kobiet-ii.json) · [I liga futsalu kobiet • makroregion III (7)](futsal/polska/i-liga-kobiet-iii.json) · [I liga futsalu kobiet • makroregion IV (8)](futsal/polska/i-liga-kobiet-iv.json) · [1 Liga Beach Soccer (15, częściowo)](plaza/polska/i-liga.json)
 - [ ] **Portoryko** · futsal — · plaża — · ligi do sprawdzenia
-- [ ] **Portugalia** · futsal [M 2026/27, K 2026 (EURO 2027)](kadry/futsal/portugalia.json) · plaża [M 2026, K 2026](kadry/plaza/portugalia.json) · ligi do sprawdzenia
+- [ ] **Portugalia** · futsal [M 2026/27, K 2026 (EURO 2027)](kadry/futsal/portugalia.json) · plaża [M 2026, K 2026](kadry/plaza/portugalia.json) · [Campeonato Elite Futebol Praia (8)](plaza/portugalia/elite.json)
 - [ ] **Republika Południowej Afryki** · futsal — · plaża — · ligi do sprawdzenia
 - [ ] **Republika Środkowoafrykańska** · futsal — · plaża — · ligi do sprawdzenia
 - [ ] **Republika Zielonego Przylądka** · futsal [M 2026](kadry/futsal/republika-zielonego-przyladka.json) · plaża — · ligi do sprawdzenia
@@ -166,7 +166,7 @@ Punktem wyjścia jest [wykaz FIFA z 2018 r.](https://resources.fifa.com/image/up
 - [ ] **Samoa** · futsal [M 2023](kadry/futsal/samoa.json) · plaża — · ligi do sprawdzenia
 - [ ] **Samoa Amerykańskie** · futsal — · plaża — · ligi do sprawdzenia
 - [ ] **San Marino** · futsal [M 2026](kadry/futsal/san-marino.json) · plaża — · ligi do sprawdzenia
-- [ ] **Senegal** · futsal [K 2025](kadry/futsal/senegal.json) · plaża [M 2026](kadry/plaza/senegal.json) · ligi do sprawdzenia
+- [ ] **Senegal** · futsal [M 2026 (losowanie el.), K 2025](kadry/futsal/senegal.json) · plaża [M 2026](kadry/plaza/senegal.json) · ligi do sprawdzenia
 - [ ] **Serbia** · futsal [M 2026/27, K 2026 (EURO 2027)](kadry/futsal/serbia.json) · plaża — · ligi do sprawdzenia
 - [ ] **Seszele** · futsal — · plaża [M 2026](kadry/plaza/seszele.json) · ligi do sprawdzenia
 - [ ] **Sierra Leone** · futsal — · plaża — · ligi do sprawdzenia
@@ -174,7 +174,7 @@ Punktem wyjścia jest [wykaz FIFA z 2018 r.](https://resources.fifa.com/image/up
 - [ ] **Słowacja** · futsal [M 2026/27, K 2026 (EURO 2027)](kadry/futsal/slowacja.json) · plaża [M 2026](kadry/plaza/slowacja.json) · ligi do sprawdzenia
 - [ ] **Słowenia** · futsal [M 2026/27, K 2026 (EURO 2027)](kadry/futsal/slowenia.json) · plaża — · ligi do sprawdzenia
 - [ ] **Somalia** · futsal — · plaża — · ligi do sprawdzenia
-- [ ] **Sri Lanka** · futsal — · plaża — · ligi do sprawdzenia
+- [ ] **Sri Lanka** · futsal [M 2026, K 2026](kadry/futsal/sri-lanka.json) · plaża — · ligi do sprawdzenia
 - [ ] **Stany Zjednoczone** · futsal [M 2024, K 2025](kadry/futsal/stany-zjednoczone.json) · plaża [M 2026, K 2026](kadry/plaza/stany-zjednoczone.json) · ligi do sprawdzenia
 - [ ] **Sudan** · futsal — · plaża — · ligi do sprawdzenia
 - [ ] **Sudan Południowy** · futsal [M 2026](kadry/futsal/sudan-poludniowy.json) · plaża — · ligi do sprawdzenia
@@ -358,6 +358,44 @@ GD Sesimbra • Marseille BT • GDU Ericeirense • Naxos BS • Kefallinia AO 
 
 Colosal Yunis LM • BSVB • HBSA • Nopaleros PDC • Sportivo Luqueño • BS-UES • Cruzn Academy • USAC FP • Barra de Santiago • Corinthians • Escazu FP • Fuego FC • CRUZN • San Andres FC • Puntarenas Academy • Chirilagua FP • Garita Palmera BS • Union BS • Inter Detroit • CD Milenio • SoCal BSC • Arcos FC • BS CDMX • Puntarenas FC
 
+### Polska · [I liga futsalu kobiet • makroregion I](futsal/polska/i-liga-kobiet-i.json) · 2026/27 · 5
+
+Helios Białystok • AZS-AWF Warszawa • AS Stomil Olsztyn • BKS Tęcza Biskupiec • Orlęta Czyżew
+
+### Polska · [I liga futsalu kobiet • makroregion II](futsal/polska/i-liga-kobiet-ii.json) · 2026/27 · 6
+
+GKS Gedania 1922 • AP Chemik Bydgoszcz • Tęcza Bydgoszcz • TAF Toruń • GSS Grodzisk Wielkopolski • Energetyk Junior Gryfino
+
+### Polska · [I liga futsalu kobiet • makroregion III](futsal/polska/i-liga-kobiet-iii.json) · 2026/27 · 7
+
+Chaos Wrocław • LKS Tęcza Wielowieś • MTS Knurów • TS ROW Rybnik • LUKS Rolnik II Biedrzychowice-Głogówek • KS Komax Unia Opole • KKS Wisła Skoczów
+
+### Polska · [I liga futsalu kobiet • makroregion IV](futsal/polska/i-liga-kobiet-iv.json) · 2026/27 · 8
+
+TS Iskra Tarnów • SKS Futsal Team II Wierzbno • Olimpia Osieczany • KU AZS PWSZ w Tarnowie • Puszcza Niepołomice • Pogorzanka Pogorzyce • Jutrzenka Giebułtów • KS Tyniec
+
+### Francja · [Championnat de France D1 Futsal](futsal/francja/d1.json) · 2026/27 · 12
+
+Artistes Futsal • AS Avion Futsal • Etoile Lavalloise FC • Garges Djibson Futsal • Goal Futsal Club • Montpellier Méditerranée Futsal • Nantes Métropole Futsal • Nice Futsal Club • Paris Acasa Futsal • Sporting Club Paris • Toulon Métropole Futsal • UJS Toulouse
+
+### Francja · [Championnat de France D2 Futsal](futsal/francja/d2.json) · 2026/27 · 20
+
+AS Saint-Priest • Ascali Hainaut Hélèmes Futsal • Besançon Académie Futsal • Béthune Essars Futsal • Diamant Futsal • Empire Futsal Perpignan • FC Vaulx en Velin • Hérouville Futsal • Kremlin Bicêtre Futsal • Loos Lille Oliveaux • Nantes Doulon BF • Pessac FC • Plaisance Pibrac Futsal • RC Strasbourg Alsace • Reims Métropole Futsal • Rousies Cœur de Sambre • Stade Beaucarois FC • TA Rennes • USJ Furiani • Valenciennes FC
+
+### Hiszpania · [Primera FS Iberdrola](futsal/hiszpania/primera-iberdrola.json) · 2026/27 · 16
+
+Estrela Revoltosa Verín FSF • FSF Castro Bloques Cando • MRB Móstoles FSF • STV Roldán • LBTL Futsal Alcantarilla • AD Ceuta FC • Melilla CD Torreblanca • Nueces de Ronda Atl. Torcal • Arriva AD Alcorcón • Cajasol Guadalcacin • Ourense Ontime • Les Corts UBAE • Wanapix Aldelis • Poio Pescamar • Rodiles FS • Futsi Atlético Navalcarnero
+
+### Portugalia · [Campeonato Elite Futebol Praia](plaza/portugalia/elite.json) · 2026 · 8
+
+Acd O Sótão • Vila Flor Sc • Grap Hallstar • Gd Sesimbra • Gdu Ericeirense • Cf Chelas • Leixões Sc • Ad Buarcos 2017
+
+### Polska · [1 Liga Beach Soccer](plaza/polska/i-liga.json) · 2026 · 15
+
+Beach Soccer Kołobrzeg • KS Jaworzanka 1946 Jawor • UKS Trampkarz 22 Zabrze • LKS Błękitni Ciosny • Heiro Rzeszów • Futsal BKS Stal Bielsko-Biała • FBS Kolbudy • LZS Izbiszcze • GregoBus Poker Team Lublin • BSC Termy Poddębice • Gwiazda Ruda Śląska • MKP Boruta Zgierz • KS Rekord Brzeziny • BSC Przystanek Jantar • Zdrowie Garwolin
+
 ## Dodatkowe dokumenty
 
 [Losowania PP mężczyzn](futsal/polska/puchar-polski.json) · [Regulamin PZPN 2026](plaza/polska/regulamin.json) · [EBSL Viareggio, grupy obu turniejów](plaza/miedzynarodowe/ebsl-superfinal-viareggio-2026.json)
+
+[SAFF M](futsal/miedzynarodowe/saff-m-2026.json) · [SAFF K](futsal/miedzynarodowe/saff-k-2026.json) · [UEFA U19 • losowanie eliminacji](futsal/miedzynarodowe/euro-u19-el-2027.json) · [CAF • piasek, losowanie eliminacji](plaza/miedzynarodowe/afcon-el-2026.json) · [CAF • piasek, finały](plaza/miedzynarodowe/afcon-2026.json) · [CAF • futsal, finały](futsal/miedzynarodowe/afcon-2026.json) · [AFC • piasek, grupy i terminarz](plaza/miedzynarodowe/afc-2026.json) · [CAF • futsal, losowanie eliminacji](futsal/miedzynarodowe/afcon-el-2026.json) · [Puchar Polski kobiet • I runda](futsal/polska/puchar-polski-kobiet.json) · [Portugalia • puchar M](futsal/portugalia/taca-m.json) · [Portugalia • puchar K](futsal/portugalia/taca-k.json) · [KKS Wisła Skoczów • metryka częściowa](futsal/polska/kks-wisla-skoczow.json)

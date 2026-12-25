@@ -1,0 +1,68 @@
+{
+  "kraj": {
+    "wartosc": "Francja",
+    "zrodla": [
+      "https://media.fff.fr/uploads/documents/cffs-260609.pdf#page=2"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "nazwa": {
+    "wartosc": "Championnat de France D2 Futsal",
+    "zrodla": [
+      "https://media.fff.fr/uploads/documents/cffs-260609.pdf#page=2"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "liczba_druzyn": {
+    "wartosc": 20,
+    "zrodla": [
+      "https://media.fff.fr/uploads/documents/cffs-260609.pdf#page=2"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "uczestnicy": {
+    "wartosc": [
+      "AS Saint-Priest",
+      "Ascali Hainaut Hélèmes Futsal",
+      "Besançon Académie Futsal",
+      "Béthune Essars Futsal",
+      "Diamant Futsal",
+      "Empire Futsal Perpignan",
+      "FC Vaulx en Velin",
+      "Hérouville Futsal",
+      "Kremlin Bicêtre Futsal",
+      "Loos Lille Oliveaux",
+      "Nantes Doulon BF",
+      "Pessac FC",
+      "Plaisance Pibrac Futsal",
+      "RC Strasbourg Alsace",
+      "Reims Métropole Futsal",
+      "Rousies Cœur de Sambre",
+      "Stade Beaucarois FC",
+      "TA Rennes",
+      "USJ Furiani",
+      "Valenciennes FC"
+    ],
+    "zrodla": [
+      "https://media.fff.fr/uploads/documents/cffs-260609.pdf#page=2"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "status_listy": {
+    "wartosc": "Wykaz przygotowawczy FFF. Możliwe zmiany po odwołaniach.",
+    "zrodla": [
+      "https://media.fff.fr/uploads/documents/cffs-260609.pdf#page=2"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  }
+}

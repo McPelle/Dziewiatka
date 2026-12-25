@@ -9,5 +9,17 @@
       "sezon": "2025",
       "oficjalne": true
     }
+  },
+  "mezczyzni": {
+    "nazwa": {
+      "wartosc": "Senegal",
+      "zrodla": [
+        "https://www.cafonline.com/caf-futsal-africa-cup-of-nations/news/road-to-totalenergies-caf-futsal-afcon-morocco-2026-takes-shape-after-qualifiers-draw/",
+        "https://www.cafonline.com/news/revised-procedures-and-time-for-totalenergies-caf-futsal-afcon-morocco-2026-qualifiers-draw-to-be-held-in-rabat-on-07-january/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026",
+      "oficjalne": true
+    }
   }
 }

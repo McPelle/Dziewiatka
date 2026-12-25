@@ -1,0 +1,73 @@
+{
+  "kraj": {
+    "wartosc": "Hiszpania",
+    "zrodla": [
+      "https://rfef.es/es/noticias/la-primera-fs-iberdrola-en-directo-y-al-completo-en-el-canal-de-youtube-de-futsal-rfef"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "nazwa": {
+    "wartosc": "Primera FS Iberdrola",
+    "zrodla": [
+      "https://rfef.es/es/noticias/la-primera-fs-iberdrola-en-directo-y-al-completo-en-el-canal-de-youtube-de-futsal-rfef"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "liczba_druzyn": {
+    "wartosc": 16,
+    "zrodla": [
+      "https://rfef.es/es/noticias/la-primera-fs-iberdrola-en-directo-y-al-completo-en-el-canal-de-youtube-de-futsal-rfef"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "uczestnicy": {
+    "wartosc": [
+      "Estrela Revoltosa Verín FSF",
+      "FSF Castro Bloques Cando",
+      "MRB Móstoles FSF",
+      "STV Roldán",
+      "LBTL Futsal Alcantarilla",
+      "AD Ceuta FC",
+      "Melilla CD Torreblanca",
+      "Nueces de Ronda Atl. Torcal",
+      "Arriva AD Alcorcón",
+      "Cajasol Guadalcacin",
+      "Ourense Ontime",
+      "Les Corts UBAE",
+      "Wanapix Aldelis",
+      "Poio Pescamar",
+      "Rodiles FS",
+      "Futsi Atlético Navalcarnero"
+    ],
+    "zrodla": [
+      "https://rfef.es/es/noticias/la-primera-fs-iberdrola-en-directo-y-al-completo-en-el-canal-de-youtube-de-futsal-rfef"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  },
+  "kolejka_1_plan_transmisji": {
+    "wartosc": [
+      "Estrela Revoltosa Verín FSF - FSF Castro Bloques Cando | Viernes 04/09 - 21:00h | YouTube Futsal RFEF",
+      "MRB Móstoles FSF - STV Roldán | Sábado 05/09 - 11:00h | RTVE Play",
+      "LBTL Futsal Alcantarilla - AD Ceuta FC | Sábado 05/09 - 12:30h | YouTube Futsal RFEF",
+      "Melilla CD Torreblanca - Nueces de Ronda Atl. Torcal | Sábado 05/09 - 13:00h | YouTube Futsal RFEF",
+      "Arriva AD Alcorcón - Cajasol Guadalcacin | Sábado 05/09 - 16:30h | YouTube Futsal RFEF",
+      "Ourense Ontime - Les Corts UBAE | Sábado 05/09 - 17:00h | YouTube Futsal RFEF",
+      "Wanapix Aldelis - Poio Pescamar | Sábado 05/09 - 18:00h | YouTube Futsal RFEF",
+      "Rodiles FS - Futsi Atlético Navalcarnero | Sábado 05/09 - 18:30h | YouTube Futsal RFEF"
+    ],
+    "zrodla": [
+      "https://rfef.es/es/noticias/la-primera-fs-iberdrola-en-directo-y-al-completo-en-el-canal-de-youtube-de-futsal-rfef"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026/27",
+    "oficjalne": true
+  }
+}

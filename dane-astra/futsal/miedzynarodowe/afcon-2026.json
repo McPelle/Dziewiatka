@@ -1,0 +1,39 @@
+{
+  "nazwa": {
+    "wartosc": "TotalEnergies CAF Futsal Africa Cup of Nations Morocco 2026",
+    "zrodla": [
+      "https://www.cafonline.com/caf-futsal-africa-cup-of-nations/news/everything-you-need-to-know-about-the-totalenergies-caf-futsal-afcon-morocco-2026/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "grupa_A": {
+    "wartosc": [
+      "Morocco",
+      "Libya",
+      "Zambia",
+      "Algeria"
+    ],
+    "zrodla": [
+      "https://www.cafonline.com/caf-futsal-africa-cup-of-nations/news/everything-you-need-to-know-about-the-totalenergies-caf-futsal-afcon-morocco-2026/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  },
+  "grupa_B": {
+    "wartosc": [
+      "Egypt",
+      "Angola",
+      "Mozambique",
+      "Tanzania"
+    ],
+    "zrodla": [
+      "https://www.cafonline.com/caf-futsal-africa-cup-of-nations/news/everything-you-need-to-know-about-the-totalenergies-caf-futsal-afcon-morocco-2026/"
+    ],
+    "sprawdzono": "2026-12-25",
+    "sezon": "2026",
+    "oficjalne": true
+  }
+}

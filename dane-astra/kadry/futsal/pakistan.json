@@ -3,6 +3,16 @@
     "nazwa": {
       "wartosc": "Pakistan",
       "zrodla": [
+        "https://saffederation.org/maldives-crowned-champions-of-the-inaugural-2026-saff-futsal-championship/",
+        "https://www.the-afc.com/en/more/saff_futsal_championship.html/news/maldives-bangladesh-clinch-titles"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026",
+      "oficjalne": true
+    },
+    "nazwa_archiwalna": {
+      "wartosc": "Pakistan",
+      "zrodla": [
         "https://assets.the-afc.com/2026_AFC_Futsal_Asian_Cup/Qualifiers/Download/Draw-Results-%26-Match-Schedule---11-july.pdf#page=1"
       ],
       "sprawdzono": "2026-12-25",
@@ -12,6 +22,16 @@
   },
   "kobiety": {
     "nazwa": {
+      "wartosc": "Pakistan",
+      "zrodla": [
+        "https://saffederation.org/bangladesh-crowned-champions-of-the-inaugural-saff-womens-futsal-championship-2026/",
+        "https://www.the-afc.com/en/more/saff_futsal_championship.html/news/maldives-bangladesh-clinch-titles"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026",
+      "oficjalne": true
+    },
+    "nazwa_archiwalna": {
       "wartosc": "Pakistan",
       "zrodla": [
         "https://assets.the-afc.com/2025_AFC_Womens_Futsal_Asian_Cup/Qualifiers/Draw/AFC-Women%27s-Futsal-Asian-Cup-2025-Qualifiers-Official-Match-Schedule.pdf#page=1"
