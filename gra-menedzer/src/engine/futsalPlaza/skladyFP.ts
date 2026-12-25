@@ -28,21 +28,28 @@ function ligaPreferowana(s: StanGry, id: string, d: Dyscyplina): string | undefi
 }
 
 const h32 = (t: string) => { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
-const CACHE = new WeakMap<object, Map<string, { sig: string; k: string[][] }>>();
+/** Sesja 2 (2.1.26, zapis = gra bez przerwy): kadry lig zapisane w lidze (stan gry), nie w pamięci modułu. Dotąd WeakMap kluczowana
+ *  obiektem s.zawodnicy: w grze bez przerwy kadra z pierwszego wywołania w sezonie, po wczytaniu — liczona od nowa z bieżącego świata
+ *  (wiek, kluby, numery), a od 2.1.26 skład z dnia meczu (MeczFP.sklady) idzie do zapisu → zapis ≠ gra ciągła (4 kariery: własny klub,
+ *  2026-11). Kadra ustalana raz na sezon ligi; potem podmieniane tylko osoby, które odeszły ze świata, są niepełnoletnie albo zmieniły
+ *  udział w dyscyplinie (zawodnik nie przechodzi między drużynami bez transferu). Pole opcjonalne — stare zapisy: kadra przy pierwszym użyciu. */
+export type KadryLigiFP = { sig: string; k: string[][]; /** nazwy drużyn (indeks jak k) — podmiana drużyny w lidze = nowa kadra tej drużyny */ dr: string[] };
+const zapisKadr = (L: LigaFP) => L as LigaFP & { kadryFP?: KadryLigiFP };
 const SCHEMAT_FP = ["fEkstra", "fI", "fII", "fZPN", "pEkstra", "pI"];
 /** Rozmiar kadry meczowej (protokół: 5 na boisku + rezerwowi — przepisyMeczu.PROTOKOL; tu 5 + 7). */
 export const KADRA_FP = 12;
 
 /** Kadry wszystkich drużyn ligi `L` (indeks drużyny → id zawodników, [0] = bramkarz). */
 export function kadryLigiFP(s: StanGry, L: LigaFP): string[][] {
-  let m = CACHE.get(s.zawodnicy); if (!m) { m = new Map(); CACHE.set(s.zawodnicy, m); }
   const d = L.dysc as Dyscyplina; const uzyte = new Set<string>();
   const osoby = Object.entries(odczytFP(s)?.osoby ?? {}) as [string, { udzial?: Partial<Record<Dyscyplina, { druzyna?: string; ligaKey?: string }>> }][];
   // 2.1.23 (d, sonda 10 sezonów): pamięć kadr ważna, dopóki nie zmienią się udziały osób w dyscyplinie (dołączenie, przejście, koniec) —
   // wcześniej kadra policzona przed dołączeniem osoby zostawała bez niej do końca sesji, a osoba mogła stać też w kadrze innej ligi
   const sig = osoby.flatMap(([id, o]) => (o.udzial?.[d]?.druzyna ? [`${id}:${o.udzial[d]!.ligaKey ?? ""}:${o.udzial[d]!.druzyna}`] : [])).join(",");
   // … i dopóki wszystkie osoby kadry są w świecie (sonda: kadra z pamięci z osobą usuniętą ze świata po przełomie sezonu)
-  const kl = `${L.key}|${L.sezon ?? s.sezon}`; const jest = m.get(kl); if (jest && jest.sig === sig && jest.k.every((k) => k.every((id) => !!s.zawodnicy[id]))) return jest.k;
+  const jest = zapisKadr(L).kadryFP;
+  const tenSam = (i: number) => jest?.dr?.[i] === L.druzyny[i]?.nazwa;
+  if (jest && jest.sig === sig && jest.k.length === L.druzyny.length && L.druzyny.every((_, i) => tenSam(i)) && jest.k.every((k) => k.every((id) => !!s.zawodnicy[id]))) return jest.k;
   const wojMiasta = new Map<string, string | undefined>(); for (const k of Object.values(s.kluby)) if (k.miasto && !wojMiasta.has(k.miasto)) wojMiasta.set(k.miasto, k.woj);
   const doroslyZ = (k: { zawodnicy: string[] }) => k.zawodnicy.filter((id) => { const z = s.zawodnicy[id]; return z && (z.wiek ?? 0) >= 18 && !uzyte.has(id); });
   const mojaPref = `${L.kod}|${normWoj(L.key.split("|")[2] ?? "")}`;
@@ -61,13 +68,19 @@ export function kadryLigiFP(s: StanGry, L: LigaFP): string[][] {
   if (wSchemacie) for (const L2 of Object.values(odczytFP(s)?.ligi ?? {})) {
     if (L2.key === L.key || L2.dysc !== d || (L2.sezon ?? s.sezon) !== (L.sezon ?? s.sezon) || !SCHEMAT_FP.includes(L2.kod)) continue;
     istnieja.add(`${L2.kod}|${normWoj(L2.key.split("|")[2] ?? "")}`);
-    const c = m.get(`${L2.key}|${L2.sezon ?? s.sezon}`); if (c && c.sig === sig) for (const k of c.k) for (const id of k) zajeci.add(id);
+    const c = zapisKadr(L2).kadryFP; if (c) for (const k of c.k) for (const id of k) zajeci.add(id); // kadry zapisane innych lig (stan gry — niezależnie od kolejności wywołań)
   }
   const kk = `${L.kod}|${L.key.split("|")[2] ?? ""}`; // klucz kolejności bez sezonu: ci sami zawodnicy zostają w drużynie, dopóki są w puli (przedłużenia)
+  // kadra zapisana: zostają ci, którzy są w świecie, pełnoletni, nie zajęci gdzie indziej i (osoba gry) z udziałem w tej drużynie
+  const udzialOsoby = new Map(osoby.filter(([, o]) => !!o.udzial?.[d]?.druzyna).map(([id, o]) => [id, o.udzial![d]!]));
+  const zostaja = L.druzyny.map((dr, i) => (tenSam(i) ? jest?.k[i] ?? [] : []).filter((id) => { const z = s.zawodnicy[id]; if (!z || (z.wiek ?? 0) < 18 || zajeci.has(id)) return false;
+    const u = udzialOsoby.get(id); return !u || (u.druzyna === dr.nazwa && wTej(u)); }));
+  for (const k of zostaja) for (const id of k) uzyte.add(id); // zarezerwowani dla swojej drużyny — inne drużyny ich nie dobierają
   const out = L.druzyny.map((dr, i) => {
-    const kadra: string[] = []; const numery = new Set<number>();
-    const dodaj = (id: string) => { const z = s.zawodnicy[id]; if (!z || uzyte.has(id) || kadra.length >= KADRA_FP) return; const nr = z.numer ?? 0; if (nr && numery.has(nr)) return; uzyte.add(id); kadra.push(id); if (nr) numery.add(nr); };
+    const kadra: string[] = []; const numery = new Set<number>(); const moi = new Set(zostaja[i]);
+    const dodaj = (id: string) => { const z = s.zawodnicy[id]; if (!z || (uzyte.has(id) && !moi.has(id)) || kadra.includes(id) || kadra.length >= KADRA_FP) return; const nr = z.numer ?? 0; if (nr && numery.has(nr)) return; uzyte.add(id); kadra.push(id); if (nr) numery.add(nr); };
     for (const [id, o] of osoby) if (o.udzial?.[d]?.druzyna === dr.nazwa && wTej(o.udzial[d]) && (s.zawodnicy[id]?.wiek ?? 0) >= 18) dodaj(id);
+    for (const id of zostaja[i]) dodaj(id); // kadra zapisana (w jej kolejności)
     const woj = wojMiasta.get(dr.miasto);
     for (const krok of [(k: { miasto: string }) => k.miasto === dr.miasto, (k: { woj?: string }) => !!woj && k.woj === woj, () => true]) {
       if (kadra.length >= KADRA_FP) break;
@@ -102,7 +115,7 @@ export function kadryLigiFP(s: StanGry, L: LigaFP): string[][] {
     const b = kadra.findIndex((x) => s.zawodnicy[x].poz === "BR"); if (b > 0) kadra.unshift(...kadra.splice(b, 1));
     return kadra;
   });
-  m.set(kl, { sig, k: out }); return out;
+  zapisKadr(L).kadryFP = { sig, k: out, dr: L.druzyny.map((x) => x.nazwa) }; return out;
 }
 
 /** Piątka meczowa drużyny (bramkarz + 4) i ławka — z protokołu meczu (2.1.25: limity P124, protokolMeczuFP). */
