@@ -5,7 +5,7 @@
 // zawodników → oba składy → cięcie do pierwszego gwizdka (kamera wraca do reżysera). Pominięcie: dotknięcie (pointerdown na window).
 // Nie dotyka odgrywacza ani silnika (bez rnd(), bez Math.random): wynik meczu i losowania bez zmian.
 import * as THREE from "three";
-import { brylaTunelu, kameraPrzedmeczu, obiektPrzedmeczu, planPrzedmeczu, polozenie, spoczynekSedziego, type Dyscyplina3D, type PlanPrzedmeczu, type Punkt } from "./plan";
+import { brylaTunelu, kameraPrzedmeczu, obiektPrzedmeczu, planPrzedmeczu, polozenie, spoczynekSedziego, type Dyscyplina3D, type PlanPrzedmeczu, type Punkt, type RangaPrzedmeczu } from "./plan";
 import { nocSceny, przycinanieKorytarza, tunelWidoczny, zbudujTunel, zwolnijTunel } from "./tunel";
 import { UJECIA_BLISKIE, eskortaPlanu, klatkaUczestnikow } from "./szpaler";
 import { warstwaPrzedmeczu, type DaneBelki } from "./belka";
@@ -39,6 +39,12 @@ export interface KontekstPrzedmeczu {
   /** 2.1.25: piłka rdzenia odłożona przy losowaniu (S4 odgrywacz.odlozPilke) — współrzędne WYŚWIETLANIA (jak stara scena: −0,35; −1,5),
    *  scena przelicza je przez flip(); tylko przed pierwszym gwizdkiem */ odlozPilke?: (x: number, z: number) => void;
   belka: DaneBelki;
+  /** 2.1.27 (plaża, G44): wyjście wg rozgrywek — ranga (plan.rangaPrzedmeczuPlazy), barwy zawodów [płótno, pas] i nazwa (napis nad wylotem);
+   *  bez — ranga „krotszy” w barwach gospodarzy */ plaza?: { ranga: RangaPrzedmeczu; barwy: [string, string]; nazwa: string } | null;
+  /** 2.1.27: wysokość piasku areny (stadionFP: grupa.userData.terenPiasku) — podest tunelu i mata leżą na piasku */ teren?: (x: number, z: number) => number;
+  /** 2.1.27 (plaża): rezerwowi [gospodarze, goście] i budowa ich postaci na czas przedmeczu (ten sam strój co w meczu — scena); bez — tylko piątki */
+  rezerwowi?: { ids: [readonly string[], readonly string[]]; postac: (id: string, sd: 0 | 1) => Postac | null | undefined } | null;
+  /** 2.1.27: bramkarze na boisku [gospodarze, goście] — miejsce w kolumnie na plaży (plan.kolumnaPlazy) */ bramkarze?: [string | null, string | null];
   /** 2.1.26: pora meczu (tunel: nocą ciemniejsze wnętrze i mocniejszy blask lamp); bez — z tła sceny */ noc?: boolean;
   /** start sekwencji (czas trwania [s]) — np. plansza rozgrywek na bandach LED */ start?: (T: number) => void;
   /** co klatkę: oprawa obiektu (łuk wejściowy, baner koła — `wyjscie` w skali 10 → 0 jak w starej scenie), LED, cień słońca za kadrem */
@@ -71,14 +77,15 @@ export const eskortaMeczu = (jedenastki: boolean, poziom: number, puchar: boolea
   jedenastki && czyEskorta(poziom, { puchar, widzowie }) ? barwy : false;
 
 /** Podpis nad belką: rozgrywki i faza z oprawy rozgrywek („PKO BP EKSTRAKLASA · 15. KOLEJKA”); hala / plaża — dyscyplina. */
-export function podpisBelki(s: StanGry, m: MeczLive, d: Dyscyplina3D): string {
-  if (d !== "11") return d === "futsal" ? "FUTSAL" : "PIŁKA NOŻNA PLAŻOWA";
+export function podpisBelki(s: StanGry, m: MeczLive, d: Dyscyplina3D, /** 2.1.27: hala / plaża — nazwa rozgrywek z danych gry */ rozgrywki?: string): string {
+  if (d !== "11") return rozgrywki ? rozgrywki.toUpperCase() : d === "futsal" ? "FUTSAL" : "PIŁKA NOŻNA PLAŻOWA";
   try { const o = oprawaRozgrywek(s, m); return [o.krotka || o.nazwa.toUpperCase(), o.faza].filter(Boolean).join(" · "); } catch { return ""; }
 }
 
 /** Plan dla kontekstu (też dla testów i diagnostyki). */
-export const planKontekstu = (k: Pick<KontekstPrzedmeczu, "dyscyplina" | "boisko" | "druzyny" | "kapitanowie" | "zawodnik" | "sedziowie" | "eskorta" | "losowanie">): PlanPrzedmeczu =>
-  planPrzedmeczu(obiektPrzedmeczu(k.dyscyplina, k.boisko), k.druzyny, k.kapitanowie, (ids, kap) => kolejnoscWyjscia(ids, kap, k.zawodnik), k.sedziowie, !!k.eskorta, !!kapitanowieLosowania(k));
+export const planKontekstu = (k: Pick<KontekstPrzedmeczu, "dyscyplina" | "boisko" | "druzyny" | "kapitanowie" | "zawodnik" | "sedziowie" | "eskorta" | "losowanie"> & Partial<Pick<KontekstPrzedmeczu, "plaza" | "rezerwowi" | "bramkarze">>): PlanPrzedmeczu =>
+  planPrzedmeczu(obiektPrzedmeczu(k.dyscyplina, k.boisko, k.plaza?.ranga), k.druzyny, k.kapitanowie, (ids, kap) => kolejnoscWyjscia(ids, kap, k.zawodnik), k.sedziowie, !!k.eskorta, !!kapitanowieLosowania(k),
+    { rezerwowi: k.rezerwowi?.ids, bramkarze: k.bramkarze });
 
 /** Kapitanowie losowania (jak w starej scenie: z m.losowanie, gdy są na boisku, inaczej z opaski) i sędzia główny — albo null. */
 export function kapitanowieLosowania(k: Pick<KontekstPrzedmeczu, "druzyny" | "kapitanowie" | "sedziowie" | "losowanie">): { dom: string; gosc: string; S: string } | null {
@@ -116,7 +123,13 @@ export function odegrajPrzedmecz(k: KontekstPrzedmeczu): Promise<void> {
   if (test) (window as unknown as { __przedmecz?: typeof narz }).__przedmecz = narz;
   const srodek = srodekCzola(p);
   // 2.1.26: bryła korytarza na całą drogę kamery w ujęciu „tunel” (plan.brylaTunelu: długość i szerokość) — bez kadrów zza drzwi szatni
-  const bryla = brylaTunelu(p, srodek), tunel = zbudujTunel(p.ob, k.belka.barwy[0], nocSceny(k.scena, k.noc), bryla.dl, bryla.szer); if (tunel) k.scena.add(tunel);
+  const bryla = brylaTunelu(p, srodek), tunel = zbudujTunel(p.ob, k.belka.barwy[0], nocSceny(k.scena, k.noc), bryla.dl, bryla.szer,
+    { barwy: k.plaza?.barwy ?? [k.belka.barwy[0], "#f2c230"], nazwa: k.plaza?.nazwa ?? "", teren: k.teren }); if (tunel) k.scena.add(tunel);
+  // 2.1.27 (plaża): mata z wylotu do linii bocznej (widoczna przez cały przedmecz), postacie na podeście i macie (podloze), rezerwowi
+  const mata = tunel?.userData.mata as THREE.Mesh | undefined; if (mata) k.scena.add(mata);
+  const podloze = tunel?.userData.podloze as ((x: number, z: number) => number | null) | undefined, brama = !!p.ob.brama;
+  const rez3d = new Map<string, Postac>(); if (k.rezerwowi) for (const u of p.uczestnicy) if (u.rezerwowy && u.kol !== -1) { try { const pc = k.rezerwowi.postac(u.id, u.kol); if (pc) { rez3d.set(u.id, pc); if (!pc.g.parent) k.scena.add(pc.g); } } catch { /* bez postaci rezerwowego */ } }
+  const postacieP = rez3d.size ? new Map([...k.postacie, ...rez3d]) : k.postacie, dodatkoweLod = [...(eskorta?.postacie ?? []), ...rez3d.values()];
   const przyc = tunel ? przycinanieKorytarza(k.scena, tunel, k.przycinanie) : null; // 2.1.26: hala / stadion nie wchodzi do korytarza
   k.start?.(p.T);
   // postacie (zawodnicy, sędziowie, dzieci) zbudowane i ustawione w tunelu — faza „wyjscie” dla haków (S5: bluzy w chłodzie / opadzie)
@@ -126,6 +139,7 @@ export function odegrajPrzedmecz(k: KontekstPrzedmeczu): Promise<void> {
     const zakoncz = () => {
       if (koniec) return; koniec = true; cancelAnimationFrame(raf); window.removeEventListener("pointerdown", pomin);
       przyc?.zdejmij(); if (tunel) zwolnijTunel(tunel);
+      for (const pc of rez3d.values()) pc.g.removeFromParent(); // rezerwowi tylko na przedmecz (w meczu — ławka obiektu)
       eskorta?.zwolnij();
       for (const x of [moneta, ...(proporczyki ?? [])]) if (x) { k.scena.remove(x); x.geometry.dispose(); const mt = x.material as THREE.MeshStandardMaterial; mt.map?.dispose(); mt.dispose(); }
       stopHymn?.(); stopHymn = null; koniecFlagi();
@@ -164,14 +178,14 @@ export function odegrajPrzedmecz(k: KontekstPrzedmeczu): Promise<void> {
       }
       // z wysoka korytarz za trybuną byłby widać jako bryła — tylko w ujęciach przy wylocie; 2.1.26: i tylko z kamery po stronie boiska
       // albo w korytarzu (tunelWidoczny — zgłoszenie S5: kamera za ścianą tunelu widziała czarny prostokąt od murawy ponad dach)
-      if (tunel) tunel.visible = (kam.uj === "tunel" || kam.uj === "wyjscie") && tunelWidoczny(tunel, k.kamera.position);
+      if (tunel) tunel.visible = brama || ((kam.uj === "tunel" || kam.uj === "wyjscie") && tunelWidoczny(tunel, k.kamera.position)); // 2.1.27: brama plaży stoi przez cały przedmecz
       przyc?.ustaw(kam.uj === "tunel" && !!tunel?.visible);
-      klatkaUczestnikow(p, { postacie: k.postacie, sedziowie: k.sedziowie3d, eskorta, zawodnik: k.zawodnik }, t, teraz / 1000, dt,
+      klatkaUczestnikow(p, { postacie: postacieP, sedziowie: k.sedziowie3d, eskorta, zawodnik: k.zawodnik, podloze }, t, teraz / 1000, dt,
         // 2.1.26 (usterki 26.12, pkt 6): rytuał przy linii (przeżegnanie — dłoń przy twarzy, klaśnięcie, machanie) tylko w szerokim
         // planie obu składów; w przejeździe kamery wzdłuż szeregu (twarze z bliska) wszyscy stoją, ręce wzdłuż ciała
         kam.uj === "sklad", tL >= 0 ? pominLos : undefined);
       const c = k.kamera; c.position.set(...kam.poz); c.lookAt(...kam.cel);
-      try { k.lod?.(eskorta?.postacie); } catch { /* bez LOD — pełne postacie */ }
+      try { k.lod?.(dodatkoweLod.length ? dodatkoweLod : undefined); } catch { /* bez LOD — pełne postacie */ }
       const asp = k.W() / k.H(); if (Math.abs(c.fov - kam.fov) > 0.01 || Math.abs(c.aspect - asp) > 0.001) { c.fov = kam.fov; c.aspect = asp; c.updateProjectionMatrix(); }
       // ekspozycja kadru (S4): plany bliskie (tunel, wyjście, szpaler, losowanie) — twarze; inne — decyduje odległość kamery
       try { k.ekspozycja?.(kam.poz, kam.cel, UJECIA_BLISKIE.includes(kam.uj) || tL >= 0, ms); } catch { /* bez ekspozycji kadru */ }

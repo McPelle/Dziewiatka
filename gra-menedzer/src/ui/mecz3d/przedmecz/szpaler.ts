@@ -15,6 +15,7 @@ export interface UczestnicyScena {
   postacie: Map<string, Postac>; sedziowie: Map<string, Postac>;
   /** dzieci z eskorty (null — bez eskorty) */ eskorta: EskortaPrzedmeczu | null;
   /** zawodnik silnika (rytuał przedmeczowy); hala — brak */ zawodnik: (id: string) => Zawodnik | undefined;
+  /** 2.1.27 (plaża): wysokość podestu tunelu / maty pod postacią (null — piasek, y = 0 jak w meczu) */ podloze?: (x: number, z: number) => number | null;
 }
 
 /** Dzieci z eskorty w scenie przedmeczu: `model` — postacie z gotowego modelu podającego piłki (otoczenie meczu: ubiorOsoby
@@ -68,7 +69,7 @@ export function klatkaUczestnikow(p: PlanPrzedmeczu, sc: UczestnicyScena, t: num
     if (u.rola === "dziecko") { sc.eskorta?.ustaw(u.esk ?? 0, q.x, q.z, q.naMiejscu ? 0 : q.ry, q.v, dt); continue; }
     if (pomin?.has(u.id)) continue;
     const pc = u.kol === -1 ? sc.sedziowie.get(u.id) : sc.postacie.get(u.id); if (!pc) continue;
-    pc.g.visible = true; pc.g.position.set(q.x, 0, q.z); pc.g.rotation.y = q.ry;
+    pc.g.visible = true; pc.g.position.set(q.x, sc.podloze?.(q.x, q.z) ?? 0, q.z); pc.g.rotation.y = q.ry;
     animuj(pc, q.v, dt);
     // w szeregu: rytuał przy linii (przeżegnanie, klaśnięcie, getry, machanie) — ten sam kod co wyjście w starej scenie (po animuj).
     // 2.1.26 (usterki 26.12): kapitan bez rytuału — stoi jak reszta szeregu, ręce wzdłuż ciała (gest z jego tożsamości, np.
