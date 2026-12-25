@@ -6343,6 +6343,19 @@ async function sekcja100HalaSesja3() {
       const okL = UK.U_UBIOR.uLato.value === 0 && /sh\.uniforms\.uLato = U_UBIOR\.uLato/.test(k3) && /uLato > 0\.5 && d4 < 0\.7 && vLok\.y < 0\.02\) \? skora : spodnie/.test(k3)
         && /U_UBIOR\.uLato\.value = dys && o\.temp != null && o\.temp >= LATO_TLUMU \? 1 : 0/.test(g3) && /__zwolnij = \(\) => \{ cancelAnimationFrame\(raf\); U_UBIOR\.uLato\.value = 0;/.test(g3);
       ok(okL, "plaża latem (G58): tłum w szortach, klapkach i czapkach z daszkiem tylko na plaży (uLato z temperatury terminu), zerowane przy zwolnieniu sceny; 11 × 11 i hala bez zmian"); }
+    // 2.1.27 (G118, sesja 3): punkty za mecz na plaży — 3 w czasie gry, 2 po dogrywce, 1 po karnych, 0 porażka (regulamin rozgrywek piłki
+    // plażowej PZPN 2026, art. 8 ust. 1; MP — art. 2 ust. 3 pkt 2 i art. 8); ta sama reguła we wszystkich tabelach plaży (liga, finały MP,
+    // grupy Pucharu Polski, turnieje międzynarodowe i klubowe w tle) i 1:1 w każdej karierze (jeden moduł silnika); futsal 3/1/0
+    { const L0 = (await import("../../src/engine/futsalPlaza/liga")); const m = (o: any) => ({ a: 0, b: 1, ga: 4, gb: 4, data: "2026-07-01", ...o });
+      const p1 = L0.punktyFP("plaza", m({ ga: 5, gb: 3 })), p2 = L0.punktyFP("plaza", m({ roz: "dogr", ga: 5, gb: 4 })), p3 = L0.punktyFP("plaza", m({ roz: "karne", karne: [3, 2] })), pf = L0.punktyFP("futsal", m({ ga: 2, gb: 2 }));
+      const reg = /karne \? 1 : (?:m\.|x\.)?dogr \? 2 : 3|roz === "karne" \? 1 : m\.roz === "dogr" \? 2 : 3/;
+      const zrodla = ["src/engine/futsalPlaza/liga.ts", "src/engine/futsalPlaza/finaly.ts", "src/engine/futsalPlaza/puchar.ts", "src/engine/futsalPlaza/turniej.ts"].map((f) => reg.test(czytaj(f)));
+      const kariery = [swiatMenedzera(), swiatZawodnika()].map((w) => { const s = JSON.parse(JSON.stringify(w)) as any; delete s.futsalPlaza; const L = FP.ligaFP(s, "pEkstra", 2026, undefined);
+        for (let k = 0; k < L.terminy.length; k++) L.wyniki[k] = L.terminarz[k].filter(([a, b]: number[]) => a >= 0 && b >= 0).map(([a, b]: number[]) => FP.symulujMecz(s, L, k, a, b));
+        const t = FP.tabelaFP(L), suma = L.wyniki.flat().reduce((x: number, mm: any) => { const [a, b] = L0.punktyFP("plaza", mm); return x + a + b; }, 0);
+        return { suma, tab: t.reduce((x: number, w: any) => x + w.pkt + (w.ujemne ?? 0), 0), wd: t.reduce((x: number, w: any) => x + w.wDogr, 0), wk: t.reduce((x: number, w: any) => x + w.wKarne, 0) }; });
+      const okP = JSON.stringify([p1, p2, p3, pf]) === JSON.stringify([[3, 0], [2, 0], [1, 0], [1, 1]]) && zrodla.every(Boolean) && kariery.every((k) => k.suma === k.tab);
+      ok(okP, `plaża — punkty 3/2/1/0 (PZPN 2026 art. 8 ust. 1): czas gry ${p1}, dogrywka ${p2}, karne ${p3}, futsal remis ${pf}; ta sama reguła w liga/finały/puchar/turnieje ${zrodla.join("/")}; kariery menedżer i zawodnik: suma punktów meczów = tabela (${kariery.map((k) => `${k.suma}=${k.tab}, po dogrywce ${k.wd}, po karnych ${k.wk}`).join("; ")})`); }
     // 2.1.20: komplety hali i plaży jako dane i ekonomia (FE art. 32.5, 32.1 b, 10.8; umowa sprzętowa wspólnym kodem sponsorów 11 × 11)
     { const KP = await import("../../src/engine/futsalPlaza/komplety"), SZ = await import("../../src/engine/generatorSponsorow/szczebel"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
       const E = FP.ligaFP(s, "fEkstra", 2026, undefined), Z = FP.ligaFP(s, "fZPN", 2026, "mazowieckie"), B = FP.ligaFP(s, "pEkstra", 2027, undefined);
