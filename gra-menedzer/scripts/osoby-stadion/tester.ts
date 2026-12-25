@@ -110,7 +110,7 @@ async function main() {
       combos.add(`${u.koszulka}|${u.spodnie}|${u.buty}|${u.dodatek}`);
     }
     ok(!blad, blad);
-    const minRoz = ["steward", "ochrona", "porzadkowy", "policjant", "ratownik", "robotnik", "greenkeeper", "pirotechnik"].includes(rola) ? 1 : ["podajacy", "kibic", "gniazdowy"].includes(rola) ? 2 : 5;
+    const minRoz = ["steward", "ochrona", "porzadkowy", "policjant", "ratownik", "robotnik", "greenkeeper", "pirotechnik"].includes(rola) ? 1 : ["podajacy", "eskorta", "kibic", "gniazdowy"].includes(rola) ? 2 : 5; // eskorta: jednolity komplet akademii gospodarzy (jak podający) — różnią się buty i dzieci
     ok(combos.size >= minRoz, `${rola} / ${grupa} / ${pg.nazwa}: ${combos.size} różnych ubiorów na ${ID} osób (klony; oczekiwane ≥ ${minRoz})`);
   }
   console.log(`   ${ROLE_OSOB.length} ról × ${GRUPY_ROZGRYWEK.length} grup rozgrywek × ${POGODA.length} warunków × ${ID} osób = ${kombinacji} ubiorów`);
