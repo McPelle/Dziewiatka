@@ -1,0 +1,496 @@
+[
+  {
+    "nazwa": {
+      "wartosc": "TEXOM EUROBUS PRZEMYŚL",
+      "zrodla": [
+        "https://futsalekstraklasa.pl/teams/teams/view/texom-eurobus-przemysl"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "rok_zalozenia": {
+      "wartosc": 2019,
+      "zrodla": [
+        "https://futsalekstraklasa.pl/teams/teams/view/texom-eurobus-przemysl"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "trener": {
+      "wartosc": "Marcos Sorato",
+      "zrodla": [
+        "https://futsalekstraklasa.pl/teams/teams/view/texom-eurobus-przemysl"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "barwy": {
+      "wartosc": "biało-czerwone",
+      "zrodla": [
+        "https://futsalekstraklasa.pl/teams/teams/view/texom-eurobus-przemysl"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    }
+  },
+  {
+    "nazwa": {
+      "wartosc": "Rekord Bielsko-Biała",
+      "zrodla": [
+        "https://futsalekstraklasa.pl/teams/teams/view/rekord-bielsko-biala"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "rok_zalozenia": {
+      "wartosc": 1994,
+      "zrodla": [
+        "https://futsalekstraklasa.pl/teams/teams/view/rekord-bielsko-biala"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "trener": {
+      "wartosc": "Chus López",
+      "zrodla": [
+        "https://futsalekstraklasa.pl/teams/teams/view/rekord-bielsko-biala"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "barwy": {
+      "wartosc": "biało-zielone",
+      "zrodla": [
+        "https://futsalekstraklasa.pl/teams/teams/view/rekord-bielsko-biala"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    }
+  },
+  {
+    "nazwa": {
+      "wartosc": "Jaxan Śląsk Wrocław",
+      "zrodla": [
+        "https://futsalekstraklasa.pl/teams/teams/view/jaxan-slask-wroclaw"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "rok_zalozenia": {
+      "wartosc": 2020,
+      "zrodla": [
+        "https://futsalekstraklasa.pl/teams/teams/view/jaxan-slask-wroclaw"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "trener": {
+      "wartosc": "Chema Jiménez",
+      "zrodla": [
+        "https://futsalekstraklasa.pl/teams/teams/view/jaxan-slask-wroclaw"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "barwy": {
+      "wartosc": "zielono-biało-czerwone",
+      "zrodla": [
+        "https://futsalekstraklasa.pl/teams/teams/view/jaxan-slask-wroclaw"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    }
+  },
+  {
+    "nazwa": {
+      "wartosc": "Piast Gliwice",
+      "zrodla": [
+        "https://www.futsalekstraklasa.pl/zespol/piast-gliwice"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "rok_zalozenia": {
+      "wartosc": 2016,
+      "zrodla": [
+        "https://www.futsalekstraklasa.pl/zespol/piast-gliwice"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "trener": {
+      "wartosc": "Juninho",
+      "zrodla": [
+        "https://www.futsalekstraklasa.pl/zespol/piast-gliwice"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "barwy": {
+      "wartosc": "niebiesko-czerwone",
+      "zrodla": [
+        "https://www.futsalekstraklasa.pl/zespol/piast-gliwice"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    }
+  },
+  {
+    "nazwa": {
+      "wartosc": "Constract Olsztyn",
+      "zrodla": [
+        "https://futsalekstraklasa.pl/zespol/constract-olsztyn/sezon20262027"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "rok_zalozenia": {
+      "wartosc": 2012,
+      "zrodla": [
+        "https://futsalekstraklasa.pl/zespol/constract-olsztyn/sezon20262027"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "trener": {
+      "wartosc": "Dawid Grubalski",
+      "zrodla": [
+        "https://futsalekstraklasa.pl/zespol/constract-olsztyn/sezon20262027"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "barwy": {
+      "wartosc": "czerwono-niebieskie",
+      "zrodla": [
+        "https://futsalekstraklasa.pl/zespol/constract-olsztyn/sezon20262027"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    }
+  },
+  {
+    "nazwa": {
+      "wartosc": "BSF ABJ Bochnia",
+      "zrodla": [
+        "https://www.futsalekstraklasa.pl/zespol/bsf-abj-bochnia/sezon20262027"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "rok_zalozenia": {
+      "wartosc": 2012,
+      "zrodla": [
+        "https://www.futsalekstraklasa.pl/zespol/bsf-abj-bochnia/sezon20262027"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "trener": {
+      "wartosc": "Roman Vakhula",
+      "zrodla": [
+        "https://www.futsalekstraklasa.pl/zespol/bsf-abj-bochnia/sezon20262027"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "barwy": {
+      "wartosc": "biało-niebieskie",
+      "zrodla": [
+        "https://www.futsalekstraklasa.pl/zespol/bsf-abj-bochnia/sezon20262027"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    }
+  },
+  {
+    "nazwa": {
+      "wartosc": "GI Malepszy Leszno",
+      "zrodla": [
+        "https://www.futsalekstraklasa.pl/teams/teams/view/gi-malepszy-leszno"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "rok_zalozenia": {
+      "wartosc": 2014,
+      "zrodla": [
+        "https://www.futsalekstraklasa.pl/teams/teams/view/gi-malepszy-leszno"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "trener": {
+      "wartosc": "Sergio Neves",
+      "zrodla": [
+        "https://www.futsalekstraklasa.pl/teams/teams/view/gi-malepszy-leszno"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "barwy": {
+      "wartosc": "biało-czerwone",
+      "zrodla": [
+        "https://www.futsalekstraklasa.pl/teams/teams/view/gi-malepszy-leszno"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    }
+  },
+  {
+    "nazwa": {
+      "wartosc": "Futsal Świecie",
+      "zrodla": [
+        "https://futsalekstraklasa.pl/zespol/futsal-swiecie"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "rok_zalozenia": {
+      "wartosc": 2021,
+      "zrodla": [
+        "https://futsalekstraklasa.pl/zespol/futsal-swiecie"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "trener": {
+      "wartosc": "Marcin Mikołajewicz",
+      "zrodla": [
+        "https://futsalekstraklasa.pl/zespol/futsal-swiecie"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "barwy": {
+      "wartosc": "żółto-czarne",
+      "zrodla": [
+        "https://futsalekstraklasa.pl/zespol/futsal-swiecie"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    }
+  },
+  {
+    "nazwa": {
+      "wartosc": "We-Met Futsal Club Gmina Sierakowice",
+      "zrodla": [
+        "https://www.futsalekstraklasa.pl/teams/teams/view/we-met-futsal-club-gmina-sierakowice"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "rok_zalozenia": {
+      "wartosc": 2015,
+      "zrodla": [
+        "https://www.futsalekstraklasa.pl/teams/teams/view/we-met-futsal-club-gmina-sierakowice"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "trener": {
+      "wartosc": "Oleksandr Bondar",
+      "zrodla": [
+        "https://www.futsalekstraklasa.pl/teams/teams/view/we-met-futsal-club-gmina-sierakowice"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "barwy": {
+      "wartosc": "żółto-zielone",
+      "zrodla": [
+        "https://www.futsalekstraklasa.pl/teams/teams/view/we-met-futsal-club-gmina-sierakowice"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    }
+  },
+  {
+    "nazwa": {
+      "wartosc": "Legia Warszawa",
+      "zrodla": [
+        "https://www.futsalekstraklasa.pl/zespol/legia-warszawa/sezon20262027"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "rok_zalozenia": {
+      "wartosc": 2019,
+      "zrodla": [
+        "https://www.futsalekstraklasa.pl/zespol/legia-warszawa/sezon20262027"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "trener": {
+      "wartosc": "Maciej Karczyński",
+      "zrodla": [
+        "https://www.futsalekstraklasa.pl/zespol/legia-warszawa/sezon20262027"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "barwy": {
+      "wartosc": "czerwono-biało-zielone",
+      "zrodla": [
+        "https://www.futsalekstraklasa.pl/zespol/legia-warszawa/sezon20262027"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    }
+  },
+  {
+    "nazwa": {
+      "wartosc": "FC Reiter Toruń",
+      "zrodla": [
+        "https://futsalekstraklasa.pl/zespol/fc-reiter-torun"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "rok_zalozenia": {
+      "wartosc": 2013,
+      "zrodla": [
+        "https://futsalekstraklasa.pl/zespol/fc-reiter-torun"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "trener": {
+      "wartosc": "Dmytro Kameko",
+      "zrodla": [
+        "https://futsalekstraklasa.pl/zespol/fc-reiter-torun"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "barwy": {
+      "wartosc": "pomarańczowo-czarne",
+      "zrodla": [
+        "https://futsalekstraklasa.pl/zespol/fc-reiter-torun"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    }
+  },
+  {
+    "nazwa": {
+      "wartosc": "AZS UŚ Katowice",
+      "zrodla": [
+        "https://www.futsalekstraklasa.pl/zespol/azs-us-katowice/sezon20262027"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "rok_zalozenia": {
+      "wartosc": 1968,
+      "zrodla": [
+        "https://www.futsalekstraklasa.pl/zespol/azs-us-katowice/sezon20262027"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "trener": {
+      "wartosc": "Marcin Waniczek",
+      "zrodla": [
+        "https://www.futsalekstraklasa.pl/zespol/azs-us-katowice/sezon20262027"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "barwy": {
+      "wartosc": "biało-zielone",
+      "zrodla": [
+        "https://www.futsalekstraklasa.pl/zespol/azs-us-katowice/sezon20262027"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    }
+  },
+  {
+    "nazwa": {
+      "wartosc": "Jagiellonia Białystok",
+      "zrodla": [
+        "https://futsalekstraklasa.pl/zespol/jagiellonia-bialystok/sezon20262027"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "rok_zalozenia": {
+      "wartosc": 1998,
+      "zrodla": [
+        "https://futsalekstraklasa.pl/zespol/jagiellonia-bialystok/sezon20262027"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "trener": {
+      "wartosc": "Vasco Vujovic",
+      "zrodla": [
+        "https://futsalekstraklasa.pl/zespol/jagiellonia-bialystok/sezon20262027"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "barwy": {
+      "wartosc": "żółto-czerwone",
+      "zrodla": [
+        "https://futsalekstraklasa.pl/zespol/jagiellonia-bialystok/sezon20262027"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    }
+  }
+]
