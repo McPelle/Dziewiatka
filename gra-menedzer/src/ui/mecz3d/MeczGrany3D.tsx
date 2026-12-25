@@ -905,7 +905,16 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       // Poprawka w obszarze sceny 3D (właściciel: sesja 4): hak sekwencji przedmeczowej — 2.1.24 (tunel i szpaler, PLAN_MECZ3D pkt 3 i 5):
       // mecz3d/przedmecz (jedna wersja 11 × 11 / hala / plaża) z własną mini-pętlą i kamerą PRZED pętlą meczu, potem kamera wraca do
       // reżysera; odgrywacz i silnik nietknięte (bez rnd()); pominięcie dotknięciem; narzędzia na stałym kroku czasu — bez przedmeczu
-      let eskortaPM: THREE.Object3D | undefined; // dzieci z eskorty (S3 przedmecz:eskorta) — LOD w hakach klatki przedmeczu
+      let eskortaPM: THREE.Object3D | undefined;
+      // 2.1.26 (koordynator: nocą zawodnicy w przedmeczu jaśniejsi niż w meczu): nocą stadion nie rzuca cienia (jupitery przez
+      // trybunę), więc w tunelu postacie dostają pełne światło masztów, a ściany tunelu (barwy wierzchołków) są ciemne — zawodnik
+      // świecił na tle czarnego korytarza. Gdy kamera jest w tunelu, jupitery płynnie do 0,55 (to samo światło co w pętli meczu,
+      // tylko ciszej); po wyjściu kamery na boisko i po przedmeczu — wartości meczu. Cienie masztów nie pomagały: niższe szczeble ich nie mają.
+      let tunelBox: THREE.Box3 | null | undefined, tunelMix = 0; const spBazaPM = sw.spoty.map((x) => x.intensity);
+      const swiatloTunelu = (dtP: number) => {
+        if (tunelBox === undefined) { const tn = scena.getObjectByName("przedmecz:tunel"); tunelBox = tn ? new THREE.Box3().setFromObject(tn).expandByScalar(0.5) : null; }
+        const cel = tunelBox && tunelBox.containsPoint(kamera.position) ? 1 : 0; tunelMix += (cel - tunelMix) * Math.min(1, dtP * 4); if (Math.abs(tunelMix - cel) < 1e-3) tunelMix = cel;
+        sw.spoty.forEach((x, i) => { x.intensity = spBazaPM[i] * (1 - 0.45 * tunelMix); }); }; // dzieci z eskorty (S3 przedmecz:eskorta) — LOD w hakach klatki przedmeczu
       const dodatkiPM = { // przed hakiem (hak przedmeczu krótki — test sekcji 100)
         // Poprawka w obszarze sceny 3D (właściciel: sesja 4): 2.1.25 — dzieci z eskorty (model podającego piłki, bez twarzy),
         // losowanie stron z silnika (m.losowanie — bez rnd()), powitanie spikera (11 × 11; hala i plaża — spiker FP sesji 3)
@@ -933,9 +942,10 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
             zawodnik: (id) => s.zawodnicy[id], sedziowie: sedz, postacie, sedziowie3d,
             eskorta: PM.eskortaMeczu(!dys, m.poziom, !!m.puchar, o.widzowie ?? reg.jakosc.tlum, [o.stroje?.dom.pole.baza ?? barwy[0], o.stroje?.dom.pole.dodatek ?? barwyKlubu(kD.nazwa)[1]]),
             belka: { nazwy: [kD.nazwa, kG.nazwa], herby: [herbKlubu(kD), herbKlubu(kG)], barwy, podpis: PM.podpisBelki(s, m, dz) }, start: (T) => ubior.plansza(T),
-            klatkaSceny: (cz, wy, dtP) => { if (diagStartu) { const inf = u!.renderer.info; ((window as unknown as { __infoPM?: number[][] }).__infoPM ??= []).push([inf.render.calls, inf.render.triangles]); inf.autoReset = false; inf.reset(); } /* FAZY: wywołania i trójkąty poprzedniej klatki przedmeczu */ lodyPostaci(eskortaPM ??= scena.getObjectByName("przedmecz:eskorta")); /* 2.1.26: LOD postaci i dzieci z eskorty wg kadru także w przedmeczu (bez tego kadr wyjścia ~5,2 mln trójkątów, eskorta 1,75 mln) */ ubior.klatka(cz, wy, dtP, m, [0, 0]); stad.ledy?.aktualizuj(dtP); if (u!.renderer.shadowMap.enabled && slonce?.castShadow) cienS?.klatka(kamera); }, // pudło cienia wg kadru — jak w klatce meczu
+            klatkaSceny: (cz, wy, dtP) => { if (diagStartu) { const inf = u!.renderer.info; ((window as unknown as { __infoPM?: number[][] }).__infoPM ??= []).push([inf.render.calls, inf.render.triangles]); inf.autoReset = false; inf.reset(); } /* FAZY: wywołania i trójkąty poprzedniej klatki przedmeczu */ lodyPostaci(eskortaPM ??= scena.getObjectByName("przedmecz:eskorta")); if (noc) swiatloTunelu(dtP); /* 2.1.26: kamera w tunelu nocą — jupitery ciszej (patrz swiatloTunelu) */ /* 2.1.26: LOD postaci i dzieci z eskorty wg kadru także w przedmeczu (bez tego kadr wyjścia ~5,2 mln trójkątów, eskorta 1,75 mln) */ ubior.klatka(cz, wy, dtP, m, [0, 0]); stad.ledy?.aktualizuj(dtP); if (u!.renderer.shadowMap.enabled && slonce?.castShadow) cienS?.klatka(kamera); }, // pudło cienia wg kadru — jak w klatce meczu
             hud: (w) => setWPowtorce(!w), gotowa: () => { if (fazy.pierwszaKlatka === undefined) faza("pierwszaKlatka"); setGotowa(true); }, czasNaKlatke: () => (typeof o.czasNaKlatke === "function" ? o.czasNaKlatke() : o.czasNaKlatke),
             stoi: () => !!(oRef.current.ukryta || oRef.current.wstrzymajRender || (oRef.current.tempo ?? 1) === 0), anulowano: () => anul, ...dodatkiPM });
+          sw.spoty.forEach((x, i) => { x.intensity = spBazaPM[i]; }); // jupitery meczu (przyciszone tylko z kamerą w tunelu)
           if (anul) return; } }
       raf = requestAnimationFrame(petla);
       { const sp0 = sw.spoty.map((x) => x.intensity), h0 = sw.hemi.intensity;
