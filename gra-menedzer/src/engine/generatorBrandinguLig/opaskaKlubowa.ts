@@ -56,7 +56,11 @@ export function projektOpaskiKlubowej(d: DruzynaOpaski, barwy: [string, string] 
  *  reprezentacji zagranicznych (koszulka + drugi kolor). Brak danych — undefined (zapas: kolory kompletu). */
 export function barwyNarodowe(kod: string): [string, string] | undefined {
   if (/^(POL|polska)$/i.test(kod)) { const d = KOMPLETY_2026.find((x) => x.rola === "domowy" && !x.bramkarz) ?? KOMPLETY_2026[0]; return [d.baza, d.spodenki ?? d.dodatek]; }
-  const k = STROJE_RYWALI[nazwaRz(kod)]?.A?.[0]; if (!k) return undefined;
-  const b = k.kolor2 && k.kolor2.toLowerCase() !== k.koszulka.toLowerCase() ? k.kolor2 : k.spodenki && k.spodenki.toLowerCase() !== k.koszulka.toLowerCase() ? k.spodenki : k.getry ?? k.koszulka;
+  const A = STROJE_RYWALI[nazwaRz(kod)]?.A; const k = A?.[0]; if (!k) return undefined;
+  // G53 (sesja 7): „inny” kolor = wyraźnie różny (#fafdfd i #ffffff to ta sama biel) — komplet domowy cały w jednej barwie (Izrael, Irak,
+  // Jordania, Senegal: cały biały) → druga barwa narodowa z kompletu wyjazdowego tych samych danych (Izrael biel + błękit itd.)
+  const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const inny = (h: string | undefined): h is string => !!h && /^#[0-9a-f]{6}$/i.test(h) && rgb(h).reduce((a, v, i) => a + Math.abs(v - rgb(k.koszulka)[i]), 0) > 36;
+  const b = [k.kolor2, k.spodenki, k.getry, A?.[1]?.koszulka, A?.[1]?.kolor2].find(inny) ?? k.getry ?? k.koszulka;
   return [k.koszulka, b];
 }

@@ -59,6 +59,47 @@ console.warn = () => {};
         const kap = opaskaHali({ dyscyplina: L.dysc === "plaza" ? "plaza" : "futsal", druzyna: { id: d.nazwa, nazwa: d.nazwa }, barwy: barwyKlubu(d.nazwa), naszywki: pr }); nOp++;
         const zn = kap.znaki?.znakR?.uri; ok(zn === pr.prawy[0]?.uri, `hala ${L.nazwa} / ${d.nazwa}: znak opaski ≠ naszywka rękawu`);
         if (zn) { nZnak++; dodaj(`hala|${L.key}`, zn, d.nazwa); } } } }
+  // ——— 8. G53/G60: kadry jak kluby — każda federacja × kategoria × rodzaj meczu (11 × 11, strojMeczu) i hala / plaża (opaskaHali) ———
+  // barwy narodowe (barwyNarodowe) w tle, herb związku = TEN SAM plik co na koszulce (herbFederacji — prawdziwy plik; brak — neutralne
+  // pole; Polska — godło herbKadryUri), znak rozgrywek tylko gdy przepis go daje i wtedy = naszywka rękawu; przepisy z tabeli.
+  { const { wczytajHerbyFederacji, herbFederacji, kodKadry } = await import("../../src/ui/reprezentacje/herbFederacji");
+    const { KOD_KRAJU } = await import("../../src/data/reprezentacje-zagraniczne/kodyKrajow");
+    const { herbKadryUri } = await import("../../src/engine/generatorReprezentacji/stroje");
+    const { barwyNarodowe } = await import("../../src/engine/generatorBrandinguLig/opaskaKlubowa");
+    const { regulaOpaski } = await import("../../src/engine/generatorBrandinguLig/opaskaPrzepisy");
+    const { uriZasobu } = await import("../../src/ui/uriZasobu");
+    await wczytajHerbyFederacji();
+    const s = kariery[0][1]; const idK = Object.keys(s.kluby)[0];
+    const oczHerb = (kod: string) => { if (kod === "POL") return herbKadryUri(); const f = herbFederacji(kod); return f ? (uriZasobu(f as never) ?? (typeof f === "string" ? f : (f as { uri?: string }).uri)) : "pole"; };
+    const zgodnyHerb = (uri: string | undefined, kod: string) => { const o = oczHerb(kod); return o === "pole" ? !!uri && /^data:image\/svg\+xml/.test(uri) : uri === o; };
+    let nK = 0, nH = 0, plikow = 0, pol = 0; const zle: string[] = []; const zly = (t: string) => { if (zle.length < 12) zle.push(t); };
+    const kody = [...new Set(Object.values(KOD_KRAJU))];
+    for (const kod of kody) {
+      if (oczHerb(kod) === "pole") pol++; else plikow++;
+      const b = barwyNarodowe(kod);
+      for (const kat of ["A", "U21", "U19", "U17"]) for (const repr of ["towarzyski", "eliminacjeMS", "ligaNarodow", "eliminacjeME", "turniejMS"]) {
+        let st; try { st = strojMeczu(s as never, { rodzaj: "reprezentacja", repr, kraj: kod, kat, nazwa: `${repr} ${kat}` } as never, idK, { bezEdycji: true }); } catch (e) { zly(`${kod} ${kat} ${repr}: wyjątek ${String(e).slice(0, 80)}`); continue; }
+        nK++; const k = st.opaski(true)?.kapitan; const reg = regulaOpaski(st.naszywki.rozgrywki);
+        if (reg.herb !== "brak" && !zgodnyHerb(k?.znaki?.herb?.uri, kod)) zly(`${kod} ${kat} ${repr}: herb na opasce ≠ herb z koszulki (herbFederacji)`);
+        if (reg.herb === "brak" && k?.znaki?.herb) zly(`${kod} ${kat} ${repr}: herb na opasce, a przepis (${reg.kategoria}) go nie daje`);
+        if (!reg.znakRozgrywek && k?.znaki?.znakR) zly(`${kod} ${kat} ${repr}: znak rozgrywek na opasce, przepis ${reg.kategoria} go nie daje`);
+        if (k?.znaki?.znakR && k.znaki.znakR.uri !== st.projekt.prawy[0]?.uri) zly(`${kod} ${kat} ${repr}: znak opaski ≠ naszywka rękawu`);
+        if (b && b[0].toLowerCase() !== b[1].toLowerCase() && !reg.odOrganizatora && !(k?.tlo && k.tlo.every((x) => b.map((y) => y.toLowerCase()).includes(x.toLowerCase())))) zly(`${kod} ${kat} ${repr}: tło ${k?.tlo?.join("/") ?? k?.kolor} ≠ barwy narodowe ${b.join("/")}`);
+      }
+      // hala i plaża: nazwa jak w danych hali (kadra A, U-19, kobiety) — opaskaHali rozpoznaje kadrę z nazwy (kodKadry)
+      const naz = Object.keys(KOD_KRAJU).find((n) => KOD_KRAJU[n] === kod)!;
+      for (const nz of [naz, `${naz} U-19`, `${naz} (kobiety)`]) for (const dysc of ["futsal", "plaza"] as const) {
+        if (kodKadry(nz) !== kod) { zly(`kodKadry(„${nz}”) ≠ ${kod}`); continue; }
+        const k = opaskaHali({ dyscyplina: dysc, druzyna: { id: `kadra:${kod}`, nazwa: nz }, barwy: barwyKlubu(nz) }); nH++;
+        const reg = regulaOpaski({ rodzaj: "liga", nazwa: "", poziom: 5, nazwaLigi: `${dysc}:hala`, organizator: "UEFA", sezon: 0 } as never, dysc);
+        if (reg.herb !== "brak" && !zgodnyHerb(k.znaki?.herb?.uri, kod)) zly(`${nz} (${dysc}): herb na opasce ≠ herb z koszulki`);
+        if (k.znaki?.znakR) zly(`${nz} (${dysc}): znak rozgrywek na opasce kadry (${reg.kategoria})`);
+        if (b && b[0].toLowerCase() !== b[1].toLowerCase()) { const tla = [k.kolor, ...(k.tlo ?? [])].map((x) => x.toLowerCase()); if (!tla.some((x) => b.map((y) => y.toLowerCase()).includes(x))) zly(`${nz} (${dysc}): opaska ${tla.join("/")} spoza barw narodowych ${b.join("/")}`); }
+      }
+    }
+    console.log(`8. kadry jak kluby: ${kody.length} federacji (herb z pliku ${plikow}, neutralne pole ${pol}) — ${nK} opasek 11 × 11 (A, U-21, U-19, U-17 × 5 rodzajów meczu), ${nH} hala/plaża (A, U-19, kobiety); błędów ${zle.length}`);
+    for (const z of zle) ok(false, z);
+  }
   let wiele = 0;
   for (const [kl, m] of naRozgrywki) if (m.size > 1) { wiele++; ok(false, `${kl}: ${m.size} różne znaki — ${[...m].map(([u, l]) => `${plik(u)} (${l.length}: ${l.slice(0, 3).join(", ")})`).join(" | ")}`); }
   console.log(`7. jeden znak: ${kariery.length} karier/światów (${kariery.map((x) => x[0]).join(", ")}) + hala/plaża; ${nOp} opasek, ${nZnak} ze znakiem rozgrywek; ${naRozgrywki.size} rozgrywek — z więcej niż jednym znakiem: ${wiele}`);

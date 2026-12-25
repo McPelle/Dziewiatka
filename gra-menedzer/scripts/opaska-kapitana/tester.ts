@@ -12,6 +12,7 @@
 //    (albo do obwódki); opaska do rękawu ≥ 3:1 (albo krawędź). Kadry: każda federacja z danymi strojów × rodzaj meczu (A i młodzież)
 //    — tło w 2 barwach narodowych (gdzie przepis pozwala), jednokolorowa z przepisu — w barwie narodowej (Polska nie biała).
 // 6. ZNAK I GODŁO — Lech (mistrz) i Cracovia: znak na opasce = naszywka prawego rękawu (naszywkaMeczu); godło kadry = herbKadryUri().
+// 8. KADRY JAK KLUBY (G53/G60) — jedenZnak.ts: 211 federacji × A/U-21/U-19/U-17 × rodzaj meczu + hala/plaża (A, U-19, kobiety).
 // 7. JEDEN ZNAK (sesja 7, gracz 25.12) — jedenZnak.ts: 4 kariery (menedżer, własny klub, zawodnik, hala/plaża) + światy 5 województw:
 //    plik znaku na opasce == plik naszywki na rękawie i jeden plik na rozgrywki (Ekstraklasa u 18 klubów, ligi ZPN, PP ZPN wg woj.).
 import { readFileSync } from "node:fs";

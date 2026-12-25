@@ -73,6 +73,11 @@ klubów (Ekstraklasa → klasa C, puchary, sparingi, hala, plaża) i reprezentac
   i BSWW: jedna barwa wg tabeli. Gdy ta barwa zlewa się z rękawem, gra bierze barwę drużyny (`zapas`), a nie biel ani czerń.
   Kadra Polski w finale MŚ ma więc opaskę czerwoną.
 - Sceny poza meczem (ceremonia mistrzostwa, feta) mają tę samą opaskę (`naszywkiObraz.opaskaSceny`). Hala i plaża — `naszywkiObraz.opaskaHali`.
+- Kadry jak kluby (G53/G60, sesja 7): każda federacja, A i młodzież, kobiety, futsal i plaża — ten sam mechanizm (`strojMeczu`, w hali
+  `opaskaHali` rozpoznaje kadrę z nazwy przez `herbFederacji.kodKadry`): barwy narodowe (`barwyNarodowe`; komplet domowy w jednej barwie,
+  np. Izrael cały biały — druga barwa z kompletu wyjazdowego tych samych danych), herb związku z tego samego źródła co na koszulce
+  (`herbKadry` → `herbFederacji`, Polska — godło; brak pliku — neutralne pole), przepisy z tabeli (w hali domyślnie organizator UEFA:
+  `futsalUefa` herb ostry bez znaku, plaża `plazaBsww`). Sprawdza `jedenZnak.ts`, sekcja 8 (211 federacji).
   Płaski nadruk rękawu (`wzorStroju.malujElement`) rysuje się tym samym kodem co bryła 3D.
 
 ## Kontrast

@@ -28,7 +28,10 @@ import { herbKadryUri } from "../engine/generatorReprezentacji/stroje";
 import { nazwaRz } from "../engine/generatorSwiataReprezentacji/kraje";
 import { barwyNarodowe as barwyKadry } from "../engine/generatorBrandinguLig/opaskaKlubowa";
 export { barwyKadry };
-import { herbFederacji, svgFederacji, wczytajHerbyFederacji } from "./reprezentacje/herbFederacji";
+import { herbFederacji, kodKadry, svgFederacji, wczytajHerbyFederacji } from "./reprezentacje/herbFederacji";
+// G60: mapa prawdziwych herbów federacji wczytywana od razu z modułem strojów — opaska kadry budowana przy starcie sceny nie
+// dostaje neutralnego pola tylko dlatego, że leniwa mapa nie zdążyła się wczytać (herbKadry czyta ją synchronicznie)
+void wczytajHerbyFederacji();
 import "./naszywkiReprezentacjiOficjalne"; // prawdziwe pliki logo rozgrywek reprezentacji → rejestr silnika (#1162 C)
 
 /** Znak prawdziwego sponsora tytularnego (śliniak Betclic 1./2./3. Ligi) — wektor z polem znaku, bez zmian w logotypie. */
@@ -200,11 +203,16 @@ export function opaskaSceny(s: StanUI, klubId: string, mecz?: MeczOpis): OpaskiP
 /** G41: opaska kapitana hali / plaży (mecz 5 × 5 — scena MeczGrany3D z HalaSceny): ten sam wzór co 11 × 11 — tło w barwach drużyny,
  *  herb drużyny jako znak wodny, „C” + znak rozgrywek = naszywka prawego rękawu kompletu hali (HalaSceny.projekt → naszywki.prawy[0],
  *  futsalPlaza/umowy.naszywkiFP); przepisy z opaskaPrzepisy (futsalKrajowy / plazaKrajowa; UEFA/FIFA/BSWW wg organizatora). */
-export function opaskaHali(o: { dyscyplina: "futsal" | "plaza"; druzyna: { id: string; nazwa: string }; barwy?: [string, string]; naszywki?: NaszywkiProjektu; herb?: string | null;
+export function opaskaHali(o: { dyscyplina: "futsal" | "plaza"; druzyna: { id: string; nazwa: string; /** kadra: kod FIFA (inaczej z nazwy — kodKadry) */ kraj?: string }; barwy?: [string, string]; naszywki?: NaszywkiProjektu; herb?: string | null;
   organizator?: "PZPN" | "ZPN" | "UEFA" | "FIFA"; nazwaRozgrywek?: string }): OpaskiProjektu["kapitan"] {
-  const r = { rodzaj: "liga" as const, nazwa: o.nazwaRozgrywek ?? (o.dyscyplina === "futsal" ? "Futsal" : "Piłka plażowa"), poziom: 5, nazwaLigi: `${o.dyscyplina}:hala`, organizator: o.organizator ?? "PZPN", sezon: 0 };
-  const kap = opaskaKapitana(r as never, { barwy: o.barwy ?? barwyKlubu(o.druzyna.nazwa), druzyna: o.druzyna, dyscyplina: o.dyscyplina });
-  const znaki = znakiOpaski(kap, o.naszywki ?? { prawy: [], lewy: [], nadHerbem: [] }, o.herb ?? undefined);
+  // G53/G60 (sesja 7): reprezentacja w hali / na plaży jak w 11 × 11 (strojMeczu) — barwy narodowe (barwyKadry), herb związku z TEGO
+  // SAMEGO źródła co na koszulce (herbKadry → herbFederacji / godło RP), przepisy kadry: mecz międzypaństwowy, domyślnie organizator
+  // UEFA (futsalUefa: herb ostry, bez znaku rozgrywek; plaża — BSWW), turniej finałowy FIFA — organizator „FIFA” z wywołania
+  const kod = o.druzyna.kraj ?? kodKadry(o.druzyna.nazwa);
+  const bk = kod ? barwyKadry(kod) : undefined;
+  const r = { rodzaj: "liga" as const, nazwa: o.nazwaRozgrywek ?? (o.dyscyplina === "futsal" ? "Futsal" : "Piłka plażowa"), poziom: 5, nazwaLigi: `${o.dyscyplina}:hala`, organizator: o.organizator ?? (kod ? "UEFA" : "PZPN"), sezon: 0 };
+  const kap = opaskaKapitana(r as never, { barwy: bk ?? o.barwy ?? barwyKlubu(o.druzyna.nazwa), druzyna: kod ? { ...o.druzyna, kraj: kod } : o.druzyna, dyscyplina: o.dyscyplina });
+  const znaki = znakiOpaski(kap, o.naszywki ?? { prawy: [], lewy: [], nadHerbem: [] }, (kod ? herbKadry(kod, bk) : undefined) ?? o.herb ?? undefined);
   return { kolor: kap.kolor, napis: kap.napis, obwodka: kap.obwodka, znak: kap.znak, ...(znaki ? { znaki } : {}), ...(kap.tlo ? { tlo: kap.tlo } : {}), ...(kap.zapas ? { zapas: kap.zapas } : {}) };
 }
 const uriObr = (x: unknown): string | undefined => (typeof x === "string" ? x : (x as { uri?: string; default?: string } | undefined)?.uri ?? (typeof (x as { default?: unknown })?.default === "string" ? (x as { default: string }).default : undefined));
