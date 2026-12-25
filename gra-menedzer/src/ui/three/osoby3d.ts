@@ -7,7 +7,7 @@ import * as THREE from "three";
 import { stworzPostac, naGlowie, wDloni, type Postac } from "./zawodnik3d";
 import { dodajCzapkeISzalik } from "../ubiorSztabu3d";
 import { opcjePostaciOsoby, ubiorOsoby, SKALA_DZIECKA, type RolaOsobyTla, type UbiorOsoby, type WarunkiOsoby } from "../ubiorOsob";
-import { czapkaZimowa3d, nalozWierzch } from "../ubior3d";
+import { czapkaZimowa3d, nalozWierzch, znakiOdziezyKlubu } from "../ubior3d";
 import type { BudowaCiala } from "../../engine/budowa";
 
 const MAT = new Map<string, THREE.Material>();
@@ -62,6 +62,7 @@ export function postacZUbioru(u: UbiorOsoby, o: OpcjeOsoby3D = {}, rekwizyty = t
   if (u.czapka === "zimowa" || u.czapka === "z daszkiem" || u.szalik)
     dodajCzapkeISzalik(p, { czapka: u.czapka === "zimowa" || u.czapka === "z daszkiem" ? u.czapka : "brak", szalik: u.szalik, kolor: u.kolorCzapki, dodatek: u.barwyKlubu?.[1] ?? u.dodatek, barwyKlubu: u.barwyKlubu, pompon: true } as Parameters<typeof dodajCzapkeISzalik>[1]);
   const n = nakrycie(u); if (n) naGlowie(p, n);
+  if (u.marka) znakiOdziezyKlubu(p.rig, { marka: u.marka, kolor: u.koszulka }); // 2.1.26 (G10): komplet treningowy klubu z logo producenta
   if (rekwizyty) { let reka: 0 | 1 = 0; for (const a of u.akcesoria) { const r = rekwizyt(a, u); if (!r) continue; r.name = `rekwizyt-${a}`; wDloni(p, reka, r, a === "pilka" ? 0.05 : 0.06); reka = reka ? 0 : 1; } }
   return p;
 }
@@ -80,7 +81,8 @@ function postacDziecka(u: UbiorOsoby, o: OpcjeOsoby3D): Postac {
   p.g.userData.ubiorOsoby = u; p.g.userData.dziecko = true;
   const r = p.rig, glowa = r?.kosci.head;
   if (r && glowa) { const k = SKALA_DZIECKA.glowa / s, prev = r.poMikserze; glowa.scale.setScalar(k); r.poMikserze = (x) => { prev?.(x); glowa.scale.setScalar(k); }; }
-  if (r && u.kurtka) nalozWierzch(r, { rodzaj: "kurtka", kolor: u.koszulka, dodatek: u.dodatek, herb: false, dlugi: false, rekaw: "dlugi" }, !!o.lekka);
+  if (r && u.kurtka) nalozWierzch(r, { rodzaj: "kurtka", kolor: u.koszulka, dodatek: u.dodatek, herb: false, dlugi: false, rekaw: "dlugi", ...(u.marka ? { marka: u.marka } : {}) }, !!o.lekka);
+  else if (u.marka) znakiOdziezyKlubu(r, { marka: u.marka, kolor: u.koszulka }); // 2.1.26 (G10): strój akademii z logo producenta klubu
   if (r && u.czapka === "zimowa") czapkaZimowa3d(r, u.kolorCzapki);
   return p;
 }

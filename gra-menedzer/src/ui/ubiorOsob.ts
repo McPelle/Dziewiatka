@@ -44,6 +44,7 @@ export interface WarunkiOsoby {
   /** kolor kamizelki z planu otoczenia (stewardzi naprzemiennie dwa odcienie) */ kamizelka?: string;
   /** policja: oddział z tarczami (derby, podwyższone ryzyko) — kask zamiast czapki */ tarcze?: boolean;
   /** fotoreporter amator (telefon, bez kamizelki MEDIA) */ amator?: boolean;
+  /** 2.1.26 [stroje] (G10): producent strojów klubu, w którego odzieży osoba chodzi (podający — komplet treningowy, eskorta — akademia) */ marka?: string;
 }
 
 export type NakrycieGlowy = "zimowa" | "z daszkiem" | "kask" | "czapkaPolicyjna" | "kominiarka" | "kaskBudowlany" | null;
@@ -58,6 +59,7 @@ export interface UbiorOsoby {
   napis?: string; napisKolor?: string;
   /** 2.1.13: garnitur (marynarka, koszula, spodnie w kolorze marynarki) — agent, prezes, VIP, część mediów */ garnitur?: boolean;
   czapka: NakrycieGlowy; kolorCzapki: string; szalik: boolean;
+  /** 2.1.26 [stroje] (G10): znak producenta strojów klubu na piersi (odzież klubowa: podający, eskorta); brak — odzież cywilna */ marka?: string;
   /** barwy na czapce i szaliku (kibic, podający) */ barwyKlubu?: [string, string];
   /** skala postaci (podający-dzieci 0,78–0,88), 1 — dorosły */ skala: number;
   /** wiek orientacyjny (dziecko < 18 — bez prawdziwej twarzy) */ dziecko: boolean;
@@ -159,7 +161,7 @@ export function ubiorOsoby(rola: RolaOsobyTla, osobaId: string, w: WarunkiOsoby 
     case "podajacy": { // podający piłki: komplet treningowy klubu (bluza i spodnie dresowe w chłodzie, koszulka i spodenki latem) + znacznik
       const [k1, k2] = barwy ?? ["#2050c0", "#f2f2f2"];
       u.koszulka = k1; u.dodatek = k2; u.wzor = "rekaw"; u.spodnie = jasnoscHex(k1) > 0.6 ? "#1d2536" : ciemniej(k1, 0.55); u.buty = wyb(["#16181c", "#f4f4f4", "#1d2536"], id, "butyP"); u.skarpety = u.spodnie;
-      u.skala = 0.8; u.dziecko = true; u.barwyKlubu = [k1, k2]; u.kolorCzapki = k1; u.szalik = false; u.akcesoria.push("pilka"); break;
+      u.skala = 0.8; u.dziecko = true; u.barwyKlubu = [k1, k2]; u.kolorCzapki = k1; u.szalik = false; u.akcesoria.push("pilka"); if (w.marka) u.marka = w.marka; break;
     }
     case "dzialacz": cywilnaKurtka(); if (!u.kurtka && barwy) { u.koszulka = barwy[0]; u.dodatek = barwy[1]; u.dlugiRekaw = true; } u.akcesoria.push("pilka"); break;
     case "greenkeeper": u.koszulka = "#d8f23a"; u.dodatek = u.dlugiRekaw ? "#2f5d34" : "#d8f23a"; u.wzor = u.dlugiRekaw ? "rekaw" : "jednolity"; u.spodnie = "#2f5d34"; u.buty = "#2a1d14"; u.skarpety = "#1b1b1b";
@@ -180,7 +182,7 @@ export function ubiorOsoby(rola: RolaOsobyTla, osobaId: string, w: WarunkiOsoby 
       const [k1, k2] = barwy ?? ["#2050c0", "#f2f2f2"], zimno = !w.wnetrze && (temp <= ZIMNO_ESKORTY || !!opad);
       u.koszulka = k1; u.dodatek = k2; u.wzor = "rekaw"; u.spodnie = k2; u.buty = wyb(["#16181c", "#f4f4f4"], id, "butyE"); u.skarpety = k1;
       u.dlugiRekaw = zimno || (!w.wnetrze && temp <= 14); /* jak wszyscy przy boisku: od 14 °C w dół długi rękaw */ u.kurtka = zimno; u.czapka = zimno ? "zimowa" : null; u.kolorCzapki = k1; u.szalik = false;
-      u.skala = SKALA_DZIECKA.cialo; u.dziecko = true; u.barwyKlubu = [k1, k2]; break;
+      u.skala = SKALA_DZIECKA.cialo; u.dziecko = true; u.barwyKlubu = [k1, k2]; if (w.marka) u.marka = w.marka; break;
     }
     case "rodzina": case "agent": case "skaut":
       if (rola === "agent") garnitur(); else { cywilnaKurtka(); if (rola === "skaut") u.akcesoria.push("notes"); }
