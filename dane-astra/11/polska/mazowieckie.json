@@ -1,0 +1,60 @@
+[
+  {
+    "nazwaWKomunikacie": {
+      "wartosc": "MMKS Błędów",
+      "zrodla": [
+        "https://rozpn.pl/nowosci%2Caktualnosci%2C2%2C1%2Cstartuje_keeza_klasa_b%2C5433.html"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "liga": {
+      "wartosc": "Keeza Klasa B, Radom, grupa 2",
+      "zrodla": [
+        "https://rozpn.pl/nowosci%2Caktualnosci%2C2%2C1%2Cstartuje_keeza_klasa_b%2C5433.html"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "nazwaWGrze": {
+      "wartosc": "MKKS Błędów",
+      "zrodla": [
+        "ZADANIE_ASTRA_PILKA_11.md#lista-1"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    }
+  },
+  {
+    "nazwaWKomunikacie": {
+      "wartosc": "GSKS Talent Przyłęk",
+      "zrodla": [
+        "https://rozpn.pl/nowosci%2Caktualnosci%2C2%2C1%2Cstartuje_keeza_klasa_b%2C5433.html"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "liga": {
+      "wartosc": "Keeza Klasa B, Radom, grupa 1",
+      "zrodla": [
+        "https://rozpn.pl/nowosci%2Caktualnosci%2C2%2C1%2Cstartuje_keeza_klasa_b%2C5433.html"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "nazwaWGrze": {
+      "wartosc": "Talent Przyłęk",
+      "zrodla": [
+        "ZADANIE_ASTRA_PILKA_11.md#lista-1"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    }
+  }
+]

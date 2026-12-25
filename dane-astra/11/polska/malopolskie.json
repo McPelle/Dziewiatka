@@ -1,0 +1,58 @@
+[
+  {
+    "nazwaWProtokole": {
+      "wartosc": "UKS KORONA BESKIDU TYLICZ",
+      "zrodla": [
+        "https://malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/nowy_sacz_klasa_a/e250ca38-3d59-4451-998d-f07d9b0a7fef/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "liga": {
+      "wartosc": "Nowy Sącz, klasa A",
+      "zrodla": [
+        "https://malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/nowy_sacz_klasa_a/e250ca38-3d59-4451-998d-f07d9b0a7fef/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "stadionMeczu": {
+      "wartosc": "Stadion Tylicz",
+      "zrodla": [
+        "https://malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/nowy_sacz_klasa_a/e250ca38-3d59-4451-998d-f07d9b0a7fef/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "adresStadionuMeczu": {
+      "wartosc": "Sportowa 1, Tylicz",
+      "zrodla": [
+        "https://malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/nowy_sacz_klasa_a/e250ca38-3d59-4451-998d-f07d9b0a7fef/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "dataMeczu": {
+      "wartosc": "2026-10-25",
+      "zrodla": [
+        "https://malopolskizpn.pl/rozgrywki/2026-2027/seniorzy/nowy_sacz_klasa_a/e250ca38-3d59-4451-998d-f07d9b0a7fef/"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": true
+    },
+    "nazwaWGrze": {
+      "wartosc": "Korona Beskidu Tylicz",
+      "zrodla": [
+        "ZADANIE_ASTRA_PILKA_11.md#lista-1"
+      ],
+      "sprawdzono": "2026-12-25",
+      "sezon": "2026/27",
+      "oficjalne": false
+    }
+  }
+]
