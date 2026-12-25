@@ -256,6 +256,13 @@ function zbudujWyjsciePlazy(ob: ObiektPrzedmeczu, op: OprawaWyjsciaPlazy, noc: b
   if (k) { jed([-S - F, -0.3, z], [-S, -0.3, z], [-S, H + F, z], [-S - F, H + F, z], aluP, [0, 0, -1]); jed([S, -0.3, z], [S + F, -0.3, z], [S + F, H + F, z], [S, H + F, z], aluP, [0, 0, -1]); }
   const VAL = 0.55; jed([-S - F, H + F, z], [S + F, H + F, z], [S + F, H + F + VAL, z], [-S - F, H + F + VAL, z], kA.clone().multiplyScalar(noc ? 0.55 : 1), [0, 0, -1]);
   if (!k) jed([-S - F, H + F, z + 0.01], [S + F, H + F, z + 0.01], [S + F, H + F + VAL, z + 0.01], [-S - F, H + F + VAL, z + 0.01], kP.clone().multiplyScalar(noc ? 0.45 : 0.85), [0, 0, 1]); // tył belki bramy
+  if (ob.ranga === "pelny") for (const s of [-1, 1] as const) { // pełny tunel (finały, kadra): dwa pionowe banery z płótna przy wylocie — w barwach zawodów (MODEL)
+    const u0 = s * (S + F + 0.35), u1 = s * (S + F + 1.05), y0 = -0.4, y1 = H + 0.9, w = -0.35, ja = noc ? 0.55 : 1;
+    jed([u0, y0, w], [u1, y0, w], [u1, y1 * 0.55, w], [u0, y1 * 0.55, w], kP.clone().multiplyScalar(ja), [0, 0, -1]);
+    jed([u0, y1 * 0.55, w], [u1, y1 * 0.55, w], [u1, y1 * 0.62, w], [u0, y1 * 0.62, w], bialy.clone().multiplyScalar(ja), [0, 0, -1]);
+    jed([u0, y1 * 0.62, w], [u1, y1 * 0.62, w], [u1, y1, w], [u0, y1, w], kA.clone().multiplyScalar(ja), [0, 0, -1]);
+    jed([u0, y0, w + 0.01], [u1, y0, w + 0.01], [u1, y1, w + 0.01], [u0, y1, w + 0.01], kP.clone().multiplyScalar(ja * 0.7), [0, 0, 1]);
+    for (const uu of [u0, u1]) jed([uu - 0.03, y0, w - 0.01], [uu + 0.03, y0, w - 0.01], [uu + 0.03, y1 + 0.05, w - 0.01], [uu - 0.03, y1 + 0.05, w - 0.01], ALU.clone().multiplyScalar(ja), [0, 0, -1]); }
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(kol, 3));
   const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.FrontSide, fog: false }));
   // napis rozgrywek na płótnie nad wylotem (nazwa z danych gry)

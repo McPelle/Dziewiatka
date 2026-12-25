@@ -97,7 +97,9 @@ export function kapitanowieLosowania(k: Pick<KontekstPrzedmeczu, "druzyny" | "ka
 
 /** Środek czoła kolumn (kapitanowie / pierwsi zawodnicy) w chwili t — za nim idzie kamera w ujęciu „tunel”. 2.1.26: wydzielone (test). */
 export function srodekCzola(p: PlanPrzedmeczu): (t: number) => Punkt {
-  const czolo = p.uczestnicy.filter((u) => u.rola === "kapitan" || (u.kol !== -1 && u.rola === "zawodnik")).slice(0, 2);
+  // 2.1.27 (kadry plaży: pusta od środka głowa przy dolnej krawędzi kadru): czoło = pierwszy z KAŻDEJ kolumny (wcześniej dwaj pierwsi z listy —
+  // obaj z kolumny gospodarzy, więc kamera stała w ich kolumnie, między plecami kolejnych zawodników); teraz między kolumnami
+  const czolo = ([0, 1] as const).map((sd) => p.uczestnicy.find((u) => u.kol === sd && (u.rola === "kapitan" || u.rola === "zawodnik"))).filter((u): u is NonNullable<typeof u> => !!u);
   return (t: number): Punkt => { if (!czolo.length) return p.ob.wylot; let x = 0, z = 0; for (const u of czolo) { const q = polozenie(u, p.ob.v, t); x += q.x; z += q.z; } return [x / czolo.length, z / czolo.length]; };
 }
 

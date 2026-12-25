@@ -6208,7 +6208,7 @@ async function sekcja100HalaSesja3() {
             const ax: [number, number][] = [[1, 0], [0, 1], [-kz, kx], [-kx, -kz]];
             const tnie = (rog: [number, number][], b: any) => ax.every(([a, c]) => { const pr = rog.map(([x, z]) => x * a + z * c), bb = [[b.min.x, b.min.z], [b.max.x, b.min.z], [b.max.x, b.max.z], [b.min.x, b.max.z]].map(([x, z]) => x * a + z * c);
               return Math.max(...pr) > Math.min(...bb) + 1e-6 && Math.max(...bb) > Math.min(...pr) + 1e-6; });
-            for (const [nazwa, rog] of [["tunel", prost(-pol, pol, 0, gl)], ["mata", prost(-1.2, 1.2, -(p.ob.mata ?? 5), 0)]] as const)
+            for (const [nazwa, rog] of [["tunel", prost(-pol, pol, 0, gl)], ["mata", prost(-1.2, 1.2, -(p.ob.mata ?? 5), 0)], ...(r === "pelny" ? [["banery", prost(-pol - 1.1, pol + 1.1, -0.4, -0.3)]] : [])] as const)
               for (const x of bryly) if (tnie(rog as [number, number][], x.b)) kolizje.push(`${r}: ${nazwa} × ${x.n}`);
             for (const u of p.uczestnicy) for (let i = 1; i < u.droga.length; i++) for (let f = 0; f <= 1; f += 0.1) { const x = u.droga[i - 1][0] + (u.droga[i][0] - u.droga[i - 1][0]) * f, z = u.droga[i - 1][1] + (u.droga[i][1] - u.droga[i - 1][1]) * f;
               const traf = bryly.find((q) => q.b.max.y > 0.3 && x > q.b.min.x - 0.2 && x < q.b.max.x + 0.2 && z > q.b.min.z - 0.2 && z < q.b.max.z + 0.2); if (traf) { kolizje.push(`${r}: droga ${u.id} × ${traf.n}`); break; } }
