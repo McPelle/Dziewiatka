@@ -833,6 +833,15 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
           } else p.g.position.y = c.y;
           if (tauG < 0 && p.g.userData.przyjecie === "glowa") delete p.g.userData.przyjecie;
         }
+        // 2.1.27 (sesja 3, poprawka w obszarze sesji 4): przewrotka — nogi strzelca nie przechodzą przez sąsiadów. Tylko obraz (rdzeń bez zmian,
+        // parytet sym = na żywo = 3D): w czasie klipu przewrotki postacie bliżej niż R = 2,5 m od strzelca (zasięg nóg i upadku na plecy w klipie) odsuwają się płynnie na R, potem wracają.
+        { const R = 2.5, strz: THREE.Vector3[] = [], przew = (p: { rig?: { jednorazowa?: string } | null }) => /^strzalPrzewrotka/.test(p.rig?.jednorazowa ?? "");
+          for (const [, p] of postacie) if (p.g.visible && przew(p)) strz.push(p.g.position);
+          for (const [, p] of postacie) { const u = p.g.userData as { odsun?: [number, number] }; let tx = 0, tz = 0;
+            if (strz.length && p.g.visible && !przew(p)) for (const s of strz) { const dx = p.g.position.x - s.x, dz = p.g.position.z - s.z, d = Math.hypot(dx, dz);
+              if (d < R) { const k = (R - d) / Math.max(d, 0.05); tx += (d > 0.01 ? dx : 0.01) * k; tz += dz * k; } }
+            if (!u.odsun && !tx && !tz) continue; const o = u.odsun ?? [0, 0], w = Math.min(1, dt * 12); o[0] += (tx - o[0]) * w; o[1] += (tz - o[1]) * w;
+            if (Math.abs(o[0]) + Math.abs(o[1]) > 1e-3 || tx || tz) { u.odsun = o; p.g.position.x += o[0]; p.g.position.z += o[1]; } else delete u.odsun; } }
         for (const [id, c] of od.sedziowie) {
           const p = sedziowie3d.get(id) ?? dodajSedziego(id), it = od.intencjeSedziow.get(id), vs = Math.hypot(c.v[0], c.v[1]);
           p.g.position.set(c.p[0] * f, 0, c.p[1] * f); p.g.rotation.y = Math.atan2(c.h[0] * f, c.h[1] * f);
