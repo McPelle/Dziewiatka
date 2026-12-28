@@ -1,0 +1,516 @@
+diff --git a/gra-menedzer/docs/wip/s3-h25.patch b/gra-menedzer/docs/wip/s3-h25.patch
+new file mode 100644
+index 00000000..e3defd2f
+--- /dev/null
++++ b/gra-menedzer/docs/wip/s3-h25.patch
+@@ -0,0 +1,185 @@
++From c75b23cfa4c31094835af5e427217ac2d9c46e78 Mon Sep 17 00:00:00 2001
++From: McPelle <McPelle@users.noreply.github.com>
++Date: Fri, 25 Dec 2026 18:09:33 +0000
++Subject: [PATCH] =?UTF-8?q?WIP=20(niedoko=C5=84czone,=20bez=20test=C3=B3w)?=
++ =?UTF-8?q?:=20przerwane=20na=20STOP=20koordynatora?=
++MIME-Version: 1.0
++Content-Type: text/plain; charset=UTF-8
++Content-Transfer-Encoding: 8bit
++
++Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
++Claude-Session: https://claude.ai/code/session_01GmL7GSJvFagMrM9R5q1X26
++---
++ gra-menedzer/scripts/parytet-trybow/tester.ts | 31 ++++++++++++
++ .../src/ui/futsalPlaza/scenaMeczuFP.ts        | 50 ++++++++++++++++++-
++ .../src/ui/futsalPlaza/transmisjaFP.ts        |  5 +-
++ gra-menedzer/src/ui/mecz3d/mostFP.ts          |  5 +-
++ 4 files changed, 88 insertions(+), 3 deletions(-)
++
++diff --git a/gra-menedzer/scripts/parytet-trybow/tester.ts b/gra-menedzer/scripts/parytet-trybow/tester.ts
++index 85f509ffe..0f5edd4d1 100644
++--- a/gra-menedzer/scripts/parytet-trybow/tester.ts
+++++ b/gra-menedzer/scripts/parytet-trybow/tester.ts
++@@ -6343,6 +6343,37 @@ async function sekcja100HalaSesja3() {
++       const okL = UK.U_UBIOR.uLato.value === 0 && /sh\.uniforms\.uLato = U_UBIOR\.uLato/.test(k3) && /uLato > 0\.5 && d4 < 0\.7 && vLok\.y < 0\.02\) \? skora : spodnie/.test(k3)
++         && /U_UBIOR\.uLato\.value = dys && o\.temp != null && o\.temp >= LATO_TLUMU \? 1 : 0/.test(g3) && /__zwolnij = \(\) => \{ cancelAnimationFrame\(raf\); U_UBIOR\.uLato\.value = 0;/.test(g3);
++       ok(okL, "plaża latem (G58): tłum w szortach, klapkach i czapkach z daszkiem tylko na plaży (uLato z temperatury terminu), zerowane przy zwolnieniu sceny; 11 × 11 i hala bez zmian"); }
+++    // 2.1.27 (H25, sesja 3): time-out i 4 sekundy WIDOCZNE w meczu 3D — źródło sceny futsalu (scenaMeczuFP) podaje rdzeniowi AI sędziów hali
+++    // (aiSedziowMeczuFP z obsadą; mostFP: AI sędziów ze źródła ma pierwszeństwo) z sygnałami z minut silnika: time-out → gest „futsalCzas”,
+++    // 4 sekundy (MeczFP.c4) → „futsalOdliczanie”, potem gwizdek i wskazanie wznowienia; napis TV przy 4 s. Minuty, gole i stan świata bez zmian.
+++    { const SC = await import("../../src/ui/futsalPlaza/scenaMeczuFP"), MN = await import("../../src/engine/futsalPlaza/minutaFP"), TR = await import("../../src/ui/futsalPlaza/transmisjaFP"), RL = await import("../../src/engine/futsalPlaza/relacja");
+++      const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
+++      const F: any = FP.ligaFP(s, "fEkstra", 2027, undefined), P: any = FP.ligaFP(s, "pEkstra", 2027, undefined), ob: any = { nazwa: "H", dysc: "futsal", dl: 40, szer: 20, pojemnosc: 1000 };
+++      let mTo: any = null, mC4: any = null, kTo = -1, kC4 = -1, minTo = -1, minC4 = -1;
+++      for (let k = 0; k < 4 && !(mTo && mC4); k++) for (const [a, b] of F.terminarz[k]) { if (a < 0 || b < 0) continue; const m = FP.symulujMecz(s, F, k, a, b);
+++        for (let mi = 0; mi < 40; mi++) { const w = MN.minutaFP(s, F, k, m, mi); if (!mTo && w.timeouty?.length && !w.czterySekundy?.length) { mTo = m; kTo = k; minTo = mi; } if (!mC4 && w.czterySekundy?.length && !w.timeouty?.length) { mC4 = m; kC4 = k; minC4 = mi; } } }
+++      const s0 = JSON.stringify(s);
+++      // migawka rdzenia w minucie sceny (t0 = start minuty), bez zdarzeń — tylko sygnały z minuty silnika
+++      const mig = (t: number, t0: number): any => ({ t, t0, tryb: "skrot", boisko: { dl: 40, sz: 20 }, pilka: { p: [3, 0, 1], v: [0, 0, 0] }, druzyny: [{ sd: 0, kier: 1, zawodnicy: [] }, { sd: 1, kier: -1, zawodnicy: [] }], zdarzenia: [], sedziowie: [] });
+++      const przebieg = (L: any, k: number, m: any, mi: number) => { const sc = SC.scenaMeczuFP(s, L, k, m, ob, [L.druzyny[m.a].nazwa, L.druzyny[m.b].nazwa]), z: any = sc.hala.zrodlo;
+++        const w = z.minuta(mi), same = JSON.stringify(w) === JSON.stringify(MN.minutaFP(s, L, k, m, mi, z.sklady, z.lawka, { dl: 40 }));
+++        const gesty: string[] = [], gw: number[] = []; for (let t = 100; t < 108; t += 0.05) { const d = z.aiSedziow?.(mig(t, 100)); for (const i of d?.intencje ?? []) { if (i.gest && !gesty.includes(i.gest.klip)) gesty.push(i.gest.klip); if (i.gwizdek && !gw.includes(i.gwizdek.t)) gw.push(i.gwizdek.t); } }
+++        const nast = z.minuta(mi + 1); const poNowej: string[] = []; for (let t = 108; t < 116; t += 0.05) for (const i of z.aiSedziow?.(mig(t, 108)).intencje ?? []) if (i.gest && !poNowej.includes(i.gest.klip)) poNowej.push(i.gest.klip);
+++        return { same, gesty, gw, poNowej, nast, ai: !!z.aiSedziow }; };
+++      const rTo = mTo ? przebieg(F, kTo, mTo, minTo) : null, rC4 = mC4 ? przebieg(F, kC4, mC4, minC4) : null;
+++      const okTo = !!rTo && rTo.same && rTo.ai && rTo.gesty.includes("futsalCzas") && !rTo.gesty.includes("futsalOdliczanie") && (rTo.nast.timeouty?.length || !rTo.poNowej.includes("futsalCzas"));
+++      const okC4 = !!rC4 && rC4.same && rC4.gesty.includes("futsalOdliczanie") && rC4.gesty.includes("sedziaWskazanie") && rC4.gw.length >= 1 && !rC4.gesty.includes("futsalCzas");
+++      // plaża: bez zmian (AI sędziów sceny, bez sygnałów futsalu); most: AI sędziów ze źródła przed AI sceny
+++      const pm = FP.symulujMecz(s, P, 0, P.terminarz[0][0][0], P.terminarz[0][0][1]), scP: any = SC.scenaMeczuFP(s, P, 0, pm, { ...ob, dysc: "plaza" }, [P.druzyny[pm.a].nazwa, P.druzyny[pm.b].nazwa]);
+++      const mo = czytaj("src/ui/mecz3d/mostFP.ts"), okMost = /\.\.\.\(z\.aiSedziow \? \{ aiSedziow: z\.aiSedziow \} : \{\}\) \}\);/.test(mo) && !scP.hala.zrodlo.aiSedziow;
+++      // transmisja: napis przy każdym przekroczeniu 4 s (= MeczFP.c4), bez nowego napisu przy time-oucie (MostOprawyFP pokazuje „PRZERWA NA ŻĄDANIE”)
+++      let okTr = true, n4 = 0, c4M = 0;
+++      for (const m of [mTo, mC4].filter(Boolean)) { const k = m === mTo ? kTo : kC4, nz: [string, string] = [F.druzyny[m.a].nazwa, F.druzyny[m.b].nazwa], sc = SC.scenaMeczuFP(s, F, k, m, ob, nz), z = sc.hala.zrodlo;
+++        const tr = new TR.TransmisjaFP(s, { L: F, kol: k, m, nazwy: nz, sklady: z.sklady, lawka: z.lawka }, { gol: "pelna", kartka: "pelna", statystyki: "brak" } as any, RL.relacjaMeczu(s, F, k, m));
+++        for (let mi = 0; mi < 40; mi++) { const g = tr.minuta(mi, MN.minutaFP(s, F, k, m, mi)).grafiki; n4 += g.filter((x: any) => /^PRZEKROCZONE 4 SEKUNDY · .+ · PIŁKA DLA RYWALA$/.test(x.napis ?? "")).length; okTr &&= !g.some((x: any) => /CZAS DLA DRUŻYNY/.test(x.napis ?? "")); }
+++        c4M += (m.c4?.[0] ?? 0) + (m.c4?.[1] ?? 0); }
+++      ok(okTo && okC4 && okMost && okTr && n4 === c4M && n4 > 0 && JSON.stringify(s) === s0,
+++        `H25 — time-out i 4 sekundy widoczne w 3D: time-out (${kTo + 1}. kolejka, ${minTo + 1}. minuta) → gesty ${rTo?.gesty.join("/")}; 4 s (${kC4 + 1}. kolejka, ${minC4 + 1}. minuta) → ${rC4?.gesty.join("/")}, gwizdek ${rC4?.gw.length}; minuty sceny = minutaFP (${rTo?.same}/${rC4?.same}); plaża i most ${okMost}; napisy 4 s ${n4} = MeczFP.c4 ${c4M}; świat bez zmian`); }
++     // 2.1.27 (G118, sesja 3): punkty za mecz na plaży — 3 w czasie gry, 2 po dogrywce, 1 po karnych, 0 porażka (regulamin rozgrywek piłki
++     // plażowej PZPN 2026, art. 8 ust. 1; MP — art. 2 ust. 3 pkt 2 i art. 8); ta sama reguła we wszystkich tabelach plaży (liga, finały MP,
++     // grupy Pucharu Polski, turnieje międzynarodowe i klubowe w tle) i 1:1 w każdej karierze (jeden moduł silnika); futsal 3/1/0
++diff --git a/gra-menedzer/src/ui/futsalPlaza/scenaMeczuFP.ts b/gra-menedzer/src/ui/futsalPlaza/scenaMeczuFP.ts
++index 0fd661199..95bf41ebc 100644
++--- a/gra-menedzer/src/ui/futsalPlaza/scenaMeczuFP.ts
+++++ b/gra-menedzer/src/ui/futsalPlaza/scenaMeczuFP.ts
++@@ -13,6 +13,8 @@ import type { SponsorzyStroju } from "../sponsorzyStroju";
++ import { decyzjeTicku } from "../../engine/aiZawodnika3d/decyzje";
++ import type { AiZewnetrzne } from "../mecz3d/rdzen/hakAI";
++ import { aiSedziowHaliDlaRdzenia } from "../../engine/aiSedziow3d";
+++import { RUCH_HALI, type DecyzjeSedziow, type Gest, type MigawkaSedziow } from "../../engine/aiSedziow3d";
+++import type { MinutaFP } from "../../engine/futsalPlaza/minutaFP";
++ import { obsadaFP } from "../../engine/futsalPlaza/sedziowie";
++ import type { FazaFP } from "../../engine/futsalPlaza/oprawaTV";
++ import { temperaturaPlazy } from "../../engine/futsalPlaza/nawierzchnia";
++@@ -30,6 +32,48 @@ export function aiSedziowMeczuFP(s: StanGry, L: LigaFP, kol: number, m: MeczFP)
++   return aiSedziowHaliDlaRdzenia(L.dysc, { obsada: ob, stronaStolika: 1 });
++ }
++ 
+++/** 2.1.27 (H25): chwile sygnałów sędziów w minucie sceny [s od startu minuty rdzenia] — MODEL GRY: scena nie zna sekundy zdarzenia
+++ *  w minucie (tryb skrótu skraca minutę do kilku sekund), więc time-out pokazuje się zaraz po starcie minuty, odliczanie 4 s po nim. */
+++export const SYGNALY_SEDZIOW_FP = { timeout: 0.5, odliczanie: 0.6, poTimeoucie: 3.2, wznowienie: 2.4 } as const;
+++
+++/** 2.1.27 (H25 — time-out i 4 sekundy widoczne w meczu 3D): AI sędziów hali z minutami silnika (minutaFP: `timeouty` — wpisy relacji,
+++ *  FIFA Futsal Laws 2025/26, Przepis 7.3; `czterySekundy` — MeczFP.c4 z wyniku silnika). Do migawki sędziów dokłada
+++ *  `czasDlaDruzyny` (gotowy gest „futsalCzas” sędziego po stronie stolika i sygnał mierzącego czas — engine/aiSedziow3d/hala) i ścieżkę
+++ *  odliczania (gotowy gest „futsalOdliczanie” — ręka, palce), po odliczeniu gwizdek i wskazanie kierunku wznowienia dla rywala
+++ *  („sedziaWskazanie”; MODEL: silnik zapisuje tylko liczbę przekroczeń, nie rodzaj wznowienia). Tylko obraz: sędziowie nie dotykają
+++ *  piłki ani zawodników, bez losowania — sekwencja, gole i wynik minuty bez zmian. `minuta` woła źródło przy każdej minucie silnika. */
+++export function sygnalySedziowFP(baza: (m: MigawkaSedziow) => DecyzjeSedziow) {
+++  let nast: Pick<MinutaFP, "timeouty" | "czterySekundy"> | null = null, t0: number | undefined;
+++  let plan: { to?: { t: number; sd: 0 | 1 }; c4?: { od: number; sd: 0 | 1; kto?: string } } = {};
+++  return {
+++    minuta(w: Pick<MinutaFP, "timeouty" | "czterySekundy">) { nast = w; },
+++    ai(mig: MigawkaSedziow): DecyzjeSedziow {
+++      const start = (mig as MigawkaSedziow & { t0?: number }).t0 ?? 0, S = SYGNALY_SEDZIOW_FP;
+++      if (start !== t0) { // nowa minuta rdzenia: plan sygnałów z minuty silnika pobranej przed nią
+++        t0 = start; const w = nast; nast = null; plan = {};
+++        const to = w?.timeouty?.[0], c4 = w?.czterySekundy?.[0];
+++        if (to) plan.to = { t: start + S.timeout, sd: to.kto };
+++        if (c4) plan.c4 = { od: start + (to ? S.poTimeoucie : S.odliczanie), sd: c4.kto };
+++      }
+++      const k = mig.tryb === "skrot" ? 0.35 : 1, koniecLicz = plan.c4 ? plan.c4.od + RUCH_HALI.odliczanieOd + 4.6 * k : 0;
+++      const m: MigawkaSedziow = { ...mig,
+++        ...(plan.to && mig.t >= plan.to.t ? { czasDlaDruzyny: { t: plan.to.t, sd: plan.to.sd } } : {}),
+++        ...(plan.c4 && mig.t >= plan.c4.od && mig.t < koniecLicz ? { bramkarzZPilka: { od: plan.c4.od, sd: plan.c4.sd } } : {}) };
+++      const d = baza(m);
+++      if (plan.c4) {
+++        const lic = d.intencje.find((i) => i.gest?.klip === "futsalOdliczanie"); if (lic) plan.c4.kto = lic.id;
+++        const kto = plan.c4.kto ?? "S";
+++        if (mig.t >= koniecLicz && mig.t < koniecLicz + S.wznowienie * k) { // gwizdek i wskazanie: wznowienie dla rywala drużyny, która przekroczyła 4 s
+++          const kier = mig.druzyny.find((x) => x.sd === plan.c4!.sd)?.kier ?? 1, [bx, , bz] = mig.pilka.p;
+++          const gest: Gest = { klip: "sedziaWskazanie", od: koniecLicz, do: koniecLicz + S.wznowienie * k, kierunek: [bx - kier * 8, bz] };
+++          return { ...d, intencje: d.intencje.map((i) => (i.id === kto ? { ...i, gest, ...(mig.t - koniecLicz < 0.5 ? { gwizdek: { t: koniecLicz, rodzaj: "krotki" as const } } : {}), zadanie: "4 sekundy — wznowienie dla rywala" } : i)) };
+++        }
+++      }
+++      return d;
+++    },
+++  };
+++}
+++
++ /** 2.1.27 (nagrania transmisji MŚ w piłce plażowej): bramkarz po paradzie zostaje na piasku na boku, zanim wstanie [s] — MODEL (bez źródła
++  *  liczbowego; w transmisjach bramkarz zwykle leży chwilę po rzucie). Scena trzyma końcową klatkę klipu parady. */
++ export const LEZENIE_PO_PARADZIE_PLAZA = 1.4;
++@@ -56,8 +100,12 @@ export function scenaMeczuFP(s: StanGry, L: LigaFP, kol: number, m: MeczFP, obie
++   const ka = skladMeczowyFP(s, L, m.a), kb = skladMeczowyFP(s, L, m.b);
++   const pelne = ka.piatka.length === 5 && kb.piatka.length === 5;
++   const sklady: [string[], string[]] = pelne ? [ka.piatka, kb.piatka] : [skladZastepczyFP(L, 0), skladZastepczyFP(L, 1)]; // bramkarz pierwszy
+++  // 2.1.27 (H25): futsal — sędziowie z modułu AI sędziów hali z obsadą meczu i sygnałami time-outu / 4 sekund z minut silnika
+++  const syg = L.dysc === "futsal" ? sygnalySedziowFP(aiSedziowMeczuFP(s, L, kol, m)) : null;
++   const hala: HalaSceny = {
++-    zrodlo: { klucz: `${L.key}|${kol}|${m.a}|${m.b}`, dyscyplina: L.dysc, dlugosc: L.dysc === "futsal" ? 40 : 36, sklady, ...(pelne ? { lawka: [ka.lawka, kb.lawka] as [string[], string[]] } : {}), minuta: (min) => minutaFP(s, L, kol, m, min, sklady, pelne ? [ka.lawka, kb.lawka] : undefined, { dl: obiekt.dl }), ...(L.dysc === "futsal" ? { ai: aiRzutu10mFP(s) } : {}) }, // 2.1.24: punkt 10 m z długości boiska obiektu
+++    zrodlo: { klucz: `${L.key}|${kol}|${m.a}|${m.b}`, dyscyplina: L.dysc, dlugosc: L.dysc === "futsal" ? 40 : 36, sklady, ...(pelne ? { lawka: [ka.lawka, kb.lawka] as [string[], string[]] } : {}),
+++      minuta: (min) => { const w = minutaFP(s, L, kol, m, min, sklady, pelne ? [ka.lawka, kb.lawka] : undefined, { dl: obiekt.dl }); syg?.minuta(w); return w; },
+++      ...(L.dysc === "futsal" ? { ai: aiRzutu10mFP(s) } : {}), ...(syg ? { aiSedziow: syg.ai } : {}) }, // 2.1.24: punkt 10 m z długości boiska obiektu
++     // komplet z nadrukami: sponsorzy i producent z umów drużyny (wspólny kod 11 × 11 — umowyKlubu + rozmiescUmowy); herb dokłada widok (Mecz3DFP)
++     projekt: (sd) => ({ sponsorzy: reklamyStrojuFP(s, L, nazwy[sd]) as SponsorzyStroju }), // naszywki rozgrywek i herb dokłada widok (Mecz3DFP — moduły obrazów tylko w przeglądarce)
++     ...(L.dysc === "plaza" ? { lezeniePoParadzie: LEZENIE_PO_PARADZIE_PLAZA } : {}),
++diff --git a/gra-menedzer/src/ui/futsalPlaza/transmisjaFP.ts b/gra-menedzer/src/ui/futsalPlaza/transmisjaFP.ts
++index bc7fa8b69..98c49004c 100644
++--- a/gra-menedzer/src/ui/futsalPlaza/transmisjaFP.ts
+++++ b/gra-menedzer/src/ui/futsalPlaza/transmisjaFP.ts
++@@ -94,7 +94,7 @@ export class TransmisjaFP {
++ 
++   /** Minuta `min` pobrana przez scenę (MinutaFP silnika hali). Zwraca zdarzenia do nadania na szynę 3D (gwizdki, minuta — jak
++    *  nadajMinute w 11 × 11), przerwy na żądanie w tej minucie (strony) i grafiki (koniec okresu: napis i statystyki). */
++-  minuta(min: number, w: Pick<MinutaFP, "delta" | "fauleAkum" | "okres"> & { kartki: readonly MinutaFP["kartki"][number][]; sek?: readonly Pick<MinutaFP["sek"][number], "nosnik" | "zdarzenie">[] }): { szyna: Zdarzenie3D[]; timeouty: Strona[]; grafiki: WpisOprawyFP[] } {
+++  minuta(min: number, w: Pick<MinutaFP, "delta" | "fauleAkum" | "okres" | "czterySekundy"> & { kartki: readonly MinutaFP["kartki"][number][]; sek?: readonly Pick<MinutaFP["sek"][number], "nosnik" | "zdarzenie">[] }): { szyna: Zdarzenie3D[]; timeouty: Strona[]; grafiki: WpisOprawyFP[] } {
++     if (min <= this.min || min === 0) this.reset(); // scena zbudowana od nowa — mecz od pierwszej minuty (ten sam przebieg z klucza)
++     const szyna: Zdarzenie3D[] = [], grafiki: WpisOprawyFP[] = []; const [dom, gosc] = this.t.nazwy;
++     this.wynik = [...this.przed] as [number, number];
++@@ -116,6 +116,9 @@ export class TransmisjaFP {
++     // przerwa na żądanie (futsal, Przepis 7) — wpis relacji meczu w tej minucie (ten sam tekst co w panelu i na tablicy)
++     const timeouty = this.t.L.dysc !== "futsal" ? [] : this.wpisy.filter((x) => Number(x.min.split(":")[0]) === min && RE_PRZERWY_NA_ZADANIE.test(x.tekst))
++       .map((x) => (RE_PRZERWY_NA_ZADANIE.exec(x.tekst)?.[1] === this.t.L.druzyny[this.t.m.a].nazwa ? "dom" : "gosc") as Strona);
+++    // 2.1.27 (H25): napis pod belką przy przekroczeniu 4 sekund przy wznowieniu (MeczFP.c4 z wyniku silnika; piłka dla rywala) — ta sama
+++    // minuta, w której sędzia w 3D odlicza ręką (scenaMeczuFP.sygnalySedziowFP). Przerwa na żądanie ma już napis z tablicy (MostOprawyFP).
+++    for (const c of w.czterySekundy ?? []) grafiki.push({ napis: `PRZEKROCZONE 4 SEKUNDY · ${(c.kto === 0 ? dom : gosc).toUpperCase()} · PIŁKA DLA RYWALA` });
++     this.synchronizuj();
++     return { szyna, timeouty, grafiki };
++   }
++diff --git a/gra-menedzer/src/ui/mecz3d/mostFP.ts b/gra-menedzer/src/ui/mecz3d/mostFP.ts
++index c2f861317..25db2b940 100644
++--- a/gra-menedzer/src/ui/mecz3d/mostFP.ts
+++++ b/gra-menedzer/src/ui/mecz3d/mostFP.ts
++@@ -32,6 +32,9 @@ export interface ZrodloFP {
++   minuta: (min: number) => MinutaFPWejscie;
++   /** 2.1.24 (sesja 3, dopisane): AI zawodnika z zewnątrz dla odgrywacza hali (rdzeń: opcja `ai`) — np. ustawienie przy rzucie z 10 m
++    *  (DFKSAF, Przepis 13) z engine/aiZawodnika3d/hala; brak = AI rdzenia jak dotąd */ ai?: import("./rdzen/hakAI").AiZewnetrzne;
+++  /** 2.1.27 (sesja 3, H25): AI zespołu sędziowskiego ze źródła (futsal: engine/aiSedziow3d/hala z obsadą meczu — gesty time-outu
+++   *  i odliczania 4 s); ma pierwszeństwo przed AI podanym przez scenę. Sędziowie tylko patrzą i sygnalizują — wynik bez zmian. */
+++  aiSedziow?: (m: import("../../engine/aiSedziow3d").MigawkaSedziow) => import("../../engine/aiSedziow3d").DecyzjeSedziow;
++ }
++ 
++ /** MODEL: ustawienie 1-2-1 (fixo, dwa skrzydła, pivot) — sloty rdzenia, z których liczy się ustawienie do rozpoczęcia. */
++@@ -92,7 +95,7 @@ export class MeczFP3D {
++ /** Odgrywacz meczu hali / plaży: składy 5 × 5 ze źródła, ziarno z klucza meczu. Wymiary boiska i podłoże — z profilu dyscypliny
++  *  (ustawDyscypline przed utworzeniem, jak w scenie). */
++ export function odgrywaczFP(z: ZrodloFP, o: Partial<OpcjeOdgrywacza> = {}) {
++-  return new Odgrywacz({ ...o, sklady: skladyFP(z), ziarno: o.ziarno ?? z.klucz, tryb: o.tryb ?? "skrot", dyscyplina: z.dyscyplina, ...(o.ai ?? z.ai ? { ai: o.ai ?? z.ai } : {}) });
+++  return new Odgrywacz({ ...o, sklady: skladyFP(z), ziarno: o.ziarno ?? z.klucz, tryb: o.tryb ?? "skrot", dyscyplina: z.dyscyplina, ...(o.ai ?? z.ai ? { ai: o.ai ?? z.ai } : {}), ...(z.aiSedziow ? { aiSedziow: z.aiSedziow } : {}) });
++ }
++ 
++ /** Mecz hali / plaży dla sceny (MeczGrany3D, prop `hala`): źródło minut silnika sesji 3, nazwy drużyn, numery i nazwiska. */
++-- 
++2.43.0
++
+diff --git a/gra-menedzer/docs/wip/s3-h49-p148.patch b/gra-menedzer/docs/wip/s3-h49-p148.patch
+new file mode 100644
+index 00000000..5168b824
+--- /dev/null
++++ b/gra-menedzer/docs/wip/s3-h49-p148.patch
+@@ -0,0 +1,319 @@
++From 33a2cf91648aaf015f26892790c34ff1778053df Mon Sep 17 00:00:00 2001
++From: McPelle <McPelle@users.noreply.github.com>
++Date: Fri, 25 Dec 2026 18:09:34 +0000
++Subject: [PATCH] =?UTF-8?q?WIP=20(niedoko=C5=84czone,=20bez=20test=C3=B3w)?=
++ =?UTF-8?q?:=20przerwane=20na=20STOP=20koordynatora?=
++MIME-Version: 1.0
++Content-Type: text/plain; charset=UTF-8
++Content-Transfer-Encoding: 8bit
++
++Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
++Claude-Session: https://claude.ai/code/session_01GmL7GSJvFagMrM9R5q1X26
++---
++ gra-menedzer/scripts/parytet-trybow/tester.ts | 18 +++++++++++
++ gra-menedzer/src/engine/futsalPlaza/README.md |  2 ++
++ gra-menedzer/src/engine/futsalPlaza/dzien.ts  |  6 ++--
++ gra-menedzer/src/engine/futsalPlaza/index.ts  |  2 +-
++ .../src/engine/futsalPlaza/raportTygodnia.ts  | 30 +++++++++++++++----
++ gra-menedzer/src/engine/futsalPlaza/stroje.ts |  7 +++++
++ gra-menedzer/src/ui/futsalPlaza/Mecz3DFP.tsx  |  2 ++
++ .../src/ui/futsalPlaza/PanelHaliPlazy.tsx     |  7 +++++
++ .../src/ui/futsalPlaza/scenaMeczuFP.ts        |  2 ++
++ gra-menedzer/src/ui/stroj360/Stroj360.tsx     |  4 +--
++ gra-menedzer/src/ui/stroj360/Widok360.tsx     |  2 +-
++ gra-menedzer/src/ui/stroj360/scena360.ts      |  7 +++--
++ gra-menedzer/src/ui/stroj360/typy.ts          |  2 ++
++ 13 files changed, 77 insertions(+), 14 deletions(-)
++
++diff --git a/gra-menedzer/scripts/parytet-trybow/tester.ts b/gra-menedzer/scripts/parytet-trybow/tester.ts
++index 85f509ffe..2d87a067d 100644
++--- a/gra-menedzer/scripts/parytet-trybow/tester.ts
+++++ b/gra-menedzer/scripts/parytet-trybow/tester.ts
++@@ -6367,6 +6367,24 @@ async function sekcja100HalaSesja3() {
++       const zle = listy.flatMap((l, i) => l.filter((o) => o.polaczonyZ && (swiaty[i].zawodnicy[o.polaczonyZ]?.dataUr !== o.dataUr))).length;
++       const ok1 = ids.length === n && unik && zgodne && przed.every((x, i) => x === po[i]) && kolizja === 0 && zle === 0 && D.KADRY_FE_STRONA.sezon === "2026/2027";
++       ok(ok1, `Futsal Ekstraklasa 2026/27 — ${ids.length}/${n} prawdziwych osób, id unikalne ${unik}, kariery menedżer i zawodnik 1:1 ${zgodne}, stan bez zmian ${przed.every((x, i) => x === po[i])}, kolizje id ${kolizja}, połączenia z 11 × 11 ${listy[0].filter((o) => o.polaczonyZ).length} (błędnych ${zle})`); }
+++    // H49 (podpięcie, sesja 3): obuwie i kolor z kreatora hali i plaży na postaci 3D — scena meczu (hak opcji postaci sceny sesji 4,
+++    // tylko mecz hali / plaży i tylko osoba z wyborem) i widok 360° (Opcje360.stopy); hak bez losowania i bez zmian stanu
+++    { const SP = await import("../../src/ui/futsalPlaza/strojPostaciFP"), MF = await import("../../src/ui/futsalPlaza/scenaMeczuFP"), MO = await import("../../src/ui/mecz3d/mostFP"), LG = await import("../../src/engine/futsalPlaza/liga"), STR = await import("../../src/engine/futsalPlaza/stroje");
+++      const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; const zid = Object.keys(s.zawodnicy).sort()[0], inny = Object.keys(s.zawodnicy).sort()[1];
+++      STR.ustawStroj(s, zid, "futsal", "halowkiTurf", "czerwony"); STR.ustawStroj(s, zid, "plaza", "opaski", "niebieski");
+++      const kon: Record<string, string> = {};
+++      for (const [d, kod] of [["futsal", "fEkstra"], ["plaza", "pEkstra"]] as const) { const L = LG.ligaFP(s, kod, s.sezon, undefined); const [i, j] = L.terminarz[0][0]; const m = LG.symulujMecz(s, L, 0, i, j);
+++        const sc = MF.scenaMeczuFP(s, L, 0, m, { nazwa: "O", dysc: d, dl: d === "futsal" ? 40 : 36, szer: d === "futsal" ? 20 : 27, pojemnosc: 500 } as any, [L.druzyny[m.a].nazwa, L.druzyny[m.b].nazwa]);
+++        kon[d] = MO.meczHali(sc.hala).m.dom.klubId; }
+++      const przed = JSON.stringify(s); const k = (id: string, d: string, hala = true) => ({ id, s, hala, m: { dom: { klubId: d === "11" ? "klub-1" : kon[d] } } } as any);
+++      const hF = SP.hakStrojuFP(k(zid, "futsal")), hP = SP.hakStrojuFP(k(zid, "plaza")), hBez = SP.hakStrojuFP(k(inny, "futsal")), h11 = SP.hakStrojuFP(k(zid, "11", false));
+++      const s360F = SP.stopy360FP(s, zid, "futsal"), s360D = SP.stopy360FP(s, inny, "futsal"), s360P = SP.stopy360FP(s, inny, "plaza");
+++      const okH = hF?.buty === STR.KOLORY_FP_HEX["czerwony"] && hF?.korki === "IC" && hF?.butyWzor === undefined && hP?.boso === true && hP?.buty === undefined && hBez === undefined && h11 === undefined;
+++      const ok360 = s360F.buty === STR.KOLORY_FP_HEX["czerwony"] && s360F.korki === "IC" && s360D.buty === STR.KOLORY_FP_HEX["biały"] && s360P.boso === true && !("buty" in s360P);
+++      const m3 = czytaj("src/ui/futsalPlaza/Mecz3DFP.tsx"), sc3 = czytaj("src/ui/futsalPlaza/scenaMeczuFP.ts"), s360 = czytaj("src/ui/stroj360/scena360.ts"), w360 = czytaj("src/ui/stroj360/Widok360.tsx"), p360 = czytaj("src/ui/stroj360/Stroj360.tsx"), pan = czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx"), spf = czytaj("src/ui/futsalPlaza/strojPostaciFP.ts");
+++      const droga = /podepnijStrojFP\(\);/.test(m3) && /zapiszDyscyplineSceny\(hala\.zrodlo\.klucz, L\.dysc\)/.test(sc3) && /\.\.\.warstwy, \.\.\.\(k\.stopy \?/.test(s360) && /komplet\.cywil, komplet\.stopy\]/.test(w360) && /stopy: p\.stopy/.test(p360) && /stopy: stopy360FP\(s, zid, d\)/.test(pan)
+++        && /import\("\.\.\/mecz3d\/ubiorPostaci"\)[^\n]*zarejestrujHakOpcjiPostaci\(hakStrojuFP\)/.test(spf) && !/losFP|Math\.random|rnd\(/.test(spf);
+++      ok(okH && ok360 && droga && JSON.stringify(s) === przed, `H49 — strój z kreatora w 3D: scena meczu futsal ${JSON.stringify(hF)}, plaża ${JSON.stringify(hP)}, osoba bez wyboru — generator ubioru (${hBez === undefined}), 11 × 11 bez zmian (${h11 === undefined}); 360° futsal ${JSON.stringify(s360F)}, domyślny ${JSON.stringify(s360D)}, plaża ${JSON.stringify(s360P)}; droga kreator → scena i 360° ${droga}; stan bez zmian`); }
++     // 2.1.20: komplety hali i plaży jako dane i ekonomia (FE art. 32.5, 32.1 b, 10.8; umowa sprzętowa wspólnym kodem sponsorów 11 × 11)
++     { const KP = await import("../../src/engine/futsalPlaza/komplety"), SZ = await import("../../src/engine/generatorSponsorow/szczebel"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
++       const E = FP.ligaFP(s, "fEkstra", 2026, undefined), Z = FP.ligaFP(s, "fZPN", 2026, "mazowieckie"), B = FP.ligaFP(s, "pEkstra", 2027, undefined);
++diff --git a/gra-menedzer/src/engine/futsalPlaza/README.md b/gra-menedzer/src/engine/futsalPlaza/README.md
++index df179f9c3..d9b745638 100644
++--- a/gra-menedzer/src/engine/futsalPlaza/README.md
+++++ b/gra-menedzer/src/engine/futsalPlaza/README.md
++@@ -822,6 +822,8 @@ Opis zmian tej wersji (bez pełnej tabeli audytu). Nic nie budowano od nowa —
++ - **H26 — plaża: rzut wolny wykonuje sfaulowany.** Beach Soccer Laws of the Game 2024/25 (FIFA, w mocy od 4.11.2024), Przepis 13.2 („If the offence was a foul, the player who was fouled must take the kick, unless this player has been seriously injured…”), Przepis 14.1 — to samo przy rzucie karnym. Gra: `przepisyMeczu.wykonawcaRzutu`, `minutaFP.wolnyWykonuje` (plaża), wpis w relacji. Od kiedy reguła obowiązuje — wcześniejszych wydań nie sprawdzono.
++ - **H4 — półfinały MP w piłce plażowej.** Po grupach półfinały A1–B2 i B1–A2 (drugi dzień), finał i mecz o 3. miejsce (trzeci dzień). Źródło formatu: kpzpn.pl (Zgoda Chodecz — 3 mecze grupowe, półfinał, mecz o 3. miejsce); pary krzyżowe — MODEL (regulaminu MP z parami nie znaleziono). Półfinały — osobny strumień losu („|pf”), finał i mecz o 3. miejsce z dotychczasowymi numerami losowań; turnieje utworzone w starych zapisach — bez zmian.
++ - **H49 — strój z kreatora dla 3D.** `stroje.strojSceny3dFP(s, zid, dysc)`: futsal — kolor obuwia (`buty`) i podeszwa bez kołków (`korki: null`), plaża — `boso`, opaski w kolorze z kreatora. Scena meczu i widok 360° (obszar sesji 4/5) muszą go jeszcze odczytać dla zawodnika z protokołu.
+++  - Podpięte: `ui/futsalPlaza/strojPostaciFP.ts`. Scena meczu (MeczGrany3D sesji 4, bez edycji) — przez jej hak `mecz3d/haki.zarejestrujHakOpcjiPostaci`, rejestrowany przy otwarciu meczu (Mecz3DFP) PO haku ubioru sesji 5 (ten sam leniwy moduł `mecz3d/ubiorPostaci`), więc kolor z kreatora wygrywa z butami generatora; tylko postacie meczu hali / plaży (dyscyplina sceny po kluczu źródła — `scenaMeczuFP` → `zapiszDyscyplineSceny`) i tylko osoby, które same wybrały strój (`stroje.wybranyStroj3dFP`; bez wyboru — generator ubioru jak dotąd). Futsal: `buty` w kolorze z kreatora, podeszwa IC (bez kołków); plaża: `boso`. Widok 360°: zakładka Futsal / Plaża → „Obejrzyj strój w 360°” (`Opcje360.stopy`, minimalny hak w `ui/stroj360`, obszar sesji 5). Hak bez losowania — wynik i losy meczu bez zmian.
+++  - Luka (obszar sesji 5 — model postaci): elastyczne opaski na stopy (plaża) nie mają warstwy w `pilkarzModel` — postać jest boso, kolor opasek zapisany w kreatorze czeka na opcję modelu (np. `opaskiStop?: string`).
++ - Bez zmian (luki): I i II liga futsalu, ligi ZPN i część drużyn plażowych — fikcyjne, terminarze poza Futsal Ekstraklasą — model (brak oficjalnych źródeł: pzpn.pl / laczynaspilka.pl 403); kary za kartki w futsalu — uproszczone, bez orzeczeń Wydziału Dyscypliny (do 2.2.0 — wymaga tekstu przepisów o karach w futsalu); gala nagród — nagrody indywidualne są, samej gali (wydarzenia jak Gala Ekstraklasy w `engine/nagrody.ts`) nie ma — do 2.2.0, kategorie wymagają źródła.
++ 
++ ## Plaża w 3D wg nagrań transmisji mistrzostw świata (2.1.27)
++diff --git a/gra-menedzer/src/engine/futsalPlaza/dzien.ts b/gra-menedzer/src/engine/futsalPlaza/dzien.ts
++index 054b170e0..5d9227d75 100644
++--- a/gra-menedzer/src/engine/futsalPlaza/dzien.ts
+++++ b/gra-menedzer/src/engine/futsalPlaza/dzien.ts
++@@ -230,14 +230,16 @@ function graOsoby(s: StanGry, z: Zawodnik, o: OsobaFP, u: UdzialFP, L: LigaFP, k
++   u.mecze++; u.gole += g; u.asysty += Math.max(0, a); u.minuty += minuty; u.zarobek += u.zwrot;
++   const ocena = Math.max(4, Math.min(10, Math.round((6 + (nasz - ich) * 0.3 + g * 0.8 + a * 0.4 + r.f() * 1.2 - 0.6 - ZMECZENIE_TURNIEJU.ocena * seria) * 10) / 10));
++   u.oceny += ocena; if (ocena >= 8.5) u.mvp++;
++-  if (r.szansa(0.09)) { u.zolte++; if (L.dysc === "plaza" ? u.zolte === 2 || u.zolte >= 4 : u.zolte % 3 === 0) u.pauza = 1; }
++-  if (r.szansa(0.012)) { u.czerwone++; u.pauza = (u.pauza ?? 0) + 1; }
+++  let zolta = false, czerwona = false; // 2.1.27 (P148): kartki osoby w dzienniku (raport tygodnia) — te same losowania, ta sama kolejność
+++  if (r.szansa(0.09)) { zolta = true; u.zolte++; if (L.dysc === "plaza" ? u.zolte === 2 || u.zolte >= 4 : u.zolte % 3 === 0) u.pauza = 1; }
+++  if (r.szansa(0.012)) { czerwona = true; u.czerwone++; u.pauza = (u.pauza ?? 0) + 1; }
++   o.rating[L.dysc] = Math.round((o.rating[L.dysc] ? o.rating[L.dysc] * 0.8 : 50) + ocena * 10 * 0.2 * (1 - (L.poziom - 1) * 0.05));
++   const pf = s.kontrakty?.portfele?.[z.id]; if (pf) pf.saldo += u.zwrot;
++   const kn = mecz.karne ? (mecz.a === idx ? mecz.karne : [mecz.karne[1], mecz.karne[0]]) : null; // P136: plaża — dogrywka / karne
++   const wynik = `${nasz}:${ich}${mecz.roz === "dogr" ? " po dogrywce" : kn ? `, karne ${kn[0]}:${kn[1]}` : ""}`;
++   const gole_t = g ? odm(g, "gol", "gole", "goli") : "bez gola";
++   logB(s, osobaB(s, z.id), 31, L.dysc === "futsal" ? "🥅" : "🏖", tekstFP(s, L.dysc === "plaza" && r.szansa(0.5) ? "mecz_plaza" : "mecz", `m|${z.id}|${L.key}|${kol}`, { imie: pelne(z), druzyna: u.druzyna, rywal, wynik, gole_t, ocena: String(ocena).replace(".", ","), minuty, liga: L.nazwa, dysc_m: L.dysc === "futsal" ? "Futsal" : "Plaża" }), g >= 2 ? 2 : 1);
+++  if (zolta || czerwona) logB(s, osobaB(s, z.id), 31, czerwona ? "🟥" : "🟨", `${czerwona ? "Czerwona" : "Żółta"} kartka w meczu z drużyną ${rywal} (${L.nazwa})${u.pauza ? ` — pauza: ${u.pauza} ${u.pauza === 1 ? "mecz" : "mecze"}` : ""}.`, 1); // P148
++   const temp = L.dysc === "plaza" ? temperaturaPlazy(s, L.terminy[kol]) : undefined; // 2.1.19 (H43)
++   if (temp !== undefined && upal(temp)) logB(s, osobaB(s, z.id), 31, "🌡", `Upał na plaży (${temp} °C) — ${pelne(z)} kończy mecz wyraźnie bardziej zmęczony.`, 1);
++   if (seria) z.kondycja = Math.max(0, (z.kondycja ?? 100) - ZMECZENIE_TURNIEJU.kondycja * seria);
++diff --git a/gra-menedzer/src/engine/futsalPlaza/index.ts b/gra-menedzer/src/engine/futsalPlaza/index.ts
++index 8dc20d688..dcafc6012 100644
++--- a/gra-menedzer/src/engine/futsalPlaza/index.ts
+++++ b/gra-menedzer/src/engine/futsalPlaza/index.ts
++@@ -46,7 +46,7 @@ export { artykulFP, odpowiedzFP, prasaDoUI, MEDIA_FP, ODPOWIEDZI } from "./prasa
++ export { relacjaMeczu, type WpisRelacji } from "./relacja";
++ export { tablicaTV, planszaTabeliTV, skrotTV, type TablicaTV } from "./grafikaTV";
++ export { oprawaRozgrywekFP, profilOprawyFP, realizacjaFP, zasadyFP, GESTY_SEDZIEGO_FP, zdarzenieSedziegoFP, type MeczOprawyFP, type FazaFP, type ProfilOprawyFP } from "./oprawaTV";
++-export { ustawStroj, dozwolony as strojDozwolony, strojOsoby, STROJ_FP, KOLORY_FP, KOLORY_FP_HEX, strojSceny3dFP } from "./stroje";
+++export { ustawStroj, dozwolony as strojDozwolony, strojOsoby, STROJ_FP, KOLORY_FP, KOLORY_FP_HEX, strojSceny3dFP, wybranyStroj3dFP } from "./stroje";
++ export { walkowerPlaza, ZGLOSZENIA_PLAZY, terminZgloszeniaPlazy, KADRA_PLAZY, kadraPlazyOk, czerwonePlaza, uzupelnienie, poGoluWOslabieniu, kolejnoscKarnych, KARY_SEKCJI, karaSekcji, WYKONAWCA_RZUTU_PLAZA, wykonawcaRzutu, ROZSTRZYGNIECIE, czasDogrywki, UBEZPIECZENIE, dopuszczenieNaPlaze, IMPREZA_MASOWA, imprezaMasowa, FAIR_PLAY, punktyFairPlay, PROTESTY, rozpatrzProtest, WIEK_SENIORA, juniorMozeGracSeniorow, EXTRANET, wniosekWTerminie, badaniaWazne, LIMITY_PROTOKOLU, mlodziezowiec, brakMlodziezowcow, polacyNaBoisku, walkowerFutsal, wycofanieFutsal, WALKOWER, PRZEPISY_MECZU, PROTOKOL, sprawdzProtokol, zmianaDozwolona, WARUNKI_PROTOKOLU, type ZawodnikProtokolu } from "./przepisyMeczu";
++ export { profilFP } from "./profil";
++ export { pogodaPlazy, burzaPrzeklada, POGODA_PLAZY, type PogodaPlazy } from "./nawierzchnia";
++diff --git a/gra-menedzer/src/engine/futsalPlaza/raportTygodnia.ts b/gra-menedzer/src/engine/futsalPlaza/raportTygodnia.ts
++index e77ad260a..9a4a9a276 100644
++--- a/gra-menedzer/src/engine/futsalPlaza/raportTygodnia.ts
+++++ b/gra-menedzer/src/engine/futsalPlaza/raportTygodnia.ts
++@@ -1,27 +1,47 @@
++ // P148 (sesja 3) — tygodniowy raport sekcji „Hala i plaża” (ten sam kod w 4 karierach). Dane wyłącznie z silnika: wpisy raportu dnia osoby
++ // z ostatnich 7 dni (punkt 31 — hala i plaża), drużyny, tabele, następne mecze. Raport w każdy poniedziałek trafia do raportu dnia osoby,
++ // która w tym tygodniu grała w drugiej dyscyplinie; zakładka pokazuje bieżący tydzień. MODEL GRY: podział wpisów na kategorie wg ikon.
+++// 2.1.27 (P148, uzupełnienie): wyniki drużyn osoby z tego tygodnia (L.wyniki z datą meczu w tygodniu), kartki drużyny w tych meczach
+++// (MeczFP.zolte — futsal, MeczFP.czerw), kartki i pauza osoby (udział: sezon, `pauza` — mecze do odpauzowania; kartki osoby w tygodniu —
+++// wpisy dziennika 🟨 / 🟥 z dnia meczu) i najbliższe mecze (terminarz bez wyniku od dziś). Czysty odczyt — bez losowania.
++ import type { StanGry, Zawodnik } from "../types";
++-import { dataB, dzienB, logB, odczytB, osobaB, pelne } from "../smaczkiB/stan";
+++import { dataB, dzienB, isoB, logB, odczytB, osobaB, pelne } from "../smaczkiB/stan";
++ import { odczytFP } from "./stan";
++ import { tabelaFP } from "./liga";
++-import type { OsobaFP } from "./typy";
+++import type { LigaFP, MeczFP, OsobaFP } from "./typy";
++ 
++-const KAT: Record<string, string> = { "🥅": "mecz", "🏖": "mecz", "🏆": "puchar / tytuł", "🇵🇱": "kadra", "🚑": "uraz", "📰": "prasa", "🎓": "kurs", "🧪": "kontrola", "📅": "kolizja", "⛺": "okres przygotowawczy", "➡️": "awans", "📕": "odpadnięcie" };
+++const KAT: Record<string, string> = { "🥅": "mecz", "🏖": "mecz", "🏆": "puchar / tytuł", "🇵🇱": "kadra", "🚑": "uraz", "📰": "prasa", "🎓": "kurs", "🧪": "kontrola", "📅": "kolizja", "⛺": "okres przygotowawczy", "➡️": "awans", "📕": "odpadnięcie", "🟨": "żółta kartka", "🟥": "czerwona kartka" };
++ export function raportTygodniaFP(s: StanGry, zid: string) {
++   const o = odczytB(s)?.osoby[zid]; const d0 = dzienB(s) - 7;
++   const wpisy = (o?.log ?? []).filter((w) => w.punkt === 31 && w.d > d0);
++   const licz: Record<string, number> = {}; for (const w of wpisy) { const k = KAT[w.ikona] ?? "inne"; licz[k] = (licz[k] ?? 0) + 1; }
++   const F = odczytFP(s); const os = F?.osoby[zid];
++   const druzyny = (["futsal", "plaza"] as const).flatMap((d) => { const u = os?.udzial[d]; const L = u ? F?.ligi[u.ligaKey] : undefined; if (!u || !L) return [];
++-    const t = tabelaFP(L); const poz = t.findIndex((w) => w.nazwa === u.druzyna) + 1; return [{ dysc: d, druzyna: u.druzyna, liga: L.nazwa, miejsce: poz, mecze: u.mecze, gole: u.gole }]; });
+++    const t = tabelaFP(L); const poz = t.findIndex((w) => w.nazwa === u.druzyna) + 1; const tw = tydzienDruzyny(s, L, u.druzyna);
+++    return [{ dysc: d, druzyna: u.druzyna, liga: L.nazwa, miejsce: poz, mecze: u.mecze, gole: u.gole, ...tw,
+++      osoba: { zolte: u.zolte, czerwone: u.czerwone, pauza: u.pauza ?? 0 } }]; });
++   return { od: d0 + 1, do: dzienB(s), wpisow: wpisy.length, kategorie: licz, druzyny, najwazniejsze: wpisy.filter((w) => w.waga >= 3).slice(0, 3).map((w) => w.tekst) };
++ }
+++export interface MeczTygodniaFP { data: string; rywal: string; dom: boolean; wynik?: string }
+++/** Mecze drużyny `nazwa` w lidze L z tego tygodnia (ostatnie 7 dni z dziś) i najbliższe (do 2, bez wyniku, od dziś) oraz kartki drużyny. */
+++export function tydzienDruzyny(s: StanGry, L: LigaFP, nazwa: string): { wyniki: MeczTygodniaFP[]; kartki: { zolte: number; czerwone: number }; nastepne: MeczTygodniaFP[] } {
+++  const i = L.druzyny.findIndex((d) => d.nazwa === nazwa); const dzis = isoB(dataB(s)); const od = (() => { const d = dataB(s); d.setDate(d.getDate() - 6); return isoB(d); })();
+++  const wyniki: MeczTygodniaFP[] = []; const kartki = { zolte: 0, czerwone: 0 }; const nastepne: MeczTygodniaFP[] = []; if (i < 0) return { wyniki, kartki, nastepne };
+++  const opis = (m: MeczFP, dom: boolean) => { const [n, o] = dom ? [m.ga, m.gb] : [m.gb, m.ga]; const kn = m.karne ? (dom ? m.karne : [m.karne[1], m.karne[0]]) : null;
+++    return `${n}:${o}${m.wo ? " (walkower)" : m.roz === "dogr" ? " po dogrywce" : kn ? `, karne ${kn[0]}:${kn[1]}` : ""}`; };
+++  L.terminarz.forEach((para, k) => { const w = L.wyniki[k];
+++    if (w) { for (const m of w) { if (m.a !== i && m.b !== i) continue; const data = m.data || L.terminy[k]; if (data < od || data > dzis) continue; const dom = m.a === i, j = dom ? 0 : 1;
+++      wyniki.push({ data, rywal: L.druzyny[dom ? m.b : m.a]?.nazwa ?? "", dom, wynik: opis(m, dom) }); kartki.zolte += m.zolte?.[j] ?? 0; kartki.czerwone += m.czerw?.[j] ?? 0; } return; }
+++    if ((L.terminy[k] ?? "") < dzis || nastepne.length >= 2) return;
+++    for (const [a, b] of para) if ((a === i || b === i) && a >= 0 && b >= 0) nastepne.push({ data: L.terminy[k], rywal: L.druzyny[a === i ? b : a]?.nazwa ?? "", dom: a === i }); });
+++  nastepne.sort((x, y) => (x.data < y.data ? -1 : x.data > y.data ? 1 : 0)); nastepne.length = Math.min(2, nastepne.length);
+++  return { wyniki, kartki, nastepne };
+++}
++ /** Poniedziałek: wpis „Tydzień w hali i na plaży” dla osoby, która w tym tygodniu grała. */
++ export function raportTygodniaDnia(s: StanGry, z: Zawodnik, o: OsobaFP): boolean {
++   if (dataB(s).getDay() !== 1 || (!o.udzial.futsal && !o.udzial.plaza)) return false;
++   const R = raportTygodniaFP(s, z.id); if (!R.kategorie["mecz"]) return false;
++-  const opis = R.druzyny.map((d) => `${d.druzyna}: ${d.miejsce}. miejsce w tabeli (${d.liga}), ${d.mecze} m., ${d.gole} g. w sezonie`).join("; ");
+++  const opis = R.druzyny.map((d) => `${d.druzyna}: ${d.wyniki.length ? `wyniki tygodnia ${d.wyniki.map((m) => `${m.wynik} z ${m.rywal}`).join(", ")}, ` : ""}${d.miejsce}. miejsce w tabeli (${d.liga}), ${d.mecze} m., ${d.gole} g. w sezonie${d.osoba.pauza ? `, pauza za kartki: ${d.osoba.pauza} ${d.osoba.pauza === 1 ? "mecz" : "mecze"}` : ""}${d.nastepne[0] ? `; następny mecz ${d.nastepne[0].data} ${d.nastepne[0].dom ? "z" : "u"} ${d.nastepne[0].rywal}` : ""}`).join("; ");
++   logB(s, osobaB(s, z.id), 31, "🗞", `Tydzień w hali i na plaży — ${pelne(z)}: ${R.kategorie["mecz"]} ${R.kategorie["mecz"] === 1 ? "mecz" : "mecze"}${R.kategorie["uraz"] ? `, uraz` : ""}${R.kategorie["kadra"] ? `, kadra` : ""}. ${opis}.`, 1);
++   return true;
++ }
++diff --git a/gra-menedzer/src/engine/futsalPlaza/stroje.ts b/gra-menedzer/src/engine/futsalPlaza/stroje.ts
++index bfa1a0a51..d44601038 100644
++--- a/gra-menedzer/src/engine/futsalPlaza/stroje.ts
+++++ b/gra-menedzer/src/engine/futsalPlaza/stroje.ts
++@@ -45,3 +45,10 @@ export function strojSceny3dFP(s: StanGry, zid: string, d: Dyscyplina): { buty?:
++   if (d === "futsal") return { buty: hex, korki: null };
++   return w.obuwie === "opaski" ? { boso: true, opaski: hex } : { boso: true };
++ }
+++/** H49 (podpięcie): strój 3D tylko osoby, która SAMA wybrała strój w kreatorze (pole `stroj[d]`) — scena meczu i widok 360° nakładają
+++ *  go na ubiór z generatora; osoba bez wyboru → undefined (zostają buty z generatora ubioru, reguła dyscypliny ze sceny: plaża boso,
+++ *  futsal podeszwa halowa). Czysty odczyt, bez losowania. */
+++export function wybranyStroj3dFP(s: StanGry, zid: string, d: Dyscyplina): ReturnType<typeof strojSceny3dFP> | undefined {
+++  const o = (s as StanGry & { futsalPlaza?: { osoby: Record<string, OsobaFP> } }).futsalPlaza?.osoby[zid] as Os | undefined;
+++  return o?.stroj?.[d] ? strojSceny3dFP(s, zid, d) : undefined;
+++}
++diff --git a/gra-menedzer/src/ui/futsalPlaza/Mecz3DFP.tsx b/gra-menedzer/src/ui/futsalPlaza/Mecz3DFP.tsx
++index 2a8badfff..e431c6621 100644
++--- a/gra-menedzer/src/ui/futsalPlaza/Mecz3DFP.tsx
+++++ b/gra-menedzer/src/ui/futsalPlaza/Mecz3DFP.tsx
++@@ -38,6 +38,7 @@ import { kontekstKomentarzaFP, TransmisjaFP } from "./transmisjaFP";
++ import { OprawaZdarzenFP } from "./OprawaZdarzenFP";
++ import { StanPowtorkiFP } from "./stanPowtorkiFP";
++ import type { MinutaFP } from "../../engine/futsalPlaza/minutaFP";
+++import { podepnijStrojFP } from "./strojPostaciFP";
++ /** URI herbu klubu futsalowego (decyzja gracza 23.12: prawdziwy herb przy pełnej nazwie ze sponsorem) — brak → bez herbu na koszulce */
++ /** Sekcja klubu: drużyna o nazwie klubu świata gry (np. sekcja plażowa) nosi herb tego klubu — ten sam kod co 11 × 11 (Herb.kluczHerbu). */
++ const herbSekcji = (s: StanGry, n: string): string | null => { const k = Object.values(s.kluby).find((x) => x.nazwa === n.trim()); if (!k) return null;
++@@ -76,6 +77,7 @@ function ScenaFP({ s, mecz, zamknij }: { s: StanGry; mecz: { L: LigaFP; kol: num
++   const stanPowt = useMemo(() => new StanPowtorkiFP(), []); const [powt, setPowt] = useState(false); const [gotowa, setGotowa] = useState(false);
++   useEffect(() => { const od = stanPowt.sluchaj((trwa) => setPowt(trwa)); return () => { od(); stanPowt.odepnij(); }; }, [stanPowt]);
++   const sc = useMemo(() => {
+++    podepnijStrojFP(); // H49: obuwie i kolor z kreatora hali / plaży na postaciach sceny (hak opcji postaci po haku ubioru sesji 5)
++     // 2.1.26: widzowie z frekwencji meczu silnika hali (engine/futsalPlaza/frekwencja — ta sama liczba co bilety w budżecie, H35):
++     // tłum na trybunach (zapełnienie obiektu 3D), spiker (frekwencja), dźwięk trybun i komentarz — jedna liczba; brak → 60% (MODEL)
++     const fr = (() => { try { return frekwencjaMeczu(s, mecz.L, mecz.kol, mecz.m.a, mecz.m.b); } catch { return null; } })();
++diff --git a/gra-menedzer/src/ui/futsalPlaza/PanelHaliPlazy.tsx b/gra-menedzer/src/ui/futsalPlaza/PanelHaliPlazy.tsx
++index 730cc5f16..214f251b0 100644
++--- a/gra-menedzer/src/ui/futsalPlaza/PanelHaliPlazy.tsx
+++++ b/gra-menedzer/src/ui/futsalPlaza/PanelHaliPlazy.tsx
++@@ -18,6 +18,9 @@ import { BelkaHalowaTV, type TablicaHalowa } from "../transmisja/hala/BelkaHalow
++ import { profilOprawyFP } from "../../engine/futsalPlaza/oprawaTV";
++ import { K, st } from "../styl";
++ import { TaktykaHaliPlazy } from "../taktyka/TaktykaHaliPlazy";
+++import { Dotknij360 } from "../stroj360/Stroj360";
+++import { barwyKlubu } from "../barwy";
+++import { stopy360FP } from "./strojPostaciFP";
++ 
++ type Props = { s: StanGry; zid: string; odswiez?: () => void; styl?: object };
++ type Zak = "futsal" | "plaza" | "swiat" | "kadry" | "historia" | "zasady";
++@@ -213,6 +216,10 @@ function Dysc({ s, zid, d, w, gracz, akcja, odsw, styl }: { s: StanGry; zid: str
++           {w.stroj.opcje[d].obuwie.map((o) => <Przycisk key={o.kod} t={o.nazwa} na={() => akcja(ustawStroj(s, zid, d, o.kod, w.stroj.wybrany[d].kolor))} />)}
++           {w.stroj.kolory.map((k) => <Przycisk key={k} t={k} na={() => akcja(ustawStroj(s, zid, d, w.stroj.wybrany[d].obuwie, k))} />)}
++         </View> : null}
+++        {s.zawodnicy[zid] ? (() => { const [b1, b2] = barwyKlubu(u?.druzyna ?? s.kluby[s.zawodnicy[zid].klubId ?? ""]?.nazwa ?? ""); // H49: postać 360° w wybranym obuwiu (plaża — boso)
+++          return <Dotknij360 opcje={{ komplety: [{ etykieta: d === "futsal" ? "Futsal" : "Plaża", kit: { baza: b1, dodatek: b2, wzor: "jednolity", spodenki: b2, getry: b1 } }], zawodnik: s.zawodnicy[zid], tryb: "postac", tytul: d === "futsal" ? "Strój do futsalu" : "Strój na plażę", stopy: stopy360FP(s, zid, d), odswiez: JSON.stringify(w.stroj.wybrany[d]) }}>
+++            <View style={[st.przyciskMaly, { alignItems: "center", marginTop: 6 }]}><Text style={st.przyciskMalyTekst}>Obejrzyj strój w 360°</Text></View>
+++          </Dotknij360>; })() : null}
++       </Sekcja>
++       <Sekcja tytul="Nawyki z gry" ikona="✨" styl={styl}>
++         {x.nawyki.map((n) => <WierszDanych key={n.nazwa} etyk={n.nazwa} wart={n.ma ? "nabyty" : `${Math.min(n.licz, n.prog)}/${n.prog} meczów`} kolor={n.ma ? "#3fd47f" : undefined} />)}
++diff --git a/gra-menedzer/src/ui/futsalPlaza/scenaMeczuFP.ts b/gra-menedzer/src/ui/futsalPlaza/scenaMeczuFP.ts
++index 0fd661199..4f4205375 100644
++--- a/gra-menedzer/src/ui/futsalPlaza/scenaMeczuFP.ts
+++++ b/gra-menedzer/src/ui/futsalPlaza/scenaMeczuFP.ts
++@@ -16,6 +16,7 @@ import { aiSedziowHaliDlaRdzenia } from "../../engine/aiSedziow3d";
++ import { obsadaFP } from "../../engine/futsalPlaza/sedziowie";
++ import type { FazaFP } from "../../engine/futsalPlaza/oprawaTV";
++ import { temperaturaPlazy } from "../../engine/futsalPlaza/nawierzchnia";
+++import { zapiszDyscyplineSceny } from "./strojPostaciFP";
++ 
++ /** 2.1.24: ustawienie przy rzucie z 10 m (DFKSAF) z gotowego modułu AI hali (engine/aiZawodnika3d/hala — ustawSfgHali, Futsal Laws
++  *  2025/26, Przepis 13: bez muru, pozostali za linią piłki ≥ 5 m i poza polem karnym, bramkarz ≥ 5 m) — tylko w przerwie przed rzutem
++@@ -63,6 +64,7 @@ export function scenaMeczuFP(s: StanGry, L: LigaFP, kol: number, m: MeczFP, obie
++     ...(L.dysc === "plaza" ? { lezeniePoParadzie: LEZENIE_PO_PARADZIE_PLAZA } : {}),
++     nazwy, zawodnik: (id) => { const n = Number(id.split(":").pop()); return Number.isFinite(n) ? { numer: n + 1 } : undefined; }, // numery 1–5 (bramkarz „1” — UEFA Futsal CL art. 37.01)
++   };
+++  zapiszDyscyplineSceny(hala.zrodlo.klucz, L.dysc); // H49: strój z kreatora na postaciach tej sceny (hak opcji postaci — strojPostaciFP)
++   const termin = terminScenyFP(L, kol, s);
++   return { hala, dyscyplina: { ...profilDyscypliny3d(L.dysc, { obiekt }), dyscyplina: L.dysc, przedmecz: wyjsciePlazyFP(L, rozgrywki) }, ...(termin ? { termin } : {}) }; // 2.1.27: wyjście na plaży wg rangi (przedmecz), termin plaży
++ }
++diff --git a/gra-menedzer/src/ui/stroj360/Stroj360.tsx b/gra-menedzer/src/ui/stroj360/Stroj360.tsx
++index 9c3dc5624..7cc06400a 100644
++--- a/gra-menedzer/src/ui/stroj360/Stroj360.tsx
+++++ b/gra-menedzer/src/ui/stroj360/Stroj360.tsx
++@@ -102,9 +102,9 @@ export function Stroj360(p0: PropsStroj360) {
++   const ustawApi = (a: Api360 | null) => { api.current = a; onApi.current?.(a); };
++   const k = komplety[idx] ?? komplety[0];
++   const w3d = Platform.OS === "web" && webglDostepny();
++-  const komplet = useMemo(() => (k ? { stroj: opcjeKompletu(p, k), tryb, pogoda, rekaw, getry, zawodnik: p.zawodnik, poziom: p.poziom, osoba: p.osoba, odswiez: p.odswiez, cywil: p.cywil } : null),
+++  const komplet = useMemo(() => (k ? { stroj: opcjeKompletu(p, k), tryb, pogoda, rekaw, getry, zawodnik: p.zawodnik, poziom: p.poziom, osoba: p.osoba, odswiez: p.odswiez, cywil: p.cywil, stopy: p.stopy } : null),
++     // eslint-disable-next-line react-hooks/exhaustive-deps
++-    [k, tryb, pogoda, rekaw, getry, p.zawodnik, p.poziom, p.osoba, p.odswiez, p.cywil ? JSON.stringify(p.cywil) : "", p.herb, p.sponsorzy, p.naszywka, p.naszywki, p.edycja, p.opaski, p.numer, p.nazwisko]);
+++    [k, tryb, pogoda, rekaw, getry, p.zawodnik, p.poziom, p.osoba, p.odswiez, p.cywil ? JSON.stringify(p.cywil) : "", p.stopy ? JSON.stringify(p.stopy) : "", p.herb, p.sponsorzy, p.naszywka, p.naszywki, p.edycja, p.opaski, p.numer, p.nazwisko]);
++   // obraz zastępczy 2D od razu; gdy 3D gotowe — płynne przejście (płótno pojawia się, 2D znika, potem odmontowany)
++   const [zniknal2D, setZniknal2D] = useState(false);
++   useEffect(() => { if (stan !== "gotowy") { setZniknal2D(false); return; } const t = setTimeout(() => setZniknal2D(true), 420); return () => clearTimeout(t); }, [stan]);
++diff --git a/gra-menedzer/src/ui/stroj360/Widok360.tsx b/gra-menedzer/src/ui/stroj360/Widok360.tsx
++index 35db25ef2..527e82fbd 100644
++--- a/gra-menedzer/src/ui/stroj360/Widok360.tsx
+++++ b/gra-menedzer/src/ui/stroj360/Widok360.tsx
++@@ -26,7 +26,7 @@ export function Widok360Scena({ komplet, pelny, api, onStan, onDotyk, onStukniec
++     cb.current.api?.({ reset: () => w.reset(), pokaz: (c) => w.pokaz(c), ustaw: (k, z) => w.ustaw(k, z), obroc: (d) => w.obroc(d), przybliz: (f) => w.przybliz(f), auto: (wl) => w.autoObrot(wl) });
++     return () => { cb.current.api?.(null); widok.current = null; w.zniszcz(); };
++   }, [pelny]);
++-  const klucz = JSON.stringify([komplet.stroj, komplet.tryb, komplet.pogoda, komplet.zawodnik?.id, komplet.osoba, komplet.poziom, komplet.rekaw, komplet.getry, komplet.odswiez, komplet.cywil]);
+++  const klucz = JSON.stringify([komplet.stroj, komplet.tryb, komplet.pogoda, komplet.zawodnik?.id, komplet.osoba, komplet.poziom, komplet.rekaw, komplet.getry, komplet.odswiez, komplet.cywil, komplet.stopy]);
++   useEffect(() => {
++     const w = widok.current; if (!w) return;
++     let zyje = true;
++diff --git a/gra-menedzer/src/ui/stroj360/scena360.ts b/gra-menedzer/src/ui/stroj360/scena360.ts
++index 2cc2c6ea1..a65c4edef 100644
++--- a/gra-menedzer/src/ui/stroj360/scena360.ts
+++++ b/gra-menedzer/src/ui/stroj360/scena360.ts
++@@ -24,7 +24,7 @@ import { nalozTkanine } from "../three/zasoby/tkaniny";
++ import { zwolnijScene } from "../three/sprzatanie";
++ import { pokrycie, PROG_PUSTEGO } from "../obraz3d/pamiec";
++ import { zwolnijObrazy3D } from "../obraz3d/renderer";
++-import type { Cel360, Cywil360Opcje, Getry360, Pogoda360, Rekaw360, Tryb360 } from "./typy";
+++import type { Cel360, Cywil360Opcje, Getry360, Opcje360, Pogoda360, Rekaw360, Tryb360 } from "./typy";
++ import type { Zawodnik } from "../../engine/types";
++ import { podepnijDiagnostyke } from "../three/renderer/utworzRenderer";
++ import { webglJakikolwiek } from "../sondaWebgl";
++@@ -240,7 +240,8 @@ const TRYBY = new WeakMap<Postac, TrybyPostaci>();
++ // ————————————————————————————— widok —————————————————————————————
++ export interface Komplet3D { stroj: OpcjeStroju3D; tryb: Tryb360; pogoda: Pogoda360; zawodnik?: Zawodnik; poziom?: number; osoba?: string; rekaw?: Rekaw360; getry?: Getry360;
++   /** łatka 1.12 (kreatory): klucz wersji wyglądu — zmiana przebudowuje samą postać (scena, kamera, kąt i tekstury stroju zostają) */ odswiez?: string;
++-  /** łatka 1.12: postać w ubraniu cywilnym (trener: garnitur, dres, kurtka…) zamiast stroju meczowego — kreator menedżera */ cywil?: Cywil360Opcje }
+++  /** łatka 1.12: postać w ubraniu cywilnym (trener: garnitur, dres, kurtka…) zamiast stroju meczowego — kreator menedżera */ cywil?: Cywil360Opcje;
+++  /** H49 (sesja 3, hak): obuwie z kreatora hali i plaży (Opcje360.stopy) — po warstwach generatora ubioru */ stopy?: Opcje360["stopy"] }
++ 
++ const PI2 = Math.PI * 2;
++ const hasz = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
++@@ -411,7 +412,7 @@ export class Widok360 {
++     try {
++       if (k.cywil) post = stworzPostac({ ...w, rola: "trener", ...opcjePostaciSztabu(ubCywila(k.cywil)), nr: 0, seed, model: okModel, cywil: true });
++       else post = stworzPostac({ ...w, koszulka: p.baza, dodatek: p.dodatek, wzor: "jednolity", spodenki: p.spodenki, getry: p.getry, nr: 0, nazwisko: p.nazwisko, seed, model: okModel,
++-        projekt: { tex, gotowe: { value: 1 } }, ...warstwy });
+++        projekt: { tex, gotowe: { value: 1 } }, ...warstwy, ...(k.stopy ? { ...k.stopy, ...(k.stopy.buty ? { butyAkcent: undefined, butyWzor: undefined } : {}) } : {}) });
++     } catch { this.onGotowy?.(false); return false; }
++     etap("budowaPostaci");
++     { const lq = typeof location !== "undefined" ? new URLSearchParams(location.search).get("lod") : null; if (lq && post.g) ustawLod(post.g, (+lq as 0 | 1 | 2)); } // 2.1.20 (sesja 5): podgląd poziomów LOD (zrzuty360 &lod=)
++diff --git a/gra-menedzer/src/ui/stroj360/typy.ts b/gra-menedzer/src/ui/stroj360/typy.ts
++index ebad5c135..4f3eb6f8a 100644
++--- a/gra-menedzer/src/ui/stroj360/typy.ts
+++++ b/gra-menedzer/src/ui/stroj360/typy.ts
++@@ -49,6 +49,8 @@ export interface Opcje360 {
++   /** łatka 1.12 — podgląd na żywo w kreatorach: klucz wersji wyglądu (zmiana = nowa postać w tej samej scenie, bez remontu),
++    *  rękaw/getry z wyglądu (zamiast chipów), postać w ubraniu cywilnym (trener), tryb podglądu bez chipów i okna */
++   odswiez?: string; rekaw?: Rekaw360; getry?: Getry360; cywil?: Cywil360Opcje; podglad?: boolean;
+++  /** H49 (sesja 3, hak): obuwie postaci z kreatora hali i plaży (futsalPlaza/strojPostaciFP.opcjeStrojuFP) — futsal: kolor butów,
+++   *  podeszwa IC; plaża: boso. Brak — buty z generatora ubioru jak dotąd */ stopy?: { buty?: string; korki?: "IC"; boso?: true };
++   /** rozgrywki do przełączania na żywo (naszywki/reklamy zastępują `naszywki`/`sponsorzy`) i wybrany wariant na start */ rozgrywki?: Rozgrywki360[]; rozgrywkiStart?: number;
++ }
++ 
++-- 
++2.43.0
++

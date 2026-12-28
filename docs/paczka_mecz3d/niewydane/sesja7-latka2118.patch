@@ -1,0 +1,288 @@
+diff --git a/gra-menedzer/scripts/parytet-trybow/tester.ts b/gra-menedzer/scripts/parytet-trybow/tester.ts
+index 1266c2f6..4365a66c 100644
+--- a/gra-menedzer/scripts/parytet-trybow/tester.ts
++++ b/gra-menedzer/scripts/parytet-trybow/tester.ts
+@@ -712,15 +712,38 @@ async function sekcjaLudzieSwiata() {
+   const wgZakresu = (mg: Migawka) => { const o: Record<string, string[]> = {}; for (const [id, x] of Object.entries(mg.ludzie)) (o[x.zakres] ??= []).push(r6([id, x])); for (const k of Object.keys(o)) o[k].sort(); return o; };
+   // zakresy obsadzone na starcie (identyczny świat): dalej tylko wiek i rotacja z trwałych kluczy — muszą być identyczne w każdym
+   // sezonie. Zakresy obsadzane później zależą od stanu klubu w chwili obsadzenia (szczebel, trener), a ten rozchodzi się z treningiem.
++  // Dwie OSOBNE gry (kreator klubu i kariera zawodnika) rozchodzą się: inne ligi i kluby obsadzone później, inne kolizje imion —
++  // porównanie imion następców po rozejściu byłoby fałszywym niezmiennikiem (decyzja 23.12). Sprawdzamy, co jest prawdą:
+   const Z0 = (p: typeof z) => (p.s as { ludzieSwiata?: { zakresy: Record<string, number> } }).ludzieSwiata?.zakresy ?? {};
+   const start = z.migawki[0].sezon, zz = Z0(z), zm0 = Z0(m);
+-  let wspolnych = 0, roznych = 0, zKlubem = 0; const przyklad: string[] = [];
++  const wspolneStart = (a: Record<string, string[]>, b: Record<string, string[]>) => Object.keys(a).filter((k) => b[k] && zz[k] === start && zm0[k] === start);
++  // (1) START i wszystko przed pierwszym rozejściem: identyczni ludzie świata (imiona, DNA, wiek, funkcja) w obu grach
++  let rozejscie = -1, wspolnych = 0, zKlubem = 0;
+   z.migawki.forEach((mz, i) => {
+     const a = wgZakresu(mz), b = wgZakresu(m.migawki[i]);
+-    for (const k of Object.keys(a)) if (b[k] && zz[k] === start && zm0[k] === start) { wspolnych++; if (r6(a[k]) !== r6(b[k])) { roznych++; if (przyklad.length < 3) przyklad.push(`${k} (sezon ${mz.sezon})`); } }
++    for (const k of wspolneStart(a, b)) { wspolnych++; if (rozejscie < 0 && r6(a[k]) !== r6(b[k])) rozejscie = i; }
+     if (a[`k:${z.klub}`] && b[`k:${z.klub}`]) zKlubem++;
+   });
+-  ok(roznych === 0 && zKlubem === z.migawki.length, `${SEZONY} sezonów: zakresy obsadzone na starcie mają te same osoby (id, DNA, wiek, funkcja, rotacja) w obu trybach (${wspolnych} porównań, klub gracza w każdym sezonie)${przyklad.length ? `; różne: ${przyklad.join(", ")}` : ""}`);
++  const pRoz = rozejscie < 0 ? z.migawki.length : rozejscie;
++  ok(pRoz >= 1 && zKlubem === z.migawki.length, `(1) start${pRoz > 1 ? ` i ${pRoz - 1} sezon(y) do pierwszego rozejścia` : ""}: identyczni ludzie świata w obu grach (zakresy obsadzone na starcie, ${wspolnych} porównań; rozejście: ${rozejscie < 0 ? "brak" : `sezon ${z.migawki[rozejscie].sezon}`}; klub gracza w każdym sezonie)`);
++  // (2) w KAŻDEJ grze osobno po ${SEZONY} sezonach: 0 duplikatów imienia i nazwiska w kategorii, DNA globalnie, obsada ról pełna
++  const U = await import("../../src/engine/osobyGenerowane/unikalnosc");
++  const dz = U.duplikatyOsob(z.s), dm = U.duplikatyOsob(m.s);
++  const obsada = (mg: Migawka) => { const o: Record<string, number> = {}; for (const x of Object.values(mg.ludzie)) o[`${x.zakres}|${x.funkcja}`] = (o[`${x.zakres}|${x.funkcja}`] ?? 0) + 1; return o; };
++  const oz = obsada(z.migawki[z.migawki.length - 1]), om = obsada(m.migawki[m.migawki.length - 1]), oz0 = obsada(z.migawki[0]);
++  const wspolneRole = Object.keys(oz).filter((k) => om[k] != null && zz[k.split("|")[0]] === start && zm0[k.split("|")[0]] === start);
++  const zleRole = wspolneRole.filter((k) => oz[k] !== om[k] || oz[k] !== oz0[k]);
++  ok(dz.duplikaty === 0 && dm.duplikaty === 0 && dz.dnaDuplikaty === 0 && dm.dnaDuplikaty === 0 && zleRole.length === 0 && wspolneRole.length > 0,
++    `(2) po ${SEZONY} sezonach w każdej grze osobno: duplikaty imion w kategorii 0/0 (${dz.przyklady.concat(dm.przyklady).slice(0, 3).join(", ") || "brak"}), DNA 0/0, obsada ról zakresów startowych bez zmian i równa w obu grach (${wspolneRole.length} ról${zleRole.length ? `; różne: ${zleRole.slice(0, 3).join(", ")}` : ""})`);
++  // (3) tożsamość osoby, która istnieje w obu grach: ta sama przez ${SEZONY} sezonów (DNA, imię, nazwisko, płeć — w każdej grze i między grami)
++  const toz = (x: Migawka["ludzie"][string]) => `${x.dna}|${x.imie}|${x.nazwisko}|${x.plec}`;
++  let par = 0, zleToz = 0; const przyklad3: string[] = [];
++  const pierwsza = new Map<string, string>();
++  for (const [gra, p] of [["z", z], ["m", m]] as const) for (const mg of p.migawki) for (const [id, x] of Object.entries(mg.ludzie)) {
++    const w = pierwsza.get(id); if (w === undefined) { pierwsza.set(id, toz(x)); continue; }
++    par++; if (w !== toz(x)) { zleToz++; if (przyklad3.length < 3) przyklad3.push(`${id} (${gra}, ${mg.sezon})`); }
++  }
++  ok(par > 0 && zleToz === 0, `(3) tożsamość osoby świata (DNA, imię, nazwisko, płeć) niezmienna przez ${SEZONY} sezonów w każdej grze i między grami (${par} par${przyklad3.length ? `; zmiany: ${przyklad3.join(", ")}` : ""})`);
+   // determinizm: ten sam przebieg kariery zawodnika w osobnym procesie (świeże moduły)
+   const hz = haszPrzebiegu(z), hz2 = haszWProcesie("zawodnik", SEZONY, 4242);
+   ok(!hz2.emulacja && hz2.hasz === hz, `determinizm: kariera zawodnika w osobnym procesie — identyczny rejestr we wszystkich sezonach (${hz.slice(0, 10)})`);
+@@ -6997,7 +7020,7 @@ async function sekcja241Przerwa() {
+ }
+ 
+ async function sekcja86UnikalneOsoby() {
+-  console.log("\n86. 2.1.18 — każda osoba generowana jedyna: imię i nazwisko oraz DNA bez powtórzeń w całym świecie (zawodnicy, sztaby, trenerzy, sędziowie, ludzie świata, komentatorzy, spikerzy) — na starcie i po 12 sezonach");
++  console.log("\n86. 2.1.18 — każda osoba generowana jedyna: DNA bez powtórzeń w całym świecie, imię i nazwisko bez powtórzeń w kategorii (zawodnicy | ludzie świata | sztaby, trenerzy, sędziowie, komentatorzy, spikerzy; imiennik z innej kategorii dozwolony — decyzja 23.12) — na starcie i po 12 sezonach");
+   const U = await import("../../src/engine/osobyGenerowane/unikalnosc");
+   const { nowySezon } = await import("../../src/engine/sezon");
+   const m = swiatMenedzera() as StanGry, z = swiatZawodnika() as StanGry;
+diff --git a/gra-menedzer/src/engine/ludzieSwiata/index.ts b/gra-menedzer/src/engine/ludzieSwiata/index.ts
+index 8a4de1b8..162ad790 100644
+--- a/gra-menedzer/src/engine/ludzieSwiata/index.ts
++++ b/gra-menedzer/src/engine/ludzieSwiata/index.ts
+@@ -57,19 +57,33 @@ export function stanLudziSwiata(s: StanGry): StanLudziSwiata {
+ // ——— tworzenie osób ———
+ type Tozsamosc = { klucz: string; imie: string; nazwisko: string; plec: "M" | "K"; wiek?: number; dna?: number };
+ let zajete: Set<number> | null = null; // DNA całego świata (liczone raz na obsadzanie)
++// Imiona i nazwiska LUDZI ŚWIATA (rejestr — ten sam w obu trybach kariery) + przyjęci w tej partii (decyzja 23.12, parytet 17):
++// unikalność imienia i nazwiska ludzi świata liczona w ich kategorii, nie względem zawodników (kadry różnią się między trybami;
++// imiennik zawodnika jest dozwolony — inne DNA i twarz). DNA — globalnie (zajete powyżej).
++let imionaL: Set<string> | null = null, imionaLDla: unknown = null;
++const imionaLudzi = (s: StanGry) => { const L = (s as { ludzieSwiata?: StanLudziSwiata }).ludzieSwiata; if (!imionaL || imionaLDla !== L) { imionaL = new Set(Object.values(L?.osoby ?? {}).map((o) => `${o.imie} ${o.nazwisko}`)); imionaLDla = L; } return imionaL; };
++const zajetaL = (s: StanGry, imie?: string, nazwisko?: string) => !!imie && !!nazwisko && imionaLudzi(s).has(`${imie} ${nazwisko}`);
++const zajmijL = (s: StanGry, imie?: string, nazwisko?: string) => { if (imie && nazwisko) { imionaLudzi(s).add(`${imie} ${nazwisko}`); zajmijWSwiecie(s, imie, nazwisko); } };
+ 
+ function nowaOsoba(s: StanGry, L: StanLudziSwiata, zakres: string, f: FunkcjaSwiata, nr: number, t?: Tozsamosc): OsobaSwiata {
+   const op = FUNKCJE_SWIATA[f];
+   const sl = slot(zakres, f, nr);
+   const pok = L.pok[sl] ?? 0;
+   let tz = t;
++  // prezes i dziennikarze: tożsamość z własnego klucza (rozmowy czytają ją z tego rejestru) — przy zajętym imieniu wariant klucza,
++  // jak u osób z generatora (latka167: bez tego bariera unikalności przemianowywała potem osobę już widzianą)
++  if (tz && /^(prezes|dziennikarz):/.test(tz.klucz) && !(tz.klucz === `prezes:${s.mojKlub}`) && zajetaL(s, tz.imie, tz.nazwisko)) { // prezes klubu gracza — ten sam co w rozmowach starych zapisów (klucz prezes:<klub>)
++    const kob = /^prezes:/.test(tz.klucz) ? 0.12 : 0.4;
++    for (let u = 1; u <= 30; u++) { const kl = `${tz.klucz}~u${u}`; const x = osobaZKlucza(kl, kob); if (!zajetaL(s, x.imie, x.nazwisko)) { tz = { ...tz, klucz: kl, imie: x.imie, nazwisko: x.nazwisko, plec: x.plec, dna: x.dna }; break; } }
++  }
++  if (tz) zajmijL(s, tz.imie, tz.nazwisko);
+   if (!tz) {
+     let klucz = `swiat:${f}:${zakres}:${nr}${pok ? `#${pok}` : ""}`;
+     let o = osobaZKlucza(klucz, op.kobiety);
+     // 2.1.18: imię i nazwisko jedyne w świecie gry (osobyGenerowane/indeks) — klucz z wariantem zapisany w osobie (ta sama tożsamość)
+-    for (let u = 1; u <= 30 && zajetaWSwiecie(s, o.imie, o.nazwisko); u++) { const kl = `${klucz}~u${u}`; const x = osobaZKlucza(kl, op.kobiety); if (u === 30 || !zajetaWSwiecie(s, x.imie, x.nazwisko)) { klucz = kl; o = x; break; } }
+-    if (zajetaWSwiecie(s, o.imie, o.nazwisko)) { const w = wolneImieWSwiecie(s, klucz, o); if (w) o = { ...o, ...w }; } // pule losowania wyczerpane
+-    zajmijWSwiecie(s, o.imie, o.nazwisko);
++    for (let u = 1; u <= 30 && zajetaL(s, o.imie, o.nazwisko); u++) { const kl = `${klucz}~u${u}`; const x = osobaZKlucza(kl, op.kobiety); if (u === 30 || !zajetaL(s, x.imie, x.nazwisko)) { klucz = kl; o = x; break; } }
++    if (zajetaL(s, o.imie, o.nazwisko)) { const w = wolneImieWSwiecie(s, klucz, o, false, imionaLudzi(s)); if (w) o = { ...o, ...w }; } // pule losowania wyczerpane
++    zajmijL(s, o.imie, o.nazwisko);
+     tz = { klucz, imie: o.imie, nazwisko: o.nazwisko, plec: o.plec, dna: o.dna };
+   }
+   const r = los(`${tz.klucz}|wiek`);
+@@ -112,6 +126,11 @@ function obsadzZakres(s: StanGry, L: StanLudziSwiata, zakres: string, klubId?: s
+   if (L.zakresy[zakres] != null) return 0;
+   const typ = zakres.startsWith("k:") ? "klub" : "miasto";
+   const prz = klubId ? przejete(s, klubId) : {};
++  // działacze i spiker z życia klubu (generatorZyciaKlubu — tam ich imiona są stałe) zajmują swoje imiona w indeksie świata przed
++  // losowaniem reszty zakresu: wylosowani je omijają (latka167 — bez przemianowania osoby już widzianej)
++  // Imię już noszone w świecie (starsza osoba, którą gracz mógł widzieć, zostaje przy swoim) — wtedy nowa osoba z generatora.
++  const zajeteJuz = new Set<string>();
++  for (const x of [...(prz.dzialacz ?? []), ...(prz.spiker ?? [])]) { if (zajetaL(s, x.imie, x.nazwisko)) zajeteJuz.add(x.klucz); else zajmijL(s, x.imie, x.nazwisko); }
+   let n = 0;
+   for (const f of KOLEJNOSC) {
+     const op = FUNKCJE_SWIATA[f]; if (op.zakres !== typ) continue;
+@@ -120,6 +139,7 @@ function obsadzZakres(s: StanGry, L: StanLudziSwiata, zakres: string, klubId?: s
+       let t = prz[f]?.[nr];
+       // osoba przejęta z innej struktury mogła już trafić do rejestru jako inna funkcja (np. działacz = spiker) — wtedy nowa z generatora
+       if (t && Object.values(L.osoby).some((x) => x.dna === t!.dna || x.klucz === t!.klucz)) t = undefined;
++      if (t && zajeteJuz.has(t.klucz)) t = undefined;
+       const o2 = nowaOsoba(s, L, zakres, f, nr, t);
+       // staż: przejęta osoba pełni funkcję od lat; nowa z generatora — od kilku sezonów wstecz (świat istniał przed grą)
+       o2.od = s.sezon - Math.floor(los(`${o2.klucz}|od`)() * Math.max(1, Math.min(15, o2.wiek - 16)));
+@@ -150,7 +170,7 @@ export function zapewnijLudziSwiata(s: StanGry): number {
+   const znacznik = `${s.mojKlub}|${s.kluby[s.mojKlub]?.poziom}|${s.sezon}|${Object.keys(L.osoby).length}`;
+   if (_gotowe.get(s) === znacznik) return 0;
+   let n = 0;
+-  zajete = null; odswiezIndeks(s);
++  zajete = null; imionaL = null; odswiezIndeks(s);
+   try {
+     for (const id of klubyWCentrum(s)) {
+       n += obsadzZakres(s, L, zakresKlubu(id), id);
+@@ -167,7 +187,7 @@ export function zapewnijLudziKlubu(s: StanGry, klubId: string): void {
+   const k = s.kluby?.[klubId]; if (!k) return;
+   const L = stanLudziSwiata(s);
+   if (L.zakresy[zakresKlubu(klubId)] != null && L.zakresy[zakresMiasta(k.miasto)] != null) return;
+-  zajete = null; odswiezIndeks(s);
++  zajete = null; imionaL = null; odswiezIndeks(s);
+   try { obsadzZakres(s, L, zakresKlubu(klubId), klubId); obsadzZakres(s, L, zakresMiasta(k.miasto)); } finally { zajete = null; }
+   for (const o of Object.values(L.osoby)) if (o.zakres === zakresKlubu(klubId) || o.zakres === zakresMiasta(k.miasto)) zapamietajWiek(o.dna, o.wiek);
+ }
+@@ -212,7 +232,7 @@ export function ludzieNowySezon(s: StanGry): number {
+   let odejsc = 0;
+   const moje = new Set([zakresKlubu(s.mojKlub), zakresMiasta(s.kluby[s.mojKlub]?.miasto ?? "")]);
+   const wiad: string[] = [];
+-  zajete = null; odswiezIndeks(s);
++  zajete = null; imionaL = null; odswiezIndeks(s);
+   try {
+     for (const sl of Object.keys(L.sloty).sort()) {
+       const id = L.sloty[sl]; const o = L.osoby[id];
+diff --git a/gra-menedzer/src/engine/osobyGenerowane/indeks.ts b/gra-menedzer/src/engine/osobyGenerowane/indeks.ts
+index ece5889a..9e4905cd 100644
+--- a/gra-menedzer/src/engine/osobyGenerowane/indeks.ts
++++ b/gra-menedzer/src/engine/osobyGenerowane/indeks.ts
+@@ -49,12 +49,11 @@ export function zbierz(s: Record<string, unknown>, granica: number | null): Wpis
+   }
+   const st = s as { juniorzy?: unknown; ludzieSwiata?: { osoby?: unknown }; personel?: unknown; zycieKlubu?: { osoby?: unknown }; akademiaKlubu?: unknown; kadraSedziow?: unknown; komentatorzy?: { osoby?: unknown } };
+   // ludzie świata (stewardzi, kibice, policja, prezesi…): imię i nazwisko zapisane w osobie; po starcie zmieniamy tylko osoby
+-  // spoza klubu i miasta gracza; nigdy spikerów (moduł spikera — własna kontrola)
+-  const miasta = new Set([...kluby].map((id) => ((s.kluby as Record<string, { miasto?: string }> | undefined)?.[id as string]?.miasto)).filter(Boolean));
++  // tylko na starcie (nowa gra); potem NIGDY — ludzie świata są unikalni w swojej kategorii już przy tworzeniu (ludzieSwiata:
++  // rejestr, ten sam w obu trybach — parytet 17), a ich tożsamość jest trwała (latka167). Przy kolizji ustępuje druga strona.
+   for (const o of Object.values(((st_ls(s))?.osoby ?? {}) as Record<string, OsobaDoKontroli & { id: string; funkcja?: string; zakres?: string; plec?: "M" | "K" }>)) {
+     if (!o?.imie) continue;
+-    const mojZakres = (o.zakres?.startsWith("k:") && kluby.has(o.zakres.slice(2))) || (o.zakres?.startsWith("m:") && miasta.has(o.zakres.slice(2)));
+-    out.push({ o, id: toz(o, `ls:${o.id}`), zmien: o.funkcja !== "spiker" && (granica === null || (granica !== Infinity && !mojZakres)), nr: -1, gdzie: "ludzie", plec: o.plec });
++    out.push({ o, id: toz(o, `ls:${o.id}`), zmien: o.funkcja !== "spiker" && granica === null, nr: -1, gdzie: "ludzie", plec: o.plec });
+   }
+   odwiedz((s as { trenerzyWolni?: unknown }).trenerzyWolni, "trenerWolny");
+   odwiedz(st.juniorzy, "junior"); odwiedz(st.personel, "personel"); odwiedz(st.zycieKlubu?.osoby, "zycie");
+diff --git a/gra-menedzer/src/engine/osobyGenerowane/unikalnosc.ts b/gra-menedzer/src/engine/osobyGenerowane/unikalnosc.ts
+index 1ac53015..c72bdd47 100644
+--- a/gra-menedzer/src/engine/osobyGenerowane/unikalnosc.ts
++++ b/gra-menedzer/src/engine/osobyGenerowane/unikalnosc.ts
+@@ -26,8 +26,14 @@ export { zarejestrujZrodloOsob, zajetaWSwiecie, zajmijWSwiecie, type OsobaDoKont
+ const uniq = (...a: readonly string[][]) => [...new Set(a.flat())];
+ const IM_ZAW = uniq(IMIONA, IMIONA_M_MLODE), IM_DOR = uniq(IMIONA, IMIONA_M_MLODE, IMIONA_M_SREDNIE, IMIONA_M_STARE), IM_K = uniq(IMIONA_K_MLODE, IMIONA_K_STARE);
+ const NAZW = uniq(NAZWISKA, NAZWISKA_GORALSKIE, NAZWISKA_KASZUBSKIE, NAZWISKA_MAZURSKIE, NAZWISKA_PODLASKIE, NAZWISKA_SLASKIE);
+-/** Nowe imię (i w razie potrzeby nazwisko) z puli narodowości osoby, które nie jest zajęte ani prawdziwe. */
+-function wolneImie(w: Wpis, zajete: Map<string, string>, wszystkie?: Set<string>): { imie: string; nazwisko: string } | null {
++/** Kategoria unikalności imienia i nazwiska (decyzja 23.12, parytet 17): ZAWODNICY (zawodnicy, juniorzy, akademia), LUDZIE ŚWIATA
++ *  (rejestr engine/ludzieSwiata — ten sam w obu trybach kariery, unikalny już przy tworzeniu) i OSOBY (sztaby, trenerzy, sędziowie,
++ *  komentatorzy, personel…). Imiennik z innej kategorii jest dozwolony (jak w życiu — inne DNA i twarz); w obrębie kategorii — nigdy.
++ *  DNA unikalne globalnie (engine/dna). Kadry i trenerzy różnią się między trybami, ludzie świata — nie. */
++export const kategoriaOsoby = (gdzie: string) => (gdzie === "zawodnik" || gdzie === "junior" || gdzie === "akademia" ? "Z" : gdzie === "ludzie" ? "L" : "O");
++const kk = (w: Wpis, imieNazwisko: string) => `${kategoriaOsoby(w.gdzie)}|${imieNazwisko}`;
++/** Nowe imię (i w razie potrzeby nazwisko) z puli narodowości osoby, które nie jest zajęte (w kategorii osoby) ani prawdziwe. */
++function wolneImie(w: Wpis, zajete: Map<string, string>, wszystkie?: Set<string>, bezKategorii = false): { imie: string; nazwisko: string } | null {
+   const nar = w.kraj && w.kraj !== "Polska" ? NARODOWOSCI.find((n) => n.kraj === w.kraj) : undefined;
+   const k = w.plec === "K";
+   const im = k ? IM_K : nar?.imiona.length ? nar.imiona : w.gdzie === "zawodnik" ? IM_ZAW : IM_DOR, nz = nar?.nazwiska.length ? nar.nazwiska : NAZW;
+@@ -35,15 +41,17 @@ function wolneImie(w: Wpis, zajete: Map<string, string>, wszystkie?: Set<string>
+   const L = new Los("unikalnosc", w.id, w.o.imie ?? "");
+   for (let p = 0; p < 240; p++) {
+     const imie = L.z(im), nazwisko = p < 40 ? w.o.nazwisko! : p < 160 ? nazw(L.z(nz)) : nazw(L.z(NAZW)); // nazwisko zostaje, potem pula narodowości, na końcu ogólna
+-    const kl = `${imie} ${nazwisko}`;
++    const kl = bezKategorii ? `${imie} ${nazwisko}` : kk(w, `${imie} ${nazwisko}`);
+     if (!zajete.has(kl) && !wszystkie?.has(kl) && !imiennikRealnej(imie, nazwisko)) return { imie, nazwisko };
+   }
+   return null;
+ }
+ 
+ /** Dla generatorów (np. ludzie świata), gdy ich własne losowanie wyczerpało próby: wolne imię i nazwisko w świecie gry. */
+-export function wolneImieWSwiecie(s: object, id: string, o: { imie: string; nazwisko: string; plec?: "M" | "K"; kraj?: string }, mlody = false): { imie: string; nazwisko: string } | null {
+-  return wolneImie({ o: { ...o }, id, zmien: true, nr: -1, kraj: o.kraj, gdzie: mlody ? "zawodnik" : "osoba", plec: o.plec }, indeksImion(s));
++export function wolneImieWSwiecie(s: object, id: string, o: { imie: string; nazwisko: string; plec?: "M" | "K"; kraj?: string }, mlody = false, zajete?: ReadonlySet<string>): { imie: string; nazwisko: string } | null {
++  // `zajete` — własny zbiór imion generatora (ludzie świata: rejestr, ten sam w obu trybach); bez — indeks całego świata
++  const m = zajete ? new Map([...zajete].map((x) => [x, ""] as [string, string])) : indeksImion(s);
++  return wolneImie({ o: { ...o }, id, zmien: true, nr: -1, kraj: o.kraj, gdzie: mlody ? "zawodnik" : "osoba", plec: o.plec }, m, undefined, true);
+ }
+ 
+ export interface WynikUnikalnosci { osob: number; zmienionych: number; duplikaty: number; przyklady: string[] }
+@@ -66,24 +74,24 @@ export function ujednolicOsoby(s: object, tryb: "start" | "dzien" = "dzien"): Wy
+   const lista = [...grupy.values()].map((g) => ({ g, w: g.find((x) => x.zmien) ?? g[0], zmien: g.some((x) => x.zmien) && g.every((x) => x.zmien || x.kopia) }));
+   // stałe najpierw (kolejność zbierania), potem zmienialne od najstarszych (stały porządek — determinizm 4 karier)
+   lista.sort((a, b) => Number(a.zmien) - Number(b.zmien) || (a.zmien ? a.w.nr - b.w.nr || a.w.id.localeCompare(b.w.id) : 0));
+-  const zajete = new Map<string, string>(); // imię i nazwisko → tożsamość
+-  const wszystkie = new Set(wpisy.map((x) => klucz(x.o))); // nowe imię nie może wejść na imię kogoś, kto jeszcze czeka w kolejce
++  const zajete = new Map<string, string>(); // kategoria|imię i nazwisko → tożsamość
++  const wszystkie = new Set(wpisy.map((x) => kk(x, klucz(x.o)))); // nowe imię nie może wejść na imię kogoś, kto jeszcze czeka w kolejce
+   const realny = (x: Wpis) => (x.o as { realny?: boolean }).realny === true;
+   const realnyId = new Set(wpisy.filter(realny).map((x) => x.id));
+   let zmienionych = 0, duplikaty = 0; const przyklady: string[] = [];
+   for (const { g, w, zmien } of lista) {
+-    const k = klucz(w.o), jest = zajete.get(k);
+-    if (jest === undefined || jest === w.id) { for (const x of g) zajete.set(klucz(x.o), w.id); continue; }
++    const k = klucz(w.o), jest = zajete.get(kk(w, k));
++    if (jest === undefined || jest === w.id) { for (const x of g) zajete.set(kk(x, klucz(x.o)), w.id); continue; }
+     if (zmien) {
+       const n = wolneImie(w, zajete, wszystkie);
+-      if (n) { wszystkie.add(`${n.imie} ${n.nazwisko}`); for (const x of g) if (klucz(x.o) === k) { x.o.imie = n.imie; x.o.nazwisko = n.nazwisko; x.ustaw?.(n.imie, n.nazwisko); } zajete.set(`${n.imie} ${n.nazwisko}`, w.id); zmienionych++; continue; }
++      if (n) { wszystkie.add(kk(w, `${n.imie} ${n.nazwisko}`)); for (const x of g) if (klucz(x.o) === k) { x.o.imie = n.imie; x.o.nazwisko = n.nazwisko; x.ustaw?.(n.imie, n.nazwisko); } zajete.set(kk(w, `${n.imie} ${n.nazwisko}`), w.id); zmienionych++; continue; }
+     }
+     if (realnyId.has(w.id) && realnyId.has(jest)) continue; // dwaj prawdziwi imiennicy (dane) — zostają
+     duplikaty++;
+     if (przyklady.length < 6) przyklady.push(`${k} (${w.gdzie}${zmien ? ", brak wolnego imienia" : ""})`);
+   }
+   st.unikalneOsoby = { licznik };
+-  ustawIndeks(st, zajete);
++  { const idx = new Map<string, string>(); for (const [kl, id] of zajete) { const n = kl.slice(2); if (!idx.has(n)) idx.set(n, id); } ustawIndeks(st, idx); } // indeks generatorów: imię i nazwisko bez kategorii
+   return { osob: wpisy.length, zmienionych, duplikaty, przyklady };
+ }
+ 
+@@ -94,8 +102,8 @@ export function duplikatyOsob(s: object): { osob: number; duplikaty: number; prz
+   const dna = new Map<number, string>(); let dnaDuplikaty = 0;
+   const realny = (w: Wpis) => (w.o as { realny?: boolean }).realny === true;
+   for (const w of wpisy) {
+-    const k = klucz(w.o), jest = zajete.get(k);
+-    if (!jest) zajete.set(k, { id: w.id, real: realny(w) });
++    const k = klucz(w.o), jest = zajete.get(kk(w, k)); // duplikat — tylko w kategorii (imiennik osoby świata wśród zawodników dozwolony)
++    if (!jest) zajete.set(kk(w, k), { id: w.id, real: realny(w) });
+     else if (jest.id !== w.id && !(jest.real && realny(w))) { duplikaty++; if (przyklady.length < 6) przyklady.push(`${k} (${w.gdzie})`); } // dwaj prawdziwi imiennicy — zostają
+     if (typeof w.o.dna === "number") { const d = dna.get(w.o.dna); if (d === undefined) dna.set(w.o.dna, k); else if (d !== k) dnaDuplikaty++; }
+   }
+diff --git a/gra-menedzer/src/engine/sezon.ts b/gra-menedzer/src/engine/sezon.ts
+index f11d3c5b..5e08a545 100644
+--- a/gra-menedzer/src/engine/sezon.ts
++++ b/gra-menedzer/src/engine/sezon.ts
+@@ -2515,7 +2515,7 @@ export function nowySezon(s: StanGry) {
+   try { przelomKadrAI(s, uzupelnijKadreAI); } catch (e) { console.warn("Przełom kadr AI", e); } // #78 (po wszystkich odejściach lata): limity kadr, 2 bramkarzy, młodzieżowcy na nowy sezon
+   try { komunikatNaszywek(s); } catch { /* generatorBrandinguLig: „Nowe naszywki ligowe na koszulkach” po awansie/spadku/zmianie sponsora ligi */ }
+   try { kronikaSezonu(s); } catch { /* łatka 1.13: kronika żywego świata — końce karier, rozwój młodych, karuzela trenerska */ }
+-  try { if (ujednolicOsoby(s).zmienionych) zapewnijDna(s); } catch { /* unikalność imion i nazwisk nowych osób (nabory, kadry AI, nowi trenerzy) — osobyGenerowane/unikalnosc */ }
++  try { for (let i = 0; i < 3 && ujednolicOsoby(s).zmienionych; i++) zapewnijDna(s); } catch { /* unikalność imion i nazwisk nowych osób (nabory, kadry AI, nowi trenerzy) — osobyGenerowane/unikalnosc; strażnik DNA po zmianach może odtworzyć kolizję — bariera aż do braku zmian (parytet 86: po każdym przełomie 0 duplikatów) */ }
+   przytnijSkrzynke(s); // przejście sezonu dodaje ~80 wiadomości — ważne (nagroda, zarząd, gala, Superpuchar, awanse) zostają (engine/skrzynka.ts)
+ }
+ /** R024: art. 15 RSTP FIFA — „sportowo uzasadniona przyczyna”: zawodnik uznany (established professional), który w sezonie
+diff --git a/gra-menedzer/src/ui/three/trybuny3d.ts b/gra-menedzer/src/ui/three/trybuny3d.ts
+index 0d104253..9c8fb11e 100644
+--- a/gra-menedzer/src/ui/three/trybuny3d.ts
++++ b/gra-menedzer/src/ui/three/trybuny3d.ts
+@@ -329,9 +329,11 @@ function wyposaz(s: Sciezka, prz: Przekroj, c: Kolory, gD: Geo, gG: Geo, krzesla
+       bryla(w.swiatla, s, tv, 1.4, uA + 0.15, uK - 0.12, yO - 0.05, yO - 0.01, kolor(0xfff2d8));
+       for (const sx of [-1, 1]) for (let i = 0; i < 5; i++) { const u = uA + 0.08 + i * 0.13; belka(g, P(tv, sx * (hw - 0.06), u, yA), P(tv, sx * (hw - 0.06), u, yO - 0.15), 0.03, c.stal); }
+       const d = (VOM_SZ / 2 + 0.2) / m(a.u0), yB = gor.y + 1.0;
+-      for (const sx of [-1, 1]) belka(gD, s.map(tv + sx * d, a.u0 + 0.1, yB), s.map(tv + sx * d, b.u1, yB), 0.06, c.stal);
+-      belka(gD, s.map(tv - d, a.u0 + 0.1, yB), s.map(tv + d, a.u0 + 0.1, yB), 0.06, c.stal);
+-      for (const sx of [-1, 0, 1]) belka(gD, s.map(tv + sx * d, a.u0 + 0.1, gor.y), s.map(tv + sx * d, a.u0 + 0.1, yB), 0.05, c.stal);
++      // balustrada nad wylotem (1 m nad rzędem) wystaje ponad profil dolnego poziomu — w siatce górnej części (gG), która chowa się
++      // przed kamerą TV za trybuną (ukryjGorne/zaslania, jak dach) — latka116: inaczej zahaczała promień kamery do bliższej linii
++      for (const sx of [-1, 1]) belka(gG, s.map(tv + sx * d, a.u0 + 0.1, yB), s.map(tv + sx * d, b.u1, yB), 0.06, c.stal);
++      belka(gG, s.map(tv - d, a.u0 + 0.1, yB), s.map(tv + d, a.u0 + 0.1, yB), 0.06, c.stal);
++      for (const sx of [-1, 0, 1]) belka(gG, s.map(tv + sx * d, a.u0 + 0.1, gor.y), s.map(tv + sx * d, a.u0 + 0.1, yB), 0.05, c.stal);
+     }
+   }
+   // szprosy przeszkleń lóż (co 2,5 m) i poręcz na balustradzie poziomu górnego
+@@ -462,7 +464,7 @@ export interface PlanBoku { st: Strona; d: number; miejsca: number; rzedy: numbe
+  *  do 34 + 44 (dawniej 26 + 24: duże dwupierścieniowe stadiony — Narodowy, Signal Iduna Park — dostawały sztucznie trzeci
+  *  pierścień albo były za małe), 3 poziomy (wielkie stadiony) 32 + 28 + 42. `typ` — kształt z ustalonym typem obiektu
+  *  (data/ksztaltyDuzychStadionow): trzy pierścienie także przy mniejszej liczbie rzędów. */
+-const MAKS_P1 = 40, MAKS_P1_TYP = 80, MAKS_P2: [number, number] = [34, 44], MAKS_P2_TYP: [number, number] = [36, 52], MAKS_P3: [number, number, number] = [32, 28, 42];
++const MAKS_P1 = 40, MAKS_P1_TYP = 88 /* latka116: przejścia co 28 miejsc (sesja 7) — jednopoziomowe trybuny za bramką dużych aren (Südtribüne, Virages) do ±5% pojemności */, MAKS_P2: [number, number] = [34, 44], MAKS_P2_TYP: [number, number] = [38, 54], MAKS_P3: [number, number, number] = [32, 28, 42];
+ function poziomy(p: number, rzedy: number, typ = false): { n1: number; n2: number; n3: number } {
+   if (p === 3 && rzedy >= (typ ? 24 : 40)) { const n1 = Math.min(32, Math.round(rzedy * 0.36)), n2 = Math.min(28, Math.round(rzedy * 0.3)), n3 = Math.min(42, Math.max(8, rzedy - n1 - n2)); return { n1, n2: n2 + n3, n3 }; } // 3. pierścień do 42 rzędów (Camp Nou ~99 tys.)
+   const m2 = typ ? MAKS_P2_TYP : MAKS_P2;
