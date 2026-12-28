@@ -194,8 +194,8 @@ class Mecz {
 
   /* ---------- zagrania ---------- */
   wybor(p, dir, pow, typ) {
-    const b = this.b.p, d = this.D[p.t].dir, chce = 9 + pow * 30; let best = null, bs = 1e9; const wrz = typ === 'gora' && Math.abs(b[2]) > 13 && b[0] * d > LX - 28;
-    for (const m of this.D[p.t].P) { if (m.out || m === p) continue; const x = m.c.p[0] + m.c.v[0] * .4 - b[0], z = m.c.p[1] + m.c.v[1] * .4 - b[2], L = H(x, z); if (L < 3) continue; const a = Math.acos(cl((x * dir[0] + z * dir[1]) / L, -1, 1)); let s = a * 15 + Math.abs(L - chce) * .2 + (a > 1.15 ? 30 : 0) + (m.gk ? 12 : 0) + this.ryzyko(b[0], b[2], m.c.p[0], m.c.p[1], p.t, 15) * 4; if (typ[0] === 'p') s -= m.c.p[0] * d * .16; if (wrz && m.c.p[0] * d > LX - 17 && Math.abs(m.c.p[1]) < 14) s -= 40; if (s < bs) { bs = s; best = m; } } return best;
+    const b = this.b.p, d = this.D[p.t].dir, chce = 9 + pow * 30; let best = null, bs = 1e9; const wrz = typ === 'gora' && Math.abs(b[2]) > 13 && b[0] * d > LX - 28, rog = this.stan === 'wzn' && this.wzn.typ === 'rog';
+    for (const m of this.D[p.t].P) { if (m.out || m === p) continue; const x = m.c.p[0] + m.c.v[0] * .4 - b[0], z = m.c.p[1] + m.c.v[1] * .4 - b[2], L = H(x, z); if (L < 3) continue; const a = Math.acos(cl((x * dir[0] + z * dir[1]) / L, -1, 1)); let s = a * 15 + Math.abs(L - chce) * .2 + (a > 1.15 ? 30 : 0) + (m.gk ? 12 : 0) + this.ryzyko(b[0], b[2], m.c.p[0], m.c.p[1], p.t, 15) * 4; if (typ[0] === 'p') s -= m.c.p[0] * d * .16; if (wrz && m.c.p[0] * d > LX - 17 && Math.abs(m.c.p[1]) < 14) s -= rog ? 60 - Math.abs(L - chce) * .5 - (a > 1.15 ? 30 : 0) : 40; if (s < bs) { bs = s; best = m; } } return best;
   }
   ma(p) { return this.owner === p || this.trzyma === p || this.stan === 'wzn' && this.wzn.kto === p || this.odl(p, this.b.p[0], this.b.p[2]) < 1.5 && this.b.p[1] < 1.3; }
   wypusc(p, r, ziemia, o) {
@@ -349,7 +349,7 @@ class Mecz {
 
   /* ---------- gracz ---------- */
   kier(p) { const I = this.I, m = H(I.x, I.z); return m > .2 ? [I.x / m, I.z / m] : [p.c.h[0], p.c.h[1]]; }
-  wykonaj(p, q, zP) { const g = q.g, dir = q.dir; if (q.b === 'podanie') this.podanie(p, g === 'gora' ? 'gora' : 'dol', dir, q.moc, null, zP); else if (q.b === 'prost') this.podanie(p, g === 'gora' ? 'prostG' : 'prost', dir, q.moc, null, zP); else if (q.b === 'strzal') { const d = this.D[p.t].dir; if (p.gk || p.c.p[0] * d < -18 && dir[0] * d > -.5) this.wybicie(p, dir); else this.strzal(p, g === 'dol' ? 'tech' : g === 'gora' ? 'podc' : 'zwykly', [this.I.x, this.I.z], g === 'prawo' ? Math.max(.86, q.moc) : q.moc, zP); } }
+  wykonaj(p, q, zP) { const g = this.stan === 'wzn' && this.wzn.typ === 'rog' && q.b !== 'prost' ? 'gora' : q.g, dir = q.dir; if (this.stan === 'wzn' && this.wzn.typ === 'rog' && q.b === 'strzal') q.b = 'podanie'; if (q.b === 'podanie') this.podanie(p, g === 'gora' ? 'gora' : 'dol', dir, q.moc, null, zP); else if (q.b === 'prost') this.podanie(p, g === 'gora' ? 'prostG' : 'prost', dir, q.moc, null, zP); else if (q.b === 'strzal') { const d = this.D[p.t].dir; if (p.gk || p.c.p[0] * d < -18 && dir[0] * d > -.5) this.wybicie(p, dir); else this.strzal(p, g === 'dol' ? 'tech' : g === 'gora' ? 'podc' : 'zwykly', [this.I.x, this.I.z], g === 'prawo' ? Math.max(.86, q.moc) : q.moc, zP); } }
   wejscie(dt) {
     const I = this.I, t = this.czl; let c = this.ctrl; if (this.tylko && this.tylko.out) return; if (this.seria && this.stan !== 'wzn') { this.reczny = false; return; } if (!c || c.out) c = this.ctrl = this.najbl(this.b.p[0], this.b.p[2], t, this.D[t].P[0]).p; const m = H(I.x, I.z), o = this.owner, atak = this.pos === t; this.reczny = false;
     if (this.stan === 'wzn' && this.wzn.kto === c && m > .2) F.obrocKu(c.c, I.x / m, I.z / m, .14);

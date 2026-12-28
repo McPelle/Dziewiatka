@@ -16,12 +16,12 @@
 | 11 sterowanie dotykowe | ✅ | joystick + 4 przyciski zależne od sytuacji, gesty |
 | 12 znacznik zawodnika | ✅ | |
 | 13 mini-mapa | ✅ | z ustawieniem drużyny |
-| 14 murawa | 🟡 | pasy, zużycie, śnieg, mokra; bez kół |
+| 14 murawa | 🟡 | pasy, ziarno, zużycie, śnieg, mokra; bez kół |
 | 15 bandy LED | ✅ | „GOL!" z nazwiskiem |
 | 16 małe okienka | ⬜ | |
 | 17 kontuzja | ⬜ | |
 | 18 rzut wolny | ✅ | mur, kamera zza piłki, cel w bramce |
-| 19 rzut rożny | 🟡 | ustawienie i dośrodkowanie, kamera TV |
+| 19 rzut rożny | ✅ | kamera z narożnika, wybór miejsca dośrodkowania joystickiem |
 | 20 rzut karny | ✅ | także jako bramkarz: joystick wybiera stronę |
 | 21 seria karnych | ✅ | w pucharze, z tabelką serii |
 | 22–24 gol, plansza, cieszynka | ✅ | asysta, prędkość strzału, 5 cieszynek |
