@@ -21,7 +21,7 @@ class Mecz {
     this.gs = () => (this.rnd() + this.rnd() + this.rnd() - 1.5) * 1.2;
     this.naw = F.nawierzchnia({ mokro: o.pogoda === 'deszcz', snieg: o.pogoda === 'snieg', zuzycie: o.szczebel > 5 ? .8 : .1 });
     this.W = { naw: this.naw, bramki: true, wiatr: [0, 0] };
-    this.KL = o.klipy || {}; this.czl = o.gracz ?? 0; this.trud = [0, .36, .7, 1][o.poziom ?? 1]; this.czasPol = (o.minuty || 3) * 60;
+    this.KL = o.klipy || {}; this.czl = o.gracz ?? 0; this.trud = [0, .36, .7, 1][o.poziom ?? 1]; this.czasPol = (o.minuty || 3) * 60; this.kZm = Math.min(9, 2700 / this.czasPol * .55);
     this.ev = []; this.T = 0; this.zegar = 0; this.pol = 1; this.dol = 0; this.nrKop = 0; this.spalK = []; this.pos = 0; this.go = [null, null]; this.dr = [null, null]; this.spal = [0, 0];
     this.tr = Array.from({ length: 36 }, () => [0, 0, 0]); this.trn = 0; this.D = [0, 1].map(t => this.druzyna(t, t ? o.gosc : o.dom)); this.wsz = [...this.D[0].P, ...this.D[1].P];
     if (o.zaw) this.tylko = this.D[o.zaw.t].P[o.zaw.slot]; this.b = F.nowaPilka(0, 0); this.kick0 = this.rnd() < .5 ? 0 : 1; this.srodek(this.kick0);
@@ -57,6 +57,7 @@ class Mecz {
   }
   przerwa(typ, t, x, z, czas) { this.stan = 'martwa'; this.stT = 0; this.nast = { typ, t, x, z, czas }; this.buf = null; }
   ustawWzn() {
+    if (!this.seria) this.zmianySI();
     const n = this.nast, t = n.t, D = this.D[t], d = D.dir, zy = this.zyw(t), gol = LX * d; let { x, z } = n; this.b = F.nowaPilka(x, z); this.owner = this.trzyma = this.recv = null; this.spalK = []; this.pos = t; let kto;
     const pole = zy.filter(p => !p.gk), blisko = pole.slice().sort((a, b) => H(a.slot[0] * LX * d - x, a.slot[1] * LZ * d - z) - H(b.slot[0] * LX * d - x, b.slot[1] * LZ * d - z));
     if (n.typ === 'bramka') kto = zy.find(p => p.gk) || pole[0];
@@ -104,7 +105,7 @@ class Mecz {
       if (p.out) continue; const c = p.c;
       if (this.stan === 'gol' || this.stan === 'koniec') this.aiRadosc(p); else if (p.sl) this.krokWslizgu(p, dt); else if (p.dive) this.krokParady(p, dt); else if (p.act && p.act.lock) c.celV = 0; else if (!(p === this.ctrl && this.reczny)) this.ai(p, dt);
       if (p.stun > 0) c.celV = Math.min(c.celV, 1.6); if (p.act && p.act.fn) c.celV *= .62;
-      if (!p.sl && !p.dive) F.krokCiala(c, dt); c.p[0] = cl(c.p[0], -LX - 4, LX + 4); c.p[1] = cl(c.p[1], -LZ - 3, LZ + 3);
+      const z0 = c.zmecz; if (!p.sl && !p.dive) F.krokCiala(c, dt); if (c.zmecz > z0) c.zmecz = Math.min(1, z0 + (c.zmecz - z0) * this.kZm); c.p[0] = cl(c.p[0], -LX - 4, LX + 4); c.p[1] = cl(c.p[1], -LZ - 3, LZ + 3);
       const a = p.act; if (a) { a.t += dt * a.tempo; if (a.fn && a.t >= a.kon) { const f = a.fn; a.fn = null; f(); } if (a.t >= a.dl && p.act === a) p.act = null; }
     }
     if (this.stan !== 'wzn') F.kolizje(this.wsz.filter(p => !p.out && !p.sl).map(p => p.c), dt);
@@ -120,6 +121,9 @@ class Mecz {
   seriaStart(t) { this.seria = { w: [[], []], t, kto: [0, 0], zw: -1 }; this.e('seriaStart'); this.seriaNast(1.8); }
   seriaNast(c) { const s = this.seria; this.D[s.t].dir = 1; this.D[1 - s.t].dir = -1; this.owner = this.trzyma = this.recv = null; this.przerwa('karny', s.t, LX - 11, 0, c); }
   seriaWynik(ok) { const s = this.seria; if (this.stan !== 'gra') return; s.w[s.t].push(ok); s.kto[s.t]++; const g = s.w.map(a => a.filter(Boolean).length), n = s.w.map(a => a.length), z = n.map(k => Math.max(0, 5 - k)); this.e('seria', { ok, t: s.t, p: this.wzn.kto }); if (n[0] >= 5 && n[1] >= 5 ? n[0] === n[1] && g[0] !== g[1] : g[0] > g[1] + z[1] || g[1] > g[0] + z[0]) { s.zw = g[0] > g[1] ? 0 : 1; this.stan = 'koniec'; this.stT = 0; this.e('koniec'); return; } s.t = 1 - s.t; this.seriaNast(1.9); }
+  /* zmiana: najlepszy rezerwowy z tej samej linii (albo pierwszy wolny); do 5 na drużynę */
+  zmianaZaw(p) { const D = this.D[p.t], l = D.k.sklad ? D.k.sklad.slice(11) : []; D.zm = D.zm || 0; D.byli = D.byli || []; if (D.zm >= 5 || p.out || p === this.tylko) return null; const w = l.filter(z => !D.byli.includes(z)), z = w.find(z => z[1] === p.ro) || w.find(z => z[1] > 0 === p.ro > 0) || null; const st = this.naz(p); D.zm++; if (z) D.byli.push(z); p.nazw = z ? z[0] : ''; p.nr = z && z[2] || 11 + D.zm; p.c.zmecz = 0; p.kart = 0; p.gole = 0; p.s = { pod: 0, podC: 0, str: 0, odb: 0, as: 0, ob: 0, fau: 0, cel: 0 }; this.e('zmianaZaw', { p, st }); return p; }
+  zmianySI() { for (const D of this.D) { if (D.t === this.czl && !this.tylko || this.zegar < 3500 || (D.zm || 0) >= 3 || this.rnd() > .3) continue; const p = D.P.filter(p => !p.out && !p.gk && p !== this.tylko).sort((a, b) => b.c.zmecz - a.c.zmecz)[0]; if (p && p.c.zmecz > .3) this.zmianaZaw(p); } }
   drugaPolowa() { this.pol = 2; this.zegar = 2700; this.dolSet = false; this.dol = 0; for (const D of this.D) D.dir *= -1; this.srodek(1 - this.kick0); }
   poGolu() { this.srodek(1 - this.golT); }
 

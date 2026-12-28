@@ -27,10 +27,10 @@
 | 22–24 gol, plansza, cieszynka | ✅ | asysta, prędkość strzału, 5 cieszynek |
 | 25 powtórka z kilku ujęć | ✅ | 3 kamery |
 | 26 przejście z logo | 🟡 | |
-| 27 krótkie powtórki | ⬜ | |
+| 27 krótkie powtórki | 🟡 | minimalne pudło, obrona na róg, kartka; bez spalonego |
 | 28 belka po strzale | ✅ | strzały, celne, prędkość |
 | 29–31 faul, kartki, gra w dziesiątkę | ✅ | bez zejścia do szatni |
-| 32 zmiana | ⬜ | |
+| 32 zmiana | ✅ | z pauzy, do 5, zmęczenie, rywal też zmienia; bez tablicy przy linii |
 | 33–36 przerwa, pauza, koniec | ✅ | |
 | 37 reakcje | 🟡 | |
 | 38 zawodnik meczu | ✅ | |
