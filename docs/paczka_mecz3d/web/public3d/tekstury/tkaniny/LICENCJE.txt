@@ -1,0 +1,17 @@
+Tkaniny strojów (koszulka, spodenki; prążek ściągacza wbudowany w src/ui/three/zasoby/tkaninyDane.ts) — 2.1.18
+==========================================================================================================
+
+Pliki: koszulka-n-1024.{webp,ktx2}, koszulka-orm-1024.{webp,ktx2}, spodenki-n-1024.{webp,ktx2}, spodenki-orm-1024.{webp,ktx2}
+Autor: projekt Dziewiątka (własne). Treść w całości liczona proceduralnie (funkcje okresowe w shaderach OSL) — bez zdjęć, skanów,
+cudzych tekstur i bibliotek materiałów. Licencja plików jak repozytorium (LICENSE w gra-menedzer).
+
+Narzędzia (tylko budowanie, nie są częścią gry):
+- Blender 4.5 (GPL-2.0-or-later, https://www.blender.org) — węzły OSL + wypiekanie Cycles: scripts/generatory/tkaniny_blender.py.
+  Wynik pracy w Blenderze nie podlega GPL (licencja Blendera nie obejmuje tworzonych w nim plików).
+- Material Maker (MIT) — planowany wg WSPOLNE_ZASADY pkt 3; niedostępny w środowisku budowania (github.com: 403), ten sam przepis w Blenderze.
+- ktx2-encoder 0.6.0 (MIT, https://github.com/gz65555/ktx2-encoder) z Basis Universal (Apache-2.0, https://github.com/BinomialLLC/basis_universal)
+  oraz pngjs 7 (MIT) — kodowanie KTX2: scripts/generatory/tkaniny_ktx2.mjs.
+- numpy (BSD-3-Clause), Pillow (MIT-CMU) — mapy normalnych/ORM i WebP: scripts/generatory/tkaniny_pakuj.py.
+
+Wzór (tylko do oglądania, nic nie kopiowane): poziom i skala faktury koszulek/spodenek meczowych z klatek gry B (N3, N10) i zdjęć
+poglądowych dzianiny dżersejowej poliestru, splotu skośnego 2/1 i ściągacza 1×1.
