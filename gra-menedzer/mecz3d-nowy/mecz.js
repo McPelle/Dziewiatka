@@ -33,7 +33,7 @@ class Mecz {
       const at = { szyb: q([-8, 0, 1, 6][ro] + sz), przysp: q([-4, 0, 2, 6][ro] + sz), zwin: q([2, -3, 4, 5][ro]), sila: q([2, 7, 0, 1][ro]), rown: q(0), wytrz: q(ro === 2 ? 8 : 0), skocz: q(sk === 'ŚO' ? 9 : ro === 3 ? 4 : 0), strz: q([-40, -16, -2, 8][ro]), pod: q([-12, -3, 6, 0][ro]), drb: q([-30, -8, 4, 7][ro]), obr: q([-30, 8, 1, -18][ro]), bram: ro ? 15 : q(4) };
       if (zz) Object.assign(at, zz.at); const z = zz ? [zz.nazw, ro, zz.nr, 182] : k.sklad && k.sklad[i], wz = z && z[3] || Math.round(175 + r() * 13 + (ro ? sk === 'ŚO' ? 5 : 0 : 8));
       const c = F.noweCialo(t + '-' + i, t, !ro, F.profilZAtrybutow(n => at[n], { waga: wz - 104 + r() * 6, wzrost: wz }), [0, 0]);
-      D.P.push({ id: t * 11 + i, t, i, slot: [sl[0], sl[1]], ro, poz: sk, gk: !ro, c, at, nazw: z ? z[0] : '', nr: z && z[2] || (i ? [1, 3, 4, 5, 2, 8, 6, 10, 11, 9, 7][i] : 1), wz, wyg: r(), act: null, cd: 0, stun: 0, tt: 0, dec: r() * .5, kart: 0, out: false, run: null, dive: null, sl: null, skil: 0, prz: null, prob: -1, pt: 0, press: false, gole: 0, s: { pod: 0, podC: 0, str: 0, odb: 0, as: 0, ob: 0, fau: 0 } });
+      D.P.push({ id: t * 11 + i, t, i, slot: [sl[0], sl[1]], ro, poz: sk, gk: !ro, c, at, nazw: z ? z[0] : '', nr: z && z[2] || (i ? [1, 3, 4, 5, 2, 8, 6, 10, 11, 9, 7][i] : 1), wz, wyg: r(), act: null, cd: 0, stun: 0, tt: 0, dec: r() * .5, kart: 0, out: false, run: null, dive: null, sl: null, skil: 0, prz: null, prob: -1, pt: 0, press: false, gole: 0, s: { pod: 0, podC: 0, str: 0, odb: 0, as: 0, ob: 0, fau: 0, cel: 0 } });
     }
     return D;
   }
@@ -62,7 +62,7 @@ class Mecz {
     if (n.typ === 'bramka') kto = zy.find(p => p.gk) || pole[0];
     else if (n.typ === 'aut') kto = blisko[0];
     else if (n.typ === 'rog') kto = pole.filter(p => p.ro > 1).sort((a, b) => b.at.pod - a.at.pod)[0] || pole[0];
-    else kto = pole.slice().sort((a, b) => (b.at.strz + b.at.pod * .5) - (a.at.strz + a.at.pod * .5))[0];
+    else kto = pole.slice().sort((a, b) => (b.at.strz + b.at.pod * .5) - (a.at.strz + a.at.pod * .5))[this.seria ? this.seria.kto[t] % pole.length : 0];
     const dg = H(gol - x, z), mur = [], prz = this.zyw(1 - t).filter(p => !p.gk); if (n.typ === 'wolny' && dg < 33) mur.push(...prz.slice().sort((a, b) => b.wz - a.wz).slice(0, dg < 25 ? 4 : 3));
     const wPolu = [[9, -5], [7, 3.5], [11, 6], [6, -1.5], [13, -1], [17, 4], [19, -7]]; let ia = 0, ib = 0;
     this.rozstaw((p, Q) => {
@@ -94,7 +94,7 @@ class Mecz {
   krok(dt, I) {
     this.T += dt; this.stT += dt; this.I = I || { x: 0, z: 0, sprint: false, odbior: false, zd: [] };
     const gra = this.stan === 'gra';
-    if (gra) { this.zegar += dt * 2700 / this.czasPol; if (this.pos >= 0) this.D[this.pos].st.pos += dt; this.czasKonca(); }
+    if (gra && !this.seria) { this.zegar += dt * 2700 / this.czasPol; if (this.pos >= 0) this.D[this.pos].st.pos += dt; this.czasKonca(); }
     if (this.stan === 'martwa' && this.stT > this.nast.czas) this.ustawWzn();
     if (++this.trn % 5 === 0 || this.nrKop !== this._nk) { this._nk = this.nrKop; this.tor(); }
     if (this.trn % 6 === 0) this.przydzial();
@@ -108,14 +108,18 @@ class Mecz {
       const a = p.act; if (a) { a.t += dt * a.tempo; if (a.fn && a.t >= a.kon) { const f = a.fn; a.fn = null; f(); } if (a.t >= a.dl && p.act === a) p.act = null; }
     }
     if (this.stan !== 'wzn') F.kolizje(this.wsz.filter(p => !p.out && !p.sl).map(p => p.c), dt);
-    this.pilka(dt); if (this.stan === 'gra') { this.odbiory(); this.zasady(); }
+    this.pilka(dt); if (this.stan === 'gra') { if (!this.seria) this.odbiory(); this.zasady(); if (this.seria && this.stan === 'gra' && (this.trzyma || this.T - this.czasKopa > 3)) this.seriaWynik(false); }
     if (this.stan === 'wzn') this.krokWzn(dt);
     if (this.stan === 'gol' && this.stT > 14) this.poGolu();
   }
   czasKonca() {
     const kon = this.pol * 2700; if (!this.dolSet && this.zegar > kon - 60) { this.dolSet = true; this.dol = 1 + Math.floor(this.rnd() * 3); this.e('doliczony', { m: this.dol }); }
-    if (this.zegar > kon + this.dol * 60) { const o = this.owner, b = this.b.p[0]; if (o && b * this.D[o.t].dir > 30 && this.zegar < kon + this.dol * 60 + 60) return; if (this.trzyma || !o || o) { this.stan = this.pol === 1 ? 'przerwa' : 'koniec'; this.stT = 0; this.e(this.stan); } }
+    if (this.zegar > kon + this.dol * 60) { const o = this.owner, b = this.b.p[0]; if (o && b * this.D[o.t].dir > 30 && this.zegar < kon + this.dol * 60 + 60) return; if (this.trzyma || !o || o) { if (this.pol === 2 && this.o.puchar && this.D[0].gole === this.D[1].gole) return this.seriaStart(this.rnd() < .5 ? 0 : 1); this.stan = this.pol === 1 ? 'przerwa' : 'koniec'; this.stT = 0; this.e(this.stan); } }
   }
+  /* seria rzutów karnych: na zmianę, na jedną bramkę; do rozstrzygnięcia */
+  seriaStart(t) { this.seria = { w: [[], []], t, kto: [0, 0], zw: -1 }; this.e('seriaStart'); this.seriaNast(1.8); }
+  seriaNast(c) { const s = this.seria; this.D[s.t].dir = 1; this.D[1 - s.t].dir = -1; this.owner = this.trzyma = this.recv = null; this.przerwa('karny', s.t, LX - 11, 0, c); }
+  seriaWynik(ok) { const s = this.seria; if (this.stan !== 'gra') return; s.w[s.t].push(ok); s.kto[s.t]++; const g = s.w.map(a => a.filter(Boolean).length), n = s.w.map(a => a.length), z = n.map(k => Math.max(0, 5 - k)); this.e('seria', { ok, t: s.t, p: this.wzn.kto }); if (n[0] >= 5 && n[1] >= 5 ? n[0] === n[1] && g[0] !== g[1] : g[0] > g[1] + z[1] || g[1] > g[0] + z[0]) { s.zw = g[0] > g[1] ? 0 : 1; this.stan = 'koniec'; this.stT = 0; this.e('koniec'); return; } s.t = 1 - s.t; this.seriaNast(1.9); }
   drugaPolowa() { this.pol = 2; this.zegar = 2700; this.dolSet = false; this.dol = 0; for (const D of this.D) D.dir *= -1; this.srodek(1 - this.kick0); }
   poGolu() { this.srodek(1 - this.golT); }
 
@@ -141,7 +145,7 @@ class Mecz {
 
   /* ---------- SI bez piłki ---------- */
   ai(p, dt) {
-    if (p.gk) return this.aiBramkarz(p, dt);
+    if (p.gk) return this.aiBramkarz(p, dt); if (this.seria && this.stan === 'gra') { p.c.celV = 0; return; }
     const o = this.owner, c = p.c, d = this.D[p.t].dir, ma = this.pos === p.t, b = this.b.p; p.press = false;
     if (this.stan === 'wzn' && this.wzn.kto === p) { c.celV = 0; if (!p.act) this.patrz(p, .2); return; }
     if (this.stan === 'wzn' || this.stan === 'martwa') { if (this.stan === 'wzn' && /rog|wolny|karny/.test(this.wzn.typ)) { c.celV = 0; this.patrz(p, .1); return; } const [x, z] = this.ust(p, ma); return this.idz(p, x, z); }
@@ -304,12 +308,12 @@ class Mecz {
   zasady() {
     const [x, y, z] = this.b.p, s = sg(x); if (this.trzyma) return;
     if (Math.abs(x) > LX + R) {
-      const br = this.D[0].dir === -s ? 0 : 1; if (Math.abs(z) < GZ && y < GY) return this.gol(1 - br); const kol = this.last ? this.last.t : 0;
+      const br = this.D[0].dir === -s ? 0 : 1; if (this.seria) return this.seriaWynik(Math.abs(z) < GZ && y < GY && x > 0); if (Math.abs(z) < GZ && y < GY) return this.gol(1 - br); const kol = this.last ? this.last.t : 0;
       if (kol === br) { this.D[1 - br].st.rozne++; this.e('rog', { t: 1 - br }); this.przerwa('rog', 1 - br, s * (LX - .3), sg(z) * (LZ - .3), 1.3); } else { this.e(this.strzalW ? 'pudlo' : 'odbramki', { p: this.strzalW, bl: Math.abs(z) < GZ + 2.2 && y < 4 }); this.przerwa('bramka', br, s * (LX - 5.5), sg(z) * 5, 1.4); } this.owner = null; return;
     }
-    if (Math.abs(z) > LZ + R) { const t = this.last ? 1 - this.last.t : 0; this.owner = null; this.e('aut', { t }); this.przerwa('aut', t, cl(x, -LX + 1, LX - 1), sg(z) * LZ, .9); }
+    if (this.seria && Math.abs(z) > LZ + R) return this.seriaWynik(false); if (Math.abs(z) > LZ + R) { const t = this.last ? 1 - this.last.t : 0; this.owner = null; this.e('aut', { t }); this.przerwa('aut', t, cl(x, -LX + 1, LX - 1), sg(z) * LZ, .9); }
   }
-  gol(t) { const D = this.D[t], l = this.last, sam = l && l.t !== t && !this.strzalW, kto = this.strzalW && this.strzalW.t === t ? this.strzalW : l && l.t === t ? l : null; D.gole++; D.st.cel++; const m = Math.min(this.pol * 45, Math.floor(this.zegar / 60) + 1); D.strz.push({ n: kto ? this.naz(kto) : this.naz(l), m, sam: !kto }); const as = kto && this.podal && this.podal !== kto && this.podal.t === t && this.T - this.podT < 13 ? this.podal : null; if (as) as.s.as++; if (kto) kto.gole++; this.golT = t; this.golP = kto || D.P[10]; this.owner = null; this.stan = 'gol'; this.stT = 0; this.e('gol', { t, p: kto || l, sam: !kto, m, v: this.vStrz, as }); }
+  gol(t) { const D = this.D[t], l = this.last, sam = l && l.t !== t && !this.strzalW, kto = this.strzalW && this.strzalW.t === t ? this.strzalW : l && l.t === t ? l : null; D.gole++; D.st.cel++; const m = Math.min(this.pol * 45, Math.floor(this.zegar / 60) + 1); D.strz.push({ n: kto ? this.naz(kto) : this.naz(l), m, sam: !kto }); const as = kto && this.podal && this.podal !== kto && this.podal.t === t && this.T - this.podT < 13 ? this.podal : null; if (as) as.s.as++; if (kto) kto.s.cel++; if (kto) kto.gole++; this.golT = t; this.golP = kto || D.P[10]; this.owner = null; this.stan = 'gol'; this.stT = 0; this.e('gol', { t, p: kto || l, sam: !kto, m, v: this.vStrz, as }); }
   aiRadosc(p) {
     const c = p.c; if (this.stan === 'koniec') { c.celV = 0; if (!p.act && this.D[p.t].gole > this.D[1 - p.t].gole && this.rnd() < .01) p.act = { k: this.rnd() < .5 ? 'klaszcze' : 'radoscPiesc', t: 0, tempo: 1, kon: 9, dl: 1, fn: null, w: 0 }; return; }
     const g = this.golP; if (p.t === this.golT) { if (p.gk) { c.celV = 0; return; } const cx = LX * this.D[p.t].dir * .9, cz = sg(g.c.p[1] || 1) * (LZ - 5); if (p === g) { if (this.stT < 2.1) this.idz(p, cx, cz, 7.4); else { c.celV = 0; if (!p._rad || p._rad !== this.zegar) { p._rad = this.zegar; p.act = { k: ['radoscSlizgKolana', 'radoscSkok', 'radoscNiebo', 'radoscPiesc', 'radoscTaniec'][Math.floor(this.rnd() * 5)], t: 0, tempo: 1, kon: 9, dl: 3, fn: null, lock: true, w: 0 }; p.act.dl = this.kl(p.act.k)[0]; } } } else { const a = p.i * 1.1; if (p.ro > 1 || p.i % 2) this.idz(p, g.c.p[0] + Math.cos(a) * 1.6, g.c.p[1] + Math.sin(a) * 1.6, this.odl(p, g.c.p[0], g.c.p[1]) > 3 ? 6.8 : 0); else c.celV = 0; } } else { c.celV = this.stT > 2 ? 1.2 : 0; const [x, z] = [p.slot[0] * .5 * LX * this.D[p.t].dir, p.slot[1] * LZ * .8]; c.cel = [x, z]; }
@@ -323,8 +327,8 @@ class Mecz {
     const v = F.predkosc(b), zbl = -b.v[0] * d > 6; if (!this.owner && zbl && v > 8 && this.last !== p) {
       const lin = gx + d * Math.max(.35, (c.p[0] - gx) * d + .2); let hit = null; for (let i = 1; i < 26; i++) { const a = this.tr[i - 1], q = this.tr[i]; if ((q[0] - lin) * d <= 0) { const u = (a[0] - lin) / (a[0] - q[0] || 1e-6); hit = { t: (i - 1 + u) * .1 - (this.T - (this._torT || this.T)), y: lp(a[1], q[1], u), z: lp(a[2], q[2], u) }; break; } }
       if (hit && Math.abs(hit.z) < GZ + .9 && hit.y < GY + .6) {
-        if (p.rNr !== this.nrKop) { p.rNr = this.nrKop; const karny = this.T - this.czasKopa < .1 && H(bp[0] - gx, bp[2]) < 12.5; p.rT = this.T + lp(.37, .2, cl((p.at.bram - 35) / 60, 0, 1)) + this.gs() * .075 + (p.t === this.czl ? 0 : (.7 - this.trud) * .1); if (karny) p.zgad = this.rnd() < .5; }
-        if (this.T >= p.rT) { const dz = hit.z - c.p[1], tt = Math.max(.08, hit.t - .02); if (Math.abs(dz) > .55 && tt < .3 + Math.abs(dz) * .2) { const vm = lp(2.7, 4.5, cl((p.at.bram - 30) / 65, 0, 1)), tz = cl((Math.abs(dz) - .85) / tt, 0, vm), s = sg(dz), L = s * -d > 0; const n = hit.y < .75 ? 'paradaNiska' : hit.y > 1.65 ? 'paradaWysoka' : 'parada'; p.dive = { t: 0, s, v: tz, y: hit.y, h: [d, 0] }; p.act = { k: n + (L ? 'L' : 'P'), t: .06, tempo: cl(.5 / tt, .9, 1.9), kon: 9, dl: 1, fn: null, lock: true, w: 0 }; c.h = [d, 0]; this.e('parada', { p }); return; } this.idz(p, cl(gx + d * .6, -LX, LX), hit.z, 2.3); F.obrocKu(c, d, 0, .3); return; }
+        if (p.rNr !== this.nrKop) { p.rNr = this.nrKop; const karny = this.T - this.czasKopa < .1 && H(bp[0] - gx, bp[2]) < 12.5; p.rT = this.T + lp(.37, .2, cl((p.at.bram - 35) / 60, 0, 1)) + this.gs() * .075 + (p.t === this.czl ? 0 : (.7 - this.trud) * .1); if (karny && p.t === this.czl) { const iz = this.I.z; p.zgad = Math.abs(iz) > .3 ? sg(iz) : 0; if (p.zgad) p.rT -= .2; } else { p.zgad = 0; if (karny) p.rT -= .13 * this.rnd() + this.trud * .05; } }
+        if (this.T >= p.rT) { if (p.zgad && sg(hit.z) !== p.zgad && Math.abs(hit.z) > .5) hit.z = p.zgad * 2.4; const dz = hit.z - c.p[1], tt = Math.max(.08, hit.t - .02); if (Math.abs(dz) > .55 && tt < .3 + Math.abs(dz) * .2) { const vm = lp(2.7, 4.5, cl((p.at.bram - 30) / 65, 0, 1)), tz = cl((Math.abs(dz) - .85) / tt, 0, vm), s = sg(dz), L = s * -d > 0; const n = hit.y < .75 ? 'paradaNiska' : hit.y > 1.65 ? 'paradaWysoka' : 'parada'; p.dive = { t: 0, s, v: tz, y: hit.y, h: [d, 0] }; p.act = { k: n + (L ? 'L' : 'P'), t: .06, tempo: cl(.5 / tt, .9, 1.9), kon: 9, dl: 1, fn: null, lock: true, w: 0 }; c.h = [d, 0]; this.e('parada', { p }); return; } this.idz(p, cl(gx + d * .6, -LX, LX), hit.z, 2.3); F.obrocKu(c, d, 0, .3); return; }
         c.celV = 0; return;
       }
     }
@@ -337,7 +341,7 @@ class Mecz {
     const b = this.b, c = p.c, h = b.p[1]; if (d > 2.6 || h > 2.95) return false; const wp = Math.abs(b.p[0]) > LX - 16.6 && Math.abs(b.p[2]) < 20.2 && sg(b.p[0]) === -this.D[p.t].dir; if (!wp) return false; const q = p.dive; let ax = c.p[0], az = c.p[1], ay = 1, bx = ax + c.h[0] * .3, bz = az + c.h[1] * .3, by = h > 1.2 ? Math.min(h, 2.35) : Math.max(h, .3);
     if (q) { const e = cl(q.t / .34, 0, 1) * (1.28 + (p.wz - 180) * .012); ay = lp(1, .45 + q.y * .3, cl(q.t / .4, 0, 1)); bz = az + q.s * e; bx = ax + c.h[0] * .25; by = lp(1.2, cl(q.y, .15, 2.35), cl(q.t / .3, 0, 1)); }
     const ux = bx - ax, uy = by - ay, uz = bz - az, k = cl(((b.p[0] - ax) * ux + (h - ay) * uy + (b.p[2] - az) * uz) / (ux * ux + uy * uy + uz * uz || 1), 0, 1.02), od = H(b.p[0] - ax - ux * k, h - ay - uy * k, b.p[2] - az - uz * k); if (od > (q ? .36 : .52)) return false; const v = F.predkosc(b), strz = !!this.strzalW && this.strzalW.t !== p.t; if (this.last && this.last.t === p.t && v < 14 && this.owner === null && this.last !== p && !strz) { if (d < .9 && h < .6) { this.przejmij(p); return true; } return false; }
-    if (p.prob === this.nrKop) return false; p.prob = this.nrKop; if (strz) { this.D[1 - p.t].st.cel++; p.s.ob++; }
+    if (p.prob === this.nrKop) return false; p.prob = this.nrKop; if (strz) { this.D[1 - p.t].st.cel++; p.s.ob++; if (this.strzalW) this.strzalW.s.cel++; }
     if (q && k > .8 && strz && this.rnd() < cl(.2 + (v - 20) * .022, .1, .6)) { b.v = [b.v[0] * .82, b.v[1] + this.gs() * 1.5, b.v[2] + this.gs() * 2.5]; this.e('obrona', { p }); return false; }
     if (this.rnd() < cl(1.2 - v / 30 + (p.at.bram - 60) * .006 - (q ? .28 : 0), .04, .97)) { if (!q) p.act = { k: h < .7 ? 'bramkarzChwytNiski' : 'bramkarzChwytKlatka', t: .3, tempo: 1.2, kon: 9, dl: .85, fn: null, w: 0 }; this.chwyt(p); this.e('obrona', { p, chw: true, strz }); return true; }
     const D = this.D[p.t], sl = .16 + this.rnd() * .22; b.v = [D.dir * Math.abs(b.v[0]) * sl, 1.2 + this.rnd() * 3.2, (q ? q.s : sg(b.p[2] - c.p[1])) * (4 + this.rnd() * 5)]; b.ziemia = false; this.last = p; this.nrKop++; this.recv = null; this.strzalW = null; this.e('obrona', { p, strz }); return true;
@@ -347,7 +351,7 @@ class Mecz {
   kier(p) { const I = this.I, m = H(I.x, I.z); return m > .2 ? [I.x / m, I.z / m] : [p.c.h[0], p.c.h[1]]; }
   wykonaj(p, q, zP) { const g = q.g, dir = q.dir; if (q.b === 'podanie') this.podanie(p, g === 'gora' ? 'gora' : 'dol', dir, q.moc, null, zP); else if (q.b === 'prost') this.podanie(p, g === 'gora' ? 'prostG' : 'prost', dir, q.moc, null, zP); else if (q.b === 'strzal') { const d = this.D[p.t].dir; if (p.gk || p.c.p[0] * d < -18 && dir[0] * d > -.5) this.wybicie(p, dir); else this.strzal(p, g === 'dol' ? 'tech' : g === 'gora' ? 'podc' : 'zwykly', [this.I.x, this.I.z], g === 'prawo' ? Math.max(.86, q.moc) : q.moc, zP); } }
   wejscie(dt) {
-    const I = this.I, t = this.czl; let c = this.ctrl; if (this.tylko && this.tylko.out) return; if (!c || c.out) c = this.ctrl = this.najbl(this.b.p[0], this.b.p[2], t, this.D[t].P[0]).p; const m = H(I.x, I.z), o = this.owner, atak = this.pos === t; this.reczny = false;
+    const I = this.I, t = this.czl; let c = this.ctrl; if (this.tylko && this.tylko.out) return; if (this.seria && this.stan !== 'wzn') { this.reczny = false; return; } if (!c || c.out) c = this.ctrl = this.najbl(this.b.p[0], this.b.p[2], t, this.D[t].P[0]).p; const m = H(I.x, I.z), o = this.owner, atak = this.pos === t; this.reczny = false;
     if (this.stan === 'wzn' && this.wzn.kto === c && m > .2) F.obrocKu(c.c, I.x / m, I.z / m, .14);
     if (this.stan === 'gra' && !c.gk) {
       if (o && o.t !== t || !o) { // w obronie: automatyczna zmiana, gdy jesteś daleko od akcji
