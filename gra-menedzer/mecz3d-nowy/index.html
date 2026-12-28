@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8">
+<title>Dziewiątka 3D</title>
+<meta name="claude:search" content="Gra piłkarska 3D na telefon w przeglądarce, z joystickiem i przyciskami jak w mobilnych grach piłkarskich. Wybierasz jeden z ponad 4000 klubów, od Ekstraklasy po klasę B i kluby europejskie, i grasz szybki mecz albo ligę. Kamera telewizyjna, stadion z kibicami, powtórki goli, pogoda i pora dnia. Mecz piłki nożnej, piłka, football, soccer.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--zl:#f2c230;--c:#0c140f;--c2:#15221a;--b:#f6f7f2;--sz:#a9b8ad;--cz:#e5484d}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#060a07;color:var(--b);font:500 16px/1.35 Barlow,system-ui,sans-serif;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
+#sc{position:fixed;left:0;top:0;overflow:hidden;transform-origin:0 0;background:#0a120c}
+canvas{display:block}#c{position:absolute;inset:0;width:100%;height:100%}
+h1,h2,h3,b,.k{font-family:"Barlow Condensed",system-ui,sans-serif}h1,h2,h3{margin:0;line-height:1.02}
+button,select,input{font:600 16px Barlow,system-ui,sans-serif;color:inherit;border:0;border-radius:10px;background:var(--c2);min-height:44px;padding:0 14px}
+button{cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--zl);outline-offset:2px}
+.zl{background:var(--zl);color:#17130a;font:700 22px "Barlow Condensed",sans-serif;padding:0 26px;min-height:52px}
+.uk{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="sc"><canvas id="c"></canvas>
+
+<style>
+#hud{position:absolute;inset:0;touch-action:none}#hud.zza #mapa,#hud.zza #kto{opacity:0}#hud.film .pr,#hud.film #jb,#hud.film #jk,#hud.film #mapa,#hud.film #kto{opacity:0;pointer-events:none}
+#tab{position:absolute;left:max(14px,1.6%);top:10px;display:flex;align-items:stretch;height:34px;border-radius:7px;overflow:hidden;font:700 20px/34px "Barlow Condensed",sans-serif;background:rgba(9,15,11,.86);box-shadow:0 3px 12px rgba(0,0,0,.35)}
+#tab i{width:7px}#tab span{padding:0 9px}#tab .w{background:var(--b);color:#0c140f;padding:0 11px;font-size:22px}#tab .t{color:var(--zl);min-width:58px;text-align:center}
+#pz{position:absolute;right:14px;top:8px;width:46px;height:40px;min-height:0;padding:0;background:rgba(9,15,11,.7);display:grid;place-items:center}#pz:before{content:"";width:14px;height:16px;border:solid var(--b);border-width:0 5px}
+#mapa{position:absolute;left:50%;bottom:8px;width:148px;height:96px;margin-left:-74px;opacity:.86;pointer-events:none}
+#kto{position:absolute;left:0;top:0;pointer-events:none;font:600 14px/1 "Barlow Condensed",sans-serif;text-shadow:0 1px 3px #000,0 0 2px #000;white-space:nowrap;text-align:center}
+#kto u{display:block;width:64px;height:6px;margin:3px auto 0;border-radius:3px;background:rgba(0,0,0,.55);overflow:hidden;visibility:hidden}#kto s{display:block;height:100%;width:0;background:linear-gradient(90deg,#5fd35f,#f2c230 60%,#e5484d 88%)}
+#jb,#jk{position:absolute;border-radius:50%;pointer-events:none}#jb{width:128px;height:128px;margin:-64px;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.3)}#jk{width:58px;height:58px;margin:-29px;background:rgba(255,255,255,.82);box-shadow:0 2px 10px rgba(0,0,0,.4)}
+.pr{position:absolute;width:78px;height:78px;border-radius:50%;padding:0;display:grid;place-items:center;align-content:center;gap:1px;background:rgba(10,16,12,.56);border:3px solid var(--k);font:700 14px/1 "Barlow Condensed",sans-serif;text-shadow:0 1px 3px #000;touch-action:none}
+.pr svg{width:30px;height:30px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.pr:after{content:"";position:absolute;inset:-9px;border-radius:50%;background:conic-gradient(var(--zl) calc(var(--p,0)*1turn),transparent 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px));mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px))}
+.pr.on{background:color-mix(in srgb,var(--k) 55%,rgba(10,16,12,.6));transform:scale(.94)}
+#pA{right:112px;bottom:22px;--k:#4fc46a}#pB{right:196px;bottom:88px;--k:#4aa8ff}#pC{right:112px;bottom:148px;--k:#ff5a52}#pS{right:24px;bottom:84px;--k:#f2c230}
+#bn{position:absolute;left:50%;top:17%;transform:translate(-50%,-14px);text-align:center;opacity:0;transition:.25s;pointer-events:none}#bn.on{opacity:1;transform:translate(-50%,0)}#bn b{display:inline-block;padding:5px 20px 7px;background:var(--zl);color:#17130a;font-size:30px;border-radius:6px}#bn small{display:block;width:max-content;margin:4px auto 0;padding:3px 12px;border-radius:5px;background:rgba(9,15,11,.86);font:600 17px "Barlow Condensed",sans-serif}#bn.gol b{font-size:64px;line-height:1;padding:8px 34px 12px}
+#km{position:absolute;left:50%;bottom:112px;transform:translateX(-50%);max-width:52%;padding:3px 12px;border-radius:5px;background:rgba(9,15,11,.62);font-size:14px;text-align:center;opacity:0;transition:.3s;pointer-events:none}#km.on{opacity:1}
+#pw{position:absolute;right:18px;bottom:16px;font:700 20px "Barlow Condensed",sans-serif;background:var(--cz);padding:3px 14px;border-radius:5px;pointer-events:none}#pl{position:absolute;inset:0;pointer-events:none}#pl em{position:absolute;right:20px;bottom:14px;font:600 14px Barlow,sans-serif;color:#dfe7e1;text-shadow:0 1px 4px #000}.pm{position:absolute;left:0;right:0;bottom:46px;display:flex;justify-content:center;align-items:center;gap:22px;padding:12px;background:linear-gradient(90deg,transparent,rgba(7,13,9,.9) 22%,rgba(7,13,9,.9) 78%,transparent);text-align:center}.pm svg{width:70px;height:80px}.pm b{display:block;font-size:27px;line-height:1.08}.pm small{color:var(--zl);font-size:14px}.sk{position:absolute;inset:auto 0 0;display:flex;justify-content:space-between;padding:34px 20px 12px;background:linear-gradient(transparent,rgba(7,13,9,.86) 38%)}.sk>div{display:flex;flex-wrap:wrap;gap:1px 12px;max-width:46%;font-size:14px;align-content:end}.sk>div:last-child{justify-content:flex-end;text-align:right}.sk h3{font-size:21px}.sk small{color:var(--zl);align-self:center;flex:1 0 40%}.sk>div:last-child small{order:-1}#cz{position:absolute;inset:0;background:#060a07;opacity:0;pointer-events:none;transition:opacity .16s}
+</style>
+<div id="hud" class="uk">
+ <div id="kto"><span></span><u><s></s></u></div><canvas id="mapa" width="444" height="288"></canvas><div id="km"></div>
+ <div id="jb"></div><div id="jk"></div>
+ <button class="pr" id="pC" aria-label="Strzał"></button><button class="pr" id="pB" aria-label="Podanie prostopadłe"></button><button class="pr" id="pA" aria-label="Podanie"></button><button class="pr" id="pS" aria-label="Sprint"></button>
+ <div id="tab"><i id="t1"></i><span id="n1"></span><span class="w" id="wy">0:0</span><span id="n2"></span><i id="t2"></i><span class="t" id="ze">00:00</span></div>
+ <button id="pz" aria-label="Pauza"></button><div id="bn"></div><div id="pw" class="uk">Powtórka · dotknij, by pominąć</div><div id="cz"></div><div id="pl" class="uk"></div>
+</div>
+
+<style>
+.ek{position:absolute;inset:0;padding:14px max(20px,2.4%);background:linear-gradient(90deg,rgba(7,13,9,.94) 0,rgba(7,13,9,.8) 46%,rgba(7,13,9,.25));overflow:auto;-webkit-overflow-scrolling:touch}
+.pel{background:rgba(7,13,9,.9)}
+#start{display:flex;flex-direction:column;justify-content:center;gap:16px}#start h1{font-size:clamp(46px,15vh,76px);font-weight:700}#start p{margin:0;color:var(--sz);max-width:380px}#start .rz{display:flex;gap:10px;flex-wrap:wrap}#start button{min-width:150px}#start .dz{width:92px;height:auto;position:absolute;right:5%;bottom:8%;opacity:.95}
+#las{height:8px;width:300px;border-radius:4px;background:#22332a;overflow:hidden}#las i{display:block;height:100%;width:4%;background:var(--zl);transition:width .3s}
+#wyb{display:grid;grid-template-columns:minmax(0,1fr) minmax(210px,31%);gap:14px;padding-top:10px;overflow:hidden}
+#wyb .l{display:flex;flex-direction:column;gap:8px;min-height:0}#wyb .f{display:flex;gap:8px}#wyb select{flex:1.3}#wyb input{flex:1}#wyb input::placeholder{color:#8fa295}
+#lst{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:6px;align-content:start;padding-bottom:12px}
+.kl{display:flex;align-items:center;gap:9px;text-align:left;padding:5px 10px 5px 7px;font-size:15px;line-height:1.12;background:rgba(30,46,36,.9)}.kl svg{width:30px;height:34px;flex:none}.kl span{flex:1;overflow:hidden;text-overflow:ellipsis}.kl b{font-size:19px;color:var(--zl)}.kl.on{background:var(--b);color:#0c140f}.kl.on b{color:#7a5a00}
+#wyb .p{display:flex;flex-direction:column;gap:8px;overflow:auto}.dr{display:flex;align-items:center;gap:10px;padding:7px 10px;text-align:left;min-height:58px;background:rgba(30,46,36,.9)}.dr svg{width:38px;height:43px;flex:none}.dr small{display:block;color:var(--sz);font-size:13px}.dr b{font-size:19px;line-height:1.05;display:block}.dr.on{box-shadow:inset 0 0 0 3px var(--zl)}
+.sg{display:flex;border-radius:10px;background:rgba(30,46,36,.9);padding:3px}.sg button{flex:1 1 auto;min-height:38px;padding:0 3px;font-size:14px;background:none;border-radius:8px}.sg button.on{background:var(--b);color:#0c140f}
+#oki{display:grid;place-items:center;background:rgba(6,10,7,.72)}.kar{width:min(620px,94%);max-height:94%;overflow:auto;background:#111c15;border-radius:16px;padding:12px 20px 0;display:grid;gap:7px}.kar h2{font-size:28px;text-align:center}.kar .rz{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;position:sticky;bottom:0;padding:8px 0 12px;background:#111c15}.st{display:grid;grid-template-columns:46px minmax(0,1fr) 46px;gap:0 10px;align-items:center;font-size:14.5px}.st span{text-align:center;color:var(--sz)}.st b{font-size:19px;line-height:1.3}.st b:nth-child(3n){text-align:right}.wn{display:flex;justify-content:center;align-items:center;gap:16px;font:700 40px/1 "Barlow Condensed",sans-serif}.wn svg{width:42px;height:47px}.wn small{font-size:15px;font-weight:600;color:var(--sz);max-width:150px;text-align:center}
+#lig{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(220px,.8fr);gap:18px;overflow:hidden}#lig .t{overflow:auto}#lig table{width:100%;border-collapse:collapse;font-size:15px}#lig td,#lig th{padding:4px 6px;text-align:right;color:var(--sz);font-weight:500}#lig td:nth-child(2),#lig th:nth-child(2){text-align:left;color:var(--b);font-weight:600}#lig tr.ja td{background:rgba(242,194,48,.18);color:var(--b)}#lig td:last-child{color:var(--b);font:700 18px "Barlow Condensed",sans-serif}#lig .p{display:flex;flex-direction:column;gap:10px;justify-content:center;text-align:center}
+.pom{font-size:14.5px;color:#cfdad2;display:grid;grid-template-columns:auto 1fr;gap:5px 12px}.pom b{color:var(--zl);font-size:17px}
+</style>
+<div id="start" class="ek"><h1>Dziewiątka 3D</h1><p id="op">Mecz na boisku. Twoje kluby, od Ekstraklasy po klasę B.</p><div id="las"><i></i></div><div class="rz uk" id="mn"><button class="zl" data-a="mecz">Szybki mecz</button><button data-a="kariera">Kariera</button><button data-a="liga">Liga</button><button data-a="pomoc">Sterowanie</button></div>
+<svg class="dz" viewBox="0 0 100 120" aria-hidden="true"><text x="50" y="112" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="150" fill="#f2c230">9</text></svg></div>
+<div id="wyb" class="ek pel uk"><div class="l"><div class="f"><button data-a="menu" aria-label="Wróć">Wróć</button><select id="sl" aria-label="Liga"></select><input id="szu" type="search" placeholder="Szukaj klubu" autocomplete="off" aria-label="Szukaj klubu"></div><div id="lst"></div></div><div class="p"><button class="dr" id="d0"></button><button class="dr" id="d1"></button><div class="sg" data-u="poziom"><button>Łatwy</button><button>Normalny</button><button>Trudny</button><button>Mistrz</button></div><div class="sg" data-u="pora"><button>Dzień</button><button>Zachód</button><button>Noc</button></div><div class="sg" data-u="pogoda"><button>Sucho</button><button>Deszcz</button><button>Śnieg</button></div><div class="sg" data-u="minuty"><button>2 × 2 min</button><button>2 × 3</button><button>2 × 5</button></div><button class="zl" data-a="graj">Graj</button></div></div>
+<div id="lig" class="ek pel uk"><div class="t"></div><div class="p"></div></div>
+<div id="oki" class="ek uk"></div>
+</div>
+<script src="three.js"></script><script src="fizyka.js"></script><script src="mecz.js"></script><script src="scena.js"></script><script src="app.js"></script>
+</body></html>

@@ -1,0 +1,43 @@
+# Stan kroków z PLAN_MECZ3D.md w nowym silniku (28.12.2026)
+✅ gotowe · 🟡 w części · ⬜ brak
+
+| Krok | Stan | Uwagi |
+|---|---|---|
+| 1 ekran składów | 🟡 | składy i ustawienie nad murawą, bez dwóch boisk z kartami |
+| 2 plansza meczu | ✅ | herby, liga, pora, pogoda |
+| 3 tunel i wyjście | ⬜ | |
+| 4 stadion z lotu | ✅ | |
+| 5 szpaler | ✅ | bez rozgrzewki |
+| 6 karty składu | 🟡 | lista z numerami, bez trenera |
+| 7 ustawienie, gwizdek, pominięcie | ✅ | |
+| 8 race i oprawa kibiców | ⬜ | |
+| 9 kamera TV | ✅ | wg FILMY_ANALIZA §1.1 |
+| 10 tabelka wyniku | 🟡 | skróty, wynik, zegar, doliczony czas; bez herbów |
+| 11 sterowanie dotykowe | ✅ | joystick + 4 przyciski zależne od sytuacji, gesty |
+| 12 znacznik zawodnika | ✅ | |
+| 13 mini-mapa | ✅ | bez podpisu stylu gry |
+| 14 murawa | 🟡 | pasy, zużycie, śnieg, mokra; bez kół |
+| 15 bandy LED | ✅ | „GOL!" z nazwiskiem |
+| 16 małe okienka | ⬜ | |
+| 17 kontuzja | ⬜ | |
+| 18 rzut wolny | ✅ | mur, kamera zza piłki, cel w bramce |
+| 19 rzut rożny | 🟡 | ustawienie i dośrodkowanie, kamera TV |
+| 20 rzut karny | ✅ | bez roli bramkarza |
+| 21 seria karnych | ⬜ | |
+| 22–24 gol, plansza, cieszynka | ✅ | asysta, prędkość strzału, 5 cieszynek |
+| 25 powtórka z kilku ujęć | ✅ | 3 kamery |
+| 26 przejście z logo | 🟡 | |
+| 27 krótkie powtórki | ⬜ | |
+| 28 belka po strzale | ⬜ | |
+| 29–31 faul, kartki, gra w dziesiątkę | ✅ | bez zejścia do szatni |
+| 32 zmiana | ⬜ | |
+| 33–36 przerwa, pauza, koniec | ✅ | |
+| 37 reakcje | 🟡 | |
+| 38 zawodnik meczu | ✅ | |
+| 39 wywiad | ⬜ | |
+| 40 ekran po meczu | ✅ | |
+| 41 kasa, forma, kariera | 🟡 | prosta kariera zawodnika, menedżera i obu ról naraz |
+| T twarze prawdziwych osób | ⬜ | |
+| 42 płynność | ✅ | jakość obniża się sama |
+| 43 jeden silnik wszędzie | 🟡 | most `dz3d:mecz` gotowy, wpięcie w kariery do zrobienia |
+| 44 testy | ✅ | automat gra cały mecz, `narzedzia/` |
