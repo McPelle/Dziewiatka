@@ -13,9 +13,14 @@ Działa w przeglądarce, bez budowania. Otwórz `index.html` przez serwer HTTP (
 | `dane.json` | kluby, ligi, barwy, stroje, siła, składy szczebla centralnego z `src/data` i `assets` |
 | `narzedzia/` | skrypty, które robią `model.json` i `dane.json` z plików projektu, oraz testy |
 
-## Podłączenie do karier
-Otwórz stronę w ramce z tego samego adresu i wyślij `dz3d:mecz`. Po meczu wróci `dz3d:wynik` z golami, strzelcami, kartkami,
-asystami i ocenami. Dokładne pola są opisane w `app.js` w części „most do Dziewiątki".
-Do zrobienia po stronie gry: komponent z ramką oraz zapis wyniku w karierze (`zdarzenieGracza` albo odpowiednik).
+## Podłączenie do karier (gotowe w kodzie, do zbudowania i sprawdzenia w grze)
+`src/ui/MeczNaZywo.tsx` pokazuje przed meczem przycisk „Zagraj w nowym meczu 3D" w karierze menedżera i zawodnika.
+`src/ui/NowyMecz3D.tsx` otwiera tę stronę w ramce, wysyła `dz3d:mecz` (składy z atrybutami, stroje, herby, prawdziwy kształt
+stadionu i pojemność), a po meczu `zastosujWynik` wpisuje do `MeczLive` gole, asysty, kartki, zmiany, karne, statystyki i oceny.
+Dalej działa zwykła droga: `dalejDzien` (menedżer) i `zakonczMeczZawodnika` (zawodnik).
+W karierze zawodnika steruje się tylko swoim piłkarzem, jeśli jest w wyjściowym składzie.
+
+Sprawdzone: rozmowa ramki z grą na stronie testowej, typy obu plików. **Niesprawdzone:** pełna gra po zbudowaniu.
+Folder musi trafić na serwer razem z resztą `public3d` (adresy próbowane po kolei są w `SCIEZKI`).
 
 Stan 44 kroków z `docs/PLAN_MECZ3D.md`: `PLAN_STAN.md`.

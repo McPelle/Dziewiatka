@@ -39,5 +39,5 @@
 | 41 kasa, forma, kariera | 🟡 | prosta kariera zawodnika, menedżera i obu ról naraz |
 | T twarze prawdziwych osób | ⬜ | |
 | 42 płynność | ✅ | jakość obniża się sama |
-| 43 jeden silnik wszędzie | 🟡 | most `dz3d:mecz` gotowy, wpięcie w kariery do zrobienia |
+| 43 jeden silnik wszędzie | 🟡 | wpięty w kod obu karier (`NowyMecz3D.tsx`), czeka na zbudowanie i test w grze; mecz oglądany i skrót bez zmian |
 | 44 testy | ✅ | automat gra cały mecz, `narzedzia/` |

@@ -22,7 +22,8 @@ const reszta=Object.keys(W.SILA_KLUBOW).filter(n=>!(n in ix));
 const R=JSON.parse(fs.readFileSync(A+'rostery-pelne.json')),sk={};const PZ={BR:0,OBR:1,POM:2,NAP:3};let zl=0;
 for(const n in R){if(!(n in ix)){zl++;continue}const g=[[],[],[],[]];for(const z of R[n]){const p=PZ[z[2]]??({B:0,O:1,P:2,N:3})[String(z[2])[0]];if(p==null)continue;g[p].push([z[1],p,z[4]||0,z[8]||0,z[9]||0])}g.forEach(a=>a.sort((x,y)=>y[3]-x[3]));if(!g[0].length)continue;
  const xi=[...g[0].slice(0,1),...g[1].slice(0,4),...g[2].slice(0,4),...g[3].slice(0,2)],r=[...g[2].slice(4),...g[3].slice(2),...g[1].slice(4)].sort((x,y)=>y[3]-x[3]);while(xi.length<11&&r.length)xi.push(r.shift());if(xi.length<11)continue;xi.sort((a,b)=>a[1]-b[1]);const b=[...g[0].slice(1,2),...r.slice(0,4)];sk[ix[n]]=[...xi,...b].map(z=>[z[0],z[1],z[2],z[4]])}
-const out={ligi:[...ligi,{n:'Kluby europejskie',p:0,w:'Europa',k:eu}],kluby:kl,sklady:sk};
+const stad={};{const nz={};for(const l of W.L)for(const k of l.kluby)if(k.stadion)nz[k.nazwa]=k.stadion;for(const e of W.EURO_WSZYSTKIE)nz[e.nazwa]=e.stadion;kl.forEach((k,i)=>{const e=W.EURO_WSZYSTKIE.find(e=>e.nazwa===k[0]),p=e?e.pojemnosc:W.pojemnoscKlubu(k[0]),q=W.KS[k[0]]||W.KO[k[0]];if(!p&&!nz[k[0]])return;const s=q?{trybuny:q.trybuny,narozniki:q.narozniki,bieznia:q.bieznia,dachTyp:q.dachTyp,krzeselka:q.krzeselka}:undefined;stad[i]=s?[p||0,nz[k[0]]||'',s]:[p||0,nz[k[0]]||'']})}
+const out={stad:stad,ligi:[...ligi,{n:'Kluby europejskie',p:0,w:'Europa',k:eu}],kluby:kl,sklady:sk};
 if(process.argv[2]==='reszta'){}
 fs.writeFileSync('/home/claude/pilka/dane.json',JSON.stringify(out));
 const c={};for(const l of ligi)(c[l.p]??=[0,0]),c[l.p][0]++,c[l.p][1]+=l.k.length;console.log('ligi',ligi.length,'kluby',kl.length,'poziomy',JSON.stringify(c),'reszta z siły',reszta.length,'składy',Object.keys(sk).length,'pominięte',zl,'bajty',fs.statSync('/home/claude/pilka/dane.json').size);

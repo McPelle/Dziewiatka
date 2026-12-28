@@ -56,10 +56,13 @@ import {barwyKlubu} from '/home/claude/zrodla/gra-menedzer/src/data/barwy';
 import {STROJE_KLUBOW} from '/home/claude/zrodla/gra-menedzer/src/data/stroje';
 import {SILA_KLUBOW} from '/home/claude/zrodla/gra-menedzer/src/data/silaKlubow';
 import {EURO_WSZYSTKIE} from '/home/claude/zrodla/gra-menedzer/src/data/europa-kluby';
+import {KSZTALTY_STADIONOW} from '/home/claude/zrodla/gra-menedzer/src/data/ksztaltyStadionow';
+import {KSZTALTY_OSM} from '/home/claude/zrodla/gra-menedzer/src/data/stadionyOsm';
+import {pojemnoscKlubu} from '/home/claude/zrodla/gra-menedzer/src/data/pojemnosci';
 const L:any[]=[];const seen=new Set();
 const klub=(x:any)=>x&&typeof x==='object'&&typeof x.nazwa==='string'&&('skrot'in x||'herb'in x||'miasto'in x)&&!Array.isArray(x.kluby)&&!('ligi'in x);
 const walk=(o:any,path:string[],d:number)=>{if(!o||typeof o!=='object'||seen.has(o)||d>10)return;seen.add(o);
  if(Array.isArray(o)&&o.length>=6&&o.every(klub)){L.push({mod:path[0],path:path.slice(1),kluby:o});return}
  for(const k of Object.keys(o))walk(o[k],[...path,typeof o[k]?.nazwa==='string'?o[k].nazwa:k],d+1)};
 for(const k in mods)walk(mods[k],[k],0);
-(globalThis as any).WYNIK={L,EURO_WSZYSTKIE,barwyKlubu,STROJE_KLUBOW,SILA_KLUBOW};
+(globalThis as any).WYNIK={KS:KSZTALTY_STADIONOW,KO:KSZTALTY_OSM,pojemnoscKlubu,L,EURO_WSZYSTKIE,barwyKlubu,STROJE_KLUBOW,SILA_KLUBOW};
