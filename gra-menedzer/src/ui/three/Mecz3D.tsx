@@ -5,6 +5,7 @@
 import { trescLedGola } from "../../engine/reklamyStadionu/ledTresc"; // sesja 7: treść band LED przy golu
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { MeczR } from "../../engine/generatorReprezentacji";
+import { uriHerbuGenerowanego } from "../herbGenSvg";
 import { opaskaNaBoisku, przekazanieOpaski } from "../../engine/kapitanowie";
 import { cieszynkaMeczu } from "../../engine/szatnia/cieszynki"; // 2.0.1: cieszynka wybrana przez zawodnika (oba tryby)
 import { zmianaGracza, zmianaWstrzasnieniaGracza } from "../../engine/meczNaZywo";
@@ -142,7 +143,7 @@ import { aparatFoto, racaNaMurawie, rekiFotoreportera, rekwizytyPrzyBoisku, stan
 import { podepnijDiagnostyke } from "./renderer/utworzRenderer";
 import { bajtyTekstury, dprSceny, parametryAktywne, probkiMsaa } from "../jakosc4k/profil"; import { anizotropia4k, zarejestrujTeksture, zrodlo4k } from "../jakosc4k/tekstury3d"; // 2.1.18: fundament 4K — rozdzielczość renderu wg profilu (4K: natywny DPR w limicie 4K)
 import { dnaTreneraGracza } from "../wiekOsoby";
-const uriHerbuKlubu = (k: { herbWlasny?: string; nazwa: string; herb?: string }) => k.herbWlasny ?? uriObrazka(HERBY[kluczHerbu(k) ?? ""]); // #1160: herb własny (fikcyjne nowe kluby, klub gracza) przed plikiem
+const uriHerbuKlubu = (k: { herbWlasny?: string; nazwa: string; herb?: string }) => k.herbWlasny ?? uriObrazka(HERBY[kluczHerbu(k) ?? ""]) ?? uriHerbuGenerowanego(k); // #1160: herb własny (fikcyjne nowe kluby, klub gracza) przed plikiem
 
 export type Kamera = "auto" | "tv" | "bramka" | "gora" | "blisko" | "zawodnik" | "zawodnikGora" | "obrot" | "trybuna"; // 2.0.3: „zawodnikGora” — z góry nad śledzonym zawodnikiem
 export interface Ustawienia3D { noc: boolean; pogoda: "slonce" | "deszcz" | "snieg" | "mgla"; widzowie: number; lekka: boolean; derby?: boolean; pusto?: boolean; godz?: string; wieczor?: boolean }

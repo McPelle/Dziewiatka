@@ -22,7 +22,7 @@ ok(/<Tabelka t=\{tab\} tylkoNapis=\{mostOprawyAktywny\(\)\}/.test(mg) && /if \(t
 ok(/NAPISY_SCENY_PRZY_OPRAWIE = new Set\(\["aut", "rozny", "wolny", "obok"\]\)/.test(mg) && /mostOprawyAktywny\(\) && warstwaPlanszAktywna\(\)\) \{\s*try \{ pokazPlansze\("napisSytuacji", \{ tekst: napis \}/.test(mg),
   "(d) przy oprawie rozgrywek te 4 napisy idą kolejką plansz sesji 7 (wygląd oprawy, bez nakładania na jej plansze)");
 // audyt koordynatora 2.1.24: opaska kapitana i haki dla sesji 5 i 7
-ok(/strojMeczu\(s, m, z\.klubId, \{ bezEdycji: true \}\)\.opaski\(true\)\?\.kapitan/.test(mg) && /opaskaKapitana3D\(p\.rig, opaskaSd\[c\.sd\]/.test(mg) && !/opaskaKapitana3D\(p\.rig, \{ kolor: "#f2c418"/.test(mg),
+ok(/strojMeczu\(s, m, z\.klubId, \{ bezEdycji: true, kit: [^}]*\}\)\.opaski\(true\)\?\.kapitan/.test(mg) && /opaskaKapitana3D\(p\.rig, opaskaSd\[c\.sd\]/.test(mg) && !/opaskaKapitana3D\(p\.rig, \{ kolor: "#f2c418"/.test(mg),
   "opaska kapitana w barwach klubu / wg rozgrywek (strojMeczu jak stara scena), liczona raz na drużynę");
 ok(/const aktualizujOpaski = /.test(mg) && /aktualizujOpaski\(\); \/\/ opaska kapitana przechodzi/.test(mg) && /kapitanowie\[sd\] = nowy; if \(stary\) nalozOpaske\(stary, false\); nalozOpaske\(nowy, true\)/.test(mg),
   "opaska przechodzi na nowego kapitana po zmianie / czerwonej / urazie (m[sd].opaska)");

@@ -196,7 +196,7 @@ EMBLEMATY = [
            "https://myslenice.malopolskizpn.pl/wp-content/uploads/sites/11/2025/12/myslenice-logo.png", "https://myslenice.malopolskizpn.pl/", {}),
           ("limanowa", ["Klasa A (Limanowa)", "Klasa B (Limanowa)"],
            "https://limanowa.malopolskizpn.pl/wp-content/uploads/sites/9/2026/02/logo-lppn-white.png", "https://limanowa.malopolskizpn.pl/", {}),
-          ("podhale", ["Klasa okręgowa (Limanowa-Podhale)"],  # „Podhalański: Klasa okręgowa” — znak z logo poziomego (bez napisu)
+          ("podhale", ["Klasa okręgowa (Limanowa-Podhale)", "Klasa A (Podhale)", "Klasa B (Podhale I)", "Klasa B (Podhale II)"],  # 2.2.0: też klasy A i B; „Podhalański: Klasa okręgowa” — znak z logo poziomego (bez napisu)
            "https://podhale.malopolskizpn.pl/wp-content/uploads/sites/15/2026/11/PPPN_logo-poziomo_kolor-scaled.jpg", "https://podhale.malopolskizpn.pl/",
            {"okno": [200, 980, 810, 1740]}),
           ("zabno", ["Klasa okręgowa (Żabno-Tarnów)", "Klasa A (Żabno)", "Klasa B (Żabno)"],

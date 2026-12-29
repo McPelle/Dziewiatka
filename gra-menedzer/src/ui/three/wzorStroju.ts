@@ -35,7 +35,8 @@ export interface EdycjaProjektu {
 /** Opaski na rękawach: kapitana (lewy rękaw) i czarna żałobna (lewy; u kapitana — prawy). */
 export interface OpaskiProjektu { kapitan?: { kolor: string; napis: string; obwodka?: string; /** 2.1.18: znak wodny opaski klubowej */ znak?: ZnakWodnyOpaski;
     /** G41 (sesja 7): herb (wodny/ostry) i znak rozgrywek obok „C” (obraz naszywki prawego rękawa) — three/opaskaZnaki.ts */ znaki?: ZnakiOpaski;
-    /** G41 (wzór gracza): tło w obu barwach drużyny / barwy zapasowe opaski jednokolorowej (rekawy.OpaskaWejscie) */ tlo?: [string, string]; zapas?: string[] }; zaloba?: boolean;
+    /** G41 (wzór gracza): tło w obu barwach drużyny / barwy zapasowe opaski jednokolorowej (rekawy.OpaskaWejscie) */ tlo?: [string, string]; zapas?: string[];
+    /** 2.2.0: wykończenie opaski wybrane przez klub */ wariant?: "A" | "B" | "C" }; zaloba?: boolean;
   /** P21: własna opaska zawodnika z kreatora (czarna albo w barwach klubu) — na ramieniu bez opaski kapitana */ wlasna?: "czarna" | "barwy" }
 /** 2.1.18: druga opaska na ramię jako bryła 3D — żałobna drużyny (czarna) ma pierwszeństwo przed własną z kreatora. */
 export function drugaOpaska3D(p: Pick<ProjektStroju, "wzor" | "baza" | "dodatek" | "wyglad" | "opaski">): { kolor: string } | null {

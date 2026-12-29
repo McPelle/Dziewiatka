@@ -5,6 +5,7 @@ import { HERBY } from "../data/herby";
 import { barwyKlubu } from "../data/barwy";
 import { rokZalozenia } from "../data/zalozenie";
 import { HerbGenerowany } from "./HerbGen";
+import { uriHerbuGenerowanego } from "./herbGenSvg";
 import { kluczHerbu, nazwaPierwszejDruzyny } from "./herbKlucz";
 import type { Klub } from "../engine/types";
 import { uriZasobu } from "./uriZasobu";
@@ -12,9 +13,10 @@ import { filtrHalo, haloHerbu } from "./kontrastLogo"; // Z17
 import { Herb3D, PROG_HERBU_3D } from "./obraz3d/Przedmiot3D";
 
 /** Obraz herbu klubu (uri) — do tekstur 3D (herb wtopiony w tkaninę stroju). */
-export function uriHerbu(klub: Pick<Klub, "nazwa" | "herb" | "herbWlasny">): string | null {
+export function uriHerbu(klub: Pick<Klub, "nazwa" | "herb" | "herbWlasny"> & Partial<Pick<Klub, "zalozony" | "herbProjekt" | "barwyWlasne">>): string | null {
   if (klub.herbWlasny) return klub.herbWlasny;
-  const k = kluczHerbu(klub); return (k && uriZasobu(HERBY[k])) || null;
+  const k = kluczHerbu(klub); if (k && HERBY[k]) return uriZasobu(HERBY[k]) || null;
+  return uriHerbuGenerowanego(klub); // 2.2.0: klub bez pliku (kreator) — na stroju ten sam herb, który rysuje menu
 }
 
 export { kluczHerbu, nazwaPierwszejDruzyny }; // logika klucza: ui/herbKlucz.ts (bez react-native)

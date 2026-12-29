@@ -30,13 +30,13 @@ const port = await new Promise((ok) => { const f = (d) => { const m = /port (\d+
 const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 const ctx = await b.newContext({ viewport: { width: 430, height: 760 }, deviceScaleFactor: 2 });
 // kadry: [nazwa, kąt (rad), punkt modelu, zoom] — lewe ramię (opaska kapitana) z boku i z bliska, ćwierć z przodu
-const KADRY = process.env.KADRY ? JSON.parse(process.env.KADRY) : [["bok", -1.4, [0.2, 1.34, 0], 3.2], ["blisko", -1.4, [0.2, 1.36, 0.01], 7], ["przod", -0.75, [0.18, 1.34, 0.03], 3]];
+const KADRY = process.env.KADRY ? JSON.parse(process.env.KADRY) : [["bok", -1.4, [0.2, 1.34, 0], 3.2], ["blisko", -1.4, [0.2, 1.36, 0.01], 7], ["przod", -0.75, [0.18, 1.34, 0.03], 3], ["prawy", 1.3, [-0.2, 1.36, 0.01], 3.2]];
 const KAP0 = process.env.TYLKO ? KAP.filter((k) => process.env.TYLKO.split(",").includes(k.id)) : KAP;
 const zdjecia = []; const bledy = []; const pamiec = [];
 try {
   for (const k of KAP0) {
     const p = await ctx.newPage(); p.on("pageerror", (e) => bledy.push(`${k.id}: ${e.message}`));
-    await p.addInitScript(({ kap, init }) => { window.__kap = kap; Object.assign(window, init); if (init.__profil) try { localStorage.setItem("dz_profil", init.__profil); } catch { /* */ } }, { kap: k.kap, init: { ...(process.env.INIT ? JSON.parse(process.env.INIT) : {}), ...(k.init ?? {}) } }); // G59: przełączniki (np. __wariantOpaski) z INIT albo z wpisu
+    await p.addInitScript(({ kap, stroj, kit, init }) => { window.__kap = kap; if (stroj) { window.__stroj = stroj; window.__kit = kit; } Object.assign(window, init); if (init.__profil) try { localStorage.setItem("dz_profil", init.__profil); } catch { /* */ } }, { kap: k.kap, stroj: k.stroj, kit: k.kit, init: { ...(process.env.INIT ? JSON.parse(process.env.INIT) : {}), ...(k.init ?? {}) } }); // G59: przełączniki (np. __wariantOpaski) z INIT albo z wpisu
     const q = new URLSearchParams({ baza: k.kit.baza, dod: k.kit.dodatek, wzor: k.kit.wzor || "jednolity", kol: "okragly" });
     await p.goto(`http://127.0.0.1:${port}/index.html?${q}`);
     await p.waitForFunction(() => window.__stroj360?.staty?.gotowy === true, null, { timeout: 240000 });
