@@ -23,13 +23,13 @@ export interface PlytkaOchr { od: number; do: number; g: number }
 
 // ——— wymiary (m) ———
 /** Grubość opaski ponad getrem (tkana gumka z lamówką — w grze lekko przesadzona, żeby była czytelna z kamery). */
-export const GRUBOSC_OPASKI = 0.0028; // 2.2.0: 4 mm → 2,8 mm (gumka przylega, nie wygląda jak mankiet)
+export const GRUBOSC_OPASKI = 0.0016; // 2.2.0: 4 mm → 1,6 mm (pomiar: z luzem i ściśniętym getrem odstawała 5,6 mm — wyglądała jak mankiet)
 /** Taśma: pierwszy zwój nad getrem i przyrost na każdy kolejny zwój (zakładka leży na poprzednim zwoju). */
 export const GRUBOSC_TASMY = 0.0022, PRZYROST_ZWOJU = 0.0007;
 /** Wewnętrzna krawędź pierścienia schowana w getrze (getr pod opaską ściśnięty) — bez szczeliny i bez prześwitu. */
 export const WCISK = 0.0025;
 const N_KAT = 48; // próbek po obwodzie
-const PROMIEN_ZAOKR = 0.0012, PROMIEN_ZAOKR_T = 0.0006;
+const PROMIEN_ZAOKR = 0.0007, PROMIEN_ZAOKR_T = 0.0006;
 
 // ——— wypukłość płytki ochraniacza (ta sama funkcja co GLSL_WYPUKLOSC i port TSL) ———
 const ss = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -175,13 +175,15 @@ function promien(odc: Odcinek[], cx: number, cz: number, a: number): PunktPrzekr
   }
   return best;
 }
-/** Wygładzenie promienia po obwodzie (szereg Fouriera do rzędu 6) i podniesienie tak, by krzywa nigdzie nie weszła w getr. */
+/** Wygładzenie promienia po obwodzie (szereg Fouriera do rzędu 6) i miejscowe podniesienie tak, by krzywa nigdzie nie weszła w getr. */
 function wygladz(r: number[]): number[] {
   const n = r.length, K = 6, A: number[] = [], B: number[] = [];
   for (let k = 0; k <= K; k++) { let a = 0, b = 0; for (let i = 0; i < n; i++) { const t = (2 * Math.PI * k * i) / n; a += r[i] * Math.cos(t); b += r[i] * Math.sin(t); } A.push((a * (k ? 2 : 1)) / n); B.push((b * 2) / n); }
   const f = r.map((_, i) => { let s = A[0]; for (let k = 1; k <= K; k++) { const t = (2 * Math.PI * k * i) / n; s += A[k] * Math.cos(t) + B[k] * Math.sin(t); } return s; });
-  const def = Math.max(0, ...r.map((x, i) => x - f[i]));
-  return f.map((x) => x + def);
+  // 2.2.0: podniesienie tylko tam, gdzie krzywa weszłaby w getr (dawniej największy brak z całego obwodu podnosił CAŁY pierścień i brzeg
+  // odstawał jak mankiet); brak rozlany na sąsiednie kąty (okno ±4 z zanikiem), żeby nie robił ząbków
+  const brak = r.map((x, i) => Math.max(0, x - f[i]));
+  return f.map((x, i) => { let d = 0; for (let k = -4; k <= 4; k++) d = Math.max(d, brak[(i + k + n) % n] * (1 - (k * k) / 25)); return x + d; });
 }
 
 // ——— profil przekroju pierścienia: (y, odsunięcie od getra, normalna 2D [na zewnątrz, w górę], okluzja) ———
@@ -251,7 +253,7 @@ export function geometriaOpasek(getr: THREE.BufferGeometry, pasy: PasOpaski[], p
         for (const q of prof) {
           // ścianka (o < 0) sięga aż do getra: elastyczny pas przechodzi nad wklęsłością łydki jak prawdziwa opaska, bez prześwitu
           const t = (q.y - p.y0) / (p.y1 - p.y0), dno = (t < 0.5 ? d0.surowy[i] - R(i, 0) : d1.surowy[i] - R(i, 1)) - WCISK;
-          const rr = R(i, t) + (q.o < 0 ? Math.min(q.o, dno) : q.o);
+          const rr = R(i, t) - (p.rodzaj === 1 ? 0.0008 : 0) + (q.o < 0 ? Math.min(q.o, dno) : q.o); // 2.2.0: opaska wciska się w getr (ściśnięty o 1,2 mm — ubior3d opScisk)
           oP.push(cx + sa * rr, q.y, cz + ca * rr);
           const fr = q.nr, fy = q.ny - q.nr * spad; const nl = Math.hypot(fr, fy) || 1;
           oN.push((nx * nzz * fr) / nl, fy / nl, (nz * nzz * fr) / nl);

@@ -135,7 +135,7 @@ try {
       }
       if (sc.lajk) await p.evaluate((kol) => { // 1.6.6: lajkry w innym kolorze niż spodenki (kontrola widoczności warstwy w szparze nogawki)
         window.__stroj360.widok().scena.traverse((o) => { const u = o.material?.userData?.lajkryU; if (u) u.uLajk.value.set(kol); }); }, sc.lajk);
-      await p.evaluate(() => window.__ochr?.()); await p.evaluate(() => window.__stroj360.ustaw(0, 1)); await p.waitForTimeout(1500);
+      await p.evaluate(() => window.__ochr?.()); if (process.env.POMIAR360) console.log(await p.evaluate(fs.readFileSync(process.env.POMIAR360, "utf8"))); await p.evaluate(() => window.__stroj360.ustaw(0, 1)); await p.waitForTimeout(1500);
       await p.screenshot({ path: path.join(OUT, `${sc.id}_caly.png`) });
       const kadr = async (cel, plik, zap) => { await p.evaluate(({ cel, zap }) => { const s = window.__stroj360; if (cel === "kolnierz" && !s.kadry?.includes?.("kolnierz")) s.ustaw(zap[0], zap[1]); else s.pokaz(cel); }, { cel, zap }); await p.waitForTimeout(2200); await p.screenshot({ path: path.join(OUT, plik) }); };
       await kadr("kolnierz", `${sc.id}_kolnierz.png`, [0, 3.2]);
