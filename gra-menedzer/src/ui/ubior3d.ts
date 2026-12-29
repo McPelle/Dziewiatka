@@ -17,6 +17,7 @@ import { GLSL_WYPUKLOSC, OPASKA_GLSL, materialPierscienia, zageszczonyGetr, geom
 import { zakresOchraniacza, pozycjeOpasek, nogiZawodnika, WYSOKOSC_GETRA } from "../engine/kompletMeczowy/getry";
 import { oznaczTSL } from "./three/renderer/zgodnosc";
 import { koszulkaPodWierzchem } from "./three/sprzet3d";
+import { kolorWierzchuLod } from "./three/wierzchLod";
 import { uriLogo } from "./logoSponsora";
 import { teksturaNapisuMarki, PROMIEN_LYDKI_KOLANO, PROMIEN_LYDKI_KOSTKA, PROPORCJA_NAPISU_MARKI } from "./three/teksturaLogo";
 import { POGODY_360, type Getry360, type Pogoda360, type Rekaw360 } from "./stroj360/typy";
@@ -174,6 +175,7 @@ export function nalozWierzch(rig: Rig | undefined, w: Wierzch | null, lekka = fa
   nadrukPlecowPodWierzchem(rig, true);
   koszulkaPodWierzchem(rig, true); // 2.1.11: kurtka / znacznik na spodenkach, nie wpuszczone w spodenki jak koszulka meczowa
   znakiWierzchu(rig, w, herb);
+  kolorWierzchuLod(rig.korzen, { tulow: w.kolor, rekaw: w.pod?.kolor ?? w.kolor, dlugi: w.rekaw === "dlugi" }); // 2.2.0: znacznik i kurtka także z daleka
 }
 /** 2.1.24 [stroje] (zrzuty przedmeczu S3: nazwisko na bluzie w tunelu): numer i nazwisko z pleców koszulki to osobna płaszczyzna
  *  przyczepiona do kręgosłupa (pilkarzModel: rig.stroj.nr, polygonOffset — zawsze nad tkaniną), więc podmiana materiału koszulki
@@ -233,7 +235,7 @@ export function zdejmijWierzch(rig: Rig | undefined) {
   if (rig) usunZnakiWierzchu(rig);
   rig?.korzen.traverse((o) => { const sm = o as THREE.Mesh; if (sm.isMesh && sm.userData.matOrig) { sm.material = sm.userData.matOrig as THREE.Material; delete sm.userData.matOrig; } });
   const gps = rig?.korzen.getObjectByName("modulGps"); if (gps) gps.visible = true;
-  if (rig) { nadrukPlecowPodWierzchem(rig, false); koszulkaPodWierzchem(rig, false); }
+  if (rig) { nadrukPlecowPodWierzchem(rig, false); koszulkaPodWierzchem(rig, false); kolorWierzchuLod(rig.korzen, null); }
 }
 
 // ——— getry kompletu meczowego (kompletMeczowy/getry.ts): nad kolano, zrolowane z nagolennikiem, taśma ———
