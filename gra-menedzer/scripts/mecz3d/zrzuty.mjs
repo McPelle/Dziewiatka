@@ -305,7 +305,12 @@ if (process.argv.includes("--opaski")) {
       r.narz.kamera = { poz: [w.x + (h[1] / l) * odl, wys, w.z - (h[0] / l) * odl], cel: [w.x, odl > 5 ? 1 : 1.28, w.z], fov }; window.__klatka = 1 / 240; return 0; }, { id, odl, wys, fov });
     void lod; await p.waitForTimeout(1100); await p.evaluate(() => { window.__klatka = 0; }); await p.waitForTimeout(300); const L = await p.evaluate((id) => window.__rdzen.narz.postacie.get(id).g.userData.lodAkt ?? 0, id);
     const f = path.join(WYJ, `opaska11_${n}.jpg`); await p.screenshot({ path: f, type: "jpeg", quality: 88 }); console.log("zrzut", f, "LOD", L); };
-  const k1 = await nosi(); console.log("opaski na starcie:", k1.length); const dom = await p.evaluate((k) => k.find((id) => window.__rdzen.o.ciala.get(id)?.sd === 0), k1);
+  const SD = process.env.OP_SD ?? "0"; // OP_SD=1 — goście (np. OP_HASZ="&rywal=Podhale Nowy Targ"): komplet wyjazdowy, cała postać od przodu
+  const k1 = await nosi(); console.log("opaski na starcie:", k1.length); const dom = await p.evaluate(({ k, sd }) => k.find((id) => window.__rdzen.o.ciala.get(id)?.sd === sd), { k: k1, sd: +SD });
+  if (SD === "1") { await kadr(dom, "goscie_blisko", 1.5, 1.45, 34);
+    await p.evaluate((id) => { const r = window.__rdzen, h = r.o.ciala.get(id).h ?? [1, 0], w = r.narz.postacie.get(id).g.position, l = Math.hypot(h[0], h[1]) || 1; r.narz.kamera = { poz: [w.x + (h[0] / l) * 3.4 + (h[1] / l) * 1.2, 1.4, w.z + (h[1] / l) * 3.4 - (h[0] / l) * 1.2], cel: [w.x, 0.95, w.z], fov: 36 }; window.__klatka = 1 / 240; }, await p.evaluate((sd) => [...window.__rdzen.o.ciala.values()].find((x) => x.sd === sd && !x.bramkarz).id, +SD)); // zawodnik z pola
+    await p.waitForTimeout(1100); await p.evaluate(() => { window.__klatka = 0; }); await p.waitForTimeout(300); const f = path.join(WYJ, "opaska11_goscie_caly.jpg"); await p.screenshot({ path: f, type: "jpeg", quality: 88 }); console.log("zrzut", f);
+    console.log(bledy.length ? "BŁĘDY: " + JSON.stringify(bledy.slice(0, 8)) : "bez błędów strony"); await b.close(); srv.close(); process.exit(0); }
   await kadr(dom, "blisko", 1.5, 1.45, 34); await kadr(dom, "srednio", 14, 3.5, 12); await kadr(dom, "tv", 60, 16, 5);
   const nowy = await p.evaluate((st) => { const m = window.__mecz.m; m.dom.opaska = m.dom.naBoisku.find((x) => x !== st && window.__mecz.s.zawodnicy[x]?.poz !== "BR"); window.__klatka = 1 / 240; return m.dom.opaska; }, dom);
   await p.waitForTimeout(6000); const k2 = await nosi(); console.log(k2.includes(nowy) && !k2.includes(dom) ? "✓ opaska przeszła na nowego kapitana" : `✗ opaska: ${k2.join(",")} (miał: ${nowy})`);
