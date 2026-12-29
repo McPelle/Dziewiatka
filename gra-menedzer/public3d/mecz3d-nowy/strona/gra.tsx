@@ -26,6 +26,7 @@ async function start() {
   const okno = window as unknown as Record<string, unknown>, root = createRoot(document.getElementById("root")!);
   if (q.get("tylko") === "scena") { // sama scena (zrzuty i pomiary): bez przedmeczu i nakładek; #profil=, szczebel=, widzowie=, noc=, pogoda=, ster=nazwisko
     const m = rozpocznijMeczNaZywo(s, dom, gosc), stroje = zKompletemSedziow(dobierzStroje(s.kluby[dom], s.kluby[gosc], "dom"), s.ligi[m.poziom - 1]?.nazwa ?? "", m.poziom), ster = q.get("ster"), o = q as URLSearchParams;
+    if (q.get("wyjscie") !== "1") m.min = Number(q.get("od") ?? 1); // bez wyjścia z tunelu — od razu gra
     root.render(<div style={{ position: "absolute", inset: 0 }}><MeczGrany3D s={s} m={m} stroje={stroje} bezPowloki tempo={1} noc={o.get("noc") === "1"} pogoda={(o.get("pogoda") ?? undefined) as OpcjeMeczuGranego["pogoda"]} widzowie={o.get("widzowie") ? Number(o.get("widzowie")) : undefined}
       profil={(o.get("profil") ?? undefined) as OpcjeMeczuGranego["profil"]} szczebel={o.get("szczebel") ? Number(o.get("szczebel")) : undefined} regulatorStaly sterowany={ster ? [...m.dom.naBoisku].find((id) => s.zawodnicy[id]?.nazwisko === ster) ?? m.dom.naBoisku[9] : undefined} onGotowe={(u) => { okno.__rdzen = u; }} /></div>);
     return;
