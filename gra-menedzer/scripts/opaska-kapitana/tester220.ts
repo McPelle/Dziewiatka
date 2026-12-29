@@ -27,5 +27,10 @@ let bl = 0; const ok = (w: boolean, t: string) => { console.log(`${w ? "✓" : "
     const a = pt(0.22, 0.5), c = pt(0.28, 0.5), e = pt(0.25, 0.25), f = pt(0.25, 0.75), od = (p: number[], q: number[]) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
     const szer = (od(a, c) / (Math.abs(a[3] - c[3]) * 2048)) * sx, wys = od(e, f) / (Math.abs(e[4] - f[4]) * 256);
     ok(Math.abs(szer / wys - 1) < 0.08, `„C” i znak na ramieniu w proporcjach oryginału: szerokość/wysokość ${(szer / wys).toFixed(2)} (sx ${sx})`); }
+  { // spodenki i getry z danych kompletu w obu scenach meczu (Podhale wyjazd: niebieskie, nie białe); liga halowa ma własne logo, nie Ekstraklasy 11 × 11
+    const { readFileSync } = await import("node:fs"); const cz = (f: string) => readFileSync(new URL(`../../${f}`, import.meta.url), "utf8");
+    const ph = kity({ nazwa: "Podhale Nowy Targ" } as never).pole; ok((ph[0].spodenki ?? ph[0].dodatek) === "#ffffff" && ph[1].spodenki === "#0d45a5", `Podhale: spodenki domowe ${ph[0].spodenki ?? ph[0].dodatek}, wyjazdowe ${ph[1].spodenki}`);
+    ok(/spodenki: k\.kit\.spodenki \|\| k\.kit\.dodatek/.test(cz("src/ui/mecz3d/ubiorPostaci.ts")) && !/spodenki: k\.dodatek/.test(cz("src/ui/three/Mecz3D.tsx")), "obie sceny meczu 3D biorą spodenki i getry z kompletu");
+    const { kluczLogoLigi } = await import("../../src/ui/logoKlucz"); ok(kluczLogoLigi("futsal:fEkstra|2026|pl", 5) === "futsalEkstra" && kluczLogoLigi("plaza:pEkstra|2026|pl", 5) === null && kluczLogoLigi("PKO BP Ekstraklasa", 1) === "ekstraklasa", "Futsal Ekstraklasa: własne logo; plaża bez logo ligi → znak PZPN; Ekstraklasa bez zmian"); }
   console.log(`${bl} błędów`); process.exit(bl ? 1 : 0);
 })();

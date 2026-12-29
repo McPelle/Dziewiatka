@@ -3,7 +3,7 @@
 Plik tworzy `npx tsx scripts/opaska-kapitana/lukiZnakow.ts --zapisz`. Kolejność: logo ligi → podokręg → wojewódzki ZPN → PZPN.
 Lista: ligi, dla których gra nie ma własnego logo ani znaku podokręgu — używa znaku z ostatniej kolumny. Niczego nie dorysowujemy.
 
-Lig: 375 — logo ligi 135, podokręg 80, ZPN 160, PZPN 0, bez znaku 0.
+Lig: 375 — logo ligi 135, podokręg 83, ZPN 157, PZPN 0, bez znaku 0.
 
 | Województwo | Poziom | Liga | Użyty znak |
 | --- | --- | --- | --- |
@@ -81,7 +81,6 @@ Lig: 375 — logo ligi 135, podokręg 80, ZPN 160, PZPN 0, bez znaku 0.
 | małopolskie | 8 | Klasa A (Nowy Sącz) | zpn_malopolski |
 | małopolskie | 8 | Klasa A (Olkusz) | zpn_malopolski |
 | małopolskie | 8 | Klasa A (Oświęcim) | zpn_malopolski |
-| małopolskie | 8 | Klasa A (Podhale) | zpn_malopolski |
 | małopolskie | 8 | Klasa A (Tarnów IV) | zpn_malopolski |
 | małopolskie | 8 | Klasa A (Wadowice I) | zpn_malopolski |
 | małopolskie | 8 | Klasa A (Wadowice II) | zpn_malopolski |
@@ -93,8 +92,6 @@ Lig: 375 — logo ligi 135, podokręg 80, ZPN 160, PZPN 0, bez znaku 0.
 | małopolskie | 9 | Klasa B (Nowy Sącz) | zpn_malopolski |
 | małopolskie | 9 | Klasa B (Olkusz) | zpn_malopolski |
 | małopolskie | 9 | Klasa B (Oświęcim) | zpn_malopolski |
-| małopolskie | 9 | Klasa B (Podhale I) | zpn_malopolski |
-| małopolskie | 9 | Klasa B (Podhale II) | zpn_malopolski |
 | małopolskie | 9 | Klasa B (Tarnów IV) | zpn_malopolski |
 | małopolskie | 9 | Klasa B (Tarnów V) | zpn_malopolski |
 | małopolskie | 9 | Klasa B (Wadowice I) | zpn_malopolski |

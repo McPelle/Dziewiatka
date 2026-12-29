@@ -1,8 +1,10 @@
 // Dobór oryginalnego logo rozgrywek po nazwie ligi/pucharu (bez zależności od React Native — testowalne).
 import { wojLigi } from "../engine/regiony";
 
-export type KluczLogo = "ekstraklasa" | "l1" | "l2" | "l3" | "superpuchar" | "pucharpolski" | "lm" | "le" | "lk" | "zpnPom" | "zpnKp" | "zpnZach" | "zpnMal" | "l4Kp" | "l4Zach" | "zpnWm" | "zpnPod" | "l4Wm" | "ppWm" | "l4Mal" | "zpnLub" | "zpnDol" | "zpnSla" | "l4Sla" | "aZyw" | "bZyw" | "l4Dol" | "okrDol" | "aDol" | "bDol" | "zpnOpo" | "l4Opo" | "okrOpo" | "aOpo" | "bOpo" | "zpnMaz" | "zpnPkr" | "zpnLbl" | "zpnSwk" | "zpnWlkp" | "zpnLdz";
+export type KluczLogo = "futsalEkstra" | "ekstraklasa" | "l1" | "l2" | "l3" | "superpuchar" | "pucharpolski" | "lm" | "le" | "lk" | "zpnPom" | "zpnKp" | "zpnZach" | "zpnMal" | "l4Kp" | "l4Zach" | "zpnWm" | "zpnPod" | "l4Wm" | "ppWm" | "l4Mal" | "zpnLub" | "zpnDol" | "zpnSla" | "l4Sla" | "aZyw" | "bZyw" | "l4Dol" | "okrDol" | "aDol" | "bDol" | "zpnOpo" | "l4Opo" | "okrOpo" | "aOpo" | "bOpo" | "zpnMaz" | "zpnPkr" | "zpnLbl" | "zpnSwk" | "zpnWlkp" | "zpnLdz";
 export function kluczLogoLigi(nazwa: string, poziom?: number): KluczLogo | null {
+  if (/^futsal:fEkstra\b/.test(nazwa) || /^Futsal Ekstraklasa$/i.test(nazwa)) return "futsalEkstra"; // 2.2.0: własne logo ligi halowej — przed „Ekstraklasa” (11 × 11) i przed poziomem
+  if (/^(futsal|plaza):/.test(nazwa)) return null; // pozostałe ligi hali i plaży: bez własnego logo — znak ZPN / PZPN
   if (/Liga Mistrz|Champions/i.test(nazwa) || /\b(LM|UCL)\b/.test(nazwa)) return "lm"; // skróty wielkimi literami („Leśnicy” ≠ LE)
   if (/Liga Europy|Europa League/i.test(nazwa) || /\b(LE|UEL)\b/.test(nazwa)) return "le";
   if (/Liga Konferencji|Conference/i.test(nazwa) || /\b(LK|UECL)\b/.test(nazwa)) return "lk";
