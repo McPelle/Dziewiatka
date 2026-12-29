@@ -629,20 +629,20 @@ function materialGetrow(kolor: string, prog: number, skora: THREE.Color, lekka: 
   const uLajG = { value: new THREE.Vector4(0, 0, 0, 9) };
   m.userData.uLajG = uLajG;
   // 2.1.20 (postać 4K): pod getrem leży prawdziwa skóra (siatka „Getry” z userData.skoraPod) — nad opuszczonym getrem tkanina
-  // znika zamiast malować skórę kolorem: ta sama skóra co kolano, ręce i twarz (jednolita karnacja). Znacznik −1 = „odsłoń”.
+  // znika zamiast malować skórę kolorem: ta sama skóra co kolano, ręce i twarz (jednolita karnacja). Znacznik: gOdslon.
   const uPod = { value: 0 }; m.userData.uPod = uPod;
   m.userData.uProg = uProg; m.userData.uCiete = uCiete; m.userData.kolorSkoryNogi = uSk; m.userData.teksturaNog = teksturaNog;
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uSk = uSk; sh.uniforms.uProg = uProg; sh.uniforms.uCiete = uCiete; sh.uniforms.uLajG = uLajG; sh.uniforms.uPod = uPod;
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying float vYM; uniform float uCiete;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvYM = position.y;\n" + OBREB_GETRA_VERT); // brzeg getra ciętego odstaje (łatka 1.6.2)
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vYM; uniform vec3 uSk; uniform float uProg; uniform float uCiete; uniform vec4 uLajG; uniform float uPod;")
-      .replace("#include <color_fragment>", "#include <color_fragment>\nif (vYM > uProg) diffuseColor.rgb = vYM > uLajG.w ? uLajG.rgb * (0.94 + 0.06 * smoothstep(uProg, uProg + 0.012, vYM)) : uPod > 0.5 ? vec3(-1.0) : uSk;\n" + OBREB_GETRA_GLSL)
-      .replace("#include <lights_fragment_begin>", "if (uPod > 0.5 && diffuseColor.r < -0.5) discard;\n#include <lights_fragment_begin>") // 2.1.20: skóra spod getra // obręb getra ciętego nad kostką
+      .replace("#include <color_fragment>", "#include <color_fragment>\nbool gOdslon = uPod > 0.5 && vYM > uProg && vYM <= uLajG.w; // 2.2.0: osobny znacznik — kolor −1 przechodził przez wzór mokrej tkaniny (pow → NaN) i w deszczu getr nad brzegiem świecił na biało na kolanach\nif (vYM > uProg) diffuseColor.rgb = vYM > uLajG.w ? uLajG.rgb * (0.94 + 0.06 * smoothstep(uProg, uProg + 0.012, vYM)) : uSk;\n" + OBREB_GETRA_GLSL)
+      .replace("#include <lights_fragment_begin>", "if (gOdslon) discard;\n#include <lights_fragment_begin>") // 2.1.20: skóra spod getra // obręb getra ciętego nad kostką
       .replace("#include <aomap_fragment>", "if (vYM <= uProg) {\n#include <aomap_fragment>\n}") // AO splotu getra nie przyciemnia skóry
       .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>\nif (vYM > uProg) roughnessFactor = vYM > uLajG.w ? 0.42 : ${SZORSTKOSC_SKORY.toFixed(3)};`) // skóra jak materiał „Skora” (ta sama stała)
       .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n#ifdef USE_NORMALMAP\nif (vYM > uProg) normal = nonPerturbedNormal;\n#endif"); // bez splotu dzianiny na skórze (tkanina dokleja swój kod PRZED tym)
   };
-  m.customProgramCacheKey = () => "getry-opuszczone";
+  m.customProgramCacheKey = () => "getry-opuszczone2";
   oznaczTSL(m, "getry", { uSk, uProg, uLajG, uPod }); // P16: port WebGPU
   return m;
 }
@@ -814,6 +814,7 @@ function indeksLod(src: THREE.BufferGeometry, cywil: boolean, boso = false): THR
   const zap = LOD_IX.get(src) ?? {}; const kl = ((cywil ? "c" : "z") + (boso ? "b" : "")) as "z" | "c" | "zb" | "cb"; if (zap[kl] !== undefined) return zap[kl]!;
   const stroj = boso && src.userData.scalone !== "SkoraLod";
   const ukryj = (v: number) => { const n = Math.round(nr.getX(v));
+    if (boso && P.getY(v) < (stroj ? 0.2 : 0.5)) return true; // 2.2.0: stopa i łydka na każdym planie z siatki „Stopy” (dawniej but w kolorze skóry: czarna podeszwa, szpara w kostce)
     if (stroj && n === 6) return true; // getr; stopa i kostka (7–8) zostają w kolorze skóry (skoraJednolita.ujednolicSkore)
     return cywil ? n === 5 || n === 6 || n === 7 || n === 3 || (n === 0 && P.getY(v) < 0.98) : n === 11; };
   const wy: number[] = []; for (let t = 0; t < ix.count; t += 3) { const a = ix.getX(t), b = ix.getX(t + 1), c = ix.getX(t + 2); if (!(ukryj(a) && ukryj(b) && ukryj(c))) wy.push(a, b, c); }
@@ -926,7 +927,7 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
     else if (nazwa === "KolnierzButa") { sm.material = materialKolnierzaButa(kolB.gorna, lekka); sm.visible = !o.boso && !o.cywil && korekZeSkarpeta(h0); sm.castShadow = false; } // 2.1.20: postać 4K — korki „ze skarpetą” (buty4k)
     else if (nazwa === "Wlosy") { if (o.lysy) sm.material = skora(); else sm.material = new M({ color: o.wlosy ?? "#2b1d12" }); }
     else if (nazwa === "Skora") sm.material = skora();
-    else if (nazwa === "Stopy") { sm.material = skora(); sm.visible = !!o.boso; } // 2.1.20: bose stopy (plaża) — ta sama skóra
+    else if (nazwa === "Stopy") { sm.material = skora(); sm.visible = !!o.boso; if (o.boso) sm.userData.wszystkieLod = true; } // 2.1.20: bose stopy (plaża) — ta sama skóra
     else if (nazwa === "Lajkry") sm.material = c4k ? (matSpod ??= new M({ color: o.spodenki })) : skora(); // 1.6.6: pas uda pod nogawką — ten sam materiał co skóra: lajkry maluje shader bielizny (bieliznaWSkorze) od skośnego brzegu nogawki / cięcia w górę, niżej skóra bez szwu koloru
     else if (nazwa === "Skarpety") sm.material = c4k ? (matSpod ??= new M({ color: o.spodenki })) : o.cywil ? new M({ color: o.skarpety ?? "#f4f4f4" }) : skarp.styl === "klasyczne" ? (matGetry ??= materialGetrow(o.getry, styl.getry, odcienSkory(o.skora), lekka, false, sredniaTeksturySkory(zrodlo.scene, PAS_NOGI))) // klasyczny getr ze stopą: ta sama tkanina do buta
       : (matSkarpet = materialSkarpety(skarp, lekka)); // getr cięty nad kostką, pod nim skarpeta antypoślizgowa (kropki, ściągacz, taśma)

@@ -10,6 +10,8 @@ import { wczytajDaneGry } from "../../src/ui/zapis";
 import { ligaFP, symulujMecz } from "../../src/engine/futsalPlaza/liga";
 import { obiektDruzyny } from "../../src/engine/futsalPlaza/obiekty";
 import { MeczGrany3D } from "../../src/ui/mecz3d/MeczGrany3D";
+import "../../src/ui/mecz3d/ubiorPostaci"; // haki ubioru i emocji jak w aplikacji (ui/leniwe/trojwymiar)
+import "../../src/ui/mecz3d/emocjePostaci";
 import { scenaMeczuFP } from "../../src/ui/futsalPlaza/scenaMeczuFP";
 import { HERBY_FUTSAL } from "../../src/data/herbyFutsal";
 import { naszywkiProjektu } from "../../src/ui/naszywkiObraz";

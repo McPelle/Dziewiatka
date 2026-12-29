@@ -25,6 +25,8 @@ import { brzegCzapki, czapkaZimowaGlowy, limitPodCzapka, SRODEK_CZASZKI, type Cz
 import { glowaKart4k, wagiTozsamosci, przyczepDoGlowy, DOPAS_S, DOPAS_T } from "./three/wlosy/wlosyModelu";
 import { daneGlowy } from "./three/twarz3d";
 import { getryNadKolanemWariantu, getrZeSkory4k, goraGetra4k, ochraniaczeKolanZeSkory, pasGetraNaSkorze } from "./three/wyglad3d2110";
+import { maskaOchronna3d } from "./three/maska3d";
+import { ustawStanStroju } from "./three/zasoby/tkaniny";
 import { mapyDzianiny } from "./three/postac4k/dzianina4k";
 import { zrodlo4k } from "./jakosc4k/tekstury3d";
 import type { Zawodnik } from "../engine/types";
@@ -127,9 +129,19 @@ export function synchronizujProgGetrow(rig: Rig, g: { wariant: string; gora: num
   const u = r.stroj?.getry?.userData?.uProg; if (u) u.value = nowy;
   if (r.styl) r.styl.getry = nowy;
 }
+/** 2.2.0: górny brzeg getra na planach 1–2 (scalona siatka stroju) — piksele getra wyżej znikają, pod nimi jest skóra planu. */
+function goraGetraLod(mat: THREE.Material): { value: number } {
+  const ud = mat.userData as { goraGetraLod?: { value: number } }; if (ud.goraGetraLod) return ud.goraGetraLod;
+  const u = { value: 9 }, prev = mat.onBeforeCompile, klucz = mat.customProgramCacheKey;
+  mat.onBeforeCompile = (sh, r) => { prev.call(mat, sh, r); sh.uniforms.uGoraGL = u;
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying float vYGL;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvYGL = position.y;");
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vYGL; uniform float uGoraGL;").replace("#include <color_fragment>", "#include <color_fragment>\nif (vYGL > uGoraGL && vYGL < 0.56) discard;"); }; // spodenki zaczynają się na 0,67 m
+  mat.customProgramCacheKey = () => `${klucz.call(mat)}|goraGL`; mat.needsUpdate = true; ud.goraGetraLod = u; return u;
+}
 export function warstwyPoUtworzeniu(rig: Rig | undefined, ub: Ubior) {
   if (!rig) return;
   if (ub.nogi && !rig.korzen.userData.boso) { synchronizujProgGetrow(rig, ub.nogi.getry); getryKompletu(rig, ub); } // 2.1.20 (sesja 5): plaża boso — bez getrów, ochraniaczy i ich opasek
+  if (ub.maska !== undefined) maskaOchronna3d(rig, ub.maska); // 2.2.0: maska po złamaniu nosa
   if (ub.czapka?.rodzaj === "zimowa") czapkaZimowa3d(rig, ub.czapka.kolor); else czapkaBramkarza(rig, ub.czapka?.kolor ?? null); // 1.19 C: czapka zimowa z nawyku
   const dl = ub.spodnieBramkarza ? "spodnie" : ub.lajkry?.dlugosc;
   if (!dl || dl === "krotkie" || dl === "udo") return; // 1.6.6: krótkie i do połowy uda kończą się równo z nogawką (cięcie z stworzModel)
@@ -138,7 +150,7 @@ export function warstwyPoUtworzeniu(rig: Rig | undefined, ub: Ubior) {
   const c = new THREE.Color(kolor);
   rig.korzen.traverse((o) => {
     const sm = o as THREE.Mesh; if (!sm.isMesh) return;
-    if (sm.userData.czesc === "Skora") { const U = lajkryWSkorze(sm.material as THREE.Material); U.uLajk.value.copy(c); U.uCut.value = ciecie; }
+    if (sm.userData.czesc === "Skora" || sm.userData.czesc === "SkoraLod") { const U = lajkryWSkorze(sm.material as THREE.Material); U.uLajk.value.copy(c); U.uCut.value = ciecie; }
     // 1.6.3: getr opuszczony/zrolowany — nad nim lajkry (długie do kostki), nie skóra łydki
     if (sm.userData.czesc === "Getry") (sm.material as THREE.Material).userData.uLajG?.value.set(c.r, c.g, c.b, ciecie);
   });
@@ -348,6 +360,10 @@ function getryKompletu(rig: Rig, ub: Ubior) {
     const sm = o as THREE.Mesh; if (!sm.isMesh) return;
     const cz = sm.userData.czesc as string | undefined;
     if (cz === "Skora") { const U = lajkryWSkorze(sm.material as THREE.Material); const pas = pasGetraNaSkorze(rig, n.getry.wariant, n.getry.gora); U.uGetUkryj.value = pas?.ukryj ? 1 : 0; if (pas) { U.uGetK.value.copy(kolor); U.uGetOd.value = pas.od; U.uGetDo.value = pas.do; } /* 2.1.11: do kolana (tuż pod rzepką) i nad kolano — nad siatką getra */ else { U.uGetOd.value = 9; U.uGetDo.value = 9; } }
+    // 2.2.0: plan średni i daleki (kamera TV) pokazuje TEN SAM ubiór nóg co zbliżenie: brzeg getra na wysokości wariantu, dzianina nad
+    // kolanem, długie lajkry (dawniej z daleka każdy miał getr do 0,506 m i gołe kolana — ubiór „przeskakiwał” przy zmianie planu)
+    if (cz === "StrojLod" && getrZeSkory4k(rig)) goraGetraLod(sm.material as THREE.Material).value = Math.min(9, n.getry.wariant === "nadKolano" ? 9 : goraGetra4k(n.getry.wariant, n.getry.gora));
+    if (cz === "SkoraLod") { const L = lajkryWSkorze(sm.material as THREE.Material), nad = n.getry.wariant === "nadKolano"; L.uGetUkryj.value = 0; L.uGetK.value.copy(kolor).multiplyScalar(1 / 0.86); L.uGetOd.value = nad ? 0.49 : 9; L.uGetDo.value = nad ? n.getry.gora : 9; }
     if (cz !== "Getry") return;
     const U = getryWMaterial(sm.material as THREE.Material);
     const prog = (rig as { styl?: { getry?: number } }).styl?.getry ?? 9; // próg getra opuszczonego w modelu (DNA) — ten sam co w pilkarzModel
@@ -573,4 +589,16 @@ export function kamizelkaGps3d(rig: Rig | undefined, k: import("../engine/genera
   const m = new THREE.Mesh(geoModulu, mat); m.name = "modulGps";
   // w pozie bazowej (jak numer na plecach w pilkarzModel): plecy na wysokości łopatek, tuż za powierzchnią koszulki; attach — ten sam świat
   const g0 = rig.korzen.parent ?? rig.korzen; m.position.set(0, 1.52, -0.128); g0.add(m); g0.updateMatrixWorld(true); kosc.attach(m);
+}
+
+// ——— 2.2.0 UBIÓR: piasek plaży na skórze nóg i stroju ———
+/** Ilość piasku 0..1 (rośnie z minutą meczu): skóra stóp, goleni i kolan (bielizna3d.GLSL_PIASEK) oraz koszulka i spodenki (tkaniny). */
+/** 2.2.0: skarpeta mokra razem z getrem (dawniej w deszczu getr ciemniał, a skarpeta zostawała jasna — wyglądała na inny kolor). */
+export function mokreSkarpety(rig: Rig | undefined, mokro: number) {
+  rig?.korzen.traverse((o) => { const u = ((o as THREE.Mesh).material as THREE.Material | undefined)?.userData?.skarpety as { uSkMokre?: { value: number } } | undefined; if (o.userData.czesc === "Skarpety" && u?.uSkMokre) u.uSkMokre.value = mokro; });
+}
+export function piasekNaPostaci(rig: Rig | undefined, ile: number) {
+  if (!rig) return; const st = rig.stroj;
+  rig.korzen.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && (m.userData.czesc === "Skora" || m.userData.czesc === "Stopy")) bieliznaWSkorze(m.material as THREE.Material).uPiasek.value = ile; });
+  for (const x of [st?.kosz, st?.spod]) if (x) ustawStanStroju(x, { brud: 0.06, bloto: ile * 0.55, mokro: 0, piasek: true });
 }

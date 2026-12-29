@@ -124,6 +124,7 @@ export interface Zawodnik {
   wyglad?: import("./wygladOsoby").WygladOsoby; // 2.0.0: wygląd z edytora (kreator zawodnika) — nadpisania na DNA, starzeje się wspólnym generatorem
   napisKoszulki?: import("./napisKoszulki").NapisKoszulki; // łatka 1.12: napis nad numerem (brak = nazwisko) — wg szczebla (engine/napisKoszulki)
   rejestracja?: import("./rejestracjaZawodnika").RejestracjaZawodnika; // łatka 1.12: rejestracja w Extranecie PZPN przy tworzeniu (karta, klub macierzysty, smaczki)
+  maskaDo?: number; // 2.2.0: dzień gry, do którego zawodnik po złamaniu nosa gra w masce ochronnej (generatorUbioru/maska; brak — bez maski)
   slady?: import("./generatorStarzenia/historia").SladyKariery; // 2.0.0: trwałe ślady kariery (złamany nos, blizna) po urazach
   agent?: string; // agent piłkarski (profesjonaliści) — negocjuje kontrakt
   zapisy?: import("./kontrakty/zapisy").ZapisyZawodnika; // 2.1.9: zapisy umowy (hala i plaża, premie za awans/utrzymanie/występy/lojalność, spadek, świadczenia, szkoła) — engine/kontrakty/zapisy

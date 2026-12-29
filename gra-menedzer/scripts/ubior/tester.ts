@@ -24,6 +24,8 @@ import { roznica } from "../../src/engine/generatorUbioru/wspolne";
 import { kolorBielizny, nawykRekawa } from "../../src/engine/generatorUbioru";
 import { KOMPLETY_UEFA, KOMPLETY_PZPN, KOMPLETY_ZPN } from "../../src/engine/generatorSedziow/stroje";
 import { kontrastRekawiczek, KONTRAST_REKAWICZEK, widocznePrzyDloni } from "../../src/engine/generatorUbioru/rekawiczki";
+import fs from "node:fs";
+import { sprawdzMaske } from "./test_maska";
 import { sprawdzKontrast } from "./test_kontrast";
 import { przepisKoloruSkarpet } from "../../src/engine/kompletMeczowy/getry";
 
@@ -215,6 +217,16 @@ const K = komplety();
 const T: Record<string, (k: Kompl[]) => void> = { zawodnicy, progi, determinizm, lawka, kolory, rozklad };
 if (tryb === "wszystko" || tryb === "kontrast") { const w = sprawdzKontrast(); console.log(`════════ KONTRAST KOMPLETÓW (3 dyscypliny): ${w.linia} ════════`); ok(w.bledy.length === 0, `kontrast: ${w.bledy.slice(0, 5).join("; ")}`); }
 for (const [nz, f] of Object.entries(T)) if (tryb === "wszystko" || tryb === nz) f(K);
+// 2.2.0: maska ochronna (reguła i skorupa 3D), brak biżuterii na modelach meczu, getr nad brzegiem znika także w deszczu
+async function stroj3d() {
+  if (tryb !== "wszystko" && tryb !== "maska") return;
+  console.log(`════════ ${await sprawdzMaske(ok)} ════════`);
+  const zr = (f: string) => fs.readFileSync(new URL(`../../src/ui/three/${f}`, import.meta.url), "utf8");
+  ok(!/kolczyk|lancuszek|obraczk/i.test(zr("twarzModelu.ts") + zr("sprzet3d.ts") + zr("pilkarzModel.ts")), "biżuteria na modelu meczowym (kolczyki tylko na portrecie)");
+  ok(/if \(gOdslon\) discard;/.test(zr("pilkarzModel.ts")) && !/vec3\(-1\.0\)/.test(zr("pilkarzModel.ts")), "getr: znacznik odsłonięcia skóry nie może być kolorem (mokra tkanina: pow z liczby ujemnej = biała plama na kolanie)");
+}
+void stroj3d().then(() => {
 for (const p of przyklady) console.log("  ✗ " + p);
 console.log(`\n${bledy ? "✗" : "✓"} testów: ${testy}, błędów: ${bledy}`);
 process.exit(bledy ? 1 : 0);
+});
