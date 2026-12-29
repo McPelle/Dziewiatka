@@ -9,7 +9,7 @@ import { rozgrywkiMeczu } from "./rozgrywki";
 import type { MeczOpis, Naszywka, NaszywkiMeczu, PucharUefa, Rozgrywki, WersjaStroju } from "./typy";
 import { zrodlo } from "./zrodla";
 import { naszywkiReprezentacji, type StanRepr } from "./reprezentacje";
-import { honorowaLM, klubowyMistrzSwiata, obroncaUefa, skrotZpnKlubu, triumfyUefa } from "./kluby";
+import { honorowaLM, klubowyMistrzSwiata, obroncaUefa, skrotZpnKlubu, triumfyUefa, wojZwiazkuKlubu } from "./kluby";
 import { naszywkiLigiZagranicznej } from "./zagraniczne";
 
 export type StanNaszywek = Pick<StanGry, "ligi" | "kluby" | "sezon"> & { trofeaKlubow?: StanGry["trofeaKlubow"]; historia?: StanGry["historia"]; mojKlub?: string } & StanRepr;
@@ -68,7 +68,7 @@ export function naszywkiDlaRozgrywek(s: StanNaszywek, r: Rozgrywki, klubId: stri
       const zpn = skrotZpnKlubu(s, klubId);
       // prawdziwy znak organizatora: logo wojewódzkiego ZPN (Warmińsko-Mazurski — logo własnego pucharu WPP); województwo klubu,
       // bo liga centralna (np. III liga w PP ZPN) nie wskazuje związku. Brak logo w zasobach → odznaka PP ZPN gry (naszywkiObraz).
-      const k = s.kluby[klubId]; const woj = k?.przynaleznosc?.woj ?? k?.woj;
+      const woj = wojZwiazkuKlubu(s, klubId);
       out.push({ id: `ppzpn:${zpn ?? r.nazwaLigi ?? ""}`, nazwa: `Logo ${zpn ?? "ZPN"} — Puchar Polski na szczeblu ZPN`, emblemat: { typ: "liga", nazwaLigi: r.nazwaLigi ?? "", poziom: r.poziom, zpn: true, woj, podpis: zpn ?? "ZPN" }, miejsce: "rekawPrawy", maxCm2: 81, styl: { tlo: "#ffffff", obwodka: "#1d3d8f", promien: 1.2 }, pewnosc: "gra", zrodla: [zrodlo("ix140")], uwaga: "PP na szczeblu ZPN/podokręgu: brak obowiązku naszywki — gra naszywa znak związku-organizatora (logo wojewódzkiego ZPN)" });
       break;
     }

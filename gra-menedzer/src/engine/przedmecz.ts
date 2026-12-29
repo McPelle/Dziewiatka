@@ -9,6 +9,7 @@ import { imieINazwisko } from "./odmiana";
 import { czKlubu } from "./audyt2026/rodzaj";
 import { przemowaTrenera, reakcjaSzatni } from "./generatorRozmow/przemowy"; // łatka 2.0.1: mowa i reakcje z generatora rozmów (oba tryby)
 import { tekstRozmowy } from "./generatorRozmow/rejestr";
+import { tekstZnany, zapamietajTekst } from "./generatorRozmow/unikat"; // G21 (2.1.27): ślad zdań osoby z poprzedniego meczu
 import { kontrolaOchraniaczy } from "./kompletMeczowy/kontrolaOchraniaczy"; // łatka 1.4: kontrola ochraniaczy przed meczem
 
 export type MowaPrzed = "motywacja" | "spokoj" | "taktyka" | "kibice" | "presja" | "kapitan";
@@ -88,7 +89,7 @@ export function rozmowySzatni(s: StanGry, m: MeczLive, etap: "przebranie" | "wyj
     dodaj("asystent", `${W("asystent", ["Panowie, za pięć minut wychodzimy na rozgrzewkę.", "Pięć minut i wychodzimy na rozgrzewkę, panowie.", "Za pięć minut rozgrzewka. Zbierajcie się powoli."])} ${br ? W("asystent|br", [`${br.nazwisko} — ty wcześniej, z trenerem bramkarzy.`, `${br.nazwisko}, ty idziesz pierwszy — trener bramkarzy już czeka.`, `${br.nazwisko} — wychodzisz wcześniej, bramkarze mają swoją rozgrzewkę.`]) : ""}`.trim());
   } else {
     // kontrola sprzętu przed wyjściem: ochraniacze (obowiązkowe, zakryte getrem) — deterministyczne smaczki, bez kar w meczu
-    for (const q of kontrolaOchraniaczy(xi.map((z) => ({ id: z.id, nazwisko: z.nazwisko, dna: z.dna, wiek: z.wiek, bramkarz: z.poz === "BR" })), { poziom: k.ja.poziom, klucz: `${s.sezon}:${k.ja.id}:${k.on.id}:${m.moja}` }).slice(0, 2))
+    for (const q of kontrolaOchraniaczy(xi.map((z) => ({ id: z.id, nazwisko: z.nazwisko, dna: z.dna, wiek: z.wiek, bramkarz: z.poz === "BR" })), { poziom: k.ja.poziom, klucz: `${s.sezon}:${k.ja.id}:${k.on.id}:${m.moja}`, wariant: nrMeczu(s, m) }).slice(0, 2)) // G21: wariant zdania z numeru meczu
       dodaj(q.kto === "trener" ? "trener" : q.kto === "sedzia" ? "asystent" : "kitman", q.tekst);
     const W = <T>(kto: string, w: T[]) => rot(s, m, kto, w);
     if (br) dodaj(br, W(`br|${br.id}`, ["Obrona, gadamy ze sobą przy stałych fragmentach. Każdy ma swojego!", "Przy rożnych krzyczę ja — słuchajcie mnie i nikt nie zostaje sam.", "Stałe fragmenty: każdy pilnuje swojego, nie patrzymy tylko na piłkę!"]));
@@ -151,11 +152,22 @@ export function mowaPrzedMeczem(s: StanGry, m: MeczLive, t: MowaPrzed, opcje?: {
   m.przedmecz = { ...(m.przedmecz ?? {}), mowa: t };
   // łatka 2.0.1: słowa trenera i reakcje szatni składa wspólny generator rozmów (unikalne w zapisie); skutki bez zmian
   try {
-    tekst = przemowaTrenera(s, { rodzaj: "przed", typ: t, klubId: moj(m).klubId, rywalId: rywal(m).klubId, uSiebie: k.uSiebie, derby: opcje?.derby, underdog: k.underdog, faworyt: k.faworyt, formacja: s.taktyka.formacja, pressing: s.taktyka.pressing, kapitan: kap });
+    // G21 (2.1.27): ta sama osoba nie powtarza zdania z poprzedniego meczu — zdania z mowy i reakcji zapisane w pamięci tekstów
+    // rozmów (generatorRozmow/unikat: ślad „osoba|mecz|zdanie”), przy powtórce kolejny wariant z tego samego generatora (bez losowania)
+    const nr = nrMeczu(s, m);
+    const slad = (kto: string, n: number, z: string) => `g21|${kto}|${n}|${z}`;
+    const zdaniaT = (x: string) => x.split(/(?<=[.!?…])\s+/).map((z) => z.replace(/[„”"]/g, "").trim()).filter((z) => z.length >= 12 && !z.startsWith("("));
+    const bylo = (kto: string, x: string) => zdaniaT(x).some((z) => tekstZnany(s, slad(kto, nr - 1, z)));
+    const zapamietaj = (kto: string, x: string) => { for (const z of zdaniaT(x)) zapamietajTekst(s, slad(kto, nr, z)); };
+    const dP = { rodzaj: "przed" as const, typ: t, klubId: moj(m).klubId, rywalId: rywal(m).klubId, uSiebie: k.uSiebie, derby: opcje?.derby, underdog: k.underdog, faworyt: k.faworyt, formacja: s.taktyka.formacja, pressing: s.taktyka.pressing, kapitan: kap };
+    let ziarnoP: string | undefined;
+    for (let p = 0; p < 8; p++) { const zp = p ? `${dP.klubId}|${s.sezon}|${s.kolejka}|${t}|g21|${p}` : undefined; if (!bylo("trener", przemowaTrenera(s, { ...dP, ziarno: zp }, { zapisz: false }))) { ziarnoP = zp; break; } }
+    tekst = przemowaTrenera(s, { ...dP, ziarno: ziarnoP });
+    zapamietaj("trener", tekst);
     const nastr = e >= 0.03 ? "plus" : e >= 0 ? "zero" : "minus";
     // G21 (2.1.26): dwie osoby w jednej szatni nie odpowiadają tym samym zdaniem (dotąd każda reakcja z osobnej pamięci fraz)
     const uzyte = new Set<string>();
-    reakcje.forEach((r, i) => { if (!r.kat && !r.tekst.startsWith("Na trzy!")) { let t = ""; for (let p = 0; p < 8; p++) { t = reakcjaSzatni(s, nastr, `${tekst.length}|${r.id}|${i}|${s.kolejka}|${s.sezon}${p ? `|${p}` : ""}`); if (!uzyte.has(t)) break; } uzyte.add(t); r.tekst = t; } });
+    reakcje.forEach((r, i) => { if (!r.kat && !r.tekst.startsWith("Na trzy!")) { let t = ""; for (let p = 0; p < 8; p++) { t = reakcjaSzatni(s, nastr, `${tekst.length}|${r.id}|${i}|${s.kolejka}|${s.sezon}${p ? `|${p}` : ""}`); if (!uzyte.has(t) && !bylo(r.id, t)) break; } uzyte.add(t); r.tekst = t; zapamietaj(r.id, t); } });
   } catch { /* zostaje tekst bazowy */ }
   return { efekt: e, opis, tekst, reakcje };
 }

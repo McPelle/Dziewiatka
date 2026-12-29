@@ -117,7 +117,7 @@ export function materialKibica3D(U: Record<string, { value: number }>, barwy: Re
   m.onBeforeCompile = (sh) => {
     for (const k of Object.keys(U)) sh.uniforms[k] = U[k];
     sh.uniforms.uNocWys3 = noc?.uNocWys ?? { value: 0 }; sh.uniforms.uRozbl3 = noc?.uRozbl ?? { value: 0 };
-    sh.uniforms.uLod = U_LOD; sh.uniforms.uZima = U_UBIOR.uZima; sh.uniforms.uCzapki = U_UBIOR.uCzapki; Object.assign(sh.uniforms, barwy);
+    sh.uniforms.uLod = U_LOD; sh.uniforms.uZima = U_UBIOR.uZima; sh.uniforms.uCzapki = U_UBIOR.uCzapki; sh.uniforms.uLato = U_UBIOR.uLato; Object.assign(sh.uniforms, barwy);
     const un = Object.keys(U).map((k) => `uniform float ${k};`).join(" ");
     sh.vertexShader = sh.vertexShader
       .replace("#include <common>", `#include <common>
@@ -156,7 +156,7 @@ float fala = uFala * smoothstep(0.5, 0.0, dK); transformed.y += fala * (0.45 + 0
 if (uLod > 0.0 && distance(wpK.xyz, cameraPosition) > uLod * (0.8 + 0.4 * aDna.x)) transformed = vec3(0.0); // dalej: impostor z atlasu (granica rozmyta per kibic — bez widocznego szwu)
 #endif`);
     sh.fragmentShader = sh.fragmentShader
-      .replace("#include <common>", "#include <common>\nuniform float uNocWys3; uniform float uRozbl3; varying float vYw3;\nvarying float vInd; varying float vLat; varying float vGosc; varying float vCz; varying vec3 vNl; varying float vDna; varying float vYl; varying float vMlyn; varying vec3 vKurtka; varying vec2 vLok;\nvec3 lin(vec3 c) { return pow(c, vec3(2.2)); }\n" + GLSL_STARZENIE_KIBICA + GLSL_UBIOR_DEKL + GLSL_UBIOR)
+      .replace("#include <common>", "#include <common>\nuniform float uNocWys3; uniform float uRozbl3; uniform float uLato; varying float vYw3;\nvarying float vInd; varying float vLat; varying float vGosc; varying float vCz; varying vec3 vNl; varying float vDna; varying float vYl; varying float vMlyn; varying vec3 vKurtka; varying vec2 vLok;\nvec3 lin(vec3 c) { return pow(c, vec3(2.2)); }\n" + GLSL_STARZENIE_KIBICA + GLSL_UBIOR_DEKL + GLSL_UBIOR)
       .replace("#include <color_fragment>", `#include <color_fragment>
 // wygląd z DNA miejsca
 float d1 = vDna, d2 = fract(vDna * 7.13 + vInd), d3 = fract(vDna * 13.7 + 0.31), d4 = fract(vInd * 5.9 + vDna * 3.1);
@@ -170,12 +170,12 @@ wlosy = mix(wlosy, lin(vec3(0.66, 0.65, 0.63)), stK.x * 0.9);
 if (stK.y > 0.5) wlosy = skora * 0.97;
 // czapki: zimowe z mechanizmu pogody (U_UBIOR.uCzapki — ten sam próg z DNA co w atlasie) + przez cały rok czapki z daszkiem
 bool zimowa = czapkaKibica(vInd) > 0.5;
-bool czapka = zimowa || d3 < 0.1;
+bool czapka = zimowa || d3 < (uLato > 0.5 ? 0.32 : 0.1); // 2.1.27 (G58): latem na plaży czapki z daszkiem u ok. 1/3 (MODEL)
 vec3 kolCzapki = zimowa ? kolorCzapki(vInd, vGosc) : d3 < 0.05 ? barwa1(vGosc) : lin(vec3(0.12, 0.13, 0.15));
 float kurtka = kurtkaKibica(vInd, vMlyn), szal = szalikKibica(vInd, vMlyn);
 vec3 tulow = mix(vColor, vKurtka, kurtka) * (0.9 + 0.2 * d4);
 vec3 spodnie = lin(d4 < 0.45 ? vec3(0.2, 0.27, 0.42) : d4 < 0.75 ? vec3(0.09, 0.09, 0.1) : d4 < 0.9 ? vec3(0.32, 0.33, 0.35) : vec3(0.55, 0.48, 0.36));
-vec3 buty = d2 > 0.6 ? lin(vec3(0.85)) : lin(vec3(0.08));
+vec3 buty = (uLato > 0.5 && d3 > 0.55) ? skora * 0.95 : d2 > 0.6 ? lin(vec3(0.85)) : lin(vec3(0.08)); // 2.1.27 (G58): latem część w klapkach / boso (MODEL)
 vec3 c = vColor; // góra: koszulka/kurtka (barwy klubu, sektor gości)
 if (vCz < 0.5) c = szal > 0.5 ? kolorSzalika(0.75, vGosc) * 0.92 : skora; // szyja owinięta szalikiem — jednolity zwój (prążki na kilku trójkątach szyi dawały poszarpane ciemne plamy pod brodą)
 else if (vCz < 1.05) c = tulow; // ramię (rękaw)
@@ -183,7 +183,7 @@ else if (vCz < 1.2) c = kurtka > 0.5 ? tulow : skora; // przedramię: rękaw kur
 else if (vCz < 1.5) { c = tulow; // tułów: koszulka/kurtka; szalik na szyi — pas u góry i u części zwisające końce
   float pas = step(0.36, vLok.y), konce = step(0.5, fract(vInd * 2.31)) * step(abs(vLok.x - 0.18), 0.09) * step(-0.25, vLok.y) * step(0.3, vNl.z); // końce tylko z przodu
   if (szal > 0.5 && max(pas, konce) > 0.5) c = kolorSzalika(pas > 0.5 ? vLok.x * 5.0 : vLok.y * 6.0, vGosc); }
-else if (vCz < 2.5) c = spodnie;
+else if (vCz < 2.5) c = (uLato > 0.5 && d4 < 0.7 && vLok.y < 0.02) ? skora : spodnie; // 2.1.27 (G58): latem szorty — goła łydka poniżej kolana u ok. 70% (MODEL)
 else if (vCz < 3.5) c = buty;
 else if (vCz < 4.5) { // głowa: włosy z tyłu i na czubku (albo czapka), twarz z przodu
   // 2.1.20: głowa z modelu 4K — włosy z położenia w spoczynku (vLok: x = przód/tył, y = wysokość w głowie): czubek i tył od

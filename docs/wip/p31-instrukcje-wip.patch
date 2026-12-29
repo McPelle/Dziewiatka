@@ -1,0 +1,349 @@
+diff --git a/gra-menedzer/scripts/taktyka-p31/tester.ts b/gra-menedzer/scripts/taktyka-p31/tester.ts
+index 8c21a1de0..418585341 100644
+--- a/gra-menedzer/scripts/taktyka-p31/tester.ts
++++ b/gra-menedzer/scripts/taktyka-p31/tester.ts
+@@ -2,8 +2,8 @@
+ // pressing, instrukcje i ustawienie — jednym mechanizmem (taktykaZespolu/planWynikuAI) w meczu symulowanym (mecz.ts:
+ // przebiegGoli + planyAISym) i na żywo / w tle (meczNaZywo.ts: planyAILive + tempoGoli).
+ //   npx tsx scripts/taktyka-p31/tester.ts
+-// P31 („brakują dwie instrukcje”): w repozytorium nie ma opisu, których dwóch instrukcji brakuje (RAPORT_SESJA6 i
+-// taktykaZespolu/README wymieniają 7 zrobionych) — tester sprawdza tylko istniejące 16 instrukcji (efekt ≠ 0, oba silniki).
++// P31 („więcej instrukcji indywidualnych”): dwie brakujące instrukcje — „nie wdawaj się w pojedynki” i wyjście bramkarza
++// (wysoko / normalnie / zostań na linii) — sekcja 6: efekt ≠ 0, ten sam w symulacji i na żywo, AI i AUTO, determinizm, zapis.
+ import { ustawZiarno } from "../testy-gry/srodowisko";
+ import { SCIEZKI } from "../../src/data/sciezki";
+ import { nowaGra } from "../../src/engine/swiat";
+@@ -12,7 +12,11 @@ import { formacjaAI } from "../../src/engine/sezon";
+ import { krokMinuty, rozpocznijMeczNaZywo, tempoGoli, type MeczLive } from "../../src/engine/meczNaZywo";
+ import { mnoznikPlanuAI, planyAISym, planyNaWynikAI, zastosujPlanyAI } from "../../src/engine/taktykaZespolu/planWynikuAI";
+ import { INSTRUKCJE_ZAW, NAST_MN } from "../../src/engine/taktyka";
+-import { efektInstrukcji } from "../../src/engine/taktykaZespolu/instrukcje";
++import { dobierzInstrukcje, efektInstrukcji, rel, WYJSCIA_BR } from "../../src/engine/taktykaZespolu/instrukcje";
++import { narzedziaKlubu, planZespolu } from "../../src/engine/taktykaZespolu/plan";
++import { zastosujAutoZespolu } from "../../src/engine/taktykaZespolu/auto";
++import { intencjaTaktyczna3D } from "../../src/engine/taktykaZespolu/mecz3d";
++import * as Z from "../../src/ui/zapis";
+ import { taktykaMeczu } from "../../src/engine/taktykaZespolu/hakiMeczu";
+ import type { StanGry } from "../../src/engine/types";
+ 
+@@ -120,5 +124,80 @@ console.log("\n5. Determinizm z ziarna");
+   ok(w1 === w2, `to samo ziarno → te same wyniki i plany (symulacja i na żywo): ${w1.slice(0, 80)}…`);
+ }
+ 
++// ——— 6. Nowe instrukcje P31: „nie wdawaj się w pojedynki”, wyjście bramkarza ———
++console.log("\n6. „Nie wdawaj się w pojedynki” i wyjście bramkarza (wysoko / normalnie / na linii)");
++{
++  const s = klon(); const NOWE = ["bezPojedynkow", "brWysoko", "brNaLinii"];
++  const [a, b] = pary(s, 1)[0]; const A = druzyna(s, a, b), B = druzyna(s, b, a);
++  const xi = A.sklad.map((id) => s.zawodnicy[id]), xr = B.sklad.map((id) => s.zawodnicy[id]);
++  const br = xi.find((z) => z.poz === "BR")!, pol = xi.find((z) => z.poz === "POM")!;
++  const e0 = efektInstrukcji(xi, xr, {}, {}, 1, false);
++  const eP = efektInstrukcji(xi, xr, { [pol.id]: ["bezPojedynkow"] }, {}, 1, false);
++  const eW = efektInstrukcji(xi, xr, { [br.id]: ["brWysoko"] }, {}, 1, false), eL = efektInstrukcji(xi, xr, { [br.id]: ["brNaLinii"] }, {}, 1, false);
++  ok(eP.kartki < e0.kartki && (Math.abs(eP.atak - 1) > 1e-6 || Math.abs(eP.przeciek - 1) > 1e-6), `pojedynki: mniej kartek (${eP.kartki.toFixed(3)}), atak ${eP.atak.toFixed(4)}, przeciek ${eP.przeciek.toFixed(4)}`);
++  ok(Math.abs(eW.przeciek - 1) > 1e-6 && Math.abs(eL.przeciek - 1) > 1e-6 && eW.przeciek !== eL.przeciek, `bramkarz: wysoko ${eW.przeciek.toFixed(4)}, na linii ${eL.przeciek.toFixed(4)} (≠ 1)`);
++  // sens: bramkarz dobry w wyjściach zyskuje na „wysoko” względem „na linii”, słaby — odwrotnie
++  const bramkarze = Object.values(s.zawodnicy).filter((z) => z.poz === "BR" && z.klubId);
++  const dobry = bramkarze.sort((x, y) => rel(y, WYJSCIA_BR) - rel(x, WYJSCIA_BR) || (x.id < y.id ? -1 : 1))[0], slaby = bramkarze[bramkarze.length - 1];
++  const prz = (g: typeof br, k: string) => efektInstrukcji([g, ...xi.filter((z) => z.poz !== "BR")], xr, { [g.id]: [k] }, {}, 1, false).przeciek;
++  ok(prz(dobry, "brWysoko") < prz(dobry, "brNaLinii") && prz(slaby, "brNaLinii") < prz(slaby, "brWysoko"), `dobry w wyjściach (${rel(dobry, WYJSCIA_BR).toFixed(2)}) → wysoko lepiej; słaby (${rel(slaby, WYJSCIA_BR).toFixed(2)}) → na linii lepiej`);
++  // AI (trener klubu) i AUTO dobierają je wg cech — liczba klubów z każdą instrukcją
++  const uzycie: Record<string, number> = Object.fromEntries(NOWE.map((k) => [k, 0])); let kluby = 0, sens = 0, nBR = 0;
++  for (const l of s.ligi) for (const [x, y] of pary(s, l.poziom)) {
++    const X = druzyna(s, x, y), Y = druzyna(s, y, x); const xX = X.sklad.map((id) => s.zawodnicy[id]), xY = Y.sklad.map((id) => s.zawodnicy[id]);
++    const p = planZespolu(s, x, xX, xY); kluby++;
++    for (const k of NOWE) if (Object.values(p.instr).some((l2) => l2.includes(k))) uzycie[k]++;
++    const g = xX.find((z) => z.poz === "BR"); if (g && p.instr[g.id]?.some((k) => k.startsWith("br"))) { nBR++; if ((p.instr[g.id].includes("brWysoko") ? 1 : -1) * rel(g, WYJSCIA_BR) > 0.2) sens++; }
++    for (const [id, l2] of Object.entries(p.instr)) if (l2.includes("bezPojedynkow") && rel(s.zawodnicy[id], ["dryb", "odb", "sila"]) >= -0.25) sens = -999;
++    if (narzedziaKlubu(s, x) < 2 && Object.keys(p.instr).length) sens = -999;
++  }
++  ok(NOWE.every((k) => uzycie[k] > 0), `trener AI używa nowych instrukcji (${NOWE.map((k) => `${k} ${uzycie[k]}`).join(", ")} / ${kluby} klubów)`);
++  ok(nBR > 0 && sens === nBR, `dobór wg cech: wyjście bramkarza zgodne z jego wyjściami (${sens}/${nBR}), pojedynki tylko u słabych w pojedynkach`);
++  // AUTO klubu gracza: te same reguły
++  const sA = klon(); sA.trenerLicencja = "A"; const mk = sA.mojKlub; const ryw = sA.ligi.find((l) => l.kluby.includes(mk))!.kluby.find((k) => k !== mk)!;
++  let autoN = 0, autoZgodne = 0;
++  for (const k of sA.ligi.flatMap((l) => l.kluby).slice(0, 60)) {
++    sA.mojKlub = k; const f = formacjaAI(k, sA, ryw); const xiIds = autoSklad(sA, k, f); sA.taktyka.instrukcjeZaw = { [xiIds[3]]: ["drybluj"] };
++    zastosujAutoZespolu(sA, xiIds, { klubId: ryw === k ? mk : ryw, formacja: "4-4-2" });
++    const oczek = dobierzInstrukcje(xiIds.map((id) => sA.zawodnicy[id]), autoSklad(sA, ryw === k ? mk : ryw, "4-4-2").map((id) => sA.zawodnicy[id]), 3).instr;
++    const ma = (src: Record<string, string[]>) => NOWE.flatMap((kk) => Object.entries(src).filter(([, l2]) => l2.includes(kk)).map(([id]) => `${kk}:${id}`)).sort().join();
++    if (ma(sA.taktyka.instrukcjeZaw ?? {})) autoN++;
++    if (ma(sA.taktyka.instrukcjeZaw ?? {}) === ma(oczek)) autoZgodne++;
++    const l3 = sA.taktyka.instrukcjeZaw?.[xiIds[3]] ?? []; if (l3.includes("drybluj") && l3.includes("bezPojedynkow")) autoZgodne = -999;
++  }
++  sA.mojKlub = mk;
++  ok(autoN > 0 && autoZgodne === 60, `asystent AUTO ustawia nowe instrukcje tymi samymi regułami (${autoN} klubów z nimi, zgodnych ${autoZgodne}/60, bez „drybluj” + „pojedynki”)`);
++  // ten sam efekt w symulacji i na żywo (klub z nowymi instrukcjami)
++  let para: [string, string] | undefined;
++  for (const l of s.ligi) for (const [x, y] of pary(s, l.poziom)) if (!para) { const X = druzyna(s, x, y), Y = druzyna(s, y, x); const p = planZespolu(s, x, X.sklad.map((id) => s.zawodnicy[id]), Y.sklad.map((id) => s.zawodnicy[id])); if (Object.values(p.instr).some((l2) => l2.some((k) => NOWE.includes(k)))) para = [x, y]; }
++  if (para) {
++    const [x, y] = para, X = druzyna(s, x, y), Y = druzyna(s, y, x);
++    const tS = taktykaMeczu(s, x, y, X.sklad, Y.sklad);
++    const m = rozpocznijMeczNaZywo(s, x, y, { tlo: true, dom: { sklad: X.sklad, formacja: X.formacja, nastawienie: X.nastawienie }, gosc: { sklad: Y.sklad, formacja: Y.formacja, nastawienie: Y.nastawienie } });
++    const tL = taktykaMeczu(s, x, y, m.dom.naBoisku, m.gosc.naBoisku);
++    const bez = JSON.parse(JSON.stringify(tS.pD)); for (const id of Object.keys(bez.instr)) bez.instr[id] = bez.instr[id].filter((k: string) => !NOWE.includes(k));
++    ok(JSON.stringify(tS) === JSON.stringify(tL) && Object.values(tS.pD.instr).some((l2) => l2.some((k) => NOWE.includes(k))), `${x}: nowe instrukcje w planie — ten sam plan i efekt w symulacji i na żywo (atak ${tS.eD.atak.toFixed(4)}, przeciek ${tS.eD.przeciek.toFixed(4)}, kartki ${tS.eD.kartki.toFixed(4)})`);
++    // 3D: pozycja wyjścia bramkarza z planu (ten sam plan zespołu)
++    const g = X.sklad.map((id) => s.zawodnicy[id]).find((z) => z.poz === "BR")!;
++    const celBR = (ins: string[]) => { const s3 = klon(); const k3 = s3.mojKlub; s3.mojKlub = "__brak"; const p = planZespolu(s3, x, X.sklad.map((id) => s3.zawodnicy[id]), Y.sklad.map((id) => s3.zawodnicy[id])); p.instr[g.id] = ins; s3.mojKlub = k3;
++      const it = intencjaTaktyczna3D(s3, { klubId: x, rywalId: y, naBoisku: X.sklad, formacja: X.formacja, nastawienie: "zrownowazone", plan: p } as never, "obrona", { x: 50, y: 34 } as never);
++      return it.zawodnicy.find((z: { id: string }) => z.id === g.id)!.cel.x; };
++    let c3: number[] = []; try { c3 = [celBR(["brWysoko"]), celBR([]), celBR(["brNaLinii"])]; } catch (e) { console.log(`   3D: ${(e as Error).message}`); }
++    ok(c3.length === 3 && c3[0] > c3[1] && c3[1] > c3[2], `3D: bramkarz wysoko / normalnie / na linii — x celu ${c3.map((v) => v.toFixed(1)).join(" / ")}`);
++  } else ok(false, "brak klubu AI z nowymi instrukcjami");
++  // determinizm i zapis/odczyt instrukcji w stanie (gra ciągła = po wczytaniu)
++  const d1 = JSON.stringify(dobierzInstrukcje(xi, xr, 3)), d2 = JSON.stringify(dobierzInstrukcje(xi, xr, 3));
++  ok(d1 === d2, "determinizm doboru instrukcji (te same cechy → te same instrukcje)");
++  const sZ = klon(); sZ.trenerLicencja = "A"; const xiZ = autoSklad(sZ, sZ.mojKlub, sZ.taktyka.formacja);
++  const gZ = xiZ.map((id) => sZ.zawodnicy[id]).find((z) => z.poz === "BR"), pZ = xiZ.map((id) => sZ.zawodnicy[id]).find((z) => z.poz === "POM");
++  sZ.taktyka.instrukcjeZaw = { ...(gZ ? { [gZ.id]: ["brNaLinii"] } : {}), ...(pZ ? { [pZ.id]: ["bezPojedynkow"] } : {}) };
++  const sW = Z.zapisZTekstu(JSON.stringify(Z.doZapisu(JSON.parse(JSON.stringify(sZ)))));
++  const ryZ = sZ.ligi.find((l) => l.kluby.includes(sZ.mojKlub))!.kluby.find((k) => k !== sZ.mojKlub)!; const xrZ = autoSklad(sZ, ryZ, "4-4-2");
++  const t1 = taktykaMeczu(sZ, sZ.mojKlub, ryZ, xiZ, xrZ), t2 = taktykaMeczu(sW, sW.mojKlub, ryZ, xiZ, xrZ);
++  ok(JSON.stringify(sW.taktyka.instrukcjeZaw) === JSON.stringify(sZ.taktyka.instrukcjeZaw) && JSON.stringify(t1) === JSON.stringify(t2) && Object.values(t1.pD.instr).flat().includes("bezPojedynkow"), "zapis → odczyt: instrukcje gracza zachowane, ten sam plan i efekt");
++  const wy = (): string => { const s5 = klon(); const out: string[] = []; for (const [x, y] of pary(s5, 2).slice(0, 3)) { ustawZiarno(55); const w = zagrajMecz(s5, druzyna(s5, x, y), druzyna(s5, y, x), true); out.push(`${w.gd}:${w.gg}`); } return out.join(","); };
++  ok(wy() === wy(), "determinizm meczów z nowymi instrukcjami (to samo ziarno → te same wyniki)");
++}
++
+ console.log(bledy ? `\n✗ błędów: ${bledy}` : "\nOK — P33: plan trenera AI na wynik jednym mechanizmem w symulacji i na żywo");
+ process.exit(bledy ? 1 : 0);
+diff --git a/gra-menedzer/src/engine/aiZawodnika3d/decyzje.ts b/gra-menedzer/src/engine/aiZawodnika3d/decyzje.ts
+index 6165b1997..a4086f5f9 100644
+--- a/gra-menedzer/src/engine/aiZawodnika3d/decyzje.ts
++++ b/gra-menedzer/src/engine/aiZawodnika3d/decyzje.ts
+@@ -33,6 +33,8 @@ const T_SR: [number, number] = [0.3, 0.07];
+ const WSP_POZYCJI: Partial<Record<string, number>> = { SO: 0.979, LO: 1.02, PO: 1.02, LWA: 1.02, PWA: 1.02, LP: 1.018, PP: 1.018, LS: 1.018, PS: 1.018, DP: 0.985, SP: 0.985, OP: 0.985, NAP: 0.997, DN: 0.997 };
+ /** Premia użyteczności długiego podania bramkarza do przodu (MODEL, kalibracja na odgrywaczu sesji 4 do 47% podań ≥ 32 m — Opta Analyst, PL 2024/25:
+  *  przegląd 0 / 0,01 / 0,015 / 0,02 / 0,025 / 0,04 → 39 / 40 / 44 / 46 / 48 / 57% w laboratorium kształtu; 0,022 → 42,5% w laboratorium 40 meczów). */
++/** P31 — „nie wdawaj się w pojedynki”: kara użyteczności dryblingu (MODEL); próg doskoku do odbioru 0,42 → 0,54 (MODEL). */
++const KARA_DRYBLINGU_BEZ_POJEDYNKOW = 0.15;
+ const PREMIA_DLUGIE_BR = 0.03, BAZA_DLUGIE_BR = 0.03; // baza +0,03 po podpięciu decyzji nosiciela bez stałej rdzenia (lab sesji 4, 40 meczów: −0,01 → 29%, 0,03 → 45,5%)
+ interface Pamiec { przydz: Map<string, ReturnType<typeof przydzielSloty>>; plan: Map<string, PlanZespolu> }
+ const PAM = new WeakMap<StanGry, Pamiec>();
+@@ -181,7 +183,7 @@ export function decyzjeTicku(s: StanGry, m: MigawkaSwiata): IntencjaZawodnika[]
+           if (ci.zadanie === "wykonawca") { const cz: V2 = [dl - PRZEPIS_1.poleKarne.glebokosc - 1, sz / 2 + 6]; dodaj(x, cz, Math.min(tempo(x, cz), TEMPO_SFG), "sfg"); continue; }
+         }
+       }
+-      if ((x.br && !lotnyTu) || ci.zadanie === "bramka") { bramkarzDecyzja(x, pil, mamy, oni, naszaLinia, g, R, { dl, sz }, dodaj, m, rywalG.map((r) => r.id)); continue; }
++      if ((x.br && !lotnyTu) || ci.zadanie === "bramka") { bramkarzDecyzja(x, pil, mamy, oni, naszaLinia, g, R, { dl, sz }, dodaj, m, rywalG.map((r) => r.id), ci.instrukcje); continue; }
+       if (sfg) { dodaj(x, c, Math.min(tempo(x, c), naCzas ? TEMPO_SFG_NA_CZAS : TEMPO_SFG), "sfg"); continue; } // przerwa przed SFG trwa ~30 s — dojście truchtem/biegiem
+       if (mamy) {
+         // wsparcie: dwóch najbliższych daje wolną linię podania (8–15 m od piłki, z dala od rywali)
+@@ -208,7 +210,7 @@ export function decyzjeTicku(s: StanGry, m: MigawkaSwiata): IntencjaZawodnika[]
+         if ((ci.zadanie === "pressing" && !rD) || x.id === presDosr) {
+           pilne = true; zad = "pressing";
+           const nos = rywalG.find((r) => r.id === wl);
+-          if (nos && odl(x.p, nos.p) < 1.9 && wymog?.typ !== "faul") { const pt = szansaOdbioru(x.z, nos.z); if (pt + szum(x.id, "odb") > 0.42 || nos.p[0] < GE.poleGl && pt > 0.6) akcja = { typ: odl(x.p, nos.p) > 1.4 && A(x.z, "zwin") > 55 ? "wslizg" : "odbior", naKogo: nos.id, p: pt }; }
++          if (nos && odl(x.p, nos.p) < 1.9 && wymog?.typ !== "faul") { const pt = szansaOdbioru(x.z, nos.z); if (pt + szum(x.id, "odb") > (ci.instrukcje.includes("bezPojedynkow") ? 0.54 : 0.42) || nos.p[0] < GE.poleGl && pt > 0.6) akcja = { typ: odl(x.p, nos.p) > 1.4 && A(x.z, "zwin") > 55 ? "wslizg" : "odbior", naKogo: nos.id, p: pt }; }
+         } else if (ci.kryje) {
+           const cel2 = rywalG.find((r) => r.id === ci.kryje);
+           if (cel2) { c = [cel2.p[0] - 1.6, cel2.p[1] + (sz / 2 - cel2.p[1]) * 0.08]; zad = "kryje"; } // od strony własnej bramki
+@@ -363,7 +365,8 @@ export function decyzjaZPilka(s: StanGry, m: MigawkaSwiata, x: Gracz, g: Gracz[]
+   if (jestBR) { /* bramkarz nie prowadzi i nie drybluje — wprowadza piłkę podaniem albo wybiciem */ }
+   else if (przed) {
+     const pd = szansaDryblingu(x.z, przed.z);
+-    opcje.push({ typ: "drybling", cel: naprzod, sila: 0.4, tor: "ziemia", p: pd, uzytecznosc: pd * wartosc(naprzod, dl, sz, GE) - (1 - pd) * (strata(x.p) + w0) + k.szum("dr") });
++    const bezPoj = (plan.instr[x.id] ?? []).includes("bezPojedynkow") ? KARA_DRYBLINGU_BEZ_POJEDYNKOW : 0; // P31: „nie wdawaj się w pojedynki”
++    opcje.push({ typ: "drybling", cel: naprzod, sila: 0.4, tor: "ziemia", p: pd, uzytecznosc: pd * wartosc(naprzod, dl, sz, GE) - (1 - pd) * (strata(x.p) + w0) - bezPoj + k.szum("dr") });
+   } else opcje.push({ typ: "prowadzenie", cel: naprzod, sila: 0.3, tor: "ziemia", p: 0.92, uzytecznosc: 0.92 * wartosc(naprzod, dl, sz, GE) - 0.08 * strata(x.p) + k.szum("pr") });
+   // osłona: pod naciskiem od strony własnej bramki, bez dobrego podania
+   // prowadzący w końcówce przy chorągiewce rywala: osłona piłki przy narożniku (gra na czas w granicach przepisów)
+@@ -408,15 +411,18 @@ export function wyzwalaczPressingu(m: MigawkaSwiata, kier: 1 | -1, rywalG: Gracz
+ /** Bramkarz: na dwusiecznej piłka–środek bramki, odległość od linii wg odległości piłki; wyjście za linię obrony (sweeper),
+  *  przy dośrodkowaniu w pole bramkowe — chwyt albo piąstkowanie (komunikacja / piąstkowanie). */
+ function bramkarzDecyzja(x: Gracz, pil: V2, mamy: boolean, oni: boolean, linia: number, g: Gracz[], R: V2[], B: { dl: number; sz: number },
+-  dodaj: (x: Gracz, c: V2, v: number, zad: ZadanieAI, akcja?: IntencjaZawodnika["akcja"], patrz?: V2) => void, m: MigawkaSwiata, rywalIds: string[] = []): void {
++  dodaj: (x: Gracz, c: V2, v: number, zad: ZadanieAI, akcja?: IntencjaZawodnika["akcja"], patrz?: V2) => void, m: MigawkaSwiata, rywalIds: string[] = [], ins: string[] = []): void {
+   const { sz } = B; const srodek: V2 = [0, sz / 2]; const GE = geoMigawki(m);
+   const dPil = odl(pil, srodek);
+-  const odLinii = mamy ? zakres(linia - 25, 4, 16) : zakres(1 + dPil * 0.1, 1, 6);
++  // P31 — wyjście bramkarza (instrukcja): wysoko dalej od linii i dalszy zasięg wyjść do piłki za obroną, na linii — bliżej
++  // bramki i wyjście tylko w polu karnym (MODEL odległości)
++  const wys = ins.includes("brWysoko"), naL = ins.includes("brNaLinii");
++  const odLinii = (mamy ? zakres(linia - 25, 4, 16) : zakres(1 + dPil * 0.1, 1, 6)) * (wys ? 1.4 : naL ? 0.6 : 1);
+   const kier: V2 = [(pil[0] - srodek[0]) / Math.max(1, dPil), (pil[1] - srodek[1]) / Math.max(1, dPil)];
+   let c: V2 = [srodek[0] + kier[0] * odLinii, srodek[1] + kier[1] * odLinii];
+   let akcja: IntencjaZawodnika["akcja"] | undefined; let v = 3;
+   // sweeper: piłka za naszą linią obrony, luźna albo u rywala, bramkarz bliżej niż każdy obrońca
+-  const zaLinia = pil[0] < linia - 2 && pil[0] < 35;
++  const zaLinia = pil[0] < linia - 2 && pil[0] < (wys ? 42 : naL ? GE.poleGl : 35);
+   const najblizszyObr = Math.min(...g.filter((o) => o.id !== x.id).map((o) => odl(o.p, pil)));
+   const najblizszyRyw = Math.min(...R.map((r) => odl(r, pil)));
+   if (oni !== mamy && zaLinia && odl(x.p, pil) < najblizszyObr && odl(x.p, pil) * 0.9 < najblizszyRyw + 2) { c = pil; v = 8; akcja = { typ: "wyjscieBramkarza", p: zakres(0.4 + (A(x.z, "przed") + A(x.z, "jeden")) / 300, 0.3, 0.85) }; }
+diff --git a/gra-menedzer/src/engine/taktyka.ts b/gra-menedzer/src/engine/taktyka.ts
+index 799de15da..c2c165273 100644
+--- a/gra-menedzer/src/engine/taktyka.ts
++++ b/gra-menedzer/src/engine/taktyka.ts
+@@ -420,7 +420,9 @@ export function efektTaktyki(s: StanGry, klubId: string, xi: Zawodnik[], opcje:
+   const br = xi.filter((z) => z.poz === "BR");
+   const e: EfektTaktyki = { ...NEUTRALNY, opis: [] };
+   const roleBR = br[0] ? s.taktyka.role?.[br[0].id] : undefined;
+-  const libero = roleBR === "rozgrywajacy" || roleBR === "libero_br" ? Math.max(0, 0.5 + rel(br, ["nogi", "przed", "przysp"]) / 2) : 0;
++  // P31: instrukcja wyjścia bramkarza ma pierwszeństwo przed rolą — „wysoko” działa jak bramkarz-libero, „na linii” go wyłącza
++  const insBR = br[0] ? insZ(s, br[0].id) : [];
++  const libero = !insBR.includes("brNaLinii") && (roleBR === "rozgrywajacy" || roleBR === "libero_br" || insBR.includes("brWysoko")) ? Math.max(0, 0.5 + rel(br, ["nogi", "przed", "przysp"]) / 2) : 0;
+   // linia obrony
+   const lin = t.liniaObrony ?? "normalna";
+   if (lin === "wysoka") {
+diff --git a/gra-menedzer/src/engine/taktykaZespolu/auto.ts b/gra-menedzer/src/engine/taktykaZespolu/auto.ts
+index ad119cde5..ab6814b05 100644
+--- a/gra-menedzer/src/engine/taktykaZespolu/auto.ts
++++ b/gra-menedzer/src/engine/taktykaZespolu/auto.ts
+@@ -5,7 +5,7 @@
+ import { autoSklad } from "../mecz";
+ import { poziomOpcji } from "../taktyka";
+ import type { StanGry, Zawodnik } from "../types";
+-import { dobierzInstrukcje, KODY_ZESPOLU } from "./instrukcje";
++import { dobierzInstrukcje, dodajInstrukcje, KODY_ZESPOLU } from "./instrukcje";
+ import { planSfgAuto } from "./sfg";
+ import type { PlanSfg } from "./typy";
+ 
+@@ -20,10 +20,12 @@ export function zastosujAutoZespolu(s: StanGry, xiIds: string[], rywal: { klubId
+   const { instr, kryj } = dobierzInstrukcje(xi, rywalXi, P, { oszczedzaj });
+   // krycie indywidualne: jedno (dawne „kryj najgroźniejszego” z asystenta ma pierwszeństwo — nie dublujemy cienia)
+   if (o.kryjNajAktywne) for (const id of Object.keys(kryj)) { delete kryj[id]; instr[id] = (instr[id] ?? []).filter((k) => k !== "kryjCzlowieka"); }
++  // rola bramkarza-libero i „zostań na linii” wykluczają się — przy tej roli AUTO zostawia wyjście „normalnie”
++  for (const z of xi) if (z.poz === "BR" && (t.role?.[z.id] === "rozgrywajacy" || t.role?.[z.id] === "libero_br") && instr[z.id]) instr[z.id] = instr[z.id].filter((k) => k !== "brNaLinii");
+   t.instrukcjeZaw = { ...(t.instrukcjeZaw ?? {}) };
+   for (const z of xi) {
+     const stare = (t.instrukcjeZaw[z.id] ?? []).filter((k) => !KODY_ZESPOLU.has(k));
+-    const nowe = [...stare, ...(instr[z.id] ?? [])];
++    const nowe = (instr[z.id] ?? []).reduce(dodajInstrukcje, stare); // wykluczające się (np. drybluj ↔ nie wdawaj się w pojedynki) — wygrywa dobór AUTO
+     if (nowe.length) t.instrukcjeZaw[z.id] = nowe; else delete t.instrukcjeZaw[z.id];
+   }
+   const sfg: PlanSfg = planSfgAuto(s, xi, rywalXi, s.kluby[s.mojKlub]?.poziom ?? 6);
+diff --git a/gra-menedzer/src/engine/taktykaZespolu/index.ts b/gra-menedzer/src/engine/taktykaZespolu/index.ts
+index 0cd6e7a53..aec2a7d49 100644
+--- a/gra-menedzer/src/engine/taktykaZespolu/index.ts
++++ b/gra-menedzer/src/engine/taktykaZespolu/index.ts
+@@ -1,6 +1,6 @@
+ // Taktyka zespołu (sesja 6) — API modułu (README.md obok). Silniki meczu wołają wyłącznie hakiMeczu.ts.
+ export { FORMACJE_ZESPOLU, NAZWY_FORMACJI_ZESPOLU, formacjeGry, czyFormacjaZespolu } from "./formacje";
+-export { INSTRUKCJE_ZESPOLU, KODY_ZESPOLU, dobierzInstrukcje, efektInstrukcji } from "./instrukcje";
++export { INSTRUKCJE_ZESPOLU, KODY_ZESPOLU, WYKLUCZA, dobierzInstrukcje, dodajInstrukcje, efektInstrukcji } from "./instrukcje";
+ export { planSfgAuto, planSfgGracza, ustawPlanSfg, kontrolaPlanuSfg, kolejkaKarnychNaBoisku, sfgDlaSilnika, efektSfg } from "./sfg";
+ export { planZespolu, efektPlanu, narzedziaKlubu, jakoscKlubu } from "./plan";
+ export { zgranieInstrukcji, zgranieInstrukcjiPoMeczu, paskiZgrania, kluczTaktyki, kluczAI, kluczKlubu } from "./znajomosc";
+diff --git a/gra-menedzer/src/engine/taktykaZespolu/instrukcje.ts b/gra-menedzer/src/engine/taktykaZespolu/instrukcje.ts
+index bbed37751..188f1ed5b 100644
+--- a/gra-menedzer/src/engine/taktykaZespolu/instrukcje.ts
++++ b/gra-menedzer/src/engine/taktykaZespolu/instrukcje.ts
+@@ -16,8 +16,19 @@ export const INSTRUKCJE_ZESPOLU: DefInstrukcjiZespolu[] = [
+   { kod: "trzymajSzerokosc", nazwa: "Trzymaj szerokość", opis: "Zostaje przy linii bocznej, rozciąga obronę rywala — więcej dośrodkowań i rożnych.", dla: ["OBR", "POM", "NAP"] },
+   { kod: "wracaj", nazwa: "Wracaj do obrony", opis: "Po stracie piłki biegnie za akcją rywala — kosztem udziału w kontrze.", dla: ["POM", "NAP"] },
+   { kod: "wykonujAuty", nazwa: "Wykonuj wrzuty z autu", opis: "Wrzuca z autu; przy planie „długie auty” piłka leci w pole karne (siła rzutu).", dla: ["OBR", "POM"] },
++  // P31 (audyt listy 150, „więcej instrukcji indywidualnych”) — dwie brakujące instrukcje
++  { kod: "bezPojedynkow", nazwa: "Nie wdawaj się w pojedynki", opis: "Zamiast dryblingu i doskoku 1×1 — podanie i asekuracja: mniej strat i fauli, mniej przebojowości.", dla: ["OBR", "POM", "NAP"] },
++  { kod: "brWysoko", nazwa: "Wychodź wysoko z bramki", opis: "Bramkarz gra daleko od linii: przechwytuje prostopadłe i dośrodkowania, ale ryzykuje lob i strzał z dystansu.", dla: ["BR"] },
++  { kod: "brNaLinii", nazwa: "Zostań na linii", opis: "Bramkarz nie wychodzi z bramki: mniej ryzyka lobu, za to rywal łatwiej wchodzi za obronę i w pole karne.", dla: ["BR"] },
+ ];
+ export const KODY_ZESPOLU = new Set(INSTRUKCJE_ZESPOLU.map((d) => d.kod));
++/** Instrukcje wykluczające się (UI i asystent AUTO): wyjście bramkarza — wysoko / normalnie (żadna) / na linii;
++ *  pojedynki — „nie wdawaj się” kontra „częściej drybluj”; zostań z tyłu kontra podłączaj się. */
++export const WYKLUCZA: Record<string, string[]> = {
++  brWysoko: ["brNaLinii"], brNaLinii: ["brWysoko"], bezPojedynkow: ["drybluj"], drybluj: ["bezPojedynkow"], zostanZTylu: ["podlaczaj"], podlaczaj: ["zostanZTylu"],
++};
++/** Dodaje instrukcję `kod` do listy, usuwając wykluczone przez nią. */
++export const dodajInstrukcje = (ins: string[], kod: string) => [...ins.filter((x) => x !== kod && !(WYKLUCZA[kod] ?? []).includes(x)), kod];
+ 
+ const A = (z: Zawodnik, k: KluczUm) => detale(z)[IDX[k]];
+ /** Atut zawodnika względem jego poziomu: −1…1 (umiejętności z klucza ponad / poniżej OVR). */
+@@ -25,6 +36,9 @@ export const rel = (z: Zawodnik, ks: KluczUm[]) => Math.max(-1, Math.min(1, (ks.
+ const relZ = (zs: Zawodnik[], ks: KluczUm[]) => (zs.length ? zs.reduce((a, z) => a + rel(z, ks), 0) / zs.length : 0);
+ const BOK = new Set(["LO", "PO", "LWA", "PWA", "LP", "PP", "LS", "PS"]);
+ 
++/** Umiejętności bramkarza do wyjść z bramki (gra na przedpolu, sam na sam, przyspieszenie). */
++export const WYJSCIA_BR: KluczUm[] = ["przed", "jeden", "przysp"];
++
+ /** Groźność zawodnika z pola (do krycia indywidualnego i odprawy). */
+ export const groznosc = (z: Zawodnik) => A(z, "wyk") * 0.4 + A(z, "dryb") * 0.2 + z.umiej * 0.4;
+ 
+@@ -55,11 +69,18 @@ export function dobierzInstrukcje(xi: Zawodnik[], rywalXi: Zawodnik[], narzedzia
+   // auty: zawodnik z najmocniejszym wrzutem (siła, równowaga, dośrodkowanie) z obrony/pomocy
+   const au = po(pole.filter((z) => z.poz === "OBR" || z.poz === "POM"), (z) => A(z, "sila") * 0.6 + A(z, "rown") * 0.2 + A(z, "dosr") * 0.2)[0];
+   if (au) dodaj(au.id, "wykonujAuty");
++  // nie wdawaj się w pojedynki: słaby w pojedynkach (drybling, odbiór, siła), a dobrze podaje / ustawia się — najwyżej dwóch
++  const poj = (z: Zawodnik) => rel(z, ["dryb", "odb", "sila"]), asek = (z: Zawodnik) => rel(z, ["podK", "ust", "dec"]);
++  for (const z of po(pole.filter((z) => !instr[z.id]?.some((k) => k === "zaPlecy" || k === "pressWyzwalacz")), (z) => asek(z) - poj(z)).slice(0, 2))
++    if (poj(z) < -0.25 && asek(z) > 0) dodaj(z.id, "bezPojedynkow");
++  // wyjście bramkarza: dobry na przedpolu, w sam na sam i szybki → wysoko; słaby w wyjściach → zostań na linii; inaczej normalnie
++  const br = xi.find((z) => z.poz === "BR");
++  if (br) { const w = rel(br, WYJSCIA_BR); if (w > 0.2) dodaj(br.id, "brWysoko"); else if (w < -0.2) dodaj(br.id, "brNaLinii"); }
+   // krycie indywidualne (pełne narzędzia): gwiazda rywala wyraźnie ponad resztę i dobrze kryjący u nas
+   if (narzedzia >= 3 && rywalXi.length) {
+     const ryw = rywalXi.filter((z) => z.poz === "NAP" || z.poz === "POM");
+     const gw = po(ryw, groznosc)[0], srR = ryw.reduce((a, z) => a + z.umiej, 0) / Math.max(1, ryw.length);
+-    const kr = po(pole.filter((z) => (z.poz === "OBR" || z.pozS === "DP") && !instr[z.id]?.includes("wykonujAuty")), (z) => A(z, "kryc") + A(z, "konc") + A(z, "przysp"))[0];
++    const kr = po(pole.filter((z) => (z.poz === "OBR" || z.pozS === "DP") && !instr[z.id]?.includes("wykonujAuty") && !instr[z.id]?.includes("bezPojedynkow")), (z) => A(z, "kryc") + A(z, "konc") + A(z, "przysp"))[0];
+     if (gw && kr && gw.umiej >= srR + 7 && rel(kr, ["kryc", "konc", "przysp"]) > 0.1) { dodaj(kr.id, "kryjCzlowieka"); kryj[kr.id] = gw.id; }
+   }
+   return { instr, kryj };
+@@ -81,6 +102,13 @@ export function efektInstrukcji(xi: Zawodnik[], rywalXi: Zawodnik[], instr: Reco
+       else if (k === "pressWyzwalacz") { atak += 0.008 * (0.5 + rel(z, ["dec", "przew", "prac"])); przeciek += 0.002; zmecz += 0.012; }
+       else if (k === "trzymajSzerokosc") { atak += 0.005 * (0.3 + rel(z, ["dosr", "szyb"])); przeciek += 0.002; rozny += 0.02; }
+       else if (k === "wracaj") { przeciek -= 0.006 * (0.5 + rel(z, ["prac", "wytrz"])); atak -= 0.004; zmecz += 0.006; }
++      // MODEL (brak publicznych danych o wielkości efektu): odpuszczenie pojedynków — mniej strat i fauli, mniej przebojowości;
++      // koszt rośnie z atutem w pojedynkach (drybling, odbiór, siła), zysk z podaniem i ustawianiem się
++      else if (k === "bezPojedynkow") { const pj = rel(z, ["dryb", "odb", "sila"]), as = rel(z, ["podK", "ust", "dec"]); atak += 0.004 * (as - pj) - 0.003; przeciek += 0.004 * pj - 0.003 * (0.5 + as); kartki -= 0.015; }
++      // MODEL: bramkarz wysoko — przechwyty prostopadłych i dośrodkowań (przedpole, sam na sam, szybkość) kontra lob / strzał z dystansu
++      // (ustawianie się, decyzje); na linii — odwrotnie: mniej ryzyka lobu, ale za plecami obrony rywal ma więcej miejsca
++      else if (k === "brWysoko") przeciek += -0.01 * (0.4 + rel(z, WYJSCIA_BR)) + 0.006 * (0.6 - 0.4 * rel(z, ["ust", "dec"]));
++      else if (k === "brNaLinii") przeciek += 0.006 * (0.4 + rel(z, WYJSCIA_BR)) - 0.004 * (0.6 + 0.4 * rel(z, ["ref", "ust"]));
+       else if (k === "wykonujAuty" && dlugieAuty) rozny += 0.08 * Math.max(0, rel(z, ["sila", "rown"]));
+       else if (k === "kryjCzlowieka") {
+         const cel = atakujacyR.find((c) => c.id === kryj[z.id]); if (!cel) continue; // rywal nie gra — brak efektu
+diff --git a/gra-menedzer/src/engine/taktykaZespolu/mecz3d.ts b/gra-menedzer/src/engine/taktykaZespolu/mecz3d.ts
+index 081b3425f..3fc3dd511 100644
+--- a/gra-menedzer/src/engine/taktykaZespolu/mecz3d.ts
++++ b/gra-menedzer/src/engine/taktykaZespolu/mecz3d.ts
+@@ -136,7 +136,10 @@ export function intencjaTaktyczna3D(s: StanGry, q: ZapytanieTaktyki3D, gotowyPla
+     const sid = siatka[i] ?? "P2", sl = SLOT[sid];
+     const ins = wszystkieIns(r.id);
+     let cel: Punkt;
+-    if (r.slot === "BR") cel = { x: zakres(linia - 22, 3, PRZEPIS_1.poleKarne.glebokosc - 2), y: B.sz / 2 + (P.y - B.sz / 2) * 0.12 };
++    // P31: wyjście bramkarza — wysoko bliżej linii obrony (do krawędzi pola karnego i za nią), na linii przy bramce (MODEL odległości)
++    if (r.slot === "BR") cel = ins.includes("brWysoko") ? { x: zakres(linia - 16, 5, PRZEPIS_1.poleKarne.glebokosc + 4), y: B.sz / 2 + (P.y - B.sz / 2) * 0.12 }
++      : ins.includes("brNaLinii") ? { x: zakres(linia - 30, 1.5, 5), y: B.sz / 2 + (P.y - B.sz / 2) * 0.08 }
++      : { x: zakres(linia - 22, 3, PRZEPIS_1.poleKarne.glebokosc - 2), y: B.sz / 2 + (P.y - B.sz / 2) * 0.12 };
+     else {
+       const glebia = zakres((75 - sl.y) / 64, 0, 1); // 0 = linia obrony, 1 = napastnicy (siatka: 75 … 11)
+       let bok = zakres((sl.x - 50) / 40, -1, 1);
+@@ -150,6 +153,7 @@ export function intencjaTaktyczna3D(s: StanGry, q: ZapytanieTaktyki3D, gotowyPla
+         if (ins.includes("wbiegaj") || ins.includes("zaPlecy")) x += 5;
+         if (f === "przejscieDoAtaku" && (t.kontry || t.przejscie === "kontra") && glebia > 0.6) x += 8;
+       } else if (ins.includes("wracaj")) x -= 6;
++      else if (ins.includes("bezPojedynkow")) x -= 3; // P31: asekuracja zamiast doskoku (MODEL)
+       const y = B.sz / 2 + bok * szer / 2 + (P.y - B.sz / 2) * przes;
+       // w grze otwartej najdalej do punktu karnego rywala (dalej — spalony za linią obrony rywala; dokładną linię zna 3D)
+       cel = { x: zakres(x, 2, Math.max(P.x, B.dl - PRZEPIS_1.punktKarny)), y: zakres(y, 1.5, B.sz - 1.5) };
+diff --git a/gra-menedzer/src/ui/TaktykaPanel.tsx b/gra-menedzer/src/ui/TaktykaPanel.tsx
+index 8f0024815..b436812d0 100644
+--- a/gra-menedzer/src/ui/TaktykaPanel.tsx
++++ b/gra-menedzer/src/ui/TaktykaPanel.tsx
+@@ -17,7 +17,7 @@ import { M } from "./motyw";
+ import { AsystentTaktyki } from "./taktyka/AsystentTaktyki";
+ import { EdytorSfg } from "./taktyka/EdytorSfg"; // sesja 6: P32
+ import { OdprawaRywala } from "./taktyka/OdprawaRywala"; // sesja 6: P39
+-import { formacjeGry, paskiZgrania } from "../engine/taktykaZespolu"; // sesja 6: P30, P38
++import { dodajInstrukcje, formacjeGry, paskiZgrania } from "../engine/taktykaZespolu"; // sesja 6: P30, P38
+ import { najblizszyRywal, przewidywanaXI } from "../engine/generatorTaktyki/rywal"; // sesja 6: P31 — cel krycia
+ import { PasekLiczb } from "./ds/ekranyGry";
+ import { TytulSekcji } from "./ds/ekrany";
+@@ -232,7 +232,7 @@ export function TaktykaPanel({ s, odswiez }: { s: StanGry; odswiez: () => void }
+                   {dost.map((d) => {
+                     const akt = ins.includes(d.kod);
+                     return (
+-                      <Pressable key={d.kod} accessibilityLabel={`${d.nazwa}: ${d.opis}`} onPress={() => { const nowe = akt ? ins.filter((x) => x !== d.kod) : [...ins, d.kod].filter((x) => !(d.kod === "zostanZTylu" && x === "podlaczaj") && !(d.kod === "podlaczaj" && x === "zostanZTylu")); t.instrukcjeZaw = { ...(t.instrukcjeZaw ?? {}), [z.id]: nowe }; odswiez(); }}
++                      <Pressable key={d.kod} accessibilityLabel={`${d.nazwa}: ${d.opis}`} onPress={() => { const nowe = akt ? ins.filter((x) => x !== d.kod) : dodajInstrukcje(ins, d.kod); t.instrukcjeZaw = { ...(t.instrukcjeZaw ?? {}), [z.id]: nowe }; odswiez(); }}
+                         style={[st.chip, akt && st.chipAktywny, { paddingVertical: 4 }]}>
+                         <Text style={{ color: akt ? K.naZlocie : K.tekst, fontSize: 11.5 }}>{d.nazwa}</Text>
+                       </Pressable>
+@@ -251,7 +251,7 @@ export function TaktykaPanel({ s, odswiez }: { s: StanGry; odswiez: () => void }
+             );
+           });
+         })()}
+-        <Text style={[st.maly, { fontSize: 11, marginTop: 6 }]}>Instrukcja działa, gdy zawodnik ma do niej umiejętności (np. „strzelaj z dystansu” przy słabym strzale z dystansu szkodzi). Role ustawisz w profilu zawodnika.</Text>
++        <Text style={[st.maly, { fontSize: 11, marginTop: 6 }]}>Instrukcja działa, gdy zawodnik ma do niej umiejętności (np. „strzelaj z dystansu” przy słabym strzale z dystansu szkodzi). Bramkarz: „wychodź wysoko” / „zostań na linii”, bez zaznaczenia — normalnie (rola bramkarza-libero działa jak „wysoko” przy wysokiej linii). Role ustawisz w profilu zawodnika.</Text>
+       </Sekcja>
+     </KolumnyUkladu>
+   );

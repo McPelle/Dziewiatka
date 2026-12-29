@@ -136,7 +136,10 @@ export function intencjaTaktyczna3D(s: StanGry, q: ZapytanieTaktyki3D, gotowyPla
     const sid = siatka[i] ?? "P2", sl = SLOT[sid];
     const ins = wszystkieIns(r.id);
     let cel: Punkt;
-    if (r.slot === "BR") cel = { x: zakres(linia - 22, 3, PRZEPIS_1.poleKarne.glebokosc - 2), y: B.sz / 2 + (P.y - B.sz / 2) * 0.12 };
+    // P31: wyjście bramkarza — wysoko bliżej linii obrony (do krawędzi pola karnego i za nią), na linii przy bramce (MODEL odległości)
+    if (r.slot === "BR") cel = ins.includes("brWysoko") ? { x: zakres(linia - 16, 5, PRZEPIS_1.poleKarne.glebokosc + 4), y: B.sz / 2 + (P.y - B.sz / 2) * 0.12 }
+      : ins.includes("brNaLinii") ? { x: zakres(linia - 30, 1.5, 5), y: B.sz / 2 + (P.y - B.sz / 2) * 0.08 }
+      : { x: zakres(linia - 22, 3, PRZEPIS_1.poleKarne.glebokosc - 2), y: B.sz / 2 + (P.y - B.sz / 2) * 0.12 };
     else {
       const glebia = zakres((75 - sl.y) / 64, 0, 1); // 0 = linia obrony, 1 = napastnicy (siatka: 75 … 11)
       let bok = zakres((sl.x - 50) / 40, -1, 1);
@@ -150,6 +153,7 @@ export function intencjaTaktyczna3D(s: StanGry, q: ZapytanieTaktyki3D, gotowyPla
         if (ins.includes("wbiegaj") || ins.includes("zaPlecy")) x += 5;
         if (f === "przejscieDoAtaku" && (t.kontry || t.przejscie === "kontra") && glebia > 0.6) x += 8;
       } else if (ins.includes("wracaj")) x -= 6;
+      else if (ins.includes("bezPojedynkow")) x -= 3; // P31: asekuracja zamiast doskoku (MODEL)
       const y = B.sz / 2 + bok * szer / 2 + (P.y - B.sz / 2) * przes;
       // w grze otwartej najdalej do punktu karnego rywala (dalej — spalony za linią obrony rywala; dokładną linię zna 3D)
       cel = { x: zakres(x, 2, Math.max(P.x, B.dl - PRZEPIS_1.punktKarny)), y: zakres(y, 1.5, B.sz - 1.5) };

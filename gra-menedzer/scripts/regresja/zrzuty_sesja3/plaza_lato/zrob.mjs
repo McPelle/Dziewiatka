@@ -43,8 +43,8 @@ for (const [pora, hp] of [["dzien", "godz=15:00"], ["wieczor", "noc=1&godz=20:30
   if (!chce(`szpaler_${pora}`)) continue;
   const { p, c, bledy } = await strona(hp, true);
   const uj = await p.evaluate(() => window.__przedmecz.ujecia);
-  for (const [rodz, f] of [["wyjscie", 0.6], ["szpaler", 0.45]]) { const u = uj.find((x) => x.rodzaj === rodz); if (!u) continue;
-    await p.evaluate((t) => { window.__przedmecz.stop = t; }, u.od + (u.do - u.od) * f); await p.waitForTimeout(3000); await zapisz(p, `${rodz}_${pora}`); }
+  for (const [rodz, f, n] of [["wyjscie", 0.6], ["szpaler", 0.45], ["sklad", 0.05, "sklad_poczatek"], ["sklad", 0.95, "sklad_koniec"]]) { const u = uj.find((x) => x.rodzaj === rodz); if (!u) continue;
+    await p.evaluate((t) => { window.__przedmecz.stop = t; }, u.od + (u.do - u.od) * f); await p.waitForTimeout(3000); await zapisz(p, `${n ?? rodz}_${pora}`); } // 2.1.27: ujęcie składów (kamera przed trybuną)
   if (bledy.length) console.log("  BŁĘDY:", bledy.slice(0, 5)); await c.close();
 }
 // (2) mecz: kamera TV, sędzia z bliska (nogi), trybuna z bliska (kibice) — dzień 15:00

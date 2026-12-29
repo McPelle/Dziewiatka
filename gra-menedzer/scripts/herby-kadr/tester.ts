@@ -8,6 +8,9 @@
 //  2. Polska na koszulce: herbKadryUri() = godło RP (plik z Commons, PD), nie rysunek;
 //  3. rysunek zastępczy = tylko neutralne pole (bez motywu z opisu), a luki = kraje bez pliku (liczba zgodna z docs/LUKI_HERBY_KADR.md);
 //  4. jedno źródło: żaden moduł src/ poza herbFederacji.ts nie wczytuje herby.ts ani plików assets/herby/reprezentacje/;
+//  6. hala/plaża (G60 reszta): neutralne pole w barwach z danych strojów kraju (komplet domowy kadry A), te same barwy w belce/planszy
+//     (barwyKadryPoNazwie), scena 3D hali/plaży (koszulka, koło środkowe) bierze herb kadry z tego samego źródła, a moduły UI hali/plaży
+//     nie rysują kadrze herbu ani barw z nazwy;
 //  5. parytet karier: ta sama decyzja herbu w karierze menedżera (klub istniejący), własnego klubu, zawodnika i po wczytaniu zapisu (JSON →
 //     przygotujZTekstu) — herb kadry nie zależy od stanu kariery.
 import { ustawZiarno } from "../testy-gry/srodowisko"; // MUSI być pierwsze
@@ -16,7 +19,8 @@ import fs from "node:fs"; import path from "node:path";
 import { HERBY_Z } from "../../src/data/reprezentacje-zagraniczne/herby";
 import { KOD_KRAJU } from "../../src/data/reprezentacje-zagraniczne/kodyKrajow";
 import { GODLO_RP_URI } from "../../src/data/godloRpDane";
-import { herbFederacji, kodKadry, svgFederacji, wczytajHerbyFederacji } from "../../src/ui/reprezentacje/herbFederacji";
+import { barwyKadry, barwyKadryPoNazwie, herbFederacji, kodKadry, svgFederacji, wczytajHerbyFederacji } from "../../src/ui/reprezentacje/herbFederacji";
+import { STROJE_RYWALI } from "../../src/data/reprezentacje-zagraniczne/stroje";
 import { zrodloHerbu3D } from "../../src/ui/three/herb3dObraz";
 import { herbKadryUri } from "../../src/engine/generatorReprezentacji/stroje";
 import { UEFA_FUTSAL, POZA_UEFA_FUTSAL, POZA_UEFA_PLAZA } from "../../src/engine/futsalPlaza/reprezentacje";
@@ -53,9 +57,31 @@ const bledy: string[] = []; const ok = (w: boolean, t: string) => { if (!w) bled
   // 3. neutralne pole: bez motywu (ścieżek) z opisu
   const sv = svgFederacji("XYZ", { ksztalt: "tarcza", tlo: ["#123456"], obwodka: "#ffffff", motyw: { typ: "orzel", kolor: "#fff" }, opis: "" });
   ok(!/<path/.test(sv) && sv.includes("XYZ"), "svgFederacji rysuje motyw (wymyślony herb) zamiast neutralnego pola");
+  // 6. barwy neutralnego pola ze strojów kraju + moduły hali/plaży
+  let zBarwami = 0, bezStrojow = 0;
+  for (const n of nazwy) {
+    const kod = KOD_KRAJU[n]; if (HERBY_Z[kod]) continue;
+    const dom = STROJE_RYWALI[n]?.A?.[0]; const bw = barwyKadry(kod);
+    if (!dom) { bezStrojow++; ok(!bw, `${kod}: barwy pola bez danych strojów`); continue; }
+    ok(!!bw && bw[0].toLowerCase() === dom.koszulka.toLowerCase(), `${kod} (${n}): tło pola ≠ koszulka domowa (${bw?.[0]} vs ${dom.koszulka})`);
+    if (!bw) continue; zBarwami++;
+    const sv = svgFederacji(kod), s3 = zrodloHerbu3D({ federacja: kod }), sn = zrodloHerbu3D({ nazwa: `${n} U-19` });
+    ok(sv.includes(`fill="${bw[0]}"`) && sv.includes(bw[1]), `${kod}: pole 2D nie w barwach strojów`);
+    ok(s3.typ === "svg" && s3.svg === sv && sn.typ === "svg" && sn.svg === sv, `${kod}: pole 3D inne niż 2D`);
+    ok(JSON.stringify(barwyKadryPoNazwie(`${n} (kobiety)`)) === JSON.stringify(bw), `${kod}: belka/plansza hali — inne barwy kadry`);
+  }
+  ok(barwyKadryPoNazwie("Rekord Bielsko-Biała") === undefined, "barwyKadryPoNazwie: klub rozpoznany jako kadra");
+  const FP = path.join(KORZEN, "src/ui/futsalPlaza"); const czytaj = (f: string) => fs.readFileSync(path.join(FP, f), "utf8");
+  const m3 = czytaj("Mecz3DFP.tsx");
+  ok(/herbDruzyny = \(s: StanGry, n: string\)[^\n]*herbKadryFP\(n\)/.test(m3) && !/herb(Uri|Sekcji)\(s?,? ?mecz\.nazwy/.test(m3), "Mecz3DFP: koszulka/koło środkowe bez herbu kadry z herbFederacji");
+  ok(/kodKadry\(n\)[^\n]*herbKadry\(k\)/.test(m3), "Mecz3DFP: herb kadry nie z naszywkiObraz.herbKadry (herbFederacji)");
+  ok(!/barwyKlubu/.test(czytaj("OprawaZdarzenFP.tsx")), "OprawaZdarzenFP: barwy kadry z nazwy (ma być barwyDruzynyFP)");
+  ok(/barwyKadryPoNazwie\(nazwa\) \?\? barwyKlubu\(nazwa\)/.test(czytaj("transmisjaFP.ts")), "transmisjaFP: plansza składu kadry w barwach z nazwy");
+  const hfp = czytaj("HerbFP.tsx"); ok(hfp.indexOf("kodKadry(nazwa)") < hfp.indexOf("<HerbGenerowany"), "HerbFP: rysunek z nazwy przed sprawdzeniem kadry");
+  for (const f of fs.readdirSync(FP)) if (f !== "HerbFP.tsx" && /\.tsx?$/.test(f)) ok(!/HerbGenerowany|herbDlaNazwy/.test(czytaj(f)), `${f}: herb z nazwy poza HerbFP`);
   const luki = nazwy.filter((n) => !HERBY_Z[KOD_KRAJU[n]]).map((n) => [KOD_KRAJU[n], n] as const).sort();
   const tresc = `# Luki: herby kadr bez oryginalnego pliku (G60) — LICZBA: ${luki.length}\n\n` +
-    `Plik prowadzi \`scripts/herby-kadr/tester.ts --zapisz\`. Kraj z listy pokazuje w grze NEUTRALNE pole (kod FIFA w barwach), nie rysunek.\n` +
+    `Plik prowadzi \`scripts/herby-kadr/tester.ts --zapisz\`. Kraj z listy pokazuje w grze NEUTRALNE pole (kod FIFA w barwach domowego kompletu kraju z data/reprezentacje-zagraniczne/stroje.ts), nie rysunek.\n` +
     `Pole: herb federacji (wszystkie kariery, kadry A/młodzieżowe/kobiety, hala, plaża, 3D). Sprawdzone źródła (sesja 7, 25.12.2026): mapa\n` +
     `oryginałów \`src/data/reprezentacje-zagraniczne/herby.ts\` (uefa.com, Wikipedia/Commons, Wikidata P154 — scripts/reprezentacje-zagraniczne/);\n` +
     `uzupełnienie: federacja → konfederacja → Wikipedia/Commons (2 zgodne źródła poza oficjalnym), licencja w LICENCJE/MAPA.md.\n\n` +
@@ -93,7 +119,7 @@ const bledy: string[] = []; const ok = (w: boolean, t: string) => { if (!w) bled
   ok(/Polska:fed:POL\|Hiszpania:fed:ESP/.test(wzor), `parytet: zła decyzja wzorcowa ${wzor}`);
 
   const zPlikiem = nazwy.length - luki.length;
-  console.log(`herby kadr: ${nazwy.length} krajów, z plikiem ${zPlikiem}, luki ${luki.length}; kariery: ${kariery.map((k) => k[0]).join(", ")}`);
+  console.log(`herby kadr: ${nazwy.length} krajów, z plikiem ${zPlikiem}, luki ${luki.length} (pole w barwach strojów ${zBarwami}, bez danych strojów ${bezStrojow}); kariery: ${kariery.map((k) => k[0]).join(", ")}`);
   if (bledy.length) { console.log(`BŁĘDY (${bledy.length}):\n  ` + bledy.slice(0, 40).join("\n  ")); process.exit(1); }
   console.log("OK"); process.exit(0);
 })().catch((e) => { console.error(e); process.exit(1); });
