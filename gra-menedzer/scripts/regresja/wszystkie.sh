@@ -34,6 +34,9 @@ inwentarz/tester.ts
 latka203/tester.ts
 latka205/tester.ts
 latka19/tester.ts
+umowy-wstepne/tester.ts
+klauzule-kontraktow/tester.ts
+macierzysty-odszkodowanie/tester.ts
 rezerwy/tester.ts
 statystyki-r9/tester.ts
 przepisy-r9/tester.ts
