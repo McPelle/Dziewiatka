@@ -21,6 +21,7 @@
 //   zagranicznego tym samym kodem co klub gracza (warunkiZagr → wykonajWypZagr); umowa do końca sezonu — z okna letniego
 //   ok. 11 mies., z zimowego ok. 5–6 mies. (oba w przedziale RSTP); po sezonie zawodnik wraca za granicę albo klub korzysta
 //   z opcji wykupu (koniecWypozyczenZZagr). Częstość, progi decyzji klubu AI i wykupu — MODEL (stałe niżej).
+import { DOPISKI_ZAGR, MIASTA_ZAGR } from "./klubyZagrFikcyjne";
 import type { Klub, Pozycja, StanGry, Zawodnik } from "../types";
 import { stanPK, stanPKJesli, rng, wariant, h01, type UmowaWypozyczenia, type OfertaZagr } from "./stan";
 import type { Rng } from "../generatorWydarzen/los";
@@ -224,8 +225,6 @@ const KRAJE_OFERT: [string][] = [
   ["Czechy"], ["Słowacja"], ["Węgry"], ["Litwa"], ["Łotwa"], ["Słowenia"], ["Chorwacja"], ["Serbia"], ["Ukraina"], ["Rumunia"],
   ["Bułgaria"], ["Austria"], ["Niemcy"], ["Dania"], ["Szwecja"], ["Norwegia"], ["Gruzja"], ["Białoruś"], ["Bośnia i Hercegowina"], ["Portugalia"],
 ];
-const MIASTA = ["Akademia", "Sporting", "Union", "Dynamo", "Spartak", "Viktoria", "Slavia", "Lokomotiv", "Rapid", "Olimpia", "Atletic", "Real", "Zenit", "Torpedo"];
-const DOPISKI = ["II", "B", "Juniors", "City", "United", "FK", "SK", "NK", "AFC", "FC"];
 
 /** Bank zawodników-kandydatów oferty (trzymani poza klubami do decyzji; usuwani przy odrzuceniu/wygaśnięciu). */
 function kandydatOferty(s: StanGry, poziom: number, r: ReturnType<typeof rngR>): { z: Zawodnik; klub: string; kraj: string; real?: string } {
@@ -241,7 +240,7 @@ function kandydatOferty(s: StanGry, poziom: number, r: ReturnType<typeof rngR>):
     z.imie = r.wybierz(n.imiona); z.nazwisko = r.wybierz(n.nazwiska);
     Object.assign(z, bezImiennika(z.imie, z.nazwisko, () => r.wybierz(n.imiona), () => r.wybierz(n.nazwiska)));
   }
-  const klub = `${r.wybierz(MIASTA)} ${r.wybierz(DOPISKI)}`; // nazwa fikcyjna (klub generowany)
+  const klub = `${r.wybierz(MIASTA_ZAGR)} ${r.wybierz(DOPISKI_ZAGR)}`; // nazwa fikcyjna (klub generowany)
   z.kariera = [{ klub: `${klub} (${kraj})`, od: s.sezon - r.int(1, 3), do: s.sezon, mecze: r.int(6, 50), gole: poz === "NAP" ? r.int(2, 15) : r.int(0, 4) }];
   return { z, klub, kraj };
 }

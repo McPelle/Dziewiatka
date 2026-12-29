@@ -37,7 +37,9 @@ krok() { # krok "nazwa" komenda...
   fi
 }
 
-krok tsc timeout 900 npx tsc --noEmit -p .
+# większy stos: na domyślnym tsc kończył się „Maximum call stack size exceeded” (awaria narzędzia, nie błąd typów)
+ulimit -s 65000 2>/dev/null || true
+krok tsc timeout 900 node --stack-size=16000 node_modules/typescript/lib/tsc.js --noEmit -p .
 krok straznik npx tsx scripts/straznik/sprawdz.ts --cicho $PELNY
 sed -n '/^PODSUMOWANIE/p' "$LOG/straznik.log"
 # herb przy każdym klubie z transferu / historii (scripts/herby-transferow/tester.ts): dziura albo klub bez danych herbu

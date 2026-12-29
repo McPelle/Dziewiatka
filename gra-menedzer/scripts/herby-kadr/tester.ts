@@ -77,7 +77,8 @@ const bledy: string[] = []; const ok = (w: boolean, t: string) => { if (!w) bled
   ok(/kodKadry\(n\)[^\n]*herbKadry\(k\)/.test(m3), "Mecz3DFP: herb kadry nie z naszywkiObraz.herbKadry (herbFederacji)");
   ok(!/barwyKlubu/.test(czytaj("OprawaZdarzenFP.tsx")), "OprawaZdarzenFP: barwy kadry z nazwy (ma być barwyDruzynyFP)");
   ok(/barwyKadryPoNazwie\(nazwa\) \?\? barwyKlubu\(nazwa\)/.test(czytaj("transmisjaFP.ts")), "transmisjaFP: plansza składu kadry w barwach z nazwy");
-  const hfp = czytaj("HerbFP.tsx"); ok(hfp.indexOf("kodKadry(nazwa)") < hfp.indexOf("<HerbGenerowany"), "HerbFP: rysunek z nazwy przed sprawdzeniem kadry");
+  const hfp = czytaj("HerbFP.tsx"); const iK = hfp.indexOf("kodKadry(nazwa)"), iG = hfp.indexOf("<HerbGenerowany"); // G61: HerbFP nie rysuje już emblematu z nazwy — brak rysunku jest dobry, rysunek przed kadrą nie
+  ok(iK > 0 && (iG < 0 || iK < iG), "HerbFP: rysunek z nazwy przed sprawdzeniem kadry");
   for (const f of fs.readdirSync(FP)) if (f !== "HerbFP.tsx" && /\.tsx?$/.test(f)) ok(!/HerbGenerowany|herbDlaNazwy/.test(czytaj(f)), `${f}: herb z nazwy poza HerbFP`);
   const luki = nazwy.filter((n) => !HERBY_Z[KOD_KRAJU[n]]).map((n) => [KOD_KRAJU[n], n] as const).sort();
   const tresc = `# Luki: herby kadr bez oryginalnego pliku (G60) — LICZBA: ${luki.length}\n\n` +
