@@ -99,13 +99,13 @@ const LISTA: Poz[] = [
   { nazwa: "komentarz 3D (duet) z szyny zdarzeń", symbole: ["NapisyKomentarza"] },
   { nazwa: "dźwięk 3D sceny (most dźwięku)", symbole: ["podlaczDzwiek3D", "nadajZRdzenia"] },
   // powtórki, kamera, twarze
-  { nazwa: "powtórka gola z zestawu ujęć TV (3–4 kamery)", symbole: ["zestawUjec"], brak: B("26.12", "S4", "agent B: powtórka z kilku kamer w nowej scenie") },
-  { nazwa: "linia spalonego (blok obrony, linie)", symbole: ["linieSpalonego"], brak: B("26.12", "S4") },
+  { nazwa: "powtórka gola z zestawu ujęć TV (3–4 kamery)", symbole: ["zestawUjec"], brak: B("2.3.0", "mecz 3D", "agent B: powtórka z kilku kamer w nowej scenie; przeniesione 29.12 przez koordynatora: robi to nowy silnik meczu (claude/mecz3d-silnik2)") },
+  { nazwa: "linia spalonego (blok obrony, linie)", symbole: ["linieSpalonego"], brak: B("2.3.0", "mecz 3D", "przeniesione 29.12 przez koordynatora: robi to nowy silnik meczu (claude/mecz3d-silnik2)") },
   { nazwa: "cieszynka wybrana przez zawodnika i plan cieszynki", symbole: ["cieszynkaMeczu", "planCieszynki"], brak: B("2.2.0", "S4") },
   { nazwa: "emocje twarzy, wzrok za piłką, zbliżenia twarzy", symbole: ["emocja", "ustawCelWzroku", "kadrTwarzy"] },
   { nazwa: "siatka reaguje na gola (stara: siatkaReakcja; nowa: tkanina siatkaTkanina — ten sam gotowy moduł co Mecz3DFP)", symbole: ["krokSiatek", "trafienieSiatki", "krokTkaninSceny"] },
   { nazwa: "oświetlenie i obiektyw TV, słońce wg godziny i miasta", symbole: ["oswietlenieTV", "obiektywTV", "polozenieSlonca"] },
-  { nazwa: "kadr transmisji (operator kamery głównej)", symbole: ["kadrTransmisji"], brak: B("26.12", "S4", "nowy reżyser rdzen/rezyser.ts — porównać z N1/N4/N5 (agent C)") },
+  { nazwa: "kadr transmisji (operator kamery głównej)", symbole: ["kadrTransmisji"], brak: B("2.3.0", "mecz 3D", "nowy reżyser rdzen/rezyser.ts — porównać z N1/N4/N5 (agent C); przeniesione 29.12 przez koordynatora: robi to nowy silnik meczu (claude/mecz3d-silnik2)") },
   { nazwa: "para z ust", symbole: ["paraZUst"] },
   { nazwa: "klin kamery TV (otoczenie nie wchodzi w kadr)", symbole: ["klinKameryTV"] },
   // murawa, piłka, pogoda
@@ -121,7 +121,7 @@ const LISTA: Poz[] = [
   { nazwa: "wstrząśnienie mózgu: znak nad zawodnikiem, zmiana gracza", symbole: ["urazGlowyNaBoisku", "zmianaGracza"] },
   { nazwa: "styl gry drużyny (postawa)", symbole: ["stylGry"] },
   { nazwa: "charakter bramkarza w 3D", symbole: ["charakterBramkarza"], brak: B("2.2.0", "S4") },
-  { nazwa: "IK stóp i dopasowanie kroku (mecz3d/ruch/ik, dopasowanie)", symbole: IK_SYMBOLE, poza: "ui/mecz3d/ruch/", zPlanu: true, brak: B("26.12", "S4", "moduły ruch/{ik,dopasowanie}.ts niepodpięte — podłączyć albo zapisać powód") },
+  { nazwa: "IK stóp i dopasowanie kroku (mecz3d/ruch/ik, dopasowanie)", symbole: IK_SYMBOLE, poza: "ui/mecz3d/ruch/", zPlanu: true, brak: B("2.3.0", "mecz 3D", "moduły ruch/{ik,dopasowanie}.ts niepodpięte — podłączyć albo zapisać powód; przeniesione 29.12 przez koordynatora: robi to nowy silnik meczu (claude/mecz3d-silnik2)") },
   { nazwa: "okazje meczu (żałoba, jubileusz) na strojach", symbole: ["okazjeMeczu"], brak: B("2.2.0", "S4") },
 ];
 
