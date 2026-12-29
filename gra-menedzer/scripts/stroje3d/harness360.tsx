@@ -2,6 +2,8 @@
 // Parametry w adresie: ?br=1 (bramkarz), &kol=okragly|V|polo|guzik, &baza=%237b2fd6&dod=%23d9b8f5&wzor=rekaw, &zaw=<indeks zawodnika>,
 // &tryb=postac|stroj, &prod=<marka producenta> (fikcyjna, znak na prawej piersi), &betclic=1 (Betclic 3. Liga: śliniak, naszywka ligi na prawym rękawie, herb, producent, sponsorzy — zgłoszenie Wikęd). Budowany przez zrzuty360.mjs (esbuild, react-native-web). Chipy i kadry klikane z Playwrighta.
 import { herbKadryUri } from "../../src/engine/generatorReprezentacji/stroje";
+import { ochraniaczeKolan } from "../../src/ui/ubior3d";
+import { ochraniaczeLokci } from "../../src/ui/three/wyglad3d2110";
 import { createRoot } from "react-dom/client";
 import { Text, View } from "react-native";
 import stan from "../zdjecie-druzyny/podglad/stan.json";
@@ -17,6 +19,10 @@ import EK100_BIALY from "../../assets/ligi/ekstraklasa100_rekaw_bialy.png";
 import EK100_GRANAT from "../../assets/ligi/ekstraklasa100_rekaw_granat.png";
 
 const q = new URLSearchParams(location.search);
+// &ochr=%23161616 — ochraniacze kolan i łokci bramkarza hali na postaci okna (2.2.0; w grze zakłada je scena meczu hali)
+if (q.get("ochr")) (window as any).__ochr = () => { const w = (window as any).__stroj360.widok(); let sk: any; w.scena.traverse((o: any) => { if (!sk && o.isSkinnedMesh && o.userData.czesc === "Skora") sk = o; });
+  const kosci: any = {}; for (const b of sk.skeleton.bones) kosci[b.name] = b; let korzen = sk; while (korzen.parent && korzen.parent !== w.scena) korzen = korzen.parent;
+  const rig: any = { korzen, kosci }; ochraniaczeKolan(rig, q.get("ochr")); ochraniaczeLokci(rig, q.get("ochr"), false); };
 const s: any = (stan as any).stan;
 const klub = s.kluby[s.mojKlub];
 const kadra = (klub.zawodnicy ?? []).map((id: string) => s.zawodnicy[id]).filter(Boolean);

@@ -23,7 +23,7 @@ export interface PlytkaOchr { od: number; do: number; g: number }
 
 // ——— wymiary (m) ———
 /** Grubość opaski ponad getrem (tkana gumka z lamówką — w grze lekko przesadzona, żeby była czytelna z kamery). */
-export const GRUBOSC_OPASKI = 0.004;
+export const GRUBOSC_OPASKI = 0.0028; // 2.2.0: 4 mm → 2,8 mm (gumka przylega, nie wygląda jak mankiet)
 /** Taśma: pierwszy zwój nad getrem i przyrost na każdy kolejny zwój (zakładka leży na poprzednim zwoju). */
 export const GRUBOSC_TASMY = 0.0022, PRZYROST_ZWOJU = 0.0007;
 /** Wewnętrzna krawędź pierścienia schowana w getrze (getr pod opaską ściśnięty) — bez szczeliny i bez prześwitu. */
@@ -233,8 +233,11 @@ export function geometriaOpasek(getr: THREE.BufferGeometry, pasy: PasOpaski[], p
         if (h.some((x) => !x)) return null; const surowy = h.map((x) => x!.r + wypukloscPlytki(y, x!.nz, pl));
         return { r: wygladz(surowy), surowy, h: h as (PunktPrzekroju & { r: number })[] }; };
       const d0 = ryY(p.y0 + 0.0002), d1 = ryY(p.y1 - 0.0002); if (!d0 || !d1) continue;
-      let pod = 0; for (let s = 1; s < 6; s++) { const t = s / 6, dm = ryY(p.y0 + (p.y1 - p.y0) * t); if (!dm) continue; for (let i = 0; i < N_KAT; i++) pod = Math.max(pod, dm.r[i] - (d0.r[i] * (1 - t) + d1.r[i] * t)); }
-      const R = (i: number, t: number) => d0.r[i] * (1 - t) + d1.r[i] * t + pod;
+      // 2.2.0: luz na wypukłość łydki liczony osobno dla każdego kąta (dawniej największy z całego obwodu podnosił cały pas — brzeg
+      // odstawał od getra jak luźny mankiet); wygładzony po obwodzie, nigdy poniżej własnej wypukłości
+      const podS = new Array<number>(N_KAT).fill(0); for (let s = 1; s < 6; s++) { const t = s / 6, dm = ryY(p.y0 + (p.y1 - p.y0) * t); if (!dm) continue; for (let i = 0; i < N_KAT; i++) podS[i] = Math.max(podS[i], dm.r[i] - (d0.r[i] * (1 - t) + d1.r[i] * t)); }
+      const podW = wygladz(podS), pod = podS.map((x, i) => Math.max(x, podW[i]));
+      const R = (i: number, t: number) => d0.r[i] * (1 - t) + d1.r[i] * t + pod[i] * Math.min(1, 6 * Math.min(t, 1 - t));
       const rSr = d0.r.reduce((a, b) => a + b, 0) / N_KAT;
       const baza = oP.length / 3, nP = prof.length;
       for (let i0 = 0; i0 <= N_KAT; i0++) { // kolumna N_KAT = kolumna 0 z kątem 2π (szew bez zawijania kąta w interpolacji)

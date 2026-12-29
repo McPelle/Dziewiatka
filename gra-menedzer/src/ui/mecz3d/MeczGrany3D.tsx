@@ -27,7 +27,9 @@ import { podlozeZProfilu, wymiaryZProfilu } from "./dyscyplinaSceny";
 import { scalStatyczne } from "./scalanieSiatek";
 import { InercjaPozy, statInercji } from "./ruch/inercja";
 import { RODZAJE_KORKOW, type RodzajKorkow } from "../three/korki3d";
-import { opaskaKapitana3D } from "../three/wyglad3d2110";
+import { opaskaKapitana3D, ochraniaczeLokci } from "../three/wyglad3d2110";
+import { ochraniaczeKolan } from "../ubior3d";
+import { ochraniaczeBramkarzaFP } from "../../engine/futsalPlaza/stroje";
 import { mostOprawyAktywny } from "../transmisja/most3d";
 import { pokazPlansze, warstwaPlanszAktywna } from "../transmisja/plansze/kolejka";
 /** Zdarzenia, które scena podpisuje także przy oprawie rozgrywek (PLAN_MECZ3D pkt 10; reszta — oprawa sesji 7). */
@@ -530,6 +532,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         // albo pierwszy zawodnik z pola składu (MODEL do czasu protokołu sesji 3); bryła na lewym ramieniu (wyglad3d2110)
         kolorKoszulki.set(id, kos);
         if (p.rig && !br && id === kapitanowie[c.sd]) { try { opaskaKapitana3D(p.rig, opaskaSd[c.sd], lekka, kos); } catch { /* model bez rig */ } }
+        if (p.rig && br && dys) { try { const oc = ochraniaczeBramkarzaFP(id, dys.dyscyplina as "futsal" | "plaza", kit?.spodenki ?? "#111111"); if (oc.kolana) ochraniaczeKolan(p.rig, oc.kolana); if (oc.lokcie && !oh.dlugiRekaw) ochraniaczeLokci(p.rig, oc.lokcie, lekka); } catch { /* model bez rig */ } } // 2.2.0: miękkie ochraniacze (Przepis 4.4)
         wywolajHakiPostaci(p, kh); // [mecz3d] 2.1.24: hak sesji 5 (generator ubioru) — warstwy po budowie
         p.g.traverse((x) => { if ((x as THREE.Mesh).isMesh) (x as THREE.Mesh).castShadow = reg.jakosc.cienie > 1; });
         // ręce nie wchodzą w biodra, spodenki, uda ani tułów (strażnik stroju sesji 5): korekta PO mikserze (klatkaRig → poMikserze)

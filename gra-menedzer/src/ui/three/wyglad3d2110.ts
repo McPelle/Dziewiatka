@@ -526,6 +526,38 @@ export function pasNaRece(rig: Rig, czesc: string, strony: (1 | -1)[], t0: numbe
   const rr = ((geo.getAttribute("aOp") as THREE.BufferAttribute).getZ(0) % 1) || 0.03;
   skorowany(rig, czesc, geo, materialPierscienia(uniformyPasaRamienia(kolor, marka, +t0.toFixed(4), +t1.toFixed(4), rodzaj, zwoje, rr), lekka), nazwa);
 }
+/** 2.2.0 (UBIÓR): miękkie ochraniacze łokci — wyściełany pierścień na łokciu (ta sama geometria co opaski), rusza się ze skórą ręki.
+ *  null — zdejmuje. Pod długim rękawem niewidoczne, więc wołać tylko przy krótkim. */
+export function ochraniaczeLokci(rig: Rig, kolor: string | null, lekka: boolean) {
+  for (const sm of czesciSiatki(rig, ["Przedramie", "Skora"])) for (const st of sm.children.filter((c) => c.name === "ochraniaczLokcia220")) sm.remove(st);
+  if (!kolor) return;
+  const cz = czesciSiatki(rig, ["Przedramie"])[0] ? "Przedramie" : "Skora";
+  pasNaRece(rig, cz, [1, -1], LOKIEC_OD, LOKIEC_DO, 3, kolor, null, 1, lekka, "ochraniaczLokcia220", 0.004);
+}
+/** 2.2.0 (UBIÓR): ochraniacz kolana z powierzchni nogi — zgina się razem ze skórą (dawny półcylinder na kości przebijał skórę),
+ *  równy brzeg wchodzi na górę getra, z przodu wyściełana poduszka. Zwraca false, gdy modelu nie da się obrysować (zostaje półcylinder). */
+export function ochraniaczeKolanZeSkory(rig: Rig, kolor: string | null, lekka: boolean): boolean {
+  const skora = czesciSiatki(rig, ["Skora"])[0] as THREE.SkinnedMesh | undefined; if (!skora) return false;
+  for (const st of skora.children.filter((c) => c.name === "ochraniaczKolana220")) skora.remove(st);
+  if (!kolor) return true;
+  const gs = czesciSiatki(rig, ["Getry"])[0] as THREE.Mesh | undefined;
+  const pod: GetrPodRekawem | undefined = gs?.visible ? { geo: gs.geometry, wplywy: gs.morphTargetInfluences, doY: 0.49, odstep: 0.004, rampa: 0.02 } : undefined;
+  const baza = rekawNaNogach(skora.geometry, KOLANO_OD, KOLANO_DO, 0.0065, 0.01, skora.morphTargetInfluences, pod); if (!baza) return false;
+  let g = poduszkiKolan.get(baza);
+  if (!g) {
+    g = baza.clone(); const P = g.getAttribute("position") as THREE.BufferAttribute, N = g.getAttribute("normal") as THREE.BufferAttribute;
+    for (let i = 0; i < P.count; i++) {
+      const v = (P.getY(i) - KOLANO_OD) / (KOLANO_DO - KOLANO_OD), nz = N.getZ(i), brzeg = Math.min(1, Math.min(v, 1 - v) / 0.12);
+      const pad = 0.009 * Math.max(0, Math.min(1, (nz - 0.2) / 0.45)) * Math.max(0, Math.min(1, Math.min(v - 0.12, 0.88 - v) / 0.12)), o = pad - 0.004 * (1 - brzeg); // poduszka z przodu; brzegi dociśnięte do nogi
+      P.setXYZ(i, P.getX(i) + N.getX(i) * o, P.getY(i), P.getZ(i) + nz * o);
+    }
+    g.computeVertexNormals(); g.computeBoundingSphere(); poduszkiKolan.set(baza, g);
+  }
+  skorowany(rig, "Skora", g, mat(kolor, lekka, { szorstkosc: 0.85 }), "ochraniaczKolana220"); return true;
+}
+const KOLANO_OD = 0.455, KOLANO_DO = 0.585, poduszkiKolan = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
+/** Zasięg ochraniacza wzdłuż osi ręki (m; O = początek osi w okolicy łokcia, nadgarstek ≈ 0,19). */
+const LOKIEC_OD = -0.055, LOKIEC_DO = 0.055;
 /** Pierścienie na nadgarstku — 2.1.14: frotka/silikon jako opaska bez rzepu z logo marki butów (umowa osobista), tejp/taśma jako
  *  równe zwoje bez nadruku; ten sam pierścień i rysunek co opaski na ochraniaczach (pasNaRece → OPASKA_GLSL). */
 export function pierscienNadgarstka(rig: Rig, strony: (1 | -1)[], kolor: string, rodzaj: "frotka" | "silikon" | "tasma", marka: string | null, lekka: boolean, nazwa: string, zapas = 0) {

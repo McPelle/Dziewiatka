@@ -45,3 +45,12 @@ export function strojSceny3dFP(s: StanGry, zid: string, d: Dyscyplina): { buty?:
   if (d === "futsal") return { buty: hex, korki: null };
   return w.obuwie === "opaski" ? { boso: true, opaski: hex } : { boso: true };
 }
+
+/** 2.2.0 (UBIÓR): miękkie ochraniacze bramkarza hali i plaży — dozwolone, nieobowiązkowe (Przepis 4.4 obu dyscyplin). Kto je nosi —
+ *  stały nawyk osoby (MODEL: hala kolana 70%, łokcie 45%; plaża kolana 15%, bez łokci). Kolor: spodenki, a gdy zlewają się z getrami
+ *  albo są jasne — czarny (profil dyscypliny: „kolor spodenek/spodni albo czarne/białe”). Zawodnik z pola — bez ochraniaczy. */
+export function ochraniaczeBramkarzaFP(zid: string, d: Dyscyplina, spodenki: string): { kolana?: string; lokcie?: string } {
+  const los = (k: string) => { let h = 2166136261; for (const ch of `${zid}|${k}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); h ^= h >>> 13; h = Math.imul(h, 1540483477); return ((h ^ (h >>> 15)) >>> 0) / 4294967296; };
+  const [pk, pl] = d === "futsal" ? [0.7, 0.45] : [0.15, 0], kol = los("okol") < 0.6 ? "#161616" : spodenki;
+  return { ...(los("kolana") < pk ? { kolana: kol } : {}), ...(los("lokcie") < pl ? { lokcie: kol } : {}) };
+}

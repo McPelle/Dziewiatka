@@ -22,6 +22,7 @@ const URZ = { iphone: { w: 390, h: 844, dpr: 2, ua: "Mozilla/5.0 (iPhone; CPU iP
 // scenariusze: zgłoszenie gracza (bramkarz Zenitu, fiolet + liliowe rękawy), wszystkie kołnierze z pola, warstwy pogodowe
 // 2.1.20 (sesja 5): kadry pierś/rękawy na punkt modelu (ciało 4K) — kadr „kąt + zoom” celował w środek sylwetki (obraz za nisko: brzuch, nadgarstek)
 const SCEN = [
+  { id: "br_hala_ochr", q: "br=1&ochr=%23161616&baza=%23f2c418&dod=%23111111&spod=%23111111&getry=%23f2c418&wzor=jednolity&kol=okragly", chipy: ["Lato 18°", "Krótki"], kadry: [["caly", 0, 1], ["bok", 1.2, 1], ["lokiec", 0.3, [0.36, 1.22, 0.05], 3.2], ["kolano", 0.3, [0.1, 0.5, 0.05], 3.2]] },
   { id: "br_zenit", q: "br=1&baza=%237b2fd6&dod=%23d9b8f5&wzor=rekaw" },
   { id: "br_zenit_zima", q: "br=1&baza=%237b2fd6&dod=%23d9b8f5&wzor=rekaw", chipy: ["Mróz −8°"] },
   { id: "pole_okragly", q: "baza=%23c8102e&dod=%23ffffff&wzor=jednolity&kol=okragly" },
@@ -134,7 +135,7 @@ try {
       }
       if (sc.lajk) await p.evaluate((kol) => { // 1.6.6: lajkry w innym kolorze niż spodenki (kontrola widoczności warstwy w szparze nogawki)
         window.__stroj360.widok().scena.traverse((o) => { const u = o.material?.userData?.lajkryU; if (u) u.uLajk.value.set(kol); }); }, sc.lajk);
-      await p.evaluate(() => window.__stroj360.ustaw(0, 1)); await p.waitForTimeout(1500);
+      await p.evaluate(() => window.__ochr?.()); await p.evaluate(() => window.__stroj360.ustaw(0, 1)); await p.waitForTimeout(1500);
       await p.screenshot({ path: path.join(OUT, `${sc.id}_caly.png`) });
       const kadr = async (cel, plik, zap) => { await p.evaluate(({ cel, zap }) => { const s = window.__stroj360; if (cel === "kolnierz" && !s.kadry?.includes?.("kolnierz")) s.ustaw(zap[0], zap[1]); else s.pokaz(cel); }, { cel, zap }); await p.waitForTimeout(2200); await p.screenshot({ path: path.join(OUT, plik) }); };
       await kadr("kolnierz", `${sc.id}_kolnierz.png`, [0, 3.2]);
