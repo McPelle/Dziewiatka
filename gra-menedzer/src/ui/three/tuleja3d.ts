@@ -13,7 +13,7 @@ export const KATY = 48;
 export interface TrojkatKonczyny { m: THREE.SkinnedMesh; i: [number, number, number]; p: [number, number, number][] }
 export function trojkatyKonczyny(M: THREE.SkinnedMesh[], u: UkladKonczyny, s: number, t0: number, t1: number, minX: number, grubosc?: (m: THREE.SkinnedMesh, i: number) => number): TrojkatKonczyny[] {
   const o: TrojkatKonczyny[] = [], p = v3(), no = v3();
-  for (const m of M) { const g = m.geometry, P = g.getAttribute("position"), No = g.getAttribute("normal"), mp = g.morphAttributes.position ?? [], w = (m.morphTargetInfluences ?? []).map((x, j) => [j, x] as const).filter(([j, x]) => Math.abs(x) > 1e-3 && mp[j]), rel = g.morphTargetsRelative, moje = new Map<number, [number, number, number]>(), I = g.index; if (!I) continue;
+  for (const m of M) { const g = m.geometry, P = g.getAttribute("position"), No = g.getAttribute("normal"), mp = g.morphAttributes.position ?? [], w = (m.morphTargetInfluences ?? []).map((x, j) => [j, x] as const).filter(([j, x]) => Math.abs(x) > 1e-3 && mp[j]), rel = g.morphTargetsRelative, moje = new Map<number, [number, number, number]>(), I = g.index ?? { count: P.count, getX: (i: number) => i };
     for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i); if (x * s < minX) continue; p.set(x, y, z); for (const [j, f] of w) { const a = mp[j]; p.x += f * (a.getX(i) - (rel ? 0 : x)); p.y += f * (a.getY(i) - (rel ? 0 : y)); p.z += f * (a.getZ(i) - (rel ? 0 : z)); }
       p.x *= s; p.sub(u.O); const t = p.dot(u.T); if (t < t0 || t > t1) continue; const gr = grubosc?.(m, i); if (gr) { no.fromBufferAttribute(No, i); no.x *= s; p.addScaledVector(no, gr); } moje.set(i, [p.dot(u.T), p.dot(u.L), p.dot(u.N)]); }
     for (let e = 0; e + 2 < I.count; e += 3) { const i: [number, number, number] = [I.getX(e), I.getX(e + 1), I.getX(e + 2)], q = i.map((x) => moje.get(x)); if (q[0] && q[1] && q[2]) o.push({ m, i, p: q as [number, number, number][] }); } }
@@ -83,10 +83,19 @@ function materialKolana(kolor: string, lekka: boolean): THREE.Material {
 }
 /** Miękki ochraniacz kolana: ciasny rękaw ze ściągaczami i poduszką z przodu, na skórze albo na górze getra. false — model bez części 4K. */
 export function ochraniaczKolana3d(czesci: { skora: THREE.SkinnedMesh; udo?: THREE.SkinnedMesh; getry?: THREE.SkinnedMesh }, kolor: string, lekka: boolean): THREE.SkinnedMesh | null {
-  const tl = new Tuleja(UKLAD_NOGI), M = [czesci.skora, czesci.udo, czesci.getry].filter((m): m is THREE.SkinnedMesh => !!m?.isSkinnedMesh), { od, do: dd } = KOLANO, ile = dd - od; if (!czesci.skora.parent) return null;
-  for (const s of [1, -1]) { const dt = 0.006, tp0 = od - 0.012, PR = Math.ceil((ile + 0.03) / dt), K = ksztaltTulei(trojkatyKonczyny(M, UKLAD_NOGI, s, tp0 - 0.05, tp0 + PR * dt + 0.05, 0.03), { tp0, PR, dt, maxR: 0.12, napiecie: 0.0014 }); if (!K) return null;
+  return ochraniacz3d(UKLAD_NOGI, [czesci.skora, czesci.udo, czesci.getry].filter((m): m is THREE.SkinnedMesh => !!m?.isSkinnedMesh), KOLANO, { minX: 0.03, maxR: 0.12, pad: 0.0095, luz: 0 }, kolor, lekka, "ochraniaczKolana220");
+}
+/** Ręka w łokciu: oś w połowie zgięcia modelu (dwusieczna ramienia i przedramienia), „przód” = czubek łokcia. */
+export const UKLAD_LOKCIA = uklad(new THREE.Vector3(0.413, 1.306, 0.021), new THREE.Vector3(1.159, -1.238, 0.704), new THREE.Vector3(0.147, -0.276, -0.726));
+export const LOKIEC = { od: -0.058, do: 0.06 };
+/** Miękki ochraniacz łokcia: ten sam rękaw, mniejsza poduszka na czubku łokcia; na skórze albo na termo. */
+export function ochraniaczLokcia3d(M: THREE.SkinnedMesh[], kolor: string, lekka: boolean, luz: number): THREE.SkinnedMesh | null { return ochraniacz3d(UKLAD_LOKCIA, M, LOKIEC, { minX: 0.25, maxR: 0.085, pad: 0.007, luz }, kolor, lekka, "ochraniaczLokcia220"); }
+
+function ochraniacz3d(u: UkladKonczyny, M: THREE.SkinnedMesh[], z: { od: number; do: number }, o: { minX: number; maxR: number; pad: number; luz: number }, kolor: string, lekka: boolean, nazwa: string): THREE.SkinnedMesh | null {
+  const tl = new Tuleja(u), { od, do: dd } = z, ile = dd - od; if (!M[0]?.parent) return null;
+  for (const s of [1, -1]) { const dt = 0.006, tp0 = od - 0.012, PR = Math.ceil((ile + 0.03) / dt), K = ksztaltTulei(trojkatyKonczyny(M, u, s, tp0 - 0.05, tp0 + PR * dt + 0.05, o.minX), { tp0, PR, dt, maxR: o.maxR, napiecie: 0.0014 }); if (!K) return null;
     const kol = Array.from({ length: KATY + 1 }, (_, j) => (j / KATY - 0.5) * 2 * Math.PI), okno = (x: number, a: number, b: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
     const PF: [number, number, number][] = [[0, 0.01, 0.05], [0, 0.001, 0.1], [0, 0, 0.55], [0, 0.0012, 0.95], ...Array.from({ length: 13 }, (_, i) => [0.05 + 0.9 * i / 12, 0, 1] as [number, number, number]), [1, -0.0012, 0.95], [1, 0, 0.55], [1, -0.001, 0.1], [1, -0.01, 0.05]];
-    tl.siatka(PF.map(([x, d, luz], w) => kol.map((k) => { const pad = 0.0095 * okno(Math.cos(k), 0.25, 0.75) * okno(x, 0.12, 0.26) * okno(x, 0.9, 0.76); return tl.punkt(K, s, od + ile * x + d, k, 0.0028 * luz + 0.0004 + pad, 0.5 + k / (2 * Math.PI), w < 3 ? 0.002 * w : w > PF.length - 4 ? 1 - 0.002 * (PF.length - 1 - w) : x); })), s); }
-  return tl.naloz(czesci.skora, materialKolana(kolor, lekka), "ochraniaczKolana220", "Dodatek2110");
+    tl.siatka(PF.map(([x, d, luz], w) => kol.map((k) => { const pad = o.pad * okno(Math.cos(k), 0.25, 0.75) * okno(x, 0.12, 0.26) * okno(x, 0.9, 0.76); return tl.punkt(K, s, od + ile * x + d, k, 0.0028 * luz + 0.0004 + o.luz + pad, 0.5 + k / (2 * Math.PI), w < 3 ? 0.002 * w : w > PF.length - 4 ? 1 - 0.002 * (PF.length - 1 - w) : x); })), s); }
+  return tl.naloz(M[0], materialKolana(kolor, lekka), nazwa, "Dodatek2110");
 }
