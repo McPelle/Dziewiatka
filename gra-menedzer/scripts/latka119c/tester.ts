@@ -28,14 +28,12 @@ const osoby = (n: number, o: Partial<OsobaUbioru> = {}): OsobaUbioru[] => Array.
 
 // ——— 6. rzep ———
 console.log("6. Rzep rękawic bramkarskich");
-{ const os = osoby(600), r = os.map((o) => ({ o, t: napisRzepu(o, 1), k: rodzajRzepu(o) }));
+{ // 2.2.0 (zasada gracza 29.12.2026): na rzepie zawsze imię albo nazwisko — inicjały, numer i pusty rzep wycofane
+  const os = osoby(600), r = os.map((o) => ({ o, t: napisRzepu(o, 1), k: rodzajRzepu(o) }));
   const ile = (k: string) => r.filter((x) => x.k === k && x.t).length;
-  ok(ile("nazwisko") > 150 && ile("imie") > 80 && ile("inicjaly") > 50 && ile("inicjalyNumer") > 20, `rodzaje: nazwisko ${ile("nazwisko")}, imię ${ile("imie")}, inicjały ${ile("inicjaly")}, inicjały z numerem ${ile("inicjalyNumer")}`);
-  const ini = r.filter((x) => x.k === "inicjaly" && x.t); const inN = r.filter((x) => x.k === "inicjalyNumer" && x.t);
-  ok(ini.every((x) => /^[A-ZĄĆĘŁŃÓŚŹŻ]\.[A-ZĄĆĘŁŃÓŚŹŻ](-[A-ZĄĆĘŁŃÓŚŹŻ])?\.$/.test(x.t!)) && ini.some((x) => x.t === "Ł.Ż." || x.t === "J.K-N."), `inicjały z polskimi literami i nazwiskiem dwuczłonowym (np. ${ini.slice(0, 3).map((x) => x.t).join(", ")})`);
-  ok(inN.every((x) => x.t === `${x.t!.split(" ")[0]} ${x.o.numer}`), `inicjały z numerem (${inN.slice(0, 2).map((x) => x.t).join(", ")})`);
-  ok(r.every((x) => !x.t || (x.t.length <= 13 && x.t === x.t.toLocaleUpperCase("pl"))) && r.every((x) => napisRzepu(x.o, 1) === x.t), "≤ 13 znaków, wielkie litery, deterministycznie");
-  const brak = r.filter((x) => !x.t).length / r.length; ok(brak > 0.05 && brak < 0.2, `bez napisu (samo logo marki) w Ekstraklasie: ${(brak * 100).toFixed(0)}%`);
+  ok(ile("nazwisko") > 250 && ile("imie") > 120 && ile("nazwisko") + ile("imie") === 600, `rodzaje: nazwisko ${ile("nazwisko")}, imię ${ile("imie")}, razem 600`);
+  ok(r.every((x) => x.t === (x.k === "imie" ? x.o.imie : x.o.nazwisko)!.toLocaleUpperCase("pl")) && r.some((x) => x.t === "KOWALSKI-NOWAK"), "pełny napis z polskimi literami, nieucięty (KOWALSKI-NOWAK)");
+  ok(r.every((x) => napisRzepu(x.o, 1) === x.t && napisRzepu(x.o, 8) === x.t), "stały: ten sam na każdym szczeblu");
   const br = ubiorZawodnika(os[3], { temp: 12, organizator: "PZPN", poziom: 1 }, ST, "bramkarz");
   ok(br.rekawiczki?.bramkarskie === true && br.rekawiczki.napis === napisRzepu(os[3], 1), "ubiór bramkarza niesie napis z rzepu (3D: bielizna3d)");
   ok(/numer: z\?\.numer/.test(czytaj("src/ui/three/Mecz3D.tsx")) && /numer: z\?\.numer/.test(czytaj("src/ui/ubior3d.ts")) && /numer: z\.numer/.test(czytaj("src/engine/kompletMeczowy/index.ts")), "mecz 3D, podgląd stroju i komplet meczowy przekazują numer (inicjały z numerem)"); }

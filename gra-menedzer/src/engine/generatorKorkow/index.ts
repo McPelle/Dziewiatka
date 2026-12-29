@@ -79,6 +79,8 @@ export function sprzetZRejestru(o: OsobaSprzetu, ctx: Partial<KontekstSprzetu> =
 /** P2: rękawice bramkarza z rejestru globalnego — para niepowtarzalna w całej grze (wariant podbijany przy kolizji). */
 const WARIANT_R = new Map<string, number>(), WARIANT_S = new Map<string, number>();
 export function rekawiceZRejestru(o: OsobaSprzetu, ctx: Partial<KontekstSprzetu> = {}): Rekawice {
+  // 2.2.0: kraj i szczebel z rejestru drużyny — karta „Sprzęt” (zna kraj) i mecz (nie znał) losowały inną markę
+  const inf = INFO.get(o.id); if (inf) o = { ...o, dna: o.dna ?? inf.dna, kraj: inf.kraj ?? o.kraj, poziom: inf.poziom ?? o.poziom, wiek: inf.wiek ?? o.wiek };
   const c: KontekstSprzetu = { sezon: ctx.sezon ?? CZAS.sezon, data: ctx.data ?? CZAS.data };
   const { w, x } = wolnyWariant("rekawice", o.id, WARIANT_R.get(o.id) ?? 0, (w) => rekawiceBramkarskie({ ...o, bramkarz: true }, { ...c, wariant: w }), (r) => `${c.sezon}|${r.odcisk}`);
   zajmijSygnature("rekawice", o.id, `${c.sezon}|${x.odcisk}`); WARIANT_R.set(o.id, w);
