@@ -12034,7 +12034,7 @@ async function sekcja360RozmowaZSelekcjonerem() {
   ok(typeof k2 !== "string" && !k2.mozeZatrzymac && k2.mozePuscic && k2.linie.some((l) => /Przyjmuję decyzję klubu/.test(l.tekst)), "po zatrzymaniu: selekcjoner przyjmuje decyzję klubu, można cofnąć (puść na zgrupowanie)");
   z19.obowiazkowe = true; z19.zwolnieni = [];
   const k3 = R.rozmowaSelekcjoneraZKlubem(mm, mlody.id, "U19");
-  ok(typeof k3 !== "string" && !k3.mozeZatrzymac && k3.zasady[0].includes("musi zwolnić") && k3.zasady.some((x) => /art\. 2/.test(x)) && k3.zasady.some((x) => /art\. 4–5/.test(x)), "okno FIFA: klub musi zwolnić (zał. 1 art. 1), bez rekompensaty (art. 2), skutki niestawienia się (art. 4–5)");
+  ok(typeof k3 !== "string" && !k3.mozeZatrzymac && k3.zasady[0].includes("musi zwolnić") && k3.zasady.some((x) => /nie przysługuje rekompensata/.test(x) && /ubezpieczenie/.test(x)) && k3.zasady.some((x) => /nie stawi się/.test(x) && /kolejne 5 dni/.test(x)) && !k3.zasady.some((x) => /art\.|zał\.|RSTP/.test(x)), "okno FIFA: klub musi zwolnić (zał. 1 art. 1), bez rekompensaty (art. 2), skutki niestawienia się (art. 4–5)");
   const zm = JSON.parse(JSON.stringify(mm)) as typeof mm; zm.karieraZawodnika = zs.karieraZawodnika;
   const obcy = Object.values(mm.zawodnicy).find((z) => z && z.klubId && z.klubId !== mm.mojKlub)!;
   ok(typeof R.rozmowaSelekcjoneraZKlubem(zm, mlody.id) === "string" && typeof R.rozmowaSelekcjoneraZKlubem(mm, obcy.id) === "string", "rozmowa klubowa tylko u menedżera i tylko o zawodniku jego klubu");

@@ -162,14 +162,16 @@ export function rozmowaZSelekcjonerem(s: StanGry, zid: string, temat: TematSelek
   return { linie, analiza: a };
 }
 
-/** Zasady zwolnienia zawodnika na zgrupowanie (FIFA RSTP, zał. 1) — teksty do rozmowy z klubem. */
+/** Zasady zwolnienia zawodnika na zgrupowanie (FIFA RSTP, zał. 1) — teksty do rozmowy z klubem, bez źródeł w treści.
+ *  Podstawy kolejno: art. 1 (obowiązek i terminy), art. 1 (powrót 24/48 h), art. 2 (bez rekompensaty, ubezpieczenie),
+ *  art. 4–5 (uraz, zakaz gry i 5 dni). */
 export function zasadyZwolnienia(zg: Pick<ZgrupowanieR, "obowiazkowe" | "kat">): string[] {
   const out: string[] = [];
-  if (zg.obowiazkowe || zg.kat === "A") out.push("Termin w oknie z kalendarza FIFA albo turniej finałowy — klub musi zwolnić zawodnika (FIFA RSTP, zał. 1, art. 1).");
-  else out.push("Termin poza kalendarzem FIFA — zwolnienie nie jest obowiązkowe (FIFA RSTP, zał. 1, art. 1); klub może poprosić o pozostawienie zawodnika na mecze o punkty, do startu zgrupowania.");
-  out.push("Zawodnik wraca do klubu najpóźniej 24 godziny po zakończeniu zwolnienia, 48 godzin, gdy kadra grała w innej konfederacji (zał. 1, art. 1).");
-  out.push("Za zwolnienie klubowi nie przysługuje rekompensata, a ubezpieczenie zawodnika na ten czas zapewnia federacja (zał. 1, art. 2).");
-  out.push("Zawodnik, który nie stawi się na powołanie, nie może grać w klubie przez czas zwolnienia i kolejne 5 dni; przy urazie federacja może zlecić badanie lekarzowi kadry (zał. 1, art. 4–5).");
+  if (zg.obowiazkowe || zg.kat === "A") out.push("Termin w oknie z kalendarza FIFA albo turniej finałowy — klub musi zwolnić zawodnika.");
+  else out.push("Termin poza kalendarzem FIFA — zwolnienie nie jest obowiązkowe; klub może poprosić o pozostawienie zawodnika na mecze o punkty, do startu zgrupowania.");
+  out.push("Zawodnik wraca do klubu najpóźniej 24 godziny po zakończeniu zwolnienia, 48 godzin, gdy kadra grała w innej konfederacji.");
+  out.push("Za zwolnienie klubowi nie przysługuje rekompensata, a ubezpieczenie zawodnika na ten czas zapewnia federacja.");
+  out.push("Zawodnik, który nie stawi się na powołanie, nie może grać w klubie przez czas zwolnienia i kolejne 5 dni; przy urazie federacja może zlecić badanie lekarzowi kadry.");
   return out;
 }
 
