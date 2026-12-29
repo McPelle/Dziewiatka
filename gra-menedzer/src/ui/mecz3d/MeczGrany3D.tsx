@@ -20,7 +20,7 @@ import { kluczHerbu } from "../Herb";
 import { uriObrazka } from "../three/Konferencja3D";
 import { utworzRenderer, type UchwytRenderera } from "../three/renderer/utworzRenderer";
 import { odswiezLicznikFps, ustawDopisekFps } from "../three/renderer/licznikFps";
-import { swiatla, zbudujStadion, ustawWymiaryBoiska } from "../three/stadion3d";
+import { swiatla, zbudujStadion, ustawWymiaryBoiska, zuzycieMurawy } from "../three/stadion3d";
 import { mrozDachu } from "../three/dachMroz";
 import { zalobaMeczu } from "./realiaMeczu";
 import { przygotujUbiorStadionu } from "../three/ubiorStadionuMeczu";
@@ -462,8 +462,10 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         // (śnieg na płycie z modułu murawy: wm.snieg) ma tylko lekki nalot świeżego opadu, linie i zieleń czytelne; płyta pod śniegiem —
         // mocniejszy szron między płatami pokrywy. Murawa podgrzewana — zielona. MODEL: 0,3 / 0,6 (było 0,85 zawsze — siwa płyta, słabe linie).
         const szronMurawy = pogodaW === "snieg" && (kD as { murawa?: string }).murawa !== "podgrzewana" ? ((wm?.snieg ?? 0) > 0.3 ? 0.6 : 0.3) : 0;
+        // 2.2.0 (nicNieGinie): bez danych modułu murawy — zużycie z liczby meczów na boisku, pory roku i pogody, jak stara scena
+        let zuzZapas = 0; if (!wm) try { zuzZapas = zuzycieMurawy(s, kD as Parameters<typeof zuzycieMurawy>[1], (kD.poziom ?? 1) >= 7, pogodaW === "deszcz" || pogodaW === "snieg"); } catch { zuzZapas = 0.2; }
         const wk = wariantKoszenia(kD.nazwa, kD.poziom ?? 1);
-        for (const mm of mats) ustawMurawe(mm, wm ? { wzor: wm.wzor, pasy: wm.pasy, wysokosc: wm.wysokoscMm, logo: wm.logo, sztuczna: wm.sztuczna, zuzycie: wm.zuzycie, snieg: wm.snieg > 0.3, mokro: pogodaW === "deszcz" ? 0.8 : 0, szron: szronMurawy } : { wzor: wk.wzor === "brak" ? "pasy" : wk.wzor, pasy: Math.max(18, wk.pasy), wysokosc: 10, zuzycie: 0, snieg: false, mokro: pogodaW === "deszcz" ? 0.8 : 0, szron: szronMurawy }); } // wysokość — parametr modułu murawy dobrany pomiarem do kontrastu pasów 6–9% (FILMY_ANALIZA §5, scripts/mecz3d/kontrast_murawy.py)
+        for (const mm of mats) ustawMurawe(mm, wm ? { wzor: wm.wzor, pasy: wm.pasy, wysokosc: wm.wysokoscMm, logo: wm.logo, sztuczna: wm.sztuczna, zuzycie: wm.zuzycie, snieg: wm.snieg > 0.3, mokro: pogodaW === "deszcz" ? 0.8 : 0, szron: szronMurawy } : { wzor: wk.wzor === "brak" ? "pasy" : wk.wzor, pasy: Math.max(18, wk.pasy), wysokosc: 10, zuzycie: zuzZapas, snieg: false, mokro: pogodaW === "deszcz" ? 0.8 : 0, szron: szronMurawy }); } // wysokość — parametr modułu murawy dobrany pomiarem do kontrastu pasów 6–9% (FILMY_ANALIZA §5, scripts/mecz3d/kontrast_murawy.py)
         if (noc && !dys) { const kol = new Set<THREE.Color>(); stad.grupa.traverse((x) => { const kU = ((x as THREE.Mesh).material as THREE.Material | undefined)?.userData?.murawa?.uKol?.value as THREE.Color | undefined; if (kU && !kol.has(kU)) { kol.add(kU); const h = { h: 0, s: 0, l: 0 }; kU.getHSL(h); kU.setHSL((h.h + MURAWA_NOC.odcien / 360) % 1, h.s * MURAWA_NOC.nas, h.l * MURAWA_NOC.jasn); } }); } // murawa nocą (MURAWA_NOC)
         if (kompNoc) { const kol = new Set<THREE.Color>(); stad.grupa.traverse((x) => { const kU = ((x as THREE.Mesh).material as THREE.Material | undefined)?.userData?.murawa?.uKol?.value as THREE.Color | undefined; if (kU && !kol.has(kU)) { kol.add(kU); const h = { h: 0, s: 0, l: 0 }; kU.getHSL(h); kU.setHSL(h.h, h.s * BEZ_KOMPOZYTORA_NOC.nasMurawy, h.l); } }); }
         // słaby szczebel (niska / minimalna): tani wariant materiału murawy sesji 7 (47b8e6a5e) o wspólnych uniformach — pomiar SE2/Mali CPU ×4
