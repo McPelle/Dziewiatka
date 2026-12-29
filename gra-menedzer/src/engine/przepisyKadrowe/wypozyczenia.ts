@@ -91,7 +91,36 @@ export function umowaZawodnika(s: StanGry, zId: string): UmowaWypozyczenia | und
 /** Czy zawodnik jest u Ciebie na wypożyczeniu z klubu zagranicznego (nie można go sprzedać ani dalej wypożyczyć). */
 export const wypozyczonyZZagr = (s: StanGry, zId: string) => !!stanPKJesli(s)?.umowy.some((u) => u.z === zId && u.zagr && !u.koniec);
 
-export interface DodatkiUmowy { minMinut?: number; karaMin?: number; premiaGra?: number; odwolanieZima?: boolean }
+export interface DodatkiUmowy { minMinut?: number; karaMin?: number; premiaGra?: number; odwolanieZima?: boolean; bezMacierz?: boolean }
+
+// ——— P79: zakaz gry przeciw klubowi macierzystemu ———
+// Przepisy PZPN (uchwała o statusie zawodników) ani RSTP FIFA nie zakazują wypożyczonemu gry przeciw klubowi
+// macierzystemu — nie znaleziono takiego przepisu (luka do potwierdzenia); w Polsce to klauzula UMOWY wypożyczenia.
+// Dlatego: opcja umowy (UmowaWypozyczenia.bezMacierz), a gdy umowa jej nie określa (wypożyczenia AI ↔ AI, stare zapisy) —
+// MODEL częstości: stały los z (zawodnik, klub macierzysty), bez zużycia generatora losowego.
+/** MODEL: odsetek krajowych umów wypożyczenia z klauzulą zakazu gry przeciw klubowi macierzystemu. */
+export const CZESTOSC_KLAUZULI_MACIERZYSTEGO = 0.8;
+export function maKlauzuleMacierzystego(s: StanGry, z: Zawodnik): boolean {
+  if (!z.macierzysty || !z.klubId || z.macierzysty === z.klubId) return false;
+  const u = umowaZawodnika(s, z.id);
+  if (u?.zagr) return false; // wypożyczony z zagranicy — klub macierzysty nie gra w lidze krajowej
+  return u?.bezMacierz ?? h01(`macierz|${z.id}|${z.macierzysty}`) < CZESTOSC_KLAUZULI_MACIERZYSTEGO;
+}
+/** Wypożyczeni do `klubId` z klauzulą, których klubem macierzystym jest `rywalId`. */
+export function zakazaniPrzeciwRywalowi(s: StanGry, klubId: string, rywalId: string | undefined): string[] {
+  const k = s.kluby[klubId]; if (!k || !rywalId) return [];
+  return k.zawodnicy.filter((id) => { const z = s.zawodnicy[id]; return !!z && z.macierzysty === rywalId && maKlauzuleMacierzystego(s, z); });
+}
+/** Dobór składu klubu AI z wyłączeniem wypożyczonych od rywala (klauzula umowy) — chwilowo jako niedostępni, potem przywraca. */
+export function bezWypozyczonychOdRywala<T>(s: StanGry, klubId: string, rywalId: string | undefined, f: () => T): T {
+  const ids = zakazaniPrzeciwRywalowi(s, klubId, rywalId).filter((id) => !s.niedostepni[id]);
+  if (!ids.length) return f();
+  for (const id of ids) s.niedostepni[id] = "wypożyczony — umowa zakazuje gry przeciw klubowi macierzystemu";
+  try { return f(); } finally { for (const id of ids) delete s.niedostepni[id]; }
+}
+/** Cały mecz (skład, ławka, zmiany) z wyłączeniem wypożyczonych od rywala po obu stronach. */
+export const bezWypozyczonychWMeczu = <T>(s: StanGry, dom: string, gosc: string, f: () => T): T =>
+  bezWypozyczonychOdRywala(s, dom, gosc, () => bezWypozyczonychOdRywala(s, gosc, dom, f));
 /** Hak: po wykonaniu wypożyczenia (rynekTransferowy/operacje) — zapis gwarancji minut i klauzuli odwołania. */
 export function zarejestrujWypozyczenie(s: StanGry, zId: string, wl: string, pl: string, d: DodatkiUmowy = {}): UmowaWypozyczenia | undefined {
   const z = s.zawodnicy[zId]; if (!z) return undefined;

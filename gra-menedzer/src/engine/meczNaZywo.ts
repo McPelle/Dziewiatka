@@ -6,6 +6,7 @@
 // • Zachodniopomorski ZPN — IV liga, okręgówka, A klasa 7, B klasa: zmiany powrotne bez limitu;
 // • Kujawsko-Pomorski ZPN — IV liga, okręgówka, A klasa 5, B klasa 7.
 // Po meczu wynik (gole, kartki, urazy, zmiany, kondycja) trafia do zwykłej kolejki jako „scenariusz" meczu.
+import { bezWypozyczonychOdRywala } from "./przepisyKadrowe/wypozyczenia";
 import { planZmian, zmianyWOknie } from "./silnikSymulacja/planZmian";
 import { DOLICZ, ustalDoliczony } from "./przepisyIfab/doliczony"; // Przepis 7.3 — jedna tabela z meczem symulowanym
 import { CZESTOSC_VAR, decyzjaVar, dopisekVar, losVar, powodCzerwonejVar, powodKarnego, powodNieuznania, powodZNieuznania, varWMeczu, type DecyzjaVar } from "./przepisyIfab/var"; // P19 + P20: protokół VAR i gdzie VAR jest
@@ -309,7 +310,7 @@ function rozpocznijMeczNaZywoWew(s: StanGry, domId: string, goscId: string, opc?
   };
   const poziom = Math.min(s.kluby[domId].poziom, s.kluby[goscId].poziom);
   const m: MeczLive = {
-    dom: zesp(domId, goscId), gosc: zesp(goscId, domId), moja: opc?.moja ?? (domId === s.mojKlub ? "dom" : "gosc"),
+    dom: bezWypozyczonychOdRywala(s, domId, goscId, () => zesp(domId, goscId)), gosc: bezWypozyczonychOdRywala(s, goscId, domId, () => zesp(goscId, domId)), /* P79: klauzula umowy wypożyczenia (XI i ławka) */ moja: opc?.moja ?? (domId === s.mojKlub ? "dom" : "gosc"),
     min: 0, polowa: 1, dolicz: [0, 0], dolUst: [false, false, false, false], dolDog: [0, 0], gd: 0, gg: 0, koniec: false,
     gole: [], kartki: [], urazy: [], zmianyLog: [], komentarz: [],
     staty: { strz: [0, 0], celne: [0, 0], rozne: [0, 0], faule: [0, 0], spalone: [0, 0], posD: 0, posN: 0, xg: [0, 0], slupki: [0, 0], obrony: [0, 0], strzaly: [] },

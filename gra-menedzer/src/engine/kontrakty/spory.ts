@@ -4,6 +4,7 @@
 //    nakłada na klub zakaz transferów do czasu spłaty.
 // Rozwiązanie z winy klubu: zaległości za co najmniej 2 miesiące (≈ 8 kolejek) — reguła wg RSTP FIFA art. 14bis; terminy
 // (2–4 tygodnie) i opłaty są orientacyjne (regulamin izby — niezweryfikowane w szczegółach).
+import { zglosOdszkodowanie } from "./odszkodowanie";
 import type { StanGry, Zawodnik } from "../types";
 import { zapiszTransfer } from "../rejestrTransferow";
 import { zl } from "../losuj";
@@ -74,6 +75,7 @@ export function rozpatrzSpory(s: StanGry): SporKontraktowy[] {
         sp.wynik = `kontrakt rozwiązany z winy klubu, nakaz zapłaty ${zl(Math.max(zaplata, sp.kwota))}`;
         k.zawodnicy = k.zawodnicy.filter((x) => x !== z.id); k.juniorzy = (k.juniorzy ?? []).filter((x) => x !== z.id);
         zapiszTransfer(s, z, k.nazwa, undefined, "rozwiazanie");
+        zglosOdszkodowanie(s, z, k.id, true); // P73: RSTP art. 17 ust. 1 pkt ii — pozostała wartość umowy (pomniejszona) + 3 pensje
         z.klubId = null; z.kontraktDo = s.sezon; delete z.klauzula; z.macierzysty = undefined; z.wypozyczenieDo = undefined;
         if (!s.wolni.includes(z.id)) s.wolni.push(z.id);
         p.kolejkiZaleglosci = 0;
