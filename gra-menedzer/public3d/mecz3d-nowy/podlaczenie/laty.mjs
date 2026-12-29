@@ -17,10 +17,10 @@ export const LATY = {
     { opis: "rodzaj wysokiej parady z silnika", szukaj: '(ud.parada === "przerzut" || los(3, 5) === 0)', zamien: '(ud.parada === "przerzut" || (ud.parada !== "bok" && los(3, 5) === 0))' },
   ],
   "src/ui/three/pilkarzModel.ts": [ // BŁĄD w src (do zgłoszenia i poprawy tam): reszta warunku wpadła do komentarza, więc na planie średnim i dalekim twarz osoby w spodniach albo z długim rękawem brała kolor spodni / rękawa
-    { opis: "plan średni i daleki: twarz, dłonie i uda w swoim kolorze", szukaj: "// przedramię długiego rękawa w kolorze rękawa (wzór „rekaw”: kurtka pod kamizelką) else if (n === 2", zamien: "/* przedramię długiego rękawa w kolorze rękawa (wzór „rekaw”: kurtka pod kamizelką) */ else if (n === 2" },
-    { opis: "uproszczone siatki: kołnierz tylko na planie średnim (na dalekim robił plamę na piersi)", szukaj: "if (y > 1.565 && Math.hypot(x, z - 0.02) < 0.095) c.copy(kKol);", zamien: "if (src.userData.lod !== 2 && y > 1.565 && Math.hypot(x, z - 0.02) < 0.095) c.copy(kKol);" },
+    { opcja: true, opis: "plan średni i daleki: twarz, dłonie i uda w swoim kolorze", szukaj: "// przedramię długiego rękawa w kolorze rękawa (wzór „rekaw”: kurtka pod kamizelką) else if (n === 2", zamien: "/* przedramię długiego rękawa w kolorze rękawa (wzór „rekaw”: kurtka pod kamizelką) */ else if (n === 2" },
+    { opcja: true, opis: "uproszczone siatki: kołnierz tylko na planie średnim (na dalekim robił plamę na piersi)", szukaj: "if (y > 1.565 && Math.hypot(x, z - 0.02) < 0.095) c.copy(kKol);", zamien: "if (src.userData.lod !== 2 && y > 1.565 && Math.hypot(x, z - 0.02) < 0.095) c.copy(kKol);" },
     { opis: "ruch stroju: import", szukaj: "function dodajFalowanie(m: THREE.Material,", zamien: `import { nowyRuchStroju, ruchStroju } from ${JSON.stringify(RUCH_STROJU)};\nfunction dodajFalowanie(m: THREE.Material,` },
-    { opis: "ruch stroju: koszulka, spodenki i plan daleki", szukaj: "if (falowanie) dodajFalowanie(matKosz, falowanie);", zamien: 'if (falowanie) dodajFalowanie(matKosz, falowanie); { const ruchU = nowyRuchStroju(); ruchStroju(matKosz, "koszulka", ruchU); if (!c4k) ruchStroju(matSpod, "spodenki", ruchU); for (const sm of lodScalone) if (sm.userData.czesc === "StrojLod") ruchStroju(sm.material as THREE.Material, c4k ? "koszulka" : "lod", ruchU); g.userData.ruchStroju = ruchU; }' },
+    { opis: "ruch stroju: koszulka, spodenki i plan daleki", albo: [["if (matSpod) matSpod.userData.uTkRuch = ruch; } // fałdy stroju", 'if (matSpod) matSpod.userData.uTkRuch = ruch; } { const ruchU = nowyRuchStroju(); ruchStroju(matKosz, "koszulka", ruchU); if (!c4k) ruchStroju(matSpod, "spodenki", ruchU); for (const sm of lodScalone) if (sm.userData.czesc === "StrojLod") ruchStroju(sm.material as THREE.Material, c4k ? "koszulka" : "lod", ruchU); g.userData.ruchStroju = ruchU; } // fałdy stroju']], szukaj: "if (falowanie) dodajFalowanie(matKosz, falowanie);", zamien: 'if (falowanie) dodajFalowanie(matKosz, falowanie); { const ruchU = nowyRuchStroju(); ruchStroju(matKosz, "koszulka", ruchU); if (!c4k) ruchStroju(matSpod, "spodenki", ruchU); for (const sm of lodScalone) if (sm.userData.czesc === "StrojLod") ruchStroju(sm.material as THREE.Material, c4k ? "koszulka" : "lod", ruchU); g.userData.ruchStroju = ruchU; }' },
     { opis: "uproszczone siatki: import", szukaj: "/** G5.19: osoby spoza drużyn z postaci 4K", zamien: `import { normalneLod, rekawLod, skoraBezUkrytej } from ${JSON.stringify(LOD_POPRAWKI)};\n/** G5.19: osoby spoza drużyn z postaci 4K` },
     { opis: "uproszczone siatki: skóra nie przebija przez getry, spodenki i włosy; długi rękaw bez bufki", szukaj: "geo.setIndex(indeksLod(src, c4k, !!o.boso)); geo.userData = src.userData;", zamien: "geo.setIndex(skoraBezUkrytej(src, indeksLod(src, c4k, !!o.boso), c4k, !!o.boso, lodScalone)); geo.setAttribute(\"normal\", normalneLod(src)); if (dlugi) geo.setAttribute(\"position\", rekawLod(src)); geo.userData = src.userData;" },
   ],
@@ -31,7 +31,7 @@ export const LATY = {
     { opis: "ślady na stroju: import", szukaj: 'import { TK_BRUD,', zamien: `import { GLSL_SLADY, nowySlady } from ${JSON.stringify(RUCH_STROJU)};\nimport { TK_BRUD,` },
     { opis: "ślady na stroju: uniformy", szukaj: "  ud.tkanina = stan;\n", zamien: "  ud.tkanina = stan; const slady = nowySlady(); (stan as unknown as { slady: unknown }).slady = slady;\n" },
     { opis: "ślady na stroju: podłączenie", szukaj: "sh.uniforms.uTkPot = stan.pot;", zamien: "sh.uniforms.uTkPot = stan.pot; sh.uniforms.uTkSlady = slady; sh.uniforms.uTkRodz = slady.rodzaj;" },
-    { opis: "ślady na stroju: deklaracja", szukaj: 'uniform float uTkMokro; uniform float uTkPot;")', zamien: 'uniform float uTkMokro; uniform float uTkPot; uniform vec4 uTkSlady[6]; uniform float uTkRodz;")' },
+    { opis: "ślady na stroju: deklaracja", albo: [['uniform float uTkPot; uniform float uTkPiasek;")', 'uniform float uTkPot; uniform float uTkPiasek; uniform vec4 uTkSlady[6]; uniform float uTkRodz;")']], szukaj: 'uniform float uTkMokro; uniform float uTkPot;")', zamien: 'uniform float uTkMokro; uniform float uTkPot; uniform vec4 uTkSlady[6]; uniform float uTkRodz;")' },
     { opis: "ślady na stroju: rysowanie", szukaj: "diffuseColor.rgb *= 1.0 - uTkBrud * 0.18 * bm.b * nisko; // szarzenie od kurzu", zamien: "diffuseColor.rgb *= 1.0 - uTkBrud * 0.18 * bm.b * nisko; // szarzenie od kurzu\n  ${GLSL_SLADY}" },
   ],
   "src/ui/mecz3d/ubiorPostaci.ts": [ // pot i brud każdego zawodnika podaje silnik (wysiłek, wślizgi, parady), nie sama minuta meczu
@@ -51,8 +51,8 @@ export const LATY = {
     { opis: "osoby: sztab na ławce także na telefonie", szukaj: 'if (!lekki) for (const sd of ["dom", "gosc"] as const) { // służba medyczna', zamien: 'for (const sd of ["dom", "gosc"] as const) { // służba medyczna' },
     { opis: "osoby: kierownik i asystent obok wiaty, nie w szybie", szukaj: "x: sd === \"dom\" ? -13.6 + i * 0.9 : 12.6 + i * 0.9,", zamien: "x: sd === \"dom\" ? -14.9 + i * 0.95 : 13.2 + i * 0.95," },
     { opis: "osoby: zapasowe piłki mają podający — bez stojaków z kulami", szukaj: "pelne.add(rekwizytyPrzyBoisku(otoP, DL, SZ,", zamien: "pelne.add(rekwizytyPrzyBoisku({ ...otoP, podajacy: { ...otoP.podajacy, stojaki: 0 } }, DL, SZ," },
-    { opis: "osoby: policjant", szukaj: "tarcze: otoP.policja.tarcze } as WarunkiOsoby) }), baza:", zamien: 'tarcze: otoP.policja.tarcze } as WarunkiOsoby) }, () => postacOsoby("policjant", os.osoba ?? `policja-${idM}-${i}`, { ...wOs, tarcze: otoP.policja.tarcze } as WarunkiOsoby, { dna: os.dna, budowa: os.budowa, seed: 800 + i, lekka: lekki, lod: 2 } as never, false)), baza:' },
-    { opis: "osoby: ratownik", szukaj: '...kolUbioru("ratownik", `ratownik-${m.dom.klubId}-${i}`, wOs) }); }', zamien: '...kolUbioru("ratownik", `ratownik-${m.dom.klubId}-${i}`, wOs) }, () => postacOsoby("ratownik", `ratownik-${m.dom.klubId}-${i}`, wOs, { dna: dnaTla("inna", idM, 700 + i), seed: 700 + i, lekka: lekki, lod: 2 } as never, false)); }' },
+    { opcja: true, opis: "osoby: policjant", szukaj: "tarcze: otoP.policja.tarcze } as WarunkiOsoby) }), baza:", zamien: 'tarcze: otoP.policja.tarcze } as WarunkiOsoby) }, () => postacOsoby("policjant", os.osoba ?? `policja-${idM}-${i}`, { ...wOs, tarcze: otoP.policja.tarcze } as WarunkiOsoby, { dna: os.dna, budowa: os.budowa, seed: 800 + i, lekka: lekki, lod: 2 } as never, false)), baza:' },
+    { opcja: true, opis: "osoby: ratownik", szukaj: '...kolUbioru("ratownik", `ratownik-${m.dom.klubId}-${i}`, wOs) }); }', zamien: '...kolUbioru("ratownik", `ratownik-${m.dom.klubId}-${i}`, wOs) }, () => postacOsoby("ratownik", `ratownik-${m.dom.klubId}-${i}`, wOs, { dna: dnaTla("inna", idM, 700 + i), seed: 700 + i, lekka: lekki, lod: 2 } as never, false)); }' },
     { opis: "osoby: siatki zamiast pionków", szukaj: "const sylw = sylwetkiOsob(wpisy);", zamien: "const sylw = new OsobyPieczone(wpisy, piecz, { lekki, podajacy: otoP.podajacy.ile, dzieci: { kto: otoP.podajacy.kto, skala: otoP.podajacy.skala, klucz: idM, warunki: { ...wOs, barwy: barwyDom, marka: markaDom } } }); void sylwetkiOsob;" },
     { opis: "osoby: klatka", szukaj: "      klatkaNr++;\n", zamien: "      klatkaNr++; sylw.klatka(dt, kam, kamera);\n" },
     { opis: "osoby: pieczenie w krokach startu sceny", szukaj: "zbudujPostacie(ms) { const t0 = teraz();", zamien: "zbudujPostacie(ms) { const t0 = teraz(); sylw.piecz(ms); if (sylw.zostalo()) return; if (!kolejkaPostaci.length) return;" },
@@ -140,9 +140,14 @@ export const LATY = {
   ],
 };
 /** Nakłada łatki na tekst pliku; brak fragmentu albo dwa wystąpienia = błąd budowania (źródło się zmieniło). */
-export function naloz(plik, tekst) {
-  for (const l of LATY[plik] ?? []) { const n = tekst.split(l.szukaj).length - 1, ile = l.ile ?? 1; if (n !== ile) throw new Error(`Łatka „${l.opis}” (${plik}): fragment występuje ${n} razy zamiast ${ile}`); tekst = tekst.split(l.szukaj).join(l.zamien); }
-  return tekst;
+export function naloz(plik, tekst) { const w = nalozLatki(plik, tekst); if (w.bledy.length) throw new Error(`Łatki do ${plik}: ${w.bledy.join("; ")}`); return w.tekst; }
+/** Pliki, w których gra ma już własną wersję tej zmiany — wtedy moje łatki do nich są zbędne. */
+const JUZ_W_GRZE = { "src/ui/mecz3d/hud/Sterowanie.tsx": /wieloDotyk/, "src/ui/three/trybuny3d.ts": /uTyl\) > 20 \? 2 : 0\.2/ };
+/** Nakłada łatki na treść pliku. Każdy fragment ma wystąpić dokładnie raz; `opcja` — łatka zbędna, gdy fragmentu nie ma (gra już to ma); `albo` — inne postacie tego samego fragmentu w nowszych źródłach. */
+export function nalozLatki(plik, tekst) {
+  const l = LATY[plik] ?? [], bledy = [], pominiete = []; if (JUZ_W_GRZE[plik]?.test(tekst)) return { tekst, bledy, pominiete: l.map((q) => q.opis) };
+  for (const q of l) { const w = [[q.szukaj, q.zamien], ...(q.albo ?? [])].find(([a]) => tekst.split(a).length - 1 === (q.ile ?? 1)); if (w) tekst = tekst.split(w[0]).join(w[1]); else if (q.opcja && !tekst.includes(q.szukaj)) pominiete.push(q.opis); else bledy.push(`${q.opis} — fragment ${tekst.split(q.szukaj).length - 1}×`); }
+  return { tekst, bledy, pominiete };
 }
 // Do porównań „przed i po”: MECZ_BEZ=plik,plik — bez łatek do tych plików (tylko próby).
 if (process.env.MECZ_BEZ) for (const k of process.env.MECZ_BEZ.split(",")) delete LATY[k];
