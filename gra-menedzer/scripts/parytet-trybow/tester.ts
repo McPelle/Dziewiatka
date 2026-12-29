@@ -6376,6 +6376,20 @@ async function sekcja100HalaSesja3() {
       const zle = listy.flatMap((l, i) => l.filter((o) => o.polaczonyZ && (swiaty[i].zawodnicy[o.polaczonyZ]?.dataUr !== o.dataUr))).length;
       const ok1 = ids.length === n && unik && zgodne && przed.every((x, i) => x === po[i]) && kolizja === 0 && zle === 0 && D.KADRY_FE_STRONA.sezon === "2026/2027";
       ok(ok1, `Futsal Ekstraklasa 2026/27 — ${ids.length}/${n} prawdziwych osób, id unikalne ${unik}, kariery menedżer i zawodnik 1:1 ${zgodne}, stan bez zmian ${przed.every((x, i) => x === po[i])}, kolizje id ${kolizja}, połączenia z 11 × 11 ${listy[0].filter((o) => o.polaczonyZ).length} (błędnych ${zle})`); }
+    // 2.1.27 (P148, sesja 3): raport tygodnia hali i plaży — wyniki drużyny z ostatnich 7 dni, kartki drużyny w tych meczach, najbliższe mecze;
+    // czysty odczyt (bez losowania, stan bez zmian), ten sam moduł w każdej karierze; strażnik: kartki osoby w dzienniku z tych samych losowań
+    { const RT = await import("../../src/engine/futsalPlaza/raportTygodnia"), LG = await import("../../src/engine/futsalPlaza/liga");
+      const wynik = [swiatMenedzera(), swiatZawodnika()].map((w) => { const s = JSON.parse(JSON.stringify(w)) as any; delete s.futsalPlaza; const L = LG.ligaFP(s, "fEkstra", 2026, undefined);
+        for (let k = 0; k < 2; k++) L.wyniki[k] = L.terminarz[k].filter(([a, b]: number[]) => a >= 0 && b >= 0).map(([a, b]: number[]) => LG.symulujMecz(s, L, k, a, b));
+        s.okres = { start: L.terminy[1], dzien: 1 }; const [i] = L.terminarz[1][0]; const nazwa = L.druzyny[i].nazwa; const przed = JSON.stringify(s);
+        const T = RT.tydzienDruzyny(s, L, nazwa), T2 = RT.tydzienDruzyny(s, L, nazwa); const m1 = L.wyniki[1].find((m: any) => m.a === i || m.b === i);
+        const kz = m1?.zolte?.[m1.a === i ? 0 : 1] ?? 0;
+        return { T, ok: JSON.stringify(T) === JSON.stringify(T2) && JSON.stringify(s) === przed && T.wyniki.some((m) => m.data === (m1?.data || L.terminy[1])) && T.kartki.zolte >= kz
+          && T.nastepne.length > 0 && T.nastepne.every((m) => m.data >= L.terminy[2]) && T.wyniki.every((m) => /^\d+:\d+/.test(m.wynik ?? "")) }; });
+      const rt = czytaj("src/engine/futsalPlaza/raportTygodnia.ts"), dz = czytaj("src/engine/futsalPlaza/dzien.ts"), pan = czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx");
+      const straznik = !/losFP|Math\.random|\.szansa\(|\.f\(\)/.test(rt) && /if \(r\.szansa\(0\.09\)\) \{ zolta = true; u\.zolte\+\+;[^\n]*\n\s*if \(r\.szansa\(0\.012\)\) \{ czerwona = true; u\.czerwone\+\+;/.test(dz)
+        && /Wyniki tygodnia:/.test(pan) && /Najbliższe mecze:/.test(pan) && /tydzien: raportTygodniaFP\(s, zid\)/.test(czytaj("src/engine/futsalPlaza/widok.ts")); // jeden moduł widoku hali i plaży we wszystkich karierach
+      ok(wynik.every((x) => x.ok) && straznik, `P148 — raport tygodnia: wyniki ${JSON.stringify(wynik[0].T.wyniki)}, kartki ${JSON.stringify(wynik[0].T.kartki)}, najbliższe ${JSON.stringify(wynik[0].T.nastepne)}; menedżer i zawodnik ${wynik.map((x) => x.ok).join("/")}; bez losowania i bez zmian stanu, kartki z tych samych losowań ${straznik}`); }
     // 2.1.20: komplety hali i plaży jako dane i ekonomia (FE art. 32.5, 32.1 b, 10.8; umowa sprzętowa wspólnym kodem sponsorów 11 × 11)
     { const KP = await import("../../src/engine/futsalPlaza/komplety"), SZ = await import("../../src/engine/generatorSponsorow/szczebel"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
       const E = FP.ligaFP(s, "fEkstra", 2026, undefined), Z = FP.ligaFP(s, "fZPN", 2026, "mazowieckie"), B = FP.ligaFP(s, "pEkstra", 2027, undefined);
