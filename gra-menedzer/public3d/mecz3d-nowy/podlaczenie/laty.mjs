@@ -8,6 +8,7 @@ export const LATY = {
     { opis: "import wielodotyku", szukaj: "export function Galka({ onZmiana }", zamien: `import { useWieloDotyk } from ${JSON.stringify(DOTYK)};\nexport function Galka({ onZmiana }` },
     { opis: "gałka: własny palec", szukaj: "  const S = (R + 10) * 2, C = R + 10, w = Math.min(1,", zamien: "  const dotykG = useWieloDotyk({ start: start as never, ruch: ruch as never, koniec });\n  const S = (R + 10) * 2, C = R + 10, w = Math.min(1," },
     { opis: "gałka: zdarzenia wskaźnika zamiast respondera", szukaj: "onStartShouldSetResponder={() => true} onMoveShouldSetResponder={() => true} onResponderGrant={start} onResponderMove={ruch} onResponderRelease={koniec} onResponderTerminate={koniec}", zamien: "ref={dotykG as never}" },
+    { opis: "gałka: bez ucięcia przy pełnym wychyleniu", szukaj: "<Svg width={S} height={S}>", zamien: '<Svg width={S} height={S} style={{ overflow: "visible" }}>' },
     { opis: "przycisk: własny palec", szukaj: "  const r = D / 2, obw = 2 * Math.PI * (r - 2);", zamien: "  const dotykP = useWieloDotyk({ start: wcisk, koniec: pusc, czynny: !nieaktywny });\n  const r = D / 2, obw = 2 * Math.PI * (r - 2);" },
     { opis: "przycisk: zdarzenia wskaźnika zamiast respondera", szukaj: "onStartShouldSetResponder={() => !nieaktywny} onResponderGrant={wcisk} onResponderRelease={pusc} onResponderTerminate={pusc}", zamien: "ref={dotykP as never}" },
   ],
