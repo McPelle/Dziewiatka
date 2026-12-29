@@ -63,3 +63,4 @@ progi temperatur, determinizm, limity ławki, kolory sztabu i znaczników, brak 
 - Hala: ubiór wg `TEMP_HALI` (18 °C, MODEL), nie wg pogody na dworze; sędziowie w butach bez kołków.
 - Opatrunek po krwawiącej ranie w nowej scenie (`ubior3d.opatrunekNaGlowe`, `maska3d.plasterNaLuku`; decyzja: `krew.ts`, IFAB Przepis 5.3): bandaż z czaszki i fryzury osoby, plaster na łuku. Luka: tampon w nosie nie jest rysowany; pod czapką bandaża nie widać.
 - Rozgrzewka rezerwowych 11 × 11 w nowej scenie: znacznik (`znacznikiMeczu` + `zasadaZnacznika`), bluza pod nim w kolorze koszulki.
+- Odzież wierzchnia jako bryła (`ui/three/odziez3d.ts`): kurtka, pikowany płaszcz ławkowy, palto, bluza, kamizelka, siatkowy znacznik bez rękawów, spodnie dresowe, koc. Kształt liczony z powierzchni ciała i morfów osoby; kroje, progi temperatur i PROG_SZTABU = MODEL. Słaby telefon: dotychczasowy kolor siatki. Garnitur i polo bez zmian. Podgląd: `scripts/stroje3d/odziezPodglad.mjs`.

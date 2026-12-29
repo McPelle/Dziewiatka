@@ -18,7 +18,7 @@ if (!fs.existsSync(H + "/3d")) fs.symlinkSync(GRA + "/public3d", H + "/3d");
 const typy = { ".html": "text/html", ".js": "text/javascript", ".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg", ".glb": "model/gltf-binary", ".json": "application/json", ".ttf": "font/ttf" };
 const srv = http.createServer((q, r) => { const p = path.join(H, decodeURIComponent(q.url.split(/[?#]/)[0])), f = fs.existsSync(p) && fs.statSync(p).isFile() ? p : path.join(H, "index.html"); r.writeHead(200, { "content-type": typy[path.extname(f)] ?? "application/octet-stream" }); fs.createReadStream(f).pipe(r); });
 await new Promise((ok) => srv.listen(0, "127.0.0.1", ok));
-const b = await playwright().chromium.launch({ args: ARGUMENTY_GL }), p = await (await b.newContext({ viewport: { width: 420, height: 420 }, deviceScaleFactor: 1 })).newPage(), bledy = [];
+const b = await playwright().chromium.launch({ args: ARGUMENTY_GL }), p = await (await b.newContext({ viewport: { width: +arg("--szer", "420"), height: +arg("--wys", "420") }, deviceScaleFactor: 1 })).newPage(), bledy = [];
 p.on("pageerror", (e) => bledy.push(String(e).slice(0, 200)));
 await p.addInitScript(() => { localStorage.setItem("dz_renderer", "webgl"); localStorage.setItem("dz_profil", "sredni"); localStorage.setItem("dz_lekka", "0"); });
 const hash = arg("--hash", ""); console.log("build", czas());

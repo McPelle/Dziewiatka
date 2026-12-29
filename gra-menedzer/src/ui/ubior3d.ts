@@ -25,6 +25,7 @@ import { brzegCzapki, czapkaZimowaGlowy, limitPodCzapka, SRODEK_CZASZKI, type Cz
 import { glowaKart4k, wagiTozsamosci, przyczepDoGlowy, DOPAS_S, DOPAS_T } from "./three/wlosy/wlosyModelu";
 import { daneGlowy } from "./three/twarz3d";
 import { getryNadKolanemWariantu, getrZeSkory4k, goraGetra4k, ochraniaczeKolanZeSkory, pasGetraNaSkorze } from "./three/wyglad3d2110";
+import { koloryOdziezy, odcienSpodni, wierzchniaOdziez, zalozOdziez, zdejmijOdziez, type KrojOdziezy } from "./three/odziez3d";
 import { maskaOchronna3d, plasterNaLuku } from "./three/maska3d";
 import { opatrunek3d } from "./three/pilkarzModel";
 import { ustawStanStroju } from "./three/zasoby/tkaniny";
@@ -172,12 +173,21 @@ function materialWierzchu(w: Wierzch, lekka: boolean): THREE.Material {
   }
   return m;
 }
+/** 2.2.0: wierzch → krój bryły (three/odziez3d). */
+const KROJ_WIERZCHU: Record<Wierzch["rodzaj"], KrojOdziezy> = { parka: "plaszcz", kurtka: "kurtka", przeciwdeszczowa: "kurtka", bluza: "bluza", bezrekawnik: "bezrekawnik", znacznik: "znacznik" };
 const CZESCI_WIERZCHU = new Set(["Koszulka", "Przedramie", "Spodenki", "Lajkry"]);
 /** Zakłada wierzch (ławka: kurtka/parka/bluza/bezrękawnik; rozgrzewka: znacznik). null = bez wierzchu (zdejmuje). */
 export function nalozWierzch(rig: Rig | undefined, w: Wierzch | null, lekka = false, herb?: string) {
   if (!rig) return;
   if (!w) { zdejmijWierzch(rig); return; }
-  usunZnakiWierzchu(rig);
+  usunZnakiWierzchu(rig); zdejmijOdziez(rig);
+  // 2.2.0: prawdziwa bryła (kurtka, płaszcz ławkowy, bluza, siatkowa kamizelka bez rękawów); słaby telefon i dawny model — jak dotąd kolor siatki
+  if (!lekka && zalozOdziez(rig, KROJ_WIERZCHU[w.rodzaj], koloryOdziezy(w.kolor, w.dodatek))) {
+    if (w.pod) zalozOdziez(rig, w.pod.rodzaj === "bluza" ? "bluza" : "kurtka", koloryOdziezy(w.pod.kolor, w.pod.kolor));
+    // scalona siatka z daleka: kolor tego, co leży na ciele — pod kamizelką bez rękawów koszulka albo bluza, nie sama kamizelka
+    const bez = w.rodzaj === "znacznik" || w.rodzaj === "bezrekawnik"; wierzchNaLod(rig, !bez ? w : w.pod ? { ...w, rodzaj: "bluza", kolor: w.pod.kolor, rekaw: "dlugi", pod: null } : null); nadrukPlecowPodWierzchem(rig, true); koszulkaPodWierzchem(rig, true); znakiWierzchu(rig, w, herb);
+    const gps = rig.korzen.getObjectByName("modulGps"); if (gps) gps.visible = false; return;
+  }
   const mat = materialWierzchu(w, lekka);
   // 1.6.3: znacznik na bluzie/kurtce (chłód) — tułów w kolorze znacznika, rękawy w kolorze warstwy pod spodem
   const matRek = w.pod ? materialWierzchu({ ...w, rodzaj: w.pod.rodzaj, kolor: w.pod.kolor, pod: null }, lekka) : mat;
@@ -222,6 +232,15 @@ export function nadrukPlecowPodWierzchem(rig: Rig, wierzch: boolean) {
 }
 /** 2.11.1: miejsca znaków na wierzchu (pierś, siatka „Koszulka”, metry) — wspólne z odzieżą sztabu (pilkarzModel: logo −0,09, herb 0,09). */
 export const ZNAKI_WIERZCHU = { logo: { x: -0.09, y: 1.44, rozmiar: 0.05 }, herb: { x: 0.09, y: 1.44, rozmiar: 0.065 } } as const;
+/** 2.2.0: rezerwowy na ławce w chłodzie — spodnie dresowe pod kurtką, czapka i (na mrozie) koc na nogach; rękawiczki idą z opcji postaci.
+ *  Progi: MODEL (odczuwalna < 5 °C spodnie, < 3 czapka u ~70%, < 1 koc u ~60%). */
+export function zimaRezerwowego(rig: Rig | undefined, id: string, T: number, w: { kolor: string; dodatek: string }, siedzi: boolean): void {
+  if (!rig) return; const u = (k: string) => (h32(`${id}|${k}`) % 1000) / 1000;
+  if (T < 5) zalozOdziez(rig, "spodnie", koloryOdziezy(odcienSpodni(w.kolor), w.dodatek));
+  if (T < 3 && u("czapkaLawka") < 0.7) czapkaZimowa3d(rig, w.kolor);
+  if (siedzi && T < 1 && u("koc") < 0.6) zalozOdziez(rig, "koc", koloryOdziezy(w.kolor, w.dodatek));
+}
+export const rekawiczkiRezerwowego = (id: string, T: number): boolean => T < 3 && (h32(`${id}|rekLawka`) % 1000) / 1000 < 0.7;
 /** Które znaki nosi wierzch (czyste — test sekcji 56): znak producenta ZAWSZE (kurtka, parka, bluza, bezrękawnik, znacznik), herb
  *  na odzieży klubowej (w.herb), na znaczniku — tylko logo (znacznik rozgrzewkowy bez herbu, jak w rzeczywistości). */
 export function planZnakowWierzchu(w: Wierzch, herb?: string): { logo: string | null; herb: string | null } {
@@ -233,7 +252,7 @@ function usunZnakiWierzchu(rig: Rig) {
 }
 /** 2.11.1: znak producenta i herb klubu na wierzchu rezerwowego (ta sama technika co odzież sztabu: płaska naszywka bez tła, kolor
  *  kontrastowy do tkaniny). Pozycja liczona w układzie kości z macierzy wiązania (boneInverses) — działa też na siedzącym modelu. */
-function znakiWierzchu(rig: Rig, w: Wierzch, herb?: string) {
+export function znakiWierzchu(rig: Rig, w: Wierzch, herb?: string) {
   if (typeof document === "undefined" || typeof Image === "undefined") return;
   const plan = planZnakowWierzchu(w, herb); if (!plan.logo && !plan.herb) return;
   let kosz: THREE.SkinnedMesh | undefined; rig.korzen.traverse((o) => { const m = o as THREE.SkinnedMesh; if (!kosz && m.isSkinnedMesh && m.userData?.czesc === "Koszulka") kosz = m; });
@@ -241,7 +260,8 @@ function znakiWierzchu(rig: Rig, w: Wierzch, herb?: string) {
   const sk = kosz.skeleton, bi = sk.bones.findIndex((b) => b.name === "spine_03") >= 0 ? sk.bones.findIndex((b) => b.name === "spine_03") : sk.bones.findIndex((b) => b.name === "spine_02");
   if (bi < 0) return;
   const kosc = sk.bones[bi], pos = ((kosz.geometry.userData?.zrodloP21 as THREE.BufferGeometry | undefined) ?? kosz.geometry).getAttribute("position");
-  const zPiersi = (x: number, y: number, r: number) => { let z = -1; for (let i = 0; i < pos.count; i++) { if (Math.abs(pos.getX(i) - x) <= r / 2 + 0.01 && Math.abs(pos.getY(i) - y) <= r / 2 + 0.01) z = Math.max(z, pos.getZ(i)); } return z > 0.05 && z < 0.3 ? z + 0.004 : 0.15; };
+  const od = wierzchniaOdziez(rig), posO = od?.geometry.getAttribute("position"); // 2.2.0: znak na powierzchni kurtki, nie koszulki pod nią
+  const zPiersi = (x: number, y: number, r: number) => { let z = -1; if (posO) { for (let i = 0; i < posO.count; i++) if (Math.abs(posO.getX(i) - x) <= r / 2 + 0.012 && Math.abs(posO.getY(i) - y) <= r / 2 + 0.012) z = Math.max(z, posO.getZ(i)); if (z > 0.05) return z + 0.004; } for (let i = 0; i < pos.count; i++) { if (Math.abs(pos.getX(i) - x) <= r / 2 + 0.01 && Math.abs(pos.getY(i) - y) <= r / 2 + 0.01) z = Math.max(z, pos.getZ(i)); } return z > 0.05 && z < 0.3 ? z + 0.004 : 0.15; };
   const jasna = (() => { const h = w.kolor.replace("#", ""); const v = parseInt(h.length === 3 ? h.split("").map((c) => c + c).join("") : h, 16); return (0.299 * (v >> 16 & 255) + 0.587 * (v >> 8 & 255) + 0.114 * (v & 255)) / 255 > 0.55; })();
   const znak = (uri: string, m: { x: number; y: number; rozmiar: number }) => {
     const c = document.createElement("canvas"); c.width = c.height = 128; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
@@ -262,7 +282,7 @@ export function znakiOdziezyKlubu(rig: Rig | undefined, o: { marka?: string; kol
 }
 /** Zdejmuje wierzch (wejście na boisko: rezerwowy zdejmuje kurtkę albo znacznik). */
 export function zdejmijWierzch(rig: Rig | undefined) {
-  if (rig) { usunZnakiWierzchu(rig); wierzchNaLod(rig, null); }
+  if (rig) { usunZnakiWierzchu(rig); zdejmijOdziez(rig); wierzchNaLod(rig, null); }
   rig?.korzen.traverse((o) => { const sm = o as THREE.Mesh; if (sm.isMesh && sm.userData.matOrig) { sm.material = sm.userData.matOrig as THREE.Material; delete sm.userData.matOrig; } });
   const gps = rig?.korzen.getObjectByName("modulGps"); if (gps) gps.visible = true;
   if (rig) { nadrukPlecowPodWierzchem(rig, false); koszulkaPodWierzchem(rig, false); }

@@ -845,6 +845,10 @@ function strojLod(dane: unknown, m: THREE.Material): THREE.Material {
         const uP: W = clamp(vec2(p.x.sub(x0).div(s0), float(y1).sub(p.y).div(s0)), 0.002, 0.998), uT: W = clamp(vec2(p.x.negate().sub(x0).div(s0), float(y1).sub(p.y).div(s0)), 0.002, 0.998);
         c.assign(mix(texture(proj.tex as never, vec2(add(0.5, uT.x.mul(0.5)), sub(1.0, uT.y.mul(0.5)))).rgb, texture(proj.tex as never, vec2(uP.x.mul(0.5), sub(1.0, uP.y.mul(0.5)))).rgb, przod));
       });
+      if (d.uKolL && d.uLamL && d.uRekL) { // ściągacz kołnierza i lamówka rękawa (2.2.0)
+        If(p.y.greaterThan(1.2).and(ax.greaterThan(zU(d.uRekL))), () => { c.assign(zU(d.uLamL)); });
+        If(p.y.greaterThan(1.565).and(length(vec2(p.x, p.z.sub(0.02))).lessThan(0.095)), () => { c.assign(zU(d.uKolL)); });
+      }
     });
     return vec4(c.mul(materialColor.rgb), materialColor.a);
   })();
