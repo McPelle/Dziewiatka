@@ -34,6 +34,7 @@ import { mostOprawyAktywny } from "../transmisja/most3d";
 import { pokazPlansze, warstwaPlanszAktywna } from "../transmisja/plansze/kolejka";
 /** Zdarzenia, które scena podpisuje także przy oprawie rozgrywek (PLAN_MECZ3D pkt 10; reszta — oprawa sesji 7). */
 const NAPISY_SCENY_PRZY_OPRAWIE = new Set(["aut", "rozny", "wolny", "obok"]);
+import { uriHerbuGenerowanego } from "../herbGenSvg";
 import { opaskaNaBoisku } from "../../engine/kapitanowie";
 import { opaskaHali, strojMeczu } from "../naszywkiObraz"; // G41: opaska hali / plaży jak 11 × 11
 import { barwyKibicowGosci } from "../kibice/barwyKibicowGosci";
@@ -68,7 +69,8 @@ import { kontaktKlipu, ladujRuchStudio } from "../three/ruchStudio";
 import { podlaczStudio, ustawieniaStudia } from "../three/tv/studio"; // Poprawka w obszarze sceny 3D (właściciel: sesja 4) — studio zrzutów sesji 7
 import { gwizdek as gwizdekDz, startDzwieku, stopDzwieku } from "../dzwiek/zgodnosc";
 import { animuj, stworzPostac, wyglad3D, type Postac } from "../three/zawodnik3d";
-import { malujProjekt, projektZOpcji } from "../three/wzorStroju";
+import { malujProjekt, malujRekawy, projektZOpcji, wlaczRekawy } from "../three/wzorStroju";
+import { kontrastKolorow } from "../naszywkiWektorowe";
 import type { ProjektTekstura } from "../three/pilkarzModel";
 import { ladujModele, statRigow, ustawOszczednosc } from "../three/pilkarzModel";
 import { ustawLodSceny, wypalKsztaltBlisko, wypalKsztaltLod } from "../three/lodKsztalt";
@@ -172,7 +174,7 @@ export interface OpcjeMeczuGranego {
 /** Przyciski kopnięcia piłki — działają tylko w momencie decyzji silnika albo u bramkarza z piłką (2.1.x; prawdziwe kopnięcie 2.3.0). */
 const KOPNIECIA: ReadonlySet<Akcja> = new Set<Akcja>(["strzal", "podanieZiemia", "prostopadle", "podanieGora"]);
 const DEC: Partial<Record<Akcja, Decyzja>> = { podanieZiemia: "podanie", prostopadle: "podanie", podanieGora: "dosrodkowanie", strzal: "strzal", zwod: "drybling", oslona: "drybling", pressing: "pressing", podwojenie: "pressing", wslizg: "odbior", odbior: "odbior" };
-const herbKlubu = (k: { herbWlasny?: string; nazwa: string; herb?: string }) => k.herbWlasny ?? uriObrazka(HERBY[kluczHerbu(k) ?? ""]);
+const herbKlubu = (k: { herbWlasny?: string; nazwa: string; herb?: string }) => k.herbWlasny ?? uriObrazka(HERBY[kluczHerbu(k) ?? ""]) ?? uriHerbuGenerowanego(k);
 
 /** Mecz z grą — zawsze w układzie poziomym (PowlokaPozioma: obrót 90° na iPhonie w pionie, blokada poziomu na Androidzie). */
 /** `bezPowloki` — scena wewnątrz ekranu, który już jest w PowlokaPozioma (MeczNaZywo): bez drugiego obrotu układu. */
@@ -484,24 +486,30 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       // liczona raz na drużynę; hala / plaża i błąd — dawna żółta „C”
       const OPASKA_ZAPAS = { kolor: "#f2c418", napis: "C" };
       // G41 (S7, 2.1.27): opaska kapitana w hali i na plaży z tego samego wzoru co 11 × 11 (znak rozgrywek z projektu kompletu, herb)
-      const opaskaSd = ([m.dom, m.gosc] as const).map((z, sd) => { if (HALA) { try { const pr = HALA.h.projekt?.(sd as 0 | 1); return opaskaHali({ dyscyplina: HALA.h.zrodlo.dyscyplina, druzyna: { id: z.klubId, nazwa: HALA.h.nazwy[sd] }, barwy: barwyKlubu(HALA.h.nazwy[sd]), naszywki: pr?.naszywki, herb: pr?.herb }) ?? OPASKA_ZAPAS; } catch { return OPASKA_ZAPAS; } } try { return strojMeczu(s, m, z.klubId, { bezEdycji: true }).opaski(true)?.kapitan ?? OPASKA_ZAPAS; } catch { return OPASKA_ZAPAS; } });
+      const opaskaSd = ([m.dom, m.gosc] as const).map((z, sd) => { if (HALA) { try { const pr = HALA.h.projekt?.(sd as 0 | 1); return opaskaHali({ dyscyplina: HALA.h.zrodlo.dyscyplina, druzyna: { id: z.klubId, nazwa: HALA.h.nazwy[sd] }, barwy: ((k) => (k && kontrastKolorow(k.baza, k.dodatek) >= 1.5 ? [k.baza, k.dodatek] as [string, string] : barwyKlubu(HALA.h.nazwy[sd])))((sd === 0 ? o.stroje?.dom : o.stroje?.gosc)?.pole), naszywki: pr?.naszywki, herb: pr?.herb }) ?? OPASKA_ZAPAS; } catch { return OPASKA_ZAPAS; } } try { return strojMeczu(s, m, z.klubId, { bezEdycji: true, kit: (sd === 0 ? o.stroje?.dom : o.stroje?.gosc)?.pole }).opaski(true)?.kapitan ?? OPASKA_ZAPAS; } catch { return OPASKA_ZAPAS; } });
       const kolorKoszulki = new Map<string, string>();
       const nalozOpaske = (id: string, kap: boolean) => { const p = postacie.get(id), c = od.ciala.get(id); if (!p?.rig || !c) return;
         try { opaskaKapitana3D(p.rig, kap ? opaskaSd[c.sd] : null, lekka, kolorKoszulki.get(id)); } catch { /* model bez rig */ } };
-      const aktualizujOpaski = () => { if (HALA) return;
+      const kapHali = [...kapitanowie] as typeof kapitanowie; // hala / plaża: kapitanowie z protokołu
+      const aktualizujOpaski = () => {
+        // 2.2.0 hala / plaża: kapitan poza boiskiem (wykluczenie) → pierwszy zawodnik z pola składu, który gra; kapitan, który gra, nosi ją sam (MODEL)
+        if (HALA) { for (const sd of [0, 1] as const) { const gra = (sd === 0 ? m.dom : m.gosc).naBoisku, wl = kapHali[sd]; if (!gra.length || !wl) continue;
+          const nowy = gra.includes(wl) ? wl : HALA.h.zrodlo.sklady[sd].slice(1).find((x) => gra.includes(x)) ?? gra.find((x) => x !== HALA.h.zrodlo.sklady[sd][0]); if (!nowy || nowy === kapitanowie[sd]) continue;
+          const stary = kapitanowie[sd]; kapitanowie[sd] = nowy; if (stary) nalozOpaske(stary, false); nalozOpaske(nowy, true); } return; }
         ([m.dom, m.gosc] as const).forEach((z, sd) => { const nowy = (z as { opaska?: string }).opaska; if (!nowy || nowy === kapitanowie[sd]) return;
           const stary = kapitanowie[sd]; kapitanowie[sd] = nowy; if (stary) nalozOpaske(stary, false); nalozOpaske(nowy, true); }); };
       // 2.1.20 (sesja 3, zlecenie sesji głównej): hala / plaża — komplet z nadrukami (sponsorzy, producent, herb) tym samym malarzem
       // co mecz 11 × 11 (wzorStroju.projektZOpcji → malujProjekt, rękawy w tej samej teksturze); jedna tekstura na drużynę i bramkarza
-      const projektyHali = new Map<string, ProjektTekstura>();
+      const projektyHali = new Map<string, ProjektTekstura>(), rekawyHali = new Map<ProjektTekstura, THREE.Texture>(); // 2.2.0: rękawy osobno (znak ligi, sponsor) jak w 11 × 11
       const projektHali = (sd: 0 | 1, br: boolean, baza: string, dodatek: string, spodenki: string, getry: string, wzor?: string): ProjektTekstura | undefined => {
         if (lekka || typeof document === "undefined" || !HALA?.h.projekt) return undefined;
         const kl = `${sd}|${br}`; const jest = projektyHali.get(kl); if (jest) return jest;
         const cv = document.createElement("canvas"), tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
         const pt: ProjektTekstura = { tex, gotowe: { value: 0 } }; projektyHali.set(kl, pt);
         const n = HALA.h.projekt(sd);
-        const pr = projektZOpcji({ baza, dodatek, wzor: wzor ?? "jednolity", spodenki, getry, bramkarz: br, sponsorzy: n.sponsorzy, herb: n.herb ?? null });
-        void malujProjekt(pr, 1024, cv).then(() => { tex.needsUpdate = true; pt.gotowe.value = 1; }).catch(() => undefined);
+        const pr = projektZOpcji({ baza, dodatek, wzor: wzor ?? "jednolity", spodenki, getry, bramkarz: br, sponsorzy: n.sponsorzy, naszywki: n.naszywki, herb: n.herb ?? null });
+        const cR = document.createElement("canvas"), tR = new THREE.CanvasTexture(cR); tR.colorSpace = THREE.SRGBColorSpace; tR.anisotropy = 8; rekawyHali.set(pt, tR);
+        void Promise.all([malujProjekt(pr, 1024, cv, { rekawy: "osobno" }), malujRekawy(pr, 512, cR, { opaska3d: true, opaskiDrugie3d: true })]).then(() => { tex.needsUpdate = true; tR.needsUpdate = true; pt.gotowe.value = 1; }).catch(() => undefined);
         return pt;
       };
       const dodajPostac = (id: string, /** Poprawka w obszarze sceny 3D (właściciel: sesja 4): 2.1.27 — rezerwowy plaży na czas przedmeczu (bez ciała rdzenia, poza mapą postaci meczu) */ rez?: { sd: 0 | 1; bramkarz: boolean }): Postac | undefined => {
@@ -528,10 +536,11 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
           kit: { baza: kos, dodatek: dod, wzor: kit?.wzor, spodenki: kit?.spodenki ?? (br ? "#111111" : kol[1]), getry: kit?.getry ?? kos } };
         const oh = opcjeZHakow(kh); // po wyglądzie, przed regułami dyscypliny (plaża boso, podeszwa halowa wygrywa), kolorami kompletu i numerem
         const p = stworzPostac({ ...wyglad3D(z, { poziom: m.poziom }), ...oh, ...strojDyscypliny, ...strojBramkarza, ...(pt ? { projekt: pt } : {}), koszulka: kos, dodatek: dod, spodenki: kit?.spodenki ?? (br ? "#111111" : kol[1]), getry: kit?.getry ?? kos, ...(kit ? { wzor: kit.wzor } : {}), nr: oh.nr ?? z?.numer ?? zh?.numer ?? 0, nazwisko: oh.nazwisko ?? z?.nazwisko ?? zh?.nazwisko, seed: [...id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0), model: true, lekka });
+        { const tR = pt && rekawyHali.get(pt); if (tR && p.rig?.stroj) wlaczRekawy(p.rig.stroj.kosz, tR, pt!.gotowe, { poz: "vPozM", kotwica: "diffuseColor.rgb = mix(cT, cP, przod);" }); }
         // opaska kapitana (Przepis 4 — 11 × 11 i hala / plaża): 11 × 11 — hierarchia kapitanów silnika; hala — kapitan z protokołu
         // albo pierwszy zawodnik z pola składu (MODEL do czasu protokołu sesji 3); bryła na lewym ramieniu (wyglad3d2110)
         kolorKoszulki.set(id, kos);
-        if (p.rig && !br && id === kapitanowie[c.sd]) { try { opaskaKapitana3D(p.rig, opaskaSd[c.sd], lekka, kos); } catch { /* model bez rig */ } }
+        if (p.rig && id === kapitanowie[c.sd]) { try { opaskaKapitana3D(p.rig, opaskaSd[c.sd], lekka, kos); } catch { /* model bez rig */ } }
         if (p.rig && br && dys) { try { const oc = ochraniaczeBramkarzaFP(id, dys.dyscyplina as "futsal" | "plaza", kit?.spodenki ?? "#111111"); if (oc.kolana) ochraniaczeKolan(p.rig, oc.kolana); if (oc.lokcie && !oh.dlugiRekaw) ochraniaczeLokci(p.rig, oc.lokcie, lekka); } catch { /* model bez rig */ } } // 2.2.0: miękkie ochraniacze (Przepis 4.4)
         wywolajHakiPostaci(p, kh); // [mecz3d] 2.1.24: hak sesji 5 (generator ubioru) — warstwy po budowie
         p.g.traverse((x) => { if ((x as THREE.Mesh).isMesh) (x as THREE.Mesh).castShadow = reg.jakosc.cienie > 1; });
