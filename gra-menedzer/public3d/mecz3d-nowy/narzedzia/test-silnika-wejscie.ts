@@ -102,3 +102,20 @@ function bot(od: OdgrywaczGra, n: number) {
   if (g.wl?.sd === 1 || (!g.wl && g.posiada === 1)) { const b = g.b.p, d = g.odl(z, b[0], b[2]) || 1; od.joy = [((b[0] - c[0]) / d) * 0.9, ((b[2] - c[1]) / d) * 0.9]; od.sprint = d > 5; if (d < 9) od.akcjaGracza("pressing", 0.3); if (d > 14 && los() < 0.3) od.zmienSterowanego(); return; }
   od.joy = [0, 0]; od.sprint = false;
 }
+
+/** Płynność ruchu: szarpnięcia prędkości, nagłe obroty, bieg bokiem lub tyłem, drżenie w miejscu, przenikanie — na zawodnika i minutę gry. */
+export function plynnosc(n = 6): Record<string, string> {
+  const s = (swiat ??= nowaGra("Test silnika")), l = s.ligi[0].kluby; let min = 0; const K: Record<string, number> = { szarp: 0, obrot: 0, bokiem: 0, biegCzas: 0, drga: 0, przenika: 0, skok: 0 }, kto: Record<string, number> = {}; const dop = (k: string) => { kto[k] = (kto[k] ?? 0) + 1; };
+  for (let i = 0; i < n; i++) {
+    const m: MeczLive = rozpocznijMeczNaZywo(s, l[i % 18], l[(i + 5) % 18], { ziarno: 300 + i } as never), od = odgrywaczMeczu(s, m, { sedziowie: false }) as unknown as OdgrywaczGra, g = od.g, P = new Map<string, { x: number; y: number; vx: number; vy: number; h: number; zn: number; t: number }>();
+    for (let t = 0; t < 60 * 90; t++) {
+      if (od.gotowa) { const p = przedMinuta(m); krokMinuty(s, m); if (kluczMinuty(m) !== p.klucz) od.minuta(wejscieMinuty(s, m, p, znani(od as unknown as Parameters<typeof znani>[0]))); } od.krok(1 / 60); if (g.faza !== "gra") { P.clear(); continue; }
+      for (const z of g.zaw) { if (z.poza) continue; min += 1 / 3600; const c = z.c, h = Math.atan2(c.h[1], c.h[0]), v = Math.hypot(...c.v), q = P.get(z.id), stan = z.a?.r ?? (g.wl === z ? "z piłką" : z.br ? "bramkarz" : g.posiada === z.sd ? "atak" : "obrona");
+        if (q) { const dv = Math.hypot(c.v[0] - q.vx, c.v[1] - q.vy) * 60, dh = Math.abs(Math.atan2(Math.sin(h - q.h), Math.cos(h - q.h))) * 60 * 57.3, dp = Math.hypot(c.p[0] - q.x, c.p[1] - q.y); if (dv > 22) { K.szarp++; dop("szarp:" + stan); } if (dh > 900) { K.obrot++; dop("obrót:" + stan); } if (dp > 0.25) { K.skok++; dop("skok:" + stan); }
+          if (v > 3) { K.biegCzas++; const k = (c.v[0] * c.h[0] + c.v[1] * c.h[1]) / v; if (k < 0.5) { K.bokiem++; dop("bokiem:" + stan); } } const zn = Math.sign(Math.sin(h - q.h)); if (v < 1.5 && zn && zn !== q.zn && dh > 25) { q.t++; } if (t % 60 === 0) { if (q.t > 6) { K.drga++; dop("drga:" + stan); } q.t = 0; } if (zn) q.zn = zn; q.x = c.p[0]; q.y = c.p[1]; q.vx = c.v[0]; q.vy = c.v[1]; q.h = h; } else P.set(z.id, { x: c.p[0], y: c.p[1], vx: c.v[0], vy: c.v[1], h, zn: 0, t: 0 }); }
+      if (t % 6 === 0) { const a = g.zaw.filter((z) => !z.poza && z.a?.r !== "wslizg" && z.a?.r !== "upadek"); for (let x = 0; x < a.length; x++) for (let y = x + 1; y < a.length; y++) if (g.odl(a[x], a[y].c.p[0], a[y].c.p[1]) < 0.38) K.przenika++; }
+    }
+  }
+  const f = (x: number) => (x / min).toFixed(2), gdzie = (p: string) => Object.entries(kto).filter(([k]) => k.startsWith(p)).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, v]) => `${k.slice(p.length + 1)} ${f(v)}`).join(", ");
+  return { "szarpnięcia prędkości (>22 m/s²)": `${f(K.szarp)}/zaw./min — ${gdzie("szarp")}`, "nagłe obroty (>900°/s)": `${f(K.obrot)}/zaw./min — ${gdzie("obrót")}`, "przeskoki (>25 cm/klatkę)": `${f(K.skok)}/zaw./min — ${gdzie("skok")}`, "bieg bokiem lub tyłem (>3 m/s)": `${((100 * K.bokiem) / K.biegCzas).toFixed(1)}% czasu biegu — ${gdzie("bokiem")}`, "drżenie w miejscu": `${f(K.drga)}/zaw./min — ${gdzie("drga")}`, "przenikanie ciał (<38 cm)": `${f(K.przenika)}/zaw./min` };
+}

@@ -2,8 +2,15 @@
 // Każda łatka: dokładny fragment (musi wystąpić raz) → nowy fragment. Lista do przeniesienia do gry: DO_PODPIECIA.md.
 import path from "node:path";
 const TU = path.dirname(new URL(import.meta.url).pathname);
-const HAK = path.join(TU, "hakBoiska");
+const HAK = path.join(TU, "hakBoiska"), DOTYK = path.join(TU, "wieloDotyk");
 export const LATY = {
+  "src/ui/mecz3d/hud/Sterowanie.tsx": [ // dwa palce naraz (gałka + przycisk); wygląd bez zmian. Ten sam błąd jest w wydanej grze
+    { opis: "import wielodotyku", szukaj: "export function Galka({ onZmiana }", zamien: `import { useWieloDotyk } from ${JSON.stringify(DOTYK)};\nexport function Galka({ onZmiana }` },
+    { opis: "gałka: własny palec", szukaj: "  const S = (R + 10) * 2, C = R + 10, w = Math.min(1,", zamien: "  const dotykG = useWieloDotyk({ start: start as never, ruch: ruch as never, koniec });\n  const S = (R + 10) * 2, C = R + 10, w = Math.min(1," },
+    { opis: "gałka: zdarzenia wskaźnika zamiast respondera", szukaj: "onStartShouldSetResponder={() => true} onMoveShouldSetResponder={() => true} onResponderGrant={start} onResponderMove={ruch} onResponderRelease={koniec} onResponderTerminate={koniec}", zamien: "ref={dotykG as never}" },
+    { opis: "przycisk: własny palec", szukaj: "  const r = D / 2, obw = 2 * Math.PI * (r - 2);", zamien: "  const dotykP = useWieloDotyk({ start: wcisk, koniec: pusc, czynny: !nieaktywny });\n  const r = D / 2, obw = 2 * Math.PI * (r - 2);" },
+    { opis: "przycisk: zdarzenia wskaźnika zamiast respondera", szukaj: "onStartShouldSetResponder={() => !nieaktywny} onResponderGrant={wcisk} onResponderRelease={pusc} onResponderTerminate={pusc}", zamien: "ref={dotykP as never}" },
+  ],
   "src/ui/jakosc4k/profil.ts": [ // trybuny: komplet widzów ma wyglądać jak komplet (kibic = 2 trójkąty i ~116 B; ruch liczy karta graficzna)
     { opis: "więcej rysowanych kibiców na lekkim profilu (9000 → 24 000)", szukaj: "if (lekka) return { ...PARAMETRY.slaby.tlum };", zamien: "if (lekka) return { ...PARAMETRY.slaby.tlum, maks: 24000 };" },
     { opis: "więcej rysowanych kibiców na wysokim profilu (32 000 → 48 000)", szukaj: ": { ...p.tlum }; // ręcznie", zamien: ": { ...p.tlum, maks: Math.max(p.tlum.maks, 48000) }; // ręcznie" },

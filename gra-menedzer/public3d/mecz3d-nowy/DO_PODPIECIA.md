@@ -37,6 +37,17 @@ ustawienie „nowy silnik”. `kluczMinuty` dostaje numer zapisu z boiska (`nrBo
 - przyciski kopnięcia są zawsze czynne (gracz decyduje sam, nie czeka na moment decyzji);
 - klip animacji ustawia się na chwili kontaktu z piłką podanej przez silnik (`akcjaObrazu`).
 
+### Dwa palce naraz (błąd także w wydanej grze)
+
+`src/ui/mecz3d/hud/Sterowanie.tsx`: gałka i przyciski używają systemu „responder” React Native, który obsługuje jeden element
+naraz. Kto trzyma gałkę, ten nie może jednocześnie podać ani strzelić. Poprawka: `podlaczenie/wieloDotyk.ts` (zdarzenia
+wskaźnika dla każdego palca osobno), wygląd bez zmian. Test: `narzedzia/palec.mjs`.
+
+### Pełne trybuny
+
+`src/ui/jakosc4k/profil.ts`: lekki profil rysował 9000 kibiców na cały stadion, więc komplet wyglądał jak połowa. Teraz do
+24 000 (lekki) i 48 000 (wysoki). Jeden kibic to 2 trójkąty i ok. 116 B, ruch liczy karta graficzna.
+
 ## 5. Ustawienia gry
 
 `ustawieniaGry` w `most2.ts`: `minuty` (prawdziwe minuty na połowę, teraz 3), `poziom` rywala (0–3), `nowySilnik`.
