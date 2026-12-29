@@ -15,7 +15,7 @@ import { KIBIC_MODEL_INDEKSY } from "./zasoby/kibicModelDane";
 import { progKurtki, U_UBIOR } from "./zasoby/ubiorKibicow";
 
 /** od ilu pikseli wzrostu osoba na trybunie jest modelem zawodnika (niżej różnicy nie widać) i ilu najwyżej naraz */
-export const ZBLISKA = { px: 95, osob: 28, osobLekko: 12, wariantow: 10, wariantowLekko: 5 } as const;
+export const ZBLISKA = { px: 95, osob: 22, osobLekko: 10, wariantow: 10, wariantowLekko: 5 } as const;
 const WZROST = 1.79, STOPY = -0.56, POZY = 3;
 const fr = (x: number) => x - Math.floor(x), krok = (g: number, x: number) => (x >= g ? 1 : 0), gladko = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
@@ -25,7 +25,7 @@ interface Wariant { kobieta: boolean; kurtka: boolean; czapka: boolean; czesci: 
 interface Zrodlo { im: THREE.InstancedMesh; d: DaneMaterialuKibica; poz: Float32Array; box: THREE.Box3; stan: Map<number, [number, number]>; war: Int16Array }
 
 /** trójkątów włosów na osobę: gęste fryzury mają co drugą / trzecią kartę (karty zachodzą na siebie — sylwetka fryzury ta sama) */
-const MAKS_WLOSY = 7200;
+const MAKS_WLOSY = 4000;
 function rzadszeKarty(I: ArrayLike<number>, n: number): number[] {
   const r = Int32Array.from({ length: n }, (_, i) => i), k = (i: number): number => { while (r[i] !== i) { r[i] = r[r[i]]; i = r[i]; } return i; }; for (let t = 0; t < I.length; t += 3) { const a = k(I[t]); r[k(I[t + 1])] = a; r[k(I[t + 2])] = a; }
   const nr = new Map<number, number>(), co = Math.ceil(I.length / 3 / MAKS_WLOSY), w: number[] = []; for (let t = 0; t < I.length; t += 3) { const a = k(I[t]); let q = nr.get(a); if (q === undefined) nr.set(a, (q = nr.size)); if (q % co === 0) w.push(I[t], I[t + 1], I[t + 2]); }
@@ -58,6 +58,7 @@ export class Zapis {
       p[i * 3] = a.x - P.getX(j); p[i * 3 + 1] = a.y + dy - P.getY(j); p[i * 3 + 2] = a.z + dz - P.getZ(j); n[i * 3] = b.x - norm.getX(j); n[i * 3 + 1] = b.y - norm.getY(j); n[i * 3 + 2] = b.z - norm.getZ(j); }
     this.dp.push(p); this.dn.push(n);
   }
+  get ostatniaPoza(): Float32Array { return this.dp[this.dp.length - 1]; }
   gotowe(): THREE.BufferGeometry { const g = this.geo; g.morphTargetsRelative = true; g.morphAttributes.position = this.dp.map((x) => new THREE.BufferAttribute(x, 3)); g.morphAttributes.normal = this.dn.map((x) => new THREE.BufferAttribute(x, 3)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 3); return g; }
 }
 const _n = new THREE.Vector3(), _o = new THREE.Vector3();
@@ -75,6 +76,14 @@ function materialNaTrybunie(m: THREE.Material, d: DaneMaterialuKibica, przygas: 
 
 function ustawPoze(p: Postac, poza: Postac["poza"]): void { for (let i = 0; i < 12; i++) { p.poza = poza; p.pozaT = 9; animuj(p, 0, 0.09); if (p.rig) { p.rig.ost = performance.now() / 1000 - 0.09; klatkaRig(p.rig); } } /* mikser zwykle rusza przy rysowaniu */ p.g.updateMatrixWorld(true); }
 
+/** Siedzący trzyma stopy pod krzesełkiem: czubek buta najwyżej 0,46 m przed miejscem — dalej wystawały przez oparcie rzędu niżej (na pustym krzesełku
+ *  było widać same buty). Podudzia cofane liniowo od kolan do podłogi. */
+const STOPA_Z = 0.46;
+function cofnijStopy(l: Zapis[]): void {
+  let zM = -9, y0 = 9; for (const z of l) { const P = z.geo.getAttribute("position"), d = z.ostatniaPoza; for (let i = 0; i < P.count; i++) { const y = P.getY(i) + d[i * 3 + 1]; if (y < -0.3) zM = Math.max(zM, P.getZ(i) + d[i * 3 + 2]); y0 = Math.min(y0, y); } }
+  const nad = zM - STOPA_Z, yK = -0.02; if (!(nad > 0)) return; for (const z of l) { const P = z.geo.getAttribute("position"), d = z.ostatniaPoza; for (let i = 0; i < P.count; i++) { const y = P.getY(i) + d[i * 3 + 1]; if (y < yK) d[i * 3 + 2] -= nad * Math.min(1, (yK - y) / Math.max(0.1, yK - y0 - 0.1)); } }
+}
+
 /** strój plażowy kibica: ten sam komplet co zawodnik beach soccera (koszulka, spodenki, boso), bez numeru; biel barwi instancja */
 export const ubiorPlazowy = (o: { dna: number; osoba: string; seed: number; lekka?: boolean }) => ({ ...o, rola: "kibic", koszulka: "#ffffff", dodatek: "#ffffff", spodenki: "#ffffff", getry: "#ffffff", nr: 0, boso: true, model: true, lod: 0 });
 const boso = (p: Postac): boolean => { let j = false; p.g.traverse((x) => { if ((x as THREE.Mesh).isMesh && x.visible && x.userData.czesc === "Stopy") j = true; }); return j; };
@@ -85,12 +94,12 @@ export function zapiszOsobe(p: Postac, nr: number): { z: Zapis; czesc: string }[
   const zap: { z: Zapis; czesc: string }[] = [];
   p.g.updateMatrixWorld(true);
   p.g.traverse((x) => { const m = x as THREE.Mesh; if (!m.isMesh || Array.isArray(m.material)) return; const c = m.userData.czesc as string | undefined; if (m.userData.lod || (c && POMIJANE.has(c))) return; for (let q: THREE.Object3D | null = m; q; q = q.parent) if (!q.visible) return;
-    if (!(m as THREE.SkinnedMesh).isSkinnedMesh && !m.userData.wszystkieLod && c !== "WlosyKarty") return; if (c === "WlosyKarty" && m.children.some((q) => q.name === "wlosyRdzen") && (m.geometry.index?.count ?? 0) > 5000 * 3) return; /* gęsta fryzura: wystarczy rdzeń (te same karty, bez drugiej, miękkiej warstwy) */ if (c === "Spodenki" && czesciMa(p, "Spodnie")) return; zap.push({ z: new Zapis(m, c === "Skora" && boso(p) ? "SkoraPlaza" : c ?? m.name), czesc: c ?? "dodatek" }); });
+    if (!(m as THREE.SkinnedMesh).isSkinnedMesh && !m.userData.wszystkieLod && c !== "WlosyKarty") return; if (c === "WlosyKarty" && m.children.some((q) => q.name === "wlosyRdzen") && (m.geometry.index?.count ?? 0) > 2500 * 3) return; /* gęsta fryzura: wystarczy rdzeń (te same karty, bez drugiej, miękkiej warstwy) */ if (c === "Spodenki" && czesciMa(p, "Spodnie")) return; zap.push({ z: new Zapis(m, c === "Skora" && boso(p) ? "SkoraPlaza" : c ?? m.name), czesc: c ?? "dodatek" }); });
   // wzrost wzorcowy tłumu (1,79 m — dalej skaluje go budowa osoby z trybuny)
   ustawPoze(p, "stoi"); let wys = 0; const v = new THREE.Vector3(), sk = zap.find((x) => x.czesc === "Skora")?.z; if (sk) for (const j of sk.uz) wys = Math.max(wys, sk.m.getVertexPosition(j, v).applyMatrix4(sk.m.matrixWorld).y); const k = WZROST / Math.max(1.2, wys);
   const sp = zap.find((x) => x.czesc === "Spodnie")?.z ?? zap.find((x) => x.czesc === "Spodenki")?.z;
   ustawPoze(p, (["sluchaSiedzi", "siedziRekeSkrzyz"] as const)[nr % 5 === 2 || nr % 5 === 3 ? 1 : 0]); let y = 9, zS = 0; { const S = SIEDZISKO, mied = p.rig?.kosci.pelvis ?? p.rig?.korzen.getObjectByName("pelvis"), c = mied ? mied.getWorldPosition(new THREE.Vector3()) : new THREE.Vector3();
-    if (sp) for (const j of sp.uz) { sp.m.getVertexPosition(j, v).applyMatrix4(sp.m.matrixWorld); if (Math.abs(v.z - c.z) < 0.16) y = Math.min(y, v.y); } zS = S.z - c.z * k; const dy = S.y - (y < 5 ? y : c.y - 0.1) * k; for (const x of zap) x.z.poza(k, dy, zS); }
+    if (sp) for (const j of sp.uz) { sp.m.getVertexPosition(j, v).applyMatrix4(sp.m.matrixWorld); if (Math.abs(v.z - c.z) < 0.16) y = Math.min(y, v.y); } zS = S.z - c.z * k; const dy = S.y - (y < 5 ? y : c.y - 0.1) * k; for (const x of zap) x.z.poza(k, dy, zS); cofnijStopy(zap.map((x) => x.z)); }
   ustawPoze(p, "stoi"); for (const x of zap) x.z.poza(k, STOPY, 0);
   ustawPoze(p, "trzymaSzal"); for (const x of zap) x.z.poza(k, STOPY, 0);
   return zap;
@@ -127,7 +136,7 @@ export function kibiceZBliska(obiekt: THREE.Object3D, rodzic: THREE.Object3D, o:
   const kroki: (() => void)[] = [znajdzTlum, ...Array.from({ length: ile }, (_, i) => () => { try { zbuduj(i); } catch (e) { blad = String((e as Error)?.stack ?? e).slice(0, 300); } })];
 
   /** osoba na miejscu → wariant o tej samej płci, kurtce i czapce (te same progi z DNA co shader tłumu) */
-  const wariantOsoby = (z: Zrodlo, i: number): number => { if (z.war[i] >= 0) return z.war[i]; const pg = z.im.geometry.getAttribute("aPG"), D = z.im.geometry.getAttribute("aDna"), ind = D.getX(i), mlyn = pg.getX(i) < 0 ? 1 : 0, zi = U_UBIOR.uZima.value;
+  const wariantOsoby = (z: Zrodlo, i: number): number => { if (z.war[i] >= 0) return z.war[i]; const pg = z.im.geometry.getAttribute("aPG"), D = z.im.geometry.getAttribute("aDna"), ind = D.getX(i), mlyn = pg.getX(i) < -1 ? -1 : pg.getX(i) < 0 ? 1 : 0, zi = U_UBIOR.uZima.value;
     const ku = fr(ind * 11.17 + 0.37) <= Math.min(1, zi * 1.06) - 0.12 * mlyn * (1 - zi), cz = fr(ind * 7.31 + 0.13) <= U_UBIOR.uCzapki.value, ko = pg.getY(i) >= 1.5; let naj = 0, pkt = -1;
     warianty.forEach((w, n) => { const s = (w.kurtka === ku ? 8 : 0) + (w.kobieta === ko ? 4 : 0) + (w.czapka === cz ? 2 : 0) + fr(ind * 91.7 + n * 0.618 + i * 0.37); if (s > pkt) { pkt = s; naj = n; } }); return (z.war[i] = naj); };
 

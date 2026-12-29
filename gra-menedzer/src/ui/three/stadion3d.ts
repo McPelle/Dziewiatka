@@ -37,7 +37,8 @@ import { atlasBand, geometriaBand, type SegmentBandy } from "./bandyScalone";
 import { rekwizytyKibicow, type Rekwizyty } from "./zasoby/flagi";
 import { teksturaFlagiKraju } from "./zasoby/flagaKraju3d";
 import { GLSL_RUCH, geometriaKibica3D, materialKibica3D } from "./zasoby/kibic3d";
-import { GLSL_UBIOR, GLSL_UBIOR_DEKL, U_UBIOR, czapkiZDaty, ubiorKibica, uniformyBarw, zimaZDaty } from "./zasoby/ubiorKibicow";
+import { GLSL_UBIOR, GLSL_UBIOR_DEKL, U_UBIOR, czapkiZDaty, ubiorKibica, uniformyBarw, wielkoscMlyna, zimaZDaty, type TypKibica } from "./zasoby/ubiorKibicow";
+import { kulturaTrybun } from "../../engine/flagi";
 import { dataGry } from "../../engine/extranet";
 import { dnaTla, profilWygladu } from "../../engine/dna";
 import { osobaTla } from "../../engine/budowaGra";
@@ -736,6 +737,7 @@ if (vRodzaj < 0.5 || (vRodzaj > 1.5 && vRodzaj < 500.0)) diffuseColor.rgb *= mix
     };
     (geoK as unknown as { parameters: { height: number } }).parameters.height = 0.9;
     const mtx = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3(1, 1, 1), col = new THREE.Color();
+    const kultW = (() => { try { return s ? kulturaTrybun(s, klub, [kol1, kol2]) : null; } catch { return null; } })(), wlkM = wielkoscMlyna(o.widzowie, kultW ?? { gniazdowy: true, pirotechnika: 0.5 });
     const wybrane = rozlozWidownie(zrodla, zajete, limitWidowni, DL, SZ, r);
     yield "widownia";
 
@@ -747,7 +749,14 @@ if (vRodzaj < 0.5 || (vRodzaj > 1.5 && vRodzaj < 500.0)) diffuseColor.rgb *= mix
       const kafel = new Float32Array(n), aDna = new Float32Array(n * 4), progDna = new Float32Array(n), aKurtka = new Float32Array(n * 3), dnaK = new Uint32Array(n);
       // młyn (trybuna za bramką gospodarzy) — znany przed ubiorem: tam więcej koszulek meczowych, klubowych bluz i szalików
       let sx = 0; for (const i of dol) sx += z.dolne[i * 3]; for (const i of gor) sx += z.gorne[i * 3]; const srX = sx / n;
-      const mlyn = Math.abs(srX) > DL / 2 - 2 && srX < 0;
+      const zaBramka = Math.abs(srX) > DL / 2 - 2 && srX < 0, mlyn = zaBramka && wlkM.mlyn > 0; // młyn tylko w klubie, który go ma (engine/flagi: gniazdowy)
+      // rodzaje kibiców (życzenie gracza 29.12): młyn zwarty na środku trybuny za bramką, z boku mała bojówka bez barw; środek dołu trybuny głównej — goście
+      // honorowi; trybuna za drugą bramką i skraje — rodziny; reszta — zwykli kibice
+      const typy: TypKibica[] = new Array(n).fill("zwykly"); { const w: [number, number, number][] = []; for (const i of dol) w.push([z.dolne[i * 3], z.dolne[i * 3 + 1], z.dolne[i * 3 + 2]]); for (const i of gor) w.push([z.gorne[i * 3], z.gorne[i * 3 + 1], z.gorne[i * 3 + 2]]);
+        const cz = ile / Math.max(1, zajete), naj = (ilu: number, f: (q: [number, number, number]) => number, typ: TypKibica, tylko?: TypKibica) => w.map((q, i) => [f(q), i]).filter(([, i]) => !tylko || typy[i] === tylko).sort((a, b) => a[0] - b[0]).slice(0, Math.round(ilu)).forEach(([, i]) => { typy[i] = typ; });
+        if (mlyn) { const yM = w.reduce((a, q) => Math.min(a, q[1]), 99); naj(wlkM.mlyn * cz, (q) => Math.abs(q[2]) + (q[1] - yM) * 1.4, "mlyn"); const zB = -w.reduce((a, q, i) => (typy[i] === "mlyn" ? Math.max(a, Math.abs(q[2])) : a), 0) * 0.72; naj(wlkM.bojowka * cz, (q) => Math.hypot(q[2] - zB, (q[1] - yM - 3) * 1.6), "bojowka", "mlyn"); }
+        else if (z.klucz === "S") { for (let i = 0; i < w.length; i++) if (Math.abs(w[i][0]) < 9 && w[i][1] > 2.4 && w[i][1] < 6 && klub.poziom <= 6) typy[i] = "vip"; else if (Math.abs(w[i][0]) > DL * 0.36) typy[i] = "rodzina"; }
+        else if (z.klucz === "E" || z.klucz === "X" || (z.klucz === "N" && w.length)) for (let i = 0; i < w.length; i++) if (z.klucz !== "N" || w[i][0] > DL * 0.3) typy[i] = "rodzina"; }
       const gK = geoK.clone(); gK.setAttribute("aKafel", new THREE.InstancedBufferAttribute(kafel, 1)); im.geometry = gK;
       let k = 0;
       // każdy kibic = osoba z DNA miejsca (dnaTla: kibic, stadion+trybuna, nr krzesełka) — ten sam karnetowicz co mecz;
@@ -759,7 +768,7 @@ if (vRodzaj < 0.5 || (vRodzaj > 1.5 && vRodzaj < 500.0)) diffuseColor.rgb *= mix
         yaw[k] = Math.atan2(-v.x, -v.z) + (pw.postura.glowa + pw.postura.pochylenie) * 1.5; q.setFromAxisAngle(OS_Y, yaw[k]);
         { const bd = osobaTla("kibic", `${klub.nazwa}:${z.klucz}:${gora}`, i).budowa, wz = bd.wzrost / 179, sz = Math.sqrt(bd.bmi / (26 * wz)) * (0.94 + (pw.postura.barki - 0.94) * 0.5); sc.set(sz, wz, 0.85 + sz * 0.15); v.y -= 0.05 + (1 - wz) * 0.6; } // budowa ciała (engine/budowaGra: osobaTla — także dzieci i młodzież): prawdziwy wzrost i tusza kibica
         mtx.compose(v, q, sc); im.setMatrixAt(k, mtx);
-        { const u = ubiorKibica(dna, kol1, kol2, { mlyn }); im.setColorAt(k, col.set(u.koszulka)); col.set(u.kurtka).toArray(aKurtka, k * 3); dnaK[k] = dna; } // koszulka + kurtka z DNA (pora roku wybiera warstwę w shaderze)
+        { const u = ubiorKibica(dna, kol1, kol2, { mlyn: typy[k] === "mlyn", typ: typy[k] }); im.setColorAt(k, col.set(u.koszulka)); col.set(u.kurtka).toArray(aKurtka, k * 3); dnaK[k] = dna; } // koszulka + kurtka z DNA (pora roku wybiera warstwę w shaderze)
         kafel[k] = ((dna >>> 11) % KIBICE_N) + (((dna >>> 20) & 1) ? 1000 : 0); // +1000 = odbicie lustrzane
         aDna[k * 4] = ((dna >>> 2) % 9973) / 9973; aDna[k * 4 + 1] = 0.8 * pw.ruch.tempo * pw.ruch.kadencja; aDna[k * 4 + 2] = pw.ruch.nerwowosc; aDna[k * 4 + 3] = (pw.zwyczaje.reakcja + pw.zwyczaje.cieszynka / 8) / 4;
         progDna[k] = Math.min(0.99, Math.max(0.01, 0.15 + pw.ruch.nerwowosc * 0.6 + (pw.mimika.neutralna + 0.6) * 0.2 * (rD - 0.5) * 2)); // nerwowi wstają szybciej
@@ -782,7 +791,7 @@ if (vRodzaj < 0.5 || (vRodzaj > 1.5 && vRodzaj < 500.0)) diffuseColor.rgb *= mix
       im.castShadow = false; im.name = "kibice:" + z.klucz; grupa.add(im);
       const prog = progDna;
       // szaliki: ok. 12% kibiców (w młynie 60%) — gruby pasiasty szalik w barwach klubu, unoszony nad głowę i wymachiwany
-      gK.setAttribute("aProg", new THREE.InstancedBufferAttribute(Float32Array.from(prog, (p) => (mlyn ? -(0.01 + p) : p)), 1));
+      gK.setAttribute("aProg", new THREE.InstancedBufferAttribute(Float32Array.from(prog, (p, i) => (typy[i] === "mlyn" ? -(0.01 + p * 0.98) : typy[i] === "bojowka" ? -(1.01 + p) : typy[i] === "vip" || typy[i] === "rodzina" ? Math.min(0.99, p * 0.6 + 0.4) : p)), 1));
       // sektor gości: róg trybuny za bramką gości (dolny poziom) — barwy gości i osobne reakcje
       const aGosc = new Float32Array(n);
       if (o.goscie && o.goscie.ile > 0 && (z.klucz === "W" || z.klucz === "E")) {
@@ -820,7 +829,7 @@ if (vRodzaj < 0.5 || (vRodzaj > 1.5 && vRodzaj < 500.0)) diffuseColor.rgb *= mix
       // szalik tylko u zajętego, widocznego kibica (uwaga koordynatora, zrzuty sesji 3: szaliki „nad pustymi miejscami”): indeksy
       // bez powtórzeń i rosnąco — liczba rysowanych = szaliki osób o indeksie < bieżącej liczby kibiców (wychodzenie, schowany górny poziom)
       const ileSz0 = Math.round(n * (mlyn ? 0.6 : 0.12)); // poza młynem szalik ma co ósmy kibic
-      const szalIdx = (() => { const zb = new Set<number>(); for (let p = 0; p < ileSz0; p++) zb.add(Math.floor(r() * n)); return Int32Array.from([...zb].sort((a, b) => a - b)); })(); // tyle samo losowań co dawniej (dalsza losowość stadionu bez zmian)
+      const szalIdx = (() => { const zb = new Set<number>(); for (let p = 0; p < ileSz0; p++) zb.add(Math.floor(r() * n)); for (const i of zb) if (typy[i] === "bojowka" || typy[i] === "vip") zb.delete(i); return Int32Array.from([...zb].sort((a, b) => a - b)); })(); // tyle samo losowań co dawniej (dalsza losowość stadionu bez zmian)
       const ileSz = szalIdx.length;
       let szal: THREE.InstancedMesh | undefined;
       if (ileSz && !o.lekka) {

@@ -1,9 +1,10 @@
 // AKCJE KIBICÓW W TRAKCIE MECZU (2.2.0) — przeniesione 1:1 ze starej sceny Mecz3D dla nowej (otoczenieNowejSceny): treść, częstość, miejsca i czasy bez
 // zmian — wyzwala je silnik: m.transparentTeraz, m.wizualTeraz (engine/akcjeKatalog), m.incydenty, m.zadyma (engine/bezpieczenstwo, zadyma).
 //  • transparent sektora 25 s (pokazTransparent); • dach trybuny, dron z flagą, balony, kukła 30 s (pokazWizual, usunGrupe);
-//  • pirotechnicy w pelerynach i kominiarkach — przy każdej pirotechnice, w miejscach rac; raca na murawie;
+//  • pirotechnicy (zamaskowani3d: kominiarki, kaptury, kominy, peleryny z rękawami) — przy każdej pirotechnice, w miejscach rac; raca na murawie;
 //  • wtargnięcie: bieg i wyprowadzenie przez trzech stewardów (intruzT); • armatka wodna za trybuną gości — tylko derby (armatkaT).
-// Inny jest tylko wygląd: peleryna z materiału zamiast stożka, strumień wody łukiem, postacie z poziomem szczegółu jak zawodnicy.
+//  • awantura: mała grupa zamaskowanych napiera na kordon przy płocie, w fazie oporu dwóch wchodzi za bandy, pod armatką osłaniają się i cofają.
+// Inny jest tylko wygląd: zwykli ludzie w luźnych ubraniach zamiast stożków, raca z iskrami, strumień wody łukiem, postacie jak zawodnicy.
 import * as THREE from "three";
 import type { MeczLive } from "../../../engine/meczNaZywo";
 import type { KontekstOtoczenia } from "../../mecz3d/haki";
@@ -13,30 +14,18 @@ import { dobierzStroje } from "../../strojeDane";
 import { tekstZAliasami } from "../../../data/aliasyNazwKlubow";
 import type { WarunkiOsoby } from "../../ubiorOsob";
 import { postacOsoby } from "../osoby3d";
-import { animuj, gest, wDloni, type Postac } from "../zawodnik3d";
+import { animuj, gest, gestZgiety, wDloni, type Postac } from "../zawodnik3d";
 import { czytelnaZObuStron, ulozNaTrybunie } from "../zasoby/naTrybunie";
 import { zwolnijScene } from "../sprzatanie";
 import { flagaKibicow } from "./flagiKibicow";
 import { racaNaMurawie } from "./sceneria3d";
 import { teksturaKola } from "../zasoby/race";
+import { racaWDloni, zamaskowany, type RacaWDloni } from "../zamaskowani3d";
 import { lodPostaci, type DaneMeczu, type LudzieOtoczenia } from "../otoczenieNowejSceny/ludzie";
 
 type Sektor = "gospodarzy" | "gosci";
 interface Efekt { obj: THREE.Object3D; t: number; typ: "postac" | "dron" | "balon" | "ogien"; g: THREE.Object3D; p?: Postac; /** wysokość stóp (dach) */ y: number }
-export interface AkcjeKibicow { kroki: (() => void)[]; klatka: (o: { t: number; dt: number; m: MeczLive; kam: THREE.Vector3; kamera: THREE.Camera; ludzie: LudzieOtoczenia; /** race płoną (s) */ raceT: number; /** pozycje rac */ race?: THREE.BufferAttribute }) => { /** czas rac do zapalenia (s) — pirotechnika z akcji */ race: number }; zwolnij: () => void; stan: () => object }
-
-/** Peleryna pirotechnika: materiał od barków do kolan, rozcięty z przodu, z fałdami rosnącymi ku dołowi. Zaczepiona o klatkę piersiową. */
-let _peleryna: THREE.BufferGeometry | null = null;
-export function peleryna(): THREE.Mesh {
-  if (!_peleryna) { const K = 44, W = 12, p: number[] = [], idx: number[] = [], ot = 0.3;
-    // przekroje: szyja → szczyt barku → ramię → dół (wysokość od barków, połowa szerokości, połowa głębokości)
-    const R = [[0.205, 0.095, 0.1], [0.17, 0.17, 0.13], [0.125, 0.245, 0.155], [0.05, 0.3, 0.18], [-0.08, 0.325, 0.205], [-0.86, 0.39, 0.29]];
-    for (let w = 0; w <= W; w++) { const u = w / W, i = w < 5 ? w : 4 + (w - 4) / (W - 4), a = R[Math.min(R.length - 2, Math.floor(i))], b = R[Math.min(R.length - 1, Math.floor(i) + 1)], f = Math.min(1, i - Math.min(R.length - 2, Math.floor(i))), v = (k: number) => a[k] + (b[k] - a[k]) * f;
-      for (let k = 0; k <= K; k++) { const kat = Math.PI / 2 + ot * (0.35 + u) + (k / K) * (2 * Math.PI - 2 * ot * (0.35 + u)), fa = 1 + Math.sin(kat * 9 + Math.sin(kat * 2) * 1.3) * 0.075 * Math.max(0, u - 0.25) * 1.3; p.push(Math.cos(kat) * v(1) * fa, v(0) + Math.sin(kat * 5) * 0.014 * u, Math.sin(kat) * v(2) * fa + 0.045); } }
-    for (let w = 0; w < W; w++) for (let k = 0; k < K; k++) { const a = w * (K + 1) + k, b = a + K + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }
-    _peleryna = new THREE.BufferGeometry(); _peleryna.setAttribute("position", new THREE.Float32BufferAttribute(p, 3)); _peleryna.setIndex(idx); _peleryna.computeVertexNormals(); }
-  const m = new THREE.Mesh(_peleryna, new THREE.MeshStandardMaterial({ color: 0x141417, roughness: 0.94, side: THREE.DoubleSide })); m.name = "peleryna"; m.userData.wszystkieLod = true; return m;
-}
+export interface AkcjeKibicow { kroki: (() => void)[]; klatka: (o: { t: number; dt: number; m: MeczLive; kam: THREE.Vector3; kamera: THREE.Camera; ludzie: LudzieOtoczenia; /** race płoną (s) */ raceT: number; /** grupa stoi już zamaskowana, race za chwilę (s) */ raceZa: number; /** pozycje rac */ race?: THREE.BufferAttribute }) => { /** czas rac do zapalenia (s) — pirotechnika z akcji */ race: number }; zwolnij: () => void; stan: () => object }
 
 /** Strumień armatki: rura wody łukiem (14 m), rozszerza się i rozprasza na końcu. */
 function strumienWody(): THREE.Mesh {
@@ -57,18 +46,18 @@ export function akcjeKibicow(k: KontekstOtoczenia, root: THREE.Object3D, d: Dane
   const ogl = { lekka: lekki, lod: 0 as const };
 
   // —— pirotechnicy: ultrasi gospodarzy (stali), peleryna, kominiarka z ubioru osoby, raca w górze ——
-  const pirotechnicy: { p: Postac; blask: THREE.Mesh }[] = [];
+  const pirotechnicy: { p: Postac; raca: RacaWDloni; x: number; y: number; z: number; bok: boolean }[] = [], ziarno = [...idM].reduce((q, c) => (q * 31 + c.charCodeAt(0)) >>> 0, 7); let maskiT = 0, moc = 0, wersjaRac = -1;
   const zbudujPirotechnika = (i: number) => { const os = postacSwiata(s, m.dom.klubId, "ultras", i, { rola: "kibic", kontekst: idM, nr: 100 + i, osoba: `piro-${idM}-${i}` });
-    const p = postacOsoby("pirotechnik", os.osoba ?? `piro-${idM}-${i}`, wOs, { dna: os.dna, budowa: os.budowa, seed: 700 + i, lysy: true, ...ogl } as never, false);
-    const pel = peleryna(), kosc = p.rig?.korzen.getObjectByName("spine_03"); if (kosc) { pel.position.y = 0.1; kosc.add(pel); } else { pel.position.y = 1.42; p.g.add(pel); }
-    const raca = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.32, 10), new THREE.MeshBasicMaterial({ color: 0xff2a10 })); raca.userData.wszystkieLod = true; wDloni(p, 0, raca, 0.08);
-    const blask = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 8), new THREE.MeshBasicMaterial({ color: 0xff6a2a, transparent: true, opacity: 0.9 })); blask.position.y = 0.19; blask.userData.wszystkieLod = true; raca.add(blask);
-    pirotechnicy.push({ p, blask }); }; // do sceny trafiają tylko na czas rac
+    const p = zamaskowany(os.osoba ?? `piro-${idM}-${i}`, i, ziarno, wOs, { dna: os.dna, budowa: os.budowa, seed: 700 + i, lekka: lekki }), raca = racaWDloni(i); wDloni(p, 0, raca.obj, 0.05);
+    pirotechnicy.push({ p, raca, x: 0, y: 0, z: 0, bok: i % 3 === 1 }); }; // do sceny trafiają tylko na czas akcji
+  /** miejsca: dwie zwarte grupy przy skupieniach rac; punkt racy (dym) przeniesiony do dłoni */
+  const rozstaw = (race: THREE.BufferAttribute) => { pirotechnicy.forEach((q, i) => { const g = Math.floor(i / 4) * 28 % race.count /* skupienie rac — tych punktów nie przestawiamy */, x0 = race.getX(g), z0 = race.getZ(g), wz = Math.abs(x0) - DL / 2 > Math.abs(z0) - SZ / 2, od = ((i % 4) - 1.5) * 0.85; q.x = x0 + (wz ? 0 : od); q.z = z0 + (wz ? od : 0); q.y = Math.max(1.2, race.getY(g) - 1.6);
+      const j = (i * 7 + 3) % race.count; race.setXYZ(j, q.x + (q.bok && !wz ? 0.7 : 0), q.y + (q.bok ? 1.75 : 2.25), q.z + (q.bok && wz ? 0.7 : 0)); }); race.needsUpdate = true; wersjaRac = race.version; };
 
   // —— akcje specjalne: dach trybuny, dron z flagą, balony, płonąca kukła ——
   const efekty: Efekt[] = [], grupy: { g: THREE.Object3D; do: number }[] = [], racaM = racaNaMurawie(); grupa.add(racaM.obj);
   const usunGrupe = (g: THREE.Object3D) => { for (let i = efekty.length - 1; i >= 0; i--) if (efekty[i].g === g) efekty.splice(i, 1); g.removeFromParent(); try { zwolnijScene(g); } catch { /* — */ } };
-  let ostWiz = m.wizualTeraz ? m.wizualTeraz.typ + m.wizualTeraz.min : "", ostTrans = m.transparentTeraz ? m.transparentTeraz.tekst + m.transparentTeraz.min : "", czas = 0, zapalRace = 0;
+  let awanturaT = 0, ostWiz = m.wizualTeraz ? m.wizualTeraz.typ + m.wizualTeraz.min : "", ostTrans = m.transparentTeraz ? m.transparentTeraz.tekst + m.transparentTeraz.min : "", czas = 0, zapalRace = 0;
   /** wysokość dachu trybuny w tym miejscu (dawniej stałe 15 m — na wyższych stadionach wypadało na górnym poziomie, nie na dachu) */
   const dachY = (x: number, z: number): number => { const r = new THREE.Raycaster(new THREE.Vector3(x, 120, z), new THREE.Vector3(0, -1, 0)), l: THREE.Object3D[] = []; k.stadion.traverse((c) => { const q = c as THREE.InstancedMesh; if (q.isMesh && !q.isInstancedMesh && q.visible) l.push(q); }); k.stadion.updateMatrixWorld(true); const t = r.intersectObjects(l, false)[0]; return t ? t.point.y : 15; };
   const pokazWizual = (typ: string, sektor: Sektor, mL: MeczLive) => {
@@ -127,7 +116,7 @@ export function akcjeKibicow(k: KontekstOtoczenia, root: THREE.Object3D, d: Dane
   const kroki = pusto || k.powtorkaAkcji ? [] : [zbudujArmatke, zbudujIntruza, ...Array.from({ length: lekki ? 4 : 8 }, (_, i) => () => zbudujPirotechnika(i))].map((f) => () => { try { f(); } catch { /* bez tej osoby — mecz trwa */ } });
   return {
     kroki,
-    klatka({ dt, m: mL, kam, kamera, ludzie, raceT, race }) {
+    klatka({ dt, m: mL, kam, kamera, ludzie, raceT, raceZa, race }) {
       czas += dt; zapalRace = 0;
       const tr = mL.transparentTeraz; if (tr && tr.tekst + tr.min !== ostTrans) { ostTrans = tr.tekst + tr.min; if (!pusto) pokazTransparent(tr.tekst, tr.sektor); }
       if (transparent) { transT -= dt; if (transT <= 0) zdejmijTransparent(); }
@@ -148,13 +137,22 @@ export function akcjeKibicow(k: KontekstOtoczenia, root: THREE.Object3D, d: Dane
       if (intruz && intruzT > 0) { intruzT -= dt; cel.set(Math.sin(czas * 0.8) * 8, 0, Math.cos(czas * 0.6) * 6); const g = intruz.g; z0.copy(g.position); g.position.lerp(cel, Math.min(1, dt * 0.9)); g.rotation.y = Math.atan2(cel.x - z0.x, cel.z - z0.z); animuj(intruz, 6, dt); lodPostaci(intruz, kam, kamera); ludzie.gonitwa(g.position, dt);
         if (intruzT <= 0) { g.removeFromParent(); ludzie.gonitwa(null, dt); } }
       if (strumien && wieza) { armatkaT = Math.max(0, armatkaT - dt); if (naAkcje) armatka!.visible = armatkaT > 0 || !!(z?.armatka && !z.koniec); strumien.visible = armatkaT > 0; if (armatkaT > 0) { strumien.scale.set(1, 0.9 + Math.abs(Math.sin(czas * 31)) * 0.2, 1); wieza.rotation.y = Math.sin(czas * 1.5) * 0.3; } }
-      const pali = Math.max(raceT, zapalRace) > 0 && !!race;
-      pirotechnicy.forEach((x, i) => { const g = x.p.g; if (!pali) { if (g.parent) g.removeFromParent(); return; } if (!g.parent) grupa.add(g);
-        const j = (i * 7) % race!.count; g.position.set(race!.getX(j), Math.max(1.2, race!.getY(j) - 1.6), race!.getZ(j)); g.rotation.y = race!.getZ(j) > 0 ? Math.PI : 0; const y = g.position.y; animuj(x.p, 0, dt); g.position.y = y; lodPostaci(x.p, kam, kamera);
-        gest(x.p, 0, [-0.15, 1, 0.2 + Math.sin(czas * 6 + i) * 0.15]); (x.blask.material as THREE.MeshBasicMaterial).opacity = 0.75 + Math.sin(czas * 37 + i * 2) * 0.2; x.blask.scale.setScalar(1.1 + Math.sin(czas * 29 + i) * 0.3); });
+      // zamaskowani: stoją gotowi przed racami, potem race, po zgaśnięciu 4 s i wracają do zwykłych ubrań (znikają pod płótnem / w tłumie)
+      const pali = raceT > 0 && raceZa <= 0; if (race && (pali || raceZa > 0 || zapalRace > 0)) maskiT = 4; else maskiT = Math.max(0, maskiT - dt); moc += ((pali ? 1 : 0) - moc) * Math.min(1, dt * (pali ? 3 : 1.2));
+      const z2 = mL.zadyma, bije = !!z2 && !z2.koniec && ["przepychanki", "starcie", "stewardzi", "policja", "opor", "wycofanie"].includes(z2.faza), maski = maskiT > 0 && !!race && !bije; if (maski && race!.version !== wersjaRac) rozstaw(race!);
+      const wejscie = bije && awanturaT === 0; // przejście z rac do awantury: od razu na miejsce przy płocie
+      awanturaT = bije ? awanturaT + dt : 0;
+      pirotechnicy.forEach((q, i) => { const g = q.p.g; if (!maski && !bije) { if (g.parent) g.removeFromParent(); return; } const nowy = !g.parent; if (nowy) grupa.add(g);
+        if (bije) { // awantura przy płocie: napierają na kordon; w oporze dwóch wchodzi za bandy; pod wodą i przy wycofaniu osłaniają głowy i cofają się
+          const sg = z2!.sektor === "gosci" ? -1 : 1, x0 = z2!.sektor === "gosci" ? DL / 2 - 10 : 0, cofa = armatkaT > 0 || z2!.faza === "wycofanie", pcha = Math.sin(czas * 2.6 + i * 1.7), wszedl = z2!.faza === "opor" && i < 2 && !cofa;
+          const cx = x0 + (i - (pirotechnicy.length - 1) / 2) * 0.95 + Math.sin(i * 7.3) * 0.25 - (cofa ? 4.5 : 0), cz = sg * (SZ / 2 + (cofa ? 5.35 : wszedl ? 2.4 : 4.85) + (i % 2) * 0.35 - (cofa ? 0 : pcha * 0.2)); if (nowy || wejscie) g.position.set(cx, 0, sg * (SZ / 2 + 5.5));
+          const dx = cx - g.position.x, dz = cz - g.position.z, od = Math.hypot(dx, dz), v = Math.min(od, (cofa ? 2.4 : 1.9) * dt); if (od > 0.01) { g.position.x += (dx / od) * v; g.position.z += (dz / od) * v; } g.rotation.y = (sg < 0 ? 0 : Math.PI) + Math.sin(i * 3.1) * 0.3; animuj(q.p, od > 0.4 ? 1.8 : 0, dt); lodPostaci(q.p, kam, kamera); q.raca.obj.visible = false;
+          if (cofa) { gestZgiety(q.p, 0, [-0.35, 0.2, 0.9], [0.5, 0.9, 0.1]); gestZgiety(q.p, 1, [0.35, 0.2, 0.9], [-0.5, 0.9, 0.1]); } else { const r = 0.1 + Math.max(0, pcha) * 0.25; gestZgiety(q.p, 0, [-0.3, r, 0.9], [0.05, r + 0.1, 1]); gestZgiety(q.p, 1, [0.3, r, 0.9], [-0.05, r + 0.1, 1]); } return; }
+        g.position.set(q.x, q.y, q.z); g.rotation.y = Math.abs(q.x) > DL / 2 ? (q.x < 0 ? Math.PI / 2 : -Math.PI / 2) : q.z > 0 ? Math.PI : 0; animuj(q.p, 0, dt); g.position.y = q.y; lodPostaci(q.p, kam, kamera); q.raca.obj.visible = moc > 0.02;
+        if (moc > 0.05) gest(q.p, 0, q.bok ? [-1, 0.5 + Math.sin(czas * 1.3 + i) * 0.08, 0.25] : [-0.25, 1, 0.15 + Math.sin(czas * 1.7 + i) * 0.12]); q.raca.krok(czas, moc); });
       return { race: zapalRace };
     },
-    stan: () => ({ pirotechnicy: pirotechnicy.length, armatka: !!armatka, armatkaT, intruzT, transparent: !!transparent, efekty: efekty.length, raca: racaM.aktywna() }),
+    stan: () => ({ pirotechnicy: pirotechnicy.length, awanturaT: +awanturaT.toFixed(1), moc: +moc.toFixed(2), grupa: pirotechnicy.filter((q) => q.p.g.parent).slice(0, 3).map((q) => q.p.g.position.toArray().map((v) => +v.toFixed(1))), armatka: !!armatka, armatkaT, intruzT, transparent: !!transparent, efekty: efekty.length, raca: racaM.aktywna() }),
     zwolnij() { for (const x of pirotechnicy) if (!x.p.g.parent) grupa.add(x.p.g); if (intruz && !intruz.g.parent) grupa.add(intruz.g); }, // odpięte wracają do drzewa — sprząta je otoczenie
   };
 }

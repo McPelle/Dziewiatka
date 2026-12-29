@@ -37,13 +37,24 @@ const PUCHOWE = ["#b0282e", "#2649a8", "#d0632a", "#d8d8d8", "#2e7d5b"];
 /** Kurtka w barwie klubu — przyciemniona jak kolor tkaniny w cieniu (kurtka, nie koszulka meczowa). */
 const ciemniej = (hex: string, f: number) => "#" + new THREE.Color(hex).multiplyScalar(f).getHexString();
 
+/** Rodzaj kibica na trybunie (życzenie gracza 29.12): młyn stoi cały mecz, bojówka obok niego bez barw, wzdłuż boiska zwykli, dalej rodziny, w środku
+ *  trybuny głównej goście honorowi. */
+export type TypKibica = "mlyn" | "bojowka" | "zwykly" | "rodzina" | "vip";
+const CIEMNE = ["#131417", "#17181b", "#1b1f27", "#22252b", "#101215", "#20242e", "#2a2c30"];
+/** ilu widzów stoi w młynie (generatorKibicow/plan: 15–30% widowni wg siły sceny; bez gniazdowego — klub młyna nie ma) i ilu z nich to bojówka */
+export function wielkoscMlyna(widzowie: number, k: { gniazdowy: boolean; pirotechnika: number }): { mlyn: number; bojowka: number } {
+  if (!k.gniazdowy || widzowie < 60) return { mlyn: 0, bojowka: 0 }; const mlyn = Math.round(widzowie * (k.pirotechnika > 0.55 ? 0.3 : k.pirotechnika > 0.2 ? 0.22 : 0.15)); return { mlyn, bojowka: Math.min(70, Math.round(mlyn * 0.05)) };
+}
+
 /**
  * Strój kibica z DNA miejsca. `k1`, `k2` — barwy jego drużyny (gospodarzy albo gości), `mlyn` — sektor najzagorzalszych
  * (więcej koszulek meczowych i klubowych bluz). Zwraca kolory CSS: koszulka (kolor instancji) i kurtka (atrybut aKurtka).
  */
-export function ubiorKibica(dna: number, k1: string, k2: string, o: { gosc?: boolean; mlyn?: boolean } = {}): { koszulka: string; kurtka: string } {
+export function ubiorKibica(dna: number, k1: string, k2: string, o: { gosc?: boolean; mlyn?: boolean; typ?: TypKibica } = {}): { koszulka: string; kurtka: string } {
+  if (o.typ === "bojowka") { const x = CIEMNE[dna % CIEMNE.length]; return { koszulka: x, kurtka: x }; } // zwarta grupa bez barw
+  if (o.typ === "vip") { const x = (dna >>> 7) % 5; return { koszulka: ["#e9ebee", "#dfe6ef", "#1f2632", "#f1efe9", "#2b2f36"][x], kurtka: ["#1c2230", "#23262b", "#3a3128", "#2a3142", "#4a4d52"][(dna >>> 11) % 5] }; } // trybuna honorowa: koszule, marynarki, płaszcze
   const a = ((dna >>> 5) % 1000) / 1000, b = ((dna >>> 15) % 997) / 997, c = ((dna >>> 23) % 101) / 101;
-  const klubowo = o.mlyn ? 0.72 : o.gosc ? 0.66 : 0.46; // udział koszulek meczowych (w młynie i na wyjeździe prawie wszyscy w barwach)
+  const klubowo = o.typ === "rodzina" ? 0.2 : o.mlyn ? 0.72 : o.gosc ? 0.66 : 0.46; // udział koszulek meczowych (w młynie i na wyjeździe prawie wszyscy w barwach)
   let koszulka: string;
   if (a < klubowo * 0.72) koszulka = k1;
   else if (a < klubowo) koszulka = k2;

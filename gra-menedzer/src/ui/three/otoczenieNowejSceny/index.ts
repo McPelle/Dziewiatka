@@ -29,7 +29,7 @@ import { akcjeKibicow } from "../otoczenieMeczu/akcjeKibicow";
 import { pozycjeRac, stworzRace, type Race } from "../zasoby/race";
 import { zwolnijScene } from "../sprzatanie";
 import { kibiceZBliska } from "../kibiceZBliska";
-import { daneMeczu, ludzieOtoczenia } from "./ludzie";
+import { beben, daneMeczu, ludzieOtoczenia } from "./ludzie";
 import "./gps"; // 2.1.26: kamizelka GPS zawodników (hak postaci — jak Mecz3D)
 
 /** flag widocznych na najniższej jakości (telefon): pierwsze z płotu młyna i barierki — jak limit profilu lekkiego */
@@ -37,14 +37,18 @@ const FLAG_LEKKO = 10;
 /** kroki budowy postaci z bliska (start sceny porcjami: ~40–50 postaci po ~50 ms — ok. 2 s, czyli ~10 kroków po 180 ms) */
 const KROKI_POSTACI = 20; // w tym kawałki mapy skóry przy pierwszej postaci w sesji (puste kroki ~0 ms)
 
+/** ilu kibiców naraz jest modelem zawodnika na szczeblach jakości 0–3 (telefon zwykle 2): zbliżenie na trybunę najwyżej ok. 25% cięższe od kadru meczowego */
+const LIMIT_Z_BLISKA = [6, 10, 14, 22];
 /** wysokość kadru w pikselach (próg „z bliska” dla kibiców) */
 const wysKadru = () => (typeof window === "undefined" ? 700 : window.innerHeight || 700);
 /** 2.2.0: hala i plaża — najbliżsi kibice jako model zawodnika (jak na stadionie) */
 function kibiceHali(k: KontekstOtoczenia): OtoczenieSceny | null {
   if (k.powtorkaAkcji) return null;
-  const kb = kibiceZBliska(k.stadion, k.scena, { klucz: `hala-${k.m.dom.klubId}`, lekka: k.profil === "lekki" }); let i = 0; const krok = () => { if (i < kb.kroki.length) kb.kroki[i++](); };
+  const kb = kibiceZBliska(k.stadion, k.scena, { klucz: `hala-${k.m.dom.klubId}`, lekka: k.profil === "lekki" }); kb.ustawLimit(LIMIT_Z_BLISKA[Math.max(0, Math.min(3, k.jakosc))]); let i = 0; const krok = () => { if (i < kb.kroki.length) kb.kroki[i++](); };
+  // bęben przed grupą dopingującą (tlumFP.userData.sektorDopingu)
+  const bb = new THREE.Group(); k.scena.add(bb); k.stadion.traverse((x) => { const d = x.userData.sektorDopingu as { srodek: THREE.Vector3 } | null | undefined; if (!d) return; x.updateWorldMatrix(true, false); const p = d.srodek.clone().applyMatrix4(x.matrixWorld), b = beben([k.m.dom.klubId.length % 2 ? "#1f3f8c" : "#a8202a", "#f2f2f2"]), l = Math.hypot(p.x, p.z) || 1; b.position.set(p.x * (1 - 0.55 / l), p.y + 0.42, p.z * (1 - 0.55 / l)); b.rotation.y = Math.atan2(p.x, p.z); bb.add(b); });
   try { (globalThis as { __kibiceZBliska?: unknown }).__kibiceZBliska = kb.stan; } catch { /* diagnostyka */ }
-  return { kroki: kb.kroki.map(() => krok), klatka(_t, dt, { kamera }) { while (i < kb.kroki.length) krok(); kb.klatka(kamera, dt, wysKadru()); }, ustawJakosc(j) { kb.ustawLimit(j <= 0 ? 8 : j === 1 ? 18 : 99); }, zwolnij: () => kb.zwolnij() };
+  return { kroki: kb.kroki.map(() => krok), klatka(_t, dt, { kamera }) { while (i < kb.kroki.length) krok(); kb.klatka(kamera, dt, wysKadru()); }, ustawJakosc(j) { kb.ustawLimit(LIMIT_Z_BLISKA[Math.max(0, Math.min(3, j))]); }, zwolnij: () => { kb.zwolnij(); bb.removeFromParent(); try { zwolnijScene(bb); } catch { /* — */ } } };
 }
 
 export function otoczenieNowejSceny(k: KontekstOtoczenia): OtoczenieSceny | null {
@@ -58,7 +62,9 @@ export function otoczenieNowejSceny(k: KontekstOtoczenia): OtoczenieSceny | null
   // —— kibice: flagi z napisami, oprawy z planu meczu, race w młynie ——
   const uFlagi = { value: 0 };
   let flagi: THREE.Object3D[] = [], oprawy: ReturnType<typeof oprawyMeczu> = [];
-  let race: Race | undefined, raceT = derby && m.min <= 1 ? 8 : 0, raceWidac = 0;
+  let race: Race | undefined, raceT = derby && m.min <= 1 ? 8 : 0, raceWidac = 0, raceZa = 0, raceNa = 0;
+  /** grupa najpierw się maskuje, race zapala po chwili (`za` s) */
+  const odpal = (ile: number, za = 1.8) => { if (raceT > 0) raceT = Math.max(raceT, ile); else { raceNa = Math.max(raceNa, ile); if (raceZa <= 0) raceZa = za; } };
   let ostGd = m.gd, ostInc = (m.incydenty ?? []).length;
   let interwencja: THREE.Vector3 | null = null, interwencjaT = 0;
   const kam = new THREE.Vector3();
@@ -66,6 +72,7 @@ export function otoczenieNowejSceny(k: KontekstOtoczenia): OtoczenieSceny | null
   const kbl = pusto || k.powtorkaAkcji ? null : kibiceZBliska(k.stadion, root, { klucz: d.idM, lekka: lekki });
   // akcje kibiców ze starej sceny: transparent, dron / balony / kukła / dach, pirotechnicy, armatka, wtargnięcie (otoczenieMeczu/akcjeKibicow)
   const akcje = akcjeKibicow(k, root, d, uFlagi); let ostZmian = m.zmianyLog?.length ?? 0;
+  kbl?.ustawLimit(LIMIT_Z_BLISKA[Math.max(0, Math.min(3, k.jakosc))]);
   // reżyser trybun (jak Mecz3D: otoczenieMeczu/rezyserTrybun — fala na dużych stadionach, latarki wieczorem, wychodzenie po meczu);
   // ruch kibiców liczy shader stadionu (stadion3d: grupa.userData.trybuny), emocje — ubiorStadionuMeczu (reakcjeTrybun3d)
   const trybuny = k.stadion.userData.trybuny as { fala?: (s: number) => void; latarki?: (w: boolean) => void; kibiceWychodza?: (u: number) => void } | undefined;
@@ -90,7 +97,7 @@ export function otoczenieNowejSceny(k: KontekstOtoczenia): OtoczenieSceny | null
       // druga scena powtórki akcji nad meczem (sesja 4: KontekstOtoczenia.powtorkaAkcji) — bez dźwięku, inaczej dublowałaby mecz pod spodem;
       // gwizdki sędziego gra sama scena (gwizdek rdzenia) — ze scenariuszy reakcji bez gwizdków
       if (!(k as { powtorkaAkcji?: boolean }).powtorkaAkcji) { const od = podlaczDzwiek3D({ derby, bezGwizdka: true }); scena3DNadaje(true); odpDzwiek = () => { od(); scena3DNadaje(false); }; }
-      try { (globalThis as { __otoczenieNowejSceny?: unknown }).__otoczenieNowejSceny = { stan: () => ({ ...ludzie!.stan(), kibiceZBliska: kbl?.stan(), akcje: akcje.stan(), oprawy: oprawy.length, race: !!race, raceT, flagi: root.children.length, trybuny: rezTryb?.log.slice(-10) ?? null }), wymus: (typ: string) => typ === "rozgrzewka" ? ludzie!.wymusRozgrzewke() : typ === "race" ? void (raceT = 600) : typ === "jakoscOprawy" ? (k.stadion.userData.oprawaStadionu as { ustawJakosc?: (j: number, l: boolean) => void } | undefined)?.ustawJakosc?.(3, false) : rezTryb?.wymus(typ) }; } catch { /* diagnostyka */ }
+      try { (globalThis as { __otoczenieNowejSceny?: unknown }).__otoczenieNowejSceny = { stan: () => ({ ...ludzie!.stan(), kibiceZBliska: kbl?.stan(), akcje: { ...akcje.stan(), raceT: +raceT.toFixed(1), raceZa: +raceZa.toFixed(1), interwencja: interwencja?.toArray() }, oprawy: oprawy.length, race: !!race, raceT, flagi: root.children.length, trybuny: rezTryb?.log.slice(-10) ?? null }), wymus: (typ: string) => typ === "rozgrzewka" ? ludzie!.wymusRozgrzewke() : typ === "race" ? void (raceT = 600) : typ === "jakoscOprawy" ? (k.stadion.userData.oprawaStadionu as { ustawJakosc?: (j: number, l: boolean) => void } | undefined)?.ustawJakosc?.(3, false) : rezTryb?.wymus(typ) }; } catch { /* diagnostyka */ }
     },
   ];
   let nastepny = 0;
@@ -114,27 +121,28 @@ export function otoczenieNowejSceny(k: KontekstOtoczenia): OtoczenieSceny | null
       // gol gospodarzy — race w młynie (jak Mecz3D); incydenty i zadyma — race, kordon policji / stewardów przy sektorze
       if (mL.gd > ostGd) raceT = Math.max(raceT, 7); ostGd = mL.gd;
       if (mL.zadyma && !mL.zadyma.koniec) { const z = mL.zadyma, zS = z.sektor === "gosci" ? -SZ / 2 - 8 : SZ / 2 + 8, xS = z.sektor === "gosci" ? DL / 2 - 10 : 0;
-        if (["przepychanki", "starcie", "stewardzi", "policja", "opor", "wycofanie"].includes(z.faza)) { interwencja = new THREE.Vector3(xS, 0, Math.sign(zS) * (SZ / 2 + 5)); interwencjaT = Math.max(interwencjaT, 1.5); napiecieSektora(z.sektor === "gosci" ? "gosc" : "dom", 0.9); }
+        if (["przepychanki", "starcie", "stewardzi", "policja", "opor", "wycofanie"].includes(z.faza)) { interwencja = new THREE.Vector3(xS, 0, Math.sign(zS) * (SZ / 2 + 4)); /* 1 m bliżej boiska niż przy zwykłym incydencie — między szeregiem a murem trybuny stoją awanturnicy */ interwencjaT = Math.max(interwencjaT, 1.5); napiecieSektora(z.sektor === "gosci" ? "gosc" : "dom", 0.9); }
         if (z.faza === "opor" && raceT <= 0) raceT = 5; }
       if ((mL.incydenty ?? []).length > ostInc) {
         const inc = mL.incydenty![mL.incydenty!.length - 1]; ostInc = mL.incydenty!.length;
         const zSek = inc.sektor === "gosci" ? -SZ / 2 - 8 : SZ / 2 + 8, xSek = inc.sektor === "gosci" ? DL / 2 - 10 : 0;
-        if (inc.typ === "race" && race) { raceT = 9; const pa = race.punkty.geometry.getAttribute("position") as THREE.BufferAttribute;
+        if (inc.typ === "race" && race) { odpal(9); const pa = race.punkty.geometry.getAttribute("position") as THREE.BufferAttribute;
           if (inc.sektor !== "gosci") (pa.array as Float32Array).set(pozycjeRac(pa.count, obrysMlyna(), DL, SZ)); // gospodarze: w młynie, nie przed kamerą
           else for (let i = 0; i < pa.count; i++) pa.setXYZ(i, xSek - 12 + ((i * 7919) % 24), 3 + ((i * 31) % 15) / 10, zSek + Math.sign(zSek) * ((i * 13) % 8)); // klatka gości (rozrzut z indeksu — bez losowania)
           pa.needsUpdate = true; }
         interwencja = new THREE.Vector3(xSek, 0, Math.sign(zSek) * (SZ / 2 + 5)); interwencjaT = inc.opanowany ? 6 : 10;
       }
       if (interwencjaT > 0 && interwencja) { interwencjaT -= dt; ludzie.kordon(interwencja, dt); } else ludzie.kordon(null, dt);
-      krokOpraw(oprawy, mL, dt, kam, (x) => { napiecieSektora(x.p.sektor === "gosci" ? "gosc" : "dom", 0.8); if (x.p.o.pirotechnika && race) raceT = Math.max(raceT, 8); });
+      krokOpraw(oprawy, mL, dt, kam, (x) => { napiecieSektora(x.p.sektor === "gosci" ? "gosc" : "dom", 0.8); if (x.p.o.pirotechnika && race) odpal(8, 6); /* sektorówka nad sektorem, płótno schodzi, dopiero race */ });
       // zmiany w niższych ligach: kierownik podnosi ręczną tabliczkę (z tablicą elektroniczną — sędzia techniczny)
       while (ostZmian < (mL.zmianyLog?.length ?? 0)) { const x = mL.zmianyLog[ostZmian++]; if (d.otoP.tablicaZmian === "reczna") ludzie.tabliczka(x.klubId === mL.dom.klubId ? "dom" : "gosc", String(k.s.zawodnicy[x.schodzi]?.numer ?? ""), String(k.s.zawodnicy[x.wchodzi]?.numer ?? "")); }
-      raceT = Math.max(raceT, akcje.klatka({ t, dt, m: mL, kam, kamera, ludzie, raceT, race: race?.punkty.geometry.getAttribute("position") as THREE.BufferAttribute | undefined }).race);
+      if (raceZa > 0) { raceZa -= dt; if (raceZa <= 0) { raceT = Math.max(raceT, raceNa); raceNa = 0; } }
+      const zak = akcje.klatka({ t, dt, m: mL, kam, kamera, ludzie, raceT, raceZa, race: race?.punkty.geometry.getAttribute("position") as THREE.BufferAttribute | undefined }).race; if (zak > 0) odpal(zak);
       if (raceT > 0) napiecieSektora("dom", 0.5);
       if (race) { raceT = Math.max(0, raceT - dt); raceWidac = raceT > 0 ? 9 : Math.max(0, raceWidac - dt); // dym wygasa ~8 s po zgaszeniu
         race.grupa.visible = raceWidac > 0; if (raceWidac > 0) race.aktualizuj(dt, raceT > 0); }
     },
-    ustawJakosc(j, l) { jakosc = [j, l]; ludzie?.ustawJakosc(j, l); ustawFlagi(j, l); kbl?.ustawLimit(j <= 0 ? 8 : j === 1 ? 18 : 99); }, // spadek jakości w grze: na najniższym szczeblu postacie ławki / mediów zostają sylwetkami
+    ustawJakosc(j, l) { jakosc = [j, l]; ludzie?.ustawJakosc(j, l); ustawFlagi(j, l); kbl?.ustawLimit(LIMIT_Z_BLISKA[Math.max(0, Math.min(3, j))]); }, // spadek jakości w grze: na najniższym szczeblu postacie ławki / mediów zostają sylwetkami
     zwolnij() {
       zwolnione = true;
       try { odpDzwiek(); } catch { /* — */ }

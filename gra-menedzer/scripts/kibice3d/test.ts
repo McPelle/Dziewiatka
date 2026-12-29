@@ -31,5 +31,11 @@ ok(/warstwy\.includes\("kamizelka"\)\) dolKamizelki/.test(O) && /if \(u\.napis\)
   for (const [n, a, b] of pary) ok(a.test(A) && b.test(S), `${n}: nowa scena jak stara`);
   ok(/tabT = 5/.test(L2) && /postacOsoby\("policjant"/.test(L2) && /postacOsoby\("ratownik"/.test(L2), "ręczna tabliczka 5 s; policja i ratownicy z bliska jako postacie");
   const { akredytacjaMediowSluzb } = await import("../../src/engine/generatorUbioru/akredytacje"); const k = (["fotoreporter", "steward", "policja", "ratownik"] as const).map((r) => akredytacjaMediowSluzb("x", r, { napis: "UEFA", kolor: "#0b1f4b" })); ok(k.every((x) => x.etykieta && x.pas && x.strefy.length && /^\d{6}$/.test(x.numer)), `akredytacje mediów i służb: ${k.map((x) => x.etykieta).join(", ")}`); }
+{ // rodzaje kibiców i zamaskowani (życzenie gracza 29.12)
+  const { ubiorKibica: ub, wielkoscMlyna } = await import("../../src/ui/three/zasoby/ubiorKibicow"), k = ["#0d47a1", "#ffffff"] as const, jas = (h: string) => (parseInt(h.slice(1, 3), 16) + parseInt(h.slice(3, 5), 16) + parseInt(h.slice(5, 7), 16)) / 765;
+  let ciemne = 0, klubM = 0, klubR = 0; for (let i = 0; i < 1000; i++) { const d = dnaTla("kibic", "typy", i); const b = ub(d, ...k, { typ: "bojowka" }); if (jas(b.koszulka) < 0.2 && jas(b.kurtka) < 0.2) ciemne++; if (([...k] as string[]).includes(ub(d, ...k, { typ: "mlyn", mlyn: true }).koszulka)) klubM++; if (([...k] as string[]).includes(ub(d, ...k, { typ: "rodzina" }).koszulka)) klubR++; }
+  ok(ciemne === 1000 && klubM > 650 && klubR < 260, `bojówka bez barw (${ciemne}/1000), młyn w barwach (${klubM}), rodziny w zwykłych ubraniach (${klubR} w barwach)`);
+  const a = wielkoscMlyna(20000, { gniazdowy: true, pirotechnika: 0.7 }), b = wielkoscMlyna(150, { gniazdowy: false, pirotechnika: 0.05 }); ok(a.mlyn === 6000 && a.bojowka === 70 && b.mlyn === 0, `młyn tylko w klubie, który go ma: ${a.mlyn} z 20 000 widzów (bojówka ${a.bojowka}), niska liga ${b.mlyn}`);
+  const src = (f: string) => readFileSync(new URL(`../../${f}`, import.meta.url), "utf8"); ok(!/ConeGeometry\(0\.42/.test(src("src/ui/three/Mecz3D.tsx")) && /zamaskowany\(/.test(src("src/ui/three/Mecz3D.tsx")) && /zamaskowany\(/.test(src("src/ui/three/otoczenieMeczu/akcjeKibicow.ts")), "zamaskowani to ludzie w ubraniach — bez stożka w obu scenach"); }
 console.log(`${bl} błędów`); process.exit(bl ? 1 : 0);
 })();

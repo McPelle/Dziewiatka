@@ -78,7 +78,7 @@ const LISTA: Poz[] = [
   { nazwa: "armatka wodna policji przy zadymie", symbole: ["armatkaT"] },
   { nazwa: "intruz na murawie (wtargnięcie)", symbole: ["intruzT"] },
   { nazwa: "transparenty kibiców (napis w trakcie meczu)", symbole: ["pokazTransparent"] },
-  { nazwa: "pirotechnicy w kominiarkach (race gości), akcje specjalne: dron, balony, kukła", symbole: ["peleryna", "usunGrupe"] },
+  { nazwa: "pirotechnicy w kominiarkach (race gości), akcje specjalne: dron, balony, kukła", symbole: ["zamaskowany", "usunGrupe"] },
   { nazwa: "tabliczka ręczna kierownika (zmiany w niższych ligach)", symbole: ["tablicaReczna"] },
   // akredytacje SZTABU przy ławce są w nowej scenie (pozycja „kamizelka GPS / akredytacje”); 2.2.0: media i służby — ludzie.ts
   { nazwa: "akredytacje mediów i służb", symbole: ["akredytacjaMediowSluzb"], zPlanu: true },

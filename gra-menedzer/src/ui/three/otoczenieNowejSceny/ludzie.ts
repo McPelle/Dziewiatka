@@ -25,7 +25,7 @@ import { dobierzStroje } from "../../strojeDane";
 import { ubiorOsoby, type RolaOsobyTla, type WarunkiOsoby } from "../../ubiorOsob";
 import { nalozWierzch, strojUbioru, warunkiUbioru } from "../../ubior3d";
 import { dodajAkcesoriaSztabu, dodajCzapkeISzalik, opcjePostaciSztabu, ubiorSztabuKlubu } from "../../ubiorSztabu3d";
-import { animuj, stworzPostac, wDloni, wyglad3D, type Postac } from "../zawodnik3d";
+import { animuj, stworzPostac, wDloni, wyglad3D, type Postac, gestZgiety } from "../zawodnik3d";
 import { haszOsoby, klatkaRig } from "../pilkarzModel";
 import { ustawLodSceny, wypalKsztaltLod } from "../lodKsztalt";
 import { postacOsoby, postacZUbioru } from "../osoby3d";
@@ -62,6 +62,7 @@ const LOD_SYLWETKI = [25, 35, 45, 45];
 /** Osoba poza boiskiem: indeks sylwetki (zawsze) i — na profilu pełnym — postać w LOD 2. */
 interface Osoba { i: number; p?: Postac; siedzi?: boolean; /** 2.1.26 G39 (3): wariant siedzenia z DNA osoby (dłonie na udach, przedramiona na kolanach, ręce skrzyżowane) */ pozaS?: PozaLawki; /** rezerwowy w bluzie / kurtce / znaczniku (nalozWierzch — tylko siatki planu bliskiego) */ wierzch?: boolean; sd?: Sd; idZaw?: string; akum: number; widoczna: boolean; dal: boolean;
   /** rozgrzewka (jak Mecz3D): siedzący rezerwowy ma stojącego „bliźniaka”, który truchta przy linii — siedzący wtedy znika */ rozgrzewa?: boolean; blizniak?: Osoba; nr?: number;
+  /** bębniarz: pałki biją w takt dopingu */ bebni?: boolean;
   /** fotoreporter na stołku: po pozie ręce do aparatu na monopodzie */ foto?: boolean;
   /** wysokość stóp (podest gniazdowego) — animuj() modelu zeruje g.position.y, więc po każdej pozie wraca */ y0?: number;
   /** 2.1.26: imienna akredytacja na smyczy (UEFA, kadry — plan oprawy stadionu; jak Mecz3D) — karta z silnika po zbudowaniu postaci */ karta?: (roz: { napis: string; kolor: string; klucz?: string }) => Akredytacja }
@@ -269,6 +270,12 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
     const gD = postacSwiata(s, m.dom.klubId, "gniazdowy", 0, { rola: "kibic", kontekst: m.dom.klubId, nr: 0, osoba: `gniazdowy-${m.dom.klubId}` }), idG = gD.osoba ?? `gniazdowy-${m.dom.klubId}`;
     const wG = { ...wOs, barwy: barwyDom };
     dodaj({ x: -DL / 2 - 5.2, y: 0.8, z: 0, ry: -Math.PI / 2, ...kolUbioru("gniazdowy", idG, wG) }, () => postacOsoby("gniazdowy", idG, wG, { dna: gD.dna, budowa: gD.budowa, seed: 401, lekka: lekki, lod: 2 } as never));
+    // bębniarze po obu stronach podestu, przodem do młyna (2.2.0; bęben na pasie, pałki w dłoniach)
+    for (const sz of [-1, 1]) { const idB = `bebniarz-${m.dom.klubId}-${sz}`; dodaj({ x: -DL / 2 - 5.1, z: sz * 2.1, ry: -Math.PI / 2, ...kolUbioru("gniazdowy", idB, wG) }, () => { const p = postacOsoby("kibic", idB, wG, { dna: dnaTla("kibic", idM, 960 + sz), seed: 410 + sz, lekka: lekki, lod: 2 } as never, false); const b = beben(barwyDom); b.position.set(0, 1.02, 0.36); p.g.add(b); return p; }, { bebni: true }); }
+  }
+  if (!lekki && !pusto && d.sektorGosci && m.kultura?.gosc.gniazdowy) { // gniazdowy gości przy klatce (jak Mecz3D), przodem do swoich
+    const gG = postacSwiata(s, m.gosc.klubId, "gniazdowy", 0, { rola: "kibic", kontekst: m.gosc.klubId, nr: 0, osoba: `gniazdowy-${m.gosc.klubId}` }), idG = gG.osoba ?? `gniazdowy-${m.gosc.klubId}`, wG = { ...wOs, barwy: [kit("gosc").baza, kit("gosc").dodatek] as [string, string] };
+    dodaj({ x: DL / 2 - 7, z: -SZ / 2 - 4.4, ry: Math.PI, ...kolUbioru("gniazdowy", idG, wG) }, () => postacOsoby("gniazdowy", idG, wG, { dna: gG.dna, budowa: gG.budowa, seed: 402, lekka: lekki, lod: 2 } as never));
   }
   const sylw = sylwetkiOsob(wpisy); root.add(sylw.obiekt); // z bliska — postać (po zbudowaniu); sylwetka z daleka i do tego czasu
   sylw.odswiez();
@@ -345,6 +352,7 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
         animuj(p, 0, Math.min(0.5, o.akum)); o.akum = 0; if (o.y0) p.g.position.y = o.y0; rekiFoto(o);
       }
       if (tabO) { tabT -= dt; const p = tabO.p; tabR.obj.visible = tabT > 0; if (p?.g.visible) { p.poza = tabT > 0 ? "trzymaSzal" : "stoi"; p.pozaT = 0.2; animuj(p, 0, dt); } if (tabT <= 0) tabO = undefined; } // tabliczka nad głową
+      for (const o of postacie) if (o.bebni && o.p!.g.visible) { const a = Math.max(0, Math.sin(czasR * 13.2)), b = Math.max(0, -Math.sin(czasR * 13.2)); gestZgiety(o.p!, 0, [-0.35, -0.75, 0.45], [0.35, 0.1 + a * 0.7, 0.9]); gestZgiety(o.p!, 1, [0.35, -0.75, 0.45], [-0.35, 0.1 + b * 0.7, 0.9]); }
       for (const o of fotoreporterzy) if (o.p!.g.visible) rekiFotoreportera(o.p!); // gest trwa jedną klatkę
       sylw.odswiez();
     },
@@ -373,6 +381,13 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
       progLod = LOD_SYLWETKI[Math.max(0, Math.min(3, j))]; pelne.visible = j > 0; ostKam.set(0, -999, 0); // następna klatka — nowy podział LOD
     },
   };
+}
+
+/** Bęben kibiców: korpus w barwie klubu, obręcze i jasna membrana (oś pozioma — bije się z góry i z przodu). Też sektor dopingu w hali. */
+export function beben(barwy: [string, string]): THREE.Group {
+  const g = new THREE.Group(); g.name = "beben"; const os = new THREE.Group(); os.rotation.x = 0.5; g.add(os); const m = (c: string, r = 0.5) => new THREE.MeshStandardMaterial({ color: c, roughness: r });
+  os.add(new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.27, 0.36, 28, 1, true), m(barwy[0]))); for (const y of [-0.18, 0.18]) { const f = new THREE.Mesh(new THREE.CylinderGeometry(0.265, 0.265, 0.008, 28), m("#efe9dc", 0.8)); f.position.y = y; os.add(f); const o = new THREE.Mesh(new THREE.TorusGeometry(0.272, 0.012, 8, 32).rotateX(Math.PI / 2), m(barwy[1])); o.position.y = y; os.add(o); }
+  g.traverse((o) => { o.castShadow = false; o.userData.wszystkieLod = true; }); return g;
 }
 
 /** Podest gniazdowego za bramką: stalowa platforma na nogach z rusztowania (pomost ok. 0,8 m), barierka od strony trybuny
