@@ -38,7 +38,7 @@ function gladz(a: Float64Array, sig: number) {
 }
 
 export interface Widok { kadr(i: number): KadrPowtorki & { rol: number } }
-const WYS_OCZU = 1.74, FOV = 50, OBROT_MAX = 5.5 / 60;
+const WYS_OCZU = 1.74, /** im dalej do bramki, tym węższy kąt — bramka nie może być kropką */ kat = (d: number) => Math.max(36, Math.min(50, 1150 / Math.max(1, d))), OBROT_MAX = 5.5 / 60;
 
 /** Dokłada ujęcie sędziego do planu powtórki (po ujęciu zza strzelca) i liczy z góry całą drogę kamery. `null` — bez ujęcia. */
 export function widokSedziego(plan: OdcinekUjecia[], w: { s: StanGry; m: MeczLive; bufor: BuforPowtorki; sedzia: (t: number) => CialoSedziego | null; f: number; pierwszy: number; ostatni: number; strzal: number; gol: number; ciala: Iterable<string>; zawsze?: boolean }): Widok | null {
@@ -55,10 +55,11 @@ export function widokSedziego(plan: OdcinekUjecia[], w: { s: StanGry; m: MeczLiv
   let y = 0, vy = 0, p = 0, vp = 0; for (let i = 0; i < n; i++) { X[i] += bx; Z[i] += bz; const dx = PX[i] - X[i], dz = PZ[i] - Z[i], D = Math.hypot(dx, dz), cy = Math.atan2(dx, dz), cp = Math.max(-0.42, Math.min(0.3, Math.atan2(PY[i] + 0.35 - WYS_OCZU, Math.max(1.5, D))));
     if (!i) { y = cy; p = cp; } else { let e = cy - y; e -= Math.round(e / (2 * Math.PI)) * 2 * Math.PI; vy += (e * 100 - vy * 20) / 60; vy = Math.max(-OBROT_MAX * 60, Math.min(OBROT_MAX * 60, vy)); y += vy / 60; vp += ((cp - p) * 81 - vp * 18) / 60; p += vp / 60; } YAW[i] = y; PIT[i] = p; }
   gladz(X, 5); gladz(Z, 5); gladz(YAW, 4); gladz(PIT, 5); gladz(V, 10);
+  const xB = Math.sign(PX[iG] || 1) * 52.5, fov = kat(Math.hypot(xB - X[iS], Z[iS]));
   plan.splice(1, 0, { uj: UJECIE_SEDZIEGO as OdcinekUjecia["uj"], od, do: d, tempo: 0.9, wolno: 0.5, klucz: w.strzal });
   return { kadr(i) {
     const x = Math.max(0, Math.min(n - 1.001, i - a)), j = Math.floor(x), u = x - j, q = (t: Float64Array) => t[j] + ((t[j + 1] ?? t[j]) - t[j]) * u, sila = Math.min(1, q(V) / 5), fz = q(FAZ) * 2 * Math.PI, ya = q(YAW), pi = q(PIT) + Math.sin(fz * 2 + 0.6) * 0.0026 * sila, bok = Math.sin(fz) * 0.011 * sila;
     const poz: [number, number, number] = [q(X) + Math.cos(ya) * bok, WYS_OCZU - Math.cos(fz * 2) * 0.014 * sila, q(Z) - Math.sin(ya) * bok], c = Math.cos(pi);
-    return { poz, cel: [poz[0] + Math.sin(ya) * c * 10, poz[1] + Math.sin(pi) * 10, poz[2] + Math.cos(ya) * c * 10], fov: FOV, rol: Math.sin(fz + 0.4) * 0.006 * sila };
+    return { poz, cel: [poz[0] + Math.sin(ya) * c * 10, poz[1] + Math.sin(pi) * 10, poz[2] + Math.cos(ya) * c * 10], fov, rol: Math.sin(fz + 0.4) * 0.006 * sila };
   } };
 }

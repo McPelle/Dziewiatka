@@ -69,10 +69,12 @@ export class Przerwy {
 
   // ——— kartka ———
   kartka(z: Zaw, kolor: "zolta" | "czerwona") {
-    const od = this.od, g = od.g, S = od.sedziowie.get("S"), c = z.c, t = od.t, t1 = t + 0.95, n = H(c.p[0], c.p[1]) || 1, ux = -c.p[0] / n, uz = -c.p[1] / n, sx = c.p[0] + ux * 2.1, sz = c.p[1] + uz * 2.1, czerw = kolor === "czerwona"; z.stun = Math.max(z.stun, czerw ? 9 : 4.2); c.celV = 0; if (g.nast) g.nast.czas = Math.max(g.nast.czas, czerw ? 5.7 : 4.1); if (czerw) this.zejdz(z, 2.3, 3.6); if (!S) return; const bok = uz * od.f >= 0 ? 1 : -1; // kamera od strony trybuny głównej
-    const zam = (gest: boolean): IntencjaSedziego => ({ id: "S", ruch: { cel: [sx, sz], v: 1.3, patrz: [c.p[0], c.p[1]], chod: "marsz" }, zadanie: "pokazuje kartkę", ...(gest ? { gest: { klip: "sedziaKartka", od: t1 + 0.25, do: t1 + 2.3, kartka: kolor } } : {}) }) as IntencjaSedziego;
-    this.ujecia.push({ od: t1, do: t1 + 1.75, wejscie: () => { this.przestaw("S", S, [sx + ux * 0.8, sz + uz * 0.8], [-ux, -uz]); this.sedzia.set("S", { i: zam(true), do: t1 + 2.9 }); c.h = [ux, uz]; z.nrC = (z.nrC ?? 0) + 1; od.ustawGest(z.id, "lawkaZaGlowe", t1 + 1.5, t1 + 3.3); }, kadr: () => ({ poz: [c.p[0] - ux * 1.7 - uz * bok * 1.05, 1.72, c.p[1] - uz * 1.7 + ux * bok * 1.05], cel: [S.p[0], 1.72, S.p[1]], fov: 31 }) },
-      { od: t1 + 1.75, do: t1 + (czerw ? 4.6 : 3.1), szyb: 4, kadr: () => ({ poz: [c.p[0] + c.h[0] * 3.4 - uz * bok * 1.1, 1.62, c.p[1] + c.h[1] * 3.4 + ux * bok * 1.1], cel: [c.p[0], z.wzrost * 0.0088, c.p[1]], fov: 23 }) });
+    const od = this.od, g = od.g, S = od.sedziowie.get("S"), c = z.c, t = od.t, t1 = t + 0.95, czerw = kolor === "czerwona"; z.stun = Math.max(z.stun, czerw ? 9 : 4.4); c.celV = 0; if (g.nast) g.nast.czas = Math.max(g.nast.czas, czerw ? 5.9 : 4.3); if (czerw) this.zejdz(z, 2.3, 3.9); if (!S) return; let ux = 1, uz = 0, s = 1;
+    this.ujecia.push({ od: t1, do: t1 + 2, wejscie: () => { // sędzia staje dwa kroki od ukaranego, od strony środka boiska; kamera z boku widzi obu
+      const n = H(c.p[0], c.p[1]) || 1; ux = -c.p[0] / n; uz = -c.p[1] / n; c.v = [0, 0]; const cel: P2 = [c.p[0] + ux * 1.9, c.p[1] + uz * 1.9]; this.przestaw("S", S, [cel[0] + ux * 0.6, cel[1] + uz * 0.6], [-ux, -uz]); this.sedzia.set("S", { do: t1 + 3.2, i: { id: "S", ruch: { cel, v: 1.3, patrz: [c.p[0], c.p[1]], chod: "marsz" }, zadanie: "pokazuje kartkę", gest: { klip: "sedziaKartka", od: t1 + 0.05, do: t1 + 2.6, kartka: kolor } } as IntencjaSedziego }); c.h = [ux, uz]; z.nrC = (z.nrC ?? 0) + 1;
+      const zasl = (k: number) => g.zaw.filter((q) => { if (q === z || q.poza) return false; const x = q.c.p[0] - c.p[0] - ux, y = q.c.p[1] - c.p[1] - uz, w = (-x * uz + y * ux) * k, b = Math.abs(x * ux + y * uz); return w > 0.3 && w < 5 && b < 2; }).length; s = zasl(1) > zasl(-1) ? -1 : 1; },
+      kadr: () => ({ poz: [c.p[0] + ux * 0.95 - uz * s * 4.3, 1.5, c.p[1] + uz * 0.95 + ux * s * 4.3], cel: [c.p[0] + ux * 0.95, 1.5, c.p[1] + uz * 0.95], fov: 29 }) });
+    this.pozy.set(z.id, { poza: "trenerZlosc", od: t1 + 1.4, do: t1 + 3.1 }); this.twarz(z, 2.95, czerw ? 2.7 : 1.3, 23);
   }
 
   // ——— kontuzja ———

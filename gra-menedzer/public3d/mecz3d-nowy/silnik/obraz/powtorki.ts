@@ -48,6 +48,13 @@ export class RealizacjaPowtorek {
     if (uj === UJ.spalony) { const x = (z.linia ?? z.x) * this.f, zn = z.z * this.f, y0 = kl(zn * 0.75, -26, 26); return { poz: [x, 10.5, y0 + (bok || 1) * 28], cel: [x + Math.sign(x) * 0.4, 0, y0 + (bok || 1) * 1.5], fov: 25 }; }
     return null;
   }
+  /** Ujęcie „na bramkarza”: kamera przed bramką stoi tam, skąd widać bramkę — nie za plecami obrońców. */
+  naBramke(uj: string, i: number, w: { bufor: BuforPowtorki; xBramki: number; zGolu: number; pilka: readonly [number, number, number]; ciala: Iterable<string> }, dt: number, ciecie: boolean): Kadr | null {
+    if (uj !== "pilkaWSiatce") return null; const sx = Math.sign(w.xBramki) || 1, xB = w.xBramki, zc = kl(w.zGolu, -3.1, 3.1);
+    if (ciecie || !this.front) { const kla = nowaKlatka(w.bufor), ids = [...w.ciala], n0 = Math.floor(i); let naj = 1e9, p: [number, number, number] = [xB - sx * 13, 1.3, zc * 0.25]; for (const [d, y] of [[13, 1.3], [13, 2.4], [10.5, 1.4], [15, 3.6], [11, 3.2]] as const) for (const bz of [0, 2.5, -2.5, 5, -5, 7.5, -7.5]) { const px = xB - sx * d, pz = zc * 0.25 + bz; let q = Math.abs(bz) * 0.05 + (y - 1.3) * 0.12 + Math.abs(d - 13) * 0.05; for (const k of [0, 20, 40, 60]) { const n = Math.min(w.bufor.licznik - 1, n0 + k); w.bufor.odczyt(n, kla); for (const id of ids) { const c = kla.cialo(id); if (!c || Math.abs(c[0]) > Math.abs(xB) - 2.2) continue; const dx = xB - px, dz = zc * 0.6 - pz, L = Math.hypot(dx, dz), ex = c[0] - px, ez = c[2] - pz, wz = (ex * dx + ez * dz) / L, b = Math.abs(ex * dz - ez * dx) / L, gora = y + ((1.2 - y) * wz) / L; if (wz > -0.4 && wz < L - 2 && b < 0.4 + wz * 0.09 && gora < 1.95) q += (wz < 5 ? 1.4 : 0.5) * (1 - b / (0.4 + wz * 0.09)); } } if (q < naj) { naj = q; p = [px, y, pz]; } } this.front = p; this.cel = [xB, 1.1, zc * 0.45]; }
+    const c = [xB + (w.pilka[0] - xB) * 0.15, kl(w.pilka[1], 0.9, 1.9), zc * 0.35 + w.pilka[2] * 0.15], a = ciecie ? 1 : 1 - Math.exp(-dt * 3); for (let j = 0; j < 3; j++) this.cel[j] += (c[j] - this.cel[j]) * a; return { poz: this.front, cel: [this.cel[0], this.cel[1], this.cel[2]], fov: 22 };
+  }
+  private front: [number, number, number] | null = null;
   podpis(uj: string): string { return uj === UJECIE_SEDZIEGO ? "WIDOK SĘDZIEGO" : uj === UJ.spalony && this.zl?.cm ? `SPALONY · ${this.zl.cm < 100 ? `${this.zl.cm} CM` : `${(this.zl.cm / 100).toFixed(1).replace(".", ",")} M`}` : "POWTÓRKA"; }
   /** Co klatkę: licznik km/h (liczba rośnie od uderzenia) i linia spalonego. `uj` null — nie ma powtórki. */
   klatka(uj: string | null, i: number) {

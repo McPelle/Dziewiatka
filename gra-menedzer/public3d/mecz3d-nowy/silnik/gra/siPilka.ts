@@ -74,7 +74,7 @@ function klepka(g: Gra, z: Zaw, za?: number): boolean {
 export function zPierwszej(g: Gra, z: Zaw, za?: number): boolean {
   if (klepka(g, z, za)) return true;
   const k = g.dr[z.sd].kier, ax = g.b.p[0] * k, dg = H(HX - ax, g.b.p[2]), v = H(g.b.v[0], g.b.v[2]); if (dg > 17 || ax > HX - 0.8 || v > 21 || z.a) return false; const x0 = xG(ax, g.b.p[2]), bl = blokada(g, z), pr = g.presja(z), w = x0 * (1 - 0.6 * bl) * lin(0.6, 1.1, um(z.u.wyk)); if (w < 0.055 || !g.los.szansa(0.35 + 0.5 * pr)) return false;
-  const plan = planStrzalu(g, z, dg, pr); g.kopnij(z, { ...plan, typ: "strzal", zPierwszej: true }, za); return true;
+  const plan = planStrzalu(g, z, dg, pr); g.kopnij(z, { ...plan, typ: "strzal", zPierwszej: true, wolej: g.b.p[1] > 0.42 }, za); return true;
 }
 
 /** Dokąd przyjąć piłkę: w wolne miejsce, z dala od rywala. */
