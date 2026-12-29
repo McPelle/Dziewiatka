@@ -1,23 +1,36 @@
 {
-  "numer": "2.1.27",
-  "data": "25.12.2026",
+  "numer": "2.1.28",
+  "data": "30.12.2026",
   "wydana": true,
   "coNowego": [
-    "Getry: jeden materiał od buta do góry, równo przylegają do nogi i pracują razem z kolanem.",
-    "Opaska kapitana: barwy i herb klubu oraz dokładnie ten sam znak rozgrywek co na rękawie koszulki; zmienia się z ligą, województwem i pucharem.",
-    "Mecz 3D: mniej pamięci na telefonie, po golu koledzy biegną do strzelca, a ustawienie do wznowienia jest zgodne z przepisami.",
-    "Trybuny: pełniejsze miejsca za bramkami i w dolnych rzędach; na plaży kibice w letnich ubraniach.",
-    "Futsal i plaża: klub bez prawdziwego herbu w danych ma neutralne pole ze skrótem nazwy, nie wymyślony znak.",
-    "Herby reprezentacji tylko oryginalne, z jednego źródła.",
-    "Taktyka: dwie nowe instrukcje dla zawodnika i bramkarza; analiza w przerwie ze strefami strat i jakością sytuacji obu drużyn.",
-    "Asystent przepisów: przycisk „Dlaczego?” przy blokadach i ostrzeżeniach.",
-    "Transfery: premie od zawodników kupionych i ekran „Ile mamy na sprzedanych”.",
-    "Kalendarz: data nie cofa się na styku sezonów, a przygotowania klubów ruszają po końcu ich własnej ligi.",
-    "Protokół meczu: powody kartek, osoby na ławce, delegat i obserwator.",
-    "Kariera zawodnika: prawdziwy trener klubu, zawsze z tą samą twarzą.",
-    "Komentator wita widzów stosownie do godziny; mały ekran: pełne nazwy klubów i płynniejsze listy."
+    "Po meczu widzisz premie: za gole i występy, za punkty i premię drużyny, dokładnie tyle, ile klub wypłacił.",
+    "Umowy wstępne: inne kluby mogą podpisać zawodnika, któremu kończy się kontrakt, na tych samych zasadach co Ty. Dostaniesz wiadomość, gdy dotyczy to Twojej drużyny.",
+    "Agenci: jedna zasada i te same limity prowizji dla Ciebie i dla wszystkich klubów.",
+    "Wypożyczenia: zawodnik nie zagra przeciw swojemu klubowi, jeśli tak zapisano w umowie wypożyczenia.",
+    "Rozwiązanie umowy z winy klubu: zawodnik może dostać odszkodowanie, o którym decyduje izba PZPN.",
+    "Reprezentacja: rozmowa z selekcjonerem, szanse na powołanie i podpowiedź, co poprawić.",
+    "Hala i plaża: raport tygodnia z wynikami, kartkami, pauzami i najbliższymi meczami.",
+    "Mecz 3D: gałka i przyciski działają jednocześnie, dwoma palcami naraz.",
+    "Odprawa przed meczem: nie pokazuje już zmyślonej różnicy sił, gdy rywal nie ma znanej kadry.",
+    "Prawdziwy rok założenia kolejnych ośmiu klubów."
   ],
   "historia": [
+    {
+      "numer": "2.1.28",
+      "data": "30.12.2026",
+      "coNowego": [
+        "Po meczu widzisz premie: za gole i występy, za punkty i premię drużyny, dokładnie tyle, ile klub wypłacił.",
+        "Umowy wstępne: inne kluby mogą podpisać zawodnika, któremu kończy się kontrakt, na tych samych zasadach co Ty. Dostaniesz wiadomość, gdy dotyczy to Twojej drużyny.",
+        "Agenci: jedna zasada i te same limity prowizji dla Ciebie i dla wszystkich klubów.",
+        "Wypożyczenia: zawodnik nie zagra przeciw swojemu klubowi, jeśli tak zapisano w umowie wypożyczenia.",
+        "Rozwiązanie umowy z winy klubu: zawodnik może dostać odszkodowanie, o którym decyduje izba PZPN.",
+        "Reprezentacja: rozmowa z selekcjonerem, szanse na powołanie i podpowiedź, co poprawić.",
+        "Hala i plaża: raport tygodnia z wynikami, kartkami, pauzami i najbliższymi meczami.",
+        "Mecz 3D: gałka i przyciski działają jednocześnie, dwoma palcami naraz.",
+        "Odprawa przed meczem: nie pokazuje już zmyślonej różnicy sił, gdy rywal nie ma znanej kadry.",
+        "Prawdziwy rok założenia kolejnych ośmiu klubów."
+      ]
+    },
     {
       "numer": "2.1.27",
       "data": "25.12.2026",
