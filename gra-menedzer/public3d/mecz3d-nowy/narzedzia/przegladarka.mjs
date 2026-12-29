@@ -19,3 +19,5 @@ export async function wejdz(p, { ms = 60000, pomin = true } = {}) {
   }
   if (pomin) for (let i = 0; i < 12; i++) { if (await p.evaluate(() => window.__boisko.t > 0.05)) break; await p.mouse.click(478, 120).catch(() => undefined); await p.waitForTimeout(400); }
 }
+/** Czeka, aż mecz ruszy; wyjście drużyn (hala, plaża, stadion) pomija dotknięciem. */
+export async function pominWyjscie(p, ms = 90000) { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await p.evaluate(() => (window.__boisko?.t ?? 0) > 1)) return true; await p.mouse.click(200, 60).catch(() => undefined); await p.waitForTimeout(500); } return false; }

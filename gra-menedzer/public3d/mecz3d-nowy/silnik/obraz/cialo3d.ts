@@ -128,3 +128,10 @@ function ramiona(r: Rig, s: StanRak) {
     P.set(-fz * 0.4 * b - fx * 0.25, -1, fx * 0.4 * b - fz * 0.25); P.addScaledVector(D, -P.dot(D)).normalize(); const c = kl((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1), si = Math.sqrt(1 - c * c); L.copy(B).addScaledVector(D, c * l1).addScaledVector(P, si * l1);
     celuj(ra, pr, K2.subVectors(L, B).normalize()); pr.getWorldPosition(L); celuj(pr, dl, K2.subVectors(T, L).normalize()); }
 }
+
+const zaslaniaja = new Set<Postac>();
+/** Nikt nie wbiega w obiektyw: postać tuż przed kamerą powtórki albo scenki znika na te klatki (zasłaniała gola albo było widać wnętrze koszulki). `prog` — ile metrów od kamery ma być pusto; 0 — wyłączone. */
+export function odslonKadr(poz: readonly number[], cel: readonly number[], grupy: readonly Iterable<Postac>[], prog: number) {
+  for (const p of zaslaniaja) p.g.visible = true; zaslaniaja.clear(); if (prog <= 0 || poz[1] > 2.8) return; const kx = cel[0] - poz[0], kz = cel[2] - poz[2], n = Math.hypot(kx, kz) || 1;
+  for (const g of grupy) for (const p of g) { if (!p.g.visible) continue; const x = p.g.position.x - poz[0], z = p.g.position.z - poz[2]; if (Math.hypot(x, z) < prog && (x * kx + z * kz) / n > -0.5) { p.g.visible = false; zaslaniaja.add(p); } }
+}

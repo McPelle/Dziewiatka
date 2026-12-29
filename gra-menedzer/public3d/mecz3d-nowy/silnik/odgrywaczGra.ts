@@ -56,7 +56,7 @@ export class OdgrywaczGra implements Boisko {
 
   constructor(readonly o: OpcjeGry) {
     const { m } = o; this.g = new Gra({ ziarno: hash(o.ziarno), pogoda: o.pogoda, minuty: o.minuty ?? 3, poziom: [0.15, 0.5, 0.8, 1][o.poziom ?? 1], ...(o.mala ? { mala: o.mala.dysc, podloze: o.mala.podloze } : {}) });
-    this.g.pomoc = o.pomoc ?? 0; const sl = o.sloty(); for (const q of sl) this.wejdz(q, [0, 0]); this.uloz(sl); this.g.dr[0].gole = m.gd; this.g.dr[1].gole = m.gg; this.minutaDo = m.min; this.bloki(); this.dopasuj(); this.nowaPolowa();
+    this.g.pomoc = o.pomoc ?? 0; const sl = o.sloty(); for (const q of sl) this.wejdz(q, [0, 0]); this.uloz(sl); this.g.dr[0].gole = m.gd; this.g.dr[1].gole = m.gg; this.minutaDo = m.min; this.bloki(); this.dopasuj(); this.nowaPolowa(); if (o.mala && o.aiSedziow) this.tickSedziow(); // scena bierze z tego listę sędziów (inaczej ktoś z przedmeczu zostawał na środku)
   }
   private wejdz(q: SkladOdgrywacza, gdzie: [number, number]): Zaw {
     const d = this.o.dane(q.id), [linia] = SLOTY[q.slot] ?? SLOTY.SP, z = nowyZaw({ id: q.id, sd: q.sd, br: q.bramkarz, profil: q.profil, u: d.u, wzrost: d.wzrost, lewa: d.lewa, slaba: d.slaba, slot: q.slot, linia, faza: (hash(q.id) % 100) / 100 }, gdzie);
@@ -90,7 +90,7 @@ export class OdgrywaczGra implements Boisko {
   wyskokGlowki(): number { return 0; }
   odlozPilke(x: number, z: number): void { this.przedStartem = nowaPilka(x, z); }
   /** Minuta zegara dobiegła końca (albo jest coś pilnego do zapisania) i scena może pobrać następną. */
-  get gotowa(): boolean { this.zywy = Date.now(); const m = this.o.m, g = this.g; if (this.o.mala) { if (g.zegar < this.minutaDo * 60 || (g.faza === "gol" && g.tFazy < 4)) return false; const q = g.scen; if (!q || q.gole[0] + q.gole[1] <= 0) return true; return this.t - q.od > 26; } /* gol z ligi jeszcze nie padł — minuta czeka na okazję */ if (m.karne) return !g.seria || (!!this.seriaWyn && (!this.seriaKoniec || !this.nagrywaj || this.przerwy.koniecOkresu(true))); if (this.pilne()) return true; if (g.zegar < this.minutaDo * 60) return false;
+  get gotowa(): boolean { this.zywy = Date.now(); const m = this.o.m, g = this.g; if (this.o.mala) { if (g.zegar < this.minutaDo * 60 || (g.faza === "gol" && g.tFazy < 4)) return false; const q = g.scen, tak = !q || q.gole[0] + q.gole[1] <= 0 || this.t - q.min > (m.koniec ? 120 : 26); if (tak && m.koniec) this.malaPo = true; return tak; } /* gol z ligi jeszcze nie padł — minuta czeka na okazję */ if (m.karne) return !g.seria || (!!this.seriaWyn && (!this.seriaKoniec || !this.nagrywaj || this.przerwy.koniecOkresu(true))); if (this.pilne()) return true; if (g.zegar < this.minutaDo * 60) return false;
     const prog = [45, 90, 105, 120][m.polowa - 1] ?? 999, kon = prog + ((m.polowa < 3 ? m.dolicz?.[m.polowa - 1] : m.dolDog?.[m.polowa - 3]) ?? 0), o = g.wl; if (m.min < prog || m.min < kon - 1 || m.koniec) return true; // doliczony czas jest znany dopiero od 45. (90.) minuty
     if (((o && g.b.p[0] * g.dr[o.sd].kier > 26) || g.strzal || g.faza === "gol") && g.zegar < this.minutaDo * 60 + 40) return false; // sędzia nie kończy połowy w trakcie ataku
     if (!this.nagrywaj) return true; this.chceKoniec = true; return this.koniecGotowy; }
@@ -170,7 +170,7 @@ export class OdgrywaczGra implements Boisko {
     // karny i wolny z bliska: kamera stoi za strzelcem, więc gałka działa względem ekranu — w prawo celuje w prawo
     const w0 = g.wzn, zaPl = this.ujecieSfg() && w0 && w0.typ !== "rozny" && this.t < this.sfgDo ? g.dr[w0.sd].kier * this.f : 0;
     const we = { x: zaPl ? -this.joy[1] * zaPl : this.joy[0], z: zaPl ? this.joy[0] * zaPl : this.joy[1], sprint: this.sprint || Math.hypot(this.joy[0], this.joy[1]) > 0.92, odbior: this.t < this.odbiorDo, polecenia: this.pol }; if (this.pol.length) this.pol = [];
-    if (this.o.m.koniec && !this.o.m.karne && !this.koniecGotowy && g.faza !== "koniec" && g.faza !== "gol") { g.faza = "koniec"; g.tFazy = 0; g.wzn = g.nast = null; g.wl = g.trzyma = g.adresat = null; for (const z of g.zaw) { z.a = null; z.bieg = null; } } // ostatni gwizdek: nikt już nie wznawia gry
+    if (this.o.m.koniec && (!this.o.mala || this.malaPo) && !this.o.m.karne && !this.koniecGotowy && g.faza !== "koniec" && g.faza !== "gol") { g.faza = "koniec"; g.tFazy = 0; g.wzn = g.nast = null; g.wl = g.trzyma = g.adresat = null; for (const z of g.zaw) { z.a = null; z.bieg = null; } } // ostatni gwizdek: nikt już nie wznawia gry
     g.krok(dt, we); if (g.faza === "gol" && g.tFazy > 5.4) g.rozpocznij((1 - g.golSd) as Strona); // po radości i powtórce (scena)
     if (g.ster && g.czl !== null && !g.tylko) this.ostSter = this.sterowany;
     for (const e of g.zd) this.zdarzenie(e); g.zd.length = 0;
@@ -223,11 +223,11 @@ export class OdgrywaczGra implements Boisko {
   }
   /** Minuta ligi hali / plaży: gole z relacji padają w grze (ci sami strzelcy), kartki i wejścia po osłabieniu też. */
   private minutaMala(w: WejscieMinuty) {
-    const m = this.o.m, g = this.g, q = g.scen, kto = (sd: Strona) => { const id = w.sek.find((p) => p.zdarzenie === "gol" && p.nosnik && g.po.get(p.nosnik)?.sd === sd)?.nosnik; return id && !g.po.get(id)!.br ? id : undefined; }, d = w.delta?.gole ?? [0, 0];
-    g.scen = { gole: [(q?.gole[0] ?? 0) + d[0], (q?.gole[1] ?? 0) + d[1]], kto: [kto(0) ?? q?.kto[0], kto(1) ?? q?.kto[1]], od: this.t }; this.minutaDo = m.min; this.tMinuty = this.t; for (const k of w.kartki ?? []) { const z = g.po.get(k.id); if (z && !z.poza) this.przerwy.kartka(z, "czerwona"); } if (w.naBoisku) for (const z of g.zaw) if (!w.naBoisku.has(z.id) && !z.poza && !(w.kartki ?? []).some((k) => k.id === z.id)) this.przerwy.zejdz(z, 3, 0); for (const n of w.nowi ?? []) if (!g.po.has(n.id)) this.wejdz(n, [0, this.f * HZ]);
+    const m = this.o.m, g = this.g, q = g.scen, d = w.delta?.gole ?? [0, 0], nowe = (sd: Strona) => { const l = w.sek.filter((p) => p.zdarzenie === "gol" && p.nosnik && g.po.get(p.nosnik)?.sd === sd && !g.po.get(p.nosnik)!.br).map((p) => p.nosnik as string | undefined).slice(0, d[sd]); while (l.length < d[sd]) l.push(undefined); return l; };
+    g.scen = { gole: [(q?.gole[0] ?? 0) + d[0], (q?.gole[1] ?? 0) + d[1]], kto: [[...(q?.kto[0] ?? []), ...nowe(0)], [...(q?.kto[1] ?? []), ...nowe(1)]], od: [q && q.gole[0] > 0 ? q.od[0] : this.t, q && q.gole[1] > 0 ? q.od[1] : this.t], min: this.t }; this.minutaDo = m.min; this.tMinuty = this.t; for (const k of w.kartki ?? []) { const z = g.po.get(k.id); if (z && !z.poza) this.przerwy.kartka(z, "czerwona"); } if (w.naBoisku) for (const z of g.zaw) if (!w.naBoisku.has(z.id) && !z.poza && !(w.kartki ?? []).some((k) => k.id === z.id)) this.przerwy.zejdz(z, 3, 0); for (const n of w.nowi ?? []) if (!g.po.has(n.id)) this.wejdz(n, [0, this.f * HZ]);
     const okr = this.o.mala!.okres(); if (okr !== this.okresMaly) { this.okresMaly = okr; this.polowa = m.polowa; g.akum = [0, 0]; this.przerwy.nowyOkres(); g.zegar = (m.min - 1) * 60; g.rozpocznij((okr % 2 ? 0 : 1) as Strona); }
   }
-  private okresMaly = 1;
+  private okresMaly = 1; /** hala, plaża: ostatnia minuta naprawdę rozegrana */ private malaPo = false;
   minuta(w: WejscieMinuty) {
     if (this.o.mala) return this.minutaMala(w);
     const m = this.o.m, g = this.g; this.tMinuty = this.t; if (this.nUrazow >= 0) for (const u of m.urazy.slice(this.nUrazow)) { const z = g.po.get(u.id); if (z && this.ciala.has(u.id)) this.przerwy.uraz(z, /głow|wstrząs|mózg/i.test(u.opis)); } this.nUrazow = m.urazy.length; { const P = (m as { przepisy?: { opis: string }[] }).przepisy ?? []; if (this.nPrzep >= 0) for (const q of P.slice(this.nPrzep)) if (/^przerwa na (schłodzenie|płyny)/.test(q.opis)) this.przerwy.nawodnienie(); this.nPrzep = P.length; } if (m.karne && this.koniecGotowy) { this.chceKoniec = this.koniecGotowy = false; this.przerwy.nowyOkres(); } if (this.pilneT >= 0) { this.pilneT = -1; this.zdarzenia.push(...this.czekaja.splice(0)); } if (w.naBoisku) this.zgodnosc(w.naBoisku, w.nowi ?? []);

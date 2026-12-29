@@ -39,7 +39,7 @@ async function start() {
   }
   if (q.get("tylko") === "hala") { // mecz hali albo plaży w tej samej scenie: #tylko=hala&dysc=futsal|plaza&kol=0&mecz=0
     const dysc = q.get("dysc") === "plaza" ? "plaza" as const : "futsal" as const, L = ligaFP(s, dysc === "futsal" ? "fEkstra" : "pEkstra", s.sezon, undefined), kol = Number(q.get("kol") ?? 0), [ia, ib] = L.terminarz[kol][Number(q.get("mecz") ?? 0)], m = symulujMecz(s, L, kol, ia, ib), dr = L.druzyny[ia], sc = scenaMeczuFP(s, L, kol, m, obiektDruzyny(s, dr.nazwa, dr.miasto ?? "", dysc, L.poziom), [dr.nazwa, L.druzyny[ib].nazwa]);
-    okno.__wynikLigi = [m.ga, m.gb]; root.render(<div style={{ position: "absolute", inset: 0 }}><MeczGrany3D s={s} hala={sc.hala} dyscyplina={sc.dyscyplina} data={sc.termin?.data} profil={(q.get("profil") ?? undefined) as OpcjeMeczuGranego["profil"]} regulatorStaly bezPowloki tempo={1} onGotowe={(u) => { okno.__rdzen = u; }} /></div>); return;
+    okno.__wynikLigi = [m.ga, m.gb]; root.render(<div style={{ position: "absolute", inset: 0 }}><MeczGrany3D s={s} hala={sc.hala} dyscyplina={sc.dyscyplina} szczebel={q.get("szczebel") ? Number(q.get("szczebel")) : undefined} data={sc.termin?.data} profil={(q.get("profil") ?? undefined) as OpcjeMeczuGranego["profil"]} regulatorStaly bezPowloki tempo={1} onGotowe={(u) => { okno.__rdzen = u; }} /></div>); return;
   }
   root.render(<div style={{ position: "absolute", inset: 0 }}><MeczNaZywo s={s} para={[dom, gosc]} onKoniec={() => undefined} onAnuluj={() => undefined} /></div>);
 }

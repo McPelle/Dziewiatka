@@ -11,6 +11,11 @@ import { Los, STROJ } from "../silnik/gra/model";
 import { Gra, nowyZaw } from "../silnik/gra/gra";
 import { PRZEPISY } from "../silnik/gra/mala";
 import { ustawDyscypline } from "../../../src/ui/mecz3d/rdzen/stale";
+import { ligaFP, symulujMecz } from "../../../src/engine/futsalPlaza/liga";
+import { obiektDruzyny } from "../../../src/engine/futsalPlaza/obiekty";
+import { scenaMeczuFP } from "../../../src/ui/futsalPlaza/scenaMeczuFP";
+import { aiSedziowFP, meczHali } from "../../../src/ui/mecz3d/mostFP";
+import { odgrywaczHali } from "../podlaczenie/most2";
 import { nowaPilka } from "../../../src/ui/mecz3d/rdzen/pilka";
 import { klipyMeczu, OdtwarzaczKlipu } from "../silnik/obraz/klipy";
 
@@ -234,4 +239,13 @@ export function mala(dysc: "futsal" | "plaza", n: number, minuty = 3): Record<st
     const D = g.dr, s = (f: (d: (typeof D)[0]) => number) => f(D[0]) + f(D[1]); W.gole.push(s((d) => d.gole)); W.strz.push(s((d) => d.st.strz)); W.cel.push(s((d) => d.st.cel)); W.pod.push(s((d) => d.st.pod)); W.podC.push(s((d) => d.st.podC)); W.fau.push(s((d) => d.st.faule)); W.roz.push(s((d) => d.st.rozne)); W.wyn.push(`${D[0].gole}:${D[1].gole}`); W.stoi.push(stoi / kl); }
   ustawDyscypline(null); const sr = (a: number[]) => a.reduce((x, y) => x + y, 0) / Math.max(1, a.length), pc = (a: number[], q: number) => a.slice().sort((x, y) => x - y)[Math.floor(a.length * q)] ?? 0, z1 = (x: number) => x.toFixed(1);
   return { "gole / strzały / celne": `${z1(sr(W.gole))} / ${z1(sr(W.strz))} / ${z1(sr(W.cel))}`, "podania / celność": `${z1(sr(W.pod))} / ${Math.round((100 * sr(W.podC)) / Math.max(1, sr(W.pod)))}%`, "faule / kartki / rożne": `${z1(sr(W.fau))} / ${z1(W.kartki / n)} / ${z1(sr(W.roz))}`, "prędkość m/s: połowa / 90% / najwyżej": `${pc(W.v, 0.5).toFixed(2)} / ${pc(W.v, 0.9).toFixed(2)} / ${pc(W.v, 0.9999).toFixed(2)}`, "gra stoi": `${Math.round(100 * sr(W.stoi))}%`, "złe liczby": String(W.zle), "zdarzenia na mecz": Object.entries(W.zd).map(([k, v]) => `${k} ${z1(v / n)}`).join(", "), wyniki: W.wyn.join(" ") };
+}
+/** Mecz ligi hali / plaży rozegrany na boisku bez obrazu: wynik ma być ten sam co w lidze, gole tych samych strzelców, a mecz nie może się ciągnąć. */
+export function hala(dysc: "futsal" | "plaza", n: number): string[] {
+  const s = (swiat ??= nowaGra("Test silnika")), L = ligaFP(s, dysc === "futsal" ? "fEkstra" : "pEkstra", s.sezon, undefined), W: string[] = []; ustawDyscypline(dysc === "futsal" ? { boisko: { dl: 40, sz: 20 }, bramka: { szer: 3, wys: 2, slupek: 0.08, glebokosc: 1 }, linie: { karne: 6, bramkowe: 0, punktKarny: 6, kolo: 3 }, pilka: { obwod: 0.63, masa: 0.42 } } : { boisko: { dl: 36, sz: 27 }, bramka: { szer: 5.5, wys: 2.2, slupek: 0.1, glebokosc: 1.5 }, linie: { karne: 9, bramkowe: 0, punktKarny: 9, kolo: 0 }, pilka: { obwod: 0.69, masa: 0.42 } });
+  for (let i = 0; i < n; i++) { const kol = i % L.terminarz.length, [ia, ib] = L.terminarz[kol][0], m = symulujMecz(s, L, kol, ia, ib), sc = scenaMeczuFP(s, L, kol, m, obiektDruzyny(s, L.druzyny[ia].nazwa, "", dysc, L.poziom), [L.druzyny[ia].nazwa, L.druzyny[ib].nazwa]), H = meczHali(sc.hala as never); H.start(); const od = odgrywaczHali(H, { aiSedziow: aiSedziowFP(dysc) } as never) as unknown as OdgrywaczGra, g = od.g; let strz = 0, zg = 0, pewne = 0, sl: { t: number; dg: number; g0: number } | null = null; const pud: string[] = [], chcial: string[] = [], jest: string[] = [];
+    let t = 0; for (; t < 60 * 1200; t++) { if (od.gotowa) { if (H.m.koniec) break; const w = H.nastepna(); for (const p of w.sek) if (p.zdarzenie === "gol" && p.nosnik) chcial.push(p.nosnik); od.minuta(w); } { const s0 = g.strzal; od.krok(1 / 60); if (g.strzal && g.strzal !== s0) { if (g.losStrzalu === "gol") { pewne++; const b = g.b, dg = g.strzal.dg; sl = { t: g.t, dg, g0: g.dr[0].gole + g.dr[1].gole }; void b; } } if (sl && g.t - sl.t > 1.6) { if (g.dr[0].gole + g.dr[1].gole === sl.g0) pud.push(`${sl.dg.toFixed(0)}m@${g.b.p.map((q) => q.toFixed(1))}`); sl = null; } } for (const z of od.zdarzenia.splice(0)) if (z.typ === "gol") jest.push(z.kto ?? "?"); }
+    for (let k = 0; k < 60 * 40 && g.scen && g.scen.gole[0] + g.scen.gole[1] > 0; k++, t++) { od.krok(1 / 60); for (const z of od.zdarzenia.splice(0)) if (z.typ === "gol") jest.push(z.kto ?? "?"); } strz = g.dr[0].st.strz + g.dr[1].st.strz; zg = jest.filter((q) => chcial.includes(q)).length; const sd = [...od.sedziowie].map(([id, c]) => `${id}(${c.p.map((q) => q.toFixed(0))})`).join(" ");
+    W.push(`liga ${m.ga}:${m.gb} boisko ${g.dr[0].gole}:${g.dr[1].gole} · ${(t / 60).toFixed(0)} s · strzały ${strz} · właściwy strzelec ${zg}/${jest.length} · sędziowie ${sd} · zegar ${(g.zegar / 60).toFixed(1)} do ${(od as unknown as { minutaDo: number }).minutaDo} ${g.faza} ${JSON.stringify(g.scen)} koniec ${H.m.koniec} · pewne strzały ${pewne}, nieudane: ${pud.slice(0, 12).join(" ")}`); }
+  ustawDyscypline(null); return W;
 }
