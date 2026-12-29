@@ -10,8 +10,11 @@ import type { AkcjaObrazu } from "../odgrywaczGra";
 import { klatkaRig, type Rig } from "../../../../src/ui/three/pilkarzModel";
 
 /** Kontakt stopy z piłką: chwila `t` (czas gry), punkt kostki względem ciała [m, układ boiska], wysokość kostki; noga null — ta, która w tej fazie kroku jest z przodu. */
-export interface Kontakt { n: "l" | "r" | null; t: number; x: number; z: number; y: number }
-export interface ObrazCiala { /** faza kroku z silnika 0..1 */ faza: number; /** o ile fazy przesunie się krok do kontaktu */ doKontaktu: number; kontakty: Kontakt[]; /** przyspieszenie ciała [m/s²] w układzie boiska */ a: [number, number]; /** kierunek ciała */ h: [number, number]; v: number; /** trwa akcja z klipu (bez pochylania i zgrywania kroku) */ akcja: boolean; /** zmęczenie 0..1 */ zmecz: number; /** czas gry */ t: number }
+export interface Kontakt { n: "l" | "r" | null; t: number; x: number; z: number; y: number; /** kierunek od kostki do piłki */ ux: number; uz: number }
+/** Rozmiar piłki w obrazie: w szerokim planie 1,6 raza większa (na telefonie musi być widoczna), w zbliżeniu i powtórce prawdziwa. */
+let skala = 1.6;
+export function skalaPilki(kam: THREE.PerspectiveCamera, p: THREE.Vector3, R: number): number { const q = R / Math.max(0.1, kam.position.distanceTo(p) * Math.tan((kam.fov * Math.PI) / 360)); return (skala = 1.6 - 0.55 * gladko((q - 0.018) / 0.027)); }
+export interface ObrazCiala { /** faza kroku z silnika 0..1 */ faza: number; /** o ile fazy przesunie się krok do kontaktu */ doKontaktu: number; kontakty: Kontakt[]; /** przyspieszenie ciała [m/s²] w układzie boiska */ a: [number, number]; /** kierunek ciała */ h: [number, number]; v: number; /** trwa akcja z klipu (bez pochylania i zgrywania kroku) */ akcja: boolean; /** zmęczenie 0..1 */ zmecz: number; /** bramkarz: akcja blisko — postawa gotowości */ czujny?: boolean; /** czas gry */ t: number }
 
 /** Chwila, w której kostka nogi kopiącej jest ~25 cm przed miednicą i najniżej [s] — zmierzone w klipach (dotąd kontakt zakładano ~0,07 s za wcześnie: piłka ruszała, zanim noga do niej doszła). */
 export const KONTAKT_STOPY: Record<string, number> = { strzal: 0.5, strzalPodbicie: 0.5, strzalPodbicieB: 0.51, strzalPodbicieC: 0.505, strzalWewnetrzna: 0.53, strzalWolej: 0.435, podanie: 0.47, podanieKrotkie: 0.49, podanieGorne: 0.495, podanieDlugie: 0.46, bramkarzWykop: 0.465 };
@@ -44,7 +47,7 @@ export function obrazCiala(p: Postac, o: ObrazCiala, f: number, dt: number) {
   // stopy: dojście do piłki i powrót do animacji
   const cel: Record<"l" | "r", { w: number; k: Kontakt } | null> = { l: null, r: null };
   for (const k of o.kontakty) { const za = k.t - o.t, w = za > 0 ? gladko(1 - za / DOJSCIE) : gladko(1 + za / POWROT); if (w <= 0) continue; if (!k.n) { const fz = ((r.faza ?? 0) + o.doKontaktu) % 1; k.n = fz > 0.2 && fz < 0.7 ? "r" : "l"; } const q = cel[k.n]; if (!q || q.w < w) cel[k.n] = { w, k }; }
-  for (const n of ["l", "r"] as const) { const c = cel[n], q = s[n], w = c?.w ?? 0; if (c) { const g = q.w < 0.05 ? 1 : 1 - Math.exp(-dt * 40); q.x += (c.k.x - q.x) * g; q.z += (c.k.z - q.z) * g; q.y += (c.k.y - q.y) * g; } q.w += kl(w - q.w, -16 * dt, 16 * dt); }
+  for (const n of ["l", "r"] as const) { const c = cel[n], q = s[n], w = c?.w ?? 0; if (c) { const g = q.w < 0.05 ? 1 : 1 - Math.exp(-dt * 40); const bl = 0.11 * (1.6 - skala); q.x += (c.k.x + c.k.ux * bl - q.x) * g; q.z += (c.k.z + c.k.uz * bl - q.z) * g; q.y += (c.k.y - q.y) * g; } q.w += kl(w - q.w, -16 * dt, 16 * dt); }
   r.priorytet = s.l.w > 0 || s.r.w > 0 || o.kontakty.length > 0 || undefined;
   // pochylenie: w przód przy ruszaniu, w tył przy hamowaniu, do środka zakrętu — jak odwrócone wahadło (część całym ciałem, część tułowiem)
   const af = o.akcja ? 0 : o.a[0] * o.h[0] + o.a[1] * o.h[1], ab = o.akcja ? 0 : o.a[0] * o.h[1] - o.a[1] * o.h[0], k = 1 - Math.exp(-dt / 0.11); s.af += (af - s.af) * k; s.ab += (ab - s.ab) * k;
@@ -53,9 +56,9 @@ export function obrazCiala(p: Postac, o: ObrazCiala, f: number, dt: number) {
 }
 /** Cały ruch postaci na tę klatkę z danych silnika (na żywo albo z zapisu powtórki). Zwraca lot zawarty w klipie główki — do odjęcia od wysokości. */
 export function ruchZSilnika(p: Postac, ak: AkcjaObrazu | null, ob: ObrazCiala | null, v: number, dt: number, f: number, pilka: THREE.Vector3): number {
-  if (ak) { p.poza = ak.poza as Postac["poza"]; p.pozaT = Math.max(p.pozaT, Math.min(ak.zostalo, 0.6)); if (ak.kier) p.kierParady = ak.kier; if (ak.typStrzalu) p.g.userData.typStrzalu = ak.typStrzalu; if (ak.wysoka !== undefined) p.g.userData.paradaWysoka = ak.wysoka; }
+  if (ak) { p.poza = ak.poza as Postac["poza"]; p.pozaT = Math.max(p.pozaT, Math.min(ak.zostalo, 0.6)); if (ak.kier) p.kierParady = ak.kier; if (ak.typStrzalu) p.g.userData.typStrzalu = ak.typStrzalu; if (ak.wysoka !== undefined) p.g.userData.paradaWysoka = ak.wysoka; if (ak.parada) p.g.userData.parada = ak.parada; }
   else if (p.poza === "lezy") { p.poza = "stoi"; p.pozaT = 0; } // poza „leży” sama się nie kończyła: faulowany grał dalej na leżąco
-  if (ob) przedAnimacja(p, ak?.noga, pilka); animuj(p, v, dt); if (ob) obrazCiala(p, ob, f, dt); const r = p.rig, j = r?.jednorazowa; if (!ak || !r || !j) return 0;
+  if (ob?.czujny !== undefined) p.g.userData.bramkarzCzujny = ob.czujny; if (ob) przedAnimacja(p, ak?.noga, pilka); animuj(p, v, dt); if (ob) obrazCiala(p, ob, f, dt); const r = p.rig, j = r?.jednorazowa; if (!ak || !r || !j) return 0;
   // chwila klipu prowadzona przez silnik: kontakt stopy (głowy, rąk) z piłką wypada wtedy, gdy piłka naprawdę rusza
   const n = j.replace(/@.*$/, ""), a = r.akcje[j], t = ak.za !== undefined ? (KONTAKT_STOPY[n] ?? (/^glowka/.test(n) ? KLIP_GLOWKI.szczyt : kontaktKlipu(n)) ?? (/^aut/.test(n) ? 0.5 : /^przyjecie/.test(n) ? 0.3 : /^parada/.test(n) ? 0.62 : 0.4)) - ak.za : ak.t; if (!a || t === undefined) return 0;
   a.timeScale = 1e-4; a.time = Math.max(0, Math.min(t, a.getClip().duration - 0.01)); return /^glowka/.test(n) ? lotKlipuGlowki(a.time, r.syl?.skok ?? 0) : 0;

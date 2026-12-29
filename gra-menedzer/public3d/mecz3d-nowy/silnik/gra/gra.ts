@@ -21,11 +21,12 @@ export type Akcja =
   | { r: "glowka"; t: number; kontakt: number; koniec: number; plan: Plan | null; zrobione: boolean }
   | { r: "odbior"; t: number; kontakt: number; koniec: number; zrobione: boolean }
   | { r: "wslizg"; t: number; koniec: number; v: number; zrobione: boolean }
-  | { r: "parada"; t: number; koniec: number; s: 1 | -1; y: number; v: number; /** sekundy od rzutu do piłki przy rękach */ tk?: number }
+  | { r: "parada"; t: number; koniec: number; s: 1 | -1; y: number; v: number; /** sekundy od rzutu do piłki przy rękach */ tk?: number; /** wyskok w miejscu i przerzucenie piłki nad poprzeczką — ląduje na nogach */ przerzut?: boolean }
   | { r: "chwyt"; t: number; koniec: number; niski: boolean }
   | { r: "przyjecie"; t: number; koniec: number; czym: "klatka" | "udo" }
   | { r: "zwod"; t: number; koniec: number; s: 1 | -1; /** kierunek odejścia */ dx: number; dz: number }
-  | { r: "upadek"; t: number; koniec: number };
+  | { r: "upadek"; t: number; koniec: number }
+  | { r: "wstaje"; t: number; koniec: number; /** kierunek ciała przed i po przetoczeniu się na brzuch */ hx: number; hz: number; dx: number; dz: number };
 export interface Zaw {
   id: string; sd: Strona; c: Cialo; u: Umiejetnosci; wzrost: number; lewa: boolean; /** słabsza noga 1–5 */ slaba: number; br: boolean;
   /** 0 bramkarz, 1 obrona, 2 pomoc, 3 atak */ linia: 0 | 1 | 2 | 3; slot: string; /** miejsce w bloku: głębokość 0 (linia obrony) … 1 (napastnicy), bok −1 (lewa) … 1 */ gl: number; bok: number;
@@ -271,8 +272,9 @@ export class Gra {
     else if (a.r === "odbior") { if (!a.zrobione && a.t >= a.kontakt) { a.zrobione = true; this.rozstrzygnijOdbior(z, z === this.ster && this.czl !== null ? 1.3 : 1.02, false); } }
     else if (a.r === "wslizg") { const v = a.v * kl(1 - (a.t - 0.25) / 0.55, 0, 1); c.v = [c.h[0] * v, c.h[1] * v]; c.cel = [c.p[0] + c.h[0], c.p[1] + c.h[1]]; c.celV = v; if (!a.zrobione && a.t > 0.08 && a.t < 0.62 && this.faza === "gra") { const fx = c.p[0] + c.h[0] * 0.8, fz = c.p[1] + c.h[1] * 0.8, o = this.wl; if (H(this.b.p[0] - fx, this.b.p[2] - fz) < 0.7 && this.b.p[1] < 0.6 && !this.trzyma) { a.zrobione = true; this.rozstrzygnijOdbior(z, 2, true); } else if (o && o.sd !== z.sd && H(o.c.p[0] - fx, o.c.p[1] - fz) < 0.5) { a.zrobione = true; if (this.los.szansa(0.75)) this.faul(z, o, true); } } }
     else if (a.r === "parada") { const v = a.t < 0.12 ? a.v * (a.t / 0.12) : a.t < 0.5 ? a.v : a.v * kl(1 - (a.t - 0.5) / 0.35, 0, 1); c.v = [c.v[0] * 0.9, a.s * v]; c.cel = [c.p[0], c.p[1]]; c.celV = 0; }
+    else if (a.r === "wstaje") { c.celV = 0; const u = kl(a.t / 0.14, 0, 1) * Math.PI * 0.5, x = a.hx * Math.cos(u) + a.dx * Math.sin(u), y = a.hz * Math.cos(u) + a.dz * Math.sin(u); c.h = [x, y]; }
     else if (a.r === "upadek" || a.r === "chwyt") c.celV = Math.min(c.celV, 0.5);
-    if (a.t >= a.koniec && z.a === a) { z.a = null; if (a.r === "wslizg") z.stun = 0.25; else if (a.r === "parada") z.stun = this.trzyma === z ? 0 : 0.45; else if (a.r === "odbior") z.stun = Math.max(z.stun, 0); }
+    if (a.t >= a.koniec && z.a === a) { z.a = null; if (a.r === "wslizg") z.stun = 0.25; else if (a.r === "parada" && a.przerzut) z.stun = 0.25; else if (a.r === "parada") { const h = c.h, s = -a.s * h[0] >= 0 ? 1 : -1; z.a = { r: "wstaje", t: 0, koniec: 0.75, hx: h[0], hz: h[1], dx: h[1] * s, dz: -h[0] * s }; } /* leży na boku: przetacza się na brzuch i wstaje */ else if (a.r === "odbior") z.stun = Math.max(z.stun, 0); }
   }
   /** Odbiór: noga ma sięgnąć piłki; ciało rywala na drodze = zasłonięcie albo faul. */
   private rozstrzygnijOdbior(z: Zaw, zasieg: number, wsl: boolean) {

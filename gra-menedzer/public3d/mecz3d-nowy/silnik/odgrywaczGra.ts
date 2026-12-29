@@ -26,7 +26,7 @@ export interface OpcjeGry {
 /** Ile goli na drużynę daje sam silnik przy równych siłach (mecz 2×3 min) i jak rosną z różnicą umiejętności — zmierzone: test-silnika.mjs --sila. */
 const BAZA_GOLI = 0.78, WPLYW_SIL = 2.4, /** poprawka z regresji „gole na boisku kontra model” (test-silnika.mjs --model) */ KOR_POZIOM = 1.27, KOR_NACHYLENIE = 0.9;
 /** Klip prowadzony przez silnik: `za` — sekundy do kontaktu z piłką (ujemne po kontakcie) albo `t` — chwila klipu. */
-export interface AkcjaObrazu { poza: string; /** noga kopiąca */ noga?: "l" | "r"; za?: number; t?: number; zostalo: number; kier?: 1 | -1; wysoka?: boolean; typStrzalu?: string }
+export interface AkcjaObrazu { poza: string; /** noga kopiąca */ noga?: "l" | "r"; za?: number; t?: number; zostalo: number; kier?: 1 | -1; wysoka?: boolean; /** wysoka parada: z upadkiem na bok albo przerzucenie nad poprzeczką */ parada?: "bok" | "przerzut"; typStrzalu?: string }
 
 const PROFIL_SEDZIEGO: ProfilCiala = { masa: 76, wzrost: 182, szyb: 62, przysp: 60, zwin: 55, sila: 50, rown: 60, wytrz: 80, skocz: 40 };
 /** Slot → [linia, głębokość w bloku 0..1, bok −1..1 (− = lewa)]; środkowi rozstawiani wg liczby. */
@@ -82,9 +82,9 @@ export class OdgrywaczGra implements Boisko {
     switch (a.r) {
       case "kop": { const za = a.kontakt - a.t, typ = a.plan?.typ ?? "podanie"; if (/^(strzal|technicznie|podcinka)$/.test(typ)) return { poza: "strzal", za, zostalo, noga: a.noga, typStrzalu: typ === "strzal" ? "podbicie" : "wewnetrzna" }; if (typ === "aut") return { poza: "aut", za, zostalo }; if (typ === "wyrzut") return { poza: "bramkarzWyrzut", za, zostalo }; if (typ === "wykop") return { poza: z.br ? "bramkarzWykop" : "podanieDlugie", za, zostalo, noga: a.noga }; return { poza: typ === "podanie" || typ === "prostopadle" ? "podanie" : "podanieDlugie", za, zostalo, noga: a.noga }; }
       case "glowka": return { poza: "glowka", za: a.kontakt - a.t, zostalo };
-      case "parada": return { poza: "rzut", ...(a.tk ? { za: a.tk - a.t } : { t: a.t }), zostalo, kier: (a.s * (z.c.h[0] >= 0 ? 1 : -1)) as 1 | -1, wysoka: a.y > 1.45 };
+      case "parada": return { poza: "rzut", ...(a.tk ? { za: a.tk - a.t } : { t: a.t }), zostalo, kier: (a.s * (z.c.h[0] >= 0 ? -1 : 1)) as 1 | -1, wysoka: a.y > 1.45, parada: a.przerzut ? "przerzut" : "bok" }; /* klip „L” leci w lewo zawodnika, a s = +1 to jego prawa strona, gdy patrzy ku +x */
       case "wslizg": return { poza: "wslizg", t: a.t, zostalo }; case "upadek": return a.t < 0.6 ? { poza: "lezy", t: a.t, zostalo } : { poza: "wstawanieBrzuch", t: a.t < 1.1 ? 0.08 : 0.08 + (a.t - 1.1) * 1.3, zostalo }; /* klip upadku kończy się z nogami w górze — uderzenie o murawę i leżenie bierze początek wstawania */ case "chwyt": return { poza: a.niski ? "bramkarzChwytNiski" : "bramkarzChwytKlatka", za: -a.t, zostalo };
-      case "przyjecie": return { poza: a.czym === "udo" ? "przyjecieUdo" : "przyjecieKlatka", za: -a.t, zostalo }; case "zwod": return { poza: "zwod", zostalo, kier: a.s }; case "odbior": return { poza: "podanie", za: a.kontakt - a.t, zostalo, noga: this.g.nogaDoPilki(z) };
+      case "przyjecie": return { poza: a.czym === "udo" ? "przyjecieUdo" : "przyjecieKlatka", za: -a.t, zostalo }; case "wstaje": return { poza: "wstawanieBrzuch", t: 0.45 + a.t * 2.3, zostalo }; case "zwod": return { poza: "zwod", zostalo, kier: -a.s as 1 | -1 }; case "odbior": return { poza: "podanie", za: a.kontakt - a.t, zostalo, noga: this.g.nogaDoPilki(z) };
     }
   }
 
@@ -99,13 +99,13 @@ export class OdgrywaczGra implements Boisko {
     if (s.przed && (this.t >= s.przed.t - 0.001 || (s.przed.t - this.t < 0.09 && (za < 0 || za > 0.12)))) { s.po = { ...s.przed, t: Math.min(s.przed.t, this.t) }; s.przed = null; } // kontakt był — stopa wraca do biegu
     if (za >= 0 && za < 0.26) { const k = { t: this.t + za, ...this.kostka(b.p[0] - c.p[0] + (b.v[0] - c.v[0]) * za, b.p[2] - c.p[1] + (b.v[2] - c.v[1]) * za, kx, kz, odst), y }; if (s.przed) Object.assign(s.przed, k); else s.przed = { n, ...k }; } else s.przed = null;
     if (s.po && this.t - s.po.t > 0.3) s.po = null;
-    return { faza: z.fk, doKontaktu: doK, kontakty: [s.przed, s.po].filter((k): k is Kontakt => !!k), a: z.ruch?.a ?? [0, 0], h: c.h, v, akcja: !!a && a.r !== "zwod", t: this.t, zmecz: kl((c.zmecz - 0.4) / 0.35, 0, 1) };
+    return { faza: z.fk, doKontaktu: doK, kontakty: [s.przed, s.po].filter((k): k is Kontakt => !!k), a: z.ruch?.a ?? [0, 0], h: c.h, v, akcja: !!a && a.r !== "zwod", t: this.t, zmecz: kl((c.zmecz - 0.4) / 0.35, 0, 1), ...(z.br ? { czujny: g.faza === "gra" && g.posiada !== z.sd && Math.hypot(b.p[0] - c.p[0], b.p[2] - c.p[1]) < 32 } : {}) };
   }
   /** zapis ruchu do powtórek (tylko, gdy jest scena) */ nagrywaj = false; private zapis3d = new ZapisRuchu();
   ruchZapisany(id: string, t: number, kat: number, v: number) { return this.zapis3d.odczyt(t, id, kat, v); }
   private stopy = new Map<string, { przed: Kontakt | null; po: Kontakt | null }>();
   /** Gdzie jest kostka, gdy stopa dotyka piłki w (x, z) i pcha ją w stronę (kx, kz) — bez kierunku: od ciała. */
-  private kostka(x: number, z: number, kx: number, kz: number, odst: number) { if (!kx && !kz) { kx = x; kz = z; } const n = Math.hypot(kx, kz) || 1, d = Math.min(odst, 0.12 + Math.hypot(x, z) * 0.5); return { x: x - (kx / n) * d, z: z - (kz / n) * d }; }
+  private kostka(x: number, z: number, kx: number, kz: number, odst: number) { if (!kx && !kz) { kx = x; kz = z; } const n = Math.hypot(kx, kz) || 1, d = Math.min(odst, 0.12 + Math.hypot(x, z) * 0.5); return { x: x - (kx / n) * d, z: z - (kz / n) * d, ux: kx / n, uz: kz / n }; }
 
   // ——— sterowanie ———
   zmienSterowanego() { this.pol.push({ b: "zmiana", sila: 1 }); }
