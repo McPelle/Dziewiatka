@@ -48,6 +48,17 @@ wskaźnika dla każdego palca osobno), wygląd bez zmian. Test: `narzedzia/palec
 `src/ui/jakosc4k/profil.ts`: lekki profil rysował 9000 kibiców na cały stadion, więc komplet wyglądał jak połowa. Teraz do
 24 000 (lekki) i 48 000 (wysoki). Jeden kibic to 2 trójkąty i ok. 116 B, ruch liczy karta graficzna.
 
+### Pamięć: zapis polskich liter w zbudowanym kodzie (−61 MB)
+
+Przeglądarka trzyma kod strony w pamięci po 1 bajcie na znak tylko wtedy, gdy plik nie ma ani jednego znaku spoza Latin-1.
+Jedno „ł” podwaja cały plik, a nasze pliki mają w środku modele i herby. Po zapisaniu tych znaków jako `\uXXXX`
+(`narzedzia/buduj.mjs`: `charset: "ascii"` i zamiana w szablonach) prywatna pamięć procesu na scenie meczu spadła
+z 572 do 511 MB (dwa pomiary na wersję, te same warunki). Warto zrobić to samo w budowaniu wydanej gry.
+
+Pamięć JS po wymuszonym sprzątaniu stoi w miejscu przez cały mecz (143 → 145 MB), więc wzrost widoczny w zwykłym pomiarze
+to śmieci czekające na sprzątanie, a nie wyciek. Bufory rosną o ok. 26 MB przy 10 zmianach (postacie nowych zawodników).
+Pomiar: `narzedzia/pamiec.mjs`.
+
 ## 5. Ustawienia gry
 
 `ustawieniaGry` w `most2.ts`: `minuty` (prawdziwe minuty na połowę, teraz 3), `poziom` rywala (0–3), `nowySilnik`.

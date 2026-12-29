@@ -36,6 +36,7 @@ export const LATY = {
   ],
   "src/ui/mecz3d/MeczGrany3D.tsx": [
     { opis: "narzędzia: stały czas gry na klatkę (testy na wolnym rysowaniu programowym)", szukaj: 'const ck = typeof o.czasNaKlatke === "function" ? o.czasNaKlatke() : o.czasNaKlatke;', zamien: 'const ck = (typeof o.czasNaKlatke === "function" ? o.czasNaKlatke() : o.czasNaKlatke) ?? (window as unknown as { __czasNaKlatke?: number }).__czasNaKlatke;' },
+    { opis: "narzędzia: dostęp do sceny (pomiar buforów)", szukaj: "      narz.rozbicie = () => {", zamien: "      (window as unknown as { __scena?: THREE.Scene }).__scena = scena;\n      narz.rozbicie = () => {" },
     { opis: "powtórka akcji z zapisu — dotychczasowy odgrywacz", szukaj: 'odgrywaczMeczu(s, m, { tryb: "skrot", ', zamien: 'odgrywaczMeczu(s, m, { tryb: "skrot", ...(o.powtorkaAkcji ? { klasyczny: true } : {}), ' },
     { opis: "znacznik idzie za zawodnikiem wybranym przez silnik", szukaj: "        if (autoSter.current && !oRef.current.sterowany && !s.karieraZawodnika && (autoT -= dt) <= 0) {", zamien: `        const od2 = od as unknown as { silnik2?: true; sterujacy?: string | null; akcjaObrazu?: (id: string) => { poza: string; za?: number; t?: number; zostalo: number; kier?: 1 | -1; wysoka?: boolean; typStrzalu?: string } | null };
         if (od2.silnik2 && autoSter.current && !oRef.current.sterowany && od2.sterujacy && od2.sterujacy !== st.id && od.sterowany === st.id) { st.id = od2.sterujacy; setSter(od2.sterujacy); }
