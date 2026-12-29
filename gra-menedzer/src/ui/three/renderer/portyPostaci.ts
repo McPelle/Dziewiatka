@@ -574,14 +574,15 @@ function stroj(dane: unknown, m: THREE.Material): THREE.Material {
     const c0: W = vec4(materialColor); const c: W = vec3(c0.rgb).toVar();
     const ax: W = abs(p.x);
     const wzorZUniform = () => {
-      If(uWzor.greaterThan(0.5).and(uWzor.lessThan(1.5)).and(fract(p.x.add(0.5).mul(7.5)).greaterThan(0.5)).and(ax.lessThan(0.2)).or(uWzor.greaterThan(1.5).and(ax.greaterThan(0.21))), () => { c.assign(uDod); });
+      If(uWzor.greaterThan(0.5).and(uWzor.lessThan(1.5)).and(fract(p.x.add(0.5).mul(7.5)).greaterThan(0.5)).and(ax.lessThan(0.2)).or(uWzor.greaterThan(1.5).and(ax.greaterThan(0.21)).and(p.y.greaterThan(1.352))), () => { c.assign(uDod); });
     };
     if (proj) {
       If(proj.uProj.greaterThan(0.5), () => { // projekt kompletu (przód/tył z jednej tekstury, jak stroj3d)
         const [x0, y1, s] = proj.r;
         const przod: W = smoothstep(-0.3, 0.3, normalize(nG).z.mul(1.4).add(p.z.sub(0.02).mul(3.0)));
-        const uP: W = clamp(vec2(p.x.sub(x0).div(s), float(y1).sub(p.y).div(s)), 0.002, 0.998);
-        const uT: W = clamp(vec2(p.x.negate().sub(x0).div(s), float(y1).sub(p.y).div(s)), 0.002, 0.998);
+        const xW: W = select(p.y.lessThan(1.362).and(abs(p.x).lessThan(0.24)), clamp(p.x, -0.187, 0.187), p.x); // bok luźnej koszulki pod pachą poza pasem rękawa i wstawek (jak GLSL)
+        const uP: W = clamp(vec2(xW.sub(x0).div(s), float(y1).sub(p.y).div(s)), 0.002, 0.998);
+        const uT: W = clamp(vec2(xW.negate().sub(x0).div(s), float(y1).sub(p.y).div(s)), 0.002, 0.998);
         const cP: W = texture(proj.tex as never, vec2(uP.x.mul(0.5), sub(1.0, uP.y.mul(0.5)))).rgb, cT: W = texture(proj.tex as never, vec2(add(0.5, uT.x.mul(0.5)), sub(1.0, uT.y.mul(0.5)))).rgb;
         c.assign(mix(cT, cP, przod));
       }).Else(wzorZUniform);
@@ -840,18 +841,20 @@ function buty(dane: unknown, m: THREE.Material): THREE.Material {
 function strojLod(dane: unknown, m: THREE.Material): THREE.Material {
   const n = wezlowy(m); const d = dane as (U & { projekt?: { tex: THREE.Texture; gotowe: { value: number } }; rzut?: [number, number, number] }) | undefined;
   if (!d?.uWzor) return n;
-  const uWzor = zU(d.uWzor), uDod = zU(d.uDod), uKosz = zU(d.uKosz), p: W = varying(positionGeometry), wzL: W = varying(attribute("aWzorL", "float"));
+  const uWzor = zU(d.uWzor), uDod = zU(d.uDod), uKosz = zU(d.uKosz), uKolL = zU(d.uKolL), uLamL = zU(d.uLamL), uLamS = zU(d.uLamS), p: W = varying(positionGeometry), wzL: W = varying(attribute("aWzorL", "float"));
   const proj = d.projekt ? { tex: d.projekt.tex, uProj: zU(d.projekt.gotowe), r: d.rzut ?? [0, 0, 1] } : null;
   n.colorNode = FnL(() => {
     const c: W = vec3(1.0).toVar(); // kolor wierzchołka mnoży wynik (korpus koszulki — biały)
     If(wzL.greaterThan(0.5), () => {
       const ax: W = abs(p.x); c.assign(uKosz);
-      If(uWzor.greaterThan(0.5).and(uWzor.lessThan(1.5)).and(fract(p.x.add(0.5).mul(7.5)).greaterThan(0.5)).and(ax.lessThan(0.2)).or(uWzor.greaterThan(1.5).and(ax.greaterThan(0.21))), () => { c.assign(uDod); });
+      If(uWzor.greaterThan(0.5).and(uWzor.lessThan(1.5)).and(fract(p.x.add(0.5).mul(7.5)).greaterThan(0.5)).and(ax.lessThan(0.2)).or(uWzor.greaterThan(1.5).and(ax.greaterThan(0.21)).and(p.y.greaterThan(1.352))), () => { c.assign(uDod); });
       if (proj) If(proj.uProj.greaterThan(0.5), () => {
         const [x0, y1, s0] = proj.r; const przod: W = smoothstep(-0.12, 0.12, p.z.sub(0.02).mul(3.0));
-        const uP: W = clamp(vec2(p.x.sub(x0).div(s0), float(y1).sub(p.y).div(s0)), 0.002, 0.998), uT: W = clamp(vec2(p.x.negate().sub(x0).div(s0), float(y1).sub(p.y).div(s0)), 0.002, 0.998);
+        const xW: W = select(p.y.lessThan(1.362).and(ax.lessThan(0.24)), clamp(p.x, -0.187, 0.187), p.x);
+        const uP: W = clamp(vec2(xW.sub(x0).div(s0), float(y1).sub(p.y).div(s0)), 0.002, 0.998), uT: W = clamp(vec2(xW.negate().sub(x0).div(s0), float(y1).sub(p.y).div(s0)), 0.002, 0.998);
         c.assign(mix(texture(proj.tex as never, vec2(add(0.5, uT.x.mul(0.5)), sub(1.0, uT.y.mul(0.5)))).rgb, texture(proj.tex as never, vec2(uP.x.mul(0.5), sub(1.0, uP.y.mul(0.5)))).rgb, przod));
       });
+      If(wzL.lessThan(1.17), () => { c.assign(uKolL); }).ElseIf(ax.greaterThan(0.236).and(dot(vec3(ax, p.y, p.z).sub(vec3(0.236, 1.511, 0.024)), vec3(0.653, -0.757, -0.011)).greaterThan(uLamS)), () => { c.assign(uLamL); });
     });
     return vec4(c.mul(materialColor.rgb), materialColor.a);
   })();

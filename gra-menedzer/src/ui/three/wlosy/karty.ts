@@ -243,7 +243,11 @@ export function kartyWlosow(g: GlowaKart, styl: StylKart, o: OpcjeKart): KartyWl
     for (let k = 0; k < ile; k++) {
       let w1 = r(), w2 = r(); if (w1 + w2 > 1) { w1 = 1 - w1; w2 = 1 - w2; } const w0 = 1 - w1 - w2;
       const p = add(add(mul(A, w0), Bv, w1), Cv, w2);
-      const m = o.maska(p[0], p[1], p[2]); if (m < Math.max(0.12, o.czaszka4k ? (o.kosmyki || styl === "krotkie" ? Math.min(0.3, P.minMaska ?? 0) : 0.35) : P.minMaska ?? 0) || r() > 0.35 + m) continue; // 2.1.20: 4K — krótkie: przejrzyste karty też na brzegu; zaczes/boki/…: nasady za malowaną linią włosów (bez „zębów” nad czołem) // 2.1.20: 4K — krótkie, przejrzyste karty także na brzegu linii włosów
+      const m = o.maska(p[0], p[1], p[2]);
+      // grafika 4K, zbliżenie: meszek na linii włosów — krótkie, cienkie, przylegające włoski przed właściwą fryzurą i między jej pierwszymi pasmami
+      if (o.kosmykiWaskie && o.czaszka4k && !o.opaska && m > 0.06 && m < 0.8) { const nm = norm([N[a * 3] * w0 + N[b * 3] * w1 + N[c * 3] * w2, N[a * 3 + 1] * w0 + N[b * 3 + 1] * w1 + N[c * 3 + 1] * w2, N[a * 3 + 2] * w0 + N[b * 3 + 2] * w1 + N[c * 3 + 2] * w2]), um = norm(add(norm(sub(p, C)), nm)), pm = P.pasmo(sub(p, C), um, r);
+        if (pm && r() < 0.35 + 0.65 * m) pasmoKarty(sciezka(add(p, nm, 0.0003), um, { ...pm, dl: Math.min(pm.dl, 0.0045 + 0.0085 * r() * (0.4 + m)), szer: pm.szer, lift: 0.1 + 0.12 * r(), skret: 0, grawit: 0.05, seg: 2 }, 1), Math.min(0.0026, pm.szer * szerL * 0.42), KOL.cienkie, w0 >= w1 && w0 >= w2 ? a : w1 >= w2 ? b : c, 0.12, null, false, 0, 0); }
+      if (m < Math.max(0.12, o.czaszka4k ? (o.kosmyki || styl === "krotkie" ? Math.min(0.3, P.minMaska ?? 0) : 0.35) : P.minMaska ?? 0) || r() > 0.35 + m) continue; // 2.1.20: 4K — krótkie: przejrzyste karty też na brzegu; zaczes/boki/…: nasady za malowaną linią włosów (bez „zębów” nad czołem) // 2.1.20: 4K — krótkie, przejrzyste karty także na brzegu linii włosów
       const nn = norm([N[a * 3] * w0 + N[b * 3] * w1 + N[c * 3] * w2, N[a * 3 + 1] * w0 + N[b * 3 + 1] * w1 + N[c * 3 + 1] * w2, N[a * 3 + 2] * w0 + N[b * 3 + 2] * w1 + N[c * 3 + 2] * w2]);
       const u = norm(add(norm(sub(p, C)), nn)); const q = sub(p, C);
       const ps = P.pasmo(q, u, r); if (!ps || ps.dl < 0.003) continue;
@@ -255,6 +259,7 @@ export function kartyWlosow(g: GlowaKart, styl: StylKart, o: OpcjeKart): KartyWl
       // sesja 5 (24.12, zgłoszenie koordynatora: resztki kropek przy brzegu masy): próg na długości RZECZYWISTEJ karty — na brzegu maski
       // ścieżka jest skracana (×0,45…1 z `brzeg`), więc pasmo 3 cm na granicy undercutu dawało 1,4 cm wąski strzępek za uchem i na potylicy
       const brzeg = ss(0.12, 0.75, m); // linia włosów: krótsze, cieńsze, przejrzyste karty
+      if (o.czaszka4k) ps.lift *= 0.32 + 0.68 * ss(0.3, 1, m); // przy krawędzi włosy leżą przy skórze — fryzura nie odstaje jak czapka
       const dlEf = ps.dl * (0.45 + 0.55 * brzeg);
       if (o.czaszka4k && !o.kosmyki && styl !== "krotkie" && (dlEf < (styl === "undercut" ? 0.03 : styl === "boki" ? 0.014 : 0.012) || (o.opaska && ps.dl < 0.04 && Number.isFinite(limitPodOpaska(R, q))))) continue;
       const skv = w0 >= w1 && w0 >= w2 ? a : w1 >= w2 ? b : c;

@@ -210,19 +210,24 @@ vec3 twarzKolor(vec3 alb){
       vec2 uvW = vec2(azW * 0.31830989, (elM + 56.0) / 108.0);
       float aW = dot(texture2D(tLiniaW, uvW), uKanalW), cW = dot(texture2D(tLiniaW, uvW, 2.5), uKanalW); // pokrycie włoskami (kanał fryzury); cień nasad (mipmapa ≈ 1,5 mm)
 #ifdef SKORA_4K
-      float gW = 0.0; for (int i = -2; i <= 2; i++) gW += dot(textureLod(tLiniaW, uvW + vec2(0.0, float(i) * 0.016), 4.4), uKanalW) * 0.2; // gęstość w paśmie ok. 1 cm: brzeg rzednie stopniowo
-      gW = smoothstep(0.1, 0.98, gW); gW *= mix(1.0, gW, 0.7); cW = min(cW, gW * 1.05); /* ciemne włosy na jasnej skórze: pierwsze milimetry to pojedyncze włoski */
+      float gW = 0.0; for (int i = -2; i <= 2; i++) gW += dot(textureLod(tLiniaW, uvW + vec2(0.0, float(i) * 0.024), 5.0), uKanalW) * 0.2; // gęstość w paśmie ok. 1 cm: brzeg rzednie stopniowo
+      gW = clamp(gW * 1.04 - 0.02, 0.0, 1.0); cW = min(cW, gW * 1.05); /* ciemne włosy na jasnej skórze: pierwsze milimetry to pojedyncze włoski */
 #endif
       float kartW = smoothstep(uKartW.x, uKartW.y, elM) * (1.0 - smoothstep(uKartW.z, uKartW.w, cos(el) * sin(az))); // pod kartami (wypiek.py: strefa_kart)
       float lysW = uszyM; if (uLinT.z > 0.0) lysW *= smoothstep(uLinT.z - 0.1, uLinT.z + 0.08, acos(clamp((q.y * 0.97 - q.z * 0.24) / r, -1.0, 1.0)));
       vec3 kM = kG * mix(1.0, 0.62, kartW) * (0.7 + 0.3 * aW); // pojedyncze włoski (niskie pokrycie) nieco ciemniejsze od gęstych
       kM = mix(kM, vec3(dot(kM, vec3(0.3, 0.55, 0.15))), 0.25 * (1.0 - kartW)); // krótkie boki mniej nasycone (bez rudego połysku)
       // skóra między krótkimi włosami: ciemniejsza i chłodniejsza (nasady i cień włosów pod naskórkiem — szarawy prześwit, nie brąz)
-      alb = mix(alb, mix(alb, vec3(dot(alb, vec3(0.3, 0.55, 0.15))), 0.45) * 0.66 + kM * 0.1, cW * lysW);
+      alb = mix(alb, mix(alb, vec3(dot(alb, vec3(0.3, 0.55, 0.15))), 0.45) * 0.72 + kM * 0.08, cW * cW * lysW);
 #ifdef SKORA_4K
       if (uTwG > 0.5) { // włoski z kafla (bez zbiegania się na czubku); maska z Blendera daje tylko gęstość: bliżej brzegu fryzury rzadziej
-        vec3 w5 = twSkalp(p, q / r, smoothstep(0.25, 1.3, uFrT.y)); float ge = clamp(max(max(gW * 1.2, kartW * smoothstep(0.25, 0.85, gW)), smoothstep(0.3, 0.55, q.y / r)) * lysW, 0.0, 1.0) /* czubek zawsze pełny: mapa kątowa ma tam szwy */, po = smoothstep(1.02 - ge, 1.34 - ge * 0.72, w5.x * 0.72 + w5.z * 0.5);
-        alb = mix(alb, kM * (0.5 + 1.0 * w5.y), po * step(0.01, ge)); gTwWl = max(gTwWl, max(po, ge * 0.75)); }
+        vec3 w5 = twSkalp(p, q / r, smoothstep(0.25, 1.3, uFrT.y)); float ge = clamp(max(gW, smoothstep(0.3, 0.55, q.y / r) * clamp(dot(textureLod(tLiniaW, vec2(0.6, 0.9), 6.0), uKanalW) * 1.05, 0.0, 1.0)) * lysW, 0.0, 1.0); /* czubek: gęstość fryzury z ciemienia (mapa kątowa ma na biegunie szwy) */
+        // brzeg fryzury rzednie na ok. 2 cm: z bliska włos po włosie (każdy ma swój los — jasność w kaflu), z dalszej odległości, gdy włos jest cieńszy niż piksel, kępkami; krótko strzyżone — kropkami
+        float los5 = clamp((w5.y - 0.2) / 0.6, 0.0, 1.0), mi = smoothstep(0.00006, 0.0002, gTwPx), dlW = smoothstep(0.2, 1.1, uFrT.y), rz = 4.0 * ge * (1.0 - ge);
+        float kl = szumT(vec3(p.x * 760.0, p.y * mix(620.0, 230.0, dlW), p.z * 760.0)), kl2 = szumT(vec3(p.x * 1700.0, p.y * 420.0, p.z * 1700.0) + 5.0);
+        float poW = smoothstep(0.2, 0.55, w5.x) * smoothstep(-0.02, 0.14, ge * 1.16 - los5) * smoothstep(0.0, 0.05, ge), poK = smoothstep(0.08, 0.92, ge + ((kl - 0.5) * 0.9 + (kl2 - 0.5) * 0.45) * rz), poS = smoothstep(1.02 - ge, 1.34 - ge * 0.72, w5.x * 0.72 + w5.z * 0.5);
+        float po = mix(poS, mix(poW, poK, mi), smoothstep(0.0, 0.35, dlW));
+        alb = mix(alb, mix(alb * 0.6, kM * 0.52, mix(0.3, 0.85, dlW)), ge * ge * mix(0.42, 0.96, dlW) * (0.62 + 0.38 * w5.z)); alb = mix(alb, kM * mix(0.55 + 0.95 * w5.y, 0.55 + 0.6 * kl + 0.4 * kl2, mi * dlW), po); gTwWl = max(gTwWl, max(po, ge * 0.75)); }
       else
 #endif
       alb = mix(alb, kM, aW * lysW);
@@ -265,6 +270,12 @@ vec3 twarzKolor(vec3 alb){
     // prześwitywała przez rzadszą farbę jako jasna obwódka na linii włosów)
     if (uOczy3d > 0.5) alb = mix(alb, alb * 0.7 + kG * 0.2, smoothstep(-0.022, 0.01, pole) * uszyM); // małżowina bez przyciemnienia skóry głowy
     if (uOczy3d > 0.5) alb *= 1.0 - 0.22 * exp(-pow((pole + 0.01) / 0.014, 2.0)) * smoothstep(1.0, 1.35, length((vec3(ax, p.y, p.z) - uC) / uR)) * smoothstep(-0.11, -0.085, p.y);
+#ifdef SKORA_4K
+    if (uTwG > 0.5 && uOczy3d > 0.5) { // grafika 4K: brzeg malowanych włosów rzednie kępkami na ok. 1,5 cm, a pod pasmami widać kierunek włosów
+      float gP = clamp((pole + 0.055 + (szumT(p * 95.0) - 0.5) * 0.05) / 0.15, 0.0, 1.0) * uszyM * smoothstep(-0.115, -0.085, p.y), k1 = szumT(vec3(p.x * 760.0, p.y * 230.0, p.z * 760.0)), k2 = szumT(vec3(p.x * 1700.0, p.y * 420.0, p.z * 1700.0) + 5.0), rP = 4.0 * gP * (1.0 - gP);
+      if (uLinT.z > 0.0) gP *= smoothstep(uLinT.z - 0.1, uLinT.z + 0.08, acos(clamp((q.y * 0.97 - q.z * 0.24) / r, -1.0, 1.0)));
+      pokrycie = min(pokrycie, 1.0) * step(0.001, pokrycie) > 0.0 || gP > 0.0 ? smoothstep(0.08, 0.92, gP + ((k1 - 0.5) * 0.9 + (k2 - 0.5) * 0.45) * rP) * mix(1.0, (0.6 + 0.4 * k2) * (0.55 + 0.4 * gestW), krotkie) * mix(gestW, 1.0, 0.35) : 0.0; kG *= 0.6 + 0.55 * k1 + 0.35 * k2; }
+#endif
     alb = mix(alb, kG, pokrycie);
 #ifdef SKORA_4K
     gTwWl = max(gTwWl, pokrycie);
@@ -343,10 +354,11 @@ vec3 twarzKolor(vec3 alb){
   // zarost jak na portrecie: kropki włosków (prześwituje skóra), kolor włosów z DNA, nigdy „czarna dziura” w cieniu
 #ifdef SKORA_4K
   { // włoski z kafla: krótki zarost (kropki i kreski, skóra prześwituje, sinawy cień nasad) albo broda; brzeg strefy przerzedza się włos po włosie
+    if (zs > 0.5 && zs < 5.5 && !(zs > 3.5 && zs < 4.5)) { float dZ = min(min(gora, p.y + 0.135), p.z + 0.068) + (szumT(p * 130.0) - 0.5) * 0.012, rg = clamp((dZ + 0.009) / 0.03, 0.0, 1.0) * smoothstep(1.0, 1.45, usta); z = zs < 3.5 ? rg : max(rg * 0.45, wasy); region = rg; } // policzek: linia zarostu nierówna, rzednie na ok. 2,5 cm — nie naklejka
     float dlugi = step(2.5, zs) * step(0.5, zs), br4 = clamp(z, 0.0, 1.0); vec3 w4 = br4 > 0.002 || uZarT.z > 0.0 ? twZarost(p, dlugi) : vec3(0.0); vec3 kZ = mix(uWlosyT * uWlosyT * 0.85, vec3(0.34, 0.33, 0.32), uSiwT) + alb * 0.05;
     alb = mix(alb, alb * vec3(0.72, 0.75, 0.8), region * uZarT.z * (0.25 + 0.5 * w4.z)); // cień po goleniu
-    if (br4 > 0.002) { float prog = 1.0 - br4 * mix(0.75, 1.15, dlugi), pok = dlugi > 0.5 ? smoothstep(prog - 0.08, prog + 0.22, w4.x * 0.8 + w4.z * 0.35) : w4.x * br4 * (0.55 + 0.45 * g) * smoothstep(prog - 0.4, prog + 0.3, 0.4 + 0.6 * w4.y);
-      alb = mix(alb, mix(alb * 0.62, kZ, 0.4), br4 * w4.z * mix(0.55, 0.9, dlugi)); alb = mix(alb, kZ * (0.55 + 0.9 * w4.y), clamp(pok, 0.0, 1.0) * mix(0.85, 0.96, dlugi)); } }
+    if (br4 > 0.002) { float prog = 1.0 - br4 * mix(0.75, 1.15, dlugi), miZ = smoothstep(0.00006, 0.0002, gTwPx), kz1 = szumT(vec3(p.x * 700.0, p.y * 260.0, p.z * 700.0) + 3.0), kz2 = szumT(vec3(p.x * 1600.0, p.y * 520.0, p.z * 1600.0)), rzZ = 4.0 * br4 * (1.0 - br4), pok = dlugi > 0.5 ? mix(smoothstep(0.2, 0.55, w4.x) * smoothstep(-0.03, 0.16, br4 * 1.18 - clamp((w4.y - 0.2) / 0.6, 0.0, 1.0)), smoothstep(0.1, 0.95, br4 + ((kz1 - 0.5) * 0.9 + (kz2 - 0.5) * 0.5) * rzZ) * 0.94, miZ) : w4.x * br4 * (0.55 + 0.45 * g) * smoothstep(prog - 0.4, prog + 0.3, 0.4 + 0.6 * w4.y);
+      alb = mix(alb, mix(alb * 0.62, kZ, 0.4), br4 * mix(1.0, br4, dlugi) * w4.z * mix(0.55, 0.9, dlugi)); alb = mix(alb, kZ * mix(0.55 + 0.9 * w4.y, 0.5 + 0.65 * kz1 + 0.5 * kz2, miZ * dlugi), clamp(pok, 0.0, 1.0) * mix(0.85, 0.96, dlugi)); } }
 #else
   float szB = szumT(p * 380.0);
   float kropki = mix(0.55, 1.0, szumT(p * 420.0 + 7.0)) * mix(0.7, 1.0, szumT(p * 140.0));
@@ -463,7 +475,7 @@ function przygotujMaterial(m: THREE.Material, p: ParametryTwarzy, trybWlosow = 1
       .replace("roughnessFactor = zPolysk(roughnessFactor);", "#ifdef SKORA_4K\n  roughnessFactor = mix(mix(roughnessFactor, mix(0.6, 0.37, gTwZ.b) * (1.0 + (0.5 - gTwN.b) * 0.25), gTwW), 0.86, gTwWl);\n#endif\n  roughnessFactor = zPolysk(roughnessFactor);\n#ifndef SKORA_4K\n  if (uOczy3d > 0.5) roughnessFactor *= 1.0 - 0.45 * strefaT(vTw);\n#endif\n  roughnessFactor *= 1.0 - 0.45 * uSkMokro; diffuseColor.rgb *= 1.0 - 0.08 * uSkMokro; // 2.1.20: mokra skóra w deszczu\n#ifdef SKORA_4K\n  roughnessFactor = mix(roughnessFactor, 0.06, gKrW); diffuseColor.rgb *= 1.0 - 0.3 * gKrW * smoothstep(0.0011, 0.0002, gKrH);\n#endif\n  if (uOczy3d > 0.5) roughnessFactor = mix(roughnessFactor, 0.12, zMenisk(vTw)); // G50: film łzowy na brzegu powieki — ostry, wilgotny blik")
       .replace("vec3 twarzKolor(vec3 alb){", GLSL_AO_TWARZY + "float strefaT(vec3 p){ float ax = abs(p.x); return clamp((smoothstep(0.0, 0.04, p.y) * smoothstep(0.075, 0.05, p.y) * smoothstep(0.06, 0.03, ax) + exp(-pow(ax / 0.008, 2.0) - pow((p.y + 0.02) / 0.022, 2.0)) + 0.7 * exp(-pow((ax - 0.045) / 0.014, 2.0) - pow((p.y + 0.03) / 0.01, 2.0)) + 2.0 * exp(-pow(ax / 0.015, 2.0) - pow((p.y + 0.0775) / 0.0045, 2.0))) * smoothstep(-0.01, 0.02, p.z), 0.0, 1.0); }\nvec3 twarzKolor(vec3 alb){");
   };
-  mat.customProgramCacheKey = () => (mW ? "twarzModelu44lw" : "twarzModelu44") + (s4 ? "s4" : "");
+  mat.customProgramCacheKey = () => (mW ? "twarzModelu47lw" : "twarzModelu47") + (s4 ? "s4" : "");
   mat.userData.twarz = uni;
   if (!s4) oznaczTSL(mat, "twarz", uni); // P16: port WebGPU (portyPostaci.ts — ta sama funkcja twarzy w TSL)
   return mat;
@@ -666,17 +678,20 @@ function liniaWlosowJS(az: number, p: ParametryTwarzy): number {
 }
 /** 2.1.20 (sesja 5): poziomy LOD 1/2 (scalony strój — atrybut _czesc): czapka włosów wg linii włosów osoby (zakola, łysina, uszy —
  *  jak farba w shaderze twarzy, w wierzchołkach) i oczy (tęczówka z DNA, białko) — bez przeskoku koloru głowy przy zmianie poziomu. */
+const WLOSY_LOD = new WeakSet<THREE.BufferAttribute>();
 function kolorujLod(root: THREE.Object3D, p: ParametryTwarzy, kW: THREE.Color, kS: THREE.Color, lysy: boolean): void {
   const ss = (e0: number, e1: number, x: number) => { const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
   const iris = new THREE.Color().setRGB(p.oczy[0], p.oczy[1], p.oczy[2], THREE.SRGBColorSpace), bial = new THREE.Color(0.78, 0.74, 0.7), c = new THREE.Color();
-  const kWD = kW.clone().lerp(new THREE.Color(1, 1, 1), 0.14); // połysk długich włosów z daleka (2.1.27)
+  const kWD = kW.clone().lerp(new THREE.Color(1, 1, 1), 0.015), jS = Math.min(1, (kS.r * 0.3 + kS.g * 0.6 + kS.b * 0.1) / 0.4); // połysk długich włosów z daleka (2.1.27); jasność skóry
   root.traverse((o) => {
     const m = o as THREE.Mesh; if (!m.isMesh || m.userData.czesc !== "StrojLod") return;
     const P = m.geometry.getAttribute("position"), nr = m.geometry.getAttribute("_czesc"), K = m.geometry.getAttribute("color") as THREE.BufferAttribute | undefined; if (!nr || !K) return;
+    if (!WLOSY_LOD.has(P as THREE.BufferAttribute)) { // bryła włosów 4 mm nad czaszką (raz na siatkę): rzadka siatka planu przecinała się ze skórą — łatki na głowie
+      WLOSY_LOD.add(P as THREE.BufferAttribute); const N = m.geometry.getAttribute("normal"); for (let i = 0; i < P.count; i++) if (Math.round(nr.getX(i)) === 9) P.setXYZ(i, P.getX(i) + N.getX(i) * 0.004, P.getY(i) + N.getY(i) * 0.004, P.getZ(i) + N.getZ(i) * 0.004); P.needsUpdate = true; }
     for (let i = 0; i < P.count; i++) {
       const n = Math.round(nr.getX(i)); if (n !== 9 && n !== 10) continue;
       const x = (P.getX(i) - DOPAS_T.x) * DOPAS_S, y = (P.getY(i) - DOPAS_T.y) * DOPAS_S, z = (P.getZ(i) - DOPAS_T.z) * DOPAS_S;
-      if (n === 10) { const os = Math.hypot(Math.abs(x) - 0.0296, y + 0.003); c.copy(bial).lerp(iris, os < 0.008 ? 0.8 : 0.35).multiplyScalar(0.8); } // z daleka oko to ciemniejsza plamka (tęczówka + cień powiek), nie białe „ślepia”
+      if (n === 10) { const os = Math.hypot(Math.abs(x) - 0.0296, y + 0.003); c.copy(bial).lerp(iris, os < 0.008 ? 0.8 : 0.35).multiplyScalar(0.3 + 0.12 * jS); } // z daleka oko to ciemniejsza plamka (tęczówka, rzęsy i cień powiek razem), nie białe „ślepia”
       else {
         const qy = y - 0.012, qz = z + 0.072, r = Math.hypot(x, qy, qz), el = Math.asin(Math.max(-1, Math.min(1, qy / r))), az = Math.abs(Math.atan2(x, qz));
         let w = lysy ? 0 : ss(-0.012, 0.012, el - liniaWlosowJS(az, p) + 0.04);
