@@ -14,7 +14,7 @@ import { napisNaKoszulce } from "../../engine/napisKoszulki";
 import { krojNaKoszulce } from "../../engine/wygladDodatki";
 import { dzisiaj as dzisiajUrazu } from "../../engine/urazy";
 import { maskaZawodnika, ubiorZawodnika, type Ubior, type WarunkiUbioru } from "../../engine/generatorUbioru";
-import { organizatorUbioru, warunkiUbioru, strojUbioru, opcjeModeluUbioru, warstwyPoUtworzeniu, nalozWierzch, zdejmijWierzch, opcjeSedziego3d, warstwySedziego, piasekNaPostaci, mokreSkarpety } from "../ubior3d";
+import { organizatorUbioru, warunkiUbioru, strojUbioru, opcjeModeluUbioru, warstwyPoUtworzeniu, nalozWierzch, zdejmijWierzch, opcjeSedziego3d, warstwySedziego, piasekNaPostaci, mokreSkarpety, opaskiStop3d } from "../ubior3d";
 import { pogodaUbioruMeczu } from "../three/pogodaSwiatlo/plan";
 import { producentKlubu } from "../../engine/generatorReklamStroju/sponsorzyKlubu";
 import { rozgrywkiMeczu } from "../../engine/generatorNaszywek/rozgrywki";
@@ -225,7 +225,7 @@ export function zarejestrujUbiorPostaci(): void {
     const pk = pamiec.get(k.m)?.projekty.get(`${k.sd}|${k.bramkarz}`);
     if (pk && p.rig?.stroj) wlaczRekawy(p.rig.stroj.kosz, pk.rekawy, pk.pt.gotowe, { poz: "vPozM", kotwica: "diffuseColor.rgb = mix(cT, cP, przod);" });
     // 2.2.0: plaża (postać boso) — piasek na nogach i stroju od pierwszej minuty (rozgrzewka), dalej rośnie z minutami (hak zdarzeń)
-    if (k.hala && p.rig?.korzen.userData.boso) { const pm = pamiecMeczu(k); (pm.plaza ??= new Set()).add(p); piasekNaPostaci(p.rig, iloscPiasku(k.m)); }
+    if (k.hala && p.rig?.korzen.userData.boso) { const pm = pamiecMeczu(k); (pm.plaza ??= new Set()).add(p); piasekNaPostaci(p.rig, iloscPiasku(k.m)); opaskiStop3d(p.rig, { id: k.id, dna: k.zawodnik?.dna }); }
     if (!k.hala && p.rig?.stroj) { const pm = pamiecMeczu(k); pm.postacie.add(p); stanyMeczow.set(k.m, k.s); stanStrojowMeczu(k.m, k.s, pm, p); }
     if (!k.hala && p.rig) { const pm = pamiecMeczu(k); pm.wyjscie.set(p, k); if (pm.wBluzach) bluzaWyjscia(p, k, pm); } // postać zbudowana w trakcie wyjścia — też w bluzie
   });

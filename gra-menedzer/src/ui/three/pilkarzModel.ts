@@ -815,11 +815,21 @@ function indeksLod(src: THREE.BufferGeometry, cywil: boolean, boso = false): THR
   const stroj = boso && src.userData.scalone !== "SkoraLod";
   const ukryj = (v: number) => { const n = Math.round(nr.getX(v));
     if (boso && P.getY(v) < (stroj ? 0.2 : 0.5)) return true; // 2.2.0: stopa i łydka na każdym planie z siatki „Stopy” (dawniej but w kolorze skóry: czarna podeszwa, szpara w kostce)
+    if (!boso && !cywil && src.userData.scalone === "SkoraLod" && P.getY(v) < 0.33) return true; // 2.2.0: łydka zawsze pod getrem (najniższy brzeg 0,34 m) — skóra rzucała na getr cień: ciemne plamy na goleni z daleka
     if (stroj && n === 6) return true; // getr; stopa i kostka (7–8) zostają w kolorze skóry (skoraJednolita.ujednolicSkore)
     return cywil ? n === 5 || n === 6 || n === 7 || n === 3 || (n === 0 && P.getY(v) < 0.98) : n === 11; };
   const wy: number[] = []; for (let t = 0; t < ix.count; t += 3) { const a = ix.getX(t), b = ix.getX(t + 1), c = ix.getX(t + 2); if (!(ukryj(a) && ukryj(b) && ukryj(c))) wy.push(a, b, c); }
   const at = wy.length === ix.count ? ix : new THREE.BufferAttribute(P.count > 65535 ? Uint32Array.from(wy) : Uint16Array.from(wy), 1);
   zap[kl] = at; LOD_IX.set(src, zap); return at;
+}
+/** 2.2.0 UBIÓR: w siatkach planu średniego i dalekiego jedna trzecia trójkątów getra i skarpety miała normalne odwrócone względem ściany
+ *  (uproszczenie siatki) — na goleniach ciemne plamy z kamery TV. Normalna wierzchołka zgodna ze średnią swoich ścian; raz na geometrię. */
+function naprawNormalneNog(g: THREE.BufferGeometry): void {
+  const N = g.getAttribute("normal"), P = g.getAttribute("position"), C = g.getAttribute("_czesc"), I = g.getIndex(); if (!N || !C || !I || g.userData.normalneNog) return; g.userData.normalneNog = true;
+  const noga = (i: number) => { const n = Math.round(C.getX(i)); return n >= 6 && n <= 8; }, suma = new Map<number, THREE.Vector3>(), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+  for (let t = 0; t < I.count; t += 3) { const v = [I.getX(t), I.getX(t + 1), I.getX(t + 2)]; if (!noga(v[0])) continue; a.fromBufferAttribute(P, v[0]); b.fromBufferAttribute(P, v[1]).sub(a); c.fromBufferAttribute(P, v[2]).sub(a); const f = b.clone().cross(c); for (const i of v) (suma.get(i) ?? suma.set(i, new THREE.Vector3()).get(i)!).add(f); }
+  const o = new Float32Array(N.count * 3); for (let i = 0; i < N.count; i++) { a.fromBufferAttribute(N, i); const f = suma.get(i); if (f && f.lengthSq() > 1e-16) { f.normalize(); if (f.dot(a) < 0.3) a.copy(f); } o.set([a.x, a.y, a.z], i * 3); }
+  g.setAttribute("normal", new THREE.BufferAttribute(o, 3));
 }
 const REKAW_GEO = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
 function rekawNaPrzedramieniu(g: THREE.BufferGeometry, gr = 0.012): THREE.BufferGeometry {
@@ -942,7 +952,7 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
   // Geometria współdzielona (wierzchołki, wagi, morfy), własny tylko atrybut koloru. Przełączanie: ustawLod(g, n).
   const projL = lekka || o.cywil ? undefined : o.projekt; // projekt kompletu — wzór na LOD 1/2 z tej samej tekstury
   for (const sm of lodScalone) {
-    const grupa = sm.geometry.userData.scalone as string, src = sm.geometry, nr = src.getAttribute("_czesc"), P = src.getAttribute("position");
+    const grupa = sm.geometry.userData.scalone as string, src = sm.geometry, nr = src.getAttribute("_czesc"), P = src.getAttribute("position"); if (grupa === "StrojLod") naprawNormalneNog(src);
     const geo = new THREE.BufferGeometry(); for (const k of Object.keys(src.attributes)) geo.setAttribute(k, src.attributes[k]);
     for (const k of Object.keys(src.morphAttributes)) geo.morphAttributes[k] = src.morphAttributes[k];
     geo.morphTargetsRelative = src.morphTargetsRelative; geo.setIndex(indeksLod(src, c4k, !!o.boso)); geo.userData = src.userData; geo.boundingSphere = src.boundingSphere;

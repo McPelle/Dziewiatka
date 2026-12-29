@@ -15,6 +15,7 @@ import type { AiZewnetrzne } from "../mecz3d/rdzen/hakAI";
 import { aiSedziowHaliDlaRdzenia } from "../../engine/aiSedziow3d";
 import { RUCH_HALI, type DecyzjeSedziow, type Gest, type MigawkaSedziow } from "../../engine/aiSedziow3d";
 import type { MinutaFP } from "../../engine/futsalPlaza/minutaFP";
+import { rezerwowiNaLawceFP } from "./lawkaFP";
 import { strojeMeczuFP } from "./strojeFP";
 import { obsadaFP } from "../../engine/futsalPlaza/sedziowie";
 import type { FazaFP } from "../../engine/futsalPlaza/oprawaTV";
@@ -113,6 +114,10 @@ export function scenaMeczuFP(s: StanGry, L: LigaFP, kol: number, m: MeczFP, obie
     nazwy, zawodnik: (id) => { const n = Number(id.split(":").pop()); return Number.isFinite(n) ? { numer: n + 1 } : undefined; }, // numery 1–5 (bramkarz „1” — UEFA Futsal CL art. 37.01)
   };
   const termin = terminScenyFP(L, kol, s);
-  return { hala, dyscyplina: { ...profilDyscypliny3d(L.dysc, { obiekt }), dyscyplina: L.dysc, przedmecz: wyjsciePlazyFP(L, rozgrywki) }, ...(termin ? { termin } : {}), stroje: strojeMeczuFP(nazwy, L.nazwa, L.poziom) }; // 2.1.27: wyjście na plaży wg rangi (przedmecz), termin plaży
+  const stroje = strojeMeczuFP(nazwy, L.nazwa, L.poziom), profil = profilDyscypliny3d(L.dysc, { obiekt }), miejsca = profil.szczegoly?.lawki;
+  // 2.2.0: rezerwowi w znacznikach na ławkach obiektu (lawkaFP)
+  const obiektZLawka: typeof profil.obiekt = (lekka) => { const st = profil.obiekt(lekka);
+    if (pelne && stroje && miejsca) st.grupa.add(rezerwowiNaLawceFP({ s, lawka: [ka.lawka, kb.lawka], stroje, miejsca, plaza: L.dysc === "plaza", ...(termin?.temp != null ? { temp: termin.temp } : {}), poziom: L.poziom ?? 1, nazwy }, lekka)); return st; };
+  return { hala, dyscyplina: { ...profil, obiekt: obiektZLawka, dyscyplina: L.dysc, przedmecz: wyjsciePlazyFP(L, rozgrywki) }, ...(termin ? { termin } : {}), stroje }; // 2.1.27: wyjście na plaży wg rangi (przedmecz), termin plaży
 }
 

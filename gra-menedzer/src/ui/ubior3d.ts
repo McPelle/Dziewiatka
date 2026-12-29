@@ -30,6 +30,7 @@ import { ustawStanStroju } from "./three/zasoby/tkaniny";
 import { mapyDzianiny } from "./three/postac4k/dzianina4k";
 import { zrodlo4k } from "./jakosc4k/tekstury3d";
 import type { Zawodnik } from "../engine/types";
+import { h32 } from "../engine/generatorUbioru/wspolne";
 import { kolorBielizny, krojTermo, ubiorZawodnika, type Ubior, type WarunkiUbioru, type StrojUbioru, type Wierzch, type Organizator, type DlugoscLajkr } from "../engine/generatorUbioru";
 import type { Rozgrywki } from "../engine/generatorNaszywek/typy";
 
@@ -182,10 +183,25 @@ export function nalozWierzch(rig: Rig | undefined, w: Wierzch | null, lekka = fa
     const zakryj = cz === "Koszulka" || (cz === "Przedramie" && w.rekaw === "dlugi") || (w.dlugi && (cz === "Spodenki" || cz === "Lajkry"));
     sm.material = zakryj ? (cz === "Przedramie" ? matRek : mat) : orig;
   });
+  wierzchNaLod(rig, w);
   const gps = rig.korzen.getObjectByName("modulGps"); if (gps) gps.visible = false; // 1.19 C: moduł GPS pod kurtką niewidoczny
   nadrukPlecowPodWierzchem(rig, true);
   koszulkaPodWierzchem(rig, true); // 2.1.11: kurtka / znacznik na spodenkach, nie wpuszczone w spodenki jak koszulka meczowa
   znakiWierzchu(rig, w, herb);
+}
+/** 2.2.0: wierzch także na planie średnim i dalekim (kamera TV): kolory wierzchołków scalonych siatek osoby — tułów, rękawy (długi rękaw
+ *  zakrywa przedramię), przy parce spodenki. Dotąd z daleka znikały kurtki i znaczniki (tylko siatki planu bliskiego). null — oryginał. */
+function wierzchNaLod(rig: Rig, w: Wierzch | null) {
+  rig.korzen.traverse((o) => { const m = o as THREE.Mesh, cz = m.userData?.czesc; if (!m.isMesh || (cz !== "StrojLod" && cz !== "SkoraLod")) return;
+    const g = m.geometry, C = g.getAttribute("color") as THREE.BufferAttribute | undefined, N = g.getAttribute("_czesc"), P = g.getAttribute("position"), W = g.getAttribute("aWzorL") as THREE.BufferAttribute | undefined; if (!C || !N) return;
+    const ud = m.userData as { lodBezWierzchu?: { c: Float32Array; w?: Float32Array } };
+    if (ud.lodBezWierzchu) { (C.array as Float32Array).set(ud.lodBezWierzchu.c); if (W && ud.lodBezWierzchu.w) (W.array as Float32Array).set(ud.lodBezWierzchu.w); if (!w) delete ud.lodBezWierzchu; }
+    else if (w) ud.lodBezWierzchu = { c: Float32Array.from(C.array as Float32Array), ...(W ? { w: Float32Array.from(W.array as Float32Array) } : {}) };
+    if (w) { const k = new THREE.Color(w.kolor), r = w.pod ? new THREE.Color(w.pod.kolor) : k, dlugi = w.rekaw === "dlugi" || !!w.pod, bez = w.rodzaj === "znacznik" || w.rodzaj === "bezrekawnik";
+      for (let i = 0; i < C.count; i++) { const n = Math.round(N.getX(i)), rekaw = Math.abs(P.getX(i)) > 0.21; let c: THREE.Color | null = null, s = 1;
+        if (cz === "StrojLod") { if (n === 4) c = rekaw ? (bez && !w.pod ? null : r) : k; else if (n === 5 && w.dlugi) c = k; } else if (n === 1 && dlugi) { c = r; s = 1.45; } // ×1,45 — tekstura skóry (jak pilkarzModel)
+        if (c) { C.setXYZ(i, c.r * s, c.g * s, c.b * s); if (W && n === 4) W.setX(i, 0); } } }
+    C.needsUpdate = true; if (W) W.needsUpdate = true; });
 }
 /** 2.1.24 [stroje] (zrzuty przedmeczu S3: nazwisko na bluzie w tunelu): numer i nazwisko z pleców koszulki to osobna płaszczyzna
  *  przyczepiona do kręgosłupa (pilkarzModel: rig.stroj.nr, polygonOffset — zawsze nad tkaniną), więc podmiana materiału koszulki
@@ -242,7 +258,7 @@ export function znakiOdziezyKlubu(rig: Rig | undefined, o: { marka?: string; kol
 }
 /** Zdejmuje wierzch (wejście na boisko: rezerwowy zdejmuje kurtkę albo znacznik). */
 export function zdejmijWierzch(rig: Rig | undefined) {
-  if (rig) usunZnakiWierzchu(rig);
+  if (rig) { usunZnakiWierzchu(rig); wierzchNaLod(rig, null); }
   rig?.korzen.traverse((o) => { const sm = o as THREE.Mesh; if (sm.isMesh && sm.userData.matOrig) { sm.material = sm.userData.matOrig as THREE.Material; delete sm.userData.matOrig; } });
   const gps = rig?.korzen.getObjectByName("modulGps"); if (gps) gps.visible = true;
   if (rig) { nadrukPlecowPodWierzchem(rig, false); koszulkaPodWierzchem(rig, false); }
@@ -363,7 +379,7 @@ function getryKompletu(rig: Rig, ub: Ubior) {
     // 2.2.0: plan średni i daleki (kamera TV) pokazuje TEN SAM ubiór nóg co zbliżenie: brzeg getra na wysokości wariantu, dzianina nad
     // kolanem, długie lajkry (dawniej z daleka każdy miał getr do 0,506 m i gołe kolana — ubiór „przeskakiwał” przy zmianie planu)
     if (cz === "StrojLod" && getrZeSkory4k(rig)) goraGetraLod(sm.material as THREE.Material).value = Math.min(9, n.getry.wariant === "nadKolano" ? 9 : goraGetra4k(n.getry.wariant, n.getry.gora));
-    if (cz === "SkoraLod") { const L = lajkryWSkorze(sm.material as THREE.Material), nad = n.getry.wariant === "nadKolano"; L.uGetUkryj.value = 0; L.uGetK.value.copy(kolor).multiplyScalar(1 / 0.86); L.uGetOd.value = nad ? 0.49 : 9; L.uGetDo.value = nad ? n.getry.gora : 9; }
+    if (cz === "SkoraLod") { const L = lajkryWSkorze(sm.material as THREE.Material), nad = n.getry.wariant === "nadKolano"; L.uGetUkryj.value = nad ? 0 : 1; /* skóra pod getrem nie przebija kropkami */ L.uGetK.value.copy(kolor).multiplyScalar(1 / 0.86); L.uGetOd.value = nad ? 0.21 : 0.2; L.uGetDo.value = nad ? n.getry.gora : goraGetra4k(n.getry.wariant, n.getry.gora) - 0.012; }
     if (cz !== "Getry") return;
     const U = getryWMaterial(sm.material as THREE.Material);
     const prog = (rig as { styl?: { getry?: number } }).styl?.getry ?? 9; // próg getra opuszczonego w modelu (DNA) — ten sam co w pilkarzModel
@@ -601,4 +617,12 @@ export function piasekNaPostaci(rig: Rig | undefined, ile: number) {
   if (!rig) return; const st = rig.stroj;
   rig.korzen.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && (m.userData.czesc === "Skora" || m.userData.czesc === "Stopy")) bieliznaWSkorze(m.material as THREE.Material).uPiasek.value = ile; });
   for (const x of [st?.kosz, st?.spod]) if (x) ustawStanStroju(x, { brud: 0.06, bloto: ile * 0.55, mokro: 0, piasek: true });
+}
+/** 2.2.0 (plaża): elastyczne opaski na stopach — część zawodników (nawyk z DNA: ~22% śródstopie, ~10% także kostka); pięta i palce zawsze
+ *  odsłonięte (Beach Soccer Laws, Law 4). Kolor bez wymogu w przepisie: cielisty, biały albo czarny; odsetki — MODEL. */
+export function opaskiStop3d(rig: Rig | undefined, o: { id: string; dna?: number }): number {
+  if (!rig?.korzen.userData.boso) return 0; const h = h32(`${o.dna ?? ""}:${o.id}:opaskaStop`), x = h % 100, w = x < 10 ? 2 : x < 32 ? 1 : 0; if (!w) return 0;
+  const c = new THREE.Color(["#d8b591", "#f1efe8", "#1b1b1d"][(h >>> 8) % 3]);
+  rig.korzen.traverse((q) => { const m = q as THREE.Mesh; if (m.isMesh && m.userData.czesc === "Stopy") bieliznaWSkorze(m.material as THREE.Material).uOpStop.value.set(c.r, c.g, c.b, w); });
+  return w;
 }
