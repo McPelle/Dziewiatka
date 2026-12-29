@@ -21,6 +21,8 @@ import { uriObrazka } from "../three/Konferencja3D";
 import { utworzRenderer, type UchwytRenderera } from "../three/renderer/utworzRenderer";
 import { odswiezLicznikFps, ustawDopisekFps } from "../three/renderer/licznikFps";
 import { swiatla, zbudujStadion, ustawWymiaryBoiska } from "../three/stadion3d";
+import { mrozDachu } from "../three/dachMroz";
+import { zalobaMeczu } from "./realiaMeczu";
 import { przygotujUbiorStadionu } from "../three/ubiorStadionuMeczu";
 import { misaNocaTV, tlumTV } from "./tlumTV";
 import { podlozeZProfilu, wymiaryZProfilu } from "./dyscyplinaSceny";
@@ -222,6 +224,8 @@ const ZBLIZENIE = { ekspozycja: 0.85, /* 2.1.26: 0,72 → 0,85 — zbliżenie dn
 /** cieszynki na stojąco (pętla w ruchStudio) — kolejne po pierwszej w czasie jednej cieszynki (2.1.27) */
 const STOJACE_RADOSCI = ["radoscSalut", "radoscNiebo", "radoscHerb", "radoscUcho", "radoscTaniec", "radoscKolyska"];
 const KLIP_CIESZYNKI: Record<number, string> = { 0: "radoscNiebo", 1: "radoscTaniec", 2: "radoscGwiazda", 3: "radoscSlizgKolana", 4: "radoscHerb", 5: "radoscSalut" };
+/** 2.2.0: wariant planu cieszynki (three/realizm3d/cieszynki) → klip; „nazwisko” — klipu brak, gra firmowa */
+const KLIP_WARIANTU: Record<string, string> = { samolot: "radoscSamolot", cisza: "radoscUcho", skromnie: "radoscPiesc" };
 /** mnożnik barw RGB korekty kadru (lekko ciepło: murawa wzorca H ≈ 95°, B−Y ujemne). MODEL. */
 const TON_KADRU: [number, number, number] = [1.02, 1.0, 0.94], TON_KADRU_NOC: [number, number, number] = [1.0, 1.0, 0.97];
 const NOC_TV = { misa: 0.28, krzesla: 0.28, tlum: 0.25, tlumKoniec: 0.55, winieta: 0.58, bloom: 0.45, promien: 0.22, prog: 2.2, gora: 0.95 }, WINIETA_DZIEN = 0.12;
@@ -371,7 +375,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       if (sw.slonce) { const ms = bokMapyCieni(reg.jakosc, ios); sw.slonce.castShadow = reg.jakosc.cienie > 0 && !(noc && reg.jakosc.cienie > 1); sw.slonce.shadow.mapSize.set(ms, ms); } // noc: poświata bez własnego cienia, gdy cienie dają jupitery
       // ubiór stadionu wg rozgrywek (sesja 7, ubiorStadionuMeczu): reklamy z umów / czysty stadion UEFA, tablica wg szczebla, oprawa, LED
       fz("d_przedUbiorem"); const ubP = dys ? null : przygotujUbiorStadionu(s, m); fz("d_ubiorStadionu");
-      const stad = dys ? dys.obiekt(lekka) : zbudujStadion(s, ubP!.obiekt(kD), { tablica: ubP!.tablica, noc, wieczor, snieg: pogodaW === "snieg", deszcz: pogodaW === "deszcz", widzowie: o.widzowie ?? reg.jakosc.tlum, lekka,
+      const stad = dys ? dys.obiekt(lekka) : zbudujStadion(s, ubP!.obiekt(kD), { tablica: ubP!.tablica, noc, wieczor, snieg: pogodaW === "snieg", deszcz: pogodaW === "deszcz", mroz: mrozDachu(pm.plan?.temp, m.realizm?.pogoda), widzowie: o.widzowie ?? reg.jakosc.tlum, lekka,
         // kibice 3D z postaci 4K w bliskich rzędach (sesja 5, d1f4aff5) także na słabszych szczeblach; dalej sylwetki + ton sektora (tlumTV)
         ...(KIBICE_3D[reg.jakosc.nazwa] ? { kibice3d: KIBICE_3D[reg.jakosc.nazwa] } : {}),
         // 2.1.25 (S7, b95db55fe): budowa w krokach — od razu boisko z bandami, reszta w stad.kroki (wykonane niżej, przed scena.add)
@@ -488,8 +492,9 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       // G41 (S7, 2.1.27): opaska kapitana w hali i na plaży z tego samego wzoru co 11 × 11 (znak rozgrywek z projektu kompletu, herb)
       const opaskaSd = ([m.dom, m.gosc] as const).map((z, sd) => { if (HALA) { try { const pr = HALA.h.projekt?.(sd as 0 | 1); return opaskaHali({ dyscyplina: HALA.h.zrodlo.dyscyplina, druzyna: { id: z.klubId, nazwa: HALA.h.nazwy[sd] }, barwy: ((k) => (k && kontrastKolorow(k.baza, k.dodatek) >= 1.5 ? [k.baza, k.dodatek] as [string, string] : barwyKlubu(HALA.h.nazwy[sd])))((sd === 0 ? o.stroje?.dom : o.stroje?.gosc)?.pole), naszywki: pr?.naszywki, herb: pr?.herb }) ?? OPASKA_ZAPAS; } catch { return OPASKA_ZAPAS; } } try { return strojMeczu(s, m, z.klubId, { bezEdycji: true, kit: (sd === 0 ? o.stroje?.dom : o.stroje?.gosc)?.pole }).opaski(true)?.kapitan ?? OPASKA_ZAPAS; } catch { return OPASKA_ZAPAS; } });
       const kolorKoszulki = new Map<string, string>();
+      const ZALOBA = !HALA && zalobaMeczu(s, m) ? { kolor: "#111111" } : null; // 2.2.0: czarna opaska żałobna u każdego zawodnika (pamięć zmarłego kibica)
       const nalozOpaske = (id: string, kap: boolean) => { const p = postacie.get(id), c = od.ciala.get(id); if (!p?.rig || !c) return;
-        try { opaskaKapitana3D(p.rig, kap ? opaskaSd[c.sd] : null, lekka, kolorKoszulki.get(id)); } catch { /* model bez rig */ } };
+        try { opaskaKapitana3D(p.rig, kap ? opaskaSd[c.sd] : null, lekka, kolorKoszulki.get(id), ZALOBA); } catch { /* model bez rig */ } };
       const kapHali = [...kapitanowie] as typeof kapitanowie; // hala / plaża: kapitanowie z protokołu
       const aktualizujOpaski = () => {
         // 2.2.0 hala / plaża: kapitan poza boiskiem (wykluczenie) → pierwszy zawodnik z pola składu, który gra; kapitan, który gra, nosi ją sam (MODEL)
@@ -540,7 +545,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         // opaska kapitana (Przepis 4 — 11 × 11 i hala / plaża): 11 × 11 — hierarchia kapitanów silnika; hala — kapitan z protokołu
         // albo pierwszy zawodnik z pola składu (MODEL do czasu protokołu sesji 3); bryła na lewym ramieniu (wyglad3d2110)
         kolorKoszulki.set(id, kos);
-        if (p.rig && id === kapitanowie[c.sd]) { try { opaskaKapitana3D(p.rig, opaskaSd[c.sd], lekka, kos); } catch { /* model bez rig */ } }
+        if (p.rig && (ZALOBA || id === kapitanowie[c.sd])) { try { opaskaKapitana3D(p.rig, id === kapitanowie[c.sd] ? opaskaSd[c.sd] : null, lekka, kos, ZALOBA); } catch { /* model bez rig */ } }
         if (p.rig && br && dys) { try { const oc = ochraniaczeBramkarzaFP(id, dys.dyscyplina as "futsal" | "plaza", kit?.spodenki ?? "#111111"); if (oc.kolana) ochraniaczeKolan(p.rig, oc.kolana); if (oc.lokcie && !oh.dlugiRekaw) ochraniaczeLokci(p.rig, oc.lokcie, lekka); } catch { /* model bez rig */ } } // 2.2.0: miękkie ochraniacze (Przepis 4.4)
         wywolajHakiPostaci(p, kh); // [mecz3d] 2.1.24: hak sesji 5 (generator ubioru) — warstwy po budowie
         p.g.traverse((x) => { if ((x as THREE.Mesh).isMesh) (x as THREE.Mesh).castShadow = reg.jakosc.cienie > 1; });
@@ -826,10 +831,10 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
             } }
           // AI sesji 6 „wolaPilke”: kolega w miejscu / truchcie podnosi rękę (w biegu woła samym wybiegiem — README sesji 6)
           // cieszynka strzelca (rdzeń: id3d z profilu kreatora, bieg do narożnika / ławki / trybun): klip studia, gdy dobiegł albo w miejscu
-          { const cz = od.cieszy; if (cz && cz.kto === id && od.t < cz.do && (Math.hypot(c.v[0], c.v[1]) < 1.2 || cz.id3d === 0 || cz.id3d === 4)) {
+          { const cz = od.cieszy; if (cz && cz.kto === id && od.t < cz.do && cz.id3d !== 6 && (Math.hypot(c.v[0], c.v[1]) < 1.2 || cz.id3d === 0 || cz.id3d === 4)) {
             // 2.1.27 (koordynator): jeden gol = jedna cieszynka od początku do końca (klip w pętli — ruchStudio); kolejny gol tej osoby
             // w meczu = następna gotowa cieszynka na stojąco (kolejność stała z osoby); ślizg, na kolana, gwiazda — jak w profilu
-            const k0 = KLIP_CIESZYNKI[cz.id3d] ?? "radoscNiebo", i0 = STOJACE_RADOSCI.indexOf(k0);
+            const k0 = (cz.wariant && KLIP_WARIANTU[cz.wariant]) || (KLIP_CIESZYNKI[cz.id3d] ?? "radoscNiebo"), i0 = STOJACE_RADOSCI.indexOf(k0);
             const nGol = od.zdarzenia.filter((z) => z.typ === "gol" && z.kto === id && z.t < cz.od - 0.01).length;
             const klip = nGol === 0 || i0 < 0 ? k0 : STOJACE_RADOSCI[(i0 + nGol) % STOJACE_RADOSCI.length];
             const ok = gestStudia(p, klip, 0.3); narz.cieszynka = { kto: id, id3d: cz.id3d, klip, gest: ok }; } }

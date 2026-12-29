@@ -19,6 +19,7 @@ import { producentKlubu } from "../../engine/generatorReklamStroju/sponsorzyKlub
 import { rozgrywkiMeczu } from "../../engine/generatorNaszywek/rozgrywki";
 import * as THREE from "three";
 import { strojMeczu } from "../naszywkiObraz";
+import { debiutuje, derbyMeczu, naszywkiDebiutu, sponsorzyNaMecz, zalobaMeczu } from "./realiaMeczu";
 import { malujProjekt, malujRekawy, projektZOpcji, wlaczRekawy } from "../three/wzorStroju";
 import type { ProjektTekstura } from "../three/pilkarzModel";
 import { bajtyTekstury, parametryAktywne } from "../jakosc4k/profil";
@@ -82,8 +83,8 @@ export function ubiorPostaciMeczu(k: KontekstPostaci, o: { /** 2.1.26 [stroje] (
 /** Strój meczu obu drużyn (naszywki, reklamy, nadruki wg rozgrywek) — raz na mecz. */
 function strojeSd(k: KontekstPostaci, p: PamiecMeczu): NonNullable<PamiecMeczu["strojSd"]> {
   if (!p.strojSd) {
-    const [d, g] = klubyMeczu(k.m);
-    const sm = (id: string, uSiebie: boolean) => { try { return strojMeczu(k.s, k.m as never, id, { uSiebie, data: k.data }); } catch { return null; } };
+    const [d, g] = klubyMeczu(k.m), derby = derbyMeczu(k.s, k.m), zaloba = zalobaMeczu(k.s, k.m); // 2.2.0: derby i żałoba jak stara scena
+    const sm = (id: string, uSiebie: boolean) => { try { return strojMeczu(k.s, k.m as never, id, { uSiebie, data: k.data, derby, zaloba }); } catch { return null; } };
     p.strojSd = [sm(d, true), sm(g, false)];
   }
   return p.strojSd;
@@ -115,13 +116,18 @@ function herbDruzyny(k: KontekstPostaci): string | undefined {
   try { return (kl && uriHerbu(kl)) || undefined; } catch { return undefined; }
 }
 
+/** Klucz projektu: drużyna, bramkarz i wariant debiutanta w Lidze Mistrzów (osobna naszywka na prawym rękawie). */
+function kluczProjektu(k: KontekstPostaci, p: PamiecMeczu): string {
+  const sm = k.hala ? null : strojeSd(k, p)[k.sd];
+  return `${k.sd}|${k.bramkarz}${sm && naszywkiDebiutu(sm) && debiutuje(k.s, k.id, k.data) ? "|deb" : ""}`;
+}
 /** 2.1.24: projekt kompletu 11 × 11 jak w starej scenie (three/Mecz3D.projektDruzyny): strojMeczu (naszywki rozgrywek, reklamy wg
  *  regulaminu, edycja okolicznościowa) → projektZOpcji → malujProjekt (tułów: sponsor na piersi, herb, producent) + malujRekawy
  *  (naszywka ligi / odznaka, sponsor rękawa). Nowa scena maluje projekt tylko w hali i na plaży — tu go dokładamy hakiem opcji.
- *  Bez wariantów kapitana / debiutu LM / zasłon UEFA (opaska kapitana i tak jest bryłą 3D sceny). Lekka scena i hala — bez projektu. */
+ *  2.2.0: zasłony sponsorów UEFA i osobny wariant z naszywką debiutu w LM; opaska kapitana jest bryłą 3D sceny. Lekka scena i hala — bez projektu. */
 function projektKompletu(k: KontekstPostaci): { pt: ProjektTekstura; rekawy: THREE.Texture } | null {
   if (k.lekka || k.hala || typeof document === "undefined") return null;
-  const p = pamiecMeczu(k), kl = `${k.sd}|${k.bramkarz}`;
+  const p = pamiecMeczu(k), kl = kluczProjektu(k, p);
   if (p.projekty.has(kl)) return p.projekty.get(kl)!;
   let wynik: { pt: ProjektTekstura; rekawy: THREE.Texture } | null = null;
   try {
@@ -136,7 +142,7 @@ function projektKompletu(k: KontekstPostaci): { pt: ProjektTekstura; rekawy: THR
       if (u4k) { zarejestrujTeksture(tex, { nazwa: "stroj-meczu", scena: "mecz", bajty: bajtyTekstury(2 * Rp, 2 * Rp) }); zarejestrujTeksture(texR, { nazwa: "rekawy-meczu", scena: "mecz", bajty: bajtyTekstury(2 * Rr, Rr) }); }
       const pt: ProjektTekstura = { tex, gotowe: { value: 0 } };
       const pr = projektZOpcji({ baza: k.kit.baza, dodatek: k.kit.dodatek, wzor: (k.kit.wzor ?? "jednolity") as never, spodenki: k.kit.dodatek, getry: k.kit.baza,
-        bramkarz: k.bramkarz, sponsorzy: sm.reklamy.naKoszulce, naszywki: sm.projekt, edycja: k.bramkarz ? undefined : sm.edycjaProjektu, herb: herbDruzyny(k) ?? null });
+        bramkarz: k.bramkarz, sponsorzy: sponsorzyNaMecz(k.s, k.m, k.sd, sm), naszywki: (kl.endsWith("|deb") && naszywkiDebiutu(sm)) || sm.projekt, edycja: k.bramkarz ? undefined : sm.edycjaProjektu, herb: herbDruzyny(k) ?? null });
       void Promise.all([malujProjekt(pr, Rp, c, { rekawy: "osobno" }), malujRekawy(pr, Rr, cR, { opaska3d: true, opaskiDrugie3d: true })])
         .then(() => { tex.needsUpdate = true; texR.needsUpdate = true; pt.gotowe.value = 1; }).catch(() => undefined);
       wynik = { pt, rekawy: texR };
@@ -217,7 +223,7 @@ export function zarejestrujUbiorPostaci(): void {
   zarejestrujHakPostaci((p, k) => {
     const ub = ubiorPostaciMeczu(k); if (ub) warstwyPoUtworzeniu(p.rig, ub);
     // rękawy: osobna tekstura (naszywka rozgrywek, sponsor rękawa) — jak stara scena (Mecz3D: wlaczRekawy po stworzPostac)
-    const pk = pamiec.get(k.m)?.projekty.get(`${k.sd}|${k.bramkarz}`);
+    const pmK = pamiec.get(k.m), pk = pmK?.projekty.get(kluczProjektu(k, pmK));
     if (pk && p.rig?.stroj) wlaczRekawy(p.rig.stroj.kosz, pk.rekawy, pk.pt.gotowe, { poz: "vPozM", kotwica: "diffuseColor.rgb = mix(cT, cP, przod);" });
     if (!k.hala && p.rig?.stroj) { const pm = pamiecMeczu(k); pm.postacie.add(p); stanyMeczow.set(k.m, k.s); stanStrojowMeczu(k.m, k.s, pm, p); }
     if (!k.hala && p.rig) { const pm = pamiecMeczu(k); pm.wyjscie.set(p, k); if (pm.wBluzach) bluzaWyjscia(p, k, pm); } // postać zbudowana w trakcie wyjścia — też w bluzie
