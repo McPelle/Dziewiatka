@@ -118,7 +118,7 @@ const SEGMENTY = 24;
 function PasekSily({ s, H, W, dol }: { s: StanSily; H: number; W: number; dol: number }) {
   const szer = Math.round(H * 0.5), wys = Math.max(9, Math.round(H * 0.03)), fs = Math.max(9, H * 0.027), n = Math.round(s.sila * SEGMENTY);
   return (
-    <View testID="pasek-sily" pointerEvents="none" style={{ position: "absolute", left: (W - szer) / 2, bottom: dol + Math.round(H * 0.045), width: szer, transform: [{ skewX: "-12deg" }] }}>
+    <View testID="pasek-sily" pointerEvents="none" style={{ position: "absolute", left: (W - szer) / 2, bottom: dol + Math.round(H * 0.255) /* nad mini-mapą, pod napisami komentarza */, width: szer, transform: [{ skewX: "-12deg" }] }}>
       <View style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: 3 }}>
         {[s.podpis, `${Math.round(s.sila * 100)}%`].map((x, i) => <Text key={i} style={{ color: i ? kolorSily(s.sila) : "#ffffff", fontWeight: "900", fontSize: fs, lineHeight: fs * 1.2, textShadowColor: "rgba(0,0,0,0.9)", textShadowRadius: 4, textShadowOffset: { width: 0, height: 1 } }}>{x}</Text>)}
       </View>
