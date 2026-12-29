@@ -12,8 +12,11 @@ import { nowaPilka } from "../../../src/ui/mecz3d/rdzen/pilka";
 
 export interface WynikTestu { gole: [number, number]; strz: number; celne: number; rozne: number; faule: number; spalone: number; zolte: number; czerwone: number; pod: number; podC: number; pos: number; xg: number; zmiany: number; min: number; krokow: number; ms: number; bledy: string[]; dystans: number; sprinty: number; vMax: number; wGrze: number; akcje: Akcje; rodzaje: Record<string, [number, number, number]> }
 /** Przebieg posiadań: ile, jak długie, dokąd doszły, czym się skończyły; ustawienie w kadrach (do obrazka). */
-export interface Akcje { ile: number; czas: number; tercja: number; pole: number; konce: Record<string, number>; strzaly: [number, number][]; tercjaKonce: Record<string, number>; kadry: { t: number; b: number[]; z: [number, number, number, number][]; opis: string }[]; slad: string[] }
+export interface Akcje { ile: number; czas: number; tercja: number; pole: number; konce: Record<string, number>; strzaly: [number, number, string, number][]; tercjaKonce: Record<string, number>; kadry: { t: number; b: number[]; z: [number, number, number, number][]; opis: string }[]; slad: string[] }
 export const przygotuj = (stroj: Record<string, number> = {}) => { Object.assign(STROJ, stroj); return wczytajDaneGry(); };
+const BAZA = { ...STROJ };
+/** parametry strojenia na jeden mecz (reszta jak w grze) */
+export const ustawStroj = (o: Record<string, number>) => { Object.assign(STROJ, BAZA, o); };
 let swiat: StanGry | null = null;
 /** Jeden mecz SI–SI od pierwszego do ostatniego gwizdka. */
 export function mecz(nr: number, minuty = 3, kadry = 0): WynikTestu {
@@ -26,7 +29,8 @@ export function mecz(nr: number, minuty = 3, kadry = 0): WynikTestu {
   while (!m.koniec && n < 60 * 60 * minuty * 8) {
     if (od.gotowa) { przed ??= przedMinuta(m); krokMinuty(s, m); if (kluczMinuty(m) !== przed.klucz) { od.minuta(wejscieMinuty(s, m, przed, znaniTu())); przed = null; } }
     const nz = od.zdarzenia.length; if (kadry) od.g.podglad ??= []; od.krok(1 / 60); n++; const g = od.g; if (kadry && g.podglad!.length) { A.slad.push(...g.podglad!); g.podglad = []; }
-    for (let i = nz; i < od.zdarzenia.length; i++) { const e = od.zdarzenia[i]; if (kadry) { const q = e.kto ? g.po.get(e.kto) : undefined; A.slad.push(`${od.t.toFixed(1)}   ${e.sd === undefined ? " " : e.sd ? "G" : "D"} ${e.typ}${e.typ === "podanie" && g.plan ? `/${g.plan.typ}` : ""} ${q?.slot ?? ""} ax ${((e.x ?? 0) * (e.sd ? -1 : 1)).toFixed(0)} z ${(e.z ?? 0).toFixed(0)}${e.dl ? ` dł ${e.dl.toFixed(0)}` : ""}${e.kmh ? ` ${e.kmh.toFixed(0)} km/h` : ""}${q ? ` pr ${g.presja(q).toFixed(2)}` : ""}${g.adresat && e.typ === "podanie" ? ` → ${g.adresat.slot} ax ${(g.adresat.c.p[0] * g.dr[g.adresat.sd].kier).toFixed(0)}` : ""}`); } if (e.typ === "strzal") { A.strzaly.push([Math.hypot(52.5 - (e.x ?? 0) * (e.sd ? -1 : 1), e.z ?? 0), g.strzal?.glowa ? 1 : 0]); koniecAkcji("strzał"); } else if (e.typ === "aut" || e.typ === "faul" || e.typ === "spalony") koniecAkcji(e.typ); else if (e.typ === "obok" && pos) koniecAkcji("za linię"); }
+    for (let i = nz; i < od.zdarzenia.length; i++) { const e = od.zdarzenia[i]; if (kadry) { const q = e.kto ? g.po.get(e.kto) : undefined; A.slad.push(`${od.t.toFixed(1)}   ${e.sd === undefined ? " " : e.sd ? "G" : "D"} ${e.typ}${e.typ === "podanie" && g.plan ? `/${g.plan.typ}` : ""} ${q?.slot ?? ""} ax ${((e.x ?? 0) * (e.sd ? -1 : 1)).toFixed(0)} z ${(e.z ?? 0).toFixed(0)}${e.dl ? ` dł ${e.dl.toFixed(0)}` : ""}${e.kmh ? ` ${e.kmh.toFixed(0)} km/h` : ""}${q ? ` pr ${g.presja(q).toFixed(2)}` : ""}${g.adresat && e.typ === "podanie" ? ` → ${g.adresat.slot} ax ${(g.adresat.c.p[0] * g.dr[g.adresat.sd].kier).toFixed(0)}` : ""}`); } if (e.typ === "strzal") { A.strzaly.push([Math.hypot(52.5 - (e.x ?? 0) * (e.sd ? -1 : 1), e.z ?? 0), g.strzal?.glowa ? 1 : 0, "obok", g.presja(g.po.get(e.kto!)!)]); koniecAkcji("strzał"); } if (A.strzaly.length && /^(gol|obrona|mur|slupek)$/.test(e.typ) && od.t - g.tKop < 3) A.strzaly[A.strzaly.length - 1][2] = e.typ; else if (e.typ === "aut" || e.typ === "faul" || e.typ === "spalony") koniecAkcji(e.typ); else if (e.typ === "obok" && pos) koniecAkcji("za linię"); }
+    if (g.faza === "gol" && g.tFazy < 0.05 && A.strzaly.length && od.t - g.tKop < 4) A.strzaly[A.strzaly.length - 1][2] = "gol";
     if (g.faza === "gra" && g.wl) { const x = g.b.p[0] * g.dr[g.wl.sd].kier; if (pos && pos.sd !== g.wl.sd) koniecAkcji(`strata ${pos.mx > 17.5 ? "w tercji ataku" : pos.mx > -10 ? "w środku" : "u siebie"}`); pos ??= { sd: g.wl.sd, t: od.t, mx: x, pole: false }; pos.mx = Math.max(pos.mx, x); if (x > 36 && Math.abs(g.b.p[2]) < 20) pos.pole = true; }
     if (kadry && n % 30 === 0 && od.t > 40 && A.kadry.length < kadry && g.faza === "gra" && g.posiada !== null && g.b.p[0] * g.dr[g.posiada].kier > 27) A.kadry.push({ t: od.t, b: [...g.b.p], opis: `${g.wl ? (g.wl.sd ? "G" : "D") : "wolna"} ${Math.floor(g.zegar / 60)}'`, z: g.zaw.filter((z) => !z.poza).map((z) => [z.c.p[0], z.c.p[1], z.sd, z === g.wl ? 1 : z.br ? 2 : 0]) }); if (od.g.faza === "gra") wGrze++;
     if (n % 600 === 0) for (const c of od.ciala.values()) if (!Number.isFinite(c.p[0] + c.p[1] + c.v[0])) { bledy.push(`NaN ${c.id}`); break; }
@@ -53,4 +57,16 @@ export function strzelnica(n = 240, sladS = ""): Record<string, Record<string, n
     const p = (q: number) => Math.round((100 * q) / n); wy[nazwa] = { "gole %": p(K.gol), "wzór %": wzor, "obrony %": p(K.obrona), "obok %": p(K.obok), "słupek %": p(K.slupek), "km/h": Math.round(v) };
   }
   return wy;
+}
+
+/** Rzuty rożne pod rząd: kto pierwszy przy piłce, ile strzałów i goli (wzór z prawdziwych meczów: atak pierwszy ok. 35–40%, strzał ok. 25–30%, gol ok. 3–4%). */
+export function rozne(n = 150): Record<string, number | string> {
+  const s = (swiat ??= nowaGra("Test silnika")), l = s.ligi[0].kluby, K = { atak: 0, obrona: 0, bramkarz: 0, nikt: 0, strzal: 0, gol: 0 }; let od!: OdgrywaczGra, wys = 0, nw = 0;
+  for (let i = 0; i < n; i++) {
+    if (i % 25 === 0) { const m: MeczLive = rozpocznijMeczNaZywo(s, l[(i / 25) % 18], l[(i / 25 + 5) % 18], { ziarno: 50 + i } as never); od = odgrywaczMeczu(s, m, { sedziowie: false }) as unknown as OdgrywaczGra; }
+    const g = od.g, sd = (i % 2) as 0 | 1; g.zd.length = 0; g.przerwa("rozny", sd, (sd ? -1 : 1) * 52.25, i % 4 < 2 ? 33.75 : -33.75, 0.1); let kto = "nikt", st = false, gol = false, kop = -1;
+    for (let t = 0; t < 900; t++) { g.krok(1 / 60); for (const e of g.zd) { if (e.r === "kop" && kop < 0) { kop = g.t; continue; } if (kop < 0) continue; if (kto === "nikt" && "kto" in e && e.kto && /przyjecie|strzal|kop|chwyt|obrona|blok|odbior/.test(e.r)) { kto = e.kto.br ? "bramkarz" : e.kto.sd === sd ? "atak" : "obrona"; if (e.r === "strzal" || e.r === "kop") { wys += g.b.p[1]; nw++; } } if (e.r === "strzal" && e.kto.sd === sd) st = true; if (e.r === "gol" && e.sd === sd) gol = true; } g.zd.length = 0; if ((g.faza as string) === "gol" || (kop > 0 && (g.t - kop > 5 || (g.faza as string) !== "gra"))) break; }
+    K[kto as "atak"]++; if (st) K.strzal++; if (gol) K.gol++;
+  }
+  const p = (q: number) => Math.round((100 * q) / n); return { "pierwszy atak %": p(K.atak), "obrona %": p(K.obrona), "bramkarz %": p(K.bramkarz), "nikt %": p(K.nikt), "strzał %": p(K.strzal), "gol %": p(K.gol), "wysokość kontaktu": Math.round((10 * wys) / Math.max(1, nw)) / 10 };
 }
