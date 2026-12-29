@@ -1,0 +1,4 @@
+# Kibice i służby z bliska — zdjęcia i test
+- `npx tsx scripts/kibice3d/test.ts` — sąsiedzi nie są identyczni, dłonie z palcami, liczba trójkątów, czapka, kamizelki, wierzch rezerwowego.
+- `node scripts/kibice3d/zrzuty.mjs <plik.jpg>` — kibice (geometria i materiał gry); `--osoby` — stewardzi, ochrona, porządkowy, fotoreporter, rezerwowy w znaczniku.
+- W scenach: `node scripts/mecz3d/zrzuty.mjs --kibice`, `node scripts/futsalPlaza3d/zrzutHali.mjs --kibice --tylko futsal|plaza`.

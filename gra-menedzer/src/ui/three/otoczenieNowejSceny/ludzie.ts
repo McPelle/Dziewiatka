@@ -289,9 +289,8 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
     const tg = Math.tan((((kamera as THREE.PerspectiveCamera | undefined)?.fov ?? 31) * Math.PI) / 360), hb = typeof innerHeight === "number" ? innerHeight : 900;
     const d = Math.max(0.5, p.g.getWorldPosition(_lp).distanceTo(kam)), px = ((p.g.scale.y || 1) * 1.8 / (2 * d * tg)) * hb;
     const akt = (p.g.userData.lodAkt as 0 | 1 | 2 | undefined) ?? 0, h = (n: 0 | 1 | 2) => (n === akt ? 1 : n < akt ? 1.15 : 1 / 1.15);
-    // wierzch rezerwowego (bluza, kurtka, znacznik) leży tylko na siatkach planu bliskiego — scalone plany 1/2 pokazałyby koszulkę
-    // meczową; dlatego w wierzchu bez planu średniego (pełna postać aż do 55 px, dalej sylwetka planu dalekiego)
-    const n: 0 | 1 | 2 = px >= PROG_LOD[0] * h(0) ? 0 : px >= PROG_LOD[1] * h(1) ? (wierzch ? 0 : 1) : 2;
+    // 2.2.0: wierzch rezerwowego (bluza, kurtka, znacznik) ma kolory także na planach 1/2 (wierzchLod.kolorWierzchuLod) — plan średni jak u innych
+    const n: 0 | 1 | 2 = px >= PROG_LOD[0] * h(0) ? 0 : px >= PROG_LOD[1] * h(1) ? 1 : 2; void wierzch;
     if (n !== akt) ustawLodSceny(p.g, n);
   };
   const czasyKrokow: number[] = []; // diagnostyka startu sceny (stan().kroki)

@@ -296,6 +296,16 @@ if (process.argv.includes("--koszt-kart")) {
 }
 // --tozsamosc (2.1.27, koordynator: nr 59 z włosami w dzień, łysy nocą): ten sam zawodnik wygląda tak samo niezależnie od pory dnia
 // i LOD — dla dnia (15:00) i nocy (20:30) spis każdej postaci na LOD 0 / 1 / 2 (narz.ustawLod): włosy (siatki kart i widoczność),
+// --kibice (2.2.0): trybuna główna 11 × 11 z bliska (kibice 3D) i sektor jak w kamerze TV; liczby rysowania
+if (process.argv.includes("--kibice")) {
+  const { p, c } = await strona("tempo=1&profil=iphone17promax" + (process.env.OP_HASZ ?? ""), UA17, { width: 640, height: 400 }); await p.evaluate(() => { window.__klatka = 0; });
+  const m = await p.evaluate(() => { const r = window.__rdzen; let s = [...r.narz.postacie.values()][0].g; while (s.parent) s = s.parent; const w = []; s.traverse((o) => { if (!o.isInstancedMesh || !/^kibic/.test(o.name)) return; const a = o.instanceMatrix.array; for (let i = 0; i < o.count; i++) w.push([a[i * 16 + 12], a[i * 16 + 13], a[i * 16 + 14]]); });
+    const f = w.filter((q) => q[2] < -30 && Math.abs(q[0]) < 25); f.sort((x, y) => x[1] * 2 - x[2] + Math.abs(x[0]) * 0.2 - (y[1] * 2 - y[2] + Math.abs(y[0]) * 0.2)); return f[0] ? { p: f[0], n: w.length } : null; });
+  console.log("kibice:", JSON.stringify(m)); if (m) for (const [n, odl, wys, fov] of [["blisko", 4, 1.3, 36], ["sektor", 26, 5, 30]]) { const [x, y, z] = m.p;
+    await p.evaluate((k) => { window.__rdzen.narz.kamera = k; window.__klatka = 1 / 240; }, { poz: [x, y + wys, z + odl], cel: [x, y + (odl > 5 ? 2 : 0.6), z], fov }); await p.waitForTimeout(1500); await p.evaluate(() => { window.__klatka = 0; }); await p.waitForTimeout(300);
+    const f = path.join(WYJ, `kibice_stadion_${n}.jpg`); await p.screenshot({ path: f, type: "jpeg", quality: 85 }); console.log("zrzut", f, JSON.stringify(await p.evaluate(() => window.__rdzen.narz.pomiar ?? null)).slice(0, 220)); }
+  console.log(bledy.length ? "BŁĘDY: " + JSON.stringify(bledy.slice(0, 5)) : "bez błędów strony"); await b.close(); srv.close(); process.exit(0);
+}
 // --opaski (2.2.0): kapitan gospodarzy z bliska i z kamery TV (plan szeroki), potem przekazanie opaski (silnik: m.dom.opaska) — kto nosi bryłę
 if (process.argv.includes("--opaski")) {
   const { p, c } = await strona(`tempo=1&profil=iphone17promax${process.env.OP_HASZ ?? ""}`, UA17, { width: 640, height: 400 });
