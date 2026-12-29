@@ -21,6 +21,7 @@ import { ocenaNaMecz } from "../../src/engine/mecz";
 import { OCENA_SFG } from "../../src/engine/szatnia/sfg";
 import { zestawienieKartek } from "../../src/engine/statystykiLigowe/kartki";
 import { nowaGra } from "../../src/engine/swiat";
+import { dnaOsoby } from "../../src/engine/dna";
 import { rozpocznijKariere, nowySezon } from "../../src/engine/sezon";
 import { dalejDzien } from "../../src/engine/dzien";
 import { SCIEZKI } from "../../src/data/sciezki";
@@ -410,9 +411,11 @@ function modelProsby() {
   const weteran = kadra.filter((z) => z.wiek >= 24).sort((a, b) => ranking.indexOf(a.id) - ranking.indexOf(b.id))[0];
   const mlody = [...kadra].sort((a, b) => a.wiek - b.wiek || ranking.indexOf(b.id) - ranking.indexOf(a.id))[0];
   const IMIONA = ["Jan", "Piotr", "Marek", "Tomasz", "Adam", "Paweł", "Michał", "Krzysztof", "Robert", "Dariusz"], NAZW = ["Nowak", "Kowalski", "Wójcik", "Zieliński", "Lewandowski", "Mazur", "Krawczyk", "Kaczmarek", "Dudek", "Sikora"];
-  const trenerzy = IMIONA.flatMap((i) => NAZW.map((n) => `${i} ${n}`)).map((n) => { s.trener = n; return { n, o: osobowoscTrenera(s) }; });
+  // charakter trenera wynika z DNA osoby (od 23.12), nie z nazwiska — inny trener = inne nazwisko ORAZ inne DNA
+  const ustawTrenera = (n: string) => { s.trener = n; s.trenerDna = dnaOsoby("trener", `model:${n}`); };
+  const trenerzy = IMIONA.flatMap((i) => NAZW.map((n) => `${i} ${n}`)).map((n) => { ustawTrenera(n); return { n, o: osobowoscTrenera(s) }; });
   const otw = [...trenerzy].sort((a, b) => b.o.otwartosc - a.o.otwartosc), neutr = trenerzy.find((x) => Math.abs(x.o.ton) < 0.05 && Math.abs(x.o.otwartosc) < 0.2) ?? trenerzy[0];
-  const sz = (zid: string, p: ProsbaZawodnika, ton: TonProsby, trener: string, rel?: number) => { s.trener = trener; const z = s.zawodnicy[zid]; const r0 = z.relacja; if (rel != null) z.relacja = rel; const x = ocenProsbe(s, zid, p, ton).szansa; z.relacja = r0; return x; };
+  const sz = (zid: string, p: ProsbaZawodnika, ton: TonProsby, trener: string, rel?: number) => { ustawTrenera(trener); const z = s.zawodnicy[zid]; const r0 = z.relacja; if (rel != null) z.relacja = rel; const x = ocenProsbe(s, zid, p, ton).szansa; z.relacja = r0; return x; };
   const lider: ProsbaZawodnika = { temat: "rola", rola: "lider" };
   if (!weteran || !mlody) { R.dodaj("brak weterana albo młodego w kadrze"); return R.koniec(); }
   const a = sz(weteran.id, lider, "spokojnie", neutr.n, 40), b = sz(weteran.id, lider, "spokojnie", neutr.n, 80);
