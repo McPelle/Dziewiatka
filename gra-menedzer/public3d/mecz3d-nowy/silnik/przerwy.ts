@@ -53,7 +53,7 @@ export class Przerwy {
     for (const u of this.ujecia) if (!u.weszlo && t >= u.od) { u.weszlo = true; u.wejscie?.(); } if (this.ujecia.length) this.ujecia = this.ujecia.filter((u) => t < u.do && !(u.weszlo && g.faza === "gra"));
     this.krokPomocy(dt); if (this.leczony && t > this.leczony.do + 12) this.leczony = null; if (g.faza === "gra" && g.aktorzy.size) g.aktorzy.clear();
     const Z = this.zmiana; if (!Z) return;
-    if (!Z.trwa) { if (g.faza === "stop" || (g.faza === "wznowienie" && !g.wzn?.rozb && !g.seria && !this.ujecia.length) || t - Z.od > 15) this.zacznijZmiane(); return; }
+    if (!Z.trwa) { if (g.faza === "stop" || (g.faza === "wznowienie" && !g.wzn?.rozb && !g.seria && !this.ujecia.length) || t - Z.od > 75 /* Przepis 3: zmiana tylko w przerwie w grze; zapas, gdyby piłka nie wyszła przez ponad minutę */) this.zacznijZmiane(); return; }
     const zeszli = Z.schodzi.every((z) => !this.idacy.has(z.id) || Math.abs(z.c.p[1]) > HZ || Math.abs(z.c.p[0]) > HX); if ((zeszli && t - Z.od > 1.8) || t - Math.max(Z.od, this.leczony?.do ?? 0) > (this.leczony ? 3 : 7)) { for (const z of Z.wchodzi) { z.poza = false; z.stun = 0; } this.zmiana = null; od.poZmianie(); }
     else if (g.faza === "stop" && g.nast) g.nast.czas = Math.max(g.nast.czas, g.tFazy + 0.4); else if (g.faza === "wznowienie" && g.wzn?.gotowy && !g.wzn.rozb) g.wzn.od = g.t; // Przepis 3: gra nie rusza, dopóki zmieniany nie zejdzie
   }
