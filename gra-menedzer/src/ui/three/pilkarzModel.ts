@@ -7,7 +7,7 @@ import { dodatekTSL, oznaczTSL } from "./renderer/zgodnosc"; // P16: porty TSL p
 import { KOLNIERZ3D_GLSL, UNIFORMY_KOLNIERZA_GLSL, parametryKolnierza3d } from "./kolnierz3d";
 import * as THREE from "three";
 import { zageszczSkoreKolana } from "./skoraKolana";
-import { getrZeSkory } from "./getrZeSkory";
+import { getrZeSkory, skarpetaPodGetrem } from "./getrZeSkory";
 import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
 import * as SkeletonUtils from "three/examples/jsm/utils/SkeletonUtils.js";
 import { PILKARZ_GLB } from "./modelPilkarza";
@@ -860,7 +860,10 @@ function getrJednymKawalkiem(korzen: THREE.Object3D): void {
   korzen.traverse((o) => { const m = o as THREE.SkinnedMesh; if (!m.isSkinnedMesh) return; const n = (m.material as THREE.Material | undefined)?.name; if (n === "Getry") getr ??= m; else if (n === "Skora" && !m.geometry.getAttribute("_czesc")) sk ??= m; });
   if (!getr || !sk || !getr.geometry.userData?.skoraPod) return;
   const kg = getr.skeleton?.bones ?? [], ks = sk.skeleton?.bones ?? []; if (kg.length !== ks.length || kg.some((b, i) => b !== ks[i])) return; // wagi skóry wprost: te same kości w tej samej kolejności
-  const g = getrZeSkory(sk, getr); if (g) { getr.geometry = g; getr.userData.zeSkory = true; } // znacznik na siatce (geometrię podmienia później zagęszczenie opasek)
+  // 2.2.0 UBIÓR: getr także z powierzchni uda (część „Lajkry” od 0,62 m), skarpeta przedłużona pod getr cięty
+  let udo: THREE.SkinnedMesh | undefined; const te = (m: THREE.SkinnedMesh) => m.skeleton.bones.length === ks.length && m.skeleton.bones.every((b, i) => b === ks[i]);
+  korzen.traverse((o) => { const m = o as THREE.SkinnedMesh; if (!m.isSkinnedMesh || !te(m)) return; const n = (m.material as THREE.Material | undefined)?.name; if (n === "Lajkry") udo ??= m; else if (n === "Skarpety") m.geometry = skarpetaPodGetrem(m.geometry, sk!.geometry); });
+  const g = getrZeSkory(sk, getr, udo); if (g) { getr.geometry = g; getr.userData.zeSkory = true; } // znacznik na siatce (geometrię podmienia później zagęszczenie opasek)
 }
 export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null {
   // 2.1.20 (sesja 5, G5.19): osoby spoza drużyn (sztab, trener, ochrona, policja, sędziowie w dresie, dziennikarze) — ta sama

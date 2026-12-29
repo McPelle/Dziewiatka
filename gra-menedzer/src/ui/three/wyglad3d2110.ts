@@ -334,7 +334,7 @@ export function getryNadKolanemWariantu(rig: Rig, kolor: string, wariant: string
  *  (0,49 m → góra, gdy getr sięga nad siatkę). Jedno miejsce dla ubior3d.getryKompletu i sprzet3d (nawyk). */
 export function pasGetraNaSkorze(rig: Rig, wariant: string, gora: number): { od: number; do: number; ukryj: boolean } | null {
   // G135 cz. 5: getr 4K z powierzchni nogi (getrZeSkory) — skóra pod nim UKRYTA (nic nie przebija), getr jedną warstwą do brzegu
-  if (getrZeSkory4k(rig)) return { od: 0.05, do: goraGetra4k(wariant, gora) - 0.002, ukryj: true };
+  if (getrZeSkory4k(rig)) return { od: 0.05, do: goraGetra4k(wariant, gora) - 0.006, ukryj: true }; // 2.2.0: 6 mm skóry pod brzegiem (patrząc z góry za brzeg — skóra, nie czarna dziura)
   if (wariant === "zrolowane" || gora <= WYS_SIATKI_GETRA + 0.001) return null;
   if (!getrNaSkorze4k(rig)) return { od: 0.49, do: gora, ukryj: false };
   return wariant === "nadKolano" ? { od: 0.3, do: gora, ukryj: false } : null;
