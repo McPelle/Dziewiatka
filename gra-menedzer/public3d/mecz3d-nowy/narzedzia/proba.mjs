@@ -1,0 +1,5 @@
+// Szybka próba w przeglądarce: wchodzi w mecz i wykonuje kod w stronie. node narzedzia/proba.mjs plik-z-kodem.js [ms] — kod dostaje (od, g), zwraca napis; wołany co 250 ms, aż zwróci "KONIEC…"
+import fs from "node:fs"; import { otworz, UA } from "./przegladarka.mjs";
+const kod = fs.readFileSync(process.argv[2], "utf8"), ms = Number(process.argv[3] ?? 60000), s = await otworz({ hash: `tylko=scena&ziarno=${process.env.ZIARNO ?? 9}&profil=iphone17promax&widzowie=3000&para=Legia Warszawa|Jagiellonia Białystok`, ua: UA.iphone, okno: { width: 420, height: 200 } });
+await s.p.waitForFunction(() => window.__boisko?.t > 0.05, null, { timeout: 60000 }); const t0 = Date.now(); let ost = ""; while (Date.now() - t0 < ms) { const w = await s.p.evaluate((k) => { const od = window.__boisko, g = od.g; return new Function("od", "g", k)(od, g); }, kod).catch((e) => "BŁĄD " + String(e).slice(0, 200)); if (w && w !== ost) console.log((ost = w)); if (/^(KONIEC|BŁĄD)/.test(w ?? "")) break; await s.p.waitForTimeout(250); }
+console.log("błędy strony:", s.bledy.length, s.bledy.slice(0, 2).join(" | ").slice(0, 300)); await s.zamknij();

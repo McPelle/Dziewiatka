@@ -206,3 +206,9 @@ export function scenki(): Record<string, string> {
     W[n] ??= `scenka ${(czas / 60).toFixed(1)} s · gra wraca po ${wrot < 0 ? "—" : wrot.toFixed(1) + " s"} · złe liczby ${zle} · ludzie ${od.ludzie.osoby.size}`; }
   return W;
 }
+/** Podgląd poz jednej scenki (szukanie błędów): co 0,5 s poza i miejsce zawodnika. */
+export function podglad(co: string): string[] {
+  const s = (swiat ??= nowaGra("Test silnika")), l = s.ligi[0].kluby, m = rozpocznijMeczNaZywo(s, l[1], l[6], { ziarno: 77 } as never), od = odgrywaczMeczu(s, m, { sedziowie: true }) as unknown as OdgrywaczGra, g = od.g, W: string[] = []; od.nagrywaj = true; for (let t = 0; t < 900 || g.faza !== "gra" || !g.wl || g.wl.br; t++) od.krok(1 / 60);
+  const z = g.wl!; if (co === "uraz") od.przerwy.uraz(z, true); if (co === "woda") { od.przerwy.nawodnienie(); g.przerwa("aut", 0, 8, 34, 1); }
+  for (let t = 0; t < 14 * 60; t++) { od.krok(1 / 60); if (t % 30 === 0) W.push(`${(t / 60).toFixed(1)} ${g.faza} ${od.akcjaObrazu(z.id)?.poza ?? "-"} t=${od.akcjaObrazu(z.id)?.t?.toFixed(2) ?? "-"} a=${z.a?.r ?? "-"} (${z.c.p.map((q) => q.toFixed(1))}) przy ławkach: ${g.zaw.filter((q) => !q.poza && Math.abs(q.c.p[1]) > 26 && Math.abs(Math.abs(q.c.p[0]) - 8.8) < 4).length}`); } return W;
+}

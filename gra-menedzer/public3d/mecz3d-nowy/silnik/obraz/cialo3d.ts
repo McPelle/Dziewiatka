@@ -69,12 +69,19 @@ export function obrazCiala(p: Postac, o: ObrazCiala, f: number, dt: number) {
   const luk = Math.abs(r.wLuk ?? 0), przod = kl(Math.atan(s.af / 9.81) * 0.7, -0.17, 0.26), bok = kl(Math.atan(s.ab / 9.81) * 0.8 * (1 - 0.6 * luk), -0.3, 0.3);
   p.g.rotation.x = przod * 0.35; p.g.rotation.z = -bok; r.pochylenie = (r.pochylenie ?? 0) + przod * 0.65;
 }
+/** Kontuzjowany leży, aż go opatrzą. Studio ruchu po każdym upadku samo podnosi postać, gdy poza nie nazywa się „lezy” — dlatego leżenie z bólu idzie jako „lezy” z klipem urazu, a klip upadku przenika w nie płynnie. */
+function lezenie(p: Postac, boli: boolean) {
+  const r = p.rig!, ud = p.g.userData; if (!boli) { if (ud.uraz) ud.uraz = undefined; return; } p.poza = "lezy"; if (ud.uraz) return; ud.uraz = true; const j = r.jednorazowa; if (j && r.akcje[j]) { pusc(r); r.akcje._upadek = r.akcje[j]; r.jednorazowa = "_upadek"; }
+}
+/** Zwija się z bólu tam i z powrotem, zamiast zastygnąć po końcu klipu. */
+const boli = (r: Rig | undefined) => { const a = r?.jednorazowa && /^lezyBol/.test(r.jednorazowa) ? r.akcje[r.jednorazowa] : undefined; if (!a) return; if (a.loop !== THREE.LoopPingPong) { a.setLoop(THREE.LoopPingPong, Infinity); a.clampWhenFinished = false; } a.timeScale = a.timeScale < 0 ? -0.6 : 0.6; };
 /** Cały ruch postaci na tę klatkę z danych silnika (na żywo albo z zapisu powtórki). Zwraca lot zawarty w klipie główki — do odjęcia od wysokości. */
 export function ruchZSilnika(p: Postac, ak: AkcjaObrazu | null, ob: ObrazCiala | null, v: number, dt: number, f: number, pilka: THREE.Vector3): number {
   const cie = !!ob && ciecie(p, v, ob.nrC ?? 0);
   if (ak) { p.poza = ak.poza as Postac["poza"]; p.pozaT = Math.max(p.pozaT, Math.min(ak.zostalo, 0.6)); if (ak.kier) p.kierParady = ak.kier; if (ak.typStrzalu) p.g.userData.typStrzalu = ak.typStrzalu; if (ak.wysoka !== undefined) p.g.userData.paradaWysoka = ak.wysoka; if (ak.parada) p.g.userData.parada = ak.parada; }
-  else if (p.poza === "lezy") { p.poza = "stoi"; p.pozaT = 0; } // poza „leży” sama się nie kończyła: faulowany grał dalej na leżąco
-  if (ob?.czujny !== undefined) p.g.userData.bramkarzCzujny = ob.czujny; if (ob) przedAnimacja(p, ak?.noga, ob.patrzy ? WZROK.set(ob.patrzy[0] * f, ob.patrzy[1], ob.patrzy[2] * f).clone() : pilka); if (ob?.gest && !ak && p.rig) p.rig.gornaPoza = klipNaGore(p.rig, ob.gest); animuj(p, v, dt); if (cie) poCieciu(p); if (ob) obrazCiala(p, ob, f, dt); const r = p.rig, j = r?.jednorazowa; if (r && (!ak || !j)) pusc(r); if (!ak || !r || !j) return 0;
+  if (p.rig) lezenie(p, ak?.poza === "lezyBol");
+  if (!ak && p.poza === "lezy") { p.poza = "stoi"; p.pozaT = 0; } // poza „leży” sama się nie kończyła: faulowany grał dalej na leżąco
+  if (ob?.czujny !== undefined) p.g.userData.bramkarzCzujny = ob.czujny; if (ob) przedAnimacja(p, ak?.noga, ob.patrzy ? WZROK.set(ob.patrzy[0] * f, ob.patrzy[1], ob.patrzy[2] * f).clone() : pilka); if (ob?.gest && !ak && p.rig) p.rig.gornaPoza = klipNaGore(p.rig, ob.gest); animuj(p, v, dt); if (cie) poCieciu(p); if (p.g.userData.uraz) boli(p.rig); if (ob) obrazCiala(p, ob, f, dt); const r = p.rig, j = r?.jednorazowa; if (r && (!ak || !j)) pusc(r); if (!ak || !r || !j) return 0;
   // chwila klipu prowadzona przez silnik: kontakt stopy (głowy, rąk) z piłką wypada wtedy, gdy piłka naprawdę rusza
   const n = j.replace(/@.*$/, ""), a = r.akcje[j], t = ak.za !== undefined ? (KONTAKT_STOPY[n] ?? (/^glowka/.test(n) ? KLIP_GLOWKI.szczyt : kontaktKlipu(n)) ?? (/^aut/.test(n) ? 0.5 : /^przyjecie/.test(n) ? 0.3 : /^parada/.test(n) ? 0.62 : 0.4)) - ak.za : ak.t; if (!a || t === undefined) return 0;
   if (prowadzony.get(r) !== a) { pusc(r); prowadzony.set(r, a); } a.timeScale = 1e-4; a.time = Math.max(0, Math.min(t, a.getClip().duration - 0.01)); return /^glowka/.test(n) ? lotKlipuGlowki(a.time, r.syl?.skok ?? 0) : 0;

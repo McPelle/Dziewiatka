@@ -16,6 +16,7 @@ else {
   if (process.argv.includes("--powtorki")) { const t = await import(pathToFileURL(plik).href); await t.przygotuj(STROJ); for (const [k, v] of Object.entries(t.powtorki(ile))) console.log(`${k.padEnd(56)} ${v}`); process.exit(0); }
   if (process.argv.includes("--tempo")) { const t = await import(pathToFileURL(plik).href); await t.przygotuj(STROJ); for (const [k, v] of Object.entries(t.tempo(ile))) console.log(`${k.padEnd(72)} ${v}`); process.exit(0); }
   if (process.argv.includes("--style")) { const t = await import(pathToFileURL(plik).href); await t.przygotuj(STROJ); console.table(t.style(ile)); process.exit(0); }
+  { const p = process.argv.find((a) => a.startsWith("--podglad=")); if (p) { const t = await import(pathToFileURL(plik).href); await t.przygotuj(STROJ); console.log(t.podglad(p.slice(10)).join("\n")); process.exit(0); } }
   if (process.argv.includes("--scenki")) { const t = await import(pathToFileURL(plik).href); await t.przygotuj(STROJ); for (const [k, v] of Object.entries(t.scenki())) console.log(`${k.padEnd(18)} ${v}`); process.exit(0); }
   if (process.argv.includes("--stale")) { const t = await import(pathToFileURL(plik).href); await t.przygotuj(STROJ); for (const [k, v] of Object.entries(t.stale(ile))) console.log(`${k.padEnd(56)} ${v}`); process.exit(0); }
   if (process.argv.includes("--plynnosc")) { const t = await import(pathToFileURL(plik).href); await t.przygotuj(STROJ); for (const [k, v] of Object.entries(t.plynnosc(ile))) console.log(`${k.padEnd(34)} ${v}`); process.exit(0); }
