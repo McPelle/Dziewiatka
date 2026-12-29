@@ -136,7 +136,7 @@ export interface Zawodnik {
   meczeJesien?: number; // mecze rozegrane do końca rundy jesiennej (limity gry w rezerwach liczone per runda)
   meczeRezerwy?: number; // mecze w INNYM zespole klubu w sezonie (powołanie I↔II↔III, PZPN IX/140) — poza z.mecze; zasada >50% po zakończeniu sezonu wyższego zespołu
   goleRezerwy?: number; // gole w meczach innego zespołu klubu (jak meczeRezerwy) — poza z.gole, żeby statystyki sezonu zgadzały się z meczami własnej drużyny
-  przyszlyKlub?: { klubId: string; warunki: import("./transfery").WarunkiKontraktu }; // umowa wstępna — przejdzie latem za darmo
+  przyszlyKlub?: { klubId: string; warunki: import("./transfery").WarunkiKontraktu; /** P72: prowizja agenta zapłacona przy podpisie (zł) */ prowizja?: number; /** P72: kiedy podpisana (sezon*100+kolejka) */ od?: number }; // umowa wstępna — przejdzie latem za darmo
   bonusy?: { gol: number; mecz: number };
   bonusLicz?: { g: number; m: number }; // stan goli/meczów przy ostatnim rozliczeniu premii // premie kontraktowe (zł) za gola / występ
   wykup?: { kwota: number; obowiazek: boolean; klubId: string }; // wypożyczenie z opcją / obowiązkiem wykupu

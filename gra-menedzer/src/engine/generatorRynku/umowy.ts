@@ -11,7 +11,7 @@ import { klauzulaOdstepnego, popytKupca, sufitKupca, wycenaTransferowa } from ".
 import { bierOsoby, dopKlubu, dopOsoby, zKlubu, imieINazwisko } from "../odmiana";
 import { zl } from "../losuj";
 import { jestAmatorem, zgodaNaZmiane } from "./amatorzy";
-import { profilAgenta } from "./agenci";
+import { profilAgenta, prowizjaAgentaDla } from "./agenci";
 import { prowizjaZwalniajacego } from "./agenciFifa";
 import { stanRynku, wiesc } from "./stan";
 import type { Rng } from "./los";
@@ -101,7 +101,10 @@ export function wykonajTransferAI(s: StanGry, z: Zawodnik, sprzedajacy: Klub, ku
   z.klubId = kupiec.id; if (!kupiec.zawodnicy.includes(z.id)) kupiec.zawodnicy.push(z.id);
   przejscieDoKlubu(s, z, kupiec.nazwa); zapiszTransfer(s, z, sprzedajacy.nazwa, kupiec.nazwa, w.typ, w.kwota || undefined);
   z.pensja = pensjaDla(z.umiej, kupiec.poziom, s);
-  z.kontraktTyp = kontraktTyp(kupiec.poziom); z.kontraktDo = koniecUmowy(s, dlugoscKontraktu(kupiec.poziom, false, z.wiek), z.wiek);
+  const lataUmowy = dlugoscKontraktu(kupiec.poziom, false, z.wiek);
+  z.kontraktTyp = kontraktTyp(kupiec.poziom); z.kontraktDo = koniecUmowy(s, lataUmowy, z.wiek);
+  // P71: klub pozyskujący AI płaci agentowi zawodnika tym samym kodem co gracz (rozliczenieAgenta — limity 5% / 3%, małoletni bez umowy zawodowej 0 zł)
+  if (z.agent) kupiec.kasa -= prowizjaAgentaDla(z.agent, z.pensja, lataUmowy, z);
   premieUmowyAI(s, z, kupiec); // 2.1.25: premie za gole i występy jak w umowach gracza
   // nowy kontrakt = nowa klauzula odstępnego (stara przepada); tylko zawodowcy
   { const kl = klauzulaOdstepnego(s, z, kupiec.poziom, r.f(), r.f()); if (kl) z.klauzula = kl; else delete z.klauzula; } // wycena: klauzule rzadkie, głównie Ekstraklasa

@@ -7,7 +7,11 @@
 //  • płaci klient — klub może zapłacić za zawodnika, gdy jego roczne wynagrodzenie nie przekracza 200 000 USD (ok. 800 000 zł, ten sam próg co nadwyżka);
 //  • małoletni: brak wynagrodzenia agenta, chyba że podpisuje pierwszą umowę zawodową (kontakt dopiero od pół roku przed 15. urodzinami,
 //    za pisemną zgodą opiekunów).
-// Uwaga: FIFA zawiesiła globalnie limity w 2023 r., ale polski regulamin je utrzymuje — wariant ostrożny: kwoty zawsze w limitach.
+// Uwaga (P71 — LUKA prawna, MODEL): stosowanie limitów wynagrodzenia z FFAR 2023 zostało zawieszone (spory sądowe w UE —
+// m.in. postępowania przed sądami niemieckimi i odesłanie do TSUE), a stan po rozstrzygnięciu jest niepewny; to, czy i jak
+// krajowy regulamin agentów utrzymuje te progi w okresie zawieszenia, nie jest tu potwierdzone. MODEL gry: wariant ostrożny —
+// kwoty zawsze w limitach powyżej, jednym kodem (rozliczenieAgenta) dla gracza (negocjacje, podpis, klauzula, przedłużenie,
+// umowa wstępna) i klubów AI (transfery AI, umowy wstępne AI).
 import type { Zawodnik } from "../types";
 
 export const PROG_NADWYZKI = 800_000;     // zł rocznie — powyżej limit 3% (6% przy podwójnej reprezentacji)

@@ -98,6 +98,7 @@ import { rozliczObietnice } from "./rozmowy";
 import { tydzienRozmow } from "./generatorRozmow/swiatReaguje";
 import { dataOkresu, dniRazem, rozpocznijOkres } from "./okres";
 import { realizujUmowyWstepne, wykupZWypozyczenia } from "./transfery";
+import { umowyWstepneAI } from "./umowyWstepneAI";
 import { bramkarzZInnegoZespolu, nrZespolu, powolaniaAI, powolajZZespolu, zespolyKlubu } from "./rezerwy";
 import { awansRezerwMozliwy, kolejkaRezerw, porzadkiRezerw, POLITYKA_KLUBU } from "./rezerwyKlubu";
 import { medianaLigi } from "./rezerwyKlubu/silaRezerw";
@@ -156,9 +157,11 @@ import { odswiezRynekTestow, rozwojTestow, sprzatnijRynekTestow } from "./testy"
 import { nagrodyIndywidualneSezonu, nagrodyMiesieczne, plebiscytPilkiNoznej, sezonNagrody, trofeaKoncaSezonu, trofeumPucharu } from "./nagrody";
 import { chronieniZawodnicy, koniecUmowy, CEL_PUCHARY, celCzolowki, progCeluMiejsca, generujStadion, uzupelnijNumery, unikalneNazwiska, BILET, noweId, celSezonu, dlugoscKontraktu, KADRA, kontraktTyp, ligaKlubu, losujAgenta, maAgenta, nadajNumery, NAZWA_KONTRAKTU, nowyZawodnik, pensjaDla, jestMlodziezowcem, naliczSezonDoKariery, przejscieDoKlubu, PREMIA_AWANS, polaczRezerwy, silaKlubu, SPONSOR_SEZON, tabelaLigi, terminarz, uzupelnijWolnych, wartosc, WIDZOWIE, widzowiePoziomu, wpisKarieryOtwarty, straznikKarier, wymogMlodziezowca, zakresUmiej, liczySieJakoMlodziezowiec , nadajNumerNowemu, naPolaka, type EtapSwiata } from "./swiat";
 
-/** Prowizja agenta przy podpisaniu/przedłużeniu (zł) — zależna od pensji i długości umowy. */
-export function prowizjaAgenta(pensjaKol: number, dlugosc: number): number {
-  return Math.round((pensjaKol * 30 * dlugosc * 0.08) / 10) * 10; // ~8% wartości kontraktu
+/** Prowizja agenta przy podpisaniu/przedłużeniu (zł) — P71: zawsze w limitach regulaminu agentów (generatorRynku/agenciFifa:
+ *  rozliczenieAgenta, ten sam kod co negocjacje i transfery AI). Z zawodnikiem — stawka z profilu jego agenta; bez — dawne ~8%
+ *  przycięte do limitu 5% / 3% (MODEL). */
+export function prowizjaAgenta(pensjaKol: number, dlugosc: number, z?: Pick<Zawodnik, "agent" | "wiek" | "kontraktTyp">): number {
+  return z?.agent ? prowizjaAgentaDla(z.agent, pensjaKol, dlugosc, z) : rozliczenieAgenta(8, pensjaKol, dlugosc).kwota;
 }
 import { atutBoiska, frekwencja, jestDerby, jestPrzyjazn } from "./derby";
 import { mnoznikGodzinyTV, obslugaFinansowania, podzialPuliTV, sprzedazBiletow, umowaDotacji } from "./finanseRealia";
@@ -182,6 +185,7 @@ import { kulturaTrybun, noweFlagiTydzien } from "./flagi";
 import type { GraczXI, Historia, Klub, Konferencja, Wynik, Liga, Nastawienie, Sponsor, SponsorTyp, StanGry, WlasnoscKlubu, WpisTrenera, Zawodnik } from "./types";
 import { zpnSciezki, zpnGracza } from "./zpn";
 import { koniecSezonuRynku, prowizjaAgentaDla, transferRynkuAI, wiescRynku, wypozyczenieRynkuAI } from "./generatorRynku";
+import { rozliczenieAgenta } from "./generatorRynku/agenciFifa";
 import { limitWypozyczenPro, wolnoWypozyczycAI } from "./rynekTransferowy/przepisy";
 import { maPrawoGracza, progZakupuAI } from "./rynekTransferowy/operacje";
 import { zapiszWplywZPrawa } from "./rynekTransferowy/stan";
@@ -1319,6 +1323,7 @@ export function zagrajKolejke(s: StanGry) {
   }
   uzgodnij(s, "inne", "kadry-charytatywny");
   etap(s, "transfery", () => { const half = polowaLigi(s, undefined, ileKolejek(s)); if (r === 1 || r === half + 1) rynekAI(s); else if (oknoKtoregokolwiek(s)) rynekAI(s, 0.35); }, "rynekAI"); // żywy rynek AI przez całe okno (lato/zima)
+  if (r >= polowaLigi(s, undefined, ileKolejek(s))) umowyWstepneAI(s); // P72: umowy wstępne klubów AI (ostatnie 6 mies. umowy — okno w oknoUmowyWstepnej)
   if (r > 0 && r % 4 === 3) zawodnikMiesiaca(s); // co ~miesiąc (wyróżnienie klubowe)
   if (r === polowaLigi(s, undefined, ileKolejek(s)) + 1) plebiscytPilkiNoznej(s); // łowca B3: plebiscyt „Piłki Nożnej” w styczniu (wydarzeniaKlubu.dzienWydarzenKlubu); tu tylko rezerwa (s.plebiscytRok chroni przed dublem)
   nagrodyMiesieczne(s, r, ileKolejek(s)); // Piłkarz/Młodzieżowiec Miesiąca Ekstraklasy, Piłkarz Miesiąca 1. Ligi — wg miesięcy kalendarza
@@ -5080,7 +5085,7 @@ export function kup(s: StanGry, zawodnikId: string): string | null {
   const pozaOknem = wolny && !oknoOtwarte(s);
   const premia = wolny ? premiaPodpisu(pensja) : 0;
   const dlug = dlugoscKontraktu(moj.poziom, false, z.wiek);
-  const prowizja = z.agent ? prowizjaAgenta(pensja, dlug) : 0;
+  const prowizja = z.agent ? prowizjaAgenta(pensja, dlug, { agent: z.agent, wiek: z.wiek, kontraktTyp: kontraktTyp(moj.poziom) }) : 0;
   if (moj.kasa < cena + premia + prowizja) return `Nie stać Cię. Potrzeba ${zl(cena + premia + prowizja)}${prowizja ? ` (w tym prowizja agenta ${zl(prowizja)})` : premia ? " (z premią za podpis)" : ""}.`;
   if (bilansKolejki(s, pensja).bilans < -SPONSOR_SEZON[moj.poziom - 1] * 0.05)
     return `Ta pensja (${zl(pensja)}/kolejkę) rozwali budżet. Najpierw zwiększ wpływy albo sprzedaj kogoś.`;
@@ -5132,7 +5137,7 @@ export function wykupKlauzula(s: StanGry, zawodnikId: string): string | null {
   { const bl = blokadaZgloszenia(s, moj.id, z); if (bl) return `⛔ ${bl}`; }
   const pensja = zadaniePlacowe(s, z, moj.poziom);
   const dlug = dlugoscKontraktu(moj.poziom, false, z.wiek);
-  const prowizja = z.agent ? prowizjaAgenta(pensja, dlug) : 0;
+  const prowizja = z.agent ? prowizjaAgenta(pensja, dlug, { agent: z.agent, wiek: z.wiek, kontraktTyp: kontraktTyp(moj.poziom) }) : 0;
   const koszt = z.klauzula + prowizja;
   if (moj.kasa < koszt) return `Nie stać Cię na klauzulę. Potrzeba ${zl(koszt)}${prowizja ? ` (w tym prowizja agenta ${zl(prowizja)})` : ""}.`;
   if (bilansKolejki(s, pensja).bilans < -SPONSOR_SEZON[moj.poziom - 1] * 0.05)
@@ -5163,10 +5168,11 @@ export function przedluzKontrakt(s: StanGry, zawodnikId: string): string | null 
   const z = s.zawodnicy[zawodnikId];
   if (z.klubId !== moj.id) return "To nie jest Twój zawodnik.";
   if (z.macierzysty) return `${z.nazwisko} jest u Was tylko na wypożyczeniu — kontrakt przedłuża klub macierzysty.`;
+  if (z.przyszlyKlub && z.przyszlyKlub.klubId !== moj.id) return `${z.nazwisko} podpisał już umowę wstępną z innym klubem — latem odejdzie za darmo.`; // P72
   const nowaPensja = zadaniePlacowe(s, z, moj.poziom);
   const premia = premiaPodpisu(nowaPensja);
   const dlug = dlugoscKontraktu(moj.poziom, false, z.wiek);
-  const prowizja = z.agent ? prowizjaAgenta(nowaPensja, dlug) : 0;
+  const prowizja = z.agent ? prowizjaAgenta(nowaPensja, dlug, { agent: z.agent, wiek: z.wiek, kontraktTyp: kontraktTyp(moj.poziom) }) : 0;
   if (moj.kasa < premia + prowizja) return `Brakuje na premię za podpis${prowizja ? " i prowizję agenta" : ""} (${zl(premia + prowizja)}).`;
   if (bilansKolejki(s, nowaPensja - z.pensja).bilans < -SPONSOR_SEZON[moj.poziom - 1] * 0.05)
     return `Nowa pensja (${zl(nowaPensja)}/kolejkę) rozwali budżet.`;
