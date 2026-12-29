@@ -64,7 +64,8 @@ export function zlecSondaz(s: StanGry, temat: TematSondazu): string | null {
   if (!t.ok) return t.powod ?? "Teraz nie można.";
   const dane: Record<string, string | number> = { temat, gracz: 1, ...(t.dane ?? {}) };
   if (temat === "naming") {
-    const of = ofertaNaming(s); // oferta naming rights z generatora sponsorów if (!of) return "Żadna firma nie jest teraz zainteresowana nazwą stadionu.";
+    const of = ofertaNaming(s); // oferta naming rights z generatora sponsorów
+      if (!of) return "Żadna firma nie jest teraz zainteresowana nazwą stadionu.";
     Object.assign(dane, of);
   }
   const l = rozpocznijLancuch(s, "sondazKibicow", dane);
