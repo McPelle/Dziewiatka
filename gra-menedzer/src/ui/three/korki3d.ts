@@ -12,11 +12,11 @@
 import * as THREE from "three";
 import { teksturaLogo } from "./teksturaLogo";
 import { oznaczTSL } from "./renderer/zgodnosc"; // P16
-import { materialButa4k, podmienButy } from "./korki4k"; // grafika 4K: nowe kopyto, sznurówki, podeszwy i mapy cholewek
+import { materialButa4k, podmienButy, spodButa4k } from "./korki4k"; // grafika 4K: nowe kopyto, sznurówki, podeszwy i mapy cholewek
 
 /** IC (2.1.20, futsal — Przepisy Futsalu FIFA, Przepis 4): płaska podeszwa halowa bez kołków (guma niebrudząca), sięga podłoża */
-export type RodzajKorkow = "FG" | "SG" | "AG" | "TF" | "IC";
-export const RODZAJE_KORKOW: RodzajKorkow[] = ["FG", "SG", "AG", "TF", "IC"];
+export type RodzajKorkow = "FG" | "SG" | "AG" | "MG" | "TF" | "IC";
+export const RODZAJE_KORKOW: RodzajKorkow[] = ["FG", "SG", "AG", "MG", "TF", "IC"];
 
 const sst = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
@@ -207,15 +207,16 @@ export function przebudujButy(scena: THREE.Object3D): boolean {
 
 // ——— materiały ———
 /** Wygląd butów z generatora korków (engine/generatorKorkow: wzorButa3d) — znak marki, wzór cholewki, krój, zużycie. */
-export interface WzorButa3d { znak: number; pelny: boolean; wzor: number; sila: number; kroj: number; kolnierz: string; znakKolor: string; drugi: string; zuzycie: number; sygnowana: boolean; /** 1.6.3 */ logo?: string; sznurowki?: string; wykonczenie?: number; /** grafika 4K: materiał cholewki z danych pary — 0 syntetyk, 1 dzianina, 2 skóra, 3 skóra „kangurza” */ material?: number }
-export interface KolorButow { gorna: string; akcent: string; podeszwa: string; kolki: string; wzor?: WzorButa3d }
+export interface WzorButa3d { znak: number; pelny: boolean; wzor: number; sila: number; kroj: number; kolnierz: string; znakKolor: string; drugi: string; zuzycie: number; sygnowana: boolean; /** 1.6.3 */ logo?: string; sznurowki?: string; wykonczenie?: number; /** grafika 4K: materiał cholewki z danych pary — 0 syntetyk, 1 dzianina, 2 skóra, 3 skóra „kangurza” */ material?: number; /** kategoria linii (KATEGORIE_LINII) — bryła buta 3D */ linia?: number }
+export interface KolorButow { gorna: string; akcent: string; podeszwa: string; kolki: string; wzor?: WzorButa3d; /** podeszwa pary — halówka (IC) ma zamszowy nosek i gumowy spód */ rodzaj?: RodzajKorkow | null }
 const KONTRA = (hex: string) => { const c = new THREE.Color(hex); return c.r * 0.3 + c.g * 0.59 + c.b * 0.11 > 0.55 ? "#151515" : "#f2f2f2"; };
 /** Kolory butów: cholewka (kompletMeczowy), akcent (smuga, zapiętek), podeszwa i kołki — z DNA, jeśli brak; `wzor` — generator korków. */
 export function koloryButow(gorna: string, akcent: string | undefined, rodzaj: RodzajKorkow | null, h: number, wzor?: WzorButa3d): KolorButow {
   const ak = akcent ?? KONTRA(gorna);
-  const pod = [ak, "#f0f0f0", "#161616", gorna][(h >>> 5) % 4];
-  const kol = rodzaj === "SG" ? "#c9cdd3" : rodzaj === "TF" ? new THREE.Color(pod).multiplyScalar(0.8).getStyle() : pod;
-  return { gorna, akcent: ak, podeszwa: pod, kolki: kol, wzor };
+  // płyta zawsze odcina się od cholewki; hala — guma karmelowa, biała albo „lodowa” wg kategorii linii (bez czarnej, brudzącej parkiet)
+  const jas = (c: string) => { const q = new THREE.Color(c); return q.r * 0.3 + q.g * 0.59 + q.b * 0.11; }, los = [ak, "#f0f0f0", "#161616", ak][(h >>> 5) % 4], pod = rodzaj === "IC" ? (["#dfe7e8", "#f1eee6", "#b37a45", "#c08d58", "#a9713f", "#c79a63", "#f1eee6"][wzor?.linia ?? h % 5] ?? "#c08d58") : Math.abs(jas(los) - jas(gorna)) < 0.1 ? (jas(gorna) > 0.3 ? "#17181b" : "#eceef0") : los;
+  const kol = rodzaj === "SG" ? "#c9cdd3" : rodzaj === "TF" ? new THREE.Color(ak).multiplyScalar(0.8).getStyle() : rodzaj === "AG" || rodzaj === "MG" ? (jas(ak) > 0.02 && ak !== pod ? ak : pod) : pod;
+  return { gorna, akcent: ak, podeszwa: rodzaj === "TF" ? (jas(gorna) > 0.75 ? "#d9dce0" : "#f0f0ee") : pod, kolki: kol, wzor, rodzaj };
 }
 
 /** Kształty znaków marek (SDF, p w [-1,1]) — kolejność jak ZNAKI w generatorKorkow/marki.ts; wyłącznie proste figury. */
@@ -323,6 +324,7 @@ export function materialyPodeszwy(k: KolorButow, rodzaj: RodzajKorkow, lekka: bo
   const p = new M({ color: k.podeszwa }) as THREE.MeshStandardMaterial, kk = new M({ color: k.kolki }) as THREE.MeshStandardMaterial;
   p.side = THREE.DoubleSide; kk.side = THREE.DoubleSide; // spód widoczny z obu stron (kolejność wierzchołków po lustrze)
   if ("roughness" in p) { p.roughness = 0.55; p.metalness = 0; kk.roughness = rodzaj === "SG" ? 0.3 : 0.6; if (rodzaj === "IC") p.roughness = 0.85; /* guma halowa — matowa */ kk.metalness = rodzaj === "SG" ? 0.85 : 0; }
+  if (!lekka) spodButa4k(p, rodzaj, k.kolki); if ("roughness" in p && rodzaj !== "IC" && rodzaj !== "TF") p.roughness = 0.34; // płyta z twardego tworzywa — lekki połysk
   p.name = "Podeszwa"; kk.name = "Kolki"; p.userData.wspolny = kk.userData.wspolny = true;
   const para: [THREE.Material, THREE.Material] = [p, kk]; matCache.set(klucz, para as unknown as THREE.Material); return para;
 }

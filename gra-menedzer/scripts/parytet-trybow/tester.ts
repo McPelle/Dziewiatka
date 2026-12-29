@@ -6319,7 +6319,7 @@ async function sekcja100HalaSesja3() {
       const jednaDroga = (g3.match(/stworzPostac\(/g) ?? []).length === 2 && (g3.match(/sedziowie3d\.set\(/g) ?? []).length === 1 && (g3.match(/dodajSedziego\(id\)/g) ?? []).length >= 3
         && !/stworzPostac\(/.test(pmz) && /k\.sedziowie3d\.get\(u\.id\)/.test(pmz) && /sedziowie: k\.sedziowie3d/.test(pmz); // przedmecz: te same postacie sędziów
       const lod = /if \(o\.boso && \(sm\.userData\.rodzajKorkow \|\| \/\^\(Buty\|KolnierzButa\|Sznurowki\|Getry\|Skarpety\)\$\//.test(pm) && /nazwa === "Stopy"\) \{ sm\.material = skora\(\); sm\.visible = !!o\.boso;/.test(pm)
-        && /P\.getY\(i\) < 1\.0 && !o\.boso\) kom\(o\.spodenki\)/.test(pm) && /else if \(o\.boso && \(n === 6 \|\| n === 7 \|\| n === 8\)\) c\.copy\(kSkora\)/.test(pm) && /korzen\.userData\.boso = !!o\.boso/.test(pm)
+        && /P\.getY\(i\) < 1\.0 && !o\.boso\) kom\(o\.spodenki\)/.test(pm) && /else if \(o\.boso && \(n === 6 \|\| n === 7 \|\| n === 8 \|\| n === 12\)\) c\.copy\(kSkora\)/.test(pm) && /korzen\.userData\.boso = !!o\.boso/.test(pm)
         && /const boso = !!rig\.korzen\.userData\.boso/.test(sp) && /if \(ub\.nogi && !rig\.korzen\.userData\.boso\)/.test(u3);
       const dysc = pp.modelPostaci?.boso === true && !pf.modelPostaci?.boso; // futsal bez boso (plazaS = {}); 11 × 11: o.dyscyplina brak → {}
       ok(plazaS && kolejnosc && jednaDroga && lod && dysc && JSON.stringify(swiatMenedzera()) === s0,
@@ -9503,7 +9503,7 @@ async function sekcja2120Korki4k() {
   console.log("\n163. Łatka 2.1.20 (postać 4K) — korki jak prawdziwe: cholewka do języka, sznurówki 3D, cienka płyta z kołkami, podeszwa do pogody i nawierzchni");
   const { sznurowkiWidoczne } = await import("../../src/ui/three/postac4k/buty4k");
   const { ocenaPodeszwy } = await import("../../src/engine/generatorKorkow/podeszwa");
-  ok(sznurowkiWidoczne(0) && sznurowkiWidoczne(1) && !sznurowkiWidoczne(2) && !sznurowkiWidoczne(3), "sznurówki 3D przy sznurowaniu środkowym; krój „bez sznurówek” i boczne — bez poprzeczek 3D");
+  ok(sznurowkiWidoczne(0) && sznurowkiWidoczne(1) && !sznurowkiWidoczne(2) && sznurowkiWidoczne(3), "sznurówki 3D przy sznurowaniu z przodu i z boku (własna siatka po zewnętrznej stronie); krój „bez sznurówek” — bez poprzeczek 3D");
   const pm = czytaj("src/ui/three/pilkarzModel.ts"), k3 = czytaj("src/ui/three/korki3d.ts"), gen = czytaj("scripts/postac4k/generuj.py");
   ok(/nazwa === "Sznurowki"/.test(pm) && /materialSznurowek\(kolorSznurowek\(kolB\.wzor\?\.sznurowki/.test(pm), "sznurówki w kolorze pary z generatora korków, inaczej kontrastowe do cholewki");
   ok(/cienka \? 0\.003 : 0\.012/.test(k3) && /if \(!g\.userData\.postac4k\) nakladkaGetra/.test(k3) && /uP\.x > -0\.5 && uK4 < 0\.5/.test(k3) && /materialButa\(kolB, lekka, !!sm\.geometry\.userData\.postac4k, !!sm\.geometry\.userData\.but4k\)/.test(pm) && /if \(but4k\) return materialButa4k\(k, GLSL_ZNAK, lekka\)/.test(k3) && /podmienButy\(scena, buty, kosci/.test(k3), "kopyto 4K: cienka płyta podeszwy (~6,5 mm) z kołkami 12–14 mm (FG/SG/AG/TF), skarpeta wchodzi DO buta, marka smugą na boku (bez okrągłej plakietki)");
@@ -9641,7 +9641,7 @@ async function sekcja2120Osoby4k() {
       && /nazwa === "Stopy"\) \{ sm\.material = skora\(\); sm\.visible = !!o\.boso;/.test(pmB) && /czesc === "Stopy"\) ms\.material = skora!\.material/.test(sj),
       "plaża boso: stopy z palcami w skórze ciała (ten sam materiał, bez szwu przy kostce), bez butów, getrów, skarpet i korków");
     const k3 = czytaj("src/ui/three/korki3d.ts");
-    ok(/RODZAJE_KORKOW: RodzajKorkow\[\] = \["FG", "SG", "AG", "TF", "IC"\]/.test(k3) && /if \(rodzaj === "IC"\) return \{ kolki: \[\]/.test(k3) && /rodzaj === "IC" \? 0\.0158/.test(k3),
+    ok(/RODZAJE_KORKOW: RodzajKorkow\[\] = \["FG", "SG", "AG", "MG", "TF", "IC"\]/.test(k3) && /if \(rodzaj === "IC"\) return \{ kolki: \[\]/.test(k3) && /rodzaj === "IC" \? 0\.0158/.test(k3),
       "futsal: podeszwa halowa IC — płaska guma do podłoża, bez kołków (getry i ochraniacze zostają)");
     ok(/korzen\.userData\.boso = !!o\.boso/.test(pmB) && /if \(!boso && g\.wariant === "nadKolano"\)/.test(czytaj("src/ui/three/sprzet3d.ts")) && /ub\.nogi && !rig\.korzen\.userData\.boso/.test(czytaj("src/ui/ubior3d.ts")) && /boso\?: boolean \}\): Postac/.test(czytaj("src/ui/three/zawodnik3d.ts")),
       "plaża boso na całej ścieżce stworzPostac: sprzęt (getry nad kolano, farba getra) i warstwy ubioru (getry kompletu, ochraniacze) pominięte");
@@ -9698,7 +9698,7 @@ async function sekcja2120CzteryKariery() {
   console.log("\n162. Łatka 2.1.20 (postać 4K) — ten sam wygląd w 4 karierach: jedna ścieżka kodu (model, twarz, sylwetka, korki) bez trybu gry");
   const pliki = ["src/ui/three/postac4k/buty4k.ts", "src/ui/three/sylwetka3d.ts", "src/ui/three/twarzModelu.ts", "src/ui/three/modelPilkarza.ts"];
   ok(pliki.every((f) => !/kariera|tryb(Gry)?\b|karieraZawodnika/i.test(czytaj(f).split("\n").filter((l) => l.startsWith("import")).join("\n"))), "moduły postaci nie importują trybu ani kariery (menedżer / zawodnik / hala / plaża — ta sama postać)");
-  ok(/korekZeSkarpeta\(h0\)/.test(czytaj("src/ui/three/pilkarzModel.ts")) && /morfyCiala\(korzen, b, tluszcz/.test(czytaj("src/ui/three/sylwetka3d.ts")) && /oczyPostaci4k\(root, p, nowe, zu\)/.test(czytaj("src/ui/three/twarzModelu.ts")), "stworzModel → korki z DNA, nalozSylwetke → morfy ciała z budowy, ustawTwarz → oczy 4K — wspólne dla wszystkich scen");
+  ok(/kolnierzWidoczny\(kolB\.wzor\?\.kroj, h0\)/.test(czytaj("src/ui/three/pilkarzModel.ts")) && /morfyCiala\(korzen, b, tluszcz/.test(czytaj("src/ui/three/sylwetka3d.ts")) && /oczyPostaci4k\(root, p, nowe, zu\)/.test(czytaj("src/ui/three/twarzModelu.ts")), "stworzModel → korki z DNA, nalozSylwetke → morfy ciała z budowy, ustawTwarz → oczy 4K — wspólne dla wszystkich scen");
   ok(/bool getrSkora = vYM > uProg && vYM <= uLajG\.w && uPod > 0\.5/.test(czytaj("src/ui/three/pilkarzModel.ts")) && /if \(getrSkora\) discard/.test(czytaj("src/ui/three/pilkarzModel.ts")) && /uPod\.greaterThan\(0\.5\)/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")), "opuszczony getr odsłania prawdziwą skórę (jedna karnacja) — WebGL i WebGPU");
 }
 

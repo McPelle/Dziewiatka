@@ -23,7 +23,7 @@ const PODESZWA = 0.012;
 const BIODRO = 1.03;
 /** Grafika 4K (etap 3): bryła wobec modelu bazowego. Czaszka modelu jest wyższa i głębsza niż u dorosłego, a stawy barkowe szerzej niż w atlasach
  *  antropometrycznych — głowa [szerokość, wysokość, głębokość], obojczyk (długość) i klatka (szerokość). Wzrost zostaje co do centymetra. */
-const GLOWA_BRYLA = [0.965, 0.94, 0.94] as const, OBOJCZYK_BRYLA = 0.86, KLATKA_BRYLA = 0.965;
+const GLOWA_BRYLA = [0.965, 0.94, 0.94] as const, OBOJCZYK_BRYLA = 0.86, KLATKA_BRYLA = 0.965, SZYJA_BRYLA = 0.9; // szyja: 0,72–0,82 szerokości głowy
 
 /** Rola z DNA (engine/dna.ts) → rola budowy ciała. Prezes, dziennikarz, agent, „inna” — przekrój dorosłej populacji. */
 export function rolaBudowy(r?: RolaOsoby): RolaBudowy {
@@ -118,7 +118,7 @@ export function nalozSylwetke(g: THREE.Object3D, korzen: THREE.Object3D, b: Budo
       spine_01: [w * (1 + 0.14 * t) * (1 - 0.03 * mezo), tulY, w * (1 + 0.5 * t)], // brzuch: głębokość
       spine_02: [w * (1 + 0.1 * t) * (1 + KLATKA_BRYLA) / 2, tulY, w * (1 + 0.36 * t)],
       spine_03: [w * (1 + 0.04 * mezo - 0.03 * ekto) * (1 + 0.04 * t) * KLATKA_BRYLA, tulY, w * (1 + 0.12 * t + 0.03 * mezo)],
-      neck_01: [w * (1 + 0.12 * t + 0.05 * mezo) * (1 - 0.04 * ekto), 1, w * (1 + 0.12 * t + 0.05 * mezo) * (1 - 0.04 * ekto)],
+      neck_01: [w * (1 + 0.12 * t + 0.05 * mezo) * (1 - 0.04 * ekto) * SZYJA_BRYLA, 1, w * (1 + 0.12 * t + 0.05 * mezo) * (1 - 0.04 * ekto) * (1 + SZYJA_BRYLA) / 2],
       head: [GLOWA_BRYLA[0] * glowa / k, GLOWA_BRYLA[1] * glowa / k, GLOWA_BRYLA[2] * glowa / k],
     };
     const rece = Math.max(0.95, Math.min(1.05, prop.rece));

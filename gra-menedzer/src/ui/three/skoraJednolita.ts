@@ -121,7 +121,7 @@ export function ujednolicSkore(korzen: THREE.Object3D): void {
     const kS = plaski(wzor);
     korzen.traverse((o) => { const g = (o as THREE.Mesh).geometry as THREE.BufferGeometry | undefined; if (!(o as THREE.Mesh).isMesh || g?.userData?.scalone !== "StrojLod") return;
       const nr = g.getAttribute("_czesc"), kol = g.getAttribute("color") as THREE.BufferAttribute | undefined; if (!nr || !kol) return;
-      for (let i = 0; i < kol.count; i++) { const n = Math.round(nr.getX(i)); if (n === 7 || n === 8) kol.setXYZ(i, kS.r, kS.g, kS.b); }
+      for (let i = 0; i < kol.count; i++) { const n = Math.round(nr.getX(i)); if (n === 7 || n === 8 || n === 12) kol.setXYZ(i, kS.r, kS.g, kS.b); }
       kol.needsUpdate = true; });
   }
 }

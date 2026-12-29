@@ -22,7 +22,7 @@ import { zKompletemSedziow } from "../../src/ui/three/strojSedziego3d";
 /** #hala=futsal|plaza: test ścieżki hali (mostFP) na prostym obiekcie testowym — właściwa hala / arena: sesja 3 (stadionFP). */
 function profilTestowy(d: "futsal" | "plaza"): ProfilSceny {
   const fut = d === "futsal", dl = fut ? 40 : 37, sz = fut ? 20 : 28;
-  return { dyscyplina: d, boisko: { dl, sz }, bramka: fut ? { szer: 3, wys: 2, glebokosc: 1, slupek: 0.08 } : { szer: 5.5, wys: 2.2, glebokosc: 1.5, slupek: 0.1 }, naStrone: 5,
+  return { dyscyplina: d, boisko: { dl, sz }, bramka: fut ? { szer: 3, wys: 2, glebokosc: 1, slupek: 0.08 } : { szer: 5.5, wys: 2.2, glebokosc: 1.5, slupek: 0.1 }, naStrone: 5, modelPostaci: fut ? { korki: "IC" } : { boso: true }, // jak profil sesji 3 (Przepis 4)
     pilka: fut ? { r: 0.1, masa: 0.42, e: 0.535, mu: 0.5, crr: 0.02 } : { r: 0.11, masa: 0.42, e: 0.3, mu: 0.8, crr: 0.15 }, sedziowie: [],
     kamera: { wys: 9, odl: 22, fovPoz: 34, wysPrzyBramce: 6, odlPrzyBramce: 14, fovPrzyBramce: 30 },
     obiekt: () => { const g = new THREE.Group();

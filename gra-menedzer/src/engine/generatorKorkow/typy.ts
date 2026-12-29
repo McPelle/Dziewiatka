@@ -7,9 +7,9 @@ import type { StylPakietu, WzorCholewki } from "./kolory";
 export type Podeszwa = "FG" | "SG" | "AG" | "TF" | "MG" | "IC";
 export const PODESZWY: Podeszwa[] = ["FG", "SG", "AG", "TF", "MG", "IC"];
 export const NAZWA_PODESZWY: Record<Podeszwa, string> = { FG: "korki lane (FG)", SG: "wkręty (SG)", AG: "korki na sztuczną trawę (AG)", TF: "turfy (TF)", MG: "korki uniwersalne (MG)", IC: "halówki (IC)" };
-/** Rodzaj kołków w modelu 3D (korki3d.ts ma geometrię FG/SG/AG/TF; MG ≈ AG — krótkie, gęste; IC ≈ TF — płaska podeszwa). */
-export type Korki3d = "FG" | "SG" | "AG" | "TF";
-export const KORKI_3D: Record<Podeszwa, Korki3d> = { FG: "FG", SG: "SG", AG: "AG", TF: "TF", MG: "AG", IC: "TF" };
+/** Podeszwa w modelu 3D — 1:1 z kartą sprzętu (korki4k.ts: osobna geometria każdego rodzaju, także MG i halowej IC). */
+export type Korki3d = Podeszwa;
+export const KORKI_3D: Record<Podeszwa, Korki3d> = { FG: "FG", SG: "SG", AG: "AG", TF: "TF", MG: "MG", IC: "IC" };
 
 export type NawierzchniaMeczu = "naturalna" | "podgrzewana" | "hybryda" | "sztuczna" | "hala";
 
