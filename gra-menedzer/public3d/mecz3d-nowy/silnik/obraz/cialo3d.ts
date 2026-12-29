@@ -81,10 +81,14 @@ export function plynnaKlatka(B: BuforPowtorki, n: number, u: number, ost: number
 }
 const wyn: [number, number, number, number, number] = [0, 0, 0, 0, 0];
 const plynna: KlatkaPowtorki & { a: KlatkaPowtorki | null; b: KlatkaPowtorki | null; u: number } = { a: null, b: null, u: 0, pilka: [0, 0, 0], osl: [0, 0], t: 0, cialo(id) { const p = this.a!.cialo(id); if (!p) return undefined; for (let i = 0; i < 5; i++) wyn[i] = p[i]; const q = this.b!.cialo(id); if (!q || Math.hypot(q[0] - wyn[0], q[2] - wyn[2]) > 1) return wyn; const u = this.u; for (const i of [0, 1, 2, 4]) wyn[i] += (q[i] - wyn[i]) * u; const d = q[3] - wyn[3]; wyn[3] += Math.atan2(Math.sin(d), Math.cos(d)) * u; return wyn; } };
+/** Tablica sędziego technicznego trzymana oburącz i prosto (była przypięta do jednej dłoni i kręciła się razem z nią). */
+export function tablicaWDloniach(p: Postac, t: THREE.Object3D) {
+  const a = p.rig?.kosci.hand_l, b = p.rig?.kosci.hand_r; if (!a || !b || !t.parent || !t.visible) return; a.getWorldPosition(A); b.getWorldPosition(T); A.add(T).multiplyScalar(0.5); A.y += 0.1; A.x += Math.sin(p.g.rotation.y) * 0.06; A.z += Math.cos(p.g.rotation.y) * 0.06; qa.setFromAxisAngle(D.set(0, 1, 0), p.g.rotation.y); t.parent.updateWorldMatrix(true, false); MT.compose(A, qa, K2.set(1, 1, 1)); MT.premultiply(MO.copy(t.parent.matrixWorld).invert()); MT.decompose(t.position, t.quaternion, t.scale);
+}
 /** Postać bez silnika (powtórka bez zapisu, cieszynka): prosto. */
 export function wyprostuj(p: Postac) { if (p.g.rotation.x || p.g.rotation.z) p.g.rotation.x = p.g.rotation.z = 0; if (p.rig) { const s = stany.get(p.rig); if (s) { s.l.w = s.r.w = 0; s.af = s.ab = 0; } } }
 
-const H = new THREE.Vector3(), K = new THREE.Vector3(), A = new THREE.Vector3(), T = new THREE.Vector3(), D = new THREE.Vector3(), P = new THREE.Vector3(), K2 = new THREE.Vector3(), u = new THREE.Vector3(), w = new THREE.Vector3(), qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), qc = new THREE.Quaternion(), G = new THREE.Vector3();
+const H = new THREE.Vector3(), K = new THREE.Vector3(), A = new THREE.Vector3(), T = new THREE.Vector3(), D = new THREE.Vector3(), P = new THREE.Vector3(), K2 = new THREE.Vector3(), u = new THREE.Vector3(), w = new THREE.Vector3(), qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), qc = new THREE.Quaternion(), G = new THREE.Vector3(), MT = new THREE.Matrix4(), MO = new THREE.Matrix4();
 /** Obraca kość tak, żeby jej dziecko leżało w kierunku `kier` (świat). */
 function celuj(k: THREE.Object3D, dz: THREE.Object3D, kier: THREE.Vector3) { k.getWorldPosition(u); dz.getWorldPosition(w); w.sub(u); if (w.lengthSq() < 1e-8 || !k.parent) return; w.normalize(); qa.setFromUnitVectors(w, kier); k.parent.getWorldQuaternion(qb); k.getWorldQuaternion(qc); k.quaternion.copy(qb.invert().multiply(qa).multiply(qc)); k.updateMatrixWorld(true); }
 /** IK dwóch kości: biodro–kolano–kostka; kolano zostaje po tej stronie, na którą zgina je animacja. */

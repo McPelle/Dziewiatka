@@ -117,7 +117,7 @@ export class OdgrywaczGra implements Boisko {
     if (s.przed && (this.t >= s.przed.t - 0.001 || (s.przed.t - this.t < 0.09 && (za < 0 || za > 0.12)))) { s.po = { ...s.przed, t: Math.min(s.przed.t, this.t) }; s.przed = null; } // kontakt był — stopa wraca do biegu
     if (za >= 0 && za < 0.26) { const k = { t: this.t + za, ...this.kostka(b.p[0] - c.p[0] + (b.v[0] - c.v[0]) * za, b.p[2] - c.p[1] + (b.v[2] - c.v[1]) * za, kx, kz, odst), y }; if (s.przed) Object.assign(s.przed, k); else s.przed = { n, ...k }; } else s.przed = null;
     if (s.po && this.t - s.po.t > 0.3) s.po = null;
-    return { faza: z.fk, doKontaktu: doK, kontakty: [s.przed, s.po].filter((k): k is Kontakt => !!k), a: z.ruch?.a ?? [0, 0], h: c.h, v, akcja: !!a && a.r !== "zwod", nrC: z.nrC ?? 0, t: this.t, zmecz: kl((c.zmecz - 0.4) / 0.35, 0, 1), gest: this.gesty.size ? this.gest(id) : undefined, ...(z.br ? { czujny: g.faza === "gra" && g.posiada !== z.sd && Math.hypot(b.p[0] - c.p[0], b.p[2] - c.p[1]) < 32 } : {}) };
+    return { faza: z.fk, doKontaktu: doK, kontakty: [s.przed, s.po].filter((k): k is Kontakt => !!k), a: z.poza ? [0, 0] : z.ruch?.a ?? [0, 0], h: c.h, v, akcja: !!a && a.r !== "zwod", nrC: z.nrC ?? 0, t: this.t, zmecz: kl((c.zmecz - 0.4) / 0.35, 0, 1), gest: this.gesty.size ? this.gest(id) : undefined, ...(z.br ? { czujny: g.faza === "gra" && g.posiada !== z.sd && Math.hypot(b.p[0] - c.p[0], b.p[2] - c.p[1]) < 32 } : {}) };
   }
   /** zapis ruchu do powtórek (tylko, gdy jest scena) */ nagrywaj = false; private zapis3d = new ZapisRuchu();
   ruchZapisany(id: string, t: number, kat: number, v: number) { return this.zapis3d.odczyt(t, id, kat, v); }
