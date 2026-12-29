@@ -12,6 +12,10 @@ export const LATY = {
     { opis: "przycisk: własny palec", szukaj: "  const r = D / 2, obw = 2 * Math.PI * (r - 2);", zamien: "  const dotykP = useWieloDotyk({ start: wcisk, koniec: pusc, czynny: !nieaktywny });\n  const r = D / 2, obw = 2 * Math.PI * (r - 2);" },
     { opis: "przycisk: zdarzenia wskaźnika zamiast respondera", szukaj: "onStartShouldSetResponder={() => !nieaktywny} onResponderGrant={wcisk} onResponderRelease={pusc} onResponderTerminate={pusc}", zamien: "ref={dotykP as never}" },
   ],
+  "src/ui/three/trybuny3d.ts": [ // dach narożnika kończył się 1,8 m bliżej boiska niż dach trybun (głębokich > 20 m): ząbki w rogu i schodkowy cień na murawie
+    { opis: "dach narożnika: ta sama krawędź co dach trybun", szukaj: "const ds = dachSegi(otok && tylOtoku > 20 ? 2 : 0.2, (otok", zamien: "const ds = dachSegi((otok ? tylOtoku : r.prz.uTyl) > 20 ? 2 : 0.2, (otok" },
+    { opis: "światło pod dachem narożnika: ta sama krawędź", szukaj: "const zacR = widocznoscNieba(r.prz, r.dach ? { uF: 0.2,", zamien: "const zacR = widocznoscNieba(r.prz, r.dach ? { uF: r.prz.uTyl > 20 ? 2 : 0.2," },
+  ],
   "src/ui/jakosc4k/profil.ts": [ // trybuny: komplet widzów ma wyglądać jak komplet (kibic = 2 trójkąty i ~116 B; ruch liczy karta graficzna)
     { opis: "więcej rysowanych kibiców na lekkim profilu (9000 → 24 000)", szukaj: "if (lekka) return { ...PARAMETRY.slaby.tlum };", zamien: "if (lekka) return { ...PARAMETRY.slaby.tlum, maks: 24000 };" },
     { opis: "więcej rysowanych kibiców na wysokim profilu (32 000 → 48 000)", szukaj: ": { ...p.tlum }; // ręcznie", zamien: ": { ...p.tlum, maks: Math.max(p.tlum.maks, 48000) }; // ręcznie" },
