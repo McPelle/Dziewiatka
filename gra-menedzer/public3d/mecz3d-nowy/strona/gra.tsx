@@ -14,15 +14,18 @@ import { zKompletemSedziow } from "../../../src/ui/three/strojSedziego3d";
 import { wczytajDaneGry } from "../../../src/ui/zapis";
 import type { StanGry } from "../../../src/engine/types";
 import { ustawieniaGry } from "../podlaczenie/most2";
+import { trybRamki } from "./most";
 
 const q = new URLSearchParams(location.hash.slice(1));
 async function start() {
   await wczytajDaneGry().catch(() => undefined);
+  if (location.hash === "#most" && window.parent !== window) { const r = createRoot(document.getElementById("root")!); trybRamki((e) => r.render(e)); return; } // otwarte przez grę (kariera, puchar)
   const s = nowaGra("Mecz 3D") as StanGry, klub = (n: string) => Object.values(s.kluby).find((k) => k.nazwa === n)?.id;
   const [a, b] = (q.get("para") ?? "Lech Poznań|Cracovia").split("|"), dom = klub(a) ?? s.ligi[0].kluby[0], gosc = klub(b) ?? s.ligi[0].kluby.find((k) => k !== dom)!;
   ustawieniaGry.minuty = Number(q.get("minuty") ?? 3); ustawieniaGry.poziom = Number(q.get("poziom") ?? 1); if (q.get("stary") === "1") ustawieniaGry.nowySilnik = false;
   s.mojKlub = dom; if (!s.taktyka.sklad?.length) s.taktyka.sklad = autoSklad(s, dom, s.taktyka.formacja);
   (window as unknown as { __gra: unknown }).__gra = { s, para: [dom, gosc] };
+  if (q.get("tylko") === "dane") return; // sam świat gry (test kontraktu z ramką)
   const okno = window as unknown as Record<string, unknown>, root = createRoot(document.getElementById("root")!);
   if (q.get("tylko") === "scena") { // sama scena (zrzuty i pomiary): bez przedmeczu i nakładek; #profil=, szczebel=, widzowie=, noc=, pogoda=, ster=nazwisko
     const m = rozpocznijMeczNaZywo(s, dom, gosc), stroje = zKompletemSedziow(dobierzStroje(s.kluby[dom], s.kluby[gosc], "dom"), s.ligi[m.poziom - 1]?.nazwa ?? "", m.poziom), ster = q.get("ster"), o = q as URLSearchParams;
