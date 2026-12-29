@@ -132,7 +132,7 @@ export class OdgrywaczGra implements Boisko {
   private dopasuj() {
     const g = this.g, m = this.o.m; if (this.wymusPrzewage) { g.przewaga = [...this.wymusPrzewage]; return; } let t: [number, number]; try { t = this.o.tempo?.() ?? [1.35 / 90, 1.15 / 90]; } catch { return; } if (!(t[0] >= 0) || !(t[1] >= 0)) return; void m;
     const S = [g.sily(0), g.sily(1)], dl = Math.max(0.5, (this.o.minuty ?? 3) / 3); this.lambda = [t[0] * 90, t[1] * 90];
-    for (const i of [0, 1] as const) { let p = this.lambda[i] / (BAZA_GOLI * dl * Math.exp(WPLYW_SIL * (S[i][0] - S[1 - i][1]))); if (g.czl !== null) p = Math.sqrt(p) * (g.czl === i ? 1 : [0.7, 0.92, 1.12, 1.35][this.o.poziom ?? 1]); g.przewaga[i] = kl(p, 0.35, 2.8); }
+    for (const i of [0, 1] as const) { let p = this.lambda[i] / (BAZA_GOLI * dl * Math.exp(WPLYW_SIL * (S[i][0] - S[1 - i][1]))); if (g.czl !== null) p = Math.sqrt(p) * (g.czl === i ? [1.35, 1.15, 1, 1] : [0.45, 0.72, 1, 1.3])[this.o.poziom ?? 1]; g.przewaga[i] = kl(p, 0.35, 2.8); }
   }
   minuta(w: WejscieMinuty) {
     const m = this.o.m, g = this.g; this.tMinuty = this.t; if (this.pilneT >= 0) { this.pilneT = -1; this.zdarzenia.push(...this.czekaja.splice(0)); } if (w.naBoisku) this.zgodnosc(w.naBoisku, w.nowi ?? []);
