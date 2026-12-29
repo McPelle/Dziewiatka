@@ -6,36 +6,46 @@ import { gestStudia } from "../../../../src/ui/three/sedziowie3d";
 import { dodajAkcesoriaSztabu, dodajCzapkeISzalik, dresZawodnikaKlubu, opcjePostaciSztabu, ubiorSztabuKlubu } from "../../../../src/ui/ubiorSztabu3d";
 import { budowaTreneraKlubu } from "../../../../src/engine/budowaGra";
 import { dnaTreneraKlubu } from "../../../../src/engine/generatorAkcji/trenerAI";
-import { stworzEskorte, type Eskorta3D } from "../../../../src/ui/three/realizm3d/eskorta3d";
 import type { MeczLive } from "../../../../src/engine/meczNaZywo";
 import type { StanGry } from "../../../../src/engine/types";
 import type { Czlowiek, Ludzie } from "../ludzie";
 import type { Przerwy } from "../przerwy";
 import { ustawLodSceny } from "../../../../src/ui/three/lodKsztalt";
 import { ciecie, dlonie, klipNaGore, poCieciu, policzPoze, rozmiarPilki } from "./cialo3d";
+import { Figura, otoczenie, zywi, type OsobyPieczone } from "./pieczone";
+import { obsadaHali } from "./obsadaHali";
+import { HX, HZ } from "../gra/model";
+import type { Zaw } from "../gra/gra";
 
 const PROMIEN = 0.11, ZIEMIA = new THREE.Vector3(0, -50, 0);
+interface OdLudzi { ludzie?: Ludzie; przerwy?: Przerwy; t: number; o?: { mala?: { dysc: "futsal" | "plaza" }; ziarno?: string; dane?: unknown }; g?: { zaw: Zaw[] } }
 export class Ludzie3D {
-  private p = new Map<string, Postac | null>(); private nr = 0; private kula = new THREE.Sphere(); private frustum = new THREE.Frustum(); private M = new THREE.Matrix4(); private dzieci: Eskorta3D | null = null; private pilki: THREE.InstancedMesh | null = null; private V = new THREE.Vector3(); private Q = new THREE.Quaternion(); private J = new THREE.Vector3(1, 1, 1);
+  private p = new Map<string, Postac | null>(); private nr = 0; private kula = new THREE.Sphere(); private frustum = new THREE.Frustum(); private M = new THREE.Matrix4(); private dzieci: Figura[] = []; private widziane = new Set<string>(); private L: Ludzie | null = null; private pilki: THREE.InstancedMesh | null = null; private V = new THREE.Vector3(); private Q = new THREE.Quaternion(); private J = new THREE.Vector3(1, 1, 1);
   /** pomiar: ile postaci stoi w scenie i ile policzono w tej klatce */ stat = { jest: 0, liczone: 0, msTworzenia: 0 };
   constructor(private s: StanGry, private m: MeczLive, private scena: THREE.Scene, private lekka: boolean, private data: Date, private wzorPilki: () => THREE.Mesh | null) { if (typeof window !== "undefined") (window as unknown as { __ludzie3d?: unknown }).__ludzie3d = this; }
 
-  klatka(od: { ludzie?: Ludzie; przerwy?: Przerwy; t: number }, dt: number, widac: boolean, kam: THREE.PerspectiveCamera, wysObrazu: number, postac?: (id: string) => Postac | undefined, kolor?: (id: string) => string | undefined) {
-    const L = od.ludzie; if (!L) return; this.nr++; this.stat.liczone = 0; kam.updateMatrixWorld(); this.frustum.setFromProjectionMatrix(this.M.multiplyMatrices(kam.projectionMatrix, kam.matrixWorldInverse)); const nisko = kam.position.y < 7, px = (1.8 * wysObrazu) / (2 * Math.tan((kam.fov * Math.PI) / 360)), sl = this.lekka ? 2.2 : 1; let nowa = this.nr % 5 === 0, i = 0;
+  klatka(od: OdLudzi, dt: number, widac: boolean, kam: THREE.PerspectiveCamera, wysObrazu: number, postac?: (id: string) => Postac | undefined, kolor?: (id: string) => string | undefined) {
+    if (od.o?.mala) return this.hala(od, dt, widac, kam, wysObrazu, kolor); const L = od.ludzie; if (!L) return; this.nr++; this.stat.liczone = 0; this.L = L; this.widziane.clear(); zywi.rysuje ??= (id) => { const q = this.L?.osoby.get(id); return !!q && (this.widziane.has(id) || q.stan !== "siedzi"); }; kam.updateMatrixWorld(); this.frustum.setFromProjectionMatrix(this.M.multiplyMatrices(kam.projectionMatrix, kam.matrixWorldInverse)); const nisko = kam.position.y < 7, px = (1.8 * wysObrazu) / (2 * Math.tan((kam.fov * Math.PI) / 360)), sl = this.lekka ? 2.2 : 1; let nowa = this.nr % 5 === 0, i = 0;
     for (const q of L.osoby.values()) {
       i++; let p = this.p.get(q.id); const siedzi = q.stan === "siedzi"; if (p === undefined) { if (!nowa || (this.lekka && siedzi && q.fotel > 5)) continue; nowa = false; const t0 = performance.now(); p = this.stworz(q); this.p.set(q.id, p); this.stat.msTworzenia = Math.max(this.stat.msTworzenia, performance.now() - t0); this.stat.jest++; } if (!p) continue;
-      const c = q.c, wstal = siedzi && !!q.poza && od.t < q.do, x = c.p[0], z = c.p[1] - (wstal ? 0.62 : siedzi ? 0.06 : 0); this.kula.center.set(x, 0.9, z); this.kula.radius = 1.3; const d = kam.position.distanceTo(this.kula.center), w = widac && this.frustum.intersectsSphere(this.kula) && (!siedzi || (nisko && d < 45)); p.g.visible = w; if (!w) continue; { const akt = (p.g.userData.lodAkt as 0 | 1 | 2) ?? 0, k = px / Math.max(0.5, d), n = k >= 160 * sl * (akt === 0 ? 0.87 : 1.15) ? 0 : k >= 55 * sl * (akt <= 1 ? 0.87 : 1.15) ? 1 : 2; if (n !== akt) ustawLodSceny(p.g, n as 0 | 1 | 2); }
+      const c = q.c, wstal = siedzi && !!q.poza && od.t < q.do, x = c.p[0], z = c.p[1] - (wstal ? 0.62 : siedzi ? 0.06 : 0); this.kula.center.set(x, 0.9, z); this.kula.radius = 1.3; const d = kam.position.distanceTo(this.kula.center), w = widac && this.frustum.intersectsSphere(this.kula) && (!siedzi || (nisko && d < 45)); p.g.visible = w; if (!w) continue; this.widziane.add(q.id); { const akt = (p.g.userData.lodAkt as 0 | 1 | 2) ?? 0, k = px / Math.max(0.5, d), n = k >= 160 * sl * (akt === 0 ? 0.87 : 1.15) ? 0 : k >= 55 * sl * (akt <= 1 ? 0.87 : 1.15) ? 1 : 2; if (n !== akt) ustawLodSceny(p.g, n as 0 | 1 | 2); }
       p.g.position.set(x, 0, z); p.g.rotation.y = Math.atan2(c.h[0], c.h[1]); const co = d > 45 ? 3 : d > 22 ? 2 : 1; if (co > 1 && (this.nr + i) % co) continue; const v = Math.hypot(c.v[0], c.v[1]), nc = ciecie(p, v, q.nrC), kl = siedzi && !wstal ? "siedzi" : q.poza; if (kl) { if (!gestStudia(p, kl, 0.3)) { p.poza = kl as Postac["poza"]; p.pozaT = 0.3; } } if (p.rig) p.rig.gornaPoza = q.gest && !kl ? klipNaGore(p.rig, q.gest) : undefined;
       dlonie(p, q.dl, dt * co); animuj(p, v, dt * co); if (nc) poCieciu(p); policzPoze(p, kam); this.stat.liczone++;
     }
-    for (const [id, p] of this.p) if (p && !L.osoby.has(id)) p.g.visible = false; this.drobne(L, od.t, widac); if (postac) this.bidony(od.przerwy, postac); if (postac && (od.przerwy?.koszulki || this.szmatki)) this.koszulki(od.przerwy?.koszulki ?? null, od.t, postac, kolor);
+    for (const [id, p] of this.p) if (p && !L.osoby.has(id)) p.g.visible = false; this.drobne(L, od.t, widac, kam, px); if (postac) this.bidony(od.przerwy, postac); if (postac && (od.przerwy?.koszulki || this.szmatki)) this.koszulki(od.przerwy?.koszulki ?? null, od.t, postac, kolor);
+  }
+  private obsada: OsobyPieczone | null = null;
+  /** Hala i plaża: ławki, trenerzy, stolik sędziowski, porządkowi, fotoreporterzy — upieczone postacie w miejscach obiektu. */
+  private hala(od: OdLudzi, dt: number, widac: boolean, kam: THREE.PerspectiveCamera, wysObrazu: number, kolor?: (id: string) => string | undefined) {
+    void wysObrazu; if (!this.obsada) { const kos = ([0, 1] as const).map((sd) => { const z = od.g?.zaw.find((q) => q.sd === sd && !q.br); return [(z && kolor?.(z.id)) || (sd ? "#c8102e" : "#1d8a4a"), "#1b2130"] as [string, string]; }) as [[string, string], [string, string]]; this.obsada = obsadaHali({ dysc: od.o!.mala!.dysc, dl: 2 * HX, szer: 2 * HZ, kos, klucz: String(od.o?.ziarno ?? "hala"), lekka: this.lekka }); this.scena.add(this.obsada.obiekt); }
+    const O = this.obsada; if (O.zostalo()) O.piecz(this.nr++ < 6 ? 300 : 4); /* na starcie sceny, za kurtyną */ O.obiekt.visible = widac; if (widac) O.klatka(dt, kam.position, kam);
   }
   /** Podający piłki i ich piłki (także ta w locie i ta, która wypadła). */
-  private drobne(L: Ludzie, t: number, widac: boolean) {
-    if (!L.podajacy.length) return; if (!this.dzieci) { const k = this.s.kluby[this.m.dom.klubId]; this.dzieci = stworzEskorte(L.podajacy.length, ["#f2f2ee", "#f2f2ee"]); this.scena.add(this.dzieci.obiekt); void k; }
+  private drobne(L: Ludzie, t: number, widac: boolean, kam: THREE.PerspectiveCamera, px: number) {
+    const O = otoczenie(); if (!L.podajacy.length || !O?.podajacy.length) return; if (!this.dzieci.length) { if (O.ilePodajacych < 4) L.podajacy.splice(Math.max(2, O.ilePodajacych * 2)); /* mała liga: jeden–dwóch działaczy */ this.dzieci = L.podajacy.map((_, i) => { const f = new Figura(O.podajacy[i % O.podajacy.length].trzyma, i * 2.3); this.scena.add(f.g); return f; }); }
     if (!this.pilki) { const w = this.wzorPilki(); if (!w) return; const g = new THREE.SphereGeometry(PROMIEN, 14, 10); this.pilki = new THREE.InstancedMesh(g, Array.isArray(w.material) ? w.material[0] : w.material, L.podajacy.length + 2); this.pilki.frustumCulled = false; this.pilki.castShadow = false; this.scena.add(this.pilki); }
-    this.dzieci.obiekt.visible = this.pilki.visible = widac; if (!widac) return; const P = this.pilki; let n = 0; this.J.setScalar(rozmiarPilki()); const daj = (x: number, y: number, z: number) => { P.setMatrixAt(n++, this.M.compose(this.V.set(x, y, z), this.Q, this.J)); };
-    L.podajacy.forEach((q, i) => { this.dzieci!.ustaw(i, q.x, q.z, q.kat, 0); if (t >= q.od) daj(q.x + Math.sin(q.kat) * 0.24, 0.95, q.z + Math.cos(q.kat) * 0.24); });
+    this.pilki.visible = widac; for (const f of this.dzieci) f.g.visible = widac; if (!widac) return; const P = this.pilki; let n = 0; this.J.setScalar(rozmiarPilki()); const daj = (x: number, y: number, z: number) => { P.setMatrixAt(n++, this.M.compose(this.V.set(x, y, z), this.Q, this.J)); };
+    L.podajacy.forEach((q, i) => { const f = this.dzieci[i], P3 = O.podajacy[i % O.podajacy.length]; if (!f) return; const ma = t >= q.od, rzuca = !ma && q.od - t > 10.55, k = P3.stoi.wys / 1.8; f.ubierz(ma ? P3.trzyma : rzuca ? P3.rzuca : P3.stoi); f.klatka(q.x, 0, q.z, q.kat, t, kam.position, px); if (ma) daj(q.x + Math.sin(q.kat) * 0.29 * k, 1.08 * k, q.z + Math.cos(q.kat) * 0.29 * k); });
     if (L.lot) { const { a, b, od, do: k } = L.lot, u = Math.min(1, Math.max(0, (t - od) / (k - od))), T = k - od; daj(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u + 4.9 * T * T * u * (1 - u), a[2] + (b[2] - a[2]) * u); } if (L.zgubiona) daj(...L.zgubiona.p);
     while (n < P.count) P.setMatrixAt(n++, this.M.compose(ZIEMIA, this.Q, this.J)); P.instanceMatrix.needsUpdate = true;
   }

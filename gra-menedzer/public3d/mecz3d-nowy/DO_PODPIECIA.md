@@ -84,6 +84,28 @@ Ten sam silnik gra 5 na 5: `silnik/gra/mala.ts` (ustawienie, krycie, decyzje, st
 - Bez `scen` silnik gra o wynik sam (`--mala=futsal|plaza`) — to wersja do meczu granego palcem. Brakuje do niej zapisu wyniku do ligi hali.
 - Ławki, rozgrzewka i podający piłki są na razie tylko na stadionie (`Ludzie` działa dla 11 na 11).
 
+### Postacie z daleka (błąd także w wydanej grze)
+
+`src/ui/three/pilkarzModel.ts`: w pętli kolorów planu średniego i dalekiego reszta warunku wpadła do komentarza (`// przedramię długiego rękawa… else if (n === 2 …) … else c.setRGB(1, 1, 1);`).
+Skutek: z kamery TV zawodnik z długim rękawem ma dłonie w kolorze rękawa, a trener, steward i każda osoba w spodniach — ciemną twarz. Wystarczy zamienić `// …` na `/* … */`.
+
+`silnik/obraz/lodPoprawki.ts` (trzy funkcje, wołane w tej samej pętli) usuwa resztę „kanciastości” z daleka:
+
+| Funkcja | Co robi |
+|---|---|
+| `normalneLod` | kierunki powierzchni liczone od nowa — bez ostrych jasnych i ciemnych klinów na nogach i koszulce |
+| `skoraBezUkrytej` | skóra schowana pod getrem, spodenkami, koszulką i włosami nie jest rysowana — nie przebija |
+| `rekawLod` | długi rękaw bez bufki na ramieniu |
+
+W `twarzModelu.ts` (`kolorujLod`) skóra między kartami włosów dostaje kolor włosów. Zrzuty: `docs/zrzuty/mecz3d-silnik2/postacie-z-daleka-przed-po.jpg`, `kamera-tv-postacie-przed-po.jpg`.
+
+### Ludzie przy boisku: prawdziwe postacie zamiast pionków
+
+`silnik/obraz/pieczone.ts`: postać z naszego generatora staje w swojej pozie i raz zapisuje się do zwykłej siatki (bez szkieletu, bez liczenia pozy co klatkę; 2–3 wywołania rysowania na osobę w kadrze, poza kadrem 0).
+Zastępuje `sylwetkiOsob` w `three/otoczenieNowejSceny/ludzie.ts` (to samo API): stewardzi, policja, ratownicy, fotoreporterzy, operatorzy, ławki i sztab, także w lekkim profilu. Osoby, które prowadzi silnik (trenerzy, rezerwowi z bliska, rozgrzewka, podający), nie powstają drugi raz.
+`silnik/obraz/obsadaHali.ts`: to samo w hali i na plaży (ławki, trenerzy, stolik sędziowski, porządkowi, fotoreporterzy, ratownik, podający).
+Koszt startu sceny (komputer testowy bez karty graficznej): lekki profil ok. 1,5 s, pełny ok. 4 s, w krokach za kurtyną; drugi mecz tych samych drużyn — bez kosztu. Na telefonie niezmierzone.
+
 ### Schodkowy cień dachu na murawie (także w wydanej grze)
 
 `src/ui/three/trybuny3d.ts`: trybuny głębsze niż 20 m mają przednią krawędź dachu cofniętą o 2 m, a dach narożnika zawsze

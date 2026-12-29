@@ -7,7 +7,7 @@ import type { OdgrywaczGra } from "./odgrywaczGra";
 
 type V = [number, number, number];
 /** Ławka gospodarzy i gości: pierwszy fotel, rozstaw, rząd (three/lawkaRezerwowych3d: UKLAD_MECZ3D). */
-const FOTEL = { x: [-12, 6], co: 0.62, z: HZ + 2.66, ile: 9 } as const;
+const FOTEL = { x: [-12, 6], co: 0.62, z: HZ + 2.66, ile: 7 } as const;
 export type StanLudzi = "stoi" | "siedzi" | "grzeje" | "scenka";
 export interface Czlowiek { id: string; sd: Strona; rola: "trener" | "rezerwowy"; c: Cialo; stan: StanLudzi; /** klip całego ciała */ poza: string | null; /** gest górą ciała (nogi idą dalej) */ gest: string | null; gestDo: number; fotel: number; cele: P2[]; v: number; patrz: P2 | null; dl: { l?: V; r?: V } | null; /** co robi, gdy dojdzie na miejsce (scenka) */ po?: string; /** następna decyzja */ do: number; /** numer cięcia (przestawiony) */ nrC: number }
 export interface Podajacy { x: number; z: number; kat: number; /** od kiedy znów ma piłkę */ od: number }

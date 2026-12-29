@@ -2,7 +2,7 @@
 // Każda łatka: dokładny fragment (musi wystąpić raz) → nowy fragment. Lista do przeniesienia do gry: DO_PODPIECIA.md.
 import path from "node:path";
 const TU = path.dirname(new URL(import.meta.url).pathname);
-const HAK = path.join(TU, "hakBoiska"), DOTYK = path.join(TU, "wieloDotyk"), CIALO3D = path.join(TU, "../silnik/obraz/cialo3d"), POWTORKI = path.join(TU, "../silnik/obraz/powtorki"), PRZERWY = path.join(TU, "../silnik/przerwy"), POMOC = path.join(TU, "../silnik/obraz/pomocMedyczna"), PODPOWIEDZI = path.join(TU, "../silnik/obraz/podpowiedzi"), LUDZIE3D = path.join(TU, "../silnik/obraz/ludzie3d"), OKIENKA = path.join(TU, "../silnik/obraz/Okienka");
+const HAK = path.join(TU, "hakBoiska"), DOTYK = path.join(TU, "wieloDotyk"), CIALO3D = path.join(TU, "../silnik/obraz/cialo3d"), POWTORKI = path.join(TU, "../silnik/obraz/powtorki"), PRZERWY = path.join(TU, "../silnik/przerwy"), POMOC = path.join(TU, "../silnik/obraz/pomocMedyczna"), PODPOWIEDZI = path.join(TU, "../silnik/obraz/podpowiedzi"), LUDZIE3D = path.join(TU, "../silnik/obraz/ludzie3d"), OKIENKA = path.join(TU, "../silnik/obraz/Okienka"), PIECZONE = path.join(TU, "../silnik/obraz/pieczone"), LOD_POPRAWKI = path.join(TU, "../silnik/obraz/lodPoprawki");
 export const LATY = {
   "src/ui/mecz3d/hud/Sterowanie.tsx": [ // dwa palce naraz (gałka + przycisk); wygląd bez zmian. Ten sam błąd jest w wydanej grze
     { opis: "import wielodotyku", szukaj: "export function Galka({ onZmiana }", zamien: `import { useWieloDotyk } from ${JSON.stringify(DOTYK)};\nexport function Galka({ onZmiana }` },
@@ -15,6 +15,34 @@ export const LATY = {
   "src/ui/three/ruchStudio.ts": [ // klipy studia także na samą górę ciała (gest w biegu: ręce na głowie po pudle, wołanie o piłkę)
     { opis: "klip studia do warstwy górnej", szukaj: "function akcja(r: Rig, baza: string)", zamien: "export function akcja(r: Rig, baza: string)" }, // wysoka parada: z upadkiem albo przerzucenie piłki — wybiera silnik (dotąd co trzecia losowo)
     { opis: "rodzaj wysokiej parady z silnika", szukaj: '(ud.parada === "przerzut" || los(3, 5) === 0)', zamien: '(ud.parada === "przerzut" || (ud.parada !== "bok" && los(3, 5) === 0))' },
+  ],
+  "src/ui/three/pilkarzModel.ts": [ // BŁĄD w src (do zgłoszenia i poprawy tam): reszta warunku wpadła do komentarza, więc na planie średnim i dalekim twarz osoby w spodniach albo z długim rękawem brała kolor spodni / rękawa
+    { opis: "plan średni i daleki: twarz, dłonie i uda w swoim kolorze", szukaj: "// przedramię długiego rękawa w kolorze rękawa (wzór „rekaw”: kurtka pod kamizelką) else if (n === 2", zamien: "/* przedramię długiego rękawa w kolorze rękawa (wzór „rekaw”: kurtka pod kamizelką) */ else if (n === 2" },
+    { opis: "uproszczone siatki: kołnierz tylko na planie średnim (na dalekim robił plamę na piersi)", szukaj: "if (y > 1.565 && Math.hypot(x, z - 0.02) < 0.095) c.copy(kKol);", zamien: "if (src.userData.lod !== 2 && y > 1.565 && Math.hypot(x, z - 0.02) < 0.095) c.copy(kKol);" },
+    { opis: "uproszczone siatki: import", szukaj: "/** G5.19: osoby spoza drużyn z postaci 4K", zamien: `import { normalneLod, rekawLod, skoraBezUkrytej } from ${JSON.stringify(LOD_POPRAWKI)};\n/** G5.19: osoby spoza drużyn z postaci 4K` },
+    { opis: "uproszczone siatki: skóra nie przebija przez getry, spodenki i włosy; długi rękaw bez bufki", szukaj: "geo.setIndex(indeksLod(src, c4k, !!o.boso)); geo.userData = src.userData;", zamien: "geo.setIndex(skoraBezUkrytej(src, indeksLod(src, c4k, !!o.boso), c4k, !!o.boso, lodScalone)); geo.setAttribute(\"normal\", normalneLod(src)); if (dlugi) geo.setAttribute(\"position\", rekawLod(src)); geo.userData = src.userData;" },
+  ],
+  "src/ui/three/twarzModelu.ts": [ // fryzura z kart na uproszczonej głowie: skóra między kartami w kolorze włosów (z daleka włosy były w łatach)
+    { opis: "włosy z daleka bez łat: wywołanie", szukaj: "kolorujLod(root, p, kolorWlosow3D(p), skoraPlaska, lysy);", zamien: "kolorujLod(root, p, kolorWlosow3D(p), skoraPlaska, lysy, !!kartyW);" },
+    { opis: "włosy z daleka bez łat: parametr", szukaj: "kW: THREE.Color, kS: THREE.Color, lysy: boolean): void {", zamien: "kW: THREE.Color, kS: THREE.Color, lysy: boolean, karty = false): void {" },
+    { opis: "włosy z daleka bez łat: także skóra głowy", szukaj: 'if (!m.isMesh || m.userData.czesc !== "StrojLod") return;', zamien: 'if (!m.isMesh || (m.userData.czesc !== "StrojLod" && !(karty && m.userData.czesc === "SkoraLod"))) return;' },
+    { opis: "włosy z daleka bez łat: skóra głowy nad linią włosów w kolorze włosów", szukaj: "const n = Math.round(nr.getX(i)); if (n !== 9 && n !== 10) continue;", zamien: `const n = Math.round(nr.getX(i)); if (m.userData.czesc === "SkoraLod") { if (n !== 0 || P.getY(i) < 1.76) continue; const x = (P.getX(i) - DOPAS_T.x) * DOPAS_S, qy = (P.getY(i) - DOPAS_T.y) * DOPAS_S - 0.012, qz = (P.getZ(i) - DOPAS_T.z) * DOPAS_S + 0.072, r = Math.hypot(x, qy, qz), w = ss(-0.012, 0.012, Math.asin(Math.max(-1, Math.min(1, qy / r))) - liniaWlosowJS(Math.abs(Math.atan2(x, qz)), p) + 0.1); if (w > 0) { c.setRGB(1, 1, 1).lerp(kW.clone().multiplyScalar(1.4), w); K.setXYZ(i, c.r, c.g, c.b); } continue; } if (n !== 9 && n !== 10) continue;` },
+    { opis: "włosy z daleka bez łat: linia włosów", szukaj: "el - liniaWlosowJS(az, p) + 0.04)", zamien: "el - liniaWlosowJS(az, p) + (karty ? 0.17 : 0.04))" },
+  ],
+  "src/ui/three/otoczenieNowejSceny/ludzie.ts": [ // służby, media, podający i ławki: ludzie zamiast pionków z walców; kto jest postacią silnika, nie powstaje drugi raz
+    { opis: "osoby: import", szukaj: 'import { planSprzetuRealizacji } from "../sprzetRealizacji3d";', zamien: `import { planSprzetuRealizacji } from "../sprzetRealizacji3d";\nimport { OsobyPieczone, osobaSilnika, type DoPieczenia } from ${JSON.stringify(PIECZONE)};` },
+    { opis: "osoby: lista do pieczenia", szukaj: "  const kolejkaPostaci: {", zamien: "  const piecz: DoPieczenia[] = [];\n  const kolejkaPostaci: {" },
+    { opis: "osoby: każda ma swoją postać", szukaj: "if (p && !lekki) kolejkaPostaci.push({ os, w, p });", zamien: "if (p) { piecz.push({ i: os.i, w, p, o }); if (!lekki && !osobaSilnika(o, w)) kolejkaPostaci.push({ os, w, p }); }" },
+    { opis: "osoby: sztab na ławce także na telefonie", szukaj: 'if (!lekki) for (const sd of ["dom", "gosc"] as const) { // służba medyczna', zamien: 'for (const sd of ["dom", "gosc"] as const) { // służba medyczna' },
+    { opis: "osoby: podający to dziecko (twarz, włosy, bez zarostu)", szukaj: "const p = postacZUbioru(ubP, { dna: dnaTla(\"inna\", idM, 300 + i), osoba: id,", zamien: "const p = postacZUbioru(ubP, { dna: dnaTla(\"inna\", idM, 300 + i), osoba: id, ...(dzial ? {} : { twarzOs: { seed: `podajacy:${id}`, dna: dnaTla(\"inna\", idM, 300 + i), rola: \"junior\", wiek: 14, cechy: { stylWlosow: [0, 2, 4][i % 3], zarost: 0 } } })," },
+    { opis: "osoby: kierownik i asystent obok wiaty, nie w szybie", szukaj: "x: sd === \"dom\" ? -13.6 + i * 0.9 : 12.6 + i * 0.9,", zamien: "x: sd === \"dom\" ? -14.9 + i * 0.95 : 13.2 + i * 0.95," },
+    { opis: "osoby: zapasowe piłki mają podający — bez stojaków z kulami", szukaj: "pelne.add(rekwizytyPrzyBoisku(otoP, DL, SZ,", zamien: "pelne.add(rekwizytyPrzyBoisku({ ...otoP, podajacy: { ...otoP.podajacy, stojaki: 0 } }, DL, SZ," },
+    { opis: "osoby: policjant", szukaj: "tarcze: otoP.policja.tarcze } as WarunkiOsoby) }), baza:", zamien: 'tarcze: otoP.policja.tarcze } as WarunkiOsoby) }, () => postacOsoby("policjant", os.osoba ?? `policja-${idM}-${i}`, { ...wOs, tarcze: otoP.policja.tarcze } as WarunkiOsoby, { dna: os.dna, budowa: os.budowa, seed: 800 + i, lekka: lekki, lod: 2 } as never, false)), baza:' },
+    { opis: "osoby: ratownik", szukaj: '...kolUbioru("ratownik", `ratownik-${m.dom.klubId}-${i}`, wOs) }); }', zamien: '...kolUbioru("ratownik", `ratownik-${m.dom.klubId}-${i}`, wOs) }, () => postacOsoby("ratownik", `ratownik-${m.dom.klubId}-${i}`, wOs, { dna: dnaTla("inna", idM, 700 + i), seed: 700 + i, lekka: lekki, lod: 2 } as never, false)); }' },
+    { opis: "osoby: siatki zamiast pionków", szukaj: "const sylw = sylwetkiOsob(wpisy);", zamien: "const sylw = new OsobyPieczone(wpisy, piecz, { lekki, podajacy: otoP.podajacy.ile }); void sylwetkiOsob;" },
+    { opis: "osoby: klatka", szukaj: "      klatkaNr++;\n", zamien: "      klatkaNr++; sylw.klatka(dt, kam, kamera);\n" },
+    { opis: "osoby: pieczenie w krokach startu sceny", szukaj: "zbudujPostacie(ms) { const t0 = teraz();", zamien: "zbudujPostacie(ms) { const t0 = teraz(); sylw.piecz(ms); if (sylw.zostalo()) return; if (!kolejkaPostaci.length) return;" },
+    { opis: "osoby: ile zostało", szukaj: "doZbudowania: () => kolejkaPostaci.length,", zamien: "doZbudowania: () => kolejkaPostaci.length + sylw.zostalo()," },
   ],
   "src/ui/three/trybuny3d.ts": [ // dach narożnika kończył się 1,8 m bliżej boiska niż dach trybun (głębokich > 20 m): ząbki w rogu i schodkowy cień na murawie
     { opis: "dach narożnika: ta sama krawędź co dach trybun", szukaj: "const ds = dachSegi(otok && tylOtoku > 20 ? 2 : 0.2, (otok", zamien: "const ds = dachSegi((otok ? tylOtoku : r.prz.uTyl) > 20 ? 2 : 0.2, (otok" },
@@ -102,3 +130,5 @@ export function naloz(plik, tekst) {
   for (const l of LATY[plik] ?? []) { const n = tekst.split(l.szukaj).length - 1, ile = l.ile ?? 1; if (n !== ile) throw new Error(`Łatka „${l.opis}” (${plik}): fragment występuje ${n} razy zamiast ${ile}`); tekst = tekst.split(l.szukaj).join(l.zamien); }
   return tekst;
 }
+// Do porównań „przed i po”: MECZ_BEZ=plik,plik — bez łatek do tych plików (tylko próby).
+if (process.env.MECZ_BEZ) for (const k of process.env.MECZ_BEZ.split(",")) delete LATY[k];
