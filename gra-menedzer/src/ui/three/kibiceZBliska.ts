@@ -13,10 +13,10 @@ import { klatkaRig } from "./pilkarzModel";
 import { animuj, stworzPostac, type Postac } from "./zawodnik3d";
 import { U_CIEN, type DaneMaterialuKibica } from "./zasoby/kibic3d";
 import { KIBIC_MODEL_INDEKSY } from "./zasoby/kibicModelDane";
-import { progKurtki, U_UBIOR } from "./zasoby/ubiorKibicow";
+import { dolKibica, progKurtki, U_UBIOR } from "./zasoby/ubiorKibicow";
 
 /** od ilu pikseli wzrostu osoba na trybunie jest modelem zawodnika (niżej różnicy nie widać) i ilu najwyżej naraz */
-export const ZBLISKA = { px: 95, osob: 22, osobLekko: 10, wariantow: 10, wariantowLekko: 5 } as const;
+export const ZBLISKA = { px: 95, osob: 18, osobLekko: 7, wariantow: 18, wariantowLekko: 7 } as const;
 const WZROST = 1.79, STOPY = -0.56, POZY = 3;
 const fr = (x: number) => x - Math.floor(x), krok = (g: number, x: number) => (x >= g ? 1 : 0), gladko = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
@@ -116,9 +116,9 @@ export function zapiszOsobe(p: Postac, nr: number): { z: Zapis; czesc: string }[
 export interface KibiceZBliska { /** budowa po jednej osobie — między porcjami startu sceny */ kroki: (() => void)[]; klatka: (kamera: THREE.Camera, dt: number, wysPx: number) => void; ustawLimit: (n: number) => void; zwolnij: () => void; stan: () => { zrodel: number; wariantow: number; trojkaty: string[]; osob: number; promien: number; blad?: string } }
 
 /** `obiekt` — stadion, hala albo arena z tłumem kibic3d; `rodzic` — gdzie dodać siatki (układ świata). */
-export function kibiceZBliska(obiekt: THREE.Object3D, rodzic: THREE.Object3D, o: { klucz: string; lekka: boolean }): KibiceZBliska {
+export function kibiceZBliska(obiekt: THREE.Object3D, rodzic: THREE.Object3D, o: { klucz: string; lekka: boolean; /** ilu najwyżej naraz (= ile różnych osób zbudować; tekstury skóry osobne) */ osob?: number }): KibiceZBliska {
   const grupa = new THREE.Group(); grupa.name = "kibiceZBliska"; rodzic.add(grupa);
-  const maks = o.lekka ? ZBLISKA.osobLekko : ZBLISKA.osob, ile = o.lekka ? ZBLISKA.wariantowLekko : ZBLISKA.wariantow; let limit: number = maks, blad: string | undefined, promien = 0, osob = 0;
+  const maks = Math.min(o.osob ?? 99, o.lekka ? ZBLISKA.osobLekko : ZBLISKA.osob), ile = Math.min(maks, o.lekka ? ZBLISKA.wariantowLekko : ZBLISKA.wariantow); let limit: number = maks, blad: string | undefined, promien = 0, osob = 0;
   const zrodla: Zrodlo[] = []; const warianty: Wariant[] = [];
   const znajdzTlum = () => { obiekt.updateMatrixWorld(true); obiekt.traverse((x) => { const im = x as THREE.InstancedMesh, d = (im.material as THREE.Material | undefined)?.userData?.kibic3d as DaneMaterialuKibica | undefined; if (!im.isInstancedMesh || !d) return;
     const n = im.instanceMatrix.count, poz = new Float32Array(n * 3), box = new THREE.Box3(), mt = new THREE.Matrix4(), v = new THREE.Vector3();
@@ -144,24 +144,26 @@ export function kibiceZBliska(obiekt: THREE.Object3D, rodzic: THREE.Object3D, o:
   };
   const kroki: (() => void)[] = [znajdzTlum, ...Array.from({ length: ile }, (_, i) => () => { try { zbuduj(i); } catch (e) { blad = String((e as Error)?.stack ?? e).slice(0, 300); } })];
 
-  /** osoba na miejscu → wariant o tej samej płci, kurtce i czapce (te same progi z DNA co shader tłumu) */
-  const wariantOsoby = (z: Zrodlo, i: number): number => { if (z.war[i] >= 0) return z.war[i]; const pg = z.im.geometry.getAttribute("aPG"), D = z.im.geometry.getAttribute("aDna"), ind = D.getX(i), mlyn = pg.getX(i) < -1 ? -1 : pg.getX(i) < 0 ? 1 : 0, zi = U_UBIOR.uZima.value;
-    const ku = fr(ind * 11.17 + 0.37) <= Math.min(1, zi * 1.06) - 0.12 * mlyn * (1 - zi), cz = fr(ind * 7.31 + 0.13) <= U_UBIOR.uCzapki.value, ko = pg.getY(i) >= 1.5; let naj = 0, pkt = -1;
-    warianty.forEach((w, n) => { const s = (w.kurtka === ku ? 8 : 0) + (w.kobieta === ko ? 4 : 0) + (w.czapka === cz ? 2 : 0) + fr(ind * 91.7 + n * 0.618 + i * 0.37); if (s > pkt) { pkt = s; naj = n; } }); return (z.war[i] = naj); };
+  /** osoba na miejscu → wariant o tej samej płci, kurtce i czapce (te same progi z DNA co shader tłumu). W kadrze nikt się nie powtarza: osób jest najwyżej
+   *  tyle co wariantów, każdy wariant ma jedną osobę, a kto już jest w kadrze, zachowuje swoją twarz. */
+  let zajete = new Map<number, [Zrodlo, number]>();
+  const przydziel = (kand: [number, Zrodlo, number][]): number[] => { const w = kand.map(([, z, i]) => (z.war[i] >= 0 && zajete.get(z.war[i])?.[0] === z && zajete.get(z.war[i])?.[1] === i ? z.war[i] : -1)), uz = new Set(w.filter((x) => x >= 0));
+    kand.forEach(([, z, i], n) => { if (w[n] >= 0) return; const pg = z.im.geometry.getAttribute("aPG"), D = z.im.geometry.getAttribute("aDna"), ind = D.getX(i), mlyn = pg.getX(i) < -1 ? -1 : pg.getX(i) < 0 ? 1 : 0, zi = U_UBIOR.uZima.value, ku = fr(ind * 11.17 + 0.37) <= Math.min(1, zi * 1.06) - 0.12 * mlyn * (1 - zi), cz = fr(ind * 7.31 + 0.13) <= U_UBIOR.uCzapki.value, ko = pg.getY(i) >= 1.5; let naj = -1, pkt = -1;
+      warianty.forEach((q, k) => { if (uz.has(k)) return; const s = (q.kurtka === ku ? 8 : 0) + (q.kobieta === ko ? 4 : 0) + (q.czapka === cz ? 2 : 0) + fr(ind * 91.7 + k * 0.618 + i * 0.37); if (s > pkt) { pkt = s; naj = k; } }); w[n] = z.war[i] = naj; uz.add(naj); });
+    zajete = new Map(w.map((k, n) => [k, [kand[n][1], kand[n][2]]])); return w; };
 
   const pm = new THREE.Matrix4(), fru = new THREE.Frustum(), kam = new THREE.Vector3(), kula = new THREE.Sphere(new THREE.Vector3(), 1.1), mi = new THREE.Matrix4(), mw = new THREE.Matrix4(), sc = new THREE.Vector3(), q = new THREE.Quaternion(), v = new THREE.Vector3(), kol = new THREE.Color(), kos = new THREE.Matrix4();
-  const SPODNIE = [[0.2, 0.27, 0.42], [0.09, 0.09, 0.1], [0.32, 0.33, 0.35], [0.55, 0.48, 0.36]].map((c) => c.map((x) => x ** 2.2));
   return {
     kroki, ustawLimit: (n) => { limit = Math.max(0, Math.min(maks, n)); },
     klatka(kamera, dt, wysPx) {
       if (!warianty.length) return; const c = kamera as THREE.PerspectiveCamera; kamera.updateMatrixWorld(); kamera.getWorldPosition(kam); pm.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse); fru.setFromProjectionMatrix(pm);
-      const R = limit ? (1.75 * wysPx * c.projectionMatrix.elements[5]) / (2 * ZBLISKA.px) : 0, kand: [number, Zrodlo, number][] = [];
+      const lim = Math.min(limit, warianty.length), R = lim ? (1.75 * wysPx * c.projectionMatrix.elements[5]) / (2 * ZBLISKA.px) : 0, kand: [number, Zrodlo, number][] = [];
       if (R > 0) for (const z of zrodla) { if (z.box.distanceToPoint(kam) > R || !fru.intersectsBox(z.box)) continue; const n = Math.min(z.im.userData.limKib ? (z.im.userData.limKib as (c: THREE.Camera) => number)(kamera) : z.im.instanceMatrix.count, z.im.instanceMatrix.count);
         for (let i = 0; i < n; i++) { const x = z.poz[i * 3] - kam.x, y = z.poz[i * 3 + 1] - kam.y, zz = z.poz[i * 3 + 2] - kam.z, d = x * x + y * y + zz * zz; if (d > R * R) continue; kula.center.set(z.poz[i * 3], z.poz[i * 3 + 1] + 0.3, z.poz[i * 3 + 2]); if (fru.intersectsSphere(kula)) kand.push([d, z, i]); } }
-      kand.sort((a, b) => a[0] - b[0]); promien = kand.length > limit ? Math.sqrt(kand[limit][0]) - 1e-4 : R; if (kand.length > limit) kand.length = limit; osob = kand.length;
+      kand.sort((a, b) => a[0] - b[0]); promien = kand.length > lim ? Math.sqrt(kand[lim][0]) - 1e-4 : R; if (kand.length > lim) kand.length = lim; osob = kand.length; const war = przydziel(kand);
       for (const z of zrodla) z.d.uBlisko.value = osob ? promien : 0;
       for (const w of warianty) w.n = 0;
-      for (const [, z, i] of kand) { const w = warianty[wariantOsoby(z, i)], n = w.n++, g = z.im.geometry, pg = g.getAttribute("aPG"), D = g.getAttribute("aDna"), U = z.d.U, u = (x: string) => U[x]?.value ?? 0, t = u("uCzas");
+      for (const [nr, [, z, i]] of kand.entries()) { const w = warianty[war[nr]], n = w.n++, g = z.im.geometry, pg = g.getAttribute("aPG"), D = g.getAttribute("aDna"), U = z.d.U, u = (x: string) => U[x]?.value ?? 0, t = u("uCzas");
         // ruch: kibic3d.GLSL_RUCH przepisany 1:1 (tu dla kilkudziesięciu osób); wstawanie i ręce płynnie
         const ind = D.getX(i), tem = D.getY(i), ner = D.getZ(i), sty = D.getW(i), prog = pg.getX(i), gosc = pg.getY(i) % 2, mlyn = prog < 0 ? 1 : 0, em = gosc ? u("uEmocjeG") : u("uEmocje"), dop = gosc ? u("uDopingG") : u("uDoping");
         const cw = Math.max(mlyn, gosc * krok(0.15, dop), krok(Math.abs(prog), Math.min(1, em * 1.7 + u("uOch") * 0.9) - 0.0001)), st = z.stan.get(i) ?? [cw, 0]; st[0] += (cw - st[0]) * Math.min(1, dt * 7); const ws = st[0];
@@ -175,7 +177,7 @@ export function kibiceZBliska(obiekt: THREE.Object3D, rodzic: THREE.Object3D, o:
         // kolory ubrania jak w tłumie: koszulka (kolor instancji) albo kurtka, spodnie i buty z tych samych progów
         const px = Math.floor(z.poz[i * 3] * 2), pz = Math.floor(z.poz[i * 3 + 2] * 2), vD = fr(Math.sin(px * 12.9898 + pz * 78.233 + ind * 78.1 + sty * 37.7) * 43758.5453), d4 = fr(ind * 5.9 + vD * 3.1), d2 = fr(vD * 7.13 + ind), ja = (0.9 + 0.2 * d4) * 0.86; // 0,86 — średnie zacienienie tkaniny z shadera tłumu
         if (w.kurtka) kol.fromBufferAttribute(g.getAttribute("aKurtka") as THREE.BufferAttribute, i); else z.im.getColorAt(i, kol); kol.multiplyScalar(ja).toArray(w.barwy.gora.array, n * 3);
-        const s = SPODNIE[d4 < 0.45 ? 0 : d4 < 0.75 ? 1 : d4 < 0.9 ? 2 : 3]; w.barwy.spodnie.setXYZ(n, s[0] * 1.1, s[1] * 1.1, s[2] * 1.1); const bu = d2 > 0.6 ? 0.7 : 0.012; w.barwy.buty.setXYZ(n, bu, bu, bu); }
+        const dl = dolKibica(ind, vD, d4, d2), s = dl.spodnie; w.barwy.spodnie.setXYZ(n, s[0] * 1.1, s[1] * 1.1, s[2] * 1.1); w.barwy.buty.setXYZ(n, dl.buty[0], dl.buty[1], dl.buty[2]); }
       for (const w of warianty) { if (w.n) { w.macierze.needsUpdate = true; w.morfy.needsUpdate = true; for (const a of Object.values(w.barwy)) a.needsUpdate = true; } for (const c2 of w.czesci) { c2.im.count = w.n; c2.im.visible = w.n > 0; } }
     },
     stan: () => ({ zrodel: zrodla.length, wariantow: warianty.length, trojkaty: warianty.map((w) => w.czesci.map((c) => `${c.im.name.slice(14)}:${(c.im.geometry.index?.count ?? 0) / 3}`).join(" ")), osob, promien: +promien.toFixed(1), ...(blad ? { blad } : {}) }),

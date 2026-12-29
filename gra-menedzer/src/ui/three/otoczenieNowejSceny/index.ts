@@ -38,13 +38,13 @@ const FLAG_LEKKO = 10;
 const KROKI_POSTACI = 20; // w tym kawałki mapy skóry przy pierwszej postaci w sesji (puste kroki ~0 ms)
 
 /** ilu kibiców naraz jest modelem zawodnika na szczeblach jakości 0–3 (telefon zwykle 2): zbliżenie na trybunę najwyżej ok. 25% cięższe od kadru meczowego */
-const LIMIT_Z_BLISKA = [6, 8, 10, 22];
+const LIMIT_Z_BLISKA = [6, 8, 10, 18];
 /** wysokość kadru w pikselach (próg „z bliska” dla kibiców) */
 const wysKadru = () => (typeof window === "undefined" ? 700 : window.innerHeight || 700);
 /** 2.2.0: hala i plaża — najbliżsi kibice jako model zawodnika (jak na stadionie) */
 function kibiceHali(k: KontekstOtoczenia): OtoczenieSceny | null {
   if (k.powtorkaAkcji) return null;
-  const kb = kibiceZBliska(k.stadion, k.scena, { klucz: `hala-${k.m.dom.klubId}`, lekka: k.profil === "lekki" }); kb.ustawLimit(LIMIT_Z_BLISKA[Math.max(0, Math.min(3, k.jakosc))]); let i = 0; const krok = () => { if (i < kb.kroki.length) kb.kroki[i++](); };
+  const kb = kibiceZBliska(k.stadion, k.scena, { klucz: `hala-${k.m.dom.klubId}`, lekka: k.profil === "lekki", osob: k.jakosc >= 3 ? 18 : 10 }); kb.ustawLimit(LIMIT_Z_BLISKA[Math.max(0, Math.min(3, k.jakosc))]); let i = 0; const krok = () => { if (i < kb.kroki.length) kb.kroki[i++](); };
   // bęben przed grupą dopingującą (tlumFP.userData.sektorDopingu)
   const bb = new THREE.Group(); k.scena.add(bb); k.stadion.traverse((x) => { const d = x.userData.sektorDopingu as { srodek: THREE.Vector3 } | null | undefined; if (!d) return; x.updateWorldMatrix(true, false); const p = d.srodek.clone().applyMatrix4(x.matrixWorld), b = beben([k.m.dom.klubId.length % 2 ? "#1f3f8c" : "#a8202a", "#f2f2f2"]), l = Math.hypot(p.x, p.z) || 1; b.position.set(p.x * (1 - 0.55 / l), p.y + 0.42, p.z * (1 - 0.55 / l)); b.rotation.y = Math.atan2(p.x, p.z); bb.add(b); });
   try { (globalThis as { __kibiceZBliska?: unknown }).__kibiceZBliska = kb.stan; } catch { /* diagnostyka */ }
@@ -69,7 +69,7 @@ export function otoczenieNowejSceny(k: KontekstOtoczenia): OtoczenieSceny | null
   let interwencja: THREE.Vector3 | null = null, interwencjaT = 0;
   const kam = new THREE.Vector3();
   // 2.2.0: najbliżsi kamery kibice — ten sam model co zawodnicy (three/kibiceZBliska); dalej tłum w instancjach
-  const kbl = pusto || k.powtorkaAkcji ? null : kibiceZBliska(k.stadion, root, { klucz: d.idM, lekka: lekki });
+  const kbl = pusto || k.powtorkaAkcji ? null : kibiceZBliska(k.stadion, root, { klucz: d.idM, lekka: lekki, osob: k.jakosc >= 3 ? 18 : 10 });
   // akcje kibiców ze starej sceny: transparent, dron / balony / kukła / dach, pirotechnicy, armatka, wtargnięcie (otoczenieMeczu/akcjeKibicow)
   const akcje = akcjeKibicow(k, root, d, uFlagi); let ostZmian = m.zmianyLog?.length ?? 0;
   kbl?.ustawLimit(LIMIT_Z_BLISKA[Math.max(0, Math.min(3, k.jakosc))]);
@@ -121,7 +121,7 @@ export function otoczenieNowejSceny(k: KontekstOtoczenia): OtoczenieSceny | null
       // gol gospodarzy — race w młynie (jak Mecz3D); incydenty i zadyma — race, kordon policji / stewardów przy sektorze
       if (mL.gd > ostGd) raceT = Math.max(raceT, 7); ostGd = mL.gd;
       if (mL.zadyma && !mL.zadyma.koniec) { const z = mL.zadyma, zS = z.sektor === "gosci" ? -SZ / 2 - 8 : SZ / 2 + 8, xS = z.sektor === "gosci" ? DL / 2 - 10 : 0;
-        if (["przepychanki", "starcie", "stewardzi", "policja", "opor", "wycofanie"].includes(z.faza)) { interwencja = new THREE.Vector3(xS, 0, Math.sign(zS) * (SZ / 2 + 4)); /* 1 m bliżej boiska niż przy zwykłym incydencie — między szeregiem a murem trybuny stoją awanturnicy */ interwencjaT = Math.max(interwencjaT, 1.5); napiecieSektora(z.sektor === "gosci" ? "gosc" : "dom", 0.9); }
+        if (["przepychanki", "starcie", "stewardzi", "policja", "opor", "wycofanie"].includes(z.faza)) { interwencja = new THREE.Vector3(xS, 0, Math.sign(zS) * (SZ / 2 + 4)); /* szereg metr od muru; awanturnicy po drugiej stronie, w dolnych rzędach */ interwencjaT = Math.max(interwencjaT, 1.5); napiecieSektora(z.sektor === "gosci" ? "gosc" : "dom", 0.9); }
         if (z.faza === "opor" && raceT <= 0) raceT = 5; }
       if ((mL.incydenty ?? []).length > ostInc) {
         const inc = mL.incydenty![mL.incydenty!.length - 1]; ostInc = mL.incydenty!.length;
