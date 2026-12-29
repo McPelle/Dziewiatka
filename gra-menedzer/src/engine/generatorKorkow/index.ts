@@ -95,7 +95,7 @@ export function rejestrujSwiatSprzetu(s: StanR, data?: Date): number {
 
 /** Wygląd butów dla 3D (korki3d.ts: materialButa) — wszystko, co rysuje shader. */
 export interface WzorButa3d { znak: number; pelny: boolean; wzor: number; sila: number; kroj: number; kolnierz: string; znakKolor: string; drugi: string; zuzycie: number; sygnowana: boolean;
-  /** 1.6.3: nazwa marki, gdy znak 3D to logo z generatora (bez tła) */ logo?: string; sznurowki?: string; /** 0 mat, 1 połysk, 2 metalik, 3 perła */ wykonczenie?: number }
+  /** 1.6.3: nazwa marki, gdy znak 3D to logo z generatora (bez tła) */ logo?: string; sznurowki?: string; /** 0 mat, 1 połysk, 2 metalik, 3 perła */ wykonczenie?: number; /** grafika 4K: materiał cholewki (0 syntetyk, 1 dzianina, 2 skóra, 3 skóra „kangurza”) */ material?: number }
 import { ZNAKI, type Kroj } from "./marki";
 import { WZORY as WZ, jasnosc } from "./kolory";
 import { przyNowejGrze } from "../resetModulow";
@@ -108,7 +108,7 @@ const KROJE: Kroj[] = ["niski", "skarpeta", "bezSznurowek", "boczneSznurowanie"]
 export function wzorButa3d(b: SprzetButow): WzorButa3d {
   const k = b.kolorystyka;
   return { znak: ZNAKI.indexOf(b.marka.znak), pelny: b.marka.pelny, wzor: WZ.indexOf(k.wzor), sila: k.sila, kroj: KROJE.indexOf(b.kroj), kolnierz: k.kolnierz, znakKolor: k.edycja === "zamalowana" ? k.baza : znakKontrast(k.znak, k.baza), drugi: k.akcent, zuzycie: b.zuzycie.poziom, sygnowana: k.edycja === "sygnowana",
-    logo: b.marka.logo ? b.marka.nazwa : undefined, sznurowki: b.detal.sznurowki, wykonczenie: ["mat", "polysk", "metalik", "perla"].indexOf(b.detal.wykonczenie) };
+    logo: b.marka.logo ? b.marka.nazwa : undefined, sznurowki: b.detal.sznurowki, wykonczenie: ["mat", "polysk", "metalik", "perla"].indexOf(b.detal.wykonczenie), material: ["syntetyk", "dzianina", "skora", "skoraKangura"].indexOf(b.material) };
 }
 
 /** Buty na mecz w formie kompletu meczowego (kompletMeczowy/getry.ts → NogiZawodnika.buty). */

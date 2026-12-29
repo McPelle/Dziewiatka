@@ -12,7 +12,15 @@ export const SCENY = {
 const postac = (i, kat, odl, wysK, wysC, fov, bramkarz = false) => new Function("r", `const f = r.o.__f ?? 1, z = [...r.o.ciala.values()].filter((x) => ${bramkarz ? "" : "!"}x.bramkarz)[${i}];
   const x = z.p[0] * f, y = z.p[1] * f, g = Math.atan2(z.h[0] * f, z.h[1] * f) + ${kat};
   return { poz: [x + Math.sin(g) * ${odl}, ${wysK}, y + Math.cos(g) * ${odl}], cel: [x, ${wysC}, y], fov: ${fov} };`);
+/** Kamera względem kości głowy zawodnika nr `i`: kąt od przodu głowy, odległość, przesunięcie celu w górę i w bok, fov. */
+const glowa = (i, kat, odl, dy = 0.1, bok = 0, fov = 20, dyK = 0) => new Function("r", `const z = [...r.o.ciala.values()].filter((x) => !x.bramkarz)[${i}], g = r.narz.postacie.get(z.id).g; let k = null; g.traverse((x) => { if (x.isBone && /head/i.test(x.name) && !k) k = x; });
+  k.updateWorldMatrix(true, false); const e = k.matrixWorld.elements, f = r.o.__f ?? 1, a = Math.atan2(z.h[0] * f, z.h[1] * f), q = a + ${kat}, c = [e[12] + Math.cos(a) * ${bok}, e[13] + ${dy}, e[14] - Math.sin(a) * ${bok}];
+  return { poz: [c[0] + Math.sin(q) * ${odl}, c[1] + ${dyK}, c[2] + Math.cos(q) * ${odl}], cel: c, fov: ${fov} };`);
 export const UJECIA = {
+  g0: { kamera: glowa(0, 0.15, 1.1), sceny: [] }, g1: { kamera: glowa(1, 0.3, 1.1), sceny: [] }, g2: { kamera: glowa(2, -0.3, 1.1), sceny: [] }, g5: { kamera: glowa(5, 0.2, 1.1), sceny: [] }, g8: { kamera: glowa(8, -0.2, 1.1), sceny: [] },
+  g10: { kamera: glowa(10, 0.2, 1.1), sceny: [] }, g12: { kamera: glowa(12, -0.2, 1.1), sceny: [] }, g15: { kamera: glowa(15, 0.25, 1.1), sceny: [] }, g18: { kamera: glowa(18, -0.25, 1.1), sceny: [] }, gb: { kamera: glowa(5, 1.35, 1.2), sceny: [] }, gt: { kamera: glowa(5, 3.0, 1.2), sceny: [] },
+  kosz: { kamera: postac(5, 0.3, 1.5, 1.5, 1.32, 22), sceny: [] }, rekaw: { kamera: postac(5, 0.95, 1.4, 1.45, 1.3, 20), sceny: [] }, spod: { kamera: postac(5, 0.4, 1.9, 1.0, 0.78, 26), sceny: [] }, getry: { kamera: postac(5, 0.7, 1.5, 0.6, 0.3, 24), sceny: [] }, korki: { kamera: postac(5, 1.1, 1.0, 0.32, 0.08, 24), sceny: [] }, korkiT: { kamera: postac(5, 2.6, 1.1, 0.4, 0.1, 24), sceny: [] },
+  oko: { kamera: glowa(0, 0.1, 0.62, 0.075, 0, 12), sceny: [] }, oko5: { kamera: glowa(5, 0.1, 0.62, 0.075, 0, 12), sceny: [] },
   tv: { kamera: () => null, hud: true, sceny: ["dzien", "noc", "deszcz", "snieg", "mgla", "lekki"] },
   twarz: { kamera: postac(0, 0.25, 1.5, 1.66, 1.6, 20), sceny: ["dzien", "noc"] },
   twarz2: { kamera: postac(12, -0.35, 1.5, 1.66, 1.6, 20), sceny: ["dzien", "noc"] },

@@ -12,6 +12,7 @@
 import * as THREE from "three";
 import { teksturaLogo } from "./teksturaLogo";
 import { oznaczTSL } from "./renderer/zgodnosc"; // P16
+import { materialButa4k, podmienButy } from "./korki4k"; // grafika 4K: nowe kopyto, sznurówki, podeszwy i mapy cholewek
 
 /** IC (2.1.20, futsal — Przepisy Futsalu FIFA, Przepis 4): płaska podeszwa halowa bez kołków (guma niebrudząca), sięga podłoża */
 export type RodzajKorkow = "FG" | "SG" | "AG" | "TF" | "IC";
@@ -194,6 +195,7 @@ export function przebudujButy(scena: THREE.Object3D): boolean {
   // kość ball_* w pozycji spoczynkowej (przestrzeń siatki): odwrotność boneInverses × bindMatrixInverse
   const zBall = { [1]: prof[1].zMin + (prof[1].zMax - prof[1].zMin) * 0.7, [-1]: prof[-1].zMin + (prof[-1].zMax - prof[-1].zMin) * 0.7 } as Record<1 | -1, number>;
   for (const [s, st] of [[1, "l"], [-1, "r"]] as const) { const i = kosci["ball_" + st]; if (i == null) continue; const m = new THREE.Matrix4().copy(sk.boneInverses[i]).invert().premultiply(buty.bindMatrixInverse); zBall[s] = new THREE.Vector3().setFromMatrixPosition(m).z; }
+  if (g.userData.postac4k) { try { if (podmienButy(scena, buty, kosci, zBall[1], RODZAJE_KORKOW)) return true; } catch (e) { console.warn("[korki4k] nowe buty nie weszły — zostają dawne", e); } }
   for (const rodzaj of RODZAJE_KORKOW) {
     const pm = new THREE.MeshStandardMaterial({ name: "Podeszwa" }), km = new THREE.MeshStandardMaterial({ name: "Kolki" });
     const m = new THREE.SkinnedMesh(podeszwa(prof, kosci, zBall, rodzaj, !!g.userData.postac4k), [pm, km]);
@@ -205,7 +207,7 @@ export function przebudujButy(scena: THREE.Object3D): boolean {
 
 // ——— materiały ———
 /** Wygląd butów z generatora korków (engine/generatorKorkow: wzorButa3d) — znak marki, wzór cholewki, krój, zużycie. */
-export interface WzorButa3d { znak: number; pelny: boolean; wzor: number; sila: number; kroj: number; kolnierz: string; znakKolor: string; drugi: string; zuzycie: number; sygnowana: boolean; /** 1.6.3 */ logo?: string; sznurowki?: string; wykonczenie?: number }
+export interface WzorButa3d { znak: number; pelny: boolean; wzor: number; sila: number; kroj: number; kolnierz: string; znakKolor: string; drugi: string; zuzycie: number; sygnowana: boolean; /** 1.6.3 */ logo?: string; sznurowki?: string; wykonczenie?: number; /** grafika 4K: materiał cholewki z danych pary — 0 syntetyk, 1 dzianina, 2 skóra, 3 skóra „kangurza” */ material?: number }
 export interface KolorButow { gorna: string; akcent: string; podeszwa: string; kolki: string; wzor?: WzorButa3d }
 const KONTRA = (hex: string) => { const c = new THREE.Color(hex); return c.r * 0.3 + c.g * 0.59 + c.b * 0.11 > 0.55 ? "#151515" : "#f2f2f2"; };
 /** Kolory butów: cholewka (kompletMeczowy), akcent (smuga, zapiętek), podeszwa i kołki — z DNA, jeśli brak; `wzor` — generator korków. */
@@ -244,7 +246,8 @@ const matCache = new Map<string, THREE.Material>();
 /** Materiał cholewki — jeden program shadera dla wszystkich postaci (customProgramCacheKey), różnice w uniformach:
  *  znak marki (SDF na obu bokach i mały na pięcie), wzór cholewki, krój (kołnierz-skarpeta, bez sznurówek, boczne sznurowanie),
  *  zużycie (przetarcia noska, srebrna taśma przy „sklejonych”). Materiał wspólny dla identycznych butów (cache po kluczu). */
-export function materialButa(k: KolorButow, lekka: boolean, k4 = false): THREE.Material {
+export function materialButa(k: KolorButow, lekka: boolean, k4 = false, but4k = false): THREE.Material {
+  if (but4k) return materialButa4k(k, GLSL_ZNAK, lekka);
   const w = k.wzor;
   const klucz = `but${k4 ? "4k" : ""}|${k.gorna}|${k.akcent}|${k.podeszwa}|${lekka ? 1 : 0}|${w ? `${w.znak}${w.pelny ? 1 : 0}|${w.wzor}|${w.sila.toFixed(2)}|${w.kroj}|${w.kolnierz}|${w.znakKolor}|${w.drugi}|${w.zuzycie.toFixed(1)}|${w.logo ?? ""}|${w.sznurowki ?? ""}|${w.wykonczenie ?? 0}` : "-"}`; let m = matCache.get(klucz);
   if (m) return m;

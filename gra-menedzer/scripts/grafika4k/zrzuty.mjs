@@ -38,7 +38,7 @@ if (process.argv[1] === new URL(import.meta.url).pathname) {
     const sc = SCENY[nS]; if (!sc) throw new Error("nieznana scena " + nS);
     const c = await b.newContext({ viewport: { width: szer, height: wys }, deviceScaleFactor: 1 }), p = await c.newPage(), bledy = [];
     p.on("pageerror", (e) => bledy.push("wyjątek: " + (e.stack ?? String(e)).slice(0, 400))); p.on("console", (m) => { if (m.type() === "error" && !/404|Failed to load/.test(m.text())) bledy.push(m.text().slice(0, 300)); });
-    await p.addInitScript((st) => { localStorage.setItem("dz_renderer", "webgl"); localStorage.setItem("dz_fps", "0"); if (st) localStorage.setItem("dz_studio", JSON.stringify(st)); window.__klatka = 1 / 24; }, sc.studio ?? null);
+    await p.addInitScript((st) => { localStorage.setItem("dz_renderer", "webgl"); localStorage.setItem("dz_fps", "0"); if (/szczebel=4/.test(location.hash)) localStorage.setItem("dz_profil", "ultra"); if (st) localStorage.setItem("dz_studio", JSON.stringify(st)); /* rysowanie programowe wykrywa się jako „słaby” — ujęcia poziomu wysokiego z profilem 4K */ window.__klatka = 1 / 24; }, sc.studio ?? null);
     await p.goto(srv.url + "#" + sc.hash + (process.env.HASH ?? ""));
     await p.waitForFunction(() => !!window.__rdzen, null, { timeout: 600000 }); log(nS, "scena gotowa");
     const poklatkach = (n) => p.evaluate((n) => new Promise((ok) => { let i = 0; const f = () => (++i >= n ? ok() : requestAnimationFrame(f)); requestAnimationFrame(f); }), n);

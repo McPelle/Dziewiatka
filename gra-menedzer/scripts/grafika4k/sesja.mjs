@@ -6,13 +6,13 @@
 //   curl -s 'localhost:7801/hdr?plik=/tmp/a'                                    — bufor HDR (a.hdr + a.json)
 import fs from "node:fs"; import path from "node:path"; import http from "node:http";
 import { playwright, ARGUMENTY_GL } from "../studio-meczu/urzadzenia.mjs";
-import { SCENY, UJECIA } from "./ujecia.mjs"; import { serwer } from "./zrzuty.mjs";
+import { SCENY } from "./ujecia.mjs"; import { serwer } from "./zrzuty.mjs";
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
 const H = path.join(process.env.TMPDIR || "/tmp", process.env.HARNESS || "grafika4k-harness"), nS = arg("--scena", "dzien"), sc = SCENY[nS] ?? { hash: "" }, [w, h] = arg("--okno", "1280x720").split("x").map(Number);
 const srv = await serwer(H), pw = playwright(), b = await pw.chromium.launch({ headless: true, args: ARGUMENTY_GL });
 const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1 }), p = await c.newPage(), widziane = new Set(), dziennik = []; { const ps = dziennik.push.bind(dziennik); dziennik.push = (t) => (widziane.has(t) ? 0 : (widziane.add(t), ps(t))); } // każdy komunikat raz
 p.on("pageerror", (e) => dziennik.push("wyjątek: " + (e.stack ?? String(e)).slice(0, 600))); p.on("console", (m) => { if (/error|warning/.test(m.type()) && !/404|Failed to load|GPU stall/.test(m.text())) dziennik.push(m.type() + ": " + m.text().slice(0, 1500)); });
-await p.addInitScript((st) => { localStorage.setItem("dz_renderer", "webgl"); localStorage.setItem("dz_fps", "0"); if (st) localStorage.setItem("dz_studio", JSON.stringify(st)); window.__klatka = 1 / 24;
+await p.addInitScript((st) => { localStorage.setItem("dz_renderer", "webgl"); localStorage.setItem("dz_fps", "0"); if (/szczebel=4/.test(location.hash)) localStorage.setItem("dz_profil", "ultra"); if (st) localStorage.setItem("dz_studio", JSON.stringify(st)); /* rysowanie programowe wykrywa się jako „słaby” — ujęcia poziomu wysokiego z profilem 4K */ window.__klatka = 1 / 24;
   const P = WebGL2RenderingContext.prototype, st1 = P.uniform1fv; let n = 0; // pusta tablica uniformu: nazwa i materiał zamiast samego ostrzeżenia
   P.uniform1fv = function (l, v) { if (v != null && v.length) return st1.call(this, l, v); if (n++ < 3) { const pr = this.getParameter(this.CURRENT_PROGRAM), t = []; for (let i = 0; i < this.getProgramParameter(pr, this.ACTIVE_UNIFORMS); i++) { const u = this.getActiveUniform(pr, i); if (/\[0\]$/.test(u.name) && u.type === this.FLOAT) t.push(u.name); } console.warn("pusta tablica uniformu: " + t.join() + " | " + new Error().stack.split("\n").slice(2, 8).map((x) => x.trim().split(" (")[0]).join(" < ")); } };
 }, sc.studio ?? null);
@@ -28,7 +28,7 @@ http.createServer(async (q, r) => {
     if (u.pathname === "/otworz") { void otworz(kod || sc.hash + (arg("--hash", ""))).catch((e) => dziennik.push(String(e))); return ok("wczytuję"); }
     if (u.pathname === "/js") return ok({ w: await p.evaluate((k) => new (Object.getPrototypeOf(async function () {}).constructor)(k)(), kod), dziennik: dziennik.splice(0) });
     if (u.pathname === "/zrzut" || u.pathname === "/hdr") {
-      const uj = u.searchParams.get("ujecie"); if (uj && UJECIA[uj]) await p.evaluate((k) => { window.__rdzen.narz.kamera = new Function("r", "return (" + k + ")(r)")(window.__rdzen) ?? null; }, UJECIA[uj].kamera.toString());
+      const uj = u.searchParams.get("ujecie"), { UJECIA } = await import("./ujecia.mjs?" + fs.statSync(new URL("./ujecia.mjs", import.meta.url)).mtimeMs); if (uj && UJECIA[uj]) await p.evaluate((k) => { window.__rdzen.narz.kamera = new Function("r", "return (" + k + ")(r)")(window.__rdzen) ?? null; }, UJECIA[uj].kamera.toString());
       await poklatkach(+(u.searchParams.get("klatki") ?? 3)); const plik = u.searchParams.get("plik");
       if (u.pathname === "/zrzut") { await p.screenshot({ path: plik, type: plik.endsWith("png") ? "png" : "jpeg", ...(plik.endsWith("png") ? {} : { quality: 88 }), timeout: 120000 }); return ok({ plik, dziennik: dziennik.splice(0) }); }
       const o = await p.evaluate(() => { const L = window.__rdzen?.narz.lancuch ?? window.__studio4k?.lancuch; const { w, h, d } = L.odczytHDR(), z = new Uint8Array(d.buffer); let s = ""; for (let i = 0; i < z.length; i += 32768) s += String.fromCharCode.apply(null, z.subarray(i, i + 32768)); return { w, h, d: btoa(s), eksp: L.korekta.uniforms.uEksp.value }; });

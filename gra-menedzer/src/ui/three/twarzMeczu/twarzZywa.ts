@@ -59,7 +59,9 @@ vec3 zywaPodklad(vec3 alb, vec3 p, float ax){
   float lwia = smoothstep(0.0045, 0.0, abs(ax - 0.0045 - 0.0015 * sin(p.y * 300.0))) * smoothstep(0.006, 0.014, q) * smoothstep(0.038, 0.024, q) * tw;
   float aCz = clamp(uZStarz.x * 0.7 + uZMim.x * 0.8, 0.0, 1.1), aKu = clamp(uZStarz.y * 0.9 + uZMim.z, 0.0, 1.3);
   float aBr = clamp(0.12 + uZStarz.z * 0.85 + uZMim.w * 0.8, 0.0, 1.4), aLw = clamp(uZStarz.w * 0.8 + uZMim.y, 0.0, 1.3);
+#ifndef SKORA_4K
   alb *= 1.0 - (czolo * (linieCz * 0.075 - grzbiet * 0.02) * aCz + kurze * 0.24 * aKu + bruzda * 0.22 * aBr + lwia * 0.2 * aLw);
+#endif
   float piegiR = smoothstep(0.0, 0.05, p.z + 0.02) * (exp(-pow(length(vec2(ax - 0.025, p.y + 0.025)) / 0.035, 2.0)) + 0.3);
   float pg = smoothstep(0.55, 0.8, szumT(p * 520.0 + uZDet.y * 50.0)) * piegiR * uZDet.x;
   alb *= mix(vec3(1.0), vec3(0.72, 0.58, 0.46), pg * 0.7);
