@@ -249,6 +249,8 @@ export function zbudujOpraweStadionu(plan: PlanOprawyStadionu, o: { obrysy?: Obr
   let texKarty: THREE.CanvasTexture | null = null, geoAkr: THREE.BufferGeometry | null = null, matAkr: THREE.Material | null = null;
   // 1.19 C: karta imienna (własny projekt): pas rozgrywek z napisem, pas kategorii, miejsce na zdjęcie, nazwisko, funkcja,
   // strefy dostępu i numer karty; smycz w barwie rozgrywek (paski czytają kolor z górnego pasa karty)
+  /** 2.2.0: karta i smycz zawsze na ubraniu — u tęższych osób chowały się w piersi (przesunięta sama głębia o 12 cm; plecy nadal zasłaniają) */
+  const naUbraniu = <M extends THREE.Material>(m: M): M => { m.onBeforeCompile = (h) => { h.vertexShader = h.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\n{ vec4 blizej = projectionMatrix * ( mvPosition + vec4( 0.0, 0.0, 0.12, 0.0 ) ); gl_Position.z = blizej.z / blizej.w * gl_Position.w; }"); }; m.customProgramCacheKey = () => "akredytacjaBlizej"; return m; };
   const matKart = new Map<string, THREE.Material>();
   const materialKarty = (k: Akredytacja): THREE.Material => {
     const kl = `${k.numer}|${k.nazwisko}|${k.etykieta}`; let m = matKart.get(kl); if (m) return m;
@@ -260,7 +262,7 @@ export function zbudujOpraweStadionu(plan: PlanOprawyStadionu, o: { obrysy?: Obr
     x.fillStyle = "#1b1f24"; x.textAlign = "left"; x.font = "800 12px Arial"; x.fillText(k.nazwisko.split(" ").slice(-1)[0] ?? "", 56, 72, 68); x.font = "600 10px Arial"; x.fillText(k.nazwisko.split(" ").slice(0, -1).join(" "), 56, 88, 68);
     k.strefy.forEach((z, i) => { x.fillStyle = k.pas; x.fillRect(10 + i * 24, 124, 20, 22); x.fillStyle = "#ffffff"; x.font = "900 15px Arial"; x.textAlign = "center"; x.fillText(String(z), 20 + i * 24, 136); });
     x.fillStyle = "#1b1f24"; x.font = "600 10px monospace"; x.textAlign = "center"; x.fillText(k.numer, 64, 166); for (let i = 0; i < 26; i++) if ((parseInt(k.numer[i % 6], 10) + i) % 3) x.fillRect(16 + i * 3.7, 174, 2, 10);
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; m = new THREE.MeshLambertMaterial({ map: t, side: THREE.DoubleSide }); matKart.set(kl, m); return m;
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; m = naUbraniu(new THREE.MeshLambertMaterial({ map: t, side: THREE.DoubleSide })); matKart.set(kl, m); return m;
   };
   const akredytacja = (postac: THREE.Object3D, szyja?: THREE.Object3D, karta?: Akredytacja) => {
     if (!plan.akredytacje) return;
@@ -270,7 +272,7 @@ export function zbudujOpraweStadionu(plan: PlanOprawyStadionu, o: { obrysy?: Obr
       const karta = new THREE.PlaneGeometry(0.09, 0.13).translate(0, -0.25, 0.2);
       const paski = [-1, 1].map((sx) => { const b = new THREE.BoxGeometry(0.012, 0.2, 0.004); b.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(sx * 0.045, -0.09, 0.165), new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.3, 0, sx * 0.17)), new THREE.Vector3(1, 1, 1))); const U = b.getAttribute("uv") as THREE.BufferAttribute; for (let i = 0; i < U.count; i++) U.setXY(i, 0.5, 0.9); return b; });
       geoAkr = mergeGeometries([karta.toNonIndexed(), ...paski.map((b) => b.toNonIndexed())]); karta.dispose(); paski.forEach((b) => b.dispose());
-      matAkr = new THREE.MeshLambertMaterial({ map: texKarty, side: THREE.DoubleSide });
+      matAkr = naUbraniu(new THREE.MeshLambertMaterial({ map: texKarty, side: THREE.DoubleSide }));
     }
     if (!geoAkr || !matAkr) return;
     const g = new THREE.Mesh(geoAkr, karta ? materialKarty(karta) : matAkr); g.name = "akredytacja"; g.visible = el.akredytacje;
