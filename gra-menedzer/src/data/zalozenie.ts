@@ -2357,6 +2357,15 @@ export const ZALOZENIE_KLUBOW: Record<string, number> = {
   "Zaskawianka Zaskawie (Wadowice)": 1981, /* sesja 7, 24.12: http://zaskawianka.pl/historia (klub — „przyjmuje się, że rok założenia klubu to 1981”) */
   "KS Przybyszówka": 1947, /* sesja 7, 24.12: https://podkarpackizpn.pl/majowka-wylonila-pierwszych-beniaminkow-przybyszowka-i-glowaczowa-pewne-awansu-kto-kolejny/ (Podkarpacki ZPN — „Klub powstał w 1947 roku”) */
   "DAP Dębica": 2010, /* sesja 7, 24.12: https://podkarpackizpn.pl/szkolki-i-akademie-z-gwiazdka-w-dap-debica-kazdemu-chcemy-stworzyc-miejsce/ (Podkarpacki ZPN — „w 2010 roku założył DAP w Dębicy”) */
+  // 29.12: lata założenia z oficjalnych stron klubów
+  "Farmacja Tarchomin": 1948, /* https://farmacjatarchomin.pl/ */
+  "Legsad Kościelec": 1993, /* https://www.gkslegsadkoscielec.pl/o-klubie */
+  "Partyzant Leszno": 1934, /* https://partyzantleszno.pl/historia-klubu/ */
+  "Polonia Andrzejów": 1947, /* https://lkspoloniaandrzejow.pl/ */
+  "Sparta Zebrzydowa": 1951, /* https://spartazebrzydowa.pl/ */
+  "Stal Pleszew": 1927, /* https://stalpleszew.pl/zarzad-stali-pleszew/ */
+  "Walka Kosów": 2001, /* https://walka-kosow.pl/ */
+  "Soła Łęki": 1949, /* https://klub.lks-sola.com/ */
   // sesja 7, partia B (24.12): braki danych klubów — mazowieckie, łódzkie, wielkopolskie, kujawsko-pomorskie, pomorskie, opolskie (tylko źródła oficjalne)
   "Ożarowianka Ożarów Mazowiecki": 1924, /* sesja 7, 24.12: https://ozarowianka.pl/klub/historia/ (klub: „Za początek klubu przyjmujemy rok 1924”) */
   "Escola Varsovia": 2012, /* sesja 7, 24.12: https://escolavarsovia.pl/ (klub: „założona w 2012 roku”) */
