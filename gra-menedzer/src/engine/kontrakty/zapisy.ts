@@ -10,6 +10,7 @@
 import type { Klub, StanGry, Zawodnik } from "../types";
 import type { WarunkiKontraktu } from "../transfery";
 import type { Klauzula } from "../futsalPlaza/typy";
+import { notujPremie } from "./premieMeczu"; // punkt 41: premie meczu w raporcie
 import { haszDna } from "../dna";
 import { zl } from "../losuj";
 import { osobaFPOdczyt } from "../futsalPlaza/stan";
@@ -307,7 +308,7 @@ export function premiePunktoweKolejki(s: StanGry, wyniki: readonly { dom: string
         const z = s.zawodnicy[zid]; const x = z && zapisyZawodnika(z); if (!x?.premiaPunkt) continue;
         const zagral = (z.mecze ?? 0) > (x.mLicz ?? 0); x.mLicz = z.mecze ?? 0;
         if (!zagral || !pkt || w.walkower) continue;
-        const kw = x.premiaPunkt * pkt; k.kasa -= kw; if (s.ksiega?.kluby[k.id]) ksieguj(s, k.id, -kw, "premie");
+        const kw = x.premiaPunkt * pkt; k.kasa -= kw; if (s.ksiega?.kluby[k.id]) ksieguj(s, k.id, -kw, "premie"); notujPremie(s, k.id, "punkty", kw, zid, pkt);
         const p = s.kontrakty?.portfele?.[zid]; if (p) { p.saldo += kw; p.premie += kw; }
         if (k.id === s.mojKlub) mojaSuma += kw;
       }

@@ -22,6 +22,7 @@ import { zezwolenieNaImprezy } from "./bezpieczenstwo";
 import { GWARA_GEN } from "../data/wojewodztwaGen";
 import { doMiejscowosci, zMiejscowosci } from "./audyt2026/miejsce";
 import { czKlubu } from "./audyt2026/rodzaj";
+import { notujPremie } from "./kontrakty/premieMeczu"; // punkt 41: premie meczu w raporcie
 const moj = (s: StanGry) => s.kluby[s.mojKlub];
 const kadra = (s: StanGry): Zawodnik[] => moj(s).zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean);
 /** Typ mojej ligi wg nazwy (numer szczebla różni się między województwami — np. w MZPN okręgówka to poziom 7). */
@@ -199,7 +200,7 @@ export function tydzienRealiow2(s: StanGry, r: number, n: number): string[] {
     if (wr) out.push(`🏠 ${imieINazwisko(wr)} (${wr.wiek} l.), wychowanek klubu, jest bez kontraktu i chce zakończyć karierę „u siebie” — oczekuje skromnych warunków (Transfery → Wolni).`);
   }
   // #65 Premie za zwycięstwa w klasach A–C (zamiast pensji): zarząd wypłaca „za wygraną".
-  if (wynik && klasaAC(s) && moje > ich && !wynik.walkower) { const kw = KADRA_MECZOWA_PREMII * PREMIA_ZWYCIESTWA_AMATOROW[typMojejLigi(s) as "A" | "B" | "C"]; k.kasa -= kw; ksieguj(s, k.id, -kw, "premie"); /* łatka 1.6: te same stawki płacą kluby AI (generatorFinansow premieZwyciestwAmatorow) */ for (const id of s.taktyka.sklad) { const x = s.zawodnicy[id]; if (x) x.morale = Math.min(100, x.morale + 1); } if (r % 5 === 0) out.push(`💵 Premia za zwycięstwo dla zespołu: ${zl(kw)} (w klasach A–C zawodnicy grają za premie meczowe).`); }
+  if (wynik && klasaAC(s) && moje > ich && !wynik.walkower) { const kw = KADRA_MECZOWA_PREMII * PREMIA_ZWYCIESTWA_AMATOROW[typMojejLigi(s) as "A" | "B" | "C"]; k.kasa -= kw; ksieguj(s, k.id, -kw, "premie"); notujPremie(s, k.id, "zwyciestwo", kw); /* łatka 1.6: te same stawki płacą kluby AI (generatorFinansow premieZwyciestwAmatorow) */ for (const id of s.taktyka.sklad) { const x = s.zawodnicy[id]; if (x) x.morale = Math.min(100, x.morale + 1); } if (r % 5 === 0) out.push(`💵 Premia za zwycięstwo dla zespołu: ${zl(kw)} (w klasach A–C zawodnicy grają za premie meczowe).`); }
   // #68 Konflikt z prezesem: ultimatum po serii porażek.
   if ((k.seria ?? 0) <= -5 && s.zarzad < 40 && gw._ultimatum == null && szansa(0.6)) { gw._ultimatum = r; s.zarzad = Math.max(0, s.zarzad - 3); out.push(`📞 Prezes stawia ultimatum: „Dwa najbliższe mecze muszą przynieść punkty, inaczej rozmawiamy o przyszłości trenera.”`); }
   // #73 Zebranie z rodzicami juniorów (jesień): zaangażowanie albo rezygnacje.

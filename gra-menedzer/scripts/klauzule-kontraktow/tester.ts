@@ -9,13 +9,18 @@
 //    ustawione w negocjacji i wypłacane tym samym kodem co u klubów AI; zakup bez rozmów (odstępne, odkup) — oczekiwania
 //    zawodnika wg reguły umów AI, premie poprzedniego klubu nie przechodzą;
 //  • P68: dane ekranu „Ile mamy na sprzedanych” zgodne z Zawodnik.odsprzedaz, prawami odkupu/pierwokupu i księgą;
+//  • punkt 41: premie za mecz na ekranie po meczu (Wynik.premie — engine/kontrakty/premieMeczu) = przyrost księgi „premie”
+//    w kolejce i ubytek kasy w miejscu wypłaty; obie kariery (menedżer — premie klubu, zawodnik — jego własne);
 //  • determinizm: ten sam scenariusz z tym samym ziarnem → identyczny wynik.
 //   npx tsx scripts/klauzule-kontraktow/tester.ts
 import { ustawZiarno } from "../testy-gry/srodowisko"; // MUSI być pierwsze
 import { readFileSync } from "node:fs";
 import { SCIEZKI } from "../../src/data/sciezki";
 import { nowaGra } from "../../src/engine/swiat";
-import { cenaWywolawcza, negocjujTransfer, oknoOtwarte, rozliczPremieKontraktowe, rozpocznijKariere, wykupKlauzula } from "../../src/engine/sezon";
+import { cenaWywolawcza, negocjujTransfer, oknoOtwarte, rozliczPremieKontraktowe, rozpocznijKariere, wykupKlauzula, zagrajKolejke } from "../../src/engine/sezon";
+import { premiePunktoweKolejki } from "../../src/engine/kontrakty/zapisy";
+import { sumaPremiiMeczu, zbierajPremieMeczu } from "../../src/engine/kontrakty/premieMeczu";
+import { swiatDlaKreatora, klubyStartowe, stworzKariereZawodnika, mojZawodnik, dalejDzienZawodnika } from "../../src/engine/karieraZawodnika";
 import { decyzjaMedyczna, przetworzNegocjacje, zaproponujKontrakt, zlozOferte, type WarunkiKontraktu } from "../../src/engine/transfery";
 import { premieUmowy, premieUmowyAI } from "../../src/engine/aiKlubu/premieUmowy";
 import { migawkaZapisow, rozliczZapisySezonu, ustawZapisy, zapisyZawodnika } from "../../src/engine/kontrakty/zapisy";
@@ -31,7 +36,7 @@ import { rng, type Rng } from "../../src/engine/generatorRynku/los";
 import { stanKsiegi, uzgodnij } from "../../src/engine/ksiegaFinansow/ksiega";
 import { klauzulaKwota, wycenaTransferowa } from "../../src/engine/rynekTransferowy/wycena";
 import { warunkiKlubu } from "../../src/engine/kontrakty/warunki";
-import type { Klub, StanGry, Zawodnik } from "../../src/engine/types";
+import type { Klub, StanGry, Wynik, Zawodnik } from "../../src/engine/types";
 
 const log = console.log; console.log = () => {}; console.warn = () => {};
 const bledy: string[] = [];
@@ -234,6 +239,51 @@ log("— determinizm");
 const r2 = scenariusz(7);
 ok(JSON.stringify(r1) === JSON.stringify(r2), "ten sam scenariusz z tym samym ziarnem → te same wypłaty i kasy klubów");
 
+// Punkt 41: premie za mecz na ekranie po meczu (ui/mecz/Relacja → PremieMeczu czyta Wynik.premie) — obie kariery
+function premieZaMecz(kariera: "menedżer" | "zawodnik", ziarno: number) {
+  ustawZiarno(ziarno);
+  let s: StanGry;
+  if (kariera === "menedżer") { s = nowaGra("Tester Premii", SCIEZKI.find((x) => x.id === "krakow-i")!); rozpocznijKariere(s, s.ligi[1].kluby[0]); s.taktyka.auto = true; } // I liga: premia za gola wg szczebla
+  else { s = swiatDlaKreatora("krakow-i"); const kl = klubyStartowe(s, "amator")[0]!; s = stworzKariereZawodnika(s, { imie: "Piotr", nazwisko: "Premiowy", dataUr: "01.03.2004", pozS: "SP", noga: "prawa", wzrost: 182, start: "amator", klubId: kl.klubId, numer: 9 });
+    for (let d = 0; d < 60 && s.kolejka < 1; d++) dalejDzienZawodnika(s); } // po 1. kolejce: postać zawodnika w składzie (trener)
+  const m = s.kluby[s.mojKlub]; const ja = kariera === "zawodnik" ? mojZawodnik(s).id : undefined;
+  // umowy kadry: premie za gola i występ (bonusy) i za punkty (zapis umowy) — liczniki wyrównane, płaci tylko ten mecz
+  for (const id of m.zawodnicy) { const z = s.zawodnicy[id]; if (!z) continue; z.bonusy = { gol: 1_000, mecz: 150 }; z.bonusLicz = { g: z.gole, m: z.mecze };
+    ustawZapisy(s, z, { premiaPunkt: 40 } as unknown as WarunkiKontraktu, m.id); const x = zapisyZawodnika(z); if (x) x.mLicz = z.mecze; }
+  uzgodnij(s, "inne"); // księga śledzi klub gracza od teraz
+  const prem = () => stanKsiegi(s).kluby[m.id]?.sumy.premie?.[1] ?? 0;
+  let pr0 = prem(); const r = s.kolejka, rp0 = s.relacjaPuchar;
+  if (ja) for (let d = 0; d < 14 && s.kolejka === r; d++) { pr0 = prem(); dalejDzienZawodnika(s); } // kariera zawodnika: dzień po dniu, księga z dnia meczu
+  else zagrajKolejke(s);
+  let w: Wynik | undefined; for (const l of s.ligi) { w = l.wyniki[r]?.find((x) => x.dom === m.id || x.gosc === m.id); if (w) break; }
+  // runda pucharu w ramach kolejki (kariera zawodnika: drugi mecz dnia) — osobny raport z własnymi premiami
+  const wp = s.relacjaPuchar && s.relacjaPuchar !== rp0 && s.relacjaPuchar.w !== w ? s.relacjaPuchar.w : undefined;
+  const suma = w ? sumaPremiiMeczu(w) + (wp ? sumaPremiiMeczu(wp) : 0) : -1, dks = prem() - pr0;
+  ok(!!w && suma > 0 && suma === dks, `P41 ${kariera}: premie na ekranach po meczach kolejki = przyrost księgi „premie” w kolejce (${suma} / ${dks} zł; liga ${(w?.premie ?? []).length} pozycji${wp ? `, puchar ${(wp.premie ?? []).length}` : ""})`);
+  const gole = (w?.zdarzenia ?? []).filter((e) => e.typ === "gol" && e.klubId === m.id);
+  const golU = (w?.premie ?? []).filter((p) => p.za === "gol").reduce((a, p) => a + p.ile, 0);
+  ok(golU === gole.length && (w?.premie ?? []).filter((p) => p.za === "gol").every((p) => p.kwota === p.ile * 1_000), `P41 ${kariera}: premie z umowy za gole — tyle, ile goli w meczu (${golU} / ${gole.length}), stawka z kontraktu`);
+  const wyst = (w?.premie ?? []).filter((p) => p.za === "wystep");
+  ok(wyst.length > 0 && wyst.every((p) => p.ile === 1 && p.kwota === 150 && (w?.oceny ?? []).some((o) => o.id === p.id)), `P41 ${kariera}: premie za występ — zawodnicy, którzy zagrali (${wyst.length})`);
+  const moje = w?.dom === m.id ? w.gd : w?.gg ?? 0, ich = w?.dom === m.id ? w.gg : w?.gd ?? 0, pkt = moje > ich ? 3 : moje === ich ? 1 : 0;
+  const pkP = (w?.premie ?? []).filter((p) => p.za === "punkty");
+  ok(pkt === 0 ? pkP.length === 0 : pkP.length === wyst.length && pkP.every((p) => p.ile === pkt && p.kwota === 40 * pkt), `P41 ${kariera}: premie za punkty z zapisu umowy (${pkt} pkt, ${pkP.length} zawodników)`);
+  if (ja) { const moja = sumaPremiiMeczu(w!, ja); const z = s.zawodnicy[ja];
+    ok((w?.oceny ?? []).some((o) => o.id === ja) && moja === (w?.premie ?? []).filter((p) => p.id === ja).reduce((a, p) => a + p.kwota, 0) && moja >= 150, `P41 zawodnik: własne premie z jego kontraktu na ekranie (${moja} zł; zagrał: ${(w?.oceny ?? []).some((o) => o.id === ja)}, ${z.nazwisko})`); }
+  // kasa: ta sama kwota schodzi z kasy w miejscu wypłaty (rozliczPremieKontraktowe, premiePunktoweKolejki) i trafia do raportu
+  for (const id of m.zawodnicy) { const y = s.zawodnicy[id]; const x = y && zapisyZawodnika(y); if (x) x.mLicz = y.mecze; } // liczniki występów po pucharze wyrównane
+  const z = s.zawodnicy[ja ?? m.zawodnicy[0]!]!; z.bonusLicz = { g: z.gole, m: z.mecze }; z.gole += 2; z.mecze += 1;
+  const k0 = m.kasa, pr1 = prem(), koniec = zbierajPremieMeczu();
+  rozliczPremieKontraktowe(s); premiePunktoweKolejki(s, [{ dom: m.id, gosc: "-", gd: 1, gg: 0 }]);
+  const zebrane = koniec(); const sz = sumaPremiiMeczu({ premie: zebrane });
+  ok(sz === Math.round(k0 - m.kasa) && sz === prem() - pr1 && sz === 2 * 1_000 + 150 + 3 * 40, `P41 ${kariera}: zapis premii = ubytek kasy = przyrost księgi w miejscu wypłaty (${sz} / ${Math.round(k0 - m.kasa)} / ${prem() - pr1} zł)`);
+  return JSON.stringify(w?.premie ?? []) + `|${m.kasa}`;
+}
+{ const a = [premieZaMecz("menedżer", 41), premieZaMecz("zawodnik", 41)];
+  log("— P41 determinizm");
+  const b = [premieZaMecz("menedżer", 41), premieZaMecz("zawodnik", 41)];
+  ok(a[0] === b[0] && a[1] === b[1], "P41: ta sama kolejka z tym samym ziarnem → te same premie na ekranie i kasa (obie kariery)"); }
+
 // Statycznie: każda ścieżka transferu definitywnego woła wspólną wypłatę (jeden silnik, gracz i AI, obie kariery)
 const czyt = (p: string) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
 const sciezki: [string, RegExp][] = [
@@ -257,4 +307,4 @@ ok(/wykonajTransferAI\(s, z, stary, k/.test(czyt("src/engine/kontrakty/oferty.ts
 ok(!/karieraZawodnika|mojKlub/.test(czyt("src/engine/sezon.ts").split("export function wyplacOdsprzedaz")[1]!.split("/** Sugerowana")[0]!.replace(/s\.mojKlub/g, "")), "wypłata sell-on nie rozróżnia trybów (tylko adresat wiadomości)");
 
 if (bledy.length) { log(`\n✗ ${bledy.length} błędów`); process.exit(1); }
-log("\nOK — klauzule kontraktów: sell-on w obie strony, odstępne szczebla, premie kupionych (P67), ekran praw ze sprzedaży (P68), jeden silnik");
+log("\nOK — klauzule kontraktów: sell-on w obie strony, odstępne szczebla, premie kupionych (P67), ekran praw ze sprzedaży (P68), premie za mecz na ekranie (P41), jeden silnik");
