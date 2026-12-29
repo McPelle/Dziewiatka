@@ -29,6 +29,7 @@ import { InercjaPozy, statInercji } from "./ruch/inercja";
 import { RODZAJE_KORKOW, type RodzajKorkow } from "../three/korki3d";
 import { opaskaKapitana3D, ochraniaczeLokci } from "../three/wyglad3d2110";
 import { ochraniaczeKolan } from "../ubior3d";
+import { kitLotnegoFP } from "../futsalPlaza/strojeFP";
 import { ochraniaczeBramkarzaFP } from "../../engine/futsalPlaza/stroje";
 import { mostOprawyAktywny } from "../transmisja/most3d";
 import { pokazPlansze, warstwaPlanszAktywna } from "../transmisja/plansze/kolejka";
@@ -509,7 +510,9 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         const c = rez ?? od.ciala.get(id); if (!c) return;
         const z = s.zawodnicy[id], br = c.bramkarz, kol = c.sd === 0 ? barwyKlubu(kD.nazwa) : barwyKlubu(kG.nazwa);
         // stroje z doboru meczu (MeczNaZywo: PZPN IX/140 § 13 — bez kolizji barw, bramkarz kontrastuje), inaczej barwy klubu
-        const kit = o.stroje ? (c.sd === 0 ? o.stroje.dom : o.stroje.gosc)[br ? "br" : "pole"] : undefined;
+        const sdK = o.stroje ? (c.sd === 0 ? o.stroje.dom : o.stroje.gosc) : undefined, lotny = !!HALA && br && HALA.stan.lotni[c.sd] === id;
+        // 2.2.0: lotny bramkarz — koszulka bramkarska z własnym numerem, spodenki i getry drużyny, bez rękawic i ochraniaczy bramkarza
+        const kit = sdK ? (lotny ? kitLotnegoFP(sdK) : sdK[br ? "br" : "pole"]) : undefined;
         const kos = kit?.baza ?? (br ? (c.sd === 0 ? "#f2c418" : "#16a34a") : c.sd === 0 ? barwy[0] : barwy[1]);
         const dod = kit?.dodatek ?? (br ? "#111111" : kol[1]);
         const zh = HALA?.h.zawodnik?.(id); // hala: numer i nazwisko z protokołu sesji 3
@@ -521,10 +524,10 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         // rękawice bramkarskie w każdej dyscyplinie (ta sama ścieżka stworzPostac w meczu oglądanym i granym). Długie spodnie, czapka
         // i ochraniacze kolan bramkarza idą z generatora ubioru (generatorUbioru → opcjeModeluUbioru / warstwyPoUtworzeniu), którego
         // ta scena jeszcze nie woła — do uzgodnienia z S5 (model postaci).
-        const strojBramkarza = br ? { rekawiczki: dod, rekawiceBr: { dlon: dod } } : {}; // kolor rękawic = dodatek stroju bramkarza (MODEL)
+        const strojBramkarza = br && !lotny ? { rekawiczki: dod, rekawiceBr: { dlon: dod } } : {}; // kolor rękawic = dodatek stroju bramkarza (MODEL)
         const pt = HALA?.h.projekt ? projektHali(c.sd, br, kos, dod, kit?.spodenki ?? (br ? "#111111" : kol[1]), kit?.getry ?? kos, kit?.wzor) : undefined;
         // [mecz3d] 2.1.24: haki sesji 5 — opcje ubioru PRZED budową (opcjeModeluUbioru), warstwy po budowie (warstwyPoUtworzeniu)
-        const kh: KontekstPostaci = { id, sd: c.sd, bramkarz: br, zawodnik: z, s, m, lekka, hala: !!HALA, pogoda: pogodaW, data: dataSceny, godz: stu7?.godz ?? o.godz, noc, wieczor, ...tempDysc,
+        const kh: KontekstPostaci = { id, sd: c.sd, bramkarz: br && !lotny, zawodnik: z, s, m, lekka, hala: !!HALA, pogoda: pogodaW, data: dataSceny, godz: stu7?.godz ?? o.godz, noc, wieczor, ...tempDysc,
           kit: { baza: kos, dodatek: dod, wzor: kit?.wzor, spodenki: kit?.spodenki ?? (br ? "#111111" : kol[1]), getry: kit?.getry ?? kos } };
         const oh = opcjeZHakow(kh); // po wyglądzie, przed regułami dyscypliny (plaża boso, podeszwa halowa wygrywa), kolorami kompletu i numerem
         const p = stworzPostac({ ...wyglad3D(z, { poziom: m.poziom }), ...oh, ...strojDyscypliny, ...strojBramkarza, ...(pt ? { projekt: pt } : {}), koszulka: kos, dodatek: dod, spodenki: kit?.spodenki ?? (br ? "#111111" : kol[1]), getry: kit?.getry ?? kos, ...(kit ? { wzor: kit.wzor } : {}), nr: oh.nr ?? z?.numer ?? zh?.numer ?? 0, nazwisko: oh.nazwisko ?? z?.nazwisko ?? zh?.nazwisko, seed: [...id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0), model: true, lekka });
@@ -532,7 +535,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         // albo pierwszy zawodnik z pola składu (MODEL do czasu protokołu sesji 3); bryła na lewym ramieniu (wyglad3d2110)
         kolorKoszulki.set(id, kos);
         if (p.rig && !br && id === kapitanowie[c.sd]) { try { opaskaKapitana3D(p.rig, opaskaSd[c.sd], lekka, kos); } catch { /* model bez rig */ } }
-        if (p.rig && br && dys) { try { const oc = ochraniaczeBramkarzaFP(id, dys.dyscyplina as "futsal" | "plaza", kit?.spodenki ?? "#111111"); if (oc.kolana) ochraniaczeKolan(p.rig, oc.kolana); if (oc.lokcie && !oh.dlugiRekaw) ochraniaczeLokci(p.rig, oc.lokcie, lekka); } catch { /* model bez rig */ } } // 2.2.0: miękkie ochraniacze (Przepis 4.4)
+        if (p.rig && br && !lotny && dys) { try { const oc = ochraniaczeBramkarzaFP(id, dys.dyscyplina as "futsal" | "plaza", kit?.spodenki ?? "#111111"); if (oc.kolana && !(oh as { lajkryDlugie?: boolean }).lajkryDlugie) ochraniaczeKolan(p.rig, oc.kolana); if (oc.lokcie && !oh.dlugiRekaw) ochraniaczeLokci(p.rig, oc.lokcie, lekka); } catch { /* model bez rig */ } } // 2.2.0: miękkie ochraniacze (Przepis 4.4)
         wywolajHakiPostaci(p, kh); // [mecz3d] 2.1.24: hak sesji 5 (generator ubioru) — warstwy po budowie
         p.g.traverse((x) => { if ((x as THREE.Mesh).isMesh) (x as THREE.Mesh).castShadow = reg.jakosc.cienie > 1; });
         // ręce nie wchodzą w biodra, spodenki, uda ani tułów (strażnik stroju sesji 5): korekta PO mikserze (klatkaRig → poMikserze)
@@ -565,7 +568,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         // w Piłkę Nożną Plażową FIFA 2024/25 (Przepis 4 — obuwie zawodników niedozwolone) o sędziach nie mówią — praktyka BSWW = MODEL
         // (README futsalPlaza, nagrania transmisji): krótki rękaw, gołe nogi (bez lajkr, termo i rękawiczek), bez znaku producenta i naszywki
         // kolegium; kolor koszulki — komplet kolegium jak dotąd (odmienny od obu drużyn i bramkarzy). Po haku ubioru, żeby wygrał.
-        const plazaS = (o.dyscyplina as { modelPostaci?: { boso?: true } } | undefined)?.modelPostaci?.boso ? { boso: true, lajkry: undefined, lajkryDlugie: false, termo: undefined, rekawiczki: undefined, dlugiRekaw: false, producent: undefined, naszywka: false } : {};
+        const plazaS = (o.dyscyplina as { modelPostaci?: { boso?: true } } | undefined)?.modelPostaci?.boso ? { boso: true, lajkry: undefined, lajkryDlugie: false, termo: undefined, rekawiczki: undefined, dlugiRekaw: false, producent: undefined, naszywka: false } : dys ? { korki: "TF" as RodzajKorkow } : {}; // 2.2.0: sędzia hali w butach bez kołków (dotąd korki na parkiecie)
         const p = stworzPostac({ ...wyglad3D(undefined, { poziom: m.poziom }), ...strojS, ...opcjeSedziegoZHakow(ks), ...plazaS, nr: 0, seed: [...id].reduce((a, ch) => a + ch.charCodeAt(0) * 13, 977), model: true, lekka } as Parameters<typeof stworzPostac>[0]);
         wywolajHakiSedziego(p, ks);
         p.g.traverse((x) => { if ((x as THREE.Mesh).isMesh) (x as THREE.Mesh).castShadow = reg.jakosc.cienie > 1; });

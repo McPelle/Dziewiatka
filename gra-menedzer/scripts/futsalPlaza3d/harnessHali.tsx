@@ -43,6 +43,7 @@ async function start() {
   const herbSrodka = d === "futsal" && q.get("herbSrodka") !== "0" ? hu(nz[0]) ?? undefined : undefined; // jak Mecz3DFP (2.1.27)
   const sc = scenaMeczuFP(s, L, 0, m, { ...(ob as any), ...(herbSrodka ? { herbSrodka } : {}) }, [L.druzyny[m.a].nazwa, L.druzyny[m.b].nazwa], { faza: (q.get("faza") as any) ?? undefined, kadra: q.get("kadra") === "1" });
   const p0 = sc.hala.projekt; sc.hala.projekt = (sd) => ({ ...(p0?.(sd) ?? {}), herb: hu(nz[sd]), naszywki: naszywkiProjektu(naszywkiFP(s, L, nz[sd])) });
+  if (q.get("lotny")) { const mi = sc.hala.zrodlo.minuta; sc.hala.zrodlo.minuta = (min) => ({ ...mi(min), lotny: [true, true] }); } // 2.2.0 #lotny=1: lotny bramkarz obu drużyn od pierwszej minuty (zrzuty stroju)
   (window as any).__mecz = { s, L, m, ob };
   // 2.1.27 (zrzuty nagrań MŚ, --nagrania): zdarzenia szyny 3D do okna i techniki goli z minut silnika (przewrotka / wolej wg relacji)
   if (q.get("nagrania")) { const zd: any[] = ((window as any).__zd = []); sluchajZdarzen3D((z: any) => { zd.push({ ...z, tw: performance.now() }); if ((window as any).__pauza?.(z)) (window as any).__klatka = 0; }); // pauza w klatce zdarzenia

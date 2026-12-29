@@ -609,7 +609,7 @@ function stroj(dane: unknown, m: THREE.Material): THREE.Material {
 // ochraniacz nad wałkiem (płytka, nadruk, rękaw), pasek ochraniacza oraz OPASKI na ochraniacze (gumka z lamówką, nadruk marki
 // z tekstury teksturaNapisuMarki, patka na rzep z tyłu łydki) i TAŚMA (równe poziome zwoje) — ten sam rysunek co OPASKA_GLSL.
 // Bez wypychania siatki i bump-mapy z pochodnych (WebGPU: płaskie cieniowanie wypukłości; kolor, nadruk i rzep — 1:1).
-const PI_T = 3.14159265, TAU_T = 6.2831853, PRZEJSCIE_T = 0.015; // PRZEJSCIE_T = opaski3d.PRZEJSCIE_PLYTKI
+const PI_T = 3.14159265, TAU_T = 6.2831853, PRZEJSCIE_T = 0.022; // PRZEJSCIE_T = opaski3d.PRZEJSCIE_PLYTKI
 const wrapT = (a: W): W => mod(a.add(PI_T), TAU_T).sub(PI_T);
 const lum3 = (K: W): W => dot(K, vec3(0.299, 0.587, 0.114));
 /** opMaska z OPASKA_GLSL (P.z < 0,5 — brak opaski). */

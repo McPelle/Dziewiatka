@@ -44,6 +44,7 @@ export interface WarunkiUbioru {
   /** klucz meczu/dnia (determinizm kontroli i drobnych zdarzeń) */ klucz?: string;
   /** szczebel rozgrywek (buty w niższych ligach) i nawierzchnia (korki AG/TF na sztucznej) — kompletMeczowy/getry.ts */ poziom?: number; nawierzchnia?: "naturalna" | "sztuczna";
   /** nisko stojące, oślepiające słońce (pogodaUbioruMeczu: pogodnie, wysokość słońca 2–35°) — bramkarz może założyć czapkę z daszkiem (IFAB 4.4) */ slonceNisko?: boolean;
+  /** 2.2.0: mecz w hali — bramkarz futsalu bywa w długich spodniach niezależnie od temperatury (parady na parkiecie) */ hala?: boolean;
 }
 export interface StrojUbioru {
   koszulka: string; dodatek: string; wzor?: string; spodenki: string; getry: string;
@@ -283,7 +284,8 @@ export function ubiorZawodnika(osoba: OsobaUbioru, w: WarunkiUbioru, st: StrojUb
     lajkry = { kolor: kl, dlugosc: dl };
   }
   // ——— bramkarz: spodnie dresowe w mrozie (IFAB 4.4) ———
-  const spodnieBramkarza = br && !upal && T0 < 3 && u(osoba, "brSpodnie") < 0.45 ? { kolor: kl } : null;
+  // 2.2.0 hala: spodnie dozwolone (FIFA Futsal Laws of the Game 2025-26, Law 4: „Goalkeepers may wear trousers”) — nawyk 40% osób (MODEL)
+  const spodnieBramkarza = br && !upal && (w.hala ? u(osoba, "brSpodnie") < 0.4 : T0 < 3 && u(osoba, "brSpodnie") < 0.45) ? { kolor: kl } : null;
   if (spodnieBramkarza) { lajkry = null; uwagi.push("bramkarz w spodniach dresowych"); } // IFAB 4.4
   // ——— rękawiczki ———
   let rekawiczki: Ubior["rekawiczki"] = null;

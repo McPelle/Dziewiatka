@@ -58,3 +58,6 @@ progi temperatur, determinizm, limity ławki, kolory sztabu i znaczników, brak 
   rozgrzewka w hali i na plaży, port WebGPU bez piasku i opasek stóp na skórze oraz bez nowego ściągacza getra.
 - Testy: `npx tsx scripts/ubior/tester.ts kontrast|maska`, `npx tsx scripts/komplet-meczowy/getry3d.ts`; zdjęcia: `scripts/stroje3d/zrzuty360.mjs`
   (`ruch_*`, `maska_*`, `czapka_*`) i `scripts/stroje3d/meczStroje.mjs` (strój z bliska w prawdziwym meczu 3 dyscyplin).
+- Hala i plaża — bielizna jak w 11 × 11: termo w kolorze koszulki, lajkry i spodnie bramkarza w kolorze spodenek (FIFA Futsal Laws 2025-26 i Beach Soccer Laws 2024/25, Law 4 „Colours”); test: `scripts/ubior/test_bieliznaFP.ts`.
+- Lotny bramkarz futsalu (`mecz3d/mostFP.ts`, `strojeFP.kitLotnegoFP`): koszulka bramkarska z własnym numerem, reszta stroju drużyny; przebieg minut bez zmian (`scripts/ubior/test_lotny.ts`). Ograniczenie: AI trzyma go w bramce, gry 5 na 4 w polu nie widać.
+- Hala: ubiór wg `TEMP_HALI` (18 °C, MODEL), nie wg pogody na dworze; sędziowie w butach bez kołków.

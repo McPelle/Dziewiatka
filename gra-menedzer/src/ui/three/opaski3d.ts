@@ -34,7 +34,7 @@ const PROMIEN_ZAOKR = 0.0007, PROMIEN_ZAOKR_T = 0.0006;
 // ——— wypukłość płytki ochraniacza (ta sama funkcja co GLSL_WYPUKLOSC i port TSL) ———
 const ss = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 /** Przejście krawędzi płytki (m): dół i góra. */
-export const PRZEJSCIE_PLYTKI = 0.015;
+export const PRZEJSCIE_PLYTKI = 0.022; // 2.2.0: 15 → 22 mm (krótszy brzeg wyglądał z boku łydki jak schodek na getrze)
 /** Wypchnięcie getra przez płytkę (m) na wysokości y przy składowej z normalnej (przód goleni = 1). */
 export function wypukloscPlytki(y: number, nz: number, p: PlytkaOchr): number {
   if (p.g <= 0 || p.od > 5) return 0;

@@ -15,7 +15,7 @@ import type { AiZewnetrzne } from "../mecz3d/rdzen/hakAI";
 import { aiSedziowHaliDlaRdzenia } from "../../engine/aiSedziow3d";
 import { RUCH_HALI, type DecyzjeSedziow, type Gest, type MigawkaSedziow } from "../../engine/aiSedziow3d";
 import type { MinutaFP } from "../../engine/futsalPlaza/minutaFP";
-import { rezerwowiNaLawceFP } from "./lawkaFP";
+import { odswiezLawkeFP, rezerwowiNaLawceFP } from "./lawkaFP";
 import { strojeMeczuFP } from "./strojeFP";
 import { obsadaFP } from "../../engine/futsalPlaza/sedziowie";
 import type { FazaFP } from "../../engine/futsalPlaza/oprawaTV";
@@ -104,8 +104,11 @@ export function scenaMeczuFP(s: StanGry, L: LigaFP, kol: number, m: MeczFP, obie
   const sklady: [string[], string[]] = pelne ? [ka.piatka, kb.piatka] : [skladZastepczyFP(L, 0), skladZastepczyFP(L, 1)]; // bramkarz pierwszy
   // 2.2.0 (H25): futsal — sędziowie z modułu AI sędziów hali z obsadą meczu i sygnałami time-outu / 4 sekund z minut silnika
   const syg = L.dysc === "futsal" ? sygnalySedziowFP(aiSedziowMeczuFP(s, L, kol, m)) : null;
+  let lawkaObiektu: ReturnType<typeof rezerwowiNaLawceFP> | undefined; // 2.2.0: postacie na ławkach (kto wszedł na boisko, znika z ławki)
   const hala: HalaSceny = {
     zrodlo: { klucz: `${L.key}|${kol}|${m.a}|${m.b}`, dyscyplina: L.dysc, dlugosc: L.dysc === "futsal" ? 40 : 36, sklady, ...(pelne ? { lawka: [ka.lawka, kb.lawka] as [string[], string[]] } : {}),
+      ...(pelne && L.dysc === "futsal" ? { lotnyBramkarz: (sd: 0 | 1) => { const l = sd ? kb.lawka : ka.lawka; return [...l].reverse().find((id) => s.zawodnicy[id] && s.zawodnicy[id].poz !== "BR"); } } : {}), // 2.2.0: ostatni zmiennik z pola (nie rotuje w pierwszych czwórkach — asystentFP)
+      poZmianach: (gra) => odswiezLawkeFP(lawkaObiektu, gra),
       minuta: (min) => { const w = minutaFP(s, L, kol, m, min, sklady, pelne ? [ka.lawka, kb.lawka] : undefined, { dl: obiekt.dl }); syg?.minuta(w); return w; },
       ...(L.dysc === "futsal" ? { ai: aiRzutu10mFP(s) } : {}), ...(syg ? { aiSedziow: syg.ai } : {}) }, // 2.1.24: punkt 10 m z długości boiska obiektu
     // komplet z nadrukami: sponsorzy i producent z umów drużyny (wspólny kod 11 × 11 — umowyKlubu + rozmiescUmowy); herb dokłada widok (Mecz3DFP)
@@ -117,7 +120,7 @@ export function scenaMeczuFP(s: StanGry, L: LigaFP, kol: number, m: MeczFP, obie
   const stroje = strojeMeczuFP(nazwy, L.nazwa, L.poziom), profil = profilDyscypliny3d(L.dysc, { obiekt }), miejsca = profil.szczegoly?.lawki;
   // 2.2.0: rezerwowi w znacznikach na ławkach obiektu (lawkaFP)
   const obiektZLawka: typeof profil.obiekt = (lekka) => { const st = profil.obiekt(lekka);
-    if (pelne && stroje && miejsca) st.grupa.add(rezerwowiNaLawceFP({ s, lawka: [ka.lawka, kb.lawka], stroje, miejsca, plaza: L.dysc === "plaza", ...(termin?.temp != null ? { temp: termin.temp } : {}), poziom: L.poziom ?? 1, nazwy }, lekka)); return st; };
+    if (pelne && stroje && miejsca) st.grupa.add(lawkaObiektu = rezerwowiNaLawceFP({ s, lawka: [ka.lawka, kb.lawka], stroje, miejsca, plaza: L.dysc === "plaza", ...(termin?.temp != null ? { temp: termin.temp } : {}), poziom: L.poziom ?? 1, nazwy }, lekka)); return st; };
   return { hala, dyscyplina: { ...profil, obiekt: obiektZLawka, dyscyplina: L.dysc, przedmecz: wyjsciePlazyFP(L, rozgrywki) }, ...(termin ? { termin } : {}), stroje }; // 2.1.27: wyjście na plaży wg rangi (przedmecz), termin plaży
 }
 

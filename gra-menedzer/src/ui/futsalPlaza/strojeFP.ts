@@ -32,3 +32,7 @@ export function strojeMeczuFP(nazwy: [string, string], liga: string, poziom: num
     return zKompletemSedziow(dobierzStroje(a, b, "dom", undefined, k), liga, poziom, kadry ? "mistrzostwa świata" : undefined);
   } catch { return undefined; } // błąd danych: scena wraca do barw klubów, mecz się nie zatrzymuje
 }
+/** Komplet lotnego bramkarza (futsal): koszulka bramkarska, spodenki i getry drużyny — termo w kolorze tej koszulki, lajkry w kolorze tych spodenek. */
+export function kitLotnegoFP<K extends { baza: string; dodatek: string; spodenki?: string; getry?: string }>(d: { pole: K; br: K }): K {
+  return { ...d.br, spodenki: d.pole.spodenki ?? d.pole.dodatek, getry: d.pole.getry ?? d.pole.baza };
+}

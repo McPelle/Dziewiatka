@@ -26,6 +26,8 @@ import { KOMPLETY_UEFA, KOMPLETY_PZPN, KOMPLETY_ZPN } from "../../src/engine/gen
 import { kontrastRekawiczek, KONTRAST_REKAWICZEK, widocznePrzyDloni } from "../../src/engine/generatorUbioru/rekawiczki";
 import fs from "node:fs";
 import { sprawdzMaske } from "./test_maska";
+import { testLotny } from "./test_lotny";
+import { sprawdzBielizneFP } from "./test_bieliznaFP";
 import { sprawdzKontrast } from "./test_kontrast";
 import { przepisKoloruSkarpet } from "../../src/engine/kompletMeczowy/getry";
 
@@ -210,12 +212,18 @@ function rozklad(K: Kompl[]) {
   const brS = cz({ temp: 22, slonceNisko: true, organizator: "PZPN" }, "bramkarz"), brC = cz({ temp: 22, organizator: "PZPN" }, "bramkarz"), brD = cz({ temp: 12, slonceNisko: true, opad: "deszcz", organizator: "PZPN" }, "bramkarz");
   console.log(`  czapka bramkarza: słońce nisko ${pr(brS)}, pochmurno ${pr(brC)}, deszcz ${pr(brD)}, zawodnik z pola ${pr(cz({ temp: 22, slonceNisko: true, organizator: "PZPN" }, "pole"))}`);
   ok(brS > 0.5 && brS < 0.9 && brC === 0 && brD === 0, "czapka bramkarza: zły rozkład");
+  // 2.2.0 hala: spodnie tylko u części bramkarzy, nigdy u zawodnika z pola; pod dachem bez rękawiczek i termo z zimna
+  const H = { temp: 18, hala: true, organizator: "PZPN" as const }, ub = (rola: any) => os.map((o) => ubiorZawodnika(o, H, st0, rola)), sp = ub("bramkarz").filter((x) => x.spodnieBramkarza).length / os.length;
+  ok(sp > 0.25 && sp < 0.55, `hala: spodnie bramkarza ${pr(sp)} (nawyk ~40%)`); ok(ub("pole").every((x) => !x.spodnieBramkarza), "hala: zawodnik z pola w spodniach bramkarza");
+  ok(ub("pole").filter((x) => x.rekawiczki).length / os.length < 0.05, "hala: rękawiczki zimowe pod dachem");
   ok(cz({ temp: 22, slonceNisko: true, organizator: "PZPN" }, "pole") === 0 && cz({ temp: 22, slonceNisko: true, organizator: "PZPN" }, "rezerwowyBramkarz") === 0, "czapka poza bramkarzem na boisku");
 }
 
 const K = komplety();
 const T: Record<string, (k: Kompl[]) => void> = { zawodnicy, progi, determinizm, lawka, kolory, rozklad };
 if (tryb === "wszystko" || tryb === "kontrast") { const w = sprawdzKontrast(); console.log(`════════ KONTRAST KOMPLETÓW (3 dyscypliny): ${w.linia} ════════`); ok(w.bledy.length === 0, `kontrast: ${w.bledy.slice(0, 5).join("; ")}`); }
+if (tryb === "wszystko" || tryb === "lotny") { const n = testy; testLotny(ok); console.log(`════════ LOTNY BRAMKARZ (hala): ${testy - n} sprawdzeń ════════`); }
+if (tryb === "wszystko" || tryb === "bielizna") console.log(`════════ ${sprawdzBielizneFP(ok)} ════════`);
 for (const [nz, f] of Object.entries(T)) if (tryb === "wszystko" || tryb === nz) f(K);
 // 2.2.0: maska ochronna (reguła i skorupa 3D), brak biżuterii na modelach meczu, getr nad brzegiem znika także w deszczu
 async function stroj3d() {

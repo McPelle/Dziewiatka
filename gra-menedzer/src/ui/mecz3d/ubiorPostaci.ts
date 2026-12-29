@@ -26,6 +26,7 @@ import { bajtyTekstury, parametryAktywne } from "../jakosc4k/profil";
 import { anizotropia4k, zarejestrujTeksture, zrodlo4k } from "../jakosc4k/tekstury3d";
 import { uriHerbu } from "../Herb";
 import { dzisiaj } from "../../engine/dzien";
+import { TEMP_HALI } from "../../engine/generatorUbioru/wspolne";
 import { pogodaZapasowaMeczu, zimnoNaMeczu } from "../three/strojSedziego3d";
 
 type Mecz = KontekstPostaci["m"];
@@ -58,12 +59,16 @@ function warunkiMeczu(k: KontekstPostaci, p: PamiecMeczu, bezPamieci = false): W
   // Poprawka w obszarze ubioru postaci (właściciel: sesja 5) — 2.1.27 (G58, sesja 3): plaża — temperatura dnia meczu z silnika plaży
   // (KontekstPostaci.temp: temperaturaPlazy z terminu) zamiast zapasu miesiąca (16 °C); klubu plaży nie ma w planie pogody 11 × 11
   if (k.temp != null) pog = { temp: k.temp, opad: null };
+  // 2.2.0: hala bez terminu w plenerze — ubiór wg temperatury POD DACHEM, nie wg miesiąca na dworze (dotąd zimą rękawiczki i termo na parkiecie).
+  // MODEL: TEMP_HALI (brak liczby w Futsal Laws of the Game 2025-26); mecz hali poznaje się po kluczu drużyny mostu (mostFP: „fp|…”), też dla sędziów
+  else if (d.startsWith("fp|")) pog = { temp: TEMP_HALI, opad: null };
   else try { if (kd && k.data) pog = pogodaUbioruMeczu(k.s, kd, k.data, k.godz, k.pogoda as never); } catch { pog = undefined; }
   let roz: Parameters<typeof organizatorUbioru>[0];
   try { roz = rozgrywkiMeczu(k.s, k.m as never, d); } catch { roz = undefined; } // te same rozgrywki co naszywki meczu (strojMeczu → naszywkaMeczu)
   // zapas bez planu pogody (gra nie podaje scenie daty): miesiąc z DATY GRY (dawniej z zegara komputera), ta sama reguła co sędziowie
   let dataGry: Date; try { dataGry = k.data ?? dzisiaj(k.s).data; } catch { dataGry = new Date(); }
   const w = warunkiUbioru(pog, organizatorUbioru(roz), `${d}-${g}`, pogodaZapasowaMeczu(dataGry.getMonth() + 1, k.pogoda));
+  if (k.temp == null && d.startsWith("fp|")) w.hala = true;
   if (!bezPamieci) p.warunki = w;
   return w;
 }
