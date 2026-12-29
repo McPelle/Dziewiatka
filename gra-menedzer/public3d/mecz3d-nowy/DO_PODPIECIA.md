@@ -37,6 +37,28 @@ ustawienie „nowy silnik”. `kluczMinuty` dostaje numer zapisu z boiska (`nrBo
 - przyciski kopnięcia są zawsze czynne (gracz decyduje sam, nie czeka na moment decyzji);
 - klip animacji ustawia się na chwili kontaktu z piłką podanej przez silnik (`akcjaObrazu`).
 
+### Ruch postaci: rzeczy, które warto przenieść także do obecnego meczu
+
+Wszystko jest w `silnik/obraz/cialo3d.ts` (jedna funkcja `ruchZSilnika`) i w łatkach tego pliku. Znalezione przy pomiarach:
+
+- **Chwila kontaktu w klipach była o 0,05–0,10 s za wczesna.** Przy strzale piłka ruszała, gdy stopa była jeszcze 35 cm za
+  miednicą; przy podaniu 9 cm przed nią, a piłka leżała pół metra dalej. Zmierzone wartości: tabela `KONTAKT_STOPY`.
+- **Stopa sięga do piłki** (IK nogi: biodro, kolano, kostka) przy prowadzeniu, przyjęciu, podaniu, strzale i odbiorze.
+- **Scena meczu nie włączała** wzroku na piłkę (`rig.patrz`), blokady stóp (`rig.stopyIK`) i zmęczenia (`rig.zmeczenie`), choć
+  model postaci to umie.
+- **Poza liczyła się w środku rysowania klatki**, więc ciało było o klatkę spóźnione, a włosy i dodatki nie (migały przy szybkim
+  ruchu głowy). Teraz liczy się przed rysowaniem (`policzPoze`).
+- **Klip `upadekFaul` kończy się ze stopami metr nad ziemią**, a poza „leży” nigdy sama się nie kończyła: faulowany zostawał na
+  murawie do następnej akcji. Teraz po uderzeniu o murawę wchodzi `wstawanieBrzuch`.
+- **Powtórki gola** trzymały tylko położenie i obrót: bez kopnięcia, parady i upadku, a w zwolnieniu powtarzały te same klatki.
+  Teraz jest zapis ruchu (`silnik/obraz/zapisRuchu.ts`, ok. 1,5 MB) i klatki pośrednie.
+- Sztuczne przesuwanie piłki przy nodze (`oslonaPilki`) jest wyłączone, bo robi to silnik.
+
+### Schodkowy cień dachu na murawie (także w wydanej grze)
+
+`src/ui/three/trybuny3d.ts`: trybuny głębsze niż 20 m mają przednią krawędź dachu cofniętą o 2 m, a dach narożnika zawsze
+o 0,2 m. W rogu powstawały ząbki, a na boisku schodkowy cień. Jedna wspólna wartość to naprawia.
+
 ### Dwa palce naraz (błąd także w wydanej grze)
 
 `src/ui/mecz3d/hud/Sterowanie.tsx`: gałka i przyciski używają systemu „responder” React Native, który obsługuje jeden element

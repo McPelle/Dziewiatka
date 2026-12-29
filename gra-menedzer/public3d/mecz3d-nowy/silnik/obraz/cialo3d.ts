@@ -2,7 +2,11 @@
 // a ciało pochyla się przy ruszaniu, hamowaniu i w zakręcie. Klipy zostają bez zmian — to tylko poprawka po mikserze (IK nogi) i obrót postaci.
 // Pozę liczymy przed rysowaniem klatki (klatkaRig w haczyku siatki działał już po policzeniu szkieletu: obraz ciała był o klatkę spóźniony, a włosy — nie).
 import * as THREE from "three";
-import type { Postac } from "../../../../src/ui/three/zawodnik3d";
+import { animuj, type Postac } from "../../../../src/ui/three/zawodnik3d";
+import { kontaktKlipu } from "../../../../src/ui/three/ruchStudio";
+import { KLIP_GLOWKI, lotKlipuGlowki } from "../../../../src/ui/mecz3d/rdzen/glowka";
+import type { KlatkaPowtorki, BuforPowtorki } from "../../../../src/ui/mecz3d/powtorka";
+import type { AkcjaObrazu } from "../odgrywaczGra";
 import { klatkaRig, type Rig } from "../../../../src/ui/three/pilkarzModel";
 
 /** Kontakt stopy z piłką: chwila `t` (czas gry), punkt kostki względem ciała [m, układ boiska], wysokość kostki; noga null — ta, która w tej fazie kroku jest z przodu. */
@@ -18,11 +22,12 @@ const stany = new WeakMap<Rig, Stan>();
 /** Numer klatki sceny i klatka, w której poza postaci jest już policzona — wtedy haczyk rysowania jej nie powtarza. */
 let nrKlatki = 0; const policzone = new WeakMap<Rig, number>();
 export const nowaKlatka = () => { nrKlatki++; };
+/** koszt liczenia póz [ms] i liczba (pomiar: narzedzia/koszt-poz.mjs) */ export const statPoz = { ms: 0, n: 0, nogi: true }; if (typeof window !== "undefined") (window as unknown as { __statPoz?: typeof statPoz }).__statPoz = statPoz;
 /** Liczy pozę postaci teraz (przed rysowaniem). */
 export function policzPoze(p: Postac, kam: THREE.Camera) {
   const r = p.rig; if (!r || !p.g.visible) return;
   if (!policzone.has(r)) r.korzen.traverse((x) => { const m = x as THREE.SkinnedMesh; if (!m.isSkinnedMesh) return; const hak = m.onBeforeRender; m.onBeforeRender = function (this: THREE.Object3D, ...a) { if (policzone.get(r) !== nrKlatki) hak.apply(this, a); }; });
-  policzone.set(r, nrKlatki); klatkaRig(r, kam);
+  const t = performance.now(); policzone.set(r, nrKlatki); klatkaRig(r, kam); statPoz.ms += performance.now() - t; statPoz.n++;
 }
 const DOJSCIE = 0.2, POWROT = 0.14, gladko = (x: number) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); }, kl = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 
@@ -33,7 +38,7 @@ export function przedAnimacja(p: Postac, noga: "l" | "r" | undefined, pilka: THR
 export function obrazCiala(p: Postac, o: ObrazCiala, f: number, dt: number) {
   const r = p.rig; if (!r || dt <= 0) return; let s = stany.get(r);
   if (!s) { stany.set(r, (s = { l: { w: 0, x: 0, z: 0, y: 0 }, r: { w: 0, x: 0, z: 0, y: 0 }, af: 0, ab: 0, f })); p.g.rotation.order = "YXZ"; const prev = r.poMikserze, st = s; r.poMikserze = (q) => { prev?.(q); nogi(q, st); }; }
-  s.f = f; r.stopyIK = true; r.zmeczenie = o.zmecz;
+  s.f = f; r.stopyIK = statPoz.nogi; r.zmeczenie = o.zmecz;
   // krok w rytmie dotknięć piłki: faza z silnika, dosuwana powoli (najwyżej ćwierć tempa kroku — bez ślizgania stóp)
   if (!o.akcja && r.gen && o.v > 0.8 && r.faza !== undefined) { const e = ((((o.faza - r.faza + 0.25) % 0.5) + 0.5) % 0.5) - 0.25, m = 0.25 * (o.v * dt) / Math.max(1, r.Lkroku ?? 2.2); r.faza = (r.faza + kl(e, -m, m) + 1) % 1; }
   // stopy: dojście do piłki i powrót do animacji
@@ -46,7 +51,22 @@ export function obrazCiala(p: Postac, o: ObrazCiala, f: number, dt: number) {
   const luk = Math.abs(r.wLuk ?? 0), przod = kl(Math.atan(s.af / 9.81) * 0.7, -0.17, 0.26), bok = kl(Math.atan(s.ab / 9.81) * 0.8 * (1 - 0.6 * luk), -0.3, 0.3);
   p.g.rotation.x = przod * 0.35; p.g.rotation.z = -bok; r.pochylenie = (r.pochylenie ?? 0) + przod * 0.65;
 }
-/** Postać bez silnika (powtórka, cieszynka z zapisu): prosto. */
+/** Cały ruch postaci na tę klatkę z danych silnika (na żywo albo z zapisu powtórki). Zwraca lot zawarty w klipie główki — do odjęcia od wysokości. */
+export function ruchZSilnika(p: Postac, ak: AkcjaObrazu | null, ob: ObrazCiala | null, v: number, dt: number, f: number, pilka: THREE.Vector3): number {
+  if (ak) { p.poza = ak.poza as Postac["poza"]; p.pozaT = Math.max(p.pozaT, Math.min(ak.zostalo, 0.6)); if (ak.kier) p.kierParady = ak.kier; if (ak.typStrzalu) p.g.userData.typStrzalu = ak.typStrzalu; if (ak.wysoka !== undefined) p.g.userData.paradaWysoka = ak.wysoka; }
+  else if (p.poza === "lezy") { p.poza = "stoi"; p.pozaT = 0; } // poza „leży” sama się nie kończyła: faulowany grał dalej na leżąco
+  if (ob) przedAnimacja(p, ak?.noga, pilka); animuj(p, v, dt); if (ob) obrazCiala(p, ob, f, dt); const r = p.rig, j = r?.jednorazowa; if (!ak || !r || !j) return 0;
+  // chwila klipu prowadzona przez silnik: kontakt stopy (głowy, rąk) z piłką wypada wtedy, gdy piłka naprawdę rusza
+  const n = j.replace(/@.*$/, ""), a = r.akcje[j], t = ak.za !== undefined ? (KONTAKT_STOPY[n] ?? (/^glowka/.test(n) ? KLIP_GLOWKI.szczyt : kontaktKlipu(n)) ?? (/^aut/.test(n) ? 0.5 : /^przyjecie/.test(n) ? 0.3 : /^parada/.test(n) ? 0.62 : 0.4)) - ak.za : ak.t; if (!a || t === undefined) return 0;
+  a.timeScale = 1e-4; a.time = Math.max(0, Math.min(t, a.getClip().duration - 0.01)); return /^glowka/.test(n) ? lotKlipuGlowki(a.time, r.syl?.skok ?? 0) : 0;
+}
+/** Klatka powtórki między dwiema zapisanymi: w zwolnionym tempie obraz płynie, zamiast powtarzać te same klatki. */
+export function plynnaKlatka(B: BuforPowtorki, n: number, u: number, ost: number, a: KlatkaPowtorki, b: KlatkaPowtorki): KlatkaPowtorki {
+  B.odczyt(n, a); if (u < 0.01 || n + 1 > ost) return a; B.odczyt(n + 1, b); const w = plynna; w.a = a; w.b = b; w.u = Math.hypot(b.pilka[0] - a.pilka[0], b.pilka[2] - a.pilka[2]) > 2 ? 0 : u; for (let i = 0; i < 3; i++) w.pilka[i] = a.pilka[i] + (b.pilka[i] - a.pilka[i]) * w.u; for (let i = 0; i < 2; i++) w.osl[i] = a.osl[i] + (b.osl[i] - a.osl[i]) * w.u; w.t = a.t + w.u / 60; return w;
+}
+const wyn: [number, number, number, number, number] = [0, 0, 0, 0, 0];
+const plynna: KlatkaPowtorki & { a: KlatkaPowtorki | null; b: KlatkaPowtorki | null; u: number } = { a: null, b: null, u: 0, pilka: [0, 0, 0], osl: [0, 0], t: 0, cialo(id) { const p = this.a!.cialo(id); if (!p) return undefined; for (let i = 0; i < 5; i++) wyn[i] = p[i]; const q = this.b!.cialo(id); if (!q || Math.hypot(q[0] - wyn[0], q[2] - wyn[2]) > 1) return wyn; const u = this.u; for (const i of [0, 1, 2, 4]) wyn[i] += (q[i] - wyn[i]) * u; const d = q[3] - wyn[3]; wyn[3] += Math.atan2(Math.sin(d), Math.cos(d)) * u; return wyn; } };
+/** Postać bez silnika (powtórka bez zapisu, cieszynka): prosto. */
 export function wyprostuj(p: Postac) { if (p.g.rotation.x || p.g.rotation.z) p.g.rotation.x = p.g.rotation.z = 0; if (p.rig) { const s = stany.get(p.rig); if (s) { s.l.w = s.r.w = 0; s.af = s.ab = 0; } } }
 
 const H = new THREE.Vector3(), K = new THREE.Vector3(), A = new THREE.Vector3(), T = new THREE.Vector3(), D = new THREE.Vector3(), P = new THREE.Vector3(), K2 = new THREE.Vector3(), u = new THREE.Vector3(), w = new THREE.Vector3(), qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), qc = new THREE.Quaternion(), G = new THREE.Vector3();

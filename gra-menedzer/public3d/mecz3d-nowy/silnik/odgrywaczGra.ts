@@ -13,6 +13,7 @@ import { Gra, type Zaw, type Zdarzenie } from "./gra/gra";
 import type { Polecenie } from "./gra/gracz";
 import { dlKroku } from "./gra/ruch";
 import type { Kontakt, ObrazCiala } from "./obraz/cialo3d";
+import { ZapisRuchu } from "./obraz/zapisRuchu";
 import { HX, kl, type Umiejetnosci } from "./gra/model";
 
 export interface DaneZawodnika { nazwisko: string; numer: number; wzrost: number; lewa: boolean; slaba: number; kondycja: number; u: Umiejetnosci }
@@ -100,6 +101,8 @@ export class OdgrywaczGra implements Boisko {
     if (s.po && this.t - s.po.t > 0.3) s.po = null;
     return { faza: z.fk, doKontaktu: doK, kontakty: [s.przed, s.po].filter((k): k is Kontakt => !!k), a: z.ruch?.a ?? [0, 0], h: c.h, v, akcja: !!a && a.r !== "zwod", t: this.t, zmecz: kl((c.zmecz - 0.4) / 0.35, 0, 1) };
   }
+  /** zapis ruchu do powtórek (tylko, gdy jest scena) */ nagrywaj = false; private zapis3d = new ZapisRuchu();
+  ruchZapisany(id: string, t: number, kat: number, v: number) { return this.zapis3d.odczyt(t, id, kat, v); }
   private stopy = new Map<string, { przed: Kontakt | null; po: Kontakt | null }>();
   /** Gdzie jest kostka, gdy stopa dotyka piłki w (x, z) i pcha ją w stronę (kx, kz) — bez kierunku: od ciała. */
   private kostka(x: number, z: number, kx: number, kz: number, odst: number) { if (!kx && !kz) { kx = x; kz = z; } const n = Math.hypot(kx, kz) || 1, d = Math.min(odst, 0.12 + Math.hypot(x, z) * 0.5); return { x: x - (kx / n) * d, z: z - (kz / n) * d }; }
@@ -117,6 +120,7 @@ export class OdgrywaczGra implements Boisko {
     if (g.ster && g.czl !== null && !g.tylko) this.ostSter = this.sterowany;
     for (const e of g.zd) this.zdarzenie(e); g.zd.length = 0;
     if (this.pilneT >= 0 && this.t - this.pilneT > 3) { this.pilneT = -1; this.zdarzenia.push(...this.czekaja.splice(0)); } // nikt nie odebrał zapisu — nie wstrzymuj obrazu
+    if (this.nagrywaj) for (const z of g.zaw) if (!z.poza) this.zapis3d.zapisz(this.t, z.id, this.akcjaObrazu(z.id), this.obrazCiala(z.id)!);
     if (this.o.aiSedziow && (this.sedT -= dt) <= 0) { this.sedT = 0.1; this.tickSedziow(); }
     for (const [id, c] of this.sedziowie) { krokCiala(c, dt); const p = this.intencjeSedziow.get(id)?.ruch.patrz; if (p) { const x = p[0] - c.p[0], z = p[1] - c.p[1], n = Math.hypot(x, z); if (n > 0.5) obrocKu(c, x / n, z / n, Math.min(1, 6 * dt)); } }
   }
@@ -154,7 +158,7 @@ export class OdgrywaczGra implements Boisko {
   private dopasuj() {
     const g = this.g, m = this.o.m; if (this.wymusPrzewage) { g.przewaga = [...this.wymusPrzewage]; return; } let t: [number, number]; try { t = this.o.tempo?.() ?? [1.35 / 90, 1.15 / 90]; } catch { return; } if (!(t[0] >= 0) || !(t[1] >= 0)) return; void m;
     const S = [g.sily(0), g.sily(1)], dl = Math.max(0.5, (this.o.minuty ?? 3) / 3); this.lambda = [t[0] * 90, t[1] * 90];
-    for (const i of [0, 1] as const) { let p = Math.pow(this.lambda[i] / KOR_POZIOM, 1 / KOR_NACHYLENIE) / (BAZA_GOLI * dl * Math.exp(WPLYW_SIL * (S[i][0] - S[1 - i][1]))); if (g.czl !== null) p = Math.sqrt(p) * (g.czl === i ? [1.35, 1.15, 1, 1] : [0.45, 0.72, 1, 1.3])[this.o.poziom ?? 1]; g.przewaga[i] = kl(p, 0.35, 2.8); }
+    for (const i of [0, 1] as const) { let p = Math.pow(this.lambda[i] / KOR_POZIOM, 1 / KOR_NACHYLENIE) / (BAZA_GOLI * dl * Math.exp(WPLYW_SIL * (S[i][0] - S[1 - i][1]))); if (g.czl !== null) p = Math.sqrt(p) * (g.czl === i ? [1.2, 0.95, 0.85, 0.8] : [0.75, 1.4, 1.9, 2.5])[this.o.poziom ?? 1]; g.przewaga[i] = kl(p, 0.35, 2.8); }
   }
   minuta(w: WejscieMinuty) {
     const m = this.o.m, g = this.g; this.tMinuty = this.t; if (this.pilneT >= 0) { this.pilneT = -1; this.zdarzenia.push(...this.czekaja.splice(0)); } if (w.naBoisku) this.zgodnosc(w.naBoisku, w.nowi ?? []);
