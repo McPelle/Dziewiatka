@@ -18,8 +18,25 @@ export const NAZWA_KROJU_REKAWIC: Record<KrojRekawic, string> = { negatyw: "kró
 export interface Rekawice {
   marka: MarkaRekawic; model: string; kroj: KrojRekawic; lateks: "meczowyMiekki" | "twardy"; usztywniacze: boolean; mankiet: "dlugiBandaz" | "krotkiRzep";
   kolor: string; akcent: string; dlon: string; cena: number; parNaSezon: number; nawyk: string; odcisk: string;
+  /** 2.2.0: detale widoczne z bliska i z kamery — każda para inna (rejestr globalny), marka może się powtarzać */ detale: DetaleRekawic;
   /** 1.6.3: umowa „jedna marka” (korki i rękawice tego samego giganta) */ jednaMarka: boolean; /** wzór grzbietu (0–7) */ wzor: number;
 }
+/** 2.2.0: detale pary bramkarskiej (wierzch, mankiet, piąstka, palce, przeszycia) — z DNA i sezonu, wspólne dla meczu 3D, 360° i karty. */
+export interface DetaleRekawic {
+  /** wzór wierzchu: 0 pas środkiem, 1 skośne pasy, 2 jodełka, 3 plaster miodu, 4 boczne bloki, 5 przejście ku palcom, 6 nakrapianie, 7 poprzeczki na palcach */ wzor: number;
+  /** strefa piąstkowania: 0 gładka, 1 poprzeczne żebra, 2 wypustki, 3 jednolity blok, 4 owale na kostkach, 5 romby */ piastka: number;
+  mankiet: string; pasek: string; czubki: string; szew: string;
+  /** długość mankietu: 0 krótki, 1 średni, 2 długi */ dlMankietu: number; /** kształt brzegu: 0 prosty, 1 w szpic, 2 skośny, 3 zaokrąglony */ ksztalt: number; /** widoczne usztywnienia palców */ usztywnienia: boolean }
+export const NAZWA_WZORU_REKAWIC = ["pas środkiem", "skośne pasy", "jodełka", "plaster miodu", "boczne bloki", "przejście kolorów", "nakrapianie", "poprzeczki na palcach"] as const;
+export const NAZWA_PIASTKI = ["gładka", "z żebrami", "z wypustkami", "z jednolitym blokiem", "z owalami na kostkach", "w romby"] as const;
+/** Ile widocznych cech różni dwie pary (0–10): kolory z progiem odległości RGB, reszta — inna wartość. */
+export function roznicaRekawic(a: Rekawice, b: Rekawice): number {
+  const kol = (x: string, y: string) => { const n = [x, y].map((h) => parseInt(h.slice(1), 16)); return Math.abs((n[0] >> 16) - (n[1] >> 16)) + Math.abs((n[0] >> 8 & 255) - (n[1] >> 8 & 255)) + Math.abs((n[0] & 255) - (n[1] & 255)) > 90 ? 1 : 0; }, A = a.detale, B = b.detale;
+  return kol(a.kolor, b.kolor) + kol(a.akcent, b.akcent) + kol(a.dlon, b.dlon) + kol(A.mankiet, B.mankiet) + kol(A.czubki, B.czubki) + +(a.kroj !== b.kroj) + +(A.wzor !== B.wzor) + +(A.piastka !== B.piastka) + +(A.dlMankietu !== B.dlMankietu || A.ksztalt !== B.ksztalt) + +(a.marka.id !== b.marka.id);
+}
+/** Czy bramkarz hali / plaży gra w rękawicach (stały nawyk osoby; dozwolone, nieobowiązkowe: FIFA Futsal Laws 2025-26 i Beach Soccer Laws 2024/25, Law 4
+ *  „Other equipment”). Udziały MODEL: futsal 45%, plaża 80%. */
+export function graWRekawicachFP(o: { id: string; dna?: number }, d: "futsal" | "plaza"): boolean { return u01(`${o.dna ?? ""}:${o.id}|rkFP`) < (d === "futsal" ? 0.45 : 0.8); }
 const wazonyR = <T>(t: [T, number][], x: number): T => { const s = t.reduce((a, [, w]) => a + w, 0); let r = x * s; for (const [v, w] of t) { r -= w; if (r <= 0) return v; } return t[t.length - 1][0]; };
 const NAZWY_MODELI_R = ["Pazur", "Pewny Chwyt", "Mur", "Sejf", "Kleszcze", "Klamra", "Twierdza", "Żelazna Ręka", "Magnes", "Ostatnia Linia", "Bastion", "Przyczepność"];
 const NAWYKI_R = ["przed meczem zwilża lateks wodą z bidonu", "chucha i klaszcze w rękawice przed każdym rzutem karnym", "zakłada najpierw lewą rękawicę — zawsze", "zmienia rękawice w przerwie, gdy pada", "nosi nowe rękawice tylko na mecz, na trening stare", "okleja palce taśmą pod rękawicami", "rękawice meczowe trzyma w osobnym pokrowcu", "pierwsze 10 minut rozgrzewki w starych rękawicach"];
@@ -42,13 +59,16 @@ export function rekawiceBramkarskie(o: OsobaSprzetu, ctx: KontekstSprzetu): Reka
   const lateks = p >= 6 && u01(k + "|rlat") < 0.6 ? "twardy" : "meczowyMiekki";
   const cena = Math.round((p <= 1 ? 450 + u01(k + "|rc") * 350 : p <= 3 ? 250 + u01(k + "|rc") * 200 : 90 + u01(k + "|rc") * 150) / 10) * 10 - 1;
   const model = `${marka.nazwa} ${wybierz(NAZWY_MODELI_R, `${k}|rmod|${marka.id}`)}${p <= 2 ? " Pro" : ""}`;
-  const dlon = lateks === "twardy" ? "#6d6d6d" : u01(k + "|rdl") < 0.6 ? "#e9e4d6" : "#1c1c1c";
+  const dlon = lateks === "twardy" ? "#6d6d6d" : u01(k + "|rdl") < 0.45 ? "#e9e4d6" : u01(k + "|rdl") < 0.65 ? "#1c1c1c" : hsl([48, 90, 165, 200, 18, 330][h32(k + "|rdk") % 6] + (hh % 21) - 10, 0.75, 0.62); // 2.2.0: też kolorowy lateks
+  // 2.2.0: detale — kolory z tej samej rodziny barw co para (trzeci kolor pod kątem do głównego), biel i czerń dla spokojnych par
+  const d = (n: string, ile: number) => h32(`${k}|rd${n}|${sez}`) % ile, paleta = [akcent, kolor, "#f4f4f4", "#141414", hsl((hh + 60 + d("t", 90)) % 360, 0.85, 0.5), hsl((hh + 200 + d("t2", 60)) % 360, 0.75, 0.38)], inny = (n: string, od: string) => { const L = paleta.filter((c) => c !== od); return L[d(n, L.length)]; };
+  const mank = inny("m", kolor), detale: DetaleRekawic = { wzor: d("w", 8), piastka: d("p", 6), mankiet: mank, pasek: inny("ps", mank), czubki: inny("c", kolor), szew: inny("s", kolor), dlMankietu: d("dl", 3), ksztalt: d("ks", 4), usztywnienia: d("u", 3) === 0 };
   return {
-    marka, model, kroj, lateks, usztywniacze: u01(k + "|rusz") < (p >= 6 ? 0.35 : 0.15), mankiet: u01(k + "|rman") < 0.7 ? "dlugiBandaz" : "krotkiRzep",
+    detale, marka, model, kroj, lateks, usztywniacze: u01(k + "|rusz") < (p >= 6 ? 0.35 : 0.15), mankiet: u01(k + "|rman") < 0.7 ? "dlugiBandaz" : "krotkiRzep",
     kolor, akcent, dlon, cena,
     parNaSezon: p <= 1 ? 20 + (h32(k) % 15) : p <= 3 ? 6 + (h32(k) % 5) : 1 + (h32(k) % 2), nawyk: wybierz(NAWYKI_R, k + "|rnaw"),
     jednaMarka: !!gk, wzor: h32(`${k}|rwz|${sez}`) % 8,
-    odcisk: `${marka.id}|${kroj}|${kolor}|${akcent}|${dlon}|${h32(`${k}|rwz|${sez}`) % 8}|${u01(k + "|rman") < 0.7 ? "b" : "r"}`,
+    odcisk: `${marka.id}|${kroj}|${kolor}|${akcent}|${dlon}|${h32(`${k}|rwz|${sez}`) % 8}|${u01(k + "|rman") < 0.7 ? "b" : "r"}|${Object.values(detale).join("|")}`,
   };
 }
 

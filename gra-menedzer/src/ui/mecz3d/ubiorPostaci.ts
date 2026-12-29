@@ -9,6 +9,7 @@
 import { ustawStanStroju } from "../three/zasoby/tkaniny";
 import type { Postac } from "../three/zawodnik3d";
 import { zarejestrujHakOpcjiPostaci, zarejestrujHakPostaci, zarejestrujHakZdarzen, zarejestrujHakFazy, zarejestrujHakOtoczenia, zarejestrujHakOpcjiSedziego, zarejestrujHakSedziego, type FazaMeczu, type KontekstPostaci, type KontekstSedziego, type OpcjePostaci } from "./haki";
+import { rejestrujKlubSprzetu } from "../../engine/generatorKorkow";
 import { numeryMeczowe } from "../../engine/kompletMeczowy/nadruki";
 import { napisNaKoszulce } from "../../engine/napisKoszulki";
 import { krojNaKoszulce } from "../../engine/wygladDodatki";
@@ -83,6 +84,7 @@ export function ubiorPostaciMeczu(k: KontekstPostaci, o: { /** 2.1.26 [stroje] (
   const p = pamiecMeczu(k);
   const juz = p.ubiory.get(k.id); if (juz) return juz;
   const z = k.zawodnik ?? k.s.zawodnicy[k.id];
+  if (k.bramkarz && z?.klubId) { try { rejestrujKlubSprzetu(k.s, z.klubId, k.data); } catch { /* bez rejestru klubu — para z DNA */ } } // ta sama para co na karcie „Sprzęt”
   const ub = ubiorZawodnika({ id: k.id, wiek: z?.wiek, dna: z?.dna, wzrost: z?.wzrost, imie: z?.imie, nazwisko: z?.nazwisko, numer: z?.numer, kraj: z?.kraj },
     warunkiMeczu(k, p, o.bezPamieci), strojUbioru({ baza: k.kit.baza, dodatek: k.kit.dodatek, wzor: k.kit.wzor, spodenki: k.kit.spodenki, getry: k.kit.getry }, p.producent[k.sd]),
     k.bramkarz ? "bramkarz" : "pole");

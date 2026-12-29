@@ -193,9 +193,10 @@ export function dodajCzapkeISzalik(p: Postac, ub: Pick<UbiorSztabu, "czapka" | "
 /** 2.2.0: odzież sztabu jako bryła (three/odziez3d): kurtka klubowa, długi płaszcz ławkowy (mróz) albo palto, bluza dresowa, kamizelka
  *  medyczna i luźne spodnie w innym odcieniu; herb i producent na kurtce, napis roli na jej plecach. Garnitur i polo — jak dotąd (sam strój
  *  modelu). Zwraca true, gdy założono górę. Wołać raz, po stworzPostac i przed akcesoriami. */
-export function ubierzSztab(p: Postac, ub: UbiorSztabu, o: { marka?: string; herb?: string; lekka?: boolean; mroz?: boolean; koc?: boolean } = {}): boolean {
-  const r = p.rig; if (!r || o.lekka || ub.gora === "garnitur") return false;
-  const kr = ub.gora === "plaszcz" ? "palto" as const : ub.gora === "kurtkaSztabu" || ub.gora === "kurtkaMedyczna" ? (o.mroz ? "plaszcz" as const : "kurtka" as const) : ub.gora === "dres" || ub.gora === "bluzaSztabu" ? "bluza" as const : ub.gora === "kamizelkaMedyczna" ? "bezrekawnik" as const : null;
+export function ubierzSztab(p: Postac, ub: UbiorSztabu, o: { marka?: string; herb?: string; lekka?: boolean; mroz?: boolean; koc?: boolean; krotkie?: boolean } = {}): boolean {
+  const r = p.rig; if (!r || o.lekka || (ub.gora === "garnitur" && !o.krotkie)) return false;
+  if (o.krotkie) { zalozOdziez(r, "spodenki", koloryOdziezy(odcienSpodni(ub.kolor), ub.dodatek)); return zalozOdziez(r, "polo", koloryOdziezy(ub.kolor, ub.dodatek)); } // plaża: polo i krótkie spodenki
+  const kr = ub.gora === "plaszcz" ? "palto" as const : ub.gora === "kurtkaSztabu" || ub.gora === "kurtkaMedyczna" ? (o.mroz ? "plaszcz" as const : "kurtka" as const) : ub.gora === "dres" || ub.gora === "bluzaSztabu" ? "bluza" as const : ub.gora === "kamizelkaMedyczna" ? "bezrekawnik" as const : ub.gora === "polo" ? "polo" as const : null;
   if (ub.gora !== "plaszcz") zalozOdziez(r, "spodnie", koloryOdziezy(odcienSpodni(ub.kolor), ub.dodatek));
   if (!kr || !zalozOdziez(r, kr, koloryOdziezy(ub.kolor, ub.gora === "plaszcz" ? ub.kolor : ub.dodatek))) return false;
   if (ub.gora !== "plaszcz") znakiWierzchu(r, { rodzaj: "kurtka", kolor: ub.kolor, dodatek: ub.dodatek, herb: ub.herb || ub.gora === "dres", dlugi: false, rekaw: "dlugi", ...(o.marka ? { marka: o.marka } : {}) }, o.herb);
