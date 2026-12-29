@@ -85,7 +85,7 @@ function wolnePole(g: Gra, z: Zaw): { ux: number; uz: number; d: number } {
   for (let i = -6; i <= 6; i++) { const a = i * 0.42, ux = (Math.cos(a) * gx - Math.sin(a) * gz) / gn, uz = (Math.sin(a) * gx + Math.cos(a) * gz) / gn; let d = 11; for (const q of g.dr[1 - z.sd].z) { if (q.poza || q.stun > 0.2) continue; const px = q.c.p[0] + q.c.v[0] * 0.3 - c.p[0], pz = q.c.p[1] + q.c.v[1] * 0.3 - c.p[1], wz = px * ux * k + pz * uz, bok = Math.abs(px * uz - pz * ux * k); if (wz > -0.5) d = Math.min(d, Math.max(0.3, wz * 0.62 + bok * 0.75 - 0.4)); } const X = ax + ux * 5, Z = c.p[1] + uz * 5; if (Math.abs(c.p[1] + uz * 3) > HZ - 0.9 || ax + ux * 3 > HX - 0.7) continue; if (Math.abs(Z) > HZ - 1.2) d = Math.min(d, 1.5); if (X > HX - 1) d = Math.min(d, 1.5); const s = d * (0.75 + 0.45 * ux) + (ux * c.h[0] * k + uz * c.h[1]) * 1.3 + wartosc(kl(X, -HX, HX - 1), Z) * STROJ.bramka; if (s > bs) { bs = s; r = { ux: ux * k, uz, d }; } }
   return r;
 }
-function prowadz(g: Gra, z: Zaw, w = wolnePole(g, z)) { const c = z.c, pr = g.presja(z); g.idz(z, c.p[0] + w.ux * 7, c.p[1] + w.uz * 7, w.d > 7.5 && pr < 0.4 ? 9.4 : pr > 0.65 && w.d < 2 ? 3 : kl(3.6 + w.d * 0.42, 3.6, 7.6)); }
+function prowadz(g: Gra, z: Zaw, w = wolnePole(g, z)) { const c = z.c, pr = g.presja(z); g.idz(z, c.p[0] + w.ux * 7, c.p[1] + w.uz * 7, w.d > 7.5 && pr < 0.4 ? 9.4 : pr > 0.65 && w.d < 2 ? 3 : kl(3.6 + w.d * 0.42, 3.6, 7.6), 0.55 + 0.45 * pr); }
 
 /** Bramkarz: krótko do wolnego obrońcy albo długo na napastnika. */
 export function wprowadzenie(g: Gra, z: Zaw) {

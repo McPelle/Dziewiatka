@@ -24,7 +24,7 @@ export function krokGracza(g: Gra, we: Wejscie, dt: number) {
       else if (we.odbior && !o && g.adresat && g.adresat.sd !== sd) { g.reczny = true; const a = g.adresat, T = Math.max(0.1, a.prz.t), moje = z.prz.t < a.prz.t - 0.1; g.idz(z, moje ? z.prz.x : a.prz.x - D.kier * 0.6 + we.x * 0.5, moje ? z.prz.z : a.prz.z + we.z * 0.5, 9.8); void T; } // piłka w drodze do rywala: przetnij albo dobiegnij do odbiorcy
       else if (m < 0.15) { if (leci || (!o && D.press === z)) { g.reczny = true; doPilki(g, z); } else { g.reczny = o === z || !!o; if (o === z || o) { c.celV = 0; c.cel = [c.p[0], c.p[1]]; } } }
       else { g.reczny = true; let x = we.x / m, y = we.z / m; if (leci) { const px = z.prz.x - c.p[0], pz = z.prz.z - c.p[1], n = H(px, pz) || 1; if (px * x + pz * y > -0.2 * n) { x = x * 0.3 + (px / n) * 0.7; y = y * 0.3 + (pz / n) * 0.7; } if (z.prz.y > 1.2) { doPilki(g, z); x = NaN; } } // pomoc w dojściu do podania
-        if (Number.isFinite(x)) { g.idz(z, c.p[0] + x * 12, c.p[1] + y * 12, tempo * kl((m - 0.1) / 0.72, 0.28, 1) * (o === z ? 0.94 : 1)); } }
+        if (Number.isFinite(x)) { g.idz(z, c.p[0] + x * 12, c.p[1] + y * 12, tempo * kl((m - 0.1) / 0.72, 0.28, 1) * (o === z ? 0.94 : 1), 1); } }
     } else if (z.br) g.reczny = g.trzyma === z && false;
   }
   for (const p of we.polecenia) polecenie(g, z, p, we);

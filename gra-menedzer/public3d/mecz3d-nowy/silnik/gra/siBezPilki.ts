@@ -18,7 +18,7 @@ export function ruchBezPilki(g: Gra, D: Dru) {
 const luz = (g: Gra, D: Dru) => STROJ.luz * Math.min(2.2, g.przewaga[1 - D.sd] / Math.sqrt(g.przewaga[D.sd]));
 /** Miejsce zawodnika w bloku (układ świata). */
 export function miejsce(g: Gra, D: Dru, z: Zaw, ma: boolean): P2 {
-  const k = D.kier, bx = g.b.p[0] * k, bz = g.b.p[2] * k, gx = kl(bx + HX, 0, 105), bl = D.blok; let gl: number, w: number;
+  const k = D.kier, bx = g.bs[0] * k, bz = g.bs[1] * k, gx = kl(bx + HX, 0, 105), bl = D.blok; let gl: number, w: number;
   if (ma) {
     const L = kl(gx - 31, 15, 61), F = Math.min(D.spal + HX - lin(4, 1.2, rampa(D.spal, 28, 42)), Math.max(gx + 15, 57)), skrz = Math.abs(z.bok) > 0.5, stronaP = z.bok * bz > 0; let q = z.gl; if (z.linia === 1 && skrz) q += gx > 42 ? (stronaP ? 0.3 : 0.14) : 0.06; if (z.linia === 2) q += 0.16 * rampa(gx, 66, 84);
     gl = L + kl(q, 0, 1) * Math.max(8, F - L); w = z.bok * (skrz ? 30.5 : 25) + (skrz ? bz * 0.06 : bz * 0.3); if (gx > 82 && z.linia === 3 && skrz && !stronaP) w *= 0.45; // przeciwny skrzydłowy schodzi w pole karne
@@ -52,8 +52,8 @@ function walkaWGorze(g: Gra, D: Dru, pola: Zaw[], ma: boolean): Zaw[] {
 export function doPilki(g: Gra, z: Zaw, spokojnie = false) {
   const T = g.tor, wys = zasiegGlowy(z); let i0 = -1; // pierwszy punkt toru w zasięgu głowy, zanim piłka spadnie do nóg
   for (let i = 1; i < 26; i++) { const y = T[i * 4 + 1]; if (y > 1.5 && y < wys) { i0 = i; break; } if (y < 1.2) break; }
-  if (i0 > 0) { const x = T[i0 * 4], y = T[i0 * 4 + 1], w = T[i0 * 4 + 2], t = i0 * 0.1 - (g.t - g.torT); if (czasDo(z.c, x, w) <= t + 0.18) { const d = H(x - z.c.p[0], w - z.c.p[1]); g.idz(z, x, w, kl(d / Math.max(0.12, t), 1.2, 9.6)); if (d < 1.1 && t < 0.5) g.wyskocz(z, Math.max(0.02, t), y, null); return; } }
-  const p = z.prz, d = H(p.x - z.c.p[0], p.z - z.c.p[1]); g.idz(z, p.x, p.z, spokojnie ? kl(2 + d * 0.3, 2, 5) : d < 0.4 ? 1 : kl(d / Math.max(0.15, p.t - 0.05), 2.4, 9.9));
+  if (i0 > 0) { const x = T[i0 * 4], y = T[i0 * 4 + 1], w = T[i0 * 4 + 2], t = i0 * 0.1 - (g.t - g.torT); if (czasDo(z.c, x, w) <= t + 0.18) { const d = H(x - z.c.p[0], w - z.c.p[1]); g.idz(z, x, w, kl(d / Math.max(0.12, t), 1.2, 9.6), 1); if (d < 1.1 && t < 0.5) g.wyskocz(z, Math.max(0.02, t), y, null); return; } }
+  const p = z.prz, d = H(p.x - z.c.p[0], p.z - z.c.p[1]); g.idz(z, p.x, p.z, spokojnie ? kl(2 + d * 0.3, 2, 5) : d < 0.4 ? 1 : kl(d / Math.max(0.15, p.t - 0.05), 2.4, 9.9), spokojnie ? 0.35 : 1);
 }
 export const zasiegGlowy = (z: Zaw) => z.wzrost / 100 + 0.02 + lin(0.32, 0.6, um(z.u.skocz));
 
@@ -64,9 +64,9 @@ function atak(g: Gra, D: Dru, pola: Zaw[]) {
   if (g.strzal && !g.wl && g.strzal.kto.sd === D.sd) { for (const z of pola) { const x = z.c.p[0] * k; if (z.linia >= 2 && x > HX - 27) g.idz(z, (HX - 5.5) * k, kl(z.c.p[1] * 0.45, -5, 5) + Math.sin(z.wzrost) * 1.2, 9.4); else g.idz(z, ...miejsce(g, D, z, true)); } return; } // dobitka: za strzałem idzie się do końca
   const pomoc = o && !o.br && g.faza === "gra" ? wsparcie(g, D, o, pola.filter((z) => !z.pole)) : null;
   for (const z of pola) {
-    const c = z.c, w2 = pomoc?.get(z); if (w2) { const d = H(w2[0] - c.p[0], w2[1] - c.p[1]); g.idz(z, w2[0], w2[1], d < 1 ? 1 : kl(3 + d * 0.55, 3, spok < 2.5 ? 8 : 6.6)); continue; }
+    const c = z.c, w2 = pomoc?.get(z); if (w2) { const d = H(w2[0] - c.p[0], w2[1] - c.p[1]); g.idz(z, w2[0], w2[1], d < 0.8 ? 0 : kl(1.2 + d * 0.7, 1.2, spok < 2.5 ? 8 : 6.4), spok < 2.5 ? 0.6 : 0.4); continue; }
     if (z.pole && !z.bieg) { const [px, pz] = z.pole, zw = g.wl && !g.wl.a ? 5 : 0, X = Math.min(px * k - zw, Math.max(D.spal - 0.4, c.p[0] * k)) * k, d = H(X - c.p[0], pz - c.p[1]); g.idz(z, X, pz + (zw ? Math.sin(g.t * 1.9 + z.wzrost) * 0.8 : 0), d > 7 ? 8.6 : d > 1.2 ? 4.8 : 1.6); continue; } // czeka na granicy, rusza z dośrodkowaniem
-    if (z.bieg) { const lin0 = D.spal - 0.35 + (z.bieg.wcz ?? 0); if (o === g.wl && g.wl && z.linia > 1 && c.p[0] * k > lin0 - 0.3 && z.bieg.x * k > lin0 + 3 && (z.bieg.do -= 0.25) < g.t) { z.bieg = null; continue; } const x = o === g.wl && g.wl ? Math.min(z.bieg.x * k, Math.max(lin0, c.p[0] * k)) : z.bieg.x * k; g.idz(z, x * k, z.bieg.z, 9.8); continue; } // do podania trzyma linię spalonego
+    if (z.bieg) { const lin0 = D.spal - 0.35 + (z.bieg.wcz ?? 0); if (o === g.wl && g.wl && z.linia > 1 && c.p[0] * k > lin0 - 0.3 && z.bieg.x * k > lin0 + 3 && (z.bieg.do -= 0.25) < g.t) { z.bieg = null; continue; } const x = o === g.wl && g.wl ? Math.min(z.bieg.x * k, Math.max(lin0, c.p[0] * k)) : z.bieg.x * k; g.idz(z, x * k, z.bieg.z, 9.8, 0.9); continue; } // do podania trzyma linię spalonego
     let [x, w] = miejsce(g, D, z, true); const dp = g.odl(z, g.b.p[0], g.b.p[2]);
     // wbiegnięcie za obronę: podający ma czas, zawodnik jest przy linii i ma tempo
     if (g.wl && z.linia >= 2 && spok > 1.4 && bx > -22 && c.p[0] * k > D.spal - 11 && c.p[0] * k < D.spal - (D.spal > 30 ? 0 : 1.8) && D.spal < HX - 7 && dp < 40 && g.los.szansa((0.02 + 0.045 * um(z.u.ust) * (z.linia === 3 ? 1.5 : 0.7)) * STROJ.biegi)) { const dal = kl(D.spal + 9 + g.los.n() * 7, 0, HX - 4); z.bieg = { x: dal * k, z: kl(c.p[1] * 0.72 + g.los.g() * 3, -HZ + 3, HZ - 3), do: g.t + 2.1, wcz: Math.max(0, g.los.g() * lin(1.9, 0.8, um(z.u.ust))) }; /* czasem rusza za wcześnie — spalony */ g.licz("~bieg"); g.podglad?.push(`BIEG ${z.sd ? "G" : "D"} ${z.slot} z ax ${(c.p[0] * k).toFixed(0)} do ${dal.toFixed(0)} linia ${D.spal.toFixed(0)} piłka ax ${bx.toFixed(0)} odl ${dp.toFixed(0)}`); continue; }
@@ -74,7 +74,7 @@ function atak(g: Gra, D: Dru, pola: Zaw[]) {
     if (g.wl && z.linia === 1 && Math.abs(z.bok) > 0.5 && z.bok * k * g.b.p[2] > 0 && Math.abs(g.b.p[2]) > 10 && bx > -12 && bx < 40 && c.p[0] * k > bx - 20 && spok > 1.4 && g.los.szansa((0.012 + 0.03 * um(z.u.prac)) * STROJ.biegi)) { z.bieg = { x: Math.min(HX - 6, bx + 15) * k, z: znak(g.b.p[2]) * (Math.abs(g.b.p[2]) > 24 ? 21 : HZ - 3.5), do: g.t + 3.2 }; continue; }
     if (dp < 42 && g.t > z.szuka.do) z.szuka = szukajMiejsca(g, D, z, x, w); x += z.szuka.dx; w += z.szuka.dz; x = Math.min(x * k, D.spal - 0.6) * k;
     if (o && o !== z) { const d = H(o.c.p[0] - x, o.c.p[1] - w); if (d < 7) { const q = (7 - d) / (d || 1); x += (x - o.c.p[0]) * q; w += (w - o.c.p[1]) * q; } } // nie wchodzi koledze pod nogi
-    const d = H(x - c.p[0], w - c.p[1]), goni = z.linia >= 2 && bx > 0 && c.p[0] * k < bx - 4 && x * k > c.p[0] * k + 3; g.idz(z, x, w, goni && d > 4 ? 6.4 + 2.2 * STROJ.wsparcie * rampa(bx, 0, 18) : undefined); // kontra: pomocnicy dołączają sprintem
+    [x, w] = g.gladko(z, x, w); const d = H(x - c.p[0], w - c.p[1]), goni = z.linia >= 2 && bx > 0 && c.p[0] * k < bx - 4 && x * k > c.p[0] * k + 3; g.idz(z, x, w, goni && d > 4 ? 6.4 + 2.2 * STROJ.wsparcie * rampa(bx, 0, 18) : undefined); // kontra: pomocnicy dołączają sprintem
   }
 }
 /** Piłka na skrzydle pod polem karnym: napastnicy i nabiegający pomocnicy dzielą się miejscami — bliższy słupek, środek, dalszy słupek, przed pole. */
@@ -90,8 +90,8 @@ function wsparcie(g: Gra, D: Dru, o: Zaw, pola: Zaw[]): Map<Zaw, P2> {
     if (!z.pomoc || z.pomoc.do < g.t || z.pomoc.komu !== o.id) {
       let naj = -9, bx = 0, bz = 0; for (let a = 0; a < 12; a++) for (const r of [8.5, 13]) { const kx = Math.cos((a * Math.PI) / 6) * r, kz = Math.sin((a * Math.PI) / 6) * r; if (przod ? kx < -1 : kx > 3.5) continue; const X = ox + kx * k, W = oz + kz; if (Math.abs(X) > HX - 1.5 || Math.abs(W) > HZ - 1.2 || (X * k > D.spal - 0.3 && X * k > 0)) continue; let wol = 7, lp = 1;
         for (const q of R.z) { if (q.poza) continue; const qx = q.c.p[0] + q.c.v[0] * 0.5, qz = q.c.p[1] + q.c.v[1] * 0.5; wol = Math.min(wol, H(qx - X, qz - W)); const t = kl(((qx - ox) * kx * k + (qz - oz) * kz) / (r * r), 0.1, 1); lp = Math.min(lp, H(qx - ox - kx * k * t, qz - oz - kz * t) / (0.7 + r * t * 0.12)); }
-        let tlok = 9; for (const q of D.z) if (q !== z && q !== o && !q.poza) tlok = Math.min(tlok, H(q.c.p[0] - X, q.c.p[1] - W)); const m = miejsce(g, D, z, true), s = kl(lp, 0, 1) * 0.55 + (wol / 7) * 0.4 + wartosc(X * k, W) * 2 - g.odl(z, X, W) * 0.02 - H(m[0] - X, m[1] - W) * 0.006 - (tlok < 5 ? (5 - tlok) * 0.07 : 0); if (s > naj) { naj = s; bx = kx * k; bz = kz; } }
-      if (naj < -5) continue; z.pomoc = { komu: o.id, dx: bx, dz: bz, do: g.t + 0.6 + g.los.n() * 0.4 };
+        let tlok = 9; for (const q of D.z) if (q !== z && q !== o && !q.poza) tlok = Math.min(tlok, H(q.c.p[0] - X, q.c.p[1] - W)); const m = miejsce(g, D, z, true), s = kl(lp, 0, 1) * 0.55 + (wol / 7) * 0.4 + wartosc(X * k, W) * 2 - g.odl(z, X, W) * 0.02 - H(m[0] - X, m[1] - W) * 0.006 - (tlok < 5 ? (5 - tlok) * 0.07 : 0) - (z.pomoc && z.pomoc.komu === o.id ? H(kx * k - z.pomoc.dx, kz - z.pomoc.dz) * 0.018 : 0); if (s > naj) { naj = s; bx = kx * k; bz = kz; } }
+      if (naj < -5) continue; z.pomoc = { komu: o.id, dx: bx, dz: bz, do: g.t + 1 + g.los.n() * 0.7 };
     }
     wy.set(z, [kl(ox + z.pomoc.dx, -HX + 1.5, HX - 1.5), kl(oz + z.pomoc.dz, -HZ + 1.2, HZ - 1.2)]);
   }
@@ -102,9 +102,9 @@ function szukajMiejsca(g: Gra, D: Dru, z: Zaw, x: number, w: number): Zaw["szuka
   const k = D.kier, R = g.dr[1 - D.sd], o = g.wl ?? g.trzyma, r = z.linia === 1 ? 4 : 6.5; let naj = -9, dx = 0, dz = 0; const op = um(z.u.ust);
   for (const [a, b] of [[z.szuka.dx, z.szuka.dz], [0, 0], [r, 0], [-r, 0], [0, r], [0, -r], [r * 0.7, r * 0.8], [r * 0.7, -r * 0.8], [-r * 0.8, r * 0.7], [-r * 0.8, -r * 0.7]] as P2[]) {
     const X = kl(x + a, -HX + 2, HX - 2), W = kl(w + b, -HZ + 1.5, HZ - 1.5); let wol = 9, lp = 1; for (const q of R.z) { if (q.poza) continue; wol = Math.min(wol, H(q.c.p[0] + q.c.v[0] * 0.5 - X, q.c.p[1] + q.c.v[1] * 0.5 - W)); if (o) { const vx = X - o.c.p[0], vz = W - o.c.p[1], L = H(vx, vz) || 1, t = kl(((q.c.p[0] - o.c.p[0]) * vx + (q.c.p[1] - o.c.p[1]) * vz) / (L * L), 0.05, 1); lp = Math.min(lp, H(q.c.p[0] - o.c.p[0] - vx * t, q.c.p[1] - o.c.p[1] - vz * t) / (0.8 + L * t * 0.11)); } }
-    const s = Math.min(wol, 7) * 0.09 * (0.6 + op) + kl(lp, 0, 1) * 0.45 + wartosc(X * k, W) * 3 - H(a, b) * 0.012 + (a === z.szuka.dx && b === z.szuka.dz ? 0.06 : 0) + g.los.n() * 0.05; if (s > naj) { naj = s; dx = X - x; dz = W - w; }
+    const s = Math.min(wol, 7) * 0.09 * (0.6 + op) + kl(lp, 0, 1) * 0.45 + wartosc(X * k, W) * 3 - H(a, b) * 0.012 + (a === z.szuka.dx && b === z.szuka.dz ? 0.17 : 0) + g.los.n() * 0.05; if (s > naj) { naj = s; dx = X - x; dz = W - w; }
   }
-  return { dx, dz, do: g.t + 0.55 + g.los.n() * 0.5 };
+  return { dx, dz, do: g.t + 1.1 + g.los.n() * 0.9 };
 }
 
 // ——— obrona ———
@@ -122,6 +122,7 @@ function obrona(g: Gra, D: Dru, pola: Zaw[]) {
       const qp: P2 = [m.x + m.vx * (g.t - m.t), m.z + m.vz * (g.t - m.t)], qv: P2 = [m.vx, m.vz], T = wartosc(qp[0] * R.kier, qp[1]), ux = -HX * k - qp[0], uz = -qp[1], n = H(ux, uz) || 1, s = (lin(2.2, 0.95, rampa(T, 0.03, 0.1)) + 0.8 * luz(g, D)) * (g.pressing && g.czl === D.sd ? 0.45 : 1), ciasno = g.pressing && g.czl === D.sd && g.odl(z, g.b.p[0], g.b.p[2]) < 26, wg = ciasno ? 0.95 : lin(0.42, 0.94, rampa(T + 0.02 * um(z.u.kryc), 0.028, 0.085)) * (1 - 0.12 * luz(g, D)), X = qp[0] + qv[0] * 0.35 + (ux / n) * s, W = qp[1] + qv[1] * 0.35 + (uz / n) * s; x = lin(x, X, wg); w = lin(w, W, wg); const d = H(x - c.p[0], w - c.p[1]), vq = H(qv[0], qv[1]); if (wg > 0.6 && (vq > 4 || d > 4)) v = kl(vq + d * 1.1, 2, 9.6); }
     if (z.linia === 1 && gx > 26) { const lk = poz.get(z)![0] * k; if (x * k < lk + 6) { x = Math.min(x * k, lk) * k; if (x * k > lk - 1.5) x = lk * k; } } // linia obrony trzyma równo; za rywalem dopiero, gdy ją minie
     if (c.p[0] * k > bx + 1.5 && z.linia < 3 && gx < 70) v = z.linia === 1 ? 9.2 : 9 - 1.5 * luz(g, D); if (!q && z.linia >= 2 && gx < 62) v = Math.min(v ?? 9, (z.linia === 3 ? 6.4 : z.gl > 0.6 ? 6.8 : 7.6) - STROJ.powrot * (z.linia === 3 ? 1.6 : 1.2)); // ofensywni zawodnicy wracają truchtem, nie sprintem // za linią piłki — wraca sprintem
+    if (v === undefined) [x, w] = g.gladko(z, x, w); else z.gl2 = undefined;
     if (tr) { const d = H(tr.c.p[0] - x, tr.c.p[1] - w); if (tr.br && d < 9) x = tr.c.p[0] + -k * 0 + (x - tr.c.p[0]) * (9 / (d || 1)); }
     g.idz(z, x, w, v);
   }
@@ -131,7 +132,7 @@ function doskok(g: Gra, D: Dru, z: Zaw, o: Zaw, ostro: boolean) {
   const k = D.kier, c = z.c, od = g.odl(z, o.c.p[0], o.c.p[1]), ux = -HX * k - o.c.p[0], uz = -o.c.p[1] * 0.75, n = H(ux, uz) || 1, gracz = g.czl === D.sd, I = gracz ? 0.75 : lin(0.55, 1, g.o.poziom), wPolu = g.wPolu(o.c.p[0], o.c.p[1], D.sd);
   if (gracz && !g.tylko && g.reczny && g.ster && g.ster !== z && g.odl(g.ster, o.c.p[0], o.c.p[1]) < 8 && !wPolu) { g.idz(z, o.c.p[0] + (ux / n) * 4.5, o.c.p[1] + (uz / n) * 4.5); return; } // gracz sam pressuje — kolega asekuruje
   if (!ostro) { g.idz(z, o.c.p[0] + (ux / n) * 6.5, o.c.p[1] + (uz / n) * 6.5); return; }
-  const dpb = H(g.b.p[0] - c.p[0], g.b.p[2] - c.p[1]), vo = H(o.c.v[0], o.c.v[1]), odO = H(g.b.p[0] - o.c.p[0], g.b.p[2] - o.c.p[1]), odsl = rampa(odO, 0.55, 1.05), atak = odsl > 0.45 || (vo < 1.6 && o.trzymaOd > 1.2), le = kl(od * 0.11, 0.05, 0.65), st = od > 4 ? 2.1 : atak ? 0.95 : (wPolu ? 1.2 : 1.6) + 0.5 * luz(g, D) - (g.t % 4 < 1.3 * STROJ.ostro ? 0.6 : 0); /* co pewien czas doskakuje */ g.idz(z, o.c.p[0] + o.c.v[0] * le + (ux / n) * st, o.c.p[1] + o.c.v[1] * le + (uz / n) * st, od > 3.6 ? 9.6 : vo + (atak ? 2.2 : 0.9) + od * 0.4); // na dystans, bark w bark dopiero gdy piłka ucieknie od nogi
+  const dpb = H(g.b.p[0] - c.p[0], g.b.p[2] - c.p[1]), vo = H(o.c.v[0], o.c.v[1]), odO = H(g.b.p[0] - o.c.p[0], g.b.p[2] - o.c.p[1]), odsl = rampa(odO, 0.55, 1.05), atak = odsl > 0.45 || (vo < 1.6 && o.trzymaOd > 1.2), le = kl(od * 0.11, 0.05, 0.65), st = od > 4 ? 2.1 : atak ? 0.95 : (wPolu ? 1.2 : 1.6) + 0.5 * luz(g, D) - (g.t % 4 < 1.3 * STROJ.ostro ? 0.6 : 0); /* co pewien czas doskakuje */ g.idz(z, o.c.p[0] + o.c.v[0] * le + (ux / n) * st, o.c.p[1] + o.c.v[1] * le + (uz / n) * st, od > 3.6 ? 9.6 : vo + (atak ? 2.2 : 0.9) + od * 0.4, od > 7 ? 0.75 : 1); // na dystans, bark w bark dopiero gdy piłka ucieknie od nogi
   if (z.tDec > 0 || !g.wolny(z)) return; const zGory = (o.c.p[0] - c.p[0]) * (-HX * k - o.c.p[0]) > 0 ? 0 : 1; // z której strony
   if (dpb < 1.3) { const p = 0.12 + 0.2 * STROJ.ostro + 0.5 * odsl + 0.3 * (um(z.u.odb) - um(o.u.dryb)) + 0.12 * um(z.u.agr) - (o.a?.r === "zwod" ? 0.12 : 0) + (D.aseku && g.odl(D.aseku, o.c.p[0], o.c.p[1]) < 6 ? 0.1 : 0) - (wPolu ? 0.1 : 0); z.tDec = 0.26; if (g.los.szansa(kl(p * I, 0.03, 0.8))) { g.odbierz(z); z.tDec = lin(1.1, 0.6, um(z.u.dec)); } }
   else if (dpb < 2.3 && vo > 4.5 && zGory && !wPolu && g.los.szansa(0.03 + 0.05 * um(z.u.agr))) { g.wslizg(z); z.tDec = 1.6; }

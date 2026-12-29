@@ -26,13 +26,13 @@ export function ruchBramkarza(g: Gra, z: Zaw, dt: number) {
       if (g.t < z.tReak) { c.celV = 0; return; } let cel = tr.z; if (z.zgad) cel = Math.abs(tr.z) > 0.6 && znak(tr.z) !== z.zgad ? z.zgad * 2.2 : tr.z; // karny: rzuca się w wybraną stronę
       const dz = cel - c.p[1], t = Math.max(0.03, tr.t), vR = vRzutu(z) * (g.wzn?.typ === "karny" ? 0.74 : 1 / (1 + 0.3 * (skutecznosc(g, z) - 1))), potrz = Math.max(0, Math.abs(dz) - rece(z) * 0.8) / Math.max(0.08, t - 0.06); // krok dostawny, dopóki jest czas; rzut dopiero tak, żeby ręce były przy piłce na czas
       if (Math.abs(dz) > 0.45 && (t < 0.44 || (potrz > vR * 0.92 && t < 0.62))) { z.a = { r: "parada", t: 0, koniec: 1.05, s: znak(dz) as 1 | -1, y: tr.y, v: kl(potrz, 0.6, vR), tk: t }; c.h = [k, 0]; g.zd.push({ r: "parada", kto: z }); return; }
-      g.idz(z, c.p[0], cel, kl(Math.abs(dz) / Math.max(0.1, t), 0.6, 3.6)); return;
+      g.idz(z, c.p[0], cel, kl(Math.abs(dz) / Math.max(0.1, t), 0.6, 3.6), 1); return;
     } }
   const o = g.wl; if (!o && g.ost !== z && g.wPolu(z.prz.x, z.prz.z, z.sd)) { let ryw = 9; for (const q of g.dr[1 - z.sd].z) if (!q.poza) ryw = Math.min(ryw, q.prz.t); const wys = z.prz.y > 1.3, dal = Math.abs(z.prz.x - gx);
     if (wys && z.wyjscie?.[0] !== g.nrDotk) z.wyjscie = [g.nrDotk, dal < 8.5 && Math.abs(z.prz.z) < 9 && g.los.szansa(lin(0.25, 0.75, um(z.u.kom)) * rampa(9.5 - dal, 0, 3.5))]; // dośrodkowanie: tłok przed bramką, więc wychodzi tylko do pewnych piłek
-    if (wys ? z.wyjscie![1] : z.prz.t < ryw - 0.3 + lin(0.05, 0.4, um(z.u.ekscen)) && dal < 15.5 && Math.abs(z.prz.z) < 18) { g.idz(z, z.prz.x, z.prz.z, 9.8); return; } } // piłka za obronę
+    if (wys ? z.wyjscie![1] : z.prz.t < ryw - 0.3 + lin(0.05, 0.4, um(z.u.ekscen)) && dal < 15.5 && Math.abs(z.prz.z) < 18) { g.idz(z, z.prz.x, z.prz.z, 9.8, 1); return; } } // piłka za obronę
   if (o && o.sd !== z.sd) { const od = H(o.c.p[0] - gx, o.c.p[1]), sam = od < 19 && g.na(z.sd).every((q) => q.br || H(q.c.p[0] - gx, q.c.p[1]) > od - 0.5 || g.odl(q, o.c.p[0], o.c.p[1]) > 4.5); if (sam) { const s = lin(0.5, 0.36, um(z.u.jeden)); g.idz(z, lin(o.c.p[0], gx, s), o.c.p[1] * (1 - s) * 0.94, od < 8 ? 3.4 : 6.4); const dp = g.odl(z, bp[0], bp[2]), odO = H(bp[0] - o.c.p[0], bp[2] - o.c.p[1]); if (dp < 1.7 && odO > 0.55 && g.los.szansa(0.25 + 0.4 * um(z.u.jeden))) { z.a = { r: "parada", t: 0, koniec: 0.9, s: znak(bp[2] - c.p[1]) as 1 | -1, y: 0.3, v: kl(Math.abs(bp[2] - c.p[1]) / 0.2, 0.3, 3.6) }; c.h = [k, 0]; } return; } } // sam na sam: skraca kąt, rzuca się pod nogi
-  const L = H(bp[0] - gx, bp[2]) || 1, wy = g.posiada === z.sd ? kl(L * 0.22, 1.2, 20) : L > 45 ? 9 : wyjscie(L), x = gx + ((bp[0] - gx) / L) * wy, y = kl((bp[2] / L) * wy, -BZ + 0.35, BZ - 0.35), d = H(x - c.p[0], y - c.p[1]); g.idz(z, x, y, d < 0.25 ? 0 : kl(d * 2, 0.8, 5.5)); void dt; void doPilki;
+  const L = H(bp[0] - gx, bp[2]) || 1, wy = g.posiada === z.sd ? kl(L * 0.22, 1.2, 20) : L > 45 ? 9 : wyjscie(L), x = gx + ((bp[0] - gx) / L) * wy, y = kl((bp[2] / L) * wy, -BZ + 0.35, BZ - 0.35), d = H(x - c.p[0], y - c.p[1]); g.idz(z, x, y, d < 0.25 ? 0 : kl(d * 1.6, 0.6, 5.5), L < 30 ? 0.7 : 0.25); void dt; void doPilki;
 }
 
 /** Piłka przy rękach bramkarza: true — dotknął (koniec kontaktów w tym kroku). */

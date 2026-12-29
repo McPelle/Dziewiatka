@@ -21,7 +21,7 @@ export interface OpcjeGry {
   /** oczekiwane gole na minutę obu drużyn z modelu wyniku gry (engine/meczNaZywo: tempoGoli) — składy, taktyka, forma, pogoda, stan meczu */ tempo?: () => [number, number];
 }
 /** Ile goli na drużynę daje sam silnik przy równych siłach (mecz 2×3 min) i jak rosną z różnicą umiejętności — zmierzone: test-silnika.mjs --sila. */
-const BAZA_GOLI = 0.65, WPLYW_SIL = 2.4, /** poprawka z regresji „gole na boisku kontra model” (test-silnika.mjs --model) */ KOR_POZIOM = 1.27, KOR_NACHYLENIE = 0.9;
+const BAZA_GOLI = 0.78, WPLYW_SIL = 2.4, /** poprawka z regresji „gole na boisku kontra model” (test-silnika.mjs --model) */ KOR_POZIOM = 1.27, KOR_NACHYLENIE = 0.9;
 /** Klip prowadzony przez silnik: `za` — sekundy do kontaktu z piłką (ujemne po kontakcie) albo `t` — chwila klipu. */
 export interface AkcjaObrazu { poza: string; za?: number; t?: number; zostalo: number; kier?: 1 | -1; wysoka?: boolean; typStrzalu?: string }
 
@@ -49,7 +49,7 @@ export class OdgrywaczGra implements Boisko {
     this.g.pomoc = o.pomoc ?? 0; const sl = o.sloty(); for (const q of sl) this.wejdz(q, [0, 0]); this.uloz(sl); this.g.dr[0].gole = m.gd; this.g.dr[1].gole = m.gg; this.minutaDo = m.min; this.bloki(); this.dopasuj(); this.nowaPolowa();
   }
   private wejdz(q: SkladOdgrywacza, gdzie: [number, number]): Zaw {
-    const d = this.o.dane(q.id), [linia] = SLOTY[q.slot] ?? SLOTY.SP, z: Zaw = { id: q.id, sd: q.sd, c: noweCialo(q.id, q.sd, q.bramkarz, q.profil, gdzie), u: d.u, wzrost: d.wzrost, lewa: d.lewa, slaba: d.slaba, br: q.bramkarz, linia: q.bramkarz ? 0 : linia, slot: q.slot, gl: 0.5, bok: 0, poza: false, a: null, cd: 0, stun: 0, tDec: 0, dotk: 0, trzymaOd: 0, bieg: null, szuka: { dx: 0, dz: 0, do: 0 }, kryje: null, prz: { t: 9, x: 0, y: 0, z: 0 }, proba: -1, tReak: 0, zgad: 0, zolte: 0, st: { pod: 0, podC: 0, strz: 0, cel: 0, odb: 0, gole: 0, as: 0, ob: 0, fau: 0 } };
+    const d = this.o.dane(q.id), [linia] = SLOTY[q.slot] ?? SLOTY.SP, z: Zaw = { id: q.id, sd: q.sd, c: noweCialo(q.id, q.sd, q.bramkarz, q.profil, gdzie), u: d.u, wzrost: d.wzrost, lewa: d.lewa, slaba: d.slaba, br: q.bramkarz, linia: q.bramkarz ? 0 : linia, slot: q.slot, gl: 0.5, bok: 0, poza: false, a: null, pil: 0.3, cd: 0, stun: 0, tDec: 0, dotk: 0, trzymaOd: 0, bieg: null, szuka: { dx: 0, dz: 0, do: 0 }, kryje: null, prz: { t: 9, x: 0, y: 0, z: 0 }, proba: -1, tReak: 0, zgad: 0, zolte: 0, st: { pod: 0, podC: 0, strz: 0, cel: 0, odb: 0, gole: 0, as: 0, ob: 0, fau: 0 } };
     z.c.zmecz = kl((95 - d.kondycja) / 100, 0, 0.7); this.g.dodaj(z); this.ciala.set(q.id, z.c); return z;
   }
   /** Miejsca w bloku ze slotów (start, zmiana ustawienia, zmiana zawodnika). */
