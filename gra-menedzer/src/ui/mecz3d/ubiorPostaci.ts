@@ -8,13 +8,15 @@
 // Hak nie woła rnd() silnika (generator ubioru jest deterministyczny z id osoby i klucza meczu); błąd nie zatrzymuje meczu.
 import { ustawStanStroju } from "../three/zasoby/tkaniny";
 import type { Postac } from "../three/zawodnik3d";
-import { zarejestrujHakOpcjiPostaci, zarejestrujHakPostaci, zarejestrujHakZdarzen, zarejestrujHakFazy, zarejestrujHakOpcjiSedziego, zarejestrujHakSedziego, type FazaMeczu, type KontekstPostaci, type KontekstSedziego, type OpcjePostaci } from "./haki";
+import { zarejestrujHakOpcjiPostaci, zarejestrujHakPostaci, zarejestrujHakZdarzen, zarejestrujHakFazy, zarejestrujHakOtoczenia, zarejestrujHakOpcjiSedziego, zarejestrujHakSedziego, type FazaMeczu, type KontekstPostaci, type KontekstSedziego, type OpcjePostaci } from "./haki";
 import { numeryMeczowe } from "../../engine/kompletMeczowy/nadruki";
 import { napisNaKoszulce } from "../../engine/napisKoszulki";
 import { krojNaKoszulce } from "../../engine/wygladDodatki";
 import { dzisiaj as dzisiajUrazu } from "../../engine/urazy";
 import { maskaZawodnika, ubiorZawodnika, type Ubior, type WarunkiUbioru } from "../../engine/generatorUbioru";
-import { organizatorUbioru, warunkiUbioru, strojUbioru, opcjeModeluUbioru, warstwyPoUtworzeniu, nalozWierzch, zdejmijWierzch, opcjeSedziego3d, warstwySedziego, piasekNaPostaci, mokreSkarpety, opaskiStop3d } from "../ubior3d";
+import { organizatorUbioru, warunkiUbioru, strojUbioru, opcjeModeluUbioru, warstwyPoUtworzeniu, nalozWierzch, zdejmijWierzch, opcjeSedziego3d, warstwySedziego, piasekNaPostaci, mokreSkarpety, opaskiStop3d, opatrunekNaGlowe } from "../ubior3d";
+import { koszulkaZapasowa3d } from "../three/pilkarzModel";
+import { kolorTasmyNumeru } from "../../engine/generatorUbioru";
 import { pogodaUbioruMeczu } from "../three/pogodaSwiatlo/plan";
 import { producentKlubu } from "../../engine/generatorReklamStroju/sponsorzyKlubu";
 import { rozgrywkiMeczu } from "../../engine/generatorNaszywek/rozgrywki";
@@ -32,6 +34,7 @@ import { pogodaZapasowaMeczu, zimnoNaMeczu } from "../three/strojSedziego3d";
 type Mecz = KontekstPostaci["m"];
 interface PamiecMeczu { warunki?: WarunkiUbioru; producent: [string | undefined, string | undefined]; ubiory: Map<string, Ubior>;
   /** 2.2.0: postacie plaży (piasek na skórze i stroju) */ plaza?: Set<Postac>;
+  /** 2.2.0: zawodnicy z założonym opatrunkiem i zapasową koszulką */ opatrzeni?: Set<string>;
   /** postacie meczu (brud, błoto, mokry strój — jak stara scena Mecz3D.stanStrojow), pogoda z kontekstu */ postacie: Set<Postac>; pogoda?: string;
   /** 2.1.24: dresy na wyjście — kontekst postaci (barwy, bramkarz, lekka) i czy bluza jest założona */ wyjscie: Map<Postac, KontekstPostaci>; wBluzach?: boolean;
   /** projekt kompletu 11 × 11 (sponsorzy, herb, naszywki rozgrywek) — jedna tekstura tułowia + rękawów na drużynę i bramkarza */
@@ -219,6 +222,15 @@ export function warunkiOsobMeczu(m: Mecz): { temp: number; opad: "deszcz" | "sni
   const p = pamiec.get(m), w = p?.warunki; return w ? { temp: w.temp, opad: w.opad === "deszcz" || w.opad === "snieg" ? w.opad : null, ...(p.producent[0] ? { marka: p.producent[0] } : {}) } : undefined;
 }
 
+/** 2.2.0 (nicNieGinie „opatrunek na głowie”): zawodnik po krwawiącej ranie wraca w zapasowej koszulce i z opatrunkiem — decyzja silnika
+ *  (m.koszulkiZapasowe, engine/generatorUbioru/krew), jak stara scena Mecz3D. Zakładane, gdy jest poza boiskiem (ciała nie ma w scenie). */
+export function opatrunkiMeczu(m: Mecz): number {
+  const pm = pamiec.get(m), L = m.koszulkiZapasowe; if (!pm || !L?.length || (pm.opatrzeni?.size ?? 0) >= L.length) return 0; let n = 0;
+  for (const zk of L) { if (pm.opatrzeni?.has(zk.id)) continue; for (const [p, k] of pm.wyjscie) if (k.id === zk.id && p.rig) { (pm.opatrzeni ??= new Set()).add(zk.id); n++;
+    koszulkaZapasowa3d(p.rig, { ...zk, kolorTasmy: zk.kolorTasmy ? kolorTasmyNumeru(k.kit.baza) : null }); opatrunekNaGlowe(p.rig, zk.opatrunek); } }
+  return n;
+}
+
 let zarejestrowane = false;
 /** Rejestracja haków (raz). Wołane przy imporcie modułu. */
 export function zarejestrujUbiorPostaci(): void {
@@ -237,6 +249,7 @@ export function zarejestrujUbiorPostaci(): void {
   // brud i mokry strój narastają z minutą: odświeżenie przy zdarzeniach meczu (gol, strzał, faul…) — kilkanaście materiałów, nie co klatkę
   zarejestrujHakZdarzen((z) => { const pm = pamiec.get(z.m), s = stanyMeczow.get(z.m); if (pm && s) stanStrojowMeczu(z.m, s, pm); if (pm?.plaza) for (const p of pm.plaza) piasekNaPostaci(p.rig, iloscPiasku(z.m)); });
   zarejestrujHakFazy((f, m) => fazaUbioru(f, m));
+  zarejestrujHakOtoczenia(() => { let n = 0; return { klatka: (_t, _dt, o) => { if (++n % 20 === 0) opatrunkiMeczu(o.m); } }; }); // sprawdzenie listy 3 razy na sekundę
   // 2.1.26: zespół sędziowski — ubiór z generatora (jak stara scena: opcjeSedziego3d przed budową, warstwySedziego po budowie)
   zarejestrujHakOpcjiSedziego((k) => { const w = warunkiSedziow(k); return w ? opcjeSedziego3d({ id: k.id, dna: k.dna }, w, k.strojS as never, glownySedzia(k)) as OpcjePostaci : undefined; });
   zarejestrujHakSedziego((p, k) => { if (p.rig?.korzen.userData.boso) piasekNaPostaci(p.rig, 0.45); // sędzia nie pada — piasek głównie na stopach

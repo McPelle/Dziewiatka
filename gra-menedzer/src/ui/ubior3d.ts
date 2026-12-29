@@ -25,7 +25,8 @@ import { brzegCzapki, czapkaZimowaGlowy, limitPodCzapka, SRODEK_CZASZKI, type Cz
 import { glowaKart4k, wagiTozsamosci, przyczepDoGlowy, DOPAS_S, DOPAS_T } from "./three/wlosy/wlosyModelu";
 import { daneGlowy } from "./three/twarz3d";
 import { getryNadKolanemWariantu, getrZeSkory4k, goraGetra4k, ochraniaczeKolanZeSkory, pasGetraNaSkorze } from "./three/wyglad3d2110";
-import { maskaOchronna3d } from "./three/maska3d";
+import { maskaOchronna3d, plasterNaLuku } from "./three/maska3d";
+import { opatrunek3d } from "./three/pilkarzModel";
 import { ustawStanStroju } from "./three/zasoby/tkaniny";
 import { mapyDzianiny } from "./three/postac4k/dzianina4k";
 import { zrodlo4k } from "./jakosc4k/tekstury3d";
@@ -615,6 +616,54 @@ function czapkaNaGlowe(rig: Rig, kolor: string | null, daszek: boolean): boolean
   if (wl) { const pod = wlosyPodCzapke(wl.geometry, cz); wl.userData.geoPrzedCzapka = wl.geometry; wl.geometry = pod; for (const c of wl.children) if ((c as THREE.Mesh).isMesh) (c as THREE.Mesh).geometry = pod;
     // sesja 5 (25.12): zmiana gęstości kart z odległości kamery (twarzModelu naLod: zbliżenie — gęstość portretu) też pod czapką
     wl.userData.podCzapke = (g: THREE.BufferGeometry) => wlosyPodCzapke(g, cz); }
+  return true;
+}
+
+// ——— 2.2.0 UBIÓR: opatrunek po krwawiącej ranie (dane: engine/generatorUbioru/krew, IFAB Przepis 5.3) ———
+/** Zakres bandaża (rad, elewacja nad brzegiem czapki): od czoła nad brwiami ~4 cm w górę — na czaszce i fryzurze TEJ osoby. */
+const BANDAZ_GLOWY = { od: 0.015, do: 0.4, grub: 0.0008 } as const;
+const geoBandazy = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>(), wlosyBandaz = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
+let matBandaza: THREE.MeshStandardMaterial | null = null;
+function materialBandaza(): THREE.Material {
+  if (matBandaza) return matBandaza;
+  const m = new THREE.MeshStandardMaterial({ color: "#f1eee6", roughness: 0.96, metalness: 0, side: THREE.DoubleSide }); m.userData.wspolny = true;
+  if (typeof document !== "undefined") { const c = document.createElement("canvas"); c.width = 256; c.height = 64; const x = c.getContext("2d"); // zwoje na skos i splot siatki
+    if (x) { x.fillStyle = "#fff"; x.fillRect(0, 0, 256, 64); x.strokeStyle = "rgba(120,112,98,.16)"; for (let i = 0; i < 256; i += 4) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, 64); x.stroke(); } for (let j = 0; j < 64; j += 4) { x.beginPath(); x.moveTo(0, j); x.lineTo(256, j); x.stroke(); }
+      x.strokeStyle = "rgba(95,88,76,.5)"; x.lineWidth = 1.5; for (const [a, b] of [[18, 27], [40, 31], [52, 60]]) { x.beginPath(); x.moveTo(0, a); x.bezierCurveTo(90, b, 170, b, 256, a); x.stroke(); }
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.repeat.set(2, 1); t.anisotropy = 4; m.map = t; } }
+  return (matBandaza = m);
+}
+/** Pas bandaża z bryły czapki (te same promienie głowy i włosów): rzędy w zakresie, oba brzegi podwinięte do głowy. */
+function geometriaBandaza(geo: THREE.BufferGeometry, cz: CzapkaZimowaGlowy): THREE.BufferGeometry {
+  const got = geoBandazy.get(geo); if (got) return got;
+  const NAZ = 96, R = [[0, -0.004], [0, 0], [0.25, 0.0006], [0.5, 0.0008], [0.75, 0.0006], [1, 0], [1, -0.004]], pos: number[] = [], uv: number[] = [], idx: number[] = [], [cx, cy, cz0] = SRODEK_CZASZKI;
+  for (const [t, dr] of R) for (let a = 0; a <= NAZ; a++) { const az = -Math.PI + ((a % NAZ) / NAZ) * 2 * Math.PI, e = brzegCzapki(az) + BANDAZ_GLOWY.od + (BANDAZ_GLOWY.do - BANDAZ_GLOWY.od) * t;
+    const d = [Math.cos(e) * Math.sin(az), Math.sin(e), Math.cos(e) * Math.cos(az)], r = limitPodCzapka(cz, [cx + d[0], cy + d[1], cz0 + d[2]]) + 0.0025 + BANDAZ_GLOWY.grub + dr; pos.push(cx + d[0] * r, cy + d[1] * r, cz0 + d[2] * r); uv.push(a / NAZ, t); }
+  for (let w = 0; w < R.length - 1; w++) for (let a = 0; a < NAZ; a++) { const i = w * (NAZ + 1) + a, j = i + NAZ + 1; idx.push(i, i + 1, j, i + 1, j + 1, j); }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); wspolneNormalne(g); g.computeBoundingSphere(); g.userData.wspolna = true; geoBandazy.set(geo, g); return g;
+}
+/** Karty włosów dociśnięte bandażem: tylko w jego pasie; nad nim i pod nim fryzura bez zmian. */
+function wlosyPodBandaz(wl: THREE.BufferGeometry, cz: CzapkaZimowaGlowy): THREE.BufferGeometry {
+  const got = wlosyBandaz.get(wl); if (got) return got;
+  const g = new THREE.BufferGeometry(); for (const [n, a] of Object.entries(wl.attributes)) if (n !== "position") g.setAttribute(n, a);
+  const Z = wl.getAttribute("position"), P = new Float32Array(Z.count * 3), [cx, cy, cz0] = SRODEK_CZASZKI;
+  for (let i = 0; i < Z.count; i++) { const x = Z.getX(i) - cx, y = Z.getY(i) - cy, z = Z.getZ(i) - cz0, r = Math.hypot(x, y, z) || 1e-6, e = Math.asin(Math.max(-1, Math.min(1, y / r))) - brzegCzapki(Math.atan2(x, z)); let k = 1;
+    if (e > BANDAZ_GLOWY.od - 0.1 && e < BANDAZ_GLOWY.do + 0.1) { const lim = limitPodCzapka(cz, [x + cx, y + cy, z + cz0]); if (Number.isFinite(lim) && r > lim) k = lim / r; }
+    P[i * 3] = cx + x * k; P[i * 3 + 1] = cy + y * k; P[i * 3 + 2] = cz0 + z * k; }
+  if (wl.index) g.setIndex(wl.index); g.setAttribute("position", new THREE.BufferAttribute(P, 3)); g.computeBoundingSphere(); g.userData.wspolna = true; wlosyBandaz.set(wl, g); return g;
+}
+/** Opatrunek zawodnika po powrocie na boisko: bandaż wokół głowy (rana głowy) albo plaster na łuku brwiowym; widoczny na każdym planie.
+ *  Pod czapką zimową bandaża nie widać — nie jest zakładany. Model bez czaszki 4K — dawny opatrunek (pilkarzModel.opatrunek3d). */
+export function opatrunekNaGlowe(rig: Rig | undefined, rodzaj: "opaska" | "plaster" | "tampon" | null): boolean {
+  const glowa = rig?.kosci.head; if (!rig || !glowa || !rodzaj || rodzaj === "tampon") return false;
+  if (rodzaj === "plaster") { if (plasterNaLuku(rig)) return true; opatrunek3d(rig, rodzaj); return true; }
+  if (glowa.getObjectByName("czapkaZimowa") || glowa.getObjectByName("czapkaBramkarza")) return false;
+  const { g, skora } = glowaPostaci(rig); if (!skora?.geometry.userData.postac4k) { opatrunek3d(rig, rodzaj); return true; }
+  for (const n of ["opatrunek", "opaskaWlosowP21", "opaskaWlosow2110", "opaskaGlowy"]) glowa.getObjectByName(n)?.removeFromParent(); // opaska na włosy schodzi, bandaż w jej miejscu
+  const wl = rig.korzen.getObjectByName("wlosyKarty") as THREE.Mesh | undefined, { cz, geo } = czapkaNaGlowie(g, wl?.geometry, false);
+  const m = new THREE.Mesh(geometriaBandaza(geo, cz), materialBandaza()); m.name = "opatrunek"; m.userData.czesc = "Opatrunek"; m.userData.wszystkieLod = true; m.castShadow = true;
+  if (!przyczepDoGlowy(rig.korzen, skora, m, DOPAS_S, DOPAS_T)) return false;
+  if (wl) { const pod = wlosyPodBandaz(wl.geometry, cz); wl.geometry = pod; for (const c of wl.children) if ((c as THREE.Mesh).isMesh) (c as THREE.Mesh).geometry = pod; wl.userData.podCzapke = (x: THREE.BufferGeometry) => wlosyPodBandaz(x, cz); }
   return true;
 }
 

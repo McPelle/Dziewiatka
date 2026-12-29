@@ -61,3 +61,5 @@ progi temperatur, determinizm, limity ławki, kolory sztabu i znaczników, brak 
 - Hala i plaża — bielizna jak w 11 × 11: termo w kolorze koszulki, lajkry i spodnie bramkarza w kolorze spodenek (FIFA Futsal Laws 2025-26 i Beach Soccer Laws 2024/25, Law 4 „Colours”); test: `scripts/ubior/test_bieliznaFP.ts`.
 - Lotny bramkarz futsalu (`mecz3d/mostFP.ts`, `strojeFP.kitLotnegoFP`): koszulka bramkarska z własnym numerem, reszta stroju drużyny; przebieg minut bez zmian (`scripts/ubior/test_lotny.ts`). Ograniczenie: AI trzyma go w bramce, gry 5 na 4 w polu nie widać.
 - Hala: ubiór wg `TEMP_HALI` (18 °C, MODEL), nie wg pogody na dworze; sędziowie w butach bez kołków.
+- Opatrunek po krwawiącej ranie w nowej scenie (`ubior3d.opatrunekNaGlowe`, `maska3d.plasterNaLuku`; decyzja: `krew.ts`, IFAB Przepis 5.3): bandaż z czaszki i fryzury osoby, plaster na łuku. Luka: tampon w nosie nie jest rysowany; pod czapką bandaża nie widać.
+- Rozgrzewka rezerwowych 11 × 11 w nowej scenie: znacznik (`znacznikiMeczu` + `zasadaZnacznika`), bluza pod nim w kolorze koszulki.
