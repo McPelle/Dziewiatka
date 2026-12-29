@@ -29,6 +29,7 @@ import { sprawdzMaske } from "./test_maska";
 import { testLotny } from "./test_lotny";
 import { sprawdzRekawice } from "./test_rekawice";
 import { sprawdzOdziez } from "./test_odziez";
+import { sprawdzPrzyleganie } from "./test_przyleganie";
 import { sprawdzBielizneFP } from "./test_bieliznaFP";
 import { sprawdzKontrast } from "./test_kontrast";
 import { przepisKoloruSkarpet } from "../../src/engine/kompletMeczowy/getry";
@@ -235,6 +236,7 @@ for (const [nz, f] of Object.entries(T)) if (tryb === "wszystko" || tryb === nz)
 // 2.2.0: maska ochronna (reguła i skorupa 3D), brak biżuterii na modelach meczu, getr nad brzegiem znika także w deszczu
 async function stroj3d() {
   if (tryb === "wszystko" || tryb === "odziez") console.log(`════════ ${await sprawdzOdziez(ok)} ════════`);
+  if (tryb === "wszystko" || tryb === "przyleganie") console.log(`════════ ${await sprawdzPrzyleganie(ok)} ════════`);
   if (tryb !== "wszystko" && tryb !== "maska") return;
   console.log(`════════ ${await sprawdzMaske(ok)} ════════`);
   const zr = (f: string) => fs.readFileSync(new URL(`../../src/ui/three/${f}`, import.meta.url), "utf8");

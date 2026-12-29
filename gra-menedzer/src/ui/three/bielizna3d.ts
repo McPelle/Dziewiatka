@@ -23,6 +23,7 @@
 // (wyżej siatka „Lajkry” 0,726–0,795 — dziś cała pod nogawką).
 // Pomiar i test: scripts/stroje3d/termo360.mjs (README), kolory: generatorUbioru.kolorBielizny (Przepis 4 IFAB).
 import * as THREE from "three";
+import { dodajMankiet, wspolrzedneDloni, type MankietDane } from "./rekawice3d";
 import { teksturaLogo } from "./teksturaLogo";
 import { BRZEG_NOGAWKI_SIATKI, KROJ_SPODENEK } from "./krojStroju"; // 2.1.11: współczesna długość spodenek
 import { dodatekTSL } from "./renderer/zgodnosc"; // P16
@@ -242,18 +243,6 @@ const TERMO_KONIEC = "0.193";
  *  na rzep i kontrastową lamówką, równa krawędź na nadgarstku (rękawica NA mankiecie termo). Ten sam shader w meczu 3D,
  *  podglądzie 360, studiu i zdjęciach (pilkarzModel), Lambert i Standard. */
 export interface RekawiceModelu { /** 2.2.0: detale pary z rejestru (generatorKorkow/akcesoria) */ detale?: import("../../engine/generatorKorkow/akcesoria").DetaleRekawic; /** 2.1.10: krój bramkarskich — 1 płaski, 2 negatyw, 3 roll finger, 4 hybryda */ kroj?: number; kolor: string; bramkarskie?: boolean; akcent?: string; dlon?: string; /** napis na rzepie (1.6.3) */ napis?: string; /** marka — znak bez tła na grzbiecie (i na rzepie bez napisu) */ marka?: string }
-/** Napis na rzepie: tekstura alfa 256×64 (biały tekst, bez tła) — kolor kontrastowy nadaje shader. */
-const texNapisu = new Map<string, THREE.Texture>();
-function teksturaNapisu(t?: string): THREE.Texture {
-  const k = t ?? ""; let x = texNapisu.get(k); if (x) return x;
-  if (!t || typeof document === "undefined") { x = new THREE.DataTexture(new Uint8Array(4), 1, 1); x.needsUpdate = true; texNapisu.set(k, x); return x; }
-  const c = document.createElement("canvas"); c.width = 256; c.height = 64; const g = c.getContext("2d")!;
-  const F = (n: number) => `italic 900 ${n}px "Arial Black", Impact, "Helvetica Neue", sans-serif`; // sportowy krój: gruby, pochyły
-  // 2.2.0: długie nazwisko zwężone w poziomie (nie ucięte): najpierw mniejszy krój, potem ściśnięcie do 60%
-  let fs = 46; g.font = F(fs); while (g.measureText(t).width > 340 && fs > 30) { fs -= 2; g.font = F(fs); }
-  const sk = Math.min(1, 240 / g.measureText(t).width); g.fillStyle = "#ffffff"; g.textAlign = "center"; g.textBaseline = "middle"; g.save(); g.translate(128, 34); g.scale(sk, 1); g.fillText(t, 0, 0); g.restore();
-  x = new THREE.CanvasTexture(c); x.anisotropy = 4; texNapisu.set(k, x); return x;
-}
 export function materialRekawic(r: RekawiceModelu, lekka: boolean): THREE.Material {
   const M = lekka ? THREE.MeshLambertMaterial : THREE.MeshStandardMaterial;
   const m = new M({ color: r.kolor }) as THREE.MeshStandardMaterial;
@@ -264,110 +253,75 @@ export function materialRekawic(r: RekawiceModelu, lekka: boolean): THREE.Materi
   // P6 (punkt 11): rękawiczki zawodnika z pola DWUKOLOROWE — wnętrze dłoni z silikonowym chwytem w drugim kolorze (szary na
   // czarnych, grafit na jasnych), ściągacz w akcencie; bramkarskie jak dotąd (lateks wnętrza z generatora)
   const dlon = new THREE.Color(r.dlon ?? (br ? "#e6e1d3" : jas > 0.5 ? "#4a5059" : "#8b939e"));
-  const ja = akc.r * 0.3 + akc.g * 0.59 + akc.b * 0.11;
-  const U = { uRkK: { value: r.kroj ?? 0 }, uRkA: { value: akc }, uRkD: { value: dlon }, uRkB: { value: br ? 1 : 0 }, uRkJ: { value: jas }, uRkT: { value: teksturaNapisu(br ? r.napis : undefined) }, uRkTK: { value: new THREE.Color(ja > 0.5 ? "#141414" : "#f4f4f4") }, uRkTN: { value: br && r.napis ? 1 : 0 },
+  const U = { uRkK: { value: r.kroj ?? 0 }, uRkA: { value: akc }, uRkD: { value: dlon }, uRkB: { value: br ? 1 : 0 }, uRkJ: { value: jas },
     // 2.2.0: detale pary — W: wzór wierzchu, piąstka, usztywnienia, włączone; M: koniec mankietu (t), kształt brzegu
-    uRkW: { value: new THREE.Vector4(r.detale?.wzor ?? 0, r.detale?.piastka ?? 0, r.detale?.usztywnienia ? 1 : 0, br && r.detale ? 1 : 0) }, uRkMk: { value: new THREE.Vector2([0.236, 0.247, 0.258][r.detale?.dlMankietu ?? 0], r.detale?.ksztalt ?? 0) },
-    uRkKM: { value: new THREE.Color(r.detale?.mankiet ?? r.akcent ?? r.kolor) }, uRkKC: { value: new THREE.Color(r.detale?.czubki ?? r.kolor) }, uRkKS: { value: new THREE.Color(r.detale?.szew ?? r.kolor) },
+    uRkW: { value: new THREE.Vector4(r.detale?.wzor ?? 0, r.detale?.piastka ?? 0, r.detale?.usztywnienia ? 1 : 0, br && r.detale ? 1 : 0) }, uRkMk: { value: new THREE.Vector2([0.236, 0.241, 0.246][r.detale?.dlMankietu ?? 0], r.detale?.ksztalt ?? 0) },
+    uRkKC: { value: new THREE.Color(r.detale?.czubki ?? r.kolor) }, uRkKS: { value: new THREE.Color(r.detale?.szew ?? r.kolor) },
     uRkL: { value: teksturaLogo(r.marka) }, uRkLK: { value: new THREE.Color(jas > 0.5 ? "#141414" : "#f4f4f4") }, uRkLN: { value: r.marka ? 1 : 0 } };
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U);
-    // grubość: bramkarskie +4,5 mm (piana lateksu), zimowe +2,2 mm — zawsze NA mankiecie termo (koniec termo pod rękawicą)
-    vert(sh, "vBzP", `\nvBzN = objectNormal; transformed = bzNadgarstek(transformed); vBzP = transformed;
-{ float rr, aa; float tt = bzRamie(transformed, rr, aa);
-  // mankiet przylega do nadgarstka: 3,2 → 2,6 mm nad skórą (termo ma 1,5 mm), lekko zwężony ku dłoni; dalej grubsza dłoń bramkarska
-  float mank = mix(0.0032, 0.0026, smoothstep(0.193, 0.24, tt));
-  transformed += objectNormal * (uRkB > 0.5 ? mix(mank, 0.0045, smoothstep(0.24, 0.27, tt)) : mix(mank, 0.0018, smoothstep(0.22, 0.24, tt)));
-  // 2.1.10: krój — roll finger: grubsze, okrągłe palce (lateks owinięty wokół palca); płaski: płaskie, szersze palce z klinami
-  if (uRkB > 0.5 && tt > 0.3) { float pf = smoothstep(0.3, 0.33, tt);
-    if (uRkK > 2.5 && uRkK < 3.5) transformed += objectNormal * 0.0026 * pf;
-    else if (uRkK > 0.5 && uRkK < 1.5) transformed += objectNormal * 0.0012 * pf; } }`);
-    sh.vertexShader = sh.vertexShader.replace("#include <common>", `#include <common>\nvarying vec3 vBzN; uniform float uRkB; uniform float uRkK;\n${GLSL_RAMIE}`);
-    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vBzP; varying vec3 vBzN; uniform float uRkK; uniform vec4 uRkW; uniform vec2 uRkMk; uniform vec3 uRkKM; uniform vec3 uRkKC; uniform vec3 uRkKS; uniform vec3 uRkA; uniform vec3 uRkD; uniform float uRkB; uniform float uRkJ; uniform sampler2D uRkT; uniform vec3 uRkTK; uniform float uRkTN; uniform sampler2D uRkL; uniform vec3 uRkLK; uniform float uRkLN;\n${GLSL_RAMIE}`)
+    // 2.2.0: grubość pianki i lateksu z atrybutu (rekawice3d.wspolrzedneDloni); pod mankietem dłoń bez grubości — obręcz mankietu leży na niej
+    vert(sh, "vBzP", `\nvBzN = objectNormal; vBzP = transformed; vRk = aRek; vRk2 = aRek2;
+transformed += objectNormal * (uRkB > 0.5 ? aRek.w * smoothstep(0.236, 0.272, aRek.y) * (uRkK > 2.5 && uRkK < 3.5 ? 1.0 + 0.2 * aRek.z : 1.0) : 0.0016 * smoothstep(0.232, 0.25, aRek.y));`);
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", `#include <common>\nattribute vec4 aRek; attribute vec4 aRek2; varying vec4 vRk; varying vec4 vRk2; varying vec3 vBzN; uniform float uRkB; uniform float uRkK;\n${GLSL_RAMIE}`);
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vBzP; varying vec3 vBzN; varying vec4 vRk; varying vec4 vRk2; uniform float uRkK; uniform vec4 uRkW; uniform vec2 uRkMk; uniform vec3 uRkKC; uniform vec3 uRkKS; uniform vec3 uRkA; uniform vec3 uRkD; uniform float uRkB; uniform float uRkJ; uniform sampler2D uRkL; uniform vec3 uRkLK; uniform float uRkLN;
+${GLSL_RAMIE}
+float rkA(float x) { float f = fwidth(x) * 0.8 + 1e-6; return smoothstep(-f, f, x); } // próg wygładzony na piksel
+float rkP(float x) { float f = fwidth(x); return mix(rkA(sin(x)), 0.5, smoothstep(1.2, 2.6, f)); } // pasy; z daleka przechodzą w średnią
+float rkHex(vec2 p) { vec2 s = vec2(1.0, 1.7320508); vec4 h = floor(vec4(p, p - vec2(0.5, 1.0)) / s.xyxy) + 0.5; vec4 q = vec4(p - h.xy * s, p - (h.zw + 0.5) * s); vec2 a = abs(dot(q.xy, q.xy) < dot(q.zw, q.zw) ? q.xy : q.zw); return 0.5 - max(dot(a, s * 0.5), a.x); }
+float rkH = 0.0; // wysokość powierzchni (m): szwy, zgięcia, ryflowanie`)
       .replace("#include <alphamap_fragment>", `#include <alphamap_fragment>
 {
-  float rr, aa; float tt = bzRamie(vBzP, rr, aa);
-  // równa krawędź mankietu: szew nadgarstka domknięty w shaderze wierzchołków (bzNadgarstek, t = 0,193)
-  // P6 (zgłoszenie: „poszarpany dół rękawicy bramkarza”): zewnętrzne wierzchołki pasa szwu (r ≥ 6 cm od osi) nie są dociągane
-  // do pierścienia, więc brzeg schodził zębami. Cięcie na płaszczyźnie t = 0,1965 liczone PER PIKSEL (pozycja interpolowana
-  // liniowo) — krawędź prosta jak nożem, pod nią przedramię (skóra / termo do t = 0,249). Bez wpływu na resztę dłoni.
-  if (tt < 0.1965) discard;
+  // u — w bok, v — wzdłuż dłoni i palca, h — nad szwem bocznym (wierzch > 0), fw — palec, ur — bok palca, cz — do czubka [m]
+  float u = vRk.x, v = vRk.y, fw = vRk.z, stw = vRk2.x, ur = vRk2.y, cz = vRk2.z, h = vRk2.w, sx = vBzP.x > 0.0 ? 1.0 : -1.0;
+  { float r0, a0; if (bzRamie(vBzP, r0, a0) < (uRkB > 0.5 ? uRkMk.x - 0.0085 : 0.226)) discard; } // pod mankietem (rekawice3d.dodajMankiet)
   vec3 c = diffuseColor.rgb;
-  float sx = vBzP.x > 0.0 ? 1.0 : -1.0;
   if (uRkB > 0.5) {
-    // wnętrze dłoni (strona przyśrodkowa w pozie spoczynkowej) — lateks w kolorze wnętrza, drobna faktura
-    float wn = smoothstep(-0.05, -0.35, vBzN.x * sx) * smoothstep(0.24, 0.255, tt);
-    float faktura = 0.94 + 0.06 * fract(sin(dot(floor(vBzP.xz * 900.0), vec2(12.9898, 78.233))) * 43758.5453);
-    // 2.1.10: krój na palcach (t > 0,3): roll finger — lateks wnętrza owinięty na boki palców; negatyw — szew do środka (ciemna
-    // linia na granicy wnętrza i grzbietu); płaski — boczne kliny w kolorze akcentu; hybryda — negatyw z owiniętymi czubkami
-    float pal = smoothstep(0.3, 0.32, tt), bokP = smoothstep(-0.55, -0.05, vBzN.x * sx) * (1.0 - smoothstep(0.05, 0.55, vBzN.x * sx));
-    if (uRkK > 2.5 && uRkK < 3.5) wn = max(wn, pal * smoothstep(0.45, -0.05, vBzN.x * sx));
-    else if (uRkK > 3.5) wn = max(wn, smoothstep(0.38, 0.4, tt) * smoothstep(0.45, -0.05, vBzN.x * sx));
-    c = mix(c, uRkD * faktura, wn);
-    if (uRkK > 0.5 && uRkK < 1.5) c = mix(c, uRkA * 0.9, pal * bokP * 0.85);
-    if (uRkK > 1.5 && uRkK < 2.5 || uRkK > 3.5) c *= 1.0 - 0.55 * pal * (1.0 - smoothstep(0.03, 0.09, abs(vBzN.x * sx + 0.2)));
-    // grzbiet: panele (przeszycia co ~1,6 cm wzdłuż dłoni)
-    float pan = (1.0 - wn) * step(0.25, tt) * (1.0 - smoothstep(0.0006, 0.0014, abs(fract(tt * 62.0) - 0.5) / 62.0));
-    c *= 1.0 - 0.22 * pan;
-    if (uRkW.w > 0.5) { // 2.2.0: wierzch z rejestru par — wzór, strefa piąstkowania, czubki palców, przeszycia, usztywnienia
-      float g = 1.0 - wn, ug = sx * atan(sin(aa + 1.049), cos(aa + 1.049)) * rr - 0.014, tg = tt - 0.25, px = fwidth(tt) + 1e-5, w = uRkW.x, m = 0.0;
-      if (w < 0.5) m = 1.0 - smoothstep(0.008, 0.008 + px, abs(ug));
-      else if (w < 1.5) m = smoothstep(-px * 60.0, px * 60.0, sin((ug + tg) * 330.0));
-      else if (w < 2.5) m = smoothstep(-px * 60.0, px * 60.0, sin((tg + abs(ug) * 0.9) * 390.0));
-      else if (w < 3.5) { vec2 h = vec2(ug, tg) * 110.0; h.x += 0.5 * mod(floor(h.y), 2.0); vec2 f = abs(fract(h) - 0.5); m = smoothstep(0.36, 0.43, max(f.x, f.y)); }
-      else if (w < 4.5) m = smoothstep(0.017, 0.017 + px, abs(ug));
-      else if (w < 5.5) m = smoothstep(0.02, 0.11, tg);
-      else if (w < 6.5) m = step(0.74, fract(sin(dot(floor(vec2(ug, tg) * 420.0), vec2(12.9898, 78.233))) * 43758.5453));
-      else m = pal * smoothstep(-px * 60.0, px * 60.0, sin(tg * 480.0));
-      c = mix(c, uRkA, m * g * step(0.0, tg) * 0.9);
-      c = mix(c, uRkKC, smoothstep(0.385, 0.385 + 2.0 * px, tt) * max(g, bokP)); // czubki palców w trzecim kolorze
-      float ps = uRkW.y, st = smoothstep(0.292, 0.292 + px, tt) * (1.0 - smoothstep(0.327, 0.327 + px, tt)) * g, q = 0.0; vec2 pp = vec2(ug, tt - 0.31);
-      if (ps > 0.5 && ps < 1.5) q = smoothstep(0.0, 0.3, sin(pp.y * 1100.0));
-      else if (ps < 2.5 && ps > 1.5) q = 1.0 - smoothstep(0.26, 0.34, length(fract(pp * 150.0) - 0.5));
-      else if (ps > 2.5 && ps < 3.5) q = 1.0;
-      else if (ps > 3.5 && ps < 4.5) q = 1.0 - smoothstep(0.85, 1.0, length(vec2((fract(pp.x / 0.019) - 0.5) * 2.4, pp.y / 0.014)));
-      else if (ps > 4.5) q = 1.0 - smoothstep(0.38, 0.46, abs(fract(pp.x * 90.0) - 0.5) + abs(fract(pp.y * 90.0) - 0.5));
-      c = mix(c, uRkKS, q * st * 0.9); c *= 1.0 - 0.3 * st * (1.0 - smoothstep(0.0, 0.0016, abs(abs(pp.y) - 0.017)));
-      float szw = (1.0 - smoothstep(0.0004, 0.0004 + px, abs(abs(ug) - 0.026))) * step(0.0, sin(tt * 2600.0)) * step(tt, 0.3); c = mix(c, uRkKS, szw * g); // przerywany ścieg po bokach
-      if (uRkW.z > 0.5) c = mix(c, uRkKS, pal * smoothstep(0.93, 0.97, vBzN.x * sx) * 0.8); // listwy usztywniające na palcach
+    float pal = smoothstep(0.45, 0.6, fw), d0 = 0.0; // krój: negatyw — szew ku wnętrzu; rolowany — lateks owinięty na boki; hybryda — owinięte czubki
+    if (uRkK > 1.5 && uRkK < 2.5) d0 = -0.0028 * pal; else if (uRkK > 2.5 && uRkK < 3.5) d0 = 0.0042 * pal; else if (uRkK > 3.5) d0 = mix(-0.0024, 0.004, 1.0 - smoothstep(0.026, 0.028, cz)) * pal;
+    float g = rkA(h - d0), wn = 1.0 - g; // wierzch / wnętrze
+    if (uRkW.w > 0.5) { float w = uRkW.x, m = 0.0, vg = v - 0.25;
+      if (w < 0.5) m = rkA(0.0085 - abs(u));
+      else if (w < 1.5) m = rkP((u + v) * 440.0);
+      else if (w < 2.5) m = rkP((v + abs(u) * 0.9) * 440.0);
+      else if (w < 3.5) m = 1.0 - rkA(rkHex(vec2(u, v) * 105.0) - 0.075);
+      else if (w < 4.5) m = rkA(abs(u) - 0.0185);
+      else if (w < 5.5) m = smoothstep(0.02, 0.12, vg);
+      else if (w < 6.5) m = rkA(sin(u * 330.0 + 1.8 * sin(v * 210.0)) + sin(v * 290.0 + 2.0 * sin(u * 190.0 + 1.0)) - 0.55);
+      else m = pal * rkP(v * 520.0);
+      if (uRkLN > 0.5) m *= smoothstep(0.0185, 0.0192, length(vec2(u, v - 0.278))); // gładkie pole pod znakiem marki
+      c = mix(c, uRkA, m * g * 0.94);
+      c = mix(c, uRkKC, rkA(0.016 - cz) * g); // czubki palców w trzecim kolorze
+      // strefa piąstkowania na kostkach: osobny wypukły panel
+      vec2 pp = vec2(u, v - 0.312); float ps = uRkW.y, st = rkA(0.0155 - abs(pp.y)) * rkA(0.036 - abs(u)) * g, q = 0.0;
+      if (ps > 0.5) { if (ps < 1.5) q = rkP(pp.y * 1250.0); else if (ps < 2.5) q = rkA(0.3 - length(fract(pp * 165.0) - 0.5)); else if (ps < 3.5) q = 1.0; else if (ps < 4.5) q = rkA(1.0 - length(vec2((fract(pp.x / 0.0185) - 0.5) * 2.5, pp.y / 0.0125))); else q = rkA(0.4 - abs(fract(pp.x * 95.0) - 0.5) - abs(fract(pp.y * 95.0) - 0.5));
+        c = mix(c, uRkKS, q * st * 0.95); rkH += 0.0009 * q * st + 0.0006 * st; float ob = max(abs(pp.y) - 0.0155, abs(u) - 0.036); c *= 1.0 - 0.3 * g * (1.0 - smoothstep(0.0003, 0.0011, abs(ob))); }
+      if (uRkW.z > 0.5) { float li = pal * rkA(0.0021 - abs(ur)) * g * rkA(cz - 0.012); c = mix(c, uRkKS, li * 0.9); rkH += 0.0008 * li; } // listwy usztywniające wzdłuż palców
+      float sc = (1.0 - smoothstep(0.0003, 0.0007, abs(h - d0 - 0.0021))) * rkP(v * 2300.0); c = mix(c, uRkKS, sc * g * 0.85); // przerywany ścieg przy szwie
     }
-    // mankiet: szeroki pasek na rzep (t 0,228–0,262) w kolorze akcentu z kontrastową lamówką i ściągacz pod nim
-    float pas = smoothstep(0.1975, 0.199, tt) * (1.0 - smoothstep(0.2385, 0.24, tt));
-    float lam = (1.0 - smoothstep(0.0009, 0.0016, abs(tt - 0.197))) + (1.0 - smoothstep(0.0009, 0.0016, abs(tt - 0.2405)));
-    if (uRkW.w > 0.5) { float um = sx * atan(sin(aa + 1.049), cos(aa + 1.049)) * rr, ks = uRkMk.y, kon = uRkMk.x + (ks < 0.5 ? 0.0 : ks < 1.5 ? 0.012 - 0.55 * abs(um) : ks < 2.5 ? 0.0096 * sin(clamp(um, -0.03, 0.03) * 52.4) * (1.0 - smoothstep(0.038, 0.058, abs(um))) : 0.008 - 11.0 * um * um), pk = fwidth(tt) + 1e-5; kon = max(kon, 0.226);
-      float mk = smoothstep(0.1975, 0.199, tt) * (1.0 - smoothstep(kon, kon + pk, tt)); c = mix(c, uRkKM, mk); // mankiet: własny kolor, długość i kształt brzegu
-      pas = smoothstep(0.1995, 0.2005, tt) * (1.0 - smoothstep(0.2215, 0.2225, tt)); lam = (1.0 - smoothstep(0.0009, 0.0016, abs(tt - 0.197))) + mk * (1.0 - smoothstep(0.0007, 0.0014, abs(tt - kon + 0.001)));
-      c = mix(c, uRkA, pas); c *= 1.0 - 0.35 * mk * (1.0 - smoothstep(0.0, 0.0012, abs(abs(tt - 0.211) - 0.0118))); } // pasek rzepu ze szwem
-    else c = mix(c, uRkA, pas * 0.92);
-    // personalizacja na rzepie (z DNA): napis na grzbiecie nadgarstka, kolor kontrastowy do paska
-    if (uRkTN > 0.5) { float a0 = -1.049, da = atan(sin(aa - a0), cos(aa - a0));
-      vec2 uvN = uRkW.w > 0.5 ? vec2(0.5 + (sx * da * rr - 0.017) / 0.056, (tt - 0.2015) / 0.0195) : vec2(0.5 + sx * da * rr / 0.042, (tt - 0.2) / (0.238 - 0.2));
-      float wnN = step(0.0, uvN.x) * step(uvN.x, 1.0) * step(0.0, uvN.y) * step(uvN.y, 1.0);
-      c = mix(c, uRkTK, texture2D(uRkT, vec2(uvN.x, uvN.y)).a * wnN * pas); }
-    else if (uRkLN > 0.5) { float da = atan(sin(aa + 1.049), cos(aa + 1.049)); vec2 uvL = vec2(0.5 + sx * da * rr / 0.034, (tt - 0.202) / 0.034);
-      c = mix(c, uRkTK, texture2D(uRkL, vec2(uvL.x, 1.0 - uvL.y)).a * step(0.0, uvL.x) * step(uvL.x, 1.0) * step(0.0, uvL.y) * step(uvL.y, 1.0) * pas); } // bez napisu: znak marki na rzepie
-    c = mix(c, uRkJ > 0.5 ? vec3(0.08) : vec3(0.95), clamp(lam, 0.0, 1.0));
-    c *= 1.0 - 0.35 * (1.0 - smoothstep(0.0, 0.0025, tt - 0.1965)); // grubość brzegu mankietu (P6: od równego cięcia)
+    // lateks wnętrza: drobna faktura; krój płaski — boczne kliny w kolorze akcentu
+    float fk = rkP(u * 2100.0) * rkP(v * 2100.0); c = mix(c, uRkD * (0.95 + 0.05 * fk), wn); rkH += 0.00012 * fk * wn;
+    if (uRkK > 0.5 && uRkK < 1.5) c = mix(c, uRkA * 0.92, pal * rkA(0.0024 - abs(h)));
+    // szew boczny i zgięcia pianki na stawach
+    float sz = 1.0 - smoothstep(0.0, 0.0013, abs(h - d0)), zg = smoothstep(0.55, 1.0, stw) * g; c *= 1.0 - 0.5 * sz; rkH -= 0.0011 * sz + 0.0012 * zg; c *= 1.0 - 0.2 * zg;
+    float pz = 1.0 - smoothstep(0.0, 0.0011, abs(abs(u) - 0.0275)); pz *= g * (1.0 - pal) * rkA(0.295 - v); c *= 1.0 - 0.22 * pz; rkH -= 0.0007 * pz; // przeszycia paneli grzbietu
+    c *= 0.62 + 0.38 * smoothstep(uRkMk.x - 0.004, uRkMk.x + 0.014, v); // cień styku pod brzegiem mankietu
   } else {
-    // zimowe: dzianina (drobny splot) i prążkowany ściągacz 2,2 cm w kontrastowym tonie
-    float spl = 0.93 + 0.07 * (0.5 + 0.5 * sin(aa * rr * 3600.0) * sin(tt * 2400.0));
-    float sc = 1.0 - smoothstep(0.216, 0.218, tt);
-    c = mix(c * spl, mix(c, uRkA, 0.8) * (0.9 + 0.1 * (0.5 + 0.5 * sin(aa * rr * 2513.0))), sc);
-    // P6: chwyt silikonowy na wnętrzu dłoni (drugi kolor) — kropki w siatce ~4 mm na tle drugiego koloru
-    float wnZ = smoothstep(-0.05, -0.35, vBzN.x * sx) * smoothstep(0.222, 0.235, tt);
-    float kr = 1.0 - smoothstep(0.28, 0.36, length(fract(vec2(aa * rr, tt) * 250.0) - 0.5));
-    c = mix(c, uRkD * (0.85 + 0.25 * kr), wnZ);
-    c *= 1.0 - 0.3 * (1.0 - smoothstep(0.0, 0.002, tt - 0.1965));
+    // zimowe: drobny splot, silikonowy chwyt na wnętrzu dłoni
+    c *= 0.95 + 0.05 * rkP(u * 3200.0) * rkP(v * 2400.0); float kr = rkA(0.3 - length(fract(vec2(u, v) * 240.0) - 0.5));
+    c = mix(c, uRkD * (0.85 + 0.25 * kr), (1.0 - rkA(h + 0.002)) * rkA(v - 0.24));
+    c *= 0.7 + 0.3 * smoothstep(0.23, 0.243, v);
   }
-  // znak marki na grzbiecie dłoni (zawsze; bramkarskie i zimowe) — kontrastowy do koloru rękawicy
-  if (uRkLN > 0.5) { float da = atan(sin(aa + 1.049), cos(aa + 1.049)); vec2 uvG = vec2(0.5 + (sx * da * rr + (uRkW.w > 0.5 ? -0.014 : 0.0)) / 0.042, (tt - 0.252) / 0.042);
-    float gr = smoothstep(0.1, 0.35, vBzN.x * sx);
-    c = mix(c, uRkLK, texture2D(uRkL, vec2(uvG.x, 1.0 - uvG.y)).a * step(0.0, uvG.x) * step(uvG.x, 1.0) * step(0.0, uvG.y) * step(uvG.y, 1.0) * gr); }
+  // znak marki na grzbiecie dłoni — tylko śródręcze, w metrach, bez rozciągania na palce
+  if (uRkLN > 0.5) { vec2 q = vec2(0.5 + sx * u / 0.031, (v - 0.2625) / 0.031); float w = step(0.0, q.x) * step(q.x, 1.0) * step(0.0, q.y) * step(q.y, 1.0) * rkA(h - 0.003);
+    c = mix(c, uRkLK, texture2D(uRkL, vec2(q.x, 1.0 - q.y)).a * w); }
   diffuseColor.rgb = c;
-}`);
+}`)
+      .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
+{ vec3 rx = dFdx(-vViewPosition), ry = dFdy(-vViewPosition), r1 = cross(ry, normal), r2 = cross(normal, rx); float rd = dot(rx, r1) * faceDirection; vec3 gd = sign(rd) * (dFdx(rkH) * r1 + dFdy(rkH) * r2); normal = normalize(abs(rd) * normal - gd); }`);
   };
-  m.customProgramCacheKey = () => `rekawice12${lekka ? "L" : ""}`;
-  m.userData.rekawice = true;
+  m.customProgramCacheKey = () => `rekawice20${lekka ? "L" : ""}`;
+  m.userData.rekawice = true; m.userData.rekawiceDane = { bramkarskie: br, detale: r.detale, kolor: r.kolor, akcent: `#${akc.getHexString()}`, napis: r.napis, marka: r.marka };
   return m;
 }
 
@@ -522,6 +476,12 @@ if (bzG > 0.5) {
 }`);
   });
   ud.lajkryU = U; return U;
+}
+
+/** 2.2.0: rękawice na złożonej postaci — współrzędne i grubość dłoni oraz mankiet z siatki tej osoby (rekawice3d). */
+export function nalozRekawice3d(korzen: THREE.Object3D, lekka = false): void {
+  const dl: THREE.SkinnedMesh[] = []; korzen.traverse((o) => { const m = o as THREE.SkinnedMesh; if (m.isSkinnedMesh && m.userData.czesc === "Dlonie" && (m.material as THREE.Material).userData?.rekawiceDane) dl.push(m); });
+  for (const m of dl) { wspolrzedneDloni(m); dodajMankiet(korzen, (m.material as THREE.Material).userData.rekawiceDane as MankietDane, lekka || !("roughness" in m.material)); }
 }
 
 /** Ustawienia bielizny postaci zapisane przez stworzModel (g.userData.bielizna) — nakładane na skórę po twarzy (stworzPostac). */

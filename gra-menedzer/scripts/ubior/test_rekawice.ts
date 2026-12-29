@@ -25,6 +25,6 @@ export function sprawdzRekawice(ok: (w: boolean, opis: string) => void): string 
   ok(slabe === 0, `pary bramkarzy różniące się mniej niż 3 cechami: ${slabe} z ${par}`);
   // stałość: druga rejestracja klubu i kolejny odczyt nie zmieniają pary; nawyk hali i plaży
   for (const { z, k } of br.slice(0, 200)) { rejestrujKlubSprzetu(s as never, k.id); ok(rekawiceZRejestru({ id: z.id, dna: z.dna }, { sezon: s.sezon }).odcisk === R.get(z.id)!.odcisk, `${z.nazwisko}: para zmieniła się między meczami`); }
-  const f = br.filter(({ z }) => graWRekawicachFP(z, "futsal")).length / br.length, pl = br.filter(({ z }) => graWRekawicachFP(z, "plaza")).length / br.length; ok(f > 0.38 && f < 0.52 && pl > 0.73 && pl < 0.87, `rękawice w hali ${f.toFixed(2)}, na plaży ${pl.toFixed(2)}`);
+  const PR = Array.from({ length: 6000 }, (_, i) => ({ id: `jr${i}`, dna: (i * 2654435761) >>> 0 })), udzial = (d: "futsal" | "plaza") => PR.filter((z) => graWRekawicachFP(z as never, d)).length / PR.length, f = udzial("futsal"), pl = udzial("plaza"); /* stała próba: losowy świat z 370 bramkarzami wahał się o ±7 pkt */ ok(f > 0.42 && f < 0.48 && pl > 0.77 && pl < 0.83, `rękawice w hali ${f.toFixed(2)}, na plaży ${pl.toFixed(2)}`);
   return `RĘKAWICE BRAMKARSKIE: ${br.length} bramkarzy, powtórek ${dubli}; ${par} zestawień meczowych, najmniejsza różnica ${min} cech; najdłuższy napis ${dlugi}`;
 }
