@@ -34,7 +34,7 @@ function nakrycie(u: UbiorOsoby): THREE.Object3D | null {
     const den = new THREE.Mesh(geo("czapkaP", () => new THREE.CylinderGeometry(0.12, 0.11, 0.08, 16)), std(u.kolorCzapki)); den.position.y = 0.03; g.add(den);
     const otok = new THREE.Mesh(geo("czapkaPO", () => new THREE.CylinderGeometry(0.112, 0.112, 0.025, 16)), std("#0d0d0d")); otok.position.y = 0.0; g.add(otok);
     const daszek = new THREE.Mesh(geo("czapkaPD", () => new THREE.BoxGeometry(0.16, 0.01, 0.08)), std("#0d0d0d", { roughness: 0.3 })); daszek.position.set(0, -0.005, 0.12); g.add(daszek);
-  } else if (u.czapka === "kominiarka" || prew) {
+  } else if (u.czapka === "kominiarka") {
     // 2.2.0: dzianina przylega do głowy i szyi, z otworem na oczy (dotąd gładka kula zakrywająca całą głowę)
     const k = new THREE.Mesh(geo("kaptur", () => { const b = new THREE.SphereGeometry(1, 28, 26).scale(0.1, 0.157, 0.137), P = b.getAttribute("position"), I = b.index!, w: number[] = [];
       for (let t = 0; t < I.count; t += 3) { const s = [0, 1, 2].map((q) => { const i = I.getX(t + q); return [P.getX(i), P.getY(i), P.getZ(i)]; }), y = (s[0][1] + s[1][1] + s[2][1]) / 3, x = Math.abs(s[0][0] + s[1][0] + s[2][0]) / 3, z = (s[0][2] + s[1][2] + s[2][2]) / 3; if (!(z > 0.05 && x < 0.062 && y > -0.026 && y < 0.02)) w.push(I.getX(t), I.getX(t + 1), I.getX(t + 2)); }
@@ -111,7 +111,7 @@ export function postacZUbioru(u: UbiorOsoby, o: OpcjeOsoby3D = {}, rekwizyty = t
   if (u.czapka === "zimowa" || u.czapka === "z daszkiem" || u.szalik)
     dodajCzapkeISzalik(p, { czapka: u.czapka === "zimowa" || u.czapka === "z daszkiem" ? u.czapka : "brak", szalik: u.szalik, kolor: u.kolorCzapki, dodatek: u.barwyKlubu?.[1] ?? u.dodatek, barwyKlubu: u.barwyKlubu, pompon: true } as Parameters<typeof dodajCzapkeISzalik>[1]);
   const prew = u.rola === "policjant" && u.czapka === "kask"; if (prew) rynsztunek(p, u.kolorCzapki, u.akcesoria.includes("tarcza"), !!o.lekka); // oddział prewencji
-  const n = prew ? null : nakrycie(u); if (n) naGlowie(p, n); if (u.czapka === "kominiarka") { const w: THREE.Object3D[] = []; p.g.traverse((o) => { if (o.userData.czesc === "WlosyKarty") w.push(o); }); for (const o of w) o.removeFromParent(); } // włosy pod dzianiną
+  const n = prew ? null : nakrycie(u); if (n) naGlowie(p, n); if (u.czapka === "kominiarka" || prew) { const w: THREE.Object3D[] = []; p.g.traverse((o) => { if (o.userData.czesc === "WlosyKarty") w.push(o); }); for (const o of w) o.removeFromParent(); } // włosy pod dzianiną
   // 2.2.0: czapka, kask i szalik na każdym planie (jak czapka zawodnika) — na planie średnim osoba nagle była bez czapki
   if (n && !n.name) n.name = "nakrycieGlowy";
   for (const nz of ["czapkaZimowa", "szalikSztabu", n?.name ?? ""]) if (nz) p.rig?.korzen.getObjectByName(nz)?.traverse((o) => { if ((o as THREE.Mesh).isMesh) o.userData.wszystkieLod = true; });
