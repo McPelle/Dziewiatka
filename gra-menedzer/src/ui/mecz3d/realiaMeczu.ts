@@ -6,17 +6,13 @@
 // Bez losowania i bez three.js; błąd danych = zachowanie jak dotąd.
 import type { MeczLive } from "../../engine/meczNaZywo";
 import type { StanGry } from "../../engine/types";
-import { jestDerby } from "../../engine/derby";
 import { okazjeMeczu } from "../../engine/generatorKibicow/okazje";
 import { zaslonyUefa } from "../../engine/generatorSponsorow";
 import { DEBIUT_LM_OD, debiutantLM, fazaZDebiutem } from "../../engine/debiutLM";
-import { cieszynkaMeczu } from "../../engine/szatnia/cieszynki";
-import { cieszynkaNaGol } from "../../engine/kreatorZawodnika/api3d";
 import { zaslonNaKoszulce, zaslonyDotycza } from "../three/realizm3d/zaslonySponsorow";
-import { planCieszynki, type PlanCieszynki } from "../three/realizm3d/cieszynki";
 import { naszywkaProjektu, type StrojMeczu } from "../naszywkiObraz";
 
-export function derbyMeczu(s: StanGry, m: MeczLive): string | null { try { return jestDerby(s, m.dom.klubId, m.gosc.klubId); } catch { return null; } }
+export { derbyMeczu, planCieszynkiGola } from "./cieszynkaGola";
 /** Powód żałoby w tym meczu albo null (jak three/Mecz3D). */
 export function zalobaMeczu(s: StanGry, m: MeczLive): string | null {
   try { const d = s.kluby[m.dom.klubId], g = s.kluby[m.gosc.klubId]; return d && g && okazjeMeczu(s, d, g, {}).some((x) => x.typ === "pamiec") ? "pamięć zmarłego kibica" : null; } catch { return null; }
@@ -38,15 +34,4 @@ export function naszywkiDebiutu(sm: StrojMeczu): StrojMeczu["projekt"] | null {
 export function debiutuje(s: StanGry, id: string, data: Date | undefined): boolean {
   if (!data) return false; const d2 = (n: number) => String(n).padStart(2, "0");
   try { return debiutantLM(s, id, `${data.getFullYear()}-${d2(data.getMonth() + 1)}-${d2(data.getDate())}`); } catch { return false; }
-}
-/** Plan cieszynki strzelca. `klucz` — klucz zagrania odgrywacza („dom|gość|połowa|minuta|nr”): minuta i bilans liczone z niego i z listy
- *  goli do tej minuty, nie z żywego stanu — odtwarzanie z migawki i powtórki dają to samo. */
-export function planCieszynkiGola(s: StanGry, m: MeczLive, kto: string, klucz: string): PlanCieszynki {
-  const z = s.zawodnicy[kto]; if (!z) return { typ: 0, wariant: "brak", koledzy: true };
-  const cz = klucz.split("|"), pol = Number(cz[2]), min = Number(cz[3]), dom = z.klubId === m.dom.klubId || m.dom.naBoisku.includes(kto);
-  let firmowa: number | undefined; try { firmowa = cieszynkaNaGol(z, { wazny: false, klucz: `${m.dom.klubId}|${m.gosc.klubId}|${klucz}` }).id3d; } catch { /* z DNA */ }
-  try { firmowa = cieszynkaMeczu(s, z, firmowa); } catch { /* z profilu */ }
-  if (!Number.isFinite(min)) return { typ: Math.max(0, Math.min(5, firmowa ?? 0)) as PlanCieszynki["typ"], wariant: "brak", koledzy: true };
-  let bilans = 0; for (const g of m.gole) if ((g.pol ?? pol) < pol || ((g.pol ?? pol) === pol && g.min <= min)) bilans += (g.klubId === m.dom.klubId) === dom ? 1 : -1;
-  return planCieszynki({ klucz: kto, firmowa, wyjazd: !dom, derby: !!derbyMeczu(s, m), minuta: min, bilans, karne: !!m.karne });
 }

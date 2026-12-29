@@ -12,7 +12,7 @@ import { decyzjeTicku, type MigawkaSwiata } from "../../engine/aiZawodnika3d";
 import { aiSedziowDlaRdzenia, kontekstMinuty, type MigawkaSedziow } from "../../engine/aiSedziow3d";
 import { planZespolu } from "../../engine/taktykaZespolu/plan";
 import { rozegranieRoznego } from "../../engine/taktykaZespolu/sfg";
-import { planCieszynkiGola } from "./realiaMeczu";
+import { planCieszynkiGola } from "./cieszynkaGola";
 import { charakterBramkarza } from "../three/realizm3d/stylGry";
 
 export function skladyMeczu(s: StanGry, m: MeczLive): SkladOdgrywacza[] {
