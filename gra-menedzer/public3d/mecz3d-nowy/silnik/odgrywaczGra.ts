@@ -17,7 +17,7 @@ import { ZapisRuchu } from "./obraz/zapisRuchu";
 import { ZapisSedziow } from "./obraz/widokSedziego";
 import type { ZleceniePowtorki } from "./obraz/powtorki";
 import { Przerwy } from "./przerwy";
-import { HX, kl, type Umiejetnosci } from "./gra/model";
+import { HX, kl, type Styl, type Umiejetnosci } from "./gra/model";
 
 export interface DaneZawodnika { nazwisko: string; numer: number; wzrost: number; lewa: boolean; slaba: number; kondycja: number; u: Umiejetnosci }
 export interface OpcjeGry {
@@ -25,6 +25,7 @@ export interface OpcjeGry {
   pogoda?: { mokro?: boolean; snieg?: boolean }; /** minuty prawdziwego czasu na połowę */ minuty?: number; /** 0 łatwy … 3 mistrz */ poziom?: number; /** pomoc przy podaniach: 0 pełna, 1 częściowa, 2 ręczna */ pomoc?: 0 | 1 | 2; /** gracz steruje tylko jednym zawodnikiem (kariera zawodnika) */ zablokowany?: boolean;
   aiSedziow?: (m: MigawkaSedziow & { t0: number }) => DecyzjeSedziow; cieszynka?: (kto: string, klucz: string) => number;
   /** oczekiwane gole na minutę obu drużyn z modelu wyniku gry (engine/meczNaZywo: tempoGoli) — składy, taktyka, forma, pogoda, stan meczu */ tempo?: () => [number, number];
+  /** styl gry drużyny z taktyki gracza albo charakteru trenera */ styl?: (sd: Strona) => Styl;
 }
 /** Ile goli na drużynę daje sam silnik przy równych siłach (mecz 2×3 min) i jak rosną z różnicą umiejętności — zmierzone: test-silnika.mjs --sila. */
 const BAZA_GOLI = 0.78, WPLYW_SIL = 2.4, /** poprawka z regresji „gole na boisku kontra model” (test-silnika.mjs --model) */ KOR_POZIOM = 1.27, KOR_NACHYLENIE = 0.9;
@@ -61,15 +62,17 @@ export class OdgrywaczGra implements Boisko {
   /** Miejsca w bloku ze slotów (start, zmiana ustawienia, zmiana zawodnika). */
   private uloz(sl: SkladOdgrywacza[]) { for (const sd of [0, 1]) { const l = sl.filter((q) => q.sd === sd); for (const q of l) { const z = this.g.po.get(q.id); if (!z) continue; const [linia, gl, bok] = SLOTY[q.slot] ?? SLOTY.SP, tacy = l.filter((o) => o.slot === q.slot); z.slot = q.slot; z.br = q.bramkarz; z.linia = q.bramkarz ? 0 : linia; z.gl = gl; z.bok = bok || (q.bramkarz ? 0 : ROZSTAW[Math.min(4, tacy.length)][tacy.indexOf(q)] ?? 0); } } }
   /** Taktyka z silnika: blok obu drużyn (linia obrony, pressing, długość, szerokość). */
-  private bloki() { const b = this.o.m.blok; if (!b) return; for (const [i, x] of [b.dom, b.gosc].entries()) this.g.dr[i].blok = { linia: x.linia, pressing: x.pressing, dlugosc: x.dlugosc, szerokosc: x.szerokosc, intensywnosc: x.intensywnosc, pulapka: x.pulapka }; }
+  private bloki() { if (this.o.styl) for (const D of this.g.dr) try { D.styl = this.o.styl(D.sd); } catch { /* zostaje zwyczajny */ } const b = this.o.m.blok; if (!b) return; for (const [i, x] of [b.dom, b.gosc].entries()) this.g.dr[i].blok = { linia: x.linia, pressing: x.pressing, dlugosc: x.dlugosc, szerokosc: x.szerokosc, intensywnosc: x.intensywnosc, pulapka: x.pulapka }; }
 
   /** scenki w przerwach w grze (kartka, zmiana, zejście, zbliżenia) */ readonly przerwy = new Przerwy(this); /** numery cięć sędziów (przestawieni na scenkę) */ readonly nrS: Record<string, number> = {};
   /** odbicie boiska w obrazie: w 2. połowie strony się zmieniają */ get f(): 1 | -1 { const p = this.o.m.polowa; return p === 2 || p === 4 ? -1 : 1; }
   ustawGest(id: string, co: string, od: number, do_: number) { this.gesty.set(id, { co, od, do: do_ }); }
   zszedl(z: Zaw) { this.ciala.delete(z.id); this.zeszli.push(z.c); }
   poZmianie() { this.uloz(this.o.sloty()); }
+  /** powtórka gola się skończyła: ustawienie na środku od razu, bez drugiego kawałka radości */ poPowtorce() { if (this.g.faza === "gol") this.g.tFazy = 99; }
+  get poGolu(): boolean { return this.g.faza === "gol"; }
   /** gole gospodarzy minus gości (z pierwszym meczem dwumeczu) */ przewagaGoli(): number { const m = this.o.m, b = m.puchar?.bilans; return m.gd + (b?.d ?? 0) - m.gg - (b?.g ?? 0); }
-  /** chwila gwizdka za 8 sekund bramkarza (napis w scenie) */ napis8 = -99; private chceKoniec = false; private nUrazow = -1;
+  /** chwila gwizdka za 8 sekund bramkarza (napis w scenie) */ napis8 = -99; private seriaKoniec = false; private chceKoniec = false; private nUrazow = -1;
 
   // ——— to, co czyta scena ———
   get pilka(): StanPilki { return this.przedStartem ?? this.g.b; }
@@ -84,7 +87,7 @@ export class OdgrywaczGra implements Boisko {
   wyskokGlowki(): number { return 0; }
   odlozPilke(x: number, z: number): void { this.przedStartem = nowaPilka(x, z); }
   /** Minuta zegara dobiegła końca (albo jest coś pilnego do zapisania) i scena może pobrać następną. */
-  get gotowa(): boolean { this.zywy = Date.now(); const m = this.o.m, g = this.g; if (m.karne) return !g.seria || !!this.seriaWyn; if (this.pilne()) return true; if (g.zegar < this.minutaDo * 60) return false;
+  get gotowa(): boolean { this.zywy = Date.now(); const m = this.o.m, g = this.g; if (m.karne) return !g.seria || (!!this.seriaWyn && (!this.seriaKoniec || !this.nagrywaj || this.przerwy.koniecOkresu(true))); if (this.pilne()) return true; if (g.zegar < this.minutaDo * 60) return false;
     const prog = [45, 90, 105, 120][m.polowa - 1] ?? 999, kon = prog + ((m.polowa < 3 ? m.dolicz?.[m.polowa - 1] : m.dolDog?.[m.polowa - 3]) ?? 0), o = g.wl; if (m.min < prog || m.min < kon - 1 || m.koniec) return true; // doliczony czas jest znany dopiero od 45. (90.) minuty
     if (((o && g.b.p[0] * g.dr[o.sd].kier > 26) || g.strzal || g.faza === "gol") && g.zegar < this.minutaDo * 60 + 40) return false; // sędzia nie kończy połowy w trakcie ataku
     if (!this.nagrywaj) return true; this.chceKoniec = true; return this.koniecGotowy; }
@@ -98,7 +101,7 @@ export class OdgrywaczGra implements Boisko {
       case "glowka": return { poza: "glowka", za: a.kontakt - a.t, zostalo };
       case "piastka": return { poza: "bramkarzPiastkowanie", za: a.kontakt - a.t, zostalo };
       case "parada": if (a.noga) return { poza: "bramkarzNoga", ...(a.tk ? { za: a.tk - a.t } : { t: a.t }), zostalo, kier: (a.s * (z.c.h[0] >= 0 ? -1 : 1)) as 1 | -1 }; return { poza: "rzut", ...(a.tk ? { za: a.tk - a.t } : { t: a.t }), zostalo, kier: (a.s * (z.c.h[0] >= 0 ? -1 : 1)) as 1 | -1, wysoka: a.y > 1.45, parada: a.przerzut ? "przerzut" : "bok" }; /* klip „L” leci w lewo zawodnika, a s = +1 to jego prawa strona, gdy patrzy ku +x */
-      case "wslizg": return { poza: "wslizg", t: a.t, zostalo }; case "upadek": return a.t < 0.6 ? { poza: "lezy", t: a.t, zostalo } : { poza: "wstawanieBrzuch", t: a.t < 1.1 ? 0.08 : 0.08 + (a.t - 1.1) * 1.3, zostalo }; /* klip upadku kończy się z nogami w górze — uderzenie o murawę i leżenie bierze początek wstawania */ case "chwyt": return { poza: a.niski ? "bramkarzChwytNiski" : "bramkarzChwytKlatka", za: -a.t, zostalo };
+      case "wslizg": return { poza: "wslizg", t: a.t, zostalo }; case "upadek": if (a.koniec > 5 && a.t > a.koniec - 2.65) return { poza: "wstawaniePlecy", t: a.t - a.koniec + 2.65, zostalo }; /* po opatrzeniu wstaje z pleców */ return a.t < 0.6 ? { poza: "lezy", t: a.t, zostalo } : { poza: "wstawanieBrzuch", t: a.t < 1.1 ? 0.08 : 0.08 + (a.t - 1.1) * 1.3, zostalo }; /* klip upadku kończy się z nogami w górze — uderzenie o murawę i leżenie bierze początek wstawania */ case "chwyt": return { poza: a.niski ? "bramkarzChwytNiski" : "bramkarzChwytKlatka", za: -a.t, zostalo };
       case "przyjecie": return { poza: a.czym === "udo" ? "przyjecieUdo" : "przyjecieKlatka", za: -a.t, zostalo }; case "wstaje": return { poza: "wstawanieBrzuch", t: 0.45 + a.t * 2.3, zostalo }; case "zwod": return { poza: "zwod", zostalo, kier: -a.s as 1 | -1 }; case "odbior": return { poza: "podanie", za: a.kontakt - a.t, zostalo, noga: this.g.nogaDoPilki(z) };
     }
   }
@@ -137,12 +140,14 @@ export class OdgrywaczGra implements Boisko {
   /** gesty samą górą ciała: ręce na głowie po zmarnowanej okazji i stracie gola */ private gesty = new Map<string, { co: string; od: number; do: number }>();
   /** Przepychanie w polu karnym przed rożnym i wolnym oraz bark w bark w biegu do piłki — gest rąk i tułowia. */
   private kontaktyCial() {
+    if (this.g.faza === "gra" && this.g.wl) for (const z of this.g.dr[this.g.wl.sd].z) if (z.bieg && !z.poza && !z.a && z !== this.g.wl && !this.gesty.has(z.id) && this.t - (this.wolal.get(z.id) ?? -9) > 7 && hash(z.id + Math.floor(this.t)) % 5 === 0) { this.wolal.set(z.id, this.t); this.ustawGest(z.id, "wolaPilke", this.t, this.t + 0.95); } // wychodzi na wolne pole i pokazuje ręką, że chce piłkę
     const g = this.g, t = this.t, w = g.faza === "wznowienie" && (g.wzn?.typ === "rozny" || (g.wzn?.typ === "wolny" && g.wzn.dg < 38)); if (!w && g.faza !== "gra") return; const los = (a: Zaw, b: Zaw) => (hash(a.id + b.id + Math.floor(t * 1.1)) % 100) / 100;
     for (const a of g.dr[0].z) { if (a.poza || a.br || a.a) continue; for (const b of g.dr[1].z) { if (b.poza || b.br || b.a) continue; const dx = b.c.p[0] - a.c.p[0], dz = b.c.p[1] - a.c.p[1], d = Math.hypot(dx, dz); if (d > (w ? 1.35 : 0.8)) continue;
       if (w) { if (Math.abs(a.c.p[0]) > HX - 18 && los(a, b) < 0.55) for (const q of [a, b]) if (!this.gesty.has(q.id)) this.ustawGest(q.id, "przepychanie", t, t + 0.8 + los(b, a) * 0.6); continue; }
       const va = Math.hypot(...a.c.v), vb = Math.hypot(...b.c.v); if (va < 3.2 || vb < 3.2 || (a.c.v[0] * b.c.v[0] + a.c.v[1] * b.c.v[1]) / (va * vb) < 0.75 || (g.wl !== a && g.wl !== b && g.adresat !== a && g.adresat !== b && Math.min(g.odl(a, g.b.p[0], g.b.p[2]), g.odl(b, g.b.p[0], g.b.p[2])) > 2.5)) continue;
       for (const [q, x, z] of [[a, dx, dz], [b, -dx, -dz]] as const) if (!this.gesty.has(q.id)) this.ustawGest(q.id, x * q.c.h[1] - z * q.c.h[0] > 0 ? "barkWBarkL" : "barkWBarkP", t, t + 0.55); } }
   }
+  private wolal = new Map<string, number>();
   private gest(id: string): string | undefined { const q = this.gesty.get(id); if (!q || this.t < q.od) return undefined; if (this.t > q.do) { this.gesty.delete(id); return undefined; } return q.co; }
   private stopy = new Map<string, { przed: Kontakt | null; po: Kontakt | null }>();
   /** Gdzie jest kostka, gdy stopa dotyka piłki w (x, z) i pcha ją w stronę (kx, kz) — bez kierunku: od ciała. */
@@ -185,13 +190,14 @@ export class OdgrywaczGra implements Boisko {
       case "obrona": if (this.strzal) this.strzal.celny = true; this.zapis.push({ r: "obrona", sd: sd!, kto: id, x: b[0], z: b[2], celny: e.chwyt }); this.punkt(b[0], b[2], id, "obrona", b[1]); this.strzal = null; { const s = this.ostStrzal; if (s && this.t - s.t < 2.5 && (e.chwyt ? s.xg > 0.16 : s.xg > 0.06 || (s.kmh > 88 && s.dg < 28)) && !g.seria) this.zlecPowtorke({ r: "obrona", t: this.t, tS: s.t, kto: id!, ofiara: s.kto, x: b[0], z: b[2], kmh: s.kmh }); } return this.pokaz({ typ: "obrona", kto: id, sd, x: b[0], z: b[2], ...(this.ostStrzal && this.t - this.ostStrzal.t < 3 ? { ofiara: this.ostStrzal.kto } : {}) }); // belka „strzały” w oprawie liczy strzelca, nie bramkarza
       case "slupek": { const s = e.strzelec; if (s && this.strzal) { this.zapis.push({ ...this.strzal, r: "slupek" }); this.punkt(b[0], b[2], s.id, "slupek", b[1]); const q = this.ostStrzal; if (q && this.t - q.t < 3 && !g.seria) this.zlecPowtorke({ r: "slupek", t: this.t, tS: q.t, kto: s.id, x: b[0], z: b[2], kmh: q.kmh }); } return this.pokaz({ typ: "slupek", kto: s?.id, sd: s?.sd, x: b[0], z: b[2] }); }
       case "odBramki": { const s = this.strzal; if (e.strzelec && s) this.zapis.push({ ...s, r: "pudlo", x: b[0], z: b[2] }); this.strzal = null; { const q = this.ostStrzal; if (e.strzelec && q && this.t - q.t < 3 && q.xg > 0.05) { this.ustawGest(q.kto, "lawkaZaGlowe", this.t + 0.15, this.t + 2.6); this.przerwy.twarz(e.strzelec, 0.45, 1.65); if (g.nast) g.nast.czas = Math.max(g.nast.czas, 2.25); } if (e.strzelec && q && this.t - q.t < 3 && q.xg > 0.07) this.zlecPowtorke({ r: "pudlo", t: this.t, tS: q.t, kto: q.kto, x: b[0], z: b[2], kmh: q.kmh }); this.przerwaDoPowtorki(2.2); } return this.pokaz({ typ: "obok", kto: e.strzelec?.id, sd: e.strzelec?.sd, x: b[0], z: b[2] }); }
-      case "roznyDany": this.strzal = null; this.zapis.push({ r: "rozny", sd: e.sd, x: b[0], z: b[2] }); if (this.zlec?.r === "obrona" && g.po.has(this.zlec.kto)) this.przerwy.twarz(g.po.get(this.zlec.kto)!, 0.95, 1.4); this.przerwaDoPowtorki(2.5); return; case "aut": return this.pokaz({ typ: "aut", sd: e.sd, x: b[0], z: b[2] });
+      case "roznyDany": this.strzal = null; this.zapis.push({ r: "rozny", sd: e.sd, x: b[0], z: b[2] }); if (this.zlec?.r === "obrona" && g.po.has(this.zlec.kto)) { const br = g.po.get(this.zlec.kto)!; g.na(br.sd).filter((q) => q !== br && g.odl(q, br.c.p[0], br.c.p[1]) < 15).slice(0, 3).forEach((q, i) => this.ustawGest(q.id, "klaszcze", this.t + 0.5 + i * 0.35, this.t + 1.9 + i * 0.35)); } /* koledzy biją brawo bramkarzowi */ if (this.zlec?.r === "obrona" && g.po.has(this.zlec.kto)) this.przerwy.twarz(g.po.get(this.zlec.kto)!, 0.95, 1.4); this.przerwaDoPowtorki(2.5); return; case "aut": return this.pokaz({ typ: "aut", sd: e.sd, x: b[0], z: b[2] });
       case "piastka": return this.pokaz({ typ: "odbior", kto: id, sd, x: b[0], z: b[2] }); case "osiem": this.zapis.push({ r: "rozny", sd: (1 - sd!) as Strona, x, z }); this.napis8 = this.t; return;
       case "korzysc": this.korzyscT = { t: this.t, sd: (1 - sd!) as Strona }; this.zapis.push({ r: "korzysc", sd: sd!, kto: id, x: e.x, z: e.z }); return;
       case "spalony": { this.zapis.push({ r: "spalony", sd: sd!, kto: id, x, z }); this.punkt(x, z, id, "spalony"); const cm = Math.max(1, Math.round((e.nap - e.linia) * g.dr[sd!].kier * 100)); if (e.nap * g.dr[sd!].kier > 14) { this.zlecPowtorke({ r: "spalony", t: e.tPod, kto: id!, x: e.nap, z, linia: e.linia, nap: e.nap, cm }); this.przerwaDoPowtorki(1.6); } return this.pokaz({ typ: "spalony", kto: id, sd, x, z, spal: { linia: e.linia, nap: e.nap, cm } }); }
       case "faul": { const kartka = e.kartka === 2 ? "czerwona" as const : e.kartka === 1 ? "zolta" as const : undefined; this.zapis.push({ r: "faul", sd: sd!, kto: id, x: e.x, z: e.z, kartka, karny: e.karny }); this.punkt(e.x, e.z, e.ofiara.id, "faul"); if (kartka === "czerwona") this.pilneT = this.t; if (kartka) this.przerwy.kartka(k!, kartka); if (kartka || e.karny || Math.hypot(HX - Math.abs(e.x), e.z) < 24) { this.zlecPowtorke({ r: "faul", t: this.t, kto: id!, ofiara: e.ofiara.id, x: e.x, z: e.z }, !!kartka || e.karny, 45); this.przerwaDoPowtorki(2); } return this.pokaz({ typ: "faul", kto: id, sd, ofiara: e.ofiara.id, kartka, x: e.x, z: e.z }); }
       case "ustawienie": { const w = ({ rozny: "rozny", wolny: "wolny", karny: "karny" } as const)[e.typ as "rozny"]; if (w) this.pokaz({ typ: w, kto: e.kto.id, sd: e.sd, x: e.x, z: e.z }); return; }
-      case "seria": this.seriaWyn = { gol: e.gol, obrona: e.obrona }; this.strzal = null; if (e.gol) this.pokaz({ typ: "gol", kto: id, sd, x: b[0], z: b[2] }); return;
+      case "seria": { this.seriaWyn = { gol: e.gol, obrona: e.obrona }; this.strzal = null; const K = this.o.m.karne, w: [boolean[], boolean[]] = [[...(K?.d ?? [])], [...(K?.g ?? [])]]; w[sd!].push(e.gol); const n = w.map((q) => q.length), tr = w.map((q) => q.filter(Boolean).length), zost = n.map((q) => Math.max(0, 5 - q)), kto = n[0] >= 5 && n[1] >= 5 ? (n[0] === n[1] && tr[0] !== tr[1] ? (tr[0] > tr[1] ? 0 : 1) : null) : tr[0] > tr[1] + zost[1] ? 0 : tr[1] > tr[0] + zost[0] ? 1 : null;
+        if (kto !== null) { this.seriaKoniec = true; this.przerwy.koniecOkresu(true, kto, g.bramkarz(kto) ?? undefined); } else { if (!e.gol) this.ustawGest(id!, "lawkaZaGlowe", this.t + 0.2, this.t + 2); this.przerwy.twarz(k!, 0.4, 1.4); } /* po pudle twarz strzelca; po ostatnim karnym drużyna biegnie do bramkarza */ if (e.gol) this.pokaz({ typ: "gol", kto: id, sd, x: b[0], z: b[2] }); return; }
       case "gol": { g.na((1 - e.sd) as Strona).forEach((q, i) => { if (Math.hypot(q.c.p[0] - b[0], q.c.p[1] - b[2]) < 26 && (hash(q.id + this.nr) + i) % 3 === 0) this.gesty.set(q.id, { co: "lawkaZaGlowe", od: this.t + 0.5 + (i % 4) * 0.25, do: this.t + 3 + (i % 3) * 0.4 }); }); if (this.strzal) this.strzal.celny = true; this.zapis.push({ r: "gol", sd: e.sd, kto: id, asysta: e.asysta?.id, x: this.strzal?.x ?? b[0], z: this.strzal?.z ?? b[2], dg: e.dg, glowa: e.glowa, typ: e.samoboj ? "samoboj" : e.karny ? "karny" : "gol" }); this.punkt(b[0], b[2], id, "gol", b[1]); this.strzal = null; this.pilneT = this.t;
         if (!e.samoboj) this.cieszy = { kto: id!, id3d: this.o.cieszynka?.(id!, `${this.o.m.min}|${this.zdarzenia.length}`) ?? 0, od: this.t + 0.5, do: this.t + 5.2 }; this.czekaja.push({ t: this.t, typ: "gol", kto: id, sd: e.sd, x: b[0], z: b[2] }); return; } // scena pokazuje gola po zapisaniu go w meczu — wynik i plansza razem z obrazem
       default: return;
@@ -208,7 +214,7 @@ export class OdgrywaczGra implements Boisko {
   }
   minuta(w: WejscieMinuty) {
     const m = this.o.m, g = this.g; this.tMinuty = this.t; if (this.nUrazow >= 0) for (const u of m.urazy.slice(this.nUrazow)) { const z = g.po.get(u.id); if (z && this.ciala.has(u.id)) this.przerwy.uraz(z); } this.nUrazow = m.urazy.length; if (m.karne && this.koniecGotowy) { this.chceKoniec = this.koniecGotowy = false; this.przerwy.nowyOkres(); } if (this.pilneT >= 0) { this.pilneT = -1; this.zdarzenia.push(...this.czekaja.splice(0)); } if (w.naBoisku) this.zgodnosc(w.naBoisku, w.nowi ?? []);
-    if (m.karne) { if (!m.karne.zwyciezca) { const kD = m.karne, dom = (kD.pierwszy ?? "dom") === "dom" ? kD.d.length <= kD.g.length : kD.d.length < kD.g.length, l = dom ? kD.wykD : kD.wykG; g.karnySerii(dom ? 0 : 1, l[(dom ? kD.d : kD.g).length % Math.max(1, l.length)]); } return; }
+    if (m.karne) { if (!m.karne.zwyciezca) { const kD = m.karne, dom = (kD.pierwszy ?? "dom") === "dom" ? kD.d.length <= kD.g.length : kD.d.length < kD.g.length, l = dom ? kD.wykD : kD.wykG; g.karnySerii(dom ? 0 : 1, l[(dom ? kD.d : kD.g).length % Math.max(1, l.length)]); if (g.nast && this.nagrywaj) g.nast.czas = 2.1; } return; }
     if (m.polowa !== this.polowa) this.nowaPolowa(); this.bloki(); for (const z of g.zaw) { const kond = this.o.kondycja(z.id); if (!z.poza) z.c.zmecz = Math.max(z.c.zmecz * 0.98, kl((92 - kond) / 100, 0, 0.7)); }
     this.dopasuj(); this.minutaDo = m.min; if (g.zegar < (m.min - 1) * 60) g.zegar = (m.min - 1) * 60; // mecz dograny poza boiskiem (2D) — zegar dogania
   }

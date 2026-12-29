@@ -6,7 +6,9 @@ import type { StanGry } from "../../../src/engine/types";
 import type { Odgrywacz, OpcjeOdgrywacza } from "../../../src/ui/mecz3d/rdzen/odgrywacz";
 import { detale, IDX, KLUCZE_UM, type KluczUm } from "../../../src/engine/umiejetnosci";
 import { cieszynkaNaGol } from "../../../src/engine/kreatorZawodnika/api3d";
+import { charakterTrenera, type StylTrenera } from "../../../src/engine/generatorAkcji/trenerAI";
 import { OdgrywaczGra, type OpcjeGry } from "../silnik/odgrywaczGra";
+import type { Styl } from "../silnik/gra/model";
 import { nrBoiska, podlaczBoisko } from "./hakBoiska";
 
 export { nastepnaMinuta, wejscieMinuty, znani } from "../../../src/ui/mecz3d/most";
@@ -16,6 +18,15 @@ export const ustawieniaGry: { minuty: number; poziom: number; pomoc: 0 | 1 | 2; 
 export const kluczMinuty = (m: MeczLive) => `${most.kluczMinuty(m)}|${nrBoiska(m)}`;
 export const przedMinuta = (m: MeczLive): most.PrzedMinuta => ({ ...most.przedMinuta(m), klucz: kluczMinuty(m) });
 
+/** Styl gry na boisku: u gracza z jego taktyki i instrukcji, u rywala z charakteru trenera; wynik i końcówka zmieniają tempo. */
+const STYLE: Record<StylTrenera, Styl> = { posiadanie: { dlugie: -0.9, skrzydla: 0, tempo: -0.6, kontra: 0, szerokosc: 0.6 }, kontra: { dlugie: 0.3, skrzydla: 0.1, tempo: 0.5, kontra: 1, szerokosc: -0.2 }, dlugie: { dlugie: 1, skrzydla: 0, tempo: 0.6, kontra: 0.3, szerokosc: 0 }, skrzydla: { dlugie: 0, skrzydla: 1, tempo: 0.2, kontra: 0.2, szerokosc: 0.9 }, pressing: { dlugie: -0.2, skrzydla: 0, tempo: 0.5, kontra: 0.5, szerokosc: 0.2 }, bezposredni: { dlugie: 0.5, skrzydla: -0.3, tempo: 0.9, kontra: 0.4, szerokosc: -0.2 } };
+export function stylDruzyny(s: StanGry, m: MeczLive, sd: 0 | 1): Styl {
+  const z = sd ? m.gosc : m.dom, r = (sd ? m.gg - m.gd : m.gd - m.gg), kon = m.min > 72 ? Math.min(1, (m.min - 72) / 14) : 0, w = (a: Styl, b: Styl, k: number): Styl => ({ dlugie: a.dlugie + (b.dlugie - a.dlugie) * k, skrzydla: a.skrzydla + (b.skrzydla - a.skrzydla) * k, tempo: a.tempo + (b.tempo - a.tempo) * k, kontra: a.kontra + (b.kontra - a.kontra) * k, szerokosc: a.szerokosc + (b.szerokosc - a.szerokosc) * k }); let y: Styl;
+  if (z.klubId === s.mojKlub) { const t = s.taktyka, a = t.stylAtaku; y = { dlugie: ({ krotkie: -0.8, mieszane: 0, dlugie: 1, bezposrednie: 0.5 } as Record<string, number>)[t.rozegranie ?? "mieszane"] ?? 0, skrzydla: t.kanal === "skrzydla" ? 1 : t.kanal === "srodek" ? -1 : 0, tempo: t.tempo === "szybkie" ? 0.8 : t.tempo === "wolne" ? -0.8 : 0, kontra: t.kontry ? 1 : 0, szerokosc: t.szerokosc === "szeroka" ? 1 : t.szerokosc === "waska" ? -1 : 0 }; if (a && a !== "normalny") y = w(y, STYLE[a], 0.6); }
+  else { const c = charakterTrenera(s, z.klubId); y = w(STYLE[c.styl], STYLE[c.styl2], 0.3); }
+  return { ...y, tempo: Math.max(-1, Math.min(1.4, y.tempo + kon * (r < 0 ? 0.7 : r > 0 ? -0.7 : 0.1))), dlugie: Math.min(1.2, y.dlugie + (r < 0 ? kon * 0.5 : 0)) };
+}
+
 type Opcje = Partial<OpcjeOdgrywacza> & { aiSesji6?: boolean; graczSd?: 0 | 1; sedziowie?: boolean; klasyczny?: boolean };
 export function odgrywaczMeczu(s: StanGry, m: MeczLive, o: Opcje = {}): Odgrywacz {
   if (o.klasyczny || o.dyscyplina) return most.odgrywaczMeczu(s, m, o); // powtórki akcji z zapisu, hala i plaża — dotychczasowy odgrywacz
@@ -24,7 +35,7 @@ export function odgrywaczMeczu(s: StanGry, m: MeczLive, o: Opcje = {}): Odgrywac
     return { nazwisko: z?.nazwisko ?? "", numer: z?.numer ?? 0, wzrost: z?.wzrost ?? 181, lewa: (z as { noga?: string } | undefined)?.noga === "lewa", slaba: u.slabN || 3, kondycja: z?.kondycja ?? 90, u }; };
   const od = new OdgrywaczGra({ sloty: () => most.skladyMeczu(s, m), kondycja: (id) => s.zawodnicy[id]?.kondycja ?? 85, ziarno: `${most.kluczMinuty(m)}|${(m as { los?: { ziarno: number } }).los?.ziarno ?? 0}`, m, dane, pogoda: o.pogoda, minuty: ustawieniaGry.minuty, poziom: ustawieniaGry.poziom, pomoc: ustawieniaGry.pomoc,
     zablokowany: !!(s as { karieraZawodnika?: unknown }).karieraZawodnika, aiSedziow: o.sedziowie ? most.aiSedziow(s, m) as OpcjeGry["aiSedziow"] : undefined,
-    tempo: () => tempoGoli(s, m),
+    tempo: () => tempoGoli(s, m), styl: (sd) => stylDruzyny(s, m, sd),
     cieszynka: (kto, klucz) => { const z = s.zawodnicy[kto]; try { return z ? cieszynkaNaGol(z, { wazny: false, klucz: `${m.dom.klubId}|${m.gosc.klubId}|${klucz}` }).id3d : 0; } catch { return 0; } } });
   podlaczBoisko(m, od); (globalThis as unknown as { __boisko: OdgrywaczGra }).__boisko = od; // testy i pomiary
   return od as unknown as Odgrywacz;

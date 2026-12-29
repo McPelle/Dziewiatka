@@ -4,7 +4,7 @@
 import { kolizje, krokCiala, obrocKu, wyskok, type Starcie } from "../../../../src/ui/mecz3d/rdzen/ciala";
 import { celuj, kopia, krokPilki, nowaPilka, predkosc, R, type StanPilki, type V3, type WarunkiLotu } from "../../../../src/ui/mecz3d/rdzen/pilka";
 import { G as GRAW, nawierzchnia } from "../../../../src/ui/mecz3d/rdzen/stale";
-import { BY, BZ, bladZagrania, czasDo, czasGora, H, HX, HZ, KARNY, kl, KOLO, lin, Los, podanieZiemia, POLE_KARNE, POLE_KARNE_Z, rampa, STROJ, um, xG, znak, type Cialo, type P2, type Strona, type Umiejetnosci } from "./model";
+import { BY, BZ, bladZagrania, czasDo, czasGora, H, HX, HZ, KARNY, kl, KOLO, lin, Los, podanieZiemia, POLE_KARNE, POLE_KARNE_Z, rampa, STROJ, STYL_ZWYKLY, um, xG, znak, type Cialo, type P2, type Strona, type Styl, type Umiejetnosci } from "./model";
 import { ruchBezPilki, type Blok } from "./siBezPilki";
 import { decyzjaZPilka, kierunekPrzyjecia, wykonawcaSfg, zagranieWznowienia, zPierwszej } from "./siPilka";
 import { ruchBramkarza, rekceBramkarza } from "./siBramkarz";
@@ -36,7 +36,7 @@ export interface Zaw {
   st: { pod: number; podC: number; strz: number; cel: number; odb: number; gole: number; as: number; ob: number; fau: number };
 }
 export interface StatDruzyny { strz: number; cel: number; pos: number; rozne: number; faule: number; spal: number; pod: number; podC: number; odb: number; xg: number }
-export interface Dru { sd: Strona; kier: 1 | -1; z: Zaw[]; gole: number; blok: Blok; st: StatDruzyny; /** linia spalonego rywala w układzie drużyny (atak ku +x) */ spal: number; press: Zaw | null; aseku: Zaw | null; od: number }
+export interface Dru { sd: Strona; kier: 1 | -1; z: Zaw[]; gole: number; blok: Blok; styl: Styl; st: StatDruzyny; /** linia spalonego rywala w układzie drużyny (atak ku +x) */ spal: number; press: Zaw | null; aseku: Zaw | null; od: number }
 export type Zdarzenie =
   | { r: "kop"; kto: Zaw; plan: Plan; v: number; dl: number } | { r: "strzal"; kto: Zaw; v: number; dg: number; xg: number; glowa: boolean } | { r: "przyjecie"; kto: Zaw; przejecie: boolean } | { r: "odbior"; kto: Zaw; komu: Zaw; wslizg: boolean }
   | { r: "zwod" | "wslizg" | "parada" | "wyskok"; kto: Zaw } | { r: "blok"; kto: Zaw; strzal: boolean } | { r: "obrona"; kto: Zaw; chwyt: boolean } | { r: "chwyt"; kto: Zaw } | { r: "piastka"; kto: Zaw } | { r: "slupek"; strzelec: Zaw | null; co: string } | { r: "siatka"; v: number } | { r: "koziol"; v: number } | { r: "dotk"; v: number }
@@ -65,7 +65,7 @@ export class Gra {
   private przedZ = new Float64Array(64);
   constructor(readonly o: OpcjeGry2) {
     this.los = new Los(o.ziarno); const naw = nawierzchnia(o.pogoda ?? {}); this.W = { naw, bramki: true }; this.op = naw.crr * GRAW + 0.12; this.skala = 2700 / (o.minuty * 60);
-    const d = (sd: Strona): Dru => ({ sd, kier: sd ? -1 : 1, z: [], gole: 0, blok: { linia: 38, pressing: 62, dlugosc: 32, szerokosc: 42, intensywnosc: 0.5, pulapka: false }, st: PUSTE(), spal: 0, press: null, aseku: null, od: 0 }); this.dr = [d(0), d(1)];
+    const d = (sd: Strona): Dru => ({ sd, kier: sd ? -1 : 1, z: [], gole: 0, blok: { linia: 38, pressing: 62, dlugosc: 32, szerokosc: 42, intensywnosc: 0.5, pulapka: false }, styl: STYL_ZWYKLY, st: PUSTE(), spal: 0, press: null, aseku: null, od: 0 }); this.dr = [d(0), d(1)];
   }
   /** Przewaga drużyny nad rywalem w skali logarytmicznej (−1…1): pojedynki, przechwyty, zwody. */
   lepsi(sd: Strona) { return kl(Math.log(this.przewaga[sd] / this.przewaga[1 - sd]), -1, 1); }

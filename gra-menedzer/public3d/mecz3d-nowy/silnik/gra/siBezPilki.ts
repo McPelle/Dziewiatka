@@ -20,8 +20,8 @@ const luz = (g: Gra, D: Dru) => STROJ.luz * Math.min(2.2, g.przewaga[1 - D.sd] /
 export function miejsce(g: Gra, D: Dru, z: Zaw, ma: boolean): P2 {
   const k = D.kier, bx = g.bs[0] * k, bz = g.bs[1] * k, gx = kl(bx + HX, 0, 105), bl = D.blok; let gl: number, w: number;
   if (ma) {
-    const L = kl(gx - 31, 15, 61), F = Math.min(D.spal + HX - lin(4, 1.2, rampa(D.spal, 28, 42)), Math.max(gx + 15, 57)), skrz = Math.abs(z.bok) > 0.5, stronaP = z.bok * bz > 0; let q = z.gl; if (z.linia === 1 && skrz) q += gx > 42 ? (stronaP ? 0.3 : 0.14) : 0.06; if (z.linia === 2) q += 0.16 * rampa(gx, 66, 84);
-    gl = L + kl(q, 0, 1) * Math.max(8, F - L); w = z.bok * (skrz ? 30.5 : 25) + (skrz ? bz * 0.06 : bz * 0.3); if (gx > 82 && z.linia === 3 && skrz && !stronaP) w *= 0.45; // przeciwny skrzydłowy schodzi w pole karne
+    const L = kl(gx - 31, 15, 61), F = Math.min(D.spal + HX - lin(4, 1.2, rampa(D.spal, 28, 42)), Math.max(gx + 15 + 9 * D.styl.kontra * (1 - rampa(g.t - g.posOd, 3, 7)), 57)), skrz = Math.abs(z.bok) > 0.5, stronaP = z.bok * bz > 0; let q = z.gl; if (z.linia === 1 && skrz) q += gx > 42 ? (stronaP ? 0.3 : 0.14) : 0.06; if (z.linia === 2) q += 0.16 * rampa(gx, 66, 84);
+    gl = L + kl(q, 0, 1) * Math.max(8, F - L); w = z.bok * (skrz ? 30.5 : 25) * (1 + 0.13 * D.styl.szerokosc) + (skrz ? bz * 0.06 : bz * 0.3); if (gx > 82 && z.linia === 3 && skrz && !stronaP) w *= 0.45; // przeciwny skrzydłowy schodzi w pole karne
   } else {
     let L = kl(bl.linia + (gx - 56) * 0.46, 8, bl.linia + 9); if (g.wl && g.wl.sd !== D.sd && gx < 72 && gx > 30) L -= 4.5 * (1 - g.presja(g.wl)); L = Math.min(L, Math.max(5.5, gx - 7)); /* nikt nie naciska na piłkę — linia się cofa */ if (gx < 24) L = Math.min(L, 3.5 + gx * 0.42); const len = kl(bl.dlugosc, 24, 38) * lin(0.66, 1, rampa(gx, 18, 45));
     gl = L + z.gl * len; if (z.linia === 3) gl = Math.max(gl, kl(gx + 3, 30, 52)); w = z.bok * bl.szerokosc * 0.55 * lin(0.7, 1, rampa(gx, 15, 40)) + kl(bz * 0.5, -15, 15);
