@@ -38,7 +38,7 @@ const FLAG_LEKKO = 10;
 const KROKI_POSTACI = 20; // w tym kawałki mapy skóry przy pierwszej postaci w sesji (puste kroki ~0 ms)
 
 /** ilu kibiców naraz jest modelem zawodnika na szczeblach jakości 0–3 (telefon zwykle 2): zbliżenie na trybunę najwyżej ok. 25% cięższe od kadru meczowego */
-const LIMIT_Z_BLISKA = [6, 10, 14, 22];
+const LIMIT_Z_BLISKA = [6, 8, 10, 22];
 /** wysokość kadru w pikselach (próg „z bliska” dla kibiców) */
 const wysKadru = () => (typeof window === "undefined" ? 700 : window.innerHeight || 700);
 /** 2.2.0: hala i plaża — najbliżsi kibice jako model zawodnika (jak na stadionie) */
