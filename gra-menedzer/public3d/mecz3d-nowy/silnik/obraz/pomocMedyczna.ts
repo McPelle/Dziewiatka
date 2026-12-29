@@ -1,0 +1,26 @@
+// Lekarz i fizjoterapeuta na murawie przy kontuzjowanym (ruch: silnik/przerwy.ts). Te same osoby i ubiór co na ławce klubu; postacie powstają dopiero przy pierwszym urazie.
+import type * as THREE from "three";
+import { animuj, stworzPostac, type Postac } from "../../../../src/ui/three/zawodnik3d";
+import { gestStudia } from "../../../../src/ui/three/sedziowie3d";
+import { dodajAkcesoriaSztabu, opcjePostaciSztabu, ubiorSztabuKlubu } from "../../../../src/ui/ubiorSztabu3d";
+import { osobaSztabuMeczu } from "../../../../src/engine/generatorSztabu/sztabWGrze";
+import { dnaOsoby } from "../../../../src/engine/dna";
+import type { MeczLive } from "../../../../src/engine/meczNaZywo";
+import type { StanGry } from "../../../../src/engine/types";
+import type { Przerwy } from "../przerwy";
+import { policzPoze } from "./cialo3d";
+
+export class PomocMedyczna {
+  private p = new Map<string, Postac | null>();
+  constructor(private s: StanGry, private m: MeczLive, private scena: THREE.Scene, private lekka: boolean, private data: Date) {}
+  klatka(od: { przerwy?: Przerwy; t: number }, f: number, dt: number, widac: boolean, kam: THREE.Camera) {
+    const P = od.przerwy?.pomoc; if (!P || (!P.size && !this.p.size)) return; const na = new Set<string>();
+    for (const q of P.values()) { const id = `${q.rola}|${q.sd}`; na.add(id); let p = this.p.get(id); if (p === undefined) this.p.set(id, (p = this.nowa(q.rola, q.sd))); if (!p) continue; const c = q.c, v = Math.hypot(c.v[0], c.v[1]); p.g.visible = widac; p.g.position.set(c.p[0] * f, 0, c.p[1] * f); p.g.rotation.y = Math.atan2(c.h[0] * f, c.h[1] * f); if (q.poza) gestStudia(p, q.poza, 0.3); animuj(p, v, dt); policzPoze(p, kam); }
+    for (const [id, p] of this.p) if (p && !na.has(id)) p.g.visible = false;
+  }
+  private nowa(rola: "lekarz" | "fizjo", sd: 0 | 1): Postac | null {
+    try { const s = this.s, kId = this.m[sd ? "gosc" : "dom"].klubId, kl = s.kluby[kId], id = `${rola}-${kId}`; let ub: ReturnType<typeof ubiorSztabuKlubu> | null = null; try { ub = kl ? ubiorSztabuKlubu(s, kl, rola === "lekarz" ? "lekarz" : "fizjoterapeuta", id, { data: this.data, uefa: false } as never) : null; } catch { /* bez ubioru klubu */ }
+      const p = stworzPostac({ dna: osobaSztabuMeczu(s, kId, rola)?.dna ?? dnaOsoby("sztab", id), rola: "sztab", osoba: id, koszulka: "#1f8f4a", spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: rola === "lekarz" ? 34 : 33, model: true, cywil: true, lekka: this.lekka, ...(ub ? opcjePostaciSztabu(ub) : {}) } as Parameters<typeof stworzPostac>[0]); if (ub) try { dodajAkcesoriaSztabu(p, ub); } catch { /* bez torby */ }
+      p.g.traverse((x) => { x.castShadow = true; }); this.scena.add(p.g); return p; } catch { return null; }
+  }
+}

@@ -68,6 +68,8 @@ export class OdgrywaczGra implements Boisko {
   ustawGest(id: string, co: string, od: number, do_: number) { this.gesty.set(id, { co, od, do: do_ }); }
   zszedl(z: Zaw) { this.ciala.delete(z.id); this.zeszli.push(z.c); }
   poZmianie() { this.uloz(this.o.sloty()); }
+  /** gole gospodarzy minus gości (z pierwszym meczem dwumeczu) */ przewagaGoli(): number { const m = this.o.m, b = m.puchar?.bilans; return m.gd + (b?.d ?? 0) - m.gg - (b?.g ?? 0); }
+  private chceKoniec = false; private nUrazow = -1;
 
   // ——— to, co czyta scena ———
   get pilka(): StanPilki { return this.przedStartem ?? this.g.b; }
@@ -83,7 +85,10 @@ export class OdgrywaczGra implements Boisko {
   odlozPilke(x: number, z: number): void { this.przedStartem = nowaPilka(x, z); }
   /** Minuta zegara dobiegła końca (albo jest coś pilnego do zapisania) i scena może pobrać następną. */
   get gotowa(): boolean { this.zywy = Date.now(); const m = this.o.m, g = this.g; if (m.karne) return !g.seria || !!this.seriaWyn; if (this.pilne()) return true; if (g.zegar < this.minutaDo * 60) return false;
-    const kon = m.polowa === 1 ? 45 + (m.dolicz?.[0] ?? 0) : m.polowa === 2 ? 90 + (m.dolicz?.[1] ?? 0) : 999, o = g.wl; return !(m.min >= kon - 1 && m.min >= 45 && ((o && g.b.p[0] * g.dr[o.sd].kier > 26) || g.strzal || g.faza === "gol") && g.zegar < this.minutaDo * 60 + 40); } // sędzia nie kończy połowy w trakcie ataku
+    const prog = [45, 90, 105, 120][m.polowa - 1] ?? 999, kon = prog + ((m.polowa < 3 ? m.dolicz?.[m.polowa - 1] : m.dolDog?.[m.polowa - 3]) ?? 0), o = g.wl; if (m.min < prog || m.min < kon - 1 || m.koniec) return true; // doliczony czas jest znany dopiero od 45. (90.) minuty
+    if (((o && g.b.p[0] * g.dr[o.sd].kier > 26) || g.strzal || g.faza === "gol") && g.zegar < this.minutaDo * 60 + 40) return false; // sędzia nie kończy połowy w trakcie ataku
+    if (!this.nagrywaj) return true; this.chceKoniec = true; return this.koniecGotowy; }
+  /** scenka po ostatnim gwizdku połowy albo meczu już była (scena czeka na nią, zanim weźmie następną minutę) */ private koniecGotowy = false;
   pilne(): boolean { return this.pilneT >= 0; }
   /** Klip zawodnika prowadzony przez silnik (kopnięcie, główka, parada, wślizg, przyjęcie, upadek) albo null — zwykła lokomocja. */
   akcjaObrazu(id: string): AkcjaObrazu | null {
@@ -134,7 +139,7 @@ export class OdgrywaczGra implements Boisko {
     this.t += dt; this.zywy = Date.now(); if (this.przedStartem && g.t > dt * 2) this.przedStartem = null;
     if (this.sterowany !== this.ostSter) { this.ostSter = this.sterowany; const z = this.sterowany ? g.po.get(this.sterowany) : undefined; g.czl = z ? z.sd : null; g.tylko = !!z && !!this.o.zablokowany; if (z) g.ster = z; }
     const we = { x: this.joy[0], z: this.joy[1], sprint: this.sprint || Math.hypot(this.joy[0], this.joy[1]) > 0.92, odbior: this.t < this.odbiorDo, polecenia: this.pol }; if (this.pol.length) this.pol = [];
-    if (this.o.m.koniec && !this.o.m.karne && g.faza !== "koniec" && g.faza !== "gol") { g.faza = "koniec"; g.tFazy = 0; g.wzn = g.nast = null; g.wl = g.trzyma = g.adresat = null; for (const z of g.zaw) { z.a = null; z.bieg = null; } } // ostatni gwizdek: nikt już nie wznawia gry
+    if (this.o.m.koniec && !this.o.m.karne && !this.koniecGotowy && g.faza !== "koniec" && g.faza !== "gol") { g.faza = "koniec"; g.tFazy = 0; g.wzn = g.nast = null; g.wl = g.trzyma = g.adresat = null; for (const z of g.zaw) { z.a = null; z.bieg = null; } } // ostatni gwizdek: nikt już nie wznawia gry
     g.krok(dt, we); if (g.faza === "gol" && g.tFazy > 5.4) g.rozpocznij((1 - g.golSd) as Strona); // po radości i powtórce (scena)
     if (g.ster && g.czl !== null && !g.tylko) this.ostSter = this.sterowany;
     for (const e of g.zd) this.zdarzenie(e); g.zd.length = 0;
@@ -142,7 +147,7 @@ export class OdgrywaczGra implements Boisko {
     if (this.nagrywaj) for (const z of g.zaw) if (!z.poza || this.ciala.has(z.id)) this.zapis3d.zapisz(this.t, z.id, this.akcjaObrazu(z.id), this.obrazCiala(z.id)!);
     if (this.o.aiSedziow && (this.sedT -= dt) <= 0) { this.sedT = 0.1; this.tickSedziow(); }
     for (const [id, c] of this.sedziowie) { krokCiala(c, dt); const p = this.intencjeSedziow.get(id)?.ruch.patrz; if (p) { const x = p[0] - c.p[0], z = p[1] - c.p[1], n = Math.hypot(x, z); if (n > 0.5) obrocKu(c, x / n, z / n, Math.min(1, 6 * dt)); } if (this.nagrywaj) this.zapisS.zapisz(this.t, id, c); }
-    this.przerwy.krok(dt);
+    this.przerwy.krok(dt); if (this.chceKoniec && !this.koniecGotowy) { const m = this.o.m, kon = (m.polowa === 2 || m.polowa === 4) && !(m.puchar && !m.puchar.remis && this.przewagaGoli() === 0); if (this.przerwy.koniecOkresu(kon)) this.koniecGotowy = true; }
   }
 
   // ——— zdarzenia silnika → scena i zapis meczu ———
@@ -181,12 +186,12 @@ export class OdgrywaczGra implements Boisko {
     for (const i of [0, 1] as const) { let p = Math.pow(this.lambda[i] / KOR_POZIOM, 1 / KOR_NACHYLENIE) / (BAZA_GOLI * dl * Math.exp(WPLYW_SIL * (S[i][0] - S[1 - i][1]))); if (g.czl !== null) p = Math.sqrt(p) * (g.czl === i ? [1.2, 0.95, 0.85, 0.8] : [0.75, 1.4, 1.9, 2.5])[this.o.poziom ?? 1]; g.przewaga[i] = kl(p, 0.35, 2.8); }
   }
   minuta(w: WejscieMinuty) {
-    const m = this.o.m, g = this.g; this.tMinuty = this.t; if (this.pilneT >= 0) { this.pilneT = -1; this.zdarzenia.push(...this.czekaja.splice(0)); } if (w.naBoisku) this.zgodnosc(w.naBoisku, w.nowi ?? []);
+    const m = this.o.m, g = this.g; this.tMinuty = this.t; if (this.nUrazow >= 0) for (const u of m.urazy.slice(this.nUrazow)) { const z = g.po.get(u.id); if (z && this.ciala.has(u.id)) this.przerwy.uraz(z); } this.nUrazow = m.urazy.length; if (m.karne && this.koniecGotowy) { this.chceKoniec = this.koniecGotowy = false; this.przerwy.nowyOkres(); } if (this.pilneT >= 0) { this.pilneT = -1; this.zdarzenia.push(...this.czekaja.splice(0)); } if (w.naBoisku) this.zgodnosc(w.naBoisku, w.nowi ?? []);
     if (m.karne) { if (!m.karne.zwyciezca) { const kD = m.karne, dom = (kD.pierwszy ?? "dom") === "dom" ? kD.d.length <= kD.g.length : kD.d.length < kD.g.length, l = dom ? kD.wykD : kD.wykG; g.karnySerii(dom ? 0 : 1, l[(dom ? kD.d : kD.g).length % Math.max(1, l.length)]); } return; }
     if (m.polowa !== this.polowa) this.nowaPolowa(); this.bloki(); for (const z of g.zaw) { const kond = this.o.kondycja(z.id); if (!z.poza) z.c.zmecz = Math.max(z.c.zmecz * 0.98, kl((92 - kond) / 100, 0, 0.7)); }
     this.dopasuj(); this.minutaDo = m.min; if (g.zegar < (m.min - 1) * 60) g.zegar = (m.min - 1) * 60; // mecz dograny poza boiskiem (2D) — zegar dogania
   }
-  private nowaPolowa() { const m = this.o.m, los = (m as { losowanie?: { rozpoczyna?: "dom" | "gosc" } }).losowanie?.rozpoczyna, pierwszy: Strona = los ? (los === "dom" ? 0 : 1) : ((hash(this.o.ziarno) & 1) as Strona); this.polowa = m.polowa; this.g.zegar = m.min * 60; this.g.dr[0].kier = 1; this.g.dr[1].kier = -1; this.g.rozpocznij((m.polowa % 2 ? pierwszy : 1 - pierwszy) as Strona); }
+  private nowaPolowa() { const m = this.o.m, los = (m as { losowanie?: { rozpoczyna?: "dom" | "gosc" } }).losowanie?.rozpoczyna, pierwszy: Strona = los ? (los === "dom" ? 0 : 1) : ((hash(this.o.ziarno) & 1) as Strona); this.polowa = m.polowa; this.chceKoniec = this.koniecGotowy = false; this.przerwy?.nowyOkres(); this.g.zegar = m.min * 60; this.g.dr[0].kier = 1; this.g.dr[1].kier = -1; this.g.rozpocznij((m.polowa % 2 ? pierwszy : 1 - pierwszy) as Strona); }
   /** Skład na boisku = skład w meczu: czerwone, zmiany (w najbliższej przerwie w grze, przez linię środkową), zejście na opatrzenie i powrót, zmiana ustawienia. */
   private zgodnosc(na: ReadonlySet<string>, nowi: SkladOdgrywacza[]) {
     const g = this.g, P = this.przerwy, schodza: Zaw[] = [], wchodza: Zaw[] = [], zL = this.f * (BOISKO.sz / 2);
