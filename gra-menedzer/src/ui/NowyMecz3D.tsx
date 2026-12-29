@@ -2,11 +2,11 @@
 // Rozmowa z ramką: window.postMessage, tylko ten sam adres. Opis pól: public3d/mecz3d-nowy/app.js, część „most do Dziewiątki”.
 import { useEffect } from "react";
 import { barwyKlubu } from "../data/barwy";
-import { HERBY } from "../data/herby";
 import { ksztaltStadionu } from "../data/ksztaltyStadionow";
 import type { MeczLive } from "../engine/meczNaZywo";
 import type { StanGry, Zawodnik } from "../engine/types";
-import { uriZasobu } from "./uriZasobu";
+import { uriHerbu } from "./Herb";
+import { wyglad3D } from "./three/zawodnik3d";
 
 const LINIA: Record<string, number> = { BR: 0, OBR: 1, POM: 2, NAP: 3 };
 const SCIEZKI = ["3d/mecz3d-nowy/index.html", "public3d/mecz3d-nowy/index.html", "mecz3d-nowy/index.html"];
@@ -15,20 +15,21 @@ const jasny = (h: string) => { const n = parseInt(h, 16); return 0.3 * (n >> 16)
 
 export const nowyMecz3DMozliwy = (m: MeczLive, zawodnikId?: string): boolean => typeof document !== "undefined" && typeof window !== "undefined" && m.min === 0 && !m.koniec && (!zawodnikId || m[m.moja].naBoisku.includes(zawodnikId));
 
-type Wpis = [string, number, number, number, Record<string, number>, string];
-function wpis(z: Zawodnik): Wpis {
+type Wpis = [string, number, number, number, Record<string, number>, string, unknown?];
+/** 7. pole: ten sam wygląd co w meczu 3D gry (twarz z DNA, skóra, włosy, zarost, budowa, akcesoria). */
+function wpis(z: Zawodnik, poziom: number): Wpis {
   const a = z.atrybuty, u = z.umiej ?? 50, w = (x: number | undefined) => Math.round(x ?? u);
-  return [z.nazwisko, LINIA[z.poz] ?? 2, z.numer, z.wzrost ?? 181, { szyb: w(a?.szy), przysp: w(a?.prz ?? a?.szy), zwin: w(a?.dry), sila: w(a?.fiz), rown: w(a?.fiz), wytrz: w(z.kondycja), skocz: w(a?.fiz), strz: w(a?.str), pod: w(a?.pod), drb: w(a?.dry), obr: w(a?.obr), bram: w(a?.br) }, z.id];
+  return [z.nazwisko, LINIA[z.poz] ?? 2, z.numer, z.wzrost ?? 181, { szyb: w(a?.szy), przysp: w(a?.prz ?? a?.szy), zwin: w(a?.dry), sila: w(a?.fiz), rown: w(a?.fiz), wytrz: w(z.kondycja), skocz: w(a?.fiz), strz: w(a?.str), pod: w(a?.pod), drb: w(a?.dry), obr: w(a?.obr), bram: w(a?.br) }, z.id, JSON.parse(JSON.stringify(wyglad3D(z, { poziom })))];
 }
 interface Stroj { koszulka?: string; dodatek?: string; wzor?: string; spodenki?: string; getry?: string }
 const WZOR: Record<string, number> = { jednolity: 0, pasy: 1, rekaw: 2 };
 
 function druzyna(s: StanGry, m: MeczLive, strona: "dom" | "gosc", stroj: Stroj | undefined) {
   const L = m[strona], k = s.kluby[L.klubId], [b1, b2] = barwyKlubu(k.nazwa), c1 = hex(stroj?.koszulka, b1), c2 = hex(stroj?.dodatek, b2);
-  const xi = L.naBoisku.map((id) => s.zawodnicy[id]).filter(Boolean).map(wpis).sort((a, b) => a[1] - b[1]), lawka = L.lawka.map((id) => s.zawodnicy[id]).filter(Boolean).map(wpis);
+  const xi = L.naBoisku.map((id) => s.zawodnicy[id]).filter(Boolean).map((z) => wpis(z, m.poziom)).sort((a, b) => a[1] - b[1]), lawka = L.lawka.map((id) => s.zawodnicy[id]).filter(Boolean).map((z) => wpis(z, m.poziom));
   const n = (l: number) => xi.filter((x) => x[1] === l).length, form = ["4-3-3", "4-4-2", "4-2-3-1", "3-5-2"].includes(L.formacja) ? L.formacja : n(1) <= 3 ? "3-5-2" : n(3) >= 3 ? "4-3-3" : n(3) === 1 ? "4-2-3-1" : "4-4-2";
-  const ovr = Math.round(xi.reduce((q, x) => q + (s.zawodnicy[x[5]]?.umiej ?? 50), 0) / Math.max(1, xi.length)), zr = k.herb ? HERBY[k.herb] : undefined;
-  return { nazwa: k.nazwa, skrot: k.skrot, c1, c2, wz: WZOR[stroj?.wzor ?? ""] ?? 0, sp: hex(stroj?.spodenki, `#${c1}`), ge: hex(stroj?.getry, `#${c1}`), g1: jasny(c1) ? "1b2340" : "f4f4f2", g2: c1, ovr, form, sklad: [...xi, ...lawka], herb: zr ? uriZasobu(zr) : undefined };
+  const ovr = Math.round(xi.reduce((q, x) => q + (s.zawodnicy[x[5]]?.umiej ?? 50), 0) / Math.max(1, xi.length)), zr = uriHerbu(k); // ten sam herb co w grze (także z nazwy i własny)
+  return { nazwa: k.nazwa, skrot: k.skrot, c1, c2, wz: WZOR[stroj?.wzor ?? ""] ?? 0, sp: hex(stroj?.spodenki, `#${c1}`), ge: hex(stroj?.getry, `#${c1}`), g1: jasny(c1) ? "1b2340" : "f4f4f2", g2: c1, ovr, form, sklad: [...xi, ...lawka], herb: zr ? new URL(zr, document.baseURI).href : undefined };
 }
 
 interface WynikRamki { gole: [number, number]; karne?: [boolean[], boolean[]]; bramki: { strona: 0 | 1; id?: string; asysta?: string; min: number; typ: "gol" | "karny" | "samoboj" }[]; kartki: { strona: 0 | 1; id?: string; min: number; typ: "zolta" | "czerwona" }[]; zmiany: { strona: 0 | 1; wchodzi?: string; schodzi?: string; min: number }[]; zawodnicy: { id?: string; ocena: number }[]; statystyki: { strz: number; cel: number; rozne: number; faule: number; spal: number; pos: number; xg: number }[] }
