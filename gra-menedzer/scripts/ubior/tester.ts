@@ -18,7 +18,7 @@ import { KOMPLETY_2026 } from "../../src/engine/generatorReprezentacji/stroje";
 import { STROJE_RYWALI } from "../../src/data/reprezentacje-zagraniczne/stroje";
 import {
   ubiorZawodnika, ubiorDruzyny, zgodnoscZPrzepisami, kontrolaUbioru, opisUbioru, lawkaDruzyny, regulaminLawki, rozgrywkiLawki, znacznikiMeczu,
-  zdarzenieStrefy, instruujacy, ZASADY_STREFY, wierzchRezerwowego, type StrojUbioru, type WarunkiUbioru, type RolaUbioru, type Organizator, type RozgrywkiLawki,
+  zdarzenieStrefy, ubiorSztabu, instruujacy, ZASADY_STREFY, wierzchRezerwowego, type StrojUbioru, type WarunkiUbioru, type RolaUbioru, type Organizator, type RozgrywkiLawki,
 } from "../../src/engine/generatorUbioru";
 import { roznica } from "../../src/engine/generatorUbioru/wspolne";
 import { kolorBielizny, nawykRekawa } from "../../src/engine/generatorUbioru";
@@ -212,6 +212,9 @@ function rozklad(K: Kompl[]) {
   const brS = cz({ temp: 22, slonceNisko: true, organizator: "PZPN" }, "bramkarz"), brC = cz({ temp: 22, organizator: "PZPN" }, "bramkarz"), brD = cz({ temp: 12, slonceNisko: true, opad: "deszcz", organizator: "PZPN" }, "bramkarz");
   console.log(`  czapka bramkarza: słońce nisko ${pr(brS)}, pochmurno ${pr(brC)}, deszcz ${pr(brD)}, zawodnik z pola ${pr(cz({ temp: 22, slonceNisko: true, organizator: "PZPN" }, "pole"))}`);
   ok(brS > 0.5 && brS < 0.9 && brC === 0 && brD === 0, "czapka bramkarza: zły rozkład");
+  // 2.2.0: służba medyczna w chłodzie i opadzie zawsze w kurtce (na każdym szczeblu), w cieple bez kurtki
+  for (const [w, zimna] of [[{ temp: -4, opad: "snieg" }, true], [{ temp: 3 }, true], [{ temp: 12, opad: "deszcz" }, true], [{ temp: 24 }, false]] as const) for (const sz of ["Ekstraklasa", "I Liga", "Klasa A"]) for (const rola of ["lekarz", "fizjoterapeuta"] as const) for (let i = 0; i < 20; i++) {
+    const g = ubiorSztabu({ id: `med${i}` }, rola, { ...w, organizator: "PZPN" }, regulaminLawki(rozgrywkiLawki(sz, {})), { kolor: "#444444", dodatek: "#c8102e" }).gora; ok((g === "kurtkaMedyczna") === zimna, `${rola} (${sz}, ${w.temp}°): ${g}`); }
   // 2.2.0 hala: spodnie tylko u części bramkarzy, nigdy u zawodnika z pola; pod dachem bez rękawiczek i termo z zimna
   const H = { temp: 18, hala: true, organizator: "PZPN" as const }, ub = (rola: any) => os.map((o) => ubiorZawodnika(o, H, st0, rola)), sp = ub("bramkarz").filter((x) => x.spodnieBramkarza).length / os.length;
   ok(sp > 0.25 && sp < 0.55, `hala: spodnie bramkarza ${pr(sp)} (nawyk ~40%)`); ok(ub("pole").every((x) => !x.spodnieBramkarza), "hala: zawodnik z pola w spodniach bramkarza");
