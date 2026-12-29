@@ -24,7 +24,8 @@ export function miejsce(g: Gra, D: Dru, z: Zaw, ma: boolean): P2 {
     gl = L + kl(q, 0, 1) * Math.max(8, F - L); w = z.bok * (skrz ? 30.5 : 25) * (1 + 0.13 * D.styl.szerokosc) + (skrz ? bz * 0.06 : bz * 0.3); if (gx > 82 && z.linia === 3 && skrz && !stronaP) w *= 0.45; // przeciwny skrzydłowy schodzi w pole karne
   } else {
     let L = kl(bl.linia + (gx - 56) * 0.46, 8, bl.linia + 9); if (g.wl && g.wl.sd !== D.sd && gx < 72 && gx > 30) L -= 4.5 * (1 - g.presja(g.wl)); L = Math.min(L, Math.max(5.5, gx - 7)); /* nikt nie naciska na piłkę — linia się cofa */ if (gx < 24) L = Math.min(L, 3.5 + gx * 0.42); const len = kl(bl.dlugosc, 24, 38) * lin(0.66, 1, rampa(gx, 18, 45));
-    gl = L + z.gl * len; if (z.linia === 3) gl = Math.max(gl, kl(gx + 3, 30, 52)); w = z.bok * bl.szerokosc * 0.55 * lin(0.7, 1, rampa(gx, 15, 40)) + kl(bz * 0.5, -15, 15);
+    const A = g.czl !== null && g.czl !== D.sd ? g.adapt : null; if (A) L = Math.max(5.5, L - 4.5 * A.glebiej);
+    gl = L + z.gl * len; if (z.linia === 3) gl = Math.max(gl, kl(gx + 3, 30, 52)); w = z.bok * bl.szerokosc * 0.55 * lin(0.7, 1, rampa(gx, 15, 40)) + kl(bz * 0.5, -15, 15) + (A ? A.bok * k * 4.2 : 0); // obrona przesuwa się na stronę, którą gracz atakuje najczęściej
   }
   return [(gl - HX) * k, kl(w, -HZ + 1.2, HZ - 1.2) * k];
 }
@@ -115,7 +116,7 @@ function obrona(g: Gra, D: Dru, pola: Zaw[]) {
   for (const { q, w } of grozni) { let naj: Zaw | null = null, nd = w > 0.05 ? 17 : 12; for (const z of wolni) { if (z === D.press || (z === D.aseku && o)) continue; const p = poz.get(z)!, d = H(p[0] - q.c.p[0], p[1] - q.c.p[1]) * 0.65 + g.odl(z, q.c.p[0], q.c.p[1]) * 0.35 + (z.linia === 3 ? 7 : 0) - (z.linia === 1 && w > 0.04 ? 2 : 0); if (d < nd) { nd = d; naj = z; } } if (naj) { naj.kryje = q.id; wolni.splice(wolni.indexOf(naj), 1); } }
   for (const z of pola) {
     if (o && z === D.press) { doskok(g, D, z, o, gx < bl.pressing + 7 || kontr || gx < 45); continue; }
-    if (o && z === D.aseku && gx < bl.pressing + 12) { const ux = -HX * k - o.c.p[0], uz = -o.c.p[1] * 0.8, n = H(ux, uz) || 1, s = gx < 25 ? 3.4 : 5; g.idz(z, o.c.p[0] + o.c.v[0] * 0.35 + (ux / n) * s, o.c.p[1] + o.c.v[1] * 0.35 + (uz / n) * s, g.odl(z, o.c.p[0], o.c.p[1]) > 9 ? 8.8 : undefined); continue; }
+    if (o && z === D.aseku && gx < bl.pressing + 12) { const ux = -HX * k - o.c.p[0], uz = -o.c.p[1] * 0.8, n = H(ux, uz) || 1, s = (gx < 25 ? 3.4 : 5) * (g.czl !== null && g.czl !== D.sd ? 1 - 0.42 * g.adapt.podwaja : 1); g.idz(z, o.c.p[0] + o.c.v[0] * 0.35 + (ux / n) * s, o.c.p[1] + o.c.v[1] * 0.35 + (uz / n) * s, g.odl(z, o.c.p[0], o.c.p[1]) > 9 ? 8.8 : undefined); continue; }
     let [x, w] = poz.get(z)!; const q = z.kryje ? g.po.get(z.kryje)! : null, c = z.c; let v: number | undefined;
     if (q) { // krycie ze spóźnieniem: ruch rywala widzi co chwilę, między spojrzeniami zakłada, że biegnie jak przedtem
       let m = z.widzi; if (!m || m.id !== q.id || g.t >= m.do) m = z.widzi = { id: q.id, x: q.c.p[0], z: q.c.p[1], vx: q.c.v[0], vz: q.c.v[1], t: g.t, do: g.t + (lin(0.75, 0.3, um(z.u.kryc) * 0.6 + um(z.u.ust) * 0.4) * (0.6 + 0.8 * g.los.n())) * (0.6 + 0.6 * luz(g, D)) };
