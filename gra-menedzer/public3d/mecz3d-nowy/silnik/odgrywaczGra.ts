@@ -18,7 +18,10 @@ export interface OpcjeGry {
   ziarno: string; m: MeczLive; dane: (id: string) => DaneZawodnika; /** aktualne sloty (skład i ustawienie z meczu) */ sloty: () => SkladOdgrywacza[]; kondycja: (id: string) => number;
   pogoda?: { mokro?: boolean; snieg?: boolean }; /** minuty prawdziwego czasu na połowę */ minuty?: number; /** 0 łatwy … 3 mistrz */ poziom?: number; /** gracz steruje tylko jednym zawodnikiem (kariera zawodnika) */ zablokowany?: boolean;
   aiSedziow?: (m: MigawkaSedziow & { t0: number }) => DecyzjeSedziow; cieszynka?: (kto: string, klucz: string) => number;
+  /** oczekiwane gole na minutę obu drużyn z modelu wyniku gry (engine/meczNaZywo: tempoGoli) — składy, taktyka, forma, pogoda, stan meczu */ tempo?: () => [number, number];
 }
+/** Ile goli na drużynę daje sam silnik przy równych siłach (mecz 2×3 min) i jak rosną z różnicą umiejętności — zmierzone: test-silnika.mjs --sila. */
+const BAZA_GOLI = 0.66, WPLYW_SIL = 2.44;
 /** Klip prowadzony przez silnik: `za` — sekundy do kontaktu z piłką (ujemne po kontakcie) albo `t` — chwila klipu. */
 export interface AkcjaObrazu { poza: string; za?: number; t?: number; zostalo: number; kier?: 1 | -1; wysoka?: boolean; typStrzalu?: string }
 
@@ -43,7 +46,7 @@ export class OdgrywaczGra implements Boisko {
 
   constructor(readonly o: OpcjeGry) {
     const { m } = o; this.g = new Gra({ ziarno: hash(o.ziarno), pogoda: o.pogoda, minuty: o.minuty ?? 3, poziom: [0.15, 0.5, 0.8, 1][o.poziom ?? 1] });
-    const sl = o.sloty(); for (const q of sl) this.wejdz(q, [0, 0]); this.uloz(sl); this.g.dr[0].gole = m.gd; this.g.dr[1].gole = m.gg; this.minutaDo = m.min; this.bloki(); this.nowaPolowa();
+    const sl = o.sloty(); for (const q of sl) this.wejdz(q, [0, 0]); this.uloz(sl); this.g.dr[0].gole = m.gd; this.g.dr[1].gole = m.gg; this.minutaDo = m.min; this.bloki(); this.dopasuj(); this.nowaPolowa();
   }
   private wejdz(q: SkladOdgrywacza, gdzie: [number, number]): Zaw {
     const d = this.o.dane(q.id), [linia] = SLOTY[q.slot] ?? SLOTY.SP, z: Zaw = { id: q.id, sd: q.sd, c: noweCialo(q.id, q.sd, q.bramkarz, q.profil, gdzie), u: d.u, wzrost: d.wzrost, lewa: d.lewa, slaba: d.slaba, br: q.bramkarz, linia: q.bramkarz ? 0 : linia, slot: q.slot, gl: 0.5, bok: 0, poza: false, a: null, cd: 0, stun: 0, tDec: 0, dotk: 0, trzymaOd: 0, bieg: null, szuka: { dx: 0, dz: 0, do: 0 }, kryje: null, prz: { t: 9, x: 0, y: 0, z: 0 }, proba: -1, tReak: 0, zgad: 0, zolte: 0, st: { pod: 0, podC: 0, strz: 0, cel: 0, odb: 0, gole: 0, as: 0, ob: 0, fau: 0 } };
@@ -124,11 +127,18 @@ export class OdgrywaczGra implements Boisko {
   }
 
   // ——— minuty silnika meczu ———
+  /** Przewaga drużyn tak, żeby średnia goli i siła klubów zgadzały się z modelem wyniku gry; w meczu granego palcem wpływ jest o połowę mniejszy, a rywala wzmacnia poziom trudności. */
+  wymusPrzewage: [number, number] | null = null; lambda: [number, number] = [0, 0];
+  private dopasuj() {
+    const g = this.g, m = this.o.m; if (this.wymusPrzewage) { g.przewaga = [...this.wymusPrzewage]; return; } let t: [number, number]; try { t = this.o.tempo?.() ?? [1.35 / 90, 1.15 / 90]; } catch { return; } if (!(t[0] >= 0) || !(t[1] >= 0)) return; void m;
+    const S = [g.sily(0), g.sily(1)], dl = Math.max(0.5, (this.o.minuty ?? 3) / 3); this.lambda = [t[0] * 90, t[1] * 90];
+    for (const i of [0, 1] as const) { let p = this.lambda[i] / (BAZA_GOLI * dl * Math.exp(WPLYW_SIL * (S[i][0] - S[1 - i][1]))); if (g.czl !== null) p = Math.sqrt(p) * (g.czl === i ? 1 : [0.7, 0.92, 1.12, 1.35][this.o.poziom ?? 1]); g.przewaga[i] = kl(p, 0.35, 2.8); }
+  }
   minuta(w: WejscieMinuty) {
     const m = this.o.m, g = this.g; this.tMinuty = this.t; if (this.pilneT >= 0) { this.pilneT = -1; this.zdarzenia.push(...this.czekaja.splice(0)); } if (w.naBoisku) this.zgodnosc(w.naBoisku, w.nowi ?? []);
     if (m.karne) { if (!m.karne.zwyciezca) { const kD = m.karne, dom = (kD.pierwszy ?? "dom") === "dom" ? kD.d.length <= kD.g.length : kD.d.length < kD.g.length, l = dom ? kD.wykD : kD.wykG; g.karnySerii(dom ? 0 : 1, l[(dom ? kD.d : kD.g).length % Math.max(1, l.length)]); } return; }
     if (m.polowa !== this.polowa) this.nowaPolowa(); this.bloki(); for (const z of g.zaw) { const kond = this.o.kondycja(z.id); if (!z.poza) z.c.zmecz = Math.max(z.c.zmecz * 0.98, kl((92 - kond) / 100, 0, 0.7)); }
-    this.minutaDo = m.min; if (g.zegar < (m.min - 1) * 60) g.zegar = (m.min - 1) * 60; // mecz dograny poza boiskiem (2D) — zegar dogania
+    this.dopasuj(); this.minutaDo = m.min; if (g.zegar < (m.min - 1) * 60) g.zegar = (m.min - 1) * 60; // mecz dograny poza boiskiem (2D) — zegar dogania
   }
   private nowaPolowa() { const m = this.o.m, los = (m as { losowanie?: { rozpoczyna?: "dom" | "gosc" } }).losowanie?.rozpoczyna, pierwszy: Strona = los ? (los === "dom" ? 0 : 1) : ((hash(this.o.ziarno) & 1) as Strona); this.polowa = m.polowa; this.g.zegar = m.min * 60; this.g.dr[0].kier = 1; this.g.dr[1].kier = -1; this.g.rozpocznij((m.polowa % 2 ? pierwszy : 1 - pierwszy) as Strona); }
   /** Skład na boisku = skład w meczu: czerwone, zmiany, zejście na opatrzenie i powrót, zmiana ustawienia. */
