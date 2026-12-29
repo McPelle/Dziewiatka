@@ -9,7 +9,9 @@ export type { Cialo, Strona };
 export type P2 = [number, number];
 /** Połowa boiska, połowa bramki, poprzeczka, pole karne, koło, punkt karny. Domyślnie 11 × 11 (IFAB, Przepis 1); hala i plaża — z wymiarów dyscypliny rdzenia (ustawDyscypline). */
 export let HX = 52.5, HZ = 34, BZ = 3.66, BY = 2.44, POLE_KARNE = 16.5, POLE_KARNE_Z = 20.16, KOLO = 9.15, KARNY = 11;
-zmianaBoiska(() => { HX = BOISKO.dl / 2; HZ = BOISKO.sz / 2; BZ = BRAMKA.szer / 2; BY = BRAMKA.wys; POLE_KARNE = LINIE.karne; POLE_KARNE_Z = BZ + LINIE.karne; KOLO = LINIE.kolo; KARNY = LINIE.punktKarny; });
+/** Hala (Futsal Laws 2025/26: łuki pola karnego 6 m, punkt 6 m, koło 3 m) i plaża (Beach Soccer Laws 2024/25: pole i punkt 9 m, bez koła). Scena podaje samo boisko, bramkę i piłkę — bez tego zostawały linie 11 × 11 i karny z 11 m. */
+const LINIE_MALE = { hala: { karne: 6, kolo: 3, punktKarny: 6 }, plaza: { karne: 9, kolo: 0, punktKarny: 9 } } as const;
+zmianaBoiska(() => { const L = BOISKO.dl < 60 ? LINIE_MALE[BRAMKA.szer > 4 ? "plaza" : "hala"] : LINIE; HX = BOISKO.dl / 2; HZ = BOISKO.sz / 2; BZ = BRAMKA.szer / 2; BY = BRAMKA.wys; POLE_KARNE = L.karne; POLE_KARNE_Z = BZ + L.karne; KOLO = L.kolo; KARNY = L.punktKarny; });
 export const H = Math.hypot;
 export const kl = (x: number, a: number, b: number) => (x < a ? a : x > b ? b : x);
 export const lin = (a: number, b: number, t: number) => a + (b - a) * t;

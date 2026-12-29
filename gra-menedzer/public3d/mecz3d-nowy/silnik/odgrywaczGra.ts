@@ -1,6 +1,7 @@
 // Nowy silnik (gra/gra.ts) pod naszą sceną: ten sam zestaw pól i metod, który MeczGrany3D czyta z rdzen/odgrywacz — ciała, piłka,
 // zdarzenia, sędziowie, cieszynka, sterowanie. Układ rdzenia: gospodarze zawsze atakują ku +x (stronę w 2. połowie odbija scena).
 // Zapis do meczu (gole, kartki, strzały, posiadanie…) idzie przez podlaczenie/hakBoiska.ts.
+import type { Slad, StrojOsoby } from "./obraz/ruchStroju";
 import type { MeczLive, PunktAkcji, ScenGol } from "../../../src/engine/meczNaZywo";
 import type { StanGry } from "../../../src/engine/types";
 import type { DecyzjeSedziow, IntencjaSedziego, MigawkaSedziow, StanVar } from "../../../src/engine/aiSedziow3d";
@@ -85,6 +86,21 @@ export class OdgrywaczGra implements Boisko {
   get rodzajSfgTeraz(): string | null { return this.g.wzn?.typ ?? null; }
   /** cel zagrania ze stałego fragmentu wskazany gałką (znacznik na murawie) */
   get celSfg(): [number, number] | null { const w = this.g.wzn; return w && w.cel && w.typ === "rozny" && this.g.czl === w.sd ? [kl(w.x + w.cel[0] * 26, -HX + 2, HX - 2), kl(w.z + w.cel[1] * 34, -30, 30)] : null; }
+  // ——— pot i brud ———
+  private slady = new Map<string, Slad[]>(); /** rośnie z każdym nowym śladem — obraz odświeża stroje od razu */ nrSladow = 0; private ostAkcja = new Map<string, unknown>();
+  /** Kontakt z murawą zostawia ślad tam, gdzie ciało dotknęło podłoża: wślizg — udo, pośladek i łydka, upadek — przód albo bok, parada — bark, biodro i rękaw. */
+  private krokStrojow() {
+    for (const z of this.g.zaw) { const a = z.a; if (!a || (a.r !== "wslizg" && a.r !== "upadek" && a.r !== "parada") || this.ostAkcja.get(z.id) === a) continue; this.ostAkcja.set(z.id, a); if (a.r === "parada" && a.przerzut) continue; const los = hash(`${z.id}|${this.slady.get(z.id)?.length ?? 0}|${Math.round(this.t)}`), l = (n: number) => ((los >>> n) % 100) / 100;
+      if (a.r === "wslizg") { const s = z.lewa ? 1 : -1; this.slad(z.id, [{ x: 0.17 * s, y: 0.84, z: -0.05, w: 0.95 }, { x: 0.17 * s, y: 0.36, z: -0.03, w: 0.85 }, { x: 0.12 * s, y: 1.04, z: -0.08, w: 0.6 }]); }
+      else if (a.r === "parada") { const s = -z.c.h[0] * a.s >= 0 ? 1 : -1; this.slad(z.id, a.noga ? [{ x: 0.17 * s, y: 0.34, z: 0, w: 0.4 }] : [{ x: 0.2 * s, y: 1.36, z: 0.02, w: 0.7 }, { x: 0.16 * s, y: 0.93, z: 0.01, w: 0.75 }, { x: 0.33 * s, y: 1.33, z: 0.02, w: 0.6 }]); }
+      else if (l(3) < 0.55) this.slad(z.id, [{ x: 0.05 - 0.1 * l(7), y: 1.12, z: 0.13, w: 0.7 }, { x: 0.15, y: 0.5, z: 0.06, w: 0.6 }, { x: -0.15, y: 0.5, z: 0.06, w: 0.6 }]); else { const s = l(9) < 0.5 ? 1 : -1; this.slad(z.id, [{ x: 0.17 * s, y: 0.9, z: 0, w: 0.8 }, { x: 0.18 * s, y: 1.3, z: 0, w: 0.6 }]); } }
+  }
+  private slad(id: string, nowe: Slad[]) { const L = this.slady.get(id) ?? []; for (const q of nowe) { const b = L.find((x) => Math.hypot(x.x - q.x, x.y - q.y, x.z - q.z) < 0.13); if (b) b.w = Math.min(1, b.w + q.w * 0.35); else L.push({ ...q }); } while (L.length > 6) L.splice(L.reduce((m, x, i) => (x.w < L[m].w ? i : m), 0), 1); this.slady.set(id, L); this.nrSladow++; }
+  /** Stan stroju zawodnika: pot rośnie z jego własnym wysiłkiem (dystans, zmęczenie, upał), brud — z kontaktów z podłożem. */
+  stroj(id: string): StrojOsoby | null {
+    const z = this.g.po.get(id); if (!z) return null; const m = this.o.m, min = Math.min(1, m.min / 90), pole = this.g.zaw.filter((q) => !q.br), sr = pole.reduce((a, q) => a + q.c.dystans, 0) / Math.max(1, pole.length), wzgl = z.br ? 0.35 : sr > 5 ? kl(z.c.dystans / sr, 0.4, 1.5) : 1, sl = this.slady.get(id) ?? [], P = this.o.mala?.dysc;
+    return { pot: kl(Math.pow(min, 0.75) * (0.35 + 0.5 * wzgl) + 0.25 * z.c.zmecz, 0, 1), brud: P === "futsal" ? 0.02 : kl(0.04 + min * 0.2 + 0.03 * sl.length, 0, 0.5), slady: P === "futsal" ? [] : sl, rodzaj: P === "plaza" ? "piasek" : this.o.pogoda?.mokro || (m.poziom ?? 1) >= 6 ? "bloto" : "trawa" };
+  }
   /** zawodnik wybrany przez silnik — scena przenosi na niego znacznik */ get sterujacy(): string | null { return this.g.czl !== null ? this.g.ster?.id ?? null : null; }
   /** kto trzyma piłkę w dłoniach tak, że ma ją rysować scena przy kościach rąk */ get wDloniach(): string | null { const g = this.g, z = g.trzyma; return z && (g.wzn?.typ === "aut" || z.a?.r === "chwyt" || (z.a?.r === "kop" && z.a.plan?.typ === "wyrzut" && !z.a.zrobione)) ? z.id : null; }
   wyskokGlowki(): number { return 0; }
@@ -179,6 +195,7 @@ export class OdgrywaczGra implements Boisko {
     if (this.nagrywaj) { (this.zapisP ??= new ZapisPozycji()).zapisz(this.t, g, this.sedziowie); if (this.doKlipu.length) this.zapiszKlipy(); }
     if (this.o.aiSedziow && (this.sedT -= dt) <= 0) { this.sedT = 0.1; this.tickSedziow(); }
     for (const [id, c] of this.sedziowie) { krokCiala(c, dt); const p = this.intencjeSedziow.get(id)?.ruch.patrz; if (p) { const x = p[0] - c.p[0], z = p[1] - c.p[1], n = Math.hypot(x, z); if (n > 0.5) obrocKu(c, x / n, z / n, Math.min(1, 6 * dt)); } if (this.nagrywaj) this.zapisS.zapisz(this.t, id, c); }
+    if (this.nagrywaj) this.krokStrojow();
     if (this.nagrywaj && g.n % 12 === 0) this.kontaktyCial(); this.przerwy.krok(dt); if (this.nagrywaj && !this.o.mala) this.ludzie.krok(dt); if (this.chceKoniec && !this.koniecGotowy) { const m = this.o.m, kon = (m.polowa === 2 || m.polowa === 4) && !(m.puchar && !m.puchar.remis && this.przewagaGoli() === 0); if (this.przerwy.koniecOkresu(kon)) this.koniecGotowy = true; }
   }
 

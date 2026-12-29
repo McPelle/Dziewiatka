@@ -104,7 +104,22 @@ W `twarzModelu.ts` (`kolorujLod`) skóra między kartami włosów dostaje kolor 
 `silnik/obraz/pieczone.ts`: postać z naszego generatora staje w swojej pozie i raz zapisuje się do zwykłej siatki (bez szkieletu, bez liczenia pozy co klatkę; 2–3 wywołania rysowania na osobę w kadrze, poza kadrem 0).
 Zastępuje `sylwetkiOsob` w `three/otoczenieNowejSceny/ludzie.ts` (to samo API): stewardzi, policja, ratownicy, fotoreporterzy, operatorzy, ławki i sztab, także w lekkim profilu. Osoby, które prowadzi silnik (trenerzy, rezerwowi z bliska, rozgrzewka, podający), nie powstają drugi raz.
 `silnik/obraz/obsadaHali.ts`: to samo w hali i na plaży (ławki, trenerzy, stolik sędziowski, porządkowi, fotoreporterzy, ratownik, podający).
-Koszt startu sceny (komputer testowy bez karty graficznej): lekki profil ok. 1,5 s, pełny ok. 4 s, w krokach za kurtyną; drugi mecz tych samych drużyn — bez kosztu. Na telefonie niezmierzone.
+Każda osoba jest inna (własne DNA, twarz, budowa, poza): 11 na 11 ok. 90 osób, hala 28. Osoby do upieczenia budują się w lekkiej wersji (`__pieczeLekko`). Koszt startu sceny (komputer testowy bez karty graficznej): ok. 5 s na 92 osoby, w krokach za kurtyną. Na telefonie niezmierzone.
+
+### Ruch stroju, pot i brud
+
+`silnik/obraz/ruchStroju.ts`; łatki: `three/pilkarzModel.ts`, `three/zasoby/tkaniny.ts`, `mecz3d/ubiorPostaci.ts`.
+
+| Co | Jak działa |
+|---|---|
+| Bezwładność | dół koszulki, brzeg rękawa i nogawki zostają w tyle przy starcie i dolatują przy hamowaniu (sprężyna na postać, 3 wektory uniformów); materiał nie wchodzi w ciało |
+| Fałdy | ukośne przy skręcie tułowia, poziome w pasie przy schyleniu i uniesionym kolanie |
+| Podciąganie | uniesione ręce podnoszą dół koszulki (do 5 cm) |
+| Mokry strój | cięższy: mniejsza amplituda |
+| Plan średni i daleki | to samo na scalonej siatce, więc ruch widać także z kamery TV |
+
+Silnik podaje stan stroju każdej osoby: `odgrywacz.stroj(id)` → `{ pot, brud, slady, rodzaj }`. Pot rośnie z jej własnego dystansu i zmęczenia. Ślad powstaje w chwili kontaktu z podłożem: wślizg (udo, pośladek, łydka), upadek (przód albo bok), parada (bark, biodro, rękaw); `rodzaj`: trawa, błoto (deszcz, niskie ligi) albo piasek (plaża). `nrSladow` rośnie z każdym nowym śladem.
+Do 6 śladów na osobę, pozycje w układzie modelu spoczynkowego (x > 0 — lewa strona ciała). Shader rysuje je na koszulce, spodenkach i getrach (tylko pełna grafika; w lekkim profilu tkanin nie ma).
 
 ### Schodkowy cień dachu na murawie (także w wydanej grze)
 

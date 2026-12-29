@@ -1,6 +1,7 @@
 // Obraz ciała zawodnika w nowym silniku: stopa naprawdę trafia w piłkę (przyjęcie, prowadzenie, kopnięcie), krok zgadza się z dotknięciami,
 // a ciało pochyla się przy ruszaniu, hamowaniu i w zakręcie. Klipy zostają bez zmian — to tylko poprawka po mikserze (IK nogi) i obrót postaci.
 // Pozę liczymy przed rysowaniem klatki (klatkaRig w haczyku siatki działał już po policzeniu szkieletu: obraz ciała był o klatkę spóźniony, a włosy — nie).
+import { krokStroju } from "./ruchStroju";
 import * as THREE from "three";
 import { animuj, type Postac } from "../../../../src/ui/three/zawodnik3d";
 import * as studio from "../../../../src/ui/three/ruchStudio";
@@ -35,7 +36,7 @@ export const nowaKlatka = () => { nrKlatki++; };
 /** koszt liczenia póz [ms] i liczba (pomiar: narzedzia/koszt-poz.mjs) */ export const statPoz = { ms: 0, n: 0, nogi: true }; if (typeof window !== "undefined") (window as unknown as { __statPoz?: typeof statPoz }).__statPoz = statPoz;
 /** Liczy pozę postaci teraz (przed rysowaniem). */
 export function policzPoze(p: Postac, kam: THREE.Camera) {
-  const r = p.rig; if (!r || !p.g.visible) return;
+  const r = p.rig; if (!r || !p.g.visible) return; krokStroju(p);
   if (!policzone.has(r)) r.korzen.traverse((x) => { const m = x as THREE.SkinnedMesh; if (!m.isSkinnedMesh) return; const hak = m.onBeforeRender; m.onBeforeRender = function (this: THREE.Object3D, ...a) { if (policzone.get(r) !== nrKlatki) hak.apply(this, a); }; });
   const t = performance.now(), bylo = statInercji.wylaczona; policzone.set(r, nrKlatki); if (swiezo.delete(r)) statInercji.wylaczona = true; klatkaRig(r, kam); statInercji.wylaczona = bylo; statPoz.ms += performance.now() - t; statPoz.n++;
 }

@@ -14,17 +14,19 @@ import { ustawLodSceny } from "../../../../src/ui/three/lodKsztalt";
 import { ciecie, dlonie, klipNaGore, poCieciu, policzPoze, rozmiarPilki } from "./cialo3d";
 import { Figura, otoczenie, zywi, type OsobyPieczone } from "./pieczone";
 import { obsadaHali } from "./obsadaHali";
+import { ustawStroj, type StrojOsoby } from "./ruchStroju";
 import { HX, HZ } from "../gra/model";
 import type { Zaw } from "../gra/gra";
 
 const PROMIEN = 0.11, ZIEMIA = new THREE.Vector3(0, -50, 0);
-interface OdLudzi { ludzie?: Ludzie; przerwy?: Przerwy; t: number; o?: { mala?: { dysc: "futsal" | "plaza" }; ziarno?: string; dane?: unknown }; g?: { zaw: Zaw[] } }
+interface OdLudzi { ludzie?: Ludzie; przerwy?: Przerwy; t: number; o?: { mala?: { dysc: "futsal" | "plaza" }; ziarno?: string; dane?: unknown }; g?: { zaw: Zaw[] }; stroj?: (id: string) => StrojOsoby | null; nrSladow?: number }
 export class Ludzie3D {
   private p = new Map<string, Postac | null>(); private nr = 0; private kula = new THREE.Sphere(); private frustum = new THREE.Frustum(); private M = new THREE.Matrix4(); private dzieci: Figura[] = []; private widziane = new Set<string>(); private L: Ludzie | null = null; private pilki: THREE.InstancedMesh | null = null; private V = new THREE.Vector3(); private Q = new THREE.Quaternion(); private J = new THREE.Vector3(1, 1, 1);
   /** pomiar: ile postaci stoi w scenie i ile policzono w tej klatce */ stat = { jest: 0, liczone: 0, msTworzenia: 0 };
   constructor(private s: StanGry, private m: MeczLive, private scena: THREE.Scene, private lekka: boolean, private data: Date, private wzorPilki: () => THREE.Mesh | null) { if (typeof window !== "undefined") (window as unknown as { __ludzie3d?: unknown }).__ludzie3d = this; }
 
   klatka(od: OdLudzi, dt: number, widac: boolean, kam: THREE.PerspectiveCamera, wysObrazu: number, postac?: (id: string) => Postac | undefined, kolor?: (id: string) => string | undefined) {
+    if (postac && od.stroj && od.g && (++this.nrStr % 45 === 1 || od.nrSladow !== this.nrSl)) { this.nrSl = od.nrSladow ?? 0; (globalThis as { __strojeZSilnika?: boolean }).__strojeZSilnika = true; for (const z of od.g.zaw) { const p = postac(z.id), q = p && od.stroj(z.id); if (p && q) ustawStroj(p, q); } } // pot i brud: co 45 klatek, same uniformy
     if (od.o?.mala) return this.hala(od, dt, widac, kam, wysObrazu, kolor); const L = od.ludzie; if (!L) return; this.nr++; this.stat.liczone = 0; this.L = L; this.widziane.clear(); zywi.rysuje ??= (id) => { const q = this.L?.osoby.get(id); return !!q && (this.widziane.has(id) || q.stan !== "siedzi"); }; kam.updateMatrixWorld(); this.frustum.setFromProjectionMatrix(this.M.multiplyMatrices(kam.projectionMatrix, kam.matrixWorldInverse)); const nisko = kam.position.y < 7, px = (1.8 * wysObrazu) / (2 * Math.tan((kam.fov * Math.PI) / 360)), sl = this.lekka ? 2.2 : 1; let nowa = this.nr % 5 === 0, i = 0;
     for (const q of L.osoby.values()) {
       i++; let p = this.p.get(q.id); const siedzi = q.stan === "siedzi"; if (p === undefined) { if (!nowa || (this.lekka && siedzi && q.fotel > 5)) continue; nowa = false; const t0 = performance.now(); p = this.stworz(q); this.p.set(q.id, p); this.stat.msTworzenia = Math.max(this.stat.msTworzenia, performance.now() - t0); this.stat.jest++; } if (!p) continue;
@@ -34,7 +36,7 @@ export class Ludzie3D {
     }
     for (const [id, p] of this.p) if (p && !L.osoby.has(id)) p.g.visible = false; this.drobne(L, od.t, widac, kam, px); if (postac) this.bidony(od.przerwy, postac); if (postac && (od.przerwy?.koszulki || this.szmatki)) this.koszulki(od.przerwy?.koszulki ?? null, od.t, postac, kolor);
   }
-  private obsada: OsobyPieczone | null = null;
+  private obsada: OsobyPieczone | null = null; private nrStr = 0; private nrSl = 0;
   /** Hala i plaża: ławki, trenerzy, stolik sędziowski, porządkowi, fotoreporterzy — upieczone postacie w miejscach obiektu. */
   private hala(od: OdLudzi, dt: number, widac: boolean, kam: THREE.PerspectiveCamera, wysObrazu: number, kolor?: (id: string) => string | undefined) {
     void wysObrazu; if (!this.obsada) { const kos = ([0, 1] as const).map((sd) => { const z = od.g?.zaw.find((q) => q.sd === sd && !q.br); return [(z && kolor?.(z.id)) || (sd ? "#c8102e" : "#1d8a4a"), "#1b2130"] as [string, string]; }) as [[string, string], [string, string]]; this.obsada = obsadaHali({ dysc: od.o!.mala!.dysc, dl: 2 * HX, szer: 2 * HZ, kos, klucz: String(od.o?.ziarno ?? "hala"), lekka: this.lekka }); this.scena.add(this.obsada.obiekt); }

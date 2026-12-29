@@ -7,6 +7,9 @@ import { klatkaRig } from "../../../../src/ui/three/pilkarzModel";
 import { ustawLodSceny } from "../../../../src/ui/three/lodKsztalt";
 import { ustawPozeZdjecia, type Postac, type PozaZdjecia } from "../../../../src/ui/three/zawodnik3d";
 import { rekiFotoreportera } from "../../../../src/ui/three/otoczenieMeczu/sceneria3d";
+import { postacZUbioru } from "../../../../src/ui/three/osoby3d";
+import { ubiorOsoby, type WarunkiOsoby } from "../../../../src/ui/ubiorOsob";
+import { dnaTla } from "../../../../src/engine/dna";
 import type { SylwetkiOsob, WpisSylwetki } from "../../../../src/ui/three/otoczenieMeczu/sylwetkiOsob";
 import { dlonie } from "./cialo3d";
 
@@ -76,7 +79,6 @@ const rodzajOsoby = (q: DoPieczenia): Rodzaj => (q.o.idZaw ? (q.w.siedzi ? "lawk
 export const osobaSilnika = (o: DoPieczenia["o"], w: WpisSylwetki) => rodzajOsoby({ i: 0, w, o, p: () => undefined }) !== "inny";
 
 const STOI: Record<string, PozaZdjecia[]> = { steward: ["rekeZaPlecami", "stoi", "rekeSkrzyz"], ochrona: ["rekeZaPlecami", "rekeSkrzyz", "stoi"], porzadkowy: ["stoi", "rekeZaPlecami", "rekeNaBiodrach"], policjant: ["rekeZaPlecami", "rekeSkrzyz", "stoi"], ratownik: ["stoi", "rekeNaBiodrach", "rekeZaPlecami"] }, SIEDZI = ["siedzi", "sluchaSiedzi", "siedziRekeSkrzyz"] as unknown as PozaZdjecia[];
-const PIEC = new Map<string, Upieczona>();
 const obie = (p: Postac, y: number, z: number, x: number) => { dlonie(p, null, 1); for (let i = 0; i < 3; i++) dlonie(p, { r: [-x, y, z], l: [x, y, z] }, 1); if (p.rig) klatkaRig(p.rig); };
 function upozuj(p: Postac, q: DoPieczenia, nr: number) {
   const rola = (p.g.userData.ubiorOsoby as { rola?: string } | undefined)?.rola ?? "", f = ((nr * 0.37) % 1) + 0.02, k = p.g.scale.y; p.g.position.set(0, 0, 0); p.g.rotation.set(0, 0, 0); if (p.rig) p.rig.maniera = false;
@@ -88,22 +90,25 @@ export interface Podajacy3D { trzyma: Upieczona; rzuca: Upieczona; stoi: Upieczo
 export class OsobyPieczone implements SylwetkiOsob {
   /** do prób: porównanie planów szczegółu obok siebie */ static readonly narzedzia = { upiecz: (p: Postac, a: 0 | 1 | 2, b: 0 | 1 | 2) => upiecz(p, [a, b]), Figura: (u: Upieczona) => new Figura(u) };
   readonly obiekt = new THREE.Group(); readonly n: number; readonly bledy: string[] = []; /** podający piłki (warianty × pozy) — rysuje ich ludzie3d.ts */ readonly podajacy: Podajacy3D[] = [];
-  private st: { x: number; y: number; z: number; ry: number; widoczna: boolean; siedzi: boolean; f: Figura | null; r: Rodzaj; id?: string }[]; private kolejka: (DoPieczenia & { klucz: string; nr: number })[] = []; private t = 0; private msPieczenia = 0; private msModelu = 0; private sztuk = 0;
+  private st: { x: number; y: number; z: number; ry: number; widoczna: boolean; siedzi: boolean; f: Figura | null; r: Rodzaj; id?: string }[]; private kolejka: (DoPieczenia & { nr: number })[] = []; private t = 0; private msPieczenia = 0; private msModelu = 0; private sztuk = 0;
   /** ilu podających przewiduje plan stadionu (mała liga: jeden działacz) */ readonly ilePodajacych: number;
-  constructor(wpisy: WpisSylwetki[], lista: DoPieczenia[], o: { lekki: boolean; /** ilu podających przewiduje plan stadionu */ podajacy: number }) {
-    this.ilePodajacych = o.podajacy; this.n = wpisy.length; this.obiekt.name = "ludzie-upieczeni"; this.st = wpisy.map((w) => ({ x: w.x, y: w.y ?? 0, z: w.z, ry: w.ry, widoczna: true, siedzi: !!w.siedzi, f: null, r: "inny" })); const ile = new Map<string, number>(), W0 = o.lekki ? 2 : 3;
-    for (const q of lista) { const s = this.st[q.i], r = (s.r = rodzajOsoby(q)); s.id = q.o.idZaw; if (r === "trener" || r === "grzeje") continue; const b = `${r}|${q.w.gora}|${q.w.dol}|${q.w.nogi}|${q.w.skala ?? 1}|${q.w.siedzi ? 1 : 0}|${q.o.foto ? 1 : 0}`, nr = ile.get(b) ?? 0; ile.set(b, nr + 1); if (r === "podajacy" && nr >= 3) continue; this.kolejka.push({ ...q, klucz: `${b}|${nr % W0}`, nr: nr % W0 }); }
-    this.kolejka.sort((a, b) => Number(b.w.skala !== undefined) - Number(a.w.skala !== undefined)); if (typeof window !== "undefined") (window as unknown as { __pieczone?: unknown }).__pieczone = this;
+  /** Każda osoba jest inna (własne DNA, twarz, budowa, poza) — żadnych powtórzonych wariantów. `dzieci` — podający piłki: skąd ich ubiór. */
+  constructor(wpisy: WpisSylwetki[], lista: DoPieczenia[], o: { lekki: boolean; podajacy: number; dzieci?: { kto: string; skala: number; klucz: string; warunki: WarunkiOsoby } }) {
+    this.ilePodajacych = o.podajacy; this.n = wpisy.length; this.obiekt.name = "ludzie-upieczeni"; this.st = wpisy.map((w) => ({ x: w.x, y: w.y ?? 0, z: w.z, ry: w.ry, widoczna: true, siedzi: !!w.siedzi, f: null, r: "inny" })); let nr = 0;
+    for (const q of lista) { const s = this.st[q.i], r = (s.r = rodzajOsoby(q)); s.id = q.o.idZaw; if (r === "trener" || r === "grzeje" || (r === "podajacy" && o.dzieci)) continue; this.kolejka.push({ ...q, nr: nr++ }); }
+    if (o.dzieci && o.podajacy) { const D = o.dzieci, dzial = D.kto === "dzialacz", ile = o.podajacy < 4 ? Math.max(2, o.podajacy * 2) : 10, w: WpisSylwetki = { x: 0, z: 0, ry: 0, gora: "", dol: "", nogi: "", skala: D.skala };
+      for (let i = ile - 1; i >= 0; i--) { const id = `chlopiec-${D.klucz}-${i}`, dna = dnaTla("inna", D.klucz, 300 + i * 13); this.kolejka.unshift({ i: -1, w, nr: i, o: {}, p: () => { const u = ubiorOsoby(dzial ? "dzialacz" : "podajacy", id, D.warunki); u.skala = D.skala * (dzial ? 1 : 0.94 + ((dna >>> 5) % 100) / 700); return postacZUbioru(u, { dna, osoba: id, seed: 1300 + i, lekka: true, ...(dzial ? {} : { twarzOs: { seed: `podajacy:${id}`, dna, rola: "junior", wiek: 12 + (dna % 4), cechy: { zarost: 0 } } }) } as never, false); } }); } }
+    if (typeof window !== "undefined") (window as unknown as { __pieczone?: unknown }).__pieczone = this;
   }
   zostalo() { return this.kolejka.length; }
   /** Piecze następne osoby, aż minie `ms` (start sceny robi to porcjami, za kurtyną). */
   piecz(ms: number) { const t0 = performance.now(); while (this.kolejka.length && performance.now() - t0 < ms) this.jedna(this.kolejka.shift()!); }
-  private jedna(q: DoPieczenia & { klucz: string; nr: number }) {
-    const s = this.st[q.i]; try {
-      if (s.r === "podajacy") { const p = q.p(); if (!p) return; const k = p.g.scale.y; p.g.traverse((x) => { if (x.name === "rekwizyt-pilka" || ((x as THREE.Mesh).isMesh && (x as THREE.Mesh).geometry?.type === "SphereGeometry")) x.visible = false; }); upozuj(p, q, q.nr); const glowa = () => { if (q.w.skala! < 0.95) p.rig?.kosci.head?.scale.setScalar(1.14); }; /* głowa nastolatka względem ciała */ glowa(); const stoi = upiecz(p); obie(p, 1.08 * k, 0.29 * k, 0.1); glowa(); const trzyma = upiecz(p); obie(p, 1.5 * k, 0.5 * k, 0.12); glowa(); this.podajacy.push({ stoi, trzyma, rzuca: upiecz(p) }); this.sztuk++; if (!this.ilePodajacych) { s.f = new Figura(stoi, q.i); this.obiekt.add(s.f.g); } /* hala, plaża: stoi przy linii */ return; }
-      let u = PIEC.get(q.klucz); if (!u) { const t0 = performance.now(), p = q.p(); if (!p) return; this.msModelu += performance.now() - t0; upozuj(p, q, q.nr); u = upiecz(p); if (PIEC.size > 80) PIEC.clear(); PIEC.set(q.klucz, u); this.sztuk++; this.msPieczenia += performance.now() - t0; }
-      s.f = new Figura(u, q.i * 1.7); this.obiekt.add(s.f.g);
-    } catch (e) { if (this.bledy.length < 8) this.bledy.push(`${s.r} ${q.klucz}: ${String((e as Error)?.stack ?? e).slice(0, 220)}`); }
+  private jedna(q: DoPieczenia & { nr: number }) {
+    const s: (typeof this.st)[number] | undefined = this.st[q.i], G = globalThis as { __pieczeLekko?: boolean }; try {
+      const t0 = performance.now(); let p: Postac | undefined; G.__pieczeLekko = true; try { p = q.p(); } finally { G.__pieczeLekko = false; } this.msModelu += performance.now() - t0; if (!p) return; const glowa = () => { if ((q.w.skala ?? 1) < 0.95) p.rig?.kosci.head?.scale.setScalar(1.14); }; /* głowa nastolatka względem ciała */ this.sztuk++;
+      if (!s || s.r === "podajacy") { const k = p.g.scale.y; p.g.traverse((x) => { if (x.name === "rekwizyt-pilka") x.visible = false; }); upozuj(p, q, q.nr); glowa(); const stoi = upiecz(p); if (!s) { obie(p, 1.08 * k, 0.29 * k, 0.1); glowa(); const trzyma = upiecz(p); obie(p, 1.5 * k, 0.5 * k, 0.12); glowa(); this.podajacy.push({ stoi, trzyma, rzuca: upiecz(p) }); } else { s.f = new Figura(stoi, q.nr * 1.7); this.obiekt.add(s.f.g); } }
+      else { upozuj(p, q, q.nr); s.f = new Figura(upiecz(p), q.nr * 1.7); this.obiekt.add(s.f.g); } this.msPieczenia += performance.now() - t0;
+    } catch (e) { G.__pieczeLekko = false; if (this.bledy.length < 8) this.bledy.push(`${s?.r ?? "podający"} ${q.nr}: ${String((e as Error)?.stack ?? e).slice(0, 220)}`); }
   }
   ustaw(i: number, z: Partial<Pick<WpisSylwetki, "x" | "y" | "z" | "ry">> & { widoczna?: boolean }) { const s = this.st[i]; if (!s) return; if (z.x != null) s.x = z.x; if (z.y != null) s.y = z.y; if (z.z != null) s.z = z.z; if (z.ry != null) s.ry = z.ry; if (z.widoczna != null) s.widoczna = z.widoczna; }
   polozenie(i: number) { const { x, y, z, ry, widoczna } = this.st[i]; return { x, y, z, ry, widoczna }; }
