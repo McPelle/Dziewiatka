@@ -24,6 +24,7 @@ import { roznica } from "../../src/engine/generatorUbioru/wspolne";
 import { kolorBielizny, nawykRekawa } from "../../src/engine/generatorUbioru";
 import { KOMPLETY_UEFA, KOMPLETY_PZPN, KOMPLETY_ZPN } from "../../src/engine/generatorSedziow/stroje";
 import { kontrastRekawiczek, KONTRAST_REKAWICZEK, widocznePrzyDloni } from "../../src/engine/generatorUbioru/rekawiczki";
+import { sprawdzKontrast } from "./test_kontrast";
 import { przepisKoloruSkarpet } from "../../src/engine/kompletMeczowy/getry";
 
 const arg = process.argv.slice(2), tryb = arg.find((a) => !a.startsWith("--")) ?? "wszystko";
@@ -212,6 +213,7 @@ function rozklad(K: Kompl[]) {
 
 const K = komplety();
 const T: Record<string, (k: Kompl[]) => void> = { zawodnicy, progi, determinizm, lawka, kolory, rozklad };
+if (tryb === "wszystko" || tryb === "kontrast") { const w = sprawdzKontrast(); console.log(`════════ KONTRAST KOMPLETÓW (3 dyscypliny): ${w.linia} ════════`); ok(w.bledy.length === 0, `kontrast: ${w.bledy.slice(0, 5).join("; ")}`); }
 for (const [nz, f] of Object.entries(T)) if (tryb === "wszystko" || tryb === nz) f(K);
 for (const p of przyklady) console.log("  ✗ " + p);
 console.log(`\n${bledy ? "✗" : "✓"} testów: ${testy}, błędów: ${bledy}`);

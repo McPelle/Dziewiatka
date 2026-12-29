@@ -15,6 +15,7 @@ import type { AiZewnetrzne } from "../mecz3d/rdzen/hakAI";
 import { aiSedziowHaliDlaRdzenia } from "../../engine/aiSedziow3d";
 import { RUCH_HALI, type DecyzjeSedziow, type Gest, type MigawkaSedziow } from "../../engine/aiSedziow3d";
 import type { MinutaFP } from "../../engine/futsalPlaza/minutaFP";
+import { strojeMeczuFP } from "./strojeFP";
 import { obsadaFP } from "../../engine/futsalPlaza/sedziowie";
 import type { FazaFP } from "../../engine/futsalPlaza/oprawaTV";
 import { temperaturaPlazy } from "../../engine/futsalPlaza/nawierzchnia";
@@ -95,7 +96,7 @@ export function terminScenyFP(L: LigaFP, kol: number, s?: StanGry): { data: Date
 }
 
 /** Źródło sceny dla meczu `m` kolejki `kol` ligi `L` w obiekcie gospodarza: minuty silnika hali + profil dyscypliny z obiektem. */
-export function scenaMeczuFP(s: StanGry, L: LigaFP, kol: number, m: MeczFP, obiekt: Obiekt, nazwy: [string, string], /** 2.1.27: rozgrywki meczu dla wyjścia na plaży (faza, kadra) */ rozgrywki: { faza?: FazaFP; kadra?: boolean } = {}): { hala: HalaSceny; dyscyplina: ProfilSceny & { przedmecz?: ReturnType<typeof wyjsciePlazyFP> }; termin?: { data: Date; godz: string; temp?: number } } {
+export function scenaMeczuFP(s: StanGry, L: LigaFP, kol: number, m: MeczFP, obiekt: Obiekt, nazwy: [string, string], /** 2.1.27: rozgrywki meczu dla wyjścia na plaży (faza, kadra) */ rozgrywki: { faza?: FazaFP; kadra?: boolean } = {}): { hala: HalaSceny; dyscyplina: ProfilSceny & { przedmecz?: ReturnType<typeof wyjsciePlazyFP> }; termin?: { data: Date; godz: string; temp?: number }; /** 2.2.0: komplety meczu dobrane jak w 11 × 11 (strojeFP) */ stroje?: ReturnType<typeof strojeMeczuFP> } {
   // 2.1.20: kadry z prawdziwych osób świata (skladyFP — ta sama osoba co w 11 × 11: twarz, nazwisko, numer); niepełna kadra → skład zastępczy
   const ka = skladMeczowyFP(s, L, m.a), kb = skladMeczowyFP(s, L, m.b);
   const pelne = ka.piatka.length === 5 && kb.piatka.length === 5;
@@ -112,6 +113,6 @@ export function scenaMeczuFP(s: StanGry, L: LigaFP, kol: number, m: MeczFP, obie
     nazwy, zawodnik: (id) => { const n = Number(id.split(":").pop()); return Number.isFinite(n) ? { numer: n + 1 } : undefined; }, // numery 1–5 (bramkarz „1” — UEFA Futsal CL art. 37.01)
   };
   const termin = terminScenyFP(L, kol, s);
-  return { hala, dyscyplina: { ...profilDyscypliny3d(L.dysc, { obiekt }), dyscyplina: L.dysc, przedmecz: wyjsciePlazyFP(L, rozgrywki) }, ...(termin ? { termin } : {}) }; // 2.1.27: wyjście na plaży wg rangi (przedmecz), termin plaży
+  return { hala, dyscyplina: { ...profilDyscypliny3d(L.dysc, { obiekt }), dyscyplina: L.dysc, przedmecz: wyjsciePlazyFP(L, rozgrywki) }, ...(termin ? { termin } : {}), stroje: strojeMeczuFP(nazwy, L.nazwa, L.poziom) }; // 2.1.27: wyjście na plaży wg rangi (przedmecz), termin plaży
 }
 
