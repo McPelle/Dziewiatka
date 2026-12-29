@@ -138,7 +138,10 @@ export function przelomKadrAI(s: StanGry, uzupelnij: (s: StanGry, k: Klub) => vo
   const kluby = Object.values(s.kluby).filter((k) => aktywny(k) && k.id !== s.mojKlub && !moje.has(k.id) && wLigach.has(k.id));
   // 1) braki: minimum kadry, 2 bramkarzy, młodzieżowcy — po lecie kadra bywa bardzo wąska (wygasłe kontrakty, odejścia
   //    po spadku, wycofani do wolnych), więc uzupełnienie partiami (sezon.ts dobiera do 6 naraz: wolni, potem nabór niżej)
-  for (const k of kluby) {
+  // 2.1.28: kariera zawodnika — klub postaci prowadzi trener AI, więc braki uzupełnia się tak samo (jak kadraTygodniaAI); bez tego zaczynał
+  // sezon z 15 zawodnikami. Tylko dobór: odchudzanie niżej omija ten klub, żeby nie ruszyć postaci gracza.
+  const doBrakow = s.karieraZawodnika ? [...kluby, ...Object.values(s.kluby).filter((k) => aktywny(k) && moje.has(k.id) && wLigach.has(k.id))] : kluby;
+  for (const k of doBrakow) {
     if (przepisyKadry(s, k.poziom).listaA && bramkarze(s, k) < 2) wychowanekDoKadry(s, k);
     if (dopelnijBraki(s, k, uzupelnij, 4)) w.uzupelnione++;
     w.mlodziezowcy += dobierzMlodziezowcow(s, k);
