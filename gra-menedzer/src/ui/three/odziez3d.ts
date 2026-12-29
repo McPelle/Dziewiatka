@@ -8,7 +8,7 @@ import * as THREE from "three";
 import type { Rig } from "./pilkarzModel";
 import { czesciSiatki } from "./wyglad3d2110";
 
-export type KrojOdziezy = "kurtka" | "plaszcz" | "palto" | "koc" | "bluza" | "bezrekawnik" | "znacznik" | "spodnie";
+export type KrojOdziezy = "kurtka" | "plaszcz" | "palto" | "koc" | "bluza" | "bezrekawnik" | "znacznik" | "spodnie" | "polo" | "spodenki" | "kurtkaKaptur" | "bluzaKaptur" | "kapturNaGlowie";
 interface Kroj { h: number; min: number[]; max: number[]; luz: (p: number[]) => number; /** ≤ 0 — zostaje */ ciecia: ((p: number[]) => number)[]; /** kolor: 0 główny, 1 dodatek, 2 ściągacz */ strefa?: ((p: number[]) => number); strefaKol?: number; brzeg: number; spodnica?: [number, number] }
 const ss = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const BARK = [0.24, 1.532, 0.024], LOK = [0.418, 1.325, 0.021], NAD = [0.564, 1.186, 0.226];
@@ -22,23 +22,34 @@ const szyja = (gora: number) => (p: number[]) => p[1] + 0.32 * (p[2] - 0.02) - g
 /** Zagniecenia: przy łokciu i w pasie głębsze. */
 const zagniecenia = (p: number[]) => { const r = wzdluzReki(p), lok = Math.exp(-(((r - 0.27) / 0.07) ** 2)) * (Math.abs(p[0]) > 0.28 ? 1 : 0), pas = Math.exp(-(((p[1] - 1.12) / 0.09) ** 2)); return fala(p[0], p[1] * 1.6, p[2]) * (0.0022 + 0.004 * lok + 0.003 * pas); };
 const gorne = (o: { t: number; r: number; dol: number; pas: number; szyi: number; piki?: number }) => (p: number[]): number => {
+  const bark = ss(0.12, 0.2, Math.abs(p[0])) * ss(1.3, 1.42, p[1]) * (1 - ss(0.12, 0.24, wzdluzReki(p))); // 2.2.0: węższa linia barku i góra rękawa — koszulka pod spodem jest tam szeroka, kurtka ją zastępuje
   const re = Math.abs(p[0]) > 0.26 ? ss(0.0, 0.08, wzdluzReki(p)) : 0, wS = ss(1.5, 1.58, p[1]) * (1 - ss(0.1, 0.16, Math.abs(p[0]))), w = o.pas * Math.exp(-(((p[1] - 1.12) / 0.12) ** 2));
   let l = (o.t + w) * (1 - re) + (o.r - 0.009 * (1 - ss(0.16, 0.26, wzdluzReki(p)))) * re; // rękaw koszulki jest już luźny
   l = l * (1 - wS) + o.szyi * wS;
   const sc = (1 - re) * (1 - ss(o.dol, o.dol + 0.05, p[1])) + re * ss(DL_REKI - 0.06, DL_REKI - 0.02, wzdluzReki(p)); // ściągacz u dołu i przy nadgarstku
   l -= sc * 0.45 * (re > 0.5 ? o.r - 0.006 : o.piki ? 0 : o.t * 0.7);
   if (o.piki) { const s = re > 0.5 ? wzdluzReki(p) : p[1]; l += o.piki * (Math.abs(Math.sin((s * Math.PI) / 0.075)) - 0.6) * (1 - wS); } // pikowanie
+  l -= bark * (0.013 + 0.35 * o.t);
   return l + zagniecenia(p) * (1 - wS); };
-const KROJE: Record<Exclude<KrojOdziezy, "koc">, Kroj> = {
-  palto: { h: 0.0265, min: [-0.68, 0.6, -0.22], max: [0.68, 1.72, 0.38], luz: gorne({ t: 0.026, r: 0.022, dol: -9, pas: 0.012, szyi: 0.016 }), ciecia: [(p) => 0.64 - p[1], szyja(1.64), mankiet], brzeg: 0.012, spodnica: [0.26, 0.186] },
-  kurtka: { h: 0.0265, min: [-0.66, 0.86, -0.2], max: [0.66, 1.72, 0.36], luz: gorne({ t: 0.024, r: 0.02, dol: 0.93, pas: 0.012, szyi: 0.017 }), ciecia: [(p) => 0.93 - p[1], szyja(1.652), mankiet], strefa: (p) => (Math.abs(p[0]) > 0.36 ? -1 : p[1] + 0.3 * Math.abs(p[0]) - (p[2] > 0.03 ? 1.565 : 1.55)), strefaKol: 1, brzeg: 0.012, spodnica: [0.25, 0.17] },
-  plaszcz: { h: 0.0265, min: [-0.68, 0.6, -0.22], max: [0.68, 1.72, 0.38], luz: gorne({ t: 0.031, r: 0.024, dol: 0.7, pas: 0.014, szyi: 0.024, piki: 0.01 }), ciecia: [(p) => 0.68 - p[1], szyja(1.668), mankiet], brzeg: 0.014, spodnica: [0.264, 0.19] },
-  bluza: { h: 0.0265, min: [-0.66, 0.86, -0.2], max: [0.66, 1.72, 0.36], luz: gorne({ t: 0.0145, r: 0.013, dol: 0.945, pas: 0.008, szyi: 0.012 }), ciecia: [(p) => 0.945 - p[1], szyja(1.628), mankiet], brzeg: 0.008, spodnica: [0.243, 0.158] },
-  bezrekawnik: { h: 0.0265, min: [-0.34, 0.86, -0.2], max: [0.34, 1.72, 0.26], luz: gorne({ t: 0.03, r: 0.03, dol: 0.93, pas: 0.01, szyi: 0.02, piki: 0.009 }), ciecia: [(p) => 0.93 - p[1], szyja(1.655), (p) => Math.abs(p[0]) - 0.188 - 0.06 * (1 - ss(1.28, 1.4, p[1]))], brzeg: 0.012, spodnica: [0.255, 0.174] },
-  znacznik: { h: 0.0265, min: [-0.34, 0.84, -0.2], max: [0.34, 1.72, 0.26], luz: (p) => 0.031 + 0.01 * (1 - ss(0.95, 1.25, p[1])) + fala(p[0], p[1] * 0.8, p[2]) * 0.004,
-    ciecia: [(p) => 0.95 - p[1], (p) => { const a = Math.abs(p[0]) / 0.105, b = (p[1] - 1.62) / (p[2] > 0.03 ? 0.13 : 0.06); return (1 - Math.hypot(a, Math.min(0, b))) * 0.1; }, (p) => Math.abs(p[0]) - (0.158 + 0.11 * (1 - ss(1.14, 1.36, p[1])))], brzeg: 0.007, spodnica: [0.255, 0.174] },
+/** Kaptur opuszczony na plecy (bryła za karkiem) — dokładany do pola kroju. */
+const KAPTUR = (p: number[]) => (Math.hypot(p[0] / 0.145, (p[1] - 1.54) / 0.1, (p[2] + 0.115) / 0.075) - 1) * 0.075;
+const KAPTUROWE = new Set<KrojOdziezy>(["kurtkaKaptur", "bluzaKaptur"]);
+const KROJE = {} as Record<Exclude<KrojOdziezy, "koc">, Kroj>;
+Object.assign(KROJE, {
+  polo: { h: 0.0265, min: [-0.5, 0.86, -0.2], max: [0.5, 1.72, 0.3], luz: gorne({ t: 0.013, r: 0.012, dol: -9, pas: 0.012, szyi: 0.01 }), ciecia: [(p) => 0.94 - p[1], szyja(1.612), (p) => (Math.abs(p[0]) > 0.26 ? wzdluzReki(p) - 0.2 : -1), (p) => Math.abs(p[0]) - 0.43 + (p[1] < 1.3 ? Math.max(0, 1.3 - p[1]) * 0.9 : 0)], brzeg: 0.008, spodnica: [0.24, 0.158] },
+  spodenki: { h: 0.0245, min: [-0.36, 0.5, -0.2], max: [0.36, 1.12, 0.26], luz: (p) => 0.012 + 0.02 * ss(0.95, 0.62, p[1]) + fala(p[0], p[1], p[2]) * 0.003, ciecia: [(p) => 0.6 - p[1], (p) => p[1] - 1.05], brzeg: 0.009 },
+  kapturNaGlowie: { h: 0.0265, min: [-0.24, 1.42, -0.24], max: [0.24, 2.02, 0.3], luz: (p) => 0.026 + 0.012 * ss(0.04, -0.06, p[2]) + fala(p[0], p[1], p[2]) * 0.003, ciecia: [(p) => 1.565 - p[1] - 0.3 * Math.max(0, p[2]), (p) => (p[2] > 0.03 ? 1 - Math.hypot(p[0] / 0.078, (p[1] - 1.752) / 0.125) : -1) * 0.08, (p) => Math.abs(p[0]) - 0.17], brzeg: 0.014 },
+} satisfies Partial<Record<KrojOdziezy, Kroj>>, {
+  palto: { h: 0.0265, min: [-0.68, 0.6, -0.22], max: [0.68, 1.72, 0.38], luz: gorne({ t: 0.026, r: 0.022, dol: -9, pas: 0.012, szyi: 0.016 }), ciecia: [(p) => 0.64 - p[1], szyja(1.64), mankiet], brzeg: 0.012, spodnica: [0.247, 0.18] },
+  kurtka: { h: 0.0265, min: [-0.66, 0.86, -0.2], max: [0.66, 1.72, 0.36], luz: gorne({ t: 0.024, r: 0.02, dol: 0.93, pas: 0.012, szyi: 0.017 }), ciecia: [(p) => 0.93 - p[1], szyja(1.652), mankiet], strefa: (p) => (Math.abs(p[0]) > 0.36 ? -1 : p[1] + 0.3 * Math.abs(p[0]) - (p[2] > 0.03 ? 1.565 : 1.55)), strefaKol: 1, brzeg: 0.016, spodnica: [0.241, 0.166] },
+  plaszcz: { h: 0.0265, min: [-0.68, 0.6, -0.22], max: [0.68, 1.72, 0.38], luz: gorne({ t: 0.031, r: 0.024, dol: 0.7, pas: 0.014, szyi: 0.024, piki: 0.01 }), ciecia: [(p) => 0.68 - p[1], szyja(1.668), mankiet], brzeg: 0.019, spodnica: [0.258, 0.19] },
+  bluza: { h: 0.0265, min: [-0.66, 0.86, -0.2], max: [0.66, 1.72, 0.36], luz: gorne({ t: 0.0145, r: 0.013, dol: 0.945, pas: 0.008, szyi: 0.012 }), ciecia: [(p) => 0.945 - p[1], szyja(1.628), mankiet], brzeg: 0.012, spodnica: [0.237, 0.156] },
+  bezrekawnik: { h: 0.0265, min: [-0.34, 0.86, -0.2], max: [0.34, 1.72, 0.26], luz: gorne({ t: 0.03, r: 0.03, dol: 0.93, pas: 0.01, szyi: 0.02, piki: 0.009 }), ciecia: [(p) => 0.93 - p[1], szyja(1.655), (p) => Math.abs(p[0]) - 0.188 - 0.06 * (1 - ss(1.28, 1.4, p[1]))], brzeg: 0.012, spodnica: [0.24, 0.162] },
+  znacznik: { h: 0.0265, min: [-0.34, 0.84, -0.2], max: [0.34, 1.72, 0.26], luz: (p) => 0.024 + 0.006 * (1 - ss(0.95, 1.25, p[1])) + fala(p[0], p[1] * 0.8, p[2]) * 0.004,
+    ciecia: [(p) => 0.95 - p[1], (p) => { const a = Math.abs(p[0]) / 0.105, b = (p[1] - 1.62) / (p[2] > 0.03 ? 0.13 : 0.06); return (1 - Math.hypot(a, Math.min(0, b))) * 0.1; }, (p) => Math.abs(p[0]) - (0.158 + 0.11 * (1 - ss(1.14, 1.36, p[1])))], brzeg: 0.007, spodnica: [0.24, 0.162] },
   spodnie: { h: 0.0245, min: [-0.36, 0.03, -0.2], max: [0.36, 1.12, 0.26], luz: (p) => 0.013 + 0.011 * ss(0.95, 0.55, p[1]) + 0.004 * Math.exp(-(((p[1] - 0.2) / 0.1) ** 2)) + fala(p[0] * 0.7, p[1] * (p[1] < 0.3 ? 2.2 : 1), p[2]) * (0.002 + 0.0035 * Math.exp(-(((p[1] - 0.55) / 0.08) ** 2)) + 0.0045 * Math.exp(-(((p[1] - 0.15) / 0.07) ** 2))), ciecia: [(p) => 0.072 - p[1], (p) => p[1] - 1.05], brzeg: 0.008 },
-};
+} satisfies Partial<Record<KrojOdziezy, Kroj>>);
+KROJE.kurtkaKaptur = { ...KROJE.kurtka, min: [KROJE.kurtka.min[0], KROJE.kurtka.min[1], -0.26], strefa: undefined }; KROJE.bluzaKaptur = { ...KROJE.bluza, min: [KROJE.bluza.min[0], KROJE.bluza.min[1], -0.26] };
 
 interface Powloka { pos: Float32Array; nor: Float32Array; idx: number[]; /** 0 tkanina, 1 dodatek, 2 ciemna listwa / zamek, 3 podszewka */ kol: Uint8Array; si: Uint16Array; sw: Float32Array; /** najbliższe wierzchołki ciała: [część, wierzchołek] × K i wagi */ zr: Int32Array; zw: Float32Array; uv: Float32Array }
 const K = 4, gotowe = new WeakMap<THREE.BufferGeometry, Map<KrojOdziezy, Powloka | null>>();
@@ -69,6 +80,7 @@ function zbuduj(rig: Rig, kr: KrojOdziezy): Powloka | null {
   for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const p = [D.min[0] + i * h, D.min[1] + j * h, D.min[2] + k * h], n = id(i, j, k);
     if (D.spodnica && p[1] < 1.2 && Math.abs(p[0]) < 0.34) { const e = ((Math.abs(p[0] / D.spodnica[0]) ** 2.5 + Math.abs((p[2] - 0.018) / D.spodnica[1]) ** 2.5) ** 0.4 - 1) * D.spodnica[1] - fala(p[0], p[1], p[2]) * 0.003, t = ss(1.2, 1.0, p[1]) * (Math.abs(p[0]) > 0.3 && p[1] > 0.98 ? 0 : 1); F[n] = (F[n] - D.luz(p)) * (1 - t) + e * t; } // dół kurtki: jeden obwód wokół bioder, nie dwie nogawki
     else F[n] -= D.luz(p); }
+  if (KAPTUROWE.has(kr)) for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const n = id(i, j, k); F[n] = Math.min(F[n], KAPTUR([D.min[0] + i * h, D.min[1] + j * h, D.min[2] + k * h])); }
   for (let it = 0; it < 2; it++) { const G = F.slice(); for (let k = 1; k < nz - 1; k++) for (let j = 1; j < ny - 1; j++) for (let i = 1; i < nx - 1; i++) { const n = id(i, j, k); F[n] = G[n] * 0.4 + (G[n - 1] + G[n + 1] + G[n - nx] + G[n + nx] + G[n - nx * ny] + G[n + nx * ny]) * 0.1; } } // miękki materiał: pacha i fałdy bez ostrych załamań
   const pole = (p: number[]) => { const a = Math.min(nx - 1.001, Math.max(0, (p[0] - D.min[0]) / h)), b = Math.min(ny - 1.001, Math.max(0, (p[1] - D.min[1]) / h)), c = Math.min(nz - 1.001, Math.max(0, (p[2] - D.min[2]) / h)), i = a | 0, j = b | 0, k = c | 0, u = a - i, v = b - j, w = c - k; let s = 0;
     for (let q = 0; q < 8; q++) s += F[id(i + (q & 1), j + ((q >> 1) & 1), k + (q >> 2))] * (q & 1 ? u : 1 - u) * (q & 2 ? v : 1 - v) * (q & 4 ? w : 1 - w); return s; };
@@ -104,8 +116,9 @@ function zbuduj(rig: Rig, kr: KrojOdziezy): Powloka | null {
   const pasek = (lin: number[][], bok: number[], d: number[], szer: number, wys: number, k: number) => { let pop = -1; for (const s of lin) { const L = rzut(s.map((x, c) => x + bok[c] * szer / 2 + d[c] * 0.3), d), Pr = rzut(s.map((x, c) => x - bok[c] * szer / 2 + d[c] * 0.3), d); if (!L || !Pr || D.ciecia.some((f) => f(L) > 0.004)) { pop = -1; continue; }
       const b = V.length; for (const q of [L, Pr]) { const n = grad(q); V.push(q.map((x, c) => x - n[c] * 0.002), q.map((x, c) => x + n[c] * wys)); nor.push(n, n); kol.push(k, k); } if (pop >= 0) { const f = (x: number, y: number, z: number, w: number) => T.push([x, z, y], [y, z, w]); f(pop + 1, pop + 3, b + 1, b + 3); f(pop, pop + 1, b, b + 1); f(pop + 3, pop + 2, b + 3, b + 2); } pop = b; } };
   const lin = (a: number[], b: number[], n: number) => Array.from({ length: n + 1 }, (_, i) => a.map((x, c) => x + (b[c] - x) * i / n));
-  if (kr === "kurtka" || kr === "plaszcz" || kr === "bluza" || kr === "bezrekawnik" || kr === "palto") { const dl = kr === "plaszcz" || kr === "palto", d0 = dl ? 0.65 : 0.94; if (dl) pasek(lin([0, d0, 0], [0, 1.66, 0], 60), [1, 0, 0], [0, 0, 1], 0.042, 0.004, 0); pasek(lin([0, d0, 0], [0, 1.66, 0], 60), [1, 0, 0], [0, 0, 1], kr === "palto" ? 0.003 : 0.009, dl ? 0.0065 : 0.0032, 2);
+  if (kr === "kurtka" || kr === "kurtkaKaptur" || kr === "bluzaKaptur" || kr === "plaszcz" || kr === "bluza" || kr === "bezrekawnik" || kr === "palto") { const dl = kr === "plaszcz" || kr === "palto", d0 = dl ? 0.65 : 0.94; if (dl) pasek(lin([0, d0, 0], [0, 1.66, 0], 60), [1, 0, 0], [0, 0, 1], 0.042, 0.004, 0); pasek(lin([0, d0, 0], [0, 1.66, 0], 60), [1, 0, 0], [0, 0, 1], kr === "palto" ? 0.003 : 0.009, dl ? 0.0065 : 0.0032, 2);
     for (const s of [-1, 1]) pasek(lin([s * 0.15, 1.035, 0], [s * 0.115, 1.165, 0], 9), [1, 0, 0], [0, 0, 1], 0.012, 0.0032, 2); }
+  if (kr === "polo") { pasek(lin([0, 1.5, 0], [0, 1.6, 0], 10), [1, 0, 0], [0, 0, 1], 0.022, 0.003, 1); }
   if (kr === "spodnie") for (const s of [-1, 1]) pasek(lin([s * 0.12, 0.98, 0.01], [s * 0.205, 0.1, 0.02], 48).map((p) => [0, p[1], p[2]]).map((p) => [s * 0.1, p[1], p[2]]), [0, 0, 1], [s, 0, 0], 0.017, 0.0022, 1);
   // wagi kości i źródło kształtu: K najbliższych wierzchołków ciała
   const CK = 0.03, mapa = new Map<string, number[]>(), kl = (a: number, b: number, c: number) => `${a},${b},${c}`; pts.forEach((q, i) => { if (q[6] === 4 && kr !== "spodnie" && Math.abs(q[0]) > 0.6) return; const k = kl(Math.floor(q[0] / CK), Math.floor(q[1] / CK), Math.floor(q[2] / CK)); (mapa.get(k) ?? mapa.set(k, []).get(k)!).push(i); });
@@ -128,7 +141,7 @@ function zbudujKoc(C: Cialo): Powloka {
   const pts = punkty(C).filter((q) => (q[6] === 1 || q[6] === 2) && q[1] < 1.08 && q[1] > 0.2), NX = 20, NY = 34, n = (NX + 1) * (NY + 1), V: number[][] = [], idx: number[] = [], o: Powloka = { pos: new Float32Array(n * 3), nor: new Float32Array(n * 3), idx, kol: new Uint8Array(n), si: new Uint16Array(n * 4), sw: new Float32Array(n * 4), zr: new Int32Array(n * K * 2), zw: new Float32Array(n * K), uv: new Float32Array(n * 2) };
   const SI = C.map((c) => c.m.geometry.getAttribute("skinIndex")), SW = C.map((c) => c.m.geometry.getAttribute("skinWeight"));
   for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) { const y = 1.03 - 0.72 * j / NY, u = i / NX * 2 - 1, x = u * (0.27 + 0.02 * Math.sin(j * 0.5)), v = V.length; let z = 0; for (const q of pts) if (Math.abs(q[1] - y) < 0.04) z = Math.max(z, q[2]);
-    V.push([x, y, Math.max(0.08, z) + 0.044 - 0.11 * Math.max(0, Math.abs(u) - 0.7) + 0.006 * Math.sin(u * 9 + j * 0.35)]); o.kol[v] = j === 0 || j === NY || i === 0 || i === NX || j % 11 === 5 ? 1 : 0; o.uv.set([x * 8, y * 8], v * 2);
+    V.push([x, y, Math.max(0.08, z) + 0.05 - 0.26 * Math.max(0, Math.abs(u) - 0.62) ** 1.3 - 0.018 * Math.cos(u * 3.1) * ss(0.75, 0.55, y) + 0.009 * Math.sin(u * 11 + j * 0.22) * ss(0.95, 0.5, y) + 0.004 * Math.sin(j * 0.9 + u * 4)]); o.kol[v] = 0; o.uv.set([x * 8, y * 8], v * 2);
     const t = ss(-0.1, 0.1, x), m = new Map<number, number>(); [[-Math.max(0.09, Math.abs(Math.min(x, 0))), 1 - t], [Math.max(0.09, Math.max(x, 0)), t]].forEach(([cx, w], b) => { const naj: number[][] = []; pts.forEach((q, a) => { const d = (q[0] - cx) ** 2 + (q[1] - y) ** 2 + (q[2] - 0.1) ** 2 * 0.3; if (naj.length < K / 2 || d < naj[naj.length - 1][0]) { naj.push([d, a]); naj.sort((f, h) => f[0] - h[0]); if (naj.length > K / 2) naj.pop(); } });
       naj.forEach(([, a], e) => { const Q = pts[a], g = w / (K / 2), k = v * K + b * 2 + e; o.zr[k * 2] = Q[6]; o.zr[k * 2 + 1] = Q[7]; o.zw[k] = g; if (Q[7] < SI[Q[6]].count) for (let c = 0; c < 4; c++) { const s = SI[Q[6]].getComponent(Q[7], c); m.set(s, (m.get(s) ?? 0) + SW[Q[6]].getComponent(Q[7], c) * g); } }); });
     const L = [...m].sort((a, b) => b[1] - a[1]).slice(0, 4), sm = L.reduce((a, b) => a + b[1], 0) || 1; L.forEach(([a, w], c) => { o.si[v * 4 + c] = a; o.sw[v * 4 + c] = w / sm; });
@@ -156,7 +169,16 @@ function material(kr: KrojOdziezy, lekka: boolean): THREE.Material {
     if (x) { for (let y = 0; y < 128; y++) { const u = Math.abs(y / 64 - 1), v = Math.round(255 * (1 - 0.1 * u ** 3 - (u > 0.95 ? 0.35 : 0))); x.fillStyle = `rgb(${v},${v},${v})`; x.fillRect(0, y, 8, 1); } const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 0.95); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; m.map = t; const b = t.clone(); b.colorSpace = THREE.NoColorSpace; m.bumpMap = b; m.bumpScale = 3; } }
   m.userData.wspolny = true; mat.set(kl, m); return m;
 }
-const CHOWA: Record<KrojOdziezy, string[]> = { kurtka: ["Koszulka", "Przedramie", "KolnierzSzyi"], plaszcz: ["Koszulka", "Przedramie", "Spodenki", "KolnierzSzyi"], palto: ["Koszulka", "Przedramie", "KolnierzSzyi"], koc: [], bluza: ["Koszulka", "Przedramie", "KolnierzSzyi"], bezrekawnik: [], znacznik: [], spodnie: ["Spodnie", "Spodenki", "Lajkry"] };
+const CHOWA: Record<KrojOdziezy, string[]> = { kurtka: ["Koszulka", "Przedramie", "KolnierzSzyi"], plaszcz: ["Koszulka", "Przedramie", "Spodenki", "KolnierzSzyi"], palto: ["Koszulka", "Przedramie", "KolnierzSzyi"], koc: [], polo: ["Koszulka", "KolnierzSzyi"], spodenki: ["Spodenki", "Spodnie", "Lajkry"], kurtkaKaptur: ["Koszulka", "Przedramie", "KolnierzSzyi"], bluzaKaptur: ["Koszulka", "Przedramie", "KolnierzSzyi"], kapturNaGlowie: [], bluza: ["Koszulka", "Przedramie", "KolnierzSzyi"], bezrekawnik: [], znacznik: [], spodnie: ["Spodnie", "Spodenki", "Lajkry"] };
+/** Plany 1–2 to jedna scalona siatka — części zakryte odzieżą wypadają z jej indeksu (stary rękaw koszulki przebijał węższą kurtkę). */
+const NR_CZESCI: Record<string, number> = { Koszulka: 4, Przedramie: 1, Spodenki: 5, Spodnie: 11 };
+function lodPodOdzieza(rig: Rig): void {
+  const ukr = new Set<number>(); rig.korzen.traverse((o) => { if ((o.userData.podOdzieza as string[] | undefined)?.length && NR_CZESCI[o.userData.czesc as string]) ukr.add(NR_CZESCI[o.userData.czesc as string]); });
+  if (ukr.has(5) || ukr.has(11)) { ukr.add(5); ukr.add(11); }
+  rig.korzen.traverse((o) => { const m = o as THREE.Mesh, cz = m.userData?.czesc; if (!m.isMesh || (cz !== "StrojLod" && cz !== "SkoraLod")) return; const g = m.geometry, N = g.getAttribute("_czesc"), I = (m.userData.indeksPelny as THREE.BufferAttribute | undefined) ?? g.index; if (!N || !I) return;
+    if (!ukr.size) { if (m.userData.indeksPelny) { g.setIndex(I); delete m.userData.indeksPelny; } return; }
+    m.userData.indeksPelny = I; const w: number[] = [], z = (i: number) => ukr.has(Math.round(N.getX(i))) && (cz === "StrojLod" || Math.round(N.getX(i)) === 1); for (let t = 0; t + 2 < I.count; t += 3) { const a = I.getX(t), b = I.getX(t + 1), c = I.getX(t + 2); if (!(z(a) && z(b) && z(c))) w.push(a, b, c); } g.setIndex(w); });
+}
 /** Zakłada odzież (kolory: główny, dodatek, zamek/listwa, podszewka). Widoczna na każdym planie. false — model bez części 4K (zostaje dawny wierzch). */
 export function zalozOdziez(rig: Rig | undefined, kr: KrojOdziezy, kolory: string[], lekka = false): boolean {
   if (!rig) return false; const kosz = czesciSiatki(rig, ["Koszulka"])[0] as THREE.SkinnedMesh | undefined; if (!kosz?.isSkinnedMesh || !kosz.parent) return false;
@@ -164,12 +186,13 @@ export function zalozOdziez(rig: Rig | undefined, kr: KrojOdziezy, kolory: strin
   const m = new THREE.SkinnedMesh(g, material(kr, lekka)); m.name = `odziez-${kr}`; m.bind(kosz.skeleton, kosz.bindMatrix); m.bindMode = kosz.bindMode; m.position.copy(kosz.position); m.quaternion.copy(kosz.quaternion); m.scale.copy(kosz.scale);
   m.userData.czesc = "Odziez"; m.userData.wszystkieLod = true; m.castShadow = !lekka; m.frustumCulled = false; if (kr === "znacznik") m.renderOrder = 2; kosz.parent.add(m);
   for (const s of czesciSiatki(rig, CHOWA[kr])) { s.userData.podOdzieza = ((s.userData.podOdzieza as string[] | undefined) ?? []).concat(kr); s.layers.disableAll(); }
-  return true;
+  lodPodOdzieza(rig); return true;
 }
 /** Zdejmuje odzież (bez `kr` — całą) i odsłania strój. */
 export function zdejmijOdziez(rig: Rig | undefined, kr?: KrojOdziezy): void {
   if (!rig) return; const us: THREE.Mesh[] = []; rig.korzen.traverse((o) => { if (o.userData.czesc === "Odziez" && (!kr || o.name === `odziez-${kr}`)) us.push(o as THREE.Mesh); const p = o.userData.podOdzieza as string[] | undefined; if (p) { const z = kr ? p.filter((x) => x !== kr) : []; if (z.length) o.userData.podOdzieza = z; else { delete o.userData.podOdzieza; o.layers.enable(0); } } });
   for (const m of us) { m.removeFromParent(); m.geometry.dispose(); }
+  if (us.length) lodPodOdzieza(rig);
 }
 const hex = (c: THREE.Color) => `#${c.getHexString()}`;
 /** Zestaw kolorów odzieży: główny, dodatek, zamek/listwa (ciemny odcień), podszewka. */
@@ -178,3 +201,5 @@ export function koloryOdziezy(kolor: string, dodatek: string): string[] { const 
 export function odcienSpodni(kolor: string): string { const c = new THREE.Color(kolor), j = c.r * 0.3 + c.g * 0.59 + c.b * 0.11; return hex(j < 0.03 ? c.lerp(new THREE.Color("#4b515c"), 0.45) : c.lerp(new THREE.Color("#14171d"), 0.72)); }
 /** Wierzchnia warstwa odzieży na tułowiu (do przyszycia herbu i logo) — null, gdy postać jej nie nosi. */
 export function wierzchniaOdziez(rig: Rig): THREE.SkinnedMesh | null { let w: THREE.SkinnedMesh | null = null; rig.korzen.traverse((o) => { if (o.userData.czesc === "Odziez" && o.name !== "odziez-spodnie" && o.name !== "odziez-koc" && (!w || o.name === "odziez-znacznik")) w = o as THREE.SkinnedMesh; }); return w; }
+/** Buduje bryły krojów z wyprzedzeniem (ekran ładowania, porcja na krój) — w trakcie meczu zostaje tylko przeniesienie kształtu osoby. */
+export function przygotujOdziez(rig: Rig | undefined, kr: KrojOdziezy): void { if (rig) geometriaOdziezy(rig, kr, ["#ffffff", "#ffffff", "#ffffff", "#ffffff"])?.dispose(); }

@@ -95,6 +95,8 @@ export function opcjeSedziego3d(o: { id: string; dna?: number }, w: WarunkiUbior
  *  ochraniacz pod getrem i pas pod nim, długie lajkry. Mecz 3D (główny, asystenci, techniczny) i rozgrzewka sędziów. */
 export function warstwySedziego(rig: Rig | undefined, o: { id: string; dna?: number }, w: WarunkiUbioru, kit: KitSedziego3d, zespol?: { id: string; dna?: number }) {
   const ub = ubiorSedziego3d(o, w, kit, zespol); if (ub) warstwyPoUtworzeniu(rig, ub);
+  // 2.2.0: koszulka sędziego na spodenkach, z luźnym dołem — wpuszczona dawała z czarnymi spodenkami jeden obcisły kombinezon
+  if (rig) { koszulkaPodWierzchem(rig, true); rig.korzen.userData.koszulkaWpuszczona = false; }
 }
 export interface OpcjeSedziego { dlugiRekaw: boolean; termo?: string; termoGolf?: boolean; lajkry?: string; lajkryDlugie?: boolean; termoMarka?: string; lajkryMarka?: string; skarpetyStyl: "klasyczne"; skarpetyTasma: false; rekawiczki?: string; rekawiceMarka?: string; buty?: string; butyAkcent?: string; butyWzor?: import("../engine/generatorKorkow").WzorButa3d }
 
@@ -183,8 +185,8 @@ export function nalozWierzch(rig: Rig | undefined, w: Wierzch | null, lekka = fa
   if (!w) { zdejmijWierzch(rig); return; }
   usunZnakiWierzchu(rig); zdejmijOdziez(rig);
   // 2.2.0: prawdziwa bryła (kurtka, płaszcz ławkowy, bluza, siatkowa kamizelka bez rękawów); słaby telefon i dawny model — jak dotąd kolor siatki
-  if (!lekka && zalozOdziez(rig, KROJ_WIERZCHU[w.rodzaj], koloryOdziezy(w.kolor, w.dodatek))) {
-    if (w.pod) zalozOdziez(rig, w.pod.rodzaj === "bluza" ? "bluza" : "kurtka", koloryOdziezy(w.pod.kolor, w.pod.kolor));
+  if ((!lekka || w.rodzaj === "znacznik") && zalozOdziez(rig, KROJ_WIERZCHU[w.rodzaj], koloryOdziezy(w.kolor, w.dodatek))) {
+    if (w.pod && !lekka) zalozOdziez(rig, w.pod.rodzaj === "bluza" ? "bluza" : "kurtka", koloryOdziezy(w.pod.kolor, w.pod.kolor));
     // scalona siatka z daleka: kolor tego, co leży na ciele — pod kamizelką bez rękawów koszulka albo bluza, nie sama kamizelka
     const bez = w.rodzaj === "znacznik" || w.rodzaj === "bezrekawnik"; wierzchNaLod(rig, !bez ? w : w.pod ? { ...w, rodzaj: "bluza", kolor: w.pod.kolor, rekaw: "dlugi", pod: null } : null); nadrukPlecowPodWierzchem(rig, true); koszulkaPodWierzchem(rig, true); znakiWierzchu(rig, w, herb);
     const gps = rig.korzen.getObjectByName("modulGps"); if (gps) gps.visible = false; return;
