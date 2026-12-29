@@ -15,7 +15,8 @@ const OS_Y = new THREE.Vector3(0, 1, 0);
 export function tlumFP(miejsca: MiejsceKibica[], klucz: string, kol1: string, kol2: string, zapelnienie: number, lekka: boolean): { siatka: THREE.InstancedMesh | null; emocje: (e: number) => void } {
   if (!miejsca.length || zapelnienie <= 0) return { siatka: null, emocje: () => undefined };
   const U = { uCzas: { value: 0 }, uEmocje: { value: 0.1 }, uFala: { value: 0 }, uLatarki: { value: 0 }, uEmocjeG: { value: 0 }, uDoping: { value: 0.3 }, uDopingG: { value: 0 }, uTakt: { value: 2 }, uOch: { value: 0 }, uGwizdy: { value: 0 } };
-  const { mat, lod } = materialKibica3D(U, uniformyBarw(kol1, kol2)); lod.value = 0; // 0 = wszyscy jako bryła 3D (bez impostorów — trybuny hali są blisko)
+  const { mat, lod } = materialKibica3D(U, uniformyBarw(kol1, kol2), { uNocWys: { value: 0 }, uRozbl: { value: 0 }, realny: true }); // 2.2.0: prawdziwy wzrost jak na stadionie (dotąd 1,5 m, tonęli w krzesełkach)
+  lod.value = 0; // 0 = wszyscy jako bryła 3D (bez impostorów — trybuny hali są blisko)
   const wybrane: number[] = []; const limit = lekka ? 320 : 4000;
   const p = Math.min(zapelnienie, limit / miejsca.length); // limit lekkiej grafiki rozłożony po wszystkich trybunach (nie tylko pierwsze rzędy)
   for (let i = 0; i < miejsca.length && wybrane.length < limit; i++) { const d = dnaTla("kibic", `${klucz}:fp`, i); if (((d >>> 5) % 1000) / 1000 < p) wybrane.push(i); }
@@ -27,7 +28,7 @@ export function tlumFP(miejsca: MiejsceKibica[], klucz: string, kol1: string, ko
     mtx.compose(v, q, sc); im.setMatrixAt(k, mtx);
     const u = ubiorKibica(dna, kol1, kol2, { mlyn: false }); im.setColorAt(k, col.set(u.koszulka)); col.set(u.kurtka).toArray(aKurtka, k * 3);
     aDna[k * 4] = ((dna >>> 2) % 9973) / 9973; aDna[k * 4 + 1] = 0.8 * pw.ruch.tempo * pw.ruch.kadencja; aDna[k * 4 + 2] = pw.ruch.nerwowosc; aDna[k * 4 + 3] = (pw.zwyczaje.reakcja + pw.zwyczaje.cieszynka / 8) / 4;
-    pg[k * 2] = Math.min(0.99, Math.max(0.01, 0.15 + pw.ruch.nerwowosc * 0.6 + (pw.mimika.neutralna + 0.6) * 0.2 * (rD - 0.5) * 2)); pg[k * 2 + 1] = 0; });
+    pg[k * 2] = Math.min(0.99, Math.max(0.01, 0.15 + pw.ruch.nerwowosc * 0.6 + (pw.mimika.neutralna + 0.6) * 0.2 * (rD - 0.5) * 2)); pg[k * 2 + 1] = osobaTla("kibic", `${klucz}:fp`, i).plec === "k" ? 2 : 0; });
   geo.setAttribute("aPG", new THREE.InstancedBufferAttribute(pg, 2)); geo.setAttribute("aDna", new THREE.InstancedBufferAttribute(aDna, 4)); geo.setAttribute("aKurtka", new THREE.InstancedBufferAttribute(aKurtka, 3));
   im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;
   // 2.1.26: emocje jako impuls wygasający (~4 s) nad spokojnym tłem 0,1 — reakcja trybun na gol / okazję (stadionFP: szyna zdarzeń 3D)
