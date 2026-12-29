@@ -8,6 +8,7 @@
 import * as THREE from "three";
 import type { DetaleRekawic } from "../../engine/generatorKorkow/akcesoria";
 import { teksturaLogo } from "./teksturaLogo";
+import { KATY, ksztaltTulei, trojkatyKonczyny, Tuleja } from "./tuleja3d";
 
 type V3 = THREE.Vector3;
 const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), ss = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -56,18 +57,7 @@ export function wspolrzedneDloni(m: THREE.SkinnedMesh, wzor = m): void { // wzor
   const a = new THREE.BufferAttribute(A, 4), b = new THREE.BufferAttribute(D2, 4); gotowe.set(P, [a, b]); g.setAttribute("aRek", a); g.setAttribute("aRek2", b);
 }
 
-/** Trójkąty ręki (jedna strona, układ lustrzany: wzdłuż, bok, wierzch) z kształtem osoby — dokładnie to, co widać pod mankietem. */
-interface TrojkatReki { m: THREE.SkinnedMesh; i: [number, number, number]; p: [number, number, number][] }
-function trojkatyReki(M: THREE.SkinnedMesh[], s: number, t0: number, t1: number, grub: number): TrojkatReki[] {
-  const o: TrojkatReki[] = [], p = v3(), no = v3();
-  for (const m of M) { const g = m.geometry, P = g.getAttribute("position"), No = g.getAttribute("normal"), A = g.getAttribute("aRek"), mp = g.morphAttributes.position ?? [], w = (m.morphTargetInfluences ?? []).map((x, j) => [j, x] as const).filter(([j, x]) => Math.abs(x) > 1e-3 && mp[j]), rel = g.morphTargetsRelative, moje = new Map<number, [number, number, number]>(), I = g.index!;
-    for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i); if (x * s < 0.3) continue; p.set(x, y, z); for (const [j, f] of w) { const a = mp[j]; p.x += f * (a.getX(i) - (rel ? 0 : x)); p.y += f * (a.getY(i) - (rel ? 0 : y)); p.z += f * (a.getZ(i) - (rel ? 0 : z)); }
-      lustro(p, s).sub(O); const t = p.dot(T); if (t < t0 - 0.03 || t > t1 + 0.04) continue;
-      if (A && grub) { lustro(no.fromBufferAttribute(No, i), s); p.addScaledVector(no, A.getW(i) * ss(0.236, 0.272, A.getY(i)) * grub); } moje.set(i, [p.dot(T), p.dot(L), p.dot(N)]); }
-    for (let e = 0; e + 2 < I.count; e += 3) { const i: [number, number, number] = [I.getX(e), I.getX(e + 1), I.getX(e + 2)], q = i.map((x) => moje.get(x)); if (q[0] && q[1] && q[2]) o.push({ m, i, p: q as [number, number, number][] }); } }
-  return o;
-}
-const KATY = 48, rekawy = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
+const rekawy = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
 /** Rękaw wsunięty pod mankiet: przy nadgarstku dociśnięty do ręki (siatka długiego rękawa stoi 12 mm od skóry). */
 function dociskRekawa(pr: THREE.SkinnedMesh, t0: number): void {
   const g = pr.geometry; if (!g.userData?.wspolny || g.userData.docisk) return; let w = rekawy.get(g);
@@ -98,24 +88,12 @@ export interface MankietDane { bramkarskie: boolean; detale?: DetaleRekawic; kol
 export function dodajMankiet(korzen: THREE.Object3D, o: MankietDane, lekka: boolean): THREE.SkinnedMesh | null {
   let dl: THREE.SkinnedMesh | undefined, pr: THREE.SkinnedMesh | undefined; const stare: THREE.Mesh[] = []; korzen.traverse((x) => { const m = x as THREE.SkinnedMesh; if (!m.isSkinnedMesh || m.userData.lod) return; if (m.userData.czesc === "Dlonie") dl ??= m; else if (m.userData.czesc === "Przedramie") pr ??= m; if (m.userData.czesc === "MankietRekawic" || m.userData.czesc === "NadgarstekRekawic") stare.push(m); }); for (const m of stare) m.removeFromParent();
   if (!dl || !pr || !dl.parent) return null; const t0 = POCZATEK_MANKIETU[o.bramkarskie ? "bramkarskie" : "zimowe"]; const dd = nadgarstek(pr, dl); dociskRekawa(pr, t0);
-  const pos: number[] = [], uv: number[] = [], si: number[] = [], sw: number[] = [], idx: number[] = [], p = v3();
+  const tl = new Tuleja(UKLAD_DLONI);
   for (const s of [1, -1]) {
-    // siatka promieni: przekroje co 5 mm × 48 kątów — najdalszy trójkąt pod mankietem i wagi kości dokładnie z tego miejsca (w ruchu odstęp się nie zmienia)
-    const PR = 22, dt = 0.005, tp0 = t0 - 0.004, Q = trojkatyReki([pr, dl, dd], s, tp0, tp0 + PR * dt, o.bramkarskie ? 1 : 0); if (Q.length < 80) return null;
-    const osie: [number, number][] = [], R: number[][] = [], Wg: Map<number, number>[][] = [];
-    for (let r = 0; r < PR; r++) { const t = tp0 + r * dt + 1e-5, od: { a: number[]; b: number[]; q: TrojkatReki; w: [number[], number[]] }[] = []; let l0 = 9, l1 = -9, n0 = 9, n1 = -9;
-      for (const q of Q) { if ((q.m !== pr) !== (t > 0.2)) continue; /* niżej rękaw / skóra, wyżej dłoń z nadgarstkiem — dokładnie to, co jest pod mankietem */ const c: number[][] = [], w: number[][] = []; for (let e = 0; e < 3; e++) { const A = q.p[e], B = q.p[(e + 1) % 3]; if (A[0] < t === B[0] < t) continue; const f = (t - A[0]) / (B[0] - A[0]), W = [0, 0, 0]; W[e] = 1 - f; W[(e + 1) % 3] = f; c.push([A[1] + (B[1] - A[1]) * f, A[2] + (B[2] - A[2]) * f]); w.push(W); } if (c.length < 2) continue; od.push({ a: c[0], b: c[1], q, w: [w[0], w[1]] }); for (const [l, n] of c) { l0 = Math.min(l0, l); l1 = Math.max(l1, l); n0 = Math.min(n0, n); n1 = Math.max(n1, n); } }
-      const sr: [number, number] = od.length > 8 ? [(l0 + l1) / 2, (n0 + n1) / 2] : osie[r - 1] ?? [0, 0]; if (r) { sr[0] = osie[r - 1][0] * 0.5 + sr[0] * 0.5; sr[1] = osie[r - 1][1] * 0.5 + sr[1] * 0.5; } osie.push(sr); const rr: number[] = [], ww: Map<number, number>[] = [];
-      for (let j = 0; j < KATY; j++) { const k = j / KATY * 2 * Math.PI, dl2 = Math.sin(k), dn = Math.cos(k); let naj = 0, z: Map<number, number> | null = null; for (const { a, b, q, w } of od) { const ax = a[0] - sr[0], ay = a[1] - sr[1], bx = b[0] - sr[0], by = b[1] - sr[1], ca = ax * dn - ay * dl2, cb = bx * dn - by * dl2; if (ca * cb > 0 || ca === cb) continue; const f = ca / (ca - cb), d = (ax + (bx - ax) * f) * dl2 + (ay + (by - ay) * f) * dn; if (d <= naj || d > 0.075) continue; naj = d; z = new Map(); const SI = q.m.geometry.getAttribute("skinIndex"), SW = q.m.geometry.getAttribute("skinWeight"); for (let e = 0; e < 3; e++) { const c = w[0][e] * (1 - f) + w[1][e] * f; if (c) for (let x = 0; x < 4; x++) { const y = SW.getComponent(q.i[e], x) * c; if (y) z.set(SI.getComponent(q.i[e], x), (z.get(SI.getComponent(q.i[e], x)) ?? 0) + y); } } }
-        rr.push(naj); ww.push(z ?? new Map()); }
-      for (let j = 0; j < KATY; j++) if (!rr[j]) for (let e = 1; e < KATY; e++) { const x = [(j + e) % KATY, (j + KATY - e) % KATY].find((y) => rr[y] > 0 && ww[y].size); if (x !== undefined) { rr[j] = rr[x]; ww[j] = ww[x]; break; } }
-      if (!rr.some(Boolean)) { if (!r) return null; rr.splice(0, KATY, ...R[r - 1]); ww.splice(0, KATY, ...Wg[r - 1]); }
-      let z = rr; for (let e = 0; e < 3; e++) z = z.map((x, j) => Math.max(x, Math.min(rr[j] + 0.001, (z[(j + KATY - 1) % KATY] + 2 * x + z[(j + 1) % KATY]) / 4))); R.push(z); Wg.push(ww); } // dzianina napina się nad drobnymi wklęsłościami (do 1 mm)
-    for (let r = PR - 2; r >= 0; r--) if (tp0 + r * dt > 0.196) for (let j = 0; j < KATY; j++) R[r][j] = Math.max(R[r][j], R[r + 1][j] - (tp0 + r * dt > 0.222 ? 0.0065 : 0.0036)); // łagodne przejście nadgarstka w nasadę kciuka
-    const punkt = (t: number, kat: number, luz: number, u: number, v: number) => { const r = Math.min(PR - 1.001, Math.max(0, (t - tp0) / dt)), a = Math.floor(r), f = r - a, k = ((kat / (2 * Math.PI) * KATY) % KATY + KATY) % KATY, b = Math.floor(k) % KATY, h = k - Math.floor(k), b1 = (b + 1) % KATY, C: [number, number, number][] = [[a, b, (1 - f) * (1 - h)], [a, b1, (1 - f) * h], [a + 1, b, f * (1 - h)], [a + 1, b1, f * h]];
-      let pr2 = 0; const m = new Map<number, number>(); for (const [x, y, c] of C) { pr2 += R[x][y] * c; for (const [i, w] of Wg[x][y]) m.set(i, (m.get(i) ?? 0) + w * c); } const l = osie[a][0] * (1 - f) + osie[a + 1][0] * f + Math.sin(kat) * (pr2 + luz), n = osie[a][1] * (1 - f) + osie[a + 1][1] * f + Math.cos(kat) * (pr2 + luz);
-      p.copy(O).addScaledVector(T, t).addScaledVector(L, l).addScaledVector(N, n); pos.push(p.x * s, p.y, p.z); uv.push(u, v); const Z = [...m].sort((x, y) => y[1] - x[1]).slice(0, 4), sm = Z.reduce((x, y) => x + y[1], 0) || 1; while (Z.length < 4) Z.push([0, 0]); si.push(...Z.map((x) => x[0])); sw.push(...Z.map((x) => x[1] / sm)); return pos.length / 3 - 1; };
-    const siatka = (w: number[][]) => { for (let a = 0; a + 1 < w.length; a++) for (let b = 0; b + 1 < w[a].length; b++) { const A = w[a][b], B = w[a][b + 1], C = w[a + 1][b], D = w[a + 1][b + 1]; if (s > 0) idx.push(A, B, C, B, D, C); else idx.push(A, C, B, B, C, D); } };
+    // przekroje co 5 mm: niżej rękaw / skóra, wyżej dłoń z nadgarstkiem — dokładnie to, co jest pod mankietem; łagodne przejście nadgarstka w nasadę kciuka
+    const PR = 22, dt = 0.005, tp0 = t0 - 0.004, Q = trojkatyKonczyny([pr, dl, dd], UKLAD_DLONI, s, tp0 - 0.026, tp0 + PR * dt + 0.04, 0.3, (m, i) => { const A = m.geometry.getAttribute("aRek"); return A && o.bramkarskie ? A.getW(i) * ss(0.236, 0.272, A.getY(i)) : 0; });
+    const kt = ksztaltTulei(Q, { tp0, PR, dt, maxR: 0.075, napiecie: 0.001, bierz: (q, t) => (q.m !== pr) === t > 0.2, spadek: (t) => (t > 0.222 ? 0.0065 : t > 0.196 ? 0.0036 : null) }); if (!kt) return null;
+    const punkt = (t: number, kat: number, luz: number, u: number, v: number) => tl.punkt(kt, s, t, kat, luz, u, v), siatka = (w: number[][]) => tl.siatka(w, s), idx = tl.idx;
     const gr = o.bramkarskie ? 0.0032 : 0.0018, U = (k: number) => 0.5 + s * k / 9;
     // mankiet: podwinięcie od spodu → brzeg → wierzch → brzeg przy dłoni → podwinięcie
     const kol = Array.from({ length: KATY + 1 }, (_, j) => (j / KATY - 0.5) * 2 * Math.PI), kon = (k: number) => o.bramkarskie ? koniecMankietu(o.detale, s * Math.sin(k) * 0.034) : 0.234;
@@ -129,10 +107,7 @@ export function dodajMankiet(korzen: THREE.Object3D, o: MankietDane, lekka: bool
     czesc([...KP.filter((k) => k < jez), jez], false); const j = czesc([jez, ...KP.filter((k) => k > jez)], true), K = j.map((r) => r[r.length - 1]); for (let e = 1; e + 1 < K.length; e++) if (s > 0) idx.push(K[0], K[e], K[e + 1]); else idx.push(K[0], K[e + 1], K[e]);
   }
   przytnijPodMankietem(pr, t0);
-  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute("skinIndex", new THREE.Uint16BufferAttribute(si, 4)); g.setAttribute("skinWeight", new THREE.Float32BufferAttribute(sw, 4)); g.setIndex(idx); g.computeVertexNormals();
-  { const Nn = g.getAttribute("normal"), wg = new Map<string, number[]>(); for (let i = 0; i < pos.length / 3; i++) { const k = `${Math.round(pos[i * 3] * 2e4)}|${Math.round(pos[i * 3 + 1] * 2e4)}|${Math.round(pos[i * 3 + 2] * 2e4)}`; const l = wg.get(k); if (l) l.push(i); else wg.set(k, [i]); } for (const l of wg.values()) if (l.length > 1) { p.set(0, 0, 0); for (const i of l) p.add(v3().fromBufferAttribute(Nn, i)); p.normalize(); for (const i of l) Nn.setXYZ(i, p.x, p.y, p.z); } }
-  g.boundingSphere = new THREE.Sphere(v3(0, 0.9, 0), 2.2);
-  const m = new THREE.SkinnedMesh(g, materialMankietu(o, lekka)); m.name = "mankietRekawic"; m.userData.czesc = "MankietRekawic"; m.bind(dl.skeleton, dl.bindMatrix); m.bindMode = dl.bindMode; m.position.copy(dl.position); m.quaternion.copy(dl.quaternion); m.scale.copy(dl.scale); m.frustumCulled = false; m.castShadow = dl.castShadow; m.receiveShadow = dl.receiveShadow; dl.parent.add(m); return m;
+  return tl.naloz(dl, materialMankietu(o, lekka), "mankietRekawic", "MankietRekawic");
 }
 const jasnosc = (h: string) => { const c = new THREE.Color(h); return c.r * 0.3 + c.g * 0.59 + c.b * 0.11; };
 /** Rysunek mankietu i paska: 9 rad obwodu w szerokości; 0–0,5 pasek (napis), 0,5–0,9 mankiet, 0,95 języczek. */

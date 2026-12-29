@@ -11,6 +11,7 @@
 //   • tejp nadgarstków i opaska na nadgarstku — pierścienie zamiast farby na skórze (widać też w WebGPU);
 //   • tatuaże na łydce i szyi — naklejka cylindryczna na skórze (ten sam generator wzorów co przedramiona: tatuaze3d).
 import * as THREE from "three";
+import { ochraniaczKolana3d } from "./tuleja3d";
 import { uniformOpaski } from "./bielizna3d";
 import { DOPAS_S, DOPAS_T, glowaKart4k, wagiTozsamosci, przyczepDoGlowy, siatkaOpaskiModelu } from "./wlosy/wlosyModelu"; // 2.1.13: opaska na włosy jak na portrecie
 import { BRZEG_GETRA_Y, type Rig } from "./pilkarzModel";
@@ -547,22 +548,9 @@ export function ochraniaczeKolanZeSkory(rig: Rig, kolor: string | null, lekka: b
   const skora = czesciSiatki(rig, ["Skora"])[0] as THREE.SkinnedMesh | undefined; if (!skora) return false;
   usunNaPlanach(rig, ["Skora"], "ochraniaczKolana220");
   if (!kolor) return true;
-  const gs = czesciSiatki(rig, ["Getry"])[0] as THREE.Mesh | undefined;
-  const pod: GetrPodRekawem | undefined = gs?.visible ? { geo: gs.geometry, wplywy: gs.morphTargetInfluences, doY: 0.49, odstep: 0.004, rampa: 0.02 } : undefined;
-  const baza = rekawNaNogach(skora.geometry, KOLANO_OD, KOLANO_DO, 0.0065, 0.01, skora.morphTargetInfluences, pod); if (!baza) return false;
-  let g = poduszkiKolan.get(baza);
-  if (!g) {
-    g = baza.clone(); const P = g.getAttribute("position") as THREE.BufferAttribute, N = g.getAttribute("normal") as THREE.BufferAttribute;
-    for (let i = 0; i < P.count; i++) {
-      const v = (P.getY(i) - KOLANO_OD) / (KOLANO_DO - KOLANO_OD), nz = N.getZ(i), brzeg = Math.min(1, Math.min(v, 1 - v) / 0.12);
-      const pad = 0.009 * Math.max(0, Math.min(1, (nz - 0.2) / 0.45)) * Math.max(0, Math.min(1, Math.min(v - 0.12, 0.88 - v) / 0.12)), o = pad - 0.004 * (1 - brzeg); // poduszka z przodu; brzegi dociśnięte do nogi
-      P.setXYZ(i, P.getX(i) + N.getX(i) * o, P.getY(i), P.getZ(i) + nz * o);
-    }
-    g.computeVertexNormals(); g.computeBoundingSphere(); poduszkiKolan.set(baza, g);
-  }
-  skorowany(rig, "Skora", g, mat(kolor, lekka, { szorstkosc: 0.85 }), "ochraniaczKolana220"); naKazdymPlanie(rig, "Skora", "ochraniaczKolana220"); return true;
+  const gs = czesciSiatki(rig, ["Getry"])[0] as THREE.SkinnedMesh | undefined, r = ochraniaczKolana3d({ skora, udo: czesciSiatki(rig, ["Lajkry"])[0] as THREE.SkinnedMesh | undefined, getry: gs?.visible ? gs : undefined }, kolor, lekka); if (!r) return false;
+  r.userData.wszystkieLod = true; return true;
 }
-const KOLANO_OD = 0.455, KOLANO_DO = 0.585, poduszkiKolan = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
 /** Zasięg ochraniacza wzdłuż osi ręki (m; O = początek osi w okolicy łokcia, nadgarstek ≈ 0,19). */
 const LOKIEC_OD = -0.055, LOKIEC_DO = 0.055;
 /** Pierścienie na nadgarstku — 2.1.14: frotka/silikon jako opaska bez rzepu z logo marki butów (umowa osobista), tejp/taśma jako
