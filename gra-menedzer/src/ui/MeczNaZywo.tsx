@@ -350,7 +350,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
     else if (m.gd !== gdP || m.gg !== ggP) { setGolNapis(true); pozniej(() => setGolNapis(false), 3200); }
     const mowNa = (f: () => void) => { if (czekajNa3D) zalegle.current.push(f); else f(); };
     for (const c of nowe) {
-      if ((c.tekst.startsWith("🎵") || c.tekst.startsWith("🎤")) && predkosc <= 2) { mow(doGlosu(c.tekst.replace(/^(🎵|🎤)[^„]*„|”$/gu, "")), "kibice", { kto: "kibice-trybuna", plec: "M", emocje: 0.6 }); continue; }
+      if ((c.tekst.startsWith("🎵") || c.tekst.startsWith("🎤")) && predkosc <= 2) { if (/\p{L}\*{2,}/u.test(c.tekst)) dzwiekMeczu.zdarzenie("gwizdy"); /* przekleństwo zagłuszone gwizdami, lektor go nie czyta */ mow(doGlosu(c.tekst.replace(/^(🎵|🎤)[^„]*„|”$/gu, "")), "kibice", { kto: "kibice-trybuna", plec: "M", emocje: 0.6 }); continue; }
       const wazny = c.typ === "gol" || c.typ === "karny" || c.typ === "var" || (c.typ === "kartka" && c.tekst.includes("🟥")) || (c.typ === "info" && /Koniec|Przerwa/.test(c.tekst));
       if (wazny || c.typ === "kartka" || predkosc <= 1) mowNa(() => przeczytajKomentarz(`${c.min} ${c.tekst}`)); // P118: czytnik ekranu — komentarz tekstowy (po bramce w 3D, nie przed)
       // łatka 1.8: w widoku 3D komentuje komentarz3d (zdarzenia 3D, w chwili akcji); stary lektor minut tylko w widoku 2D i tylko z głosem w ustawieniach
