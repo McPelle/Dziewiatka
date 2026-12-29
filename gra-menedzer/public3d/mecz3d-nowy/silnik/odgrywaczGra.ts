@@ -235,7 +235,7 @@ export class OdgrywaczGra implements Boisko {
   private dopasuj() {
     if (this.o.mala) return;
     const g = this.g, m = this.o.m; if (this.wymusPrzewage) { g.przewaga = [...this.wymusPrzewage]; return; } let t: [number, number]; try { t = this.o.tempo?.() ?? [1.35 / 90, 1.15 / 90]; } catch { return; } if (!(t[0] >= 0) || !(t[1] >= 0)) return; void m;
-    const S = [g.sily(0), g.sily(1)], dl = Math.max(0.5, (this.o.minuty ?? 3) / 3); this.lambda = [t[0] * 90, t[1] * 90];
+    const S = [g.sily(0), g.sily(1)], dl = Math.max(0.5, (this.o.minuty ?? 3) / 3) * Math.pow(Math.max(1, (0.92 * 52.5 * 34) / (HX * HZ)), 1.4) /* małe boisko niższej ligi (np. 92 × 52 m): bliżej do bramki, więc bez tego padałoby o 60% więcej goli niż w modelu */; this.lambda = [t[0] * 90, t[1] * 90];
     for (const i of [0, 1] as const) { let p = Math.pow(this.lambda[i] / KOR_POZIOM, 1 / KOR_NACHYLENIE) / (BAZA_GOLI * dl * Math.exp(WPLYW_SIL * (S[i][0] - S[1 - i][1]))); if (g.czl !== null) p = Math.sqrt(p) * (g.czl === i ? [1.2, 0.95, 0.85, 0.8] : [0.75, 1.4, 1.9, 2.5])[this.o.poziom ?? 1]; g.przewaga[i] = kl(p, 0.35, 2.8); }
   }
   /** Minuta ligi hali / plaży: gole z relacji padają w grze (ci sami strzelcy), kartki i wejścia po osłabieniu też. */
