@@ -877,10 +877,10 @@ function oczy4k(dane: unknown, m: THREE.Material): THREE.Material {
 
 /** 2.1.20 (sesja 5, pkt 31) — lustro GLSL z zasoby/tkaniny.ts: stan stroju w meczu (smugi trawy, błoto, kurz, przemoczenie, pot
  *  koszulki) na wyniku KAŻDEGO portu tkaniny (kolor i szorstkość portu są bazą). Te same obiekty uniformów (ustawStanStroju). */
-type StanTk = { brud: { value: number }; bloto: { value: number }; mokro: { value: number }; pot?: { value: number }; brudTex?: THREE.Texture };
+type StanTk = { brud: { value: number }; bloto: { value: number }; mokro: { value: number }; pot?: { value: number }; piasek?: { value: number }; brudTex?: THREE.Texture };
 function stanTkaniny(n: THREE.Material & Record<string, W>, st: StanTk): THREE.Material {
   const bt = st.brudTex; if (!bt) return n;
-  const uB = zU(st.brud), uBl = zU(st.bloto), uM = zU(st.mokro), uP = zU(st.pot), kosz = n.userData?.rodzajTkaniny === "koszulka";
+  const uB = zU(st.brud), uBl = zU(st.bloto), uM = zU(st.mokro), uP = zU(st.pot), uPi = zU(st.piasek, 0), kosz = n.userData?.rodzajTkaniny === "koszulka";
   const pz: W = varying(positionGeometry), nz: W = varying(normalGeometry);
   const maski = FnL(() => { // x: trawa, y: błoto, z: pot, w: nisko
     const ax: W = smoothstep(0.35, 0.85, abs(normalize(nz).x));
@@ -904,8 +904,9 @@ function stanTkaniny(n: THREE.Material & Record<string, W>, st: StanTk): THREE.M
   const baza: W = n.colorNode ?? materialColor;
   n.colorNode = FnL(() => {
     const c0: W = vec4(baza); const c: W = vec3(c0.rgb).toVar(); const mk: W = maski();
-    c.assign(mix(c, c.mul(vec3(0.32, 0.45, 0.16)).add(vec3(0.02, 0.035, 0.008)), mk.x.mul(0.75)));
-    c.assign(mix(c, c.mul(vec3(0.3, 0.24, 0.17)).add(vec3(0.07, 0.05, 0.03).mul(0.85)), mk.y.mul(0.85))); // GLSL: (0,7 + 0,6·bm.b) — średnio 0,85
+    c.assign(mix(c, c.mul(vec3(0.32, 0.45, 0.16)).add(vec3(0.02, 0.035, 0.008)), mk.x.mul(0.75).mul(sub(1.0, uPi))));
+    c.assign(mix(c, mix(c.mul(vec3(0.3, 0.24, 0.17)).add(vec3(0.07, 0.05, 0.03).mul(0.85)), c.mul(0.25).add(vec3(0.46, 0.35, 0.21).mul(0.92)), uPi), mk.y.mul(mix(0.85, 0.7, uPi)))); // 2.2.0: piasek plaży
+    // GLSL: (0,7 + 0,6·bm.b) — średnio 0,85
     c.mulAssign(sub(1.0, uB.mul(0.18).mul(mk.w)));
     c.assign(mix(c, pow(c, vec3(1.25)).mul(0.78), uM));
     if (kosz) { const pL: W = dot(c, vec3(0.3, 0.55, 0.15));

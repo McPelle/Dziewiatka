@@ -2,6 +2,7 @@
 // Parametry w adresie: ?br=1 (bramkarz), &kol=okragly|V|polo|guzik, &baza=%237b2fd6&dod=%23d9b8f5&wzor=rekaw, &zaw=<indeks zawodnika>,
 // &tryb=postac|stroj, &prod=<marka producenta> (fikcyjna, znak na prawej piersi), &betclic=1 (Betclic 3. Liga: śliniak, naszywka ligi na prawym rękawie, herb, producent, sponsorzy — zgłoszenie Wikęd). Budowany przez zrzuty360.mjs (esbuild, react-native-web). Chipy i kadry klikane z Playwrighta.
 import { herbKadryUri } from "../../src/engine/generatorReprezentacji/stroje";
+import { maskaOchronna3d } from "../../src/ui/three/maska3d";
 import { ustawPozeZdjecia } from "../../src/ui/three/zawodnik3d";
 import { ochraniaczeKolan } from "../../src/ui/ubior3d";
 import { ochraniaczeLokci } from "../../src/ui/three/wyglad3d2110";
@@ -28,6 +29,7 @@ if (q.get("ochr")) (window as any).__ochr = () => { const w = (window as any).__
 (window as any).__poza = (klip: string, faza: number) => { const w = (window as any).__stroj360.widok(), p = w.postac; if (!p?.rig?.akcje[klip]) return false;
   p.g.traverse((o: any) => { if (o.isSkinnedMesh && o.__hak) o.onBeforeRender = o.__hak; }); p.rig.rece = undefined; ustawPozeZdjecia(p, klip as any, faza); p.g.traverse((o: any) => { if (o.isSkinnedMesh) { o.__hak ??= o.onBeforeRender; o.onBeforeRender = () => {}; } }); return true; };
 // rysunek na żądanie (bez pętli okna — w programowym WebGL jedna klatka 4K to sekundy): kadr na kość, wynik jako JPEG
+(window as any).__maska = (rodzaj: string) => maskaOchronna3d((window as any).__stroj360.widok().postac.rig, rodzaj ? { rodzaj: rodzaj as any } : null);
 (window as any).__kadr = (kat: number, kosc: string, zoom: number) => { const w = (window as any).__stroj360.widok(), r = (window as any).__r, o = w.obrotnica, b = w.postac.rig.korzen.getObjectByName(kosc); w.widoczny = false; o.updateMatrixWorld(true);
   const t = o.worldToLocal(b.getWorldPosition(w.tgt.clone())).applyAxisAngle(w.tgt.clone().set(0, 1, 0), kat); w.cel = null; w.v = 0; w.kat = kat; w.zoom = zoom; w.pochyl = 0.08; w.cy = t.y; w.tgt.copy(t); w.rysuj(r); return r.domElement.toDataURL("image/jpeg", 0.92); };
 { const t = setInterval(() => { const w = (window as any).__stroj360?.widok?.(); if (!w || w.__lap) return; w.__lap = 1; clearInterval(t); const rys = w.rysuj; w.rysuj = (r: any) => { (window as any).__r = r; rys.call(w, r); }; }, 20); }

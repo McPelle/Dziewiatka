@@ -101,6 +101,8 @@ const SCEN = [
   // 2.2.0 UBIÓR: strój w ruchu — trzy wysokości getra × pozy z klipów gry; kadry na kość (kolano, kostka) i z daleka (TV); --szybko pomija pomiar fps
   ...[["kol", "doKolana"], ["nad", "nadKolano"], ["opu", "opuszczone"]].flatMap(([i, chip]) => [["", ""], ["_br", "br=1&"]].map(([b, q]) => ({ id: `ruch_${i}${b}`, q: `${q}baza=%23c8102e&dod=%23ffffff&wzor=jednolity&kol=okragly&zaw=${b ? 0 : 1}&pog=lato&get=${chip}`, pozy: POZY_UBIORU, kadry: KADRY_UBIORU }))),
   ...[["lajkry", 1, "chlod"], ["mroz", 3, "mroz"]].map(([i, z, chip]) => ({ id: `ruch_${i}`, q: `baza=%231e5bff&dod=%23ffffff&spod=%23ffffff&getry=%231e5bff&wzor=jednolity&kol=okragly&zaw=${z}&pog=${chip}`, pozy: POZY_UBIORU, kadry: KADRY_UBIORU })),
+  ...[1, 2, 5].map((z) => ({ id: `ruch_czarne_z${z}`, q: `baza=%231a1816&dod=%23ffffff&spod=%23ffffff&getry=%231a1816&wzor=jednolity&kol=okragly&zaw=${z}&pog=lato&get=doKolana`, pozy: [["stoi", 0]], kadry: [["kostka", 0.9, "foot_l", 6]] })), // czarne getry: skarpeta i taśma w tym samym kolorze
+  ...[[1, "czarna"], [3, "przezroczysta"], [0, "czarna"]].map(([z, m]) => ({ id: `maska_${m}_z${z}`, q: `baza=%23c8102e&dod=%23ffffff&wzor=jednolity&kol=okragly&zaw=${z}&pog=lato`, maska: m, pozy: [["stoi", 0]], kadry: [["przod", 0, "head", 6], ["polprofil", 0.75, "head", 6], ["bok", 1.5, "head", 6], ["tyl", 3.1, "head", 5]] })), // 2.2.0: maska ochronna
 ].filter((s) => !arg("--tylko") || arg("--tylko").split(",").includes(s.id));
 
 // ——— build ———
@@ -144,6 +146,7 @@ try {
         window.__stroj360.widok().scena.traverse((o) => { const u = o.material?.userData?.lajkryU; if (u) u.uLajk.value.set(kol); }); }, sc.lajk);
       if (sc.pozy && process.env.POMIAR360) console.log(await p.evaluate(fs.readFileSync(process.env.POMIAR360, "utf8")));
       if (sc.pozy) { // 2.2.0: zamrożone pozy z ruchu × kadry na kość
+        if (sc.maska) console.log("maska", await p.evaluate((m) => window.__maska(m), sc.maska));
         for (const [klip, faza] of sc.pozy) { if (arg("--poza") && !arg("--poza").split(",").includes(klip)) continue;
           if (!(await p.evaluate(([k, f]) => window.__poza(k, f), [klip, faza]))) { bledy.push(`${sc.id}: brak klipu ${klip}`); continue; }
           for (const [n, kat, kosc, zoom] of sc.kadry) { if (arg("--kadr") && !arg("--kadr").split(",").includes(n)) continue;

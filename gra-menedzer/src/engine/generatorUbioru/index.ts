@@ -30,6 +30,7 @@ export * from "./rekawiczki";
 export * from "./czapkaZimowa";
 export * from "./krew"; // 1.19 C: zapasowa koszulka przy krwawiącej ranie
 export * from "./akredytacje"; // 1.19 C: akredytacje na smyczy (UEFA, kadry)
+export * from "./maska"; // 2.2.0: maska ochronna po urazie nosa
 export * from "./gps"; // 1.19 C: kamizelka GPS pod koszulką
 
 export type RolaUbioru = "pole" | "bramkarz" | "rezerwowy" | "rezerwowyBramkarz" | "rozgrzewka" | "trening" | "portret";
@@ -83,6 +84,7 @@ export interface Ubior {
   /** komin dozwolony TYLKO poza grą (ławka, rozgrzewka w mrozie) — na boisku zakaz (IFAB 2011) */ kominNaLawce?: boolean;
   /** getry (wariant), taśma, nagolenniki, buty — kompletMeczowy/getry.ts */ nogi?: NogiZawodnika;
   /** numery/nazwiska drużyny wg szczebla (kompletMeczowy/nadruki.ts) — gdy znane z budowy stroju meczu */ nadruki?: NadrukiDruzyny;
+  /** 2.2.0: maska ochronna po złamaniu nosa (nadaje scena z maskaZawodnika — zależy od dnia gry) */ maska?: import("./maska").MaskaOchronna | null;
   /** wierzch rezerwowego (parka/kurtka/przeciwdeszczowa/bluza/bezrękawnik, z herbem) albo znacznik na rozgrzewce */ wierzch: Wierzch | null;
   /** drobiazgi na ławce: ręcznik i bidon w upale, koc w mrozie */ akcesoria: ("recznik" | "bidon" | "koc")[];
   /** preferencja zawodnika (dla opisu): zmarzluch / twardziel / zwykly */ typ: "zmarzluch" | "twardziel" | "zwykly";
@@ -422,6 +424,7 @@ export function opisUbioru(ub: Ubior): string {
   // (three/bielizna3d.ciecieLajkr) — podpis „długie lajkry do kostki” przy gołym kolanie w oknie 360° był nieprawdą
   if (ub.lajkry) t.push(ub.lajkry.dlugosc === "krotkie" ? "krótkie lajkry" : "lajkry pod spodenkami");
   if (ub.spodnieBramkarza) t.push("spodnie bramkarskie");
+  if (ub.maska) t.push(ub.maska.rodzaj === "czarna" ? "czarna maska ochronna" : "przezroczysta maska ochronna");
   if (ub.czapka) t.push(ub.czapka.rodzaj === "zimowa" ? "czapka zimowa" : "czapka z daszkiem (słońce)");
   if (ub.rekawiczki && !ub.rekawiczki.bramkarskie) t.push("rękawiczki");
   if (ub.nogi) t.push(ub.nogi.getry.wariant === "zrolowane" ? "getry zrolowane" : ub.nogi.getry.wariant === "nadKolano" ? "getry nad kolano" : "getry do kolana");

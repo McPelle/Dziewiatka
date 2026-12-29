@@ -26,6 +26,7 @@ try {
   await p.goto(`http://127.0.0.1:${srv.address().port}/index.html#${SC === "mecz" ? "widzowie=0&" : `hala=${SC}&`}tempo=1&profil=${arg("--urzadzenie", "iphone17promax")}&${hash}`);
   await p.waitForFunction(() => !!window.__rdzen, null, { timeout: 150000 }); console.log("scena", czas()); await p.addStyleTag({ content: "body *{visibility:hidden!important} canvas{visibility:visible!important}" }); // sam obraz 3D, bez przycisków
   await p.evaluate(() => { window.__klatka = 0.2; }); await p.waitForTimeout(1000 * +arg("--sek", "4")); await p.evaluate(() => { window.__klatka = 0; });
+  if (arg("--przed")) console.log(await p.evaluate(fs.readFileSync(arg("--przed"), "utf8"))); // skrypt przed kadrami (diagnostyka)
   const kto = arg("--kto", "zaw,br,sedzia").split(","), KADRY = { przod: [1, 1.05, 0.9, 3.0, 40], tyl: [-1, 1.05, 0.9, 3.0, 40], nogi: [1, 0.5, 0.35, 1.5, 38], glowa: [1, 1.7, 1.66, 0.9, 32], stopy: [1, 0.35, 0.1, 1.1, 34] };
   const cele = await p.evaluate(({ kto, ile }) => { const r = window.__rdzen, o = []; for (const sd of [0, 1]) { const c = [...r.o.ciala.values()].filter((x) => x.sd === sd);
     if (kto.includes("zaw")) c.filter((x) => !x.bramkarz).slice(0, ile).forEach((x) => o.push(["zaw", x.id])); if (kto.includes("br")) c.filter((x) => x.bramkarz).forEach((x) => o.push(["br", x.id])); }

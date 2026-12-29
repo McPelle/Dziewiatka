@@ -24,7 +24,7 @@ import { KOLUMNY } from "./wlosy/karty";
 import type { FryzuraMeczowa, PlasterNosa } from "../../engine/wygladDodatki";
 
 type V3 = THREE.Vector3;
-const czesciSiatki = (rig: Rig, nazwy: string[]) => { const o: THREE.SkinnedMesh[] = []; rig.korzen.traverse((x) => { const m = x as THREE.SkinnedMesh; if (m.isMesh && nazwy.includes(m.userData.czesc)) o.push(m); }); return o; };
+export const czesciSiatki = (rig: Rig, nazwy: string[]) => { const o: THREE.SkinnedMesh[] = []; rig.korzen.traverse((x) => { const m = x as THREE.SkinnedMesh; if (m.isMesh && nazwy.includes(m.userData.czesc)) o.push(m); }); return o; };
 
 // ——— głowa: obrys z siatki skóry (poza spoczynkowa, układ korzenia) ———
 interface Glowa { top: number; cx: number; cz: number; przod: number; tyl: number; nos: V3 | null; profil: (y: number, nach: number, maks?: boolean) => number[] }
@@ -81,7 +81,7 @@ function glowaRig(rig: Rig): Glowa | null {
 }
 
 /** Obiekt zbudowany w układzie korzenia (poza spoczynkowa) → przypięty do kości (idzie za głową / ręką). */
-function przypnij(rig: Rig, kosc: THREE.Object3D | undefined, m: THREE.Object3D, nazwa: string) {
+export function przypnij(rig: Rig, kosc: THREE.Object3D | undefined, m: THREE.Object3D, nazwa: string) {
   if (!kosc) return; const st = kosc.getObjectByName(nazwa); if (st) kosc.remove(st);
   m.name = nazwa;
   // współrzędne spoczynkowe siatki → lokalne kości przez macierze wiązania (model bywa już w pozie — tak jak skórowanie)
