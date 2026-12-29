@@ -6,6 +6,32 @@ Stan na 29.12.2026. Porównujemy zachowanie i jakość meczu. Niczego nie kopiuj
 - **U nas**: nowy silnik z `public3d/mecz3d-nowy`, wartości z testów w tym folderze (mecz 2 × 3 min).
 - **[niepotwierdzone]**: nie znalazłem źródła, więc trzeba to sprawdzić na nagraniach.
 
+## Kto jest najlepszy w czym i co z tego bierzemy
+
+Bierzemy zasadę działania, nie wygląd. Tam, gdzie źródła nie dają jasnego zwycięzcy, jest to napisane.
+
+| Element | Najlepszy wzór | Dlaczego on | Co robimy u nas | Stan |
+|---|---|---|---|---|
+| **Sterowanie** | EA Sports FC 27 | Recenzja porównawcza: „responsive, varied and accessible”. Producent zabrał odbiory robione za gracza, więc o obronie decyduje człowiek. Przestroga z UFL Mobile: podania „feel automated”, a drybling samą gałką to za mało. | Szybka reakcja na palec, trzy poziomy pomocy przy podaniu, kolega tylko asekuruje, pressing pod przyciskiem. | jest: reakcja 184 ms, podanie wychodzi po 204 ms |
+| **Ruch zawodników** | eFootball 2027 | Część graczy woli jego „physical movement and ball interactions”. Jasnego zwycięzcy źródło nie wskazuje; wybieramy go, bo stawia na bezwładność ciała i rytm kroku. | Ograniczone przyspieszenie i skręt, stopa trafia w piłkę, krok w rytmie dotknięć, pochylenie w zakręcie. | jest |
+| **Piłka i fizyka** | EA Sports FC 27 | Beebom: fizyka „even more grounded”, piłka ma „real weight off the boot”. | Piłka to osobne ciało: toczenie, odbicie, rotacja, wiatr, mokra murawa. | jest |
+| **Mądrość rywala** | EA Sports FC 27 | Zawodnicy mają różne charaktery, a rywal zmienia taktykę w meczu; komputer nie ratuje gracza w obronie. UFL 0.73 dodaje dobry wzór ruchu w polu karnym. | Blok i pressing z taktyki naszej gry, wbiegnięcia, obieg, klepka. | częściowo: brak wyraźnie różnych stylów |
+| **Kamera** | EA Sports FC 27 | Bleacher Report chwali świeże ujęcia jak z transmisji. | Kamera TV z boku, zbliżenia, ujęcia stałych fragmentów. | częściowo |
+| **Powtórki** | EA Sports FC 27 | Osobne miejsce na powtórki z gotowymi zestawami ujęć. | Cztery ujęcia gola, w tym **widok z kamery sędziego**; płynne zwolnienie z prawdziwym ruchem ciała. | częściowo: brak powtórek faulu, obrony i spalonego |
+| **Kibice** | EA Sports FC 27 | Recenzje chwalą nastrój dnia meczowego. UFL Mobile ma dobre race i przejścia. | Pełne trybuny, flagi, oprawy, race zgodnie z realiami klubu. | częściowo: trybuny mają jeszcze reagować na narastający atak |
+| **Komentarz** | żaden nie jest wzorem | FC 27: „a little stale” i nie zawsze pasuje do gry. UFL Mobile: głosy nie oddają emocji. FC Mobile ma za to polski duet. | Polski duet mówi o tym, co właśnie się stało, bez powtarzania zdań. Tu możemy być lepsi od wszystkich. | częściowo |
+| **Oprawa TV** | EA Sports FC 27 | FIFPlay: „has the advantage” w pokazaniu meczu jak w telewizji. eFootball 6.0.0 ma dobre scenki po starciach i przed wolnym. | Własna oprawa rozgrywek, plansze gola, kartki i zmiany. | częściowo |
+
+### Widok z kamery sędziego
+
+To wzór z prawdziwych transmisji, nie z gier. Kamera siedzi przy uchu sędziego, obraz jest stabilizowany, a realizator pokazuje go głównie
+w powtórkach. W Ekstraklasie taka kamera zadebiutowała jesienią 2025 (Korona Kielce – Górnik Zabrze), na razie w wybranych meczach.
+
+- **Gdzie u nas jest:** w powtórce każdego gola w meczach z pełną realizacją telewizyjną: Ekstraklasa, Puchar Polski od 1/16 finału,
+  Superpuchar, puchary europejskie i mecze kadry.
+- **Gdzie jej nie ma:** od 1. ligi w dół, w sparingach i w meczach juniorów. Tam takich kamer nie używa się, więc powtórka ma trzy ujęcia.
+- **Jak działa:** miejsce i bieg sędziego są z nagrania akcji, wzrok idzie za piłką, a z biegu zostaje tylko delikatne kołysanie.
+
 ## Porównanie
 
 | Obszar | Jak jest tam | Jak jest u nas | Co poprawić |
@@ -40,4 +66,12 @@ Stan na 29.12.2026. Porównujemy zachowanie i jakość meczu. Niczego nie kopiuj
 - eFootball 6.0.0, lista zmian: <https://www.konami.com/efootball/en/page/v6/versioninfo_v6-00>
 - UFL 0.73, opis w RealSport101 (12.05.2026): <https://realsport101.com/article/ufl-update-073-strikerz-inc-reveals-massive-ai-overhaul-and-new-game-modes>
 - FC Mobile 26, opis rozgrywki (25.09.2025): <https://www.ea.com/games/ea-sports-fc/fc-mobile/news/fc-mobile-26-update-gameplay>
-- FC Mobile 26, lista zmian (ujęcia kamery przed meczem): <https://www.ea.com/games/ea-sports-fc/fc-mobile/news/fc-mobile-26-patch-notes>
+- FC Mobile 26, lista zmian (ujęcia kamery, scenki, polski duet komentatorów): <https://www.ea.com/games/ea-sports-fc/fc-mobile/news/fc-mobile-26-patch-notes>
+- EA SPORTS FC 27, strona o rozgrywce: <https://www.ea.com/en/games/ea-sports-fc/fc-27/features/fc-27-gameplay>
+- FIFPlay, porównanie FC 27 i eFootball 2027: <https://www.fifplay.com/fc-27-vs-efootball-2027/>
+- Beebom, recenzja FC 27 (27.09.2026): <https://beebom.com/ea-sports-fc-27-review/>
+- Bleacher Report, recenzja FC 27 (ujęcia i komentarz): <https://bleacherreport.com/articles/25501514-ea-sports-fc-27-review-gameplay-impressions-videos-features-career-fut-and-more>
+- FIFA U Team, powtórki w FC 27: <https://fifauteam.com/fc-27-replay-match-highlights/>
+- SportsDunia, recenzja UFL Mobile (23.05.2026): <https://www.sportsdunia.com/gaming/ufl-mobile-review-and-ratings>
+- Kamera sędziego w Ekstraklasie (27.10.2025): <https://www.insideworldfootball.com/2025/10/27/refcam-debuts-polands-ekstraklasa/>
+- Kamera sędziego, PZPN i Orlen Ekstraliga (14.10.2025): <https://pzpn.pl/en/association/news/2025-10-14/an-important-step-forward-for-women-s-football-refcam-makes-its-debut-in-the-orlen-ekstraliga>

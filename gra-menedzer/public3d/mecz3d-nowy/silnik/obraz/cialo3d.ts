@@ -3,18 +3,21 @@
 // Pozę liczymy przed rysowaniem klatki (klatkaRig w haczyku siatki działał już po policzeniu szkieletu: obraz ciała był o klatkę spóźniony, a włosy — nie).
 import * as THREE from "three";
 import { animuj, type Postac } from "../../../../src/ui/three/zawodnik3d";
-import { kontaktKlipu } from "../../../../src/ui/three/ruchStudio";
+import * as studio from "../../../../src/ui/three/ruchStudio";
 import { KLIP_GLOWKI, lotKlipuGlowki } from "../../../../src/ui/mecz3d/rdzen/glowka";
 import type { KlatkaPowtorki, BuforPowtorki } from "../../../../src/ui/mecz3d/powtorka";
 import type { AkcjaObrazu } from "../odgrywaczGra";
 import { klatkaRig, type Rig } from "../../../../src/ui/three/pilkarzModel";
+import { statInercji } from "../../../../src/ui/mecz3d/ruch/inercja";
+
+const { kontaktKlipu } = studio, klipNaGore = (r: Rig, n: string) => (studio as unknown as { akcja?: (r: Rig, n: string) => string | undefined }).akcja?.(r, n);
 
 /** Kontakt stopy z piłką: chwila `t` (czas gry), punkt kostki względem ciała [m, układ boiska], wysokość kostki; noga null — ta, która w tej fazie kroku jest z przodu. */
 export interface Kontakt { n: "l" | "r" | null; t: number; x: number; z: number; y: number; /** kierunek od kostki do piłki */ ux: number; uz: number }
 /** Rozmiar piłki w obrazie: w szerokim planie 1,6 raza większa (na telefonie musi być widoczna), w zbliżeniu i powtórce prawdziwa. */
 let skala = 1.6;
 export function skalaPilki(kam: THREE.PerspectiveCamera, p: THREE.Vector3, R: number): number { const q = R / Math.max(0.1, kam.position.distanceTo(p) * Math.tan((kam.fov * Math.PI) / 360)); return (skala = 1.6 - 0.55 * gladko((q - 0.018) / 0.027)); }
-export interface ObrazCiala { /** faza kroku z silnika 0..1 */ faza: number; /** o ile fazy przesunie się krok do kontaktu */ doKontaktu: number; kontakty: Kontakt[]; /** przyspieszenie ciała [m/s²] w układzie boiska */ a: [number, number]; /** kierunek ciała */ h: [number, number]; v: number; /** trwa akcja z klipu (bez pochylania i zgrywania kroku) */ akcja: boolean; /** zmęczenie 0..1 */ zmecz: number; /** bramkarz: akcja blisko — postawa gotowości */ czujny?: boolean; /** czas gry */ t: number }
+export interface ObrazCiala { /** faza kroku z silnika 0..1 */ faza: number; /** o ile fazy przesunie się krok do kontaktu */ doKontaktu: number; kontakty: Kontakt[]; /** przyspieszenie ciała [m/s²] w układzie boiska */ a: [number, number]; /** kierunek ciała */ h: [number, number]; v: number; /** trwa akcja z klipu (bez pochylania i zgrywania kroku) */ akcja: boolean; /** zmęczenie 0..1 */ zmecz: number; /** bramkarz: akcja blisko — postawa gotowości */ czujny?: boolean; /** numer cięcia: zmiana = zawodnik przestawiony albo inne ujęcie, poza zaczyna się od nowa */ nrC?: number; /** gest samą górą ciała (klip studia), nogi dalej biegną */ gest?: string; /** czas gry */ t: number }
 
 /** Chwila, w której kostka nogi kopiącej jest ~25 cm przed miednicą i najniżej [s] — zmierzone w klipach (dotąd kontakt zakładano ~0,07 s za wcześnie: piłka ruszała, zanim noga do niej doszła). */
 export const KONTAKT_STOPY: Record<string, number> = { strzal: 0.5, strzalPodbicie: 0.5, strzalPodbicieB: 0.51, strzalPodbicieC: 0.505, strzalWewnetrzna: 0.53, strzalWolej: 0.435, podanie: 0.47, podanieKrotkie: 0.49, podanieGorne: 0.495, podanieDlugie: 0.46, bramkarzWykop: 0.465 };
@@ -30,8 +33,16 @@ export const nowaKlatka = () => { nrKlatki++; };
 export function policzPoze(p: Postac, kam: THREE.Camera) {
   const r = p.rig; if (!r || !p.g.visible) return;
   if (!policzone.has(r)) r.korzen.traverse((x) => { const m = x as THREE.SkinnedMesh; if (!m.isSkinnedMesh) return; const hak = m.onBeforeRender; m.onBeforeRender = function (this: THREE.Object3D, ...a) { if (policzone.get(r) !== nrKlatki) hak.apply(this, a); }; });
-  const t = performance.now(); policzone.set(r, nrKlatki); klatkaRig(r, kam); statPoz.ms += performance.now() - t; statPoz.n++;
+  const t = performance.now(), bylo = statInercji.wylaczona; policzone.set(r, nrKlatki); if (swiezo.delete(r)) statInercji.wylaczona = true; klatkaRig(r, kam); statInercji.wylaczona = bylo; statPoz.ms += performance.now() - t; statPoz.n++;
 }
+/** Klip prowadzony przez silnik ma zatrzymany zegar — po akcji trzeba go puścić (inaczej wstawanie z murawy zamierało w pół ruchu). */
+const prowadzony = new WeakMap<Rig, THREE.AnimationAction>(), pusc = (r: Rig) => { const a = prowadzony.get(r); if (a) { a.timeScale = 1; prowadzony.delete(r); } };
+/** Postacie po cięciu obrazu: ta klatka bez wygładzania pozy. */ const swiezo = new WeakSet<Rig>(), nrCiecia = new WeakMap<Rig, number>();
+/** Cięcie: zawodnik przestawiony na miejsce albo początek innego ujęcia — kończy klip ze starej chwili (leżenie, wstawanie), nic nie przenika. `nr` — numer cięcia; ten sam nic nie zmienia. */
+export function ciecie(p: Postac, v: number, nr: number): boolean {
+  const r = p.rig; if (!r) return false; const q = nrCiecia.get(r); nrCiecia.set(r, nr); if (q === undefined || q === nr) return false; pusc(r); p.poza = "bieg"; p.pozaT = 0; animuj(p, 3, 0.02); p.vS = v; const s = stany.get(r); if (s) { s.l.w = s.r.w = 0; s.af = s.ab = 0; } swiezo.add(r); return true;
+}
+/** Po animacji w klatce cięcia: przenikania klipów od razu skończone. */ export const poCieciu = (p: Postac) => { p.rig?.mixer.update(0.5); };
 const DOJSCIE = 0.2, POWROT = 0.14, gladko = (x: number) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); }, kl = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 
 /** Przed animacją: noga kopiąca z silnika (klip lustrzany, gdy kopie druga noga); głowa patrzy na piłkę. */
@@ -56,12 +67,13 @@ export function obrazCiala(p: Postac, o: ObrazCiala, f: number, dt: number) {
 }
 /** Cały ruch postaci na tę klatkę z danych silnika (na żywo albo z zapisu powtórki). Zwraca lot zawarty w klipie główki — do odjęcia od wysokości. */
 export function ruchZSilnika(p: Postac, ak: AkcjaObrazu | null, ob: ObrazCiala | null, v: number, dt: number, f: number, pilka: THREE.Vector3): number {
+  const cie = !!ob && ciecie(p, v, ob.nrC ?? 0);
   if (ak) { p.poza = ak.poza as Postac["poza"]; p.pozaT = Math.max(p.pozaT, Math.min(ak.zostalo, 0.6)); if (ak.kier) p.kierParady = ak.kier; if (ak.typStrzalu) p.g.userData.typStrzalu = ak.typStrzalu; if (ak.wysoka !== undefined) p.g.userData.paradaWysoka = ak.wysoka; if (ak.parada) p.g.userData.parada = ak.parada; }
   else if (p.poza === "lezy") { p.poza = "stoi"; p.pozaT = 0; } // poza „leży” sama się nie kończyła: faulowany grał dalej na leżąco
-  if (ob?.czujny !== undefined) p.g.userData.bramkarzCzujny = ob.czujny; if (ob) przedAnimacja(p, ak?.noga, pilka); animuj(p, v, dt); if (ob) obrazCiala(p, ob, f, dt); const r = p.rig, j = r?.jednorazowa; if (!ak || !r || !j) return 0;
+  if (ob?.czujny !== undefined) p.g.userData.bramkarzCzujny = ob.czujny; if (ob) przedAnimacja(p, ak?.noga, pilka); if (ob?.gest && !ak && p.rig) p.rig.gornaPoza = klipNaGore(p.rig, ob.gest); animuj(p, v, dt); if (cie) poCieciu(p); if (ob) obrazCiala(p, ob, f, dt); const r = p.rig, j = r?.jednorazowa; if (r && (!ak || !j)) pusc(r); if (!ak || !r || !j) return 0;
   // chwila klipu prowadzona przez silnik: kontakt stopy (głowy, rąk) z piłką wypada wtedy, gdy piłka naprawdę rusza
   const n = j.replace(/@.*$/, ""), a = r.akcje[j], t = ak.za !== undefined ? (KONTAKT_STOPY[n] ?? (/^glowka/.test(n) ? KLIP_GLOWKI.szczyt : kontaktKlipu(n)) ?? (/^aut/.test(n) ? 0.5 : /^przyjecie/.test(n) ? 0.3 : /^parada/.test(n) ? 0.62 : 0.4)) - ak.za : ak.t; if (!a || t === undefined) return 0;
-  a.timeScale = 1e-4; a.time = Math.max(0, Math.min(t, a.getClip().duration - 0.01)); return /^glowka/.test(n) ? lotKlipuGlowki(a.time, r.syl?.skok ?? 0) : 0;
+  if (prowadzony.get(r) !== a) { pusc(r); prowadzony.set(r, a); } a.timeScale = 1e-4; a.time = Math.max(0, Math.min(t, a.getClip().duration - 0.01)); return /^glowka/.test(n) ? lotKlipuGlowki(a.time, r.syl?.skok ?? 0) : 0;
 }
 /** Klatka powtórki między dwiema zapisanymi: w zwolnionym tempie obraz płynie, zamiast powtarzać te same klatki. */
 export function plynnaKlatka(B: BuforPowtorki, n: number, u: number, ost: number, a: KlatkaPowtorki, b: KlatkaPowtorki): KlatkaPowtorki {
