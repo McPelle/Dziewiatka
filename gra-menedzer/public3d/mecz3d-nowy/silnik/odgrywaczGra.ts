@@ -21,7 +21,7 @@ export interface OpcjeGry {
   /** oczekiwane gole na minutę obu drużyn z modelu wyniku gry (engine/meczNaZywo: tempoGoli) — składy, taktyka, forma, pogoda, stan meczu */ tempo?: () => [number, number];
 }
 /** Ile goli na drużynę daje sam silnik przy równych siłach (mecz 2×3 min) i jak rosną z różnicą umiejętności — zmierzone: test-silnika.mjs --sila. */
-const BAZA_GOLI = 0.66, WPLYW_SIL = 2.44;
+const BAZA_GOLI = 0.73, WPLYW_SIL = 2.4, /** poprawka z regresji „gole na boisku kontra model” (test-silnika.mjs --model) */ KOR_POZIOM = 1.27, KOR_NACHYLENIE = 0.9;
 /** Klip prowadzony przez silnik: `za` — sekundy do kontaktu z piłką (ujemne po kontakcie) albo `t` — chwila klipu. */
 export interface AkcjaObrazu { poza: string; za?: number; t?: number; zostalo: number; kier?: 1 | -1; wysoka?: boolean; typStrzalu?: string }
 
@@ -42,7 +42,7 @@ export class OdgrywaczGra implements Boisko {
   readonly glowka = null; readonly ostGlowka = null; readonly zamach = null; zdarzenia: Zdarzenie3D[] = []; t = 0; nr = 0; tMinuty = 0; zywy = 0; cieszy: { kto: string; id3d: number; od: number; do: number } | null = null;
   sterowany: string | null = null; joy: [number, number] = [0, 0]; sprint = false;
   private pol: Polecenie[] = []; private odbiorDo = 0; private ostSter: string | null = null; private czekaja: Zdarzenie3D[] = []; private zapis: DoZapisu[] = []; private tor: PunktAkcji[] = []; private sedT = 0; private polowa = 0; private pilneT = -1; private minutaDo: number;
-  private ostSt = [0, 1].map(() => ({ strz: 0, cel: 0, rozne: 0, faule: 0, spal: 0, xg: 0 })); private posOst: [number, number] = [0, 0]; private przedStartem: StanPilki | null = null; private strzal: DoZapisu | null = null; private seriaWyn: { gol: boolean; obrona: boolean } | null = null;
+  private ostSt = [0, 1].map(() => ({ strz: 0, cel: 0, rozne: 0, faule: 0, spal: 0, xg: 0 })); private posOst: [number, number] = [0, 0]; private przedStartem: StanPilki | null = null; private strzal: DoZapisu | null = null; private seriaWyn: { gol: boolean; obrona: boolean } | null = null; private korzyscT: { t: number; sd: Strona } | null = null;
 
   constructor(readonly o: OpcjeGry) {
     const { m } = o; this.g = new Gra({ ziarno: hash(o.ziarno), pogoda: o.pogoda, minuty: o.minuty ?? 3, poziom: [0.15, 0.5, 0.8, 1][o.poziom ?? 1] });
@@ -118,6 +118,7 @@ export class OdgrywaczGra implements Boisko {
       case "slupek": { const s = e.strzelec; if (s && this.strzal) { this.zapis.push({ ...this.strzal, r: "slupek" }); this.punkt(b[0], b[2], s.id, "slupek", b[1]); } return this.pokaz({ typ: "slupek", kto: s?.id, sd: s?.sd, x: b[0], z: b[2] }); }
       case "odBramki": { const s = this.strzal; if (e.strzelec && s) this.zapis.push({ ...s, r: "pudlo", x: b[0], z: b[2] }); this.strzal = null; return this.pokaz({ typ: "obok", kto: e.strzelec?.id, sd: e.strzelec?.sd, x: b[0], z: b[2] }); }
       case "roznyDany": this.strzal = null; this.zapis.push({ r: "rozny", sd: e.sd, x: b[0], z: b[2] }); return; case "aut": return this.pokaz({ typ: "aut", sd: e.sd, x: b[0], z: b[2] });
+      case "korzysc": this.korzyscT = { t: this.t, sd: (1 - sd!) as Strona }; this.zapis.push({ r: "korzysc", sd: sd!, kto: id, x: e.x, z: e.z }); return;
       case "spalony": this.zapis.push({ r: "spalony", sd: sd!, kto: id, x, z }); this.punkt(x, z, id, "spalony"); return this.pokaz({ typ: "spalony", kto: id, sd, x, z, spal: { linia: e.linia, nap: x, cm: Math.max(1, Math.round((x - e.linia) * g.dr[sd!].kier * 100)) } });
       case "faul": { const kartka = e.kartka === 2 ? "czerwona" as const : e.kartka === 1 ? "zolta" as const : undefined; this.zapis.push({ r: "faul", sd: sd!, kto: id, x: e.x, z: e.z, kartka, karny: e.karny }); this.punkt(e.x, e.z, e.ofiara.id, "faul"); if (kartka === "czerwona") this.pilneT = this.t; return this.pokaz({ typ: "faul", kto: id, sd, ofiara: e.ofiara.id, kartka, x: e.x, z: e.z }); }
       case "ustawienie": { const w = ({ rozny: "rozny", wolny: "wolny", karny: "karny" } as const)[e.typ as "rozny"]; if (w) this.pokaz({ typ: w, kto: e.kto.id, sd: e.sd, x: e.x, z: e.z }); return; }
@@ -134,7 +135,7 @@ export class OdgrywaczGra implements Boisko {
   private dopasuj() {
     const g = this.g, m = this.o.m; if (this.wymusPrzewage) { g.przewaga = [...this.wymusPrzewage]; return; } let t: [number, number]; try { t = this.o.tempo?.() ?? [1.35 / 90, 1.15 / 90]; } catch { return; } if (!(t[0] >= 0) || !(t[1] >= 0)) return; void m;
     const S = [g.sily(0), g.sily(1)], dl = Math.max(0.5, (this.o.minuty ?? 3) / 3); this.lambda = [t[0] * 90, t[1] * 90];
-    for (const i of [0, 1] as const) { let p = this.lambda[i] / (BAZA_GOLI * dl * Math.exp(WPLYW_SIL * (S[i][0] - S[1 - i][1]))); if (g.czl !== null) p = Math.sqrt(p) * (g.czl === i ? [1.35, 1.15, 1, 1] : [0.45, 0.72, 1, 1.3])[this.o.poziom ?? 1]; g.przewaga[i] = kl(p, 0.35, 2.8); }
+    for (const i of [0, 1] as const) { let p = Math.pow(this.lambda[i] / KOR_POZIOM, 1 / KOR_NACHYLENIE) / (BAZA_GOLI * dl * Math.exp(WPLYW_SIL * (S[i][0] - S[1 - i][1]))); if (g.czl !== null) p = Math.sqrt(p) * (g.czl === i ? [1.35, 1.15, 1, 1] : [0.45, 0.72, 1, 1.3])[this.o.poziom ?? 1]; g.przewaga[i] = kl(p, 0.35, 2.8); }
   }
   minuta(w: WejscieMinuty) {
     const m = this.o.m, g = this.g; this.tMinuty = this.t; if (this.pilneT >= 0) { this.pilneT = -1; this.zdarzenia.push(...this.czekaja.splice(0)); } if (w.naBoisku) this.zgodnosc(w.naBoisku, w.nowi ?? []);
@@ -163,7 +164,7 @@ export class OdgrywaczGra implements Boisko {
       else if (e.r === "obrona") { S.obrony[e.sd]++; api.ocena(m, e.kto, 0.18, "obrona"); kom("akcja", e.sd, w([`🧤 ${naz(e.kto)} broni!`, `🧤 Pewna interwencja — ${naz(e.kto)}.`, `🧤 ${naz(e.kto)} na posterunku.`])); }
       else if (e.r === "slupek") { S.slupki[e.sd]++; kom("akcja", e.sd, `💥 Obramowanie bramki! ${naz(e.kto)} był o centymetry od gola.`); }
       else if (e.r === "pudlo") { api.ocena(m, e.kto, -0.04, "strzał niecelny"); kom("akcja", e.sd, w([`${naz(e.kto)} uderza obok bramki${dg ? ` z ${dg} metrów` : ""}.`, `Strzał ${dg ? `z ${dg} m ` : ""}niecelny — ${naz(e.kto)}.`])); }
-      else if (e.r === "odbior") api.ocena(m, e.kto, 0.02, "odbiór"); else if (e.r === "rozny") kom("stały", e.sd, `🚩 Rzut rożny — ${s.kluby[z2(e.sd).klubId]?.nazwa ?? ""}.`); else if (e.r === "spalony") kom("akcja", e.sd, `🚫 Spalony — ${naz(e.kto)}.`);
+      else if (e.r === "odbior") api.ocena(m, e.kto, 0.02, "odbiór"); else if (e.r === "rozny") kom("stały", e.sd, `🚩 Rzut rożny — ${s.kluby[z2(e.sd).klubId]?.nazwa ?? ""}.`); else if (e.r === "korzysc") kom("akcja", (1 - e.sd) as Strona, `🟢 Sędzia puszcza korzyść po faulu — ${naz(e.kto)}.`); else if (e.r === "spalony") kom("akcja", e.sd, `🚫 Spalony — ${naz(e.kto)}.`);
       else if (e.r === "faul" && e.kto) { api.ocena(m, e.kto, -0.04, "faul"); if (e.karny) kom("karny", (1 - e.sd) as Strona, `❗ RZUT KARNY! Faul w polu karnym — ${naz(e.kto)}.`); if (e.kartka) { const D = z2(e.sd), druga = D.zolte.includes(e.kto); api.dajKartke(s, m, D, e.kto, min, minTxt, e.kartka === "czerwona" && !druga ? "czerwona" : "zolta", e.kartka === "czerwona" && !druga ? "pozbawienie realnej szansy na bramkę" : "faul"); } }
     }
     this.zapis = []; const sek = this.tor.length ? this.tor : [{ x: procX(g.b.p[0]), y: procY(g.b.p[2]), nosnik: this.przy ?? undefined }]; this.tor = []; const ost = sek[sek.length - 1]; m.pilka = { x: ost.x, y: ost.y, strona: str(this.ostSd ?? 0) }; return { sek, gol };
@@ -171,7 +172,7 @@ export class OdgrywaczGra implements Boisko {
 
   // ——— zespół sędziowski (AI z engine/aiSedziow3d) ———
   private tickSedziow() {
-    const g = this.g, zd = this.zdarzenia.filter((z) => this.t - z.t <= 15), mig = { t: this.t, t0: this.tMinuty, ziarno: this.o.ziarno, boisko: { dl: BOISKO.dl, sz: BOISKO.sz }, tryb: "skrot", pilka: { p: [...g.b.p], v: [...g.b.v], wlasciciel: (g.wl ?? g.trzyma)?.id }, posiada: g.posiada, druzyny: g.dr.map((D) => ({ sd: D.sd, kier: D.kier, zawodnicy: D.z.filter((p) => !p.poza).map((p) => ({ id: p.id, p: [...p.c.p], bramkarz: p.br })) })), zdarzenia: zd, sedziowie: [...this.sedziowie.values()].map((c) => ({ id: c.id, p: [...c.p], v: [...c.v], kondycja: 1 - c.zmecz })) } as unknown as MigawkaSedziow & { t0: number };
+    const g = this.g, zd = this.zdarzenia.filter((z) => this.t - z.t <= 15), mig = { t: this.t, t0: this.tMinuty, ziarno: this.o.ziarno, boisko: { dl: BOISKO.dl, sz: BOISKO.sz }, tryb: "skrot", pilka: { p: [...g.b.p], v: [...g.b.v], wlasciciel: (g.wl ?? g.trzyma)?.id }, posiada: g.posiada, druzyny: g.dr.map((D) => ({ sd: D.sd, kier: D.kier, zawodnicy: D.z.filter((p) => !p.poza).map((p) => ({ id: p.id, p: [...p.c.p], bramkarz: p.br })) })), zdarzenia: zd, ...(this.korzyscT && this.t - this.korzyscT.t < 4 ? { korzysc: this.korzyscT } : {}), sedziowie: [...this.sedziowie.values()].map((c) => ({ id: c.id, p: [...c.p], v: [...c.v], kondycja: 1 - c.zmecz })) } as unknown as MigawkaSedziow & { t0: number };
     let d: DecyzjeSedziow; try { d = this.o.aiSedziow!(mig); } catch { return; } this.varSedziow = d.var;
     for (const i of d.intencje) { if (!Number.isFinite(i.ruch.cel[0]) || !Number.isFinite(i.ruch.cel[1])) continue; let c = this.sedziowie.get(i.id); if (!c) { c = noweCialo(i.id, 0, false, PROFIL_SEDZIEGO, [i.ruch.cel[0], i.ruch.cel[1]]); this.sedziowie.set(i.id, c); } c.cel = [kl(i.ruch.cel[0], -HX - 6, HX + 6), kl(i.ruch.cel[1], -42, 42)]; c.celV = kl(i.ruch.v, 0, c.vMax); this.intencjeSedziow.set(i.id, i); }
   }

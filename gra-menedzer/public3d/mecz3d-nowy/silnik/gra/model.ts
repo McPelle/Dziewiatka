@@ -45,7 +45,7 @@ export function czasDo(c: Cialo, x: number, z: number, reakcja = 0): number {
 }
 
 /** Parametry strojenia całej gry (testy podają własne wartości: --stroj=luz:1.2,strzal:1). luz — ile miejsca i czasu zostawia obrona; strzal — skłonność do strzału; skut — skuteczność okazji: mecz trwa 6 minut zamiast 90, więc okazji jest mniej i częściej wpadają (średnia goli jak w lidze), 1 = jak w prawdziwym meczu. */
-export const STROJ = { luz: 2, strzal: 1.3, cena: 0.6, bramka: 120, powrot: 2.5, postep: 1, ostro: 1.6, ryzyko: 0.6, wsparcie: 1, skut: 1.7, dystans: 0.3, dobieg: 0.8, zwody: 2, biegi: 1, skrzydla: 1 };
+export const STROJ = { luz: 2, strzal: 1.3, cena: 0.6, bramka: 120, powrot: 2.5, postep: 1, ostro: 2.4, ryzyko: 0.6, wsparcie: 1, skut: 1.7, dystans: 0.3, dobieg: 0.8, zwody: 2, biegi: 1, skrzydla: 1 };
 /** Ile warte jest samo posiadanie piłki [szansa gola]: im więcej, tym SI ostrożniej gra (mniej ryzykownych podań i dryblingów). MODEL. */
 export const CENA_PILKI = 0.018;
 /** Wartość posiadania piłki w punkcie (układ ataku: bramka rywala w x = +52,5) — szansa gola z tej akcji. MODEL w duchu xT. */
