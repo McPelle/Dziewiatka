@@ -1,7 +1,7 @@
 // Zawodnik 3D z przegubami (biodra, kolana, ramiona) — animacja biegu, strzału, wślizgu, rzutu bramkarza i cieszynki.
 // Stroje: koszulka/spodenki/getry w barwach klubu, numer na plecach, osobny strój bramkarza; kolor skóry i włosów z nasionka.
 import * as THREE from "three";
-import { nalozBieliznePostaci } from "./bielizna3d";
+import { nalozBieliznePostaci, nalozRekawice3d } from "./bielizna3d";
 import { akcesoria3D, nalozAkcesoriaPostaci, type Akcesoria3D } from "./akcesoria3d";
 import { nalozSprzetOsoby } from "./sprzet3d";
 import { akcesoriaZawodnika } from "../../engine/generatorKorkow/akcesoria";
@@ -47,6 +47,7 @@ export function stworzPostac(o: { /** 2.1.23 (S3, za zgodą S5): bramkarz hali i
       nalozAkcesoriaPostaci(md.g); // P6: opaska na nadgarstek i taśma kinezjologiczna (akcesoria3d) — też na materiale skóry po twarzy
       try { md.g.userData.sprzetP21 = nalozSprzetOsoby(md.rig, { ...o, getry: o.getry, rola: o.rola ?? (o.sedzia ? "sedzia" : undefined) }); } catch { /* model bez szkieletu */ } // P21: koszulka, tejpy, opaska na włosy, getry nad kolano (kreator)
       if (md.rig && (o.ochraniaczeKolan || o.czapkaBramkarza)) { try { if (o.ochraniaczeKolan) ochraniaczeKolan(md.rig, o.ochraniaczeKolan); if (o.czapkaBramkarza) czapkaBramkarza(md.rig, o.czapkaBramkarza); } catch { /* model bez szkieletu */ } } // 2.1.23: Przepis 4 hali / plaży (opcjonalne)
+      try { nalozRekawice3d(md.g); } catch { /* model bez dłoni 4K */ } // 2.2.0: rękawica jako bryła z mankietem
       ustawLod(md.g, o.lod ?? 0); // 2.1.20: poziom szczegółu po złożeniu (twarz, karty włosów, bielizna, sprzęt należą do poziomu 0)
       return { g: md.g, uda, lydki, ramiona, tulow: tul, faza: (o.seed % 100) / 15, poza: "stoi", pozaT: 0, rig: md.rig, twarzM };
     }

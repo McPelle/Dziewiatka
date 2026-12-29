@@ -117,7 +117,7 @@ function materialGetrow(kolor: string, trim: string): THREE.MeshStandardMaterial
 /** Części postaci bez cienia (wnętrze głowy i drobiazgi): mniej rysowań w przebiegu cienia (siatki z 81 morfami) i mniej
  *  programów głębi do kompilacji przy pierwszym otwarciu — cienia oczu, zębów, rzęs czy sznurówek i tak nie widać. */
 const BEZ_CIENIA = new Set(["Oczy", "Rogowka", "Zeby", "Jezyk", "Rzesy", "Sznurowki", "KolnierzButa"]);
-const CZESCI_STROJU = new Set(["Koszulka", "KolnierzSzyi", "Przedramie", "Spodenki", "Getry", "Buty", "KolnierzButa", "Sznurowki", "Korki", "Dlonie", "Opaski", "Dodatek2110"]);
+const CZESCI_STROJU = new Set(["Koszulka", "KolnierzSzyi", "Przedramie", "MankietRekawic", "NadgarstekRekawic", "Spodenki", "Getry", "Buty", "KolnierzButa", "Sznurowki", "Korki", "Dlonie", "Opaski", "Dodatek2110"]);
 /** Koszulka/spodenki modelu bez ciała: obie strony tkaniny (wnętrze ciemniejsze), nad gładkim dekoltem — brak materiału
  *  (model ma tam poszarpane cięcie siatki, które z postacią przykrywa kolor skóry). KOPIA materiału postaci (te same tekstury
  *  i uniformy, łańcuch onBeforeCompile oryginału + dopisek) — oryginał zostaje dla trybu z zawodnikiem. */
