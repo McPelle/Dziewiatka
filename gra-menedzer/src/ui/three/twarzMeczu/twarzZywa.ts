@@ -70,6 +70,13 @@ vec3 zywaPodklad(vec3 alb, vec3 p, float ax){
     float bl = smoothstep(0.0011, 0.0003, abs(r.y)) * smoothstep(uZBlizna.w, uZBlizna.w * 0.7, abs(r.x)) * tw; alb = mix(alb, alb * vec3(1.25, 1.05, 1.02), bl * 0.8); }
   return alb;
 }
+// G50: wilgotny brzeg dolnej powieki (menisk łzowy) postaci 4K — pas skóry stykający się z gałką (pozycja spoczynkowa: ≤ ~1 mm od
+// powierzchni gałki, poniżej jej środka), więc idzie z powieką przy mruganiu i mrużeniu. Tylko zbliżenie. Lustro TSL: portyPostaci.
+float zMenisk(vec3 p){
+  if (uZSkora.x < 0.5) return 0.0;
+  float ax = abs(p.x); vec3 q = vec3(ax, p.y, p.z) - vec3(0.0284, -0.00315, 0.0064);
+  return smoothstep(0.0124, 0.0111, length(q)) * smoothstep(-0.0048, -0.0066, p.y) * smoothstep(0.0115, 0.0065, abs(ax - 0.0268)) * step(0.0, q.z);
+}
 // pot: połysk czoła, nosa i policzków (mniejsza szorstkość) — tylko materiały PBR
 float zPolysk(float r){
   vec3 p = vTw; float ax = abs(p.x);
@@ -85,6 +92,7 @@ float zPolysk(float r){
 export interface UniformyZywe {
   uZOko: { value: THREE.Vector4 }; uZMim: { value: THREE.Vector4 }; uZSkora: { value: THREE.Vector4 }; uZStarz: { value: THREE.Vector4 };
   uZDet: { value: THREE.Vector4 }; uZUsta: { value: THREE.Vector4 }; uZPiep0: { value: THREE.Vector4 }; uZPiep1: { value: THREE.Vector4 }; uZPiep2: { value: THREE.Vector4 }; uZPiep3: { value: THREE.Vector4 }; uZBlizna: { value: THREE.Vector4 };
+  /** G50: kąty wzroku [rad] (x yaw, y pitch) — obrót prawdziwych gałek postaci 4K (galkiOczne.ts); z, w wolne */ uZWzrok: { value: THREE.Vector4 };
 }
 
 /** Losowanie jak w portrecie 3D (twarz3d.losowyZ) — pieprzyki w tych samych miejscach co na portrecie. */
@@ -101,6 +109,7 @@ export function uniformyZywe(p: ParametryTwarzy): UniformyZywe {
     uZOko: { value: new THREE.Vector4(1, 1, 0, 0) }, uZMim: { value: new THREE.Vector4() }, uZSkora: { value: new THREE.Vector4(1, 0, 0, 0) },
     uZStarz: { value: new THREE.Vector4(a?.czolo ?? z * 0.7, a?.kurze ?? z * 0.6, a?.bruzdy ?? z * 0.7, a?.lwia ?? z * 0.4) },
     uZDet: { value: new THREE.Vector4(p.piegi, p.ziarno, p.rumieniec, 0) }, uZUsta: { value: new THREE.Vector4(0, 0, 0, 0) }, uZPiep0: { value: piep[0] }, uZPiep1: { value: piep[1] }, uZPiep2: { value: piep[2] }, uZPiep3: { value: piep[3] },
+    uZWzrok: { value: new THREE.Vector4() },
     uZBlizna: { value: new THREE.Vector4(...((bl === 1 ? [0.036, 0.02, 1.2, 0.008] : bl === 2 ? [-0.045, -0.04, 0.5, 0.01] : bl === 4 ? [0.008, -0.11, 0.2, 0.007] : [0, 0, 0, 0]) as [number, number, number, number])) },
   };
 }
@@ -178,6 +187,28 @@ export function twarzZywa(o: OpcjeZywej): TwarzZywa {
   let otw = 1, glowaYaw = 0, glowaPitch = 0, glowaWpis: { q: THREE.Quaternion; baza: THREE.Quaternion } | null | undefined;
   const ciemna = Math.max(0, Math.min(1, (0.55 - (p.skora[0] * 0.3 + p.skora[1] * 0.55 + p.skora[2] * 0.15)) / 0.3));
   const ziel: { yaw: number; pitch: number } = { yaw: 0, pitch: 0 };
+  // G50: miękka mina spoczynkowa postaci 4K. Model w zerze mimiki ma lekko opuszczone
+  // kąciki i zwarte wargi, a DNA osoby dokłada „zaciętość” (neutralUsta < 0, neutralBrwi > 0) — razem mina jak z kamienia. Gdy osoba
+  // jest spokojna: rozluźnienie (kąciki w poziomie, wargi lekko rozchylone, brwi odpuszczone — charakter z DNA zostaje, słabszy o ~45%),
+  // oddech spoczynkowy w wargach i nozdrzach i powolny dryf brwi (twarz nigdy nie stoi). Wygasza się przy każdej emocji.
+  // Deterministycznie z ziarna osoby (faza i tempo), bez Math.random.
+  const fazaS = (p.ziarno * 7.31) % 1, tempoS = 0.22 + ((p.ziarno * 3.77) % 1) * 0.1, asymS = (((p.ziarno * 13.1) % 1) - 0.5) * 0.06;
+  let tS = fazaS * 40, spokS = 1;
+  const minaSpoczynkowa = (w: Record<string, number>, e: EmocjaZywa, dt: number) => {
+    tS += dt;
+    const sila = (e.radosc ?? 0) + (e.zlosc ?? 0) + (e.smutek ?? 0) + (e.krzyk ?? 0) + (e.bol ?? 0) + (e.zdziwienie ?? 0) + (e.skupienie ?? 0) * 0.6 + (e.zmeczenie ?? 0) * 0.5;
+    spokS += (Math.max(0, 1 - sila * 1.6) - spokS) * (1 - Math.exp(-dt * 3));
+    const k = spokS; if (k < 0.01) return;
+    const odd = 0.5 + 0.5 * Math.sin(tS * Math.PI * 2 * tempoS), dryf = Math.sin(tS * 0.53 + fazaS * 6.3) * 0.5 + Math.sin(tS * 0.21 + 1.7) * 0.5;
+    const g = (n: string) => w[n] ?? 0;
+    w.e_smutek = g("e_smutek") * (1 - 0.55 * k);
+    for (const n of ["e_brwiDL", "e_brwiDP", "e_zacisk"]) w[n] = g(n) * (1 - 0.45 * k);
+    w.e_usmL = g("e_usmL") + (0.1 + asymS) * k; w.e_usmP = g("e_usmP") + (0.1 - asymS) * k; // kąciki w poziomie, lekka asymetria osoby
+    w.e_szczeka = g("e_szczeka") + (0.035 + 0.02 * odd) * k; // wargi lekko rozchylone, oddychają
+    w.e_nozdrza = g("e_nozdrza") + 0.08 * odd * k;
+    w.e_mruzL = g("e_mruzL") + 0.07 * k; w.e_mruzP = g("e_mruzP") + 0.07 * k; // miękkie spojrzenie: dolna powieka odrobinę w górę (bez „wytrzeszczu”)
+    w.e_brwiWew = g("e_brwiWew") + Math.max(0, dryf) * 0.06 * k; w.e_brwiZewL = g("e_brwiZewL") + Math.max(0, -dryf) * 0.05 * k; w.e_brwiZewP = g("e_brwiZewP") + Math.max(0, -dryf) * 0.04 * k;
+  };
   const api: TwarzZywa = {
     lod,
     get emocja() { return emo; },
@@ -224,6 +255,7 @@ export function twarzZywa(o: OpcjeZywej): TwarzZywa {
       for (const k of POLA_WARSTWY) { wS[k] += ((e[k] ?? 0) - wS[k]) * aW; eW[k] = wS[k]; }
       for (const k of MORFY_WARSTWY) w[k] = w[k] ?? 0;
       warstwaZywa(w, eW);
+      if (g4k && lod >= 1) minaSpoczynkowa(w, e, dt);
       // rzut mimiki na morfy modelu i skórę (mrużenie, nos, policzki); w planie średnim wzmocniona
       rzutMimiki(w, wzmocnienieLod(lod), mim, g4k);
       const bol = wS.bol, zm = e.zmeczenie ?? 0;
@@ -262,7 +294,12 @@ export function twarzZywa(o: OpcjeZywej): TwarzZywa {
       const o2 = otw * (1 - zamk);
       const [tx, ty] = przesuniecieTeczowki(wz.yaw, wz.pitch);
       uni.uZOko.value.set(o2, o2, tx, ty);
-      w.e_mrugL = Math.max(w.e_mrugL ?? 0, zamk * 0.55, bol * 0.5); w.e_mrugP = Math.max(w.e_mrugP ?? 0, zamk * 0.55, bol * 0.5);
+      uni.uZWzrok.value.set(wz.yaw, wz.pitch, 0, 0); // G50: gałki 4K obracają się za wzrokiem (sakkady, mikrosakkady, śledzenie)
+      // G50: powieka górna idzie za gałką (wzrok w dół — powieka opada, w górę — unosi się), jak u żywego oka
+      // grafika 4K: zmrużone oko (uśmiech, krzyk) nie domyka się od patrzenia w dół — źrenica zostaje widoczna
+      const luzP = Math.max(0, 0.46 - Math.max(w.e_mruzL ?? 0, w.e_mruzP ?? 0) * 0.8 - (w.e_policzkiUn ?? 0) * 0.12), pd = g4k ? Math.min(luzP, Math.max(0, -wz.pitch) * 0.9) : 0, pg = g4k ? Math.max(0, wz.pitch) * 0.8 : 0;
+      w.e_mrugL = Math.max(w.e_mrugL ?? 0, zamk * 0.55, bol * 0.5) + pd * (1 - zamk); w.e_mrugP = Math.max(w.e_mrugP ?? 0, zamk * 0.55, bol * 0.5) + pd * (1 - zamk);
+      if (pg > 0) w.e_szerOczy = Math.min(1, (w.e_szerOczy ?? 0) + pg);
       // skóra: mimika, rumieniec, pot, bladość; detal tylko w zbliżeniu
       const sk = skoraWysilku(e, wys, zmR, ciemna); sk.bladosc *= 1 - ciemna * 0.75; // ciemna karnacja nie „szarzeje”
       uni.uZMim.value.set(mim.czolo, Math.max(mim.lwia, bol * 0.7), Math.max(mim.kurze, bol * 0.8), mim.bruzdy);
@@ -271,6 +308,8 @@ export function twarzZywa(o: OpcjeZywej): TwarzZywa {
       // usta: dawny model nie ma zębów ani języka — w zbliżeniu otwarcie umiarkowane (krzyk czytelny, bez „wywalonej” wargi);
       // E5: postać 4K ma zęby i język — krzyk radości po golu z szeroko otwartymi ustami
       if (lod === 2) w.e_szczeka = Math.min(w.e_szczeka ?? 0, g4k ? 0.8 : 0.45);
+      // grafika 4K: uśmiech bez krzyku — górna warga odsłania górne zęby, dolna zasłania dolne, szczęka zamknięta (liczone na siatce ust: 5–6 mm górnych, 0 dolnych)
+      if (g4k) { const us = Math.max(w.e_usmL ?? 0, w.e_usmP ?? 0), ci = Math.max(0, Math.min(1, (us - 0.2) / 0.3)) * Math.max(0, Math.min(1, (0.45 - (w.e_szczeka ?? 0)) / 0.2)); if (ci > 0) { w.e_szczeka = (w.e_szczeka ?? 0) * (1 - 0.92 * ci); w.e_warDolDol = Math.max(w.e_warDolDol ?? 0, 0.3 * ci); w.e_wargaGora = Math.max(w.e_wargaGora ?? 0, 0.57 * us * ci); } }
       uni.uZUsta.value.x = w.e_szczeka ?? 0;
       statTwarzy.ms += performance.now() - t0; statTwarzy.klatki++;
     },

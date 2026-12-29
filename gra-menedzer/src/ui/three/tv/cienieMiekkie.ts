@@ -15,7 +15,7 @@ const GLSL_PCF = /* glsl */ `
 			if ( shadowRadius >= 1000.0 ) { // szukanie rzucających: średnia odległość → szerokość półcienia
 				float sC = 0.0, nC = 0.0;
 				for ( int i = 0; i < 8; i ++ ) { float a = katC + float( i ) * 2.39996323; float d = unpackRGBAToDepth( texture2D( shadowMap, shadowCoord.xy + vec2( cos( a ), sin( a ) ) * sqrt( ( float( i ) + 0.5 ) / 8.0 ) * 12.0 * txC ) ); if ( d < shadowCoord.z ) { sC += d; nC += 1.0; } }
-				prC = nC < 0.5 ? - 1.0 : clamp( ( shadowCoord.z - sC / nC ) * ( shadowRadius - ( shadowRadius >= 2000.0 ? 2000.0 : 1000.0 ) ), 1.3, 12.0 );
+				prC = nC < 0.5 ? - 1.0 : clamp( ( shadowCoord.z - sC / nC ) * ( shadowRadius - ( shadowRadius >= 2000.0 ? 2000.0 : 1000.0 ) ), 1.3, 13.0 );
 			}
 			if ( prC > 0.0 ) { shadow = 0.0;
 				for ( int i = 0; i < ${PROBKI}; i ++ ) { float a = katC + float( i ) * 2.39996323; shadow += texture2DCompare( shadowMap, shadowCoord.xy + vec2( cos( a ), sin( a ) ) * sqrt( ( float( i ) + 0.5 ) / ${PROBKI}.0 ) * prC * txC, shadowCoord.z ); }
@@ -61,6 +61,8 @@ export function wlaczMiekkieCienie(): boolean {
 const _p = new THREE.Vector3(), _u = new THREE.Vector3(), _x = new THREE.Vector3(), _y = new THREE.Vector3(), _z = new THREE.Vector3();
 /** Tangens połowy kąta tarczy słońca × 2 (lekko większy półcień — obraz jak przez obiektyw). MODEL. */
 const TARCZA = 0.009;
+/** mapa daleka: dach trybuny 25–30 m nad murawą — krawędź cienia na murawie rozmyta na ok. 1 m, nie „kreska” przez boisko. MODEL. */
+const TARCZA_DALEKO = 0.012;
 
 export interface CienieSceny {
   /** co klatkę, po ustawieniu kamery: punkt akcji (cel kamery) i jego odległość od kamery */ klatka: (kam: THREE.PerspectiveCamera, cel: ArrayLike<number>) => void;
@@ -101,7 +103,7 @@ export function cienieSceny(scena: THREE.Scene, o: { slonce: THREE.DirectionalLi
       const t = (2 * R) / bl.shadow.mapSize.x, u = C.dot(_x), v = C.dot(_y); _p.copy(C).addScaledVector(_x, Math.round(u / t) * t - u).addScaledVector(_y, Math.round(v / t) * t - v); // przyciąganie do teksela
       bl.target.position.copy(_p); bl.position.copy(_p).addScaledVector(_z, 45); bl.target.updateMatrixWorld(); bl.updateMatrixWorld();
       bl.shadow.radius = 2000 + (89 * TARCZA) / t; bl.shadow.normalBias = 0.003 + t * 0.9;
-      const kd = s.shadow.camera as THREE.OrthographicCamera, td = (kd.right - kd.left) / s.shadow.mapSize.x; s.shadow.radius = Math.min(1999, 1000 + ((kd.far - kd.near) * TARCZA) / td); s.shadow.normalBias = 0.02 + td * 0.6;
+      const kd = s.shadow.camera as THREE.OrthographicCamera, td = (kd.right - kd.left) / s.shadow.mapSize.x; s.shadow.radius = Math.min(1999, 1000 + ((kd.far - kd.near) * TARCZA_DALEKO) / td); s.shadow.normalBias = 0.02 + td * 0.6;
     },
     zwolnij: () => { if (bl) { scena.remove(bl, bl.target); bl.shadow.dispose(); bl.dispose(); } },
   };

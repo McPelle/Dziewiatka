@@ -117,7 +117,9 @@ export function glowaKart4k(skora: THREE.Mesh, czapka?: THREE.Mesh, kosz?: THREE
 }
 const pamiec4k = new Map<string, ReturnType<typeof kartyWlosow>>();
 /** sesja 5 (tura 2): gęstsze, węższe karty krótkich fryzur z dłuższą górą — tylko profil 4K (ultra); inne profile bez zmian. */
-function gesteCzubki4k(p: ParametryTwarzy): boolean { const pr = profilAktywny().profil; return (pr === "ultra" || pr === "wysoki") && !["dredy", "warkocz", "kok", "kokM", "kucyk"].includes(p.fryzura3d ?? ""); }
+function gesteCzubki4k(p: ParametryTwarzy): boolean { const pr = profilAktywny().profil; return (pr === "ultra" || pr === "wysoki") && kosmykowa(p); }
+/** fryzura z osobnych kosmyków (bez dredów, warkoczy i związanych) — w zbliżeniu wąskie kosmyki i loki 3D także na poziomie lekkim, tylko rzadziej */
+const kosmykowa = (p: ParametryTwarzy) => !["dredy", "warkocz", "kok", "kokM", "kucyk"].includes(p.fryzura3d ?? "");
 function karty4k(p: ParametryTwarzy, lod: number, g: GlowaKart): ReturnType<typeof kartyWlosow> | null {
   if (!jestStylemKart(p.fryzura3d)) return null;
   const k = kluczKart(p, lod) + "|4k" + (gesteCzubki4k(p) ? "u" : ""); const z = pamiec4k.get(k); if (z) return z;
@@ -128,8 +130,8 @@ function karty4k(p: ParametryTwarzy, lod: number, g: GlowaKart): ReturnType<type
   // 2.1.20 (E2): długie fryzury na czaszce 4K gęściej (×1,5) — rzadkie cienkie pasma z prześwitami dawały z bliska „makaron” (vs Gra B N10)
   const dlugaF = ["dlugie", "fale", "krecone", "bob", "bobPodw"].includes(p.fryzura3d ?? "") ? 1.5 : 1, gestK = p.fryzura3d === "krotkie" ? 2.2 : 1; // 2.1.20: krótkie na 4K gęściej (bez prześwitów skóry)
   // grafika 4K: zbliżenie (lod 1) — 4,5× więcej kosmyków szerokości 2–3 mm zamiast wstążek 8 mm: fryzura z włosów, nie z „liści”
-  const u4 = gesteCzubki4k(p) ? 1 : 0, bl = u4 && lod > 0.9 ? 1 : 0; // sesja 5 (tura 2): profil 4K — pasma krótkich fryzur węższe (×0,6) i gęstsze (×1,7): bez płaskich „wstążek” na czubku
-  const w = kartyWlosow(g, p.fryzura3d, { maska: (x, y, z2) => maskaWlosow(x, y, z2, p) * ucho(x, y, z2), ziarno: p.ziarno, gestosc: (p.gestosc ?? 1) * dlugaF * gestK * (bl ? (gestK > 1 ? 2.6 : 4.5) : u4 ? 1.7 : 1), kosmykiWaskie: !!bl, dlugosc: dlug * (gestK > 1 ? 0.55 : 1), lod, opaska: p.opaska > 0, kosmyki: dlugaF > 1, czaszka4k: true, szerK: bl ? 0.3 : u4 ? 0.6 : 1 });
+  const u4 = gesteCzubki4k(p) ? 1 : 0, bl = kosmykowa(p) && lod > 0.9 ? 1 : 0; // sesja 5 (tura 2): profil 4K — pasma krótkich fryzur węższe (×0,6) i gęstsze (×1,7): bez płaskich „wstążek” na czubku
+  const w = kartyWlosow(g, p.fryzura3d, { maska: (x, y, z2) => maskaWlosow(x, y, z2, p) * ucho(x, y, z2), ziarno: p.ziarno, gestosc: (p.gestosc ?? 1) * dlugaF * gestK * (bl ? (gestK > 1 ? 2.6 : 4.5) * (u4 ? 1 : 0.6) : u4 ? 1.7 : 1), kosmykiWaskie: !!bl, dlugosc: dlug * (gestK > 1 ? 0.55 : 1), lod, opaska: p.opaska > 0, kosmyki: dlugaF > 1, czaszka4k: true, szerK: bl ? (u4 ? 0.3 : 0.4) : u4 ? 0.6 : 1 });
   pamiec4k.set(k, w); if (pamiec4k.size > 48) pamiec4k.delete(pamiec4k.keys().next().value as string);
   return w;
 }

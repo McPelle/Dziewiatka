@@ -109,7 +109,7 @@ const skoraJednolita = FnL( ( [ alb_immutable, jas_immutable ]: W[] ) => {
 	const jas = float( jas_immutable ).toVar();
 	const alb = vec3( alb_immutable ).toVar();
 
-	return select( jas.lessThanEqual( 0.0 ), alb, max( mix( vec3( dot( alb, vec3( 0.3, 0.55, 0.15 ) ) ), alb, mix( 1.0, 1.04, smoothstep( 0.05, 0.2, jas ) ) ), 0.0 ).mul( 1.03 ) );
+	return select( jas.lessThanEqual( 0.0 ), alb, max( mix( vec3( dot( alb, vec3( 0.3, 0.55, 0.15 ) ) ), alb, mix( 0.96, 0.8, smoothstep( 0.05, 0.22, jas ) ) ), 0.0 ).mul( mix( 1.03, 1.11, smoothstep( 0.05, 0.22, jas ) ) ) );
 
 } ).setLayout( {
 	name: 'skoraJednolita',
@@ -305,6 +305,12 @@ function twarz(dane: unknown, m: THREE.Material): THREE.Material {
 
   } );
 
+  // G50: menisk łzowy dolnej powieki — lustro GLSL twarzZywa.zMenisk
+  const zMenisk = FnL( ( [ p_immutable ]: W[] ) => {
+  	const p: W = vec3( p_immutable ), ax: W = abs( p.x ), q: W = vec3( ax, p.y, p.z ).sub( vec3( 0.0284, - 0.00315, 0.0064 ) );
+  	return step( 0.5, uZSkora.x ).mul( smoothstep( 0.0124, 0.0111, length( q ) ) ).mul( smoothstep( - 0.0048, - 0.0066, p.y ) ).mul( smoothstep( 0.0115, 0.0065, abs( ax.sub( 0.0268 ) ) ) ).mul( step( 0.0, q.z ) );
+  } );
+
   const twarzKolor = FnL( ( [ alb_immutable ]: W[] ) => {
 
   	const alb = vec3( alb_immutable ).toVar();
@@ -339,6 +345,7 @@ function twarz(dane: unknown, m: THREE.Material): THREE.Material {
   		alb.mulAssign( sub( 1.0, wLin.mul( 0.32 ) ).mul( sub( 1.0, wPdW.mul( 0.4 ) ) ) );
   		const wRef = ex( ax, 0.009 ).mul( ex( p.y.add( 0.0768 ), 0.0028 ) ).mul( smoothstep( 0.0, 0.02, p.z ) ); // refleks dolnej wargi (lustro GLSL)
   		alb.assign( mix( alb, alb.mul( 1.45 ).add( 0.06 ), wRef ) );
+  		alb.assign( mix( alb, vec3( dot( alb, vec3( 0.3, 0.55, 0.15 ) ) ).mul( vec3( 1.25, 0.82, 0.8 ) ).mul( 1.1 ).add( 0.03 ), zMenisk( p ).mul( 0.7 ) ) ); // G50: wilgotny brzeg dolnej powieki (lustro GLSL)
   		// okluzja wnęk twarzy 4K — lustro GLSL
   		const wOcz = ex( ax.sub( 0.03 ), 0.017 ).mul( ex( p.y.sub( 0.0055 ), 0.005 ) ).mul( smoothstep( - 0.015, 0.01, p.z ) )
 			.add( ex( ax.sub( 0.016 ), 0.007 ).mul( ex( p.y.sub( 0.001 ), 0.008 ) ).mul( smoothstep( - 0.01, 0.015, p.z ) ).mul( 0.8 ) );
@@ -521,7 +528,7 @@ function twarz(dane: unknown, m: THREE.Material): THREE.Material {
       .add(exp(pow(ax.sub(0.045).div(0.014), 2.0).negate().sub(pow(p.y.add(0.03).div(0.01), 2.0))).mul(0.7))
       .add(exp(pow(ax.div(0.015), 2.0).negate().sub(pow(p.y.add(0.0775).div(0.0045), 2.0))).mul(2.0)) // 2.1.20: połysk środka dolnej wargi
       .mul(smoothstep(-0.01, 0.02, p.z)), 0.0, 1.0); });
-  if (maSzorstkosc(n)) n.roughnessNode = FnL(() => zPolysk(materialRoughness).mul(sub(1.0, strefaT().mul(0.45).mul(uOczy3d))).mul(sub(1.0, uSkM.mul(0.45))))();
+  if (maSzorstkosc(n)) n.roughnessNode = FnL(() => mix(zPolysk(materialRoughness).mul(sub(1.0, strefaT().mul(0.45).mul(uOczy3d))).mul(sub(1.0, uSkM.mul(0.45))), 0.12, zMenisk(vec3(vTw)).mul(uOczy3d)))(); // G50: + film łzowy brzegu powieki
   // 2.1.20 (pkt 44): pory (~1 mm) i ziarno skóry (~3 mm) 4K w zbliżeniu — lustro GLSL (normal_fragment_maps): zaburzenie normalnej
   // z szumu wysokości przez pochodne ekranowe, wygaszone poniżej piksela, bez warg
   n.normalNode = FnL(() => {
@@ -851,8 +858,17 @@ function strojLod(dane: unknown, m: THREE.Material): THREE.Material {
   return n;
 }
 
+/** G50 (sesja 5): obrót gałki 4K za wzrokiem — lustro GLSL twarzMeczu/galkiOczne (tam w układzie wiązania); tu macierz w układzie
+ *  siatki po skinningu (positionNode działa po morfach i skinningu), wybór lewa / prawa z pozycji spoczynkowej. */
+function galkaTSL(n: THREE.Material & Record<string, W>, d: U | undefined): void {
+  if (!d?.uGalkaSL || !d.uGalkaSP) return;
+  const uL: W = zU(d.uGalkaSL), uP: W = zU(d.uGalkaSP);
+  n.positionNode = FnL(() => { const p4: W = vec4(positionLocal, 1.0); return mix(uP.mul(p4).xyz, uL.mul(p4).xyz, step(0.0, positionGeometry.x)); })();
+}
+function rogowka4k(dane: unknown, m: THREE.Material): THREE.Material { const n = wezlowy(m); galkaTSL(n, dane as U | undefined); return n; }
 function oczy4k(dane: unknown, m: THREE.Material): THREE.Material {
   const n = wezlowy(m); const d = dane as U | undefined; const mapa = (m as THREE.MeshStandardMaterial).map;
+  galkaTSL(n, d);
   if (!d?.uTecz || !mapa) return n;
   const uT = zU(d.uTecz), uS = zU(d.uSrodek, 0.4), uvO: W = varying(attribute("uv", "vec2"));
   n.colorNode = FnL(() => {
@@ -925,6 +941,6 @@ export function zarejestrujPortyPostaci(PORTY: Map<string, FabrykaPortu>) {
   const zs = (n: THREE.Material, m: THREE.Material): THREE.Material => { const st = m.userData?.tkanina as StanTk | undefined; return st?.brud ? stanTkaniny(n as never, st) : n; };
   const z = (f: FabrykaPortu): FabrykaPortu => (_d, m) => zs(f(daneTSL(m), m), m);
   PORTY.set("twarz", z(twarz)); PORTY.set("skora", z(skora)); PORTY.set("mankiet", z(mankiet)); PORTY.set("stroj", z(stroj));
-  PORTY.set("getry", z(getry)); PORTY.set("skarpety", z(skarpety)); PORTY.set("buty", z(buty)); PORTY.set("opaska", z(opaska)); PORTY.set("opaskaGlowy", z(opaskaGlowy)); PORTY.set("oczy4k", z(oczy4k)); PORTY.set("strojLod", z(strojLod)); // 2.1.14; 2.1.20 oczy 4K
+  PORTY.set("getry", z(getry)); PORTY.set("skarpety", z(skarpety)); PORTY.set("buty", z(buty)); PORTY.set("opaska", z(opaska)); PORTY.set("opaskaGlowy", z(opaskaGlowy)); PORTY.set("oczy4k", z(oczy4k)); PORTY.set("rogowka4k", z(rogowka4k)); /* G50 */ PORTY.set("strojLod", z(strojLod)); // 2.1.14; 2.1.20 oczy 4K
   PORTY.set("tkanina", (_d, m) => zs(wezlowy(m), m)); // fałdy, szwy, nadruki tkaniny, bielizna, akcesoria — w WebGPU bez tych dodatków
 }

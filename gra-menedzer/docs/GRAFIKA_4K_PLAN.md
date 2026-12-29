@@ -6,21 +6,47 @@ Cel: obraz na poziomie najlepszych gier piłkarskich, własny styl i własne mar
 Zasady: dane klubów i stadionów tylko z gry; zasoby wyłącznie na wolnych licencjach bez NC (wpis w `LICENCJE/MAPA.md`);
 poziom wysoki bez limitu rozmiaru, poziom lekki (iPhone w przeglądarce) do 650 MB pamięci grafiki.
 
-| Etap | Zakres | Co najbardziej razi dziś |
-|---|---|---|
-| 1. Obraz i światło | jeden łańcuch obrazu (okluzja, blask, głębia ostrości, krzywa filmowa, barwy pory dnia), słońce, jupitery, cienie wszystkich postaci, miękkie cienie dachu | brak cieni zawodników w kamerze TV, neonowa zieleń, płaskie światło |
-| 2. Murawa | naturalna darń, koszenie, źdźbła z bliska, zużycie, rosa, deszcz, śnieg, linie | jednolita płaszczyzna, rzadkie „kolce” zamiast trawy |
-| 3. Twarz i głowa | gładka bryła, prawdziwa skóra, oczy, brwi, usta; każda osoba inna i zawsze ta sama | kanciasta głowa, namalowane cienie |
-| 4. Włosy i zarost | pasma zamiast płytek, miękka linia włosów, fryzury, broda | płytki i „hełm” |
-| 5. Strój i sprzęt | tkanina z fałdami, koszulka, spodenki, getry, korki, rękawice, opaska kapitana | gumowy, obcisły strój |
-| 6. Sylwetka i ruch w obrazie | proporcje, dłonie, praca tkaniny, oddech, mimika | sztywność |
-| 7. Kibice i trybuny | gęste trybuny, osoby z bliska i z daleka, ruch, szaliki, flagi, krzesełka | pionki i wycinanki |
-| 8. Stadion, otoczenie, pogoda | materiały, dach, okolica, niebo, deszcz, śnieg, mgła, zmierzch | puste tło, brak nieba |
-| 9. Sędziowie, sztab, ławki, służby, eskorta | ta sama jakość co zawodnicy | postacie z prostych brył |
-| 10. Kamery, powtórki, oprawa TV, ekrany | kadry i przejścia, plansze, belka wyniku, ekrany gry | — |
-| 11. Poziomy i testy | poziom wysoki i lekki, pamięć, płynność, komplet testów | — |
+Znaki: ✅ zrobione i widoczne na zrzucie, 🟡 zaczęte, ⬜ brak. Punkt dostaje ✅ dopiero po zrzucie albo teście.
+Każdy punkt obejmuje trzy odmiany gry: 11 na 11, futsal w hali i piłkę plażową (różnice tylko z przepisów i obiektu).
+
+**1. Obraz i światło** — 1.1 ✅ łańcuch HDR, krzywa filmowa, barwy pory dnia i pogody · 1.2 ✅ miękkie cienie, druga mapa przy akcji, cienie w planie ogólnym ·
+1.3 ✅ noc: cztery jupitery, poświata lamp · 1.4 ✅ głębia ostrości umiarkowana, kibice w tle czytelni · 1.5 ✅ dwa obrazy: plan ogólny ostry, zbliżenie kinowe ·
+1.6 ✅ cień dachu trybuny na murawie · 1.7 🟡 mgła — jasność kadru · 1.8 ⬜ krople i płatki na obiektywie, płatki widoczne z wysokiej kamery (moduł `tv/obiektywTV.ts` gotowy, niepodłączony) · 1.9 ⬜ lekkie rozmycie ruchu w powtórkach
+
+**2. Murawa** — 2.1 ✅ darń i źdźbła 3D · 2.2 ✅ koszenie: spokojna różnica pasów, miękki brzeg · 2.3 ✅ cień kontaktowy butów także na źdźbłach · 2.4 ✅ zużycie, ślady, deszcz, kałuże, śnieg · 2.5 🟡 barwa murawy nocą (oliwkowa zieleń, dalej chłodniejsza) ·
+2.6 ⬜ wzory koszenia wg wymogów rozgrywek i życzenia klubu · 2.7 🟡 szron i linie w śniegu
+
+**3. Twarz i głowa** — 3.1 ✅ skóra z map (barwniki, pory, rozproszenie światła) · 3.2 ✅ zmarszczki z wiekiem i miną · 3.3 🟡 żywe oczy: źrenica, błysk, wilgotna powieka, ruch gałek za piłką · 3.4 🟡 bryła: wielkość głowy, szyja i barki jak u człowieka ·
+3.5 🟡 zęby i język przy otwartych ustach, uśmiech bez zaciskania oczu · 3.6 🟡 mruganie i mina w ruchu, wzrok przed obrotem głowy · 3.7 🟡 jasność i połysk skóry jasnej i ciemnej (pomiar) ·
+3.8 🟡 każda osoba inna: zawodnicy, sędziowie, sztab, kibice; próba podobieństwa i tuzin twarzy obok siebie · 3.9 🟡 pot po 60. minucie, mokra skóra w deszczu, para z ust na mrozie · 3.10 🟡 brwi z pojedynczych włosków, miękki brzeg
+
+**4. Włosy i zarost** — 4.1 ✅ pasma z odbiciem wzdłuż włosa · 4.2 ✅ loki 3D · 4.3 🟡 linia włosów i skronie · 4.4 🟡 zarost i broda (także na obrysie szczęki) · 4.5 ⬜ dredy i warkoczyki jako okrągłe pasma · 4.6 ⬜ długie włosy z lekkim opóźnieniem w ruchu
+
+**5. Strój i sprzęt** — 5.1 🟡 fałdy: ukośne spod pach, pionowe na dole pleców · 5.2 🟡 sylwetka luźniejsza w pasie, szersze nogawki · 5.3 ⬜ kołnierz: wąski ściągacz przy szyi · 5.4 ⬜ długość i luz rękawa ·
+5.5 ⬜ numer i nazwisko w rozmiarze z przepisów, nadruk układa się z fałdą · 5.6 ⬜ ostre brzegi pasów i lamówek z bliska · 5.7 🟡 getry: brzeg, marszczenie, ochraniacz pod dzianiną · 5.8 ✅ korki: kopyto, sznurówki, podeszwy, cztery cholewki ·
+5.9 ⬜ opaska kapitana: ten sam wzór, gładka taśma, równe brzegi, czytelny herb w tle, 2–3 wykończenia; każdy klub i kadra · 5.10 ⬜ rękawice bramkarza · 5.11 🟡 brud, deszcz, pot, błoto, piasek · 5.12 ⬜ fałdy zależne od ruchu (bieg, strzał, wślizg, ręce w górze) ·
+5.13 ⬜ stroje bramkarzy i sędziów, kontrast kompletów, strój bramkarza wg pogody · 5.14 ⬜ futsal: buty halowe; plaża: boso, taśmy na stopach i kostkach · 5.15 ⬜ reprezentacje: komplety, naszywki i godło we wszystkich kadrach · 5.16 ⬜ dodatki: nakolanniki, nałokietniki, plastry, czujnik GPS pod koszulką jako lekkie wybrzuszenie ·
+5.17 ⬜ ubiór na ławce i rozgrzewce, wymiana koszulek po meczu · 5.18 ⬜ arkusz kontrolny strojów (przód, tył, bieg, wślizg; trzy dyscypliny; pogody)
+
+**6. Sylwetka i ruch w obrazie** — 6.1 🟡 dłonie z palcami · 6.2 ⬜ postawy stania z DNA · 6.3 🟡 oddech i drobne ruchy · 6.4 ⬜ stopy bez ślizgu (IK, dopasowanie kroku — moduły gotowe, niepodłączone; z sesją silnika) · 6.5 ⬜ włosy, koszulka i spodenki z opóźnieniem ruchu
+
+**7. Kibice i trybuny** — 7.1 🟡 różne sylwetki, twarze i ubrania · 7.2 ⬜ rozkład barw i pustych miejsc jak na prawdziwych trybunach · 7.3 🟡 ruch niezsynchronizowany, większość wstaje po golu · 7.4 ⬜ pierwsze rzędy z modelu zawodnika, sylwetki ku kamerze za bramką · 7.5 🟡 flagi, szaliki, oprawy, race · 7.6 🟡 krzesełka, schody, barierki z bliska · 7.7 ⬜ jasność trybun nocą · 7.8 ⬜ pełne trybuny na poziomie lekkim
+
+**8. Stadion, otoczenie, niebo, pogoda** — 8.1 🟡 bryła i materiały (beton, stal, dach), narożniki dachu · 8.2 ⬜ widok z lotu: elewacja, okolica z OpenStreetMap (miasto albo wieś, drogi, drzewa, woda) — każdy obiekt z danych gry · 8.3 ⬜ noc z lotu: światła miasta i stadionu · 8.4 🟡 niebo i chmury · 8.5 ⬜ deszcz i śnieg w powietrzu ·
+8.6 🟡 bandy LED (jasność, treść po golu), listwy LED na balustradach tam, gdzie obiekt je ma · 8.7 🟡 bramka, siatka, chorągiewki · 8.8 🟡 tunel, wiaty ławek, sprzęt TV · 8.9 ⬜ nazwa stadionu na krawędzi dachu, obiekt gospodarza turnieju kadr
+
+**9. Ludzie przy boisku** — 9.1 ⬜ sędziowie · 9.2 ⬜ sztab i rezerwowi na ławkach (dziś szare postacie) · 9.3 ⬜ stewardzi, policja, medycy, fotoreporterzy, operatorzy, podający piłki · 9.4 ⬜ dzieci z eskorty · 9.5 ⬜ VIP, spiker, maskotka
+
+**10. Kamery, powtórki, oprawa TV, ekrany** — 10.1 🟡 kadr transmisji (długi obiektyw, płynne śledzenie) · 10.2 🟡 powtórka gola z 3–4 kamer · 10.3 ⬜ powtórka spalonego z linią i szarą częścią boiska · 10.4 ⬜ prędkość strzału · 10.5 🟡 przedmecz: tunel, szpaler, przelot, karty składu · 10.6 🟡 kartka, zmiana, kontuzja, karne z bliska · 10.7 🟡 przerwa, koniec, reakcje, zawodnik
+
+**11. Futsal i plaża na tym samym poziomie** — 11.1 🟡 parkiet, linie i odbicia hali · 11.2 🟡 bryła hali, trybuny, światło · 11.3 🟡 piasek, ślady, rozprysk, słońce, pogoda · 11.4 ⬜ arena plażowa i otoczenie · 11.5 ⬜ ujęcia porównawcze obu odmian · 11.6 ⬜ ławka, trener, obsługa i media przy boisku · 11.7 ⬜ wycieranie parkietu, grabienie i polewanie piasku, piasek na skórze i stroju · 11.8 ⬜ lotny bramkarz (koszulka z numerem), mecze reprezentacji
+
+**12. Poziomy i testy** — 12.1 🟡 poziom wysoki do 4K · 12.2 🟡 poziom lekki: 60 klatek, do 650 MB grafiki · 12.3 ⬜ pomiar na telefonie · 12.4 🟡 komplet testów
+
+Kolejność: punkt po punkcie; niczego nie skreślamy bez podania powodu.
 
 Każdy etap kończą te same ujęcia przed i po: `docs/zrzuty/grafika-4k/` (narzędzie: `scripts/grafika4k/zrzuty.mjs`).
+Wzorem jest obraz z prawdziwych transmisji. Zrzuty przed i po powstają zawsze w tych samych ujęciach.
 Zrzuty powstają na rysowaniu programowym, więc pokazują wygląd. Płynność trzeba sprawdzić na telefonie.
 
 ## Wykonane
@@ -29,4 +55,8 @@ Zrzuty powstają na rysowaniu programowym, więc pokazują wygląd. Płynność 
 
 **Etap 2 — murawa (29.12.2026).** `src/ui/three/zasoby/murawa4k.ts` (darń ze 100 tys. własnych źdźbeł 3D wypalonych z góry w Blenderze, kierunek źdźbeł w każdym pasie koszenia, światło przechodzące przez trawę, farba linii na źdźbłach, gleba CC0) i `src/ui/three/zdzbla4k.ts` (gęste kępki 3D w zbliżeniach). Działa na dotychczasowych parametrach murawy (`ustawMurawe`). Menu i podglądy używają dotychczasowej wersji. Generatory: `scripts/generatory/murawa_blender.py`, `murawa_pakuj.py`, `tekstury_ktx2.mjs`.
 
-Narzędzia: `scripts/grafika4k/zrzuty.mjs`, `sesja.mjs`, `sprawdz_laty.mjs` (czy łatki nowego silnika nakładają się na bieżące `src/`).
+**Etap 3 — twarz i głowa (29.12.2026).** Skóra z map: barwniki, pory, zmarszczki zależne od wieku i miny (`twarzSkora4k.ts`, generator `scripts/postac4k/skora_twarzy.py`); jasna karnacja mniej pomarańczowa, jedna funkcja barwy dla twarzy, rąk i nóg (`skoraJednolita.ts`). Brwi i zarost z pojedynczych włosków (`wloski_twarzy.py`), linia włosów o osobniczym kształcie, rzednie stopniowo. Żywe oczy: gałki obracają się za wzrokiem, powieka idzie za okiem, film łzowy przy powiece (`twarzMeczu/galkiOczne.ts`), rozluźniona mina spoczynkowa (`twarzZywa.ts`). Bryła (`sylwetka3d.ts`): głowa w ludzkich granicach, węższe barki i klatka, wzrost bez zmian co do centymetra. Zbliżenie: przysłona mierzy światło na twarzy, więc twarz w cieniu jest czytelna (`tv/kompozytorTV.ts`); więcej światła nieba w dzień; murawa nocą ciemniejsza od skóry i strojów (`mecz3d/swiatloMeczu.ts`). Testy: `scripts/grafika4k/oczy.ts` (wzrok przed głową, tempo mrugania), `podobienstwo.ts` (1200 osób, brak bliźniaków).
+
+**Z etapów 4 i 5 gotowe przy okazji:** pasma i loki z odbiciem wzdłuż włosa (`wlosy_atlas.py`); fałdy stroju rzeźbione wzdłuż napięcia tkaniny i luźniejsza sylwetka (`strojFaldy4k.ts`, `fald_rzezba.py`, `faldy_rzut.py`); korki od nowa: kopyto, sznurówki, podeszwy, cztery cholewki, lżejsze o połowę od poprzednich (`korki4k.ts`, `korki_model.py`); cień kontaktowy stóp na murawie i źdźbłach (`tv/cienStop.ts`).
+
+Narzędzia: `scripts/grafika4k/zrzuty.mjs`, `sesja.mjs`, `oczy.ts`, `podobienstwo.ts`, `sprawdz_laty.mjs` (czy łatki nowego silnika nakładają się na bieżące `src/`).

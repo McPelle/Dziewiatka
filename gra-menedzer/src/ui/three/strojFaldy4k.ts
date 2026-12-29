@@ -1,11 +1,11 @@
-// Fałdy i luźniejsza sylwetka stroju postaci 4K z symulacji tkaniny (grafika 4K, etap 5) — zamiast gładkiej powłoki na ciele. Mapa fałd w układzie UV
-// stroju (nachylenie + cień w bruzdach) i przesunięcie wierzchołków siatki wzdłuż normalnej: koszulka odstaje w pasie i na plecach, spodenki opadają.
+// Fałdy i luźniejsza sylwetka stroju postaci 4K wg linii napięcia tkaniny (grafika 4K, etap 5) — zamiast gładkiej powłoki na ciele. Mapa fałd w rzucie
+// z przodu i z tyłu (nachylenie + cień w bruzdach) i przesunięcie wierzchołków siatki wzdłuż normalnej: koszulka odstaje w pasie i na plecach, spodenki opadają.
 // Podpięcie: pilkarzModel (luznyStroj — raz po wczytaniu modelu, przed gęstą siatką koszulki), zasoby/tkaniny.nalozTkanine (shader).
 import * as THREE from "three";
 import { FALDY_STROJU } from "./zasoby/strojFaldyDane";
 
-/** okno UV map (u0, v0, u1, v1) — jak w stroj_faldy.py */
-export const OKNO_FALD: Record<"koszulka" | "spodenki", [number, number, number, number]> = { koszulka: [0, 0.165, 0.505, 1], spodenki: [0, 0.63, 0.705, 0.965] };
+/** okno rzutu map (x0, x1, y0, y1 modelu) — jak w faldy_rzut.py: lewa połowa mapy — przód, prawa — tył */
+export const OKNO_FALD: Record<"koszulka" | "spodenki", [number, number, number, number]> = { koszulka: FALDY_STROJU.koszulka.okno, spodenki: FALDY_STROJU.spodenki.okno };
 const mapy: Partial<Record<"koszulka" | "spodenki", THREE.Texture>> = {};
 export function mapaFald(r: "koszulka" | "spodenki"): THREE.Texture {
   let t = mapy[r]; if (!t) { t = new THREE.TextureLoader().load(FALDY_STROJU[r].mapa); t.colorSpace = THREE.NoColorSpace; t.flipY = false; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = 8; t.userData.wspolna = true; mapy[r] = t; } return t;
@@ -29,8 +29,9 @@ export function luznyStroj(scena: THREE.Object3D): void {
     g.setAttribute("position", new THREE.BufferAttribute(W, 3)); g.computeBoundingSphere(); g.userData.luzny = true; }
 }
 
-/** Fałdy w shaderze tkaniny (po splocie): normalna z mapy w układzie UV stroju; `w` — siła, zwraca też cień bruzdy w `tkBruzda`. */
+/** Fałdy w shaderze tkaniny (po splocie): rzut z przodu i z tyłu modelu; na bokach (normalna w bok) mapa gaśnie. Cień bruzdy w `tkBruzda`. */
 export const GLSL_FALDY_4K = /* glsl */ `
-{ vec2 fU = (vTkUv - uTkOkno.xy) / (uTkOkno.zw - uTkOkno.xy); vec3 fM = texture2D(uTkFaldy4, fU).rgb; vec2 fN = (fM.xy * 2.0 - 1.0) * uTkSila * 2.1; tkBruzda = fM.b;
-  vec3 q0 = dFdx(-vViewPosition), q1 = dFdy(-vViewPosition), a = cross(q1, normal), b = cross(normal, q0); vec2 s0 = dFdx(vTkUv), s1 = dFdy(vTkUv); vec3 tx = a * s0.x + b * s1.x, ty = a * s0.y + b * s1.y; float dt = max(dot(tx, tx), dot(ty, ty));
-  if (dt > 0.0) normal = normalize(normal + (tx * fN.x + ty * fN.y) * inversesqrt(dt)); }`;
+{ float fZ = normalize(vTkNrm).z, fW = smoothstep(0.06, 0.34, abs(fZ)); vec2 fU = vec2((vTkPoz.x - uTkOkno.x) / (uTkOkno.y - uTkOkno.x) * 0.5 + (fZ > 0.0 ? 0.0 : 0.5), (uTkOkno.w - vTkPoz.y) / (uTkOkno.w - uTkOkno.z));
+  vec3 fM = texture2D(uTkFaldy4, fU).rgb; vec2 fN = (fM.xy * 2.0 - 1.0) * uTkSila * 2.6 * fW * (0.35 + 0.65 * abs(fZ)); tkBruzda = mix(0.5, fM.b, fW);
+  vec3 q0 = dFdx(-vViewPosition), q1 = dFdy(-vViewPosition), a = cross(q1, normal), b = cross(normal, q0); vec2 s0 = dFdx(vTkPoz.xy), s1 = dFdy(vTkPoz.xy); vec3 tx = a * s0.x + b * s1.x, ty = a * s0.y + b * s1.y; float lx = dot(tx, tx), ly = dot(ty, ty);
+  if (lx > 0.0 && ly > 0.0) normal = normalize(normal + tx * inversesqrt(lx) * fN.x + ty * inversesqrt(ly) * fN.y); }`;

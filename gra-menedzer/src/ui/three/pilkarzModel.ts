@@ -623,7 +623,7 @@ if (!gl_FrontFacing) diffuseColor.rgb = (vPozM.y > 1.45 ? uKolC : diffuseColor.r
  *  (`m.userData.uProg`) — okno 360° przełącza „getry wysoko / opuszczone” bez przebudowy postaci (ustawProgGetrow). */
 function materialGetrow(kolor: string, prog: number, skora: THREE.Color, lekka: boolean, ciete = false, teksturaNog: THREE.Color | null = null): THREE.Material {
   const M = lekka ? THREE.MeshLambertMaterial : THREE.MeshStandardMaterial;
-  const m = new M({ color: kolor }) as THREE.MeshStandardMaterial;
+  const m = new M({ color: kolor }) as THREE.MeshStandardMaterial; if (ciete) m.side = THREE.DoubleSide; // getr cięty nad kostką odstaje przy brzegu: od spodu widać jego wnętrze (ciemne), nie murawę
   // odsłonięta łydka nad opuszczonym getrem: kolor skóry osoby — zaczątek z o.skora, a po nałożeniu twarzy (zawodnik3d) dokładnie
   // karnacja z DNA (userData.kolorSkoryNogi, ta sama co ręce i twarz); bez tkaniny getra (splot, AO, fałdy) na skórze
   const uSk = { value: (teksturaNog ?? new THREE.Color(0xe6c2a6)).clone().multiply(skora) }, uProg = { value: prog }, uCiete = { value: ciete ? 1 : 0 };
@@ -639,13 +639,13 @@ function materialGetrow(kolor: string, prog: number, skora: THREE.Color, lekka: 
     sh.uniforms.uSk = uSk; sh.uniforms.uProg = uProg; sh.uniforms.uCiete = uCiete; sh.uniforms.uLajG = uLajG; sh.uniforms.uPod = uPod;
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying float vYM; uniform float uCiete;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvYM = position.y;\n" + OBREB_GETRA_VERT); // brzeg getra ciętego odstaje (łatka 1.6.2)
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vYM; uniform vec3 uSk; uniform float uProg; uniform float uCiete; uniform vec4 uLajG; uniform float uPod;")
-      .replace("#include <color_fragment>", "#include <color_fragment>\nbool getrSkora = vYM > uProg && vYM <= uLajG.w && uPod > 0.5;\nif (vYM > uProg) diffuseColor.rgb = vYM > uLajG.w ? uLajG.rgb * (0.94 + 0.06 * smoothstep(uProg, uProg + 0.012, vYM)) : uSk;\n" + OBREB_GETRA_GLSL)
+      .replace("#include <color_fragment>", "#include <color_fragment>\nbool getrSkora = vYM > uProg && vYM <= uLajG.w && uPod > 0.5;\nif (vYM > uProg) diffuseColor.rgb = vYM > uLajG.w ? uLajG.rgb * (0.94 + 0.06 * smoothstep(uProg, uProg + 0.012, vYM)) : uSk;\n" + OBREB_GETRA_GLSL + "\nif (!gl_FrontFacing) diffuseColor.rgb *= 0.3;")
       .replace("#include <lights_fragment_begin>", "if (getrSkora) discard;\n#include <lights_fragment_begin>") // 2.1.20: skóra spod getra // obręb getra ciętego nad kostką
       .replace("#include <aomap_fragment>", "if (vYM <= uProg) {\n#include <aomap_fragment>\n}") // AO splotu getra nie przyciemnia skóry
       .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>\nif (vYM > uProg) roughnessFactor = vYM > uLajG.w ? 0.42 : ${SZORSTKOSC_SKORY.toFixed(3)};`) // skóra jak materiał „Skora” (ta sama stała)
       .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n#ifdef USE_NORMALMAP\nif (vYM > uProg) normal = nonPerturbedNormal;\n#endif"); // bez splotu dzianiny na skórze (tkanina dokleja swój kod PRZED tym)
   };
-  m.customProgramCacheKey = () => "getry-opuszczone";
+  m.customProgramCacheKey = () => "getry-opuszczone-2";
   oznaczTSL(m, "getry", { uSk, uProg, uLajG, uPod }); // P16: port WebGPU
   return m;
 }
@@ -694,7 +694,7 @@ export function opatrunek3d(r: Rig | undefined, rodzaj: "opaska" | "plaster" | "
   const geo = rodzaj === "opaska" ? new THREE.CylinderGeometry(0.103, 0.105, 0.036, 24, 1, true).scale(0.92, 1, 1.12).rotateX(-0.12) : new THREE.PlaneGeometry(0.036, 0.012);
   const mesh = new THREE.Mesh(geo, mat); mesh.name = "opatrunek";
   r.korzen.updateWorldMatrix(true, true);
-  const pG = new THREE.Vector3().setFromMatrixPosition(glowa.matrixWorld), qK = r.korzen.getWorldQuaternion(new THREE.Quaternion()), sK = r.korzen.getWorldScale(new THREE.Vector3()).y || 1;
+  const pG = new THREE.Vector3().setFromMatrixPosition(glowa.matrixWorld), qK = r.korzen.getWorldQuaternion(new THREE.Quaternion()), sK = (r.korzen.getWorldScale(new THREE.Vector3()).y || 1) * 0.955; // głowa po poprawce bryły (sylwetka3d.GLOWA_BRYLA)
   const off = rodzaj === "opaska" ? new THREE.Vector3(0, 0.078, 0.004) : new THREE.Vector3(0.035, 0.07, 0.104);
   glowa.add(mesh); mesh.position.copy(glowa.worldToLocal(pG.clone().add(off.multiplyScalar(sK).applyQuaternion(qK))));
   const qG = glowa.getWorldQuaternion(new THREE.Quaternion()); mesh.quaternion.copy(qG.invert().multiply(qK)); if (rodzaj === "plaster") mesh.rotateZ(-0.35);

@@ -14,23 +14,26 @@ def wlosek(d, dj, x, y, kat, dl, gr, zg, j, sila=255, kroki=7):
     for k in range(kroki):
         g = max(1, int(round(gr * K * (1 - 0.75 * (k / kroki) ** 1.5)))); s = [(q[0] * K, q[1] * K) for q in pts[k:k + 2]]; d.line(s, fill=int(sila * (1 - 0.35 * k / kroki)), width=g); dj.line(s, fill=j, width=g)
 def brew(typ):
+    """łuk brwi: u nasady nosa włoski w górę, dalej dolne ku grzbietowi łuku, górne opadają na nie; ogon wzdłuż osi. Gęstość gaśnie ku brzegom, bez ostrej ramki."""
     w, h = 1024, 256; A = Image.new("L", (w * K, h * K), 0); J = Image.new("L", (w * K, h * K), 128); d, dj = ImageDraw.Draw(A), ImageDraw.Draw(J)
-    gest, grub, chaos = [(900, 1.0, 0.16), (1300, 1.22, 0.2), (640, 0.66, 0.12), (520, 0.95, 0.32)][typ]; px = w / 1.12  # u −0,06 … 1,06
-    ob = lambda u: grub * 0.5 * np.interp(u, [-0.02, 0.05, 0.2, 0.5, 0.78, 1.0], [0.52, 0.84, 1.0, 0.86, 0.5, 0.14]); dziury = [(r.uniform(0.2, 0.8), r.uniform(0.015, 0.035)) for _ in range(3)] if typ == 3 else []
+    gest, grub, chaos = [(1500, 0.92, 5), (2100, 1.12, 6), (1450, 0.8, 5), (1000, 0.88, 9)][typ]; px = w / 1.12  # u −0,06 … 1,06
+    ob = lambda u: grub * 0.5 * np.interp(u, [-0.03, 0.03, 0.12, 0.3, 0.55, 0.8, 1.0], [0.42, 0.74, 0.95, 1.0, 0.84, 0.52, 0.16]); dziury = [(r.uniform(0.2, 0.8), r.uniform(0.012, 0.03)) for _ in range(3)] if typ == 3 else []
     lista = []
     while len(lista) < gest:
-        u, t = r.uniform(-0.01, 0.97), r.uniform(-1, 1)
-        if any(abs(u - a) < b and r.random() < 0.8 for a, b in dziury): continue
+        u, t = r.uniform(-0.03, 0.97), np.clip(r.normal(0, 0.46), -1.15, 1.15)
+        if r.random() > np.interp(u, [-0.03, 0.05, 0.16, 0.8, 0.97], [0.12, 0.5, 1, 1, 0.55]): continue
+        if any(abs(u - a) < b and r.random() < 0.75 for a, b in dziury): continue
         lista.append((u, t))
     lista.sort(key=lambda q: -q[0] + r.normal(0, 0.05))  # włoski bliżej nosa leżą na dalszych
     for u, t in lista:
-        kat = np.interp(u, [0, 0.08, 0.22, 0.45, 0.7, 1.0], [84, 66, 44, 25, 7, -14]) - 24 * max(0, t) * np.interp(u, [0, 0.2], [0.1, 1]) + 12 * max(0, -t) + r.normal(0, 60 * chaos)
-        dl = np.interp(u, [0, 0.15, 0.6, 1.0], [58, 98, 104, 66]) * r.uniform(0.7, 1.15) * (0.75 + 0.25 * grub); y = h / 2 - t * ob(u) * h * 0.44 + math.sin(math.radians(kat)) * dl * 0.4
-        wlosek(d, dj, (u + 0.06) * px, y, math.radians(kat), dl, r.uniform(1.0, 1.9), math.radians(r.normal(-14, 9)), int(np.clip(r.normal(128, 38), 30, 240)), int(r.uniform(105, 235) * np.interp(u, [0, 0.12], [0.62, 1])))
+        gd = 0.5 + 0.5 * math.tanh(t * 2.2); dolne, gorne = np.interp(u, [0, 0.07, 0.18, 0.4, 0.7, 1.0], [80, 62, 40, 26, 14, 2]), np.interp(u, [0, 0.07, 0.18, 0.4, 0.7, 1.0], [68, 40, 12, -7, -14, -12])
+        kat = dolne * (1 - gd) + gorne * gd + r.normal(0, chaos); dl = np.interp(u, [0, 0.15, 0.6, 1.0], [62, 96, 112, 70]) * r.uniform(0.7, 1.12)
+        y = h / 2 - t * ob(u) * h * 0.4 + math.sin(math.radians(kat)) * dl * 0.45
+        wlosek(d, dj, (u + 0.06) * px, y, math.radians(kat), dl, r.uniform(0.9, 1.6), math.radians(r.normal(-9, 6)), int(np.clip(r.normal(128, 17), 70, 190)), int(r.uniform(95, 190) * np.interp(u, [0, 0.12], [0.7, 1]) * np.interp(abs(t), [0.4, 1.1], [1, 0.62])))
     A, J = A.resize((w, h), Image.LANCZOS), J.resize((w, h), Image.LANCZOS); a = np.asarray(A).astype(float) / 255
-    uu = np.arange(w) / px - 0.06; e = np.array([max(1e-3, ob(u)) for u in uu]); yy = (h / 2 - np.arange(h)[:, None]) / (h * 0.44); pod = np.clip(1.15 - np.abs(yy) / e[None], 0, 1) * np.clip((uu + 0.02) / 0.07, 0, 1) * np.clip((1.0 - uu) / 0.16, 0, 1)
-    pod = np.asarray(Image.fromarray((pod * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(14))).astype(float) / 255 * (0.62 if typ == 3 else 1)
-    return np.stack([a, np.asarray(J) / 255.0, pod], -1)
+    uu = np.arange(w) / px - 0.06; e = np.array([max(1e-3, ob(u)) for u in uu]); yy = (h / 2 - np.arange(h)[:, None]) / (h * 0.4); pod = np.exp(-(np.abs(yy) / (e[None] * 0.8)) ** 2.4) * np.clip((uu + 0.03) / 0.13, 0, 1) ** 1.3 * np.clip((1.0 - uu) / 0.2, 0, 1)
+    pod = np.asarray(Image.fromarray((pod * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(11))).astype(float) / 255 * (0.62 if typ == 3 else 1); br = np.clip((h / 2 - np.abs(np.arange(h) - h / 2)) / 14, 0, 1)[:, None]
+    return np.stack([a * br, np.asarray(J) / 255.0, pod * br], -1)
 def kafel(broda):
     n = 512; A = Image.new("L", (n * K, n * K), 0); J = Image.new("L", (n * K, n * K), 128); d, dj = ImageDraw.Draw(A), ImageDraw.Draw(J); ile = 2600 if broda else 1500  # kafel 18 mm
     for _ in range(ile):

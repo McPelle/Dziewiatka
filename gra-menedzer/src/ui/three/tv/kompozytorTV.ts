@@ -25,14 +25,16 @@ export interface OpcjeKompozytora {
 
 const WIERZ = /* glsl */ `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
 /** Jak WIERZ + ekspozycja klatki: stała sceny × przysłona automatyczna (jasność kadru z FRAG_JAS). */
-const WIERZ_EKSP = /* glsl */ `varying vec2 vUv; varying float vEksp; uniform float uEksp; uniform sampler2D tJas; uniform vec4 uAuto; // x — jasność odniesienia (ln), y — siła, z/w — granice
-void main(){ vUv = uv; vEksp = uEksp * (uAuto.y > 0.0 ? clamp(exp((uAuto.x - texture2D(tJas, vec2(0.5)).r) * uAuto.y), uAuto.z, uAuto.w) : 1.0); gl_Position = vec4(position.xy, 0.0, 1.0); }`;
+const WIERZ_EKSP = /* glsl */ `varying vec2 vUv; varying float vEksp; uniform float uEksp; uniform sampler2D tJas; uniform vec4 uAuto; uniform float uAutoG; // x — jasność odniesienia (ln), y — siła, z/w — granice; uAutoG — największa jasność całego kadru (ln)
+void main(){ vUv = uv; vEksp = uEksp * (uAuto.y > 0.0 ? clamp(exp((uAuto.x - texture2D(tJas, vec2(0.5)).r) * uAuto.y), uAuto.z, max(uAuto.z, min(uAuto.w, exp(uAutoG - texture2D(tJas, vec2(0.5)).g)))) : 1.0); gl_Position = vec4(position.xy, 0.0, 1.0); }`;
 /** Przysłona automatyczna jak w kamerze transmisji: średnia logarytmiczna jasności kadru z naciskiem na środek, wygładzona w czasie (cel 1 × 1). */
 const FRAG_JAS = /* glsl */ `
-precision highp float; varying vec2 vUv; uniform sampler2D tMapa; uniform sampler2D tPop; uniform float uTempo;
-void main() { float s = 0.0, w = 0.0;
-  for (int j = 0; j < 9; j++) for (int i = 0; i < 16; i++) { vec2 uv = (vec2(float(i), float(j)) + 0.5) / vec2(16.0, 9.0), d = (uv - 0.5) * vec2(1.8, 1.5); float l = dot(texture2D(tMapa, uv).rgb, vec3(0.2126, 0.7152, 0.0722)); if (!(l >= 0.0 && l < 1.0e4)) continue; float v = exp(-3.0 * dot(d, d)); s += log(min(l, 8.0) + 0.004) * v; w += v; }
-  float a = s / max(w, 1e-3), p = texture2D(tPop, vec2(0.5)).r; gl_FragColor = vec4(uTempo >= 1.0 ? a : mix(p, a, uTempo), 0.0, 0.0, 1.0); }`;
+precision highp float; varying vec2 vUv; uniform sampler2D tMapa; uniform sampler2D tPop; uniform float uTempo; uniform highp sampler2D tGlebia; uniform vec2 uBliskoDaleko; uniform vec2 uBoh; // odległość bohatera ujęcia [m], waga pomiaru na nim (zbliżenia)
+void main() { float s = 0.0, w = 0.0, sg = 0.0, wg = 0.0;
+  for (int j = 0; j < 9; j++) for (int i = 0; i < 16; i++) { vec2 uv = (vec2(float(i), float(j)) + 0.5) / vec2(16.0, 9.0), d = (uv - 0.5) * vec2(1.8, 1.5); vec3 c = texture2D(tMapa, uv).rgb; float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); if (!(l >= 0.0 && l < 1.0e4)) continue; float v = exp(-3.0 * dot(d, d)), lg = log(min(l, 8.0) + 0.004); sg += lg * v; wg += v;
+    if (uBoh.y > 0.0) { float z = uBliskoDaleko.x * uBliskoDaleko.y / (uBliskoDaleko.y - texture2D(tGlebia, uv).r * (uBliskoDaleko.y - uBliskoDaleko.x)), b = (z - uBoh.x) / (0.3 + 0.07 * uBoh.x), sk = smoothstep(1.12, 1.35, c.r / max(c.g, 1e-4)) * smoothstep(1.08, 1.3, c.g / max(c.b, 1e-4)); // operator mierzy światło na twarzy (barwa skóry), nie na trybunie w tle
+      v *= mix(1.0, (0.02 + exp(-b * b)) * (0.25 + 4.0 * sk), uBoh.y); } s += lg * v; w += v; }
+  vec2 a = vec2(s / max(w, 1e-3), sg / max(wg, 1e-3)), p = texture2D(tPop, vec2(0.5)).rg; gl_FragColor = vec4(uTempo >= 1.0 ? a : mix(p, a, uTempo), 0.0, 1.0); }`;
 
 /** Okluzja otoczenia (horyzont w przekrojach, całka kosinusowa — Jimenez i in. 2016), normalna z głębi. R — okluzja, G — głębia. */
 const FRAG_AO = /* glsl */ `
@@ -109,10 +111,10 @@ void main() { vec3 s = vec3(0.0); float w = 0.0, a = 0.0;
 const FRAG_DOF = /* glsl */ `
 precision highp float; varying vec2 vUv; uniform sampler2D tMapa; uniform vec2 uPx; uniform float uMaks;
 void main() { vec4 c = texture2D(tMapa, vUv); vec3 s = c.rgb; float w = 1.0, r = 0.6, przod = 0.0;
-  for (int i = 0; i < 48; i++) { r += 1.0 / r; float a = float(i) * 2.39996323, R = r / 9.9 * uMaks; vec4 q = texture2D(tMapa, vUv + vec2(cos(a), sin(a)) * R * uPx);
+  for (int i = 0; i < 30; i++) { r += 1.0 / r; float a = float(i) * 2.39996323, R = r / 7.85 * uMaks; vec4 q = texture2D(tMapa, vUv + vec2(cos(a), sin(a)) * R * uPx);
     float kr = abs(q.a); if (q.a > c.a + 0.5) kr = min(kr, abs(c.a) * 2.0); // tło nie wlewa się na ostrego bohatera
     float m = smoothstep(R - 0.9, R + 0.9, kr); s += mix(s / w, q.rgb, m); w += 1.0; przod += m * step(q.a, -0.5); }
-  gl_FragColor = vec4(s / w, clamp(przod / 48.0 * 2.2, 0.0, 1.0)); }`;
+  gl_FragColor = vec4(s / w, clamp(przod / 30.0 * 2.2, 0.0, 1.0)); }`;
 /** Wygładzenie krążka (4 próbki namiotu) — bez „kropek” na kontrastowej trybunie. */
 const FRAG_DOF_NAM = /* glsl */ `
 precision highp float; varying vec2 vUv; uniform sampler2D tMapa; uniform vec2 uPx;
@@ -200,8 +202,8 @@ export class KompozytorTV {
   readonly renderTarget1: THREE.WebGLRenderTarget; readonly renderTarget2: THREE.WebGLRenderTarget;
   /** próg i siła blasku (próg w jednostkach po ekspozycji) */ readonly blask = { threshold: 1.2, strength: 0.12 };
   readonly korekta: { uniforms: U };
-  /** głębia ostrości: odległość ostrości [m] i siła 0..1 (scena ustawia w zbliżeniach) */ readonly ostrosc = { odleglosc: 10, sila: 0, /** ogniskowa·przysłona [px krążka przy tle w nieskończoności, na 1000 px wysokości] */ krazek: 15, strefa: 0.35 };
-  /** przysłona automatyczna: jasność odniesienia kadru (ln, bufor przed ekspozycją), siła 0..1 i granice poprawki */ readonly przyslona = { klucz: -1.2, sila: 0, od: 0.8, do: 1.7 };
+  /** głębia ostrości: odległość ostrości [m] i siła 0..1 (scena ustawia w zbliżeniach) */ readonly ostrosc = { odleglosc: 10, sila: 0, /** promień rozmycia tła w nieskończoności [1/500 wysokości kadru] — tło miękkie, ale sylwetki kibiców czytelne (jak długi obiektyw transmisji) */ krazek: 2.4, strefa: 0.35 };
+  /** przysłona automatyczna: jasność odniesienia kadru (ln, bufor przed ekspozycją), siła 0..1 i granice poprawki */ readonly przyslona = { klucz: -1.2, sila: 0, od: 0.8, do: 1.7, /** zbliżenie (siła ostrości > 0): pomiar na twarzy bohatera — jasność odniesienia skóry, siła i granice (tło w kadrze najwyżej ok. 1,5 działki jaśniejsze niż w planie ogólnym) */ twarz: { klucz: -0.65, sila: 0.4, od: 0.72, do: 3.2 } };
   /** siła okluzji i promień [m] */ readonly okluzja = { sila: 0.95, promien: 0.75 };
   private r: number; private w = 1; private h = 1; private pr = 1;
   private readonly quad: THREE.Mesh; private readonly kamQ = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); private readonly scQ = new THREE.Scene();
@@ -218,8 +220,8 @@ export class KompozytorTV {
     const v2 = () => ({ value: new THREE.Vector2() }), t = () => ({ value: null as THREE.Texture | null }), f = (x = 0) => ({ value: x });
     if (o.ao) { this.m.ao = mat(FRAG_AO, { tGlebia: { value: dt }, uPx: v2(), uRzut: { value: new THREE.Vector4() }, uBliskoDaleko: v2(), uPromien: f(), uSkalaPx: f(), uMaksPx: f(48) }, { KIERUNKI: o.jakoscAo === 2 ? 3 : 2, KROKI: o.jakoscAo === 2 ? 4 : 3 });
       this.m.aoRoz = mat(FRAG_AO_ROZ, { tAo: t(), uKrok: v2() }); for (let i = 0; i < 2; i++) this.ao.push(cel(1, 1, { format: THREE.RGFormat, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter })); }
-    for (let i = 0; i < 2; i++) this.jas.push(cel(1, 1, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter })); this.m.jas = mat(FRAG_JAS, { tMapa: { value: this.renderTarget1.texture }, tPop: t(), uTempo: f(1) });
-    const eksp: U = { uEksp: f(1), tJas: t(), uAuto: { value: new THREE.Vector4(0, 0, 1, 1) } }; // wspólne dla progu blasku i złożenia
+    for (let i = 0; i < 2; i++) this.jas.push(cel(1, 1, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter })); this.m.jas = mat(FRAG_JAS, { tMapa: { value: this.renderTarget1.texture }, tPop: t(), uTempo: f(1), tGlebia: { value: dt }, uBliskoDaleko: v2(), uBoh: v2() });
+    const eksp: U = { uEksp: f(1), tJas: t(), uAuto: { value: new THREE.Vector4(0, 0, 1, 1) }, uAutoG: f(9) }; // wspólne dla progu blasku i złożenia
     this.m.prog = mat(FRAG_PROG, { tMapa: t(), uPx: v2(), uProg: f(), ...eksp }, {}, WIERZ_EKSP); this.m.dol = mat(FRAG_DOL, { tMapa: t(), uPx: v2() }); this.m.gora = mat(FRAG_GORA, { tMapa: t(), tBaza: t(), uPx: v2(), uSila: f() });
     for (let i = 0; i < this.r; i++) { this.dol.push(cel(1, 1)); if (i < this.r - 1) this.gor.push(cel(1, 1)); }
     if (o.dof) { this.m.dofWe = mat(FRAG_DOF_WE, { tMapa: t(), tGlebia: { value: dt }, uPx: v2(), uBliskoDaleko: v2(), uOstrosc: { value: new THREE.Vector4() } }); this.m.dof = mat(FRAG_DOF, { tMapa: t(), uPx: v2(), uMaks: f() }); this.m.dofNam = mat(FRAG_DOF_NAM, { tMapa: t(), uPx: v2() }); this.dof.push(cel(1, 1), cel(1, 1)); }
@@ -243,9 +245,9 @@ export class KompozytorTV {
     const r = this.renderer, k = this.kamera, W = this.renderTarget1.width, H = this.renderTarget1.height, pop = r.getRenderTarget(), auto = r.autoClear, cienie = r.shadowMap.autoUpdate, eksp = r.toneMappingExposure; r.autoClear = true;
     r.setRenderTarget(this.renderTarget1); r.render(this.scena, k); r.autoClear = false; r.shadowMap.autoUpdate = false; // cienie policzone raz, w przebiegu sceny
     const tgy = Math.tan((k.fov * Math.PI) / 360) / k.zoom, bd = [k.near, k.far] as const, u = this.korekta.uniforms;
-    u.uEksp.value = eksp; { const P = this.przyslona, A = u.uAuto.value as THREE.Vector4; A.set(P.klucz, P.sila, P.od, P.do);
+    u.uEksp.value = eksp; { const P = this.przyslona, A = u.uAuto.value as THREE.Vector4; const zb = this.renderTarget1.depthTexture && P.sila > 0 ? Math.min(1, this.ostrosc.sila * 1.6) : 0, T = P.twarz, mi = (x: number, y: number) => x + (y - x) * zb; A.set(mi(P.klucz, T.klucz), mi(P.sila, T.sila), mi(P.od, T.od), mi(P.do, T.do)); u.uAutoG.value = zb > 0 ? P.klucz + 1.3 : 9;
       if (P.sila > 0) { const t = performance.now(), e = k.matrixWorld.elements, ciecie = this.jasT < 0 || Math.hypot(e[12] - this.jasPoz.x, e[13] - this.jasPoz.y, e[14] - this.jasPoz.z) > 5 || e[8] * this.jasKier.x + e[9] * this.jasKier.y + e[10] * this.jasKier.z < 0.94; // cięcie kamery: od razu
-        this.jasPoz.set(e[12], e[13], e[14]); this.jasKier.set(e[8], e[9], e[10]); const q = this.m.jas.uniforms; q.uTempo.value = ciecie ? 1 : 1 - Math.exp(-(t - this.jasT) / 700); this.jasT = t; q.tPop.value = this.jas[0].texture; this.przebieg(this.m.jas, this.jas[1]); this.jas.reverse(); u.tJas.value = this.jas[0].texture; } }
+        this.jasPoz.set(e[12], e[13], e[14]); this.jasKier.set(e[8], e[9], e[10]); const q = this.m.jas.uniforms; q.uBliskoDaleko.value.set(...bd); q.uBoh.value.set(this.ostrosc.odleglosc, zb); q.uTempo.value = ciecie ? 1 : 1 - Math.exp(-(t - this.jasT) / 700); this.jasT = t; q.tPop.value = this.jas[0].texture; this.przebieg(this.m.jas, this.jas[1]); this.jas.reverse(); u.tJas.value = this.jas[0].texture; } }
     if (this.o.ao) { const a = this.m.ao.uniforms, w2 = this.ao[0].width, h2 = this.ao[0].height; a.uPx.value.set(1 / w2, 1 / h2); a.uRzut.value.set(tgy * k.aspect, tgy, 0, 0); a.uBliskoDaleko.value.set(...bd); a.uPromien.value = this.okluzja.promien; a.uSkalaPx.value = h2 / (2 * tgy); a.uMaksPx.value = h2 * 0.09;
       this.przebieg(this.m.ao, this.ao[0]); const b = this.m.aoRoz.uniforms; b.tAo.value = this.ao[0].texture; b.uKrok.value.set(1 / w2, 0); this.przebieg(this.m.aoRoz, this.ao[1]); b.tAo.value = this.ao[1].texture; b.uKrok.value.set(0, 1 / h2); this.przebieg(this.m.aoRoz, this.ao[0]); u.uPxAo.value.set(1 / w2, 1 / h2); }
     { const p = this.m.prog.uniforms; p.tMapa.value = this.renderTarget1.texture; p.uPx.value.set(1 / W, 1 / H); p.uProg.value = this.blask.threshold; this.przebieg(this.m.prog, this.dol[0]);

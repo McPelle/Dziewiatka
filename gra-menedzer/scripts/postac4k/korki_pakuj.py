@@ -1,6 +1,6 @@
 # Korki postaci 4K → pliki gry: siatki (zasoby/korkiDane.ts: cholewka, sznurówki, podeszwy FG/SG/AG/TF/IC, dzianinowy kołnierz) i mapy cholewek
 # (normalna + okluzja, maski) dla czterech rodzajów. Projekt buta: korki_model.py. Użycie: python -I korki_pakuj.py <stroj.npz> <katalog png> [bok px]
-# stroj.npz: siatki stroju i stóp modelu gry (siatki_modelu.py) — obrys kostki dla dzianinowego kołnierza.
+# stroj.npz: siatki stroju i stóp modelu gry (siatki_modelu.py) — obrys kostki (stopa i skarpeta) dla dzianinowego kołnierza.
 import sys, os, json, base64, io, numpy as np, bpy
 from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import korki_model as K
@@ -21,13 +21,13 @@ SZ = K.sznurowki(K.Cholewka(240, 241), 7); D = K.powierzchnia(np.linspace(0, 1, 
 def gladkie(P, I, prog=None):
     n = np.zeros_like(P); f = np.cross(P[I[:, 1]] - P[I[:, 0]], P[I[:, 2]] - P[I[:, 0]]); [np.add.at(n, I[:, q], f) for q in range(3)]; return n / (np.linalg.norm(n, axis=1, keepdims=True) + 1e-12)
 # ——— dzianinowy kołnierz (krój ze skarpetą): od wnętrza brzegu buta po kostkę, wg obrysu nogi modelu
-d = np.load(WE); S = d["Stopy_P"]; S = S[(S[:, 0] > 0) & (S[:, 1] > .05) & (S[:, 1] < .19)] - np.array([DX, 0, DZ]); H = 40; kat = np.linspace(-np.pi, np.pi, H + 1)[:-1]; os_ = lambda y: np.array([.0015, .0745 - .10 * (y - .09)])
+d = np.load(WE); S = np.concatenate([d["Stopy_P"], d["Skarpety_P"]]); S = S[(S[:, 0] > 0) & (S[:, 1] > .05) & (S[:, 1] < .19)] - np.array([DX, 0, DZ]); H = 40; kat = np.linspace(-np.pi, np.pi, H + 1)[:-1]; os_ = lambda y: np.array([.0015, .0745 - .10 * (y - .09)])
 def obrysnogi(y):
     c = os_(y); w = np.abs(S[:, 1] - y) < .011; q = S[w][:, [0, 2]] - c; a = np.arctan2(q[:, 0], q[:, 1]); r = np.hypot(q[:, 0], q[:, 1]); o = np.array([r[np.abs((a - k + np.pi) % (2 * np.pi) - np.pi) < .24].max() if (np.abs((a - k + np.pi) % (2 * np.pi) - np.pi) < .24).any() else np.nan for k in kat]); g = ~np.isnan(o); return np.interp(np.arange(H), np.arange(H)[g], o[g], period=H)
 e = K.Cholewka(200, 161); br = e.P[-1] - e.N[-1] * .0012; kk = np.arctan2(br[:, 0] - .0015, br[:, 2] - .0745); o_ = np.argsort(kk); r0 = np.interp(kat, kk[o_], np.hypot(br[o_, 0] - .0015, br[o_, 2] - .0745), period=2 * np.pi); y0 = np.interp(kat, kk[o_], br[o_, 1], period=2 * np.pi) - .0035; y0 = np.minimum(y0, .106)
 ytop = .1395 + .0075 * np.cos(kat) - .0035 * np.cos(2 * kat); rz = []
 for t in np.linspace(0, 1, 9):
-    y = y0 + (ytop - y0) * t; r = np.array([obrysnogi(float(v))[i] for i, v in enumerate(y)]) + .0030; w = np.clip(1 - t / .30, 0, 1) ** 1.2; r = r * (1 - w) + (r0 - .0012) * w; c = np.array([os_(v) for v in y]); rz.append(np.stack([c[:, 0] + np.sin(kat) * r, y, c[:, 1] + np.cos(kat) * r], 1))
+    y = y0 + (ytop - y0) * t; r = np.array([obrysnogi(float(v))[i] for i, v in enumerate(y)]) + .0044; w = np.clip(1 - t / .30, 0, 1) ** 1.2; r = r * (1 - w) + (r0 - .0012) * w; c = np.array([os_(v) for v in y]); rz.append(np.stack([c[:, 0] + np.sin(kat) * r, y, c[:, 1] + np.cos(kat) * r], 1))
 for dr, dy in ((.0004, .0016), (-.0014, .0022), (-.0030, .0004)): g = rz[8].copy(); c = np.array([os_(v) for v in g[:, 1]]); v = g[:, [0, 2]] - c; r = np.linalg.norm(v, axis=1, keepdims=True); v = v / r * (r + dr); rz.append(np.stack([c[:, 0] + v[:, 0], g[:, 1] + dy, c[:, 1] + v[:, 1]], 1))
 KP = np.array(rz); KP = np.concatenate([KP, KP[:, :1]], 1); w_ = np.array([.25, .5, .25]); KP[1:9] = sum(w_[q] * KP[np.clip(np.arange(1, 9) + q - 1, 0, 8)] for q in range(3)); KU = np.stack(np.broadcast_arrays(np.linspace(0, 1, H + 1)[None], np.linspace(0, 1, len(KP))[:, None]), -1); KI = siatka(len(KP), H + 1); KPp = KP.reshape(-1, 3); KN = gladkie(KPp, KI); KN = KN.reshape(KP.shape); s0 = KN[:, 0] + KN[:, -1]; KN[:, 0] = KN[:, -1] = s0 / np.linalg.norm(s0, axis=1, keepdims=True)
 if (KN[4, :, 0] * (KP[4, :, 0] - .0015)).sum() < 0: KI = KI[:, ::-1]; KN = -KN

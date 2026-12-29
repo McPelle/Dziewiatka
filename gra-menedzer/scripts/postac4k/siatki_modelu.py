@@ -1,7 +1,7 @@
 # Siatki modelu piłkarza (src/ui/three/modelPilkarza.ts, GLB w base64) → pliki .npz dla generatorów grafiki 4K.
 # Użycie: python -I siatki_modelu.py <skora.npz> <stroj.npz>
 # skora.npz: P, N, T, I (siatka „Skora”), PO, IO (gałki oczne) — skora_twarzy.py, ao_glowy.py; stroj.npz: <część>_P/_N/_T/_I/_J/_W — tkanina_symulacja.py,
-# stroj_faldy.py, korki_pakuj.py (położenia, normalne, UV, trójkąty, kości i wagi części stroju, stóp i butów w pozie spoczynkowej).
+# fald_rzezba.py, faldy_rzut.py, korki_pakuj.py (położenia, normalne, UV, trójkąty, kości i wagi części stroju, stóp i butów w pozie spoczynkowej).
 import sys, os, re, base64, json, struct, numpy as np
 TU = os.path.dirname(os.path.abspath(__file__)); s = open(os.path.join(TU, "..", "..", "src", "ui", "three", "modelPilkarza.ts"), encoding="utf8").read()
 b = base64.b64decode(max(re.findall(r'"([A-Za-z0-9+/=]{1000,})"', s), key=len)); L = struct.unpack("<I", b[12:16])[0]; j = json.loads(b[20:20 + L]); B = b[20 + L + 8:]

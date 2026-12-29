@@ -20,7 +20,7 @@ export const SZORSTKOSC_SKORY = 0.75;
 export const GLSL_SKORA_JEDNOLITA = /* glsl */ `
 vec3 skoraJednolita(vec3 alb, float jas){
   if (jas <= 0.0) return alb;
-  return max(mix(vec3(dot(alb, vec3(0.3, 0.55, 0.15))), alb, mix(1.0, 1.04, smoothstep(0.05, 0.2, jas))), 0.0) * 1.03; // 2.1.20 (sesja 5, E2): było ×1,38 nasycenia i ×1,08 jasności — jasna karnacja żółto-pomarańczowa, „plastik” (pomiar vs Gra B N10)
+  return max(mix(vec3(dot(alb, vec3(0.3, 0.55, 0.15))), alb, mix(0.96, 0.8, smoothstep(0.05, 0.22, jas))), 0.0) * mix(1.03, 1.11, smoothstep(0.05, 0.22, jas)); // grafika 4K: jasna karnacja mniej pomarańczowa i jaśniejsza (pomiar zbliżeń) // 2.1.20 (sesja 5, E2): było ×1,38 nasycenia i ×1,08 jasności — jasna karnacja żółto-pomarańczowa, „plastik” (pomiar vs Gra B N10)
 }
 `;
 
@@ -28,8 +28,8 @@ const smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math
 /** To samo co GLSL_SKORA_JEDNOLITA, na CPU (kolor liniowy). */
 export function skoraJednolitaCPU(alb: THREE.Color, jas: number): THREE.Color {
   if (jas <= 0) return alb.clone();
-  const l = alb.r * 0.3 + alb.g * 0.55 + alb.b * 0.15, k = 1.0 + (1.04 - 1.0) * smooth(0.05, 0.2, jas);
-  const f = (c: number) => Math.max(0, l + (c - l) * k) * 1.03;
+  const l = alb.r * 0.3 + alb.g * 0.55 + alb.b * 0.15, t = smooth(0.05, 0.22, jas), k = 0.96 + (0.8 - 0.96) * t, w = 1.03 + (1.11 - 1.03) * t;
+  const f = (c: number) => Math.max(0, l + (c - l) * k) * w;
   return new THREE.Color(f(alb.r), f(alb.g), f(alb.b));
 }
 /** Jasność karnacji dla ożywienia (z płaskiej karnacji twarzModelu: skoraPlaska). */
@@ -62,7 +62,7 @@ export function doklejSkore(m: THREE.Material, st: StanSkory): void {
       .replace("#include <map_fragment>", "#include <map_fragment>\n  diffuseColor.rgb = skoraJednolita(diffuseColor.rgb, uSkJas) * (1.0 - 0.08 * uSkMokro);")
       .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n  roughnessFactor *= 1.0 - 0.45 * uSkMokro; // mokra skóra (deszcz)");
   };
-  m.customProgramCacheKey = () => klucz() + "|skj2";
+  m.customProgramCacheKey = () => klucz() + "|skj3";
   if ("roughness" in m) (m as THREE.MeshStandardMaterial).roughness = SZORSTKOSC_SKORY;
   m.needsUpdate = true;
 }

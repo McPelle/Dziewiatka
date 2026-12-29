@@ -21,6 +21,9 @@ const BMI_MODELU = 23;
 const PODESZWA = 0.012;
 /** Wysokość stawu biodrowego modelu (początek tułowia). */
 const BIODRO = 1.03;
+/** Grafika 4K (etap 3): bryła wobec modelu bazowego. Czaszka modelu jest wyższa i głębsza niż u dorosłego, a stawy barkowe szerzej niż w atlasach
+ *  antropometrycznych — głowa [szerokość, wysokość, głębokość], obojczyk (długość) i klatka (szerokość). Wzrost zostaje co do centymetra. */
+const GLOWA_BRYLA = [0.965, 0.94, 0.94] as const, OBOJCZYK_BRYLA = 0.86, KLATKA_BRYLA = 0.965;
 
 /** Rola z DNA (engine/dna.ts) → rola budowy ciała. Prezes, dziennikarz, agent, „inna” — przekrój dorosłej populacji. */
 export function rolaBudowy(r?: RolaOsoby): RolaBudowy {
@@ -113,14 +116,14 @@ export function nalozSylwetke(g: THREE.Object3D, korzen: THREE.Object3D, b: Budo
     const cel: Record<string, V3> = {
       pelvis: [w * (1 + 0.1 * t), tulY, w * (1 + 0.16 * t)],
       spine_01: [w * (1 + 0.14 * t) * (1 - 0.03 * mezo), tulY, w * (1 + 0.5 * t)], // brzuch: głębokość
-      spine_02: [w * (1 + 0.1 * t), tulY, w * (1 + 0.36 * t)],
-      spine_03: [w * (1 + 0.04 * mezo - 0.03 * ekto) * (1 + 0.04 * t), tulY, w * (1 + 0.12 * t + 0.03 * mezo)],
+      spine_02: [w * (1 + 0.1 * t) * (1 + KLATKA_BRYLA) / 2, tulY, w * (1 + 0.36 * t)],
+      spine_03: [w * (1 + 0.04 * mezo - 0.03 * ekto) * (1 + 0.04 * t) * KLATKA_BRYLA, tulY, w * (1 + 0.12 * t + 0.03 * mezo)],
       neck_01: [w * (1 + 0.12 * t + 0.05 * mezo) * (1 - 0.04 * ekto), 1, w * (1 + 0.12 * t + 0.05 * mezo) * (1 - 0.04 * ekto)],
-      head: [glowa / k, glowa / k, glowa / k],
+      head: [GLOWA_BRYLA[0] * glowa / k, GLOWA_BRYLA[1] * glowa / k, GLOWA_BRYLA[2] * glowa / k],
     };
     const rece = Math.max(0.95, Math.min(1.05, prop.rece));
     for (const s of ["l", "r"]) {
-      cel["clavicle_" + s] = [w, bark, w];
+      cel["clavicle_" + s] = [w, bark * OBOJCZYK_BRYLA, w];
       cel["upperarm_" + s] = [wKon * (1 + 0.12 * t + 0.04 * mezo), rece, wKon * (1 + 0.12 * t + 0.04 * mezo)];
       cel["lowerarm_" + s] = [wKon * (1 + 0.05 * t), rece, wKon * (1 + 0.05 * t)];
       cel["hand_" + s] = [Math.pow(w, 0.35), 1, Math.pow(w, 0.35)];
@@ -133,7 +136,7 @@ export function nalozSylwetke(g: THREE.Object3D, korzen: THREE.Object3D, b: Budo
     const sk0 = g.scale.clone(); g.scale.set(1, 1, 1); g.updateMatrixWorld(true);
     const kosc = korzen.getObjectByName("head");
     let korona = KORONA_MODELU;
-    if (kosc) { kosc.getWorldPosition(_v); g.worldToLocal(_v); korona = _v.y + GLOWA_NAD_KOSCIA * (glowa / k); }
+    if (kosc) { kosc.getWorldPosition(_v); g.worldToLocal(_v); korona = _v.y + GLOWA_NAD_KOSCIA * GLOWA_BRYLA[1] * (glowa / k); }
     g.scale.copy(sk0);
     if (it < 4) tulY = Math.max(0.82, Math.min(1.18, tulY * (H / k - BIODRO) / Math.max(0.3, korona - BIODRO)));
   }
@@ -141,6 +144,27 @@ export function nalozSylwetke(g: THREE.Object3D, korzen: THREE.Object3D, b: Budo
   const syl = parametrySylwetki(b, k, skocz);
   g.userData.sylwetka = syl;
   return syl;
+}
+
+/** Wierzchołki ciemienia i podbródka siatki głowy (pozycja spoczynkowa modelu) — pamiętane na geometrię. */
+const _kraniec = new WeakMap<THREE.BufferGeometry, { ciemie: number[]; broda: number[]; h: number }>();
+/**
+ * Wysokość głowy osoby po morfach twarzy bywała od 21 do 29 cm. Cechy twarzy zostają, a rozrzut całej głowy maleje do ludzkiego (±4,5%):
+ * kość głowy dostaje poprawkę skali (`wagi` — wagi morfów tożsamości siatki `skora`). Ponowne wywołanie zastępuje poprzednią poprawkę.
+ */
+export function dopasujGlowe(glowa: THREE.Object3D, skora: THREE.Mesh, wagi?: number[]) {
+  const geo = skora.geometry, P = geo.attributes.position, M = geo.morphAttributes.position; if (!P || !M?.length || !wagi) return;
+  let k = _kraniec.get(geo);
+  if (!k) {
+    const ciemie: number[] = [], broda: number[] = [];
+    for (let i = 0; i < P.count; i++) { const x = Math.abs(P.getX(i)), y = P.getY(i) - 1.728, z = P.getZ(i) - 0.051; if (x < 0.03 && y > 0.11) ciemie.push(i); else if (x < 0.014 && z > 0.05 && y > -0.17 && y < -0.05) broda.push(i); }
+    if (!ciemie.length || !broda.length) return;
+    k = { ciemie, broda, h: Math.max(...ciemie.map((i) => P.getY(i))) - Math.min(...broda.map((i) => P.getY(i))) }; _kraniec.set(geo, k);
+  }
+  const y = (i: number) => { let v = P.getY(i); for (let m = 0; m < wagi.length; m++) if (wagi[m]) v += wagi[m] * M[m].getY(i); return v; };
+  const h = Math.max(...k.ciemie.map(y)) - Math.min(...k.broda.map(y)), cel = 1 + Math.max(-0.045, Math.min(0.045, (h / k.h - 1) * 0.4)), f = Math.max(0.85, Math.min(1.12, cel * k.h / h));
+  const nowa: [number, number, number] = [Math.pow(f, 0.55), f, Math.pow(f, 0.75)], stara = (glowa.userData.bryla as [number, number, number] | undefined) ?? [1, 1, 1];
+  glowa.scale.set(glowa.scale.x * nowa[0] / stara[0], glowa.scale.y * nowa[1] / stara[1], glowa.scale.z * nowa[2] / stara[2]); glowa.userData.bryla = nowa;
 }
 
 /** 2.1.20: morfy ciała postaci 4K z budowy (BMI, somatotyp, tłuszcz) — ten sam wynik dla tej samej osoby w każdej scenie

@@ -8,6 +8,7 @@
 //  • farba linii leży na źdźbłach (z bliska poszarpany brzeg i prześwity), gleba ze skanu CC0.
 // Podpięcie: murawa4k(material) na materiale z materialMurawy() — scena meczu; menu i podglądy używają dotychczasowej wersji.
 // Wariant tani (słabsze telefony): jedna próbka darni bez mapy normalnych.
+import { GLSL_CIEN_STOP, uStopy } from "../tv/cienStop";
 import * as THREE from "three";
 import { anizotropia4k, zarejestrujTeksture } from "../../jakosc4k/tekstury3d";
 import { ladujTeksture } from "../../jakosc4k/ktx2";
@@ -80,7 +81,7 @@ if (uSztuczna > 0.5) { // sztuczna: równy odcień, rolki 4 m z włóknem w prze
   kol *= 1.0 - 0.18 * (1.0 - smoothstep(0.0, 0.06, abs(fract(pp.x / 4.0 + 0.5) - 0.5) * 4.0)); kol = mix(kol, vec3(0.022, 0.02, 0.018), smoothstep(0.55, 0.25, tA.b) * 0.7 * bl); }
 // —— połysk pasów zależny od kierunku patrzenia względem położenia źdźbeł (wzór dotychczasowej murawy) ——
 vec3 kierV = normalize(-vViewPosition); vec2 vh = vec2(dot(kierV, vMT), dot(kierV, vMB)); vh /= max(1e-4, length(vh)); float skos = 1.0 - abs(dot(kierV, normalize(cross(vMT, vMB))));
-float sheen = ko.x * dot(ko.yz, vh) + 0.35 * ko.x; if (dwa) sheen = 0.6 * sheen + 0.6 * (s2 * dot(d2, vh) + 0.35 * s2);
+float sheen = ko.x * dot(ko.yz, vh) + 0.35 * ko.x; if (dwa) sheen = 0.62 * sheen + 0.36 * (s2 * dot(d2, vh) + 0.35 * s2); // krata: pasy wzdłuż boiska słabsze od poprzecznych (razem spokojna różnica jasności)
 if (uLogo > 0.5) { float rr = length(pp), aa = atan(pp.y, pp.x), ksz = 1.0 - smoothstep(-0.12, 0.12, rr - (3.4 + 1.5 * cos(5.0 * aa))), obr = 1.0 - smoothstep(0.25, 0.4, abs(rr - 6.2)); sheen = mix(sheen, -(dot(vec2(0.0, 1.0), vh) + 0.35) * 1.1, max(ksz, obr) * (1.0 - smoothstep(7.0, 7.2, rr))); }
 float wysF = clamp(0.38 + uWys / 45.0, 0.6, 1.6); kol *= 1.0 - clamp((uWys - 28.0) * 0.004, -0.04, 0.12);
 float niereg = uKrzywe > 0.0 ? 0.6 + 0.8 * mSzum(pp * 0.15) : 1.0;
@@ -105,8 +106,8 @@ if (uLinie > 0.5) {
   float dF = dL - (tA.b - 0.638) * 0.034 * bl; farba = (1.0 - smoothstep(hwE - aa, hwE + aa, dF)) * pokr; // brzeg po źdźbłach
   if (uFarba > 0.0 && farba > 0.0) farba *= 1.0 - uFarba * smoothstep(0.35, 0.75, mFbm(pp * 2.7) + (0.6 - tA.b) * 0.5);
   farba *= mix(1.0, 0.2 + 0.8 * smoothstep(0.12, 0.5, tA.b), bl); farba *= mix(1.0, 0.75 + 0.25 * tA.b, lysa) * (1.0 - woda * 0.7);
-  vec3 kolL = uSnieg > 0.5 ? vec3(0.9, 0.22, 0.04) : vec3(0.84, 0.85, 0.83) * (0.86 + 0.26 * tA.r) * mix(1.0, clamp(0.4 + 1.2 * tAO, 0.0, 1.1), bl); kol = mix(kol, kolL, farba); }
-diffuseColor.rgb = kol;
+  kol *= mix(uOdcienMur, vec3(1.0), clamp(uSnieg + uSzron, 0.0, 1.0)); vec3 kolL = uSnieg > 0.5 ? vec3(0.9, 0.22, 0.04) : vec3(0.84, 0.85, 0.83) * (0.86 + 0.26 * tA.r) * mix(1.0, clamp(0.4 + 1.2 * tAO, 0.0, 1.1), bl); kol = mix(kol, kolL, farba); }
+diffuseColor.rgb = kol * cienStop(vec2(pp.x, -pp.y));
 float mLysa = lysa, mWoda = woda, mFarba = farba, mSnieg = snieg, mSzr = szr, mMat = max(max(lysa, woda), max(snieg, farba * 0.7));
 `;
 
@@ -130,11 +131,11 @@ function zbuduj(U: Record<string, THREE.IUniform>, tania: boolean, renderer?: TH
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85, metalness: 0 }); m.name = "murawa4k"; m.userData.murawa = U; m.userData.murawa4k = true; if (tania) m.userData.murawaTania = true;
   if (tania) m.defines = { ...m.defines, TANIA: 1 };
   m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, U, tk);
+    Object.assign(sh.uniforms, U, tk, uStopy);
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vMP; varying vec3 vMT; varying vec3 vMB;")
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvMP = position.xy; vMT = normalize((modelViewMatrix * vec4(1.0, 0.0, 0.0, 0.0)).xyz); vMB = normalize((modelViewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);");
     sh.fragmentShader = sh.fragmentShader
-      .replace("#include <common>", "#include <common>\n" + GLSL_FUNKCJE + GLSL_4K + "vec2 lysaN(vec2 p, float l) { return l <= 0.0 ? vec2(0.0) : (texture2D(uGlebaN, p / 0.9).xy * 2.0 - 1.0) * mix(1.0, 0.45, uMokro); }\n")
+      .replace("#include <common>", "#include <common>\n" + GLSL_FUNKCJE + GLSL_4K + GLSL_CIEN_STOP + "\nvec2 lysaN(vec2 p, float l) { return l <= 0.0 ? vec2(0.0) : (texture2D(uGlebaN, p / 0.9).xy * 2.0 - 1.0) * mix(1.0, 0.45, uMokro); }\n")
       .replace("#include <map_fragment>", FRAG)
       .replace("#include <roughnessmap_fragment>", /* glsl */ `#include <roughnessmap_fragment>
 roughnessFactor = mix(0.72, 0.96, mLysa); roughnessFactor = mix(roughnessFactor, mix(0.46, 0.42, mLysa), uMokro * (1.0 - mSnieg)); roughnessFactor = mix(roughnessFactor, 0.66, mFarba);
@@ -144,7 +145,7 @@ roughnessFactor = mix(roughnessFactor, 0.92, max(mSzr, mSnieg)); if (uSztuczna >
       .replace("#include <lights_fragment_end>", FRAG_PRZESWIT)
       .replace("#include <normal_fragment_maps>", FRAG_NORMALNE);
   };
-  m.customProgramCacheKey = () => (tania ? "murawa4k-tania" : "murawa4k");
+  m.customProgramCacheKey = () => (tania ? "murawa4k-tania-2" : "murawa4k-2");
   return m;
 }
 
