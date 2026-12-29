@@ -10,8 +10,8 @@ import { OdgrywaczGra, type OpcjeGry } from "../silnik/odgrywaczGra";
 import { nrBoiska, podlaczBoisko } from "./hakBoiska";
 
 export { nastepnaMinuta, wejscieMinuty, znani } from "../../../src/ui/mecz3d/most";
-/** Ustawienia meczu granego: minuty prawdziwego czasu na połowę i poziom rywala (0 łatwy … 3 mistrz). */
-export const ustawieniaGry = { minuty: 3, poziom: 1, nowySilnik: true };
+/** Ustawienia meczu granego: minuty prawdziwego czasu na połowę i poziom rywala (0 łatwy … 3 mistrz), pomoc przy podaniach (0 pełna, 1 częściowa, 2 ręczna). */
+export const ustawieniaGry: { minuty: number; poziom: number; pomoc: 0 | 1 | 2; nowySilnik: boolean } = { minuty: 3, poziom: 1, pomoc: 0, nowySilnik: true };
 
 export const kluczMinuty = (m: MeczLive) => `${most.kluczMinuty(m)}|${nrBoiska(m)}`;
 export const przedMinuta = (m: MeczLive): most.PrzedMinuta => ({ ...most.przedMinuta(m), klucz: kluczMinuty(m) });
@@ -21,7 +21,7 @@ export function odgrywaczMeczu(s: StanGry, m: MeczLive, o: Opcje = {}): Odgrywac
   if (o.klasyczny || o.dyscyplina || !ustawieniaGry.nowySilnik) return most.odgrywaczMeczu(s, m, o); // powtórki akcji z zapisu, hala i plaża — dotychczasowy odgrywacz
   const dane: OpcjeGry["dane"] = (id) => { const z = s.zawodnicy[id], d = z ? detale(z) : null, u = {} as Record<KluczUm, number>; for (const k of KLUCZE_UM) u[k] = d?.[IDX[k]] ?? 50;
     return { nazwisko: z?.nazwisko ?? "", numer: z?.numer ?? 0, wzrost: z?.wzrost ?? 181, lewa: (z as { noga?: string } | undefined)?.noga === "lewa", slaba: u.slabN || 3, kondycja: z?.kondycja ?? 90, u }; };
-  const od = new OdgrywaczGra({ sloty: () => most.skladyMeczu(s, m), kondycja: (id) => s.zawodnicy[id]?.kondycja ?? 85, ziarno: `${most.kluczMinuty(m)}|${(m as { los?: { ziarno: number } }).los?.ziarno ?? 0}`, m, dane, pogoda: o.pogoda, minuty: ustawieniaGry.minuty, poziom: ustawieniaGry.poziom,
+  const od = new OdgrywaczGra({ sloty: () => most.skladyMeczu(s, m), kondycja: (id) => s.zawodnicy[id]?.kondycja ?? 85, ziarno: `${most.kluczMinuty(m)}|${(m as { los?: { ziarno: number } }).los?.ziarno ?? 0}`, m, dane, pogoda: o.pogoda, minuty: ustawieniaGry.minuty, poziom: ustawieniaGry.poziom, pomoc: ustawieniaGry.pomoc,
     zablokowany: !!(s as { karieraZawodnika?: unknown }).karieraZawodnika, aiSedziow: o.sedziowie ? most.aiSedziow(s, m) as OpcjeGry["aiSedziow"] : undefined,
     tempo: () => tempoGoli(s, m),
     cieszynka: (kto, klucz) => { const z = s.zawodnicy[kto]; try { return z ? cieszynkaNaGol(z, { wazny: false, klucz: `${m.dom.klubId}|${m.gosc.klubId}|${klucz}` }).id3d : 0; } catch { return 0; } } });
