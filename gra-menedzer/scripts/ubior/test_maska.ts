@@ -18,6 +18,17 @@ export async function sprawdzMaske(ok: (w: boolean, opis: string) => void): Prom
     ok(p.rig.kosci.head!.getObjectByName("maskaPasek") !== undefined, `maska 3D: DNA ${dna} — brak paska`);
     M.maskaOchronna3d(p.rig, null); ok(!p.rig.kosci.head!.getObjectByName("maskaOchronna") && !p.rig.kosci.head!.getObjectByName("maskaPasek"), `maska 3D: DNA ${dna} — nie zdjęta`);
   }
+  // opatrunek po krwawiącej ranie: bandaż na czole i plaster przylegają do skóry osoby, oczy odsłonięte; łysy, krótkie i długie włosy
+  { const U = await import("../../src/ui/ubior3d");
+    for (const [dna, fryzura] of [[11, "lysy"], [987654321, "krotkie"], [3333333333, "dlugie"], [1234567, undefined]] as const) for (const rodzaj of ["opaska", "plaster"] as const) {
+      const p = Z.stworzPostac({ osoba: `o${dna}`, rola: "zawodnik", koszulka: "#c8102e", dodatek: "#ffffff", wzor: "jednolity", spodenki: "#ffffff", getry: "#c8102e", nr: 9, seed: 3, model: true, dna, wiek: 26, ...(fryzura ? { fryzura } : {}) } as never), g = p.rig!.kosci.head!;
+      ok(U.opatrunekNaGlowe(p.rig, rodzaj), `opatrunek ${rodzaj} ${dna}: nie założony`); const m = g.getObjectByName("opatrunek") as THREE.Mesh | undefined; if (!m) { ok(false, `opatrunek ${rodzaj} ${dna}: brak siatki`); continue; }
+      ok(!!m.userData.wszystkieLod, `opatrunek ${rodzaj}: znika z daleka`); let sk!: THREE.SkinnedMesh, oc!: THREE.SkinnedMesh; p.g.traverse((o) => { if (o.userData.czesc === "Skora") sk ??= o as THREE.SkinnedMesh; if (o.userData.czesc === "Oczy") oc ??= o as THREE.SkinnedMesh; });
+      const K = sk.skeleton.boneInverses[sk.skeleton.bones.indexOf(g as THREE.Bone)].clone().multiply(sk.bindMatrix).invert().multiply(new THREE.Matrix4().compose(m.position, m.quaternion, m.scale)), Q = m.geometry.getAttribute("position"), v = new THREE.Vector3();
+      const okoY = (() => { let y = 0; const n = oc.geometry.getAttribute("position").count; for (let i = 0; i < n; i++) y += oc.geometry.getAttribute("position").getY(i); return y / n; })();
+      let nisko = 9; for (let i = 0; i < Q.count; i++) { v.fromBufferAttribute(Q, i).applyMatrix4(K); if (v.z < 0.1 || Math.abs(v.x) > 0.05) continue; nisko = Math.min(nisko, v.y); }
+      ok(nisko > okoY + 0.012 && nisko < okoY + 0.06, `opatrunek ${rodzaj} ${dna}: dolny brzeg ${((nisko - okoY) * 1000).toFixed(0)} mm nad oczami`);
+    } }
   // czapka z daszkiem bramkarza: kopuła na głowie osoby, daszek wysunięty 5–8 cm przed brzeg nad czołem
   { const U = await import("../../src/ui/ubior3d"), p = Z.stworzPostac({ osoba: "czapka", rola: "bramkarz", koszulka: "#c8102e", dodatek: "#ffffff", wzor: "jednolity", spodenki: "#ffffff", getry: "#c8102e", nr: 1, seed: 3, model: true, dna: 77, wiek: 26 } as never);
     U.czapkaBramkarza(p.rig!, "#111111"); const c = p.rig!.kosci.head!.getObjectByName("czapkaBramkarza") as THREE.Mesh | undefined, d = c?.children[0] as THREE.Mesh | undefined; p.g.updateMatrixWorld(true);

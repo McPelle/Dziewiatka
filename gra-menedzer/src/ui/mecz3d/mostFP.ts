@@ -17,6 +17,7 @@ export interface MinutaFPWejscie {
   kartki: readonly { kto: 0 | 1; typ: "czerwona"; id: string }[];
   fauleAkum: [number, number];
   okres: number;
+  /** 2.2.0: drużyna gra lotnym bramkarzem w tej minucie (futsal — engine/futsalPlaza/asystentFP.lotnyAuto) */ lotny?: readonly [boolean, boolean];
   /** 2.1.27 (sesja 3, nagrania MŚ): technika strzału gola tej minuty z relacji (strzelec → przewrotka / wolej) — tylko obraz (klip studia) */
   technika?: Readonly<Record<string, "przewrotka" | "wolej">>;
 }
@@ -28,8 +29,10 @@ export interface ZrodloFP {
   /** długość meczu w minutach (futsal 40, plaża 36) */ dlugosc: number;
   /** 5 na boisku każdej drużyny (bramkarz pierwszy) */ sklady: [string[], string[]];
   /** rezerwowi (wejście po czerwonej kartce) — gdy brak, rezerwowy dostaje stały identyfikator z klucza */ lawka?: [string[], string[]];
+  /** 2.2.0: rezerwowy z pola, który wchodzi jako lotny bramkarz drużyny; brak → drużyna gra swoim bramkarzem */ lotnyBramkarz?: (sd: 0 | 1) => string | undefined;
   /** profil ciała zawodnika (atrybuty hali); brak → profil przeciętny (MODEL) */ profil?: (id: string, sd: 0 | 1) => ProfilCiala | undefined;
   minuta: (min: number) => MinutaFPWejscie;
+  /** 2.2.0: kto jest na boisku po zmianach minuty (ławka chowa grających) */ poZmianach?: (naBoisku: ReadonlySet<string>) => void;
   /** 2.1.24 (sesja 3, dopisane): AI zawodnika z zewnątrz dla odgrywacza hali (rdzeń: opcja `ai`) — np. ustawienie przy rzucie z 10 m
    *  (DFKSAF, Przepis 13) z engine/aiZawodnika3d/hala; brak = AI rdzenia jak dotąd */ ai?: import("./rdzen/hakAI").AiZewnetrzne;
   /** 2.2.0 (sesja 3, H25): AI zespołu sędziowskiego ze źródła (futsal: engine/aiSedziow3d/hala z obsadą meczu — gesty time-outu
@@ -57,6 +60,7 @@ export class MeczFP3D {
   readonly naBoisku = new Set<string>();
   private oslabienia: { sd: 0 | 1; od: number; gD: number }[] = [];
   private rez: [number, number] = [0, 0];
+  /** 2.2.0: lotny bramkarz na boisku (zawodnik z pola zamiast bramkarza; FIFA Futsal Laws 2025-26, Law 3 pkt 6 i Law 4) — null: zwykły bramkarz */ readonly lotni: [string | null, string | null] = [null, null];
   /** strona każdego zawodnika (skład i rezerwowi po osłabieniu) */ readonly strona = new Map<string, 0 | 1>();
   /** 2.1.27: technika strzału gola bieżącej minuty (z relacji silnika) */ technika: Readonly<Record<string, "przewrotka" | "wolej">> = {};
   constructor(readonly z: ZrodloFP) { for (const sd of [0, 1] as const) for (const id of z.sklady[sd].slice(0, 5)) { this.naBoisku.add(id); this.strona.set(id, sd); } }
@@ -71,16 +75,24 @@ export class MeczFP3D {
       const golRywala = this.gole[1 - os.sd] > os.gD;
       if (min - os.od >= OSLABIENIE_MIN || golRywala) {
         this.oslabienia.splice(this.oslabienia.indexOf(os), 1);
+        while (this.z.lawka?.[os.sd]?.[this.rez[os.sd]] && [this.lotni[os.sd], this.z.lotnyBramkarz?.(os.sd)].includes(this.z.lawka[os.sd][this.rez[os.sd]])) this.rez[os.sd]++; // zmiennik zarezerwowany na lotnego bramkarza
         const id = this.z.lawka?.[os.sd]?.[this.rez[os.sd]] ?? `${this.z.klucz}|rez|${os.sd}|${this.rez[os.sd]}`; this.rez[os.sd]++;
         this.naBoisku.add(id); nowi.push({ id, sd: os.sd, slot: "SO", bramkarz: false, profil: this.z.profil?.(id, os.sd) ?? PROFIL_FP });
       }
     }
     for (const k of w.kartki) if (this.naBoisku.delete(k.id)) this.oslabienia.push({ sd: k.kto, od: min + 1, gD: this.gole[1 - k.kto] + w.delta.gole[1 - k.kto] });
+    // 2.2.0: lotny bramkarz — zmiana na początku minuty z flagą silnika, powrót bramkarza w pierwszej minucie bez niej (gol wyrównujący,
+    // większa strata, koniec akcji). Tylko kto stoi na boisku: sekwencja, gole i statystyki minuty bez zmian. W osłabieniu — bez lotnego (MODEL).
+    for (const sd of [0, 1] as const) { const br = this.z.sklady[sd][0], chce = this.z.dyscyplina === "futsal" && !!w.lotny?.[sd] && !this.oslabienia.some((o) => o.sd === sd), jest = this.lotni[sd];
+      if (chce && !jest) { const id = this.z.lotnyBramkarz?.(sd); if (id && !this.naBoisku.has(id) && this.naBoisku.has(br)) { this.lotni[sd] = id; this.naBoisku.delete(br); this.naBoisku.add(id); nowi.push({ id, sd, slot: "BR", bramkarz: true, profil: this.z.profil?.(id, sd) ?? PROFIL_FP }); } }
+      else if (!chce && jest) { this.lotni[sd] = null; this.naBoisku.delete(jest); this.naBoisku.add(br); nowi.push({ id: br, sd, slot: "BR", bramkarz: true, profil: this.z.profil?.(br, sd) ?? PROFIL_FP }); } }
     this.gole = [this.gole[0] + w.delta.gole[0], this.gole[1] + w.delta.gole[1]];
     for (const n of nowi) this.strona.set(n.id, n.sd);
+    this.z.poZmianach?.(this.naBoisku);
     // silnik hali nie wie o osłabieniu: zagranie wykluczonego przejmuje kolega z boiska tej samej drużyny (deterministycznie)
     const sek = w.sek.map((p, i) => { if (!p.nosnik || this.naBoisku.has(p.nosnik)) return p; const sd = this.strona.get(p.nosnik); if (sd === undefined) return p;
-      const pole = [...this.naBoisku].filter((id) => this.strona.get(id) === sd && id !== this.z.sklady[sd][0]);
+      if (p.nosnik === this.z.sklady[sd][0] && this.lotni[sd]) return { ...p, nosnik: this.lotni[sd]! }; // zagranie bramkarza przejmuje lotny
+      const pole = [...this.naBoisku].filter((id) => this.strona.get(id) === sd && id !== this.z.sklady[sd][0] && id !== this.lotni[sd]);
       return pole.length ? { ...p, nosnik: pole[(min + i) % pole.length] } : p; });
     return {
       sek, klucz: `${this.z.klucz}|${min}`, delta: w.delta,

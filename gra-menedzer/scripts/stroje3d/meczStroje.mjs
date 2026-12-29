@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // 2.2.0 UBIÓR: strój Z BLISKA w prawdziwym meczu 3D (MeczGrany3D z hakami ubioru) — 11 × 11, hala, plaża; mały kadr, ~1 min na scenę.
-//   node scripts/stroje3d/meczStroje.mjs <nazwa> --scena mecz|futsal|plaza [--hash "pogoda=deszcz&minuta=60"] [--kto zaw,br,sedzia,lawka] [--sek 4] [--kadry przod,tyl,nogi,glowa,tv]
+//   node scripts/stroje3d/meczStroje.mjs <nazwa> --scena mecz|futsal|plaza [--hash "pogoda=deszcz&minuta=60"] [--kto zaw,br,sedzia,lawka] [--sek 4] [--kadry przod,tyl,nogi,lydka,glowa,czolo,skron,tv]
 // Wynik: $ZRZUTY_DIR/stroje3d/<nazwa>/<scena>_<rola><n>_<kadr>.jpg. Klatka stoi (window.__klatka = 0) — kadry tej samej chwili.
 import fs from "node:fs"; import path from "node:path"; import http from "node:http"; import * as esbuild from "esbuild";
 import { ARGUMENTY_GL, playwright } from "../studio-meczu/urzadzenia.mjs";
@@ -27,7 +27,7 @@ try {
   await p.waitForFunction(() => !!window.__rdzen, null, { timeout: 150000 }); console.log("scena", czas()); await p.addStyleTag({ content: "body *{visibility:hidden!important} canvas{visibility:visible!important}" }); // sam obraz 3D, bez przycisków
   await p.evaluate(() => { window.__klatka = 0.2; }); await p.waitForTimeout(1000 * +arg("--sek", "4")); await p.evaluate(() => { window.__klatka = 0; });
   if (arg("--przed")) console.log(await p.evaluate(fs.readFileSync(arg("--przed"), "utf8"))); // skrypt przed kadrami (diagnostyka)
-  const kto = arg("--kto", "zaw,br,sedzia").split(","), KADRY = { przod: [1, 1.05, 0.9, 3.0, 40], tyl: [-1, 1.05, 0.9, 3.0, 40], nogi: [1, 0.5, 0.35, 1.5, 38], glowa: [1, 1.7, 1.66, 0.9, 32], stopy: [1, 0.35, 0.1, 1.1, 34] };
+  const kto = arg("--kto", "zaw,br,sedzia").split(","), KADRY = { przod: [1, 1.05, 0.9, 3.0, 40], tyl: [-1, 1.05, 0.9, 3.0, 40], nogi: [1, 0.5, 0.35, 1.5, 38], glowa: [1, 1.7, 1.66, 0.9, 32], stopy: [1, 0.35, 0.1, 1.1, 34], lydka: [1, 0.42, 0.36, 1.0, 36, 0.75], czolo: [1, 1.74, 1.68, 1.5, 15, -0.3], skron: [1, 1.78, 1.68, 1.5, 15, 1.1] };
   const cele = await p.evaluate(({ kto, ile }) => { const r = window.__rdzen, o = []; for (const sd of [0, 1]) { const c = [...r.o.ciala.values()].filter((x) => x.sd === sd);
     if (kto.includes("zaw")) c.filter((x) => !x.bramkarz).slice(0, ile).forEach((x) => o.push(["zaw", x.id])); if (kto.includes("br")) c.filter((x) => x.bramkarz).forEach((x) => o.push(["br", x.id])); }
     if (kto.includes("sedzia") && r.o.sedziowie) [...r.o.sedziowie.keys()].slice(0, 2).forEach((k) => o.push(["sedzia", k])); return o; }, { kto, ile: +arg("--ile", "1") });
@@ -35,7 +35,7 @@ try {
   if (kadry.includes("tv")) { await p.waitForTimeout(500); await p.screenshot({ path: path.join(OUT, `${SC}_tv.jpg`), type: "jpeg", quality: 85 }); }
   for (const [rola, id] of cele) { n++; for (const k of kadry) { const K = KADRY[k]; if (!K) continue;
     const ok = await p.evaluate(({ id, rola, K }) => { const r = window.__rdzen, c = rola === "sedzia" ? r.o.sedziowie.get(id) : r.o.ciala.get(id), g = rola === "sedzia" ? null : r.narz.postacie?.get(id)?.g; if (!c) return false;
-      const x = g ? g.position.x : c.p[0], z = g ? g.position.z : c.p[1], a = g ? g.rotation.y : Math.atan2((c.h ?? [1, 0])[0], (c.h ?? [1, 0])[1]), s = Math.sin(a + 0.35) * K[0] * K[3], q = Math.cos(a + 0.35) * K[0] * K[3], y = g ? g.position.y : 0;
+      const x = g ? g.position.x : c.p[0], z = g ? g.position.z : c.p[1], a = g ? g.rotation.y : Math.atan2((c.h ?? [1, 0])[0], (c.h ?? [1, 0])[1]), s = Math.sin(a + (K[5] ?? 0.35)) * K[0] * K[3], q = Math.cos(a + (K[5] ?? 0.35)) * K[0] * K[3], y = g ? g.position.y : 0;
       r.narz.kamera = { poz: [x + s, y + K[1], z + q], cel: [x, y + K[2], z], fov: K[4] }; return true; }, { id, rola, K });
     if (!ok) continue; await p.waitForTimeout(+arg("--pauza", "700")); await p.screenshot({ path: path.join(OUT, `${SC}_${rola}${n}_${k}.jpg`), type: "jpeg", quality: 88 }); } }
   if (kto.includes("lawka")) for (const sd of [0, 1]) { const ok = await p.evaluate((sd) => { const r = window.__rdzen; let l = null; let k = [...r.narz.postacie.values()][0].g; while (k.parent) k = k.parent; k.traverse((x) => { if (x.name === "rezerwowi-fp") l = x; }); if (!l?.children.length) return 0;

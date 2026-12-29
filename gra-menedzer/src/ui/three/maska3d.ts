@@ -88,3 +88,19 @@ export function maskaOchronna3d(rig: Rig | undefined, m: MaskaOchronna | null | 
   if (gp) { const pas = new THREE.Mesh(gp, material(m, true)); pas.userData.czesc = "MaskaPasek"; pas.userData.wszystkieLod = true; przypnij(rig, glowa, pas, "maskaPasek"); }
   return true;
 }
+/** Plaster na łuku brwiowym (po rozcięciu): pasek 3,4 × 1,2 cm leżący na skórze nad lewą brwią TEJ osoby, lekko skośnie. */
+export function plasterNaLuku(rig: Rig): boolean {
+  const glowa = rig.kosci.head, skora = czesciSiatki(rig, ["Skora"])[0], oczy = czesciSiatki(rig, ["Oczy"])[0]; if (!glowa || !skora || !oczy) return false;
+  const O = pozycjeOsoby(oczy), P = pozycjeOsoby(skora), s = new THREE.Vector3(); let dx = 0; if (!O.count) return false;
+  for (let i = 0; i < O.count; i++) { dx += Math.abs(O.getX(i)); s.x += O.getX(i); s.y += O.getY(i); s.z += O.getZ(i); } s.multiplyScalar(1 / O.count); dx /= O.count;
+  const pts: number[][] = []; for (let i = 0; i < P.count; i++) if (P.getX(i) > s.x && P.getZ(i) > s.z - 0.03 && Math.abs(P.getY(i) - s.y - 0.028) < 0.03) pts.push([P.getX(i), P.getY(i), P.getZ(i)]);
+  if (pts.length < 20) return false;
+  const NX = 8, NY = 3, pos: number[] = [], idx: number[] = [], ca = Math.cos(-0.22), sa = Math.sin(-0.22);
+  for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) { const u = (i / NX - 0.5) * 0.034, v = (j / NY - 0.5) * 0.012, x = s.x + dx + 0.004 + u * ca - v * sa, y = s.y + 0.029 + u * sa + v * ca;
+    let w = 0, z = 0; for (const q of pts) { const d2 = (q[0] - x) ** 2 + (q[1] - y) ** 2; if (d2 > 1.4e-4) continue; const k = Math.exp(-d2 / 2.2e-5); w += k; z += k * q[2]; } if (!w) return false; pos.push(x, y, z / w + 0.0022); }
+  for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { const a = j * (NX + 1) + i, b = a + NX + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  matPlastra ??= new THREE.MeshStandardMaterial({ color: "#eadfce", roughness: 0.85, metalness: 0, side: THREE.DoubleSide }); matPlastra.userData.wspolny = true;
+  const m = new THREE.Mesh(g, matPlastra); m.userData.czesc = "Opatrunek"; m.userData.wszystkieLod = true; m.renderOrder = 2; przypnij(rig, glowa, m, "opatrunek"); return true;
+}
+let matPlastra: THREE.MeshStandardMaterial | null = null;

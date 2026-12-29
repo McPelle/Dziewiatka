@@ -165,8 +165,9 @@ export function ubiorSztabu(osoba: OsobaUbioru, rola: RolaSztabuLawki, w: Warunk
     if (x > 0.9 && !zimno) ub.czapka = "z daszkiem";
     ub.akcesoria = u(osoba.id, "tablica") < 0.2 ? ["tablicaTaktyczna"] : [];
   } else if (rola === "lekarz" || rola === "fizjoterapeuta" || rola === "masazysta") {
+    // 2.2.0: w chłodzie (< 13 °C), deszczu i śniegu kurtka z tym samym napisem — kamizelka zostawiała gołe ręce na mrozie (MODEL)
     const napis = rola === "lekarz" ? "LEKARZ" : rola === "fizjoterapeuta" ? "FIZJOTERAPEUTA" : "MASAŻYSTA";
-    ub = { ...baza(zawodowe && rola !== "masazysta" ? "kamizelkaMedyczna" : zimno || deszcz ? "kurtkaMedyczna" : "dres"), napis };
+    ub = { ...baza(zimno || deszcz || w.opad === "snieg" || (chlodno && zawodowe && rola !== "masazysta") ? "kurtkaMedyczna" : zawodowe && rola !== "masazysta" ? "kamizelkaMedyczna" : "dres"), napis };
     ub.akcesoria = rola === "masazysta" ? ["bidony"] : ["torbaMedyczna"];
   } else if (rola === "analityk") { ub = baza(chlodno ? "kurtkaSztabu" : "bluzaSztabu"); ub.akcesoria = reg.tablet ? ["tablet"] : ["notatnik"]; }
   else if (rola === "kierownik") { ub = baza(chlodno || deszcz ? "kurtkaSztabu" : "polo"); ub.akcesoria = ["notatnik"]; }

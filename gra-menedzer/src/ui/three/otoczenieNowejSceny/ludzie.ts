@@ -15,7 +15,7 @@ import { osobaSwiata, zapewnijLudziKlubu } from "../../../engine/ludzieSwiata";
 import { dnaTreneraKlubu } from "../../../engine/generatorAkcji/trenerAI";
 import { osobaSztabuMeczu } from "../../../engine/generatorSztabu/sztabWGrze";
 import { producentKlubu } from "../../../engine/generatorReklamStroju/sponsorzyKlubu";
-import { producentOdziezy, wierzchRezerwowego } from "../../../engine/generatorUbioru";
+import { producentOdziezy, wierzchRezerwowego, zasadaZnacznika, znacznikiMeczu, type Wierzch } from "../../../engine/generatorUbioru";
 import { dzisiaj } from "../../../engine/dzien";
 import { jestDerby } from "../../../engine/derby";
 import { HERBY } from "../../../data/herby";
@@ -143,6 +143,11 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
     try { const wyp = wyposazenieLawkiMeczu(s, kl, { temp, uefa }); const g = siedziskaLawki(wyp, kl, 9, ROZ, x0(sd), SZ / 2 + 2.66); if (lekki) uproscMaterialy(g); root.add(g); } catch { /* bez siedzisk */ }
   }
   const lawka: Osoba[] = [];
+  const znak = (() => { const kd = kit("dom"), kg = kit("gosc"), st = stroje as { dom?: { br?: { baza: string } }; gosc?: { br?: { baza: string } }; sedzia?: { baza: string } } | undefined;
+    const zn = znacznikiMeczu(strojUbioru(kd, prodKl.dom), strojUbioru(kg, prodKl.gosc), [st?.dom?.br?.baza, st?.gosc?.br?.baza, st?.sedzia?.baza].filter((x): x is string => !!x), warUb.organizator);
+    const w = (sd: Sd): Wierzch => { const kt = kit(sd), zz = zasadaZnacznika({ ...warUb, poziom: s.kluby[m[sd].klubId]?.poziom }, m[sd].klubId, kt.dodatek ?? kt.baza);
+      return { rodzaj: "znacznik", kolor: zn[sd], dodatek: "#ffffff", herb: false, dlugi: false, rekaw: zz.pod ? "dlugi" : "brak", pod: zz.pod, ...(prodKl[sd] ? { marka: prodKl[sd] } : {}) }; };
+    return { dom: w("dom"), gosc: w("gosc") }; })();
   for (const sd of ["dom", "gosc"] as const) {
     const kl = s.kluby[m[sd].klubId], kt = kit(sd);
     m[sd].lawka.slice(0, 7).forEach((id, i) => {
@@ -153,12 +158,14 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
       const kpu: KontekstPostaci = { id, sd: sd === "dom" ? 0 : 1, bramkarz: br, zawodnik: z, s, m, lekka: lekki, hala: false, pogoda, data, noc: !!k.noc, wieczor: false, kit: kb };
       let ub: ReturnType<typeof strojRezerwowegoMeczu>; try { ub = strojRezerwowegoMeczu(kpu); } catch { ub = undefined; }
       let wz: ReturnType<typeof wierzchRezerwowego> = null; try { wz = wierzchLawki(wierzchRezerwowego({ id, wiek: z?.wiek }, warUb, strojUbioru({ baza: kz.baza, dodatek: kz.dodatek, wzor: kz.wzor }, prodKl[sd])), otoP, id, temp ?? 12, [kz.baza, kz.dodatek ?? kz.baza]); } catch { wz = null; }
-      const fab = () => { const p = stworzPostac({ ...wyglad3D(z, { poziom: m.poziom }), ...(ub ? ub.opcje : {}), koszulka: kb.baza, dodatek: kb.dodatek, spodenki: kb.spodenki, getry: kb.getry, wzor: kb.wzor as never, nr: z?.numer ?? 0, nazwisko: z?.nazwisko, seed: [...id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0), model: true, lekka: lekki, lod: 2 });
+      const fab = (wr = wz) => { const p = stworzPostac({ ...wyglad3D(z, { poziom: m.poziom }), ...(ub ? ub.opcje : {}), koszulka: kb.baza, dodatek: kb.dodatek, spodenki: kb.spodenki, getry: kb.getry, wzor: kb.wzor as never, nr: z?.numer ?? 0, nazwisko: z?.nazwisko, seed: [...id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0), model: true, lekka: lekki, lod: 2 });
           ub?.poBudowie(p);
-          if (p.rig) nalozWierzch(p.rig, wz, lekki, kl ? herbKlubu(kl) : undefined); return p; };
+          if (p.rig) nalozWierzch(p.rig, wr, lekki, kl ? herbKlubu(kl) : undefined); return p; };
       const os = dodaj({ x: x0(sd) + i * ROZ, z: zLaw, ry: Math.PI, siedzi: true, gora: wz?.kolor ?? kt.baza, dol: kt.spodenki ?? kt.dodatek, nogi: kt.getry ?? kt.baza }, fab, { siedzi: true, sd, idZaw: id, ...(wz ? { wierzch: true } : {}) });
       // rozgrzewka (otoczenieMeczu/plan: rozgrzewka.ile, odMin, miejsce) — stojący bliźniak, ukryty do startu rozgrzewki
-      if (!pusto && i < (otoP.rozgrzewka.ile ?? 0)) os.blizniak = dodaj({ x: x0(sd) + i * ROZ, z: zLaw + 0.6, ry: Math.PI, gora: kt.baza, dol: kt.spodenki ?? kt.dodatek, nogi: kt.getry ?? kt.baza }, fab, { sd, idZaw: id, widoczna: false, nr: i + 1, ...(wz ? { wierzch: true } : {}) });
+      // 2.2.0: rozgrzewka ZAWSZE w znaczniku (jak stara scena Mecz3D: znacznikiMeczu + zasadaZnacznika — kolor inny niż obie drużyny, bramkarze
+      // i sędziowie; w chłodzie na bluzie / kurtce). Dotąd bliźniak truchtał w kurtce z ławki albo w samej koszulce meczowej.
+      if (!pusto && i < (otoP.rozgrzewka.ile ?? 0)) os.blizniak = dodaj({ x: x0(sd) + i * ROZ, z: zLaw + 0.6, ry: Math.PI, gora: znak[sd].kolor, dol: kt.spodenki ?? kt.dodatek, nogi: kt.getry ?? kt.baza }, () => { const zn = znak[sd], p = fab(zn.pod ? { ...zn, pod: { ...zn.pod, kolor: kb.baza } } : zn); /* bluza pod znacznikiem w kolorze koszulki (zasada gracza: rękaw spod koszulki jak koszulka) */ p.g.name = "rozgrzewka"; return p; }, { sd, idZaw: id, widoczna: false, nr: i + 1, wierzch: true });
       lawka.push(os);
     });
   }
