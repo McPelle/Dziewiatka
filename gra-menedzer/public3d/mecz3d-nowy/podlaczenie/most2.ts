@@ -4,7 +4,9 @@ import * as most from "../../../src/ui/mecz3d/most";
 import type { MeczLive } from "../../../src/engine/meczNaZywo";
 import type { StanGry } from "../../../src/engine/types";
 import type { Odgrywacz, OpcjeOdgrywacza } from "../../../src/ui/mecz3d/rdzen/odgrywacz";
-import { OdgrywaczGry, type OpcjeGry } from "../silnik/odgrywaczGry";
+import { detale, IDX, KLUCZE_UM, type KluczUm } from "../../../src/engine/umiejetnosci";
+import { cieszynkaNaGol } from "../../../src/engine/kreatorZawodnika/api3d";
+import { OdgrywaczGra, type OpcjeGry } from "../silnik/odgrywaczGra";
 import { nrBoiska, podlaczBoisko } from "./hakBoiska";
 
 export { nastepnaMinuta, wejscieMinuty, znani } from "../../../src/ui/mecz3d/most";
@@ -17,11 +19,11 @@ export const przedMinuta = (m: MeczLive): most.PrzedMinuta => ({ ...most.przedMi
 type Opcje = Partial<OpcjeOdgrywacza> & { aiSesji6?: boolean; graczSd?: 0 | 1; sedziowie?: boolean; klasyczny?: boolean };
 export function odgrywaczMeczu(s: StanGry, m: MeczLive, o: Opcje = {}): Odgrywacz {
   if (o.klasyczny || o.dyscyplina || !ustawieniaGry.nowySilnik) return most.odgrywaczMeczu(s, m, o); // powtórki akcji z zapisu, hala i plaża — dotychczasowy odgrywacz
-  const dane: OpcjeGry["dane"] = (id) => { const z = s.zawodnicy[id], a = z?.atrybuty, u = z?.umiej ?? 50, w = (x?: number) => Math.round(x ?? u);
-    return { nazwisko: z?.nazwisko ?? "", numer: z?.numer ?? 0, wzrost: z?.wzrost ?? 181, atrybuty: { szyb: w(a?.szy), przysp: w(a?.prz ?? a?.szy), zwin: w(a?.dry), sila: w(a?.fiz), rown: w(a?.fiz), wytrz: w(z?.kondycja), skocz: w(a?.fiz), strz: w(a?.str), pod: w(a?.pod), drb: w(a?.dry), obr: w(a?.obr), bram: w(a?.br) } }; };
-  const od = new OdgrywaczGry({ sklady: most.skladyMeczu(s, m), sloty: () => most.skladyMeczu(s, m), ziarno: `${most.kluczMinuty(m)}|${(m as { los?: { ziarno: number } }).los?.ziarno ?? 0}`, m, dane, pogoda: o.pogoda, minuty: ustawieniaGry.minuty, poziom: ustawieniaGry.poziom,
+  const dane: OpcjeGry["dane"] = (id) => { const z = s.zawodnicy[id], d = z ? detale(z) : null, u = {} as Record<KluczUm, number>; for (const k of KLUCZE_UM) u[k] = d?.[IDX[k]] ?? 50;
+    return { nazwisko: z?.nazwisko ?? "", numer: z?.numer ?? 0, wzrost: z?.wzrost ?? 181, lewa: (z as { noga?: string } | undefined)?.noga === "lewa", slaba: u.slabN || 3, kondycja: z?.kondycja ?? 90, u }; };
+  const od = new OdgrywaczGra({ sloty: () => most.skladyMeczu(s, m), kondycja: (id) => s.zawodnicy[id]?.kondycja ?? 85, ziarno: `${most.kluczMinuty(m)}|${(m as { los?: { ziarno: number } }).los?.ziarno ?? 0}`, m, dane, pogoda: o.pogoda, minuty: ustawieniaGry.minuty, poziom: ustawieniaGry.poziom,
     zablokowany: !!(s as { karieraZawodnika?: unknown }).karieraZawodnika, aiSedziow: o.sedziowie ? most.aiSedziow(s, m) as OpcjeGry["aiSedziow"] : undefined,
-    cieszynka: undefined });
-  podlaczBoisko(m, od); (globalThis as unknown as { __boisko: OdgrywaczGry }).__boisko = od; // testy i pomiary
+    cieszynka: (kto, klucz) => { const z = s.zawodnicy[kto]; try { return z ? cieszynkaNaGol(z, { wazny: false, klucz: `${m.dom.klubId}|${m.gosc.klubId}|${klucz}` }).id3d : 0; } catch { return 0; } } });
+  podlaczBoisko(m, od); (globalThis as unknown as { __boisko: OdgrywaczGra }).__boisko = od; // testy i pomiary
   return od as unknown as Odgrywacz;
 }

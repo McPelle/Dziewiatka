@@ -6,7 +6,11 @@ import "../../../src/ui/mecz3d/emocjePostaci";
 import "../../../src/ui/three/otoczenieNowejSceny";
 import { nowaGra } from "../../../src/engine/swiat";
 import { autoSklad } from "../../../src/engine/mecz";
+import { rozpocznijMeczNaZywo } from "../../../src/engine/meczNaZywo";
 import { MeczNaZywo } from "../../../src/ui/MeczNaZywo";
+import { MeczGrany3D, type OpcjeMeczuGranego } from "../../../src/ui/mecz3d/MeczGrany3D";
+import { dobierzStroje } from "../../../src/ui/strojeDane";
+import { zKompletemSedziow } from "../../../src/ui/three/strojSedziego3d";
 import { wczytajDaneGry } from "../../../src/ui/zapis";
 import type { StanGry } from "../../../src/engine/types";
 import { ustawieniaGry } from "../podlaczenie/most2";
@@ -19,6 +23,13 @@ async function start() {
   ustawieniaGry.minuty = Number(q.get("minuty") ?? 3); ustawieniaGry.poziom = Number(q.get("poziom") ?? 1); if (q.get("stary") === "1") ustawieniaGry.nowySilnik = false;
   s.mojKlub = dom; if (!s.taktyka.sklad?.length) s.taktyka.sklad = autoSklad(s, dom, s.taktyka.formacja);
   (window as unknown as { __gra: unknown }).__gra = { s, para: [dom, gosc] };
-  createRoot(document.getElementById("root")!).render(<div style={{ position: "absolute", inset: 0 }}><MeczNaZywo s={s} para={[dom, gosc]} onKoniec={() => undefined} onAnuluj={() => undefined} /></div>);
+  const okno = window as unknown as Record<string, unknown>, root = createRoot(document.getElementById("root")!);
+  if (q.get("tylko") === "scena") { // sama scena (zrzuty i pomiary): bez przedmeczu i nakładek; #profil=, szczebel=, widzowie=, noc=, pogoda=, ster=nazwisko
+    const m = rozpocznijMeczNaZywo(s, dom, gosc), stroje = zKompletemSedziow(dobierzStroje(s.kluby[dom], s.kluby[gosc], "dom"), s.ligi[m.poziom - 1]?.nazwa ?? "", m.poziom), ster = q.get("ster"), o = q as URLSearchParams;
+    root.render(<div style={{ position: "absolute", inset: 0 }}><MeczGrany3D s={s} m={m} stroje={stroje} bezPowloki tempo={1} noc={o.get("noc") === "1"} pogoda={(o.get("pogoda") ?? undefined) as OpcjeMeczuGranego["pogoda"]} widzowie={o.get("widzowie") ? Number(o.get("widzowie")) : undefined}
+      profil={(o.get("profil") ?? undefined) as OpcjeMeczuGranego["profil"]} szczebel={o.get("szczebel") ? Number(o.get("szczebel")) : undefined} regulatorStaly sterowany={ster ? [...m.dom.naBoisku].find((id) => s.zawodnicy[id]?.nazwisko === ster) ?? m.dom.naBoisku[9] : undefined} onGotowe={(u) => { okno.__rdzen = u; }} /></div>);
+    return;
+  }
+  root.render(<div style={{ position: "absolute", inset: 0 }}><MeczNaZywo s={s} para={[dom, gosc]} onKoniec={() => undefined} onAnuluj={() => undefined} /></div>);
 }
 void start();
