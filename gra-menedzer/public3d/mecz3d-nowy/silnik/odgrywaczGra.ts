@@ -44,7 +44,7 @@ const SLOTY: Record<string, [0 | 1 | 2 | 3, number, number]> = {
 };
 const ROZSTAW: Record<number, number[]> = { 1: [0], 2: [-0.3, 0.3], 3: [-0.52, 0, 0.52], 4: [-0.6, -0.2, 0.2, 0.6] };
 const hash = (t: string) => { let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return h >>> 0; };
-const procX = (x: number) => kl((x / 105 + 0.5) * 100, 0, 100), procY = (z: number) => kl((z / 68 + 0.5) * 100, 0, 100);
+const procX = (x: number) => kl((x / (2 * HX) + 0.5) * 100, 0, 100), procY = (z: number) => kl((z / (2 * HZ) + 0.5) * 100, 0, 100);
 type DoZapisu = { r: string; sd: Strona; kto?: string; asysta?: string; x: number; z: number; xg?: number; dg?: number; celny?: boolean; kartka?: "zolta" | "czerwona"; typ?: ScenGol["typ"]; glowa?: boolean; karny?: boolean };
 
 export class OdgrywaczGra implements Boisko {
@@ -85,7 +85,7 @@ export class OdgrywaczGra implements Boisko {
   sd(id?: string): Strona | undefined { return id ? this.g.po.get(id)?.sd : undefined; }
   get rodzajSfgTeraz(): string | null { return this.g.wzn?.typ ?? null; }
   /** cel zagrania ze stałego fragmentu wskazany gałką (znacznik na murawie) */
-  get celSfg(): [number, number] | null { const w = this.g.wzn; return w && w.cel && w.typ === "rozny" && this.g.czl === w.sd ? [kl(w.x + w.cel[0] * 26, -HX + 2, HX - 2), kl(w.z + w.cel[1] * 34, -30, 30)] : null; }
+  get celSfg(): [number, number] | null { const w = this.g.wzn; return w && w.cel && w.typ === "rozny" && this.g.czl === w.sd ? [kl(w.x + w.cel[0] * 26, -HX + 2, HX - 2), kl(w.z + w.cel[1] * HZ, -HZ + 4, HZ - 4)] : null; }
   // ——— pot i brud ———
   private slady = new Map<string, Slad[]>(); /** rośnie z każdym nowym śladem — obraz odświeża stroje od razu */ nrSladow = 0; private ostAkcja = new Map<string, unknown>();
   /** Kontakt z murawą zostawia ślad tam, gdzie ciało dotknęło podłoża: wślizg — udo, pośladek i łydka, upadek — przód albo bok, parada — bark, biodro i rękaw. */

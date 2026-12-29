@@ -8,6 +8,7 @@ import type { MeczLive } from "../../../../src/engine/meczNaZywo";
 import type { StanGry } from "../../../../src/engine/types";
 import { nowaKlatka, type BuforPowtorki, type KlatkaPowtorki } from "../../../../src/ui/mecz3d/powtorka";
 import type { KadrPowtorki, OdcinekUjecia } from "../../../../src/ui/mecz3d/powtorkaKamery";
+import { HX, HZ } from "../gra/model";
 import { UJECIE_SEDZIEGO, widokSedziego, type CialoSedziego, type Widok } from "./widokSedziego";
 
 /** Co i kiedy powtórzyć — wybiera silnik (odgrywaczGra), pokazuje scena w najbliższej przerwie w grze. Położenia w układzie boiska silnika. */
@@ -29,7 +30,7 @@ export class RealizacjaPowtorek {
   /** Krótka powtórka ze zlecenia silnika. `null` — ta realizacja jej nie pokazuje albo brakuje nagrania. */
   krotka(zl: ZleceniePowtorki | null | undefined, w: Wejscie): { plan: OdcinekUjecia[]; xBramki: number; zGolu: number; ostatni: number } | null {
     if (!zl || this.poziom === "gol" || (zl.r === "spalony" && this.poziom !== "tv")) return null; const B = w.bufor, ost = B.licznik - 1, nr = (t: number) => { const n = B.numerCzasu(t); return n >= 0 ? n : -1; }, k = nr(zl.t); if (k < 0) return null; const s = zl.tS !== undefined ? nr(zl.tS) : -1, cz = (x: number) => Math.round(x * FPS);
-    this.zl = zl; this.f = w.f; this.widok = null; this.iK = k; this.iStrz = s; this.kmh = zl.kmh ?? 0; const xB = Math.sign(zl.x * w.f || 1) * 52.5, od = (n: number) => Math.max(B.pierwszy + 1, n), d = (n: number) => Math.min(ost, n); let o: OdcinekUjecia;
+    this.zl = zl; this.f = w.f; this.widok = null; this.iK = k; this.iStrz = s; this.kmh = zl.kmh ?? 0; const xB = Math.sign(zl.x * w.f || 1) * HX, od = (n: number) => Math.max(B.pierwszy + 1, n), d = (n: number) => Math.min(ost, n); let o: OdcinekUjecia;
     if (zl.r === "faul") { o = { uj: UJ.faul as never, od: od(k - cz(1.05)), do: d(k + cz(0.95)), tempo: 0.65, wolno: 0.35, klucz: k }; this.kameraFaulu(k, w); }
     else if (zl.r === "spalony") o = { uj: UJ.spalony as never, od: od(k - cz(0.9)), do: d(k + cz(0.55)), tempo: 0.7, wolno: 0.13, klucz: k };
     else o = { uj: zl.r === "obrona" ? "pilkaWSiatce" : "zaBramka", od: od((s >= 0 ? s : k - cz(0.8)) - cz(0.45)), do: d(k + cz(zl.r === "obrona" ? 0.9 : 0.45)), tempo: 0.7, wolno: 0.32, klucz: k };
@@ -61,14 +62,14 @@ export class RealizacjaPowtorek {
     const u = uj && uj !== UJECIE_SEDZIEGO && uj !== UJ.spalony && uj !== UJ.faul && this.kmh > 0 && this.iStrz >= 0 && (uj !== "zaBramka" || !!this.zl) && (uj !== "pilkaWSiatce" || !!this.zl) ? (i - this.iStrz) / FPS : -1;
     if (u >= 0) { const L = (this.licznik ??= this.nowyLicznik()); if (L) { L.style.opacity = "1"; (L.firstChild as HTMLElement).textContent = String(Math.round(this.kmh * (1 - Math.pow(1 - Math.min(1, u / 0.3), 3)))); } } else if (this.licznik) this.licznik.style.opacity = "0";
     const sp = uj === UJ.spalony && !!this.zl; if (sp) this.linie ??= this.noweLinie(); const G = this.linie; if (!G) return; G.g.visible = sp; if (!sp) return; const z = this.zl!, x = (z.linia ?? z.x) * this.f, xn = (z.nap ?? x / this.f) * this.f, sx = Math.sign(x) || 1, w = gl(1 - (Math.abs(i - this.iK) / FPS - 0.12) / 0.16);
-    const L = Math.max(0.5, 52.5 - Math.abs(x)); G.szary.scale.set(L, 1, 1); G.szary.position.set(x + (sx * L) / 2, 0.03, 0); G.lin.position.set(x, 0.045, 0); G.nap.position.set(xn, 0.05, 0); (G.szary.material as THREE.MeshBasicMaterial).opacity = 0.55 * w; (G.lin.material as THREE.MeshBasicMaterial).opacity = 0.95 * w; (G.nap.material as THREE.MeshBasicMaterial).opacity = 0.9 * w;
+    const L = Math.max(0.5, HX - Math.abs(x)); G.szary.scale.set(L, 1, 1); G.szary.position.set(x + (sx * L) / 2, 0.03, 0); G.lin.position.set(x, 0.045, 0); G.nap.position.set(xn, 0.05, 0); (G.szary.material as THREE.MeshBasicMaterial).opacity = 0.55 * w; (G.lin.material as THREE.MeshBasicMaterial).opacity = 0.95 * w; (G.nap.material as THREE.MeshBasicMaterial).opacity = 0.9 * w;
   }
   private nowyLicznik(): HTMLElement | null {
     if (!this.rodzic || typeof document === "undefined") return null; const e = document.createElement("div"), a = document.createElement("span"), b = document.createElement("span"); e.setAttribute("data-testid", "licznik-strzalu"); a.textContent = "0"; b.textContent = "km/h";
     e.style.cssText = "position:absolute;left:50%;bottom:13%;transform:translateX(-50%);display:flex;align-items:baseline;gap:6px;padding:4px 14px 5px;background:rgba(10,20,34,0.82);border-bottom:3px solid #f4c430;border-radius:5px;color:#fff;font-family:inherit,system-ui,sans-serif;pointer-events:none;opacity:0;transition:opacity .18s;z-index:5"; a.style.cssText = "font-size:26px;font-weight:900;font-variant-numeric:tabular-nums;min-width:48px;text-align:right"; b.style.cssText = "font-size:12px;font-weight:800;letter-spacing:1px;color:#f4c430"; e.append(a, b); this.rodzic.appendChild(e); return e;
   }
   private noweLinie() {
-    const g = new THREE.Group(), pl = (w: number, kolor: number) => { const q = new THREE.Mesh(new THREE.PlaneGeometry(w, 68), new THREE.MeshBasicMaterial({ color: kolor, transparent: true, opacity: 0, depthWrite: false, fog: false })); q.rotation.x = -Math.PI / 2; q.frustumCulled = false; g.add(q); return q; };
+    const g = new THREE.Group(), pl = (w: number, kolor: number) => { const q = new THREE.Mesh(new THREE.PlaneGeometry(w, 2 * HZ), new THREE.MeshBasicMaterial({ color: kolor, transparent: true, opacity: 0, depthWrite: false, fog: false })); q.rotation.x = -Math.PI / 2; q.frustumCulled = false; g.add(q); return q; };
     const szary = pl(1, 0x5d646c), lin = pl(0.14, 0xf4c430), nap = pl(0.1, 0xe8353f); szary.renderOrder = 6; lin.renderOrder = nap.renderOrder = 7; g.name = "linia-spalonego"; this.scena.add(g); return { g, szary, lin, nap };
   }
 }

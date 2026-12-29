@@ -57,7 +57,7 @@ export const STROJ = { luz: 2, strzal: 1.3, cena: 0.6, bramka: 120, powrot: 2.5,
 export const CENA_PILKI = 0.018;
 /** Wartość posiadania piłki w punkcie (układ ataku: bramka rywala w x = +52,5) — szansa gola z tej akcji. MODEL w duchu xT. */
 export function wartosc(ax: number, z: number): number {
-  const u = kl((ax + HX) / 105, 0, 1), dx = Math.max(0.5, HX - ax), d = H(dx, z), kat = dx / d; // kat = cosinus odchylenia od osi bramki
+  const u = kl((ax + HX) / (2 * HX), 0, 1), dx = Math.max(0.5, HX - ax), d = H(dx, z), kat = dx / d; // kat = cosinus odchylenia od osi bramki
   return CENA_PILKI * STROJ.cena * (1 - STROJ.ryzyko * rampa(ax, 4, 30)) + 0.013 * u + 0.036 * u ** 5 + 0.33 * Math.exp(-d / 8.2) * Math.sqrt(Math.max(0.05, kat)) + 0.012 * rampa(ax, 25, 45) * rampa(Math.abs(z), 6, 20);
 }
 

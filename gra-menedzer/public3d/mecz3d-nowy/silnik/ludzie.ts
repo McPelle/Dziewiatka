@@ -57,7 +57,7 @@ export class Ludzie {
   // ——— spis: kto siedzi, kto się grzeje ———
   private start() {
     let h = 7; for (const z of String(this.od.o.m.dom.klubId + this.od.o.m.gosc.klubId)) h = (h * 31 + z.charCodeAt(0)) % 2147483000; this.ziarno = h + 1; for (let i = 0; i < 5; i++) this.los();
-    for (const [x, z] of [[-34, -1], [-12, -1], [12, -1], [34, -1], [-17.5, 1], [17.5, 1]]) this.podajacy.push({ x, z: z * (HZ + 2.9), kat: z > 0 ? Math.PI : 0, od: 0 }); for (const s of [-1, 1]) for (const z of [-13, 13]) this.podajacy.push({ x: s * (HX + 4.6), z, kat: -s * Math.PI / 2, od: 0 });
+    for (const [x, z] of [[-34, -1], [-12, -1], [12, -1], [34, -1], [-17.5, 1], [17.5, 1]]) this.podajacy.push({ x: (x * HX) / 52.5, z: z * (HZ + 2.9), kat: z > 0 ? Math.PI : 0, od: 0 }); for (const s of [-1, 1]) for (const z of [-13, 13]) this.podajacy.push({ x: s * (HX + 4.6), z, kat: -s * Math.PI / 2, od: 0 });
     for (const sd of [0, 1] as const) { const p: P2 = [sd ? 8.6 : -8.6, HZ + 1.5], c = noweCialo(`trener${sd}`, sd, false, CIALO, p); c.h = [0, -1]; this.osoby.set(`trener|${sd}`, { id: `trener|${sd}`, sd, rola: "trener", c, stan: "stoi", poza: null, gest: null, gestDo: -1, fotel: -1, cele: [], v: 1.3, patrz: null, dl: null, do: 2 + sd, nrC: 0 }); }
   }
   /** Ilu rezerwowych się grzeje: od 12. minuty, więcej przy złym wyniku, nikt, gdy zmian już nie ma. */

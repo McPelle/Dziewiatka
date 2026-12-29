@@ -18,7 +18,7 @@ export function ruchBezPilki(g: Gra, D: Dru) {
 const luz = (g: Gra, D: Dru) => STROJ.luz * Math.min(2.2, g.przewaga[1 - D.sd] / Math.sqrt(g.przewaga[D.sd]));
 /** Miejsce zawodnika w bloku (układ świata). */
 export function miejsce(g: Gra, D: Dru, z: Zaw, ma: boolean): P2 {
-  const k = D.kier, bx = g.bs[0] * k, bz = g.bs[1] * k, gx = kl(bx + HX, 0, 105), bl = D.blok; let gl: number, w: number;
+  const k = D.kier, bx = g.bs[0] * k, bz = g.bs[1] * k, gx = kl(bx + HX, 0, 2 * HX), bl = D.blok; let gl: number, w: number;
   if (ma) {
     const L = kl(gx - 31, 15, 61), F = Math.min(D.spal + HX - lin(4, 1.2, rampa(D.spal, 28, 42)), Math.max(gx + 15 + 9 * D.styl.kontra * (1 - rampa(g.t - g.posOd, 3, 7)), 57)), skrz = Math.abs(z.bok) > 0.5, stronaP = z.bok * bz > 0; let q = z.gl; if (z.linia === 1 && skrz) q += gx > 42 ? (stronaP ? 0.3 : 0.14) : 0.06; if (z.linia === 2) q += 0.16 * rampa(gx, 66, 84);
     gl = L + kl(q, 0, 1) * Math.max(8, F - L); w = z.bok * (skrz ? 30.5 : 25) * (1 + 0.13 * D.styl.szerokosc) + (skrz ? bz * 0.06 : bz * 0.3); if (gx > 82 && z.linia === 3 && skrz && !stronaP) w *= 0.45; // przeciwny skrzydłowy schodzi w pole karne
