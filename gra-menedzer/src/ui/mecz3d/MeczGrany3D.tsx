@@ -1009,7 +1009,8 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       try { const ca = (u.renderer as unknown as { compileAsync?: (s: THREE.Object3D, c: THREE.Camera) => Promise<unknown> }).compileAsync; u.renderer.setRenderTarget?.(celSceny); if (ca) await ca.call(u.renderer, scena, kamera); } catch { /* starszy renderer: kompilacja przy pierwszej klatce */ } finally { try { u.renderer.setRenderTarget?.(null); } catch { /* */ } }
       for (const x of lodWidoczne) x.visible = false;
       if (anul) return; (diagStartu ? faza2 : faza)("shadery"); fazy.programyPoKompilacji = (u.renderer.info as { programs?: unknown[] | null }).programs?.length ?? -1; const listaProg = () => ((u!.renderer.info as { programs?: { name?: string; cacheKey?: string }[] | null }).programs ?? []).map((q) => [q.name ?? "", q.cacheKey ?? ""]);
-      (window as unknown as { __programySceny?: Record<string, string[][]> }).__programySceny = { poKompilacji: listaProg() }; // pomiar: które programy dochodzą w 1. klatce await porcja(); if (anul) return;
+      (window as unknown as { __programySceny?: Record<string, string[][]> }).__programySceny = { poKompilacji: listaProg() }; // pomiar: które programy dochodzą w 1. klatce
+        await porcja(); if (anul) return;
       // Poprawka w obszarze sceny 3D (właściciel: sesja 4): uchwyt studia zrzutów (window.__studio) — tylko przy localStorage dz_studio,
       // inaczej no-op (bez kosztu w grze). ujecie() przejmuje kamerę narzędzi (narz.kamera) na t sekund; zrzut() — następna klatka.
       zapisStu7 = podlaczStudio({ renderer: u.renderer, perf: () => { const pm = narz.pomiar; const jn = reg.jakosc.nazwa; // pola jak Mecz3D (scripts/studio-meczu/plynnosc.mjs)
