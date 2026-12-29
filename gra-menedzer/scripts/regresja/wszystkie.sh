@@ -16,6 +16,7 @@ TMPR=$(mktemp -d "${TMPDIR:-/tmp}/regresja.XXXXXX"); trap 'rm -rf "$TMPR" /tmp/d
 # Lista: „tester [argumenty]” (ścieżka względem scripts/). Kolejność: od najdłuższych (lepsze rozłożenie przy -j).
 LISTA=$(cat <<'L'
 kariera-zawodnika/test_starzenie.ts
+kariera-zawodnika/test_kadraPrzelom.ts
 latka204/tester.ts
 mecz3d/laboratorium.ts --mecze 40
 mecz3d/kontrole.ts
@@ -110,8 +111,10 @@ L
 if [ $# -gt 0 ]; then F=$(printf '%s\n' "$@" | paste -sd'|'); LISTA=$(echo "$LISTA" | grep -E "$F"); fi
 jeden() { # $1 = wpis listy
   local w="$1" t s r o; t=${w%% *}; s=$(date +%s); o="$TMPR/$(echo "$t" | tr '/' '_').out"
+  # 20 sezonów dzień po dniu trwa na 4 rdzeniach ok. 45 min — dłuższy limit zamiast skracania testu
+  local lim=1500; case "$t" in *test_starzenie.ts) lim=4500 ;; esac
   # shellcheck disable=SC2086
-  TMPDIR="$TMPR" KZ_TMP="$TMPR" timeout 1500 npx tsx scripts/$w > "$o" 2>&1; r=$?
+  TMPDIR="$TMPR" KZ_TMP="$TMPR" timeout "$lim" npx tsx scripts/$w > "$o" 2>&1; r=$?
   { echo "== $t EXIT $r ($(( $(date +%s)-s ))s)"; [ $r -ne 0 ] && tail -25 "$o" | sed 's/^/   | /'; } | tee -a "$LOG"
   rm -f "$o"; return 0
 }
