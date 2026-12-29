@@ -106,6 +106,8 @@ vLat = uLatarki * step(fract(ind * 5.3), 0.33);
 `;
 
 const U_LOD = { value: 0 };
+/** 2.2.0: dane materiału dla kibiców z bliska (three/kibiceZBliska): uniformy ruchu, nocne światło i promień, w którym rysuje ich model zawodnika. */
+export interface DaneMaterialuKibica { U: Record<string, { value: number }>; uBlisko: { value: number }; uNocWys: { value: number }; uRozbl: { value: number }; /** barwy gospodarzy (ubiorKibicow.uniformyBarw) */ barwy: Record<string, THREE.IUniform> }
 /**
  * Materiał kibica 3D. `U` = wspólne uniformy ruchu tłumu (U_KIB ze stadionu). Instancje dalej niż `uLod` m od kamery są
  * zwijane (rysuje je impostor z atlasu). Uniform `lod` ustawiać w onBeforeRender siatki.
@@ -113,9 +115,10 @@ const U_LOD = { value: 0 };
 /** `noc` (stadion, sesja 7): nocne rozproszone światło jupiterów na trybunie — te same uniformy co sylwetki z atlasu (stadion3d:
  *  U_NOC_WYS, U_ROZBLASK), żeby bliski kibic 3D i daleka sylwetka tej samej osoby miały nocą tę samą jasność. */
 export function materialKibica3D(U: Record<string, { value: number }>, barwy: Record<string, THREE.IUniform> = uniformyBarw("#c8102e", "#ffffff"), noc?: { uNocWys: { value: number }; uRozbl: { value: number }; realny?: boolean }): { mat: THREE.MeshLambertMaterial; lod: { value: number } } {
-  const m = new THREE.MeshLambertMaterial({ color: 0xffffff });
+  const m = new THREE.MeshLambertMaterial({ color: 0xffffff }), uBlisko = { value: 0 };
+  m.userData.kibic3d = { U, uBlisko, uNocWys: noc?.uNocWys ?? { value: 0 }, uRozbl: noc?.uRozbl ?? { value: 0 }, barwy } satisfies DaneMaterialuKibica;
   m.onBeforeCompile = (sh) => {
-    for (const k of Object.keys(U)) sh.uniforms[k] = U[k];
+    sh.uniforms.uBlisko = uBlisko; for (const k of Object.keys(U)) sh.uniforms[k] = U[k];
     sh.uniforms.uNocWys3 = noc?.uNocWys ?? { value: 0 }; sh.uniforms.uRozbl3 = noc?.uRozbl ?? { value: 0 };
     sh.uniforms.uLod = U_LOD; sh.uniforms.uZima = U_UBIOR.uZima; sh.uniforms.uCzapki = U_UBIOR.uCzapki; sh.uniforms.uLato = U_UBIOR.uLato; Object.assign(sh.uniforms, barwy);
     const un = Object.keys(U).map((k) => `uniform float ${k};`).join(" ");
@@ -128,7 +131,7 @@ ${GLSL_STARZENIE_KIBICA}
 #define aProg aPG.x
 #define aGosc mod(aPG.y, 2.0)
 #define aKob step(1.5, aPG.y) // 2.2.0: płeć osoby z DNA (aPG.y = sektor gości + 2 × kobieta)
-${un} uniform float uLod; uniform float uZima; uniform float uCzapki; uniform float uLato; varying float vBok; varying float vKob; varying float vYw3; varying float vInd; varying float vLat; varying float vGosc; flat varying float vCz; varying vec3 vNl; varying float vDna; varying float vYl; varying float vMlyn; varying vec3 vKurtka; varying vec2 vLok; // vCz bez przejść (flat): na styku szyi z głową przejście 0 → 4 malowało trójkąty kolorem spodni i butów`)
+${un} uniform float uLod; uniform float uBlisko; uniform float uZima; uniform float uCzapki; uniform float uLato; varying float vBok; varying float vKob; varying float vYw3; varying float vInd; varying float vLat; varying float vGosc; flat varying float vCz; varying vec3 vNl; varying float vDna; varying float vYl; varying float vMlyn; varying vec3 vKurtka; varying vec2 vLok; // vCz bez przejść (flat): na styku szyi z głową przejście 0 → 4 malowało trójkąty kolorem spodni i butów`)
       .replace("#include <beginnormal_vertex>", `${GLSL_RUCH}
 // ręce w górze: przy wielkich emocjach (gol), w młynie w takt dopingu, przy latarkach telefonów (nie wszyscy)
 float rece = clamp(wstal * smoothstep(0.55, 0.85, em) * step(0.3, aDna.w) + (mlyn + wstal * 0.4) * dop * rytm * step(0.45, fract(ind * 3.7)) + vLat, 0.0, 1.0);
@@ -166,7 +169,6 @@ ${noc?.realny ? `// pokrycie trybun (sesja 7): model kibica ma 1,5 m (skala atla
 // 2.2.0: siedzący podniesiony o 15 cm (przed skalą) — pośladki na siedzisku, uda nad jego krawędzią (dotąd ok. 20 cm pod nią, a krawędź
 // siedziska przecinała brzuch); wysokość 1,12 zamiast 1,28, głowa bez rozciągania w pionie
 { transformed.y += 0.15 * (1.0 - wstal); float pv = mix(-0.02, -0.56, wstal); vec3 skR = mix(vec3(1.08, 1.12, 1.08), vec3(1.06, 1.19, 1.06), wstal);
-  if (aCzL.x > 3.5 && aCzL.x < 4.5) { float gy = mix(mix(${KIBIC4K_GLOWA[0][1].toFixed(3)} + 0.15, ${KIBIC4K_GLOWA[1][1].toFixed(3)}, wstal), ${KIBIC4K_GLOWA[2][1].toFixed(3)}, rece * wstal); transformed.y = gy + (transformed.y - gy) * mix(0.97, 0.91, wstal); }
   transformed = vec3(transformed.x * skR.x, (transformed.y - pv) * skR.y + pv, transformed.z * skR.z); }` : ""}
 transformed.x += kol * (transformed.y + 0.5);
 transformed.y += skok;
@@ -176,6 +178,7 @@ vYw3 = wpK.y;
 float dK = abs(mod(atan(wpK.x, wpK.z) - uCzas * 1.1 + 3.14159, 6.28318) - 3.14159);
 float fala = uFala * smoothstep(0.5, 0.0, dK); transformed.y += fala * (0.45 + 0.4 * (1.0 - wstal));
 if (uLod > 0.0 && distance(wpK.xyz, cameraPosition) > uLod * (0.8 + 0.4 * aDna.x)) transformed = vec3(0.0); // dalej: impostor z atlasu (granica rozmyta per kibic — bez widocznego szwu)
+if (uBlisko > 0.0 && distance(wpK.xyz, cameraPosition) < uBlisko) transformed = vec3(0.0); // 2.2.0: najbliżsi — model zawodnika (kibiceZBliska)
 #endif`);
     sh.fragmentShader = sh.fragmentShader
       .replace("#include <common>", "#include <common>\nuniform float uNocWys3; uniform float uRozbl3; uniform float uLato; varying float vYw3; varying float vBok; varying float vKob;\nvarying float vInd; varying float vLat; varying float vGosc; flat varying float vCz; varying vec3 vNl; varying float vDna; varying float vYl; varying float vMlyn; varying vec3 vKurtka; varying vec2 vLok;\nvec3 lin(vec3 c) { return pow(c, vec3(2.2)); }\n" + GLSL_STARZENIE_KIBICA + GLSL_UBIOR_DEKL + GLSL_UBIOR)
