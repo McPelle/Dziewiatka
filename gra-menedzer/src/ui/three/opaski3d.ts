@@ -78,6 +78,7 @@ function mieszajWagi(ws: Wagi[], b: number[]): [number[], number[]] {
 export function zageszczonyGetr(geo: THREE.BufferGeometry, n: number): THREE.BufferGeometry {
   let m = zageszczone.get(geo); if (!m) { m = new Map(); zageszczone.set(geo, m); }
   const g0 = m.get(n); if (g0) return g0;
+  const krzDo = (geo.userData?.krzywiznaDo as number | undefined) ?? KRZYWIZNA_DO; // 2.1.27 (G135 cz. 5): getr z powierzchni nogi — bez podwójnego mankietu, PN na całej długości
   const P = geo.getAttribute("position"), Nn = geo.getAttribute("normal"), UV = geo.getAttribute("uv"), SI = geo.getAttribute("skinIndex"), SW = geo.getAttribute("skinWeight");
   const ind = geo.index ? Array.from(geo.index.array as ArrayLike<number>) : Array.from({ length: P.count }, (_, i) => i);
   // normalne zespawane po pozycji (szwy UV): krzywe krawędzi takie same z obu stron — siatka bez pęknięć
@@ -92,7 +93,7 @@ export function zageszczonyGetr(geo: THREE.BufferGeometry, n: number): THREE.Buf
     const P1 = pos(a), P2 = pos(b), P3 = pos(c), N1 = nor(a), N2 = nor(b), N3 = nor(c);
     // krzywizna PN tylko w pasie łydki: górny mankiet i obręb (podwójna dzianina — dwie warstwy blisko siebie) zostają płaskie,
     // inaczej warstwa wewnętrzna przebija zewnętrzną; krawędź decyduje sama o sobie — po obu stronach ta sama krzywa (bez pęknięć)
-    const bez = (Pi: THREE.Vector3, Pj: THREE.Vector3) => Math.min(Pi.y, Pj.y) < KRZYWIZNA_OD || Math.max(Pi.y, Pj.y) > KRZYWIZNA_DO;
+    const bez = (Pi: THREE.Vector3, Pj: THREE.Vector3) => Math.min(Pi.y, Pj.y) < KRZYWIZNA_OD || Math.max(Pi.y, Pj.y) > krzDo;
     const w = (Pi: THREE.Vector3, Pj: THREE.Vector3, Ni: THREE.Vector3) => (bez(Pi, Pj) ? 0 : Pj.clone().sub(Pi).dot(Ni));
     const bb = (Pi: THREE.Vector3, Pj: THREE.Vector3, Ni: THREE.Vector3) => Pi.clone().multiplyScalar(2).add(Pj).sub(Ni.clone().multiplyScalar(w(Pi, Pj, Ni))).divideScalar(3);
     const b210 = bb(P1, P2, N1), b120 = bb(P2, P1, N2), b021 = bb(P2, P3, N2), b012 = bb(P3, P2, N3), b102 = bb(P3, P1, N3), b201 = bb(P1, P3, N1);

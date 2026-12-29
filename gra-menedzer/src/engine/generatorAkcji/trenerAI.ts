@@ -44,7 +44,14 @@ export function idTrenera(k: Pick<Klub, "trenerImie" | "trenerNazwisko" | "trene
 }
 /** DNA trenera klubu (gracz: s.trenerDna). Gdy klub zmienił trenera, a zapis nie zdążył go zaktualizować — liczone z id. */
 export function dnaTreneraKlubu(s: StanGry, klubId: string): number {
-  if (klubId === s.mojKlub && s.trenerDna != null) return s.trenerDna >>> 0;
+  // Z7 (2.1.26): w karierze zawodnika klub prowadzi trener AI (s.trener = jego imię i nazwisko) — ta sama osoba co w każdym innym
+  // klubie, więc DNA z danych klubu. Dotąd s.trenerDna (osoba „trener gracza”, nie zmieniana przy zmianie trenera ani transferze):
+  // nowy szkoleniowiec miał twarz i charakter poprzedniego, a ten sam człowiek w innym klubie — inną twarz.
+  if (klubId === s.mojKlub && s.trenerDna != null && !s.karieraZawodnika) return s.trenerDna >>> 0;
+  return dnaTreneraOsoby(s, klubId);
+}
+/** DNA osoby trenera klubu (trener AI z danych klubu) — bez skrótu „trener gracza”. */
+export function dnaTreneraOsoby(s: StanGry, klubId: string): number {
   const k = s.kluby[klubId]; if (!k) return dnaOsoby("trener", `klub:${klubId}`);
   const id = idTrenera(k);
   if (k.trenerDna != null && k.trenerId === id) return k.trenerDna >>> 0;

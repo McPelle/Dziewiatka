@@ -125,7 +125,7 @@ export function SiatkaKafli({ kafle, kolumny = 3, styl }: { kafle: Kafel[]; kolu
           <View style={{ backgroundColor: "rgba(255,255,255,0.045)", borderRadius: 12, borderWidth: 1, borderColor: K.linia, paddingVertical: 10, paddingHorizontal: 8, alignItems: "center", minHeight: 66, justifyContent: "center", ...plyta3D }}>
             <Text style={{ color: k.kolor ?? K.tekst, fontSize: rozmiarWartosci(`${k.ikona ? k.ikona + " " : ""}${k.wartosc}`, kolumny), fontWeight: "900", fontFamily: CZCIONKA }} numberOfLines={1} adjustsFontSizeToFit>{k.ikona ? `${k.ikona} ` : ""}{k.wartosc}</Text>
             <Text style={{ color: K.szary, fontSize: kolumny >= 4 ? 9.5 : 10.5, fontWeight: "800", letterSpacing: kolumny >= 4 ? 0.2 : 0.8, textTransform: "uppercase", marginTop: 3, textAlign: "center", fontFamily: CZCIONKA }} numberOfLines={2}>{k.etykieta}</Text>
-            {k.pod ? <Text style={{ color: K.szary, fontSize: 11, marginTop: 1, fontFamily: CZCIONKA }} numberOfLines={1}>{k.pod}</Text> : null}
+            {k.pod ? <Text style={{ color: K.szary, fontSize: 11, marginTop: 1, fontFamily: CZCIONKA, textAlign: "center" }} numberOfLines={2} /* Z8: 320 px — druga linia zamiast „…” */>{k.pod}</Text> : null}
           </View>
         </View>
       ))}

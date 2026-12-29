@@ -519,6 +519,12 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
   let kosz4k: THREE.Mesh | undefined; if (skoraM?.geometry.userData.postac4k) root.traverse((o) => { const m = o as THREE.Mesh; if (!kosz4k && m.isMesh && czesc(m) === "Koszulka") kosz4k = m; });
   const g4k = skoraM?.geometry.userData.postac4k ? glowaKart4k(skoraM, czapka, kosz4k, p.opaska > 0 ? wagiTozsamosci(skoraM, baza) : undefined) : null; // 2.1.20: karty na czaszce postaci 4K; agent F: pod opaską — czaszka po morfach tożsamości (ta sama co pas opaski, wyglad3d2110.opaskaDopasowana)
   const kartyW = !foto ? siatkaWlosowModelu(p, kolorWlosow3D(p), g4k) : null;
+  // 2.1.27 (tożsamość, koordynator: ta sama osoba nie może być z daleka łysa): długie włosy i dredy — karty także na planie ogólnym
+  // (LOD 2, pilkarzModel.ustawLod); krótkie fryzury z daleka malowane na bryle planu (kolorujLod) jak dotąd. Ta sama, współdzielona geometria kart.
+  // koszt (zrzuty.mjs --koszt-kart, profil słaby, 22 postaci na LOD 2): +10% wywołań i czasu rysowania — karty na LOD 2 tylko na mocnych
+  // profilach (pełny materiał skóry); słaby (Lambert, lekka) — malowana fryzura z obrysem długich włosów i połyskiem (kolorujLod)
+  const lekkaPostac = (skoraM?.material as THREE.Material | undefined)?.type === "MeshLambertMaterial";
+  if (kartyW && p.dlugosc >= DLUGIE_WLOSY_DALEKO && !lekkaPostac) kartyW.userData.dalekoTez = true;
   kolorujLod(root, p, kolorWlosow3D(p), skoraPlaska, lysy); // 2.1.20: poziomy LOD 1/2 — linia włosów i oczy osoby w kolorach wierzchołków
   if (kartyW && przyczepDoGlowy(root, skoraM, kartyW, DOPAS_S, DOPAS_T)) { nowe.push(kartyW.material as THREE.Material); const rd = kartyW.getObjectByName("wlosyRdzen") as THREE.Mesh | undefined; if (rd) nowe.push(rd.material as THREE.Material); } // + rdzeń długiej fryzury (wlosyModelu)
   if (p.okulary > 0 && !foto) {
@@ -601,6 +607,7 @@ function liniaWlosowJS(az: number, p: ParametryTwarzy): number {
 function kolorujLod(root: THREE.Object3D, p: ParametryTwarzy, kW: THREE.Color, kS: THREE.Color, lysy: boolean): void {
   const ss = (e0: number, e1: number, x: number) => { const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
   const iris = new THREE.Color().setRGB(p.oczy[0], p.oczy[1], p.oczy[2], THREE.SRGBColorSpace), bial = new THREE.Color(0.78, 0.74, 0.7), c = new THREE.Color();
+  const kWD = kW.clone().lerp(new THREE.Color(1, 1, 1), 0.14); // połysk długich włosów z daleka (2.1.27)
   root.traverse((o) => {
     const m = o as THREE.Mesh; if (!m.isMesh || m.userData.czesc !== "StrojLod") return;
     const P = m.geometry.getAttribute("position"), nr = m.geometry.getAttribute("_czesc"), K = m.geometry.getAttribute("color") as THREE.BufferAttribute | undefined; if (!nr || !K) return;
@@ -613,8 +620,11 @@ function kolorujLod(root: THREE.Object3D, p: ParametryTwarzy, kW: THREE.Color, k
         let w = lysy ? 0 : ss(-0.012, 0.012, el - liniaWlosowJS(az, p) + 0.04);
         w *= ss(1.0, 1.35, Math.hypot((Math.abs(x) - 0.077) / 0.021, (y + 0.011) / 0.042, (z + 0.08) / 0.031));
         if (p.lysina > 0) { const d = Math.acos(Math.max(-1, Math.min(1, (qy * 0.97 - qz * 0.24) / r))); w *= ss(p.lysina - 0.1, p.lysina + 0.08, d); }
-        w *= ss(-0.11, -0.085, y);
-        c.copy(kS).multiplyScalar(1.15).lerp(kW, w);
+        // 2.1.27: długie włosy i dredy (bez kart na LOD 2 na słabym profilu) — obrys schodzi z tyłu głowy niżej (do karku), barwa
+        // z połyskiem (o ton jaśniejsza), żeby z daleka nie zlewała się ze skórą jak łysina; krótkie fryzury bez zmian
+        const dlugie = p.dlugosc >= DLUGIE_WLOSY_DALEKO && !lysy, dol = dlugie && az > 1.6 ? -0.2 : -0.11;
+        w *= ss(dol, dol + 0.025, y);
+        c.copy(kS).multiplyScalar(1.15).lerp(dlugie ? kWD : kW, w);
       }
       K.setXYZ(i, c.r, c.g, c.b);
     }
@@ -718,6 +728,8 @@ export function kolorWlosow3D(p: ParametryTwarzy): THREE.Color {
   return new THREE.Color().setRGB(p.wlosy[0] * (1 - sw) + 0.66 * sw, p.wlosy[1] * (1 - sw) + 0.65 * sw, p.wlosy[2] * (1 - sw) + 0.63 * sw, THREE.SRGBColorSpace);
 }
 /** Czy na modelu „czapka” włosów ma być w kolorze skóry (łysy, ogolony, mocno łysiejący) — ta sama reguła co portret. */
+/** Od tej długości fryzury (ParametryTwarzy.dlugosc) karty włosów zostają też na LOD 2 (2.1.27). MODEL. */
+export const DLUGIE_WLOSY_DALEKO = 0.5;
 export function lysyModel(p: ParametryTwarzy): boolean { return p.fryzura === 3 || p.lysina > 0.55 || p.dlugosc < 0.3; }
 
 /** Kolor skóry osoby (sRGB hex) — do materiałów, które nie są głową (np. dłonie, przedramiona). */

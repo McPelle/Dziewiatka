@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { Platform } from "react-native";
 import { KONTRAST_LOGO_LIG, PLIK_LOGO_KLUCZA, PLIK_LOGO_NAZWY, PLIK_LOGO_WZORU, type KontrastLogo } from "../data/kontrastLogoLig";
 import { uriZasobu } from "./uriZasobu";
+import { HALO_HERBOW_GRUPY } from "../data/kontrastHerbow"; // Z17
 
 export type { KontrastLogo };
 // zapas: emblemat bez tła z jasną poświatą (czytelny na ciemnym UI niezależnie od barw); tlo/obrys — dla naszywek
@@ -98,3 +99,14 @@ export function jasnyKolor(hex: string | undefined): boolean | undefined {
   const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i.exec(hex ?? ""); if (!m) return undefined;
   return lum(parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)) > 0.35;
 }
+
+// --- Z17 (2.1.26): herby klubów — ta sama reguła poświaty (scripts/herby-kontrast/kontrast.py → src/data/kontrastHerbow.ts) ---
+let HALO_HERBOW: Map<string, { halo: string; hs: number }> | null = null;
+/** Poświata herbu (klucz z src/data/herby.ts), gdy jego sylwetka zlewa się z ciemnym tłem UI; brak — herb czytelny bez niej. */
+export function haloHerbu(klucz: string | null | undefined): { halo: string; hs: number } | undefined {
+  if (!klucz) return undefined;
+  if (!HALO_HERBOW) { HALO_HERBOW = new Map(); for (const [g, ks] of Object.entries(HALO_HERBOW_GRUPY)) { const [a, h] = g.split(",").map(Number); for (const k of ks.split("|")) HALO_HERBOW.set(k, { halo: `rgba(255,255,255,${a})`, hs: h }); } }
+  return HALO_HERBOW.get(klucz);
+}
+/** Filtr poświaty na webie — jak plakietka emblematu ligi (LogoLigi: drop-shadow po kształcie, 1–2 warstwy). */
+export const filtrHalo = (halo: string, hs = 1) => Array.from({ length: Math.min(2, hs + 1) }, () => `drop-shadow(0 0 0.7px ${halo})`).join(" ");

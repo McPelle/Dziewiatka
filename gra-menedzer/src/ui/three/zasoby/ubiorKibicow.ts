@@ -10,7 +10,9 @@
 import * as THREE from "three";
 
 /** Wspólne uniformy ubioru tłumu: uZima 0 (upał: koszulki) … 1 (mróz: kurtki), uCzapki — udział czapek zimowych 0..1. */
-export const U_UBIOR = { uZima: { value: 0.5 }, uCzapki: { value: 0 } };
+/** 2.1.27 (G58, sesja 3): uLato 0/1 — letni ubiór tłumu plaży (szorty: gołe łydki u części kibiców, więcej czapek z daszkiem).
+ *  Ustawia tylko scena dyscypliny z temperaturą dnia (MeczGrany3D, plaża ≥ LATO_TLUMU) i zeruje przy zwolnieniu — 11 × 11 i hala bez zmian. */
+export const U_UBIOR = { uZima: { value: 0.5 }, uCzapki: { value: 0 }, uLato: { value: 0 } };
 
 /** Średnia temperatura miesiąca w Polsce (°C, dzień meczowy) — gdy brak planu pogody (podgląd stadionu, menu). */
 const SREDNIA_MIESIACA = [-1, 0, 4, 9, 14, 17, 19, 19, 14, 9, 4, 0];

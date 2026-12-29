@@ -12,6 +12,10 @@ import { useEffect, useRef, useState } from "react";
 import { Animated, Platform, Text, View, type GestureResponderEvent } from "react-native";
 import Svg, { Circle, G, Path } from "react-native-svg";
 import { useUkladPoziomy } from "../PowlokaPozioma";
+import { useWieloDotyk } from "./wieloDotyk";
+
+/** W przeglądarce każdy palec ma swój element (gałka + przycisk naraz); w aplikacji natywnej zostaje „responder”. */
+const WWW = Platform.OS === "web";
 
 export type Akcja = "strzal" | "podanieZiemia" | "podanieGora" | "prostopadle" | "zwod" | "oslona" | "odbior" | "pressing" | "wslizg" | "zmiana" | "podwojenie" | "wyjscieBr";
 
@@ -75,10 +79,11 @@ export function Galka({ onZmiana }: { onZmiana: (x: number, y: number, sprint: b
   };
   const start = (e: GestureResponderEvent) => { const l = lok(e); pocz.current = l; setSrodek(l); setP([0, 0]); };
   const koniec = () => { setSrodek(null); setP([0, 0]); onZmiana(0, 0, false); };
+  const dotyk = useWieloDotyk({ start: start as never, ruch: ruch as never, koniec });
   const S = (R + 10) * 2, C = R + 10, w = Math.min(1, Math.hypot(p[0], p[1]) / R);
   const [cx, cy] = srodek ?? [0, 0];
   return (
-    <View testID="galka" onStartShouldSetResponder={() => true} onMoveShouldSetResponder={() => true} onResponderGrant={start} onResponderMove={ruch} onResponderRelease={koniec} onResponderTerminate={koniec}
+    <View testID="galka" {...(WWW ? { ref: dotyk as never } : { onStartShouldSetResponder: () => true, onMoveShouldSetResponder: () => true, onResponderGrant: start, onResponderMove: ruch, onResponderRelease: koniec, onResponderTerminate: koniec })}
       style={{ position: "absolute", left: uk.strefy.l, bottom: uk.strefy.b, width: "42%", height: "55%" }}>
       <View pointerEvents="none" style={srodek ? { position: "absolute", left: cx - C, top: cy - C } : { position: "absolute", left: Math.round(H * 0.06), bottom: Math.round(H * 0.06), opacity: 0.7 }}>
         <Svg width={S} height={S}>
@@ -108,10 +113,11 @@ function Przycisk({ d, x, y, D, glowny, akcent, przygas, onAkcja, nieaktywny }: 
     cancelAnimationFrame(raf.current);
     const s = d.sila ? Math.max(0.15, Math.min(1, (Date.now() - t0.current) / 900)) : 1; setSila(0); onAkcja(d.akcja, s);
   };
+  const dotyk = useWieloDotyk({ start: wcisk, koniec: pusc, czynny: !nieaktywny });
   const r = D / 2, obw = 2 * Math.PI * (r - 2);
   const fs = Math.max(5.2, Math.min(glowny ? 8.5 : 7.5, (D - 8) / (d.podpis.length * 0.76))); // szerokość pogrubionych wersalików ≈ 0,76 em
   return (
-    <Animated.View testID={`przycisk-${d.akcja}`} accessibilityState={{ disabled: !!nieaktywny }} onStartShouldSetResponder={() => !nieaktywny} onResponderGrant={wcisk} onResponderRelease={pusc} onResponderTerminate={pusc}
+    <Animated.View testID={`przycisk-${d.akcja}`} accessibilityState={{ disabled: !!nieaktywny }} {...(WWW ? { ref: dotyk as never } : { onStartShouldSetResponder: () => !nieaktywny, onResponderGrant: wcisk, onResponderRelease: pusc, onResponderTerminate: pusc })}
       style={{ position: "absolute", left: x - r, top: y - r, width: D, height: D, opacity: nieaktywny ? 0.3 : przygas && !wcis ? 0.25 : 1, transform: [{ scale: skala }] }}>
       <Svg width={D} height={D} style={{ position: "absolute", left: 0, top: 0 }}>
         {wcis ? <Circle cx={r} cy={r} r={r - 1} fill="none" stroke={akcent} strokeWidth={4} opacity={0.45} /> : null}

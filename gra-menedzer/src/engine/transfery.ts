@@ -1,4 +1,5 @@
 import { ekwiwalentKlubu } from "./sezon";
+import { polowaLigi } from "./kalendarz"; // runda wiosenna = kolejka po przerwie zimowej (jesień Ekstraklasy i 1. Ligi: 18 z 34)
 import type { ZapisyUmowy } from "./kontrakty/zapisy";
 import { opisZapisow, ustawZapisy, zapisyOczekiwane } from "./kontrakty/zapisy";
 import { zlMies } from "./przepisyKadrowe/pensje"; // punkt 43 (#19): pensje w zł/mies.
@@ -157,7 +158,7 @@ export function zlozOferte(s: StanGry, zId: string, oferta: OfertaTransferu, opc
   // FIFA RSTP art. 6 / uchwała PZPN VIII/124 § 27: wolny zawodnik także poza oknem (do 31 marca), bramkarz — gdy uprawniony bramkarz ma kontuzję.
   if (!opcje.wstepna && !oknoOtwarte(s) && z.klubId && !wyjatekBramkarza(s, z, s.mojKlub)) return "Okno transferowe jest zamknięte (wolnych zawodników możesz podpisać do 31 marca, albo zaproponuj umowę wstępną zawodnikowi z wygasającym kontraktem).";
   if (!opcje.wstepna) { const bl = blokadaZmianyKlubu(s, z, s.mojKlub); if (bl) return bl; } // łatka 1.17: 3 kluby w sezonie, dyskwalifikacja czasowa, wolny po 31 marca
-  if (opcje.wstepna && z.klubId && latDoKonca(s, z) === 0 && s.kolejka < Math.ceil((s.ligi[s.kluby[s.mojKlub].poziom - 1]?.terminarz.length ?? 30) / 2)) return "Umowę wstępną można podpisać dopiero w ostatnich 6 miesiącach kontraktu (od rundy wiosennej).";
+  if (opcje.wstepna && z.klubId && latDoKonca(s, z) === 0 && s.kolejka < polowaLigi(s)) return "Umowę wstępną można podpisać dopiero w ostatnich 6 miesiącach kontraktu (od rundy wiosennej).";
   if (opcje.wstepna && !(z.klubId && latDoKonca(s, z) === 0)) return "Umowę wstępną można zawrzeć tylko z zawodnikiem, któremu kontrakt kończy się po tym sezonie.";
   // PZPN (uchwała o statusie zawodników): amator z ważną deklaracją gry — najpierw zgoda klubu macierzystego.
   const doKlubu = !!z.klubId && (z.kontraktTyp !== "amator" || deklaracjaWazna(s, z)) && !opcje.wstepna;

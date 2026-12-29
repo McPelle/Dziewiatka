@@ -3,6 +3,7 @@
 // słowa złamane w środku (zakresy tekstu na >1 linii), kontrast WCAG AA (tło złożone z warstw półprzezroczystych; tła
 // z gradientem/obrazem — pomijane), czcionki < 11 px i zestaw krojów. Raport JSON + zrzut każdego ekranu.
 // NODE_PATH=$(npm root -g) DZ_URL=http://localhost:8766/ DZ_PROFIL=pro|se2 node przeglad.js <katalog> <przedrostek>
+// Z8 (2.1.26): dowolny ekran DZ_W=320 DZ_H=640 (też poziomo, np. 844×390) i liga startu DZ_POZIOM='^Betclic 1\\. Liga$' (najdłuższe nazwy)
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
 const W = require('./wspolne'); const ms = require('./men_start'); const { PROFILE } = require('./lib');
 const WIECEJ = (() => { try { return [...fs.readFileSync(path.join(__dirname, '../../../src/ui/Wiecej.tsx'), 'utf8').matchAll(/\{ key: "([a-zA-Z]+)", ikona: "[^"]*", nazwa: "([^"]+)"[^}]*tryb: "([a-z]+)"/g)].map((m) => ({ key: m[1], nazwa: m[2], tryb: m[3] })); } catch { return []; } })();
@@ -35,14 +36,14 @@ function analiza() {
 }
 (async () => {
   const kat = process.argv[2], prz = process.argv[3] || 'p'; fs.mkdirSync(kat, { recursive: true });
-  const URL = process.env.DZ_URL || 'http://localhost:8766/'; const PR = PROFILE[process.env.DZ_PROFIL || 'pro'] || PROFILE.pro;
+  const URL = process.env.DZ_URL || 'http://localhost:8766/'; const PR = process.env.DZ_W ? { w: +process.env.DZ_W, h: +(process.env.DZ_H || 640) } : (PROFILE[process.env.DZ_PROFIL || 'pro'] || PROFILE.pro);
   const b = await chromium.launch({ args: ['--disable-dev-shm-usage'] });
   const ctx = await b.newContext({ viewport: { width: PR.w, height: PR.h }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'pl-PL', serviceWorkers: 'block' });
   await ctx.addInitScript(() => { try { localStorage.setItem('dz_3d', '0'); } catch {} });
   const p = await ctx.newPage(); const bledy = []; p.on('pageerror', (e) => bledy.push(e.message.slice(0, 200)));
   const T = { p, zrzut: async () => {}, klik: async (re, o = {}) => { const l = p.getByText(re).nth(o.nth ?? 0); await l.waitFor({ state: 'visible', timeout: 30000 }); await l.click(); await p.waitForTimeout(600); } };
   const goto = p.goto.bind(p); p.goto = (u, o) => goto(URL, o);
-  await ms(T, () => {}); await p.waitForTimeout(1500); await W.nakladki(T);
+  await ms(T, () => {}, process.env.DZ_POZIOM ? new RegExp(process.env.DZ_POZIOM) : undefined); await p.waitForTimeout(1500); await W.nakladki(T);
   const raport = {}; let nr = 0;
   const zbadaj = async (nazwa) => { nr++; const plik = `${prz}-${String(nr).padStart(2, '0')}-${nazwa.replace(/[^\p{L}\d]+/gu, '_')}.png`; await p.waitForTimeout(900); await p.screenshot({ path: path.join(kat, plik) }); const a = await p.evaluate(analiza).catch((e) => ({ blad: e.message })); raport[nazwa] = { plik, ...a }; const ile = (a.poza?.length ?? 0) + (a.uciete?.length ?? 0) + (a.lamane?.length ?? 0) + (a.kontrast?.length ?? 0) + (a.poziomo ? 1 : 0); console.log(`${nazwa}: ${ile ? `uwag ${ile}` : 'OK'}${a.poziomo ? ' · przewijanie w poziomie' : ''}`); };
   for (const z of ZAKLADKI) { await p.getByText(z, { exact: true }).last().click().catch(() => {}); await p.waitForTimeout(1200); await W.nakladki(T); await zbadaj(`zakładka ${z}`); }
@@ -61,6 +62,6 @@ function analiza() {
     await p.waitForTimeout(2200); await zbadaj(`więcej ${it.nazwa}`);
     if (it.tryb === 'modal') { await p.keyboard.press('Escape').catch(() => {}); await p.waitForTimeout(700); } else { await p.getByText(it.nazwa, { exact: true }).first().click().catch(() => {}); await p.waitForTimeout(500); }
   }
-  fs.writeFileSync(path.join(kat, `${prz}-raport.json`), JSON.stringify({ profil: process.env.DZ_PROFIL || 'pro', bledyStrony: bledy, ekrany: raport }, null, 1));
+  fs.writeFileSync(path.join(kat, `${prz}-raport.json`), JSON.stringify({ profil: process.env.DZ_W ? `${PR.w}x${PR.h}` : (process.env.DZ_PROFIL || 'pro'), bledyStrony: bledy, ekrany: raport }, null, 1));
   console.log('błędy strony:', bledy.length ? bledy : 'brak'); await b.close();
 })().catch((e) => { console.error('BŁĄD', e.message); process.exit(1); });

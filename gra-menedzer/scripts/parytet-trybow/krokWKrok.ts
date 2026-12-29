@@ -10,6 +10,7 @@ import { dalejDzien } from "../../src/engine/dzien";
 import { nowySezon } from "../../src/engine/sezon";
 import { dalejDzienZawodnika } from "../../src/engine/karieraZawodnika";
 import { kopiujPamiecFormacji } from "../../src/engine/rownowaga/formacjaAI";
+import { dnaTreneraOsoby } from "../../src/engine/generatorAkcji/trenerAI";
 import type { StanGry } from "../../src/engine/types";
 import { znacznikiLosu } from "../../src/engine/znacznikLosu";
 
@@ -17,9 +18,11 @@ export type Krok = "dzien" | "przelom";
 /** Widok menedżera tego samego świata: stan kariery zawodnika bez s.karieraZawodnika; skład ustala asystent (jak trener AI).
  *  Pamięć kolejki formacji AI pod rywala (WeakMap po obiekcie stanu — structuredClone jej nie kopiuje) przechodzi na kopię:
  *  formacja, którą trener rywala wybrał już w tej kolejce, jest częścią stanu świata (bez tego kopia liczyłaby ją od nowa
- *  ze stanu dnia meczu, a oryginał — z dnia pierwszej analizy). */
+ *  ze stanu dnia meczu, a oryginał — z dnia pierwszej analizy).
+ *  2.1.27 (Z7): w karierze zawodnika drużynę prowadzi trener klubu z własnym DNA (charakterem); w widoku menedżera ta sama osoba jest
+ *  „trenerem gracza” — bez tego porównywalibyśmy mecz prowadzony przez dwóch różnych trenerów. */
 export function widokMenedzera(s: StanGry): StanGry {
-  const m = structuredClone(s) as StanGry; delete m.karieraZawodnika; m.taktyka.auto = true; kopiujPamiecFormacji(s, m); return m;
+  const m = structuredClone(s) as StanGry; delete m.karieraZawodnika; m.trenerDna = dnaTreneraOsoby(s, s.mojKlub); m.taktyka.auto = true; kopiujPamiecFormacji(s, m); return m;
 }
 /** Krok kariery zawodnika (prawdziwy: dalejDzienZawodnika → dalejDzien; przełom — przez jej przelomSezonu → nowySezon). */
 export function krokZawodnika(s: StanGry, k: Krok) { if (k === "przelom") s.koniecSezonu = true; dalejDzienZawodnika(s); }

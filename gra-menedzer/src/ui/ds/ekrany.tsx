@@ -20,12 +20,13 @@ const web = (o: Record<string, unknown>) => (WEB ? (o as object) : {});
 
 export interface StatNaglowka { e: string; v: ReactNode; kolor?: string }
 export { etykietaLiczby } from "./etykietaLiczby";
-import { etykietaLiczby } from "./etykietaLiczby";
+import { etykietaLiczby, skalaWaskiegoEkranu } from "./etykietaLiczby";
 import { stylTytuluBelki } from "./tekst";
 /** Długie wartości paska liczb („6,03 mln zł”) zmniejszamy, żeby mieściły się w kolumnie telefonu (adjustsFontSizeToFit nie działa na webie). */
-export const rozmiarLiczby = (t: string, duzy: boolean, ile: number) => {
-  const miesci = (duzy ? 12 : 8) * (4 / Math.max(2, ile));
-  return t.length <= miesci ? null : { fontSize: Math.max(11.5, Math.floor(((duzy ? 19 : 16) * miesci) / t.length * 10) / 10), lineHeight: duzy ? 24 : 21 };
+export const rozmiarLiczby = (t: string, duzy: boolean, ile: number, szer?: number) => {
+  const miesci = (duzy ? 12 : 8) * (4 / Math.max(2, ile)) * (duzy ? 1 : skalaWaskiegoEkranu(szer)); // Z8: węższy telefon — mniej znaków
+  const min = !duzy && skalaWaskiegoEkranu(szer) < 1 ? 10 : 11.5; // Z8: na 320 px „−117 tys. zł” mieści się dopiero przy ~10,8 px
+  return t.length <= miesci ? null : { fontSize: Math.max(min, Math.floor(((duzy ? 19 : 16) * miesci) / t.length * 10) / 10), lineHeight: duzy ? 24 : 21 };
 };
 
 /** Belka-karta ekranu zakładki w barwach klubu. `statystyki` (2–4) — pasek liczb pod tytułem; `znak` zastępuje kafel ikony
@@ -48,7 +49,7 @@ export const NaglowekZakladki = memo(function NaglowekZakladki({ nadtytul, tytul
       <View style={{ flexDirection: "row", alignItems: "center", gap: ODST.m, paddingLeft: ODST.l, paddingRight: ODST.m, paddingTop: duzy ? ODST.l : ODST.m, paddingBottom: statystyki?.length ? ODST.s : duzy ? ODST.l : ODST.m, minHeight: DOTYK + 16 }}>
         {znak ?? (ikona ? <KafelIkony znak={ikona} rozmiar={duzy ? 50 : 42} /> : null)}
         <View style={{ flex: 1, minWidth: 0 }}>
-          {nadtytul ? <Text numberOfLines={1} style={[TYP.etykieta, { color: M.akcent, letterSpacing: 2, fontSize: duzy ? 11.5 : 10.5 }]}>{nadtytul}</Text> : null}
+          {nadtytul ? <Text numberOfLines={2} /* Z8: długa nazwa ligi na wąskim ekranie */ style={[TYP.etykieta, { color: M.akcent, letterSpacing: 2, fontSize: duzy ? 11.5 : 10.5 }]}>{nadtytul}</Text> : null}
           <Text numberOfLines={tt.linie} style={[duzy ? TYP.h1 : TYP.h2, { color: "#fff" }, tt.styl, web({ textShadow: "0 2px 8px rgba(0,0,0,0.6)" })]}>{tytul}</Text>
           {podtytul ? <Text numberOfLines={2} style={[TYP.maly, { color: KOL.tekst2, marginTop: 1 }]}>{podtytul}</Text> : null}
           {dodatek}
@@ -60,9 +61,9 @@ export const NaglowekZakladki = memo(function NaglowekZakladki({ nadtytul, tytul
           {statystyki.map((st, i) => (
             <View key={st.e} style={{ flex: 1, minWidth: 0, paddingVertical: duzy ? ODST.m : ODST.s, paddingHorizontal: 4, alignItems: "center", justifyContent: "center", borderLeftWidth: i ? 1 : 0, borderLeftColor: "rgba(255,255,255,0.07)", ...kaskada(i + 1, 50) }}>
               {typeof st.v === "string" || typeof st.v === "number"
-                ? <Text numberOfLines={1} style={[duzy ? TYP.h2 : TYP.h3, { color: st.kolor ?? KOL.tekst, fontWeight: "900" }, rozmiarLiczby(String(st.v), duzy, statystyki.length)]}>{st.v}</Text>
+                ? <Text numberOfLines={1} style={[duzy ? TYP.h2 : TYP.h3, { color: st.kolor ?? KOL.tekst, fontWeight: "900" }, rozmiarLiczby(String(st.v), duzy, statystyki.length, u.szer)]}>{st.v}</Text>
                 : <View style={{ minHeight: duzy ? 24 : 21, justifyContent: "center" }}>{st.v}</View>}
-              <Text numberOfLines={1} style={[TYP.etykieta, { color: KOL.tekst3, marginTop: 2 }, etykietaLiczby(st.e, duzy, statystyki.length)]}>{st.e}</Text>
+              <Text numberOfLines={1} style={[TYP.etykieta, { color: KOL.tekst3, marginTop: 2 }, etykietaLiczby(st.e, duzy, statystyki.length, u.szer)]}>{st.e}</Text>
             </View>
           ))}
         </View>
@@ -105,7 +106,7 @@ export const TytulSekcji = memo(function TytulSekcji({ tytul, licznik, prawy, ko
   return (
     <View style={[{ flexDirection: "row", alignItems: "center", gap: ODST.s, marginHorizontal: wKarcie ? 0 : ODST.l, marginTop: wKarcie ? ODST.m : ODST.l, marginBottom: wKarcie ? ODST.xs : 0, minHeight: 24 }, styl]}>
       <View style={{ width: 3, height: 14, borderRadius: 2, backgroundColor: k }} />
-      <Text numberOfLines={1} style={[TYP.etykieta, { color: "#dce8f5", flexShrink: 1 }]}>{tytul}</Text>
+      <Text numberOfLines={2} /* Z8 */ style={[TYP.etykieta, { color: "#dce8f5", flexShrink: 1 }]}>{tytul}</Text>
       {licznik != null ? <View style={{ paddingHorizontal: 7, minHeight: 18, borderRadius: PROM.pelny, justifyContent: "center", backgroundColor: "rgba(255,255,255,0.07)", borderWidth: 1, borderColor: KOL.linia }}><Text style={[TYP.mikro, { color: KOL.tekst2 }]}>{licznik}</Text></View> : null}
       <View style={{ flex: 1, height: 1, backgroundColor: KOL.linia, marginLeft: 2 }} />
       {prawy}

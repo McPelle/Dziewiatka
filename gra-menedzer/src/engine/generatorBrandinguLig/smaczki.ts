@@ -44,6 +44,10 @@ export function jubileusz(k: Pick<Klub, "zalozony"> | undefined, sezon: number):
   return lat > 0 && lat % 25 === 0 ? lat : null;
 }
 
+/** Sesja 7: złota naszywka mistrza Polski zamiast naszywki ligi na prawym rękawie (praktyka wg wikiEkstra, bez przepisu).
+ *  false — mistrz nosi tę samą naszywkę Ekstraklasy co pozostałe kluby (jedne rozgrywki = jeden znak; opaska = naszywka 1:1). */
+export const NASZYWKA_MISTRZA_NA_REKAWIE = false;
+
 /** Naszywki okolicznościowe na dzień meczu (lista może być pusta). Miejsce: nad herbem (piersNadHerbem) — poza polami
  *  ochronnymi śliniaczka i herbu ligi. Koszulki/elementy okolicznościowe wymagają zgody PZPN/PLP (Podręcznik art. 6 ust. 3);
  *  w pucharach UEFA — wyłącznie odznaki UEFA (art. 8.04c, 36–37), więc tam nic nie dodajemy. */
@@ -51,8 +55,11 @@ export function naszywkiOkolicznosciowe(s: S, r: Rozgrywki, klubId: string, data
   if (r.rodzaj === "uefa" || r.rodzaj === "reprezentacja") return [];
   const out: Naszywka[] = [];
   const k = s.kluby[klubId];
-  // mistrz Polski: złota naszywka Ekstraklasy — w meczach ligowych sezonu po tytule (praktyka Ekstraklasy S.A.)
-  if ((r.rodzaj === "liga" || r.rodzaj === "superpuchar") && r.poziom === 1 && aktualnyMistrzPolski(s, klubId))
+  // mistrz Polski: złota naszywka Ekstraklasy — w meczach ligowych sezonu po tytule (praktyka Ekstraklasy S.A.; źródło: wikiEkstra —
+  // „złota wersja naszywki dla aktualnego mistrza”, zdjęcia meczowe; przepisu brak — Regulamin Strojów Meczowych Ekstraklasy S.A. niepubliczny).
+  // Sesja 7 (gracz 25.12): jedne rozgrywki = jedna naszywka rękawa i jeden znak na opasce u WSZYSTKICH drużyn — wyłączone
+  // (NASZYWKA_MISTRZA_NA_REKAWIE); decyzja do potwierdzenia przez koordynatora (praktyka bez przepisu, kod zostaje).
+  if (NASZYWKA_MISTRZA_NA_REKAWIE && (r.rodzaj === "liga" || r.rodzaj === "superpuchar") && r.poziom === 1 && aktualnyMistrzPolski(s, klubId))
     out.push({ id: "mistrz", nazwa: `Mistrz Polski ${s.sezon - 1}/${String(s.sezon).slice(2)}`, emblemat: { typ: "zasob", klucz: "ekstraklasaZnak" }, miejsce: "rekawPrawy", maxCm2: 81, styl: { tlo: "#b8892b", obwodka: "#f3d27a", promien: 1.6, zlota: true }, pewnosc: "V2", zrodla: [zrodlo("wikiEkstra")], uwaga: "złota wersja naszywki ligi zamiast zwykłej — tylko w sezonie po tytule" });
   const zal = k ? k.zalozony ?? rokZalozenia(k.nazwa) : undefined; const jub = jubileusz({ zalozony: zal }, s.sezon);
   if (jub) out.push({ id: `jubileusz:${jub}`, nazwa: `${jub} lat klubu (${zal}–${s.sezon})`, emblemat: { typ: "tekst", tekst: `${jub} LAT`, tlo: "#c9a227", kolor: "#1a1a1a" }, miejsce: "piersNadHerbem", maxCm2: 12, styl: { obwodka: "#7a5c10", promien: 4 }, pewnosc: "V", zrodla: [zrodlo("pmBetclic2526")], uwaga: "koszulka/naszywka okolicznościowa (rocznica powstania klubu) za zgodą PZPN/PLP" });

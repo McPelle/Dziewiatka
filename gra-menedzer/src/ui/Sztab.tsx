@@ -9,7 +9,7 @@ import { charakterOsoby } from "../engine/charakter";
 import { Pressable, Text, View } from "react-native";
 import { useOdroczone, useStopniowo, wierszWirtualny } from "./ds/listaStopniowa"; // P6: wirtualizacja listy sztabu
 import { zl } from "./format";
-import { brakiLicencyjne, kosztSztabuNaKolejke, kwalifikacjaSztabu, NAZWA_ROLI, przedluzSztab, wymogiLicencyjne, ROLE_SZTABU, rynekSztabu, zatrudnijSztab, zwolnijSztab } from "../engine/sztab";
+import { brakiLicencyjne, dnaKandydataSztabu, kosztSztabuNaKolejke, kwalifikacjaSztabu, NAZWA_ROLI, przedluzSztab, wymogiLicencyjne, ROLE_SZTABU, rynekSztabu, zatrudnijSztab, zwolnijSztab } from "../engine/sztab";
 import { sciagnijTalent, wiekMinimalny } from "../engine/skauting";
 import { SkautPanel } from "./SkautPanel";
 import { NAZWA_KONTRAKTU, urodzony } from "../engine/swiat";
@@ -101,7 +101,7 @@ export function Sztab({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny:
                       {(() => { const w = wymogiLicencyjne(klub.poziom).find((x) => x.rola === r.rola); if (!w) return null; const ok = (czlonek?.poziom ?? 0) >= w.minPoziom; return <Text style={[st.maly, { fontSize: 11, color: ok ? K.zielony : K.czerwony }]}>{ok ? "✅" : "⚠️"} Wymóg licencyjny: {w.opis} (min. {gwiazdki(w.minPoziom)})</Text>; })()}
                       {czlonek ? (
                         <View style={[st.wiersz, { gap: 8, marginTop: 6, alignItems: "flex-start" }]}>
-                          <TwarzSztabu s={s} klubId={s.mojKlub} osobaId={`${imieINazwisko(czlonek)}`} seed={`${imieINazwisko(czlonek)}`} rozmiar={34} wiek={wiekOsoby(s, czlonek)} rola="sztab" dna={czlonek.dna ?? dnaOsoby("sztab", `${imieINazwisko(czlonek)}`)} />
+                          <TwarzSztabu s={s} klubId={s.mojKlub} osobaId={`${imieINazwisko(czlonek)}`} seed={`${imieINazwisko(czlonek)}`} rozmiar={34} wiek={wiekOsoby(s, czlonek)} rola="sztab" kraj={czlonek.kraj} dna={czlonek.dna ?? dnaOsoby("sztab", `${imieINazwisko(czlonek)}`)} />
                           <View style={{ flex: 1 }}>
                             <Text style={[st.tekst, { fontSize: 14 }]}>{narodowoscKraju(czlonek.kraj)?.flaga ?? "🇵🇱"} {czlonek.imie} {czlonek.nazwisko}</Text>
                             <Text style={[st.maly, { fontSize: 11 }]}>🎂 {urodzony(czlonek.id ?? czlonek.imie + czlonek.nazwisko, czlonek.wiek, s.sezon)}{czlonek.kraj && czlonek.kraj !== "Polska" ? ` · ${czlonek.kraj} · ${NAZWA_JEZYKA[jezykKraju(czlonek.kraj)]}, polski ${Math.round(czlonek.polski ?? 0)}%${(czlonek.polski ?? 0) < 55 ? " — bez tłumacza pracuje słabiej" : ""}` : ""}</Text>
@@ -149,7 +149,7 @@ export function Sztab({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny:
                       {rynek!.lista.map((kand, i) => (
                         <View key={kand.id ?? i} style={{ paddingVertical: 5, borderTopWidth: i ? 1 : 0, borderTopColor: K.linia }}>
                           <View style={[st.wiersz, { gap: 8 }]}>
-                            <TwarzSztabu s={s} klubId={null} osobaId={`${imieINazwisko(kand)}`} seed={`${imieINazwisko(kand)}`} rozmiar={30} wiek={wiekOsoby(s, kand)} rola="sztab" dna={kand.dna ?? dnaOsoby("sztab", `${imieINazwisko(kand)}`)} />
+                            <TwarzSztabu s={s} klubId={null} osobaId={`${imieINazwisko(kand)}`} seed={`${imieINazwisko(kand)}`} rozmiar={30} wiek={wiekOsoby(s, kand)} rola="sztab" kraj={kand.kraj} dna={dnaKandydataSztabu(kand)} />
                             <View style={{ flex: 1 }}>
                               <Text style={[st.tekst, { fontSize: 14 }]}>{narodowoscKraju(kand.kraj)?.flaga ?? "🇵🇱"} {kand.imie} {kand.nazwisko}</Text>
                               <Text style={[st.maly, { fontSize: 11 }]}>🎂 {urodzony(kand.id ?? kand.imie + kand.nazwisko, kand.wiek, s.sezon)}{kand.kraj && kand.kraj !== "Polska" ? ` · ${NAZWA_JEZYKA[jezykKraju(kand.kraj)]}, polski ${Math.round(kand.polski ?? 0)}%` : ""}</Text>

@@ -8,6 +8,7 @@ import { jezykKraju } from "./jezyki";
 import type { Klub, KontraktTyp, Pracownik, RolaSztabu, StanGry } from "./types";
 import { kosztSieciNaKolejke } from "./poprawkiGracza/siecSkautow";
 import { imieINazwisko } from "./odmiana";
+import { dnaOsoby } from "./dna"; // Z7
 import { bezImiennika } from "./osobyGenerowane/bariera";
 import { budzetKlubu } from "./generatorFinansow/budzet";
 import { pokrycieSystemu } from "./generatorFinansow/rownowaga";
@@ -206,6 +207,10 @@ export function rynekSztabu(s: StanGry, rola: RolaSztabu): Pracownik[] {
   return kand.map((p) => ({ ...p, pensja: pensjaSztabu(p.poziom, poziomKlubu) })).sort((a, b) => b.poziom - a.poziom);
 }
 
+/** Z7 (2.1.26): DNA kandydata z rynku wolnych — to samo na liście rynku (Sztab.tsx) i po zatrudnieniu (dotąd wolny bez DNA
+ *  dostawał po podpisie losowe DNA od strażnika zapewnijDna — inna twarz tej samej osoby w sztabie, na karcie i w rozmowie). */
+export const dnaKandydataSztabu = (p: Pick<Pracownik, "dna" | "imie" | "nazwisko">): number => p.dna ?? dnaOsoby("sztab", imieINazwisko(p));
+
 /** Zatrudnienie specjalisty z rynku (kontrakt na `lata` sezonów). Premia za podpis = 4 kolejki pensji. */
 export function zatrudnijSztab(s: StanGry, rola: RolaSztabu, kand: Pracownik, lata = 2): string | null {
   const klub = s.kluby[s.mojKlub];
@@ -220,7 +225,7 @@ export function zatrudnijSztab(s: StanGry, rola: RolaSztabu, kand: Pracownik, la
   // usuń kandydata z puli wolnych (po id)
   s.sztabWolni = (s.sztabWolni ?? []).filter((p) => p.id !== kand.id);
   klub.sztab[rola] = {
-    ...kand, rola, pensja,
+    ...kand, rola, pensja, dna: dnaKandydataSztabu(kand), // Z7: ta sama twarz co na rynku
     kontraktTyp: kontraktTyp(klub.poziom),
     kontraktDo: koniecUmowy(s, lata), // SIL-005: ostatni sezon umowy
   };
