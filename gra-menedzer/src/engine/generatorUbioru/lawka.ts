@@ -107,6 +107,8 @@ export interface UbiorSztabu {
   zrodla: string[];
 }
 
+/** Najmniejszy kontrast odzieży sztabu do strojów na boisku (przegladStrojow). */
+const PROG_SZTABU = 120;
 /** Kolor odzieży sztabu: barwy klubu, ale wyraźnie inny od koszulek zawodników (obu drużyn i bramkarzy) i sędziów — żeby
  *  sędziowie i transmisja nie pomylili osoby funkcyjnej z zawodnikiem (zasada rozróżnialności IFAB 4 / UEFA 9.01 — przepisy nie
  *  podają koloru stroju sztabu wprost; przyjęto kontrast ≥ 160 w sumie RGB, inaczej klubowy granat/grafit/czerń). */
@@ -116,7 +118,13 @@ export function kolorSztabu(barwy: [string, string], zawodnicy: string[], sedzio
   // sędzia, granatowi goście, grafitowy bramkarz) — neutralne kolory odzieży sztabu (biel, szarość, butelkowa zieleń, bordo, śliwka)
   const kand = [ciemny(barwy[0]), ciemny(barwy[1]), "#1b2233", "#2a2d33", "#111317", barwy[0], barwy[1], "#f2f2f2", "#8a9099", "#1f4d3a", "#5c1f2e", "#3d2b56", "#1e4f7a", "#6b4f2a", "#c77800", "#ad1457", "#4a148c"];
   const unikaj = [...zawodnicy, ...sedziowie];
-  const ok = kand.find((k) => unikaj.every((x) => roznica(k, x) >= 160)) ?? kand.reduce((a, b) => (Math.min(...unikaj.map((x) => roznica(b, x))) > Math.min(...unikaj.map((x) => roznica(a, x))) ? b : a));
+  // 2.2.0 (zgłoszenie: sztab w szarym): najpierw ciemny odcień PRAWDZIWEJ barwy klubu — bez przyciemnionej bieli (szarość) i żółci (oliwka) —
+  // potem granat, grafit i czerń z dodatkiem w barwie klubu. Pełny kontrast 160, dalej co najmniej PROG_SZTABU (kurtka i długie spodnie też
+  // odróżniają sztab od stroju meczowego — MODEL). Dopiero na końcu kolory spoza klubu.
+  const barwna = (h: string) => { const n = parseInt(h.replace("#", "").slice(0, 6), 16) || 0, r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255, mx = Math.max(r, g, b); return mx - Math.min(r, g, b) > 50 && !(r > 150 && g > 0.55 * r && b < 0.6 * g); };
+  const naj = (k: string) => Math.min(...unikaj.map((x) => roznica(k, x))), odcien = (h: string, f: number, jas = 0) => { const n = parseInt(h.replace("#", "").slice(0, 6), 16) || 0; return `#${[n >> 16 & 255, n >> 8 & 255, n & 255].map((v) => Math.round(v * f + jas * 255 * (1 - f)).toString(16).padStart(2, "0")).join("")}`; };
+  const bw = barwy.filter(barwna), klubowe = [...bw.map(ciemny), "#1b2233", "#2a2d33", "#111317", ...bw.flatMap((h) => [odcien(h, 0.3), odcien(h, 0.65), h, odcien(h, 0.6, 1)]), ...barwy];
+  const ok = klubowe.find((k) => naj(k) >= 160) ?? klubowe.find((k) => naj(k) >= PROG_SZTABU) ?? kand.filter((k) => k !== ciemny("#ffffff") && k !== "#8a9099").find((k) => naj(k) >= PROG_SZTABU) ?? kand.reduce((a, b) => (naj(b) > naj(a) ? b : a));
   const dod = [barwy[0], barwy[1], "#f2f2f2"].find((k) => roznica(k, ok) > 150) ?? "#f2f2f2";
   return { kolor: ok, dodatek: dod, barwy: [barwy[0], barwy[1]] };
 }
@@ -153,7 +161,7 @@ export function ubiorSztabu(osoba: OsobaUbioru, rola: RolaSztabuLawki, w: Warunk
   const zawodowe = reg.rozgrywki === "uefa" || reg.rozgrywki === "reprezentacja" || reg.rozgrywki === "ekstraklasa";
   const zimno = T < 6, chlodno = T < 13, upal = w.temp >= 26, deszcz = w.opad === "deszcz";
   const zr = [zrodloUbioru("uefa44")];
-  const baza = (gora: GoraSztabu, k = kolory.kolor): UbiorSztabu => ({ rola, gora, kolor: k, dodatek: kolory.dodatek, ...(kolory.barwy ? { barwyKlubu: kolory.barwy } : {}), spodnie: k, herb: true, czapka: zimno && y < 0.45 ? "zimowa" : "brak", szalik: zimno && y < 0.3, rekawiczki: T < 2 && y < 0.5, akcesoria: [], zrodla: zr });
+  const baza = (gora: GoraSztabu, k = kolory.kolor): UbiorSztabu => ({ rola, gora, kolor: k, dodatek: kolory.dodatek, ...(kolory.barwy ? { barwyKlubu: kolory.barwy } : {}), spodnie: k, herb: true, czapka: zimno && y < (T < 2 ? 0.8 : 0.45) ? "zimowa" : "brak", szalik: zimno && y < 0.3, rekawiczki: T < 2 && y < 0.75, akcesoria: [], zrodla: zr });
   let ub: UbiorSztabu;
   if (rola === "trener") {
     if (zawodowe && x < 0.62) { // garnitur (krawat albo bez), w zimnie płaszcz na garnitur
