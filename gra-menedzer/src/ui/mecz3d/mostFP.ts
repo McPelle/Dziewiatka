@@ -32,6 +32,9 @@ export interface ZrodloFP {
   minuta: (min: number) => MinutaFPWejscie;
   /** 2.1.24 (sesja 3, dopisane): AI zawodnika z zewnątrz dla odgrywacza hali (rdzeń: opcja `ai`) — np. ustawienie przy rzucie z 10 m
    *  (DFKSAF, Przepis 13) z engine/aiZawodnika3d/hala; brak = AI rdzenia jak dotąd */ ai?: import("./rdzen/hakAI").AiZewnetrzne;
+  /** 2.2.0 (sesja 3, H25): AI zespołu sędziowskiego ze źródła (futsal: engine/aiSedziow3d/hala z obsadą meczu — gesty time-outu
+   *  i odliczania 4 s); ma pierwszeństwo przed AI podanym przez scenę. Sędziowie tylko patrzą i sygnalizują — wynik bez zmian. */
+  aiSedziow?: (m: import("../../engine/aiSedziow3d").MigawkaSedziow) => import("../../engine/aiSedziow3d").DecyzjeSedziow;
 }
 
 /** MODEL: ustawienie 1-2-1 (fixo, dwa skrzydła, pivot) — sloty rdzenia, z których liczy się ustawienie do rozpoczęcia. */
@@ -92,7 +95,7 @@ export class MeczFP3D {
 /** Odgrywacz meczu hali / plaży: składy 5 × 5 ze źródła, ziarno z klucza meczu. Wymiary boiska i podłoże — z profilu dyscypliny
  *  (ustawDyscypline przed utworzeniem, jak w scenie). */
 export function odgrywaczFP(z: ZrodloFP, o: Partial<OpcjeOdgrywacza> = {}) {
-  return new Odgrywacz({ ...o, sklady: skladyFP(z), ziarno: o.ziarno ?? z.klucz, tryb: o.tryb ?? "skrot", dyscyplina: z.dyscyplina, ...(o.ai ?? z.ai ? { ai: o.ai ?? z.ai } : {}) });
+  return new Odgrywacz({ ...o, sklady: skladyFP(z), ziarno: o.ziarno ?? z.klucz, tryb: o.tryb ?? "skrot", dyscyplina: z.dyscyplina, ...(o.ai ?? z.ai ? { ai: o.ai ?? z.ai } : {}), ...(z.aiSedziow ? { aiSedziow: z.aiSedziow } : {}) });
 }
 
 /** Mecz hali / plaży dla sceny (MeczGrany3D, prop `hala`): źródło minut silnika sesji 3, nazwy drużyn, numery i nazwiska. */

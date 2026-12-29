@@ -6352,6 +6352,37 @@ async function sekcja100HalaSesja3() {
       const okL = UK.U_UBIOR.uLato.value === 0 && /sh\.uniforms\.uLato = U_UBIOR\.uLato/.test(k3) && /uLato > 0\.5 && d4 < 0\.7 && vLok\.y < 0\.02\) \? skora : spodnie/.test(k3)
         && /U_UBIOR\.uLato\.value = dys && o\.temp != null && o\.temp >= LATO_TLUMU \? 1 : 0/.test(g3) && /__zwolnij = \(\) => \{ cancelAnimationFrame\(raf\); U_UBIOR\.uLato\.value = 0;/.test(g3);
       ok(okL, "plaża latem (G58): tłum w szortach, klapkach i czapkach z daszkiem tylko na plaży (uLato z temperatury terminu), zerowane przy zwolnieniu sceny; 11 × 11 i hala bez zmian"); }
+    // 2.2.0 (H25, sesja 3): time-out i 4 sekundy WIDOCZNE w meczu 3D — źródło sceny futsalu (scenaMeczuFP) podaje rdzeniowi AI sędziów hali
+    // (aiSedziowMeczuFP z obsadą; mostFP: AI sędziów ze źródła ma pierwszeństwo) z sygnałami z minut silnika: time-out → gest „futsalCzas”,
+    // 4 sekundy (MeczFP.c4) → „futsalOdliczanie”, potem gwizdek i wskazanie wznowienia; napis TV przy 4 s. Minuty, gole i stan świata bez zmian.
+    { const SC = await import("../../src/ui/futsalPlaza/scenaMeczuFP"), MN = await import("../../src/engine/futsalPlaza/minutaFP"), TR = await import("../../src/ui/futsalPlaza/transmisjaFP"), RL = await import("../../src/engine/futsalPlaza/relacja");
+      const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
+      const F: any = FP.ligaFP(s, "fEkstra", 2027, undefined), P: any = FP.ligaFP(s, "pEkstra", 2027, undefined), ob: any = { nazwa: "H", dysc: "futsal", dl: 40, szer: 20, pojemnosc: 1000 };
+      let mTo: any = null, mC4: any = null, kTo = -1, kC4 = -1, minTo = -1, minC4 = -1;
+      for (let k = 0; k < 4 && !(mTo && mC4); k++) for (const [a, b] of F.terminarz[k]) { if (a < 0 || b < 0) continue; const m = FP.symulujMecz(s, F, k, a, b);
+        for (let mi = 0; mi < 40; mi++) { const w = MN.minutaFP(s, F, k, m, mi); if (!mTo && w.timeouty?.length && !w.czterySekundy?.length) { mTo = m; kTo = k; minTo = mi; } if (!mC4 && w.czterySekundy?.length && !w.timeouty?.length) { mC4 = m; kC4 = k; minC4 = mi; } } }
+      const obraz = () => JSON.stringify(s, (k, v) => (k === "kadryFP" ? undefined : v)), s0 = obraz(); // kadryFP — pamięć składów meczowych (liczona przy pierwszym czytaniu, ta sama z ziarna)
+      // migawka rdzenia w minucie sceny (t0 = start minuty), bez zdarzeń — tylko sygnały z minuty silnika
+      const mig = (t: number, t0: number): any => ({ t, t0, tryb: "skrot", boisko: { dl: 40, sz: 20 }, pilka: { p: [3, 0, 1], v: [0, 0, 0] }, druzyny: [{ sd: 0, kier: 1, zawodnicy: [] }, { sd: 1, kier: -1, zawodnicy: [] }], zdarzenia: [], sedziowie: [] });
+      const przebieg = (L: any, k: number, m: any, mi: number) => { const sc = SC.scenaMeczuFP(s, L, k, m, ob, [L.druzyny[m.a].nazwa, L.druzyny[m.b].nazwa]), z: any = sc.hala.zrodlo;
+        const w = z.minuta(mi), same = JSON.stringify(w) === JSON.stringify(MN.minutaFP(s, L, k, m, mi, z.sklady, z.lawka, { dl: 40 }));
+        const gesty: string[] = [], gw: number[] = []; for (let t = 100; t < 108; t += 0.05) { const d = z.aiSedziow?.(mig(t, 100)); for (const i of d?.intencje ?? []) { if (i.gest && !gesty.includes(i.gest.klip)) gesty.push(i.gest.klip); if (i.gwizdek && !gw.includes(i.gwizdek.t)) gw.push(i.gwizdek.t); } }
+        const nast = z.minuta(mi + 1); const poNowej: string[] = []; for (let t = 108; t < 116; t += 0.05) for (const i of z.aiSedziow?.(mig(t, 108)).intencje ?? []) if (i.gest && !poNowej.includes(i.gest.klip)) poNowej.push(i.gest.klip);
+        return { same, gesty, gw, poNowej, nast, ai: !!z.aiSedziow }; };
+      const rTo = mTo ? przebieg(F, kTo, mTo, minTo) : null, rC4 = mC4 ? przebieg(F, kC4, mC4, minC4) : null;
+      const okTo = !!rTo && rTo.same && rTo.ai && rTo.gesty.includes("futsalCzas") && !rTo.gesty.includes("futsalOdliczanie") && (rTo.nast.timeouty?.length || !rTo.poNowej.includes("futsalCzas"));
+      const okC4 = !!rC4 && rC4.same && rC4.gesty.includes("futsalOdliczanie") && rC4.gesty.includes("sedziaWskazanie") && rC4.gw.length >= 1 && !rC4.gesty.includes("futsalCzas");
+      // plaża: bez zmian (AI sędziów sceny, bez sygnałów futsalu); most: AI sędziów ze źródła przed AI sceny
+      const pm = FP.symulujMecz(s, P, 0, P.terminarz[0][0][0], P.terminarz[0][0][1]), scP: any = SC.scenaMeczuFP(s, P, 0, pm, { ...ob, dysc: "plaza" }, [P.druzyny[pm.a].nazwa, P.druzyny[pm.b].nazwa]);
+      const mo = czytaj("src/ui/mecz3d/mostFP.ts"), okMost = /\.\.\.\(z\.aiSedziow \? \{ aiSedziow: z\.aiSedziow \} : \{\}\) \}\);/.test(mo) && !scP.hala.zrodlo.aiSedziow;
+      // transmisja: napis przy każdym przekroczeniu 4 s (= MeczFP.c4), bez nowego napisu przy time-oucie (MostOprawyFP pokazuje „PRZERWA NA ŻĄDANIE”)
+      let okTr = true, n4 = 0, c4M = 0;
+      for (const m of [mTo, mC4].filter(Boolean)) { const k = m === mTo ? kTo : kC4, nz: [string, string] = [F.druzyny[m.a].nazwa, F.druzyny[m.b].nazwa], sc = SC.scenaMeczuFP(s, F, k, m, ob, nz), z = sc.hala.zrodlo;
+        const tr = new TR.TransmisjaFP(s, { L: F, kol: k, m, nazwy: nz, sklady: z.sklady, lawka: z.lawka }, { gol: "pelna", kartka: "pelna", statystyki: "brak" } as any, RL.relacjaMeczu(s, F, k, m));
+        for (let mi = 0; mi < 40; mi++) { const g = tr.minuta(mi, MN.minutaFP(s, F, k, m, mi)).grafiki; n4 += g.filter((x: any) => /^PRZEKROCZONE 4 SEKUNDY · .+ · PIŁKA DLA RYWALA$/.test(x.napis ?? "")).length; okTr &&= !g.some((x: any) => /CZAS DLA DRUŻYNY/.test(x.napis ?? "")); }
+        c4M += (m.c4?.[0] ?? 0) + (m.c4?.[1] ?? 0); }
+      ok(okTo && okC4 && okMost && okTr && n4 === c4M && n4 > 0 && obraz() === s0,
+        `H25 — time-out i 4 sekundy widoczne w 3D: time-out (${kTo + 1}. kolejka, ${minTo + 1}. minuta) → gesty ${rTo?.gesty.join("/")}; 4 s (${kC4 + 1}. kolejka, ${minC4 + 1}. minuta) → ${rC4?.gesty.join("/")}, gwizdek ${rC4?.gw.length}; minuty sceny = minutaFP (${rTo?.same}/${rC4?.same}); plaża i most ${okMost}; napisy 4 s ${n4} = MeczFP.c4 ${c4M}; time-out ${okTo} (po nowej minucie: ${rTo?.poNowej.join("/") || "—"}), 4 s ${okC4}, transmisja ${okTr}, świat bez zmian ${obraz() === s0}`); }
     // 2.1.27 (G118, sesja 3): punkty za mecz na plaży — 3 w czasie gry, 2 po dogrywce, 1 po karnych, 0 porażka (regulamin rozgrywek piłki
     // plażowej PZPN 2026, art. 8 ust. 1; MP — art. 2 ust. 3 pkt 2 i art. 8); ta sama reguła we wszystkich tabelach plaży (liga, finały MP,
     // grupy Pucharu Polski, turnieje międzynarodowe i klubowe w tle) i 1:1 w każdej karierze (jeden moduł silnika); futsal 3/1/0
