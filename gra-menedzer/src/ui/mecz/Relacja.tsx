@@ -30,6 +30,8 @@ import { PowtorkaMeczu } from "./PowtorkaMeczu"; // P50
 import { statystykiWyniku } from "../../engine/statystykiMeczu";
 import { rozbicieZWyniku } from "../../engine/rozbicieNoty";
 import { kaskada } from "../ds/ruch";
+import { OPIS_PREMII, sumaPremiiMeczu } from "../../engine/kontrakty/premieMeczu"; // punkt 41
+import { mojZawodnik } from "../../engine/karieraZawodnika/wspolne";
 
 /** Znak zdarzenia w przebiegu meczu: ikona wektorowa (gol, zmiana, kontuzja, VAR) albo kartka w kolorze (zamiast emoji). */
 function ZnakZdarzenia({ typ }: { typ: string }) {
@@ -106,6 +108,7 @@ export function Relacja({ s, w, tytul }: { s: StanGry; w: Wynik; tytul?: string 
         {(w.zdarzenia ?? []).filter((z) => z.typ !== "zawieszenie" && z.typ !== "karny").length === 0 && <Text style={[st.maly, { textAlign: "center" }]}>Bez bramek i kontuzji.</Text>}
         {w.kara ? <Text style={[st.maly, { textAlign: "center", marginTop: 6, color: K.czerwony }]}>Kary dyscyplinarne za kartki (taryfikator PZPN/ZPN): {zl(-w.kara)}</Text> : null}
       </View>
+      <PremieMeczu s={s} w={w} /* punkt 41: premie wypłacone za ten mecz (raport meczu — engine/kontrakty/premieMeczu) */ />
       {w.sedzia && (
         <View style={{ marginTop: 6 }}>
           <TytulSekcji wKarcie tytul="Sędziowie" />
@@ -133,6 +136,28 @@ export function Relacja({ s, w, tytul }: { s: StanGry; w: Wynik; tytul?: string 
 }
 
 /** Statystyka meczu jak w grach konsolowych: wartości po bokach, etykieta pośrodku, pod spodem dwustronny pasek proporcji. */
+/** Punkt 41: premie wypłacone za mecz (Wynik.premie — zapis z miejsc wypłaty). Menedżer: wszystkie premie klubu;
+ *  kariera zawodnika: tylko premie z jego kontraktu. */
+function PremieMeczu({ s, w }: { s: StanGry; w: Wynik }) {
+  let ja: string | undefined;
+  if (s.karieraZawodnika) { try { ja = mojZawodnik(s)?.id; } catch { ja = undefined; } if (!ja) return null; }
+  const lista = (w.premie ?? []).filter((p) => ja == null || p.id === ja);
+  if (!lista.length) return null;
+  const kto = (id?: string) => { const z = id ? s.zawodnicy[id] : undefined; return id ? (z ? `${z.imie ? `${z.imie[0]}. ` : ""}${z.nazwisko}` : "—") : "Drużyna"; };
+  return (
+    <View style={{ marginTop: 6 }}>
+      <TytulSekcji wKarcie tytul={ja ? "Twoje premie za mecz" : "Premie za mecz"} licznik={lista.length} />
+      {lista.map((p, i) => (
+        <View key={`${p.id ?? "d"}-${p.za}-${i}`} style={[st.wiersz, { minHeight: 28 }]}>
+          <Text style={[st.maly, { flex: 1, color: KOL.tekst }]} numberOfLines={1}>{ja ? "" : `${kto(p.id)} — `}{OPIS_PREMII[p.za]}{p.ile > 1 ? ` ×${p.ile}` : ""}</Text>
+          <Text style={[st.maly, { fontWeight: "800", color: KOL.tekst }]}>{zl(p.kwota)}</Text>
+        </View>
+      ))}
+      <Text style={[st.maly, { textAlign: "right", marginTop: 2, color: KOL.tekst2 }]}>Razem: {zl(sumaPremiiMeczu({ premie: lista }))}</Text>
+    </View>
+  );
+}
+
 /** Oceny Twoich zawodników z ostatniego meczu (1–10) + zawodnik meczu. */
 function OcenyMeczu({ s, w }: { s: StanGry; w: Wynik }) {
   const [otwarty, setOtwarty] = useState<string | null>(null); // P46: rozbicie noty po dotknięciu wiersza

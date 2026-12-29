@@ -48,7 +48,8 @@ import { moznaPuchar, rundaPucharu, rundaPucharuAI, terminZimowyPucharu, type Pu
 import { generujKonferencje } from "./sezon";
 import { dzienRozegranegoZaleglego, przesunZaleglyGracza, zapiszDzienZaleglegoGracza, zaleglyGraczaWTygodniu, type ZaleglyMecz } from "./zalegleMecze"; // [rozgrywki] 2.1.22 (d2, etap 1B)
 import "./silnikSymulacja"; // rejestracja meczów tła modelem meczu na żywo (hak w sezon.ts)
-import { ileKolejek, kontekstTreningu, przygotujBarazeGracza, rozwojTreningowy, ustawHakKalendarzaZmianyKlubu, zagrajKolejke, rozegrajZalegle } from "./sezon";
+import { ileKolejek, kontekstTreningu, przygotujBarazeGracza, rozwojTreningowy, ustawHakKalendarzaZmianyKlubu, zagrajKolejke, rozegrajZalegle, rozliczPremieKontraktowe } from "./sezon";
+import { zapiszPremieMeczu, zbierajPremieMeczu } from "./kontrakty/premieMeczu"; // punkt 41
 import { dzienWydarzenKlubu } from "./wydarzeniaKlubu";
 import { ETYKIETA_ATRYB } from "./atrybuty";
 import { dataOkresu, dniRazem, dzienOkresu, nazwaDnia, rozpocznijOkres } from "./okres";
@@ -155,7 +156,9 @@ export function dzisiaj(s: StanGry): Dzien { return planTygodnia(s)[Math.min(s.d
 function rozegrajRundePucharuDnia(s: StanGry): string[] | null {
   const zLive = !!s.meczLivePuchar;
   uzgodnij(s, "inne", "przed-pucharem");
+  const premie = zbierajPremieMeczu(); // punkt 41: premie za mecz pucharu → raport meczu (ekran po meczu)
   const r = rundaPucharu(s); if (s.puchar) s.puchar.grano = s.sezon * 100 + s.kolejka;
+  if (r.rozegrano) rozliczPremieKontraktowe(s, s.mojKlub); zapiszPremieMeczu(r.rozegrano ? r.wynik : undefined, premie());
   uzgodnij(s, "nagrody", "puchar-dzien"); // bilety i premie PZPN za rundę
   if (!r.rozegrano || !r.wynik) return null;
   const w = r.wynik; const uS = w.dom === s.mojKlub; const moje = uS ? w.gd : w.gg, ich = uS ? w.gg : w.gd;

@@ -302,6 +302,9 @@ export interface Klub {
   trenerCialoId?: string; // id trenera, dla którego policzono wzrost/wagę (zmiana trenera = nowe liczby)
 }
 
+/** Punkt 41: premia wypłacona za mecz (zapis w raporcie meczu — engine/kontrakty/premieMeczu). `id` — zawodnik; bez `id` — drużyna. */
+export interface PremiaMeczu { id?: string; za: "golSzczebla" | "gol" | "wystep" | "punkty" | "zwyciestwo"; ile: number; kwota: number }
+
 export interface Wynik {
   dom: string;
   gosc: string;
@@ -309,6 +312,7 @@ export interface Wynik {
   gg: number;
   zdarzenia?: Zdarzenie[]; // tylko mecze gracza
   kara?: number; // kara dyscyplinarna Twojego klubu za kartki w tym meczu (zł, PZPN)
+  premie?: PremiaMeczu[]; // punkt 41: premie wypłacone przez Twój klub za ten mecz (engine/kontrakty/premieMeczu)
   anulowany?: boolean; // wynik anulowany (drużyna wycofana w rundzie jesiennej) — nie liczy się do tabeli
   walkower?: boolean; // wynik zweryfikowany jako walkower (bez protestu do Wydziału Gier)
   karne?: [number, number]; // puchar: seria rzutów karnych (trafione gospodarzy, gości) — gd/gg mają wtedy +1 dla zwycięzcy serii (puchar.ts)

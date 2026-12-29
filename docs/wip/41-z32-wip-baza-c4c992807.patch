@@ -1,0 +1,396 @@
+diff --git a/gra-menedzer/scripts/klauzule-kontraktow/tester.ts b/gra-menedzer/scripts/klauzule-kontraktow/tester.ts
+index 658797952..27ebcf806 100644
+--- a/gra-menedzer/scripts/klauzule-kontraktow/tester.ts
++++ b/gra-menedzer/scripts/klauzule-kontraktow/tester.ts
+@@ -9,13 +9,18 @@
+ //    ustawione w negocjacji i wypłacane tym samym kodem co u klubów AI; zakup bez rozmów (odstępne, odkup) — oczekiwania
+ //    zawodnika wg reguły umów AI, premie poprzedniego klubu nie przechodzą;
+ //  • P68: dane ekranu „Ile mamy na sprzedanych” zgodne z Zawodnik.odsprzedaz, prawami odkupu/pierwokupu i księgą;
++//  • punkt 41: premie za mecz na ekranie po meczu (Wynik.premie — engine/kontrakty/premieMeczu) = przyrost księgi „premie”
++//    w kolejce i ubytek kasy w miejscu wypłaty; obie kariery (menedżer — premie klubu, zawodnik — jego własne);
+ //  • determinizm: ten sam scenariusz z tym samym ziarnem → identyczny wynik.
+ //   npx tsx scripts/klauzule-kontraktow/tester.ts
+ import { ustawZiarno } from "../testy-gry/srodowisko"; // MUSI być pierwsze
+ import { readFileSync } from "node:fs";
+ import { SCIEZKI } from "../../src/data/sciezki";
+ import { nowaGra } from "../../src/engine/swiat";
+-import { cenaWywolawcza, negocjujTransfer, oknoOtwarte, rozliczPremieKontraktowe, rozpocznijKariere, wykupKlauzula } from "../../src/engine/sezon";
++import { cenaWywolawcza, negocjujTransfer, oknoOtwarte, rozliczPremieKontraktowe, rozpocznijKariere, wykupKlauzula, zagrajKolejke } from "../../src/engine/sezon";
++import { premiePunktoweKolejki } from "../../src/engine/kontrakty/zapisy";
++import { sumaPremiiMeczu, zbierajPremieMeczu } from "../../src/engine/kontrakty/premieMeczu";
++import { swiatDlaKreatora, klubyStartowe, stworzKariereZawodnika, mojZawodnik, dalejDzienZawodnika } from "../../src/engine/karieraZawodnika";
+ import { decyzjaMedyczna, przetworzNegocjacje, zaproponujKontrakt, zlozOferte, type WarunkiKontraktu } from "../../src/engine/transfery";
+ import { premieUmowy, premieUmowyAI } from "../../src/engine/aiKlubu/premieUmowy";
+ import { migawkaZapisow, rozliczZapisySezonu, ustawZapisy, zapisyZawodnika } from "../../src/engine/kontrakty/zapisy";
+@@ -31,7 +36,7 @@ import { rng, type Rng } from "../../src/engine/generatorRynku/los";
+ import { stanKsiegi, uzgodnij } from "../../src/engine/ksiegaFinansow/ksiega";
+ import { klauzulaKwota, wycenaTransferowa } from "../../src/engine/rynekTransferowy/wycena";
+ import { warunkiKlubu } from "../../src/engine/kontrakty/warunki";
+-import type { Klub, StanGry, Zawodnik } from "../../src/engine/types";
++import type { Klub, StanGry, Wynik, Zawodnik } from "../../src/engine/types";
+ 
+ const log = console.log; console.log = () => {}; console.warn = () => {};
+ const bledy: string[] = [];
+@@ -234,6 +239,51 @@ log("— determinizm");
+ const r2 = scenariusz(7);
+ ok(JSON.stringify(r1) === JSON.stringify(r2), "ten sam scenariusz z tym samym ziarnem → te same wypłaty i kasy klubów");
+ 
++// Punkt 41: premie za mecz na ekranie po meczu (ui/mecz/Relacja → PremieMeczu czyta Wynik.premie) — obie kariery
++function premieZaMecz(kariera: "menedżer" | "zawodnik", ziarno: number) {
++  ustawZiarno(ziarno);
++  let s: StanGry;
++  if (kariera === "menedżer") { s = nowaGra("Tester Premii", SCIEZKI.find((x) => x.id === "krakow-i")!); rozpocznijKariere(s, s.ligi[1].kluby[0]); s.taktyka.auto = true; } // I liga: premia za gola wg szczebla
++  else { s = swiatDlaKreatora("krakow-i"); const kl = klubyStartowe(s, "amator")[0]!; s = stworzKariereZawodnika(s, { imie: "Piotr", nazwisko: "Premiowy", dataUr: "01.03.2004", pozS: "SP", noga: "prawa", wzrost: 182, start: "amator", klubId: kl.klubId, numer: 9 });
++    for (let d = 0; d < 60 && s.kolejka < 1; d++) dalejDzienZawodnika(s); } // po 1. kolejce: postać zawodnika w składzie (trener)
++  const m = s.kluby[s.mojKlub]; const ja = kariera === "zawodnik" ? mojZawodnik(s).id : undefined;
++  // umowy kadry: premie za gola i występ (bonusy) i za punkty (zapis umowy) — liczniki wyrównane, płaci tylko ten mecz
++  for (const id of m.zawodnicy) { const z = s.zawodnicy[id]; if (!z) continue; z.bonusy = { gol: 1_000, mecz: 150 }; z.bonusLicz = { g: z.gole, m: z.mecze };
++    ustawZapisy(s, z, { premiaPunkt: 40 } as unknown as WarunkiKontraktu, m.id); const x = zapisyZawodnika(z); if (x) x.mLicz = z.mecze; }
++  uzgodnij(s, "inne"); // księga śledzi klub gracza od teraz
++  const prem = () => stanKsiegi(s).kluby[m.id]?.sumy.premie?.[1] ?? 0;
++  let pr0 = prem(); const r = s.kolejka, rp0 = s.relacjaPuchar;
++  if (ja) for (let d = 0; d < 14 && s.kolejka === r; d++) { pr0 = prem(); dalejDzienZawodnika(s); } // kariera zawodnika: dzień po dniu, księga z dnia meczu
++  else zagrajKolejke(s);
++  let w: Wynik | undefined; for (const l of s.ligi) { w = l.wyniki[r]?.find((x) => x.dom === m.id || x.gosc === m.id); if (w) break; }
++  // runda pucharu w ramach kolejki (kariera zawodnika: drugi mecz dnia) — osobny raport z własnymi premiami
++  const wp = s.relacjaPuchar && s.relacjaPuchar !== rp0 && s.relacjaPuchar.w !== w ? s.relacjaPuchar.w : undefined;
++  const suma = w ? sumaPremiiMeczu(w) + (wp ? sumaPremiiMeczu(wp) : 0) : -1, dks = prem() - pr0;
++  ok(!!w && suma > 0 && suma === dks, `P41 ${kariera}: premie na ekranach po meczach kolejki = przyrost księgi „premie” w kolejce (${suma} / ${dks} zł; liga ${(w?.premie ?? []).length} pozycji${wp ? `, puchar ${(wp.premie ?? []).length}` : ""})`);
++  const gole = (w?.zdarzenia ?? []).filter((e) => e.typ === "gol" && e.klubId === m.id);
++  const golU = (w?.premie ?? []).filter((p) => p.za === "gol").reduce((a, p) => a + p.ile, 0);
++  ok(golU === gole.length && (w?.premie ?? []).filter((p) => p.za === "gol").every((p) => p.kwota === p.ile * 1_000), `P41 ${kariera}: premie z umowy za gole — tyle, ile goli w meczu (${golU} / ${gole.length}), stawka z kontraktu`);
++  const wyst = (w?.premie ?? []).filter((p) => p.za === "wystep");
++  ok(wyst.length > 0 && wyst.every((p) => p.ile === 1 && p.kwota === 150 && (w?.oceny ?? []).some((o) => o.id === p.id)), `P41 ${kariera}: premie za występ — zawodnicy, którzy zagrali (${wyst.length})`);
++  const moje = w?.dom === m.id ? w.gd : w?.gg ?? 0, ich = w?.dom === m.id ? w.gg : w?.gd ?? 0, pkt = moje > ich ? 3 : moje === ich ? 1 : 0;
++  const pkP = (w?.premie ?? []).filter((p) => p.za === "punkty");
++  ok(pkt === 0 ? pkP.length === 0 : pkP.length === wyst.length && pkP.every((p) => p.ile === pkt && p.kwota === 40 * pkt), `P41 ${kariera}: premie za punkty z zapisu umowy (${pkt} pkt, ${pkP.length} zawodników)`);
++  if (ja) { const moja = sumaPremiiMeczu(w!, ja); const z = s.zawodnicy[ja];
++    ok((w?.oceny ?? []).some((o) => o.id === ja) && moja === (w?.premie ?? []).filter((p) => p.id === ja).reduce((a, p) => a + p.kwota, 0) && moja >= 150, `P41 zawodnik: własne premie z jego kontraktu na ekranie (${moja} zł; zagrał: ${(w?.oceny ?? []).some((o) => o.id === ja)}, ${z.nazwisko})`); }
++  // kasa: ta sama kwota schodzi z kasy w miejscu wypłaty (rozliczPremieKontraktowe, premiePunktoweKolejki) i trafia do raportu
++  for (const id of m.zawodnicy) { const y = s.zawodnicy[id]; const x = y && zapisyZawodnika(y); if (x) x.mLicz = y.mecze; } // liczniki występów po pucharze wyrównane
++  const z = s.zawodnicy[ja ?? m.zawodnicy[0]!]!; z.bonusLicz = { g: z.gole, m: z.mecze }; z.gole += 2; z.mecze += 1;
++  const k0 = m.kasa, pr1 = prem(), koniec = zbierajPremieMeczu();
++  rozliczPremieKontraktowe(s); premiePunktoweKolejki(s, [{ dom: m.id, gosc: "-", gd: 1, gg: 0 }]);
++  const zebrane = koniec(); const sz = sumaPremiiMeczu({ premie: zebrane });
++  ok(sz === Math.round(k0 - m.kasa) && sz === prem() - pr1 && sz === 2 * 1_000 + 150 + 3 * 40, `P41 ${kariera}: zapis premii = ubytek kasy = przyrost księgi w miejscu wypłaty (${sz} / ${Math.round(k0 - m.kasa)} / ${prem() - pr1} zł)`);
++  return JSON.stringify(w?.premie ?? []) + `|${m.kasa}`;
++}
++{ const a = [premieZaMecz("menedżer", 41), premieZaMecz("zawodnik", 41)];
++  log("— P41 determinizm");
++  const b = [premieZaMecz("menedżer", 41), premieZaMecz("zawodnik", 41)];
++  ok(a[0] === b[0] && a[1] === b[1], "P41: ta sama kolejka z tym samym ziarnem → te same premie na ekranie i kasa (obie kariery)"); }
++
+ // Statycznie: każda ścieżka transferu definitywnego woła wspólną wypłatę (jeden silnik, gracz i AI, obie kariery)
+ const czyt = (p: string) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
+ const sciezki: [string, RegExp][] = [
+@@ -257,4 +307,4 @@ ok(/wykonajTransferAI\(s, z, stary, k/.test(czyt("src/engine/kontrakty/oferty.ts
+ ok(!/karieraZawodnika|mojKlub/.test(czyt("src/engine/sezon.ts").split("export function wyplacOdsprzedaz")[1]!.split("/** Sugerowana")[0]!.replace(/s\.mojKlub/g, "")), "wypłata sell-on nie rozróżnia trybów (tylko adresat wiadomości)");
+ 
+ if (bledy.length) { log(`\n✗ ${bledy.length} błędów`); process.exit(1); }
+-log("\nOK — klauzule kontraktów: sell-on w obie strony, odstępne szczebla, premie kupionych (P67), ekran praw ze sprzedaży (P68), jeden silnik");
++log("\nOK — klauzule kontraktów: sell-on w obie strony, odstępne szczebla, premie kupionych (P67), ekran praw ze sprzedaży (P68), premie za mecz na ekranie (P41), jeden silnik");
+diff --git a/gra-menedzer/src/engine/dzien.ts b/gra-menedzer/src/engine/dzien.ts
+index 2f73f9695..6957f1a04 100644
+--- a/gra-menedzer/src/engine/dzien.ts
++++ b/gra-menedzer/src/engine/dzien.ts
+@@ -48,7 +48,8 @@ import { moznaPuchar, rundaPucharu, rundaPucharuAI, terminZimowyPucharu, type Pu
+ import { generujKonferencje } from "./sezon";
+ import { dzienRozegranegoZaleglego, przesunZaleglyGracza, zapiszDzienZaleglegoGracza, zaleglyGraczaWTygodniu, type ZaleglyMecz } from "./zalegleMecze"; // [rozgrywki] 2.1.22 (d2, etap 1B)
+ import "./silnikSymulacja"; // rejestracja meczów tła modelem meczu na żywo (hak w sezon.ts)
+-import { ileKolejek, kontekstTreningu, przygotujBarazeGracza, rozwojTreningowy, ustawHakKalendarzaZmianyKlubu, zagrajKolejke, rozegrajZalegle } from "./sezon";
++import { ileKolejek, kontekstTreningu, przygotujBarazeGracza, rozwojTreningowy, ustawHakKalendarzaZmianyKlubu, zagrajKolejke, rozegrajZalegle, rozliczPremieKontraktowe } from "./sezon";
++import { zapiszPremieMeczu, zbierajPremieMeczu } from "./kontrakty/premieMeczu"; // punkt 41
+ import { dzienWydarzenKlubu } from "./wydarzeniaKlubu";
+ import { ETYKIETA_ATRYB } from "./atrybuty";
+ import { dataOkresu, dniRazem, dzienOkresu, nazwaDnia, rozpocznijOkres } from "./okres";
+@@ -155,7 +156,9 @@ export function dzisiaj(s: StanGry): Dzien { return planTygodnia(s)[Math.min(s.d
+ function rozegrajRundePucharuDnia(s: StanGry): string[] | null {
+   const zLive = !!s.meczLivePuchar;
+   uzgodnij(s, "inne", "przed-pucharem");
++  const premie = zbierajPremieMeczu(); // punkt 41: premie za mecz pucharu → raport meczu (ekran po meczu)
+   const r = rundaPucharu(s); if (s.puchar) s.puchar.grano = s.sezon * 100 + s.kolejka;
++  if (r.rozegrano) rozliczPremieKontraktowe(s, s.mojKlub); zapiszPremieMeczu(r.rozegrano ? r.wynik : undefined, premie());
+   uzgodnij(s, "nagrody", "puchar-dzien"); // bilety i premie PZPN za rundę
+   if (!r.rozegrano || !r.wynik) return null;
+   const w = r.wynik; const uS = w.dom === s.mojKlub; const moje = uS ? w.gd : w.gg, ich = uS ? w.gg : w.gd;
+diff --git a/gra-menedzer/src/engine/kontrakty/premieMeczu.ts b/gra-menedzer/src/engine/kontrakty/premieMeczu.ts
+new file mode 100644
+index 000000000..e6128c9c1
+--- /dev/null
++++ b/gra-menedzer/src/engine/kontrakty/premieMeczu.ts
+@@ -0,0 +1,35 @@
++// Punkt 41: premie wypłacone za mecz — zapis w raporcie meczu (Wynik.premie), z miejsc, w których premie naprawdę schodzą
++// z kasy klubu gracza (bez drugiego liczenia): premia za gola wg szczebla (mecz.ts), premie z umowy za gole i występy
++// (sezon.rozliczPremieKontraktowe), premie za punkty z zapisów umowy (kontrakty/zapisy.premiePunktoweKolejki), premia za
++// zwycięstwo w klasach A–C (realia.tydzienRealiow2). Okno zbierania: kolejka ligi gracza (zagrajKolejke) i jego mecz zaległy.
++// Ekran po meczu (ui/mecz/Relacja — menedżer; kariera zawodnika — tylko jego własne pozycje) czyta Wynik.premie.
++import type { PremiaMeczu, StanGry, Wynik } from "../types";
++
++let zbior: PremiaMeczu[] | null = null;
++
++/** Zapis wypłaconej premii — tylko klub gracza i tylko w otwartym oknie zbierania (poza nim nic nie robi). */
++export function notujPremie(s: StanGry, klubId: string, za: PremiaMeczu["za"], kwota: number, id?: string, ile = 1): void {
++  if (!zbior || klubId !== s.mojKlub || !(kwota > 0)) return;
++  const p = zbior.find((x) => x.za === za && x.id === id);
++  if (p) { p.ile += ile; p.kwota += kwota; } else zbior.push(id ? { id, za, ile, kwota } : { za, ile, kwota });
++}
++
++/** Otwiera okno zbierania; zwraca funkcję, która je zamyka i oddaje zebrane premie (okna mogą się zagnieżdżać). */
++export function zbierajPremieMeczu(): () => PremiaMeczu[] {
++  const poprzedni = zbior; const moj: PremiaMeczu[] = []; zbior = moj;
++  return () => { zbior = poprzedni; return moj; };
++}
++
++/** Wpisuje premie do raportu meczu (puste — bez pola, jak Wynik.kara). */
++export function zapiszPremieMeczu(w: Wynik | undefined, premie: PremiaMeczu[]): void {
++  if (w && premie.length) w.premie = premie;
++}
++
++/** Suma premii meczu (opcjonalnie tylko jednego zawodnika — kariera zawodnika). */
++export const sumaPremiiMeczu = (w: Pick<Wynik, "premie">, id?: string): number =>
++  (w.premie ?? []).filter((p) => id == null || p.id === id).reduce((a, p) => a + p.kwota, 0);
++
++export const OPIS_PREMII: Record<PremiaMeczu["za"], string> = {
++  golSzczebla: "za gola (stawka szczebla)", gol: "za gola (umowa)", wystep: "za występ (umowa)",
++  punkty: "za punkty (zapis umowy)", zwyciestwo: "za zwycięstwo — premia drużyny",
++};
+diff --git a/gra-menedzer/src/engine/kontrakty/zapisy.ts b/gra-menedzer/src/engine/kontrakty/zapisy.ts
+index a7e097f9d..f2fddb449 100644
+--- a/gra-menedzer/src/engine/kontrakty/zapisy.ts
++++ b/gra-menedzer/src/engine/kontrakty/zapisy.ts
+@@ -10,6 +10,7 @@
+ import type { Klub, StanGry, Zawodnik } from "../types";
+ import type { WarunkiKontraktu } from "../transfery";
+ import type { Klauzula } from "../futsalPlaza/typy";
++import { notujPremie } from "./premieMeczu"; // punkt 41: premie meczu w raporcie
+ import { haszDna } from "../dna";
+ import { zl } from "../losuj";
+ import { osobaFPOdczyt } from "../futsalPlaza/stan";
+@@ -307,7 +308,7 @@ export function premiePunktoweKolejki(s: StanGry, wyniki: readonly { dom: string
+         const z = s.zawodnicy[zid]; const x = z && zapisyZawodnika(z); if (!x?.premiaPunkt) continue;
+         const zagral = (z.mecze ?? 0) > (x.mLicz ?? 0); x.mLicz = z.mecze ?? 0;
+         if (!zagral || !pkt || w.walkower) continue;
+-        const kw = x.premiaPunkt * pkt; k.kasa -= kw; if (s.ksiega?.kluby[k.id]) ksieguj(s, k.id, -kw, "premie");
++        const kw = x.premiaPunkt * pkt; k.kasa -= kw; if (s.ksiega?.kluby[k.id]) ksieguj(s, k.id, -kw, "premie"); notujPremie(s, k.id, "punkty", kw, zid, pkt);
+         const p = s.kontrakty?.portfele?.[zid]; if (p) { p.saldo += kw; p.premie += kw; }
+         if (k.id === s.mojKlub) mojaSuma += kw;
+       }
+diff --git a/gra-menedzer/src/engine/mecz.ts b/gra-menedzer/src/engine/mecz.ts
+index 4f16e55a2..39a363148 100644
+--- a/gra-menedzer/src/engine/mecz.ts
++++ b/gra-menedzer/src/engine/mecz.ts
+@@ -455,7 +455,8 @@ const liderNaBoisku = (s: StanGry, linia: string[]) => linia.some((id) => s.zawo
+ /** Obserwatorzy rozegranych meczów (szybka symulacja i mecz na żywo) — testy spójności statystyk (scripts/statystyki/tester.ts)
+  *  oraz minuty zawodników klubów wielozespołowych (engine/rezerwyKlubu/minuty.ts: 450 min w półroczu, zasada 48 h). */
+ import { sluchaczeMeczu, type ObserwatorMeczu } from "./rezerwyKlubu/sluchacze"; // liść: bez cyklu importów
+-import { PREMIA_ZA_GOLA } from "./generatorFinansow/stawki"; // łatka 1.6: premia za gola wg szczebla (III liga 500 zł)
++import { PREMIA_ZA_GOLA } from "./generatorFinansow/stawki";
++import { notujPremie } from "./kontrakty/premieMeczu"; // punkt 41: premie meczu w raporcie (ekran po meczu) // łatka 1.6: premia za gola wg szczebla (III liga 500 zł)
+ import { bonusOpanowaniaRytualu, mnoznikFauliRywala, mnoznikKartekCharakteru, wplywStylu } from "./tozsamosc/rdzen"; // łatka 2.1.10: charakter (porywczy — dyskusje z sędzią i kartki); 2.1.11: styl gry i rytuał (te same funkcje co mecz na żywo)
+ export { sluchaczeMeczu, type ObserwatorMeczu };
+ export const obserwatorzyMeczu: ObserwatorMeczu[] = [];
+@@ -897,7 +898,7 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
+       strzelec.forma = Math.min(5, strzelec.forma + 0.6); // gol napędza gorącą passę
+       // Premia kontraktowa za gola (zawodowcy, poziom 1–4) — wypłacana z kasy klubu, podnosi morale.
+       { const pr = PREMIA_ZA_GOLA[s.kluby[d.klubId].poziom - 1] ?? 0;
+-        if (pr) { s.kluby[d.klubId].kasa -= pr; strzelec.morale = Math.min(100, strzelec.morale + 1); } }
++        if (pr) { s.kluby[d.klubId].kasa -= pr; notujPremie(s, d.klubId, "golSzczebla", pr, strzelec.id); strzelec.morale = Math.min(100, strzelec.morale + 1); } }
+       goleM.set(strzelec.id, (goleM.get(strzelec.id) ?? 0) + 1);
+       const ev: Zdarzenie = { min, klubId: d.klubId, typ: "gol", zawodnikId: strzelec.id, opis: karny ? "rzut karny" : wolny ? "rzut wolny" : rozny ? "główką po rzucie rożnym" : rodz === "glowa" ? "główką" : rodz === "dystans" ? "strzał z dystansu" : "" };
+       zdarzenia.push(ev);
+@@ -1249,7 +1250,7 @@ export function meczZeScenariusza(s: StanGry, m: import("./meczNaZywo").MeczLive
+     if (g.typ === "samoboj") { zdarzenia.push({ min: g.min, klubId: g.klubId, typ: "samoboj", zawodnikId: g.strzelec, opis: "gol samobójczy", ...czasZ(g) }); continue; }
+     const z = s.zawodnicy[g.strzelec]; if (!z) continue;
+     if (wInnymZespole(z, g.klubId)) z.goleRezerwy = (z.goleRezerwy ?? 0) + 1; else z.gole++; z.goleKariera = (z.goleKariera ?? 0) + 1; z.forma = Math.min(5, z.forma + 0.6);
+-    const pr = PREMIA_ZA_GOLA[s.kluby[g.klubId].poziom - 1] ?? 0; if (pr) { s.kluby[g.klubId].kasa -= pr; z.morale = Math.min(100, z.morale + 1); }
++    const pr = PREMIA_ZA_GOLA[s.kluby[g.klubId].poziom - 1] ?? 0; if (pr) { s.kluby[g.klubId].kasa -= pr; notujPremie(s, g.klubId, "golSzczebla", pr, z.id); z.morale = Math.min(100, z.morale + 1); }
+     goleM.set(z.id, (goleM.get(z.id) ?? 0) + 1);
+     zdarzenia.push({ min: g.min, klubId: g.klubId, typ: "gol", zawodnikId: z.id, opis: g.typ === "karny" ? "rzut karny" : opisSposobuZKodu(g.akcja), ...(g.akcja ? { akcja: g.akcja } : {}), ...czasZ(g) }); // kod akcji z relacji na żywo (generatorAkcji/tla.ts)
+     if (g.typ === "karny") zdarzenia.push({ min: g.min, klubId: g.klubId, typ: "karny", zawodnikId: z.id, opis: "wykorzystany", ...czasZ(g) });
+diff --git a/gra-menedzer/src/engine/realia.ts b/gra-menedzer/src/engine/realia.ts
+index dff67c6b6..6c8c3059d 100644
+--- a/gra-menedzer/src/engine/realia.ts
++++ b/gra-menedzer/src/engine/realia.ts
+@@ -22,6 +22,7 @@ import { zezwolenieNaImprezy } from "./bezpieczenstwo";
+ import { GWARA_GEN } from "../data/wojewodztwaGen";
+ import { doMiejscowosci, zMiejscowosci } from "./audyt2026/miejsce";
+ import { czKlubu } from "./audyt2026/rodzaj";
++import { notujPremie } from "./kontrakty/premieMeczu"; // punkt 41: premie meczu w raporcie
+ const moj = (s: StanGry) => s.kluby[s.mojKlub];
+ const kadra = (s: StanGry): Zawodnik[] => moj(s).zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean);
+ /** Typ mojej ligi wg nazwy (numer szczebla różni się między województwami — np. w MZPN okręgówka to poziom 7). */
+@@ -199,7 +200,7 @@ export function tydzienRealiow2(s: StanGry, r: number, n: number): string[] {
+     if (wr) out.push(`🏠 ${imieINazwisko(wr)} (${wr.wiek} l.), wychowanek klubu, jest bez kontraktu i chce zakończyć karierę „u siebie” — oczekuje skromnych warunków (Transfery → Wolni).`);
+   }
+   // #65 Premie za zwycięstwa w klasach A–C (zamiast pensji): zarząd wypłaca „za wygraną".
+-  if (wynik && klasaAC(s) && moje > ich && !wynik.walkower) { const kw = KADRA_MECZOWA_PREMII * PREMIA_ZWYCIESTWA_AMATOROW[typMojejLigi(s) as "A" | "B" | "C"]; k.kasa -= kw; ksieguj(s, k.id, -kw, "premie"); /* łatka 1.6: te same stawki płacą kluby AI (generatorFinansow premieZwyciestwAmatorow) */ for (const id of s.taktyka.sklad) { const x = s.zawodnicy[id]; if (x) x.morale = Math.min(100, x.morale + 1); } if (r % 5 === 0) out.push(`💵 Premia za zwycięstwo dla zespołu: ${zl(kw)} (w klasach A–C zawodnicy grają za premie meczowe).`); }
++  if (wynik && klasaAC(s) && moje > ich && !wynik.walkower) { const kw = KADRA_MECZOWA_PREMII * PREMIA_ZWYCIESTWA_AMATOROW[typMojejLigi(s) as "A" | "B" | "C"]; k.kasa -= kw; ksieguj(s, k.id, -kw, "premie"); notujPremie(s, k.id, "zwyciestwo", kw); /* łatka 1.6: te same stawki płacą kluby AI (generatorFinansow premieZwyciestwAmatorow) */ for (const id of s.taktyka.sklad) { const x = s.zawodnicy[id]; if (x) x.morale = Math.min(100, x.morale + 1); } if (r % 5 === 0) out.push(`💵 Premia za zwycięstwo dla zespołu: ${zl(kw)} (w klasach A–C zawodnicy grają za premie meczowe).`); }
+   // #68 Konflikt z prezesem: ultimatum po serii porażek.
+   if ((k.seria ?? 0) <= -5 && s.zarzad < 40 && gw._ultimatum == null && szansa(0.6)) { gw._ultimatum = r; s.zarzad = Math.max(0, s.zarzad - 3); out.push(`📞 Prezes stawia ultimatum: „Dwa najbliższe mecze muszą przynieść punkty, inaczej rozmawiamy o przyszłości trenera.”`); }
+   // #73 Zebranie z rodzicami juniorów (jesień): zaangażowanie albo rezygnacje.
+diff --git a/gra-menedzer/src/engine/sezon.ts b/gra-menedzer/src/engine/sezon.ts
+index 1edd03911..f1e707dbf 100644
+--- a/gra-menedzer/src/engine/sezon.ts
++++ b/gra-menedzer/src/engine/sezon.ts
+@@ -11,6 +11,7 @@ import { przelomWlascicieli } from "./zmianaWlasciciela";
+ import { mnoznikZwolnieniaStylu, przelomStyluKlubow } from "./aiKlubu/stylKlubu";
+ import { premiaZaRole, wartoscDlaKupca, potrzebyKlubu } from "./aiKlubu/potrzeby";
+ import { kosztZapisowKolejki, migawkaZapisow, premiePunktoweKolejki, rozliczZapisySezonu } from "./kontrakty/zapisy";
++import { notujPremie, zapiszPremieMeczu, zbierajPremieMeczu } from "./kontrakty/premieMeczu"; // punkt 41: premie za mecz na ekranie po meczu
+ import { przedawnieniePauzZaZolte } from "./dyscyplinaRealia/kasowanie";
+ import { zlMies } from "./przepisyKadrowe/pensje"; // punkt 43 (#19): pensje w zł/mies.
+ import { kronikaSezonu } from "./kronikaSwiata";
+@@ -623,17 +624,19 @@ function zapewnijBramkarza(s: StanGry) {
+ /** Losuje nieobecności amatorów (klasa okręgowa i niżej) przed kolejką i ustawia skład. */
+ /** Premie kontraktowe za gole i występy (z negocjacji transferowych) — od ostatniego rozliczenia. SIL-034: wołane też
+  *  w nowySezon przed wyzerowaniem statystyk, żeby ostatnia kolejka sezonu nie przepadała. */
+-export function rozliczPremieKontraktowe(s: StanGry) { // eksport: tester klauzul (P67)
++export function rozliczPremieKontraktowe(s: StanGry, tylkoKlub?: string) { // eksport: tester klauzul (P67)
+   // 2.1.19 P76: każdy klub (gracz i AI) płaci premie z umów za gole i występy — z księgi („premie”)
++  // punkt 41: `tylkoKlub` — rozliczenie klubu gracza zaraz po jego meczu (premie za ten mecz w raporcie meczu)
+   let moja = 0;
+   for (const z of Object.values(s.zawodnicy)) {
+-    if (!z?.bonusy || !z.klubId) continue; const k = s.kluby[z.klubId]; if (!k) continue;
++    if (!z?.bonusy || !z.klubId || (tylkoKlub && z.klubId !== tylkoKlub)) continue; const k = s.kluby[z.klubId]; if (!k) continue;
+     const lg = z.bonusLicz ?? { g: z.gole, m: z.mecze };
+     const dg = z.gole >= lg.g ? z.gole - lg.g : z.gole, dm = z.mecze >= lg.m ? z.mecze - lg.m : z.mecze;
+     const kw = dg * z.bonusy.gol + dm * z.bonusy.mecz;
+     z.bonusLicz = { g: z.gole, m: z.mecze };
+     if (kw <= 0) continue;
+     k.kasa -= kw; ksieguj(s, k.id, -kw, "premie");
++    notujPremie(s, k.id, "gol", dg * z.bonusy.gol, z.id, dg); notujPremie(s, k.id, "wystep", dm * z.bonusy.mecz, z.id, dm); // punkt 41
+     if (k.id === s.mojKlub) moja += kw;
+   }
+   if (moja > 0) wiadomosc(s, `💵 Premie kontraktowe za gole i występy: ${zl(moja)}.`);
+@@ -1261,6 +1264,7 @@ export function zagrajKolejke(s: StanGry) {
+   const mojaL = mojaLiga(s);
+   const przedMecze = new Map<string, number>();
+   for (const kid of mojaL.kluby) for (const id of s.kluby[kid].zawodnicy) przedMecze.set(id, s.zawodnicy[id].mecze);
++  const premieKolejki = zbierajPremieMeczu(); // punkt 41: premie wypłacone za mecz kolejki (do przygotujKolejke włącznie) → raport meczu
+   for (const liga of s.ligi) {
+     if (r >= liga.terminarz.length) continue;
+     // zaległe mecze — rozegrane wyżej, przed migawką pauz (sonda 10 sezonów); mecz odwołany teraz: pauza nie odbywa się w tej kolejce
+@@ -1288,6 +1292,7 @@ export function zagrajKolejke(s: StanGry) {
+       }
+     }
+   }
++  rozliczPremieKontraktowe(s, s.mojKlub); // punkt 41: premie z umów za gole i występy w meczu kolejki — od razu (raport meczu; też ostatnia kolejka sezonu)
+   uzgodnij(s, "kosztyMeczowe", "mecze-kolejki");
+   juniorKolejka(s, r); // liga i puchar juniorów (U-19, U-17)
+   uzgodnij(s, "akademia", "juniorzy");
+@@ -1319,7 +1324,9 @@ export function zagrajKolejke(s: StanGry) {
+   liczXIKolejki(s, mojaL, przedMecze, r + 1);
+   uzgodnij(s, "inne", "kolejka-srodek");
+   if (moznaPuchar(s) && s.puchar && s.puchar.grano !== s.sezon * 100 + s.kolejka) {
++    const premiePucharu = zbierajPremieMeczu(); // punkt 41: premie za mecz pucharu w ramach kolejki → jego raport
+     const rp = rundaPucharu(s); if (s.puchar) s.puchar.grano = s.sezon * 100 + s.kolejka; // (zwykle już rozegrana w środę)
++    if (rp.rozegrano) rozliczPremieKontraktowe(s, s.mojKlub); zapiszPremieMeczu(rp.rozegrano ? rp.wynik : undefined, premiePucharu());
+     // 2.0.0 kariera zawodnika: runda pucharu rozegrana w ramach kolejki to drugi mecz dnia — rejestr zawodnika liczy go osobno
+     if (s.karieraZawodnika && rp.rozegrano && rp.wynik) s.relacjaPuchar = { w: rp.wynik, nazwa: rp.nazwa ?? "Puchar Polski", licznik: s.licznikDni ?? 0, sezon: s.sezon };
+   }
+@@ -1379,6 +1386,7 @@ export function zagrajKolejke(s: StanGry) {
+   } else {
+     przygotujKolejke(s);
+   }
++  { const pm = premieKolejki(); let mw: Wynik | undefined; for (const l of s.ligi) { mw = l.wyniki[r]?.find((x) => x.dom === s.mojKlub || x.gosc === s.mojKlub); if (mw) break; } zapiszPremieMeczu(mw, pm); }
+   pzpnPoKolejce(s);
+   straznikKarier(s, false); // ścieżki klubowe: zawodnicy dołożeni w tygodniu (kadry pucharowe, amatorzy, przyjazdy) i ruchy bez etapu
+   aktualizujKronike(s); // dziennik kariery, muzeum (legendy), zdjęcie drużyny
+@@ -1598,6 +1606,7 @@ function meczKolejki(s: StanGry, liga: Liga, r: number, dom: string, gosc: strin
+     if (moj) {
+       poMeczu(s, w, derbyNazwa ?? null);
+       if (pog.zmeczenie) for (const id of skladMoj) { const z = s.zawodnicy[id]; if (z) z.kondycja = Math.max(30, z.kondycja - pog.zmeczenie); } // upał / ciężkie boisko (generator pogody)
++      if (w.kara) ksieguj(s, s.mojKlub, -w.kara, "kary"); // punkt 41: kary za kartki (Wynik.kara) w „kary”, żeby „premie” meczu = premie z raportu meczu
+       uzgodnij(s, "premie", "mecz-silnik"); // księga (1.4.2): premie kontraktowe za gole (silnik meczu) i drobne kary za kartki — wcześniej „Pozostałe”
+       { // łatka 1.9: kategoria meczu, służby (ludzie świata), wspólny doping i transparent przyjaźni; gwizdy za transfer do klubu z kosą
+         const zab = w.dom === s.mojKlub && widzowie > 0 ? planZabezpieczenia(s, kd, widzowie, !!derbyNazwa || profK.kategoria === 3, kg) : undefined;
+@@ -2636,13 +2645,16 @@ export function rozegrajZalegle(s: StanGry, dzis: Date | null, ligaNazwa?: strin
+     const liga = s.ligi.find((l) => l.nazwa === z.liga); if (!liga || !liga.kluby.includes(z.dom) || !liga.kluby.includes(z.gosc)) continue;
+     const pauzujacy = zawieszeniKlubow(s, [z.dom, z.gosc]); // [rozgrywki] pauza odbywana w meczu zaległym (przegląd 2.1.22 + sonda 10 sezonów)
+     for (const kid of [z.dom, z.gosc]) bramkarzAwaryjnyAI(s, s.kluby[kid], uzupelnijKadreAI); // B5 (S6): mecz zaległy też nie bez bramkarza
++    const premieZal = zbierajPremieMeczu(); // punkt 41: premie meczu zaległego gracza → raport meczu
+     const w = meczKolejki(s, liga, z.kolejka, z.dom, z.gosc, { zalegly: true, data: z.data });
+     // S6: powołani na mecz zaległy klubu gracza (rezerwy, juniorzy z dopelnijSklad) wracają do swoich drużyn — jak po kolejce
+     if (meczGracza(s, z) && s.powolaniKlubowi?.length) { s.taktyka.sklad = s.taktyka.sklad.filter((id) => !s.powolaniKlubowi!.includes(id)); s.powolaniKlubowi = []; }
+-    if (!w) continue;
++    if (!w) { premieZal(); continue; }
+     odbadzPauzy(s, pauzujacy);
+     (liga.wyniki[z.kolejka] ??= []).push(w); out.push(w);
+     poZaleglym(s, liga, z.kolejka, w);
++    if (w.dom === s.mojKlub || w.gosc === s.mojKlub) rozliczPremieKontraktowe(s, s.mojKlub);
++    { const pm = premieZal(); if (w.dom === s.mojKlub || w.gosc === s.mojKlub) zapiszPremieMeczu(w, pm); }
+     if (meczGracza(s, z) && !tylko) wiadomosc(s, `📋 Zaległy mecz ${z.kolejka + 1}. kolejki rozegrany bez Ciebie (drużynę prowadził asystent): ${s.kluby[z.dom]?.nazwa} – ${s.kluby[z.gosc]?.nazwa} ${w.gd}:${w.gg}.`);
+     else if (liga === mojaLiga(s) && !meczGracza(s, z)) wiadomosc(s, `📋 Zaległy mecz ${z.kolejka + 1}. kolejki (${z.powod.replace(/\.$/, "")}): ${s.kluby[z.dom]?.nazwa} – ${s.kluby[z.gosc]?.nazwa} ${w.gd}:${w.gg}.`);
+   }
+diff --git a/gra-menedzer/src/engine/types.ts b/gra-menedzer/src/engine/types.ts
+index 035d6b306..312d28549 100644
+--- a/gra-menedzer/src/engine/types.ts
++++ b/gra-menedzer/src/engine/types.ts
+@@ -302,6 +302,9 @@ export interface Klub {
+   trenerCialoId?: string; // id trenera, dla którego policzono wzrost/wagę (zmiana trenera = nowe liczby)
+ }
+ 
++/** Punkt 41: premia wypłacona za mecz (zapis w raporcie meczu — engine/kontrakty/premieMeczu). `id` — zawodnik; bez `id` — drużyna. */
++export interface PremiaMeczu { id?: string; za: "golSzczebla" | "gol" | "wystep" | "punkty" | "zwyciestwo"; ile: number; kwota: number }
++
+ export interface Wynik {
+   dom: string;
+   gosc: string;
+@@ -309,6 +312,7 @@ export interface Wynik {
+   gg: number;
+   zdarzenia?: Zdarzenie[]; // tylko mecze gracza
+   kara?: number; // kara dyscyplinarna Twojego klubu za kartki w tym meczu (zł, PZPN)
++  premie?: PremiaMeczu[]; // punkt 41: premie wypłacone przez Twój klub za ten mecz (engine/kontrakty/premieMeczu)
+   anulowany?: boolean; // wynik anulowany (drużyna wycofana w rundzie jesiennej) — nie liczy się do tabeli
+   walkower?: boolean; // wynik zweryfikowany jako walkower (bez protestu do Wydziału Gier)
+   karne?: [number, number]; // puchar: seria rzutów karnych (trafione gospodarzy, gości) — gd/gg mają wtedy +1 dla zwycięzcy serii (puchar.ts)
+diff --git a/gra-menedzer/src/ui/mecz/Relacja.tsx b/gra-menedzer/src/ui/mecz/Relacja.tsx
+index 31f0a1a59..6fb376d66 100644
+--- a/gra-menedzer/src/ui/mecz/Relacja.tsx
++++ b/gra-menedzer/src/ui/mecz/Relacja.tsx
+@@ -30,6 +30,8 @@ import { PowtorkaMeczu } from "./PowtorkaMeczu"; // P50
+ import { statystykiWyniku } from "../../engine/statystykiMeczu";
+ import { rozbicieZWyniku } from "../../engine/rozbicieNoty";
+ import { kaskada } from "../ds/ruch";
++import { OPIS_PREMII, sumaPremiiMeczu } from "../../engine/kontrakty/premieMeczu"; // punkt 41
++import { mojZawodnik } from "../../engine/karieraZawodnika/wspolne";
+ 
+ /** Znak zdarzenia w przebiegu meczu: ikona wektorowa (gol, zmiana, kontuzja, VAR) albo kartka w kolorze (zamiast emoji). */
+ function ZnakZdarzenia({ typ }: { typ: string }) {
+@@ -106,6 +108,7 @@ export function Relacja({ s, w, tytul }: { s: StanGry; w: Wynik; tytul?: string
+         {(w.zdarzenia ?? []).filter((z) => z.typ !== "zawieszenie" && z.typ !== "karny").length === 0 && <Text style={[st.maly, { textAlign: "center" }]}>Bez bramek i kontuzji.</Text>}
+         {w.kara ? <Text style={[st.maly, { textAlign: "center", marginTop: 6, color: K.czerwony }]}>Kary dyscyplinarne za kartki (taryfikator PZPN/ZPN): {zl(-w.kara)}</Text> : null}
+       </View>
++      <PremieMeczu s={s} w={w} /* punkt 41: premie wypłacone za ten mecz (raport meczu — engine/kontrakty/premieMeczu) */ />
+       {w.sedzia && (
+         <View style={{ marginTop: 6 }}>
+           <TytulSekcji wKarcie tytul="Sędziowie" />
+@@ -133,6 +136,28 @@ export function Relacja({ s, w, tytul }: { s: StanGry; w: Wynik; tytul?: string
+ }
+ 
+ /** Statystyka meczu jak w grach konsolowych: wartości po bokach, etykieta pośrodku, pod spodem dwustronny pasek proporcji. */
++/** Punkt 41: premie wypłacone za mecz (Wynik.premie — zapis z miejsc wypłaty). Menedżer: wszystkie premie klubu;
++ *  kariera zawodnika: tylko premie z jego kontraktu. */
++function PremieMeczu({ s, w }: { s: StanGry; w: Wynik }) {
++  let ja: string | undefined;
++  if (s.karieraZawodnika) { try { ja = mojZawodnik(s)?.id; } catch { ja = undefined; } if (!ja) return null; }
++  const lista = (w.premie ?? []).filter((p) => ja == null || p.id === ja);
++  if (!lista.length) return null;
++  const kto = (id?: string) => { const z = id ? s.zawodnicy[id] : undefined; return id ? (z ? `${z.imie ? `${z.imie[0]}. ` : ""}${z.nazwisko}` : "—") : "Drużyna"; };
++  return (
++    <View style={{ marginTop: 6 }}>
++      <TytulSekcji wKarcie tytul={ja ? "Twoje premie za mecz" : "Premie za mecz"} licznik={lista.length} />
++      {lista.map((p, i) => (
++        <View key={`${p.id ?? "d"}-${p.za}-${i}`} style={[st.wiersz, { minHeight: 28 }]}>
++          <Text style={[st.maly, { flex: 1, color: KOL.tekst }]} numberOfLines={1}>{ja ? "" : `${kto(p.id)} — `}{OPIS_PREMII[p.za]}{p.ile > 1 ? ` ×${p.ile}` : ""}</Text>
++          <Text style={[st.maly, { fontWeight: "800", color: KOL.tekst }]}>{zl(p.kwota)}</Text>
++        </View>
++      ))}
++      <Text style={[st.maly, { textAlign: "right", marginTop: 2, color: KOL.tekst2 }]}>Razem: {zl(sumaPremiiMeczu({ premie: lista }))}</Text>
++    </View>
++  );
++}
++
+ /** Oceny Twoich zawodników z ostatniego meczu (1–10) + zawodnik meczu. */
+ function OcenyMeczu({ s, w }: { s: StanGry; w: Wynik }) {
+   const [otwarty, setOtwarty] = useState<string | null>(null); // P46: rozbicie noty po dotknięciu wiersza
