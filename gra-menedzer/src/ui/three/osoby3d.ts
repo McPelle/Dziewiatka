@@ -7,6 +7,8 @@ import * as THREE from "three";
 import { luzneCzesci } from "./luzneUbranie";
 import { koloryOdziezy, odcienSpodni, zalozOdziez } from "./odziez3d";
 import { rynsztunek } from "./rynsztunek3d";
+import { lzejszaOdziez } from "./lzejszaOdziez";
+import { kolorWierzchuLod } from "./wierzchLod";
 import { stworzPostac, naGlowie, wDloni, type Postac } from "./zawodnik3d";
 import { dodajCzapkeISzalik } from "../ubiorSztabu3d";
 import { opcjePostaciOsoby, ubiorOsoby, SKALA_DZIECKA, type RolaOsobyTla, type UbiorOsoby, type WarunkiOsoby } from "../ubiorOsob";
@@ -32,7 +34,7 @@ function nakrycie(u: UbiorOsoby): THREE.Object3D | null {
     const den = new THREE.Mesh(geo("czapkaP", () => new THREE.CylinderGeometry(0.12, 0.11, 0.08, 16)), std(u.kolorCzapki)); den.position.y = 0.03; g.add(den);
     const otok = new THREE.Mesh(geo("czapkaPO", () => new THREE.CylinderGeometry(0.112, 0.112, 0.025, 16)), std("#0d0d0d")); otok.position.y = 0.0; g.add(otok);
     const daszek = new THREE.Mesh(geo("czapkaPD", () => new THREE.BoxGeometry(0.16, 0.01, 0.08)), std("#0d0d0d", { roughness: 0.3 })); daszek.position.set(0, -0.005, 0.12); g.add(daszek);
-  } else if (u.czapka === "kominiarka") {
+  } else if (u.czapka === "kominiarka" || prew) {
     // 2.2.0: dzianina przylega do głowy i szyi, z otworem na oczy (dotąd gładka kula zakrywająca całą głowę)
     const k = new THREE.Mesh(geo("kaptur", () => { const b = new THREE.SphereGeometry(1, 28, 26).scale(0.1, 0.157, 0.137), P = b.getAttribute("position"), I = b.index!, w: number[] = [];
       for (let t = 0; t < I.count; t += 3) { const s = [0, 1, 2].map((q) => { const i = I.getX(t + q); return [P.getX(i), P.getY(i), P.getZ(i)]; }), y = (s[0][1] + s[1][1] + s[2][1]) / 3, x = Math.abs(s[0][0] + s[1][0] + s[2][0]) / 3, z = (s[0][2] + s[1][2] + s[2][2]) / 3; if (!(z > 0.05 && x < 0.062 && y > -0.026 && y < 0.02)) w.push(I.getX(t), I.getX(t + 1), I.getX(t + 2)); }
@@ -117,6 +119,7 @@ export function postacZUbioru(u: UbiorOsoby, o: OpcjeOsoby3D = {}, rekwizyty = t
   if (u.napis) napisNaMateriale(p);
   // 2.2.0: służby — kamizelka jako osobna warstwa NA bluzie, kurtce albo ciemnej koszulce, luźne spodnie (odziez3d); dotąd obcisła żółta koszulka
   const bryly = sluzby && zalozOdziez(p.rig, "znacznik", koloryOdziezy(u.koszulka, "#dfe3e6"), !!o.lekka); if (bryly) { if (u.dlugiRekaw) zalozOdziez(p.rig, "bluza", koloryOdziezy(u.dodatek, u.dodatek), !!o.lekka) /* także pod kurtkę: grubszy krój „kurtka” przebijał kamizelkę w pasie */; zalozOdziez(p.rig, "spodnie", koloryOdziezy(u.spodnie, odcienSpodni(u.spodnie)), !!o.lekka); }
+  if (bryly || prew) { lzejszaOdziez(p); p.g.userData.progBliski = prew ? 420 : 300; p.g.userData.scalonaZDaleka = true; if (bryly && p.rig) kolorWierzchuLod(p.rig.korzen, { tulow: u.koszulka, rekaw: podKam, dlugi: u.dlugiRekaw }); } // pełny model (90 tys. trójkątów) dopiero w dużym zbliżeniu
   if (u.warstwy.includes("kamizelka") && !bryly) dolKamizelki(p, u.koszulka);
   if (u.marka) znakiOdziezyKlubu(p.rig, { marka: u.marka, kolor: u.koszulka }); // 2.1.26 (G10): komplet treningowy klubu z logo producenta
   if (rekwizyty) { let reka: 0 | 1 = 0; for (const a of u.akcesoria) { const r = rekwizyt(a, u); if (!r) continue; r.name = `rekwizyt-${a}`; wDloni(p, reka, r, a === "pilka" ? 0.05 : 0.06); reka = reka ? 0 : 1; } }

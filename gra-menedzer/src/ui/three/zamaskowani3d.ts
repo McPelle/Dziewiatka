@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { ubiorOsoby, type WarunkiOsoby } from "../ubiorOsob";
 import { dolLuzny, postacZUbioru, type OpcjeOsoby3D } from "./osoby3d";
 import { naGlowie, type Postac } from "./zawodnik3d";
+import { lzejszaOdziez } from "./lzejszaOdziez";
 import { luzneCzesci } from "./luzneUbranie";
 import { koloryOdziezy, odcienSpodni, zalozOdziez } from "./odziez3d";
 import { teksturaKola } from "./zasoby/race";
@@ -49,7 +50,7 @@ export function zamaskowany(id: string, nr: number, ziarno: number, w: WarunkiOs
   const czesci: THREE.Object3D[] = [kaptur(bluza)]; if (maska === 1 || maska === 2) czesci.push(komin(["#1b1d22", "#3b3f46", "#4a2027", "#22324a"][Math.floor(wys(nr, 3) * 4)]));
   for (const c of czesci) { c.traverse((x) => { x.userData.wszystkieLod = true; }); naGlowie(p, c); }
   if (maska === 3) p.g.traverse((x) => { const m = x as THREE.Mesh; if (m.isMesh && (m.userData.czesc === "Koszulka" || m.userData.czesc === "Przedramie")) { const k = m.material as THREE.MeshStandardMaterial; if ("roughness" in k) k.roughness = 0.38; } });
-  p.g.userData.maska = maska; return p;
+  lzejszaOdziez(p); p.g.userData.maska = maska; if (maska !== 3) { p.g.userData.progBliski = 300; p.g.userData.scalonaZDaleka = true; } return p;
 }
 
 export interface RacaWDloni { obj: THREE.Group; /** `t` — czas, `moc` 0..1 (zapalanie i dogasanie) */ krok: (t: number, moc: number) => void }

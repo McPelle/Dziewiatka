@@ -75,8 +75,10 @@ export function lodPostaci(p: Postac, kam: THREE.Vector3, kamera?: THREE.Camera,
   const d = Math.max(0.5, p.g.getWorldPosition(_lp).distanceTo(kam)), px = ((p.g.scale.y || 1) * 1.8 / (2 * d * tg)) * hb;
   const akt = (p.g.userData.lodAkt as 0 | 1 | 2 | undefined) ?? 0, h = (n: 0 | 1 | 2) => (n === akt ? 1 : n < akt ? 1.15 : 1 / 1.15);
   // 2.2.0: wierzch rezerwowego (bluza, kurtka, znacznik) ma kolory także na planach 1/2 (wierzchLod.kolorWierzchuLod) — plan średni jak u innych
-  const n: 0 | 1 | 2 = px >= PROG_LOD[0] * h(0) ? 0 : px >= PROG_LOD[1] * h(1) ? 1 : 2; void wierzch;
-  if (n !== akt) ustawLodSceny(p.g, n);
+  const n: 0 | 1 | 2 = px >= ((p.g.userData.progBliski as number | undefined) ?? PROG_LOD[0]) * h(0) ? 0 : px >= PROG_LOD[1] * h(1) ? 1 : 2; void wierzch;
+  if (n === akt) return; ustawLodSceny(p.g, n);
+  // 2.2.0: plan daleki służb i zamaskowanych — bez osobnych brył ubrania (5–8 tys. trójkątów każda); scalona postać ma te same kolory
+  if (p.g.userData.scalonaZDaleka) p.g.traverse((o) => { if (o.userData.czesc === "Odziez") o.visible = n < 2; });
 }
 
 /** Wspólne dane meczu dla otoczenia: kluby, stadion, widzowie, plan otoczenia wg szczebla, młyn gospodarzy. */
