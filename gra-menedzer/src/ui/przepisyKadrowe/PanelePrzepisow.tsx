@@ -16,7 +16,7 @@ import { komunikat } from "../okna";
 
 // komunikaty w stylu gry (ui/okna) — bez systemowych okienek
 const Przycisk = ({ t, kolor, onPress }: { t: string; kolor: string; onPress: () => void }) => (
-  <Pressable style={[st.przyciskMaly, { borderColor: kolor, minHeight: 40, justifyContent: "center" }]} onPress={onPress} accessibilityRole="button">
+  <Pressable style={[st.przyciskMaly, { borderColor: kolor, minHeight: 40, justifyContent: "center", maxWidth: "100%" /* Z8: zawijanie na 320 px */ }]} onPress={onPress} accessibilityRole="button">
     <Text style={[st.przyciskMalyTekst, { color: kolor }]}>{t}</Text>
   </Pressable>
 );

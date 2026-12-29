@@ -16,7 +16,7 @@ import { Twarz, TwarzZawodnika } from "../Twarz";
 import { dnaOsoby } from "../../engine/dna";
 import type { ZawodnikPlanszy } from "../../engine/realizmMeczu/oprawaTV";
 import { sluchajZdarzen3D } from "../three/zdarzenia3d";
-import { barwyKlubu } from "../../data/barwy";
+import { barwyDruzynyFP } from "./HerbFP";
 import { skrotTV } from "../../engine/futsalPlaza/grafikaTV";
 import { planszaSedziowFP, planszaSkladuFP, type TransmisjaFP, type WpisOprawyFP } from "./transmisjaFP";
 
@@ -29,7 +29,7 @@ type Srodek = { id: number; typ: "sklady" } | { id: number; typ: "sedziowie" } |
 function portretFP(s: StanGry, nazwa: string, z: ZawodnikPlanszy, r: number): ReactNode {
   const zw = s.zawodnicy[z.id];
   if (zw && (zw.wiek ?? 0) >= 18) return <TwarzZawodnika s={s} z={zw} rozmiar={r} />;
-  const b = barwyKlubu(nazwa);
+  const b = barwyDruzynyFP(nazwa); // kadra — barwy ze strojów kraju (G60)
   // zasada projektu: junior < 18 (osoba świata gry — także z prawdziwych kadr) BEZ twarzy — krążek w barwach drużyny
   if (zw) return <View style={{ width: r, height: r, borderRadius: r / 2, backgroundColor: b[0], borderWidth: Math.max(1, r * 0.06), borderColor: b[1] }} />;
   return <Twarz seed={`${nazwa}|${z.id}|${z.nazwisko}`} rozmiar={r} jersey={b[0]} dodatek={b[1]} dna={dnaOsoby("zawodnik", z.id)} rola={z.br ? "bramkarz" : "zawodnik"} bezRamki />;
@@ -37,7 +37,7 @@ function portretFP(s: StanGry, nazwa: string, z: ZawodnikPlanszy, r: number): Re
 
 export function OprawaZdarzenFP({ s, o, prof, tr, powt, gotowa, herb }: { s: StanGry; o: OprawaRozgrywek; prof: ProfilOprawyTV; tr: TransmisjaFP; powt: boolean; /** scena gotowa (pierwsza klatka) — plansze przedmeczowe */ gotowa: boolean; herb: (nazwa: string, rozmiar: number) => ReactNode }) {
   const P = o.paleta, st: StylPlansz = { p: prof, tlo: P.tlo, tlo2: P.tlo2, akcent: P.akcent, tekst: P.tekst, wynikTlo: P.wynikTlo, wynikTekst: P.wynikTekst };
-  const druzyny = tr.t.nazwy.map((n): DruzynaBelkiTV => { const b = barwyKlubu(n); return { herb: (r) => herb(n, r), barwy: [b[0], b[1]], skrot: skrotTV(n) }; }) as [DruzynaBelkiTV, DruzynaBelkiTV];
+  const druzyny = tr.t.nazwy.map((n): DruzynaBelkiTV => { const b = barwyDruzynyFP(n); return { herb: (r) => herb(n, r), barwy: [b[0], b[1]], skrot: skrotTV(n) }; }) as [DruzynaBelkiTV, DruzynaBelkiTV];
   const [rozm, setRozm] = useState({ w: 390, h: 244 }); const szer = rozm.w;
   // powtórka: wejście — przerywnik realizacji (PrzerywnikPowtorki), wyjście — stinger (jak WarstwaOprawyTV 11 × 11; stream i telefon — cięcie)
   const bylaPowt = useRef(powt); const [stinger, setStinger] = useState(0);

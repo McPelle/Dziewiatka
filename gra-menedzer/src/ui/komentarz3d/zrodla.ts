@@ -18,6 +18,8 @@ export const ZRODLA_ZDAN: Record<string, ZrodloZdania> = {
   ePrzepisAut: { organ: "IFAB", zrodlo: "Przepisy Gry, Przepis 15 (bramka nie może być zdobyta bezpośrednio z wrzutu) i Przepis 11 (brak spalonego bezpośrednio z wrzutu)" },
   ePrzepisKarny: { organ: "IFAB", zrodlo: "Przepisy Gry, Przepis 14 (bramkarz na linii bramkowej do chwili kopnięcia, co najmniej część stopy na linii lub nad nią)" },
   eDrugaZolta: { organ: "IFAB", zrodlo: "Przepisy Gry, Przepis 12 (druga żółta kartka w tym samym meczu — wykluczenie)" },
+  kPauzaZolte: { organ: "PZPN", zrodlo: "Regulamin Dyscyplinarny PZPN (styczeń 2026), art. 58 § 1 — 4. i 8. napomnienie: 1 mecz, 12. i kolejne co 4.: 2 mecze; od IV ligi w dół wg wojewódzkiego ZPN (engine/generatorDyscypliny/przepisy: PAUZA_ZA_NAPOMNIENIA, bezPauzyZaZolte); liczba z ewidencji silnika (z.kartki)" },
+  kZolteKrawedz: { organ: "PZPN", zrodlo: "Regulamin Dyscyplinarny PZPN (styczeń 2026), art. 58 § 1 — próg pauzy za napomnienia (PAUZA_ZA_NAPOMNIENIA); liczba z ewidencji silnika (z.kartki)" },
   eVar: { organ: "IFAB / PZPN", zrodlo: "Przepisy Gry — Protokół VAR (bramka jako sytuacja sprawdzana przez VAR); VAR w PKO BP Ekstraklasie — Kolegium Sędziów PZPN (w grze: tylko liga, szczebel 1)" },
   pSuperpuchar: { organ: "PZPN", zrodlo: "uchwały Zarządu PZPN V/81 (2017) i VII/92 (16.07.2026) — Superpuchar Polski: mistrz Polski z triumfatorem Pucharu Polski (gdy ten sam klub — z finalistą), przy remisie od razu rzuty karne (engine/przepisyPzpn/rejestr)" },
   cisza_uefa: { organ: "UEFA", zrodlo: "decyzja Komitetu Wykonawczego UEFA z 24.06.2021 — zniesienie zasady bramek na wyjeździe od sezonu 2021/22" },

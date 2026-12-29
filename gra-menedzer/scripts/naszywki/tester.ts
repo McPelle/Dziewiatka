@@ -22,6 +22,7 @@ import { naszywkaMeczu, rozgrywkiMeczu, ZRODLA, type NaszywkiMeczu } from "../..
 import { reklamyStroju, zasadyReklam, NAZWA_MIEJSCA, mnoznikOferty, rozmiescUmowy } from "../../src/engine/generatorReklamStroju";
 import { komunikatNaszywek, sponsorTytularnyLigi, opaski, zasadyNapisow, brakiOznaczen, edycjeMeczu, edycjaMeczu, katalogEdycji, opaskaKapitana, opaskaZalobna, nazwiskoNaKoszulce, numerNaSpodenkach, fairPlay } from "../../src/engine/generatorBrandinguLig";
 import { kluczLogoLigi } from "../../src/ui/logoKlucz";
+import { NASZYWKA_MISTRZA_NA_REKAWIE } from "../../src/engine/generatorBrandinguLig/smaczki";
 import { nazwaLigi } from "../../src/data/nazwyLigOficjalne";
 import { Los } from "../../src/engine/generatorSwiata/los";
 import type { SponsorTyp, StanGry } from "../../src/engine/types";
@@ -262,7 +263,9 @@ function smaczki() {
   (s.trofeaKlubow ??= {})[id] = [{ sezon: s.sezon - 1, kod: "ekstraklasa-1", nazwa: "Mistrz", rozgrywki: "PKO BP Ekstraklasa", klub: k.nazwa }];
   const nm = naszywkaMeczu(s, null, id);
   linia(`  mistrz Polski: ${opisNaszywek(nm)}`);
-  ok(nm.naszywki.some((n) => n.id === "mistrz") && !nm.naszywki.some((n) => n.id === "ekstraklasa"), "mistrz: złota naszywka zamiast zwykłej");
+  // sesja 7 (gracz 25.12): jedne rozgrywki = jedna naszywka rękawa (i znak na opasce) u wszystkich — złota naszywka mistrza za przełącznikiem
+  if (NASZYWKA_MISTRZA_NA_REKAWIE) ok(nm.naszywki.some((n) => n.id === "mistrz") && !nm.naszywki.some((n) => n.id === "ekstraklasa"), "mistrz: złota naszywka zamiast zwykłej");
+  else ok(!nm.naszywki.some((n) => n.id === "mistrz") && nm.naszywki.some((n) => n.id === "ekstraklasa"), "mistrz: ta sama naszywka Ekstraklasy co pozostałe kluby (NASZYWKA_MISTRZA_NA_REKAWIE = false)");
   ok(!naszywkaMeczu(s, "Liga Mistrzów — Faza ligowa", id).naszywki.some((n) => n.id === "mistrz"), "mistrz: w LM tylko odznaki UEFA");
   k.zalozony = s.sezon - 100;
   const j = naszywkaMeczu(s, null, id); linia(`  jubileusz 100 lat: ${opisNaszywek(j)}`); ok(j.naszywki.some((n) => n.id.startsWith("jubileusz")), "jubileusz 100 lat");

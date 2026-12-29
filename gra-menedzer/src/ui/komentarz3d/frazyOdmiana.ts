@@ -71,7 +71,7 @@ export const RDZENIE: Partial<Record<KategoriaFrazy, readonly string[]>> = {
   ciszaSrednie: ["Kibice niosą swoją drużynę.", "Doping słychać na całym stadionie.", "Trybuny reagują na każdą akcję."],
   ciszaPelne: ["Komplet kibiców, wspaniała oprawa.", "Trybuny pełne, doping bez przerwy.", "Taka atmosfera to święto piłki."],
   ciszaNiskie: ["Przy boisku garstka wiernych kibiców.", "Kameralnie przy boisku, ale słychać każdy okrzyk.", "Kibice przy linii, blisko zawodników."],
-  ciszaUefa: ["Europejski wieczór, każda akcja ma znaczenie.", "Puchary to inna presja i inne tempo."],
+  ciszaUefa: ["Europejskie puchary, każda akcja ma znaczenie.", "Puchary to inna presja i inne tempo."],
   ciszaDerby: ["Derby to zawsze wielkie emocje.", "W derbach forma schodzi na drugi plan."],
 };
 

@@ -42,6 +42,7 @@ import { odm } from "../engine/losuj";
 import { TRYBY, zastosujTryb } from "../engine/generatorTaktyki"; // tryby asystenta AUTO
 import { TrybyAsystenta } from "./taktyka/TrybyAsystenta";
 import { ArkuszEkranu } from "./ds/arkusz";
+import { DlaczegoPrzepisu } from "./DlaczegoPrzepisu";
 
 
 export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
@@ -256,7 +257,7 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
           </View>
         <View style={[st.karta]}>
           <Text style={st.naglowek}>📋 Przepisy przed meczem</Text>
-          {wymogiPrzedMeczem(s).map((w, i) => <Text key={i} style={[st.maly, { marginTop: 3 }]}>• {w}</Text>)}
+          {wymogiPrzedMeczem(s).map((w, i) => <View key={i}><Text style={[st.maly, { marginTop: 3 }]}>• {w}</Text><DlaczegoPrzepisu tekst={w} styl={{ marginLeft: 10 }} /></View>)}
           <Text style={[st.maly, { marginTop: 3 }]}>• Dotknij kółka przy niedostępnym zawodniku — asystent wyjaśni, dlaczego nie może zagrać.</Text>
         </View>
         <View style={{ marginHorizontal: 12 }}>

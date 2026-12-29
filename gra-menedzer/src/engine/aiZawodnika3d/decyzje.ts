@@ -33,6 +33,8 @@ const T_SR: [number, number] = [0.3, 0.07];
 const WSP_POZYCJI: Partial<Record<string, number>> = { SO: 0.979, LO: 1.02, PO: 1.02, LWA: 1.02, PWA: 1.02, LP: 1.018, PP: 1.018, LS: 1.018, PS: 1.018, DP: 0.985, SP: 0.985, OP: 0.985, NAP: 0.997, DN: 0.997 };
 /** Premia użyteczności długiego podania bramkarza do przodu (MODEL, kalibracja na odgrywaczu sesji 4 do 47% podań ≥ 32 m — Opta Analyst, PL 2024/25:
  *  przegląd 0 / 0,01 / 0,015 / 0,02 / 0,025 / 0,04 → 39 / 40 / 44 / 46 / 48 / 57% w laboratorium kształtu; 0,022 → 42,5% w laboratorium 40 meczów). */
+/** P31 — „nie wdawaj się w pojedynki”: kara użyteczności dryblingu (MODEL); próg doskoku do odbioru 0,42 → 0,54 (MODEL). */
+const KARA_DRYBLINGU_BEZ_POJEDYNKOW = 0.15;
 const PREMIA_DLUGIE_BR = 0.03, BAZA_DLUGIE_BR = 0.03; // baza +0,03 po podpięciu decyzji nosiciela bez stałej rdzenia (lab sesji 4, 40 meczów: −0,01 → 29%, 0,03 → 45,5%)
 interface Pamiec { przydz: Map<string, ReturnType<typeof przydzielSloty>>; plan: Map<string, PlanZespolu> }
 const PAM = new WeakMap<StanGry, Pamiec>();
@@ -181,7 +183,7 @@ export function decyzjeTicku(s: StanGry, m: MigawkaSwiata): IntencjaZawodnika[] 
           if (ci.zadanie === "wykonawca") { const cz: V2 = [dl - PRZEPIS_1.poleKarne.glebokosc - 1, sz / 2 + 6]; dodaj(x, cz, Math.min(tempo(x, cz), TEMPO_SFG), "sfg"); continue; }
         }
       }
-      if ((x.br && !lotnyTu) || ci.zadanie === "bramka") { bramkarzDecyzja(x, pil, mamy, oni, naszaLinia, g, R, { dl, sz }, dodaj, m, rywalG.map((r) => r.id)); continue; }
+      if ((x.br && !lotnyTu) || ci.zadanie === "bramka") { bramkarzDecyzja(x, pil, mamy, oni, naszaLinia, g, R, { dl, sz }, dodaj, m, rywalG.map((r) => r.id), ci.instrukcje); continue; }
       if (sfg) { dodaj(x, c, Math.min(tempo(x, c), naCzas ? TEMPO_SFG_NA_CZAS : TEMPO_SFG), "sfg"); continue; } // przerwa przed SFG trwa ~30 s — dojście truchtem/biegiem
       if (mamy) {
         // wsparcie: dwóch najbliższych daje wolną linię podania (8–15 m od piłki, z dala od rywali)
@@ -208,7 +210,7 @@ export function decyzjeTicku(s: StanGry, m: MigawkaSwiata): IntencjaZawodnika[] 
         if ((ci.zadanie === "pressing" && !rD) || x.id === presDosr) {
           pilne = true; zad = "pressing";
           const nos = rywalG.find((r) => r.id === wl);
-          if (nos && odl(x.p, nos.p) < 1.9 && wymog?.typ !== "faul") { const pt = szansaOdbioru(x.z, nos.z); if (pt + szum(x.id, "odb") > 0.42 || nos.p[0] < GE.poleGl && pt > 0.6) akcja = { typ: odl(x.p, nos.p) > 1.4 && A(x.z, "zwin") > 55 ? "wslizg" : "odbior", naKogo: nos.id, p: pt }; }
+          if (nos && odl(x.p, nos.p) < 1.9 && wymog?.typ !== "faul") { const pt = szansaOdbioru(x.z, nos.z); if (pt + szum(x.id, "odb") > (ci.instrukcje.includes("bezPojedynkow") ? 0.54 : 0.42) || nos.p[0] < GE.poleGl && pt > 0.6) akcja = { typ: odl(x.p, nos.p) > 1.4 && A(x.z, "zwin") > 55 ? "wslizg" : "odbior", naKogo: nos.id, p: pt }; }
         } else if (ci.kryje) {
           const cel2 = rywalG.find((r) => r.id === ci.kryje);
           if (cel2) { c = [cel2.p[0] - 1.6, cel2.p[1] + (sz / 2 - cel2.p[1]) * 0.08]; zad = "kryje"; } // od strony własnej bramki
@@ -363,7 +365,8 @@ export function decyzjaZPilka(s: StanGry, m: MigawkaSwiata, x: Gracz, g: Gracz[]
   if (jestBR) { /* bramkarz nie prowadzi i nie drybluje — wprowadza piłkę podaniem albo wybiciem */ }
   else if (przed) {
     const pd = szansaDryblingu(x.z, przed.z);
-    opcje.push({ typ: "drybling", cel: naprzod, sila: 0.4, tor: "ziemia", p: pd, uzytecznosc: pd * wartosc(naprzod, dl, sz, GE) - (1 - pd) * (strata(x.p) + w0) + k.szum("dr") });
+    const bezPoj = (plan.instr[x.id] ?? []).includes("bezPojedynkow") ? KARA_DRYBLINGU_BEZ_POJEDYNKOW : 0; // P31: „nie wdawaj się w pojedynki”
+    opcje.push({ typ: "drybling", cel: naprzod, sila: 0.4, tor: "ziemia", p: pd, uzytecznosc: pd * wartosc(naprzod, dl, sz, GE) - (1 - pd) * (strata(x.p) + w0) - bezPoj + k.szum("dr") });
   } else opcje.push({ typ: "prowadzenie", cel: naprzod, sila: 0.3, tor: "ziemia", p: 0.92, uzytecznosc: 0.92 * wartosc(naprzod, dl, sz, GE) - 0.08 * strata(x.p) + k.szum("pr") });
   // osłona: pod naciskiem od strony własnej bramki, bez dobrego podania
   // prowadzący w końcówce przy chorągiewce rywala: osłona piłki przy narożniku (gra na czas w granicach przepisów)
@@ -408,15 +411,18 @@ export function wyzwalaczPressingu(m: MigawkaSwiata, kier: 1 | -1, rywalG: Gracz
 /** Bramkarz: na dwusiecznej piłka–środek bramki, odległość od linii wg odległości piłki; wyjście za linię obrony (sweeper),
  *  przy dośrodkowaniu w pole bramkowe — chwyt albo piąstkowanie (komunikacja / piąstkowanie). */
 function bramkarzDecyzja(x: Gracz, pil: V2, mamy: boolean, oni: boolean, linia: number, g: Gracz[], R: V2[], B: { dl: number; sz: number },
-  dodaj: (x: Gracz, c: V2, v: number, zad: ZadanieAI, akcja?: IntencjaZawodnika["akcja"], patrz?: V2) => void, m: MigawkaSwiata, rywalIds: string[] = []): void {
+  dodaj: (x: Gracz, c: V2, v: number, zad: ZadanieAI, akcja?: IntencjaZawodnika["akcja"], patrz?: V2) => void, m: MigawkaSwiata, rywalIds: string[] = [], ins: string[] = []): void {
   const { sz } = B; const srodek: V2 = [0, sz / 2]; const GE = geoMigawki(m);
   const dPil = odl(pil, srodek);
-  const odLinii = mamy ? zakres(linia - 25, 4, 16) : zakres(1 + dPil * 0.1, 1, 6);
+  // P31 — wyjście bramkarza (instrukcja): wysoko dalej od linii i dalszy zasięg wyjść do piłki za obroną, na linii — bliżej
+  // bramki i wyjście tylko w polu karnym (MODEL odległości)
+  const wys = ins.includes("brWysoko"), naL = ins.includes("brNaLinii");
+  const odLinii = (mamy ? zakres(linia - 25, 4, 16) : zakres(1 + dPil * 0.1, 1, 6)) * (wys ? 1.4 : naL ? 0.6 : 1);
   const kier: V2 = [(pil[0] - srodek[0]) / Math.max(1, dPil), (pil[1] - srodek[1]) / Math.max(1, dPil)];
   let c: V2 = [srodek[0] + kier[0] * odLinii, srodek[1] + kier[1] * odLinii];
   let akcja: IntencjaZawodnika["akcja"] | undefined; let v = 3;
   // sweeper: piłka za naszą linią obrony, luźna albo u rywala, bramkarz bliżej niż każdy obrońca
-  const zaLinia = pil[0] < linia - 2 && pil[0] < 35;
+  const zaLinia = pil[0] < linia - 2 && pil[0] < (wys ? 42 : naL ? GE.poleGl : 35);
   const najblizszyObr = Math.min(...g.filter((o) => o.id !== x.id).map((o) => odl(o.p, pil)));
   const najblizszyRyw = Math.min(...R.map((r) => odl(r, pil)));
   if (oni !== mamy && zaLinia && odl(x.p, pil) < najblizszyObr && odl(x.p, pil) * 0.9 < najblizszyRyw + 2) { c = pil; v = 8; akcja = { typ: "wyjscieBramkarza", p: zakres(0.4 + (A(x.z, "przed") + A(x.z, "jeden")) / 300, 0.3, 0.85) }; }

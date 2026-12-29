@@ -4,6 +4,8 @@
 // (łańcuch omijania zajętych imion zależał od bieżącego indeksu świata, a s.zycieKlubu.osoby odświeżało się tylko przy zmianie listy).
 import { ustawZiarno } from "../testy-gry/srodowisko"; // MUSI być pierwsze
 import { readFileSync } from "node:fs";
+import { join as sciezkaGry } from "node:path";
+const GRA = sciezkaGry(__dirname, "../..");   // katalog gry wg położenia skryptu — działa z dowolnego katalogu startowego
 import { gunzipSync } from "node:zlib";
 import { przygotujZTekstu } from "../../src/ui/zapis";
 import { nowaGra } from "../../src/engine/swiat";
@@ -40,7 +42,7 @@ function sprawdz(nazwa: string, s: StanGry, staryZapis: boolean) {
 }
 ustawZiarno(2119);
 for (const t of ["menedzer", "zawodnik"]) {
-  const tekst = gunzipSync(readFileSync(`scripts/parytet-trybow/dane/zapis2119_${t}.json.gz`)).toString("utf8");
+  const tekst = gunzipSync(readFileSync(sciezkaGry(GRA, `scripts/parytet-trybow/dane/zapis2119_${t}.json.gz`))).toString("utf8");
   console.log = () => {}; let s: StanGry; try { const r = przygotujZTekstu(tekst) as unknown as { s?: StanGry }; s = (r.s ?? r) as StanGry; } finally { console.log = log; }
   sprawdz(`zapis 2.1.19 (${t})`, s, true);
 }

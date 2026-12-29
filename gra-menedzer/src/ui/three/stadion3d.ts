@@ -795,8 +795,10 @@ if (vRodzaj < 0.5 || (vRodzaj > 1.5 && vRodzaj < 500.0)) diffuseColor.rgb *= mix
       // kibice 3D: kafle ~14 m (po ok. kilkaset osób) z kopią danych instancji (ta sama osoba = ten sam wygląd i ruch co sylwetka);
       // rysowane tylko kafle w zasięgu LOD — koszt wierzchołków ograniczony do najbliższych kibiców
       if (k3d && geo3d) {
-        const osX = Math.abs(srX) > DL / 2 - 2, kafle = new Map<string, number[]>();
-        for (let i = 0; i < n; i++) { const kl = `${Math.floor((osX ? baza[i * 3 + 2] : baza[i * 3]) / 14)}:${Math.floor(baza[i * 3 + 1] / 6)}`; let l = kafle.get(kl); if (!l) kafle.set(kl, (l = [])); l.push(i); }
+        // narożniki (X: wszystkie rogi w jednym źródle, średnie x ≈ 0) — kafle 14 × 14 m w obu osiach: dawniej pas po x przez całą
+        // szerokość (z od −74 do +77 m) liczył do budżetu 3D kibiców z rogu po drugiej stronie boiska (sesja 7, plan TV przy polu karnym)
+        const osX = Math.abs(srX) > DL / 2 - 2, rogi = z.klucz === "X", kafle = new Map<string, number[]>();
+        for (let i = 0; i < n; i++) { const kl = rogi ? `${Math.floor(baza[i * 3] / 14)}:${Math.floor(baza[i * 3 + 2] / 14)}:${Math.floor(baza[i * 3 + 1] / 6)}` : `${Math.floor((osX ? baza[i * 3 + 2] : baza[i * 3]) / 14)}:${Math.floor(baza[i * 3 + 1] / 6)}`; let l = kafle.get(kl); if (!l) kafle.set(kl, (l = [])); l.push(i); }
         const aP = gK.getAttribute("aProg") as THREE.InstancedBufferAttribute, aG = gK.getAttribute("aGosc") as THREE.InstancedBufferAttribute, aD = gK.getAttribute("aDna") as THREE.InstancedBufferAttribute;
         // ta sama osoba w obu LOD: kopia koszulki (kolor instancji), kurtki, progu, sektora gości i DNA ruchu
         for (const idx of kafle.values()) {

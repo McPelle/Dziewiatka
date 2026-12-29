@@ -38,6 +38,7 @@ export interface Sparing {
 export interface Okres {
   rodzaj: "lato" | "zima"; faza: FazaOkresu; dzien: number; dniUrlopu: number; dniPrzygotowan: number; start: string;
   oboz?: { id: string; od: number; dni: number }; sparingi: Sparing[]; skroconyUrlop?: number; kandydaci?: string[];
+  najwczesniej?: string; // G136: pierwszy dzień po starym sezonie (lato) — ramy okresu klubu gracza liczone od niego (stare zapisy: brak)
   gen?: StanOkresuGen; // generator okresu przygotowawczego (engine/generatorOkresuPrzygotowawczego) — tworzony leniwie
 }
 
@@ -59,9 +60,13 @@ export function niskiSzczebel(s: StanGry): boolean {
 }
 /** Mecze testowe i zawodnicy na testach: klasa B → IV liga (w III lidze i wyżej się tego nie praktykuje). */
 export function testySzczebel(s: StanGry): boolean { return (s.kluby[s.mojKlub]?.poziom ?? 1) >= 5; }
-export function rozpocznijOkres(s: StanGry, rodzaj: "lato" | "zima") {
-  const o = okresyDlaPoziomu(s, s.kluby[s.mojKlub].poziom, rodzaj);
+/** G136: `ostatniDzien` — ostatni dzień starego sezonu (lato po przełomie): okres rusza najwcześniej dzień później
+ *  (krótszy urlop / przygotowania, start ligi bez zmian — kalendarz.okresyDlaPoziomu). */
+export function rozpocznijOkres(s: StanGry, rodzaj: "lato" | "zima", ostatniDzien?: Date) {
+  const najw = rodzaj === "lato" && ostatniDzien ? new Date(ostatniDzien.getFullYear(), ostatniDzien.getMonth(), ostatniDzien.getDate() + 1) : undefined;
+  const o = okresyDlaPoziomu(s, s.kluby[s.mojKlub].poziom, rodzaj, najw);
   s.okres = { rodzaj, faza: "urlop", dzien: 0, dniUrlopu: o.urlop, dniPrzygotowan: o.przygotowania, start: o.start.toISOString(), sparingi: [] };
+  if (najw) s.okres.najwczesniej = najw.toISOString(); // terminy generatora okresu (urlop, badania) z tych samych ram
   for (const id of s.kluby[s.mojKlub].zawodnicy) { const z = s.zawodnicy[id]; if (z) z.kondycja = Math.min(100, z.kondycja + 10); }
 }
 export function dataOkresu(s: StanGry, dzien?: number): Date {

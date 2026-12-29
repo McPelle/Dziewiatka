@@ -94,6 +94,8 @@ export interface AnalizaMeczu {
   cieploZaw: Record<string, number[]>;
   strzaly: StrzalAnalizy[];
   xg: [number, number];
+  /** P48: strefy strat piłki i xG z okresami (statystykiMeczu/strefy — ten sam generator co przerwa; stare zapisy — brak) */
+  strefy?: import("../statystykiMeczu/strefy").AnalizaStref;
   skroty: MomentSkrotu[];
   kartkiSztabu?: KartkaSztabu[];
   /** sumy kontaktów z piłką (top zawodnicy) */

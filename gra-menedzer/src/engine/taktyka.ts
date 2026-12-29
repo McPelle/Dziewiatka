@@ -420,7 +420,9 @@ export function efektTaktyki(s: StanGry, klubId: string, xi: Zawodnik[], opcje: 
   const br = xi.filter((z) => z.poz === "BR");
   const e: EfektTaktyki = { ...NEUTRALNY, opis: [] };
   const roleBR = br[0] ? s.taktyka.role?.[br[0].id] : undefined;
-  const libero = roleBR === "rozgrywajacy" || roleBR === "libero_br" ? Math.max(0, 0.5 + rel(br, ["nogi", "przed", "przysp"]) / 2) : 0;
+  // P31: instrukcja wyjścia bramkarza ma pierwszeństwo przed rolą — „wysoko” działa jak bramkarz-libero, „na linii” go wyłącza
+  const insBR = br[0] ? insZ(s, br[0].id) : [];
+  const libero = !insBR.includes("brNaLinii") && (roleBR === "rozgrywajacy" || roleBR === "libero_br" || insBR.includes("brWysoko")) ? Math.max(0, 0.5 + rel(br, ["nogi", "przed", "przysp"]) / 2) : 0;
   // linia obrony
   const lin = t.liniaObrony ?? "normalna";
   if (lin === "wysoka") {

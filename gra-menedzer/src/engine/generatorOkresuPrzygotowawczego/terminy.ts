@@ -14,8 +14,8 @@ import { dataSlownie, iso, plusDni, zIso } from "./los";
 export interface RamyOkresu { start: Date; urlop: number; przygotowania: number; koniec: Date; startRundy: Date; koniecRundy?: Date }
 
 /** Ramy okresu klubu na danym szczeblu: data startu urlopu, długości i pierwszy mecz rundy. */
-export function ramyOkresu(s: StanGry, poziom: number, rodzaj: Rodzaj): RamyOkresu {
-  const o = okresyDlaPoziomu(s, poziom, rodzaj);
+export function ramyOkresu(s: StanGry, poziom: number, rodzaj: Rodzaj, najwczesniej?: Date): RamyOkresu {
+  const o = okresyDlaPoziomu(s, poziom, rodzaj, najwczesniej);
   let start = new Date(o.start.getFullYear(), o.start.getMonth(), o.start.getDate());
   let urlop = o.urlop, przyg = o.przygotowania;
   const koniec = plusDni(start, urlop + przyg);
@@ -30,6 +30,14 @@ export function ramyOkresu(s: StanGry, poziom: number, rodzaj: Rodzaj): RamyOkre
     else if (luka < 0) { let zbyt = -luka; const zU = Math.min(zbyt, Math.max(0, urlop - 3)); urlop -= zU; zbyt -= zU; przyg = Math.max(7, przyg - zbyt); start = nast; }
   }
   return { start, urlop, przygotowania: przyg, koniec, startRundy: koniec, koniecRundy };
+}
+
+/** G136 (sekcja 352): pierwszy dzień, od którego może ruszyć lato klubu — dzień po ostatnim dniu sezonu ligi, w której klub grał
+ *  (klub gracza: Okres.najwczesniej; klub AI: s.stykSezonuAI z przełomu). Brak danych (stary zapis, zima) = undefined, jak dotąd. */
+export function najwczesniejKlubu(s: StanGry, klubId: string, rodzaj: Rodzaj): Date | undefined {
+  if (klubId === s.mojKlub) return s.okres?.rodzaj === rodzaj && s.okres.najwczesniej ? new Date(s.okres.najwczesniej) : undefined;
+  const st = s.stykSezonuAI; const k = s.kluby[klubId]; if (rodzaj !== "lato" || !st || st.sezon !== s.sezon || !k) return undefined;
+  const d = st.dni[st.zmiany[klubId] ?? k.poziom]; return d ? plusDni(zIso(d), 1) : undefined;
 }
 
 /** Mecze UEFA klubu (daty RRRR-MM-DD) — z bieżącego sezonu pucharów europejskich. */
@@ -47,7 +55,8 @@ export function klubWEuropie(s: StanGry, klubId: string): boolean {
 /** Wszystkie terminy okresu dla klubu (gracza lub AI). */
 export function terminyOkresu(s: StanGry, klubId: string, rodzaj: Rodzaj): Termin[] {
   const k = s.kluby[klubId]; if (!k) return [];
-  const r = ramyOkresu(s, k.poziom, rodzaj);
+  const najw = najwczesniejKlubu(s, klubId, rodzaj); // G136: styk sezonów (gracz i kluby AI)
+  const r = ramyOkresu(s, k.poziom, rodzaj, najw);
   const od = iso(r.start), doD = iso(r.koniec);
   const w = (d: string) => d >= od && d <= doD;
   const t: Termin[] = [];

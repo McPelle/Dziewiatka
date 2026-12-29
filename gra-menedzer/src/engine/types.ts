@@ -313,15 +313,20 @@ export interface Wynik {
   walkower?: boolean; // wynik zweryfikowany jako walkower (bez protestu do Wydziału Gier)
   karne?: [number, number]; // puchar: seria rzutów karnych (trafione gospodarzy, gości) — gd/gg mają wtedy +1 dla zwycięzcy serii (puchar.ts)
   staty?: { pos: [number, number]; strz: [number, number]; celne: [number, number]; rozne: [number, number]; xg?: [number, number]; faule?: [number, number]; spalone?: [number, number]; slupki?: [number, number]; obronione?: [number, number] }; // statystyki meczu (posiadanie %, strzały, celne, rożne, xG, faule, spalone, słupki, obrony)
-  sedzia?: { /** 2.1.19: delegat meczowy (PZPN: 1.–3. Liga i Ekstraklasa; ZPN: mecz podwyższonego ryzyka) — przepisyPzpn/delegat */ delegat?: { nazwisko: string; organ: "PZPN" | "ZPN"; profil: string }; glowny: string; styl: "łagodny" | "normalny" | "surowy"; asystenci: string[]; techniczny?: string; var: boolean; avar: boolean; klasa?: string; varSedzia?: string; avarSedzia?: string; fifa?: boolean; real?: boolean; region?: string; /** P22: chorągiewki u klubowych asystentów gospodarzy i gości (klasy A–C) */ klubowi?: true }; // obsada sędziowska meczu (PZPN): komplet + uprawnienia/klasa + VAR/AVAR; realni na szczeblu centralnym
+  sedzia?: { /** 2.1.19: delegat meczowy (PZPN: 1.–3. Liga i Ekstraklasa; ZPN: mecz podwyższonego ryzyka) — przepisyPzpn/delegat */ delegat?: { nazwisko: string; organ: "PZPN" | "ZPN"; profil: string; /** P47: ocena organizacji i uwagi z raportu delegata (przepisyPzpn/delegat) */ ocena?: string; uwagi?: string[] }; /** P47: obserwator sędziów (generatorSedziow/oceny): obecność i rodzaj obserwacji, imię i nazwisko (gdy znane) */ obserwacja?: "stadion" | "tv" | "komisja" | "brak"; obserwator?: string; glowny: string; styl: "łagodny" | "normalny" | "surowy"; asystenci: string[]; techniczny?: string; var: boolean; avar: boolean; klasa?: string; varSedzia?: string; avarSedzia?: string; fifa?: boolean; real?: boolean; region?: string; /** P22: chorągiewki u klubowych asystentów gospodarzy i gości (klasy A–C) */ klubowi?: true }; // obsada sędziowska meczu (PZPN): komplet + uprawnienia/klasa + VAR/AVAR; realni na szczeblu centralnym
   oceny?: { id: string; ocena: number }[]; // oceny Twoich zawodników w tym meczu (Mecze → relacja)
   doliczony?: [number, number]; // doliczony czas gry [I połowa, II połowa] w minutach
   /** P47 (2.1.22): składy meczu gracza obu drużyn do protokołu (XI z protokołu meczu; ławka — w meczu na żywo cała, w symulacji z rezerwowych, którzy weszli) */
   sklady?: { dom: { xi: string[]; lawka?: string[] }; gosc: { xi: string[]; lawka?: string[] } };
   /** P47: liczba widzów meczu gracza (ten sam licznik co frekwencja ligi) */
   widzowie?: number;
+  /** P47 (2.1.26): osoby funkcyjne na ławce obu drużyn w dniu meczu (IFAB Przepis 3 — osoby funkcyjne zespołu; engine/protokolMeczu) */
+  lawkaSztab?: { dom: OsobaLawki[]; gosc: OsobaLawki[] };
   zt?: string; // mecz tła (każda liga piramidy): krótki zapis strzelców/kartek/urazów (engine/zdarzeniaKompakt.ts) — relacja w karcie meczu
 }
+
+/** P47: osoba funkcyjna drużyny w protokole meczu (funkcja, imię i nazwisko). */
+export interface OsobaLawki { funkcja: string; nazwa: string }
 
 export interface Zdarzenie {
   min: number;
@@ -626,6 +631,7 @@ export interface StanGry {
   sklepKibica?: import("./sklepKibica/typy").StanSklepuKibica; // sklep kibica (fanshop): asortyment, magazyn, kanały, akcje, statystyki (engine/sklepKibica)
   murawa?: import("./murawa/typy").StanMurawy; // murawa jako gałąź klubu gracza (engine/murawa): nawierzchnia, wzrost i stan trawy, zużycie, zabiegi, podgrzewanie, licencja, greenkeeper
   osrodek?: import("./osrodek/stan").StanOsrodka; // engine/osrodek: wybór siatek bramkowych klubu gracza (wzór, kolor, napięcie) i historia zakupów
+  stykSezonuAI?: { sezon: number; dni: Record<number, string>; zmiany: Record<string, number> }; // G136 (sekcja 352): ostatni dzień sezonu szczebli (RRRR-MM-DD, poniedziałek po ostatniej kolejce) i szczeble sprzed awansów/spadków klubów, które zmieniły ligę — lato klubów AI od dnia po końcu ich ligi (brak = jak dotąd)
   okresAIWe?: Record<string, { b: string[]; u: Record<string, string[]> }>; // generatorOkresuPrzygotowawczego/ai: wejścia planów klubów AI (kasa, UEFA) z chwili pierwszego planu
   biografieZDnia?: 1; // ui/zapis przygotujNowaGre: biografie nowej gry nadaje dzień gry, nie wczytanie
   karieryRegionalne?: 1; // ui/zapis: jednorazowe uregulowanie fikcyjnych klubów w karierach starego zapisu wykonane
@@ -784,6 +790,7 @@ export interface StanGry {
   zwolniony: boolean;
   licznikId: number;
   koniecSezonu: boolean;
+  dataKoncaSezonu?: string; // G136 (sekcja 351): „dziś” po ostatniej kolejce (RRRR-MM-DD), gdy zmiana klubu przed przełomem przeszła do ligi, która skończyła sezon wcześniej — data nie cofa się (brak = z terminarza ligi, jak dotąd)
   puchar: Puchar | null;
   juniorRozgrywki?: RozgrywkiJun; // ligi i puchary juniorów (U-19, U-17) w regionie
   rekordy?: Rekordy; // rekordy klubu (najlepsze miejsce, punkty, król strzelców, największa wygrana)

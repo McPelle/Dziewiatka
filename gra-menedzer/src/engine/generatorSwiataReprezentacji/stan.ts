@@ -133,7 +133,7 @@ function dzienS(s: StanGry, sw: StanSwiata, t: string, cichy: boolean) {
   if (ok || t.endsWith("-07-25") || t.endsWith("-12-20")) publikuj(c, t);
   for (const h of hakiDnia) h(s, sw, t, cichy);
   // 6) porządki: stare edycje (po 3 latach) — tylko faza pucharowa i mecze Polski
-  if (t.endsWith("-08-01")) przytnij(sw, Number(t.slice(0, 4)));
+  if (t.endsWith("-08-01")) przytnij(sw, Number(t.slice(0, 4)), chronione(s));
 }
 
 const konczy = (e: Edycja) => (e.stan as string) === "koniec";
@@ -288,18 +288,31 @@ function publikuj(c: Ctx, t: string) {
 }
 
 // —— porządki (rozmiar zapisu) ——
-function przytnij(sw: StanSwiata, rok: number) {
+/** 5.2 (sesja 2): reprezentacje, których mecze zostają w całości — Polska i kraj zawodnika kariery (jego mecze w kadrze to historia gracza). */
+export function chronione(s: StanGry): Set<string> {
+  const out = new Set(["POL"]); const zid = (s as { karieraZawodnika?: { zawodnikId?: string } }).karieraZawodnika?.zawodnikId;
+  const k = zid ? kodKraju(s.zawodnicy[zid]?.kraj) : undefined; if (k) out.add(k); return out;
+}
+/** Data ostatniego meczu edycji (RRRR-MM-DD). */
+const ostatniMecz = (e: Edycja) => e.mecze.reduce((a, m) => (m.d > a ? m.d : a), "");
+/** Edycja z rokiem turnieju późniejszym niż jej ostatni mecz (eliminacje, turnieje kwalifikacyjne) — turnieje finałowe: rok = rok gry. */
+const elimPrzyszlegoRoku = (e: Edycja) => { const o = ostatniMecz(e); return !!o && e.rok > Number(o.slice(0, 4)); };
+/** Porządki 1 sierpnia (eksport dla testera 331). */
+export function przytnij(sw: StanSwiata, rok: number, chr: Set<string> = new Set(["POL"])) {
   // rozmiar zapisu stały w nieskończonej karierze: edycje starsze niż 12 lat usuwane (zwycięzcy zostają w archiwum), znaczniki
   // „utworzone” starsze niż 2 lata (pętla dnia ich już nie ogląda), archiwum — ostatnie 60 lat + prawdziwa historia sprzed gry
   for (const e of Object.values(sw.edycje)) if (e.rok < rok - 12) delete sw.edycje[e.id];
   const prog = `${rok - 2}-08-01`;
   for (const id of Object.keys(sw.utw)) { const w = wpisPoId(id); if (w && w.data < prog) delete sw.utw[id]; }
   sw.archiwum = sw.archiwum.filter((a) => a.rok <= 2026 || a.rok >= rok - 60);
+  // 5.2 (sesja 2): eliminacje noszą rok turnieju (np. MŚ 2030 grane 2027–2029), więc reguła po samym e.rok trzymała pełne tabele
+  // zakończonych eliminacji 4–6 lat. Dla nich decyduje data ostatniego meczu: pełne grupy przez sezon po zakończeniu (MODEL), potem
+  // faza pucharowa, awans i mecze Polski (oraz kraju zawodnika kariery). Turnieje finałowe — jak dotąd (3 lata od roku turnieju).
   for (const e of Object.values(sw.edycje)) {
-    if (e.stan !== "koniec" || e.rok > rok - 3) continue;
+    if (e.stan !== "koniec" || (e.rok > rok - 3 && (e.def === "tow" || !elimPrzyszlegoRoku(e) || ostatniMecz(e) >= `${rok - 1}-08-01`))) continue;
     if (e.def === "tow") { delete sw.edycje[e.id]; continue; }
-    e.mecze = e.mecze.filter((m) => m.ko || m.a === "POL" || m.b === "POL" || FAZY_KO.includes(m.f));
-    e.grupy = e.grupy.filter((g) => g.d.includes("POL"));
+    e.mecze = e.mecze.filter((m) => m.ko || chr.has(m.a) || chr.has(m.b) || FAZY_KO.includes(m.f));
+    e.grupy = e.grupy.filter((g) => g.d.some((k) => chr.has(k)));
   }
   // zamknięte towarzyskie poprzednich lat
   for (const e of Object.values(sw.edycje)) if (e.def === "tow" && e.rok < rok) { e.stan = "koniec"; if (e.rok < rok - 1) delete sw.edycje[e.id]; }

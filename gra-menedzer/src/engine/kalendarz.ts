@@ -276,7 +276,10 @@ export function kalendarzSzczebla(nazwaLigi: string, poziom: number): KalSzczebl
   return w;
 }
 /** Okres (lato/zima) dla poziomu: data startu urlopu, długość urlopu i przygotowań — tak, by kończyły się ze startem rundy. */
-export function okresyDlaPoziomu(s: StanGry, poziom: number, rodzaj: "lato" | "zima"): { start: Date; urlop: number; przygotowania: number } {
+/** G136: `najwczesniej` (lato) — pierwszy dzień po ostatnim dniu starego sezonu klubu gracza. Okres nie może zacząć się wcześniej
+ *  (data w grze nie cofa się na styku sezonów, np. koniec 2. Ligi w czerwcu, a lato 1. Ligi od końca maja): skraca się urlop
+ *  (do 7 dni), potem przygotowania (do 14 dni), na końcu reszta urlopu — start rundy zostaje w terminie kalendarza. Minima: MODEL. */
+export function okresyDlaPoziomu(s: StanGry, poziom: number, rodzaj: "lato" | "zima", najwczesniej?: Date): { start: Date; urlop: number; przygotowania: number } {
   kalendarzGry(s); // sezon mógł się właśnie zmienić (nowySezon) — stare wartości tylko w trwającym sezonie starego zapisu
   const k = kalendarzSzczebla(s.ligi[poziom - 1]?.nazwa ?? "", poziom);
   const rok = rodzaj === "lato" ? rokJesieni(s.sezon) : rokJesieni(s.sezon) + 1;
@@ -289,8 +292,17 @@ export function okresyDlaPoziomu(s: StanGry, poziom: number, rodzaj: "lato" | "z
     const brak = Math.ceil((ostJ.getTime() - (poczatek.getTime() - (urlop + przyg) * 864e5)) / 864e5);
     if (brak > 0) urlop = Math.max(7, urlop - brak);
   }
-  const start = new Date(poczatek); start.setDate(start.getDate() - urlop - przyg);
-  return { start, urlop, przygotowania: przyg };
+  let przygotowania = przyg;
+  if (rodzaj === "lato" && najwczesniej) { // G136: styk sezonów — okres od dnia po ostatnim dniu starego sezonu
+    const od = new Date(najwczesniej.getFullYear(), najwczesniej.getMonth(), najwczesniej.getDate());
+    let brak = Math.round((od.getTime() - (poczatek.getTime() - (urlop + przygotowania) * 864e5)) / 864e5);
+    if (brak > 0) { const zU = Math.min(brak, Math.max(0, urlop - 7)); urlop -= zU; brak -= zU; } // MODEL: urlop min. 7 dni
+    if (brak > 0) { const zP = Math.min(brak, Math.max(0, przygotowania - 14)); przygotowania -= zP; brak -= zP; } // MODEL: przygotowania min. 14 dni
+    if (brak > 0) { const zU = Math.min(brak, urlop); urlop -= zU; brak -= zU; }
+    if (brak > 0) przygotowania = Math.max(1, przygotowania - brak);
+  }
+  const start = new Date(poczatek); start.setDate(start.getDate() - urlop - przygotowania);
+  return { start, urlop, przygotowania };
 }
 
 /** Dzień meczu ligowego Twojej drużyny w tygodniu kolejki (5 = sobota, 6 = niedziela): wyższe ligi — sobota/niedziela

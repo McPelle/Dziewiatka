@@ -18,6 +18,7 @@ import { dopKlubu, imieINazwisko } from "../odmiana";
 import { zl } from "../losuj";
 import { kandydatUefa, kierunekUefa, nadajTozsamoscUefa, oznaczOdejscieUefa, etykietaUefa } from "../klubyUefa/rynek";
 import { stanRynku } from "./stan";
+import { zapiszWplywZPrawa } from "../rynekTransferowy/stan";
 import type { Klub, Pozycja, StanGry, Zawodnik } from "../types";
 import { sufitKupca, wycenaTransferowa } from "../rynekTransferowy/wycena";
 import { bezImiennika } from "../osobyGenerowane/realne";
@@ -147,6 +148,8 @@ export function ruchWyjazdu(s: StanGry, z: Zawodnik, od: Klub, dokad: string, kr
   return { z: z.id, n: `${imieINazwisko(z)}`, od: od.nazwa, do: dokad, kraj, s: s.sezon, kw: kwota, t: "wyjazd", ...sol, ...(ods && kwota > 0 ? { ods: [od.id, ods] as [string, number], w: z.wiek } : {}) };
 }
 
+/** Udział klubu-wychowawcy w wkładzie solidarnościowym przy wyjeździe wychowanka za granicę (gra: ~3 sezony w wieku 15–21 → 1,5%). */
+export const SOLIDARNOSC_WYJAZD = 0.015;
 /** Wykonanie sprzedaży za granicę (klub AI): kasa, rejestr, wkład solidarnościowy, zawodnik opuszcza świat gry. */
 export function wyjazdZaGranice(s: StanGry, z: Zawodnik, k: Kierunek, kwota: number): string {
   const klub = z.klubId ? s.kluby[z.klubId] : undefined;
@@ -161,7 +164,12 @@ export function wyjazdZaGranice(s: StanGry, z: Zawodnik, k: Kierunek, kwota: num
   let solid = "";
   if (z.wychowanek && z.wychowanek !== klub.nazwa && kwota > 0) {
     const w = Object.values(s.kluby).find((x) => x.nazwa === z.wychowanek);
-    if (w) { const kw = Math.round(kwota * 0.015 / 100) * 100; w.kasa += kw; klub.kasa -= kw; solid = w.id === s.mojKlub ? ` Wkład solidarnościowy FIFA dla Was (wychowanek): ${zl(kw)}.` : ""; }
+    if (w) {
+      const kw = Math.round(kwota * SOLIDARNOSC_WYJAZD / 100) * 100; w.kasa += kw; klub.kasa -= kw;
+      ksieguj(s, w.id, kw, "transfery"); ksieguj(s, klub.id, -kw, "transfery"); // P68: wpływ z praw w księdze (jak sell-on i solidarność z dalszych transferów)
+      if (w.id === s.mojKlub) zapiszWplywZPrawa(s, { n: imieINazwisko(z), typ: "solidarnosc", kw, proc: SOLIDARNOSC_WYJAZD * 100, gdzie: etykietaZagr(k) });
+      solid = w.id === s.mojKlub ? ` Wkład solidarnościowy FIFA dla Was (wychowanek): ${zl(kw)}.` : "";
+    }
   }
   stanRynku(s).zagr.push(ruchWyjazdu(s, z, klub, etykietaZagr(k), k.kraj, kwota, kwota > 0 ? odsprzedazZagr(s, z, klub.poziom) : undefined));
   przytnijZagr(s);
@@ -185,6 +193,7 @@ export function udzialySolidarnosci(s: StanGry, z: Zawodnik): Pick<RuchZagr, "so
 const SZANSA_DALSZEGO = 0.2;
 /** MODEL: kwota dalszego transferu względem poprzedniej (×0,5–1,5) i wiek, po którym dalszych transferów już nie ma. */
 const DALSZY_MIN = 0.5, DALSZY_ROZRZUT = 1, WIEK_KONCA = 33;
+export const WIEK_KONCA_ZAGR = WIEK_KONCA; // P68: ekran praw — do tego wieku dalsze transfery za granicą
 
 /** Po sezonie (generatorRynku → koniecSezonuRynku): dalsze transfery za granicą zawodników, którzy wyjechali ze świata gry,
  *  i wkład solidarnościowy FIFA dla klubów gry, które ich szkoliły (RSTP zał. 5 — ten sam podział dla klubu gracza i AI). */
@@ -201,6 +210,7 @@ export function dalszeTransferyZagranica(s: StanGry, r: Rng): void {
       const k = poNazwie.get(nazwa); if (!k || k.wycofany) continue;
       const wplyw = Math.round(kw * proc / 100 / 100) * 100; if (wplyw <= 0) continue;
       k.kasa += wplyw; ksieguj(s, k.id, wplyw, "transfery");
+      if (k.id === s.mojKlub) zapiszWplywZPrawa(s, { n: x.n, typ: "solidarnosc", kw: wplyw, proc, gdzie: x.kraj || "zagranica" }); // P68
       if (k.id === s.mojKlub) wiadomosc(s, `🌍 ${x.n}, którego szkoliliście, zmienia klub za granicą (${x.kraj || "zagranica"}) za ${zl(kw)}. Wkład solidarnościowy FIFA: ${proc.toLocaleString("pl")}% kwoty (0,25% za sezon szkolenia w wieku 12–15, 0,5% w wieku 16–23) — na konto wpływa ${zl(wplyw)}.`);
     }
   }

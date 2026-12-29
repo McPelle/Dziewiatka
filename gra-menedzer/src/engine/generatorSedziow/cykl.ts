@@ -34,6 +34,7 @@ export function sedziowiePoKolejce(s: StanGry, w: Wynik | undefined, kolejka: nu
   const z = w.zdarzenia ?? [];
   const oc = ocenaObserwatora(s, w, kolejka);
   const bezObs = oc.obecny === false; // obserwacje.ts — w klasach A–C większość meczów bez obserwatora
+  w.sedzia.obserwacja = bezObs ? "brak" : oc.rodzaj ?? "stadion"; if (!bezObs && oc.obserwator) w.sedzia.obserwator = oc.obserwator; // P47: protokół meczu (obserwator)
   k.moje.push({ sezon: s.sezon, kolejka, glowny: w.sedzia.glowny, rywal: s.kluby[dom ? w.gosc : w.dom]?.nazwa ?? "?", ocena: oc.real || bezObs ? undefined : oc.ocena, ...(bezObs ? { bezObs: true } : {}),
     wynik: my > oni ? "W" : my < oni ? "P" : "R", zolte: z.filter((e) => e.typ === "zolta").length, czerwone: z.filter((e) => e.typ === "czerwona").length, karne: z.filter((e) => e.typ === "karny").length,
     mecz: `${w.dom}-${w.gosc}`, etykieta: bezObs ? "bez obserwatora" : oc.etykieta, uwagi: bezObs ? [] : oc.uwagi, obserwator: oc.real || bezObs ? undefined : oc.obserwator, var: z.filter((e) => e.typ === "var").length });

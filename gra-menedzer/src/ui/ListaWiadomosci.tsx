@@ -11,6 +11,7 @@ import { PustyStan } from "./komponenty";
 import { kaskada } from "./ds/ruch";
 import { K, st } from "./styl";
 import { M, akcentA } from "./motyw";
+import { DlaczegoPrzepisu } from "./DlaczegoPrzepisu";
 
 export function ListaWiadomosci({ s, lista, przypiete = true }: { s: StanGry; lista: Wiadomosc[]; przypiete?: boolean }) {
   const [wszystkieWiad, setWszystkieWiad] = useState(false);
@@ -36,6 +37,7 @@ export function ListaWiadomosci({ s, lista, przypiete = true }: { s: StanGry; li
               <View style={{ flex: 1, minWidth: 0 }}>
                 {i === 0 ? <Text style={{ color: M.akcent, fontSize: 10, fontWeight: "900", letterSpacing: 1.2, marginBottom: 1 }}>NAJNOWSZA</Text> : null}
                 <Text style={[st.maly, { color: i === 0 ? K.tekst : "#c3d0df", fontSize: 13, lineHeight: 18, fontWeight: i === 0 ? "600" : "400" }]}>{tekst}</Text>
+                {w.tekst.startsWith("⚠") ? <DlaczegoPrzepisu key={w.tekst} tekst={w.tekst} /> : null}
               </View>
             </View>
           );
