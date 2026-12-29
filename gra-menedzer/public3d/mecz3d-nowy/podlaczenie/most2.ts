@@ -11,6 +11,7 @@ import { charakterTrenera, type StylTrenera } from "../../../src/engine/generato
 import { OdgrywaczGra, type OpcjeGry } from "../silnik/odgrywaczGra";
 import type { Styl } from "../silnik/gra/model";
 import { nrBoiska, podlaczBoisko } from "./hakBoiska";
+import { klipDla, OdtwarzaczKlipu } from "../silnik/obraz/klipy";
 
 export { nastepnaMinuta, wejscieMinuty, znani } from "../../../src/ui/mecz3d/most";
 /** Ustawienia meczu granego: minuty prawdziwego czasu na połowę i poziom rywala (0 łatwy … 3 mistrz), pomoc przy podaniach (0 pełna, 1 częściowa, 2 ręczna). */
@@ -28,8 +29,9 @@ export function stylDruzyny(s: StanGry, m: MeczLive, sd: 0 | 1): Styl {
   return { ...y, tempo: Math.max(-1, Math.min(1.4, y.tempo + kon * (r < 0 ? 0.7 : r > 0 ? -0.7 : 0.1))), dlugie: Math.min(1.2, y.dlugie + (r < 0 ? kon * 0.5 : 0)) };
 }
 
-type Opcje = Partial<OpcjeOdgrywacza> & { aiSesji6?: boolean; graczSd?: 0 | 1; sedziowie?: boolean; klasyczny?: boolean };
+type Opcje = Partial<OpcjeOdgrywacza> & { aiSesji6?: boolean; graczSd?: 0 | 1; sedziowie?: boolean; klasyczny?: boolean; /** powtórka na żądanie: tor akcji z zapisu meczu (z numerem klipu nagranego przez silnik) */ sekPowtorki?: readonly { zdarzenie?: string }[] };
 export function odgrywaczMeczu(s: StanGry, m: MeczLive, o: Opcje = {}): Odgrywacz {
+  if (o.sekPowtorki && !o.dyscyplina) { const k = klipDla(m, o.sekPowtorki); if (k) return new OdtwarzaczKlipu(k, m) as unknown as Odgrywacz; } // nagrany ruch z tego meczu
   if (o.klasyczny || o.dyscyplina) return most.odgrywaczMeczu(s, m, o); // powtórki akcji z zapisu, hala i plaża — dotychczasowy odgrywacz
   if (!ustawieniaGry.nowySilnik) { const st = most.odgrywaczMeczu(s, m, o); (globalThis as unknown as { __boiskoStare: Odgrywacz }).__boiskoStare = st; return st; } // porównania stary–nowy (narzedzia/film.mjs)
   const dane: OpcjeGry["dane"] = (id) => { const z = s.zawodnicy[id], d = z ? detale(z) : null, u = {} as Record<KluczUm, number>; for (const k of KLUCZE_UM) u[k] = d?.[IDX[k]] ?? 50;

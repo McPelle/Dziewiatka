@@ -9,6 +9,7 @@ import { planStrzalu } from "../silnik/gra/siPilka";
 import { wyjscie } from "../silnik/gra/siBramkarz";
 import { STROJ } from "../silnik/gra/model";
 import { nowaPilka } from "../../../src/ui/mecz3d/rdzen/pilka";
+import { klipyMeczu, OdtwarzaczKlipu } from "../silnik/obraz/klipy";
 
 export interface WynikTestu { gole: [number, number]; strz: number; celne: number; rozne: number; faule: number; spalone: number; zolte: number; czerwone: number; pod: number; podC: number; pos: number; xg: number; zmiany: number; min: number; krokow: number; ms: number; bledy: string[]; dystans: number; sprinty: number; vMax: number; wGrze: number; akcje: Akcje; rodzaje: Record<string, [number, number, number]>; sily: [number, number][]; prz: [number, number]; /** średnie oczekiwane gole z modelu gry */ lam: number[] }
 /** Przebieg posiadań: ile, jak długie, dokąd doszły, czym się skończyły; ustawienie w kadrach (do obrazka). */
@@ -211,4 +212,11 @@ export function podglad(co: string): string[] {
   const s = (swiat ??= nowaGra("Test silnika")), l = s.ligi[0].kluby, m = rozpocznijMeczNaZywo(s, l[1], l[6], { ziarno: 77 } as never), od = odgrywaczMeczu(s, m, { sedziowie: true }) as unknown as OdgrywaczGra, g = od.g, W: string[] = []; od.nagrywaj = true; for (let t = 0; t < 900 || g.faza !== "gra" || !g.wl || g.wl.br; t++) od.krok(1 / 60);
   const z = g.wl!; if (co === "uraz") od.przerwy.uraz(z, true); if (co === "woda") { od.przerwy.nawodnienie(); g.przerwa("aut", 0, 8, 34, 1); }
   for (let t = 0; t < 14 * 60; t++) { od.krok(1 / 60); if (t % 30 === 0) W.push(`${(t / 60).toFixed(1)} ${g.faza} ${od.akcjaObrazu(z.id)?.poza ?? "-"} t=${od.akcjaObrazu(z.id)?.t?.toFixed(2) ?? "-"} a=${z.a?.r ?? "-"} (${z.c.p.map((q) => q.toFixed(1))}) przy ławkach: ${g.zaw.filter((q) => !q.poza && Math.abs(q.c.p[1]) > 26 && Math.abs(Math.abs(q.c.p[0]) - 8.8) < 4).length}`); } return W;
+}
+/** Klipy z meczu: ile powstaje, ile zajmują i czy odtworzenie zgadza się z nagraniem (piłka w bramce w chwili gola, nikt nie skacze). */
+export function klipy(n = 2): Record<string, string> {
+  const s = (swiat ??= nowaGra("Test silnika")), l = s.ligi[0].kluby, W: Record<string, string> = {}; let gole = 0, inne = 0, kb = 0, ms = 0; const bramka: number[] = [], skok: number[] = [], brak: number[] = [];
+  for (let i = 0; i < n; i++) { const m = rozpocznijMeczNaZywo(s, l[i], l[9 + i], { ziarno: 400 + i } as never), od = odgrywaczMeczu(s, m, { sedziowie: true }) as unknown as OdgrywaczGra; od.nagrywaj = true; od.przerwy.wlaczone = false; for (let t = 0; t < 60 * 420; t++) { const a = performance.now(); od.krok(1 / 60); if (t % 1200 === 0) od.wezPowtorke(); const d = performance.now() - a; if (d > ms) ms = d; }
+    for (const k of klipyMeczu(m)) { if (k.typ === "gol") gole++; else inne++; kb += (k.P.byteLength + k.B.byteLength + k.sed.S.byteLength + k.ruch.bajty) / 1024; const o = new OdtwarzaczKlipu(k, m); let g = 99, sk = 0, br = 0, ile = 0; const b = new Map<string, [number, number]>(); for (let t = 0; t < 60 * (k.n / 30 + 0.3); t++) { o.krok(1 / 60); if (Math.abs(o.t - 0.3 - k.tZd) < 0.05) g = Math.min(g, Math.abs(Math.abs(o.pilka.p[0]) - 52.5)); for (const [id, c] of o.ciala) { ile++; if (!o.obrazCiala(id)) br++; const p = b.get(id); if (p && c.p[1] < 100) sk = Math.max(sk, Math.hypot(c.p[0] - p[0], c.p[1] - p[1])); b.set(id, [c.p[0], c.p[1]]); } } if (k.typ === "gol") bramka.push(g); skok.push(sk); brak.push(br / ile); } }
+  return { "klipy na mecz: gole / groźne akcje": `${gole / n} / ${inne / n}`, "średnia wielkość": `${Math.round(kb / Math.max(1, gole + inne))} kB`, "piłka od linii bramki w chwili gola m": bramka.map((q) => q.toFixed(2)).join(" "), "największy skok postaci na klatkę m": Math.max(...skok).toFixed(2), "klatki bez zapisanego ruchu": `${(100 * brak.reduce((a, b) => a + b, 0) / Math.max(1, brak.length)).toFixed(1)}%`, "najdłuższy krok silnika ms": ms.toFixed(0) };
 }
