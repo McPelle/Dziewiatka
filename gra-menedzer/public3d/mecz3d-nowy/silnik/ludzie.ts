@@ -61,7 +61,7 @@ export class Ludzie {
     for (const sd of [0, 1] as const) { const p: P2 = [sd ? 8.6 : -8.6, HZ + 1.5], c = noweCialo(`trener${sd}`, sd, false, CIALO, p); c.h = [0, -1]; this.osoby.set(`trener|${sd}`, { id: `trener|${sd}`, sd, rola: "trener", c, stan: "stoi", poza: null, gest: null, gestDo: -1, fotel: -1, cele: [], v: 1.3, patrz: null, dl: null, do: 2 + sd, nrC: 0 }); }
   }
   /** Ilu rezerwowych się grzeje: od 12. minuty, więcej przy złym wyniku, nikt, gdy zmian już nie ma. */
-  private ileGrzeje(sd: Strona): number { const od = this.od, m = od.o.m, min = m.min, r = od.przewagaGoli() * (sd ? -1 : 1), zost = (m.zasady?.limit ?? 5) - m.zmianyLog.filter((q) => q.klubId === this.ma(sd).klubId).length; if (min < 12 || !(zost > 0) || m.koniec) return 0; return Math.min(zost, min < 45 ? (r < 0 ? 3 : 2) : min < 80 ? (r < 0 ? 4 : 3) : r > 1 ? 1 : r < 0 ? 3 : 2); }
+  private ileGrzeje(sd: Strona): number { const od = this.od, m = od.o.m, min = m.min, r = od.przewagaGoli() * (sd ? -1 : 1), zost = (m.zasady?.limit ?? 5) - m.zmianyLog.filter((q) => q.klubId === this.ma(sd).klubId).length; if (min < (od.o.pogoda?.mokro ? 25 : 12) || !(zost > 0) || m.koniec) return 0; return Math.min(zost, min < 45 ? (r < 0 ? 3 : 2) : min < 80 ? (r < 0 ? 4 : 3) : r > 1 ? 1 : r < 0 ? 3 : 2); }
   private przeglad() {
     const od = this.od, g = od.g; for (const sd of [0, 1] as const) {
       const Z = this.ma(sd), na = new Set(Z.naBoisku), wolni = Z.lawka.filter((id) => !na.has(id) && !od.przerwy.czeka(id) && !(g.po.get(id) && !g.po.get(id)!.poza)); for (const q of [...this.osoby.values()]) if (q.rola === "rezerwowy" && q.sd === sd && !wolni.includes(q.id)) this.osoby.delete(q.id);
@@ -80,8 +80,8 @@ export class Ludzie {
   // ——— trenerzy ———
   private pomyslTrenera(q: Czlowiek, bx: number) {
     const od = this.od, g = od.g, t = od.t, sx = q.sd ? 1 : -1, r = this.los(), wynik = od.przewagaGoli() * -sx, nerw = od.o.m.min > 65 && wynik <= 0 ? 0.25 : 0, atak = g.posiada === q.sd; q.poza = q.gest = null; q.patrz = null; q.do = t + 3.2 + this.los() * 5;
-    q.cele = [[kl(sx * 8.8 + bx * 0.07 + (this.los() - 0.5) * 2.4, sx > 0 ? 5.6 : -12.4, sx > 0 ? 12.4 : -5.6), HZ + 1.05 + this.los() * 0.75]]; q.v = 1.1 + nerw * 2;
-    if (g.faza !== "gra") return; if (r < 0.26 + nerw) this.pokaz(q, atak ? "trenerDyryguje" : this.los() < 0.5 ? "wolaPilke" : "trenerDyryguje", 1.6 + this.los() * 1.4); else if (r < 0.34 + nerw) { q.cele = []; q.poza = "trenerKucki"; q.do = t + 4 + this.los() * 4; } else if (r < 0.6) { q.cele = []; q.poza = "rekeSkrzyz"; q.do = t + 5 + this.los() * 4; } else if (nerw && r < 0.8) this.pokaz(q, "lawkaNerwy", 1.6);
+    q.cele = [[kl(sx * 8.8 + bx * 0.07 + (this.los() - 0.5) * 2.4, sx > 0 ? 5.6 : -12.4, sx > 0 ? 12.4 : -5.6), HZ + 1.05 + this.los() * 0.75 + (od.o.pogoda?.mokro ? 0.7 : 0)]]; /* w deszczu trener stoi bliżej daszku */ q.v = 1.1 + nerw * 2;
+    if (g.faza !== "gra") return; if (r < 0.26 + nerw) this.pokaz(q, atak ? "trenerDyryguje" : this.los() < 0.5 ? "wolaPilke" : "trenerDyryguje", 1.6 + this.los() * 1.4); else if (r < 0.34 + nerw) { q.cele = []; q.poza = "trenerKucki"; q.do = t + 4 + this.los() * 4; } else if (r < (od.o.pogoda?.mokro ? 0.78 : 0.6)) { q.cele = []; q.poza = "rekeSkrzyz"; q.do = t + 5 + this.los() * 4; } else if (nerw && r < 0.8) this.pokaz(q, "lawkaNerwy", 1.6);
   }
   pokaz(q: Czlowiek | undefined, gest: string, ile: number, za = 0) { if (!q) return; q.gest = gest; q.gestDo = this.od.t + za + ile; }
   /** Trener i ławka przeżywają mecz: gol, zmarnowana okazja, faul, kartka. */

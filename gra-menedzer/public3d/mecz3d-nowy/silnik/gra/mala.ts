@@ -80,7 +80,7 @@ function doskok(g: Gra, D: Dru, z: Zaw, o: Zaw, ostro: boolean) {
 // ——— z piłką ———
 /** Ile miejsca przed zawodnikiem w danym kierunku. */
 function swobodnie(g: Gra, z: Zaw): { ux: number; uz: number; d: number } {
-  const k = g.dr[z.sd].kier, c = z.c, ax = c.p[0] * k, gz = -c.p[1] * (ax > HX * 0.4 ? 0.9 : 0.25), gx = HX - ax, gn = H(gx, gz) || 1; let bs = -1e9, r = { ux: k, uz: 0, d: 1.5 };
+  const k = g.dr[z.sd].kier, c = z.c, ax = c.p[0] * k, gz = -c.p[1] * (ax > HX * 0.4 ? 0.9 : 0.25), gx = HX - ax, gn = H(gx, gz) || 1; let bs = -1e9, r: { ux: number; uz: number; d: number } = { ux: k, uz: 0, d: 1.5 };
   for (let i = -7; i <= 7; i++) { const a = i * 0.42, ux = (Math.cos(a) * gx - Math.sin(a) * gz) / gn, uz = (Math.sin(a) * gx + Math.cos(a) * gz) / gn; let d = 6; for (const q of g.dr[1 - z.sd].z) { if (q.poza || q.stun > 0.2) continue; const px = q.c.p[0] + q.c.v[0] * 0.25 - c.p[0], pz = q.c.p[1] + q.c.v[1] * 0.25 - c.p[1], wz = px * ux * k + pz * uz, bok = Math.abs(px * uz - pz * ux * k); if (wz > -0.4) d = Math.min(d, Math.max(0.2, wz * 0.6 + bok * 0.85 - 0.35)); }
     const X = ax + ux * 1.6, Z = c.p[1] + uz * 1.6; if (Math.abs(Z) > HZ - 0.5 || X > HX - 0.4 || X < -HX + 0.8) continue; const s = d * (0.8 + 0.35 * ux) + (ux * c.h[0] * k + uz * c.h[1]) * 0.7 + wart(g, ax + ux * 2.5, c.p[1] + uz * 2.5) * 6 + (z.kierP && z.kierP.x * ux * k + z.kierP.y * uz > 0.8 ? 0.5 : 0); if (s > bs) { bs = s; r = { ux: ux * k, uz, d }; } } return r;
 }

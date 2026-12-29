@@ -67,6 +67,7 @@ Wszystko jest w `silnik/obraz/cialo3d.ts` (jedna funkcja `ruchZSilnika`) i w ła
 | `silnik/obraz/ludzie3d.ts` | rysowanie tych osób: postać powstaje co kilka klatek, ławkę liczy się tylko w ujęciach, które ją pokazują, dalekie pozy co 2–3 klatki; piłki podających, bidony i koszulki to siatki instancjonowane |
 | `silnik/obraz/Okienka.tsx` | małe okienka w prawym górnym rogu: porównanie dwóch zawodników przed karnym, wolnym i rożnym oraz zmiana taktyki rywala |
 | `silnik/obraz/cialo3d.ts`: `dlonie` | ręka do dowolnego punktu (uścisk, objęcie, dłoń na ramieniu, bidon przy ustach, piłka pod pachą) |
+| `silnik/obraz/klipy.ts` | gol i groźna akcja zapisują się jako krótki klip ruchu; `OdtwarzaczKlipu` podaje go scenie powtórki, więc „Powtórka gola” i skrót pokazują prawdziwą akcję. Numer klipu niesie punkt toru w `m.skroty[].sek` (pole `klip`). Klipy żyją tak długo jak mecz w pamięci (najwyżej 12, razem ok. 7 MB); po wczytaniu zapisu gry powtórka rysuje się po staremu |
 
 Gra stoi w czasie powtórki i scenki, a dotknięcie ekranu ją pomija. Zmiana z silnika minutowego czeka na najbliższą przerwę w grze
 (najwyżej 15 s), bo w piłce zmiennik wchodzi dopiero po zejściu kolegi. Po ostatniej minucie połowy scena czeka ok. 5 s na zejście
@@ -74,6 +75,14 @@ zawodników, zanim poprosi o następną minutę (`gotowa`).
 
 **Belka „strzały” w oprawie** (`transmisja/most3d.tsx`) liczyła obronę bramkarzowi, a nie strzelcowi, gdy zdarzenie `obrona` nie miało
 pola `ofiara`. Nowy silnik podaje strzelca w `ofiara`; w starym odgrywaczu warto zrobić to samo.
+
+### Hala i plaża
+
+Ten sam silnik gra 5 na 5: `silnik/gra/mala.ts` (ustawienie, krycie, decyzje, stałe fragmenty, przepisy FIFA), wymiary bierze z `ustawDyscypline`. Podpięcie to jedna linia w `MeczGrany3D.tsx`: `odgrywaczFP(HALA.h.zrodlo, …)` → `odgrywaczHali(HALA, …)` (`podlaczenie/most2.ts`).
+
+- Mecz oglądany jest już rozegrany w lidze, więc wynik i strzelcy są z ligi: `Gra.scen` mówi, ile goli i czyich ma paść w danej minucie, reszta gry toczy się swobodnie. Próba `test-silnika.mjs 14 --hala=futsal` (i `plaza`): 28 meczów, 28 zgodnych wyników.
+- Bez `scen` silnik gra o wynik sam (`--mala=futsal|plaza`) — to wersja do meczu granego palcem. Brakuje do niej zapisu wyniku do ligi hali.
+- Ławki, rozgrzewka i podający piłki są na razie tylko na stadionie (`Ludzie` działa dla 11 na 11).
 
 ### Schodkowy cień dachu na murawie (także w wydanej grze)
 
