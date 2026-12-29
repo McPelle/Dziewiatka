@@ -106,6 +106,9 @@ vLat = uLatarki * step(fract(ind * 5.3), 0.33);
 `;
 
 const U_LOD = { value: 0 };
+/** 2.2.0: światło odbite od murawy pod dachem trybuny w dzień (0 nocą) — bez niego widownia w cieniu była prawie czarna; wspólne dla kibica z bliska, bryły
+ *  tłumu i sylwetki z atlasu. MODEL. */
+export const U_CIEN = { value: 0 };
 /** 2.2.0: dane materiału dla kibiców z bliska (three/kibiceZBliska): uniformy ruchu, nocne światło i promień, w którym rysuje ich model zawodnika. */
 export interface DaneMaterialuKibica { U: Record<string, { value: number }>; uBlisko: { value: number }; uNocWys: { value: number }; uRozbl: { value: number }; /** barwy gospodarzy (ubiorKibicow.uniformyBarw) */ barwy: Record<string, THREE.IUniform> }
 /**
@@ -118,7 +121,7 @@ export function materialKibica3D(U: Record<string, { value: number }>, barwy: Re
   const m = new THREE.MeshLambertMaterial({ color: 0xffffff }), uBlisko = { value: 0 };
   m.userData.kibic3d = { U, uBlisko, uNocWys: noc?.uNocWys ?? { value: 0 }, uRozbl: noc?.uRozbl ?? { value: 0 }, barwy } satisfies DaneMaterialuKibica;
   m.onBeforeCompile = (sh) => {
-    sh.uniforms.uBlisko = uBlisko; for (const k of Object.keys(U)) sh.uniforms[k] = U[k];
+    sh.uniforms.uBlisko = uBlisko; sh.uniforms.uCienK = U_CIEN; for (const k of Object.keys(U)) sh.uniforms[k] = U[k];
     sh.uniforms.uNocWys3 = noc?.uNocWys ?? { value: 0 }; sh.uniforms.uRozbl3 = noc?.uRozbl ?? { value: 0 };
     sh.uniforms.uLod = U_LOD; sh.uniforms.uZima = U_UBIOR.uZima; sh.uniforms.uCzapki = U_UBIOR.uCzapki; sh.uniforms.uLato = U_UBIOR.uLato; Object.assign(sh.uniforms, barwy);
     const un = Object.keys(U).map((k) => `uniform float ${k};`).join(" ");
@@ -181,7 +184,7 @@ if (uLod > 0.0 && distance(wpK.xyz, cameraPosition) > uLod * (0.8 + 0.4 * aDna.x
 if (uBlisko > 0.0 && distance(wpK.xyz, cameraPosition) < uBlisko) transformed = vec3(0.0); // 2.2.0: najbliżsi — model zawodnika (kibiceZBliska)
 #endif`);
     sh.fragmentShader = sh.fragmentShader
-      .replace("#include <common>", "#include <common>\nuniform float uNocWys3; uniform float uRozbl3; uniform float uLato; varying float vYw3; varying float vBok; varying float vKob;\nvarying float vInd; varying float vLat; varying float vGosc; flat varying float vCz; varying vec3 vNl; varying float vDna; varying float vYl; varying float vMlyn; varying vec3 vKurtka; varying vec2 vLok;\nvec3 lin(vec3 c) { return pow(c, vec3(2.2)); }\n" + GLSL_STARZENIE_KIBICA + GLSL_UBIOR_DEKL + GLSL_UBIOR)
+      .replace("#include <common>", "#include <common>\nuniform float uCienK; uniform float uNocWys3; uniform float uRozbl3; uniform float uLato; varying float vYw3; varying float vBok; varying float vKob;\nvarying float vInd; varying float vLat; varying float vGosc; flat varying float vCz; varying vec3 vNl; varying float vDna; varying float vYl; varying float vMlyn; varying vec3 vKurtka; varying vec2 vLok;\nvec3 lin(vec3 c) { return pow(c, vec3(2.2)); }\n" + GLSL_STARZENIE_KIBICA + GLSL_UBIOR_DEKL + GLSL_UBIOR)
       .replace("#include <color_fragment>", `#include <color_fragment>
 // wygląd z DNA miejsca
 float d1 = vDna, d2 = fract(vDna * 7.13 + vInd), d3 = fract(vDna * 13.7 + 0.31), d4 = fract(vInd * 5.9 + vDna * 3.1);
@@ -252,6 +255,7 @@ c *= (0.72 + 0.28 * clamp((vYl + 0.56) / 1.3, 0.0, 1.0)) * 1.12; // okluzja: nog
 diffuseColor.rgb = c;`)
       .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3(1.0, 0.97, 0.9) * vLat * step(4.5, vCz) * 3.0; // latarka telefonu w uniesionej dłoni\n" +
         // sesja 7: nocne światło trybuny jak u sylwetek z atlasu (stadion3d: dolne rzędy jaśniej, górny poziom ok. 0,45)
+        "totalEmissiveRadiance += diffuseColor.rgb * uCienK;\n" +
         "totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.96, 0.9) * uRozbl3 * uNocWys3 * mix(0.45, 1.0, 1.0 - smoothstep(3.0, 24.0, vYw3));");
   };
   m.customProgramCacheKey = () => "kibic3d" + (noc?.realny ? "R" : "");

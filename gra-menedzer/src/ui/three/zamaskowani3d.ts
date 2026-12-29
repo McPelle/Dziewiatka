@@ -6,6 +6,7 @@ import { ubiorOsoby, type WarunkiOsoby } from "../ubiorOsob";
 import { dolLuzny, postacZUbioru, type OpcjeOsoby3D } from "./osoby3d";
 import { naGlowie, type Postac } from "./zawodnik3d";
 import { luzneCzesci } from "./luzneUbranie";
+import { koloryOdziezy, odcienSpodni, zalozOdziez } from "./odziez3d";
 import { teksturaKola } from "./zasoby/race";
 
 const _geo = new Map<string, THREE.BufferGeometry>();
@@ -32,16 +33,19 @@ function komin(kolor: string): THREE.Mesh {
     for (let w = 0; w + 1 < R.length; w++) for (let k = 0; k < K; k++) { const a = w * (K + 1) + k, b = a + K + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); } const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3)); g.setIndex(idx); g.computeVertexNormals(); return g; }), mat(kolor, 1)); m.name = "komin"; m.position.set(0, -0.048, 0); return m;
 }
 
-/** Sposób zasłonięcia: 0 kominiarka + kaptur, 1 kaptur + komin, 2 kaptur + czapka z daszkiem + szalik, 3 peleryna przeciwdeszczowa (cała grupa ta sama). */
-export type Maska = 0 | 1 | 2 | 3;
+/** Sposób zasłonięcia: 0 kominiarka + kaptur, 1 kaptur + komin, 2 kaptur + czapka z daszkiem + szalik, 3 peleryna przeciwdeszczowa, 4 biały kombinezon ochronny z kapturem i czarną kominiarką (3 i 4 — cała grupa naraz). */
+export type Maska = 0 | 1 | 2 | 3 | 4;
 const BLUZY = ["#17181b", "#22252b", "#2b2f38", "#1a2130", "#33363b", "#24291f"], SPODNIE = ["#1b1d22", "#2c3a52", "#3a3d43", "#25304a", "#17181b"], BUTY = ["#e9e7e2", "#1a1c20", "#c9ccd1", "#2b2f36"], PELERYNY = ["#20242b", "#e4e6e8", "#28313f", "#2d3b33"];
 
 /** Zamaskowany człowiek. `nr` — numer w grupie (wariant i kolory), `ziarno` — wspólne dla grupy (kolor peleryn). */
-export function zamaskowany(id: string, nr: number, ziarno: number, w: WarunkiOsoby, o: { dna?: number; budowa?: OpcjeOsoby3D["budowa"]; seed?: number; lekka?: boolean; maska?: Maska }): Postac {
-  const maska = o.maska ?? ((ziarno % 4 === 3 ? 3 : (nr + (ziarno % 3)) % 3) as Maska), bluza = maska === 3 ? PELERYNY[ziarno % PELERYNY.length] : BLUZY[Math.floor(wys(nr, ziarno % 97) * BLUZY.length)], u = ubiorOsoby("pirotechnik", id, w);
-  Object.assign(u, { koszulka: bluza, dodatek: bluza, spodnie: SPODNIE[Math.floor(wys(nr, 5) * SPODNIE.length)], buty: BUTY[Math.floor(wys(nr, 9) * BUTY.length)], dlugiRekaw: true, szalik: false, czapka: maska === 2 ? "z daszkiem" : maska === 1 ? null : "kominiarka", kolorCzapki: ["#121214", "#1d2026", "#2a2d33"][nr % 3] });
-  const p = postacZUbioru(u, { dna: o.dna, budowa: o.budowa, osoba: id, seed: o.seed ?? 700 + nr, lekka: o.lekka, lod: 0, rekawiczki: ["#111214", "#1c1f24", "#33363b"][nr % 3] } as never, false);
-  luzneCzesci(p, maska === 3 ? "peleryna" : "bluza"); dolLuzny(p, bluza, maska === 3 ? { dol: 0.7, luz: 0.045, rough: 0.35 } : { dol: 0.94, luz: 0.018, rough: 0.92 });
+export function zamaskowany(id: string, nr: number, ziarno: number, w: WarunkiOsoby, o: { dna?: number; budowa?: OpcjeOsoby3D["budowa"]; seed?: number; lekka?: boolean; maska?: Maska; /** kolor kombinezonu grupy (pod oprawę) */ kombinezon?: string }): Postac {
+  const maska = o.maska ?? ((nr + (ziarno % 3)) % 3) as Maska, bluza = maska === 4 ? (o.kombinezon ?? "#e9ebec") : maska === 3 ? PELERYNY[ziarno % PELERYNY.length] : BLUZY[Math.floor(wys(nr, ziarno % 97) * BLUZY.length)], u = ubiorOsoby("pirotechnik", id, w);
+  Object.assign(u, { koszulka: bluza, dodatek: bluza, spodnie: maska === 4 ? bluza : SPODNIE[Math.floor(wys(nr, 5) * SPODNIE.length)], buty: BUTY[Math.floor(wys(nr, 9) * BUTY.length)], dlugiRekaw: true, szalik: false, czapka: maska === 2 ? "z daszkiem" : maska === 1 ? null : "kominiarka", kolorCzapki: ["#121214", "#1d2026", "#2a2d33"][nr % 3] });
+  const p = postacZUbioru(u, { dna: o.dna, budowa: o.budowa, osoba: id, seed: o.seed ?? 700 + nr, lekka: o.lekka, lod: 0, rekawiczki: ["#111214", "#8a6a3a", "#2a3550", "#33363b", "#5b6066"][Math.floor(wys(nr, 11) * 5)] /* cienkie czarne, robocze, zimowe */ } as never, false);
+  // ubranie jako bryła (odziez3d — wspólny moduł sesji strojów): bluza albo kurtka z kapturem, dżinsy / dres; kombinezon — kurtka i spodnie z tego samego materiału
+  const kurtka = maska === 4 || (maska !== 3 && nr % 3 === 1), jeden = maska === 4 ? [bluza, bluza, "#c9ced2", "#dfe3e5"] : koloryOdziezy(bluza, bluza);
+  if (maska === 3) { luzneCzesci(p, "peleryna"); dolLuzny(p, bluza, { dol: 0.7, luz: 0.045, rough: 0.35 }); } else zalozOdziez(p.rig, kurtka ? "kurtka" : "bluza", jeden, !!o.lekka);
+  zalozOdziez(p.rig, "spodnie", maska === 4 ? jeden : koloryOdziezy(u.spodnie, odcienSpodni(u.spodnie)), !!o.lekka);
   const czesci: THREE.Object3D[] = [kaptur(bluza)]; if (maska === 1 || maska === 2) czesci.push(komin(["#1b1d22", "#3b3f46", "#4a2027", "#22324a"][Math.floor(wys(nr, 3) * 4)]));
   for (const c of czesci) { c.traverse((x) => { x.userData.wszystkieLod = true; }); naGlowie(p, c); }
   if (maska === 3) p.g.traverse((x) => { const m = x as THREE.Mesh; if (m.isMesh && (m.userData.czesc === "Koszulka" || m.userData.czesc === "Przedramie")) { const k = m.material as THREE.MeshStandardMaterial; if ("roughness" in k) k.roughness = 0.38; } });
@@ -55,9 +59,9 @@ export function racaWDloni(i: number): RacaWDloni {
   const obj = new THREE.Group(); obj.name = "racaWDloni"; _rdzen ??= teksturaKola("rgba(255,255,246,1)", "rgba(255,232,150,0.9)", "rgba(255,120,60,0)"); _luna ??= teksturaKola("rgba(255,70,40,0.85)", "rgba(255,40,22,0.38)", "rgba(255,20,10,0)");
   const tuba = new THREE.Mesh(geo("racaTuba", () => new THREE.CylinderGeometry(0.014, 0.014, 0.24, 10)), mat("#b3261c", 0.6)); obj.add(tuba);
   const sp = (t: THREE.Texture, s: number, o: number) => { const x = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false })); x.scale.set(s, s, 1); x.position.y = 0.15; obj.add(x); return x; };
-  const luna2 = sp(_luna, 3.4, 0.22), luna = sp(_luna, 1.1, 0.75), rdzen = sp(_rdzen, 0.3, 1), N = 26, P = new Float32Array(N * 3), g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(P, 3));
+  const luna2 = sp(_luna, 3.4, 0.22), luna = sp(_luna, 0.8, 0.6), rdzen = sp(_rdzen, 0.17, 1), N = 26, P = new Float32Array(N * 3), g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(P, 3));
   const iskry = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffd28a, size: 0.035, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false })); iskry.frustumCulled = false; obj.add(iskry);
   obj.traverse((x) => { x.userData.wszystkieLod = true; }); const q = new THREE.Quaternion();
-  return { obj, krok(t, moc) { const mig = 0.86 + Math.sin(t * 43 + i * 2.1) * 0.08 + Math.sin(t * 27 + i) * 0.06; for (const [x, s] of [[rdzen, 0.3], [luna, 1.1], [luna2, 3.4]] as const) { x.scale.setScalar(Math.max(0.001, s * mig * moc)); x.visible = moc > 0.02; }
+  return { obj, krok(t, moc) { const mig = 0.86 + Math.sin(t * 43 + i * 2.1) * 0.08 + Math.sin(t * 27 + i) * 0.06; for (const [x, s] of [[rdzen, 0.17], [luna, 0.8], [luna2, 3.4]] as const) { x.scale.setScalar(Math.max(0.001, s * mig * moc)); x.visible = moc > 0.02; }
     iskry.visible = moc > 0.3; if (!iskry.visible) return; obj.getWorldQuaternion(q).invert(); const v = new THREE.Vector3(); for (let k = 0; k < N; k++) { const u = (t * (1.5 + wys(k, 1)) + wys(k, 2)) % 1, a = wys(k, 3) * 6.283, r = 0.05 + u * (0.1 + 0.22 * wys(k, 4)); v.set(Math.cos(a) * r, 0.12 * u - u * u * 1.15, Math.sin(a) * r).applyQuaternion(q); P[k * 3] = v.x; P[k * 3 + 1] = 0.15 + v.y; P[k * 3 + 2] = v.z; } g.getAttribute("position").needsUpdate = true; } };
 }

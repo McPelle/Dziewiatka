@@ -11,7 +11,7 @@ import { postacZUbioru } from "./osoby3d";
 import { morfyMimiki } from "./twarzParametry";
 import { klatkaRig } from "./pilkarzModel";
 import { animuj, stworzPostac, type Postac } from "./zawodnik3d";
-import type { DaneMaterialuKibica } from "./zasoby/kibic3d";
+import { U_CIEN, type DaneMaterialuKibica } from "./zasoby/kibic3d";
 import { KIBIC_MODEL_INDEKSY } from "./zasoby/kibicModelDane";
 import { progKurtki, U_UBIOR } from "./zasoby/ubiorKibicow";
 
@@ -70,8 +70,8 @@ const SIEDZISKO = { y: -0.0473, z: -0.0095 } as const;
 /** Materiał zawodnika + nocne światło trybuny (to samo co tłum: kibic3d uNocWys3 × uRozbl3). Kopia — materiały postaci bywają wspólne. */
 function materialNaTrybunie(m: THREE.Material, d: DaneMaterialuKibica, przygas: THREE.Color): THREE.Material {
   const ud = m.userData; m.userData = {}; const k = m.clone(); m.userData = ud; k.userData = ud; { const c = (k as THREE.MeshStandardMaterial).color; if (c) c.setRGB(c.r * Math.sqrt(przygas.r), c.g * Math.sqrt(przygas.g), c.b * Math.sqrt(przygas.b)); } // pierwiastek: materiał postaci jest ciemniejszy od Lamberta tłumu
-  k.onBeforeCompile = (s, r) => { m.onBeforeCompile(s, r); s.uniforms.uNocWysB = d.uNocWys; s.uniforms.uRozblB = d.uRozbl;
-    s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nuniform float uNocWysB; uniform float uRozblB;").replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.96, 0.9) * uRozblB * uNocWysB * 0.9;"); };
+  k.onBeforeCompile = (s, r) => { m.onBeforeCompile(s, r); s.uniforms.uCienB = U_CIEN; s.uniforms.uNocWysB = d.uNocWys; s.uniforms.uRozblB = d.uRozbl;
+    s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nuniform float uCienB; uniform float uNocWysB; uniform float uRozblB;").replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * (uCienB + vec3(1.0, 0.96, 0.9) * uRozblB * uNocWysB * 0.9);"); };
   const kl = m.customProgramCacheKey.bind(m); k.customProgramCacheKey = () => `${kl()}|trybuna`; return k;
 }
 

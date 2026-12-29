@@ -27,13 +27,46 @@ type Sektor = "gospodarzy" | "gosci";
 interface Efekt { obj: THREE.Object3D; t: number; typ: "postac" | "dron" | "balon" | "ogien"; g: THREE.Object3D; p?: Postac; /** wysokość stóp (dach) */ y: number }
 export interface AkcjeKibicow { kroki: (() => void)[]; klatka: (o: { t: number; dt: number; m: MeczLive; kam: THREE.Vector3; kamera: THREE.Camera; ludzie: LudzieOtoczenia; /** race płoną (s) */ raceT: number; /** grupa stoi już zamaskowana, race za chwilę (s) */ raceZa: number; /** pozycje rac */ race?: THREE.BufferAttribute }) => { /** czas rac do zapalenia (s) — pirotechnika z akcji */ race: number }; zwolnij: () => void; stan: () => object }
 
-/** Strumień armatki: rura wody łukiem (14 m), rozszerza się i rozprasza na końcu. */
-function strumienWody(): THREE.Mesh {
-  const N = 26, S = 10, p: number[] = [], kol: number[] = [], idx: number[] = [];
-  for (let i = 0; i <= N; i++) { const u = i / N, x = 1.3 + u * 14, y = u * 1.9 - u * u * 3.1, r = 0.05 + u * u * 0.75; for (let k = 0; k <= S; k++) { const a = (k / S) * Math.PI * 2, s = 1 + Math.sin(k * 5.1 + i * 2.3) * 0.18 * u; p.push(x, y + Math.cos(a) * r * s, Math.sin(a) * r * s); kol.push(0.9, 0.96, 1, 0.8 * (1 - u * 0.85)); } }
-  for (let i = 0; i < N; i++) for (let k = 0; k < S; k++) { const a = i * (S + 1) + k, b = a + S + 1; idx.push(a, b, a + 1, a + 1, b, b + 1); }
-  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(kol, 4)); g.setIndex(idx); g.computeVertexNormals();
-  return new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, emissive: 0x33424d }));
+/** Strumień armatki: zwarty rdzeń z działka, dalej rozpada się na mgłę i rozbryzg tam, gdzie uderza. */
+function strumienWody(): THREE.Group {
+  const N = 26, S = 10, g0 = new THREE.Group(), los = (i: number) => { const x = Math.sin(i * 91.7) * 43758.5; return x - Math.floor(x); }, tor = (u: number): [number, number] => [1.3 + u * 14, u * 1.9 - u * u * 3.1];
+  const rura = (r0: number, r1: number, od: number, do_: number, kr: number) => { const p: number[] = [], kol: number[] = [], idx: number[] = []; for (let i = 0; i <= N; i++) { const u = od + (i / N) * (do_ - od), [x, y] = tor(u), r = r0 + (r1 - r0) * (i / N) ** 1.6; for (let k = 0; k <= S; k++) { const a = (k / S) * Math.PI * 2, s = 1 + Math.sin(k * 5.1 + i * 2.3) * 0.16; p.push(x, y + Math.cos(a) * r * s, Math.sin(a) * r * s); const t = i / N; kol.push(0.93, 0.97, 1, kr * Math.min(1, t * 9) * (1 - t ** 3)); } }
+    for (let i = 0; i < N; i++) for (let k = 0; k < S; k++) { const a = i * (S + 1) + k, b = a + S + 1; idx.push(a, b, a + 1, a + 1, b, b + 1); } const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(kol, 4)); g.setIndex(idx); g.computeVertexNormals();
+    return new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, emissive: 0x5a6b78 })); };
+  g0.add(rura(0.045, 0.11, 0, 0.72, 0.95), rura(0.07, 0.34, 0.25, 0.97, 0.3));
+  const mg = teksturaKola("rgba(255,255,255,0.55)", "rgba(236,244,250,0.3)", "rgba(225,236,245,0)"), m = (o: number) => new THREE.SpriteMaterial({ map: mg, transparent: true, opacity: o, depthWrite: false });
+  for (let i = 0; i < 26; i++) { const kon = i > 9, u = kon ? 0.93 + los(i) * 0.1 : 0.45 + (i / 9) * 0.45, [x, y] = tor(u), r = kon ? 1.3 : 0.25, sp = new THREE.Sprite(m(kon ? 0.5 : 0.35)); sp.position.set(x + (los(i + 3) - 0.5) * r, y + (los(i + 7) - 0.35) * r, (los(i + 11) - 0.5) * r * 1.5); sp.scale.setScalar(kon ? 0.7 + los(i + 5) * 1.3 : 0.4 + u * 0.6); g0.add(sp); }
+  const K = 70, pk = new Float32Array(K * 3); for (let i = 0; i < K; i++) { const [x, y] = tor(0.95 + los(i + 90) * 0.06), a = los(i + 17) * 6.28, r = los(i + 23) * 1.5; pk.set([x + Math.cos(a) * r * 0.7, y + los(i + 31) * 1.3, Math.sin(a) * r], i * 3); } const gk = new THREE.BufferGeometry(); gk.setAttribute("position", new THREE.BufferAttribute(pk, 3)); g0.add(new THREE.Points(gk, new THREE.PointsMaterial({ color: 0xf4faff, size: 0.05, transparent: true, opacity: 0.85, depthWrite: false })));
+  return g0;
+}
+
+/** Pojazd z armatką wodną: ciężarówka z kabiną (szyby z kratami), zderzak, nadkola, koła z felgami, lusterka, światła, dwa działka, napis POLICJA. */
+function pojazdArmatki(): { obj: THREE.Group; wieza: THREE.Group } {
+  const g = new THREE.Group(), L = (c: string, r = 0.45, me = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: me }), bialy = L("#e9ecef", 0.38), nieb = L("#173f9e", 0.4), czar = L("#15171b", 0.75), szyba = L("#1a2530", 0.12, 0.2), krata = L("#3a3f46", 0.5, 0.4), felga = L("#b9bfc6", 0.35, 0.6), blysk = new THREE.MeshBasicMaterial({ color: 0x4a86ff }), lampa = new THREE.MeshBasicMaterial({ color: 0xfff4d2 });
+  const d = (geo: THREE.BufferGeometry, m: THREE.Material, x: number, y: number, z: number, r?: [number, number, number]) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); if (r) o.rotation.set(...r); o.castShadow = true; g.add(o); return o; };
+  const profil = (pkt: [number, number][], szer: number) => { const s = new THREE.Shape(); pkt.forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y))); return new THREE.ExtrudeGeometry(s, { depth: szer - 0.12, bevelEnabled: true, bevelSize: 0.06, bevelThickness: 0.06, bevelSegments: 2 }).translate(0, 0, -(szer - 0.12) / 2); };
+  d(profil([[2.35, 0.75], [4.55, 0.75], [4.62, 1.55], [4.3, 2.85], [2.35, 2.95]], 2.44), bialy, 0, 0, 0); d(profil([[-4.1, 1.05], [2.15, 1.05], [2.15, 3.0], [1.8, 3.2], [-3.8, 3.2], [-4.1, 2.9]], 2.44), bialy, 0, 0, 0); // kabina i zbiornik
+  d(new THREE.BoxGeometry(8.6, 0.32, 1.1), czar, 0.15, 0.82, 0); d(new THREE.BoxGeometry(6.3, 0.42, 2.5), nieb, -0.98, 1.72, 0); d(new THREE.BoxGeometry(2.24, 0.34, 2.5), nieb, 3.42, 1.3, 0); // rama i pasy
+  d(new THREE.BoxGeometry(0.3, 0.5, 2.46), czar, 4.76, 0.72, 0); d(new THREE.BoxGeometry(0.12, 0.9, 2.2), krata, 4.95, 0.95, 0, [0, 0, -0.25]); // zderzak i lemiesz
+  d(new THREE.BoxGeometry(0.05, 0.92, 2.1), szyba, 4.52, 2.2, 0, [0, 0, 0.24]); for (let i = 0; i < 5; i++) d(new THREE.BoxGeometry(0.03, 0.95, 0.03), krata, 4.58, 2.2, -0.84 + i * 0.42, [0, 0, 0.24]); for (const y of [2.0, 2.4]) d(new THREE.BoxGeometry(0.03, 0.03, 2.1), krata, 4.58 - (y - 2.2) * 0.24, y, 0);
+  for (const s of [-1, 1]) { d(new THREE.BoxGeometry(1.15, 0.72, 0.04), szyba, 3.45, 2.28, s * 1.225); for (const y of [2.1, 2.28, 2.46]) d(new THREE.BoxGeometry(1.15, 0.025, 0.03), krata, 3.45, y, s * 1.26); d(new THREE.BoxGeometry(0.02, 1.7, 0.02), czar, 2.62, 1.75, s * 1.23); // drzwi
+    d(new THREE.BoxGeometry(0.1, 0.42, 0.2), czar, 4.42, 2.3, s * 1.5); d(new THREE.CylinderGeometry(0.02, 0.02, 0.34, 6), czar, 4.42, 2.52, s * 1.36, [Math.PI / 2, 0, 0]); d(new THREE.CylinderGeometry(0.12, 0.12, 0.06, 16), lampa, 4.92, 0.86, s * 0.92, [0, 0, Math.PI / 2]);
+    for (const x of [3.45, -1.55, -2.95]) { d(new THREE.CylinderGeometry(0.56, 0.56, 0.36, 28), czar, x, 0.56, s * 1.05, [Math.PI / 2, 0, 0]); d(new THREE.CylinderGeometry(0.31, 0.31, 0.38, 20), felga, x, 0.56, s * 1.05, [Math.PI / 2, 0, 0]); for (let i = 0; i < 8; i++) d(new THREE.CylinderGeometry(0.025, 0.025, 0.4, 6), czar, x + Math.cos(i * 0.785) * 0.19, 0.56 + Math.sin(i * 0.785) * 0.19, s * 1.05, [Math.PI / 2, 0, 0]); d(new THREE.TorusGeometry(0.64, 0.05, 6, 20, Math.PI), czar, x, 0.6, s * 1.2); } // koła i nadkola
+    if (typeof document !== "undefined") { const c = document.createElement("canvas"); c.width = 512; c.height = 96; const x = c.getContext("2d")!; x.fillStyle = "#ffffff"; x.font = "900 84px Arial"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("POLICJA", 256, 52, 500); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; const n = d(new THREE.PlaneGeometry(2.3, 0.43), new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: 0.4 }), -1.0, 1.72, s * 1.262, [0, s > 0 ? 0 : Math.PI, 0]); n.castShadow = false; } }
+  d(new THREE.BoxGeometry(0.34, 0.16, 1.7), blysk, 3.4, 3.06, 0); d(new THREE.CylinderGeometry(0.05, 0.05, 0.5, 8), czar, -3.6, 3.42, 0.8); d(new THREE.SphereGeometry(0.1, 12, 8), blysk, -3.6, 3.7, 0.8);
+  const dzialko = (): THREE.Group => { const w = new THREE.Group(), q = (geo: THREE.BufferGeometry, m: THREE.Material, x: number, y: number, r?: number) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, 0); if (r) o.rotation.z = r; w.add(o); }; q(new THREE.CylinderGeometry(0.2, 0.26, 0.24, 18), krata, 0, 0.1); q(new THREE.BoxGeometry(0.4, 0.26, 0.34), krata, 0.05, 0.32); q(new THREE.CylinderGeometry(0.055, 0.085, 1.2, 14), czar, 0.72, 0.36, -Math.PI / 2); q(new THREE.CylinderGeometry(0.075, 0.075, 0.12, 14), felga, 1.3, 0.36, -Math.PI / 2); return w; };
+  const wieza = dzialko(), dr = dzialko(); wieza.position.set(1.5, 3.16, 0.55); dr.position.set(1.5, 3.16, -0.6); dr.rotation.y = 0.15; g.add(wieza, dr); return { obj: g, wieza };
+}
+
+/** Kukła: wypchany worek w barwach rywala, bez twarzy, ze zwisającymi kończynami, zatknięta na kiju. */
+function kuklaSzmaciana(barwy: [string, string]): THREE.Group {
+  const g = new THREE.Group(), T = (c: string) => new THREE.MeshStandardMaterial({ color: c, roughness: 1 }), jut = T("#b79f72"), kosz = T(barwy[0]), dod = T(barwy[1]), spod = T("#4a4d55"), sznur = T("#6b5836"), los = (i: number) => { const x = Math.sin(i * 53.1) * 43758.5; return x - Math.floor(x); };
+  const worek = (r: number, h: number, m: THREE.Material, x: number, y: number, z: number, rz = 0, zi = 1) => { const b = new THREE.CapsuleGeometry(r, h, 6, 16), P = b.getAttribute("position"); for (let i = 0; i < P.count; i++) { const n = 1 + Math.sin(P.getY(i) * 19 + zi * 3 + P.getX(i) * 14) * 0.06 + (los(i + zi) - 0.5) * 0.03; P.setX(i, P.getX(i) * n); P.setZ(i, P.getZ(i) * n); } b.computeVertexNormals(); const o = new THREE.Mesh(b, m); o.position.set(x, y, z); o.rotation.z = rz; g.add(o); return o; };
+  worek(0.2, 0.42, kosz, 0, 1.3, 0, 0.05, 1); const pas = new THREE.Mesh(new THREE.CylinderGeometry(0.213, 0.213, 0.12, 18), dod); pas.position.y = 1.34; pas.rotation.z = 0.05; g.add(pas); const gl = worek(0.125, 0.06, jut, 0.05, 1.84, 0.02, -0.3, 2); gl.scale.set(1, 1.05, 0.95);
+  const obr = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.018, 6, 16), sznur); obr.rotation.x = Math.PI / 2; obr.position.set(0.02, 1.67, 0); g.add(obr);
+  worek(0.065, 0.42, kosz, -0.3, 1.22, 0.03, -0.32, 3); worek(0.065, 0.42, kosz, 0.31, 1.24, -0.02, 0.24, 4); worek(0.085, 0.52, spod, -0.12, 0.68, 0, -0.06, 5); worek(0.085, 0.5, spod, 0.13, 0.7, 0.03, 0.12, 6);
+  for (const [x, y] of [[-0.42, 0.93], [0.41, 0.95], [-0.14, 0.32], [0.18, 0.36]]) for (let i = 0; i < 6; i++) { const s = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.004, 0.14, 4), jut); s.position.set(x + (los(i) - 0.5) * 0.08, y - 0.03, (los(i + 9) - 0.5) * 0.08); s.rotation.set((los(i + 3) - 0.5) * 0.7, 0, (los(i + 6) - 0.5) * 0.7); g.add(s); } // słoma
+  const kij = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.025, 2.9, 8), T("#7a5c38")); kij.position.set(0, 0.35, -0.2); g.add(kij); return g;
 }
 
 export function akcjeKibicow(k: KontekstOtoczenia, root: THREE.Object3D, d: DaneMeczu, uFlagi: { value: number }): AkcjeKibicow {
@@ -46,9 +79,10 @@ export function akcjeKibicow(k: KontekstOtoczenia, root: THREE.Object3D, d: Dane
   const ogl = { lekka: lekki, lod: 0 as const };
 
   // —— pirotechnicy: ultrasi gospodarzy (stali), peleryna, kominiarka z ubioru osoby, raca w górze ——
-  const pirotechnicy: { p: Postac; raca: RacaWDloni; x: number; y: number; z: number; bok: boolean }[] = [], ziarno = [...idM].reduce((q, c) => (q * 31 + c.charCodeAt(0)) >>> 0, 7); let maskiT = 0, moc = 0, wersjaRac = -1;
+  const pirotechnicy: { p: Postac; raca: RacaWDloni; x: number; y: number; z: number; bok: boolean }[] = [], ziarno = [...idM].reduce((q, c) => (q * 31 + c.charCodeAt(0)) >>> 0, 7); /** cała grupa w białych kombinezonach: duży młyn, wybrane mecze (z ziarna pary — ten sam mecz zawsze tak samo; MODEL) */
+  const kombinezony = (m.kultura?.dom.pirotechnika ?? 0) > 0.5 && ziarno % 3 === 0 || (globalThis as { __kombinezony?: boolean }).__kombinezony === true; let maskiT = 0, moc = 0, wersjaRac = -1;
   const zbudujPirotechnika = (i: number) => { const os = postacSwiata(s, m.dom.klubId, "ultras", i, { rola: "kibic", kontekst: idM, nr: 100 + i, osoba: `piro-${idM}-${i}` });
-    const p = zamaskowany(os.osoba ?? `piro-${idM}-${i}`, i, ziarno, wOs, { dna: os.dna, budowa: os.budowa, seed: 700 + i, lekka: lekki }), raca = racaWDloni(i); wDloni(p, 0, raca.obj, 0.05);
+    const p = zamaskowany(os.osoba ?? `piro-${idM}-${i}`, i, ziarno, wOs, { dna: os.dna, budowa: os.budowa, seed: 700 + i, lekka: lekki, ...(kombinezony ? { maska: 4 as const } : {}) }), raca = racaWDloni(i); wDloni(p, 0, raca.obj, 0.05);
     pirotechnicy.push({ p, raca, x: 0, y: 0, z: 0, bok: i % 3 === 1 }); }; // do sceny trafiają tylko na czas akcji
   /** miejsca: dwie zwarte grupy przy skupieniach rac; punkt racy (dym) przeniesiony do dłoni */
   const rozstaw = (race: THREE.BufferAttribute) => { pirotechnicy.forEach((q, i) => { const g = Math.floor(i / 4) * 28 % race.count /* skupienie rac — tych punktów nie przestawiamy */, x0 = race.getX(g), z0 = race.getZ(g), wz = Math.abs(x0) - DL / 2 > Math.abs(z0) - SZ / 2, od = ((i % 4) - 1.5) * 0.85; q.x = x0 + (wz ? 0 : od); q.z = z0 + (wz ? od : 0); q.y = Math.max(1.2, race.getY(g) - 1.6);
@@ -70,9 +104,11 @@ export function akcjeKibicow(k: KontekstOtoczenia, root: THREE.Object3D, d: Dane
       const fl = flaga(sektor, 3); fl.position.y = -1.2; q.add(fl); q.position.set(0, 9, 0); g.add(q); efekty.push({ obj: q, t: 0, typ: "dron", g, y: 9 }); }
     if (typ === "balony") { const geo = new THREE.SphereGeometry(0.5, 18, 14), P = geo.getAttribute("position"); for (let i = 0; i < P.count; i++) if (P.getY(i) < 0) { const f = 1 + P.getY(i) * 0.35; P.setX(i, P.getX(i) * f); P.setZ(i, P.getZ(i) * f); P.setY(i, P.getY(i) * 1.2); } geo.computeVertexNormals();
       const mat = [kol.dodatek, kol.baza].map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.28 })); for (let i = 0; i < 18; i++) { const b = new THREE.Mesh(geo, mat[i % 2]); b.position.set(xS - 6 + los(i) * 12, 4 + los(i + 40) * 2, zS); g.add(b); efekty.push({ obj: b, t: los(i + 80), typ: "balon", g, y: 0 }); } }
-    if (typ === "kukla") { const r = kit(sektor === "gosci" ? "gospodarzy" : "gosci"), p = postacOsoby("kibic", `kukla-${idM}-${sektor}`, { ...wOs, barwy: [r.baza, r.dodatek] }, { seed: 950, ...ogl } as never, false); g.add(p.g); /* nad głowami stojących (dawne 4 m chowało ją w tłumie) */ animuj(p, 0, 0.1); p.g.position.set(xS, 5.4, zS); // kukła w barwach rywala (animuj zeruje wysokość)
-      const o = new THREE.Group(), tx = teksturaKola("rgba(255,244,200,1)", "rgba(255,130,20,0.75)", "rgba(200,30,0,0)"); for (let i = 0; i < 16; i++) { const u = i / 15, f = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, transparent: true, opacity: 0.6 - u * 0.3, blending: THREE.AdditiveBlending, depthWrite: false })); f.position.set((los(i) - 0.5) * (1 - u * 0.6), u * 2.5, (los(i + 9) - 0.5) * 0.5 + 0.1); f.scale.set(0.75 - u * 0.4, 1.1 - u * 0.5, 1); o.add(f); }
-      o.position.set(xS, 5.4, zS); g.add(o); efekty.push({ obj: o, t: 0, typ: "ogien", g, p, y: 5.4 }); }
+    if (typ === "kukla") { const r = kit(sektor === "gosci" ? "gospodarzy" : "gosci"), kk = kuklaSzmaciana([r.baza, r.dodatek]); kk.position.set(xS, 5.2, zS); g.add(kk); // w barwach rywala, na kiju nad głowami
+      const o = new THREE.Group(), tx = teksturaKola("rgba(255,244,200,1)", "rgba(255,130,20,0.75)", "rgba(200,30,0,0)"), dm = teksturaKola("rgba(70,68,66,0.5)", "rgba(60,58,57,0.3)", "rgba(50,50,50,0)");
+      for (let i = 0; i < 11; i++) { const u = i / 10, f = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, transparent: true, opacity: 0.75 - u * 0.35, blending: THREE.AdditiveBlending, depthWrite: false })); f.position.set((los(i) - 0.5) * 0.45 * (1 - u * 0.5), u * 0.85, 0.12); f.scale.set(0.34 - u * 0.2, 0.55 - u * 0.25, 1); o.add(f); }
+      for (let i = 0; i < 9; i++) { const u = i / 8, f = new THREE.Sprite(new THREE.SpriteMaterial({ map: dm, transparent: true, opacity: 0.5 * (1 - u * 0.7), depthWrite: false })); f.position.set((los(i + 20) - 0.5) * 0.5 + u * 0.9, 1.1 + u * 2.6, -0.1); f.scale.setScalar(0.6 + u * 1.3); o.add(f); }
+      o.position.set(xS, 5.4, zS + 0.1); g.add(o); efekty.push({ obj: o, t: 0, typ: "ogien", g, y: 5.4 }); }
     if (typ === "pirotechnika") { zapalRace = 9; if (/murawę/.test(mL.komentarz.find((c) => c.typ === "kibice")?.tekst ?? "")) racaM.start(xS + (los(1) - 0.5) * 12, Math.sign(zS) * (SZ / 2 - 2 - los(2) * 5)); } // raca na murawie: gra przerwana (silnik: przerwaRac)
     grupa.add(g); grupy.push({ g, do: czas + 30 });
   };
@@ -92,15 +128,9 @@ export function akcjeKibicow(k: KontekstOtoczenia, root: THREE.Object3D, d: Dane
   };
 
   // —— armatka wodna: tylko mecze podwyższonego ryzyka; użyta przy poważnej zadymie ——
-  let armatka: THREE.Group | undefined, wieza: THREE.Group | undefined, strumien: THREE.Mesh | undefined, armatkaT = 0, naAkcje = false;
+  let armatka: THREE.Group | undefined, wieza: THREE.Group | undefined, strumien: THREE.Group | undefined, armatkaT = 0, naAkcje = false;
   const zbudujArmatke = () => { if (!derby || pusto || widzowie <= 0) return;
-    armatka = new THREE.Group(); armatka.name = "armatkaWodna"; const mB = new THREE.MeshLambertMaterial({ color: 0xeef0f3 }), mN = new THREE.MeshLambertMaterial({ color: 0x1846b8 }), mC = new THREE.MeshLambertMaterial({ color: 0x222222 }), sz = new THREE.MeshStandardMaterial({ color: 0x1b2530, roughness: 0.2 });
-    const dodaj = (g: THREE.BufferGeometry, mt: THREE.Material, x: number, y: number, z: number) => { const o = new THREE.Mesh(g, mt); o.position.set(x, y, z); armatka!.add(o); return o; };
-    dodaj(new THREE.BoxGeometry(2.4, 2.6, 2.5), mB, 3.4, 1.5, 0); dodaj(new THREE.BoxGeometry(5.6, 2.8, 2.5), mB, -0.6, 1.6, 0); dodaj(new THREE.BoxGeometry(8.05, 0.4, 2.52), mN, 0, 1.2, 0);
-    dodaj(new THREE.BoxGeometry(0.06, 0.9, 2.1), sz, 4.6, 2.1, 0); dodaj(new THREE.BoxGeometry(1.1, 0.7, 2.54), sz, 3.7, 2.15, 0); // szyby kabiny
-    for (const [x, z] of [[3.4, 1.3], [3.4, -1.3], [-1.8, 1.3], [-1.8, -1.3], [0.2, 1.3], [0.2, -1.3]]) dodaj(new THREE.CylinderGeometry(0.55, 0.55, 0.4, 20), mC, x, 0.55, z).rotation.x = Math.PI / 2;
-    wieza = new THREE.Group(); wieza.position.set(1.8, 3.1, 0); armatka.add(wieza); const lufa = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.12, 1.4, 12), mC); lufa.rotation.z = Math.PI / 2; lufa.position.x = 0.6; wieza.add(lufa);
-    dodaj(new THREE.BoxGeometry(0.8, 0.18, 0.4), new THREE.MeshBasicMaterial({ color: 0x3a7bff }), 3.4, 2.9, 0);
+    armatka = new THREE.Group(); armatka.name = "armatkaWodna"; const pz = pojazdArmatki(); armatka.add(pz.obj); wieza = pz.wieza;
     strumien = strumienWody(); strumien.visible = false; wieza.add(strumien);
     armatka.position.set(DL / 2 + 12, 0, -SZ / 2 - 17); armatka.rotation.y = Math.PI * 0.85; grupa.add(armatka);
     // duży stadion: dawne miejsce wypada wewnątrz trybuny (w starej scenie armatki nie było tam widać) — wjeżdża pasem technicznym do narożnika, na czas akcji

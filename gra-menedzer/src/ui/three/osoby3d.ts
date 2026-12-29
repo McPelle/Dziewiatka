@@ -5,6 +5,8 @@
 // budowa stadionu i menu wołają TO SAMO — LOD (sylwetka z daleka) jest wspólny dla wszystkich postaci w scenie.
 import * as THREE from "three";
 import { luzneCzesci } from "./luzneUbranie";
+import { koloryOdziezy, odcienSpodni, zalozOdziez } from "./odziez3d";
+import { rynsztunek } from "./rynsztunek3d";
 import { stworzPostac, naGlowie, wDloni, type Postac } from "./zawodnik3d";
 import { dodajCzapkeISzalik } from "../ubiorSztabu3d";
 import { opcjePostaciOsoby, ubiorOsoby, SKALA_DZIECKA, type RolaOsobyTla, type UbiorOsoby, type WarunkiOsoby } from "../ubiorOsob";
@@ -71,10 +73,10 @@ function dolKamizelki(p: Postac, kolor: string, luzny?: { dol: number; luz: numb
   m.userData.czesc = "DolKamizelki"; m.userData.wszystkieLod = true; m.frustumCulled = wz.frustumCulled; m.boundingSphere = wz.boundingSphere?.clone() ?? null; wz.parent!.add(m);
 }
 /** 2.2.0: napis kamizelki zawsze NA materiale — płaszczyzna liczona z modelu bez budowy osoby u tęższych zapadała się w plecy (połowa liter
- *  znikała). Przesunięta jest sama głębia (6 cm ku kamerze); druga strona tułowia (≥ 20 cm) nadal ją zasłania. */
+ *  znikała). Przesunięta jest sama głębia (10 cm ku kamerze); druga strona tułowia (≥ 20 cm) nadal ją zasłania. */
 function napisNaMateriale(p: Postac): void {
-  p.g.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !/^napisRoli/.test(m.name)) return; const mt = m.material as THREE.Material;
-    mt.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\n{ vec4 blizej = projectionMatrix * ( mvPosition + vec4( 0.0, 0.0, 0.06, 0.0 ) ); gl_Position.z = blizej.z / blizej.w * gl_Position.w; }"); };
+  p.g.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !/^napisRoli/.test(m.name)) return; const mt = m.material as THREE.Material; m.renderOrder = 3; /* po kamizelce (siatka półprzezroczysta) */
+    mt.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\n{ vec4 blizej = projectionMatrix * ( mvPosition + vec4( 0.0, 0.0, 0.1, 0.0 ) ); gl_Position.z = blizej.z / blizej.w * gl_Position.w; }"); };
     mt.customProgramCacheKey = () => "napisRoliBlizej"; mt.needsUpdate = true; });
 }
 
@@ -100,18 +102,22 @@ export interface OpcjeOsoby3D { dna?: number; budowa?: BudowaCiala; osoba?: stri
 /** Postać osoby z gotowego ubioru (komplet, skala, nakrycie głowy, szalik, rekwizyty w dłoniach). */
 export function postacZUbioru(u: UbiorOsoby, o: OpcjeOsoby3D = {}, rekwizyty = true): Postac {
   if (u.rola === "eskorta") return postacDziecka(u, o);
-  const p = stworzPostac({ ...o, ...opcjePostaciOsoby(u), nr: 0, seed: o.seed ?? 1, model: o.model ?? true } as Parameters<typeof stworzPostac>[0]);
+  const sluzby = (u.rola === "steward" || u.rola === "ochrona" || u.rola === "porzadkowy") && !!u.napis, podKam = u.dlugiRekaw ? u.dodatek : "#20252e";
+  const p = stworzPostac({ ...o, ...opcjePostaciOsoby(u), ...(sluzby ? { koszulka: podKam, dodatek: podKam, wzor: "jednolity" } : {}), nr: 0, seed: o.seed ?? 1, model: o.model ?? true } as Parameters<typeof stworzPostac>[0]);
   if (u.skala !== 1) p.g.scale.multiplyScalar(u.skala);
   p.g.userData.ubiorOsoby = u;
   if (u.czapka === "zimowa" || u.czapka === "z daszkiem" || u.szalik)
     dodajCzapkeISzalik(p, { czapka: u.czapka === "zimowa" || u.czapka === "z daszkiem" ? u.czapka : "brak", szalik: u.szalik, kolor: u.kolorCzapki, dodatek: u.barwyKlubu?.[1] ?? u.dodatek, barwyKlubu: u.barwyKlubu, pompon: true } as Parameters<typeof dodajCzapkeISzalik>[1]);
-  const n = nakrycie(u); if (n) naGlowie(p, n); if (u.czapka === "kominiarka") { const w: THREE.Object3D[] = []; p.g.traverse((o) => { if (o.userData.czesc === "WlosyKarty") w.push(o); }); for (const o of w) o.removeFromParent(); } // włosy pod dzianiną
+  const prew = u.rola === "policjant" && u.czapka === "kask"; if (prew) rynsztunek(p, u.kolorCzapki, u.akcesoria.includes("tarcza"), !!o.lekka); // oddział prewencji
+  const n = prew ? null : nakrycie(u); if (n) naGlowie(p, n); if (u.czapka === "kominiarka") { const w: THREE.Object3D[] = []; p.g.traverse((o) => { if (o.userData.czesc === "WlosyKarty") w.push(o); }); for (const o of w) o.removeFromParent(); } // włosy pod dzianiną
   // 2.2.0: czapka, kask i szalik na każdym planie (jak czapka zawodnika) — na planie średnim osoba nagle była bez czapki
   if (n && !n.name) n.name = "nakrycieGlowy";
   for (const nz of ["czapkaZimowa", "szalikSztabu", n?.name ?? ""]) if (nz) p.rig?.korzen.getObjectByName(nz)?.traverse((o) => { if ((o as THREE.Mesh).isMesh) o.userData.wszystkieLod = true; });
   luzneCzesci(p, "spodnie"); if (u.kurtka) luzneCzesci(p, "bluza"); // 2.2.0: luźne spodnie zamiast obcisłych, kurtka odstaje od ciała
   if (u.napis) napisNaMateriale(p);
-  if (u.warstwy.includes("kamizelka")) dolKamizelki(p, u.koszulka);
+  // 2.2.0: służby — kamizelka jako osobna warstwa NA bluzie, kurtce albo ciemnej koszulce, luźne spodnie (odziez3d); dotąd obcisła żółta koszulka
+  const bryly = sluzby && zalozOdziez(p.rig, "znacznik", koloryOdziezy(u.koszulka, "#dfe3e6"), !!o.lekka); if (bryly) { if (u.dlugiRekaw) zalozOdziez(p.rig, "bluza", koloryOdziezy(u.dodatek, u.dodatek), !!o.lekka) /* także pod kurtkę: grubszy krój „kurtka” przebijał kamizelkę w pasie */; zalozOdziez(p.rig, "spodnie", koloryOdziezy(u.spodnie, odcienSpodni(u.spodnie)), !!o.lekka); }
+  if (u.warstwy.includes("kamizelka") && !bryly) dolKamizelki(p, u.koszulka);
   if (u.marka) znakiOdziezyKlubu(p.rig, { marka: u.marka, kolor: u.koszulka }); // 2.1.26 (G10): komplet treningowy klubu z logo producenta
   if (rekwizyty) { let reka: 0 | 1 = 0; for (const a of u.akcesoria) { const r = rekwizyt(a, u); if (!r) continue; r.name = `rekwizyt-${a}`; wDloni(p, reka, r, a === "pilka" ? 0.05 : 0.06); reka = reka ? 0 : 1; } }
   return p;

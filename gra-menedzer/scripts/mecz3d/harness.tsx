@@ -33,7 +33,7 @@ function profilTestowy(d: "futsal" | "plaza"): ProfilSceny {
       return { grupa: g, kibiceBaza: new Float32Array(0), reflektory: [], siatki: [], aktualizuj: () => {} }; } };
 }
 
-const q = new URLSearchParams(location.hash.slice(1));
+const q = new URLSearchParams(location.hash.slice(1)); if (q.get("kombinezony")) (globalThis as any).__kombinezony = true; // #kombinezony=1 — cała grupa pirotechników w białych kombinezonach
 let a = 42; Math.random = () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 async function start() {
 const s: any = nowaGra("Zrzuty 3D");
