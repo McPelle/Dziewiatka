@@ -54,6 +54,23 @@ Wszystko jest w `silnik/obraz/cialo3d.ts` (jedna funkcja `ruchZSilnika`) i w ła
   Teraz jest zapis ruchu (`silnik/obraz/zapisRuchu.ts`, ok. 1,5 MB) i klatki pośrednie.
 - Sztuczne przesuwanie piłki przy nodze (`oslonaPilki`) jest wyłączone, bo robi to silnik.
 
+### Powtórki i scenki w przerwach w grze
+
+| Plik | Co robi |
+|---|---|
+| `silnik/obraz/widokSedziego.ts` | ujęcie z kamery na głowie sędziego w powtórce gola (tylko przy pełnej realizacji TV: `oprawaRozgrywek(...).realizacja === "tv"`) i zapis biegu sędziów |
+| `silnik/obraz/powtorki.ts` | krótkie powtórki (obrona, pudło, słupek, faul, spalony z linią), licznik km/h, wybór kamery przed bramką |
+| `silnik/przerwy.ts` | kartka z bliska, zmiana przy linii z tablicą, zejście z boiska zamiast znikania, kontuzja, twarz po pudle, schodzenie do szatni, reakcje po meczu; `kamera()` daje kadr scenki |
+| `silnik/obraz/pomocMedyczna.ts` | lekarz i fizjoterapeuta na murawie (osoby i ubiór ze sztabu klubu) |
+| `silnik/obraz/podpowiedzi.ts` | celownik w bramce i wybór strony bramkarza przy karnym |
+
+Gra stoi w czasie powtórki i scenki, a dotknięcie ekranu ją pomija. Zmiana z silnika minutowego czeka na najbliższą przerwę w grze
+(najwyżej 15 s), bo w piłce zmiennik wchodzi dopiero po zejściu kolegi. Po ostatniej minucie połowy scena czeka ok. 5 s na zejście
+zawodników, zanim poprosi o następną minutę (`gotowa`).
+
+**Belka „strzały” w oprawie** (`transmisja/most3d.tsx`) liczyła obronę bramkarzowi, a nie strzelcowi, gdy zdarzenie `obrona` nie miało
+pola `ofiara`. Nowy silnik podaje strzelca w `ofiara`; w starym odgrywaczu warto zrobić to samo.
+
 ### Schodkowy cień dachu na murawie (także w wydanej grze)
 
 `src/ui/three/trybuny3d.ts`: trybuny głębsze niż 20 m mają przednią krawędź dachu cofniętą o 2 m, a dach narożnika zawsze
