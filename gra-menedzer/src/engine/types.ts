@@ -124,6 +124,7 @@ export interface Zawodnik {
   wyglad?: import("./wygladOsoby").WygladOsoby; // 2.0.0: wygląd z edytora (kreator zawodnika) — nadpisania na DNA, starzeje się wspólnym generatorem
   napisKoszulki?: import("./napisKoszulki").NapisKoszulki; // łatka 1.12: napis nad numerem (brak = nazwisko) — wg szczebla (engine/napisKoszulki)
   rejestracja?: import("./rejestracjaZawodnika").RejestracjaZawodnika; // łatka 1.12: rejestracja w Extranecie PZPN przy tworzeniu (karta, klub macierzysty, smaczki)
+  maskaDo?: number; // 2.2.0: dzień gry, do którego zawodnik po złamaniu nosa gra w masce ochronnej (generatorUbioru/maska; brak — bez maski)
   slady?: import("./generatorStarzenia/historia").SladyKariery; // 2.0.0: trwałe ślady kariery (złamany nos, blizna) po urazach
   agent?: string; // agent piłkarski (profesjonaliści) — negocjuje kontrakt
   zapisy?: import("./kontrakty/zapisy").ZapisyZawodnika; // 2.1.9: zapisy umowy (hala i plaża, premie za awans/utrzymanie/występy/lojalność, spadek, świadczenia, szkoła) — engine/kontrakty/zapisy
@@ -780,6 +781,7 @@ export interface StanGry {
   hotseat?: import("./hotseat/stan").StanHotseat; // engine/hotseat: gra kilku osób na jednym urządzeniu — menedżerowie, kolejka tury, profile czekających
   wiekUr?: string; // engine/urodziny: wiek zawodników liczony wg dnia urodzin — ostatni przeliczony dzień (ISO); brak = dawny wiek sezonowy
   dzien?: number; // dzień tygodnia w kalendarzu (0 = poniedziałek … 6 = niedziela); mecz ligowy w sobotę
+  niedzielaPo?: string; // 2.2.0: „dziś” = niedziela po sobotnim meczu ligowym; poniedziałek rozegranego tygodnia (RRRR-MM-DD). Kolejka jest już podbita, następny tydzień rusza jutro
   tydzienPrzerwy?: number; // ile tygodni przerwy reprezentacyjnej (okno FIFA, liga pauzuje) zostało przed tygodniem bieżącej kolejki — dni symulowane, bez meczu ligowego
   przerwaPoZmianieKlubu?: boolean; // tygodnie tydzienPrzerwy wynikają z terminarza ligi nowego klubu (zmiana klubu w trakcie sezonu — liga gra kolejkę później), nie z okna FIFA
   treningiDni?: number; // ile dni treningowych tego tygodnia już wykonano (każdy = 1/3 tygodniowego treningu)

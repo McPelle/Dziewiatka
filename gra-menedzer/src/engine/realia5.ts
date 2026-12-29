@@ -404,7 +404,8 @@ export function tydzienListy2g(s: StanGry, r: number, n: number): string[] {
 
   // #191 Okna FIFA: przerwa reprezentacyjna w ligach centralnych (Ekstraklasa, I liga); niżej gra się normalnie.
   const okno = oknoFifa(r + 1, n, s.sezon);
-  if (okno && k.poziom === 1) // R044: przerwa w terminarzu Ekstraklasy (daty kolejek z oknami FIFA) out.push(`🌍 Przed nami okno FIFA (${okno}) — przerwa reprezentacyjna w ${k.poziom === 1 ? "Ekstraklasie" : "I lidze"}. Powołani zawodnicy jadą na zgrupowania kadr; klub ma obowiązek ich zwolnić.`);
+  if (okno && k.poziom === 1) // R044: przerwa w terminarzu Ekstraklasy (daty kolejek z oknami FIFA)
+    out.push(`🌍 Przed nami okno FIFA (${okno}) — przerwa reprezentacyjna w ${k.poziom === 1 ? "Ekstraklasie" : "I lidze"}. Powołani zawodnicy jadą na zgrupowania kadr; klub ma obowiązek ich zwolnić.`);
 
   // #193 Ocena pracy trenera przez zarząd po rundzie jesiennej.
   if (r === pol - 1 && p.polowa !== s.sezon && w) {

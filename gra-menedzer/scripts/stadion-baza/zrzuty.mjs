@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Studio grafiki paczki „Stadion i baza”: macierz ujęć stadionu (mini-miasto, otoczenie niższych lig) i ośrodka treningowego
 // (siatki, sprzęt wg szczebla) na prawdziwych komponentach gry + pomiar wydajności na 3 profilach (studio-meczu/urzadzenia.mjs).
-//   node scripts/stadion-baza/zrzuty.mjs <wyjście> [--tylko stadion,osrodek] [--pomiar] [--bez-zrzutow] [--profile iphone,android,desktop] [--src <migawka>]
+//   node scripts/stadion-baza/zrzuty.mjs <wyjście> [--tylko stadion,osrodek] [--pomiar] [--bez-zrzutow] [--profile iphone,android,desktop] [--src <migawka>] [--klub "Legia Warszawa,Lech Poznań"] [--ujecia dachRog,cienRog]
 // Esbuild harnessu (bez buildu expo) → Playwright po kolei (jedna przeglądarka naraz) → PNG + arkusz.jpg + pomiar.json.
 // Uruchamiaj przez kolejkę ciężkich poleceń: flock $S/ciezkie.lock -c 'node scripts/stadion-baza/zrzuty.mjs …'
 import { createRequire } from "node:module"; import fs from "node:fs"; import path from "node:path"; import { spawnSync } from "node:child_process";
@@ -32,7 +32,8 @@ const STADIONY = [
   ["I_Ruch", "tryb=stadion&klub=Ruch Chorzów"], ["III_liga", "tryb=stadion&poziom=4"], ["IV_liga", "tryb=stadion&poziom=5"],
   ["okregowka", "tryb=stadion&poziom=6"], ["klasaA", "tryb=stadion&poziom=7"], ["klasaB", "tryb=stadion&poziom=8"], ["klasaC", "tryb=stadion&poziom=9"],
 ];
-const UJ_STADIONU = ["ptak", "rog", "wejscie", "szatnie"];
+const UJ_STADIONU = arg("--ujecia", "ptak,rog,wejscie,szatnie").split(","); // także: dachRog (róg dachu z murawy), cienRog (cień rogu z góry)
+if (arg("--klub")) STADIONY.splice(0, STADIONY.length, ...arg("--klub").split(",").map((k) => [k.replace(/\s+/g, "_"), `tryb=stadion&klub=${k}`]));
 const OSRODKI = [["osr_klasaC", "tryb=osrodek&poziom=9&baza=0"], ["osr_klasaA", "tryb=osrodek&poziom=7&baza=1"], ["osr_IVliga", "tryb=osrodek&poziom=5&baza=2"],
   ["osr_IIIliga_siatka", "tryb=osrodek&poziom=4&baza=3&siatka=heks,barwy,box"], ["osr_Ekstraklasa", "tryb=osrodek&poziom=1&baza=5&akademia=5"]];
 const SCENY = [];
@@ -48,6 +49,8 @@ async function ujecie(p, uj) {
     if (!z.ujecia.find((u) => u.klucz === uj)) {
       const V = z.ujecia[0].poz.constructor, mm = window.__dzScena3D?.stad?.grupa?.userData?.miniMiasto;
       if (uj === "rog") z.ujecia.push({ klucz: "rog", nazwa: "", opis: "", poz: new V(118, 40, 100), cel: new V(0, 0, 0) });
+      if (uj === "dachRog") z.ujecia.push({ klucz: uj, nazwa: "", opis: "", poz: new V(-5, 6, -5), cel: new V(75, 24, 52) });
+      if (uj === "cienRog") z.ujecia.push({ klucz: uj, nazwa: "", opis: "", poz: new V(0, 95, 20), cel: new V(45, 0, 25) });
       if (uj === "wejscie" && !z.ujecia.some((q) => q.klucz === "wejscie")) { const w = mm?.wejscie ?? { x: -40, z: 70, kx: 0, kz: 1 }; z.ujecia.push({ klucz: "wejscie", nazwa: "", opis: "", poz: new V(w.x + w.kx * 34 + 10, 13, w.z + w.kz * 34), cel: new V(w.x, 1, w.z) }); }
     }
     z.przelec(uj);

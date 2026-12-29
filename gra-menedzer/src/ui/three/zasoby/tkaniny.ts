@@ -84,7 +84,7 @@ export function nalozTkanine(m: THREE.Material, rodzaj: RodzajTkaniny, o: OpcjeT
   m.aoMap = orm; m.aoMapIntensity = rodzaj === "koszulka" ? 0.35 : 0.8;
   const faldy = tekstura("faldy", TK_FALDY_N, 1);
   const napis = { value: null as THREE.Texture | null }, napisOn = { value: 0 };
-  const stan: StanTkaniny = { napis, napisOn, brud: { value: 0 }, bloto: { value: 0 }, mokro: { value: 0 }, pot: { value: 0 } };
+  const stan: StanTkaniny = { napis, napisOn, brud: { value: 0 }, bloto: { value: 0 }, mokro: { value: 0 }, pot: { value: 0 }, piasek: { value: 0 } };
   ud.tkanina = stan;
   const brudTex = tekstura("brud", TK_BRUD, 1); stan.brudTex = brudTex; // też dla portu TSL (WebGPU)
   const sila = { value: (o.faldy ?? 1) * (rodzaj === "getry" ? 0.35 : rodzaj === "spodenki" ? 0.55 : 1) }; // 2.1.11: spodenki gładsze (nie „pomięta satyna”)
@@ -94,12 +94,12 @@ export function nalozTkanine(m: THREE.Material, rodzaj: RodzajTkaniny, o: OpcjeT
   m.onBeforeCompile = (sh, r) => {
     poprz(sh, r); ulepszTier(r);
     sh.uniforms.uTkFaldy = { value: faldy }; sh.uniforms.uTkNapis = napis; sh.uniforms.uTkNapisOn = napisOn; sh.uniforms.uTkSila = sila;
-    sh.uniforms.uTkBrudTex = { value: brudTex }; sh.uniforms.uTkBrud = stan.brud; sh.uniforms.uTkBloto = stan.bloto; sh.uniforms.uTkMokro = stan.mokro; sh.uniforms.uTkPot = stan.pot;
+    sh.uniforms.uTkBrudTex = { value: brudTex }; sh.uniforms.uTkBrud = stan.brud; sh.uniforms.uTkBloto = stan.bloto; sh.uniforms.uTkMokro = stan.mokro; sh.uniforms.uTkPot = stan.pot; sh.uniforms.uTkPiasek = stan.piasek;
     sh.vertexShader = sh.vertexShader
       .replace("#include <common>", "#include <common>\nvarying vec3 vTkPoz; varying vec3 vTkNrm;")
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvTkPoz = position; vTkNrm = normal;");
     sh.fragmentShader = sh.fragmentShader
-      .replace("#include <common>", "#include <common>\nvarying vec3 vTkPoz; varying vec3 vTkNrm;\nuniform sampler2D uTkFaldy; uniform sampler2D uTkNapis; uniform float uTkNapisOn; uniform float uTkSila;\nuniform sampler2D uTkBrudTex; uniform float uTkBrud; uniform float uTkBloto; uniform float uTkMokro; uniform float uTkPot;")
+      .replace("#include <common>", "#include <common>\nvarying vec3 vTkPoz; varying vec3 vTkNrm;\nuniform sampler2D uTkFaldy; uniform sampler2D uTkNapis; uniform float uTkNapisOn; uniform float uTkSila;\nuniform sampler2D uTkBrudTex; uniform float uTkBrud; uniform float uTkBloto; uniform float uTkMokro; uniform float uTkPot; uniform float uTkPiasek;")
       // kolor: szwy (lekkie zagłębienie — ciemniejsza linia) i nadruk sponsora — PO wzorze stroju (pasy/rękawy)
       .replace("#include <alphamap_fragment>", `#include <alphamap_fragment>
 // 2.1.20 (E2, mora): dzianina (oczko ~2 mm) wygaszana z odległością — gdy na piksel przypada ≥ ~1 teksel mapy (256 px na kafel),
@@ -130,8 +130,9 @@ float tkBl = 0.0, tkPot = 0.0;
   float trawa = smoothstep(1.0 - uTkBrud * (0.35 + 0.65 * nisko), 1.08 - uTkBrud * (0.35 + 0.65 * nisko), bm.r) * uTkBrud;
   float prog = 1.0 - uTkBloto * (0.3 + 0.9 * nisko);
   tkBl = smoothstep(prog - 0.05, prog + 0.25, bm.g) * min(1.0, uTkBloto * 1.5);
-  diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.32, 0.45, 0.16) + vec3(0.02, 0.035, 0.008), trawa * 0.75);
-  diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.3, 0.24, 0.17) + vec3(0.07, 0.05, 0.03) * (0.7 + 0.6 * bm.b), tkBl * 0.85); // błoto: brąz, przebija kolor stroju na brzegach
+  diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.32, 0.45, 0.16) + vec3(0.02, 0.035, 0.008), trawa * 0.75 * (1.0 - uTkPiasek));
+  diffuseColor.rgb = mix(diffuseColor.rgb, mix(diffuseColor.rgb * vec3(0.3, 0.24, 0.17) + vec3(0.07, 0.05, 0.03) * (0.7 + 0.6 * bm.b), diffuseColor.rgb * 0.25 + vec3(0.46, 0.35, 0.21) * (0.75 + 0.35 * bm.b), uTkPiasek), tkBl * mix(0.85, 0.7, uTkPiasek)); // 2.2.0: na plaży zamiast błota jasny, suchy piasek
+  // błoto: brąz, przebija kolor stroju na brzegach
   diffuseColor.rgb *= 1.0 - uTkBrud * 0.18 * bm.b * nisko; // szarzenie od kurzu
   // mokry materiał: ciemniejszy i bardziej nasycony (woda wypełnia splot)
   diffuseColor.rgb = mix(diffuseColor.rgb, pow(diffuseColor.rgb, vec3(1.25)) * 0.78, uTkMokro);
@@ -184,20 +185,21 @@ normal = normalize(mix(normal, nonPerturbedNormal, max(tkNadr * 0.85, tkBl * 0.7
     // mora: okluzja splotu (ORM.r) też wygaszana z odległością
     sh.fragmentShader = sh.fragmentShader.replace("#include <aomap_fragment>", THREE.ShaderChunk.aomap_fragment.replace(/aoMapIntensity/g, "(aoMapIntensity * tkBlisko)"));
   };
-  m.customProgramCacheKey = () => poprzKlucz() + "|tk5-" + rodzaj;
+  m.customProgramCacheKey = () => poprzKlucz() + "|tk6-" + rodzaj;
   m.needsUpdate = true;
   ustawSponsora(m, o.sponsor); ustawStanStroju(m, o);
 }
 
-interface StanTkaniny { napis: { value: THREE.Texture | null }; napisOn: { value: number }; brud: { value: number }; bloto: { value: number }; mokro: { value: number }; pot: { value: number }; brudTex?: THREE.Texture }
+interface StanTkaniny { napis: { value: THREE.Texture | null }; napisOn: { value: number }; brud: { value: number }; bloto: { value: number }; mokro: { value: number }; pot: { value: number }; /** 2.2.0: 1 — „błoto” to piasek plaży (kolor) */ piasek: { value: number }; brudTex?: THREE.Texture }
 export interface StanStroju { /** smugi trawy i kurz 0..1 (rośnie w trakcie meczu, zwłaszcza po wślizgach) */ brud?: number; /** błoto 0..1 (deszcz, niższe ligi, łysiny) */ bloto?: number; /** przemoczenie 0..1 (deszcz) */ mokro?: number;
-  /** pot koszulki 0..1; bez podania — z minuty, którą niesie brud (0,06 + t·0,45…0,6) */ pot?: number }
+  /** pot koszulki 0..1; bez podania — z minuty, którą niesie brud (0,06 + t·0,45…0,6) */ pot?: number; /** 2.2.0: plaża — zabrudzenie w kolorze piasku (ilość niesie `bloto`) */ piasek?: boolean }
 /** Stan stroju w trakcie meczu — tylko uniformy, bez rekompilacji (np. co minutę: brud += …, w deszczu mokro → 1). */
 export function ustawStanStroju(m: THREE.Material, s: StanStroju): void {
   const t = (m.userData as { tkanina?: StanTkaniny }).tkanina; if (!t) return;
   if (s.brud != null) t.brud.value = Math.max(0, Math.min(1, s.brud));
   if (s.bloto != null) t.bloto.value = Math.max(0, Math.min(1, s.bloto));
   if (s.mokro != null) WILGOC_SKORY.value = t.mokro.value = Math.max(0, Math.min(1, s.mokro));
+  if (s.piasek != null) t.piasek.value = s.piasek ? 1 : 0;
   const pot = s.pot ?? (s.brud != null ? (s.brud - 0.06) / 0.5 : null); if (pot != null) t.pot.value = Math.max(0, Math.min(1, pot));
 }
 

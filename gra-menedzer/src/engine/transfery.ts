@@ -379,7 +379,7 @@ export function czekaNaCiebie(n: Negocjacja, s: StanGry): boolean { return n.odp
  *  (sezon kończy się 30 czerwca → od rundy wiosennej). Komunikaty bez numerów przepisów. */
 export function oknoUmowyWstepnej(s: StanGry, z: Zawodnik): string | null {
   if (!(z.klubId && latDoKonca(s, z) === 0)) return "Umowę wstępną można zawrzeć tylko z zawodnikiem, któremu kontrakt kończy się po tym sezonie.";
-  if (s.kolejka < Math.ceil((s.ligi[s.kluby[s.mojKlub].poziom - 1]?.terminarz.length ?? 30) / 2)) return "Umowę wstępną można podpisać dopiero w ostatnich 6 miesiącach kontraktu (od rundy wiosennej).";
+  if (s.kolejka < polowaLigi(s)) return "Umowę wstępną można podpisać dopiero w ostatnich 6 miesiącach kontraktu (od rundy wiosennej).";
   if (z.przyszlyKlub) return `Zawodnik ma już podpisaną umowę wstępną (${s.kluby[z.przyszlyKlub.klubId]?.nazwa ?? "inny klub"}).`;
   return null;
 }

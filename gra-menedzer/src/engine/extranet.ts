@@ -23,7 +23,7 @@
 // • „z zagranicy" = cudzoziemiec, którego poprzedni klub w karierze nie jest klubem z polskiej piramidy gry
 //   (albo bez historii klubowej w Polsce);
 // • zasady dotyczą tylko Twojego klubu (kluby AI pilnują dokumentów same).
-import { dateKolejki, kalendarzSzczebla, polowaLigi, poniedzialekTygodnia } from "./kalendarz";
+import { dateKolejki, dzienMeczuTygodnia, kalendarzSzczebla, polowaLigi, poniedzialekTygodnia } from "./kalendarz";
 import { losInt, szansa, zl } from "./losuj";
 import type { StanGry, Zawodnik } from "./types";
 import { imieINazwisko } from "./odmiana";
@@ -62,6 +62,7 @@ export function poOstatnimMeczuJesieni(s: StanGry, n?: number): boolean {
 /** Data „dziś" w kalendarzu gry (okres przygotowawczy albo tydzień kolejki: poniedziałek tygodnia kolejki + dzień tygodnia). */
 export function dataGry(s: StanGry): Date {
   if (s.okres) { const d = new Date(s.okres.start); d.setDate(d.getDate() + s.okres.dzien); return d; }
+  if (s.niedzielaPo && !s.koniecSezonu) { const [r, m, dd] = s.niedzielaPo.split("-").map(Number); return new Date(r, m - 1, dd + 6); } // 2.2.0: niedziela po sobotnim meczu (dzien.ts → poMeczuLigowym)
   const lg = s.ligi[(s.kluby[s.mojKlub]?.poziom ?? 1) - 1];
   const n = Math.max(1, lg?.terminarz.length ?? 30);
   // łowca B1: dzień ostatniego meczu jesieni — kolejka już podbita (sezon.ts), a przerwa zimowa (s.okres) rusza dopiero
@@ -69,7 +70,7 @@ export function dataGry(s: StanGry): Date {
   const kol = poOstatnimMeczuJesieni(s, n) ? s.kolejka - 1 : Math.min(s.kolejka, n - 1);
   const d = dateKolejki(s.sezon, n, kol, kalendarzSzczebla(lg?.nazwa ?? "", lg?.poziom ?? 1));
   // poniedziałek prawdziwego tygodnia kolejki (jak planTygodnia); mecz gracza w sobotę lub niedzielę (dzienMeczuTygodnia — także przełożenia z powodu pucharów UEFA)
-  const pon = poniedzialekTygodnia(d); pon.setDate(pon.getDate() + Math.min(6, s.dzien ?? 0) + (s.koniecSezonu ? 7 : 0) - 7 * Math.max(0, s.tydzienPrzerwy ?? 0)); // tydzień przerwy reprezentacyjnej (dzien.ts)
+  const pon = poniedzialekTygodnia(d); pon.setDate(pon.getDate() + Math.min(6, s.dzien ?? 0) + (s.koniecSezonu ? dzienMeczuTygodnia(s, n - 1) + 1 : 0) - 7 * Math.max(0, s.tydzienPrzerwy ?? 0)); // tydzień przerwy reprezentacyjnej (dzien.ts); 2.2.0: koniec sezonu = dzień po ostatnim meczu (po sobotnim — niedziela, dawniej zawsze poniedziałek)
   if (s.koniecSezonu && s.dataKoncaSezonu) { const [r, m, dd] = s.dataKoncaSezonu.split("-").map(Number); const a = new Date(r, m - 1, dd); if (nrDnia(a) > nrDnia(pon)) return a; } // G136: zmiana klubu przed przełomem — „dziś” nie cofa się do końca krótszej ligi
   return pon;
 }

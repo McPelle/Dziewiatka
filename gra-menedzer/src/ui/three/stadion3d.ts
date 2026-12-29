@@ -396,7 +396,18 @@ float hK = mix(0.70, 1.0, wstal);
 transformed.x += kol * (transformed.y + 0.6) + (fract(ind * 13.7) - 0.5) * 0.08 * (transformed.y + 0.6);
 transformed.y = (transformed.y + 0.6) * hK + mix(0.03, 0.14, wstal) + skok;
 #ifdef USE_INSTANCING
-vec4 wpK = instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0); float dK = abs(mod(atan(wpK.x, wpK.z) - uCzas * 1.1 + 3.14159, 6.28318) - 3.14159);
+vec4 wpK = instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
+// sesja 7 (S4: pusta trybuna za bramką w planie TV, pełna w powtórce): sylwetka z atlasu to płaski kafel zwrócony do środka boiska —
+// kamera TV z trybuny głównej widzi trybunę za bramką pod kątem ~80° (kafle prawie bokiem: z każdego kibica pionowa kreska,
+// między nimi krzesełka), powtórka zza bramki — na wprost. Kafel obracamy wokół pionu ku kamerze tak, by odchylenie od linii
+// wzroku nie przekraczało 30° (szerokość ≥ 87% kafla) — przód zostaje przodem, tył (kamera za trybuną) tyłem; z przodu bez zmian.
+{ vec3 fW = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 1.0, 0.0)).xyz, pW = (modelMatrix * wpK).xyz; vec2 dC = cameraPosition.xz - pW.xz;
+  if (dot(fW.xz, fW.xz) > 1e-8 && dot(dC, dC) > 1e-4) {
+    float th = atan(dC.x, dC.y) - atan(fW.x, fW.z); th = mod(th + 3.14159265, 6.2831853) - 3.14159265;
+    float tyl = step(1.5707963, abs(th)); float thP = th - tyl * sign(th) * 3.14159265; // kąt do przodu albo do tyłu kafla
+    float fi = thP - clamp(thP, -0.5235988, 0.5235988), cf = cos(fi), sf = sin(fi);
+    transformed.xz = vec2(transformed.x * cf + transformed.z * sf, -transformed.x * sf + transformed.z * cf); } }
+float dK = abs(mod(atan(wpK.x, wpK.z) - uCzas * 1.1 + 3.14159, 6.28318) - 3.14159);
 float fala = uFala * smoothstep(0.5, 0.0, dK); transformed.y += fala * (0.45 + 0.6 * (1.0 - hK) + max(0.0, transformed.y - 0.4) * 0.25);
 vYk = (modelMatrix * wpK).y;
 if (uLodS > 0.0 && distance((modelMatrix * wpK).xyz, cameraPosition) < uLodS * (0.8 + 0.4 * aDna.x)) transformed = vec3(0.0); // blisko: kibic 3D (ten sam próg per kibic co w kibic3d.ts)

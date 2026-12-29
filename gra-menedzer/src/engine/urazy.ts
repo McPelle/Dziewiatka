@@ -51,7 +51,7 @@ export const TYPY_URAZOW: TypUrazu[] = [
 let memo: { k: string; v: number } | null = null;
 przyNowejGrze(() => { memo = null; }); // łatka 1.19 (pkt 21): bez pamięci poprzedniej gry (klucz bez ziarna świata)
 export function dzisiaj(s: StanGry): number {
-  const k = `${s.sezon}|${s.kolejka}|${s.dzien ?? 0}|${s.okres ? `${s.okres.start}+${s.okres.dzien}` : ""}|${s.koniecSezonu ? 1 : 0}|${s.mojKlub}`;
+  const k = `${s.sezon}|${s.kolejka}|${s.dzien ?? 0}|${s.okres ? `${s.okres.start}+${s.okres.dzien}` : ""}|${s.koniecSezonu ? 1 : 0}|${s.niedzielaPo ?? ""}|${s.mojKlub}`;
   if (memo?.k === k) return memo.v;
   const a = nrDnia(dataGry(s));
   const b = s.okres ? nrDnia(dataGry({ ...s, okres: undefined })) : a;
@@ -85,7 +85,7 @@ const MECHANIZMY: { mech: string; re: RegExp; um: "glow" | "odb" | "szyb" }[] = 
 // bo po wczytaniu zapisu tej pamięci już nie ma (gra z zapisem ≠ gra bez przerwy); wpisy z innych dni usuwane przy losowaniu.
 const ostatniMech = new Map<string, { dzien: string; mech: string }>();
 /** Dzień gry (zmienia się każdego dnia, także w okresie przygotowawczym — tam dzisiaj() stoi na dniu startu rundy). */
-const dzienGry = (s: StanGry) => `${s.sezon}|${s.kolejka}|${s.dzien ?? 0}|${s.okres ? `${s.okres.start}+${s.okres.dzien}` : ""}|${s.koniecSezonu ? 1 : 0}`;
+const dzienGry = (s: StanGry) => `${s.sezon}|${s.kolejka}|${s.dzien ?? 0}|${s.okres ? `${s.okres.start}+${s.okres.dzien}` : ""}|${s.koniecSezonu ? 1 : 0}${s.niedzielaPo ? "|nd" : ""}`;
 przyNowejGrze(() => ostatniMech.clear());
 const mnZmeczenia = (z: Zawodnik) => (z.kondycja < 75 ? 1 + (75 - z.kondycja) * 0.012 : 1);
 

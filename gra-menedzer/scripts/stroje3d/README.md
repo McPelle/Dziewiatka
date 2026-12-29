@@ -17,6 +17,10 @@ Scenariusze (`SCEN` w `zrzuty360.mjs`): bramkarz z długim rękawem (fiolet + li
 kołnierza z pola (okrągły, V, polo z guzikami, okrągły z listwą i guzikiem), „krótki + termo”, getry wysoko / opuszczone,
 mróz. Chipy klikane po tekście (`Mróz −8°`, `Krótki + termo`, `Getry opuszczone`…).
 
+Strój w ruchu (2.2.0): scenariusze `ruch_{kol,nad,opu}[_br]`, `ruch_lajkry`, `ruch_mroz` — trzy wysokości getra × klatki klipów gry (stoi,
+sprint, strzał, wślizg, klęk) × kadry na kość; rysunek na żądanie, ~20 s na scenariusz: `node scripts/stroje3d/zrzuty360.mjs po --profil sredni
+--dpr 1 --tylko ruch_nad [--poza wslizg] [--kadr kolano,tyl]`. Bez `--profil` programowy WebGL daje profil słaby.
+
 Wynik: `$S/stroje3d/<nazwa>/<scenariusz>_{caly,kolnierz,getry}.png` + `staty.json` (fps przy obrocie palcem, ms na klatkę,
 wywołania rysowania, trójkąty, geometrie/tekstury, opis ubioru z generatora).
 

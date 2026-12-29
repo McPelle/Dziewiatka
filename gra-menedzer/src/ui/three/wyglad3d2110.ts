@@ -24,7 +24,7 @@ import { KOLUMNY } from "./wlosy/karty";
 import type { FryzuraMeczowa, PlasterNosa } from "../../engine/wygladDodatki";
 
 type V3 = THREE.Vector3;
-const czesciSiatki = (rig: Rig, nazwy: string[]) => { const o: THREE.SkinnedMesh[] = []; rig.korzen.traverse((x) => { const m = x as THREE.SkinnedMesh; if (m.isMesh && nazwy.includes(m.userData.czesc)) o.push(m); }); return o; };
+export const czesciSiatki = (rig: Rig, nazwy: string[]) => { const o: THREE.SkinnedMesh[] = []; rig.korzen.traverse((x) => { const m = x as THREE.SkinnedMesh; if (m.isMesh && nazwy.includes(m.userData.czesc)) o.push(m); }); return o; };
 
 // ——— głowa: obrys z siatki skóry (poza spoczynkowa, układ korzenia) ———
 interface Glowa { top: number; cx: number; cz: number; przod: number; tyl: number; nos: V3 | null; profil: (y: number, nach: number, maks?: boolean) => number[] }
@@ -81,7 +81,7 @@ function glowaRig(rig: Rig): Glowa | null {
 }
 
 /** Obiekt zbudowany w układzie korzenia (poza spoczynkowa) → przypięty do kości (idzie za głową / ręką). */
-function przypnij(rig: Rig, kosc: THREE.Object3D | undefined, m: THREE.Object3D, nazwa: string) {
+export function przypnij(rig: Rig, kosc: THREE.Object3D | undefined, m: THREE.Object3D, nazwa: string) {
   if (!kosc) return; const st = kosc.getObjectByName(nazwa); if (st) kosc.remove(st);
   m.name = nazwa;
   // współrzędne spoczynkowe siatki → lokalne kości przez macierze wiązania (model bywa już w pozie — tak jak skórowanie)
@@ -302,6 +302,13 @@ export function rekawNaNogach(geo: THREE.BufferGeometry, y0: number, y1: number,
   g.setAttribute("skinIndex", new THREE.Float32BufferAttribute(si, 4)); g.setAttribute("skinWeight", new THREE.Float32BufferAttribute(sw, 4)); g.setIndex(idx); g.computeVertexNormals(); g.computeBoundingSphere();
   mm.set(klucz, g); return g;
 }
+/** 2.2.0: dodatek duży w kadrze (ochraniacze) widoczny na każdym planie — obok siatki planu bliskiego, nie pod nią (dziecko ukrytej siatki
+ *  znikało już z kilku metrów). `usunNaPlanach` zdejmuje go z obu miejsc. */
+function naKazdymPlanie(rig: Rig, czesc: string, nazwa: string) {
+  const sm = czesciSiatki(rig, [czesc])[0], r = sm?.children.find((c) => c.name === nazwa); if (!sm?.parent || !r) return;
+  r.position.copy(sm.position); r.quaternion.copy(sm.quaternion); r.scale.copy(sm.scale); r.userData.wszystkieLod = true; sm.parent.add(r);
+}
+const usunNaPlanach = (rig: Rig, czesci: string[], nazwa: string) => { for (const sm of czesciSiatki(rig, czesci)) for (const o of [sm, sm.parent]) if (o) for (const st of o.children.filter((c) => c.name === nazwa)) o.remove(st); };
 function skorowany(rig: Rig, czesc: string, geo: THREE.BufferGeometry | null, m: THREE.Material, nazwa: string) {
   if (!geo) return;
   for (const sm of czesciSiatki(rig, [czesc])) {
@@ -334,7 +341,7 @@ export function getryNadKolanemWariantu(rig: Rig, kolor: string, wariant: string
  *  (0,49 m → góra, gdy getr sięga nad siatkę). Jedno miejsce dla ubior3d.getryKompletu i sprzet3d (nawyk). */
 export function pasGetraNaSkorze(rig: Rig, wariant: string, gora: number): { od: number; do: number; ukryj: boolean } | null {
   // G135 cz. 5: getr 4K z powierzchni nogi (getrZeSkory) — skóra pod nim UKRYTA (nic nie przebija), getr jedną warstwą do brzegu
-  if (getrZeSkory4k(rig)) return { od: 0.05, do: goraGetra4k(wariant, gora) - 0.002, ukryj: true };
+  if (getrZeSkory4k(rig)) return { od: 0.05, do: goraGetra4k(wariant, gora) - 0.006, ukryj: true }; // 2.2.0: 6 mm skóry pod brzegiem (patrząc z góry za brzeg — skóra, nie czarna dziura)
   if (wariant === "zrolowane" || gora <= WYS_SIATKI_GETRA + 0.001) return null;
   if (!getrNaSkorze4k(rig)) return { od: 0.49, do: gora, ukryj: false };
   return wariant === "nadKolano" ? { od: 0.3, do: gora, ukryj: false } : null;
@@ -529,16 +536,16 @@ export function pasNaRece(rig: Rig, czesc: string, strony: (1 | -1)[], t0: numbe
 /** 2.2.0 (UBIÓR): miękkie ochraniacze łokci — wyściełany pierścień na łokciu (ta sama geometria co opaski), rusza się ze skórą ręki.
  *  null — zdejmuje. Pod długim rękawem niewidoczne, więc wołać tylko przy krótkim. */
 export function ochraniaczeLokci(rig: Rig, kolor: string | null, lekka: boolean) {
-  for (const sm of czesciSiatki(rig, ["Przedramie", "Skora"])) for (const st of sm.children.filter((c) => c.name === "ochraniaczLokcia220")) sm.remove(st);
+  usunNaPlanach(rig, ["Przedramie", "Skora"], "ochraniaczLokcia220");
   if (!kolor) return;
   const cz = czesciSiatki(rig, ["Przedramie"])[0] ? "Przedramie" : "Skora";
-  pasNaRece(rig, cz, [1, -1], LOKIEC_OD, LOKIEC_DO, 3, kolor, null, 1, lekka, "ochraniaczLokcia220", 0.004);
+  pasNaRece(rig, cz, [1, -1], LOKIEC_OD, LOKIEC_DO, 3, kolor, null, 1, lekka, "ochraniaczLokcia220", 0.004); naKazdymPlanie(rig, cz, "ochraniaczLokcia220");
 }
 /** 2.2.0 (UBIÓR): ochraniacz kolana z powierzchni nogi — zgina się razem ze skórą (dawny półcylinder na kości przebijał skórę),
  *  równy brzeg wchodzi na górę getra, z przodu wyściełana poduszka. Zwraca false, gdy modelu nie da się obrysować (zostaje półcylinder). */
 export function ochraniaczeKolanZeSkory(rig: Rig, kolor: string | null, lekka: boolean): boolean {
   const skora = czesciSiatki(rig, ["Skora"])[0] as THREE.SkinnedMesh | undefined; if (!skora) return false;
-  for (const st of skora.children.filter((c) => c.name === "ochraniaczKolana220")) skora.remove(st);
+  usunNaPlanach(rig, ["Skora"], "ochraniaczKolana220");
   if (!kolor) return true;
   const gs = czesciSiatki(rig, ["Getry"])[0] as THREE.Mesh | undefined;
   const pod: GetrPodRekawem | undefined = gs?.visible ? { geo: gs.geometry, wplywy: gs.morphTargetInfluences, doY: 0.49, odstep: 0.004, rampa: 0.02 } : undefined;
@@ -553,7 +560,7 @@ export function ochraniaczeKolanZeSkory(rig: Rig, kolor: string | null, lekka: b
     }
     g.computeVertexNormals(); g.computeBoundingSphere(); poduszkiKolan.set(baza, g);
   }
-  skorowany(rig, "Skora", g, mat(kolor, lekka, { szorstkosc: 0.85 }), "ochraniaczKolana220"); return true;
+  skorowany(rig, "Skora", g, mat(kolor, lekka, { szorstkosc: 0.85 }), "ochraniaczKolana220"); naKazdymPlanie(rig, "Skora", "ochraniaczKolana220"); return true;
 }
 const KOLANO_OD = 0.455, KOLANO_DO = 0.585, poduszkiKolan = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
 /** Zasięg ochraniacza wzdłuż osi ręki (m; O = początek osi w okolicy łokcia, nadgarstek ≈ 0,19). */
