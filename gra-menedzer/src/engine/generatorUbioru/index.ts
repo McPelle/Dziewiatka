@@ -262,7 +262,10 @@ export function ubiorZawodnika(osoba: OsobaUbioru, w: WarunkiUbioru, st: StrojUb
   // ——— warstwa na ręce: długi rękaw koszulki meczowej albo termo pod krótkim ———
   let rekaw: "krotki" | "dlugi" = "krotki"; let termo: Ubior["termo"] = null;
   const pWarstwy = upal ? 0 : T0 < 0 ? 1 : T0 < 5 ? 0.9 : T0 < 10 ? 0.4 : T0 < 14 ? 0.08 : 0;
-  if (br) { rekaw = !upal && (T0 < 22 || u(osoba, "brRekaw") < 0.35) && u(osoba, "brRekaw") < 0.85 ? "dlugi" : "krotki"; if (rekaw === "krotki" && pWarstwy > 0 && u(osoba, "warstwa") < pWarstwy) termo = { kolor: kt }; }
+  // 2.2.0 hala: bramkarz futsalu najczęściej w krótkiej koszulce na ciasnym długim termo (nagrania futsalu), reszta w długim rękawie albo krótkim; udziały MODEL.
+  // Termo w kolorze koszulki, jeden kolor (FIFA Futsal Laws of the Game 2025-26, Law 4 pkt 3 „Undershirts”)
+  if (br && w.hala) { const x = u(osoba, "brRekaw"); rekaw = x < 0.3 ? "dlugi" : "krotki"; if (x >= 0.3 && x < 0.85) termo = { kolor: kt }; }
+  else if (br) { rekaw = !upal && (T0 < 22 || u(osoba, "brRekaw") < 0.35) && u(osoba, "brRekaw") < 0.85 ? "dlugi" : "krotki"; if (rekaw === "krotki" && pWarstwy > 0 && u(osoba, "warstwa") < pWarstwy) termo = { kolor: kt }; }
   else if (wybR === "krotki") { /* P21: wybór gracza „krótki zawsze” — bez długiego rękawa i bez termo */ }
   else if (wybR === "dlugi" && !upal) rekaw = "dlugi"; // P21: wybór gracza — długi rękaw (poza upałem)
   else if (wybR === "termo" && !upal && w.temp < 24) termo = { kolor: kt }; // P21: wybór gracza — termo pod krótkim (poza ciepłymi dniami)

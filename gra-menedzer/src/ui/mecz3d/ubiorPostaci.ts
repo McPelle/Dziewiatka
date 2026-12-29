@@ -251,7 +251,8 @@ export function zarejestrujUbiorPostaci(): void {
   zarejestrujHakFazy((f, m) => fazaUbioru(f, m));
   zarejestrujHakOtoczenia(() => { let n = 0; return { klatka: (_t, _dt, o) => { if (++n % 20 === 0) opatrunkiMeczu(o.m); } }; }); // sprawdzenie listy 3 razy na sekundę
   // 2.1.26: zespół sędziowski — ubiór z generatora (jak stara scena: opcjeSedziego3d przed budową, warstwySedziego po budowie)
-  zarejestrujHakOpcjiSedziego((k) => { const w = warunkiSedziow(k); return w ? opcjeSedziego3d({ id: k.id, dna: k.dna }, w, k.strojS as never, glownySedzia(k)) as OpcjePostaci : undefined; });
+  zarejestrujHakOpcjiSedziego((k) => { const w = warunkiSedziow(k); // 2.2.0: sędzia hali w butach bez kołków (na plaży scena i tak daje boso)
+    return w ? { ...(opcjeSedziego3d({ id: k.id, dna: k.dna }, w, k.strojS as never, glownySedzia(k)) as OpcjePostaci), ...(k.m.dom.klubId.startsWith("fp|") ? { korki: "TF" as const } : {}) } : undefined; });
   zarejestrujHakSedziego((p, k) => { if (p.rig?.korzen.userData.boso) piasekNaPostaci(p.rig, 0.45); // sędzia nie pada — piasek głównie na stopach
     const w = warunkiSedziow(k); if (w) warstwySedziego(p.rig, { id: k.id, dna: k.dna }, w, k.strojS as never, glownySedzia(k)); });
 }

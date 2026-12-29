@@ -219,6 +219,7 @@ function rozklad(K: Kompl[]) {
   // 2.2.0 hala: spodnie tylko u części bramkarzy, nigdy u zawodnika z pola; pod dachem bez rękawiczek i termo z zimna
   const H = { temp: 18, hala: true, organizator: "PZPN" as const }, ub = (rola: any) => os.map((o) => ubiorZawodnika(o, H, st0, rola)), sp = ub("bramkarz").filter((x) => x.spodnieBramkarza).length / os.length;
   ok(sp > 0.25 && sp < 0.55, `hala: spodnie bramkarza ${pr(sp)} (nawyk ~40%)`); ok(ub("pole").every((x) => !x.spodnieBramkarza), "hala: zawodnik z pola w spodniach bramkarza");
+  { const B = ub("bramkarz"), t = B.filter((x) => x.termo).length / os.length; ok(t > 0.4 && t < 0.7, `hala: bramkarz w termo ${pr(t)} (~55%)`); ok(B.every((x) => !x.termo || (x.termo.kolor === st0.koszulka && x.koszulka.rekaw === "krotki")), "hala: termo bramkarza ≠ koszulka"); }
   ok(ub("pole").filter((x) => x.rekawiczki).length / os.length < 0.05, "hala: rękawiczki zimowe pod dachem");
   ok(cz({ temp: 22, slonceNisko: true, organizator: "PZPN" }, "pole") === 0 && cz({ temp: 22, slonceNisko: true, organizator: "PZPN" }, "rezerwowyBramkarz") === 0, "czapka poza bramkarzem na boisku");
 }
