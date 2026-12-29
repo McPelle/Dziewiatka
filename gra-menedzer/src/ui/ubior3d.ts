@@ -480,7 +480,7 @@ let geoOchrKolan: THREE.BufferGeometry | undefined;
 export function ochraniaczeKolan(rig: Rig, kolor: string | null) {
   // 2.2.0: gołe kolana — ochraniacz z powierzchni nogi; na długich spodniach — półcylinder jak dotąd
   let spodnie = false as boolean; rig.korzen.traverse((o) => { if ((o as THREE.Mesh).isMesh && o.userData.czesc === "Spodnie" && o.visible) spodnie = true; });
-  const zeSkory = ochraniaczeKolanZeSkory(rig, spodnie ? null : kolor, false); if (!spodnie && zeSkory) { for (const st of ["l", "r"] as const) { const ca = rig.kosci["calf_" + st], x = ca?.getObjectByName("ochraniaczKolana"); if (x) ca.remove(x); } return; }
+  const zeSkory = ochraniaczeKolanZeSkory(rig, spodnie ? null : kolor, false); if (!spodnie && zeSkory) { for (const st of ["l", "r"] as const) { const ca = rig.kosci["calf_" + st], x = ca?.getObjectByName("ochraniaczKolana"); if (ca && x) ca.remove(x); } return; }
   for (const st of ["l", "r"] as const) {
     const ca = rig.kosci["calf_" + st], fo = rig.kosci["foot_" + st]; if (!ca || !fo) continue;
     const stary = ca.getObjectByName("ochraniaczKolana"); if (stary) ca.remove(stary);
