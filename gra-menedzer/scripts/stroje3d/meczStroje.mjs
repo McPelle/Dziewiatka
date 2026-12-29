@@ -38,6 +38,8 @@ try {
       const x = g ? g.position.x : c.p[0], z = g ? g.position.z : c.p[1], a = g ? g.rotation.y : Math.atan2((c.h ?? [1, 0])[0], (c.h ?? [1, 0])[1]), s = Math.sin(a + 0.35) * K[0] * K[3], q = Math.cos(a + 0.35) * K[0] * K[3], y = g ? g.position.y : 0;
       r.narz.kamera = { poz: [x + s, y + K[1], z + q], cel: [x, y + K[2], z], fov: K[4] }; return true; }, { id, rola, K });
     if (!ok) continue; await p.waitForTimeout(+arg("--pauza", "700")); await p.screenshot({ path: path.join(OUT, `${SC}_${rola}${n}_${k}.jpg`), type: "jpeg", quality: 88 }); } }
+  if (kto.includes("lawka")) for (const sd of [0, 1]) { const ok = await p.evaluate((sd) => { const r = window.__rdzen; let l = null; let k = [...r.narz.postacie.values()][0].g; while (k.parent) k = k.parent; k.traverse((x) => { if (x.name === "rezerwowi-fp") l = x; }); if (!l?.children.length) return 0;
+      const L = l.children.filter((c) => Math.sign(c.position.x) === (sd ? 1 : -1)), x = L.reduce((a, c) => a + c.position.x, 0) / Math.max(1, L.length), z = L[0].position.z; r.narz.kamera = { poz: [x - 1, 1.5, z - 4.2], cel: [x, 0.7, z], fov: 48 }; return L.length; }, sd); console.log("ławka", sd, ok); if (ok) { await p.waitForTimeout(1200); await p.screenshot({ path: path.join(OUT, `${SC}_lawka${sd}.jpg`), type: "jpeg", quality: 88 }); } }
   if (arg("--skrypt")) console.log(await p.evaluate(fs.readFileSync(arg("--skrypt"), "utf8")));
 } catch (e) { console.log("BŁĄD", String(e).split("\n")[0]); process.exitCode = 1; }
 console.log("koniec", czas(), bledy.length ? "BŁĘDY " + JSON.stringify(bledy.slice(0, 5)) : "bez błędów"); await b.close(); srv.close();
