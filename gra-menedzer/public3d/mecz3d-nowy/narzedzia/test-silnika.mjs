@@ -1,0 +1,17 @@
+#!/usr/bin/env node
+// node narzedzia/test-silnika.mjs [liczba meczów] [minut na połowę] — mecze SI–SI równolegle na rdzeniach, średnie i błędy.
+import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads"; import { createRequire } from "node:module"; import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import { pathToFileURL } from "node:url";
+import { GRA, MOJE, wtyczka } from "./wtyczka.mjs";
+const TEN = new URL(import.meta.url).pathname;
+if (!isMainThread) { const { mecz } = await import(workerData.plik); for (const nr of workerData.nry) { try { parentPort.postMessage({ nr, w: mecz(nr, workerData.minuty) }); } catch (e) { parentPort.postMessage({ nr, blad: String(e.stack ?? e).slice(0, 700) }); } } }
+else {
+  const ile = Number(process.argv[2] ?? 16), minuty = Number(process.argv[3] ?? 3), H = path.join(os.tmpdir(), "mecz3d-test-silnika"); fs.mkdirSync(H, { recursive: true });
+  const esbuild = createRequire(GRA + "/package.json")("esbuild"), plik = path.join(H, "test.mjs");
+  await esbuild.build({ entryPoints: [path.join(MOJE, "narzedzia/test-silnika-wejscie.ts")], bundle: true, outfile: plik, format: "esm", platform: "node", plugins: [wtyczka], nodePaths: [GRA + "/node_modules"], loader: { ".png": "empty", ".webp": "empty", ".jpg": "empty", ".ttf": "empty", ".glb": "empty", ".mp3": "empty", ".ogg": "empty" },
+    define: { "process.env.NODE_ENV": '"production"', __DEV__: "false" }, jsx: "automatic", logLevel: "error", resolveExtensions: [".web.tsx", ".web.ts", ".web.js", ".tsx", ".ts", ".js", ".mjs", ".json"], mainFields: ["browser", "module", "main"], banner: { js: "import { createRequire as cr__ } from 'node:module'; const require = cr__(import.meta.url);" } });
+  const rdzeni = Math.max(1, Math.min(os.cpus().length, ile)), W = [], bl = [], t0 = Date.now();
+  await Promise.all(Array.from({ length: rdzeni }, (_, k) => new Promise((ok) => { const w = new Worker(TEN, { workerData: { plik: pathToFileURL(plik).href, minuty, nry: Array.from({ length: ile }, (_, i) => i).filter((i) => i % rdzeni === k) } }); w.on("message", (x) => (x.blad ? bl.push(`mecz ${x.nr}: ${x.blad}`) : (W.push(x.w), x.w.bledy.forEach((b) => bl.push(`mecz ${x.nr}: ${b}`))))); w.on("error", (e) => bl.push("wątek: " + String(e.stack).slice(0, 700))); w.on("exit", ok); })));
+  const sr = (f) => (W.reduce((a, w) => a + f(w), 0) / Math.max(1, W.length)), z = (n) => Math.round(n * 100) / 100;
+  if (W.length) console.table({ "gole/mecz": z(sr((w) => w.gole[0] + w.gole[1])), "strzały": z(sr((w) => w.strz)), "celne": z(sr((w) => w.celne)), xG: z(sr((w) => w.xg)), "rożne": z(sr((w) => w.rozne)), faule: z(sr((w) => w.faule)), spalone: z(sr((w) => w.spalone)), "żółte": z(sr((w) => w.zolte)), czerwone: z(sr((w) => w.czerwone)), "podania": z(sr((w) => w.pod)), "celność podań %": z(100 * sr((w) => w.podC / Math.max(1, w.pod))), "posiadanie gosp. %": z(100 * sr((w) => w.pos)), zmiany: z(sr((w) => w.zmiany)), "piłka w grze %": z(100 * sr((w) => w.wGrze)), "sprinty/zaw.": z(sr((w) => w.sprinty)), "prędkość maks. km/h": z(sr((w) => w.vMax) * 3.6), "ms/krok": z(sr((w) => w.ms / w.krokow) * 1000) / 1000 });
+  console.log("wyniki:", W.map((w) => w.gole.join(":")).join(" ")); console.log(`${W.length}/${ile} meczów w ${((Date.now() - t0) / 1000).toFixed(1)} s · błędy: ${bl.length}`); [...new Set(bl)].slice(0, 8).forEach((b) => console.log("  ✗", b)); process.exit(bl.length ? 1 : 0);
+}

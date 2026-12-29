@@ -1,0 +1,44 @@
+// Zmiany w src/, których potrzebuje nowy silnik — nakładane tylko przy budowaniu strony (src/ zostaje bez zmian).
+// Każda łatka: dokładny fragment (musi wystąpić raz) → nowy fragment. Lista do przeniesienia do gry: DO_PODPIECIA.md.
+import path from "node:path";
+const TU = path.dirname(new URL(import.meta.url).pathname);
+const HAK = path.join(TU, "hakBoiska");
+export const LATY = {
+  "src/engine/meczNaZywo.ts": [
+    { opis: "import haka", szukaj: "export function krokMinuty(s: StanGry, m: MeczLive): boolean {", zamien: `import { boisko as boisko2, podlaczBoisko as podlaczBoisko2 } from ${JSON.stringify(HAK)};\nexport function krokMinuty(s: StanGry, m: MeczLive): boolean {` },
+    { opis: "minuta trwa na boisku / zapis pilny (gol, czerwona)", szukaj: "  if (!m.varUst) ustalVar(s, m);\n", zamien: `  if (!m.varUst) ustalVar(s, m);
+  const b2m = boisko2(m), min2 = Math.max(1, m.polowa === 1 ? Math.min(45, m.min) : m.polowa === 3 ? Math.min(105, m.min) : m.polowa === 4 ? Math.min(120, m.min) : m.min), txt2 = tekstMinuty(m), api2 = { zapiszGol, dajKartke, ocena };
+  if (b2m && !b2m.gotowa) return false;
+  if (b2m && !m.karne && b2m.pilne()) { m.wazne = null; const r2 = b2m.akcja(s, m, api2, min2, txt2); for (const p of r2.sek) dotknij(m, p.nosnik); m.sekwencja = r2.sek; if (m.oczy) { sledzOczu(s, m, txt2); m.oczy.moment = undefined; } return r2.gol; }
+` },
+    { opis: "akcja minuty z boiska", szukaj: "  akcjaMinuty: {\n", zamien: "  akcjaMinuty: {\n  if (b2m) { const r2 = b2m.akcja(s, m, api2, min2, txt2); sek.push(...r2.sek); gol = r2.gol; break akcjaMinuty; }\n" },
+    { opis: "posiadanie z boiska", szukaj: "m.staty.posD += 10 * t; m.staty.posN += 10; }", zamien: "m.staty.posD += 10 * (b2m ? b2m.posiadanie() : t); m.staty.posN += 10; }" },
+    { opis: "mapa ciepła wg drużyny zawodnika", szukaj: "arr[gy * 12 + gx]++; } }", zamien: "(b2m && p.nosnik ? (m.dom.naBoisku.includes(p.nosnik) ? c.dom : c.gosc) : arr)[gy * 12 + gx]++; } }" },
+    { opis: "faule tylko z boiska", szukaj: "const faulTeraz = szansa(", zamien: "const faulTeraz = !b2m && szansa(" },
+    { opis: "bez losowej korzyści", szukaj: "if (faulTeraz) m.staty.faule[j]++; else {", zamien: "if (faulTeraz) m.staty.faule[j]++; else if (!b2m) {" },
+    { opis: "żółte tylko z boiska", szukaj: "if (szansa(0.0175 * zSzczebla", zamien: "if (!b2m && szansa(0.0175 * zSzczebla" },
+    { opis: "czerwone tylko z boiska", szukaj: "} else if (szansa(KAL.kartkiNaZywo.czerwonaNaMinute", zamien: "} else if (!b2m && szansa(KAL.kartkiNaZywo.czerwonaNaMinute" },
+    { opis: "bez pauzy na decyzję (gracz gra sam)", szukaj: "  if (m.oczy) sledzOczu(s, m, minTxt); // 2.0.3", zamien: "  if (m.oczy) sledzOczu(s, m, minTxt); if (b2m && m.oczy) m.oczy.moment = undefined; // 2.0.3" },
+    { opis: "seria karnych z boiska", szukaj: "const r = rnd(), gol = r < pG, obrona", zamien: "const k2 = boisko2(m)?.karny(), r = k2 ? (k2.gol ? -1 : k2.obrona ? pG + 1e-9 : 2) : rnd(), gol = r < pG, obrona" },
+    { opis: "dogranie meczu bez boiska", szukaj: "export function dograjDoKonca(s: StanGry, m: MeczLive, doPrzerwy = false) {\n", zamien: "export function dograjDoKonca(s: StanGry, m: MeczLive, doPrzerwy = false) {\n  podlaczBoisko2(m, null);\n" },
+  ],
+  "src/ui/mecz3d/MeczGrany3D.tsx": [
+    { opis: "narzędzia: stały czas gry na klatkę (testy na wolnym rysowaniu programowym)", szukaj: 'const ck = typeof o.czasNaKlatke === "function" ? o.czasNaKlatke() : o.czasNaKlatke;', zamien: 'const ck = (typeof o.czasNaKlatke === "function" ? o.czasNaKlatke() : o.czasNaKlatke) ?? (window as unknown as { __czasNaKlatke?: number }).__czasNaKlatke;' },
+    { opis: "powtórka akcji z zapisu — dotychczasowy odgrywacz", szukaj: 'odgrywaczMeczu(s, m, { tryb: "skrot", ', zamien: 'odgrywaczMeczu(s, m, { tryb: "skrot", ...(o.powtorkaAkcji ? { klasyczny: true } : {}), ' },
+    { opis: "znacznik idzie za zawodnikiem wybranym przez silnik", szukaj: "        if (autoSter.current && !oRef.current.sterowany && !s.karieraZawodnika && (autoT -= dt) <= 0) {", zamien: `        const od2 = od as unknown as { silnik2?: true; sterujacy?: string | null; akcjaObrazu?: (id: string) => { poza: string; za?: number; t?: number; zostalo: number; kier?: 1 | -1; wysoka?: boolean; typStrzalu?: string } | null };
+        if (od2.silnik2 && autoSter.current && !oRef.current.sterowany && od2.sterujacy && od2.sterujacy !== st.id && od.sterowany === st.id) { st.id = od2.sterujacy; setSter(od2.sterujacy); }
+        else if (autoSter.current && !oRef.current.sterowany && !s.karieraZawodnika && (autoT -= dt) <= 0 && !(od2.silnik2 && st.id)) {` },
+    { opis: "klip akcji z silnika (przed animacją)", szukaj: "          animuj(p, Math.hypot(c.v[0], c.v[1]), dt);\n          // wysokość:", zamien: `          const ak = od2.akcjaObrazu?.(id) ?? null;
+          if (ak) { p.poza = ak.poza as Postac["poza"]; p.pozaT = Math.max(p.pozaT, Math.min(ak.zostalo, 0.6)); if (ak.kier) p.kierParady = ak.kier; if (ak.typStrzalu) p.g.userData.typStrzalu = ak.typStrzalu; if (ak.wysoka !== undefined) p.g.userData.paradaWysoka = ak.wysoka; }
+          animuj(p, Math.hypot(c.v[0], c.v[1]), dt);
+          if (ak && p.rig?.jednorazowa) { const j2 = p.rig.jednorazowa.replace(/@.*$/, ""), a2 = p.rig.akcje[p.rig.jednorazowa]; const t2 = ak.za !== undefined ? (kontaktKlipu(j2) ?? (/^strzal/.test(j2) ? 0.43 : /^glowka/.test(j2) ? 0.33 : /^aut/.test(j2) ? 0.5 : 0.4)) - ak.za : ak.t; if (a2 && t2 !== undefined) { a2.timeScale = 1; a2.time = Math.max(0, Math.min(t2, a2.getClip().duration - 0.01)); } }
+          // wysokość:` },
+    { opis: "przyciski kopnięcia zawsze czynne", szukaj: "setKopniecie(!!m.oczy?.moment ||", zamien: "setKopniecie(!!od2.silnik2 || !!m.oczy?.moment ||" },
+    { opis: "ZMIANA przez silnik", szukaj: '    if (a === "zmiana" && od) {', zamien: '    if (a === "zmiana" && (od as unknown as { zmienSterowanego?: () => void } | null)?.zmienSterowanego) { if (sterRef.current.id) { (od as unknown as { zmienSterowanego: () => void }).zmienSterowanego(); return; } }\n    if (a === "zmiana" && od) {' },
+  ],
+};
+/** Nakłada łatki na tekst pliku; brak fragmentu albo dwa wystąpienia = błąd budowania (źródło się zmieniło). */
+export function naloz(plik, tekst) {
+  for (const l of LATY[plik] ?? []) { const n = tekst.split(l.szukaj).length - 1; if (n !== 1) throw new Error(`Łatka „${l.opis}” (${plik}): fragment występuje ${n} razy zamiast 1`); tekst = tekst.replace(l.szukaj, () => l.zamien); }
+  return tekst;
+}
