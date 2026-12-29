@@ -89,6 +89,12 @@ vec3 twSkalp(vec3 p, vec3 n, float dl) {
   if (wt < 1.0) { vec2 f = clamp(fract(a) * sk, br, sk - br); w += (1.0 - wt) * mix(textureGrad(tTwW, pm + f, ax * sk, ay * sk).rgb, textureGrad(tTwW, pd + f, ax * sk, ay * sk).rgb, dl); }
   if (wt > 0.0) { vec2 f = clamp(fract(b) * sk, br, sk - br); w += wt * mix(textureGrad(tTwW, pm + f, bx * sk, by * sk).rgb, textureGrad(tTwW, pd + f, bx * sk, by * sk).rgb, dl); }
   return w; }
+/** krople deszczu i potu (zbliżenie): komórki 6 mm w układzie głowy, losowy środek i promień 0,6–1,7 mm, większe spływają; gKrW krycie, gKrH wysokość [m] */
+float gKrW = 0.0, gKrH = 0.0;
+void twKrople(vec3 p, float ile) { vec3 q = p / 0.006, i0 = floor(q - 0.5);
+  for (int k = 0; k < 8; k++) { vec3 c = i0 + vec3(float(k & 1), float((k >> 1) & 1), float(k >> 2)), h = fract(sin(vec3(dot(c, vec3(127.1, 311.7, 74.7)), dot(c, vec3(269.5, 183.3, 246.1)), dot(c, vec3(113.5, 271.9, 124.6)))) * 43758.5453); if (h.z > ile) continue;
+    float r = 0.1 + 0.18 * h.x * h.x; vec3 d = q - c - 0.5 - (h - 0.5) * 0.45; if (d.y > 0.0 && h.x > 0.7) d.y *= 0.4; float l = dot(d, d) / (r * r);
+    if (l < 1.0) { gKrH = max(gKrH, sqrt(1.0 - l) * r * 0.0046); gKrW = max(gKrW, smoothstep(1.0, 0.7, l)); } } }
 /** normalna skóry: pory, usta, fałdy powiek + zmarszczki starszej skóry i miny; układ styczny z pochodnych (jak getTangentFrame w three) */
 vec3 twNormalna(vec3 N, vec3 vp) {
   vec2 n = (gTwN.xy * 2.0 - 1.0) * (1.55 * uTwP.w) + (gTwZ.xy * 2.0 - 1.0) * gTwF * 1.7; vec3 q0 = dFdx(vp), q1 = dFdy(vp), a = cross(q1, N), b = cross(N, q0), tx = a * gTwX.x + b * gTwY.x, ty = a * gTwX.y + b * gTwY.y;
