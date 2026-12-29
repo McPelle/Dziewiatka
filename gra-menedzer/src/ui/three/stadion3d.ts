@@ -41,6 +41,7 @@ import { GLSL_UBIOR, GLSL_UBIOR_DEKL, U_UBIOR, czapkiZDaty, ubiorKibica, uniform
 import { dataGry } from "../../engine/extranet";
 import { dnaTla, profilWygladu } from "../../engine/dna";
 import { osobaTla } from "../../engine/budowaGra";
+import { plecTla } from "../../engine/generatorStarzenia/tlo";
 
 export { DL, SZ, ustawWymiaryBoiska } from "./trybuny3d";
 /** Wyposażenie boiska, które WOLNO postawić w pasie bezpieczeństwa wokół pola gry (bramki, chorągiewki, ławki rezerwowych,
@@ -394,7 +395,18 @@ float hK = mix(0.70, 1.0, wstal);
 transformed.x += kol * (transformed.y + 0.6) + (fract(ind * 13.7) - 0.5) * 0.08 * (transformed.y + 0.6);
 transformed.y = (transformed.y + 0.6) * hK + mix(0.03, 0.14, wstal) + skok;
 #ifdef USE_INSTANCING
-vec4 wpK = instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0); float dK = abs(mod(atan(wpK.x, wpK.z) - uCzas * 1.1 + 3.14159, 6.28318) - 3.14159);
+vec4 wpK = instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
+// sesja 7 (S4: pusta trybuna za bramką w planie TV, pełna w powtórce): sylwetka z atlasu to płaski kafel zwrócony do środka boiska —
+// kamera TV z trybuny głównej widzi trybunę za bramką pod kątem ~80° (kafle prawie bokiem: z każdego kibica pionowa kreska,
+// między nimi krzesełka), powtórka zza bramki — na wprost. Kafel obracamy wokół pionu ku kamerze tak, by odchylenie od linii
+// wzroku nie przekraczało 30° (szerokość ≥ 87% kafla) — przód zostaje przodem, tył (kamera za trybuną) tyłem; z przodu bez zmian.
+{ vec3 fW = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 1.0, 0.0)).xyz, pW = (modelMatrix * wpK).xyz; vec2 dC = cameraPosition.xz - pW.xz;
+  if (dot(fW.xz, fW.xz) > 1e-8 && dot(dC, dC) > 1e-4) {
+    float th = atan(dC.x, dC.y) - atan(fW.x, fW.z); th = mod(th + 3.14159265, 6.2831853) - 3.14159265;
+    float tyl = step(1.5707963, abs(th)); float thP = th - tyl * sign(th) * 3.14159265; // kąt do przodu albo do tyłu kafla
+    float fi = thP - clamp(thP, -0.5235988, 0.5235988), cf = cos(fi), sf = sin(fi);
+    transformed.xz = vec2(transformed.x * cf + transformed.z * sf, -transformed.x * sf + transformed.z * cf); } }
+float dK = abs(mod(atan(wpK.x, wpK.z) - uCzas * 1.1 + 3.14159, 6.28318) - 3.14159);
 float fala = uFala * smoothstep(0.5, 0.0, dK); transformed.y += fala * (0.45 + 0.6 * (1.0 - hK) + max(0.0, transformed.y - 0.4) * 0.25);
 vYk = (modelMatrix * wpK).y;
 if (uLodS > 0.0 && distance((modelMatrix * wpK).xyz, cameraPosition) < uLodS * (0.8 + 0.4 * aDna.x)) transformed = vec3(0.0); // blisko: kibic 3D (ten sam próg per kibic co w kibic3d.ts)
@@ -804,14 +816,14 @@ if (vRodzaj < 0.5 || (vRodzaj > 1.5 && vRodzaj < 500.0)) diffuseColor.rgb *= mix
         for (const idx of kafle.values()) {
           const m = idx.length, g3 = geo3d.clone(), im3 = new THREE.InstancedMesh(g3, k3d.mat, m), bx = new THREE.Box3();
           const p3 = new Float32Array(m), g3a = new Float32Array(m), d3 = new Float32Array(m * 4), ku3 = new Float32Array(m * 3);
-          idx.forEach((i, j) => { im.getMatrixAt(i, mtx); im3.setMatrixAt(j, mtx); im.getColorAt(i, col); im3.setColorAt(j, col); p3[j] = aP.getX(i); g3a[j] = aG.getX(i); for (let c = 0; c < 4; c++) d3[j * 4 + c] = aD.array[i * 4 + c]; for (let c = 0; c < 3; c++) ku3[j * 3 + c] = aKurtka[i * 3 + c]; bx.expandByPoint(v.set(baza[i * 3], baza[i * 3 + 1], baza[i * 3 + 2])); });
+          idx.forEach((i, j) => { im.getMatrixAt(i, mtx); im3.setMatrixAt(j, mtx); im.getColorAt(i, col); im3.setColorAt(j, col); p3[j] = aP.getX(i); g3a[j] = aG.getX(i) + (plecTla(dnaK[i], "kibic") === "K" ? 2 : 0); /* 2.2.0: płeć kibica 3D (kibic3d: aPG.y) */ for (let c = 0; c < 4; c++) d3[j * 4 + c] = aD.array[i * 4 + c]; for (let c = 0; c < 3; c++) ku3[j * 3 + c] = aKurtka[i * 3 + c]; bx.expandByPoint(v.set(baza[i * 3], baza[i * 3 + 1], baza[i * 3 + 2])); });
           g3.setAttribute("aKurtka", new THREE.InstancedBufferAttribute(ku3, 3));
           { const pg = new Float32Array(m * 2); for (let j = 0; j < m; j++) { pg[j * 2] = p3[j]; pg[j * 2 + 1] = g3a[j]; } g3.setAttribute("aPG", new THREE.InstancedBufferAttribute(pg, 2)); } // spakowane (limit 16 atrybutów)
           g3.setAttribute("aDna", new THREE.InstancedBufferAttribute(d3, 4)); // 2.1.20: DNA ruchu i wyglądu kibica 3D (było w komentarzu — wszyscy kibice 3D z DNA 0: jednakowi)
           im3.frustumCulled = false; im3.castShadow = false; im3.name = "kibice3d:" + z.klucz;
           // widoczni ci sami co w sylwetkach: indeksy < bieżącej liczby (wychodzenie, schowana trybuna) — lista rosnąca, więc licznik od początku
           const kf = { im: im3, bx, idx, c: 0, lim: (cam: THREE.Camera) => { const u = ukryj ? ukryj(cam) : 0; return Math.min(limit.n, u === 2 ? 0 : u === 1 ? nDol : n); } }; kafle3d.push(kf);
-          im3.onBeforeRender = (r, _s, cam) => { wybierzLod(r, cam); im3.count = kf.c; };
+          im3.onBeforeRender = (r, _s, cam) => { wybierzLod(r, cam); im3.count = kf.c; }; im3.userData.limKib = (cam: THREE.Camera) => { const l = kf.lim(cam); let c = 0; while (c < idx.length && idx[c] < l) c++; return c; }; // 2.2.0: kibiceZBliska
           grupa.add(im3);
         }
       }

@@ -236,6 +236,7 @@ export interface Klub {
   wlasny?: boolean; // klub stworzony przez gracza
   woj?: string; // województwo klubu (ustalone przy tworzeniu z danych ligi — nazwy wsi powtarzają się w różnych województwach)
   przynaleznosc?: { woj: string; jednostka: string; terc?: string; liga?: string }; // stała przynależność terytorialna: ZPN, podokręg (id jednostki), gmina TERYT, liga 2026/27 (engine/generatorPrzynaleznosci)
+  /** 2.2.0: wykończenie opaski kapitana klubu (brak — klasyczne) */ opaskaWariant?: "A" | "B" | "C";
   barwyWlasne?: [string, string]; // barwy klubu gracza (podstawowa, dodatkowa)
   strojeBramkarskie?: StrojBramkarskiWlasny[]; // 3 komplety bramkarskie zaprojektowane w kreatorze klubu (łatka 1.6.6); brak = generowane kontrastowe
   pozaPiramida?: boolean; // klub spadł/awansował do ligi swojego regionu poza symulowaną piramidą (gra dalej, ale nie w Twoich ligach)
@@ -780,6 +781,7 @@ export interface StanGry {
   hotseat?: import("./hotseat/stan").StanHotseat; // engine/hotseat: gra kilku osób na jednym urządzeniu — menedżerowie, kolejka tury, profile czekających
   wiekUr?: string; // engine/urodziny: wiek zawodników liczony wg dnia urodzin — ostatni przeliczony dzień (ISO); brak = dawny wiek sezonowy
   dzien?: number; // dzień tygodnia w kalendarzu (0 = poniedziałek … 6 = niedziela); mecz ligowy w sobotę
+  niedzielaPo?: string; // 2.2.0: „dziś” = niedziela po sobotnim meczu ligowym; poniedziałek rozegranego tygodnia (RRRR-MM-DD). Kolejka jest już podbita, następny tydzień rusza jutro
   tydzienPrzerwy?: number; // ile tygodni przerwy reprezentacyjnej (okno FIFA, liga pauzuje) zostało przed tygodniem bieżącej kolejki — dni symulowane, bez meczu ligowego
   przerwaPoZmianieKlubu?: boolean; // tygodnie tydzienPrzerwy wynikają z terminarza ligi nowego klubu (zmiana klubu w trakcie sezonu — liga gra kolejkę później), nie z okna FIFA
   treningiDni?: number; // ile dni treningowych tego tygodnia już wykonano (każdy = 1/3 tygodniowego treningu)

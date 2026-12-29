@@ -408,6 +408,11 @@ export function wyzwalaczPressingu(m: MigawkaSwiata, kier: 1 | -1, rywalG: Gracz
   return Math.abs(vy) > 4 && (ky < 8 || ky > B.sz - 8) ? "podanieDoBoku" : undefined;
 }
 
+/** 2.2.0: charakter bramkarza (realizm3d/stylGry: liniowy 5 m, zrównoważony 9 m, wychodzący 14–22 m) → mnożnik odległości od linii (MODEL). */
+function charakterWyjscia(m: MigawkaSwiata, id: string): number {
+  for (const d of m.druzyny) for (const z of d.zawodnicy) if (z.id === id) return z.wyjscieBr == null ? 1 : zakres(1 + (z.wyjscieBr - 9) * 0.04, 0.8, 1.35);
+  return 1;
+}
 /** Bramkarz: na dwusiecznej piłka–środek bramki, odległość od linii wg odległości piłki; wyjście za linię obrony (sweeper),
  *  przy dośrodkowaniu w pole bramkowe — chwyt albo piąstkowanie (komunikacja / piąstkowanie). */
 function bramkarzDecyzja(x: Gracz, pil: V2, mamy: boolean, oni: boolean, linia: number, g: Gracz[], R: V2[], B: { dl: number; sz: number },
@@ -417,7 +422,7 @@ function bramkarzDecyzja(x: Gracz, pil: V2, mamy: boolean, oni: boolean, linia: 
   // P31 — wyjście bramkarza (instrukcja): wysoko dalej od linii i dalszy zasięg wyjść do piłki za obroną, na linii — bliżej
   // bramki i wyjście tylko w polu karnym (MODEL odległości)
   const wys = ins.includes("brWysoko"), naL = ins.includes("brNaLinii");
-  const odLinii = (mamy ? zakres(linia - 25, 4, 16) : zakres(1 + dPil * 0.1, 1, 6)) * (wys ? 1.4 : naL ? 0.6 : 1);
+  const odLinii = (mamy ? zakres(linia - 25, 4, 16) : zakres(1 + dPil * 0.1, 1, 6)) * (wys ? 1.4 : naL ? 0.6 : charakterWyjscia(m, x.id)); // instrukcja trenera ważniejsza niż charakter
   const kier: V2 = [(pil[0] - srodek[0]) / Math.max(1, dPil), (pil[1] - srodek[1]) / Math.max(1, dPil)];
   let c: V2 = [srodek[0] + kier[0] * odLinii, srodek[1] + kier[1] * odLinii];
   let akcja: IntencjaZawodnika["akcja"] | undefined; let v = 3;

@@ -358,7 +358,8 @@ export function dodajMiniMiasto(grupa: THREE.Group, s: StanGry | null, klub: Klu
     const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2)); geo.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3)); geo.computeBoundingSphere();
     const tex = new THREE.CanvasTexture(nap.c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = k.lekka ? 1 : 4;
     const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map: tex, emissive: k.noc || k.wieczor ? 0xffffff : 0x000000, emissiveMap: k.noc || k.wieczor ? tex : null, emissiveIntensity: k.noc ? 0.55 : 0.25, polygonOffset: true, polygonOffsetFactor: -2 }));
-    m.name = "mini-miasto:napisy"; m.userData.wyposazenie = "reklamy"; m.receiveShadow = !k.lekka; // maty za bramkami wolno w pasie (tester kolizji boiska) g.add(m); tr += pos.length / 9; wyw++;
+    m.name = "mini-miasto:napisy"; m.userData.wyposazenie = "reklamy"; m.receiveShadow = !k.lekka; // maty za bramkami wolno w pasie (tester kolizji boiska)
+      g.add(m); tr += pos.length / 9; wyw++;
   }
   // znacznik dla zwiedzania (ujęcie „Wejście i kasy”) i studia grafiki
   const stat: StatMiniMiasta = { elementy, trojkaty: Math.round(tr), auta: auta.length, napisy: szyldy.length, wywolania: wyw, pominiete, osm: !!d, strona: wej.k };

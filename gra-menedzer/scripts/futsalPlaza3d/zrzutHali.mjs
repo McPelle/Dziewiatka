@@ -38,6 +38,35 @@ async function strona(hash, ua, vp = { width: 956, height: 440 }) {
   return { p, c };
 }
 const ua = "Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1";
+// --kibice [--tylko futsal|plaza] (2.2.0): trybuna z bliska i sektor z daleka; liczby rysowania sceny
+if (process.argv.includes("--kibice")) {
+  const d = arg("--tylko", "futsal"); const { p, c } = await strona(`hala=${d}&tempo=1&profil=iphone17promax`, ua, { width: 640, height: 400 }); await p.evaluate(() => { window.__klatka = 0; });
+  const m = await p.evaluate(() => { const r = window.__rdzen; let s = [...r.narz.postacie.values()][0].g; while (s.parent) s = s.parent; let im; s.traverse((o) => { if (o.name === "kibiceFP" && (!im || o.count > im.count)) im = o; }); if (!im) return null; im.updateWorldMatrix(true, false); const e = im.matrixWorld.elements, w = [], a = im.instanceMatrix.array;
+    for (let i = 0; i < im.count; i++) { const x = a[i * 16 + 12], y = a[i * 16 + 13], z = a[i * 16 + 14]; w.push([e[0] * x + e[4] * y + e[8] * z + e[12], e[1] * x + e[5] * y + e[9] * z + e[13], e[2] * x + e[6] * y + e[10] * z + e[14]]); }
+    w.sort((x, y) => (Math.abs(x[0]) * 0.3 + x[1] * 2 + Math.abs(x[2])) - (Math.abs(y[0]) * 0.3 + y[1] * 2 + Math.abs(y[2]))); return { p: w[0], n: im.count, trojkaty: im.count * im.geometry.index.count / 3 }; });
+  console.log(d, "kibice:", JSON.stringify(m)); if (m) for (const [n, odl, wys, fov] of [["blisko", 3, 1.1, 40], ["sektor", 14, 4, 34]]) { const [x, y, z] = m.p, l = Math.hypot(x, z) || 1, kx = Math.abs(z) > Math.abs(x) * 0.6 ? 0 : -x / l, kz = kx ? 0 : -Math.sign(z);
+    await p.evaluate((k) => { window.__rdzen.narz.kamera = k; window.__klatka = 1 / 240; }, { poz: [x + kx * odl, y + wys, z + kz * odl], cel: [x, y + (odl > 5 ? 1.5 : 0.5), z], fov }); await p.waitForTimeout(1200); await p.evaluate(() => { window.__klatka = 0; }); await p.waitForTimeout(300);
+    const f = path.join(WYJ, `kibice_${d}_${n}.jpg`); await p.screenshot({ path: f, type: "jpeg", quality: 85 }); console.log("zrzut", f, JSON.stringify(await p.evaluate(() => window.__rdzen.narz.pomiar ?? null)).slice(0, 200)); } { const kz = await p.evaluate(() => { const q = window.__kibiceZBliska?.(); return q ? { wariantow: q.wariantow, blad: q.blad ?? null } : null; }); console.log("kibice z bliska:", JSON.stringify(kz)); if (!kz?.wariantow || kz.blad) bledy.push("kibice z bliska: " + JSON.stringify(kz)); }
+  console.log(bledy.length ? "BŁĘDY: " + JSON.stringify(bledy.slice(0, 5)) : "bez błędów strony"); await b.close(); srv.close(); process.exit(0);
+}
+// --opaski [--tylko futsal|plaza] (2.2.0): kapitanowie obu drużyn — lewe ramię (opaska), prawy rękaw (znak ligi), plecy i widok z kamery TV
+if (process.argv.includes("--opaski")) {
+  for (const d of ["futsal", "plaza"].filter((x) => arg("--tylko", x) === x)) {
+    const { p, c } = await strona(`hala=${d}&tempo=1&profil=iphone17promax`, ua, { width: 640, height: 480 });
+    await p.evaluate(() => { window.__klatka = 0.25; }); await p.waitForTimeout(6000); await p.evaluate(() => { window.__klatka = 0; });
+    const kap = await p.evaluate(() => { const out = []; for (const [id, x] of window.__rdzen.narz.postacie) { let jest = false; x.g.traverse((o) => { if (o.name === "opaskaKapitana2115") jest = true; }); if (jest) out.push(id); } return out; });
+    console.log(d, "kapitanowie z opaską:", kap.length);
+    for (const [i, id] of kap.entries()) for (const [n, bok, odl, fov] of [["lewe", 1, 1.5, 34], ["prawy", -1, 1.5, 34], ["tyl", 0, 2, 46], ["tv", 1, 9, 24]]) {
+      await p.evaluate(({ id, bok, odl, fov }) => { const r = window.__rdzen, x = r.o.ciala.get(id), h = x.h ?? [1, 0]; const g = r.narz.postacie.get(id).g; g.updateMatrixWorld(true); const w = g.position; const l = Math.hypot(h[0], h[1]) || 1, a = [h[0] / l, h[1] / l]; // lewa strona = obrót kierunku o 90°
+        const k = bok ? [a[1] * bok, -a[0] * bok] : [-a[0], -a[1]]; const s = Math.sign(g.scale.x) || 1; void s;
+        r.narz.kamera = { poz: [w.x + k[0] * odl, odl > 5 ? 3.2 : 1.45, w.z + k[1] * odl], cel: [w.x, odl > 5 ? 0.95 : 1.28, w.z], fov }; }, { id, bok, odl, fov });
+      await p.evaluate(() => { window.__klatka = 1 / 240; }); await p.waitForTimeout(700); await p.evaluate(() => { window.__klatka = 0; }); await p.waitForTimeout(300);
+      const f = path.join(WYJ, `opaska_${d}_${i}_${n}.jpg`); await p.screenshot({ path: f, type: "jpeg", quality: 85 }); console.log("zrzut", f);
+    }
+    await c.close();
+  }
+  console.log(bledy.length ? "BŁĘDY: " + JSON.stringify(bledy.slice(0, 8)) : "bez błędów strony"); await b.close(); srv.close(); process.exit(0);
+}
 // --zblizenia: strój z bliska (Przepis 4) — 2 zawodników z każdej drużyny, bramkarz, sędzia; przód i plecy (numer), stopy w kadrze
 if (process.argv.includes("--zblizenia")) {
   for (const d of ["futsal", "plaza"]) {

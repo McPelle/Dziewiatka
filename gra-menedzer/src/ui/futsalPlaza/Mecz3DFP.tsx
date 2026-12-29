@@ -38,11 +38,12 @@ import { nadajZdarzenie3D, sluchajZdarzen3D } from "../three/zdarzenia3d";
 import { kontekstKomentarzaFP, TransmisjaFP } from "./transmisjaFP";
 import { OprawaZdarzenFP } from "./OprawaZdarzenFP";
 import { StanPowtorkiFP } from "./stanPowtorkiFP";
+import { uriHerbuGenerowanego } from "../herbGenSvg";
 import type { MinutaFP } from "../../engine/futsalPlaza/minutaFP";
 /** URI herbu klubu futsalowego (decyzja gracza 23.12: prawdziwy herb przy pełnej nazwie ze sponsorem) — brak → bez herbu na koszulce */
 /** Sekcja klubu: drużyna o nazwie klubu świata gry (np. sekcja plażowa) nosi herb tego klubu — ten sam kod co 11 × 11 (Herb.kluczHerbu). */
 const herbSekcji = (s: StanGry, n: string): string | null => { const k = Object.values(s.kluby).find((x) => x.nazwa === n.trim()); if (!k) return null;
-  const kk = k as { herbWlasny?: string; nazwa: string; herb?: string }; return kk.herbWlasny ?? (uriObrazka(HERBY[kluczHerbu(kk) ?? ""]) || null); };
+  const kk = k as { herbWlasny?: string; nazwa: string; herb?: string }; return kk.herbWlasny ?? (uriObrazka(HERBY[kluczHerbu(kk) ?? ""]) || uriHerbuGenerowanego(kk)); };
 /** G60 (sesja 7): drużyna reprezentacji — herb z jednego źródła kadr (herbFederacji przez naszywkiObraz.herbKadry: oryginał z herby.ts,
  *  Polska na koszulce godło RP, kraj bez pliku — neutralne pole w barwach strojów); null — to nie kadra. */
 const herbKadryFP = (n: string): string | null => { const k = kodKadry(n); return k ? herbKadry(k) ?? null : null; };

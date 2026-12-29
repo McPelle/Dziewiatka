@@ -12009,7 +12009,7 @@ async function sekcja352StykAI() {
 
 // ——— 353. Kalendarz dzień po dniu przez 2 sezony (menedżer i zawodnik): każde „Dalej” = następna data ———
 async function sekcja353KalendarzDzienPoDniu() {
-  console.log("\n353. Kalendarz dzień po dniu (2 sezony, menedżer i zawodnik): data nie cofa się ani nie powtarza; „dziś” planu tygodnia = data gry; jedyne znane luki — niedziela po sobotnim meczu ligowym i dni między końcem sezonu a startem lata ramą szczebla (zapisane jako uwagi do przebudowy silnika tygodnia)");
+  console.log("\n353. Kalendarz dzień po dniu (2 sezony, menedżer i zawodnik): data nie cofa się ani nie powtarza; „dziś” planu tygodnia = data gry; po sobotnim meczu ligowym jest niedziela (2.2.0); jedyna znana luka — dni między końcem sezonu a startem lata ramą szczebla");
   const D = await import("../../src/engine/dzien");
   const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
   const dz = (d: Date) => Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
@@ -12020,7 +12020,7 @@ async function sekcja353KalendarzDzienPoDniu() {
   const ms = JSON.parse(JSON.stringify(swiatMenedzera())) as StanGry;
   if (!ms.kluby[ms.mojKlub]) { const SZ = await import("../../src/engine/sezon"); cisza(() => SZ.przejmijKlub(ms, ms.ligi[4].kluby.find((x) => ms.kluby[x]?.poziom === 5)!)); } // świat bez wybranego klubu — klub IV ligi
   for (const [nazwa, s, krok] of [["menedżer", ms, () => dalejDzien(ms)], ["zawodnik", zs, () => dalejDzienZawodnika(zs)]] as const) {
-    const zle: string[] = []; let dni = 0, niedziele = 0, styk = 0; const przykNd: string[] = [], przykStyk: string[] = []; const sez0 = s.sezon; let ostatniDzien = "";
+    const zle: string[] = []; let dni = 0, niedziele = 0, styk = 0; const przykStyk: string[] = []; const sez0 = s.sezon; let ostatniDzien = "";
     ustawZiarno(1353_000);
     for (; dni < 400 * SEZ + 60 && s.sezon < sez0 + SEZ; dni++) {
       s.zarzad = Math.max(80, s.zarzad ?? 80); if (s.zwolniony) s.zwolniony = false; // zarząd zostaje przy trenerze — test kalendarza, nie karuzeli
@@ -12028,17 +12028,16 @@ async function sekcja353KalendarzDzienPoDniu() {
       if (przed && dz(przed.data) !== dz(a)) zle.push(`„dziś” planu ${fd(przed.data)} ≠ data gry ${fd(a)}`);
       if (przed && dni % 7 === 0) { const pt = D.planTygodnia(s); if (pt.length !== 7 || pt.some((x, i) => dz(x.data) !== dz(pt[0].data) + i) || pt[0].data.getDay() !== 1) zle.push(`plan tygodnia od ${fd(pt[0].data)}: ${pt.length} dni, nie pn–nd po kolei`); }
       const koniec = s.koniecSezonu; cisza(krok); const b = dataGry(s), r = dz(b) - dz(a);
+      if (przed?.typ === "mecz" && przed.idx === 5 && !s.okres && !s.koniecSezonu) { niedziele++; const n = D.dzisiaj(s), ndm = D.dniDoMeczu(s); if (b.getDay() !== 0 || n.idx !== 6 || n.typ === "mecz" || !s.niedzielaPo) zle.push(`po sobotnim meczu ${fd(a)} „dziś” to ${fd(b)} (${n.typ})`); if (ndm != null && ndm < 1) zle.push(`niedziela ${fd(b)}: do meczu ${ndm} dni`); }
       if (r === 1) continue;
-      if (r === 2 && przed?.typ === "mecz" && przed.idx === 5 && b.getDay() === 1) { niedziele++; if (przykNd.length < 2) przykNd.push(`${fd(a)} sb (mecz) → ${fd(b)} pn`); continue; }
       if (r > 1 && (koniec || czyPrzelom(s, a)) && s.okres?.rodzaj === "lato") { styk++; przykStyk.push(`${fd(a)} → ${fd(b)} (+${r})`); continue; }
       zle.push(`${fd(a)} → ${fd(b)} (${r >= 0 ? "+" : ""}${r}${przed ? `, ${przed.typ}` : s.okres ? ", okres" : ""})`);
     }
     ostatniDzien = fd(dataGry(s));
     if (s.sezon < sez0 + SEZ) zle.push(`po ${dni} dniach dopiero sezon ${s.sezon}`);
     const uw = (x: string) => { uwagi.push(x); console.log(`  uwaga: ${x}`); };
-    if (niedziele) uw(`353 ${nazwa}: ${niedziele} niedziel po sobotnim meczu ligowym pominiętych (kolejka podbita w dniu meczu, nowy tydzień od poniedziałku — przebudowa silnika tygodnia), np. ${przykNd.join(", ")}`);
     if (styk) uw(`353 ${nazwa}: styk sezonów — lato rusza ramą szczebla później niż dzień po końcu sezonu: ${przykStyk.join(", ")}`);
-    ok(!zle.length, `${nazwa}: ${dni} dni (${SEZ} sezony, do ${ostatniDzien}) — data rośnie o 1 dzień na „Dalej” poza znanymi lukami (niedziele po sobotnim meczu: ${niedziele}, styk sezonów: ${styk}); „dziś” = data gry, plan tygodnia pn–nd${zle.length ? `; błędy: ${zle.slice(0, 5).join("; ")}` : ""}`);
+    ok(!zle.length && niedziele > 0, `${nazwa}: ${dni} dni (${SEZ} sezony, do ${ostatniDzien}) — data rośnie o 1 dzień na „Dalej” (niedziele po sobotnim meczu: ${niedziele} — wszystkie w kalendarzu; styk sezonów: ${styk}); „dziś” = data gry, plan tygodnia pn–nd${zle.length ? `; błędy: ${zle.slice(0, 5).join("; ")}` : ""}`);
   }
   function czyPrzelom(s: StanGry, a: Date) { return !!s.okres && s.okres.rodzaj === "lato" && s.okres.dzien === 0 && dz(new Date(s.okres.start)) > dz(a); }
 }

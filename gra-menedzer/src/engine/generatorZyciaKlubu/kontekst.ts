@@ -19,7 +19,7 @@ export function kontekstZycia(s: StanGry, klubId: string, data?: Date): Kontekst
   const rywal = rywalId ? s.kluby[rywalId] : undefined;
   const dzienTyg = (d.getDay() + 6) % 7;
   let dniDoMeczu: number | null = null;
-  if (!s.okres && !s.koniecSezonu && para) dniDoMeczu = gracz ? Math.max(0, dzienMeczuTygodnia(s) - (s.dzien ?? 0)) : Math.max(0, 5 - dzienTyg);
+  if (!s.okres && !s.koniecSezonu && para) dniDoMeczu = gracz ? (s.niedzielaPo ? dzienMeczuTygodnia(s) + 1 : Math.max(0, dzienMeczuTygodnia(s) - (s.dzien ?? 0))) : Math.max(0, 5 - dzienTyg);
   let f: ReturnType<typeof faktyKlubu> | null = null;
   try { f = faktyKlubu(s, k); } catch { f = null; }
   const g = gminaKlubu(k.miasto);

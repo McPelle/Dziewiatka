@@ -46,7 +46,7 @@ const zaw2 = zaw1 && (q.get("waga") || q.get("wzrost")) ? { ...zaw1, ...(q.get("
 // &kraj=Japonia&dna=123&opw=1|2 — kraj i DNA zawodnika, opaska na włosy z kreatora (1 frotka, 2 opaska; zgłoszenie: Kobayashi, kropki na skroni)
 const zaw = zaw2 && (q.get("kraj") || q.get("dna")) ? { ...zaw2, ...(q.get("kraj") ? { kraj: q.get("kraj") } : {}), ...(q.get("dna") ? { dna: +q.get("dna")! } : {}) } : zaw2;
 if (zaw && q.get("opw")) ustawWygladOsoby(zaw.dna, { wersja: 1, ...(wygladOsoby(zaw.dna) ?? {}), v: { ...(wygladOsoby(zaw.dna)?.v ?? {}), opaskaWlosy: +q.get("opw")! } } as any);
-const kit = { baza: q.get("baza") ?? "#7b2fd6", dodatek: q.get("dod") ?? "#d9b8f5", wzor: q.get("wzor") ?? "rekaw", spodenki: q.get("spod") ?? undefined, getry: q.get("getry") ?? undefined, kolnierz: q.get("kol") ?? undefined };
+const kit = (window as any).__kit ?? { baza: q.get("baza") ?? "#7b2fd6", dodatek: q.get("dod") ?? "#d9b8f5", wzor: q.get("wzor") ?? "rekaw", spodenki: q.get("spod") ?? undefined, getry: q.get("getry") ?? undefined, kolnierz: q.get("kol") ?? undefined };
 const H = window.innerHeight, W = window.innerWidth;
 // Betclic 3. Liga (zgłoszenie: Wikęd Luzino, komplet wyjazdowy): śliniak + naszywka ligi + herb + producent + sponsorzy (fikcyjni)
 const betclic = q.get("betclic") === "1";
@@ -71,6 +71,7 @@ const extra: any = betclic ? { herb: q.get("herbKadr") === "1" ? herbKadryUri() 
 
 // G41: opaska kapitana z gry (scripts/opaska-kapitana/render3d.mjs: window.__kap = strojMeczu(…).opaski(true).kapitan, obrazy jako data URI)
 const kapW = (window as any).__kap; if (kapW) extra.opaski = { kapitan: kapW };
+if ((window as any).__stroj) Object.assign(extra, (window as any).__stroj); // 2.2.0: herb, naszywki i sponsorzy z gry (scripts/opaska-kapitana/scenariusze.ts)
 function Strona() {
   return (
     <View style={{ flex: 1, backgroundColor: "rgba(3,6,10,0.94)", padding: 10 }}>

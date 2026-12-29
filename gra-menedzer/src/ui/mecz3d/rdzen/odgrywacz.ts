@@ -42,7 +42,7 @@ export interface OpcjeOdgrywacza {
   /** rożny: rozegranie krótko wg planu SFG wykonawców (taktykaZespolu/sfg.rozegranieRoznego) — klucz deterministyczny; brak = zawsze dośrodkowanie */
   rozegranieRoznego?: (sd: Strona, klucz: string) => boolean;
   /** cieszynka strzelca (id3d z profilu kreatora, sesja 6: cieszynkaNaGol) — deterministycznie z klucza; brak = w miejscu */
-  cieszynka?: (kto: string, klucz: string) => number;
+  cieszynka?: (kto: string, klucz: string) => number | { typ: number; wariant: string; koledzy: boolean };
   /** nawierzchnia z profilu dyscypliny (futsal: parkiet e z Przepisu 2; plaża: piasek MODEL) — brak = murawa wg pogody */ podloze?: import("./stale").Nawierzchnia;
 }
 export interface WejscieMinuty {
@@ -122,7 +122,7 @@ export class Odgrywacz {
   /** wykonawca rzutu karnego w przerwie przed strzałem (stoi na rozbiegu) */ private karnyKto: string | null = null;
   /** bieżący stały fragment (do wznowienia) — migawka AI: przepis */ private sfgAkt: { rodzaj: string; sd: Strona | undefined; miejsce: [number, number]; krotko?: boolean; posredni?: boolean } | null = null;
   /** po golu: kto rozpoczyna — ustawienie do wznowienia na końcu przerwy (2.1.26) */ wznowPoGolu: Strona | null = null;
-  /** cieszynka strzelca po golu (scena gra klip, gdy strzelec dobiegł) */ cieszy: { kto: string; id3d: number; od: number; do: number } | null = null;
+  /** cieszynka strzelca po golu (scena gra klip, gdy strzelec dobiegł) */ cieszy: { kto: string; id3d: number; od: number; do: number; /** wariant (samolot, cisza, skromnie) */ wariant?: string; /** false — kontaktowy gol: koledzy wracają na pozycje */ koledzy?: boolean } | null = null;
   /** wybór wznowienia bramkarza gracza (krótko / długo) — do migawki AI, ważny, dopóki ten bramkarz ma piłkę */ private zamiarBramkarza: "krotko" | "dlugo" | null = null;
   private przygot = 0; private stoi = 0; private aiT = 0; private los: Los; private warunki: WarunkiLotu;
   private plan: PlanMinuty | null = null; private wejscie: WejscieMinuty | null = null;
@@ -305,8 +305,8 @@ export class Odgrywacz {
     if (this.sterowany) {
       const c = this.ciala.get(this.sterowany);
       if (c && (this.joy[0] || this.joy[1])) {
-        // gałka: wychylenie < 85% — bieg proporcjonalny (do 68% prędkości maks.), strefa zewnętrzna — sprint (100%)
-        const w = Math.min(1, Math.hypot(this.joy[0], this.joy[1])), tempo = this.sprint || w >= 0.85 ? 1 : w < 0.08 ? 0 : 0.68 * ((w - 0.08) / 0.77) ** 0.85 + 0.06;
+        // gałka (gracz 29.12): od połowy wychylenia pełny sprint, mniej — prowadzenie proporcjonalne (do 68%); próg jak hud/Sterowanie.PROG_SPRINTU
+        const w = Math.min(1, Math.hypot(this.joy[0], this.joy[1])), tempo = this.sprint || w >= 0.5 ? 1 : w < 0.08 ? 0 : 0.68 * ((w - 0.08) / 0.42) ** 0.85 + 0.06;
         c.cel = [c.p[0] + (this.joy[0] / (w || 1)) * 6, c.p[1] + (this.joy[1] / (w || 1)) * 6]; c.celV = c.vMax * tempo;
       }
       else if (c && this.przy !== c.id && !this.lotDo(c.id)) { c.cel = [c.p[0], c.p[1]]; c.celV = 0; }
@@ -397,7 +397,7 @@ export class Odgrywacz {
     // gol: środek piłki za linią w świetle bramki
     if (this.lot?.strzal?.wynik === "gol" && Math.abs(p.p[0]) > HX + R && Math.abs(p.p[2]) < BRAMKA.szer / 2 && p.p[1] < BRAMKA.wys) {
       this.zd({ typ: "gol", kto: this.lot.kopnal, sd: this.sd(this.lot.kopnal) });
-      { const kto = this.lot.kopnal, id3d = this.o.cieszynka?.(kto, `${this.wejscie?.klucz ?? ""}|${this.zdarzenia.length}`) ?? 0; this.cieszy = { kto, id3d, od: this.t, do: this.t + 5 }; }
+      { const kto = this.lot.kopnal, id3d = this.o.cieszynka?.(kto, `${this.wejscie?.klucz ?? ""}|${this.zdarzenia.length}`) ?? 0; this.cieszy = typeof id3d === "number" ? { kto, id3d, od: this.t, do: this.t + 5 } : { kto, id3d: id3d.typ, wariant: id3d.wariant, koledzy: id3d.koledzy, od: this.t, do: this.t + 5 }; }
       this.lot = null;
     }
     if (!this.lot) return;
@@ -673,7 +673,7 @@ export class Odgrywacz {
 
   /** Cieszynka po golu (id3d z profilu kreatora: 0 w miejscu, 1 narożnik, 2 ławka, 3 ślizg, 4 herb, 5 trybuny): strzelec biegnie do
    *  celu, koledzy w promieniu 30 m dobiegają do niego (MODEL). Cele w osi rdzenia: ławki po stronie +z (stadion3d), narożnik bramki rywala. */
-  private biegCieszynki(cz: { kto: string; id3d: number; od: number }) {
+  private biegCieszynki(cz: { kto: string; id3d: number; od: number; koledzy?: boolean }) {
     const c = this.ciala.get(cz.kto); if (!c) return;
     const sx = Math.sign(c.p[0]) || 1, sz = Math.sign(c.p[1]) || 1, H = BOISKO.sz / 2;
     const cel: [number, number] = cz.id3d === 1 ? [sx * (HX - 1.5), sz * (H - 1.5)] : cz.id3d === 2 ? [sx * 6, H - 1] : cz.id3d === 5 ? [c.p[0], sz * (H - 2.5)]
@@ -682,7 +682,9 @@ export class Odgrywacz {
     // koledzy do strzelca (2.1.27, koordynator: „koledzy podbiegają i cieszą się razem, jeden–dwóch z dystansu, bez przenikania”):
     // bliżsi niż 30 m i dwóch najbliższych dalej; każdy na WŁASNYM miejscu przy strzelcu — z kierunku, z którego biegnie, w odległości
     // rosnącej z kolejnością przybycia (0,95 m + 0,55 m na kolejnego z podobnego kierunku), bez zbiegania w jeden punkt
-    if (this.t - cz.od > 0.3) { // 2.1.27: od razu po golu (było 1,2 s) — w zbliżeniu koledzy już są przy strzelcu
+    if (cz.id3d === 6) { // 2.2.0: gol kontaktowy — strzelec po piłkę do siatki, potem szybko na środek (piłkę na środek ustawia wznowienie)
+      const poPilke = this.t - cz.od < 1.6; c.cel = poPilke ? [sx * (HX - 0.4), kl(this.pilka.p[2], -BRAMKA.szer / 2 + 0.6, BRAMKA.szer / 2 - 0.6)] : [0, 0]; c.celV = c.vMax * 0.95; }
+    if (cz.koledzy !== false && this.t - cz.od > 0.3) { // 2.1.27: od razu po golu (było 1,2 s) — w zbliżeniu koledzy już są przy strzelcu
       const kol = [...this.ciala.values()].filter((k) => k.sd === c.sd && k.id !== c.id && !k.bramkarz).map((k) => ({ k, d: Math.hypot(k.p[0] - c.p[0], k.p[1] - c.p[1]) })).sort((a, b) => a.d - b.d);
       const bliscy = kol.filter((x) => x.d <= 30), dalecy = kol.filter((x) => x.d > 30).slice(0, 2), zajete: number[] = [];
       for (const { k, d } of [...bliscy, ...dalecy]) {

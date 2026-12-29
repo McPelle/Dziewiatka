@@ -296,6 +296,38 @@ if (process.argv.includes("--koszt-kart")) {
 }
 // --tozsamosc (2.1.27, koordynator: nr 59 z włosami w dzień, łysy nocą): ten sam zawodnik wygląda tak samo niezależnie od pory dnia
 // i LOD — dla dnia (15:00) i nocy (20:30) spis każdej postaci na LOD 0 / 1 / 2 (narz.ustawLod): włosy (siatki kart i widoczność),
+// --kibice (2.2.0): trybuna główna 11 × 11 z bliska (kibice 3D) i sektor jak w kamerze TV; liczby rysowania
+if (process.argv.includes("--kibice")) {
+  const { p, c } = await strona("tempo=1&profil=iphone17promax" + (process.env.OP_HASZ ?? ""), UA17, { width: 640, height: 400 }); await p.evaluate(() => { window.__klatka = 0; });
+  const m = await p.evaluate(() => { const r = window.__rdzen; let s = [...r.narz.postacie.values()][0].g; while (s.parent) s = s.parent; const w = []; s.traverse((o) => { if (!o.isInstancedMesh || !/^kibic/.test(o.name)) return; const a = o.instanceMatrix.array; for (let i = 0; i < o.count; i++) w.push([a[i * 16 + 12], a[i * 16 + 13], a[i * 16 + 14]]); });
+    const f = w.filter((q) => q[2] < -30 && Math.abs(q[0]) < 25); f.sort((x, y) => x[1] * 2 - x[2] + Math.abs(x[0]) * 0.2 - (y[1] * 2 - y[2] + Math.abs(y[0]) * 0.2)); return f[0] ? { p: f[0], n: w.length } : null; });
+  console.log("kibice:", JSON.stringify(m)); if (m) for (const [n, odl, wys, fov] of [["blisko", 4, 1.3, 36], ["sektor", 26, 5, 30]]) { const [x, y, z] = m.p;
+    await p.evaluate((k) => { window.__rdzen.narz.kamera = k; window.__klatka = 1 / 240; }, { poz: [x, y + wys, z + odl], cel: [x, y + (odl > 5 ? 2 : 0.6), z], fov }); await p.waitForTimeout(1500); await p.evaluate(() => { window.__klatka = 0; }); await p.waitForTimeout(300);
+    const f = path.join(WYJ, `kibice_stadion_${n}.jpg`); await p.screenshot({ path: f, type: "jpeg", quality: 85 }); console.log("zrzut", f, JSON.stringify(await p.evaluate(() => window.__rdzen.narz.pomiar ?? null)).slice(0, 220)); }
+  const kz = await p.evaluate(() => { const q = window.__otoczenieNowejSceny?.stan?.().kibiceZBliska; return q ? { wariantow: q.wariantow, blad: q.blad ?? null } : null; }); console.log("kibice z bliska:", JSON.stringify(kz)); if (!kz?.wariantow || kz.blad) bledy.push("kibice z bliska: " + JSON.stringify(kz));
+  console.log(bledy.length ? "BŁĘDY: " + JSON.stringify(bledy.slice(0, 5)) : "bez błędów strony"); await b.close(); srv.close(); process.exit(0);
+}
+// --opaski (2.2.0): kapitan gospodarzy z bliska i z kamery TV (plan szeroki), potem przekazanie opaski (silnik: m.dom.opaska) — kto nosi bryłę
+if (process.argv.includes("--opaski")) {
+  const { p, c } = await strona(`tempo=1&profil=iphone17promax${process.env.OP_HASZ ?? ""}`, UA17, { width: 640, height: 400 });
+  await p.waitForTimeout(4000); await p.evaluate(() => { window.__klatka = 0; });
+  const nosi = () => p.evaluate(() => { const out = []; for (const [id, x] of window.__rdzen.narz.postacie) { let j = false; x.g.traverse((o) => { if (o.name === "opaskaKapitana2115") j = true; }); if (j) out.push(id); } return out; });
+  const kadr = async (id, n, odl, wys, fov) => { const lod = await p.evaluate(({ id, odl, wys, fov }) => { const r = window.__rdzen, h = r.o.ciala.get(id).h ?? [1, 0], w = r.narz.postacie.get(id).g.position, l = Math.hypot(h[0], h[1]) || 1;
+      r.narz.kamera = { poz: [w.x + (h[1] / l) * odl, wys, w.z - (h[0] / l) * odl], cel: [w.x, odl > 5 ? 1 : 1.28, w.z], fov }; window.__klatka = 1 / 240; return 0; }, { id, odl, wys, fov });
+    void lod; await p.waitForTimeout(1100); await p.evaluate(() => { window.__klatka = 0; }); await p.waitForTimeout(300); const L = await p.evaluate((id) => window.__rdzen.narz.postacie.get(id).g.userData.lodAkt ?? 0, id);
+    const f = path.join(WYJ, `opaska11_${n}.jpg`); await p.screenshot({ path: f, type: "jpeg", quality: 88 }); console.log("zrzut", f, "LOD", L); };
+  const SD = process.env.OP_SD ?? "0"; // OP_SD=1 — goście (np. OP_HASZ="&rywal=Podhale Nowy Targ"): komplet wyjazdowy, cała postać od przodu
+  const k1 = await nosi(); console.log("opaski na starcie:", k1.length); const dom = await p.evaluate(({ k, sd }) => k.find((id) => window.__rdzen.o.ciala.get(id)?.sd === sd), { k: k1, sd: +SD });
+  if (SD === "1") { await kadr(dom, "goscie_blisko", 1.5, 1.45, 34);
+    await p.evaluate((id) => { const r = window.__rdzen, h = r.o.ciala.get(id).h ?? [1, 0], w = r.narz.postacie.get(id).g.position, l = Math.hypot(h[0], h[1]) || 1; r.narz.kamera = { poz: [w.x + (h[0] / l) * 3.4 + (h[1] / l) * 1.2, 1.4, w.z + (h[1] / l) * 3.4 - (h[0] / l) * 1.2], cel: [w.x, 0.95, w.z], fov: 36 }; window.__klatka = 1 / 240; }, await p.evaluate((sd) => [...window.__rdzen.o.ciala.values()].find((x) => x.sd === sd && !x.bramkarz).id, +SD)); // zawodnik z pola
+    await p.waitForTimeout(1100); await p.evaluate(() => { window.__klatka = 0; }); await p.waitForTimeout(300); const f = path.join(WYJ, "opaska11_goscie_caly.jpg"); await p.screenshot({ path: f, type: "jpeg", quality: 88 }); console.log("zrzut", f);
+    console.log(bledy.length ? "BŁĘDY: " + JSON.stringify(bledy.slice(0, 8)) : "bez błędów strony"); await b.close(); srv.close(); process.exit(0); }
+  await kadr(dom, "blisko", 1.5, 1.45, 34); await kadr(dom, "srednio", 14, 3.5, 12); await kadr(dom, "tv", 60, 16, 5);
+  const nowy = await p.evaluate((st) => { const m = window.__mecz.m; m.dom.opaska = m.dom.naBoisku.find((x) => x !== st && window.__mecz.s.zawodnicy[x]?.poz !== "BR"); window.__klatka = 1 / 240; return m.dom.opaska; }, dom);
+  await p.waitForTimeout(6000); const k2 = await nosi(); console.log(k2.includes(nowy) && !k2.includes(dom) ? "✓ opaska przeszła na nowego kapitana" : `✗ opaska: ${k2.join(",")} (miał: ${nowy})`);
+  if (k2.includes(nowy)) await kadr(nowy, "nowy_kapitan", 1.5, 1.45, 34);
+  console.log(bledy.length ? "BŁĘDY: " + JSON.stringify(bledy.slice(0, 8)) : "bez błędów strony"); await b.close(); srv.close(); process.exit(0);
+}
 // czapka zimowa, barwa skóry i włosów — porównanie dzień ↔ noc; KOD 1 przy różnicy.
 if (process.argv.includes("--tozsamosc")) {
   const spis = async (noc) => { const { p, c } = await strona(`tempo=1&profil=${process.env.TZ_PROFIL || "iphone17promax"}&noc=${noc ? 1 : 0}&godz=${noc ? "20:30" : "15:00"}`, UA17, process.env.TZ_KADR ? { width: 1280, height: 600 } : { width: 640, height: 300 }, 1);

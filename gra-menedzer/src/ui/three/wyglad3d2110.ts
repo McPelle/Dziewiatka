@@ -692,14 +692,17 @@ export const OPASKA_KAPITANA = { szer: 0.05, odBrzegu: 0.036 } as const;
 export interface OpaskaKapitana3D { kolor: string; napis: string; obwodka?: string; kolorNapisu?: string; /** 2.1.18: znak wodny ton w ton (opaska klubowa) */ znak?: ZnakWodnyOpaski; /** 2.1.18: cienka krawędź w kolorze obwódki */ krawedz?: boolean;
   /** G41 (sesja 7): herb (wodny/ostry) i znak rozgrywek obok „C” — opaskaZnaki.ts */ znaki?: ZnakiOpaski;
   /** G41 (wzór gracza): obie barwy drużyny (wejście) i barwy zapasowe opaski jednokolorowej — rekawy.opaskaNaRekaw */ tlo?: [string, string]; zapas?: string[];
-  /** G41: po ułożeniu do rękawu — druga barwa (pas środkowy) i obwódka „C” */ kolor2?: string; obwodkaNapisu?: string }
+  /** G41: po ułożeniu do rękawu — druga barwa (pas środkowy) i obwódka „C” */ kolor2?: string; obwodkaNapisu?: string;
+  /** 2.2.0: wykończenie wybrane przez klub (opaskaZnaki.WariantOpaski); brak — klasyczne */ wariant?: WariantOpaski }
 const texKapitana = new Map<string, THREE.CanvasTexture>();
 /** Szerokość płótna tekstur opaski (obwód) i wysokość (szerokość taśmy) — „ultra”: 2048×256 (splot widać z bliska). */
 const OPW = 2048, OPH = 256;
 // 2.1.18: układ obwodu (u = kąt wokół osi ramienia, BEZ lustra): u 0,25 — zewnętrzna strona ramienia (do kamery TV) → duże „C”;
 // u 0,5 — przód; u 0,75 — od tułowia; rzep od tyłu-wewnątrz; szew tekstury z tyłu (u 0/1). Rozciągnięcie poziome „C”: obwód
 // ramienia ~0,29 m na 2048 px, szerokość 5 cm na 256 px — litera w proporcjach haftu.
-const OP_C = { x: 0.25 * 2048, font: 212, sx: 1.4, lustro: -1 as 1 | -1 }, OP_RZEP = { x0: 1700, x1: 1868 };
+// 2.2.0: `sx` to tylko zapas — prawdziwy rękaw z budową osoby ma na zewnętrznej stronie większy obwód i litera wychodziła o ok. 45% za
+// szeroka; opaskaNaRamie3D mierzy bryłę (rozciagniecieOpaski) i podaje rozciągnięcie tej konkretnej osoby.
+const OP_C = { x: 0.25 * 2048, font: 250, sx: 1.4, lustro: -1 as 1 | -1 }, OP_RZEP = { x0: 1700, x1: 1868 };
 /** Rysunek opaski: JEDEN kolor na całej opasce (bez lamówki i pasków na brzegach — życzenie gracza). „Ultra” (od 22.12 — opaska
  *  jako część stroju): dzianina elastycznej taśmy ton w ton (prążek oczek + włókna), przeszycia brzegów ton w ton, „C” haftowane
  *  (nici z połyskiem, cień haftu), zakładka z rzepem z tyłu. Kolory: z rozgrywek, z kontrastem do rękawu (opaskaNaRekaw). */
@@ -729,13 +732,13 @@ function znakWodnyOpaski(g: CanvasRenderingContext2D, z: ZnakWodnyOpaski) {
   for (const x of [0.5 * OPW, 0.08 * OPW]) { g.save(); g.translate(x, OPH / 2); g.scale(OP_C.lustro * 1.3, -1); g.globalAlpha = 0.95; g.fillText(z.monogram, 0, 0); g.globalAlpha = 0.35; g.strokeStyle = tonWTon(kol, 0.06); g.lineWidth = 2; g.strokeText(z.monogram, 0, 0); g.restore(); }
   g.restore();
 }
-export function teksturaOpaskiKapitana(o: OpaskaKapitana3D): THREE.Texture | null {
+export function teksturaOpaskiKapitana(o: OpaskaKapitana3D, sx: number = OP_C.sx): THREE.Texture | null {
   if (typeof document === "undefined") return null;
   const W4 = zrodlo4k(OPH / OPW), sk = W4 / OPW; // 2.1.18: rozdzielczość wg profilu (4K 4096×512, słaby 1024×128), rysunek w skali
-  const k = `${o.kolor}|${o.kolor2 ?? ""}|${o.obwodkaNapisu ?? ""}|${o.napis}|${o.kolorNapisu ?? ""}|${o.krawedz ? o.obwodka : ""}|${o.znak ? `${o.znak.monogram}:${o.znak.wzor}:${o.znak.kolor}` : ""}|${kluczZnakowOpaski(o.znaki)}|${W4}|${wariantOpaski()}`; let t = texKapitana.get(k); if (t) return t;
-  const wr: WariantOpaski = wariantOpaski(); // G59: wariant wykończenia (opaskaZnaki.WARIANT_OPASKI; podgląd window.__wariantOpaski)
+  const k = `${o.kolor}|${o.kolor2 ?? ""}|${o.obwodkaNapisu ?? ""}|${o.napis}|${o.kolorNapisu ?? ""}|${o.krawedz ? o.obwodka : ""}|${o.znak ? `${o.znak.monogram}:${o.znak.wzor}:${o.znak.kolor}` : ""}|${kluczZnakowOpaski(o.znaki)}|${W4}|${wariantOpaski(o.wariant)}|${sx}`; let t = texKapitana.get(k); if (t) return t;
+  const wr: WariantOpaski = wariantOpaski(o.wariant); // G59: wariant wykończenia (opaskaZnaki.WARIANT_OPASKI; podgląd window.__wariantOpaski)
   const c = document.createElement("canvas"); c.width = W4; c.height = Math.round(OPH * sk); const g = c.getContext("2d")!;
-  const U: UkladOpaski = { W: OPW, H: OPH, xC: OP_C.x, sx: OP_C.sx, lustro: OP_C.lustro, font: OP_C.font, wolne: (x) => !(Math.abs(x - OP_C.x) < 300 || (x > OP_RZEP.x0 - 140 && x < OP_RZEP.x1 + 50)) };
+  const U: UkladOpaski = { W: OPW, H: OPH, xC: OP_C.x, sx, lustro: OP_C.lustro, font: OP_C.font, wolne: (x) => !(Math.abs(x - OP_C.x) < 300 || (x > OP_RZEP.x0 - 140 && x < OP_RZEP.x1 + 50)) };
   // G41: rysunek jako funkcja — pierwszy raz bez obrazów (od razu), drugi po wczytaniu herbu i znaku (ta sama tekstura, needsUpdate)
   let pomiar: PomiarPlanu | undefined;
   const rysuj = (ob: ObrazyOpaski) => { g.setTransform(sk, 0, 0, sk, 0, 0);
@@ -786,10 +789,10 @@ export function teksturaOpaskiKapitana(o: OpaskaKapitana3D): THREE.Texture | nul
     const kn = kn0;
     g.font = `900 ${OP_C.font}px 'Arial Black', Arial, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
     for (const u of [OP_C.x / OPW]) { // 2.1.18: jedno duże „C” na środku zewnętrznej strony ramienia (do kamery), nie na krawędzi
-      g.save(); g.translate(u * OPW, OPH / 2); g.scale(OP_C.lustro * OP_C.sx, -1);
+      g.save(); g.translate(u * OPW, OPH / 2); g.scale(OP_C.lustro * sx, -1);
       g.fillStyle = kn; g.fillText(o.napis, 0, 0); // 2.1.18: nadruk — płaski, ostre krawędzie (bez haftu i cienia)
       g.restore();
-      g.save(); g.translate(u * OPW, OPH / 2); g.scale(OP_C.lustro * OP_C.sx, -1); g.restore();
+      g.save(); g.translate(u * OPW, OPH / 2); g.scale(OP_C.lustro * sx, -1); g.restore();
     }
   }
   };
@@ -1042,9 +1045,10 @@ const geoKapitana = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
 export function opaskaKapitana3D(rig: Rig, o0: OpaskaKapitana3D | null, lekka: boolean, kolorRekawa?: string, druga?: { kolor: string } | null) {
   // kolor z rozgrywek, ale ZAWSZE widoczny na rękawie (kontrast ≥ 3:1 — biały strój nie dostaje białej opaski); znak wodny ton w ton
   // przeliczony do koloru po korekcie kontrastu
-  const o = o0 && kolorRekawa ? (() => { const r = opaskaNaRekaw({ ...o0, znak: o0.znak ?? o0.znaki }, kolorRekawa); return { kolor: r.kolor, napis: r.napis, obwodka: r.obwodka, kolorNapisu: r.kolorNapisu, krawedz: r.krawedz, kolor2: r.kolor2, obwodkaNapisu: r.obwodkaNapisu,
+  const o = o0 && kolorRekawa ? (() => { const r = opaskaNaRekaw({ ...o0, znak: o0.znak ?? o0.znaki }, kolorRekawa); return { kolor: r.kolor, napis: r.napis, obwodka: r.obwodka, kolorNapisu: r.kolorNapisu, krawedz: r.krawedz, kolor2: r.kolor2, obwodkaNapisu: r.obwodkaNapisu, wariant: o0.wariant,
     znak: o0.znak ? { ...o0.znak, kolor: r.kolor.toLowerCase() === o0.kolor.toLowerCase() ? o0.znak.kolor : tonWTon(r.kolor, 0.1) } : undefined, znaki: o0.znaki }; })() : o0;
-  for (const sm of czesciSiatki(rig, ["Koszulka"])) for (const st of sm.children.filter((c) => /^(opaskaKapitana2115|opaskaDruga2118)(Cien)?$/.test(c.name))) sm.remove(st);
+  for (const sm of czesciSiatki(rig, ["Koszulka"])) { for (const st of sm.children.filter((c) => /^(opaskaKapitana2115|opaskaDruga2118)(Cien)?$/.test(c.name))) sm.remove(st);
+    for (const st of sm.parent?.children.filter((c) => /^(opaskaKapitana2115|opaskaDruga2118)Plan[12]$/.test(c.name)) ?? []) { sm.parent!.remove(st); ((st as THREE.Mesh).material as THREE.Material).dispose(); } }
   for (const sm of czesciSiatki(rig, ["Koszulka"])) uniformOpaski(sm.material as THREE.Material).value.set(0, 0); // maska rękawu tylko tam, gdzie opaska jest
   // 2.1.18: druga opaska (żałobna drużyny albo własna z kreatora) — ta sama bryła: u kapitana na prawym ramieniu, inaczej na lewym
   if (druga) opaskaNaRamie3D(rig, { kolor: druga.kolor, napis: "" }, o ? -1 : 1, "opaskaDruga2118", lekka);
@@ -1151,6 +1155,20 @@ let gradC: THREE.DataTexture | null = null;
 function gradientCienia(): THREE.DataTexture { if (gradC) return gradC; const n = 32, d = new Uint8Array(n * 4);
   for (let i = 0; i < n; i++) { const v = i / (n - 1), a = Math.round(255 * v * v); d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = a; d[i * 4 + 3] = 255; }
   gradC = new THREE.DataTexture(d, 1, n); gradC.needsUpdate = true; gradC.magFilter = THREE.LinearFilter; gradC.minFilter = THREE.LinearFilter; gradC.userData.wspolna = true; return gradC; }
+/** 2.2.0: rozciągnięcie poziome rysunku opaski dla TEJ bryły (kształt osoby już wypalony): ile metrów na piksel płótna jest w pionie
+ *  (szerokość taśmy / OPH) wobec poziomu (łuk zewnętrznej strony u 0,19–0,31 / OPW). „C”, znak i herb mają na ramieniu proporcje oryginału.
+ *  Zaokrąglone do 0,05 — podobne budowy dzielą teksturę. */
+export function rozciagniecieOpaski(g: THREE.BufferGeometry): number {
+  const P = g.getAttribute("position"), U = g.getAttribute("uv"); if (!P || !U) return OP_C.sx;
+  const rz = new Map<number, [number, number, number, number]>(); let d0: [number, THREE.Vector3] | null = null, d1: [number, THREE.Vector3] | null = null;
+  for (let i = 0; i < P.count; i++) { const u = U.getX(i), v = U.getY(i); if (u < 0.188 || u > 0.312) continue;
+    if (Math.abs(v - 0.5) < 0.01) rz.set(Math.round(u * 1e4), [u, P.getX(i), P.getY(i), P.getZ(i)]);
+    if (Math.abs(u - 0.25) < 0.004) { const p = new THREE.Vector3().fromBufferAttribute(P, i); if (Math.abs(v - 0.125) < 0.01) d0 = [v, p]; if (Math.abs(v - 0.875) < 0.01) d1 = [v, p]; } }
+  const L = [...rz.values()].sort((a, b) => a[0] - b[0]); if (L.length < 4 || !d0 || !d1) return OP_C.sx;
+  let luk = 0; for (let i = 1; i < L.length; i++) luk += Math.hypot(L[i][1] - L[i - 1][1], L[i][2] - L[i - 1][2], L[i][3] - L[i - 1][3]);
+  const poz = luk / ((L[L.length - 1][0] - L[0][0]) * OPW), pion = d0[1].distanceTo(d1[1]) / ((d1[0] - d0[0]) * OPH);
+  const sx = pion / Math.max(1e-9, poz); return Number.isFinite(sx) ? Math.round(Math.min(1.6, Math.max(0.6, sx)) * 20) / 20 : OP_C.sx;
+}
 /** Bryła opaski na ramieniu `zn` (+1 lewe, −1 prawe): pierścień dociśnięty do rękawa (oś ramienia), skórowany jak koszulka —
  *  porusza się z ramieniem 1:1 w każdej animacji. */
 function opaskaNaRamie3D(rig: Rig, o: OpaskaKapitana3D, zn: 1 | -1, nazwa: string, lekka: boolean) {
@@ -1160,7 +1178,7 @@ function opaskaNaRamie3D(rig: Rig, o: OpaskaKapitana3D, zn: 1 | -1, nazwa: strin
   const g0 = geometriaOpaskiNaRamie(sm, zn); if (!g0) return;
   // G59 (zadanie 2): kształt osoby wypalony w kopię pozycji (bez 81 morfów w karcie) — przeliczany przy zmianie wag rękawu
   const g = wypalMorfyOpaski(g0, sm);
-  const wr = wariantOpaski(), tex = teksturaOpaskiKapitana(o), bump = lekka ? null : wypuklosciOpaski(!!o.napis, wr);
+  const wr = wariantOpaski(o.wariant), tex = teksturaOpaskiKapitana(o, rozciagniecieOpaski(g)), bump = lekka ? null : wypuklosciOpaski(!!o.napis, wr);
   // G59: materiał wg wariantu — A: dzianina matowa (jak dotąd); B: przędza z połyskiem (sheen mocniejszy, mniej szorstka); C: satyna
   // żakardowa (gładsza, lekka warstwa lakieru połysku). Słaby telefon (lekka): Lambert bez wypukłości — jak dotąd.
   const MAT = { A: { roughness: 0.78, sheen: 0.5, sheenRoughness: 0.5, bumpScale: 0.9, clearcoat: 0 }, B: { roughness: 0.66, sheen: 0.85, sheenRoughness: 0.38, bumpScale: 1.1, clearcoat: 0 }, C: { roughness: 0.55, sheen: 0.6, sheenRoughness: 0.3, bumpScale: 0.7, clearcoat: 0.1 } }[wr];
@@ -1184,10 +1202,26 @@ function opaskaNaRamie3D(rig: Rig, o: OpaskaKapitana3D, zn: 1 | -1, nazwa: strin
     skorowany(rig, "Koszulka", gcw, mc, nazwa + "Cien");
     const oc = sm.children.find((c) => c.name === nazwa + "Cien") as THREE.SkinnedMesh | undefined;
     if (oc) { oc.renderOrder = 1; if (gcw.odswiez) { const f = gcw.odswiez; oc.onBeforeRender = () => f(); } } }
+  if (!lekka) opaskaPlanow(rig, sm, g, tex, o.kolor, nazwa);
   // 2.1.18: pod opaską shader nie odsuwa rękawa (maska aOpaska × uOpaska) — rękaw dociśnięty, bez przebić w ruchu
   for (const k of czesciSiatki(rig, ["Koszulka"])) { const mm = k.material as THREE.Material; uniformOpaski(mm).value.setComponent(zn > 0 ? 0 : 1, 1); }
   { const op = sm.children.find((c) => c.name === nazwa) as THREE.Mesh | undefined; if (op) { op.userData.pomiarPamieci = pomiarPamieciOpaski(op, typeof performance !== "undefined" ? performance.now() - t0b : 0);
     if (typeof window !== "undefined") (window as unknown as { __opaskaPamiec?: unknown }).__opaskaPamiec = op.userData.pomiarPamieci; } }
+}
+/** 2.2.0: opaska na planie średnim i dalekim (kamera TV). Koszulka planu bliskiego jest tam ukryta razem ze swoimi dziećmi, więc opaska
+ *  znikała od kilkunastu metrów. Ta sama geometria i tekstura jako osobne siatki obok koszulki, widoczne tylko na swoim planie
+ *  (userData.lod — pilkarzModel.ustawLod); odsunięte o ODSTEP_PLANU, bo uproszczony rękaw odbiega od pełnego o kilka milimetrów. */
+const ODSTEP_PLANU = { 1: 0.007, 2: 0.01 } as const, GLEBIA_PLANU = 0.035; // przesunięcie samej głębi ku kamerze [m]: uproszczony rękaw nie przykrywa opaski, a druga strona ramienia (≥ 10 cm dalej) nadal ją zasłania
+function opaskaPlanow(rig: Rig, sm: THREE.SkinnedMesh, g: THREE.BufferGeometry, tex: THREE.Texture | null, kolor: string, nazwa: string) {
+  const rodzic = sm.parent; if (!rodzic) return;
+  let sPlany = false; rig.korzen.traverse((x) => { if (x.userData.lod === 1 || x.userData.lod === 2) sPlany = true; }); if (!sPlany) return; // okno 360°, portrety: tylko plan bliski
+  const akt = (rig.g?.userData.lodAkt as number | undefined) ?? 0;
+  for (const n of [1, 2] as const) {
+    const m = new THREE.MeshStandardMaterial({ color: tex ? "#ffffff" : kolor, map: tex, roughness: 0.78, metalness: 0, side: THREE.DoubleSide }); m.name = `${nazwa}Plan${n}`; // jak strój planu (światło otoczenia sceny)
+    m.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>\ntransformed += normal * ${ODSTEP_PLANU[n].toFixed(4)};`)
+      .replace("#include <project_vertex>", `#include <project_vertex>\n{ vec4 blizej = projectionMatrix * ( mvPosition + vec4( 0.0, 0.0, ${GLEBIA_PLANU}, 0.0 ) ); gl_Position.z = blizej.z / blizej.w * gl_Position.w; }`); }; m.customProgramCacheKey = () => `opaskaPlan${n}`;
+    const r = new THREE.SkinnedMesh(g, m); r.name = `${nazwa}Plan${n}`; r.position.copy(sm.position); r.quaternion.copy(sm.quaternion); r.scale.copy(sm.scale); r.bind(sm.skeleton, sm.bindMatrix); r.bindMode = sm.bindMode;
+    r.frustumCulled = sm.frustumCulled; r.boundingSphere = sm.boundingSphere?.clone() ?? null; r.castShadow = false; r.userData.czesc = "Dodatek2110"; r.userData.lod = n; r.visible = akt === n; rodzic.add(r); }
 }
 /** G59 (zadanie 2): pamięć bryły opaski — wierzchołki, morfy, bajty geometrii (bufory + tekstura morfów three: 4 float na wierzchołek
  *  i cel) i tekstur (RGBA + mipmapy ×4/3), czas budowy (ms). Diagnostyka: window.__opaskaPamiec (ostatnia opaska). */
