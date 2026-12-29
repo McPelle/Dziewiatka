@@ -18,6 +18,12 @@ export async function sprawdzMaske(ok: (w: boolean, opis: string) => void): Prom
     ok(p.rig.kosci.head!.getObjectByName("maskaPasek") !== undefined, `maska 3D: DNA ${dna} — brak paska`);
     M.maskaOchronna3d(p.rig, null); ok(!p.rig.kosci.head!.getObjectByName("maskaOchronna") && !p.rig.kosci.head!.getObjectByName("maskaPasek"), `maska 3D: DNA ${dna} — nie zdjęta`);
   }
+  // czapka z daszkiem bramkarza: kopuła na głowie osoby, daszek wysunięty 5–8 cm przed brzeg nad czołem
+  { const U = await import("../../src/ui/ubior3d"), p = Z.stworzPostac({ osoba: "czapka", rola: "bramkarz", koszulka: "#c8102e", dodatek: "#ffffff", wzor: "jednolity", spodenki: "#ffffff", getry: "#c8102e", nr: 1, seed: 3, model: true, dna: 77, wiek: 26 } as never);
+    U.czapkaBramkarza(p.rig!, "#111111"); const c = p.rig!.kosci.head!.getObjectByName("czapkaBramkarza") as THREE.Mesh | undefined, d = c?.children[0] as THREE.Mesh | undefined; p.g.updateMatrixWorld(true);
+    const bK = c && new THREE.Box3().setFromBufferAttribute(c.geometry.getAttribute("position") as THREE.BufferAttribute), bD = d && new THREE.Box3().setFromBufferAttribute(d.geometry.getAttribute("position") as THREE.BufferAttribute), sk = c ? c.scale.x : 0;
+    if (process.env.MD) console.log(sk, bK, bD);
+    const wys = bK && bD ? (bD.max.z - bK.max.z) * sk : 0; ok(!!d && wys > 0.03 && wys < 0.09, `czapka bramkarza: daszek wystaje ${(wys * 1000).toFixed(0)} mm przed kopułę`); }
   return `maska ochronna: ${n} twarzy, śr. ${Math.round(tr / Math.max(1, n))} trójkątów`;
 }
 if (process.argv[1]?.endsWith("test_maska.ts")) { let t = 0, b = 0; void sprawdzMaske((w, o) => { t++; if (!w) { b++; console.log("  ✗", o); } }).then((l) => { console.log(`${b ? "✗" : "✓"} ${l}; testów ${t}, błędów ${b}`); process.exitCode = b ? 1 : 0; }); }
