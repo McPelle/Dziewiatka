@@ -138,7 +138,7 @@ export class OdgrywaczGry implements Boisko {
   private zd(z: Omit<Zdarzenie3D, "t">) { this.zdarzenia.push({ t: this.t, ...z }); }
   private punkt(x: number, z: number, kto?: string, zdarzenie?: PunktAkcji["zdarzenie"], h?: number) { this.tor.push({ x: procX(x), y: procY(z), ...(kto ? { nosnik: kto } : {}), ...(zdarzenie ? { zdarzenie } : {}), ...(h ? { hk: h } : {}) }); if (this.tor.length > 60) this.tor.shift(); }
   private zdarzenie(e: ZdarzenieMeczu) {
-    const M = this.M, p = e.p ?? undefined, id = p?.zid, sd = p?.t, x = p ? p.c.p[0] : M.b.p[0], z = p ? p.c.p[1] : M.b.p[2], bx = M.b.p[0], bz = M.b.p[2];
+    const M = this.M, p = e.p && "c" in e.p ? e.p : undefined, id = p?.zid, sd = p?.t, x = p ? p.c.p[0] : M.b.p[0], z = p ? p.c.p[1] : M.b.p[2], bx = M.b.p[0], bz = M.b.p[2];
     switch (e.r) {
       case "kop": { if (e.rodz === "strzal" || e.rodz === "glowa") return; const cel = M.recv ? Math.hypot(M.recv.c.p[0] - bx, M.recv.c.p[1] - bz) : e.rodz === "gora" ? 34 : 14; this.punkt(bx, bz, id);
         return this.zd({ typ: "podanie", kto: id, sd, kmh: (e.v ?? 0) * 3.6, x: bx, z: bz, dl: cel }); }
