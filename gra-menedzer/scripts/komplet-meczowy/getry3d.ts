@@ -27,6 +27,8 @@ export async function sprawdzGetry3d(ok: Ok, log: (s: string) => void): Promise<
   const PM = await import("../../src/ui/three/pilkarzModel");
   const Z = await import("../../src/ui/three/zawodnik3d");
   const U = await import("../../src/ui/ubior3d");
+  const { getrNaSkorze4k, pasGetraNaSkorze, getrZeSkory4k, goraGetra4k } = await import("../../src/ui/three/wyglad3d2110");
+  const { ODSTEP_GETRA } = await import("../../src/ui/three/getrZeSkory");
   const gotowy = await PM.ladujModelPilkarza(); for (let i = 0; i < 40 && !PM.modeleGotowe(); i++) await new Promise((x) => setTimeout(x, 50));
   if (!gotowy) { ok(false, "G-getry3d", "model postaci (GLB) nie wczytał się headless"); return; }
   let postaci = 0, przelaczen = 0, przebic = 0, ruch = 0, przebicRuch = 0, maksRuch = 0, tylKolana = 0;
@@ -47,23 +49,79 @@ export async function sprawdzGetry3d(ok: Ok, log: (s: string) => void): Promise<
         let skora: THREE.SkinnedMesh | undefined, getr: THREE.Mesh | undefined; const n: Record<string, THREE.SkinnedMesh[]> = {};
         post.g.updateMatrixWorld(true);
         post.g.traverse((o) => { const m = o as THREE.SkinnedMesh; if (!m.isMesh) return; if (m.userData.czesc === "Skora" && !skora) skora = m; if (m.userData.czesc === "Getry") getr = m; if (NAD.includes(m.name)) (n[m.name] ??= []).push(m); });
-        for (const nm of NAD) ok((n[nm]?.length ?? 0) === (nad ? 1 : 0), "G-getry3d", `${tag}: ${nm} ×${n[nm]?.length ?? 0} (oczekiwane ${nad ? 1 : 0}) — resztki siatki getra nad kolanem`);
+        const rekaw = nad && !getrNaSkorze4k(post.rig as never); // G135: postać 4K — „nad kolano” jedną warstwą (dzianina na skórze), bez rękawa
+        for (const nm of NAD) ok((n[nm]?.length ?? 0) === (rekaw ? 1 : 0), "G-getry3d", `${tag}: ${nm} ×${n[nm]?.length ?? 0} (oczekiwane ${rekaw ? 1 : 0}) — resztki siatki getra nad kolanem`);
         const UB = (skora?.material as THREE.Material & { userData: { lajkryU?: { uGetOd: { value: number }; uGetDo: { value: number } } } })?.userData?.lajkryU;
-        if (UB) ok(g.wariant === "zrolowane" ? UB.uGetOd.value > 5 : Math.abs(UB.uGetDo.value - g.gora) < 1e-6 && UB.uGetOd.value < 0.6, "G-getry3d", `${tag}: kolor getra na skórze ${UB.uGetOd.value.toFixed(3)}–${UB.uGetDo.value.toFixed(3)} przy wariancie ${g.wariant} (krawędź ${g.gora.toFixed(3)})`);
+        const pasW = pasGetraNaSkorze(post.rig as never, g.wariant, g.gora); // G135: jedno źródło (4K „do kolana” — bez malowania nad brzegiem pod rzepką)
+        const UBk = UB as unknown as { uGetUkryj?: { value: number } } | undefined;
+        if (UB) ok(!pasW ? UB.uGetOd.value > 5 : Math.abs(UB.uGetDo.value - pasW.do) < 1e-6 && Math.abs(UB.uGetOd.value - pasW.od) < 1e-6 && (UBk?.uGetUkryj?.value ?? 0) === (pasW.ukryj ? 1 : 0), "G-getry3d", `${tag}: skóra pod getrem ${UB.uGetOd.value.toFixed(3)}–${UB.uGetDo.value.toFixed(3)} (ukryta ${UBk?.uGetUkryj?.value}) przy wariancie ${g.wariant} (oczekiwane ${pasW ? `${pasW.od}–${pasW.do.toFixed(3)} ukryta ${pasW.ukryj}` : "brak"})`);
         const prog = (post.rig as unknown as { styl?: { getry?: number } }).styl?.getry ?? 9, uProg = (getr?.material as THREE.Material | undefined)?.userData?.uProg?.value as number | undefined;
         ok(g.wariant === "zrolowane" ? prog < 1 : prog > 1, "G-getry3d", `${tag}: próg getra ${prog} przy wariancie ${g.wariant} (krawędź ${g.gora.toFixed(3)})`);
-        if (uProg !== undefined) ok(Math.abs(uProg - prog) < 1e-6, "G-getry3d", `${tag}: próg w shaderze getra ${uProg} ≠ ${prog}`);
+        const zs = getrZeSkory4k(post.rig as never), progW = zs ? goraGetra4k(g.wariant, g.gora) : prog; // G135 cz. 5: getr z powierzchni nogi — próg = widoczna góra
+        if (uProg !== undefined) ok(Math.abs(uProg - progW) < 1e-6, "G-getry3d", `${tag}: próg w shaderze getra ${uProg} ≠ ${progW}`);
         const rk = n.getrNadKolano2110?.[0];
         if (nad && rk && skora) {
           przebic += przebicia(rk, skora, g.gora, ok, tag);
         }
         // w ruchu (2.1.26, G47 cz. 2): zgięte kolano — 3 klatki biegu (sprint, faza największego zgięcia) i strzał; raz na postać i wariant
-        if (skora && (nad ? rk : getr) && krok === kolej.indexOf(chip) && kolej[0] === chip && (nad || g.wariant === "doKolana")) {
+        // G135 cz. 5: getr z powierzchni nogi — skóra pod nim ukryta (sprawdzane wyżej), przebicia skóry pod getrem niewidoczne
+        if (!zs && skora && (nad ? rk : getr) && krok === kolej.indexOf(chip) && kolej[0] === chip && (nad || g.wariant === "doKolana")) {
           const w = wRuchu(post.rig!, skora, (nad ? rk : getr) as THREE.SkinnedMesh, nad ? [0.505, g.gora - 0.02] : [0.42, 0.5], ok, `${br ? "bramkarz" : "zawodnik"} nawyk ${nawyk}, ${g.wariant}`); ruch += w.pozy; przebicRuch += w.zle; maksRuch = Math.max(maksRuch, w.maks); tylKolana += w.zgiecie;
         }
       }
     }
   }
+  // 2.1.27 (G135 cz. 5, wymóg gracza): getr 4K to JEDEN kawałek materiału od kostki do brzegu, wszędzie tej samej grubości.
+  // (1) siatka bez krawędzi brzegowych między dołem (+2 cm) a górą siatki (skóra LOD 0 kończy się pod spodenkami na 0,62 m) —
+  //     żadnego mankietu, stopnia ani drugiej warstwy;
+  // (2) grubość (odległość wierzchołka getra od skóry pod nim, ta sama noga, ta sama wysokość) w 5 punktach — łydka 0,30, pod kolanem
+  // 0,46, rzepka 0,53, nad kolanem 0,59, brzeg nad kolano — w spoczynku i w pozach (sprint, strzał, wślizg, klęk): różnica ≤ 1 mm;
+  // (3) skóra kolana zagęszczona tylko na LOD 0, dalekie LOD-y bez zmian; (4) widoczna góra = próg shadera getra (do kolana pod rzepką).
+  {
+    let maksRozn = 0, gdzieR = "", krawedzi = 0, skora0 = 0, lody = "", pomiary = 0; const prz: string[] = [];
+    for (const br of [false, true]) {
+      const d = Object.values(await dnaNawykow(br))[0], id = `g135e-${br ? "br" : "pole"}`;
+      const P = { baza: "#1c1c1c", dodatek: "#d8b600", wzor: "jednolity", spodenki: "#1c1c1c", getry: "#1c1c1c", bramkarz: br, kolnierz: "okragly" } as never as Parameters<typeof U.ubiorPodgladu>[1];
+      const ub = U.ubiorPodgladu({ pogoda: "lato", zawodnik: { id, dna: d, wiek: 27, poz: br ? "BR" : "POM" } as never, rekaw: "termo", getry: "nadKolano" }, P);
+      const { nazwisko: _n, ...warstwy } = U.opcjeModeluUbioru(ub);
+      const post = Z.stworzPostac({ osoba: id, rola: br ? "bramkarz" : "zawodnik", koszulka: "#1c1c1c", dodatek: "#d8b600", wzor: "jednolity", spodenki: "#1c1c1c", getry: "#1c1c1c", nr: 1, seed: 7, model: true, dna: d, wiek: 27, ...warstwy } as never);
+      if (!post.rig) continue; U.warstwyPoUtworzeniu(post.rig, ub); post.g.updateMatrixWorld(true);
+      let sk: THREE.SkinnedMesh | undefined, gr: THREE.SkinnedMesh | undefined; lody = "";
+      post.g.traverse((o) => { const m = o as THREE.SkinnedMesh; if (!m.isSkinnedMesh) return; if (m.userData.czesc === "Skora" && !sk) sk = m; if (m.userData.czesc === "Getry") gr = m; if (m.userData.czesc === "SkoraLod") lody += m.geometry.getAttribute("position").count + " "; });
+      if (!sk || !gr || !getrZeSkory4k(post.rig as never)) { ok(false, "G-jeden", `${id}: getr nie jest siatką z powierzchni nogi`); continue; }
+      skora0 = sk.geometry.getAttribute("position").count;
+      const G = (gr.geometry.userData.zageszczona as THREE.BufferGeometry | undefined) ?? gr.geometry, GP = G.getAttribute("position"), GI = G.getIndex()!;
+      let yMin = 9, yMax = -9; for (let i = 0; i < GP.count; i++) { yMin = Math.min(yMin, GP.getY(i)); yMax = Math.max(yMax, GP.getY(i)); } // góra siatki = koniec skóry LOD 0 pod spodenkami (0,62 m)
+      { const kl = (i: number) => `${Math.round(GP.getX(i) * 1e5)},${Math.round(GP.getY(i) * 1e5)},${Math.round(GP.getZ(i) * 1e5)}`, kraw = new Map<string, number>();
+        for (let t = 0; t < GI.count; t += 3) for (let k = 0; k < 3; k++) { const a = kl(GI.getX(t + k)), b = kl(GI.getX(t + ((k + 1) % 3))); const q = a < b ? a + "|" + b : b + "|" + a; kraw.set(q, (kraw.get(q) ?? 0) + 1); }
+        for (const [q, n] of kraw) if (n === 1) { const ys = q.split("|").map((v) => +v.split(",")[1] / 1e5); if (Math.min(...ys) > yMin + 0.02 && Math.max(...ys) < yMax - 0.005) krawedzi++; } }
+      const uP = ((gr.material as THREE.Material).userData?.uProg as { value: number } | undefined)?.value ?? 0;
+      ok(Math.abs(uP - goraGetra4k("nadKolano", ub.nogi!.getry.gora)) < 1e-6, "G-jeden", `${id}: widoczna góra getra (próg shadera) ${uP.toFixed(3)} ≠ ${ub.nogi!.getry.gora.toFixed(3)}`);
+      // grubość: getr (siatka z powierzchni nogi, bez zagęszczenia) a skóra — po pozie, na 5 wysokościach spoczynkowych
+      const zrodlo = gr.geometry.userData.zageszczona as THREE.BufferGeometry | undefined ?? gr.geometry;
+      const tmp = new THREE.SkinnedMesh(zrodlo, gr.material as THREE.Material); tmp.bind(gr.skeleton, gr.bindMatrix); tmp.morphTargetInfluences = gr.morphTargetInfluences; gr.parent!.add(tmp);
+      const H = [0.3, 0.46, 0.53, 0.59, ub.nogi!.getry.gora - 0.01];
+      const rig = post.rig as unknown as { mixer: THREE.AnimationMixer; akcje: Record<string, THREE.AnimationAction>; korzen: THREE.Object3D };
+      for (const klip of ["", "sprint", "strzal", "wslizg", "radoscKolana"]) {
+        for (const a2 of Object.values(rig.akcje)) a2.setEffectiveWeight(0);
+        if (klip) { const a = rig.akcje[klip]; if (!a) continue; a.enabled = true; a.play(); a.setEffectiveWeight(1); a.time = 0.5 * a.getClip().duration; }
+        rig.mixer.update(0); rig.korzen.updateMatrixWorld(true); gr.skeleton.update();
+        const SP = sk.geometry.getAttribute("position"), TP = zrodlo.getAttribute("position"), v = new THREE.Vector3(), w = new THREE.Vector3();
+        for (const h of H) { const grub: number[] = [];
+          for (let i = 0; i < TP.count; i += 2) { if (TP.getX(i) <= 0 || Math.abs(TP.getY(i) - h) > 0.004) continue; tmp.getVertexPosition(i, v);
+            let best = 9; for (let j = 0; j < SP.count; j++) { if (SP.getX(j) <= 0 || Math.abs(SP.getY(j) - h) > 0.02) continue; sk.getVertexPosition(j, w); best = Math.min(best, w.distanceTo(v)); } if (best < 1) grub.push(best); }
+          if (grub.length < 4) continue; grub.sort((x, y) => x - y); const med = grub[Math.floor(grub.length / 2)], rozn = Math.abs(med - ODSTEP_GETRA); pomiary++;
+          if (!klip) prz.push(`${h.toFixed(2)}: ${(med * 1000).toFixed(1)} mm`);
+          if (rozn > maksRozn) { maksRozn = rozn; gdzieR = `${id} ${klip || "spoczynek"} y ${h.toFixed(2)} — ${(med * 1000).toFixed(1)} mm`; } }
+      }
+      gr.parent!.remove(tmp);
+    }
+    ok(krawedzi === 0, "G-jeden", `getr jednym kawałkiem: ${krawedzi} krawędzi brzegowych wewnątrz pasa (mankiet, stopień, druga warstwa) — oczekiwane 0`);
+    ok(pomiary >= 30 && maksRozn <= 0.001, "G-jeden", `grubość getra w 5 punktach (łydka, pod kolanem, rzepka, nad kolanem, brzeg) × 5 póz × zawodnik/bramkarz: ${pomiary} pomiarów, największa różnica od ${ODSTEP_GETRA * 1000} mm: ${(maksRozn * 1000).toFixed(2)} mm (${gdzieR}) — próg 1 mm`);
+    ok(skora0 > 6052 && /^1490 751 $/.test(lody), "G-jeden", `skóra kolana zagęszczona tylko na LOD 0: LOD 0 ${skora0} wierzch. (model 6052), LOD dalekie ${lody.trim()} (model 1490 751)`);
+    log(`  G. getr jednym kawałkiem (G135 cz. 5): krawędzi wewnątrz ${krawedzi}; grubość w spoczynku ${prz.slice(0, 5).join(", ")}; maks. różnica w pozach ${(maksRozn * 1000).toFixed(2)} mm (${gdzieR}); skóra LOD 0 ${skora0} wierzch.`);
+  }
+
   // podpis = obraz (2.1.26, G47 cz. 3): każda pogoda × każdy rękaw okna 360° — opis ubioru (opisUbioru, podpis pod chipami) zgodny
   // z tym, co rysuje model: lajkry (do brzegu nogawki — zasada 2.1.18; spodnie bramkarskie do kostki), termo (okrągłe / golf), wariant getra
   const GU = await import("../../src/engine/generatorUbioru"), BZ = await import("../../src/ui/three/bielizna3d"), T360 = await import("../../src/ui/stroj360/typy");
@@ -82,7 +140,7 @@ export async function sprawdzGetry3d(ok: Ok, log: (s: string) => void): Promise<
       const cut = L?.uCut.value ?? -1, dlugie = /spodnie bramkarskie|do kostki|do kolana|łydk/.test(opis.replace("getry do kolana", "")), lajk = /lajkry/.test(opis);
       ok(dlugie ? cut > -0.5 && cut < 0.3 : lajk ? Math.abs(cut - BZ.BRZEG_SPODENEK) < 0.002 || cut < -0.5 : true, "G-podpis", `${tag}: lajkry w podpisie ≠ na nodze (cięcie ${cut.toFixed(3)})`);
       const tt = L?.uTermoTyp.value ?? 0; ok(/termo z golfem/.test(opis) ? tt > 1.5 : /termo pod spodem/.test(opis) ? tt > 0.5 && tt < 1.5 : tt < 0.5, "G-podpis", `${tag}: termo w podpisie ≠ na modelu (typ ${tt})`);
-      const w = ub.nogi?.getry.wariant; ok((/getry nad kolano/.test(opis) ? w === "nadKolano" && nad === 2 : /getry do kolana/.test(opis) ? w === "doKolana" && nad === 0 : /getry zrolowane/.test(opis) ? w === "zrolowane" && nad === 0 : true), "G-podpis", `${tag}: getry w podpisie ≠ na modelu (${w}, siatek nad kolanem ${nad})`);
+      const w = ub.nogi?.getry.wariant; ok((/getry nad kolano/.test(opis) ? w === "nadKolano" && nad === (getrNaSkorze4k(post.rig as never) ? 0 : 2) : /getry do kolana/.test(opis) ? w === "doKolana" && nad === 0 : /getry zrolowane/.test(opis) ? w === "zrolowane" && nad === 0 : true), "G-podpis", `${tag}: getry w podpisie ≠ na modelu (${w}, siatek nad kolanem ${nad})`);
     }
   }
   log(`  G. podpis = obraz: ${podpisow} postaci (zawodnik i bramkarz × 3 nawyki × 5 pogód × 4 rękawy) — lajkry, termo, wariant getra`);

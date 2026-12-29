@@ -6,7 +6,7 @@ import { profil, type Rodzaj } from "./szczeble";
 import { MIEJSCA, zagraniczne } from "./osrodki";
 import { zagraniczniDla } from "./rywaleZagraniczni";
 import { formatSparingu, km, lokKlubu, wynikSparingu } from "./sparingi";
-import { datyUefaKlubu, ramyOkresu, type RamyOkresu } from "./terminy";
+import { datyUefaKlubu, najwczesniejKlubu, ramyOkresu, type RamyOkresu } from "./terminy";
 import type { PlanAI, SparingAI } from "./typy";
 import { moralePrzygotowanAI } from "../rownowaga/kalendarzAI";
 import { datyRundZpn } from "../generatorPucharow/terminy";
@@ -25,7 +25,7 @@ przyNowejGrze(() => pamiec.clear()); // paczka 1.14: klucz (ziarno kariery, sezo
 /** Plany wszystkich klubów AI (okres `rodzaj` bieżącego sezonu). */
 export function planyAI(s: StanGry, rodzaj: Rodzaj): Record<string, PlanAI> {
   const kluby = Object.values(s.kluby).filter((k) => !k.pozaLiga && !k.pozaPiramida && k.id !== s.mojKlub && s.ligi[k.poziom - 1]);
-  const klucz = `${ziarnoKariery(s)}|${s.sezon}|${rodzaj}|${s.mojKlub}|${kluby.length}|${s.uefa?.rok ?? ""}`;
+  const klucz = `${ziarnoKariery(s)}|${s.sezon}|${rodzaj}|${s.mojKlub}|${kluby.length}|${s.uefa?.rok ?? ""}${rodzaj === "lato" && s.stykSezonuAI?.sezon === s.sezon ? "|g136" : ""}`; // G136: ramy styku sezonów (brak = klucz jak dotąd — stare zapisy)
   const z = pamiec.get(klucz); if (z) return z;
   const out = budujPlany(s, kluby, rodzaj, wejsciaPlanow(s, klucz, kluby));
   if (pamiec.size > 6) pamiec.clear();
@@ -47,7 +47,8 @@ function wejsciaPlanow(s: StanGry, klucz: string, kluby: Klub[]): WejsciaPlanow 
 
 function budujPlany(s: StanGry, kluby: Klub[], rodzaj: Rodzaj, we: WejsciaPlanow): Record<string, PlanAI> {
   const bogaci = new Set(we.b);
-  const ram = new Map<number, RamyOkresu>(); const ramy = (p: number) => { let r = ram.get(p); if (!r) { r = ramyOkresu(s, p, rodzaj); ram.set(p, r); } return r; };
+  // G136 (sekcja 352): lato klubu od dnia po końcu JEGO ligi (awans/spadek — szczebel sprzed przełomu); ramy wg szczebla i tego dnia
+  const ram = new Map<string, RamyOkresu>(); const ramy = (k: Klub) => { const n = najwczesniejKlubu(s, k.id, rodzaj); const kl = `${k.poziom}|${n ? iso(n) : ""}`; let r = ram.get(kl); if (!r) { r = ramyOkresu(s, k.poziom, rodzaj, n); ram.set(kl, r); } return r; };
   const plany: Record<string, PlanAI> = {};
   const wolne: Record<string, Set<string>> = {}; // dni dozwolone na sparing
   const zajete: Record<string, Set<string>> = {}; // dni z meczem ±1
@@ -55,7 +56,7 @@ function budujPlany(s: StanGry, kluby: Klub[], rodzaj: Rodzaj, we: WejsciaPlanow
   const z0 = ziarnoKariery(s);
   let ppZpn: Date | undefined; if (rodzaj === "lato") { try { ppZpn = datyRundZpn(zpnSciezki(s.sciezka).kod, s.sezon, 6, 4)[0]; } catch { ppZpn = undefined; } }
   for (const k of kluby) {
-    const r = rng(z0, "ai", s.sezon, rodzaj, k.id); const p = profil(k.poziom); const rm = ramy(k.poziom);
+    const r = rng(z0, "ai", s.sezon, rodzaj, k.id); const p = profil(k.poziom); const rm = ramy(k);
     const prz0 = plusDni(rm.start, rm.urlop);
     const uefa = new Set(we.u[k.id] ?? []); const wEuropie = [...uefa].some((d) => d >= iso(prz0) && d < iso(rm.koniec));
     // obóz: szansa wg szczebla, skorygowana kasą względem mediany szczebla (bogaci częściej za granicą)

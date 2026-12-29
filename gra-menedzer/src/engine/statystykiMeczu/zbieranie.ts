@@ -35,6 +35,7 @@ export function zbierzMinute(m: MeczLive, s?: StanGry) {
   const strona = (id?: string): number => (!id ? -1 : D.has(id) ? 0 : G.has(id) ? 1 : -1);
   const zaw = (id: string) => (S.zaw[id] ??= new Array(DL_PZ).fill(0));
   const strzalSek = sek.findIndex((p) => !!p.zdarzenie && STRZAL.has(p.zdarzenie));
+  const okres = okresMeczu(m.polowa, m.min);
   if (nowyTor) for (let i = 0; i < sek.length; i++) {
     const p = sek[i], sp = strona(p.nosnik);
     if (p.zdarzenie === "faul" && sp >= 0 && p.nosnik) zaw(p.nosnik)[PZ.pojW]++;
@@ -51,6 +52,7 @@ export function zbierzMinute(m: MeczLive, s?: StanGry) {
     zaw(a.nosnik)[PZ.pod]++;
     if (doPartnera) zaw(a.nosnik)[PZ.podC]++;
     const gora = r ? r === "g" || r === "gl" : (p.h ?? 0) >= 1.2;
+    if (sp >= 0 && sp !== sa && p.nosnik) (S.straty ??= []).push({ o: okres, sd: sa as 0 | 1, x: Math.round(a.x), y: Math.round(a.y), kto: a.nosnik, przez: p.nosnik, ziemia: !gora }); // P48: strata = zagranie do rywala
     if (sp >= 0 && sp !== sa && !gora) { const l = zaw(p.nosnik!); l[PZ.prz]++; l[PZ.pojW]++; }
     if (gora && sp >= 0 && (sp !== sa || (sa === 0 ? p.x > 50 : p.x < 50))) zaw(p.nosnik!)[PZ.pojW]++;
   }
@@ -68,8 +70,42 @@ export function zbierzMinute(m: MeczLive, s?: StanGry) {
     if (st.celny ?? (st.gol || (celnyTor && k === n - 1))) l[PZ.celne]++;
     if (j >= 0) for (let q = j - 1; q >= 0; q--) { const id = sek[q].nosnik; if (!id) break; if (id === kto) continue; if (strona(id) === sd) zaw(id)[PZ.kluczowe]++; break; }
   }
+  xgMinuty(m, S, sek, strzalSek, okres);
   S.nStrz = n;
   if (s) rozegranie(m, s, S);
+}
+
+/** P48: okresy gry po 15 minut (doliczony czas — w ostatnim okresie połowy; krok kończący 1. połowę ma już polowa 2, min 45). */
+export const OKRESY_MECZU = ["1–15'", "16–30'", "31–45'", "46–60'", "61–75'", "76–90'", "dogrywka"] as const;
+export const okresMeczu = (pol: number, min: number): number =>
+  pol >= 3 ? 6 : pol === 1 || min <= 45 ? (min <= 15 ? 0 : min <= 30 ? 1 : 2) : min <= 60 ? 3 : min <= 75 ? 4 : 5;
+/** P48: strefy strzału — wymiary boiska z Przepisu 1 IFAB (pole bramkowe 5,5 m, pole karne 16,5 m; 105 × 68 m). */
+export const STREFY_STRZALU = ["pole bramkowe", "pole karne", "spoza pola karnego", "bez zapisanego miejsca"] as const;
+const PB_X = (5.5 / 105) * 100, PB_Y = (18.32 / 68) * 50;
+/** Strefa strzału drużyny sd (0 — gospodarze atakują bramkę przy x = 100, 1 — goście przy x = 0). */
+export function strefaStrzalu(x: number, y: number, sd: 0 | 1): number {
+  const dx = sd === 0 ? 100 - x : x, dy = Math.abs(y - 50);
+  return dx <= PB_X && dy <= PB_Y ? 0 : dx <= PK_X && dy <= PK_Y ? 1 : 2;
+}
+/** P48: przyrost xG drużyn w tej minucie (m.staty.xg — wszystkie strzały, także bez punktu na mapie: karne, stałe fragmenty)
+ *  ze strefą: strzały z mapy tej minuty (m.staty.strzaly, podział wg ich xG), inaczej punkt strzału w torze, inaczej „bez miejsca”. */
+function xgMinuty(m: MeczLive, S: StanStatyZawodnikow, sek: PunktAkcji[], strzalSek: number, okres: number) {
+  const xg = m.staty.xg; const x0 = (S.xg0 ??= [xg[0], xg[1]]);
+  for (const sd of [0, 1] as const) {
+    const d = xg[sd] - x0[sd]; if (!(d > 0)) continue;
+    const nowe = m.staty.strzaly.slice(S.nStrz).filter((st) => (st.strona === "dom" ? 0 : 1) === sd);
+    const log = (S.xgLog ??= []);
+    if (nowe.length) {
+      const w = nowe.reduce((a, st) => a + st.xg, 0);
+      const ile = nowe.map((st) => (w > 0 ? (d * st.xg) / w : d / nowe.length));
+      ile[ile.length - 1] = d - ile.slice(0, -1).reduce((a, b) => a + b, 0); // suma dokładnie = przyrost
+      nowe.forEach((st, k) => log.push({ o: okres, sd, xg: ile[k], s: strefaStrzalu(st.x, st.y, sd) }));
+    } else {
+      const p = strzalSek >= 0 ? sek[strzalSek] : undefined; const naBramke = p && (sd === 0 ? p.x > 50 : p.x < 50);
+      log.push({ o: okres, sd, xg: d, s: p && naBramke ? strefaStrzalu(p.x, p.y, sd) : 3 });
+    }
+  }
+  S.xg0 = [xg[0], xg[1]];
 }
 
 /** Rozegranie piłki poza torem akcji (2.1.19, MODEL): tor minuty pokazuje tylko akcję kończącą się strzałem, stratą albo

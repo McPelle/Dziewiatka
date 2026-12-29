@@ -13,7 +13,7 @@
 import * as THREE from "three";
 import { uniformOpaski } from "./bielizna3d";
 import { DOPAS_S, DOPAS_T, glowaKart4k, wagiTozsamosci, przyczepDoGlowy, siatkaOpaskiModelu } from "./wlosy/wlosyModelu"; // 2.1.13: opaska na włosy jak na portrecie
-import type { Rig } from "./pilkarzModel";
+import { BRZEG_GETRA_Y, type Rig } from "./pilkarzModel";
 import { profil, materialPierscienia, type UniformyOpaski } from "./opaski3d"; // 2.1.14: frotki i bandaże — ten sam pierścień i rysunek co opaski na ochraniaczach
 import { teksturaNapisuMarki } from "./teksturaLogo";
 import { opaskaNaRekaw } from "../../engine/generatorNaszywek/rekawy";
@@ -322,11 +322,39 @@ export const SIATKI_GETRA_NAD_KOLANEM = ["getrNadKolano2110", "sciagaczGetra2110
 export function getryNadKolanemWariantu(rig: Rig, kolor: string, wariant: string, gora: number, lekka: boolean) {
   const skora = czesciSiatki(rig, ["Skora"])[0]; if (!skora) return;
   for (const st of skora.children.filter((c) => (SIATKI_GETRA_NAD_KOLANEM as readonly string[]).includes(c.name))) skora.remove(st);
+  // 2.1.27 [postac] (G135): postać 4K (pod getrem prawdziwa skóra, uPod) — nad kolanem JEDNA widoczna warstwa: dzianina malowana
+  // na skórze (bielizna3d, uGetOd–uGetDo z malowanym ściągaczem), bez osobnego rękawa i ściągacza. Rękaw 8 mm nad skórą w zgięciu
+  // kolana przenikał się z pomalowaną skórą (łaty, poszarpana linia przez udo, „płetwy” za kolanem). Starszy model — rękaw jak w G47.
   if (wariant === "nadKolano") getryNadKolanem(rig, kolor, gora, lekka);
+  // G135 cz. 5: getr z powierzchni nogi — widoczna wysokość to próg shadera getra (odrzucenie nad nim), ten sam dla wszystkich LOD 0
+  if (getrZeSkory4k(rig)) { const prog = goraGetra4k(wariant, gora); rig.korzen.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || m.userData.czesc !== "Getry") return; const u = (m.material as THREE.Material).userData?.uProg as { value: number } | undefined; if (u) u.value = prog; }); }
+}
+/** G135 cz. 3: pas dzianiny getra malowany na skórze [od, do] (m, poza spoczynkowa) albo null. Postać 4K: „do kolana” — nic (nad
+ *  brzegiem pod rzepką odsłonięta skóra), „nad kolano” — od pierścienia getra (0,48 m) do góry wariantu. Starszy model: jak 2.1.11
+ *  (0,49 m → góra, gdy getr sięga nad siatkę). Jedno miejsce dla ubior3d.getryKompletu i sprzet3d (nawyk). */
+export function pasGetraNaSkorze(rig: Rig, wariant: string, gora: number): { od: number; do: number; ukryj: boolean } | null {
+  // G135 cz. 5: getr 4K z powierzchni nogi (getrZeSkory) — skóra pod nim UKRYTA (nic nie przebija), getr jedną warstwą do brzegu
+  if (getrZeSkory4k(rig)) return { od: 0.05, do: goraGetra4k(wariant, gora) - 0.002, ukryj: true };
+  if (wariant === "zrolowane" || gora <= WYS_SIATKI_GETRA + 0.001) return null;
+  if (!getrNaSkorze4k(rig)) return { od: 0.49, do: gora, ukryj: false };
+  return wariant === "nadKolano" ? { od: 0.3, do: gora, ukryj: false } : null;
+}
+/** G135 cz. 5: widoczny górny brzeg getra 4K (m, poza spoczynkowa): do kolana — pod rzepką, nad kolano / zrolowany — z wariantu. */
+export function goraGetra4k(wariant: string, gora: number): number { return wariant === "doKolana" ? BRZEG_GETRA_Y : gora; }
+/** G135 cz. 5: czy getr postaci to siatka z powierzchni nogi (getrZeSkory.ts). */
+export function getrZeSkory4k(rig: Rig): boolean {
+  let tak = false; rig.korzen.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && m.userData.czesc === "Getry" && (m.userData.zeSkory || m.geometry.userData?.zeSkory)) tak = true; });
+  return tak;
+}
+/** G135: czy getr postaci leży na prawdziwej skórze (model 4K, uPod = 1 w materiale getra — pilkarzModel). */
+export function getrNaSkorze4k(rig: Rig): boolean {
+  let tak = false;
+  rig.korzen.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && m.userData.czesc === "Getry" && (((m.material as THREE.Material).userData?.uPod?.value as number | undefined) ?? 0) > 0.5) tak = true; });
+  return tak;
 }
 /** Getry nad kolano: rękaw getra od kolana do `gora` + ściągacz (ciemniejszy pas) — geometria (też WebGPU). */
 export function getryNadKolanem(rig: Rig, kolor: string, gora: number, lekka: boolean) {
-  const skora = czesciSiatki(rig, ["Skora"])[0]; if (!skora) return;
+  const skora = czesciSiatki(rig, ["Skora"])[0]; if (!skora || getrNaSkorze4k(rig)) return; // G135: 4K — jedna warstwa (dzianina na skórze)
   const wp = (skora as THREE.Mesh).morphTargetInfluences; // morfy budowy osoby (ciało 4K)
   // G47: jeden ciągły getr — rękaw zaczyna się 3,5 cm niżej, na getrze (zakładka 1,2 mm nad jego dzianiną), odstęp od skóry narasta
   // do 6 mm 3,5 cm nad krawędzią siatki getra (dawniej osobna, szersza rura od 0,495 m ze schodkiem w połowie łydki)

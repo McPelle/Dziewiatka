@@ -830,3 +830,14 @@ Opis zmian tej wersji (bez pełnej tabeli audytu). Nic nie budowano od nowa — 
 - Bramkarz po paradzie zostaje na piasku 1,4 s (`scenaMeczuFP.LEZENIE_PO_PARADZIE_PLAZA`, MODEL).
 - Słońce: data meczu z terminarza ligi plażowej (`L.terminy`), godzina 13:00 (`GODZINA_MECZU_PLAZA`, MODEL — silnik nie podaje godzin), położenie słońca z planu pory (tv/slonce) zamiast stałego położenia 11 × 11 — krótkie, ostre cienie.
 - Ślady i nierówności piasku na całym boisku (terenPiasku, 2.1.19), powtórka gola, reakcja trybun i belka strzelca (OprawaZdarzenFP) — były, bez zmian.
+
+### Punkty za mecz na plaży (G118, 2.1.27)
+- 3 — zwycięstwo w czasie gry, 2 — po dogrywce, 1 — po rzutach karnych, 0 — porażka. Rozgrywki krajowe: regulamin rozgrywek piłki plażowej
+  PZPN 2026, art. 8 ust. 1 (MP: art. 2 ust. 3 pkt 2 i art. 8). Turnieje międzynarodowe i klubowe (BSWW): zasady na beachsoccer.com
+  („Laws of the game”, sprawdzone 25.12.2026) — ta sama punktacja. Jedna reguła w `liga.punktyFP`, `finaly.tabelaGrupyMP`,
+  `puchar.tabelaGrupyPP` i `turniej.tabelaT`; test w sekcji 100 (wszystkie kariery tym samym modułem).
+
+### Prawdziwe kadry — dane (G61, 2.1.27)
+- `src/data/kadryFutsalFE.ts`: kadry i trenerzy 16 drużyn Futsal Ekstraklasy (270 zawodników) z oficjalnego serwisu ligi futsalekstraklasa.pl (odczyt 25.12.2026). Etykieta strony „Aktualny sezon 2027/2028” jest błędna — kadry to sezon **2026/27**: strony klubów (piastgliwice.com „Sezon 26/27”, legiafutsal.com „Sezon 2026/27”, jagielloniafutsal.pl „Kadra sezon 2026/2027”, bts.rekord.com.pl — komunikaty z XII 2026 o sezonie 2026/27) i protokoły meczów ligi z 29.08–03.10.2026 mają tych samych zawodników z tymi samymi numerami i tych samych trenerów.
+- `src/data/kadryPolskiFP.ts`: reprezentacja Polski w piłce plażowej — trener Andrzej Szłapa (BSWW beachsoccer.com, zgodnie Wikipedia pl), skład meczu z 24.05.2026 (EBSL, BSWW — nazwiska bez imion i klubów). Futsal: trener i powołania tylko w Wikipedii (pl, en) — luka.
+- Oba pliki nie są jeszcze podłączone do świata gry (luki i plan podłączenia — `docs/LUKI_HALA_PLAZA.md`).

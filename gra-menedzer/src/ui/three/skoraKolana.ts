@@ -1,0 +1,88 @@
+// 2.1.27 [postac] (G135 cz. 4, „jeden zawodnik do końca”): zagęszczenie skóry kolana postaci 4K.
+// Skóra modelu pod dawnym getrem (0,45–0,53 m) miała kilkanaście wierzchołków na pas — była zawsze zakryta. Żeby brzeg getra
+// „do kolana” mógł zejść pod rzepkę (odsłonięta skóra nad nim), w pasie KOLANO_OD–KOLANO_DO dzielimy krawędzie dłuższe niż
+// MAX_KRAWEDZ (do 3 przebiegów). Decyzja o podziale zapada dla KRAWĘDZI (oba końce w pasie, długość), więc trójkąty po obu
+// stronach — także przez szwy UV (te same położenia, inne indeksy) — dzielą ją tak samo: bez szczelin i T-złączy.
+// Nowy wierzchołek: środek krzywej PN (normalne zespawane po położeniu) — skóra się wygładza, a nie tylko gęstnieje; UV,
+// wagi kości (4 największe) i wszystkie delty morfów (budowa z DNA) interpolowane. Stare wierzchołki i ich kolejność bez zmian
+// (indeksy używane gdzie indziej zostają ważne). Tylko siatka LOD 0 („Skora” bez atrybutu _czesc) — dalekie LOD-y bez zmian.
+import * as THREE from "three";
+
+export const KOLANO_OD = 0.42, KOLANO_DO = 0.56;
+const MAX_KRAWEDZ = 0.012, PRZEBIEGI = 3, X_NOGI = 0.3;
+const GOTOWE = new WeakSet<THREE.BufferGeometry>();
+
+/** Zagęszcza skórę kolana we wspólnej geometrii modelu (raz). Zwraca liczbę dodanych wierzchołków. */
+export function zageszczSkoreKolana(korzen: THREE.Object3D): number {
+  let sk: THREE.Mesh | undefined;
+  korzen.traverse((o) => { const m = o as THREE.Mesh; if (!sk && m.isMesh && (m as THREE.SkinnedMesh).isSkinnedMesh && (m.material as THREE.Material | undefined)?.name === "Skora" && !m.geometry.getAttribute("_czesc")) sk = m; });
+  const g = sk?.geometry; if (!g || GOTOWE.has(g) || !g.getIndex()) return 0;
+  GOTOWE.add(g);
+  const start = g.getAttribute("position").count;
+  for (let p = 0; p < PRZEBIEGI; p++) if (!przebieg(g)) break;
+  g.computeBoundingBox(); g.computeBoundingSphere();
+  return g.getAttribute("position").count - start;
+}
+
+function przebieg(g: THREE.BufferGeometry): boolean {
+  const P = g.getAttribute("position"), N = g.getAttribute("normal"), UV = g.getAttribute("uv"), SI = g.getAttribute("skinIndex"), SW = g.getAttribute("skinWeight");
+  const morfy = (g.morphAttributes.position ?? []) as (THREE.BufferAttribute | THREE.InterleavedBufferAttribute)[];
+  const mN = (g.morphAttributes.normal ?? []) as (THREE.BufferAttribute | THREE.InterleavedBufferAttribute)[];
+  const I = g.getIndex()!, n0 = P.count;
+  const wPasie = (i: number) => { const y = P.getY(i); return y >= KOLANO_OD && y <= KOLANO_DO && Math.abs(P.getX(i)) < X_NOGI; };
+  // normalne zespawane po położeniu (szwy UV)
+  const klucz = (i: number) => `${Math.round(P.getX(i) * 1e5)},${Math.round(P.getY(i) * 1e5)},${Math.round(P.getZ(i) * 1e5)}`;
+  const sumN = new Map<string, THREE.Vector3>();
+  for (let i = 0; i < n0; i++) { if (!wPasie(i)) continue; const k = klucz(i); (sumN.get(k) ?? sumN.set(k, new THREE.Vector3()).get(k)!).add(new THREE.Vector3(N.getX(i), N.getY(i), N.getZ(i))); }
+  const nor = (i: number) => (sumN.get(klucz(i)) ?? new THREE.Vector3(N.getX(i), N.getY(i), N.getZ(i))).clone().normalize();
+  const pos = (i: number) => new THREE.Vector3(P.getX(i), P.getY(i), P.getZ(i));
+  // krawędzie do podziału → indeks nowego wierzchołka
+  const ek = (a: number, b: number) => (a < b ? a * 1e6 + b : b * 1e6 + a), srodki = new Map<number, number>(), nowe: [number, number][] = [];
+  const tri = I.count / 3;
+  for (let t = 0; t < tri; t++) for (let k = 0; k < 3; k++) {
+    const a = I.getX(t * 3 + k), b = I.getX(t * 3 + ((k + 1) % 3)), q = ek(a, b);
+    if (srodki.has(q) || !wPasie(a) || !wPasie(b) || pos(a).distanceTo(pos(b)) <= MAX_KRAWEDZ) continue;
+    srodki.set(q, n0 + nowe.length); nowe.push([a, b]);
+  }
+  if (!nowe.length) return false;
+  const n1 = n0 + nowe.length;
+  const kop = (a: THREE.BufferAttribute | THREE.InterleavedBufferAttribute, c: number, Typ: { new (n: number): ArrayLike<number> & { [i: number]: number } } = Float32Array as never) => {
+    const o = new Typ(n1 * c); for (let i = 0; i < n0; i++) for (let j = 0; j < c; j++) o[i * c + j] = a.getComponent(i, j); return o; };
+  const oP = kop(P, 3) as Float32Array, oN = kop(N, 3) as Float32Array, oUV = UV ? (kop(UV, 2) as Float32Array) : null;
+  const oSI = kop(SI, 4, (SI.array.constructor as never) ?? Uint16Array), oSW = kop(SW, 4) as Float32Array;
+  const oM = morfy.map((m) => kop(m, 3) as Float32Array), oMN = mN.map((m) => kop(m, 3) as Float32Array);
+  nowe.forEach(([a, b], k) => {
+    const i = n0 + k, A = pos(a), B = pos(b), Na = nor(a), Nb = nor(b);
+    // środek krzywej PN: (A + B)/2 − (wAB·Na + wBA·Nb)/8, w = (drugi − pierwszy)·N
+    const wab = B.clone().sub(A).dot(Na), wba = A.clone().sub(B).dot(Nb);
+    const M = A.clone().add(B).multiplyScalar(0.5).sub(Na.clone().multiplyScalar(wab / 8)).sub(Nb.clone().multiplyScalar(wba / 8));
+    oP.set([M.x, M.y, M.z], i * 3);
+    const nn = new THREE.Vector3(oN[a * 3] + oN[b * 3], oN[a * 3 + 1] + oN[b * 3 + 1], oN[a * 3 + 2] + oN[b * 3 + 2]).normalize(); oN.set([nn.x, nn.y, nn.z], i * 3);
+    if (oUV) { oUV[i * 2] = (oUV[a * 2] + oUV[b * 2]) / 2; oUV[i * 2 + 1] = (oUV[a * 2 + 1] + oUV[b * 2 + 1]) / 2; }
+    const w = new Map<number, number>(); for (const v of [a, b]) for (let j = 0; j < 4; j++) { const x = oSW[v * 4 + j] * 0.5; if (x > 0) w.set(oSI[v * 4 + j], (w.get(oSI[v * 4 + j]) ?? 0) + x); }
+    const top = [...w].sort((x, y) => y[1] - x[1]).slice(0, 4), s = top.reduce((x, y) => x + y[1], 0) || 1;
+    for (let j = 0; j < 4; j++) { oSI[i * 4 + j] = top[j]?.[0] ?? 0; oSW[i * 4 + j] = top[j] ? top[j][1] / s : 0; }
+    for (const arr of [...oM, ...oMN]) for (let j = 0; j < 3; j++) arr[i * 3 + j] = (arr[a * 3 + j] + arr[b * 3 + j]) / 2;
+  });
+  // nowe trójkąty w kolejności starych (grupy materiałów zachowane)
+  const oI: number[] = [], ile = new Int32Array(tri);
+  for (let t = 0; t < tri; t++) {
+    const v = [I.getX(t * 3), I.getX(t * 3 + 1), I.getX(t * 3 + 2)], m = [0, 1, 2].map((k) => srodki.get(ek(v[k], v[(k + 1) % 3])) ?? -1), d = m.filter((x) => x >= 0).length, przed = oI.length;
+    if (d === 0) oI.push(v[0], v[1], v[2]);
+    else if (d === 3) oI.push(v[0], m[0], m[2], m[0], v[1], m[1], m[2], m[1], v[2], m[0], m[1], m[2]);
+    else if (d === 1) { const k = m.findIndex((x) => x >= 0); const a = v[k], b = v[(k + 1) % 3], c = v[(k + 2) % 3]; oI.push(a, m[k], c, m[k], b, c); }
+    else { const k = m.findIndex((x) => x < 0); // krawędź k (v[k]→v[k+1]) bez podziału
+      const a = v[k], b = v[(k + 1) % 3], c = v[(k + 2) % 3], mbc = m[(k + 1) % 3], mca = m[(k + 2) % 3];
+      oI.push(mca, mbc, c, a, b, mbc, a, mbc, mca); }
+    ile[t] = (oI.length - przed) / 3;
+  }
+  const wezAttr = (src: THREE.BufferAttribute | THREE.InterleavedBufferAttribute, arr: ArrayLike<number>, c: number) => new THREE.BufferAttribute(arr as never, c, src.normalized);
+  g.setAttribute("position", wezAttr(P, oP, 3)); g.setAttribute("normal", wezAttr(N, oN, 3)); if (UV && oUV) g.setAttribute("uv", wezAttr(UV, oUV, 2));
+  g.setAttribute("skinIndex", wezAttr(SI, oSI, 4)); g.setAttribute("skinWeight", wezAttr(SW, oSW, 4));
+  if (morfy.length) g.morphAttributes.position = oM.map((a, k) => { const b = new THREE.BufferAttribute(a, 3); b.name = morfy[k].name; return b; });
+  if (mN.length) g.morphAttributes.normal = oMN.map((a, k) => { const b = new THREE.BufferAttribute(a, 3); b.name = mN[k].name; return b; });
+  g.setIndex(n1 > 65535 ? new THREE.Uint32BufferAttribute(oI, 1) : new THREE.Uint16BufferAttribute(oI, 1));
+  if (g.groups.length) { const pref = new Int32Array(tri + 1); for (let t = 0; t < tri; t++) pref[t + 1] = pref[t] + ile[t];
+    for (const gr of g.groups) { const t0 = gr.start / 3, t1 = Math.min(tri, (gr.start + gr.count) / 3); gr.start = pref[t0] * 3; gr.count = (pref[t1] - pref[t0]) * 3; } }
+  return true;
+}

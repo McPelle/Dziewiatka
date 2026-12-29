@@ -50,6 +50,7 @@ import { epokaPoSezonie, miejscowosciOkregu, migawkaEpoki, nadajTozsamosc, nazwa
 import { stanSwiata } from "./generatorSwiata/stan";
 import { zakazTransferow } from "./wydzialGier";
 import { pzpnPoKolejce, pzpnPrzedKolejka, pzpnPrzedSkladem } from "./pzpnCykl";
+import { osobyFunkcyjne } from "./protokolMeczu"; // P47
 import { zastosujReformePkr } from "./przepisyPzpn/reformaPkr";
 import { aktualizujKronike } from "./dziennik";
 import { serwisKolejki } from "./serwisKraj";
@@ -91,7 +92,7 @@ import { maksGrupyZpn, ograniczWzrostGrupy } from "./liczebnoscGrupZpn";
 import { odrealnijImiennikow, odrealnijKluby } from "./osobyGenerowane/straz";
 import { nazwaLigi as oficjalnaLigi } from "../data/nazwyLigOficjalne";
 import { brakLicencjiNaAwans, brakLicencjiNaAwansKlubu, LIC_POJEMNOSC as LIC_POJEMNOSC_PZPN, minPojemnoscLicencji, pojemnoscMeczowa } from "./licencjaKlubu";
-import { premieUmowyAI } from "./aiKlubu/premieUmowy";
+import { premieUmowyAI, premieUmowyBezNegocjacji } from "./aiKlubu/premieUmowy";
 import { rozliczObietnice } from "./rozmowy";
 import { tydzienRozmow } from "./generatorRozmow/swiatReaguje";
 import { dataOkresu, dniRazem, rozpocznijOkres } from "./okres";
@@ -148,7 +149,7 @@ import { mnoznikRozwojuTalentu, profilujTalent, rocznyPrzegladTalentow } from ".
 import { rocznyRozwojCiala } from "./budowaGra";
 import { awanseSpadkiJun, dokonczLigiJun, inicjujRozgrywkiJun, juniorKolejka, tabelaJun } from "./ligaJuniorow";
 import { maKontraktAkademii, sezonAkademii } from "./akademia";
-import { dataMeczuKolejki, dateKolejki, dzienMeczuTygodnia, kalendarzSzczebla, okresyDlaPoziomu, oknoTransferowe, rokJesieni, type InfoOkna, polowaLigi } from "./kalendarz";
+import { dataMeczuKolejki, dateKolejki, dzienMeczuTygodnia, kalendarzSzczebla, okresyDlaPoziomu, oknoTransferowe, rokJesieni, type InfoOkna, polowaLigi, poniedzialekTygodnia } from "./kalendarz";
 import { odlegloscDrogowa } from "../data/miasta";
 import { odswiezRynekTestow, rozwojTestow, sprzatnijRynekTestow } from "./testy";
 import { nagrodyIndywidualneSezonu, nagrodyMiesieczne, plebiscytPilkiNoznej, sezonNagrody, trofeaKoncaSezonu, trofeumPucharu } from "./nagrody";
@@ -182,6 +183,7 @@ import { zpnSciezki, zpnGracza } from "./zpn";
 import { koniecSezonuRynku, prowizjaAgentaDla, transferRynkuAI, wiescRynku, wypozyczenieRynkuAI } from "./generatorRynku";
 import { limitWypozyczenPro, wolnoWypozyczycAI } from "./rynekTransferowy/przepisy";
 import { maPrawoGracza, progZakupuAI } from "./rynekTransferowy/operacje";
+import { zapiszWplywZPrawa } from "./rynekTransferowy/stan";
 import { kasaStartu } from "./generatorFinansow/stawki";
 import { komunikatSkaliGT, migrujSkaleGT } from "./generatorFinansow/migracja";
 import { budzetKlubu, debetSekcjiNaMatke, hamulecNadwyzki, karaZaDlug, PRAWA_TV, przelomSezonuFinanse, rozliczKolejkeAI, SPONSOR_MIN, narzutSezonuGracza, nagrodyKoncaSezonuAI, placeWyplacane, premiaSamorzaduZaAwans, premieZwyciestwAmatorow, wlascicielKlubu, wplywyKolejkiGraczaKsiega, wplywyStaleGracza } from "./generatorFinansow";
@@ -510,6 +512,8 @@ export function* rozpocznijKariereEtapami(s: StanGry, klubId: string): Generator
   const zmianaKlubu = s.mojKlub !== klubId;
   // data „dziś” u poprzedniego klubu — nowy klub przejmujesz tego samego dnia (kalendarz nie cofa się i nie przeskakuje)
   const nrDniaPrzed = zmianaKlubu && !poczatek && !s.okres && !s.koniecSezonu && s.mojKlub && s.kluby[s.mojKlub] ? nrDnia(dataGry(s)) : null;
+  // G136 (sekcja 351): „dziś” przed zmianą klubu także po ostatniej kolejce (przed przełomem) — liga nowego klubu mogła skończyć sezon wcześniej
+  const dataPrzed = zmianaKlubu && !poczatek && !s.okres && s.mojKlub && s.kluby[s.mojKlub] ? dataGry(s) : null;
   // Odchodząc z klubu zostawiasz jego akademię: juniorzy poprzedniego klubu nie są już prowadzeni przez grę (nie „zamarzają").
   if (zmianaKlubu && s.mojKlub && s.kluby[s.mojKlub]) { const stary = s.kluby[s.mojKlub]; for (const id of stary.juniorzy ?? []) delete s.zawodnicy[id]; stary.juniorzy = []; for (const id of stary.testowani ?? []) { const z = s.zawodnicy[id]; if (z) { z.test = undefined; if (!z.klubId && !s.wolni.includes(id)) s.wolni.push(id); } } stary.testowani = []; if (s.budowy?.length) { wiadomosc(s, `🏗 Budowy na stadionie ${dopKlubu(stary.nazwa)} prowadzi dalej tamtejszy zarząd — nie przechodzą z Tobą do nowego klubu.`); s.budowy = []; } }
   // SIL-014: przejęcie innego klubu w trakcie / po sezonie — europejskie puchary, droga w Pucharze Polski, kwalifikacja do STS PP,
@@ -586,6 +590,8 @@ export function* rozpocznijKariereEtapami(s: StanGry, klubId: string): Generator
     if (razem !== dniRazem(o)) { if (razem - o.dniUrlopu < 1) o.dniUrlopu = Math.max(0, razem - 1); o.dniPrzygotowan = razem - o.dniUrlopu; }
   }
   if (nrDniaPrzed != null) hakKalendarzaZmianyKlubu?.(s, nrDniaPrzed); // wyrównanie kalendarza do terminarza ligi nowego klubu (dzien.ts)
+  if (dataPrzed && s.koniecSezonu && !s.okres && nrDnia(dataGry(s)) < nrDnia(dataPrzed)) // po sezonie w lidze nowego klubu: zostaje dzień przejęcia (przełom i lato liczą się od niego)
+    s.dataKoncaSezonu = `${dataPrzed.getFullYear()}-${String(dataPrzed.getMonth() + 1).padStart(2, "0")}-${String(dataPrzed.getDate()).padStart(2, "0")}`;
   try { zapewnijLudziSwiata(s); } catch (e) { console.warn("ludzie świata — start", e); } // łatka 1.6.7: ludzie ligi klubu (oba tryby)
   // sesja 7 (audyt 10 sezonów): osoby urodzone przy starcie kariery (kluby Pucharu Polski, akademia, kadry rywali) — unikalne
   // od razu, zanim gracz je zobaczy; wcześniej dopiero przejście pierwszego dnia zmieniało imiona już pokazanych osób (71–189
@@ -622,7 +628,7 @@ function zapewnijBramkarza(s: StanGry) {
 /** Losuje nieobecności amatorów (klasa okręgowa i niżej) przed kolejką i ustawia skład. */
 /** Premie kontraktowe za gole i występy (z negocjacji transferowych) — od ostatniego rozliczenia. SIL-034: wołane też
  *  w nowySezon przed wyzerowaniem statystyk, żeby ostatnia kolejka sezonu nie przepadała. */
-function rozliczPremieKontraktowe(s: StanGry) {
+export function rozliczPremieKontraktowe(s: StanGry) { // eksport: tester klauzul (P67)
   // 2.1.19 P76: każdy klub (gracz i AI) płaci premie z umów za gole i występy — z księgi („premie”)
   let moja = 0;
   for (const z of Object.values(s.zawodnicy)) {
@@ -1660,6 +1666,7 @@ function meczKolejki(s: StanGry, liga: Liga, r: number, dom: string, gosc: strin
       // P47 (2.1.22, sesja 2): składy obu drużyn i widzowie do protokołu meczu (engine/protokolMeczu) — sim i na żywo
       w.sklady = live ? { dom: { xi: [...live.dom.start], lawka: [...new Set([...live.dom.lawka, ...live.dom.zagrali.filter((id) => !live.dom.start.includes(id))])] }, gosc: { xi: [...live.gosc.start], lawka: [...new Set([...live.gosc.lawka, ...live.gosc.zagrali.filter((id) => !live.gosc.start.includes(id))])] } }
         : { dom: { xi: [...dD.sklad] }, gosc: { xi: [...dG.sklad] } }; w.widzowie = widzowie;
+      w.lawkaSztab = { dom: osobyFunkcyjne(s, w.dom), gosc: osobyFunkcyjne(s, w.gosc) }; // P47 (2.1.26): osoby funkcyjne na ławce w dniu meczu
       uzgodnij(s, "kary", "mecz-sankcje"); // księga (1.4.2): kary Komisji Ligi za oprawy/pirotechnikę i rachunki za zniszczenia kibiców — wcześniej „Pozostałe”
       po_meczu(s, w.dom === s.mojKlub, w.gd, w.gg, w.dom, w.gosc);
       uzgodnij(s, "premie", "po-meczu");
@@ -2668,6 +2675,7 @@ function poZaleglym(s: StanGry, liga: Liga, r: number, w: Wynik) {
 }
 
 export function nowySezon(s: StanGry) {
+  const ostatniDzien = (() => { try { return dataGry(s); } catch { return undefined; } })(); // G136: ostatni dzień starego sezonu — przed awansami (data ze szczebla, na którym klub grał)
   rozegrajZalegle(s, null); // 2.1.22: zaległe mecze — najpóźniej przed rozliczeniem sezonu (np. koniec sezonu po zmianie klubu)
   wlaczPrzelozenia(s); // 2.1.22: zaległe mecze w terminie zastępczym — stary zapis od nowego sezonu
   try { zamrozStalych(s); } catch { /* sesja 7: imiona osób stałych do narodzin ludzi świata w tym przełomie — zanim gałęzie trybu rozejdą losowania */ }
@@ -2677,7 +2685,10 @@ export function nowySezon(s: StanGry) {
   try { rozliczSezonSedziow(s); } catch { /* generator sędziów nie może zatrzymać zmiany sezonu */ } // kolegium: awanse/spadki sędziów
   try { zapewnijPrzynaleznosc(s); } catch { /* przynależność nie może zatrzymać zmiany sezonu */ } // kluby dodane w trakcie sezonu (klub gracza, rezerwy)
   const mZap = (() => { try { return migawkaZapisow(s); } catch { return {}; } })(); // 2.1.9: zapisy umów — stan przed awansami i spadkami
-  try { nowySezonWlasciwy(s); } finally { wprowadzoneTeraz = new Set(); /* lista jednego przełomu — nie przechodzi do następnego ani do innej gry */ for (const id of Object.keys(s.kluby)) { unikalneNazwiska(s, id); uzupelnijNumery(s, s.kluby[id]); } przytnijDoJednejRundy(s); }
+  const styk = (() => { try { return migawkaStykuAI(s); } catch { return undefined; } })(); // G136 (sekcja 352): koniec lig klubów AI — przed awansami i spadkami
+  try { nowySezonWlasciwy(s, ostatniDzien); } finally { wprowadzoneTeraz = new Set(); /* lista jednego przełomu — nie przechodzi do następnego ani do innej gry */ for (const id of Object.keys(s.kluby)) { unikalneNazwiska(s, id); uzupelnijNumery(s, s.kluby[id]); } przytnijDoJednejRundy(s); }
+  if (styk) { const zmiany: Record<string, number> = {}; for (const [id, p] of Object.entries(styk.poziomy)) { const k = s.kluby[id]; if (k && k.poziom !== p) zmiany[id] = p; }
+    s.stykSezonuAI = { sezon: s.sezon, dni: styk.dni, zmiany }; } // G136: ramy lata klubów AI (generatorOkresuPrzygotowawczego/terminy.najwczesniejKlubu)
   try { zmianySwiataNaDzis(s); } catch { /* sesja 7: zmiany prawdziwego świata od nowego sezonu (nazwy lig i klubów, przepisy) */ }
   try { rozliczZapisySezonu(s, mZap, (zid) => s.karieraZawodnika?.zawodnikId === zid); } catch (e) { console.warn("Zapisy umów po sezonie", e); } // premie za awans/utrzymanie/występy/lojalność, obniżka i klauzula po spadku
   try { realniOdchodzaPoSpadku(s, (z, kl) => zapiszTransfer(s, z, kl, undefined, "rozwiazanie")); } catch { /* łowca N24: prawdziwi zawodowcy nie zostają w IV lidze i niżej po spadku klubu */ }
@@ -2765,7 +2776,17 @@ function wyzszyZespolWLidze(s: StanGry, k: Klub, ids: string[]): boolean {
   return ids.some((x) => x !== k.id && s.kluby[x]?.rezerwaDla === k.rezerwaDla && numerZespolu(s.kluby[x]) < n);
 }
 
-function nowySezonWlasciwy(s: StanGry) {
+/** G136 (sekcja 352): ostatni dzień sezonu każdego szczebla (jak dataGry po ostatniej kolejce: poniedziałek po tygodniu ostatniej
+ *  kolejki) i szczebel każdego klubu przed awansami i spadkami — lato klubu AI rusza najwcześniej dzień po końcu JEGO ligi. */
+function migawkaStykuAI(s: StanGry): { dni: Record<number, string>; poziomy: Record<string, number> } {
+  const dni: Record<number, string> = {};
+  for (const lg of s.ligi) { const n = lg.terminarz.length; if (n < 1) continue;
+    const d = poniedzialekTygodnia(dateKolejki(s.sezon, n, n - 1, kalendarzSzczebla(lg.nazwa, lg.poziom))); d.setDate(d.getDate() + 7);
+    dni[lg.poziom] = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
+  const poziomy: Record<string, number> = {}; for (const k of Object.values(s.kluby)) if (s.ligi[k.poziom - 1]?.kluby.includes(k.id)) poziomy[k.id] = k.poziom;
+  return { dni, poziomy };
+}
+function nowySezonWlasciwy(s: StanGry, ostatniDzien?: Date) {
   wprowadzoneTeraz = new Set();
   wyczyscAwanseSpozaStrefy(s.sezon); // generatorAwansowSpadkow: rejestr awansów spoza strefy (rezerwy, uzupełnienie) — dla testów gry
   skautingNowySezon(s);
@@ -3551,7 +3572,10 @@ function nowySezonWlasciwy(s: StanGry) {
   przelomSezonuFinansow(s); // księga finansów (+ monitoring kosztów kadry UEFA): domknięcie sezonu (sumy kategorii → historia)
   s.sezon++;
   dotacjaGminy(s); // klub amatorski: dotacja z gminy na nowy sezon
-  if (!s.zwolniony) rozpocznijOkres(s, "lato"); // okres letni: urlop + przygotowania (sparingi, obóz, testy)
+  // okres letni: urlop + przygotowania (sparingi, obóz, testy). G136 (sekcja 351): także gdy trener jest bez pracy, a lato mija w
+  // tydzienSwiata (karuzelaTrenerska/bezPracy — klub prowadzi AI) — wcześniej bez okresu kalendarz skakał w jednym „tygodniu”
+  // z końca maja do 1. kolejki (8 tygodni lata), a oferta w lipcu trafiała w sezon bez przygotowań. Jak po zwolnieniu po sezonie.
+  if (s.kluby[s.mojKlub]) rozpocznijOkres(s, "lato", ostatniDzien);
   // Jubileusz klubu: okrągła rocznica założenia (25/50/75/100…) — mecz gali, oprawa kibiców, zastrzyk entuzjazmu.
   { const mk = s.kluby[s.mojKlub];
     if (mk?.zalozony) {
@@ -3584,6 +3608,7 @@ function nowySezonWlasciwy(s: StanGry) {
   s.kolejka = 0;
   s.tydzienPrzerwy = 0; // przerwa reprezentacyjna (dzien.ts) nie przechodzi na nowy sezon
   s.koniecSezonu = false;
+  if (s.dataKoncaSezonu) delete s.dataKoncaSezonu; // G136: dzień przejęcia po sezonie — już w ostatnimDniu (nowySezon)
   s.oferty = [];
   s.xiHistoria = [];
   s.xiKolejki = undefined;
@@ -4993,6 +5018,7 @@ export function wyplacUdzialOdsprzedazy(s: StanGry, ods: { klubId: string; proc:
   const sprz = sprzedajacyId ? s.kluby[sprzedajacyId] : undefined;
   if (sprz) { sprz.kasa -= payout; ksieguj(s, sprz.id, -payout, "transfery"); }
   if (sprz && sprz.id === s.mojKlub) wiadomosc(s, `📄 Klauzula odsprzedaży: ${zl(payout)} (${ods.proc}%) trafia do ${dopKlubu(benef.nazwa)} z transferu ${kto}.`);
+  if (benef.id === s.mojKlub) zapiszWplywZPrawa(s, { n: kto, typ: "odsprzedaz", kw: payout, proc: ods.proc, gdzie: gdzie || (sprz ? sprz.nazwa : undefined) }); // P68
   if (benef.id === s.mojKlub) wiadomosc(s, `📄 Klauzula odsprzedaży: ${kto} zmienia klub${gdzie ? ` ${gdzie}` : sprz ? ` (sprzedaje ${sprz.nazwa})` : ""} za ${zl(cena)} — ${ods.proc}% kwoty, ${zl(payout)}, wpływa do Waszej kasy.`);
   return payout;
 }
@@ -5073,6 +5099,7 @@ export function kup(s: StanGry, zawodnikId: string): string | null {
   z.pensja = pensja;
   z.kontraktTyp = kontraktTyp(moj.poziom);
   z.kontraktDo = koniecUmowy(s, dlug, z.wiek);
+  premieUmowyBezNegocjacji(s, z, moj); // P67: premie i zapisy z oczekiwań zawodnika (jak w negocjacjach i umowach AI)
   if (!z.agent && maAgenta(moj.poziom)) z.agent = losujAgenta(moj.poziom); // u zawodowców pojawia się agent
   moj.zawodnicy.push(z.id);
   przejscieDoKlubu(s, z, moj.nazwa);
@@ -5109,6 +5136,7 @@ export function wykupKlauzula(s: StanGry, zawodnikId: string): string | null {
   moj.kasa -= koszt;
   z.klubId = moj.id; z.pensja = pensja; z.kontraktTyp = kontraktTyp(moj.poziom); z.kontraktDo = koniecUmowy(s, dlug, z.wiek);
   const kwota = z.klauzula; delete z.klauzula; // nowy klub negocjuje własne warunki — stara klauzula znika
+  premieUmowyBezNegocjacji(s, z, moj); // P67: premie i zapisy z oczekiwań zawodnika (jak w negocjacjach i umowach AI)
   if (!z.agent && maAgenta(moj.poziom)) z.agent = losujAgenta(moj.poziom);
   moj.zawodnicy.push(z.id);
   przejscieDoKlubu(s, z, moj.nazwa);

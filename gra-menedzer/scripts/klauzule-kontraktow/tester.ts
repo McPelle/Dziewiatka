@@ -5,13 +5,23 @@
 //    i wiadomość dla gracza;
 //  • negocjacja: sprzedający liczy sell-on w wartości oferty (sezon.negocjujTransfer), oferty AI niosą sell-on do umowy;
 //  • klauzula odstępnego: jedna kwota szczebla (rynekTransferowy/wycena → klauzulaKwota) w umowach gracza, AI i kariery zawodnika;
+//  • P67: premie w kontrakcie zawodnika kupionego przez gracza (gol, mecz, podpis, awans, utrzymanie, występy, lojalność)
+//    ustawione w negocjacji i wypłacane tym samym kodem co u klubów AI; zakup bez rozmów (odstępne, odkup) — oczekiwania
+//    zawodnika wg reguły umów AI, premie poprzedniego klubu nie przechodzą;
+//  • P68: dane ekranu „Ile mamy na sprzedanych” zgodne z Zawodnik.odsprzedaz, prawami odkupu/pierwokupu i księgą;
 //  • determinizm: ten sam scenariusz z tym samym ziarnem → identyczny wynik.
 //   npx tsx scripts/klauzule-kontraktow/tester.ts
 import { ustawZiarno } from "../testy-gry/srodowisko"; // MUSI być pierwsze
 import { readFileSync } from "node:fs";
 import { SCIEZKI } from "../../src/data/sciezki";
 import { nowaGra } from "../../src/engine/swiat";
-import { cenaWywolawcza, negocjujTransfer, oknoOtwarte, rozpocznijKariere, wykupKlauzula } from "../../src/engine/sezon";
+import { cenaWywolawcza, negocjujTransfer, oknoOtwarte, rozliczPremieKontraktowe, rozpocznijKariere, wykupKlauzula } from "../../src/engine/sezon";
+import { decyzjaMedyczna, przetworzNegocjacje, zaproponujKontrakt, zlozOferte, type WarunkiKontraktu } from "../../src/engine/transfery";
+import { premieUmowy, premieUmowyAI } from "../../src/engine/aiKlubu/premieUmowy";
+import { migawkaZapisow, rozliczZapisySezonu, ustawZapisy, zapisyZawodnika } from "../../src/engine/kontrakty/zapisy";
+import { prawaZeSprzedazy } from "../../src/engine/rynekTransferowy/prawaZeSprzedazy";
+import { stanRynkuTr } from "../../src/engine/rynekTransferowy/stan";
+import { wykonajOdkup } from "../../src/engine/rynekTransferowy/operacje";
 import { dalejDzien } from "../../src/engine/dzien";
 import { wykonajTransferAI, odsprzedazAI } from "../../src/engine/generatorRynku/umowy";
 import { przyjmijOferteRynku } from "../../src/engine/generatorRynku";
@@ -147,6 +157,75 @@ function scenariusz(ziarno: number) {
       ok(wk.max.klauzula === klauzulaKwota(s, z45, A.poziom), `kariera zawodnika: limit odstępnego klubu = klauzulaKwota szczebla (${wk.max.klauzula} zł)`); }
     ok(odsprzedazAI(21, 2, 1, zawsze) === 10 && odsprzedazAI(30, 1, 2, { ...zawsze, szansa: () => false }) === undefined, "sell-on AI: młody sprzedany wyżej — klub zastrzega udział (reguła odsprzedazAI)"); }
 
+  // P67a) gracz kupuje w negocjacjach i sam ustawia premie: gol, mecz, podpis, awans, utrzymanie, występy, lojalność
+  { const z = zKlubu(C, 3); const pz = m.kasa;
+    const b = zlozOferte(s, z.id, { kwota: Math.max(50_000, cenaWywolawcza(s, z.id) * 4), pensja: 0, lata: 2 });
+    ok(!b, `P67 negocjacja: oferta złożona${b ? ` (${b})` : ""}`);
+    const n = (s.negocjacje ?? []).find((x) => x.zawodnikId === z.id)!;
+    const premie = { bonusGol: 1_234, bonusMecz: 321, premia: 5_000, premiaAwans: 7_000, premiaUtrzymanie: 3_000, wystepyProg: 1, wystepyKwota: 2_000, premiaLojalnosc: 1_500 };
+    for (let i = 0; i < 12 && n && n.etap !== "zakonczona" && n.etap !== "zerwana"; i++) {
+      if (n.etap === "zawodnik" && !n.propozycja) { const w: WarunkiKontraktu = { ...n.zadania!, pensja: Math.round(n.zadania!.pensja * 1.5), ...premie }; zaproponujKontrakt(s, n.id, w); }
+      if (n.uraz) decyzjaMedyczna(s, n.id, "kontynuuj");
+      n.odpowiedz = -1; przetworzNegocjacje(s);
+    }
+    ok(n?.etap === "zakonczona" && z.klubId === m.id, `P67 negocjacja: zawodnik kupiony (${n?.etap}; ${n?.dziennik.at(-1)?.slice(0, 60)})`);
+    ok(z.bonusy?.gol === 1_234 && z.bonusy.mecz === 321, `P67 negocjacja: premie za gola i występ z propozycji gracza w kontrakcie (${JSON.stringify(z.bonusy)})`);
+    const zp = zapisyZawodnika(z);
+    ok(zp?.premiaAwans === 7_000 && zp.premiaUtrzymanie === 3_000 && zp.wystepyKwota === 2_000 && zp.premiaLojalnosc === 1_500 && zp.klubId === m.id, "P67 negocjacja: premie za awans, utrzymanie, występy i lojalność zapisane w kontrakcie z klubem gracza");
+    ok(pz - m.kasa >= n.oferta.kwota + 5_000, `P67 negocjacja: premia za podpis zapłacona przy transferze (${pz - m.kasa} zł)`);
+    // wypłata: ten sam kod co u AI — gracz i klub AI z identycznymi premiami płacą tyle samo, z księgi („premie”)
+    const za = zKlubu(D, 4); za.bonusy = { gol: 1_234, mecz: 321 }; ustawZapisy(s, za, { ...premie } as unknown as WarunkiKontraktu, D.id);
+    for (const x of [z, za]) { x.bonusLicz = { g: x.gole, m: x.mecze }; x.gole += 2; x.mecze += 1; }
+    rozliczPremieKontraktowe(s); // wyrównanie liczników innych zawodników
+    for (const x of [z, za]) { x.gole += 2; x.mecze += 1; }
+    const km = m.kasa, kd = D.kasa, pm = stanKsiegi(s).kluby[m.id]?.sumy.premie?.[1] ?? 0;
+    rozliczPremieKontraktowe(s);
+    ok(km - m.kasa === 2 * 1_234 + 321 && kd - D.kasa === km - m.kasa, `P67 wypłata premii za gole i występy: gracz ${km - m.kasa} zł, klub AI ${kd - D.kasa} zł (rozliczPremieKontraktowe)`);
+    ok((stanKsiegi(s).kluby[m.id]?.sumy.premie?.[1] ?? 0) - pm === km - m.kasa, "P67 wypłata premii: w księdze klubu gracza (kategoria „premie”)");
+    const mg = migawkaZapisow(s); mg[z.id]!.poziom = m.poziom + 1; mg[za.id]!.poziom = D.poziom + 1; // awans obu klubów
+    for (const id of Object.keys(mg)) if (id !== z.id && id !== za.id) delete mg[id];
+    const km2 = m.kasa, kd2 = D.kasa;
+    rozliczZapisySezonu(s, mg, () => false);
+    const oczek = 7_000 + 3_000 + (z.prosiOTransfer ? 0 : 1_500) + (z.mecze >= 1 ? 2_000 : 0);
+    ok(km2 - m.kasa === oczek && kd2 - D.kasa === 7_000 + 3_000 + (za.prosiOTransfer ? 0 : 1_500) + 2_000, `P67 wypłata zapisów po sezonie (awans, utrzymanie, występy, lojalność): gracz ${km2 - m.kasa} zł, klub AI ${kd2 - D.kasa} zł (rozliczZapisySezonu)`); }
+
+  // P67b) zakup bez rozmów (odstępne, odkup): premie z oczekiwań wg reguły umów AI, premie poprzedniego klubu nie przechodzą
+  { const z = zKlubu(B, 4); z.pensja = Math.max(z.pensja, 2_000); premieUmowyAI(s, z, B); z.bonusy = { gol: 99_999, mecz: 9_999 }; z.klauzula = 200_000; z.morale = 50; delete z.odsprzedaz;
+    const b = wykupKlauzula(s, z.id);
+    const reg = premieUmowy(m.poziom, z.poz, z.pensja);
+    ok(!b && z.klubId === m.id, `P67 odstępne: zawodnik w klubie gracza${b ? ` (${b})` : ""}`);
+    ok((z.bonusy?.gol ?? 0) === reg.gol && (z.bonusy?.mecz ?? 0) === reg.mecz, `P67 odstępne: premie wg reguły umów AI (premieUmowy: ${JSON.stringify(reg)}), nie z umowy poprzedniego klubu (${JSON.stringify(z.bonusy)})`);
+    ok(!z.zapisy || z.zapisy.klubId === m.id, "P67 odstępne: zapisy umowy dotyczą klubu gracza");
+    const zo = zKlubu(A, 5); zo.bonusy = { gol: 77_777, mecz: 7_777 }; delete zo.odsprzedaz;
+    stanRynkuTr(s).prawa.push({ z: zo.id, dla: m.id, u: A.id, typ: "odkup", kw: 150_000, doS: s.sezon + 1 });
+    const pr = prawaZeSprzedazy(s).pozycje.find((p) => p.zId === zo.id && p.typ === "odkup");
+    ok(!!pr && pr.kwota === 150_000 && pr.gdzie === A.nazwa && pr.wycena === wycenaTransferowa(s, zo) && pr.szac === Math.max(0, pr.wycena - 150_000), "P68 ekran: prawo odkupu — kto, gdzie, kwota, wycena i przewaga (prawa rynku transferowego)");
+    const bo = wykonajOdkup(s, zo.id); const ro = premieUmowy(m.poziom, zo.poz, zo.pensja);
+    ok(!bo && zo.klubId === m.id && (zo.bonusy?.gol ?? 0) === ro.gol && (zo.bonusy?.mecz ?? 0) === ro.mecz, `P67 odkup: premie wg reguły umów AI${bo ? ` (${bo})` : ""}`);
+    ok(!prawaZeSprzedazy(s).pozycje.some((p) => p.zId === zo.id), "P68 ekran: po odkupie prawo znika z listy"); }
+
+  // P68) „Ile mamy na sprzedanych”: sell-on i wychowanek — szacunek = wycena × %, wpływ = księga („transfery”)
+  { const z = zKlubu(A, 6); z.odsprzedaz = { klubId: m.id, proc: 20 };
+    const d0 = prawaZeSprzedazy(s); const p = d0.pozycje.find((x) => x.zId === z.id && x.typ === "odsprzedaz");
+    ok(!!p && p.proc === 20 && p.gdzie === A.nazwa && p.szac === Math.round(wycenaTransferowa(s, z) * 0.2 / 100) * 100, `P68 ekran: % od następnej sprzedaży — kto, gdzie, %, szacunek = wycena × % (${p?.szac} zł)`);
+    const ks0 = ksTr(s, m.id), k0 = m.kasa;
+    wykonajTransferAI(s, z, A, B, { kwota: 700_000, typ: "kupno" }, rng("p68"));
+    const d1 = prawaZeSprzedazy(s);
+    ok(d1.wplynelo - d0.wplynelo === 140_000 && m.kasa - k0 === 140_000 && ksTr(s, m.id) - ks0 === 140_000, `P68 ekran: wpływ z sell-on = kasa = księga „transfery” (${d1.wplynelo - d0.wplynelo} zł)`);
+    ok(d1.wplywy[0]?.n.includes(z.nazwisko) && d1.wplywy[0].typ === "odsprzedaz" && !d1.pozycje.some((x) => x.zId === z.id && x.typ === "odsprzedaz"), "P68 ekran: wypłacone prawo przechodzi do „Już wpłynęło”");
+    const w = zKlubu(C, 5); w.wychowanek = m.nazwa; delete w.odsprzedaz;
+    const pw = prawaZeSprzedazy(s).pozycje.find((x) => x.zId === w.id && x.typ === "solidarnosc");
+    ok(!!pw && pw.szac === Math.round(wycenaTransferowa(s, w) * 0.015 / 100) * 100 && pw.gdzie === C.nazwa, `P68 ekran: wychowanek w innym klubie — wkład solidarnościowy przy wyjeździe (${pw?.szac} zł)`);
+    const ks1 = ksTr(s, m.id), w1 = prawaZeSprzedazy(s).wplynelo;
+    wyjazdZaGranice(s, w, { kraj: "Niemcy", nazwa: "Testklub2", realny: false } as never, 1_000_000);
+    const d2 = prawaZeSprzedazy(s);
+    ok(d2.wplynelo - w1 === 15_000 && ksTr(s, m.id) - ks1 === 15_000, `P68 solidarność przy wyjeździe: wpływ zapisany i w księdze „transfery” (${d2.wplynelo - w1} / ${ksTr(s, m.id) - ks1} zł)`);
+    const rz = stanRynku(s).zagr.at(-1)!;
+    const solZ = d2.pozycje.find((x) => x.kto === rz.n && x.typ === "solidarnosc" && x.zagranica);
+    ok(!rz.sol?.some(([n]) => n === m.nazwa) || (!!solZ && solZ.wycena === rz.kw), "P68 ekran: udział w solidarności z dalszych transferów za granicą (RuchZagr.sol)");
+    ok(d2.ksiegaTransferySezon != null && d2.ksiegaTransferySezon >= d2.wplyneloSezon, `P68 ekran: wpływy z praw w sezonie mieszczą się we wpływach transferowych księgi (${d2.wplyneloSezon} ≤ ${d2.ksiegaTransferySezon})`);
+    wynik.p68 = `${d2.wplynelo}|${d2.szacRazem}`; }
+
   return { wynik, kasa: Object.values(s.kluby).slice(0, 40).map((k) => k.kasa).join(",") };
 }
 
@@ -169,9 +248,13 @@ const sciezki: [string, RegExp][] = [
   ["src/engine/rynekTransferowy/operacje.ts", /wyplacOdsprzedaz\(s, z, p\.kw, u\.id, m\.id\)/],
   ["src/engine/transfery.ts", /wyplacOdsprzedaz\(s, z, z\.wykup\.kwota/],
 ];
+// P67: każdy zakup przez gracza bez rozmów o warunkach ustawia premie tą samą regułą (premieUmowyBezNegocjacji → premieUmowy)
+const bezNeg: [string, number][] = [["src/engine/sezon.ts", 2], ["src/engine/rynekTransferowy/operacje.ts", 2], ["src/engine/transfery.ts", 1]];
+ok(bezNeg.every(([p, n]) => (czyt(p).match(/premieUmowyBezNegocjacji\(s, z, (moj|m)\)/g) ?? []).length >= n), "P67: kupno od ręki, odstępne, odkup, pierwokup i wykup z wypożyczenia — premie z reguły umów (premieUmowyBezNegocjacji)");
+ok(/z\.bonusy = \{ gol: p\.bonusGol, mecz: p\.bonusMecz \}[\s\S]{0,200}ustawZapisy\(s, z, p, s\.mojKlub\)/.test(czyt("src/engine/transfery.ts")), "P67: negocjacja kupna — premie i zapisy z propozycji gracza (te same pola co EdytorZapisow)");
 ok(sciezki.every(([p, re]) => re.test(czyt(p))), "każda ścieżka transferu (AI↔AI, gracz kupuje/sprzedaje, odstępne, wykup, odkup, pierwokup, zagranica) woła wyplacOdsprzedaz");
 ok(/wykonajTransferAI\(s, z, stary, k/.test(czyt("src/engine/kontrakty/oferty.ts")), "kariera zawodnika: transfer postaci przez ten sam wykonajTransferAI (sell-on jak u AI)");
 ok(!/karieraZawodnika|mojKlub/.test(czyt("src/engine/sezon.ts").split("export function wyplacOdsprzedaz")[1]!.split("/** Sugerowana")[0]!.replace(/s\.mojKlub/g, "")), "wypłata sell-on nie rozróżnia trybów (tylko adresat wiadomości)");
 
 if (bledy.length) { log(`\n✗ ${bledy.length} błędów`); process.exit(1); }
-log("\nOK — klauzule kontraktów: sell-on w obie strony, odstępne szczebla, jeden silnik");
+log("\nOK — klauzule kontraktów: sell-on w obie strony, odstępne szczebla, premie kupionych (P67), ekran praw ze sprzedaży (P68), jeden silnik");

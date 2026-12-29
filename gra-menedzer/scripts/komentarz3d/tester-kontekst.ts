@@ -67,16 +67,17 @@ let s: StanGry;
     ok(x.kat === "kLider" ? i === 0 : x.kat === "kOstatni" ? i === tab.length - 1 : x.pola.m === String(i + 1), `tabela z silnika: ${x.kat} ${x.pola.m ?? ""} = miejsce ${i + 1}`);
   }
   // forma i serie z wyników ligi (przeliczone niezależnie)
-  const forma = (id: string) => { const out: string[] = []; for (let k = s.kolejka - 1; k >= 0; k--) { const w = liga.wyniki[k]?.find((x) => x && (x.dom === id || x.gosc === id)); if (!w || w.anulowany) continue; const a = w.dom === id ? w.gd : w.gg, b = w.dom === id ? w.gg : w.gd; out.push(a > b ? "W" : a === b ? "R" : "P"); } return out; };
+  const formaW = (liga: (typeof s.ligi)[number], id: string) => { const out: string[] = []; for (let k = s.kolejka - 1; k >= 0; k--) { const w = liga.wyniki[k]?.find((x) => x && (x.dom === id || x.gosc === id)); if (!w || w.anulowany) continue; const a = w.dom === id ? w.gd : w.gg, b = w.dom === id ? w.gg : w.gd; out.push(a > b ? "W" : a === b ? "R" : "P"); } return out; };
   let serii = 0;
-  for (const kl of liga.kluby) {
-    const fk = faktyMeczu(s, kl, liga.kluby.find((x) => x !== kl)!), fr = forma(kl);
+  // próba: wszystkie ligi świata (jedna liga po 7–8 kolejkach może akurat nie mieć serii — zależy od wylosowanych wyników)
+  for (const liga of s.ligi) for (const kl of liga.kluby) {
+    const fk = faktyMeczu(s, kl, liga.kluby.find((x) => x !== kl)!), fr = formaW(liga, kl);
     const sw = fk.find((x) => x.kat === "kSeriaW" && x.strona === "dom");
     if (sw) { serii++; ok(fr.slice(0, Number(sw.pola.n)).every((x) => x === "W") && fr[Number(sw.pola.n)] !== "W", `seria zwycięstw z wyników (${sw.pola.n})`); }
     const sp = fk.find((x) => x.kat === "kSeriaP" && x.strona === "dom");
     if (sp) { serii++; ok(fr.slice(0, Number(sp.pola.n)).every((x) => x === "P") && fr[Number(sp.pola.n)] !== "P", `seria porażek z wyników (${sp.pola.n})`); }
   }
-  ok(serii >= 1, `serie wykryte w lidze (${serii})`);
+  ok(serii >= 1, `serie wykryte w ligach świata (${serii})`);
   // bieżąca kolejka nie zdradza wyniku: fakty liczą tylko mecze przed nią
   const zKolejka = structuredClone(s); for (const l of zKolejka.ligi) l.wyniki = [];
   ok(faktyMeczu(zKolejka, dom, gosc).every((x) => !/^k(Seria|Forma|Rewanz|Lider|Ostatni|Tabela)/.test(x.kat)), "bez rozegranych meczów brak faktów z tabeli i wyników (nic nie zmyślamy)");

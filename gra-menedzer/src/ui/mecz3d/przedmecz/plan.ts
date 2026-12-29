@@ -216,5 +216,8 @@ export function kameraPrzedmeczu(p: PlanPrzedmeczu, t: number, srodekKolumny: (t
     const a = p.szereg.xMin - 1.2, b = p.szereg.xMax + 1.2, x = a + (b - a) * g;
     return { poz: [x - 1.1, 2.05, zS + 4.4], cel: [x + 0.9, 1.3, zS], fov: 36, uj: uj.rodzaj };
   }
+  // 2.1.27 (plaża): trybuna po stronie kamery TV ma front sz/2 + 6 (arena3d.ARENA.odLinii) — kamera 13–16 m od szeregu stała w pierwszych
+  // rzędach (głowy kibiców w kadrze, ławki i bandy przed szeregiem); przed frontem trybuny, nad ławkami i bandami, z góry jak kamera TV
+  if (ob.dyscyplina === "plaza") { const zP = ob.boisko.sz / 2 + 5.4; return { poz: [0, 4.4 + 0.4 * g, zP], cel: [0, 1.15, zS], fov: 41, uj: uj.rodzaj }; }
   return { poz: [0, 3.2 + 1.2 * g, zS + 13 + 3 * g], cel: [0, 1.1, zS], fov: 40, uj: uj.rodzaj }; // oba składy w kadrze
 }

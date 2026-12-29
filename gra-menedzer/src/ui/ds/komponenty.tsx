@@ -108,13 +108,13 @@ export function KafelStat({ etykieta, wartosc, kolor, pod, trend, ikona, onPress
     <>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
         {ikona ? <IkonaLubEmoji znak={ikona} rozmiar={14} kolor={KOL.tekst3} /> : null}
-        <Text style={[TYP.etykieta, { color: KOL.tekst3, flexShrink: 1 }]} numberOfLines={1}>{etykieta}</Text>
+        <Text style={[TYP.etykieta, { color: KOL.tekst3, flexShrink: 1 }]} numberOfLines={2} /* Z8: wąski ekran — druga linia zamiast „…” */>{etykieta}</Text>
       </View>
       <View style={{ flexDirection: "row", alignItems: "baseline", gap: 6, marginTop: 4 }}>
         <Text style={[glowny ? TYP.wyswietlacz : TYP.h2, { color: kolor ?? KOL.tekst }]} numberOfLines={1}>{wartosc}</Text>
         {trend ? <Text style={[TYP.mikro, { color: trend > 0 ? KOL.sukces : KOL.blad }]}>{trend > 0 ? "▲" : "▼"} {Math.abs(trend)}</Text> : null}
       </View>
-      {pod ? <Text style={[TYP.maly, { color: KOL.tekst3, marginTop: 2 }]} numberOfLines={1}>{pod}</Text> : null}
+      {pod ? <Text style={[TYP.maly, { color: KOL.tekst3, marginTop: 2 }]} numberOfLines={2} /* Z8 */>{pod}</Text> : null}
     </>
   );
   const styl = { flex: 1, minHeight: 76, padding: ODST.m, borderRadius: PROM.m, backgroundColor: "rgba(255,255,255,0.045)", borderWidth: 1, borderColor: KOL.linia, ...web({ backgroundImage: GRAD.karta, boxShadow: "inset 0 1px 0 rgba(255,255,255,0.07)" }) };

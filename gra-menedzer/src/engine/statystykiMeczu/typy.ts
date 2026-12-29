@@ -14,7 +14,16 @@ export interface StanStatyZawodnikow {
   nStrz: number;
   /** rozegranie (2.1.19, MODEL): stan posiadania przy ostatnim liczeniu i ułamki podań drużyn */
   pos0?: [number, number]; acc?: [number, number];
+  /** P48: straty piłki z toru (zagranie zawodnika drużyny sd zakończone u rywala) — pole opcjonalne zapisu */
+  straty?: StrataMeczu[];
+  /** P48: przyrost xG drużyn w minucie (m.staty.xg) z okresem i strefą strzału — pole opcjonalne zapisu */
+  xgLog?: XgMeczu[]; xg0?: [number, number];
 }
+/** Strata piłki: okres gry (OKRESY_MECZU), drużyna, która straciła (0 gosp., 1 gość), miejsce zagrania (x, y 0–100, całe),
+ *  kto stracił, kto przejął; ziemia — przechwyt po ziemi (licznik PZ.prz przejmującego), inaczej piłka górą. */
+export interface StrataMeczu { o: number; sd: 0 | 1; x: number; y: number; kto: string; przez: string; ziemia: boolean }
+/** Przyrost xG drużyny w jednej minucie: okres, drużyna, przyrost xG (bez zaokrągleń — suma = m.staty.xg), strefa strzału (STREFY_STRZALU). */
+export interface XgMeczu { o: number; sd: 0 | 1; xg: number; s: number }
 
 /** Statystyki zawodnika w jednym meczu — czytelna postać (MeczZawodnika.staty, raporty). */
 export interface StatyZawodnikaMeczu {

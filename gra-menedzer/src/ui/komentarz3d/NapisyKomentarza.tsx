@@ -17,7 +17,7 @@ import { rundaPP, skladObsady } from "../../engine/generatorSedziow/zasady";
 import { szczebelLigi } from "../../engine/obsadaSedziowska";
 import { duetMeczu, duetMeczuSwiata, faktyKadry, faktyMeczu, hitMeczu, pamiecDuetu, rodzajZMeczu, zapamietajMecz } from "./duet";
 import { tabelaLigi } from "../../engine/swiat";
-import { skutekZoltejLigowej } from "../../engine/przepisyPzpn/kartki";
+import { ewidencjaZoltychMeczu, skutekZoltejLigowej } from "../../engine/przepisyPzpn/kartki";
 import { wieczorPowitania } from "./poraPowitania";
 import { wojKlubu } from "../../engine/regiony";
 import { useTrwaPrzedmecz } from "../mecz3d/przedmecz/flaga"; // 2.1.25 (S3, za zgodą S7): cisza nakładki podczas przedmeczu nowej sceny 3D (mecz3d/przedmecz/flaga — jedna flaga)
@@ -100,11 +100,9 @@ export function NapisyKomentarza({ s, m, o, wlaczony = true, wlasny }: { s: Stan
       if (pn && !pp) return undefined;
       return skladObsady(szczebelLigi(ligaD?.nazwa ?? "", m.poziom ?? 5), pp, pp === "polski" ? rundaPP(pn) : undefined).var;
     } catch { return undefined; } })();
-    // K8: akumulacja żółtych — tylko mecz ligowy ligi gracza (z jego klubem; bez pucharu/sparingu, UEFA, kadry, młodzieży): ewidencja
+    // K8: akumulacja żółtych — tylko mecz ligowy z ewidencją silnika (ewidencjaZoltychMeczu; bez pucharu/sparingu, UEFA, kadry, młodzieży): ewidencja
     // ligowa silnika (przepisyPzpn/kartki: skutekZoltejLigowej, z.kartki sprzed meczu — mecz na żywo rozlicza kartki po gwizdku)
-    const ligaGracza = s.ligi[(s.kluby[s.mojKlub]?.poziom ?? 0) - 1];
-    const ligowy = !m.puchar && !m.juniorzy && !o.uefa && rodzaj.rozgrywki === "liga" && !rodzaj.mlodziez && !!ligaD && ligaD === ligaGracza && ligaD.kluby.includes(m.gosc.klubId)
-      && (m.dom.klubId === s.mojKlub || m.gosc.klubId === s.mojKlub);
+    const ligowy = !m.puchar && !m.juniorzy && !o.uefa && rodzaj.rozgrywki === "liga" && !rodzaj.mlodziez && ewidencjaZoltychMeczu(s, m.dom.klubId, m.gosc.klubId);
     const zolteSezonu = ligowy ? (id: string) => (m.kartki.filter((x) => x.id === id && x.typ === "zolta").length <= 1 ? skutekZoltejLigowej(s, id) : null) : undefined;
     const k = new Komentator({ duet, pamiec, fakty, var: varMeczu, puchar: pucharK, zolteSezonu, wieczor: wieczorPowitania(s, m, o.wieczor),
       naKoniec: (w) => { try { zapamietajMecz(s, duet, { s: sezonMeczu, d: m.dom.klubId, g: m.gosc.klubId, w: `${w.gd}:${w.gg}`, ...(w.typ ? { typ: w.typ, ok: !!w.ok } : {}) }); } catch { /* */ } },

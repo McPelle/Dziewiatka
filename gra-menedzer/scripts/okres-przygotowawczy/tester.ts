@@ -30,6 +30,7 @@ let a0 = 4242; Math.random = () => { a0 |= 0; a0 = (a0 + 0x6d2b79f5) | 0; let t 
 const ILE_SCIEZEK = Number(arg("--sciezki") ?? "5");
 const SEZONY = Number(arg("--sezony") ?? "3");
 const GRACZ = (arg("--gracz") ?? "1,2,4,6,8").split(",").map(Number);
+let kotwice = 0; // kluby AI sprawdzone z kotwicą oficjalnego terminarza 2026/27
 const bledy: string[] = []; const blad = (t: string) => { if (bledy.length < 400 && !bledy.includes(t)) bledy.push(t); };
 const NAZWY = ["Ekstraklasa", "1. Liga", "2. Liga", "III liga", "IV liga", "okręgówka", "klasa A", "klasa B", "klasa C"];
 
@@ -59,10 +60,18 @@ for (const sc of sciezki) {
         const S = st(k.poziom, rodzaj); S.kluby++; S.sparingi += p.sparingi.length; S.urlop += p.urlop; S.przyg += p.przygotowania;
         if (p.oboz) { if (p.oboz.kraj === "Polska") S.kraj++; else S.zagr++; }
         const przygOd = iso(plusDni(rm.start, rm.urlop));
+        // Podział rund z danych szczebla, nie połowa terminarza: Ekstraklasa i 1. Liga 2026/27 grają jesienią 18 kolejek z 34
+        // (Ekstraklasa: terminarz ramowy ESA/PZPN 2026/27 zatwierdzony 22.04.2026 — 18. kolejka 11–14.12.2026, wiosna od 19. kolejki
+        // 29.01.2027; 1. Liga: en.wikipedia „2026–27 I liga”, meczyki.pl — 18. kolejka 12.12.2026, wiosna od 19. kolejki 6.02.2027;
+        // źródła przy KAL_SZCZEBLI w src/engine/kalendarz.ts). Szczeble bez danych (jesienKolejek) — połowa, jak dotąd.
+        const jesien = (n: number) => Math.min(n - 1, kalendarzSzczebla(lg!.nazwa, lg!.poziom).jesienKolejek ?? Math.ceil(n / 2));
         // zima: przygotowania nie mogą się zaczynać przed ostatnią kolejką jesieni
-        if (rodzaj === "zima" && lg) { const n = lg.terminarz.length; const ost = iso(dateKolejki(s.sezon, n, Math.ceil(n / 2) - 1, kalendarzSzczebla(lg.nazwa, lg.poziom))); if (iso(rm.start) <= ost && iso(plusDni(rm.start, rm.urlop + rm.przygotowania)) > ost) blad(`${sc.nazwa} ${s.sezon} ${lg.nazwa}: urlop zimowy od ${iso(rm.start)}, a ostatnia kolejka jesieni ${ost}`); }
+        if (rodzaj === "zima" && lg) { const n = lg.terminarz.length; const ost = iso(dateKolejki(s.sezon, n, jesien(n) - 1, kalendarzSzczebla(lg.nazwa, lg.poziom))); if (iso(rm.start) <= ost && iso(plusDni(rm.start, rm.urlop + rm.przygotowania)) > ost) blad(`${sc.nazwa} ${s.sezon} ${lg.nazwa}: urlop zimowy od ${iso(rm.start)}, a ostatnia kolejka jesieni ${ost}`); }
         // lato: pierwsza kolejka = koniec okresu
-        if (lg) { const n = lg.terminarz.length; const pierwsza = iso(dateKolejki(s.sezon, n, rodzaj === "lato" ? 0 : Math.ceil(n / 2), kalendarzSzczebla(lg.nazwa, lg.poziom))); if (pierwsza !== p.koniec) blad(`${lg.nazwa} ${s.sezon} ${rodzaj}: koniec okresu ${p.koniec} ≠ 1. kolejka ${pierwsza}`); }
+        if (lg) { const n = lg.terminarz.length; const pierwsza = iso(dateKolejki(s.sezon, n, rodzaj === "lato" ? 0 : jesien(n), kalendarzSzczebla(lg.nazwa, lg.poziom))); if (pierwsza !== p.koniec) blad(`${lg.nazwa} ${s.sezon} ${rodzaj}: koniec okresu ${p.koniec} ≠ 1. kolejka ${pierwsza}`);
+          // kotwica z oficjalnego terminarza (niezależna od wzoru dat): wiosna 2027 — Ekstraklasa 29.01, 1. Liga 6.02
+          const wiosna2027 = lg.poziom === 1 ? "2027-01-29" : lg.poziom === 2 ? "2027-02-06" : null;
+          if (rodzaj === "zima" && s.sezon === 2026 && wiosna2027) { kotwice++; if (p.koniec !== wiosna2027) blad(`${lg.nazwa} 2026/27 zima: koniec okresu ${p.koniec}, a 19. kolejka (1. wiosny) wg terminarza ${wiosna2027}`); } }
         const uefa = datyUefaKlubu(s, k.id);
         let prev = "";
         for (const x of p.sparingi) {
@@ -87,6 +96,7 @@ for (const r of ["lato", "zima"]) for (let p = 1; p <= 9; p++) { const S = stat[
   out(`${NAZWY[p - 1].padEnd(15)} | ${r.padEnd(5)} | ${String(S.kluby).padStart(5)} | ${(S.urlop / S.kluby).toFixed(0).padStart(9)} | ${(S.przyg / S.kluby).toFixed(0).padStart(10)} | ${(S.sparingi / S.kluby).toFixed(1).padStart(12)} | ${(100 * S.zagr / S.kluby).toFixed(0).padStart(9)}% | ${(100 * S.kraj / S.kluby).toFixed(0).padStart(8)}% | ${S.zagrRyw}`); }
 // realizm rozkładów
 const sr = (p: number, r: string, f: keyof Stat) => { const S = stat[`${r}|${p}`]; return S?.kluby ? (S[f] as number) / S.kluby : NaN; };
+if (!kotwice) blad("Brak klubów Ekstraklasy / 1. Ligi 2026/27 zimą — kotwica oficjalnego terminarza niesprawdzona"); else out(`Kotwica terminarza 2026/27 (wiosna: Ekstraklasa 29.01, 1. Liga 6.02): ${kotwice} planów AI`);
 if (sr(1, "zima", "zagr") < 0.8) blad(`Ekstraklasa zimą: za mało obozów zagranicznych (${(100 * sr(1, "zima", "zagr")).toFixed(0)}%)`);
 for (const p of [5, 6, 7, 8]) if (sr(p, "zima", "zagr") > 0.02) blad(`${NAZWY[p - 1]}: obozy zagraniczne zimą (${(100 * sr(p, "zima", "zagr")).toFixed(0)}%)`);
 if (sr(1, "zima", "urlop") + sr(1, "zima", "przyg") >= sr(7, "zima", "urlop") + sr(7, "zima", "przyg")) blad("Przerwa zimowa Ekstraklasy nie jest krótsza od klasy A");
@@ -99,7 +109,7 @@ for (const poziom of GRACZ) for (const rodzaj of ["lato", "zima"] as const) {
   const s = cisza(() => nowaGra("Tester Okresu", sc));
   const lg = s.ligi[poziom - 1]; if (!lg) continue;
   cisza(() => rozpocznijKariere(s, lg.kluby[poziom % lg.kluby.length]));
-  if (rodzaj === "zima") { s.okres = undefined; s.kolejka = Math.ceil(lg.terminarz.length / 2); s.dzien = 0; s.zimaSezon = s.sezon; cisza(() => rozpocznijOkres(s, "zima")); }
+  if (rodzaj === "zima") { s.okres = undefined; s.kolejka = Math.min(lg.terminarz.length - 1, kalendarzSzczebla(lg.nazwa, lg.poziom).jesienKolejek ?? Math.ceil(lg.terminarz.length / 2)); /* koniec jesieni z danych szczebla (jak wyżej) */ s.dzien = 0; s.zimaSezon = s.sezon; cisza(() => rozpocznijOkres(s, "zima")); }
   else { s.okres = undefined; cisza(() => rozpocznijOkres(s, "lato")); }
   const k = s.kluby[s.mojKlub]; const kasa0 = k.kasa;
   try {
