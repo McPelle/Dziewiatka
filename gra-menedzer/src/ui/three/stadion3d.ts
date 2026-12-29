@@ -812,7 +812,7 @@ if (vRodzaj < 0.5 || (vRodzaj > 1.5 && vRodzaj < 500.0)) diffuseColor.rgb *= mix
           im3.frustumCulled = false; im3.castShadow = false; im3.name = "kibice3d:" + z.klucz;
           // widoczni ci sami co w sylwetkach: indeksy < bieżącej liczby (wychodzenie, schowana trybuna) — lista rosnąca, więc licznik od początku
           const kf = { im: im3, bx, idx, c: 0, lim: (cam: THREE.Camera) => { const u = ukryj ? ukryj(cam) : 0; return Math.min(limit.n, u === 2 ? 0 : u === 1 ? nDol : n); } }; kafle3d.push(kf);
-          im3.onBeforeRender = (r, _s, cam) => { wybierzLod(r, cam); im3.count = kf.c; };
+          im3.onBeforeRender = (r, _s, cam) => { wybierzLod(r, cam); im3.count = kf.c; }; im3.userData.limKib = (cam: THREE.Camera) => { const l = kf.lim(cam); let c = 0; while (c < idx.length && idx[c] < l) c++; return c; }; // 2.2.0: kibiceZBliska
           grupa.add(im3);
         }
       }

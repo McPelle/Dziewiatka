@@ -304,6 +304,7 @@ if (process.argv.includes("--kibice")) {
   console.log("kibice:", JSON.stringify(m)); if (m) for (const [n, odl, wys, fov] of [["blisko", 4, 1.3, 36], ["sektor", 26, 5, 30]]) { const [x, y, z] = m.p;
     await p.evaluate((k) => { window.__rdzen.narz.kamera = k; window.__klatka = 1 / 240; }, { poz: [x, y + wys, z + odl], cel: [x, y + (odl > 5 ? 2 : 0.6), z], fov }); await p.waitForTimeout(1500); await p.evaluate(() => { window.__klatka = 0; }); await p.waitForTimeout(300);
     const f = path.join(WYJ, `kibice_stadion_${n}.jpg`); await p.screenshot({ path: f, type: "jpeg", quality: 85 }); console.log("zrzut", f, JSON.stringify(await p.evaluate(() => window.__rdzen.narz.pomiar ?? null)).slice(0, 220)); }
+  const kz = await p.evaluate(() => { const q = window.__otoczenieNowejSceny?.stan?.().kibiceZBliska; return q ? { wariantow: q.wariantow, blad: q.blad ?? null } : null; }); console.log("kibice z bliska:", JSON.stringify(kz)); if (!kz?.wariantow || kz.blad) bledy.push("kibice z bliska: " + JSON.stringify(kz));
   console.log(bledy.length ? "BŁĘDY: " + JSON.stringify(bledy.slice(0, 5)) : "bez błędów strony"); await b.close(); srv.close(); process.exit(0);
 }
 // --opaski (2.2.0): kapitan gospodarzy z bliska i z kamery TV (plan szeroki), potem przekazanie opaski (silnik: m.dom.opaska) — kto nosi bryłę
