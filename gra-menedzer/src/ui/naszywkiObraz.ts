@@ -160,6 +160,7 @@ export interface StrojMeczu {
   naszywki: NaszywkiMeczu; projekt: NaszywkiProjektu; reklamy: ReklamyStroju;
   edycja: EdycjaStroju | null; edycjaProjektu?: EdycjaProjektu;
   kapitan: Opaska; zaloba: Opaska | null;
+  /** 2.2.0: herb drużyny na koszulkę — klub: herb z menu, reprezentacja: godło / herb związku (nie flaga) */ herb?: string;
   /** opaski do projektu: zawodnik (kapitan = true → opaska kapitańska) */ opaski: (kapitan: boolean) => OpaskiProjektu | undefined;
   /** numery i nazwiska wg szczebla (kompletMeczowy/nadruki) — zarejestrowane dla składu klubu (sceny 3D) */ nadruki: NadrukiDruzyny;
   /** śliniak sponsora tytularnego w tym meczu (tylko liga/baraż Betclic 1.–3. Liga) */ sliniak: SliniakMeczu;
@@ -185,9 +186,10 @@ export function strojMeczu(s: StanUI, mecz: MeczOpis, klubId: string, o: OpcjeSt
   const nadruki = nadrukiDruzyny(klubId, s.sezon, k?.poziom ?? r.poziom, lg?.nazwa ?? r.nazwaLigi);
   rejestrujNadruki(k?.zawodnicy, nadruki); // ui/ubior3d: zawodnik bez nazwiska na plecach w ligach ZPN, które ich nie noszą
   const projekt = naszywkiProjektu(naszywki);
-  const znaki = znakiOpaski(kapitan, projekt, o.herbOpaski ?? (kadra ? herbKadry(r.kraj!, barwyOpaski) : k ? uriHerbuDruzyny(k) : undefined)); // G41: kadra — godło/herb związku jak na koszulce
+  const herb = o.herbOpaski ?? (kadra ? herbKadry(r.kraj!, barwyOpaski) : k ? uriHerbuDruzyny(k) : undefined); // 2.2.0: jeden herb na koszulkę (sceny meczu) i opaskę
+  const znaki = znakiOpaski(kapitan, projekt, herb); // G41: kadra — godło/herb związku jak na koszulce
   return {
-    nadruki, sliniak: sliniakMeczu(naszywki),
+    herb, nadruki, sliniak: sliniakMeczu(naszywki),
     naszywki, projekt, reklamy: reklamyStroju(s, mecz, klubId), edycja, edycjaProjektu: edycja?.projekt as EdycjaProjektu | undefined, kapitan, zaloba,
     opaski: (kap) => (kap || zaloba ? { kapitan: kap ? { kolor: kapitan.kolor, napis: kapitan.napis, obwodka: kapitan.obwodka, znak: kapitan.znak, ...(znaki ? { znaki } : {}), ...(kapitan.tlo ? { tlo: kapitan.tlo } : {}), ...(kapitan.zapas ? { zapas: kapitan.zapas } : {}), ...(k?.opaskaWariant && !kadra ? { wariant: k.opaskaWariant } : {}) } : undefined, zaloba: !!zaloba } : undefined),
   };

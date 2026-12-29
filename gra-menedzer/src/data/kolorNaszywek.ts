@@ -17,6 +17,7 @@ export const KOLOR_NASZYWEK: Record<string, string> = {
 "b_zywiec": "#262624",
 "ekstraklasa": "#f2f2f4",
 "ekstraklasa_znak": "#fdfdfd",
+"futsal_ekstraklasa": "#002d5c",
 "klasaA_opolska": "#555656",
 "klasaB_opolska": "#7a7c7d",
 "ligaeuropy": "#fdfdfd",

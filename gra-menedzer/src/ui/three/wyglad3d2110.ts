@@ -1040,7 +1040,8 @@ export function opaskaKapitana3D(rig: Rig, o0: OpaskaKapitana3D | null, lekka: b
   // przeliczony do koloru po korekcie kontrastu
   const o = o0 && kolorRekawa ? (() => { const r = opaskaNaRekaw({ ...o0, znak: o0.znak ?? o0.znaki }, kolorRekawa); return { kolor: r.kolor, napis: r.napis, obwodka: r.obwodka, kolorNapisu: r.kolorNapisu, krawedz: r.krawedz, kolor2: r.kolor2, obwodkaNapisu: r.obwodkaNapisu, wariant: o0.wariant,
     znak: o0.znak ? { ...o0.znak, kolor: r.kolor.toLowerCase() === o0.kolor.toLowerCase() ? o0.znak.kolor : tonWTon(r.kolor, 0.1) } : undefined, znaki: o0.znaki }; })() : o0;
-  for (const sm of czesciSiatki(rig, ["Koszulka"])) for (const st of sm.children.filter((c) => /^(opaskaKapitana2115|opaskaDruga2118)(Cien)?$/.test(c.name))) sm.remove(st);
+  for (const sm of czesciSiatki(rig, ["Koszulka"])) { for (const st of sm.children.filter((c) => /^(opaskaKapitana2115|opaskaDruga2118)(Cien)?$/.test(c.name))) sm.remove(st);
+    for (const st of sm.parent?.children.filter((c) => /^(opaskaKapitana2115|opaskaDruga2118)Plan[12]$/.test(c.name)) ?? []) { sm.parent!.remove(st); ((st as THREE.Mesh).material as THREE.Material).dispose(); } }
   for (const sm of czesciSiatki(rig, ["Koszulka"])) uniformOpaski(sm.material as THREE.Material).value.set(0, 0); // maska rękawu tylko tam, gdzie opaska jest
   // 2.1.18: druga opaska (żałobna drużyny albo własna z kreatora) — ta sama bryła: u kapitana na prawym ramieniu, inaczej na lewym
   if (druga) opaskaNaRamie3D(rig, { kolor: druga.kolor, napis: "" }, o ? -1 : 1, "opaskaDruga2118", lekka);
@@ -1194,10 +1195,26 @@ function opaskaNaRamie3D(rig: Rig, o: OpaskaKapitana3D, zn: 1 | -1, nazwa: strin
     skorowany(rig, "Koszulka", gcw, mc, nazwa + "Cien");
     const oc = sm.children.find((c) => c.name === nazwa + "Cien") as THREE.SkinnedMesh | undefined;
     if (oc) { oc.renderOrder = 1; if (gcw.odswiez) { const f = gcw.odswiez; oc.onBeforeRender = () => f(); } } }
+  if (!lekka) opaskaPlanow(rig, sm, g, tex, o.kolor, nazwa);
   // 2.1.18: pod opaską shader nie odsuwa rękawa (maska aOpaska × uOpaska) — rękaw dociśnięty, bez przebić w ruchu
   for (const k of czesciSiatki(rig, ["Koszulka"])) { const mm = k.material as THREE.Material; uniformOpaski(mm).value.setComponent(zn > 0 ? 0 : 1, 1); }
   { const op = sm.children.find((c) => c.name === nazwa) as THREE.Mesh | undefined; if (op) { op.userData.pomiarPamieci = pomiarPamieciOpaski(op, typeof performance !== "undefined" ? performance.now() - t0b : 0);
     if (typeof window !== "undefined") (window as unknown as { __opaskaPamiec?: unknown }).__opaskaPamiec = op.userData.pomiarPamieci; } }
+}
+/** 2.2.0: opaska na planie średnim i dalekim (kamera TV). Koszulka planu bliskiego jest tam ukryta razem ze swoimi dziećmi, więc opaska
+ *  znikała od kilkunastu metrów. Ta sama geometria i tekstura jako osobne siatki obok koszulki, widoczne tylko na swoim planie
+ *  (userData.lod — pilkarzModel.ustawLod); odsunięte o ODSTEP_PLANU, bo uproszczony rękaw odbiega od pełnego o kilka milimetrów. */
+const ODSTEP_PLANU = { 1: 0.007, 2: 0.01 } as const, GLEBIA_PLANU = 0.035; // przesunięcie samej głębi ku kamerze [m]: uproszczony rękaw nie przykrywa opaski, a druga strona ramienia (≥ 10 cm dalej) nadal ją zasłania
+function opaskaPlanow(rig: Rig, sm: THREE.SkinnedMesh, g: THREE.BufferGeometry, tex: THREE.Texture | null, kolor: string, nazwa: string) {
+  const rodzic = sm.parent; if (!rodzic) return;
+  let sPlany = false; rig.korzen.traverse((x) => { if (x.userData.lod === 1 || x.userData.lod === 2) sPlany = true; }); if (!sPlany) return; // okno 360°, portrety: tylko plan bliski
+  const akt = (rig.g?.userData.lodAkt as number | undefined) ?? 0;
+  for (const n of [1, 2] as const) {
+    const m = new THREE.MeshStandardMaterial({ color: tex ? "#ffffff" : kolor, map: tex, roughness: 0.78, metalness: 0, side: THREE.DoubleSide }); m.name = `${nazwa}Plan${n}`; // jak strój planu (światło otoczenia sceny)
+    m.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>\ntransformed += normal * ${ODSTEP_PLANU[n].toFixed(4)};`)
+      .replace("#include <project_vertex>", `#include <project_vertex>\n{ vec4 blizej = projectionMatrix * ( mvPosition + vec4( 0.0, 0.0, ${GLEBIA_PLANU}, 0.0 ) ); gl_Position.z = blizej.z / blizej.w * gl_Position.w; }`); }; m.customProgramCacheKey = () => `opaskaPlan${n}`;
+    const r = new THREE.SkinnedMesh(g, m); r.name = `${nazwa}Plan${n}`; r.position.copy(sm.position); r.quaternion.copy(sm.quaternion); r.scale.copy(sm.scale); r.bind(sm.skeleton, sm.bindMatrix); r.bindMode = sm.bindMode;
+    r.frustumCulled = sm.frustumCulled; r.boundingSphere = sm.boundingSphere?.clone() ?? null; r.castShadow = false; r.userData.czesc = "Dodatek2110"; r.userData.lod = n; r.visible = akt === n; rodzic.add(r); }
 }
 /** G59 (zadanie 2): pamięć bryły opaski — wierzchołki, morfy, bajty geometrii (bufory + tekstura morfów three: 4 float na wierzchołek
  *  i cel) i tekstur (RGBA + mipmapy ×4/3), czas budowy (ms). Diagnostyka: window.__opaskaPamiec (ostatnia opaska). */

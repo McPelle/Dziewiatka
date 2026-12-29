@@ -30,5 +30,12 @@ const GRA = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
   dodaj("podhale_puchar", "Puchar", s0, po("Podhale Nowy Targ"), "STS Puchar Polski — 1/16 finału");
   dodaj("lech_B", "Dzianina z lamówką", s0, po("Lech Poznań"), null, { wariant: "B" });
   dodaj("lech_C", "Żakard satynowy", s0, po("Lech Poznań"), null, { wariant: "C" });
+  // reprezentacje: ta sama droga co kluby (strojMeczu z meczem kadry); komplety z danych strojów
+  const { KOMPLETY_2026, herbKadryUri } = await import("../../src/engine/generatorReprezentacji/stroje"); const { STROJE_RYWALI } = await import("../../src/data/reprezentacje-zagraniczne/stroje"); const { herbKadry, barwyKadry } = await import("../../src/ui/naszywkiObraz"); const { wczytajHerbyFederacji } = await import("../../src/ui/reprezentacje/herbFederacji"); await wczytajHerbyFederacji();
+  for (const [id, kraj, kod, repr, kat] of [["kadra_POL", "Polska", "POL", "eliminacjeMS", "A"], ["kadra_POL_U21", "Polska", "POL", "eliminacjeU21", "U21"], ["kadra_GER", "Niemcy", "GER", "ligaNarodow", "A"], ["kadra_ESP", "Hiszpania", "ESP", "ligaNarodow", "A"]]) { if (tylko && !tylko.includes(id)) continue;
+    const k0 = kod === "POL" ? KOMPLETY_2026[0] as { baza: string; dodatek: string; wzor?: string; spodenki?: string } : ((x) => ({ baza: x.koszulka, dodatek: x.kolor2 ?? x.spodenki, wzor: "jednolity", spodenki: x.spodenki, getry: x.getry }))((STROJE_RYWALI[kraj]?.A ?? [])[0] as unknown as { koszulka: string; kolor2?: string; spodenki: string; getry?: string });
+    const st = strojMeczu(s0 as never, { rodzaj: "reprezentacja", repr, kraj: kod, kat, nazwa: "el." } as never, s0.mojKlub, { kit: k0, bezEdycji: true });
+    out.push(wloz({ id, tytul: `${kraj} ${kat}: ${st.naszywki.rozgrywki.nazwa}`, kit: { ...k0, wzor: k0.wzor ?? "jednolity" }, kap: st.opaski(true)!.kapitan, stroj: { herb: kod === "POL" ? herbKadryUri() : herbKadry(kod, barwyKadry(kod)), naszywki: st.projekt, sponsorzy: st.reklamy.naKoszulce } }) as object);
+    console.log(`${id}: ${st.naszywki.rozgrywki.nazwa} | rękaw: ${st.projekt.prawy.map((x) => x.id).join(", ") || "—"} | opaska ${st.kapitan.regula} ${st.kapitan.tlo?.join("/")} herb ${st.kapitan.herb}`); }
   writeFileSync(process.argv[2], JSON.stringify(out)); process.exit(0);
 })();
