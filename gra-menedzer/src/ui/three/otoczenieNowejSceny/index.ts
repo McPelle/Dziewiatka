@@ -24,6 +24,8 @@ import { podlaczDzwiek3D } from "../../dzwiek/most3d";
 import { scena3DNadaje } from "../zdarzenia3d";
 import { oflagujTrybuny } from "../otoczenieMeczu/flagiKibicow";
 import { krokOpraw, oprawyMeczu } from "../otoczenieMeczu/oprawyKibicow";
+import { napiecieSektora } from "../reakcjeTrybun3d";
+import { akcjeKibicow } from "../otoczenieMeczu/akcjeKibicow";
 import { pozycjeRac, stworzRace, type Race } from "../zasoby/race";
 import { zwolnijScene } from "../sprzatanie";
 import { kibiceZBliska } from "../kibiceZBliska";
@@ -62,6 +64,8 @@ export function otoczenieNowejSceny(k: KontekstOtoczenia): OtoczenieSceny | null
   const kam = new THREE.Vector3();
   // 2.2.0: najbliżsi kamery kibice — ten sam model co zawodnicy (three/kibiceZBliska); dalej tłum w instancjach
   const kbl = pusto || k.powtorkaAkcji ? null : kibiceZBliska(k.stadion, root, { klucz: d.idM, lekka: lekki });
+  // akcje kibiców ze starej sceny: transparent, dron / balony / kukła / dach, pirotechnicy, armatka, wtargnięcie (otoczenieMeczu/akcjeKibicow)
+  const akcje = akcjeKibicow(k, root, d, uFlagi); let ostZmian = m.zmianyLog?.length ?? 0;
   // reżyser trybun (jak Mecz3D: otoczenieMeczu/rezyserTrybun — fala na dużych stadionach, latarki wieczorem, wychodzenie po meczu);
   // ruch kibiców liczy shader stadionu (stadion3d: grupa.userData.trybuny), emocje — ubiorStadionuMeczu (reakcjeTrybun3d)
   const trybuny = k.stadion.userData.trybuny as { fala?: (s: number) => void; latarki?: (w: boolean) => void; kibiceWychodza?: (u: number) => void } | undefined;
@@ -74,6 +78,7 @@ export function otoczenieNowejSceny(k: KontekstOtoczenia): OtoczenieSceny | null
     ...Array.from({ length: KROKI_POSTACI }, (_, i) => () => { ludzie?.zbudujPostacie(i === KROKI_POSTACI - 1 ? Infinity : 180); }),
     ...(kbl?.kroki ?? []),
     () => { flagi = pusto ? [] : oflagujTrybuny(root, { m, DL, SZ, uFlagi, herbDom, herbGosc, obrysMlyna, sektorGosci, ...(lekki ? { maks: { plot: 8, kije: 2 } } : {}) }); if (jakosc) ustawFlagi(...jakosc); },
+    ...akcje.kroki,
     () => { oprawy = oprawyMeczu(root, pusto ? [] : (m.oprawyPlan ?? []), { DL, SZ, herbDom, herbGosc, obrysMlyna }); },
     // race w wersji bez światła punktowego: światło włączane z racami zmieniałoby liczbę świateł sceny (przebudowa shaderów, koszt piksela)
     () => { if (!pusto) { race = stworzRace(pozycjeRac(lekki ? 24 : 60, obrysMlyna(), DL, SZ), lekki, { swiatlo: false, noc: !!k.noc }); race.grupa.visible = false; root.add(race.grupa); } },
@@ -85,7 +90,7 @@ export function otoczenieNowejSceny(k: KontekstOtoczenia): OtoczenieSceny | null
       // druga scena powtórki akcji nad meczem (sesja 4: KontekstOtoczenia.powtorkaAkcji) — bez dźwięku, inaczej dublowałaby mecz pod spodem;
       // gwizdki sędziego gra sama scena (gwizdek rdzenia) — ze scenariuszy reakcji bez gwizdków
       if (!(k as { powtorkaAkcji?: boolean }).powtorkaAkcji) { const od = podlaczDzwiek3D({ derby, bezGwizdka: true }); scena3DNadaje(true); odpDzwiek = () => { od(); scena3DNadaje(false); }; }
-      try { (globalThis as { __otoczenieNowejSceny?: unknown }).__otoczenieNowejSceny = { stan: () => ({ ...ludzie!.stan(), kibiceZBliska: kbl?.stan(), oprawy: oprawy.length, race: !!race, raceT, flagi: root.children.length, trybuny: rezTryb?.log.slice(-10) ?? null }), wymus: (typ: string) => typ === "rozgrzewka" ? ludzie!.wymusRozgrzewke() : typ === "race" ? void (raceT = 600) : typ === "jakoscOprawy" ? (k.stadion.userData.oprawaStadionu as { ustawJakosc?: (j: number, l: boolean) => void } | undefined)?.ustawJakosc?.(3, false) : rezTryb?.wymus(typ) }; } catch { /* diagnostyka */ }
+      try { (globalThis as { __otoczenieNowejSceny?: unknown }).__otoczenieNowejSceny = { stan: () => ({ ...ludzie!.stan(), kibiceZBliska: kbl?.stan(), akcje: akcje.stan(), oprawy: oprawy.length, race: !!race, raceT, flagi: root.children.length, trybuny: rezTryb?.log.slice(-10) ?? null }), wymus: (typ: string) => typ === "rozgrzewka" ? ludzie!.wymusRozgrzewke() : typ === "race" ? void (raceT = 600) : typ === "jakoscOprawy" ? (k.stadion.userData.oprawaStadionu as { ustawJakosc?: (j: number, l: boolean) => void } | undefined)?.ustawJakosc?.(3, false) : rezTryb?.wymus(typ) }; } catch { /* diagnostyka */ }
     },
   ];
   let nastepny = 0;
@@ -109,7 +114,7 @@ export function otoczenieNowejSceny(k: KontekstOtoczenia): OtoczenieSceny | null
       // gol gospodarzy — race w młynie (jak Mecz3D); incydenty i zadyma — race, kordon policji / stewardów przy sektorze
       if (mL.gd > ostGd) raceT = Math.max(raceT, 7); ostGd = mL.gd;
       if (mL.zadyma && !mL.zadyma.koniec) { const z = mL.zadyma, zS = z.sektor === "gosci" ? -SZ / 2 - 8 : SZ / 2 + 8, xS = z.sektor === "gosci" ? DL / 2 - 10 : 0;
-        if (["przepychanki", "starcie", "stewardzi", "policja", "opor", "wycofanie"].includes(z.faza)) { interwencja = new THREE.Vector3(xS, 0, Math.sign(zS) * (SZ / 2 + 5)); interwencjaT = Math.max(interwencjaT, 1.5); }
+        if (["przepychanki", "starcie", "stewardzi", "policja", "opor", "wycofanie"].includes(z.faza)) { interwencja = new THREE.Vector3(xS, 0, Math.sign(zS) * (SZ / 2 + 5)); interwencjaT = Math.max(interwencjaT, 1.5); napiecieSektora(z.sektor === "gosci" ? "gosc" : "dom", 0.9); }
         if (z.faza === "opor" && raceT <= 0) raceT = 5; }
       if ((mL.incydenty ?? []).length > ostInc) {
         const inc = mL.incydenty![mL.incydenty!.length - 1]; ostInc = mL.incydenty!.length;
@@ -121,7 +126,11 @@ export function otoczenieNowejSceny(k: KontekstOtoczenia): OtoczenieSceny | null
         interwencja = new THREE.Vector3(xSek, 0, Math.sign(zSek) * (SZ / 2 + 5)); interwencjaT = inc.opanowany ? 6 : 10;
       }
       if (interwencjaT > 0 && interwencja) { interwencjaT -= dt; ludzie.kordon(interwencja, dt); } else ludzie.kordon(null, dt);
-      krokOpraw(oprawy, mL, dt, kam, (x) => { if (x.p.o.pirotechnika && race) raceT = Math.max(raceT, 8); });
+      krokOpraw(oprawy, mL, dt, kam, (x) => { napiecieSektora(x.p.sektor === "gosci" ? "gosc" : "dom", 0.8); if (x.p.o.pirotechnika && race) raceT = Math.max(raceT, 8); });
+      // zmiany w niższych ligach: kierownik podnosi ręczną tabliczkę (z tablicą elektroniczną — sędzia techniczny)
+      while (ostZmian < (mL.zmianyLog?.length ?? 0)) { const x = mL.zmianyLog[ostZmian++]; if (d.otoP.tablicaZmian === "reczna") ludzie.tabliczka(x.klubId === mL.dom.klubId ? "dom" : "gosc", String(k.s.zawodnicy[x.schodzi]?.numer ?? ""), String(k.s.zawodnicy[x.wchodzi]?.numer ?? "")); }
+      raceT = Math.max(raceT, akcje.klatka({ t, dt, m: mL, kam, kamera, ludzie, raceT, race: race?.punkty.geometry.getAttribute("position") as THREE.BufferAttribute | undefined }).race);
+      if (raceT > 0) napiecieSektora("dom", 0.5);
       if (race) { raceT = Math.max(0, raceT - dt); raceWidac = raceT > 0 ? 9 : Math.max(0, raceWidac - dt); // dym wygasa ~8 s po zgaszeniu
         race.grupa.visible = raceWidac > 0; if (raceWidac > 0) race.aktualizuj(dt, raceT > 0); }
     },
@@ -129,7 +138,7 @@ export function otoczenieNowejSceny(k: KontekstOtoczenia): OtoczenieSceny | null
     zwolnij() {
       zwolnione = true;
       try { odpDzwiek(); } catch { /* — */ }
-      kbl?.zwolnij(); ludzie?.dopnijWszystko(); root.removeFromParent(); // geometrie, materiały, tekstury, szkielety (wspólne zasoby modeli wgrają się ponownie — sprzatanie.ts)
+      kbl?.zwolnij(); akcje.zwolnij(); ludzie?.dopnijWszystko(); root.removeFromParent(); // geometrie, materiały, tekstury, szkielety (wspólne zasoby modeli wgrają się ponownie — sprzatanie.ts)
       try { zwolnijScene(root); } catch { /* sprzątanie nie zatrzymuje zamknięcia sceny */ }
     },
   };

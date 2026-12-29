@@ -25,5 +25,11 @@ ok(/warstwy\.includes\("kamizelka"\)\) dolKamizelki/.test(O) && /if \(u\.napis\)
   ok(!zle && Object.keys(X).length === 12 && tr < 16000, `kibic z bliska z modelu zawodnika: ${Object.keys(X).length} części, ${tr} trójkątów, ${zle} niezgodnych z siatką postaci`);
   const Z = readFileSync(new URL("../../src/ui/three/kibiceZBliska.ts", import.meta.url), "utf8"), O2 = readFileSync(new URL("../../src/ui/three/otoczenieNowejSceny/index.ts", import.meta.url), "utf8");
   ok(/postacZUbioru\(u/.test(Z) && /distance\(wpK\.xyz, cameraPosition\) < uBlisko/.test(K) && /kbl\?\.klatka/.test(O2) && /if \(k\.hala\) return kibiceHali\(k\)/.test(O2), "stadion, hala i plaża: najbliżsi kibice to model zawodnika, tłum się pod nimi zwija"); }
+{ // akcje kibiców i służby w nowej scenie (otoczenieMeczu/akcjeKibicow) — te same wyzwalacze i czasy co stara scena
+  const q = (f: string) => readFileSync(new URL(`../../${f}`, import.meta.url), "utf8"), A = q("src/ui/three/otoczenieMeczu/akcjeKibicow.ts"), S = q("src/ui/three/Mecz3D.tsx"), L2 = q("src/ui/three/otoczenieNowejSceny/ludzie.ts");
+  const pary: [string, RegExp, RegExp][] = [["transparent 25 s", /transT = 25/, /transT = 25/], ["akcje 30 s", /czas \+ 30/, /30000\)/], ["wtargnięcie 5 / 8 s", /opanowany \? 5 : 8/, /opanowany \? 5 : 8/], ["armatka 6 / 7 s", /armatkaT = 6[\s\S]*armatkaT = 7/, /armatkaT = 6[\s\S]*armatkaT = 7/], ["pirotechnicy 4 / 8", /lekki \? 4 : 8/, /lekka \? 4 : 8/], ["dron, balony, kukła, dach", /"dron"[\s\S]*"balony"[\s\S]*"kukla"/, /"dron"[\s\S]*"balony"[\s\S]*"kukla"/]];
+  for (const [n, a, b] of pary) ok(a.test(A) && b.test(S), `${n}: nowa scena jak stara`);
+  ok(/tabT = 5/.test(L2) && /postacOsoby\("policjant"/.test(L2) && /postacOsoby\("ratownik"/.test(L2), "ręczna tabliczka 5 s; policja i ratownicy z bliska jako postacie");
+  const { akredytacjaMediowSluzb } = await import("../../src/engine/generatorUbioru/akredytacje"); const k = (["fotoreporter", "steward", "policja", "ratownik"] as const).map((r) => akredytacjaMediowSluzb("x", r, { napis: "UEFA", kolor: "#0b1f4b" })); ok(k.every((x) => x.etykieta && x.pas && x.strefy.length && /^\d{6}$/.test(x.numer)), `akredytacje mediów i służb: ${k.map((x) => x.etykieta).join(", ")}`); }
 console.log(`${bl} błędów`); process.exit(bl ? 1 : 0);
 })();

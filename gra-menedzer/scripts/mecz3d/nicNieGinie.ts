@@ -75,15 +75,15 @@ const LISTA: Poz[] = [
   { nazwa: "dźwięk boiska i reakcje trybun ze zdarzeń 3D (most dźwięku)", symbole: ["podlaczDzwiek3D"] },
   { nazwa: "rozgrzewka rezerwowych", symbole: ["celRozgrzewki"] },
   // 2.1.24 (S7, otoczenie nowej sceny przez hak): elementy starej sceny jeszcze nieprzeniesione — z wersją docelową (koordynator 24.12)
-  { nazwa: "armatka wodna policji przy zadymie", symbole: ["armatkaT"], brak: B("2.2.0", "S7") },
-  { nazwa: "intruz na murawie (wtargnięcie)", symbole: ["intruzT"], brak: B("2.2.0", "S7") },
-  { nazwa: "transparenty kibiców (napis w trakcie meczu)", symbole: ["pokazTransparent"], brak: B("2.2.0", "S7") },
-  { nazwa: "pirotechnicy w kominiarkach (race gości), akcje specjalne: dron, balony, kukła", symbole: ["peleryna", "usunGrupe"], brak: B("2.2.0", "S7") },
-  { nazwa: "tabliczka ręczna kierownika (zmiany w niższych ligach)", symbole: ["tablicaReczna"], brak: B("2.2.0", "S7") },
-  // akredytacje SZTABU przy ławce są w nowej scenie (pozycja „kamizelka GPS / akredytacje”); mediów i służb nie ma w żadnej scenie
-  { nazwa: "akredytacje mediów i służb", symbole: ["akredytacjaMediowSluzb"], zPlanu: true, brak: B("2.2.0", "S7", "sztab przy ławce gotowy (65a2ecd07); fotoreporterzy, stewardzi, policja — bez kart") },
+  { nazwa: "armatka wodna policji przy zadymie", symbole: ["armatkaT"] },
+  { nazwa: "intruz na murawie (wtargnięcie)", symbole: ["intruzT"] },
+  { nazwa: "transparenty kibiców (napis w trakcie meczu)", symbole: ["pokazTransparent"] },
+  { nazwa: "pirotechnicy w kominiarkach (race gości), akcje specjalne: dron, balony, kukła", symbole: ["peleryna", "usunGrupe"] },
+  { nazwa: "tabliczka ręczna kierownika (zmiany w niższych ligach)", symbole: ["tablicaReczna"] },
+  // akredytacje SZTABU przy ławce są w nowej scenie (pozycja „kamizelka GPS / akredytacje”); 2.2.0: media i służby — ludzie.ts
+  { nazwa: "akredytacje mediów i służb", symbole: ["akredytacjaMediowSluzb"], zPlanu: true },
   { nazwa: "osoby tła 3D (stewardzi, policja, fotoreporterzy)", symbole: ["postacOsoby", "ubiorOsoby"], /* 2.1.25 (S3): dzieci z eskorty w przedmeczu to model podającego (ubiorOsoby) — nie osoby tła */ poza: "ui/mecz3d/przedmecz/" }, // 2.1.24 S7: hak otoczenia (służby jako sylwetki w instancjach, media — LOD 2)
-  { nazwa: "sceneria przy boisku (aparat, tablica ręczna, rekwizyty)", symbole: ["aparatFoto", "tablicaReczna", "rekwizytyPrzyBoisku"] }, // 2.1.24 S7: hak otoczenia (tablica ręczna — jeszcze nie)
+  { nazwa: "sceneria przy boisku (aparat, tablica ręczna, rekwizyty)", symbole: ["aparatFoto", "tablicaReczna", "rekwizytyPrzyBoisku"] }, // 2.1.24 S7: hak otoczenia
   { nazwa: "flagi i oprawy kibiców", symbole: ["flagiOprawy", "meshOprawy", "rysujFlage", "ulozNaTrybunie"] }, // 2.1.24 S7: otoczenieMeczu/flagiKibicow + oprawyKibicow (wspólne z Mecz3D) przez hak
   { nazwa: "race (tylko gdzie realia)", symbole: ["stworzRace", "pozycjeRac"] }, // 2.1.24 S7: hak otoczenia
   { nazwa: "oprawa stadionu wg rozgrywek (3D, przez ubiór stadionu sesji 7)", symbole: ["zbudujOpraweStadionu"] },
