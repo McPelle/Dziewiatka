@@ -2,6 +2,7 @@
 // Parametry w adresie: ?br=1 (bramkarz), &kol=okragly|V|polo|guzik, &baza=%237b2fd6&dod=%23d9b8f5&wzor=rekaw, &zaw=<indeks zawodnika>,
 // &tryb=postac|stroj, &prod=<marka producenta> (fikcyjna, znak na prawej piersi), &betclic=1 (Betclic 3. Liga: śliniak, naszywka ligi na prawym rękawie, herb, producent, sponsorzy — zgłoszenie Wikęd). Budowany przez zrzuty360.mjs (esbuild, react-native-web). Chipy i kadry klikane z Playwrighta.
 import { herbKadryUri } from "../../src/engine/generatorReprezentacji/stroje";
+import { ustawPozeZdjecia } from "../../src/ui/three/zawodnik3d";
 import { ochraniaczeKolan } from "../../src/ui/ubior3d";
 import { ochraniaczeLokci } from "../../src/ui/three/wyglad3d2110";
 import { createRoot } from "react-dom/client";
@@ -23,6 +24,13 @@ const q = new URLSearchParams(location.search);
 if (q.get("ochr")) (window as any).__ochr = () => { const w = (window as any).__stroj360.widok(); let sk: any; w.scena.traverse((o: any) => { if (!sk && o.isSkinnedMesh && o.userData.czesc === "Skora") sk = o; });
   const kosci: any = {}; for (const b of sk.skeleton.bones) kosci[b.name] = b; let korzen = sk; while (korzen.parent && korzen.parent !== w.scena) korzen = korzen.parent;
   const rig: any = { korzen, kosci }; ochraniaczeKolan(rig, q.get("ochr")); ochraniaczeLokci(rig, q.get("ochr"), false); };
+// 2.2.0 UBIÓR: poza z ruchu zamrożona w klatce (bieg, strzał, wślizg, przysiad…) — window.__poza("sprint", 0.3); dopasowanie stroju w zgięciu
+(window as any).__poza = (klip: string, faza: number) => { const w = (window as any).__stroj360.widok(), p = w.postac; if (!p?.rig?.akcje[klip]) return false;
+  p.g.traverse((o: any) => { if (o.isSkinnedMesh && o.__hak) o.onBeforeRender = o.__hak; }); p.rig.rece = undefined; ustawPozeZdjecia(p, klip as any, faza); p.g.traverse((o: any) => { if (o.isSkinnedMesh) { o.__hak ??= o.onBeforeRender; o.onBeforeRender = () => {}; } }); return true; };
+// rysunek na żądanie (bez pętli okna — w programowym WebGL jedna klatka 4K to sekundy): kadr na kość, wynik jako JPEG
+(window as any).__kadr = (kat: number, kosc: string, zoom: number) => { const w = (window as any).__stroj360.widok(), r = (window as any).__r, o = w.obrotnica, b = w.postac.rig.korzen.getObjectByName(kosc); w.widoczny = false; o.updateMatrixWorld(true);
+  const t = o.worldToLocal(b.getWorldPosition(w.tgt.clone())).applyAxisAngle(w.tgt.clone().set(0, 1, 0), kat); w.cel = null; w.v = 0; w.kat = kat; w.zoom = zoom; w.pochyl = 0.08; w.cy = t.y; w.tgt.copy(t); w.rysuj(r); return r.domElement.toDataURL("image/jpeg", 0.92); };
+{ const t = setInterval(() => { const w = (window as any).__stroj360?.widok?.(); if (!w || w.__lap) return; w.__lap = 1; clearInterval(t); const rys = w.rysuj; w.rysuj = (r: any) => { (window as any).__r = r; rys.call(w, r); }; }, 20); }
 const s: any = (stan as any).stan;
 const klub = s.kluby[s.mojKlub];
 const kadra = (klub.zawodnicy ?? []).map((id: string) => s.zawodnicy[id]).filter(Boolean);
@@ -67,7 +75,7 @@ function Strona() {
     <View style={{ flex: 1, backgroundColor: "rgba(3,6,10,0.94)", padding: 10 }}>
       <Text style={{ color: "#fff", fontSize: 16, fontWeight: "800", marginBottom: 8 }} numberOfLines={1}>{zaw?.nazwisko ?? "Zawodnik"} — stroje 360°</Text>
       <Stroj360 pelny szer={W - 20} wys={Math.max(240, H - 20 - 30 - (W < 420 ? 190 : 150))} komplety={[{ etykieta: br ? "Bramkarski 1" : "Domowy", kit, bramkarz: br, numer: br ? 12 : 8 }]}
-        zawodnik={zaw} nazwisko={zaw?.nazwisko} poziom={q.get("poziom") ? +q.get("poziom")! : klub.poziom} tryb={(q.get("tryb") as any) ?? "postac"} tytul="Stroje" {...extra} />
+        zawodnik={zaw} nazwisko={zaw?.nazwisko} poziom={q.get("poziom") ? +q.get("poziom")! : klub.poziom} tryb={(q.get("tryb") as any) ?? "postac"} tytul="Stroje" {...(q.get("pog") ? { pogoda: q.get("pog") as any } : {})} {...(q.get("get") ? { getry: q.get("get") as any } : {})} {...(q.get("rek") ? { rekaw: q.get("rek") as any } : {})} {...extra} />
     </View>
   );
 }

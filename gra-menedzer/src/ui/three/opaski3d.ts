@@ -86,7 +86,7 @@ export function zageszczonyGetr(geo: THREE.BufferGeometry, n: number): THREE.Buf
   const sumN = new Map<string, THREE.Vector3>();
   for (let i = 0; i < P.count; i++) { const k = klucz(i); const v = sumN.get(k) ?? new THREE.Vector3(); v.add(new THREE.Vector3(Nn.getX(i), Nn.getY(i), Nn.getZ(i))); sumN.set(k, v); }
   const pos = (i: number) => new THREE.Vector3(P.getX(i), P.getY(i), P.getZ(i)), nor = (i: number) => sumN.get(klucz(i))!.clone().normalize();
-  const oP: number[] = [], oN: number[] = [], oUV: number[] = [], oSI: number[] = [], oSW: number[] = [], oI: number[] = [];
+  const oP: number[] = [], oN: number[] = [], oUV: number[] = [], oSI: number[] = [], oSW: number[] = [], oI: number[] = [], oKI: number[] = [], oKB: number[] = [];
   const t = new THREE.Vector3(), tn = new THREE.Vector3();
   for (let f = 0; f < ind.length; f += 3) {
     const [a, b, c] = [ind[f], ind[f + 1], ind[f + 2]];
@@ -112,7 +112,7 @@ export function zageszczonyGetr(geo: THREE.BufferGeometry, n: number): THREE.Buf
       tn.set(0, 0, 0).addScaledVector(N1, ww * ww).addScaledVector(N2, u * u).addScaledVector(N3, v * v).addScaledVector(n110, ww * u).addScaledVector(n011, u * v).addScaledVector(n101, ww * v).normalize();
       oP.push(t.x, t.y, t.z); oN.push(tn.x, tn.y, tn.z);
       if (UV) oUV.push(UV.getX(a) * ww + UV.getX(b) * u + UV.getX(c) * v, UV.getY(a) * ww + UV.getY(b) * u + UV.getY(c) * v);
-      const [si, sw] = mieszajWagi(W, [ww, u, v]); oSI.push(...si); oSW.push(...sw);
+      const [si, sw] = mieszajWagi(W, [ww, u, v]); oSI.push(...si); oSW.push(...sw); oKI.push(a, b, c); oKB.push(ww, u, v);
     }
     for (let i = 0; i < n; i++) for (let j = 0; j < n - i; j++) {
       oI.push(id(i, j), id(i, j + 1), id(i + 1, j));
@@ -123,8 +123,53 @@ export function zageszczonyGetr(geo: THREE.BufferGeometry, n: number): THREE.Buf
   g.setAttribute("position", new THREE.Float32BufferAttribute(oP, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(oN, 3));
   if (UV) g.setAttribute("uv", new THREE.Float32BufferAttribute(oUV, 2));
   g.setAttribute("skinIndex", new THREE.Uint16BufferAttribute(oSI, 4)); g.setAttribute("skinWeight", new THREE.Float32BufferAttribute(oSW, 4));
-  g.setIndex(oI); g.name = `${geo.name || "Getry"}|PN${n}`; g.userData.zageszczona = geo;
-  m.set(n, g); return g;
+  g.setIndex(oI); g.userData.zageszczona = geo; g.userData.kotwice = { i: Uint32Array.from(oKI), b: Float32Array.from(oKB) } satisfies Kotwice;
+  const z = zespolona(g); z.name = `${geo.name || "Getry"}|PN${n}`; m.set(n, z); return z;
+}
+/** 2.2.0 UBIÓR: skąd wierzchołek bierze zmianę kształtu osoby — trójkąt siatki źródłowej (i: 3 na wierzchołek) i wagi (b). */
+interface Kotwice { i: Uint32Array; b: Float32Array }
+/** Wspólne wierzchołki sąsiednich płatów w jeden (pozycja + UV): ~3× mniej danych — geometria osoby (naKsztaltOsoby) jest tania. */
+function zespolona(g: THREE.BufferGeometry): THREE.BufferGeometry {
+  const P = g.getAttribute("position"), UV = g.getAttribute("uv"), n = P.count, mapa = new Map<string, number>(), na = new Uint32Array(n), st: number[] = [];
+  for (let i = 0; i < n; i++) { const k = `${Math.round(P.getX(i) * 1e6)},${Math.round(P.getY(i) * 1e6)},${Math.round(P.getZ(i) * 1e6)},${UV ? `${Math.round(UV.getX(i) * 1e5)},${Math.round(UV.getY(i) * 1e5)}` : ""}`;
+    let j = mapa.get(k); if (j === undefined) { j = st.length; mapa.set(k, j); st.push(i); } na[i] = j; }
+  const h = new THREE.BufferGeometry(); h.userData = { ...g.userData };
+  for (const [nz, a] of Object.entries(g.attributes)) { const c = a.itemSize, zr = a.array as Float32Array, o = new (zr.constructor as { new (n: number): Float32Array })(st.length * c); st.forEach((i, j) => { for (let q = 0; q < c; q++) o[j * c + q] = zr[i * c + q]; }); h.setAttribute(nz, new THREE.BufferAttribute(o, c)); }
+  const k0 = g.userData.kotwice as Kotwice, k1: Kotwice = { i: new Uint32Array(st.length * 3), b: new Float32Array(st.length * 3) };
+  st.forEach((i, j) => { for (let q = 0; q < 3; q++) { k1.i[j * 3 + q] = k0.i[i * 3 + q]; k1.b[j * 3 + q] = k0.b[i * 3 + q]; } }); h.userData.kotwice = k1;
+  h.setIndex(Array.from(g.index!.array as ArrayLike<number>, (i) => na[i])); return h;
+}
+/** Kotwice pierścienia opasek: najbliższy punkt siatki źródłowej getra (raz na geometrię pierścienia). */
+function kotwicePierscienia(g: THREE.BufferGeometry, zr: THREE.BufferGeometry): Kotwice {
+  const got = g.userData.kotwice as Kotwice | undefined; if (got) return got;
+  const P = g.getAttribute("position"), Z = zr.getAttribute("position"), I = zr.index, nT = (I ? I.count : Z.count) / 3, id = (t: number, j: number) => (I ? I.getX(t * 3 + j) : t * 3 + j);
+  let mn = 9, mx = -9; for (let i = 0; i < P.count; i++) { mn = Math.min(mn, P.getY(i)); mx = Math.max(mx, P.getY(i)); }
+  const tr: { v: [number, number, number]; t: THREE.Triangle; y0: number; y1: number; zn: number }[] = [], w = (i: number) => new THREE.Vector3(Z.getX(i), Z.getY(i), Z.getZ(i));
+  for (let t = 0; t < nT; t++) { const v: [number, number, number] = [id(t, 0), id(t, 1), id(t, 2)], T = new THREE.Triangle(w(v[0]), w(v[1]), w(v[2])), y0 = Math.min(T.a.y, T.b.y, T.c.y), y1 = Math.max(T.a.y, T.b.y, T.c.y);
+    if (y1 < mn - 0.01 || y0 > mx + 0.01 || T.getArea() < 1e-10) continue; tr.push({ v, t: T, y0, y1, zn: Math.sign(T.a.x + T.b.x + T.c.x) }); }
+  const k: Kotwice = { i: new Uint32Array(P.count * 3), b: new Float32Array(P.count * 3) }, p = new THREE.Vector3(), q = new THREE.Vector3(), b = new THREE.Vector3(), qN = new THREE.Vector3();
+  for (let i = 0; i < P.count; i++) { p.set(P.getX(i), P.getY(i), P.getZ(i)); let best = 9, naj: (typeof tr)[number] | null = null;
+    for (const x of tr) { if (p.y < x.y0 - 0.01 || p.y > x.y1 + 0.01 || x.zn !== Math.sign(p.x)) continue; x.t.closestPointToPoint(p, q); const d = q.distanceToSquared(p); if (d < best) { best = d; naj = x; qN.copy(q); } }
+    if (!naj) continue; naj.t.getBarycoord(qN, b); k.i.set(naj.v, i * 3); k.b.set([b.x, b.y, b.z], i * 3); }
+  g.userData.kotwice = k; return k;
+}
+/** 2.2.0 UBIÓR: kształt osoby (morfy budowy: waga, mięśnie, brzuch, wiek…) na zagęszczonym getrze i opasce. Zagęszczona siatka nie
+ *  miała morfów, więc skóra i skarpeta szły za budową, a getr zostawał w kształcie bazowym — odstawał nawet o centymetr (pomiar:
+ *  2,5 mm w spoczynku → 7–13 mm), stąd czarna szpara nad brzegiem getra i nad skarpetą. Zmiana liczona z siatki źródłowej (te same
+ *  morfy co skóra) i złożona w JEDEN morf osoby z wagą 1 (nie 81 warstw tekstury na kolejną geometrię); `position` zostaje bazowe,
+ *  więc wysokości w shaderach (próg getra, opaski, płytka) liczą się jak na skórze. Brak aktywnych morfów — wspólna geometria. */
+export function naKsztaltOsoby(g: THREE.BufferGeometry, zr: THREE.BufferGeometry, wplywy?: ArrayLike<number> | null): THREE.BufferGeometry {
+  const M = zr.morphAttributes.position, akt: number[] = []; if (!M?.length || !wplywy) return g;
+  for (let j = 0; j < M.length && j < wplywy.length; j++) if (Math.abs(wplywy[j]) > 1e-4) akt.push(j);
+  if (!akt.length) return g;
+  const Z = zr.getAttribute("position"), nz = Z.count, d = new Float32Array(nz * 3), rel = zr.morphTargetsRelative;
+  for (const j of akt) { const m = M[j], w = wplywy[j]; for (let i = 0; i < nz; i++) { d[i * 3] += w * (m.getX(i) - (rel ? 0 : Z.getX(i))); d[i * 3 + 1] += w * (m.getY(i) - (rel ? 0 : Z.getY(i))); d[i * 3 + 2] += w * (m.getZ(i) - (rel ? 0 : Z.getZ(i))); } }
+  const k = (g.userData.kotwice as Kotwice | undefined) ?? kotwicePierscienia(g, zr), n = g.getAttribute("position").count, o = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) for (let r = 0; r < 3; r++) { const w = k.b[i * 3 + r], v = k.i[i * 3 + r] * 3; if (w) for (let q = 0; q < 3; q++) o[i * 3 + q] += w * d[v + q]; }
+  const h = new THREE.BufferGeometry(); for (const [nz2, a] of Object.entries(g.attributes)) h.setAttribute(nz2, a);
+  const mo = new THREE.BufferAttribute(o, 3); mo.name = "osoba"; h.morphAttributes.position = [mo]; h.morphTargetsRelative = true;
+  h.setIndex(g.index); h.name = g.name; h.userData = { ...g.userData, osobista: true };
+  return h;
 }
 
 // ——— przekrój getra płaszczyzną y = const ———
@@ -253,7 +298,7 @@ export function geometriaOpasek(getr: THREE.BufferGeometry, pasy: PasOpaski[], p
         for (const q of prof) {
           // ścianka (o < 0) sięga aż do getra: elastyczny pas przechodzi nad wklęsłością łydki jak prawdziwa opaska, bez prześwitu
           const t = (q.y - p.y0) / (p.y1 - p.y0), dno = (t < 0.5 ? d0.surowy[i] - R(i, 0) : d1.surowy[i] - R(i, 1)) - WCISK;
-          const rr = R(i, t) - (p.rodzaj === 1 ? 0.0008 : 0) + (q.o < 0 ? Math.min(q.o, dno) : q.o); // 2.2.0: opaska wciska się w getr (ściśnięty o 1,2 mm — ubior3d opScisk)
+          const rr = R(i, t) - (p.rodzaj === 1 ? 0.0006 : 0) + (q.o < 0 ? Math.min(q.o, dno) : q.o); // 2.2.0: opaska wciska się w getr (ściśnięty o 1,2 mm — ubior3d opScisk)
           oP.push(cx + sa * rr, q.y, cz + ca * rr);
           const fr = q.nr, fy = q.ny - q.nr * spad; const nl = Math.hypot(fr, fy) || 1;
           oN.push((nx * nzz * fr) / nl, fy / nl, (nz * nzz * fr) / nl);
