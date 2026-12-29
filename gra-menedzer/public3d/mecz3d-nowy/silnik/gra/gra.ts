@@ -9,7 +9,7 @@ import { ruchBezPilki, type Blok } from "./siBezPilki";
 import { decyzjaZPilka, kierunekPrzyjecia, wykonawcaSfg, zagranieWznowienia, zPierwszej } from "./siPilka";
 import { ruchBramkarza, rekceBramkarza } from "./siBramkarz";
 import { krokGracza, type Wejscie } from "./gracz";
-import { krokRuchu, zerujRuch, type PlanRuchu } from "./ruch";
+import { dlKroku, doNogi, FAZA, krokRuchu, przewidz, zerujRuch, type PlanRuchu } from "./ruch";
 
 export type Faza = "gra" | "stop" | "wznowienie" | "gol" | "koniec";
 export type RodzajWzn = "srodek" | "aut" | "odBramki" | "rozny" | "wolny" | "karny";
@@ -17,7 +17,7 @@ export type TypZagrania = "podanie" | "prostopadle" | "gora" | "dosrodkowanie" |
 /** Zagranie zaplanowane przed kontaktem z piłką; błąd techniczny dochodzi w chwili kontaktu. */
 export interface Plan { typ: TypZagrania; cel: V3; odbiorca?: string; /** 0..1 */ sila: number; zPierwszej?: boolean; krec?: number; /** szansa, którą widziała SI (kalibracja) */ p?: number; /** prędkość podania na dobieg [m/s] */ v?: number }
 export type Akcja =
-  | { r: "kop"; t: number; kontakt: number; koniec: number; plan: Plan | null; zrobione: boolean }
+  | { r: "kop"; t: number; kontakt: number; koniec: number; plan: Plan | null; zrobione: boolean; /** którą nogą */ noga: "l" | "r"; mocne: boolean }
   | { r: "glowka"; t: number; kontakt: number; koniec: number; plan: Plan | null; zrobione: boolean }
   | { r: "odbior"; t: number; kontakt: number; koniec: number; zrobione: boolean }
   | { r: "wslizg"; t: number; koniec: number; v: number; zrobione: boolean }
@@ -29,7 +29,7 @@ export type Akcja =
 export interface Zaw {
   id: string; sd: Strona; c: Cialo; u: Umiejetnosci; wzrost: number; lewa: boolean; /** słabsza noga 1–5 */ slaba: number; br: boolean;
   /** 0 bramkarz, 1 obrona, 2 pomoc, 3 atak */ linia: 0 | 1 | 2 | 3; slot: string; /** miejsce w bloku: głębokość 0 (linia obrony) … 1 (napastnicy), bok −1 (lewa) … 1 */ gl: number; bok: number;
-  poza: boolean; a: Akcja | null; /** jak pilny jest ruch 0 (przesuwanie się) … 1 (pojedynek, sprint) */ pil: number; ruch?: PlanRuchu; /** wygładzony cel ustawienia */ gl2?: { x: number; y: number; t: number }; /** do następnego dotknięcia piłki */ cd: number; /** nie działa (upadek, minięty) */ stun: number; tDec: number; dotk: number; trzymaOd: number;
+  poza: boolean; a: Akcja | null; /** jak pilny jest ruch 0 (przesuwanie się) … 1 (pojedynek, sprint) */ pil: number; ruch?: PlanRuchu; /** wygładzony cel ustawienia */ gl2?: { x: number; y: number; t: number }; /** faza kroku 0..1 (0 — ląduje lewa, 0,5 — prawa) i ile fazy do następnego dotknięcia piłki, czas od ostatniego */ fk: number; fD: number; tD: number; /** dotknięcie, przy którym rozważył zagranie z pierwszej piłki */ pierwsza?: number; /** wybrany kierunek prowadzenia piłki, ostatnie użycie i początek */ kierP?: { x: number; y: number; t: number; od: number }; /** do następnego dotknięcia piłki */ cd: number; /** nie działa (upadek, minięty) */ stun: number; tDec: number; dotk: number; trzymaOd: number;
   bieg: { x: number; z: number; do: number; /** o ile metrów za wcześnie mija linię spalonego */ wcz?: number } | null; szuka: { dx: number; dz: number; do: number }; /** ostatnie spojrzenie na krytego rywala (reakcja ze spóźnieniem) */ widzi?: { id: string; x: number; z: number; vx: number; vz: number; t: number; do: number }; /** miejsce w polu karnym przy piłce na skrzydle */ pole?: P2 | null; /** podejście do gry: przesunięcie względem kolegi z piłką */ pomoc?: { komu: string; dx: number; dz: number; do: number }; kryje: string | null; prz: { t: number; x: number; y: number; z: number }; proba: number; tReak: number; zgad: number; /** decyzja o wyjściu do dośrodkowania: numer zagrania, czy wychodzi */ wyjscie?: [number, boolean]; zolte: number;
   st: { pod: number; podC: number; strz: number; cel: number; odb: number; gole: number; as: number; ob: number; fau: number };
 }
@@ -85,7 +85,7 @@ export class Gra {
     this.reczny = false; this.pressing = this.czl !== null && !!we?.odbior; if (this.czl !== null && we) krokGracza(this, we, dt);
     if (this.n % 6 === 3) { for (const D of this.dr) ruchBezPilki(this, D); } if (this.n % 6 === 3 || (gra && this.n % 2 && !this.wl && !this.trzyma && predkosc(this.b) > 7)) for (const D of this.dr) { const b = this.bramkarz(D.sd); if (b && !this.steruje(b)) ruchBramkarza(this, b, 0.1); } // przy strzale bramkarz reaguje co klatkę
     if (gra && this.wl && !this.steruje(this.wl) && !this.wl.a && this.n % 3 === 0) decyzjaZPilka(this, this.wl);
-    for (const z of this.zaw) if (!z.poza) { if (z.a) this.krokAkcji(z, dt); const zm = z.c.zmecz, st = this.steruje(z), a0 = z.c.aMax, b0 = z.c.aBok, sam = z.a && /^(wslizg|parada|upadek)$/.test(z.a.r); if (st) { z.c.aMax *= 1.35; z.c.aBok *= 1.3; } if (sam) { krokCiala(z.c, dt); zerujRuch(z); } else krokRuchu(z, dt, z.a?.r === "zwod" ? 1 : z.pil, st); z.c.aMax = a0; z.c.aBok = b0; /* sterowany palcem reaguje żywiej */ if (z.c.zmecz > zm) z.c.zmecz = Math.min(1, zm + (z.c.zmecz - zm) * Math.min(12, this.skala * 0.8)); this.twarz(z, dt); z.c.p[0] = kl(z.c.p[0], -HX - 5, HX + 5); z.c.p[1] = kl(z.c.p[1], -HZ - 4, HZ + 4); }
+    for (const z of this.zaw) if (!z.poza) { if (z.a) this.krokAkcji(z, dt); const zm = z.c.zmecz, st = this.steruje(z), a0 = z.c.aMax, b0 = z.c.aBok, sam = z.a && /^(wslizg|parada|upadek)$/.test(z.a.r); if (st) { z.c.aMax *= 1.35; z.c.aBok *= 1.3; } const cel0 = z.c.cel, v0 = z.c.celV; if (gra && z === this.wl && !z.a) this.torPrzyPilce(z); if (sam) { krokCiala(z.c, dt); zerujRuch(z); } else krokRuchu(z, dt, z.a?.r === "zwod" ? 1 : z.pil, st); z.c.cel = cel0; z.c.celV = v0; z.c.aMax = a0; z.c.aBok = b0; { const v = H(z.c.v[0], z.c.v[1]), f = (v * dt) / dlKroku(v, z.wzrost); z.fk = (z.fk + f) % 1; z.fD -= f; z.tD += dt; } /* sterowany palcem reaguje żywiej */ if (z.c.zmecz > zm) z.c.zmecz = Math.min(1, zm + (z.c.zmecz - zm) * Math.min(12, this.skala * 0.8)); this.twarz(z, dt); z.c.p[0] = kl(z.c.p[0], -HX - 5, HX + 5); z.c.p[1] = kl(z.c.p[1], -HZ - 4, HZ + 4); }
     if (this.faza !== "wznowienie") for (const s of kolizje(this.zaw.filter((z) => !z.poza && z.a?.r !== "wslizg").map((z) => z.c), dt)) if (s.dv > 2.4) this.zd.push({ r: "starcie", s });
     this.krokPilki(dt);
     if (this.faza === "gra") this.zasady(); else if (this.faza === "stop" && this.nast && this.tFazy > this.nast.czas) this.ustaw(); else if (this.faza === "wznowienie") this.czekajNaWznowienie(dt);
@@ -121,33 +121,50 @@ export class Gra {
     const vy = b.v[1]; for (let i = 0; i < 2; i++) { const k = krokPilki(b, dt / 2, this.W); if (k === "slupek" || k === "poprzeczka") { this.zd.push({ r: "slupek", strzelec: this.strzal?.kto ?? null, co: k }); this.nrDotk++; this.torT = -1; } else if (k === "siatka") this.zd.push({ r: "siatka", v: predkosc(b) }); else if (k === "murawa" && vy < -1.6) this.zd.push({ r: "koziol", v: -vy }); }
     if (this.faza === "gra") this.kontakty();
   }
+  /** Z piłką biegnie się do niej, a nie obok: tor do następnego dotknięcia prowadzi za piłkę — na stronę przeciwną do tej, w którą chce ją pchnąć. */
+  private torPrzyPilce(z: Zaw) {
+    const c = z.c, b = this.b, dx = c.cel[0] - c.p[0], dz = c.cel[1] - c.p[1], td = H(dx, dz), v = H(c.v[0], c.v[1]); if (td < 0.3 || c.celV < 0.8 || b.p[1] > 0.6) return; const ux = dx / td, uz = dz / td, tn = kl((z.fD * dlKroku(v, z.wzrost)) / Math.max(v, 1.4), 0.14, 0.7), le = 0.6 + 0.03 * v;
+    const ex = b.p[0] + b.v[0] * tn - ux * le - c.p[0], ez = b.p[2] + b.v[2] * tn - uz * le - c.p[1], e = H(ex, ez); if (e < 0.12) return; c.cel = [c.p[0] + (ex / e) * 8, c.p[1] + (ez / e) * 8]; c.celV = kl(e / tn, 0.4 * c.celV, c.celV * 1.12);
+  }
   /** Prowadzenie: piłka jest wolna, zawodnik co chwilę ją popycha — im szybciej biegnie i im słabszy drybling, tym dalej ucieka. */
   private prowadz(z: Zaw) {
     const c = z.c, b = this.b, v = H(c.v[0], c.v[1]), dx = b.p[0] - c.p[0], dz = b.p[2] - c.p[1], rd = H(dx, dz), a = z.a;
     if (rd > 2.5 || b.p[1] > 1.1) { this.licz("~zgubiona"); this.podglad?.push(`ZGUBIONA ${z.slot} v ${v.toFixed(1)} rd ${rd.toFixed(1)} y ${b.p[1].toFixed(2)} vPiłki ${H(b.v[0], b.v[2]).toFixed(1)} dotk ${z.dotk.toFixed(2)} trzyma ${z.trzymaOd.toFixed(1)} kąt ${((dx * hxx(c) + dz * hzz(c)) / (rd || 1)).toFixed(2)} cel ${c.celV.toFixed(1)} rywal ${this.najblizszy(c.p[0], c.p[1], (1 - z.sd) as Strona).d.toFixed(1)}`); this.wl = null; this.adresat = z; return; }
     let hx = c.h[0], hz = c.h[1]; if (v > 0.6) { hx = c.v[0] / v; hz = c.v[1] / v; }
-    if (a && (a.r === "kop") && !a.zrobione) { const w = kl(9 * (1 - (a.kontakt - a.t)), 3, 10); b.v = [c.v[0] + (c.p[0] + hx * 0.48 - b.p[0]) * w, 0, c.v[1] + (c.p[1] + hz * 0.48 - b.p[2]) * w]; return; }
+    if (a && a.r === "kop" && !a.zrobione) { // zamach: piłka toczy się tak, żeby w chwili kontaktu leżała przed nogą kopiącą
+      const za = Math.max(0.05, a.kontakt - a.t), s = a.noga === "l" ? 0.13 : -0.13; let ex = (c.p[0] + c.h[0] * 0.5 + c.h[1] * s - b.p[0]) / za, ez = (c.p[1] + c.h[1] * 0.5 - c.h[0] * s - b.p[2]) / za; const e = H(ex, ez), m = 2.2 + 2.5 * (1 - rampa(za, 0.05, 0.25)); if (e > m) { ex *= m / e; ez *= m / e; }
+      b.v = [c.v[0] + ex, 0, c.v[1] + ez]; b.w = [b.v[2] / R, 0, -b.v[0] / R]; return;
+    }
     const tx = c.cel[0] - c.p[0], tz = c.cel[1] - c.p[1], td = H(tx, tz); let ux = hx, uz = hz; if (td > 0.3 && c.celV > 0.4) { ux = tx / td; uz = tz / td; }
-    if (v < 0.7 && c.celV < 0.5) { const q = 0.42; b.v = [(c.p[0] + c.h[0] * q - b.p[0]) * 6, Math.min(0, b.v[1]), (c.p[1] + c.h[1] * q - b.p[2]) * 6]; b.w = [b.v[2] / R, 0, -b.v[0] / R]; return; }
-    const skret = ux * hx + uz * hz, q = um(z.u.dryb); if (!((z.dotk <= 0 && rd < 1.35) || (skret < 0.75 && z.dotk < 0.24 && rd < 1.15))) return;
-    // gdzie zawodnik naprawdę będzie za tau (zwrot ogranicza hamowanie i skręt ciała) — tam ma czekać piłka
-    const tau = v > 6.4 ? 0.46 : v > 3.4 ? 0.35 : 0.26, vc = Math.min(c.celV, v + c.aMax * tau * 0.6), dvx = ux * vc - c.v[0], dvz = uz * vc - c.v[1], dv = H(dvx, dvz), mdv = (skret < 0.3 ? 7 : 8.5) * tau, f = dv > mdv ? mdv / dv : 1, v1x = c.v[0] + dvx * f, v1z = c.v[1] + dvz * f, v1 = H(v1x, v1z);
-    let qx = v1 > 0.3 ? (v1x / v1) * v1 + ux * 1.6 : ux, qz = v1 > 0.3 ? (v1z / v1) * v1 + uz * 1.6 : uz; const qn = H(qx, qz) || 1; qx /= qn; qz /= qn;
-    const le = (0.38 + 0.075 * v1) * lin(1.22, 0.86, q) * (1 + Math.abs(this.los.g()) * lin(0.22, 0.05, q) * rampa(v, 2, 8)), kat = this.los.g() * lin(0.11, 0.03, q) * (0.35 + v / 9), ca = Math.cos(kat), sa = Math.sin(kat), rx = qx * ca - qz * sa, rz = qx * sa + qz * ca;
-    let vx = (c.p[0] + (c.v[0] + v1x) * 0.5 * tau + rx * le - b.p[0]) / tau * 1.05, vz = (c.p[1] + (c.v[1] + v1z) * 0.5 * tau + rz * le - b.p[2]) / tau * 1.05; const vm = H(vx, vz), mx = Math.max(v, v1) * 1.35 + 2.4; if (vm > mx) { vx *= mx / vm; vz *= mx / vm; }
-    b.v = [vx, 0, vz]; b.w = [vz / R, 0, -vx / R]; b.ziemia = true; if (b.p[1] < 0.3) b.p[1] = R; z.dotk = tau; this.ost = z; this.torT = -1; if (v > 2) this.zd.push({ r: "dotk", v });
+    if (v < 0.7 && c.celV < 0.5) { const q = 0.46; b.v = [(c.p[0] + c.h[0] * q - b.p[0]) * 6, Math.min(0, b.v[1]), (c.p[1] + c.h[1] * q - b.p[2]) * 6]; b.w = [b.v[2] / R, 0, -b.v[0] / R]; return; }
+    // piłkę dotyka się w rytmie kroku: gdy noga jest z przodu (albo od razu, gdy trzeba skręcić)
+    const skret = ux * hx + uz * hz, q = um(z.u.dryb), rytm = z.fD <= 0 || (v < 1.2 && z.dotk <= 0), vb = H(b.v[0], b.v[2]), zgodna = vb > 0.6 ? (b.v[0] * ux + b.v[2] * uz) / vb : 1; if (!((rytm && rd < 1.2) || (Math.min(skret, zgodna) < 0.78 && z.tD > 0.2 && rd < 1))) return;
+    // gdzie zawodnik naprawdę będzie przy następnym dotknięciu (zwrot ogranicza hamowanie i skręt ciała) — tam ma czekać piłka
+    const vp = Math.min(c.celV, v + 1.5), pr = this.presja(z), cykl = dlKroku(Math.max(v, vp * 0.8), z.wzrost) / Math.max(1.1, v, vp * 0.8), f0 = doNogi(z.fk, v > 3.4 && pr < 0.4 && skret > 0.9 ? 0.62 : 0.27), tau = kl(f0 * cykl, 0.2, 0.66), { p: p1, v: [v1x, v1z] } = przewidz(z, ux, uz, c.celV, tau, this.steruje(z)), v1 = H(v1x, v1z);
+    let qx = v1x + ux * 1.6, qz = v1z + uz * 1.6; const qn = H(qx, qz) || 1; qx /= qn; qz /= qn;
+    let osx = 0, osz = 0; { const n = this.najblizszy(c.p[0], c.p[1], (1 - z.sd) as Strona, null, false); if (n.z && n.d < 2.3) { const s = (n.z.c.p[0] - c.p[0]) * -qz + (n.z.c.p[1] - c.p[1]) * qx > 0 ? -1 : 1, o = s * 0.2 * (1 - rampa(n.d, 0.8, 2.3)) * lin(0.6, 1.1, q); osx = -qz * o; osz = qx * o; } } // osłona: piłka po stronie dalszej od rywala
+    const le = (0.6 + 0.03 * v1) * lin(1.1, 0.95, q) * (1 + Math.abs(this.los.g()) * lin(0.24, 0.06, q) * rampa(v, 2, 8)), kat = this.los.g() * lin(0.11, 0.03, q) * (0.35 + v / 9), ca = Math.cos(kat), sa = Math.sin(kat), rx = qx * ca - qz * sa, rz = qx * sa + qz * ca;
+    let vx = (p1[0] + rx * le + osx - b.p[0]) / tau * 1.04, vz = (p1[1] + rz * le + osz - b.p[2]) / tau * 1.04; const vm = H(vx, vz), mx = Math.max(v, v1) * 1.35 + 2.4; if (vm > mx) { vx *= mx / vm; vz *= mx / vm; }
+    b.v = [vx, 0, vz]; b.w = [vz / R, 0, -vx / R]; b.ziemia = true; if (b.p[1] < 0.3) b.p[1] = R; z.dotk = tau; z.fD = f0; z.tD = 0; this.ost = z; this.torT = -1; if (v > 2) this.zd.push({ r: "dotk", v });
+  }
+  /** Za ile sekund piłka będzie najbliżej zawodnika i jak blisko (przy obecnych prędkościach). */
+  spotkanie(z: Zaw): { t: number; d: number } { const b = this.b, c = z.c, rx = b.p[0] - c.p[0], rz = b.p[2] - c.p[1], wx = b.v[0] - c.v[0], wz = b.v[2] - c.v[1], w2 = wx * wx + wz * wz, t = w2 > 0.2 ? Math.max(0, -(rx * wx + rz * wz) / w2) : 0; return { t, d: H(rx + wx * t, rz + wz * t) }; }
+  /** Zagranie z pierwszej piłki planuje się, zanim piłka dojdzie — zamach zaczyna się ćwierć sekundy przed kontaktem. */
+  private zawczasu() {
+    const z = this.adresat; if (!z || z.br || z.a || z.stun > 0 || z.cd > 0 || this.wl || this.trzyma || this.steruje(z) || z.pierwsza === this.nrDotk || this.ost?.sd !== z.sd || this.b.p[1] > 0.7 || this.naSpalonym.includes(z)) return; const s = this.spotkanie(z);
+    if (s.t < 0.13 || s.t > 0.3 || s.d > 0.8) return; z.pierwsza = this.nrDotk; zPierwszej(this, z, s.t);
   }
   /** Kto dosięga piłki w tym kroku: przyjęcie, przechwyt, główka, blok strzału, ręce bramkarza. */
   private kontakty() {
-    const b = this.b, y = b.p[1], o = this.wl, od = o ? H(b.p[0] - o.c.p[0], b.p[2] - o.c.p[1]) : 9; let naj: Zaw | null = null, nd = 9;
+    const b = this.b, y = b.p[1], o = this.wl, od = o ? H(b.p[0] - o.c.p[0], b.p[2] - o.c.p[1]) : 9; let naj: Zaw | null = null, nd = 9; if (!o) this.zawczasu();
     for (const z of this.zaw) {
       if (z.poza || z === o || z.cd > 0 || z.stun > 0) continue; const c = z.c, d = H(b.p[0] - c.p[0], b.p[2] - c.p[1]); if (z.br && rekceBramkarza(this, z, d)) return; if (d > 1.3 || (o && z.sd === o.sd)) continue;
       if (z.a && z.a.r !== "zwod" && z.a.r !== "przyjecie" && !(z.a.r === "glowka" && !z.a.zrobione)) continue;
       const swoj = this.ost?.sd === z.sd, rv = H(b.v[0] - c.v[0], b.v[2] - c.v[1]), odKopu = this.t - this.tKop;
-      if (o) { if (od > 0.95 && d < 0.6 && d < od - 0.15 && y < 0.6) { this.zabierz(z, o); return; } continue; } // wypuszczona za daleko — zabiera bliższy
+      if (o) { if (od > 1.02 && d < 0.6 && d < od - 0.15 && y < 0.6) { this.zabierz(z, o); return; } continue; } // wypuszczona za daleko — zabiera bliższy
       if (this.strzal && this.strzal.kto.sd === z.sd && predkosc(b) > 9) continue; // własny strzał — kolega się uchyla
       if (y < 0.78) {
-        const zas = z === this.adresat ? 0.92 : swoj ? 0.7 : lin(0.44, 0.68 + 0.1 * um(z.u.zwin), rampa(odKopu, 0.15, 0.55)) + (z === this.ster ? 0.14 : 0); if (d > zas) continue;
+        const zas = z === this.adresat ? 0.92 : swoj ? 0.7 : lin(0.44, 0.68 + 0.1 * um(z.u.zwin), rampa(odKopu, 0.15, 0.55)) + (z === this.ster ? 0.14 : 0); if (d > zas) continue; if (d > 0.5 && this.spotkanie(z).t > 0.025) continue; // piłka jeszcze się zbliża — noga czeka na nią, zamiast ją przyciągać
         if (!swoj && odKopu < 3) { if (z.proba === this.nrDotk) continue; const reak = lin(0.3, 0.17, um(z.u.przew)); if (odKopu < reak && d > 0.42) continue; z.proba = this.nrDotk; // przechwyt: zdążyć zareagować i opanować szybką piłkę
           if (!this.los.szansa(kl(1.18 - rv * 0.034 + 0.35 * (um(z.u.przew) - 0.5) - 0.3 * rampa(d, 0.35, 0.75) + 0.25 * this.lepsi(z.sd), 0.06, 0.97))) { if (d < 0.45 && rv > 8) { this.odbij(z); return; } continue; } }
         if (d < nd) { nd = d; naj = z; }
@@ -168,19 +185,27 @@ export class Gra {
     if (przejecie) { this.licz("~przechwyt"); z.st.odb++; this.dr[z.sd].st.odb++; } this.zd.push({ r: "przyjecie", kto: z, przejecie }); if (res > 3.4 && !z.br) { this.licz("~złe przyjęcie"); z.cd = 0.22; this.wl = null; this.adresat = z; return; } // złe przyjęcie — piłka odskoczyła
     this.wez(z, przejecie);
   }
-  wez(z: Zaw, przejecie: boolean) { this.wl = z; this.adresat = null; z.bieg = null; z.dotk = 0.06; z.trzymaOd = 0; z.tDec = (przejecie ? lin(0.42, 0.22, um(z.u.dec)) : lin(0.34, 0.1, um(z.u.dec)) + this.los.n() * 0.25) * lin(1, 0.45, rampa(this.b.p[0] * this.dr[z.sd].kier, 12, 28)) * (this.czl === null || this.czl === z.sd ? 1 : lin(2.2, 1, this.o.poziom)); this.ustawPosiadanie(z.sd); if (this.czl === z.sd && !this.tylko && !z.br) this.ster = z; }
+  wez(z: Zaw, przejecie: boolean) { this.wl = z; this.adresat = null; z.bieg = null; z.dotk = 0.3; z.fD = doNogi(z.fk, 0.22); z.tD = 0; z.trzymaOd = 0; z.tDec = (przejecie ? lin(0.42, 0.22, um(z.u.dec)) : lin(0.34, 0.1, um(z.u.dec)) + this.los.n() * 0.25) * lin(1, 0.45, rampa(this.b.p[0] * this.dr[z.sd].kier, 12, 28)) * (this.czl === null || this.czl === z.sd ? 1 : lin(2.2, 1, this.o.poziom)); this.ustawPosiadanie(z.sd); if (this.czl === z.sd && !this.tylko && !z.br) this.ster = z; }
   licz(k: string) { (this.rodzaje[k] ??= [0, 0, 0])[0]++; }
   private zabierz(z: Zaw, o: Zaw) { this.licz("~uciekła"); this.dotknal(z); o.stun = 0.18; o.cd = 0.4; z.st.odb++; this.dr[z.sd].st.odb++; this.podawal = null; this.przedPodaniem = null; this.zd.push({ r: "odbior", kto: z, komu: o, wslizg: false }); this.wez(z, true); }
   private odbij(z: Zaw) { const b = this.b, nx = b.p[0] - z.c.p[0], nz = b.p[2] - z.c.p[1], n = H(nx, nz) || 1, vn = (b.v[0] * nx + b.v[2] * nz) / n, s = !!this.strzal; if (vn < 0) { b.v[0] -= (1.4 * vn * nx) / n; b.v[2] -= (1.4 * vn * nz) / n; } if (s && this.los.szansa(0.4)) { const u = predkosc(b), k = this.dr[z.sd].kier; b.v = [-k * u * (0.25 + 0.3 * this.los.n()), 1.5 + 3 * this.los.n(), (nz >= 0 ? 1 : -1) * u * (0.15 + 0.35 * this.los.n())]; } else b.v = [b.v[0] * 0.42 + this.los.g() * 1.6, Math.abs(b.v[1]) * 0.4 + this.los.n() * 2.6, b.v[2] * 0.42 + this.los.g() * 1.6]; /* część zablokowanych strzałów to rykoszety, które lecą dalej */ if (!s && -this.dr[z.sd].kier * z.c.p[0] > HX - 20 && this.los.szansa(0.5)) { const k = this.dr[z.sd].kier; b.v = [-k * (5 + 5 * this.los.n()), 1 + 2 * this.los.n(), znak(z.c.p[1]) * (1 + 5 * this.los.n())]; } b.ziemia = false; this.dotknal(z); this.wl = null; this.adresat = null; this.podawal = null; z.cd = 0.3; this.zd.push({ r: "blok", kto: z, strzal: s }); }
 
   // ——— zagrania ———
   /** Zaczyna kopnięcie: zamach trwa chwilę (kontakt), potem piłka leci wg planu z błędem umiejętności. */
-  kopnij(z: Zaw, plan: Plan) { if (z.a) return; const zP = !!plan.zPierwszej, mocne = /strzal|wybicie|wykop|gora|dosrod/.test(plan.typ), kontakt = plan.typ === "aut" ? 0.42 : plan.typ === "wyrzut" ? 0.4 : zP ? 0.07 : this.faza === "wznowienie" ? 0.32 : mocne ? lin(0.24, 0.15, um(z.u.tech)) : lin(0.17, 0.09, um(z.u.tech)); z.a = { r: "kop", t: 0, kontakt, koniec: kontakt + (mocne ? 0.42 : 0.26), plan, zrobione: false }; if (plan.odbiorca) { const m = this.po.get(plan.odbiorca); if (m && plan.typ === "prostopadle") m.bieg = { x: plan.cel[0], z: plan.cel[2], do: this.t + 3 }; } if (plan.typ === "dosrodkowanie") for (const m of this.dr[z.sd].z) if (m.pole && m !== z && !m.poza) m.bieg = m.id === plan.odbiorca ? { x: plan.cel[0], z: plan.cel[2], do: this.t + 1.8 } : { x: m.pole[0], z: m.pole[1], do: this.t + 1.8 }; }
+  kopnij(z: Zaw, plan: Plan, za?: number) { if (z.a) return; const zP = !!plan.zPierwszej, mocne = /strzal|wybicie|wykop|gora|dosrod/.test(plan.typ), lepsza = z.lewa ? "l" as const : "r" as const, { kontakt, noga } = plan.typ === "aut" ? { kontakt: 0.42, noga: lepsza } : plan.typ === "wyrzut" ? { kontakt: 0.4, noga: lepsza } : zP ? { kontakt: Math.max(0.05, za ?? 0.07), noga: this.nogaDoPilki(z) } : this.faza === "wznowienie" ? { kontakt: 0.34, noga: lepsza } : this.zamach(z, plan, mocne); z.a = { r: "kop", t: 0, kontakt, koniec: kontakt + (mocne ? 0.42 : 0.28), plan, zrobione: false, noga, mocne }; if (plan.odbiorca) { const m = this.po.get(plan.odbiorca); if (m && plan.typ === "prostopadle") m.bieg = { x: plan.cel[0], z: plan.cel[2], do: this.t + 3 }; } if (plan.typ === "dosrodkowanie") for (const m of this.dr[z.sd].z) if (m.pole && m !== z && !m.poza) m.bieg = m.id === plan.odbiorca ? { x: plan.cel[0], z: plan.cel[2], do: this.t + 1.8 } : { x: m.pole[0], z: m.pole[1], do: this.t + 1.8 }; }
+  /** Kiedy i którą nogą: kopnięcie wypada w rytmie kroku — wtedy, gdy ta noga i tak idzie do przodu. Słabszą tylko, gdy szkoda czasu; zagranie za siebie wymaga obrotu. */
+  private zamach(z: Zaw, plan: Plan, mocne: boolean): { kontakt: number; noga: "l" | "r" } {
+    const c = z.c, v = H(c.v[0], c.v[1]), t = um(z.u.tech), lepsza = z.lewa ? "l" as const : "r" as const, palec = this.steruje(z), dx = plan.cel[0] - c.p[0], dz = plan.cel[2] - c.p[1], n = H(dx, dz) || 1, kat = Math.acos(kl((dx * c.h[0] + dz * c.h[1]) / n, -1, 1)), min = (mocne ? lin(0.26, 0.17, t) : lin(0.19, 0.12, t)) + 0.2 * rampa(kat, 1.1, 2.7), mx = min + (palec ? 0.12 : 0.24);
+    if (v < 1.3) return { kontakt: min + 0.05, noga: lepsza }; const cykl = dlKroku(v, z.wzrost) / v, kara = z.slaba >= 4 ? 0.04 : 0.1 + 0.05 * (4 - z.slaba); let r = { kontakt: mx, noga: lepsza as "l" | "r" }, w = 9;
+    for (const noga of ["l", "r"] as const) { let s = ((FAZA[noga] - z.fk + 1) % 1) * cykl; while (s < min) s += cykl; s = Math.min(s, mx); const q = s + (noga === lepsza ? 0 : kara); if (q < w) { w = q; r = { kontakt: s, noga }; } } return r;
+  }
+  /** Noga po tej stronie ciała, z której nadchodzi piłka. */
+  nogaDoPilki(z: Zaw): "l" | "r" { const c = z.c, s = this.spotkanie(z), x = this.b.p[0] + this.b.v[0] * s.t - c.p[0] - c.v[0] * s.t, y = this.b.p[2] + this.b.v[2] * s.t - c.p[1] - c.v[1] * s.t, lewo = x * c.h[1] - y * c.h[0]; return Math.abs(lewo) < 0.12 ? (z.lewa ? "l" : "r") : lewo > 0 ? "l" : "r"; }
   private maPilke(z: Zaw) { return this.wl === z || this.trzyma === z || (this.faza === "wznowienie" && this.wzn?.kto === z) || (H(this.b.p[0] - z.c.p[0], this.b.p[2] - z.c.p[1]) < 1.25 && this.b.p[1] < 1.2 && (!this.wl || this.wl === z)); }
   private uderz(z: Zaw, plan: Plan) {
-    if (!this.maPilke(z)) return; const b = this.b, c = z.c, D = this.dr[z.sd], k = D.kier, los = this.los, st: V3 = [b.p[0], Math.max(R, b.p[1]), b.p[2]], w = this.faza === "wznowienie" ? this.wzn : null, strz = /^(strzal|technicznie|podcinka)$/.test(plan.typ);
+    if (!this.maPilke(z)) return; if (plan.zPierwszej) this.podanieDoszlo(z); const b = this.b, c = z.c, D = this.dr[z.sd], k = D.kier, los = this.los, st: V3 = [b.p[0], Math.max(R, b.p[1]), b.p[2]], w = this.faza === "wznowienie" ? this.wzn : null, strz = /^(strzal|technicznie|podcinka)$/.test(plan.typ);
     let [tx, ty, tz] = plan.cel; const m = plan.odbiorca ? this.po.get(plan.odbiorca) : undefined, v = H(c.v[0], c.v[1]);
-    const kx = tx - b.p[0], kz = tz - b.p[2], kn = H(kx, kz) || 1, obrot = w ? 0 : kl((1 - (kx * c.h[0] + kz * c.h[1]) / kn) / 2, 0, 1), bok = c.h[0] * kz - c.h[1] * kx, slabsza = (bok > 0) === z.lewa && this.los.n() < 0.35; // piłka na słabszą nogę: tylko czasem
+    const kx = tx - b.p[0], kz = tz - b.p[2], kn = H(kx, kz) || 1, obrot = w ? 0 : kl((1 - (kx * c.h[0] + kz * c.h[1]) / kn) / 2, 0, 1), bok = c.h[0] * kz - c.h[1] * kx, akc = z.a?.r === "kop" ? z.a : null, slabsza = akc ? (akc.noga === "l") !== z.lewa : (bok > 0) === z.lewa && this.los.n() < 0.35;
     const war = { presja: w ? 0 : this.presja(z), v, slabsza: slabsza && z.slaba < 4, zPierwszej: !!plan.zPierwszej, obrot }; let r: { v: V3; w: V3 }, ziemia = false, vk = 0;
     const blad = (u: number, mn = 1) => { const e = bladZagrania(u, strz ? { ...war, presja: war.presja * 0.5, obrot: war.obrot * 0.6, v: war.v * 0.6 } : war); return { kat: los.g() * e.kat * mn, sila: 1 + los.g() * e.sila * mn }; };
     const obroc = (q: V3, a: number, s: number, pion: number): V3 => { const ca = Math.cos(a), sa = Math.sin(a); return [(q[0] * ca - q[2] * sa) * s, q[1] * s + pion, (q[0] * sa + q[2] * ca) * s]; };
@@ -224,11 +249,12 @@ export class Gra {
   // ——— pojedynki ———
   odbierz(z: Zaw) { if (!this.wolny(z)) return; z.a = { r: "odbior", t: 0, kontakt: 0.13, koniec: 0.4, zrobione: false }; }
   wslizg(z: Zaw) { if (!this.wolny(z)) return; const c = z.c, dx = this.b.p[0] + this.b.v[0] * 0.25 - c.p[0], dz = this.b.p[2] + this.b.v[2] * 0.25 - c.p[1], n = H(dx, dz) || 1; if (n < 8) c.h = [dx / n, dz / n]; z.a = { r: "wslizg", t: 0, koniec: 1.15, v: Math.max(H(c.v[0], c.v[1]) + 0.6, 5.6), zrobione: false }; this.zd.push({ r: "wslizg", kto: z }); }
-  zwod(z: Zaw, s: 1 | -1) { if (!this.wolny(z) || this.wl !== z) return; const c = z.c; z.a = { r: "zwod", t: 0, koniec: 0.62, s }; c.v = [c.v[0] * 0.85 - c.h[1] * 2.5 * s, c.v[1] * 0.85 + c.h[0] * 2.5 * s]; z.dotk = 0; z.tDec = 0.45; this.zd.push({ r: "zwod", kto: z }); const r = this.najblizszy(c.p[0], c.p[1], (1 - z.sd) as Strona, null, false); if (r.z && r.d < 2.5 && r.z.stun <= 0) { this.licz("~zwód"); const p = kl(0.4 + 0.55 * (um(z.u.dryb) - 0.5 * um(r.z.u.zwin) - 0.5 * um(r.z.u.odb)) + (this.steruje(z) ? 0.1 : 0) + 0.25 * this.lepsi(z.sd), 0.08, 0.85); if (this.los.szansa(p)) { this.licz("~minięty"); if (this.los.szansa(0.08 + 0.16 * um(r.z.u.agr)) && !this.wPolu(c.p[0], c.p[1], r.z.sd)) { z.a = null; this.faul(r.z, z, false, true); return; } /* faul taktyczny */ r.z.stun = lin(0.35, 0.65, this.los.n()); r.z.c.celV *= 0.3; } } } // nabrany rywal traci krok
-  upadek(z: Zaw, s = 1.15) { z.a = { r: "upadek", t: 0, koniec: s }; z.c.celV = 0; z.stun = s; if (this.wl === z) this.wl = null; }
+  zwod(z: Zaw, s: 1 | -1) { if (!this.wolny(z) || this.wl !== z) return; const c = z.c; z.a = { r: "zwod", t: 0, koniec: 0.62, s }; c.v = [c.v[0] * 0.85 - c.h[1] * 2.5 * s, c.v[1] * 0.85 + c.h[0] * 2.5 * s]; z.dotk = 0; z.fD = 0; z.tDec = 0.45; this.zd.push({ r: "zwod", kto: z }); const r = this.najblizszy(c.p[0], c.p[1], (1 - z.sd) as Strona, null, false); if (r.z && r.d < 2.5 && r.z.stun <= 0) { this.licz("~zwód"); const p = kl(0.4 + 0.55 * (um(z.u.dryb) - 0.5 * um(r.z.u.zwin) - 0.5 * um(r.z.u.odb)) + (this.steruje(z) ? 0.1 : 0) + 0.25 * this.lepsi(z.sd), 0.08, 0.85); if (this.los.szansa(p)) { this.licz("~minięty"); if (this.los.szansa(0.08 + 0.16 * um(r.z.u.agr)) && !this.wPolu(c.p[0], c.p[1], r.z.sd)) { z.a = null; this.faul(r.z, z, false, true); return; } /* faul taktyczny */ r.z.stun = lin(0.35, 0.65, this.los.n()); r.z.c.celV *= 0.3; } } } // nabrany rywal traci krok
+  /** Upadek po faulu: lot, leżenie i wstawanie (klipy 0,6 + 0,5 + 1,8 s). */
+  upadek(z: Zaw, s = 2.9) { z.a = { r: "upadek", t: 0, koniec: s }; z.c.celV = 0; z.stun = s; if (this.wl === z) this.wl = null; }
   private krokAkcji(z: Zaw, dt: number) {
     const a = z.a!, c = z.c; a.t += dt;
-    if (a.r === "kop") { c.celV *= 0.94; if (!a.zrobione && a.t >= a.kontakt) { a.zrobione = true; if (a.plan) this.uderz(z, a.plan); } }
+    if (a.r === "kop") { const p = a.plan, dx = p ? p.cel[0] - c.p[0] : 0, dz = p ? p.cel[2] - c.p[1] : 0, n = H(dx, dz) || 1, wprost = p ? (dx * c.h[0] + dz * c.h[1]) / n : 1; c.celV = Math.min(c.celV, wprost < 0.3 && !a.zrobione ? 2.2 : a.mocne ? 4.6 : 6.2); if (!a.zrobione && wprost < 0.64 && this.faza === "gra") obrocKu(c, dx / n, dz / n, kl(15 * dt, 0, 1)); if (!a.zrobione && a.t >= a.kontakt) { a.zrobione = true; if (a.plan) this.uderz(z, a.plan); } }
     else if (a.r === "odbior") { if (!a.zrobione && a.t >= a.kontakt) { a.zrobione = true; this.rozstrzygnijOdbior(z, z === this.ster && this.czl !== null ? 1.3 : 1.02, false); } }
     else if (a.r === "wslizg") { const v = a.v * kl(1 - (a.t - 0.25) / 0.55, 0, 1); c.v = [c.h[0] * v, c.h[1] * v]; c.cel = [c.p[0] + c.h[0], c.p[1] + c.h[1]]; c.celV = v; if (!a.zrobione && a.t > 0.08 && a.t < 0.62 && this.faza === "gra") { const fx = c.p[0] + c.h[0] * 0.8, fz = c.p[1] + c.h[1] * 0.8, o = this.wl; if (H(this.b.p[0] - fx, this.b.p[2] - fz) < 0.7 && this.b.p[1] < 0.6 && !this.trzyma) { a.zrobione = true; this.rozstrzygnijOdbior(z, 2, true); } else if (o && o.sd !== z.sd && H(o.c.p[0] - fx, o.c.p[1] - fz) < 0.5) { a.zrobione = true; if (this.los.szansa(0.75)) this.faul(z, o, true); } } }
     else if (a.r === "parada") { const v = a.t < 0.12 ? a.v * (a.t / 0.12) : a.t < 0.5 ? a.v : a.v * kl(1 - (a.t - 0.5) / 0.35, 0, 1); c.v = [c.v[0] * 0.9, a.s * v]; c.cel = [c.p[0], c.p[1]]; c.celV = 0; }

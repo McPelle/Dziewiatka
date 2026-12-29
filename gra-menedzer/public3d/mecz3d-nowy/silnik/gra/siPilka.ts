@@ -65,27 +65,27 @@ function dosrodkowanie(g: Gra, z: Zaw, ax: number, az: number): Opcja | null {
   return naj;
 }
 /** Odegranie bez przyjęcia do kolegi w biegu („klepka”). */
-function klepka(g: Gra, z: Zaw): boolean {
+function klepka(g: Gra, z: Zaw, za?: number): boolean {
   const D = g.dr[z.sd], k = D.kier, ax = g.b.p[0] * k, v = H(g.b.v[0], g.b.v[2]); if (z.a || ax < -10 || v > 18 || g.b.p[1] > 0.5 || !g.los.szansa(0.45 + 0.5 * um(z.u.przyj))) return false; const pr = g.presja(z); let n: Opcja | null = null;
   for (const m of D.z) { if (m === z || m.poza || !m.bieg || m.stun > 0 || m.c.p[0] * k > D.spal + 0.1) continue; for (const o of podanieDo(g, z, m, ax, g.b.p[2], 0, pr)) if (o.p > 0.58 && o.plan.cel[0] * k > ax - 3 && (!n || o.w > n.w)) n = o; }
-  if (!n || n.w < 0.6 * wartosc(ax, g.b.p[2])) return false; g.licz("~klepka oddana"); g.podanieDoszlo(z); n.plan.p = n.p; g.kopnij(z, { ...n.plan, zPierwszej: true }); return true;
+  if (!n || n.w < 0.6 * wartosc(ax, g.b.p[2])) return false; g.licz("~klepka oddana"); n.plan.p = n.p; g.kopnij(z, { ...n.plan, zPierwszej: true }, za); return true;
 }
 /** Zagranie z pierwszej piłki: strzał z pola karnego, gdy przyjęcie zabrałoby okazję. true — uderza bez przyjęcia. */
-export function zPierwszej(g: Gra, z: Zaw): boolean {
-  if (klepka(g, z)) return true;
+export function zPierwszej(g: Gra, z: Zaw, za?: number): boolean {
+  if (klepka(g, z, za)) return true;
   const k = g.dr[z.sd].kier, ax = g.b.p[0] * k, dg = H(HX - ax, g.b.p[2]), v = H(g.b.v[0], g.b.v[2]); if (dg > 17 || ax > HX - 0.8 || v > 21 || z.a) return false; const x0 = xG(ax, g.b.p[2]), bl = blokada(g, z), pr = g.presja(z), w = x0 * (1 - 0.6 * bl) * lin(0.6, 1.1, um(z.u.wyk)); if (w < 0.055 || !g.los.szansa(0.35 + 0.5 * pr)) return false;
-  g.podanieDoszlo(z); const plan = planStrzalu(g, z, dg, pr); g.kopnij(z, { ...plan, typ: "strzal", zPierwszej: true }); return true;
+  const plan = planStrzalu(g, z, dg, pr); g.kopnij(z, { ...plan, typ: "strzal", zPierwszej: true }, za); return true;
 }
 
 /** Dokąd przyjąć piłkę: w wolne miejsce, z dala od rywala. */
 export const kierunekPrzyjecia = (g: Gra, z: Zaw): P2 => { if (z.br) return [z.c.h[0], z.c.h[1]]; const w = wolnePole(g, z); return [w.ux, w.uz]; };
 /** Kierunek z największą swobodą (9 kierunków): ile metrów można biec, zanim rywal zdąży. */
 function wolnePole(g: Gra, z: Zaw): { ux: number; uz: number; d: number } {
-  const k = g.dr[z.sd].kier, c = z.c, ax = c.p[0] * k, gz = -c.p[1] * (ax > 22 ? 1 : 0.3), gx = HX - ax, gn = H(gx, gz) || 1; let bs = -1e9, r: { ux: number; uz: number; d: number } = { ux: k, uz: 0, d: 3 };
-  for (let i = -6; i <= 6; i++) { const a = i * 0.42, ux = (Math.cos(a) * gx - Math.sin(a) * gz) / gn, uz = (Math.sin(a) * gx + Math.cos(a) * gz) / gn; let d = 11; for (const q of g.dr[1 - z.sd].z) { if (q.poza || q.stun > 0.2) continue; const px = q.c.p[0] + q.c.v[0] * 0.3 - c.p[0], pz = q.c.p[1] + q.c.v[1] * 0.3 - c.p[1], wz = px * ux * k + pz * uz, bok = Math.abs(px * uz - pz * ux * k); if (wz > -0.5) d = Math.min(d, Math.max(0.3, wz * 0.62 + bok * 0.75 - 0.4)); } const X = ax + ux * 5, Z = c.p[1] + uz * 5; if (Math.abs(c.p[1] + uz * 3) > HZ - 0.9 || ax + ux * 3 > HX - 0.7) continue; if (Math.abs(Z) > HZ - 1.2) d = Math.min(d, 1.5); if (X > HX - 1) d = Math.min(d, 1.5); const s = d * (0.75 + 0.45 * ux) + (ux * c.h[0] * k + uz * c.h[1]) * 1.3 + wartosc(kl(X, -HX, HX - 1), Z) * STROJ.bramka; if (s > bs) { bs = s; r = { ux: ux * k, uz, d }; } }
+  const k = g.dr[z.sd].kier, c = z.c, ax = c.p[0] * k, gz = -c.p[1] * (ax > 22 ? 1 : 0.3), gx = HX - ax, gn = H(gx, gz) || 1; const st = z.kierP && g.t - z.kierP.t < 0.5 ? z.kierP : null, sw = st ? lin(3, 1.2, rampa(g.t - st.od, 0.5, 1.6)) : 0; let bs = -1e9, r: { ux: number; uz: number; d: number } = { ux: k, uz: 0, d: 3 };
+  for (let i = -6; i <= 6; i++) { const a = i * 0.42, ux = (Math.cos(a) * gx - Math.sin(a) * gz) / gn, uz = (Math.sin(a) * gx + Math.cos(a) * gz) / gn; let d = 11; for (const q of g.dr[1 - z.sd].z) { if (q.poza || q.stun > 0.2) continue; const px = q.c.p[0] + q.c.v[0] * 0.3 - c.p[0], pz = q.c.p[1] + q.c.v[1] * 0.3 - c.p[1], wz = px * ux * k + pz * uz, bok = Math.abs(px * uz - pz * ux * k); if (wz > -0.5) d = Math.min(d, Math.max(0.3, wz * 0.62 + bok * 0.75 - 0.4)); } const X = ax + ux * 5, Z = c.p[1] + uz * 5; if (Math.abs(c.p[1] + uz * 3) > HZ - 0.9 || ax + ux * 3 > HX - 0.7) continue; if (Math.abs(Z) > HZ - 1.2) d = Math.min(d, 1.5); if (X > HX - 1) d = Math.min(d, 1.5); const s = d * (0.75 + 0.45 * ux) + (ux * c.h[0] * k + uz * c.h[1]) * 1.3 + wartosc(kl(X, -HX, HX - 1), Z) * STROJ.bramka + (st ? (st.x * ux * k + st.y * uz) * sw : 0); if (s > bs) { bs = s; r = { ux: ux * k, uz, d }; } }
   return r;
 }
-function prowadz(g: Gra, z: Zaw, w = wolnePole(g, z)) { const c = z.c, pr = g.presja(z); g.idz(z, c.p[0] + w.ux * 7, c.p[1] + w.uz * 7, w.d > 7.5 && pr < 0.4 ? 9.4 : pr > 0.65 && w.d < 2 ? 3 : kl(3.6 + w.d * 0.42, 3.6, 7.6), 0.55 + 0.45 * pr); }
+function prowadz(g: Gra, z: Zaw, w = wolnePole(g, z)) { const c = z.c, pr = g.presja(z); { const q = z.kierP; if (!q || g.t - q.t > 0.5 || q.x * w.ux + q.y * w.uz < 0.5) z.kierP = { x: w.ux, y: w.uz, t: g.t, od: g.t }; else { q.x = w.ux; q.y = w.uz; q.t = g.t; } } const nawrot = c.h[0] * w.ux + c.h[1] * w.uz < 0.3; g.idz(z, c.p[0] + w.ux * 7, c.p[1] + w.uz * 7, w.d > 7.5 && pr < 0.4 ? 9.4 : pr > 0.65 && w.d < 2 ? 3 : kl(3.6 + w.d * 0.42, 3.6, 7.6), nawrot ? 0.95 : 0.55 + 0.45 * pr); }
 
 /** Bramkarz: krótko do wolnego obrońcy albo długo na napastnika. */
 export function wprowadzenie(g: Gra, z: Zaw) {
