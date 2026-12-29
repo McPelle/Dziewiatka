@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // node narzedzia/pelny-mecz.mjs [--ekran] [--hash=…] [--krok=0.6] [--okno=320x160] [--limit=280] — pełny mecz w przeglądarce (rysowanie programowe, czas gry przyspieszony na klatkę):
 // od pierwszego do ostatniego gwizdka; wypisuje przebieg, pamięć JS i błędy strony. Bez --ekran: sama scena; z --ekran: cały MeczNaZywo (przedmecz, przerwa, zmiany).
-import { otworz, wejdz } from "./przegladarka.mjs";
+import { otworz, UA, wejdz } from "./przegladarka.mjs";
 const arg = (n, d) => process.argv.find((a) => a.startsWith(`--${n}=`))?.slice(n.length + 3) ?? d, EKRAN = process.argv.includes("--ekran"), [w, h] = arg("okno", EKRAN ? "640x300" : "320x160").split("x").map(Number), LIMIT = Number(arg("limit", "280")) * 1000, t0 = Date.now(), T = (...x) => console.log(((Date.now() - t0) / 1000).toFixed(0).padStart(4) + " s ", ...x);
-const g = await otworz({ hash: (EKRAN ? "" : "tylko=scena&profil=slaby&") + arg("hash", "minuty=3"), okno: { width: w, height: h } }), p = g.p; let kod = 1;
+const g = await otworz({ ua: UA[arg("ua", "android")], hash: (EKRAN ? "" : "tylko=scena&profil=slaby&") + arg("hash", "minuty=3"), okno: { width: w, height: h } }), p = g.p; let kod = 1;
 try {
   await p.evaluate((k) => { window.__czasNaKlatke = k; }, Number(arg("krok", "0.6"))); if (EKRAN) await wejdz(p); await p.waitForFunction(() => window.__boisko?.t > 0, null, { timeout: 90000 }); T("gra ruszyła");
   let ost = "", js0 = 0; while (Date.now() - t0 < LIMIT) {

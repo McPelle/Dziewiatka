@@ -13,7 +13,9 @@ export async function otworz({ hash = "", okno = { width: 956, height: 440 }, dp
 /** Przejście przez ekran przedmeczowy do gry: symulacja przedmeczu, start, pominięcie wyjścia drużyn. */
 export async function wejdz(p, { ms = 60000, pomin = true } = {}) {
   await p.getByText("Zasymuluj przedmecz", { exact: false }).first().click({ timeout: ms });
-  const st = p.locator('[data-testid="start-meczu"]'); await st.first().waitFor({ timeout: 15000 }).catch(() => undefined); if (await st.count()) await st.first().click({ timeout: 15000, force: true }).catch(() => undefined);
-  await p.waitForFunction(() => !!window.__boisko && !document.querySelector('[data-testid="kurtyna-meczu"]'), null, { timeout: ms });
+  const t0 = Date.now(); while (Date.now() - t0 < ms) { // przycisk startu bywa jeszcze pod kurtyną — ponawiaj, aż powstanie boisko
+    if (await p.evaluate(() => !!window.__boisko && !document.querySelector('[data-testid="kurtyna-meczu"]'))) break;
+    for (const l of [p.locator('[data-testid="start-meczu"]'), p.getByText("Rozpocznij mecz", { exact: false })]) if (await l.count()) { await l.first().click({ timeout: 1500, force: true }).catch(() => undefined); break; } await p.waitForTimeout(500);
+  }
   if (pomin) for (let i = 0; i < 12; i++) { if (await p.evaluate(() => window.__boisko.t > 0.05)) break; await p.mouse.click(478, 120).catch(() => undefined); await p.waitForTimeout(400); }
 }
