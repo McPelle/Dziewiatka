@@ -12,6 +12,9 @@ import { MeczGrany3D, type OpcjeMeczuGranego } from "../../../src/ui/mecz3d/Mecz
 import { dobierzStroje } from "../../../src/ui/strojeDane";
 import { zKompletemSedziow } from "../../../src/ui/three/strojSedziego3d";
 import { wczytajDaneGry } from "../../../src/ui/zapis";
+import { ligaFP, symulujMecz } from "../../../src/engine/futsalPlaza/liga";
+import { obiektDruzyny } from "../../../src/engine/futsalPlaza/obiekty";
+import { scenaMeczuFP } from "../../../src/ui/futsalPlaza/scenaMeczuFP";
 import type { StanGry } from "../../../src/engine/types";
 import { ustawieniaGry } from "../podlaczenie/most2";
 import { trybRamki } from "./most";
@@ -33,6 +36,10 @@ async function start() {
     root.render(<div style={{ position: "absolute", inset: 0 }}><MeczGrany3D s={s} m={m} stroje={stroje} bezPowloki tempo={1} noc={o.get("noc") === "1"} pogoda={(o.get("pogoda") ?? undefined) as OpcjeMeczuGranego["pogoda"]} widzowie={o.get("widzowie") ? Number(o.get("widzowie")) : undefined}
       profil={(o.get("profil") ?? undefined) as OpcjeMeczuGranego["profil"]} szczebel={o.get("szczebel") ? Number(o.get("szczebel")) : undefined} regulatorStaly sterowany={ster ? [...m.dom.naBoisku].find((id) => s.zawodnicy[id]?.nazwisko === ster) ?? m.dom.naBoisku[9] : undefined} onGotowe={(u) => { okno.__rdzen = u; }} /></div>);
     return;
+  }
+  if (q.get("tylko") === "hala") { // mecz hali albo plaży w tej samej scenie: #tylko=hala&dysc=futsal|plaza&kol=0&mecz=0
+    const dysc = q.get("dysc") === "plaza" ? "plaza" as const : "futsal" as const, L = ligaFP(s, dysc === "futsal" ? "fEkstra" : "pEkstra", s.sezon, undefined), kol = Number(q.get("kol") ?? 0), [ia, ib] = L.terminarz[kol][Number(q.get("mecz") ?? 0)], m = symulujMecz(s, L, kol, ia, ib), dr = L.druzyny[ia], sc = scenaMeczuFP(s, L, kol, m, obiektDruzyny(s, dr.nazwa, dr.miasto ?? "", dysc, L.poziom), [dr.nazwa, L.druzyny[ib].nazwa]);
+    okno.__wynikLigi = [m.ga, m.gb]; root.render(<div style={{ position: "absolute", inset: 0 }}><MeczGrany3D s={s} hala={sc.hala} dyscyplina={sc.dyscyplina} data={sc.termin?.data} profil={(q.get("profil") ?? undefined) as OpcjeMeczuGranego["profil"]} regulatorStaly bezPowloki tempo={1} onGotowe={(u) => { okno.__rdzen = u; }} /></div>); return;
   }
   root.render(<div style={{ position: "absolute", inset: 0 }}><MeczNaZywo s={s} para={[dom, gosc]} onKoniec={() => undefined} onAnuluj={() => undefined} /></div>);
 }

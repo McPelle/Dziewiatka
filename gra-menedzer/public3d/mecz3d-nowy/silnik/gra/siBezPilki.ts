@@ -30,7 +30,7 @@ export function miejsce(g: Gra, D: Dru, z: Zaw, ma: boolean): P2 {
 }
 
 /** Kto doskakuje, kto asekuruje — z histerezą, żeby się nie zmieniali co chwilę. */
-function wyborDoskoku(g: Gra, D: Dru, ma: boolean) {
+export function wyborDoskoku(g: Gra, D: Dru, ma: boolean) {
   const o = g.wl ?? g.trzyma, k = D.kier, zawody = D.z.filter((z) => !z.poza && !z.br && z.stun < 0.3); if (ma && o) { D.press = D.aseku = null; return; }
   const koszt = (z: Zaw) => { let q: number; if (o) { const x = o.c.p[0] + o.c.v[0] * 0.4, y = o.c.p[1] + o.c.v[1] * 0.4; q = czasDo(z.c, x, y) + (z.c.p[0] * k > o.c.p[0] * k + 0.8 ? 0.8 : 0); } else q = z.prz.t - (z === g.adresat ? 0.5 : 0); return q - (z === D.press ? 0.28 : 0); };
   let a: Zaw | null = null, qa = 1e9, b: Zaw | null = null, qb = 1e9; for (const z of zawody) { const q = koszt(z); if (q < qa) { b = a; qb = qa; a = z; qa = q; } else if (q < qb) { b = z; qb = q; } }
@@ -149,7 +149,7 @@ function naWznowienie(g: Gra, D: Dru, pola: Zaw[], ma: boolean) {
     if (z.c.p[0] * k > D.spal && ma && typ !== "aut") x = Math.min(x * k, D.spal - 0.5) * k; g.idz(z, x, y);
   }
 }
-function radosc(g: Gra, D: Dru) {
+export function radosc(g: Gra, D: Dru) {
   const s = g.golKto, k = D.kier; for (const z of D.z) { if (z.poza || (z.a && z.a.r !== "zwod")) continue; const c = z.c;
     if (D.sd !== g.golSd || !s) { if (z.br) { c.celV = 0; continue; } const x = (-1.2 - (1 - z.gl) * 22) * k; if (g.tFazy > 1.6) g.idz(z, x, z.bok * 25 * k, 1.5); else c.celV = 0; continue; } // rywale wracają ze spuszczonymi głowami
     if (z === s) { const q = g.celRadosci; if (g.tFazy < (q && Math.abs(q[0]) > HX ? 2.8 : 2)) g.idz(z, q ? q[0] : (HX - 5) * k, q ? q[1] : znak(c.p[1] || 1) * (HZ - 5), q && H(q[0] - c.p[0], q[1] - c.p[1]) < 6 ? 3.6 : 7.2); else c.celV = 0; continue; }

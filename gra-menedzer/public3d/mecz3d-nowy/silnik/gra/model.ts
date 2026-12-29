@@ -1,13 +1,15 @@
 // Nowy silnik meczu — liczby i wzory wspólne: umiejętności, czas dobiegu, wartość pozycji, szansa gola, błąd techniczny.
 // Układ jak w rdzeniu: x wzdłuż boiska (gospodarze atakują ku +x), z w poprzek (+ = bliżej kamery TV), y w górę [m, s].
 // Wzory oznaczone MODEL są parametrami gry; stroi się je testem narzedzia/test-silnika.mjs, nie „na oko”.
+import { BOISKO, BRAMKA, LINIE, zmianaBoiska } from "../../../../src/ui/mecz3d/rdzen/stale";
 import type { Cialo, Strona } from "../../../../src/ui/mecz3d/rdzen/ciala";
 import { RUCH } from "../../../../src/ui/mecz3d/rdzen/stale";
 
 export type { Cialo, Strona };
 export type P2 = [number, number];
-export const HX = 52.5, HZ = 34, BZ = 3.66, BY = 2.44; // połowa boiska, połowa bramki, poprzeczka (IFAB, Przepis 1)
-export const POLE_KARNE = 16.5, POLE_KARNE_Z = 20.16, KOLO = 9.15, KARNY = 11;
+/** Połowa boiska, połowa bramki, poprzeczka, pole karne, koło, punkt karny. Domyślnie 11 × 11 (IFAB, Przepis 1); hala i plaża — z wymiarów dyscypliny rdzenia (ustawDyscypline). */
+export let HX = 52.5, HZ = 34, BZ = 3.66, BY = 2.44, POLE_KARNE = 16.5, POLE_KARNE_Z = 20.16, KOLO = 9.15, KARNY = 11;
+zmianaBoiska(() => { HX = BOISKO.dl / 2; HZ = BOISKO.sz / 2; BZ = BRAMKA.szer / 2; BY = BRAMKA.wys; POLE_KARNE = LINIE.karne; POLE_KARNE_Z = BZ + LINIE.karne; KOLO = LINIE.kolo; KARNY = LINIE.punktKarny; });
 export const H = Math.hypot;
 export const kl = (x: number, a: number, b: number) => (x < a ? a : x > b ? b : x);
 export const lin = (a: number, b: number, t: number) => a + (b - a) * t;

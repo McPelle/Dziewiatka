@@ -6,6 +6,8 @@ import type { StanGry } from "../../../src/engine/types";
 import type { Odgrywacz, OpcjeOdgrywacza } from "../../../src/ui/mecz3d/rdzen/odgrywacz";
 import { detale, IDX, KLUCZE_UM, type KluczUm } from "../../../src/engine/umiejetnosci";
 import { tabelaLigi } from "../../../src/engine/swiat";
+import * as mostFP from "../../../src/ui/mecz3d/mostFP";
+import type { ProfilCiala } from "../../../src/ui/mecz3d/rdzen/ciala";
 import { cieszynkaNaGol } from "../../../src/engine/kreatorZawodnika/api3d";
 import { charakterTrenera, type StylTrenera } from "../../../src/engine/generatorAkcji/trenerAI";
 import { OdgrywaczGra, type OpcjeGry } from "../silnik/odgrywaczGra";
@@ -44,4 +46,15 @@ export function odgrywaczMeczu(s: StanGry, m: MeczLive, o: Opcje = {}): Odgrywac
     cieszynka: (kto, klucz) => { const z = s.zawodnicy[kto]; try { return z ? cieszynkaNaGol(z, { wazny: false, klucz: `${m.dom.klubId}|${m.gosc.klubId}|${klucz}` }).id3d : 0; } catch { return 0; } } });
   podlaczBoisko(m, od); (globalThis as unknown as { __boisko: OdgrywaczGra }).__boisko = od; // testy i pomiary
   return od as unknown as Odgrywacz;
+}
+
+/** Umiejętności zawodnika hali z profilu ciała ligi (reszta — średnia klasy rozgrywek z rozrzutem stałym dla osoby). MODEL. */
+const umHali = (id: string, p: ProfilCiala) => { const u = {} as Record<KluczUm, number>; let h = 11; for (const z of id) h = (h * 31 + z.charCodeAt(0)) >>> 0; const r = () => ((h = (h * 1103515245 + 12345) >>> 0) / 4294967296 - 0.5) * 22; for (const k of KLUCZE_UM) u[k] = 62 + r(); return { ...u, szyb: p.szyb, przysp: p.przysp, zwin: p.zwin, sila: p.sila, rown: p.rown, wytrz: p.wytrz, skocz: p.skocz }; };
+type OpcjeHali = NonNullable<Parameters<typeof mostFP.odgrywaczFP>[1]>;
+/** Mecz hali i plaży na nowym silniku: skład i wynik z ligi, przebieg — z boiska (gole padają, kiedy w relacji, i strzela je ten sam zawodnik). */
+export function odgrywaczHali(H: mostFP.MeczHali, o: OpcjeHali = {}) {
+  const z = H.h.zrodlo; if (!ustawieniaGry.nowySilnik) return mostFP.odgrywaczFP(z, o);
+  const profil = (id: string) => z.profil?.(id, H.stan.strona.get(id) ?? 0) ?? mostFP.PROFIL_FP, od = new OdgrywaczGra({ sloty: () => mostFP.skladyFP(z), kondycja: () => 90, ziarno: z.klucz, m: H.m as unknown as MeczLive, minuty: z.dyscyplina === "futsal" ? 3 : 2, poziom: 3, aiSedziow: o.aiSedziow as unknown as OpcjeGry["aiSedziow"], mala: { dysc: z.dyscyplina, podloze: (o as { podloze?: NonNullable<OpcjeGry["mala"]>["podloze"] }).podloze ?? { e: 0.54, mu: 0.5, crr: 0.02 }, okres: () => H.stan.okres },
+    dane: (id) => { const p = profil(id), q = H.h.zawodnik?.(id); return { nazwisko: q?.nazwisko ?? "", numer: q?.numer ?? 0, wzrost: p.wzrost, lewa: id.length % 4 === 0, slaba: 3, kondycja: 92, u: umHali(id, p) }; } });
+  (globalThis as unknown as { __boisko: OdgrywaczGra }).__boisko = od; return od as unknown as ReturnType<typeof mostFP.odgrywaczFP>;
 }
