@@ -8,7 +8,7 @@ if (!isMainThread) { globalThis.__zModelu = workerData.zModelu; const { mecz, pr
 else {
   const ile = Number(process.argv[2] ?? 16), minuty = Number(process.argv[3] ?? 3), KADRY = process.argv.includes("--kadry") || process.argv.includes("--slad") ? 24 : 0, H = path.join(os.tmpdir(), "mecz3d-test-silnika"); fs.mkdirSync(H, { recursive: true });
   const STROJ = Object.fromEntries((process.argv.find((a) => a.startsWith("--stroj="))?.slice(8) ?? "").split(",").filter(Boolean).map((q) => { const [k, v] = q.split(":"); return [k, Number(v)]; }));
-  const esbuild = createRequire(GRA + "/package.json")("esbuild"), plik = path.join(H, "test.mjs");
+  const esbuild = createRequire(GRA + "/package.json")("esbuild"), plik = path.join(H, `test-${process.pid}.mjs`); process.on("exit", () => fs.rmSync(plik, { force: true })); // osobny plik na proces: testy mogą iść równolegle
   await esbuild.build({ entryPoints: [path.join(MOJE, "narzedzia/test-silnika-wejscie.ts")], bundle: true, outfile: plik, format: "esm", platform: "node", plugins: [wtyczka], nodePaths: [GRA + "/node_modules"], loader: { ".png": "empty", ".webp": "empty", ".jpg": "empty", ".ttf": "empty", ".glb": "empty", ".mp3": "empty", ".ogg": "empty" },
     define: { "process.env.NODE_ENV": '"production"', __DEV__: "false" }, jsx: "automatic", logLevel: "error", resolveExtensions: [".web.tsx", ".web.ts", ".web.js", ".tsx", ".ts", ".js", ".mjs", ".json"], mainFields: ["browser", "module", "main"], banner: { js: "import { createRequire as cr__ } from 'node:module'; const require = cr__(import.meta.url);" } });
   if (process.argv.includes("--strzelnica")) { const t = await import(pathToFileURL(plik).href); await t.przygotuj(STROJ); console.table(t.strzelnica(ile, process.argv.find((a) => a.startsWith("--slad="))?.slice(7) ?? "")); process.exit(0); }
@@ -18,6 +18,7 @@ else {
   if (process.argv.includes("--style")) { const t = await import(pathToFileURL(plik).href); await t.przygotuj(STROJ); console.table(t.style(ile)); process.exit(0); }
   { const p = process.argv.find((a) => a.startsWith("--podglad=")); if (p) { const t = await import(pathToFileURL(plik).href); await t.przygotuj(STROJ); console.log(t.podglad(p.slice(10)).join("\n")); process.exit(0); } }
   if (process.argv.includes("--scenki")) { const t = await import(pathToFileURL(plik).href); await t.przygotuj(STROJ); for (const [k, v] of Object.entries(t.scenki())) console.log(`${k.padEnd(18)} ${v}`); process.exit(0); }
+  if (process.argv.includes("--jakekran")) { const t = await import(pathToFileURL(plik).href); await t.przygotuj(STROJ); console.log(t.jakEkran(ile).join("\n")); process.exit(0); }
   if (process.argv.includes("--klipy")) { const t = await import(pathToFileURL(plik).href); await t.przygotuj(STROJ); for (const [k, v] of Object.entries(t.klipy(ile))) console.log(`${k.padEnd(44)} ${v}`); process.exit(0); }
   { const p = process.argv.find((a) => a.startsWith("--mala=")); if (p) { const t = await import(pathToFileURL(plik).href); for (const [k, v] of Object.entries(t.mala(p.slice(7), ile, minuty))) console.log(`${k.padEnd(40)} ${v}`); process.exit(0); } }
   { const p = process.argv.find((a) => a.startsWith("--hala=")); if (p) { const t = await import(pathToFileURL(plik).href); await t.przygotuj(STROJ); console.log(t.hala(p.slice(7), ile).join("\n")); process.exit(0); } }

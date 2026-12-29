@@ -19,7 +19,7 @@ import { odgrywaczHali } from "../podlaczenie/most2";
 import { nowaPilka } from "../../../src/ui/mecz3d/rdzen/pilka";
 import { klipyMeczu, OdtwarzaczKlipu } from "../silnik/obraz/klipy";
 
-export interface WynikTestu { gole: [number, number]; strz: number; celne: number; rozne: number; faule: number; spalone: number; zolte: number; czerwone: number; pod: number; podC: number; pos: number; xg: number; zmiany: number; min: number; krokow: number; ms: number; bledy: string[]; dystans: number; sprinty: number; vMax: number; wGrze: number; akcje: Akcje; rodzaje: Record<string, [number, number, number]>; sily: [number, number][]; prz: [number, number]; /** średnie oczekiwane gole z modelu gry */ lam: number[] }
+export interface WynikTestu { gole: [number, number]; strz: number; celne: number; rozne: number; faule: number; fauleD: number; faulePalec: number; spalone: number; zolte: number; czerwone: number; pod: number; podC: number; pos: number; xg: number; zmiany: number; min: number; krokow: number; ms: number; bledy: string[]; dystans: number; sprinty: number; vMax: number; wGrze: number; akcje: Akcje; rodzaje: Record<string, [number, number, number]>; sily: [number, number][]; prz: [number, number]; /** średnie oczekiwane gole z modelu gry */ lam: number[] }
 /** Przebieg posiadań: ile, jak długie, dokąd doszły, czym się skończyły; ustawienie w kadrach (do obrazka). */
 export interface Akcje { ile: number; czas: number; tercja: number; pole: number; konce: Record<string, number>; strzaly: [number, number, string, number][]; tercjaKonce: Record<string, number>; /** kontakty z piłką w polu karnym rywala: ile, na ile kończyły się strzałem w 3 s, czym się kończyły */ polu: Record<string, number>; kadry: { t: number; b: number[]; z: [number, number, number, number][]; opis: string }[]; slad: string[] }
 export const przygotuj = (stroj: Record<string, number> = {}) => { Object.assign(STROJ, stroj); return wczytajDaneGry(); };
@@ -250,4 +250,21 @@ export function hala(dysc: "futsal" | "plaza", n: number): string[] {
     for (let k = 0; k < 60 * 40 && g.scen && g.scen.gole[0] + g.scen.gole[1] > 0; k++, t++) { od.krok(1 / 60); for (const z of od.zdarzenia.splice(0)) if (z.typ === "gol") jest.push(z.kto ?? "?"); } strz = g.dr[0].st.strz + g.dr[1].st.strz; zg = jest.filter((q) => chcial.includes(q)).length; const sd = [...od.sedziowie].map(([id, c]) => `${id}(${c.p.map((q) => q.toFixed(0))})`).join(" ");
     W.push(`liga ${m.ga}:${m.gb} boisko ${g.dr[0].gole}:${g.dr[1].gole} · ${(t / 60).toFixed(0)} s · strzały ${strz} · właściwy strzelec ${zg}/${jest.length} · sędziowie ${sd} · zegar ${(g.zegar / 60).toFixed(1)} do ${(od as unknown as { minutaDo: number }).minutaDo} ${g.faza} ${JSON.stringify(g.scen)} koniec ${H.m.koniec} · pewne strzały ${pewne}, nieudane: ${pud.slice(0, 12).join(" ")}`); }
   ustawDyscypline(null); return W;
+}
+
+/** Mecz prowadzony tak jak na ekranie: sceny włączone, minuta zamówiona w jednej klatce i odebrana w następnej. Sprawdza przerwę, koniec i to, że nic nie staje. */
+export function jakEkran(n = 4): string[] {
+  const s = (swiat ??= nowaGra("Test silnika")), l = s.ligi[0].kluby, wy: string[] = [];
+  for (let i = 0; i < n; i++) {
+    const m: MeczLive = rozpocznijMeczNaZywo(s, l[i % 18], l[(i * 5 + 7) % 18 === i % 18 ? (i + 1) % 18 : (i * 5 + 7) % 18], { ziarno: 900 + i } as never), od = odgrywaczMeczu(s, m, { sedziowie: true }) as unknown as OdgrywaczGra, t0 = Date.now(), faul: string[] = [];
+    od.nagrywaj = true; let przed: ReturnType<typeof przedMinuta> | null = null, czeka = false, stoi = 0, kl0 = "", tPrz = -1, przerwa = 0, pol = m.polowa, blad = "";
+    for (let k = 0; k < 60 * 60 * 40 && !(m.koniec && od.koniecGotowy); k++) {
+      if (od.gotowa && !m.koniec) { if (!czeka) { przed = przedMinuta(m); czeka = true; krokMinuty(s, m); } else if (kluczMinuty(m) !== przed!.klucz) { czeka = false; od.minuta(wejscieMinuty(s, m, przed!, znani(od as unknown as Parameters<typeof znani>[0]))); } else if (k % 240 === 0) krokMinuty(s, m); }
+      od.krok(1 / 60); if (od.g.faza === "koniec" && m.polowa === 1 && tPrz < 0) tPrz = od.t; if (m.polowa !== pol) { pol = m.polowa; przerwa = od.t - tPrz; }
+      const q = `${m.min}|${m.polowa}|${m.koniec}|${od.g.faza === "gra" ? Math.floor(od.t / 5) : ""}`; if (q !== kl0) { kl0 = q; stoi = 0; } else if ((stoi += 1 / 60) > 75) { blad = `STOI: ${m.min}' polowa ${m.polowa} faza ${od.g.faza} zegar ${(od.g.zegar / 60).toFixed(2)} minutaDo ${(od as unknown as { minutaDo: number }).minutaDo} koniecGotowy ${od.koniecGotowy}`; break; }
+    }
+    if (!blad && !m.koniec) blad = "nie skończony"; if (od.g.dr[0].gole !== m.gd || od.g.dr[1].gole !== m.gg) faul.push("wynik boiska ≠ mecz");
+    wy.push(`mecz ${i}: ${m.gd}:${m.gg} · ${m.min}' · scena przerwy ${przerwa.toFixed(1)} s · czas gry ${od.t.toFixed(0)} s · liczenie ${((Date.now() - t0) / 1000).toFixed(0)} s${blad || faul.length ? " ✗ " + blad + faul.join(", ") : " ✓"}`);
+  }
+  return wy;
 }
