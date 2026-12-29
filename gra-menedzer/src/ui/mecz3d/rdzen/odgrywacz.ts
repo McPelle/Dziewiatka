@@ -305,8 +305,8 @@ export class Odgrywacz {
     if (this.sterowany) {
       const c = this.ciala.get(this.sterowany);
       if (c && (this.joy[0] || this.joy[1])) {
-        // gałka: wychylenie < 85% — bieg proporcjonalny (do 68% prędkości maks.), strefa zewnętrzna — sprint (100%)
-        const w = Math.min(1, Math.hypot(this.joy[0], this.joy[1])), tempo = this.sprint || w >= 0.85 ? 1 : w < 0.08 ? 0 : 0.68 * ((w - 0.08) / 0.77) ** 0.85 + 0.06;
+        // gałka (gracz 29.12): od połowy wychylenia pełny sprint, mniej — prowadzenie proporcjonalne (do 68%); próg jak hud/Sterowanie.PROG_SPRINTU
+        const w = Math.min(1, Math.hypot(this.joy[0], this.joy[1])), tempo = this.sprint || w >= 0.5 ? 1 : w < 0.08 ? 0 : 0.68 * ((w - 0.08) / 0.42) ** 0.85 + 0.06;
         c.cel = [c.p[0] + (this.joy[0] / (w || 1)) * 6, c.p[1] + (this.joy[1] / (w || 1)) * 6]; c.celV = c.vMax * tempo;
       }
       else if (c && this.przy !== c.id && !this.lotDo(c.id)) { c.cel = [c.p[0], c.p[1]]; c.celV = 0; }
