@@ -12,7 +12,7 @@ export const zerujRuch = (z: Zaw) => { z.ruch = { v: [z.c.v[0], z.c.v[1]], a: [0
 /** Jeden krok planu prędkości: chce biec w stronę (dx, dy) z prędkością `cv`, hamując przed celem. Zwraca prędkość planu. */
 function krokPlanu(r: PlanRuchu, c: Cialo, dx: number, dy: number, cv: number, dt: number, p: number, palec: boolean): number {
   const vM = c.vMax * (1 - 0.25 * c.zmecz), aM = c.aMax * (1 - 0.7 * c.zmecz), d = H(dx, dy);
-  const ham = lin(2.4, 6.6, p), prz = lin(2, aM * 1.05, p) * (palec ? 1.25 : 1), bok = lin(2.6, c.aBok * 1.45, p) * (palec ? 1.2 : 1), om = palec ? 14 : lin(3.2, 11, p), J = palec ? 150 : lin(12, 95, p);
+  const ham = lin(2.4, 7.4, p), prz = lin(2, aM * 1.05, p) * (palec ? 1.25 : 1), bok = lin(2.6, c.aBok * 1.45, p) * (palec ? 1.2 : 1), om = palec ? 15 : lin(3.2, 13, p), J = palec ? 190 : lin(12, 135, p);
   const vc = Math.min(cv, vM, Math.sqrt(2 * ham * 0.75 * Math.max(0, d - 0.05))), tx = d > 1e-3 ? (dx / d) * vc : 0, ty = d > 1e-3 ? (dy / d) * vc : 0;
   let ax = (tx - r.v[0]) * om, ay = (ty - r.v[1]) * om; const v = H(r.v[0], r.v[1]);
   if (v > 0.4) { const ux = r.v[0] / v, uy = r.v[1] / v, al = kl(ax * ux + ay * uy, -ham, prz * (1 - 0.5 * (v / vM))), ab = kl(-ax * uy + ay * ux, -bok, bok); ax = al * ux - ab * uy; ay = al * uy + ab * ux; } else { const a = H(ax, ay); if (a > prz) { ax *= prz / a; ay *= prz / a; } }

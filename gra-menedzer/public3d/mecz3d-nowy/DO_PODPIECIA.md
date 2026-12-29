@@ -60,9 +60,13 @@ Wszystko jest w `silnik/obraz/cialo3d.ts` (jedna funkcja `ruchZSilnika`) i w ła
 |---|---|
 | `silnik/obraz/widokSedziego.ts` | ujęcie z kamery na głowie sędziego w powtórce gola (tylko przy pełnej realizacji TV: `oprawaRozgrywek(...).realizacja === "tv"`) i zapis biegu sędziów |
 | `silnik/obraz/powtorki.ts` | krótkie powtórki (obrona, pudło, słupek, faul, spalony z linią), licznik km/h, wybór kamery przed bramką |
-| `silnik/przerwy.ts` | kartka z bliska, zmiana przy linii z tablicą, zejście z boiska zamiast znikania, kontuzja, twarz po pudle, schodzenie do szatni, reakcje po meczu; `kamera()` daje kadr scenki |
+| `silnik/przerwy.ts` | kartka z bliska i rozmowa kapitana z sędzią, zmiana przy linii (tablica, wskazówki trenera, uścisk ze schodzącym, owacja dla bohatera, debiut), kontuzja i uraz głowy, przerwa na nawodnienie, cieszynka przy ławce, zejście do szatni z trenerem, sceny po meczu (podziękowanie, koszulki, zawodnik meczu, piłka za hat-trick, ukłon pod trybuną, uścisk trenerów), minuta ciszy i szpaler dla mistrza |
 | `silnik/obraz/pomocMedyczna.ts` | lekarz i fizjoterapeuta na murawie (osoby i ubiór ze sztabu klubu) |
-| `silnik/obraz/podpowiedzi.ts` | celownik w bramce i wybór strony bramkarza przy karnym |
+| `silnik/obraz/podpowiedzi.ts` | celownik w bramce, wybór strony bramkarza przy karnym, podpisy scenek |
+| `silnik/ludzie.ts` | kto stoi przy boisku i co robi: trenerzy (gesty zależne od gry), rezerwowi na ławce i na rozgrzewce (ilu — zależy od wyniku), podający piłki; tempo wznowień zależne od wyniku |
+| `silnik/obraz/ludzie3d.ts` | rysowanie tych osób: postać powstaje co kilka klatek, ławkę liczy się tylko w ujęciach, które ją pokazują, dalekie pozy co 2–3 klatki; piłki podających, bidony i koszulki to siatki instancjonowane |
+| `silnik/obraz/Okienka.tsx` | małe okienka w prawym górnym rogu: porównanie dwóch zawodników przed karnym, wolnym i rożnym oraz zmiana taktyki rywala |
+| `silnik/obraz/cialo3d.ts`: `dlonie` | ręka do dowolnego punktu (uścisk, objęcie, dłoń na ramieniu, bidon przy ustach, piłka pod pachą) |
 
 Gra stoi w czasie powtórki i scenki, a dotknięcie ekranu ją pomija. Zmiana z silnika minutowego czeka na najbliższą przerwę w grze
 (najwyżej 15 s), bo w piłce zmiennik wchodzi dopiero po zejściu kolegi. Po ostatniej minucie połowy scena czeka ok. 5 s na zejście

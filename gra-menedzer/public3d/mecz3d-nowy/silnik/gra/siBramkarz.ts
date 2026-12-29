@@ -8,6 +8,7 @@ import { predkosc } from "../../../../src/ui/mecz3d/rdzen/pilka";
 import { wyskok } from "../../../../src/ui/mecz3d/rdzen/ciala";
 
 /** Najszybszy rzut w bok [m/s] i zasięg rąk [m] ze środka ciała. MODEL (skok w bok 3,4–4,9 m/s po starcie z jednego kroku). */
+/** karny: jak szybki jest rzut w dobrze wybraną stronę (wybrana wcześniej, więc z pełnym odbiciem) */ const RZUT_KARNY = 0.95;
 const vRzutu = (z: Zaw) => lin(3, 4.4, 0.6 * um(z.u.ref) + 0.4 * um(z.u.skocz)), rece = (z: Zaw) => 0.86 + (z.wzrost - 185) * 0.009;
 
 /** Ile metrów przed linią stoi, gdy piłka jest L metrów od bramki (z bliska skraca kąt). */
@@ -25,7 +26,7 @@ export function ruchBramkarza(g: Gra, z: Zaw, dt: number) {
     if (tr && Math.abs(tr.z) < BZ + 1 && tr.y < BY + 0.55) {
       if (z.proba !== -g.nrDotk) { z.proba = -g.nrDotk; const kar = g.wzn?.typ === "karny" || H(bp[0] - gx, bp[2]) < 12; z.tReak = g.tKop + 0.07 * (skutecznosc(g, z) - 1) + lin(0.31, 0.18, um(z.u.ref)) + Math.abs(g.los.g()) * 0.03 + (g.strzal ? 0 : 0.05) - rampa(16 - H(bp[0] - gx, bp[2]), 2, 9) * lin(0.05, 0.15, um(z.u.jeden)); z.zgad = 0; if (kar && g.wzn?.typ === "karny") { z.zgad = g.czl === z.sd && g.wyborBr ? g.wyborBr : g.los.n() < 0.86 ? (g.los.n() < 0.5 ? 1 : -1) : 0; z.tReak = g.tKop + 0.03 + (z.zgad ? 0 : 0.24); } }
       if (g.t < z.tReak) { c.celV = 0; return; } let cel = tr.z; if (z.zgad) cel = Math.abs(tr.z) > 0.6 && znak(tr.z) !== z.zgad ? z.zgad * 2.2 : tr.z; // karny: rzuca się w wybraną stronę
-      const dz = cel - c.p[1], t = Math.max(0.03, tr.t), vR = vRzutu(z) * (g.wzn?.typ === "karny" ? 0.74 : 1 / (1 + 0.3 * (skutecznosc(g, z) - 1))), potrz = Math.max(0, Math.abs(dz) - rece(z) * 0.8) / Math.max(0.08, t - 0.06); // krok dostawny, dopóki jest czas; rzut dopiero tak, żeby ręce były przy piłce na czas
+      const dz = cel - c.p[1], t = Math.max(0.03, tr.t), vR = vRzutu(z) * (g.wzn?.typ === "karny" ? (z.zgad && Math.abs(tr.z) > 0.6 && znak(tr.z) === z.zgad ? RZUT_KARNY : 0.74) : 1 / (1 + 0.3 * (skutecznosc(g, z) - 1))), potrz = Math.max(0, Math.abs(dz) - rece(z) * 0.8) / Math.max(0.08, t - 0.06); // krok dostawny, dopóki jest czas; rzut dopiero tak, żeby ręce były przy piłce na czas
       if (tr.y < 0.55 && Math.abs(dz) > 0.3 && Math.abs(dz) < 1.05 && t < 0.3 && !z.zgad) { z.a = { r: "parada", t: 0, koniec: 0.62, s: znak(dz) as 1 | -1, y: tr.y, v: kl((Math.abs(dz) - 0.55) / Math.max(0.1, t), 0.2, 2.4), tk: t, noga: true }; c.h = [k, 0]; g.zd.push({ r: "parada", kto: z }); return; } // niski strzał blisko ciała: noga, na rzut nie ma czasu
       if (Math.abs(dz) > 0.45 && (t < 0.44 || (potrz > vR * 0.92 && t < 0.62))) { z.a = { r: "parada", t: 0, koniec: 0.95, s: znak(dz) as 1 | -1, y: tr.y, v: kl(potrz, 0.6, vR), tk: t, przerzut: tr.y > 1.6 && Math.abs(dz) < 1.5 }; c.h = [k, 0]; g.zd.push({ r: "parada", kto: z }); return; }
       g.idz(z, c.p[0], cel, kl(Math.abs(dz) / Math.max(0.1, t), 0.6, 3.6), 1); return;

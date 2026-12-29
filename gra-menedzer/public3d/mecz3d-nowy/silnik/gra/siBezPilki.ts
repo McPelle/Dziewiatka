@@ -152,6 +152,6 @@ function naWznowienie(g: Gra, D: Dru, pola: Zaw[], ma: boolean) {
 function radosc(g: Gra, D: Dru) {
   const s = g.golKto, k = D.kier; for (const z of D.z) { if (z.poza || (z.a && z.a.r !== "zwod")) continue; const c = z.c;
     if (D.sd !== g.golSd || !s) { if (z.br) { c.celV = 0; continue; } const x = (-1.2 - (1 - z.gl) * 22) * k; if (g.tFazy > 1.6) g.idz(z, x, z.bok * 25 * k, 1.5); else c.celV = 0; continue; } // rywale wracają ze spuszczonymi głowami
-    if (z === s) { if (g.tFazy < 2) g.idz(z, (HX - 5) * k, znak(c.p[1] || 1) * (HZ - 5), 7.2); else c.celV = 0; continue; }
+    if (z === s) { const q = g.celRadosci; if (g.tFazy < (q && Math.abs(q[0]) > HX ? 2.8 : 2)) g.idz(z, q ? q[0] : (HX - 5) * k, q ? q[1] : znak(c.p[1] || 1) * (HZ - 5), q && H(q[0] - c.p[0], q[1] - c.p[1]) < 6 ? 3.6 : 7.2); else c.celV = 0; continue; }
     if (z.br) { c.celV = 0; continue; } const i = D.z.indexOf(z), a = i * 1.15; if (z.linia > 1 || i % 2) { const x = s.c.p[0] + Math.cos(a) * 1.5, y = s.c.p[1] + Math.sin(a) * 1.5; g.idz(z, x, y, H(x - c.p[0], y - c.p[1]) > 2 ? 6.8 : 0); } else g.idz(z, -8 * k, z.bok * 20 * k, 2); }
 }
