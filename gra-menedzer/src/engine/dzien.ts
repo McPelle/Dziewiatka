@@ -104,9 +104,22 @@ export function tygodniePrzerwyPrzedKolejka(s: StanGry): number {
   const a = poniedzialekTygodnia(dateKolejki(s.sezon, n, k - 1, kal)), b = poniedzialekTygodnia(dateKolejki(s.sezon, n, k, kal));
   return Math.max(0, Math.min(4, Math.round((b.getTime() - a.getTime()) / (7 * 864e5)) - 1));
 }
+/** 2.2.0: tydzień, którego sobotni mecz jest już rozegrany, a „dziś” jest niedziela. Dawniej kolejka podbita w dniu meczu od razu
+ *  przestawiała kalendarz na poniedziałek i niedziela znikała (tydzień miał 6 dni). Dni minione — tytuły z raportów dni. */
+function planNiedzieliPoMeczu(s: StanGry, ponIso: string): Dzien[] {
+  const [r, m, dd] = ponIso.split("-").map(Number);
+  return DNI.map((nazwa, i) => {
+    const data = new Date(r, m - 1, dd + i), rap = i < 6 ? (s.raportyDni ?? []).find((x) => x.data === `${nazwa}, ${fmtData(data)}`) : undefined;
+    if (i === 5) return { idx: i, nazwa, data, typ: "mecz" as TypDnia, tytul: "Mecz ligowy — rozegrany", ikona: "⚽" };
+    if (i < 5) return { idx: i, nazwa, data, typ: "wolne" as TypDnia, tytul: rap?.tytul ?? "Dzień miniony", ikona: rap?.ikona ?? "☕" };
+    const akt = s.planDni?.[kluczDnia(data)];
+    return { idx: i, nazwa, data, typ: (akt?.rodzaj === "trening" ? "trening" : "wolne") as TypDnia, tytul: akt ? opisAkt(akt).replace(/^\S+\s/, "") : "Odpoczynek po meczu · mecz juniorów", ikona: akt ? KATALOG[akt.rodzaj].ikona : "🛌", akt };
+  });
+}
 /** Plan bieżącego tygodnia (7 dni). W tygodniu przerwy reprezentacyjnej — treningi bez meczu ligowego. */
 export function planTygodnia(s: StanGry): Dzien[] {
   kalendarzGry(s); // [rozgrywki] flagi kalendarza z TEGO stanu (wczytany stary zapis, nowa gra, hotseat)
+  if (s.niedzielaPo && !s.okres && !s.koniecSezonu) return planNiedzieliPoMeczu(s, s.niedzielaPo);
   const przerwa = Math.max(0, s.tydzienPrzerwy ?? 0);
   const mecz = przerwa ? 99 : dzienMeczu(s);
   const lg = s.ligi[s.kluby[s.mojKlub].poziom - 1];
@@ -429,6 +442,7 @@ function* dalejDzienRdzen(s: StanGry): Generator<string, boolean, undefined> {
   else if (d.typ === "odprawa") wpisy = [...(generatorTreninguAktywny() ? opisDniaBezTreningu(s, d, planTygodnia(s)) : []), `Skład na mecz: ${s.taktyka.sklad.length}/11 · formacja ${s.taktyka.formacja} · nastawienie ${({ autobus: "autobus", obronne: "obronne", zrownowazone: "zrównoważone", ofensywne: "ofensywne" } as Record<string, string>)[s.taktyka.nastawienie] ?? s.taktyka.nastawienie}.`, s.taktyka.auto ? "Asystent ustawi skład automatycznie." : "Skład ustawiony ręcznie — sprawdź go przed meczem."];
   else wpisy = ["Spokojny dzień w klubie."];
   zapiszRaport(s, d, wpisy);
+  if (s.niedzielaPo) { s.niedzielaPo = undefined; s.dzien = 0; return s.relacjaPuchar?.licznik === s.licznikDni; } // 2.2.0: po niedzieli poniedziałek następnego tygodnia (kolejki albo przerwy)
   s.dzien = (s.dzien ?? 0) + 1;
   if ((s.tydzienPrzerwy ?? 0) > 0 && s.dzien >= 7) { s.tydzienPrzerwy = (s.tydzienPrzerwy ?? 1) - 1; s.dzien = 0; } // koniec tygodnia przerwy reprezentacyjnej
   return s.relacjaPuchar?.licznik === s.licznikDni; // sparing w tygodniu — relacja w zakładce Mecze
@@ -436,7 +450,7 @@ function* dalejDzienRdzen(s: StanGry): Generator<string, boolean, undefined> {
 /** Po meczu ligowym Twojej drużyny: nowy tydzień (kolejna kolejka), start przerwy zimowej po ostatnim meczu rundy jesiennej,
  *  tygodnie przerwy reprezentacyjnej przed następną kolejką. Wspólne dla dnia meczowego i meczu rozegranego przy zmianie klubu. */
 function poMeczuLigowym(s: StanGry, d: Dzien) {
-  s.dzien = 0; // nowy tydzień zaczyna się od poniedziałku (kolejna kolejka)
+  s.dzien = 0; s.niedzielaPo = undefined; // nowy tydzień zaczyna się od poniedziałku (kolejna kolejka)
   // Ostatni mecz rundy jesiennej → przerwa zimowa zaczyna się od razu (urlop od następnego dnia). Wcześniej kalendarz
   // pokazywał najpierw tydzień wiosennej kolejki (marzec), a dni między ostatnim meczem a startem okresu znikały.
   if (!s.okres && !s.koniecSezonu && s.kolejka === polowaLigi(s, undefined, ileKolejek(s)) && s.zimaSezon !== s.sezon) {
@@ -453,6 +467,7 @@ function poMeczuLigowym(s: StanGry, d: Dzien) {
   s.przerwaPoZmianieKlubu = undefined; s.tydzienPrzerwy = tygodniePrzerwyPrzedKolejka(s); // okno FIFA przed następną kolejką → tygodnie treningowe bez ligi
   if (s.tydzienPrzerwy) { const nast = dzisiaj(s).data; const wznow = new Date(nast); wznow.setDate(wznow.getDate() + 7 * s.tydzienPrzerwy);
     s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🌍 Przerwa na mecze reprezentacji (okno FIFA) — liga pauzuje ${s.tydzienPrzerwy === 1 ? "tydzień" : `${s.tydzienPrzerwy} tygodnie`}. Kadrowicze wyjeżdżają na zgrupowania, reszta zespołu trenuje w klubie; następna kolejka w tygodniu od ${fmtData(wznow)}.` }); }
+  if (d.idx === 5 && !s.okres && !s.koniecSezonu) { const pon = new Date(d.data); pon.setDate(pon.getDate() - 5); s.niedzielaPo = kluczDnia(pon); s.dzien = 6; } // 2.2.0: mecz w sobotę → jutro niedziela, dopiero potem nowy tydzień
 }
 
 /** Zmiana klubu w trakcie sezonu (oferta pracy, przejęcie klubu po zwolnieniu). Numer kolejki jest wspólny dla wszystkich
@@ -463,7 +478,7 @@ function poMeczuLigowym(s: StanGry, d: Dzien) {
  *  startu; jesteś w jego środku → ten sam dzień tygodnia; mecz nowej drużyny w tej kolejce już się odbył (w jej terminarzu)
  *  → rozegrał go asystent przed Twoim przyjściem, a Ty zaczynasz od następnej kolejki. */
 export function wyrownajKalendarzPoZmianieKlubu(s: StanGry, nrPrzed: number): void {
-  s.tydzienPrzerwy = 0; s.przerwaPoZmianieKlubu = undefined; s.dzien = 0;
+  s.tydzienPrzerwy = 0; s.przerwaPoZmianieKlubu = undefined; s.dzien = 0; s.niedzielaPo = undefined;
   const liga = () => s.ligi[(s.kluby[s.mojKlub]?.poziom ?? 1) - 1]?.nazwa ?? "liga";
   const zagrane: number[] = []; let ostatniMecz: Date | null = null;
   // ligi o różnej długości (np. 34 i 30 kolejek) rozjeżdżają się w kalendarzu o kilka tygodni — tyle kolejek nadrabia asystent
@@ -484,7 +499,7 @@ export function wyrownajKalendarzPoZmianieKlubu(s: StanGry, nrPrzed: number): vo
       przygotujBarazeGracza(s);
       break;
     }
-    s.dzien = 0;
+    s.dzien = 0; s.niedzielaPo = undefined;
     const roz = nrPrzed - nrDnia(dataGry(s)); // dni od poniedziałku tygodnia kolejki (z ew. tygodniami przerwy) do „dziś”
     if (roz < 0 && -roz > 21 && !s.tydzienPrzerwy && s.kolejka >= polowaLigi(s, undefined, ileKolejek(s)) && s.zimaSezon !== s.sezon) {
       // liga nowego klubu jest już po przerwie zimowej w swoim terminarzu, a Ty jeszcze nie — przerwa zimowa z nowym klubem od dziś
@@ -496,6 +511,7 @@ export function wyrownajKalendarzPoZmianieKlubu(s: StanGry, nrPrzed: number): vo
         o.dniPrzygotowan = Math.min(Math.max(14, o.dniPrzygotowan), -roz); o.dniUrlopu = -roz - o.dniPrzygotowan; s.dzien = 0; }
       break;
     }
+    if (roz === -1) { const pon = dataGry(s); pon.setDate(pon.getDate() - 7); s.niedzielaPo = kluczDnia(pon); s.dzien = 6; break; } // 2.2.0: przejęcie w niedzielę — tydzień nowej ligi rusza jutro
     if (roz < 0) { // liga nowego klubu gra tę kolejkę później — tygodnie treningowe, bez meczu ligowego
       const t = Math.ceil(-roz / 7); s.tydzienPrzerwy = (s.tydzienPrzerwy ?? 0) + t; s.przerwaPoZmianieKlubu = true; s.dzien = roz + 7 * t;
       const kol = new Date(dzisiaj(s).data); kol.setDate(kol.getDate() + 7 * s.tydzienPrzerwy - s.dzien);
@@ -546,6 +562,7 @@ export function dniDo(s: StanGry, cel: Date): number {
 /** Ile dni do najbliższego meczu Twojej drużyny (ligowego lub pucharowego). */
 export function dniDoMeczu(s: StanGry): number | null {
   if (s.okres) return null;
+  if (s.niedzielaPo && !s.koniecSezonu) { const j = dniDoMeczu({ ...s, niedzielaPo: undefined, dzien: 0 }); return j == null ? null : j + 1; }
   const plan = planTygodnia(s); const d = dzisiaj(s);
   for (const p of plan) if (p.idx >= d.idx && (p.typ === "mecz" || p.typ === "zalegly" || p.typ === "europa" || (p.typ === "puchar" && meczPucharuGracza(s)))) return p.idx - d.idx;
   return null;
