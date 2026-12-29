@@ -7,7 +7,8 @@ Zasady: dane klubów i stadionów tylko z gry; zasoby wyłącznie na wolnych lic
 poziom wysoki bez limitu rozmiaru, poziom lekki (iPhone w przeglądarce) do 650 MB pamięci grafiki.
 
 Znaki: ✅ zrobione i widoczne na zrzucie, 🟡 zaczęte, ⬜ brak. Punkt dostaje ✅ dopiero po zrzucie albo teście.
-Każdy punkt obejmuje trzy odmiany gry: 11 na 11, futsal w hali i piłkę plażową (różnice tylko z przepisów i obiektu).
+Główna praca to mecz 11 na 11 i stadiony. Futsal i plaża są prostym dodatkiem: te same postacie i światło, proste i poprawne otoczenie.
+Wszystkie osoby na meczu (kibice, służby, sztaby, rezerwowi, sędziowie, media) mają wyglądać tak dobrze jak zawodnicy — jeden wspólny generator (9.6).
 
 **1. Obraz i światło** — 1.1 ✅ łańcuch HDR, krzywa filmowa, barwy pory dnia i pogody · 1.2 ✅ miękkie cienie, druga mapa przy akcji, cienie w planie ogólnym ·
 1.3 ✅ noc: cztery jupitery, poświata lamp · 1.4 ✅ głębia ostrości umiarkowana, kibice w tle czytelni · 1.5 ✅ dwa obrazy: plan ogólny ostry, zbliżenie kinowe ·
@@ -20,26 +21,26 @@ Każdy punkt obejmuje trzy odmiany gry: 11 na 11, futsal w hali i piłkę plażo
 3.5 ✅ zęby i język przy otwartych ustach, uśmiech z górnymi zębami i widoczną źrenicą · 3.6 ✅ mruganie i mina w ruchu, wzrok przed obrotem głowy (test `oczy.ts`) · 3.7 ✅ jasność i połysk skóry jasnej i ciemnej (pomiar), twarz w cieniu czytelna ·
 3.8 🟡 każda osoba inna: zawodnicy i sędziowie gotowi, próba podobieństwa bez bliźniaków; ławka i kibice z bliska w etapach 7 i 9 · 3.9 🟡 krople deszczu na skórze widać na zrzucie, pot po wysiłku i para z ust na mrozie są podłączone — do potwierdzenia na zrzucie przy pogodzie (etap 8) · 3.10 ✅ brwi z pojedynczych włosków, miękki brzeg
 
-**4. Włosy i zarost** — 4.1 ✅ pasma z odbiciem wzdłuż włosa · 4.2 ✅ loki 3D, w zbliżeniu także na poziomie lekkim · 4.3 ✅ linia włosów o osobniczym kształcie, rzednie stopniowo · 4.4 🟡 zarost i broda (także na obrysie szczęki) · 4.5 ⬜ dredy i warkoczyki jako okrągłe pasma · 4.6 ⬜ długie włosy z lekkim opóźnieniem w ruchu
+**4. Włosy i zarost** — 4.1 ✅ pasma z odbiciem wzdłuż włosa · 4.2 ✅ loki 3D, w zbliżeniu także na poziomie lekkim · 4.3 ✅ linia włosów o osobniczym kształcie, rzednie stopniowo · 4.4 ✅ zarost i broda z miękkim, rzednącym brzegiem · 4.5 ⬜ dredy i warkoczyki jako okrągłe pasma · 4.6 ⬜ długie włosy z lekkim opóźnieniem w ruchu
 
-**5. Strój i sprzęt** — 5.1 ✅ fałdy: ukośne spod pach, pionowe na dole pleców · 5.2 ✅ sylwetka luźniejsza w pasie, szersze nogawki · 5.3 ⬜ kołnierz: wąski ściągacz przy szyi · 5.4 ⬜ długość i luz rękawa ·
-5.5 ⬜ numer i nazwisko w rozmiarze z przepisów, nadruk układa się z fałdą · 5.6 ⬜ ostre brzegi pasów i lamówek z bliska · 5.7 🟡 getry: brzeg, marszczenie, ochraniacz pod dzianiną · 5.8 ✅ korki: kopyto, sznurówki, podeszwy, cztery cholewki ·
-5.9 ⬜ opaska kapitana: ten sam wzór, gładka taśma, równe brzegi, czytelny herb w tle, 2–3 wykończenia; każdy klub i kadra · 5.10 ⬜ rękawice bramkarza · 5.11 🟡 brud, deszcz, pot, błoto, piasek · 5.12 ⬜ fałdy zależne od ruchu (bieg, strzał, wślizg, ręce w górze) ·
-5.13 ⬜ stroje bramkarzy i sędziów, kontrast kompletów, strój bramkarza wg pogody · 5.14 ⬜ futsal: buty halowe; plaża: boso, taśmy na stopach i kostkach · 5.15 ⬜ reprezentacje: komplety, naszywki i godło we wszystkich kadrach · 5.16 ⬜ dodatki: nakolanniki, nałokietniki, plastry, czujnik GPS pod koszulką jako lekkie wybrzuszenie ·
+**5. Strój i sprzęt** — 5.1 ✅ fałdy: ukośne spod pach, pionowe na dole pleców · 5.2 ✅ sylwetka luźniejsza w pasie, szersze nogawki · 5.3 ✅ kołnierz: wąski ściągacz przy szyi, równy także z daleka · 5.4 ✅ długość i luz rękawa, długi rękaw bramkarza w jednym kawałku ·
+5.5 ⬜ numer i nazwisko w rozmiarze z przepisów, nadruk układa się z fałdą (sesja silnika) · 5.6 ⬜ ostre brzegi pasów i lamówek z bliska · 5.7 🟡 getry: brzeg, marszczenie, ochraniacz pod dzianiną (sesja ubiorów) · 5.8 ✅ buty: cztery rodziny (korki i halówki, ze skarpetą i niskie), 10 modeli wg kategorii linii i kroju z danych, podeszwy FG/SG/AG/MG/TF/IC 1:1 z kartą sprzętu ·
+5.9 ⬜ opaska kapitana (sesja opasek): ten sam wzór, gładka taśma, równe brzegi, czytelny herb w tle, 2–3 wykończenia; każdy klub i kadra · 5.10 ⬜ rękawice bramkarza · 5.11 🟡 brud, deszcz, pot, błoto, piasek · 5.12 🟡 fałdy zależne od ruchu (siła rośnie z prędkością; strzał, wślizg i ręce w górze do zrobienia) ·
+5.13 ⬜ stroje bramkarzy i sędziów, kontrast kompletów, strój bramkarza wg pogody · 5.14 ✅ futsal: buty halowe z gumową podeszwą; plaża: boso (taśmy — sesja ubiorów) · 5.15 ⬜ reprezentacje: komplety, naszywki i godło we wszystkich kadrach · 5.16 ⬜ dodatki: nakolanniki, nałokietniki, plastry, czujnik GPS pod koszulką jako lekkie wybrzuszenie ·
 5.17 ⬜ ubiór na ławce i rozgrzewce, wymiana koszulek po meczu · 5.18 ⬜ arkusz kontrolny strojów (przód, tył, bieg, wślizg; trzy dyscypliny; pogody)
 
-**6. Sylwetka i ruch w obrazie** — 6.1 🟡 dłonie z palcami · 6.2 ⬜ postawy stania z DNA · 6.3 🟡 oddech i drobne ruchy · 6.4 ⬜ stopy bez ślizgu (IK, dopasowanie kroku — moduły gotowe, niepodłączone; z sesją silnika) · 6.5 ⬜ włosy, koszulka i spodenki z opóźnieniem ruchu
+**6. Sylwetka i ruch w obrazie** — 6.1 🟡 dłonie z palcami · 6.2 🟡 postawy stania z DNA (barki opadają, ręce luźno przy udach) · 6.3 🟡 oddech i drobne ruchy · 6.4 ⬜ stopy bez ślizgu (IK, dopasowanie kroku — moduły gotowe, niepodłączone; z sesją silnika) · 6.5 ⬜ włosy, koszulka i spodenki z opóźnieniem ruchu · 6.6 ✅ proporcje: barki ok. 28% wzrostu ze strojem, szyja węższa od głowy, równy dół spodenek na każdym poziomie
 
 **7. Kibice i trybuny** — 7.1 🟡 różne sylwetki, twarze i ubrania · 7.2 ⬜ rozkład barw i pustych miejsc jak na prawdziwych trybunach · 7.3 🟡 ruch niezsynchronizowany, większość wstaje po golu · 7.4 ⬜ pierwsze rzędy z modelu zawodnika, sylwetki ku kamerze za bramką · 7.5 🟡 flagi, szaliki, oprawy, race · 7.6 🟡 krzesełka, schody, barierki z bliska · 7.7 ⬜ jasność trybun nocą · 7.8 ⬜ pełne trybuny na poziomie lekkim
 
 **8. Stadion, otoczenie, niebo, pogoda** — 8.1 🟡 bryła i materiały (beton, stal, dach), narożniki dachu · 8.2 ⬜ widok z lotu: elewacja, okolica z OpenStreetMap (miasto albo wieś, drogi, drzewa, woda) — każdy obiekt z danych gry · 8.3 ⬜ noc z lotu: światła miasta i stadionu · 8.4 🟡 niebo i chmury · 8.5 ⬜ deszcz i śnieg w powietrzu ·
 8.6 🟡 bandy LED (jasność, treść po golu), listwy LED na balustradach tam, gdzie obiekt je ma · 8.7 🟡 bramka, siatka, chorągiewki · 8.8 🟡 tunel, wiaty ławek, sprzęt TV · 8.9 ⬜ nazwa stadionu na krawędzi dachu, obiekt gospodarza turnieju kadr
 
-**9. Ludzie przy boisku** — 9.1 ⬜ sędziowie · 9.2 ⬜ sztab i rezerwowi na ławkach (dziś szare postacie) · 9.3 ⬜ stewardzi, policja, medycy, fotoreporterzy, operatorzy, podający piłki · 9.4 ⬜ dzieci z eskorty · 9.5 ⬜ VIP, spiker, maskotka
+**9. Ludzie przy boisku** — 9.1 ⬜ sędziowie · 9.2 ⬜ sztab i rezerwowi na ławkach (dziś szare postacie) · 9.3 ⬜ stewardzi, policja, medycy, fotoreporterzy, operatorzy, podający piłki · 9.4 ⬜ dzieci z eskorty · 9.5 ⬜ VIP, spiker, maskotka · 9.6 ⬜ wspólny generator wszystkich osób (ciało, twarz, włosy, dłonie, materiały; wiek, płeć, budowa, ubiór), arkusz 10 osób w jednym kadrze, tańsze poziomy dla tłumu
 
 **10. Kamery, powtórki, oprawa TV, ekrany** — 10.1 🟡 kadr transmisji (długi obiektyw, płynne śledzenie) · 10.2 🟡 powtórka gola z 3–4 kamer · 10.3 ⬜ powtórka spalonego z linią i szarą częścią boiska · 10.4 ⬜ prędkość strzału · 10.5 🟡 przedmecz: tunel, szpaler, przelot, karty składu · 10.6 🟡 kartka, zmiana, kontuzja, karne z bliska · 10.7 🟡 przerwa, koniec, reakcje, zawodnik
 
-**11. Futsal i plaża na tym samym poziomie** — 11.1 🟡 parkiet, linie i odbicia hali · 11.2 🟡 bryła hali, trybuny, światło · 11.3 🟡 piasek, ślady, rozprysk, słońce, pogoda · 11.4 ⬜ arena plażowa i otoczenie · 11.5 ⬜ ujęcia porównawcze obu odmian · 11.6 ⬜ ławka, trener, obsługa i media przy boisku · 11.7 ⬜ wycieranie parkietu, grabienie i polewanie piasku, piasek na skórze i stroju · 11.8 ⬜ lotny bramkarz (koszulka z numerem), mecze reprezentacji
+**11. Futsal i plaża — prosty dodatek** — 11.1 🟡 parkiet i linie hali · 11.2 🟡 prosta, poprawna hala i jej światło · 11.3 🟡 piasek, słońce, prosta arena plażowa · 11.4 ⬜ ujęcia kontrolne obu odmian. Zakres zmniejszony decyzją kierownika (29.12): ławki, media, obsługa, grabienie piasku i lotny bramkarz tylko wtedy, gdy wystarczą części z meczu 11 na 11
 
 **12. Poziomy i testy** — 12.1 🟡 poziom wysoki do 4K · 12.2 🟡 poziom lekki: do 650 MB grafiki (pomiar sceny: 414 MB), 60 klatek do sprawdzenia na telefonie · 12.3 ⬜ pomiar na telefonie · 12.4 🟡 komplet testów
 
@@ -59,4 +60,6 @@ Zrzuty powstają na rysowaniu programowym, więc pokazują wygląd. Płynność 
 
 **Z etapów 4 i 5 gotowe przy okazji:** pasma i loki z odbiciem wzdłuż włosa (`wlosy_atlas.py`); fałdy stroju rzeźbione wzdłuż napięcia tkaniny i luźniejsza sylwetka (`strojFaldy4k.ts`, `fald_rzezba.py`, `faldy_rzut.py`); korki od nowa: kopyto, sznurówki, podeszwy, cztery cholewki, lżejsze o połowę od poprzednich (`korki4k.ts`, `korki_model.py`); cień kontaktowy stóp na murawie i źdźbłach (`tv/cienStop.ts`).
 
-Narzędzia: `scripts/grafika4k/zrzuty.mjs`, `sesja.mjs`, `oczy.ts`, `podobienstwo.ts`, `sprawdz_laty.mjs` (czy łatki nowego silnika nakładają się na bieżące `src/`).
+**Odbiór etapów 3–5 (29.12.2026).** Buty: `korki4k.ts` (`modelButa`, `ksztaltButa` — wymienne części jednej siatki), `korki_model.py` (pięć brył × trzy wiązania), `buty4k.ts` (kołnierz-skarpeta z kroju pary). Twarze: `twarzParametry.wyrazistaTwarz` (mocniejsze rysy w modelu 3D, dane bez zmian). Strój: `strojFaldy4k.rownyBrzeg`, fałdy zależne od prędkości (`uTkRuch`). Arkusze: `04-przed-po.jpg`, `04-buty.jpg`.
+
+Narzędzia: `scripts/grafika4k/arkusz3d.mjs` (arkusze butów i twarzy, ok. 30–60 s), `postac360.mjs` (zbliżenia postaci z każdej strony), `zrzuty.mjs`, `sesja.mjs`, `oczy.ts`, `podobienstwo.ts`, `sprawdz_laty.mjs` (czy łatki nowego silnika nakładają się na bieżące `src/`).

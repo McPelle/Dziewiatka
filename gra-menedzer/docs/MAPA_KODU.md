@@ -595,7 +595,7 @@
 ## src/engine/generatorKorkow
 - `akcesoria.ts` (156) Akcesoria osobiste zawodnika (unikalne, z DNA): rękawice bramkarskie (marka, krój, lateks, usztywniacze, kolor
 - `buty.ts` (300) Generator butów piłkarskich zawodnika — deterministycznie z DNA/ID, szczebla, sezonu i dnia kalendarza.
-- `index.ts` (167) GENERATOR KORKÓW I SPRZĘTU OSOBISTEGO (#1156) — jedno API dla całej gry (README.md w tym katalogu).
+- `index.ts` (169) GENERATOR KORKÓW I SPRZĘTU OSOBISTEGO (#1156) — jedno API dla całej gry (README.md w tym katalogu).
 - `kolory.ts` (94) Kolorystyki butów: kolekcje sezonowe marek („pakiety” wydawane ~4 razy w roku, jak u prawdziwych producentów:
 - `marki.ts` (196) Marki butów i rękawic — WYMYŚLONE (zasada projektu: generowani producenci i sponsorzy nie mogą przypominać pra
 - `podeszwa.ts` (48) Dobór podeszwy na mecz: nawierzchnia (naturalna / podgrzewana / hybryda / sztuczna / hala), wilgotność i tward
@@ -2320,9 +2320,9 @@
 - `jakoscObrazu.ts` (117) Prototypy jakości obrazu meczu 3D — przełączane w locie (audyt mierzy przed/po w tej samej sesji, te same waru
 - `klinKameryTV.ts` (73) Klin widoku kamery TV meczu (1.16): kamera stoi za schowaną trybuną przy linii bocznej (Mecz3D chowa trybunę i
 - `kolnierz3d.ts` (139) Kołnierz koszulki 3D — wspólny GLSL dla modelu piłkarza (pilkarzModel.materialStroju: mecz, okno 360°, obraz p
-- `kolnierzSzyja3d.ts` (308) 2.1.18 (wymóg gracza 22.12: „kołnierzyk do szyi, bez rozcięcia — nigdy już”): PRAWDZIWY kołnierz 3D — ściągacz
-- `korki3d.ts` (335) Korki 3D — prawdziwe buty piłkarskie na modelu piłkarza (pilkarzModel: mecz, podgląd stroju 360°, zdjęcie druż
-- `korki4k.ts` (154) Korki postaci 4K (grafika 4K, etap 5): prawdziwe kopyto buta, sznurówki z kokardą, podeszwa z rantem i kołkami
+- `kolnierzSzyja3d.ts` (311) 2.1.18 (wymóg gracza 22.12: „kołnierzyk do szyi, bez rozcięcia — nigdy już”): PRAWDZIWY kołnierz 3D — ściągacz
+- `korki3d.ts` (337) Korki 3D — prawdziwe buty piłkarskie na modelu piłkarza (pilkarzModel: mecz, podgląd stroju 360°, zdjęcie druż
+- `korki4k.ts` (235) Korki postaci 4K (grafika 4K, etap 5): pięć brył buta wg kategorii linii z generatora korków (szybkość, kontro
 - `koszulkaHD.ts` (402) 2.1.18 (sesja 4K, stroje): koszulka wysokopoligonowa — podział siatki stroju z przeniesieniem wag skóry i morf
 - `krojNapisu.ts` (32) Łatka 2.1.10 — krój napisu na plecach (nazwisko nad numerem i numer): JEDEN rysunek dla tekstury projektu stro
 - `krojStroju.ts` (71) Krój stroju meczowego na modelu piłkarza (łatka 2.1.11, zgłoszenie gracza: „spodenki za krótkie — jak z lat 80
@@ -2341,7 +2341,7 @@
 - `otoczenieOsm3d.ts` (457) PRAWDZIWE otoczenie stadionu z OpenStreetMap (dane ODbL, © autorzy OpenStreetMap) — dekodowane w otoczenieDane
 - `otoczenieZagraniczne.ts` (48) Wspólny punkt wejścia dla PRAWDZIWEGO otoczenia stadionów spoza polskich lig: rywale w pucharach europejskich
 - `pilkaTekstura.ts` (81) TEKSTURA PIŁKI MECZOWEJ (łatka 1.11.2): wzór paneli danej piłki (engine/pilkaRozgrywek/wzory — ten sam dla mec
-- `pilkarzModel.ts` (1355) Piłkarz 3D z Blendera (MakeHuman/MPFB, CC0): szkielet + animacje (trucht, sprint, stoi, strzał, podanie, główk
+- `pilkarzModel.ts` (1376) Piłkarz 3D z Blendera (MakeHuman/MPFB, CC0): szkielet + animacje (trucht, sprint, stoi, strzał, podanie, główk
 - `pokrywaSniegu.ts` (35) Pokrywa śniegu na boisku (łatka 1.11.3, poprawka po przeglądzie zrzutów): jedna reguła dla Mecz3D, podglądów s
 - `reakcjeTrybun3d.ts` (45) Tłum reaguje na akcję (pkt 45, sesja 7) — nowa scena meczu: emocje trybun ze zdarzeń szyny 3D (zdarzenia3d), j
 - `regiony3d.ts` (73) Cechy krajobrazu województw (tylko ogólne, realne): Śląsk — familoki z czerwonej cegły, hałdy i wieże szybowe
@@ -2361,7 +2361,7 @@
 - `sprzetRealizacji3d.ts` (91) SPRZĘT REALIZACJI TV PRZY BOISKU (sesja 7, G7.19) — kamery na statywach, skrzynie transportowe i szpule kabli,
 - `stadion3d.ts` (1116) Stadion 3D budowany z danych klubu (Three.js): murawa z pasami koszenia, linie, bramki z siatkami, trybuny wg
 - `stroj3d.ts` (338) Stroje 3D (studio graficzne): komplet meczowy jako zdjęcie produktowe „na niewidzialnym manekinie” — koszulka,
-- `strojFaldy4k.ts` (38) Fałdy i luźniejsza sylwetka stroju postaci 4K wg linii napięcia tkaniny (grafika 4K, etap 5) — zamiast gładkie
+- `strojFaldy4k.ts` (61) Fałdy i luźniejsza sylwetka stroju postaci 4K wg linii napięcia tkaniny (grafika 4K, etap 5) — zamiast gładkie
 - `strojSedziego3d.ts` (99) Warstwa 3D strojów sędziów (studio sędziów, engine/generatorSedziow/stroje.ts) — OSOBNY plik, żeby nie ruszać
 - `sylwetka3d.ts` (213) Sylwetka 3D z prawdziwej budowy ciała (engine/budowa.ts → budowaOsoby: wzrost cm, waga kg, BMI, somatotyp, sze
 - `tatuaze3d.ts` (237) Tatuaże na przedramionach modelu 3D (pole ParametryTwarzy.tatuaze: 1 — jedna ręka, 2 — obie; dziś tylko z dany
@@ -2369,8 +2369,8 @@
 - `trofeumProceduralne.ts` (117) Paczka P3 (pkt 49) — bryła 3D trofeum z projektu silnika (engine/projektyTrofeow): korpus obrotowy (Lathe) wg
 - `trybuny3d.ts` (1041) Trybuny 3D budowane z przekrojów „ciągniętych" po prostej (trybuna) albo po łuku (narożnik, łuk za bramką przy
 - `twarz3d.ts` (1118) Portrety 3D renderowane w przeglądarce: jedna głowa z Blendera (MakeHuman/MPFB, CC0) z ~70 morfami (kształt tw
-- `twarzModelu.ts` (813) Twarz modeli postaci w scenach 3D (PILKARZ_GLB / CYWIL_GLB): te same parametry co portret 3D (twarzParametry.t
-- `twarzParametry.ts` (521) Parametry twarzy osoby (deterministyczne z nazwiska): kształt twarzy (wagi morfów), karnacja, włosy, zarost, b
+- `twarzModelu.ts` (830) Twarz modeli postaci w scenach 3D (PILKARZ_GLB / CYWIL_GLB): te same parametry co portret 3D (twarzParametry.t
+- `twarzParametry.ts` (542) Parametry twarzy osoby (deterministyczne z nazwiska): kształt twarzy (wagi morfów), karnacja, włosy, zarost, b
 - `twarzSkora4k.ts` (121) Skóra twarzy postaci 4K z map (grafika 4K, etap 3) — zamiast plam malowanych wzorami: rozkład barwników skóry
 - `ubiorStadionuMeczu.ts` (184) UBIÓR STADIONU MECZU (sesja 7) — wszystko, co scena meczu zakłada na stadion wg rozgrywek, w JEDNYM miejscu dl
 - `ukladPiersi.ts` (98) Układ przodu koszulki 3D (metry siatki piłkarza, przodem do +Z; lewa pierś zawodnika = +x): herb, producent, s
@@ -2442,7 +2442,7 @@
 - `wiatr.ts` (68) Wiatr studia pogody i światła: jedna siła (km/h z generatora pogody) i kierunek (DNA dnia) dla całej sceny —
 
 ## src/ui/three/postac4k
-- `buty4k.ts` (45) Postać 4K (sesja 5, 2.1.20): dwa rodzaje korków na nowym ciele — niski (kołnierz pod kostką, nad butem widać s
+- `buty4k.ts` (58) Postać 4K (sesja 5, 2.1.20): dwa rodzaje korków na nowym ciele — niski (kołnierz pod kostką, nad butem widać s
 - `dzianina4k.ts` (68) Dzianina czapki zimowej 4K (sesja 5, agent F): splot generowany w grze (bez plików, offline, identyczny na każ
 - `liniaWlosow4k.ts` (53) Linia włosów i boki postaci 4K jako MASKA Z ZANIKANIEM wypalona w Blenderze (sesja 5): gęste pojedyncze włoski
 - `skora4k.ts` (113) Skóra 4K postaci (sesja 5, E2): mikrostruktura skóry — pory, drobne bruzdy i nierówności naskórka — jako kafel
@@ -2465,7 +2465,7 @@
 - `UstawieniaRenderera.tsx` (58) Ustawienia → Grafika: przełącznik diagnostyczny silnika grafiki 3D (Automatycznie / WebGPU / WebGL) i licznik
 - `licznikFps.ts` (53) Licznik klatek na ekranie (diagnostyka dla gracza: Więcej → Ustawienia → Grafika → „Licznik klatek”).
 - `opisDiagnostyki.ts` (39) Ludzkie opisy diagnostyki silnika 3D (Ustawienia → Grafika). Czyste funkcje — bez React i three.js,
-- `portyPostaci.ts` (947) P16 (pkt 61.2/4) — PORTY TSL POSTACI: skóra i twarz, strój (wzór pasy/rękawy, projekt kompletu, kołnierz), get
+- `portyPostaci.ts` (950) P16 (pkt 61.2/4) — PORTY TSL POSTACI: skóra i twarz, strój (wzór pasy/rękawy, projekt kompletu, kołnierz), get
 - `portyTSL.ts` (82) Porty TSL (materiały węzłowe WebGPU) naszych shaderów GLSL. Moduł ładowany TYLKO razem z three/webgpu (leniwie
 - `scenaZywa.ts` (164) SCENA ŻYWA (P9, pkt 61) — jedno uruchomienie sceny 3D poza nagłówkiem: hub klubu (biuro), stadion klubu, szatn
 - `ustawienia.ts` (52) Ustawienia wyboru renderera 3D (WebGPU / WebGL) — BEZ importu three.js, żeby ekran ustawień i licznik FPS
@@ -2498,7 +2498,7 @@
 - `zblizeniaTwarzy.ts` (53) ZBLIŻENIA TWARZY w realizacji TV meczu: półzbliżenie „głowa i klatka piersiowa” (teleobiektyw ~28°, kamera ≥ 3
 
 ## src/ui/three/wlosy
-- `karty.ts` (522) Karty włosów (hair cards) generowane proceduralnie na skórze głowy portretowej (MakeHuman/MPFB, CC0) — własny
+- `karty.ts` (527) Karty włosów (hair cards) generowane proceduralnie na skórze głowy portretowej (MakeHuman/MPFB, CC0) — własny
 - `material4k.ts` (59) Materiał włosów postaci 4K (grafika 4K, etap 4): karty z atlasem pojedynczych pasm (scripts/postac4k/wlosy_atl
 - `tekstura.ts` (62) Atlas pasm włosów (karty z alfą) rysowany w przeglądarce na płótnie — własny, deterministyczny, 0 bajtów w pac
 - `wlosyModelu.ts` (225) Karty włosów na modelach postaci w scenach 3D (mecz, szatnia, konferencja, rozmowa…) — ta sama fryzura co na p
@@ -2517,7 +2517,7 @@
 - `kibice.ts` (5) Atlas kibiców wyrenderowany w Blenderze (MakeHuman/MPFB, CC0): 64 osób + maska ubrania — generowane skryptem.
 - `konstrukcje.ts` (4) Tekstury konstrukcji trybun z Blendera (beton z zaciekami, blacha falista dachów) — skala szarości, generowane
 - `konstrukcjePHDane.ts` (5) Beton i blacha trybun: baza z Blendera (konstrukcje.ts) + detal Poly Haven (CC0 — LICENCJE/MAPA.md), 512 px, s
-- `korkiDane.ts` (5) Wygenerowane przez scripts/postac4k/korki_pakuj.py (projekt buta: korki_model.py) — nie edytować ręcznie.
+- `korkiDane.ts` (7) Wygenerowane przez scripts/postac4k/korki_pakuj.py (projekt buta: korki_model.py) — nie edytować ręcznie.
 - `korkiMapyDane.ts` (4) Wygenerowane przez scripts/postac4k/korki_pakuj.py (projekt buta: korki_model.py) — nie edytować ręcznie.
 - `krzesla.ts` (3) Tekstura rzędów krzesełek na stopniach trybuny (render z Blendera, odcienie szarości — barwę daje kolor sektor
 - `liniaWlosowDane.ts` (7) Maski linii włosów i boków postaci 4K — wypalone w Blenderze z pojedynczych włosków (scripts/postac4k/liniaWlo
@@ -2541,7 +2541,7 @@
 - `ruchStudioKlipy.ts` (10) Klipy ruchu ze studia ruchu (scripts/studio-ruchu): mocap CMU (mocap.cs.cmu.edu, NSF EIA-0196217) przeniesiony
 - `sponsorKlubu.ts` (18) Sponsor na piersi koszulki: klub gracza — prawdziwy sponsor główny z umowy; pozostałe kluby — stała (z nazwy k
 - `strojFaldyDane.ts` (7) Fałdy i sylwetka stroju postaci 4K (grafika 4K, etap 5): scripts/postac4k/tkanina_symulacja.py (gęsta siatka),
-- `tkaniny.ts` (213) Tkaniny strojów: nakłada na materiał koszulki / spodenek / getrów wygenerowane mapy (scripts/generatory/tkanin
+- `tkaniny.ts` (214) Tkaniny strojów: nakłada na materiał koszulki / spodenek / getrów wygenerowane mapy (scripts/generatory/tkanin
 - `tkaninyCywilne.ts` (112) TKANINY CYWILNE (P9 r2, pkt 61) — faktura ubrań osób spoza boiska: garnitur prezesa / rzecznika / dziennikarza
 - `tkaninyDane.ts` (15) Tkaniny strojów (generator scripts/generatory/tkaniny.py): mapy normalnych i ORM (R okluzja, G szorstkość, B f
 - `trawa.ts` (3) Faktura źdźbeł trawy z Blendera (mapa wysokości, widok z góry) — generowane skryptem.
