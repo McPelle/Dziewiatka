@@ -82,9 +82,43 @@ function geometriaKibica4K(): THREE.BufferGeometry | null {
     g.setAttribute("aP1", new THREE.BufferAttribute(blok(2, 2.5), 3)); g.setAttribute("aN1", new THREE.BufferAttribute(blok(3, 1), 3));
     g.setAttribute("aP2", new THREE.BufferAttribute(blok(4, 2.5), 3)); g.setAttribute("aN2", new THREE.BufferAttribute(blok(5, 1), 3));
     g.setAttribute("aCzL", new THREE.BufferAttribute(blok(6, 6), 3)); g.setIndex(new THREE.BufferAttribute(Uint16Array.from(IX), 1));
+    try { noweDlonie(g); } catch { /* dłonie z siatki */ }
     g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 2); g.userData.kibic4k = true;
     return g;
   } catch { return null; }
+}
+
+/** 2.2.0: dłonie kibica — siatka 4K po uproszczeniu miała z dłoni bryłę bez palców („szpony”). W jej miejsce dłoń z czterema palcami
+ *  i kciukiem (46 trójkątów, dotąd ok. 50), ułożona w każdej pozie tak jak dawna: nadgarstek, kierunek i strona wnętrza
+ *  z tych samych wierzchołków. Palce lekko zgięte do wnętrza — dłoń leży na udzie, wisi luźno albo jest uniesiona. */
+function noweDlonie(g: THREE.BufferGeometry): void {
+  const A = g.getAttribute("aCzL"), I = g.getIndex()!, PN = [["position", "normal"], ["aP1", "aN1"], ["aP2", "aN2"]] as const, P = PN.map(([p]) => g.getAttribute(p)), n0 = A.count;
+  const zostaje: number[] = []; const dlon = (i: number) => Math.abs(A.getX(i) - 5) < 0.05;
+  for (let t = 0; t < I.count; t += 3) { const v = [I.getX(t), I.getX(t + 1), I.getX(t + 2)]; if (!v.every(dlon)) zostaje.push(...v); }
+  const mapa = new Map<number, number>(), stare: number[] = []; for (const i of zostaje) if (!mapa.has(i)) { mapa.set(i, stare.length); stare.push(i); }
+  const idx = zostaje.map((i) => mapa.get(i)!); const poz: number[][] = [[], [], []], nor: number[][] = [[], [], []], lok: number[] = [];
+  for (const i of stare) { PN.forEach(([p, m], k) => { const a = g.getAttribute(p), b = g.getAttribute(m); poz[k].push(a.getX(i), a.getY(i), a.getZ(i)); nor[k].push(b.getX(i), b.getY(i), b.getZ(i)); }); lok.push(A.getX(i), A.getY(i), A.getZ(i)); }
+  // bryły dłoni w układzie (t — ku palcom, f — ku kciukowi, w — ku wnętrzu), w długościach dłoni; [środek i pół-wymiary] na początku i końcu
+  type Klin = { a: [number, number, number, number, number]; b: [number, number, number, number, number]; czolo: boolean; bez?: number[] }; // t, f, w, pół-f, pół-w; bez — ścianki niewidoczne (między palcami)
+  const KL: Klin[] = [{ a: [-0.12, 0, 0, 0.15, 0.11], b: [0.55, 0, 0.01, 0.235, 0.075], czolo: false }, { a: [0.12, 0.16, 0.02, 0.09, 0.075], b: [0.56, 0.36, 0.13, 0.05, 0.05], czolo: true }];
+  [0.92, 1, 0.96, 0.82].forEach((dl, k) => KL.push({ a: [0.5, 0.178 - k * 0.119, 0.01, 0.054, 0.062], b: [dl, 0.172 - k * 0.11, 0.15, 0.036, 0.042], czolo: true, bez: [...(k < 3 ? [1] : []), ...(k > 0 ? [3] : [])] }));
+  for (const zn of [1, -1]) {
+    const vs: number[] = []; for (let i = 0; i < n0; i++) if (dlon(i) && P[1].getX(i) * zn > 0) vs.push(i); if (vs.length < 8) throw new Error("dłoń");
+    const wgY = [...vs].sort((a, b) => P[1].getY(b) - P[1].getY(a)), c4 = Math.ceil(vs.length / 5), gora = wgY.slice(0, c4), dol = wgY.slice(-c4), wgZ = [...wgY.slice(c4)].sort((a, b) => P[1].getZ(b) - P[1].getZ(a)), przod = wgZ.slice(0, c4), tyl = wgZ.slice(-c4);
+    const sr = (k: number, l: number[]) => { const s = new THREE.Vector3(); for (const i of l) s.add(new THREE.Vector3(P[k].getX(i), P[k].getY(i), P[k].getZ(i))); return s.divideScalar(l.length); };
+    const pierwszy = lok.length / 3;
+    for (let k = 0; k < 3; k++) { const W = sr(k, gora), d = sr(k, dol).sub(W), L = 0.155, f = sr(k, przod).sub(sr(k, tyl)); d.normalize(); f.addScaledVector(d, -f.dot(d)).normalize();
+      const w = new THREE.Vector3().crossVectors(d, f).multiplyScalar(zn); // wnętrze: przy opuszczonej ręce ku udu (−x dla lewej strony obrazu)
+      for (const q of KL) for (const [s, kon] of [[q.a, 0], [q.b, 1]] as const) for (const [sf, sw] of [[1, 1], [-1, 1], [-1, -1], [1, -1]]) {
+        const p = W.clone().addScaledVector(d, s[0] * L).addScaledVector(f, (s[1] + sf * s[3]) * L).addScaledVector(w, (s[2] + sw * s[4]) * L); poz[k].push(p.x, p.y, p.z);
+        const m = f.clone().multiplyScalar(sf).addScaledVector(w, sw).addScaledVector(d, kon ? 0.5 : 0).normalize(); nor[k].push(m.x, m.y, m.z); if (k === 0) lok.push(5, 0, 0); } }
+    // nawinięcie trójkątów ze znaku objętości (lewa i prawa dłoń są lustrzane)
+    KL.forEach((q, j) => { const o = pierwszy + j * 8; const sciany = [[0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]].filter((_, i) => !q.bez?.includes(i)).concat((q.czolo ? [[4, 5, 6, 7]] : []));
+      for (const [a, b, c, e] of sciany) for (const [x, y, z] of [[a, b, c], [a, c, e]]) { const pt = (i: number) => new THREE.Vector3().fromArray(poz[1], (o + i) * 3), A0 = pt(x), nn = pt(y).sub(A0).cross(pt(z).sub(A0)); const sm = new THREE.Vector3(); for (let i = 0; i < 8; i++) sm.add(pt(i)); sm.divideScalar(8);
+        if (nn.dot(A0.clone().sub(sm)) >= 0) idx.push(o + x, o + y, o + z); else idx.push(o + x, o + z, o + y); } });
+  }
+  PN.forEach(([p, m], k) => { g.setAttribute(p, new THREE.BufferAttribute(new Float32Array(poz[k]), 3)); g.setAttribute(m, new THREE.BufferAttribute(new Float32Array(nor[k]), 3)); });
+  g.setAttribute("aCzL", new THREE.BufferAttribute(new Float32Array(lok), 3)); g.setIndex(new THREE.BufferAttribute(Uint16Array.from(idx), 1));
 }
 
 /** Wspólny ruch kibica (siedzi/wstaje, skoki, kołysanie, doping, fala) — ten sam co sylwetek z atlasu. Wejście: aProg (próg wstawania, < 0 = młyn), aGosc, aDna, uniformy U_KIB. */
@@ -126,7 +160,7 @@ export function materialKibica3D(U: Record<string, { value: number }>, barwy: Re
 attribute vec2 aPG; attribute vec4 aDna; attribute vec3 aP1; attribute vec3 aN1; attribute vec3 aP2; attribute vec3 aN2; attribute vec3 aCzL; attribute vec3 aKurtka;
 #define aProg aPG.x
 #define aGosc aPG.y
-${un} uniform float uLod; uniform float uZima; varying float vYw3; varying float vInd; varying float vLat; varying float vGosc; varying float vCz; varying vec3 vNl; varying float vDna; varying float vYl; varying float vMlyn; varying vec3 vKurtka; varying vec2 vLok;`)
+${un} uniform float uLod; uniform float uZima; uniform float uCzapki; uniform float uLato; varying float vBok; varying float vYw3; varying float vInd; varying float vLat; varying float vGosc; flat varying float vCz; varying vec3 vNl; varying float vDna; varying float vYl; varying float vMlyn; varying vec3 vKurtka; varying vec2 vLok; // vCz bez przejść (flat): na styku szyi z głową przejście 0 → 4 malowało trójkąty kolorem spodni i butów`)
       .replace("#include <beginnormal_vertex>", `${GLSL_RUCH}
 // ręce w górze: przy wielkich emocjach (gol), w młynie w takt dopingu, przy latarkach telefonów (nie wszyscy)
 float rece = clamp(wstal * smoothstep(0.55, 0.85, em) * step(0.3, aDna.w) + (mlyn + wstal * 0.4) * dop * rytm * step(0.45, fract(ind * 3.7)) + vLat, 0.0, 1.0);
@@ -139,7 +173,17 @@ vCz = aCzL.x; vNl = objectNormal; vMlyn = mlyn; vKurtka = aKurtka; vLok = aCzL.y
 // zimą ręka w rękawie kurtki: siatka 4K ma cienką rękę spod bufki krótkiego rękawa — w kurtce (ten sam próg co kurtkaKibica
 // w ubiorKibicow) ręka grubsza o warstwę ocieplenia, równo od barku do nadgarstka
 if (aCzL.x > 1.05 && aCzL.x < 1.2) { float kurtV = step(fract(ind * 11.17 + 0.37), min(1.0, uZima * 1.06) - 0.12 * mlyn * (1.0 - uZima)); transformed += objectNormal * 0.014 * kurtV; }
-vYl = transformed.y;
+vYl = transformed.y; vBok = position.x + 0.0125; // bok głowy (oczy, usta)
+// 2.2.0: czapka ma grubość materiału — wierzchołki głowy w strefie czapki odsunięte (włosy są pod nią, niżej tylko z boków i z tyłu);
+// szalik — zwój na szyi i karku. Te same progi z DNA co kolory we fragmencie
+#ifdef USE_INSTANCING
+{ vec4 wpD = modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0); vDna = fract(sin(dot(floor(wpD.xz * 2.0), vec2(12.9898, 78.233)) + ind * 78.1 + aDna.w * 37.7) * 43758.5453); // 2.2.0: też z DNA osoby — sąsiedzi z jednej kratki 0,5 m mieli te same włosy, karnację i spodnie
+  float zimV = step(fract(ind * 7.31 + 0.13), uCzapki), daszV = (1.0 - zimV) * step(fract(vDna * 13.7 + 0.31), uLato > 0.5 ? 0.32 : 0.1);
+  if (aCzL.x > 3.5 && aCzL.x < 4.5) { float strefa = max(step(0.16, aCzL.z), step(aCzL.y, -0.1) * step(-0.02, aCzL.z));
+    transformed += objectNormal * strefa * (0.013 * zimV + 0.007 * daszV) + vec3(0.0, 0.012, 0.0) * zimV * step(0.38, aCzL.z); }
+  float szalV = step(fract(ind * 5.71 + 0.11), mix(0.07, 0.36, uZima) + mlyn * 0.3);
+  if (aCzL.x < 0.5) transformed += objectNormal * 0.024 * szalV; else if (aCzL.x > 1.2 && aCzL.x < 1.5) transformed += objectNormal * 0.014 * szalV * step(0.38, aCzL.z) * step(abs(aCzL.y), 0.22); }
+#endif
 ${noc?.realny ? `// pokrycie trybun (sesja 7): model kibica ma 1,5 m (skala atlasu sprzed poprawki) — na krzesełku czubek głowy 0,57 m nad siedziskiem,
 // barki poniżej oparcia (0,85 m); dorosły 1,79 m: siedzący ~0,75–0,9 m od siedziska do czubka głowy, barki ~0,5 m. Skala od siedziska
 // (siedzi) / od stóp (stoi), żeby nie zapadał się w krzesełko ani stopień.
@@ -150,13 +194,12 @@ transformed.y += skok;
 #ifdef USE_INSTANCING
 vec4 wpK = modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
 vYw3 = wpK.y;
-vDna = fract(sin(dot(floor(wpK.xz * 2.0), vec2(12.9898, 78.233))) * 43758.5453);
 float dK = abs(mod(atan(wpK.x, wpK.z) - uCzas * 1.1 + 3.14159, 6.28318) - 3.14159);
 float fala = uFala * smoothstep(0.5, 0.0, dK); transformed.y += fala * (0.45 + 0.4 * (1.0 - wstal));
 if (uLod > 0.0 && distance(wpK.xyz, cameraPosition) > uLod * (0.8 + 0.4 * aDna.x)) transformed = vec3(0.0); // dalej: impostor z atlasu (granica rozmyta per kibic — bez widocznego szwu)
 #endif`);
     sh.fragmentShader = sh.fragmentShader
-      .replace("#include <common>", "#include <common>\nuniform float uNocWys3; uniform float uRozbl3; uniform float uLato; varying float vYw3;\nvarying float vInd; varying float vLat; varying float vGosc; varying float vCz; varying vec3 vNl; varying float vDna; varying float vYl; varying float vMlyn; varying vec3 vKurtka; varying vec2 vLok;\nvec3 lin(vec3 c) { return pow(c, vec3(2.2)); }\n" + GLSL_STARZENIE_KIBICA + GLSL_UBIOR_DEKL + GLSL_UBIOR)
+      .replace("#include <common>", "#include <common>\nuniform float uNocWys3; uniform float uRozbl3; uniform float uLato; varying float vYw3; varying float vBok;\nvarying float vInd; varying float vLat; varying float vGosc; flat varying float vCz; varying vec3 vNl; varying float vDna; varying float vYl; varying float vMlyn; varying vec3 vKurtka; varying vec2 vLok;\nvec3 lin(vec3 c) { return pow(c, vec3(2.2)); }\n" + GLSL_STARZENIE_KIBICA + GLSL_UBIOR_DEKL + GLSL_UBIOR)
       .replace("#include <color_fragment>", `#include <color_fragment>
 // wygląd z DNA miejsca
 float d1 = vDna, d2 = fract(vDna * 7.13 + vInd), d3 = fract(vDna * 13.7 + 0.31), d4 = fract(vInd * 5.9 + vDna * 3.1);
@@ -181,15 +224,22 @@ if (vCz < 0.5) c = szal > 0.5 ? kolorSzalika(0.75, vGosc) * 0.92 : skora; // szy
 else if (vCz < 1.05) c = tulow; // ramię (rękaw)
 else if (vCz < 1.2) c = kurtka > 0.5 ? tulow : skora; // przedramię: rękaw kurtki albo goła ręka w koszulce
 else if (vCz < 1.5) { c = tulow; // tułów: koszulka/kurtka; szalik na szyi — pas u góry i u części zwisające końce
-  float pas = step(0.36, vLok.y), konce = step(0.5, fract(vInd * 2.31)) * step(abs(vLok.x - 0.18), 0.09) * step(-0.25, vLok.y) * step(0.3, vNl.z); // końce tylko z przodu
+  float pas = step(0.4, vLok.y) * step(abs(vLok.x), 0.2), konce = step(0.5, fract(vInd * 2.31)) * step(abs(vLok.x - 0.12), 0.055) * step(-0.12, vLok.y) * step(0.3, vNl.z); // końce tylko z przodu
   if (szal > 0.5 && max(pas, konce) > 0.5) c = kolorSzalika(pas > 0.5 ? vLok.x * 5.0 : vLok.y * 6.0, vGosc); }
 else if (vCz < 2.5) c = (uLato > 0.5 && d4 < 0.7 && vLok.y < 0.02) ? skora : spodnie; // 2.1.27 (G58): latem szorty — goła łydka poniżej kolana u ok. 70% (MODEL)
 else if (vCz < 3.5) c = buty;
 else if (vCz < 4.5) { // głowa: włosy z tyłu i na czubku (albo czapka), twarz z przodu
   // 2.1.20: głowa z modelu 4K — włosy z położenia w spoczynku (vLok: x = przód/tył, y = wysokość w głowie): czubek i tył od
   // linii uszu; dawna reguła z normalnej (kula) malowała łaty na twarzy przy odchylonej głowie
-  float wl = step(0.18, vLok.y) + step(vLok.x, -0.12) * step(-0.18, vLok.y);
-  c = mix(skora, czapka ? kolCzapki : wlosy, clamp(wl, 0.0, 1.0));
+  float wl = step(0.18, vLok.y) + step(vLok.x, -0.12) * step(-0.18, vLok.y) + step(vLok.x, 0.03) * step(0.02, vLok.y); // 2.2.0: też nad uchem (bok głowy), nie tylko czubek i potylica
+  c = mix(skora, wlosy, clamp(wl, 0.0, 1.0));
+  // twarz: oczy, brwi i usta z położenia w głowie (przód) — z bliska twarz nie jest gładką bryłą
+  if (vLok.x > 0.12 && wl < 0.5) { float bx = abs(vBok), ey = vLok.y; vec2 o1 = vec2((bx - 0.026) / 0.0125, (ey - 0.05) / 0.03);
+    if (dot(o1, o1) < 1.0) c = length(vec2(o1.x * 1.9, o1.y)) < 0.85 ? lin(vec3(0.13, 0.1, 0.08)) : lin(vec3(0.74, 0.72, 0.69));
+    else if (abs(bx - 0.027) < 0.017 && abs(ey - 0.125) < 0.013) c = mix(wlosy, skora, 0.25);
+    else if (bx < 0.021 && abs(ey + 0.24) < 0.014) c = skora * vec3(0.66, 0.5, 0.48); }
+  // 2.2.0: czapka zachodzi na czoło i potylicę; pod nią włosy widać tylko z boków i z tyłu (nigdy przez materiał)
+  if (czapka && max(step(0.16, vLok.y), step(vLok.x, -0.1) * step(-0.02, vLok.y)) > 0.5) c = kolCzapki * (zimowa && vLok.y < 0.24 && vLok.x > -0.1 ? 0.82 : 1.0); // wywinięty brzeg
   // czapka = ta sama strefa co włosy (z położenia w spoczynku: nad brwiami, z tyłu od linii uszu). Dawna reguła z normalnej
   // (vNl.y > −0,1 — półkula kuli z brył 2.1.8) na głowie 4K (G5.18) malowała w kolorze czapki trójkąty oczodołów, nosa i brody
   if (zimowa && vNl.y > 0.85 && step(0.4, fract(vInd * 9.3)) > 0.5) c = barwa2(vGosc) * 0.5 + 0.45; // pompon
