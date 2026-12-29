@@ -31,6 +31,8 @@ let bl = 0; const ok = (w: boolean, t: string) => { console.log(`${w ? "✓" : "
     const { readFileSync } = await import("node:fs"); const cz = (f: string) => readFileSync(new URL(`../../${f}`, import.meta.url), "utf8");
     const ph = kity({ nazwa: "Podhale Nowy Targ" } as never).pole; ok((ph[0].spodenki ?? ph[0].dodatek) === "#ffffff" && ph[1].spodenki === "#0d45a5", `Podhale: spodenki domowe ${ph[0].spodenki ?? ph[0].dodatek}, wyjazdowe ${ph[1].spodenki}`);
     ok(/spodenki: k\.kit\.spodenki \|\| k\.kit\.dodatek/.test(cz("src/ui/mecz3d/ubiorPostaci.ts")) && !/spodenki: k\.dodatek/.test(cz("src/ui/three/Mecz3D.tsx")), "obie sceny meczu 3D biorą spodenki i getry z kompletu");
+    const W2 = cz("src/ui/three/wyglad3d2110.ts"); ok(/opaskaPlanow\(rig, sm, g, tex, o\.kolor, nazwa\)/.test(W2) && /for \(const n of \[1, 2\] as const\)/.test(W2) && /Plan\[12\]\$/.test(W2), "opaska jest też na planie średnim i dalekim (kamera TV) i znika z ramienia razem z bryłą");
+    ok(/if \(p\.rig && id === kapitanowie\[c\.sd\]\)/.test(cz("src/ui/mecz3d/MeczGrany3D.tsx")), "bramkarz-kapitan też nosi opaskę");
     const { kluczLogoLigi } = await import("../../src/ui/logoKlucz"); ok(kluczLogoLigi("futsal:fEkstra|2026|pl", 5) === "futsalEkstra" && kluczLogoLigi("plaza:pEkstra|2026|pl", 5) === null && kluczLogoLigi("PKO BP Ekstraklasa", 1) === "ekstraklasa", "Futsal Ekstraklasa: własne logo; plaża bez logo ligi → znak PZPN; Ekstraklasa bez zmian"); }
   console.log(`${bl} błędów`); process.exit(bl ? 1 : 0);
 })();
