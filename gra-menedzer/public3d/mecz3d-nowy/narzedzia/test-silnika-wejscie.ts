@@ -5,6 +5,9 @@ import { wczytajDaneGry } from "../../../src/ui/zapis";
 import type { StanGry } from "../../../src/engine/types";
 import { kluczMinuty, odgrywaczMeczu, przedMinuta, ustawieniaGry, wejscieMinuty, znani } from "../podlaczenie/most2";
 import type { OdgrywaczGra } from "../silnik/odgrywaczGra";
+import { planStrzalu } from "../silnik/gra/siPilka";
+import { wyjscie } from "../silnik/gra/siBramkarz";
+import { nowaPilka } from "../../../src/ui/mecz3d/rdzen/pilka";
 
 export interface WynikTestu { gole: [number, number]; strz: number; celne: number; rozne: number; faule: number; spalone: number; zolte: number; czerwone: number; pod: number; podC: number; pos: number; xg: number; zmiany: number; min: number; krokow: number; ms: number; bledy: string[]; dystans: number; sprinty: number; vMax: number; wGrze: number; akcje: Akcje; rodzaje: Record<string, [number, number, number]> }
 /** Przebieg posiadań: ile, jak długie, dokąd doszły, czym się skończyły; ustawienie w kadrach (do obrazka). */
@@ -33,4 +36,20 @@ export function mecz(nr: number, minuty = 3, kadry = 0): WynikTestu {
   if (m.gole.length !== m.gd + m.gg) bledy.push("lista goli ≠ wynik"); const na = new Set([...m.dom.naBoisku, ...m.gosc.naBoisku]); for (const id of od.ciala.keys()) if (!na.has(id)) { bledy.push("na boisku ktoś spoza składu"); break; }
   const S = m.staty, st = od.g.dr.map((D) => D.st), c = [...od.ciala.values()].filter((x) => !x.bramkarz); for (const [id, k] of Object.entries(kond)) if (s.zawodnicy[id]) s.zawodnicy[id].kondycja = k;
   return { gole: [m.gd, m.gg], strz: S.strz[0] + S.strz[1], celne: S.celne[0] + S.celne[1], rozne: S.rozne[0] + S.rozne[1], faule: S.faule[0] + S.faule[1], spalone: S.spalone[0] + S.spalone[1], zolte: m.kartki.filter((k) => k.typ === "zolta").length, czerwone: m.kartki.filter((k) => k.typ === "czerwona").length, pod: st[0].pod + st[1].pod, podC: st[0].podC + st[1].podC, pos: S.posD / Math.max(1, S.posN), xg: S.xg[0] + S.xg[1], zmiany: m.dom.zmiany + m.gosc.zmiany, min: m.min, krokow: n, ms: Date.now() - t0, bledy, dystans: c.reduce((q, x) => q + x.dystans, 0) / c.length, sprinty: c.reduce((q, x) => q + x.sprinty, 0) / c.length, vMax: Math.max(...c.map((x) => x.vSzczyt)), wGrze: wGrze / n, akcje: A, rodzaje: od.g.rodzaje };
+}
+
+/** Strzelnica: strzelec kontra bramkarz z różnych miejsc (bez obrońców) i rzuty karne — do kalibracji bramkarza względem prawdziwych szans. Wzór: strzały bez presji i bez obrońców na linii (przybliżenie z modeli xG). */
+export function strzelnica(n = 240, sladS = ""): Record<string, Record<string, number | string>> {
+  const s = (swiat ??= nowaGra("Test silnika")), l = s.ligi[0].kluby, WZOR: Record<string, number> = { "6 m": 72, "9 m": 54, "9 m kąt 40°": 40, "12 m": 38, "12 m kąt 45°": 22, "16 m": 20, "20 m": 11, "25 m": 6, "30 m": 3, karny: 77 }, wy: Record<string, Record<string, number | string>> = {};
+  const m: MeczLive = rozpocznijMeczNaZywo(s, l[0], l[1], { ziarno: 11 } as never), od = odgrywaczMeczu(s, m, { sedziowie: false }) as unknown as OdgrywaczGra, g = od.g, str = g.zaw.filter((z) => z.sd === 0 && !z.br && z.linia >= 2), br = g.zaw.find((z) => z.sd === 1 && z.br)!;
+  for (const [nazwa, wzor] of Object.entries(WZOR)) { if (sladS && nazwa !== sladS) continue;
+    const kar = nazwa === "karny", d = Number(nazwa.match(/\d+/)?.[0] ?? 11), kat = (Number(nazwa.match(/kąt (\d+)/)?.[1] ?? 0) * Math.PI) / 180, K = { gol: 0, obrona: 0, obok: 0, slupek: 0 }; let v = 0;
+    for (let i = 0; i < n; i++) {
+      const z = str[i % str.length], x = 52.5 - d * Math.cos(kat), y = d * Math.sin(kat) * (i % 2 ? 1 : -1); for (const q of g.zaw) { q.poza = q !== z && q !== br; q.a = null; q.stun = 0; q.cd = 0; q.proba = -1; q.bieg = null; } g.wzn = null; g.nast = null; g.strzal = null; g.trzyma = null; g.adresat = null; g.zd.length = 0; g.dr[0].kier = 1; g.dr[1].kier = -1;
+      if (kar) { g.przerwa("karny", 0, 41.5, 0, 0); g.nast!.kto = z; } else { g.faza = "gra"; g.wl = z; g.posiada = 0; g.b = nowaPilka(x, y); const u = Math.hypot(52.5 - x, y), h: [number, number] = [(52.5 - x) / u, -y / u]; z.c.p = [x - h[0] * 0.5, y - h[1] * 0.5]; z.c.h = [...h]; z.c.v = [h[0] * 3, h[1] * 3]; const wyj = wyjscie(d); br.c.p = [52.5 - h[0] * wyj, Math.max(-3.3, Math.min(3.3, (y / u) * wyj))]; br.c.v = [0, 0]; br.c.h = [-h[0], -h[1]]; g.policzTor(); g.kopnij(z, planStrzalu(g, z, d, 0.4)); }
+      let r: keyof typeof K = "obok", op = ""; for (let t = 0; t < 600; t++) { const w = (52.5 - g.b.p[0]) > (52.5 - br.c.p[0]); g.krok(1 / 60); if (sladS) { if (br.a?.r === "parada" && !op) op = `rzut t=${(g.t - g.tKop).toFixed(2)} s=${br.a.s} v=${br.a.v.toFixed(1)} y=${br.a.y.toFixed(1)} od z ${br.c.p[1].toFixed(2)}`; if (w && 52.5 - g.b.p[0] <= 52.5 - br.c.p[0]) op += (`#${i}: piłka mija linię bramkarza t=${(g.t - g.tKop).toFixed(2)} z=${g.b.p[2].toFixed(2)} y=${g.b.p[1].toFixed(2)} | bramkarz z=${br.c.p[1].toFixed(2)} ${op ? "" : "| bez rzutu"}`); } const e = g.zd.find((q) => q.r === "gol" || q.r === "obrona"), st = g.zd.find((q) => q.r === "strzal"); if (st && "v" in st) v += st.v / n; const sl = g.zd.some((q) => q.r === "slupek"); if (sl) r = "slupek"; if (e) { r = e.r as "gol"; break; } g.zd.length = 0; if ((g.faza as string) !== "gra" && !(kar && (g.faza as string) !== "gol" && !g.strzal && t < 500)) break; if (g.trzyma) { r = "obrona"; break; } } K[r]++; if (sladS && r === "gol") console.log(op);
+    }
+    const p = (q: number) => Math.round((100 * q) / n); wy[nazwa] = { "gole %": p(K.gol), "wzór %": wzor, "obrony %": p(K.obrona), "obok %": p(K.obok), "słupek %": p(K.slupek), "km/h": Math.round(v) };
+  }
+  return wy;
 }
