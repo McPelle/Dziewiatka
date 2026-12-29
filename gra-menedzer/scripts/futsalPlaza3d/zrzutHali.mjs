@@ -38,6 +38,24 @@ async function strona(hash, ua, vp = { width: 956, height: 440 }) {
   return { p, c };
 }
 const ua = "Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1";
+// --opaski [--tylko futsal|plaza] (2.2.0): kapitanowie obu drużyn — lewe ramię (opaska), prawy rękaw (znak ligi), plecy i widok z kamery TV
+if (process.argv.includes("--opaski")) {
+  for (const d of ["futsal", "plaza"].filter((x) => arg("--tylko", x) === x)) {
+    const { p, c } = await strona(`hala=${d}&tempo=1&profil=iphone17promax`, ua, { width: 640, height: 480 });
+    await p.evaluate(() => { window.__klatka = 0.25; }); await p.waitForTimeout(6000); await p.evaluate(() => { window.__klatka = 0; });
+    const kap = await p.evaluate(() => { const out = []; for (const [id, x] of window.__rdzen.narz.postacie) { let jest = false; x.g.traverse((o) => { if (o.name === "opaskaKapitana2115") jest = true; }); if (jest) out.push(id); } return out; });
+    console.log(d, "kapitanowie z opaską:", kap.length);
+    for (const [i, id] of kap.entries()) for (const [n, bok, odl, fov] of [["lewe", 1, 1.5, 34], ["prawy", -1, 1.5, 34], ["tyl", 0, 2, 46], ["tv", 1, 9, 24]]) {
+      await p.evaluate(({ id, bok, odl, fov }) => { const r = window.__rdzen, x = r.o.ciala.get(id), h = x.h ?? [1, 0]; const g = r.narz.postacie.get(id).g; g.updateMatrixWorld(true); const w = g.position; const l = Math.hypot(h[0], h[1]) || 1, a = [h[0] / l, h[1] / l]; // lewa strona = obrót kierunku o 90°
+        const k = bok ? [a[1] * bok, -a[0] * bok] : [-a[0], -a[1]]; const s = Math.sign(g.scale.x) || 1; void s;
+        r.narz.kamera = { poz: [w.x + k[0] * odl, odl > 5 ? 3.2 : 1.45, w.z + k[1] * odl], cel: [w.x, odl > 5 ? 0.95 : 1.28, w.z], fov }; }, { id, bok, odl, fov });
+      await p.evaluate(() => { window.__klatka = 1 / 240; }); await p.waitForTimeout(700); await p.evaluate(() => { window.__klatka = 0; }); await p.waitForTimeout(300);
+      const f = path.join(WYJ, `opaska_${d}_${i}_${n}.jpg`); await p.screenshot({ path: f, type: "jpeg", quality: 85 }); console.log("zrzut", f);
+    }
+    await c.close();
+  }
+  console.log(bledy.length ? "BŁĘDY: " + JSON.stringify(bledy.slice(0, 8)) : "bez błędów strony"); await b.close(); srv.close(); process.exit(0);
+}
 // --zblizenia: strój z bliska (Przepis 4) — 2 zawodników z każdej drużyny, bramkarz, sędzia; przód i plecy (numer), stopy w kadrze
 if (process.argv.includes("--zblizenia")) {
   for (const d of ["futsal", "plaza"]) {
