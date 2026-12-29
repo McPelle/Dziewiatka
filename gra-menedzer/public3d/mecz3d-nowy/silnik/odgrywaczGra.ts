@@ -66,6 +66,7 @@ export class OdgrywaczGra implements Boisko {
   /** cel zagrania ze stałego fragmentu wskazany gałką (znacznik na murawie) */
   get celSfg(): [number, number] | null { const w = this.g.wzn; return w && w.cel && w.typ === "rozny" && this.g.czl === w.sd ? [kl(w.x + w.cel[0] * 26, -HX + 2, HX - 2), kl(w.z + w.cel[1] * 34, -30, 30)] : null; }
   /** zawodnik wybrany przez silnik — scena przenosi na niego znacznik */ get sterujacy(): string | null { return this.g.czl !== null ? this.g.ster?.id ?? null : null; }
+  /** kto trzyma piłkę w dłoniach tak, że ma ją rysować scena przy kościach rąk */ get wDloniach(): string | null { const g = this.g, z = g.trzyma; return z && (g.wzn?.typ === "aut" || z.a?.r === "chwyt" || (z.a?.r === "kop" && z.a.plan?.typ === "wyrzut" && !z.a.zrobione)) ? z.id : null; }
   wyskokGlowki(): number { return 0; }
   odlozPilke(x: number, z: number): void { this.przedStartem = nowaPilka(x, z); }
   /** Minuta zegara dobiegła końca (albo jest coś pilnego do zapisania) i scena może pobrać następną. */
@@ -74,13 +75,13 @@ export class OdgrywaczGra implements Boisko {
   pilne(): boolean { return this.pilneT >= 0; }
   /** Klip zawodnika prowadzony przez silnik (kopnięcie, główka, parada, wślizg, przyjęcie, upadek) albo null — zwykła lokomocja. */
   akcjaObrazu(id: string): AkcjaObrazu | null {
-    const z = this.g.po.get(id), a = z?.a; if (!z || !a) return null; const zostalo = Math.max(0.05, a.koniec - a.t);
+    const z = this.g.po.get(id), a = z?.a, w = this.g.wzn; if (z && !a && w?.typ === "aut" && w.kto === z && w.gotowy) return { poza: "aut", za: 0.42, zostalo: 0.2 }; /* trzyma piłkę nad głową, czeka */ if (!z || !a) return null; const zostalo = Math.max(0.05, a.koniec - a.t);
     switch (a.r) {
       case "kop": { const za = a.kontakt - a.t, typ = a.plan?.typ ?? "podanie"; if (/^(strzal|technicznie|podcinka)$/.test(typ)) return { poza: "strzal", za, zostalo, typStrzalu: typ === "strzal" ? "podbicie" : "wewnetrzna" }; if (typ === "aut") return { poza: "aut", za, zostalo }; if (typ === "wyrzut") return { poza: "bramkarzWyrzut", za, zostalo }; if (typ === "wykop") return { poza: z.br ? "bramkarzWykop" : "podanieDlugie", za, zostalo }; return { poza: typ === "podanie" || typ === "prostopadle" ? "podanie" : "podanieDlugie", za, zostalo }; }
       case "glowka": return { poza: "glowka", za: a.kontakt - a.t, zostalo };
-      case "parada": return { poza: "rzut", t: a.t, zostalo, kier: (a.s * (z.c.h[0] >= 0 ? 1 : -1)) as 1 | -1, wysoka: a.y > 1.45 };
-      case "wslizg": return { poza: "wslizg", t: a.t, zostalo }; case "upadek": return { poza: "lezy", t: a.t, zostalo }; case "chwyt": return { poza: a.niski ? "bramkarzChwytNiski" : "bramkarzChwytKlatka", zostalo };
-      case "przyjecie": return { poza: a.czym === "udo" ? "przyjecieUdo" : "przyjecieKlatka", zostalo }; case "zwod": return { poza: "zwod", zostalo, kier: a.s }; case "odbior": return { poza: "podanie", za: a.kontakt - a.t, zostalo };
+      case "parada": return { poza: "rzut", ...(a.tk ? { za: a.tk - a.t } : { t: a.t }), zostalo, kier: (a.s * (z.c.h[0] >= 0 ? 1 : -1)) as 1 | -1, wysoka: a.y > 1.45 };
+      case "wslizg": return { poza: "wslizg", t: a.t, zostalo }; case "upadek": return { poza: "lezy", t: a.t, zostalo }; case "chwyt": return { poza: a.niski ? "bramkarzChwytNiski" : "bramkarzChwytKlatka", za: -a.t, zostalo };
+      case "przyjecie": return { poza: a.czym === "udo" ? "przyjecieUdo" : "przyjecieKlatka", za: -a.t, zostalo }; case "zwod": return { poza: "zwod", zostalo, kier: a.s }; case "odbior": return { poza: "podanie", za: a.kontakt - a.t, zostalo };
     }
   }
 
