@@ -5,6 +5,7 @@ export const SCENY = {
   deszcz: { hash: "tempo=1&profil=komputer&szczebel=4&staly=1&noc=0&pogoda=deszcz&widzowie=26000" },
   snieg: { hash: "tempo=1&profil=komputer&szczebel=4&staly=1&noc=0&pogoda=snieg&widzowie=26000", studio: { tv: true, data: "2026-12-05", godz: "15:00", jakosc: 3, bezWyjscia: true } },
   mgla: { hash: "tempo=1&profil=komputer&szczebel=4&staly=1&noc=0&pogoda=mgla&widzowie=26000" },
+  zlota: { hash: "tempo=1&profil=komputer&szczebel=4&staly=1&noc=auto&data=2026-09-19&godz=18:15&widzowie=26000" },
   lekki: { hash: "tempo=1&profil=iphone&szczebel=2&staly=1&noc=0&widzowie=9000" },
 };
 /** Kamera względem zawodnika nr `i` (kolejność ciał rdzenia, bez bramkarzy): kąt względem jego przodu, odległość, wysokości, fov. */

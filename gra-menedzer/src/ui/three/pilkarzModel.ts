@@ -532,7 +532,7 @@ function ograniczKorekty(r: Rig, dt: number) {
   }
 }
 const UKRYJ_DALEKO = new Set(["Dlonie", "Skarpety", "Lajkry", "Korki"]);
-const CIEN_DALEKO = new Set(["Koszulka", "Spodenki"]);
+const CIEN_DALEKO = new Set(["Koszulka", "Spodenki", "SkoraLod", "StrojLod", "CzapkaZimowa"]); // siatki planu 1–2 (kamera TV) rzucają cień całej sylwetki
 /** LOD postaci: dalej niż ~55 m drobne części (dłonie, skarpety, lajkry) nie są rysowane, a cień rzucają tylko koszulka i spodenki
  *  (mniej wywołań rysowania w przebiegu głównym i cieni); bliżej — pełna postać. Histereza 50/58 m. */
 function lodPostaci(r: Rig, d2: number) {
@@ -629,15 +629,16 @@ function materialGetrow(kolor: string, prog: number, skora: THREE.Color, lekka: 
   const uLajG = { value: new THREE.Vector4(0, 0, 0, 9) };
   m.userData.uLajG = uLajG;
   // 2.1.20 (postać 4K): pod getrem leży prawdziwa skóra (siatka „Getry” z userData.skoraPod) — nad opuszczonym getrem tkanina
-  // znika zamiast malować skórę kolorem: ta sama skóra co kolano, ręce i twarz (jednolita karnacja). Znacznik −1 = „odsłoń”.
+  // znika zamiast malować skórę kolorem: ta sama skóra co kolano, ręce i twarz (jednolita karnacja). Znacznik getrSkora, nie kolor
+  // ujemny: przemoczenie i brud mnożą kolor po drodze — w deszczu kolana wychodziły białe albo czarne.
   const uPod = { value: 0 }; m.userData.uPod = uPod;
   m.userData.uProg = uProg; m.userData.uCiete = uCiete; m.userData.kolorSkoryNogi = uSk; m.userData.teksturaNog = teksturaNog;
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uSk = uSk; sh.uniforms.uProg = uProg; sh.uniforms.uCiete = uCiete; sh.uniforms.uLajG = uLajG; sh.uniforms.uPod = uPod;
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying float vYM; uniform float uCiete;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvYM = position.y;\n" + OBREB_GETRA_VERT); // brzeg getra ciętego odstaje (łatka 1.6.2)
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vYM; uniform vec3 uSk; uniform float uProg; uniform float uCiete; uniform vec4 uLajG; uniform float uPod;")
-      .replace("#include <color_fragment>", "#include <color_fragment>\nif (vYM > uProg) diffuseColor.rgb = vYM > uLajG.w ? uLajG.rgb * (0.94 + 0.06 * smoothstep(uProg, uProg + 0.012, vYM)) : uPod > 0.5 ? vec3(-1.0) : uSk;\n" + OBREB_GETRA_GLSL)
-      .replace("#include <lights_fragment_begin>", "if (uPod > 0.5 && diffuseColor.r < -0.5) discard;\n#include <lights_fragment_begin>") // 2.1.20: skóra spod getra // obręb getra ciętego nad kostką
+      .replace("#include <color_fragment>", "#include <color_fragment>\nbool getrSkora = vYM > uProg && vYM <= uLajG.w && uPod > 0.5;\nif (vYM > uProg) diffuseColor.rgb = vYM > uLajG.w ? uLajG.rgb * (0.94 + 0.06 * smoothstep(uProg, uProg + 0.012, vYM)) : uSk;\n" + OBREB_GETRA_GLSL)
+      .replace("#include <lights_fragment_begin>", "if (getrSkora) discard;\n#include <lights_fragment_begin>") // 2.1.20: skóra spod getra // obręb getra ciętego nad kostką
       .replace("#include <aomap_fragment>", "if (vYM <= uProg) {\n#include <aomap_fragment>\n}") // AO splotu getra nie przyciemnia skóry
       .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>\nif (vYM > uProg) roughnessFactor = vYM > uLajG.w ? 0.42 : ${SZORSTKOSC_SKORY.toFixed(3)};`) // skóra jak materiał „Skora” (ta sama stała)
       .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n#ifdef USE_NORMALMAP\nif (vYM > uProg) normal = nonPerturbedNormal;\n#endif"); // bez splotu dzianiny na skórze (tkanina dokleja swój kod PRZED tym)

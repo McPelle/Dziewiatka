@@ -10,11 +10,14 @@ import { SCENY, UJECIA } from "./ujecia.mjs"; import { serwer } from "./zrzuty.m
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
 const H = path.join(process.env.TMPDIR || "/tmp", process.env.HARNESS || "grafika4k-harness"), nS = arg("--scena", "dzien"), sc = SCENY[nS] ?? { hash: "" }, [w, h] = arg("--okno", "1280x720").split("x").map(Number);
 const srv = await serwer(H), pw = playwright(), b = await pw.chromium.launch({ headless: true, args: ARGUMENTY_GL });
-const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1 }), p = await c.newPage(), dziennik = [];
+const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1 }), p = await c.newPage(), widziane = new Set(), dziennik = []; { const ps = dziennik.push.bind(dziennik); dziennik.push = (t) => (widziane.has(t) ? 0 : (widziane.add(t), ps(t))); } // każdy komunikat raz
 p.on("pageerror", (e) => dziennik.push("wyjątek: " + (e.stack ?? String(e)).slice(0, 600))); p.on("console", (m) => { if (/error|warning/.test(m.type()) && !/404|Failed to load|GPU stall/.test(m.text())) dziennik.push(m.type() + ": " + m.text().slice(0, 1500)); });
-await p.addInitScript((st) => { localStorage.setItem("dz_renderer", "webgl"); localStorage.setItem("dz_fps", "0"); if (st) localStorage.setItem("dz_studio", JSON.stringify(st)); window.__klatka = 1 / 24; }, sc.studio ?? null);
+await p.addInitScript((st) => { localStorage.setItem("dz_renderer", "webgl"); localStorage.setItem("dz_fps", "0"); if (st) localStorage.setItem("dz_studio", JSON.stringify(st)); window.__klatka = 1 / 24;
+  const P = WebGL2RenderingContext.prototype, st1 = P.uniform1fv; let n = 0; // pusta tablica uniformu: nazwa i materiał zamiast samego ostrzeżenia
+  P.uniform1fv = function (l, v) { if (v != null && v.length) return st1.call(this, l, v); if (n++ < 3) { const pr = this.getParameter(this.CURRENT_PROGRAM), t = []; for (let i = 0; i < this.getProgramParameter(pr, this.ACTIVE_UNIFORMS); i++) { const u = this.getActiveUniform(pr, i); if (/\[0\]$/.test(u.name) && u.type === this.FLOAT) t.push(u.name); } console.warn("pusta tablica uniformu: " + t.join() + " | " + new Error().stack.split("\n").slice(2, 8).map((x) => x.trim().split(" (")[0]).join(" < ")); } };
+}, sc.studio ?? null);
 const poklatkach = (n) => p.evaluate((n) => new Promise((ok) => { let i = 0; const f = () => (++i >= n ? ok() : requestAnimationFrame(f)); requestAnimationFrame(f); }), n);
-const otworz = async (hash) => { gotowa = false; await p.goto("about:blank"); await p.goto(srv.url + "#" + hash); await p.waitForFunction(() => !!(window.__rdzen || window.__studio4k), null, { timeout: 600000 }); if (!process.argv.includes("--studio")) { await poklatkach(+arg("--klatki", "20")); await p.evaluate(() => { window.__klatka = 0; }); } gotowa = true; };
+const otworz = async (hash) => { gotowa = false; await p.goto(srv.url + "#" + hash); await p.waitForFunction(() => !!(window.__rdzen || window.__studio4k), null, { timeout: 600000 }); if (!process.argv.includes("--studio")) { await poklatkach(+arg("--klatki", "20")); await p.evaluate(() => { window.__klatka = 0; }); } gotowa = true; };
 let gotowa = false;
 http.createServer(async (q, r) => {
   const u = new URL(q.url, "http://x"), ok = (o, kod = 200) => { r.writeHead(kod, { "content-type": "application/json" }); r.end(JSON.stringify(o) + "\n"); };

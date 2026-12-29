@@ -22,3 +22,11 @@ poziom wysoki bez limitu rozmiaru, poziom lekki (iPhone w przeglądarce) do 650 
 
 Każdy etap kończą te same ujęcia przed i po: `docs/zrzuty/grafika-4k/` (narzędzie: `scripts/grafika4k/zrzuty.mjs`).
 Zrzuty powstają na rysowaniu programowym, więc pokazują wygląd. Płynność trzeba sprawdzić na telefonie.
+
+## Wykonane
+
+**Etap 1 — obraz i światło (29.12.2026).** `src/ui/three/tv/kompozytorTV.ts` zastępuje łańcuch EffectComposera: jeden przebieg sceny (HDR, MSAA) i tanie przebiegi ekranowe — okluzja z samej głębi, blask, głębia ostrości w zbliżeniach, przysłona automatyczna jak w kamerze, krzywa filmowa, wygładzenie krawędzi. `src/ui/mecz3d/swiatloMeczu.ts` — jedno miejsce liczb światła i obrazu dla dnia, wieczoru, nocy, deszczu, śniegu, mgły, hali i plaży. `src/ui/three/tv/cienieMiekkie.ts` — miękkie cienie i druga, bliska mapa cieni przy akcji; cienie rzucają wszyscy zawodnicy także w szerokim planie. Przy okazji: kolana w deszczu bez białych i czarnych łat (znacznik skóry pod getrem), budowa ciała działa też na koszulce z bliska.
+
+**Etap 2 — murawa (29.12.2026).** `src/ui/three/zasoby/murawa4k.ts` (darń ze 100 tys. własnych źdźbeł 3D wypalonych z góry w Blenderze, kierunek źdźbeł w każdym pasie koszenia, światło przechodzące przez trawę, farba linii na źdźbłach, gleba CC0) i `src/ui/three/zdzbla4k.ts` (gęste kępki 3D w zbliżeniach). Działa na dotychczasowych parametrach murawy (`ustawMurawe`). Menu i podglądy używają dotychczasowej wersji. Generatory: `scripts/generatory/murawa_blender.py`, `murawa_pakuj.py`, `tekstury_ktx2.mjs`.
+
+Narzędzia: `scripts/grafika4k/zrzuty.mjs`, `sesja.mjs`, `sprawdz_laty.mjs` (czy łatki nowego silnika nakładają się na bieżące `src/`).

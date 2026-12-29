@@ -25,8 +25,8 @@ export async function buduj(wejscie = path.join(TU, "../mecz3d/harness.tsx"), wy
   if (!fs.existsSync(path.dirname(wyj) + "/3d")) fs.symlinkSync(GRA + "/public3d", path.dirname(wyj) + "/3d");
 }
 export async function serwer(kat = H) {
-  const typy = { ".html": "text/html", ".js": "text/javascript", ".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg", ".glb": "model/gltf-binary", ".json": "application/json", ".ttf": "font/ttf", ".ktx2": "image/ktx2" };
-  const srv = http.createServer((q, r) => { const p = path.join(kat, decodeURIComponent(q.url.split("?")[0].split("#")[0])), f = fs.existsSync(p) && fs.statSync(p).isFile() ? p : null;
+  const typy = { ".html": "text/html", ".js": "text/javascript", ".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg", ".glb": "model/gltf-binary", ".json": "application/json", ".ttf": "font/ttf", ".ktx2": "image/ktx2", ".wasm": "application/wasm" };
+  const srv = http.createServer((q, r) => { const sc = decodeURIComponent(q.url.split("?")[0].split("#")[0]), p = sc.startsWith("/3d/basis/") ? path.join(GRA, "node_modules/three/examples/jsm/libs/basis", path.basename(sc)) : path.join(kat, sc), f = fs.existsSync(p) && fs.statSync(p).isFile() ? p : null;
     if (!f && path.extname(p)) { r.writeHead(404); return r.end(); } const g = f ?? path.join(kat, "index.html"); r.writeHead(200, { "content-type": typy[path.extname(g)] ?? "application/octet-stream" }); fs.createReadStream(g).pipe(r); });
   await new Promise((ok) => srv.listen(0, "127.0.0.1", ok)); return { url: `http://127.0.0.1:${srv.address().port}/index.html`, zamknij: () => srv.close() };
 }
