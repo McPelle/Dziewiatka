@@ -2,6 +2,7 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { ladujModelPilkarza } from "../../src/ui/three/pilkarzModel";
+import { ustawLodSceny } from "../../src/ui/three/lodKsztalt";
 import { stworzPostac } from "../../src/ui/three/zawodnik3d";
 import { parametryTwarzy } from "../../src/ui/three/twarzParametry";
 import { zbudujPareZUst } from "../../src/ui/three/pogodaSwiatlo/paraZUst";
@@ -47,6 +48,7 @@ async function start() {
     if (par.get("bezCzesci")) { const B = par.get("bezCzesci")!.split(","); p.g.traverse((x) => { const m = x as THREE.Mesh, st = m.isMesh ? (Array.isArray(m.material) ? m.material[0] : m.material) : null; if (st && B.includes(((m.userData.czesc as string | undefined) ?? st.name))) x.visible = false; }); } // --bezCzesci Wlosy,Skora: bez tych siatek
     // --siatka Koszulka: część pokazana kierunkiem ścianek, lewa strona tkaniny na różowo (szpary, zakładki)
     if (par.get("siatka")) p.g.traverse((x) => { const m = x as THREE.Mesh; if (!m.isMesh || !par.get("siatka")!.split(",").includes(m.userData.czesc)) return; const n = new THREE.MeshNormalMaterial({ side: THREE.DoubleSide, flatShading: true }); n.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace(/\}\s*$/, "if (!gl_FrontFacing) gl_FragColor = vec4(1.0, 0.1, 0.7, 1.0); }"); }; m.material = n; });
+    if (par.get("plan")) ustawLodSceny(p.g, +par.get("plan")! as 1 | 2); // --plan 1|2: twarz z planu średniego albo dalekiego (ławka, boisko z kamery TV)
     if (par.get("klonGeo")) p.g.traverse((x) => { const m = x as THREE.SkinnedMesh; if (m.name === "base") m.geometry = m.geometry.clone(); }); // --klonGeo 1: świeża kopia siatki twarzy (sprawdzian, czy karta graficzna ma aktualne kształty)
     if (par.get("bezSiatek")) { const B = par.get("bezSiatek")!.split(","), L: THREE.Object3D[] = []; p.g.traverse((x) => { if (B.includes(x.name)) L.push(x); }); for (const x of L) x.removeFromParent(); } // --bezSiatek base_19,base_21: bez siatek o tych nazwach
     if (par.get("bezKart")) p.g.traverse((x) => { if (/^wlosy/.test(x.name)) x.visible = false; });

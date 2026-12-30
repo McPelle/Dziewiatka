@@ -204,7 +204,8 @@ vec3 twarzKolor(vec3 alb){
       vec3 uCM = vec3(0.077, uUchoT.x, uUchoT.y), uRM = vec3(0.021, uUchoT.z, uUchoT.w); // małżowina 4K; włosy zaczynają się kilka milimetrów nad uchem (było ok. 2 cm — łysy łuk)
       float uszyM = 1.0 - (1.0 - smoothstep(1.0, 1.2, length((vec3(ax, p.y, p.z) - uCM) / uRM))) * smoothstep(0.0725, 0.0755, ax);
       float bok = smoothstep(50.0, 75.0, degrees(az)) * (1.0 - smoothstep(0.05, 0.4, el)), krotkie = 1.0 - smoothstep(0.3, 1.6, uFrT.y);
-      vec3 kG = mix(uWlosyT * uWlosyT, vec3(0.42, 0.41, 0.4), clamp(uSiwT * (1.0 + bok * 0.9), 0.0, 1.0) * 0.9);
+      float siwF = clamp(uSiwT * (1.0 + bok * 0.9), 0.0, 1.0); siwF *= mix(siwF, 1.0, smoothstep(0.3, 0.8, siwF)); // pierwsze siwe włosy to pojedyncze nitki — zmieszane w farbie robiły z czarnych boków szarą plamę
+      vec3 kG = mix(uWlosyT * uWlosyT, vec3(0.42, 0.41, 0.4), siwF * 0.9);
       kG = mix(kG, vec3(dot(kG, vec3(0.3, 0.55, 0.15))), 0.16) * 1.3 * (0.75 + 0.45 * szumT(p * vec3(380.0, 380.0, 120.0)) * mix(1.0, 0.6, krotkie)); // jak dawna farba (jeden szum zamiast pięciu)
       float azD = degrees(az), przM = 1.0 - smoothstep(28.0, 50.0, azD);
       float elM = degrees(el - uLinT.x * przM - uLinT.y * 0.26 * exp(-pow((azD - 40.0) / 16.0, 2.0)) - uLinT.y * 0.05 * przM);
@@ -223,6 +224,9 @@ vec3 twarzKolor(vec3 alb){
 #endif
       float kartW = smoothstep(uKartW.x, uKartW.y, elM) * (1.0 - smoothstep(uKartW.z, uKartW.w, cos(el) * sin(az))); // pod kartami (wypiek.py: strefa_kart)
       if (uKartW.x < 60.0) kartW = max(kartW, smoothstep(0.72, 0.90, q.y / r)); // czubek pod kartami: ta sama głębia co obok (bez jaśniejszego paska przedziałka)
+#ifdef SKORA_4K
+      kartW = max(kartW, smoothstep(0.9, 1.0, uFrT.w) * smoothstep(0.2, 0.65, gW)); // dłuższe boki: farba przy uchu tak gęsta jak włosy obok — bez szarej łaty między czarnymi pasmami
+#endif
       float lysW = uszyM; if (uLinT.z > 0.0) lysW *= smoothstep(uLinT.z - 0.16, uLinT.z + 0.40, acos(clamp((q.y * 0.97 - q.z * 0.24) / r, -1.0, 1.0)) + (szumT(p * 60.0) - 0.5) * 0.16 + (szumT(p * 190.0) - 0.5) * 0.08); // łysina: włosy rzedną ku czubkowi na kilku centymetrach, bez równego brzegu
       float jW = smoothstep(0.03, 0.14, dot(kG, vec3(0.3, 0.55, 0.15))); vec3 kM = kG * mix(uKartW.x < 60.0 ? 0.8 : 1.0, mix(0.46, 0.9, jW) /* pod jasną grzywką nie ma ciemnej łaty */, kartW) * (0.7 + 0.3 * aW); // pojedyncze włoski (niskie pokrycie) nieco ciemniejsze od gęstych
       // jasne włosy (blond, rude): krótkie boki to ciemniejszy blond nad skórą, nie szary nalot (w świetle nieba robił się szarozielony)
@@ -504,7 +508,7 @@ function przygotujMaterial(m: THREE.Material, p: ParametryTwarzy, trybWlosow = 1
       .replace("roughnessFactor = zPolysk(roughnessFactor);", "#ifdef SKORA_4K\n  roughnessFactor = mix(mix(roughnessFactor, mix(0.62, 0.47, gTwZ.b) * (1.0 + (0.5 - gTwN.b) * 0.25) /* sucha skóra: na nosie i czole miękki odblask, nie mokra kreska (pomiary skóry: szorstkość 0,45–0,6); pot i deszcz dodają połysk niżej */, gTwW), 0.86, gTwWl);\n#endif\n  roughnessFactor = zPolysk(roughnessFactor);\n#ifndef SKORA_4K\n  if (uOczy3d > 0.5) roughnessFactor *= 1.0 - 0.45 * strefaT(vTw);\n#endif\n  roughnessFactor *= 1.0 - 0.45 * uSkMokro; diffuseColor.rgb *= 1.0 - 0.08 * uSkMokro; // 2.1.20: mokra skóra w deszczu\n#ifdef SKORA_4K\n  roughnessFactor = mix(roughnessFactor, 0.06, gKrW); diffuseColor.rgb *= 1.0 - gKrC;\n#endif\n  if (uOczy3d > 0.5) roughnessFactor = mix(roughnessFactor, 0.12, zMenisk(vTw)); // G50: film łzowy na brzegu powieki — ostry, wilgotny blik")
       .replace("vec3 twarzKolor(vec3 alb){", GLSL_AO_TWARZY + "float strefaT(vec3 p){ float ax = abs(p.x); return clamp((smoothstep(0.0, 0.04, p.y) * smoothstep(0.075, 0.05, p.y) * smoothstep(0.06, 0.03, ax) + exp(-pow(ax / 0.008, 2.0) - pow((p.y + 0.02) / 0.022, 2.0)) + 0.7 * exp(-pow((ax - 0.045) / 0.014, 2.0) - pow((p.y + 0.03) / 0.01, 2.0)) + 2.0 * exp(-pow(ax / 0.015, 2.0) - pow((p.y + 0.0775) / 0.0045, 2.0))) * smoothstep(-0.01, 0.02, p.z), 0.0, 1.0); }\nvec3 twarzKolor(vec3 alb){");
   };
-  mat.customProgramCacheKey = () => (mW ? "twarzModelu68lw" : "twarzModelu68") + (s4 ? "s4" : "");
+  mat.customProgramCacheKey = () => (mW ? "twarzModelu70lw" : "twarzModelu70") + (s4 ? "s4" : "");
   mat.userData.twarz = uni;
   if (!s4) oznaczTSL(mat, "twarz", uni); // P16: port WebGPU (portyPostaci.ts — ta sama funkcja twarzy w TSL)
   return mat;
