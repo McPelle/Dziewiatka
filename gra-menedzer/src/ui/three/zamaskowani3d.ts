@@ -8,7 +8,6 @@ import { naGlowie, type Postac } from "./zawodnik3d";
 import { lzejszaOdziez } from "./lzejszaOdziez";
 import { luzneCzesci } from "./luzneUbranie";
 import { koloryOdziezy, odcienSpodni, zalozOdziez } from "./odziez3d";
-import { teksturaKola } from "./zasoby/race";
 
 const _geo = new Map<string, THREE.BufferGeometry>();
 const geo = (k: string, f: () => THREE.BufferGeometry) => { let g = _geo.get(k); if (!g) _geo.set(k, (g = f())); return g; };
@@ -51,18 +50,4 @@ export function zamaskowany(id: string, nr: number, ziarno: number, w: WarunkiOs
   for (const c of czesci) { c.traverse((x) => { x.userData.wszystkieLod = true; }); naGlowie(p, c); }
   if (maska === 3) p.g.traverse((x) => { const m = x as THREE.Mesh; if (m.isMesh && (m.userData.czesc === "Koszulka" || m.userData.czesc === "Przedramie")) { const k = m.material as THREE.MeshStandardMaterial; if ("roughness" in k) k.roughness = 0.38; } });
   lzejszaOdziez(p); p.g.userData.maska = maska; if (maska !== 3) { p.g.userData.progBliski = 300; p.g.userData.scalonaZDaleka = true; } return p;
-}
-
-export interface RacaWDloni { obj: THREE.Group; /** `t` — czas, `moc` 0..1 (zapalanie i dogasanie) */ krok: (t: number, moc: number) => void }
-let _rdzen: THREE.Texture | null = null, _luna: THREE.Texture | null = null;
-/** Raca w dłoni: krótka tuba, biało-żółty rdzeń, czerwona poświata na sąsiadach i iskry w dół (dym i wiatr: zasoby/race). */
-export function racaWDloni(i: number): RacaWDloni {
-  const obj = new THREE.Group(); obj.name = "racaWDloni"; _rdzen ??= teksturaKola("rgba(255,255,246,1)", "rgba(255,232,150,0.9)", "rgba(255,120,60,0)"); _luna ??= teksturaKola("rgba(255,70,40,0.85)", "rgba(255,40,22,0.38)", "rgba(255,20,10,0)");
-  const tuba = new THREE.Mesh(geo("racaTuba", () => new THREE.CylinderGeometry(0.014, 0.014, 0.24, 10)), mat("#b3261c", 0.6)); obj.add(tuba);
-  const sp = (t: THREE.Texture, s: number, o: number) => { const x = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false })); x.scale.set(s, s, 1); x.position.y = 0.15; obj.add(x); return x; };
-  const luna2 = sp(_luna, 3.4, 0.22), luna = sp(_luna, 0.8, 0.6), rdzen = sp(_rdzen, 0.17, 1), N = 26, P = new Float32Array(N * 3), g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(P, 3));
-  const iskry = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffd28a, size: 0.035, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false })); iskry.frustumCulled = false; obj.add(iskry);
-  obj.traverse((x) => { x.userData.wszystkieLod = true; }); const q = new THREE.Quaternion();
-  return { obj, krok(t, moc) { const mig = 0.86 + Math.sin(t * 43 + i * 2.1) * 0.08 + Math.sin(t * 27 + i) * 0.06; for (const [x, s] of [[rdzen, 0.17], [luna, 0.8], [luna2, 3.4]] as const) { x.scale.setScalar(Math.max(0.001, s * mig * moc)); x.visible = moc > 0.02; }
-    iskry.visible = moc > 0.3; if (!iskry.visible) return; obj.getWorldQuaternion(q).invert(); const v = new THREE.Vector3(); for (let k = 0; k < N; k++) { const u = (t * (1.5 + wys(k, 1)) + wys(k, 2)) % 1, a = wys(k, 3) * 6.283, r = 0.05 + u * (0.1 + 0.22 * wys(k, 4)); v.set(Math.cos(a) * r, 0.12 * u - u * u * 1.15, Math.sin(a) * r).applyQuaternion(q); P[k * 3] = v.x; P[k * 3 + 1] = 0.15 + v.y; P[k * 3 + 2] = v.z; } g.getAttribute("position").needsUpdate = true; } };
 }

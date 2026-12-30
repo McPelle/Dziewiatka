@@ -853,17 +853,19 @@ if (vRodzaj < 0.5 || (vRodzaj > 1.5 && vRodzaj < 500.0)) diffuseColor.rgb *= mix
         for (let i = 0; i < ileSz; i++) col.set(aGosc[szalIdx[i]] && o.goscie ? o.goscie.kolory[1] : kol2).toArray(aK2, i * 3);
         gSz.setAttribute("aK2", new THREE.InstancedBufferAttribute(aK2, 3));
         mSz.onBeforeCompile = (sh) => { // wymachiwanie szalikiem nad głową — w shaderze (bez przeliczania macierzy na CPU)
-          sh.uniforms.uCzas = U_KIB.uCzas;
-          sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vSzX; varying vec3 vK2;")
-            .replace("#include <color_fragment>", "#include <color_fragment>\nfloat pas = step(0.5, fract(vSzX * 4.5)); float konc = step(0.46, abs(vSzX));\ndiffuseColor.rgb = mix(mix(diffuseColor.rgb, vK2, pas * 0.85), vK2 * 0.8, konc);");
-          sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float aFaza; attribute vec3 aK2; uniform float uCzas; varying float vSzX; varying vec3 vK2;")
+          sh.uniforms.uCzas = U_KIB.uCzas; sh.uniforms.uEmocje = U_KIB.uEmocje;
+          sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vSzX; varying float vSzY; varying float vWz; varying vec3 vK2;")
+            .replace("#include <color_fragment>", "#include <color_fragment>\nfloat pas = vWz < 0.2 ? step(0.5, fract(vSzX * 4.5)) : vWz < 0.4 ? step(0.0, vSzX) : vWz < 0.6 ? step(0.22, abs(vSzY)) : vWz < 0.8 ? step(0.34, abs(vSzX)) : step(0.5, fract(vSzX * 9.0)) * step(0.2, abs(vSzX)); /* każdy szalik z innym wzorem */ float konc = step(0.46, abs(vSzX));\ndiffuseColor.rgb = mix(mix(diffuseColor.rgb, vK2, pas * 0.85), vK2 * 0.8, konc);");
+          sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float aFaza; attribute vec3 aK2; uniform float uCzas; uniform float uEmocje; varying float vSzX; varying float vSzY; varying float vWz; varying vec3 vK2;")
             .replace("#include <begin_vertex>", `#include <begin_vertex>
 vSzX = position.x; vK2 = aK2; transformed.y -= (position.x * position.x) * 0.25; // lekko zwisa między dłońmi
 float kat = sin(uCzas * ${mlyn ? "5.0" : "8.0"} + aFaza) * 0.6; float ck = cos(kat), sk = sin(kat);
 transformed.xy = vec2(ck * transformed.x - sk * transformed.y, sk * transformed.x + ck * transformed.y);
-transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;`);
+transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;
+// 2.2.0: szalik w górze tylko w chwilach śpiewu (początek meczu, co ok. minutę i po golu) i nie u wszystkich; poza tym na szyi (zwój w kibic3d)
+{ float hSz = fract(sin(aFaza * 91.7) * 4375.85), spiew = max(smoothstep(0.86, 0.97, cos(uCzas * 0.1)) * 0.6, smoothstep(0.55, 0.9, uEmocje) * 0.45) + 0.03; vWz = fract(hSz * 17.3); vSzY = uv.y - 0.5; transformed *= smoothstep(hSz - 0.03, hSz + 0.03, spiew); }`);
         };
-        mSz.customProgramCacheKey = () => "szalik" + (mlyn ? "M" : "");
+        mSz.customProgramCacheKey = () => "szalik2" + (mlyn ? "M" : "");
         szal = new THREE.InstancedMesh(gSz, mSz, ileSz);
         for (let i = 0; i < ileSz; i++) { const b = szalIdx[i]; szal.setColorAt(i, col.set(aGosc[b] && o.goscie ? o.goscie.kolory[0] : kol1));
           v.set(baza[b * 3], baza[b * 3 + 1] + 1.05, baza[b * 3 + 2]); q.setFromAxisAngle(OS_Y, Math.atan2(-baza[b * 3], -baza[b * 3 + 2])); sc.set(1, 1, 1); mtx.compose(v, q, sc); szal.setMatrixAt(i, mtx); }
@@ -885,7 +887,7 @@ transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;`);
         for (const rk of [...(pf.length ? [rekwizytyKibicow({ pozycje: pf, kolory: [kol1, kol2], rodzaj: "drzewce", ziarno: Math.floor(r() * 1e6) })] : []), ...(ob.length ? [rekwizytyKibicow({ pozycje: pp, obroty: ob, kolory: [kol1, kol2], rodzaj: "plot", ziarno: Math.floor(r() * 1e6) })] : [])]) {
           const im2 = rk.obiekt, nn = im2.count;
           if (ukryj) im2.onBeforeRender = (_r, _s, cam) => { im2.count = ukryj(cam) === 0 ? nn : 0; }; // trybuna przy kamerze schowana
-          grupa.add(im2); rekwizyty.push(rk);
+          im2.userData.rekwizytMlyna = true; /* 2.2.0: w meczu zastępuje je otoczenieMeczu/plotnaMlyna */ grupa.add(im2); rekwizyty.push(rk);
         }
       }
       // sektor gości: kilka flag na drzewcach w barwach gości (osobne losowanie — nie przesuwa losów reszty stadionu)
@@ -895,7 +897,7 @@ transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;`);
         for (let k = 0; k < Math.min(8, Math.round(gIdx.length / 60) + 2); k++) { const b = gIdx[Math.floor(rg() * gIdx.length)]; pf.push(baza[b * 3] + (rg() - 0.5) * 0.3, baza[b * 3 + 1] + 0.9, baza[b * 3 + 2]); }
         const rk = rekwizytyKibicow({ pozycje: pf, kolory: o.goscie.kolory, rodzaj: "drzewce", ziarno: Math.floor(rg() * 1e6), flaga: o.goscie.kraj ? teksturaFlagiKraju(o.goscie.kraj, o.goscie.kolory) : null }), im2 = rk.obiekt, nn = im2.count;
         if (ukryj) im2.onBeforeRender = (_r, _s, cam) => { im2.count = ukryj(cam) === 0 ? nn : 0; };
-        grupa.add(im2); rekwizyty.push(rk);
+        im2.userData.rekwizytMlyna = !o.goscie.kraj; grupa.add(im2); rekwizyty.push(rk);
       }
       grupyKibicow.push({ im, baza, prog, mlyn, szal, szalIdx, yaw });
       yield `kibice:${z.klucz}`; // krok na trybunę (profilWygladu, ubiór, szaliki, flagi)
