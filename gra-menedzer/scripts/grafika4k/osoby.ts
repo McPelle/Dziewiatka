@@ -7,16 +7,18 @@ import { animuj, stworzPostac, type Postac } from "../../src/ui/three/zawodnik3d
 import { ustawLodSceny } from "../../src/ui/three/lodKsztalt";
 import { postacOsoby } from "../../src/ui/three/osoby3d";
 import { rekiFotoreportera } from "../../src/ui/three/otoczenieMeczu/sceneria3d";
-import { opcjePostaciSztabu, ubiorSztabuZBarw } from "../../src/ui/ubiorSztabu3d";
+import { opcjePostaciSztabu, ubierzSztab, ubiorSztabuZBarw } from "../../src/ui/ubiorSztabu3d";
 
 const par = new URLSearchParams(location.search), W = +(par.get("w") ?? 1900), H = +(par.get("h") ?? 560), TEMP = +(par.get("temp") ?? 14), OD = +(par.get("od") ?? 0), LOD = par.get("lod");
 const B: [string, string] = ["#1f4fb4", "#ffffff"], dna = (i: number) => Math.imul(i + 101 + OD * 37, 2654435761) >>> 0;
 type Os = [string, () => Postac];
+// --szafa 3d — ubrania z sesji ubiorów (odziez3d) zamiast szafy odziez4k, do porównania
+if (par.get("szafa") === "3d") (globalThis as { __bezSzafy4k?: boolean }).__bezSzafy4k = true;
 const tw = (i: number, wiek: number, rola: string, plec?: "K" | "M", kraj = "Polska") => ({ dna: dna(i), seed: `osoba ${i + OD * 37}`, wiek, kraj, rola, ...(plec ? { plec } : {}) });
 const OSOBY: Os[] = [
   ["zawodnik", () => stworzPostac({ model: true, rola: "zawodnik", seed: 1, dna: dna(0), osoba: "z", koszulka: B[0], dodatek: B[1], spodenki: "#ffffff", getry: B[0], skora: 1, nr: 9, nazwisko: "Kowalski", twarzOs: tw(0, 25, "zawodnik") } as never)],
   ["sędzia", () => stworzPostac({ model: true, rola: "sedzia", seed: 2, dna: dna(1), osoba: "s", koszulka: "#f2d21c", dodatek: "#111111", spodenki: "#111111", getry: "#111111", buty: "#16181c", skora: 1, naszywka: true, twarzOs: tw(1, 41, "sedzia", "M") } as never)],
-  ["trener", () => stworzPostac({ model: true, cywil: true, rola: "trener", seed: 3, dna: dna(2), osoba: "t", nr: 0, ...opcjePostaciSztabu(ubiorSztabuZBarw(1, B, { baza: B[0], dodatek: B[1] }, "trener", "t", TEMP)), twarzOs: tw(2, 52, "trener", "M") } as never)],
+  ["trener", () => { const ub = ubiorSztabuZBarw(1, B, { baza: B[0], dodatek: B[1] }, "trener", "t", TEMP), p = stworzPostac({ model: true, cywil: true, rola: "trener", seed: 3, dna: dna(2), osoba: "t", nr: 0, ...opcjePostaciSztabu(ub), twarzOs: tw(2, 52, "trener", "M") } as never); ubierzSztab(p, ub); return p; }],
   ["steward", () => postacOsoby("steward", "st1", { temp: TEMP }, { dna: dna(3), seed: 4, twarzOs: tw(3, 46, "sztab", "M") as never })],
   ["policjant", () => postacOsoby("policjant", "po1", { temp: TEMP }, { dna: dna(4), seed: 5, twarzOs: tw(4, 33, "sztab", "M") as never })],
   ["fotoreporter", () => postacOsoby("fotoreporter", "fo1", { temp: TEMP }, { dna: dna(5), seed: 6, twarzOs: tw(5, 38, "sztab", "M") as never })],
