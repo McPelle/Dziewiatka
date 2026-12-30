@@ -10,7 +10,7 @@ import { ostatniKlub, zapiszTransfer } from "./rejestrTransferow";
 import { blokadaZgloszenia } from "./kadryLimity/zgloszenie";
 import { dopKlubu, narzKlubu, imieINazwisko } from "./odmiana";
 import { los, losInt, szansa, wybierz } from "./losuj";
-import { koniecUmowy, nadajNumerNowemu, KADRA, kontraktTyp, nowyZawodnik, pensjaDla, zakresUmiej } from "./swiat";
+import { koniecUmowy, naliczSezonDoKariery, nadajNumerNowemu, KADRA, kontraktTyp, nowyZawodnik, pensjaDla, zakresUmiej } from "./swiat";
 import { rozwinAtrybuty } from "./atrybuty";
 import type { Klub, StanGry, Zawodnik } from "./types";
 import { komunikatOdkrycia, mnoznikRozwojuTalentu, profilujTalent, tydzienTalentow } from "./generatorTalentow";
@@ -207,6 +207,10 @@ export function juniorzyNowySezon(s: StanGry): void {
   for (const id of [...(k.juniorzy ?? [])]) {
     const z = s.zawodnicy[id];
     if (!z) { k.juniorzy = (k.juniorzy ?? []).filter((x) => x !== id); continue; }
+    // 2.1.28: występy juniora w seniorach (powołania na mecze) — do historii i licznik od zera, jak u seniorów w nowySezon;
+    // dotąd zostawały, więc absolwent zaczynał sezon w pierwszym zespole z meczami z poprzedniego
+    naliczSezonDoKariery(z, s.sezon, k.nazwa);
+    z.mecze = 0; z.gole = 0; z.asysty = 0; z.czysteKonta = 0; z.meczeJesien = 0; z.meczeRezerwy = 0; z.goleRezerwy = 0; z.kartki = 0;
     if ((z as { _nabor?: number })._nabor === s.sezon) continue; // nabór z tego lata — wiek już aktualny
     if (!s.wiekUr) z.wiek++; // engine/urodziny: po migracji wiek rośnie w dniu urodzin
     rozwinAtrybuty(z, (z.wiek <= 18 ? los(1, 3) : los(0, 1.5)) * mnoznikRozwojuTalentu(z)); // 2.0.0: wcześniej los(2,5)/los(0,2) — razem z tygodniowym rozwojem ponad realne widełki

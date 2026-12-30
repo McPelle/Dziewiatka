@@ -9694,7 +9694,7 @@ async function sekcja2120Osoby4k() {
     ok(/\(1 - ss\(0\.2, 0\.55, u\[2\]\)\)/.test(kt) && /Math\.abs\(q\[0\]\) < 0\.013 && q\[1\] > 0\.0/.test(kt) && /gladkiPromien \? promienOpaski\(R, q\)/.test(kt) && /czaszka4k: true/.test(czytaj("src/ui/three/wlosy/wlosyModelu.ts")),
       "długie włosy 4K: brzeg grzywki gładkim łukiem (bez płaskich kosmyków nad czołem, gładki promień czaszki), przedziałek zamknięty pasmem po skórze");
     { const tk = czytaj("src/ui/three/zasoby/tkaniny.ts"), pp = czytaj("src/ui/three/renderer/portyPostaci.ts"), sj = czytaj("src/ui/three/skoraJednolita.ts");
-      ok(/tkPot = smoothstep\(1\.0 - uTkPot, 1\.5 - uTkPot, mP\)/.test(tk) && /sh\.uniforms\.uTkPot = stan\.pot/.test(tk) && /function stanTkaniny\(/.test(pp) && /zs\(wezlowy\(m\), m\)/.test(pp)
+      ok(/tkPot = smoothstep\(0\.8 - uTkPot, 1\.75 - uTkPot, mP\)/.test(tk) && /pot = smoothstep\(sub\(0\.8, uP\), sub\(1\.75, uP\), mP\)/.test(pp) && /sh\.uniforms\.uTkPot = stan\.pot/.test(tk) && /function stanTkaniny\(/.test(pp) && /zs\(wezlowy\(m\), m\)/.test(pp)
         && /WILGOC_SKORY\.value = t\.mokro\.value/.test(tk) && /export const WILGOC_SKORY/.test(sj) && /uSkMokro: WILGOC_SKORY/.test(czytaj("src/ui/three/twarzModelu.ts")) && /mix\(1\.0, 0\.78, uTkMokro\)/.test(tk) && /mix\(1\.0, 0\.78, uM\)/.test(pp),
         "stan meczu 4K: pot koszulki (mostek, kręgosłup, pachy), brud, błoto i mokry strój także w WebGPU; deszcz moczy skórę — WebGL i WebGPU"); }
     ok(!/: W = materialColor;/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")) && /const c0: W = vec4\(materialColor\);/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")),

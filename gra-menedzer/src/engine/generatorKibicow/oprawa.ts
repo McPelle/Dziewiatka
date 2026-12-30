@@ -175,6 +175,8 @@ export function generujOprawe(s: StanGry, k: Klub, o: OpcjeOprawy): OprawaGen {
   const L0 = new Los(`oprawa:${k.id}:${s.sezon}:${s.kolejka}:${o.sektor}:${o.licznik ?? 0}:${uzyteL.length}`);
   const sl = slotyKlubu(s, k, tz, o.rywal, rtz, o.okazja);
   const kolKlubu = tz.barwy;
+  // 2.2.0: hasło nie wraca w tym klubie ani u ostatnich opraw innych klubów (żeby nie stało obok siebie na dwóch stadionach)
+  const haslaUzyte = new Set(uzyteL.map((x) => x.split("|")[2])); for (const l of Object.values(s.oprawyUzyte ?? {})) for (const x of l.slice(-12)) haslaUzyte.add(x.split("|")[2]);
   let wynik: OprawaGen | undefined;
   for (let proba = 0; proba < 40 && !wynik; proba++) {
     const L = L0.pod(String(proba));
@@ -187,7 +189,7 @@ export function generujOprawe(s: StanGry, k: Klub, o: OpcjeOprawy): OprawaGen {
     if (o.okazja.typ === "pamiec") kol = ["#111111", kolKlubu[0]];
     if (L.szansa(0.15) && o.okazja.typ !== "zgoda") kol = [...kol, kol[0] === "#ffffff" ? "#111111" : "#ffffff"]; // trzeci kolor (biel/czerń) dla kontrastu
     const derbyDoc = o.okazja.typ === "derby";
-    const h = haslo(L, o.okazja, sl, { wyjazd: o.sektor === "gosci", tenSamOsrodek: o.tenSamOsrodek, docinki: derbyDoc, pas: ["sektorowka", "kartoniada", "dwupoziomowa", "flagi_na_kijach", "szaliki"].includes(rodzaj) && L.szansa(0.6), uzyte: new Set(uzyteL.map((x) => x.split("|")[2])) });
+    const h = haslo(L, o.okazja, sl, { wyjazd: o.sektor === "gosci", tenSamOsrodek: o.tenSamOsrodek, docinki: derbyDoc, pas: ["sektorowka", "kartoniada", "dwupoziomowa", "flagi_na_kijach", "szaliki"].includes(rodzaj) && L.szansa(0.6), uzyte: haslaUzyte });
     // paczka P2 (zasada 40): na pasie pod sektorówką / kartoniadą często PRAWDZIWA nazwa grupy kibiców klubu (z danych; tylko
     // neutralne nazwy — nazwaGrupyNaFlage odrzuca grupy chuligańskie i napisy niedozwolone); osobne ziarno — reszta projektu bez zmian
     const grupaFl = nazwaGrupyNaFlage(k.nazwa);
