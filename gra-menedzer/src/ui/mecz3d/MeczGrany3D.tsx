@@ -329,7 +329,8 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         ...((o.widzowie ?? 1) > 0 && (kD.pojemnosc ?? 0) >= 3000 && (m.sektorGosci ?? 0) > 0
           // kibice noszą barwy KLUBU (szaliki, koszulki klubowe), nie strój meczowy dnia: komplet wyjazdowy (np. czarny Cracovii)
           // ubierał sektor gości na czarno — barwy klubu z data/barwy, strój meczu tylko gdy klub nie ma barw
-          ? { goscie: { kolory: barwyKibicowGosci(kG.nazwa, o.stroje?.gosc.pole), ile: Math.min(900, m.sektorGosci ?? 300) } } : {}) }); // pełne trybuny na szczeblu 4K (26 tys.), mniej na słabszych
+          ? { goscie: { kolory: barwyKibicowGosci(kG.nazwa, o.stroje?.gosc.pole), ile: Math.min(900, m.sektorGosci ?? 300), razem: !!m.zgodaMecz } } : {}),
+        ...(m.wsparcie ? { przyjaciele: { dom: m.wsparcie.dom.map((x) => x.kolory), gosc: m.wsparcie.gosc.map((x) => x.kolory) } } : {}) }); // pełne trybuny na szczeblu 4K (26 tys.), mniej na słabszych
       // kroki stadionu (S7): trybuny, kibice per sektor, widownia, detale, otoczenie klubu — wszystkie pola stadionu (obrysy, trybuny,
       // ledy, tablica, reflektory, otoczenie) są kompletne dopiero po ostatnim; lista rośnie w trakcie (kibice per trybuna) → indeks.
       // Kolejność: przed scena.add, ubiorem stadionu (nadpisuje uniformy kibiców), hakiem otoczenia, misą, tłumem i klinem TV.

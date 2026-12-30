@@ -118,7 +118,7 @@ export function haslo(L: Los, okazja: Okazja, sl: Sloty, o: { wyjazd?: boolean; 
   if (!docinka && (okazja.typ === "start_sezonu" || okazja.typ === "koniec_sezonu" || okazja.typ === "wielki_mecz") && L.szansa(0.25)) pula = [...pula, ...OGOLNE];
   const wolne = L.tasuj(pula).map((t) => ({ t, w: wypelnij(t, sl) })).filter((x): x is { t: string; w: string } => !!x.w);
   const swieze = wolne.filter((x) => !o.uzyte?.has(x.w) && !czl.has(x.t));
-  const bez = !!o.bezHasla && okazja.typ !== "pozegnanie_legendy" && okazja.typ !== "pamiec" && L.szansa(o.bezHasla), sz = bez ? undefined : swieze[0], zl = bez || sz ? null : zlozone(L, sl, o.uzyte ?? new Set(), czl); // gotowe hasła zużyte — nowe z niewykorzystanych członów
+  const bez = !!o.bezHasla && okazja.typ !== "pozegnanie_legendy" && okazja.typ !== "pamiec" && L.szansa(o.bezHasla), wlasne = L.szansa(0.7) ? swieze.find((x) => x.t.includes("{")) : undefined /* 2.2.0: częściej z nazwą, miastem albo rokiem klubu — wspólne powiedzenia rzadziej stoją na kilku stadionach */, sz = bez ? undefined : wlasne ?? swieze[0], zl = bez || sz ? null : zlozone(L, sl, o.uzyte ?? new Set(), czl); // gotowe hasła zużyte — nowe z niewykorzystanych członów
   const wyb = sz ?? (zl ? { t: zl.szablon, w: zl.glowne } : { t: "", w: "" }); // bez hasła: sam obraz
   let pas: string | undefined, pasT: string | undefined;
   if (o.pas) {
