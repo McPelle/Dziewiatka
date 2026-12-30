@@ -124,7 +124,7 @@ export function postacZUbioru(u: UbiorOsoby, o: OpcjeOsoby3D = {}, rekwizyty = t
   if (u.czapka === "zimowa" || u.czapka === "z daszkiem")
     dodajCzapkeISzalik(p, { czapka: u.czapka === "zimowa" || u.czapka === "z daszkiem" ? u.czapka : "brak", szalik: false, /* szalik z szafy (odziez4k) */ kolor: u.kolorCzapki, dodatek: u.barwyKlubu?.[1] ?? u.dodatek, barwyKlubu: u.barwyKlubu, pompon: true } as Parameters<typeof dodajCzapkeISzalik>[1]);
   if (u.czapka === "czapkaPolicyjna" && p.rig) czapkaDaszek4k(p.rig, u.kolorCzapki); // służbowa czapka z daszkiem w kolorze munduru (dawniej walec)
-  const prew = u.rola === "policjant" && u.czapka === "kask"; if (prew) rynsztunek(p, u.kolorCzapki, u.akcesoria.includes("tarcza"), !!o.lekka); // oddział prewencji
+  const prew = u.rola === "policjant" && u.czapka === "kask"; if (prew) rynsztunek(p, u.kolorCzapki, u.akcesoria.includes("tarcza"), !!o.lekka, !szafa); // oddział prewencji
   const n = prew ? null : nakrycie(u); if (n) naGlowie(p, n); if (u.czapka === "kominiarka" || prew) { const w: THREE.Object3D[] = []; p.g.traverse((o) => { if (o.userData.czesc === "WlosyKarty") w.push(o); }); for (const o of w) o.removeFromParent(); } // włosy pod dzianiną
   // 2.2.0: czapka, kask i szalik na każdym planie (jak czapka zawodnika) — na planie średnim osoba nagle była bez czapki
   if (n && !n.name) n.name = "nakrycieGlowy";

@@ -10,6 +10,7 @@ import { ladujTeksture } from "../jakosc4k/ktx2";
 import { profilAktywny } from "../jakosc4k/profil";
 import { GLSL_BREW } from "./twarzMeczu/ksztaltBrwi";
 import type { ParametryTwarzy } from "./twarzParametry";
+import { barwaWlosow3D } from "./twarzParametry";
 
 type Nazwa = "tTwM" | "tTwS" | "tTwC" | "tTwN" | "tTwZ" | "tTwW";
 const PLIKI: Record<Nazwa, string> = { tTwM: "twarz-m", tTwS: "twarz-s", tTwC: "twarz-c", tTwN: "twarz-n", tTwZ: "twarz-z", tTwW: "wloski" };
@@ -40,12 +41,14 @@ function ulepsz(renderer: THREE.WebGLRenderer): void {
 export const ODNIESIENIE_SKORY: [number, number, number] = [0.687, 0.337, 0.202];
 
 const hasz = (p: ParametryTwarzy, s: number) => { const x = Math.sin((p.ziarno + s * 0.137) * 12989.8) * 43758.5453; return x - Math.floor(x); };
+/** 0–1: jak jasny jest zarost osoby (blond, rudy) — te same progi co `jasP` w shaderze zarostu. */
+const jasnyZarost = (p: ParametryTwarzy): number => { const w = barwaWlosow3D(p.wlosy); const t = Math.max(0, Math.min(1, (0.3 * w[0] * w[0] + 0.55 * w[1] * w[1] + 0.15 * w[2] * w[2] - 0.035) / 0.115)); return t * t * (3 - 2 * t) * (1 - p.siwizna); };
 /** Uniformy skóry osoby. */
 export function uniformySkory4k(p: ParametryTwarzy, karnacja: THREE.Color): Record<string, THREE.IUniform> {
   wczytaj(); for (const k of Object.keys(T) as Nazwa[]) T[k].value ??= pusta();
   const lum = karnacja.r * 0.2126 + karnacja.g * 0.7152 + karnacja.b * 0.0722, ss = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   const wiek = Math.min(1, Math.max(0, ((p.wiek ?? 26) - 25) / 40)), typ = p.brwiGrub > 0.72 ? 1 : p.brwiGrub < 0.26 ? 2 : hasz(p, 3) < 0.28 ? 3 : 0;
-  return { ...T, uTwG, uTwO: { value: new THREE.Vector4(Math.min(1, wiek * 0.85 + p.zmarszczki * 0.2), 1 - ss(0.05, 0.24, lum), typ, hasz(p, 7)) }, uTwP: { value: new THREE.Vector4(hasz(p, 1), hasz(p, 2), 0.85 + 0.3 * hasz(p, 4), (0.8 + 0.4 * hasz(p, 5)) * (p.plec === "K" ? 0.72 : 1)) }, uTwK: { value: p.plec === "K" ? 1 : 0.8 * (1 - ss(12, 16, p.wiek ?? 26)) } };
+  return { ...T, uTwG, uTwO: { value: new THREE.Vector4(Math.min(1, wiek * 0.85 + p.zmarszczki * 0.2), 1 - ss(0.05, 0.24, lum), typ, hasz(p, 7)) }, uTwP: { value: new THREE.Vector4(hasz(p, 1), hasz(p, 2), 0.85 + 0.3 * hasz(p, 4), (0.8 + 0.4 * hasz(p, 5)) * (p.plec === "K" ? 0.72 : 1)) }, uTwK: { value: p.plec === "K" ? 1 : Math.max(0.8 * (1 - ss(12, 16, p.wiek ?? 26)), 0.8 * jasnyZarost(p)) } }; // blondyni: bez cienia po goleniu z mapy skór (oliwkowy dół twarzy)
 }
 
 export const GLSL_SKORA_4K = /* glsl */ `

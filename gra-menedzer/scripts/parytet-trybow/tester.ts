@@ -9606,7 +9606,7 @@ async function sekcja2120Oczy4k() {
   ok(/def rzesy_i_lzy/.test(gen) && /W\[TRr\] \* Br/.test(gen) && /morfy\[k\]\[TRr\] \* Br/.test(gen), "rzęsy i film łzowy przypięte do trójkąta powieki (wagi kości i morfy mrugania barycentrycznie — zamykają się z powieką)");
   ok(/zespawany z otworem gałki/.test(gen), "brzeg rogówki zespawany z otworem gałki (bez prześwitu tła przy tęczówce)");
   ok(/rgb\[tecz, 2\] = 1 - ri\[tecz\]/.test(tx) && /1\.0 - pow\(tO\.b, 0\.4545\)/.test(tw), "tekstura tęczówki: B = 1 − promień (brzeg maski ciemny jak rąbek — bez barwnej obwódki po kompresji), dekodowanie sRGB w shaderze");
-  ok(/c === "Rzesy"/.test(tw) && /p\.wlosy\[0\]/.test(tw.split('c === "Rzesy"')[1] ?? "") && /okluzja oczodołu/.test(tw) && /blending: THREE\.AdditiveBlending, roughness: 0\.03/.test(tw.split('c === "Rogowka"')[1] ?? ""), "rzęsy w kolorze włosów (ciemniejsze), cień powieki i kącików na gałce, rogówka: sam blik wilgoci dodawany do gałki");
+  ok(/c === "Rzesy"/.test(tw) && /p\.wlosy\[0\]|barwaWlosow3D\(p\.wlosy\)/.test(tw.split('c === "Rzesy"')[1] ?? "") && /okluzja oczodołu/.test(tw) && /blending: THREE\.AdditiveBlending, roughness: 0\.03/.test(tw.split('c === "Rogowka"')[1] ?? ""), "rzęsy w kolorze włosów (ciemniejsze), cień powieki i kącików na gałce, rogówka: sam blik wilgoci dodawany do gałki");
   const Zg = await import("../../src/ui/three/renderer/zgodnosc"), porty = czytaj("src/ui/three/renderer/portyPostaci.ts");
   ok(Zg.PORTY_ZNANE.has("oczy4k") && porty.includes('PORTY.set("oczy4k"') && /oznaczTSL\(mat, "oczy4k"/.test(tw), "oczy 4K z portem TSL (WebGPU — iPhone 17 Pro Max): scena z postacią nie cofa się do WebGL przez materiał oczu");
   const { teczowka4k } = await import("../../src/ui/three/twarzModelu");

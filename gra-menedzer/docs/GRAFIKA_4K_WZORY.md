@@ -80,3 +80,10 @@ Krótko: jak to wygląda naprawdę, zanim powstanie w grze. Własne słowa, bez 
 - **Włosy afro i kręcone** (zdjęcia piłkarzy na Wikimedia Commons, tylko do porównania): gęsta, ciemna w głębi masa bez prześwitów skóry, loki widać na jej powierzchni i na obrysie; w kręconych pasma skręcają się po kilkanaście włosów razem w luźne zwoje 1–2 cm, w afro zwoje mają kilka milimetrów (?).
 - **Kołnierz** przylega do szyi na całym obwodzie, bez widocznej skóry pod nim (ustalenie gracza).
 
+## Barwa włosów, oko w słońcu, okulary, tarcza (30.12.2026)
+
+- **Barwa włosów w pomiarach** (CIELAB): czarne L* 17,3, a* 1,8, b* 1,6; jasny brąz L* 32,6, a* 6,9, b* 14,4 — włos jest dużo mniej nasycony, niż się wydaje ([J. Soc. Cosmet. Chem. 46/4, tabela I](https://library.scconline.org/v046n04/3)). Nasz jasny brąz miał b* 27, więc szatyni w słońcu wyglądali na rudych. Rude zostają wyraźnie cieplejsze (?).
+- **Oko na dworze:** słońce z góry zatrzymują brew, powieka i rzęsy, więc białko ma jasność skóry w cieniu, a nie bieli; niebo odbija się w tęczówce tylko w wąskiej szparze (?).
+- **Okulary:** szkło ok. 50 mm szerokości, mostek ok. 18 mm, oprawka z tworzywa ok. 2 mm, metalowa ok. 1 mm; szkło węższe u dołu i ścięte od strony nosa (?).
+- **Prewencja:** przezroczysta tarcza ok. 0,56 × 0,98 m trzymana pionowo przed lewą stroną ciała na przedramieniu, pałka w prawej garści, w kasku ciemna wyściółka między skorupą i głową, szyba sięga pod brodę (?).
+- **W grze:** `twarzParametry.barwaWlosow3D`, `twarzMeczu/oslonaOka.ts`, `twarz3d.zbudujOkulary`, `rynsztunek3d.ts`.

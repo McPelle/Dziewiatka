@@ -651,21 +651,21 @@ function ulozKoszulke(k: KoszulkaSiatka, pos: Float32Array, nor: Float32Array) {
 /** Okulary (oprawki + szkła) w skali głowy portretowej — także dla modeli w scenach 3D (twarzModelu.ts). */
 export function zbudujOkulary(styl: number): THREE.Group {
   const g = new THREE.Group();
-  const w = styl === 3 ? 0.052 : 0.048, h = styl === 3 ? 0.03 : styl === 2 ? 0.038 : 0.034, r = styl === 3 ? 0.006 : 0.013, gr = styl === 1 ? 0.0013 : 0.0032;
-  const ksz = (ww: number, hh: number, rr: number) => { const s = new THREE.Shape(); const x = -ww / 2, y = -hh / 2;
-    s.moveTo(x + rr, y); s.lineTo(x + ww - rr, y); s.quadraticCurveTo(x + ww, y, x + ww, y + rr); s.lineTo(x + ww, y + hh - rr); s.quadraticCurveTo(x + ww, y + hh, x + ww - rr, y + hh);
-    s.lineTo(x + rr, y + hh); s.quadraticCurveTo(x, y + hh, x, y + hh - rr); s.lineTo(x, y + rr); s.quadraticCurveTo(x, y, x + rr, y); return s; };
+  // tarcza ok. 50 mm, mostek 18 mm, oprawka 1,2 mm (metal) albo 2,2 mm (tworzywo) — dawniej prostokąt z ramką 3,2 mm wyglądał jak z kreskówki
+  const w = styl === 3 ? 0.052 : styl === 2 ? 0.05 : 0.049, h = styl === 3 ? 0.034 : styl === 2 ? 0.04 : 0.039, wyk = styl === 3 ? 3.4 : styl === 2 ? 2.7 : 2.4, gr = styl === 1 ? 0.0012 : 0.0022;
+  /** obrys szkła: zaokrąglony trapez węższy u dołu, od strony nosa bardziej ścięty (`sx` — strona) */
+  const ksz = (ww: number, hh: number, sx: number, dy = 0) => new THREE.Shape(Array.from({ length: 44 }, (_, q) => { const t = (q / 44) * Math.PI * 2, c = Math.cos(t), u = Math.sin(t), y = Math.sign(u) * Math.pow(Math.abs(u), 2 / wyk) * hh / 2, x = Math.sign(c) * Math.pow(Math.abs(c), 2 / wyk) * ww / 2, k = 0.5 - y / hh; return new THREE.Vector2(x * (1 - (x * sx < 0 ? 0.17 : 0.07) * k), y + dy); }));
   const mat = new THREE.MeshStandardMaterial({ color: 0x111111, metalness: styl === 1 ? 0.9 : 0.1, roughness: styl === 1 ? 0.3 : 0.45 });
   const szk = new THREE.MeshStandardMaterial({ color: 0xbfd0e0, metalness: 0, roughness: 0.05, transparent: true, opacity: 0.12, depthWrite: false });
   for (const sx of [-1, 1]) {
-    const zew = ksz(w + gr * 2, h + gr * 2, r + gr); zew.holes.push(ksz(w, h, r) as unknown as THREE.Path);
-    const ram = new THREE.Mesh(new THREE.ExtrudeGeometry(zew, { depth: styl === 1 ? 0.0012 : 0.003, bevelEnabled: false, curveSegments: 6 }), mat); ram.position.x = sx * 0.031; g.add(ram);
-    const sz = new THREE.Mesh(new THREE.ShapeGeometry(ksz(w, h, r), 6), szk); sz.position.set(sx * 0.031, 0, 0.001); g.add(sz);
+    const zew = ksz(w + gr * 2, h + gr * 2.3, sx, gr * 0.15); zew.holes.push(ksz(w, h, sx) as unknown as THREE.Path);
+    const ram = new THREE.Mesh(new THREE.ExtrudeGeometry(zew, { depth: styl === 1 ? 0.0009 : 0.0024, bevelEnabled: true, bevelThickness: gr * 0.22, bevelSize: gr * 0.2, bevelOffset: -gr * 0.2, bevelSegments: 2, curveSegments: 1 }), mat); ram.position.x = sx * 0.031; g.add(ram);
+    const sz = new THREE.Mesh(new THREE.ShapeGeometry(ksz(w, h, sx), 1), szk); sz.position.set(sx * 0.031, 0, 0.001); g.add(sz);
     // grafika 4K: zawias poza oprawką i zausznik rozchylony do ucha, z zagięciem za małżowiną (prosty zausznik chował się w skroni)
     const odc = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, gx: number, gy: number) => { const d = new THREE.Vector3(x1 - x0, y1 - y0, z1 - z0), b = new THREE.Mesh(new THREE.BoxGeometry(gx, gy, d.length()), mat); b.position.set(sx * (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); b.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(sx * d.x, d.y, d.z).normalize()); g.add(b); };
     const xk = 0.031 + w / 2, yk = h * 0.25; odc(xk - gr * 0.2, yk, 0.001, 0.0605, yk, -0.0015, gr * 1.1, gr * 1.6); odc(0.0605, yk, -0.0015, 0.0695, yk - 0.002, -0.094, gr * 0.9, gr * 1.5); odc(0.0695, yk - 0.002, -0.094, 0.069, yk - 0.028, -0.11, gr * 0.9, gr * 1.4);
   }
-  const most = new THREE.Mesh(new THREE.BoxGeometry(0.016, gr * 1.1, gr), mat); most.position.set(0, h * 0.22, 0.001); g.add(most);
+  const xm = 0.031 - w / 2 + 0.0012, ym = h * 0.2, most = new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(new THREE.Vector3(-xm, ym, 0.001), new THREE.Vector3(0, ym + 0.0055, 0.0035), new THREE.Vector3(xm, ym, 0.001)), 10, gr * 0.62, 7), mat); g.add(most); // mostek łukiem nad nosem
   g.userData.mat = mat;
   return g;
 }

@@ -78,7 +78,7 @@ const DODATKI: Record<string, (x: number, y: number, z: number, o: Przes) => voi
   // kąt oczu: w modelu odwrotnie niż opis w edytorze (dodatni opuszczał zewnętrzny kącik) i ledwo widoczny (0,8 mm)
   oczy_kat: (_x, _y, _z, o) => { o[0] *= -2.4; o[1] *= -2.4; o[2] *= -2.4; },
   // czubek nosa: dodatni — szeroki, okrągły, ujemny — wąski, ostry
-  nos_skrzydla: (x, y, z, o) => { o[0] += x * 0.22 * dz(y - 1.727, 0.0095) * ss(0.17, 0.181, z); },
+  nos_skrzydla: (x, y, z, o) => { o[0] += x * 0.2 * dz(y - 1.727, 0.0115) * ss(0.152, 0.18, z) * ss(0.034, 0.022, Math.abs(x)); }, // całe skrzydełko aż do policzka — zwężany był tylko przód i zostawał ostry rowek
 };
 /** Cechy, których model nie miał — nowe morfy skóry (na rzęsach tylko te przy oku). */
 const RZES = new Set([POWIEKI, "powieka_fald", "oczy_kat"]);

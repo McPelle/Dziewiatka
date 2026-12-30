@@ -25,6 +25,10 @@ vec3 skoraJednolita(vec3 alb, float jas){
 }
 `;
 
+/** Ciemna karnacja w cieniu: mocniejsze i cieplejsze światło otoczenia, jak doświetlenie i balans bieli realizatora — samo światło nieba robiło ją fioletowoszarą.
+ *  Wspólne dla twarzy, rąk, nóg i dalszych planów (dotąd miały je tylko twarz i uda, więc przedramiona ciemnoskórych były wyraźnie ciemniejsze od twarzy).
+ *  `maska` — ile z tego dostaje piksel (włosy i zarost na skórze: 0). */
+export const swiatloKarnacji = (maska = "1.0"): string => `reflectedLight.indirectDiffuse *= vec3(1.0) + vec3(1.32, 1.0, 0.62) * ((${maska}) * (1.0 - smoothstep(0.035, 0.20, dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)))));`;
 const smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 /** To samo co GLSL_SKORA_JEDNOLITA, na CPU (kolor liniowy). */
 export function skoraJednolitaCPU(alb: THREE.Color, jas: number): THREE.Color {
@@ -67,9 +71,10 @@ export function doklejSkore(m: THREE.Material, st: StanSkory): void {
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vSkP; varying vec3 vSkN;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvSkP = position; vSkN = normal;");
     sh.fragmentShader = GLSL_SKORA_JEDNOLITA.replace("vec3 skoraJednolita", "varying vec3 vSkP; varying vec3 vSkN; uniform float uSkJas; uniform float uSkMokro; uniform float uSkPotC;\n" + GLSL_WNETRZE_DLONI + "\nvec3 skoraJednolita") + sh.fragmentShader
       .replace("#include <map_fragment>", "#include <map_fragment>\n  diffuseColor.rgb = wnetrzeDloni(skoraJednolita(diffuseColor.rgb, uSkJas)) * (1.0 - 0.08 * uSkMokro);")
-      .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n  roughnessFactor *= (1.0 - 0.45 * uSkMokro) * (1.0 - 0.38 * smoothstep(0.25, 0.9, uSkPotC)); // mokra skóra: deszcz, pot po wysiłku");
+      .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n  roughnessFactor *= (1.0 - 0.45 * uSkMokro) * (1.0 - 0.38 * smoothstep(0.25, 0.9, uSkPotC)); // mokra skóra: deszcz, pot po wysiłku")
+      .replace("#include <aomap_fragment>", "#include <aomap_fragment>\n" + swiatloKarnacji());
   };
-  m.customProgramCacheKey = () => klucz() + "|skj5";
+  m.customProgramCacheKey = () => klucz() + "|skj7";
   if ("roughness" in m) (m as THREE.MeshStandardMaterial).roughness = SZORSTKOSC_SKORY;
   m.needsUpdate = true;
 }
@@ -81,6 +86,8 @@ export const PAS_NOGI: ObszarSkory = { y: [0.49, 0.72] };
 /** 2.2.0: przedramiona i dłonie siatki planów 1–2 (tekstura jaśniejsza niż na nogach) */
 export const PAS_RAK: ObszarSkory = { y: [0.6, 1.6], xMin: 0.3 };
 export const PAS_SZYI: ObszarSkory = { y: [1.5, 1.6] };
+/** twarz na planach 1–2: policzki, nos i czoło */
+const PAS_TWARZY_LOD: ObszarSkory = { y: [1.68, 1.82], xMax: 0.06, nzMin: 0.3 };
 
 
 /** Ujednolica skórę całej postaci: mnożnik karnacji i ożywienie z materiału skóry (siatka „Skora”: twarz, szyja, uda) →
@@ -116,6 +123,9 @@ export function ujednolicSkore(korzen: THREE.Object3D): void {
     doklejSkore(m, st);
   }
   const plaski = (sr: THREE.Color) => skoraJednolitaCPU(mnoznik.clone().multiply(sr), st.jas.value);
+  // plan średni i daleki (scalona skóra): ten sam płaski kolor ciała; tekstura modelu ma inne odcienie na twarzy, rękach i udach, a bez tej funkcji skóra z daleka żółkła
+  korzen.traverse((o) => { const ms = o as THREE.Mesh, u = (ms.material as THREE.Material | undefined)?.userData?.skoraLodU as { uSkoraL: { value: THREE.Color }; uSrL: { value: THREE.Vector3 } } | undefined; if (!ms.isMesh || !u || !mapa) return;
+    const jas = (pas: ObszarSkory) => { const c = (sredniaTekstury(ms.geometry, mapa, pas) ?? wzor).clone().multiply((ms.material as THREE.MeshStandardMaterial).color); return c.r * 0.3 + c.g * 0.55 + c.b * 0.15; }; u.uSkoraL.value.copy(plaski(wzor)); u.uSrL.value.set(jas(PAS_TWARZY_LOD), jas(PAS_RAK), jas(PAS_NOGI)); });
   korzen.traverse((o) => {
     const ud = ((o as THREE.Mesh).material as THREE.Material | undefined)?.userData; if (!ud) return;
     const noga = ud.kolorSkoryNogi as { value: THREE.Color } | undefined, dekolt = ud.kolorSkoryDekoltu as { value: THREE.Color } | undefined;

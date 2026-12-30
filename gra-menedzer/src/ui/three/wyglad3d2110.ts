@@ -92,10 +92,11 @@ export function przypnij(rig: Rig, kosc: THREE.Object3D | undefined, m: THREE.Ob
   rig.korzen.add(m); rig.korzen.updateWorldMatrix(true, true); kosc.attach(m);
 }
 const matCache = new Map<string, THREE.Material>();
-function mat(kolor: string, lekka: boolean, o: { szorstkosc?: number; przezr?: number } = {}): THREE.Material {
-  const k = `${kolor}|${lekka ? 1 : 0}|${o.szorstkosc ?? 0.6}|${o.przezr ?? 1}`; let m = matCache.get(k);
+function mat(kolor: string, lekka: boolean, o: { szorstkosc?: number; przezr?: number; /** naklejone na skórę: pierwszeństwo przed nią */ klej?: boolean } = {}): THREE.Material {
+  const k = `${kolor}|${lekka ? 1 : 0}|${o.szorstkosc ?? 0.6}|${o.przezr ?? 1}|${o.klej ? 1 : 0}`; let m = matCache.get(k);
   if (!m) { m = lekka ? new THREE.MeshLambertMaterial({ color: kolor, side: THREE.DoubleSide }) : new THREE.MeshStandardMaterial({ color: kolor, roughness: o.szorstkosc ?? 0.6, metalness: 0, side: THREE.DoubleSide });
     if ((o.przezr ?? 1) < 1) { m.transparent = true; m.opacity = o.przezr!; m.depthWrite = false; }
+    if (o.klej) { m.polygonOffset = true; m.polygonOffsetFactor = -1.5; m.polygonOffsetUnits = -3; }
     m.userData.wspolny = true; m.name = "dodatek2110"; matCache.set(k, m); }
   return m;
 }
@@ -105,15 +106,16 @@ const KOLOR_PLASTRA: Record<PlasterNosa, [string, number]> = { bezowy: ["#d9b48f
 export function plasterNaNosie(rig: Rig, rodzaj: PlasterNosa, lekka: boolean) {
   const g = glowaRig(rig); if (!g?.nos) return;
   // pasek „psia kość” 5,2 × 1,4 cm przyklejony do skóry: każdy punkt leży na nosie tej osoby (dotąd stały łuk na stałej wysokości — odstawał od wąskiego nosa i siedział między oczami)
-  const sk = czesciSiatki(rig, ["Skora"])[0], P = pozycjeZMorfami(sk), I = sk.geometry.getIndex()!.array, y0 = g.nos.y + 0.0165, T: number[] = [];
+  const sk = czesciSiatki(rig, ["Skora"])[0], P = pozycjeZMorfami(sk), I = sk.geometry.getIndex()!.array, y0 = g.nos.y + 0.0165, nosX = g.nos.x, T: number[] = [];
   for (let t = 0; t + 2 < I.length; t += 3) { let ok = true; for (let k = 0; k < 3 && ok; k++) { const v = I[t + k]; ok = Math.abs(P.getX(v) - g.nos.x) < 0.045 && Math.abs(P.getY(v) - y0) < 0.03 && P.getZ(v) > g.nos.z - 0.06; } if (ok) T.push(t); }
   const naSkorze = (x: number, y: number): number => { let z = -9; for (const t of T) { const a = I[t], b = I[t + 1], c = I[t + 2], ax = P.getX(a), ay = P.getY(a), bx = P.getX(b), by = P.getY(b), cx = P.getX(c), cy = P.getY(c), d = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy); if (Math.abs(d) < 1e-12) continue; const u = ((by - cy) * (x - cx) + (cx - bx) * (y - cy)) / d, v = ((cy - ay) * (x - cx) + (ax - cx) * (y - cy)) / d; if (u < -1e-4 || v < -1e-4 || u + v > 1.0001) continue; z = Math.max(z, u * P.getZ(a) + v * P.getZ(b) + (1 - u - v) * P.getZ(c)); } return z; };
-  const geo = new THREE.PlaneGeometry(0.052, 0.014, 26, 5), p = geo.getAttribute("position"), zs = naSkorze(g.nos.x, y0), L = [0]; for (let i = 1; i <= 52; i++) { const x = i * 0.0005, dz = naSkorze(g.nos.x + x, y0) - naSkorze(g.nos.x + x - 0.0005, y0); L.push(L[i - 1] + Math.hypot(0.0005, Number.isFinite(dz) && Math.abs(dz) < 0.02 ? dz : 0)); } // długość paska mierzona po skórze
+  const geo = new THREE.PlaneGeometry(0.052, 0.014, 40, 6), p = geo.getAttribute("position"), zs = naSkorze(g.nos.x, y0), L = [0]; for (let i = 1; i <= 52; i++) { const x = i * 0.0005, dz = naSkorze(g.nos.x + x, y0) - naSkorze(g.nos.x + x - 0.0005, y0); L.push(L[i - 1] + Math.hypot(0.0005, Number.isFinite(dz) && Math.abs(dz) < 0.02 ? dz : 0)); } // długość paska mierzona po skórze
   const xDla = (s: number): number => { let i = 0; while (i < 51 && L[i + 1] < s) i++; return (i + Math.min(1, (s - L[i]) / Math.max(1e-6, L[i + 1] - L[i]))) * 0.0005; };
-  for (let i = 0; i < p.count; i++) { const s0 = p.getX(i), w = Math.abs(s0) / 0.026, x = Math.sign(s0) * xDla(Math.abs(s0)), y = p.getY(i) * (0.74 + 0.46 * w * w) * (1 - 0.35 * Math.max(0, w - 0.86) / 0.14) - 0.004 * w * w, z = naSkorze(g.nos.x + x, y0 + y); p.setXYZ(i, x, y, (z > -8 ? z : zs) - zs + 0.0007); }
+  for (let i = 0; i < p.count; i++) { const s0 = p.getX(i), w = Math.abs(s0) / 0.026, x = Math.sign(s0) * xDla(Math.abs(s0)), y = p.getY(i) * (0.74 + 0.46 * w * w) * (1 - 0.35 * Math.max(0, w - 0.86) / 0.14) - 0.004 * w * w, z0 = naSkorze(g.nos.x + x, y0 + y), z = z0 > -8 ? z0 : zs, e = 0.0012, poch = (dx: number, dy: number) => { const a = naSkorze(nosX + x + dx, y0 + y + dy), b = naSkorze(nosX + x - dx, y0 + y - dy); return a > -8 && b > -8 ? (a - b) / (2 * e) : 0; }, nx = -poch(e, 0), ny = -poch(0, e), nl = 0.00095 / Math.hypot(nx, ny, 1); /* odsunięcie prostopadle do skóry: samo „do przodu” na stromych bokach nosa zostawiało 0,2 mm i pasek znikał w skórze */
+    p.setXYZ(i, x + nx * nl, y + ny * nl, z - zs + nl); }
   geo.computeVertexNormals();
   const [k, a] = KOLOR_PLASTRA[rodzaj];
-  const m = new THREE.Mesh(geo, mat(k, lekka, { szorstkosc: rodzaj === "przezroczysty" ? 0.25 : 0.8, przezr: a }));
+  const m = new THREE.Mesh(geo, mat(k, lekka, { szorstkosc: rodzaj === "przezroczysty" ? 0.25 : 0.8, przezr: a, klej: true }));
   m.position.set(g.nos.x, y0, zs); m.renderOrder = 2;
   przypnij(rig, rig.kosci.head, m, "plasterNosa2110");
 }
