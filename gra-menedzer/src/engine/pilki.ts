@@ -6,6 +6,8 @@ import type { StanGry } from "./types";
 import { tozsamoscMeczu } from "./realizmMeczu/oprawaRozgrywek";
 import { producentKlubu } from "./generatorReklamStroju/sponsorzyKlubu";
 import { pilkaRozgrywek, type PilkaMeczu, type TozsamoscPilki } from "./pilkaRozgrywek";
+import { pilkaEdycji } from "./pilkaRozgrywek/edycje";
+export { pilkaEdycji } from "./pilkaRozgrywek/edycje";
 export { pilkaRozgrywek, barwyNaMecz, idPilkiRozgrywek, PILKI, PILKI_ZPN, decyzjaPilkiZimowej, czyPilkaZimowa, type PilkaMeczu, type DecyzjaPilkiZimowej } from "./pilkaRozgrywek";
 
 type MeczP = Pick<MeczLive, "dom" | "gosc" | "poziom" | "puchar">;
@@ -17,6 +19,7 @@ export function pilkaDlaMeczu(s: StanGry, m: MeczP): PilkaMeczu {
 
 /** Piłka dla gotowej tożsamości rozgrywek (scena 3D liczy ją raz — także mecze świata reprezentacji) i gospodarza. */
 export function pilkaDlaTozsamosci(s: StanGry, t: TozsamoscPilki, klubDomId?: string): PilkaMeczu {
+  try { const e = pilkaEdycji(s, t); if (e) return e; } catch { /* bez danych edycji — piłka z katalogu */ }
   const kd = klubDomId ? s.kluby[klubDomId] : undefined;
   let producent: string | undefined; try { producent = kd ? producentKlubu(s, kd) : undefined; } catch { producent = undefined; }
   return pilkaRozgrywek(t, { nazwa: kd?.nazwa, producent });

@@ -42,7 +42,7 @@ for (let zi = 0; zi < ZIAREN; zi++) {
       for (const m of p.maskotki) ok(svgOk(m.obraz.svg), `${k} ${rok}: zły SVG maskotki ${m.imie}`);
       if (!p.generowana) continue;
       nGen++;
-      ok(p.maskotki.length === (p.wpis.org === "MKOl" ? 0 : d.kraje.length === 2 ? 2 : 1), `${k} ${rok}: liczba maskotek ${p.maskotki.length} przy ${d.kraje.length} gospodarzach`);
+      ok(p.maskotki.length === (p.maskotki[0]?.prawdziwa ? p.maskotki.length : d.kraje.length === 2 ? 2 : 1), `${k} ${rok}: liczba maskotek ${p.maskotki.length} przy ${d.kraje.length} gospodarzach`);
       for (const m of p.maskotki) {
         ok(/^[A-ZŁŻ][a-ząćęłńóśźżãí]{3,13}$/.test(m.imie), `${k} ${rok}: imię maskotki „${m.imie}”`);
         const kol = imiona.get(m.imie); ok(kol == null, `${k}: maskotka ${m.imie} powtórzona (${kol} i ${rok})`); imiona.set(m.imie, rok);

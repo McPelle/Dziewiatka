@@ -47,6 +47,9 @@ const KONF_PILKI: Record<string, string> = { CONMEBOL: "CONMEBOL", CAF: "CAF", A
 // półfinały, mecz o 3. miejsce i finał (nie „1/8 finału”, nie „ćwierćfinał”, nie „Finały” LN)
 const POZNIEJ = /półfina|o 3\.? miejsce|o trzecie|(^|[\s—-])fina[łl](?![a-ząęóśżźćńy])/i;
 
+/** Półfinały, mecz o 3. miejsce i finał — wersja finałowa piłki. */
+export const czyFazaFinalowa = (etap: string) => POZNIEJ.test(etap);
+
 /** Id piłki z katalogu dla rozgrywek (null — piłka gospodarza). */
 export function idPilkiRozgrywek(t: TozsamoscPilki): string | null {
   switch (t.rodzaj) {

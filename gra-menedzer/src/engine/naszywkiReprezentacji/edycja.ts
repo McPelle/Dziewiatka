@@ -5,6 +5,7 @@
 import { CYKL } from "../gospodarzeTurniejow/turnieje";
 import { decyzja, nowyCtx } from "../gospodarzeTurniejow/generator";
 import { gospodarze } from "../gospodarzeTurniejow/stan";
+import { gospodarzRegionalny } from "../gospodarzeTurniejow/regionalne";
 import type { KluczT } from "../gospodarzeTurniejow/typy";
 import { nazwaKraju } from "../generatorSwiataReprezentacji/kraje";
 import type { StanGry } from "../types";
@@ -27,7 +28,7 @@ type StanG = Partial<StanGry> | undefined;
 const CTX_ZAPAS = nowyCtx("swiat-reprezentacji");
 /** Gospodarze edycji (kody FIFA): ze stanu gry (decyzje kariery), bez stanu — z generatora z ziarnem stałym. */
 export function gospodarzeR(r: RozgrywkaR, rok: number | undefined, s?: StanG): string[] {
-  if (!r.cykl || !rok) return [];
+  if (!rok) return []; if (!r.cykl) return gospodarzRegionalny(s, r.klucz, rok);
   try {
     const d = s && (s as StanGry).kluby ? gospodarze(s as StanGry, r.cykl as KluczT, rok) : r.cykl === "lnf" ? null : decyzja(CTX_ZAPAS, r.cykl as KluczT, rok);
     return d?.kraje ?? [];

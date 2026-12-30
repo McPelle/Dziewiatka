@@ -16,12 +16,12 @@ export function TozsamoscEdycji({ p, bezLogo = false }: { p: PelnaEdycja | null;
     <View style={[st.wiersz, { justifyContent: "center", alignItems: "flex-end", gap: 14, flexWrap: "wrap" }]}>
       {!bezLogo ? <LogoEdycji o={p.logo} wys={96} /> : null}
       {p.naszywka ? <View style={{ alignItems: "center" }}><LogoEdycji o={p.naszywka} wys={40} /><Text style={[st.maly, { fontSize: 10.5, color: K.szary }]}>rękaw</Text></View> : null}
-      {p.generowana ? p.maskotki.map((m) => <View key={m.imie} style={{ alignItems: "center" }}>
+      {p.maskotki.length ? p.maskotki.map((m) => <View key={m.imie} style={{ alignItems: "center" }}>
         <Image source={{ uri: m.obraz.uri }} style={{ width: 62 * (m.obraz.w / m.obraz.h), height: 62 }} resizeMode="contain" accessibilityLabel={`Maskotka ${m.imie}`} />
         <Text style={[st.maly, { fontSize: 11.5, fontWeight: "800" }]}>{m.imie}</Text>
       </View>) : null}
     </View>
-    {p.generowana && p.wpis.org !== "MKOl" ? <>
+    {p.generowana ? <>
       <Text style={[st.maly, { fontSize: 12, marginTop: 4, textAlign: "center", fontStyle: "italic" }]}>„{toz.haslo.en}” — {toz.haslo.pl}</Text>
       {p.maskotki.map((m) => <Text key={m.imie} style={[st.maly, { fontSize: 11.5, marginTop: 2 }]}>Maskotka: {m.opis}</Text>)}
     </> : null}

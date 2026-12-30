@@ -1,0 +1,41 @@
+// GP1: każda edycja rozgrywek kadr (seniorzy, kobiety, U-23…U-15; sześć konfederacji) ma gospodarza, własną naszywkę i własną piłkę
+// w barwach naszywki — bez granicy lat (do 2400); do tego piłki sezonów LM/LE/LK i lig.  npx tsx scripts/pilki-edycji/tester.ts
+import { nowaGra } from "../../src/engine/swiat";
+import { KATALOG, obrazEdycji, gospodarzeR, pelnaEdycjaWpisu, tozWizualna } from "../../src/engine/naszywkiReprezentacji";
+import { CYKL } from "../../src/engine/gospodarzeTurniejow/turnieje";
+import { pilkaDlaTozsamosci } from "../../src/engine/pilki";
+const DO = 2400, BEZ = new Set(["afc:asean", "fifa:finalissima", "uefa:lnF"]); // dwumecze / teren neutralny / gospodarz znany po ćwierćfinałach
+const s = nowaGra("Test"); let zle = 0; const ok = (w: boolean, t: string) => { if (!w) { zle++; console.log("✗ " + t); } };
+const wiersze: string[] = []; let edycji = 0;
+for (const w of KATALOG) {
+  if (w.typ === "towarzyski" || w.typ === "kampania" || w.typ === "wyroznienie") continue;
+  const c = w.cykl ? (CYKL as Record<string, { rok: (r: number) => boolean }>)[w.cykl] : null, turniej = w.typ === "turniej" || w.typ === "finaly";
+  for (const kat of w.kat) {
+    const naz = new Map<string, number>(), mas = new Set<string>(), imi = new Set<string>(); let ileM = 0; const pil = new Set<string>(); let n = 0, bezG = 0, bezN = 0, pod = 0, barwy = 0, znane = 0, prev = "";
+    for (let rok = 2026; rok <= DO; rok++) {
+      if (c ? !c.rok(rok) : rok % 2 === 0) continue; n++; edycji++;
+      const gosp = gospodarzeR(w, rok, s), o = obrazEdycji({ klucz: w.klucz, rok, gosp, kat }, "naszywka", w);
+      if (turniej && !gosp.length && !BEZ.has(w.klucz)) bezG++; if (!o) bezN++; else { const wid = o.svg.replace(/(id="|url\(#|href="#)[^")]+/g, "$1"); naz.set(wid, (naz.get(wid) ?? 0) + 1); } // sam widoczny rysunek, bez ukrytych identyfikatorów;
+      for (const m of pelnaEdycjaWpisu(s, w, rok, gosp).maskotki) { ileM++; mas.add(m.obraz.svg); imi.add(m.imie); }
+      const p = pilkaDlaTozsamosci(s, { klucz: `repr:${w.repr}:${kat}:${rok}:${w.skrot ?? ""}`, rodzaj: "reprezentacja", poziom: 1, zpn: "", nazwa: w.nazwa,
+        kadra: { repr: w.repr, kat, konf: w.konf[0] === "*" ? undefined : w.konf[0], skrot: w.skrot, etap: "faza grupowa" } } as never);
+      if (!p.id.startsWith("edycja:")) { znane++; prev = p.wzor; continue; }
+      if (p.wzor === prev) pod++; prev = p.wzor; pil.add(`${p.model}|${p.wzor}|${JSON.stringify(p.barwy)}`);
+      const pal = tozWizualna(w, rok, turniej ? gosp : []).paleta; if (![p.barwy.p1, p.barwy.p2, p.barwy.p3].some((x) => pal.includes(x))) barwy++;
+    }
+    const nz = `${w.klucz}/${kat}`;
+    ok(!bezG, `${nz}: ${bezG} edycji bez gospodarza`); ok(!bezN, `${nz}: ${bezN} edycji bez naszywki`);
+    ok(pil.size === n - znane, `${nz}: piłki powtarzają się (${pil.size} z ${n - znane})`); ok(!pod, `${nz}: ten sam wzór piłki pod rząd ${pod}×`); ok(!barwy, `${nz}: ${barwy} piłek bez barwy naszywki`);
+    ok(naz.size === n, `${nz}: naszywki powtarzają się (${naz.size} z ${n})`);
+    ok(mas.size === ileM && imi.size === ileM && ileM >= n, `${nz}: maskotki — ${ileM}, różnych rysunków ${mas.size}, różnych imion ${imi.size}, edycji ${n}`);
+    wiersze.push(`${nz.padEnd(20)} ${w.typ.padEnd(10)} edycji ${String(n).padStart(3)} · naszywek różnych ${String(naz.size).padStart(3)} · piłek różnych ${String(pil.size).padStart(3)} · piłka prawdziwa ${znane}`);
+  }
+}
+if (process.argv.includes("--tabela")) console.log(wiersze.join("\n"));
+// kluby i ligi: co sezon inna piłka od 2027/28, prawdziwa w 2026/27
+for (const t of [["LM:ligowa", "uefa"], ["LE:ligowa", "uefa"], ["LK:ligowa", "uefa"], ["liga:PKO BP Ekstraklasa", "liga", 1], ["liga:Betclic 1. Liga", "liga", 2]] as const) {
+  const z = new Set<string>(); for (let r = 2026; r < 2126; r++) { const p = pilkaDlaTozsamosci({ ...s, sezon: r } as never, { klucz: t[0], rodzaj: t[1], poziom: t[2] ?? 1, nazwa: t[0], barwyZrodla: ["#0a2a66", "#c8102e"] } as never); z.add(p.nazwa + JSON.stringify(p.barwy)); if (r === 2026) ok(!p.id.startsWith("edycja:"), `${t[0]}: 2026/27 bez prawdziwej piłki`); }
+  ok(z.size === 100, `${t[0]}: ${z.size} różnych piłek na 100 sezonów`);
+}
+console.log(zle ? `BŁĘDY: ${zle}` : `OK — ${wiersze.length} rozgrywek i kategorii, ${edycji} edycji do ${DO} r., każda z własną piłką; z własną naszywką i maskotką; turnieje także z gospodarzem`);
+process.exit(zle ? 1 : 0);
