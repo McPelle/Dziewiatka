@@ -54,7 +54,7 @@ export function nowyNadruk(o: { lekka?: boolean; /** numer z przodu koszulki: ś
       const c = document.createElement("canvas"); c.width = W; c.height = Hp; const g = c.getContext("2d", { willReadFrequently: true }); if (!g) return;
       g.fillStyle = "#000000"; g.fillRect(0, 0, W, Hp);
       const y = (m: number) => ((N.pole.gora - m) / N.pole.wys) * Hp, x = W / 2;
-      const pisz = (t: string, wzor: string, z: { y: number; wys: number; maxSzer: number }, grub: number) => { const { H, dy } = miara(g, wzor, p.kroj, z.wys * s), yy = y(z.y) + dy, maxW = z.maxSzer * s;
+      const pisz = (t: string, wzor: string, z: { y: number; wys: number; maxSzer: number }, grub: number) => { const m0 = miara(g, wzor, p.kroj, z.wys * s), maxW = z.maxSzer * s; g.save(); g.font = fontKroju(p.kroj, m0.H); const ile = maxW / Math.max(1, g.measureText(t).width); g.restore(); const niz = ile < 0.7 ? Math.max(0.74, ile / 0.7) : 1 /* długie nazwisko: litery trochę niższe (przepisy: 5,5–7,5 cm), dopiero potem węższe — kreski zostają grube i czytelne */, H = m0.H * niz, yy = y(z.y) + m0.dy * niz;
         if (p.obwodka) tekstKrojem(g, t, x, yy, H, p.kroj, "#00ff00", { obw: "#00ff00", grubObw: grub, maxW });
         g.globalCompositeOperation = "lighter"; tekstKrojem(g, t, x, yy, H, p.kroj, "#ff0000", { maxW }); g.globalCompositeOperation = "source-over"; };
       if (p.nazwisko?.trim()) pisz(p.nazwisko.trim().toLocaleUpperCase("pl-PL"), "E", N.nazwisko, 0.12);
