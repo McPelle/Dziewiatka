@@ -90,7 +90,7 @@ function minutaDodatkowa(R: Rozstrzygniecie, z: HalaSceny["zrodlo"], min: number
 
 /** Źródło sceny przedłużone o dogrywkę i karne; mecz bez rozstrzygnięcia — bez zmian. */
 export function halaZRozstrzygnieciem(m: MeczFP, h: HalaSceny): HalaSceny {
-  const R = (m as MeczZRozstrzygnieciem).roz3d; if (!R) return h; const z = h.zrodlo; let przed: MinutaFP | null = null;
+  const R = (m as MeczZRozstrzygnieciem).roz3d, z = { ...h.zrodlo, zolte: m.zolte, fauleLigi: m.fa }; if (!R) return { ...h, zrodlo: z }; let przed: MinutaFP | null = null;
   return { ...h, zrodlo: { ...z, dlugosc: dlugoscMeczu(R), roz3d: R, minuta: (min: number) => { const w = min < R.minut ? (z.minuta(min) as MinutaFP) : minutaDodatkowa(R, z, min, (przed ??= z.minuta(R.minut - 1) as MinutaFP)); if (min < R.minut) przed = w; return w; } } as HalaSceny["zrodlo"] };
 }
 export const rozstrzygniecieZrodla = (z: unknown): Rozstrzygniecie | undefined => (z as { roz3d?: Rozstrzygniecie } | undefined)?.roz3d;
@@ -102,8 +102,14 @@ export const seriaNaZywo = { w: [0, 0] as [number, number], trwa: false };
 export function napisPoOkresie(m: MeczFP, okres: number): string | null {
   const R = (m as MeczZRozstrzygnieciem).roz3d; if (!R?.dogrywka || okres < R.okresy) return null; const n = okres - R.okresy, C = R.dogrywka.czesci; return n === 0 ? `KONIEC CZASU GRY · DOGRYWKA ${C.length > 1 ? `${C.length} × ${C[0]}` : C[0]} MIN` : `KONIEC ${n}. CZĘŚCI DOGRYWKI`;
 }
-/** Zegar trwającego meczu [s czystej gry od początku]; null — nie ma meczu na nowym silniku. */
-export const zegarBoiska: { s: (() => number) | null } = { s: null };
+/** Liczby z boiska trwającego meczu; `s` — czysty czas gry [s] (null — nie ma meczu na nowym silniku). Belka i plansza statystyk pokazują to, co było widać. */
+export interface StatyBoiska { strz: [number, number]; cel: [number, number]; rozne: [number, number]; faule: [number, number]; bloki: [number, number]; slupki: [number, number]; zolte: [number, number]; czerwone: [number, number]; /** posiadanie gospodarzy 0..1 */ pos: number }
+export const zegarBoiska: { s: (() => number) | null; /** faule akumulowane w tym okresie (hala) */ akum?: () => [number, number]; staty?: () => StatyBoiska } = { s: null };
+/** Wiersze planszy statystyk z boiska (etykieta, gospodarze, goście, udział gospodarzy na pasku); null — mecz na dotychczasowym silniku. */
+export function statystykiZBoiska(dysc: Dyscyplina, etap: "przerwa" | "koniec", okres: number): { naglowek: string; wiersze: { etykieta: string; dom: string; gosc: string; udzial: number }[] } | null {
+  const S = zegarBoiska.s && zegarBoiska.staty?.(); if (!S) return null; const w = (etykieta: string, [a, b]: [number, number]) => ({ etykieta, dom: String(a), gosc: String(b), udzial: a + b > 0 ? a / (a + b) : 0.5 }), p = Math.round(S.pos * 100);
+  return { naglowek: etap === "koniec" ? "STATYSTYKI MECZU" : dysc === "futsal" ? "STATYSTYKI · 1. POŁOWA" : `STATYSTYKI · PO ${okres}. TERCJI`, wiersze: [{ etykieta: "POSIADANIE PIŁKI", dom: `${p}%`, gosc: `${100 - p}%`, udzial: S.pos }, w("STRZAŁY", S.strz), w("STRZAŁY CELNE", S.cel), w("STRZAŁY ZABLOKOWANE", S.bloki), w("SŁUPKI I POPRZECZKI", S.slupki), w("RZUTY ROŻNE", S.rozne), w("FAULE", S.faule), ...(S.zolte[0] + S.zolte[1] ? [w("ŻÓŁTE KARTKI", S.zolte)] : []), ...(S.czerwone[0] + S.czerwone[1] ? [w("CZERWONE KARTKI", S.czerwone)] : [])] };
+}
 /** Okres i zegar na belce w minucie `min` meczu: czas do końca okresu odliczany co sekundę, jak na tablicy hali; w serii karnych wynik rzutów. */
 export function belkaMeczu(dysc: Dyscyplina, R: Rozstrzygniecie | undefined, min: number): { okres: string; czas: string } | null {
   const okr = dysc === "futsal" ? 20 : 12, m = Math.max(0, min), C = R ? chwilaMeczu(R, m) : ({ co: "gra" } as const); if (C.co === "karne") return { okres: "karne", czas: `${seriaNaZywo.w[0]}:${seriaNaZywo.w[1]}` };
@@ -111,4 +117,4 @@ export function belkaMeczu(dysc: Dyscyplina, R: Rozstrzygniecie | undefined, min
   const zost = Math.ceil(Math.max(1, Math.min(dl * 60, dl * 60 - (zg - od * 60)))); return { okres: C.co === "gra" ? `${nr + 1}. ${dysc === "futsal" ? "połowa" : "tercja"}` : R!.dogrywka!.czesci.length > 1 ? `dogrywka ${nr + 1}` : "dogrywka", czas: `${Math.floor(zost / 60)}:${String(zost % 60).padStart(2, "0")}` };
 }
 export const wSerii = (m: MeczFP, min: number) => { const R = (m as MeczZRozstrzygnieciem).roz3d; return !!R && chwilaMeczu(R, min).co === "karne"; };
-export const belkaTV = <T extends { okres: string; czas: string }>(dysc: Dyscyplina, m: MeczFP, min: number, t: T): T => ({ ...t, ...(belkaMeczu(dysc, (m as MeczZRozstrzygnieciem).roz3d, min) ?? {}) });
+export const belkaTV = <T extends { okres: string; czas: string }>(dysc: Dyscyplina, m: MeczFP, min: number, t: T): T => ({ ...t, ...(dysc === "futsal" && zegarBoiska.s && zegarBoiska.akum ? { faule: zegarBoiska.akum() } : {}), ...(belkaMeczu(dysc, (m as MeczZRozstrzygnieciem).roz3d, min) ?? {}) });

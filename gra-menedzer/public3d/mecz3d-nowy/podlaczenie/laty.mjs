@@ -108,9 +108,10 @@ export const LATY = {
     { opis: "minuty dogrywki i karnych", szukaj: "  return { hala, dyscyplina: { ...profil,", zamien: "  return { hala: halaZRozstrzygnieciem(m, hala), dyscyplina: { ...profil," },
   ],
   "src/ui/futsalPlaza/transmisjaFP.ts": [
-    { opis: "napisy i belka dogrywki: import", szukaj: 'import type { StanGry } from "../../engine/types";', zamien: `import type { StanGry } from "../../engine/types";\nimport { belkaTV, napisPoOkresie, wSerii } from ${JSON.stringify(ROZSTRZYGNIECIE)};` },
+    { opis: "napisy i belka dogrywki: import", szukaj: 'import type { StanGry } from "../../engine/types";', zamien: `import type { StanGry } from "../../engine/types";\nimport { belkaTV, napisPoOkresie, statystykiZBoiska, wSerii } from ${JSON.stringify(ROZSTRZYGNIECIE)};` },
     { opis: "napis po czasie gry i po części dogrywki", szukaj: '  napisOkresu(okres: number) { return this.t.L.dysc === "futsal" ?', zamien: '  napisOkresu(okres: number) { return napisPoOkresie(this.t.m, okres) ?? this.t.L.dysc === "futsal" ?' },
     { opis: "gol z serii karnych nie zmienia wyniku meczu", szukaj: '    const j = z.strona === "dom" ? 0 : 1; this.wynik[j] =', zamien: '    if (wSerii(this.t.m, this.min)) return null;\n    const j = z.strona === "dom" ? 0 : 1; this.wynik[j] =' },
+    { opis: "statystyki z boiska: rożne, zablokowane, słupki, żółte, posiadanie", szukaj: '    if (this.p.statystyki === "brak") return null;', zamien: '    if (this.p.statystyki === "brak") return null; const zywe = statystykiZBoiska(this.t.L.dysc, etap, this.okres); if (zywe) return zywe;' },
     { opis: "zegar belki co do sekundy, dogrywka, karne", szukaj: "    return { ...baza, ga: this.wynik[0], gb: this.wynik[1], okres:", zamien: "    return belkaTV(this.t.L.dysc, this.t.m, this.min, { ...baza, ga: this.wynik[0], gb: this.wynik[1], okres:" },
     { opis: "zegar belki co do sekundy: koniec", szukaj: "...(fut ? { faule: [...this.fauleAkum] as [number, number] } : {}) };\n  }", zamien: "...(fut ? { faule: [...this.fauleAkum] as [number, number] } : {}) });\n  }" },
   ],
