@@ -160,7 +160,7 @@ const MALARZE: Partial<Record<WzorPilki, Malarz>> = {
   },
   // Gwiazda (IV i V liga oraz finał pucharu w Małopolsce): sześć czteroramiennych gwiazd z cienkich pasków, dwie połówki ramienia w przeciwnym
   // tonie, dwanaście białych rombów z turkusową obwódką i czarnymi narożnikami — zdjęcia sportano.pl, umowa malopolskizpn.pl
-  senzor(x, y, z) {
+  wiatrak(x, y, z) {
     blisko(S_OKTA2, x, y, z); const f = Math.atan2(L.y, L.x), s = Math.PI / 2, f0 = (((f + s / 2) % s) + s) % s - s / 2, g = Math.abs(f0), ta = Math.tan(Math.min(1.3, L.a)), px = ta * Math.cos(g), py = ta * Math.sin(g);
     const T = 1.4142, vx = 0.222, dl = Math.hypot(T - vx, vx), wy = 0.075 * Math.sin(Math.PI * Math.min(1, Math.max(0, (px - vx) / (T - vx)))), sd = ((px - vx) * vx + (py - vx) * (T - vx)) / dl - wy, dk = 1 / (1 + ta * ta) * 1.35 + 0.12, e = sd * dk; // < 0 wnętrze gwiazdy
     const gr = 0.008 + 0.022 * (1 - smooth(vx, 1.15, px)), wn = Math.abs(px - vx) * dk; O.szew = 1 - smooth(0.003, 0.012, Math.abs(e - 0.004));
@@ -339,7 +339,7 @@ export const maMalarza = (w: WzorPilki): boolean => !!MALARZE[w];
 /** Ustawienie wzoru: pole na znak marki (u = 0,25) i na znak rozgrywek (u = 0,5) trafia w jasne miejsce, tak jak na zdjęciach. */
 const UKOS = new Set<WzorPilki>(["jubileusz", "gwiazdy", "odlamki", "cyklon"]);
 const K1: V[] = [N(1, -1, 0), N(1, 1, -2), N(1, 1, 1)], K2: V[] = [N(-1, 1, 0), [0, 0, 1], N(1, 1, 0)]; // K2 — romb gwiazdy na wprost, czubkami w pionie
-const obrotWzoru = (w: WzorPilki): V[] | null => OBROTY[w] ?? (w === "senzor" ? K2 : UKOS.has(w) ? K1 : null);
+const obrotWzoru = (w: WzorPilki): V[] | null => OBROTY[w] ?? (w === "wiatrak" ? K2 : UKOS.has(w) ? K1 : null);
 
 /** Indeks barwy (0–4) w kierunku — dla testów i podpisu wzoru; undefined, gdy wzór jest tylko w wzory.ts. */
 /** Jasność miejsca (0 — barwa, 1 — tło) dla dowolnego obrotu — do doboru OBROTY. */

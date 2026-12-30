@@ -19,14 +19,14 @@ import { PILKI, type BarwyPilki, type WzorPilki } from "./katalog";
 import { czyFazaFinalowa, idPilkiRozgrywek, pilkaRozgrywek, type PilkaMeczu, type TozsamoscPilki } from "./index";
 
 /** Wzory paneli dla piłek edycji (bez „klasycznego” — ten zostaje piłce gospodarza meczu towarzyskiego). */
-const WZORY_E: WzorPilki[] = ["trojfala", "skrzydla", "geometria", "zellij", "szprychy", "romby", "jubileusz", "linie", "odlamki", "lukowa", "gwiazdy", "kanciasta", "szlif", "polewa", "kola", "cyklon", "mimas", "topografia", "senzor"];
+const WZORY_E: WzorPilki[] = ["trojfala", "skrzydla", "geometria", "zellij", "szprychy", "romby", "jubileusz", "linie", "odlamki", "lukowa", "gwiazdy", "kanciasta", "szlif", "polewa", "kola", "cyklon", "mimas", "topografia", "wiatrak"];
 /** Dostawca piłek organizatora — ten sam w seniorach, młodzieży, kobietach, hali i na plaży. */
 const DOSTAWCA: Record<string, ProducentPilki> = { FIFA: "adidas", UEFA: "adidas", "UEFA-CONMEBOL": "adidas", MKOl: "adidas", CONMEBOL: "puma", CAF: "puma", AFC: "kelme", CONCACAF: "molten", BSWW: "puma" };
 /** Ostatni rok potwierdzonej umowy: FIFA — do MŚ 2030; pozostali — najbliższe edycje z katalogu. */
 const DOSTAWCA_DO: Record<string, number> = { FIFA: 2030, UEFA: 2028, "UEFA-CONMEBOL": 2027, MKOl: 2028, CONMEBOL: 2027, CAF: 2027, AFC: 2027, CONCACAF: 2027, BSWW: 2027 };
 /** Dostawca piłek edycji kadr — ta sama reguła w meczu i na ekranach turniejów. */
 const dostawcaEdycji = (w: RozgrywkaR, rok: number, gosp: string[]): ProducentPilki => { const o = w.klucz === "uefa:ebsl" ? "BSWW" : w.org; return dostawcaKadr({ klucz: w.klucz, org: o, rok, gosp, dzis: DOSTAWCA[o], znanaDo: DOSTAWCA_DO[o] ?? 0 }); };
-const NAZWY_E = ["Fala", "Iskra", "Zenit", "Szlak", "Horyzont", "Kometa", "Rytm", "Płomień", "Orbita", "Zorza", "Nurt", "Mozaika", "Wicher", "Latawiec", "Kompas", "Echo", "Szczyt", "Promień", "Kaskada"];
+const NAZWY_E = ["Fala", "Iskra", "Zenit", "Szlak", "Horyzont", "Kometa", "Rytm", "Płomień", "Mgławica", "Zorza", "Nurt", "Mozaika", "Wicher", "Latawiec", "Kompas", "Echo", "Szczyt", "Promień", "Kaskada"];
 const fnv = (t: string) => { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
 /** Ostatni rok (kadry: rok edycji; kluby i ligi: rok startu sezonu), dla którego katalog ma prawdziwą albo ostatnią znaną piłkę. */
 const ZNANA_DO: Record<string, number> = { MS: 2026, MSfinal: 2026, EURO: 2024, EUROfinal: 2024, LN: 2027, LNel: 2028, AFC: 2027, CAF: 2027, CONMEBOL: 2026, CONCACAF: 2027 };

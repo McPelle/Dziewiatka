@@ -94,15 +94,15 @@ const KADRY: { r: RR; fazy: string[]; ocz: (f: string) => string | null }[] = []
     { r: R("kontynentalny", "Puchar Narodów OFC 2028", "Puchar Narodów OFC 2028", "OFC", "OFC", "A", 2028), fazy: ["Finał"], ocz: () => "neutralna" },
     { r: R("eliminacjeKontynentalne", "el. PNA 2027", "Eliminacje PNA 2027", "CAF", "CAF", "A", 2026), fazy: ["Grupa C — 4. kolejka"], ocz: () => "CAF" },
     { r: R("eliminacjeKontynentalne", "el. Puchar Azji 2027", "Eliminacje Pucharu Azji 2027", "AFC", "AFC", "A", 2026), fazy: ["Runda 3"], ocz: () => "AFC" },
-    { r: R("olimpijski", "IO 2028", "Turniej olimpijski 2028", "FIFA", "FIFA", "U23", 2028), fazy: FAZY_T, ocz: () => "neutralna" },
-    { r: R("msU20", "MŚ U-20 2027", "Mistrzostwa Świata U-20 2027", "FIFA", "FIFA", "U20", 2027), fazy: FAZY_T, ocz: () => "neutralna" },
-    { r: R("msU17", "MŚ U-17 2027", "Mistrzostwa Świata U-17 2027", "FIFA", "FIFA", "U17", 2027), fazy: FAZY_T, ocz: () => "neutralna" },
-    { r: R("turniejU21", "EURO U-21 2027", "EURO U-21 2027", "UEFA", "UEFA", "U21", 2027), fazy: FAZY_T, ocz: () => "neutralna" },
-    { r: R("turniejU19", "EURO U-19 2027", "EURO U-19 2027", "UEFA", "UEFA", "U19", 2027), fazy: ["Grupa A — 1. kolejka", "Półfinał", "Finał"], ocz: () => "neutralna" },
-    { r: R("turniejU17", "EURO U-17 2027", "EURO U-17 2027", "UEFA", "UEFA", "U17", 2027), fazy: ["Grupa A — 1. kolejka", "Finał"], ocz: () => "neutralna" },
-    { r: R("eliminacjeU21", "el. EURO U-21 2027", "Eliminacje EURO U-21 2027", "UEFA", "UEFA", "U21", 2026), fazy: ["Grupa D — 6. kolejka"], ocz: () => "neutralna" },
-    { r: R("eliminacjeU19", "el. EURO U-19 2027", "Eliminacje EURO U-19 2027", "UEFA", "UEFA", "U19", 2026), fazy: ["Runda 1 — grupa 3", "Runda elitarna"], ocz: () => "neutralna" },
-    { r: R("eliminacjeU17", "el. EURO U-17 2027", "Eliminacje EURO U-17 2027", "UEFA", "UEFA", "U17", 2026), fazy: ["Runda 1 — grupa 5", "Runda 2"], ocz: () => "neutralna" },
+    { r: R("olimpijski", "IO 2028", "Turniej olimpijski 2028", "FIFA", "FIFA", "U23", 2028), fazy: FAZY_T, ocz: () => "mlodziez" },
+    { r: R("msU20", "MŚ U-20 2027", "Mistrzostwa Świata U-20 2027", "FIFA", "FIFA", "U20", 2027), fazy: FAZY_T, ocz: () => "mlodziez" },
+    { r: R("msU17", "MŚ U-17 2027", "Mistrzostwa Świata U-17 2027", "FIFA", "FIFA", "U17", 2027), fazy: FAZY_T, ocz: () => "mlodziez" },
+    { r: R("turniejU21", "EURO U-21 2027", "EURO U-21 2027", "UEFA", "UEFA", "U21", 2027), fazy: FAZY_T, ocz: () => "mlodziez" },
+    { r: R("turniejU19", "EURO U-19 2027", "EURO U-19 2027", "UEFA", "UEFA", "U19", 2027), fazy: ["Grupa A — 1. kolejka", "Półfinał", "Finał"], ocz: () => "mlodziez" },
+    { r: R("turniejU17", "EURO U-17 2027", "EURO U-17 2027", "UEFA", "UEFA", "U17", 2027), fazy: ["Grupa A — 1. kolejka", "Finał"], ocz: () => "mlodziez" },
+    { r: R("eliminacjeU21", "el. EURO U-21 2027", "Eliminacje EURO U-21 2027", "UEFA", "UEFA", "U21", 2026), fazy: ["Grupa D — 6. kolejka"], ocz: () => "mlodziez" },
+    { r: R("eliminacjeU19", "el. EURO U-19 2027", "Eliminacje EURO U-19 2027", "UEFA", "UEFA", "U19", 2026), fazy: ["Runda 1 — grupa 3", "Runda elitarna"], ocz: () => "mlodziez" },
+    { r: R("eliminacjeU17", "el. EURO U-17 2027", "Eliminacje EURO U-17 2027", "UEFA", "UEFA", "U17", 2026), fazy: ["Runda 1 — grupa 5", "Runda 2"], ocz: () => "mlodziez" },
     { r: R("towarzyski", "", "Mecze towarzyskie", "UEFA", "UEFA", "A", 2026), fazy: ["towarzyski"], ocz: () => null },
     { r: R("towarzyski", "", "Mecze towarzyskie", "UEFA", "UEFA", "U21", 2026), fazy: ["towarzyski"], ocz: () => null },
   );
@@ -214,7 +214,7 @@ log("\n══ 3. PIŁKI MECZOWE 2026/27 ══");
   const podp = wz.map((w) => podpisWzoru(w, 24).map((x) => x.toFixed(2)).join(","));
   spr(new Set(podp).size === wz.length || wz.length - new Set(podp).size <= 1, `wzory paneli są różne (${wz.length} wzorów, ${new Set(podp).size} różnych podpisów)`);
   // ZPN z badania
-  const zpnBad: [string, string, string | null][] = [ ["pomorskie", "4liga", "odlamki"], ["warmińsko-mazurskie", "4liga", "odlamki"], ["dolnośląskie", "4liga", "odlamkiKp"], ["śląskie", "4liga", null], ["wielkopolskie", "4liga", null], ["mazowieckie", "okregowa", null]];
+  const zpnBad: [string, string, string | null][] = [ ["pomorskie", "4liga", "odlamki"], ["warmińsko-mazurskie", "4liga", "odlamki"], ["dolnośląskie", "4liga", "odlamkiKp"], ["śląskie", "4liga", "zpn:SLA:liga"], ["wielkopolskie", "4liga", "zpn:WLKP:liga"], ["mazowieckie", "okregowa", "cyklonMaz"]];
   for (const [woj, sz, ocz] of zpnBad) {
     const z = Object.values(ZPN).find((x) => x.woj === woj)!;
     const ligaZ = katalog.find((t) => t.rodzaj === "liga" && szczebelRozgrywek(t) === sz && t.zpn === z.kod);
@@ -239,7 +239,7 @@ for (const w of wiersze.filter((x, i, a) => a.findIndex((y) => y.pilka.id === x.
 async function mecze() {
   log("\n══ 5. PARYTET TRYBÓW (menedżer gospodarza / gościa / zawodnik) I DETERMINIZM ══");
   const { SCENARIUSZE, przygotujScen } = await import("../oprawa-tv/scenariusze");
-  const OCZ: Record<string, string | null> = { ekstraklasa: "ekstraklasa", "1liga": "1liga", "2liga": "2liga", "3liga": "3liga", pp_116: "pp", pp_final: "ppfinal", superpuchar: "sp", lm_elim: "LM", lm_liga: "LM", le_puchar: "LE", lk_po: "LK", kadra_pl: "LNel", kadra_ms_final: "MSfinal", kadra_pna: "CAF", kadra_euro: "EURO", kadra_tow: null, sparing: null };
+  const OCZ: Record<string, string | null> = { ekstraklasa: "ekstraklasa", "1liga": "1liga", "2liga": "2liga", "3liga": "3liga", pp_116: "pp", pp_final: "ppfinal", superpuchar: "sp", lm_elim: "LM", lm_liga: "LM", le_puchar: "LE", lk_po: "LK", kadra_pl: "edycja:uefa:eqMs:2030:", kadra_ms_final: "edycja:fifa:ms:2030:MAR-ESP-POR:final" /* GP1: edycja bez znanej piłki — własna */, kadra_pna: "CAF", kadra_euro: "edycja:uefa:euro:2028:ENG-SCO-WAL-IRL", kadra_tow: null, sparing: null };
   for (const sc of SCENARIUSZE) {
     cisza(); let d; try { d = await przygotujScen(sc); } catch (e) { glos(); spr(false, `${sc.id}: scenariusz (${(e as Error).message})`); continue; } glos();
     const { s, m } = d;

@@ -26,7 +26,7 @@ export type WzorPilki =
   // projekty gry dla polskich rozgrywek (zwiazki.ts, 2.2.0) — każdy inny układ
   | "fale" | "wiry" | "pierscienie" | "smigla" | "szewrony" | "platki" | "luski" | "blyskawice" | "splot" | "arlekin" | "plaster" | "wstegi"
   // odtworzone ze zdjęć prawdziwych piłek (malowanie.ts)
-  | "mimas" | "cyklon" | "topografia" | "polewa" | "senzor" | "pedzel" | "kola" | "fasety" | "warstwy" | "koronka" | "szyb" | "parzenica" | "korona"
+  | "mimas" | "cyklon" | "topografia" | "polewa" | "wiatrak" | "pedzel" | "kola" | "fasety" | "warstwy" | "koronka" | "szyb" | "parzenica" | "korona"
   | "klasyczny";  // klasyczne 32 panele z ciemnymi pięciokątami (piłka gospodarza / neutralna)
 
 export type PewnoscPilki = "potwierdzone" | "prawdopodobne" | "przeciek" | "ostatnia edycja" | "niepotwierdzone";
@@ -68,7 +68,7 @@ export const PILKI: Record<string, PilkaDef> = { ...PILKI_PL, ...Object.fromEntr
   // Kujawsko-Pomorski ZPN, V liga → klasa B: ta sama rodzina co w IV lidze, wersja niebieska — zdjęcie kpzpn.pl
   P("odlamkiNieb", "adidas", "Odłamek Liga", "odlamki", B("#f6f6f6", "#1f3fb0", "#e2231a", "#15161a", "#b9bcc4"), "potwierdzone"),
   // Małopolski ZPN: IV i V liga oraz finał pucharu — zdjęcia malopolskizpn.pl i sportano.pl (3 sezony od 2026/27)
-  P("senzor", "erima", "Czujnik Gwiazda", "senzor", B("#f6f6f4", "#1f2624", "#b3b7ba", "#1fae93", "#c9ccd0"), "potwierdzone"),
+  P("wiatrak", "erima", "Czujnik Gwiazda", "wiatrak", B("#f6f6f4", "#1f2624", "#b3b7ba", "#1fae93", "#c9ccd0"), "potwierdzone"),
   // Mazowiecki ZPN: liga okręgowa → klasa B — zdjęcia mzpn.pl (biel, granat, złoto, grafit)
   P("cyklonMaz", "keeza", "Cyklon", "cyklon", { ...B("#f8f8f6", "#1b2f5e", "#c79a2e", "#e0c062", "#b9bec8"), p4: "#6d7684" }, "potwierdzone"),
   // ——— UEFA kluby ———

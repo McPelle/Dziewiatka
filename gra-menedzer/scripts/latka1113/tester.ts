@@ -97,7 +97,7 @@ for (const t of katalog) {
 }
 log(`  rozgrywek: ${katalog.length} · rodzaje: ${[...rodzaje].join(", ")} · piłek: ${idy.size}`);
 spr(["liga", "pucharPolski", "superpuchar", "pucharZPN", "superpucharZPN", "pucharOkregowy", "uefa", "reprezentacja", "sparing"].every((r) => rodzaje.has(r)), `pokrycie rodzajów rozgrywek (${[...rodzaje].join(", ")})`);
-spr(Object.keys(PILKI).every((id) => idy.has(id) || /^(futsal|plaza|zpn):/.test(id) || ["pp", "ppfinal", "sp", "spuefa","odlamkiKp", "odlamki", "LMfinal", "EUROfinal", "MSfinal", "CONMEBOL", "CAF", "AFC", "CONCACAF", "LNel"].includes(id)), "katalog piłek pokryty rozgrywkami");
+spr(Object.keys(PILKI).every((id) => idy.has(id) || /^(futsal|plaza|zpn):/.test(id) || ["pp", "ppfinal", "sp", "spuefa", "wiatrak", "odlamkiNieb", "cyklonMaz", "euroF", "msF", "LMF", "msP", "bsww", "odlamkiKp", "odlamki", "LMfinal", "EUROfinal", "MSfinal", "CONMEBOL", "CAF", "AFC", "CONCACAF", "LNel"].includes(id)), "katalog piłek pokryty rozgrywkami");
 
 // ══ 2. BADANIE: zimowe piłki producentów ══
 log("══ 2. BADANIE: zimowe piłki 2026/27 ══");

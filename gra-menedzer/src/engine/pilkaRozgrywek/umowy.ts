@@ -13,7 +13,7 @@ const KONIEC: Record<string, number> = { centralne: 2028, "hala:pzpn": 2029, "zp
 const PUCHAROWI = new Set<string>(["jako", "macron", "erima", "redbox", "keeza"]);
 const PRODUCENCI = Object.keys(PRODUCENT_NA_MARKE).sort() as ProducentPilki[];
 /** Wzory do nowych umów związków: przesunięcie o tę samą liczbę zachowuje różnicę ligi, pucharu i superpucharu. */
-const WZORY_UMOW: WzorPilki[] = ["fale", "smigla", "pierscienie", "platki", "szewrony", "warstwy", "luski", "plaster", "szyb", "fasety", "blyskawice", "splot", "koronka", "parzenica", "arlekin", "wstegi", "korona", "cyklon", "odlamki", "senzor"];
+const WZORY_UMOW: WzorPilki[] = ["fale", "smigla", "pierscienie", "platki", "szewrony", "warstwy", "luski", "plaster", "szyb", "fasety", "blyskawice", "splot", "koronka", "parzenica", "arlekin", "wstegi", "korona", "cyklon", "odlamki", "wiatrak"];
 const fnv = (t: string) => { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= h >>> 15; h = Math.imul(h, 2246822519); return (h ^ (h >>> 13)) >>> 0; };
 
 /** Klucz umowy dla piłki z katalogu (null — organizator spoza Polski: UEFA, FIFA…). */
@@ -32,8 +32,10 @@ export function umowaPilki(klucz: string, dzis: ProducentPilki, sezon: number): 
     u = { klucz, producent: nowa ? inni[fnv(`marka|${klucz}|${u.do}`) % inni.length] : u.producent, od: u.do + 1, do: u.do + 3 + ((h >>> 8) % 2), zmiana: u.zmiana + (nowa ? 1 : 0), nr: u.nr + 1 }; }
   if (PAM.size > 4000) PAM.clear(); PAM.set(k, u); return u;
 }
-/** Kadry (decyzja gracza 30.12): każdy turniej — własna umowa gospodarza na tę edycję (gospodarz wybiera partnera, który dostarcza piłki);
- *  rozgrywki bez gospodarza (eliminacje, Liga Narodów) — umowa organizatora na cztery lata. `znanaDo` — do tego roku prawdziwy dostawca. */
+/** Kadry (decyzja gracza 30.12): każdy turniej ma własną umowę na tę edycję, zawartą przy wyborze gospodarza. Stroną jest organizator — piłki na
+ *  turniej finałowy dostarcza wyłącznie on (regulaminy UEFA: EURO 2026–28 art. 50.03, U-19 i Liga Narodów art. 46.03, futsal EURO art. 34.03).
+ *  Rozgrywki bez gospodarza (eliminacje, Liga Narodów) — umowa organizatora na cztery lata. Na piłce tylko znak rozgrywek, organizatora
+ *  i producenta, żadnych reklam (IFAB, Przepis 2). `znanaDo` — do tego roku prawdziwy dostawca. */
 export function dostawcaKadr(o: { klucz: string; org: string; rok: number; gosp: string[]; dzis?: ProducentPilki; znanaDo: number }): ProducentPilki {
   if (o.dzis && o.rok <= o.znanaDo) return o.dzis;
   const k = o.gosp.length ? `turniej|${o.klucz}|${o.rok}|${o.gosp.join("-")}` : `organizator|${o.org}|${Math.floor((o.rok - 2027) / 4)}`;

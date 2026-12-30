@@ -39,7 +39,7 @@ export const PILKI_ZPN: { woj: string; szczeble: Szczebel[]; id: string }[] = [
   { woj: "dolnośląskie", szczeble: ["4liga"], id: "odlamkiKp" },
   { woj: "kujawsko-pomorskie", szczeble: ["4liga"], id: "odlamkiKp" },
   { woj: "kujawsko-pomorskie", szczeble: ["5liga", "okregowa", "A", "B", "C"], id: "odlamkiNieb" },
-  { woj: "małopolskie", szczeble: ["4liga", "5liga"], id: "senzor" },
+  { woj: "małopolskie", szczeble: ["4liga", "5liga"], id: "wiatrak" },
   { woj: "mazowieckie", szczeble: ["okregowa", "A", "B", "C"], id: "cyklonMaz" },
 ];
 
@@ -82,7 +82,7 @@ export function idPilkiRozgrywek(t: TozsamoscPilki): string | null {
     }
     case "pucharPolski": return /:final$/.test(t.klucz) ? "ppfinal" : "pp";
     case "superpuchar": return "sp";
-    case "pucharZPN": case "pucharOkregowy": if (t.zpn === "MZPN" && t.rodzaj === "pucharZPN" && /:final$/.test(t.klucz)) return "senzor"; // finał pucharu — piłka IV ligi (malopolskizpn.pl)
+    case "pucharZPN": case "pucharOkregowy": if (t.zpn === "MZPN" && t.rodzaj === "pucharZPN" && /:final$/.test(t.klucz)) return "wiatrak"; // finał pucharu — piłka IV ligi (malopolskizpn.pl)
       return t.zpn ? pilkaZwiazku(t.zpn, "puchar") : null;
     case "superpucharZPN": return t.zpn ? pilkaZwiazku(t.zpn, "superpuchar") : null;
     default: return null; // sparing: piłka gospodarza
