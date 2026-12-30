@@ -41,6 +41,7 @@ export const UJECIA = {
   murawa: { kamera: () => ({ poz: [10, 0.35, 6], cel: [2, 0.05, -1], fov: 38 }), sceny: ["dzien", "deszcz", "snieg"] },
   trybuna: { kamera: () => ({ poz: [6, 3.2, -28], cel: [10, 5.2, -46], fov: 38 }), sceny: ["dzien", "noc"] },
   lawka: { kamera: () => ({ poz: [-13, 1.9, 29], cel: [-15, 0.95, 38.5], fov: 40 }), sceny: ["dzien"] },
+  lawka2: { kamera: () => ({ poz: [-12.4, 1.5, 34.2], cel: [-14.6, 1.0, 38.5], fov: 36 }), sceny: [] }, // miny rezerwowych z bliska
   narozny: { kamera: () => ({ poz: [-56, 9, 40], cel: [10, 3, -10], fov: 55 }), sceny: ["dzien", "noc", "deszcz", "snieg"] },
   lot: { kamera: () => ({ poz: [-190, 120, 210], cel: [0, 0, 0], fov: 42 }), sceny: ["dzien", "noc"] },
 };

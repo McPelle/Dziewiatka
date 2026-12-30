@@ -521,7 +521,7 @@ function przygotujMaterial(m: THREE.Material, p: ParametryTwarzy, trybWlosow = 1
       .replace("roughnessFactor = zPolysk(roughnessFactor);", "#ifdef SKORA_4K\n  roughnessFactor = mix(mix(roughnessFactor, mix(0.62, 0.47, gTwZ.b) * (1.0 + (0.5 - gTwN.b) * 0.25) /* sucha skóra: na nosie i czole miękki odblask, nie mokra kreska (pomiary skóry: szorstkość 0,45–0,6); pot i deszcz dodają połysk niżej */, gTwW), 0.86, gTwWl);\n#endif\n  roughnessFactor = zPolysk(roughnessFactor);\n#ifndef SKORA_4K\n  if (uOczy3d > 0.5) roughnessFactor *= 1.0 - 0.45 * strefaT(vTw);\n#endif\n  roughnessFactor *= 1.0 - 0.45 * uSkMokro; diffuseColor.rgb *= 1.0 - 0.08 * uSkMokro; // 2.1.20: mokra skóra w deszczu\n#ifdef SKORA_4K\n  roughnessFactor = mix(roughnessFactor, 0.06, gKrW); diffuseColor.rgb *= 1.0 - gKrC;\n#endif\n  if (uOczy3d > 0.5) roughnessFactor = mix(roughnessFactor, 0.12, zMenisk(vTw)); // G50: film łzowy na brzegu powieki — ostry, wilgotny blik")
       .replace("vec3 twarzKolor(vec3 alb){", GLSL_AO_TWARZY + "float strefaT(vec3 p){ float ax = abs(p.x); return clamp((smoothstep(0.0, 0.04, p.y) * smoothstep(0.075, 0.05, p.y) * smoothstep(0.06, 0.03, ax) + exp(-pow(ax / 0.008, 2.0) - pow((p.y + 0.02) / 0.022, 2.0)) + 0.7 * exp(-pow((ax - 0.045) / 0.014, 2.0) - pow((p.y + 0.03) / 0.01, 2.0)) + 2.0 * exp(-pow(ax / 0.015, 2.0) - pow((p.y + 0.0775) / 0.0045, 2.0))) * smoothstep(-0.01, 0.02, p.z), 0.0, 1.0); }\nvec3 twarzKolor(vec3 alb){");
   };
-  mat.customProgramCacheKey = () => (mW ? "twarzModelu86lw" : "twarzModelu86") + (s4 ? "s4" : "");
+  mat.customProgramCacheKey = () => (mW ? "twarzModelu87lw" : "twarzModelu87") + (s4 ? "s4" : "");
   mat.userData.twarz = uni;
   if (!s4) oznaczTSL(mat, "twarz", uni); // P16: port WebGPU (portyPostaci.ts — ta sama funkcja twarzy w TSL)
   return mat;
@@ -819,25 +819,31 @@ function oczyPostaci4k(root: THREE.Object3D, p: ParametryTwarzy, nowe: THREE.Mat
         sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vPO;").replace("#include <begin_vertex>", uG ? "#include <begin_vertex>\nvPO = (galkaM() * vec4(position, 1.0)).xyz; // cień powieki zostaje przy powiece" : "#include <begin_vertex>\nvPO = position;");
         sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform vec3 uTecz;\nuniform float uSrodek;\nvarying vec3 vPO;")
           .replace("#include <map_fragment>", `#ifdef USE_MAP
-vec4 tO = texture2D(map, vMapUv);
+// źrenica w dziennym świetle: ok. 2,5–3 mm (w teksturze 36% tęczówki, jak o zmroku) — wzór włókien rozciągnięty do środka
+vec2 cI = distance(vMapUv, vec2(0.2881, 0.7080)) < distance(vMapUv, vec2(0.7051, 0.2949)) ? vec2(0.2881, 0.7080) : vec2(0.7051, 0.2949), dI = vMapUv - cI; float rI = length(dI) / 0.11523, rI2 = rI < 0.27 ? rI * 1.27 : 0.37 + (rI - 0.27) * 0.863;
+vec4 tO = textureGrad(map, rI < 1.0 ? cI + dI * (rI2 / max(rI, 1e-4)) : vMapUv, dFdx(vMapUv), dFdy(vMapUv));
 float rT = 1.0 - pow(tO.b, 0.4545), gT = tO.r; // tekstura sRGB → B z powrotem w skali liniowej promienia
 vec3 srodek = mix(uTecz, vec3(0.42, 0.27, 0.1), uSrodek);
-vec3 tecz = mix(srodek, uTecz, smoothstep(0.3, 0.62, rT)) * (0.12 + 0.98 * gT);
-tecz *= (1.0 - 0.78 * smoothstep(0.68, 0.97, rT)) * smoothstep(0.0, 0.03, rT); // ciemna obwódka tęczówki z miękkim brzegiem; źrenica (rT = 0) czarna
+vec3 tecz = mix(srodek, uTecz, smoothstep(0.15, 0.5, rT)) * (0.25 + 1.0 * gT);
+tecz *= 1.95 * (1.0 - 0.82 * smoothstep(0.80, 0.99, rT)) * smoothstep(0.265, 0.30, rI); // rogówka zbiera światło jak soczewka: na zdjęciach w dzień widać kolor tęczówki, ciemny, cienki rąbek i czarną źrenicę
 vec3 bial = mix(tO.rgb * vec3(0.70, 0.645, 0.60), vec3(0.2, 0.18, 0.17), clamp(tO.a * 300.0, 0.0, 1.0)); /* białko nie jest białe: na zdjęciach ma jasność skóry policzka albo mniejszą */ // brzeg maski: rąbek, nie kodowane kanały
 diffuseColor.rgb *= mix(bial, tecz, tO.a);
 #endif
 // okluzja oczodołu (gałka w pozycji spoczynkowej modelu: środek ±0,0329 / 1,7691): cień powieki górnej i rzęs, ciemniejsze kąciki
 float dyO = vPO.y - 1.7691, dxO = abs(abs(vPO.x) - 0.0329);
-diffuseColor.rgb *= (1.0 - 0.45 * smoothstep(-0.0022, 0.0034, dyO)) * (1.0 - 0.5 * smoothstep(0.0018, 0.0046, dyO)) * (1.0 - 0.22 * smoothstep(-0.0028, -0.0058, dyO)) * (1.0 - 0.5 * smoothstep(0.0055, 0.0135, dxO)); // cień górnej powieki i rzęs na gałce, ciemniejsze kąciki`)
+float cpO = (1.0 - 0.45 * smoothstep(-0.0022, 0.0034, dyO)) * (1.0 - 0.5 * smoothstep(0.0018, 0.0046, dyO)) * (1.0 - 0.22 * smoothstep(-0.0028, -0.0058, dyO)) * (1.0 - 0.5 * smoothstep(0.0055, 0.0135, dxO)); // cień górnej powieki i rzęs na gałce, ciemniejsze kąciki
+#ifdef USE_MAP
+cpO = mix(cpO, sqrt(cpO), 0.7 * tO.a); // tęczówka leży głębiej i dostaje światło przez całą rogówkę: cień powieki słabszy niż na białku
+#endif
+diffuseColor.rgb *= cpO;`)
           // 2.1.20 (E2, oczy wg N10 — „martwe”): wilgotny refleks (catchlight) w układzie kamery — ostry blik źródła światła u góry z boku
           // i miękki połysk filmu łzowego; blik rogówki z mapy otoczenia/światła kierunkowego bywał niewidoczny (kąt, brak mapy). Pod powieką
           // górną (dyO > 0) wygaszony — cień powieki na gałce zostaje. Lustro TSL: portyPostaci.oczy4k (emissiveNode)
           .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
-{ vec3 nO = normalize(normal); float ckl = pow(max(dot(nO, normalize(vec3(-0.14, 0.05, 0.99))), 0.0), 1900.0) * 0.8; // jeden mały blik (ok. 1 mm), nie szklista plama
+{ vec3 nO = normalize(normal); float ckl = pow(max(dot(nO, normalize(vec3(-0.115, 0.055, 0.992))), 0.0), 1200.0) * 1.35; // jeden jasny blik przy górnym brzegu źrenicy (ok. 1,2 mm), nie szklista plama
 
   totalEmissiveRadiance += vec3(ckl) * (1.0 - smoothstep(0.004, 0.007, vPO.y - 1.7691)); }`); doklejOsloneOka(sh, "galka", "vPO.y - 1.7691"); };
-      mat.customProgramCacheKey = () => (uG ? "oczy4k-14g" : "oczy4k-14"); oznaczTSL(mat, "oczy4k", { uTecz: uT, uSrodek: uS, ...(uG ?? {}) }); /* port WebGPU: portyPostaci.oczy4k */ mat.userData.oczy4k = true; nowe.push(mat); m.material = mat; m.receiveShadow = false; // cień powieki = okluzja w shaderze (mapa cieni na małej gałce dawała pasy)
+      mat.customProgramCacheKey = () => (uG ? "oczy4k-15g" : "oczy4k-15"); oznaczTSL(mat, "oczy4k", { uTecz: uT, uSrodek: uS, ...(uG ?? {}) }); /* port WebGPU: portyPostaci.oczy4k */ mat.userData.oczy4k = true; nowe.push(mat); m.material = mat; m.receiveShadow = false; // cień powieki = okluzja w shaderze (mapa cieni na małej gałce dawała pasy)
     } else if (c === "Rzesy") {
       const zr = m.material as THREE.Material; if (zr.userData.oczy4k) return;
       // rzęsy: kolor włosów przyciemniony (rzęsy są ciemniejsze od włosów; siwieją późno), lekki połysk keratyny

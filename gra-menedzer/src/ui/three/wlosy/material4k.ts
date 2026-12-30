@@ -27,7 +27,7 @@ void RE_Direct_Wlos(const in IncidentLight directLight, const in vec3 geometryPo
   vec3 T1 = normalize(T + N * (0.06 + los * 0.22)), T2 = normalize(T - N * (0.1 - los * 0.22)); float osl = mix(0.25, 1.0, gWl.y) * clamp(nl * 1.6 + 0.45, 0.0, 1.0);
   float s1 = wlPolysk(T1, V, L, 120.0), s2 = wlPolysk(T2, V, L, 26.0); vec3 E = directLight.color;
   reflectedLight.directDiffuse += E * roz * mix(0.62, 1.0, gWl.y) * BRDF_Lambert(gKolW);
-  reflectedLight.directSpecular += E * osl * (vec3(s1) * 0.018 + sqrt(gKolW) * s2 * 0.06) * (1.0 + 0.8 * gBryla) * (1.0 - 0.75 * gDred); if (gBryla > 0.5) { float nh = max(0.0, dot(N, normalize(L + V))); reflectedLight.directSpecular += E * max(0.0, nl) * (0.030 * pow(nh, 10.0) + 0.035 * pow(nh, 46.0)) * (1.0 - 0.9 * gDred); } // połysk na wypukłości splotu
+  reflectedLight.directSpecular += E * osl * (vec3(s1) * 0.018 + sqrt(gKolW) * s2 * 0.06) * mix(1.9, 1.0, smoothstep(0.01, 0.06, dot(gKolW, vec3(0.3, 0.55, 0.15)))) /* czarne włosy: połysk widać na nich najmocniej */ * (1.0 + 0.8 * gBryla) * (1.0 - 0.75 * gDred); if (gBryla > 0.5) { float nh = max(0.0, dot(N, normalize(L + V))); reflectedLight.directSpecular += E * max(0.0, nl) * (0.030 * pow(nh, 10.0) + 0.035 * pow(nh, 46.0)) * (1.0 - 0.9 * gDred); } // połysk na wypukłości splotu
   float pr = pow(clamp(dot(-V, L), 0.0, 1.0), 5.0); reflectedLight.directDiffuse += E * pr * sqrt(gKolW) * gKolW * 1.4 * mix(1.0, 0.4, gWl.y); } // pod światło: brzeg fryzury świeci
 #undef RE_Direct
 #define RE_Direct RE_Direct_Wlos
@@ -68,5 +68,5 @@ nasada = mix(nasada, max(nasada, 0.92), clamp(dot(diffuseColor.rgb, vec3(0.3, 0.
       .replace("#include <normal_fragment_begin>", "#include <normal_fragment_begin>\n#ifdef DOUBLE_SIDED\nnormal *= faceDirection; nonPerturbedNormal = normal;\n#endif // normalna pasma jest promieniowa (jedna bryła fryzury) — odwrócona na spodniej stronie karty dawała czarne łaty w jasnych włosach")
       .replace("#include <aomap_fragment>", "#include <aomap_fragment>\n{ float jasW = smoothstep(0.035, 0.16, dot(diffuse, vec3(0.3, 0.55, 0.15))); /* jasne włosy w cieniu: światło błądzi między włosami i wychodzi ciepłe — bez tego boki blond fryzury były szarą łatą */ { vec3 aH = reflectedLight.indirectDiffuse / max(diffuseColor.rgb, vec3(1e-3)); float iH = dot(aH, vec3(0.3, 0.6, 0.1)); reflectedLight.indirectDiffuse = diffuseColor.rgb * mix(aH, iH * vec3(1.04, 1.0, 0.94), 0.8); } /* odbicie trawy i nieba: jasne włosy w cieniu robiły się zielonkawe, brązowe niebieskawe (inne niż malowane boki obok) */ reflectedLight.indirectDiffuse *= 1.25 * mix(mix(0.7, 1.0, gWl.y) * min(1.0, 0.45 + 0.55 * nasada), 1.0, 0.7 * jasW) * mix(vec3(1.0), vec3(2.1, 1.75, 1.35), jasW); } reflectedLight.indirectSpecular *= 0.12 * gWl.y;");
   };
-  m.customProgramCacheKey = () => "wlosy4k-15" + (kolorWierzch ? "c" : "") + (loki ? "l" : ""); return m;
+  m.customProgramCacheKey = () => "wlosy4k-16" + (kolorWierzch ? "c" : "") + (loki ? "l" : ""); return m;
 }

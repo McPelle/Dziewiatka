@@ -119,6 +119,8 @@ Przebudowa siatek: `node scripts/postac4k/lod_zdejmij.mjs` (model bez dalszych p
 
 **Starzenie, juniorzy, transfery, eskorta, marynarka (30.12.2026, SR1, OD42).** Ta sama osoba w wieku 20/25/30/40 lat: zakola, zarost, siwizna włos po włosie od skroni w górę — zdjęcie `18-starzenie.jpg`. Juniorzy z generatora gry się nie powtarzają (`scripts/grafika4k/juniorzy.ts`: 1200 osób, powtórzone DNA 0). Po kupnie, wypożyczeniu, powrocie i sprzedaży awatar, karta i model 3D mają ten sam komplet nowego klubu (`scripts/awatar-transfer/tester.ts`). Dzieci z eskorty mają dziecięce proporcje twarzy (`twarzParametry.DZIECIECE`) i te same dane skóry na dalszych planach co dorośli (`dzieckoLod`). Marynarka: jedna linia od talii do bioder, krojone ramię, bez krawata — plisa z guzikami (`odziez4k`).
 
+**Oczy, usta, proporcje (30.12.2026, uwagi do arkusza 13).** Tęczówka z widocznym kolorem, wąskim ciemnym brzegiem i mniejszą źrenicą (`twarzModelu`, `oslonaOka`). Usta luźno zamknięte, kąciki u każdego inne. Skrajne połączenia czoła, żuchwy i środka twarzy mieszczą się w normach (`proporcjeWNormie`). Cień jasnej skóry neutralny — `kolorSkory` pilnuje teraz obu stron: ani zieleni, ani cegły. Plaster na nosie na wysokości z nosa tej osoby. Czarne włosy: ciemny brąz z odblaskiem.
+
 **WebGPU.** Twarz i włosy 4K celowo nie mają portu: scena z taką postacią zostaje na WebGL i wygląda wszędzie tak samo (`renderer/zgodnosc.ts`).
 
 Narzędzia: `scripts/grafika4k/arkusz3d.mjs` (arkusze butów, twarzy, osób i `kolorSkory`, ok. 30–60 s), `postac360.mjs` (zbliżenia postaci z każdej strony), `zrzuty.mjs`, `sesja.mjs`, `oczy.ts`, `podobienstwo.ts`, `sprawdz_laty.mjs` (czy łatki nowego silnika nakładają się na bieżące `src/`).

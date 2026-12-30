@@ -29,7 +29,7 @@ vec3 skoraJednolita(vec3 alb, float jas){
  *  barwa otoczenia wyrównana do ciepłej, odbicie trawy ledwo widoczne; ciepłego światła wieczoru nie rusza. Ciemna karnacja: w słabym świetle (cień trybun) jaśniejsza, jak doświetlenie twarzy
  *  przez realizatora, a w jasnym zostaje głęboki odcień osoby: dawne stałe, ciepłe doświetlenie rozjaśniało ją na każdym planie i dodawało czerwieni (pomarańczowy brąz).
  *  Wspólne dla twarzy, rąk, nóg i dalszych planów. `maska` — ile piksel ma skóry (włosy i zarost na skórze: 0 — sama barwa bez doświetlenia). */
-export const swiatloKarnacji = (maska = "1.0"): string => `{ float mK = ${maska}, dK = 1.0 - smoothstep(0.035, 0.20, dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1))); vec3 aK = reflectedLight.indirectDiffuse / max(diffuseColor.rgb, vec3(1e-3)); float iK = dot(aK, vec3(0.3, 0.6, 0.1)), sK = dot(reflectedLight.indirectSpecular, vec3(0.3, 0.6, 0.1)); aK = mix(aK, iK * mix(vec3(1.07, 0.99, 0.89), vec3(1.09, 0.97, 0.91), 1.0 - dK), 0.8 * smoothstep(1.16, 1.02, aK.r / max(aK.g, 1e-3))); dK *= mK; reflectedLight.indirectDiffuse = diffuseColor.rgb * aK * (1.0 + dK * mix(1.05, 0.15, smoothstep(0.3, 0.9, iK))); reflectedLight.indirectSpecular = mix(reflectedLight.indirectSpecular, vec3(sK), 0.7); }`;
+export const swiatloKarnacji = (maska = "1.0"): string => `{ float mK = ${maska}, dK = 1.0 - smoothstep(0.035, 0.20, dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1))); vec3 aK = reflectedLight.indirectDiffuse / max(diffuseColor.rgb, vec3(1e-3)); float iK = dot(aK, vec3(0.3, 0.6, 0.1)), sK = dot(reflectedLight.indirectSpecular, vec3(0.3, 0.6, 0.1)); aK = mix(aK, iK * mix(vec3(1.07, 0.99, 0.89), vec3(1.035, 0.985, 0.985), 1.0 - dK), 0.8 * smoothstep(1.16, 1.02, aK.r / max(aK.g, 1e-3))); vec3 bK = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1))), 0.16 * (1.0 - dK)); /* jasna skóra w cieniu: mniej nasycona, nie ceglasta */ dK *= mK; reflectedLight.indirectDiffuse = bK * aK * (1.0 + dK * mix(1.05, 0.15, smoothstep(0.3, 0.9, iK))); reflectedLight.indirectSpecular = mix(reflectedLight.indirectSpecular, vec3(sK), 0.7); }`;
 const smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 /** To samo co GLSL_SKORA_JEDNOLITA, na CPU (kolor liniowy). */
 export function skoraJednolitaCPU(alb: THREE.Color, jas: number): THREE.Color {
@@ -75,7 +75,7 @@ export function doklejSkore(m: THREE.Material, st: StanSkory): void {
       .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n  roughnessFactor *= (1.0 - 0.45 * uSkMokro) * (1.0 - 0.38 * smoothstep(0.25, 0.9, uSkPotC)); // mokra skóra: deszcz, pot po wysiłku")
       .replace("#include <aomap_fragment>", "#include <aomap_fragment>\n" + swiatloKarnacji());
   };
-  m.customProgramCacheKey = () => klucz() + "|skj12";
+  m.customProgramCacheKey = () => klucz() + "|skj13";
   if ("roughness" in m) (m as THREE.MeshStandardMaterial).roughness = SZORSTKOSC_SKORY;
   m.needsUpdate = true;
 }
