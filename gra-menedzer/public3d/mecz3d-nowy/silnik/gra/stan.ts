@@ -5,7 +5,7 @@ import { noweCialo, type Starcie } from "../../../../src/ui/mecz3d/rdzen/ciala";
 import { nowaPilka, type StanPilki, type V3 } from "../../../../src/ui/mecz3d/rdzen/pilka";
 import { H, Los, STYL_ZWYKLY, type Cialo, type P2, type Strona, type Styl, type Umiejetnosci } from "./model";
 import type { Blok } from "./siBezPilki";
-import type { Wejscie } from "./gracz";
+import type { Wejscie } from "./wejscie";
 import type { PlanRuchu } from "./ruch";
 
 /** Dwie małe gry mają własne silniki; brak — 11 × 11. */

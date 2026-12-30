@@ -15,6 +15,7 @@ import { nowySilnik } from "./gra/silniki";
 import { nowyZaw, type StanMeczu, type Zaw, type Zdarzenie } from "./gra/stan";
 import type { MalaGra } from "./gra/stan";
 import { planZagrania, PROG_SPRINTU, type Polecenie } from "./gra/gracz";
+import type { Plan } from "./gra/stan";
 import { dlKroku } from "./gra/ruch";
 import type { Kontakt, ObrazCiala } from "./obraz/cialo3d";
 import { ZapisRuchu } from "./obraz/zapisRuchu";
@@ -184,9 +185,9 @@ export class OdgrywaczGra implements Boisko {
   /** Gałka w układzie boiska; przy karnym i wolnym z bliska kamera stoi za strzelcem, więc gałka działa względem ekranu. */
   private galka(): { x: number; z: number } { const w = this.g.wzn, za = this.ujecieSfg() && w && w.typ !== "rozny" && this.t < this.sfgDo ? this.g.dr[w.sd].kier * this.f : 0; return { x: za ? -this.joy[1] * za : this.joy[0], z: za ? this.joy[0] * za : this.joy[1] }; }
   /** Dokąd poleci piłka, gdy gracz puści przycisk teraz (akcja i siła 0..1 jak w akcjaGracza): `id` adresata albo sam punkt na boisku (układ sceny, metry). Tylko odczyt — bez losu i bez wpływu na grę. null: to zagranie nie jest teraz możliwe. */
-  celZagrania(a: string, sila: number): { id: string | null; x: number; z: number; typ: string } | null { if (this.o.mala) return null; /* sterowanie palcem w hali i na plaży — osobny zestaw */
+  celZagrania(a: string, sila: number): { id: string | null; x: number; z: number; typ: string } | null {
     const g = this.g, z = g.ster, b = PRZYCISKI[a]; if (!z || g.czl === null || (g.wl !== z && g.trzyma !== z && g.wzn?.kto !== z) || !b || !/strzal|podanie|prostopadle|gora/.test(b)) return null;
-    const p = planZagrania(g as Gra, z, { b, sila }, this.galka()); return p ? { id: p.odbiorca ?? null, x: p.cel[0] * this.f, z: p.cel[2] * this.f, typ: p.typ } : null; }
+    const p = this.o.mala ? (g as unknown as { planGracza: (...a: unknown[]) => Plan | null }).planGracza(z, { b, sila }, this.galka()) : planZagrania(g as Gra, z, { b, sila }, this.galka()); return p ? { id: p.odbiorca ?? null, x: p.cel[0] * this.f, z: p.cel[2] * this.f, typ: p.typ } : null; }
 
   krok(dt: number) {
     const g = this.g; if (this.zlec && this.nagrywaj && g.faza === "stop" && g.nast && g.tFazy >= g.nast.czas - 0.06 && this.t - this.zlec.t <= 6) { if ((this.czekaNaScene += dt) < 0.5) return; this.zlec = null; } this.czekaNaScene = 0; // chwila na odebranie powtórki przez scenę

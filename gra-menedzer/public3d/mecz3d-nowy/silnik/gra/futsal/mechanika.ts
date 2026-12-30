@@ -134,7 +134,7 @@ export function slizgTrafia(g: GraHali, z: Zaw, a: Extract<Akcja, { r: "wslizg" 
 /** Ile metrów przed linią: 0,6 m przy dalekiej piłce, ok. 1 m w polu strzału, z bliska wychodzi i skraca kąt. */
 export const przedLinia = (L: number) => { const P = MH.bramkarz.przed; return L > 9 ? lin(P[1], P[0], rampa(L, 9, 16)) : lin(P[2], P[1], rampa(L, 4, 9)); };
 export function bramkarz(g: GraHali, z: Zaw) {
-  const c = z.c, D = g.dr[z.sd], k = D.kier, gx = -HX * k, b = g.b, K = MH.bramkarz, los = g.los; if (z.a || z.stun > 0) return; if (g.trzyma === z && g.faza === "gra") { c.celV = 0; if (z.trzymaOd > (g.steruje(z) ? 3.2 : 0.55 + 1.5 * (1 - g.kontra(z.sd)))) g.wyrzuca(z); return; }
+  const c = z.c, D = g.dr[z.sd], k = D.kier, gx = -HX * k, b = g.b, K = MH.bramkarz, los = g.los; if (z.a || z.stun > 0) return; if (g.trzyma === z && g.faza === "gra") { c.celV = 0; if (z.trzymaOd > (g.steruje(z) || g.czl === z.sd ? 2.6 : 0.55 + 1.5 * (1 - g.kontra(z.sd)))) g.wyrzuca(z); return; }
   if (g.faza !== "gra") { const m = g.cele.get(z.id); if (g.wzn?.kto === z) return; if (m) g.idz(z, m[0], m[1]); else if (g.faza !== "gol") g.idz(z, gx + k * 1.5, 0); else c.celV = 0; return; } if (g.wl === z) return;
   const swoje = g.ost?.sd === z.sd && g.kopnal === g.ost && !g.strzal; if (swoje && !g.wl && (g.adresat === z || (H(z.prz.x - gx, z.prz.z) < 5 && Math.abs(b.v[0]) + Math.abs(b.v[2]) > 1))) { const p = z.prz, e = H(p.x - c.p[0], p.z - c.p[1]); g.idz(z, p.x, p.z, e < 0.3 ? 0.6 : kl(e / Math.max(0.12, p.t - 0.05), 1.5, 8), 1); return; } // podanie kolegi: przyjmuje nogą jak zawodnik z pola
   const v = predkosc(b), T = g.tor, lini = gx + k * Math.max(0.12, (c.p[0] - gx) * k + 0.1);
