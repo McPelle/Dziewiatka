@@ -85,6 +85,7 @@ gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
 1367/14;ZAGŁĘBIACY;haslo;C,V,R;B;obszycie;4.4;;P;;;
 1367/18;1921;haslo;R,C;Z;szachownica;1.2;;;;;
 1456/29;ZAGŁĘBIE SOSNOWIEC;klub;R,V,R,V,R,V,R,V;B;pasy_pion;4;;P;;;
+1389/32;BB;ekipa;C,V,B,R,C;B;pasy_poziom;3;gotyk;S1;;1997;
 @Piast Gliwice
 1471/20;STRAŻNICY MIASTA GLIWICKIEGO PIASTA;grupa;N,R,N;Z;pasy_poziom;10;;P;;;C
 1471/22;GLIWICZANIE;haslo;Z;R;gladka;6;;L;CENTRUM KOPERNIK MILENIUM OBROŃCÓW PSZCZYŃSKA SIKORNIK;ŚRÓDMIEŚCIE WÓJTOWA WIEŚ TRÓJKĄT TRYNEK WARYŃSKIEGO ZATORZE;N
@@ -226,7 +227,9 @@ gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
 @Arka Gdynia
 1431/9;ULTRAS;grupa;N,Z;Z;obszycie;2.6;;;;ARKA GDYNIA;
 @Sandecja Nowy Sącz
-1331/21;SĄDECKA DUMA;haslo;C,Z;B;obszycie;1.5;;S0;;;P
+1331/21;SĄDECKA DUMA;grupa;C,Z;B;obszycie;1.5;;S0;;;P
+1394/18;SĄCZERSI;grupa;C;B;gladka;1.2;;;;FOOTBALL FANATICS;
+1394/18;SANDECJA NOWY SĄCZ;klub;C;B;gladka;1.3;gotyk;;;;
 @Widzew Łódź
 1342/8;WARSZAWA;fanklub;R,B,R;R;pasy_poziom;3.6;;;;;C
 1327/46;WSCHÓD;dzielnica;C;R;gladka;4;;P;JEDNO OSIEDLE, JEDEN KLUB;;B
@@ -301,6 +304,8 @@ gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
 1472/33;CH.O.H. GROUP '05;ekipa;C,P;B;ramka;1;;;;;
 1472/24;1929;haslo;P,C;C;obszycie;3;;S2;;;
 1444/1;WSPIERAJ SWÓJ KLUB!;haslo;C,P;B;obszycie;6;;;;;
+1409/33;ULTRAS KSZO;grupa;P,C;C;obszycie;6;pedzel;;;;P
+1394/1;CHCE KSZO ZAWSZE RAZEM;haslo;P,C;B;obszycie;8;;;;;
 @Naprzód Jędrzejów
 1444/9;NAPRZÓD JĘDRZEJÓW;klub;Z;C;gladka;9;;S7;;;
 1444/18;Wiara Miasta Zegara;grupa;Z,C;B;szachownica;8;skrypt;;;;C
@@ -323,5 +328,28 @@ gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
 1446/18;Black Army;grupa;C;B;gladka;5;gotyk;S5;;;
 @ROW 1964 Rybnik
 1456/22;ROW RYBNIK;klub;V,B;B;obszycie;9;;;;;C
+1399/3;ZIELONO CZARNI;haslo;C;V;gladka;5;pedzel;S7;;;B
 @Polonia Przemyśl
 1461/4;LEGENDA PRZEMYSKIEGO GRODU;grupa;R,B,N;B;pasy_poziom;6;gotyk;LP;;;C
+@Wisłoka Dębica
+1393/20;KS WISŁOKA;klub;V,B,V,B,V,B,V,B,V;B;pasy_pion;5;gotyk;S2;;;C
+1409/38;ŁE;ekipa;C;B;gladka;2;gotyk;;;;
+@Igloopol Dębica
+1393/26;IGLOOPOL DĘBICA;klub;N,B;B;szachownica;6;gotyk;S8;IGLOOPOL W MOIM SERCU;;C
+1393/11;LUDZIE KOCHAJĄCY SPORT;grupa;J,B;C;obszycie;8;gotyk;;;;B
+1393/13;ULTRAS;grupa;N;B;gladka;3;pedzel;P;;MORSY;
+1393/22;IGLOOPOL;klub;N;B;gladka;5;;;;;
+@WTS Odra Wodzisław Śląski
+1399/34;MKS ODRA;klub;Z,N,R;N;pasy_poziom;2;;;;WODZISŁAW ŚLĄSKI;B
+@Kotwica Kołobrzeg
+1392/3;KOTWICA KOŁOBRZEG;klub;B;N;gladka;1.5;;S0;;;
+1392/15;KF;ekipa;C;B;gladka;3;;S1;;;
+@MKS Karlino
+1392/13;MKS KARLINO;klub;V,C;B;obszycie;4.4;gotyk;S3;;;C
+@Sparta Brodnica
+1388/17;SPARTANIE;grupa;C;Z;gladka;4.4;gotyk;;;;
+1388/10;ULTRAS SPARTA;grupa;Z,C,Z,C,Z;Z;pasy_pion;4.4;;;;;C
+@Unia Wąbrzeźno
+1388/28;CWA 1950;grupa;B,G;G;ramka;4;;;;;
+1388/29;Unia Wąbrzeźno;klub;B,J;C;obszycie;5;gotyk;S4;;;
+1388/14;UNIA PANY;haslo;N;B;gladka;5;;S4;;;

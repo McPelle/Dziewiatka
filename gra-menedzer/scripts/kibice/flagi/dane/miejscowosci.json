@@ -16,35 +16,11 @@
   "rok": null
  },
  {
-  "miejscowosc": "1945",
-  "rodzaj": "do sprawdzenia",
-  "klub": "Stomil Olsztyn",
-  "napis": "PIŁKARSKIE OSZOŁOMY / 1945 / FANATYCY Z MORĄGA",
-  "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
-  "rok": null
- },
- {
-  "miejscowosc": "AG",
-  "rodzaj": "do sprawdzenia",
-  "klub": "Arka Gdynia",
-  "napis": "AG / GROSSETO ITALIA",
-  "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
-  "rok": null
- },
- {
   "miejscowosc": "ALBERTYŃSKIE",
   "rodzaj": "osiedle",
   "klub": "Wisła Kraków",
   "napis": "NA PRZEKÓR TYM WSZYSTKIM, KTÓRZY SIĘ OBRAZILI / ALBERTYŃSKIE",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
- },
- {
-  "miejscowosc": "ARKA GDYNIA",
-  "rodzaj": "do sprawdzenia",
-  "klub": "Arka Gdynia",
-  "napis": "ARKA GDYNIA / ROZEWIE",
-  "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
   "rok": null
  },
  {
@@ -248,6 +224,14 @@
   "rok": null
  },
  {
+  "miejscowosc": "Chełm",
+  "rodzaj": "miasto",
+  "klub": "Widzew Łódź",
+  "napis": "ELITA CHEŁMA / WIERNI TYLKO TOBIE",
+  "zrodlo": "https://www.widzewtomy.net/flagi/",
+  "rok": null
+ },
+ {
   "miejscowosc": "Chełmno",
   "rodzaj": "miasto",
   "klub": "Arka Gdynia",
@@ -256,12 +240,20 @@
   "rok": null
  },
  {
-  "miejscowosc": "CHICAGO",
-  "rodzaj": "do sprawdzenia",
+  "miejscowosc": "Chicago (USA)",
+  "rodzaj": "miasto",
   "klub": "ŁKS Łomża",
   "napis": "CHICAGO",
   "zrodlo": "https://stadionowioprawcy.net/lks-lomza-stomil-olsztyn-16-11-2024/",
   "rok": 2024
+ },
+ {
+  "miejscowosc": "Chicago (USA)",
+  "rodzaj": "miasto",
+  "klub": "Wisła Kraków",
+  "napis": "FAN CLUB CHICAGO",
+  "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+  "rok": null
  },
  {
   "miejscowosc": "Chojnice",
@@ -408,20 +400,20 @@
   "rok": 2026
  },
  {
-  "miejscowosc": "CZERWIONKA",
-  "rodzaj": "do sprawdzenia",
-  "klub": "Ruch Chorzów",
-  "napis": "CZERWIONKA / TO WŁAŚNIE MY JESTEŚMY DUMĄ TEGO MIASTA...",
-  "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
- },
- {
   "miejscowosc": "Czerwionka-Leszczyny",
   "rodzaj": "miasto",
   "klub": "Górnik Zabrze",
   "napis": "CZERWIONKA-LESZCZYNY",
   "zrodlo": "https://www.kibice.net/galeria/1473-gornik-zabrze-legia-warszawa.html",
   "rok": 2026
+ },
+ {
+  "miejscowosc": "Czerwionka-Leszczyny",
+  "rodzaj": "miasto",
+  "klub": "Ruch Chorzów",
+  "napis": "CZERWIONKA / TO WŁAŚNIE MY JESTEŚMY DUMĄ TEGO MIASTA...",
+  "zrodlo": "https://www.niebiescy.pl/flagi.php",
+  "rok": null
  },
  {
   "miejscowosc": "Czyżyny",
@@ -504,8 +496,8 @@
   "rok": null
  },
  {
-  "miejscowosc": "DYWITY",
-  "rodzaj": "do sprawdzenia",
+  "miejscowosc": "Dywity",
+  "rodzaj": "miasto",
   "klub": "Stomil Olsztyn",
   "napis": "DYWITY",
   "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
@@ -544,110 +536,6 @@
   "rok": null
  },
  {
-  "miejscowosc": "ELITA CHEŁMA",
-  "rodzaj": "do sprawdzenia",
-  "klub": "Widzew Łódź",
-  "napis": "ELITA CHEŁMA / WIERNI TYLKO TOBIE",
-  "zrodlo": "https://www.widzewtomy.net/flagi/",
-  "rok": null
- },
- {
-  "miejscowosc": "ELITA PABIANIC",
-  "rodzaj": "do sprawdzenia",
-  "klub": "Widzew Łódź",
-  "napis": "ELITA PABIANIC / EPA",
-  "zrodlo": "https://www.widzewtomy.net/flagi/",
-  "rok": null
- },
- {
-  "miejscowosc": "EMIGRANTS",
-  "rodzaj": "do sprawdzenia",
-  "klub": "Wisła Kraków",
-  "napis": "GDZIEKOLWIEK NA OBCZYŹNIE / EMIGRANTS / WIERNI WIŚLE I OJCZYŹNIE",
-  "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
- },
- {
-  "miejscowosc": "F C WLKP",
-  "rodzaj": "do sprawdzenia",
-  "klub": "Widzew Łódź",
-  "napis": "W WIELKOPOLSCE MIESZKAMY / F C WLKP / WIDZEW W SERCACH MAMY",
-  "zrodlo": "https://www.widzewtomy.net/flagi/",
-  "rok": null
- },
- {
-  "miejscowosc": "F.C.B.'91",
-  "rodzaj": "do sprawdzenia",
-  "klub": "Widzew Łódź",
-  "napis": "F.C.B.'91",
-  "zrodlo": "https://www.widzewtomy.net/flagi/",
-  "rok": null
- },
- {
-  "miejscowosc": "FAN CLUB CHICAGO",
-  "rodzaj": "do sprawdzenia",
-  "klub": "Wisła Kraków",
-  "napis": "FAN CLUB CHICAGO",
-  "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
- },
- {
-  "miejscowosc": "FAN CLUB DEUTSCHLAND",
-  "rodzaj": "do sprawdzenia",
-  "klub": "Ruch Chorzów",
-  "napis": "FAN CLUB DEUTSCHLAND",
-  "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
- },
- {
-  "miejscowosc": "FAN CLUB IRELAND",
-  "rodzaj": "do sprawdzenia",
-  "klub": "Ruch Chorzów",
-  "napis": "THE BLUE PEOPLE / FAN CLUB IRELAND / FROM GREEN ISLAND",
-  "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
- },
- {
-  "miejscowosc": "FAN CLUB POGOŃ",
-  "rodzaj": "do sprawdzenia",
-  "klub": "Pogoń Szczecin",
-  "napis": "FAN CLUB POGOŃ",
-  "zrodlo": "https://www.pogononline.pl/index.php/galeria/flagi",
-  "rok": null
- },
- {
-  "miejscowosc": "FAN-CLUB GKS KATOWICE",
-  "rodzaj": "do sprawdzenia",
-  "klub": "GKS Katowice",
-  "napis": "FAN-CLUB GKS KATOWICE",
-  "zrodlo": "https://gieksa.pl/galeria/kibice/flagi/",
-  "rok": 2015
- },
- {
-  "miejscowosc": "FC BLUE ENGLAND",
-  "rodzaj": "do sprawdzenia",
-  "klub": "Ruch Chorzów",
-  "napis": "THE NEVERENDING STORY / FC BLUE ENGLAND",
-  "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
- },
- {
-  "miejscowosc": "FC MAŁOPOLSKA",
-  "rodzaj": "do sprawdzenia",
-  "klub": "Lechia Gdańsk",
-  "napis": "FC MAŁOPOLSKA / ON TOUR",
-  "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
- },
- {
-  "miejscowosc": "FCP",
-  "rodzaj": "do sprawdzenia",
-  "klub": "Widzew Łódź",
-  "napis": "DLA NAS TO NIE JEST MODA / FCP / DLA NAS TO ŻYCIOWA DROGA",
-  "zrodlo": "https://www.widzewtomy.net/flagi/",
-  "rok": null
- },
- {
   "miejscowosc": "Frombork",
   "rodzaj": "miasto",
   "klub": "Lechia Gdańsk",
@@ -669,22 +557,6 @@
   "klub": "Wisła Kraków",
   "napis": "GDYNIA / SERCA WIŚLE SWE ODDAMY",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
- },
- {
-  "miejscowosc": "GDYNIA",
-  "rodzaj": "do sprawdzenia",
-  "klub": "Arka Gdynia",
-  "napis": "ARKA / GDYNIA / OBERHAUSEN",
-  "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
-  "rok": null
- },
- {
-  "miejscowosc": "GDYNIA",
-  "rodzaj": "do sprawdzenia",
-  "klub": "Arka Gdynia",
-  "napis": "ARKA / GDYNIA / OBERHAUSEN",
-  "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
   "rok": null
  },
  {
@@ -744,6 +616,14 @@
   "rok": 2025
  },
  {
+  "miejscowosc": "Grosseto (Włochy)",
+  "rodzaj": "miasto",
+  "klub": "Arka Gdynia",
+  "napis": "AG / GROSSETO ITALIA",
+  "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+  "rok": null
+ },
+ {
   "miejscowosc": "Grójec",
   "rodzaj": "miasto",
   "klub": "Legia Warszawa",
@@ -768,16 +648,24 @@
   "rok": null
  },
  {
-  "miejscowosc": "Hamburg",
-  "rodzaj": "do sprawdzenia",
+  "miejscowosc": "Hamburg (Niemcy)",
+  "rodzaj": "miasto",
+  "klub": "Lechia Gdańsk",
+  "napis": "KLUB PRZYJACIÓŁ / LECHII-GDAŃSK / HAMBURG",
+  "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+  "rok": null
+ },
+ {
+  "miejscowosc": "Hamburg (Niemcy)",
+  "rodzaj": "miasto",
   "klub": "Stomil Olsztyn",
   "napis": "Hamburg / STOMIL OLSZTYN",
   "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
   "rok": null
  },
  {
-  "miejscowosc": "Hamburg",
-  "rodzaj": "do sprawdzenia",
+  "miejscowosc": "Hamburg (Niemcy)",
+  "rodzaj": "miasto",
   "klub": "Stomil Olsztyn",
   "napis": "Hamburg",
   "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
@@ -808,8 +696,8 @@
   "rok": null
  },
  {
-  "miejscowosc": "INO IN KOLEJORZ",
-  "rodzaj": "do sprawdzenia",
+  "miejscowosc": "Inowrocław",
+  "rodzaj": "miasto",
   "klub": "Lech Poznań",
   "napis": "INO IN KOLEJORZ",
   "zrodlo": "https://www.kibice.net/galeria/1434-piast-gliwice-lech-poznan-03022026.html",
@@ -880,6 +768,14 @@
   "rok": 2023
  },
  {
+  "miejscowosc": "Kalisz",
+  "rodzaj": "miasto",
+  "klub": "Widzew Łódź",
+  "napis": "KALISZFORNIA / WIDZEW / HOLLYŁÓDŹ",
+  "zrodlo": "https://www.widzewtomy.net/flagi/",
+  "rok": null
+ },
+ {
   "miejscowosc": "KAMIENNA GÓRA",
   "rodzaj": "osiedle",
   "klub": "Arka Gdynia",
@@ -896,8 +792,8 @@
   "rok": null
  },
  {
-  "miejscowosc": "KARTUSKA LECHIA",
-  "rodzaj": "do sprawdzenia",
+  "miejscowosc": "Kartuzy",
+  "rodzaj": "miasto",
   "klub": "Lechia Gdańsk",
   "napis": "KARTUSKA LECHIA",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
@@ -952,14 +848,6 @@
   "rok": null
  },
  {
-  "miejscowosc": "KATOWICE",
-  "rodzaj": "do sprawdzenia",
-  "klub": "GKS Katowice",
-  "napis": "POLSKI GÓRNY ŚLĄSK / KATOWICE",
-  "zrodlo": "https://www.kibice.net/galeria/1460-piast-gliwice-gks-katowice.html",
-  "rok": 2026
- },
- {
   "miejscowosc": "Kazimierz",
   "rodzaj": "osiedle",
   "klub": "Wisła Kraków",
@@ -1000,8 +888,8 @@
   "rok": null
  },
  {
-  "miejscowosc": "KIEŹLINY",
-  "rodzaj": "do sprawdzenia",
+  "miejscowosc": "Kieźliny",
+  "rodzaj": "miasto",
   "klub": "Stomil Olsztyn",
   "napis": "STOMIL OLSZTYN / KIEŹLINY / STOMIL 1945",
   "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
@@ -1021,14 +909,6 @@
   "klub": "Ruch Chorzów",
   "napis": "KLIMZOWIEC",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
- },
- {
-  "miejscowosc": "KLUB SYMPATYKÓW",
-  "rodzaj": "do sprawdzenia",
-  "klub": "Pogoń Szczecin",
-  "napis": "KLUB SYMPATYKÓW / POGONI SZCZECIN",
-  "zrodlo": "https://www.pogononline.pl/index.php/galeria/flagi",
   "rok": null
  },
  {
@@ -1088,26 +968,26 @@
   "rok": 2026
  },
  {
-  "miejscowosc": "KOŚCIERSKA ARKA BRYGADA",
-  "rodzaj": "do sprawdzenia",
+  "miejscowosc": "Kościerzyna",
+  "rodzaj": "miasto",
+  "klub": "Arka Gdynia",
+  "napis": "KOŚCIERZYNA",
+  "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+  "rok": null
+ },
+ {
+  "miejscowosc": "Kościerzyna",
+  "rodzaj": "miasto",
+  "klub": "Arka Gdynia",
+  "napis": "KOŚCIERZYNA",
+  "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+  "rok": null
+ },
+ {
+  "miejscowosc": "Kościerzyna",
+  "rodzaj": "miasto",
   "klub": "Arka Gdynia",
   "napis": "KOŚCIERSKA ARKA BRYGADA",
-  "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
-  "rok": null
- },
- {
-  "miejscowosc": "Kościerzyna",
-  "rodzaj": "miasto",
-  "klub": "Arka Gdynia",
-  "napis": "KOŚCIERZYNA",
-  "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
-  "rok": null
- },
- {
-  "miejscowosc": "Kościerzyna",
-  "rodzaj": "miasto",
-  "klub": "Arka Gdynia",
-  "napis": "KOŚCIERZYNA",
   "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
   "rok": null
  },
@@ -1176,14 +1056,6 @@
   "rok": null
  },
  {
-  "miejscowosc": "LECHIA GDAŃSK",
-  "rodzaj": "do sprawdzenia",
-  "klub": "Lechia Gdańsk",
-  "napis": "LECHIA GDAŃSK / FAN CLUB ENGLAND",
-  "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
- },
- {
   "miejscowosc": "LECHIA GDAŃSK KAMIONKA",
   "rodzaj": "osiedle",
   "klub": "Lechia Gdańsk",
@@ -1196,14 +1068,6 @@
   "rodzaj": "osiedle",
   "klub": "Lechia Gdańsk",
   "napis": "LECHIA KARWINY",
-  "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
- },
- {
-  "miejscowosc": "LECHII-GDAŃSK",
-  "rodzaj": "do sprawdzenia",
-  "klub": "Lechia Gdańsk",
-  "napis": "KLUB PRZYJACIÓŁ / LECHII-GDAŃSK / HAMBURG",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
   "rok": null
  },
@@ -1272,12 +1136,12 @@
   "rok": null
  },
  {
-  "miejscowosc": "LUBUSKI FC",
-  "rodzaj": "do sprawdzenia",
-  "klub": "Lech Poznań",
-  "napis": "LUBUSKI FC",
-  "zrodlo": "https://www.kibice.net/galeria/1434-piast-gliwice-lech-poznan-03022026.html",
-  "rok": 2026
+  "miejscowosc": "Londyn (Wielka Brytania)",
+  "rodzaj": "miasto",
+  "klub": "Wisła Kraków",
+  "napis": "WISŁA KRAKÓW / LONDYN",
+  "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+  "rok": null
  },
  {
   "miejscowosc": "ŁAGIEWNIKI",
@@ -1312,8 +1176,16 @@
   "rok": null
  },
  {
-  "miejscowosc": "ŁĘGOWO",
-  "rodzaj": "do sprawdzenia",
+  "miejscowosc": "Łęgowo",
+  "rodzaj": "miasto",
+  "klub": "Lechia Gdańsk",
+  "napis": "ULTRAS ŁĘGOWO",
+  "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+  "rok": null
+ },
+ {
+  "miejscowosc": "Łęgowo",
+  "rodzaj": "miasto",
   "klub": "Lechia Gdańsk",
   "napis": "ŁĘGOWO / BO TYLKO LECHIA W ŻYCIU MA SENS",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
@@ -1339,15 +1211,15 @@
   "miejscowosc": "Malbork",
   "rodzaj": "miasto",
   "klub": "Lechia Gdańsk",
-  "napis": "MALBORK / ZAWSZE WIERNY LECHII",
+  "napis": "MALBORSCY LECHIŚCI",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
   "rok": null
  },
  {
-  "miejscowosc": "MALBORSCY LECHIŚCI",
-  "rodzaj": "do sprawdzenia",
+  "miejscowosc": "Malbork",
+  "rodzaj": "miasto",
   "klub": "Lechia Gdańsk",
-  "napis": "MALBORSCY LECHIŚCI",
+  "napis": "MALBORK / ZAWSZE WIERNY LECHII",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
   "rok": null
  },
@@ -1360,8 +1232,8 @@
   "rok": null
  },
  {
-  "miejscowosc": "MIASTECZKO ŚL.",
-  "rodzaj": "do sprawdzenia",
+  "miejscowosc": "Miasteczko Śląskie",
+  "rodzaj": "miasto",
   "klub": "Ruch Chorzów",
   "napis": "MIASTECZKO ŚL.",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
@@ -1440,6 +1312,14 @@
   "rok": null
  },
  {
+  "miejscowosc": "Morąg",
+  "rodzaj": "miasto",
+  "klub": "Stomil Olsztyn",
+  "napis": "PIŁKARSKIE OSZOŁOMY / 1945 / FANATYCY Z MORĄGA",
+  "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+  "rok": null
+ },
+ {
   "miejscowosc": "Morena",
   "rodzaj": "osiedle",
   "klub": "Lechia Gdańsk",
@@ -1470,6 +1350,14 @@
   "napis": "BYLIŚMY JESTEŚMY BĘDZIEMY / MRĄGOWO / ZAWSZE Z WAMI",
   "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
   "rok": null
+ },
+ {
+  "miejscowosc": "Mysłowice",
+  "rodzaj": "miasto",
+  "klub": "GKS Katowice",
+  "napis": "Władcy Mysłowic",
+  "zrodlo": "https://www.kibice.net/galeria/1460-piast-gliwice-gks-katowice.html",
+  "rok": 2026
  },
  {
   "miejscowosc": "Mysłowice",
@@ -1517,14 +1405,6 @@
   "klub": "Pogoń Szczecin",
   "napis": "Myślibórz",
   "zrodlo": "https://www.pogononline.pl/index.php/galeria/flagi",
-  "rok": null
- },
- {
-  "miejscowosc": "N K",
-  "rodzaj": "do sprawdzenia",
-  "klub": "Ruch Chorzów",
-  "napis": "N K / PRAWDZIWY FANATYZM POZNAJE SIĘ W TRASIE!",
-  "zrodlo": "https://www.niebiescy.pl/flagi.php",
   "rok": null
  },
  {
@@ -1608,8 +1488,8 @@
   "rok": null
  },
  {
-  "miejscowosc": "NIKISZ FANS",
-  "rodzaj": "do sprawdzenia",
+  "miejscowosc": "Nikiszowiec",
+  "rodzaj": "miasto",
   "klub": "Ruch Chorzów",
   "napis": "NIKISZ FANS",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
@@ -1688,27 +1568,27 @@
   "rok": null
  },
  {
+  "miejscowosc": "Oberhausen (Niemcy)",
+  "rodzaj": "miasto",
+  "klub": "Arka Gdynia",
+  "napis": "ARKA / GDYNIA / OBERHAUSEN",
+  "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+  "rok": null
+ },
+ {
+  "miejscowosc": "Oberhausen (Niemcy)",
+  "rodzaj": "miasto",
+  "klub": "Arka Gdynia",
+  "napis": "ARKA / GDYNIA / OBERHAUSEN",
+  "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+  "rok": null
+ },
+ {
   "miejscowosc": "OBŁUŻE",
   "rodzaj": "osiedle",
   "klub": "Lechia Gdańsk",
   "napis": "OBŁUŻE",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
- },
- {
-  "miejscowosc": "ODRA OPOLE",
-  "rodzaj": "do sprawdzenia",
-  "klub": "Odra Opole",
-  "napis": "ODRA OPOLE",
-  "zrodlo": "https://www.kibice.net/galeria/1467-ruch-chorzow-odra-opole.html",
-  "rok": 2026
- },
- {
-  "miejscowosc": "OKS STOMIL ZBO",
-  "rodzaj": "do sprawdzenia",
-  "klub": "Stomil Olsztyn",
-  "napis": "OKS STOMIL ZBO",
-  "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
   "rok": null
  },
  {
@@ -1840,8 +1720,8 @@
   "rok": 2026
  },
  {
-  "miejscowosc": "OSLO",
-  "rodzaj": "do sprawdzenia",
+  "miejscowosc": "Oslo (Norwegia)",
+  "rodzaj": "miasto",
   "klub": "Lechia Gdańsk",
   "napis": "GDAŃSK POLSKA / OSLO",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
@@ -1899,6 +1779,14 @@
   "miejscowosc": "Pabianice",
   "rodzaj": "miasto",
   "klub": "Widzew Łódź",
+  "napis": "ELITA PABIANIC / EPA",
+  "zrodlo": "https://www.widzewtomy.net/flagi/",
+  "rok": null
+ },
+ {
+  "miejscowosc": "Pabianice",
+  "rodzaj": "miasto",
+  "klub": "Widzew Łódź",
   "napis": "PABIANICE",
   "zrodlo": "https://www.widzewtomy.net/flagi/",
   "rok": null
@@ -1944,8 +1832,8 @@
   "rok": null
  },
  {
-  "miejscowosc": "PIĄTNICA",
-  "rodzaj": "do sprawdzenia",
+  "miejscowosc": "Piątnica",
+  "rodzaj": "miasto",
   "klub": "ŁKS Łomża",
   "napis": "PIĄTNICA",
   "zrodlo": "https://stadionowioprawcy.net/lks-lomza-stomil-olsztyn-16-11-2024/",
@@ -2008,8 +1896,8 @@
   "rok": null
  },
  {
-  "miejscowosc": "POCONO, PA",
-  "rodzaj": "do sprawdzenia",
+  "miejscowosc": "Pocono (USA)",
+  "rodzaj": "miasto",
   "klub": "Wisła Kraków",
   "napis": "POCONO, PA",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
@@ -2094,14 +1982,6 @@
   "napis": "Fan Club Police",
   "zrodlo": "https://www.pogononline.pl/index.php/galeria/flagi",
   "rok": null
- },
- {
-  "miejscowosc": "POWIAT GLIWICKI",
-  "rodzaj": "do sprawdzenia",
-  "klub": "Piast Gliwice",
-  "napis": "POWIAT GLIWICKI",
-  "zrodlo": "https://www.kibice.net/galeria/1434-piast-gliwice-lech-poznan-03022026.html",
-  "rok": 2026
  },
  {
   "miejscowosc": "PROKOCIM",
@@ -2208,14 +2088,6 @@
   "rok": null
  },
  {
-  "miejscowosc": "R ŚL",
-  "rodzaj": "do sprawdzenia",
-  "klub": "Ruch Chorzów",
-  "napis": "R ŚL",
-  "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
- },
- {
   "miejscowosc": "Racibórz",
   "rodzaj": "miasto",
   "klub": "Ruch Chorzów",
@@ -2264,8 +2136,8 @@
   "rok": 2026
  },
  {
-  "miejscowosc": "RAWA MAZ.",
-  "rodzaj": "do sprawdzenia",
+  "miejscowosc": "Rawa Mazowiecka",
+  "rodzaj": "miasto",
   "klub": "Widzew Łódź",
   "napis": "RAWA MAZ.",
   "zrodlo": "https://www.widzewtomy.net/flagi/",
@@ -2280,20 +2152,20 @@
   "rok": null
  },
  {
-  "miejscowosc": "RODACY PAMIĘTAJĄ",
-  "rodzaj": "do sprawdzenia",
-  "klub": "Lechia Gdańsk",
-  "napis": "BIAŁO-ZIELONA EMIGRACJA / RODACY PAMIĘTAJĄ",
-  "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
- },
- {
   "miejscowosc": "ROJCA",
   "rodzaj": "osiedle",
   "klub": "Polonia Bytom",
   "napis": "ROJCA / NA SZLAKU",
   "zrodlo": "https://www.kibice.net/galeria/1416-gks-tychy-polonia-bytom.html",
   "rok": 2025
+ },
+ {
+  "miejscowosc": "Rozewie",
+  "rodzaj": "miasto",
+  "klub": "Arka Gdynia",
+  "napis": "ARKA GDYNIA / ROZEWIE",
+  "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+  "rok": null
  },
  {
   "miejscowosc": "RUCZAJ",
@@ -2357,7 +2229,7 @@
   "klub": "Śląsk Wrocław",
   "napis": "SIECHNICE",
   "zrodlo": "https://stadionowioprawcy.net/slask-wroclaw-rakow-czestochowa-02-08-2027/",
-  "rok": 2027
+  "rok": 2026
  },
  {
   "miejscowosc": "Siedlce",
@@ -2376,20 +2248,20 @@
   "rok": null
  },
  {
-  "miejscowosc": "SIEMCE",
-  "rodzaj": "do sprawdzenia",
-  "klub": "Ruch Chorzów",
-  "napis": "SIEMCE",
-  "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
- },
- {
-  "miejscowosc": "SIEMIANOWICE",
-  "rodzaj": "do sprawdzenia",
+  "miejscowosc": "Siemianowice Śląskie",
+  "rodzaj": "miasto",
   "klub": "GKS Katowice",
   "napis": "W MIEŚCIE, GDZIE WIELU WYBRAŁO INACZEJ, MY PODĄŻAMY WŁASNĄ DROGĄ / SIEMIANOWICE",
   "zrodlo": "https://gieksa.pl/galeria/kibice/flagi/",
   "rok": 2015
+ },
+ {
+  "miejscowosc": "Siemianowice Śląskie",
+  "rodzaj": "miasto",
+  "klub": "Ruch Chorzów",
+  "napis": "SIEMCE",
+  "zrodlo": "https://www.niebiescy.pl/flagi.php",
+  "rok": null
  },
  {
   "miejscowosc": "Sieradz",
@@ -2408,8 +2280,8 @@
   "rok": null
  },
  {
-  "miejscowosc": "SKARSZEWIACY",
-  "rodzaj": "do sprawdzenia",
+  "miejscowosc": "Skarszewy",
+  "rodzaj": "miasto",
   "klub": "Lechia Gdańsk",
   "napis": "SKARSZEWIACY",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
@@ -2436,6 +2308,14 @@
   "rodzaj": "miasto",
   "klub": "Wisła Kraków",
   "napis": "Wisła Skawina",
+  "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+  "rok": null
+ },
+ {
+  "miejscowosc": "Słomniki",
+  "rodzaj": "miasto",
+  "klub": "Wisła Kraków",
+  "napis": "FANATYCY ZE SŁOMNIK / ULTRAS WISŁA / ZAWSZE WIERNI WISEŁCE",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
   "rok": null
  },
@@ -2480,28 +2360,12 @@
   "rok": null
  },
  {
-  "miejscowosc": "SPW",
-  "rodzaj": "do sprawdzenia",
-  "klub": "Stomil Olsztyn",
-  "napis": "SPW",
-  "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
-  "rok": null
- },
- {
-  "miejscowosc": "SPYCHOWO",
-  "rodzaj": "do sprawdzenia",
+  "miejscowosc": "Spychowo",
+  "rodzaj": "miasto",
   "klub": "Stomil Olsztyn",
   "napis": "SPYCHOWO",
   "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
   "rok": null
- },
- {
-  "miejscowosc": "STAL MIELEC EMIGRACJA",
-  "rodzaj": "do sprawdzenia",
-  "klub": "Stal Mielec",
-  "napis": "STAL MIELEC EMIGRACJA",
-  "zrodlo": "https://www.kibice.net/galeria/1321-widzew-lodz-stal-mielec.html",
-  "rok": 2023
  },
  {
   "miejscowosc": "STARA HUTA",
@@ -2531,15 +2395,15 @@
   "miejscowosc": "Starogard Gdański",
   "rodzaj": "miasto",
   "klub": "Lechia Gdańsk",
-  "napis": "LECHIA GDAŃSK / STAROGARD / GDAŃSKI",
+  "napis": "STAROGARDZIANIE / LECHIA GDAŃSK",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
   "rok": null
  },
  {
-  "miejscowosc": "STAROGARDZIANIE",
-  "rodzaj": "do sprawdzenia",
+  "miejscowosc": "Starogard Gdański",
+  "rodzaj": "miasto",
   "klub": "Lechia Gdańsk",
-  "napis": "STAROGARDZIANIE / LECHIA GDAŃSK",
+  "napis": "LECHIA GDAŃSK / STAROGARD / GDAŃSKI",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
   "rok": null
  },
@@ -2564,14 +2428,6 @@
   "rodzaj": "osiedle",
   "klub": "Stomil Olsztyn",
   "napis": "STOMIL OLSZTYN / GRUNWALDZKA",
-  "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
-  "rok": null
- },
- {
-  "miejscowosc": "STOMIL OLSZTYN",
-  "rodzaj": "do sprawdzenia",
-  "klub": "Stomil Olsztyn",
-  "napis": "JESTEŚMY ZAWSZE TAM, GDZIE NASZ O.K.S. GRA / STOMIL OLSZTYN",
   "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
   "rok": null
  },
@@ -2704,22 +2560,6 @@
   "rok": 2024
  },
  {
-  "miejscowosc": "ŚLĄSK CIESZYŃSKI",
-  "rodzaj": "do sprawdzenia",
-  "klub": "Ruch Chorzów",
-  "napis": "ŚLĄSK CIESZYŃSKI / ZAWSZE Z RUCHEM",
-  "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
- },
- {
-  "miejscowosc": "ŚLĄSK WROCŁAW OPOLSZCZYZNA",
-  "rodzaj": "do sprawdzenia",
-  "klub": "Śląsk Wrocław",
-  "napis": "ŚLĄSK WROCŁAW OPOLSZCZYZNA",
-  "zrodlo": "https://www.kibice.net/galeria/1442-slask-wroclaw-odra-opole.html",
-  "rok": 2026
- },
- {
   "miejscowosc": "Śrem",
   "rodzaj": "miasto",
   "klub": "Lech Poznań",
@@ -2728,8 +2568,8 @@
   "rok": 2025
  },
  {
-  "miejscowosc": "ŚREMSCY FANATYCY",
-  "rodzaj": "do sprawdzenia",
+  "miejscowosc": "Śrem",
+  "rodzaj": "miasto",
   "klub": "Lech Poznań",
   "napis": "ŚREMSCY FANATYCY",
   "zrodlo": "https://www.kibice.net/galeria/1395-motor-lublin-lech-poznan.html",
@@ -2856,8 +2696,16 @@
   "rok": 2025
  },
  {
-  "miejscowosc": "TORONTO",
-  "rodzaj": "do sprawdzenia",
+  "miejscowosc": "Tomaszów Mazowiecki",
+  "rodzaj": "miasto",
+  "klub": "Widzew Łódź",
+  "napis": "ULTRAS / WIDZEW / FANS TOMASZÓW MAZ.",
+  "zrodlo": "https://www.widzewtomy.net/flagi/",
+  "rok": null
+ },
+ {
+  "miejscowosc": "Toronto (Kanada)",
+  "rodzaj": "miasto",
   "klub": "Wisła Kraków",
   "napis": "TORONTO",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
@@ -2896,8 +2744,8 @@
   "rok": null
  },
  {
-  "miejscowosc": "TUCHOM",
-  "rodzaj": "do sprawdzenia",
+  "miejscowosc": "Tuchom",
+  "rodzaj": "miasto",
   "klub": "Lechia Gdańsk",
   "napis": "LECHIA GDAŃSK / TUCHOM",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
@@ -2908,22 +2756,6 @@
   "rodzaj": "miasto",
   "klub": "Wisła Kraków",
   "napis": "TS WISŁA KRAKÓW / TYMBARK",
-  "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
- },
- {
-  "miejscowosc": "ULTRAS ŁĘGOWO",
-  "rodzaj": "do sprawdzenia",
-  "klub": "Lechia Gdańsk",
-  "napis": "ULTRAS ŁĘGOWO",
-  "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
- },
- {
-  "miejscowosc": "ULTRAS WISŁA",
-  "rodzaj": "do sprawdzenia",
-  "klub": "Wisła Kraków",
-  "napis": "FANATYCY ZE SŁOMNIK / ULTRAS WISŁA / ZAWSZE WIERNI WISEŁCE",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
   "rok": null
  },
@@ -3008,22 +2840,6 @@
   "rok": null
  },
  {
-  "miejscowosc": "WIDZEW",
-  "rodzaj": "do sprawdzenia",
-  "klub": "Widzew Łódź",
-  "napis": "ULTRAS / WIDZEW / FANS TOMASZÓW MAZ.",
-  "zrodlo": "https://www.widzewtomy.net/flagi/",
-  "rok": null
- },
- {
-  "miejscowosc": "WIDZEW",
-  "rodzaj": "do sprawdzenia",
-  "klub": "Widzew Łódź",
-  "napis": "KALISZFORNIA / WIDZEW / HOLLYŁÓDŹ",
-  "zrodlo": "https://www.widzewtomy.net/flagi/",
-  "rok": null
- },
- {
   "miejscowosc": "Wieliczka",
   "rodzaj": "miasto",
   "klub": "Wisła Kraków",
@@ -3052,14 +2868,6 @@
   "rodzaj": "osiedle",
   "klub": "Wisła Kraków",
   "napis": "WISŁA KRAKÓW / PŁASZÓW STARY",
-  "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
- },
- {
-  "miejscowosc": "WISŁA KRAKÓW",
-  "rodzaj": "do sprawdzenia",
-  "klub": "Wisła Kraków",
-  "napis": "WISŁA KRAKÓW / LONDYN",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
   "rok": null
  },
@@ -3110,14 +2918,6 @@
   "napis": "WIZNA",
   "zrodlo": "https://stadionowioprawcy.net/lks-lomza-stomil-olsztyn-16-11-2024/",
   "rok": 2024
- },
- {
-  "miejscowosc": "Władcy Mysłowic",
-  "rodzaj": "do sprawdzenia",
-  "klub": "GKS Katowice",
-  "napis": "Władcy Mysłowic",
-  "zrodlo": "https://www.kibice.net/galeria/1460-piast-gliwice-gks-katowice.html",
-  "rok": 2026
  },
  {
   "miejscowosc": "Władysławowo",
@@ -3181,14 +2981,6 @@
   "klub": "Wisła Kraków",
   "napis": "ZABIERZÓW",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
- },
- {
-  "miejscowosc": "ZACHĘTA",
-  "rodzaj": "do sprawdzenia",
-  "klub": "Pogoń Szczecin",
-  "napis": "MIŁOŚĆ DO POGONI JEST NASZYM LOSEM / ZACHĘTA / ZWYCIĘSTWO NASZĄ NADZIEJĄ",
-  "zrodlo": "https://www.pogononline.pl/index.php/galeria/flagi",
   "rok": null
  },
  {

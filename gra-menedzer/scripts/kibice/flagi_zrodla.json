@@ -4476,6 +4476,83 @@
   ],
   "Igloopol Dębica": [
    {
+    "t": "IGLOOPOL DĘBICA",
+    "typ": "klub",
+    "k": [
+     "#1f4fb5",
+     "#ffffff"
+    ],
+    "n": "#ffffff",
+    "u": "szachownica",
+    "pr": 6.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1393-pp-igloopol-debica-wisloka-debica.html",
+    "data_zrodla": "09.04.2025 (PP: Igloopol Dębica – Wisłoka Dębica)",
+    "obraz": "1393/26",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "S8",
+    "g": "IGLOOPOL W MOIM SERCU",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "LUDZIE KOCHAJĄCY SPORT",
+    "typ": "grupa",
+    "k": [
+     "#3f97d6",
+     "#ffffff"
+    ],
+    "n": "#111111",
+    "u": "obszycie",
+    "pr": 8.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1393-pp-igloopol-debica-wisloka-debica.html",
+    "data_zrodla": "09.04.2025 (PP: Igloopol Dębica – Wisłoka Dębica)",
+    "obraz": "1393/11",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "o": "#ffffff"
+   },
+   {
+    "t": "ULTRAS",
+    "typ": "grupa",
+    "k": [
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 3.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1393-pp-igloopol-debica-wisloka-debica.html",
+    "data_zrodla": "09.04.2025 (PP: Igloopol Dębica – Wisłoka Dębica)",
+    "obraz": "1393/13",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "pedzel",
+    "hp": "P",
+    "d": "MORSY",
+    "sym": "herb"
+   },
+   {
+    "t": "IGLOOPOL",
+    "typ": "klub",
+    "k": [
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 5.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1393-pp-igloopol-debica-wisloka-debica.html",
+    "data_zrodla": "09.04.2025 (PP: Igloopol Dębica – Wisłoka Dębica)",
+    "obraz": "1393/22",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
     "t": "Brygada Morsy",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/igloopol-debica/",
@@ -5144,6 +5221,42 @@
     "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
    },
    {
+    "t": "ULTRAS KSZO",
+    "typ": "grupa",
+    "k": [
+     "#f07d00",
+     "#111111"
+    ],
+    "n": "#111111",
+    "u": "obszycie",
+    "pr": 6.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1409-wisloka-debica-kszo-ostrowiec.html",
+    "data_zrodla": "09.08.2025 (Wisłoka Dębica - KSZO Ostrowiec)",
+    "obraz": "1409/33",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "pedzel",
+    "o": "#f07d00"
+   },
+   {
+    "t": "CHCE KSZO ZAWSZE RAZEM",
+    "typ": "haslo",
+    "k": [
+     "#f07d00",
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "obszycie",
+    "pr": 8.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1394-kszo-ostrowiec-swietokrzyski-sandecja-nowy-sacz.html",
+    "data_zrodla": "12.04.2025 (KSZO Ostrowiec Świętokrzyski – Sandecja Nowy Sącz)",
+    "obraz": "1394/1",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
     "t": "TERAZ MY TWORZYMY HISTORIĘ",
     "typ": "haslo",
     "k": [
@@ -5628,6 +5741,42 @@
    }
   ],
   "Kotwica Kołobrzeg": [
+   {
+    "t": "KOTWICA KOŁOBRZEG",
+    "typ": "klub",
+    "k": [
+     "#ffffff"
+    ],
+    "n": "#1f4fb5",
+    "u": "gladka",
+    "pr": 1.5,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1392-kotwica-kolobrzeg-arka-gdynia.html",
+    "data_zrodla": "04.04.2025 (Kotwica Kołobrzeg - Arka Gdynia)",
+    "obraz": "1392/3",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S0",
+    "sym": "herb"
+   },
+   {
+    "t": "KF",
+    "typ": "ekipa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 3.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1392-kotwica-kolobrzeg-arka-gdynia.html",
+    "data_zrodla": "04.04.2025 (Kotwica Kołobrzeg - Arka Gdynia)",
+    "obraz": "1392/15",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S1",
+    "sym": "herb"
+   },
    {
     "t": "KOTWICA",
     "typ": "klub",
@@ -11954,6 +12103,26 @@
     "o": "#111111"
    },
    {
+    "t": "ZIELONO CZARNI",
+    "typ": "haslo",
+    "k": [
+     "#111111"
+    ],
+    "n": "#14883b",
+    "u": "gladka",
+    "pr": 5.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1399-row-rybnik-odra-wodzislaw.html",
+    "data_zrodla": "28.05.2025 (ROW Rybnik – Odra Wodzisław)",
+    "obraz": "1399/3",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "pedzel",
+    "hp": "S7",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
+   {
     "t": "MŁODY ROW",
     "typ": "grupa",
     "k": [
@@ -14210,7 +14379,7 @@
   "Sandecja Nowy Sącz": [
    {
     "t": "SĄDECKA DUMA",
-    "typ": "haslo",
+    "typ": "grupa",
     "k": [
      "#111111",
      "#f2d21b"
@@ -14229,6 +14398,40 @@
     "o": "#f07d00"
    },
    {
+    "t": "SĄCZERSI",
+    "typ": "grupa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 1.2,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1394-kszo-ostrowiec-swietokrzyski-sandecja-nowy-sacz.html",
+    "data_zrodla": "12.04.2025 (KSZO Ostrowiec Świętokrzyski – Sandecja Nowy Sącz)",
+    "obraz": "1394/18",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "d": "FOOTBALL FANATICS"
+   },
+   {
+    "t": "SANDECJA NOWY SĄCZ",
+    "typ": "klub",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 1.3,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1394-kszo-ostrowiec-swietokrzyski-sandecja-nowy-sacz.html",
+    "data_zrodla": "12.04.2025 (KSZO Ostrowiec Świętokrzyski – Sandecja Nowy Sącz)",
+    "obraz": "1394/18",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk"
+   },
+   {
     "t": "Kilińskiego 47",
     "typ": "haslo",
     "k": [
@@ -14236,42 +14439,6 @@
     ],
     "n": "#ffffff",
     "u": "gladka",
-    "ks": "plot",
-    "sym": "herb",
-    "zrodlo": "https://stadionowioprawcy.net/sandecja-nowy-sacz-hutnik-krakow-25-07-2026/",
-    "data_zrodla": "25.07.2026",
-    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2026/07/Sandecja-Nowy-Sacz-%E2%80%93-Hutnik-Krakow-25.07.2026Sandecja-Hutnik-Krakow-6.png",
-    "odczyt": "2026-12-03",
-    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane",
-    "st": "z"
-   },
-   {
-    "t": "SANDECJA NOWY SĄCZ",
-    "typ": "klub",
-    "k": [
-     "#111111",
-     "#ffffff"
-    ],
-    "n": "#ffffff",
-    "u": "ramka",
-    "ks": "transparent",
-    "sym": "herb",
-    "zrodlo": "https://stadionowioprawcy.net/sandecja-nowy-sacz-hutnik-krakow-25-07-2026/",
-    "data_zrodla": "25.07.2026",
-    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2026/07/Sandecja-Nowy-Sacz-%E2%80%93-Hutnik-Krakow-25.07.2026Sandecja-Hutnik-Krakow-6.png",
-    "odczyt": "2026-12-03",
-    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane",
-    "st": "z"
-   },
-   {
-    "t": "SĄCZERSI",
-    "typ": "haslo",
-    "k": [
-     "#ffffff",
-     "#111111"
-    ],
-    "n": "#111111",
-    "u": "ramka",
     "ks": "plot",
     "sym": "herb",
     "zrodlo": "https://stadionowioprawcy.net/sandecja-nowy-sacz-hutnik-krakow-25-07-2026/",
@@ -14574,17 +14741,42 @@
   ],
   "Sparta Brodnica": [
    {
-    "t": "Spartanie",
-    "typ": "ekipa",
-    "zrodlo": "https://stadionowioprawcy.net/ekipy/sparta-brodnica/",
-    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
-    "odczyt": "2026-12-30",
+    "t": "SPARTANIE",
+    "typ": "grupa",
     "k": [
-     "#111111",
-     "#f6d10a"
+     "#111111"
     ],
-    "u": "obszycie",
-    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („żółto–czarne”); układ pól i krój pisma nieodczytane ze zdjęcia"
+    "n": "#f2d21b",
+    "u": "gladka",
+    "pr": 4.4,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1388-sparta-brodnica-unia-wabrzezno.html",
+    "data_zrodla": "15.03.2025 (Sparta Brodnica – Unia Wąbrzeźno)",
+    "obraz": "1388/17",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk"
+   },
+   {
+    "t": "ULTRAS SPARTA",
+    "typ": "grupa",
+    "k": [
+     "#f2d21b",
+     "#111111",
+     "#f2d21b",
+     "#111111",
+     "#f2d21b"
+    ],
+    "n": "#f2d21b",
+    "u": "pasy_pion",
+    "pr": 4.4,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1388-sparta-brodnica-unia-wabrzezno.html",
+    "data_zrodla": "15.03.2025 (Sparta Brodnica – Unia Wąbrzeźno)",
+    "obraz": "1388/10",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "o": "#111111"
    },
    {
     "t": "Gialloneri",
@@ -16587,6 +16779,61 @@
   ],
   "Unia Wąbrzeźno": [
    {
+    "t": "CWA 1950",
+    "typ": "grupa",
+    "k": [
+     "#ffffff",
+     "#16204a"
+    ],
+    "n": "#16204a",
+    "u": "ramka",
+    "pr": 4.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1388-sparta-brodnica-unia-wabrzezno.html",
+    "data_zrodla": "15.03.2025 (Sparta Brodnica – Unia Wąbrzeźno)",
+    "obraz": "1388/28",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "Unia Wąbrzeźno",
+    "typ": "klub",
+    "k": [
+     "#ffffff",
+     "#3f97d6"
+    ],
+    "n": "#111111",
+    "u": "obszycie",
+    "pr": 5.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1388-sparta-brodnica-unia-wabrzezno.html",
+    "data_zrodla": "15.03.2025 (Sparta Brodnica – Unia Wąbrzeźno)",
+    "obraz": "1388/29",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "S4",
+    "sym": "herb"
+   },
+   {
+    "t": "UNIA PANY",
+    "typ": "haslo",
+    "k": [
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 5.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1388-sparta-brodnica-unia-wabrzezno.html",
+    "data_zrodla": "15.03.2025 (Sparta Brodnica – Unia Wąbrzeźno)",
+    "obraz": "1388/14",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S4",
+    "sym": "herb"
+   },
+   {
     "t": "Młoda Unia",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/unia-wabrzezno/",
@@ -16651,18 +16898,21 @@
     "t": "MKS ODRA",
     "typ": "klub",
     "k": [
-     "#1f4fa3",
-     "#c8102e"
+     "#f2d21b",
+     "#1f4fb5",
+     "#d01c1f"
     ],
-    "n": "#f2c21b",
-    "u": "pasy_pion",
-    "ks": "plot",
-    "zrodlo": "https://stadionowioprawcy.net/odra-wodzislaw-polonia-marklowice-03-11-2018/",
-    "data_zrodla": "03.11.2018",
-    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2018/11/3a.jpg",
-    "odczyt": "2026-12-03",
-    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane",
-    "st": "z"
+    "n": "#1f4fb5",
+    "u": "pasy_poziom",
+    "pr": 2.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1399-row-rybnik-odra-wodzislaw.html",
+    "data_zrodla": "28.05.2025 (ROW Rybnik – Odra Wodzisław)",
+    "obraz": "1399/34",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "d": "WODZISŁAW ŚLĄSKI",
+    "o": "#ffffff"
    },
    {
     "t": "Odra Wodzisław",
@@ -20064,19 +20314,46 @@
     "t": "KS WISŁOKA",
     "typ": "klub",
     "k": [
-     "#1f5a32",
-     "#ffffff"
+     "#14883b",
+     "#ffffff",
+     "#14883b",
+     "#ffffff",
+     "#14883b",
+     "#ffffff",
+     "#14883b",
+     "#ffffff",
+     "#14883b"
     ],
     "n": "#ffffff",
-    "u": "obszycie",
-    "ks": "transparent",
+    "u": "pasy_pion",
+    "pr": 5.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1393-pp-igloopol-debica-wisloka-debica.html",
+    "data_zrodla": "09.04.2025 (PP: Igloopol Dębica – Wisłoka Dębica)",
+    "obraz": "1393/20",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "S2",
     "sym": "herb",
-    "zrodlo": "https://stadionowioprawcy.net/wisloka-debica-kszo-ostrowiec-swietokrzyski-09-08-2025/",
-    "data_zrodla": "09.08.2025",
-    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2025/08/529463152_1064008475926799_1410871044964104866_n-1024x578-1.jpg",
-    "odczyt": "2026-12-03",
-    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane",
-    "st": "z"
+    "o": "#111111"
+   },
+   {
+    "t": "ŁE",
+    "typ": "ekipa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 2.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1409-wisloka-debica-kszo-ostrowiec.html",
+    "data_zrodla": "09.08.2025 (Wisłoka Dębica - KSZO Ostrowiec)",
+    "obraz": "1409/38",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk"
    },
    {
     "t": "ŁHE'03",
@@ -20561,6 +20838,30 @@
     "odczyt": "2026-12-30",
     "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
     "hp": "P",
+    "sym": "herb"
+   },
+   {
+    "t": "BB",
+    "typ": "ekipa",
+    "k": [
+     "#111111",
+     "#14883b",
+     "#ffffff",
+     "#d01c1f",
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 3.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1389-zaglebie-sosnowiec-kks-kalisz-22022025.html",
+    "data_zrodla": "22.03.2025 (Zagłębie Sosnowiec – KKS Kalisz)",
+    "obraz": "1389/32",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "S1",
+    "d": "1997",
     "sym": "herb"
    },
    {
@@ -21337,7 +21638,7 @@
     "ks": "plot",
     "sym": "herb",
     "zrodlo": "https://stadionowioprawcy.net/slask-wroclaw-rakow-czestochowa-02-08-2027/",
-    "data_zrodla": "02.08.2027",
+    "data_zrodla": "02.08.2026",
     "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2026/08/Slask-Wroclaw-%E2%80%93-Rakow-Czestochowa-02.08.2027KoPa_SlaWro_RakCze_02_08_2026_-116-ai.png",
     "odczyt": "2026-12-03",
     "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane",
@@ -21355,7 +21656,7 @@
     "ks": "kij",
     "sym": "herb",
     "zrodlo": "https://stadionowioprawcy.net/slask-wroclaw-rakow-czestochowa-02-08-2027/",
-    "data_zrodla": "02.08.2027",
+    "data_zrodla": "02.08.2026",
     "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2026/08/Slask-Wroclaw-%E2%80%93-Rakow-Czestochowa-02.08.2027KoPa_SlaWro_RakCze_02_08_2026_-116-ai.png",
     "odczyt": "2026-12-03",
     "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane",
@@ -21442,6 +21743,7 @@
  },
  "pominiete": [
   "Czarni Jasło: brak klubu w grze",
+  "MKS Karlino: brak klubu w grze",
   "Stal Sanok: brak klubu w grze",
   "Stomil Olsztyn: „STOMIL OLSZTYN” (nidzica1) — filtr treści"
  ]
