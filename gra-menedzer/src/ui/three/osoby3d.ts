@@ -153,7 +153,7 @@ function postacDziecka(u: UbiorOsoby, o: OpcjeOsoby3D): Postac {
   const id = o.osoba ?? `eskorta-${o.seed ?? 1}`;
   const op = { ...o, bezTwarzy: false } as OpcjeOsoby3D & { bezTwarzy?: boolean };
   const p = stworzPostac({ ...op, ...opcjePostaciOsoby(u), nr: 0, seed: o.seed ?? 1, model: o.model ?? true,
-    twarzOs: { seed: `eskorta:${id}`, dna: o.dna, rola: "junior", wiek: 14, cechy: { stylWlosow: 0, zarost: 0 } } } as Parameters<typeof stworzPostac>[0]);
+    twarzOs: { seed: `eskorta:${id}`, dna: o.dna, rola: "junior", wiek: 14, dziecko: true, cechy: { stylWlosow: 0, zarost: 0 } } } as Parameters<typeof stworzPostac>[0]);
   const s = SKALA_DZIECKA.cialo; p.g.scale.multiplyScalar(s); // proporcje dziecka zawsze z SKALA_DZIECKA (u.skala nadpisane przez scenę — bez znaczenia)
   p.g.userData.ubiorOsoby = u; p.g.userData.dziecko = true;
   const r = p.rig, glowa = r?.kosci.head;

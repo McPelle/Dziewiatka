@@ -41,13 +41,13 @@ function geoGlowy(g: THREE.BufferGeometry): THREE.BufferGeometry {
   h.morphTargetsRelative = g.morphTargetsRelative; h.setIndex(ix); h.boundingSphere = g.boundingSphere; h.userData = { ...g.userData, glowaDziecka: true }; geoGlowyWspolna.set(g, h); return h;
 }
 
-interface Czesc { pos: number[]; nor: number[]; uv: number[]; si: number[]; sw: number[]; kol: number[]; wz: number[]; idx: number[] }
-const nowa = (): Czesc => ({ pos: [], nor: [], uv: [], si: [], sw: [], kol: [], wz: [], idx: [] });
+interface Czesc { /** kolor tkaniny na siatce skóry (rgb, 1) i położenie spoczynkowe — atrybuty shadera skóry dalszych planów (pilkarzModel.tkaninaNaSkorzeLod): bez nich skóra dziecka była czarna */ tk: number[]; sp: number[]; /** wierzchołki bryły włosów */ wl: number[]; pos: number[]; nor: number[]; uv: number[]; si: number[]; sw: number[]; kol: number[]; wz: number[]; idx: number[] }
+const nowa = (): Czesc => ({ tk: [], sp: [], wl: [], pos: [], nor: [], uv: [], si: [], sw: [], kol: [], wz: [], idx: [] });
 const _v = new THREE.Vector3(), _n = new THREE.Vector3();
 /** Dopisuje siatkę LOD 4K do części: pozycje z wpieczonymi morfami (budowa osoby), trójkąty wg filtra, kolor wierzchołka (nadpis). */
 function dopisz(c: Czesc, sm: THREE.SkinnedMesh, filtr: (y: number[], n: number[]) => boolean, kolor?: (n: number, k: THREE.Color) => boolean) {
   const g = sm.geometry, P = g.getAttribute("position"), N = g.getAttribute("normal"), U = g.getAttribute("uv"), SI = g.getAttribute("skinIndex"), SW = g.getAttribute("skinWeight");
-  const K = g.getAttribute("color"), WZ = g.getAttribute("aWzorL"), NR = g.getAttribute("_czesc"), I = g.getIndex()!;
+  const K = g.getAttribute("color"), WZ = g.getAttribute("aWzorL"), NR = g.getAttribute("_czesc"), TK = g.getAttribute("aTkan"), SP = g.getAttribute("aSpo"), I = g.getIndex()!;
   const mp = g.morphAttributes.position ?? [], wpl = sm.morphTargetInfluences ?? [], rel = g.morphTargetsRelative, aktywne: number[] = [];
   for (let j = 0; j < mp.length; j++) if (Math.abs(wpl[j] ?? 0) > 1e-4) aktywne.push(j);
   const mapa = new Map<number, number>(), k = new THREE.Color();
@@ -58,6 +58,7 @@ function dopisz(c: Czesc, sm: THREE.SkinnedMesh, filtr: (y: number[], n: number[
     c.pos.push(_v.x, _v.y, _v.z); c.nor.push(N.getX(i), N.getY(i), N.getZ(i)); c.uv.push(U ? U.getX(i) : 0, U ? U.getY(i) : 0);
     for (let q = 0; q < 4; q++) { c.si.push(SI.getComponent(i, q)); c.sw.push(SW.getComponent(i, q)); }
     k.setRGB(K ? K.getX(i) : 1, K ? K.getY(i) : 1, K ? K.getZ(i) : 1); const nad = kolor?.(NR ? Math.round(NR.getX(i)) : 0, k); c.kol.push(k.r, k.g, k.b); c.wz.push(!nad && WZ ? WZ.getX(i) : 0); // nadpisany kolor — bez wzoru koszulki
+    if (nad && TK) c.tk.push(k.r / 1.45, k.g / 1.45, k.b / 1.45, 1); else if (TK) c.tk.push(TK.getX(i), TK.getY(i), TK.getZ(i), TK.getW(i)); else c.tk.push(0, 0, 0, 0); /* 1,45 — jak kKom niżej */ c.sp.push(...(SP ? [SP.getX(i), SP.getY(i), SP.getZ(i)] : [b.x, b.y, b.z])); if (NR && Math.round(NR.getX(i)) === 9) c.wl.push(o);
     return o;
   };
   for (let t = 0; t + 2 < I.count; t += 3) {
@@ -77,7 +78,7 @@ function dopiszCzapke(c: Czesc, czapka: THREE.Mesh, sm: THREE.SkinnedMesh, glowa
   const Nm = new THREE.Matrix3().getNormalMatrix(M), krok = Math.max(1, Math.round(NAZ / 24)), kol: number[] = []; for (let a = 0; a <= NAZ; a += krok) kol.push(a); if (kol[kol.length - 1] !== NAZ) kol.push(NAZ);
   const rzedy = [1, 4, 6, 8, 10, 12, 14, 16, 17], baza = c.pos.length / 3, otok = new THREE.Color(kolor).multiplyScalar(0.8);
   const push = (i: number, k: THREE.Color) => { _v.fromBufferAttribute(P, i).applyMatrix4(M); _n.fromBufferAttribute(N, i).applyMatrix3(Nm).normalize();
-    c.pos.push(_v.x, _v.y, _v.z); c.nor.push(_n.x, _n.y, _n.z); c.uv.push(0, 0); c.si.push(glowaIx, 0, 0, 0); c.sw.push(1, 0, 0, 0); c.kol.push(k.r, k.g, k.b); c.wz.push(0); };
+    c.pos.push(_v.x, _v.y, _v.z); c.nor.push(_n.x, _n.y, _n.z); c.uv.push(0, 0); c.si.push(glowaIx, 0, 0, 0); c.sw.push(1, 0, 0, 0); c.kol.push(k.r, k.g, k.b); c.wz.push(0); c.tk.push(0, 0, 0, 0); c.sp.push(_v.x, _v.y, _v.z); };
   for (const r of rzedy) for (const a of kol) push(r * W + a, r <= 4 ? otok : kolor);
   const top = c.pos.length / 3; push(WR * W, kolor); const nk = kol.length;
   for (let w = 0; w + 1 < rzedy.length; w++) for (let a = 0; a + 1 < nk; a++) { const i0 = baza + w * nk + a, i1 = i0 + 1; c.idx.push(i0, i1, i0 + nk, i1, i1 + nk, i0 + nk); }
@@ -89,6 +90,7 @@ function scal(sk: Czesc, st: Czesc, wzor: boolean): THREE.BufferGeometry {
   g.setAttribute("position", new THREE.BufferAttribute(F(sk.pos, st.pos), 3)); g.setAttribute("normal", new THREE.BufferAttribute(F(sk.nor, st.nor), 3));
   g.setAttribute("uv", new THREE.BufferAttribute(F(sk.uv, st.uv), 2)); g.setAttribute("color", new THREE.BufferAttribute(F(sk.kol, st.kol), 3));
   g.setAttribute("skinIndex", new THREE.BufferAttribute(Uint16Array.from([...sk.si, ...st.si]), 4)); g.setAttribute("skinWeight", new THREE.BufferAttribute(F(sk.sw, st.sw), 4));
+  g.setAttribute("aTkan", new THREE.BufferAttribute(F(sk.tk, st.tk), 4)); g.setAttribute("aSpo", new THREE.BufferAttribute(F(sk.sp, st.sp), 3));
   if (wzor) g.setAttribute("aWzorL", new THREE.BufferAttribute(F(sk.wz, st.wz), 1));
   const idx = [...sk.idx, ...st.idx.map((i) => i + n0)]; g.setIndex(new THREE.BufferAttribute((n0 + st.pos.length / 3) > 65535 ? Uint32Array.from(idx) : Uint16Array.from(idx), 1));
   g.addGroup(0, sk.idx.length, 0); g.addGroup(sk.idx.length, st.idx.length, 1); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.9, 0), 2.2); return g;
@@ -128,6 +130,7 @@ export function lodDziecka(p: Postac, o: OpcjeLodDziecka): void {
       const t = !!g.userData.lodTwarz, nowy = t ? px >= PROG_TWARZY / 1.15 : px >= PROG_TWARZY * 1.15;
       if (nowy !== t) { g.userData.lodTwarz = nowy; ustawLod(g, 1); }
     };
+    const wlosy: (() => void)[] = []; r.korzen.userData.poMapieTwarzy = () => { for (const f of wlosy.splice(0)) f(); };
     for (const [l, wariant] of [[1, "T"], [1, "C"], [2, ""]] as const) {
       const sk = nowa(), st = nowa(), SL = lod4k[`SkoraLod${l}`], TL = lod4k[`StrojLod${l}`], zGlowa = wariant !== "T", zCzapka = zGlowa && !!o.czapka && !!czapka && glowaIx >= 0;
       // plan średni z twarzą — bez głowy (jest z planu bliskiego): zostaje trójkąt, który choć jednym wierzchołkiem schodzi pod granicę, i strój
@@ -140,7 +143,9 @@ export function lodDziecka(p: Postac, o: OpcjeLodDziecka): void {
       const m = new THREE.SkinnedMesh(scal(sk, st, wzor), [SL.material as THREE.Material, TL.material as THREE.Material]);
       m.name = `dzieckoLod${l}${wariant}`; m.bind(SL.skeleton, SL.bindMatrix); m.bindMode = SL.bindMode;
       m.userData = { czesc: "DzieckoLod", lodyDziecka: l === 2 ? [false, false, true] : [false, wariant, false], wlasnaLod: true };
-      if (l === 1) m.onBeforeRender = hak as unknown as THREE.Object3D["onBeforeRender"];
+      // haczyk miksera siatki dorosłego (pilkarzModel): dokładane później siatki dziecka go nie miały i na planie dalekim stało z rozłożonymi rękami
+      const miks = SL.onBeforeRender; m.onBeforeRender = function (this: THREE.Object3D, ...a: Parameters<THREE.Object3D["onBeforeRender"]>) { miks.apply(this, a); if (l === 1) hak(a[0], a[1], a[2]); };
+      if (zGlowa) { for (const b of SL.children.filter((x) => x.name === "krokMapyTwarzy")) { b.userData.lodyDziecka = m.userData.lodyDziecka; b.userData.wlasnaLod = true; b.visible = false; m.add(b); } const poz = m.geometry.getAttribute("position") as THREE.BufferAttribute, nrm = m.geometry.getAttribute("normal"), n0 = sk.pos.length / 3; if (!zCzapka) wlosy.push(() => { for (const w of st.wl) { const i = n0 + w; poz.setXYZ(i, poz.getX(i) - nrm.getX(i) * 0.02, poz.getY(i) - nrm.getY(i) * 0.02, poz.getZ(i) - nrm.getZ(i) * 0.02); } poz.needsUpdate = true; }); } // twarz z mapy osoby (wypiekTwarzy): po wypaleniu kanciasta bryła włosów chowa się w czaszce, jak u dorosłych
       m.castShadow = SL.castShadow; m.receiveShadow = false; m.frustumCulled = true; m.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.9, 0), 2.2); m.visible = false;
       SL.parent!.add(m);
     }

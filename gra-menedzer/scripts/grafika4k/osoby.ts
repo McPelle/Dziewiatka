@@ -35,6 +35,8 @@ const OSOBY: Os[] = [
   ["kibic, 69 lat", () => postacOsoby("kibic", "ki4", { temp: TEMP, barwy: B }, { ...LK, dna: dna(9), seed: 10, twarzOs: tw(9, 69, "kibic", "M") as never })],
   ["bramkarz", () => zUbiorem({ model: true, ...LK, rola: "bramkarz", seed: 11, dna: dna(10), osoba: "br", koszulka: "#1fa84a", dodatek: "#0d3b1c", wzor: "jednolity", spodenki: "#101418", getry: "#1fa84a", nr: 1, nazwisko: "Nowak", twarzOs: tw(10, 28, "bramkarz") }, "bramkarz")],
   ["prewencja", () => postacOsoby("policjant", "pr1", { temp: TEMP, tarcze: true }, { ...LK, dna: dna(11), seed: 12, twarzOs: tw(11, 31, "sztab", "M") as never })],
+  ["dziecko z eskorty", () => postacOsoby("eskorta", "es1", { temp: TEMP, barwy: B }, { ...LK, dna: dna(12), seed: 13, twarzOs: tw(12, 9, "kibic", "M") as never })],
+  ["dziewczynka z eskorty", () => postacOsoby("eskorta", "es2", { temp: TEMP, barwy: B }, { ...LK, dna: dna(13), seed: 14, twarzOs: tw(13, 10, "kibic", "K") as never })],
 ];
 /** --sylwetki 1: ta sama twarz i strój, różny wzrost i waga (OD55) — podpis pod każdą osobą */
 const SYLW: [string, number, number, "zawodnik" | "trener" | "kibic"][] = [["bardzo lekki", 170, 58, "zawodnik"], ["niski, krępy", 170, 78, "zawodnik"], ["przeciętny", 180, 75, "zawodnik"], ["umięśniony", 184, 88, "zawodnik"], ["wysoki, lekki", 197, 79, "zawodnik"], ["wysoki, ciężki", 196, 99, "zawodnik"], ["trener", 180, 98, "trener"], ["kibic", 176, 112, "kibic"]];

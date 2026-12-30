@@ -95,3 +95,10 @@ Zdjęcia CC0 ze StockSnap (tylko do porównania, nie ma ich w repo): młody mę�
 - Skóra: odblask na nosie i czole szeroki i miękki, nie kreska. Szorstkość skóry 0,45–0,6 — liczby orientacyjne „?”.
 - Włosy strzyżone maszynką: zarys gęsty od pierwszych 2–5 mm, prześwituje skóra głowy, kolor szarobrązowy, nie czarny.
 - Krótka broda: rzadsza na policzkach, przerwa pośrodku wąsów (rynienka), pasemka jaśniejsze i ciemniejsze.
+
+## Wargi z profilu, cień skóry w słońcu, najciemniejsza skóra (30.12.2026)
+- Profil warg (18 lat, mężczyźni i kobiety, odległość od prostej podstawa nosa–broda): górna warga +4,0 mm, dolna +3,0 mm, bruzda pod dolną wargą ok. −3 mm. Źródło: PMC8683052 („Longitudinal study of cephalometric soft tissue profile traits between the ages of 6 and 18 years”). W modelu było +3,9 / −1,0 / −5,1, a styk warg leżał 7 mm za górną — dlatego górna warga ginęła w cieniu, a dolna świeciła jak półka. Po poprawce ok. +3,7 / +0,7 / −4,3 (300 Polaków z DNA).
+- Wysokość czerwieni dolnej wargi 9,5 ± 1,7 mm (PMC6714104, tabela 2); w grze 10,0 ± 1,4.
+- Cień na twarzy w słońcu na zdjęciach jest ciepły, brązowoczerwony: światło, które weszło w skórę, wraca czerwone. Odbicie trawy widać najwyżej pod brodą „?” (ocena ze zdjęć, bez pomiaru).
+- Najciemniejsza skóra (przedramię od wewnątrz, 101 osób „Black or African American”): L 47,3 ± 7,7, a 9,4 ± 1,1, b 20,1 ± 2,1 — kąt barwy ok. 65°, więc brąz, nie rudy i nie szary. Źródło: PMC3465481.
+- Krótkie boki i jasny zarost: włos 0,05–0,1 mm, z 1–2 m widać cienkie pasma w kierunku włosa i skórę między nimi, nie plamki „?”.

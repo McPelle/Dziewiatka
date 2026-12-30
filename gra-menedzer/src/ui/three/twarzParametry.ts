@@ -21,6 +21,7 @@ export interface OsobaTwarzy {
    *  z data/cechyRealnych — sama zgodność imienia i nazwiska nie wystarcza (generowany imiennik nie dziedziczy wyglądu) */
   realna?: boolean;
   wiek?: number;
+  /** dziecko 8–11 lat (eskorta): dziecięce proporcje twarzy; wiek w danych kończy się na 14 */ dziecko?: boolean;
   kraj?: string;
   rola?: RolaOsoby;
   /** portret bez tła (przezroczysty, z obciętą szyją) — np. do zdjęcia drużyny */
@@ -123,6 +124,8 @@ const WYRAZ: Record<string, [number, number?]> = {
 const SPOKOJ: [string, 1 | -1, number, number][] = [["usta_kaciki", -1, 0.24, 0.3], ["usta_kaciki", 1, 0.44, 0.5], ["brwi_kat", -1, 0, 0.38], ["policzki", -1, -0.1, 0.5], ["pol_zapad", 1, 0.25, 0.6], ["usta_dolna", 1, 0.3, 0.45], ["usta_gorna", 1, 0.55, 0.5], ["oczy_powieka", 1, 0.22, 0.6]];
 /** Kobieta: morf „kobieta” modelu zbliżał oczy (26,7 mm między kącikami zamiast 31,4), zwężał żuchwę i obniżał brwi do 10 mm nad źrenicą — przesunięcia z pomiaru (miaryTwarzy.ts: PMC6714104, ANSUR II kobiety do 34 lat). */
 const KOBIECE: [string, number][] = [["nos_szer", 0.06], ["nos_dl", 0.10], ["nos_wysun", -0.16], ["nos_skrzydla", -0.34], ["nos_garb", 0.08], ["nos_luk", 0.12], ["usta_gorna", 0.10], ["usta_dolna", 0.02], ["usta_szer", -0.1], ["oczy_wiel", 0.34], ["oczy_rozstaw", 0.50], ["brwi_wys", 1.30], ["broda_dolek", -0.3], ["brwi_luk", 0.05], ["czolo_wys", -0.24], ["broda_szer", -0.05], ["szczeka", 0.42], ["broda_dl", 0.06], ["pol_zapad", -0.15]];
+/** Dziecko 8–11 lat wobec dorosłego (po zmniejszeniu całej głowy): krótki, mały nos bez garbka, większe i szerzej osadzone oczy, wyższe, cienkie brwi bez łuku nad okiem, węższe usta, pełne policzki, drobna żuchwa i broda, cienka szyja. */
+const DZIECIECE: [string, number][] = [["nos_dl", -0.3], ["nos_wysun", -0.28], ["nos_garb", -0.2], ["nos_czubek", 0.05], ["nos_szer", -0.05], ["nos_skrzydla", -0.05], ["szczeka", -0.22], ["broda_dl", -0.12], ["broda_szer", -0.1], ["oczy_wiel", 0.5], ["oczy_rozstaw", 0.2], ["oczy_glab", -0.3], ["policzki", 0.35], ["pol_zapad", -0.35], ["kosci_pol", -0.15], ["usta_szer", -0.4], ["usta_kaciki", 0.12], ["brwi_wys", 0.35], ["brwi_kat", -0.15], ["szyja", -0.6]];
 /** Twarz ustawiona ręcznie (suwaki edytora) albo wzorzec realnej osoby — bez wzmacniania rysów. */
 export function twarzZmierzona(osoba: OsobaTwarzy): boolean {
   const o = uzupelnijOsobe(osoba), dna = dnaTwarzy(o); if (twarzWzoru({ seed: o.seed, realna: o.realna, dna })) return true;
@@ -158,6 +161,7 @@ export function wyrazistaTwarz(p: ParametryTwarzy, wzorzec: boolean): ParametryT
   // kobiety: mniejszy i węższy nos, pełniejsze usta, większe oczy, niższe czoło, węższa żuchwa — rysy z DNA zostają, środek przesunięty
   if (K) { for (const [n, d] of KOBIECE) if (morfy[n] != null) morfy[n] = clamp(morfy[n] + d, n === "nos_szer" ? -0.55 : -0.95, 0.95); for (const [n, a, b] of [["nos_czubek", -0.7, 0.22], ["nos_wysun", -0.6, 0.3], ["usta_dolna", -0.7, 0.45], ["usta_gorna", -0.6, 0.55]] as const) if (morfy[n] != null) morfy[n] = clamp(morfy[n], a, b); /* czubek nosa i wargi ma już pełne sam morf płci */ if (morfy.rzezba != null) morfy.rzezba *= 0.35; }
   if (!wzorzec) { Object.assign(morfy, cechyBryly(p)); /* szeroki grzbiet przy wąskich skrzydełkach i czubku: nos robił się prostym klockiem — grzbiet najwyżej tak szeroki, jak pozwala dół nosa */ if (morfy.nos_grzb > 0) morfy.nos_grzb = Math.min(morfy.nos_grzb, clamp(0.42 + 0.7 * ((morfy.nos_skrzydla ?? 0) + (morfy.nos_szer ?? 0)) , 0.05, 0.9)); } else morfy.powieki4k = 1;
+  if (p.dziecko) { for (const n of Object.keys(WYRAZ)) if (morfy[n] != null) morfy[n] *= 0.6; for (const [n, d] of DZIECIECE) morfy[n] = clamp((morfy[n] ?? 0) + d, -0.95, 0.95); for (const n of Object.keys(morfy)) if (n.startsWith("typ_")) morfy[n] *= 0.5; if (morfy.typ_dl) morfy.typ_dl = 0; Object.assign(morfy, { mlody: 0.85, luk_brwi: -0.7, nos_krzywy: 0, oczy_wory: 0, usta_wysun: Math.min(morfy.usta_wysun ?? 0, 0.1) }); if (morfy.rzezba != null) morfy.rzezba = 0; return { ...p, morfy, brwiGrub: 0.4, brwiLuk: p.brwiLuk, brwiKat: 0 }; }
   return wzorzec ? { ...p, morfy } : { ...p, morfy, brwiGrub: clamp(0.72 + (p.brwiGrub - 0.72) * 2.0, 0.22, 1.65), brwiLuk: p.brwiLuk * 1.9, brwiKat: p.brwiKat * 1.25 };
 }
 
@@ -176,6 +180,7 @@ const BEZ_CECH: CechyMimiki = { brwi: 0, oczy: 0, nos: 0, usta: 0, zacisk: 0, sz
 
 export interface ParametryTwarzy {
   wersja: number;
+  dziecko?: boolean;
   plec: "M" | "K";
   /** fryzura z kart włosów 3D (wlosy/karty.ts, StylKart) albo null — tylko malowana na skórze */
   fryzura3d: string | null; /** 2.2.0: zawodnik albo sędzia — szczupła twarz sportowca */ sport?: boolean;
@@ -526,7 +531,7 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
   const mimPortret = { ...mimika, intensywnosc: mimika.intensywnosc * 0.7, neutralUsta: mimika.neutralUsta * 0.6, neutralBrwi: mimika.neutralBrwi * 0.6 };
   Object.assign(morfy, morfyMimiki(mimPortret, em));
   return {
-    wersja: WERSJA, plec, sport: gracz || rola === "sedzia", fryzura3d: fe && feAktywna ? (lysina > 0.3 || zakola > 0.45 ? null : fe.k) : fryzura3d(fryzura, lysina, zakola, Rf, { krecone: ciemna > 0.5 || ((h >>> 19) % 100) < 11, ciemna: ciemna > 0.5, wiek }), wiek, morfy, skora,
+    wersja: WERSJA, ...(o.dziecko ? { dziecko: true } : {}), plec, sport: gracz || rola === "sedzia", fryzura3d: fe && feAktywna ? (lysina > 0.3 || zakola > 0.45 ? null : fe.k) : fryzura3d(fryzura, lysina, zakola, Rf, { krecone: ciemna > 0.5 || ((h >>> 19) % 100) < 11, ciemna: ciemna > 0.5, wiek }), wiek, morfy, skora,
     rumieniec: wj("rumieniec") ? clamp(W!.rumieniec, 0, 1) + S.skora.rumien + tradzik * 0.3 : 0.2 + R3() * 0.6 * jasna + S.skora.rumien + tradzik * 0.3, opalenizna: wj("opalenizna") ? W!.opalenizna : opalenizna, piegi: wj("piegi") ? clamp(W!.piegi, 0, 1) * (1 - ss(40, 65, wiek) * 0.5) : piegi, pieprzyki, blizna, plamy, zmarszczki, wory, oczy,
     tatuaze: znane?.tatuaze ? clamp(Math.round(znane.tatuaze), 0, 2) : tatW, ...(tatW ? { tatuazZiarno: wj("tatuazWzor") ? (dna ^ Math.imul(Math.round(W!.tatuazWzor) + 1, 0x2f6b9a1d)) >>> 0 : dna, tatuazBlakniecie: wyblakniecieTatuazu(wiek, wj("tatuazWiek") ? W!.tatuazWiek : 19) } : {}),
     wzorSiwienia: S.wzorSiwienia,

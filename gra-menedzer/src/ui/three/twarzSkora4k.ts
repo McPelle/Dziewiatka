@@ -48,7 +48,7 @@ export function uniformySkory4k(p: ParametryTwarzy, karnacja: THREE.Color): Reco
   wczytaj(); for (const k of Object.keys(T) as Nazwa[]) T[k].value ??= pusta();
   const lum = karnacja.r * 0.2126 + karnacja.g * 0.7152 + karnacja.b * 0.0722, ss = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   const wiek = Math.min(1, Math.max(0, ((p.wiek ?? 26) - 25) / 40)), typ = p.brwiGrub > 0.72 ? 1 : p.brwiGrub < 0.26 ? 2 : hasz(p, 3) < 0.28 ? 3 : 0;
-  return { ...T, uTwG, uTwO: { value: new THREE.Vector4(Math.min(1, wiek * 0.85 + p.zmarszczki * 0.2), 1 - ss(0.05, 0.24, lum), typ, hasz(p, 7)) }, uTwP: { value: new THREE.Vector4(hasz(p, 1), hasz(p, 2), 0.85 + 0.3 * hasz(p, 4), (0.8 + 0.4 * hasz(p, 5)) * (p.plec === "K" ? 0.72 : 1)) }, uTwK: { value: p.plec === "K" ? 1 : Math.max(0.8 * (1 - ss(12, 16, p.wiek ?? 26)), 0.8 * jasnyZarost(p)) } }; // blondyni: bez cienia po goleniu z mapy skór (oliwkowy dół twarzy)
+  return { ...T, uTwG, uTwO: { value: new THREE.Vector4(Math.min(1, wiek * 0.85 + p.zmarszczki * 0.2), 1 - ss(0.05, 0.24, lum), typ, hasz(p, 7)) }, uTwP: { value: new THREE.Vector4(hasz(p, 1), hasz(p, 2), 0.85 + 0.3 * hasz(p, 4), (0.8 + 0.4 * hasz(p, 5)) * (p.plec === "K" ? 0.72 : 1)) }, uTwK: { value: p.plec === "K" || p.dziecko ? 1 : Math.max(0.8 * (1 - ss(12, 16, p.wiek ?? 26)), 0.8 * jasnyZarost(p)) } }; // blondyni: bez cienia po goleniu z mapy skór (oliwkowy dół twarzy)
 }
 
 export const GLSL_SKORA_4K = /* glsl */ `
