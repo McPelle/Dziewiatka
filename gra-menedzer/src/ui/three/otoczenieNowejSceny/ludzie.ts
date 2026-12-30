@@ -35,7 +35,7 @@ import { uniformyTlumu, uproscMaterialy } from "../stadion3d";
 import { pogodaUbioruMeczu } from "../pogodaSwiatlo/plan";
 import { schowajKrzeslaWiaty, siedziskaLawki, wyposazenieLawkiMeczu } from "../realizm3d/lawkaMeczu3d";
 import { planOtoczeniaMeczu, miejscePodajacego, wierzchLawki, celRozgrzewki } from "../otoczenieMeczu";
-import { aparatFoto, rekwizytyPrzyBoisku, stanowiskoFotoreportera, rekiFotoreportera, tablicaReczna } from "../otoczenieMeczu/sceneria3d";
+import { aparatFoto, OBNIZENIE_KLECZACEGO, rekwizytyPrzyBoisku, rodzajStanowiska, stanowiskoFotoreportera, rekiFotoreportera, tablicaReczna } from "../otoczenieMeczu/sceneria3d";
 import { sylwetkiOsob, type WpisSylwetki } from "../otoczenieMeczu/sylwetkiOsob";
 import type { Obrys } from "../zasoby/naTrybunie";
 import { krokMapySkory } from "../postac4k/skora4k";
@@ -249,13 +249,13 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
   for (const sx of [-1, 1]) for (let i = 0; i < otoP.foto.naBramke; i++) {
     const fr = sx === -1 && i === 0 ? osobaSwiata(s, m.dom.klubId, "fotoreporter", 0) : undefined, id = fr?.id ?? `foto-${idM}-${sx}-${i}`;
     const wF = { ...wOs, amator: otoP.foto.amator || !otoP.foto.napis } as WarunkiOsoby;
-    const z = (i % 2 ? 1 : -1) * (6 + Math.floor(i / 2) * 3.5);
+    const z = (i % 2 ? 1 : -1) * (6 + Math.floor(i / 2) * 5.5); // drugi za stojakiem z piłkami (z = 9)
     // zawodowy fotoreporter siedzi na stołku za linią końcową z teleobiektywem na monopodzie (sceneria3d: stanowiskoFotoreportera);
     // amator (działacz z telefonem) stoi z telefonem w dłoni
-    const zaw = !otoP.foto.amator;
-    dodaj({ x: sx * (DL / 2 + 2.4), z, ry: sx > 0 ? -Math.PI / 2 : Math.PI / 2, siedzi: zaw, ...kolUbioru("fotoreporter", id, wF) }, () => {
+    const zaw = !otoP.foto.amator, st = rodzajStanowiska(i + (sx > 0 ? 2 : 0), Math.floor(haszOsoby(idM) * 4096)), skret = ((haszOsoby(`${id}|skret`) - 0.5) * 0.5); // każdy celuje trochę gdzie indziej
+    dodaj({ x: sx * (DL / 2 + 2.4), z, ry: (sx > 0 ? -Math.PI / 2 : Math.PI / 2) + (zaw ? skret : 0), siedzi: zaw, ...kolUbioru("fotoreporter", id, wF) }, () => {
       const p = postacOsoby("fotoreporter", id, wF, { dna: fr?.dna ?? dnaTla("dziennikarz", idM, sx * 10 + i), seed: 1100 + i * 7 + sx, lekka: lekki, lod: 2 } as never, false);
-      if (zaw) stanowiskoFotoreportera(p.g); else wDloni(p, 0, aparatFoto(true), 0.05); return p; }, { ...(zaw ? { siedzi: true, foto: true } : {}), karta: (roz) => akredytacjaMediowSluzb(id, "fotoreporter", roz) });
+      if (zaw) stanowiskoFotoreportera(p, st); else wDloni(p, 0, aparatFoto(true), 0.05); return p; }, { ...(zaw ? { siedzi: true, foto: true, ...(st === "kleczy" ? { y0: -OBNIZENIE_KLECZACEGO } : {}) } : {}), karta: (roz) => akredytacjaMediowSluzb(id, "fotoreporter", roz) });
   }
   // sesja 7 (26.12): operatorzy kamer — za każdą kamerą na statywie stoi człowiek (sprzęt: ubiorStadionuMeczu → ten sam plan
   // planSprzetuRealizacji z liczbą kamer szczebla; dotąd statywy przy boisku stały puste). Kamera patrzy lokalnie ku −z, operator

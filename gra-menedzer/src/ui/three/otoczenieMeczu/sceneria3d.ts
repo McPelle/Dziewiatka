@@ -110,24 +110,45 @@ export function aparatFoto(amator: boolean): THREE.Object3D {
   return aparat;
 }
 
-/** Stanowisko fotoreportera za linią końcową (jak w Ekstraklasie): siedzi na niskim składanym stołku, aparat z teleobiektywem
- *  na monopodzie przed sobą (obiektyw na wysokości oka, ku boisku). Dodaje do postaci (układ postaci: przód +z). */
-export function stanowiskoFotoreportera(postac: THREE.Object3D, wysOka = 1.12): THREE.Group {
-  const g = new THREE.Group(); g.name = "stanowiskoFotoreportera";
-  const czarny = new THREE.MeshStandardMaterial({ color: 0x1a1b1d, roughness: 0.6 }), stal = new THREE.MeshStandardMaterial({ color: 0x5c6166, roughness: 0.4, metalness: 0.5 });
-  // stołek: siedzisko z tkaniny na trzech nogach (składany „trójnóg” fotoreporterów)
-  const H = 0.44, siedz = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.15, 0.03, 14), czarny); siedz.position.set(0, H, -0.08); g.add(siedz);
-  for (let k = 0; k < 3; k++) { const a = (k / 3) * Math.PI * 2, n = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, H / Math.cos(0.18), 6), stal);
-    n.position.set(Math.sin(a) * 0.08, H / 2, -0.08 + Math.cos(a) * 0.08); n.rotation.set(Math.cos(a) * 0.18, 0, -Math.sin(a) * 0.18); g.add(n); }
-  // aparat na monopodzie: obiektyw ku boisku, korpus przed twarzą
-  const ap = aparatFoto(false); ap.position.set(0.02, wysOka, 0.34); g.add(ap);
-  const mono = wysOka - 0.06 - 0.03, rura = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.011, mono, 8), czarny); rura.position.set(0.02, mono / 2, 0.54); g.add(rura);
-  g.traverse((o) => { o.castShadow = false; });
-  postac.add(g); return g;
+/** Jak pracuje fotoreporter za linią końcową: na składanym stołku, na klęczkach na poduszce, na twardej walizce ze sprzętem albo chwilę odpoczywa z aparatem
+ *  opuszczonym na jednonogu (siedzenie, klęczenie i niski stołek oraz jednonóg do długich obiektywów: blog.evoto.ai/football-photography-tips,
+ *  adorama.com/alc/soccer-photography, sprawdzone 30.12.2026; podział i kolory: MODEL). */
+export type StanowiskoFoto = "stolek" | "kleczy" | "walizka" | "odpoczywa";
+const STANOWISKA: StanowiskoFoto[] = ["stolek", "kleczy", "walizka", "odpoczywa"];
+/** Stanowisko i-tego fotoreportera za bramką — sąsiedzi pracują inaczej, układ stały dla meczu. */
+export const rodzajStanowiska = (i: number, ziarno: number): StanowiskoFoto => STANOWISKA[(i + (ziarno >>> 0) % 4) % 4];
+/** O ile niżej niż na stołku są biodra klęczącego (siedzi na piętach na poduszce). */
+export const OBNIZENIE_KLECZACEGO = 0.4;
+/** Klęczenie: poza siedząca modelu ze złożonymi podudziami (pięty pod biodrami); po każdym przeliczeniu animacji. */
+function klekanie(p: Postac): void {
+  const r = p.rig; if (!r) return; const prev = r.poMikserze, os = new THREE.Vector3(), q = new THREE.Quaternion(), qr = new THREE.Quaternion(), w = new THREE.Quaternion();
+  const obroc = (k: THREE.Object3D | undefined, kat: number) => { if (!k?.parent) return; k.parent.getWorldQuaternion(q); p.g.getWorldQuaternion(w); os.set(1, 0, 0).applyQuaternion(w); qr.setFromAxisAngle(os, kat); k.quaternion.premultiply(qr.premultiply(q.clone().invert()).multiply(q)); k.updateMatrixWorld(true); };
+  r.poMikserze = (x) => { prev?.(x); for (const s of ["l", "r"] as const) { obroc(r.kosci[`calf_${s}`], 1.5); obroc(r.kosci[`foot_${s}`], 0.9); } };
 }
 
-/** Ręce siedzącego fotoreportera przy aparacie na monopodzie: prawa na gripie, lewa pod obiektywem. Gesty sceny trwają jedną
- *  klatkę (zawodnik3d: gest) — wołać CO KLATKĘ dla widocznej postaci. */
+/** Stanowisko fotoreportera za linią końcową (jak w Ekstraklasie): siedzi albo klęczy, aparat z teleobiektywem na jednonogu przed sobą
+ *  (obiektyw na wysokości oka, ku boisku). Dodaje do postaci (układ postaci: przód +z). Sprzęt widać na każdym planie, na którym widać człowieka. */
+export function stanowiskoFotoreportera(postac: Postac, rodzaj: StanowiskoFoto = "stolek"): THREE.Group {
+  const g = new THREE.Group(); g.name = "stanowiskoFotoreportera"; postac.g.userData.stanowiskoFoto = rodzaj;
+  const czarny = new THREE.MeshStandardMaterial({ color: 0x1a1b1d, roughness: 0.6 }), stal = new THREE.MeshStandardMaterial({ color: 0x5c6166, roughness: 0.4, metalness: 0.5 }), H = 0.44, kleczy = rodzaj === "kleczy", wysOka = kleczy ? 1.12 - OBNIZENIE_KLECZACEGO : rodzaj === "odpoczywa" ? 0.93 : 1.12;
+  if (kleczy) { const pod = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.06, 0.36), new THREE.MeshStandardMaterial({ color: 0x2f5d3a, roughness: 0.95 })); pod.position.set(0, 0.03, 0.3); g.add(pod); klekanie(postac); } // poduszka pod kolana
+  else if (rodzaj === "walizka") { const w = new THREE.Mesh(new THREE.BoxGeometry(0.52, H, 0.32), new THREE.MeshStandardMaterial({ color: 0x26282b, roughness: 0.8 })); w.position.set(0, H / 2, -0.1); g.add(w); for (const x of [-0.16, 0.16]) { const z = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.07, 0.02), stal); z.position.set(x, H * 0.72, 0.065); g.add(z); } const rys = new THREE.Mesh(new THREE.BoxGeometry(0.525, 0.012, 0.325), czarny); rys.position.set(0, H * 0.72, -0.1); g.add(rys); } // walizka na sprzęt z zatrzaskami
+  else { // stołek: siedzisko z tkaniny na trzech nogach (składany „trójnóg” fotoreporterów)
+    const siedz = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.16, 0.03, 14), czarny); siedz.position.set(0, H, -0.08); g.add(siedz);
+    for (let k = 0; k < 3; k++) { const a = (k / 3) * Math.PI * 2, n = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, H / Math.cos(0.18), 6), stal);
+      n.position.set(Math.sin(a) * 0.08, H / 2, -0.08 + Math.cos(a) * 0.08); n.rotation.set(Math.cos(a) * 0.18, 0, -Math.sin(a) * 0.18); g.add(n); } }
+  // aparat na jednonogu: obiektyw ku boisku, korpus przed twarzą (odpoczywa: niżej, przed piersią)
+  const ap = aparatFoto(false); ap.position.set(0.02, wysOka, 0.34); g.add(ap);
+  const mono = wysOka - 0.06 - 0.03, rura = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.011, mono, 8), czarny); rura.position.set(0.02, mono / 2, 0.54); g.add(rura);
+  if (rodzaj !== "walizka") { const torba = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.24, 0.22), new THREE.MeshStandardMaterial({ color: 0x20242a, roughness: 0.95 })); torba.position.set(0.62, 0.12, -0.05); torba.rotation.y = 0.35; g.add(torba); } // torba ze sprzętem obok
+  if (kleczy) g.position.y = OBNIZENIE_KLECZACEGO / (postac.g.scale.y || 1); // człowiek stoi niżej (y0), sprzęt zostaje na murawie
+  g.traverse((o) => { o.castShadow = false; o.userData.wszystkieLod = true; }); // 2.2.0: plany średni i daleki chowały sprzęt, a człowiek siedział w powietrzu
+  postac.g.add(g); return g;
+}
+
+/** Ręce fotoreportera przy aparacie na jednonogu: prawa na gripie, lewa pod obiektywem (odpoczywa: prawa na aparacie, lewa na kolanie).
+ *  Gesty sceny trwają jedną klatkę (zawodnik3d: gest) — wołać CO KLATKĘ dla widocznej postaci. */
 export function rekiFotoreportera(p: Postac): void {
+  if (p.g.userData.stanowiskoFoto === "odpoczywa") { gestZgiety(p, 0, [-0.15, -0.85, 0.5], [0.3, 0.45, 0.8]); gestZgiety(p, 1, [0.15, -0.9, 0.35], [-0.05, -0.35, 0.95]); return; }
   gestZgiety(p, 0, [-0.1, -0.7, 0.7], [0.35, 0.85, 0.3]); gestZgiety(p, 1, [-0.1, -0.65, 0.75], [-0.35, 0.6, 0.7]);
 }
