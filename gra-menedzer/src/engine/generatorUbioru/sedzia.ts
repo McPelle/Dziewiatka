@@ -13,7 +13,6 @@
 import { ubiorZawodnika, type OsobaUbioru, type StrojUbioru, type Ubior, type WarunkiUbioru } from "./index";
 import { nogiZawodnika, wariantGetrow } from "../kompletMeczowy/getry";
 import { butySedziego } from "../generatorKorkow";
-import { kolorKontrastowy } from "./rekawiczki";
 
 /** Ubiór sędziego na mecz. `st` — strój kompletu sędziowskiego z `producent` = partner kolegium; `zespol` — sędzia główny (długość
  *  rękawa całego zespołu). */
@@ -28,8 +27,8 @@ export function ubiorSedziego(o: OsobaUbioru, w: WarunkiUbioru, st: StrojUbioru,
   // lajkry sędziego wyłącznie długie (do kostki, pkt 37): tam, gdzie zawodnik w tej pogodzie wkłada dłuższe niż krótkie; krótkie
   // (kończące się z nogawką) sędziemu niepotrzebne — w cieple bez lajkr
   ub.lajkry = ub.lajkry && ub.lajkry.dlugosc !== "krotkie" ? { ...ub.lajkry, dlugosc: "lydka", marka: P ?? ub.lajkry.marka } : null;
-  // rękawiczki zimowe: czarne (przy czarnym rękawie — białe), marka partnera kolegium
-  if (ub.rekawiczki) ub.rekawiczki = { kolor: kolorKontrastowy([], [ub.koszulka.kolorRekawa, ub.termo?.kolor ?? ""]), bramkarskie: false, marka: P ?? ub.rekawiczki.marka };
+  // rękawiczki zimowe: zawsze ciemne i cienkie (2.2.0: białe przy czarnym rękawie wyglądały jak rękawice bramkarza), marka partnera kolegium
+  if (ub.rekawiczki) ub.rekawiczki = { kolor: "#15171b", bramkarskie: false, marka: P ?? ub.rekawiczki.marka };
   ub.czapka = null; ub.opaskaRamie = null; ub.bandaz = null; ub.tejpy = null; ub.tejpyWidoczne = false; ub.wierzch = null; ub.akcesoria = [];
   // nogi: ten sam silnik co zawodnik; sędzia nie roluje getra (zrolowany → do kolana)
   const g = wariantGetrow(o.id, o.dna, { temp: w.temp }, false, o.wiek);
