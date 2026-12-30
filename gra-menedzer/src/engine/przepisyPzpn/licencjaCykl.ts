@@ -72,7 +72,7 @@ export function brakiLicencyjne(s: StanGry): { infra: string[]; fin: string[]; p
   if (ma < min) infra.push(`stadion: ${ma.toLocaleString("pl-PL")} ${odmSlowo(ma, "miejsce siedzące", "miejsca siedzące", "miejsc siedzących")}, wymóg ${min.toLocaleString("pl-PL")}`);
   { const lx = luksyKlubu(k), wym = wymogLuksow(k.poziom); if (wym && lx < wym) infra.push(`oświetlenie: ${lx} lx, wymóg ${wym} lx`); } // łatka 1.17: luksy osobno od podgrzewania
   if (monitoringWymagany(k.poziom) && !maMonitoring(k)) infra.push("brak systemu monitoringu wizyjnego stadionu");
-  if (k.poziom <= 1 && (s.sektorGosciProcent ?? 0.06) < SEKTOR_GOSCI_MIN) infra.push(`sektor gości poniżej ${Math.round(SEKTOR_GOSCI_MIN * 100)}% udostępnionych miejsc`);
+  if (k.poziom <= 1 && (s.sektorGosciProcent ?? SEKTOR_GOSCI_MIN) < SEKTOR_GOSCI_MIN) infra.push(`sektor gości poniżej ${Math.round(SEKTOR_GOSCI_MIN * 100)}% udostępnionych miejsc`);
   { const ile = zespolyMlodziezoweKlubu(k), wym = ZESPOLY_MLODZIEZOWE[k.poziom]; if (wym && ile < wym) personel.push(`zespoły młodzieżowe: ${ile}, wymóg ${wym}`); }
   if (s.murawa?.klubId === k.id) for (const b of brakiMurawy(s.murawa, k.poziom, s.murawa.pamiec.ostatniNr)) if (!(b.startsWith("podgrzewana murawa") && infra.some((x) => x.includes("podgrzewana")))) infra.push(b); // engine/murawa: wymiary, nawierzchnia, podgrzewanie z protokołem i okresem obowiązkowym
   if (k.kasa < 0) fin.push(`ujemne saldo klubu (${Math.round(k.kasa).toLocaleString("pl-PL")} zł) — brak zaświadczeń o niezaleganiu`);

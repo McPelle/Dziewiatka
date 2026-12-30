@@ -14,15 +14,18 @@ import { GRUPY_KIBICOW } from "../data/grupyKibicow";
 import { wyjazdKibicow } from "./generatorKibicow";
 import { wMiejscowosci } from "./generatorKarier/miejsca";
 
-export interface AkcjaKibicow { min: number; tekst: string; sektor: "gospodarzy" | "gosci"; transparent?: string; kara?: number; doping?: number; szkody?: number; opoznienie?: number; zatrzymani?: number; wizual?: import("./akcjeKatalog").Wizual }
+export interface AkcjaKibicow { min: number; tekst: string; sektor: "gospodarzy" | "gosci"; transparent?: string; /** PK35: napis namalowany na ścianie sektora gości (widać go cały mecz) */ graffiti?: string; kara?: number; doping?: number; szkody?: number; opoznienie?: number; zatrzymani?: number; wizual?: import("./akcjeKatalog").Wizual }
 
-/** Minimalny sektor gości (% pojemności) wg szczebla: ESA–III liga 5% (wymóg), IV liga i niżej — 5% przy imprezie masowej, inaczej zwyczajowo. */
-export const MIN_SEKTOR_GOSCI = 0.05;
-export function sektorGosci(s: StanGry, k: Klub, derby: boolean): { miejsca: number; procent: number; klatka: boolean; zamkniety: boolean } {
-  const procent = k.id === s.mojKlub ? (s.sektorGosciProcent ?? (derby ? 0.1 : 0.06)) : (derby ? 0.1 : 0.06);
+/** Sektor gości wg przepisów PZPN: co najmniej 5% udostępnionych miejsc na każdym meczu, także na derbach (podręczniki licencyjne I ligi 2026/27 i II ligi 2025/26;
+ *  uchwała Zarządu PZPN II/85), w III lidze nie mniej niż 50 miejsc (przepisy licencyjne III ligi 2022/23) — sprawdzone 30.12.2026. Kluby gry trzymają się
+ *  minimum; gracz może dać więcej. IV liga i niżej: ta sama zasada przy ogrodzonym sektorze (MODEL). */
+export const MIN_SEKTOR_GOSCI = 0.05, MIN_MIEJSC_GOSCI = 50;
+export function sektorGosci(s: StanGry, k: Klub, _derby?: boolean): { miejsca: number; procent: number; klatka: boolean; zamkniety: boolean } {
+  const procent = k.id === s.mojKlub ? s.sektorGosciProcent ?? MIN_SEKTOR_GOSCI : MIN_SEKTOR_GOSCI;
   const zamkniety = k.id === s.mojKlub && procent <= 0;
   const klatka = k.poziom <= 4 || k.pojemnosc >= 1000; // liga centralna lub impreza masowa — wydzielony, ogrodzony sektor
-  return { miejsca: Math.round(k.pojemnosc * Math.max(0, procent)), procent, klatka, zamkniety };
+  const miejsca = Math.round(k.pojemnosc * Math.max(0, procent));
+  return { miejsca: zamkniety || !klatka ? miejsca : Math.max(miejsca, Math.min(MIN_MIEJSC_GOSCI, k.pojemnosc)), procent, klatka, zamkniety };
 }
 
 /** Wspólna „ziemia" derbów — do graffiti i transparentów (np. Trójmiasto dla Gdańska i Gdyni). */
@@ -91,7 +94,7 @@ export function akcjeKibicow(s: StanGry, kd: Klub, kg: Klub, derby: boolean, ryz
     if (malaGrupa && sektor === "gosci" && (wzor.miejsce === "dworzec" || wzor.miejsce === "miasto")) continue; // garstka nie oblepia miasta i nie jedzie „specjalem”
     // klasy A–C i małe boiska: co najwyżej drobne incydenty — bez starć z policją, zniszczeń i „zamieszek w mieście” (skala do frekwencji)
     if (amatorskie && ((wzor.szkody ?? 0) > 0 || (wzor.kara ?? 0) >= 3 || (wzor.zatrzymani?.[0] ?? 0) >= 3 || ((wzor.miejsce === "miasto" || wzor.miejsce === "dworzec" || wzor.miejsce === "okolice") && (wzor.kara ?? 0) >= 2))) continue;
-    out.push({ min, sektor, tekst: wzor.tekst(ctx), transparent: wzor.transparent?.(ctx), kara: wzor.kara, szkody: wzor.szkody, opoznienie: wzor.opoznienie, doping: wzor.doping,
+    out.push({ min, sektor, tekst: wzor.tekst(ctx), transparent: wzor.wizual === "graffiti" ? undefined : wzor.transparent?.(ctx) /* napis na murze to nie płótno na trybunie */, ...(wzor.id === "graffiti_sektor_gosci" ? { graffiti: wzor.transparent?.(ctx) } : {}), kara: wzor.kara, szkody: wzor.szkody, opoznienie: wzor.opoznienie, doping: wzor.doping,
       zatrzymani: wzor.zatrzymani ? losInt(wzor.zatrzymani[0], wzor.zatrzymani[1]) : undefined, wizual: wzor.wizual });
   }
   if (!out.some((a) => a.min > 0) && (kd.poziom <= 5 || derby) && szansa(0.35)) out.push({ min: losInt(15, 70), sektor: "gospodarzy", tekst: `🥁 Gniazdo dopingu nie odpuszcza: bęben, gardła i „${D}, ${D}, ${D}!” przez cały mecz.`, doping: 1 });

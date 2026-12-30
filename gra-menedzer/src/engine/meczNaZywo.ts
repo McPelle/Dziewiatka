@@ -199,6 +199,7 @@ export interface MeczLive {
   wsparcie?: { dom: { nazwa: string; kolory: [string, string] }[]; gosc: { nazwa: string; kolory: [string, string] }[] }; // zgody/układy/obóz na trybunach
   kultura?: { dom: import("./flagi").KulturaTrybun; gosc: import("./flagi").KulturaTrybun };
   transparentTeraz?: { tekst: string; sektor: "gospodarzy" | "gosci"; min: number };
+  /** PK35: napis gospodarzy na ścianie sektora gości — widoczny przez cały mecz */ graffitiSektora?: string;
   wizualTeraz?: { typ: "dach" | "dron" | "kukla" | "balony" | "pirotechnika" | "graffiti" | "papier"; sektor: "gospodarzy" | "gosci"; min: number };
   /** Seria rzutów karnych (po 5, potem do pierwszej pomyłki). */
   karne?: { d: boolean[]; g: boolean[]; wykD: string[]; wykG: string[]; zwyciezca?: "dom" | "gosc"; pierwszy?: "dom" | "gosc" };

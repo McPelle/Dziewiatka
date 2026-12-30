@@ -1647,7 +1647,7 @@ function meczKolejki(s: StanGry, liga: Liga, r: number, dom: string, gosc: strin
         if (wd.length || wg.length) wiadomosc(s, `🤝 Wsparcie na trybunach: ${wd.length ? `${zKlubem(kd.nazwa)} — ${wd.slice(0, 5).map((k) => k.nazwa).join(", ")}` : ""}${wd.length && wg.length ? "; " : ""}${wg.length ? `w klatce ${zKlubem(kg.nazwa)} — ${wg.slice(0, 5).map((k) => k.nazwa).join(", ")}` : ""}.`);
       }
       // kibice z charakterem (gdy mecz nie był oglądany na żywo — wtedy akcje były w relacji)
-      if (!incLive && widzowie > 0) for (const a of akcjeKibicow(s, kd, kg, !!derbyNazwa, !!derbyNazwa, gosci)) {
+      if (!incLive && widzowie > 0) for (const a of akcjeKibicow(s, kd, kg, !!derbyNazwa, !!derbyNazwa || profK.kategoria === 3, gosci)) {
         const winny = a.sektor === "gospodarzy" ? kd : kg; // każdy odpowiada za swoich kibiców
         const kara = karaZaAkcje(kd, a), szk = szkodyZaAkcje(kd, a);
         if (kara + szk) { winny.kasa = Math.max(0, winny.kasa - kara - szk); zarejestrujAkcje(s, kd, kg, winny, a.sektor === "gospodarzy" ? "gospodarzy" : "gosci", a.min, kara, szk); }

@@ -5,6 +5,7 @@
 //  • wtargnięcie: bieg i wyprowadzenie przez trzech stewardów (intruzT); • armatka wodna za trybuną gości — tylko derby (armatkaT).
 //  • awantura: mała grupa zamaskowanych napiera na kordon przy płocie, w fazie oporu dwóch wchodzi za bandy, pod armatką osłaniają się i cofają.
 // Inny jest tylko wygląd: zwykli ludzie w luźnych ubraniach zamiast stożków, raca z iskrami, strumień wody łukiem, postacie jak zawodnicy.
+import { fontyFlagGotowe, wczytajFontyFlag } from "../../flagaRysunek";
 import * as THREE from "three";
 import type { MeczLive } from "../../../engine/meczNaZywo";
 import type { KontekstOtoczenia } from "../../mecz3d/haki";
@@ -165,12 +166,24 @@ export function akcjeKibicow(k: KontekstOtoczenia, root: THREE.Object3D, d: Dane
     for (const [dx, dz, o] of [[4, -4, 0.75], [3.4, -3.4, 0.75], [4.6, -1, 0.5], [4.2, -0.5, 0.5], [2.6, -4.6, 1], [-1, -4.4, 1]] as const) if (wolne(DL / 2 + dx, -SZ / 2 + dz, o * Math.PI)) { P.set(DL / 2 + dx, 0, -SZ / 2 + dz); armatka.rotation.y = o * Math.PI; return; }
     naAkcje = true; P.set(DL / 2 + 5.4, 0, -SZ / 2 + 8.5); armatka.rotation.y = Math.PI / 2; armatka.visible = false; }; // brak miejsca: czeka za bramą, wjeżdża na czas akcji
 
+  // —— PK35: napis sprayem na ścianie sektora gości, namalowany przed meczem derbowym albo podwyższonego ryzyka ——
+  const zbudujGraffiti = () => { const tekst = m.graffitiSektora; if (!tekst || pusto) return;
+    const siatki: THREE.Mesh[] = []; k.stadion.updateMatrixWorld(true); k.stadion.traverse((o) => { const q = o as THREE.Mesh; if (q.isMesh && !(q as unknown as THREE.InstancedMesh).isInstancedMesh && q.visible && !/plotn|flag|reklam|LED/i.test(q.name)) siatki.push(q); });
+    const r = new THREE.Raycaster(); let traf: { x: number; z: number } | undefined;
+    for (const z of [-SZ / 2 + 12, -SZ / 2 + 14, -SZ / 2 + 17]) { const x = [0.5, 0.95].map((y) => [-4, 0, 4].map((dz) => { r.set(new THREE.Vector3(DL / 2 + 5.2, y, z + dz), new THREE.Vector3(1, 0, 0)); r.far = 12; return r.intersectObjects(siatki, false)[0]?.point.x ?? NaN; })).flat(); if (x.every(Number.isFinite) && Math.max(...x) - Math.min(...x) < 0.25) { traf = { x: Math.min(...x), z }; break; } }
+    if (!traf) return; const c = document.createElement("canvas"); c.width = 1280; c.height = 180; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+    const maluj = () => { const g = c.getContext("2d")!, los = (i: number) => { const x = Math.sin(i * 71.3 + ziarno % 977) * 43758.5453; return x - Math.floor(x); }; g.clearRect(0, 0, 1280, 180); let px = 150; const font = () => { g.font = `${px}px ${fontyFlagGotowe() ? "'FlagaPedzel', cursive" : "Arial"}`; }; font(); while (g.measureText(tekst).width > 1200 && px > 40) { px -= 4; font(); }
+      g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round"; const kol = kit("gospodarzy"); g.save(); g.translate(640, 88); g.rotate((los(1) - 0.5) * 0.03); g.shadowColor = kol.baza; g.shadowBlur = 14; g.lineWidth = 20; g.strokeStyle = kol.baza; g.strokeText(tekst, 0, 0); g.shadowBlur = 0; g.lineWidth = 5; g.strokeStyle = "#141414"; g.strokeText(tekst, 0, 0); g.fillStyle = kol.dodatek; g.fillText(tekst, 0, 0); g.restore();
+      const w = g.measureText(tekst).width; g.fillStyle = kol.baza; for (let i = 0; i < 14; i++) { const x = 640 - w / 2 + los(i + 5) * w, h = 12 + los(i + 30) * 34; g.fillRect(x, 88 + px * 0.42, 2.5 + los(i + 60) * 2.5, h); } t.needsUpdate = true; }; // zacieki farby
+    maluj(); if (!fontyFlagGotowe()) void wczytajFontyFlag().then(maluj);
+    const o = new THREE.Mesh(new THREE.PlaneGeometry(9.2, 1.29), new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: 0.95, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: k.noc ? 0.12 : 0.3, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); o.name = "graffitiSektora"; o.position.set(traf.x - 0.03, 0.74, traf.z); o.rotation.y = -Math.PI / 2; grupa.add(o); };
+
   // —— wtargnięcie kibica na murawę: biegnie, stewardzi gonią i wyprowadzają ——
   let intruz: Postac | undefined, intruzT = 0, ostInc = (m.incydenty ?? []).length; const cel = new THREE.Vector3(), z0 = new THREE.Vector3();
   const barwyDom = [kit("gospodarzy").baza, kit("gospodarzy").dodatek] as [string, string];
   const zbudujIntruza = () => { intruz = postacOsoby("kibic", `intruz-${idM}`, { ...wOs, barwy: barwyDom }, { dna: dnaTla("kibic", idM, 999), budowa: osobaTla("kibic", idM, 999).budowa, seed: 777, ...ogl } as never, false); intruz.g.name = "intruz"; };
 
-  const kroki = pusto || k.powtorkaAkcji ? [] : [zbudujArmatke, zbudujIntruza, ...Array.from({ length: lekki ? 4 : kombinezony ? 16 : 8 }, (_, i) => () => zbudujPirotechnika(i))].map((f) => () => { try { f(); } catch { /* bez tej osoby — mecz trwa */ } });
+  const kroki = pusto || k.powtorkaAkcji ? [] : [zbudujArmatke, zbudujGraffiti, zbudujIntruza, ...Array.from({ length: lekki ? 4 : kombinezony ? 16 : 8 }, (_, i) => () => zbudujPirotechnika(i))].map((f) => () => { try { f(); } catch { /* bez tej osoby — mecz trwa */ } });
   return {
     kroki,
     klatka({ dt, m: mL, kam, kamera, ludzie, raceT, raceZa, race, srodki }) {

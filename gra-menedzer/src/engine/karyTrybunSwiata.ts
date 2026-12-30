@@ -8,7 +8,7 @@
 // strumień losowy reszty gry bez zmian.
 import type { Klub, StanGry } from "./types";
 import { pogodaZeStanu, slotyOpraw, szansaPirotechnikiOprawy } from "./generatorKibicow";
-import { karaZaOprawe, zarejestrujAkcje } from "./bezpieczenstwo";
+import { karaZaOprawe, meczPodwyzszonegoRyzyka, zarejestrujAkcje } from "./bezpieczenstwo";
 import { akcjeKibicow, karaZaAkcje, szkodyZaAkcje, zgodaKibicow } from "./kibice";
 import { losZ, zLosem } from "./generatorTreningu/los";
 
@@ -26,7 +26,7 @@ export function karyTrybunSwiata(s: StanGry, kd: Klub, kg: Klub, widzowie: numbe
       if (Math.random() >= szansaPirotechnikiOprawy(s, sl.klub, sl.opcje)) continue;
       wynik.pirotechnika += karaZaOprawe(s, kd, kg, sl.klub, sl.min);
     }
-    for (const a of akcjeKibicow(s, kd, kg, !!derby, !!derby, gosci)) {
+    for (const a of akcjeKibicow(s, kd, kg, !!derby, meczPodwyzszonegoRyzyka(s, kd, kg, !!derby), gosci)) {
       const winny = a.sektor === "gospodarzy" ? kd : kg;
       const kara = karaZaAkcje(kd, a), szk = szkodyZaAkcje(kd, a);
       if (!(kara + szk)) continue;

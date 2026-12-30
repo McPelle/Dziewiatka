@@ -263,14 +263,14 @@ export const KATALOG_AKCJI: WzorAkcji[] = [
 
   // ───────────── GRAFFITI I MIASTO ─────────────
   {
-    id: "graffiti_sektor_gosci", faza: "przed", miejsce: "klatka", kto: "gospodarzy", tylkoRyzyko: true, minSila: 0.4, waga: 3, kara: 1, szkody: 1, wizual: "graffiti",
+    id: "graffiti_sektor_gosci", faza: "przed", miejsce: "klatka", kto: "gospodarzy", tylkoRyzyko: true, minSila: 0.4, waga: 8, kara: 1, szkody: 1, wizual: "graffiti",
     tekst: c => `🎨 Przed meczem na ścianie sektora gości pojawił się wielki napis w barwach ${dopKlubu(c.D)}. Klub zamalowuje go w pośpiechu, ale zdjęcia już krążą w sieci.`,
-    transparent: c => U(`${c.miastoD} JEST NASZE`),
+    transparent: c => U(`TU RZĄDZI ${c.D}`),
   },
   {
     id: "graffiti_wiadukt", faza: "przed", miejsce: "miasto", kto: "gospodarzy", tylkoRyzyko: true, waga: 5, kara: 0, szkody: 1, wizual: "graffiti",
     tekst: c => `🎨 Na wiadukcie przy wjeździe ${doM(c.miastoD)} wyrósł kilkudziesięciometrowy mural w barwach ${dopKlubu(c.D)}. Miasto zapowiada, że obciąży klub kosztami usunięcia.`,
-    transparent: c => U(`WITAMY W ${c.miastoD} – TU RZĄDZI ${c.D}`),
+    transparent: c => U(`${c.miastoD} WITA – TU RZĄDZI ${c.D}`),
   },
   {
     id: "graffiti_dzielnica_rywala", faza: "przed", miejsce: "miasto", kto: "gosci", tylkoRyzyko: true, minSila: 0.4, waga: 4, kara: 0, szkody: 1, wizual: "graffiti",

@@ -207,7 +207,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
       const gosci = u.widzowie > 0 && !sg.zamkniety ? Math.min(sg.miejsca, Math.round(sg.miejsca * (u.derby ? 0.95 : 0.35 + kg0.renoma * 0.5))) : 0;
       nm.kultura = { dom: kulturaTrybun(s, kd0), gosc: kulturaTrybun(s, kg0) };
       { const nf = u.widzowie > 0 ? nm.kultura.dom.flagi.filter((f) => f.nowa) : []; if (nf.length) nm.komentarz.unshift({ min: "0'", typ: "kibice", tekst: `🚩 Na płocie młyna nowa flaga: ${nf.map((f) => `„${f.tekst}”`).join(", ")}.` }); }
-      nm.akcjeKibicow = akcjeKibicow(s, kd0, kg0, !!u.derby, !!u.derby, gosci); nm.akcjeIdx = 0;
+      nm.akcjeKibicow = akcjeKibicow(s, kd0, kg0, !!u.derby, pr, gosci); nm.akcjeIdx = 0; { const gr = nm.akcjeKibicow.find((x) => x.graffiti); if (gr) nm.graffitiSektora = gr.graffiti; }
       for (const a of nm.akcjeKibicow.filter((x) => x.min === 0)) nm.komentarz.unshift({ min: "0'", typ: "kibice", tekst: a.tekst });
       const a0 = nm.akcjeKibicow.find((x) => x.min === 0 && x.transparent); if (a0) nm.transparentTeraz = { tekst: a0.transparent!, sektor: a0.sektor, min: 0 };
       nm.akcjeIdx = nm.akcjeKibicow.filter((x) => x.min === 0).length;
