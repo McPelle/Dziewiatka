@@ -182,7 +182,7 @@ import { profilKibicowMeczu, wiadomosciPrzedMeczem, poMeczuKibicow, gwizdyZaTran
 import { akcjeKibicow, dojazdKibicow, karaZaAkcje, sektorGosci, szkodyZaAkcje, tydzienZgod, wsparcieKibicow, zgodaKibicow } from "./kibice";
 import { planOpraw } from "./oprawy";
 import { GRUPY_KIBICOW } from "../data/grupyKibicow";
-import { kulturaTrybun, noweFlagiTydzien } from "./flagi";
+import { kulturaTrybun, noweFlagiTydzien, odslonieteFlagi } from "./flagi";
 import type { GraczXI, Historia, Klub, Konferencja, Wynik, Liga, Nastawienie, Sponsor, SponsorTyp, StanGry, WlasnoscKlubu, WpisTrenera, Zawodnik } from "./types";
 import { zpnSciezki, zpnGracza } from "./zpn";
 import { koniecSezonuRynku, prowizjaAgentaDla, transferRynkuAI, wiescRynku, wypozyczenieRynkuAI } from "./generatorRynku";
@@ -1375,7 +1375,7 @@ export function zagrajKolejke(s: StanGry) {
   { // łatka 1.10: wędrująca oprawa „Do boju Polsko” (własny projekt) — przechodzi przez zgody i układy pierwszych drużyn (oba tryby)
     const t = wedrujacaTydzien(s); if (t?.wazny) wiadomosc(s, t.tekst);
   }
-  { const ml = s.ligi[s.kluby[s.mojKlub].poziom - 1]; for (const id of ml?.kluby ?? []) { const t = noweFlagiTydzien(s, s.kluby[id]); if (t && id === s.mojKlub) wiadomosc(s, t); } } // flagi dorabiane z czasem
+  { const ml = s.ligi[s.kluby[s.mojKlub].poziom - 1]; for (const id of ml?.kluby ?? []) { const t = noweFlagiTydzien(s, s.kluby[id]); if (t && id === s.mojKlub) wiadomosc(s, t); } const o = odslonieteFlagi(s, s.kluby[s.mojKlub]); if (o) wiadomosc(s, o); } // flagi dorabiane z czasem
   uzgodnij(s, "inne", "karty-oprawy");
   if (europaNaKolejke(s)) rundaEuropy(s);
   uzgodnij(s, "nagrody", "europa");

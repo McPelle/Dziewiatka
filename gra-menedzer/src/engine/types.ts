@@ -651,6 +651,7 @@ export interface StanGry {
   wydzial?: import("./wydzialGier").StanWydzialu; // protesty, oceny sędziów, zaległości płacowe / Izba PZPN
   wyzwanie?: import("./wyzwania").StanWyzwania; // tryb Wyzwania: aktywny scenariusz
   startPoziom?: number; // szczebel klubu na starcie kariery
+  /** PK37: od kiedy flagi dzielnic i miejscowości odsłaniają się z czasem (brak w starym zapisie: wiszą wszystkie) */ flagiOd?: { sezon: number; kolejka: number };
   noweFlagi?: Record<string, { tekst: string; typ: string; sezon: number }[]>; // flagi dorabiane przez kibiców z czasem
   oprawyUzyte?: Record<string, string[]>; // podpisy pokazanych opraw każdego klubu — oprawa nigdy się nie powtarza // opinia policji o organizacji meczów 0–100
   tlumacze?: Tlumacz[]; // zatrudnieni tłumacze (każdy zna swoje języki)
