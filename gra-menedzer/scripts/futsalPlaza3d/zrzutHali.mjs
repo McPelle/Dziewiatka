@@ -46,7 +46,7 @@ if (process.argv.includes("--frekwencja")) { const d = arg("--tylko", "futsal");
   console.log(bledy.length ? "BŁĘDY: " + JSON.stringify(bledy.slice(0, 5)).slice(0, 800) : "bez błędów strony"); await b.close(); srv.close(); process.exit(0); }
 // --kibice [--tylko futsal|plaza] (2.2.0): trybuna z bliska i sektor z daleka; liczby rysowania sceny
 if (process.argv.includes("--kibice")) {
-  const d = arg("--tylko", "futsal"); const { p, c } = await strona(`hala=${d}&tempo=1&profil=iphone17promax`, ua, { width: 640, height: 400 }); await p.evaluate(() => { window.__klatka = 0; });
+  const d = arg("--tylko", "futsal"); const { p, c } = await strona(`hala=${d}&tempo=1&profil=iphone17promax${process.env.SZCZ ? "&szczebel=" + process.env.SZCZ : ""}`, ua, { width: 640, height: 400 }); await p.evaluate(() => { window.__klatka = 0; });
   await p.addStyleTag({ content: "body *{visibility:hidden!important} canvas{visibility:visible!important}" }); // bez przycisków
   const m = await p.evaluate(() => { const r = window.__rdzen; let s = [...r.narz.postacie.values()][0].g; while (s.parent) s = s.parent; let im; s.traverse((o) => { if (o.name === "kibiceFP" && o.isInstancedMesh && (!im || o.count > im.count)) im = o; }); if (!im) return null; im.updateWorldMatrix(true, false); const e = im.matrixWorld.elements, w = [], a = im.instanceMatrix.array;
     for (let i = 0; i < im.count; i++) { const x = a[i * 16 + 12], y = a[i * 16 + 13], z = a[i * 16 + 14]; w.push([e[0] * x + e[4] * y + e[8] * z + e[12], e[1] * x + e[5] * y + e[9] * z + e[13], e[2] * x + e[6] * y + e[10] * z + e[14]]); }

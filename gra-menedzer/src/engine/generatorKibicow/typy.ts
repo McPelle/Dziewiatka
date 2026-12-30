@@ -32,6 +32,7 @@ export interface OprawaRender {
   pirotechnika?: PirotechnikaOprawy;
   /** Jak oprawa się „dzieje”: rozwinięcie sektorówki od dołu, podniesienie kartonów, falowanie folii. */
   animacja: "rozwin_od_dolu" | "podnies" | "faluj" | "machaj" | "statyczna";
+  /** 2.2.0: styl malowania płachty (0–6) i inne znaki klubu w tej samej scenie */ scena?: { styl: number; tow: { ksztalt: KsztaltMotywu; opis: string }[] };
   czas: number; // ile sekund widoczna
   podpis: string; // unikalny podpis (pamięć: każda oprawa inna)
 }

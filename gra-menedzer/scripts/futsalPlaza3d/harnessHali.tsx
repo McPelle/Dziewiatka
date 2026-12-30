@@ -52,7 +52,7 @@ async function start() {
       const ost = w.sek[w.sek.length - 1]; if (ost?.zdarzenie === "obrona" && !(window as any).__obrona) (window as any).__obrona = { min: mm, kto: ost.nosnik }; }
     (window as any).__tech = tech; }
   createRoot(document.getElementById("root")!).render(<div style={{ position: "absolute", inset: 0 }}>
-    <MeczGrany3D s={s} hala={sc.hala} {...(q.get("stare") ? {} : { stroje: sc.stroje })} dyscyplina={sc.dyscyplina} noc={q.get("noc") === "1"} data={q.get("stare") ? undefined : sc.termin?.data} godz={q.get("godz") ?? (q.get("stare") ? undefined : sc.termin?.godz)} temp={q.get("stare") ? undefined : sc.termin?.temp} profil={(q.get("profil") as any) ?? undefined} tempo={+(q.get("tempo") ?? "1")}
+    <MeczGrany3D s={s} hala={sc.hala} szczebel={q.get("szczebel") ? +q.get("szczebel")! : undefined} regulatorStaly={!!q.get("szczebel")} {...(q.get("stare") ? {} : { stroje: sc.stroje })} dyscyplina={sc.dyscyplina} noc={q.get("noc") === "1"} data={q.get("stare") ? undefined : sc.termin?.data} godz={q.get("godz") ?? (q.get("stare") ? undefined : sc.termin?.godz)} temp={q.get("stare") ? undefined : sc.termin?.temp} profil={(q.get("profil") as any) ?? undefined} tempo={+(q.get("tempo") ?? "1")}
       czasNaKlatke={() => (window as any).__klatka ?? 0.05} onGotowe={(u) => { (window as any).__rdzen = u; }} />
     {/* nakładka 2D oprawy TV jak w Mecz3DFP (tablica po całej relacji — zrzut belki) */}
     {(() => { const mo = { dysc: d, poziom: L.poziom ?? 1, nazwa: L.nazwa, faza: "liga" as const, etap: "1. KOLEJKA", sezon: s.sezon }; const w = relacjaMeczu(s, L, 0, m);

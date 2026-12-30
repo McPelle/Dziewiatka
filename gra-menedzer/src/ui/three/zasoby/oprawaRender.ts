@@ -51,7 +51,7 @@ function napisWielki(g: CanvasRenderingContext2D, W: number, H: number, tekst: s
   l.forEach((q, i) => { const yy = ys - pol + r * 1.3 * (i + 0.52); g.strokeStyle = jasny ? "#0c0d12" : "#ffffff"; g.lineWidth = r * 0.2; g.strokeText(q, x * W, yy); g.fillStyle = jasny ? "#ffffff" : "#0c0d12"; g.fillText(q, x * W, yy); });
 }
 /** Maska napisu/liczby/kształtu w siatce kartonów (true = kolor 2). */
-export function maskaKartonow(wzor: string, kol: number, wie: number, tekst?: string, /** litery rozciągnięte na całą wysokość sektora (kartony w dłoniach widzów) */ pelna = false): (cx: number, cy: number) => boolean {
+export function maskaKartonow(wzor: string, kol: number, wie: number, tekst?: string, /** litery rozciągnięte na całą wysokość sektora (kartony w dłoniach widzów) */ pelna: boolean | number = false): (cx: number, cy: number) => boolean {
   if (wzor === "pasy") return (cx) => Math.floor(cx / Math.max(1, Math.round(kol / 10))) % 2 === 1;
   if (wzor === "polowy") return (_, cy) => cy >= wie / 2; // flaga: biel u góry, czerwień u dołu
   if (wzor === "szachownica") return (cx, cy) => (Math.floor(cx / 3) + Math.floor(cy / 3)) % 2 === 1;
@@ -62,7 +62,7 @@ export function maskaKartonow(wzor: string, kol: number, wie: number, tekst?: st
   // napis / liczba — rasteryzacja na małym canvasie
   const c = document.createElement("canvas"); c.width = kol; c.height = wie; const g = c.getContext("2d")!;
   const t = (tekst ?? "").toUpperCase(); let r = wie * 0.8; g.font = `900 ${r}px Arial`; while (g.measureText(t).width > kol * 0.94 && r > 4) { r -= 1; g.font = `900 ${r}px Arial`; }
-  g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#fff"; if (pelna) { g.translate(kol / 2, wie / 2); g.scale(1, Math.max(1, (wie * 0.72) / (r * 0.72))); g.fillText(t, 0, r * 0.04); } else g.fillText(t, kol / 2, wie / 2);
+  g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#fff"; if (pelna) { g.translate(kol / 2, wie / 2); g.scale(1, Math.max(1, (wie * (typeof pelna === "number" ? pelna : 0.72)) / (r * 0.72))); g.fillText(t, 0, r * 0.04); } else g.fillText(t, kol / 2, wie / 2);
   const d = g.getImageData(0, 0, kol, wie).data;
   return (cx, cy) => d[(cy * kol + cx) * 4 + 3] > 100;
 }
@@ -128,7 +128,7 @@ export function meshOprawy(r: OprawaRender, w: number, h: number, herbUri?: stri
   if (!flaga && !kraj && !r.szalikiPas?.length && (maTlo || !r.warstwy.some((q) => q.typ === "kartony")) && !r.warstwy.some((q) => q.typ === "folie" || (q.typ === "flagi" && !r.podpis.startsWith("kadra|orzel")) /* flagi 3D stoją obok malowanego orła */ || q.typ === "szaliki")) {
     const T = <K extends WarstwaOprawy["typ"]>(t: K) => r.warstwy.find((q): q is Extract<WarstwaOprawy, { typ: K }> => q.typ === t), mo = T("motyw"), hb = T("herb"), li = T("liczba"), tl = T("tlo");
     const ka = T("kartony"), Hs = ka ? Math.round(H * 0.62) : H; // dwupoziomowa: malowana płachta u góry, kartony pod nią
-    malujScene(g, W, Hs, gest, { haslo: T("napis")?.tekst ?? "", pas: T("kartony") ? undefined : r.pasDolny?.tekst, kolory: tl?.kolory ?? [mo?.kolor ?? "#1f4fa0", "#ffffff"], motyw: mo ? { ksztalt: mo.ksztalt, opis: mo.opis } : null, liczba: li?.tekst, herb: herbIm, chceHerb: !!hb || (!mo && !li), mala: w < 24 || w / h > 6.5, ziarno: hasz(r.podpis) });
+    malujScene(g, W, Hs, gest, { haslo: T("napis")?.tekst ?? "", pas: T("kartony") ? undefined : r.pasDolny?.tekst, kolory: tl?.kolory ?? [mo?.kolor ?? "#1f4fa0", "#ffffff"], motyw: mo ? { ksztalt: mo.ksztalt, opis: mo.opis } : null, liczba: li?.tekst, herb: herbIm, chceHerb: !!hb || (!mo && !li), mala: w < 24 || w / h > 6.5, ziarno: hasz(r.podpis), styl: r.scena?.styl, tow: r.scena?.tow });
     tkanina(g, W, Hs, hasz(r.podpis)); if (ka) warstwa(g, W, H, ka, rnd, maTlo, () => undefined, null); tex.needsUpdate = true; return;
   }
   const dol = r.pasDolny ? (r.szalikiPas?.length ? 0.75 : 0.84) : 1, zLiczba = r.warstwy.some((q) => q.typ === "liczba"), kart = r.warstwy.some((q) => q.typ === "kartony") && maTlo;

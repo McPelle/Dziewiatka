@@ -9,7 +9,7 @@ import { dnaTla, profilWygladu } from "../../engine/dna";
 import { nrKibicaMlyna, osobaTla } from "../../engine/budowaGra";
 
 export interface MiejsceKibica { p: THREE.Vector3; yaw: number }
-/** od tej odległości (m, przy kącie widzenia ok. 41°; zoom liczony z rzutu) kibic rysuje się z krótszej listy trójkątów */ const DALEKO = 4.2;
+/** od tej odległości (m, przy kącie widzenia ok. 41°; zoom liczony z rzutu) kibic rysuje się z krótszej listy trójkątów; 2.2.0: 3,2 — zapas w limicie trójkątów plaży także przy najwyższym szczeblu jakości */ const DALEKO = 3.2;
 const OS_Y = new THREE.Vector3(0, 1, 0);
 
 /** Kto gdzie siada: grupa dopingująca zwarta na środku krótszego boku, reszta od środka długich boków i niższych rzędów, grupkami po kilka osób; końce i góra na końcu.

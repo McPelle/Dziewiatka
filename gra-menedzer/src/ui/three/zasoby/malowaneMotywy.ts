@@ -1,6 +1,7 @@
 // Motywy opraw „malowane pędzlem” (2.2.0; zakaz emoji na płótnach): własny rysunek z krzywych — ciemny kontur, dwa tony cienia, pociągnięcia pędzla i światło.
 // Kształt wybiera rodzaj motywu z generatora (engine/generatorKibicow/tozsamosc: ksztalt + opis), szczegóły losuje ziarno projektu, więc panorama, twarz lwa czy
 // kibic nie są dwa razy takie same. Barwy ubrań, tarcz i szalików — klubu. Wygląd — MODEL (własny projekt, żadna prawdziwa oprawa).
+import { RYSUNKI_KLUBOW } from "./malowaneMotywyKlubow";
 type G = CanvasRenderingContext2D; type P = [number, number];
 const losM = (z: number) => () => { z = (Math.imul(z ^ (z >>> 15), 2246822507) + 0x9e3779b9) | 0; return ((z >>> 0) % 100000) / 100000; };
 const hex = (h: string) => { const v = parseInt(h.slice(1, 7), 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255]; };
@@ -80,7 +81,7 @@ export interface DaneMotywu { ksztalt: string; opis: string; kolory: [string, st
 export function malujMotyw(cel: G, m: DaneMotywu, cx: number, cy: number, R: number): void {
   if (typeof document === "undefined") return; const N = Math.max(128, Math.min(1024, Math.round(R * 2.3))), c = document.createElement("canvas"); c.width = c.height = N; const g = c.getContext("2d")!; g.translate(N / 2, N / 2); g.scale(N / 230, N / 230);
   const r = losM(m.ziarno), k = m.kolory, o = m.opis.toLowerCase(), t = (x: RegExp) => x.test(o);
-  switch (m.ksztalt) {
+  const wlasny = RYSUNKI_KLUBOW[m.ksztalt as keyof typeof RYSUNKI_KLUBOW]; if (wlasny) wlasny(g, r, k, { pole, w, kr, s, lustro, linie, TUSZ }); else switch (m.ksztalt) {
     case "zwierze": if (t(/orz|gryf|sok|jastrz|bocian|łab|kogut|ptak/)) orzel(g, r, t(/złot/) ? "#c9962e" : t(/orze|bocian|łab/) ? "#e9e4d6" : "#8a5a34", k, t(/koron/)); else glowa(g, r, t(/smok/) ? "smok" : t(/koz/) ? "koziol" : t(/niedź|miś/) ? "niedzwiedz" : t(/żubr|tur|byk/) ? "zubr" : t(/jele/) ? "jelen" : "lew"); break;
     case "postac": if (t(/ryc/)) rycerz(g, r, k); else if (t(/ojciec|syn|dwóch|ramię/)) { g.save(); g.translate(-30, 6); g.scale(0.72, 0.86); kibic(g, r, k); g.restore(); g.save(); g.translate(38, 30); g.scale(0.56, 0.66); kibic(g, r, [k[1], k[0]]); g.restore(); } else kibic(g, r, k); break;
     case "szalik": kibic(g, r, k); break; case "litery": kibic(g, r, k, (m.napis ?? "").toUpperCase()); break;
