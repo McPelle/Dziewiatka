@@ -29,7 +29,7 @@ export function opcjeKompletu(o: Opcje360, k: Komplet360): OpcjeStroju3D {
   const nsz = o.naszywka ? (() => { const u = uriZasobu(o.naszywka!.logo); return u ? { uri: u, tlo: o.naszywka!.tlo, obwodka: o.naszywka!.obwodka, prop: o.naszywka!.prop, promien: o.naszywka!.promien } : null; })() : null;
   return {
     baza: kit.baza, dodatek: kit.dodatek, wzor: kit.wzorSvg ?? kit.wzor, spodenki: kit.spodenki, getry: kit.getry, kolnierz: kit.kolnierz, wyglad: kit.wyglad, bramkarz: k.bramkarz,
-    numer: k.numer ?? o.numer ?? (k.bramkarz ? 1 : undefined), nazwisko: k.nazwisko ?? o.nazwisko, herb: o.herb ?? null, sponsorzy: o.sponsorzy,
+    numer: (k.numer ?? o.numer ?? (k.bramkarz ? 1 : undefined)) || undefined, nazwisko: k.nazwisko ?? o.nazwisko, herb: o.herb ?? null, sponsorzy: o.sponsorzy,
     ...(o.zawodnik?.dna != null ? { krojNapisu: krojNaKoszulce(o.zawodnik.dna, { poziom: o.poziom, klub: o.zawodnik.klubId ?? undefined }) } : {}), // 2.1.10: krój napisu (kreator: wybór zawodnika)
     naszywka: nsz, naszywki: o.naszywki, edycja: k.bramkarz ? undefined : k.edycja ?? o.edycja, opaski: (() => { const op = k.opaski ?? o.opaski, wl = wyborSprzetu(o.zawodnik?.dna).opaskaRamie; return wl && !k.bramkarz ? { ...op, wlasna: wl } : op; })(), // P21: własna opaska na ramię z kreatora
   };

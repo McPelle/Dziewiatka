@@ -24,6 +24,7 @@ import { uriObrazka } from "../Konferencja3D";
 import { dobierzStroje } from "../../strojeDane";
 import { ubiorOsoby, type RolaOsobyTla, type WarunkiOsoby } from "../../ubiorOsob";
 import { ulozSiedzace } from "../odziezSiedzaca";
+import { receRezerwowego, type ReceLawki } from "../receNaLawce";
 import { nalozWierzch, rekawiczkiRezerwowego, strojUbioru, warunkiUbioru, zimaRezerwowego } from "../../ubior3d";
 import { budowaOsoby } from "../../../engine/budowa";
 import { dodajAkcesoriaSztabu, dodajCzapkeISzalik, opcjePostaciSztabu, ubierzSztab, ubiorSztabuKlubu } from "../../ubiorSztabu3d";
@@ -62,7 +63,7 @@ export const herbKlubu = (k: Klub) => (k as { herbWlasny?: string }).herbWlasny 
 const LOD_SYLWETKI = [25, 35, 45, 45];
 
 /** Osoba poza boiskiem: indeks sylwetki (zawsze) i — na profilu pełnym — postać w LOD 2. */
-interface Osoba { i: number; p?: Postac; siedzi?: boolean; /** 2.1.26 G39 (3): wariant siedzenia z DNA osoby (dłonie na udach, przedramiona na kolanach, ręce skrzyżowane) */ pozaS?: PozaLawki; /** rezerwowy w bluzie / kurtce / znaczniku (nalozWierzch — tylko siatki planu bliskiego) */ wierzch?: boolean; sd?: Sd; idZaw?: string; akum: number; widoczna: boolean; dal: boolean;
+interface Osoba { i: number; p?: Postac; siedzi?: boolean; /** 2.1.26 G39 (3): wariant siedzenia z DNA osoby (dłonie na udach, przedramiona na kolanach, ręce skrzyżowane) */ pozaS?: PozaLawki; /** rezerwowy w bluzie / kurtce / znaczniku (nalozWierzch — tylko siatki planu bliskiego) */ wierzch?: boolean; /** gdzie siedzący trzyma dłonie */ rece?: ReceLawki; sd?: Sd; idZaw?: string; akum: number; widoczna: boolean; dal: boolean;
   /** rozgrzewka (jak Mecz3D): siedzący rezerwowy ma stojącego „bliźniaka”, który truchta przy linii — siedzący wtedy znika */ rozgrzewa?: boolean; blizniak?: Osoba; nr?: number;
   /** bębniarz: pałki biją w takt dopingu */ bebni?: boolean;
   /** fotoreporter na stołku: po pozie ręce do aparatu na monopodzie */ foto?: boolean;
@@ -147,7 +148,7 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
   const kolejkaPostaci: { os: Osoba; w: WpisSylwetki; p: () => Postac | undefined }[] = [];
   const dodaj = (w: WpisSylwetki, p?: () => Postac | undefined, o: Partial<Osoba> = {}): Osoba => {
     const os: Osoba = { i: wpisy.length, akum: 0, widoczna: true, dal: false, ...(w.y ? { y0: w.y } : {}), ...o }; wpisy.push(w); osoby.push(os);
-    if (os.siedzi && !os.foto && !os.pozaS) os.pozaS = pozaLawki(os.idZaw ?? `${idM}|${wpisy.length}`);
+    if (os.siedzi && !os.foto && !os.pozaS) os.pozaS = pozaLawki(os.idZaw ?? `${idM}|${wpisy.length}`); if (os.siedzi && !os.foto && os.pozaS === "siedzi") os.rece ??= receRezerwowego(wpisy.length, 0, false, lekki); // 2.2.0: także sztab i służby — nikt nie trzyma dłoni w powietrzu
     if (p && !lekki) kolejkaPostaci.push({ os, w, p });
     return os;
   };
@@ -180,7 +181,7 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
       const fab = (wr = wz) => { const p = stworzPostac({ ...wyglad3D(z, { poziom: m.poziom }), ...(ub ? ub.opcje : {}), ...(rekawiczkiRezerwowego(id, Todcz) ? { rekawiczki: "#15171b" } : {}), koszulka: kb.baza, dodatek: kb.dodatek, spodenki: kb.spodenki, getry: kb.getry, wzor: kb.wzor as never, nr: z?.numer ?? 0, nazwisko: z?.nazwisko, seed: [...id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0), model: true, lekka: lekki, lod: 2 });
           ub?.poBudowie(p);
           if (p.rig) { nalozWierzch(p.rig, wr && kl ? { ...wr, nazwa: kl.nazwa } : wr, lekki, kl ? herbKlubu(kl) : undefined, wr === wz); if (!lekki) zimaRezerwowego(p.rig, id, Todcz, { kolor: wz?.kolor ?? kb.baza, dodatek: wz?.dodatek ?? kb.dodatek }); } return p; };
-      const os = dodaj({ x: x0(sd) + i * ROZ, z: zLaw, ry: Math.PI, siedzi: true, gora: wz?.kolor ?? kt.baza, dol: kt.spodenki ?? kt.dodatek, nogi: kt.getry ?? kt.baza }, fab, { siedzi: true, sd, idZaw: id, ...(wz ? { wierzch: true } : {}), /* 2.2.0: w dresie na mrozie ręce skrzyżowane zamiast dłoni między kolanami — klip wciska dłonie w uda, a nogawka by je połknęła */ ...(Todcz < 5 && pozaLawki(id) === "sluchaSiedzi" ? { pozaS: "siedziRekeSkrzyz" as const } : {}) });
+      const os = dodaj({ x: x0(sd) + i * ROZ, z: zLaw, ry: Math.PI, siedzi: true, gora: wz?.kolor ?? kt.baza, dol: kt.spodenki ?? kt.dodatek, nogi: kt.getry ?? kt.baza }, fab, { siedzi: true, sd, idZaw: id, ...(wz ? { wierzch: true } : {}), /* 2.2.0: klip „siedzi” i własne ułożenie rąk — na udach, kolanach, splecione albo w kieszeniach kurtki, sąsiedzi różnie (receNaLawce) */ pozaS: "siedzi", rece: receRezerwowego(i, haszOsoby(`rece|${m[sd].klubId}`), !!wz && !br, lekki) });
       // rozgrzewka (otoczenieMeczu/plan: rozgrzewka.ile, odMin, miejsce) — stojący bliźniak, ukryty do startu rozgrzewki
       // 2.2.0: rozgrzewka ZAWSZE w znaczniku (jak stara scena Mecz3D: znacznikiMeczu + zasadaZnacznika — kolor inny niż obie drużyny, bramkarze
       // i sędziowie; w chłodzie na bluzie / kurtce). Dotąd bliźniak truchtał w kurtce z ławki albo w samej koszulce meczowej.
@@ -310,11 +311,11 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
   const zbudujJedna = () => { const x = kolejkaPostaci.shift(); if (!x) return; const { os, w } = x;
     try { const q = x.p(); if (!q) return;
       q.g.position.set(w.x, w.y ?? 0, w.z); q.g.rotation.y = w.ry; q.g.traverse((c) => { c.castShadow = false; });
-      if (q.rig) q.rig.maniera = !os.siedzi;
+      if (q.rig) q.rig.maniera = !os.siedzi; if (q.rig && os.rece) q.rig.receLawki = os.rece;
       rigi.add(q.g); os.p = q; postacie.push(os); if (os.foto) fotoreporterzy.push(os);
       if (os.siedzi) { q.poza = os.pozaS ?? "siedzi"; q.pozaT = 1; } animuj(q, 0, 0.5); if (os.y0) q.g.position.y = os.y0; rekiFoto(os);
       // 2.2.0: kurtka i spodnie rezerwowego układają się w jego prawdziwej pozie siedzącej (barki, pas, dwa kolana)
-      if (os.siedzi && os.idZaw && q.rig) { for (let i = 0; i < 10; i++) { q.poza = os.pozaS ?? "siedzi"; q.pozaT = 1; animuj(q, 0, 0.09); q.rig.ost = performance.now() / 1000 - 0.09; klatkaRig(q.rig); } ulozSiedzace(q.rig, os.pozaS ?? "siedzi"); if (os.y0) q.g.position.y = os.y0; }
+      if (os.siedzi && os.idZaw && q.rig) { for (let i = 0; i < 10; i++) { q.poza = os.pozaS ?? "siedzi"; q.pozaT = 1; animuj(q, 0, 0.09); q.rig.ost = performance.now() / 1000 - 0.09; klatkaRig(q.rig); } ulozSiedzace(q.rig, `${os.pozaS ?? "siedzi"}:${os.rece ?? ""}`); if (os.y0) q.g.position.y = os.y0; }
       if (os.karta) { const opSt = k.stadion.userData.oprawaStadionu as OprawaStadionu3D | undefined, ak = opSt?.plan.akredytacje; // ubiór stadionu (zaloz) przed hakiem
         // 2.2.0: siedzący — najpierw prawdziwa poza (mikser rusza dopiero przy rysowaniu), inaczej karta wisiała na wysokości szyi stojącego, nad głową
         const szyja = q.rig?.kosci.neck_01; if (ak && os.siedzi && q.rig) for (let i = 0; i < 10; i++) { q.poza = os.pozaS ?? "siedzi"; q.pozaT = 1; animuj(q, 0, 0.09); q.rig.ost = performance.now() / 1000 - 0.09; klatkaRig(q.rig); }
