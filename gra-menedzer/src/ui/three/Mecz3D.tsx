@@ -19,6 +19,7 @@ import { dodajAkcesoriaSztabu, dodajCzapkeISzalik, opcjePostaciSztabu, ubiorSzta
 import { strojeMeczuKadry } from "../reprezentacje/strojeKadryMecz";
 import { dzisiaj } from "../../engine/dzien";
 import { decyzjaPilkiZimowej, pilkaDlaTozsamosci, pilkaRozgrywek, type PilkaMeczu } from "../../engine/pilki"; // łatka 1.11.2: oficjalna piłka rozgrywek 2026/27
+import "../pilkaHerby"; // znaki rozgrywek i związku na piłce
 import { materialPilki } from "./pilkaTekstura";
 import { uriLogoOprawy } from "../logoOprawy";
 import { szczebelPoziomu, tylkoSedziaGlowny } from "../../engine/obsadaSedziowska";

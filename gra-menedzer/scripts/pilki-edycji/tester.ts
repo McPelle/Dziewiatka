@@ -8,7 +8,7 @@ import { rokCyklu } from "../../src/engine/gospodarzeTurniejow/regionalne";
 import { PO_KODZIE } from "../../src/engine/generatorSwiataReprezentacji/kraje";
 const DO = 2400, BEZ = new Set(["afc:asean", "fifa:finalissima", "uefa:lnF"]); // dwumecze / teren neutralny / gospodarz znany po ćwierćfinałach
 const s = nowaGra("Test"); let zle = 0; const ok = (w: boolean, t: string) => { if (!w) { zle++; console.log("✗ " + t); } };
-const wiersze: string[] = []; let edycji = 0;
+const marki: Record<string, Set<string>> = {}; let nTur = 0; const wiersze: string[] = []; let edycji = 0;
 for (const w of KATALOG) {
   if (w.typ === "towarzyski" || w.typ === "kampania" || w.typ === "wyroznienie") continue;
   const c = w.cykl ? (CYKL as Record<string, { rok: (r: number) => boolean }>)[w.cykl] : null, turniej = w.typ === "turniej" || w.typ === "finaly";
@@ -23,7 +23,7 @@ for (const w of KATALOG) {
       const p = w.cyklD ? pilkaWpisu(s, w, rok, gosp) : pilkaDlaTozsamosci(s, { klucz: `repr:${w.repr}:${kat}:${rok}:${w.skrot ?? ""}`, rodzaj: "reprezentacja", poziom: 1, zpn: "", nazwa: w.nazwa,
         kadra: { repr: w.repr, kat, konf: w.konf[0] === "*" ? undefined : w.konf[0], skrot: w.skrot, etap: "faza grupowa" } } as never);
       if (!p.id.startsWith("edycja:")) { znane++; prev = p.wzor; continue; }
-      if (p.wzor === prev) pod++; prev = p.wzor; pil.add(`${p.model}|${p.wzor}|${JSON.stringify(p.barwy)}`);
+      if (p.wzor === prev) pod++; prev = p.wzor; { const k = `${w.klucz}|${rok}`; (marki[w.klucz] ??= new Set()).add(p.marka.id); if (turniej && gosp.length && rok > 2030) { nTur++; if (p.marka.id !== pilkaWpisu(s, w, rok, gosp).marka.id) ok(false, `${k}: inna marka w meczu niż na ekranie turnieju`); } } pil.add(`${p.model}|${p.wzor}|${JSON.stringify(p.barwy)}`);
       const pal = tozWizualna(w, rok, turniej ? gosp : []).paleta; if (![p.barwy.p1, p.barwy.p2, p.barwy.p3].some((x) => pal.includes(x))) barwy++;
     }
     for (const k of w.cyklD?.pula ?? []) if (!PO_KODZIE[k]) ok(false, `${w.klucz}: nieznany kod kraju ${k}`);
@@ -42,4 +42,5 @@ for (const t of [["LM:ligowa", "uefa"], ["LE:ligowa", "uefa"], ["LK:ligowa", "ue
   ok(z.size === 100, `${t[0]}: ${z.size} różnych piłek na 100 sezonów`);
 }
 console.log(zle ? `BŁĘDY: ${zle}` : `OK — ${wiersze.length} rozgrywek i kategorii, ${edycji} edycji do ${DO} r., każda z własną piłką; z własną naszywką; turnieje z gospodarzem, a tam, gdzie organizator ma maskotkę — z własną maskotką`);
+{ const zGosp = Object.entries(marki).filter(([, m]) => m.size > 1).length; ok(zGosp > 60, `umowy turniejów: marka zmienia się w ${zGosp} rozgrywkach`); console.log(`umowy: ${nTur} turniejów po 2030 r. z własną umową gospodarza; marka zmienia się w ${zGosp} z ${Object.keys(marki).length} rozgrywek`); }
 process.exit(zle ? 1 : 0);
