@@ -43,6 +43,7 @@ import { PrzedMeczem } from "./PrzedMeczem";
 import { planZabezpieczenia, ryzykoIncydentow } from "../engine/bezpieczenstwo";
 import { akcjeKibicow, dojazdKibicow, liczbaDelegacji, pozdrowieniaZgod, sektorGosci, wsparcieKibicow } from "../engine/kibice";
 import { barwyKlubu } from "../data/barwy";
+import { NowyMecz3D, nowyMecz3DMozliwy } from "./NowyMecz3D"; // nowy mecz 3D do grania (public3d/mecz3d-nowy)
 import { nazwaWyswietlana, tekstZAliasami } from "../data/aliasyNazwKlubow"; // aliasy nazw: tylko ekran i głos (m.komentarz, m.transmisja w zapisie — z kluczem)
 import { kulturaTrybun } from "../engine/flagi";
 import { PlotFlag2D, PlotFlag2DGosci } from "./FlagaSvg";
@@ -244,6 +245,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
   const ust = useMemo(() => ({ ...warunki(s, para[0], para[1], !!puchar, puchar?.oprawa), ...zewn?.ust }), []);
   useMemo(() => { try { ustawPorePowitania(para[0], para[1], ust); } catch { /* — */ } }, [ust]); // 2.1.27: pora powitania komentatora = pora sceny
   const [wersja, setWersja] = useState(0);
+  const [nowy3D, setNowy3D] = useState(false); // nowy mecz 3D: ramka na cały ekran, wynik wraca do `m`
   const uk = useUklad(); // ds/responsywnosc
   const [opcje, setOpcje] = useState(false);
   const [predkosc, setPredkosc] = useState(0);
@@ -494,6 +496,10 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
         <View style={{ flexDirection: "row", height: 4 }}><View style={{ flex: Math.max(0.05, 0.5 + m.momentum * 0.5), backgroundColor: M.akcent }} /><View style={{ flex: Math.max(0.05, 0.5 - m.momentum * 0.5), backgroundColor: K.niebieski }} /></View>
 
         <ScrollView contentContainerStyle={{ padding: 10, paddingBottom: 40 }}>
+          {!nowy3D && nowyMecz3DMozliwy(m, zawodnikId) ? (
+            <Pressable accessibilityRole="button" style={[st.przycisk, { marginBottom: 10 }]} onPress={() => setNowy3D(true)}><Text style={st.przyciskTekst}>Zagraj w nowym meczu 3D</Text></Pressable>
+          ) : null}
+          {nowy3D ? <NowyMecz3D s={s} m={m} stroje={stroje} zawodnikId={zawodnikId} puchar={!!puchar} pogoda={ust.pogoda} onWynik={() => { setNowy3D(false); setPrzed(false); setStartTxt(false); usunZapisMeczu(); odswiez(); }} onZamknij={() => setNowy3D(false)} onBlad={() => setNowy3D(false)} /> : null}
           {przed ? (<>
             <PrzedMeczem s={s} m={m} stroje={stroje} ust={ust} onGotowe={() => { setPrzed(false); zapiszMecz(s, para, m); odswiez(); }}
               wyborStrojow={<WyborStrojow s={s} m={m} para={para} wybor={wyborStroju} setWybor={setWyborStroju} stroje={stroje} />} />

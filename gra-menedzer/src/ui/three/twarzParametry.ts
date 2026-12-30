@@ -101,6 +101,27 @@ const MORFY_TOZSAMOSCI: [string, number, number][] = [
   ["glowa_kwadr", 0, 0.9], ["glowa_okr", 0, 0.8], ["tusza", -0.5, 0.8], ["szyja", -0.3, 1.0],
 ];
 
+/** Wyrazistość cech w modelu 3D: [mnożnik odchylenia od środka zakresu, przesunięcie środka]. Losowanie z DNA skupia osoby przy średniej, więc nosy, szczęki
+ *  i brwi wychodziły podobne, a brwi opadające ku nosowi dawały wszystkim gniewną minę; szyja była prawie tak szeroka jak głowa. Dane osoby (DNA, edytor, portret) bez zmian — to samo lico, mocniejsze rysy. */
+const WYRAZ: Record<string, [number, number?]> = {
+  nos_dl: [1.6], nos_szer: [1.6], nos_garb: [1.6, -0.1], nos_czubek: [1.5], nos_wysun: [1.5], nos_skrzydla: [1.5], nos_luk: [1.6], nos_dol: [1.5],
+  szczeka: [1.65, -0.18], broda_wysun: [1.5], broda_dl: [1.6], broda_szer: [1.6, -0.1], broda_dolek: [1.3], glowa_kwadr: [1.5], glowa_okr: [1.4], kosci_pol: [1.5], policzki: [1.5], pol_zapad: [1.5],
+  brwi_kat: [1.35, 0.34], brwi_wys: [1.5, 0.08], brwi_luk: [1.6], glowa_szer: [1.35], glowa_dl: [1.4], czolo_wys: [1.4], czolo_poch: [1.4], skronie: [1.4], oczy_rozstaw: [1.35], oczy_kat: [1.5], oczy_powieka: [1.3, -0.14],
+  oczy_glab: [1.4], oczy_wiel: [1.15], uszy_wiel: [1.4], uszy_odst: [1.5], usta_szer: [1.5], usta_gorna: [1.5], usta_dolna: [1.5], usta_kaciki: [1.3], szyja: [0.8, -0.45],
+};
+/** Twarz ustawiona ręcznie (suwaki edytora) albo wzorzec realnej osoby — bez wzmacniania rysów. */
+export function twarzZmierzona(osoba: OsobaTwarzy): boolean {
+  const o = uzupelnijOsobe(osoba), dna = dnaTwarzy(o); if (twarzWzoru({ seed: o.seed, realna: o.realna, dna })) return true;
+  return Object.keys(wygladOsoby(dna)?.v ?? {}).some((k) => k.startsWith("m_"));
+}
+/** Parametry do modelu 3D: rysy wzmocnione; `wzorzec` — twarz zmierzona (realna osoba, edytor): tylko szyja. Kobiety: szczęka bez zmian, reszta o połowę słabiej. */
+export function wyrazistaTwarz(p: ParametryTwarzy, wzorzec: boolean): ParametryTwarzy {
+  const K = p.plec === "K", morfy = { ...p.morfy };
+  for (const [n, [k0, ds = 0]] of Object.entries(WYRAZ)) { const z = zakresMorfu(n), w = morfy[n]; if (!z || w == null || (K && /^(szczeka|broda|glowa_kwadr|szyja)/.test(n)) || (wzorzec && n !== "szyja")) continue;
+    const [a, b] = z, m = a < 0 ? (a + b) / 2 : b * 0.09, h = (b - a) / 2, k = K ? 1 + (k0 - 1) / 2 : k0; morfy[n] = m + ds + h * 1.3 * Math.tanh(((w - m) * k) / (h * 1.3)); }
+  return wzorzec ? { ...p, morfy } : { ...p, morfy, brwiGrub: clamp(0.72 + (p.brwiGrub - 0.72) * 1.4, 0.28, 1.5), brwiLuk: p.brwiLuk * 1.35 };
+}
+
 export interface StylMimiki {
   intensywnosc: number; // 0.5–1.3 — jak mocno pokazuje emocje
   asymetria: number; // −1..1 — który kącik ust unosi się wyżej przy uśmiechu

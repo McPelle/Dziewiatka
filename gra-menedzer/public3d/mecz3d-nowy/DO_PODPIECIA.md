@@ -1,0 +1,57 @@
+# Co podpiąć w grze (`src/`), żeby nowy silnik meczu działał wszędzie
+
+Pliki w `src/` nie są tu zmieniane. Wszystko poniżej jest już sprawdzone: przy budowaniu strony (`narzedzia/buduj.mjs`)
+te same zmiany nakłada `podlaczenie/laty.mjs`. Każda łatka ma tam dokładny fragment „przed → po”, więc przeniesienie do gry
+to wklejenie tych fragmentów. Gdy źródło się zmieni, budowanie zatrzyma się z nazwą łatki, która już nie pasuje.
+
+## 1. Pliki do przeniesienia
+
+| Skąd | Dokąd (propozycja) |
+|---|---|
+| `silnik/gra/*.ts`, `silnik/odgrywaczGra.ts` | `src/ui/mecz3d/silnik2/` |
+| `podlaczenie/hakBoiska.ts` | `src/engine/hakBoiska.ts` |
+| `podlaczenie/most2.ts` | treść do `src/ui/mecz3d/most.ts` (punkt 3) |
+
+Silnik bierze z gry gotowe rzeczy i niczego nie dubluje: `rdzen/pilka.ts`, `rdzen/ciala.ts`, `rdzen/stale.ts`,
+`engine/umiejetnosci`, `engine/aiSedziow3d`.
+
+## 2. `src/engine/meczNaZywo.ts`: akcję minuty daje boisko
+
+Zegar, doliczony czas, trenerzy, zmiany, urazy, kibice i komentarz zostają bez zmian. Gdy boisko 3D jest podłączone:
+
+- `krokMinuty` czeka, aż minuta na boisku się skończy; gol i czerwona kartka zapisują się od razu;
+- gole, strzały, faule, kartki, rożne, spalone i posiadanie pochodzą z boiska, a losowe wersje są wtedy wyłączone;
+- wynik strzału w serii rzutów karnych pochodzi z boiska;
+- `dograjDoKonca` odłącza boisko (dogranie liczy sam silnik minutowy);
+- po 4 s bez klatki (widok 2D, zamknięta scena) minuty znowu liczy silnik minutowy.
+
+## 3. `src/ui/mecz3d/most.ts`: jeden warunek
+
+`odgrywaczMeczu` zwraca `OdgrywaczGra` zamiast `Odgrywacz`, chyba że: powtórka z zapisu, hala lub plaża, albo wyłączone
+ustawienie „nowy silnik”. `kluczMinuty` dostaje numer zapisu z boiska (`nrBoiska`).
+
+## 4. `src/ui/mecz3d/MeczGrany3D.tsx`
+
+- powtórki akcji z zapisu dalej odtwarza dotychczasowy odgrywacz;
+- znacznik idzie za zawodnikiem wybranym przez silnik, przycisk ZMIANA woła silnik;
+- przyciski kopnięcia są zawsze czynne (gracz decyduje sam, nie czeka na moment decyzji);
+- klip animacji ustawia się na chwili kontaktu z piłką podanej przez silnik (`akcjaObrazu`).
+
+## 5. Ustawienia gry
+
+`ustawieniaGry` w `most2.ts`: `minuty` (prawdziwe minuty na połowę, teraz 3), `poziom` rywala (0–3), `nowySilnik`.
+Potrzebny wybór w ustawieniach meczu.
+
+## 6. `src/ui/NowyMecz3D.tsx`: wiadomości `dz3d:*`
+
+Żadne pole nie znika i nie zmienia znaczenia. Do wiadomości `dz3d:mecz` potrzebne są dwa nowe, nieobowiązkowe pola:
+
+- `stan`: zapis gry (`StanGry`), żeby strona meczu miała prawdziwe kluby, składy i umiejętności;
+- `mecz`: trwający `MeczLive` (kariera, puchar, dogrywka).
+
+Jeśli mecz działa wewnątrz aplikacji (punkty 1–4), osobna strona i te pola nie są potrzebne.
+
+## 7. Do decyzji użytkownika
+
+Zbudowana strona ma około 190 MB (kod 81 MB, zasoby 111 MB), więc nie trafia do repo. Trzeba wskazać miejsce na paczkę
+albo użyć silnika wewnątrz aplikacji, gdzie te same zasoby już są.

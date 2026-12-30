@@ -6,6 +6,7 @@
 //    z daleka cień i tak ma 1–2 piksele, a wywołań ubywa); kontakt przejmuje uziemienie;
 //  • ssao: GTAO (okluzja otoczenia w przestrzeni ekranu) — droższe, do trybu „pełna grafika” na mocnych urządzeniach.
 import * as THREE from "three";
+import { ustawStopy, type Stopa } from "./tv/cienStop"; // grafika 4K: cień butów na źdźbłach
 import type { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
 import { GTAOPass } from "three/examples/jsm/postprocessing/GTAOPass.js";
 
@@ -19,7 +20,7 @@ export interface OpcjeObrazu {
 }
 type Uchwyt = { renderer: THREE.WebGLRenderer; scena: THREE.Scene; kamera: THREE.Camera; composer?: unknown };
 
-interface Stan { kontakt?: THREE.InstancedMesh; gtao?: GTAOPass; postacie: { s: THREE.SkinnedMesh; m: THREE.Object3D | undefined; l: THREE.Object3D | undefined; p: THREE.Object3D | undefined; sk: number }[]; limitCieni: number; pokaz: boolean }
+interface Stan { kontakt?: THREE.InstancedMesh; gtao?: GTAOPass; postacie: { s: THREE.SkinnedMesh; m: THREE.Object3D | undefined; l: THREE.Object3D | undefined; p: THREE.Object3D | undefined; pl?: THREE.Object3D; pp?: THREE.Object3D; sk: number }[]; limitCieni: number; pokaz: boolean }
 const stany = new WeakMap<THREE.Scene, Stan>();
 const MAKS = 96;
 
@@ -42,11 +43,11 @@ function zbierzPostacie(sc: THREE.Scene, st: Stan) {
     // skala postaci z położenia kości (miednica ~1,03 m nad stopami w staniu) — niezależnie od skal węzłów eksportu
     const r = kosc("Root") ?? s; m.getWorldPosition(_v); r.getWorldPosition(_k);
     const sk = Math.min(1.4, Math.max(0.6, (_v.y - _k.y) / 0.98 || 1));
-    st.postacie.push({ s, m, l: kosc("foot_l"), p: kosc("foot_r"), sk });
+    st.postacie.push({ s, m, l: kosc("foot_l"), p: kosc("foot_r"), pl: kosc("ball_l"), pp: kosc("ball_r"), sk });
   });
 }
 
-const _v = new THREE.Vector3(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _m = new THREE.Matrix4(), _k = new THREE.Vector3();
+const _v = new THREE.Vector3(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _m = new THREE.Matrix4(), _k = new THREE.Vector3(), _a = new THREE.Vector3(), _b = new THREE.Vector3();
 
 function ustawKontakt(u: Uchwyt, st: Stan, wl: boolean) {
   st.pokaz = wl;
@@ -59,7 +60,7 @@ function ustawKontakt(u: Uchwyt, st: Stan, wl: boolean) {
     im.onBeforeRender = (r) => {
       const f = r.info.render.frame; if (f === klatka) return; klatka = f;
       if (st.postacie.length === 0 || klatka % 120 === 0) zbierzPostacie(u.scena, st);
-      let n = 0; u.kamera.getWorldPosition(_k);
+      let n = 0; u.kamera.getWorldPosition(_k); const stopy: Stopa[] = [];
       for (const p of st.postacie) {
         if (n >= MAKS * 3 - 3) break;
         if (!p.s.visible || !p.m) continue;
@@ -72,6 +73,9 @@ function ustawKontakt(u: Uchwyt, st: Stan, wl: boolean) {
         const a = Math.max(0.15, 1 - wys * 1.6);
         _s.set(0.95 * sk * (1 + wys), 1, 0.7 * sk * (1 + wys)).multiplyScalar(a > 0.2 ? 1 : 1.3);
         _m.compose(_v.set(_v.x, 0.012, _v.z), _q.identity(), _s); im.setMatrixAt(n++, _m);
+        if (_k.distanceTo(p.m.getWorldPosition(_v)) < 18) { // zbliżenie: cień pod butami liczony w murawie i źdźbłach (tv/cienStop); ciało nisko (wślizg, upadek) — też
+          for (const [st0, pal] of [[p.l, p.pl], [p.p, p.pp]]) { if (!st0 || !pal) continue; st0.getWorldPosition(_a); pal.getWorldPosition(_b); const dx = _b.x - _a.x, dz = _b.z - _a.z, dl = Math.hypot(dx, dz) || 1; stopy.push({ ax: _a.x - (dx / dl) * 0.045, az: _a.z - (dz / dl) * 0.045, bx: _b.x + (dx / dl) * 0.06, bz: _b.z + (dz / dl) * 0.06, h: Math.max(0, Math.min(_a.y - 0.085 * sk, _b.y - 0.022 * sk)), d: _a.distanceTo(_k) }); }
+          if (_v.y < 0.55) { p.s.skeleton.bones.find((b) => b.name === "spine_03")?.getWorldPosition(_a); stopy.push({ ax: _v.x, az: _v.z, bx: _a.x, bz: _a.z, h: Math.max(0.08, Math.min(_v.y, _a.y) - 0.1), d: _a.distanceTo(_k) }); } }
         for (const s of [p.l, p.p]) {
           if (!s) continue; s.getWorldPosition(_v); const h = Math.max(0, _v.y - 0.08 * sk);
           const k = Math.max(0, 1 - h * 5); if (k <= 0.02) continue;
@@ -80,7 +84,7 @@ function ustawKontakt(u: Uchwyt, st: Stan, wl: boolean) {
         // ograniczenie cieni z mapy cieni dla dalekich postaci
         if (st.limitCieni > 0) { const d = p.m.getWorldPosition(_v).distanceTo(_k); p.s.castShadow = d < st.limitCieni; }
       }
-      im.count = st.pokaz ? n : 0; im.instanceMatrix.needsUpdate = true;
+      im.count = st.pokaz ? n : 0; im.instanceMatrix.needsUpdate = true; ustawStopy(st.pokaz ? stopy : []);
     };
     u.scena.add(im); st.kontakt = im;
   }
