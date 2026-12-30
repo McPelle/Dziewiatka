@@ -26,6 +26,7 @@ const HEX = /^#[0-9a-f]{6}$/i;
     if (pierwszaDruzyna(n)) bledy.push(`${n}: wpis dla rezerw (mają dziedziczyć)`);
     for (const f of fl) {
       flag++;
+      if (/(^|\s)(z|ze|bez) (herbem|logo|logiem|godłem|orłem|napisem|flagą|krzyżem|trupią)|\b(w barwach|sektorówka|transparent|płótno|biało-czerwona flaga|najstarsz[aą] flag|flaga (z|w|klubu))\b/i.test(f.t)) bledy.push(`${n}: opis zamiast napisu „${f.t}”`);
       for (const w of [f.g, f.d]) if (w && ZAKAZANE.test(w)) bledy.push(`${n}: treść „${w}”`);
       if (ZAKAZANE.test(f.t.replace(/\bwhite(?=[\s-]+(red|blue|green|black)\b)/gi, "biało"))) bledy.push(`${n}: treść „${f.t}”`);
       if (f.k?.some((c) => !HEX.test(c))) bledy.push(`${n}: kolor ${f.k}`);

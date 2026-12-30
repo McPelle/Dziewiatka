@@ -10941,7 +10941,7 @@
     "st": "z"
    },
    {
-    "t": "Ostrovia z herbem",
+    "t": "Ostrovia",
     "typ": "haslo",
     "zrodlo": "https://stadionowioprawcy.net/elana-torun-ostrovia-ostrow-wielkopolski-04-05-2016/",
     "data_zrodla": "04.05.2016",
@@ -11342,6 +11342,45 @@
     "odczyt": "2026-12-30",
     "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
     "hp": "S0",
+    "sym": "herb"
+   },
+   {
+    "t": "CZECHOWICE DZIEDZICE",
+    "typ": "fanklub",
+    "k": [
+     "#d01c1f",
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "szachownica",
+    "pr": 1.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1470-ruch-radzionkow-rks-walcownia-czechowice-dziedzice.html",
+    "data_zrodla": "23.10.2026 (Ruch Radzionków – RKS Walcownia Czechowice-Dziedzice)",
+    "obraz": "1470/12",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S0",
+    "sym": "herb",
+    "o": "#1f4fb5"
+   },
+   {
+    "t": "BIELSZCZANIE",
+    "typ": "klub",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 4.5,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1470-ruch-radzionkow-rks-walcownia-czechowice-dziedzice.html",
+    "data_zrodla": "23.10.2026 (Ruch Radzionków – RKS Walcownia Czechowice-Dziedzice)",
+    "obraz": "1470/9",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
     "sym": "herb"
    }
   ],
@@ -12417,6 +12456,25 @@
     "odczyt": "2026-12-30",
     "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
     "font": "gotyk"
+   },
+   {
+    "t": "POGOŃ ZDUŃSKA WOLA",
+    "typ": "klub",
+    "k": [
+     "#14883b"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 1.6,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1106-pogon-zdunska-wola-warta-sieradz.html",
+    "data_zrodla": "08.08.2020 (Pogoń Zduńska Wola - Warta Sieradz)",
+    "obraz": "1106/12",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S0",
+    "d": "1945",
+    "sym": "herb"
    }
   ],
   "Polonia Bydgoszcz": [
@@ -15439,11 +15497,11 @@
     "t": "BYTOM PÓŁNOC",
     "typ": "klub",
     "k": [
-     "#16204a",
+     "#111111",
      "#f2d21b",
-     "#16204a"
+     "#111111"
     ],
-    "n": "#16204a",
+    "n": "#111111",
     "u": "pasy_poziom",
     "pr": 7.0,
     "st": "z",
@@ -15457,17 +15515,62 @@
     "o": "#ffffff"
    },
    {
-    "t": "Ciderland",
-    "typ": "haslo",
-    "zrodlo": "https://stadionowioprawcy.net/ks-myszkow-ruch-radzionkow-13-08-2016/",
-    "data_zrodla": "13.08.2016",
-    "odczyt": "2026-12-30",
-    "cytat": "Było to raczej spowodowane tym, że trwają wakacje i w dodatku mecz w Myszkowie wypadł w długi weekend, jednak Ci co pozostali „na miejscu” wybrali podróż do Myszkowa i w sektorze gości zasiadło 50 kibiców, a na płocie zawisła flaga „Ciderland” oraz małe płótno z przekreślonym sierpem i młotem.",
+    "t": "RUCH",
+    "typ": "klub",
     "k": [
-     "#f6d10a",
+     "#f2d21b",
+     "#111111",
+     "#f2d21b",
      "#111111"
     ],
-    "wyglad": "napis z opisu w raporcie meczowym; kolory = barwy klubu (w opisie brak)"
+    "n": "#111111",
+    "u": "pasy_pion",
+    "pr": 2.1,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1470-ruch-radzionkow-rks-walcownia-czechowice-dziedzice.html",
+    "data_zrodla": "23.10.2026 (Ruch Radzionków – RKS Walcownia Czechowice-Dziedzice)",
+    "obraz": "1470/17",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "o": "#f2d21b"
+   },
+   {
+    "t": "MŁODA WIARA",
+    "typ": "grupa",
+    "k": [
+     "#111111",
+     "#f2d21b"
+    ],
+    "n": "#f2d21b",
+    "u": "obszycie",
+    "pr": 1.8,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1470-ruch-radzionkow-rks-walcownia-czechowice-dziedzice.html",
+    "data_zrodla": "23.10.2026 (Ruch Radzionków – RKS Walcownia Czechowice-Dziedzice)",
+    "obraz": "1470/17",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "g": "RUCH RADZIONKÓW",
+    "d": "NA CAŁE ŻYCIE"
+   },
+   {
+    "t": "Ciderland",
+    "typ": "ekipa",
+    "k": [
+     "#f2d21b",
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 4.8,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1470-ruch-radzionkow-rks-walcownia-czechowice-dziedzice.html",
+    "data_zrodla": "23.10.2026 (Ruch Radzionków – RKS Walcownia Czechowice-Dziedzice)",
+    "obraz": "1470/13",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "o": "#111111"
    },
    {
     "t": "South Inferno'04",
@@ -21977,6 +22080,28 @@
    }
   ],
   "Włocłavia Włocławek": [
+   {
+    "t": "SZLACHTA Z WŁOCŁAWKA",
+    "typ": "klub",
+    "k": [
+     "#1f4fb5",
+     "#d01c1f",
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 7.5,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1259-gornik-konin-dyskobolia-grodzisk.html",
+    "data_zrodla": "08.10.2022 (Górnik Konin - Dyskobolia Grodzisk)",
+    "obraz": "1259/14",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "d": "LATA ZA NAMI A HISTORIA NADAL TRWA",
+    "sym": "herb",
+    "o": "#111111"
+   },
    {
     "t": "GOC'04",
     "typ": "ekipa",

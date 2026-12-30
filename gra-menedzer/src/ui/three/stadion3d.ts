@@ -458,7 +458,7 @@ diffuseColor.rgb *= mix(0.82 + vInd * 0.36, 1.0, mk); // odcień skóry / włos�
 #ifdef KIB_KOLOR
 // czapka zimowa (mechanizm pogody → U_UBIOR.uCzapki): górna część głowy, barwy klubu / ciemna / jasna, czasem pas i pompon
 float czap = czapkaKibica(vInd) * step(0.855 + (fract(vInd * 2.9) - 0.5) * 0.03, yk) * (1.0 - mk) * step(0.5, texture2D(map, vMapUv).a);
-vec3 kc = kolorCzapki(vInd, vGosc);
+gSwoiC = max(step(0.5, vMlyn), vGosc); vec3 kc = kolorCzapki(vInd, vGosc);
 kc = mix(kc, barwa2(vGosc), step(0.55, fract(vInd * 5.1)) * step(0.5, fract((yk - 0.855) * 16.0)) * 0.85); // pas
 kc = mix(kc, barwa2(vGosc) * 0.5 + 0.45, step(0.968, yk) * step(0.4, fract(vInd * 9.3))); // pompon
 diffuseColor.rgb = mix(diffuseColor.rgb, kc, czap);

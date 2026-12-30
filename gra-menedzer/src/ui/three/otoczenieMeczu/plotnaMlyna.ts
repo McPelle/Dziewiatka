@@ -161,7 +161,7 @@ if (aRuch.w > 0.5) { float gora = smoothstep(-0.25, 0.05, sin(uCzasP * 0.055 + a
 `); }; m.customProgramCacheKey = () => "plotnaMlyna"; czytelnaZObuStron(m, true);
     const me = new THREE.Mesh(ge, m); me.name = "plotnaMlyna"; me.receiveShadow = true; cel.add(me); obiekty.push(me); }
 
-  if (kije.length) { const po: number[] = [], u2: number[] = [], bz: number[] = [], rm2: number[] = [], lu: number[] = [], ix: number[] = [], NX = 12, NY = 6;
+  if (kije.length) { const po: number[] = [], u2: number[] = [], bz: number[] = [], rm2: number[] = [], lu: number[] = [], ix: number[] = [], NX = 20, NY = 7;
     // flaga na kiju: wierzchołek = (położenie na kiju, położenie na tkaninie); kij kołysze się w dłoniach kibica, tkanina ciągnie się za nim
     for (const { m, q, kij, los } of kije) { const b = po.length / 3, wsp = (a: number, h: number, u: number, v: number, typ: number, uu: number, vv: number) => { po.push(a, h, u); u2.push(uu, vv); bz.push(m.x, m.y, m.z, m.yaw); rm2.push(q.w, typ, los, v); lu.push(q.u![0] + q.u![2]); }, [a0, b0, a1, b1] = q.u!;
       for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) wsp(0, kij - 0.04 - q.h * (1 - j / NY), i / NX, j / NY, 1, a0 + ((a1 - a0) * i) / NX, b0 + ((b1 - b0) * j) / NY);
@@ -173,9 +173,11 @@ if (aRuch.w > 0.5) { float gora = smoothstep(-0.25, 0.05, sin(uCzasP * 0.055 + a
 attribute vec4 aBaza; attribute vec4 aFl; uniform float uCzas;
 float katKija(float t) { float w = 6.28318 * mix(0.55, 0.3, clamp((aFl.x - 1.0) / 3.0, 0.0, 1.0)) * (0.85 + 0.3 * aFl.z), przerwa = 0.35 + 0.65 * smoothstep(-0.5, 0.1, sin(uCzas * 0.13 + aFl.z * 40.0)); return sin(t * w + aFl.z * 30.0) * mix(0.75, 0.5, clamp((aFl.x - 1.0) / 3.0, 0.0, 1.0)) * przerwa; }
 vec3 punktFlagi(float u, float h) { // u — wzdłuż tkaniny (0 przy kiju), h — wzdłuż kija; tkanina powtarza ruch kija z opóźnieniem
-  float t = uCzas - u * 0.42, k = katKija(uCzas - u * 0.1), kp = katKija(t), pr = (katKija(t + 0.06) - katKija(t - 0.06)) / 0.12, bok = clamp(-pr * 0.8, -1.0, 1.0); bok = bok / sqrt(0.15 + bok * bok) ;
-  vec2 os = vec2(sin(k), cos(k)); vec3 p = vec3(os * (h - 0.55), 0.0); if (u > 0.0) { float roz = 0.35 + 0.65 * min(1.0, abs(bok)); vec2 po = vec2(cos(kp), -sin(kp)) * bok; vec3 kier = normalize(vec3(po, 0.55 * cos(uCzas * 1.1 + aFl.z * 20.0) + 0.5 * (1.0 - abs(bok))) - vec3(0.0, 0.18 + 0.5 * (1.0 - min(1.0, abs(bok))), 0.0));
-    p += kier * u * aFl.x * roz; p.z += sin(u * 9.0 - uCzas * 7.0 + aFl.z * 9.0 + h * 1.5) * 0.09 * u * aFl.x * (1.3 - roz); p.y += sin(u * 6.0 - uCzas * 5.0 + aFl.z * 5.0) * 0.03 * u * aFl.x; }
+  float t = uCzas - u * 0.34, k = katKija(uCzas - u * 0.1), kp = katKija(t), pr = (katKija(t + 0.06) - katKija(t - 0.06)) / 0.12, wiatr = (aFl.z < 0.5 ? -0.5 : 0.5) + 0.12 * sin(uCzas * 0.7 + aFl.z * 25.0), b0 = -pr * 0.8 + wiatr * (1.0 - min(1.0, abs(pr))), bok = clamp(b0 / sqrt(0.06 + b0 * b0), -1.0, 1.0); // na postoju kija tkaninę trzyma z boku lekki wiatr
+  vec2 os = vec2(sin(k), cos(k)); vec3 p = vec3(os * (h - 0.55), 0.0); if (u > 0.0) { float kt = (1.0 - bok) * 1.5708, luz = 1.0 - abs(bok); // zwrot przechodzi łukiem przed kijem: płótno cały czas rozwinięte (skracane zwijało się w gładką rurę)
+    vec2 po = vec2(cos(kp), -sin(kp)) * cos(kt); vec3 kier = normalize(vec3(po, 0.75 * sin(kt) + 0.1) - vec3(0.0, 0.14 + 0.28 * luz, 0.0)), norm = normalize(vec3(-kier.z, 0.0, kier.x) + vec3(0.0, 0.0, 1e-4)); float s = u * aFl.x;
+    p += kier * s; float f = uCzas * 6.5 + aFl.z * 9.0, a = smoothstep(0.0, 0.5, u) * (0.55 + 0.45 * u); // fale biegną od kija do brzegu, na brzegu największe; dół i góra nie w jednym takcie
+    p += norm * a * (0.085 * sin(s * 5.2 - f + h * 1.7) + 0.05 * sin(s * 9.5 - f * 1.55 + h * 3.1 + aFl.z * 17.0) + 0.03 * sin(h * 6.0 + uCzas * 2.3)); p.y += a * (0.035 * sin(s * 4.1 - f * 0.8 + aFl.z * 5.0) - 0.05 * u * (1.0 - h * 0.2)); }
   return p; }`).replace("#include <beginnormal_vertex>", `vec3 pF = punktFlagi(position.z, position.y); vec3 objectNormal = vec3(0.0, 0.0, 1.0);
 if (aFl.y > 0.5) { vec3 dU = punktFlagi(position.z + 0.04, position.y) - punktFlagi(max(0.001, position.z - 0.04), position.y), dH = punktFlagi(max(0.001, position.z), position.y + 0.1) - pF; objectNormal = normalize(cross(dU, dH) + vec3(0.0, 0.0, 1e-5)); }
 else { pF += vec3(cos(position.x), 0.0, sin(position.x)) * (0.012 + 0.004 * aFl.x); objectNormal = vec3(cos(position.x), 0.0, sin(position.x)); }

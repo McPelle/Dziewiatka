@@ -286,6 +286,8 @@ gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
 1367/26;WIECZNIE MŁODZI;grupa;R,N;B;pol_pion;8;;S8;;ULTRAS;C
 1367/29;ULTRAS;grupa;C;B;gladka;1;;;;;
 1367/33;PODBESKIDZIE;klub;B;N;gladka;2.4;;S0;;;
+1470/12;CZECHOWICE DZIEDZICE;fanklub;R,B,N;B;szachownica;1;;S0;;;N
+1470/9;BIELSZCZANIE;klub;C;B;gladka;4.5;;L;;;
 @Resovia
 1449/10;MR 17;grupa;C;B;gladka;3;gotyk;L;;;
 1449/9;1953;haslo;R,B,V;C;pasy_pion;2;gotyk;;;;B
@@ -470,7 +472,10 @@ gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
 @Polonia Bystrzyca Kłodzka
 1225/2;POLONIA BYSTRZYCA;klub;N,R;B;szachownica;2.5;;S7;;;
 @Ruch Radzionków
-1266/10;BYTOM PÓŁNOC;klub;G,Z,G;G;pasy_poziom;7;;S5;;;B
+1266/10;BYTOM PÓŁNOC;klub;C,Z,C;C;pasy_poziom;7;;S5;;;B
+1470/17;RUCH;klub;Z,C,Z,C;C;pasy_pion;2.1;;;;;Z
+1470/17;MŁODA WIARA;grupa;C,Z;Z;obszycie;1.8;;;RUCH RADZIONKÓW;NA CAŁE ŻYCIE;
+1470/13;Ciderland;ekipa;Z,C;B;pasy_poziom;4.8;gotyk;;;;C
 @Szombierki Bytom
 1266/18;SZOMBRY;klub;C;B;gladka;4.8;;L;;;V
 1266/6;Duma Dzielnicy;haslo;V,B;C;szachownica;7.5;pedzel;;;;B
@@ -493,6 +498,7 @@ gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
 @Pogoń Zduńska Wola
 1156/5;KSP;klub;C;V;gladka;2.1;;;;;
 1156/19;Old School;grupa;C;Z;gladka;5.4;gotyk;;;;
+1106/12;POGOŃ ZDUŃSKA WOLA;klub;V;B;gladka;1.6;;S0;;1945;
 @Boruta Zgierz
 1156/12;BORUTA ZGIERZ;klub;R,B;C;szachownica;2.3;;;;;B
 1156/6;KSB;klub;C,B,C;B;pasy_pion;2.1;;;;;C
@@ -507,3 +513,5 @@ gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
 @Warmia Grajewo
 1304/10;warmiacy;klub;R,N;B;szachownica;3.9;gotyk;;;;
 1304/31;WARMIA;ekipa;C;R;gladka;3.2;;;;nie unika przeciwnika;J
+@Włocłavia Włocławek
+1259/14;SZLACHTA Z WŁOCŁAWKA;klub;N,R,C;B;pasy_poziom;7.5;;L;;LATA ZA NAMI A HISTORIA NADAL TRWA;C
