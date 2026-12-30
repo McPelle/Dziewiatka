@@ -32,6 +32,12 @@ const ZERO = new THREE.Vector3();
 /** Oddanie wątku przeglądarce między kawałkami ciężkiej pracy (dotyk, przewijanie, klatka). */
 export const oddech = (): Promise<void> => { const S = (globalThis as { scheduler?: { yield?: () => Promise<void> } }).scheduler; if (S?.yield) return S.yield(); return new Promise((ok) => { if (typeof MessageChannel === "undefined") { setTimeout(ok, 0); return; } const k = new MessageChannel(); k.port1.onmessage = () => { k.port1.close(); ok(); }; k.port2.postMessage(0); }); };
 
+/** Budżet jednego kroku budowy postaci [ms]: po nim ekran dostaje wątek (podlaczenie/kroki.mjs). */ export const KROK_MS = 24; let ostOddech = 0;
+export const pora = (): boolean => performance.now() - ostOddech > KROK_MS;
+export const oddechKroku = async (): Promise<void> => { const D = (globalThis as { __krokiBudowy?: number[] }).__krokiBudowy; if (D && ostOddech) D.push(performance.now() - ostOddech); await oddech(); ostOddech = performance.now(); };
+/** Budowy w krokach idą jedna po drugiej: dwie naraz mieszałyby wspólne obiekty robocze modułów. */
+let kolejBudowy: Promise<unknown> = Promise.resolve(); export const poKolei = <T,>(f: () => Promise<T>): Promise<T> => { const w = kolejBudowy.then(f, f); kolejBudowy = w.catch(() => undefined); return w; };
+
 // ——— 1. kopia materiału (Material.copy) zapisuje userData przez JSON; tekstura w userData zamieniała się przy tym w obraz PNG (ok. 0,1 s na osobę), a z wyniku zostaje sam identyfikator ———
 { const P = THREE.Source.prototype as unknown as { uuid: string; toJSON(meta?: unknown): { uuid: string; url: unknown }; __szybkie?: boolean }, stare = P.toJSON;
   if (!P.__szybkie) { P.__szybkie = true; P.toJSON = function (this: { uuid: string }, meta?: unknown) { return meta === undefined || typeof meta === "string" ? { uuid: this.uuid, url: "" } : stare.call(this, meta); }; } }
