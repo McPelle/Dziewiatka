@@ -17,7 +17,8 @@ import { startDzwiekuFP } from "./dzwiekFP";
 import { dzwiekMeczu } from "../dzwiek/dzwiekMeczu";
 import { zamilknij } from "../three/glos";
 import { wycisz as wyciszMuzyke } from "../muzyka";
-import { HERBY_FUTSAL } from "../../data/herbyFutsal";
+import { uriZasobu } from "../uriZasobu";
+import { zrodloHerbuFP } from "./herbKlubuFP";
 import { HERBY } from "../../data/herby";
 import { kluczHerbu } from "../Herb";
 import { uriObrazka } from "../three/Konferencja3D";
@@ -49,7 +50,7 @@ const herbSekcji = (s: StanGry, n: string): string | null => { const k = Object.
 const herbKadryFP = (n: string): string | null => { const k = kodKadry(n); return k ? herbKadry(k) ?? null : null; };
 /** Herb drużyny w scenie (koszulka, koło środkowe) — kolejność jak HerbFP w 2D: klub futsalowy, kadra, sekcja klubu świata gry. */
 const herbDruzyny = (s: StanGry, n: string): string | null => herbUri(n) ?? herbKadryFP(n) ?? herbSekcji(s, n);
-const herbUri = (n: string): string | null => { const a = HERBY_FUTSAL[n.trim()] as unknown; return typeof a === "string" ? a : (a as { uri?: string; default?: string } | undefined)?.uri ?? (a as { default?: string } | undefined)?.default ?? null; };
+const herbUri = (n: string): string | null => { const z = zrodloHerbuFP(n); return z ? uriZasobu(z) || null : null; };
 
 /** 2.1.24: drużyny faulujące, których rzut z 10 m w tej minucie scena NIE gra (inny rzut albo gol w tej samej minucie) — komentarz
  *  opisuje wtedy tylko faul widoczny na ekranie, bez zapowiedzi rzutu (K14). Strona = faulujący (wykonuje rywal). */

@@ -58,18 +58,197 @@ export const TERMINARZ_FE_2026: [number, number][][] = [
 /** Czy liga ma prawdziwe dane (kluby + terminarz) z oficjalnego terminarza. */
 export const realneFE = (kod: string, rok: number) => kod === "fEkstra" && rok === 2026;
 
-/** 2.1.19 (H6): Ekstraklasa piłki plażowej 2026 — kluby potwierdzone przez źródło związkowe: Kujawsko-Pomorski ZPN, „Historyczny sukces Zgody
- *  Chodecz Beach Soccer Team!” (kpzpn.pl, 18.08.2026) — finały Mistrzostw Polski 6–8.08.2026, Stadion Letni w Gdańsku: mistrz KP Łódź (obrońca
- *  tytułu), w finale 2:0 z BSC Termy Poddębice, 3. Zgoda Chodecz BST (7:3 z Hemako Sztutowo w meczu o 3. miejsce), w grupie Zgody także
- *  BSC Laktoza Łyszkowice i MUKS Włókniarz Pabianice; „dwa turnieje Ekstraklasy w sezonie 2026” przed finałami. Wszystkie te kluby grały w finałach
- *  (miejsca 1–8 Ekstraklasy — regulamin II/29 z 19.02.2026, art. 2 ust. 3), więc są w Ekstraklasie 2026. Pozostałe drużyny ligi — MODEL (brak
- *  listy w źródłach oficjalnych). Wyniki w grze — z symulacji (jak w Futsal Ekstraklasie). */
+/** Ekstraklasa piłki plażowej 2026 — KOMPLET 10 drużyn: tabela końcowa ligi zgodna w dwóch źródłach (Pomorski ZPN, artykuł z 22.07.2026, oraz
+ *  strona klubu BSC Termy Poddębice, „Wyniki i tabele”; odczyt 30.12.2026). Turnieje: 29–31.05 Poddębice, 17–19.07 Gdańsk; finały MP 6–8.08 Gdańsk.
+ *  Kolejność = miejsce w tabeli 2026 (24, 23, 21, 18, 12, 11, 8, 6, 6, 3 pkt) — z niej siła drużyny. Wyniki w grze — z symulacji. */
 export const KLUBY_PE_2026: { nazwa: string; miasto: string; woj: string }[] = [
   { nazwa: "KP Łódź", miasto: "Łódź", woj: "łódzkie" },
-  { nazwa: "BSC Termy Poddębice", miasto: "Poddębice", woj: "łódzkie" },
-  { nazwa: "Zgoda Chodecz BST", miasto: "Chodecz", woj: "kujawsko-pomorskie" },
-  { nazwa: "Hemako Sztutowo", miasto: "Sztutowo", woj: "pomorskie" },
   { nazwa: "BSC Laktoza Łyszkowice", miasto: "Łyszkowice", woj: "łódzkie" },
+  { nazwa: "BSC Hemako Sztutowo", miasto: "Sztutowo", woj: "pomorskie" },
+  { nazwa: "BSC Termy Poddębice", miasto: "Poddębice", woj: "łódzkie" },
+  { nazwa: "Red Devils Dragon Chojnice/Bojano", miasto: "Chojnice", woj: "pomorskie" },
   { nazwa: "MUKS Włókniarz Pabianice", miasto: "Pabianice", woj: "łódzkie" },
+  { nazwa: "Zgoda Chodecz BST", miasto: "Chodecz", woj: "kujawsko-pomorskie" },
+  { nazwa: "13F Kostrzyn nad Odrą", miasto: "Kostrzyn nad Odrą", woj: "lubuskie" },
+  { nazwa: "BS Currenda Sopot", miasto: "Sopot", woj: "pomorskie" },
+  { nazwa: "Gubernatorzy Zgierz", miasto: "Zgierz", woj: "łódzkie" },
 ];
 export const realnePE = (kod: string, rok: number) => kod === "pEkstra" && rok === 2026;
+
+/** FP2 (2.2.0): I liga futsalu 2026/27 — obie grupy, kluby w kolejności tabeli po 11 kolejkach. Zgodne niezależne tabele (odczyt 30.12.2026) — README. */
+export interface KlubFP2026 { nazwa: string; miasto: string; woj: string }
+export const KLUBY_FI_2026: Record<string, KlubFP2026[]> = {
+  PN: [
+    { nazwa: "Widzew Łódź", miasto: "Łódź", woj: "łódzkie" },
+    { nazwa: "LSSS Lębork", miasto: "Lębork", woj: "pomorskie" },
+    { nazwa: "Futbalo Białystok", miasto: "Białystok", woj: "podlaskie" },
+    { nazwa: "AZS UG Gdańsk", miasto: "Gdańsk", woj: "pomorskie" },
+    { nazwa: "A Seree Tee Krotoszyn", miasto: "Krotoszyn", woj: "wielkopolskie" },
+    { nazwa: "Helios Białystok", miasto: "Białystok", woj: "podlaskie" },
+    { nazwa: "AZS UW Warszawa", miasto: "Warszawa", woj: "mazowieckie" },
+    { nazwa: "KS Dąbrówka", miasto: "Dąbrówka", woj: "mazowieckie" },
+    { nazwa: "Futsal Szczecin", miasto: "Szczecin", woj: "zachodniopomorskie" },
+    { nazwa: "Red Devils Chojnice", miasto: "Chojnice", woj: "pomorskie" },
+    { nazwa: "Dragon Bojano", miasto: "Bojano", woj: "pomorskie" },
+    { nazwa: "KS Gniezno", miasto: "Gniezno", woj: "wielkopolskie" },
+  ],
+  PD: [
+    { nazwa: "Ruch Chorzów", miasto: "Chorzów", woj: "śląskie" },
+    { nazwa: "Górnik Polkowice", miasto: "Polkowice", woj: "dolnośląskie" },
+    { nazwa: "Sośnica Gliwice", miasto: "Gliwice", woj: "śląskie" },
+    { nazwa: "Moravia Obice", miasto: "Obice", woj: "świętokrzyskie" },
+    { nazwa: "AZS AWF Wrocław", miasto: "Wrocław", woj: "dolnośląskie" },
+    { nazwa: "GKS Tychy", miasto: "Tychy", woj: "śląskie" },
+    { nazwa: "Polonia Bielany Wrocławskie", miasto: "Bielany Wrocławskie", woj: "dolnośląskie" },
+    { nazwa: "Futsal Team Brzeg", miasto: "Brzeg", woj: "opolskie" },
+    { nazwa: "Futsal Club Tarnów", miasto: "Tarnów", woj: "małopolskie" },
+    { nazwa: "Gwiazda Ruda Śląska", miasto: "Ruda Śląska", woj: "śląskie" },
+    { nazwa: "Orzeł Futsal Jelcz-Laskowice", miasto: "Jelcz-Laskowice", woj: "dolnośląskie" },
+    { nazwa: "Futsal Team Busko Zdrój", miasto: "Busko-Zdrój", woj: "świętokrzyskie" },
+  ],
+};
+/** FP2: II liga futsalu 2026/27 — cztery makroregiony (8, 8, 7 i 6 drużyn, jak naprawdę), kolejność tabeli z 30.12.2026. */
+export const KLUBY_FII_2026: Record<string, KlubFP2026[]> = {
+  G1: [
+    { nazwa: "Constract II Lubawa", miasto: "Lubawa", woj: "warmińsko-mazurskie" },
+    { nazwa: "GKS Bedlno", miasto: "Bedlno", woj: "łódzkie" },
+    { nazwa: "Futsal Team Gostynin", miasto: "Gostynin", woj: "mazowieckie" },
+    { nazwa: "Pegaz Drobin", miasto: "Drobin", woj: "mazowieckie" },
+    { nazwa: "Zdrój Team Lidzbark Warmiński", miasto: "Lidzbark Warmiński", woj: "warmińsko-mazurskie" },
+    { nazwa: "AZS AWF Warszawa", miasto: "Warszawa", woj: "mazowieckie" },
+    { nazwa: "Elite Team Ząbki", miasto: "Ząbki", woj: "mazowieckie" },
+    { nazwa: "Słoneczny Stok II Białystok", miasto: "Białystok", woj: "podlaskie" },
+  ],
+  G2: [
+    { nazwa: "KKF Konin", miasto: "Konin", woj: "wielkopolskie" },
+    { nazwa: "SAF Szczecin", miasto: "Szczecin", woj: "zachodniopomorskie" },
+    { nazwa: "Futsal Piła", miasto: "Piła", woj: "wielkopolskie" },
+    { nazwa: "Jaguar Gdańsk AP", miasto: "Gdańsk", woj: "pomorskie" },
+    { nazwa: "Futsal Gostyń", miasto: "Gostyń", woj: "wielkopolskie" },
+    { nazwa: "Hetman Gniew", miasto: "Gniew", woj: "pomorskie" },
+    { nazwa: "TAF Toruń", miasto: "Toruń", woj: "kujawsko-pomorskie" },
+    { nazwa: "Futsal Kościan", miasto: "Kościan", woj: "wielkopolskie" },
+  ],
+  G3: [
+    { nazwa: "Śląsk II Wrocław", miasto: "Wrocław", woj: "dolnośląskie" },
+    { nazwa: "BKS Stal Bielsko-Biała", miasto: "Bielsko-Biała", woj: "śląskie" },
+    { nazwa: "Orzeł Ząbkowice Śląskie", miasto: "Ząbkowice Śląskie", woj: "dolnośląskie" },
+    { nazwa: "Wiking Opole", miasto: "Opole", woj: "opolskie" },
+    { nazwa: "Górnik Sosnowiec", miasto: "Sosnowiec", woj: "śląskie" },
+    { nazwa: "Sośnica II Gliwice", miasto: "Gliwice", woj: "śląskie" },
+    { nazwa: "GLKS Wilkowice", miasto: "Wilkowice", woj: "śląskie" },
+  ],
+  G4: [
+    { nazwa: "AZS UE Kraków", miasto: "Kraków", woj: "małopolskie" },
+    { nazwa: "Warriors Słomniki", miasto: "Słomniki", woj: "małopolskie" },
+    { nazwa: "Calcio Vazoni Lublin", miasto: "Lublin", woj: "lubelskie" },
+    { nazwa: "Karpatia Zaczernie", miasto: "Zaczernie", woj: "podkarpackie" },
+    { nazwa: "Futsal Nowiny", miasto: "Nowiny", woj: "świętokrzyskie" },
+    { nazwa: "Heiro Rzeszów", miasto: "Rzeszów", woj: "podkarpackie" },
+  ],
+};
+/** FP2: III ligi futsalu 2026/27 wg województw (odczyt tabel 30.12.2026; dolnośląskie i lubuskie mają jedną wspólną ligę, świętokrzyskie
+ *  dwie grupy po 5 — tu razem). Lubelskie, opolskie, podlaskie i warmińsko-mazurskie bez ligi w źródle — model z miejscowości województwa. */
+export const KLUBY_FZPN_2026: Record<string, KlubFP2026[]> = {
+  "dolnośląskie": [
+    { nazwa: "Iskra Kochlice", miasto: "Kochlice", woj: "dolnośląskie" },
+    { nazwa: "Miedź Legnica", miasto: "Legnica", woj: "dolnośląskie" },
+    { nazwa: "Stal Chocianów", miasto: "Chocianów", woj: "dolnośląskie" },
+    { nazwa: "Mundial Żary", miasto: "Żary", woj: "lubuskie" },
+    { nazwa: "Wilk Długołęka", miasto: "Długołęka", woj: "dolnośląskie" },
+  ],
+  "kujawsko-pomorskie": [
+    { nazwa: "Victoria Koronowo", miasto: "Koronowo", woj: "kujawsko-pomorskie" },
+    { nazwa: "Futsal II Świecie", miasto: "Świecie", woj: "kujawsko-pomorskie" },
+    { nazwa: "Futsal Bydgoszcz", miasto: "Bydgoszcz", woj: "kujawsko-pomorskie" },
+    { nazwa: "Kujavia Włocławek", miasto: "Włocławek", woj: "kujawsko-pomorskie" },
+    { nazwa: "Power-Pol Chełmża", miasto: "Chełmża", woj: "kujawsko-pomorskie" },
+  ],
+  "łódzkie": [
+    { nazwa: "Futsal Team Parzęczew", miasto: "Parzęczew", woj: "łódzkie" },
+    { nazwa: "Futsal Opoczno", miasto: "Opoczno", woj: "łódzkie" },
+    { nazwa: "Widzew II Łódź", miasto: "Łódź", woj: "łódzkie" },
+    { nazwa: "KS Stefan Łączy Nas Łowicz", miasto: "Łowicz", woj: "łódzkie" },
+    { nazwa: "Ławeczkowcy Sieradz", miasto: "Sieradz", woj: "łódzkie" },
+    { nazwa: "Bingo Futsal Szczerców", miasto: "Szczerców", woj: "łódzkie" },
+    { nazwa: "GLKS Dłutów", miasto: "Dłutów", woj: "łódzkie" },
+  ],
+  "małopolskie": [
+    { nazwa: "Olimp Team Kamienica", miasto: "Kamienica", woj: "małopolskie" },
+    { nazwa: "DG Futsal Mszana Dolna", miasto: "Mszana Dolna", woj: "małopolskie" },
+    { nazwa: "Migrond Ostrowsko", miasto: "Ostrowsko", woj: "małopolskie" },
+    { nazwa: "Beskid Andrychów", miasto: "Andrychów", woj: "małopolskie" },
+    { nazwa: "Futsal Club II Tarnów", miasto: "Tarnów", woj: "małopolskie" },
+    { nazwa: "Futsal Szczucin", miasto: "Szczucin", woj: "małopolskie" },
+  ],
+  "mazowieckie": [
+    { nazwa: "Watra Mrozy", miasto: "Mrozy", woj: "mazowieckie" },
+    { nazwa: "KS Warka", miasto: "Warka", woj: "mazowieckie" },
+    { nazwa: "Bug Wyszków", miasto: "Wyszków", woj: "mazowieckie" },
+    { nazwa: "TS Falenica", miasto: "Warszawa", woj: "mazowieckie" },
+    { nazwa: "MKS Ciechanów", miasto: "Ciechanów", woj: "mazowieckie" },
+    { nazwa: "Victoria Solec", miasto: "Solec", woj: "mazowieckie" },
+    { nazwa: "Rokola Otwock Wielki", miasto: "Otwock Wielki", woj: "mazowieckie" },
+    { nazwa: "FC Mundialito", miasto: "woj. mazowieckie", woj: "mazowieckie" },
+  ],
+  "podkarpackie": [
+    { nazwa: "ZMM Maxpol Rzeszów", miasto: "Rzeszów", woj: "podkarpackie" },
+    { nazwa: "Futsal Aniela Nowa Sarzyna", miasto: "Nowa Sarzyna", woj: "podkarpackie" },
+    { nazwa: "Futsal Zarzecze", miasto: "Zarzecze", woj: "podkarpackie" },
+    { nazwa: "I Love This Game Przeworsk", miasto: "Przeworsk", woj: "podkarpackie" },
+    { nazwa: "Stal Mielec", miasto: "Mielec", woj: "podkarpackie" },
+    { nazwa: "Sympatyczni Nisko", miasto: "Nisko", woj: "podkarpackie" },
+    { nazwa: "Żółwie Ninja Leżajsk", miasto: "Leżajsk", woj: "podkarpackie" },
+    { nazwa: "Tech-Project Jarosław", miasto: "Jarosław", woj: "podkarpackie" },
+    { nazwa: "KS Futsalowy Rzeszów", miasto: "Rzeszów", woj: "podkarpackie" },
+    { nazwa: "Wisłosania Tryńcza", miasto: "Tryńcza", woj: "podkarpackie" },
+    { nazwa: "Heiro II Rzeszów", miasto: "Rzeszów", woj: "podkarpackie" },
+  ],
+  "pomorskie": [
+    { nazwa: "We-Met Futsal Club II Gmina Sierakowice", miasto: "Sierakowice", woj: "pomorskie" },
+    { nazwa: "Chojniczanka Chojnice", miasto: "Chojnice", woj: "pomorskie" },
+    { nazwa: "FC Grabowo", miasto: "Grabowo", woj: "pomorskie" },
+    { nazwa: "49 Baza Futsal Team", miasto: "woj. pomorskie", woj: "pomorskie" },
+    { nazwa: "KS Bytonia", miasto: "Bytonia", woj: "pomorskie" },
+    { nazwa: "Borowiak Czersk", miasto: "Czersk", woj: "pomorskie" },
+    { nazwa: "Futsal Kolnik", miasto: "Kolnik", woj: "pomorskie" },
+    { nazwa: "Jantar Ustka", miasto: "Ustka", woj: "pomorskie" },
+  ],
+  "śląskie": [
+    { nazwa: "Rekord II Bielsko-Biała", miasto: "Bielsko-Biała", woj: "śląskie" },
+    { nazwa: "Samce Knurów", miasto: "Knurów", woj: "śląskie" },
+    { nazwa: "Trampkarz 22 Zabrze", miasto: "Zabrze", woj: "śląskie" },
+    { nazwa: "Futsal Jastrzębie-Zdrój", miasto: "Jastrzębie-Zdrój", woj: "śląskie" },
+    { nazwa: "Rozbark Bytom", miasto: "Bytom", woj: "śląskie" },
+    { nazwa: "Inter Krostoszowice", miasto: "Krostoszowice", woj: "śląskie" },
+  ],
+  "świętokrzyskie": [
+    { nazwa: "Futsal Małogoszcz", miasto: "Małogoszcz", woj: "świętokrzyskie" },
+    { nazwa: "Ponidzie Futsal Pińczów", miasto: "Pińczów", woj: "świętokrzyskie" },
+    { nazwa: "Futsal Wiślica", miasto: "Wiślica", woj: "świętokrzyskie" },
+    { nazwa: "Moravia II Obice", miasto: "Obice", woj: "świętokrzyskie" },
+    { nazwa: "Płomień Oleszno", miasto: "Oleszno", woj: "świętokrzyskie" },
+    { nazwa: "Pogoń 1945 Staszów", miasto: "Staszów", woj: "świętokrzyskie" },
+    { nazwa: "Victoria Skalbmierz", miasto: "Skalbmierz", woj: "świętokrzyskie" },
+    { nazwa: "KKF Futsal Kielce", miasto: "Kielce", woj: "świętokrzyskie" },
+    { nazwa: "GOKiS Masłów", miasto: "Masłów", woj: "świętokrzyskie" },
+    { nazwa: "Futsal Jędrzejów", miasto: "Jędrzejów", woj: "świętokrzyskie" },
+  ],
+  "wielkopolskie": [
+    { nazwa: "Futsal Kostrzyn", miasto: "Kostrzyn", woj: "wielkopolskie" },
+    { nazwa: "Fort Boys Jarocin", miasto: "Jarocin", woj: "wielkopolskie" },
+    { nazwa: "Marbud Team Jutrosin", miasto: "Jutrosin", woj: "wielkopolskie" },
+    { nazwa: "Czarni Czerniejewo", miasto: "Czerniejewo", woj: "wielkopolskie" },
+    { nazwa: "KP Września", miasto: "Września", woj: "wielkopolskie" },
+    { nazwa: "Orlik Mosina", miasto: "Mosina", woj: "wielkopolskie" },
+    { nazwa: "Futsal Team Rawicz", miasto: "Rawicz", woj: "wielkopolskie" },
+    { nazwa: "Victoria Września", miasto: "Września", woj: "wielkopolskie" },
+  ],
+  "zachodniopomorskie": [
+    { nazwa: "Wielim Szczecinek", miasto: "Szczecinek", woj: "zachodniopomorskie" },
+    { nazwa: "Jedność/Ikar Krosino", miasto: "Krosino", woj: "zachodniopomorskie" },
+    { nazwa: "KS Gwda Wielka/Futsal Czarne", miasto: "Gwda Wielka", woj: "zachodniopomorskie" },
+    { nazwa: "Extra Time Pro Koszalin", miasto: "Koszalin", woj: "zachodniopomorskie" },
+    { nazwa: "KS Korpotwarze", miasto: "woj. zachodniopomorskie", woj: "zachodniopomorskie" },
+  ],
+};

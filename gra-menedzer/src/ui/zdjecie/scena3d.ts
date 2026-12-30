@@ -12,6 +12,7 @@ import { rozmiar4k, zrodlo4k } from "../jakosc4k/tekstury3d"; // 2.1.18: fundame
 import { opcjePostaciSztabu, ubiorSztabuZBarw } from "../ubiorSztabu3d";
 import * as THREE from "three";
 import { ladujModele, WYS_SIEDZISKA, type ProjektTekstura } from "../three/pilkarzModel";
+import "../pilkaHerby"; // znaki rozgrywek i związku na piłce
 import { polSzerokosci, UKLAD } from "./opis";
 import { stworzPostac, ustawPozeZdjecia, wyglad3D, type Postac } from "../three/zawodnik3d";
 import { nogiZawodnika } from "../../engine/kompletMeczowy";

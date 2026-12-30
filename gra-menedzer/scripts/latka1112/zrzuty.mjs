@@ -32,15 +32,15 @@ const OPRAWY = ["ekstraklasa", "1liga", "3liga", "4liga_sla", "4liga_maz", "klas
 const wyb = process.argv.find((a) => a.startsWith("--tylko="))?.slice(8).split(",");
 const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 const zadania = OPRAWY.filter((id) => !wyb || wyb.includes(id)).map((id) => ["oprawa", id]);
-if (!process.argv.includes("--bez-pilek") && (!wyb || wyb.includes("pilki"))) zadania.push(["pilki", "1"]);
+if (!process.argv.includes("--bez-pilek") && (!wyb || wyb.includes("pilki"))) for (const k of (process.argv.find((a) => a.startsWith("--pilki="))?.slice(8) ?? "1").split(",")) zadania.push(["pilki", k]); // 1 — przegląd, liga | puchar | centralne — arkusze 2.2.0 (logo marki i znak rozgrywek)
 let bledyStr = 0;
 for (const [k, v] of zadania) {
-  const ctx = await b.newContext({ viewport: k === "pilki" ? { width: 1264, height: 1100 } : { width: 1280, height: 852 }, deviceScaleFactor: 1 }); const p = await ctx.newPage();
+  const ctx = await b.newContext({ viewport: k === "pilki" ? { width: v === "1" ? 1264 : 1712, height: 1100 } : { width: 1280, height: 852 }, deviceScaleFactor: 1 }); const p = await ctx.newPage();
   const bledy = []; p.on("pageerror", (e) => bledy.push(String(e).slice(0, 300)));
   await p.goto("file://" + H + "/index.html#" + k + "=" + encodeURIComponent(v));
   try { await p.waitForFunction(() => window.__gotowe, null, { timeout: 120000 }); } catch { bledy.push("timeout"); }
   await p.waitForTimeout(300);
-  const plik = path.join(WY, `${k === "pilki" ? "pilki" : v}.png`);
+  const plik = path.join(WY, `${k === "pilki" ? (v === "1" ? "pilki" : `pilki_${v}`) : v}.png`);
   await p.screenshot({ path: plik, fullPage: k === "pilki" });
   console.log(`${plik}${bledy.length ? `  BŁĘDY: ${bledy.join(" | ")}` : ""}`); if (bledy.length) bledyStr++;
   await ctx.close();

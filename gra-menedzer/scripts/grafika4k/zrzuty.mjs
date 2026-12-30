@@ -17,7 +17,10 @@ export async function buduj(wejscie = path.join(TU, "../mecz3d/harness.tsx"), wy
     b.onResolve({ filter: /^react-native$/ }, () => ({ path: GRA + "/node_modules/react-native-web/dist/cjs/index.js" }));
     b.onResolve({ filter: /assets-registry\/registry$/ }, () => ({ path: "reg", namespace: "stub" }));
     b.onLoad({ filter: /.*/, namespace: "stub" }, () => ({ contents: "export const getAssetByID = () => null;", loader: "js" })); } };
-  await esbuild.build({ entryPoints: [wejscie], bundle: true, outfile: wyj, format: "iife", plugins: [stub], nodePaths: [GRA + "/node_modules"],
+  // SILNIK2=1: łatki i most nowego silnika (public3d/mecz3d-nowy) — ta sama rozgrywka co na stronie gry (wślizgi, silniki hali i plaży)
+  process.env.MECZ_BEZ ??= "src/ui/futsalPlaza/odbicieParkietu.ts"; // ta łatka jest już w źródle gry (2.2.0)
+  const plugins = [stub]; if (process.env.SILNIK2 && fs.existsSync(GRA + "/public3d/mecz3d-nowy/narzedzia/wtyczka.mjs")) plugins.unshift((await import(GRA + "/public3d/mecz3d-nowy/narzedzia/wtyczka.mjs")).wtyczka);
+  await esbuild.build({ entryPoints: [wejscie], bundle: true, outfile: wyj, format: "iife", plugins, nodePaths: [GRA + "/node_modules"],
     loader: { ".png": "file", ".webp": "file", ".jpg": "file", ".ttf": "file", ".glb": "file", ".mp3": "file", ".ogg": "file" }, assetNames: "a/[name]-[hash]",
     define: { "process.env.NODE_ENV": '"production"', __DEV__: "false", global: "window" }, minify: false, jsx: "automatic", charset: "utf8", logLevel: "error",
     resolveExtensions: [".web.tsx", ".web.ts", ".web.js", ".tsx", ".ts", ".js", ".mjs", ".json"], mainFields: ["browser", "module", "main"] });

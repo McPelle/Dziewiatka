@@ -3471,7 +3471,7 @@ async function sekcja2118FinalyHaliPlazy() {
       const E = FP.ligaFP(s, "fEkstra", 2026, undefined, { nazwa: K[5].nazwa, miasto: K[5].miasto });
       ok(E.druzyny.map((d) => d.nazwa).join("|") === K.map((k) => k.nazwa).join("|") && JSON.stringify(E.terminarz) === JSON.stringify(T) && E.terminy.join() === D0.join(), "liga w grze = prawdziwe kluby, pary i daty (drużyna osoby z tej ligi niczego nie podmienia)");
       const E27 = FP.ligaFP(s, "fEkstra", 2027, undefined);
-      ok(!E27.druzyny.some((d) => K.some((k) => k.nazwa === d.nazwa)), "2027/28 — brak oficjalnych danych: drużyny modelowe");
+      ok(E27.druzyny.length === 16 && new Set(E27.druzyny.map((d) => d.nazwa)).size === 16 && E27.druzyny.filter((d) => K.some((k) => k.nazwa === d.nazwa)).length === 13, "2027/28 — zostaje 13 klubów, trzech beniaminków z I ligi (FP1)");
       const s2 = JSON.parse(JSON.stringify(sw)) as any; delete s2.futsalPlaza;
       const PP = FP.postepPucharu(s2, "futsal", 2026, "2026-09-01", [])!;
       ok(K.every((k) => PP.druzyny.some((d) => d.nazwa === k.nazwa && d.poz === 1 && d.woj === k.woj)) && PP.druzyny.filter((d) => d.poz === 1).length === 16, "Puchar Polski 2026/27 — 16 prawdziwych klubów Ekstraklasy (makroregiony wg województw)");
@@ -4768,8 +4768,8 @@ async function sekcja100HalaSesja3() {
   { // H6 (2.1.19): Ekstraklasa plażowa 2026 — prawdziwe kluby (kpzpn.pl, 18.08.2026), los ligi bez zmian
     const K = await import("../../src/engine/futsalPlaza/kluby2026"); const FL = await import("../../src/engine/futsalPlaza/liga"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; const L = FL.ligaFP(s, "pEkstra", 2026, undefined);
     const nazwy = L.druzyny.map((d: any) => d.nazwa); const s2 = JSON.parse(JSON.stringify(swiatMenedzera())) as any; const L27 = FL.ligaFP(s2, "pEkstra", 2027, undefined);
-    ok(K.KLUBY_PE_2026.every((k: any) => nazwy.includes(k.nazwa)) && new Set(nazwy).size === nazwy.length && !L27.druzyny.some((d: any) => d.nazwa === "KP Łódź") && L.terminarz.length > 0,
-      `H6 — Ekstraklasa plażowa 2026: ${K.KLUBY_PE_2026.length} klubów ze źródła związkowego (${K.KLUBY_PE_2026.slice(0, 3).map((k: any) => k.nazwa).join(", ")} …), reszta modelowa (${nazwy.length - K.KLUBY_PE_2026.length}); od 2027 — drużyny modelu`); }
+    ok(K.KLUBY_PE_2026.every((k: any) => nazwy.includes(k.nazwa)) && new Set(nazwy).size === nazwy.length && K.KLUBY_PE_2026.length === 10 && L27.druzyny.filter((d: any) => K.KLUBY_PE_2026.some((k: any) => k.nazwa === d.nazwa)).length === 8 && L.terminarz.length > 0,
+      `H6 — Ekstraklasa plażowa 2026: ${K.KLUBY_PE_2026.length} klubów ze źródła związkowego (${K.KLUBY_PE_2026.slice(0, 3).map((k: any) => k.nazwa).join(", ")} …); w 2027 zostaje 8, dwa spadają (FP1)`); }
   { // H22 (2.1.19): Euro Beach Soccer League w formacie 2026 (beachsoccer.com „Road to Viareggio”)
     const SW = await import("../../src/engine/futsalPlaza/swiat"); const RP = await import("../../src/engine/futsalPlaza/reprezentacje"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any;
     const E = SW.edycjaSwiata(s, "ebsl", 2027, "2027-12-31")!; const et = (k: string) => E.etapy.find((x: any) => x.kod === k)!;
@@ -5700,28 +5700,30 @@ async function sekcja100HalaSesja3() {
     //   (nowa gra: bieżący sezon, stary zapis z ligami: następny), ligi starego zapisu bez zmian nazw; ten sam wynik w obu światach
     { const LG = await import("../../src/engine/futsalPlaza/liga"), PU = await import("../../src/engine/futsalPlaza/puchar"), ZG = await import("../../src/engine/futsalPlaza/zgoda"), SB = await import("../../src/engine/smaczkiB/stan");
       const WOJ16 = Object.keys(PU.MIASTA).sort(); const wy: string[] = []; const opis: string[] = [];
+      const K26 = await import("../../src/engine/futsalPlaza/kluby2026"); const realneFP = new Set([K26.KLUBY_FI_2026, K26.KLUBY_FII_2026, K26.KLUBY_FZPN_2026].flatMap((R) => Object.values(R).flat()).map((k) => k.nazwa));
       for (const sw of [swiatMenedzera(), swiatZawodnika()]) {
         const s = JSON.parse(JSON.stringify(sw)) as any; delete s.futsalPlaza; const biez = ZG.sezonDaty(SB.dataB(s));
         const inne = [FP.ligaFP(s, "fEkstra", biez, undefined), FP.ligaFP(s, "fI", biez, "mazowieckie"), FP.ligaFP(s, "fII", biez, "śląskie"), FP.ligaFP(s, "pEkstra", biez + 1, undefined), FP.ligaFP(s, "pI", biez + 1, undefined)];
         const prog = s.futsalPlaza.miastaZPNOd; let spoza = 0, dupl = 0; const nz: string[] = []; const obce = new Set<string>([...Object.values(s.kluby).map((k: any) => k.nazwa), ...inne.flatMap((L) => L.druzyny.map((d) => d.nazwa))]);
-        for (const rok of [biez, biez + 1]) for (const w of WOJ16) { const L = FP.ligaFP(s, "fZPN", rok, w); const mj = LG.miejscowosciWoj(s, w); const dozw = new Set([...mj.miasta, ...mj.mniejsze]);
-          for (const d of L.druzyny) { if (!dozw.has(d.miasto)) spoza++; if (obce.has(d.nazwa) || nz.includes(d.nazwa)) dupl++; nz.push(d.nazwa); }
-          if (L.druzyny.length !== 8) dupl++; }
+        for (const rok of [biez, biez + 1]) { const wRoku = new Map<string, string>(); for (const w of WOJ16) { const L = FP.ligaFP(s, "fZPN", rok, w); // 2.2.0: prawdziwe kluby 2026/27 (KLUBY_FZPN_2026) i piramida — klub gra dalej w kolejnym sezonie; lubuskie i dolnośląskie to jedna liga; 6–12 drużyn
+          const reg = w === "lubuskie" ? "dolnośląskie" : w; const mj = [w, ...(reg === "dolnośląskie" ? ["dolnośląskie", "lubuskie"] : [])].map((q) => LG.miejscowosciWoj(s, q)); const dozw = new Set(mj.flatMap((q) => [...q.miasta, ...q.mniejsze]));
+          for (const d of L.druzyny) { const pr = realneFP.has(d.nazwa); if (!pr && !dozw.has(d.miasto)) spoza++; if ((!pr && obce.has(d.nazwa)) || (wRoku.has(d.nazwa) && wRoku.get(d.nazwa) !== reg)) dupl++; wRoku.set(d.nazwa, reg); nz.push(d.nazwa); }
+          if (new Set(L.druzyny.map((d) => d.nazwa)).size !== L.druzyny.length || L.druzyny.length < 5 || L.druzyny.length > 12) dupl++; } }
         // stary zapis: stan z ligami i bez pola progu — trwający sezon starą regułą (jak przy progu poza zasięgiem), liga już utworzona bez zmian nazw
         const s2 = JSON.parse(JSON.stringify(sw)) as any; delete s2.futsalPlaza; FP.ligaFP(s2, "fEkstra", biez, undefined); delete s2.futsalPlaza.miastaZPNOd;
         const Ls = FP.ligaFP(s2, "fZPN", biez, "warmińsko-mazurskie"); const prog2 = s2.futsalPlaza.miastaZPNOd; const przed = Ls.druzyny.map((d: any) => `${d.nazwa}/${d.miasto}`).join();
         const s3 = JSON.parse(JSON.stringify(sw)) as any; delete s3.futsalPlaza; FP.ligaFP(s3, "fEkstra", biez, undefined); s3.futsalPlaza.miastaZPNOd = 9999;
         const stara = FP.ligaFP(s3, "fZPN", biez, "warmińsko-mazurskie").druzyny.map((d: any) => `${d.nazwa}/${d.miasto}`).join();
         const s4 = JSON.parse(JSON.stringify(s2)) as any; s4.futsalPlaza.miastaZPNOd = biez; const po = FP.ligaFP(s4, "fZPN", biez, "warmińsko-mazurskie").druzyny.map((d: any) => `${d.nazwa}/${d.miasto}`).join();
-        const mjWM = LG.miejscowosciWoj(s4, "warmińsko-mazurskie"); const nast = FP.ligaFP(s4, "fZPN", biez + 1, "warmińsko-mazurskie").druzyny.filter((d) => !mjWM.miasta.includes(d.miasto) && !mjWM.mniejsze.includes(d.miasto)).length;
+        const mjWM = LG.miejscowosciWoj(s4, "warmińsko-mazurskie"); const nast = FP.ligaFP(s4, "fZPN", biez + 1, "warmińsko-mazurskie").druzyny.filter((d) => !realneFP.has(d.nazwa) && !mjWM.miasta.includes(d.miasto) && !mjWM.mniejsze.includes(d.miasto)).length;
         const os = FP.ligaFP(s4, "fZPN", biez + 2, "podlaskie", { nazwa: "Drużyna Osoby", miasto: "Łomża" }).druzyny.at(-1)!.nazwa;
         const okStary = prog2 === biez + 1 && przed === stara && po === przed && nast === 0 && os === "Drużyna Osoby";
-        wy.push(`${prog}|${spoza}|${dupl}|${okStary}|${nz.length}`); opis.push(`próg ${prog === biez ? "bieżący" : prog} sezon, ${WOJ16.length} woj. × 2 sezony, spoza ${spoza}, powtórzeń ${dupl}, stary zapis: próg ${prog2 === biez + 1 ? "następny sezon" : prog2}, nazwy ${po === przed && przed === stara ? "bez zmian" : "ZMIENIONE"}`);
+        wy.push(`${prog}|${spoza}|${dupl}|${okStary}|${nz.length}`); opis.push(`próg ${prog === biez ? "bieżący" : prog} sezon, ${WOJ16.length} woj. × 2 sezony, spoza ${spoza}, powtórzeń ${dupl}, stary zapis: próg ${prog2 === biez + 1 ? "następny sezon" : prog2}, nazwy ${po === przed && przed === stara ? "bez zmian" : "ZMIENIONE"}${okStary ? "" : ` [stary zapis: następny sezon spoza województwa ${nast}, drużyna osoby „${os}”]`}`);
       }
       // parytet: ten sam kod i ten sam wynik reguły w obu światach (konkretne nazwy zależą od ziarna świata — jak los „liga” przed zmianą)
       const [a] = wy.map((x) => x.split("|"));
-      ok(WOJ16.length === 16 && a[1] === "0" && a[2] === "0" && a[3] === "true" && a[4] === String(16 * 2 * 8) && wy[0] === wy[1],
-        `III liga futsalu ZPN — miasta drużyn z własnego województwa (16 województw, najpierw miasta, potem mniejsze miejscowości z danych gry), nazwy unikalne globalnie, osobny los, stary zapis bez zmian, parytet obu światów (${opis[0]}${wy[0] === wy[1] ? "; świat zawodnika — ten sam wynik" : `; świat zawodnika: ${wy[1]}`})`); }
+      ok(WOJ16.length === 16 && a[1] === "0" && a[2] === "0" && a[3] === "true" && Number(a[4]) >= 16 * 2 * 5 && wy.every((x) => x.split("|").slice(0, 4).join() === a.slice(0, 4).join()),
+        `III liga futsalu ZPN — miasta drużyn z własnego województwa (16 województw, najpierw miasta, potem mniejsze miejscowości z danych gry), nazwy unikalne globalnie, osobny los, stary zapis bez zmian, parytet obu światów (${opis[0]}${wy[0].split("|").slice(0, 4).join() === wy[1].split("|").slice(0, 4).join() ? "; świat zawodnika — ten sam wynik" : `; świat zawodnika: ${wy[1]}`})`); }
     // 2.1.23 (audyt komentarza i belki FP): mecz hali i plaży w 3D tym samym kodem transmisji co 11 × 11 — komentarz duetu (Komentator, NapisyKomentarza
     //   `wlasny`, duet z puli świata, profil futsal / plaża), minuty i gwizdki na szynę 3D jak nadajMinute, belka (wynik odsłaniany golem w 3D, zegar okresu
     //   bez doliczonego czasu, faule akumulowane z minut silnika hali), grafiki 11 × 11 (belka strzelca i czerwonej kartki z osłabieniem, napisy końca okresu,
@@ -6631,7 +6633,7 @@ async function sekcja100HalaSesja3() {
       o.udzial.futsal = { dysc: "futsal", druzyna: L.druzyny[1].nazwa, ligaKey: L.key, ligaNazwa: L.nazwa, sezon: 2026, od: 0, mecze: 0, gole: 0, asysty: 0, zolte: 0, czerwone: 0, minuty: 0, oceny: 0, opuszczone: 0, zwrot: 0, zarobek: 0, mvp: 0, pauza: 1, uprawnionyOd: "2026-12-12" };
       z.uraz = undefined; z.kondycja = 90; const zb = FP.dlaczegoNieGra(s, z.id, "futsal"); const zle = zb.powody.filter((p: any) => !p.ok).map((p: any) => p.kod);
       ok(!bez.gra && bez.powody[0].kod === "druzyna" && !zb.gra && zle.includes("pauza") && zle.includes("okno") && !zle.includes("uraz"), `P150 — „dlaczego nie gra”: bez drużyny; w drużynie — ${zb.powody.filter((p: any) => !p.ok).map((p: any) => p.tekst).join("; ")}`); }
-    ok(/tag: "zimoweFP"/.test(Tz) && /swiatDnia\(s, osoby\)/.test(Dz) && /<Swiat w=\{w\}/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), "H10: osobny los (zimoweFP), jeden silnik dnia, zakładka „Świat” (oba tryby)");
+    ok(/tag: "zimoweFP"/.test(Tz) && /swiatDnia\(s, osoby\)/.test(Dz) && /<Swiat (?:s=\{s\} )?w=\{w\}/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), "H10: osobny los (zimoweFP), jeden silnik dnia, zakładka „Świat” (oba tryby)");
   }
 }
 
@@ -9484,6 +9486,7 @@ async function sekcja2118Zrodlo4K() {
     { const { wczytajGlb } = await import("../silnik-ruchu/glbNode"), K3 = await import("../../src/ui/three/kolnierzSzyja3d"), M = await import("../../src/ui/three/modelPilkarza");
       const gl = await wczytajGlb(M.PILKARZ_GLB); let ko: import("three").SkinnedMesh | undefined, sk: import("three").SkinnedMesh | undefined;
       gl.scene.traverse((x) => { const m = x as import("three").SkinnedMesh; if (!m.isSkinnedMesh) return; const n = (m.material as import("three").Material).name; if (n === "Koszulka") ko ??= m; if (n === "Skora") sk ??= m; });
+      { const [k1, k2, k3, k4] = await Promise.all([import("../../src/ui/three/krojStroju"), import("../../src/ui/three/strojFaldy4k"), import("../../src/ui/three/strojGladki4k"), import("../../src/ui/three/koszulkaHD")]); k1.dopasujKrojStroju(gl.scene); k2.luznyStroj(gl.scene); k3.gladkiStroj(gl.scene); k4.przygotujKoszulke(gl.scene); } // jak w pilkarzModel.ladujModelPilkarza — kołnierz stoi na przygotowanej koszulce, nie na surowej siatce z pliku
       const sz = ko && sk ? K3.szczelinyKolnierza(ko, sk) : { skora: -1, brzeg: -1, kierunki: [] as number[], zabki: 1 };
       ok(sz.zabki < 0.0006, `kołnierz 3D: górny brzeg gładki wokół szyi (bez „ząbków”) — max odchylenie ${(sz.zabki * 1000).toFixed(2)} mm < 0,6 mm`);
       ok(sz.skora === 0 && sz.brzeg === 0, `kołnierz 3D bez szpary 360° (model gry, poza spoczynkowa): 0 wierzchołków skóry i brzegu dekoltu nad kołnierzem — skóra ${sz.skora}, brzeg ${sz.brzeg}${sz.kierunki.length ? `, kierunki ${sz.kierunki.join(",")}` : ""}`); }
@@ -9550,7 +9553,7 @@ async function sekcja2120Korki4k() {
   const { ocenaPodeszwy } = await import("../../src/engine/generatorKorkow/podeszwa");
   ok(sznurowkiWidoczne(0) && sznurowkiWidoczne(1) && !sznurowkiWidoczne(2) && sznurowkiWidoczne(3), "sznurówki 3D przy sznurowaniu z przodu i z boku (własna siatka po zewnętrznej stronie); krój „bez sznurówek” — bez poprzeczek 3D");
   const pm = czytaj("src/ui/three/pilkarzModel.ts"), k3 = czytaj("src/ui/three/korki3d.ts"), gen = czytaj("scripts/postac4k/generuj.py");
-  ok(/nazwa === "Sznurowki"/.test(pm) && /materialSznurowek\(kolorSznurowek\(kolB\.wzor\?\.sznurowki/.test(pm), "sznurówki w kolorze pary z generatora korków, inaczej kontrastowe do cholewki");
+  ok(/nazwa === "Sznurowki"/.test(pm) && /materialSznurowek\((o\.cywil && o\.ubranie \? kolB\.akcent : )?kolorSznurowek\(kolB\.wzor\?\.sznurowki/.test(pm), "sznurówki w kolorze pary z generatora korków, inaczej kontrastowe do cholewki");
   ok(/cienka \? 0\.003 : 0\.012/.test(k3) && /if \(!g\.userData\.postac4k\) nakladkaGetra/.test(k3) && /uP\.x > -0\.5 && uK4 < 0\.5/.test(k3) && /materialButa\(kolB, lekka, !!sm\.geometry\.userData\.postac4k, !!sm\.geometry\.userData\.but4k\)/.test(pm) && /if \(but4k\) return materialButa4k\(k, GLSL_ZNAK, lekka\)/.test(k3) && /podmienButy\(scena, buty, kosci/.test(k3), "kopyto 4K: cienka płyta podeszwy (~6,5 mm) z kołkami 12–14 mm (FG/SG/AG/TF), skarpeta wchodzi DO buta, marka smugą na boku (bez okrągłej plakietki)");
   ok(!/kolczyk/.test(czytaj("src/ui/three/twarzModelu.ts")) && !/kolczyk/.test(pm), "Przepis 4: model meczowy bez biżuterii (kolczyk tylko w portrecie poza boiskiem — twarz3d)");
   ok(/język: płat cholewki/.test(gen) && /sznurówki: poprzeczki na podbiciu/.test(gen) && /wcisnij/.test(gen), "generator: język nad sznurowaniem, 6 poprzeczek + kokardka, stopa w skarpecie wciśnięta pod projekt buta");
@@ -9743,7 +9746,7 @@ async function sekcja2120CzteryKariery() {
   console.log("\n162. Łatka 2.1.20 (postać 4K) — ten sam wygląd w 4 karierach: jedna ścieżka kodu (model, twarz, sylwetka, korki) bez trybu gry");
   const pliki = ["src/ui/three/postac4k/buty4k.ts", "src/ui/three/sylwetka3d.ts", "src/ui/three/twarzModelu.ts", "src/ui/three/modelPilkarza.ts"];
   ok(pliki.every((f) => !/kariera|tryb(Gry)?\b|karieraZawodnika/i.test(czytaj(f).split("\n").filter((l) => l.startsWith("import")).join("\n"))), "moduły postaci nie importują trybu ani kariery (menedżer / zawodnik / hala / plaża — ta sama postać)");
-  ok(/kolnierzWidoczny\(kolB\.wzor\?\.kroj, h0\)/.test(czytaj("src/ui/three/pilkarzModel.ts")) && /morfyCiala\(korzen, b, tluszcz/.test(czytaj("src/ui/three/sylwetka3d.ts")) && /oczyPostaci4k\(root, p, nowe, zu\)/.test(czytaj("src/ui/three/twarzModelu.ts")), "stworzModel → korki z DNA, nalozSylwetke → morfy ciała z budowy, ustawTwarz → oczy 4K — wspólne dla wszystkich scen");
+  ok(/kolnierzWidoczny\(kolB\.wzor\?\.kroj, h0(, kolB\.wzor\?\.skarpeta)?\)/.test(czytaj("src/ui/three/pilkarzModel.ts")) && /morfyCiala\(korzen, b, tluszcz/.test(czytaj("src/ui/three/sylwetka3d.ts")) && /oczyPostaci4k\(root, p, nowe, zu\)/.test(czytaj("src/ui/three/twarzModelu.ts")), "stworzModel → korki z DNA, nalozSylwetke → morfy ciała z budowy, ustawTwarz → oczy 4K — wspólne dla wszystkich scen");
   ok(/bool getrSkora = vYM > uProg && vYM <= uLajG\.w && uPod > 0\.5/.test(czytaj("src/ui/three/pilkarzModel.ts")) && /if \(getrSkora\) discard/.test(czytaj("src/ui/three/pilkarzModel.ts")) && /uPod\.greaterThan\(0\.5\)/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")), "opuszczony getr odsłania prawdziwą skórę (jedna karnacja) — WebGL i WebGPU");
 }
 
@@ -11064,7 +11067,7 @@ async function sekcja289TeksturaPilkiSzybciej() {
   for (const w of WZ) for (const [X, Y] of [[256, 128], [300, 150]] as const) { const b = W.indeksyTekstury(w as never, X, Y);
     for (let j = 0; j < Y; j++) for (let i = 0; i < X; i++) if (b[j * X + i] !== W.indeksWzoru(w as never, W.kierunekUV((i + 0.5) / X, (j + 0.5) / Y))) { zle.push(`${w} ${X}×${Y}`); j = Y; break; } }
   ok(!zle.length, `14 wzorów × 2 rozmiary: indeksyTekstury = indeksWzoru(kierunekUV) dla każdego piksela${zle.length ? " — RÓŻNICA: " + zle.join(", ") : ""}`);
-  ok(/const ix = indeksyTekstury\(p\.wzor, w, h\);/.test(czytaj("src/ui/three/pilkaTekstura.ts")), "pilkaTekstura.rysujPilke: jedna funkcja wzoru (indeksyTekstury)");
+  ok(/const ix = maMalarza\(p\.wzor\) \? null : indeksyTekstury\(p\.wzor, w, h\);/.test(czytaj("src/ui/three/pilkaTekstura.ts")), "pilkaTekstura.rysujPilke: jedna funkcja wzoru (indeksyTekstury)");
 }
 async function sekcja288PamieciKluczowaneStanem() {
   console.log("\n288. 2.1.24 — pamięci kluczowane obiektem stanu (s.kluby / s.zawodnicy): ważne w dniu gry albo z podpisem — zapis = gra bez przerwy");

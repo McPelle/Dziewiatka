@@ -5,7 +5,8 @@
 // sceny (MeshStandardMaterial: cień zawodnika i trybuny leży też na źdźbłach). Wysoko lub daleko od murawy: niewidoczne (0 wywołań).
 import * as THREE from "three";
 import { GLSL_POL_LINII, glslLinii } from "./liniiBoiska";
-import { GLSL_CIEN_STOP, uStopy } from "./tv/cienStop";
+import { GLSL_CIEN_STOP, GLSL_STOPY_ZDZBLO, uStopy } from "./tv/cienStop";
+import { GLSL_NACISK, uZywa } from "./zywaNawierzchnia/glslNacisk";
 
 export interface Zdzbla4k { obiekt: THREE.Object3D; klatka: (czas: number, kam: THREE.Camera, cel: THREE.Vector3) => void; /** gęstość 0..1 (szczebel jakości) */ ustawGestosc: (g: number) => void }
 
@@ -29,10 +30,12 @@ export function zbudujZdzbla4k(murawa: THREE.Material, o: { naBok?: number; wymi
   const U = { uSr: sr, uPolN: { value: N / 2 }, uKrok: { value: KROK }, uCzas: { value: 0 }, uSila: { value: 0 }, uZas: { value: new THREE.Vector2(DLb / 2 + 2.6, SZb / 2 + 2.6) }, uGrunt: { value: 0.008 } /* płyta boiska leży 1 cm nad ziemią (stadion3d) */ };
   const m = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.78, metalness: 0 }); m.name = "zdzbla4k"; // to samo światło otoczenia co murawa pod spodem
   m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, U, uStopy, { uKol: UM.uKol, uSzron: UM.uSzron, uSnieg: UM.uSnieg, uWys: UM.uWys, uPasy: UM.uPasy, uWzor: UM.uWzor, uPol: UM.uPol, uMapa: UM.uMapa, uSlady: UM.uSlady, uZasieg: UM.uZasieg, uZuz: UM.uZuz, uLys: UM.uLys, uMokro: UM.uMokro, uSucho: UM.uSucho });
+    Object.assign(sh.uniforms, U, uStopy, uZywa, { uKol: UM.uKol, uSzron: UM.uSzron, uSnieg: UM.uSnieg, uWys: UM.uWys, uPasy: UM.uPasy, uWzor: UM.uWzor, uPol: UM.uPol, uMapa: UM.uMapa, uZasieg: UM.uZasieg, uZuz: UM.uZuz, uLys: UM.uLys, uMokro: UM.uMokro, uSucho: UM.uSucho });
     sh.vertexShader = sh.vertexShader.replace("#include <common>", /* glsl */ `#include <common>
-attribute vec3 aKom; attribute float aLisc; uniform vec2 uSr[${PIERSCIENIE}]; uniform float uPolN, uKrok, uCzas, uSila, uWys, uPasy, uWzor, uZuz, uLys, uSnieg, uSucho, uGrunt; uniform vec2 uZas, uPol, uZasieg; uniform sampler2D uMapa, uSlady;
+attribute vec3 aKom; attribute float aLisc; uniform vec2 uSr[${PIERSCIENIE}]; uniform float uPolN, uKrok, uCzas, uSila, uWys, uPasy, uWzor, uZuz, uLys, uSnieg, uSucho, uGrunt; uniform vec2 uZas, uPol, uZasieg; uniform sampler2D uMapa; uniform vec2 uWiatrN;
 varying float vY; varying vec3 vOdc; varying float vBiel; varying float vKont;${GLSL_CIEN_STOP}
+${GLSL_STOPY_ZDZBLO}
+${GLSL_NACISK}
 float zHash(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float sdRamka(vec2 p, vec2 c, vec2 h) { vec2 q = abs(p - c) - h; return abs(length(max(q, 0.0)) + min(max(q.x, q.y), 0.0)); }
 ${glslLinii()}`)
@@ -45,18 +48,19 @@ vec3 zPoz; vec3 zNor;
   vec2 dz = abs(baza - uSr[pi]) / (uPolN * kr); float brz = max(dz.x, dz.y), skala = (1.0 - smoothstep(0.86, 0.98, brz)) * uSila;
   if (pi > 0) { vec2 dw = abs(baza - uSr[pi - 1]) / (uPolN * kr * 0.5); skala *= smoothstep(0.84, 0.95, max(dw.x, dw.y)); }
   skala *= step(abs(baza.x), uZas.x) * step(abs(baza.y), uZas.y);
-  vec2 pm = vec2(baza.x, -baza.y), mu = pm / uZasieg * 0.5 + 0.5; vec4 zm = texture2D(uMapa, mu); float zuz = zm.r * uZuz * uLys * 1.25 + texture2D(uSlady, mu).r * 0.95 + (h5 - 0.5) * 0.3; skala *= 1.0 - smoothstep(0.3, 0.6, zuz) * 0.95; // wydeptane miejsca i łysiny
+  vec2 pm = vec2(baza.x, -baza.y), mu = pm / uZasieg * 0.5 + 0.5; vec4 zm = texture2D(uMapa, mu); vec4 nac = nacisk(baza), stz = stopyZdzblo(baza); float zuz = zm.r * uZuz * uLys * 1.25 + nac.z * 0.95 + (h5 - 0.5) * 0.3; skala *= 1.0 - smoothstep(0.3, 0.6, zuz) * 0.95; // wydeptane miejsca i łysiny
   float wys = (0.026 + clamp(uWys - 10.0, 0.0, 40.0) * 0.00045) * (0.6 + 0.8 * h3) * skala * mix(1.0, 0.4, uSnieg);
   // położenie liści za wałem kosiarki — ten sam kierunek co kafel darni w murawa4k
   float zn = uWzor < 0.5 ? 1.0 : (uWzor < 2.5 ? sign(sin(3.14159 * pm.x / (105.0 / max(2.0, uPasy))) + 1e-4) : 1.0); vec2 Lk = vec2(0.0, -zn);
   if (uWzor > 1.5 && uWzor < 2.5) { float z2 = sign(sin(3.14159 * pm.y / (68.0 / max(2.0, floor(uPasy * 0.6)))) + 1e-4); Lk = normalize(vec2(0.8 * z2, -zn)); }
-  float fi = (h4 - 0.5) * 6.2832; vec2 kier = normalize(Lk * 0.95 + vec2(cos(fi), sin(fi))); vec2 wiatr = vec2(sin(uCzas * 1.7 + baza.x * 0.6 + baza.y * 0.3), cos(uCzas * 1.3 + baza.y * 0.5)) * 0.05;
-  float y = position.y, poch = 0.55 + 0.75 * h5, sz = 0.0031 * exp2(aKom.z * 0.62) * (0.75 + 0.5 * h4) * step(0.001, skala); vec2 poz = kier * poch * y * y + wiatr * y;
+  float fi = (h4 - 0.5) * 6.2832; vec2 kier = normalize(Lk * 0.95 + vec2(cos(fi), sin(fi))); float pod = 0.5 * sin(uCzas * 1.7 + baza.x * 0.6 + baza.y * 0.3) + 0.5 * sin(uCzas * 0.73 + dot(baza, uWiatrN) * 0.9); vec2 wiatr = uWiatrN * (0.09 + 0.13 * pod) + vec2(sin(uCzas * 2.9 + baza.y * 3.1), cos(uCzas * 2.3 + baza.x * 2.7)) * 0.018; // lekki podmuch i drganie
+  vec2 ug = nac.xy + stz.xy; float ugl = length(ug), uw = min(1.0, max(ugl, stz.z)); if (ugl > 1e-3) kier = normalize(mix(kier, ug / ugl, min(1.0, uw * 1.3)));
+  wys *= 1.0 - 0.52 * uw; float y = position.y, poch = mix(0.55 + 0.75 * h5, 1.5, uw), /* pod butem i piłką źdźbło kładzie się w stronę nacisku (koniec przesuwa się najwyżej o ok. 3 cm) */ sz = 0.0031 * exp2(aKom.z * 0.62) * (0.75 + 0.5 * h4) * step(0.001, skala); vec2 poz = kier * poch * y * y + wiatr * y;
   vec2 bok = vec2(-kier.y, kier.x); baza += (vec2(h4, h3) - 0.5) * kr * 1.4;
   zPoz = vec3(baza.x, uGrunt, baza.y) + vec3(bok.x, 0.0, bok.y) * position.x * sz + vec3(poz.x, 0.0, poz.y) * wys + vec3(0.0, y * wys * (1.0 - 0.22 * poch * y), 0.0);
   zNor = normalize(vec3(-kier.x, 0.0, -kier.y) * (0.22 + 0.24 * poch * y) + vec3(bok.x, 0.0, bok.y) * position.x * 0.4 + vec3(0.0, 1.0, 0.0)); // normalna bliżej pionu: liść przepuszcza światło, więc jasność jak darń pod spodem
   vBiel = uPol.x > 0.0 ? 1.0 - smoothstep(${GLSL_POL_LINII} - 0.008, ${GLSL_POL_LINII} + 0.008, sdLinie(vec2(baza.x, -baza.y))) : 0.0;
-  float ton = 0.72 + 0.5 * h3 + 0.12 * (h2.x - 0.5); vOdc = vec3(ton) * mix(vec3(1.0), vec3(1.12, 1.02, 0.8), h5 * 0.7); vOdc = mix(vOdc, vec3(3.1, 1.25, 1.9), step(0.965 - uSucho * 0.25, h4) * 0.8); vY = y; vKont = mix(1.0, cienStop(baza), 1.0 - 0.35 * y); }
+  float ton = 0.72 + 0.5 * h3 + 0.12 * (h2.x - 0.5); vOdc = vec3(ton) * mix(vec3(1.0), vec3(1.12, 1.02, 0.8), h5 * 0.7); vOdc = mix(vOdc, vec3(3.1, 1.25, 1.9), step(0.965 - uSucho * 0.25, h4) * 0.8); vY = y; vKont = mix(1.0, stz.w, 1.0 - 0.35 * y); }
 vec3 transformedNormal = normalMatrix * zNor;`)
       .replace("#include <begin_vertex>", "vec3 transformed = zPoz; vec3 objectNormal = zNor;");
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform vec3 uKol, uOdcienMur; uniform float uSzron, uSnieg, uMokro; varying float vY; varying vec3 vOdc; varying float vBiel; varying float vKont;")
@@ -72,7 +76,7 @@ diffuseColor.rgb = kol * vKont;`)
         .replace("reflectedLight.directSpecular += irradiance * BRDF_GGX( directLight.direction, geometryViewDir, geometryNormal, material );", ""))
       .replace("#include <lights_physical_fragment>", "#include <lights_physical_fragment>\nmaterial.specularColor *= 0.3 + 0.5 * uMokro; material.specularF90 = 0.05;");
   };
-  m.customProgramCacheKey = () => "zdzbla4k-4";
+  m.customProgramCacheKey = () => "zdzbla4k-6";
   const siatka = new THREE.Group(); siatka.name = "zdzbla4k"; siatka.visible = false; siatka.userData.niescalaj = true;
   const siatki = platy.map((q) => { const x = new THREE.Mesh(q.g, m); x.name = "zdzbla4k"; x.frustumCulled = false; x.receiveShadow = true; x.castShadow = false; x.userData.niescalaj = true; siatka.add(x); return x; });
   const k = new THREE.Vector3(), fru = new THREE.Frustum(), pm = new THREE.Matrix4(), box = new THREE.Box3();
