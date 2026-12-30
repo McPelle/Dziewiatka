@@ -4,6 +4,7 @@ import { POJEMNOSC_GEN, uzupelnij } from "./wojewodztwaGenDane";
 
 export const POJEMNOSC_KLUBOW: Record<string, number> = {
   // 30.12: strony gmin
+  "Mszczonowianka Mszczonów": 500, /* https://www.mszczonowianka.pl/kluby/ks-mszczonowianka,1.html&stadion */
   "Herosi Krzaki-Słomiana": 120, /* https://pysznica.pl/katalog/699/ludowy-zespol-sportowy-herosi-krzaki---slomiana */
   "MGKS Drzewica": 1145, /* https://drzewica.pl/kluby-sportowe */
   "LKS Radzice": 255, /* https://drzewica.pl/kluby-sportowe (5 trybun po 51 miejsc) */

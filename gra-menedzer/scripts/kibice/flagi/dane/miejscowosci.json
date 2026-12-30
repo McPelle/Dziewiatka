@@ -1,5 +1,13 @@
 [
  {
+  "miejscowosc": "'38",
+  "rodzaj": "osiedle",
+  "klub": "Stal Stalowa Wola",
+  "napis": "STALÓWKA / '38 / PŁAWO",
+  "zrodlo": "https://www.kibice.net/galeria/1204-stal-stalowa-wola-wisloka-debica.html",
+  "rok": 2022
+ },
+ {
   "miejscowosc": "1000-LECIA",
   "rodzaj": "osiedle",
   "klub": "Wisła Kraków",
@@ -22,6 +30,14 @@
   "napis": "NA PRZEKÓR TYM WSZYSTKIM, KTÓRZY SIĘ OBRAZILI / ALBERTYŃSKIE",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
   "rok": null
+ },
+ {
+  "miejscowosc": "BARANÓWKA",
+  "rodzaj": "osiedle",
+  "klub": "Resovia",
+  "napis": "BARANÓWKA",
+  "zrodlo": "https://www.kibice.net/galeria/1218-odra-opole-resovia-rzeszow.html",
+  "rok": 2022
  },
  {
   "miejscowosc": "Barczewo",
@@ -368,6 +384,14 @@
   "rok": null
  },
  {
+  "miejscowosc": "Cieplice",
+  "rodzaj": "osiedle",
+  "klub": "Karkonosze Jelenia Góra",
+  "napis": "CIEPLICE",
+  "zrodlo": "https://www.kibice.net/galeria/1147-lechia-dzierzoniow-karkonosze-jelenia-gora.html",
+  "rok": 2021
+ },
+ {
   "miejscowosc": "Cisowa",
   "rodzaj": "osiedle",
   "klub": "Arka Gdynia",
@@ -397,6 +421,14 @@
   "klub": "Lech Poznań",
   "napis": "FC CZARNKÓW",
   "zrodlo": "https://www.kibice.net/galeria/1475-gks-katowice-lech-poznan.html",
+  "rok": 2026
+ },
+ {
+  "miejscowosc": "Czechowice-Dziedzice",
+  "rodzaj": "miasto",
+  "klub": "Podbeskidzie Bielsko-Biała",
+  "napis": "CZECHOWICE DZIEDZICE",
+  "zrodlo": "https://www.kibice.net/galeria/1470-ruch-radzionkow-rks-walcownia-czechowice-dziedzice.html",
   "rok": 2026
  },
  {
@@ -870,6 +902,14 @@
   "napis": "KAZIMIERZ / OD PONAD 30 LAT ZAWSZE WIERNI I ODDANI",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
   "rok": null
+ },
+ {
+  "miejscowosc": "KAZIMIERZA WIELKIEGO",
+  "rodzaj": "osiedle",
+  "klub": "Włocłavia Włocławek",
+  "napis": "KAZIMIERZA WIELKIEGO",
+  "zrodlo": "https://www.kibice.net/galeria/1149-pp-wloclavia-wloclawek-elana-torun.html",
+  "rok": 2021
  },
  {
   "miejscowosc": "Kępno",
@@ -1858,6 +1898,14 @@
  {
   "miejscowosc": "Pasłęk",
   "rodzaj": "miasto",
+  "klub": "Olimpia Elbląg",
+  "napis": "PASŁĘK",
+  "zrodlo": "https://www.kibice.net/galeria/1242-olimpia-elblag-stomil-olsztyn.html",
+  "rok": 2022
+ },
+ {
+  "miejscowosc": "Pasłęk",
+  "rodzaj": "miasto",
   "klub": "Stomil Olsztyn",
   "napis": "FAN CLUB / PASŁĘK / STOMIL OLSZTYN",
   "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
@@ -2126,6 +2174,14 @@
   "napis": "NIE MA PIŁKI BEZ ARECZKI / PUCK / A BEZ ARKI POLSKIEJ PIŁKI",
   "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
   "rok": null
+ },
+ {
+  "miejscowosc": "PUSTKÓW OSIEDLE",
+  "rodzaj": "osiedle",
+  "klub": "Wisłoka Dębica",
+  "napis": "PUSTKÓW OSIEDLE",
+  "zrodlo": "https://www.kibice.net/galeria/1204-stal-stalowa-wola-wisloka-debica.html",
+  "rok": 2022
  },
  {
   "miejscowosc": "Pyskowice",
@@ -2686,6 +2742,14 @@
   "napis": "ŚRÓDMIEŚCIE",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
   "rok": null
+ },
+ {
+  "miejscowosc": "ŚRÓDMIEŚCIE",
+  "rodzaj": "osiedle",
+  "klub": "Włocłavia Włocławek",
+  "napis": "JEDEN ZA WSZYSTKICH / ŚRÓDMIEŚCIE / WSZYSCY ZA JEDNEGO",
+  "zrodlo": "https://www.kibice.net/galeria/1149-pp-wloclavia-wloclawek-elana-torun.html",
+  "rok": 2021
  },
  {
   "miejscowosc": "Świdwin",

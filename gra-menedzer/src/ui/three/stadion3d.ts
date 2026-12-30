@@ -458,7 +458,7 @@ diffuseColor.rgb *= mix(0.82 + vInd * 0.36, 1.0, mk); // odcień skóry / włos�
 #ifdef KIB_KOLOR
 // czapka zimowa (mechanizm pogody → U_UBIOR.uCzapki): górna część głowy, barwy klubu / ciemna / jasna, czasem pas i pompon
 float czap = czapkaKibica(vInd) * step(0.855 + (fract(vInd * 2.9) - 0.5) * 0.03, yk) * (1.0 - mk) * step(0.5, texture2D(map, vMapUv).a);
-vec3 kc = kolorCzapki(vInd, vGosc);
+gSwoiC = max(step(0.5, vMlyn), vGosc); vec3 kc = kolorCzapki(vInd, vGosc);
 kc = mix(kc, barwa2(vGosc), step(0.55, fract(vInd * 5.1)) * step(0.5, fract((yk - 0.855) * 16.0)) * 0.85); // pas
 kc = mix(kc, barwa2(vGosc) * 0.5 + 0.45, step(0.968, yk) * step(0.4, fract(vInd * 9.3))); // pompon
 diffuseColor.rgb = mix(diffuseColor.rgb, kc, czap);
@@ -776,12 +776,14 @@ if (vRodzaj < 0.5 || (vRodzaj > 1.5 && vRodzaj < 500.0)) diffuseColor.rgb *= mix
         if (mlyn) { const yM = w.reduce((a, q) => Math.min(a, q[1]), 99); naj(wlkM.mlyn * cz, (q) => Math.abs(q[2]) + (q[1] - yM) * 1.4, "mlyn"); const zB = -w.reduce((a, q, i) => (typy[i] === "mlyn" ? Math.max(a, Math.abs(q[2])) : a), 0) * 0.72; naj(wlkM.bojowka * cz, (q) => Math.hypot(q[2] - zB, (q[1] - yM - 3) * 1.6), "bojowka", "mlyn"); }
         else if (z.klucz === "S") { for (let i = 0; i < w.length; i++) if (Math.abs(w[i][0]) < 9 && w[i][1] > 2.4 && w[i][1] < 6 && klub.poziom <= 6) typy[i] = "vip"; else if (Math.abs(w[i][0]) > DL * 0.36) typy[i] = "rodzina"; }
         else if (z.klucz === "E" || z.klucz === "X" || (z.klucz === "N" && w.length)) for (let i = 0; i < w.length; i++) if (z.klucz !== "N" || w[i][0] > DL * 0.3) typy[i] = "rodzina"; }
+      // sektor gości (te same miejsca co niżej: róg za bramką gości) — na wyjazd jeżdżą młodzi, jak w młynie
+      const mlodzi = new Set<number>(); if (o.goscie && !o.goscie.razem && o.goscie.ile > 0 && (z.klucz === "W" || z.klucz === "E")) { const q = [...dol.map((i) => [z.dolne[i * 3], z.dolne[i * 3 + 2] + z.dolne[i * 3 + 1] * 0.5]), ...gor.map((i) => [z.gorne[i * 3], z.gorne[i * 3 + 2] + z.gorne[i * 3 + 1] * 0.5])]; q.map((v, i) => [v[0], v[1], i]).filter((v) => v[0] > 0).sort((a, b) => a[1] - b[1]).slice(0, o.goscie.ile + 20).forEach((v) => mlodzi.add(v[2])); }
       const gK = geoK.clone(); gK.setAttribute("aKafel", new THREE.InstancedBufferAttribute(kafel, 1)); im.geometry = gK;
       let k = 0;
       // każdy kibic = osoba z DNA miejsca (dnaTla: kibic, stadion+trybuna, nr krzesełka) — ten sam karnetowicz co mecz;
       // profilWygladu: wzrost, budowa, barki (macierz), tempo i nerwowość ruchu, styl reakcji, próg wstawania, ubiór, sylwetka z atlasu
       for (const [arr, lista, gora] of [[z.dolne, dol, 0], [z.gorne, gor, 1]] as [number[], number[], number][]) for (const i of lista) {
-        const nrO = typy[k] === "mlyn" || typy[k] === "bojowka" ? nrKibicaMlyna(`${klub.nazwa}:${z.klucz}:${gora}`, i) : i, zPuli = ++policzeni > OSOBNO && typy[k] === "zwykly", nrP = zPuli ? Math.floor((((Math.imul(i + 1, 2654435761) >>> 0) + zi * 7919) % 1000003) % PULA) : 0;
+        const nrO = typy[k] === "mlyn" || typy[k] === "bojowka" || mlodzi.has(k) ? nrKibicaMlyna(`${klub.nazwa}:${z.klucz}:${gora}`, i) : i, zPuli = ++policzeni > OSOBNO && typy[k] === "zwykly", nrP = zPuli ? Math.floor((((Math.imul(i + 1, 2654435761) >>> 0) + zi * 7919) % 1000003) % PULA) : 0;
         let os = zPuli ? pulaOs.get(nrP) : undefined; if (!os) { const kl = zPuli ? `${klub.nazwa}:pula` : `${klub.nazwa}:${z.klucz}:${gora}`, nr = zPuli ? nrP : nrO, d = dnaTla("kibic", kl, nr); os = { dna: d, pw: profilWygladu(d, "kibic"), bd: osobaTla("kibic", kl, nr).budowa, ub: ubiorKibica(d, kibD1, kibD2, { kadra: !!o.kadry?.[0], mlyn: typy[k] === "mlyn", typ: typy[k] }) }; if (zPuli) pulaOs.set(nrP, os); }
         const { dna, pw } = os, rD = (dna >>> 8) / 16777216;
         v.set(arr[i * 3] + (rD - 0.5) * 0.15, arr[i * 3 + 1], arr[i * 3 + 2]);
