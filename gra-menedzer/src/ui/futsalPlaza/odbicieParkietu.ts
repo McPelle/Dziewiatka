@@ -22,8 +22,8 @@ const SHADER = {
     void main() {
       #include <logdepthbuf_fragment>
       vec2 uv = vUv.xy / vUv.w; vec3 c = vec3(0.0); float w = 0.0;
-      for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++) { float k = 1.0 / (1.0 + float(i * i + j * j)); c += max(texture2D(tDiffuse, uv + vec2(float(i), float(j)) * rozmycie).rgb, vec3(0.0)) * k; w += k; }
-      c /= w;
+      for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++) { float k = 1.0 / (1.0 + float(i * i + j * j)); vec3 pr = texture2D(tDiffuse, uv + vec2(float(i), float(j)) * rozmycie).rgb; if (any(isnan(pr)) || any(isinf(pr))) continue; c += clamp(pr, vec3(0.0), vec3(24.0)) * k; w += k; }
+      c /= max(w, 0.001);
       vec3 V = normalize(cameraPosition - vSwiat); float f = 0.04 + 0.96 * pow(1.0 - clamp(V.y, 0.0, 1.0), 5.0);
       float zu = maZuzycie > 0.5 ? texture2D(tZuzycie, vPl).r : 0.0; // starty lakier — matowo, słabsze odbicie
       gl_FragColor = vec4(c * color, clamp(sila * (0.25 + f * 0.4) * (1.0 - 0.8 * zu), 0.0, 0.3)); // lakier: odbicie wyraźne, ale drewno zawsze widoczne
