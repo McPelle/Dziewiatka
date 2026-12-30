@@ -13,6 +13,11 @@ import type { Kit } from "../strojeDane";
 import { HERBY } from "../../data/herby";
 import { kluczHerbu } from "../Herb";
 import { strojSztabu } from "../strojOsoby"; // strój sztabu bieżącego klubu (kurtka w barwach klubu)
+import { opaskaKapitana3D, opaskaKlubowa } from "./wyglad3d2110";
+import { opaskaSceny } from "../naszywkiObraz";
+import { kolorRekawaProjektu } from "./wzorStroju";
+import { opaskaNaBoisku } from "../../engine/kapitanowie";
+import { kompletSceny } from "../ubior3d";
 import { emocja as ustawEmocje, grajPoze, idzModel, minka, obrocDo, skretGlowy, stworzPostac, wyglad3D, type Postac } from "./zawodnik3d";
 import { krokZycia, zycie, type ZyciePostaci } from "./zywePostacie/zycie3d";
 import { nalozFakture } from "./zasoby/tkaninyCywilne";
@@ -152,6 +157,7 @@ export function Szatnia3D({ s, klub, zawodnicy, kit, kitBr, nastroj, mowi, przed
     // z umowy sprzętowej, herb i nazwa) — dawniej grafit wpisany na sztywno
     const herbDresu = klub.herbWlasny ?? uriObrazka(HERBY[kluczHerbu(klub) ?? ""]);
     const dresKlubu = (id: string) => dresZawodnikaKlubu(s, klub, id, { herb: herbDresu }); // kolor jak odzież sztabu klubu (trener w tej samej scenie)
+    const kapitanSz = (() => { try { return opaskaNaBoisku(s, klub.id, zawodnicy); } catch { return null; } })();
     ids.forEach((id, i) => {
       const z = s.zawodnicy[id]; const m = miejsca[i]; if (!z || !m) return;
       const k = z.poz === "BR" ? kitBr : kit;
@@ -163,13 +169,15 @@ export function Szatnia3D({ s, klub, zawodnicy, kit, kitBr, nastroj, mowi, przed
       g.fillStyle = k.baza; g.fillRect(8, 10, 48, 50); g.fillStyle = k.dodatek; g.font = "bold 26px Arial"; g.textAlign = "center"; g.fillText(String(z.numer || ""), 32, 46);
       const kosz = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.6), new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(c), transparent: true }));
       kosz.position.copy(back).add(new THREE.Vector3(Math.sin(m.ry), 0, Math.cos(m.ry)).multiplyScalar(0.27)).setY(1.9); kosz.rotation.y = m.ry; scena.add(kosz); // na drzwiach szafki (nad głową siedzącego)
-      const p = stworzPostac({ ...wyglad3D(z), twarz: true, koszulka: k.baza, dodatek: k.dodatek, wzor: k.wzor, spodenki: k.dodatek, getry: k.baza, nr: z.numer, nazwisko: z.nazwisko, seed: [...id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0), model: true });
+      const ks = kompletSceny(z, k, { poziom: klub.poziom, producent: producentKlubu(s, klub) });
+      const p = stworzPostac({ ...wyglad3D(z), ...ks.opcje, twarz: true, koszulka: k.baza, dodatek: k.dodatek, wzor: k.wzor, spodenki: k.spodenki ?? k.dodatek, getry: k.getry ?? k.baza, nr: z.numer, nazwisko: z.nazwisko, seed: [...id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0), model: true });
       const lawka = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.08, 0.45), drewno); lawka.position.set(m.x, p.rig ? WYS_SIEDZISKA * p.g.scale.y - 0.04 : 0.46, m.z); lawka.rotation.y = m.ry; scena.add(lawka);
       const posadz = (q: Postac) => {
         if (q.rig) { q.g.scale.copy(p.g.scale); q.g.position.set(m.x, 0, m.z + (m.ry === 0 ? 0.08 : 0)); q.g.rotation.y = m.ry; q.g.userData.sad = { x: q.g.position.x, z: q.g.position.z }; q.poza = "sluchaSiedzi"; q.pozaT = 1; scena.add(q.g); postacie.push(q); return; }
         q.g.position.set(m.x, -0.4 + 0.3, m.z + (m.ry === 0 ? 0.12 : 0)); q.g.rotation.y = m.ry; q.uda.forEach((u) => (u.rotation.x = -1.45)); q.lydki.forEach((l) => (l.rotation.x = 1.45)); scena.add(q.g); postacie.push(q);
       };
-      posadz(p);
+      ks.warstwy(p.rig); posadz(p);
+      if (id === kapitanSz && p.rig) try { opaskaKapitana3D(p.rig, opaskaKlubowa(k, { id: klub.id, nazwa: klub.nazwa }, opaskaSceny(s, klub.id)), false, kolorRekawaProjektu({ wzor: k.wzor ?? "jednolity", baza: k.baza, dodatek: k.dodatek ?? k.baza })); } catch { /* model bez rig */ } // 2.2.0: kapitan ma opaskę już w szatni (ta sama co w meczu)
       { const kg = kamizelkaGps({ id, poziom: pmGps, scena: "szatnia", bramkarz: z.poz === "BR" }); if (kg.nosi) kamizelkaGps3d(p.rig, { ...kg, widok: "pod" }); } // 1.19 C: moduł GPS pod koszulką; przed meczem dres klubu (2.1.13: dresZawodnikaKlubu), przebranie po kolei
       let dres: Postac | undefined;
       if (przed) { dres = stworzPostac({ ...wyglad3D(z), twarz: true, ...dresKlubu(id), nr: 0, seed: [...id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0), model: !!p.rig }); posadz(dres); p.g.visible = false; } // 2.1.13: dres klubu (kolor, marka z umowy, herb) — jak odzież ławki i rozgrzewki

@@ -14,6 +14,7 @@ import type { Klub, StanGry } from "../../engine/types";
 import { budowaTreneraGracza } from "../../engine/budowaGra";
 import { kity } from "../strojeDane";
 import { sponsorzyStroju } from "../sponsorzyStroju";
+import { kompletSceny } from "../ubior3d";
 import { animuj, grajPoze, idzModel, stworzPostac, wyglad3D, type Postac } from "./zawodnik3d";
 import { koscRig, ladujModele, modeleGotowe, type ProjektTekstura } from "./pilkarzModel";
 import { ladujRuchStudio } from "./ruchStudio";
@@ -109,9 +110,11 @@ export function CeremoniaMistrzostwa3D({ s, klub, liga, kolor = "złote", zPucha
     const zaw: { p: Postac; id: string; x: number }[] = [];
     ustawieni.forEach((z, i) => {
       const x = i === 0 ? 0 : (i % 2 ? -1 : 1) * Math.ceil(i / 2) * 0.62;
-      const p = stworzPostac({ ...wyglad3D(z, { poziom: klub.poziom }), twarz: true, koszulka: kit.baza, dodatek: kit.dodatek, wzor: kit.wzor, spodenki: kit.dodatek ?? kit.baza, getry: kit.baza, nr: z.numer ?? 0, nazwisko: z.nazwisko,
+      const ks = kompletSceny(z, kit, { poziom: klub.poziom, producent: sponsorzy.producent });
+      const p = stworzPostac({ ...wyglad3D(z, { poziom: klub.poziom }), ...ks.opcje, twarz: true, koszulka: kit.baza, dodatek: kit.dodatek, wzor: kit.wzor, spodenki: kit.spodenki ?? kit.dodatek ?? kit.baza, getry: kit.getry ?? kit.baza, nr: z.numer ?? 0, nazwisko: z.nazwisko,
         seed: [...z.id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0), model: true, sponsor: sponsorzy.piers, sponsorzy, projekt });
       p.g.position.set(x, 0.3, -0.2 - Math.abs(x) * 0.08); p.g.rotation.y = -x * 0.05; scena.add(p.g); zaw.push({ p, id: z.id, x });
+      ks.warstwy(p.rig);
       if (z.id === kapId && p.rig) try { opaskaKapitana3D(p.rig, opaskaKlubowa(kit, { id: klub.id, nazwa: klub.nazwa }, opaskaSceny(s, klub.id)), false, kolorRekawaProjektu({ wzor: kit.wzor ?? "jednolity", baza: kit.baza, dodatek: kit.dodatek ?? kit.baza })); } catch { /* model bez rig */ } // 2.1.15: opaska kapitana 3D
     });
     zapamietajWiek(dnaTreneraGracza(s), wiekTreneraGracza(s)); // łatka 1.6.6: twarz trenera gracza starzeje się z sezonami (jak portret)

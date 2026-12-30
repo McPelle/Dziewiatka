@@ -13,6 +13,8 @@ import type { Historia, Klub, StanGry, WpisTrofeum } from "../../engine/types";
 import { kity } from "../strojeDane";
 import { lekkaGrafika } from "./Stadion3DWidok";
 import { swiatla, uproscMaterialy, zbudujStadion } from "./stadion3d";
+import { kompletSceny } from "../ubior3d";
+import { opaskaNaBoisku } from "../../engine/kapitanowie";
 import { animuj, minka, stworzPostac, wyglad3D, type Postac } from "./zawodnik3d";
 import { reakcjaTrybun, startDzwieku } from "./dzwiek";
 import { mow } from "./glos";
@@ -157,14 +159,16 @@ export function Feta3D({ s, klub, tytul, model }: { s: StanGry; klub: Klub; tytu
         const stad = zbudujStadion(s, klub, { noc, snieg: false, deszcz: false, widzowie: klub.pojemnosc, lekka: lekkaGrafika() });
         scena.add(stad.grupa);
         const kit = kity(klub).pole[0];
-        const gracze: Postac[] = [];
+        const gracze: Postac[] = [], zbudowani: string[] = [];
         const kadra = (s.taktyka.sklad.length ? s.taktyka.sklad : klub.zawodnicy).slice(0, 11);
         kadra.forEach((id, i) => {
           const z = s.zawodnicy[id]; if (!z) return;
-          const p = stworzPostac({ ...wyglad3D(z), twarz: true, koszulka: kit.baza, dodatek: kit.dodatek, wzor: kit.wzor, spodenki: kit.dodatek, getry: kit.baza, nr: z.numer, nazwisko: z.nazwisko, seed: i * 37 + 11, model: true });
-          const kat = (i / kadra.length) * Math.PI * 2; p.g.position.set(Math.cos(kat) * 3.2, 0, Math.sin(kat) * 2.4 + 2); scena.add(p.g); gracze.push(p);
+          const ks = kompletSceny(z, kit, { poziom: klub.poziom });
+          const p = stworzPostac({ ...wyglad3D(z), ...ks.opcje, twarz: true, koszulka: kit.baza, dodatek: kit.dodatek, wzor: kit.wzor, spodenki: kit.spodenki ?? kit.dodatek, getry: kit.getry ?? kit.baza, nr: z.numer, nazwisko: z.nazwisko, seed: i * 37 + 11, model: true });
+          ks.warstwy(p.rig);
+          const kat = (i / kadra.length) * Math.PI * 2; p.g.position.set(Math.cos(kat) * 3.2, 0, Math.sin(kat) * 2.4 + 2); scena.add(p.g); gracze.push(p); zbudowani.push(id);
         });
-        const kapitan = gracze[0];
+        const iKap = (() => { try { return zbudowani.indexOf(opaskaNaBoisku(s, klub.id, zbudowani) ?? ""); } catch { return 0; } })(), kapitan = gracze[Math.max(0, iKap)]; // 2.2.0: puchar i opaska u kapitana, nie u pierwszego ze składu (bramkarza)
         if (kapitan?.rig) try { opaskaKapitana3D(kapitan.rig, opaskaKlubowa(kit, { id: klub.id, nazwa: klub.nazwa }, opaskaSceny(s, klub.id, /polski/i.test(tytul) ? "STS Puchar Polski — Finał" as never : undefined)), lekkaGrafika(), kolorRekawaProjektu({ wzor: kit.wzor ?? "jednolity", baza: kit.baza, dodatek: kit.dodatek ?? kit.baza })); } catch { /* model bez rig */ } // 2.1.15: opaska kapitana 3D
         const lg = s.ligi?.find?.((l: any) => l.kluby?.includes?.(klub.id))?.nazwa ?? "";
         const rodz = /polski/i.test(tytul) ? rodzajTrofeum(lg, "glowny") : /^puchar/i.test(tytul) ? rodzajTrofeum(lg, "region", wojKlubu(klub)) : rodzajTrofeum(lg, /awans/i.test(tytul) ? "awans" : "mistrz", wojKlubu(klub));
