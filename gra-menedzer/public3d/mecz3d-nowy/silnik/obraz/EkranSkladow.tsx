@@ -18,13 +18,16 @@ import { zaslonaSkladow } from "./dobudowa";
 /** Etapy budowy sceny (MeczGrany3D: `faza`) i jaka część pracy jest za nami — z pomiaru startu na profilu telefonu. */
 const ETAPY: Record<string, [number, string]> = { start: [0.04, "Wczytuję mecz"], modele: [0.18, "Zawodnicy wychodzą z szatni"], renderer: [0.24, "Kamery na stanowiska"], stadion: [0.52, "Stadion i trybuny"], postacie: [0.74, "Drużyny w tunelu"], sedziowie: [0.8, "Sędziowie sprawdzają siatki"], shadery: [0.96, "Światła na murawę"] };
 const SAM_PO = 6000;
-interface Stan { etap: string; gotowe: boolean; ruszyl: boolean; /** nad ekranem stoją jeszcze plansze TV (zapowiedź, rezerwowi, sędziowie) */ plansze: boolean; /** ekran jest na stronie */ widac: boolean }
-let stan: Stan = { etap: "start", gotowe: false, ruszyl: false, plansze: false, widac: false }; const sluchacze = new Set<() => void>(), ustaw = (z: Partial<Stan>) => { stan = { ...stan, ...z }; for (const f of sluchacze) f(); };
+const KOLEJ = Object.keys(ETAPY);
+interface Stan { etap: string; /** ile z następnego etapu już zrobione (0–1): osoby i kroki otoczenia po kolei */ czesc: number; gotowe: boolean; ruszyl: boolean; /** nad ekranem stoją jeszcze plansze TV (zapowiedź, rezerwowi, sędziowie) */ plansze: boolean; /** ekran jest na stronie */ widac: boolean }
+let stan: Stan = { etap: "start", czesc: 0, gotowe: false, ruszyl: false, plansze: false, widac: false }; const sluchacze = new Set<() => void>(), ustaw = (z: Partial<Stan>) => { stan = { ...stan, ...z }; for (const f of sluchacze) f(); };
 let puszcza: (() => void) | null = null, start: (() => void) | null = null; const chwila = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 export const ekranSkladow = {
-  nowy() { puszcza = null; ustaw({ etap: "start", gotowe: false, ruszyl: false }); },
+  nowy() { puszcza = null; ustaw({ etap: "start", czesc: 0, gotowe: false, ruszyl: false }); },
   /** Sekwencja plansz TV nad ekranem: odliczanie do meczu zaczyna się dopiero po niej. */ plansze(b: boolean) { if (stan.plansze !== b) ustaw({ plansze: b }); },
-  etap(n: string) { if (n in ETAPY) ustaw({ etap: n }); },
+  etap(n: string) { if (n in ETAPY) ustaw({ etap: n, czesc: 0 }); },
+  /** Postęp w środku etapu: `n` z `ile` osób albo kroków. */
+  postep(n: number, ile: number) { const c = Math.min(1, n / Math.max(1, ile)); if (stan.widac && Math.abs(c - stan.czesc) > 0.03) ustaw({ czesc: c }); },
   /** Scena gotowa: czeka na „Graj” albo 6 s od chwili, gdy zeszły plansze TV. */
   async czekaj(anulowano: () => boolean, stoi: () => boolean): Promise<void> {
     while (stoi() && !anulowano()) await chwila(120); /* scena bywa gotowa jeszcze pod przedmeczem */ ustaw({ etap: "shadery", gotowe: true }); while (stan.plansze && !anulowano()) await chwila(120);
@@ -73,7 +76,7 @@ export function EkranSkladow({ s, m, stroje }: { s: StanGry; m: MeczLive; stroje
   const [ref, R] = uzyjRamy(), [zostalo, setZostalo] = useState(Math.ceil(SAM_PO / 1000));
   useEffect(() => { if (!st.gotowe || st.plansze) return; const t0 = performance.now(), t = setInterval(() => setZostalo(Math.max(0, Math.ceil((SAM_PO - (performance.now() - t0)) / 1000))), 200); return () => clearInterval(t); }, [st.gotowe, st.plansze]);
   if (!d || d.pl[0].xi.length < 7 || d.pl[1].xi.length < 7) return <div ref={ref} style={{ color: "#cfd8e3", font: `800 14px ${F}`, letterSpacing: 1 }}>Przygotowuję mecz…</div>;
-  const W = R.w, H = R.h, pion = H > W, bok = Math.max(12, W * 0.02, R.lewo, R.prawo), naglowek = 46, stopka = 52 + Math.max(0, R.dol - 8), pole: [number, number] = pion ? [W - 2 * bok, (H - naglowek - stopka - 3 * 40 - 20) / 2] : [(W - 2 * bok - 14) / 2, H - naglowek - stopka - 14], [ile, opis] = ETAPY[st.etap];
+  const W = R.w, H = R.h, pion = H > W, bok = Math.max(12, W * 0.02, R.lewo, R.prawo), naglowek = 46, stopka = 52 + Math.max(0, R.dol - 8), pole: [number, number] = pion ? [W - 2 * bok, (H - naglowek - stopka - 3 * 40 - 20) / 2] : [(W - 2 * bok - 14) / 2, H - naglowek - stopka - 14], [odI] = ETAPY[st.etap], [doI, opis] = ETAPY[KOLEJ[Math.min(KOLEJ.length - 1, KOLEJ.indexOf(st.etap) + 1)]] /* napis mówi, co się teraz dzieje */, ile = odI + (doI - odI) * st.czesc;
   const wiersz = (i: 0 | 1) => { const pl = d.pl[i], kl = s.kluby[pl.klubId]; return <div style={{ display: "flex", alignItems: "center", gap: 9, flexDirection: i && !pion ? "row-reverse" : "row", height: naglowek - 6, width: pole[0], boxSizing: "border-box", paddingLeft: i ? 0 : Math.max(0, 82 - bok) /* przycisk „Mecz” */, color: "#fff", textAlign: i && !pion ? "right" : "left" }}>
     {kl ? <Herb klub={kl} rozmiar={36} /> : null}<div style={{ flex: 1, minWidth: 0 }}><div style={{ font: `800 17px ${F}`, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{pl.nazwa}</div><div style={{ font: `600 11.5px ${F}`, color: "#b9c6d6" }}>Ustawienie {pl.formacja}</div></div>
     <div style={{ display: "flex", alignItems: "center", gap: 7, flexDirection: i && !pion ? "row-reverse" : "row" }}><TwarzSztabu s={s} klubId={pl.klubId} osobaId={`trener-${pl.klubId}`} rola="trener" rozmiar={32} seed={pl.trener} dna={dnaTreneraKlubu(s, pl.klubId)} /><div><div style={{ font: `700 12px ${F}`, whiteSpace: "nowrap" }}>{pl.trener}</div><div style={{ font: `600 10.5px ${F}`, color: "#b9c6d6" }}>Trener</div></div></div></div>; };

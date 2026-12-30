@@ -17,6 +17,7 @@ import { odgrywaczHali } from "../podlaczenie/most2";
 import type { OdgrywaczGra } from "../silnik/odgrywaczGra";
 import { meczeRozgrywekFP, przygotujMeczFP, type OpisMeczuFP } from "../podlaczenie/rozgrywkiFP";
 import { seriaKarnych, losyMeczu, zRozstrzygnieciem, type MeczZRozstrzygnieciem } from "../podlaczenie/rozstrzygniecie";
+import { obsadaFP } from "../../../src/engine/futsalPlaza/sedziowie";
 import { wymiary } from "./test-dyscyplin-wejscie";
 
 export async function sezon(): Promise<StanGry> { await wczytajDaneGry(); return rozegrajSezon(nowaGra("Test")); }
@@ -32,7 +33,7 @@ export async function zagraj(s: StanGry, o: OpisMeczuFP | { liga: { L: LigaFP; k
   const b = scenaMeczuFP(S, L, kol, m, ob as never, nazwy, { faza: faza as never }), R = m.roz3d, H = meczHali(b.hala), dysc = L.dysc; ustawDyscypline(profilDyscypliny3d(dysc, { obiekt: ob } as never) as never); wymiary(dysc);
   const kadry = b.hala.zrodlo.sklady.map((k, sd) => k.filter((id) => S.zawodnicy[id]).length + (b.hala.zrodlo.lawka?.[sd]?.length ?? 0)) as [number, number]; zle(kadry[0] >= 8 && kadry[1] >= 8, `kadry ${kadry}`); zle(!b.hala.zrodlo.sklady[0].some((id) => b.hala.zrodlo.sklady[1].includes(id)), "ta sama osoba w obu drużynach"); for (const id of b.hala.zrodlo.sklady.flat()) zle((S.zawodnicy[id]?.wiek ?? 18) >= 18, `niepełnoletni ${id}`);
   const tr = new TransmisjaFP(S, { L, kol, m, nazwy, sklady: b.hala.zrodlo.sklady, lawka: b.hala.zrodlo.lawka } as never, { gol: "pelna", kartka: "brak", statystyki: "pelne" } as never, relacjaMeczu(S, L, kol, m)), min0 = b.hala.zrodlo.minuta, napisy: string[] = [], okresy = new Set<string>(); (b.hala.zrodlo as { minuta: unknown }).minuta = (min: number) => { const w = min0(min); for (const g of tr.minuta(min, w as never).grafiki) if ("napis" in g) napisy.push(g.napis); return w; };
-  const od = odgrywaczHali(H) as unknown as OdgrywaczGra; zle(dysc === "plaza" || od.sedziowie.size === 4, `sędziów na starcie: ${od.sedziowie.size}`); H.start(); let gole: [number, number] = [0, 0], golePo: [number, number] | null = null, n = 0, ile = 0; let staty = ""; const czekanie: number[] = [], rzuty: { sd: number; gol: boolean; kto: string }[] = [], strzelcy = new Set<string>();
+  const od = odgrywaczHali(H) as unknown as OdgrywaczGra; { const oS = obsadaFP(S, L, kol, m.a, m.b), ma = 2 + Number(!!oS.trzeci) + Number(!!oS.czas); zle(dysc === "plaza" || od.sedziowie.size === ma, `sędziów na starcie: ${od.sedziowie.size} zamiast ${ma}`); } /* trzeci sędzia i mierzący czas tylko, gdy są w obsadzie (Przepis 6) */ H.start(); let gole: [number, number] = [0, 0], golePo: [number, number] | null = null, n = 0, ile = 0; let staty = ""; const czekanie: number[] = [], rzuty: { sd: number; gol: boolean; kto: string }[] = [], strzelcy = new Set<string>();
   for (; n < 60 * 60 * 40; n++) {
     if (od.gotowa) { if (H.m.koniec) break; od.minuta(H.nastepna()); if (R && H.stan.min === R.minut + 1) golePo = [...gole]; okresy.add(H.belka().zegar.replace(/ \d+:\d+$/, "")); }
     const z0 = od.zdarzenia.length, odG = [...(od.g.scen?.od ?? [0, 0])]; od.krok(1 / 60); for (const z of od.zdarzenia.slice(z0)) if (z.typ === "gol") { if ((z as { seria?: boolean }).seria) ile++; else { czekanie.push(od.g.t - odG[z.sd!]); gole[z.sd!]++; tr.gol({ typ: "gol", strona: z.sd ? "gosc" : "dom", kto: z.kto } as never); } }
