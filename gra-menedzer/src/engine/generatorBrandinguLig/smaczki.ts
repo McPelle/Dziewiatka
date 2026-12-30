@@ -90,7 +90,7 @@ export function opaski(r: Rozgrywki, o: { zaloba?: boolean } = {}): { kapitan: {
   const kapitan = r.rodzaj === "uefa"
     ? { kolor: "#ffffff", napis: "C", opis: "opaska drużyny (herb ≤50 cm², bez producenta i ozdób; UEFA może dostarczyć opaski kampanii)", pewnosc: "V" }
     : r.poziom === 1 && r.rodzaj === "liga"
-      ? { kolor: "#0e1d45", napis: "C", opis: "opaska w barwach ligi (granat, znak Ekstraklasy) — praktyka ligi, regulamin strojów niepubliczny", pewnosc: "NV" }
+      ? { kolor: "#0e1d45", napis: "C", opis: "opaska w barwach ligi (granat, znak Ekstraklasy)", pewnosc: "NV" }
       : { kolor: "#ffd200", napis: "C", opis: "opaska klubowa", pewnosc: "V" };
   return { kapitan, zaloba: o.zaloba ? { kolor: "#111111", opis: "czarna opaska na lewym ramieniu (minuta ciszy) — za zgodą organizatora rozgrywek" } : undefined };
 }
