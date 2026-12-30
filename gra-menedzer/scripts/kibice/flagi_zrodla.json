@@ -6331,9 +6331,7 @@
     "obraz": "nr_266",
     "odczyt": "2026-12-30",
     "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
-    "hp": "S0",
-    "d": "BIAŁA PISKA",
-    "sym": "herb"
+    "d": "BIAŁA PISKA"
    },
    {
     "t": "LECHIA GDAŃSK",
@@ -6393,6 +6391,1138 @@
     "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
     "font": "gotyk",
     "d": "LECHIA GDAŃSK"
+   },
+   {
+    "t": "SKARSZEWIACY",
+    "typ": "fanklub",
+    "k": [
+     "#14883b"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 4.4,
+    "st": "z",
+    "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+    "data_zrodla": "z katalogu numerowanego flag, nr = numer w katalogu",
+    "obraz": "nr_240",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "LP",
+    "sym": "herb"
+   },
+   {
+    "t": "SKARSZEWY",
+    "typ": "fanklub",
+    "k": [
+     "#ffffff",
+     "#14883b"
+    ],
+    "n": "#14883b",
+    "u": "obszycie",
+    "pr": 4.0,
+    "st": "z",
+    "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+    "data_zrodla": "z katalogu numerowanego flag, nr = numer w katalogu",
+    "obraz": "nr_234",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "L",
+    "d": "100% LECHIA",
+    "sym": "herb"
+   },
+   {
+    "t": "ULTRAS LECHIA GDAŃSK 03",
+    "typ": "grupa",
+    "k": [
+     "#14883b",
+     "#ffffff",
+     "#14883b"
+    ],
+    "n": "#14883b",
+    "u": "pasy_poziom",
+    "pr": 14.0,
+    "st": "z",
+    "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+    "data_zrodla": "z katalogu numerowanego flag, nr = numer w katalogu",
+    "obraz": "nr_144",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S13",
+    "sym": "herb"
+   },
+   {
+    "t": "STARA GWARDIA",
+    "typ": "grupa",
+    "k": [
+     "#14883b",
+     "#ffffff",
+     "#14883b"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "pr": 3.4,
+    "st": "z",
+    "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+    "data_zrodla": "z katalogu numerowanego flag, nr = numer w katalogu",
+    "obraz": "nr_152",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "P",
+    "sym": "herb"
+   },
+   {
+    "t": "LECHIA",
+    "typ": "grupa",
+    "k": [
+     "#14883b"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 3.0,
+    "st": "z",
+    "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+    "data_zrodla": "z katalogu numerowanego flag, nr = numer w katalogu",
+    "obraz": "nr_9",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S3",
+    "g": "MŁODE ORŁY '96",
+    "sym": "herb"
+   },
+   {
+    "t": "ŻUKOWO",
+    "typ": "fanklub",
+    "k": [
+     "#14883b"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 2.4,
+    "st": "z",
+    "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+    "data_zrodla": "z katalogu numerowanego flag, nr = numer w katalogu",
+    "obraz": "nr_118",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "TUCHOM",
+    "typ": "fanklub",
+    "k": [
+     "#14883b"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 2.6,
+    "st": "z",
+    "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+    "data_zrodla": "z katalogu numerowanego flag, nr = numer w katalogu",
+    "obraz": "nr_221",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S3",
+    "g": "LECHIA GDAŃSK",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "SZTUM",
+    "typ": "fanklub",
+    "k": [
+     "#ffffff"
+    ],
+    "n": "#14883b",
+    "u": "gladka",
+    "pr": 1.8,
+    "st": "z",
+    "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+    "data_zrodla": "z katalogu numerowanego flag, nr = numer w katalogu",
+    "obraz": "nr_102",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S3",
+    "g": "NASZE SERCA SĄ BIAŁO-ZIELONE",
+    "d": "100% LECHIA",
+    "sym": "herb"
+   },
+   {
+    "t": "SZTUM ZAWSZE Z LECHIĄ",
+    "typ": "fanklub",
+    "k": [
+     "#14883b",
+     "#ffffff",
+     "#14883b"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "pr": 1.8,
+    "st": "z",
+    "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+    "data_zrodla": "z katalogu numerowanego flag, nr = numer w katalogu",
+    "obraz": "nr_77",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "o": "#ffffff"
+   },
+   {
+    "t": "STRASZYN",
+    "typ": "fanklub",
+    "k": [
+     "#14883b",
+     "#ffffff",
+     "#14883b"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "pr": 3.0,
+    "st": "z",
+    "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+    "data_zrodla": "z katalogu numerowanego flag, nr = numer w katalogu",
+    "obraz": "nr_94",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "P",
+    "g": "CZAS Z LECHIJKĄ SZYBKO PŁYNIE",
+    "d": "WIELE JUŻ MINĘŁO, WIELE JESZCZE MINIE",
+    "sym": "herb"
+   },
+   {
+    "t": "STAROGARD",
+    "typ": "fanklub",
+    "k": [
+     "#14883b",
+     "#ffffff",
+     "#14883b"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "pr": 2.6,
+    "st": "z",
+    "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+    "data_zrodla": "z katalogu numerowanego flag, nr = numer w katalogu",
+    "obraz": "nr_104",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "g": "LECHIA GDAŃSK",
+    "d": "GDAŃSKI",
+    "o": "#ffffff"
+   },
+   {
+    "t": "SOPOT",
+    "typ": "fanklub",
+    "k": [
+     "#1f4fb5",
+     "#14883b"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 4.0,
+    "st": "z",
+    "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+    "data_zrodla": "z katalogu numerowanego flag, nr = numer w katalogu",
+    "obraz": "nr_231",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "o": "#111111"
+   },
+   {
+    "t": "SŁUPSK",
+    "typ": "fanklub",
+    "k": [
+     "#ffffff"
+    ],
+    "n": "#111111",
+    "u": "gladka",
+    "pr": 2.0,
+    "st": "z",
+    "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+    "data_zrodla": "z katalogu numerowanego flag, nr = numer w katalogu",
+    "obraz": "nr_185",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "LECHIA GDAŃSK",
+    "typ": "fanklub",
+    "k": [
+     "#14883b",
+     "#ffffff"
+    ],
+    "n": "#ffffff",
+    "u": "ukos",
+    "pr": 3.0,
+    "st": "z",
+    "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+    "data_zrodla": "z katalogu numerowanego flag, nr = numer w katalogu",
+    "obraz": "nr_230",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "L",
+    "g": "Z SERCA KASZUB KIBICE",
+    "d": "FC SIERAKOWICE",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "PISZ",
+    "typ": "fanklub",
+    "k": [
+     "#ffffff",
+     "#14883b"
+    ],
+    "n": "#111111",
+    "u": "pol_ukos",
+    "pr": 1.1,
+    "st": "z",
+    "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+    "data_zrodla": "z katalogu numerowanego flag, nr = numer w katalogu",
+    "obraz": "nr_46",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "pedzel",
+    "hp": "S0",
+    "g": "MAZURSCY LECHIŚCI",
+    "sym": "herb"
+   },
+   {
+    "t": "PELPLIN",
+    "typ": "fanklub",
+    "k": [
+     "#14883b",
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "pol_pion",
+    "pr": 2.0,
+    "st": "z",
+    "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+    "data_zrodla": "z katalogu numerowanego flag, nr = numer w katalogu",
+    "obraz": "nr_155",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "g": "LECHIA GDAŃSK",
+    "o": "#111111"
+   },
+   {
+    "t": "PELPLIN",
+    "typ": "fanklub",
+    "k": [
+     "#ffffff",
+     "#14883b"
+    ],
+    "n": "#111111",
+    "u": "obszycie",
+    "pr": 4.0,
+    "st": "z",
+    "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+    "data_zrodla": "z katalogu numerowanego flag, nr = numer w katalogu",
+    "obraz": "nr_101",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "LP",
+    "sym": "herb"
+   },
+   {
+    "t": "NOWY TARG",
+    "typ": "fanklub",
+    "k": [
+     "#14883b",
+     "#ffffff",
+     "#14883b"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "pr": 3.4,
+    "st": "z",
+    "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+    "data_zrodla": "z katalogu numerowanego flag, nr = numer w katalogu",
+    "obraz": "nr_37",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S4",
+    "sym": "herb"
+   },
+   {
+    "t": "MŁAWA",
+    "typ": "fanklub",
+    "k": [
+     "#111111",
+     "#ffffff",
+     "#111111"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "pr": 2.2,
+    "st": "z",
+    "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+    "data_zrodla": "z katalogu numerowanego flag, nr = numer w katalogu",
+    "obraz": "nr_83",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "P",
+    "sym": "herb"
+   },
+   {
+    "t": "MALBORSCY LECHIŚCI",
+    "typ": "fanklub",
+    "k": [
+     "#14883b"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 4.4,
+    "st": "z",
+    "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+    "data_zrodla": "z katalogu numerowanego flag, nr = numer w katalogu",
+    "obraz": "nr_50",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "LP",
+    "sym": "herb"
+   },
+   {
+    "t": "MALBORK",
+    "typ": "fanklub",
+    "k": [
+     "#ffffff"
+    ],
+    "n": "#14883b",
+    "u": "gladka",
+    "pr": 3.4,
+    "st": "z",
+    "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+    "data_zrodla": "z katalogu numerowanego flag, nr = numer w katalogu",
+    "obraz": "nr_15",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "P",
+    "d": "ZAWSZE WIERNY LECHII",
+    "sym": "herb"
+   },
+   {
+    "t": "ULTRAS ŁĘGOWO",
+    "typ": "fanklub",
+    "k": [
+     "#14883b",
+     "#ffffff",
+     "#14883b"
+    ],
+    "n": "#14883b",
+    "u": "pasy_pion",
+    "pr": 5.0,
+    "st": "z",
+    "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+    "data_zrodla": "z katalogu numerowanego flag, nr = numer w katalogu",
+    "obraz": "nr_60",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "ŁĘGOWO",
+    "typ": "fanklub",
+    "k": [
+     "#14883b",
+     "#ffffff"
+    ],
+    "n": "#ffffff",
+    "u": "krzyz",
+    "pr": 1.8,
+    "st": "z",
+    "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+    "data_zrodla": "z katalogu numerowanego flag, nr = numer w katalogu",
+    "obraz": "nr_151",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "d": "BO TYLKO LECHIA W ŻYCIU MA SENS",
+    "o": "#111111"
+   },
+   {
+    "t": "LISEWO",
+    "typ": "fanklub",
+    "k": [
+     "#14883b"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 1.9,
+    "st": "z",
+    "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+    "data_zrodla": "z katalogu numerowanego flag, nr = numer w katalogu",
+    "obraz": "nr_70",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "d": "MAMY LECHIĘ I SWOJE ŻYCIE"
+   },
+   {
+    "t": "LEŹNO",
+    "typ": "fanklub",
+    "k": [
+     "#111111",
+     "#ffffff",
+     "#14883b",
+     "#ffffff",
+     "#111111"
+    ],
+    "n": "#111111",
+    "u": "pasy_pion",
+    "pr": 2.4,
+    "st": "z",
+    "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+    "data_zrodla": "z katalogu numerowanego flag, nr = numer w katalogu",
+    "obraz": "nr_68",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "LP",
+    "g": "TU NA ZAWSZE BĘDZIE",
+    "d": "BIAŁO-ZIELONA STREFA",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
+   {
+    "t": "LECHIA KWIDZYN",
+    "typ": "fanklub",
+    "k": [
+     "#14883b"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 1.4,
+    "st": "z",
+    "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+    "data_zrodla": "z katalogu numerowanego flag, nr = numer w katalogu",
+    "obraz": "nr_193",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk"
+   },
+   {
+    "t": "KOŚCIERZYNA DZIEMIANY",
+    "typ": "fanklub",
+    "k": [
+     "#14883b"
+    ],
+    "n": "#111111",
+    "u": "gladka",
+    "pr": 3.6,
+    "st": "z",
+    "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+    "data_zrodla": "z katalogu numerowanego flag, nr = numer w katalogu",
+    "obraz": "nr_81",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S11",
+    "d": "STARA GWARDIA",
+    "sym": "herb"
+   },
+   {
+    "t": "LECHIA GDAŃSK",
+    "typ": "fanklub",
+    "k": [
+     "#14883b",
+     "#ffffff"
+    ],
+    "n": "#111111",
+    "u": "krzyz_ukos",
+    "pr": 1.0,
+    "st": "z",
+    "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+    "data_zrodla": "z katalogu numerowanego flag, nr = numer w katalogu",
+    "obraz": "nr_80",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "S0",
+    "d": "FC KARTUZY ON TOUR",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
+   {
+    "t": "KARTUZY",
+    "typ": "fanklub",
+    "k": [
+     "#111111",
+     "#ffffff",
+     "#14883b"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "pr": 3.0,
+    "st": "z",
+    "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+    "data_zrodla": "z katalogu numerowanego flag, nr = numer w katalogu",
+    "obraz": "nr_222",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "L",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
+   {
+    "t": "LECHII-GDAŃSK",
+    "typ": "fanklub",
+    "k": [
+     "#14883b",
+     "#ffffff",
+     "#14883b"
+    ],
+    "n": "#14883b",
+    "u": "pasy_poziom",
+    "pr": 1.6,
+    "st": "z",
+    "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+    "data_zrodla": "z katalogu numerowanego flag, nr = numer w katalogu",
+    "obraz": "nr_149",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "g": "KLUB PRZYJACIÓŁ",
+    "d": "HAMBURG"
+   },
+   {
+    "t": "FROMBORK",
+    "typ": "fanklub",
+    "k": [
+     "#ffffff"
+    ],
+    "n": "#14883b",
+    "u": "gladka",
+    "pr": 3.4,
+    "st": "z",
+    "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+    "data_zrodla": "z katalogu numerowanego flag, nr = numer w katalogu",
+    "obraz": "nr_166",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "g": "HOOLIGANS",
+    "d": "ZAWSZE Z LECHIĄ"
+   },
+   {
+    "t": "DZIERZGOŃ",
+    "typ": "fanklub",
+    "k": [
+     "#14883b",
+     "#ffffff",
+     "#14883b"
+    ],
+    "n": "#14883b",
+    "u": "pasy_poziom",
+    "pr": 3.0,
+    "st": "z",
+    "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+    "data_zrodla": "z katalogu numerowanego flag, nr = numer w katalogu",
+    "obraz": "nr_43",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "LP",
+    "g": "WYCHOWANI NA ZIEMIACH POWIŚLA",
+    "d": "TYLKO LECHIA W NASZYCH MYŚLACH",
+    "sym": "herb"
+   },
+   {
+    "t": "DOBROWO",
+    "typ": "fanklub",
+    "k": [
+     "#14883b",
+     "#ffffff",
+     "#14883b",
+     "#ffffff",
+     "#14883b",
+     "#ffffff",
+     "#14883b",
+     "#ffffff",
+     "#14883b"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_pion",
+    "pr": 1.7,
+    "st": "z",
+    "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+    "data_zrodla": "z katalogu numerowanego flag, nr = numer w katalogu",
+    "obraz": "nr_224",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "g": "LECHIA GDAŃSK FAN CLUB",
+    "o": "#111111"
+   },
+   {
+    "t": "CHOJNICE",
+    "typ": "fanklub",
+    "k": [
+     "#ffffff"
+    ],
+    "n": "#111111",
+    "u": "gladka",
+    "pr": 3.0,
+    "st": "z",
+    "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+    "data_zrodla": "z katalogu numerowanego flag, nr = numer w katalogu",
+    "obraz": "nr_53",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S4",
+    "g": "LECHIA GDAŃSK",
+    "sym": "herb"
+   },
+   {
+    "t": "BYTÓW",
+    "typ": "fanklub",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 2.4,
+    "st": "z",
+    "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+    "data_zrodla": "z katalogu numerowanego flag, nr = numer w katalogu",
+    "obraz": "nr_54",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "d": "BIAŁO-ZIELONA STREFA"
+   },
+   {
+    "t": "LECHIA GDAŃSK",
+    "typ": "ekipa",
+    "k": [
+     "#14883b",
+     "#ffffff",
+     "#14883b"
+    ],
+    "n": "#14883b",
+    "u": "pasy_poziom",
+    "pr": 5.0,
+    "st": "z",
+    "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+    "data_zrodla": "z katalogu numerowanego flag, nr = numer w katalogu",
+    "obraz": "nr_198",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "S6",
+    "sym": "herb"
+   },
+   {
+    "t": "GREEN BOYS",
+    "typ": "grupa",
+    "k": [
+     "#14883b",
+     "#ffffff"
+    ],
+    "n": "#ffffff",
+    "u": "obszycie",
+    "pr": 1.6,
+    "st": "z",
+    "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+    "data_zrodla": "z katalogu numerowanego flag, nr = numer w katalogu",
+    "obraz": "nr_184",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "S5",
+    "g": "ULTRAS",
+    "d": "LECHIA GDAŃSK",
+    "sym": "herb"
+   },
+   {
+    "t": "ZIELONKA",
+    "typ": "dzielnica",
+    "k": [
+     "#111111"
+    ],
+    "n": "#14883b",
+    "u": "gladka",
+    "pr": 3.2,
+    "st": "z",
+    "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+    "data_zrodla": "z katalogu numerowanego flag, nr = numer w katalogu",
+    "obraz": "nr_2",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "P",
+    "d": "ZAWSZE WIERNA LECHII",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
+   {
+    "t": "WRZESZCZ",
+    "typ": "dzielnica",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 4.4,
+    "st": "z",
+    "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+    "data_zrodla": "z katalogu numerowanego flag, nr = numer w katalogu",
+    "obraz": "nr_17",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "LP",
+    "sym": "herb",
+    "o": "#14883b"
+   },
+   {
+    "t": "WRZESZCZ",
+    "typ": "dzielnica",
+    "k": [
+     "#14883b",
+     "#ffffff",
+     "#14883b"
+    ],
+    "n": "#111111",
+    "u": "pol_ukos",
+    "pr": 2.2,
+    "st": "z",
+    "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+    "data_zrodla": "z katalogu numerowanego flag, nr = numer w katalogu",
+    "obraz": "nr_223",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "P",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
+   {
+    "t": "LECHIA",
+    "typ": "dzielnica",
+    "k": [
+     "#14883b",
+     "#ffffff"
+    ],
+    "n": "#111111",
+    "u": "pol_ukos",
+    "pr": 2.8,
+    "st": "z",
+    "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+    "data_zrodla": "z katalogu numerowanego flag, nr = numer w katalogu",
+    "obraz": "nr_10",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "d": "SUCHANINO",
+    "sym": "herb"
+   },
+   {
+    "t": "STRZYŻA",
+    "typ": "dzielnica",
+    "k": [
+     "#14883b"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 1.9,
+    "st": "z",
+    "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+    "data_zrodla": "z katalogu numerowanego flag, nr = numer w katalogu",
+    "obraz": "nr_69",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "g": "Z MAŁEJ DZIELNICY FANI",
+    "d": "SERCEM LECHII ODDANI"
+   },
+   {
+    "t": "STOGI",
+    "typ": "dzielnica",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 3.4,
+    "st": "z",
+    "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+    "data_zrodla": "z katalogu numerowanego flag, nr = numer w katalogu",
+    "obraz": "nr_96",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "LP",
+    "sym": "herb"
+   },
+   {
+    "t": "STARE MIASTO",
+    "typ": "dzielnica",
+    "k": [
+     "#14883b"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 3.6,
+    "st": "z",
+    "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+    "data_zrodla": "z katalogu numerowanego flag, nr = numer w katalogu",
+    "obraz": "nr_20",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "S5",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "SIEDLCE",
+    "typ": "dzielnica",
+    "k": [
+     "#ffffff",
+     "#14883b"
+    ],
+    "n": "#ffffff",
+    "u": "pol_ukos",
+    "pr": 2.4,
+    "st": "z",
+    "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+    "data_zrodla": "z katalogu numerowanego flag, nr = numer w katalogu",
+    "obraz": "nr_125",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "P",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "PRZYMORZE",
+    "typ": "dzielnica",
+    "k": [
+     "#14883b",
+     "#ffffff",
+     "#14883b"
+    ],
+    "n": "#14883b",
+    "u": "pasy_poziom",
+    "pr": 2.8,
+    "st": "z",
+    "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+    "data_zrodla": "z katalogu numerowanego flag, nr = numer w katalogu",
+    "obraz": "nr_66",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "LP",
+    "g": "BUDOWLANY KLUB SPORTOWY",
+    "d": "LECHIA GDAŃSK",
+    "sym": "herb"
+   },
+   {
+    "t": "OLIWA",
+    "typ": "dzielnica",
+    "k": [
+     "#111111",
+     "#ffffff",
+     "#111111"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "pr": 4.0,
+    "st": "z",
+    "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+    "data_zrodla": "z katalogu numerowanego flag, nr = numer w katalogu",
+    "obraz": "nr_44",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "LP",
+    "g": "NAJWIERNIEJSI FANATYCY",
+    "d": "Z NAJSTARSZEJ DZIELNICY",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
+   {
+    "t": "OBŁUŻE",
+    "typ": "dzielnica",
+    "k": [
+     "#ffffff"
+    ],
+    "n": "#111111",
+    "u": "gladka",
+    "pr": 2.0,
+    "st": "z",
+    "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+    "data_zrodla": "z katalogu numerowanego flag, nr = numer w katalogu",
+    "obraz": "nr_126",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "LECHIA GDAŃSK",
+    "typ": "dzielnica",
+    "k": [
+     "#14883b"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 4.0,
+    "st": "z",
+    "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+    "data_zrodla": "z katalogu numerowanego flag, nr = numer w katalogu",
+    "obraz": "nr_27",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "S6",
+    "d": "NOWY PORT",
+    "sym": "herb"
+   },
+   {
+    "t": "MORENA",
+    "typ": "dzielnica",
+    "k": [
+     "#111111",
+     "#ffffff",
+     "#14883b"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "pr": 2.8,
+    "st": "z",
+    "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+    "data_zrodla": "z katalogu numerowanego flag, nr = numer w katalogu",
+    "obraz": "nr_1",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S3",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
+   {
+    "t": "LECHIA KARWINY",
+    "typ": "dzielnica",
+    "k": [
+     "#14883b",
+     "#ffffff",
+     "#14883b"
+    ],
+    "n": "#111111",
+    "u": "pasy_pion",
+    "pr": 1.4,
+    "st": "z",
+    "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+    "data_zrodla": "z katalogu numerowanego flag, nr = numer w katalogu",
+    "obraz": "nr_71",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "LECHIA GDAŃSK KAMIONKA",
+    "typ": "dzielnica",
+    "k": [
+     "#ffffff"
+    ],
+    "n": "#3f97d6",
+    "u": "gladka",
+    "pr": 1.7,
+    "st": "z",
+    "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+    "data_zrodla": "z katalogu numerowanego flag, nr = numer w katalogu",
+    "obraz": "nr_55",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "JANOVO",
+    "typ": "dzielnica",
+    "k": [
+     "#ffffff",
+     "#14883b"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "pr": 2.6,
+    "st": "z",
+    "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+    "data_zrodla": "z katalogu numerowanego flag, nr = numer w katalogu",
+    "obraz": "nr_72",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "o": "#ffffff"
+   },
+   {
+    "t": "DOLNE MIASTO",
+    "typ": "dzielnica",
+    "k": [
+     "#14883b",
+     "#ffffff"
+    ],
+    "n": "#ffffff",
+    "u": "ramka",
+    "pr": 2.6,
+    "st": "z",
+    "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+    "data_zrodla": "z katalogu numerowanego flag, nr = numer w katalogu",
+    "obraz": "nr_67",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "g": "BKS 1945 LECHIA GDAŃSK",
+    "d": "NA ZAWSZE WIERNI",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "FORZA CHEŁM",
+    "typ": "dzielnica",
+    "k": [
+     "#ffffff",
+     "#14883b"
+    ],
+    "n": "#111111",
+    "u": "krzyz_ukos",
+    "pr": 2.6,
+    "st": "z",
+    "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+    "data_zrodla": "z katalogu numerowanego flag, nr = numer w katalogu",
+    "obraz": "nr_123",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S0",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
+   {
+    "t": "CHEŁM",
+    "typ": "dzielnica",
+    "k": [
+     "#14883b",
+     "#ffffff"
+    ],
+    "n": "#ffffff",
+    "u": "obszycie",
+    "pr": 3.4,
+    "st": "z",
+    "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+    "data_zrodla": "z katalogu numerowanego flag, nr = numer w katalogu",
+    "obraz": "nr_87",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "CHULIGANI WOLNEGO MIASTA",
+    "typ": "ekipa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 4.6,
+    "st": "z",
+    "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+    "data_zrodla": "z katalogu numerowanego flag, nr = numer w katalogu",
+    "obraz": "nr_23",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "P",
+    "sym": "herb"
    },
    {
     "t": "ULG",

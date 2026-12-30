@@ -2,6 +2,7 @@
 // Źródła (odczyt 30.12.2026):
 //   A — kibice.net, galeria Armenia – Polska, 5.10.2017 (www.kibice.net/galeria/960-armenia-polska.html): dwa rzędy płócien na całym płocie i trzeci pod dachem,
 //       płótna 2–8 × 1–2 m; nazwa klubu albo miasta czarna na białym pasie, czarna przez oba pasy albo czerwona na białym i biała na czerwonym; część z orłem.
+//   L — lechia.net/kibice/l-t-m/flagi, dział „Reprezentacyjna” (nr 73, 161, 167, 176, 182): flagi Lechii zabierane na mecze kadry.
 //   I — infoilawa.pl, Euro 2024, mecz z Holandią w Hamburgu: flagi Polski „Iława” i „Orły do boju”.
 //   K — flagi klubowe na biało-czerwonym płótnie ze zdjęć galerii klubowych (scripts/kibice/flagi/dane: Stomil, Arka).
 //   G — wzór podany przez gracza: flaga Polski z napisem „ŁKS Łódź”.
@@ -10,7 +11,7 @@
 //   W — kibice.net, galeria Austria – Polska, 21.03.2019: czerwony pas z białym napisem pod młynem gospodarzy.
 // Czechy i pozostałe kraje: zdjęć z czytelnymi napisami nie znaleziono — zwykłe flagi kraju, bez napisów.
 import type { FontFlagi, UkladFlagi } from "./flagiKibicowTypy";
-export interface PlotnoKadry { t: string; k: string[]; u: UkladFlagi; pr: number; /** kolor napisu */ n?: string; /** kolor drugiego wiersza (napis w dwóch wierszach: górny i dolny pas) */ n2?: string; o?: string; g?: string; d?: string; font?: FontFlagi; /** orzeł: L z lewej, P z prawej, S<n> po n literach */ orzel?: string; z: "A" | "I" | "K" | "G" | "U" | "T" | "W" }
+export interface PlotnoKadry { t: string; k: string[]; u: UkladFlagi; pr: number; /** kolor napisu */ n?: string; /** kolor drugiego wiersza (napis w dwóch wierszach: górny i dolny pas) */ n2?: string; o?: string; g?: string; d?: string; font?: FontFlagi; /** orzeł: L z lewej, P z prawej, S<n> po n literach */ orzel?: string; z: "A" | "L" | "I" | "K" | "G" | "U" | "T" | "W" }
 const B = "#ffffff", R = "#d01c1f", C = "#111111", V = "#14883b", Z = "#f2d21b", BR = [B, R], P = "pasy_poziom" as const;
 export const PLOTNA_KADRY: Record<string, PlotnoKadry[]> = {
   POL: [
@@ -33,6 +34,11 @@ export const PLOTNA_KADRY: Record<string, PlotnoKadry[]> = {
     { t: "JELENIA GÓRA", k: [B], u: "gladka", pr: 5, n: C, z: "A" },
     { t: "CZUWAJ", k: [B], u: "gladka", pr: 3.4, n: C, z: "A" },
     { t: "SOSNOWIEC POLSKA", k: BR, u: P, pr: 1.9, n: C, n2: C, font: "gotyk", z: "A" },
+    { t: "GDAŃSK", k: BR, u: P, pr: 3.8, n: C, o: B, z: "L" },
+    { t: "GDAŃSK POLSKA", k: BR, u: P, pr: 2.8, n: V, n2: B, z: "L" },
+    { t: "LECHIA", k: BR, u: P, pr: 2.6, n: V, z: "L" },
+    { t: "LECHIA GDAŃSK", k: BR, u: P, pr: 1.3, n: R, d: "ON TOUR", z: "L" },
+    { t: "LGFT TCZEW", k: [R], u: "gladka", pr: 2.4, n: B, z: "L" },
     { t: "IŁAWA", k: BR, u: P, pr: 1.8, n: C, z: "I" },
     { t: "ORŁY DO BOJU", k: BR, u: P, pr: 1.8, n: C, z: "I" },
     { t: "OLSZTYN", k: [R], u: "gladka", pr: 4.4, n: B, font: "pedzel", z: "K" },

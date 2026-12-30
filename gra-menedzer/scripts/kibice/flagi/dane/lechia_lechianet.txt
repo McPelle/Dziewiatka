@@ -28,7 +28,64 @@ nr_274;LECHIA GDAŃSK ROCZNIK 2004;grupa;B,V;C;szachownica;2.4;;;MŁODE LWY;NASZ
 nr_273;LECHIA;klub;B,R;R;pasy_poziom;2.2;;;;;B
 nr_272;PRUSZCZ;fanklub;B,V;B;pasy_poziom;2.8;;;NASZE SERCA BIJĄ;;C
 nr_271;LECHIA GDAŃSK;dzielnica;V;B;gladka;7;;S6;;SIEDLCE;C
-nr_266;MAZURY = LECHIA;fanklub;V,B,V;V;pasy_poziom;3.4;;S0;;BIAŁA PISKA;
+nr_266;MAZURY = LECHIA;fanklub;V,B,V;V;pasy_poziom;3.4;;;;BIAŁA PISKA;
 nr_267;LECHIA GDAŃSK;dzielnica;V;B;gladka;7;;S6;PIERWSZA LINIA ALBO ŻADNA;SEKCJA OSOWA;C
 nr_269;1945;klub;V,B,V;V;pasy_pion;0.72;;S0;;;
 nr_260;STAROGARDZIANIE;fanklub;V;B;gladka;6.4;gotyk;;;LECHIA GDAŃSK;
+nr_240;SKARSZEWIACY;fanklub;V;B;gladka;4.4;gotyk;LP;;;
+nr_234;SKARSZEWY;fanklub;B,V;V;obszycie;4;gotyk;L;;100% LECHIA;
+nr_144;ULTRAS LECHIA GDAŃSK 03;grupa;V,B,V;V;pasy_poziom;14;;S13;;;
+nr_152;STARA GWARDIA;grupa;V,B,V;C;pasy_poziom;3.4;gotyk;P;;;
+nr_9;LECHIA;grupa;V;B;gladka;3;;S3;MŁODE ORŁY '96;;
+nr_118;ŻUKOWO;fanklub;V;B;gladka;2.4;;;;;
+nr_221;TUCHOM;fanklub;V;B;gladka;2.6;;S3;LECHIA GDAŃSK;;C
+nr_102;SZTUM;fanklub;B;V;gladka;1.8;;S3;NASZE SERCA SĄ BIAŁO-ZIELONE;100% LECHIA;
+nr_77;SZTUM ZAWSZE Z LECHIĄ;fanklub;V,B,V;C;pasy_poziom;1.8;;;;;B
+nr_94;STRASZYN;fanklub;V,B,V;C;pasy_poziom;3;gotyk;P;CZAS Z LECHIJKĄ SZYBKO PŁYNIE;WIELE JUŻ MINĘŁO, WIELE JESZCZE MINIE;
+nr_104;STAROGARD;fanklub;V,B,V;C;pasy_poziom;2.6;;;LECHIA GDAŃSK;GDAŃSKI;B
+nr_231;SOPOT;fanklub;N,V;B;pasy_poziom;4;;;;;C
+nr_185;SŁUPSK;fanklub;B;C;gladka;2;;;;;
+nr_230;LECHIA GDAŃSK;fanklub;V,B;B;ukos;3;gotyk;L;Z SERCA KASZUB KIBICE;FC SIERAKOWICE;C
+nr_46;PISZ;fanklub;B,V;C;pol_ukos;1.1;pedzel;S0;MAZURSCY LECHIŚCI;;
+nr_155;PELPLIN;fanklub;V,B,N;B;pol_pion;2;gotyk;;LECHIA GDAŃSK;;C
+nr_101;PELPLIN;fanklub;B,V;C;obszycie;4;gotyk;LP;;;
+nr_37;NOWY TARG;fanklub;V,B,V;C;pasy_poziom;3.4;;S4;;;
+nr_83;MŁAWA;fanklub;C,B,C;C;pasy_poziom;2.2;gotyk;P;;;
+nr_50;MALBORSCY LECHIŚCI;fanklub;V;B;gladka;4.4;gotyk;LP;;;
+nr_15;MALBORK;fanklub;B;V;gladka;3.4;;P;;ZAWSZE WIERNY LECHII;
+nr_60;ULTRAS ŁĘGOWO;fanklub;V,B,V;V;pasy_pion;5;;;;;
+nr_151;ŁĘGOWO;fanklub;V,B;B;krzyz;1.8;;;;BO TYLKO LECHIA W ŻYCIU MA SENS;C
+nr_70;LISEWO;fanklub;V;B;gladka;1.9;;;;MAMY LECHIĘ I SWOJE ŻYCIE;
+nr_68;LEŹNO;fanklub;C,B,V,B,C;C;pasy_pion;2.4;;LP;TU NA ZAWSZE BĘDZIE;BIAŁO-ZIELONA STREFA;B
+nr_193;LECHIA KWIDZYN;fanklub;V;B;gladka;1.4;gotyk;;;;
+nr_81;KOŚCIERZYNA DZIEMIANY;fanklub;V;C;gladka;3.6;;S11;;STARA GWARDIA;
+nr_80;LECHIA GDAŃSK;fanklub;V,B;C;krzyz_ukos;1;gotyk;S0;;FC KARTUZY ON TOUR;B
+nr_222;KARTUZY;fanklub;C,B,V;C;pasy_poziom;3;gotyk;L;;;B
+nr_149;LECHII-GDAŃSK;fanklub;V,B,V;V;pasy_poziom;1.6;;;KLUB PRZYJACIÓŁ;HAMBURG;
+nr_166;FROMBORK;fanklub;B;V;gladka;3.4;gotyk;;HOOLIGANS;ZAWSZE Z LECHIĄ;
+nr_43;DZIERZGOŃ;fanklub;V,B,V;V;pasy_poziom;3;;LP;WYCHOWANI NA ZIEMIACH POWIŚLA;TYLKO LECHIA W NASZYCH MYŚLACH;
+nr_224;DOBROWO;fanklub;V,B,V,B,V,B,V,B,V;B;pasy_pion;1.7;;;LECHIA GDAŃSK FAN CLUB;;C
+nr_53;CHOJNICE;fanklub;B;C;gladka;3;;S4;LECHIA GDAŃSK;;
+nr_54;BYTÓW;fanklub;C;B;gladka;2.4;;;;BIAŁO-ZIELONA STREFA;
+nr_198;LECHIA GDAŃSK;ekipa;V,B,V;V;pasy_poziom;5;gotyk;S6;;;
+nr_184;GREEN BOYS;grupa;V,B;B;obszycie;1.6;gotyk;S5;ULTRAS;LECHIA GDAŃSK;
+nr_2;ZIELONKA;dzielnica;C;V;gladka;3.2;;P;;ZAWSZE WIERNA LECHII;B
+nr_17;WRZESZCZ;dzielnica;C;B;gladka;4.4;gotyk;LP;;;V
+nr_223;WRZESZCZ;dzielnica;V,B,V;C;pol_ukos;2.2;;P;;;B
+nr_10;LECHIA;dzielnica;V,B;C;pol_ukos;2.8;;L;;SUCHANINO;
+nr_69;STRZYŻA;dzielnica;V;B;gladka;1.9;;;Z MAŁEJ DZIELNICY FANI;SERCEM LECHII ODDANI;
+nr_96;STOGI;dzielnica;C;B;gladka;3.4;gotyk;LP;;;
+nr_20;STARE MIASTO;dzielnica;V;B;gladka;3.6;gotyk;S5;;;C
+nr_125;SIEDLCE;dzielnica;B,V;B;pol_ukos;2.4;;P;;;C
+nr_66;PRZYMORZE;dzielnica;V,B,V;V;pasy_poziom;2.8;;LP;BUDOWLANY KLUB SPORTOWY;LECHIA GDAŃSK;
+nr_44;OLIWA;dzielnica;C,B,C;C;pasy_poziom;4;;LP;NAJWIERNIEJSI FANATYCY;Z NAJSTARSZEJ DZIELNICY;B
+nr_126;OBŁUŻE;dzielnica;B;C;gladka;2;;;;;
+nr_27;LECHIA GDAŃSK;dzielnica;V;B;gladka;4;gotyk;S6;;NOWY PORT;
+nr_1;MORENA;dzielnica;C,B,V;C;pasy_poziom;2.8;;S3;;;B
+nr_71;LECHIA KARWINY;dzielnica;V,B,V;C;pasy_pion;1.4;;;;;
+nr_55;LECHIA GDAŃSK KAMIONKA;dzielnica;B;J;gladka;1.7;;;;;
+nr_72;JANOVO;dzielnica;B,V;C;pasy_poziom;2.6;;;;;B
+nr_67;DOLNE MIASTO;dzielnica;V,B;B;ramka;2.6;;L;BKS 1945 LECHIA GDAŃSK;NA ZAWSZE WIERNI;C
+nr_123;FORZA CHEŁM;dzielnica;B,V;C;krzyz_ukos;2.6;;S0;;;B
+nr_87;CHEŁM;dzielnica;V,B;B;obszycie;3.4;;;;;
+nr_23;CHULIGANI WOLNEGO MIASTA;ekipa;C;B;gladka;4.6;gotyk;P;;;

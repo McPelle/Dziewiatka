@@ -192,6 +192,14 @@
   "rok": null
  },
  {
+  "miejscowosc": "Bytów",
+  "rodzaj": "miasto",
+  "klub": "Lechia Gdańsk",
+  "napis": "BYTÓW / BIAŁO-ZIELONA STREFA",
+  "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+  "rok": null
+ },
+ {
   "miejscowosc": "CHEBZIE",
   "rodzaj": "osiedle",
   "klub": "Ruch Chorzów",
@@ -204,6 +212,22 @@
   "rodzaj": "osiedle",
   "klub": "Lechia Gdańsk",
   "napis": "W ŚWIECIE BARANÓW JESTEŚMY WILKAMI / Chełm",
+  "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+  "rok": null
+ },
+ {
+  "miejscowosc": "Chełm",
+  "rodzaj": "osiedle",
+  "klub": "Lechia Gdańsk",
+  "napis": "FORZA CHEŁM",
+  "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+  "rok": null
+ },
+ {
+  "miejscowosc": "Chełm",
+  "rodzaj": "osiedle",
+  "klub": "Lechia Gdańsk",
+  "napis": "CHEŁM",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
   "rok": null
  },
@@ -222,6 +246,14 @@
   "napis": "CHICAGO",
   "zrodlo": "https://stadionowioprawcy.net/lks-lomza-stomil-olsztyn-16-11-2024/",
   "rok": 2024
+ },
+ {
+  "miejscowosc": "Chojnice",
+  "rodzaj": "miasto",
+  "klub": "Lechia Gdańsk",
+  "napis": "LECHIA GDAŃSK / CHOJNICE",
+  "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+  "rok": null
  },
  {
   "miejscowosc": "Chojnice",
@@ -432,6 +464,22 @@
   "rok": null
  },
  {
+  "miejscowosc": "Dobrowo",
+  "rodzaj": "miasto",
+  "klub": "Lechia Gdańsk",
+  "napis": "LECHIA GDAŃSK FAN CLUB / DOBROWO",
+  "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+  "rok": null
+ },
+ {
+  "miejscowosc": "DOLNE MIASTO",
+  "rodzaj": "osiedle",
+  "klub": "Lechia Gdańsk",
+  "napis": "BKS 1945 LECHIA GDAŃSK / DOLNE MIASTO / NA ZAWSZE WIERNI",
+  "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+  "rok": null
+ },
+ {
   "miejscowosc": "Drezdenko",
   "rodzaj": "miasto",
   "klub": "Widzew Łódź",
@@ -445,6 +493,14 @@
   "klub": "Stomil Olsztyn",
   "napis": "DYWITY",
   "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+  "rok": null
+ },
+ {
+  "miejscowosc": "Dzierzgoń",
+  "rodzaj": "miasto",
+  "klub": "Lechia Gdańsk",
+  "napis": "WYCHOWANI NA ZIEMIACH POWIŚLA / DZIERZGOŃ / TYLKO LECHIA W NASZYCH MYŚLACH",
+  "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
   "rok": null
  },
  {
@@ -573,6 +629,14 @@
   "klub": "Widzew Łódź",
   "napis": "DLA NAS TO NIE JEST MODA / FCP / DLA NAS TO ŻYCIOWA DROGA",
   "zrodlo": "https://www.widzewtomy.net/flagi/",
+  "rok": null
+ },
+ {
+  "miejscowosc": "Frombork",
+  "rodzaj": "miasto",
+  "klub": "Lechia Gdańsk",
+  "napis": "HOOLIGANS / FROMBORK / ZAWSZE Z LECHIĄ",
+  "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
   "rok": null
  },
  {
@@ -736,6 +800,14 @@
   "rok": 2026
  },
  {
+  "miejscowosc": "JANOVO",
+  "rodzaj": "osiedle",
+  "klub": "Lechia Gdańsk",
+  "napis": "JANOVO",
+  "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+  "rok": null
+ },
+ {
   "miejscowosc": "Jaroszowiec",
   "rodzaj": "miasto",
   "klub": "Wisła Kraków",
@@ -812,6 +884,22 @@
   "rodzaj": "do sprawdzenia",
   "klub": "Lechia Gdańsk",
   "napis": "KARTUSKA LECHIA",
+  "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+  "rok": null
+ },
+ {
+  "miejscowosc": "Kartuzy",
+  "rodzaj": "miasto",
+  "klub": "Lechia Gdańsk",
+  "napis": "LECHIA GDAŃSK / FC KARTUZY ON TOUR",
+  "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+  "rok": null
+ },
+ {
+  "miejscowosc": "Kartuzy",
+  "rodzaj": "miasto",
+  "klub": "Lechia Gdańsk",
+  "napis": "KARTUZY",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
   "rok": null
  },
@@ -1016,6 +1104,14 @@
   "rok": null
  },
  {
+  "miejscowosc": "Kościerzyna",
+  "rodzaj": "miasto",
+  "klub": "Lechia Gdańsk",
+  "napis": "KOŚCIERZYNA DZIEMIANY / STARA GWARDIA",
+  "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+  "rok": null
+ },
+ {
   "miejscowosc": "KS",
   "rodzaj": "miasto",
   "klub": "Ruch Chorzów",
@@ -1029,6 +1125,14 @@
   "klub": "Ruch Chorzów",
   "napis": "KS RUCH CHORZÓW BYTKÓW",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
+  "rok": null
+ },
+ {
+  "miejscowosc": "Kwidzyn",
+  "rodzaj": "miasto",
+  "klub": "Lechia Gdańsk",
+  "napis": "LECHIA KWIDZYN",
+  "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
   "rok": null
  },
  {
@@ -1048,10 +1152,42 @@
   "rok": null
  },
  {
+  "miejscowosc": "LECHIA",
+  "rodzaj": "osiedle",
+  "klub": "Lechia Gdańsk",
+  "napis": "LECHIA / SUCHANINO",
+  "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+  "rok": null
+ },
+ {
   "miejscowosc": "LECHIA GDAŃSK",
   "rodzaj": "do sprawdzenia",
   "klub": "Lechia Gdańsk",
   "napis": "LECHIA GDAŃSK / FAN CLUB ENGLAND",
+  "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+  "rok": null
+ },
+ {
+  "miejscowosc": "LECHIA GDAŃSK KAMIONKA",
+  "rodzaj": "osiedle",
+  "klub": "Lechia Gdańsk",
+  "napis": "LECHIA GDAŃSK KAMIONKA",
+  "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+  "rok": null
+ },
+ {
+  "miejscowosc": "LECHIA KARWINY",
+  "rodzaj": "osiedle",
+  "klub": "Lechia Gdańsk",
+  "napis": "LECHIA KARWINY",
+  "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+  "rok": null
+ },
+ {
+  "miejscowosc": "LECHII-GDAŃSK",
+  "rodzaj": "do sprawdzenia",
+  "klub": "Lechia Gdańsk",
+  "napis": "KLUB PRZYJACIÓŁ / LECHII-GDAŃSK / HAMBURG",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
   "rok": null
  },
@@ -1062,6 +1198,14 @@
   "napis": "LESZNO",
   "zrodlo": "https://www.kibice.net/galeria/1434-piast-gliwice-lech-poznan-03022026.html",
   "rok": 2026
+ },
+ {
+  "miejscowosc": "Leźno",
+  "rodzaj": "miasto",
+  "klub": "Lechia Gdańsk",
+  "napis": "TU NA ZAWSZE BĘDZIE / LEŹNO / BIAŁO-ZIELONA STREFA",
+  "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+  "rok": null
  },
  {
   "miejscowosc": "Lędziny",
@@ -1101,6 +1245,14 @@
   "klub": "Ruch Chorzów",
   "napis": "CIEMNA STRONA MIASTA / LIPINY",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
+  "rok": null
+ },
+ {
+  "miejscowosc": "Lisewo",
+  "rodzaj": "miasto",
+  "klub": "Lechia Gdańsk",
+  "napis": "LISEWO / MAMY LECHIĘ I SWOJE ŻYCIE",
+  "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
   "rok": null
  },
  {
@@ -1144,6 +1296,14 @@
   "rok": null
  },
  {
+  "miejscowosc": "ŁĘGOWO",
+  "rodzaj": "do sprawdzenia",
+  "klub": "Lechia Gdańsk",
+  "napis": "ŁĘGOWO / BO TYLKO LECHIA W ŻYCIU MA SENS",
+  "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+  "rok": null
+ },
+ {
   "miejscowosc": "Łomżyca",
   "rodzaj": "osiedle",
   "klub": "ŁKS Łomża",
@@ -1157,6 +1317,22 @@
   "klub": "Widzew Łódź",
   "napis": "WIDZEWSKIE IMPERIUM / CZERWONO-BIAŁO-CZERWONY ŁOWICZ",
   "zrodlo": "https://www.widzewtomy.net/flagi/",
+  "rok": null
+ },
+ {
+  "miejscowosc": "Malbork",
+  "rodzaj": "miasto",
+  "klub": "Lechia Gdańsk",
+  "napis": "MALBORK / ZAWSZE WIERNY LECHII",
+  "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+  "rok": null
+ },
+ {
+  "miejscowosc": "MALBORSCY LECHIŚCI",
+  "rodzaj": "do sprawdzenia",
+  "klub": "Lechia Gdańsk",
+  "napis": "MALBORSCY LECHIŚCI",
+  "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
   "rok": null
  },
  {
@@ -1237,6 +1413,22 @@
   "klub": "Stomil Olsztyn",
   "napis": "FORZA STOMIL / MIŁAKOWO",
   "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+  "rok": null
+ },
+ {
+  "miejscowosc": "Mława",
+  "rodzaj": "miasto",
+  "klub": "Lechia Gdańsk",
+  "napis": "MŁAWA",
+  "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+  "rok": null
+ },
+ {
+  "miejscowosc": "Morena",
+  "rodzaj": "osiedle",
+  "klub": "Lechia Gdańsk",
+  "napis": "MORENA",
+  "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
   "rok": null
  },
  {
@@ -1456,11 +1648,35 @@
   "rok": 2018
  },
  {
+  "miejscowosc": "Nowy Port",
+  "rodzaj": "osiedle",
+  "klub": "Lechia Gdańsk",
+  "napis": "LECHIA GDAŃSK / NOWY PORT",
+  "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+  "rok": null
+ },
+ {
+  "miejscowosc": "Nowy Targ",
+  "rodzaj": "miasto",
+  "klub": "Lechia Gdańsk",
+  "napis": "NOWY TARG",
+  "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+  "rok": null
+ },
+ {
   "miejscowosc": "Nowy Targ",
   "rodzaj": "miasto",
   "klub": "Wisła Kraków",
   "napis": "NOWY TARG",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+  "rok": null
+ },
+ {
+  "miejscowosc": "OBŁUŻE",
+  "rodzaj": "osiedle",
+  "klub": "Lechia Gdańsk",
+  "napis": "OBŁUŻE",
+  "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
   "rok": null
  },
  {
@@ -1486,6 +1702,14 @@
   "napis": "OLEŚNICA",
   "zrodlo": "https://www.kibice.net/galeria/1311-slask-wroclaw-zaglebie-lubin.html",
   "rok": 2023
+ },
+ {
+  "miejscowosc": "Oliwa",
+  "rodzaj": "osiedle",
+  "klub": "Lechia Gdańsk",
+  "napis": "NAJWIERNIEJSI FANATYCY / OLIWA / Z NAJSTARSZEJ DZIELNICY",
+  "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+  "rok": null
  },
  {
   "miejscowosc": "Olkusz",
@@ -1672,6 +1896,22 @@
   "rok": null
  },
  {
+  "miejscowosc": "Pelplin",
+  "rodzaj": "miasto",
+  "klub": "Lechia Gdańsk",
+  "napis": "LECHIA GDAŃSK / PELPLIN",
+  "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+  "rok": null
+ },
+ {
+  "miejscowosc": "Pelplin",
+  "rodzaj": "miasto",
+  "klub": "Lechia Gdańsk",
+  "napis": "PELPLIN",
+  "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+  "rok": null
+ },
+ {
   "miejscowosc": "PIĄTNICA",
   "rodzaj": "do sprawdzenia",
   "klub": "ŁKS Łomża",
@@ -1725,6 +1965,14 @@
   "klub": "Ruch Chorzów",
   "napis": "PIOTROWICE",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
+  "rok": null
+ },
+ {
+  "miejscowosc": "Pisz",
+  "rodzaj": "miasto",
+  "klub": "Lechia Gdańsk",
+  "napis": "MAZURSCY LECHIŚCI / PISZ",
+  "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
   "rok": null
  },
  {
@@ -1861,6 +2109,14 @@
   "klub": "Wisła Kraków",
   "napis": "Przemyśl",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+  "rok": null
+ },
+ {
+  "miejscowosc": "Przymorze",
+  "rodzaj": "osiedle",
+  "klub": "Lechia Gdańsk",
+  "napis": "BUDOWLANY KLUB SPORTOWY / PRZYMORZE / LECHIA GDAŃSK",
+  "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
   "rok": null
  },
  {
@@ -2056,6 +2312,14 @@
   "rok": null
  },
  {
+  "miejscowosc": "Siedlce",
+  "rodzaj": "osiedle",
+  "klub": "Lechia Gdańsk",
+  "napis": "SIEDLCE",
+  "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+  "rok": null
+ },
+ {
   "miejscowosc": "SIEMCE",
   "rodzaj": "do sprawdzenia",
   "klub": "Ruch Chorzów",
@@ -2080,6 +2344,30 @@
   "rok": 2023
  },
  {
+  "miejscowosc": "Sierakowice",
+  "rodzaj": "miasto",
+  "klub": "Lechia Gdańsk",
+  "napis": "Z SERCA KASZUB KIBICE / LECHIA GDAŃSK / FC SIERAKOWICE",
+  "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+  "rok": null
+ },
+ {
+  "miejscowosc": "SKARSZEWIACY",
+  "rodzaj": "do sprawdzenia",
+  "klub": "Lechia Gdańsk",
+  "napis": "SKARSZEWIACY",
+  "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+  "rok": null
+ },
+ {
+  "miejscowosc": "Skarszewy",
+  "rodzaj": "miasto",
+  "klub": "Lechia Gdańsk",
+  "napis": "SKARSZEWY / 100% LECHIA",
+  "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+  "rok": null
+ },
+ {
   "miejscowosc": "Skawina",
   "rodzaj": "miasto",
   "klub": "Wisła Kraków",
@@ -2093,6 +2381,14 @@
   "klub": "Wisła Kraków",
   "napis": "Wisła Skawina",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+  "rok": null
+ },
+ {
+  "miejscowosc": "Słupsk",
+  "rodzaj": "miasto",
+  "klub": "Lechia Gdańsk",
+  "napis": "SŁUPSK",
+  "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
   "rok": null
  },
  {
@@ -2117,6 +2413,14 @@
   "klub": "Arka Gdynia",
   "napis": "SOPOT / ŻÓŁTO-NIEBIESKI",
   "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+  "rok": null
+ },
+ {
+  "miejscowosc": "Sopot",
+  "rodzaj": "miasto",
+  "klub": "Lechia Gdańsk",
+  "napis": "SOPOT",
+  "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
   "rok": null
  },
  {
@@ -2152,6 +2456,22 @@
   "rok": null
  },
  {
+  "miejscowosc": "STARE MIASTO",
+  "rodzaj": "osiedle",
+  "klub": "Lechia Gdańsk",
+  "napis": "STARE MIASTO",
+  "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+  "rok": null
+ },
+ {
+  "miejscowosc": "Starogard Gdański",
+  "rodzaj": "miasto",
+  "klub": "Lechia Gdańsk",
+  "napis": "LECHIA GDAŃSK / STAROGARD / GDAŃSKI",
+  "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+  "rok": null
+ },
+ {
   "miejscowosc": "STAROGARDZIANIE",
   "rodzaj": "do sprawdzenia",
   "klub": "Lechia Gdańsk",
@@ -2168,6 +2488,14 @@
   "rok": null
  },
  {
+  "miejscowosc": "Stogi",
+  "rodzaj": "osiedle",
+  "klub": "Lechia Gdańsk",
+  "napis": "STOGI",
+  "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+  "rok": null
+ },
+ {
   "miejscowosc": "STOMIL OLSZTYN",
   "rodzaj": "osiedle",
   "klub": "Stomil Olsztyn",
@@ -2181,6 +2509,22 @@
   "klub": "Stomil Olsztyn",
   "napis": "JESTEŚMY ZAWSZE TAM, GDZIE NASZ O.K.S. GRA / STOMIL OLSZTYN",
   "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+  "rok": null
+ },
+ {
+  "miejscowosc": "Straszyn",
+  "rodzaj": "miasto",
+  "klub": "Lechia Gdańsk",
+  "napis": "CZAS Z LECHIJKĄ SZYBKO PŁYNIE / STRASZYN / WIELE JUŻ MINĘŁO, WIELE JESZCZE MINIE",
+  "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+  "rok": null
+ },
+ {
+  "miejscowosc": "STRZYŻA",
+  "rodzaj": "osiedle",
+  "klub": "Lechia Gdańsk",
+  "napis": "Z MAŁEJ DZIELNICY FANI / STRZYŻA / SERCEM LECHII ODDANI",
+  "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
   "rok": null
  },
  {
@@ -2253,6 +2597,22 @@
   "klub": "Ruch Chorzów",
   "napis": "NIGDY NIE ZDOBYTA / SZOPIENICE / KATOWIC DZIELNICA",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
+  "rok": null
+ },
+ {
+  "miejscowosc": "Sztum",
+  "rodzaj": "miasto",
+  "klub": "Lechia Gdańsk",
+  "napis": "NASZE SERCA SĄ BIAŁO-ZIELONE / SZTUM / 100% LECHIA",
+  "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+  "rok": null
+ },
+ {
+  "miejscowosc": "Sztum",
+  "rodzaj": "miasto",
+  "klub": "Lechia Gdańsk",
+  "napis": "SZTUM ZAWSZE Z LECHIĄ",
+  "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
   "rok": null
  },
  {
@@ -2440,11 +2800,27 @@
   "rok": null
  },
  {
+  "miejscowosc": "TUCHOM",
+  "rodzaj": "do sprawdzenia",
+  "klub": "Lechia Gdańsk",
+  "napis": "LECHIA GDAŃSK / TUCHOM",
+  "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+  "rok": null
+ },
+ {
   "miejscowosc": "Tymbark",
   "rodzaj": "miasto",
   "klub": "Wisła Kraków",
   "napis": "TS WISŁA KRAKÓW / TYMBARK",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+  "rok": null
+ },
+ {
+  "miejscowosc": "ULTRAS ŁĘGOWO",
+  "rodzaj": "do sprawdzenia",
+  "klub": "Lechia Gdańsk",
+  "napis": "ULTRAS ŁĘGOWO",
+  "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
   "rok": null
  },
  {
@@ -2672,6 +3048,22 @@
   "rok": 2025
  },
  {
+  "miejscowosc": "Wrzeszcz",
+  "rodzaj": "osiedle",
+  "klub": "Lechia Gdańsk",
+  "napis": "WRZESZCZ",
+  "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+  "rok": null
+ },
+ {
+  "miejscowosc": "Wrzeszcz",
+  "rodzaj": "osiedle",
+  "klub": "Lechia Gdańsk",
+  "napis": "WRZESZCZ",
+  "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+  "rok": null
+ },
+ {
   "miejscowosc": "WSCHÓD",
   "rodzaj": "osiedle",
   "klub": "Widzew Łódź",
@@ -2760,6 +3152,14 @@
   "rok": 2025
  },
  {
+  "miejscowosc": "ZIELONKA",
+  "rodzaj": "osiedle",
+  "klub": "Lechia Gdańsk",
+  "napis": "ZIELONKA / ZAWSZE WIERNA LECHII",
+  "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
+  "rok": null
+ },
+ {
   "miejscowosc": "ZŁOTY WIEK",
   "rodzaj": "osiedle",
   "klub": "Wisła Kraków",
@@ -2805,6 +3205,14 @@
   "klub": "Arka Gdynia",
   "napis": "ŻUKOWO / ŻÓŁTY I BŁĘKITNY",
   "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+  "rok": null
+ },
+ {
+  "miejscowosc": "Żukowo",
+  "rodzaj": "miasto",
+  "klub": "Lechia Gdańsk",
+  "napis": "ŻUKOWO",
+  "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
   "rok": null
  },
  {
