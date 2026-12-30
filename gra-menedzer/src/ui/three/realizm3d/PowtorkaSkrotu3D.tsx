@@ -12,6 +12,7 @@ import { zKompletemSedziow } from "../strojSedziego3d";
 import { lekkaGrafika } from "../../leniwe/grafika";
 import { Mecz3D, type PowtorkaAkcji, type Ustawienia3D } from "../Mecz3D";
 import { MeczGrany3D } from "../../leniwe/trojwymiar";
+import { kolegiumZWoj } from "../../../engine/generatorSedziow/stroje";
 
 export function PowtorkaSkrotu3D({ s, a, moment, onZamknij }: { s: StanGry; a: AnalizaMeczu; moment: MomentSkrotu; onZamknij: () => void }) {
   const m = useMemo(() => {
@@ -26,7 +27,7 @@ export function PowtorkaSkrotu3D({ s, a, moment, onZamknij }: { s: StanGry; a: A
       return mm;
     } catch { return null; }
   }, [a, moment]);
-  const stroje = useMemo(() => zKompletemSedziow(dobierzStroje(s.kluby[a.dom], s.kluby[a.gosc], a.dom === s.mojKlub ? "dom" : "gosc"), s.ligi[(m?.poziom ?? 1) - 1]?.nazwa ?? "", m?.poziom ?? 1), [a, m]);
+  const stroje = useMemo(() => zKompletemSedziow(dobierzStroje(s.kluby[a.dom], s.kluby[a.gosc], a.dom === s.mojKlub ? "dom" : "gosc"), s.ligi[(m?.poziom ?? 1) - 1]?.nazwa ?? "", m?.poziom ?? 1, m?.puchar?.nazwa ?? (/puchar|liga (mistrz|europy|konferencji)/i.test(a.nazwa ?? "") ? a.nazwa : undefined), false, kolegiumZWoj(s.kluby[a.dom]?.woj), s.sezon), [a, m]);
   const ust: Ustawienia3D = useMemo(() => ({ noc: false, pogoda: /deszcz/i.test(a.pogoda ?? "") ? "deszcz" : /śnieg/i.test(a.pogoda ?? "") ? "snieg" : /mgła/i.test(a.pogoda ?? "") ? "mgla" : "slonce", widzowie: Math.round((s.kluby[a.dom]?.pojemnosc ?? 1000) * 0.6), lekka: lekkaGrafika() }), [a]);
   const [powt, setPowt] = useState<PowtorkaAkcji | null>(() => (moment.sek?.length ? { sek: moment.sek.map((p) => ({ ...p })), id: 1 } : null));
   const [blad, setBlad] = useState(false);
