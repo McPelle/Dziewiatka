@@ -25,7 +25,7 @@ export function cienieLamp(scena: THREE.Object3D, lampy: THREE.Vector3[], osoby:
   };
 }
 /** Położenia lamp obiektu (reflektory sceny świecące z góry). */
-export function lampyObiektu(gr: THREE.Object3D): THREE.Vector3[] { const l: THREE.Vector3[] = []; gr.updateMatrixWorld(true); gr.traverse((x) => { const s = x as THREE.SpotLight; if (s.isSpotLight && s.visible && s.intensity > 0) l.push(new THREE.Vector3().setFromMatrixPosition(s.matrixWorld)); }); return l.filter((p) => p.y > 3).slice(0, 4); }
+export function lampyObiektu(gr: THREE.Object3D): THREE.Vector3[] { const l: THREE.Vector3[] = []; gr.updateMatrixWorld(true); gr.traverse((x) => { const s = x as THREE.SpotLight; if (s.isSpotLight && s.visible && s.intensity > 0) { const p = new THREE.Vector3().setFromMatrixPosition(s.matrixWorld); if (typeof s.userData.yLampy === "number") p.y = s.userData.yLampy; l.push(p); } }); return l.filter((p) => p.y > 3).slice(0, 4); }
 
 /** Piasek nie jest płaski: plamy pod butami chowały się pod kopczykami. Rysują się zaraz po piasku, bez sprawdzania głębi, a wszystko, co na nim stoi, dopiero po nich. */
 export function kontaktNaPiasku(scena: THREE.Object3D, im: THREE.InstancedMesh): void {

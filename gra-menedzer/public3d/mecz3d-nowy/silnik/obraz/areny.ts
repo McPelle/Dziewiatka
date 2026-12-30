@@ -8,6 +8,7 @@ import { BIEL, Bryly, CIEMNY, DREWNO, ciemniej, jasniej, los, type V3 } from "./
 import { strumien, type ProjektAreny } from "../../../../src/ui/futsalPlaza/generatorObiektow";
 import type { MiejsceKibica } from "../../../../src/ui/futsalPlaza/tlumFP";
 import type { Strona } from "../../../../src/ui/futsalPlaza/hala3d";
+import { miejscowoscAreny } from "./miejsca";
 
 export type UkladAreny = "podkowa" | "jedenKoniec" | "dwaBloki" | "zadaszona" | "rury" | "promenada" | "kosze";
 export type OslonaLawek = "wiata" | "daszek" | "parasole" | "brak";
@@ -28,7 +29,7 @@ export function planAreny(o: { nazwa: string; dl: number; szer: number; pojemnos
   else if (uklad === "rury") { const dl = poj < 260 ? dN * 0.62 : dN * 0.86; boki = [{ st: "N", rz: rz(poj, dl, 3, 9), dl, przes: poj < 260 ? koniec * dN * 0.12 : 0 }]; }
   const oslona: OslonaLawek = poj >= 1000 ? U.wybierz(["wiata", "daszek", "daszek"] as const) : poj >= 180 ? U.wybierz(["daszek", "daszek", "parasole", "wiata", "brak"] as const) : U.wybierz(["parasole", "brak", "daszek"] as const);
   return { uklad, boki, oslona, swiatla: uklad === "podkowa" || uklad === "jedenKoniec" ? "wieze" : uklad === "zadaszona" ? "dach" : uklad === "dwaBloki" || (uklad === "rury" && poj >= 180) ? "rama" : "brak", tablica: uklad === "podkowa" || (uklad === "jedenKoniec" && poj >= 700) ? "ekran" : poj >= 300 ? "slupy" : "stojaca",
-    tkanina: PA.trybuny.baner, koniec, miasto: (z.split("|")[1] || o.nazwa.replace(/^.* w /, "")).toUpperCase(), ziarno: z, rury: uklad === "rury" };
+    tkanina: PA.trybuny.baner, koniec, miasto: miejscowoscAreny(z, o.nazwa).toLocaleUpperCase("pl"), ziarno: z, rury: uklad === "rury" };
 }
 
 /** Parasol plażowy: drzewce i osiem klinów w dwóch barwach, lekko pochylony. */
