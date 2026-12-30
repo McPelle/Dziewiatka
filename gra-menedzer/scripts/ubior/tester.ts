@@ -243,7 +243,7 @@ async function stroj3d() {
   console.log(`════════ ${await sprawdzMaske(ok)} ════════`);
   const zr = (f: string) => fs.readFileSync(new URL(`../../src/ui/three/${f}`, import.meta.url), "utf8");
   ok(!/kolczyk|lancuszek|obraczk/i.test(zr("twarzModelu.ts") + zr("sprzet3d.ts") + zr("pilkarzModel.ts")), "biżuteria na modelu meczowym (kolczyki tylko na portrecie)");
-  ok(/if \(gOdslon\) discard;/.test(zr("pilkarzModel.ts")) && !/vec3\(-1\.0\)/.test(zr("pilkarzModel.ts")), "getr: znacznik odsłonięcia skóry nie może być kolorem (mokra tkanina: pow z liczby ujemnej = biała plama na kolanie)");
+  ok(/if \(getrSkora\) discard;/.test(zr("pilkarzModel.ts")) && !/vec3\(-1\.0\)/.test(zr("pilkarzModel.ts")), "getr: znacznik odsłonięcia skóry nie może być kolorem (mokra tkanina: pow z liczby ujemnej = biała plama na kolanie)");
 }
 void stroj3d().then(() => {
 for (const p of przyklady) console.log("  ✗ " + p);
