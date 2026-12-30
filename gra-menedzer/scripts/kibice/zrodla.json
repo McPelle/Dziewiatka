@@ -2,10 +2,10 @@
  "opis": "Źródła relacji kibicowskich w grze (src/data/relacjeKibicowSiec.ts): para → dowody (URL, data odczytu).",
  "zapis": "2026-12-30",
  "statystyka": {
-  "aktualne": 781,
+  "aktualne": 782,
   "byle": 715,
   "zgody": 134,
-  "uklady": 42,
+  "uklady": 43,
   "kosy": 605,
   "byle_brak_na_kartach": 656,
   "derby": 5,
@@ -12007,6 +12007,16 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/dolcan-zabki/",
     "odczyt": "2026-12-03"
+   }
+  ],
+  "KKS 1925 Kalisz | Ruch Chorzów": [
+   {
+    "zr": "stylkibica",
+    "typ": "uklad",
+    "stan": "aktualna",
+    "url": "https://www.stylkibica.net/zgody/",
+    "odczyt": "2026-12-30",
+    "od": 2024
    }
   ],
   "Arka Gdynia | BKS Stal Bielsko-Biała": [
