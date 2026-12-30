@@ -493,16 +493,16 @@ function geometrieKrzesla(): THREE.BufferGeometry[] {
 /** Sesja 7: „mipmapa” mozaiki krzesełek. Kolor każdego krzesełka to geometria (kolor instancji), a nie tekstura, więc z daleka
  *  (krzesełko poniżej kilku pikseli) losowa mozaika daje „pikselowe kafle” i migotanie. W shaderze, wg wielkości piksela w metrach
  *  (fwidth pozycji w widoku), kolor przechodzi w średnią z otoczenia ~2–6 m (komórki 2 m z sąsiadami, atrybut aKolSr): blisko pełna mozaika,
- *  z kamery TV miękka barwa sektora. Wzory sektorów, pasów i napisów (skala > 2 m) zostają. Łańcuch z innymi onBeforeCompile. */
+ *  z kamery TV spokojna barwa sektora, ale krzesełka i rzędy dalej widać. Wzory sektorów, pasów i napisów (skala > 2 m) zostają. Łańcuch z innymi onBeforeCompile. */
 export function mipMozaikiKrzesel(m: THREE.Material): void {
   if (m.userData.mipKrz) return; m.userData.mipKrz = true;
   const prev = m.onBeforeCompile.bind(m), prevKey = m.customProgramCacheKey.bind(m);
   m.onBeforeCompile = (sh, r) => {
     prev(sh, r);
-    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec3 aKolSr; varying vec3 vKolSr;")
-      .replace("#include <color_vertex>", "#include <color_vertex>\nvKolSr = aKolSr;");
-    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vKolSr;")
-      .replace("#include <color_fragment>", "#include <color_fragment>\n{ float mpp = length(fwidth(vViewPosition)); diffuseColor.rgb = mix(diffuseColor.rgb, diffuse * vKolSr, smoothstep(0.025, 0.1, mpp)); } // krzesełko 0,5 m: ≥20 px mozaika, ≤5 px średnia (uwaga koordynatora: górne rzędy w zbliżeniu)");
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec3 aKolSr; varying vec3 vKolSr; varying float vKrzJ;")
+      .replace("#include <color_vertex>", "#include <color_vertex>\nvKolSr = aKolSr; vKrzJ = mix(0.7, 1.08, smoothstep(0.42, 0.84, position.y));\n#ifdef USE_INSTANCING\nvKrzJ *= 0.89 + 0.22 * fract(sin(dot(instanceMatrix[3].xyz, vec3(12.99, 78.23, 37.72))) * 4375.85);\n#endif");
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vKolSr; varying float vKrzJ;")
+      .replace("#include <color_fragment>", "#include <color_fragment>\n{ float mpp = length(fwidth(vViewPosition)); diffuseColor.rgb = mix(diffuseColor.rgb, diffuse * vKolSr, 0.6 * smoothstep(0.025, 0.1, mpp) + 0.3 * smoothstep(0.12, 0.35, mpp)) * mix(1.0, vKrzJ, smoothstep(0.02, 0.06, mpp) * (1.0 - 0.6 * smoothstep(0.12, 0.35, mpp))); } // krzesełko 0,5 m: ≥20 px mozaika, dalej w większości średnia; zostaje część własnej barwy, cień u dołu oparcia i różnica między krzesełkami — sama średnia dawała na pustych sektorach gładkie plamy bez krzesełek (2.2.0, uwaga do arkusza 52)");
   };
   m.customProgramCacheKey = () => prevKey() + "|mipKrz"; m.needsUpdate = true;
 }

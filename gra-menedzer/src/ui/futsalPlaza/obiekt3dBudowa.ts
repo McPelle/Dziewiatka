@@ -7,6 +7,7 @@ import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeom
 import { materialNawierzchni } from "./nawierzchnia3d";
 import { odbicieParkietu } from "./odbicieParkietu";
 import type { PlotnoFP } from "./flagiKadryFP";
+import type { BarwyKadryKibicow } from "../three/zasoby/ubiorKibicow";
 import { zbudujHale } from "./hala3d";
 import { zbudujArene } from "./arena3d";
 import { terenPiasku, type Teren } from "./terenPiasku";
@@ -14,7 +15,7 @@ import { projektHali, projektAreny, strumien, type ProjektHali, type ProjektAren
 import { mapaZuzycia } from "./odbicieParkietu";
 import { scalStatyczne } from "./scalanieFP";
 
-export type Obiekt = { /** mecz kadr: płótna kibiców na balustradach (flagiKadryFP) */ plotna?: PlotnoFP[]; nazwa: string; dysc: "futsal" | "plaza"; dl: number; szer: number; pojemnosc: number; /** ziarno wyglądu (drużyna|miasto|dyscyplina) i poziom rozgrywek — generatorObiektow */ ziarno?: string; poziom?: number; piasekCm?: number; /** zapełnienie trybun 0..1 (frekwencja H35) */ zapelnienie?: number; /** hala wielofunkcyjna — linie innych sportów (domyślnie wg projektu) */ wielofunkcyjna?: boolean;
+export type Obiekt = { /** mecz kadr: płótna kibiców na balustradach (flagiKadryFP) */ plotna?: PlotnoFP[]; /** mecz kadr: ubiór kibiców obu reprezentacji (kibice/ubiorKadry) */ kadry?: [BarwyKadryKibicow | undefined, BarwyKadryKibicow | undefined]; nazwa: string; dysc: "futsal" | "plaza"; dl: number; szer: number; pojemnosc: number; /** ziarno wyglądu (drużyna|miasto|dyscyplina) i poziom rozgrywek — generatorObiektow */ ziarno?: string; poziom?: number; piasekCm?: number; /** zapełnienie trybun 0..1 (frekwencja H35) */ zapelnienie?: number; /** hala wielofunkcyjna — linie innych sportów (domyślnie wg projektu) */ wielofunkcyjna?: boolean;
   /** 2.1.27: herb gospodarzy w kole środkowym parkietu (URI obrazu herbu z HERBY_FUTSAL / herbu sekcji — dokłada widok w przeglądarce); brak → bez herbu */ herbSrodka?: string };
 
 /** Wysokość piasku (m) w punkcie świata — teren zryty grą (terenPiasku.ts — MODEL wizualny); wariant areny z ziarna nazwy. */

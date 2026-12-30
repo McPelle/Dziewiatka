@@ -8,7 +8,6 @@ nr_304;KARTUSKA LECHIA;fanklub;C;V;gladka;7;gotyk;;;;B
 nr_302;IŁAWA;fanklub;B,V;C;pol_pion;2.9;;L;;;B
 nr_301;GDYNIA;fanklub;V;B;gladka;4;pedzel;;;LECHIA NASZYM KLUBEM;
 fc_lg;FC LG;grupa;B,V;V;krzyz;1.7;;;;;B
-nr_298;ZASPA;dzielnica;C;B;gladka;3.6;pedzel;;NIE MÓWI BASTA BIAŁA...;;
 nr_307;ORUNIA;dzielnica;V;B;gladka;5.6;gotyk;;;;
 nr_300;Chełm;dzielnica;B,C,B;B;pasy_poziom;2.9;gotyk;L;W ŚWIECIE BARANÓW JESTEŚMY WILKAMI;;
 nr_299;LECHIA;dzielnica;C;B;gladka;1.35;pedzel;;NADMORSKA DZIELNICA;;

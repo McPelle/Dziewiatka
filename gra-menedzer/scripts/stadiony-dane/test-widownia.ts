@@ -45,6 +45,13 @@ for(const nazwa of ["Lech Poznań","Lechia Gdańsk","Arka Gdynia","Legia Warszaw
     if(ile===n) z.forEach((v,j)=>{if((v.dolne.length+v.gorne.length)/3>n*.05)assert(w[j].dol.length+w[j].gor.length>0)});
    }
  }
+ // pas buforowy: od ostatniego gościa do pierwszego gospodarza za tą samą bramką co najmniej szerokość pasa (5,5 m, kosa 11 m); mecz zgody — bez pasa
+ for(const bufor of [5.5,11]) for(const f of [.6,.8]){
+   let seed=7; const gosc=Math.min(900,Math.round(n*.05)), w=rozlozWidownie(z,Math.round(n*f),limit,105,68,()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296),{mlyn:1500,goscie:gosc,bufor});
+   const h:number[]=[]; w.forEach((m,j)=>{ if(z[j].klucz!=="W"&&z[j].klucz!=="E") return; for(const [l,k] of [[m.dol,z[j].dolne],[m.gor,z[j].gorne]] as const) for(const i of l) if(k[i*3]>0) h.push(k[i*3+2]+k[i*3+1]*.5); });
+   h.sort((x,y)=>x-y); let luka=0; for(let i=1;i<h.length;i++) luka=Math.max(luka,h[i]-h[i-1]);
+   assert(luka>=bufor-1, `${nazwa}: pas buforowy ${luka.toFixed(1)} m zamiast ${bufor}`); console.log(nazwa,limit,`frekwencja ${f*100}%, pas buforowy ${luka.toFixed(1)} m (${bufor})`);
+ }
  tr.grupa.traverse(o=>{(o as THREE.Mesh).geometry?.dispose()});
  }
 }

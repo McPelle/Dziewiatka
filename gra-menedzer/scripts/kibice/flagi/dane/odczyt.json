@@ -1655,23 +1655,6 @@
  "Moto Jelcz Oława": {
   "flagi": [
    {
-    "t": "1946",
-    "typ": "klub",
-    "k": [
-     "#ffffff",
-     "#2a3f9a"
-    ],
-    "n": "#2a3f9a",
-    "u": "obszycie",
-    "ks": "plot",
-    "sym": "herb",
-    "zrodlo": "https://stadionowioprawcy.net/moto-jelcz-olawa-gornik-walbrzych-01-10-2022/",
-    "data_zrodla": "01.10.2022",
-    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2022/10/Moto-Jelcz-Olawa-%E2%80%93-Gornik-Walbrzych-01.10.2022-66.jpg",
-    "odczyt": "2026-12-03",
-    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane"
-   },
-   {
     "t": "MOTO JELCZ NIGDY NIE ZGINIE",
     "typ": "haslo",
     "k": [

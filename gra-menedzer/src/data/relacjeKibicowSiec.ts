@@ -760,6 +760,7 @@ export const RELACJE_SIECI: RelacjaSieci[] = [
  {"a": "KKS 1925 Kalisz", "b": "Pogoń Szczecin", "typ": "zgoda", "stan": "byla", "niepotwierdzona": true},
  {"a": "KKS 1925 Kalisz", "b": "ROW 1964 Rybnik", "typ": "kosa", "stan": "byla", "niepotwierdzona": true},
  {"a": "KKS 1925 Kalisz", "b": "Resovia", "typ": "kosa", "stan": "byla", "niepotwierdzona": true},
+ {"a": "KKS 1925 Kalisz", "b": "Ruch Chorzów", "typ": "uklad", "stan": "aktualna", "od": 2024},
  {"a": "KKS 1925 Kalisz", "b": "Siarka Tarnobrzeg", "typ": "kosa", "stan": "byla", "niepotwierdzona": true},
  {"a": "KKS 1925 Kalisz", "b": "Stal Rzeszów", "typ": "zgoda", "stan": "byla", "niepotwierdzona": true},
  {"a": "KKS 1925 Kalisz", "b": "Stomil Olsztyn", "typ": "kosa", "stan": "byla", "niepotwierdzona": true},
