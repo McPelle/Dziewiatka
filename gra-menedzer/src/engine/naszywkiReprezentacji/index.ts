@@ -11,6 +11,7 @@ import { KAMPANIE_TEKST, wpis, wpisDlaRozgrywek } from "./dobor";
 import { gospodarzeR, logoEdycji, obrazEdycji, rokEdycji, type ObrazR } from "./edycja";
 import { KATALOG as KATALOG_, katR, type RozgrywkaR } from "./katalog";
 import { numerMaskotki, tozsamoscEdycji, type Maskotka, type TozsamoscEdycji } from "./tozsamosc";
+import { rokCyklu } from "../gospodarzeTurniejow/regionalne";
 import { rysujMaskotke, type RysunekMaskotki } from "./maskotka";
 
 export { KATALOG, PO_KLUCZU, ROZGRYWKI_MECZOWE, KATEGORIE_WSZYSTKIE, KONFEDERACJE_R, rozgrywkiDla, katR, type RozgrywkaR, type KatR } from "./katalog";
@@ -65,7 +66,7 @@ export function logoCyklu(k: string, rok: number, gosp: string[]): ObrazR | null
 }
 
 // ——— TOŻSAMOŚĆ EDYCJI (#1162 E): logo + naszywka na rękaw + maskotki + hasło + obrońca tytułu (ekrany turnieju) ———
-export { tozsamoscEdycji, tozWizualna, obroncaTytulu, HASLA_PRAWDZIWE, type TozsamoscEdycji, type Maskotka, type TozWizualna, type Wzor } from "./tozsamosc";
+export { maMaskotke, tozsamoscEdycji, tozWizualna, obroncaTytulu, HASLA_PRAWDZIWE, type TozsamoscEdycji, type Maskotka, type TozWizualna, type Wzor } from "./tozsamosc";
 export { rysujMaskotke, type RysunekMaskotki } from "./maskotka";
 export interface PelnaEdycja {
   wpis: RozgrywkaR; rok: number; gosp: string[];
@@ -88,6 +89,19 @@ export function pelnaEdycjaSwiata(s: Partial<StanGry> | undefined, e: { id: stri
 }
 /** Pełna edycja dla wpisu katalogu (testy, arkusze). */
 export const pelnaEdycjaWpisu = (s: Partial<StanGry> | undefined, w: RozgrywkaR, rok: number, gosp: string[]) => pelna(s, w, rok, gosp);
+/** Pełna edycja po kluczu katalogu (kobiety, młodzież, futsal, plaża — katalogDodatkowy.ts). */
+export function pelnaEdycjaKlucza(s: Partial<StanGry> | undefined, klucz: string, rok: number): PelnaEdycja | null {
+  const w = KATALOG_.find((x) => x.klucz === klucz); return w ? pelna(s, w, rok, gospodarzeR(w, rok, s)) : null;
+}
+/** Turnieje katalogu dodatkowego w latach (zakładka Gospodarze): gospodarz ogłoszony z góry albo dwa lata przed edycją (coroczne — rok). */
+export interface EdycjaDod { klucz: string; wpis: RozgrywkaR; rok: number; kraje: string[]; data: string; znany: boolean }
+export function edycjeDodatkowe(s: Partial<StanGry> | undefined, od: number, doR: number): EdycjaDod[] {
+  const out: EdycjaDod[] = [];
+  for (const w of KATALOG_) { const c = w.cyklD; if (!c || w.typ !== "turniej") continue;
+    for (let rok = od; rok <= doR; rok++) if (rokCyklu(c, rok)) { const znany = !!c.znane?.[rok]; out.push({ klucz: w.klucz, wpis: w, rok, kraje: gospodarzeR(w, rok, s), znany, data: znany ? "2026-06-30" : `${rok - (c.co === 1 ? 1 : 2)}-09-30` }); }
+  }
+  return out.sort((a, b) => a.rok - b.rok);
+}
 function pelna(s: Partial<StanGry> | undefined, w: RozgrywkaR, rok: number, gosp: string[]): PelnaEdycja {
   const kat = w.kat[0];
   const logo = obrazEdycji({ klucz: w.klucz, rok, gosp, kat }, "logo", w), naszywka = obrazEdycji({ klucz: w.klucz, rok, gosp, kat }, "naszywka", w);
