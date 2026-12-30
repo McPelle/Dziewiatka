@@ -155,7 +155,7 @@ export class Przerwy {
   }
   nowyOkres() { if (this.od.o.mala && this.od.t > 1) this.syrena = 1; this.mowia = null; this.krew.wyczysc(); this.koniecT = -1; this.chcePic = this.poPiciu = -1; this.bidony.clear(); this.chwyty.clear(); this.ujecia = []; this.od.g.aktorzy.clear(); this.pozy.clear(); this.leczony = null; this.pomoc.clear(); }
   /** Szeroki kadr grupy (radość wokół bohatera). */
-  private szeroko(z: Zaw, od: number, ile: number) { const c = z.c, f = this.od.f; this.ujecia.push({ od, do: od + ile, szyb: 2, kadr: () => ({ poz: [c.p[0] - f * 3.4, 1.7, c.p[1] + f * 7.6], cel: [c.p[0], 1.2, c.p[1]], fov: 34 }) }); }
+  private szeroko(z: Zaw, od: number, ile: number) { const c = z.c, f = this.od.f; this.ujecia.push({ od, do: od + ile, szyb: 2, kadr: () => { const kraj = Math.abs(c.p[0]) > HX - 6; /* przy bramce kamera staje od strony boiska, nie za siatką i słupem piłkochwytu */ return { poz: [c.p[0] + (kraj ? -Math.sign(c.p[0]) * 4.8 : -f * 3.4), 1.7, kl(c.p[1] + f * 7.6, -HZ - 1.5, HZ + 1.5)], cel: [c.p[0], 1.2, c.p[1]], fov: 34 }; } }); }
 
   // ——— przed pierwszym gwizdkiem: minuta ciszy, szpaler dla mistrza ———
   private cerem: { do: number } | null = null; private ceremByla = false; /** spuszczone głowy (minuta ciszy) */ spuszczone = false;

@@ -119,6 +119,8 @@ Do tej pory w 3D dało się obejrzeć tylko ostatni mecz ligi. Teraz w zakładce
 - Belka TV i tablica sceny mają zegar co do sekundy, w dogrywce napis „DOGRYWKA”, w serii „KARNE 3:2”. Plansza statystyk bierze liczby z boiska: posiadanie, strzały, celne, zablokowane, słupki i poprzeczki, rożne, faule, żółte i czerwone.
 - MODEL: podział goli na czas gry i dogrywkę (silnik zapisuje sumę); to, czy karny obronił bramkarz, czy piłka minęła bramkę; kadra Polski (najlepsi Polacy z lig gry); rywale z zagranicy i juniorzy (osoby wymyślone, w U-19 tylko osiemnastolatkowie). Bez źródła: miejsce Superpucharu futsalu oraz piłki Ligi Mistrzów futsalu i Euro Winners Cup, więc obiekt neutralny i piłka bez znaku PZPN.
 
+**Seria karnych (trzy silniki).** Strzela gracz: gałka wybiera stronę, STRZAŁ chwilę; po 9 sekundach bez dotknięcia drużyna strzela sama. Przy rzucie rywala gałka wybiera stronę bramkarza. W hali i na plaży wynik rzutu jest z zapisu rozgrywek, ale strony dalej wybiera gracz. Pozostali stoją objęci w rzędzie: 11 na 11 w kole środkowym (wcześniej stali przy polu karnym, niezgodnie z Przepisem 10), hala na linii środkowej, plaża na drugiej połowie. Kamera stoi po stronie rozbiegu, więc widać strzelca, piłkę i całą bramkę także przy lewonożnym. Skuteczność karnych: 11 na 11 71–76%, hala i plaża 74–78% (MODEL). Test: `node narzedzia/test-dyscyplin.mjs --seria --rzutow=200`.
+
 Test: `node narzedzia/test-rozgrywek.mjs --mecze=3` (bez obrazu, około minuty): wynik, dogrywka, każdy rzut karny, strzelcy, belka, statystyki i pełnoletność kadr. Podgląd na stronie: `#tylko=rozgrywki&dysc=futsal&szukaj=Puchar Polski&co=karne&nr=0`.
 
 ### Ekrany przed meczem, w przerwie i po meczu
@@ -157,6 +159,8 @@ Wzór i materiał z `ui/three/pilkaTekstura.ts`, obrót z `ui/mecz3d/obrotPilki.
 | `three/pilkarzModel.ts` | powyżej ok. 58 m dłonie znikają | poziom szczegółu dłoni |
 | `three/jakoscObrazu.ts` | cień styku spóźniony o klatkę, pod warstwą odbicia parkietu, okrągły także pod leżącym | łatki w `laty.mjs` |
 | `ubiorSztabu3d.ts`, `three/osoby3d.ts` | torba medyka to czerwone pudełko | `silnik/obraz/torbaMedyka.ts` |
+| `three/liniiBoiska.ts` `glslLinii` | punkt karny i środkowy malowane o 12 cm za szeroko (farba sięga jeszcze pół szerokości linii) | promień plamki minus pół linii; łatka w `laty.mjs` |
+| `three/stadion3d.ts` | ściana stadionu w cieniu jest czarną bryłą | kilka procent odbicia nieba w okładzinie; łatka w `laty.mjs` |
 | `three/pilkaTekstura.ts` | wzór 4096 zatrzymuje start meczu | rozmiar jak wyżej |
 
 ### Postacie z daleka (błąd także w wydanej grze)
