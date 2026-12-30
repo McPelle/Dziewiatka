@@ -205,7 +205,9 @@ export function hakKoszulki(m: THREE.Material, o: { krotki: boolean; lamowka: TH
   const uKR = { value: new THREE.Vector4(...(o.kosciRamion ?? [-1, -1, -1, -1])) };
   const rr0 = o.ramie, uR = { uBzRO: { value: rr0 ? rr0.O.clone() : new THREE.Vector3(0.417, 1.278, 0.088) }, uBzRA: { value: rr0 ? rr0.A.clone() : new THREE.Vector3(0.587, -0.567, 0.578) },
     uBzRX1: { value: rr0 ? rr0.X1.clone() : new THREE.Vector3(0.404, 0.824, 0.398) }, uBzRX2: { value: rr0 ? rr0.X2.clone() : new THREE.Vector3(-0.702, 0, 0.713) }, uBzRF: { value: rr0 ? rr0.F.slice() : [...BRZEG_REKAWA] } };
-  const uK = { value: o.krotki ? 1 : 0 }, uL = { value: o.lamowka.clone() }, uT = { value: new THREE.Color(o.termo ?? "#000000") }, uTT = { value: o.termo ? o.termoTyp : 0 };
+  // 2.2.0: krótki ciemny rękaw na termo w tym samym kolorze — sam cień brzegu ginie w czerni, więc podwinięty brzeg jest o ton jaśniejszy (widać, gdzie kończy się koszulka)
+  const naTermo = (l: THREE.Color, t?: string) => { const w = l.clone(); if (t && o.krotki) { const k = new THREE.Color(t); if (Math.abs(k.r - w.r) + Math.abs(k.g - w.g) + Math.abs(k.b - w.b) < 0.12 && k.r * 0.3 + k.g * 0.59 + k.b * 0.11 < 0.12) w.lerp(new THREE.Color("#ffffff"), 0.085); } return w; };
+  const uK = { value: o.krotki ? 1 : 0 }, uL = { value: naTermo(o.lamowka, o.termo) }, uT = { value: new THREE.Color(o.termo ?? "#000000") }, uTT = { value: o.termo ? o.termoTyp : 0 };
   m.userData.bzKosz = { k: uK, l: uL, t: uT, tt: uTT };
   const maKolnierz = !!m.userData.uWzor; // materialStroju (kołnierz kolnierz3d w shaderze)
   lancuch(m, "bzKosz2", (sh) => {
@@ -257,7 +259,7 @@ export function materialRekawic(r: RekawiceModelu, lekka: boolean): THREE.Materi
   const akc = new THREE.Color(r.akcent ?? (jas > 0.5 ? "#1a1a1a" : "#f2f2f2"));
   // P6 (punkt 11): rękawiczki zawodnika z pola DWUKOLOROWE — wnętrze dłoni z silikonowym chwytem w drugim kolorze (szary na
   // czarnych, grafit na jasnych), ściągacz w akcencie; bramkarskie jak dotąd (lateks wnętrza z generatora)
-  const dlon = new THREE.Color(r.dlon ?? (br ? "#e6e1d3" : jas > 0.5 ? "#4a5059" : "#8b939e"));
+  const dlon = new THREE.Color(r.dlon ?? (br ? "#e6e1d3" : jas > 0.5 ? "#4a5059" : "#4b5159"));
   const U = { uRkK: { value: r.kroj ?? 0 }, uRkA: { value: akc }, uRkD: { value: dlon }, uRkB: { value: br ? 1 : 0 }, uRkJ: { value: jas },
     // 2.2.0: detale pary — W: wzór wierzchu, piąstka, usztywnienia, włączone; M: koniec mankietu (t), kształt brzegu
     uRkW: { value: new THREE.Vector4(r.detale?.wzor ?? 0, r.detale?.piastka ?? 0, r.detale?.usztywnienia ? 1 : 0, br && r.detale ? 1 : 0) }, uRkMk: { value: new THREE.Vector2([0.236, 0.241, 0.246][r.detale?.dlMankietu ?? 0], r.detale?.ksztalt ?? 0) },

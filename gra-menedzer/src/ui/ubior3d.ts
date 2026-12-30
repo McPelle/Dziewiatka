@@ -9,6 +9,7 @@
 //
 // Wydajność: materiały wierzchu i warstw w pamięci podręcznej wg koloru (współdzielone przez wszystkich), shader lajkr ma jeden
 // klucz programu (jedna kompilacja), wszystko liczone RAZ przy tworzeniu postaci — zero alokacji na klatkę.
+import { klubowyAsystent } from "../engine/generatorSedziow/stroje";
 import { ubiorSedziego } from "../engine/generatorUbioru/sedzia";
 import * as THREE from "three";
 import type { Rig } from "./three/pilkarzModel";
@@ -29,6 +30,8 @@ import { getryNadKolanemWariantu, getrZeSkory4k, goraGetra4k, ochraniaczeKolanZe
 import { koloryOdziezy, odcienSpodni, wierzchniaOdziez, zalozOdziez, zdejmijOdziez, type KrojOdziezy } from "./three/odziez3d";
 import { maskaOchronna3d, plasterNaLuku } from "./three/maska3d";
 import { opatrunek3d } from "./three/pilkarzModel";
+import { ulozSiedzace } from "./three/odziezSiedzaca";
+import { ustawPozeZdjecia, type Postac } from "./three/zawodnik3d";
 import { ustawStanStroju } from "./three/zasoby/tkaniny";
 import { mapyDzianiny } from "./three/postac4k/dzianina4k";
 import { zrodlo4k } from "./jakosc4k/tekstury3d";
@@ -225,6 +228,8 @@ export function nadrukPlecowPodWierzchem(rig: Rig, wierzch: boolean) {
 }
 /** 2.11.1: miejsca znaków na wierzchu (pierś, siatka „Koszulka”, metry) — wspólne z odzieżą sztabu (pilkarzModel: logo −0,09, herb 0,09). */
 export const ZNAKI_WIERZCHU = { logo: { x: -0.09, y: 1.44, rozmiar: 0.05 }, herb: { x: 0.09, y: 1.44, rozmiar: 0.065 } } as const;
+/** 2.2.0: klubowy asystent (klasy A–C) — dres klubu jako bryła na postaci w zwykłych butach piłkarskich (dawny model cywila miał buty jak gumowe kalosze). */
+export function dresAsystenta(p: Postac, barwa: string, lekka = false): void { const rig = p.rig, k = klubowyAsystent(barwa); zalozOdziez(rig, "spodnie", koloryOdziezy(k.spodenki, k.baza), lekka); zalozOdziez(rig, "bluza", koloryOdziezy(k.baza, k.baza), lekka); if (rig && !lekka) { ustawPozeZdjecia(p, "stoi", 0); ulozSiedzace(rig, "stoi"); } }
 /** 2.2.0: rezerwowy na ławce w chłodzie — spodnie dresowe pod kurtką i czapka; rękawiczki idą z opcji postaci.
  *  Progi: MODEL (odczuwalna < 5 °C spodnie, < 3 czapka u ~70%). */
 export function zimaRezerwowego(rig: Rig | undefined, id: string, T: number, w: { kolor: string; dodatek: string }): void { // bez koca: zasłaniał kolana i zlewał nogi w jedną bryłę
