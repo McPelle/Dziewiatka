@@ -12,6 +12,9 @@ import { zbudujOpraweStadionu } from "../../src/ui/three/oprawaStadionu3d";
 import { uriLogoOprawy } from "../../src/ui/logoOprawy";
 import { pilkaRozgrywek } from "../../src/engine/pilkaRozgrywek";
 import { podgladPilki } from "../../src/ui/three/pilkaTekstura";
+import "../../src/ui/pilkaHerby";
+import { pilkaFP } from "../../src/engine/pilki";
+import { tozsamoscPucharuOkregowego, tozsamoscSuperpucharuUefa } from "../../src/engine/realizmMeczu/oprawaRozgrywek/tozsamosc";
 
 const DL = 105, SZ = 68;
 const W = window as unknown as Record<string, unknown>;
@@ -107,5 +110,24 @@ async function pilki() {
   W.__gotowe = true;
 }
 
+/** Arkusze 2.2.0: każda piłka z dwóch stron (logo marki · znak rozgrywek) — przez te same tożsamości co mecz. */
+async function arkusz(co: string) {
+  const L: [string, ReturnType<typeof pilkaRozgrywek>][] = []; const dod = (n: string, t: TozsamoscRozgrywek) => L.push([n, pilkaRozgrywek(t, { nazwa: "Klub testowy" })]);
+  for (const z of co === "centralne" || co === "warianty" || co.startsWith("szczeble-") ? [] : Object.values(ZPN)) {
+    if (co === "liga") { const s = SCIEZKI.find((x) => x.ligi.some((l, i) => i > 3 && tozsamoscLigi(l.nazwa, i + 1).zpn === z.kod)); const i = s ? s.ligi.findIndex((l, k) => k > 4 && /okr/i.test(l.nazwa)) : -1; if (s) dod(s.ligi[i < 0 ? 4 : i].nazwa, tozsamoscLigi(s.ligi[i < 0 ? 4 : i].nazwa, (i < 0 ? 4 : i) + 1, false, z)); }
+    else if (co === "puchar") { dod(`Puchar ${z.skrot ?? z.kod}`, tozsamoscPucharuZpn(z, "Półfinał")); dod(`Superpuchar ${z.skrot ?? z.kod}`, tozsamoscSuperpucharu(z)); }
+  }
+  if (co === "warianty") for (const kod of ["WLKP", "MAZ", "SWK", "SLA", "POM", "MZPN"]) { const z = zpn(kod), p = pilkaRozgrywek(tozsamoscPucharuZpn(z, "Półfinał"), {}); L.push([`${z.mian}: sam herb, bez napisu`, { ...p, napis: undefined, herby: [{ nazwa: z.mian }] }], [`${z.mian}: sama marka i barwy`, { ...p, napis: undefined, herby: [] }]); } // porównanie do decyzji
+  if (co.startsWith("szczeble-")) { const z = zpn(co.slice(9)), byly = new Set<string>(); for (const s of SCIEZKI) s.ligi.forEach((l, i) => { if (i < 4) return; const id = tozsamoscLigi(l.nazwa, i + 1, false, z), k = JSON.stringify((id as { logo?: unknown }).logo ?? ""); if (tozsamoscLigi(l.nazwa, i + 1).zpn !== z.kod || byly.has(`${i}${k}`)) return; byly.add(`${i}${k}`); if (L.length < 24) dod(l.nazwa, id); }); } // każdy szczebel i podokręg związku
+  if (co === "centralne") {
+    dod("Ekstraklasa", SCEN.ekstraklasa()); dod("1. Liga", SCEN["1liga"]()); dod("3. Liga", SCEN["3liga"]()); dod("STS Puchar Polski", tozsamoscPucharuPolski("1/8")); dod("STS Puchar Polski — finał", tozsamoscPucharuPolski("final")); dod("Superpuchar Polski", tozsamoscSuperpucharu());
+    dod("Liga Mistrzów", SCEN.LM()); dod("Liga Europy", SCEN.LE()); dod("Liga Konferencji", SCEN.LK()); dod("Superpuchar Europy", tozsamoscSuperpucharuUefa(2026)); { const z = zpn("PKR"); dod("Puchar podokręgu (Podkarpacie)", tozsamoscPucharuOkregowego(z, "Rzeszów")); }
+    for (const [n, dysc, poziom, faza] of [["Futsal Ekstraklasa", "futsal", 1, "liga"], ["1. Liga Futsalu", "futsal", 2, "liga"], ["2. Liga Futsalu", "futsal", 3, "liga"], ["Puchar Polski w futsalu", "futsal", 1, "puchar"], ["Superpuchar w futsalu", "futsal", 1, "superpuchar"], ["Ekstraklasa beach soccera", "plaza", 1, "liga"], ["1. Liga beach soccera", "plaza", 2, "liga"], ["Beach soccer — finał MP", "plaza", 1, "final"], ["Puchar Polski beach soccera", "plaza", 1, "puchar"]] as const) L.push([n, pilkaFP({ dysc, poziom, nazwa: n, klucz: `${dysc}|x`, faza })]);
+  }
+  document.body.innerHTML = `<div id="g" style="display:grid;grid-template-columns:repeat(4,412px);gap:10px;padding:12px;background:#0b1622;font-family:sans-serif"></div>`; const g = document.getElementById("g")!;
+  for (const [n, p] of L) { const a = await podgladPilki(p, false, 400, 0), c = await podgladPilki(p, false, 400, 0.25), d = document.createElement("div"); d.style.cssText = "background:#dfe4ea;border-radius:8px;padding:6px;text-align:center;color:#111"; d.innerHTML = `<img src="${a}" width="198" height="198"/><img src="${c}" width="198" height="198"/><div style="font-weight:700;font-size:14px">${n}</div><div style="font-size:12px;color:#445">${p.marka.nazwa} ${p.model} · ${p.wzor}</div>`; g.appendChild(d); }
+  W.__gotowe = true;
+}
+
 const h = new URLSearchParams(location.hash.slice(1));
-(h.get("oprawa") ? oprawa(h.get("oprawa")!) : pilki()).catch((e) => { document.body.innerText = String(e?.stack ?? e); W.__gotowe = true; });
+(h.get("oprawa") ? oprawa(h.get("oprawa")!) : h.get("pilki") && h.get("pilki") !== "1" ? arkusz(h.get("pilki")!) : pilki()).catch((e) => { document.body.innerText = String(e?.stack ?? e); W.__gotowe = true; });

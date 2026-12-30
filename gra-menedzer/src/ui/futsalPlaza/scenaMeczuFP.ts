@@ -2,6 +2,7 @@
 // z prawdziwym obiektem gospodarza (profilDyscypliny3d → stadionFP). Bez Reacta (kontrole w Node).
 import type { StanGry } from "../../engine/types";
 import type { LigaFP, MeczFP } from "../../engine/futsalPlaza/typy";
+import { pilkaFP } from "../../engine/pilki";
 import { minutaFP, skladZastepczyFP } from "../../engine/futsalPlaza/minutaFP";
 import type { HalaSceny } from "../mecz3d/mostFP";
 import type { ProfilSceny } from "../mecz3d/dyscyplinaSceny";
@@ -106,6 +107,7 @@ export function scenaMeczuFP(s: StanGry, L: LigaFP, kol: number, m: MeczFP, obie
   const syg = L.dysc === "futsal" ? sygnalySedziowFP(aiSedziowMeczuFP(s, L, kol, m)) : null;
   let lawkaObiektu: ReturnType<typeof rezerwowiNaLawceFP> | undefined; // 2.2.0: postacie na ławkach (kto wszedł na boisko, znika z ławki)
   const hala: HalaSceny = {
+    pilka: pilkaFP({ dysc: L.dysc, poziom: L.poziom, nazwa: L.nazwa, klucz: L.key, faza: rozgrywki.faza, sezon: s.sezon }),
     zrodlo: { klucz: `${L.key}|${kol}|${m.a}|${m.b}`, dyscyplina: L.dysc, dlugosc: L.dysc === "futsal" ? 40 : 36, sklady, ...(pelne ? { lawka: [ka.lawka, kb.lawka] as [string[], string[]] } : {}),
       ...(pelne && L.dysc === "futsal" ? { lotnyBramkarz: (sd: 0 | 1) => { const l = sd ? kb.lawka : ka.lawka; return [...l].reverse().find((id) => s.zawodnicy[id] && s.zawodnicy[id].poz !== "BR"); } } : {}), // 2.2.0: ostatni zmiennik z pola (nie rotuje w pierwszych czwórkach — asystentFP)
       poZmianach: (gra) => odswiezLawkeFP(lawkaObiektu, gra),

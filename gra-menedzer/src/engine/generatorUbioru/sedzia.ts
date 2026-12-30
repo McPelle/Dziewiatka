@@ -5,6 +5,8 @@
 //   • cały zespół ta sama długość rękawa (decyduje główny); termo tylko pod krótkim, w kolorze rękawa; lajkry w kolorze spodenek,
 //     wyłącznie długie (do kostki) — w chłodzie;
 //   • getry klasyczne ze stopą (bez cięcia i skarpet antypoślizgowych), nigdy zrolowane — do kolana albo nad kolano (nawyk);
+//   • 2.2.0: getr gładki — bez ochraniaczy i opasek na nich (IFAB, Przepis 5: wyposażenie sędziego to gwizdek, zegarek, kartki i notatnik; ochraniacze
+//     z Przepisu 4 dotyczą zawodników); dane nóg zostają wspólne z zawodnikiem, model ich u sędziego nie rysuje;
 //   • marka termo, lajkr i rękawiczek = partner techniczny kolegium (KompletSedziego.producent — umowa organu), jak u klubu;
 //   • buty: ciemna para przypisana OSOBIE sędziego (generatorKorkow.butySedziego — rejestr globalny „sedzia”).
 // Korzystają: ui/ubior3d.opcjeSedziego3d + warstwyPoUtworzeniu (Mecz3D, rozgrzewka sędziów), testy przeglądu strojów (S01–S08).
@@ -37,7 +39,7 @@ export function ubiorSedziego(o: OsobaUbioru, w: WarunkiUbioru, st: StrojUbioru,
   // 2.1.14: skarpety (i frotki/opaska) sędziego idą za marką JEGO butów (osobista umowa), nie partnera kolegium
   nogi.skarpety = { styl: "klasyczne", kolor: dol, wlasny: dol, tasma: false, przepisKoloru: true, opis: "klasyczne getry sędziowskie ze stopą", marka: b.marka };
   nogi.buty = { ...nogi.buty, kolor: b.kolor, akcent: b.akcent, wzor: b.wzor, marka: b.marka, model: b.model, opis: `${b.marka} ${b.model}` };
-  ub.nogi = nogi;
+  ub.nogi = nogi; ub.sedzia = true;
   ub.getry = { kolor: st.getry, bezStopy: false, tasma: null };
   ub.skarpety = { ...ub.skarpety, kolor: dol, widoczne: false, styl: "klasyczne", wlasny: dol, tasma: false, marka: b.marka };
   ub.uwagi = [...ub.uwagi.filter((x) => !/czapka|bramkarz/.test(x)), "strój sędziego wg Postanowień PZPN (pkt 37)"];

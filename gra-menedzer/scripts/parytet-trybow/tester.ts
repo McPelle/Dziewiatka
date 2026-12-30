@@ -6315,7 +6315,7 @@ async function sekcja100HalaSesja3() {
       const pmz = ["index.ts", "szpaler.ts", "plan.ts"].map((f) => czytaj(`src/ui/mecz3d/przedmecz/${f}`)).join("\n");
       const ds = g3.slice(g3.indexOf("const dodajSedziego = (id: string) => {"), g3.indexOf("// oficjalna piłka rozgrywek"));
       const plazaS = /const plazaS = \(o\.dyscyplina as \{ modelPostaci\?: \{ boso\?: true \} \} \| undefined\)\?\.modelPostaci\?\.boso \? \{ boso: true, lajkry: undefined, lajkryDlugie: false, termo: undefined, rekawiczki: undefined, dlugiRekaw: false, producent: undefined, naszywka: false \} : \{\};/.test(ds);
-      const kolejnosc = /stworzPostac\(\{ \.\.\.wyglad3D\(undefined, \{ poziom: m\.poziom \}\), \.\.\.strojS, \.\.\.opcjeSedziegoZHakow\(ks\), \.\.\.plazaS, nr: 0,/.test(ds); // po stroju kolegium i haku ubioru — boso wygrywa
+      const kolejnosc = /stworzPostac\(\{ \.\.\.wyglad3D\(undefined, \{ poziom: m\.poziom \}\), \.\.\.\(klubowy \? \{ \.\.\.parametryKlubowegoAsystenta3d\([^;]*?rola: "inna" \} : \{ \.\.\.strojS, \.\.\.opcjeSedziegoZHakow\(ks\) \}\), \.\.\.plazaS, nr: 0,/.test(ds) && /klubowiAs = \(\(\) => \{ try \{ return !HALA &&/.test(czytaj("src/ui/mecz3d/MeczGrany3D.tsx")); /* 2.2.0: asystenci klubowi tylko 11 × 11 */ // po stroju kolegium i haku ubioru — boso wygrywa
       const jednaDroga = (g3.match(/stworzPostac\(/g) ?? []).length === 2 && (g3.match(/sedziowie3d\.set\(/g) ?? []).length === 1 && (g3.match(/dodajSedziego\(id\)/g) ?? []).length >= 3
         && !/stworzPostac\(/.test(pmz) && /k\.sedziowie3d\.get\(u\.id\)/.test(pmz) && /sedziowie: k\.sedziowie3d/.test(pmz); // przedmecz: te same postacie sędziów
       const lod = /if \(o\.boso && \(sm\.userData\.rodzajKorkow \|\| \/\^\(Buty\|KolnierzButa\|Sznurowki\|Getry\|Skarpety\)\$\//.test(pm) && /nazwa === "Stopy"\) \{ sm\.material = skora\(\); sm\.visible = !!o\.boso;/.test(pm)
@@ -11064,7 +11064,7 @@ async function sekcja289TeksturaPilkiSzybciej() {
   for (const w of WZ) for (const [X, Y] of [[256, 128], [300, 150]] as const) { const b = W.indeksyTekstury(w as never, X, Y);
     for (let j = 0; j < Y; j++) for (let i = 0; i < X; i++) if (b[j * X + i] !== W.indeksWzoru(w as never, W.kierunekUV((i + 0.5) / X, (j + 0.5) / Y))) { zle.push(`${w} ${X}×${Y}`); j = Y; break; } }
   ok(!zle.length, `14 wzorów × 2 rozmiary: indeksyTekstury = indeksWzoru(kierunekUV) dla każdego piksela${zle.length ? " — RÓŻNICA: " + zle.join(", ") : ""}`);
-  ok(/const ix = indeksyTekstury\(p\.wzor, w, h\);/.test(czytaj("src/ui/three/pilkaTekstura.ts")), "pilkaTekstura.rysujPilke: jedna funkcja wzoru (indeksyTekstury)");
+  ok(/const ix = maMalarza\(p\.wzor\) \? null : indeksyTekstury\(p\.wzor, w, h\);/.test(czytaj("src/ui/three/pilkaTekstura.ts")), "pilkaTekstura.rysujPilke: jedna funkcja wzoru (indeksyTekstury)");
 }
 async function sekcja288PamieciKluczowaneStanem() {
   console.log("\n288. 2.1.24 — pamięci kluczowane obiektem stanu (s.kluby / s.zawodnicy): ważne w dniu gry albo z podpisem — zapis = gra bez przerwy");

@@ -143,6 +143,8 @@ export class OdgrywaczGra implements Boisko {
   }
   /** zapis ruchu do powtórek (tylko, gdy jest scena) */ nagrywaj = false; private zapis3d = new ZapisRuchu();
   ruchZapisany(id: string, t: number, kat: number, v: number) { return this.zapis3d.odczyt(t, id, kat, v); }
+  /** Obrót piłki dla sceny: rotacja z rdzenia i czy jest w dłoniach; `t` — chwila z powtórki (bez niej: teraz). */
+  obrotPilki(t?: number): { w: readonly number[]; trzymana: boolean } | null { return t === undefined ? { w: this.g.b.w, trzymana: !!this.g.trzyma } : this.zapis3d.pilka(t); }
   /** klipy goli i groźnych akcji (powtórka na żądanie, skrót) */ private zapisP: ZapisPozycji | null = null; private doKlipu: { id: number; typ: Klip["typ"]; kto: string; sd: Strona; x: number; z: number; tZd: number; po: number; zlec: ZleceniePowtorki | null; waga: number }[] = [];
   private klipuj(typ: Klip["typ"], kto: string, sd: Strona, x: number, z: number, po: number, zlec: ZleceniePowtorki | null, waga: number) { if (!this.nagrywaj) return; const id = nowyNumer(), p = this.tor[this.tor.length - 1] as (PunktAkcji & { klip?: number }) | undefined; if (p) p.klip = id; this.doKlipu.push({ id, typ, kto, sd, x, z, tZd: this.t, po, zlec, waga }); }
   private zapiszKlipy() { for (const q of this.doKlipu) { if (this.t < q.tZd + q.po) continue; q.po = -1; const [a, b] = oknoKlipu(q.tZd, this.t - q.tZd), w = this.zapisP?.wytnij(a, b - 0.02, this.zapis3d); if (!w) continue; const { t0, ...k } = w; dodajKlip(this.o.m, { ...k, id: q.id, typ: q.typ, f: this.f as 1 | -1, kto: q.kto, sd: q.sd, tZd: q.tZd - t0, x: q.x, z: q.z, id3d: this.cieszy?.id3d ?? 0, zlec: q.zlec && { ...q.zlec, t: q.zlec.t - t0, tS: (q.zlec.tS ?? q.zlec.t) - t0 }, ostStrzal: this.ostStrzal ? { ...this.ostStrzal, t: this.ostStrzal.t - t0 } : null, waga: q.waga }); } if (this.doKlipu.some((q) => q.po < 0)) this.doKlipu = this.doKlipu.filter((q) => q.po >= 0); }
@@ -199,6 +201,7 @@ export class OdgrywaczGra implements Boisko {
     if (g.ster && g.czl !== null && !g.tylko) this.ostSter = this.sterowany;
     for (const e of g.zd) this.zdarzenie(e); g.zd.length = 0;
     if (this.pilneT >= 0 && this.t - this.pilneT > 3) { this.pilneT = -1; this.zdarzenia.push(...this.czekaja.splice(0)); } // nikt nie odebrał zapisu — nie wstrzymuj obrazu
+    if (this.nagrywaj) this.zapis3d.zapiszPilke(this.t, g.b.w, !!g.trzyma);
     if (this.nagrywaj) for (const z of g.zaw) if (!z.poza || this.ciala.has(z.id)) this.zapis3d.zapisz(this.t, z.id, this.akcjaObrazu(z.id), this.obrazCiala(z.id)!);
     if (this.nagrywaj) { (this.zapisP ??= new ZapisPozycji()).zapisz(this.t, g, this.sedziowie); if (this.doKlipu.length) this.zapiszKlipy(); }
     if (this.o.aiSedziow && (this.sedT -= dt) <= 0) { this.sedT = 0.1; this.tickSedziow(); }

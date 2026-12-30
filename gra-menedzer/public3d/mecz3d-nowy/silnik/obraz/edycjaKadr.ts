@@ -2,9 +2,12 @@
 // Edycja (wpis katalogu, rok, etap) jest w źródle meczu hali jako `kadry`; piłkę tej samej edycji wybiera pilkaSceny. Gospodarze i rysunek — z gry.
 // W 11 × 11 robi to sama gra (opisNaszywekSwiata / naszywkaMeczu, pilkaDlaTozsamosci).
 import { gospodarzeR, obrazEdycji } from "../../../../src/engine/naszywkiReprezentacji";
-import type { EdycjaKadr } from "../../../../src/engine/pilki";
+import type { RozgrywkaR } from "../../../../src/engine/naszywkiReprezentacji";
 import type { StanGry } from "../../../../src/engine/types";
 import type { NaszywkiProjektu } from "../../../../src/ui/three/wzorStroju";
+
+/** Edycja turnieju kadr: wpis katalogu rozgrywek, rok i etap (np. „finał”). */
+export interface EdycjaKadr { wpis: RozgrywkaR; rok: number; etap?: string }
 
 /** Naszywka edycji na prawy rękaw (jedna) albo null, gdy rozgrywki jej nie mają (towarzyski). */
 export function naszywkiEdycji(s: StanGry, e: EdycjaKadr): NaszywkiProjektu | null {
