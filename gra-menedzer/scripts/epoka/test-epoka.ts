@@ -60,6 +60,7 @@ function symuluj(scNazwa: string): Wynik {
     if (!st || st.s !== prz) { bledy.push(`sezon ${prz}: brak statystyk epoki (przejście epoki nie zadziałało)`); continue; }
     const z = Object.entries(st.zmiany).filter(([, n]) => n).map(([r, n]) => `${r} ${n}`).join(", ");
     wiersze.push(`| ${prz}/${String((prz + 1) % 100).padStart(2, "0")} | ${st.wPiramidzie} | ${st.rozmiary.join("·")} | ${st.zawodnicy} | ${st.sredniWiek} | ${st.u21}% | ${st.wychowankowie}% | ${st.emerytury} | ${st.debiuty} | ${z} |`);
+    if (st.zmiany.korekta) bledy.push(`${prz}: strażnik musiał poprawić ligi (${st.zmiany.korekta}×)`); // naprawa w grze = błąd w awansach i spadkach
     const sz = strazEpoki(s);
     for (const o of sz.ostrzezenia) ostrzezenia.push(`${prz}: ${o}`);
     for (const k of sz.korekty) bledy.push(`${prz}: korekta strażnika po przejściu: ${k}`);

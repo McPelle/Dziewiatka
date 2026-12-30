@@ -2386,7 +2386,7 @@ function klubZWojewodztwa(s: StanGry, woj: string, poziom: number, zrodla: strin
   const poza = Object.values(s.kluby).filter((k) => k.pozaPiramida && !k.wycofany && !k.rezerwaDla && !/\s(II|III|IV)(\s|$)/.test(k.nazwa) && wojKlubu(k) === woj && !wGrze.has(k.nazwa));
   if (poza.length) { const k = [...poza].sort((a, b) => b.renoma - a.renoma)[Math.min(poza.length - 1, losInt(0, 2))]; return wprowadzKlub(s, k, poziom); }
   for (const lg of zrodla) {
-    const dane = klubyLigiZDanych(lg).filter((d) => !wGrze.has(d.nazwa) && !/\s(II|III|IV)(\s|$)/.test(d.nazwa) && (wojKlubu(d) === woj || !wojKlubu(d)));
+    const dane = klubyLigiZDanych(lg).filter((d) => !wGrze.has(d.nazwa) && !wycofanyKlub(s, d.nazwa) && !/\s(II|III|IV)(\s|$)/.test(d.nazwa) && (wojKlubu(d) === woj || !wojKlubu(d)));
     if (dane.length) return wprowadzKlub(s, dane[losInt(0, Math.min(dane.length - 1, 4))], poziom);
   }
   return null;
@@ -2394,7 +2394,7 @@ function klubZWojewodztwa(s: StanGry, woj: string, poziom: number, zrodla: strin
 /** Klub z innej grupy III ligi (zwycięzca baraży spoza symulacji). */
 function klubZGrupy(s: StanGry, grupy: string[], poziom: number): string | null {
   const wGrze = new Set([...s.ligi.flatMap((l) => l.kluby).map((id) => s.kluby[id]?.nazwa), ...wprowadzoneTeraz]);
-  const dane = tasuj(grupy.flatMap((g) => klubyLigiZDanych(g))).filter((d) => !wGrze.has(d.nazwa) && !/\s(II|III|IV)(\s|$)/.test(d.nazwa));
+  const dane = tasuj(grupy.flatMap((g) => klubyLigiZDanych(g))).filter((d) => !wGrze.has(d.nazwa) && !wycofanyKlub(s, d.nazwa) && !/\s(II|III|IV)(\s|$)/.test(d.nazwa));
   return dane.length ? wprowadzKlub(s, dane[0], poziom) : null;
 }
 
@@ -2537,7 +2537,7 @@ function wprowadzKlub(s: StanGry, d: { nazwa: string; skrot: string; miasto: str
   const wojDocel = (() => { const w = wojLigi(s.ligi[poziom - 1]?.nazwa ?? ""); return w && w.length === 1 ? w[0] : undefined; })();
   const stary = Object.values(s.kluby).find((k) => k.nazwa === d.nazwa && k.pozaPiramida);
   if (stary) {
-    stary.pozaPiramida = false; stary.poziom = poziom; if (!stary.woj && wojDocel) stary.woj = wojDocel;
+    stary.pozaPiramida = false; stary.wycofany = undefined; /* 2.1.28: kto wraca do ligi, nie jest już wycofany — inaczej klub AI nie dobierał zawodników i po kilku sezonach miał jednego */ stary.poziom = poziom; if (!stary.woj && wojDocel) stary.woj = wojDocel;
     delete (stary as Klub & { goscPP?: number }).goscPP; // B2 (2.1.22): klub w piramidzie nie jest już gościem PP
     if (stary.zawodnicy.length < 15) { for (const poz of KADRA) { const z = nowyZawodnik(s, poziom, poz); z.klubId = stary.id; stary.zawodnicy.push(z.id); } nadajNumery(s, stary); }
     return stary.id;

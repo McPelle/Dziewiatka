@@ -23,6 +23,7 @@ export function strazEpoki(s: StanGry, e?: StanEpoki): RaportStrazy {
       const k = s.kluby[id];
       if (k.poziom !== i + 1) { korekty.push(`${k.nazwa}: poziom ${k.poziom} → ${i + 1}`); k.poziom = i + 1; }
       if (k.pozaPiramida && id !== s.mojKlub) { korekty.push(`${k.nazwa}: oznaczony jako poza piramidą, a gra w ${l.nazwa}`); k.pozaPiramida = false; }
+      if (k.wycofany && id !== s.mojKlub) { korekty.push(`${k.nazwa}: oznaczony jako wycofany, a gra w ${l.nazwa}`); k.wycofany = undefined; } // stare zapisy: klub odzyskuje nabór zawodników
     }
     const typ = s.rozmiaryStart?.[i] ?? l.kluby.length;
     const n = l.kluby.length;
