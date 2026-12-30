@@ -129,6 +129,12 @@ export function halowkiZRejestru(o: OsobaSprzetu, ctx: Partial<KontekstSprzetu> 
 export function halowkiOsoby(id: string | undefined): { kolor: string; akcent: string; wzor: WzorButa3d } | null {
   const o = id ? INFO.get(id) : undefined; if (!o) return null; try { const b = halowkiZRejestru(o); return { kolor: b.kolorystyka.baza, akcent: b.kolorystyka.akcent, wzor: wzorButa3d(b) }; } catch { return null; }
 }
+/** 2.2.0: zwykłe buty sportowe osoby w dresie (rezerwowy, sztab, asystent klubowy) — niski but z płaską gumą z tego samego generatora: marka, szwy, panele i sznurówki zamiast gładkiej bryły.
+ *  Kolor cholewki zostaje z ubioru; spokojna wersja (bez mocnego wzoru), bo to buty codzienne. MODEL. */
+export function butySportoweOsoby(ziarno: number, kolor?: string): WzorButa3d {
+  const dna = (Math.imul(ziarno | 0, 2654435761) ^ 0x5bd1e995) >>> 0, b = butyZawodnika({ id: `sport${dna}`, dna, wiek: 30, poziom: 3, umiej: 55 } as OsobaSprzetu, { sezon: 2026 } as KontekstSprzetu), w = wzorButa3d({ ...b, kroj: "niski" } as SprzetButow);
+  return { ...w, kroj: 0, skarpeta: false, sila: Math.min(w.sila, 0.25), wykonczenie: 0, sznurowki: undefined, ...(kolor ? { drugi: jasnosc(kolor) > 0.5 ? "#4a5058" : "#8d939c", kolnierz: kolor, znakKolor: znakKontrast(w.znakKolor ?? kolor, kolor) } : {}) };
+}
 /** Podeszwa pary słowami na kartę „Strój i sprzęt”: układ kołków modelu i kolory spodu — to samo rysuje model 3D. */
 export function opisSpodu(b: SprzetButow, rodzaj: SprzetButow["szafka"][number]): string {
   const k = koloryPary(b, rodzaj), n = (c: string, f?: "m" | "d") => nazwaBarwy(c, f), jeden = n(k.plyta) === n(k.druga), sp = k.tryb === 3 ? `półprzezroczysty, ${n(k.plyta, "m")}` : !k.tryb || jeden ? n(k.plyta, "m") : k.tryb === 1 ? `${n(k.plyta, "m").replace(/y$/, "o").replace(/ki$/, "ko")}-${n(k.druga, "m")}` : `przechodzi z ${n(k.plyta, "d")} w ${n(k.druga, "m")}`;
