@@ -361,7 +361,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       await porcja(); if (anul) return;
       // [mecz3d] 2.1.24: hak otoczenia (sesja 7 — ludzie poza boiskiem, flagi, oprawy; mecz3d/haki.ts): raz po stadionie, klatka niżej
       fz("d_zbudujStadion"); const otoczenie = zalozOtoczenie({ scena, s, m, stadion: stad.grupa, boisko: { dl: BOISKO.dl, sz: BOISKO.sz }, profil: lekka ? "lekki" : "pelny",
-        jakosc: reg.jakosc.nazwa === "minimalna" ? 0 : reg.jakosc.nazwa === "niska" ? 1 : reg.jakosc.nazwa === "średnia" ? 2 : 3, noc, pogoda: pogodaW, data: dataSceny, hala: !!HALA, powtorkaAkcji: !!o.powtorkaAkcji });
+        jakosc: reg.jakosc.nazwa === "minimalna" ? 0 : reg.jakosc.nazwa === "niska" ? 1 : reg.jakosc.nazwa === "średnia" ? 2 : 3, noc, pogoda: pogodaW, data: dataSceny, hala: !!HALA, ...(HALA ? { druzyny: ([0, 1] as const).map((i) => ({ nazwa: HALA.h.nazwy[i], herb: (() => { try { return HALA.h.projekt?.(i)?.herb; } catch { return null; } })() })) } : {}), powtorkaAkcji: !!o.powtorkaAkcji });
       fz("d_otoczenieZalozone"); await porcja(); if (anul) return;
       // budowa otoczenia porcjami (S7: ludzie → flagi → oprawy → race → reżyser trybun i most dźwięku) — przed pierwszą klatką
       { let i = 0; for (const f of otoczenie.kroki) { f(); fz(`d_otoczenieKrok${i++}`); await porcja(); if (anul) return; } }
