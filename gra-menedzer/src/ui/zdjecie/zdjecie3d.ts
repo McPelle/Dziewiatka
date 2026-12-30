@@ -89,14 +89,19 @@ export function sluchajPodgladu(we: WejscieZdjecia3D, f: (uri: string) => void):
   return () => { const z = sluchacze.get(k); if (!z) return; z.delete(f); if (!z.size) sluchacze.delete(k); };
 }
 
-/** Wstępne ładowanie (ekran klubu): kod sceny i modele postaci — w tle, po chwili bezczynności. Opcjonalnie od razu render zdjęcia. */
+/** Telefon i tablet: dotyk jako główne wejście. */
+const dotykowe = () => { try { return window.matchMedia("(pointer: coarse)").matches; } catch { return false; } };
+
+/** Wstępne ładowanie (ekran klubu): kod sceny i modele postaci — w tle, po chwili bezczynności. Opcjonalnie od razu render zdjęcia.
+ *  2.2.0 (WY2): na telefonie i tablecie sam render dopiero po otwarciu okna (szkic od razu, potem podgląd i pełny obraz) — ponad
+ *  20 postaci 4K budowanych w tle zacinało Klub po 7 s od wejścia, zadaniami po 1–3 s. Gotowe zdjęcie i tak zostaje w pamięci. */
 export function przygotujZdjecie3D(we?: () => WejscieZdjecia3D | null, opoznienie = 2500): () => void {
   let anuluj = false;
   const t = setTimeout(() => {
     const idle = (f: () => void) => { const w = window as unknown as { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => void }; if (w.requestIdleCallback) w.requestIdleCallback(f, { timeout: 3000 }); else setTimeout(f, 50); };
     idle(() => {
       if (anuluj) return;
-      void zaladuj().then((sc) => sc.rozgrzej()).then(() => { if (anuluj || !we) return; const x = we(); if (x) idle(() => { if (!anuluj) void zdjecie3D(x); }); }).catch(() => undefined);
+      void zaladuj().then((sc) => sc.rozgrzej()).then(() => { if (anuluj || !we || dotykowe()) return; const x = we(); if (x) idle(() => { if (!anuluj) void zdjecie3D(x); }); }).catch(() => undefined);
     });
   }, opoznienie);
   return () => { anuluj = true; clearTimeout(t); };

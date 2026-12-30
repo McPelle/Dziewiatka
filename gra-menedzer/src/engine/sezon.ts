@@ -2084,7 +2084,7 @@ function tydzien(s: StanGry) {
   }
   // Aktywacja KLAUZULI WYKUPU Twojego zawodnika przez bogatszy/wyżej grający klub — klub nie może zablokować.
   if (oknoOtwarte(s) && szansa(0.16) && moj.zawodnicy.length > 15) {
-    const zKl = moj.zawodnicy.map((id) => s.zawodnicy[id]).filter((z) => z.klauzula && !z.macierzysty && z.id !== s.karieraZawodnika?.zawodnikId); // 2.0.2: odstępne zawodnika kariery to oferta w engine/kontrakty (decyduje gracz), nie przymusowy transfer
+    const zKl = moj.zawodnicy.map((id) => s.zawodnicy[id]).filter((z) => z.klauzula && !z.macierzysty && !z.przyszlyKlub && z.id !== s.karieraZawodnika?.zawodnikId); // 2.0.2: odstępne zawodnika kariery to oferta w engine/kontrakty (decyduje gracz), nie przymusowy transfer
     if (zKl.length) {
       const zz = s.zawodnicy[wybierz(zKl.map((z) => z.id))];
       const kwota = zz.klauzula!;
@@ -2386,7 +2386,7 @@ function klubZWojewodztwa(s: StanGry, woj: string, poziom: number, zrodla: strin
   const poza = Object.values(s.kluby).filter((k) => k.pozaPiramida && !k.wycofany && !k.rezerwaDla && !/\s(II|III|IV)(\s|$)/.test(k.nazwa) && wojKlubu(k) === woj && !wGrze.has(k.nazwa));
   if (poza.length) { const k = [...poza].sort((a, b) => b.renoma - a.renoma)[Math.min(poza.length - 1, losInt(0, 2))]; return wprowadzKlub(s, k, poziom); }
   for (const lg of zrodla) {
-    const dane = klubyLigiZDanych(lg).filter((d) => !wGrze.has(d.nazwa) && !/\s(II|III|IV)(\s|$)/.test(d.nazwa) && (wojKlubu(d) === woj || !wojKlubu(d)));
+    const dane = klubyLigiZDanych(lg).filter((d) => !wGrze.has(d.nazwa) && !wycofanyKlub(s, d.nazwa) && !/\s(II|III|IV)(\s|$)/.test(d.nazwa) && (wojKlubu(d) === woj || !wojKlubu(d)));
     if (dane.length) return wprowadzKlub(s, dane[losInt(0, Math.min(dane.length - 1, 4))], poziom);
   }
   return null;
@@ -2394,7 +2394,7 @@ function klubZWojewodztwa(s: StanGry, woj: string, poziom: number, zrodla: strin
 /** Klub z innej grupy III ligi (zwycięzca baraży spoza symulacji). */
 function klubZGrupy(s: StanGry, grupy: string[], poziom: number): string | null {
   const wGrze = new Set([...s.ligi.flatMap((l) => l.kluby).map((id) => s.kluby[id]?.nazwa), ...wprowadzoneTeraz]);
-  const dane = tasuj(grupy.flatMap((g) => klubyLigiZDanych(g))).filter((d) => !wGrze.has(d.nazwa) && !/\s(II|III|IV)(\s|$)/.test(d.nazwa));
+  const dane = tasuj(grupy.flatMap((g) => klubyLigiZDanych(g))).filter((d) => !wGrze.has(d.nazwa) && !wycofanyKlub(s, d.nazwa) && !/\s(II|III|IV)(\s|$)/.test(d.nazwa));
   return dane.length ? wprowadzKlub(s, dane[0], poziom) : null;
 }
 
@@ -2543,7 +2543,7 @@ function wprowadzKlub(s: StanGry, d: { nazwa: string; skrot: string; miasto: str
   const wojDocel = (() => { const w = wojLigi(s.ligi[poziom - 1]?.nazwa ?? ""); return w && w.length === 1 ? w[0] : undefined; })();
   const stary = Object.values(s.kluby).find((k) => k.nazwa === d.nazwa && k.pozaPiramida);
   if (stary) {
-    stary.pozaPiramida = false; stary.poziom = poziom; if (!stary.woj && wojDocel) stary.woj = wojDocel;
+    stary.pozaPiramida = false; stary.wycofany = undefined; /* 2.1.28: kto wraca do ligi, nie jest już wycofany — inaczej klub AI nie dobierał zawodników i po kilku sezonach miał jednego */ stary.poziom = poziom; if (!stary.woj && wojDocel) stary.woj = wojDocel;
     delete (stary as Klub & { goscPP?: number }).goscPP; // B2 (2.1.22): klub w piramidzie nie jest już gościem PP
     if (stary.zawodnicy.length < 15) { for (const poz of KADRA) { const z = nowyZawodnik(s, poziom, poz); z.klubId = stary.id; stary.zawodnicy.push(z.id); } nadajNumery(s, stary); }
     return stary.id;
@@ -3025,6 +3025,25 @@ function nowySezonWlasciwy(s: StanGry, ostatniDzien?: Date) {
     const wymuszone = (bz?.wymuszonySpadek ?? []).map((id) => kandydaci.includes(id) ? id : [...kandydaci].reverse().find((x) => !spadaja.includes(x) && x !== s.mojKlub)).filter((x): x is string => !!x);
     if (bz) bz.wymuszonySpadek = wymuszone;
     for (const id of wymuszone) if (!spadaja.includes(id)) { const zw = spadaja.find((x) => !(bz?.wymuszonySpadek ?? []).includes(x)); spadaja = [...spadaja.filter((x) => x !== zw), id]; }
+    // 2.1.28: liczebność lig centralnych i III ligi stała także wtedy, gdy zabraknie mistrzów pozostałych grup (po kilkunastu sezonach
+    // wszystkie kluby z danych grają już w piramidzie — 2. Liga topniała 18 → 4) albo liga wyżej oddała inną liczbę drużyn niż zwykle
+    // (18 → 19). Wolne miejsce zajmuje najwyżej sklasyfikowana drużyna ligi niżej (najpierw z licencją), nadmiar spada z dołu tabeli.
+    if (i <= 3) {
+      spadaja = spadaja.filter((id) => !wGore[i].includes(id)); // kto awansował wyżej, nie spada
+      const zostaje = new Set([...nowe[i].filter((id) => !spadaja.includes(id)), ...awansuja, ...wirtualni]);
+      let brak = (s.rozmiaryStart?.[i] ?? gorna.length) - zostaje.size;
+      if (brak > 0) {
+        const chetni = dolnaE.filter((x) => !awansuja.includes(x) && !zostaje.has(x)), zLic = chetni.filter((x) => !brakLicencjiNaAwansKlubu(s, x));
+        const wchodza = [...zLic, ...chetni.filter((x) => x !== s.mojKlub && !zLic.includes(x))].slice(0, Math.min(brak, Math.max(0, dolnaE.length - awansuja.length - 2)));
+        dodatkoweAwanse = [...dodatkoweAwanse, ...wchodza]; awansuja = [...awansuja, ...wchodza]; wGore[i + 1] = awansuja;
+        if (wchodza.includes(s.mojKlub)) wiadomosc(s, `🎉 Awans z ${dolna.indexOf(s.mojKlub) + 1}. miejsca — piętro wyżej (${s.ligi[i].nazwa}) zwolniło się miejsce.`);
+      }
+      for (const id of [...kandydaci].reverse()) {
+        if (brak >= 0) break;
+        if (id === s.mojKlub || spadaja.includes(id)) continue;
+        spadaja = [...spadaja, id]; brak++;
+      }
+    }
     if (s.mojKlub && awansBaraz.includes(s.mojKlub)) wiadomosc(s, "🎉 Awans przez baraże!");
     if (s.mojKlub && spadekBaraz.includes(s.mojKlub)) wiadomosc(s, "💔 Spadek po przegranym barażu o utrzymanie.");
     // generatorAwansowSpadkow: awans spoza strefy regulaminowej (rezerwy wyżej w tabeli, uzupełnienie wolnych miejsc) — rejestr
@@ -5207,6 +5226,7 @@ export function przyjmijOferte(s: StanGry, idx: number): string | null {
   if (!z || z.klubId !== moj.id || !moj.zawodnicy.includes(z.id)) { s.oferty.splice(idx, 1); return "Oferta nieaktualna — zawodnik nie jest już w Twoim klubie."; }
   if (!oknoOtwarte(s)) return "Okno transferowe jest zamknięte — sprzedaż możliwa w następnym oknie.";
   if (z.macierzysty) return `${z.nazwisko} jest u Was na wypożyczeniu — nie możesz go sprzedać.`;
+  if (z.przyszlyKlub) return `${z.nazwisko} podpisał już umowę wstępną z innym klubem — latem odejdzie za darmo, sprzedać go już nie można.`; // 2.1.28
   { const bp = blokadaOdejsciaPolaka(s, moj.id, z); if (bp) return `⛔ ${bp} Najpierw pozyskaj innego zawodnika z polskim obywatelstwem.`; } // B3: VIII/124 § 35 ust. 8 — jak kluby AI
   const ulubiony = ulubieniecTrybun(s, z, moj.id); // wychowanek-ulubieniec → sprzedaż rozgniewa trybuny
   const kupiec = s.kluby[o.klubId];

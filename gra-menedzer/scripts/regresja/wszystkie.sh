@@ -114,6 +114,40 @@ lowca-bledow/test_lataka13.ts
 lowca-bledow/test_lataka14.ts
 lowca-bledow/test_lataka162.ts
 lowca-bledow/test_lataka163.ts
+przepisy-dlaczego/tester.ts
+analiza-przerwy/tester.ts
+sterowanie-dotyk/tester.ts
+umowy-wstepne/tester.ts
+opaska-kapitana/tester.ts
+klauzule-kontraktow/tester.ts
+wypozyczenia-zagranica/tester.ts
+macierzysty-odszkodowanie/tester.ts
+mecz3d-otoczenie/tester.ts
+pogoda-swiatlo/tester.ts
+sprzedaz-z-przymusu/tester.ts
+komplet-meczowy/tester.ts
+naszywki-meczu/tester.ts
+karta-meczu/tester.ts
+kalendarz-zmiana-klubu/tester.ts
+stadion-baza/tester.ts
+okres-przygotowawczy/tester.ts
+puchary-europejskie/tester.ts
+talenty/tester.ts
+taktyka/tester.ts
+taktyka-p31/tester.ts
+twarze-mecz/tester.ts
+epoka/test-epoka.ts
+rozgrywki/baraze.ts
+mecz3d/nicNieGinie.ts
+audyt-szkolenia/obozy.ts
+audyt-szkolenia/kondycjaAnalityk.ts
+audyt-szkolenia/skautingMlodziezy.ts
+audyt-szkolenia/licencjeSztabu.ts
+audyt-szkolenia/sztabPozaPiramida.ts
+latka19/test-prezesi.ts
+latka19/test-powrot-klubu.ts
+latka19/test-tymczasowi.ts
+latka19/test-zycie-ciaglosc.ts
 regresja/tester.ts
 L
 )
@@ -121,7 +155,7 @@ if [ $# -gt 0 ]; then F=$(printf '%s\n' "$@" | paste -sd'|'); LISTA=$(echo "$LIS
 jeden() { # $1 = wpis listy
   local w="$1" t s r o; t=${w%% *}; s=$(date +%s); o="$TMPR/$(echo "$t" | tr '/' '_').out"
   # 20 sezonów dzień po dniu trwa na 4 rdzeniach ok. 45 min — dłuższy limit zamiast skracania testu
-  local lim=1500; case "$t" in *test_starzenie.ts) lim=4500 ;; esac
+  local lim=1500; case "$t" in *test_starzenie.ts|*test-zycie-ciaglosc.ts|*skautingMlodziezy.ts|*stadion-baza/tester.ts|*twarze-mecz/tester.ts|taktyka/tester.ts|kalendarz-zmiana-klubu/tester.ts|*licencjeSztabu.ts) lim=4500 ;; *test-epoka.ts) lim=14400 ;; esac
   # shellcheck disable=SC2086
   TMPDIR="$TMPR" KZ_TMP="$TMPR" timeout "$lim" npx tsx scripts/$w > "$o" 2>&1; r=$?
   { echo "== $t EXIT $r ($(( $(date +%s)-s ))s)"; [ $r -ne 0 ] && tail -25 "$o" | sed 's/^/   | /'; } | tee -a "$LOG"
@@ -129,6 +163,7 @@ jeden() { # $1 = wpis listy
   rm -f "$o"; return 0
 }
 export -f jeden; export TMPR LOG
+export DZ_STARE_ZAPISY="${DZ_STARE_ZAPISY:-/tmp/dz-stare-zapisy}" # stare zapisy leżą poza katalogiem tymczasowym przebiegu
 [ -n "$LOG" ] || LOG="$TMPR/dziennik.log"
 if [ "${WZNOW:-0}" = 1 ] && [ -s "$LOG.zielone" ]; then
   cp "$LOG" "$LOG.przerwany-$(date +%s)"; ZOST=$(echo "$LISTA" | grep -vxFf "$LOG.zielone" || true)

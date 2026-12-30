@@ -1,7 +1,7 @@
 // 2.2.0: płótna kibiców na meczach reprezentacji w hali i na plaży — wiszą na balustradzie trybuny naprzeciw kamery (potem na końcowych), od gospodarzy do gości.
 // Zestaw jak na stadionie (engine/flagiKadry): biało-czerwone płótna z klubów i miast, zagranica wg zdjęć albo zwykłe flagi kraju. Jeden atlas i jedna siatka na trybunę.
 import * as THREE from "three";
-import { BufferGeometryUtils } from "three/examples/jsm/Addons.js";
+import * as BufferGeometryUtils from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { Flaga } from "../../engine/flagi";
 import { flagiKadry } from "../../engine/flagiKadry";
 import { flagaSvg } from "../../engine/reprezentacjeZagraniczne";

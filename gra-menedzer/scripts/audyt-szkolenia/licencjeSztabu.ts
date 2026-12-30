@@ -214,7 +214,7 @@ let poSezonie: StanGry | undefined;
   // (a) rotacja po wygasłej umowie — mini-stan z jednym klubem AI Ekstraklasy, 400 prób
   const proby = 400; let ponizej = 0, rotacji = 0;
   const klubAI = { id: "ai", nazwa: "AI", poziom: 1, kasa: 0, zawodnicy: [], sztab: {} } as unknown as Klub;
-  const mini = { kluby: { ai: klubAI, gracz: { id: "gracz", poziom: 1, sztab: {} } }, mojKlub: "gracz", sezon: 2030, kolejka: 0, licznikId: 1, wiadomosci: [], sztabWolni: [], kadrySam: true } as unknown as StanGry;
+  const mini = { kluby: { ai: klubAI, gracz: { id: "gracz", poziom: 1, sztab: {} } }, ligi: [{ kluby: ["ai", "gracz"], terminarz: Array.from({ length: 34 }, () => []) }] /* Ekstraklasa: 34 kolejki — limit budżetu sztabu AI liczy pensje na kolejkę */, mojKlub: "gracz", sezon: 2030, kolejka: 0, licznikId: 1, wiadomosci: [], sztabWolni: [], kadrySam: true } as unknown as StanGry;
   for (let i = 0; i < proby; i++) {
     obsadzSztabKlubu(mini, klubAI);
     const a = klubAI.sztab!.asystent!; a.kontraktTyp = "zawodowy"; a.kontraktDo = mini.sezon - 1; a.wiek = 40;

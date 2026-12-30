@@ -7,6 +7,7 @@ import * as THREE from "three";
 import type { Klub, StanGry } from "../../engine/types";
 import { barwyKlubu } from "../../data/barwy";
 import { bramka, uproscMaterialy } from "./stadion3d";
+import { siatkaDlaStadionu, siatkaTreningowa } from "./siatkaBramki";
 import { lekkaGrafika } from "./Stadion3DWidok";
 import { K, st } from "../styl";
 import { startujScene } from "./renderer/scenaZywa";
@@ -72,6 +73,7 @@ export function BazaTreningowa3D({ s, klub, wysokosc }: { s: StanGry | null; klu
     scena.add(slonce);
     const grupa = new THREE.Group(); scena.add(grupa);
     const [kol1, kol2] = barwyKlubu(klub.nazwa);
+    const siatkaTr = siatkaTreningowa(siatkaDlaStadionu(s, klub), "boczne");
     // ——— wspólne materiały ———
     const M = {
       teren: ZIELEN("#6f8f4a"), asfalt: new THREE.MeshStandardMaterial({ color: 0x4a4d52, roughness: 0.95 }), chodnik: new THREE.MeshStandardMaterial({ color: 0xb9b4aa, roughness: 0.95 }),
@@ -102,7 +104,7 @@ export function BazaTreningowa3D({ s, klub, wysokosc }: { s: StanGry | null; klu
       if (r === "sztuczna") plaski(dl + 8, sz + 8, M.chodnik, x, z, 0.03); // opaska wokół sztucznej murawy
       plaski(dl, sz, matBoiska(r, dl, sz), x, z, 0.08);
       for (const k of [-1, 1] as const) {
-        const b = bramka(k, false); b.position.set(x + k * dl / 2, 0, z); if (o.male) b.scale.set(0.7, 0.8, 0.68); grupa.add(b);
+        const b = bramka(k, true, siatkaTr.kolor, siatkaTr); b.position.set(x + k * dl / 2, 0, z); if (o.male) b.scale.set(0.7, 0.8, 0.68); grupa.add(b);
         if (o.pilkochwyty) { const n = new THREE.Mesh(new THREE.PlaneGeometry(sz * 0.7, 6), M.siatka); n.position.set(x + k * (dl / 2 + 4), 3, z); n.rotation.y = Math.PI / 2; grupa.add(n); for (const zz of [-sz * 0.35, sz * 0.35]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 6, 5), M.stal); p.position.set(x + k * (dl / 2 + 4), 3, z + zz); grupa.add(p); } }
       }
       if (o.plot) { // niski płotek (barierka) wokół
