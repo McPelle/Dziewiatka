@@ -94,7 +94,7 @@ export function Osrodek3D({ s, klub, wysokosc }: { s: StanGry | null; klub: Klub
       (sz.czyRysowac(performance.now()) && sz.klatka(scena, cam)); klatki++;
     };
     raf = requestAnimationFrame(petla);
-    (window as any).__dzOsrodek = { plan, ujecie: ustawUjecie, info: () => ({ klatki, wywolania: renderer.info.render.calls, trojkaty: renderer.info.render.triangles, sprzet: plan.sprzet.length }) };
+    (window as any).__dzOsrodek = { plan, ujecie: ustawUjecie, zbliz: (x: number, z: number, o: number, k = 0.9) => { celDocelowy = new THREE.Vector3(x, 0.8, z); odlDocelowa = o; wysDocelowa = 0.3; kat = k; auto = false; }, info: () => ({ klatki, wywolania: renderer.info.render.calls, trojkaty: renderer.info.render.triangles, sprzet: plan.sprzet.length }) };
     const resize = () => { renderer.setSize(W(), H()); cam.aspect = W() / H(); cam.updateProjectionMatrix(); };
     window.addEventListener("resize", resize); setTimeout(resize, 60);
     return () => {
