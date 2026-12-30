@@ -22,6 +22,8 @@ import { premiePunktoweKolejki } from "../../src/engine/kontrakty/zapisy";
 import { sumaPremiiMeczu, zbierajPremieMeczu } from "../../src/engine/kontrakty/premieMeczu";
 import { swiatDlaKreatora, klubyStartowe, stworzKariereZawodnika, mojZawodnik, dalejDzienZawodnika } from "../../src/engine/karieraZawodnika";
 import { decyzjaMedyczna, przetworzNegocjacje, zaproponujKontrakt, zlozOferte, type WarunkiKontraktu } from "../../src/engine/transfery";
+import { prowizjaAgentaDla } from "../../src/engine/generatorRynku/agenci";
+import { koniecUmowy } from "../../src/engine/swiat";
 import { premieUmowy, premieUmowyAI } from "../../src/engine/aiKlubu/premieUmowy";
 import { migawkaZapisow, rozliczZapisySezonu, ustawZapisy, zapisyZawodnika } from "../../src/engine/kontrakty/zapisy";
 import { prawaZeSprzedazy } from "../../src/engine/rynekTransferowy/prawaZeSprzedazy";
@@ -96,7 +98,8 @@ function scenariusz(ziarno: number) {
   { const z = zKlubu(B, 1); z.odsprzedaz = { klubId: C.id, proc: 20 };
     const c0 = C.kasa, b0 = B.kasa;
     wykonajTransferAI(s, z, B, C, { kwota: 100_000, typ: "kupno" }, rng("t2b"));
-    ok(C.kasa - c0 === -100_000 && B.kasa - b0 >= 90_000 && !z.odsprzedaz, `powrót do beneficjenta: bez wypłaty sam sobie, klauzula wygasła (C ${C.kasa - c0}, B ${B.kasa - b0})`);
+    const prow = z.agent ? prowizjaAgentaDla(z.agent, z.pensja, [1, 2, 3, 4, 5].find((l) => koniecUmowy(s, l, z.wiek) === z.kontraktDo) ?? NaN, z) : 0; // P71 (2.1.28): kupujący AI płaci agentowi zawodnika jak gracz
+    ok(C.kasa - c0 === -100_000 - prow && B.kasa - b0 >= 90_000 && !z.odsprzedaz, `powrót do beneficjenta: bez wypłaty sam sobie, klauzula wygasła (C ${C.kasa - c0}, w tym prowizja agenta ${prow}, B ${B.kasa - b0})`);
     const z0 = zKlubu(D, 3); z0.odsprzedaz = { klubId: m.id, proc: 20 };
     wykonajTransferAI(s, z0, D, A, { kwota: 0, typ: "wolny" }, rng("t2c"));
     ok(z0.odsprzedaz?.klubId === m.id, "transfer bez kwoty (wolny): klauzula czeka na płatny transfer"); delete z0.odsprzedaz; }

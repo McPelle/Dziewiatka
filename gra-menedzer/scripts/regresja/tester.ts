@@ -204,6 +204,50 @@ sekcja("2.0.0", "kariera zawodnika: postać gracza bez klubu nie trafia do klubu
 });
 
 // ─────────────────────────────────────────────── każda wydana wersja ───────────────────────────────────────────────
+sekcja("2.1.21", "czerwone kartki zależne od poziomu ligi — ta sama tabela w symulacji i na żywo", async () => {
+  const fs = await import("node:fs"); const path = await import("node:path");
+  const { KALIBRACJA } = await import("../../src/engine/kalibracja");
+  const T = KALIBRACJA.kartki.czerwoneSzczebla;
+  ok(T.length === 9 && T[1] > T[2] && T[2] > T[3] && T[0] < T[1], `współczynnik czerwonych wg szczebla: ${T.join(" / ")}`);
+  const src = (f: string) => fs.readFileSync(path.join(__dirname, "../../src/engine", f), "utf8");
+  ok(["mecz.ts", "meczNaZywo.ts"].every((f) => src(f).includes("czerwoneSzczebla")), "oba silniki meczu czytają tę samą tabelę");
+});
+
+sekcja("2.1.25", "rozmowa o stałych fragmentach: wybór na mecz ≠ rola na dwa miesiące, bez drugiej takiej prośby", async () => {
+  const P = await import("../../src/engine/szatnia/prosby"); const { stanSzatni, dzienGry } = await import("../../src/engine/szatnia/stan");
+  const s = swiat(2125, 1); const zid = s.taktyka.sklad.find((id) => s.zawodnicy[id]?.poz === "NAP")!;
+  const pr = { temat: "rola", rola: "karne" } as never;
+  s.wykonawcy = { ...(s.wykonawcy ?? {}), karne: zid }; s.taktyka.auto = true;
+  ok(P.faktyProsby(s, zid, pr, "spokojnie").przedluzenieSfg === true && !P.ocenProsbe(s, zid, pr).blokada, "wykonawca wybrany na jeden mecz może prosić o rolę na stałe (rozmowa o przedłużeniu)");
+  const U = stanSzatni(s).ustalenia; U[zid] = [...(U[zid] ?? []), { typ: "sfg", rodzaj: "karne", doDnia: dzienGry(s) + 60 } as never];
+  ok(!!P.ocenProsbe(s, zid, pr).blokada, `ustalona rola blokuje drugą prośbę („${P.ocenProsbe(s, zid, pr).blokada}”)`);
+  U[zid] = [{ typ: "sfg", rodzaj: "karne", doDnia: dzienGry(s) } as never];
+  ok(!P.ocenProsbe(s, zid, pr).blokada, "po upływie dwóch miesięcy można prosić znowu");
+});
+
+sekcja("2.1.26", "stadion Lecha: niebieskie krzesełka i jasny dach", async () => {
+  const { ksztaltStadionu } = await import("../../src/data/ksztaltyStadionow");
+  const k = ksztaltStadionu("Lech Poznań"); const j = JSON.stringify(k ?? {});
+  const kolory = (j.match(/#[0-9a-f]{6}/gi) ?? []); const nieb = kolory.filter((c) => parseInt(c.slice(5, 7), 16) > parseInt(c.slice(1, 3), 16) + 40);
+  ok(nieb.length >= 4, `krzesełka w odcieniach niebieskiego (${nieb.join(", ")})`);
+  const d = /"dachKolor":"#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})"/i.exec(j);
+  ok(!!d && [1, 2, 3].every((i) => parseInt(d[i], 16) > 190), `dach jasny (${d?.[0] ?? "brak"})`);
+});
+
+sekcja("2.1.27", "plaża: letni ubiór kibiców z temperatury", async () => {
+  const U = await import("../../src/ui/three/zasoby/ubiorKibicow");
+  ok(U.zimaZTemperatury(25) === 0 && U.zimaZTemperatury(3) === 1, "25 °C — bez zimowych ubrań, 3 °C — zimowe");
+  ok(U.czapkiZDaty(new Date(2026, 6, 15)) === 0, "lipiec — bez zimowych czapek");
+  ok("uLato" in U.U_UBIOR, "letni ubiór tłumu (szorty, klapki) w shaderze trybun");
+});
+
+sekcja("2.1.28", "prawdziwy rok założenia ośmiu klubów", async () => {
+  const { rokZalozenia } = await import("../../src/data/zalozenie");
+  const R: [string, number][] = [["Farmacja Tarchomin", 1948], ["Legsad Kościelec", 1993], ["Partyzant Leszno", 1934], ["Polonia Andrzejów", 1947], ["Sparta Zebrzydowa", 1951], ["Stal Pleszew", 1927], ["Walka Kosów", 2001], ["Soła Łęki", 1949]];
+  const zle = R.filter(([n, r]) => rokZalozenia(n) !== r);
+  ok(zle.length === 0, `8 klubów z rokiem z oficjalnej strony (złe: ${zle.map((x) => x[0]).join(", ") || "0"})`);
+});
+
 sekcja("wszystkie", "każda wydana wersja ma w MAPA.md wiersz na każdą linię nowości, a każdy wskazany tester istnieje i jest uruchamiany", async () => {
   const fs = await import("node:fs"); const path = await import("node:path");
   const GRA = path.join(__dirname, "../..");
@@ -214,7 +258,8 @@ sekcja("wszystkie", "każda wydana wersja ma w MAPA.md wiersz na każdą linię 
   const wiersze = new Map<string, string[]>();
   let teraz: string | null = null;
   for (const l of mapa.split("\n")) {
-    const h = /^## (\d+(?:\.\d+)+) \(/.exec(l); if (h) { teraz = h[1]; wiersze.set(teraz, []); continue; }
+    const h = /^## (\d+(?:\.\d+)+) \(\d\d\.\d\d\.\d{4}/.exec(l); if (h) { teraz = h[1]; wiersze.set(teraz, []); continue; }
+    if (/^## /.test(l)) { teraz = null; continue; } // sekcje robocze sesji — poza listą nowości
     if (teraz && /^\| \d+ \|/.test(l)) wiersze.get(teraz)!.push(l);
   }
   const brak = wydane.filter((h) => (wiersze.get(h.numer)?.length ?? 0) !== h.coNowego.length).map((h) => `${h.numer} (linii ${h.coNowego.length}, w mapie ${wiersze.get(h.numer)?.length ?? 0})`);
@@ -222,7 +267,7 @@ sekcja("wszystkie", "każda wydana wersja ma w MAPA.md wiersz na każdą linię 
   const sh = fs.readFileSync(path.join(__dirname, "wszystkie.sh"), "utf8");
   const lancuch = /\[łańcuch\]/;
   const zle = new Set<string>();
-  for (const [, ls] of wiersze) for (const l of ls) for (const m of l.matchAll(/`([^`(]+?)(?: \([^`]*\))?` \[([^\]]+)\]/g)) {
+  for (const l of mapa.split("\n").filter((x) => /^\| \d+ \|/.test(x))) for (const m of l.matchAll(/`([^`(]+?)(?: \([^`]*\))?` \[([^\]]+)\]/g)) {
     const t = m[1].trim();
     if (t === "regresja") continue;
     const plik = fs.existsSync(path.join(GRA, "scripts", t, "tester.ts")) || fs.existsSync(path.join(GRA, "scripts", `${t}.ts`));
