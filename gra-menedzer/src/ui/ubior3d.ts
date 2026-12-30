@@ -104,6 +104,16 @@ export function warstwySedziego(rig: Rig | undefined, o: { id: string; dna?: num
 }
 export interface OpcjeSedziego { dlugiRekaw: boolean; termo?: string; termoGolf?: boolean; lajkry?: string; lajkryDlugie?: boolean; termoMarka?: string; lajkryMarka?: string; skarpetyStyl: "klasyczne"; skarpetyTasma: false; rekawiczki?: string; rekawiceMarka?: string; buty?: string; butyAkcent?: string; butyWzor?: import("../engine/generatorKorkow").WzorButa3d }
 
+/** 2.2.0: zawodnik w komplecie meczowym poza boiskiem (szatnia, ceremonie, feta, prezentacja) — ten sam generator i te same warstwy co w meczu:
+ *  buty zawodnika, wysokość getrów, ochraniacze z taśmą, skóra ukryta pod getrem (bez niej przebijała kropkami przez getry „nad kolano”).
+ *  `opcje` do stworzPostac (po wyglad3D), `warstwy` po zbudowaniu postaci. Błąd danych — goły komplet jak dotąd. */
+export function kompletSceny(z: Zawodnik, kit: { baza: string; dodatek: string; wzor?: string; spodenki?: string; getry?: string }, o: { poziom?: number; producent?: string } = {}): { opcje: Record<string, unknown>; warstwy: (rig: Rig | undefined) => void } {
+  try {
+    const br = z.poz === "BR", ub = ubiorPodgladu({ pogoda: "lato", zawodnik: z, poziom: o.poziom, rekaw: br ? undefined : "krotki" }, { baza: kit.baza, dodatek: kit.dodatek, wzor: kit.wzor ?? "jednolity", spodenki: kit.spodenki ?? kit.dodatek, getry: kit.getry ?? kit.baza, bramkarz: br, ...(o.producent ? { sponsorzy: { producent: o.producent } } : {}) } as ProjektStroju);
+    const { nazwisko: _n, rekawiczki: _r, rekawiceBr: _b, rekawiceMarka: _m, ...opcje } = opcjeModeluUbioru(ub) as Record<string, unknown>; // poza meczem bramkarz bez rękawic
+    return { opcje, warstwy: (rig) => { if (rig) try { warstwyPoUtworzeniu(rig, ub); } catch { /* model bez warstw */ } } };
+  } catch { return { opcje: {}, warstwy: () => undefined }; }
+}
 /** Ubiór do podglądu: generator ubioru (nawyk zawodnika z DNA + temperatura wybranej pogody) i ręczne nadpisania z chipów.
  *  Twarde zasady (IFAB 4, UEFA 42): termo w kolorze rękawa i NIGDY pod długim rękawem, lajkry w kolorze spodenek, taśma i skarpeta
  *  w kolorze getra, ochraniacze pod getrem (2.1.11: także przy zrolowanym getrze — płytka cała pod wałkiem). */

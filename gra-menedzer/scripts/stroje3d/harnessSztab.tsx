@@ -63,7 +63,7 @@ async function start() {
       : <Konferencja3D klub={klub} marka={producentKlubu(s, klub)} sponsorzy={(s.sponsorzy ?? []).map((x: any) => x.nazwa)} typ="przed" nastroj={0} nrPytania={1} nrOdpowiedzi={0} trenerDna={s.trenerDna} poziom={klub.poziom} />;
     st.opis = `${klub.nazwa} (poziom ${klub.poziom}) · producent: ${producentKlubu(s, klub)}`;
     createRoot(document.getElementById("root")!).render(<View style={{ width: W, height: H }}>{el}</View>);
-    setTimeout(() => { st.gotowe = true; }, 16000);
+    setTimeout(() => { st.gotowe = true; }, +(q.get("czekaj") ?? 16000));
   }
 }
 start();
