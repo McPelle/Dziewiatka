@@ -4,7 +4,8 @@
 // To jedyne miejsce ze składami przed meczem: niebieskie plansze składów z sekwencji TV są wtedy pomijane (podlaczenie/laty.mjs), a „Graj” zastępuje napis „Rozpocznij mecz”.
 import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Herb } from "../../../../src/ui/Herb";
-import { TwarzSztabu, TwarzZawodnika } from "../../../../src/ui/Twarz";
+import { TwarzSztabu } from "../../../../src/ui/Twarz";
+import { TwarzWMeczu } from "./PortretMeczowy";
 import { planszaSkladuTV, type PlanszaSkladuTV } from "../../../../src/engine/realizmMeczu/oprawaTV";
 import { oprawaRozgrywek } from "../../../../src/engine/realizmMeczu";
 import { dnaTreneraKlubu } from "../../../../src/engine/generatorAkcji/trenerAI";
@@ -57,7 +58,7 @@ function Boisko({ s, pl, w, h, sd, kolor }: { s: StanGry; pl: PlanszaSkladuTV; w
     {pl.xi.map((z, i) => { const X = sd ? w - m[i][0] : m[i][0], Y = sd ? h - m[i][1] : m[i][1], zw = s.zawodnicy[z.id], dl = z.nazwisko.length, bram = i === 0, fs = Math.max(9, Math.min(kw * 0.18, (kw * 1.5) / Math.max(6, dl))), sc = Math.min(1, (kw - 5) / (dl * fs * 0.72)); // długie nazwisko: litery węższe, nie mniejsze niż 9 px
       return <div key={z.id} style={{ position: "absolute", left: X - kw / 2, top: Y - kh / 2, width: kw, height: kh, borderRadius: 6, overflow: "hidden", background: bram ? "linear-gradient(170deg, #3a4454, #1a222e)" : `linear-gradient(170deg, ${kolor[0]}, color-mix(in srgb, ${kolor[0]} 70%, #0b1422))`, border: "1px solid rgba(255,255,255,.5)", boxShadow: "0 3px 9px rgba(0,0,0,.45)", animation: `karta3d .34s ${0.12 + (z.y / 100) * 0.7 + (i % 4) * 0.04}s both cubic-bezier(.2,.9,.3,1.15)` }}>
         <div style={{ position: "absolute", left: 4, top: 1, color: bram ? "#fff" : napis, font: `800 ${kw * 0.27}px ${F}` }}>{z.nr || ""}</div>{z.k ? <div style={{ position: "absolute", right: 3, top: 3, width: kw * 0.2, height: kw * 0.2, borderRadius: 2, background: "#f4c430", color: "#111", font: `800 ${kw * 0.15}px/${kw * 0.2}px ${F}`, textAlign: "center" }}>K</div> : null}
-        <div style={{ position: "absolute", left: kw * 0.2, top: kh * 0.12, width: kw * 0.72, height: kw * 0.72 }}>{zw ? <TwarzZawodnika s={s} z={zw} rozmiar={Math.round(kw * 0.72)} /> : null}</div>
+        <div style={{ position: "absolute", left: kw * 0.2, top: kh * 0.12, width: kw * 0.72, height: kw * 0.72 }}>{zw ? <TwarzWMeczu s={s} z={zw} rozmiar={Math.round(kw * 0.72)} /> : null}</div>
         <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: Math.round(kh * 0.225), background: "rgba(8,16,30,.92)", borderTop: `1.5px solid ${kolor[1]}`, overflow: "hidden" }}><span style={{ position: "absolute", left: "50%", top: "50%", transform: `translate(-50%, -50%) scaleX(${sc.toFixed(3)})`, color: "#fff", font: `800 ${fs.toFixed(1)}px/1 ${F}`, whiteSpace: "nowrap" }}>{z.nazwisko.toLocaleUpperCase("pl-PL")}</span></div>
       </div>; })}
   </div>;

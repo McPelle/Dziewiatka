@@ -3,7 +3,8 @@
 // Skład, miejsca w ustawieniu, numery i trener z gry (engine/realizmMeczu/oprawaTV.planszaSkladuTV — te same dane co plansza TV), twarze z ui/Twarz.
 import React, { useSyncExternalStore } from "react";
 import * as THREE from "three";
-import { TwarzSztabu, TwarzZawodnika } from "../../../../src/ui/Twarz";
+import { TwarzSztabu } from "../../../../src/ui/Twarz";
+import { TwarzWMeczu } from "./PortretMeczowy";
 import { planszaSkladuTV, type PlanszaSkladuTV } from "../../../../src/engine/realizmMeczu/oprawaTV";
 import { oprawaRozgrywek } from "../../../../src/engine/realizmMeczu";
 import { dnaTreneraKlubu } from "../../../../src/engine/generatorAkcji/trenerAI";
@@ -27,7 +28,7 @@ export function KartySkladu({ s }: { s: StanGry }) {
         <div style={{ position: "absolute", left: 7, top: 3, color: napis, font: "800 23px system-ui, sans-serif", lineHeight: "26px" }}>{z.nr || ""}</div>
         <div style={{ position: "absolute", left: 8, top: 29, color: napis, opacity: 0.85, font: "700 10px system-ui, sans-serif" }}>{z.slot || z.poz}</div>
         {z.k ? <div style={{ position: "absolute", right: 6, top: 6, width: 16, height: 16, borderRadius: 3, background: "#f4c430", color: "#111", font: "800 11px/16px system-ui, sans-serif", textAlign: "center" }}>K</div> : null}
-        <div style={{ position: "absolute", left: 22, top: 24, width: 64, height: 64 }}>{zw ? <TwarzZawodnika s={s} z={zw} rozmiar={64} /> : null}</div>
+        <div style={{ position: "absolute", left: 22, top: 24, width: 64, height: 64 }}>{zw ? <TwarzWMeczu s={s} z={zw} rozmiar={64} /> : null}</div>
         <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, padding: "4px 3px 5px", background: "rgba(8,16,30,.92)", borderTop: `2px solid ${p.dodatek}`, color: "#fff", font: `800 ${dl > 13 ? 9 : dl > 10 ? 10.5 : 12.5}px system-ui, sans-serif`, textAlign: "center", whiteSpace: "nowrap" }}>{z.nazwisko.toLocaleUpperCase("pl-PL")}</div>
       </div></React.Fragment>; })}
     <div ref={(e) => { p.tytul = e; }} style={{ position: "absolute", left: "max(18px, env(safe-area-inset-left))", top: 14, padding: "8px 16px 8px 13px", background: "linear-gradient(90deg, rgba(9,18,32,.94), rgba(9,18,32,.6))", borderLeft: `4px solid ${p.dodatek}`, borderRadius: 3, color: "#fff", opacity: 0 }}>
