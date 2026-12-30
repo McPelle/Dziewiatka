@@ -12,7 +12,7 @@ export function sprawdzBielizneFP(ok: (w: boolean, opis: string) => void): strin
   const s = nowaGra("Bielizna FP"); let termo = 0, lajkry = 0, kompl = 0;
   for (const [kod, plaza] of [["fEkstra", false], ["fI", false], ["pEkstra", true], ["pI", true]] as const) {
     const L = ligaFP(s, kod, s.sezon, undefined); if (!L?.druzyny?.length) continue;
-    L.druzyny.forEach((a, i) => { const b = L.druzyny[(i + 1) % L.druzyny.length], st = strojeMeczuFP([a.nazwa, b.nazwa], L.nazwa, L.poziom); if (!st) return;
+    L.druzyny.forEach((a, i) => { const b = L.druzyny[(i + 1) % L.druzyny.length], st = strojeMeczuFP([a.nazwa, b.nazwa], L.nazwa, L.poziom, L.dysc); if (!st) return;
       for (const d of [st.dom, st.gosc]) for (const [rola, k] of [["pole", d.pole], ["bramkarz", d.br], ...(plaza ? [] : [["pole", kitLotnegoFP(d)] as const])] as const) { kompl++;
         const u0 = strojUbioru(k);
         for (const temp of plaza ? [8, 18, 26, 32] : [8, TEMP_HALI]) for (let o = 0; o < 24; o++) {
