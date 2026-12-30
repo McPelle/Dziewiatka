@@ -961,7 +961,7 @@ else if (vTkPozL.y < 1.5) diffuseColor.rgb = skL; // mankiet długiego rękawa (
   vec4 tL = textureGrad(uTwarzL, uvL, dxL, dyL); if (uTwarzJ > 0.5 && vSpoL.y > 1.556 && tL.a > 0.04) { vec3 kL = tL.rgb / tL.a; float wTL = smoothstep(1.558, 1.585, vSpoL.y); kL *= kL; diffuseColor.rgb = mix(diffuseColor.rgb, kL, wTL); gWlL = wTL * smoothstep(0.6, 0.35, dot(kL, vec3(0.3, 0.55, 0.15)) / max(1e-4, dot(uSkoraL, vec3(0.3, 0.55, 0.15)))); } }`)
       .replace("#include <aomap_fragment>", "#include <aomap_fragment>\nif (uSkoraL.x >= 0.0 && (vTkan.w < 0.5 || (abs(vTkPozL.x) < 0.3 && vTkPozL.y < uLajL))) { " + swiatloKarnacji("1.0 - gWlL") + " }");
   };
-  m.customProgramCacheKey = () => "tkaninaSkoraLod10";
+  m.customProgramCacheKey = () => "tkaninaSkoraLod11";
 }
 /** 2.1.20 (sesja 5): wzór koszulki na LOD 1/2 liczony na piksel (pasy, rękawy, projekt kompletu z tekstury — ten sam rzut co
  *  materialStroju), nie w kolorach wierzchołków (rzadkie wierzchołki LOD dawały z pasów przypadkowe plamy, zgłoszenie sesji 4:

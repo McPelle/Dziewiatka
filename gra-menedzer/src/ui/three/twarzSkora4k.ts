@@ -57,7 +57,7 @@ uniform sampler2D tTwM; uniform sampler2D tTwS; uniform sampler2D tTwC; uniform 
 uniform vec4 uTwO; // wiek skóry, ciemność karnacji, wzór brwi 0–3, los osoby
 uniform vec4 uTwP; // los 1, los 2, siła ukrwienia, siła faktury
 uniform float uTwK; // twarz bez zarostu (kobiety, dzieci): dół twarzy w barwie policzków
-vec2 gTwUv = vec2(0.5), gTwX = vec2(0.0), gTwY = vec2(0.0); float gTwPx = 0.0005 /* wielkość piksela na skórze [m] */, gTwW = 0.0, gTwF = 0.0, gTwAO = 1.0, gTwWl = 0.0, gTwGl = 0.0 /* skóra głowy zasłonięta dłuższymi włosami: bez własnego połysku */; vec3 gTwNG = vec3(0.0, 0.0, 1.0); vec3 gTwN = vec3(0.5, 0.5, 1.0), gTwZ = vec3(0.5, 0.5, 0.0);
+vec2 gTwUv = vec2(0.5), gTwX = vec2(0.0), gTwY = vec2(0.0); float gTwPx = 0.0005 /* wielkość piksela na skórze [m] */, gTwW = 0.0, gTwF = 0.0, gTwAO = 1.0, gTwWl = 0.0, gTwJas = 0.0 /* jasne włosy malowane na skórze */, gTwGl = 0.0 /* skóra głowy zasłonięta dłuższymi włosami: bez własnego połysku */; vec3 gTwNG = vec3(0.0, 0.0, 1.0); vec3 gTwN = vec3(0.5, 0.5, 1.0), gTwZ = vec3(0.5, 0.5, 0.0);
 const vec3 TW_MEL = vec3(0.4143, 0.3570, 0.8372), TW_KREW = vec3(0.2988, 0.6838, 0.6657);
 /** układ kątowy głowy — te same wzory co skora_twarzy.py */
 void twUklad(vec3 p) { gTwPx = max(length(dFdx(p)), length(dFdy(p)));
@@ -78,6 +78,10 @@ vec3 twSkora(vec3 baza, vec3 p, float ax) {
   { float nM = exp(-pow(ax / 0.021, 4.0) - pow((p.y + 0.029) / 0.027, 4.0)) * smoothstep(-0.005, 0.02, p.z) * smoothstep(0.55, 0.35, o.y); o.xy -= max(o.xy - vec2(0.0, 0.03), 0.0) * 0.62 * nM; } // nos jak policzki: w mapie był czerwony na czubku i brązowy po bokach
   { float wK = smoothstep(0.345, 0.395, abs(gTwUv.x - 0.5)) * smoothstep(0.58, 0.66, gTwUv.y); o.xy *= 1.0 - 0.82 * wK; } // kark za uszami: w mapie były tam brązowe plamy (cień włosów ze skanów) i ostra granica w kształcie litery V z gładką skórą głowy
   o.y *= uTwP.z; o.y = o.y > 0.3 ? 0.3 + (o.y - 0.3) * (mix(0.6, 0.42, uTwO.y) + 0.12 * uTwK) : o.y; // czerwień warg bez „szminki”
+  { float wU = smoothstep(1.2, 0.88, length(vec2(ax / 0.0272, (p.y + 0.0733) / (p.y > -0.0733 ? 0.0092 : 0.0108)))) * smoothstep(0.0, 0.02, p.z), wD = wU * smoothstep(-0.0722, -0.0748, p.y); // wargi: jedna barwa od brzegu do styku, dolna nieco ciemniejsza (łapie całe światło z góry), górna jaśniejsza (w cieniu)
+    o.y = mix(o.y, 0.30 + (o.y - 0.30) * 0.4, wU * (1.0 - 0.35 * uTwK)); o.z += (0.24 * wD - 0.10 * (wU - wD)) * (1.0 - 0.6 * uTwO.y); }
+  { float mlT = 1.0 - smoothstep(0.08, 0.36, uTwO.x), prz = smoothstep(-0.005, 0.02, p.z), wM = mlT * prz * max(smoothstep(0.018, 0.034, p.y) * smoothstep(0.105, 0.085, p.y), max(exp(-pow((ax - 0.031) / 0.012, 2.0) - pow((p.y + 0.060) / 0.021, 2.0)), exp(-pow((ax - 0.031) / 0.018, 2.0) - pow((p.y + 0.0215) / 0.0085, 2.0)))); // młodzi (do ok. 32 lat): mapy skóry to średnia z dorosłych — linie na czole, bruzda od nosa i cień pod oczami dodawały 10 lat; zostają same pory
+    if (wM > 0.01) { vec2 nb = textureLod(tTwN, gTwUv, log2(float(textureSize(tTwN, 0).x) / 143.0)).xy; gTwN.xy -= (nb - 0.5) * wM; gTwN.b = mix(gTwN.b, max(gTwN.b, 0.95), wM * 0.8); o.z = mix(o.z, min(o.z, 0.0), wM * 0.6); } }
   baza = mix(vec3(dot(baza, vec3(0.3, 0.55, 0.15))), baza, mix(1.0, 0.8, uTwO.y)); // ciemna karnacja: mniej pomarańczowa (melanina gasi czerwień)
   return baza * exp(-(o.x * TW_MEL + o.y * mix(1.0, 0.62, uTwO.y) * TW_KREW + o.z * 0.62 * uTwP.w)); }
 ${GLSL_BREW}

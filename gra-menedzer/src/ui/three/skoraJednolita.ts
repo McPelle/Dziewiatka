@@ -25,10 +25,11 @@ vec3 skoraJednolita(vec3 alb, float jas){
 }
 `;
 
-/** Ciemna karnacja: w słabym świetle (cień trybun) jaśniejsza, jak doświetlenie twarzy przez realizatora, a barwa światła nieba wyrównana (bez tego robiła się fioletowoszara).
- *  W jasnym świetle zostaje głęboki odcień z karnacji osoby: dawne stałe, ciepłe doświetlenie rozjaśniało ją na każdym planie i dodawało czerwieni (pomarańczowy brąz).
- *  Wspólne dla twarzy, rąk, nóg i dalszych planów. `maska` — ile z tego dostaje piksel (włosy i zarost na skórze: 0). */
-export const swiatloKarnacji = (maska = "1.0"): string => `{ float dK = (${maska}) * (1.0 - smoothstep(0.035, 0.20, dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)))); vec3 aK = reflectedLight.indirectDiffuse / max(diffuseColor.rgb, vec3(1e-3)); float iK = dot(aK, vec3(0.3, 0.6, 0.1)); reflectedLight.indirectDiffuse = diffuseColor.rgb * mix(aK, iK * vec3(1.03, 1.0, 0.94), 0.7 * dK) * (1.0 + dK * mix(1.05, 0.15, smoothstep(0.3, 0.9, iK))); }`;
+/** Światło rozproszone na skórze. Trawa i niebo barwią cień na zielono i niebiesko, a na zdjęciach piłkarzy w słońcu cień na twarzy jest ciepły, brązowoczerwony (światło wraca spod naskórka):
+ *  barwa otoczenia wyrównana do ciepłej, odbicie trawy ledwo widoczne; ciepłego światła wieczoru nie rusza. Ciemna karnacja: w słabym świetle (cień trybun) jaśniejsza, jak doświetlenie twarzy
+ *  przez realizatora, a w jasnym zostaje głęboki odcień osoby: dawne stałe, ciepłe doświetlenie rozjaśniało ją na każdym planie i dodawało czerwieni (pomarańczowy brąz).
+ *  Wspólne dla twarzy, rąk, nóg i dalszych planów. `maska` — ile piksel ma skóry (włosy i zarost na skórze: 0 — sama barwa bez doświetlenia). */
+export const swiatloKarnacji = (maska = "1.0"): string => `{ float mK = ${maska}, dK = 1.0 - smoothstep(0.035, 0.20, dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1))); vec3 aK = reflectedLight.indirectDiffuse / max(diffuseColor.rgb, vec3(1e-3)); float iK = dot(aK, vec3(0.3, 0.6, 0.1)), sK = dot(reflectedLight.indirectSpecular, vec3(0.3, 0.6, 0.1)); aK = mix(aK, iK * mix(vec3(1.03, 1.0, 0.94), vec3(1.10, 0.97, 0.88), 1.0 - dK), 0.8 * smoothstep(1.16, 1.02, aK.r / max(aK.g, 1e-3))); dK *= mK; reflectedLight.indirectDiffuse = diffuseColor.rgb * aK * (1.0 + dK * mix(1.05, 0.15, smoothstep(0.3, 0.9, iK))); reflectedLight.indirectSpecular = mix(reflectedLight.indirectSpecular, vec3(sK), 0.7); }`;
 const smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 /** To samo co GLSL_SKORA_JEDNOLITA, na CPU (kolor liniowy). */
 export function skoraJednolitaCPU(alb: THREE.Color, jas: number): THREE.Color {
@@ -74,7 +75,7 @@ export function doklejSkore(m: THREE.Material, st: StanSkory): void {
       .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n  roughnessFactor *= (1.0 - 0.45 * uSkMokro) * (1.0 - 0.38 * smoothstep(0.25, 0.9, uSkPotC)); // mokra skóra: deszcz, pot po wysiłku")
       .replace("#include <aomap_fragment>", "#include <aomap_fragment>\n" + swiatloKarnacji());
   };
-  m.customProgramCacheKey = () => klucz() + "|skj8";
+  m.customProgramCacheKey = () => klucz() + "|skj10";
   if ("roughness" in m) (m as THREE.MeshStandardMaterial).roughness = SZORSTKOSC_SKORY;
   m.needsUpdate = true;
 }

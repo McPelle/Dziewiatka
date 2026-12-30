@@ -19,6 +19,9 @@ const prof = (y: number, P: readonly (readonly [number, number])[]): number => {
   const h = P[i][0] - P[i - 1][0], t = (y - P[i - 1][0]) / h, m = (k: number) => (k <= 0 || k >= n - 1 ? 0 : ((P[k + 1][1] - P[k - 1][1]) / (P[k + 1][0] - P[k - 1][0])) * h), t2 = t * t, t3 = t2 * t;
   return (2 * t3 - 3 * t2 + 1) * P[i - 1][1] + (t3 - 2 * t2 + t) * m(i - 1) + (3 * t2 - 2 * t3) * P[i][1] + (t3 - t2) * m(i);
 };
+/** Profil dolnej wargi i styku warg [wysokość, przesunięcie do przodu]. W modelu styk warg leżał 7 mm za górną wargą, a dolna 5 mm: górna zwisała i ginęła w cieniu, górna powierzchnia dolnej była jasną półką z uskokiem
+ *  4 mm pod czerwienią. Ludzie w wieku 18 lat (PMC8683052, od prostej nos–broda): górna warga +4,0 mm, dolna +3,0, bruzda −3,0; teraz ok. +4 / +2,5 / −3,5 i dolna warga obła. */
+const WARGI_PROFIL = [[1.6655, 0], [1.6751, 0.0012], [1.6783, 0.002], [1.6806, 0.0028], [1.6827, 0.001], [1.6858, 0.0019], [1.6882, 0.0028], [1.6904, 0.0028], [1.6924, 0.0027], [1.6938, 0.0026], [1.6952, 0.0016], [1.6972, 0.0002], [1.6985, 0]] as const;
 /** Obrys twarzy z przodu: zmiana połowy szerokości (ułamek) na każdej wysokości; oczy, nos, uszy i tył głowy zostają. */
 const obrys = (x: number, y: number, z: number, o: Przes, P: readonly (readonly [number, number])[]) => {
   const v = prof(y, P), a = Math.abs(x), g = ss(1.722, 1.742, y); if (v) o[0] += x * v * (ss(0.014, 0.046, a) * (1 - g) + ss(0.048, 0.067, a) * g) * (ss(0.004, 0.05, z) * (1 - g) + ss(0.05, 0.085, z) * g);
@@ -43,6 +46,7 @@ export const POWIEKI = "powieki4k";
 const DODATKI: Record<string, (x: number, y: number, z: number, o: Przes) => void> = {
   [KOREKTA]: (x, y, z, o) => { o[0] -= x * (0.13 * ss(1.722, 1.68, y) + 0.005 * ss(1.68, 1.655, y)) * zuchwa(x, y, z); /* zwężenie dopiero od kącika ust: zaczęte pod kośćmi policzkowymi robiło z dołu twarzy klin */ o[1] -= 0.0022 * ss(1.7125, 1.7025, y) * ss(0.1, 0.13, z) * ss(0.062, 0.036, Math.abs(x)) * ss(1.6, 1.64, y);
     { const a = Math.abs(x), f = ss(0.13, 0.15, z); o[2] += f * (0.0013 * dz(y - 1.6972, 0.0027) * ss(0.03, 0.011, a) - 0.0005 * dz(y - 1.7032, 0.0018) * ss(0.026, 0.012, a)); } // górna warga pełniejsza, z wyraźnym brzegiem — w modelu była płaska
+    if (z > 0.13 && y > 1.655 && y < 1.7) o[2] += prof(y, WARGI_PROFIL) * ss(0.13, 0.15, z) * ss(0.032, 0.010, Math.abs(x)); // styk warg i dolna warga
     if (z > 0.148 && y > 1.71 && y < 1.752) { const a = Math.abs(x), row = dz(a - 0.0112 - 0.3 * Math.max(0, y - 1.728), 0.0027) * dz(y - 1.732, 0.0076), skr = dz(a - 0.0159, 0.003) * dz(y - 1.7262, 0.0056), kul = dz(a, 0.0064) * dz(y - 1.7308, 0.0058); o[2] += 0.0009 * kul + 0.0008 * skr - 0.0019 * row; o[0] += Math.sign(x) * (0.0006 * skr - 0.0004 * row); } // rowek między czubkiem nosa a skrzydełkami — bez niego szeroki nos był płaskim klockiem
     const c = 0.21 * ss(1.861, 1.888, y); o[0] -= x * c; o[2] -= (z - 0.052) * c * 0.8; /* czubek czaszki modelu był płaski (6 mm pod szczytem 91 mm szerokości, u człowieka ok. 65) — łysi wyglądali jak ścięci */ },
   [POWIEKI]: (x, y, z, o) => powieki(x, y, z, o, 0.0025, 0.0009),
@@ -179,9 +183,9 @@ function dodajDomkniecie(m: THREE.Mesh, g: THREE.BufferGeometry, d: Record<strin
     if (a < 0.0275 && y > 1.6885 && y < 1.6972) kosze.forEach(([G, D], q) => { const r = Math.abs(a - q * 0.003); if (j < 0.009 && r < 0.002) G.push(i); else if (j > 0.018 && r < 0.0034) D.push(i); /* dolna warga ma rzadsze punkty */ }); }
   DOMKNIECIE.forEach((n, q) => { d[n] = M.length; const a = new THREE.BufferAttribute(T[q], 3); a.name = n; M.push(a); m.morphTargetInfluences?.push(0); }); WARGI.set(g, { kosze });
 }
-/** Wagi domknięcia ust tej osoby w spoczynku: szpara policzona z siatki z jej kształtem, nie ze wzoru (razem z zakładką 0,3 mm). */
+/** Wagi domknięcia ust tej osoby w spoczynku: szpara policzona z siatki z jej kształtem, nie ze wzoru (razem z zakładką 0,75 mm: wargi dociśnięte, bez jasnych kresek zębów przy kącikach). */
 export function domkniecieUst(m: THREE.Mesh, wagi: readonly number[] = m.morphTargetInfluences ?? []): [number, number, number] {
   const g = m.geometry, d = m.morphTargetDictionary, M = g.morphAttributes.position as Atr[] | undefined, W = WARGI.get(g), P = g.getAttribute("position") as Atr, o: [number, number, number] = [0, 0, 0]; if (!d || !M || !W) return o;
   const akt = Object.entries(d).filter(([n]) => !n.startsWith("e_") && !n.startsWith("domk_")).map(([, j]) => [M[j], wagi[j] ?? 0] as const).filter(([, w]) => Math.abs(w) > 1e-4), Y = (i: number) => { let y = P.getY(i); for (const [a, w] of akt) y += w * a.getY(i); return y; };
-  W.kosze.forEach(([G, D], k) => { if (!G.length || !D.length) return; const szpara = Math.min(...G.map(Y)) - Math.max(...D.map(Y)), st = strefy(k * 0.003); st.forEach((v, q) => { if (v > 0.45) o[q] = Math.max(o[q], Math.min(4.5, szpara * 1e3 + 0.3)); }); }); return o;
+  W.kosze.forEach(([G, D], k) => { if (!G.length || !D.length) return; const szpara = Math.min(...G.map(Y)) - Math.max(...D.map(Y)), st = strefy(k * 0.003); st.forEach((v, q) => { if (v > 0.45) o[q] = Math.max(o[q], Math.min(4.8, szpara * 1e3 + 0.75)); }); }); return o;
 }
