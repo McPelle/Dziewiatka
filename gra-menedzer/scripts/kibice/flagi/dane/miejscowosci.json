@@ -1282,6 +1282,14 @@
  {
   "miejscowosc": "Miechów",
   "rodzaj": "miasto",
+  "klub": "Cracovia",
+  "napis": "CRACOVIA MIECHÓW",
+  "zrodlo": "https://www.kibice.net/galeria/1256-pogon-miechow-cracovia-krakow.html",
+  "rok": 2022
+ },
+ {
+  "miejscowosc": "Miechów",
+  "rodzaj": "miasto",
   "klub": "Wisła Kraków",
   "napis": "BYLIŚMY JESTEŚMY BĘDZIEMY / WIŚLACKI MIECHÓW / MIASTO MIECHÓW WIERNE WIŚLE",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
@@ -2270,6 +2278,14 @@
   "napis": "TORCIDA RYDUŁTOWY",
   "zrodlo": "https://www.kibice.net/galeria/1473-gornik-zabrze-legia-warszawa.html",
   "rok": 2026
+ },
+ {
+  "miejscowosc": "RYNEK",
+  "rodzaj": "osiedle",
+  "klub": "JKS 1909 Jarosław",
+  "napis": "RYNEK",
+  "zrodlo": "https://www.kibice.net/galeria/1216-jks-jaroslaw-polonia-przemysl.html",
+  "rok": 2022
  },
  {
   "miejscowosc": "Siechnice",

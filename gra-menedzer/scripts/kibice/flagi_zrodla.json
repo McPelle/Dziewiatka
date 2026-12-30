@@ -1618,6 +1618,45 @@
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
    }
   ],
+  "Boruta Zgierz": [
+   {
+    "t": "BORUTA ZGIERZ",
+    "typ": "klub",
+    "k": [
+     "#d01c1f",
+     "#ffffff"
+    ],
+    "n": "#111111",
+    "u": "szachownica",
+    "pr": 2.3,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1156-boruta-zgierz-pogon-zdunska-wola.html",
+    "data_zrodla": "28.08.2021 (Boruta Zgierz - Pogoń Zduńska Wola)",
+    "obraz": "1156/12",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "o": "#ffffff"
+   },
+   {
+    "t": "KSB",
+    "typ": "klub",
+    "k": [
+     "#111111",
+     "#ffffff",
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_pion",
+    "pr": 2.1,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1156-boruta-zgierz-pogon-zdunska-wola.html",
+    "data_zrodla": "28.08.2021 (Boruta Zgierz - Pogoń Zduńska Wola)",
+    "obraz": "1156/6",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "o": "#111111"
+   }
+  ],
   "Broń Radom": [
    {
     "t": "MG'04",
@@ -2349,6 +2388,25 @@
     "sym": "herb"
    },
    {
+    "t": "CRACOVIA MIECHÓW",
+    "typ": "fanklub",
+    "k": [
+     "#ffffff"
+    ],
+    "n": "#d01c1f",
+    "u": "gladka",
+    "pr": 9.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1256-pogon-miechow-cracovia-krakow.html",
+    "data_zrodla": "24.09.2022 (Pogoń Miechów - Cracovia Kraków)",
+    "obraz": "1256/16",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "S8",
+    "sym": "herb"
+   },
+   {
     "t": "ZJEDNOCZONA CRACOVIA",
     "typ": "haslo",
     "k": [
@@ -2447,6 +2505,49 @@
    }
   ],
   "Czuwaj Przemyśl": [
+   {
+    "t": "1918",
+    "typ": "klub",
+    "k": [
+     "#d01c1f",
+     "#f2d21b",
+     "#ffffff",
+     "#111111"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "pr": 4.8,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1273-czuwaj-przemysl-polonia-ii-przemysl.html",
+    "data_zrodla": "20.11.2022 (Czuwaj Przemyśl – Polonia II Przemyśl)",
+    "obraz": "1273/27",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S2",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
+   {
+    "t": "STARA GWARDIA",
+    "typ": "grupa",
+    "k": [
+     "#ffffff",
+     "#f2d21b",
+     "#d01c1f"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "pr": 2.2,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1273-czuwaj-przemysl-polonia-ii-przemysl.html",
+    "data_zrodla": "20.11.2022 (Czuwaj Przemyśl – Polonia II Przemyśl)",
+    "obraz": "1273/37",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "P",
+    "g": "Czuwaj 1918 Przemyśl",
+    "sym": "herb"
+   },
    {
     "t": "LIBERA REGIA CIVITAS",
     "typ": "haslo",
@@ -2915,6 +3016,25 @@
     "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
     "hp": "S3",
     "sym": "herb"
+   },
+   {
+    "t": "CRAZY FANS",
+    "typ": "grupa",
+    "k": [
+     "#ffffff",
+     "#14883b"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 2.9,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1104-gks-belchatow-puszcza-niepolomice.html",
+    "data_zrodla": "19.07.2020 (GKS Bełchatów - Puszcza Niepołomice)",
+    "obraz": "1104/15",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "g": "GKS 1977 BEŁCHATÓW",
+    "o": "#111111"
    },
    {
     "t": "Bełchatowianie",
@@ -3605,6 +3725,46 @@
     "odczyt": "2026-12-30",
     "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
     "hp": "S3",
+    "sym": "herb"
+   },
+   {
+    "t": "GLINIK",
+    "typ": "klub",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 3.5,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1169-glinik-gorlice-wisla-krakow.html",
+    "data_zrodla": "09.10.2021 (Glinik Gorlice - Wisła Kraków)",
+    "obraz": "1169/17",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "P",
+    "g": "JEDNO MIASTO",
+    "sym": "herb"
+   },
+   {
+    "t": "MB",
+    "typ": "grupa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#f2d21b",
+    "u": "gladka",
+    "pr": 3.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1169-glinik-gorlice-wisla-krakow.html",
+    "data_zrodla": "09.10.2021 (Glinik Gorlice - Wisła Kraków)",
+    "obraz": "1169/11",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "S1",
+    "g": "Obrońcy Honoru Miasta",
+    "d": "Młoda Banda Glinik Gorlice",
     "sym": "herb"
    },
    {
@@ -5028,6 +5188,22 @@
     "o": "#3f97d6"
    },
    {
+    "t": "RYNEK",
+    "typ": "dzielnica",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 0.9,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1216-jks-jaroslaw-polonia-przemysl.html",
+    "data_zrodla": "14.05.2022 (JKS Jarosław – Polonia Przemyśl)",
+    "obraz": "1216/8",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
     "t": "ŚWIRLANDIA",
     "typ": "haslo",
     "k": [
@@ -5370,6 +5546,24 @@
   ],
   "Jarota Jarocin": [
    {
+    "t": "JAROTA",
+    "typ": "klub",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 2.6,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1181-jarota-jarocin-zawisza-bydgoszcz.html",
+    "data_zrodla": "20.11.2021 (Jarota Jarocin - Zawisza Bydgoszcz)",
+    "obraz": "1181/5",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "g": "SZACUNEK HONOR WALKA",
+    "d": "READY TO RUMBLE"
+   },
+   {
     "t": "JAROTA POŁUDNIE",
     "typ": "grupa",
     "k": [
@@ -5388,19 +5582,6 @@
    },
    {
     "t": "MW",
-    "typ": "haslo",
-    "zrodlo": "https://stadionowioprawcy.net/jarota-jarocin-nielba-wagrowiec-17-10-2015/",
-    "data_zrodla": "17.10.2015",
-    "odczyt": "2026-12-30",
-    "cytat": "Tego dnia wspiera nas 4 braci z LKS-u Czarnylas z flagą „MW”(wielkie dzięki!) My natomiast wywieszamy tylko czarną flagę „Jarota”.",
-    "k": [
-     "#111111"
-    ],
-    "u": "gladka",
-    "wyglad": "napis i kolory z opisu w raporcie meczowym"
-   },
-   {
-    "t": "Jarota",
     "typ": "haslo",
     "zrodlo": "https://stadionowioprawcy.net/jarota-jarocin-nielba-wagrowiec-17-10-2015/",
     "data_zrodla": "17.10.2015",
@@ -9271,6 +9452,45 @@
   ],
   "MKS Radymno": [
    {
+    "t": "RADYMNO",
+    "typ": "klub",
+    "k": [
+     "#ffffff"
+    ],
+    "n": "#1f4fb5",
+    "u": "gladka",
+    "pr": 5.7,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1273-czuwaj-przemysl-polonia-ii-przemysl.html",
+    "data_zrodla": "20.11.2022 (Czuwaj Przemyśl – Polonia II Przemyśl)",
+    "obraz": "1273/27",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "P",
+    "sym": "herb"
+   },
+   {
+    "t": "RADKA",
+    "typ": "klub",
+    "k": [
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "pr": 2.2,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1273-czuwaj-przemysl-polonia-ii-przemysl.html",
+    "data_zrodla": "20.11.2022 (Czuwaj Przemyśl – Polonia II Przemyśl)",
+    "obraz": "1273/39",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
+   {
     "t": "Ultras Radka",
     "typ": "grupa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/mks-radymno/",
@@ -10309,6 +10529,50 @@
     "sym": "herb"
    },
    {
+    "t": "OKOCIMSKI",
+    "typ": "klub",
+    "k": [
+     "#ffffff",
+     "#14883b",
+     "#ffffff"
+    ],
+    "n": "#14883b",
+    "u": "pasy_poziom",
+    "pr": 3.3,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1180-okocimski-brzesko-tarnovia-tarnow.html",
+    "data_zrodla": "13.11.2021 (Okocimski Brzesko - Tarnovia Tarnów)",
+    "obraz": "1180/3",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "g": "TYLKO I NA ZAWSZE",
+    "d": "BRZESKO",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
+   {
+    "t": "MŁODY OKOCIMSKI",
+    "typ": "grupa",
+    "k": [
+     "#ffffff",
+     "#14883b"
+    ],
+    "n": "#14883b",
+    "u": "pasy_poziom",
+    "pr": 7.2,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1180-okocimski-brzesko-tarnovia-tarnow.html",
+    "data_zrodla": "13.11.2021 (Okocimski Brzesko - Tarnovia Tarnów)",
+    "obraz": "1180/12",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "S5",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
+   {
     "t": "OKS",
     "typ": "klub",
     "k": [
@@ -11184,6 +11448,23 @@
    }
   ],
   "Pogoń Miechów": [
+   {
+    "t": "MIECHÓW",
+    "typ": "klub",
+    "k": [
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "pr": 1.7,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1256-pogon-miechow-cracovia-krakow.html",
+    "data_zrodla": "24.09.2022 (Pogoń Miechów - Cracovia Kraków)",
+    "obraz": "1256/10",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
    {
     "t": "POGOŃ MIECHÓW",
     "typ": "klub",
@@ -12103,6 +12384,41 @@
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („granatowo-bordowe”); układ pól i krój pisma nieodczytane ze zdjęcia"
    }
   ],
+  "Pogoń Zduńska Wola": [
+   {
+    "t": "KSP",
+    "typ": "klub",
+    "k": [
+     "#111111"
+    ],
+    "n": "#14883b",
+    "u": "gladka",
+    "pr": 2.1,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1156-boruta-zgierz-pogon-zdunska-wola.html",
+    "data_zrodla": "28.08.2021 (Boruta Zgierz - Pogoń Zduńska Wola)",
+    "obraz": "1156/5",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "Old School",
+    "typ": "grupa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#f2d21b",
+    "u": "gladka",
+    "pr": 5.4,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1156-boruta-zgierz-pogon-zdunska-wola.html",
+    "data_zrodla": "28.08.2021 (Boruta Zgierz - Pogoń Zduńska Wola)",
+    "obraz": "1156/19",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk"
+   }
+  ],
   "Polonia Bydgoszcz": [
    {
     "t": "WRB",
@@ -12479,6 +12795,23 @@
     "hp": "LP",
     "sym": "herb",
     "o": "#111111"
+   },
+   {
+    "t": "TATARLAND",
+    "typ": "grupa",
+    "k": [
+     "#111111",
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "obszycie",
+    "pr": 4.4,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1216-jks-jaroslaw-polonia-przemysl.html",
+    "data_zrodla": "14.05.2022 (JKS Jarosław – Polonia Przemyśl)",
+    "obraz": "1216/11",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
    },
    {
     "t": "POLONIA PRZEMYŚL",
@@ -17513,6 +17846,24 @@
     "d": "POKIS"
    },
    {
+    "t": "PIŁKARSKIE OSZOŁOMY",
+    "typ": "grupa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 1.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1284-stomil-olsztyn-olimpia-elblag.html",
+    "data_zrodla": "11.03.2023 (Stomil Olsztyn – Olimpia Elbląg)",
+    "obraz": "1284/4",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S0",
+    "sym": "herb"
+   },
+   {
     "t": "STOMIL Duma Warmii OLSZTYN",
     "typ": "grupa",
     "k": [
@@ -17824,6 +18175,63 @@
     "sym": "herb"
    },
    {
+    "t": "ULTRAS",
+    "typ": "grupa",
+    "k": [
+     "#1f4fb5",
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "obszycie",
+    "pr": 4.5,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1172-unia-tarnow-wisloka-debica.html",
+    "data_zrodla": "16.10.2021 (Unia Tarnów - Wisłoka Dębica)",
+    "obraz": "1172/14",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S3",
+    "sym": "herb"
+   },
+   {
+    "t": "FORZA UNIA",
+    "typ": "klub",
+    "k": [
+     "#1f4fb5",
+     "#ffffff",
+     "#1f4fb5",
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "n": "#111111",
+    "u": "pasy_pion",
+    "pr": 5.8,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1172-unia-tarnow-wisloka-debica.html",
+    "data_zrodla": "16.10.2021 (Unia Tarnów - Wisłoka Dębica)",
+    "obraz": "1172/13",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "o": "#ffffff"
+   },
+   {
+    "t": "ZIELONI",
+    "typ": "grupa",
+    "k": [
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 2.6,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1172-unia-tarnow-wisloka-debica.html",
+    "data_zrodla": "16.10.2021 (Unia Tarnów - Wisłoka Dębica)",
+    "obraz": "1172/13",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk"
+   },
+   {
     "t": "MOŚCICE",
     "typ": "dzielnica",
     "k": [
@@ -18029,6 +18437,42 @@
   ],
   "Warmia Grajewo": [
    {
+    "t": "warmiacy",
+    "typ": "klub",
+    "k": [
+     "#d01c1f",
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "szachownica",
+    "pr": 3.9,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1304-warmia-grajewo-lks-lomza.html",
+    "data_zrodla": "10.06.2023 (Warmia Grajewo – ŁKS Łomża)",
+    "obraz": "1304/10",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk"
+   },
+   {
+    "t": "WARMIA",
+    "typ": "ekipa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#d01c1f",
+    "u": "gladka",
+    "pr": 3.2,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1304-warmia-grajewo-lks-lomza.html",
+    "data_zrodla": "10.06.2023 (Warmia Grajewo – ŁKS Łomża)",
+    "obraz": "1304/31",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "d": "nie unika przeciwnika",
+    "o": "#3f97d6"
+   },
+   {
     "t": "Fanatycy Warmii",
     "typ": "grupa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/warmia-grajewo/",
@@ -18043,6 +18487,41 @@
    }
   ],
   "Warta Poznań": [
+   {
+    "t": "WARTA POZNAŃ",
+    "typ": "klub",
+    "k": [
+     "#14883b"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 3.9,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1186-lech-poznan-warta-poznan.html",
+    "data_zrodla": "28.12.2021 (Lech Poznań - Warta Poznań)",
+    "obraz": "1186/45",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "S5",
+    "sym": "herb"
+   },
+   {
+    "t": "WARTA",
+    "typ": "klub",
+    "k": [
+     "#111111"
+    ],
+    "n": "#8d9096",
+    "u": "gladka",
+    "pr": 2.6,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1186-lech-poznan-warta-poznan.html",
+    "data_zrodla": "28.12.2021 (Lech Poznań - Warta Poznań)",
+    "obraz": "1186/47",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
    {
     "t": "Ultras Warta",
     "typ": "grupa",
@@ -21451,6 +21930,26 @@
     "font": "gotyk"
    },
    {
+    "t": "WISŁOKA DĘBICA",
+    "typ": "klub",
+    "k": [
+     "#14883b"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 5.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1172-unia-tarnow-wisloka-debica.html",
+    "data_zrodla": "16.10.2021 (Unia Tarnów - Wisłoka Dębica)",
+    "obraz": "1172/23",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "pedzel",
+    "hp": "P",
+    "g": "NAJSTARSI BIAŁO-ZIELONI W POLSCE",
+    "sym": "herb"
+   },
+   {
     "t": "ŁHE'03",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/wisloka-debica/",
@@ -22132,6 +22631,42 @@
     "sym": "herb"
    },
    {
+    "t": "ZAWISZACY",
+    "typ": "grupa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 5.2,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1181-jarota-jarocin-zawisza-bydgoszcz.html",
+    "data_zrodla": "20.11.2021 (Jarota Jarocin - Zawisza Bydgoszcz)",
+    "obraz": "1181/14",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "P",
+    "d": "NA WYPRAWIE",
+    "sym": "herb"
+   },
+   {
+    "t": "ULTRAS",
+    "typ": "grupa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 2.4,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1181-jarota-jarocin-zawisza-bydgoszcz.html",
+    "data_zrodla": "20.11.2021 (Jarota Jarocin - Zawisza Bydgoszcz)",
+    "obraz": "1181/2",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "d": "WYSOKIEJ KLASY SPECJALIŚCI ON TOUR"
+   },
+   {
     "t": "Wojowniczy Klub Sportowy",
     "typ": "haslo",
     "k": [
@@ -22356,6 +22891,46 @@
     "odczyt": "2026-12-30",
     "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
     "o": "#ffffff"
+   },
+   {
+    "t": "ŁKS",
+    "typ": "klub",
+    "k": [
+     "#d01c1f",
+     "#ffffff",
+     "#d01c1f",
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "n": "#111111",
+    "u": "pasy_pion",
+    "pr": 3.4,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1304-warmia-grajewo-lks-lomza.html",
+    "data_zrodla": "10.06.2023 (Warmia Grajewo – ŁKS Łomża)",
+    "obraz": "1304/18",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "o": "#ffffff"
+   },
+   {
+    "t": "BIAŁO CZERWONI",
+    "typ": "klub",
+    "k": [
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "pol_pion",
+    "pr": 5.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1304-warmia-grajewo-lks-lomza.html",
+    "data_zrodla": "10.06.2023 (Warmia Grajewo – ŁKS Łomża)",
+    "obraz": "1304/25",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "o": "#111111"
    },
    {
     "t": "CHICAGO",
