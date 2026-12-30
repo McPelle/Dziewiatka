@@ -9988,6 +9988,2172 @@
   ],
   "Wisła Kraków": [
    {
+    "t": "NIEOBLICZALNI",
+    "typ": "grupa",
+    "k": [
+     "#1f4fb5",
+     "#d01c1f",
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 5.0,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "005",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "g": "ON TOUR — IT'S MY LIFE",
+    "d": "ZABAWA TRWA"
+   },
+   {
+    "t": "NIEOBLICZALNI",
+    "typ": "grupa",
+    "k": [
+     "#1f4fb5",
+     "#d01c1f",
+     "#ffffff"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 1.7,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "006",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "g": "WISŁA KRAKÓW",
+    "d": "ON TOUR",
+    "o": "#1f4fb5"
+   },
+   {
+    "t": "DARK DOGS",
+    "typ": "grupa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 2.5,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "002",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "S5",
+    "d": "ON TOUR",
+    "sym": "herb"
+   },
+   {
+    "t": "DRAGON'S",
+    "typ": "grupa",
+    "k": [
+     "#d01c1f",
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "n": "#d01c1f",
+    "u": "pasy_pion",
+    "pr": 3.4,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "003",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "o": "#ffffff"
+   },
+   {
+    "t": "FURIOUS DOGS",
+    "typ": "grupa",
+    "k": [
+     "#111111",
+     "#ffffff"
+    ],
+    "n": "#d01c1f",
+    "u": "ramka",
+    "pr": 5.4,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "004",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "BEER BOYS '98",
+    "typ": "grupa",
+    "k": [
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "n": "#d01c1f",
+    "u": "ramka",
+    "pr": 1.0,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "000",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S0",
+    "d": "WISŁA KRAKÓW",
+    "sym": "herb"
+   },
+   {
+    "t": "WISŁA SHARKS",
+    "typ": "grupa",
+    "k": [
+     "#1f4fb5"
+    ],
+    "n": "#d01c1f",
+    "u": "gladka",
+    "pr": 4.4,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "007",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "pedzel",
+    "o": "#ffffff"
+   },
+   {
+    "t": "WIŚL@CY",
+    "typ": "grupa",
+    "k": [
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 3.4,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "009",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "sym": "herb",
+    "o": "#1f4fb5"
+   },
+   {
+    "t": "E V",
+    "typ": "grupa",
+    "k": [
+     "#1f4fb5",
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "pr": 2.5,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "010",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "ARMIA BIAŁEJ GWIAZDY",
+    "typ": "grupa",
+    "k": [
+     "#1f4fb5",
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 12.0,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "011",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "A W",
+    "typ": "grupa",
+    "k": [
+     "#111111",
+     "#ffffff"
+    ],
+    "n": "#ffffff",
+    "u": "ramka",
+    "pr": 1.5,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "012",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "g": "NASZE MIASTO, NASZE ZASADY",
+    "o": "#d01c1f"
+   },
+   {
+    "t": "BIAŁA GWIAZDA",
+    "typ": "klub",
+    "k": [
+     "#1f4fb5",
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 3.6,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "015",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk"
+   },
+   {
+    "t": "OPĘTANI",
+    "typ": "grupa",
+    "k": [
+     "#111111",
+     "#f2d21b"
+    ],
+    "n": "#ffffff",
+    "u": "ramka",
+    "pr": 4.6,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "020",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "g": "NA REYMONTA WYCHOWANI BIAŁĄ GWIAZDĄ",
+    "o": "#1f4fb5"
+   },
+   {
+    "t": "WISŁA",
+    "typ": "klub",
+    "k": [
+     "#d01c1f",
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 1.9,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "022",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "d": "JAK DŁUGO NA WAWELU ZYGMUNT BIJE DZWON..."
+   },
+   {
+    "t": "SUPER WISŁA",
+    "typ": "klub",
+    "k": [
+     "#d01c1f",
+     "#1f4fb5",
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 4.0,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "024",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "EMIGRANTS",
+    "typ": "fanklub",
+    "k": [
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 2.2,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "025",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "g": "GDZIEKOLWIEK NA OBCZYŹNIE",
+    "d": "WIERNI WIŚLE I OJCZYŹNIE",
+    "sym": "herb",
+    "o": "#d01c1f"
+   },
+   {
+    "t": "TOWARZYSTWO SPORTOWE",
+    "typ": "klub",
+    "k": [
+     "#1f4fb5",
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "szachownica",
+    "pr": 8.0,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "026",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "IX C3",
+    "typ": "grupa",
+    "k": [
+     "#d01c1f",
+     "#1f4fb5"
+    ],
+    "n": "#111111",
+    "u": "krzyz_ukos",
+    "pr": 2.1,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "027",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S2",
+    "g": "JAZDA JAZDA JAZDA",
+    "d": "BIAŁA GWIAZDA!",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
+   {
+    "t": "TYLKO WISŁA",
+    "typ": "haslo",
+    "k": [
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 7.0,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "028",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "o": "#1f4fb5"
+   },
+   {
+    "t": "T.S. Wisła Kraków",
+    "typ": "klub",
+    "k": [
+     "#3f97d6",
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "n": "#1f4fb5",
+    "u": "pasy_poziom",
+    "pr": 4.0,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "029",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk"
+   },
+   {
+    "t": "ULTRAS",
+    "typ": "grupa",
+    "k": [
+     "#1f4fb5",
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "krzyz_ukos",
+    "pr": 2.3,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "030",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "o": "#1f4fb5"
+   },
+   {
+    "t": "ULTRAS WISŁA",
+    "typ": "grupa",
+    "k": [
+     "#1f4fb5",
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "szachownica",
+    "pr": 2.7,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "034",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "WIELKA WISŁA",
+    "typ": "klub",
+    "k": [
+     "#3f97d6",
+     "#ffffff",
+     "#3f97d6"
+    ],
+    "n": "#d01c1f",
+    "u": "pasy_poziom",
+    "pr": 4.8,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "038",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S7",
+    "sym": "herb"
+   },
+   {
+    "t": "WISŁA",
+    "typ": "klub",
+    "k": [
+     "#1f4fb5",
+     "#ffffff"
+    ],
+    "n": "#d01c1f",
+    "u": "ramka",
+    "pr": 2.2,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "039",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "o": "#ffffff"
+   },
+   {
+    "t": "WISŁA QUEEN",
+    "typ": "grupa",
+    "k": [
+     "#d01c1f",
+     "#1f4fb5",
+     "#d01c1f",
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_pion",
+    "pr": 4.0,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "041",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk"
+   },
+   {
+    "t": "WISŁA",
+    "typ": "klub",
+    "k": [
+     "#1f4fb5",
+     "#d01c1f",
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 4.0,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "042",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "LP",
+    "sym": "herb"
+   },
+   {
+    "t": "Wisła Kraków",
+    "typ": "klub",
+    "k": [
+     "#d01c1f",
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "pr": 5.6,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "043",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "S6",
+    "g": "NA PRZEKÓR WSZYSTKIM KIBICE WISŁY",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
+   {
+    "t": "WISŁA KRAKÓW",
+    "typ": "klub",
+    "k": [
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 2.8,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "046",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk"
+   },
+   {
+    "t": "WIERNOŚĆ",
+    "typ": "haslo",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 4.4,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "050",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk"
+   },
+   {
+    "t": "DUMA POLSKI",
+    "typ": "haslo",
+    "k": [
+     "#1f4fb5",
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 3.6,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "051",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S5",
+    "sym": "herb"
+   },
+   {
+    "t": "FANATYCY Z GRODU KRAKA",
+    "typ": "grupa",
+    "k": [
+     "#ffffff"
+    ],
+    "n": "#111111",
+    "u": "gladka",
+    "pr": 6.6,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "052",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk"
+   },
+   {
+    "t": "WISŁA",
+    "typ": "klub",
+    "k": [
+     "#d01c1f",
+     "#1f4fb5",
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 4.0,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "055",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "CHŁOPCY Z REYMONTA",
+    "typ": "grupa",
+    "k": [
+     "#1f4fb5",
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 1.2,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "059",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S0",
+    "d": "WISŁA KRAKÓW",
+    "sym": "herb",
+    "o": "#1f4fb5"
+   },
+   {
+    "t": "WISŁA KRAKÓW",
+    "typ": "klub",
+    "k": [
+     "#1f4fb5",
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "n": "#d01c1f",
+    "u": "pasy_poziom",
+    "pr": 2.6,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "064",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "sym": "herb"
+   },
+   {
+    "t": "TS WISŁA",
+    "typ": "klub",
+    "k": [
+     "#d01c1f",
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "n": "#1f4fb5",
+    "u": "pasy_poziom",
+    "pr": 3.0,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "067",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "TS",
+    "typ": "klub",
+    "k": [
+     "#d01c1f",
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "pr": 2.1,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "074",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "WISŁA 1906",
+    "typ": "klub",
+    "k": [
+     "#1f4fb5",
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "pol_ukos",
+    "pr": 0.9,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "079",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S0",
+    "d": "1906",
+    "sym": "herb",
+    "o": "#1f4fb5"
+   },
+   {
+    "t": "WISŁA",
+    "typ": "klub",
+    "k": [
+     "#3f97d6",
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "n": "#111111",
+    "u": "pasy_pion",
+    "pr": 3.0,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "081",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk"
+   },
+   {
+    "t": "WISŁA",
+    "typ": "klub",
+    "k": [
+     "#3f97d6",
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 3.6,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "083",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "o": "#d01c1f"
+   },
+   {
+    "t": "BAD BOYS",
+    "typ": "grupa",
+    "k": [
+     "#1f4fb5",
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_pion",
+    "pr": 2.0,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "084",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "o": "#111111"
+   },
+   {
+    "t": "ALBERTYŃSKIE",
+    "typ": "dzielnica",
+    "k": [
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 3.2,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "090",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "pedzel",
+    "hp": "LP",
+    "g": "NA PRZEKÓR TYM WSZYSTKIM, KTÓRZY SIĘ OBRAZILI",
+    "sym": "herb"
+   },
+   {
+    "t": "BIEŻANÓW",
+    "typ": "dzielnica",
+    "k": [
+     "#1f4fb5",
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 5.6,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "092",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "LP",
+    "sym": "herb"
+   },
+   {
+    "t": "BIEŻANÓW",
+    "typ": "dzielnica",
+    "k": [
+     "#d01c1f",
+     "#3f97d6",
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 3.6,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "093",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "o": "#1f4fb5"
+   },
+   {
+    "t": "BIEŻANÓW",
+    "typ": "dzielnica",
+    "k": [
+     "#1f4fb5",
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "pr": 2.0,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "094",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S4",
+    "sym": "herb"
+   },
+   {
+    "t": "BRONOWICE",
+    "typ": "dzielnica",
+    "k": [
+     "#d01c1f",
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "ramka",
+    "pr": 5.6,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "097",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "o": "#1f4fb5"
+   },
+   {
+    "t": "WISŁA KRAKÓW BRONOWICE",
+    "typ": "dzielnica",
+    "k": [
+     "#1f4fb5",
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 2.2,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "099",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "CZYŻYNY",
+    "typ": "dzielnica",
+    "k": [
+     "#1f4fb5",
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "pr": 2.0,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "100",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "GRZEGÓRZKI",
+    "typ": "dzielnica",
+    "k": [
+     "#1f4fb5",
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "szachownica",
+    "pr": 4.4,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "101",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "S5",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "KAZIMIERZ",
+    "typ": "dzielnica",
+    "k": [
+     "#1f4fb5",
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 3.7,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "102",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "P",
+    "d": "OD PONAD 30 LAT ZAWSZE WIERNI I ODDANI",
+    "sym": "herb",
+    "o": "#d01c1f"
+   },
+   {
+    "t": "KLEPARZ",
+    "typ": "dzielnica",
+    "k": [
+     "#1f4fb5",
+     "#f2d21b",
+     "#d01c1f"
+    ],
+    "n": "#1f4fb5",
+    "u": "pasy_poziom",
+    "pr": 7.0,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "103",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "o": "#ffffff"
+   },
+   {
+    "t": "KOSOCICE",
+    "typ": "dzielnica",
+    "k": [
+     "#1f4fb5",
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "pr": 1.5,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "107",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "QRDWANÓW",
+    "typ": "dzielnica",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 4.4,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "108",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "P",
+    "g": "OD ZAWSZE NA ZAWSZE",
+    "d": "OSIEDLE Z CHARAKTEREM",
+    "sym": "herb",
+    "o": "#d01c1f"
+   },
+   {
+    "t": "WISŁA ŁAGIEWNIKI",
+    "typ": "dzielnica",
+    "k": [
+     "#1f4fb5",
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "pol_ukos",
+    "pr": 1.7,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "110",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "pedzel"
+   },
+   {
+    "t": "MATECZNY",
+    "typ": "dzielnica",
+    "k": [
+     "#d01c1f",
+     "#1f4fb5",
+     "#d01c1f"
+    ],
+    "n": "#d01c1f",
+    "u": "pasy_poziom",
+    "pr": 1.4,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "112",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "o": "#ffffff"
+   },
+   {
+    "t": "NOWA HUTA",
+    "typ": "dzielnica",
+    "k": [
+     "#3f97d6"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 3.2,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "113",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S4",
+    "sym": "herb",
+    "o": "#d01c1f"
+   },
+   {
+    "t": "ULTRAS",
+    "typ": "dzielnica",
+    "k": [
+     "#1f4fb5",
+     "#d01c1f",
+     "#1f4fb5",
+     "#d01c1f",
+     "#1f4fb5",
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_pion",
+    "pr": 2.2,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "114",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "d": "NOWA HUTA",
+    "o": "#111111"
+   },
+   {
+    "t": "NOWA HUTA",
+    "typ": "dzielnica",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 6.6,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "117",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "S4",
+    "sym": "herb",
+    "o": "#d01c1f"
+   },
+   {
+    "t": "OLSZA",
+    "typ": "dzielnica",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 2.4,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "118",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "g": "WISŁA ★ KRAKÓW"
+   },
+   {
+    "t": "WISŁA PIASTÓW",
+    "typ": "dzielnica",
+    "k": [
+     "#d01c1f",
+     "#1f4fb5",
+     "#d01c1f",
+     "#1f4fb5",
+     "#d01c1f",
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_pion",
+    "pr": 5.6,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "119",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "WISŁA PIASTÓW",
+    "typ": "dzielnica",
+    "k": [
+     "#1f4fb5",
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 6.0,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "120",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "WISŁA KRAKÓW",
+    "typ": "dzielnica",
+    "k": [
+     "#1f4fb5",
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "krzyz_ukos",
+    "pr": 1.6,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "121",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S0",
+    "d": "PŁASZÓW STARY",
+    "sym": "herb",
+    "o": "#1f4fb5"
+   },
+   {
+    "t": "PODGÓRZE",
+    "typ": "dzielnica",
+    "k": [
+     "#1f4fb5",
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "n": "#1f4fb5",
+    "u": "pasy_poziom",
+    "pr": 1.6,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "122",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "TS WISŁA PRĄDNIK BIAŁY",
+    "typ": "dzielnica",
+    "k": [
+     "#1f4fb5",
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "n": "#d01c1f",
+    "u": "pasy_poziom",
+    "pr": 4.4,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "124",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "TS WISŁA KRAKÓW",
+    "typ": "dzielnica",
+    "k": [
+     "#d01c1f",
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "krzyz",
+    "pr": 2.0,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "125",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "d": "PRĄDNIK BIAŁY",
+    "o": "#1f4fb5"
+   },
+   {
+    "t": "ŚRÓDMIEŚCIE",
+    "typ": "dzielnica",
+    "k": [
+     "#3f97d6",
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "pr": 2.3,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "126",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "RUCZAJ",
+    "typ": "dzielnica",
+    "k": [
+     "#1f4fb5",
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "pr": 4.0,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "127",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "STARA HUTA",
+    "typ": "dzielnica",
+    "k": [
+     "#d01c1f",
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "pol_ukos",
+    "pr": 0.95,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "128",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S0",
+    "d": "WISŁA NA WIEKI",
+    "sym": "herb",
+    "o": "#1f4fb5"
+   },
+   {
+    "t": "1000-LECIA",
+    "typ": "dzielnica",
+    "k": [
+     "#d01c1f",
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 2.0,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "130",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S0",
+    "d": "ZAWSZE WIERNE",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "ZŁOTY WIEK",
+    "typ": "dzielnica",
+    "k": [
+     "#1f4fb5",
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "n": "#1f4fb5",
+    "u": "pasy_poziom",
+    "pr": 2.2,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "139",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "BOCHNIA",
+    "typ": "fanklub",
+    "k": [
+     "#d01c1f",
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "szachownica",
+    "pr": 3.4,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "140",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "L",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "TS WISŁA BOCHNIA",
+    "typ": "fanklub",
+    "k": [
+     "#ffffff"
+    ],
+    "n": "#1f4fb5",
+    "u": "gladka",
+    "pr": 2.7,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "141",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "o": "#d01c1f"
+   },
+   {
+    "t": "BOCHNIA",
+    "typ": "fanklub",
+    "k": [
+     "#3f97d6",
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "pr": 1.3,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "142",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "BRZESZCZE",
+    "typ": "fanklub",
+    "k": [
+     "#d01c1f",
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 2.0,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "147",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk"
+   },
+   {
+    "t": "BRZESZCZE",
+    "typ": "fanklub",
+    "k": [
+     "#3f97d6",
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "n": "#1f4fb5",
+    "u": "pasy_poziom",
+    "pr": 4.0,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "148",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "o": "#ffffff"
+   },
+   {
+    "t": "FAN CLUB CHICAGO",
+    "typ": "fanklub",
+    "k": [
+     "#3f97d6",
+     "#ffffff",
+     "#3f97d6"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 1.6,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "153",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S8",
+    "sym": "herb",
+    "o": "#3f97d6"
+   },
+   {
+    "t": "CHOLERZYN",
+    "typ": "fanklub",
+    "k": [
+     "#d01c1f",
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "ramka",
+    "pr": 0.95,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "155",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S0",
+    "d": "TS WISŁA",
+    "sym": "herb"
+   },
+   {
+    "t": "CHRZANÓW",
+    "typ": "fanklub",
+    "k": [
+     "#d01c1f",
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "pol_ukos",
+    "pr": 1.6,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "157",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S0",
+    "d": "ULTRAS",
+    "sym": "herb",
+    "o": "#1f4fb5"
+   },
+   {
+    "t": "CHRZANÓW",
+    "typ": "fanklub",
+    "k": [
+     "#1f4fb5",
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 2.9,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "158",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "CHRZANÓW",
+    "typ": "fanklub",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 4.0,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "160",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "L",
+    "sym": "herb",
+    "o": "#d01c1f"
+   },
+   {
+    "t": "DOBCZYCE",
+    "typ": "fanklub",
+    "k": [
+     "#d01c1f",
+     "#1f4fb5",
+     "#d01c1f",
+     "#1f4fb5",
+     "#d01c1f",
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_pion",
+    "pr": 2.0,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "161",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "g": "TS",
+    "d": "WISŁA"
+   },
+   {
+    "t": "GDYNIA",
+    "typ": "fanklub",
+    "k": [
+     "#ffffff"
+    ],
+    "n": "#1f4fb5",
+    "u": "gladka",
+    "pr": 2.0,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "163",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "d": "SERCA WIŚLE SWE ODDAMY",
+    "sym": "herb",
+    "o": "#d01c1f"
+   },
+   {
+    "t": "WISŁA KRAKÓW",
+    "typ": "fanklub",
+    "k": [
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 1.0,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "166",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S0",
+    "d": "LONDYN",
+    "sym": "herb",
+    "o": "#1f4fb5"
+   },
+   {
+    "t": "JAROSZOWIEC",
+    "typ": "fanklub",
+    "k": [
+     "#1f4fb5",
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 1.6,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "167",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "JAWORZNO",
+    "typ": "fanklub",
+    "k": [
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 4.0,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "171",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "L",
+    "g": "JEDNOŚĆ, WIERNOŚĆ I CHARAKTER",
+    "sym": "herb",
+    "o": "#d01c1f"
+   },
+   {
+    "t": "TS WISŁA KŁAJ",
+    "typ": "fanklub",
+    "k": [
+     "#1f4fb5",
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "n": "#d01c1f",
+    "u": "pasy_poziom",
+    "pr": 1.6,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "173",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "LIBIĄŻ",
+    "typ": "fanklub",
+    "k": [
+     "#3f97d6",
+     "#1f4fb5",
+     "#d01c1f"
+    ],
+    "n": "#111111",
+    "u": "pasy_pion",
+    "pr": 2.0,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "176",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S0",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
+   {
+    "t": "WIŚLACKI MIECHÓW",
+    "typ": "fanklub",
+    "k": [
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 2.4,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "178",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "g": "BYLIŚMY JESTEŚMY BĘDZIEMY",
+    "d": "MIASTO MIECHÓW WIERNE WIŚLE",
+    "sym": "herb",
+    "o": "#d01c1f"
+   },
+   {
+    "t": "MYŚLENICE",
+    "typ": "fanklub",
+    "k": [
+     "#d01c1f",
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "n": "#1f4fb5",
+    "u": "pasy_poziom",
+    "pr": 2.7,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "180",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "g": "NA POŁUDNIU BEZ ZMIAN",
+    "d": "ZAWSZE Z WISŁĄ"
+   },
+   {
+    "t": "FAN CLUB MYŚLENICE",
+    "typ": "fanklub",
+    "k": [
+     "#1f4fb5",
+     "#f07d00"
+    ],
+    "n": "#ffffff",
+    "u": "szachownica",
+    "pr": 1.4,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "181",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S8",
+    "sym": "herb",
+    "o": "#1f4fb5"
+   },
+   {
+    "t": "Niepołomice",
+    "typ": "fanklub",
+    "k": [
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 1.7,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "182",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "L",
+    "sym": "herb"
+   },
+   {
+    "t": "NOWY TARG",
+    "typ": "fanklub",
+    "k": [
+     "#1f4fb5",
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "n": "#1f4fb5",
+    "u": "pasy_poziom",
+    "pr": 2.2,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "185",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "OLKUSZ",
+    "typ": "fanklub",
+    "k": [
+     "#1f4fb5",
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "pol_ukos",
+    "pr": 2.2,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "187",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S0",
+    "d": "OD ZAWSZE NA ZAWSZE",
+    "sym": "herb",
+    "o": "#1f4fb5"
+   },
+   {
+    "t": "Oświęcim",
+    "typ": "fanklub",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 3.4,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "188",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "g": "TYLKO WISŁA",
+    "d": "W NASZYCH SERCACH"
+   },
+   {
+    "t": "PRZEMYŚL",
+    "typ": "fanklub",
+    "k": [
+     "#1f4fb5",
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "pr": 2.6,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "191",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S5",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
+   {
+    "t": "Przemyśl",
+    "typ": "fanklub",
+    "k": [
+     "#d01c1f",
+     "#1f4fb5",
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 3.6,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "192",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "skrypt",
+    "hp": "LP",
+    "sym": "herb"
+   },
+   {
+    "t": "POCONO, PA",
+    "typ": "fanklub",
+    "k": [
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "pr": 1.8,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "194",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "o": "#ffffff"
+   },
+   {
+    "t": "SKAWINA",
+    "typ": "fanklub",
+    "k": [
+     "#1f4fb5",
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 2.5,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "197",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "o": "#1f4fb5"
+   },
+   {
+    "t": "Wisła Skawina",
+    "typ": "fanklub",
+    "k": [
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 5.0,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "198",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "L",
+    "sym": "herb",
+    "o": "#d01c1f"
+   },
+   {
+    "t": "ULTRAS WISŁA",
+    "typ": "fanklub",
+    "k": [
+     "#1f4fb5",
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "pol_pion",
+    "pr": 2.5,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "201",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "g": "FANATYCY ZE SŁOMNIK",
+    "d": "ZAWSZE WIERNI WISEŁCE"
+   },
+   {
+    "t": "WISŁA",
+    "typ": "fanklub",
+    "k": [
+     "#ffffff",
+     "#1f4fb5",
+     "#d01c1f"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "pr": 2.8,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "202",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "P",
+    "g": "SUCHA BESKIDZKA",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
+   {
+    "t": "TORONTO",
+    "typ": "fanklub",
+    "k": [
+     "#ffffff"
+    ],
+    "n": "#1f4fb5",
+    "u": "gladka",
+    "pr": 4.4,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "204",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "sym": "herb"
+   },
+   {
+    "t": "TRZEBINIA",
+    "typ": "fanklub",
+    "k": [
+     "#3f97d6",
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "pr": 2.3,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "205",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "TS WISŁA KRAKÓW",
+    "typ": "fanklub",
+    "k": [
+     "#1f4fb5",
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 1.2,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "207",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S0",
+    "d": "TYMBARK",
+    "sym": "herb",
+    "o": "#1f4fb5"
+   },
+   {
+    "t": "WADOWICE",
+    "typ": "fanklub",
+    "k": [
+     "#3f97d6",
+     "#111111",
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 3.6,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "208",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk"
+   },
+   {
+    "t": "F C WADOWICE",
+    "typ": "fanklub",
+    "k": [
+     "#d01c1f",
+     "#3f97d6"
+    ],
+    "n": "#ffffff",
+    "u": "krzyz",
+    "pr": 1.6,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "210",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "o": "#d01c1f"
+   },
+   {
+    "t": "WADOWICE",
+    "typ": "fanklub",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 3.4,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "211",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "sym": "herb",
+    "o": "#1f4fb5"
+   },
+   {
+    "t": "WARSZAWA",
+    "typ": "fanklub",
+    "k": [
+     "#1f4fb5",
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 1.5,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "212",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S5",
+    "sym": "herb",
+    "o": "#1f4fb5"
+   },
+   {
+    "t": "FANATYCY",
+    "typ": "fanklub",
+    "k": [
+     "#d01c1f",
+     "#1f4fb5"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "pr": 3.6,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "213",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "g": "LICZY SIĘ JAKOŚĆ, NIE ILOŚĆ",
+    "d": "WIELICZKA",
+    "o": "#f2d21b"
+   },
+   {
+    "t": "WOLBROM",
+    "typ": "fanklub",
+    "k": [
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "n": "#111111",
+    "u": "ramka",
+    "pr": 1.6,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "216",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "g": "WIERNI I ODDANI"
+   },
+   {
+    "t": "ZABIERZÓW",
+    "typ": "fanklub",
+    "k": [
+     "#1f4fb5",
+     "#111111",
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_pion",
+    "pr": 3.0,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "217",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk"
+   },
+   {
+    "t": "ZATOR",
+    "typ": "fanklub",
+    "k": [
+     "#1f4fb5",
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "pr": 2.4,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "219",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "TS WISŁA ŻEGOCINA",
+    "typ": "fanklub",
+    "k": [
+     "#d01c1f",
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 1.1,
+    "st": "z",
+    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
+    "data_zrodla": "z lat ok. 1990–2017",
+    "obraz": "220",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "sym": "herb",
+    "o": "#1f4fb5"
+   },
+   {
     "t": "Wisła Devils",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/wisla-krakow/",

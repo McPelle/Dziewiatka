@@ -1,0 +1,114 @@
+# Wisła Kraków — flagi odczytane ze zdjęć encyklopedii https://historiawisly.pl/wiki/index.php?title=Flagi (działy: grupy, ogólnowiślackie, osiedlowe, FC; odczyt 30.12.2026; zdjęcia z lat ok. 1990–2017)
+# plik = numer zdjęcia w kolejności działów. Pominięte: czaszki, „hooligans” i przemoc, religia, polityka, podobizny osób, zdjęcia nieczytelne. Smoki, buldogi i herby miast nierysowane.
+005;NIEOBLICZALNI;grupa;N,R,N;B;pasy_poziom;5;;;ON TOUR — IT'S MY LIFE;ZABAWA TRWA;
+006;NIEOBLICZALNI;grupa;N,R,B;B;pasy_poziom;1.7;;;WISŁA KRAKÓW;ON TOUR;N
+002;DARK DOGS;grupa;C;B;gladka;2.5;gotyk;S5;;ON TOUR;
+003;DRAGON'S;grupa;R,B,R;R;pasy_pion;3.4;;;;;B
+004;FURIOUS DOGS;grupa;C,B;R;ramka;5.4;;;;;
+000;BEER BOYS '98;grupa;B,R;R;ramka;1;;S0;;WISŁA KRAKÓW;
+007;WISŁA SHARKS;grupa;N;R;gladka;4.4;pedzel;;;;B
+009;WIŚL@CY;grupa;R;B;gladka;3.4;;L;;;N
+010;E V;grupa;N,B,R;C;pasy_poziom;2.5;;;;;
+011;ARMIA BIAŁEJ GWIAZDY;grupa;N,R;B;pasy_poziom;12;;;;;
+012;A W;grupa;C,B;B;ramka;1.5;;;NASZE MIASTO, NASZE ZASADY;;R
+015;BIAŁA GWIAZDA;klub;N,R;B;pasy_poziom;3.6;gotyk;;;;
+020;OPĘTANI;grupa;C,Z;B;ramka;4.6;;;NA REYMONTA WYCHOWANI BIAŁĄ GWIAZDĄ;;N
+022;WISŁA;klub;R,N;B;pasy_poziom;1.9;;;;JAK DŁUGO NA WAWELU ZYGMUNT BIJE DZWON...;
+024;SUPER WISŁA;klub;R,N,R;B;pasy_poziom;4;;;;;
+025;EMIGRANTS;fanklub;B,R;B;pasy_poziom;2.2;;L;GDZIEKOLWIEK NA OBCZYŹNIE;WIERNI WIŚLE I OJCZYŹNIE;R
+026;TOWARZYSTWO SPORTOWE;klub;N,R;B;szachownica;8;;;;;
+027;IX C3;grupa;R,N;C;krzyz_ukos;2.1;;S2;JAZDA JAZDA JAZDA;BIAŁA GWIAZDA!;B
+028;TYLKO WISŁA;haslo;R;B;gladka;7;;;;;N
+029;T.S. Wisła Kraków;klub;J,B,R;N;pasy_poziom;4;gotyk;;;;
+030;ULTRAS;grupa;N,R;B;krzyz_ukos;2.3;;;;;N
+034;ULTRAS WISŁA;grupa;N,R;B;szachownica;2.7;;;;;
+038;WIELKA WISŁA;klub;J,B,J;R;pasy_poziom;4.8;;S7;;;
+039;WISŁA;klub;N,B;R;ramka;2.2;gotyk;;;;B
+041;WISŁA QUEEN;grupa;R,N,R,N;B;pasy_pion;4;gotyk;;;;
+042;WISŁA;klub;N,R,N;B;pasy_poziom;4;;LP;;;
+043;Wisła Kraków;klub;R,B,N;C;pasy_poziom;5.6;gotyk;S6;NA PRZEKÓR WSZYSTKIM KIBICE WISŁY;;B
+046;WISŁA KRAKÓW;klub;R;B;gladka;2.8;gotyk;;;;
+050;WIERNOŚĆ;haslo;C;B;gladka;4.4;gotyk;;;;
+051;DUMA POLSKI;haslo;N,R;B;pasy_poziom;3.6;;S5;;;
+052;FANATYCY Z GRODU KRAKA;grupa;B;C;gladka;6.6;gotyk;;;;
+055;WISŁA;klub;R,N,R;B;pasy_poziom;4;;;;;
+059;CHŁOPCY Z REYMONTA;grupa;N,B,R;B;pasy_poziom;1.2;;S0;;WISŁA KRAKÓW;N
+064;WISŁA KRAKÓW;klub;N,B,R;R;pasy_poziom;2.6;;L;;;
+067;TS WISŁA;klub;R,B,N;N;pasy_poziom;3;;;;;
+074;TS;klub;R,B,N;C;pasy_poziom;2.1;;;;;
+079;WISŁA 1906;klub;N,R;B;pol_ukos;0.9;;S0;;1906;N
+081;WISŁA;klub;J,B,R;C;pasy_pion;3;gotyk;;;;
+083;WISŁA;klub;J,B,R;B;pasy_poziom;3.6;;;;;R
+084;BAD BOYS;grupa;N,B,R;B;pasy_pion;2;;;;;C
+090;ALBERTYŃSKIE;dzielnica;R;B;gladka;3.2;pedzel;LP;NA PRZEKÓR TYM WSZYSTKIM, KTÓRZY SIĘ OBRAZILI;;
+092;BIEŻANÓW;dzielnica;N,R;B;pasy_poziom;5.6;gotyk;LP;;;
+093;BIEŻANÓW;dzielnica;R,J,R;B;pasy_poziom;3.6;;;;;N
+094;BIEŻANÓW;dzielnica;N,B,R;C;pasy_poziom;2;;S4;;;
+097;BRONOWICE;dzielnica;R,N;B;ramka;5.6;;;;;N
+099;WISŁA KRAKÓW BRONOWICE;dzielnica;N,R;B;pasy_poziom;2.2;;;;;
+100;CZYŻYNY;dzielnica;N,B,R;C;pasy_poziom;2;;;;;
+101;GRZEGÓRZKI;dzielnica;N,R;B;szachownica;4.4;gotyk;S5;;;C
+102;KAZIMIERZ;dzielnica;N,R;B;pasy_poziom;3.7;gotyk;P;;OD PONAD 30 LAT ZAWSZE WIERNI I ODDANI;R
+103;KLEPARZ;dzielnica;N,Z,R;N;pasy_poziom;7;gotyk;;;;B
+107;KOSOCICE;dzielnica;N,B,R;C;pasy_poziom;1.5;;;;;
+108;QRDWANÓW;dzielnica;C;B;gladka;4.4;gotyk;P;OD ZAWSZE NA ZAWSZE;OSIEDLE Z CHARAKTEREM;R
+110;WISŁA ŁAGIEWNIKI;dzielnica;N,R;B;pol_ukos;1.7;pedzel;;;;
+112;MATECZNY;dzielnica;R,N,R;R;pasy_poziom;1.4;;;;;B
+113;NOWA HUTA;dzielnica;J;B;gladka;3.2;;S4;;;R
+114;ULTRAS;dzielnica;N,R,N,R,N,R;B;pasy_pion;2.2;;;;NOWA HUTA;C
+117;NOWA HUTA;dzielnica;C;B;gladka;6.6;gotyk;S4;;;R
+118;OLSZA;dzielnica;C;B;gladka;2.4;;;WISŁA ★ KRAKÓW;;
+119;WISŁA PIASTÓW;dzielnica;R,N,R,N,R,N;B;pasy_pion;5.6;;;;;
+120;WISŁA PIASTÓW;dzielnica;N,R;B;pasy_poziom;6;;;;;
+121;WISŁA KRAKÓW;dzielnica;N,R;B;krzyz_ukos;1.6;;S0;;PŁASZÓW STARY;N
+122;PODGÓRZE;dzielnica;N,B,R;N;pasy_poziom;1.6;;;;;
+124;TS WISŁA PRĄDNIK BIAŁY;dzielnica;N,B,R;R;pasy_poziom;4.4;;;;;
+125;TS WISŁA KRAKÓW;dzielnica;R,N;B;krzyz;2;;;;PRĄDNIK BIAŁY;N
+126;ŚRÓDMIEŚCIE;dzielnica;J,B,R;C;pasy_poziom;2.3;;;;;
+127;RUCZAJ;dzielnica;N,B,R;C;pasy_poziom;4;;;;;
+128;STARA HUTA;dzielnica;R,N;B;pol_ukos;0.95;;S0;;WISŁA NA WIEKI;N
+130;1000-LECIA;dzielnica;R,B,N;B;pasy_poziom;2;;S0;;ZAWSZE WIERNE;C
+139;ZŁOTY WIEK;dzielnica;N,B,R;N;pasy_poziom;2.2;;;;;
+140;BOCHNIA;fanklub;R,N;B;szachownica;3.4;gotyk;L;;;C
+141;TS WISŁA BOCHNIA;fanklub;B;N;gladka;2.7;;;;;R
+142;BOCHNIA;fanklub;J,B,R;C;pasy_poziom;1.3;;;;;
+147;BRZESZCZE;fanklub;R,N;B;pasy_poziom;2;gotyk;;;;
+148;BRZESZCZE;fanklub;J,B,R;N;pasy_poziom;4;gotyk;;;;B
+153;FAN CLUB CHICAGO;fanklub;J,B,J;B;pasy_poziom;1.6;;S8;;;J
+155;CHOLERZYN;fanklub;R,N;B;ramka;0.95;;S0;;TS WISŁA;
+157;CHRZANÓW;fanklub;R,N;B;pol_ukos;1.6;;S0;;ULTRAS;N
+158;CHRZANÓW;fanklub;N,R;B;pasy_poziom;2.9;;;;;
+160;CHRZANÓW;fanklub;C;B;gladka;4;gotyk;L;;;R
+161;DOBCZYCE;fanklub;R,N,R,N,R,N;B;pasy_pion;2;gotyk;;TS;WISŁA;
+163;GDYNIA;fanklub;B;N;gladka;2;;L;;SERCA WIŚLE SWE ODDAMY;R
+166;WISŁA KRAKÓW;fanklub;R;B;gladka;1;;S0;;LONDYN;N
+167;JAROSZOWIEC;fanklub;N,R;B;pasy_poziom;1.6;;;;;
+171;JAWORZNO;fanklub;N;B;gladka;4;gotyk;L;JEDNOŚĆ, WIERNOŚĆ I CHARAKTER;;R
+173;TS WISŁA KŁAJ;fanklub;N,B,R;R;pasy_poziom;1.6;;;;;
+176;LIBIĄŻ;fanklub;J,N,R;C;pasy_pion;2;;S0;;;B
+178;WIŚLACKI MIECHÓW;fanklub;N;B;gladka;2.4;;L;BYLIŚMY JESTEŚMY BĘDZIEMY;MIASTO MIECHÓW WIERNE WIŚLE;R
+180;MYŚLENICE;fanklub;R,B,R;N;pasy_poziom;2.7;;;NA POŁUDNIU BEZ ZMIAN;ZAWSZE Z WISŁĄ;
+181;FAN CLUB MYŚLENICE;fanklub;N,P;B;szachownica;1.4;;S8;;;N
+182;Niepołomice;fanklub;N;B;gladka;1.7;gotyk;L;;;
+185;NOWY TARG;fanklub;N,B,R;N;pasy_poziom;2.2;;;;;
+187;OLKUSZ;fanklub;N,R;B;pol_ukos;2.2;;S0;;OD ZAWSZE NA ZAWSZE;N
+188;Oświęcim;fanklub;C;B;gladka;3.4;gotyk;;TYLKO WISŁA;W NASZYCH SERCACH;
+191;PRZEMYŚL;fanklub;N,B,R;C;pasy_poziom;2.6;;S5;;;B
+192;Przemyśl;fanklub;R,N,R;B;pasy_poziom;3.6;skrypt;LP;;;
+194;POCONO, PA;fanklub;B,R;C;pasy_poziom;1.8;gotyk;;;;B
+197;SKAWINA;fanklub;N,R;B;pasy_poziom;2.5;;;;;N
+198;Wisła Skawina;fanklub;N;B;gladka;5;gotyk;L;;;R
+201;ULTRAS WISŁA;fanklub;N,R;B;pol_pion;2.5;;;FANATYCY ZE SŁOMNIK;ZAWSZE WIERNI WISEŁCE;
+202;WISŁA;fanklub;B,N,R;C;pasy_poziom;2.8;gotyk;P;SUCHA BESKIDZKA;;B
+204;TORONTO;fanklub;B;N;gladka;4.4;;L;;;
+205;TRZEBINIA;fanklub;J,B,R;C;pasy_poziom;2.3;;;;;
+207;TS WISŁA KRAKÓW;fanklub;N,B,R;B;pasy_poziom;1.2;;S0;;TYMBARK;N
+208;WADOWICE;fanklub;J,C,R;B;pasy_poziom;3.6;gotyk;;;;
+210;F C WADOWICE;fanklub;R,J;B;krzyz;1.6;;;;;R
+211;WADOWICE;fanklub;C;B;gladka;3.4;;L;;;N
+212;WARSZAWA;fanklub;N,R;B;pasy_poziom;1.5;;S5;;;N
+213;FANATYCY;fanklub;R,N;C;pasy_poziom;3.6;gotyk;;LICZY SIĘ JAKOŚĆ, NIE ILOŚĆ;WIELICZKA;Z
+216;WOLBROM;fanklub;B,N;C;ramka;1.6;gotyk;;WIERNI I ODDANI;;
+217;ZABIERZÓW;fanklub;N,C,R;B;pasy_pion;3;gotyk;;;;
+219;ZATOR;fanklub;N,B,R;C;pasy_poziom;2.4;;;;;
+220;TS WISŁA ŻEGOCINA;fanklub;R,B,N;B;pasy_poziom;1.1;;L;;;N
