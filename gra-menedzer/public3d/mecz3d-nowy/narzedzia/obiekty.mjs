@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// node narzedzia/obiekty.mjs --plik=arkusz.jpg [--dysc=futsal|plaza] [--ligi=fEkstra,f1] [--nr=0,1,2,3] [--kamera=tv|rog|gora] [--kol=3] — same hale albo areny (bez meczu) na jednym arkuszu: nazwa, układ, wywołania, trójkąty, czas budowy.
+// node narzedzia/obiekty.mjs --plik=arkusz.jpg [--dysc=futsal|plaza] [--ligi=fEkstra,f1] [--nr=0,1,2,3] [--kamera=tv|rog|gora] [--fov=44] [--kol=3] — same hale albo areny (bez meczu) na jednym arkuszu: nazwa, układ, wywołania, trójkąty, czas budowy.
 import fs from "node:fs"; import path from "node:path"; import { execFileSync } from "node:child_process"; import { otworz, UA } from "./przegladarka.mjs"; const arg = (n, d) => process.argv.find((a) => a.startsWith(`--${n}=`))?.slice(n.length + 3) ?? d;
-const s = await otworz({ hash: `tylko=obiekty&dysc=${arg("dysc", "futsal")}&nr=${arg("nr", "0,1,2,3,4,5")}&kamera=${arg("kamera", "tv")}&ludzie=${arg("ludzie", "0.8")}${arg("ligi", "") ? `&ligi=${arg("ligi", "")}` : ""}`, ua: UA.iphone, okno: { width: 640, height: 300 } });
+const s = await otworz({ hash: `tylko=obiekty&dysc=${arg("dysc", "futsal")}&nr=${arg("nr", "0,1,2,3,4,5")}&kamera=${arg("kamera", "tv")}&ludzie=${arg("ludzie", "0.8")}&fov=${arg("fov", "0")}${arg("ligi", "") ? `&ligi=${arg("ligi", "")}` : ""}`, ua: UA.iphone, okno: { width: 640, height: 300 } });
 await s.p.waitForFunction(() => window.__obiekty, null, { timeout: 900000, polling: 300 }).catch(() => undefined); const w = (await s.p.evaluate(() => window.__obiekty)) ?? [], plik = path.resolve(arg("plik", "/tmp/obiekty.jpg")), kat = `${plik}.kadry`; fs.mkdirSync(kat, { recursive: true });
 w.forEach((q, i) => { fs.writeFileSync(path.join(kat, `${i}.jpg`), Buffer.from(q.obraz.split(",")[1], "base64")); console.log(i, q.druzyna, "·", q.nazwa, "·", q.pojemnosc, "miejsc ·", q.uklad ?? "-", "·", q.wywolania, "wywołań ·", Math.round(q.trojkaty / 1000), "tys. ·", q.ms, "ms"); });
 if (w.length) execFileSync("python3", ["-c", `

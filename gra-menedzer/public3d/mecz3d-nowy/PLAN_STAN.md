@@ -80,9 +80,9 @@ Wygląd zawodników bez zmian: 14 682 porównań siatek, 0 różnic (`narzedzia/
 
 | Mecz | Przed | Po |
 |---|---|---|
-| 11 na 11 | 989 MB | @11@ MB |
-| hala | 1114 MB | @futsal@ MB |
-| plaża | @plazaPrzed@ MB | @plaza@ MB |
+| 11 na 11 | 989 MB | 623 MB |
+| hala | 1114 MB | 599 MB |
+| plaża | 802 MB | 591 MB |
 
 Budżet gry dla iPhone'a to 512 MB obrazów (`jakosc4k/profil.ts`); strona, która bierze ok. 1,5 GB razem z programem, bywa zamykana przez Safari ([WebKit, zgłoszenie 277848](https://bugs.webkit.org/show_bug.cgi?id=277848)). Pamięć programu w czasie gry stoi: 0,3–1,1 MB na minutę.
 
