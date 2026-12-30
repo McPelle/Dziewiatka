@@ -29,8 +29,10 @@ export function rzadki(a: Atr): Rzadki {
 }
 const ZERO = new THREE.Vector3();
 
-/** Oddanie wątku przeglądarce między kawałkami ciężkiej pracy (dotyk, przewijanie, klatka). */
-export const oddech = (): Promise<void> => { const S = (globalThis as { scheduler?: { yield?: () => Promise<void> } }).scheduler; if (S?.yield) return S.yield(); return new Promise((ok) => { if (typeof MessageChannel === "undefined") { setTimeout(ok, 0); return; } const k = new MessageChannel(); k.port1.onmessage = () => { k.port1.close(); ok(); }; k.port2.postMessage(0); }); };
+/** Oddanie wątku przeglądarce między kawałkami ciężkiej pracy (dotyk, przewijanie, klatka). Zwykłe zadanie w kolejce, nie scheduler.yield(): po nim dalszy ciąg wchodzi przed zegary
+ *  i przed odświeżenie ekranu składów, więc pasek postępu stał w miejscu przez całą budowę. */
+let kanal: MessageChannel | null = null; const czekaja: (() => void)[] = [];
+export const oddech = (): Promise<void> => new Promise((ok) => { if (typeof MessageChannel === "undefined") { setTimeout(ok, 0); return; } if (!kanal) { kanal = new MessageChannel(); kanal.port1.onmessage = () => { czekaja.shift()?.(); }; } czekaja.push(ok); kanal.port2.postMessage(0); });
 
 // ——— budowa postaci w krokach (podlaczenie/kroki.mjs dopisuje do gry wersje „…Kroki”, które między instrukcjami pytają `pora()` i oddają ekran) ———
 /** Tempo budowy: `krok` — ile ms pracy naraz, `odstep` — ile razy dłuższa ma być potem przerwa (0: od razu dalej). Za ekranem składów pełne tempo, w trakcie gry spokojne (ustawia dobudowa.ts). */
