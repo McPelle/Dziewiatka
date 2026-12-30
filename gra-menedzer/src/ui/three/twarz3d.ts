@@ -12,6 +12,7 @@ import { teksturaNapisuMarki, logaGotowe, PROPORCJA_NAPISU_MARKI } from "./tekst
 import { oznaczTSL } from "./renderer/zgodnosc"; // 2.1.14: logo marki butów na opasce na włosy
 import { kluczPortretu, parametryTwarzy, twarzZmierzona, wyrazistaTwarz, type OsobaTwarzy, type ParametryTwarzy } from "./twarzParametry";
 import { ksztaltPortretu } from "./twarzMeczu/ksztaltTwarzy4k";
+import { GLSL_BREW } from "./twarzMeczu/ksztaltBrwi";
 import { ODWROCONE_W_PORTRECIE } from "../../data/znakiMorfow";
 import { GLSL_SKORA_JEDNOLITA } from "./skoraJednolita";
 import { TK_KOSZULKA_N } from "./zasoby/tkaninyDane";
@@ -87,12 +88,12 @@ function liniaWlosow(azDeg: number, p: ParametryTwarzy): number {
   return h * Math.PI / 180 + p.linia * przod + p.zakola * 0.26 * Math.exp(-(((azDeg - 40) / 16) ** 2)) + p.zakola * 0.05 * przod;
 }
 /** Maska włosów w wierzchołku (bez szumu) — do objętości fryzury. */
-export function maskaWlosow(x: number, y: number, z: number, p: ParametryTwarzy): number {
+export function maskaWlosow(x: number, y: number, z: number, p: ParametryTwarzy, bezUcha = false /* strefę ucha liczy wołający z siatki osoby */): number {
   const qx = x - C[0], qy = y - C[1], qz = z - C[2]; const r = Math.hypot(qx, qy, qz);
   const el = Math.asin(qy / r), az = Math.abs(Math.atan2(qx, qz)) * 180 / Math.PI;
   let m = st(-0.03, 0.03, el - liniaWlosow(az, p));
-  const ex = (Math.abs(x) - 0.0753) / 0.017, ey = (y + 0.0192) / 0.032, ez = (z + 0.0801) / 0.024; m *= st(1.0, 1.4, Math.hypot(ex, ey, ez));
-  if (p.lysina > 0) { const d = Math.acos(Math.max(-1, Math.min(1, (qy * 0.97 - qz * 0.24) / r))); m *= st(p.lysina - 0.1, p.lysina + 0.08, d); }
+  const ex = (Math.abs(x) - 0.0753) / 0.017, ey = (y + 0.0192) / 0.032, ez = (z + 0.0801) / 0.024; if (!bezUcha) m *= st(1.0, 1.4, Math.hypot(ex, ey, ez));
+  if (p.lysina > 0) { const d = Math.acos(Math.max(-1, Math.min(1, (qy * 0.97 - qz * 0.24) / r))); m *= st(p.lysina - (bezUcha ? 0.16 : 0.1), p.lysina + (bezUcha ? 0.4 : 0.08), d); } // postać 4K: łysina przechodzi we włosy stopniowo (twarzModelu)
   return m * st(-0.11, -0.085, y);
 }
 export function maskaBrody(x: number, y: number, z: number): number {
@@ -158,6 +159,7 @@ uniform vec4 uStarz;  // generator starzenia: siwizna zarostu, siwizna brwi, zma
 uniform vec4 uStarz2; // bruzdy nosowo-wargowe, lwia zmarszczka, zmarszczki wokół ust, szyja
 varying vec3 vRest; varying vec3 vN; varying vec3 vW; varying vec2 vUv;
 ${GLSL_SZUM}
+${GLSL_BREW}
 ${GLSL_SWIATLO}
 float linia(float az){
   float a = degrees(az); float h;
@@ -239,9 +241,8 @@ void main(){
   alb *= mix(vec3(1.0), vec3(1.06, 0.95, 0.94), (pol * 0.6 + nos * 0.5) * (1.0 - ciem * 0.6));
   // ——— brwi ———
   // AW1: kształt i miejsce brwi jak na postaci 3D (twarzSkora4k.twBrwi) — wcześniej o 7 mm wyżej i zawsze w wysokim łuku
-  float szL = 0.52 + 0.2 * fract(uBrwiLos * 3.71), u = (0.102 * atan(ax, p.z + 0.072) - 0.0035 - 0.8 * uBrwiPrz) / (0.0402 + 0.0086 * fract(uBrwiLos * 7.13)), hL = (u - szL) / (u < szL ? szL : 1.15 - szL);
-  float yb = 0.0090 + (0.0014 + 0.0030 * clamp(0.45 + 0.9 * uBrwi.y, 0.0, 1.5)) * (1.0 - hL * hL) + uBrwi.z * 0.009 * (u - 0.45) - smoothstep(0.8, 1.1, u) * 0.0018;
-  float grub = (0.0027 + 0.0042 * uBrwi.x) * (1.08 - 0.42 * clamp(u, 0.0, 1.0));
+  float u = (0.102 * atan(ax, p.z + 0.072) - 0.0035 - 0.8 * uBrwiPrz) / (0.0402 + 0.0086 * fract(uBrwiLos * 7.13)); vec2 kB = brewKsztalt(u, uBrwiLos, uBrwi.xyz);
+  float yb = kB.x, grub = kB.y * 1.03;
   float br = smoothstep(grub * 1.15, grub * 0.2, abs(p.y - yb)) * smoothstep(-0.08, 0.06, u) * smoothstep(1.12, 0.92, u) * smoothstep(-0.03, -0.005, p.z);
   float wlosBrwi = szum(vec3(p.x * 700.0 - p.y * 300.0 * sign(p.x), p.y * 260.0, p.z * 200.0));
   br *= smoothstep(0.2, 0.6, wlosBrwi + uBrwi.w * 0.45);

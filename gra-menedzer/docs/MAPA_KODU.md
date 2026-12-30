@@ -2365,6 +2365,7 @@
 - `krojKolnierza3d.ts` (87) 2.2.0 UBIÓR (UB1 g, decyzja gracza 22.12: kołnierz zawsze do szyi, bez rozcięcia i widocznej skóry): KRÓJ kołn
 - `krojNapisu.ts` (32) Łatka 2.1.10 — krój napisu na plecach (nazwisko nad numerem i numer): JEDEN rysunek dla tekstury projektu stro
 - `krojStroju.ts` (71) Krój stroju meczowego na modelu piłkarza (łatka 2.1.11, zgłoszenie gracza: „spodenki za krótkie — jak z lat 80
+- `krokSpodenek4k.ts` (50) Krok i tył spodenek (grafika 4K). Siatka modelu to dwie rury połączone dopiero na wysokości 0,925 m — tuż pod
 - `ksztaltTrybun.ts` (47) Kształt trybun stadionu do budowy 3D: prawdziwy (ręczny / z OSM) albo typowy wg pojemności, z dachami z rozbud
 - `lawkaRezerwowych3d.ts` (88) Ławka rezerwowych (sesja 7): wiata z poliwęglanu na stalowych żebrach, przeszklone boki, podest, fotele w barw
 - `liniiBoiska.ts` (79) Linie boiska i bramka wg Przepisu 1 (jedno źródło dla murawy PBR, tekstury trybu lekkiego, bramki 3D i audytu
@@ -2418,7 +2419,7 @@
 - `stroj3d.ts` (338) Stroje 3D (studio graficzne): komplet meczowy jako zdjęcie produktowe „na niewidzialnym manekinie” — koszulka,
 - `strojDaleki3d.ts` (20) 2.2.0 UBIÓR: strój na planie średnim i dalekim (kamera TV) z tymi samymi szczegółami co z bliska: fałdy koszul
 - `strojFaldy4k.ts` (61) Fałdy i luźniejsza sylwetka stroju postaci 4K wg linii napięcia tkaniny (grafika 4K, etap 5) — zamiast gładkie
-- `strojGladki4k.ts` (286) Strój bez odbicia ciała pod spodem, równe podwinięcie i długość spodenek (grafika 4K, etap 5).
+- `strojGladki4k.ts` (288) Strój bez odbicia ciała pod spodem, równe podwinięcie i długość spodenek (grafika 4K, etap 5).
 - `strojSedziego3d.ts` (109) Warstwa 3D strojów sędziów (studio sędziów, engine/generatorSedziow/stroje.ts) — OSOBNY plik, żeby nie ruszać
 - `sylwetka3d.ts` (225) Sylwetka 3D z prawdziwej budowy ciała (engine/budowa.ts → budowaOsoby: wzrost cm, waga kg, BMI, somatotyp, sze
 - `tatuaze3d.ts` (237) Tatuaże na przedramionach modelu 3D (pole ParametryTwarzy.tatuaze: 1 — jedna ręka, 2 — obie; dziś tylko z dany
@@ -2426,10 +2427,10 @@
 - `trofeumProceduralne.ts` (117) Paczka P3 (pkt 49) — bryła 3D trofeum z projektu silnika (engine/projektyTrofeow): korpus obrotowy (Lathe) wg
 - `trybuny3d.ts` (1042) Trybuny 3D budowane z przekrojów „ciągniętych" po prostej (trybuna) albo po łuku (narożnik, łuk za bramką przy
 - `tuleja3d.ts` (102) 2.2.0 UBIÓR (zasada gracza 29.12: „każdy element przylega do ciała tak jak w rzeczywistości”): wspólne narzędz
-- `twarz3d.ts` (1129) Portrety 3D renderowane w przeglądarce: jedna głowa z Blendera (MakeHuman/MPFB, CC0) z ~70 morfami (kształt tw
-- `twarzModelu.ts` (849) Twarz modeli postaci w scenach 3D (PILKARZ_GLB / CYWIL_GLB): te same parametry co portret 3D (twarzParametry.t
-- `twarzParametry.ts` (558) Parametry twarzy osoby (deterministyczne z nazwiska): kształt twarzy (wagi morfów), karnacja, włosy, zarost, b
-- `twarzSkora4k.ts` (127) Skóra twarzy postaci 4K z map (grafika 4K, etap 3) — zamiast plam malowanych wzorami: rozkład barwników skóry
+- `twarz3d.ts` (1130) Portrety 3D renderowane w przeglądarce: jedna głowa z Blendera (MakeHuman/MPFB, CC0) z ~70 morfami (kształt tw
+- `twarzModelu.ts` (866) Twarz modeli postaci w scenach 3D (PILKARZ_GLB / CYWIL_GLB): te same parametry co portret 3D (twarzParametry.t
+- `twarzParametry.ts` (573) Parametry twarzy osoby (deterministyczne z nazwiska): kształt twarzy (wagi morfów), karnacja, włosy, zarost, b
+- `twarzSkora4k.ts` (129) Skóra twarzy postaci 4K z map (grafika 4K, etap 3) — zamiast plam malowanych wzorami: rozkład barwników skóry
 - `ubiorStadionuMeczu.ts` (186) UBIÓR STADIONU MECZU (sesja 7) — wszystko, co scena meczu zakłada na stadion wg rozgrywek, w JEDNYM miejscu dl
 - `ukladPiersi.ts` (98) Układ przodu koszulki 3D (metry siatki piłkarza, przodem do +Z; lewa pierś zawodnika = +x): herb, producent, s
 - `warunkiWidoku.ts` (38) Warunki widoku stadionu 3D poza meczem (zakładka klubu „Stadion z lotu ptaka”, tło menu): pora roku i aura
@@ -2556,14 +2557,15 @@
 ## src/ui/three/twarzMeczu
 - `emocjeMeczu.ts` (180) TWARZ W MECZU — czysta logika (bez three.js): emocje meczowe, rzut mimiki na morfy modelu, mruganie, wzrok, LO
 - `galkiOczne.ts` (85) G50 (sesja 5): RUCH GAŁEK OCZNYCH postaci 4K — wzrok, sakkady i mikrosakkady z twarzZywa (krokWzroku) widoczne
-- `ksztaltTwarzy4k.ts` (122) Grafika 4K — kształt twarzy modelu według miar prawdziwych ludzi i światło z kształtu osoby.
+- `ksztaltBrwi.ts` (17) Kształt brwi osoby — jedna formuła dla postaci 3D (twarzSkora4k), portretu z menu (twarz3d) i sprawdzianu podo
+- `ksztaltTwarzy4k.ts` (180) Grafika 4K — kształt twarzy modelu według miar prawdziwych ludzi i światło z kształtu osoby.
 - `przebiegEmocji.ts` (128) PRZEBIEG EMOCJI W CZASIE (E5, ujęcia W1/W2/W4) — czysta logika (bez three.js), jedno źródło dla symulacji i me
 - `twarzZywa.ts` (328) TWARZ ŻYWA — dopracowanie twarzy modeli 3D (mecz, ławka, sędziowie, trenerzy; też rozmowy i zdjęcie drużyny):
 - `zblizeniaTwarzy.ts` (53) ZBLIŻENIA TWARZY w realizacji TV meczu: półzbliżenie „głowa i klatka piersiowa” (teleobiektyw ~28°, kamera ≥ 3
 
 ## src/ui/three/wlosy
 - `fryzKrotka.ts` (49) Krótkie i średnie fryzury (krótko, dłuższa góra, undercut, zaczesane, z przedziałkiem, grzywka, pixie) jako ze
-- `karty.ts` (625) Karty włosów (hair cards) generowane proceduralnie na skórze głowy portretowej (MakeHuman/MPFB, CC0) — własny
+- `karty.ts` (631) Karty włosów (hair cards) generowane proceduralnie na skórze głowy portretowej (MakeHuman/MPFB, CC0) — własny
 - `material4k.ts` (61) Materiał włosów postaci 4K (grafika 4K, etap 4): karty z atlasem pojedynczych pasm (scripts/postac4k/wlosy_atl
 - `tekstura.ts` (62) Atlas pasm włosów (karty z alfą) rysowany w przeglądarce na płótnie — własny, deterministyczny, 0 bajtów w pac
 - `wlosyModelu.ts` (253) Karty włosów na modelach postaci w scenach 3D (mecz, szatnia, konferencja, rozmowa…) — ta sama fryzura co na p

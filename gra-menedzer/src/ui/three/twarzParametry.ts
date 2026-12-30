@@ -105,18 +105,32 @@ const MORFY_TOZSAMOSCI: [string, number, number][] = [
  *  i brwi wychodziły podobne, a brwi opadające ku nosowi dawały wszystkim gniewną minę; szyja była prawie tak szeroka jak głowa. Dane osoby (DNA, edytor, portret) bez zmian — to samo lico, mocniejsze rysy. */
 const WYRAZ: Record<string, [number, number?]> = {
   nos_dl: [1.45], nos_szer: [1.2, -0.12], nos_garb: [1.6, -0.1], nos_czubek: [1.3], nos_wysun: [1.5], nos_skrzydla: [1.6, -0.2], nos_luk: [1.6], nos_dol: [1.3],
-  szczeka: [1.35, -0.3], broda_wysun: [1.5], broda_dl: [1.15], broda_szer: [1.6, -0.1], broda_dolek: [1.3], glowa_kwadr: [0.7], glowa_okr: [0.55], kosci_pol: [1.25, -0.05], policzki: [1.35, 0.06], pol_zapad: [1.05, -0.14],
-  brwi_kat: [1.35, 0.14], brwi_wys: [1.05, -0.95], brwi_luk: [1.6], glowa_szer: [0.7, -0.05], glowa_dl: [0.95], czolo_wys: [1.4], czolo_poch: [1.4], skronie: [1.2], oczy_rozstaw: [1.35], oczy_kat: [1.5], oczy_powieka: [1.3, -0.14],
-  oczy_glab: [1.4], oczy_wiel: [1.15], uszy_wiel: [0.8, -0.2], uszy_odst: [1.5], usta_szer: [1.35], usta_gorna: [1.9, -0.5], usta_dolna: [1.8, -0.52], usta_kaciki: [1.3, 0.26], szyja: [0.8, -0.45],
+  szczeka: [0.8, -0.28], broda_wysun: [1.5], broda_dl: [1.15], broda_szer: [1.4, -0.1], broda_dolek: [1.3], glowa_kwadr: [0.25], glowa_okr: [0.2], /* obrys twarzy daje typ (cechyBryly) */ kosci_pol: [1.25, -0.05], policzki: [1.35, 0.06], pol_zapad: [1.05, -0.14],
+  brwi_kat: [1.35, 0.14], brwi_wys: [1.2, -0.22], brwi_luk: [1.6], glowa_szer: [0.7, -0.05], glowa_dl: [0.95], czolo_wys: [1.4], czolo_poch: [0.95], skronie: [1.2], oczy_rozstaw: [1.35], oczy_kat: [1.5], oczy_powieka: [1.3, -0.14],
+  oczy_glab: [1.4], oczy_wiel: [1.15], uszy_wiel: [0.8, -0.2], uszy_odst: [1.5], usta_szer: [1.35, 0.05], usta_gorna: [1.9, -0.22], usta_dolna: [1.8, -0.3], usta_kaciki: [1.2, 0.36], szyja: [0.8, -0.45],
 };
 /** [morf, strona, próg, ile zostaje za progiem] */
-const SPOKOJ: [string, 1 | -1, number, number][] = [["usta_kaciki", -1, 0.02, 0.3], ["usta_kaciki", 1, 0.34, 0.5], ["brwi_kat", -1, 0, 0.38], ["policzki", -1, -0.1, 0.5], ["pol_zapad", 1, 0.25, 0.6], ["usta_dolna", 1, 0.38, 0.5], ["usta_gorna", 1, 0.42, 0.5], ["oczy_powieka", 1, 0.22, 0.6]];
+const SPOKOJ: [string, 1 | -1, number, number][] = [["usta_kaciki", -1, 0.24, 0.3], ["usta_kaciki", 1, 0.44, 0.5], ["brwi_kat", -1, 0, 0.38], ["policzki", -1, -0.1, 0.5], ["pol_zapad", 1, 0.25, 0.6], ["usta_dolna", 1, 0.5, 0.5], ["usta_gorna", 1, 0.55, 0.5], ["oczy_powieka", 1, 0.22, 0.6]];
 /** Kobieta: morf „kobieta” modelu zbliżał oczy (26,7 mm między kącikami zamiast 31,4), zwężał żuchwę i obniżał brwi do 10 mm nad źrenicą — przesunięcia z pomiaru (miaryTwarzy.ts: PMC6714104, ANSUR II kobiety do 34 lat). */
-const KOBIECE: [string, number][] = [["nos_szer", -0.24], ["nos_dl", 0.10], ["nos_wysun", -0.16], ["nos_skrzydla", -0.18], ["nos_garb", -0.12], ["usta_gorna", 0.34], ["usta_dolna", 0.30], ["usta_szer", 0.08], ["oczy_wiel", 0.20], ["oczy_rozstaw", 0.60], ["brwi_wys", 1.30], ["brwi_luk", 0.05], ["czolo_wys", -0.24], ["broda_szer", -0.05], ["szczeka", 0.42], ["broda_dl", 0.06], ["pol_zapad", -0.15]];
+const KOBIECE: [string, number][] = [["nos_szer", -0.24], ["nos_dl", 0.10], ["nos_wysun", -0.16], ["nos_skrzydla", -0.18], ["nos_garb", -0.12], ["usta_gorna", 0.34], ["usta_dolna", 0.30], ["usta_szer", -0.1], ["oczy_wiel", 0.20], ["oczy_rozstaw", 0.60], ["brwi_wys", 1.30], ["brwi_luk", 0.05], ["czolo_wys", -0.24], ["broda_szer", -0.05], ["szczeka", 0.42], ["broda_dl", 0.06], ["pol_zapad", -0.15]];
 /** Twarz ustawiona ręcznie (suwaki edytora) albo wzorzec realnej osoby — bez wzmacniania rysów. */
 export function twarzZmierzona(osoba: OsobaTwarzy): boolean {
   const o = uzupelnijOsobe(osoba), dna = dnaTwarzy(o); if (twarzWzoru({ seed: o.seed, realna: o.realna, dna })) return true;
   return Object.keys(wygladOsoby(dna)?.v ?? {}).some((k) => k.startsWith("m_"));
+}
+/** Typ twarzy: obrys i broda (morfy typ_* z ksztaltTwarzy4k) i jak często się zdarza; "" — owalna, bryła modelu. Losowane po trochu cechy zawsze dawały coś pośrodku i osoby wyglądały jak rodzeństwo. */
+const TYPY_TWARZY: [string, number][] = [["", 0.19], ["typ_kwadr", 0.2], ["typ_okr", 0.16], ["typ_dl", 0.18], ["typ_serce", 0.1], ["typ_diam", 0.09], ["typ_grusz", 0.08]];
+const PRZECIWNE: Record<string, string> = { typ_okr: "typ_dl", typ_dl: "typ_okr", typ_serce: "typ_grusz typ_kwadr", typ_grusz: "typ_serce typ_diam", typ_kwadr: "typ_serce", typ_diam: "typ_grusz" };
+/** Cechy bryły spoza suwaków, stałe przez całe życie (z DNA): typ twarzy z domieszką drugiego, grzbiet i krzywizna nosa, łuk nadoczodołowy, otwarcie oczu, fałd powieki, łuk i wysunięcie warg, nierówność twarzy. */
+function cechyBryly(p: ParametryTwarzy): Record<string, number> {
+  const K = p.plec === "K", R = losowe(hash32("bryla" + p.ziarno)), N = () => (R() + R() + R() + R() - 2) / 0.577, w: Record<string, number> = {}, tusza = (p.morfy.waga ?? 0) + Math.max(0, p.morfy.tusza ?? 0) * 0.5 - (p.morfy.chudy ?? 0) * 0.6;
+  const szansa = ([n, f]: [string, number]) => f * (n === "typ_okr" || n === "typ_grusz" ? clamp(1 + tusza * 1.6, 0.35, 2.6) : n === "typ_dl" || n === "typ_diam" || n === "typ_serce" ? clamp(1 - tusza * 1.1, 0.35, 1.9) : 1) * (K && (n === "typ_kwadr" || n === "typ_grusz") ? 0.35 : 1);
+  const wybierz = (L: [string, number][], r: number) => { const S = L.map(szansa); let x = r * S.reduce((a, b) => a + b, 0); for (let i = 0; i < L.length; i++) { x -= S[i]; if (x <= 0) return L[i][0]; } return ""; };
+  const mlody = 0.55 + 0.45 * ss(12, 19, p.wiek), sila = (K ? 0.6 : 1) * mlody, t1 = wybierz(TYPY_TWARZY, R()), s1 = clamp(0.86 + 0.2 * N(), 0.5, 1.2) * sila, t2 = wybierz(TYPY_TWARZY.filter(([n]) => n !== t1 && !(PRZECIWNE[t1] ?? "").includes(n || "-")), R()), s2 = R() * (t1 ? 0.35 : 0.3) * sila;
+  if (t1) w[t1] = s1; if (t2) w[t2] = s2;
+  w.nos_grzb = clamp(N() * 0.5 - (K ? 0.25 : 0), -1, 1.1); const krzywy = N(); w.nos_krzywy = p.blizna === 3 ? (krzywy < 0 ? -1 : 1) * clamp(0.6 + Math.abs(krzywy) * 0.3, 0, 1.1) : clamp(krzywy * (R() < 0.25 ? 0.55 : 0.2), -0.9, 0.9);
+  w.luk_brwi = clamp(N() * 0.42 - (K ? 0.6 : 0.12), -1, 0.9); w.powieka_fald = clamp(N() * 0.5 + ss(42, 75, p.wiek) * 0.6 + (p.morfy.azja ?? 0) * 0.4, -0.9, 1.2); w.powieki4k = clamp(1 + N() * 0.22 + (K ? 0.12 : 0) - ss(50, 85, p.wiek) * 0.45, 0.35, 1.5);
+  w.usta_luk = clamp(N() * 0.5 + 0.2, -0.8, 1.2); w.usta_wysun = clamp(N() * 0.45 + (p.morfy.afryka ?? 0) * 0.25, -1, 1.1); w.asym_twarz = clamp(N() * 0.42, -1, 1); return w;
 }
 /** Parametry do modelu 3D: rysy wzmocnione; `wzorzec` — twarz zmierzona (realna osoba, edytor): tylko szyja. Kobiety: szczęka bez zmian, reszta o połowę słabiej. */
 export function wyrazistaTwarz(p: ParametryTwarzy, wzorzec: boolean): ParametryTwarzy {
@@ -128,7 +142,8 @@ export function wyrazistaTwarz(p: ParametryTwarzy, wzorzec: boolean): ParametryT
   for (const n of ["usta_gorna", "usta_dolna"]) if (morfy[n] < -0.95) morfy[n] = -0.95; // węższych warg nie ma
   // kobiety: mniejszy i węższy nos, pełniejsze usta, większe oczy, niższe czoło, węższa żuchwa — rysy z DNA zostają, środek przesunięty
   if (K) { for (const [n, d] of KOBIECE) if (morfy[n] != null) morfy[n] = clamp(morfy[n] + d, -0.95, 0.95); if (morfy.rzezba != null) morfy.rzezba *= 0.35; }
-  return wzorzec ? { ...p, morfy } : { ...p, morfy, brwiGrub: clamp(0.72 + (p.brwiGrub - 0.72) * 1.4, 0.28, 1.5), brwiLuk: p.brwiLuk * 1.35 };
+  if (!wzorzec) Object.assign(morfy, cechyBryly(p)); else morfy.powieki4k = 1;
+  return wzorzec ? { ...p, morfy } : { ...p, morfy, brwiGrub: clamp(0.72 + (p.brwiGrub - 0.72) * 2.0, 0.22, 1.65), brwiLuk: p.brwiLuk * 1.9, brwiKat: p.brwiKat * 1.25 };
 }
 
 export interface StylMimiki {

@@ -5,7 +5,7 @@
 import * as THREE from "three";
 import { atlasWlosow } from "./tekstura";
 import { daneGlowy, kartyOsoby, kluczKart, maskaWlosow, materialOpaskiGlowy, teksturaWlosow, ustawLogoOpaskiGlowy } from "../twarz3d";
-import { kartyWlosow, jestStylemKart, siatkaOpaskiGlowy, stylObjetosciowy, type GlowaKart } from "./karty";
+import { kartyWlosow, jestStylemKart, siatkaOpaskiGlowy, stylObjetosciowy, wUchu, type GlowaKart } from "./karty";
 import type { ParametryTwarzy } from "../twarzParametry";
 import { dlugoscKrotkiej, jestKrotka } from "./fryzKrotka";
 import { profilAktywny } from "../../jakosc4k/profil";
@@ -96,7 +96,7 @@ export function glowaKart4k(skora: THREE.Mesh, czapka?: THREE.Mesh, kosz?: THREE
   const MA = wagi ? skora.geometry.morphAttributes.position : undefined;
   const kM = MA ? `${skora.geometry.uuid}|${wagi!.map((x) => x.toFixed(3)).join(",")}` : "";
   if (MA) { const zm = glowy4kM.get(kM); if (zm) return zm; } else { const z = glowy4k.get(skora.geometry); if (z) return z; }
-  const pos: number[] = [], nor: number[] = [], ind: number[] = [];
+  const pos: number[] = [], nor: number[] = [], ind: number[] = [], uch: number[] = [], ob = [9, -9, 9, -9];
   // 2.1.20 (sesja 5): mapa promieni czaszki i korzenie ze SKÓRY głowy — czapka 4K jest niewidoczna, a w pozie spoczynkowej (bez
   // morfa „lysy”, który dociska ją do czaszki) leży ~2 cm nad farbą: korzenie kart wisiały nad skórą („kask”)
   for (const m of [skora, kosz]) {
@@ -106,13 +106,13 @@ export function glowaKart4k(skora: THREE.Mesh, czapka?: THREE.Mesh, kosz?: THREE
       const a = I.getX(t), b = I.getX(t + 1), c = I.getX(t + 2), yc = (P.getY(a) + P.getY(b) + P.getY(c)) / 3;
       if ((yc - DOPAS_T.y) * DOPAS_S < -0.26) continue; // tylko głowa, szyja i barki
       for (const v of [a, b, c]) { let k = mapa.get(v); if (k === undefined) { k = baza + mapa.size; mapa.set(v, k);
-        let x = P.getX(v), y = P.getY(v), z = P.getZ(v);
+        let x = P.getX(v), y = P.getY(v), z = P.getZ(v); const sx = (x - DOPAS_T.x) * DOPAS_S, sy = (y - DOPAS_T.y) * DOPAS_S, sz = (z - DOPAS_T.z) * DOPAS_S, malz = m === skora && sx > 0.0745 && Math.hypot((sx - 0.077) / 0.021, (sy + 0.011) / 0.042, (sz + 0.08) / 0.031) < 1.15; uch.push(wUchu(sx, sy, sz) ? 1 : 0);
         if (MA && m === skora) for (let j = 0; j < MA.length; j++) { const f = wagi![j]; if (!f) continue; x += MA[j].getX(v) * f; y += MA[j].getY(v) * f; z += MA[j].getZ(v) * f; }
-        pos.push((x - DOPAS_T.x) * DOPAS_S, (y - DOPAS_T.y) * DOPAS_S, (z - DOPAS_T.z) * DOPAS_S); nor.push(N.getX(v), N.getY(v), N.getZ(v)); } ind.push(k); }
+        if (malz) { const ky = (y - DOPAS_T.y) * DOPAS_S, kz = (z - DOPAS_T.z) * DOPAS_S; ob[0] = Math.min(ob[0], ky); ob[1] = Math.max(ob[1], ky); ob[2] = Math.min(ob[2], kz); ob[3] = Math.max(ob[3], kz); } pos.push((x - DOPAS_T.x) * DOPAS_S, (y - DOPAS_T.y) * DOPAS_S, (z - DOPAS_T.z) * DOPAS_S); nor.push(N.getX(v), N.getY(v), N.getZ(v)); } ind.push(k); }
     }
   }
   if (!ind.length || pos.length / 3 > 65535) return null;
-  const g: GlowaKart = { base: Float32Array.from(pos), nBaza: Float32Array.from(nor), idx: Uint16Array.from(ind), nSk: ind.length };
+  const g: GlowaKart = { base: Float32Array.from(pos), nBaza: Float32Array.from(nor), idx: Uint16Array.from(ind), nSk: ind.length, ucho: Uint8Array.from(uch), ...(ob[1] > ob[0] ? { obrysUcha: [(ob[0] + ob[1]) / 2, (ob[2] + ob[3]) / 2, (ob[1] - ob[0]) / 2, (ob[3] - ob[2]) / 2] as [number, number, number, number] } : {}) };
   if (MA) { glowy4kM.set(kM, g); if (glowy4kM.size > 48) glowy4kM.delete(glowy4kM.keys().next().value as string); } else glowy4k.set(skora.geometry, g);
   return g;
 }
@@ -132,12 +132,12 @@ function karty4k(p: ParametryTwarzy, lod: number, g: GlowaKart): ReturnType<type
   const ss = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   // korzenie nie na małżowinie 4K (maska portretu zna ucho głowy portretu — niżej i mniejsze): ta sama elipsoida co farba włosów
   const spiete = ["warkocz", "kok", "kokM", "kucyk"].includes(p.fryzura3d ?? ""); // grafika 4K: włosy spięte zaczynają się tuż przy małżowinie (dawniej goły pas nad uchem)
-  const krF = jestKrotka(p.fryzura3d), kr = krF || /^(afro|afroK|dredy|warkoczyki)$/.test(p.fryzura3d ?? ""), ucho = (x: number, y: number, z2: number) => ss(spiete ? 0.98 : kr ? 1.0 : 1.25, spiete ? 1.2 : kr ? 1.22 : 1.75, Math.hypot((Math.abs(x) - 0.077) / 0.021, (y + 0.011) / 0.042, (z2 + 0.08) / 0.031));
+  const krF = jestKrotka(p.fryzura3d), kr = krF || /^(afro|afroK|dredy|warkoczyki)$/.test(p.fryzura3d ?? ""), [uy, uz, ur, ug] = g.obrysUcha ? [g.obrysUcha[0], g.obrysUcha[1], g.obrysUcha[2] + (spiete ? 0.0045 : 0.0125), g.obrysUcha[3] + (spiete ? 0.0045 : 0.009)] : /* krótkie: przy samym uchu tylko farba — nasady przy małżowinie sterczały w bok */ [-0.011, -0.08, spiete ? 0.0365 : 0.042, spiete ? 0.029 : 0.031], /* włosy od ok. 5 mm nad uchem tej osoby — stała strefa zostawiała u małych uszu łysy trójkąt */ ucho = (x: number, y: number, z2: number) => ss(spiete ? 0.98 : 1.0, spiete ? 1.2 : 1.22, Math.hypot((Math.abs(x) - 0.077) / 0.021, (y - uy) / ur, (z2 - uz) / ug));
   // 2.1.20 (E2): długie fryzury na czaszce 4K gęściej (×1,5) — rzadkie cienkie pasma z prześwitami dawały z bliska „makaron” (vs Gra B N10)
   const dlugaF = ["dlugie", "fale", "krecone", "bob", "bobPodw"].includes(p.fryzura3d ?? "") ? 1.5 : 1, gestK = p.fryzura3d === "krotkie" ? 2.2 : 1; // 2.1.20: krótkie na 4K gęściej (bez prześwitów skóry)
   // grafika 4K: zbliżenie (lod 1) — 4,5× więcej kosmyków szerokości 2–3 mm zamiast wstążek 8 mm: fryzura z włosów, nie z „liści”
   const wsk = spiete && lod > 0.55 ? 1 : 0, u4 = gesteCzubki4k(p) ? 1 : 0, bl = kosmykowa(p) && lod > 0.9 ? 1 : 0; // sesja 5 (tura 2): profil 4K — pasma krótkich fryzur węższe (×0,6) i gęstsze (×1,7): bez płaskich „wstążek” na czubku
-  const w = kartyWlosow(g, p.fryzura3d, { pasPrzod: p.fryzura3d === "krotkie" ? ((p as { zFarby?: boolean }).zFarby ? 0.09 : 0.07) : krF && p.fryzura3d !== "kreconeM" ? 0.11 /* dłuższa góra: farba linii włosów też zaczyna się niżej niż karty */ : 0, maska: (x, y, z2) => maskaWlosow(x, y, z2, p) * ucho(x, y, z2), ziarno: p.ziarno, gestosc: (p.gestosc ?? 1) * dlugaF * (dlugaF > 1 && lod < 0.5 ? 0.45 : 1) /* plan ogólny: długie włosy z mniejszej liczby szerszych pasm (17,7 tys. trójkątów na osobę to za dużo) */ * gestK * (bl ? (gestK > 1 ? 2.6 : 4.5) * (u4 ? 1 : 0.6) : u4 ? 1.7 : wsk ? 2.2 : 1), kosmykiWaskie: !!bl, dlugosc: krF ? dlugoscKrotkiej(p) : dlug * (gestK > 1 ? 0.55 : 1), lod, opaska: p.opaska > 0, kosmyki: dlugaF > 1, czaszka4k: true, szerK: dlugaF > 1 && lod < 0.5 ? 1.45 : bl ? (u4 ? 0.3 : 0.4) : u4 ? 0.6 : wsk ? 0.5 : 1 });
+  const w = kartyWlosow(g, p.fryzura3d, { pasPrzod: p.fryzura3d === "krotkie" ? ((p as { zFarby?: boolean }).zFarby ? 0.09 : 0.07) : krF && p.fryzura3d !== "kreconeM" ? 0.11 /* dłuższa góra: farba linii włosów też zaczyna się niżej niż karty */ : 0, maska: (x, y, z2) => maskaWlosow(x, y, z2, p, !!g.obrysUcha) * ucho(x, y, z2), ziarno: p.ziarno, gestosc: (p.gestosc ?? 1) * dlugaF * (dlugaF > 1 && lod < 0.5 ? 0.45 : 1) /* plan ogólny: długie włosy z mniejszej liczby szerszych pasm (17,7 tys. trójkątów na osobę to za dużo) */ * gestK * (bl ? (gestK > 1 ? 2.6 : 4.5) * (u4 ? 1 : 0.6) : u4 ? 1.7 : wsk ? 2.2 : 1), kosmykiWaskie: !!bl, linia4k: !!wsk, dlugosc: krF ? dlugoscKrotkiej(p) : dlug * (gestK > 1 ? 0.55 : 1), lod, opaska: p.opaska > 0, kosmyki: dlugaF > 1, czaszka4k: true, szerK: dlugaF > 1 && lod < 0.5 ? 1.45 : bl ? (u4 ? 0.3 : 0.4) : u4 ? 0.6 : wsk ? 0.5 : 1 });
   pamiec4k.set(k, w); if (pamiec4k.size > 48) pamiec4k.delete(pamiec4k.keys().next().value as string);
   return w;
 }
