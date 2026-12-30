@@ -82,10 +82,11 @@ LITEROWKI = {"WIDZEWSKIE IMPRIUM"}  # literówka z raportu; to samo płótno jes
 def galerie():
     """dane/<klub>_*.txt — flagi odczytane ze zdjęć galerii klubowych: wiersze „plik;napis;typ;pola;napis;układ;proporcja;krój;herb;góra;dół;obwódka”, w nagłówku „# Klub — … https://…”"""
     out = {}
-    for p in sorted(os.listdir(DANE)):
+    for p in sorted(os.listdir(DANE), key=lambda x: (x == "kibice_net.txt", x)):  # zdjęcia meczowe po galeriach klubowych
         if not p.endswith(".txt") or p == "raport.txt":
             continue
         klub = url = data = None
+        mecze = json.load(open(os.path.join(DANE, "kibice_net.json"), encoding="utf-8")) if p == "kibice_net.txt" else None
         for w in open(os.path.join(DANE, p), encoding="utf-8").read().splitlines():
             if w.startswith("#"):
                 m = re.match(r"# (.+?) — .*?(https?://\S+?)[\s,;)]", w + " ")
@@ -94,8 +95,14 @@ def galerie():
                     m2 = re.search(r"zdjęcia ([^;)]+)", w)
                     data = m2.group(1) if m2 else "zdjęcia bez dat"
                 continue
+            if w.startswith("@"):
+                klub = w[1:].strip()
+                continue
             if not w.strip() or not klub:
                 continue
+            if mecze:
+                g = mecze[w.split("/")[0]]
+                url, data = g["url"], (".".join(reversed(g["data"].split("-"))) if "-" in g["data"] else g["data"]) + f" ({g['mecz']})"
             c = [x.strip() for x in w.split(";")] + [""] * 12
             f = {"t": c[1], "typ": c[2], "k": [KOL.get(x, x) for x in c[3].split(",")], "n": KOL.get(c[4], c[4]), "u": c[5], "pr": float(c[6]), "st": "z", "zrodlo": url, "data_zrodla": data,
                  "obraz": c[0], "odczyt": DZIS, "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"}

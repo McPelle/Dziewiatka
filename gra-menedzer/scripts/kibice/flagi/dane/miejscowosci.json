@@ -136,6 +136,14 @@
   "rok": null
  },
  {
+  "miejscowosc": "Bolesławiec",
+  "rodzaj": "miasto",
+  "klub": "Zagłębie Lubin",
+  "napis": "TEJ TRADYCJI ŚWIAT NIE JEST ZMIENIĆ W STANIE / BOLESŁAWIEC",
+  "zrodlo": "https://www.kibice.net/galeria/1396-slask-wroclaw-zaglebie-lubin.html",
+  "rok": 2025
+ },
+ {
   "miejscowosc": "Bronowice",
   "rodzaj": "osiedle",
   "klub": "Wisła Kraków",
@@ -214,6 +222,22 @@
   "napis": "CHICAGO",
   "zrodlo": "https://stadionowioprawcy.net/lks-lomza-stomil-olsztyn-16-11-2024/",
   "rok": 2024
+ },
+ {
+  "miejscowosc": "Chojnice",
+  "rodzaj": "miasto",
+  "klub": "Śląsk Wrocław",
+  "napis": "Chojnice",
+  "zrodlo": "https://www.kibice.net/galeria/1311-slask-wroclaw-zaglebie-lubin.html",
+  "rok": 2023
+ },
+ {
+  "miejscowosc": "Chojnów",
+  "rodzaj": "miasto",
+  "klub": "Zagłębie Lubin",
+  "napis": "CHOJNÓW",
+  "zrodlo": "https://www.kibice.net/galeria/1396-slask-wroclaw-zaglebie-lubin.html",
+  "rok": 2025
  },
  {
   "miejscowosc": "Cholerzyn",
@@ -320,6 +344,14 @@
   "rok": null
  },
  {
+  "miejscowosc": "Czarnków",
+  "rodzaj": "miasto",
+  "klub": "Lech Poznań",
+  "napis": "FC CZARNKÓW",
+  "zrodlo": "https://www.kibice.net/galeria/1475-gks-katowice-lech-poznan.html",
+  "rok": 2026
+ },
+ {
   "miejscowosc": "Czersk",
   "rodzaj": "miasto",
   "klub": "Chojniczanka Chojnice",
@@ -334,6 +366,14 @@
   "napis": "CZERWIONKA / TO WŁAŚNIE MY JESTEŚMY DUMĄ TEGO MIASTA...",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
   "rok": null
+ },
+ {
+  "miejscowosc": "Czerwionka-Leszczyny",
+  "rodzaj": "miasto",
+  "klub": "Górnik Zabrze",
+  "napis": "CZERWIONKA-LESZCZYNY",
+  "zrodlo": "https://www.kibice.net/galeria/1473-gornik-zabrze-legia-warszawa.html",
+  "rok": 2026
  },
  {
   "miejscowosc": "Czyżyny",
@@ -406,6 +446,14 @@
   "napis": "DYWITY",
   "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
   "rok": null
+ },
+ {
+  "miejscowosc": "DZIERZKÓW GLINICE",
+  "rodzaj": "osiedle",
+  "klub": "Radomiak Radom",
+  "napis": "DZIERZKÓW GLINICE / ON TOUR",
+  "zrodlo": "https://www.kibice.net/galeria/1386-cracovia-radomiak-radom.html",
+  "rok": 2025
  },
  {
   "miejscowosc": "Dzierżoniów",
@@ -496,6 +544,14 @@
   "rok": null
  },
  {
+  "miejscowosc": "FAN-CLUB GKS KATOWICE",
+  "rodzaj": "do sprawdzenia",
+  "klub": "GKS Katowice",
+  "napis": "FAN-CLUB GKS KATOWICE",
+  "zrodlo": "https://gieksa.pl/galeria/kibice/flagi/",
+  "rok": 2015
+ },
+ {
   "miejscowosc": "FC BLUE ENGLAND",
   "rodzaj": "do sprawdzenia",
   "klub": "Ruch Chorzów",
@@ -560,6 +616,22 @@
   "rok": null
  },
  {
+  "miejscowosc": "Gliwice",
+  "rodzaj": "miasto",
+  "klub": "Górnik Zabrze",
+  "napis": "TORCIDA GLIWICE",
+  "zrodlo": "https://www.kibice.net/galeria/1459-gornik-zabrze-gks-katowice.html",
+  "rok": 2026
+ },
+ {
+  "miejscowosc": "Gliwice",
+  "rodzaj": "miasto",
+  "klub": "Górnik Zabrze",
+  "napis": "LEPSZA STRONA MIASTA / TORCIDA GLIWICE",
+  "zrodlo": "https://www.kibice.net/galeria/1376-korona-kielce-gornik-zabrze.html",
+  "rok": 2024
+ },
+ {
   "miejscowosc": "Goleniów",
   "rodzaj": "miasto",
   "klub": "Pogoń Szczecin",
@@ -582,6 +654,22 @@
   "napis": "GDYŃSKA / GÓRKA / ZAWSZE Z WAMI",
   "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
   "rok": null
+ },
+ {
+  "miejscowosc": "Grochów",
+  "rodzaj": "osiedle",
+  "klub": "Legia Warszawa",
+  "napis": "GROCHÓW",
+  "zrodlo": "https://www.kibice.net/galeria/1406-korona-kielce-legia-warszawa.html",
+  "rok": 2025
+ },
+ {
+  "miejscowosc": "Grójec",
+  "rodzaj": "miasto",
+  "klub": "Legia Warszawa",
+  "napis": "GRÓJEC",
+  "zrodlo": "https://www.kibice.net/galeria/1406-korona-kielce-legia-warszawa.html",
+  "rok": 2025
  },
  {
   "miejscowosc": "Gryfino",
@@ -640,6 +728,14 @@
   "rok": null
  },
  {
+  "miejscowosc": "INO IN KOLEJORZ",
+  "rodzaj": "do sprawdzenia",
+  "klub": "Lech Poznań",
+  "napis": "INO IN KOLEJORZ",
+  "zrodlo": "https://www.kibice.net/galeria/1434-piast-gliwice-lech-poznan-03022026.html",
+  "rok": 2026
+ },
+ {
   "miejscowosc": "Jaroszowiec",
   "rodzaj": "miasto",
   "klub": "Wisła Kraków",
@@ -654,6 +750,14 @@
   "napis": "STOMIL / JAROTY",
   "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
   "rok": null
+ },
+ {
+  "miejscowosc": "Jastrzębia",
+  "rodzaj": "miasto",
+  "klub": "Radomiak Radom",
+  "napis": "JASTRZĘBIA FANS",
+  "zrodlo": "https://www.kibice.net/galeria/1386-cracovia-radomiak-radom.html",
+  "rok": 2025
  },
  {
   "miejscowosc": "Jaworzno",
@@ -678,6 +782,14 @@
   "napis": "JEDNOŚĆ, WIERNOŚĆ I CHARAKTER / JAWORZNO",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
   "rok": null
+ },
+ {
+  "miejscowosc": "JEDNO OSIEDLE",
+  "rodzaj": "osiedle",
+  "klub": "Cracovia",
+  "napis": "JEDNO OSIEDLE",
+  "zrodlo": "https://www.kibice.net/galeria/1331-cracovia-krakow-ruch-chorzow.html",
+  "rok": 2023
  },
  {
   "miejscowosc": "KAMIENNA GÓRA",
@@ -736,12 +848,28 @@
   "rok": null
  },
  {
+  "miejscowosc": "KATOWICE",
+  "rodzaj": "do sprawdzenia",
+  "klub": "GKS Katowice",
+  "napis": "POLSKI GÓRNY ŚLĄSK / KATOWICE",
+  "zrodlo": "https://www.kibice.net/galeria/1460-piast-gliwice-gks-katowice.html",
+  "rok": 2026
+ },
+ {
   "miejscowosc": "Kazimierz",
   "rodzaj": "osiedle",
   "klub": "Wisła Kraków",
   "napis": "KAZIMIERZ / OD PONAD 30 LAT ZAWSZE WIERNI I ODDANI",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
   "rok": null
+ },
+ {
+  "miejscowosc": "Kępno",
+  "rodzaj": "miasto",
+  "klub": "Lech Poznań",
+  "napis": "OSTATNI BASTION / FC KĘPNO",
+  "zrodlo": "https://www.kibice.net/galeria/1434-piast-gliwice-lech-poznan-03022026.html",
+  "rok": 2026
  },
  {
   "miejscowosc": "Kęty",
@@ -808,6 +936,14 @@
   "rok": null
  },
  {
+  "miejscowosc": "Knurów",
+  "rodzaj": "miasto",
+  "klub": "Górnik Zabrze",
+  "napis": "TORCIDA KNURÓW / 1999",
+  "zrodlo": "https://www.kibice.net/galeria/1376-korona-kielce-gornik-zabrze.html",
+  "rok": 2024
+ },
+ {
   "miejscowosc": "Koluszki",
   "rodzaj": "miasto",
   "klub": "Widzew Łódź",
@@ -838,6 +974,14 @@
   "napis": "KOSZUTKA",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
   "rok": null
+ },
+ {
+  "miejscowosc": "Kościan",
+  "rodzaj": "miasto",
+  "klub": "Lech Poznań",
+  "napis": "KOŚCIAN",
+  "zrodlo": "https://www.kibice.net/galeria/1434-piast-gliwice-lech-poznan-03022026.html",
+  "rok": 2026
  },
  {
   "miejscowosc": "KOŚCIERSKA ARKA BRYGADA",
@@ -912,6 +1056,14 @@
   "rok": null
  },
  {
+  "miejscowosc": "Leszno",
+  "rodzaj": "miasto",
+  "klub": "Lech Poznań",
+  "napis": "LESZNO",
+  "zrodlo": "https://www.kibice.net/galeria/1434-piast-gliwice-lech-poznan-03022026.html",
+  "rok": 2026
+ },
+ {
   "miejscowosc": "Lędziny",
   "rodzaj": "miasto",
   "klub": "Ruch Chorzów",
@@ -950,6 +1102,14 @@
   "napis": "CIEMNA STRONA MIASTA / LIPINY",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
   "rok": null
+ },
+ {
+  "miejscowosc": "LUBUSKI FC",
+  "rodzaj": "do sprawdzenia",
+  "klub": "Lech Poznań",
+  "napis": "LUBUSKI FC",
+  "zrodlo": "https://www.kibice.net/galeria/1434-piast-gliwice-lech-poznan-03022026.html",
+  "rok": 2026
  },
  {
   "miejscowosc": "ŁAGIEWNIKI",
@@ -1024,6 +1184,14 @@
   "rok": null
  },
  {
+  "miejscowosc": "MIĘDZYTORZE",
+  "rodzaj": "osiedle",
+  "klub": "Wisła Płock",
+  "napis": "DZIELĄ NAS TORY, ŁĄCZY PASJA / MIĘDZYTORZE",
+  "zrodlo": "https://www.kibice.net/galeria/1438-wisla-plock-widzew-lodz.html",
+  "rok": 2026
+ },
+ {
   "miejscowosc": "Międzyzdroje",
   "rodzaj": "miasto",
   "klub": "Pogoń Szczecin",
@@ -1046,6 +1214,14 @@
   "napis": "BANDO DE LOUCOS / MIKOŁÓW / ON TOUR",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
   "rok": null
+ },
+ {
+  "miejscowosc": "Milicz",
+  "rodzaj": "miasto",
+  "klub": "Śląsk Wrocław",
+  "napis": "MILICZ",
+  "zrodlo": "https://www.kibice.net/galeria/1396-slask-wroclaw-zaglebie-lubin.html",
+  "rok": 2025
  },
  {
   "miejscowosc": "Miłakowo",
@@ -1160,6 +1336,14 @@
   "rok": null
  },
  {
+  "miejscowosc": "Namysłów",
+  "rodzaj": "miasto",
+  "klub": "Śląsk Wrocław",
+  "napis": "NAMYSŁÓW",
+  "zrodlo": "https://www.kibice.net/galeria/1396-slask-wroclaw-zaglebie-lubin.html",
+  "rok": 2025
+ },
+ {
   "miejscowosc": "Nidzica",
   "rodzaj": "miasto",
   "klub": "Stomil Olsztyn",
@@ -1190,6 +1374,14 @@
   "napis": "NIEBIESKI GISZOWIEC",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
   "rok": null
+ },
+ {
+  "miejscowosc": "Niepołomice",
+  "rodzaj": "miasto",
+  "klub": "Cracovia",
+  "napis": "PASIASTE OKOLICE / HYCLE / WIELICZKA NIEPOŁOMICE",
+  "zrodlo": "https://www.kibice.net/galeria/1331-cracovia-krakow-ruch-chorzow.html",
+  "rok": 2023
  },
  {
   "miejscowosc": "Niepołomice",
@@ -1280,6 +1472,14 @@
   "rok": null
  },
  {
+  "miejscowosc": "Oleśnica",
+  "rodzaj": "miasto",
+  "klub": "Śląsk Wrocław",
+  "napis": "OLEŚNICA",
+  "zrodlo": "https://www.kibice.net/galeria/1311-slask-wroclaw-zaglebie-lubin.html",
+  "rok": 2023
+ },
+ {
   "miejscowosc": "Olkusz",
   "rodzaj": "miasto",
   "klub": "Wisła Kraków",
@@ -1310,6 +1510,22 @@
   "napis": "ZAWSZE WIERNI I ODDANI / OLSZTYNEK / JEDYNEJ DUMIE WARMII I MAZUR",
   "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
   "rok": null
+ },
+ {
+  "miejscowosc": "Oława",
+  "rodzaj": "miasto",
+  "klub": "Śląsk Wrocław",
+  "napis": "OŁAWA",
+  "zrodlo": "https://www.kibice.net/galeria/1311-slask-wroclaw-zaglebie-lubin.html",
+  "rok": 2023
+ },
+ {
+  "miejscowosc": "Opalenica",
+  "rodzaj": "miasto",
+  "klub": "Lech Poznań",
+  "napis": "FC OPALENICA",
+  "zrodlo": "https://www.kibice.net/galeria/1475-gks-katowice-lech-poznan.html",
+  "rok": 2026
  },
  {
   "miejscowosc": "Opoczno",
@@ -1350,6 +1566,14 @@
   "napis": "ORZESZE",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
   "rok": null
+ },
+ {
+  "miejscowosc": "OSIEDLOWA",
+  "rodzaj": "osiedle",
+  "klub": "Radomiak Radom",
+  "napis": "OSIEDLOWA / ON TOUR",
+  "zrodlo": "https://www.kibice.net/galeria/1386-cracovia-radomiak-radom.html",
+  "rok": 2025
  },
  {
   "miejscowosc": "OSLO",
@@ -1474,6 +1698,14 @@
  {
   "miejscowosc": "Piekary Śląskie",
   "rodzaj": "miasto",
+  "klub": "Górnik Zabrze",
+  "napis": "PIEKARY ŚLĄSKIE",
+  "zrodlo": "https://www.kibice.net/galeria/1459-gornik-zabrze-gks-katowice.html",
+  "rok": 2026
+ },
+ {
+  "miejscowosc": "Piekary Śląskie",
+  "rodzaj": "miasto",
   "klub": "Ruch Chorzów",
   "napis": "PIEKARY ŚLĄSKIE / KOZŁOWA GÓRA / OD ZAWSZE NA ZAWSZE...",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
@@ -1568,6 +1800,22 @@
   "rok": null
  },
  {
+  "miejscowosc": "POWIAT GLIWICKI",
+  "rodzaj": "do sprawdzenia",
+  "klub": "Piast Gliwice",
+  "napis": "POWIAT GLIWICKI",
+  "zrodlo": "https://www.kibice.net/galeria/1434-piast-gliwice-lech-poznan-03022026.html",
+  "rok": 2026
+ },
+ {
+  "miejscowosc": "PROKOCIM",
+  "rodzaj": "osiedle",
+  "klub": "Cracovia",
+  "napis": "PROKOCIM / CRACOVIA NA WIEKI",
+  "zrodlo": "https://www.kibice.net/galeria/1412-piast-gliwice-cracovia.html",
+  "rok": 2025
+ },
+ {
   "miejscowosc": "Pruszcz",
   "rodzaj": "miasto",
   "klub": "Lechia Gdańsk",
@@ -1640,6 +1888,14 @@
   "rok": null
  },
  {
+  "miejscowosc": "Pyskowice",
+  "rodzaj": "miasto",
+  "klub": "Górnik Zabrze",
+  "napis": "PYSKOWICE / GÓRNIK ZABRZE NASZYM ŻYCIEM",
+  "zrodlo": "https://www.kibice.net/galeria/1471-pp-piast-gliwice-gornik-zabrze.html",
+  "rok": 2026
+ },
+ {
   "miejscowosc": "QRDWANÓW",
   "rodzaj": "osiedle",
   "klub": "Wisła Kraków",
@@ -1680,6 +1936,22 @@
   "rok": null
  },
  {
+  "miejscowosc": "Raszyn",
+  "rodzaj": "miasto",
+  "klub": "Raków Częstochowa",
+  "napis": "RKS 1921 / Raszyn Fanatics",
+  "zrodlo": "https://www.kibice.net/galeria/1457-rakow-czestochowa-gornik-zabrze.html",
+  "rok": 2026
+ },
+ {
+  "miejscowosc": "RATAJSCY",
+  "rodzaj": "osiedle",
+  "klub": "Lech Poznań",
+  "napis": "RATAJSCY",
+  "zrodlo": "https://www.kibice.net/galeria/1475-gks-katowice-lech-poznan.html",
+  "rok": 2026
+ },
+ {
   "miejscowosc": "RAWA MAZ.",
   "rodzaj": "do sprawdzenia",
   "klub": "Widzew Łódź",
@@ -1710,6 +1982,14 @@
   "napis": "RUCZAJ",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
   "rok": null
+ },
+ {
+  "miejscowosc": "Ruda Śląska",
+  "rodzaj": "miasto",
+  "klub": "Górnik Zabrze",
+  "napis": "TORCIDA RUDA ŚLĄSKA",
+  "zrodlo": "https://www.kibice.net/galeria/1473-gornik-zabrze-legia-warszawa.html",
+  "rok": 2026
  },
  {
   "miejscowosc": "Rumia",
@@ -1744,6 +2024,14 @@
   "rok": null
  },
  {
+  "miejscowosc": "Rydułtowy",
+  "rodzaj": "miasto",
+  "klub": "Górnik Zabrze",
+  "napis": "TORCIDA RYDUŁTOWY",
+  "zrodlo": "https://www.kibice.net/galeria/1473-gornik-zabrze-legia-warszawa.html",
+  "rok": 2026
+ },
+ {
   "miejscowosc": "Siechnice",
   "rodzaj": "miasto",
   "klub": "Śląsk Wrocław",
@@ -1768,6 +2056,22 @@
   "rok": null
  },
  {
+  "miejscowosc": "SIEMIANOWICE",
+  "rodzaj": "do sprawdzenia",
+  "klub": "GKS Katowice",
+  "napis": "W MIEŚCIE, GDZIE WIELU WYBRAŁO INACZEJ, MY PODĄŻAMY WŁASNĄ DROGĄ / SIEMIANOWICE",
+  "zrodlo": "https://gieksa.pl/galeria/kibice/flagi/",
+  "rok": 2015
+ },
+ {
+  "miejscowosc": "Sieradz",
+  "rodzaj": "miasto",
+  "klub": "Widzew Łódź",
+  "napis": "SIERADZ",
+  "zrodlo": "https://www.kibice.net/galeria/1327-zaglebie-lubin-widzew-lodz.html",
+  "rok": 2023
+ },
+ {
   "miejscowosc": "Skawina",
   "rodzaj": "miasto",
   "klub": "Wisła Kraków",
@@ -1782,6 +2086,14 @@
   "napis": "Wisła Skawina",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
   "rok": null
+ },
+ {
+  "miejscowosc": "Sochaczew",
+  "rodzaj": "miasto",
+  "klub": "Legia Warszawa",
+  "napis": "GŁOSEM SERCA SWEGO / SOCHACZEW / ZA LEGIĄ",
+  "zrodlo": "https://www.kibice.net/galeria/1342-widzew-lodz-legia-warszawa.html",
+  "rok": 2024
  },
  {
   "miejscowosc": "Sopot",
@@ -1864,6 +2176,14 @@
   "rok": null
  },
  {
+  "miejscowosc": "Szamotuły",
+  "rodzaj": "miasto",
+  "klub": "Lech Poznań",
+  "napis": "SZAMOTUŁY",
+  "zrodlo": "https://www.kibice.net/galeria/1434-piast-gliwice-lech-poznan-03022026.html",
+  "rok": 2026
+ },
+ {
   "miejscowosc": "Szczytno",
   "rodzaj": "miasto",
   "klub": "Stomil Olsztyn",
@@ -1920,12 +2240,36 @@
   "rok": null
  },
  {
+  "miejscowosc": "Ścinawa",
+  "rodzaj": "miasto",
+  "klub": "Zagłębie Lubin",
+  "napis": "W ŚCINAWIE NIEZMIENNIE / ŚCINAWA / TYLKO MKS ZAGŁĘBIE",
+  "zrodlo": "https://www.kibice.net/galeria/1359-zaglebie-lubin-lech-poznan.html",
+  "rok": 2024
+ },
+ {
   "miejscowosc": "ŚLĄSK CIESZYŃSKI",
   "rodzaj": "do sprawdzenia",
   "klub": "Ruch Chorzów",
   "napis": "ŚLĄSK CIESZYŃSKI / ZAWSZE Z RUCHEM",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
   "rok": null
+ },
+ {
+  "miejscowosc": "Śrem",
+  "rodzaj": "miasto",
+  "klub": "Lech Poznań",
+  "napis": "ŚREM",
+  "zrodlo": "https://www.kibice.net/galeria/1395-motor-lublin-lech-poznan.html",
+  "rok": 2025
+ },
+ {
+  "miejscowosc": "ŚREMSCY FANATYCY",
+  "rodzaj": "do sprawdzenia",
+  "klub": "Lech Poznań",
+  "napis": "ŚREMSCY FANATYCY",
+  "zrodlo": "https://www.kibice.net/galeria/1395-motor-lublin-lech-poznan.html",
+  "rok": 2025
  },
  {
   "miejscowosc": "ŚRÓDMIEŚCIE",
@@ -1941,6 +2285,14 @@
   "klub": "Kotwica Kołobrzeg",
   "napis": "ŚWIDWIN",
   "zrodlo": "https://stadionowioprawcy.net/kotwica-kolobrzeg-gwardia-koszalin-27-09-2026/",
+  "rok": 2026
+ },
+ {
+  "miejscowosc": "Świerklany",
+  "rodzaj": "miasto",
+  "klub": "Górnik Zabrze",
+  "napis": "TORCIDA ŚWIERKLANY",
+  "zrodlo": "https://www.kibice.net/galeria/1459-gornik-zabrze-gks-katowice.html",
   "rok": 2026
  },
  {
@@ -1982,6 +2334,14 @@
   "napis": "FAN CLUB ŚWINOUJŚCIE",
   "zrodlo": "https://www.pogononline.pl/index.php/galeria/flagi",
   "rok": null
+ },
+ {
+  "miejscowosc": "Tarnowskie Góry",
+  "rodzaj": "miasto",
+  "klub": "Górnik Zabrze",
+  "napis": "TARNOWSKIE GÓRY",
+  "zrodlo": "https://www.kibice.net/galeria/1471-pp-piast-gliwice-gornik-zabrze.html",
+  "rok": 2026
  },
  {
   "miejscowosc": "Tarnowskie Góry",
@@ -2106,6 +2466,14 @@
  {
   "miejscowosc": "Warszawa",
   "rodzaj": "miasto",
+  "klub": "Widzew Łódź",
+  "napis": "WARSZAWA",
+  "zrodlo": "https://www.kibice.net/galeria/1342-widzew-lodz-legia-warszawa.html",
+  "rok": 2024
+ },
+ {
+  "miejscowosc": "Warszawa",
+  "rodzaj": "miasto",
   "klub": "Wisła Kraków",
   "napis": "WARSZAWA",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
@@ -2224,12 +2592,28 @@
   "rok": null
  },
  {
+  "miejscowosc": "Witosa",
+  "rodzaj": "osiedle",
+  "klub": "GKS Katowice",
+  "napis": "Witosa / CHARAKTER BLOKOWISKA",
+  "zrodlo": "https://www.kibice.net/galeria/1460-piast-gliwice-gks-katowice.html",
+  "rok": 2026
+ },
+ {
   "miejscowosc": "Wizna",
   "rodzaj": "miasto",
   "klub": "ŁKS Łomża",
   "napis": "WIZNA",
   "zrodlo": "https://stadionowioprawcy.net/lks-lomza-stomil-olsztyn-16-11-2024/",
   "rok": 2024
+ },
+ {
+  "miejscowosc": "Władcy Mysłowic",
+  "rodzaj": "do sprawdzenia",
+  "klub": "GKS Katowice",
+  "napis": "Władcy Mysłowic",
+  "zrodlo": "https://www.kibice.net/galeria/1460-piast-gliwice-gks-katowice.html",
+  "rok": 2026
  },
  {
   "miejscowosc": "Władysławowo",
@@ -2246,6 +2630,22 @@
   "napis": "WIERNI I ODDANI / WOLBROM",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
   "rok": null
+ },
+ {
+  "miejscowosc": "Wołów",
+  "rodzaj": "miasto",
+  "klub": "Śląsk Wrocław",
+  "napis": "WOŁÓW",
+  "zrodlo": "https://www.kibice.net/galeria/1396-slask-wroclaw-zaglebie-lubin.html",
+  "rok": 2025
+ },
+ {
+  "miejscowosc": "WSCHÓD",
+  "rodzaj": "osiedle",
+  "klub": "Widzew Łódź",
+  "napis": "JEDNO OSIEDLE, JEDEN KLUB / WSCHÓD",
+  "zrodlo": "https://www.kibice.net/galeria/1327-zaglebie-lubin-widzew-lodz.html",
+  "rok": 2023
  },
  {
   "miejscowosc": "Wzgórze",
@@ -2320,6 +2720,14 @@
   "rok": null
  },
  {
+  "miejscowosc": "Ząbkowice Śląskie",
+  "rodzaj": "miasto",
+  "klub": "Śląsk Wrocław",
+  "napis": "ZĄBKOWICE ŚLĄSKIE",
+  "zrodlo": "https://www.kibice.net/galeria/1396-slask-wroclaw-zaglebie-lubin.html",
+  "rok": 2025
+ },
+ {
   "miejscowosc": "ZŁOTY WIEK",
   "rodzaj": "osiedle",
   "klub": "Wisła Kraków",
@@ -2334,6 +2742,14 @@
   "napis": "TS WISŁA ŻEGOCINA",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
   "rok": null
+ },
+ {
+  "miejscowosc": "Żory",
+  "rodzaj": "miasto",
+  "klub": "Górnik Zabrze",
+  "napis": "TORCIDA ŻORY",
+  "zrodlo": "https://www.kibice.net/galeria/1473-gornik-zabrze-legia-warszawa.html",
+  "rok": 2026
  },
  {
   "miejscowosc": "Żory",

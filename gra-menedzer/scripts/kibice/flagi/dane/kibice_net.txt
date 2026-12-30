@@ -1,0 +1,197 @@
+# Flagi odczytane ze zdjęć meczowych https://www.kibice.net/galeria/ (robots.txt: dozwolone; odczyt 30.12.2026). „@Klub”, potem wiersze jak w galeriach klubowych; plik = numer galerii/zdjęcia, adres i data meczu w kibice_net.json.
+# Pominięte: płótna upamiętniające osoby, pozdrowienia dla nieobecnych, jednorazowe transparenty, hasła obraźliwe i dotyczące pochodzenia.
+@GKS Katowice
+1476/16;PERSONA NON GRATA;ekipa;C;B;gladka;8.5;;LP;;;
+gks/005;Persona Non Grata;ekipa;C;B;gladka;6;gotyk;L;;;Z
+1476/18;FORZA GIEKSA;grupa;C,Z;Z;obszycie;6;;S5;;;
+1475/1;DUMA ŚLĄSKA;haslo;V,C,V;Z;pasy_poziom;5.5;;LP;;;C
+1459/9;Górniczy Klub Sportowy;haslo;C,Z;Z;obszycie;9;gotyk;;;;
+1476/20;CRAZY BOYS;grupa;C;Z;gladka;6.5;pedzel;P;;;
+1475/2;GIEKSA;klub;C;B;gladka;6;;S3;;;
+1460/9;GKS KATOWICE;klub;Z,C;C;obszycie;6;;;;;
+1460/7;KATOWICE;fanklub;R,B;B;obszycie;5;;P;POLSKI GÓRNY ŚLĄSK;;
+1460/2;Witosa;dzielnica;V,B,Z;C;pasy_poziom;0.95;gotyk;S0;;CHARAKTER BLOKOWISKA;B
+1460/7;Władcy Mysłowic;fanklub;C,V;B;obszycie;0.95;gotyk;;;;
+gks/002;SIEMIANOWICE;fanklub;C;B;gladka;4.6;;L;W MIEŚCIE, GDZIE WIELU WYBRAŁO INACZEJ, MY PODĄŻAMY WŁASNĄ DROGĄ;;
+gks/000;SK 1964;grupa;B,C;C;obszycie;5;;S2;;;
+gks/003;WIERNI I ODDANI GKS KATOWICE;haslo;C,V;Z;obszycie;2.6;;;;;
+gks/004;FAN-CLUB GKS KATOWICE;fanklub;Z,V,C;B;pasy_poziom;1;;;;;
+gks/006;MŁODZI KIBICE KOCHAJĄ GKS KATOWICE;haslo;Z,V,C;B;pasy_poziom;8;;;;;
+gks/007;FORZA GKS;grupa;V,C;Z;szachownica;4.5;;;;;C
+gks/010;Pierońskie Hanysy;grupa;C;Z;gladka;5;gotyk;S10;;;
+gks/011;GIEKSA ON TOUR;grupa;Z,C;C;obszycie;6;;L;;;
+gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
+1460/5;GzG 2005;grupa;C;B;gladka;1.6;pedzel;S0;;;
+@Lech Poznań
+1395/30;LPH;ekipa;C;B;gladka;3.4;;;;;N
+1434/5;FORZA LECH;grupa;B,N;N;obszycie;9;;L;;;
+1475/11;LECH CHAMPIONS;haslo;B,N,B,N,B;P;pasy_pion;4;;;;;N
+1475/27;RATAJSCY;dzielnica;N,B;B;obszycie;4;;;;;
+1475/21;FC CZARNKÓW;fanklub;N;B;gladka;1.2;pedzel;S0;;;C
+1475/28;FC OPALENICA;fanklub;N,B;B;ramka;1.1;;S0;;;
+1395/21;ŚREM;fanklub;N;B;gladka;4;;P;;;C
+1395/18;ŚREMSCY FANATYCY;fanklub;B;C;gladka;10;;P;;;
+1434/6;FC KĘPNO;fanklub;N;B;gladka;1.2;;S0;OSTATNI BASTION;;
+1434/6;INO IN KOLEJORZ;fanklub;N,B;B;krzyz_ukos;2.4;;;;;C
+1434/4;SZAMOTUŁY;fanklub;B,N;C;obszycie;4;;L;;;
+1434/4;LUBUSKI FC;fanklub;B;C;gladka;2.4;;;;;
+1434/4;LESZNO;fanklub;B;C;gladka;3;;;;;
+1475/14;LECH POZNAŃ;klub;J,N;B;gladka;8;;LP;OD MIASTA DO MIASTA PO MISTRZOSTWO I BASTA!;;N
+1475/11;BANDA KIBOLI;grupa;N;B;gladka;3.2;;L;;;
+1434/4;KOŚCIAN;fanklub;N;B;gladka;1;;S0;;;
+1359/7;POZNAŃ FANATICS;grupa;N;B;gladka;10;pedzel;S6;;;
+1359/9;PYRY;grupa;B,N,B;B;pasy_poziom;2.1;;L;MECZE, DOPING I WYJAZDY;TO LUBI KAŻDY FANATYK ODWAŻNY;N
+1359/8;LECH POZNAŃ HOOLIGANS;ekipa;C;B;gladka;0.95;gotyk;;;;
+@Górnik Zabrze
+1376/12;Młoda Torca;grupa;C;B;gladka;6;skrypt;S5;;;
+1376/16;TORCIDA;grupa;D;Z;gladka;5;;;;YOU'LL NEVER WALK ALONE;
+1418/1;SUPER TORCA;grupa;N;R;gladka;9;pedzel;;;;B
+1473/4;TORCIDA RUDA ŚLĄSKA;fanklub;C;B;gladka;9;;P;;;
+1459/22;TORCIDA GLIWICE;fanklub;N,C,R;B;pasy_poziom;8;;S7;;;C
+1376/18;TORCIDA GLIWICE;fanklub;B,N,R;B;pasy_poziom;2;;S0;LEPSZA STRONA MIASTA;;C
+1459/22;TORCIDA ŚWIERKLANY;fanklub;N,C,R;B;pasy_poziom;4.5;;;;;C
+1473/4;TORCIDA RYDUŁTOWY;fanklub;C;B;gladka;7;;S7;;;
+1473/4;TORCIDA ŻORY;fanklub;C;B;gladka;7;;S7;;;
+1376/18;TORCIDA KNURÓW;fanklub;C;B;gladka;1.5;;S0;;1999;
+1471/11;PYSKOWICE;fanklub;N,B,R;B;pasy_poziom;4;;L;;GÓRNIK ZABRZE NASZYM ŻYCIEM;C
+1471/15;TARNOWSKIE GÓRY;fanklub;C,N,R,C;B;pasy_poziom;3.6;;L;;;C
+1459/26;PIEKARY ŚLĄSKIE;fanklub;C;B;gladka;8;;S7;;;
+1473/4;CZERWIONKA-LESZCZYNY;fanklub;C;B;gladka;9;;;;;
+1376/13;Górnik Zabrze;klub;C;Z;gladka;5.5;gotyk;S6;DRUŻYNA ŚLĄSKICH MIAST;;
+1457/17;KS GÓRNIK;klub;N,R;B;ukos;8;;S2;;;C
+1471/18;GÓRNIK;klub;B;R;gladka;8;;S3;;;N
+1457/10;14.12.1948;haslo;B,C;C;obszycie;7;gotyk;S5;;;
+1418/12;SZACUNEK SIĘ NALEŻY;haslo;D,Z;B;obszycie;7;;P;;;C
+1473/17;BĘDZIEMY Z TOBĄ AŻ DO ŚMIERCI;haslo;B,N,B,R,B;C;ukos;5.5;;;;;
+1473/4;STARA GWARDIA;grupa;R;B;gladka;7.5;gotyk;P;;;N
+1376/36;STRAIGHT EDGE TORCIDA;grupa;C;B;gladka;1.2;;;;;
+@Legia Warszawa
+1473/10;TEDDY BOYS 95;ekipa;C;B;gladka;8;;L;;;
+1476/8;ULTRAS LEGIA;grupa;C,R,B,V,C;B;pasy_poziom;1.6;;;;;C
+1473/9;LEGIA FANS;grupa;R,V;B;pasy_poziom;4.5;;L;;;C
+1406/2;LEGIA WARSZAWA;klub;R,V;B;pasy_poziom;8;;S5;;;C
+1476/3;Barra Bravas;grupa;C;B;gladka;2.4;gotyk;L;;;
+1476/1;LEGIA;klub;C;B;gladka;1.3;gotyk;S0;;;
+1406/13;GRÓJEC;fanklub;R,B,V;C;pasy_poziom;5;;L;;;B
+1406/15;GROCHÓW;dzielnica;R,B,V;C;pasy_poziom;6;;;;;B
+1406/4;TRADYCJA;grupa;B,V;C;pol_ukos;1;;S0;;;
+1473/7;LEGIO KOCHAMY CIĘ;haslo;B;C;gladka;7;;;;;
+1473/20;LEGIONIŚCI;haslo;C;B;gladka;8;;S5;;;
+1342/11;JESTEŚMY WASZĄ STOLICĄ;haslo;C;B;gladka;5;;;;;
+1342/4;SOCHACZEW;fanklub;R,B,V;C;pasy_poziom;3.6;;P;GŁOSEM SERCA SWEGO;ZA LEGIĄ;B
+@Zagłębie Sosnowiec
+1473/22;ZAGŁĘBIE;klub;V,R;B;pasy_poziom;5;;;;;C
+@Piast Gliwice
+1471/20;STRAŻNICY MIASTA GLIWICKIEGO PIASTA;grupa;N,R,N;Z;pasy_poziom;10;;P;;;C
+1471/22;GLIWICZANIE;haslo;Z;R;gladka;6;;L;CENTRUM KOPERNIK MILENIUM OBROŃCÓW PSZCZYŃSKA SIKORNIK;ŚRÓDMIEŚCIE WÓJTOWA WIEŚ TRÓJKĄT TRYNEK WARYŃSKIEGO ZATORZE;N
+1471/4;CAŁE ŻYCIE PIAST GLIWICE;haslo;R,N;Z;obszycie;10;;;;;N
+1434/3;POWIAT GLIWICKI;fanklub;C,Z;Z;obszycie;6;;LP;;;
+1434/3;HONOR MIASTA;haslo;N,R,N;Z;pasy_poziom;6;;S5;;;C
+1434/0;Szlachta Gliwic;grupa;C;B;gladka;6;gotyk;P;;;
+1412/0;OKRZEI 20;grupa;N,Z;Z;obszycie;5;;P;;;C
+1412/1;PIAST GLIWICE;klub;N,R;Z;pasy_poziom;5;;LP;;;C
+1434/1;THE OLD GUARD;grupa;N,R;Z;pasy_poziom;1.8;;S0;NASZ HONOR TO BRONIĆ TYCH BARW;ICH MOCĄ ŻYĆ KAŻDEGO DNIA;C
+1471/4;ZJEDNOCZONY GKS;haslo;C,Z;Z;obszycie;6;;L;;;
+@GKS Tychy
+1412/8;TYSZANIE;haslo;C;B;gladka;4.5;;;;GKS TYCHY;
+1331/23;GKS TYCHY;klub;C,V,C,R,C,V,C;B;pasy_pion;4;;;PRZEZ LATA NIE ZAGINĄŁ;NA WIEKI BĘDZIE TRWAŁ;C
+@Raków Częstochowa
+1457/7;RAKÓW CZĘSTOCHOWA;klub;R,N;B;pasy_poziom;2.6;;P;ŁĄCZY NAS PRZYJAŹŃ, WSPÓLNI WROGOWIE;;C
+1457/11;Raszyn Fanatics;fanklub;C;B;gladka;1;pedzel;S0;RKS 1921;;R
+1457/22;RKS RAKÓW CZĘSTOCHOWA 1921;klub;R,N;B;pasy_poziom;1.6;;S0;;;C
+@Jagiellonia Białystok
+1417/8;NA WYJEŹDZIE;grupa;C;B;gladka;5.5;;S6;JAGIELLONIA;;
+1417/9;ZAWSZE WIERNI;haslo;R,Z,R;R;pasy_poziom;5;;S6;;;C
+1417/9;1920;haslo;Z,C;C;obszycie;2.6;;S2;;;R
+1361/16;JAGIELLONIA;klub;R;Z;gladka;5.5;pedzel;S5;;;C
+1361/16;THE BEST FANS;grupa;R,C;Z;obszycie;1.7;;;;;
+1361/27;ULTRAS;grupa;R;Z;gladka;2.6;pedzel;;;;C
+@Korona Kielce
+1376/34;hooligans KORONA KIELCE;ekipa;Z,R;C;szachownica;2.7;gotyk;;;;
+1406/1;YBH'01;ekipa;Z,R;C;szachownica;2.7;pedzel;;;;
+1376/19;ULTRASI;grupa;Z,R;R;obszycie;2.7;pedzel;S5;MIEJSKI KLUB SPORTOWY;KORONA KIELCE;C
+1406/0;EG 73;grupa;R,C;C;obszycie;2.2;;S2;ZAWSZE WIERNI;ZAWSZE CHARAKTERNI;B
+1376/21;WALECZNE SERCE KORONA KIELCE;haslo;Z,R;R;obszycie;9;;S14;;;
+1376/20;WITAJ W MIEŚCIE KORONIARZY;haslo;G;B;gladka;11;;;;;
+1418/16;KOMPANIA BRACI;grupa;Z,R;R;obszycie;7;;S8;;;
+1418/16;KORONA KIELCE;klub;Z,R;R;obszycie;6;pedzel;;;;
+1406/5;BRYGADA ŚWIĘTOKRZYSKA;grupa;D;B;gladka;10;;S7;;;
+1356/43;KORONA KIELCE;klub;C;B;gladka;6;;;1973;;
+1356/42;MKS;klub;P;C;gladka;3.4;gotyk;;;;
+@Cracovia
+1386/4;OPRAVCY;grupa;B,R;C;obszycie;2.6;;;;CRACOVIA ULTRAS;
+1386/0;HOOLTURALNI KIBICE;grupa;B,R;C;obszycie;11;;S11;;;
+1412/8;CRACOVIA;klub;B,R;R;obszycie;4.6;gotyk;P;KRWINKI BIAŁE I CZERWONE W PASY UKŁADAJĄ SIĘ;W ŻYŁACH PŁYNIE BIAŁO-CZERWONA KREW;C
+1412/8;PROKOCIM;dzielnica;C;B;gladka;4;;L;;CRACOVIA NA WIEKI;R
+1412/8;CRACOVIA OLDSCHOOL;grupa;S;B;gladka;1;;S0;W PRZESZŁOŚCI ZAKOCHANI;CRACOVII WIERNI FANI;
+1412/4;DUMA POKOLEŃ;haslo;R,B,R,B,R,B,R;B;pasy_pion;5;;S4;;CRACOVIA KRAKÓW;C
+1386/16;Cracovia;klub;B,R;C;obszycie;5;gotyk;;;;
+1331/12;HYCLE;fanklub;B;R;gladka;2.8;;P;PASIASTE OKOLICE;WIELICZKA NIEPOŁOMICE;
+1331/7;CRACOVIA;klub;B,R;R;obszycie;1.6;;;;;
+1331/7;CRACOVIA;klub;R,B;B;obszycie;2.8;;LP;;;
+1331/15;JEDNO OSIEDLE;dzielnica;D,G;B;pol_ukos;1.2;;S0;;;
+@Śląsk Wrocław
+1396/48;GREEN GANG;grupa;V,B;V;szachownica;7;;;;;B
+1396/48;WOŁÓW;fanklub;B;C;gladka;4;;L;;;
+1396/29;MILICZ;fanklub;V;B;gladka;4;;;;;C
+1396/29;ZĄBKOWICE ŚLĄSKIE;fanklub;V,R;Z;pasy_poziom;4;;;;;
+1396/29;NAMYSŁÓW;fanklub;V;B;gladka;5;;L;;;
+1311/9;AS;grupa;V;R;gladka;2;;S1;;;B
+1311/23;OLEŚNICA;fanklub;R;B;gladka;5;;LP;;;
+1311/23;Chojnice;fanklub;V;B;gladka;5;gotyk;LP;;;
+1311/10;OŁAWA;fanklub;R;B;gladka;6;gotyk;;;;
+1311/10;ŁAZIORY;grupa;C;Z;gladka;4;gotyk;L;;;
+@Miedź Legnica
+1396/46;MIEDŹ;klub;N,B;B;obszycie;3.2;;P;;;C
+1396/48;CUPRUM INVICTUS;grupa;C;B;gladka;6;;;;;
+@Zagłębie Lubin
+1396/8;NA WYPRAWIE;grupa;P,V,C,V,P;B;pasy_poziom;4.6;;L;GDZIE NOGĘ POSTAWIMY;TAM SIĘ BAWIMY;C
+1396/25;ZAGŁĘBIE FANATYKÓW;haslo;P,V;B;obszycie;6.5;;LP;;;V
+1396/26;BOLESŁAWIEC;fanklub;V,P;B;pol_ukos;4.6;;P;TEJ TRADYCJI ŚWIAT NIE JEST ZMIENIĆ W STANIE;;C
+1396/27;CHOJNÓW;fanklub;P,V;B;pasy_poziom;3.5;;L;;;C
+1396/15;HZL;ekipa;C;B;gladka;5;;;HOW MUCH CAN YOU REALLY KNOW ABOUT YOURSELF;;
+1396/30;Lubinianie;haslo;P,V;B;ukos;7;gotyk;P;;;C
+1396/32;Tylko Zagłębie;haslo;P,B,V;C;pasy_poziom;6;gotyk;S5;;;
+1359/2;Orange City Boys;grupa;C,V;B;obszycie;4.6;gotyk;;;FANATYCY Z MIEDZIOWEJ STOLICY;
+1327/11;ULTRAS ZAGŁĘBIE;grupa;P,V;B;obszycie;8;pedzel;;;;
+1327/6;OCB '03;grupa;Z,B,V;D;pasy_poziom;2.7;pedzel;S3;;;
+1359/0;WIELKIE ZAGŁĘBIE;haslo;V,P;P;obszycie;7;;S7;;;B
+1359/0;ŚCINAWA;fanklub;P,V;B;obszycie;3.6;;L;W ŚCINAWIE NIEZMIENNIE;TYLKO MKS ZAGŁĘBIE;C
+1311/12;Zagłębie HZL;grupa;V,C;P;szachownica;1.1;pedzel;;;;C
+1311/12;Ultras na wyprawie;grupa;P,V;B;krzyz_ukos;1.1;gotyk;S0;;;C
+@Radomiak Radom
+1431/1;TRYBUNA HONOROWA;haslo;C,V,C;B;pasy_poziom;12;gotyk;;;;C
+1386/17;RADOMIAK;klub;V;B;gladka;5.5;;LP;;;
+1386/12;OSIEDLOWA;dzielnica;V;B;gladka;1.1;;S0;;ON TOUR;C
+1386/13;JASTRZĘBIA FANS;fanklub;C,V,C;B;pasy_poziom;2.6;;L;;;C
+1386/9;DZIERZKÓW GLINICE;dzielnica;C;B;gladka;0.9;;S0;;ON TOUR;
+@Motor Lublin
+1395/26;KIBICE;haslo;C;Z;gladka;4.5;pedzel;P;JESTEŚMY ZA DRUŻYNĄ SWĄ;;
+1356/40;WŁADCY WSCHODU;grupa;Z,B,J,B,Z,B,J,B,Z;N;pasy_pion;4.6;;S6;W KRAINIE WSCHODNICH WRAŻEŃ;POZBAWIMY WAS WSZELKICH MARZEŃ;B
+1356/31;HWK;ekipa;C;B;gladka;2.4;skrypt;;;;
+1356/39;MOTOR LUBLIN;klub;N,B;N;obszycie;5;;;;;B
+@Wisła Płock
+1438/5;DOGSBAND;ekipa;C,N,B,N,C;B;pasy_pion;1.1;;;;PETROCHEMIA;
+1438/3;PETROCHEMIA PŁOCK;klub;R,B;B;obszycie;4;;LP;;;
+1438/1;Młoda Petra;grupa;J;B;gladka;3.6;gotyk;P;JAK COŚ ROBIMY TO PROSTO Z SERCA;HONOR I WALKA;N
+1438/7;NAFCIARZE;haslo;B,N;C;obszycie;6;;P;;;N
+1438/26;MIĘDZYTORZE;dzielnica;N;C;gladka;3.4;;;DZIELĄ NAS TORY, ŁĄCZY PASJA;;B
+1423/16;Zakładowy Klub Sportowy;haslo;C;B;gladka;8;gotyk;;;;
+1438/2;Petrochemia;klub;B,C;C;obszycie;5;gotyk;S5;;;
+1438/2;ZKS;klub;C;B;gladka;3.4;;;;;
+@Stomil Olsztyn
+1423/15;Stomil;klub;B,N;C;obszycie;4;gotyk;;;POKIS;
+@Polonia Bytom
+1425/3;POLONIA BYTOM;klub;N,R;B;obszycie;8;;S7;;;Z
+1425/2;Jesteśmy pierwsi;haslo;N,R,N,R,N;B;ukos;7;gotyk;;;;C
+@Arka Gdynia
+1431/9;ULTRAS;grupa;N,Z;Z;obszycie;2.6;;;;ARKA GDYNIA;
+@Sandecja Nowy Sącz
+1331/21;SĄDECKA DUMA;haslo;C,Z;B;obszycie;1.5;;S0;;;P
+@Widzew Łódź
+1342/8;WARSZAWA;fanklub;R,B,R;R;pasy_poziom;3.6;;;;;C
+1327/46;WSCHÓD;dzielnica;C;R;gladka;4;;P;JEDNO OSIEDLE, JEDEN KLUB;;B
+1327/35;SIERADZ;fanklub;C;B;gladka;4;;L;;;R
+1327/39;RZECZPOSPOLITA WIDZEWSKA;haslo;R;B;gladka;8;;;;NASZA MAŁA OJCZYZNA;C
+1327/8;ULTRAS WIDZEW;grupa;C;S;gladka;0.9;gotyk;;;;
+1327/24;WIDZEW POLSKA;klub;C;B;gladka;6;;S6;;;

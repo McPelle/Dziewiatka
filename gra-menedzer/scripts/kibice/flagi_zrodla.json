@@ -1267,6 +1267,24 @@
     "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
    },
    {
+    "t": "ULTRAS",
+    "typ": "grupa",
+    "k": [
+     "#1f4fb5",
+     "#f2d21b"
+    ],
+    "n": "#f2d21b",
+    "u": "obszycie",
+    "pr": 2.6,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1431-radomiak-radom-arka-gdynia.html",
+    "data_zrodla": "30.01.2026 (Radomiak Radom - Arka Gdynia)",
+    "obraz": "1431/9",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "d": "ARKA GDYNIA"
+   },
+   {
     "t": "Hooligans From Arka",
     "typ": "haslo",
     "zrodlo": "https://stadionowioprawcy.net/pp-kszo-ostrowiec-swietokrzyski-arka-gdynia-22-09-2016/",
@@ -1935,6 +1953,225 @@
   ],
   "Cracovia": [
    {
+    "t": "OPRAVCY",
+    "typ": "grupa",
+    "k": [
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "n": "#111111",
+    "u": "obszycie",
+    "pr": 2.6,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1386-cracovia-radomiak-radom.html",
+    "data_zrodla": "08.03.2025 (Cracovia - Radomiak Radom)",
+    "obraz": "1386/4",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "d": "CRACOVIA ULTRAS"
+   },
+   {
+    "t": "HOOLTURALNI KIBICE",
+    "typ": "grupa",
+    "k": [
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "n": "#111111",
+    "u": "obszycie",
+    "pr": 11.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1386-cracovia-radomiak-radom.html",
+    "data_zrodla": "08.03.2025 (Cracovia - Radomiak Radom)",
+    "obraz": "1386/0",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S11",
+    "sym": "herb"
+   },
+   {
+    "t": "CRACOVIA",
+    "typ": "klub",
+    "k": [
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "n": "#d01c1f",
+    "u": "obszycie",
+    "pr": 4.6,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1412-piast-gliwice-cracovia.html",
+    "data_zrodla": "24.08.2025 (Piast Gliwice – Cracovia)",
+    "obraz": "1412/8",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "P",
+    "g": "KRWINKI BIAŁE I CZERWONE W PASY UKŁADAJĄ SIĘ",
+    "d": "W ŻYŁACH PŁYNIE BIAŁO-CZERWONA KREW",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "PROKOCIM",
+    "typ": "dzielnica",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 4.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1412-piast-gliwice-cracovia.html",
+    "data_zrodla": "24.08.2025 (Piast Gliwice – Cracovia)",
+    "obraz": "1412/8",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "d": "CRACOVIA NA WIEKI",
+    "sym": "herb",
+    "o": "#d01c1f"
+   },
+   {
+    "t": "CRACOVIA OLDSCHOOL",
+    "typ": "grupa",
+    "k": [
+     "#8d9096"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 1.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1412-piast-gliwice-cracovia.html",
+    "data_zrodla": "24.08.2025 (Piast Gliwice – Cracovia)",
+    "obraz": "1412/8",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S0",
+    "g": "W PRZESZŁOŚCI ZAKOCHANI",
+    "d": "CRACOVII WIERNI FANI",
+    "sym": "herb"
+   },
+   {
+    "t": "DUMA POKOLEŃ",
+    "typ": "haslo",
+    "k": [
+     "#d01c1f",
+     "#ffffff",
+     "#d01c1f",
+     "#ffffff",
+     "#d01c1f",
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_pion",
+    "pr": 5.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1412-piast-gliwice-cracovia.html",
+    "data_zrodla": "24.08.2025 (Piast Gliwice – Cracovia)",
+    "obraz": "1412/4",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S4",
+    "d": "CRACOVIA KRAKÓW",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "Cracovia",
+    "typ": "klub",
+    "k": [
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "n": "#111111",
+    "u": "obszycie",
+    "pr": 5.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1386-cracovia-radomiak-radom.html",
+    "data_zrodla": "08.03.2025 (Cracovia - Radomiak Radom)",
+    "obraz": "1386/16",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk"
+   },
+   {
+    "t": "HYCLE",
+    "typ": "fanklub",
+    "k": [
+     "#ffffff"
+    ],
+    "n": "#d01c1f",
+    "u": "gladka",
+    "pr": 2.8,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1331-cracovia-krakow-ruch-chorzow.html",
+    "data_zrodla": "03.12.2023 (Cracovia Kraków – Ruch Chorzów)",
+    "obraz": "1331/12",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "P",
+    "g": "PASIASTE OKOLICE",
+    "d": "WIELICZKA NIEPOŁOMICE",
+    "sym": "herb"
+   },
+   {
+    "t": "CRACOVIA",
+    "typ": "klub",
+    "k": [
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "n": "#d01c1f",
+    "u": "obszycie",
+    "pr": 1.6,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1331-cracovia-krakow-ruch-chorzow.html",
+    "data_zrodla": "03.12.2023 (Cracovia Kraków – Ruch Chorzów)",
+    "obraz": "1331/7",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "CRACOVIA",
+    "typ": "klub",
+    "k": [
+     "#d01c1f",
+     "#ffffff"
+    ],
+    "n": "#ffffff",
+    "u": "obszycie",
+    "pr": 2.8,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1331-cracovia-krakow-ruch-chorzow.html",
+    "data_zrodla": "03.12.2023 (Cracovia Kraków – Ruch Chorzów)",
+    "obraz": "1331/7",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "LP",
+    "sym": "herb"
+   },
+   {
+    "t": "JEDNO OSIEDLE",
+    "typ": "dzielnica",
+    "k": [
+     "#a3203f",
+     "#16204a"
+    ],
+    "n": "#ffffff",
+    "u": "pol_ukos",
+    "pr": 1.2,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1331-cracovia-krakow-ruch-chorzow.html",
+    "data_zrodla": "03.12.2023 (Cracovia Kraków – Ruch Chorzów)",
+    "obraz": "1331/15",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S0",
+    "sym": "herb"
+   },
+   {
     "t": "ZJEDNOCZONA CRACOVIA",
     "typ": "haslo",
     "k": [
@@ -1950,19 +2187,6 @@
     "odczyt": "2026-12-03",
     "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane",
     "st": "z"
-   },
-   {
-    "t": "Opravcy",
-    "typ": "grupa",
-    "zrodlo": "https://stadionowioprawcy.net/ekipy/cracovia/",
-    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
-    "odczyt": "2026-12-30",
-    "k": [
-     "#ffffff",
-     "#d01c1f"
-    ],
-    "u": "obszycie",
-    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
    }
   ],
   "Czarni 1910 Jasło": [
@@ -2384,17 +2608,400 @@
   ],
   "GKS Katowice": [
    {
+    "t": "PERSONA NON GRATA",
+    "typ": "ekipa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 8.5,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1476-gks-katowice-legia-warszawa.html",
+    "data_zrodla": "05.12.2026 (GKS Katowice - Legia Warszawa)",
+    "obraz": "1476/16",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "LP",
+    "sym": "herb"
+   },
+   {
     "t": "Persona Non Grata",
     "typ": "ekipa",
-    "zrodlo": "https://stadionowioprawcy.net/ekipy/gks-katowice/",
-    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 6.0,
+    "st": "z",
+    "zrodlo": "https://gieksa.pl/galeria/kibice/flagi/",
+    "data_zrodla": "2015 (galeria flag GKS Katowice, sezon 2014/15)",
+    "obraz": "gks/005",
     "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "L",
+    "sym": "herb",
+    "o": "#f2d21b"
+   },
+   {
+    "t": "FORZA GIEKSA",
+    "typ": "grupa",
     "k": [
      "#111111",
-     "#f6d10a"
+     "#f2d21b"
     ],
+    "n": "#f2d21b",
     "u": "obszycie",
-    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („żółto-zielono-czarne”); układ pól i krój pisma nieodczytane ze zdjęcia"
+    "pr": 6.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1476-gks-katowice-legia-warszawa.html",
+    "data_zrodla": "05.12.2026 (GKS Katowice - Legia Warszawa)",
+    "obraz": "1476/18",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S5",
+    "sym": "herb"
+   },
+   {
+    "t": "DUMA ŚLĄSKA",
+    "typ": "haslo",
+    "k": [
+     "#14883b",
+     "#111111",
+     "#14883b"
+    ],
+    "n": "#f2d21b",
+    "u": "pasy_poziom",
+    "pr": 5.5,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1475-gks-katowice-lech-poznan.html",
+    "data_zrodla": "22.11.2026 (GKS Katowice - Lech Poznań)",
+    "obraz": "1475/1",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "LP",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "Górniczy Klub Sportowy",
+    "typ": "haslo",
+    "k": [
+     "#111111",
+     "#f2d21b"
+    ],
+    "n": "#f2d21b",
+    "u": "obszycie",
+    "pr": 9.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1459-gornik-zabrze-gks-katowice.html",
+    "data_zrodla": "30.08.2026 (Górnik Zabrze - GKS Katowice)",
+    "obraz": "1459/9",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk"
+   },
+   {
+    "t": "CRAZY BOYS",
+    "typ": "grupa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#f2d21b",
+    "u": "gladka",
+    "pr": 6.5,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1476-gks-katowice-legia-warszawa.html",
+    "data_zrodla": "05.12.2026 (GKS Katowice - Legia Warszawa)",
+    "obraz": "1476/20",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "pedzel",
+    "hp": "P",
+    "sym": "herb"
+   },
+   {
+    "t": "GIEKSA",
+    "typ": "klub",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 6.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1475-gks-katowice-lech-poznan.html",
+    "data_zrodla": "22.11.2026 (GKS Katowice - Lech Poznań)",
+    "obraz": "1475/2",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S3",
+    "sym": "herb"
+   },
+   {
+    "t": "GKS KATOWICE",
+    "typ": "klub",
+    "k": [
+     "#f2d21b",
+     "#111111"
+    ],
+    "n": "#111111",
+    "u": "obszycie",
+    "pr": 6.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1460-piast-gliwice-gks-katowice.html",
+    "data_zrodla": "04.09.2026 (Piast Gliwice - GKS Katowice)",
+    "obraz": "1460/9",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "KATOWICE",
+    "typ": "fanklub",
+    "k": [
+     "#d01c1f",
+     "#ffffff"
+    ],
+    "n": "#ffffff",
+    "u": "obszycie",
+    "pr": 5.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1460-piast-gliwice-gks-katowice.html",
+    "data_zrodla": "04.09.2026 (Piast Gliwice - GKS Katowice)",
+    "obraz": "1460/7",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "P",
+    "g": "POLSKI GÓRNY ŚLĄSK",
+    "sym": "herb"
+   },
+   {
+    "t": "Witosa",
+    "typ": "dzielnica",
+    "k": [
+     "#14883b",
+     "#ffffff",
+     "#f2d21b"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "pr": 0.95,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1460-piast-gliwice-gks-katowice.html",
+    "data_zrodla": "04.09.2026 (Piast Gliwice - GKS Katowice)",
+    "obraz": "1460/2",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "S0",
+    "d": "CHARAKTER BLOKOWISKA",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
+   {
+    "t": "Władcy Mysłowic",
+    "typ": "fanklub",
+    "k": [
+     "#111111",
+     "#14883b"
+    ],
+    "n": "#ffffff",
+    "u": "obszycie",
+    "pr": 0.95,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1460-piast-gliwice-gks-katowice.html",
+    "data_zrodla": "04.09.2026 (Piast Gliwice - GKS Katowice)",
+    "obraz": "1460/7",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk"
+   },
+   {
+    "t": "SIEMIANOWICE",
+    "typ": "fanklub",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 4.6,
+    "st": "z",
+    "zrodlo": "https://gieksa.pl/galeria/kibice/flagi/",
+    "data_zrodla": "2015 (galeria flag GKS Katowice, sezon 2014/15)",
+    "obraz": "gks/002",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "g": "W MIEŚCIE, GDZIE WIELU WYBRAŁO INACZEJ, MY PODĄŻAMY WŁASNĄ DROGĄ",
+    "sym": "herb"
+   },
+   {
+    "t": "SK 1964",
+    "typ": "grupa",
+    "k": [
+     "#ffffff",
+     "#111111"
+    ],
+    "n": "#111111",
+    "u": "obszycie",
+    "pr": 5.0,
+    "st": "z",
+    "zrodlo": "https://gieksa.pl/galeria/kibice/flagi/",
+    "data_zrodla": "2015 (galeria flag GKS Katowice, sezon 2014/15)",
+    "obraz": "gks/000",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S2",
+    "sym": "herb"
+   },
+   {
+    "t": "WIERNI I ODDANI GKS KATOWICE",
+    "typ": "haslo",
+    "k": [
+     "#111111",
+     "#14883b"
+    ],
+    "n": "#f2d21b",
+    "u": "obszycie",
+    "pr": 2.6,
+    "st": "z",
+    "zrodlo": "https://gieksa.pl/galeria/kibice/flagi/",
+    "data_zrodla": "2015 (galeria flag GKS Katowice, sezon 2014/15)",
+    "obraz": "gks/003",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "FAN-CLUB GKS KATOWICE",
+    "typ": "fanklub",
+    "k": [
+     "#f2d21b",
+     "#14883b",
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 1.0,
+    "st": "z",
+    "zrodlo": "https://gieksa.pl/galeria/kibice/flagi/",
+    "data_zrodla": "2015 (galeria flag GKS Katowice, sezon 2014/15)",
+    "obraz": "gks/004",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "MŁODZI KIBICE KOCHAJĄ GKS KATOWICE",
+    "typ": "haslo",
+    "k": [
+     "#f2d21b",
+     "#14883b",
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 8.0,
+    "st": "z",
+    "zrodlo": "https://gieksa.pl/galeria/kibice/flagi/",
+    "data_zrodla": "2015 (galeria flag GKS Katowice, sezon 2014/15)",
+    "obraz": "gks/006",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "FORZA GKS",
+    "typ": "grupa",
+    "k": [
+     "#14883b",
+     "#111111"
+    ],
+    "n": "#f2d21b",
+    "u": "szachownica",
+    "pr": 4.5,
+    "st": "z",
+    "zrodlo": "https://gieksa.pl/galeria/kibice/flagi/",
+    "data_zrodla": "2015 (galeria flag GKS Katowice, sezon 2014/15)",
+    "obraz": "gks/007",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "o": "#111111"
+   },
+   {
+    "t": "Pierońskie Hanysy",
+    "typ": "grupa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#f2d21b",
+    "u": "gladka",
+    "pr": 5.0,
+    "st": "z",
+    "zrodlo": "https://gieksa.pl/galeria/kibice/flagi/",
+    "data_zrodla": "2015 (galeria flag GKS Katowice, sezon 2014/15)",
+    "obraz": "gks/010",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "S10",
+    "sym": "herb"
+   },
+   {
+    "t": "GIEKSA ON TOUR",
+    "typ": "grupa",
+    "k": [
+     "#f2d21b",
+     "#111111"
+    ],
+    "n": "#111111",
+    "u": "obszycie",
+    "pr": 6.0,
+    "st": "z",
+    "zrodlo": "https://gieksa.pl/galeria/kibice/flagi/",
+    "data_zrodla": "2015 (galeria flag GKS Katowice, sezon 2014/15)",
+    "obraz": "gks/011",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "sym": "herb"
+   },
+   {
+    "t": "GKS KATOWICE",
+    "typ": "klub",
+    "k": [
+     "#111111",
+     "#f2d21b"
+    ],
+    "n": "#f2d21b",
+    "u": "obszycie",
+    "pr": 5.0,
+    "st": "z",
+    "zrodlo": "https://gieksa.pl/galeria/kibice/flagi/",
+    "data_zrodla": "2015 (galeria flag GKS Katowice, sezon 2014/15)",
+    "obraz": "gks/009",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "sym": "herb"
+   },
+   {
+    "t": "GzG 2005",
+    "typ": "grupa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 1.6,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1460-piast-gliwice-gks-katowice.html",
+    "data_zrodla": "04.09.2026 (Piast Gliwice - GKS Katowice)",
+    "obraz": "1460/5",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "pedzel",
+    "hp": "S0",
+    "sym": "herb"
    },
    {
     "t": "Ultras GieKSa'03",
@@ -2428,6 +3035,48 @@
   ],
   "GKS Tychy": [
    {
+    "t": "TYSZANIE",
+    "typ": "haslo",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 4.5,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1412-piast-gliwice-cracovia.html",
+    "data_zrodla": "24.08.2025 (Piast Gliwice – Cracovia)",
+    "obraz": "1412/8",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "d": "GKS TYCHY"
+   },
+   {
+    "t": "GKS TYCHY",
+    "typ": "klub",
+    "k": [
+     "#111111",
+     "#14883b",
+     "#111111",
+     "#d01c1f",
+     "#111111",
+     "#14883b",
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_pion",
+    "pr": 4.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1331-cracovia-krakow-ruch-chorzow.html",
+    "data_zrodla": "03.12.2023 (Cracovia Kraków – Ruch Chorzów)",
+    "obraz": "1331/23",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "g": "PRZEZ LATA NIE ZAGINĄŁ",
+    "d": "NA WIEKI BĘDZIE TRWAŁ",
+    "o": "#111111"
+   },
+   {
     "t": "BYŁ BĘDZIE JEST TYSKI GKS",
     "typ": "haslo",
     "k": [
@@ -2455,20 +3104,6 @@
      "#14883b"
     ],
     "u": "obszycie",
-    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („zielono-czarno-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
-   },
-   {
-    "t": "TNG’03 - Tyszanie Net Group",
-    "typ": "grupa",
-    "zrodlo": "https://stadionowioprawcy.net/ekipy/gks-tychy/",
-    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
-    "odczyt": "2026-12-30",
-    "k": [
-     "#14883b",
-     "#111111",
-     "#d01c1f"
-    ],
-    "u": "pasy_poziom",
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („zielono-czarno-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
    }
   ],
@@ -3023,6 +3658,408 @@
   ],
   "Górnik Zabrze": [
    {
+    "t": "Młoda Torca",
+    "typ": "grupa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 6.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1376-korona-kielce-gornik-zabrze.html",
+    "data_zrodla": "01.12.2024 (Korona Kielce - Górnik Zabrze)",
+    "obraz": "1376/12",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "skrypt",
+    "hp": "S5",
+    "sym": "herb"
+   },
+   {
+    "t": "TORCIDA",
+    "typ": "grupa",
+    "k": [
+     "#a3203f"
+    ],
+    "n": "#f2d21b",
+    "u": "gladka",
+    "pr": 5.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1376-korona-kielce-gornik-zabrze.html",
+    "data_zrodla": "01.12.2024 (Korona Kielce - Górnik Zabrze)",
+    "obraz": "1376/16",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "d": "YOU'LL NEVER WALK ALONE"
+   },
+   {
+    "t": "SUPER TORCA",
+    "typ": "grupa",
+    "k": [
+     "#1f4fb5"
+    ],
+    "n": "#d01c1f",
+    "u": "gladka",
+    "pr": 9.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1418-korona-kielce-gornik-zabrze.html",
+    "data_zrodla": "18.10.2025 (Korona Kielce - Górnik Zabrze)",
+    "obraz": "1418/1",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "pedzel",
+    "o": "#ffffff"
+   },
+   {
+    "t": "TORCIDA RUDA ŚLĄSKA",
+    "typ": "fanklub",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 9.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1473-gornik-zabrze-legia-warszawa.html",
+    "data_zrodla": "30.10.2026 (Górnik Zabrze - Legia Warszawa)",
+    "obraz": "1473/4",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "P",
+    "sym": "herb"
+   },
+   {
+    "t": "TORCIDA GLIWICE",
+    "typ": "fanklub",
+    "k": [
+     "#1f4fb5",
+     "#111111",
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 8.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1459-gornik-zabrze-gks-katowice.html",
+    "data_zrodla": "30.08.2026 (Górnik Zabrze - GKS Katowice)",
+    "obraz": "1459/22",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S7",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "TORCIDA GLIWICE",
+    "typ": "fanklub",
+    "k": [
+     "#ffffff",
+     "#1f4fb5",
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 2.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1376-korona-kielce-gornik-zabrze.html",
+    "data_zrodla": "01.12.2024 (Korona Kielce - Górnik Zabrze)",
+    "obraz": "1376/18",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S0",
+    "g": "LEPSZA STRONA MIASTA",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "TORCIDA ŚWIERKLANY",
+    "typ": "fanklub",
+    "k": [
+     "#1f4fb5",
+     "#111111",
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 4.5,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1459-gornik-zabrze-gks-katowice.html",
+    "data_zrodla": "30.08.2026 (Górnik Zabrze - GKS Katowice)",
+    "obraz": "1459/22",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "o": "#111111"
+   },
+   {
+    "t": "TORCIDA RYDUŁTOWY",
+    "typ": "fanklub",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 7.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1473-gornik-zabrze-legia-warszawa.html",
+    "data_zrodla": "30.10.2026 (Górnik Zabrze - Legia Warszawa)",
+    "obraz": "1473/4",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S7",
+    "sym": "herb"
+   },
+   {
+    "t": "TORCIDA ŻORY",
+    "typ": "fanklub",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 7.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1473-gornik-zabrze-legia-warszawa.html",
+    "data_zrodla": "30.10.2026 (Górnik Zabrze - Legia Warszawa)",
+    "obraz": "1473/4",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S7",
+    "sym": "herb"
+   },
+   {
+    "t": "TORCIDA KNURÓW",
+    "typ": "fanklub",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 1.5,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1376-korona-kielce-gornik-zabrze.html",
+    "data_zrodla": "01.12.2024 (Korona Kielce - Górnik Zabrze)",
+    "obraz": "1376/18",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S0",
+    "d": "1999",
+    "sym": "herb"
+   },
+   {
+    "t": "PYSKOWICE",
+    "typ": "fanklub",
+    "k": [
+     "#1f4fb5",
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 4.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1471-pp-piast-gliwice-gornik-zabrze.html",
+    "data_zrodla": "27.10.2026 (PP: Piast Gliwice - Górnik Zabrze)",
+    "obraz": "1471/11",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "d": "GÓRNIK ZABRZE NASZYM ŻYCIEM",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "TARNOWSKIE GÓRY",
+    "typ": "fanklub",
+    "k": [
+     "#111111",
+     "#1f4fb5",
+     "#d01c1f",
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 3.6,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1471-pp-piast-gliwice-gornik-zabrze.html",
+    "data_zrodla": "27.10.2026 (PP: Piast Gliwice - Górnik Zabrze)",
+    "obraz": "1471/15",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "PIEKARY ŚLĄSKIE",
+    "typ": "fanklub",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 8.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1459-gornik-zabrze-gks-katowice.html",
+    "data_zrodla": "30.08.2026 (Górnik Zabrze - GKS Katowice)",
+    "obraz": "1459/26",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S7",
+    "sym": "herb"
+   },
+   {
+    "t": "CZERWIONKA-LESZCZYNY",
+    "typ": "fanklub",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 9.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1473-gornik-zabrze-legia-warszawa.html",
+    "data_zrodla": "30.10.2026 (Górnik Zabrze - Legia Warszawa)",
+    "obraz": "1473/4",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "Górnik Zabrze",
+    "typ": "klub",
+    "k": [
+     "#111111"
+    ],
+    "n": "#f2d21b",
+    "u": "gladka",
+    "pr": 5.5,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1376-korona-kielce-gornik-zabrze.html",
+    "data_zrodla": "01.12.2024 (Korona Kielce - Górnik Zabrze)",
+    "obraz": "1376/13",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "S6",
+    "g": "DRUŻYNA ŚLĄSKICH MIAST",
+    "sym": "herb"
+   },
+   {
+    "t": "KS GÓRNIK",
+    "typ": "klub",
+    "k": [
+     "#1f4fb5",
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "ukos",
+    "pr": 8.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1457-rakow-czestochowa-gornik-zabrze.html",
+    "data_zrodla": "03.09.2026 (Raków Częstochowa - Górnik Zabrze)",
+    "obraz": "1457/17",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S2",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "GÓRNIK",
+    "typ": "klub",
+    "k": [
+     "#ffffff"
+    ],
+    "n": "#d01c1f",
+    "u": "gladka",
+    "pr": 8.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1471-pp-piast-gliwice-gornik-zabrze.html",
+    "data_zrodla": "27.10.2026 (PP: Piast Gliwice - Górnik Zabrze)",
+    "obraz": "1471/18",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S3",
+    "sym": "herb",
+    "o": "#1f4fb5"
+   },
+   {
+    "t": "14.12.1948",
+    "typ": "haslo",
+    "k": [
+     "#ffffff",
+     "#111111"
+    ],
+    "n": "#111111",
+    "u": "obszycie",
+    "pr": 7.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1457-rakow-czestochowa-gornik-zabrze.html",
+    "data_zrodla": "03.09.2026 (Raków Częstochowa - Górnik Zabrze)",
+    "obraz": "1457/10",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "S5",
+    "sym": "herb"
+   },
+   {
+    "t": "SZACUNEK SIĘ NALEŻY",
+    "typ": "haslo",
+    "k": [
+     "#a3203f",
+     "#f2d21b"
+    ],
+    "n": "#ffffff",
+    "u": "obszycie",
+    "pr": 7.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1418-korona-kielce-gornik-zabrze.html",
+    "data_zrodla": "18.10.2025 (Korona Kielce - Górnik Zabrze)",
+    "obraz": "1418/12",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "P",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "STARA GWARDIA",
+    "typ": "grupa",
+    "k": [
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 7.5,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1473-gornik-zabrze-legia-warszawa.html",
+    "data_zrodla": "30.10.2026 (Górnik Zabrze - Legia Warszawa)",
+    "obraz": "1473/4",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "P",
+    "sym": "herb",
+    "o": "#1f4fb5"
+   },
+   {
+    "t": "STRAIGHT EDGE TORCIDA",
+    "typ": "grupa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 1.2,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1376-korona-kielce-gornik-zabrze.html",
+    "data_zrodla": "01.12.2024 (Korona Kielce - Górnik Zabrze)",
+    "obraz": "1376/36",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
     "t": "KLUB SPORTOWY GÓRNIK ZABRZE NASZYM ŻYCIEM",
     "typ": "haslo",
     "k": [
@@ -3073,88 +4110,6 @@
     "odczyt": "2026-12-03",
     "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane",
     "st": "z"
-   },
-   {
-    "t": "GÓRNIK",
-    "typ": "klub",
-    "k": [
-     "#ffffff"
-    ],
-    "n": "#d01c1f",
-    "u": "gladka",
-    "ks": "plot",
-    "sym": "herb",
-    "zrodlo": "https://stadionowioprawcy.net/final-pp-gornik-zabrze-rakow-czestochowa-02-05-2026/",
-    "data_zrodla": "02.05.2026",
-    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2026/05/Gornik-Zabrze-Rakow-Czestochowa-02.05.2026Final-PP-Gornik-Rakow-71.png",
-    "odczyt": "2026-12-03",
-    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane",
-    "st": "z"
-   },
-   {
-    "t": "KS GÓRNIK",
-    "typ": "klub",
-    "k": [
-     "#16295e"
-    ],
-    "n": "#ffffff",
-    "u": "gladka",
-    "ks": "plot",
-    "sym": "herb",
-    "zrodlo": "https://stadionowioprawcy.net/final-pp-gornik-zabrze-rakow-czestochowa-02-05-2026/",
-    "data_zrodla": "02.05.2026",
-    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2026/05/Gornik-Zabrze-Rakow-Czestochowa-02.05.2026Final-PP-Gornik-Rakow-71.png",
-    "odczyt": "2026-12-03",
-    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane",
-    "st": "z"
-   },
-   {
-    "t": "Górnik Zabrze",
-    "typ": "klub",
-    "k": [
-     "#d4a72c"
-    ],
-    "n": "#111111",
-    "u": "gladka",
-    "ks": "plot",
-    "sym": "herb",
-    "zrodlo": "https://stadionowioprawcy.net/final-pp-gornik-zabrze-rakow-czestochowa-02-05-2026/",
-    "data_zrodla": "02.05.2026",
-    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2026/05/Gornik-Zabrze-Rakow-Czestochowa-02.05.2026Final-PP-Gornik-Rakow-71.png",
-    "odczyt": "2026-12-03",
-    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane",
-    "st": "z"
-   },
-   {
-    "t": "STARA GWARDIA",
-    "typ": "grupa",
-    "k": [
-     "#ffffff",
-     "#d01c1f"
-    ],
-    "n": "#d01c1f",
-    "u": "obszycie",
-    "ks": "plot",
-    "zrodlo": "https://stadionowioprawcy.net/final-pp-gornik-zabrze-rakow-czestochowa-02-05-2026/",
-    "data_zrodla": "02.05.2026",
-    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2026/05/Gornik-Zabrze-Rakow-Czestochowa-02.05.2026Final-PP-Gornik-Rakow-71.png",
-    "odczyt": "2026-12-03",
-    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane",
-    "st": "z"
-   },
-   {
-    "t": "Ultras Górnik Zabrze",
-    "typ": "grupa",
-    "zrodlo": "https://stadionowioprawcy.net/ekipy/gornik-zabrze/",
-    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
-    "odczyt": "2026-12-30",
-    "k": [
-     "#ffffff",
-     "#1f4fb5",
-     "#d01c1f"
-    ],
-    "u": "pasy_poziom",
-    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebiesko-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
    }
   ],
   "Górnik Łęczna": [
@@ -3343,6 +4298,121 @@
   ],
   "Jagiellonia Białystok": [
    {
+    "t": "NA WYJEŹDZIE",
+    "typ": "grupa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 5.5,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1417-piast-gliwice-jagiellonia-bialystok.html",
+    "data_zrodla": "13.09.2025 (Piast Gliwice – Jagiellonia Białystok)",
+    "obraz": "1417/8",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S6",
+    "g": "JAGIELLONIA",
+    "sym": "herb"
+   },
+   {
+    "t": "ZAWSZE WIERNI",
+    "typ": "haslo",
+    "k": [
+     "#d01c1f",
+     "#f2d21b",
+     "#d01c1f"
+    ],
+    "n": "#d01c1f",
+    "u": "pasy_poziom",
+    "pr": 5.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1417-piast-gliwice-jagiellonia-bialystok.html",
+    "data_zrodla": "13.09.2025 (Piast Gliwice – Jagiellonia Białystok)",
+    "obraz": "1417/9",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S6",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "1920",
+    "typ": "haslo",
+    "k": [
+     "#f2d21b",
+     "#111111"
+    ],
+    "n": "#111111",
+    "u": "obszycie",
+    "pr": 2.6,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1417-piast-gliwice-jagiellonia-bialystok.html",
+    "data_zrodla": "13.09.2025 (Piast Gliwice – Jagiellonia Białystok)",
+    "obraz": "1417/9",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S2",
+    "sym": "herb",
+    "o": "#d01c1f"
+   },
+   {
+    "t": "JAGIELLONIA",
+    "typ": "klub",
+    "k": [
+     "#d01c1f"
+    ],
+    "n": "#f2d21b",
+    "u": "gladka",
+    "pr": 5.5,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1361-jagiellonia-bialystok-ajax-amsterdam.html",
+    "data_zrodla": "22.08.2024 (Jagiellonia Białystok – Ajax Amsterdam)",
+    "obraz": "1361/16",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "pedzel",
+    "hp": "S5",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "THE BEST FANS",
+    "typ": "grupa",
+    "k": [
+     "#d01c1f",
+     "#111111"
+    ],
+    "n": "#f2d21b",
+    "u": "obszycie",
+    "pr": 1.7,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1361-jagiellonia-bialystok-ajax-amsterdam.html",
+    "data_zrodla": "22.08.2024 (Jagiellonia Białystok – Ajax Amsterdam)",
+    "obraz": "1361/16",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "ULTRAS",
+    "typ": "grupa",
+    "k": [
+     "#d01c1f"
+    ],
+    "n": "#f2d21b",
+    "u": "gladka",
+    "pr": 2.6,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1361-jagiellonia-bialystok-ajax-amsterdam.html",
+    "data_zrodla": "22.08.2024 (Jagiellonia Białystok – Ajax Amsterdam)",
+    "obraz": "1361/27",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "pedzel",
+    "o": "#111111"
+   },
+   {
     "t": "SPORTOWY BIAŁYSTOK",
     "typ": "grupa",
     "k": [
@@ -3358,19 +4428,6 @@
     "odczyt": "2026-12-03",
     "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane",
     "st": "z"
-   },
-   {
-    "t": "UJB – Ultras Jagiellonia Białystok",
-    "typ": "grupa",
-    "zrodlo": "https://stadionowioprawcy.net/ekipy/jagiellonia-bialystok/",
-    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
-    "odczyt": "2026-12-30",
-    "k": [
-     "#f6d10a",
-     "#d01c1f"
-    ],
-    "u": "obszycie",
-    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („żółto-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
    }
   ],
   "Jarota Jarocin": [
@@ -3766,6 +4823,211 @@
   ],
   "Korona Kielce": [
    {
+    "t": "hooligans KORONA KIELCE",
+    "typ": "ekipa",
+    "k": [
+     "#f2d21b",
+     "#d01c1f"
+    ],
+    "n": "#111111",
+    "u": "szachownica",
+    "pr": 2.7,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1376-korona-kielce-gornik-zabrze.html",
+    "data_zrodla": "01.12.2024 (Korona Kielce - Górnik Zabrze)",
+    "obraz": "1376/34",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk"
+   },
+   {
+    "t": "YBH'01",
+    "typ": "ekipa",
+    "k": [
+     "#f2d21b",
+     "#d01c1f"
+    ],
+    "n": "#111111",
+    "u": "szachownica",
+    "pr": 2.7,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1406-korona-kielce-legia-warszawa.html",
+    "data_zrodla": "27.08.2025 (Korona Kielce – Legia Warszawa)",
+    "obraz": "1406/1",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "pedzel"
+   },
+   {
+    "t": "ULTRASI",
+    "typ": "grupa",
+    "k": [
+     "#f2d21b",
+     "#d01c1f"
+    ],
+    "n": "#d01c1f",
+    "u": "obszycie",
+    "pr": 2.7,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1376-korona-kielce-gornik-zabrze.html",
+    "data_zrodla": "01.12.2024 (Korona Kielce - Górnik Zabrze)",
+    "obraz": "1376/19",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "pedzel",
+    "hp": "S5",
+    "g": "MIEJSKI KLUB SPORTOWY",
+    "d": "KORONA KIELCE",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "EG 73",
+    "typ": "grupa",
+    "k": [
+     "#d01c1f",
+     "#111111"
+    ],
+    "n": "#111111",
+    "u": "obszycie",
+    "pr": 2.2,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1406-korona-kielce-legia-warszawa.html",
+    "data_zrodla": "27.08.2025 (Korona Kielce – Legia Warszawa)",
+    "obraz": "1406/0",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S2",
+    "g": "ZAWSZE WIERNI",
+    "d": "ZAWSZE CHARAKTERNI",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
+   {
+    "t": "WALECZNE SERCE KORONA KIELCE",
+    "typ": "haslo",
+    "k": [
+     "#f2d21b",
+     "#d01c1f"
+    ],
+    "n": "#d01c1f",
+    "u": "obszycie",
+    "pr": 9.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1376-korona-kielce-gornik-zabrze.html",
+    "data_zrodla": "01.12.2024 (Korona Kielce - Górnik Zabrze)",
+    "obraz": "1376/21",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S14",
+    "sym": "herb"
+   },
+   {
+    "t": "WITAJ W MIEŚCIE KORONIARZY",
+    "typ": "haslo",
+    "k": [
+     "#16204a"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 11.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1376-korona-kielce-gornik-zabrze.html",
+    "data_zrodla": "01.12.2024 (Korona Kielce - Górnik Zabrze)",
+    "obraz": "1376/20",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "KOMPANIA BRACI",
+    "typ": "grupa",
+    "k": [
+     "#f2d21b",
+     "#d01c1f"
+    ],
+    "n": "#d01c1f",
+    "u": "obszycie",
+    "pr": 7.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1418-korona-kielce-gornik-zabrze.html",
+    "data_zrodla": "18.10.2025 (Korona Kielce - Górnik Zabrze)",
+    "obraz": "1418/16",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S8",
+    "sym": "herb"
+   },
+   {
+    "t": "KORONA KIELCE",
+    "typ": "klub",
+    "k": [
+     "#f2d21b",
+     "#d01c1f"
+    ],
+    "n": "#d01c1f",
+    "u": "obszycie",
+    "pr": 6.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1418-korona-kielce-gornik-zabrze.html",
+    "data_zrodla": "18.10.2025 (Korona Kielce - Górnik Zabrze)",
+    "obraz": "1418/16",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "pedzel"
+   },
+   {
+    "t": "BRYGADA ŚWIĘTOKRZYSKA",
+    "typ": "grupa",
+    "k": [
+     "#a3203f"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 10.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1406-korona-kielce-legia-warszawa.html",
+    "data_zrodla": "27.08.2025 (Korona Kielce – Legia Warszawa)",
+    "obraz": "1406/5",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S7",
+    "sym": "herb"
+   },
+   {
+    "t": "KORONA KIELCE",
+    "typ": "klub",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 6.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1356-motor-lublin-korona-kielce.html",
+    "data_zrodla": "04.08.2024 (Motor Lublin – Korona Kielce)",
+    "obraz": "1356/43",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "g": "1973"
+   },
+   {
+    "t": "MKS",
+    "typ": "klub",
+    "k": [
+     "#f07d00"
+    ],
+    "n": "#111111",
+    "u": "gladka",
+    "pr": 3.4,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1356-motor-lublin-korona-kielce.html",
+    "data_zrodla": "04.08.2024 (Motor Lublin – Korona Kielce)",
+    "obraz": "1356/42",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk"
+   },
+   {
     "t": "YBH’01 – Young Boys Hooligans",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/korona-kielce/",
@@ -3774,19 +5036,6 @@
     "k": [
      "#111111",
      "#f6d10a"
-    ],
-    "u": "obszycie",
-    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („żółto-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
-   },
-   {
-    "t": "Ultrasi ’04",
-    "typ": "grupa",
-    "zrodlo": "https://stadionowioprawcy.net/ekipy/korona-kielce/",
-    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
-    "odczyt": "2026-12-30",
-    "k": [
-     "#f6d10a",
-     "#d01c1f"
     ],
     "u": "obszycie",
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („żółto-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
@@ -3870,6 +5119,360 @@
    }
   ],
   "Lech Poznań": [
+   {
+    "t": "LPH",
+    "typ": "ekipa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 3.4,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1395-motor-lublin-lech-poznan.html",
+    "data_zrodla": "13.04.2025 (Motor Lublin - Lech Poznań)",
+    "obraz": "1395/30",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "o": "#1f4fb5"
+   },
+   {
+    "t": "FORZA LECH",
+    "typ": "grupa",
+    "k": [
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "n": "#1f4fb5",
+    "u": "obszycie",
+    "pr": 9.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1434-piast-gliwice-lech-poznan-03022026.html",
+    "data_zrodla": "03.02.2026 (Piast Gliwice - Lech Poznań)",
+    "obraz": "1434/5",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "sym": "herb"
+   },
+   {
+    "t": "LECH CHAMPIONS",
+    "typ": "haslo",
+    "k": [
+     "#ffffff",
+     "#1f4fb5",
+     "#ffffff",
+     "#1f4fb5",
+     "#ffffff"
+    ],
+    "n": "#f07d00",
+    "u": "pasy_pion",
+    "pr": 4.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1475-gks-katowice-lech-poznan.html",
+    "data_zrodla": "22.11.2026 (GKS Katowice - Lech Poznań)",
+    "obraz": "1475/11",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "o": "#1f4fb5"
+   },
+   {
+    "t": "RATAJSCY",
+    "typ": "dzielnica",
+    "k": [
+     "#1f4fb5",
+     "#ffffff"
+    ],
+    "n": "#ffffff",
+    "u": "obszycie",
+    "pr": 4.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1475-gks-katowice-lech-poznan.html",
+    "data_zrodla": "22.11.2026 (GKS Katowice - Lech Poznań)",
+    "obraz": "1475/27",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "FC CZARNKÓW",
+    "typ": "fanklub",
+    "k": [
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 1.2,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1475-gks-katowice-lech-poznan.html",
+    "data_zrodla": "22.11.2026 (GKS Katowice - Lech Poznań)",
+    "obraz": "1475/21",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "pedzel",
+    "hp": "S0",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "FC OPALENICA",
+    "typ": "fanklub",
+    "k": [
+     "#1f4fb5",
+     "#ffffff"
+    ],
+    "n": "#ffffff",
+    "u": "ramka",
+    "pr": 1.1,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1475-gks-katowice-lech-poznan.html",
+    "data_zrodla": "22.11.2026 (GKS Katowice - Lech Poznań)",
+    "obraz": "1475/28",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S0",
+    "sym": "herb"
+   },
+   {
+    "t": "ŚREM",
+    "typ": "fanklub",
+    "k": [
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 4.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1395-motor-lublin-lech-poznan.html",
+    "data_zrodla": "13.04.2025 (Motor Lublin - Lech Poznań)",
+    "obraz": "1395/21",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "P",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "ŚREMSCY FANATYCY",
+    "typ": "fanklub",
+    "k": [
+     "#ffffff"
+    ],
+    "n": "#111111",
+    "u": "gladka",
+    "pr": 10.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1395-motor-lublin-lech-poznan.html",
+    "data_zrodla": "13.04.2025 (Motor Lublin - Lech Poznań)",
+    "obraz": "1395/18",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "P",
+    "sym": "herb"
+   },
+   {
+    "t": "FC KĘPNO",
+    "typ": "fanklub",
+    "k": [
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 1.2,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1434-piast-gliwice-lech-poznan-03022026.html",
+    "data_zrodla": "03.02.2026 (Piast Gliwice - Lech Poznań)",
+    "obraz": "1434/6",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S0",
+    "g": "OSTATNI BASTION",
+    "sym": "herb"
+   },
+   {
+    "t": "INO IN KOLEJORZ",
+    "typ": "fanklub",
+    "k": [
+     "#1f4fb5",
+     "#ffffff"
+    ],
+    "n": "#ffffff",
+    "u": "krzyz_ukos",
+    "pr": 2.4,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1434-piast-gliwice-lech-poznan-03022026.html",
+    "data_zrodla": "03.02.2026 (Piast Gliwice - Lech Poznań)",
+    "obraz": "1434/6",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "o": "#111111"
+   },
+   {
+    "t": "SZAMOTUŁY",
+    "typ": "fanklub",
+    "k": [
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "n": "#111111",
+    "u": "obszycie",
+    "pr": 4.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1434-piast-gliwice-lech-poznan-03022026.html",
+    "data_zrodla": "03.02.2026 (Piast Gliwice - Lech Poznań)",
+    "obraz": "1434/4",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "sym": "herb"
+   },
+   {
+    "t": "LUBUSKI FC",
+    "typ": "fanklub",
+    "k": [
+     "#ffffff"
+    ],
+    "n": "#111111",
+    "u": "gladka",
+    "pr": 2.4,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1434-piast-gliwice-lech-poznan-03022026.html",
+    "data_zrodla": "03.02.2026 (Piast Gliwice - Lech Poznań)",
+    "obraz": "1434/4",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "LESZNO",
+    "typ": "fanklub",
+    "k": [
+     "#ffffff"
+    ],
+    "n": "#111111",
+    "u": "gladka",
+    "pr": 3.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1434-piast-gliwice-lech-poznan-03022026.html",
+    "data_zrodla": "03.02.2026 (Piast Gliwice - Lech Poznań)",
+    "obraz": "1434/4",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "LECH POZNAŃ",
+    "typ": "klub",
+    "k": [
+     "#3f97d6",
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 8.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1475-gks-katowice-lech-poznan.html",
+    "data_zrodla": "22.11.2026 (GKS Katowice - Lech Poznań)",
+    "obraz": "1475/14",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "LP",
+    "g": "OD MIASTA DO MIASTA PO MISTRZOSTWO I BASTA!",
+    "sym": "herb",
+    "o": "#1f4fb5"
+   },
+   {
+    "t": "BANDA KIBOLI",
+    "typ": "grupa",
+    "k": [
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 3.2,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1475-gks-katowice-lech-poznan.html",
+    "data_zrodla": "22.11.2026 (GKS Katowice - Lech Poznań)",
+    "obraz": "1475/11",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "sym": "herb"
+   },
+   {
+    "t": "KOŚCIAN",
+    "typ": "fanklub",
+    "k": [
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 1.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1434-piast-gliwice-lech-poznan-03022026.html",
+    "data_zrodla": "03.02.2026 (Piast Gliwice - Lech Poznań)",
+    "obraz": "1434/4",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S0",
+    "sym": "herb"
+   },
+   {
+    "t": "POZNAŃ FANATICS",
+    "typ": "grupa",
+    "k": [
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 10.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1359-zaglebie-lubin-lech-poznan.html",
+    "data_zrodla": "17.08.2024 (Zagłębie Lubin - Lech Poznań)",
+    "obraz": "1359/7",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "pedzel",
+    "hp": "S6",
+    "sym": "herb"
+   },
+   {
+    "t": "PYRY",
+    "typ": "grupa",
+    "k": [
+     "#ffffff",
+     "#1f4fb5",
+     "#ffffff"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 2.1,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1359-zaglebie-lubin-lech-poznan.html",
+    "data_zrodla": "17.08.2024 (Zagłębie Lubin - Lech Poznań)",
+    "obraz": "1359/9",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "g": "MECZE, DOPING I WYJAZDY",
+    "d": "TO LUBI KAŻDY FANATYK ODWAŻNY",
+    "sym": "herb",
+    "o": "#1f4fb5"
+   },
+   {
+    "t": "LECH POZNAŃ HOOLIGANS",
+    "typ": "ekipa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 0.95,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1359-zaglebie-lubin-lech-poznan.html",
+    "data_zrodla": "17.08.2024 (Zagłębie Lubin - Lech Poznań)",
+    "obraz": "1359/8",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk"
+   },
    {
     "t": "KKS 1922 LECH",
     "typ": "klub",
@@ -3980,19 +5583,6 @@
     "k": [
      "#111111",
      "#1f4fb5"
-    ],
-    "u": "obszycie",
-    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-białe”); układ pól i krój pisma nieodczytane ze zdjęcia"
-   },
-   {
-    "t": "Lech Poznań Ultras",
-    "typ": "grupa",
-    "zrodlo": "https://stadionowioprawcy.net/ekipy/lech-poznan/",
-    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
-    "odczyt": "2026-12-30",
-    "k": [
-     "#1f4fb5",
-     "#ffffff"
     ],
     "u": "obszycie",
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-białe”); układ pól i krój pisma nieodczytane ze zdjęcia"
@@ -4671,6 +6261,255 @@
   ],
   "Legia Warszawa": [
    {
+    "t": "TEDDY BOYS 95",
+    "typ": "ekipa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 8.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1473-gornik-zabrze-legia-warszawa.html",
+    "data_zrodla": "30.10.2026 (Górnik Zabrze - Legia Warszawa)",
+    "obraz": "1473/10",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "sym": "herb"
+   },
+   {
+    "t": "ULTRAS LEGIA",
+    "typ": "grupa",
+    "k": [
+     "#111111",
+     "#d01c1f",
+     "#ffffff",
+     "#14883b",
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 1.6,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1476-gks-katowice-legia-warszawa.html",
+    "data_zrodla": "05.12.2026 (GKS Katowice - Legia Warszawa)",
+    "obraz": "1476/8",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "o": "#111111"
+   },
+   {
+    "t": "LEGIA FANS",
+    "typ": "grupa",
+    "k": [
+     "#d01c1f",
+     "#14883b"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 4.5,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1473-gornik-zabrze-legia-warszawa.html",
+    "data_zrodla": "30.10.2026 (Górnik Zabrze - Legia Warszawa)",
+    "obraz": "1473/9",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "LEGIA WARSZAWA",
+    "typ": "klub",
+    "k": [
+     "#d01c1f",
+     "#14883b"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 8.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1406-korona-kielce-legia-warszawa.html",
+    "data_zrodla": "27.08.2025 (Korona Kielce – Legia Warszawa)",
+    "obraz": "1406/2",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S5",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "Barra Bravas",
+    "typ": "grupa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 2.4,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1476-gks-katowice-legia-warszawa.html",
+    "data_zrodla": "05.12.2026 (GKS Katowice - Legia Warszawa)",
+    "obraz": "1476/3",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "L",
+    "sym": "herb"
+   },
+   {
+    "t": "LEGIA",
+    "typ": "klub",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 1.3,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1476-gks-katowice-legia-warszawa.html",
+    "data_zrodla": "05.12.2026 (GKS Katowice - Legia Warszawa)",
+    "obraz": "1476/1",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "S0",
+    "sym": "herb"
+   },
+   {
+    "t": "GRÓJEC",
+    "typ": "fanklub",
+    "k": [
+     "#d01c1f",
+     "#ffffff",
+     "#14883b"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "pr": 5.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1406-korona-kielce-legia-warszawa.html",
+    "data_zrodla": "27.08.2025 (Korona Kielce – Legia Warszawa)",
+    "obraz": "1406/13",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
+   {
+    "t": "GROCHÓW",
+    "typ": "dzielnica",
+    "k": [
+     "#d01c1f",
+     "#ffffff",
+     "#14883b"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "pr": 6.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1406-korona-kielce-legia-warszawa.html",
+    "data_zrodla": "27.08.2025 (Korona Kielce – Legia Warszawa)",
+    "obraz": "1406/15",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "o": "#ffffff"
+   },
+   {
+    "t": "TRADYCJA",
+    "typ": "grupa",
+    "k": [
+     "#ffffff",
+     "#14883b"
+    ],
+    "n": "#111111",
+    "u": "pol_ukos",
+    "pr": 1.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1406-korona-kielce-legia-warszawa.html",
+    "data_zrodla": "27.08.2025 (Korona Kielce – Legia Warszawa)",
+    "obraz": "1406/4",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S0",
+    "sym": "herb"
+   },
+   {
+    "t": "LEGIO KOCHAMY CIĘ",
+    "typ": "haslo",
+    "k": [
+     "#ffffff"
+    ],
+    "n": "#111111",
+    "u": "gladka",
+    "pr": 7.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1473-gornik-zabrze-legia-warszawa.html",
+    "data_zrodla": "30.10.2026 (Górnik Zabrze - Legia Warszawa)",
+    "obraz": "1473/7",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "LEGIONIŚCI",
+    "typ": "haslo",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 8.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1473-gornik-zabrze-legia-warszawa.html",
+    "data_zrodla": "30.10.2026 (Górnik Zabrze - Legia Warszawa)",
+    "obraz": "1473/20",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S5",
+    "sym": "herb"
+   },
+   {
+    "t": "JESTEŚMY WASZĄ STOLICĄ",
+    "typ": "haslo",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 5.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1342-widzew-lodz-legia-warszawa.html",
+    "data_zrodla": "10.03.2024 (Widzew Łódź – Legia Warszawa)",
+    "obraz": "1342/11",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "SOCHACZEW",
+    "typ": "fanklub",
+    "k": [
+     "#d01c1f",
+     "#ffffff",
+     "#14883b"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "pr": 3.6,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1342-widzew-lodz-legia-warszawa.html",
+    "data_zrodla": "10.03.2024 (Widzew Łódź – Legia Warszawa)",
+    "obraz": "1342/4",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "P",
+    "g": "GŁOSEM SERCA SWEGO",
+    "d": "ZA LEGIĄ",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
+   {
     "t": "RELIGIA, KTÓREJ STRZEŻEMY",
     "typ": "haslo",
     "k": [
@@ -4687,19 +6526,6 @@
     "odczyt": "2026-12-03",
     "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane",
     "st": "z"
-   },
-   {
-    "t": "Teddy Boys'95",
-    "typ": "ekipa",
-    "zrodlo": "https://stadionowioprawcy.net/ekipy/legia-warszawa/",
-    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
-    "odczyt": "2026-12-30",
-    "k": [
-     "#111111",
-     "#d01c1f"
-    ],
-    "u": "obszycie",
-    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („czerwono-biało-zielone”); układ pól i krój pisma nieodczytane ze zdjęcia"
    },
    {
     "t": "Turyści'97",
@@ -5099,17 +6925,40 @@
   ],
   "Miedź Legnica": [
    {
-    "t": "Cuprum Invictus",
-    "typ": "ekipa",
-    "zrodlo": "https://stadionowioprawcy.net/ekipy/miedz-legnica/",
-    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
-    "odczyt": "2026-12-30",
+    "t": "MIEDŹ",
+    "typ": "klub",
     "k": [
-     "#111111",
-     "#14883b"
+     "#1f4fb5",
+     "#ffffff"
     ],
+    "n": "#ffffff",
     "u": "obszycie",
-    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („zielono-niebiesko-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+    "pr": 3.2,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1396-slask-wroclaw-zaglebie-lubin.html",
+    "data_zrodla": "03.05.2025 (Śląsk Wrocław – Zagłębie Lubin)",
+    "obraz": "1396/46",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "P",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "CUPRUM INVICTUS",
+    "typ": "grupa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 6.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1396-slask-wroclaw-zaglebie-lubin.html",
+    "data_zrodla": "03.05.2025 (Śląsk Wrocław – Zagłębie Lubin)",
+    "obraz": "1396/48",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
    },
    {
     "t": "UML - Ultras Miedź Legnica",
@@ -5319,6 +7168,90 @@
     "hp": "L",
     "sym": "herb",
     "o": "#f2d21b"
+   },
+   {
+    "t": "KIBICE",
+    "typ": "haslo",
+    "k": [
+     "#111111"
+    ],
+    "n": "#f2d21b",
+    "u": "gladka",
+    "pr": 4.5,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1395-motor-lublin-lech-poznan.html",
+    "data_zrodla": "13.04.2025 (Motor Lublin - Lech Poznań)",
+    "obraz": "1395/26",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "pedzel",
+    "hp": "P",
+    "g": "JESTEŚMY ZA DRUŻYNĄ SWĄ",
+    "sym": "herb"
+   },
+   {
+    "t": "WŁADCY WSCHODU",
+    "typ": "grupa",
+    "k": [
+     "#f2d21b",
+     "#ffffff",
+     "#3f97d6",
+     "#ffffff",
+     "#f2d21b",
+     "#ffffff",
+     "#3f97d6",
+     "#ffffff",
+     "#f2d21b"
+    ],
+    "n": "#1f4fb5",
+    "u": "pasy_pion",
+    "pr": 4.6,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1356-motor-lublin-korona-kielce.html",
+    "data_zrodla": "04.08.2024 (Motor Lublin – Korona Kielce)",
+    "obraz": "1356/40",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S6",
+    "g": "W KRAINIE WSCHODNICH WRAŻEŃ",
+    "d": "POZBAWIMY WAS WSZELKICH MARZEŃ",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
+   {
+    "t": "HWK",
+    "typ": "ekipa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 2.4,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1356-motor-lublin-korona-kielce.html",
+    "data_zrodla": "04.08.2024 (Motor Lublin – Korona Kielce)",
+    "obraz": "1356/31",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "skrypt"
+   },
+   {
+    "t": "MOTOR LUBLIN",
+    "typ": "klub",
+    "k": [
+     "#1f4fb5",
+     "#ffffff"
+    ],
+    "n": "#1f4fb5",
+    "u": "obszycie",
+    "pr": 5.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1356-motor-lublin-korona-kielce.html",
+    "data_zrodla": "04.08.2024 (Motor Lublin – Korona Kielce)",
+    "obraz": "1356/39",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "o": "#ffffff"
    },
    {
     "t": "KOZIOŁ",
@@ -6020,17 +7953,204 @@
   ],
   "Piast Gliwice": [
    {
-    "t": "HPG - Hooligans Piast Gliwice",
-    "typ": "ekipa",
-    "zrodlo": "https://stadionowioprawcy.net/ekipy/piast-gliwice/",
-    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
-    "odczyt": "2026-12-30",
+    "t": "STRAŻNICY MIASTA GLIWICKIEGO PIASTA",
+    "typ": "grupa",
     "k": [
-     "#111111",
+     "#1f4fb5",
+     "#d01c1f",
      "#1f4fb5"
     ],
+    "n": "#f2d21b",
+    "u": "pasy_poziom",
+    "pr": 10.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1471-pp-piast-gliwice-gornik-zabrze.html",
+    "data_zrodla": "27.10.2026 (PP: Piast Gliwice - Górnik Zabrze)",
+    "obraz": "1471/20",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "P",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "GLIWICZANIE",
+    "typ": "haslo",
+    "k": [
+     "#f2d21b"
+    ],
+    "n": "#d01c1f",
+    "u": "gladka",
+    "pr": 6.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1471-pp-piast-gliwice-gornik-zabrze.html",
+    "data_zrodla": "27.10.2026 (PP: Piast Gliwice - Górnik Zabrze)",
+    "obraz": "1471/22",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "g": "CENTRUM KOPERNIK MILENIUM OBROŃCÓW PSZCZYŃSKA SIKORNIK",
+    "d": "ŚRÓDMIEŚCIE WÓJTOWA WIEŚ TRÓJKĄT TRYNEK WARYŃSKIEGO ZATORZE",
+    "sym": "herb",
+    "o": "#1f4fb5"
+   },
+   {
+    "t": "CAŁE ŻYCIE PIAST GLIWICE",
+    "typ": "haslo",
+    "k": [
+     "#d01c1f",
+     "#1f4fb5"
+    ],
+    "n": "#f2d21b",
     "u": "obszycie",
-    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+    "pr": 10.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1471-pp-piast-gliwice-gornik-zabrze.html",
+    "data_zrodla": "27.10.2026 (PP: Piast Gliwice - Górnik Zabrze)",
+    "obraz": "1471/4",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "o": "#1f4fb5"
+   },
+   {
+    "t": "POWIAT GLIWICKI",
+    "typ": "fanklub",
+    "k": [
+     "#111111",
+     "#f2d21b"
+    ],
+    "n": "#f2d21b",
+    "u": "obszycie",
+    "pr": 6.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1434-piast-gliwice-lech-poznan-03022026.html",
+    "data_zrodla": "03.02.2026 (Piast Gliwice - Lech Poznań)",
+    "obraz": "1434/3",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "LP",
+    "sym": "herb"
+   },
+   {
+    "t": "HONOR MIASTA",
+    "typ": "haslo",
+    "k": [
+     "#1f4fb5",
+     "#d01c1f",
+     "#1f4fb5"
+    ],
+    "n": "#f2d21b",
+    "u": "pasy_poziom",
+    "pr": 6.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1434-piast-gliwice-lech-poznan-03022026.html",
+    "data_zrodla": "03.02.2026 (Piast Gliwice - Lech Poznań)",
+    "obraz": "1434/3",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S5",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "Szlachta Gliwic",
+    "typ": "grupa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 6.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1434-piast-gliwice-lech-poznan-03022026.html",
+    "data_zrodla": "03.02.2026 (Piast Gliwice - Lech Poznań)",
+    "obraz": "1434/0",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "P",
+    "sym": "herb"
+   },
+   {
+    "t": "OKRZEI 20",
+    "typ": "grupa",
+    "k": [
+     "#1f4fb5",
+     "#f2d21b"
+    ],
+    "n": "#f2d21b",
+    "u": "obszycie",
+    "pr": 5.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1412-piast-gliwice-cracovia.html",
+    "data_zrodla": "24.08.2025 (Piast Gliwice – Cracovia)",
+    "obraz": "1412/0",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "P",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "PIAST GLIWICE",
+    "typ": "klub",
+    "k": [
+     "#1f4fb5",
+     "#d01c1f"
+    ],
+    "n": "#f2d21b",
+    "u": "pasy_poziom",
+    "pr": 5.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1412-piast-gliwice-cracovia.html",
+    "data_zrodla": "24.08.2025 (Piast Gliwice – Cracovia)",
+    "obraz": "1412/1",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "LP",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "THE OLD GUARD",
+    "typ": "grupa",
+    "k": [
+     "#1f4fb5",
+     "#d01c1f"
+    ],
+    "n": "#f2d21b",
+    "u": "pasy_poziom",
+    "pr": 1.8,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1434-piast-gliwice-lech-poznan-03022026.html",
+    "data_zrodla": "03.02.2026 (Piast Gliwice - Lech Poznań)",
+    "obraz": "1434/1",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S0",
+    "g": "NASZ HONOR TO BRONIĆ TYCH BARW",
+    "d": "ICH MOCĄ ŻYĆ KAŻDEGO DNIA",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "ZJEDNOCZONY GKS",
+    "typ": "haslo",
+    "k": [
+     "#111111",
+     "#f2d21b"
+    ],
+    "n": "#f2d21b",
+    "u": "obszycie",
+    "pr": 6.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1471-pp-piast-gliwice-gornik-zabrze.html",
+    "data_zrodla": "27.10.2026 (PP: Piast Gliwice - Górnik Zabrze)",
+    "obraz": "1471/4",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "sym": "herb"
    },
    {
     "t": "Młode Gliwice",
@@ -7120,19 +9240,43 @@
     "t": "POLONIA BYTOM",
     "typ": "klub",
     "k": [
-     "#1f3f9a",
-     "#d42020"
+     "#1f4fb5",
+     "#d01c1f"
     ],
     "n": "#ffffff",
-    "u": "pasy_pion",
-    "ks": "plot",
+    "u": "obszycie",
+    "pr": 8.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1425-polonia-bytom-chrobry-glogow.html",
+    "data_zrodla": "07.12.2025 (Polonia Bytom - Chrobry Głogów)",
+    "obraz": "1425/3",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S7",
     "sym": "herb",
-    "zrodlo": "https://stadionowioprawcy.net/polonia-bytom-gks-belchatow-19-08-2016/",
-    "data_zrodla": "19.08.2016",
-    "obraz": "https://stadionowioprawcy.net/foto/20-08-2016/7b0ab0bb18_02.jpg",
-    "odczyt": "2026-12-03",
-    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane",
-    "st": "z"
+    "o": "#f2d21b"
+   },
+   {
+    "t": "Jesteśmy pierwsi",
+    "typ": "haslo",
+    "k": [
+     "#1f4fb5",
+     "#d01c1f",
+     "#1f4fb5",
+     "#d01c1f",
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "ukos",
+    "pr": 7.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1425-polonia-bytom-chrobry-glogow.html",
+    "data_zrodla": "07.12.2025 (Polonia Bytom - Chrobry Głogów)",
+    "obraz": "1425/2",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "o": "#111111"
    },
    {
     "t": "Desperados",
@@ -7509,6 +9653,104 @@
   ],
   "Radomiak Radom": [
    {
+    "t": "TRYBUNA HONOROWA",
+    "typ": "haslo",
+    "k": [
+     "#111111",
+     "#14883b",
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 12.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1431-radomiak-radom-arka-gdynia.html",
+    "data_zrodla": "30.01.2026 (Radomiak Radom - Arka Gdynia)",
+    "obraz": "1431/1",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "o": "#111111"
+   },
+   {
+    "t": "RADOMIAK",
+    "typ": "klub",
+    "k": [
+     "#14883b"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 5.5,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1386-cracovia-radomiak-radom.html",
+    "data_zrodla": "08.03.2025 (Cracovia - Radomiak Radom)",
+    "obraz": "1386/17",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "LP",
+    "sym": "herb"
+   },
+   {
+    "t": "OSIEDLOWA",
+    "typ": "dzielnica",
+    "k": [
+     "#14883b"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 1.1,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1386-cracovia-radomiak-radom.html",
+    "data_zrodla": "08.03.2025 (Cracovia - Radomiak Radom)",
+    "obraz": "1386/12",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S0",
+    "d": "ON TOUR",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "JASTRZĘBIA FANS",
+    "typ": "fanklub",
+    "k": [
+     "#111111",
+     "#14883b",
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 2.6,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1386-cracovia-radomiak-radom.html",
+    "data_zrodla": "08.03.2025 (Cracovia - Radomiak Radom)",
+    "obraz": "1386/13",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "DZIERZKÓW GLINICE",
+    "typ": "dzielnica",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 0.9,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1386-cracovia-radomiak-radom.html",
+    "data_zrodla": "08.03.2025 (Cracovia - Radomiak Radom)",
+    "obraz": "1386/9",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S0",
+    "d": "ON TOUR",
+    "sym": "herb"
+   },
+   {
     "t": "Radomscy Chuligani",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/radomiak-radom/",
@@ -7520,23 +9762,71 @@
     ],
     "u": "obszycie",
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („zielono-biało-zielone”); układ pól i krój pisma nieodczytane ze zdjęcia"
-   },
-   {
-    "t": "Ultras Radomiak",
-    "typ": "grupa",
-    "zrodlo": "https://stadionowioprawcy.net/ekipy/radomiak-radom/",
-    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
-    "odczyt": "2026-12-30",
-    "k": [
-     "#14883b",
-     "#ffffff",
-     "#14883b"
-    ],
-    "u": "pasy_poziom",
-    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („zielono-biało-zielone”); układ pól i krój pisma nieodczytane ze zdjęcia"
    }
   ],
   "Raków Częstochowa": [
+   {
+    "t": "RAKÓW CZĘSTOCHOWA",
+    "typ": "klub",
+    "k": [
+     "#d01c1f",
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 2.6,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1457-rakow-czestochowa-gornik-zabrze.html",
+    "data_zrodla": "03.09.2026 (Raków Częstochowa - Górnik Zabrze)",
+    "obraz": "1457/7",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "P",
+    "g": "ŁĄCZY NAS PRZYJAŹŃ, WSPÓLNI WROGOWIE",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "Raszyn Fanatics",
+    "typ": "fanklub",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 1.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1457-rakow-czestochowa-gornik-zabrze.html",
+    "data_zrodla": "03.09.2026 (Raków Częstochowa - Górnik Zabrze)",
+    "obraz": "1457/11",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "pedzel",
+    "hp": "S0",
+    "g": "RKS 1921",
+    "sym": "herb",
+    "o": "#d01c1f"
+   },
+   {
+    "t": "RKS RAKÓW CZĘSTOCHOWA 1921",
+    "typ": "klub",
+    "k": [
+     "#d01c1f",
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 1.6,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1457-rakow-czestochowa-gornik-zabrze.html",
+    "data_zrodla": "03.09.2026 (Raków Częstochowa - Górnik Zabrze)",
+    "obraz": "1457/22",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S0",
+    "sym": "herb",
+    "o": "#111111"
+   },
    {
     "t": "Berzowcy'98",
     "typ": "ekipa",
@@ -9495,6 +11785,26 @@
   ],
   "Sandecja Nowy Sącz": [
    {
+    "t": "SĄDECKA DUMA",
+    "typ": "haslo",
+    "k": [
+     "#111111",
+     "#f2d21b"
+    ],
+    "n": "#ffffff",
+    "u": "obszycie",
+    "pr": 1.5,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1331-cracovia-krakow-ruch-chorzow.html",
+    "data_zrodla": "03.12.2023 (Cracovia Kraków – Ruch Chorzów)",
+    "obraz": "1331/21",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S0",
+    "sym": "herb",
+    "o": "#f07d00"
+   },
+   {
     "t": "Kilińskiego 47",
     "typ": "haslo",
     "k": [
@@ -11409,6 +13719,25 @@
     "o": "#14883b"
    },
    {
+    "t": "Stomil",
+    "typ": "klub",
+    "k": [
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "n": "#111111",
+    "u": "obszycie",
+    "pr": 4.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1423-wisla-plock-lech-poznan.html",
+    "data_zrodla": "30.11.2025 (Wisła Płock – Lech Poznań)",
+    "obraz": "1423/15",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "d": "POKIS"
+   },
+   {
     "t": "STOMIL Duma Warmii OLSZTYN",
     "typ": "grupa",
     "k": [
@@ -12494,6 +14823,99 @@
     "odczyt": "2026-12-30",
     "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
     "hp": "L",
+    "sym": "herb"
+   },
+   {
+    "t": "WARSZAWA",
+    "typ": "fanklub",
+    "k": [
+     "#d01c1f",
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "n": "#d01c1f",
+    "u": "pasy_poziom",
+    "pr": 3.6,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1342-widzew-lodz-legia-warszawa.html",
+    "data_zrodla": "10.03.2024 (Widzew Łódź – Legia Warszawa)",
+    "obraz": "1342/8",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "o": "#111111"
+   },
+   {
+    "t": "WSCHÓD",
+    "typ": "dzielnica",
+    "k": [
+     "#111111"
+    ],
+    "n": "#d01c1f",
+    "u": "gladka",
+    "pr": 4.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1327-zaglebie-lubin-widzew-lodz.html",
+    "data_zrodla": "11.11.2023 (Zagłębie Lubin – Widzew Łódź)",
+    "obraz": "1327/46",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "P",
+    "g": "JEDNO OSIEDLE, JEDEN KLUB",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
+   {
+    "t": "SIERADZ",
+    "typ": "fanklub",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 4.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1327-zaglebie-lubin-widzew-lodz.html",
+    "data_zrodla": "11.11.2023 (Zagłębie Lubin – Widzew Łódź)",
+    "obraz": "1327/35",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "sym": "herb",
+    "o": "#d01c1f"
+   },
+   {
+    "t": "ULTRAS WIDZEW",
+    "typ": "grupa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#8d9096",
+    "u": "gladka",
+    "pr": 0.9,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1327-zaglebie-lubin-widzew-lodz.html",
+    "data_zrodla": "11.11.2023 (Zagłębie Lubin – Widzew Łódź)",
+    "obraz": "1327/8",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk"
+   },
+   {
+    "t": "WIDZEW POLSKA",
+    "typ": "klub",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 6.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1327-zaglebie-lubin-widzew-lodz.html",
+    "data_zrodla": "11.11.2023 (Zagłębie Lubin – Widzew Łódź)",
+    "obraz": "1327/24",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S6",
     "sym": "herb"
    },
    {
@@ -14791,6 +17213,159 @@
   ],
   "Wisła Płock": [
    {
+    "t": "DOGSBAND",
+    "typ": "ekipa",
+    "k": [
+     "#111111",
+     "#1f4fb5",
+     "#ffffff",
+     "#1f4fb5",
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_pion",
+    "pr": 1.1,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1438-wisla-plock-widzew-lodz.html",
+    "data_zrodla": "14.02.2026 (Wisła Płock - Widzew Łódź)",
+    "obraz": "1438/5",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "d": "PETROCHEMIA"
+   },
+   {
+    "t": "PETROCHEMIA PŁOCK",
+    "typ": "klub",
+    "k": [
+     "#d01c1f",
+     "#ffffff"
+    ],
+    "n": "#ffffff",
+    "u": "obszycie",
+    "pr": 4.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1438-wisla-plock-widzew-lodz.html",
+    "data_zrodla": "14.02.2026 (Wisła Płock - Widzew Łódź)",
+    "obraz": "1438/3",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "LP",
+    "sym": "herb"
+   },
+   {
+    "t": "Młoda Petra",
+    "typ": "grupa",
+    "k": [
+     "#3f97d6"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 3.6,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1438-wisla-plock-widzew-lodz.html",
+    "data_zrodla": "14.02.2026 (Wisła Płock - Widzew Łódź)",
+    "obraz": "1438/1",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "P",
+    "g": "JAK COŚ ROBIMY TO PROSTO Z SERCA",
+    "d": "HONOR I WALKA",
+    "sym": "herb",
+    "o": "#1f4fb5"
+   },
+   {
+    "t": "NAFCIARZE",
+    "typ": "haslo",
+    "k": [
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "n": "#111111",
+    "u": "obszycie",
+    "pr": 6.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1438-wisla-plock-widzew-lodz.html",
+    "data_zrodla": "14.02.2026 (Wisła Płock - Widzew Łódź)",
+    "obraz": "1438/7",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "P",
+    "sym": "herb",
+    "o": "#1f4fb5"
+   },
+   {
+    "t": "MIĘDZYTORZE",
+    "typ": "dzielnica",
+    "k": [
+     "#1f4fb5"
+    ],
+    "n": "#111111",
+    "u": "gladka",
+    "pr": 3.4,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1438-wisla-plock-widzew-lodz.html",
+    "data_zrodla": "14.02.2026 (Wisła Płock - Widzew Łódź)",
+    "obraz": "1438/26",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "g": "DZIELĄ NAS TORY, ŁĄCZY PASJA",
+    "o": "#ffffff"
+   },
+   {
+    "t": "Zakładowy Klub Sportowy",
+    "typ": "haslo",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 8.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1423-wisla-plock-lech-poznan.html",
+    "data_zrodla": "30.11.2025 (Wisła Płock – Lech Poznań)",
+    "obraz": "1423/16",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk"
+   },
+   {
+    "t": "Petrochemia",
+    "typ": "klub",
+    "k": [
+     "#ffffff",
+     "#111111"
+    ],
+    "n": "#111111",
+    "u": "obszycie",
+    "pr": 5.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1438-wisla-plock-widzew-lodz.html",
+    "data_zrodla": "14.02.2026 (Wisła Płock - Widzew Łódź)",
+    "obraz": "1438/2",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "S5",
+    "sym": "herb"
+   },
+   {
+    "t": "ZKS",
+    "typ": "klub",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 3.4,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1438-wisla-plock-widzew-lodz.html",
+    "data_zrodla": "14.02.2026 (Wisła Płock - Widzew Łódź)",
+    "obraz": "1438/2",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
     "t": "Wisła Płock",
     "typ": "klub",
     "k": [
@@ -14808,19 +17383,6 @@
    },
    {
     "t": "Patoloyoung",
-    "typ": "ekipa",
-    "zrodlo": "https://stadionowioprawcy.net/ekipy/wisla-plock/",
-    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
-    "odczyt": "2026-12-30",
-    "k": [
-     "#111111",
-     "#1f4fb5"
-    ],
-    "u": "obszycie",
-    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
-   },
-   {
-    "t": "Dogs Band",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/wisla-plock/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -14953,6 +17515,291 @@
   ],
   "Zagłębie Lubin": [
    {
+    "t": "NA WYPRAWIE",
+    "typ": "grupa",
+    "k": [
+     "#f07d00",
+     "#14883b",
+     "#111111",
+     "#14883b",
+     "#f07d00"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 4.6,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1396-slask-wroclaw-zaglebie-lubin.html",
+    "data_zrodla": "03.05.2025 (Śląsk Wrocław – Zagłębie Lubin)",
+    "obraz": "1396/8",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "g": "GDZIE NOGĘ POSTAWIMY",
+    "d": "TAM SIĘ BAWIMY",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "ZAGŁĘBIE FANATYKÓW",
+    "typ": "haslo",
+    "k": [
+     "#f07d00",
+     "#14883b"
+    ],
+    "n": "#ffffff",
+    "u": "obszycie",
+    "pr": 6.5,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1396-slask-wroclaw-zaglebie-lubin.html",
+    "data_zrodla": "03.05.2025 (Śląsk Wrocław – Zagłębie Lubin)",
+    "obraz": "1396/25",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "LP",
+    "sym": "herb",
+    "o": "#14883b"
+   },
+   {
+    "t": "BOLESŁAWIEC",
+    "typ": "fanklub",
+    "k": [
+     "#14883b",
+     "#f07d00"
+    ],
+    "n": "#ffffff",
+    "u": "pol_ukos",
+    "pr": 4.6,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1396-slask-wroclaw-zaglebie-lubin.html",
+    "data_zrodla": "03.05.2025 (Śląsk Wrocław – Zagłębie Lubin)",
+    "obraz": "1396/26",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "P",
+    "g": "TEJ TRADYCJI ŚWIAT NIE JEST ZMIENIĆ W STANIE",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "CHOJNÓW",
+    "typ": "fanklub",
+    "k": [
+     "#f07d00",
+     "#14883b"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 3.5,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1396-slask-wroclaw-zaglebie-lubin.html",
+    "data_zrodla": "03.05.2025 (Śląsk Wrocław – Zagłębie Lubin)",
+    "obraz": "1396/27",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "HZL",
+    "typ": "ekipa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 5.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1396-slask-wroclaw-zaglebie-lubin.html",
+    "data_zrodla": "03.05.2025 (Śląsk Wrocław – Zagłębie Lubin)",
+    "obraz": "1396/15",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "g": "HOW MUCH CAN YOU REALLY KNOW ABOUT YOURSELF"
+   },
+   {
+    "t": "Lubinianie",
+    "typ": "haslo",
+    "k": [
+     "#f07d00",
+     "#14883b"
+    ],
+    "n": "#ffffff",
+    "u": "ukos",
+    "pr": 7.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1396-slask-wroclaw-zaglebie-lubin.html",
+    "data_zrodla": "03.05.2025 (Śląsk Wrocław – Zagłębie Lubin)",
+    "obraz": "1396/30",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "P",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "Tylko Zagłębie",
+    "typ": "haslo",
+    "k": [
+     "#f07d00",
+     "#ffffff",
+     "#14883b"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "pr": 6.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1396-slask-wroclaw-zaglebie-lubin.html",
+    "data_zrodla": "03.05.2025 (Śląsk Wrocław – Zagłębie Lubin)",
+    "obraz": "1396/32",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "S5",
+    "sym": "herb"
+   },
+   {
+    "t": "Orange City Boys",
+    "typ": "grupa",
+    "k": [
+     "#111111",
+     "#14883b"
+    ],
+    "n": "#ffffff",
+    "u": "obszycie",
+    "pr": 4.6,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1359-zaglebie-lubin-lech-poznan.html",
+    "data_zrodla": "17.08.2024 (Zagłębie Lubin - Lech Poznań)",
+    "obraz": "1359/2",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "d": "FANATYCY Z MIEDZIOWEJ STOLICY"
+   },
+   {
+    "t": "ULTRAS ZAGŁĘBIE",
+    "typ": "grupa",
+    "k": [
+     "#f07d00",
+     "#14883b"
+    ],
+    "n": "#ffffff",
+    "u": "obszycie",
+    "pr": 8.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1327-zaglebie-lubin-widzew-lodz.html",
+    "data_zrodla": "11.11.2023 (Zagłębie Lubin – Widzew Łódź)",
+    "obraz": "1327/11",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "pedzel"
+   },
+   {
+    "t": "OCB '03",
+    "typ": "grupa",
+    "k": [
+     "#f2d21b",
+     "#ffffff",
+     "#14883b"
+    ],
+    "n": "#a3203f",
+    "u": "pasy_poziom",
+    "pr": 2.7,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1327-zaglebie-lubin-widzew-lodz.html",
+    "data_zrodla": "11.11.2023 (Zagłębie Lubin – Widzew Łódź)",
+    "obraz": "1327/6",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "pedzel",
+    "hp": "S3",
+    "sym": "herb"
+   },
+   {
+    "t": "WIELKIE ZAGŁĘBIE",
+    "typ": "haslo",
+    "k": [
+     "#14883b",
+     "#f07d00"
+    ],
+    "n": "#f07d00",
+    "u": "obszycie",
+    "pr": 7.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1359-zaglebie-lubin-lech-poznan.html",
+    "data_zrodla": "17.08.2024 (Zagłębie Lubin - Lech Poznań)",
+    "obraz": "1359/0",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S7",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
+   {
+    "t": "ŚCINAWA",
+    "typ": "fanklub",
+    "k": [
+     "#f07d00",
+     "#14883b"
+    ],
+    "n": "#ffffff",
+    "u": "obszycie",
+    "pr": 3.6,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1359-zaglebie-lubin-lech-poznan.html",
+    "data_zrodla": "17.08.2024 (Zagłębie Lubin - Lech Poznań)",
+    "obraz": "1359/0",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "g": "W ŚCINAWIE NIEZMIENNIE",
+    "d": "TYLKO MKS ZAGŁĘBIE",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "Zagłębie HZL",
+    "typ": "grupa",
+    "k": [
+     "#14883b",
+     "#111111"
+    ],
+    "n": "#f07d00",
+    "u": "szachownica",
+    "pr": 1.1,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1311-slask-wroclaw-zaglebie-lubin.html",
+    "data_zrodla": "29.07.2023 (Śląsk Wrocław – Zagłębie Lubin)",
+    "obraz": "1311/12",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "pedzel",
+    "o": "#111111"
+   },
+   {
+    "t": "Ultras na wyprawie",
+    "typ": "grupa",
+    "k": [
+     "#f07d00",
+     "#14883b"
+    ],
+    "n": "#ffffff",
+    "u": "krzyz_ukos",
+    "pr": 1.1,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1311-slask-wroclaw-zaglebie-lubin.html",
+    "data_zrodla": "29.07.2023 (Śląsk Wrocław – Zagłębie Lubin)",
+    "obraz": "1311/12",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "S0",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
     "t": "HZL – Hooligans Zagłębie Lubin",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/zaglebie-lubin/",
@@ -14964,22 +17811,27 @@
     ],
     "u": "obszycie",
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („miedziano-biało-zielone”); układ pól i krój pisma nieodczytane ze zdjęcia"
-   },
-   {
-    "t": "OCB’03 – Orange City Boys’03",
-    "typ": "grupa",
-    "zrodlo": "https://stadionowioprawcy.net/ekipy/zaglebie-lubin/",
-    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
-    "odczyt": "2026-12-30",
-    "k": [
-     "#ffffff",
-     "#14883b"
-    ],
-    "u": "obszycie",
-    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („miedziano-biało-zielone”); układ pól i krój pisma nieodczytane ze zdjęcia"
    }
   ],
   "Zagłębie Sosnowiec": [
+   {
+    "t": "ZAGŁĘBIE",
+    "typ": "klub",
+    "k": [
+     "#14883b",
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 5.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1473-gornik-zabrze-legia-warszawa.html",
+    "data_zrodla": "30.10.2026 (Górnik Zabrze - Legia Warszawa)",
+    "obraz": "1473/22",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "o": "#111111"
+   },
    {
     "t": "ZAGŁĘBIE SOSNOWIEC",
     "typ": "klub",
@@ -15368,19 +18220,181 @@
     "t": "GREEN GANG",
     "typ": "grupa",
     "k": [
-     "#ffffff",
-     "#14883b"
+     "#14883b",
+     "#ffffff"
     ],
     "n": "#14883b",
-    "u": "ramka",
-    "ks": "plot",
+    "u": "szachownica",
+    "pr": 7.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1396-slask-wroclaw-zaglebie-lubin.html",
+    "data_zrodla": "03.05.2025 (Śląsk Wrocław – Zagłębie Lubin)",
+    "obraz": "1396/48",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "o": "#ffffff"
+   },
+   {
+    "t": "WOŁÓW",
+    "typ": "fanklub",
+    "k": [
+     "#ffffff"
+    ],
+    "n": "#111111",
+    "u": "gladka",
+    "pr": 4.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1396-slask-wroclaw-zaglebie-lubin.html",
+    "data_zrodla": "03.05.2025 (Śląsk Wrocław – Zagłębie Lubin)",
+    "obraz": "1396/48",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "sym": "herb"
+   },
+   {
+    "t": "MILICZ",
+    "typ": "fanklub",
+    "k": [
+     "#14883b"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 4.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1396-slask-wroclaw-zaglebie-lubin.html",
+    "data_zrodla": "03.05.2025 (Śląsk Wrocław – Zagłębie Lubin)",
+    "obraz": "1396/29",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "o": "#111111"
+   },
+   {
+    "t": "ZĄBKOWICE ŚLĄSKIE",
+    "typ": "fanklub",
+    "k": [
+     "#14883b",
+     "#d01c1f"
+    ],
+    "n": "#f2d21b",
+    "u": "pasy_poziom",
+    "pr": 4.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1396-slask-wroclaw-zaglebie-lubin.html",
+    "data_zrodla": "03.05.2025 (Śląsk Wrocław – Zagłębie Lubin)",
+    "obraz": "1396/29",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "NAMYSŁÓW",
+    "typ": "fanklub",
+    "k": [
+     "#14883b"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 5.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1396-slask-wroclaw-zaglebie-lubin.html",
+    "data_zrodla": "03.05.2025 (Śląsk Wrocław – Zagłębie Lubin)",
+    "obraz": "1396/29",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "sym": "herb"
+   },
+   {
+    "t": "AS",
+    "typ": "grupa",
+    "k": [
+     "#14883b"
+    ],
+    "n": "#d01c1f",
+    "u": "gladka",
+    "pr": 2.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1311-slask-wroclaw-zaglebie-lubin.html",
+    "data_zrodla": "29.07.2023 (Śląsk Wrocław – Zagłębie Lubin)",
+    "obraz": "1311/9",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S1",
     "sym": "herb",
-    "zrodlo": "https://stadionowioprawcy.net/slask-wroclaw-rakow-czestochowa-02-08-2027/",
-    "data_zrodla": "02.08.2027",
-    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2026/08/Slask-Wroclaw-%E2%80%93-Rakow-Czestochowa-02.08.2027KoPa_SlaWro_RakCze_02_08_2026_-101-ai.png",
-    "odczyt": "2026-12-03",
-    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane",
-    "st": "z"
+    "o": "#ffffff"
+   },
+   {
+    "t": "OLEŚNICA",
+    "typ": "fanklub",
+    "k": [
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 5.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1311-slask-wroclaw-zaglebie-lubin.html",
+    "data_zrodla": "29.07.2023 (Śląsk Wrocław – Zagłębie Lubin)",
+    "obraz": "1311/23",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "LP",
+    "sym": "herb"
+   },
+   {
+    "t": "Chojnice",
+    "typ": "fanklub",
+    "k": [
+     "#14883b"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 5.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1311-slask-wroclaw-zaglebie-lubin.html",
+    "data_zrodla": "29.07.2023 (Śląsk Wrocław – Zagłębie Lubin)",
+    "obraz": "1311/23",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "LP",
+    "sym": "herb"
+   },
+   {
+    "t": "OŁAWA",
+    "typ": "fanklub",
+    "k": [
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 6.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1311-slask-wroclaw-zaglebie-lubin.html",
+    "data_zrodla": "29.07.2023 (Śląsk Wrocław – Zagłębie Lubin)",
+    "obraz": "1311/10",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk"
+   },
+   {
+    "t": "ŁAZIORY",
+    "typ": "grupa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#f2d21b",
+    "u": "gladka",
+    "pr": 4.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1311-slask-wroclaw-zaglebie-lubin.html",
+    "data_zrodla": "29.07.2023 (Śląsk Wrocław – Zagłębie Lubin)",
+    "obraz": "1311/10",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "L",
+    "sym": "herb"
    },
    {
     "t": "ŚLĄSK WROCŁAW",
@@ -15420,19 +18434,6 @@
    },
    {
     "t": "Ave Silesia",
-    "typ": "ekipa",
-    "zrodlo": "https://stadionowioprawcy.net/ekipy/slask-wroclaw/",
-    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
-    "odczyt": "2026-12-30",
-    "k": [
-     "#111111",
-     "#14883b"
-    ],
-    "u": "obszycie",
-    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („zielono-biało-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
-   },
-   {
-    "t": "Łaziory'99",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/slask-wroclaw/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -15524,6 +18525,8 @@
   ]
  },
  "pominiete": [
-  "Stomil Olsztyn: „STOMIL OLSZTYN” (nidzica1) — filtr treści"
+  "Górnik Zabrze: „BĘDZIEMY Z TOBĄ AŻ DO ŚMIERCI” (1473/17) — filtr treści",
+  "Stomil Olsztyn: „STOMIL OLSZTYN” (nidzica1) — filtr treści",
+  "Widzew Łódź: „RZECZPOSPOLITA WIDZEWSKA” (1327/39) — filtr treści"
  ]
 }
