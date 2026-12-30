@@ -742,7 +742,7 @@ if (vRodzaj < 0.5 || (vRodzaj > 1.5 && vRodzaj < 500.0)) diffuseColor.rgb *= mix
       for (const [d, kf] of kand) {
         if (d >= R * 1.2) break;
         const lim = kf.lim(cam); let c = 0; while (c < kf.idx.length && kf.idx[c] < lim) c++;
-        if (suma + c > BUDZET_3D) { R = d / 1.2; break; }
+        if (suma + c > BUDZET_3D * 1.6 && suma > BUDZET_3D * 0.4) { R = d / 1.2; break; }
         suma += c; kf.c = c;
       }
       lodKl.R = R; k3d.lod.value = R; return R;

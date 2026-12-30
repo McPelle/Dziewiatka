@@ -7,6 +7,7 @@ import * as THREE from "three";
 import type { Oprawa, PokazOprawy } from "../../../engine/oprawy";
 import type { OprawaGen } from "../../../engine/generatorKibicow/typy";
 import { flagiOprawy, meshOprawy } from "../zasoby/oprawaRender";
+import { sektorowka, type Sektorowka3D } from "./sektorowka3d";
 import { czytelnaZObuStron, ulozNaTrybunie, type Obrys } from "../zasoby/naTrybunie";
 
 /** Płótno oprawy w×h [m]; `herbUri` — herb klubu (motyw „herb”). */
@@ -52,13 +53,16 @@ export function rysujOprawe(o: Oprawa, herbUri: string | undefined, w: number, h
   return mesh;
 }
 
-export interface OprawaMeczu3D { p: PokazOprawy; mesh: THREE.Mesh; pokazana: boolean; normalna: THREE.Vector3; rk: ReturnType<typeof flagiOprawy> }
+export interface OprawaMeczu3D { p: PokazOprawy; mesh: THREE.Mesh; pokazana: boolean; normalna: THREE.Vector3; rk: ReturnType<typeof flagiOprawy>; /** 2.2.0: sektorówka jako tkanina na dłoniach kibiców */ sekt?: Sektorowka3D }
 
 /** Wszystkie oprawy meczu (derby / zgody: kilka) — schowane; pokazuje je `krokOpraw` w minucie z planu.
  *  Gospodarze: sektorówka NA kibicach młyna (wzdłuż nachylenia trybuny, przodem do boiska) — nie między kamerą TV a boiskiem. */
-export function oprawyMeczu(cel: THREE.Object3D, plan: PokazOprawy[], o: { DL: number; SZ: number; herbDom?: string; herbGosc?: string; obrysMlyna: () => Obrys | undefined }): OprawaMeczu3D[] {
+export function oprawyMeczu(cel: THREE.Object3D, plan: PokazOprawy[], o: { DL: number; SZ: number; herbDom?: string; herbGosc?: string; obrysMlyna: () => Obrys | undefined; /** 2.2.0: nowa scena — sektorówki z tkaniny */ tkanina?: { stadion: THREE.Object3D; uCzas: { value: number }; noc: boolean } }): OprawaMeczu3D[] {
   const { DL, SZ } = o;
-  return plan.map((p) => {
+  return plan.map((p, nr) => {
+    const obS = p.sektor === "gospodarzy" ? o.obrysMlyna() : undefined, rgS = (p.o as Partial<OprawaGen>).render;
+    if (o.tkanina && obS && (p.o.rodzaj === "sektorowka" || p.o.rodzaj === "dwupoziomowa")) { const stok = Math.hypot(Math.min(obS.max.x - obS.min.x, obS.max.z - obS.min.z), obS.max.y - obS.min.y), w = Math.min(rgS?.szer ?? 40, 70), h = Math.max(4, Math.min(stok * 0.8, w * 0.5, Math.max(rgS?.wys ?? 9, w * 0.34)));
+      const m0 = rysujOprawe(p.o, o.herbDom, w, h), s = sektorowka(m0, o.tkanina.stadion, obS, w, h, DL, SZ, o.tkanina.uCzas, (p.min + nr) % 2 === 1, o.tkanina.noc), rk = rgS ? flagiOprawy(rgS, obS) : null; if (rk) { rk.obiekt.visible = false; cel.add(rk.obiekt); } m0.visible = false; cel.add(m0); return { p, mesh: m0, pokazana: false, normalna: s.normalna, rk, sekt: s }; }
     const mesh = p.sektor === "gospodarzy" ? rysujOprawe(p.o, o.herbDom, Math.min(70, DL * 0.65), p.o.rodzaj === "dwupoziomowa" ? 13 : 9) : rysujOprawe(p.o, o.herbGosc, 14, 3.2);
     let normalna = new THREE.Vector3(0, 0, 1); const ob = p.sektor === "gospodarzy" ? o.obrysMlyna() : undefined;
     if (p.sektor === "gospodarzy" && ob) normalna = ulozNaTrybunie(mesh, ob, Math.min(70, DL * 0.65), p.o.rodzaj === "dwupoziomowa" ? 13 : 9, DL, SZ, 0.12);
@@ -72,6 +76,6 @@ export function oprawyMeczu(cel: THREE.Object3D, plan: PokazOprawy[], o: { DL: n
 const _v = new THREE.Vector3();
 /** Co klatkę: oprawa widoczna od swojej minuty przez 3 minuty (do końca meczu); kamera za płótnem — nie zasłaniamy kadru.
  *  `naPokaz` — raz przy pierwszym pokazie (emocje sektora, race przy oprawie z pirotechniką). */
-export function krokOpraw(lista: OprawaMeczu3D[], m: { koniec?: boolean; min: number }, dt: number, kamera: THREE.Vector3, naPokaz?: (x: OprawaMeczu3D) => void): void {
-  for (const x of lista) { const w = !m.koniec && m.min >= x.p.min && m.min <= x.p.min + 3; if (x.rk) { x.rk.obiekt.visible = w; if (w) x.rk.aktualizuj(dt, 1); } x.mesh.visible = w && _v.copy(kamera).sub(x.mesh.position).dot(x.normalna) > 0; /* kamera za płótnem — nie zasłaniamy kadru */ if (w && !x.pokazana) { x.pokazana = true; naPokaz?.(x); } }
+export function krokOpraw(lista: OprawaMeczu3D[], m: { koniec?: boolean; min: number }, dt: number, kamera: THREE.Vector3, naPokaz?: (x: OprawaMeczu3D, /** sektorówka: race dopiero po zwinięciu płótna — nigdy pod tkaniną */ race: boolean) => void): void {
+  for (const x of lista) { const w = !m.koniec && m.min >= x.p.min && m.min <= x.p.min + 3; if (x.rk) { x.rk.obiekt.visible = w; if (w) x.rk.aktualizuj(dt, 1); } if (x.sekt) { const jest = x.sekt.krok(dt, w); if (x.rk) x.rk.obiekt.visible = false; if (jest !== x.mesh.userData.byla) { x.mesh.userData.byla = jest; x.mesh.parent?.traverse((f) => { if (f.name === "flagiKijeMlyna") f.scale.setScalar(jest ? 1e-6 : 1); }); } /* pod płótnem flagi na kijach są opuszczone */ if (w && !x.pokazana) { x.pokazana = true; naPokaz?.(x, false); } if (x.pokazana && !w && !jest && !x.mesh.userData.poRacach) { x.mesh.userData.poRacach = true; if (!m.koniec) naPokaz?.(x, true); } continue; } x.mesh.visible = w && _v.copy(kamera).sub(x.mesh.position).dot(x.normalna) > 0; /* kamera za płótnem — nie zasłaniamy kadru */ if (w && !x.pokazana) { x.pokazana = true; naPokaz?.(x, true); } }
 }
