@@ -75,7 +75,7 @@ function geoSprzetu(r: RodzajSprzetu): THREE.BufferGeometry {
       const kola = [new THREE.CylinderGeometry(0.2, 0.2, 0.08, 10).translate(0.2, 1.0, -0.14), new THREE.CylinderGeometry(0.2, 0.2, 0.08, 10).translate(0.2, 1.0, 0.14)];
       return mergeGeometries([C(0.025, 0.9, -0.25, 0.42, 0, 0, 0.35), C(0.025, 0.9, 0.12, 0.42, -0.22, 0.35), C(0.025, 0.9, 0.12, 0.42, 0.22, -0.35), B(0.6, 0.3, 0.42, 0, 0.92, 0), ...kola, new THREE.CylinderGeometry(0.32, 0.16, 0.4, 8).translate(-0.2, 1.3, 0)]); }
     case "murMechaniczny": { // mechaniczny mur: szyna z napędem i 4 figury (skaczą na sygnał)
-      const parts = [B(0.5, 0.16, 3.0, 0, 0.08, 0), B(0.3, 0.3, 0.4, 0.3, 0.15, 1.6)];
+      const parts: THREE.BufferGeometry[] = [B(0.5, 0.16, 3.0, 0, 0.08, 0), B(0.3, 0.3, 0.4, 0.3, 0.15, 1.6)];
       for (let i = 0; i < 4; i++) parts.push(new THREE.CapsuleGeometry(0.2, 1.2, 2, 6).scale(0.5, 1, 1).translate(0, 0.95, -1.05 + i * 0.7), new THREE.SphereGeometry(0.12, 6, 5).translate(0, 1.82, -1.05 + i * 0.7));
       return mergeGeometries(parts); }
     case "stojakGPS": return mergeGeometries([B(1.3, 0.05, 0.5, 0, 0.03, 0), B(0.05, 1.5, 0.05, -0.6, 0.75, 0), B(0.05, 1.5, 0.05, 0.6, 0.75, 0), B(1.25, 0.04, 0.04, 0, 1.45, 0), B(1.1, 0.55, 0.06, 0, 1.1, 0), B(0.6, 0.35, 0.4, 0, 0.2, 0)]); // wieszak z kamizelkami + skrzynka z ładowarką
