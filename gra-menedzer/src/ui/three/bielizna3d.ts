@@ -212,7 +212,7 @@ export function hakKoszulki(m: THREE.Material, o: { krotki: boolean; lamowka: TH
   const uK = { value: o.krotki ? 1 : 0 }, uL = { value: naTermo(o.lamowka, o.termo) }, uT = { value: new THREE.Color(o.termo ?? "#000000") }, uTT = { value: o.termo ? o.termoTyp : 0 };
   m.userData.bzKosz = { k: uK, l: uL, t: uT, tt: uTT };
   const maKolnierz = !!m.userData.uWzor; // materialStroju (kołnierz kolnierz3d w shaderze)
-  lancuch(m, "bzKosz6", (sh) => {
+  lancuch(m, "bzKosz8", (sh) => {
     Object.assign(sh.uniforms, { uBzK: uK, uBzL: uL, uBzT: uT, uBzTT: uTT, uBzKR: uKR }, uR);
     // 2.1.18 (biały klin przy pasze): lamówka/cięcie rękawa tylko na wierzchołkach RĘKAWA (waga kości ramienia > 0,93; złącze z tułowiem ma 0,6–0,85) — tułów przy
     // pasze leży blisko osi ramienia i linii brzegu, więc dawniej dostawał pas lamówki w drugim kolorze stroju
@@ -226,10 +226,10 @@ if (vBzOpM.z > 0.5 && vBzOpM.y < 0.02) { float k = smoothstep(-0.55, -0.02, vBzO
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vBzOpM; varying vec3 vBzP; varying float vBzRam; varying float vBzRk; uniform float uBzK; uniform vec3 uBzL; uniform vec3 uBzT; uniform float uBzTT;\n${GLSL_RAMIE}${GLSL_RAMIE_K}${GLSL_SZYJA}`)
       .replace("#include <clipping_planes_fragment>", `#include <clipping_planes_fragment>
 float bzD = 1.0;
-if (vBzOpM.z > 0.5 && vBzOpM.x > 0.05 && vBzOpM.x < 0.78 && vBzOpM.y < 0.008) discard; // 2.2.0: rękaw pod opaską kapitana (x — położenie na szerokości taśmy, y — odległość od jej pierścienia) zasłania taśma — bez rysowania nie ma czym przebić nadruku z tyłu ręki; cięcie 2,5 mm pod górnym i 11 mm pod dolnym brzegiem taśmy, proste
+if (vBzOpM.z > 0.5 && vBzOpM.x > 0.05 && vBzOpM.x < 0.78 && vBzOpM.y < 0.008 && vBzRam > 0.5) discard; // 2.2.0: rękaw pod opaską kapitana (x — położenie na szerokości taśmy, y — odległość od jej pierścienia) zasłania taśma — bez rysowania nie ma czym przebić nadruku z tyłu ręki; cięcie 2,5 mm pod górnym i 11 mm pod dolnym brzegiem taśmy, proste
 if (uBzK > 0.5 && vBzRk > 0.5) bzD = vBzRk - 1.0; // grafika 4K: odległość od brzegu z siatki (strojGladki4k) — bez cięcia na skos i bez zębów przy pasze
 else if (uBzK > 0.5 && abs(vBzP.x) > 0.2) { float rr, aa; float tt = bzRamieK(vBzP, rr, aa); if (rr < 0.11 && vBzRam > 0.93) { bzD = bzBrzegK(aa) - tt; if (bzD < 0.0) discard; } }`)
-      .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\nif (bzD < 0.045 && !gl_FrontFacing && uBzK > 0.5 && abs(vBzP.x) > 0.2) totalEmissiveRadiance += diffuseColor.rgb * 0.38;")
+      .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\nif (bzD < 0.045 && !gl_FrontFacing && uBzK > 0.5 && abs(vBzP.x) > 0.2) totalEmissiveRadiance += diffuseColor.rgb * 0.38;\nif (vBzRk > 0.5 && bzD < 0.003 && gl_FrontFacing && uBzK > 0.5 && abs(vBzP.x) > 0.2) totalEmissiveRadiance += diffuseColor.rgb * 0.34 * (1.0 - smoothstep(0.0008, 0.003, bzD)); // 2.2.0: podwinięty spód mankietu w kolorze tkaniny, nie czarna, poszarpana kreska")
       .replace("#include <alphamap_fragment>", `#include <alphamap_fragment>
 if (bzD < 0.02 && gl_FrontFacing) {
   // lamówka/mankiet 9 mm, nitka obszycia, zawinięty brzeg (1,8 mm ciemniej — grubość podwójnej warstwy)
@@ -383,7 +383,7 @@ export function materialTermo(kolor: string, lekka: boolean, marka?: string): TH
 export function hakSpodenek(m: THREE.Material, lamowka: THREE.Color, nogawka = 0) {
   if (m.userData.bzSpod) { (m.userData.bzSpod as U<THREE.Color>).value.copy(lamowka); return; }
   const uL = { value: lamowka.clone() }; m.userData.bzSpod = uL; m.side = THREE.DoubleSide; // 2.2.0: przy uniesionym udzie patrzy się w głąb nogawki — bez wewnętrznej strony było widać na wylot, a z brzegu zostawała cienka nitka w powietrzu
-  lancuch(m, "bzSpod5", (sh) => {
+  lancuch(m, "bzSpod7", (sh) => {
     sh.uniforms.uBzLS = uL; sh.uniforms.uBzNog = { value: nogawka };
     vert(sh, "vBzS", `\nif (position.y < ${(BRZEG_SPODENEK + 0.056).toFixed(3)} + uBzNog && length(normal.xz) > 0.05) { float tN = ${BIODRO.y.toFixed(4)} - position.y, zN = position.x < 0.0 ? -1.0 : 1.0; vec2 oN = vec2(abs(position.x) - ${BIODRO.x.toFixed(4)} - ${((KOLANO.x - BIODRO.x) / DLUGOSC_UDA).toFixed(5)} * tN, position.z - ${BIODRO.z.toFixed(4)} - ${((KOLANO.z - BIODRO.z) / DLUGOSC_UDA).toFixed(5)} * tN), kN = vec2(normal.x * zN, normal.z); /* spód podwinięcia ma normalną do środka — odsuwa się w tę samą stronę co wierzch, inaczej na boku nogawki robiły się ząbki */ if (dot(kN, oN) < 0.0 || normal.y < -0.3) kN = oN; kN = normalize(kN);
       transformed += vec3(kN.x * zN, 0.0, kN.y) * ${ODSTEP_NOGAWKI} * (1.0 - smoothstep(bzBrzegNog(position), bzBrzegNog(position) + 0.05, position.y)); }`); // 1.6.6: 12,5 mm od SKOŚNEGO brzegu, zwęża się w 5 cm, tylko w poziomie (normalne zawiniętego brzegu patrzą w dół — przesunięcie po normalnej obniżało brzeg o kilka mm i chowało lajkry)
@@ -396,7 +396,8 @@ export function hakSpodenek(m: THREE.Material, lamowka: THREE.Color, nogawka = 0
     diffuseColor.rgb *= 1.0 - 0.25 * smoothstep(0.0088, 0.0096, d) * (1.0 - smoothstep(0.0102, 0.0112, d));
     diffuseColor.rgb *= mix(0.6, 1.0, smoothstep(0.0, 0.0016, d));
   }
-  if (!gl_FrontFacing) diffuseColor.rgb = mix(uBzLS * 0.62, diffuseColor.rgb * mix(0.72, 0.35, smoothstep(0.021, 0.032, d)), smoothstep(0.0075, 0.0088, d)); /* podwinięcie od środka z tej samej tkaniny i lamówki — ciemny spód dawał na brzegu nogawki szare ząbki */ }`);
+  if (!gl_FrontFacing) diffuseColor.rgb = mix(uBzLS * 0.36, diffuseColor.rgb * mix(0.72, 0.35, smoothstep(0.021, 0.032, d)), smoothstep(0.0075, 0.0088, d)); /* podwinięcie od środka z tej samej tkaniny i lamówki — ciemny spód dawał na brzegu nogawki szare ząbki */ }`)
+      .replace("#include <opaque_fragment>", "if (!gl_FrontFacing && vBzOdl < 0.0088) outgoingLight = totalDiffuse; // 2.2.0: lewa strona lamówki bez odblasku — świeciła jasnymi łatami\n#include <opaque_fragment>");
   });
 }
 
@@ -435,7 +436,7 @@ export function bieliznaWSkorze(mat: THREE.Material): UniformyBielizny {
   const ud = mat.userData as { lajkryU?: UniformyBielizny };
   if (ud.lajkryU) return ud.lajkryU;
   const U: UniformyBielizny = { uLajk: { value: new THREE.Color() }, uCut: { value: -1 }, uLjL: { value: teksturaLogo(undefined) }, uLjLK: { value: new THREE.Color() }, uLjLN: { value: 0 }, uGetK: { value: new THREE.Color() }, uGetOd: { value: 9 }, uGetDo: { value: 9 }, uGetUkryj: { value: 0 }, uTermo: { value: new THREE.Color() }, uTermoTyp: { value: 0 }, uBzNog: { value: 0 }, uPiasek: { value: 0 }, uOpStop: { value: new THREE.Vector4(1, 1, 1, 0) } };
-  lancuch(mat, "bielizna10", (sh) => {
+  lancuch(mat, "bielizna11", (sh) => {
     Object.assign(sh.uniforms, U);
     // golf: kołnierz odsunięty od szyi o 3 mm (grubość dzianiny), przy górnym brzegu wraca do skóry — bez przenikania przez brodę
     vert(sh, "vBzK", `\nif (uTermoTyp > 1.5 && position.y > 1.57 && abs(position.x) < 0.12 && bzRSzyi(position) < BZ_R_GOLFU) { float gt = bzGoraTermo(position, uTermoTyp); transformed += normal * 0.003 * smoothstep(1.57, 1.6, position.y) * (1.0 - smoothstep(gt - 0.008, gt, position.y)); }
@@ -448,7 +449,7 @@ if (abs(position.x) < 0.3 && position.y > 0.6 && position.y < 0.98) { float bG =
       .replace("#include <alphamap_fragment>", `#include <alphamap_fragment>
 float bzR = -1.0;
 float bzC = bzCiecie(uCut, vBzK);
-if (uCut > -0.5 && vBzK.y < 0.8 && vBzK.y > bzC) {${GLSL_LAJKRY("vBzK.y", "vBzK.x", "vBzK.z")}
+if (uCut > -0.5 && (vBzK.y < 0.8 || (vBzK.y < 0.93 && abs(vBzK.x) < 0.3)) && vBzK.y > bzC) { /* 2.2.0: przy krótkiej nogawce i uniesionym udzie widać było skórę nad lajkrami */ ${GLSL_LAJKRY("vBzK.y", "vBzK.x", "vBzK.z")}
   if (uLjLN > 0.5 && vBzK.x > 0.0 && bzC < 0.5) { // 2.1.11: logo producenta na lewym udzie, pod brzegiem nogawki (tylko długie lajkry)
     float hB = bzBrzegNog(vBzK) - ${LOGO_BIELIZNY.lajkry.podBrzegiem}; float katL = atan(vBzK.z - 0.035, vBzK.x - 0.135);
     vec2 uvL = vec2(0.5 + katL * 0.075 / ${LOGO_BIELIZNY.lajkry.rozmiar}, (vBzK.y - (hB - ${LOGO_BIELIZNY.lajkry.rozmiar})) / ${LOGO_BIELIZNY.lajkry.rozmiar});
