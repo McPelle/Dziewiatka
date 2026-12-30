@@ -42,6 +42,7 @@
 - `karieryRealneTypy.ts` (17) Typy danych prawdziwych karier (src/data/karieryRealne.ts — generuje scripts/kariery/pobieranie/buduj.py).
 - `kibiceSiec.ts` (123) Relacje kibicowskie zebrane w całym kraju (scripts/kibice: karty ekip stadionowioprawcy.net, sekcje „Kibice”
 - `kluby.ts` (117) Kluby w grze. Edytuj śmiało: nazwa + miasto.
+- `klubyZagrFikcyjne.ts` (10) Fikcyjne kluby zagraniczne z ofert wypożyczeń (wypozyczenia.kandydatOferty) — jedno miejsce nazw, z którego ko
 - `kolorNaszywek.ts` (112) WYGENEROWANY: python3 -I scripts/naszywki-wektor/kolory.py — NIE edytować ręcznie.
 - `kontrastHerbow.ts` (10) WYGENEROWANE przez scripts/herby-kontrast/kontrast.py — nie edytuj ręcznie.
 - `kontrastLogoLig.ts` (248) WYGENEROWANE przez scripts/loga-lig/kontrast.py — NIE EDYTOWAĆ RĘCZNIE (python3 -I scripts/loga-lig/kontrast.p
@@ -1276,7 +1277,6 @@
 
 ## src/engine/przepisyKadrowe
 - `index.ts` (31) Przepisy kadrowe (runda 9b, punkty 15, 19, 21, 22, 24, 25, 29 audytu propozycji 9.12):
-- `klubyZagrFikcyjne.ts` (10) Fikcyjne kluby zagraniczne z ofert wypożyczeń (wypozyczenia.kandydatOferty) — jedno miejsce nazw, z którego ko
 - `limitSpozaUe.ts` (65) Limit zawodników spoza UE/EOG — egzekwowanie wg szczebla (#21 audytu propozycji 9.12).
 - `mlodzi.ts` (28) Gra 14- i 15-latków w zespole seniorów (#15) — szybkie sprawdzenie uprawnienia (hak: mecz.dostepny).
 - `pensje.ts` (96) Pensje MIESIĘCZNE (#19 audytu propozycji 9.12).
