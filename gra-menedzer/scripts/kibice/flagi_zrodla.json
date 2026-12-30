@@ -2382,6 +2382,27 @@
     "st": "z"
    }
   ],
+  "Czarni Połaniec": [
+   {
+    "t": "CZARNI POŁANIEC",
+    "typ": "klub",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 4.4,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1472-pp-siarka-tarnobrzeg-lech-poznan.html",
+    "data_zrodla": "28.10.2026 (PP: Siarka Tarnobrzeg - Lech Poznań)",
+    "obraz": "1472/15",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S6",
+    "sym": "herb",
+    "o": "#f2d21b"
+   }
+  ],
   "Czuwaj Przemyśl": [
    {
     "t": "LIBERA REGIA CIVITAS",
@@ -3375,6 +3396,24 @@
    }
   ],
   "Glinik Gorlice": [
+   {
+    "t": "KGR 1921",
+    "typ": "grupa",
+    "k": [
+     "#ffffff"
+    ],
+    "n": "#111111",
+    "u": "gladka",
+    "pr": 3.2,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1446-karpaty-krosno-czarni-jaslo.html",
+    "data_zrodla": "27.03.2026 (Karpaty Krosno – Czarni Jasło)",
+    "obraz": "1446/12",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S3",
+    "sym": "herb"
+   },
    {
     "t": "DZIŚ HONORU MIASTA STRZEŻE BIAŁO NIEBIESKA BANDA",
     "typ": "haslo",
@@ -5000,36 +5039,109 @@
     "t": "Supporters",
     "typ": "grupa",
     "k": [
-     "#111111",
-     "#f07a1a"
+     "#111111"
     ],
-    "n": "#111111",
-    "u": "ramka",
-    "ks": "transparent",
-    "sym": "herb",
-    "zrodlo": "https://stadionowioprawcy.net/kszo-ostrowiec-swietokrzyski-star-starachowice-27-10-2024/",
-    "data_zrodla": "27.10.2024",
-    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2024/10/KSZO-Ostrowiec-Swietokrzyski-Star-Starachowice-27.10.2024DSC_0344.jpg",
-    "odczyt": "2026-12-03",
-    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane",
-    "st": "z"
+    "n": "#f07d00",
+    "u": "gladka",
+    "pr": 5.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1447-star-starachowice-kszo-ostrowiec.html",
+    "data_zrodla": "28.03.2026 (Star Starachowice – KSZO Ostrowiec)",
+    "obraz": "1447/7",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "o": "#ffffff"
    },
    {
     "t": "MŁODA WIARA",
     "typ": "grupa",
     "k": [
-     "#f07a1a"
+     "#111111",
+     "#f07d00"
+    ],
+    "n": "#ffffff",
+    "u": "obszycie",
+    "pr": 2.8,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1447-star-starachowice-kszo-ostrowiec.html",
+    "data_zrodla": "28.03.2026 (Star Starachowice – KSZO Ostrowiec)",
+    "obraz": "1447/7",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S5",
+    "sym": "herb"
+   },
+   {
+    "t": "ORANGE BRIGADE",
+    "typ": "grupa",
+    "k": [
+     "#f07d00",
+     "#111111"
     ],
     "n": "#111111",
-    "u": "gladka",
-    "ks": "plot",
-    "sym": "herb",
-    "zrodlo": "https://stadionowioprawcy.net/kszo-ostrowiec-swietokrzyski-star-starachowice-27-10-2024/",
-    "data_zrodla": "27.10.2024",
-    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2024/10/KSZO-Ostrowiec-Swietokrzyski-Star-Starachowice-27.10.2024DSC_0344.jpg",
-    "odczyt": "2026-12-03",
-    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane",
-    "st": "z"
+    "u": "obszycie",
+    "pr": 5.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1447-star-starachowice-kszo-ostrowiec.html",
+    "data_zrodla": "28.03.2026 (Star Starachowice – KSZO Ostrowiec)",
+    "obraz": "1447/10",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "o": "#ffffff"
+   },
+   {
+    "t": "CH.O.H. GROUP '05",
+    "typ": "ekipa",
+    "k": [
+     "#111111",
+     "#f07d00"
+    ],
+    "n": "#ffffff",
+    "u": "ramka",
+    "pr": 1.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1472-pp-siarka-tarnobrzeg-lech-poznan.html",
+    "data_zrodla": "28.10.2026 (PP: Siarka Tarnobrzeg - Lech Poznań)",
+    "obraz": "1472/33",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "1929",
+    "typ": "haslo",
+    "k": [
+     "#f07d00",
+     "#111111"
+    ],
+    "n": "#111111",
+    "u": "obszycie",
+    "pr": 3.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1472-pp-siarka-tarnobrzeg-lech-poznan.html",
+    "data_zrodla": "28.10.2026 (PP: Siarka Tarnobrzeg - Lech Poznań)",
+    "obraz": "1472/24",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S2",
+    "sym": "herb"
+   },
+   {
+    "t": "WSPIERAJ SWÓJ KLUB!",
+    "typ": "haslo",
+    "k": [
+     "#111111",
+     "#f07d00"
+    ],
+    "n": "#ffffff",
+    "u": "obszycie",
+    "pr": 6.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1444-kszo-ostrowiec-swietokrzyski-naprzod-jedrzejow.html",
+    "data_zrodla": "07.03.2026 (KSZO Ostrowiec Świętokrzyski - Naprzód Jędrzejów)",
+    "obraz": "1444/1",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
    },
    {
     "t": "TERAZ MY TWORZYMY HISTORIĘ",
@@ -5096,6 +5208,96 @@
     "g": "JEDYNI PRAWOWICI",
     "d": "KKS KARPATY KROSNO",
     "sym": "herb"
+   },
+   {
+    "t": "Gentlemen's Karpaty Krosno",
+    "typ": "grupa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 0.9,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1446-karpaty-krosno-czarni-jaslo.html",
+    "data_zrodla": "27.03.2026 (Karpaty Krosno – Czarni Jasło)",
+    "obraz": "1446/9",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "pedzel",
+    "g": "OLD CLUB"
+   },
+   {
+    "t": "FKZR",
+    "typ": "grupa",
+    "k": [
+     "#1f4fb5",
+     "#ffffff"
+    ],
+    "n": "#ffffff",
+    "u": "obszycie",
+    "pr": 2.8,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1446-karpaty-krosno-czarni-jaslo.html",
+    "data_zrodla": "27.03.2026 (Karpaty Krosno – Czarni Jasło)",
+    "obraz": "1446/14",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S2",
+    "sym": "herb"
+   },
+   {
+    "t": "KROŚNIEŃSKI KLUB SPORTOWY",
+    "typ": "klub",
+    "k": [
+     "#ffffff"
+    ],
+    "n": "#111111",
+    "u": "gladka",
+    "pr": 9.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1446-karpaty-krosno-czarni-jaslo.html",
+    "data_zrodla": "27.03.2026 (Karpaty Krosno – Czarni Jasło)",
+    "obraz": "1446/7",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk"
+   },
+   {
+    "t": "MŁODE KARPATY",
+    "typ": "grupa",
+    "k": [
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 2.8,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1446-karpaty-krosno-czarni-jaslo.html",
+    "data_zrodla": "27.03.2026 (Karpaty Krosno – Czarni Jasło)",
+    "obraz": "1446/22",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S5",
+    "sym": "herb"
+   },
+   {
+    "t": "KARPATY",
+    "typ": "klub",
+    "k": [
+     "#16204a"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 3.4,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1449-resovia-stal-stalowa-wola.html",
+    "data_zrodla": "15.05.2026 (Resovia - Stal Stalowa Wola)",
+    "obraz": "1449/15",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "d": "KROSNO 1928"
    },
    {
     "t": "Chuligani Miasta Szkła",
@@ -5858,6 +6060,45 @@
     "font": "gotyk"
    },
    {
+    "t": "Terrormachine",
+    "typ": "grupa",
+    "k": [
+     "#111111",
+     "#ffffff"
+    ],
+    "n": "#ffffff",
+    "u": "obszycie",
+    "pr": 4.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1472-pp-siarka-tarnobrzeg-lech-poznan.html",
+    "data_zrodla": "28.10.2026 (PP: Siarka Tarnobrzeg - Lech Poznań)",
+    "obraz": "1472/16",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "LP",
+    "sym": "herb"
+   },
+   {
+    "t": "KOLEJORZ",
+    "typ": "klub",
+    "k": [
+     "#1f4fb5"
+    ],
+    "n": "#3f97d6",
+    "u": "gladka",
+    "pr": 6.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1472-pp-siarka-tarnobrzeg-lech-poznan.html",
+    "data_zrodla": "28.10.2026 (PP: Siarka Tarnobrzeg - Lech Poznań)",
+    "obraz": "1472/12",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S4",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
+   {
     "t": "KKS 1922 LECH",
     "typ": "klub",
     "k": [
@@ -5947,19 +6188,6 @@
    },
    {
     "t": "Young Freaks’98",
-    "typ": "ekipa",
-    "zrodlo": "https://stadionowioprawcy.net/ekipy/lech-poznan/",
-    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
-    "odczyt": "2026-12-30",
-    "k": [
-     "#111111",
-     "#1f4fb5"
-    ],
-    "u": "obszycie",
-    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-białe”); układ pól i krój pisma nieodczytane ze zdjęcia"
-   },
-   {
-    "t": "Terrormachine",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/lech-poznan/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -8821,6 +9049,61 @@
   ],
   "Naprzód Jędrzejów": [
    {
+    "t": "NAPRZÓD JĘDRZEJÓW",
+    "typ": "klub",
+    "k": [
+     "#f2d21b"
+    ],
+    "n": "#111111",
+    "u": "gladka",
+    "pr": 9.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1444-kszo-ostrowiec-swietokrzyski-naprzod-jedrzejow.html",
+    "data_zrodla": "07.03.2026 (KSZO Ostrowiec Świętokrzyski - Naprzód Jędrzejów)",
+    "obraz": "1444/9",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S7",
+    "sym": "herb"
+   },
+   {
+    "t": "Wiara Miasta Zegara",
+    "typ": "grupa",
+    "k": [
+     "#f2d21b",
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "szachownica",
+    "pr": 8.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1444-kszo-ostrowiec-swietokrzyski-naprzod-jedrzejow.html",
+    "data_zrodla": "07.03.2026 (KSZO Ostrowiec Świętokrzyski - Naprzód Jędrzejów)",
+    "obraz": "1444/18",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "skrypt",
+    "o": "#111111"
+   },
+   {
+    "t": "MŁODA WIARA",
+    "typ": "grupa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#f2d21b",
+    "u": "gladka",
+    "pr": 1.1,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1444-kszo-ostrowiec-swietokrzyski-naprzod-jedrzejow.html",
+    "data_zrodla": "07.03.2026 (KSZO Ostrowiec Świętokrzyski - Naprzód Jędrzejów)",
+    "obraz": "1444/14",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "pedzel",
+    "g": "MŁODZI WIERNI FANATYCY"
+   },
+   {
     "t": "MG'99",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/naprzod-jedrzejow/",
@@ -11353,6 +11636,28 @@
   ],
   "Polonia Przemyśl": [
    {
+    "t": "LEGENDA PRZEMYSKIEGO GRODU",
+    "typ": "grupa",
+    "k": [
+     "#d01c1f",
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 6.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1461-stal-sanok-polonia-przemysl.html",
+    "data_zrodla": "05.09.2026 (Stal Sanok - Polonia Przemyśl)",
+    "obraz": "1461/4",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "LP",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
     "t": "POLONIA PRZEMYŚL",
     "typ": "klub",
     "k": [
@@ -11631,6 +11936,24 @@
   ],
   "ROW 1964 Rybnik": [
    {
+    "t": "ROW RYBNIK",
+    "typ": "klub",
+    "k": [
+     "#14883b",
+     "#ffffff"
+    ],
+    "n": "#ffffff",
+    "u": "obszycie",
+    "pr": 9.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1456-row-rybnik-zaglebie-sosnowiec.html",
+    "data_zrodla": "16.08.2026 (ROW Rybnik - Zagłębie Sosnowiec)",
+    "obraz": "1456/22",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "o": "#111111"
+   },
+   {
     "t": "MŁODY ROW",
     "typ": "grupa",
     "k": [
@@ -11650,19 +11973,6 @@
    },
    {
     "t": "Gladiators",
-    "typ": "ekipa",
-    "zrodlo": "https://stadionowioprawcy.net/ekipy/row-rybnik/",
-    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
-    "odczyt": "2026-12-30",
-    "k": [
-     "#111111",
-     "#14883b"
-    ],
-    "u": "obszycie",
-    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („zielono-czarne”); układ pól i krój pisma nieodczytane ze zdjęcia"
-   },
-   {
-    "t": "Młody ROW Rybnik",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/row-rybnik/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -11905,6 +12215,83 @@
    }
   ],
   "Resovia": [
+   {
+    "t": "MR 17",
+    "typ": "grupa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 3.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1449-resovia-stal-stalowa-wola.html",
+    "data_zrodla": "15.05.2026 (Resovia - Stal Stalowa Wola)",
+    "obraz": "1449/10",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "L",
+    "sym": "herb"
+   },
+   {
+    "t": "1953",
+    "typ": "haslo",
+    "k": [
+     "#d01c1f",
+     "#ffffff",
+     "#14883b"
+    ],
+    "n": "#111111",
+    "u": "pasy_pion",
+    "pr": 2.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1449-resovia-stal-stalowa-wola.html",
+    "data_zrodla": "15.05.2026 (Resovia - Stal Stalowa Wola)",
+    "obraz": "1449/9",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "o": "#ffffff"
+   },
+   {
+    "t": "RZESZOWIANIE",
+    "typ": "grupa",
+    "k": [
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "n": "#d01c1f",
+    "u": "obszycie",
+    "pr": 7.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1449-resovia-stal-stalowa-wola.html",
+    "data_zrodla": "15.05.2026 (Resovia - Stal Stalowa Wola)",
+    "obraz": "1449/8",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "sym": "herb"
+   },
+   {
+    "t": "RESOVIA",
+    "typ": "grupa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 1.3,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1449-resovia-stal-stalowa-wola.html",
+    "data_zrodla": "15.05.2026 (Resovia - Stal Stalowa Wola)",
+    "obraz": "1449/10",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S0",
+    "d": "OLD SCHOOL",
+    "sym": "herb"
+   },
    {
     "t": "Leśne Ludki",
     "typ": "ekipa",
@@ -13970,6 +14357,68 @@
   ],
   "Siarka Tarnobrzeg": [
    {
+    "t": "ULTRAS SIARKA",
+    "typ": "grupa",
+    "k": [
+     "#f2d21b",
+     "#14883b"
+    ],
+    "n": "#111111",
+    "u": "obszycie",
+    "pr": 5.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1472-pp-siarka-tarnobrzeg-lech-poznan.html",
+    "data_zrodla": "28.10.2026 (PP: Siarka Tarnobrzeg - Lech Poznań)",
+    "obraz": "1472/19",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S6",
+    "g": "W SZPONACH FANATYZMU",
+    "d": "WIERNI MIASTU I KLUBOWI",
+    "sym": "herb"
+   },
+   {
+    "t": "SIARKOMANI",
+    "typ": "grupa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#f2d21b",
+    "u": "gladka",
+    "pr": 4.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1472-pp-siarka-tarnobrzeg-lech-poznan.html",
+    "data_zrodla": "28.10.2026 (PP: Siarka Tarnobrzeg - Lech Poznań)",
+    "obraz": "1472/25",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "pedzel",
+    "hp": "P",
+    "g": "NIE MA GENIALNOŚCI",
+    "d": "BEZ DOMIESZKI SZALEŃSTWA",
+    "sym": "herb"
+   },
+   {
+    "t": "OSIEK",
+    "typ": "fanklub",
+    "k": [
+     "#111111",
+     "#14883b"
+    ],
+    "n": "#f2d21b",
+    "u": "obszycie",
+    "pr": 2.7,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1472-pp-siarka-tarnobrzeg-lech-poznan.html",
+    "data_zrodla": "28.10.2026 (PP: Siarka Tarnobrzeg - Lech Poznań)",
+    "obraz": "1472/3",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "g": "MŁODA KREW, STARE ZASADY",
+    "sym": "herb"
+   },
+   {
     "t": "SIARKA WISŁOKA HOOLIGANS",
     "typ": "ekipa",
     "k": [
@@ -13996,22 +14445,6 @@
     "u": "gladka",
     "ks": "plot",
     "sym": "herb",
-    "zrodlo": "https://stadionowioprawcy.net/siarka-tarnobrzeg-sandecja-nowy-sacz-07-09-2024/",
-    "data_zrodla": "07.09.2024",
-    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2024/09/Siarka-Tarnobrzeg-Sandecja-Nowy-Sacz-07.09.2024Siarka-2.jpg",
-    "odczyt": "2026-12-03",
-    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane",
-    "st": "z"
-   },
-   {
-    "t": "SIARKOMANI",
-    "typ": "grupa",
-    "k": [
-     "#1a1a1a"
-    ],
-    "n": "#f2d21b",
-    "u": "gladka",
-    "ks": "plot",
     "zrodlo": "https://stadionowioprawcy.net/siarka-tarnobrzeg-sandecja-nowy-sacz-07-09-2024/",
     "data_zrodla": "07.09.2024",
     "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2024/09/Siarka-Tarnobrzeg-Sandecja-Nowy-Sacz-07.09.2024Siarka-2.jpg",
@@ -14197,6 +14630,60 @@
   ],
   "Stal Mielec": [
    {
+    "t": "STAL MIELEC",
+    "typ": "klub",
+    "k": [
+     "#ffffff"
+    ],
+    "n": "#3f97d6",
+    "u": "gladka",
+    "pr": 7.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1321-widzew-lodz-stal-mielec.html",
+    "data_zrodla": "07.10.2023 (Widzew Łódź – Stal Mielec)",
+    "obraz": "1321/12",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S4",
+    "sym": "herb"
+   },
+   {
+    "t": "BRIGADE VETERANOS",
+    "typ": "grupa",
+    "k": [
+     "#ffffff"
+    ],
+    "n": "#1f4fb5",
+    "u": "gladka",
+    "pr": 2.2,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1321-widzew-lodz-stal-mielec.html",
+    "data_zrodla": "07.10.2023 (Widzew Łódź – Stal Mielec)",
+    "obraz": "1321/3",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "sym": "herb"
+   },
+   {
+    "t": "STAL MIELEC EMIGRACJA",
+    "typ": "fanklub",
+    "k": [
+     "#1f4fb5",
+     "#ffffff"
+    ],
+    "n": "#111111",
+    "u": "szachownica",
+    "pr": 1.6,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1321-widzew-lodz-stal-mielec.html",
+    "data_zrodla": "07.10.2023 (Widzew Łódź – Stal Mielec)",
+    "obraz": "1321/14",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "o": "#ffffff"
+   },
+   {
     "t": "USM’08",
     "typ": "grupa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/stal-mielec/",
@@ -14364,22 +14851,83 @@
   ],
   "Star Starachowice": [
    {
-    "t": "SKS STAR",
+    "t": "STAR STARACHOWICE",
     "typ": "klub",
     "k": [
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "pr": 2.4,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1447-star-starachowice-kszo-ostrowiec.html",
+    "data_zrodla": "28.03.2026 (Star Starachowice – KSZO Ostrowiec)",
+    "obraz": "1447/5",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "P",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
+   {
+    "t": "MŁODY STAR '23",
+    "typ": "grupa",
+    "k": [
      "#14883b",
-     "#ffffff"
+     "#111111"
     ],
     "n": "#ffffff",
     "u": "obszycie",
-    "ks": "transparent",
+    "pr": 1.7,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1447-star-starachowice-kszo-ostrowiec.html",
+    "data_zrodla": "28.03.2026 (Star Starachowice – KSZO Ostrowiec)",
+    "obraz": "1447/4",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "SKS STAR",
+    "typ": "klub",
+    "k": [
+     "#14883b"
+    ],
+    "n": "#111111",
+    "u": "gladka",
+    "pr": 4.4,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1447-star-starachowice-kszo-ostrowiec.html",
+    "data_zrodla": "28.03.2026 (Star Starachowice – KSZO Ostrowiec)",
+    "obraz": "1447/4",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "P",
     "sym": "herb",
-    "zrodlo": "https://stadionowioprawcy.net/star-starachowice-kszo-ostrowiec-28-03-2026/",
-    "data_zrodla": "28.03.2026",
-    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2026/03/Star-Starachowice-%E2%80%93-KSZO-Ostrowiec-28.03.2026DSC_0180.png",
-    "odczyt": "2026-12-03",
-    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane",
-    "st": "z"
+    "o": "#ffffff"
+   },
+   {
+    "t": "WS",
+    "typ": "grupa",
+    "k": [
+     "#111111",
+     "#14883b"
+    ],
+    "n": "#14883b",
+    "u": "obszycie",
+    "pr": 2.4,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1447-star-starachowice-kszo-ostrowiec.html",
+    "data_zrodla": "28.03.2026 (Star Starachowice – KSZO Ostrowiec)",
+    "obraz": "1447/5",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "S1",
+    "g": "ULTRAS STAR",
+    "d": "STARA WIARA",
+    "sym": "herb",
+    "o": "#ffffff"
    },
    {
     "t": "Młody Star",
@@ -15960,6 +16508,22 @@
    }
   ],
   "Unia Skierniewice": [
+   {
+    "t": "MKS UNIA SKIERNIEWICE",
+    "typ": "klub",
+    "k": [
+     "#16204a"
+    ],
+    "n": "#f2d21b",
+    "u": "gladka",
+    "pr": 4.4,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1369-pp-unia-skierniewice-motor-lublin.html",
+    "data_zrodla": "02.10.2024 (PP: Unia Skierniewice – Motor Lublin)",
+    "obraz": "1369/0",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
    {
     "t": "Unici",
     "typ": "grupa",
@@ -19978,19 +20542,26 @@
     "t": "ZAGŁĘBIE SOSNOWIEC",
     "typ": "klub",
     "k": [
-     "#ffffff",
-     "#1f7a3a",
-     "#d4202a"
+     "#d01c1f",
+     "#14883b",
+     "#d01c1f",
+     "#14883b",
+     "#d01c1f",
+     "#14883b",
+     "#d01c1f",
+     "#14883b"
     ],
     "n": "#ffffff",
-    "u": "pasy_poziom",
-    "ks": "plot",
-    "zrodlo": "https://stadionowioprawcy.net/zaglebie-sosnowiec-kks-kalisz-22-03-2025/",
-    "data_zrodla": "22.03.2025",
-    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2025/03/Zaglebie-Sosnowiec-%E2%80%93-KKS-Kalisz-22.03.2025DSC_01831.jpg",
-    "odczyt": "2026-12-03",
-    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane",
-    "st": "z"
+    "u": "pasy_pion",
+    "pr": 4.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1456-row-rybnik-zaglebie-sosnowiec.html",
+    "data_zrodla": "16.08.2026 (ROW Rybnik - Zagłębie Sosnowiec)",
+    "obraz": "1456/29",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "P",
+    "sym": "herb"
    },
    {
     "t": "ZAGŁĘBIE ON TOUR",
@@ -20870,6 +21441,8 @@
   ]
  },
  "pominiete": [
+  "Czarni Jasło: brak klubu w grze",
+  "Stal Sanok: brak klubu w grze",
   "Stomil Olsztyn: „STOMIL OLSZTYN” (nidzica1) — filtr treści"
  ]
 }

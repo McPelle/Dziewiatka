@@ -1832,6 +1832,14 @@
   "rok": 2025
  },
  {
+  "miejscowosc": "Osiek",
+  "rodzaj": "miasto",
+  "klub": "Siarka Tarnobrzeg",
+  "napis": "MŁODA KREW, STARE ZASADY / OSIEK",
+  "zrodlo": "https://www.kibice.net/galeria/1472-pp-siarka-tarnobrzeg-lech-poznan.html",
+  "rok": 2026
+ },
+ {
   "miejscowosc": "OSLO",
   "rodzaj": "do sprawdzenia",
   "klub": "Lechia Gdańsk",
@@ -2486,6 +2494,14 @@
   "napis": "SPYCHOWO",
   "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
   "rok": null
+ },
+ {
+  "miejscowosc": "STAL MIELEC EMIGRACJA",
+  "rodzaj": "do sprawdzenia",
+  "klub": "Stal Mielec",
+  "napis": "STAL MIELEC EMIGRACJA",
+  "zrodlo": "https://www.kibice.net/galeria/1321-widzew-lodz-stal-mielec.html",
+  "rok": 2023
  },
  {
   "miejscowosc": "STARA HUTA",

@@ -42,6 +42,8 @@ gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
 1359/7;POZNAŃ FANATICS;grupa;N;B;gladka;10;pedzel;S6;;;
 1359/9;PYRY;grupa;B,N,B;B;pasy_poziom;2.1;;L;MECZE, DOPING I WYJAZDY;TO LUBI KAŻDY FANATYK ODWAŻNY;N
 1359/8;LECH POZNAŃ HOOLIGANS;ekipa;C;B;gladka;0.95;gotyk;;;;
+1472/16;Terrormachine;grupa;C,B;B;obszycie;4;gotyk;LP;;;
+1472/12;KOLEJORZ;klub;N;J;gladka;6;;S4;;;B
 @Górnik Zabrze
 1376/12;Młoda Torca;grupa;C;B;gladka;6;skrypt;S5;;;
 1376/16;TORCIDA;grupa;D;Z;gladka;5;;;;YOU'LL NEVER WALK ALONE;
@@ -82,6 +84,7 @@ gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
 1473/22;ZAGŁĘBIE;klub;V,R;B;pasy_poziom;5;;;;;C
 1367/14;ZAGŁĘBIACY;haslo;C,V,R;B;obszycie;4.4;;P;;;
 1367/18;1921;haslo;R,C;Z;szachownica;1.2;;;;;
+1456/29;ZAGŁĘBIE SOSNOWIEC;klub;R,V,R,V,R,V,R,V;B;pasy_pion;4;;P;;;
 @Piast Gliwice
 1471/20;STRAŻNICY MIASTA GLIWICKIEGO PIASTA;grupa;N,R,N;Z;pasy_poziom;10;;P;;;C
 1471/22;GLIWICZANIE;haslo;Z;R;gladka;6;;L;CENTRUM KOPERNIK MILENIUM OBROŃCÓW PSZCZYŃSKA SIKORNIK;ŚRÓDMIEŚCIE WÓJTOWA WIEŚ TRÓJKĄT TRYNEK WARYŃSKIEGO ZATORZE;N
@@ -266,7 +269,59 @@ gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
 1405/38;RZESZOWSKA ELITA;grupa;B;C;gladka;7;;S10;;;
 @Karpaty Krosno
 1405/11;Władcy Starego Krośnieńskiego;grupa;N,G;B;obszycie;5.5;gotyk;L;JEDYNI PRAWOWICI;KKS KARPATY KROSNO;
+1446/9;Gentlemen's Karpaty Krosno;grupa;C;B;gladka;0.9;pedzel;;OLD CLUB;;
+1446/14;FKZR;grupa;N,B;B;obszycie;2.8;;S2;;;
+1446/7;KROŚNIEŃSKI KLUB SPORTOWY;klub;B;C;gladka;9;gotyk;;;;
+1446/22;MŁODE KARPATY;grupa;N;B;gladka;2.8;;S5;;;
+1449/15;KARPATY;klub;G;B;gladka;3.4;gotyk;;;KROSNO 1928;
 @Podbeskidzie Bielsko-Biała
 1367/26;WIECZNIE MŁODZI;grupa;R,N;B;pol_pion;8;;S8;;ULTRAS;C
 1367/29;ULTRAS;grupa;C;B;gladka;1;;;;;
 1367/33;PODBESKIDZIE;klub;B;N;gladka;2.4;;S0;;;
+@Resovia
+1449/10;MR 17;grupa;C;B;gladka;3;gotyk;L;;;
+1449/9;1953;haslo;R,B,V;C;pasy_pion;2;gotyk;;;;B
+1449/8;RZESZOWIANIE;grupa;B,R;R;obszycie;7;;L;;;
+1449/10;RESOVIA;grupa;C;B;gladka;1.3;;S0;;OLD SCHOOL;
+@Stal Sanok
+1461/19;Ludzie ze Stali;grupa;C;B;gladka;5;gotyk;P;;;
+1461/18;Lokalni Patrioci;grupa;N,Z;Z;obszycie;6;pedzel;;;;
+1461/18;SANOK POLSKA;fanklub;B,R;R;pasy_poziom;1.8;;;;;B
+1461/23;STAL SANOK;klub;N,Z,N;B;pasy_poziom;5;;;;;C
+1461/3;STAL;klub;B,N;C;szachownica;1.5;;S0;;;
+@Star Starachowice
+1447/5;STAR STARACHOWICE;klub;B,R;C;pasy_poziom;2.4;;P;;;B
+1447/4;MŁODY STAR '23;grupa;V,C;B;obszycie;1.7;;;;;
+1447/4;SKS STAR;klub;V;C;gladka;4.4;;P;;;B
+1447/5;WS;grupa;C,V;V;obszycie;2.4;gotyk;S1;ULTRAS STAR;STARA WIARA;B
+@KSZO Ostrowiec Świętokrzyski
+1447/7;Supporters;grupa;C;P;gladka;5;gotyk;;;;B
+1447/7;MŁODA WIARA;grupa;C,P;B;obszycie;2.8;;S5;;;
+1447/10;ORANGE BRIGADE;grupa;P,C;C;obszycie;5;;;;;B
+1472/33;CH.O.H. GROUP '05;ekipa;C,P;B;ramka;1;;;;;
+1472/24;1929;haslo;P,C;C;obszycie;3;;S2;;;
+1444/1;WSPIERAJ SWÓJ KLUB!;haslo;C,P;B;obszycie;6;;;;;
+@Naprzód Jędrzejów
+1444/9;NAPRZÓD JĘDRZEJÓW;klub;Z;C;gladka;9;;S7;;;
+1444/18;Wiara Miasta Zegara;grupa;Z,C;B;szachownica;8;skrypt;;;;C
+1444/14;MŁODA WIARA;grupa;C;Z;gladka;1.1;pedzel;;MŁODZI WIERNI FANATYCY;;
+@Siarka Tarnobrzeg
+1472/19;ULTRAS SIARKA;grupa;Z,V;C;obszycie;5;;S6;W SZPONACH FANATYZMU;WIERNI MIASTU I KLUBOWI;
+1472/25;SIARKOMANI;grupa;C;Z;gladka;4;pedzel;P;NIE MA GENIALNOŚCI;BEZ DOMIESZKI SZALEŃSTWA;
+1472/3;OSIEK;fanklub;C,V;Z;obszycie;2.7;;L;MŁODA KREW, STARE ZASADY;;
+@Czarni Połaniec
+1472/15;CZARNI POŁANIEC;klub;C;B;gladka;4.4;;S6;;;Z
+@Stal Mielec
+1321/12;STAL MIELEC;klub;B;J;gladka;7;;S4;;;
+1321/3;BRIGADE VETERANOS;grupa;B;N;gladka;2.2;;L;;;
+1321/14;STAL MIELEC EMIGRACJA;fanklub;N,B;C;szachownica;1.6;;;;;B
+@Unia Skierniewice
+1369/0;MKS UNIA SKIERNIEWICE;klub;G;Z;gladka;4.4;;;;;
+@Glinik Gorlice
+1446/12;KGR 1921;grupa;B;C;gladka;3.2;;S3;;;
+@Czarni Jasło
+1446/18;Black Army;grupa;C;B;gladka;5;gotyk;S5;;;
+@ROW 1964 Rybnik
+1456/22;ROW RYBNIK;klub;V,B;B;obszycie;9;;;;;C
+@Polonia Przemyśl
+1461/4;LEGENDA PRZEMYSKIEGO GRODU;grupa;R,B,N;B;pasy_poziom;6;gotyk;LP;;;C
