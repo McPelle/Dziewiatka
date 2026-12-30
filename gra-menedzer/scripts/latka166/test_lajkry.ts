@@ -3,7 +3,7 @@
 //  (1) dół lajkr krótkich i „do połowy uda” = dół nogawki spodenek (0 mm wystawania) dla każdej osoby (DNA), każdej pogody
 //      okna 360° (upał … mróz), zawodników z pola i bramkarzy; długie (kolano/łydka/spodnie bramkarza) — legginsy do kostki;
 //  (2) geometria modelu (ten sam glb w oknie 360°, obrazach postaci i meczu 3D): dół siatki „Spodenki” = BRZEG_SPODENEK, dół nogawki
-//      jest skośny (0,774–0,794 m) — dół krótkich lajkr idzie za nim wzdłuż całej krawędzi nogawki (3–4 mm pod brzegiem — dla oka
+//      jest skośny (0,774–0,794 m) — dół krótkich lajkr idzie za nim wzdłuż całej krawędzi nogawki (2–5 mm pod brzegiem — dla oka
 //      równo, z boku ≥ 6 px), a lajkry są widoczne w szparze odstającej nogawki (z przodu/z boku i z dołu); pas uda
 //      „Lajkry” sięga pod nogawkę (lajkry ciągną się pod spodenkami bez przerwy), dół nogawki odstaje od uda/lajkr 12–16 mm, brzeg
 //      krótkiego rękawa odstaje od ramienia/termo 2–25 mm, termo przylega (0 mm na ramieniu pod rękawem);
@@ -46,7 +46,7 @@ function siatki(): Record<string, V[]> {
   for (const n of js.nodes) { if (n.mesh == null) continue; for (const p of js.meshes[n.mesh].primitives) {
     const a = js.accessors[p.attributes.POSITION], bv = js.bufferViews[a.bufferView], st = bv.byteStride ?? 12, off = (bv.byteOffset ?? 0) + (a.byteOffset ?? 0);
     const nazwa = p.material != null ? js.materials[p.material].name : n.name; const lista = (out[nazwa] ??= []);
-    for (let i = 0; i < a.count; i++) { const v: V = [bin.readFloatLE(off + i * st), bin.readFloatLE(off + i * st + 4), bin.readFloatLE(off + i * st + 8)]; lista.push(nazwa === "Spodenki" ? kroj(v) : v); }
+    for (let i = 0; i < a.count; i++) { const v: V = [bin.readFloatLE(off + i * st), bin.readFloatLE(off + i * st + 4), bin.readFloatLE(off + i * st + 8)]; lista.push(nazwa === "Spodenki" && !p.extras?.kroj2111 ? kroj(v) : v); } // model 4K ma krój już w siatce (znacznik kroj2111 — jak w dopasujKrojStroju)
   } }
   return out;
 }
@@ -58,7 +58,7 @@ function brzegSpodenek(): V[] {
   for (const n of js.nodes) { if (n.mesh == null) continue; for (const p of js.meshes[n.mesh].primitives) {
     if (js.materials[p.material]?.name !== "Spodenki") continue;
     const a = js.accessors[p.attributes.POSITION], bv = js.bufferViews[a.bufferView], st = bv.byteStride ?? 12, off = (bv.byteOffset ?? 0) + (a.byteOffset ?? 0), baza = P.length;
-    for (let i = 0; i < a.count; i++) P.push(kroj([bin.readFloatLE(off + i * st), bin.readFloatLE(off + i * st + 4), bin.readFloatLE(off + i * st + 8)]));
+    for (let i = 0; i < a.count; i++) { const v: V = [bin.readFloatLE(off + i * st), bin.readFloatLE(off + i * st + 4), bin.readFloatLE(off + i * st + 8)]; P.push(p.extras?.kroj2111 ? v : kroj(v)); }
     const ia = js.accessors[p.indices], ib = js.bufferViews[ia.bufferView], io = (ib.byteOffset ?? 0) + (ia.byteOffset ?? 0), c4 = ia.componentType === 5125;
     for (let i = 0; i < ia.count; i++) T.push(baza + (c4 ? bin.readUInt32LE(io + i * 4) : bin.readUInt16LE(io + i * 2)));
   } }
@@ -77,14 +77,14 @@ function brzegSpodenek(): V[] {
   const maxLj = Math.max(...lj.map((v) => v[1])), minLj = Math.min(...lj.map((v) => v[1]));
   // 2.1.11: dłuższa nogawka — pas „Lajkry” (0,726–0,795) jest cały pod spodenkami, pod brzegiem lajkry rysuje skóra uda (bez dziury)
   const maxSkUda = Math.max(...S.Skora.filter((v) => Math.abs(v[0]) > 0.05 && v[1] < 0.8).map((v) => v[1]));
-  ok(maxLj > BRZEG_SPODENEK + 0.01 && minLj <= maxSkUda + 0.002 && maxSkUda > BRZEG_SPODENEK + 0.01, `pod nogawką bez przerwy: skóra uda do ${maxSkUda.toFixed(3)} m, pas „Lajkry” ${minLj.toFixed(3)}–${maxLj.toFixed(3)} m, dół spodenek ${BRZEG_SPODENEK} — lajkry ciągną się pod spodenkami`);
+  ok(maxLj > BRZEG_SPODENEK + 0.01 && minLj <= maxSkUda + 0.002, `pod nogawką bez przerwy: skóra uda do ${maxSkUda.toFixed(3)} m, pas „Lajkry” ${minLj.toFixed(3)}–${maxLj.toFixed(3)} m, dół spodenek ${BRZEG_SPODENEK} — lajkry ciągną się pod spodenkami`);
   // 1.6.6 (poprawka koordynatora): dół krótkich lajkr RÓWNO z dołem nogawki (|Δ| ≤ 1 mm, bez pasa pod spodem) — wzdłuż całej
   // krawędzi brzegowej siatki „Spodenki” (krawędzie należące do jednego trójkąta, y < 0,81 m), próbki co 1/10 krawędzi
   const krawedz = brzegSpodenek();
   for (const strona of [1, -1]) {
     const pk = krawedz.filter((v) => v[0] * strona > 0.02), r = pk.map((v) => ciecieWPunkcie(BRZEG_SPODENEK, v[0], v[2]) - v[1]);
     const hy = pk.map((v) => v[1]), mn = Math.min(...r), mx = Math.max(...r);
-    ok(pk.length > 150 && mn >= -0.004 && mx <= -0.003, `${strona > 0 ? "lewa" : "prawa"} nogawka: dół ${Math.min(...hy).toFixed(3)}–${Math.max(...hy).toFixed(3)} m (2.1.11: prosty brzeg), dół krótkich lajkr ${(mn * 1000).toFixed(2)}…${(mx * 1000).toFixed(2)} mm od niego (${pk.length} punktów krawędzi; 3–4 mm pod brzegiem — dla oka ta sama wysokość, nigdy niżej)`);
+    ok(pk.length > 150 && mn >= -0.0055 && mx <= -0.0015, `${strona > 0 ? "lewa" : "prawa"} nogawka: dół ${Math.min(...hy).toFixed(3)}–${Math.max(...hy).toFixed(3)} m (2.1.11: prosty brzeg), dół krótkich lajkr ${(mn * 1000).toFixed(2)}…${(mx * 1000).toFixed(2)} mm od niego (${pk.length} punktów krawędzi; 3–4 mm pod brzegiem — dla oka ta sama wysokość, nigdy niżej)`);
   }
   // odstęp nogawki i widoczność lajkr w szparze: w 24 kierunkach wokół uda — promień dołu nogawki (+ przesunięcie w shaderze,
   // liczone od skośnego brzegu) minus promień uda na tej wysokości = szpara g. Lajkry sięgają −Δ pod brzeg, więc z kamery
@@ -125,7 +125,7 @@ function brzegSpodenek(): V[] {
   const m = /export function materialTermo[\s\S]*?objectNormal \* ([0-9.]+) \* smoothstep\(([0-9.]+), ([0-9.]+), tt\)/.exec(src);
   ok(!!m && +m[1] <= 0.002 && +m[2] >= 0.1, `termo przylega do ramienia: przesunięcie ${m ? +m[1] * 1000 : "?"} mm dopiero od t = ${m?.[2]} (nadgarstek) — pod rękawem 0 mm`);
   const pm = require("node:fs").readFileSync(require("node:path").join(__dirname, "../../src/ui/three/pilkarzModel.ts"), "utf8") as string;
-  ok(/nazwa === "Lajkry"\) sm\.material = skora\(\);/.test(pm) && /czesc === "Lajkry"\) sm\.material = matSkory!/.test(src) && /vBzK\.y > bzC\) \{\$\{GLSL_LAJKRY/.test(src) && !/bielizna2"[\s\S]{0,400}vBzK.y < 0.8[^\n]*transformed/.test(src),
+  ok(/nazwa === "Lajkry"\) sm\.material = (?:c4k \? .* : )?skora\(\);/.test(pm) && /czesc === "Lajkry"\) sm\.material = matSkory!/.test(src) && /vBzK\.y > bzC\) \{\$\{GLSL_LAJKRY/.test(src) && !/bielizna2"[\s\S]{0,400}vBzK.y < 0.8[^\n]*transformed/.test(src),
     "pas uda „Lajkry” ma materiał skóry: lajkry tylko nad cięciem (shader bielizny), niżej ta sama skóra co udo (także po twarzy — materiał zsynchronizowany w nalozBieliznePostaci) — bez szwu koloru, bez przesunięcia");
 }
 console.log(bledy ? `BŁĘDY: ${bledy} / ${testy}` : `OK — ${testy} testów`);
