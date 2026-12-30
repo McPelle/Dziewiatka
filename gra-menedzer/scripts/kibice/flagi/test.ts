@@ -9,7 +9,7 @@ import { flagiKadry } from "../../../src/engine/flagiKadry"; import { PLOTNA_KAD
 import { SCIEZKI } from "../../../src/data/sciezki";
 import { polaFlagi, kolorNapisu } from "../../../src/ui/flagaRysunek";
 
-const ZAKAZANE = /\b(88|1488|ss|ns|white|aryan|jude|juden|żyd|zyd|jew|ciot|pedał|pedal|lgbt|antifa|acab|hwdp|1312|jeb|kurw|chuj|huj|pizd|pierdol|fuck|cwel|kutas|zabij|śmierć|smierc|kill|banderow|wołyń|smoleńsk|katyń|wyklęt|niepodleg|marsz|ojczyzn|swastyk|policj|pamięci|\[\*\]|tusk|kaczyń|sejm|islam|murzyn|cygan|honorem jest wierność|basta biała)\b/i;
+const ZAKAZANE = /\b(88|1488|ss|ns|white|aryan|jude|juden|żyd|zyd|jew|ciot|pedał|pedal|lgbt|antifa|acab|hwdp|1312|jeb|kurw|chuj|huj|pizd|pierdol|fuck|cwel|kutas|zabij|śmierć|smierc|kill|banderow|wołyń|smoleńsk|katyń|wyklęt|niepodleg|marsz|ojczyzn|swastyk|policj|pamięci|\[\*\]|tusk|kaczyń|sejm|islam|murzyn|cygan|honorem jest wierność|basta biała|do bitki)\b/i;
 const UKLADY = new Set(["gladka", "pasy_poziom", "pasy_pion", "obszycie", "ramka", "pol_pion", "ukos", "krzyz", "szachownica", "pol_ukos", "krzyz_ukos"]);
 const KSZ = new Set(["plot", "sektorowka", "transparent", "kij"]);
 const HEX = /^#[0-9a-f]{6}$/i;

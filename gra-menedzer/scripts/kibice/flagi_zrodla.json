@@ -3873,6 +3873,28 @@
   ],
   "Granat Skarżysko-Kamienna": [
    {
+    "t": "GRANAT SKARŻYSKO KAMIENNA",
+    "typ": "klub",
+    "k": [
+     "#ffffff",
+     "#1f4fb5",
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 2.3,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1305-pp-star-starachowice-kszo-ostrowiec-swietokrzyski.html",
+    "data_zrodla": "14.06.2023 (PP: Star Starachowice – KSZO Ostrowiec Świętokrzyski)",
+    "obraz": "1305/18",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "d": "Sekcja Wyjazdowa",
+    "sym": "herb",
+    "o": "#1f4fb5"
+   },
+   {
     "t": "EGWGR'16",
     "typ": "grupa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/granat-skarzysko-kamienna/",
@@ -4931,6 +4953,23 @@
   ],
   "Hetman Zamość": [
    {
+    "t": "HETMAN",
+    "typ": "klub",
+    "k": [
+     "#14883b"
+    ],
+    "n": "#d01c1f",
+    "u": "gladka",
+    "pr": 5.4,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1144-wisla-sandomierz-hetman-zamosc.html",
+    "data_zrodla": "20.06.2021 (Wisła Sandomierz - Hetman Zamość)",
+    "obraz": "1144/4",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "o": "#ffffff"
+   },
+   {
     "t": "HWK",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/hetman-zamosc/",
@@ -5119,6 +5158,23 @@
     "obraz": "1393/22",
     "odczyt": "2026-12-30",
     "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "FORZA MORSY",
+    "typ": "grupa",
+    "k": [
+     "#ffffff"
+    ],
+    "n": "#1f4fb5",
+    "u": "gladka",
+    "pr": 6.2,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1179-igloopol-debica-jks-jaroslaw.html",
+    "data_zrodla": "14.11.2021 (Igloopol Dębica - JKS Jarosław)",
+    "obraz": "1179/12",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "pedzel"
    },
    {
     "t": "Brygada Morsy",
@@ -5965,6 +6021,24 @@
     "sym": "herb"
    },
    {
+    "t": "FANATYCY KSZO",
+    "typ": "grupa",
+    "k": [
+     "#f07d00"
+    ],
+    "n": "#111111",
+    "u": "gladka",
+    "pr": 9.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1305-pp-star-starachowice-kszo-ostrowiec-swietokrzyski.html",
+    "data_zrodla": "14.06.2023 (PP: Star Starachowice – KSZO Ostrowiec Świętokrzyski)",
+    "obraz": "1305/11",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S8",
+    "sym": "herb"
+   },
+   {
     "t": "TERAZ MY TWORZYMY HISTORIĘ",
     "typ": "haslo",
     "k": [
@@ -6031,6 +6105,24 @@
     "odczyt": "2026-12-30",
     "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
     "font": "pedzel"
+   },
+   {
+    "t": "CIEPLICE",
+    "typ": "dzielnica",
+    "k": [
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 3.5,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1147-lechia-dzierzoniow-karkonosze-jelenia-gora.html",
+    "data_zrodla": "28.06.2021 (Lechia Dzierżoniów - Karkonosze Jelenia Góra)",
+    "obraz": "1147/3",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "sym": "herb"
    }
   ],
   "Karpaty Krosno": [
@@ -6183,6 +6275,24 @@
     "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
     "hp": "S11",
     "d": "KKS KARPATY KROSNO",
+    "sym": "herb"
+   },
+   {
+    "t": "KARPATY KROSNO",
+    "typ": "klub",
+    "k": [
+     "#3f97d6"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 6.2,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1209-karpaty-krosno-jks-jaroslaw.html",
+    "data_zrodla": "09.04.2022 (Karpaty Krosno - JKS Jarosław)",
+    "obraz": "1209/13",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S7",
     "sym": "herb"
    },
    {
@@ -6570,6 +6680,27 @@
     "hp": "S7",
     "sym": "herb",
     "o": "#ffffff"
+   },
+   {
+    "t": "KOTWA FANS",
+    "typ": "grupa",
+    "k": [
+     "#111111",
+     "#1f4fb5",
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 8.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1154-kotwica-kolobrzeg-zawisza-bydgoszcz.html",
+    "data_zrodla": "21.08.2021 (Kotwica Kołobrzeg - Zawisza Bydgoszcz)",
+    "obraz": "1154/15",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S5",
+    "sym": "herb",
+    "o": "#111111"
    },
    {
     "t": "KOTWICA",
@@ -11523,6 +11654,26 @@
   ],
   "Pogoń Nowe Skalmierzyce": [
    {
+    "t": "NOWE SKALMIERZYCE",
+    "typ": "klub",
+    "k": [
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "pr": 3.2,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1143-pogon-nowe-skalmierzyce-odolanovia-odolanow.html",
+    "data_zrodla": "19.06.2021 (Pogoń Nowe Skalmierzyce - Odolanovia Odolanów)",
+    "obraz": "1143/1",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S0",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
+   {
     "t": "POGOŃ NOWE SKALMIERZYCE",
     "typ": "klub",
     "k": [
@@ -16441,6 +16592,27 @@
     "o": "#ffffff"
    },
    {
+    "t": "STAR",
+    "typ": "grupa",
+    "k": [
+     "#14883b",
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 3.1,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1305-pp-star-starachowice-kszo-ostrowiec-swietokrzyski.html",
+    "data_zrodla": "14.06.2023 (PP: Star Starachowice – KSZO Ostrowiec Świętokrzyski)",
+    "obraz": "1305/30",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "P",
+    "d": "Turystyka i Rekreacja",
+    "sym": "herb"
+   },
+   {
     "t": "Młody Star",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/star-starachowice/",
@@ -18145,6 +18317,27 @@
    }
   ],
   "Tarnovia Tarnów": [
+   {
+    "t": "RODOWICI TARNOVIANIE",
+    "typ": "grupa",
+    "k": [
+     "#d01c1f",
+     "#ffffff"
+    ],
+    "n": "#111111",
+    "u": "szachownica",
+    "pr": 6.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1167-tarnovia-tarnow-unia-tarnow.html",
+    "data_zrodla": "29.09.2021 (Tarnovia Tarnów - Unia Tarnów)",
+    "obraz": "1167/15",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "P",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
    {
     "t": "Tarnovia",
     "typ": "klub",
@@ -21996,6 +22189,23 @@
    }
   ],
   "Wisła Sandomierz": [
+   {
+    "t": "WISŁA SANDOMIERZ",
+    "typ": "klub",
+    "k": [
+     "#3f97d6"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 9.4,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1144-wisla-sandomierz-hetman-zamosc.html",
+    "data_zrodla": "20.06.2021 (Wisła Sandomierz - Hetman Zamość)",
+    "obraz": "1144/8",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "g": "JEDNOŚĆ UMYSŁÓW SERC I RĄK"
+   },
    {
     "t": "Obrońcy Siedmiu Wzgórz",
     "typ": "ekipa",
