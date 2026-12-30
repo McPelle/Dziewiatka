@@ -180,6 +180,8 @@ export interface KontekstReprezentacji {
   edycja?: { id: string; def?: string; skrot?: string; konf?: string; kat?: string; rok: number; nazwa?: string; gosp?: string[] };
   /** gotowe logo edycji (liczone ze stanu GŁÓWNEJ gry — gospodarze turniejów), gdy świat meczu jest osobny */
   logo?: { uri: string; prop: number };
+  /** numer meczu Polski w tej karierze — oprawy kibiców kadry nie powtarzają się (trybunyKibicow/wzoryKadry) */
+  nrOpraw?: number;
 }
 const KONTEKST = new WeakMap<object, KontekstReprezentacji>();
 /** Świat meczu 3D, w którym kluby zastąpiono reprezentacjami: kraje = { klubId: kod FIFA }. */

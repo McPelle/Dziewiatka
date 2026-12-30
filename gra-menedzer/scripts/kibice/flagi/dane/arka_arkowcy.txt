@@ -1,0 +1,66 @@
+# Arka Gdynia — flagi odczytane ze zdjęć galerii https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html (odczyt 30.12.2026; zdjęcia z lat ok. 2003–2012)
+# plik = nazwa zdjęcia. Miniatury są przycięte, więc proporcja części płócien jest przybliżona. Pominięte: czaszki, podobizny, polityka, terroryzm, płótna ucięte.
+ultrasarkagdynia;ARKA;grupa;J,Z,J,Z,J,Z;N;pasy_pion;4;;L;;;B
+4;ULTRAS ARKA GDYNIA;grupa;Z,N;N;ramka;0.9;pedzel;;;;
+i32;CRAZY FAN'S CHYLONIA;grupa;Z,N;N;ramka;1.7;pedzel;;;;
+25;MŁODE LESZCZE 98;grupa;Z,N;N;pasy_poziom;1.5;;L;;WSZYSCY ZA JEDNEGO!!!;Z
+i45;MŁODE WILCZKI 1992;grupa;C;Z;gladka;1.6;gotyk;;;;
+1zqzn6p;MŁODZI WIKINGOWIE;grupa;J,Z,J;B;pasy_poziom;1.4;;;;SZACUNEK I HONOR 1999;
+v1048302;DZL EKIPA;ekipa;N;Z;gladka;1.6;gotyk;P;;;
+img-5562;DZ-L;ekipa;R,N,R;Z;pasy_poziom;1.2;;;;MŁODA GDYNIA;
+commandoreplika;COMMANDO ARKA GDYNIA;grupa;C;B;gladka;7;;S8;;;
+i44;REDA;fanklub;Z;N;gladka;4;;S2;;;
+sledzie;ŚLEDZIE;grupa;Z,N;N;ramka;6;gotyk;L;;;
+i48;WIELKA ARKA;klub;N,Z,N;N;pasy_poziom;6;;S6;;;Z
+mzksarkagdynia;ARKA;klub;J,Z,J;N;pasy_poziom;3.4;;L;;1929;
+i18;ARKA;klub;Z;N;gladka;2.6;;S2;;;
+i28;ARKA GDYNIA;klub;Z,N,Z;N;pasy_poziom;3.4;;LP;;;B
+17;ARKA GDYNIA;klub;Z,N;N;pasy_poziom;5;gotyk;;;;B
+2;Arka Gdynia!;klub;Z,N;N;pasy_poziom;4.6;skrypt;P;;;B
+i43;TYLKO ARKA GDYNIA;haslo;N,Z;Z;ramka;1.35;;;;;
+v1156647;HEJ ARKA GOL!!!;haslo;Z,N;N;pasy_poziom;2.2;;;;ŻURLANDIA;B
+26;Do Boju Arkowcy;haslo;N,Z,N;N;pasy_poziom;4.4;gotyk;LP;CZY W GDYNI, CZY NA WYJEŹDZIE;;
+i41;NIGDY NIE ZOSTANIESZ SAM;haslo;C;B;gladka;6;gotyk;;;;
+23;SUPER ARKA GDYNIA;haslo;Z;N;gladka;5;;;;FANATYCY I DZIELNICA;
+27;CHYLONIA 100% ARKA;dzielnica;Z,N,Z;Z;pasy_poziom;5;;L;;;
+j9ss9y;ORŁOWO;dzielnica;Z,N;N;ramka;2.6;pedzel;P;ARKA GDYNIA;;B
+i36;ARKA GDYNIA;dzielnica;N;Z;gladka;3.4;;S5;;POGÓRZE DOLNE;
+pogorze-stara;POGÓRZE;dzielnica;J,Z,J;N;pasy_poziom;2.4;;;;;
+28vf53c;ARKA GDYNIA;dzielnica;N,Z,N,Z,N,Z;B;pasy_pion;2.2;;S0;;KARWINY;C
+karwiny;Arka Gdynia Karwiny;dzielnica;Z,N;N;ramka;3.6;gotyk;L;;;
+2dcephi;CISOWA;dzielnica;J;Z;gladka;2.7;;S3;;;B
+28;Cisowa;dzielnica;Z,N;C;szachownica;3.6;gotyk;LP;;;B
+8;ARKA GDYNIA CISOWA;dzielnica;N,Z,N;N;pasy_poziom;2.4;;;;;
+1zh34gj;ARKA GDYNIA;dzielnica;N,Z,J;N;pasy_poziom;2.8;;;;WZGÓRZE;
+i25;ARKA;dzielnica;N,Z,N;N;pasy_poziom;3.4;;;;CHYLONIA;
+25slmp4;CHYLONIA;dzielnica;N,Z,N,Z,N,Z,N;Z;pasy_pion;2;;S0;;;N
+i39;ARKA GDYNIA;dzielnica;N,Z,N;N;pasy_poziom;3.4;;P;;WITOMINO;
+kamiennagora;KAMIENNA GÓRA;dzielnica;V,J;N;pasy_poziom;2;;P;;;Z
+29o3801a;DĄBROWA;dzielnica;Z,N;N;pasy_poziom;3.6;;LP;;;B
+mb517q;EJSMOND PARK;dzielnica;N,Z,N;N;pasy_poziom;4;;LP;;;B
+1zo9rtz;Oksywie;dzielnica;C;B;gladka;3.6;gotyk;P;ORGANIZACJA;;
+v1156542;GÓRKA;dzielnica;C,Z;B;ramka;3;;L;GDYŃSKA;ZAWSZE Z WAMI;
+27753;GÓRKA;dzielnica;N;Z;gladka;2.6;;L;GDYŃSKA;ZAWSZE Z WAMI;
+7;SOPOT;fanklub;Z,N,Z;Z;pasy_poziom;5;;LP;;ŻÓŁTO-NIEBIESKI;
+8-001;RUMIA;fanklub;Z;N;gladka;4.4;pedzel;L;;;
+i40;FAN-CLUB RUMIA;fanklub;Z,N;N;pasy_poziom;1.7;;;;;B
+i20;Wejherowo;fanklub;C;B;gladka;3.4;gotyk;P;;;
+e9x7cz;WEJHEROWO;fanklub;N,Z,N;N;pasy_poziom;4.4;;;;WSZYSTKO DLA CIEBIE ARKO;
+puck;PUCK;fanklub;N;Z;gladka;2;;LP;NIE MA PIŁKI BEZ ARECZKI;A BEZ ARKI POLSKIEJ PIŁKI;
+i35;FAN CLUB WŁADYSŁAWOWO;fanklub;N;Z;gladka;2.6;gotyk;M;;;
+i22;ARKA F.C. HEL;fanklub;Z,Z,N;N;pasy_poziom;2.6;;P;DUMNI PO ZWYCIĘSTWIE;WIERNI PO PORAŻCE;B
+i17;MOSTY;fanklub;Z,J,Z;Z;pasy_poziom;2.8;;LP;;ZAWSZE Z WAMI;
+rozewie;ARKA GDYNIA;fanklub;N,Z,N;N;pasy_poziom;3.2;;S4;;ROZEWIE;
+eamdrd;ŻUKOWO;fanklub;Z,N;N;ramka;2.8;;L;;ŻÓŁTY I BŁĘKITNY;
+6;KOŚCIERZYNA;fanklub;N,Z,N;N;pasy_poziom;4;;L;;;B
+28vrrio;KOŚCIERZYNA;fanklub;Z,J,Z;N;pasy_poziom;2.6;;;;;
+2q1cc4z;KOŚCIERSKA ARKA BRYGADA;fanklub;N;B;gladka;7;;;;;
+jsnhgw;BASTION TCZEW;fanklub;Z,N;N;pasy_poziom;4;;;;;B
+polonia-lech;CHEŁMNO;fanklub;J,V;C;pasy_poziom;2.6;;;FANATYCY GDYŃSKIEJ ARKI;;Z
+t020hv;GDYNIA;fanklub;N,Z;C;pasy_poziom;2.8;;L;ARKA;OBERHAUSEN;Z
+1z4wxo0;GDYNIA;fanklub;B,R;C;pasy_poziom;2.2;gotyk;LP;ARKA;OBERHAUSEN;B
+15;AG;fanklub;N;Z;gladka;3;;S1;;GROSSETO ITALIA;B
+i19;GDYNIANIE;klub;R;B;gladka;3.2;gotyk;L;;;
+ztiu6v;ARKA GDYNIA;klub;Z,N;N;ramka;2.8;gotyk;;;;
+2gv95xc;ARKA GDYNIA;klub;N,Z,N;N;pasy_poziom;3.4;;;;WIERNI BARWOM I TRADYCJI;
+21;ŻÓŁTO-NIEBIESCY;grupa;N,Z,N;N;pasy_poziom;7;;;;;

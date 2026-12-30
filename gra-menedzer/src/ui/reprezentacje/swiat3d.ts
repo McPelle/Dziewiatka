@@ -10,6 +10,7 @@ import { flagaSvg, kompletyZ, wczytajReprezentacjeZ, type KatZ, type Reprezentac
 import { STROJE_KLUBOW, type StrojPole } from "../../data/stroje";
 import { STROJE_BRAMKARZY } from "../../data/strojeBramkarzy";
 import { bramkarzeZ } from "./strojeReprezentacji";
+import { numerMeczuKadry } from "../../engine/trybunyKibicow/wzoryKadry";
 import { reprZEdycji, ustawKontekstReprezentacji } from "../../engine/generatorNaszywek";
 import { logoEdycjiSwiata } from "../../engine/naszywkiReprezentacji";
 import { numeryKadry } from "../../engine/kompletMeczowy/nadruki";
@@ -57,6 +58,7 @@ export async function przygotujMeczSwiata3D(s: StanGry, e: Edycja, m: MeczS, kat
   if (!ra || !rb) return "Brak danych kadry jednej z drużyn.";
   const w = nowaGra("Trener"); const ek = w.ligi[0]?.kluby ?? []; if (ek.length < 2) return "Nie udało się przygotować meczu.";
   const P = stanSwiata(s).pkt;
+  if (!stadion && !m.n) stadion = ra?.kategorie[kat]?.stadiony?.[0]; // 2.2.0: szybki mecz kadr — prawdziwy stadion gospodarza (Polska: Narodowy), nie obiekt ogólny
   if (!zamienKlub(w, ek[0], m.a, ra, kat, P[m.a] ?? 1000, stadion, fa)) return `Brak pełnej kadry: ${nazwaKraju(m.a)} (${kat}).`;
   if (!zamienKlub(w, ek[1], m.b, rb, kat, P[m.b] ?? 1000, stadion, fb)) return `Brak pełnej kadry: ${nazwaKraju(m.b)} (${kat}).`;
   rozpocznijKariere(w, ek[0]); w.okres = undefined;
@@ -67,7 +69,7 @@ export async function przygotujMeczSwiata3D(s: StanGry, e: Edycja, m: MeczS, kat
   const edycja = { id: e.id, def: e.def, skrot: e.skrot, konf: e.konf, kat: e.kat, rok: e.rok, nazwa: e.nazwa, gosp: e.gosp };
   let logo: { uri: string; prop: number } | undefined;
   try { const o = logoEdycjiSwiata(s, edycja, r.repr, r.skrot, r.konf); if (o) logo = { uri: o.uri, prop: o.prop }; } catch { logo = undefined; }
-  ustawKontekstReprezentacji(w, { repr: r.repr, skrot: r.skrot, konf: r.konf, kat: kat === "U21" ? "U21" : kat, rok: e.rok, nazwa: `${e.nazwa} — ${m.f}`, kraje: { [ek[0]]: m.a, [ek[1]]: m.b }, edycja, logo });
+  ustawKontekstReprezentacji(w, { repr: r.repr, skrot: r.skrot, konf: r.konf, kat: kat === "U21" ? "U21" : kat, rok: e.rok, nazwa: `${e.nazwa} — ${m.f}`, kraje: { [ek[0]]: m.a, [ek[1]]: m.b }, edycja, logo, ...(m.a === "POL" || m.b === "POL" ? { nrOpraw: numerMeczuKadry(s, `${e.id}/${m.f}/${m.a}/${m.b}/${dzis}`) } : {}) });
   return [w, ek[0], ek[1]];
 }
 

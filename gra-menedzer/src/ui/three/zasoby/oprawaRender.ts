@@ -1,6 +1,7 @@
 // Rysowanie opraw z generatora kibiców (engine/generatorKibicow → OprawaGen.render, format wersja 1):
 // warstwy płótna (tło w układzie barw, motyw, herb, napis, liczba, kartoniada, folie, flagi, szaliki, pas dolny)
 // na teksturze canvas oraz flagi na kijach jako rekwizyty 3D (rekwizytyKibicow) rozstawione w obrysie młyna.
+import { malujFlageKadry } from "./malowanaFlagaKadry"; import { poleKadry } from "../../../engine/trybunyKibicow/wzoryKadry";
 import * as THREE from "three";
 import type { OprawaRender, WarstwaOprawy } from "../../../engine/generatorKibicow/typy";
 import { rekwizytyKibicow, type Rekwizyty } from "./flagi";
@@ -79,7 +80,7 @@ function warstwa(g: CanvasRenderingContext2D, W: number, H: number, w: WarstwaUl
     }
     case "kartony": { // dwupoziomowa: kartony w dolnych 38% pod sektorówką
       const y0 = maTlo ? H * 0.62 : 0, h0 = maTlo ? H * 0.38 : H;
-      const cw = W / w.kolumny, ch = h0 / w.wiersze, m = maskaKartonow(w.wzor, w.kolumny, w.wiersze, w.tekst);
+      const cw = W / w.kolumny, ch = h0 / w.wiersze, m0 = maskaKartonow(w.wzor, w.kolumny, w.wiersze, w.tekst), m = w.pole === undefined ? m0 : (x: number, y: number) => m0(x, y) !== poleKadry(w.pole!, (x + 0.5) / w.kolumny, (y + 0.5) / w.wiersze, w.kolumny / w.wiersze / 1.4);
       g.fillStyle = "#222"; g.fillRect(0, y0, W, h0);
       for (let cy = 0; cy < w.wiersze; cy++) for (let cx = 0; cx < w.kolumny; cx++) {
         g.fillStyle = r() < 0.015 ? "#777" : m(cx, cy) ? (w.kolory[1] ?? "#fff") : w.kolory[0]; // pojedyncze „dziury” — ktoś nie podniósł kartonu
@@ -128,9 +129,10 @@ export function meshOprawy(r: OprawaRender, w: number, h: number, herbUri?: stri
   if (!flaga && !kraj && !r.szalikiPas?.length && (maTlo || !r.warstwy.some((q) => q.typ === "kartony")) && !r.warstwy.some((q) => q.typ === "folie" || (q.typ === "flagi" && !r.podpis.startsWith("kadra|orzel")) /* flagi 3D stoją obok malowanego orła */ || q.typ === "szaliki")) {
     const T = <K extends WarstwaOprawy["typ"]>(t: K) => r.warstwy.find((q): q is Extract<WarstwaOprawy, { typ: K }> => q.typ === t), mo = T("motyw"), hb = T("herb"), li = T("liczba"), tl = T("tlo");
     const ka = T("kartony"), Hs = ka ? Math.round(H * 0.62) : H; // dwupoziomowa: malowana płachta u góry, kartony pod nią
-    malujScene(g, W, Hs, gest, { haslo: T("napis")?.tekst ?? "", pas: T("kartony") ? undefined : r.pasDolny?.tekst, kolory: tl?.kolory ?? [mo?.kolor ?? "#1f4fa0", "#ffffff"], motyw: mo ? { ksztalt: mo.ksztalt, opis: mo.opis } : null, liczba: li?.tekst, herb: herbIm, chceHerb: !!hb || (!mo && !li), mala: w < 24 || w / h > 6.5, ziarno: hasz(r.podpis), styl: r.scena?.styl, tow: r.scena?.tow });
+    malujScene(g, W, Hs, gest, { haslo: T("napis")?.tekst ?? "", pas: T("kartony") ? undefined : r.pasDolny?.tekst, kolory: tl?.kolory ?? [mo?.kolor ?? "#1f4fa0", "#ffffff"], motyw: mo ? { ksztalt: mo.ksztalt, opis: mo.opis } : null, liczba: li?.tekst, herb: herbIm, chceHerb: !!hb || (!mo && !li), mala: w < 24 || w / h > 6.5, ziarno: hasz(r.podpis), styl: r.scena?.styl, tow: r.scena?.tow, uklad: r.scena?.uklad });
     tkanina(g, W, Hs, hasz(r.podpis)); if (ka) warstwa(g, W, H, ka, rnd, maTlo, () => undefined, null); tex.needsUpdate = true; return;
   }
+  if (r.scena?.flaga && !r.szalikiPas?.length) { malujFlageKadry(g, W, H, gest, r.warstwy.flatMap((q) => (q.typ === "napis" ? [q.tekst] : [])).join(" "), r.scena.flaga); tkanina(g, W, H, hasz(r.podpis)); tex.needsUpdate = true; return; } // biało-czerwone płachty kadry
   const dol = r.pasDolny ? (r.szalikiPas?.length ? 0.75 : 0.84) : 1, zLiczba = r.warstwy.some((q) => q.typ === "liczba"), kart = r.warstwy.some((q) => q.typ === "kartony") && maTlo;
   const dwa = r.warstwy.filter((q) => q.typ === "napis").length > 1;
   for (const x of ulozWarstwyOprawy(r.warstwy, W / H)) if (gest > 1 && x.typ === "napis") napisWielki(g, W, H, x.tekst, zLiczba ? 0.5 : x.x, zLiczba ? 0.7 : x.y, zLiczba ? 0.92 : x.maxSzer, kart ? 0.4 : zLiczba ? 0.34 : dwa && dol < 1 ? 0.4 : 0.56 /* dwa wiersze nad pasem dolnym (wędrująca) nie mogą na siebie zachodzić */, x.kolor, x.czcionka, kart ? 0.61 : dol); else if (gest > 1 && x.typ === "liczba") { const sz = Math.min(0.42, x.wys * x.tekst.length * 0.62 * (H / W)); napis(g, W, H, x.tekst, Math.max(sz / 2 + 0.02, Math.min(0.98 - sz / 2, x.x)), Math.min(x.y, 0.27), Math.min(x.wys, 0.46), x.kolor, "blok", undefined, 0.42); } else warstwa(g, W, H, x, rnd, maTlo, herb, flaga); // P6: motyw nigdy nie zasłania hasła

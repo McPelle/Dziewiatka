@@ -86,7 +86,7 @@ function sprawdzUbior(s: StanGry, id: string) {
       ok(!!u.nogi.nagolenniki, "D-nagolenniki", `${z.nazwisko}: brak nagolenników`);
       if (u.nogi.tasma) { ok(u.nogi.tasma.kolor === stz.getry, "D-tasma", `${z.nazwisko}: taśma ${u.nogi.tasma.kolor} na getrze ${stz.getry}`); STAT.tasma++; }
       // generatorKorkow: amator bez pary AG/TF/MG gra na sztucznej w lanych (dopasowanie „słabe”, realne w ligach okręgowych) — nigdy SG
-      if (naw === "sztuczna") { ok(u.nogi.buty.korki === "AG" || u.nogi.buty.korki === "TF" || (u.nogi.buty.korki === "FG" && u.nogi.buty.dopasowanie === "slabe"), "D-korki", `${z.nazwisko}: ${u.nogi.buty.korki} na sztucznej`); if (u.nogi.buty.korki === "FG") STAT.fgSzt = (STAT.fgSzt ?? 0) + 1; STAT.szt = (STAT.szt ?? 0) + 1; }
+      if (naw === "sztuczna") { ok(u.nogi.buty.korki === "AG" || u.nogi.buty.korki === "TF" || (u.nogi.buty.korki === "MG" && u.nogi.buty.dopasowanie === "dobre") || (u.nogi.buty.korki === "FG" && u.nogi.buty.dopasowanie === "slabe"), "D-korki", `${z.nazwisko}: ${u.nogi.buty.korki} na sztucznej`); if (u.nogi.buty.korki === "FG") STAT.fgSzt = (STAT.fgSzt ?? 0) + 1; STAT.szt = (STAT.szt ?? 0) + 1; }
       if (temp >= 30 && !z.bramkarz) ok(u.ubior.koszulka.rekaw === "krotki" && !u.ubior.termo, "D-upal", `${z.nazwisko}: warstwy w upale`);
       if (temp <= -5 && z.rezerwowy) ok(!!u.ubior.wierzch, "D-lawka", `${z.nazwisko}: rezerwowy bez kurtki w mrozie`);
       ok(km.nadruki.nazwiska ? u.nazwiskoNaPlecach === (z.nazwisko ?? null) : u.nazwiskoNaPlecach === null, "E-nazwisko", `${z.nazwisko}: nazwisko na plecach niezgodne z zasadą drużyny`);

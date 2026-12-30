@@ -1,7 +1,7 @@
 // Kultura trybun: młyn (sektor najzagorzalszych kibiców z gniazdowym, bębnem i megafonem), oflagowanie płotu
 // (flagi dzielnic, osiedli, fanklubów z okolicznych miejscowości, grup kibicowskich, zgód), oprawy i pirotechnika.
 // Dzielnice i miejscowości są prawdziwe; tam, gdzie dane mają PRAWDZIWE nazwy grup (grupyKibicow, flagiKibicow) — wiszą
-// prawdziwe, inaczej wygenerowane (gra nie przypisuje zachowań realnym grupom). Paczka P2 (zasada 40): każdy napis przechodzi
+// prawdziwe, inaczej samo płótno klubu (nazwa, barwy, herb). Paczka P2 (zasada 40): każdy napis przechodzi
 // przez napisFlagiDozwolony — bez nazw chuligańskich, przemocy, wulgaryzmów, polityki, religii i szyfrów. Wszystko stałe dla
 // klubu (z ziarna nazwy), więc te same flagi wiszą co mecz.
 import { MIASTA, odlegloscMiast } from "../data/miasta";
@@ -12,6 +12,8 @@ import { RELACJE_KIBICOW } from "../data/relacjeKibicow";
 import { flagiRealneKlubu, pierwszaDruzyna, wczytajFlagiKibicow } from "./flagiRealne";
 import { napisFlagiDozwolony, napisRealnyDozwolony } from "./kibiceRelacje/siec";
 import { druzynaKibicow } from "./kibiceRelacje/druzyna";
+import { kontekstReprezentacji } from "./generatorNaszywek/reprezentacje";
+import { flagiKadry } from "./flagiKadry";
 import type { FlagaRealna, FontFlagi, KsztaltFlagi, UkladFlagi } from "../data/flagiKibicowTypy";
 import { rnd } from "./losuj"; // P43: losowość meczu z ziarnem (poza meczem — Math.random)
 void wczytajFlagiKibicow(); // prawdziwe flagi (scripts/kibice/flagi) — osobna część paczki, ładowana w tle
@@ -72,14 +74,14 @@ const krot = (k: Klub) => k.nazwa.split(" ").filter((w) => w.length > 2 && !/^(K
 
 export type TypFlagi = "klub" | "ekipa" | "dzielnica" | "fanklub" | "grupa" | "zgoda" | "haslo";
 /** Wygląd prawdziwej flagi odczytany ze źródła (układ pól, kolory, kolor napisu, kształt, symbol) — rysuje ui/flagaRysunek.ts. */
-export interface WygladFlagi { u: UkladFlagi; k: string[]; n?: string; ks?: KsztaltFlagi; sym?: string; font?: FontFlagi }
+export interface WygladFlagi { u: UkladFlagi; k: string[]; n?: string; ks?: KsztaltFlagi; sym?: string; font?: FontFlagi; /** ze zdjęcia: proporcja, miejsce herbu, małe napisy, obwódka (data/flagiKibicowTypy) */ st?: "z"; pr?: number; hp?: string; g?: string; d?: string; o?: string; /** kadra: kolor drugiego wiersza (napis dzielony na dwa pasy) */ n2?: string; /** kadra: orzeł zamiast herbu klubu */ godlo?: boolean }
 export interface Flaga { tekst: string; typ: TypFlagi; kolory: [string, string]; kolory2?: [string, string] /* flaga zgody: druga połowa w barwach zgody */; wyglad?: WygladFlagi; realna?: boolean }
 const klucz = (t: string) => t.toUpperCase().replace(/^(FANKLUB|FAN CLUB|FC)\s+/, "").replace(/[^0-9A-ZĄĆĘŁŃÓŚŹŻ]/g, ""); // „FANKLUB WIZNA” = flaga „WIZNA”
 /** Prawdziwa flaga z danych → Flaga gry (kolory brzegowe dla starych rysowników: tło + pasy). */
 function flagaZDanych(f: FlagaRealna, kolory: [string, string]): Flaga {
   const k = f.k?.length ? f.k : f.typ === "ekipa" ? ["#0b0b0b", kolory[0]] : f.typ === "fanklub" ? [kolory[1], kolory[0]] : [kolory[0], kolory[1]];
   const u: UkladFlagi = f.u ?? (k.length >= 3 ? "pasy_poziom" : "obszycie");
-  return { tekst: f.t, typ: f.typ as TypFlagi, kolory: [k[0], k[1] ?? k[0]], wyglad: { u, k, n: f.n, ks: f.ks, sym: f.sym, font: f.font }, realna: true };
+  return { tekst: f.t, typ: f.typ as TypFlagi, kolory: [k[0], k[1] ?? k[0]], wyglad: { u, k, n: f.n, ks: f.ks, sym: f.sym, font: f.font, ...(f.st ? { st: f.st, pr: f.pr ?? { plot: 4, transparent: 6, sektorowka: 1.8, kij: 1.5 }[f.ks ?? "plot"], hp: f.hp ?? (f.sym === "herb" ? "L" : undefined), g: f.g, d: f.d, o: f.o } : {}) }, realna: true };
 }
 export interface KulturaTrybun { mlyn: string; gniazdowy: boolean; grupy: string[]; flagi: Flaga[]; pirotechnika: number /* 0–1 skłonność */; zgody?: string[]; realne?: boolean }
 
@@ -99,6 +101,11 @@ function sila(k: Klub) { return Math.max(0.05, (k.poziom <= 1 ? 1 : k.poziom <= 
  *  flagi i zgody pierwszej drużyny 1:1 (kibiceRelacje/druzyna.ts); natężenie (pirotechnika, gniazdowy) — z samego klubu rezerw,
  *  bo mecz rezerw ma swoją frekwencję i oprawy (silnik). */
 export function kulturaTrybun(s: StanGry, k: Klub, kolory?: [string, string]): KulturaTrybun {
+  const kr = kontekstReprezentacji(s), kod = kr?.kraje[k.id];
+  if (kr && kod) { // mecz reprezentacji: płótna kibiców z całego kraju (flagiKadry), bez flag zgód
+    const id = Object.keys(kr.kraje), mecz = kr.nrOpraw ?? `${kr.edycja?.id ?? ""}/${kr.nazwa ?? ""}/${Object.values(kr.kraje).join("-")}/${kr.rok ?? ""}`;
+    return { ...kulturaTrybunWlasna(s, k, kolory ?? barwyKlubu(k.nazwa)), flagi: flagiKadry({ kod, mecz, gosc: id[1] === k.id, rodzaj: kr.kat && kr.kat !== "A" ? "mlodziez" : "stadion", kluby: kod === "POL" ? Object.values(s.kluby) : [] }) };
+  }
   const m = druzynaKibicow(s, k);
   if (m !== k) { const w = kulturaTrybunWlasna(s, k, kolory ?? barwyKlubu(k.nazwa)), p = kulturaTrybunWlasna(s, m, kolory ?? barwyKlubu(m.nazwa)); return { ...p, pirotechnika: w.pirotechnika, gniazdowy: w.gniazdowy }; }
   return kulturaTrybunWlasna(s, k, kolory ?? barwyKlubu(k.nazwa));
@@ -115,58 +122,39 @@ function kulturaTrybunSurowa(s: StanGry, k: Klub, kolory: [string, string]): Kul
   const r = rng(k.nazwa + "trybuny"), sl = sila(k), K = krot(k);
   const pick = <T,>(a: T[]) => a[Math.floor(r() * a.length)];
   const mlyn = sl > 0.3 ? pick([`Młyn — Trybuna ${pick(["Północna", "Południowa", "Wschodnia", "Zachodnia"])}`, "Kocioł za bramką", `Sektor „${pick(["Gniazdo", "Kocioł", "Twierdza", "Ściana"])}”`]) : sl > 0.12 ? "Gniazdo przy bramie" : "Kibice przy barierce";
-  const rok = () => String(Math.floor(85 + r() * 35) % 100).padStart(2, "0");
-  const dz = DZIELNICE[k.miasto] ?? [];
-  const nGrup = sl > 0.6 ? 4 : sl > 0.35 ? 3 : sl > 0.18 ? 2 : sl > 0.1 ? 1 : 0;
-  const wzory = [() => `Ultras ${K}`, () => `${dz.length ? pick(dz) : k.miasto} Boys '${rok()}`, () => `Młoda Załoga '${rok()}`, () => `${pick(["North", "South", "East", "West"])} Side ${K}`, () => `Old Boys ${rok()}`, () => `Fanatics ${k.miasto}`, () => `${K} Crew '${rok()}`];
-  const grupy = [...new Set(Array.from({ length: nGrup }, () => pick(wzory)()))];
-  // fanklub z okolicznych miejscowości (do ~45 km)
-  const okolica = [...okolicaMiasta(k.miasto)].sort(() => r() - 0.5);
-  const nFlag = Math.round(2 + sl * 32); // duże sceny: 30+ flag na płotach młyna
-  const flagi: Flaga[] = [{ tekst: k.nazwa.toUpperCase(), typ: "klub", kolory }];
-  for (const d of [...dz].sort(() => r() - 0.5).slice(0, Math.min(dz.length, Math.ceil(nFlag * 0.35)))) flagi.push({ tekst: d.toUpperCase(), typ: "dzielnica", kolory });
-  for (const m of okolica.slice(0, Math.ceil(nFlag * 0.35))) flagi.push({ tekst: `FANKLUB ${m.toUpperCase()}`, typ: "fanklub", kolory: [kolory[1], kolory[0]] });
-  for (const g of grupy) flagi.push({ tekst: g.toUpperCase(), typ: "grupa", kolory: ["#111111", kolory[0]] });
-  if (sl > 0.15) flagi.push({ tekst: pick([`ZAWSZE WIERNI ${K.toUpperCase()}`, `${k.miasto.toUpperCase()} TO MY`, "WIERNI DO KOŃCA", `DUMA ${k.miasto.toUpperCase()}`, `${K.toUpperCase()} PONAD WSZYSTKO`]), typ: "haslo", kolory });
-  // flagi zgód i układów (pół na pół w barwach obu klubów) — wiszą obok flag klubu
+  // 2.2.0 (FL1, decyzja gracza): nic zmyślonego — klub bez flag w źródłach ma tylko własne płótna z nazwą, barwami i herbem (bez grup, osiedli, fanklubów i haseł).
+  // MODEL liczby: klasa B i C 0–2, okręgowa i A 1–3, wyżej 3.
+  const grupy: string[] = [], ileW = k.poziom >= 9 ? Math.floor(r() * 3) : k.poziom >= 7 ? 1 + Math.floor(r() * 3) : 3, nazwy = [...new Set([k.nazwa.toUpperCase(), K.toUpperCase(), (k.miasto || k.nazwa).toUpperCase()])];
+  const flagi: Flaga[] = nazwy.slice(0, ileW).map((tekst, i) => ({ tekst, typ: "klub", kolory: i % 2 ? [kolory[1], kolory[0]] : kolory }));
+  // flagi zgód i układów: same nazwy obu klubów (pół na pół w barwach obu klubów) — wiszą obok flag klubu
   const flagiZgod: Flaga[] = RELACJE_KIBICOW.filter((r) => r.typ !== "kosa" && (r.a === k.nazwa || r.b === k.nazwa)).slice(0, 4).map((r) => {
     const inny = r.a === k.nazwa ? r.b : r.a;
-    return { tekst: `${r.typ === "zgoda" ? "ZGODA" : "UKŁAD"} ${krot(k).toUpperCase()} – ${inny.split(" ").filter((w) => w.length > 2)[0]?.toUpperCase() ?? inny.toUpperCase()}`, typ: "zgoda" as TypFlagi, kolory, kolory2: barwyKlubu(inny) };
+    return { tekst: `${krot(k).toUpperCase()} – ${inny.split(" ").filter((w) => w.length > 2)[0]?.toUpperCase() ?? inny.toUpperCase()}`, typ: "zgoda" as TypFlagi, kolory, kolory2: barwyKlubu(inny) };
   }).filter((f, i, a) => a.findIndex((x) => x.tekst === f.tekst) === i); // jedna flaga na ten sam napis
   const p1 = pierwszaDruzyna(k.nazwa), rezerwa = !!p1 && !GRUPY_KIBICOW[k.nazwa]; // rezerwy dziedziczą flagi pierwszej drużyny
   const real = GRUPY_KIBICOW[k.nazwa] ?? (p1 ? GRUPY_KIBICOW[p1] : undefined);
-  const fr = flagiRealneKlubu(k.nazwa);
+  /* wiszą tylko płótna, których wygląd odczytano ze zdjęcia (st „z”); sama nazwa grupy z karty albo spisu nie jest napisem na fladze (decyzja gracza 30.12.2026) */ const wszystkie = flagiRealneKlubu(k.nazwa), fr = wszystkie?.filter((f) => f.st);
   if (fr?.length) {
     // prawdziwe flagi (napis, barwy, układ ze źródeł) — bez flag wymyślonych: ekipy, klub, grupy, hasła, fankluby, potem zgody
     const juz = new Set<string>(), fl: Flaga[] = [];
     const z = fr.map((f) => flagaZDanych(f, kolory)), wg = (t: string) => z.filter((f) => f.typ === t);
     const zKlucz = new Map(z.map((f) => [klucz(f.tekst), f])); // ten sam napis z grupyKibicow.ts → wersja z wyglądem ze źródła
-    const dodaj = (f0: Flaga) => { const x = klucz(f0.tekst), f = zKlucz.get(x) ?? f0; if (x && !juz.has(x)) { juz.add(x); fl.push(f); } };
+    const dodaj = (f0: Flaga) => { if (f0.wyglad?.st) { if (!fl.includes(f0)) { fl.push(f0); juz.add(klucz(f0.tekst)); } return; } /* ta sama miejscowość może mieć kilka różnych płócien ze zdjęć */ const x = klucz(f0.tekst), f = zKlucz.get(x) ?? f0; if (x && !juz.has(x)) { juz.add(x); fl.push(f); } };
     for (const f of wg("ekipa")) dodaj(f);
-    for (const g of real?.chuligani ?? []) dodaj({ tekst: g.toUpperCase(), typ: "ekipa", kolory: ["#0b0b0b", kolory[0]], realna: true });
+    if (!fl.length) for (const f of wg("grupa").slice(0, 2)) dodaj(f); /* główna flaga grupy zawsze na początku */
     for (const f of wg("klub")) dodaj(f);
     // bez dopisanej flagi z nazwą klubu — na płocie tylko flagi ze źródeł
     for (const f of [...wg("grupa"), ...wg("haslo"), ...wg("dzielnica")]) dodaj(f);
-    for (const g of [...(real?.ultras ?? []), ...(real?.flagi ?? [])]) dodaj({ tekst: g.toUpperCase(), typ: "grupa", kolory: ["#111111", kolory[0]], realna: true });
     for (const f of wg("fanklub")) dodaj(f);
-    for (const g of real?.fanklub ?? []) dodaj({ tekst: g.toUpperCase(), typ: "fanklub", kolory: [kolory[1], kolory[0]], realna: true });
-    for (const n of s.noweFlagi?.[k.nazwa] ?? []) dodaj({ tekst: n.tekst, typ: n.typ as TypFlagi, kolory: n.typ === "grupa" ? ["#111111", kolory[0]] : kolory });
-    const gr = [...(real?.ultras ?? []), ...(real?.chuligani ?? []), ...fr.filter((f) => f.typ === "ekipa" || f.typ === "grupa").map((f) => f.t)];
+    const gr = [...(real?.ultras ?? []), ...(real?.chuligani ?? []), ...wszystkie!.filter((f) => f.typ === "ekipa" || f.typ === "grupa").map((f) => f.t)];
     return { mlyn: real?.trybuna?.[0] ? `Młyn — ${real.trybuna[0]}` : mlyn, gniazdowy: rezerwa ? sl > 0.18 : true, grupy: gr.length ? [...new Set(gr)] : grupy, flagi: [...fl.slice(0, 2), ...flagiZgod, ...fl.slice(2)].slice(0, 46), pirotechnika: rezerwa ? Math.min(0.9, sl * 1.1) : Math.min(0.9, Math.max(0.35, sl * 1.1)), zgody: real?.zgody, realne: true };
   }
-  if (real) {
-    // prawdziwe nazwy z danych: trybuna, grupy (ultras + ekipy), fankluby, zgody — flagi na płocie
-    const gr = [...(real.ultras ?? []), ...(real.chuligani ?? [])];
-    // flagi ekip chuligańskich wiszą ZAWSZE — na każdym meczu klubu (u siebie i w klatce gości), jako pierwsze
-    const fl: Flaga[] = [...(real.chuligani ?? []).map((g) => ({ tekst: g.toUpperCase(), typ: "ekipa" as TypFlagi, kolory: ["#0b0b0b", kolory[0]] as [string, string], realna: true })), { tekst: k.nazwa.toUpperCase(), typ: "klub", kolory }];
-    for (const g of real.ultras ?? []) fl.push({ tekst: g.toUpperCase(), typ: "grupa", kolory: ["#111111", kolory[0]], realna: true });
-    for (const f of real.flagi ?? []) fl.push({ tekst: f.toUpperCase(), typ: "grupa", kolory, realna: true });
-    for (const f of real.fanklub ?? []) fl.push({ tekst: f.toUpperCase(), typ: "fanklub", kolory: [kolory[1], kolory[0]], realna: true });
-    // bez wymyślonych flag dzielnic i fanklubów z okolicy — klub ma prawdziwe (dane z grupyKibicow.ts)
-    for (const n of s.noweFlagi?.[k.nazwa] ?? []) fl.push({ tekst: n.tekst, typ: n.typ as TypFlagi, kolory: n.typ === "grupa" ? ["#111111", kolory[0]] : kolory });
-    return { mlyn: real.trybuna?.[0] ? `Młyn — ${real.trybuna[0]}` : mlyn, gniazdowy: rezerwa ? sl > 0.18 : true, grupy: gr.length ? gr : grupy, flagi: [...fl.slice(0, 2), ...flagiZgod, ...fl.slice(2)].slice(0, 46), pirotechnika: rezerwa ? Math.min(0.9, sl * 1.1) : Math.min(0.9, Math.max(0.35, sl * 1.1)), zgody: real.zgody, realne: true };
+  if (real || wszystkie?.length) {
+    // nazwy grup są znane, ale żadnego płótna nie potwierdzono zdjęciem — wiszą płótna klubu
+    const gr = [...(real?.ultras ?? []), ...(real?.chuligani ?? []), ...(wszystkie ?? []).filter((f) => f.typ === "ekipa" || f.typ === "grupa").map((f) => f.t)], fl = flagi;
+    return { mlyn: real?.trybuna?.[0] ? `Młyn — ${real?.trybuna[0]}` : mlyn, gniazdowy: rezerwa ? sl > 0.18 : true, grupy: gr.length ? [...new Set(gr)] : grupy, flagi: [...fl.slice(0, 2), ...flagiZgod, ...fl.slice(2)].slice(0, 46), pirotechnika: rezerwa ? Math.min(0.9, sl * 1.1) : Math.min(0.9, Math.max(0.35, sl * 1.1)), zgody: real?.zgody, realne: true };
   }
-  const lista = [...flagi.slice(0, Math.max(1, nFlag + 1)), ...(s.noweFlagi?.[k.nazwa] ?? []).map((n) => ({ tekst: n.tekst, typ: n.typ as TypFlagi, kolory: (n.typ === "grupa" ? ["#111111", kolory[0]] : kolory) as [string, string] }))];
+  const lista = flagi;
   return { mlyn, gniazdowy: sl > 0.18, grupy, flagi: [...lista.slice(0, 1), ...flagiZgod, ...lista.slice(1)].slice(0, 46), pirotechnika: Math.min(0.9, sl * 1.1) };
 }
 
@@ -196,6 +184,5 @@ export function noweFlagiTydzien(s: StanGry, k: Klub): string | null {
   ].filter((x) => !ist.has(x.tekst));
   if (!kandydaci.length) return null;
   const n = kandydaci[Math.floor(rnd() * kandydaci.length)];
-  (s.noweFlagi ??= {})[k.nazwa] = [...(s.noweFlagi[k.nazwa] ?? []), { tekst: n.tekst, typ: n.typ, sezon: s.sezon }];
-  return `🚩 Nowa flaga na płocie ${k.nazwa}: „${n.tekst}” — ${n.opis}.`;
+  void n; return null; // 2.2.0 (FL1): gra nie dopisuje zmyślonych flag; losowania zostają, żeby przebieg kariery z tym samym ziarnem się nie zmienił
 }

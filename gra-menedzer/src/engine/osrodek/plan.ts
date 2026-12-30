@@ -25,7 +25,8 @@ export interface BoiskoOsrodka {
 }
 export type RodzajBudynku = "kontener" | "barak" | "szatnia" | "klubowy" | "centrum" | "silownia" | "internat" | "wiata" | "magazyn" | "trybunka" | "portiernia" | "wieza" | "odnowa";
 export interface BudynekOsrodka { rodzaj: RodzajBudynku; nazwa: string; x: number; z: number; w: number; d: number; h: number; pietra: number; rot?: number; przeszklony?: boolean; herb?: boolean }
-export type RodzajSprzetu = "pacholek" | "talerzyk" | "tyczka" | "manekin" | "bramkaPrzenosna" | "minibramka" | "pilka" | "workPilek" | "drabinka" | "plotek" | "rebounder" | "kamizelki" | "bidon";
+export type RodzajSprzetu = "pacholek" | "talerzyk" | "tyczka" | "manekin" | "bramkaPrzenosna" | "minibramka" | "pilka" | "workPilek" | "drabinka" | "plotek" | "rebounder" | "kamizelki" | "bidon"
+  | "maszynaPilek" | "murMechaniczny" | "stojakGPS" | "tablicaTaktyczna" | "sanki" | "opona" | "malowarka";
 export interface SprzetOsrodka { rodzaj: RodzajSprzetu; x: number; z: number; rot: number; kolor?: string }
 export type Ogrodzenie = "brak" | "siatkaNiska" | "siatka" | "panele" | "panele+oslony" | "mur";
 export interface PlanOsrodka {
@@ -84,6 +85,41 @@ function rozstawSprzet(sesja: Sesja, b: BoiskoOsrodka, r: () => number, ile: num
   dodaj("workPilek", -6, -sz / 2 - 1.6); dodaj("kamizelki", -3, -sz / 2 - 1.6, 0, kol);
   for (let i = 0; i < 6; i++) dodaj("bidon", 2 + i * 0.35, -sz / 2 - 1.5);
   return o;
+}
+
+/** Sprzęt stały według szczebla (paczka 5): maszyna do podań i mechaniczny mur tylko w zawodowstwie, kamizelki GPS
+ * od I ligi (i tam, gdzie baza ≥ 3), sanki do sprintów z obciążeniem, a w niższych ligach opony, malowarka do linii i tablica na sztaludze. */
+function sprzetSzczebla(sz: PlanOsrodka["szczebel"], p: number, b: number, g: BoiskoOsrodka, r: () => number): { sprzet: SprzetOsrodka[]; legenda: PlanOsrodka["legenda"]; ciek: string[] } {
+  const o: SprzetOsrodka[] = [], leg: PlanOsrodka["legenda"] = [], ciek: string[] = [];
+  const { x: bx, z: bz, dl, sz: sw } = g, zaLinia = bz - sw / 2 - 1.9; // między linią a ogrodzeniem, obok ławek (x = ±9 m, szer. 5 m)
+  const add = (rodzaj: RodzajSprzetu, x: number, z: number, rot = 0, kolor?: string) => o.push({ rodzaj, x: bx + x, z: zaLinia === z ? z : bz + z, rot, kolor });
+  const zawod = sz === "elita" || sz === "centralny";
+  const maszyny = sz === "elita" ? 2 : sz === "centralny" && (p <= 2 || b >= 3) ? 1 : 0;
+  for (let i = 0; i < maszyny; i++) add("maszynaPilek", (i ? -1 : 1) * (dl / 2 - 30), sw / 2 - 10 - i * 6, i ? 0 : Math.PI);
+  leg.push({ nazwa: "Maszyna do podań i dośrodkowań", jest: maszyny > 0, wymog: "I liga lub baza poz. 3" });
+  const mur = sz === "elita" || (sz === "centralny" && b >= 4);
+  if (mur) add("murMechaniczny", -(dl / 2 - 20.5), -4, 0);
+  leg.push({ nazwa: "Mechaniczny mur do rzutów wolnych", jest: mur, wymog: "baza poz. 4" });
+  const gps = p <= 2 || (zawod && b >= 3);
+  if (gps) add("stojakGPS", 5.2, zaLinia, 0);
+  leg.push({ nazwa: "Kamizelki GPS na stojaku z ładowarką", jest: gps, wymog: "I liga lub baza poz. 3" });
+  const tablica = sz !== "wies";
+  if (tablica) add("tablicaTaktyczna", -13, zaLinia, 0, sz === "amator" ? "#d9dccf" : "#eef0f2");
+  const sanki = sz === "elita" ? 4 : sz === "centralny" ? 2 : sz === "regionalny" && b >= 2 ? 1 : 0;
+  for (let i = 0; i < sanki; i++) add("sanki", -dl * 0.1 + i * 3, sw / 2 - 2.5, Math.PI / 2, i % 2 ? "#e23a3a" : "#1d2228");
+  if (sanki) leg.push({ nazwa: `Sanki do sprintów z obciążeniem (${sanki})`, jest: true });
+  const opony = sz === "wies" ? 3 + Math.floor(r() * 3) : sz === "amator" ? 4 : sz === "regionalny" ? 4 : 0;
+  for (let i = 0; i < opony; i++) add("opona", dl * 0.18 + i * 1.6, sw / 2 - 4 + (i % 2) * 0.7, 0, "#1d1f22");
+  if (opony) leg.push({ nazwa: "Stare opony do skipów i wieloskoków", jest: true });
+  const malowarka = p >= 4;
+  if (malowarka) add("malowarka", -dl / 2 - 3, sw / 2 + 2.5, 0.4);
+  if (malowarka) leg.push({ nazwa: "Malowarka do linii (wapno lub farba)", jest: true });
+  if (sz === "elita") ciek.push("Maszyna do podań posyła dośrodkowania raz za razem z tej samej strefy, aż napastnik ma dość.");
+  if (mur) ciek.push("Mechaniczny mur skacze sam, na sygnał z pilota — wykonawca rzutów wolnych ćwiczy przeciw „żywemu” murowi bez ryzyka kontuzji.");
+  if (gps) ciek.push("Kamizelki GPS ładują się na stojaku przy ławce — trener przygotowania motorycznego widzi przebiegnięte metry jeszcze w trakcie zajęć.");
+  if (opony) ciek.push("Stare opony z warsztatu sponsora służą do skipów i wieloskoków — w niższych ligach to najtańsza siłownia.");
+  if (malowarka && sz !== "regionalny") ciek.push("Linie maluje gospodarz obiektu malowarką z wapnem w dniu meczu — po deszczu trzeba poprawiać w przerwie.");
+  return { sprzet: o, legenda: leg, ciek };
 }
 
 /** Plan ośrodka treningowego klubu. `s` — świat (dla klubu gracza: trwające budowy, data, ukierunkowanie treningu). */
@@ -169,6 +205,7 @@ export function planOsrodka(s: Pick<StanGry, "mojKlub" | "sezon"> & Partial<Pick
   const sprzet = rozstawSprzet(wies && b === 0 && sesja === "stałe fragmenty" ? "rondo i gierki" : sesja, glowne, r, limit, barwy[0]);
   // bramki przenośne odstawione przy linii bocznej + na boisku akademii pachołki
   if (!wies) { const B = boiska.find((x) => x.id === "B") ?? glowne; for (let i = 0; i < (b >= 2 ? 4 : 2); i++) sprzet.push({ rodzaj: "bramkaPrzenosna", x: B.x - 20 + i * 8, z: B.z + B.sz / 2 + 3.5, rot: Math.PI / 2 }); }
+  const stale = sprzetSzczebla(sz, p, b, glowne, losSiatki("sprzet:" + klub.nazwa)); sprzet.push(...stale.sprzet); legenda.push(...stale.legenda); ciek.push(...stale.ciek); // osobny los: reszta ośrodka bez zmian w starych karierach
   const D = boiska.find((x) => x.akademia); if (D) for (let i = 0; i < 10; i++) sprzet.push({ rodzaj: "talerzyk", x: D.x - 15 + i * 3, z: D.z + (i % 2 ? 4 : -4), rot: 0, kolor: "#f2d21b" });
 
   // ——— parking, ogrodzenie, otoczenie ———

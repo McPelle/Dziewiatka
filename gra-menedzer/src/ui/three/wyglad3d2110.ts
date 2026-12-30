@@ -12,7 +12,7 @@
 //   • tatuaże na łydce i szyi — naklejka cylindryczna na skórze (ten sam generator wzorów co przedramiona: tatuaze3d).
 import * as THREE from "three";
 import { KATY, ksztaltTulei, ochraniaczKolana3d, ochraniaczLokcia3d, trojkatyKonczyny, Tuleja } from "./tuleja3d";
-import { uniformOpaski } from "./bielizna3d";
+import { malowanaOpaska, uniformOpaski, zdejmijMalowana } from "./bielizna3d";
 import { DOPAS_S, DOPAS_T, glowaKart4k, wagiTozsamosci, przyczepDoGlowy, siatkaOpaskiModelu } from "./wlosy/wlosyModelu"; // 2.1.13: opaska na włosy jak na portrecie
 import { BRZEG_GETRA_Y, type Rig } from "./pilkarzModel";
 import { profil, materialPierscienia, type UniformyOpaski } from "./opaski3d"; // 2.1.14: frotki i bandaże — ten sam pierścień i rysunek co opaski na ochraniaczach
@@ -937,8 +937,8 @@ function geometriaOpaskiKapitana(zr: THREE.BufferGeometry, t0: number, t1: numbe
       for (let dk = -6; dk <= 6; dk++) { const m = zb[(k0 + dk + NA) % NA], g = 1 - Math.abs(dk) / 7; for (let c = 0; c < 4; c++) { const w = KSW.getComponent(i, c); if (w > 0) m.set(KSI.getComponent(i, c), (m.get(KSI.getComponent(i, c)) ?? 0) + w * g); } } }
     for (let k = 0; k < NA; k++) { const m = new Map<number, number>(); for (let dk = -8; dk <= 8; dk++) for (const [b, w] of zb[(k + dk + NA) % NA]) m.set(b, (m.get(b) ?? 0) + w);
       const tp = [...m].sort((x, y) => y[1] - x[1]).slice(0, 4), su = tp.reduce((s2, x) => s2 + x[1], 0); if (su > 0) wagiK[k] = [[0, 1, 2, 3].map((c) => tp[c]?.[0] ?? 0), [0, 1, 2, 3].map((c) => (tp[c] ? tp[c][1] / su : 0))]; } }
-  // 2.2.0: od strony pachy rękaw idzie już za tułowiem — taśma brała te wagi i zwijała się w drzazgi; tam trzyma się ramienia jak reszta obręczy (w pełni do ±63° od pachy, płynnie do ±130°)
-  const podPacha = (k: number, w: [number[], number[]] | null): [number[], number[]] | null => { const a = (k / NA) * 2 * Math.PI - Math.PI, d = Math.abs(((a - Math.PI / 2 + 3 * Math.PI) % (2 * Math.PI)) - Math.PI), u = d > 2.3 ? 0 : 0.5 + 0.5 * Math.cos((Math.PI * Math.max(0, d - 1.1)) / 1.2); if (!w || u <= 0) return w;
+  // 2.2.0: od strony pachy rękaw idzie już za tułowiem — taśma brała te wagi i zwijała się w drzazgi; tam trzyma się ramienia jak reszta obręczy (w pełni do ±40° od pachy, płynnie do ±69° — dalej wagi rękawa, żeby bryła zgadzała się z nadrukiem na tkaninie)
+  const podPacha = (k: number, w: [number[], number[]] | null): [number[], number[]] | null => { const a = (k / NA) * 2 * Math.PI - Math.PI, d = Math.abs(((a - Math.PI / 2 + 3 * Math.PI) % (2 * Math.PI)) - Math.PI), u = d > 1.2 ? 0 : 0.5 + 0.5 * Math.cos((Math.PI * Math.max(0, d - 0.7)) / 0.5); if (!w || u <= 0) return w;
     const m = new Map<number, number>(); w[0].forEach((b, c) => m.set(b, (m.get(b) ?? 0) + w[1][c] * (1 - u))); const cel = kosciRamienia ? wk0 : top.map(([b, x]) => [b, x / suma] as [number, number]); for (const [b, x] of cel) m.set(b, (m.get(b) ?? 0) + x * u);
     const tp = [...m].sort((x, y) => y[1] - x[1]).slice(0, 4), su = tp.reduce((q, x) => q + x[1], 0) || 1; return [[0, 1, 2, 3].map((c) => tp[c]?.[0] ?? 0), [0, 1, 2, 3].map((c) => (tp[c] ? tp[c][1] / su : 0))]; };
   // wagi zewnętrznej strony ręki (sama ręka, bez tułowia)
@@ -1038,7 +1038,7 @@ export function opaskaKapitana3D(rig: Rig, o0: OpaskaKapitana3D | null, lekka: b
     znak: o0.znak ? { ...o0.znak, kolor: r.kolor.toLowerCase() === o0.kolor.toLowerCase() ? o0.znak.kolor : tonWTon(r.kolor, 0.1) } : undefined, znaki: o0.znaki }; })() : o0;
   for (const sm of czesciSiatki(rig, ["Koszulka"])) { for (const st of sm.children.filter((c) => /^(opaskaKapitana2115|opaskaDruga2118)(Cien)?$/.test(c.name))) sm.remove(st);
     for (const st of sm.parent?.children.filter((c) => /^(opaskaKapitana2115|opaskaDruga2118)Plan[12]$/.test(c.name)) ?? []) { sm.parent!.remove(st); ((st as THREE.Mesh).material as THREE.Material).dispose(); } }
-  for (const sm of czesciSiatki(rig, ["Koszulka"])) uniformOpaski(sm.material as THREE.Material).value.set(0, 0); // maska rękawu tylko tam, gdzie opaska jest
+  for (const sm of czesciSiatki(rig, ["Koszulka"])) { uniformOpaski(sm.material as THREE.Material).value.set(0, 0); zdejmijMalowana(sm.material as THREE.Material); } // maska rękawu tylko tam, gdzie opaska jest
   // 2.1.18: druga opaska (żałobna drużyny albo własna z kreatora) — ta sama bryła: u kapitana na prawym ramieniu, inaczej na lewym
   if (druga) opaskaNaRamie3D(rig, { kolor: druga.kolor, napis: "" }, o ? -1 : 1, "opaskaDruga2118", lekka);
   if (o) opaskaNaRamie3D(rig, o, 1, "opaskaKapitana2115", lekka);
@@ -1194,6 +1194,8 @@ function opaskaNaRamie3D(rig: Rig, o: OpaskaKapitana3D, zn: 1 | -1, nazwa: strin
   // 2.2.0: przy pasze taśma leży za tkaniną tułowia także w głębi obrazu (do 9 mm) — klatka zasłania ją gładką linią, bez poszarpanego rogu
   { const pop = m.onBeforeCompile.bind(m), kl = m.customProgramCacheKey.bind(m); m.onBeforeCompile = (sh, ren) => { pop(sh, ren); sh.vertexShader = sh.vertexShader.replace("#include <project_vertex>", `#include <project_vertex>
 { float dP = abs(fract(uv.x - 0.25) - 0.5) * 6.2832; vec4 dalej = projectionMatrix * (mvPosition - vec4(0.0, 0.0, 0.009 * (1.0 - smoothstep(0.7, 1.9, dP)), 0.0)); gl_Position.z = dalej.z / dalej.w * gl_Position.w; }`); }; m.customProgramCacheKey = () => `${kl()}|opPacha1`; }
+  const maluj = !lekka && nazwa === "opaskaKapitana2115";
+  if (maluj) m.visible = false; // z bliska rysuje ją sama tkanina rękawa; bryła (kształt, pomiary) zostaje dla dalszych planów
   skorowany(rig, "Koszulka", g, m, nazwa);
   { const op = sm.children.find((c) => c.name === nazwa) as THREE.SkinnedMesh | undefined; if (op && g.odswiez) { const f = g.odswiez; op.onBeforeRender = () => f(); } }
   // G59 (B/C): miękki cień pod krawędzią na rękawie — gradient alfy po v, bez zapisu głębi, przed rękawem o włos
@@ -1206,7 +1208,9 @@ function opaskaNaRamie3D(rig: Rig, o: OpaskaKapitana3D, zn: 1 | -1, nazwa: strin
     if (oc) { oc.renderOrder = 1; if (gcw.odswiez) { const f = gcw.odswiez; oc.onBeforeRender = () => f(); } } }
   if (!lekka) opaskaPlanow(rig, sm, g, tex, o.kolor, nazwa);
   // 2.1.18: pod opaską shader nie odsuwa rękawa (maska aOpaska × uOpaska) — rękaw dociśnięty, bez przebić w ruchu
-  for (const k of czesciSiatki(rig, ["Koszulka"])) { const mm = k.material as THREE.Material; uniformOpaski(mm).value.setComponent(zn > 0 ? 0 : 1, 1); }
+  for (const k of czesciSiatki(rig, ["Koszulka"])) { const mm = k.material as THREE.Material; uniformOpaski(mm).value.setComponent(zn > 0 ? 0 : 1, 1);
+    // 2.2.0: nadruk na tkaninie rękawa (bielizna3d.malowanaOpaska); żałobna i własna (bez nadruku) zostają samą bryłą
+    const pr = g0.userData.pierscien as PierscienOpaski | undefined; if (maluj && tex && pr) { const os = osRamieniaGornego(sm.skeleton) ?? OS_RAMIENIA, u = malowanaOpaska(mm); u.uOpTex.value = tex; u.uOpStrona.value = zn; u.uOpO.value.copy(os.O); u.uOpX1.value.copy(os.X1); u.uOpX2.value.copy(os.X2); u.uOpC.value.set(pr.c1, pr.c2); } }
   { const op = sm.children.find((c) => c.name === nazwa) as THREE.Mesh | undefined; if (op) { op.userData.pomiarPamieci = pomiarPamieciOpaski(op, typeof performance !== "undefined" ? performance.now() - t0b : 0);
     if (typeof window !== "undefined") (window as unknown as { __opaskaPamiec?: unknown }).__opaskaPamiec = op.userData.pomiarPamieci; } }
 }

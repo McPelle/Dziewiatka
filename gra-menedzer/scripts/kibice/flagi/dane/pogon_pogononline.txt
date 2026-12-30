@@ -1,0 +1,44 @@
+# Pogoń Szczecin — flagi odczytane ze zdjęć galerii https://www.pogononline.pl/index.php/galeria/flagi (odczyt 30.12.2026; zdjęcia bez dat, głównie lata 2000–2010)
+# plik ; napis ; typ ; pola ; kolor napisu ; układ ; proporcja ; krój ; herb ; góra ; dół ; obwódka. D bordo, E granat Pogoni. Pominięte: podobizny osób, symbole polityczne, płótna innych klubów.
+lads_from_szczecin;LADS FROM SZCZECIN;ekipa;C;B;gladka;9;;L;;;
+mlode_wilki;Młode Wilki;grupa;E,D;Z;pasy_poziom;5;gotyk;S5;POGOŃ NAS JEDNOCZY;;C
+duma_pomorza_nowa;DUMA POMORZA;haslo;E,D,E,D,E,D;Z;pasy_pion;4;pedzel;L;;;
+duma_pomorza_stara;DUMA POMORZA;haslo;E;Z;gladka;3.6;pedzel;;;;
+chlopaki_z_przedmiescia;CHŁOPAKI Z PRZEDMIEŚCIA SKAZANI NA POGOŃ;haslo;E,D;B;pasy_poziom;4.4;;L;;;
+granatowo_bordowi;GRANATOWO-BORDOWI;haslo;Z;E;gladka;11;;;;;
+szczecin;SZCZECIN;klub;D;B;gladka;2.4;gotyk;L;;;E
+fc_gryfino;FAN CLUB GRYFINO;fanklub;D,E,D;B;pasy_poziom;1.35;;S8;;;E
+fan_club_pogon;FAN CLUB POGOŃ;fanklub;E,D,E,D,E,D;Z;pasy_pion;1.8;;;;;
+jedno_serce;JEDNO SERCE JEDEN KLUB;haslo;E,D,E,D,E,D;Z;pasy_pion;5.8;;S12;;;
+klub_sympatykow;KLUB SYMPATYKÓW;fanklub;D,E;Z;ramka;3.3;;P;;POGONI SZCZECIN;
+mks_pogon_1;MKS Pogoń;klub;E,D,E;Z;pasy_poziom;3.3;skrypt;;;;
+mks_pogon_2;MKS POGOŃ;klub;D,E,D,E,D,E;Z;pasy_pion;2;;;;;
+mks_pogon_szczecin;MKS POGOŃ SZCZECIN;klub;E,D,E,D,E,D,E,D;Z;pasy_pion;10;gotyk;;;;
+pogon_nasza_duma;POGOŃ NASZA DUMA;fanklub;E,D;Z;pasy_poziom;2.6;;;;FAN CLUB TRZEBIATÓW;
+pogon_szczecin_1948;POGOŃ SZCZECIN;klub;D,E,D,E,D,E;Z;pasy_pion;5.4;;;;1948;
+pogon_szczecin_bc;POGOŃ SZCZECIN;klub;B,R;R;pasy_poziom;10;;L;;;B
+pogon_szachownica;POGOŃ SZCZECIN;klub;E,D;Z;szachownica;6.6;;;;;C
+police_1;POLICE;fanklub;B,R;C;pasy_poziom;3.4;;;;;B
+police_2;POLICE;fanklub;E,D;Z;pasy_poziom;2.8;;;;;
+ultramarines;ULTRAMARINES;grupa;G;D;gladka;4.6;gotyk;LP;;;Z
+zacheta;ZACHĘTA;fanklub;E,D,E;Z;pasy_poziom;2.8;;;MIŁOŚĆ DO POGONI JEST NASZYM LOSEM;ZWYCIĘSTWO NASZĄ NADZIEJĄ;
+brygada_ultras;Brygada Ultras;grupa;E;B;gladka;5.4;gotyk;S7;;;
+portowcy_1;PORTOWCY;grupa;D,E,D;Z;pasy_poziom;2.1;;;;;
+portowcy_2;PORTOWCY;grupa;E,D;Z;szachownica;3.5;;;;;
+fc_kamien_pomorski;POGOŃ;fanklub;E,D,E,D,E;Z;pasy_pion;2.3;gotyk;;FAN CLUB;KAMIEŃ POMORSKI;
+fc_swinoujscie_1;FAN CLUB POGOŃ;fanklub;E,E,D;B;pasy_poziom;1.15;;;;ŚWINOUJŚCIE;
+fc_swinoujscie_2;FAN CLUB ŚWINOUJŚCIE;fanklub;D,E;Z;pasy_poziom;1.05;;;;;
+pogon_szczecin_got;Pogoń Szczecin;klub;E,D;Z;szachownica;6.6;gotyk;S6;;;
+stad_jestesmy;POGOŃ SZCZECIN;klub;E,D;Z;pol_pion;9.4;;L;BYLIŚMY TU I ZAWSZE BĘDZIEMY;STĄD JESTEŚMY;
+pogodno;POGOŃ;dzielnica;E,D,E;Z;pasy_poziom;1.55;;P;;TILL I DIE POGODNO;
+wilki_morskie;WILKI MORSKIE;grupa;D,E,D,E,D,E;Z;pasy_pion;6.6;;;MORSKI KLUB SPORTOWY;;C
+fc_police;Fan Club Police;fanklub;B,D;C;ramka;4;gotyk;;;;
+jestesmy_zawsze_tam;JESTEŚMY ZAWSZE TAM GDZIE NASZA POGOŃ GRA;haslo;E,D;Z;pasy_poziom;4.6;;L;;;
+goleniow;GOLENIÓW;fanklub;D;B;gladka;3.8;pedzel;;;FAN CLUB;E
+dnu;DNU;grupa;E,D;C;szachownica;1.65;;;MKS POGOŃ;SZCZECIN;B
+mysliborz;Myślibórz;fanklub;E,R;Z;pasy_poziom;2.4;gotyk;;;;
+szczecin_bc;Szczecin;klub;B,R;C;pasy_poziom;4.2;gotyk;P;;;B
+elita;ELITA;grupa;B,D;E;ramka;1.35;;;;;
+walcz;POGOŃ SZCZECIN;fanklub;R,E;Z;pasy_poziom;3;;;WAŁCZ;;
+old_boys;OLD BOYS POGODNO;dzielnica;E,D;Z;szachownica;1.7;;;;;
+miedzyzdroje;POGOŃ;fanklub;E,D;Z;pasy_poziom;4;gotyk;P;ZAWSZE WIERNI;MIĘDZYZDROJE;

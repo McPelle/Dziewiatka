@@ -320,6 +320,20 @@ def main():
         if wpisy:
             zrodla[f"{a} | {b}"] = [{k: e[k] for k in ("zr", "strona", "typ", "stan", "url", "odczyt", "od", "do", "sekcja", "uwaga", "data") if e.get(k) is not None} for e in lst]
 
+    # ——— rok „od” z drugiego źródła (dane/daty_od.json): tylko istniejące relacje bez roku ———
+    dat = json.load(open(os.path.join(TU, "dane", "daty_od.json"), encoding="utf-8"))
+    for d in dat["relacje"]:
+        r = next((x for x in rel if {x["a"], x["b"]} == {d["a"], d["b"]} and x["typ"] == d["typ"]), None)
+        if r and "od" not in r:
+            r["od"] = d["od"]
+            zrodla.setdefault(f"{r['a']} | {r['b']}", []).append({"zr": "stylkibica", "typ": d["typ"], "stan": r["stan"], "url": dat["url"], "odczyt": dat["odczyt"], "od": d["od"]})
+        elif not r and d.get("nowa") and not any({x["a"], x["b"]} == {d["a"], d["b"]} and x["stan"] == "aktualna" for x in rel):  # para dodana decyzją prowadzącego
+            a, b = sorted((d["a"], d["b"]))
+            rel.append({"a": a, "b": b, "typ": d["typ"], "stan": "aktualna", "od": d["od"]})
+            zrodla.setdefault(f"{a} | {b}", []).append({"zr": "stylkibica", "typ": d["typ"], "stan": "aktualna", "url": dat["url"], "odczyt": dat["odczyt"], "od": d["od"]})
+        elif not r:
+            raport.append(f"DATA OD bez relacji w grze: {d['a']} – {d['b']} ({d['typ']}, {d['od']})")
+
     # ——— dane gry sprzed sieci: zgody/układy/kosy niepotwierdzone przez obie karty SO 2026 → „była” ———
     jest = {para(r["a"], r["b"]) for r in rel}
     stare = {}

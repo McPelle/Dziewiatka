@@ -13,6 +13,7 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { MIEJSCE, zbudujTrybuneModulowa } from "../three/trybuny3d";
+import { powiesPlotnaFP, type PlotnoFP } from "./flagiKadryFP";
 import { zbudujBandy } from "../three/stadion3d";
 import { PRZEPIS_1 } from "../../engine/futsalPlaza/obiekty";
 import type { ProjektHali } from "./generatorObiektow";
@@ -90,7 +91,7 @@ export function rama(st: Strona, front: number): (t: number, u: number, y: numbe
 }
 export const obrotBoku = (st: Strona) => (st === "N" ? 0 : st === "S" ? Math.PI : st === "E" ? -Math.PI / 2 : Math.PI / 2);
 
-export function zbudujHale(o: { nazwa: string; dl: number; szer: number; pojemnosc: number; zapelnienie?: number }, lekka: boolean, P?: ProjektHali): { grupa: THREE.Group; wariant: WariantHali; wymiary: { X: number; Zn: number; Zs: number; H: number }; miejsca: number; lampy: [number, number][] } {
+export function zbudujHale(o: { nazwa: string; dl: number; szer: number; pojemnosc: number; zapelnienie?: number; plotna?: PlotnoFP[]; kadry?: Parameters<typeof tlumFP>[7] }, lekka: boolean, P?: ProjektHali): { grupa: THREE.Group; wariant: WariantHali; wymiary: { X: number; Zn: number; Zs: number; H: number }; miejsca: number; lampy: [number, number][] } {
   const g = new THREE.Group(); g.name = "halaFP"; const L = o.dl, S = o.szer; const W = wariantHali(o.nazwa, L, S, o.pojemnosc); const r = los(W.ziarno ^ 0x51);
   const B = P?.budynek; const TR = P?.trybuny; const H = B?.H ?? W.H; const plotno = typeof document !== "undefined";
   const st = HALA.strefa; const front: Record<Strona, number> = { N: S / 2 + st.bok, S: S / 2 + st.lawki, E: L / 2 + st.konce, W: L / 2 + st.konce };
@@ -113,9 +114,10 @@ export function zbudujHale(o: { nazwa: string; dl: number; szer: number; pojemno
       krzeselka: kolory.map((c) => `#${c.getHexString()}`), wzor, barierka: true, lekka, ziarno: W.ziarno ^ hashS(b.strona) });
     przyciemnijTrybune(t.grupa, CIEN_TRYBUN); g.add(t.grupa); const mk = miejscaZModulu(t.miejsca); nK += mk.length; for (const m of mk) miejscaK.push(m);
   }
+  { let p = o.plotna ?? []; for (const st of ["N", "E", "W"] as Strona[]) { const b = W.boki.find((q) => q.strona === st); if (b && p.length) p = powiesPlotnaFP(g, p, rama(st, front[st]), dlBoku[st] - 1, (b.typ === "teleskop" ? HALA.teleskop.wznios : HALA.stala.wznios) + 1.02); } } // mecz kadr: płótna kibiców na balustradzie
   { // kibice (wspólny tłum 3D gry) — zapełnienie z frekwencji (widok), barwy z ziarna hali
     const RK = los(W.ziarno ^ 0x7c1b); const k1 = new THREE.Color().setHSL(RK(), 0.65, 0.42), k2 = RK() < 0.5 ? new THREE.Color(0xf4f4f2) : new THREE.Color().setHSL(RK(), 0.6, 0.3);
-    const tl = tlumFP(miejscaK, `${o.nazwa}|${W.ziarno}`, `#${k1.getHexString()}`, `#${k2.getHexString()}`, o.zapelnienie ?? 0.5 + RK() * 0.4, lekka, 0.32); if (tl.siatka) { (tl.siatka.material as THREE.MeshLambertMaterial).color?.setScalar(CIEN_TRYBUN); g.add(tl.siatka); } g.userData.emocje = tl.emocje; }
+    const tl = tlumFP(miejscaK, `${o.nazwa}|${W.ziarno}`, `#${k1.getHexString()}`, `#${k2.getHexString()}`, o.zapelnienie ?? 0.5 + RK() * 0.4, lekka, 0.32, o.kadry); if (tl.siatka) { (tl.siatka.material as THREE.MeshLambertMaterial).color?.setScalar(CIEN_TRYBUN); g.add(tl.siatka); } g.userData.emocje = tl.emocje; }
   // ——— ściany: cokół (maty ochronne z listwą albo deska odbojowa), okładzina górna (pionowa / pozioma / kaseton), okna (pas górny)
   const tekst = (w: number, h: number, rys: (x: CanvasRenderingContext2D) => void) => { if (!plotno) return null; const c = document.createElement("canvas"); c.width = w; c.height = h; rys(c.getContext("2d")!); const t2 = new THREE.CanvasTexture(c); t2.wrapS = t2.wrapT = THREE.RepeatWrapping; t2.anisotropy = 8; return t2; };
   const cokol = B?.cokol ?? "mata"; const hC = cokol === "mata" ? 2 : 1.2; // wysokość cokołu — MODEL

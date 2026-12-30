@@ -1,6 +1,6 @@
 # Regresja wszystkich wydanych wersji — mapa pokrycia
 
-Każda linia listy nowości (`src/data/wersja.json` → `historia`, od 1.0 do 2.1.10) ma tu stałą kontrolę automatyczną albo
+Każda linia listy nowości (`src/data/wersja.json` → `historia`, od 1.0 do dziś) ma tu stałą kontrolę automatyczną albo
 jest oznaczona jako **wizualne — bramka zrzutów** (`scripts/studio-grafiki/bramka.sh`: czysty wygląd, którego nie da się
 sprawdzić bez przeglądarki). Kontrole uruchamia się przy KAŻDYM wydaniu:
 
@@ -11,6 +11,148 @@ sprawdzić bez przeglądarki). Kontrole uruchamia się przy KAŻDYM wydaniu:
 
 Liczby w nawiasach to sekcje/punkty testera (jak w jego nagłówku). Wewnętrzne numery łatek (1.9–1.19, P2–P21) nie pokrywają się
 z numerami wydań — przypisanie jest wg treści linii, nagłówków testerów i historii commitów.
+
+## 2.1.28 (30.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Po meczu widzisz premie: za gole i występy, za punkty i premię drużyny, dokładnie tyle, ile klub wypłacił. | `klauzule-kontraktow` [wszystkie.sh] |
+| 2 | Umowy wstępne: inne kluby mogą podpisać zawodnika, któremu kończy się kontrakt, na tych samych zasadach co Ty. Dostaniesz wiadomość, gdy dotyczy to Twojej drużyny. | `umowy-wstepne` [wszystkie.sh] |
+| 3 | Agenci: jedna zasada i te same limity prowizji dla Ciebie i dla wszystkich klubów. | `klauzule-kontraktow` [wszystkie.sh]; `umowy-wstepne` [wszystkie.sh] |
+| 4 | Wypożyczenia: zawodnik nie zagra przeciw swojemu klubowi, jeśli tak zapisano w umowie wypożyczenia. | `macierzysty-odszkodowanie` [wszystkie.sh] |
+| 5 | Rozwiązanie umowy z winy klubu: zawodnik może dostać odszkodowanie, o którym decyduje izba PZPN. | `macierzysty-odszkodowanie` [wszystkie.sh] |
+| 6 | Reprezentacja: rozmowa z selekcjonerem, szanse na powołanie i podpowiedź, co poprawić. | `parytet-trybow (360)` [łańcuch] |
+| 7 | Hala i plaża: raport tygodnia z wynikami, kartkami, pauzami i najbliższymi meczami. | `parytet-trybow (100)` [łańcuch] |
+| 8 | Mecz 3D: gałka i przyciski działają jednocześnie, dwoma palcami naraz. | `sterowanie-dotyk` [wszystkie.sh] |
+| 9 | Odprawa przed meczem: nie pokazuje już zmyślonej różnicy sił, gdy rywal nie ma znanej kadry. | `parytet-trybow (370)` [łańcuch] |
+| 10 | Prawdziwy rok założenia kolejnych ośmiu klubów. | `regresja (2.1.28)` [nowe] |
+
+## 2.1.27 (25.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Getry: jeden materiał od buta do góry, równo przylegają do nogi i pracują razem z kolanem. | `ubior` [wszystkie.sh]; `komplet-meczowy` [wszystkie.sh] |
+| 2 | Opaska kapitana: barwy i herb klubu oraz dokładnie ten sam znak rozgrywek co na rękawie koszulki; zmienia się z ligą, województwem i pucharem. | `opaska-kapitana` [wszystkie.sh]; `naszywki-meczu` [wszystkie.sh] |
+| 3 | Mecz 3D: mniej pamięci na telefonie, po golu koledzy biegną do strzelca, a ustawienie do wznowienia jest zgodne z przepisami. | `parytet-trybow (143)` [łańcuch]; `mecz3d/kontrole` [wszystkie.sh] |
+| 4 | Trybuny: pełniejsze miejsca za bramkami i w dolnych rzędach; na plaży kibice w letnich ubraniach. | `regresja (2.1.27)` [nowe]; `mecz3d-otoczenie` [wszystkie.sh] |
+| 5 | Futsal i plaża: klub bez prawdziwego herbu w danych ma neutralne pole ze skrótem nazwy, nie wymyślony znak. | `herby-kadr` [łańcuch]; `parytet-trybow (100)` [łańcuch] |
+| 6 | Herby reprezentacji tylko oryginalne, z jednego źródła. | `herby-kadr` [łańcuch] |
+| 7 | Taktyka: dwie nowe instrukcje dla zawodnika i bramkarza; analiza w przerwie ze strefami strat i jakością sytuacji obu drużyn. | `taktyka` [wszystkie.sh]; `analiza-przerwy` [wszystkie.sh] |
+| 8 | Asystent przepisów: przycisk „Dlaczego?” przy blokadach i ostrzeżeniach. | `przepisy-dlaczego` [wszystkie.sh] |
+| 9 | Transfery: premie od zawodników kupionych i ekran „Ile mamy na sprzedanych”. | `klauzule-kontraktow` [wszystkie.sh] |
+| 10 | Kalendarz: data nie cofa się na styku sezonów, a przygotowania klubów ruszają po końcu ich własnej ligi. | `parytet-trybow (350, 351, 352)` [łańcuch] |
+| 11 | Protokół meczu: powody kartek, osoby na ławce, delegat i obserwator. | `parytet-trybow (310)` [łańcuch] |
+| 12 | Kariera zawodnika: prawdziwy trener klubu, zawsze z tą samą twarzą. | `parytet-trybow (313)` [łańcuch] |
+| 13 | Komentator wita widzów stosownie do godziny; mały ekran: pełne nazwy klubów i płynniejsze listy. | `komentarz3d/tester-kontekst` [wszystkie.sh]; `parytet-trybow (314, 315)` [łańcuch] |
+
+## 2.1.26 (25.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Mecz 3D: wyjście drużyn z tunelu z dziećmi z eskorty, a po golu zbliżenie strzelca przodem i od razu powtórka. | `mecz3d/nicNieGinie` [wszystkie.sh]; wizualne — bramka zrzutów |
+| 2 | Mecz 3D na iPhonie potrzebuje znacznie mniej pamięci, a po awarii strony następny mecz rusza w lżejszej grafice. | `parytet-trybow (143, 292)` [łańcuch] |
+| 3 | Herby reprezentacji: prawdziwe na dużym boisku, w futsalu i na plaży; Polska z godłem na koszulce. | `herby-kadr` [łańcuch] |
+| 4 | Plaża to lato: zawodnicy i sędziowie boso, bez zimowych kurtek na trybunach, wyjście z tunelu, wyraźniejszy piasek i przewrotka. | `parytet-trybow (100)` [łańcuch]; wizualne — bramka zrzutów |
+| 5 | Trener rywala reaguje na wynik: atakuje, gdy przegrywa, i pilnuje prowadzenia. | `taktyka-p31` [wszystkie.sh]; `parytet-trybow (183)` [łańcuch] |
+| 6 | Stroje: getry bez resztek nad kolanem, opaska kapitana w barwach klubu, spodenki z właściwego kompletu. | `komplet-meczowy` [wszystkie.sh]; `opaska-kapitana` [wszystkie.sh] |
+| 7 | Ławka rezerwowych z bliska: naturalne dłonie i włosy, ten sam strój co na boisku. | `stadion-baza` [wszystkie.sh]; wizualne — bramka zrzutów |
+| 8 | Stadion Lecha: niebieskie krzesełka i jasny dach; stewardzi z numerami, operatorzy przy kamerach; cieplejsza murawa nocą. | `regresja (2.1.26)` [nowe]; wizualne — bramka zrzutów |
+| 9 | Futsal: tunel w halach, portrety, plansza końcowa i herb w kole. | `parytet-trybow (100)` [łańcuch] |
+| 10 | Ten sam mecz we wszystkich czterech karierach i po wczytaniu zapisu; statystyki zawodnika liczone na 90 minut. | `parytet-trybow (330, 298, 299)` [łańcuch] |
+| 11 | „Do meczu” zatrzymuje się także przed meczem pucharu w okresie przygotowawczym. | `parytet-trybow (340)` [łańcuch] |
+| 12 | Kalendarz: w Betclic 1. Lidze i Ekstraklasie ostatni tydzień jesieni nie leci już drugi raz. | `parytet-trybow (350, 133)` [łańcuch] |
+| 13 | Tabela: kolory stref czytelne także w trybie dla daltonistów. | `parytet-trybow (311, 95)` [łańcuch] |
+
+## 2.1.25 (25.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Mecz 3D w zimie: kurtki i czapki, sędziowie z długim rękawem. | `mecz3d-otoczenie` [wszystkie.sh]; `ubior` [wszystkie.sh] |
+| 2 | Mecz 3D rusza płynniej po „GRAJ”: stadion i otoczenie budują się małymi krokami, bez kilkusekundowych przestojów. | `parytet-trybow (291, 297)` [łańcuch] |
+| 3 | Herb klubu na koszulkach i bluzach w meczu 3D; numer i nazwisko chowają się pod kurtką, opaska kapitana leży równo. | `komplet-meczowy` [wszystkie.sh]; `opaska-kapitana` [wszystkie.sh] |
+| 4 | Trybuny i noc: ciemniejsze widownie przy sztucznym świetle, ostrzejsze cienie, naturalniejsze twarze i ubrania kibiców. | `pogoda-swiatlo` [wszystkie.sh] |
+| 5 | Twarze i fryzury: naturalniejsza linia włosów. | `parytet-trybow (160)` [łańcuch]; wizualne — bramka zrzutów |
+| 6 | Karta zawodnika: liczby meczów, goli i asyst są takie same jak w kalendarzu, także po przejściu z juniorów do seniorów i w drugim zespole klubu. | `parytet-trybow (293, 294, 295)` [łańcuch] |
+| 7 | „Dalej” liczy dzień w częściach, więc ekran nie zamiera na słabszym telefonie; gra schowana w tło zapisuje cały dzień. | `parytet-trybow (296)` [łańcuch] |
+| 8 | Finanse: klub komputera w długach albo z zagrożoną licencją sprzedaje zawodników w oknie, zamiast się zadłużać; Twój klub dostaje ostrzeżenie zarządu. | `sprzedaz-z-przymusu` [wszystkie.sh] |
+| 9 | Hala i plaża: uzupełnione protokoły meczów i klasyfikacja fair play. | `parytet-trybow (100)` [łańcuch] |
+| 10 | Spiker zapowiada serię rzutów karnych. | `parytet-trybow (78)` [łańcuch] |
+| 11 | Rozmowa o stałych fragmentach: zawodnik odróżnia wybór na jeden mecz od roli ustalonej na dwa miesiące i nie prosi drugi raz o to samo. | `regresja (2.1.25)` [nowe]; `latka201/test_rozmowy` [wszystkie.sh] |
+
+## 2.1.24 (25.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Mecz 3D: powtórka gola z kilku ujęć i skróty, ławki, sztab, służby i flagi wokół boiska, reżyser trybun, rozgrzewka rezerwowych. | `mecz3d/nicNieGinie` [wszystkie.sh]; `mecz3d/kontrole` [wszystkie.sh] |
+| 2 | Dźwięk meczu 3D: kopnięcia, gwizdki i reakcje trybun słychać dokładnie wtedy, gdy coś się dzieje, bez podwojeń. | `dzwiek/tester.przestrzen` [wszystkie.sh] |
+| 3 | Twarze zawodników: emocje po golu, pudle i urazie, naturalniejsze włosy, dredy, zarost, brwi, uszy i zęby. | `parytet-trybow (160, 165, 166)` [łańcuch]; `twarze-mecz` [wszystkie.sh] |
+| 4 | Stroje w meczu 3D z czytelnym sponsorem, herbem i naszywkami rozgrywek; bluzy na wyjście z tunelu, brud i mokry strój, czapki zimowe. | `komplet-meczowy` [wszystkie.sh]; `naszywki-meczu` [wszystkie.sh] |
+| 5 | Ubiór i pogoda: para z ust i śnieg wyglądają spokojniej, obraz zgodny z planem pogody na dany dzień. | `pogoda-swiatlo` [wszystkie.sh] |
+| 6 | Profil zawodnika pokazuje zakończony sezon w juniorach od razu po jego końcu (wcześniej znikał na całe lato). | `parytet-trybow (290)` [łańcuch] |
+| 7 | Kontrakty: klauzula procentu od kolejnej sprzedaży działa w obie strony i za granicę, a kwota odstępnego zależy od szczebla. | `klauzule-kontraktow` [wszystkie.sh] |
+| 8 | Taktyka: rozsądniejsza rotacja zmęczonych zawodników, a plan zmian działa tak samo w meczu oglądanym i symulowanym. | `parytet-trybow (92)` [łańcuch]; `asystent-auto` [łańcuch] |
+| 9 | Rozmowy z zawodnikami: każdy mówi po swojemu, bez powtarzania tych samych zdań u wszystkich. | `parytet-trybow (259)` [łańcuch]; `latka201/test_rozmowy` [wszystkie.sh] |
+| 10 | Szybciej: „Mój klub”, zdjęcie drużyny, Tabela i podgląd stadionu mniej zacinają ekran na słabszych telefonach. | `parytet-trybow (283, 286, 289)` [łańcuch] |
+| 11 | Zapis gry: ryzyko urazu od butów po wczytaniu jest takie samo jak w grze bez przerwy. | `parytet-trybow (263, 282)` [łańcuch] |
+| 12 | Spiker na hali: „przerwa na żądanie” i zapowiedź przedłużonego rzutu karnego tylko wtedy, gdy naprawdę jest. | `parytet-trybow (100)` [łańcuch] |
+
+## 2.1.23 (25.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Menu na iPhonie: murawa na stadionie w tle nie zamienia się już w szarą płytę. | `parytet-trybow (76)` [łańcuch]; wizualne — bramka zrzutów |
+| 2 | Mecz 3D: lepsze sterowanie, główkowanie i dośrodkowania, zbliżenie strzelca po golu, opaska kapitana, naturalniejsze kolory murawy w dzień i w nocy, spokojniejsza kamera, szron i śnieg zimą. | `sterowanie-dotyk` [wszystkie.sh]; `mecz3d-otoczenie` [wszystkie.sh]; `parytet-trybow (64)` [łańcuch] |
+| 3 | Spiker w meczu 3D zapowiada składy, gole, zmiany i zawodnika meczu; długie nazwy klubów na planszach nie są ucinane. | `parytet-trybow (78)` [łańcuch] |
+| 4 | Zapis w trakcie meczu jest pewniejszy: przy wyjściu gra zapisuje spotkanie, a „Wznów mecz” pokazuje minutę. | `parytet-trybow (276, 238)` [łańcuch] |
+| 5 | Nowa kariera i ekran klubu działają płynniej: postacie i stadion 3D wczytują się krótszymi krokami, menu pokazuje się szybciej. | `parytet-trybow (280, 281)` [łańcuch] |
+| 6 | Stadiony: dach w Gdańsku bliższy prawdziwemu i pełniejsze trybuny. | wizualne — bramka zrzutów |
+| 7 | Hala i plaża: pełny komentarz i belka wyniku, spiker, zapisane wyniki futsalu, ochraniacze na kolana i czapka bramkarza na plaży. | `parytet-trybow (100)` [łańcuch] |
+| 8 | Sztab: najlepsi trenerzy potrafią odejść z polskich lig, a pensje sztabu mieszczą się w budżecie klubu. | `audyt-szkolenia/sztabPozaPiramida` [wszystkie.sh]; `parytet-trybow (30)` [łańcuch] |
+| 9 | Finanse i transfery: solidarność FIFA, wypożyczenia z zagranicy, zimowe wypożyczenia do końca sezonu. | `wypozyczenia-zagranica` [wszystkie.sh]; `parytet-trybow (9)` [łańcuch] |
+| 10 | Czerwona kartka widoczna w dzienniku meczów zawodnika; nazwy nowych klubów się nie powtarzają. | `parytet-trybow (277, 276)` [łańcuch] |
+| 11 | Ludzie świata: brak imienników wśród osób klubowych, a po powrocie do dawnego klubu spotykasz te same osoby. | `parytet-trybow (86)` [łańcuch]; `latka19/test-powrot-klubu` [wszystkie.sh] |
+| 12 | Zapis gry: po wczytaniu te same opisy urazów i ci sami strzelcy w wiadomościach o finale Pucharu Polski. | `parytet-trybow (282, 285)` [łańcuch] |
+
+## 2.1.22 (24.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Podgląd stroju 360° na iPhonie: naprawione zamykanie gry przy przełączaniu „Z zawodnikiem” i „Sam strój”, powrót do zawodnika jest natychmiastowy, a sam strój jest bez oczu i zębów w powietrzu. | `parytet-trybow (275)` [łańcuch] |
+| 2 | Pogoda przekłada mecze: odwołany mecz ligowy wraca w terminie zastępczym, także w środku tygodnia. | `parytet-trybow (133)` [łańcuch] |
+| 3 | Obozy i okres przygotowawczy budują kondycję i chronią przed urazami mięśniowymi; tak samo działa to u klubów komputera. | `audyt-szkolenia/obozy` [wszystkie.sh]; `parytet-trybow (134)` [łańcuch] |
+| 4 | Trener bramkarzy, trener przygotowania fizycznego i analityk mają realny wpływ na drużynę; licencje w sztabie wg wymogów szczebla, z czasem na obsadzenie wakatu. | `audyt-szkolenia/kondycjaAnalityk` [wszystkie.sh]; `audyt-szkolenia/licencjeSztabu` [wszystkie.sh]; `parytet-trybow (137, 230)` [łańcuch] |
+| 5 | Skauting młodzieży zależy od poziomu skauta, a wychowankowie częściej trafiają do kadr. | `audyt-szkolenia/skautingMlodziezy` [wszystkie.sh] |
+| 6 | Puchary europejskie: kadry 232 klubów na sezon 2026/27 i siła polskich klubów bliższa prawdziwym wynikom. | `puchary-europejskie` [wszystkie.sh]; `kluby-europejskie` [łańcuch] (przez parytet) |
+| 7 | Baraże o Ekstraklasę, 1. i 2. Ligę: licencje sprawdzane przed barażami, poprawione terminy. | `rozgrywki/baraze` [wszystkie.sh] |
+| 8 | Nowe gry: prawdziwi prezesi klubów Ekstraklasy, 1. i 2. Ligi oraz uzupełnione dane klubów z niższych lig. | `latka19/test-prezesi` [wszystkie.sh] |
+| 9 | Hala i plaża: wypożyczenia w futsalu, puchary europejskie i kalendarz plaży wg regulaminów. | `parytet-trybow (100)` [łańcuch] |
+| 10 | Zapis gry: naprawa dawnych karier z podwojonymi statystykami; nowa kariera i jej wczytanie dają ten sam świat. | `parytet-trybow (271, 273)` [łańcuch] |
+
+## 2.1.21 (24.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Nowa kariera bez podwójnych statystyk: prawdziwi zawodnicy mają przy starcie poprawny dorobek (wcześniej część była liczona dwa razy). | `parytet-trybow (266, 271)` [łańcuch] |
+| 2 | 1. Liga: jesień ma 18 kolejek z przerwami na okna FIFA; trwający sezon w starym zapisie kończy się po staremu. | `okres-przygotowawczy` [wszystkie.sh] |
+| 3 | Mecz: urazy liczone jednym wzorem we wszystkich trybach, czerwone kartki zależne od poziomu ligi, rzuty karne na żywo jak w symulacji, walkower przy mniej niż 7 zawodnikach. | `regresja (2.1.21)` [nowe]; `parytet-trybow (139, 74, 270)` [łańcuch]; `puchary` [wszystkie.sh] |
+| 4 | Szybszy „Kontynuuj karierę” (na iPhonie poniżej 1 s), mniejsza paczka startowa, autozapis bez przycinania gry na Androidzie. | `parytet-trybow (265, 264)` [łańcuch] |
+| 5 | Zapis gry: przełom sezonu i ekrany sponsorów i sprzętu nie zmieniają już gry zależnie od klikania; historia karier nie jest podmieniana przy wczytaniu. | `parytet-trybow (269, 270, 263)` [łańcuch] |
+| 6 | Puchar wojewódzki gra się w swój dzień także w okresie przygotowawczym; zawodnik, który odszedł, znika ze składu i ławki. | `parytet-trybow (267, 268)` [łańcuch] |
+| 7 | Ludzie świata: osoby z życia klubu zachowują imię przez kolejne sezony, każda osoba jest jedna na cały świat; mniejszy zapis. | `parytet-trybow (86)` [łańcuch]; `latka19/test-zycie-ciaglosc` [wszystkie.sh] |
+| 8 | Kluby komputera częściej zmieniają trenera po słabych wynikach; asystent mocniej dopasowuje ustawienie do rywala. | `parytet-trybow (30, 183)` [łańcuch]; `latka19/test-tymczasowi` [wszystkie.sh] |
+| 9 | Hala i plaża: urazy, sędziowie i kartki oraz finanse sekcji przez wiele sezonów. | `parytet-trybow (100)` [łańcuch] |
+
+## 2.1.20 (24.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Szybszy start i wczytanie: gra startuje z mniejszej paczki, a zapis wczytuje się nawet 2 razy szybciej, także na słabszych telefonach. | `parytet-trybow (265, 281, 260, 261)` [łańcuch] |
+| 2 | Zapis gry pewniejszy: po wczytaniu gra toczy się tak samo jak bez przerwy (trening, budżety klubów, ustawienia drużyn komputera, zużycie sprzętu); starsze zapisy dalej działają. | `parytet-trybow (263, 270, 252)` [łańcuch] |
+| 3 | Hala i plaża: prawdziwe hale Futsal Ekstraklasy, Puchar Polski w futsalu wg regulaminu 2026/27, juniorzy futsalu w akademiach, kariera zawodnika w hali i na plaży przez kolejne sezony. | `parytet-trybow (77, 100)` [łańcuch] |
+| 4 | Hala i plaża jak 11 na 11: finanse sekcji, zarząd z celem sezonu, trening, rynek i przejścia zawodników wg przepisów PZPN, stroje bramkarza wg przepisów, licencja hali. | `parytet-trybow (82, 100)` [łańcuch] |
+| 5 | Finanse: spłata pożyczki właściciela przez gracza, podatek od nieruchomości za własny stadion. | `parytet-trybow (262, 251)` [łańcuch] |
+| 6 | Czytelność na telefonie: rozmiar tekstu z ustawień telefonu i suwak, lepsze zawijanie tytułów na małych ekranach, mapa meczu w barwach koszulek z wersją dla daltonistów. | `parytet-trybow (253, 256, 95)` [łańcuch] |
+| 7 | Komentarz i rozmowy: bez powtarzania tych samych zdań w meczu i w sezonie, poprawiona odmiana nazw klubów. | `parytet-trybow (258, 259)` [łańcuch]; `komentarz3d/tester-zdania` [wszystkie.sh] |
 
 ## 2.1.22 (sesja 6)
 
@@ -38,13 +180,13 @@ z numerami wydań — przypisanie jest wg treści linii, nagłówków testerów 
 | 20 | Futsal i plaża: bramkarz wprowadza piłkę ręką, na plaży nie wykopuje z rąk; bramkarz gracza w futsalu gra jako lotny dopiero po wyjściu z bramki. | `parytet-trybow (199)` [łańcuch] |
 | 21 | 2.1.20: kariera zawodnika i menedżera 1:1 (sędziowie, pogoda, plan zmian), charakter każdej osoby z DNA (prezes, agent, dziennikarz), systemy 5×5 wg FIFA, rezerwy bez dominacji. | `parytet-trybow (188, 199)`, `rezerwy` [łańcuch] |
 
-## 2.1.21 (22.12.2026)
+## 2.1.21 (prace, 22.12.2026)
 
 | # | Nowość (skrót) | Kontrola |
 |---|---|---|
 | 1 | Komentarz meczów reprezentacji: rozgrywki i faza, tabela grupy, stawka wg regulaminów UEFA, ranking FIFA, debiutanci, jubileusze występów, kapitan, nowi powołani, dwumecz baraży — z kalendarza kadr… | `parytet-trybow (73)` [łańcuch] · `komentarz3d/tester-kontekst` [łańcuch] |
 
-## 2.1.20 (22.12.2026)
+## 2.1.20 (prace, 22.12.2026)
 
 | # | Nowość (skrót) | Kontrola |
 |---|---|---|
@@ -919,7 +1061,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | ł4 | [łańcuch] Prążek ściągacza kołnierza 3D tylko w mapie normalnych (TK_PRAZEK_N z Blendera, podziałka ~1,8 mm, normalScale 0,27 = ×0,3), mipmapy + anizotropia 8, wygasa z odległością (1,2–5 m) i przy podziałce < 2 px — bez „karbowania” i zygzaka w zbliżeniu 4×. | tryb=duze (szyja 4 kadry), zoom 4× ciemny/jasny strój |
 | ł5 | [łańcuch] Górny wałek kołnierza: górna otoczka obwodowa (≤ 4 mm w górę) — równy łuk także z tyłu po prawej; styk ze skórą = miękkie AO ≤ 1 mm (×0,8, atrybut aKzW), tylne ścianki na sylwetce brzegu rozjaśnione (bez czarnej kreski 1 px). Prostowanie dekoltu (wyprostujDekolt) tylko na ciele 4K — stary model jak przed 2.1.18. | tryb=duze 3/4 tył, zoom linii styku |
 | ł6 | [łańcuch] Tkaniny strojów z Blendera (scripts/generatory/tkaniny_blender.py → tkaniny_pakuj.py → tkaniny_ktx2.mjs): dżersej koszulki, splot skośny spodenek (144 nitki/kafel), prążek; średni 512 px wbudowane, wysoki/4K 1024 px KTX2 (UASTC + mipmapy) z zapasem WebP (public3d/tekstury/tkaniny, LICENCJE.txt); słaby bez map. | tryb=tkanina (pierś, spodenki, tors), fps.cjs słaby/ultra |
-| 12 | Koszulka wysokopoligonowa blisko kamery (podział Loopa z wagami skóry, wygładzony bark, LOD < 14 m z histerezą 18 m) i kołnierz 3D na ciele 4K: wypełnienie leży na materiale, prążek wstaje przy szyi, nadruk pasów od szwu w górę, bez skóry pod ściągaczem z przodu; maska opaski także przy pasze [łańcuch] | `parytet-trybow (79, 83)`, `kolnierze/tester.ts` [łańcuch] |
+| 12 | Koszulka wysokopoligonowa blisko kamery (podział Loopa z wagami skóry, wygładzony bark, LOD < 14 m z histerezą 18 m) i kołnierz 3D na ciele 4K: wypełnienie leży na materiale, prążek wstaje przy szyi, nadruk pasów od szwu w górę, bez skóry pod ściągaczem z przodu; maska opaski także przy pasze [łańcuch] | `parytet-trybow (79, 83)`, `kolnierze` [łańcuch] |
 | 11 | Fałdy koszulki tylko w strefach ciała (pacha, pas, rękaw) — gładki tors bez „bąbli”; nadruk sponsora matowy (05e4b366) [łańcuch] | `parytet-trybow (79)` [łańcuch] |
 | 10 | Koszulka z gładkiego poliestru sublimowanego (splot niewidoczny z dystansu, satyna 0,45–0,55); opaska kapitana jako gładka taśma z płaskim „C”, przylega w 8 pozach ruchu (maska pod opaską bez fałd); pasy nadruku dochodzą do szwu ściągacza. **Barki: niezgodne z Grą B — wstrzymane do wydania** (siatka koszulki 2235 trójkątów; w toku: koszulka wysokopoligonowa) [łańcuch] | `parytet-trybow (79)` ruch opaski, `parytet-trybow (83)` [łańcuch] |
 | 9 | Opaska kapitana maksymalnie dociśnięta: promień z rzeczywistej powierzchni rękawa (wierzch 1 mm nad materiałem), wagi kości rękawu w każdym kierunku — idzie za ramieniem w biegu i cieszynce; ściągacz kołnierza 1,4 cm [łańcuch] | `parytet-trybow (79)` [łańcuch] |
@@ -1103,23 +1245,23 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 11 | Mecz na żywo zapisuje stan sceny w środku minuty (także przy schowaniu karty) i po wznowieniu gra dalej bez różnic | `parytet-trybow (238)` [łańcuch] |
 | 12 | P44: pełne statystyki meczu obu drużyn (sim = na żywo) w menu pauzy, relacji i raporcie zawodnika; P49: wskaźniki na 90 minut w profilu, skautingu i porównaniu | `parytet-trybow (239)` [łańcuch] |
 | 13 | P47: protokół meczu jak w Extranecie (składy obu drużyn, minuty, bramki, kartki, zmiany, widzowie) — sim i na żywo, obie kariery | `parytet-trybow (240)` [łańcuch] |
-| 14 | P48: przerwa meczu — analiza 1. połowy i zalecenie asystenta (mowa trenera AI, podpowiedzi silnika), obie kariery | `parytet-trybow (241)` + `e2e4/pauza.js DZ_PRZERWA=1` [łańcuch] |
-| 15 | P50: powtórka meczu z zapisu toru piłki (mecze oglądane, obie kariery); P52: zmierzone różnice modelu szybkiego w ustawieniu meczów tła | `parytet-trybow (242)` + `scripts/statystyki-meczu/pomiar-modeli.ts` [łańcuch] |
+| 14 | P48: przerwa meczu — analiza 1. połowy i zalecenie asystenta (mowa trenera AI, podpowiedzi silnika), obie kariery | `parytet-trybow (241)` + ręcznie, w przeglądarce: e2e4/pauza.js DZ_PRZERWA=1 |
+| 15 | P50: powtórka meczu z zapisu toru piłki (mecze oglądane, obie kariery); P52: zmierzone różnice modelu szybkiego w ustawieniu meczów tła | `parytet-trybow (242)` + narzędzie uruchamiane ręcznie: scripts/statystyki-meczu/pomiar-modeli.ts |
 | 19 | Przeglądanie klubu i zawodników bez wyrzucania do menu startowego: „wstecz” pyta, restart wraca do tego samego okna, czarna skrzynka z błędami | `parytet-trybow (246)` + `e2e4/stabilnosc.js` (200 kroków × SE2/XR/Pro) [łańcuch] |
-| 20 | Rezerwy II/III mają kibiców pierwszej drużyny 1:1 — zgody, układy, kosy, młyn, grupy, flagi i herb; mecz rezerw z rywalem jak mecz pierwszej drużyny (regresja łatki 1.9) | `parytet-trybow (247)` + `latka19` + `e2e4/rezerwyKibice.js` [łańcuch] |
-| 21 | Historia kariery: przy klubie tylko herb (bez koszulki), klub bez herbu — neutralna tarcza, „cz.k.” bramkarza w każdym wierszu, „Rozwój umiejętności” z jednym pomiarem — punkt zamiast żółtego pasa | `parytet-trybow (248)` + `e2e4/historiaHerby.js` [łańcuch] |
-| 22 | Kariera trenera i kariera zawodnika: wykres przebiegu sezonu — miejsce w tabeli po każdej kolejce (bieżący sezon i każdy sezon historii) | `parytet-trybow (250)` + `e2e4/przebieg.js` [łańcuch] |
-| 23 | Własny stadion (klub gracza i klub AI z własnym obiektem, te same zasady): podatek od nieruchomości od budowli (2% wartości rocznie, raty do 15. dnia miesiąca od stycznia po oddaniu obiektu; UKS zwolniony; obiekt gminny — bez podatku) w Finansach | `parytet-trybow (251)` + `e2e4/wlasnyKlub.js` [łańcuch] |
-| 24 | Zapisy starszych wersji (2.1.10–2.1.17) wczytują się i grają dalej; to samo wczytanie zawsze daje ten sam stan (agenci uzupełniani raz); ucięty zapis → kopia zapasowa i wpis w skrzynce | `parytet-trybow (252)` + `zapis-migracje/generuj.mjs` + `zapis-migracje/rozmiar.ts` [łańcuch] |
-| 25 | Dostępność: rozmiar tekstu „Systemowy” (iOS Dynamic Type, Android Chrome env(preferred-text-scale)), suwak 85–160% (A− / A+), mapa 2D meczu w barwach koszulek meczu — w trybie dla daltonistów rozróżnialne | `parytet-trybow (253, 95)` + `e2e4/dostepnosc.js` [łańcuch] |
-| 26 | Szatnia (obie kariery): przebieg urazu — etapy leczenia z datami, znacznik „dziś”, dni do powrotu; po powrocie wykres ryzyka nawrotu przez 21 dni (fizjoterapeuta, skrócona rehabilitacja) | `parytet-trybow (254)` + `e2e4/uraz.js` [łańcuch] |
-| 27 | Wykresy dotykowe: przebieg sezonu i ryzyko nawrotu urazu — dotknięcie lub przeciągnięcie palcem pokazuje wartość punktu („Kolejka N: X. miejsce”, „Dzień N: ryzyko ×…”), ponowne dotknięcie chowa; bez nowych bibliotek | `parytet-trybow (255)` + `e2e4/przebieg.js` [ręcznie] |
-| 28 | Przegląd ekranów (SE2/Pro): tekst nie mniejszy niż 10 px (wyjątki: grafika TV, mapa, karta, boisko — oznaczone), kontrast AA w Muzeum i na wybranym chipie grafiki, długie nazwiska/role/opisy zawijają się zamiast ucinać (transfery, sztab, album, szatnia, filtr skautów) | `parytet-trybow (256)` + `e2e4/przeglad.js` [ręcznie] |
+| 20 | Rezerwy II/III mają kibiców pierwszej drużyny 1:1 — zgody, układy, kosy, młyn, grupy, flagi i herb; mecz rezerw z rywalem jak mecz pierwszej drużyny (regresja łatki 1.9) | `parytet-trybow (247)` + `latka19` + ręcznie, w przeglądarce: e2e4/rezerwyKibice.js |
+| 21 | Historia kariery: przy klubie tylko herb (bez koszulki), klub bez herbu — neutralna tarcza, „cz.k.” bramkarza w każdym wierszu, „Rozwój umiejętności” z jednym pomiarem — punkt zamiast żółtego pasa | `parytet-trybow (248)` + ręcznie, w przeglądarce: e2e4/historiaHerby.js |
+| 22 | Kariera trenera i kariera zawodnika: wykres przebiegu sezonu — miejsce w tabeli po każdej kolejce (bieżący sezon i każdy sezon historii) | `parytet-trybow (250)` + ręcznie, w przeglądarce: e2e4/przebieg.js |
+| 23 | Własny stadion (klub gracza i klub AI z własnym obiektem, te same zasady): podatek od nieruchomości od budowli (2% wartości rocznie, raty do 15. dnia miesiąca od stycznia po oddaniu obiektu; UKS zwolniony; obiekt gminny — bez podatku) w Finansach | `parytet-trybow (251)` + ręcznie, w przeglądarce: e2e4/wlasnyKlub.js |
+| 24 | Zapisy starszych wersji (2.1.10–2.1.17) wczytują się i grają dalej; to samo wczytanie zawsze daje ten sam stan (agenci uzupełniani raz); ucięty zapis → kopia zapasowa i wpis w skrzynce | `parytet-trybow (252)` + `zapis-migracje/generuj.mjs` + narzędzie uruchamiane ręcznie: zapis-migracje/rozmiar.ts |
+| 25 | Dostępność: rozmiar tekstu „Systemowy” (iOS Dynamic Type, Android Chrome env(preferred-text-scale)), suwak 85–160% (A− / A+), mapa 2D meczu w barwach koszulek meczu — w trybie dla daltonistów rozróżnialne | `parytet-trybow (253, 95)` + ręcznie, w przeglądarce: e2e4/dostepnosc.js |
+| 26 | Szatnia (obie kariery): przebieg urazu — etapy leczenia z datami, znacznik „dziś”, dni do powrotu; po powrocie wykres ryzyka nawrotu przez 21 dni (fizjoterapeuta, skrócona rehabilitacja) | `parytet-trybow (254)` + ręcznie, w przeglądarce: e2e4/uraz.js |
+| 27 | Wykresy dotykowe: przebieg sezonu i ryzyko nawrotu urazu — dotknięcie lub przeciągnięcie palcem pokazuje wartość punktu („Kolejka N: X. miejsce”, „Dzień N: ryzyko ×…”), ponowne dotknięcie chowa; bez nowych bibliotek | `parytet-trybow (255)` + ręcznie, w przeglądarce: e2e4/przebieg.js |
+| 28 | Przegląd ekranów (SE2/Pro): tekst nie mniejszy niż 10 px (wyjątki: grafika TV, mapa, karta, boisko — oznaczone), kontrast AA w Muzeum i na wybranym chipie grafiki, długie nazwiska/role/opisy zawijają się zamiast ucinać (transfery, sztab, album, szatnia, filtr skautów) | `parytet-trybow (256)` + ręcznie, w przeglądarce: e2e4/przeglad.js |
 | 29 | Głosy A–Z (cz. 1): spis mówiących miejsc generowany z kodu (scripts/glosy/GLOSY_A_Z.md); prezes, sztab, sędzia, kibic, dziennikarz i trener rywala mówią własną barwą z DNA i wiekiem; rozmowa tekstowa (bez 3D) ma „🔊 Odsłuchaj” | `parytet-trybow (257)` [łańcuch] |
-| 30 | Dialogi (cz. 1): odmiana sprawdzona słownikiem Morfeusz 2 (6193 formy świata, 97,1 → 98,4% zgodnych: Cezarego, Wróbla, Olka, Bińka, Soi, Spójni, w Bochni, w Chełmku…); po przyimkach właściwy przypadek (LanguageTool: 129 → 70 uwag w 120 dniach, „z Górnika Łęczna do Sokoła Kleczew”) | `parytet-trybow (258)` + `scripts/jezyk` [ręcznie] |
-| 31 | Dialogi (cz. 2): ta sama osoba nie powtarza kwestii w sezonie — trener akademii, ojciec-sponsor, trener rywala w kryzysie, reakcje trenera na spotkaniach z zarządem (sezon gry: powtórzonych par osoba–kwestia 1 → 0) | `parytet-trybow (259)` + `scripts/jezyk/powtorkiKwestii.ts` [ręcznie] |
-| 32 | Bramka polszczyzny szablonów: LanguageTool lokalnie na 120 dniach gry (suma uwag 129 → 63; przyimek + mianownik 63 → 5, wyłącznie sprawdzone fałszywe alarmy) — nowe „z Górnik Łęczna” oblewa bramkę; 13 nowych rdzeni klubów z Morfeusza 2 (Hetmana, Przeboju…), Bruk-Betu, „spierają się o…” | `parytet-trybow (258)` + `scripts/jezyk/bramka.sh` [ręcznie] |
-| 33 | Zapis gry kompresowany gzipem (CompressionStream w Web Workerze, format gz1): nowa kariera 8,6 → 1,0 MB w IndexedDB, autozapis bez zacięcia (najdłuższa klatka 23 ms przy CPU ×4); stare zapisy czytane bez zmian, bez CompressionStream — jak dotąd | `parytet-trybow (260)` + `e2e4/gzipAB.js`, `e2e4/zapisGzip.js`, `e2e4/zapisStaryIFallback.js` [ręcznie] |
+| 30 | Dialogi (cz. 1): odmiana sprawdzona słownikiem Morfeusz 2 (6193 formy świata, 97,1 → 98,4% zgodnych: Cezarego, Wróbla, Olka, Bińka, Soi, Spójni, w Bochni, w Chełmku…); po przyimkach właściwy przypadek (LanguageTool: 129 → 70 uwag w 120 dniach, „z Górnika Łęczna do Sokoła Kleczew”) | `parytet-trybow (258)` + narzędzie uruchamiane ręcznie: scripts/jezyk |
+| 31 | Dialogi (cz. 2): ta sama osoba nie powtarza kwestii w sezonie — trener akademii, ojciec-sponsor, trener rywala w kryzysie, reakcje trenera na spotkaniach z zarządem (sezon gry: powtórzonych par osoba–kwestia 1 → 0) | `parytet-trybow (259)` + narzędzie uruchamiane ręcznie: scripts/jezyk/powtorkiKwestii.ts |
+| 32 | Bramka polszczyzny szablonów: LanguageTool lokalnie na 120 dniach gry (suma uwag 129 → 63; przyimek + mianownik 63 → 5, wyłącznie sprawdzone fałszywe alarmy) — nowe „z Górnik Łęczna” oblewa bramkę; 13 nowych rdzeni klubów z Morfeusza 2 (Hetmana, Przeboju…), Bruk-Betu, „spierają się o…” | `parytet-trybow (258)` + narzędzie uruchamiane ręcznie: scripts/jezyk/bramka.sh |
+| 33 | Zapis gry kompresowany gzipem (CompressionStream w Web Workerze, format gz1): nowa kariera 8,6 → 1,0 MB w IndexedDB, autozapis bez zacięcia (najdłuższa klatka 23 ms przy CPU ×4); stare zapisy czytane bez zmian, bez CompressionStream — jak dotąd | `parytet-trybow (260)` + `e2e4/gzipAB.js`, `e2e4/zapisGzip.js`, ręcznie, w przeglądarce: e2e4/zapisStaryIFallback.js |
 | 34 | Szybsze wczytanie zapisu: kołnierze strojów z zapisu (szybka ścieżka), migracja marek raz na zapis, rozpakowanie w wątku — te same stroje co pełne rozstrzygnięcie | `parytet-trybow (261)` [łańcuch]; przeglądarka: `testy-gry/e2e4/czasWczytania.js` |
 | 35 | Finanse (realia): gracz spłaca pożyczkę właściciela — podporządkowaną dopiero po sezonie udzielenia, na odsetkach od razu, gdy kasa wystarcza | `parytet-trybow (262)` [łańcuch] |
 | 36 | Paczka startowa 37,3 → 24,9 MB: otoczenie stadionów z OSM (12,3 MB) ładowane dopiero przy scenie stadionu; menu SE2 1677 → 1362 ms | `paczka-p7 (36)` [łańcuch]; `scripts/paczka/rozbicie.mjs` (raport paczki) |

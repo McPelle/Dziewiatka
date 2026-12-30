@@ -2878,7 +2878,8 @@ async function sekcja2112Bledy() {
           G.sztab.n += lw.sztab.length;
           if (lw.marka !== stZ.producent) G.sztab.bl.push(`${mecz} · ${pn} · ${k0.nazwa}: odzież sztabu w marce ${lw.marka}`);
           const r = Math.min(...[stD.koszulka, stG.koszulka, st.dom.br.baza, st.gosc.br.baza, kS.baza].map((x) => roznica(lw.kolorSztabu.kolor, x)));
-          if (r < 120) G.sztab.bl.push(`${mecz} · ${pn} · ${k0.nazwa}: sztab ${lw.kolorSztabu.kolor} za bliski strojom na boisku (${r})`);
+          // 2.2.0 (894d1b9d, próg przyjęty przez koordynatora): ciemna odzież klubowa — co najmniej 140 od koszulki WŁASNEJ drużyny i 55 od pozostałych; każdy inny kolor nadal 120
+          if (r < 120 && !(r >= 55 && roznica(lw.kolorSztabu.kolor, stZ.koszulka) >= 140)) G.sztab.bl.push(`${mecz} · ${pn} · ${k0.nazwa}: sztab ${lw.kolorSztabu.kolor} za bliski strojom na boisku (${r})`);
           for (const o of lw.sztab) if (w.temp >= 20 && (o.ubior.czapka === "zimowa" || o.ubior.rekawiczki || o.ubior.szalik)) G.sztab.bl.push(`${mecz} · ${pn}: ${o.rola} w odzieży zimowej w ${w.temp}°C`);
         }
         // sędziowie: główny, dwaj asystenci, techniczny — ubiór z jednego generatora (engine/generatorUbioru/sedzia)
@@ -6020,7 +6021,7 @@ async function sekcja100HalaSesja3() {
         dzwiek: /from "\.\.\/dzwiek\/atmosfera"/.test(dz) && /from "\.\.\/dzwiek\/dzwiekMeczu"/.test(mz) && /akustyka/.test(st),
         oprawaTV: /from "\.\.\/realizm\/oprawaTV\/ElementyTV"/.test(op) && /from "\.\.\/transmisja\/most3d"/.test(mz),
         sedziowie: /import \{ aiSedziowHaliDlaRdzenia \} from "\.\.\/\.\.\/engine\/aiSedziow3d"/.test(sc) && /obsadaFP\(s, L, kol, m\.a, m\.b\)/.test(sc) && /aiSedziow: aiSedziowMeczuFP\(s, mecz\.L, mecz\.kol, mecz\.m\)/.test(mz),
-        widzowie: /frekwencjaMeczu\(s, mecz\.L, mecz\.kol, mecz\.m\.a, mecz\.m\.b\)/.test(mz) && /zapelnienie \}, mecz\.nazwy\)/.test(mz) && /zapelnienie/.test(ha),
+        widzowie: /frekwencjaMeczu\(s, mecz\.L, mecz\.kol, mecz\.m\.a, mecz\.m\.b\)/.test(mz) && /scenaMeczuFP\([^\n]*\bzapelnienie\b[^\n]*\}, mecz\.nazwy\)/.test(mz) && /zapelnienie/.test(ha),
       };
       const oprawa = [ha, ar, tl, sp, dz, mz, sc, op, ao, st].join("\n"); const okLos = !/\brnd\(|Math\.random|engine\/los"|silnikSymulacja/.test(oprawa);
       // obsada: trzeci sędzia i mierzący czas tylko z obsady meczu (Ekstraklasa — pełna; ZPN — dwóch sędziów)

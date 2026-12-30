@@ -191,6 +191,7 @@ export function przyjmijOferteRynku(s: StanGry, idx: number): string | null {
     if (!z || z.klubId !== moj.id) { s.oferty.splice(idx, 1); return "Oferta nieaktualna."; }
     if (!oknoOtwarte(s)) return "Okno transferowe jest zamknięte — sprzedaż możliwa w następnym oknie.";
     if (moj.zawodnicy.length <= 14) return "Za mała kadra, żeby sprzedawać (min 14).";
+    if (z.przyszlyKlub) return `${z.nazwisko} podpisał już umowę wstępną z innym klubem — latem odejdzie za darmo, sprzedać go już nie można.`; // 2.1.28
     { const bp = blokadaOdejsciaPolaka(s, moj.id, z); if (bp) return `⛔ ${bp} Najpierw pozyskaj innego zawodnika z polskim obywatelstwem.`; } // B3: VIII/124 § 35 ust. 8 — jak kluby AI
     wyplacOdsprzedaz(s, z, o.kwota, moj.id, null);
     moj.kasa += o.kwota; rozliczWyjazdFIFA(s, z, o.kwota, o.zagr); moj.zawodnicy = moj.zawodnicy.filter((x) => x !== z.id); // rynekTransferowy: rekompensata FIFA i wkład solidarnościowy
