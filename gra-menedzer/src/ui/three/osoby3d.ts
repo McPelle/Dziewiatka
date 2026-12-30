@@ -3,11 +3,13 @@
 // nakrycie głowy wg roli i pogody (czapka zimowa i szalik jak u sztabu — dodajCzapkeISzalik; kask i czapka policji, kask
 // budowlany, kominiarka) i rekwizyty roli (aparat, telefon, megafon, raca, piłka, radio). Mecz, konferencja, losowanie, ceremonie,
 // budowa stadionu i menu wołają TO SAMO — LOD (sylwetka z daleka) jest wspólny dla wszystkich postaci w scenie.
+import { ubranieOsoby } from "../ubranieOsob"; // plan 9.6: kurtki, bluzy, kamizelki, mundury, marynarki, spodnie
 import * as THREE from "three";
 import { stworzPostac, naGlowie, wDloni, type Postac } from "./zawodnik3d";
 import { dodajCzapkeISzalik } from "../ubiorSztabu3d";
 import { opcjePostaciOsoby, ubiorOsoby, SKALA_DZIECKA, type RolaOsobyTla, type UbiorOsoby, type WarunkiOsoby } from "../ubiorOsob";
 import { czapkaZimowa3d, nalozWierzch, znakiOdziezyKlubu } from "../ubior3d";
+import { czapkaDaszek4k } from "./odziez4k";
 import type { BudowaCiala } from "../../engine/budowa";
 import { lodDziecka } from "./dzieckoLod";
 
@@ -25,10 +27,6 @@ function nakrycie(u: UbiorOsoby): THREE.Object3D | null {
     g.add(kop);
     if (u.czapka === "kaskBudowlany") { const daszek = new THREE.Mesh(geo("kaskD", () => new THREE.CylinderGeometry(0.19, 0.19, 0.012, 18)), std(u.kolorCzapki, { roughness: 0.35 })); g.add(daszek); }
     else { const szyba = new THREE.Mesh(geo("przylbica", () => new THREE.SphereGeometry(0.165, 14, 8, -0.9, 1.8, Math.PI * 0.42, Math.PI * 0.22)), mat("przylbica", () => new THREE.MeshStandardMaterial({ color: 0xbfd4ff, transparent: true, opacity: 0.45, roughness: 0.1 }))); g.add(szyba); }
-  } else if (u.czapka === "czapkaPolicyjna") {
-    const den = new THREE.Mesh(geo("czapkaP", () => new THREE.CylinderGeometry(0.12, 0.11, 0.08, 16)), std(u.kolorCzapki)); den.position.y = 0.03; g.add(den);
-    const otok = new THREE.Mesh(geo("czapkaPO", () => new THREE.CylinderGeometry(0.112, 0.112, 0.025, 16)), std("#0d0d0d")); otok.position.y = 0.0; g.add(otok);
-    const daszek = new THREE.Mesh(geo("czapkaPD", () => new THREE.BoxGeometry(0.16, 0.01, 0.08)), std("#0d0d0d", { roughness: 0.3 })); daszek.position.set(0, -0.005, 0.12); g.add(daszek);
   } else if (u.czapka === "kominiarka") {
     const k = new THREE.Mesh(geo("kaptur", () => new THREE.SphereGeometry(0.17, 12, 10).scale(1.05, 1.15, 1.1)), std(u.kolorCzapki, { roughness: 1 })); k.position.y = -0.12; g.add(k);
   } else return null;
@@ -36,10 +34,18 @@ function nakrycie(u: UbiorOsoby): THREE.Object3D | null {
 }
 
 /** Rekwizyt roli (w dłoni). */
+/** Aparat reportera: korpus z uchwytem i pryzmatem, jasny teleobiektyw z pierścieniami i osłoną, pasek — jedna siatka w kolorach wierzchołków. */
+function aparatFoto(): THREE.Object3D {
+  const g = geo("aparat4k", () => { const poz: number[] = [], nor: number[] = [], kol: number[] = [], ind: number[] = []; const dod = (x: THREE.BufferGeometry, c: string) => { const o = poz.length / 3, P = x.getAttribute("position"), N = x.getAttribute("normal"), k = new THREE.Color(c); for (let i = 0; i < P.count; i++) { poz.push(P.getX(i), P.getY(i), P.getZ(i)); nor.push(N.getX(i), N.getY(i), N.getZ(i)); kol.push(k.r, k.g, k.b); } const ix = x.index; if (ix) for (let i = 0; i < ix.count; i++) ind.push(ix.getX(i) + o); };
+    const wal = (r1: number, r2: number, z0: number, z1: number, c: string) => dod(new THREE.CylinderGeometry(r2, r1, z1 - z0, 28, 1).rotateX(Math.PI / 2).translate(0, 0, (z0 + z1) / 2), c), C = "#141416", J = "#d9d8d2";
+    dod(new THREE.BoxGeometry(0.128, 0.088, 0.052, 4, 4, 2), C); dod(new THREE.CylinderGeometry(0.016, 0.018, 0.092, 14).translate(-0.058, -0.002, 0.030), "#1c1c1f"); dod(new THREE.CylinderGeometry(0.018, 0.034, 0.030, 4).rotateY(Math.PI / 4).translate(0, 0.057, 0.004), C); dod(new THREE.BoxGeometry(0.120, 0.050, 0.046).translate(0, -0.066, 0), C); dod(new THREE.CylinderGeometry(0.010, 0.010, 0.008, 14).translate(-0.044, 0.048, 0.012), "#3a3a3e"); // korpus, uchwyt, pryzmat, uchwyt pionowy, spust
+    wal(0.036, 0.037, 0.026, 0.050, C); wal(0.039, 0.039, 0.050, 0.108, J); wal(0.041, 0.041, 0.108, 0.140, "#1a1a1c"); wal(0.043, 0.050, 0.140, 0.205, J); wal(0.052, 0.052, 0.205, 0.262, J); wal(0.053, 0.053, 0.262, 0.270, "#b3261e"); wal(0.055, 0.061, 0.270, 0.345, C); dod(new THREE.CircleGeometry(0.052, 28).translate(0, 0, 0.300), "#16202c"); dod(new THREE.BoxGeometry(0.024, 0.030, 0.050).translate(0, -0.056, 0.112), J); // teleobiektyw: tubus, pierścień ostrości, przedni człon, osłona, stopka
+    const x = new THREE.BufferGeometry(); x.setAttribute("position", new THREE.Float32BufferAttribute(poz, 3)); x.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3)); x.setAttribute("color", new THREE.Float32BufferAttribute(kol, 3)); x.setIndex(ind); return x; });
+  return new THREE.Mesh(g, mat("aparat4k", () => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42 })));
+}
 function rekwizyt(a: UbiorOsoby["akcesoria"][number], u: UbiorOsoby): THREE.Object3D | null {
   switch (a) {
-    case "aparat": { const g = new THREE.Group(); g.add(new THREE.Mesh(geo("aparat", () => new THREE.BoxGeometry(0.14, 0.1, 0.08)), std("#151515", { roughness: 0.4 })));
-      const ob = new THREE.Mesh(geo("obiektyw", () => new THREE.CylinderGeometry(0.035, 0.04, 0.22, 12).rotateX(Math.PI / 2)), std("#202020", { roughness: 0.3 })); ob.position.z = 0.14; g.add(ob); return g; }
+    case "aparat": return aparatFoto();
     case "telefon": return new THREE.Mesh(geo("telefon", () => new THREE.BoxGeometry(0.07, 0.14, 0.012)), std("#111418", { roughness: 0.3 }));
     case "megafon": { const m = new THREE.Mesh(geo("megafon", () => new THREE.ConeGeometry(0.14, 0.32, 12, 1, true).rotateX(Math.PI / 2)), mat("megafon", () => new THREE.MeshStandardMaterial({ color: 0xf2f2f2, side: THREE.DoubleSide, roughness: 0.5 }))); m.position.z = 0.2; return m; }
     case "raca": { const r = new THREE.Mesh(geo("raca", () => new THREE.CylinderGeometry(0.03, 0.03, 0.35, 6)), mat("raca", () => new THREE.MeshBasicMaterial({ color: 0xff2a10 })));
@@ -52,19 +58,27 @@ function rekwizyt(a: UbiorOsoby["akcesoria"][number], u: UbiorOsoby): THREE.Obje
   }
 }
 
+/** Aparat przed klatką piersiową: prawa dłoń na uchwycie, lewa pod obiektywem. */
+function aparatWRekach(p: Postac, ap: THREE.Object3D): boolean {
+  const r = p.rig, k = r?.kosci.spine_03; if (!r || !k) return false; let sk: THREE.SkinnedMesh | undefined; r.korzen.traverse((o) => { const m = o as THREE.SkinnedMesh; if (!sk && m.isSkinnedMesh && m.userData.czesc === "Skora") sk = m; }); const i = sk ? sk.skeleton.bones.indexOf(k as THREE.Bone) : -1; if (!sk || i < 0) return false;
+  ap.position.set(0, 1.285, 0.315); ap.rotation.set(0.16, 0, 0); ap.updateMatrix(); k.add(ap); sk.skeleton.boneInverses[i].clone().multiply(sk.bindMatrix).multiply(ap.matrix).decompose(ap.position, ap.quaternion, ap.scale);
+r.trzyma = { ob: ap, r: new THREE.Vector3(-0.074, -0.012, 0.020), l: new THREE.Vector3(0.012, -0.062, 0.150), lokR: new THREE.Vector3(-0.75, -1, -0.2), lokL: new THREE.Vector3(0.7, -1, -0.15) }; return true;
+}
+
 export interface OpcjeOsoby3D { dna?: number; budowa?: BudowaCiala; osoba?: string; seed?: number; model?: boolean; lekka?: boolean; twarz?: boolean; siwy?: boolean; lysy?: boolean; twarzOs?: Parameters<typeof stworzPostac>[0]["twarzOs"] }
 
 /** Postać osoby z gotowego ubioru (komplet, skala, nakrycie głowy, szalik, rekwizyty w dłoniach). */
 export function postacZUbioru(u: UbiorOsoby, o: OpcjeOsoby3D = {}, rekwizyty = true): Postac {
   if (u.rola === "eskorta") return postacDziecka(u, o);
-  const p = stworzPostac({ ...o, ...opcjePostaciOsoby(u), nr: 0, seed: o.seed ?? 1, model: o.model ?? true } as Parameters<typeof stworzPostac>[0]);
+  const p = stworzPostac({ ...o, ...opcjePostaciOsoby(u), ubranie: ubranieOsoby(u), nr: 0, seed: o.seed ?? 1, model: o.model ?? true } as Parameters<typeof stworzPostac>[0]);
   if (u.skala !== 1) p.g.scale.multiplyScalar(u.skala);
   p.g.userData.ubiorOsoby = u;
-  if (u.czapka === "zimowa" || u.czapka === "z daszkiem" || u.szalik)
-    dodajCzapkeISzalik(p, { czapka: u.czapka === "zimowa" || u.czapka === "z daszkiem" ? u.czapka : "brak", szalik: u.szalik, kolor: u.kolorCzapki, dodatek: u.barwyKlubu?.[1] ?? u.dodatek, barwyKlubu: u.barwyKlubu, pompon: true } as Parameters<typeof dodajCzapkeISzalik>[1]);
+  if (u.czapka === "zimowa" || u.czapka === "z daszkiem")
+    dodajCzapkeISzalik(p, { czapka: u.czapka === "zimowa" || u.czapka === "z daszkiem" ? u.czapka : "brak", szalik: false, /* szalik z szafy (odziez4k) */ kolor: u.kolorCzapki, dodatek: u.barwyKlubu?.[1] ?? u.dodatek, barwyKlubu: u.barwyKlubu, pompon: true } as Parameters<typeof dodajCzapkeISzalik>[1]);
+  if (u.czapka === "czapkaPolicyjna" && p.rig) czapkaDaszek4k(p.rig, u.kolorCzapki); // służbowa czapka z daszkiem w kolorze munduru (dawniej walec)
   const n = nakrycie(u); if (n) naGlowie(p, n);
   if (u.marka) znakiOdziezyKlubu(p.rig, { marka: u.marka, kolor: u.koszulka }); // 2.1.26 (G10): komplet treningowy klubu z logo producenta
-  if (rekwizyty) { let reka: 0 | 1 = 0; for (const a of u.akcesoria) { const r = rekwizyt(a, u); if (!r) continue; r.name = `rekwizyt-${a}`; wDloni(p, reka, r, a === "pilka" ? 0.05 : 0.06); reka = reka ? 0 : 1; } }
+  if (rekwizyty) { let reka: 0 | 1 = 0; for (const a of u.akcesoria) { const r = rekwizyt(a, u); if (!r) continue; r.name = `rekwizyt-${a}`; if (a === "aparat" && aparatWRekach(p, r)) { reka = reka ? 0 : 1; continue; } wDloni(p, reka, r, a === "pilka" ? 0.05 : 0.06); reka = reka ? 0 : 1; } }
   return p;
 }
 

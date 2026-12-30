@@ -7,7 +7,7 @@
 //   t?.ustawEmocje({ radosc: 1 }, 0.25);   // np. po golu; t?.ustawEmocje({}) — powrót do neutralnej miny osoby
 // Aktualizacja (mruganie, płynne przejścia) dzieje się sama w onBeforeRender głowy — nie trzeba nic wołać co klatkę.
 import * as THREE from "three";
-import { zbudujOkulary } from "./twarz3d";
+import { maskaBrody, zbudujOkulary } from "./twarz3d";
 import { oznaczTSL } from "./renderer/zgodnosc"; // P16
 import { maskaLiniiWlosow } from "./postac4k/liniaWlosow4k"; // sesja 5: linia włosów wypalona w Blenderze
 import { dopasujGlowe } from "./sylwetka3d";
@@ -288,7 +288,7 @@ vec3 twarzKolor(vec3 alb){
   // brwi
   // brwi jak na portrecie (twarz3d FS_SKORA): łuk z opadającym ogonem, pojedyncze włoski, miękki podkład — bez twardej „kreski” przez czoło
 #ifdef SKORA_4K
-  { vec3 kB = mix(min(uWlosyT * uWlosyT * 0.62, alb * 0.4), vec3(0.32), uSiwT * 0.5); alb = mix(alb, mix(alb * 0.6, kB, 0.5), brwiW.z * 0.62); alb = mix(alb, kB * (0.6 + 0.8 * brwiW.y), smoothstep(0.02, 0.5, brwiW.x) * 0.95); }
+  { vec3 kB = mix(min(uWlosyT * uWlosyT * 0.62, alb * 0.4), vec3(0.36, 0.325, 0.29), uSiwT * 0.55); brwiW.xz *= 1.0 - 0.28 * uSiwT; /* siwe brwi: cieplejsza szarość i rzadsze — neutralna szarość na skórze wyglądała na niebieską farbę */ alb = mix(alb, mix(alb * 0.6, kB, 0.5), brwiW.z * 0.62); alb = mix(alb, kB * (0.6 + 0.8 * brwiW.y), smoothstep(0.02, 0.5, brwiW.x) * 0.95); }
 #else
   float u = (ax - 0.0075 - uBrwiT.w) / 0.046;
   float yb = 0.0108 + 0.0055 * sin(clamp(u, 0.0, 1.2) * 2.5) * (1.0 + uBrwiT.y) + uBrwiT.z * 0.006 * (u - 0.4) - smoothstep(0.75, 1.15, u) * 0.004;
@@ -297,7 +297,7 @@ vec3 twarzKolor(vec3 alb){
   float br = smoothstep(gr * 1.15, gr * 0.2, abs(p.y - yb)) * zasB * smoothstep(0.2, 0.6, szumT(vec3(p.x * 700.0 - p.y * 300.0 * sign(p.x), p.y * 260.0, p.z * 200.0)) + 0.3);
   float brMiek = smoothstep(gr * 2.4, gr * 0.6, abs(p.y - yb)) * zasB;
   alb *= 1.0 - brMiek * 0.1;
-  alb = mix(alb, mix(min(uWlosyT * uWlosyT * 0.7, alb * 0.42), vec3(0.3), uSiwT * 0.45), br * 0.8);
+  alb = mix(alb, mix(min(uWlosyT * uWlosyT * 0.7, alb * 0.42), vec3(0.34, 0.305, 0.27), uSiwT * 0.5), br * 0.8 * (1.0 - 0.25 * uSiwT));
 #endif
   // oczy (oczodoły zdecymowanego modelu są zamknięte — oko malowane: białko, tęczówka, źrenica, powieki, cień oczodołu)
   vec2 qo = vec2(ax - 0.0293, p.y + 0.0032);
@@ -686,10 +686,12 @@ function kolorujLod(root: THREE.Object3D, p: ParametryTwarzy, kW: THREE.Color, k
   const iris = new THREE.Color().setRGB(p.oczy[0], p.oczy[1], p.oczy[2], THREE.SRGBColorSpace), bial = new THREE.Color(0.78, 0.74, 0.7), c = new THREE.Color();
   const kWD = kW.clone().lerp(new THREE.Color(1, 1, 1), 0.015), jS = Math.min(1, (kS.r * 0.3 + kS.g * 0.6 + kS.b * 0.1) / 0.4); // połysk długich włosów z daleka (2.1.27); jasność skóry
   root.traverse((o) => {
-    const m = o as THREE.Mesh; if (!m.isMesh || m.userData.czesc !== "StrojLod") return;
+    const m = o as THREE.Mesh; if (!m.isMesh) return; if (m.userData.czesc === "SkoraLod") { rysyLod(m, p, kW, kS); return; } if (m.userData.czesc !== "StrojLod") return;
     const P = m.geometry.getAttribute("position"), nr = m.geometry.getAttribute("_czesc"), K = m.geometry.getAttribute("color") as THREE.BufferAttribute | undefined; if (!nr || !K) return;
     if (!WLOSY_LOD.has(P as THREE.BufferAttribute)) { // bryła włosów 4 mm nad czaszką (raz na siatkę): rzadka siatka planu przecinała się ze skórą — łatki na głowie
       WLOSY_LOD.add(P as THREE.BufferAttribute); const N = m.geometry.getAttribute("normal"); for (let i = 0; i < P.count; i++) if (Math.round(nr.getX(i)) === 9) P.setXYZ(i, P.getX(i) + N.getX(i) * 0.004, P.getY(i) + N.getY(i) * 0.004, P.getZ(i) + N.getZ(i) * 0.004); P.needsUpdate = true; }
+    // grafika 4K: poza linią włosów (czoło, skronie, uszy, łysina) bryła włosów chowa się pod czaszką — widać skórę, nie pas pomalowany na jej kolor
+    const NW = m.geometry.getAttribute("normal"), D = new Float32Array(P.count * 3); for (let i = 0; i < P.count; i++) { D[i * 3] = P.getX(i); D[i * 3 + 1] = P.getY(i); D[i * 3 + 2] = P.getZ(i); } m.geometry.setAttribute("position", new THREE.BufferAttribute(D, 3));
     for (let i = 0; i < P.count; i++) {
       const n = Math.round(nr.getX(i)); if (n !== 9 && n !== 10) continue;
       const x = (P.getX(i) - DOPAS_T.x) * DOPAS_S, y = (P.getY(i) - DOPAS_T.y) * DOPAS_S, z = (P.getZ(i) - DOPAS_T.z) * DOPAS_S;
@@ -703,12 +705,22 @@ function kolorujLod(root: THREE.Object3D, p: ParametryTwarzy, kW: THREE.Color, k
         // z połyskiem (o ton jaśniejsza), żeby z daleka nie zlewała się ze skórą jak łysina; krótkie fryzury bez zmian
         const dlugie = p.dlugosc >= DLUGIE_WLOSY_DALEKO && !lysy, dol = dlugie && az > 1.6 ? -0.2 : -0.11;
         w *= ss(dol, dol + 0.025, y);
-        c.copy(kS).multiplyScalar(1.15).lerp(dlugie ? kWD : kW, w);
+        const w2 = (1 - ss(0.3, 0.7, w)) * 0.016; D[i * 3] -= NW.getX(i) * w2; D[i * 3 + 1] -= NW.getY(i) * w2; D[i * 3 + 2] -= NW.getZ(i) * w2; c.copy(dlugie ? kWD : kW);
       }
       K.setXYZ(i, c.r, c.g, c.b);
     }
     K.needsUpdate = true;
   });
+}
+
+/** Dalsze plany: brwi i zarost osoby w kolorach wierzchołków skóry (mnożnik barwy) — w kadrze TV widać, kto ma brodę, a twarz nie jest pusta. */
+function rysyLod(m: THREE.Mesh, p: ParametryTwarzy, kW: THREE.Color, kS: THREE.Color): void {
+  const P = m.geometry.getAttribute("position"), nr = m.geometry.getAttribute("_czesc"), K = m.geometry.getAttribute("color") as THREE.BufferAttribute | undefined; if (!nr || !K) return; const ss = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const f = [kW.r / Math.max(0.03, kS.r), kW.g / Math.max(0.03, kS.g), kW.b / Math.max(0.03, kS.b)].map((v) => Math.max(0.14, Math.min(0.95, v * 0.85))), br = p.zarost > 0 ? (p.zarost >= 2 ? 0.55 + 0.35 * p.zarostDl : 0.22 + 0.3 * p.zarostDl) : p.zarostCien * 0.10;
+  for (let i = 0; i < P.count; i++) { if (Math.round(nr.getX(i)) !== 0 || P.getY(i) < 1.6) continue; const x = (P.getX(i) - DOPAS_T.x) * DOPAS_S, y = (P.getY(i) - DOPAS_T.y) * DOPAS_S, z = (P.getZ(i) - DOPAS_T.z) * DOPAS_S, ax = Math.abs(x); if (z < -0.08) continue;
+    const yb = 0.0185 + 0.0045 * Math.sin(Math.min(1, Math.max(0, (ax - 0.012) / 0.036)) * 2.5), b = z > -0.02 ? Math.exp(-(((y - yb) / 0.0062) ** 2)) * ss(0.006, 0.014, ax) * (1 - ss(0.046, 0.056, ax)) * 0.62 * Math.min(1, p.brwiGest) : 0;
+    const z0 = p.zarost === 2 ? 1 - ss(0.024, 0.036, ax) : 1, zr = y < -0.030 ? Math.max(maskaBrody(x, y, z), Math.exp(-(((y + 0.0475) / 0.005) ** 2)) * (1 - ss(0.018, 0.026, ax)) * (z > 0 ? 1 : 0)) * z0 * br * (1 - 0.75 * Math.exp(-((ax / 0.022) ** 2 + ((y + 0.0605) / 0.0065) ** 2))) : 0, w = Math.max(b, zr); if (w < 0.02) continue; K.setXYZ(i, 1 - w + w * f[0], 1 - w + w * f[1], 1 - w + w * f[2]); }
+  K.needsUpdate = true;
 }
 
 /** 2.1.20 (E2): barwa tęczówki 3D — kolor oczu z portretu (paleta) z odcieniem i jasnością osoby (±) i siłą cieplejszego

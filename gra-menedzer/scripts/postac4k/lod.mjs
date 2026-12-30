@@ -14,7 +14,7 @@ const NOWY = typeof MeshoptSimplifier.simplifySloppy === "function";
 const [wej, wyj] = process.argv.slice(2);
 /** Docelowa liczba trójkątów części na poziomach 1 i 2 (null — część pominięta na tym poziomie). */
 export const CELE = {
-  Skora: [1700, 800], Koszulka: [900, 420], Spodenki: [400, 260], Getry: [420, 260], Buty: [560, 240], Wlosy: [300, 140],
+  Skora: [1700, 800] /* z meshoptimizer ≥ 1.0: CELE_SKORY niżej */, Koszulka: [900, 420], Spodenki: [400, 260], Getry: [420, 260], Buty: [560, 240], Wlosy: [300, 140],
   Lajkry: [150, 80], Skarpety: [250, 150], Przedramie: [300, 140], Dlonie: [450, 180], Oczy: [200, 60], Spodnie: [420, 220],
   Rogowka: [null, null], KolnierzButa: [null, null], Sznurowki: [null, null], Rzesy: [null, null], Zeby: [null, null], Jezyk: [null, null], Stopy: [null, null],
 };
@@ -86,6 +86,22 @@ function scal(lista, lod, grupa) {
   pr.material = mi; razemScal.push(`${grupa}@${lod}: ${n} wierzch., ${ind.length / 3} trójk.`);
   return pr;
 }
+/** Normalne (int8 z krokiem 4 albo float) jako float, zsumowane po sklejonych wierzchołkach. */
+function normalne(i, rep) { const { a, wez } = surowy(i), N = new Float32Array(a.count * 3), rd = (x, c) => (a.componentType === 5126 ? x.readFloatLE(c * 4) : a.componentType === 5120 ? x.readInt8(c) / 127 : x.readInt16LE(c * 2) / 32767); for (let v = 0; v < a.count; v++) { const x = wez(v); for (let c = 0; c < 3; c++) N[rep[v] * 3 + c] += rd(x, c); } for (let v = 0; v < a.count; v++) { const l = Math.hypot(N[v * 3], N[v * 3 + 1], N[v * 3 + 2]) || 1; for (let c = 0; c < 3; c++) N[v * 3 + c] /= l; } return N; }
+/** Skóra: bez wnętrza ust (trójkąty zasłonięte od przodu przez wargi — po uproszczeniu wychodziły przed twarz jako czerwone i czarne strzępy). */
+function bezUst(ix, P) {
+  const w = [], t = []; const ob = (a) => Math.abs(P[a * 3]) < 0.036 && P[a * 3 + 1] > 1.625 && P[a * 3 + 1] < 1.72 && P[a * 3 + 2] > 0.04; for (let i = 0; i < ix.length; i += 3) if (ob(ix[i]) || ob(ix[i + 1]) || ob(ix[i + 2])) t.push([ix[i], ix[i + 1], ix[i + 2]]);
+  const zas = (x, y, zc) => t.some(([a, b, c]) => { const ax = P[a * 3], ay = P[a * 3 + 1], bx = P[b * 3], by = P[b * 3 + 1], cx = P[c * 3], cy = P[c * 3 + 1], d = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy); if (Math.abs(d) < 1e-12) return false; const u = ((by - cy) * (x - cx) + (cx - bx) * (y - cy)) / d, v = ((cy - ay) * (x - cx) + (ax - cx) * (y - cy)) / d; return u > -0.02 && v > -0.02 && u + v < 1.02 && u * P[a * 3 + 2] + v * P[b * 3 + 2] + (1 - u - v) * P[c * 3 + 2] > zc + 0.0016; });
+  let ile = 0; for (let i = 0; i < ix.length; i += 3) { const [a, b, c] = [ix[i], ix[i + 1], ix[i + 2]]; if ((ob(a) || ob(b) || ob(c)) && zas((P[a * 3] + P[b * 3] + P[c * 3]) / 3, (P[a * 3 + 1] + P[b * 3 + 1] + P[c * 3 + 1]) / 3, (P[a * 3 + 2] + P[b * 3 + 2] + P[c * 3 + 2]) / 3)) { ile++; continue; } w.push(a, b, c); }
+  if (process.env.LOD_LOG) console.log("wnętrze ust: usunięte trójkąty", ile); return Uint32Array.from(w);
+}
+/** Skóra upraszczana osobno: głowa z szyją (z normalnymi — nos, oczodoły, wargi zostają) i reszta; wspólny brzeg bez zmian. */
+const CELE_SKORY = [[2050, 420], [800, 230]];
+function skoraLod(idxW, P, N, lod) {
+  const g = [], r = []; for (let i = 0; i < idxW.length; i += 3) { const q = [idxW[i], idxW[i + 1], idxW[i + 2]]; (q.every((v) => P[v * 3 + 1] > 1.55) ? g : r).push(...q); }
+  const wg = new Set(g), blok = new Uint8Array(P.length / 3); for (const v of r) if (wg.has(v)) blok[v] = 1; // tylko wspólny pierścień szyi — brzegi ust i powiek mogą się upraszczać
+  const wy = []; for (const [ix, cel, wn] of [[Uint32Array.from(g), CELE_SKORY[lod - 1][0], 0.012], [Uint32Array.from(r), CELE_SKORY[lod - 1][1], 0.004]]) { const [x] = MeshoptSimplifier.simplifyWithAttributes(ix, P, 3, N, 3, [wn, wn, wn], blok, Math.min(ix.length, cel * 3), 0.08, ["Permissive"]); wy.push(...x); } return Uint32Array.from(wy);
+}
 const razemScal = []; const NAZWY_MORFOW = J.meshes[0].extras?.targetNames ?? [];
 await MeshoptSimplifier.ready;
 const nowe = []; let dopisane = []; let razem = [0, 0, 0]; const wyniki = [];
@@ -98,13 +114,13 @@ for (const mesh of J.meshes) {
     // indeksy uproszczone wskazują wierzchołek-reprezentanta (na planie średnim/dalekim szew UV w kilku trójkątach niewidoczny)
     const rep = new Uint32Array(pos.length / 3), mapa = new Map();
     for (let i = 0; i < rep.length; i++) { const k = `${pos[i * 3].toFixed(5)},${pos[i * 3 + 1].toFixed(5)},${pos[i * 3 + 2].toFixed(5)}`; const r = mapa.get(k); if (r === undefined) { mapa.set(k, i); rep[i] = i; } else rep[i] = r; }
-    const idxW = idx.map((v) => rep[v]);
+    let idxW = idx.map((v) => rep[v]); const nor = nm === "Skora" && NOWY ? normalne(pr.attributes.NORMAL, rep) : null; if (nor) idxW = bezUst(idxW, pos);
     razem[0] += idx.length / 3;
     for (const lod of [1, 2]) {
       const t = cel[lod - 1]; if (t == null) continue;
       const doc = Math.min(idx.length, t * 3);
-      let [ix] = MeshoptSimplifier.simplify(idxW, pos, 3, doc, 0.05, NOWY ? ["Permissive"] : []);
-      if (ix.length > doc * 1.3) { let [i2] = MeshoptSimplifier.simplify(idxW, pos, 3, doc, 1, NOWY ? ["Permissive", "Prune"] : []); if (i2.length < doc * 0.5) [i2] = MeshoptSimplifier.simplify(idxW, pos, 3, doc, 1, NOWY ? ["Permissive"] : []); ix = i2; } // Prune nie może zjeść części // trudna część (szwy UV, obrąbki) — bez limitu błędu, do celu
+      let [ix] = nor ? [skoraLod(idxW, pos, nor, lod)] : MeshoptSimplifier.simplify(idxW, pos, 3, doc, 0.05, NOWY ? ["Permissive"] : []);
+      if (!nor && ix.length > doc * 1.3) { let [i2] = MeshoptSimplifier.simplify(idxW, pos, 3, doc, 1, NOWY ? ["Permissive", "Prune"] : []); if (i2.length < doc * 0.5) [i2] = MeshoptSimplifier.simplify(idxW, pos, 3, doc, 1, NOWY ? ["Permissive"] : []); ix = i2; } // Prune nie może zjeść części // trudna część (szwy UV, obrąbki) — bez limitu błędu, do celu
       razem[lod] += ix.length / 3; if (process.env.LOD_LOG) console.log(nm, lod, idx.length / 3, "→", ix.length / 3, "cel", t);
       wyniki.push({ lod, nm, pr, ix: Uint32Array.from(ix) });
     }

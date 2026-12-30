@@ -1785,7 +1785,8 @@
 - `tarczaJuniorowDane.ts` (13) Łatka 2.1.10: dane tarczy lig juniorów (bez React Native — używane też przez testery).
 - `ubior3d.ts` (566) Ubiór 3D — tłumaczy opis z generatora ubioru (src/engine/generatorUbioru) na model 3D piłkarza. Jedyne miejsce
 - `ubiorOsob.ts` (242) UBIÓR KAŻDEJ OSOBY SPOZA DRUŻYN (łatka 2.1.12) — jedno źródło dla wszystkich postaci, które nie są zawodnikiem
-- `ubiorSztabu3d.ts` (222) Ubiór sztabu i wyposażenie ławki w 3D — most między generatorem ubioru (src/engine/generatorUbioru/lawka.ts: u
+- `ubiorSztabu3d.ts` (223) Ubiór sztabu i wyposażenie ławki w 3D — most między generatorem ubioru (src/engine/generatorUbioru/lawka.ts: u
+- `ubranieOsob.ts` (45) UBRANIE 3D Z UBIORU OSOBY (plan 9.6): rodzaj góry i spodni wprost z danych (ui/ubiorOsob.ts — służby, media, g
 - `uriZasobu.ts` (11) Adres obrazka z require() / { uri } / { default } (web) — do tekstur 3D (herby, naszywki) i <img>.
 - `wersja.tsx` (60) Numer wersji gry widoczny dla gracza („czy łatka się wczytała?”) i toast „Zaktualizowano do wersji X — co nowe
 - `wiekOsoby.ts` (39) całą karierę). Z daty urodzenia (Profil trenera), a bez niej: wiek domyślny z DNA w sezonie startu gry (2026/2
@@ -2332,16 +2333,17 @@
 - `lodKsztalt.ts` (51) Każda postać ma własną geometrię tych siatek (kolory wierzchołków), a three trzyma osobną teksturę 81 morfów n
 - `maszt3d.ts` (52) Maszt oświetleniowy stadionu (sesja 7): stożkowy słup stalowy (16 ścian), drabina z koszem ochronnym, podest s
 - `modelPilkarza.ts` (4) Postać 4K (scripts/postac4k: generuj.py — MakeHuman/MPFB CC0, szkielet game_engine 53 kości, morfy twarzy/ciał
+- `odziez4k.ts` (304) Szafa osób na meczu (plan 9.6): ubrania cywilne i służbowe na TEJ SAMEJ postaci 4K co zawodnik. Kurtka, puchów
 - `opaskaZnaki.ts` (225) G41 (sesja 7, wzór gracza 25.12: „w tle BARWY KLUBU ORAZ HERB jako znak wodny, na wierzchu „C” i znak rozgrywe
 - `opaski3d.ts` (384) P20b — opaski na ochraniacze i taśma jako PRAWDZIWA geometria (życzenie gracza: „mają odstawać od nogi jak pra
 - `oprawaStadionu3d.ts` (312) OPRAWA STADIONU 3D (łatka 1.11) — rysunek planu z engine/oprawaStadionu: tablica centralna rozgrywek naprzeciw
-- `osoby3d.ts` (97) OSOBY SPOZA DRUŻYN W 3D (łatka 2.1.12) — jedyne miejsce, w którym ubiór osoby (ui/ubiorOsob.ts) staje się post
+- `osoby3d.ts` (111) OSOBY SPOZA DRUŻYN W 3D (łatka 2.1.12) — jedyne miejsce, w którym ubiór osoby (ui/ubiorOsob.ts) staje się post
 - `otoczenie3d.ts` (342) Otoczenie stadionu 3D (#32): miasto (bloki z wielkiej płyty, wieżowce, ulice, park), miasteczko (bloki + domki
 - `otoczenieDane.ts` (86) Dekoder prawdziwego otoczenia stadionu z OpenStreetMap (dane otwarte ODbL, © autorzy OpenStreetMap).
 - `otoczenieOsm3d.ts` (457) PRAWDZIWE otoczenie stadionu z OpenStreetMap (dane ODbL, © autorzy OpenStreetMap) — dekodowane w otoczenieDane
 - `otoczenieZagraniczne.ts` (48) Wspólny punkt wejścia dla PRAWDZIWEGO otoczenia stadionów spoza polskich lig: rywale w pucharach europejskich
 - `pilkaTekstura.ts` (81) TEKSTURA PIŁKI MECZOWEJ (łatka 1.11.2): wzór paneli danej piłki (engine/pilkaRozgrywek/wzory — ten sam dla mec
-- `pilkarzModel.ts` (1376) Piłkarz 3D z Blendera (MakeHuman/MPFB, CC0): szkielet + animacje (trucht, sprint, stoi, strzał, podanie, główk
+- `pilkarzModel.ts` (1418) Piłkarz 3D z Blendera (MakeHuman/MPFB, CC0): szkielet + animacje (trucht, sprint, stoi, strzał, podanie, główk
 - `pokrywaSniegu.ts` (35) Pokrywa śniegu na boisku (łatka 1.11.3, poprawka po przeglądzie zrzutów): jedna reguła dla Mecz3D, podglądów s
 - `reakcjeTrybun3d.ts` (45) Tłum reaguje na akcję (pkt 45, sesja 7) — nowa scena meczu: emocje trybun ze zdarzeń szyny 3D (zdarzenia3d), j
 - `regiony3d.ts` (73) Cechy krajobrazu województw (tylko ogólne, realne): Śląsk — familoki z czerwonej cegły, hałdy i wieże szybowe
@@ -2354,7 +2356,7 @@
 - `silnikSymulacja3d.ts` (62) Haki 3D dla danych z engine/silnikSymulacja (moduł NIE modyfikuje Mecz3D.tsx — właściciel sceny podpina je w k
 - `skarpety3d.ts` (121) Skarpety antypoślizgowe (grip socks) pod getrem ciętym nad kostką — łatka 1.4 (zgłoszenie gracza: „Brak skarpe
 - `skoraJednolita.ts` (167) Jednolita skóra postaci (łatka 1.6, zgłoszenie gracza: skóra nogi w dwóch odcieniach — uda jaśniejsze, łydka n
-- `skoraKolana.ts` (89) 2.1.27 [postac] (G135 cz. 4, „jeden zawodnik do końca”): zagęszczenie skóry kolana postaci 4K.
+- `skoraKolana.ts` (96) 2.1.27 [postac] (G135 cz. 4, „jeden zawodnik do końca”): zagęszczenie skóry kolana postaci 4K.
 - `sponsorzyStadionu3d.ts` (211) SPONSORZY WIDOCZNI NA STADIONIE (3D) — po podpisaniu umowy, znikają po jej wygaśnięciu. Co i gdzie — engine/re
 - `sprzatanie.ts` (48) Sprzątanie scen 3D: zwolnienie pamięci GPU (geometrie, materiały, tekstury, render targety) i kontekstu WebGL.
 - `sprzet3d.ts` (273) P21 — SPRZĘT Z KREATORA NA MODELU 3D (zakładka „Sprzęt” edytora wyglądu): koszulka w spodenkach / na wierzchu,
@@ -2363,14 +2365,14 @@
 - `stroj3d.ts` (338) Stroje 3D (studio graficzne): komplet meczowy jako zdjęcie produktowe „na niewidzialnym manekinie” — koszulka,
 - `strojFaldy4k.ts` (61) Fałdy i luźniejsza sylwetka stroju postaci 4K wg linii napięcia tkaniny (grafika 4K, etap 5) — zamiast gładkie
 - `strojSedziego3d.ts` (99) Warstwa 3D strojów sędziów (studio sędziów, engine/generatorSedziow/stroje.ts) — OSOBNY plik, żeby nie ruszać
-- `sylwetka3d.ts` (213) Sylwetka 3D z prawdziwej budowy ciała (engine/budowa.ts → budowaOsoby: wzrost cm, waga kg, BMI, somatotyp, sze
+- `sylwetka3d.ts` (215) Sylwetka 3D z prawdziwej budowy ciała (engine/budowa.ts → budowaOsoby: wzrost cm, waga kg, BMI, somatotyp, sze
 - `tatuaze3d.ts` (237) Tatuaże na przedramionach modelu 3D (pole ParametryTwarzy.tatuaze: 1 — jedna ręka, 2 — obie; dziś tylko z dany
 - `teksturaLogo.ts` (44) Znak marki jako tekstura alfa (1.6.3): logo z generatora (ui/logoSponsora, układ „znak”, biały, bez tła) — kol
 - `trofeumProceduralne.ts` (117) Paczka P3 (pkt 49) — bryła 3D trofeum z projektu silnika (engine/projektyTrofeow): korpus obrotowy (Lathe) wg
 - `trybuny3d.ts` (1041) Trybuny 3D budowane z przekrojów „ciągniętych" po prostej (trybuna) albo po łuku (narożnik, łuk za bramką przy
 - `twarz3d.ts` (1118) Portrety 3D renderowane w przeglądarce: jedna głowa z Blendera (MakeHuman/MPFB, CC0) z ~70 morfami (kształt tw
-- `twarzModelu.ts` (830) Twarz modeli postaci w scenach 3D (PILKARZ_GLB / CYWIL_GLB): te same parametry co portret 3D (twarzParametry.t
-- `twarzParametry.ts` (542) Parametry twarzy osoby (deterministyczne z nazwiska): kształt twarzy (wagi morfów), karnacja, włosy, zarost, b
+- `twarzModelu.ts` (842) Twarz modeli postaci w scenach 3D (PILKARZ_GLB / CYWIL_GLB): te same parametry co portret 3D (twarzParametry.t
+- `twarzParametry.ts` (545) Parametry twarzy osoby (deterministyczne z nazwiska): kształt twarzy (wagi morfów), karnacja, włosy, zarost, b
 - `twarzSkora4k.ts` (121) Skóra twarzy postaci 4K z map (grafika 4K, etap 3) — zamiast plam malowanych wzorami: rozkład barwników skóry
 - `ubiorStadionuMeczu.ts` (184) UBIÓR STADIONU MECZU (sesja 7) — wszystko, co scena meczu zakłada na stadion wg rozgrywek, w JEDNYM miejscu dl
 - `ukladPiersi.ts` (98) Układ przodu koszulki 3D (metry siatki piłkarza, przodem do +Z; lewa pierś zawodnika = +x): herb, producent, s
@@ -2378,7 +2380,7 @@
 - `wyglad3d2110.ts` (1251) Łatka 2.1.10 — wygląd i sprzęt z kreatora na modelu 3D (woła sprzet3d.nalozSprzetOsoby — mecz, szatnia, rozmow
 - `wzorStroju.ts` (508) Projekt graficzny stroju (płótno 2D) — wspólny dla strojów 3D (stroj3d.ts) i koszulki na portretach 3D (twarz3
 - `zasobyBlender.ts` (150) Zasoby 3D z Blendera wspólne dla całej gry (mecz, rozgrzewka, baza treningowa, widok stadionu w menu, prezenta
-- `zawodnik3d.ts` (310) Zawodnik 3D z przegubami (biodra, kolana, ramiona) — animacja biegu, strzału, wślizgu, rzutu bramkarza i ciesz
+- `zawodnik3d.ts` (311) Zawodnik 3D z przegubami (biodra, kolana, ramiona) — animacja biegu, strzału, wślizgu, rzutu bramkarza i ciesz
 - `zdarzenia3d.ts` (51) ZDARZENIA MECZU 3D (łatka 1.8) — jedna szyna zdarzeń widoku meczu 3D: kopnięcia w chwili kontaktu stopy z piłk
 - `zdzbla3d.ts` (104) Źdźbła trawy 3D w zbliżeniach (pkt 29, sesja 7): przy niskiej, bliskiej kamerze (powtórki, kamera przy linii,
 - `zdzbla4k.ts` (84) Źdźbła trawy 3D w zbliżeniach (grafika 4K, etap 2): przy niskiej, bliskiej kamerze z murawy wyrastają prawdziw
@@ -2498,10 +2500,10 @@
 - `zblizeniaTwarzy.ts` (53) ZBLIŻENIA TWARZY w realizacji TV meczu: półzbliżenie „głowa i klatka piersiowa” (teleobiektyw ~28°, kamera ≥ 3
 
 ## src/ui/three/wlosy
-- `karty.ts` (527) Karty włosów (hair cards) generowane proceduralnie na skórze głowy portretowej (MakeHuman/MPFB, CC0) — własny
+- `karty.ts` (533) Karty włosów (hair cards) generowane proceduralnie na skórze głowy portretowej (MakeHuman/MPFB, CC0) — własny
 - `material4k.ts` (59) Materiał włosów postaci 4K (grafika 4K, etap 4): karty z atlasem pojedynczych pasm (scripts/postac4k/wlosy_atl
 - `tekstura.ts` (62) Atlas pasm włosów (karty z alfą) rysowany w przeglądarce na płótnie — własny, deterministyczny, 0 bajtów w pac
-- `wlosyModelu.ts` (225) Karty włosów na modelach postaci w scenach 3D (mecz, szatnia, konferencja, rozmowa…) — ta sama fryzura co na p
+- `wlosyModelu.ts` (226) Karty włosów na modelach postaci w scenach 3D (mecz, szatnia, konferencja, rozmowa…) — ta sama fryzura co na p
 
 ## src/ui/three/zasoby
 - `blachaTrapezDane.ts` (6) Profil blachy trapezowej spodu dachów trybun: ambientCG CorrugatedSteel009 (CC0 — LICENCJE/MAPA.md), 256 × 4 p

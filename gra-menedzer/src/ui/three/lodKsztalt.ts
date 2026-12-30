@@ -13,7 +13,7 @@ export function wypalKsztaltLod(g: THREE.Object3D): number { return wypalKsztalt
  *  kształt nie zmienia się w meczu (strój, buty, dłonie, stopy): tekstura 81 morfów jest jedna na geometrię (te same dla 26 osób),
  *  ale wierzchołki × 81 × 16 B (buty 10 184 w. → 8192 × 2 × 81 RGBA32F = 21 MB) — wypalone pozycje to wierzchołki × 12 B na osobę.
  *  Głowa zostaje z morfami (mimika twarzy, linia włosów, oczy: twarzModelu / twarzZywa). Wzór S7: wyglad3d2110.wypalMorfyOpaski. */
-export const WYPALANE_BLISKO = new Set(["Koszulka", "Spodenki", "Spodnie", "Buty", "Korki", "KolnierzButa", "Sznurowki", "Lajkry", "Skarpety", "Przedramie", "Dlonie", "Stopy"]);
+export const WYPALANE_BLISKO = new Set(["Koszulka", "Spodenki", "Spodnie", "Buty", "Korki", "KolnierzButa", "Sznurowki", "Lajkry", "Skarpety", "Przedramie", "Dlonie", "Stopy", "KolnierzOdziezy", "Napis"]);
 export function wypalKsztaltBlisko(g: THREE.Object3D): number { if (g.userData.lodDziecka) return 0; return wypalKsztalt(g, (cz) => WYPALANE_BLISKO.has(cz)); }
 
 /** Kopia geometrii z kształtem osoby wpisanym w pozycje (bez morfów); reszta atrybutów wspólna. */

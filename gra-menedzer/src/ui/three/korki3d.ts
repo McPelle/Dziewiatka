@@ -208,7 +208,7 @@ export function przebudujButy(scena: THREE.Object3D): boolean {
 // ——— materiały ———
 /** Wygląd butów z generatora korków (engine/generatorKorkow: wzorButa3d) — znak marki, wzór cholewki, krój, zużycie. */
 export interface WzorButa3d { znak: number; pelny: boolean; wzor: number; sila: number; kroj: number; kolnierz: string; znakKolor: string; drugi: string; zuzycie: number; sygnowana: boolean; /** 1.6.3 */ logo?: string; sznurowki?: string; wykonczenie?: number; /** grafika 4K: materiał cholewki z danych pary — 0 syntetyk, 1 dzianina, 2 skóra, 3 skóra „kangurza” */ material?: number; /** kategoria linii (KATEGORIE_LINII) — bryła buta 3D */ linia?: number }
-export interface KolorButow { gorna: string; akcent: string; podeszwa: string; kolki: string; wzor?: WzorButa3d; /** podeszwa pary — halówka (IC) ma zamszowy nosek i gumowy spód */ rodzaj?: RodzajKorkow | null }
+export interface KolorButow { gorna: string; akcent: string; podeszwa: string; kolki: string; wzor?: WzorButa3d; /** podeszwa pary — halówka (IC) ma zamszowy nosek i gumowy spód */ rodzaj?: RodzajKorkow | null; /** but cywilny albo służbowy: jednobarwny, bez kontrastowych nakładek */ cywil?: boolean }
 const KONTRA = (hex: string) => { const c = new THREE.Color(hex); return c.r * 0.3 + c.g * 0.59 + c.b * 0.11 > 0.55 ? "#151515" : "#f2f2f2"; };
 /** Kolory butów: cholewka (kompletMeczowy), akcent (smuga, zapiętek), podeszwa i kołki — z DNA, jeśli brak; `wzor` — generator korków. */
 export function koloryButow(gorna: string, akcent: string | undefined, rodzaj: RodzajKorkow | null, h: number, wzor?: WzorButa3d): KolorButow {

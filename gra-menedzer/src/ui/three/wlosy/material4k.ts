@@ -50,7 +50,7 @@ float nasada = vColor.r;
 float nasada = 1.0;
 #endif
 nasada = mix(nasada, max(nasada, 0.92), clamp(dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15)) * 2.6, 0.0, 0.65)); // jasne włosy rozpraszają światło w głąb — bez czarnych dziur między kosmykami
-{ vec3 k = diffuseColor.rgb * mix(vec3(0.8, 0.86, 1.0), vec3(1.2, 1.1, 0.95), gWl.z); k = mix(k, uSiwy * (0.8 + 0.4 * gWl.r), smoothstep(-0.06, 0.06, uSiwizna - gWl.z * 0.94 - 0.03)); // siwieje włos po włosie
+{ vec3 k = diffuseColor.rgb * mix(vec3(0.8, 0.86, 1.0), vec3(1.2, 1.1, 0.95), gWl.z); k = mix(k, uSiwy * (0.8 + 0.4 * gWl.r), smoothstep(-0.30, 0.30, uSiwizna - gWl.z * 0.94 - 0.03)); // siwieje włos po włosie
   gKolW = k * min(nasada, 1.15) * (0.42 + 1.05 * gWl.r) * mix(0.42, 1.08, gWl.y); diffuseColor.rgb = gKolW; }`)
       .replace("#include <aomap_fragment>", "#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= mix(0.55, 1.0, gWl.y) * min(1.0, 0.45 + 0.55 * nasada); reflectedLight.indirectSpecular *= 0.12 * gWl.y;");
   };

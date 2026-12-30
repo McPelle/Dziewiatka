@@ -109,6 +109,7 @@ const WYRAZ: Record<string, [number, number?]> = {
   brwi_kat: [1.35, 0.34], brwi_wys: [1.5, 0.08], brwi_luk: [1.6], glowa_szer: [1.35], glowa_dl: [1.4], czolo_wys: [1.4], czolo_poch: [1.4], skronie: [1.4], oczy_rozstaw: [1.35], oczy_kat: [1.5], oczy_powieka: [1.3, -0.14],
   oczy_glab: [1.4], oczy_wiel: [1.15], uszy_wiel: [1.4], uszy_odst: [1.5], usta_szer: [1.5], usta_gorna: [1.5], usta_dolna: [1.5], usta_kaciki: [1.3], szyja: [0.8, -0.45],
 };
+const KOBIECE: [string, number][] = [["nos_szer", -0.24], ["nos_dl", -0.14], ["nos_wysun", -0.16], ["nos_skrzydla", -0.18], ["nos_garb", -0.12], ["usta_gorna", 0.20], ["usta_dolna", 0.16], ["oczy_wiel", 0.20], ["brwi_wys", 0.12], ["brwi_luk", -0.12], ["czolo_wys", -0.24], ["broda_szer", -0.20], ["szczeka", -0.16], ["broda_dl", -0.10], ["pol_zapad", -0.15]];
 /** Twarz ustawiona ręcznie (suwaki edytora) albo wzorzec realnej osoby — bez wzmacniania rysów. */
 export function twarzZmierzona(osoba: OsobaTwarzy): boolean {
   const o = uzupelnijOsobe(osoba), dna = dnaTwarzy(o); if (twarzWzoru({ seed: o.seed, realna: o.realna, dna })) return true;
@@ -119,6 +120,8 @@ export function wyrazistaTwarz(p: ParametryTwarzy, wzorzec: boolean): ParametryT
   const K = p.plec === "K", morfy = { ...p.morfy };
   for (const [n, [k0, ds = 0]] of Object.entries(WYRAZ)) { const z = zakresMorfu(n), w = morfy[n]; if (!z || w == null || (K && /^(szczeka|broda|glowa_kwadr|szyja)/.test(n)) || (wzorzec && n !== "szyja")) continue;
     const [a, b] = z, m = a < 0 ? (a + b) / 2 : b * 0.09, h = (b - a) / 2, k = K ? 1 + (k0 - 1) / 2 : k0; morfy[n] = m + ds + h * 1.3 * Math.tanh(((w - m) * k) / (h * 1.3)); }
+  // kobiety: mniejszy i węższy nos, pełniejsze usta, większe oczy, niższe czoło, węższa żuchwa — rysy z DNA zostają, środek przesunięty
+  if (K && !wzorzec) { for (const [n, d] of KOBIECE) if (morfy[n] != null) morfy[n] = clamp(morfy[n] + d, -0.9, 0.9); if (morfy.rzezba != null) morfy.rzezba *= 0.35; }
   return wzorzec ? { ...p, morfy } : { ...p, morfy, brwiGrub: clamp(0.72 + (p.brwiGrub - 0.72) * 1.4, 0.28, 1.5), brwiLuk: p.brwiLuk * 1.35 };
 }
 
@@ -361,7 +364,7 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
   else if (o.cechy?.wlosy != null && Number.isFinite(o.cechy.wlosy)) wl = hex(KOLORY_WLOSOW[Math.abs(Math.floor(o.cechy.wlosy)) % KOLORY_WLOSOW.length]); // wybór z kreatora — cała paleta (także siwe i platyna)
   else if (ciemna > 0.5 || azjata) wl = hex(KOLORY_WLOSOW[(h >>> 3) % 2]);
   else if (POLUDNIE.test(kraj)) wl = hex(KOLORY_WLOSOW[(h >>> 3) % 3]);
-  else { const t = R2(); wl = hex(KOLORY_WLOSOW[t < 0.08 ? 0 : t < 0.3 ? 1 : t < 0.55 ? 2 : t < 0.75 ? 3 : t < 0.88 ? 4 : t < 0.96 ? 5 : 6]); if (R2() < 0.04) wl = [0.55, 0.25, 0.12]; }
+  else { const t = R2(); wl = hex(KOLORY_WLOSOW[t < 0.08 ? 0 : t < 0.3 ? 1 : t < 0.55 ? 2 : t < 0.75 ? 3 : t < 0.88 ? 4 : t < 0.96 ? 5 : 6]); if (R2() < 0.04) wl = [0.53, 0.29, 0.165]; }
   // kolor włosów wyraźnie odróżnialny od skóry (blond / siwe na jasnej karnacji nie może zlać się z czołem):
   // gdy jasności są zbyt bliskie — włosy ciemniejsze i bardziej nasycone (złocisty blond, popielaty siwy)
   {

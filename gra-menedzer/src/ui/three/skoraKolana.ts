@@ -9,7 +9,7 @@
 import * as THREE from "three";
 
 export const KOLANO_OD = 0.42, KOLANO_DO = 0.56;
-const MAX_KRAWEDZ = 0.012, PRZEBIEGI = 3, X_NOGI = 0.3;
+const GLOWA_KRAWEDZ = 0.0085, MAX_KRAWEDZ = 0.012, PRZEBIEGI = 3, X_NOGI = 0.3;
 const GOTOWE = new WeakSet<THREE.BufferGeometry>();
 
 /** Zagęszcza skórę kolana we wspólnej geometrii modelu (raz). Zwraca liczbę dodanych wierzchołków. */
@@ -19,17 +19,24 @@ export function zageszczSkoreKolana(korzen: THREE.Object3D): number {
   const g = sk?.geometry; if (!g || GOTOWE.has(g) || !g.getIndex()) return 0;
   GOTOWE.add(g);
   const start = g.getAttribute("position").count;
-  for (let p = 0; p < PRZEBIEGI; p++) if (!przebieg(g)) break;
+  zageszczObszar(g, (x, y) => y >= KOLANO_OD && y <= KOLANO_DO && Math.abs(x) < X_NOGI, MAX_KRAWEDZ, PRZEBIEGI);
+  // grafika 4K: szyja i czaszka — krawędzie 15–36 mm dawały kanciasty obrys głowy (łysi, krótkie włosy) w zbliżeniu; twarz jest już gęsta
+  zageszczObszar(g, (x, y, z) => y > 1.555 && Math.abs(x) < 0.15 && !(z > 0.115 && y < 1.80), GLOWA_KRAWEDZ, PRZEBIEGI);
   g.computeBoundingBox(); g.computeBoundingSphere();
   return g.getAttribute("position").count - start;
 }
 
-function przebieg(g: THREE.BufferGeometry): boolean {
+/** Dzieli krawędzie dłuższe niż `maks`, gdy oba końce leżą w obszarze (położenie spoczynkowe) — po krzywej PN, bez szczelin. */
+function zageszczObszar(g: THREE.BufferGeometry, wObszarze: (x: number, y: number, z: number) => boolean, maks: number, przebiegi: number): void {
+  for (let p = 0; p < przebiegi; p++) if (!przebieg(g, wObszarze, maks)) break;
+}
+
+function przebieg(g: THREE.BufferGeometry, wObszarze: (x: number, y: number, z: number) => boolean, maks: number): boolean {
   const P = g.getAttribute("position"), N = g.getAttribute("normal"), UV = g.getAttribute("uv"), SI = g.getAttribute("skinIndex"), SW = g.getAttribute("skinWeight");
   const morfy = (g.morphAttributes.position ?? []) as (THREE.BufferAttribute | THREE.InterleavedBufferAttribute)[];
   const mN = (g.morphAttributes.normal ?? []) as (THREE.BufferAttribute | THREE.InterleavedBufferAttribute)[];
   const I = g.getIndex()!, n0 = P.count;
-  const wPasie = (i: number) => { const y = P.getY(i); return y >= KOLANO_OD && y <= KOLANO_DO && Math.abs(P.getX(i)) < X_NOGI; };
+  const wPasie = (i: number) => wObszarze(P.getX(i), P.getY(i), P.getZ(i));
   // normalne zespawane po położeniu (szwy UV)
   const klucz = (i: number) => `${Math.round(P.getX(i) * 1e5)},${Math.round(P.getY(i) * 1e5)},${Math.round(P.getZ(i) * 1e5)}`;
   const sumN = new Map<string, THREE.Vector3>();
@@ -41,7 +48,7 @@ function przebieg(g: THREE.BufferGeometry): boolean {
   const tri = I.count / 3;
   for (let t = 0; t < tri; t++) for (let k = 0; k < 3; k++) {
     const a = I.getX(t * 3 + k), b = I.getX(t * 3 + ((k + 1) % 3)), q = ek(a, b);
-    if (srodki.has(q) || !wPasie(a) || !wPasie(b) || pos(a).distanceTo(pos(b)) <= MAX_KRAWEDZ) continue;
+    if (srodki.has(q) || !wPasie(a) || !wPasie(b) || pos(a).distanceTo(pos(b)) <= maks) continue;
     srodki.set(q, n0 + nowe.length); nowe.push([a, b]);
   }
   if (!nowe.length) return false;

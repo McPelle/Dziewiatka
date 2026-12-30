@@ -83,9 +83,9 @@ export function parametrySylwetki(b: BudowaCiala, k = (b.wzrost / 100 + PODESZWA
 
 /** Budowa osoby do 3D: podana wprost (scena zna zawodnika i ligę) albo z DNA i roli (kibic, steward, sędzia…). */
 export function budowaDo3D(o: { budowa?: BudowaCiala; dna?: number; rola?: RolaOsoby; osoba?: string; seed?: number; cywil?: boolean }, h0: number): BudowaCiala {
-  if (o.budowa) return o.budowa;
+  if (o.budowa) return o.budowa; const kob = (o as { kobieta?: boolean }).kobieta, drob = (b: BudowaCiala): BudowaCiala => (kob ? { ...b, wzrost: Math.round(b.wzrost * 0.93), waga: Math.round(b.waga * 0.8), bmi: b.bmi * 0.925 } : b); // kobieta z tego samego rozkładu: ok. 12 cm niżej i lżej
   // bez roli: postać w cywilu (prezes, rzecznik, dziennikarz, asystent społeczny) = przekrój dorosłych; w stroju = zawodnik
-  try { return budowaOsoby({ dna: o.dna ?? h0, id: o.osoba ?? `seed:${o.seed ?? 0}` }, o.rola == null && o.cywil ? "kibic" : rolaBudowy(o.rola)); }
+  try { return drob(budowaOsoby({ dna: o.dna ?? h0, id: o.osoba ?? `seed:${o.seed ?? 0}` }, o.rola == null && o.cywil ? "kibic" : rolaBudowy(o.rola))); }
   catch { return { wzrost: 180, waga: 76, bmi: 23.5, somatotyp: "mezomorfik", szerokosc: 0.4 }; }
 }
 
@@ -93,7 +93,7 @@ export function budowaDo3D(o: { budowa?: BudowaCiala; dna?: number; rola?: RolaO
  * Nakłada sylwetkę na świeży klon modelu (kości w pozie spoczynkowej). `prop` — osobnicze proporcje z DNA (StylOsoby:
  * barki, nogi, ręce; ~0,92–1,1), `skocz` — skoczność 1–100 (zawodnicy). Zwraca parametry zapisane też w g.userData.sylwetka.
  */
-export function nalozSylwetke(g: THREE.Object3D, korzen: THREE.Object3D, b: BudowaCiala, prop: { barki: number; nogi: number; rece: number }, skocz?: number): Sylwetka {
+export function nalozSylwetke(g: THREE.Object3D, korzen: THREE.Object3D, b: BudowaCiala, prop: { barki: number; nogi: number; rece: number }, skocz?: number, kob = false): Sylwetka {
   const H = b.wzrost / 100 + PODESZWA, bmi = b.bmi;
   const endo = b.somatotyp === "endomorfik" ? 1 : 0, ekto = b.somatotyp === "ektomorfik" ? 1 : 0, mezo = b.somatotyp === "mezomorfik" ? 1 : 0;
   const tluszcz = Math.max(0, Math.min(1.3, (bmi - 24.5) / 7)) * (0.55 + 0.45 * endo); // brzuszek: rośnie z BMI, mocniej u endomorfików
@@ -114,23 +114,25 @@ export function nalozSylwetke(g: THREE.Object3D, korzen: THREE.Object3D, b: Budo
     const bark = Math.max(0.9, Math.min(1.12, prop.barki)) * (1 + 0.05 * mezo - 0.04 * ekto) * Math.pow(w, 0.45);
     const t = tluszcz;
     const cel: Record<string, V3> = {
-      pelvis: [w * (1 + 0.1 * t), tulY, w * (1 + 0.16 * t)],
-      spine_01: [w * (1 + 0.14 * t) * (1 - 0.03 * mezo), tulY, w * (1 + 0.5 * t)], // brzuch: głębokość
-      spine_02: [w * (1 + 0.1 * t) * (1 + KLATKA_BRYLA) / 2, tulY, w * (1 + 0.36 * t)],
-      spine_03: [w * (1 + 0.04 * mezo - 0.03 * ekto) * (1 + 0.04 * t) * KLATKA_BRYLA, tulY, w * (1 + 0.12 * t + 0.03 * mezo)],
+      // plan 9.6: szerokości i głębokości przy nadwadze wg danych antropometrycznych (pas i biodra rosną głównie z morfów, brzuch — w głąb)
+      pelvis: [w * (1 - 0.04 * t), tulY, w * (1 - 0.02 * t)],
+      spine_01: [w * (1 - 0.03 * t) * (1 - 0.03 * mezo), tulY, w * (1 + 0.06 * t)], // brzuch: głębokość
+      spine_02: [w * (1 - 0.02 * t) * (1 + KLATKA_BRYLA) / 2, tulY, w * (1 + 0.04 * t)],
+      spine_03: [w * (1 + 0.04 * mezo - 0.03 * ekto) * (1 - 0.02 * t) * KLATKA_BRYLA, tulY, w * (1 + 0.02 * t + 0.03 * mezo)],
       neck_01: [w * (1 + 0.12 * t + 0.05 * mezo) * (1 - 0.04 * ekto) * SZYJA_BRYLA, 1, w * (1 + 0.12 * t + 0.05 * mezo) * (1 - 0.04 * ekto) * (1 + SZYJA_BRYLA) / 2],
       head: [GLOWA_BRYLA[0] * glowa / k, GLOWA_BRYLA[1] * glowa / k, GLOWA_BRYLA[2] * glowa / k],
     };
     const rece = Math.max(0.95, Math.min(1.05, prop.rece));
     for (const s of ["l", "r"]) {
       cel["clavicle_" + s] = [w, bark * OBOJCZYK_BRYLA, w];
-      cel["upperarm_" + s] = [wKon * (1 + 0.12 * t + 0.04 * mezo), rece, wKon * (1 + 0.12 * t + 0.04 * mezo)];
+      cel["upperarm_" + s] = [wKon * (1 + 0.03 * t + 0.04 * mezo), rece, wKon * (1 + 0.03 * t + 0.04 * mezo)];
       cel["lowerarm_" + s] = [wKon * (1 + 0.05 * t), rece, wKon * (1 + 0.05 * t)];
       cel["hand_" + s] = [Math.pow(w, 0.35), 1, Math.pow(w, 0.35)];
-      cel["thigh_" + s] = [wKon * (1 + 0.16 * t), 1, wKon * (1 + 0.16 * t)];
-      cel["calf_" + s] = [wKon * (1 + 0.06 * t) * 0.99, 1, wKon * (1 + 0.06 * t) * 0.99];
+      cel["thigh_" + s] = [wKon * (1 + 0.02 * t), 1, wKon * (1 + 0.05 * t)];
+      cel["calf_" + s] = [wKon * (1 + 0.02 * t) * 0.99, 1, wKon * (1 + 0.02 * t) * 0.99];
       cel["foot_" + s] = [Math.pow(w, 0.3), 1, 1];
     }
+    if (kob) { const m = (n: string, a: number, b: number, c: number) => { const v = cel[n]; if (v) cel[n] = [v[0] * a, v[1] * b, v[2] * c]; }; m("spine_03", 0.93, 1, 0.95); m("spine_01", 0.95, 1, 0.96); m("pelvis", 1.03, 1, 1.02); m("neck_01", 0.86, 1, 0.86); m("head", 0.975, 0.985, 0.98); for (const s of ["l", "r"]) { m("clavicle_" + s, 0.95, 0.90, 0.95); m("upperarm_" + s, 0.87, 0.98, 0.87); m("lowerarm_" + s, 0.86, 0.98, 0.86); m("hand_" + s, 0.88, 0.94, 0.88); m("calf_" + s, 0.96, 1, 0.96); m("foot_" + s, 0.92, 0.94, 0.93); } } // kobieta: węższe barki, szyja i ramiona
     nalozSkale(korzen, cel);
     // zmierz czubek głowy przy skali 1 i dobierz długość tułowia tak, by wzrost był co do centymetra
     const sk0 = g.scale.clone(); g.scale.set(1, 1, 1); g.updateMatrixWorld(true);
@@ -172,11 +174,11 @@ export function dopasujGlowe(glowa: THREE.Object3D, skora: THREE.Mesh, wagi?: nu
 export function wagiMorfowCiala(b: BudowaCiala, tluszcz: number, s: { endo: number; ekto: number; mezo: number }): Record<string, number> {
   const c = (x: number) => Math.max(0, Math.min(1, x));
   return {
-    c_waga: c((b.bmi - 23.5) / 8) * (0.65 + 0.35 * s.endo),
+    c_waga: c((b.bmi - 23.5) / 13) * (0.7 + 0.3 * s.endo), // plan 9.6: pełny morf „waga” to otyłość II st. — BMI 31 ma ok. 60%
     c_chudy: c((22.5 - b.bmi) / 4) * (0.6 + 0.4 * s.ekto),
     c_miesnie: c(0.25 + 0.45 * s.mezo - 0.2 * s.ekto - c((b.bmi - 27) / 6) * 0.2),
     c_wiotki: c(0.3 * s.ekto + c((b.bmi - 28) / 6) * 0.3) * (1 - s.mezo),
-    c_brzuch: c(tluszcz * 0.7),
+    c_brzuch: c(tluszcz * 0.38),
   };
 }
 function morfyCiala(korzen: THREE.Object3D, b: BudowaCiala, tluszcz: number, s: { endo: number; ekto: number; mezo: number }): Record<string, number> | null {

@@ -202,7 +202,7 @@ async function main() {
       const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
       const g = (o as THREE.Mesh).geometry as THREE.PlaneGeometry | undefined;
       // sesja 7 (26.12): szerokość napisu na plecach dopasowana do pleców (≤ 0,36 m) — rozpoznanie po nazwie siatki, nie po stałej szerokości
-      if (g?.type === "PlaneGeometry" && (o.name === "napisRoliPlecy" || Math.abs((g.parameters?.width ?? 0) - 0.36) < 1e-3) && m?.map) napis = true;
+      if ((o.name === "napisRoliPlecy" || (g?.type === "PlaneGeometry" && Math.abs((g.parameters?.width ?? 0) - 0.36) < 1e-3)) && m?.map) napis = true;
       if (m?.map && (m.map as THREE.Texture).isTexture && (m.map as THREE.CanvasTexture).isCanvasTexture && m.map.colorSpace !== THREE.SRGBColorSpace) zlyKolor.push(o.name || c || "?");
     });
     const brak = ["Buty", "Skora", "Dlonie", "Koszulka"].filter((c) => !czesci.has(c));
@@ -212,18 +212,21 @@ async function main() {
     if (u.napis) {
       const pl = p.g.getObjectByName("napisRoliPlecy") as THREE.Mesh | undefined, pr = p.g.getObjectByName("napisRoliPrzod") as THREE.Mesh | undefined;
       if (ok(!!pl && !!pr, `${tag}: napis ${u.napis} — brak ${!pl ? "na plecach" : "na piersi (z przodu)"}`)) {
-        const gp = pl!.geometry as THREE.PlaneGeometry, gq = pr!.geometry as THREE.PlaneGeometry, wp = new THREE.Vector3(), wq = new THREE.Vector3(), nq = new THREE.Vector3(0, 0, 1);
-        pl!.getWorldPosition(wp); pr!.getWorldPosition(wq); nq.applyQuaternion(pr!.getWorldQuaternion(new THREE.Quaternion()));
+        // napis leży na tkaninie (siatka ze skinowaniem) albo jest płaszczyzną na kości — rozmiar z obwiedni siatki, położenie i kierunek ze środkowego wierzchołka
+        const miary = (m: THREE.Mesh) => { const g = m.geometry; g.computeBoundingBox(); const b = g.boundingBox!, N = g.getAttribute("normal"), sr = new THREE.Vector3(), v = new THREE.Vector3(), n = new THREE.Vector3(); m.updateWorldMatrix(true, false); for (let i = 0; i < N.count; i++) { m.getVertexPosition(i, v); sr.add(m.localToWorld(v)); n.add(new THREE.Vector3().fromBufferAttribute(N, i)); } sr.divideScalar(N.count);
+          if (!(m as THREE.SkinnedMesh).isSkinnedMesh) n.applyQuaternion(m.getWorldQuaternion(new THREE.Quaternion())); return { w: b.max.x - b.min.x, h: b.max.y - b.min.y, sr, n: n.normalize() }; };
+        const gp = miary(pl!), gq = miary(pr!), wp = gp.sr, wq = gq.sr, nq = gq.n;
         const sk = p.g.getWorldScale(new THREE.Vector3()).y;
-        ok(gq.parameters.width < gp.parameters.width * 0.7 && gq.parameters.height < gp.parameters.height * 0.7, `${tag}: napis na piersi nie jest mniejszy od napisu na plecach (${gq.parameters.width}×${gq.parameters.height} vs ${gp.parameters.width}×${gp.parameters.height})`);
+        ok(gq.w < gp.w * 0.7 && gq.h < gp.h * 0.7, `${tag}: napis na piersi nie jest mniejszy od napisu na plecach (${gq.w.toFixed(3)}×${gq.h.toFixed(3)} vs ${gp.w.toFixed(3)}×${gp.h.toFixed(3)})`);
+        ok(gp.n.z < -0.85, `${tag}: napis na plecach nie jest zwrócony do tyłu (${gp.n.z.toFixed(2)})`);
         ok(wq.z - wp.z > 0.2 * sk && nq.z > 0.9, `${tag}: napis „przód” nie leży z przodu tułowia, przodem do patrzącego (z przód ${wq.z.toFixed(3)}, plecy ${wp.z.toFixed(3)}, normalna ${nq.z.toFixed(2)})`);
         ok(Math.abs(wq.y - wp.y) < 0.15 * sk && wq.y > wp.y - 0.02 * sk, `${tag}: napis na piersi poza klatką piersiową (y ${wq.y.toFixed(3)} vs plecy ${wp.y.toFixed(3)})`);
         ok((pr!.material as THREE.MeshBasicMaterial).map === (pl!.material as THREE.MeshBasicMaterial).map, `${tag}: napis z przodu z innej tekstury niż na plecach (inny tekst/kolor)`);
       }
     } else ok(!p.g.getObjectByName("napisRoliPrzod") && !p.g.getObjectByName("napisRoliPlecy"), `${tag}: napis roli na ubiorze bez napisu`);
     ok(!zlyKolor.length, `${tag}: tekstura koloru nie w sRGB (${zlyKolor.join(",")})`);
-    const nakr = ["czapkaZimowa", "czapkaBramkarza", `nakrycie-${u.czapka}`]; let maNakrycie = false, maSzalik = false;
-    p.g.traverse((o) => { if (nakr.includes(o.name) && (o.children.length || (o as THREE.Mesh).isMesh)) maNakrycie = true; if (o.name === "szalikSztabu") maSzalik = true; });
+    const nakr = ["czapkaZimowa", "czapkaBramkarza", "czapkaDaszek4k", `nakrycie-${u.czapka}`]; let maNakrycie = false, maSzalik = false;
+    p.g.traverse((o) => { if (nakr.includes(o.name) && (o.children.length || (o as THREE.Mesh).isMesh)) maNakrycie = true; if (o.name === "szalikSztabu" || o.name === "odziez-szalik") maSzalik = true; });
     if (u.czapka) ok(maNakrycie, `${tag}: ubiór ma nakrycie głowy (${u.czapka}), model — nie`);
     if (u.szalik) ok(maSzalik, `${tag}: ubiór ma szalik, model — nie`);
     for (const a of u.akcesoria.filter((x) => ["aparat", "telefon", "megafon", "raca", "pilka", "mikrofon", "notes", "torba"].includes(x))) { let jest = false; p.g.traverse((o) => { if (o.name === `rekwizyt-${a}`) jest = true; }); ok(jest, `${tag}: brak rekwizytu roli (${a})`); }
