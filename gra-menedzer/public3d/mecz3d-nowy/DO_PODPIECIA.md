@@ -4,6 +4,20 @@ Pliki w `src/` nie są tu zmieniane. Wszystko poniżej jest już sprawdzone: prz
 te same zmiany nakłada `podlaczenie/laty.mjs`. Każda łatka ma tam dokładny fragment „przed → po”, więc przeniesienie do gry
 to wklejenie tych fragmentów. Gdy źródło się zmieni, budowanie zatrzyma się z nazwą łatki, która już nie pasuje.
 
+## 0. Jedno polecenie: nowy mecz jako osobny kawałek kodu
+
+```
+node public3d/mecz3d-nowy/narzedzia/wloz-do-gry.mjs --sprawdz   # na kopii źródeł: budowa, typy, wielkość; repo bez zmian
+node public3d/mecz3d-nowy/narzedzia/wloz-do-gry.mjs             # zapisuje do src/
+```
+
+Co robi: silnik trafia do `src/ui/mecz2/silnik`, ekrany meczu, które nowy mecz zmienia, dostają własne kopie w `src/ui/mecz2/ekrany`
+(stary ekran i stara scena zostają, jak były), a łatki wspólne wchodzą w swoje pliki. `src/ui/mecz2/przelacznik.tsx` ma
+`nowyMeczWlaczony()`, `wlaczNowyMecz(tak)` i `pobierzNowyMecz()` dla przełącznika w ustawieniach. Jedyna zmiana w starym ekranie:
+`MeczNaZywo` i `Mecz3DFP` (hala i plaża) przy otwarciu meczu wybierają nowy albo dotychczasowy, więc kariera, puchary, kadra, kariera zawodnika i sekcje działają bez zmian w swoich ekranach.
+
+Sprawdzone na kopii: w kodzie startowym gry nowych plików jest 0, po włączeniu dochodzi 0,60 MB (silnik 0,40, kopie ekranów 0,20), typy bez błędów.
+
 ## 1. Pliki do przeniesienia
 
 | Skąd | Dokąd (propozycja) |
@@ -96,6 +110,14 @@ Każdy ma własną fizykę piłki, mechanikę, decyzje i sterowanie (`futsal/`, 
 | `silnik/obraz/rama.ts` | rozmiar i wcięcia ekranu, także gdy w pionie gra obraca obraz o 90° |
 
 Gwizdek i napis końca połowy albo meczu padają na początku scenki (`przerwy.gwizd`), dlatego `krok()` w `MeczNaZywo` już ich nie powtarza w nowej scenie.
+
+### Światło, siatka, parkiet, piasek, nadruki
+
+- `silnik/obraz/swiatloOdbite.ts`: ludzie po stronie cienia dostają światło odbite od murawy, piasku i trybun; w hali jasny parkiet rozjaśnia ściany i dach;
+- `siatkaTkanina.ts`: opór powietrza cienkiej linki, sztywniejsze linki, gładka powierzchnia (`silnik/obraz/siatkaGladka.ts`);
+- `silnik/obraz/podlogiFP.ts`: klepki o różnym odcieniu, malowane wybiegi i pola pod koszami (stałe dla drużyny), piasek zryty grą;
+- plaża wg Przepisu 1 (2024/25): słupki 10 × 10 cm, bez taśmy między słupkami, kotwy taśmy w narożnikach i w połowie linii bocznych;
+- `logoSponsora.ts`, `wzorStroju.ts`: długa nazwa sponsora w dwóch wierszach, gdy litery wychodzą wtedy większe.
 
 ### Piłka
 

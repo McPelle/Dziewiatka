@@ -1,20 +1,20 @@
 #!/usr/bin/env node
 // NOWY MECZ W BUDOWIE GRY (leniwy import). node narzedzia/wloz-do-gry.mjs [--do=/ścieżka/gra-menedzer] [--sprawdz]
 // Bez --sprawdz: zapisuje do <gra>/src/ui/mecz2 silnik, łatane kopie ekranów i przełącznik oraz nakłada łatki wspólne na pliki src (te same co przy budowie strony).
-// Stary mecz zostaje: ekran i scena starego meczu nie są ruszane, nowe są osobnymi plikami w osobnym kawałku kodu, który przeglądarka pobiera dopiero po włączeniu.
+// Stary mecz zostaje: ekrany i scena starego meczu (11 na 11, hala, plaża) nie są ruszane, nowe są osobnymi plikami w osobnym kawałku kodu, który przeglądarka pobiera dopiero po włączeniu.
 // --sprawdz: robi to na kopii źródeł w katalogu tymczasowym, sprawdza typy i wielkość kawałków, niczego w repo nie zmienia.
 import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import { execFileSync } from "node:child_process"; import { createRequire } from "node:module";
 import { GRA, MOJE, wtyczka } from "./wtyczka.mjs"; import { LATY, naloz } from "../podlaczenie/laty.mjs";
 const arg = (n) => process.argv.find((a) => a.startsWith(`--${n}=`))?.slice(n.length + 3), PROBA = process.argv.includes("--sprawdz"), esbuild = createRequire(GRA + "/package.json")("esbuild");
 /** Pliki, których łatki zmieniają sam przebieg meczu: dostają kopię dla nowego meczu. Reszta łatek to poprawki wspólne (bez nowego silnika nic nie zmieniają albo naprawiają obraz). */
-const KOPIE = ["src/ui/MeczNaZywo.tsx", "src/ui/mecz3d/MeczGrany3D.tsx", "src/ui/realizm/oprawaTV/SekwencjaPrzedmeczowaTV.tsx", "src/ui/mecz3d/hud/Sterowanie.tsx", "src/ui/three/otoczenieNowejSceny/ludzie.ts", "src/ui/mecz3d/ubiorPostaci.ts"], WEJSCIE = "src/ui/MeczNaZywo.tsx";
+const KOPIE = ["src/ui/MeczNaZywo.tsx", "src/ui/mecz3d/MeczGrany3D.tsx", "src/ui/realizm/oprawaTV/SekwencjaPrzedmeczowaTV.tsx", "src/ui/mecz3d/hud/Sterowanie.tsx", "src/ui/three/otoczenieNowejSceny/ludzie.ts", "src/ui/mecz3d/ubiorPostaci.ts", "src/ui/futsalPlaza/Mecz3DFP.tsx"], WEJSCIA = [["src/ui/MeczNaZywo.tsx", "MeczNaZywo"], ["src/ui/futsalPlaza/Mecz3DFP.tsx", "Mecz3DFP"]]; // 11 na 11 oraz hala i plaża
 const opcje = { bundle: true, splitting: true, format: "esm", outdir: "/tmp/nic", write: false, metafile: true, logLevel: "error", nodePaths: [GRA + "/node_modules"], loader: Object.fromEntries([".png", ".webp", ".jpg", ".ttf", ".glb", ".mp3", ".ogg"].map((q) => [q, "file"])), define: { "process.env.NODE_ENV": '"production"', __DEV__: "false", global: "window" }, minify: true, jsx: "automatic", resolveExtensions: [".web.tsx", ".web.ts", ".web.js", ".tsx", ".ts", ".js", ".mjs", ".json"], mainFields: ["browser", "module", "main"] };
 let CEL = arg("do") ? path.resolve(arg("do")) : GRA;
 if (PROBA) { CEL = fs.mkdtempSync(path.join(os.tmpdir(), "gra-z-meczem-")); for (const q of fs.readdirSync(GRA)) if (q === "src") fs.cpSync(path.join(GRA, q), path.join(CEL, q), { recursive: true }); else if (fs.statSync(path.join(GRA, q)).isFile()) fs.copyFileSync(path.join(GRA, q), path.join(CEL, q)); else if (!["public3d", "docs", "scripts"].includes(q)) fs.symlinkSync(path.join(GRA, q), path.join(CEL, q)); }
 const NOWY = path.join(CEL, "src/ui/mecz2"), ZR = path.join(GRA, "src"); fs.rmSync(NOWY, { recursive: true, force: true });
 // graf importów ekranu meczu → kopię dostaje też każdy plik, przez który wiedzie droga do kopii
-const r = await esbuild.build({ ...opcje, entryPoints: [path.join(MOJE, "strona/gra.tsx")], publicPath: "@@", plugins: [wtyczka] }), G = {}; for (const [k, v] of Object.entries(r.metafile.inputs)) G[path.resolve(k)] = v.imports.map((q) => path.resolve(q.path));
-const osiagalne = new Set(), idz = (k) => { if (osiagalne.has(k) || !G[k]) return; osiagalne.add(k); for (const q of G[k]) idz(q); }; idz(path.join(GRA, WEJSCIE));
+const r = await esbuild.build({ ...opcje, entryPoints: [path.join(MOJE, "strona/gra.tsx"), path.join(GRA, WEJSCIA[1][0])], publicPath: "@@", plugins: [wtyczka] }), G = {}; for (const [k, v] of Object.entries(r.metafile.inputs)) G[path.resolve(k)] = v.imports.map((q) => path.resolve(q.path));
+const osiagalne = new Set(), idz = (k) => { if (osiagalne.has(k) || !G[k]) return; osiagalne.add(k); for (const q of G[k]) idz(q); }; for (const [q] of WEJSCIA) idz(path.join(GRA, q));
 const kopie = new Set(KOPIE.map((q) => path.join(GRA, q))); for (let z = true; z; ) { z = false; for (const k of osiagalne) if (!kopie.has(k) && k.startsWith(ZR) && G[k].some((q) => kopie.has(q))) { kopie.add(k); z = true; } }
 /** Nowe miejsce pliku. */
 const cel = (p) => p.startsWith(MOJE + "/silnik/") ? path.join(NOWY, "silnik", path.relative(MOJE + "/silnik", p)) : p.startsWith(MOJE + "/podlaczenie/") ? path.join(NOWY, path.basename(p)) : kopie.has(p) ? path.join(NOWY, "ekrany", path.relative(ZR, p)) : p.startsWith(GRA) ? path.join(CEL, path.relative(GRA, p)) : p;
@@ -30,22 +30,26 @@ const wszystkie = (k) => fs.readdirSync(k, { withFileTypes: true }).flatMap((q) 
 const wlasne = [...wszystkie(MOJE + "/silnik"), ...["hakBoiska.ts", "most2.ts", "wieloDotyk.ts"].map((q) => path.join(MOJE, "podlaczenie", q))].filter((q) => /\.tsx?$/.test(q)); for (const p of wlasne) zapisz(cel(p), przelicz(fs.readFileSync(p, "utf8"), p, cel(p)));
 for (const p of kopie) zapisz(cel(p), `// KOPIA dla nowego meczu — powstaje z ${path.relative(GRA, p)} (public3d/mecz3d-nowy/narzedzia/wloz-do-gry.mjs). Zmieniaj źródło, nie ten plik.\n${przelicz(tekst(p), p, cel(p))}`);
 const wspolne = Object.keys(LATY).filter((q) => !kopie.has(path.join(GRA, q))); for (const q of wspolne) { const p = path.join(GRA, q); zapisz(cel(p), przelicz(tekst(p), p, cel(p))); }
-zapisz(path.join(NOWY, "wejscie.tsx"), `// Wejście nowego meczu (osobny kawałek kodu). Importować WYŁĄCZNIE przez import() — patrz przelacznik.tsx.\nimport "./ekrany/ui/mecz3d/ubiorPostaci";\nimport "../mecz3d/emocjePostaci";\nexport { MeczNaZywo } from "./ekrany/ui/MeczNaZywo";\nexport { ustawieniaGry } from "./most2";\n`);
+zapisz(path.join(NOWY, "wejscie.tsx"), `// Wejście nowego meczu (osobny kawałek kodu). Importować WYŁĄCZNIE przez import() — patrz przelacznik.tsx.\nimport "./ekrany/ui/mecz3d/ubiorPostaci";\nimport "../mecz3d/emocjePostaci";\nexport { MeczNaZywo } from "./ekrany/ui/MeczNaZywo";\nexport { Mecz3DFP } from "./ekrany/ui/futsalPlaza/Mecz3DFP";\nexport { ustawieniaGry } from "./most2";\n`);
 zapisz(path.join(NOWY, "przelacznik.tsx"), `// Przełącznik „Nowy mecz 3D”: do czasu włączenia nic z nowego meczu nie jest pobierane. Bez three.js i bez silnika w tym pliku.
 import type { ComponentProps } from "react";
 import type { MeczNaZywo } from "../MeczNaZywo";
+import type { Mecz3DFP } from "../futsalPlaza/Mecz3DFP";
 import { leniwy } from "../leniwe/leniwy";
 
 const KLUCZ = "dziewiatka:nowyMecz3D";
 export function nowyMeczWlaczony(): boolean { try { return typeof window !== "undefined" && window.localStorage?.getItem(KLUCZ) === "1"; } catch { return false; } }
 export function wlaczNowyMecz(tak: boolean): void { try { window.localStorage?.setItem(KLUCZ, tak ? "1" : "0"); } catch { /* prywatna karta */ } }
 /** Ten sam ekran i te same właściwości co MeczNaZywo; kawałek kodu pobiera się przy pierwszym meczu. */
-export const MeczNowy = leniwy<ComponentProps<typeof MeczNaZywo>>(() => import("./wejscie").then((m) => m.MeczNaZywo));
+export const MeczNaZywoNowy = leniwy<ComponentProps<typeof MeczNaZywo>>(() => import("./wejscie").then((m) => m.MeczNaZywo));
+/** Mecz hali i plaży na nowym silniku. */
+export const Mecz3DFPNowy = leniwy<ComponentProps<typeof Mecz3DFP>>(() => import("./wejscie").then((m) => m.Mecz3DFP));
 /** Pobranie w tle zaraz po włączeniu przełącznika — pierwszy mecz startuje bez czekania. */
 export const pobierzNowyMecz = (): Promise<unknown> => import("./wejscie");
 `);
 // jedno miejsce wpięcia: dotychczasowy ekran meczu oddaje pałeczkę nowemu, gdy przełącznik jest włączony (kariera, puchary, kadra, kariera zawodnika — wszystkie wołają MeczNaZywo)
-const pE = path.join(CEL, WEJSCIE); let ek = fs.readFileSync(pE, "utf8"); if (!ek.includes("mecz2/przelacznik")) { const m = ek.match(/export function MeczNaZywo\((.*?)\)(: [A-Za-z.| ]+)? \{\n/s); if (!m) throw new Error("nie znaleziono ekranu MeczNaZywo"); ek = ek.replace(m[0], `/** Nowy albo dotychczasowy mecz — wg przełącznika w ustawieniach (decyzja zapada przy otwarciu meczu i nie zmienia się w trakcie). */\nexport function MeczNaZywo(p: Parameters<typeof MeczStary>[0]) { const [nowy] = useState(nowyMeczWlaczony); return nowy ? <MeczNowy {...p} /> : <MeczStary {...p} />; }\n${m[0].replace("export function MeczNaZywo(", "function MeczStary(")}`); const i = ek.indexOf("import "); ek = `${ek.slice(0, i)}import { MeczNowy, nowyMeczWlaczony } from "./mecz2/przelacznik";\n${ek.slice(i)}`; zapisz(pE, ek); }
+for (const [plik, N] of WEJSCIA) { const pE = path.join(CEL, plik); let ek = fs.readFileSync(pE, "utf8"); if (ek.includes("mecz2/przelacznik")) continue; const m = ek.match(new RegExp(`export function ${N}\\(.*?\\)(?:: [A-Za-z.| ]+)? \\{\\n`, "s")); if (!m) throw new Error(`nie znaleziono ekranu ${N}`);
+  ek = ek.replace(m[0], () => `/** Nowy albo dotychczasowy mecz — wg przełącznika w ustawieniach (decyzja zapada przy otwarciu meczu i nie zmienia się w trakcie). */\nexport function ${N}(p: Parameters<typeof ${N}Dotad>[0]) { const [nowy] = useState(nowyMeczWlaczony); return nowy ? <${N}Nowy {...p} /> : <${N}Dotad {...p} />; }\n${m[0].replace(`export function ${N}(`, `function ${N}Dotad(`)}`); const i = ek.indexOf("import "); let w = path.relative(path.dirname(pE), path.join(NOWY, "przelacznik")); if (!w.startsWith(".")) w = `./${w}`; ek = `${ek.slice(0, i)}import { ${N}Nowy, nowyMeczWlaczony } from "${w}";\n${ek.slice(i)}`; zapisz(pE, ek); }
 console.log(`${CEL === GRA ? "src/ui/mecz2" : NOWY}: silnik ${wlasne.length} plików, kopie ekranów ${kopie.size} (${[...kopie].map((q) => path.basename(q)).join(", ")}), łatki wspólne ${wspolne.length}${brak ? `, NIEZNALEZIONE importy ${brak}` : ""}`);
 if (PROBA) {
   const w = await esbuild.build({ ...opcje, entryPoints: [path.join(CEL, "App.tsx")], plugins: [{ name: "rn", setup(b) { b.onResolve({ filter: /^react-native$/ }, () => ({ path: GRA + "/node_modules/react-native-web/dist/cjs/index.js" })); b.onResolve({ filter: /assets-registry\/registry$/ }, () => ({ path: "reg", namespace: "stub" })); b.onLoad({ filter: /.*/, namespace: "stub" }, () => ({ contents: "export const getAssetByID = () => null;", loader: "js" })); } }] }).catch((e) => { console.log("✗ budowa:", String(e.message).slice(0, 900)); process.exitCode = 1; return null; });
