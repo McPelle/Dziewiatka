@@ -594,14 +594,16 @@
 
 ## src/engine/generatorKorkow
 - `akcesoria.ts` (156) Akcesoria osobiste zawodnika (unikalne, z DNA): rękawice bramkarskie (marka, krój, lateks, usztywniacze, kolor
-- `buty.ts` (300) Generator butów piłkarskich zawodnika — deterministycznie z DNA/ID, szczebla, sezonu i dnia kalendarza.
-- `index.ts` (169) GENERATOR KORKÓW I SPRZĘTU OSOBISTEGO (#1156) — jedno API dla całej gry (README.md w tym katalogu).
-- `kolory.ts` (94) Kolorystyki butów: kolekcje sezonowe marek („pakiety” wydawane ~4 razy w roku, jak u prawdziwych producentów:
+- `buty.ts` (314) Generator butów piłkarskich zawodnika — deterministycznie z DNA/ID, szczebla, sezonu i dnia kalendarza.
+- `index.ts` (229) GENERATOR KORKÓW I SPRZĘTU OSOBISTEGO (#1156) — jedno API dla całej gry (README.md w tym katalogu).
+- `kolory.ts` (114) Kolorystyki butów: kolekcje sezonowe marek („pakiety” wydawane ~4 razy w roku, jak u prawdziwych producentów:
 - `marki.ts` (196) Marki butów i rękawic — WYMYŚLONE (zasada projektu: generowani producenci i sponsorzy nie mogą przypominać pra
 - `podeszwa.ts` (48) Dobór podeszwy na mecz: nawierzchnia (naturalna / podgrzewana / hybryda / sztuczna / hala), wilgotność i tward
-- `rejestrGlobalny.ts` (46) Paczka P2 (punkt 46) — GLOBALNY rejestr sprzętu osobistego: korki zawodników, rękawice bramkarzy i buty sędzió
+- `podeszwaModelu.ts` (103) Podeszwa buta jako dane (czysty TS): obrys płyty, układ i kształt kołków, bieżnik halówek oraz kolory spodu.
+- `rejestrGlobalny.ts` (48) Paczka P2 (punkt 46) — GLOBALNY rejestr sprzętu osobistego: korki zawodników, rękawice bramkarzy i buty sędzió
 - `smaczki.ts` (113) Smaczki sprzętowe: kontrola obuwia przez sędziego (IFAB Prawo 4), zgubiony but w akcji, zmiana butów w przerwi
 - `typy.ts` (69) Typy generatora korków i sprzętu osobistego zawodnika.
+- `unikalnosc.ts` (62) Niepowtarzalne pary butów: żaden zawodnik w świecie gry nie ma takich samych butów jak inny (marka może się po
 - `wplyw.ts` (39) Wpływ sprzętu na mecz — MAŁY i realistyczny, bez „pay-to-win” (droższe buty nie dają umiejętności):
 
 ## src/engine/generatorNaszywek
@@ -1696,7 +1698,7 @@
 - `Spolecznosc.tsx` (122) „Kibice w sieci” — wymyślona platforma społecznościowa: kanał klubu (wyniki, noty kibiców, memy, przecieki z s
 - `Sponsorzy.tsx` (9) Ekran Sponsorzy — pełny moduł w src/ui/sponsorzy/EkranSponsorow.tsx (oferty, negocjacje, umowy, sprawy, obsług
 - `SprawyZwiazkowe.tsx` (105) Ekran „Sprawy związkowe” (lista urealnień 2: 8, 15, 22, 38, 42, 127, 161) — decyzje gracza, przepis o młodzież
-- `SprzetZawodnika.tsx` (74) Karta zawodnika — sekcja „Sprzęt” (#1156): buty z generatora korków (marka wymyślona, model, krój, kolorystyka
+- `SprzetZawodnika.tsx` (76) Karta zawodnika — sekcja „Sprzęt” (#1156): buty z generatora korków (marka wymyślona, model, krój, kolorystyka
 - `StrojSvg.tsx` (356) Grafika kompletu meczowego (SVG, projekt wektorowy jak w Inkscape): koszulka z rękawami, kołnierzem, mankietam
 - `Stroje.tsx` (175)
 - `StrukturaBudzetu.tsx` (29)
@@ -1792,7 +1794,7 @@
 - `wiekOsoby.ts` (39) całą karierę). Z daty urodzenia (Profil trenera), a bez niej: wiek domyślny z DNA w sezonie startu gry (2026/2
 - `wyborPliku.ts` (54) Wspólny wybór pliku w przeglądarce (łatka 2.1.9) — JEDEN pomocnik dla skanera twarzy (ui/skaner/detektor),
 - `zakladkiUklad.ts` (29) Układ paska zakładek (poprawka po przeglądzie zrzutów): gdy pełne nazwy zakładek nie mieszczą się w szerokości
-- `zapis.ts` (598)
+- `zapis.ts` (605)
 - `zapisGzip.ts` (90) G2-F (sesja 2): kompresja zapisu gry w IndexedDB — gzip przez CompressionStream (standard WHATWG Compression S
 - `zapisKolnierze.ts` (32) Czas wczytania (sesja 2, zgoda sesji głównej): szybka ścieżka kołnierzy przy wczytaniu zapisu. Pełne rozstrzyg
 - `zapisMagazyn.ts` (116) Magazyn zapisu kariery (IndexedDB na webie, AsyncStorage natywnie) — wydzielony z ui/zapis.ts w 2.1.23 (sesja
@@ -2034,7 +2036,7 @@
 - `TerminarzLigi.tsx` (86) Terminarz i wyniki kolejki całej ligi (każdy szczebel Twojej piramidy): wybór ligi i kolejki, wszystkie mecze
 
 ## src/ui/mecz3d
-- `MeczGrany3D.tsx` (1103) Nowy mecz 3D z grą (sesja 4, etap B planu: kroki 9–14) — scena na nowym fundamencie:
+- `MeczGrany3D.tsx` (1105) Nowy mecz 3D z grą (sesja 4, etap B planu: kroki 9–14) — scena na nowym fundamencie:
 - `PowlokaPozioma.tsx` (85) Powłoka meczu — ZAWSZE POZIOMO (WSPOLNE_ZASADY §7 / D10, decyzja gracza 22.12):
 - `cienSlonca.ts` (56) Pudło mapy cienia słońca dopasowane do kadru (scena wzorcowa 26.12): wcześniej stałe ±38 m wokół celu kamery —
 - `dyscyplinaSceny.ts` (30) Futsal i piłka plażowa w tej samej scenie meczu (MeczGrany3D) co 11 × 11 — jeden pipeline (WSPOLNE_ZASADY): lu
@@ -2262,7 +2264,7 @@
 - `Stroj360.tsx` (220) Strój 360° — jeden komponent do obracania CAŁEGO kompletu palcem (dotyk) albo myszą, wszędzie, gdzie gra pokaz
 - `Widok360.tsx` (38) Strój 360° — warstwa React nad sceną three.js (kawałek leniwy: importowany WYŁĄCZNIE przez import() z Stroj360
 - `poza360.ts` (15) Poza spoczynkowa postaci w podglądach stroju (okno 360°, obraz postaci): naturalna poza do zdjęcia stroju zami
-- `scena360.ts` (732) Strój 360° — scena three.js (kawałek ładowany leniwie: Stroj360 → import("./Widok360") → ten plik).
+- `scena360.ts` (733) Strój 360° — scena three.js (kawałek ładowany leniwie: Stroj360 → import("./Widok360") → ten plik).
 - `typy.ts` (66) Podgląd stroju 360° — typy wspólne dla części bez three.js (Stroj360.tsx, StrojSvg) i leniwego kawałka 3D (Wid
 
 ## src/ui/szatnia
@@ -2322,8 +2324,8 @@
 - `klinKameryTV.ts` (73) Klin widoku kamery TV meczu (1.16): kamera stoi za schowaną trybuną przy linii bocznej (Mecz3D chowa trybunę i
 - `kolnierz3d.ts` (139) Kołnierz koszulki 3D — wspólny GLSL dla modelu piłkarza (pilkarzModel.materialStroju: mecz, okno 360°, obraz p
 - `kolnierzSzyja3d.ts` (311) 2.1.18 (wymóg gracza 22.12: „kołnierzyk do szyi, bez rozcięcia — nigdy już”): PRAWDZIWY kołnierz 3D — ściągacz
-- `korki3d.ts` (337) Korki 3D — prawdziwe buty piłkarskie na modelu piłkarza (pilkarzModel: mecz, podgląd stroju 360°, zdjęcie druż
-- `korki4k.ts` (235) Korki postaci 4K (grafika 4K, etap 5): pięć brył buta wg kategorii linii z generatora korków (szybkość, kontro
+- `korki3d.ts` (341) Korki 3D — prawdziwe buty piłkarskie na modelu piłkarza (pilkarzModel: mecz, podgląd stroju 360°, zdjęcie druż
+- `korki4k.ts` (241) Korki postaci 4K (grafika 4K, etap 5): pięć brył buta wg kategorii linii z generatora korków (szybkość, kontro
 - `koszulkaHD.ts` (402) 2.1.18 (sesja 4K, stroje): koszulka wysokopoligonowa — podział siatki stroju z przeniesieniem wag skóry i morf
 - `krojNapisu.ts` (32) Łatka 2.1.10 — krój napisu na plecach (nazwisko nad numerem i numer): JEDEN rysunek dla tekstury projektu stro
 - `krojStroju.ts` (71) Krój stroju meczowego na modelu piłkarza (łatka 2.1.11, zgłoszenie gracza: „spodenki za krótkie — jak z lat 80
@@ -2343,7 +2345,8 @@
 - `otoczenieOsm3d.ts` (457) PRAWDZIWE otoczenie stadionu z OpenStreetMap (dane ODbL, © autorzy OpenStreetMap) — dekodowane w otoczenieDane
 - `otoczenieZagraniczne.ts` (48) Wspólny punkt wejścia dla PRAWDZIWEGO otoczenia stadionów spoza polskich lig: rywale w pucharach europejskich
 - `pilkaTekstura.ts` (81) TEKSTURA PIŁKI MECZOWEJ (łatka 1.11.2): wzór paneli danej piłki (engine/pilkaRozgrywek/wzory — ten sam dla mec
-- `pilkarzModel.ts` (1418) Piłkarz 3D z Blendera (MakeHuman/MPFB, CC0): szkielet + animacje (trucht, sprint, stoi, strzał, podanie, główk
+- `pilkarzModel.ts` (1421) Piłkarz 3D z Blendera (MakeHuman/MPFB, CC0): szkielet + animacje (trucht, sprint, stoi, strzał, podanie, główk
+- `podeszwy4k.ts` (102) Podeszwa buta w 3D składana w grze z danych modelu (engine/generatorKorkow/podeszwaModelu): płyta z talią pod
 - `pokrywaSniegu.ts` (35) Pokrywa śniegu na boisku (łatka 1.11.3, poprawka po przeglądzie zrzutów): jedna reguła dla Mecz3D, podglądów s
 - `reakcjeTrybun3d.ts` (45) Tłum reaguje na akcję (pkt 45, sesja 7) — nowa scena meczu: emocje trybun ze zdarzeń szyny 3D (zdarzenia3d), j
 - `regiony3d.ts` (73) Cechy krajobrazu województw (tylko ogólne, realne): Śląsk — familoki z czerwonej cegły, hałdy i wieże szybowe
@@ -2444,7 +2447,7 @@
 - `wiatr.ts` (68) Wiatr studia pogody i światła: jedna siła (km/h z generatora pogody) i kierunek (DNA dnia) dla całej sceny —
 
 ## src/ui/three/postac4k
-- `buty4k.ts` (58) Postać 4K (sesja 5, 2.1.20): dwa rodzaje korków na nowym ciele — niski (kołnierz pod kostką, nad butem widać s
+- `buty4k.ts` (60) Postać 4K (sesja 5, 2.1.20): dwa rodzaje korków na nowym ciele — niski (kołnierz pod kostką, nad butem widać s
 - `dzianina4k.ts` (68) Dzianina czapki zimowej 4K (sesja 5, agent F): splot generowany w grze (bez plików, offline, identyczny na każ
 - `liniaWlosow4k.ts` (53) Linia włosów i boki postaci 4K jako MASKA Z ZANIKANIEM wypalona w Blenderze (sesja 5): gęste pojedyncze włoski
 - `skora4k.ts` (113) Skóra 4K postaci (sesja 5, E2): mikrostruktura skóry — pory, drobne bruzdy i nierówności naskórka — jako kafel
@@ -2510,7 +2513,7 @@
 - `cywil.ts` (3) Postać w kurtce i długich spodniach (Blender + MakeHuman/MPFB, CC0) — policja, ochrona, sztab, trenerzy. Gener
 - `detale.ts` (4) Detale stadionów i otoczenia z Blendera (kontener szatni, wiata, budka spikera, bufet, grill, tablice, zegar,
 - `fasady.ts` (4) Atlas elewacji budynków (Blender, Cycles): blok z wielkiej płyty, dom z tynkiem, cegła, blacha falista; alfa =
-- `flagaKraju3d.ts` (47) „czerwony prostokąt z białym”) flaga państwowa z danych gry (engine/reprezentacjeZagraniczne → flagaSvg: wekto
+- `flagaKraju3d.ts` (48) „czerwony prostokąt z białym”) flaga państwowa z danych gry (engine/reprezentacjeZagraniczne → flagaSvg: wekto
 - `flagi.ts` (73) Rekwizyty kibiców w barwach klubu: flagi na drzewcach (łopoczące — 4 klatki z atlasu, każda z inną fazą i temp
 - `flagiDane.ts` (5) Rekwizyty kibiców (generator scripts/generatory/flagi.py): maski do barwienia R cień, G barwa 1, B barwa 2, A
 - `glowa3d.ts` (7) Głowa 3D (Blender + MakeHuman/MPFB, zasoby CC0; mimika: MakeHuman faceunits01, CC0) — siatka z morfami twarzy

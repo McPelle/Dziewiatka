@@ -5,6 +5,7 @@
 import { nacieciaGetrow } from "./akcesoria3d";
 import { dodatekTSL, oznaczTSL } from "./renderer/zgodnosc"; // P16: porty TSL postaci (WebGPU)
 import { KOLNIERZ3D_GLSL, UNIFORMY_KOLNIERZA_GLSL, parametryKolnierza3d } from "./kolnierz3d";
+import { halowkiOsoby } from "../../engine/generatorKorkow";
 import * as THREE from "three";
 import { zageszczSkoreKolana } from "./skoraKolana";
 import { getrZeSkory } from "./getrZeSkory";
@@ -960,7 +961,9 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
   }
   // korki (korki3d): jeden wariant kołków wg nawierzchni/roli, reszta usuwana z klonu; cholewka z rysunkiem (kolor, akcent, rant)
   const rodzajK: RodzajKorkow | null = o.korki !== undefined ? o.korki ?? (korkiDlaRoli(o.rola, o.cywil) ? "IC" : null) : /* zawodnik „bez kołków” = halówki */ (() => { const r = korkiDlaRoli(o.rola, o.cywil); const pr = r && o.dna != null ? cechyWygladu(o.dna).podeszwa : null; return pr ?? r; })(); // 2.1.10: podeszwa z kreatora (sceny bez kompletu meczowego)
-  const kolB = koloryButow(o.buty ?? KORKI[(h0 >>> 2) % KORKI.length], o.butyAkcent, rodzajK, h0, o.butyWzor);
+  // hala: osobna para zawodnika (ta sama marka, inny model i kolory) — sceny halowe podają komplet z boiska i podeszwę IC
+  const hal = rodzajK === "IC" && o.butyWzor?.id && !/ Hala$/.test(o.butyWzor.spod?.model ?? "") ? halowkiOsoby(o.butyWzor.id) : null;
+  const kolB = koloryButow(hal?.kolor ?? o.buty ?? KORKI[(h0 >>> 2) % KORKI.length], hal?.akcent ?? o.butyAkcent, rodzajK, h0, hal?.wzor ?? o.butyWzor);
   if (o.cywil && o.ubranie && !o.butyWzor) { const q = new THREE.Color(kolB.gorna), jas = q.r * 0.3 + q.g * 0.59 + q.b * 0.11, ciem = jas < 0.16; kolB.akcent = `#${q.clone().lerp(new THREE.Color(ciem ? "#6b6f75" : "#2a2c30"), ciem ? 0.16 : 0.12).getHexString()}`; kolB.cywil = true; kolB.podeszwa = kolB.kolki = ciem ? "#17181a" : "#ecebe6"; } // plan 9.6: buty cywilne i służbowe — ton w ton, ciemna guma pod ciemnymi
   const modelB = modelButa(kolB, !!o.cywil), rodzajS = rodzajK ?? "IC"; // „bez kołków” (null: kariera halowa, sztab, cywile) — płaska podeszwa, nie but bez spodu; bryła, wiązanie i materiał buta wprost z danych pary (karta sprzętu = model 3D)
   const zbedneKorki: THREE.Object3D[] = [], poziom = o.lod ?? 0, lodScalone: THREE.SkinnedMesh[] = [];
@@ -970,7 +973,7 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
     if (o.boso && (sm.userData.rodzajKorkow || /^(Buty|KolnierzButa|Sznurowki|Getry|Skarpety)$/.test((sm.material as THREE.Material).name))) { sm.visible = false; if (sm.userData.rodzajKorkow) { zbedneKorki.push(sm); return; } } // 2.1.20: boso (plaża)
     if (sm.userData.rodzajKorkow) {
       if (sm.userData.rodzajKorkow !== rodzajS) { zbedneKorki.push(sm); return; }
-      sm.geometry = ksztaltButa(sm.geometry, modelB);
+      sm.geometry = ksztaltButa(sm.geometry, modelB, kolB.spod?.model);
       sm.material = materialyPodeszwy(kolB, rodzajS, lekka); sm.userData.czesc = "Korki"; sm.castShadow = false; sm.receiveShadow = false;
       sm.frustumCulled = true; sm.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.9, 0), 2.2); return;
     }
@@ -986,7 +989,7 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
     else if (nazwa === "Getry") { sm.material = matGetry ??= materialGetrow(o.getry, styl.getry, odcienSkory(o.skora), lekka, !o.cywil && skarp.styl === "ciete", sredniaTeksturySkory(zrodlo.scene, PAS_NOGI)); if (sm.geometry.userData.skoraPod) (matGetry.userData.uPod as { value: number }).value = 1; } // część zawodników z getrami opuszczonymi; 2.1.20: postać 4K — skóra pod getrem
     else if (nazwa === "Buty") sm.material = sm.geometry.getAttribute("aBut") || sm.geometry.userData.but4k ? materialButa(kolB, lekka, !!sm.geometry.userData.postac4k, !!sm.geometry.userData.but4k) : new M({ color: kolB.gorna });
     else if (nazwa === "Sznurowki") { sm.material = materialSznurowek(o.cywil && o.ubranie ? kolB.akcent : kolorSznurowek(kolB.wzor?.sznurowki, kolB.gorna), lekka); if (sm.geometry.userData.but4k) plecionkaSznurowek(sm.material); sm.visible = !o.boso && (!o.cywil || !!o.ubranie) && sznurowkiWidoczne(kolB.wzor?.kroj); sm.castShadow = false; } // 2.1.20: sznurówki 3D (buty4k)
-    else if (nazwa === "KolnierzButa") { sm.material = materialKolnierzaButa(kolB.gorna, lekka); sm.visible = !o.boso && !o.cywil && kolnierzWidoczny(kolB.wzor?.kroj, h0); sm.castShadow = false; } // 2.1.20: postać 4K — korki „ze skarpetą” (buty4k)
+    else if (nazwa === "KolnierzButa") { sm.material = materialKolnierzaButa(kolB.gorna, lekka, kolB.wzor?.kolnierz); sm.visible = !o.boso && !o.cywil && kolnierzWidoczny(kolB.wzor?.kroj, h0, kolB.wzor?.skarpeta); sm.castShadow = false; } // 2.1.20: postać 4K — korki „ze skarpetą” (buty4k)
     else if (nazwa === "Wlosy") { if (o.lysy) sm.material = skora(); else sm.material = new M({ color: o.wlosy ?? "#2b1d12" }); }
     else if (nazwa === "Skora") sm.material = skora();
     else if (nazwa === "Stopy") { sm.material = skora(); sm.visible = !!o.boso; } // 2.1.20: bose stopy (plaża) — ta sama skóra

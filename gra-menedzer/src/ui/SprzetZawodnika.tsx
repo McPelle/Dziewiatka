@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { Text, View } from "react-native";
 import type { StanGry, Zawodnik } from "../engine/types";
-import { rejestrujKlubSprzetu, sprzetZRejestru, rekawiceZRejestru, akcesoriaZawodnika, butyNaMecz, NAZWA_PODESZWY, NAZWA_KATEGORII, type NawierzchniaMeczu } from "../engine/generatorKorkow";
+import { rejestrujKlubSprzetu, sprzetZRejestru, rekawiceZRejestru, akcesoriaZawodnika, butyNaMecz, halowkiZRejestru, opisSpodu, wariantButa, NAZWA_PODESZWY, NAZWA_KATEGORII, type NawierzchniaMeczu } from "../engine/generatorKorkow";
 import { NAZWA_KROJU_REKAWIC } from "../engine/generatorKorkow/akcesoria";
 import { opisSprzetu } from "../engine/generatorKorkow/smaczki";
 import { nawierzchniaDomyslna } from "../engine/generatorPogody/boisko";
@@ -37,11 +37,12 @@ export function SprzetZawodnika({ s, z }: { s: StanGry; z: Zawodnik }) {
       const skarpety = opisGetrowISkarpet({ id: z.id, dna: z.dna, wiek: z.wiek, bramkarz: z.poz === "BR", poziom: k?.poziom ?? 8 }); // 2.1.12: wysokość getra z wyboru gracza
       const ochraniacze = ochraniaczeZawodnika({ id: z.id, dna: z.dna, wiek: z.wiek, wzrost: z.wzrost, poziom: k?.poziom ?? 8, bramkarz: z.poz === "BR" }).opis;
       const umowa = umowaButowOsoby({ id: z.id, dna: z.dna, wiek: z.wiek, bramkarz: z.poz === "BR", poziom: k?.poziom ?? 8 }); // 2.1.14
-      return { umowa, skarpety, ochraniacze, b, op: opisSprzetu(b), mecz: butyNaMecz(b, { nawierzchnia: naw }), naw, r: z.poz === "BR" ? rekawiceZRejestru(os, { sezon: s.sezon }) : null, ak: akcesoriaZawodnika(os, { sezon: s.sezon }, k?.barwyWlasne) };
+      const h = halowkiZRejestru(os, { sezon: s.sezon, data }); // osobna para na halę — ta sama w meczu halowym
+      return { hala: `${h.model} — ${h.kolorystyka.nazwa}, ${wariantButa(h).opis}; ${opisSpodu(h, "IC")}`, umowa, skarpety, ochraniacze, b, op: opisSprzetu(b), mecz: butyNaMecz(b, { nawierzchnia: naw }), naw, r: z.poz === "BR" ? rekawiceZRejestru(os, { sezon: s.sezon }) : null, ak: akcesoriaZawodnika(os, { sezon: s.sezon }, k?.barwyWlasne) };
     } catch { return null; }
   }, [s, z]);
   if (!dane) return null;
-  const { b, op, mecz, r, ak, skarpety, ochraniacze, umowa } = dane, k = b.kolorystyka;
+  const { b, op, mecz, r, ak, skarpety, ochraniacze, umowa, hala } = dane, k = b.kolorystyka;
   const akc: string[] = [];
   if (ak.opaskaNadgarstek?.rodzaj === "tasma") akc.push(`taśma na ${ak.opaskaNadgarstek.reka === "obie" ? "obu nadgarstkach" : `${ak.opaskaNadgarstek.reka === "lewa" ? "lewym" : "prawym"} nadgarstku`}`); // frotki — wiersz „Frotki” (umowa na buty)
   if (ak.tasmaKinezjo) akc.push(`taśma kinezjologiczna (${{ lydka: "łydka", udo: "udo", bark: "bark", kolano: "kolano" }[ak.tasmaKinezjo.miejsce]})`);
@@ -56,6 +57,7 @@ export function SprzetZawodnika({ s, z }: { s: StanGry; z: Zawodnik }) {
       </View>
       {op.wiersze.map(([e, w]) => <Pr key={e} e={e} w={w} />)}
       <Pr e="Na swoje boisko" w={`${NAZWA_PODESZWY[mecz.podeszwa]} — ${mecz.uwaga.split(" — ").slice(1).join(" — ") || "dobrane"}`} />
+      <Pr e="Halówki" w={hala} />
       {r ? <Pr e="Rękawice" w={`${r.model}, ${NAZWA_KROJU_REKAWIC[r.kroj]}, lateks ${r.lateks === "twardy" ? "twardy (sztuczna)" : "meczowy"}${r.usztywniacze ? ", usztywniacze palców" : ""}; ${r.parNaSezon} ${r.parNaSezon === 1 ? "para" : r.parNaSezon < 5 ? "pary" : "par"} na sezon`} /> : null}
       {r ? <Pr e="Rytuał" w={r.nawyk} /> : null}
       <Pr e="Umowa na buty" w={`${umowa.marka} — buty, skarpety antypoślizgowe, frotki i opaska na włosy w jednej marce`} />

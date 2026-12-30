@@ -2,6 +2,9 @@
 // (z przodu / bez sznurówek / z boku), kołnierz-skarpeta, podeszwy FG/SG/AG/MG/TF/IC, mapy cholewek (panele, szwy, okluzja) i mikrofaktura materiału z danych pary — własny projekt (scripts/postac4k/korki_model.py), bez skanów i bez wzorów prawdziwych marek. Zastępuje siatki
 // butów z modelu bazowego RAZ po wczytaniu (korki3d.przebudujButy), kolory i wzór dalej daje generator korków z danych gry (KolorButow).
 import * as THREE from "three";
+import type { ModelPodeszwy } from "../../engine/generatorKorkow/podeszwaModelu";
+import type { Podeszwa } from "../../engine/generatorKorkow/typy";
+import { geometriaPodeszwy, podeszwaDomyslna } from "./podeszwy4k";
 import { anizotropia4k, zarejestrujTeksture } from "../jakosc4k/tekstury3d";
 import { ladujTeksture } from "../jakosc4k/ktx2";
 import { profilAktywny } from "../jakosc4k/profil";
@@ -48,29 +51,31 @@ function para(d: CzescKorka, zr: Zrodlo, kosci: Record<string, number>, zBall: n
 
 // ——— model buta z danych pary i jego kształty ———
 const BRYLY = ["szybkosc", "kontrola", "sila", "komfort", "klasyka"] as const, LINIA_BRYLA = [0, 1, 2, 3, 4, 3, 3]; // kategorie linii: szybkosc, kontrola, sila, komfort, klasyka, budzet, dziecieca
-export interface ModelButa { bryla: number; nazwa: string; /** 0 syntetyk, 1 dzianina, 2 skóra, 3 skóra kangurza */ material: number; bezSznurowek: boolean }
+export interface ModelButa { /** but ze skarpetą: brzeg cholewki i czubek języka ucięte pod dzianiną */ skarpeta?: boolean; bryla: number; nazwa: string; /** 0 syntetyk, 1 dzianina, 2 skóra, 3 skóra kangurza */ material: number; bezSznurowek: boolean }
 /** Model 3D wprost z danych pary (kategoria linii, krój, materiał) — ten sam, co na karcie sprzętu; bez wzoru z generatora: stały wybór z kolorów pary. */
 export function modelButa(k: Pick<KolorButow, "gorna" | "akcent" | "wzor" | "cywil">, cywil = !!k.cywil): ModelButa {
   const w = k.wzor, kroj = w?.kroj ?? 0; let h = 7; for (const z of `${k.gorna}|${k.akcent}|${w?.znak ?? ""}`) h = Math.imul(h ^ z.charCodeAt(0), 16777619) >>> 0;
   const material = cywil && !w ? 2 : w?.material != null && w.material >= 0 ? w.material : w?.wzor === 6 || kroj === 1 ? 1 : h % 3;
   let bryla = cywil && !w ? 3 + ((h >>> 3) & 1) : w?.linia != null && w.linia >= 0 ? LINIA_BRYLA[w.linia] ?? 3 : material >= 2 ? 4 : material === 1 ? 1 : [0, 2, 3][(h >>> 4) % 3];
   let nazwa: string = BRYLY[bryla] + (kroj === 2 ? "-bez" : kroj === 3 ? "-bok" : ""); if (!KORKI_4K.modele[nazwa]) { nazwa = kroj === 2 ? "kontrola-bez" : "szybkosc-bok"; bryla = kroj === 2 ? 1 : 0; } // zestaw spoza dziesięciu wzorów — najbliższy o tym samym kroju
-  return { bryla, nazwa, material, bezSznurowek: kroj === 2 };
+  return { bryla, nazwa, material, bezSznurowek: kroj === 2, skarpeta: !!k.wzor?.skarpeta };
 }
 type CzescButa = "cholewka" | "sznurowki" | "kolnierz" | "podeszwa";
 const KSZTALTY = new WeakMap<THREE.BufferGeometry, { cz: CzescButa; wzor: THREE.BufferGeometry; pamiec: Map<string, THREE.BufferGeometry> }>();
 const jakoWzor = (g: THREE.BufferGeometry, cz: CzescButa) => { KSZTALTY.set(g, { cz, wzor: g, pamiec: new Map() }); return g; };
 /** Geometria części buta dla modelu pary: indeks, UV, wagi i morfy wspólne ze wzorcem, własne tylko położenia i normalne (raz na model, wspólne dla wszystkich osób). */
-export function ksztaltButa(g: THREE.BufferGeometry, m: ModelButa): THREE.BufferGeometry {
-  const q = KSZTALTY.get(g); if (!q) return g; const b = BRYLY[m.bryla], kl = q.cz === "cholewka" || q.cz === "sznurowki" ? m.nazwa : b; let w = q.pamiec.get(kl); if (w) return w;
+export function ksztaltButa(g: THREE.BufferGeometry, m: ModelButa, spod?: ModelPodeszwy): THREE.BufferGeometry {
+  const q = KSZTALTY.get(g); if (!q) return g; if (q.cz === "podeszwa") return geometriaPodeszwy(q.wzor, spod ?? podeszwaDomyslna((g.userData.rodzajKorkow as Podeszwa | undefined) ?? "FG"), BRYLY[m.bryla], KORKI_4K.szer, zKopyta); const b = BRYLY[m.bryla], kl = m.nazwa, tnij = q.cz === "cholewka" && !!m.skarpeta && !!KORKI_4K.kolnierze[kl], kp = tnij ? kl + "|s" : kl; let w = q.pamiec.get(kp); if (w) return w;
   const wz = q.wzor, P0 = wz.getAttribute("position"), N2 = P0.count, n = N2 / 2, P = new Float32Array(N2 * 3), N = new Float32Array(N2 * 3), B = new Float32Array(N2 * 4);
-  if (q.cz === "podeszwa") { const sz = KORKI_4K.szer[b], s0 = KORKI_4K.szer.kontrola, K = s0[0].length, N0 = wz.getAttribute("normal"); // wspólna podeszwa: szerokość rantu dopasowana do bryły
-    for (let i = 0; i < N2; i++) { const s = P0.getX(i) < 0 ? -1 : 1, x = P0.getX(i) * s - X0, z = P0.getZ(i), f = Math.max(0, Math.min(K - 1.001, ((zKopyta(z) - 0.004) / 0.294) * (K - 1))), j = Math.floor(f), t = f - j, d = x >= 0 ? 0 : 1; const r = (sz[d][j] * (1 - t) + sz[d][j + 1] * t) / (s0[d][j] * (1 - t) + s0[d][j + 1] * t); P[i * 3] = s * (X0 + x * r); P[i * 3 + 1] = P0.getY(i); P[i * 3 + 2] = z; for (let c = 0; c < 3; c++) N[i * 3 + c] = N0.getComponent(i, c); } }
-  else { const d: KsztaltKorka | undefined = q.cz === "cholewka" ? KORKI_4K.modele[kl] : q.cz === "sznurowki" ? KORKI_4K.sznurowki[kl] : KORKI_4K.kolnierze[kl]; if (!d) return g; const p = new Int16Array(bin(d.p)), o = new Int8Array(bin(d.o));
+  { const d: KsztaltKorka | undefined = q.cz === "cholewka" ? KORKI_4K.modele[kl] : q.cz === "sznurowki" ? KORKI_4K.sznurowki[kl] : KORKI_4K.kolnierze[kl] ?? KORKI_4K.kolnierze[b]; if (!d) return g; const p = new Int16Array(bin(d.p)), o = new Int8Array(bin(d.o));
     for (let s = 0; s < 2; s++) for (let i = 0; i < n; i++) { const k = s * n + i, z = s ? -1 : 1; P[k * 3] = p[i * 3] * 1e-5 * z; P[k * 3 + 1] = p[i * 3 + 1] * 1e-5; P[k * 3 + 2] = p[i * 3 + 2] * 1e-5; N[k * 3] = (o[i * 3] / 127) * z; N[k * 3 + 1] = o[i * 3 + 1] / 127; N[k * 3 + 2] = o[i * 3 + 2] / 127; } }
+  if (tnij) { // skarpeta: wszystko nad linią cięcia (obszycie, podszewka, czubek języka) schodzi tuż pod powierzchnię — dzianina zaczyna się niżej i przechodzi nad nią bez rantu
+    const C = KORKI_4K.skarpeta, uv = wz.getAttribute("uv"), f = m.bezSznurowek ? C.fb : C.f, gl = (x: number) => { const t = Math.max(0, Math.min(1, (x - C.w0) / (C.w1 - C.w0))); return t * t * (3 - 2 * t); };
+    for (let c = 0; c < C.kol; c++) { const D = C.d + f * (1 - gl(Math.abs(uv.getX(c) - 0.5))), I = (r: number) => (r * C.kol + c) * 3; let r = C.rz - 1, s = 0, dl = 0; for (; r > 1; r--) { dl = Math.hypot(P[I(r)] - P[I(r - 1)], P[I(r) + 1] - P[I(r - 1) + 1], P[I(r) + 2] - P[I(r - 1) + 2]); if (s + dl >= D) break; s += dl; }
+      const t = (D - s) / Math.max(1e-9, dl), X = [0, 1, 2].map((q) => P[I(r) + q] * (1 - t) + P[I(r - 1) + q] * t), Y = [0, 1, 2].map((q) => N[I(r - 1) + q]); for (let g = r; g < C.rz + 4; g++) for (let q = 0; q < 3; q++) for (let e = 0; e < 2; e++) { const k = I(g) + q + e * n * 3, z = e && q === 0 ? -1 : 1; P[k] = (X[q] - Y[q] * 0.0011 * Math.min(1, g - r + 0.4)) * z; N[k] = Y[q] * z; } } }
   for (let i = 0; i < N2; i++) { const s = P[i * 3] < 0 ? -1 : 1; B[i * 4] = zKopyta(P[i * 3 + 2]) / DL; B[i * 4 + 1] = (P[i * 3 + 1] - 0.0045) / 0.109; B[i * 4 + 2] = (P[i * 3] * s - X0) / 0.046; B[i * 4 + 3] = s; }
   w = new THREE.BufferGeometry(); for (const a of ["uv", "skinIndex", "skinWeight"]) { const v = wz.getAttribute(a); if (v) w.setAttribute(a, v); } w.setAttribute("position", new THREE.BufferAttribute(P, 3)); w.setAttribute("normal", new THREE.BufferAttribute(N, 3)); w.setAttribute("aBut4", new THREE.BufferAttribute(B, 4));
-  w.setIndex(wz.getIndex()); for (const gr of wz.groups) w.addGroup(gr.start, gr.count, gr.materialIndex); if (wz.morphAttributes.position) { w.morphAttributes.position = wz.morphAttributes.position; w.morphTargetsRelative = wz.morphTargetsRelative; } w.userData = { ...wz.userData, bryla: b }; w.computeBoundingBox(); w.computeBoundingSphere(); q.pamiec.set(kl, w); return w;
+  w.setIndex(wz.getIndex()); for (const gr of wz.groups) w.addGroup(gr.start, gr.count, gr.materialIndex); if (wz.morphAttributes.position) { w.morphAttributes.position = wz.morphAttributes.position; w.morphTargetsRelative = wz.morphTargetsRelative; } w.userData = { ...wz.userData, bryla: b }; w.computeBoundingBox(); w.computeBoundingSphere(); q.pamiec.set(kp, w); return w;
 }
 
 /** Wysokość brzegu cholewki nad podłożem w funkcji z (układ modelu); za językiem — nieskończoność (skarpeta z przodu w bucie). */
@@ -86,13 +91,14 @@ export function podmienButy(scena: THREE.Object3D, buty: THREE.SkinnedMesh, kosc
   const nowa = jakoWzor(para(KORKI_4K.wzor.cholewka, zb, kosci, zBall, false), "cholewka"); nowa.userData = { ...ud, korki3d: true, but4k: true }; buty.geometry = nowa;
   if (cz.Sznurowki) { const g = jakoWzor(para(KORKI_4K.wzor.sznurowki, zb, kosci, zBall, false), "sznurowki"); g.userData = { ...cz.Sznurowki.geometry.userData, but4k: true }; cz.Sznurowki.geometry = g; }
   if (cz.KolnierzButa) { const g = jakoWzor(para(KORKI_4K.wzor.kolnierz, zs, kosci, zBall, true), "kolnierz"); g.userData = { ...cz.KolnierzButa.geometry.userData, but4k: true }; cz.KolnierzButa.geometry = g; }
-  for (const r of rodzaje) { const d = KORKI_4K.podeszwy[r]; if (!d) continue; const m = new THREE.SkinnedMesh(jakoWzor(para(d, zb, kosci, zBall, false), "podeszwa"), [new THREE.MeshStandardMaterial({ name: "Podeszwa" }), new THREE.MeshStandardMaterial({ name: "Kolki" })]);
+  const wzP = para(KORKI_4K.podeszwy.FG, zb, kosci, zBall, false); // jedna podeszwa wzorcowa (wagi, morfy); prawdziwą składa ksztaltButa z danych modelu
+  for (const r of rodzaje) { const gr = jakoWzor(r === "FG" ? wzP : wzP.clone(), "podeszwa"); gr.userData = { ...gr.userData, rodzajKorkow: r }; const m = new THREE.SkinnedMesh(gr, [new THREE.MeshStandardMaterial({ name: "Podeszwa" }), new THREE.MeshStandardMaterial({ name: "Kolki" })]);
     m.name = "Korki" + r; m.userData.rodzajKorkow = r; m.castShadow = false; buty.parent!.add(m); m.bind(buty.skeleton, buty.bindMatrix); if (buty.morphTargetDictionary) { m.morphTargetDictionary = { ...buty.morphTargetDictionary }; m.morphTargetInfluences = [...(buty.morphTargetInfluences ?? [])]; } }
   { // skarpeta: bez części schowanej w bucie; reszta przy brzegu zwężona do wnętrza (rzadka siatka przebijała cholewkę przy kostce)
     const g = sk.geometry, P = g.getAttribute("position"), ind = g.index; if (ind) { const o: number[] = [], w = (i: number) => P.getY(i) < brzeg(P.getZ(i)) - 0.006; for (let t = 0; t < ind.count; t += 3) { const a = ind.getX(t), b = ind.getX(t + 1), c = ind.getX(t + 2); if (!(w(a) && w(b) && w(c))) o.push(a, b, c); } g.setIndex(o);
       const W = new Float32Array(P.count * 3); for (let i = 0; i < P.count; i++) { const y = P.getY(i), p = wBucie(P.getX(i), y, P.getZ(i)); W[i * 3] = p[0]; W[i * 3 + 1] = y; W[i * 3 + 2] = p[1]; }
       g.setAttribute("position", new THREE.BufferAttribute(W, 3)); } }
-  const fg = buty.parent!.children.find((x) => x.userData.rodzajKorkow === "FG") as THREE.SkinnedMesh | undefined; if (fg) for (const m of lody) butyLod(m, buty.geometry, fg.geometry, buty.skeleton);
+  const fg = buty.parent!.children.find((x) => x.userData.rodzajKorkow === "FG") as THREE.SkinnedMesh | undefined; if (fg) { const pd = geometriaPodeszwy(wzP, podeszwaDomyslna("FG"), "kontrola", KORKI_4K.szer, zKopyta); for (const m of lody) butyLod(m, buty.geometry, pd, buty.skeleton); }
   return true;
 }
 /** Buty planu średniego i ogólnego (scalony strój, _czesc 8 — cholewka, 12 — podeszwa): przerzedzona siatka nowego buta zamiast dawnej bryły; skarpeta (7)
@@ -157,11 +163,11 @@ const GLSL_WYPUKLOSC = "vec3 kWypukla(vec3 n, vec3 g, float dx, float dy) { floa
 const jasn = (c: THREE.Color) => c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722, cache = new Map<string, THREE.Material>();
 /** Materiał cholewki 4K: kolory i wzór pary z generatora, kształt (szwy, żeberka, dzianina, pikowanie) z map. */
 export function materialButa4k(k: KolorButow, glslZnak: string, lekka = false): THREE.Material {
-  const w = k.wzor, mb = modelButa(k), r = mb.nazwa, hala = k.rodzaj === "IC", klucz = `b4${lekka ? "L" : ""}|${r}|${mb.material}|${hala ? 1 : 0}${k.cywil ? "c" : ""}|${k.gorna}|${k.akcent}|${k.podeszwa}|${w ? `${w.znak}${w.pelny ? 1 : 0}|${w.wzor}|${w.sila.toFixed(2)}|${w.kroj}|${w.kolnierz}|${w.znakKolor}|${w.drugi}|${w.zuzycie.toFixed(1)}|${w.logo ?? ""}|${w.wykonczenie ?? 0}` : "-"}`;
+  const w = k.wzor, mb = modelButa(k), r = mb.nazwa, hala = k.rodzaj === "IC", klucz = `b4${lekka ? "L" : ""}|${r}|${mb.material}|${hala ? 1 : 0}${k.cywil ? "c" : ""}|${k.gorna}|${k.akcent}|${k.podeszwa}|${w ? `${w.znak}${w.pelny ? 1 : 0}|${w.wzor}|${w.sila.toFixed(2)}|${w.kroj}|${w.kolnierz}|${w.znakKolor}|${w.drugi}|${w.zuzycie.toFixed(1)}|${w.logo ?? ""}|${w.wykonczenie ?? 0}${w.skarpeta ? "s" : ""}` : "-"}`;
   const z = cache.get(klucz); if (z) return z;
   const wk = w?.wykonczenie ?? 0, mat: THREE.Material = lekka ? new THREE.MeshLambertMaterial({ color: k.gorna }) : new THREE.MeshStandardMaterial({ color: k.gorna, roughness: [[0.44, 0.24, 0.3, 0.32], [0.84, 0.7, 0.62, 0.7], [0.52, 0.34, 0.36, 0.38], [0.45, 0.3, 0.32, 0.34]][mb.material]?.[wk] ?? 0.45, metalness: wk === 2 ? 0.3 : 0 }), M = mapyCholewki(r), baza = new THREE.Color(k.gorna), drugi = new THREE.Color(w?.drugi ?? k.akcent), J = jasn(baza);
   const nakl = k.cywil ? drugi.clone() : Math.abs(jasn(drugi) - J) + Math.abs(drugi.r - baza.r) * 0.4 > 0.06 ? drugi.clone() : baza.clone().lerp(new THREE.Color(J > 0.35 ? 0x101012 : 0xf0f0f2), 0.55); // nakładki zawsze czytelne na cholewce
-  const wnetrze = new THREE.Color(w?.kolnierz ?? k.gorna).multiplyScalar(0.8), szew = k.cywil ? baza.clone().lerp(new THREE.Color(J > 0.3 ? 0x2a2a2a : 0xb8b8b8), 0.2) : J > 0.4 ? baza.clone().multiplyScalar(0.55) : baza.clone().lerp(new THREE.Color(0.9, 0.9, 0.9), 0.62);
+  const wnetrze = new THREE.Color(w?.skarpeta ? k.gorna : w?.kolnierz ?? k.gorna).multiplyScalar(w?.skarpeta ? 0.92 : 0.8), /* but ze skarpetą: język to ta sama dzianina */ szew = k.cywil ? baza.clone().lerp(new THREE.Color(J > 0.3 ? 0x2a2a2a : 0xb8b8b8), 0.2) : J > 0.4 ? baza.clone().multiplyScalar(0.55) : baza.clone().lerp(new THREE.Color(0.9, 0.9, 0.9), 0.62);
   const zamsz = nakl.clone().lerp(baza, 0.3); { const j = jasn(zamsz); zamsz.lerp(new THREE.Color(j, j, j), 0.25).multiplyScalar(0.92); if (j < 0.03) zamsz.addScalar(0.02); } // zamsz wzmocnienia halówek: barwa nakładki, przygaszona
   const U = { tKBn: M.n, tKBm: M.m, uKBg: M.gotowe, uKNakl: { value: nakl }, uKWn: { value: wnetrze }, uKSz: { value: szew }, uKPod: { value: new THREE.Color(k.podeszwa) }, uKDr: { value: drugi }, uKZn: { value: new THREE.Color(w?.znakKolor ?? k.akcent) }, uKP: { value: new THREE.Vector4(w ? w.znak : -1, w?.pelny ? 1 : 0, w ? w.wzor : 0, w?.sila ?? 0) }, uKZ: { value: new THREE.Vector4(w?.zuzycie ?? 0, w?.logo ? 1 : 0, mb.material >= 2 ? 1 : 0, mb.material === 1 ? 1 : 0) }, uKMi: { value: mikrofaktura(mb.material) }, uKHa: { value: new THREE.Vector2(hala ? 1 : 0, mb.bryla) }, uKZa: { value: zamsz }, uKLogo: { value: teksturaLogo(w?.logo) } };
   mat.onBeforeCompile = (sh, renderer) => {

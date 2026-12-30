@@ -538,7 +538,8 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         const bogaty = reg.jakosc.dof && !ios;
         composer = new KompozytorTV(u.renderer, scena, kamera, { ao: bogaty, dof: bogaty, wygladz: !ios, blask: bogaty ? 5 : 4, jakoscAo: prof.nazwa === "komputer" ? 2 : 1, pora: porObr, pogoda: pogodaW ?? "slonce" });
         korekta = composer.korekta; blask = composer.blask; blask.threshold = obr.prog; blask.strength = obr.blask;
-        korekta.uniforms.nas.value = nasBaza; korekta.uniforms.win.value = obr.winieta; composer.przyslona.klucz = obr.klucz; composer.przyslona.sila = dys ? 0 : 0.55; if (noc) composer.przyslona.do = 1.02; // nocą ciemne trybuny i niebo w kadrze nie rozjaśniają murawy korekta.uniforms.gora.value = noc && !dys ? NOC_TV.gora : 0; (korekta.uniforms.ton.value as THREE.Vector3).set(...obr.ton);
+        korekta.uniforms.nas.value = nasBaza; korekta.uniforms.win.value = obr.winieta; composer.przyslona.klucz = obr.klucz; composer.przyslona.sila = dys ? 0 : 0.55; if (noc) composer.przyslona.do = 1.02; // nocą ciemne trybuny i niebo w kadrze nie rozjaśniają murawy
+        korekta.uniforms.gora.value = noc && !dys ? NOC_TV.gora : 0; (korekta.uniforms.ton.value as THREE.Vector3).set(...obr.ton);
       }
       narz.tryb = u.tryb; narz.kompozytor = !!composer; narz.lancuch = composer ?? undefined; if (kompNoc && !composer) { u.renderer.toneMappingExposure *= BEZ_KOMPOZYTORA_NOC.ekspozycja; sw.hemi.intensity *= BEZ_KOMPOZYTORA_NOC.niebo; } let ekspBaza = u.renderer.toneMappingExposure, bliskosc = 0; narz.zblizenie = ZBLIZENIE; const blaskBaza: [number, number] = blask ? [blask.threshold, blask.strength] : [0, 0];
       /** Ekspozycja i blask kadru (zbliżenia: biel strojów i skóra bez przepaleń) — JEDNO miejsce dla pętli meczu i przedmeczu
@@ -931,7 +932,8 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       try { const ca = (u.renderer as unknown as { compileAsync?: (s: THREE.Object3D, c: THREE.Camera) => Promise<unknown> }).compileAsync; u.renderer.setRenderTarget?.(celSceny); if (ca) await ca.call(u.renderer, scena, kamera); } catch { /* starszy renderer: kompilacja przy pierwszej klatce */ } finally { try { u.renderer.setRenderTarget?.(null); } catch { /* */ } }
       for (const x of lodWidoczne) x.visible = false;
       if (anul) return; (diagStartu ? faza2 : faza)("shadery"); fazy.programyPoKompilacji = (u.renderer.info as { programs?: unknown[] | null }).programs?.length ?? -1; const listaProg = () => ((u!.renderer.info as { programs?: { name?: string; cacheKey?: string }[] | null }).programs ?? []).map((q) => [q.name ?? "", q.cacheKey ?? ""]);
-      (window as unknown as { __programySceny?: Record<string, string[][]> }).__programySceny = { poKompilacji: listaProg() }; // pomiar: które programy dochodzą w 1. klatce await porcja(); if (anul) return;
+      (window as unknown as { __programySceny?: Record<string, string[][]> }).__programySceny = { poKompilacji: listaProg() }; // pomiar: które programy dochodzą w 1. klatce
+      await porcja(); if (anul) return;
       // Poprawka w obszarze sceny 3D (właściciel: sesja 4): uchwyt studia zrzutów (window.__studio) — tylko przy localStorage dz_studio,
       // inaczej no-op (bez kosztu w grze). ujecie() przejmuje kamerę narzędzi (narz.kamera) na t sekund; zrzut() — następna klatka.
       zapisStu7 = podlaczStudio({ renderer: u.renderer, perf: () => { const pm = narz.pomiar; const jn = reg.jakosc.nazwa; // pola jak Mecz3D (scripts/studio-meczu/plynnosc.mjs)

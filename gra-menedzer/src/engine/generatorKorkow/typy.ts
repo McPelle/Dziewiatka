@@ -55,7 +55,7 @@ export interface SprzetButow {
   generacja: number; kolorystyka: Kolorystyka; personalizacja: Personalizacja | null; kontrakt: KontraktButowy;
   zuzycie: Zuzycie; /** pary w szafce (typy podeszwy) */ szafka: Podeszwa[]; cena: number;
   szczesliwe: boolean; poBracie: boolean; /** nawyk: zawsze wkręty na naturalnej (część zawodowców) */ zawszeWkrety: boolean;
-  /** sezon zakupu/otrzymania tej pary i powód ostatniej zmiany */ od: { sezon: number; pakiet: number; powod: string };
+  /** sezon zakupu/otrzymania tej pary i powód ostatniej zmiany */ od: { sezon: number; pakiet: number; powod: string; /** nowa para z każdym pakietem producenta (umowa) */ zmienna?: boolean };
   odcisk: string; odciskWizualny: string; wariant: number;
   /** 1.6.3 */ detal: DetalButa; /** odcisk + detal — sygnatura pary (0 powtórzeń w grze) */ sygnatura: string;
 }

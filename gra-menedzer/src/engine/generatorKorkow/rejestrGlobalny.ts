@@ -7,12 +7,14 @@
 // i wczytaniu (przyNowejGrze). Czysty TS — wspólny dla kariery menedżera, kariery zawodnika i meczów kadr.
 import { przyNowejGrze } from "../resetModulow";
 
-export type RodzajSprzetu = "buty" | "rekawice" | "sedzia";
-const ZAJETE: Record<RodzajSprzetu, Map<string, string>> = { buty: new Map(), rekawice: new Map(), sedzia: new Map() }; // sygnatura → id
-const OSOBY: Record<RodzajSprzetu, Map<string, string>> = { buty: new Map(), rekawice: new Map(), sedzia: new Map() }; // id → sygnatura
+export type RodzajSprzetu = "buty" | "rekawice" | "sedzia" | /** wygląd pary: znak, kolory, wzór */ "wyglad" | /** pary halowe */ "hala" | "wygladHala";
+const ZAJETE: Record<RodzajSprzetu, Map<string, string>> = { buty: new Map(), rekawice: new Map(), sedzia: new Map(), wyglad: new Map(), hala: new Map(), wygladHala: new Map() }; // sygnatura → id
+const OSOBY: Record<RodzajSprzetu, Map<string, string>> = { buty: new Map(), rekawice: new Map(), sedzia: new Map(), wyglad: new Map(), hala: new Map(), wygladHala: new Map() }; // id → sygnatura
 /** Czyści cały rejestr (nowa gra / wczytanie — przez przyNowejGrze; tester parytetu — ten sam start w obu trybach). */
 export function wyczyscRejestrGlobalny(): void { for (const r of Object.keys(ZAJETE) as RodzajSprzetu[]) { ZAJETE[r].clear(); OSOBY[r].clear(); } }
 przyNowejGrze(wyczyscRejestrGlobalny);
+/** Czyści wybrane działy (zmiana pakietu lub sezonu: nowy przydział par). */
+export function wyczyscDzialy(...r: RodzajSprzetu[]): void { for (const x of r) { ZAJETE[x].clear(); OSOBY[x].clear(); } }
 
 /** Czy sygnatura jest wolna dla osoby (nikt jej nie ma albo ma ją ta sama osoba). */
 export function wolnaSygnatura(r: RodzajSprzetu, id: string, syg: string): boolean { const k = ZAJETE[r].get(syg); return !k || k === id; }
