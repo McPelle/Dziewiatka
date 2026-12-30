@@ -17,7 +17,7 @@ import "../../src/ui/mecz3d/emocjePostaci";
 import "../../src/ui/three/otoczenieNowejSceny"; // jak w grze (leniwe/trojwymiar): hak otoczenia — kibice z bliska
 import { scenaMeczuFP } from "../../src/ui/futsalPlaza/scenaMeczuFP";
 import { HERBY_FUTSAL } from "../../src/data/herbyFutsal";
-import { naszywkiProjektu } from "../../src/ui/naszywkiObraz";
+import { herbKadry, naszywkiProjektu } from "../../src/ui/naszywkiObraz"; import { kodKadry, wczytajHerbyFederacji } from "../../src/ui/reprezentacje/herbFederacji";
 import { naszywkiFP } from "../../src/engine/futsalPlaza/umowy";
 import { MostOprawyFP } from "../../src/ui/transmisja/most3d";
 import { oprawaRozgrywekFP, profilOprawyFP } from "../../src/engine/futsalPlaza/oprawaTV";
@@ -42,10 +42,11 @@ async function start() {
   if (q.get("poziom")) L.poziom = +q.get("poziom")!; // ranga z danych meczu (poziom ligi) — zrzuty rangi „brama”
   const [i, j] = L.terminarz[0][+(q.get("para") ?? 0)]; /* para kolejki (zrzuty nagrań: gol z przewrotki na początku) */ const m = symulujMecz(s, L, 0, i, j); L.wyniki[0] = [m];
   const dom = L.druzyny[m.a]; const ob = obiektDruzyny(s, dom.nazwa, dom.miasto ?? "", d, L.poziom); if (q.get("zapelnienie")) (ob as any).zapelnienie = +q.get("zapelnienie")!; // odbiór frekwencji
-  const nz = [L.druzyny[m.a].nazwa, L.druzyny[m.b].nazwa]; const hu = (n: string) => { const x = HERBY_FUTSAL[n] as any; return typeof x === "string" ? x : x?.uri ?? x?.default ?? null; };
+  /* mecz kadr: ?nazwy=Polska,Hiszpania — stroje, herby i koło środkowe jak w Mecz3DFP */ const kadry = q.get("nazwy")?.split(",") as [string, string] | undefined; if (kadry) await wczytajHerbyFederacji();
+  const nz = kadry ?? [L.druzyny[m.a].nazwa, L.druzyny[m.b].nazwa]; const hu = (n: string) => { const kk = kodKadry(n); if (kk) return herbKadry(kk) ?? null; const x = HERBY_FUTSAL[n] as any; return typeof x === "string" ? x : x?.uri ?? x?.default ?? null; };
   const herbSrodka = d === "futsal" && q.get("herbSrodka") !== "0" ? hu(nz[0]) ?? undefined : undefined; // jak Mecz3DFP (2.1.27)
-  const kadry = q.get("nazwy")?.split(",") as [string, string] | undefined; /* mecz kadr: ?nazwy=Polska,Hiszpania */ if (kadry) (ob as any).kadry = kadry.map((n) => ubiorKadry(n)); if (kadry) (ob as any).plotna = plotnaMeczuFP(kadry, d as any, q.get("mecz") ?? "1", Object.values(s.kluby));
-  const sc = scenaMeczuFP(s, L, 0, m, { ...(ob as any), ...(herbSrodka ? { herbSrodka } : {}) }, [L.druzyny[m.a].nazwa, L.druzyny[m.b].nazwa], { faza: (q.get("faza") as any) ?? undefined, kadra: q.get("kadra") === "1" });
+  if (kadry) (ob as any).kadry = kadry.map((n) => ubiorKadry(n)); if (kadry) (ob as any).plotna = plotnaMeczuFP(kadry, d as any, q.get("mecz") ?? "1", Object.values(s.kluby));
+  const sc = scenaMeczuFP(s, L, 0, m, { ...(ob as any), ...(herbSrodka ? { herbSrodka } : {}) }, nz as [string, string], { faza: (q.get("faza") as any) ?? undefined, kadra: q.get("kadra") === "1" });
   const p0 = sc.hala.projekt; sc.hala.projekt = (sd) => ({ ...(p0?.(sd) ?? {}), herb: hu(nz[sd]), naszywki: naszywkiProjektu(naszywkiFP(s, L, nz[sd])) });
   if (q.get("lotny")) { const mi = sc.hala.zrodlo.minuta; sc.hala.zrodlo.minuta = (min) => ({ ...mi(min), lotny: [true, true] }); } // 2.2.0 #lotny=1: lotny bramkarz obu drużyn od pierwszej minuty (zrzuty stroju)
   (window as any).__mecz = { s, L, m, ob };
