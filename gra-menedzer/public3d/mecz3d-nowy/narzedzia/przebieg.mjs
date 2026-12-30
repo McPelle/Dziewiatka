@@ -11,7 +11,7 @@ const kilka = async (co, ile, odst, k = 0.12) => { await tempo(k); for (let i = 
 try {
   await tempo(0.12); await p.getByText("Zasymuluj przedmecz", { exact: false }).first().waitFor({ timeout: 90000 }); await zrzut("ekran przed meczem"); await klik(["Zasymuluj przedmecz"]); await p.waitForTimeout(1500); await zrzut("po przedmeczu");
   for (let i = 0; i < 120 && !(await p.evaluate(() => !!window.__boisko && !document.querySelector('[data-testid="kurtyna-meczu"]'))); i++) { const l = p.locator('[data-testid="start-meczu"]'); if (await l.count()) await l.first().click({ timeout: 1500, force: true }).catch(() => undefined); await p.waitForTimeout(1000); if (i % 5 === 1) await zrzut("wejście na stadion"); }
-  for (let i = 0; i < 60; i++) { const s = await stan(); if (s.jest && s.t > 0.3) break; await zrzut("przedmecz: tunel, szpaler, plansze"); await p.waitForTimeout(2600); }
+  { const ILE = Number(arg("przedmecz", "4")); await tempo(1); for (let i = 0; i < 90; i++) { const s = await stan(); if (s.jest && s.t > 0.3) break; if (i < ILE) await zrzut("przedmecz: tunel, szpaler, plansze"); else await p.mouse.click(w / 2, h / 2).catch(() => undefined); await p.waitForTimeout(i < ILE ? 2600 : 900); } } // po kilku kadrach „dotknij, aby pominąć”: całą ceremonię nagrywa osobny przebieg (--przedmecz=60)
   await kilka("pierwszy gwizdek", 3, 1200); const byly = {}; let ost = { gole: "0:0", kartki: 0, zm: 0, uj: 0, pol: 1 }, koniec = false;
   while (Date.now() - t0 < LIM && !koniec) {
     const s = await stan(); const nowe = (n, ile = 1) => (byly[n] = (byly[n] ?? 0) + 1) <= ile;

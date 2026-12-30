@@ -10,6 +10,7 @@ import { KLIP_GLOWKI, lotKlipuGlowki } from "../../../../src/ui/mecz3d/rdzen/glo
 import type { KlatkaPowtorki, BuforPowtorki } from "../../../../src/ui/mecz3d/powtorka";
 import type { AkcjaObrazu } from "../odgrywaczGra";
 import { klatkaRig, type Rig } from "../../../../src/ui/three/pilkarzModel";
+import { kontaktCiala } from "./kontaktCiala";
 import { statInercji } from "../../../../src/ui/mecz3d/ruch/inercja";
 import { PILKA } from "../../../../src/ui/mecz3d/rdzen/stale";
 
@@ -41,7 +42,7 @@ export const nowaKlatka = () => { nrKlatki++; kontakty.ileStop = 0; };
 export function policzPoze(p: Postac, kam: THREE.Camera, kto = "") {
   const r = p.rig; if (!r || !p.g.visible) return; krokStroju(p);
   if (!policzone.has(r)) r.korzen.traverse((x) => { const m = x as THREE.SkinnedMesh; if (!m.isSkinnedMesh) return; const hak = m.onBeforeRender; m.onBeforeRender = function (this: THREE.Object3D, ...a) { if (policzone.get(r) !== nrKlatki) hak.apply(this, a); }; });
-  const t = performance.now(), bylo = statInercji.wylaczona; policzone.set(r, nrKlatki); if (swiezo.delete(r)) statInercji.wylaczona = true; klatkaRig(r, kam); statInercji.wylaczona = bylo; kontaktyPostaci(p, kto); statPoz.ms += performance.now() - t; statPoz.n++;
+  kontaktCiala(p); const t = performance.now(), bylo = statInercji.wylaczona; policzone.set(r, nrKlatki); if (swiezo.delete(r)) statInercji.wylaczona = true; klatkaRig(r, kam); statInercji.wylaczona = bylo; kontaktyPostaci(p, kto); statPoz.ms += performance.now() - t; statPoz.n++;
 }
 /** Klip prowadzony przez silnik ma zatrzymany zegar — po akcji trzeba go puścić (inaczej wstawanie z murawy zamierało w pół ruchu). */
 const prowadzony = new WeakMap<Rig, THREE.AnimationAction>(), pusc = (r: Rig) => { const a = prowadzony.get(r); if (a) { a.timeScale = 1; prowadzony.delete(r); } };

@@ -28,6 +28,8 @@ async function start() {
   ustawieniaGry.minuty = Number(q.get("minuty") ?? 3); ustawieniaGry.poziom = Number(q.get("poziom") ?? 1); if (q.get("stary") === "1") ustawieniaGry.nowySilnik = false;
   s.mojKlub = dom; if (!s.taktyka.sklad?.length) s.taktyka.sklad = autoSklad(s, dom, s.taktyka.formacja);
   (window as unknown as { __gra: unknown }).__gra = { s, para: [dom, gosc] };
+  if (q.get("napisy")) { // próba napisów na plecach: co trzeci zawodnik ma pseudonim, co trzeci długie nazwisko z polskimi znakami (reszta — swoje nazwisko)
+    const D = ["Brzęczyszczykiewicz", "Wąchock-Żółkiewski", "Święchowicz-Ćwikła"]; Object.values(s.zawodnicy).forEach((z, i) => { if (i % 3 === 1) z.napisKoszulki = { typ: "pseudonim", tekst: ["Żubr", "Kosa", "Łowca"][Math.floor(i / 3) % 3] }; else if (i % 3 === 2) z.nazwisko = D[Math.floor(i / 3) % 3]; }); }
   if (q.get("tylko") === "dane") return; // sam świat gry (test kontraktu z ramką)
   const okno = window as unknown as Record<string, unknown>, root = createRoot(document.getElementById("root")!);
   if (q.get("tylko") === "scena") { // sama scena (zrzuty i pomiary): bez przedmeczu i nakładek; #profil=, szczebel=, widzowie=, noc=, pogoda=, ster=nazwisko

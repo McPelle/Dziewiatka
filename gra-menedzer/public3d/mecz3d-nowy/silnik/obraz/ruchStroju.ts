@@ -6,7 +6,7 @@ import type { Postac } from "../../../../src/ui/three/zawodnik3d";
 
 export interface UniformyStroju { a: { value: THREE.Vector4 }; n: { value: THREE.Vector4 }; r: { value: THREE.Vector4 } }
 /** a — odchylenie materiału [m] (lewo, góra, przód) i skręt tułowia; n — nogawki: lewa (x, z), prawa (x, z) [m]; r — ręce w górze, zgięcie w pasie, faza i siła łopotu. */
-export const nowyRuchStroju = (): UniformyStroju => ({ a: { value: new THREE.Vector4() }, n: { value: new THREE.Vector4() }, r: { value: new THREE.Vector4() } });
+export const nowyRuchStroju = (): UniformyStroju => ({ a: { value: new THREE.Vector4(0, 0, 0, 0) }, n: { value: new THREE.Vector4(0, 0, 0, 0) }, r: { value: new THREE.Vector4(0, 0, 0, 0) } }); // zera wprost: domyślny Vector4 ma w = 1, a to przesuwało nogawkę o metr, zanim ruszył pierwszy krok
 
 const WSPOLNE = "uniform vec4 uStrA; uniform vec4 uStrN; uniform vec4 uStrR;\n";
 // pozycja spoczynkowa modelu 4K: koszulka 0,96–1,64 m, rękawy |x| 0,2–0,37, spodenki 0,67–1,05
