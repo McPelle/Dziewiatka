@@ -10,6 +10,7 @@ const plotno = (w: number, h: number, f: (g: CanvasRenderingContext2D) => void, 
 const hex = (n: number) => `#${n.toString(16).padStart(6, "0")}`, jasny = (n: number) => ((n >> 16) & 255) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11 > 140;
 
 export function doposazHale(g: THREE.Group, d: DaneHali): void {
+  g.userData.nazwaObiektu = d.nazwa;
   const r = los(d.ziarno ^ 0x5c1a), { X, H, hC } = d, GL = d.Zn + d.Zs, zC = (d.Zs - d.Zn) / 2, gora = H + 1.5, bryly = new Map<THREE.Material, THREE.BufferGeometry[]>(), mat = (c: number, ro = 0.6, me = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: ro, metalness: me });
   /** bryła w układzie ściany: `t` wzdłuż ściany (0 — środek), `y`, `u` od ściany do środka hali; `k` = −1 ściana W, +1 ściana E */
   const box = (m: THREE.Material, k: number, t: number, y: number, u: number, dt: number, dy: number, du: number, obrot = 0) => { const b = new THREE.BoxGeometry(du, dy, dt); if (obrot) b.rotateZ(obrot * k); b.translate(k * (X - u), y, zC + t); let l = bryly.get(m); if (!l) bryly.set(m, (l = [])); l.push(b); };
