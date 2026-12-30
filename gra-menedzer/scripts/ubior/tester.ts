@@ -31,6 +31,7 @@ import { sprawdzRekawice } from "./test_rekawice";
 import { sprawdzOdziez } from "./test_odziez";
 import { sprawdzBrud } from "./test_brud";
 import { sprawdzRece } from "./test_rece";
+import { sprawdzSponsorow } from "./test_sponsorzy";
 import { sprawdzPrzyleganie } from "./test_przyleganie";
 import { sprawdzBielizneFP } from "./test_bieliznaFP";
 import { sprawdzKontrast } from "./test_kontrast";
@@ -233,6 +234,7 @@ const T: Record<string, (k: Kompl[]) => void> = { zawodnicy, progi, determinizm,
 if (tryb === "wszystko" || tryb === "kontrast") { const w = sprawdzKontrast(); console.log(`════════ KONTRAST KOMPLETÓW (3 dyscypliny): ${w.linia} ════════`); ok(w.bledy.length === 0, `kontrast: ${w.bledy.slice(0, 5).join("; ")}`); }
 if (tryb === "wszystko" || tryb === "lotny") { const n = testy; testLotny(ok); console.log(`════════ LOTNY BRAMKARZ (hala): ${testy - n} sprawdzeń ════════`); }
 if (tryb === "wszystko" || tryb === "rekawice") console.log(`════════ ${sprawdzRekawice(ok)} ════════`);
+if (tryb === "wszystko" || tryb === "sponsorzy") console.log(`════════ ${sprawdzSponsorow(ok)} ════════`);
 if (tryb === "wszystko" || tryb === "bielizna") console.log(`════════ ${sprawdzBielizneFP(ok)} ════════`);
 for (const [nz, f] of Object.entries(T)) if (tryb === "wszystko" || tryb === nz) f(K);
 // 2.2.0: maska ochronna (reguła i skorupa 3D), brak biżuterii na modelach meczu, getr nad brzegiem znika także w deszczu

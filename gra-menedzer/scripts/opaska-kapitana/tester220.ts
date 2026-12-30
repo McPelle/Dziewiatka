@@ -34,7 +34,7 @@ let bl = 0; const ok = (w: boolean, t: string) => { console.log(`${w ? "✓" : "
     ok(strojMeczu(s as never, { rodzaj: "reprezentacja", repr: "eliminacjeMS", kraj: "POL", nazwa: "El. MŚ" } as never, id).herb === (await import("../../src/engine/generatorReprezentacji/stroje")).herbKadryUri() && d.herb === kap.znaki?.herb?.uri
       && /herb: smSd\[sd\]\.herb/.test(cz("src/ui/three/Mecz3D.tsx")) && /herb: sm\.herb/.test(cz("src/ui/mecz3d/ubiorPostaci.ts")), "herb na koszulce w obu scenach meczu = herb opaski; kadra: godło, nie flaga");
     const W2 = cz("src/ui/three/wyglad3d2110.ts"); ok(/opaskaPlanow\(rig, sm, g, tex, o\.kolor, nazwa\)/.test(W2) && /for \(const n of \[1, 2\] as const\)/.test(W2) && /Plan\[12\]\$/.test(W2), "opaska jest też na planie średnim i dalekim (kamera TV) i znika z ramienia razem z bryłą");
-    ok(/if \(p\.rig && id === kapitanowie\[c\.sd\]\)/.test(cz("src/ui/mecz3d/MeczGrany3D.tsx")), "bramkarz-kapitan też nosi opaskę");
+    { const z = cz("src/ui/mecz3d/MeczGrany3D.tsx").split("\n").find((l) => /opaskaKapitana3D\(p\.rig, id === kapitanowie\[c\.sd\]/.test(l)) ?? ""; ok(/if \(p\.rig && \(ZALOBA \|\| id === kapitanowie\[c\.sd\]\)\)/.test(z) && !/!br|bramkarz/.test(z.split("try")[0]), "bramkarz-kapitan też nosi opaskę"); } // warunek bez wyłączenia bramkarzy; opaska żałobna u wszystkich
     const { kluczLogoLigi } = await import("../../src/ui/logoKlucz"); ok(kluczLogoLigi("futsal:fEkstra|2026|pl", 5) === "futsalEkstra" && kluczLogoLigi("plaza:pEkstra|2026|pl", 5) === null && kluczLogoLigi("PKO BP Ekstraklasa", 1) === "ekstraklasa", "Futsal Ekstraklasa: własne logo; plaża bez logo ligi → znak PZPN; Ekstraklasa bez zmian"); }
   console.log(`${bl} błędów`); process.exit(bl ? 1 : 0);
 })();
