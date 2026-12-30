@@ -6,7 +6,7 @@ import { proporcjeZWygladu } from "../../engine/wygladOsoby";
 import { nacieciaGetrow } from "./akcesoria3d";
 import { dodatekTSL, oznaczTSL } from "./renderer/zgodnosc"; // P16: porty TSL postaci (WebGPU)
 import { KOLNIERZ3D_GLSL, UNIFORMY_KOLNIERZA_GLSL, parametryKolnierza3d } from "./kolnierz3d";
-import { halowkiOsoby } from "../../engine/generatorKorkow";
+import { halowkiOsoby, butySportoweOsoby } from "../../engine/generatorKorkow";
 import * as THREE from "three";
 import { zageszczSkoreKolana } from "./skoraKolana";
 import { getrZeSkory, skarpetaPodGetrem } from "./getrZeSkory";
@@ -24,6 +24,7 @@ import { PAS_NOGI, PAS_RAK, SZORSTKOSC_SKORY, sredniaTekstury, sredniaTeksturySk
 import { wzorZPolem } from "./numerPlecow";
 import { szczegolyStrojuLod } from "./strojDaleki3d";
 import { celBioder, plaskoNaBiodrze } from "./receNaBiodrach";
+import { receOdStroju } from "./receOdStroju"; // 2.2.0 (KB5): ręce poza strojem w każdej pozie
 import { RZUT } from "./wzorStroju";
 import { uriLogo } from "../logoSponsora"; // 1.6.3: znak partnera technicznego na koszulce sędziego
 import type { SponsorzyStroju } from "../sponsorzyStroju";
@@ -53,6 +54,7 @@ import { poprawMorfyTwarzy } from "./twarzMeczu/ksztaltTwarzy4k"; // grafika 4K:
 import { RABEK_KOSZULKI, rabekModelu } from "./rabekKoszulki";
 import { plaskaKlatka } from "./klatkaKoszulki";
 import { skoraUda } from "./skoraUda";
+import { gladkiBark } from "./wagiBarku";
 import { przygotujKoszulke } from "./koszulkaHD"; // 2.1.18: koszulka wysokopoligonowa (barki gładkie, Gra B)
 
 let gltf: GLTF | null = null;
@@ -107,7 +109,7 @@ export function ladujModelPilkarza(): Promise<boolean> {
       const bin = atob(PILKARZ_GLB); const buf = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
       new GLTFLoader().parse(buf.buffer, "", (g) => {
-        przytnijKlipy(g); ustawSzkieletWzorcowy(g.scene); try { poprawMorfyTwarzy(g.scene); } catch { /* kształt twarzy modelu jak dotąd */ } try { przebudujButy(g.scene); } catch { /* dawne buty modelu */ } dopasujKrojStroju(g.scene); try { luznyStroj(g.scene); } catch { /* strój przy ciele jak dotąd */ } try { gladkiStroj(g.scene); } catch { /* strój z rzeźbą ciała jak dotąd */ } try { plaskaKlatka(g.scene); } catch { /* przód jak w siatce */ } try { skoraUda(g.scene); } catch { /* tekstura jak w modelu */ } przygotujKoszulke(g.scene); try { rownyDolKoszulki(g.scene); } catch { /* brzeg siatki jak dotąd */ } try { rabekModelu(g.scene); } catch { /* wagi jak w modelu */ } gltf = g; ok(true); // 2.1.11: współczesna długość spodenek (krojStroju)
+        przytnijKlipy(g); ustawSzkieletWzorcowy(g.scene); try { poprawMorfyTwarzy(g.scene); } catch { /* kształt twarzy modelu jak dotąd */ } try { przebudujButy(g.scene); } catch { /* dawne buty modelu */ } dopasujKrojStroju(g.scene); try { luznyStroj(g.scene); } catch { /* strój przy ciele jak dotąd */ } try { gladkiStroj(g.scene); } catch { /* strój z rzeźbą ciała jak dotąd */ } try { plaskaKlatka(g.scene); } catch { /* przód jak w siatce */ } try { skoraUda(g.scene); } catch { /* tekstura jak w modelu */ } przygotujKoszulke(g.scene); try { gladkiBark(g.scene); } catch { /* wagi z modelu */ } try { rownyDolKoszulki(g.scene); } catch { /* brzeg siatki jak dotąd */ } try { rabekModelu(g.scene); } catch { /* wagi jak w modelu */ } gltf = g; ok(true); // 2.1.11: współczesna długość spodenek (krojStroju)
         try { const b2 = atob(CYWIL_GLB); const u2 = new Uint8Array(b2.length); for (let i = 0; i < b2.length; i++) u2[i] = b2.charCodeAt(i); new GLTFLoader().parse(u2.buffer, "", (c) => { przytnijKlipy(c); zastapRuchCywila(c, g); gltfCywil = c; }, () => undefined); } catch { /* bez cywila — postacie w strojach */ }
       }, () => ok(false));
     } catch { ok(false); }
@@ -462,6 +464,7 @@ export function klatkaRig(r: Rig, cam?: THREE.Camera) {
   const t0 = performance.now(), n0 = statRigow.n;
   klatkaRigW(r, cam);
   if (statRigow.n !== n0 && r.dlonie) { const t1 = performance.now(); ulozDlonie(r, r.dlonie); statDloni.ms += performance.now() - t1; statDloni.n++; } // G39: po mikserze, przed hakiem sceny
+  if (statRigow.n !== n0) receOdStroju(r); // 2.2.0 (KB5): dłonie i przedramiona poza strojem w każdej pozie
   if (statRigow.n !== n0) r.poMikserze?.(r); // tylko gdy mikser przeliczył pozę (LOD pomija klatki — korekta się nie kumuluje)
   statRigow.ms += performance.now() - t0; if (statRigow.n === n0) statRigow.pominiete++;
 }
@@ -1027,8 +1030,9 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
   const nogaDy = o.cywil ? 0 : Math.max(0, brzegNogawkiOsoby(h0, o.boso ? "plaza" : rodzajK === "IC" ? "hala" : "boisko", haszDna(`kroj:${o.koszulka}${o.spodenki}`)) - KROJ_SPODENEK.brzeg); nogawkaOsoby(korzen, nogaDy); // długość spodenek: dyscyplina, krój kompletu, osoba
   // hala: osobna para zawodnika (ta sama marka, inny model i kolory) — sceny halowe podają komplet z boiska i podeszwę IC
   const hal = rodzajK === "IC" && o.butyWzor?.id && !/ Hala$/.test(o.butyWzor.spod?.model ?? "") ? halowkiOsoby(o.butyWzor.id) : null;
-  const kolB = koloryButow(hal?.kolor ?? o.buty ?? KORKI[(h0 >>> 2) % KORKI.length], hal?.akcent ?? o.butyAkcent, rodzajK, h0, hal?.wzor ?? o.butyWzor);
-  if (o.cywil && o.ubranie && !o.butyWzor) { const q = new THREE.Color(kolB.gorna), jas = q.r * 0.3 + q.g * 0.59 + q.b * 0.11, ciem = jas < 0.16; kolB.akcent = `#${q.clone().lerp(new THREE.Color(ciem ? "#6b6f75" : "#2a2c30"), ciem ? 0.16 : 0.12).getHexString()}`; kolB.cywil = true; kolB.podeszwa = kolB.kolki = ciem ? "#17181a" : "#ecebe6"; } // plan 9.6: buty cywilne i służbowe — ton w ton, ciemna guma pod ciemnymi
+  const sportowe = !o.butyWzor && !o.boso && (!o.cywil || !o.ubranie || /^dres/.test(o.ubranie.spodnie ?? "")); // 2.2.0: przy dresie (i zawodnik bez danych pary) buty z marką i szwami, nie gładka bryła; garnitur, mundur i jeansy — jak dotąd
+  const kolB = koloryButow(hal?.kolor ?? o.buty ?? KORKI[(h0 >>> 2) % KORKI.length], hal?.akcent ?? o.butyAkcent, rodzajK, h0, hal?.wzor ?? o.butyWzor ?? (sportowe ? butySportoweOsoby(h0, o.buty) : undefined));
+  if (o.cywil && o.ubranie && !o.butyWzor && !sportowe) { const q = new THREE.Color(kolB.gorna), jas = q.r * 0.3 + q.g * 0.59 + q.b * 0.11, ciem = jas < 0.16; kolB.akcent = `#${q.clone().lerp(new THREE.Color(ciem ? "#6b6f75" : "#2a2c30"), ciem ? 0.16 : 0.12).getHexString()}`; kolB.cywil = true; kolB.podeszwa = kolB.kolki = ciem ? "#17181a" : "#ecebe6"; } // plan 9.6: buty cywilne i służbowe — ton w ton, ciemna guma pod ciemnymi
   const modelB = modelButa(kolB, !!o.cywil), rodzajS = rodzajK ?? "IC"; // „bez kołków” (null: kariera halowa, sztab, cywile) — płaska podeszwa, nie but bez spodu; bryła, wiązanie i materiał buta wprost z danych pary (karta sprzętu = model 3D)
   const zbedneKorki: THREE.Object3D[] = [], poziom = o.lod ?? 0, lodScalone: THREE.SkinnedMesh[] = [];
   korzen.traverse((ob) => {
@@ -1052,7 +1056,7 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
     else if (c4k && (nazwa === "Spodenki" || nazwa === "Getry" || nazwa === "Lajkry" || nazwa === "Skarpety")) { sm.material = matSpod ??= new M({ color: o.spodenki }); sm.visible = false; } // pod spodniami
     else if (nazwa === "Getry") { sm.material = matGetry ??= materialGetrow(o.getry, styl.getry, odcienSkory(o.skora), lekka, !o.cywil && skarp.styl === "ciete", sredniaTeksturySkory(zrodlo.scene, PAS_NOGI)); if (sm.geometry.userData.skoraPod) (matGetry.userData.uPod as { value: number }).value = 1; } // część zawodników z getrami opuszczonymi; 2.1.20: postać 4K — skóra pod getrem
     else if (nazwa === "Buty") sm.material = sm.geometry.getAttribute("aBut") || sm.geometry.userData.but4k ? materialButa(kolB, lekka, !!sm.geometry.userData.postac4k, !!sm.geometry.userData.but4k) : new M({ color: kolB.gorna });
-    else if (nazwa === "Sznurowki") { sm.material = materialSznurowek(o.cywil && o.ubranie ? kolB.akcent : kolorSznurowek(kolB.wzor?.sznurowki, kolB.gorna), lekka); if (sm.geometry.userData.but4k) plecionkaSznurowek(sm.material); sm.visible = !o.boso && (!o.cywil || !!o.ubranie) && sznurowkiWidoczne(kolB.wzor?.kroj); sm.castShadow = false; } // 2.1.20: sznurówki 3D (buty4k)
+    else if (nazwa === "Sznurowki") { sm.material = materialSznurowek(o.cywil && o.ubranie && !sportowe ? kolB.akcent : kolorSznurowek(kolB.wzor?.sznurowki, kolB.gorna), lekka); if (sm.geometry.userData.but4k) plecionkaSznurowek(sm.material); sm.visible = !o.boso && (!o.cywil || !!o.ubranie || sportowe) && sznurowkiWidoczne(kolB.wzor?.kroj); sm.castShadow = false; } // 2.1.20: sznurówki 3D (buty4k)
     else if (nazwa === "KolnierzButa") { sm.material = materialKolnierzaButa(kolB.gorna, lekka, kolB.wzor?.kolnierz); sm.visible = !o.boso && !o.cywil && kolnierzWidoczny(kolB.wzor?.kroj, h0, kolB.wzor?.skarpeta); sm.castShadow = false; } // 2.1.20: postać 4K — korki „ze skarpetą” (buty4k)
     else if (nazwa === "Wlosy") { if (o.lysy) sm.material = skora(); else sm.material = new M({ color: o.wlosy ?? "#2b1d12" }); }
     else if (nazwa === "Skora") sm.material = skora();

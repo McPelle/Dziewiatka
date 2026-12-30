@@ -115,7 +115,7 @@ export function przygotujTemat(s: StanGry, temat: TematSondazu, r: Rng, dane: Re
       const z = s.zawodnicy[String(dane.zawodnik ?? "")];
       const nazw = z ? `${z.imie} ${z.nazwisko}` : String(dane.nazwisko ?? "zawodnik");
       const skad = String(dane.rywal ?? "klubu rywala");
-      return { dane: { ...dane, nazwisko: nazw }, pytanie: `Klub rozmawia z ${nazw} (${z?.poz ?? ""}${z ? `, ${Math.round(z.umiej)} OVR` : ""}) z ${dopKlubu(skad)}. Czy chcesz go w swoich barwach?`, opcje: [
+      return { dane: { ...dane, nazwisko: nazw }, pytanie: `Klub rozmawia z ${nazw} (${z?.poz ?? ""}${z ? `, ${Math.floor(z.umiej)} OVR` : ""}) z ${dopKlubu(skad)}. Czy chcesz go w swoich barwach?`, opcje: [
         { id: "tak", t: "Tak — liczy się jakość" },
         { id: "nie", t: "Nie — nie z tamtej strony" },
       ] };

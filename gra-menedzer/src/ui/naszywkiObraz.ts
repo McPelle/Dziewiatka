@@ -79,6 +79,13 @@ export function obrazEmblematu(e: Emblemat): { uri: string; prop: number; /** zn
 const EKSTRAKLASA_GRANAT = require("../../assets/ligi/ekstraklasa_rekaw_granat.png");
 /** 1.6.6: 100. sezon (2026/27) — złota piłka z „100” nad napisem (biały / granatowy wg rękawa), logo jubileuszowe ekstraklasa.org. */
 const EKSTRAKLASA100_GRANAT = require("../../assets/ligi/ekstraklasa100_rekaw_granat.png");
+/** 2.2.0: Futsal Ekstraklasa — białe logo monochromatyczne na ciemne tło. ŹRÓDŁO: „Księga znaku Futsal Ekstraklasy sp. z o.o.” (futsalekstraklasa.pl/uploads/ksiega_znaku.pdf), pkt 1b
+ *  i 4: na jasnym, kontrastowym tle wersja kolorowa, na ciemnym — monochromatyczna biała. Obraz wycięty z formy 1b księgi. Rękaw prawy: Regulamin strojów meczowych FE, pkt 17.2. */
+const FUTSAL_EKSTRA_BIALE = require("../../assets/ligi/futsal_ekstraklasa_biale.png");
+function wariantyFutsalEkstra(e: Emblemat, uri: string): { warianty?: { kolor: string; uri: string }[] } {
+  if (e.typ !== "zasob" && e.typ !== "liga") return {}; const z = e.typ === "zasob" ? zrodloZasobuLigi(e.klucz) : zrodloLogoLigi(e.nazwaLigi, e.poziom, e.zpn, e.woj), b = z?.plik === "futsal_ekstraklasa" ? uriZasobu(FUTSAL_EKSTRA_BIALE) : undefined;
+  return b ? { warianty: [{ kolor: "#002d5c", uri }, { kolor: "#ffffff", uri: b }] } : {};
+}
 function naszywkaEkstraklasy(jub = false): { uri: string; prop: number } {
   const z = zrodloZasobuLigi(jub ? "ekstraklasaRekaw100" : "ekstraklasaRekaw"); return { uri: uriZasobu(z.src) ?? "", prop: z.prop };
 }
@@ -107,7 +114,7 @@ export function naszywkaProjektu(n: Naszywka): NaszywkaProjektu | null {
   // Sesja 7 (gracz 25.12): naszywka Ekstraklasy — JEDEN plik u wszystkich 18 klubów (biały znak, bez zamiany na wariant granatowy wg
   // rękawu); kontrast na jasnej tkaninie daje obwódka haftu w kształcie znaku (kolor #ffffff → obwodkaHaftu), tak samo na opasce.
   if (n.emblemat.typ === "zasob" && (n.emblemat.klucz === "ekstraklasaRekaw" || n.emblemat.klucz === "ekstraklasaRekaw100")) return { id: n.id, uri: o.uri, prop, obwodka: "transparent", promien: 0, kolor: "#ffffff" };
-  return o.pole ? { id: n.id, uri: o.uri, prop, obwodka: "transparent", promien: 0, pole: true } : { id: n.id, uri: o.uri, prop, obwodka: "transparent", promien: 0, kolor: kolorZnaku(n.emblemat) };
+  return o.pole ? { id: n.id, uri: o.uri, prop, obwodka: "transparent", promien: 0, pole: true } : { id: n.id, uri: o.uri, prop, obwodka: "transparent", promien: 0, kolor: kolorZnaku(n.emblemat), ...wariantyFutsalEkstra(n.emblemat, o.uri) };
 }
 
 /** (Dawniej: plakietka naszywki.) Tło i obwódka emblematu ligi na plakietce UI — naszywki na strojach są bez tła (naszywkaProjektu).

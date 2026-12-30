@@ -8,6 +8,7 @@
 import { KOMPLETY_2026, strojeRywala, type StrojRywala } from "../../engine/generatorReprezentacji";
 import type { KompletGry } from "../../engine/klubyEuropejskieRealne";
 import type { Klub } from "../../engine/types";
+import { zmieniajacyStrojFP } from "../../engine/futsalPlaza/komplety";
 import { dobierzStroje, kity, type Kit, type Wzor } from "../strojeDane";
 import { kodKadry } from "../reprezentacje/herbFederacji";
 import { bramkarzeZ } from "../reprezentacje/strojeReprezentacji";
@@ -24,11 +25,17 @@ export function kompletyKadryFP(nazwa: string): { pole: Kit[]; bramkarz: Kit[] }
   const br = sr.bramkarze?.length ? sr.bramkarze.map((b, i) => kit(b, `Bramkarski ${i + 1}`)) : bramkarzeZ(kraj, pole.map((p) => ({ ...p, zrodlo: "realny" }) as unknown as KompletGry), "A").map((b) => ({ nazwa: b.nazwa, baza: b.baza, dodatek: b.dodatek, wzor: wz(b.wzor), spodenki: b.spodenki, getry: b.getry }) as Kit);
   return { pole, bramkarz: br };
 }
-/** Stroje meczu hali / plaży: gospodarz w domowym, gość w komplecie, który się nie zlewa, bramkarze i sędziowie odróżnialni. */
-export function strojeMeczuFP(nazwy: [string, string], liga: string, poziom: number): ReturnType<typeof zKompletemSedziow> | undefined {
+/** Stroje meczu hali / plaży; bramkarze i sędziowie odróżnialni. Przy podobnych barwach w futsalu klubów strój zmienia GOSPODARZ
+ *  (regulamin Futsal Ekstraklasy art. 32.1 b — komplety.zmieniajacyStrojFP), goście grają w swoim podstawowym; na plaży i w meczach kadr
+ *  gospodarz gra w domowym, a komplet dobiera gość. */
+export function strojeMeczuFP(nazwy: [string, string], liga: string, poziom: number, dysc?: "futsal" | "plaza"): ReturnType<typeof zKompletemSedziow> | undefined {
   try {
     const [a, b] = nazwy.map((nazwa) => ({ nazwa }) as Klub), k = nazwy.map((n, i) => kompletyKadryFP(n) ?? kity([a, b][i])) as [ReturnType<typeof kity>, ReturnType<typeof kity>];
     const kadry = nazwy.some((n) => !!kodKadry(n));
+    if (dysc && !kadry && zmieniajacyStrojFP({ dysc }) === "a") {
+      const o = dobierzStroje(b, a, "gosc", [0, 0], [k[1], k[0]]); // role odwrócone: goście ogłaszają strój, gospodarz się dostosowuje
+      return zKompletemSedziow({ ...o, dom: o.gosc, gosc: o.dom, wyborDom: o.wyborGosc, wyborGosc: o.wyborDom, uwagi: [] }, liga, poziom);
+    }
     return zKompletemSedziow(dobierzStroje(a, b, "dom", undefined, k), liga, poziom, kadry ? "mistrzostwa świata" : undefined);
   } catch { return undefined; } // błąd danych: scena wraca do barw klubów, mecz się nie zatrzymuje
 }
