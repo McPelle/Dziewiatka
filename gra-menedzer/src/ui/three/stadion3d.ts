@@ -36,7 +36,7 @@ import { dodajSponsorowStadionu, ledBand, planBand, rotacjaBand, sponsorzyBand }
 import { atlasBand, geometriaBand, type SegmentBandy } from "./bandyScalone";
 import { rekwizytyKibicow, type Rekwizyty } from "./zasoby/flagi";
 import { teksturaFlagiKraju } from "./zasoby/flagaKraju3d";
-import { GLSL_RUCH, U_CIEN, geometriaKibica3D, materialKibica3D } from "./zasoby/kibic3d";
+import { GLSL_RUCH, U_CIEN, geometriaKibica3D, indeksKibicaLod, materialKibica3D } from "./zasoby/kibic3d";
 import { GLSL_UBIOR, GLSL_UBIOR_DEKL, U_UBIOR, czapkiZDaty, ubiorKibica, uniformyBarw, wielkoscMlyna, zimaZDaty, type TypKibica } from "./zasoby/ubiorKibicow";
 import { kulturaTrybun } from "../../engine/flagi";
 import { dataGry } from "../../engine/extranet";
@@ -742,8 +742,8 @@ if (vRodzaj < 0.5 || (vRodzaj > 1.5 && vRodzaj < 500.0)) diffuseColor.rgb *= mix
       for (const [d, kf] of kand) {
         if (d >= R * 1.2) break;
         const lim = kf.lim(cam); let c = 0; while (c < kf.idx.length && kf.idx[c] < lim) c++;
-        if (suma + c > BUDZET_3D * 1.6 && suma > BUDZET_3D * 0.4) { R = d / 1.2; break; }
-        suma += c; kf.c = c;
+        const waga = c * (d * 2.7 / cam.projectionMatrix.elements[5] > 5 ? 0.4 : 1); /* dalszy kafel ma krótszą listę trójkątów */ if (suma + waga > BUDZET_3D && suma > BUDZET_3D * 0.5) { R = d / 1.2; break; }
+        suma += waga; kf.c = c;
       }
       lodKl.R = R; k3d.lod.value = R; return R;
     };
@@ -831,10 +831,10 @@ if (vRodzaj < 0.5 || (vRodzaj > 1.5 && vRodzaj < 500.0)) diffuseColor.rgb *= mix
           g3.setAttribute("aKurtka", new THREE.InstancedBufferAttribute(ku3, 3));
           { const pg = new Float32Array(m * 2); for (let j = 0; j < m; j++) { pg[j * 2] = p3[j]; pg[j * 2 + 1] = g3a[j]; } g3.setAttribute("aPG", new THREE.InstancedBufferAttribute(pg, 2)); } // spakowane (limit 16 atrybutów)
           g3.setAttribute("aDna", new THREE.InstancedBufferAttribute(d3, 4)); // 2.1.20: DNA ruchu i wyglądu kibica 3D (było w komentarzu — wszyscy kibice 3D z DNA 0: jednakowi)
-          im3.frustumCulled = false; im3.castShadow = false; im3.name = "kibice3d:" + z.klucz;
+          im3.frustumCulled = false; im3.castShadow = false; im3.name = "kibice3d:" + z.klucz; const lodI = indeksKibicaLod(); if (lodI.daleko && g3.getIndex()?.count === lodI.blisko) { g3.setIndex(lodI.indeks); g3.setDrawRange(0, lodI.blisko); }
           // widoczni ci sami co w sylwetkach: indeksy < bieżącej liczby (wychodzenie, schowana trybuna) — lista rosnąca, więc licznik od początku
           const kf = { im: im3, bx, idx, c: 0, lim: (cam: THREE.Camera) => { const u = ukryj ? ukryj(cam) : 0; return Math.min(limit.n, u === 2 ? 0 : u === 1 ? nDol : n); } }; kafle3d.push(kf);
-          im3.onBeforeRender = (r, _s, cam) => { wybierzLod(r, cam); im3.count = kf.c; }; im3.userData.limKib = (cam: THREE.Camera) => { const l = kf.lim(cam); let c = 0; while (c < idx.length && idx[c] < l) c++; return c; }; // 2.2.0: kibiceZBliska
+          im3.onBeforeRender = (r, _s, cam) => { wybierzLod(r, cam); im3.count = kf.c; if (lodI.daleko && g3.getIndex() === lodI.indeks) { const d = ((kf as { bw?: THREE.Box3 }).bw?.distanceToPoint(cam.position) ?? 0) * 2.7 / cam.projectionMatrix.elements[5]; if (d > 5) g3.setDrawRange(lodI.blisko, lodI.daleko); else g3.setDrawRange(0, lodI.blisko); } }; im3.userData.limKib = (cam: THREE.Camera) => { const l = kf.lim(cam); let c = 0; while (c < idx.length && idx[c] < l) c++; return c; }; // 2.2.0: kibiceZBliska
           grupa.add(im3);
         }
       }
