@@ -165,6 +165,11 @@ export function unikalnyWyglad(w: WygladOsoby, dna: number, inne: (WygladOsoby |
 }
 
 // ——— ciało: wpływ na grę (łagodny) ———
+/** 2.2.0 (KP3): proporcje z kreatora dla postaci 3D (1 — jak z DNA) — dotąd zmieniały tylko opis i atrybuty. */
+export function proporcjeZWygladu(dna: number | undefined): { rece: number; tulow: number; talia: number; dlonie: number } {
+  const v = wygladOsoby(dna)?.v, f = (k: string, a: number, b: number) => { const x = v?.[k]; return typeof x === "number" && Number.isFinite(x) ? Math.max(a, Math.min(b, x)) : 1; };
+  return { rece: f("rece", 0.94, 1.06), tulow: f("tulow", 0.95, 1.05), talia: f("talia", 0.9, 1.12), dlonie: f("dlonie", 0.92, 1.08) };
+}
 /** Mnożniki postury i ruchu z wyglądu (dla engine/dna.profilWygladu). */
 export function posturaZWygladu(w: WygladOsoby): { barki?: number; nogi?: number; budowa?: number; pochylenie?: number; garb?: number; glowa?: number } {
   const o: ReturnType<typeof posturaZWygladu> = {};
