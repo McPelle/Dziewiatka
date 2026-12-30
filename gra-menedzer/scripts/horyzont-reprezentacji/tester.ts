@@ -98,7 +98,7 @@ ok(eliminacjeTurnieju("ms2202").kw?.length === 7, "ms2202: oczekiwane eliminacje
       toz++;
       const q = pelnaEdycjaCyklu(undefined, k, rok, [...a.kraje])!;
       ok(p.logo?.svg === q.logo?.svg && p.toz.haslo.en === q.toz.haslo.en && p.maskotki.map((m) => m.imie).join() === q.maskotki.map((m) => m.imie).join(), `${k} ${rok}: tożsamość niedeterministyczna`);
-      for (const m of p.maskotki) { const x = imiona.get(m.imie); ok(x == null, `${k}: maskotka ${m.imie} ${rok} = ${x}`); imiona.set(m.imie, rok); }
+      for (const m of p.maskotki) { if (m.prawdziwa && m.imie === "Volar") continue; /* prawdziwa stała maskotka federacji CONCACAF (od 2025) — z założenia ta sama */ const x = imiona.get(m.imie); ok(x == null, `${k}: maskotka ${m.imie} ${rok} = ${x}`); imiona.set(m.imie, rok); }
       const h = hasla.get(p.toz.haslo.en); ok(h == null, `${k}: hasło ${rok} = ${h}`); hasla.set(p.toz.haslo.en, rok);
       const l = loga.get(p.logo!.svg); ok(l == null, `${k}: logo ${rok} = ${l}`); loga.set(p.logo!.svg, rok);
     }
