@@ -3873,6 +3873,28 @@
   ],
   "Granat Skarżysko-Kamienna": [
    {
+    "t": "GRANAT SKARŻYSKO KAMIENNA",
+    "typ": "klub",
+    "k": [
+     "#ffffff",
+     "#1f4fb5",
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 2.3,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1305-pp-star-starachowice-kszo-ostrowiec-swietokrzyski.html",
+    "data_zrodla": "14.06.2023 (PP: Star Starachowice – KSZO Ostrowiec Świętokrzyski)",
+    "obraz": "1305/18",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "d": "Sekcja Wyjazdowa",
+    "sym": "herb",
+    "o": "#1f4fb5"
+   },
+   {
     "t": "EGWGR'16",
     "typ": "grupa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/granat-skarzysko-kamienna/",
@@ -4931,6 +4953,23 @@
   ],
   "Hetman Zamość": [
    {
+    "t": "HETMAN",
+    "typ": "klub",
+    "k": [
+     "#14883b"
+    ],
+    "n": "#d01c1f",
+    "u": "gladka",
+    "pr": 5.4,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1144-wisla-sandomierz-hetman-zamosc.html",
+    "data_zrodla": "20.06.2021 (Wisła Sandomierz - Hetman Zamość)",
+    "obraz": "1144/4",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "o": "#ffffff"
+   },
+   {
     "t": "HWK",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/hetman-zamosc/",
@@ -5119,6 +5158,23 @@
     "obraz": "1393/22",
     "odczyt": "2026-12-30",
     "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "FORZA MORSY",
+    "typ": "grupa",
+    "k": [
+     "#ffffff"
+    ],
+    "n": "#1f4fb5",
+    "u": "gladka",
+    "pr": 6.2,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1179-igloopol-debica-jks-jaroslaw.html",
+    "data_zrodla": "14.11.2021 (Igloopol Dębica - JKS Jarosław)",
+    "obraz": "1179/12",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "pedzel"
    },
    {
     "t": "Brygada Morsy",
@@ -5965,6 +6021,24 @@
     "sym": "herb"
    },
    {
+    "t": "FANATYCY KSZO",
+    "typ": "grupa",
+    "k": [
+     "#f07d00"
+    ],
+    "n": "#111111",
+    "u": "gladka",
+    "pr": 9.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1305-pp-star-starachowice-kszo-ostrowiec-swietokrzyski.html",
+    "data_zrodla": "14.06.2023 (PP: Star Starachowice – KSZO Ostrowiec Świętokrzyski)",
+    "obraz": "1305/11",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S8",
+    "sym": "herb"
+   },
+   {
     "t": "TERAZ MY TWORZYMY HISTORIĘ",
     "typ": "haslo",
     "k": [
@@ -6031,6 +6105,24 @@
     "odczyt": "2026-12-30",
     "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
     "font": "pedzel"
+   },
+   {
+    "t": "CIEPLICE",
+    "typ": "dzielnica",
+    "k": [
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 3.5,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1147-lechia-dzierzoniow-karkonosze-jelenia-gora.html",
+    "data_zrodla": "28.06.2021 (Lechia Dzierżoniów - Karkonosze Jelenia Góra)",
+    "obraz": "1147/3",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "sym": "herb"
    }
   ],
   "Karpaty Krosno": [
@@ -6183,6 +6275,24 @@
     "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
     "hp": "S11",
     "d": "KKS KARPATY KROSNO",
+    "sym": "herb"
+   },
+   {
+    "t": "KARPATY KROSNO",
+    "typ": "klub",
+    "k": [
+     "#3f97d6"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 6.2,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1209-karpaty-krosno-jks-jaroslaw.html",
+    "data_zrodla": "09.04.2022 (Karpaty Krosno - JKS Jarosław)",
+    "obraz": "1209/13",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S7",
     "sym": "herb"
    },
    {
@@ -6570,6 +6680,27 @@
     "hp": "S7",
     "sym": "herb",
     "o": "#ffffff"
+   },
+   {
+    "t": "KOTWA FANS",
+    "typ": "grupa",
+    "k": [
+     "#111111",
+     "#1f4fb5",
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 8.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1154-kotwica-kolobrzeg-zawisza-bydgoszcz.html",
+    "data_zrodla": "21.08.2021 (Kotwica Kołobrzeg - Zawisza Bydgoszcz)",
+    "obraz": "1154/15",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S5",
+    "sym": "herb",
+    "o": "#111111"
    },
    {
     "t": "KOTWICA",
@@ -10941,7 +11072,7 @@
     "st": "z"
    },
    {
-    "t": "Ostrovia z herbem",
+    "t": "Ostrovia",
     "typ": "haslo",
     "zrodlo": "https://stadionowioprawcy.net/elana-torun-ostrovia-ostrow-wielkopolski-04-05-2016/",
     "data_zrodla": "04.05.2016",
@@ -11343,6 +11474,45 @@
     "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
     "hp": "S0",
     "sym": "herb"
+   },
+   {
+    "t": "CZECHOWICE DZIEDZICE",
+    "typ": "fanklub",
+    "k": [
+     "#d01c1f",
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "szachownica",
+    "pr": 1.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1470-ruch-radzionkow-rks-walcownia-czechowice-dziedzice.html",
+    "data_zrodla": "23.10.2026 (Ruch Radzionków – RKS Walcownia Czechowice-Dziedzice)",
+    "obraz": "1470/12",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S0",
+    "sym": "herb",
+    "o": "#1f4fb5"
+   },
+   {
+    "t": "BIELSZCZANIE",
+    "typ": "klub",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 4.5,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1470-ruch-radzionkow-rks-walcownia-czechowice-dziedzice.html",
+    "data_zrodla": "23.10.2026 (Ruch Radzionków – RKS Walcownia Czechowice-Dziedzice)",
+    "obraz": "1470/9",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "sym": "herb"
    }
   ],
   "Podhale Nowy Targ": [
@@ -11483,6 +11653,26 @@
    }
   ],
   "Pogoń Nowe Skalmierzyce": [
+   {
+    "t": "NOWE SKALMIERZYCE",
+    "typ": "klub",
+    "k": [
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "pr": 3.2,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1143-pogon-nowe-skalmierzyce-odolanovia-odolanow.html",
+    "data_zrodla": "19.06.2021 (Pogoń Nowe Skalmierzyce - Odolanovia Odolanów)",
+    "obraz": "1143/1",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S0",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
    {
     "t": "POGOŃ NOWE SKALMIERZYCE",
     "typ": "klub",
@@ -12417,6 +12607,25 @@
     "odczyt": "2026-12-30",
     "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
     "font": "gotyk"
+   },
+   {
+    "t": "POGOŃ ZDUŃSKA WOLA",
+    "typ": "klub",
+    "k": [
+     "#14883b"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 1.6,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1106-pogon-zdunska-wola-warta-sieradz.html",
+    "data_zrodla": "08.08.2020 (Pogoń Zduńska Wola - Warta Sieradz)",
+    "obraz": "1106/12",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S0",
+    "d": "1945",
+    "sym": "herb"
    }
   ],
   "Polonia Bydgoszcz": [
@@ -13189,6 +13398,42 @@
     "hp": "S7",
     "sym": "herb",
     "o": "#ffffff"
+   },
+   {
+    "t": "KS ROW RYBNIK NIGDY NIE ZGINIE",
+    "typ": "klub",
+    "k": [
+     "#14883b"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 10.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1329-pp-odra-wodzislaw-slaski-row-rybnik.html",
+    "data_zrodla": "18.11.2023 (PP: Odra Wodzisław Śląski – ROW Rybnik)",
+    "obraz": "1329/31",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "LP",
+    "sym": "herb"
+   },
+   {
+    "t": "KS ROW",
+    "typ": "grupa",
+    "k": [
+     "#14883b",
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 3.6,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1352-row-rybnik-odra-wodzislaw.html",
+    "data_zrodla": "01.05.2024 (ROW Rybnik – Odra Wodzisław)",
+    "obraz": "1352/14",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk"
    },
    {
     "t": "MŁODY ROW",
@@ -15439,11 +15684,11 @@
     "t": "BYTOM PÓŁNOC",
     "typ": "klub",
     "k": [
-     "#16204a",
+     "#111111",
      "#f2d21b",
-     "#16204a"
+     "#111111"
     ],
-    "n": "#16204a",
+    "n": "#111111",
     "u": "pasy_poziom",
     "pr": 7.0,
     "st": "z",
@@ -15457,17 +15702,62 @@
     "o": "#ffffff"
    },
    {
-    "t": "Ciderland",
-    "typ": "haslo",
-    "zrodlo": "https://stadionowioprawcy.net/ks-myszkow-ruch-radzionkow-13-08-2016/",
-    "data_zrodla": "13.08.2016",
-    "odczyt": "2026-12-30",
-    "cytat": "Było to raczej spowodowane tym, że trwają wakacje i w dodatku mecz w Myszkowie wypadł w długi weekend, jednak Ci co pozostali „na miejscu” wybrali podróż do Myszkowa i w sektorze gości zasiadło 50 kibiców, a na płocie zawisła flaga „Ciderland” oraz małe płótno z przekreślonym sierpem i młotem.",
+    "t": "RUCH",
+    "typ": "klub",
     "k": [
-     "#f6d10a",
+     "#f2d21b",
+     "#111111",
+     "#f2d21b",
      "#111111"
     ],
-    "wyglad": "napis z opisu w raporcie meczowym; kolory = barwy klubu (w opisie brak)"
+    "n": "#111111",
+    "u": "pasy_pion",
+    "pr": 2.1,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1470-ruch-radzionkow-rks-walcownia-czechowice-dziedzice.html",
+    "data_zrodla": "23.10.2026 (Ruch Radzionków – RKS Walcownia Czechowice-Dziedzice)",
+    "obraz": "1470/17",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "o": "#f2d21b"
+   },
+   {
+    "t": "MŁODA WIARA",
+    "typ": "grupa",
+    "k": [
+     "#111111",
+     "#f2d21b"
+    ],
+    "n": "#f2d21b",
+    "u": "obszycie",
+    "pr": 1.8,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1470-ruch-radzionkow-rks-walcownia-czechowice-dziedzice.html",
+    "data_zrodla": "23.10.2026 (Ruch Radzionków – RKS Walcownia Czechowice-Dziedzice)",
+    "obraz": "1470/17",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "g": "RUCH RADZIONKÓW",
+    "d": "NA CAŁE ŻYCIE"
+   },
+   {
+    "t": "Ciderland",
+    "typ": "ekipa",
+    "k": [
+     "#f2d21b",
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 4.8,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1470-ruch-radzionkow-rks-walcownia-czechowice-dziedzice.html",
+    "data_zrodla": "23.10.2026 (Ruch Radzionków – RKS Walcownia Czechowice-Dziedzice)",
+    "obraz": "1470/13",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "o": "#111111"
    },
    {
     "t": "South Inferno'04",
@@ -16300,6 +16590,27 @@
     "d": "STARA WIARA",
     "sym": "herb",
     "o": "#ffffff"
+   },
+   {
+    "t": "STAR",
+    "typ": "grupa",
+    "k": [
+     "#14883b",
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 3.1,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1305-pp-star-starachowice-kszo-ostrowiec-swietokrzyski.html",
+    "data_zrodla": "14.06.2023 (PP: Star Starachowice – KSZO Ostrowiec Świętokrzyski)",
+    "obraz": "1305/30",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "P",
+    "d": "Turystyka i Rekreacja",
+    "sym": "herb"
    },
    {
     "t": "Młody Star",
@@ -18007,6 +18318,27 @@
   ],
   "Tarnovia Tarnów": [
    {
+    "t": "RODOWICI TARNOVIANIE",
+    "typ": "grupa",
+    "k": [
+     "#d01c1f",
+     "#ffffff"
+    ],
+    "n": "#111111",
+    "u": "szachownica",
+    "pr": 6.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1167-tarnovia-tarnow-unia-tarnow.html",
+    "data_zrodla": "29.09.2021 (Tarnovia Tarnów - Unia Tarnów)",
+    "obraz": "1167/15",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "P",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
+   {
     "t": "Tarnovia",
     "typ": "klub",
     "k": [
@@ -18418,21 +18750,23 @@
     "o": "#ffffff"
    },
    {
-    "t": "Odra Wodzisław",
+    "t": "ODRA WODZISŁAW",
     "typ": "klub",
     "k": [
-     "#111111"
+     "#1f4fb5",
+     "#d01c1f"
     ],
-    "n": "#ffffff",
-    "u": "gladka",
-    "ks": "sektorowka",
-    "zrodlo": "https://stadionowioprawcy.net/odra-wodzislaw-polonia-marklowice-03-11-2018/",
-    "data_zrodla": "03.11.2018",
-    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2018/11/2-4.jpg",
-    "odczyt": "2026-12-03",
-    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane | krój: litery gotyckie (font OFL generatora)",
-    "font": "gotyk",
-    "st": "z"
+    "n": "#f2d21b",
+    "u": "pasy_poziom",
+    "pr": 5.7,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1329-pp-odra-wodzislaw-slaski-row-rybnik.html",
+    "data_zrodla": "18.11.2023 (PP: Odra Wodzisław Śląski – ROW Rybnik)",
+    "obraz": "1329/18",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S4",
+    "sym": "herb"
    }
   ],
   "Warmia Grajewo": [
@@ -21856,6 +22190,23 @@
   ],
   "Wisła Sandomierz": [
    {
+    "t": "WISŁA SANDOMIERZ",
+    "typ": "klub",
+    "k": [
+     "#3f97d6"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 9.4,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1144-wisla-sandomierz-hetman-zamosc.html",
+    "data_zrodla": "20.06.2021 (Wisła Sandomierz - Hetman Zamość)",
+    "obraz": "1144/8",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "g": "JEDNOŚĆ UMYSŁÓW SERC I RĄK"
+   },
+   {
     "t": "Obrońcy Siedmiu Wzgórz",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/wisla-sandomierz/",
@@ -21978,6 +22329,105 @@
   ],
   "Włocłavia Włocławek": [
    {
+    "t": "SZLACHTA Z WŁOCŁAWKA",
+    "typ": "klub",
+    "k": [
+     "#1f4fb5",
+     "#d01c1f",
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 7.5,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1259-gornik-konin-dyskobolia-grodzisk.html",
+    "data_zrodla": "08.10.2022 (Górnik Konin - Dyskobolia Grodzisk)",
+    "obraz": "1259/14",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "d": "LATA ZA NAMI A HISTORIA NADAL TRWA",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "WŁOCŁAWSCY CHULIGANI",
+    "typ": "ekipa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 1.6,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1149-pp-wloclavia-wloclawek-elana-torun.html",
+    "data_zrodla": "26.06.2021 (PP: Włocłavia Włocławek - Elana Toruń)",
+    "obraz": "1149/54",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "g": "TUTAJ URODZENI, TUTAJ WYCHOWANI"
+   },
+   {
+    "t": "ULTRAS WŁOCŁAVIA",
+    "typ": "grupa",
+    "k": [
+     "#ffffff"
+    ],
+    "n": "#111111",
+    "u": "gladka",
+    "pr": 9.4,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1260-wloclavia-wloclawek-elana-torun.html",
+    "data_zrodla": "15.10.2022 (Włocłavia Włocławek - Elana Toruń)",
+    "obraz": "1260/26",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S6",
+    "sym": "herb"
+   },
+   {
+    "t": "ŚRÓDMIEŚCIE",
+    "typ": "dzielnica",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 3.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1149-pp-wloclavia-wloclawek-elana-torun.html",
+    "data_zrodla": "26.06.2021 (PP: Włocłavia Włocławek - Elana Toruń)",
+    "obraz": "1149/35",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "pedzel",
+    "hp": "P",
+    "g": "JEDEN ZA WSZYSTKICH",
+    "d": "WSZYSCY ZA JEDNEGO",
+    "sym": "herb"
+   },
+   {
+    "t": "KAZIMIERZA WIELKIEGO",
+    "typ": "dzielnica",
+    "k": [
+     "#1f4fb5",
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 0.85,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1149-pp-wloclavia-wloclawek-elana-torun.html",
+    "data_zrodla": "26.06.2021 (PP: Włocłavia Włocławek - Elana Toruń)",
+    "obraz": "1149/34",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S0",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
     "t": "GOC'04",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/wloclavia-wloclawek/",
@@ -21988,20 +22438,6 @@
      "#1f4fb5"
     ],
     "u": "obszycie",
-    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-biało-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
-   },
-   {
-    "t": "Ultras Włocłavia Group",
-    "typ": "grupa",
-    "zrodlo": "https://stadionowioprawcy.net/ekipy/wloclavia-wloclawek/",
-    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
-    "odczyt": "2026-12-30",
-    "k": [
-     "#1f4fb5",
-     "#ffffff",
-     "#d01c1f"
-    ],
-    "u": "pasy_poziom",
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-biało-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
    }
   ],
@@ -22667,6 +23103,47 @@
     "d": "WYSOKIEJ KLASY SPECJALIŚCI ON TOUR"
    },
    {
+    "t": "Bydgoscy Chuligani",
+    "typ": "ekipa",
+    "k": [
+     "#111111",
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "obszycie",
+    "pr": 5.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1299-elana-torun-wloclavia-wloclawek.html",
+    "data_zrodla": "13.05.2023 (Elana Toruń – Włocłavia Włocławek)",
+    "obraz": "1299/9",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "d": "JESTEŚMY Z TEGO DUMNI"
+   },
+   {
+    "t": "FZW BZ",
+    "typ": "grupa",
+    "k": [
+     "#1f4fb5",
+     "#111111",
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 1.5,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1149-pp-wloclavia-wloclawek-elana-torun.html",
+    "data_zrodla": "26.06.2021 (PP: Włocłavia Włocławek - Elana Toruń)",
+    "obraz": "1149/2",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S3",
+    "g": "JESTEŚMY ZAWSZE TAM",
+    "d": "GDZIE NASZ WKS GRA",
+    "sym": "herb"
+   },
+   {
     "t": "Wojowniczy Klub Sportowy",
     "typ": "haslo",
     "k": [
@@ -22699,19 +23176,6 @@
     "odczyt": "2026-12-03",
     "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane",
     "st": "z"
-   },
-   {
-    "t": "Bydgoscy Chuligani",
-    "typ": "ekipa",
-    "zrodlo": "https://stadionowioprawcy.net/ekipy/zawisza-bydgoszcz/",
-    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
-    "odczyt": "2026-12-30",
-    "k": [
-     "#111111",
-     "#1f4fb5"
-    ],
-    "u": "obszycie",
-    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-czarne”); układ pól i krój pisma nieodczytane ze zdjęcia"
    },
    {
     "t": "WKS’10",
