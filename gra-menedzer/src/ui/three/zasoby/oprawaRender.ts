@@ -51,7 +51,7 @@ function napisWielki(g: CanvasRenderingContext2D, W: number, H: number, tekst: s
   l.forEach((q, i) => { const yy = ys - pol + r * 1.3 * (i + 0.52); g.strokeStyle = jasny ? "#0c0d12" : "#ffffff"; g.lineWidth = r * 0.2; g.strokeText(q, x * W, yy); g.fillStyle = jasny ? "#ffffff" : "#0c0d12"; g.fillText(q, x * W, yy); });
 }
 /** Maska napisu/liczby/kształtu w siatce kartonów (true = kolor 2). */
-function maskaKartonow(wzor: string, kol: number, wie: number, tekst?: string): (cx: number, cy: number) => boolean {
+export function maskaKartonow(wzor: string, kol: number, wie: number, tekst?: string, /** litery rozciągnięte na całą wysokość sektora (kartony w dłoniach widzów) */ pelna: boolean | number = false): (cx: number, cy: number) => boolean {
   if (wzor === "pasy") return (cx) => Math.floor(cx / Math.max(1, Math.round(kol / 10))) % 2 === 1;
   if (wzor === "polowy") return (_, cy) => cy >= wie / 2; // flaga: biel u góry, czerwień u dołu
   if (wzor === "szachownica") return (cx, cy) => (Math.floor(cx / 3) + Math.floor(cy / 3)) % 2 === 1;
@@ -62,7 +62,7 @@ function maskaKartonow(wzor: string, kol: number, wie: number, tekst?: string): 
   // napis / liczba — rasteryzacja na małym canvasie
   const c = document.createElement("canvas"); c.width = kol; c.height = wie; const g = c.getContext("2d")!;
   const t = (tekst ?? "").toUpperCase(); let r = wie * 0.8; g.font = `900 ${r}px Arial`; while (g.measureText(t).width > kol * 0.94 && r > 4) { r -= 1; g.font = `900 ${r}px Arial`; }
-  g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#fff"; g.fillText(t, kol / 2, wie / 2);
+  g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#fff"; if (pelna) { g.translate(kol / 2, wie / 2); g.scale(1, Math.max(1, (wie * (typeof pelna === "number" ? pelna : 0.72)) / (r * 0.72))); g.fillText(t, 0, r * 0.04); } else g.fillText(t, kol / 2, wie / 2);
   const d = g.getImageData(0, 0, kol, wie).data;
   return (cx, cy) => d[(cy * kol + cx) * 4 + 3] > 100;
 }
@@ -88,7 +88,7 @@ function warstwa(g: CanvasRenderingContext2D, W: number, H: number, w: WarstwaUl
       break;
     }
     case "folie": for (let k = 0; k < 140; k++) { g.fillStyle = `rgba(255,255,255,${0.1 + r() * 0.25 * w.blysk})`; g.fillRect(r() * W, r() * H, 20 + r() * 40, 3 + r() * 4); } break;
-    case "flagi": { // tło pod flagami 3D: kibice w barwach, gęsto
+    case "flagi": { if (maTlo) break; /* na płachcie nie ma malowanych prostokątów — flagi trzymają ludzie obok */ // tło pod flagami 3D: kibice w barwach, gęsto
       // P6: kibice rywala reprezentacji — prawdziwa flaga państwa (np. Austria: czerwień–biel–czerwień), nie dwa pola
       for (let k = 0; k < 220; k++) { const x = r() * W, y = r() * H, s = 18 + r() * 26;
         if (flaga) { g.drawImage(flaga, x, y, s, s * (flaga.height / flaga.width)); g.fillStyle = "rgba(0,0,0,0.18)"; g.fillRect(x + s * 0.55, y, s * 0.12, s * 0.66); }
@@ -128,11 +128,12 @@ export function meshOprawy(r: OprawaRender, w: number, h: number, herbUri?: stri
   if (!flaga && !kraj && !r.szalikiPas?.length && (maTlo || !r.warstwy.some((q) => q.typ === "kartony")) && !r.warstwy.some((q) => q.typ === "folie" || (q.typ === "flagi" && !r.podpis.startsWith("kadra|orzel")) /* flagi 3D stoją obok malowanego orła */ || q.typ === "szaliki")) {
     const T = <K extends WarstwaOprawy["typ"]>(t: K) => r.warstwy.find((q): q is Extract<WarstwaOprawy, { typ: K }> => q.typ === t), mo = T("motyw"), hb = T("herb"), li = T("liczba"), tl = T("tlo");
     const ka = T("kartony"), Hs = ka ? Math.round(H * 0.62) : H; // dwupoziomowa: malowana płachta u góry, kartony pod nią
-    malujScene(g, W, Hs, gest, { haslo: T("napis")?.tekst ?? "", pas: T("kartony") ? undefined : r.pasDolny?.tekst, kolory: tl?.kolory ?? [mo?.kolor ?? "#1f4fa0", "#ffffff"], motyw: mo ? { ksztalt: mo.ksztalt, opis: mo.opis } : null, liczba: li?.tekst, herb: herbIm, chceHerb: !!hb || (!mo && !li), mala: w < 24 || w / h > 6.5, ziarno: hasz(r.podpis) });
+    malujScene(g, W, Hs, gest, { haslo: T("napis")?.tekst ?? "", pas: T("kartony") ? undefined : r.pasDolny?.tekst, kolory: tl?.kolory ?? [mo?.kolor ?? "#1f4fa0", "#ffffff"], motyw: mo ? { ksztalt: mo.ksztalt, opis: mo.opis } : null, liczba: li?.tekst, herb: herbIm, chceHerb: !!hb || (!mo && !li), mala: w < 24 || w / h > 6.5, ziarno: hasz(r.podpis), styl: r.scena?.styl, tow: r.scena?.tow });
     tkanina(g, W, Hs, hasz(r.podpis)); if (ka) warstwa(g, W, H, ka, rnd, maTlo, () => undefined, null); tex.needsUpdate = true; return;
   }
   const dol = r.pasDolny ? (r.szalikiPas?.length ? 0.75 : 0.84) : 1, zLiczba = r.warstwy.some((q) => q.typ === "liczba"), kart = r.warstwy.some((q) => q.typ === "kartony") && maTlo;
-  for (const x of ulozWarstwyOprawy(r.warstwy, W / H)) if (gest > 1 && x.typ === "napis") napisWielki(g, W, H, x.tekst, zLiczba ? 0.5 : x.x, zLiczba ? 0.7 : x.y, zLiczba ? 0.92 : x.maxSzer, kart ? 0.4 : zLiczba ? 0.34 : 0.56, x.kolor, x.czcionka, kart ? 0.61 : dol); else if (gest > 1 && x.typ === "liczba") { const sz = Math.min(0.42, x.wys * x.tekst.length * 0.62 * (H / W)); napis(g, W, H, x.tekst, Math.max(sz / 2 + 0.02, Math.min(0.98 - sz / 2, x.x)), Math.min(x.y, 0.27), Math.min(x.wys, 0.46), x.kolor, "blok", undefined, 0.42); } else warstwa(g, W, H, x, rnd, maTlo, herb, flaga); // P6: motyw nigdy nie zasłania hasła
+  const dwa = r.warstwy.filter((q) => q.typ === "napis").length > 1;
+  for (const x of ulozWarstwyOprawy(r.warstwy, W / H)) if (gest > 1 && x.typ === "napis") napisWielki(g, W, H, x.tekst, zLiczba ? 0.5 : x.x, zLiczba ? 0.7 : x.y, zLiczba ? 0.92 : x.maxSzer, kart ? 0.4 : zLiczba ? 0.34 : dwa && dol < 1 ? 0.4 : 0.56 /* dwa wiersze nad pasem dolnym (wędrująca) nie mogą na siebie zachodzić */, x.kolor, x.czcionka, kart ? 0.61 : dol); else if (gest > 1 && x.typ === "liczba") { const sz = Math.min(0.42, x.wys * x.tekst.length * 0.62 * (H / W)); napis(g, W, H, x.tekst, Math.max(sz / 2 + 0.02, Math.min(0.98 - sz / 2, x.x)), Math.min(x.y, 0.27), Math.min(x.wys, 0.46), x.kolor, "blok", undefined, 0.42); } else warstwa(g, W, H, x, rnd, maTlo, herb, flaga); // P6: motyw nigdy nie zasłania hasła
   if (r.szalikiPas?.length) { // P2: rząd szalików klubów nad pasem dolnym (pasy w barwach + frędzle)
     const y0 = H * (r.pasDolny ? 0.76 : 0.88), hh = H * 0.07, n = Math.max(8, Math.round(W / 46));
     for (let i = 0; i < n; i++) { const kol = r.szalikiPas[i % r.szalikiPas.length], x = (i + 0.5) * (W / n), sw = W / n * 0.82;

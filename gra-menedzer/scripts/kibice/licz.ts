@@ -45,5 +45,5 @@ ${LISTA("flaga")}
 
 Niżej (od 4. ligi) lista luk jest zbyt długa do pliku; te same kluby wypisuje \`npx tsx scripts/kibice/licz.ts\` z \`WSZYSTKIE=1\`.
 `;
-const cel = process.argv[2] ?? join(__dirname, "../../docs/LUKI_KIBICE_220.md"); writeFileSync(cel, md); console.log(md.split("\n## Luki")[0]);
+const cel = process.argv[2] ?? join(__dirname, "../../docs/LUKI_KIBICE_220.md"); { let dop = ""; try { const s0 = readFileSync(cel, "utf8"), i = s0.indexOf("\n## Kibic z bliska"); if (i >= 0) dop = s0.slice(i); } catch { /* nowy plik */ } writeFileSync(cel, md.trimEnd() + "\n" + dop); } /* ręczne dopiski na końcu pliku zostają */ console.log(md.split("\n## Luki")[0]);
 if (process.env.WSZYSTKIE) for (const [k, w] of kluby) if (!w.zgoda && !w.kosa && !w.flaga) console.log(`${w.woj};${w.poziom};${k}`);

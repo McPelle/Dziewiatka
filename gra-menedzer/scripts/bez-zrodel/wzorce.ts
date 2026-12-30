@@ -30,6 +30,7 @@ export const WYJATKI: [RegExp, RegExp][] = [
   [/generatorRynku\/plotki\.ts$/, /Źródło nie podaje|Informacja niepotwierdzona/],   // dziennikarz w grze
   [/GieldaPlotek\.tsx$/, /potwierdzone/],                                           // status plotki transferowej w grze
   [/extranet\.ts$/, /potwierdzony w Extranecie/],                                   // procedura w grze
+  [/pilkaWorkerKod\.ts$/, /^self\.DZ_WATEK_PILKI/],                                 // skompresowany kod wątku piłki („I/2” to dzielenie); źródła engine/pilkaRozgrywek sprawdzane osobno
 ];
 
 /** Pierwszy zakazany wzorzec w tekście (z wyjątkami dla pliku `plik`) albo null. */

@@ -119,7 +119,7 @@ export function scenaMeczuFP(s: StanGry, L: LigaFP, kol: number, m: MeczFP, obie
     nazwy, zawodnik: (id) => { const n = Number(id.split(":").pop()); return Number.isFinite(n) ? { numer: n + 1 } : undefined; }, // numery 1–5 (bramkarz „1” — UEFA Futsal CL art. 37.01)
   };
   const termin = terminScenyFP(L, kol, s);
-  const stroje = strojeMeczuFP(nazwy, L.nazwa, L.poziom), profil = profilDyscypliny3d(L.dysc, { obiekt }), miejsca = profil.szczegoly?.lawki;
+  const stroje = strojeMeczuFP(nazwy, L.nazwa, L.poziom, L.dysc), profil = profilDyscypliny3d(L.dysc, { obiekt }), miejsca = profil.szczegoly?.lawki;
   // 2.2.0: rezerwowi w znacznikach na ławkach obiektu (lawkaFP)
   const obiektZLawka: typeof profil.obiekt = (lekka) => { const st = profil.obiekt(lekka);
     if (pelne && stroje && miejsca) st.grupa.add(lawkaObiektu = rezerwowiNaLawceFP({ s, lawka: [ka.lawka, kb.lawka], stroje, miejsca, plaza: L.dysc === "plaza", ...(termin?.temp != null ? { temp: termin.temp } : {}), poziom: L.poziom ?? 1, nazwy }, lekka)); return st; };
