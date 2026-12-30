@@ -76,7 +76,7 @@ function kartyWlosowSpoczynek(rig: Rig, sk: THREE.SkinnedMesh): THREE.BufferAttr
   for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(M); out[3 * i] = v.x; out[3 * i + 1] = v.y; out[3 * i + 2] = v.z; }
   return new THREE.BufferAttribute(out, 3);
 }
-function glowaRig(rig: Rig): Glowa | null {
+export function glowaRig(rig: Rig): Glowa | null {
   const s = czesciSiatki(rig, ["Skora"])[0], w = czesciSiatki(rig, ["Wlosy"])[0]; if (!s) return null;
   return glowaZSiatki(pozycjeZMorfami(s), w ? [pozycjeZMorfami(w)] : [], kartyWlosowSpoczynek(rig, s));
 }

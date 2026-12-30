@@ -22,10 +22,11 @@ function najblizszyNaOdcinku(p: THREE.Vector3, a: THREE.Vector3, b: THREE.Vector
 }
 
 /** Wektor wypchnięcia punktu `p` (promień r) z kapsuł ciała; null — brak kolizji. */
-function wypchniecie(p: THREE.Vector3, r: number, poz: PozycjaStawu, bok: THREE.Vector3, przod: THREE.Vector3, polSzer: number, strona: "l" | "r"): THREE.Vector3 | null {
+function wypchniecie(p: THREE.Vector3, r: number, poz: PozycjaStawu, bok: THREE.Vector3, przod: THREE.Vector3, polSzer: number, strona: "l" | "r", luzUda = 0): THREE.Vector3 | null {
   const W = WYMIARY_RAK; let naj: THREE.Vector3 | null = null;
   // tułów + biodra: odcinek miednica → górny kręgosłup, przekrój eliptyczny
   const mied = poz("pelvis"), gora = poz("spine_03") ?? poz("spine_02");
+  if (mied && gora && luzUda) mied.addScaledVector(_c.subVectors(mied, gora).normalize(), 0.16); // sędzia w szerokim kroku: dłoń za plecami nie przechodzi między udami na przód
   if (mied && gora) {
     const c = najblizszyNaOdcinku(p, mied, gora, new THREE.Vector3()), o = new THREE.Vector3().subVectors(p, c);
     const x = o.dot(bok), z = o.dot(przod), a = polSzer + W.dodSzer + r, b = W.glebTulowia + r;
@@ -40,15 +41,15 @@ function wypchniecie(p: THREE.Vector3, r: number, poz: PozycjaStawu, bok: THREE.
   // uda (górna połowa — pod nogawką spodenek)
   for (const st of ["l", "r"]) {
     const th = poz("thigh_" + st), ca = poz("calf_" + st); if (!th || !ca) continue;
-    const kon = new THREE.Vector3().lerpVectors(th, ca, 0.5), c = najblizszyNaOdcinku(p, th, kon, new THREE.Vector3());
-    const o = new THREE.Vector3().subVectors(p, c), d = o.length(), R = W.rUda + r;
+    const kon = new THREE.Vector3().lerpVectors(th, ca, luzUda ? 0.75 : 0.5), c = najblizszyNaOdcinku(p, th, kon, new THREE.Vector3());
+    const o = new THREE.Vector3().subVectors(p, c), d = o.length(), R = W.rUda + luzUda + r;
     if (d < R) { const n = d > 1e-6 ? o.multiplyScalar(1 / d) : bok.clone().multiplyScalar(strona === "l" ? -1 : 1); const w = n.multiplyScalar(R - d + ZAPAS); if (!naj || w.lengthSq() > naj.lengthSq()) naj = w; }
   }
   return naj;
 }
 
 /** Korekty obu ramion z pozycji stawów (świat). Bok: od lewego do prawego biodra; przód: z kierunku postaci. */
-export function korektyRak(poz: PozycjaStawu, przodPostaci: THREE.Vector3): KorektaRamienia[] {
+export function korektyRak(poz: PozycjaStawu, przodPostaci: THREE.Vector3, luzUda = 0): KorektaRamienia[] {
   const W = WYMIARY_RAK, out: KorektaRamienia[] = [];
   const tl = poz("thigh_l"), tr = poz("thigh_r"); if (!tl || !tr) return out;
   const bok = new THREE.Vector3().subVectors(tr, tl); const polSzer = bok.length() / 2; bok.normalize();
@@ -61,7 +62,7 @@ export function korektyRak(poz: PozycjaStawu, przodPostaci: THREE.Vector3): Kore
     const q = new THREE.Quaternion(); let mm = 0;
     for (let it = 0; it < 3; it++) {
       let gl: THREE.Vector3 | null = null, P: THREE.Vector3 | null = null;
-      for (const [p, r] of pkt) { const d = wypchniecie(p, r, poz, bok, przod, polSzer, st); if (d && (!gl || d.lengthSq() > gl.lengthSq())) { gl = d; P = p; } }
+      for (const [p, r] of pkt) { const d = wypchniecie(p, r, poz, bok, przod, polSzer, st, luzUda); if (d && (!gl || d.lengthSq() > gl.lengthSq())) { gl = d; P = p; } }
       if (!gl || !P) break;
       if (it === 0) mm = Math.max(0, (gl.length() - ZAPAS) * 1000);
       const v0 = _b.subVectors(P, S).normalize().clone(), v1 = new THREE.Vector3().addVectors(P, gl).sub(S).normalize();
@@ -75,12 +76,12 @@ export function korektyRak(poz: PozycjaStawu, przodPostaci: THREE.Vector3): Kore
 }
 
 /** Nakładka na szkielet three.js (po mikserze): obraca kość ramienia o korektę w świecie. Zwraca największe wejście [mm]. */
-export function korygujRece(kosci: Record<string, THREE.Object3D | undefined>, korzen: THREE.Object3D): number {
+export function korygujRece(kosci: Record<string, THREE.Object3D | undefined>, korzen: THREE.Object3D, /** 2.2.0: luźniejsze spodenki (sędziowie) — tyle dalej od uda [m] */ luzUda = 0): number {
   korzen.updateMatrixWorld(true);
   const poz: PozycjaStawu = (n) => kosci[n]?.getWorldPosition(new THREE.Vector3());
   const przod = new THREE.Vector3(0, 0, 1).applyQuaternion(korzen.getWorldQuaternion(new THREE.Quaternion()));
   let maks = 0;
-  for (const k of korektyRak(poz, przod)) {
+  for (const k of korektyRak(poz, przod, luzUda)) {
     const b = kosci["upperarm_" + k.strona]; if (!b || !b.parent) continue;
     const qp = b.parent.getWorldQuaternion(new THREE.Quaternion());
     // lokalnie: q_lok' = qp⁻¹ · dq · qp · q_lok

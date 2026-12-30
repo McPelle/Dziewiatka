@@ -26,7 +26,7 @@ function wypalona(geo: THREE.BufferGeometry, mp: (THREE.BufferAttribute | THREE.
   }
   if (!rel && suma) for (let i = 0; i < n; i++) { d[i * 3] -= suma * P.getX(i); d[i * 3 + 1] -= suma * P.getY(i); d[i * 3 + 2] -= suma * P.getZ(i); }
   const h = new THREE.BufferGeometry(); for (const k of Object.keys(geo.attributes)) h.setAttribute(k, geo.attributes[k]);
-  h.setAttribute("position", new THREE.BufferAttribute(d, 3)); h.setIndex(geo.getIndex()); h.userData = geo.userData; h.boundingSphere = geo.boundingSphere; h.name = geo.name;
+  h.setAttribute("position", new THREE.BufferAttribute(d, 3)); h.setAttribute("aSpocz", P); /* pozycja przed wpisaniem budowy — brzegi i lamówki liczone od kroju, nie od sylwetki */ h.setIndex(geo.getIndex()); h.userData = geo.userData; h.boundingSphere = geo.boundingSphere; h.name = geo.name;
   for (const gr of geo.groups) h.addGroup(gr.start, gr.count, gr.materialIndex);
   return h;
 }

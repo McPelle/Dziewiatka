@@ -687,7 +687,7 @@ export function ustawProgGetrow(r: Rig | undefined, prog: number) {
 
 function teksturaPlecow(nr: number, nazwisko: string | undefined, kolor: string, kroj?: KrojNapisu, /** jednolite pole na wzorzystej koszulce */ pole?: string | null): THREE.CanvasTexture {
   const N = 384, c = document.createElement("canvas"); c.width = c.height = N; const g = c.getContext("2d")!, { y, bok } = NADRUK_PLECOW, m = N / bok; g.clearRect(0, 0, N, N);
-  rysujPlecy(g, { nr: String(nr), nazwisko: nazwisko?.slice(0, 14), kolor, kroj, pole }, (x) => (bok / 2 - x) * m, (v) => (y + bok / 2 - v) * m, m); // 2.2.0: wspólny rysunek z projektem kompletu (numerPlecow.ts)
+  rysujPlecy(g, { nr: String(nr), nazwisko, kolor, kroj, pole }, (x) => (bok / 2 - x) * m, (v) => (y + bok / 2 - v) * m, m); // 2.2.0: wspólny rysunek z projektem kompletu (numerPlecow.ts)
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.userData.narysowany = c.width > 0 && c.height > 0; return t;
 }
 /** 1.19 C: numer z taśmy na czystej zapasowej koszulce (krwawiąca rana) — cyfry sklejone z pasków taśmy (układ 7 odcinków,
@@ -777,7 +777,7 @@ export function ustawLod(g: THREE.Object3D, n: 0 | 1 | 2): void {
     }
     const l = m.userData.lod as number | undefined;
     if (l === 1 || l === 2) { m.visible = l === n; return; }
-    if (m.name === "krojKolnierza220") { m.visible = n < 2; return; } // 2.2.0: kołnierz klubu także w planie średnim (kamera TV)
+    if (m.name === "krojKolnierza220") { m.visible = n < 2; const mt = m.material as THREE.Material; mt.polygonOffsetFactor = n ? -6 : -2; mt.polygonOffsetUnits = n ? -1500 : -2; return; } /* rzadsza siatka koszulki na planie średnim wystawała spod plisy kolorowymi plamkami */ // 2.2.0: kołnierz klubu także w planie średnim (kamera TV)
     if (m.userData.wszystkieLod) return; // sesja 5 (25.12): czapka zimowa — ta sama bryła na każdym planie (kilka tys. trójkątów; w kadrze TV nie znika)
     if ((n === 1 || (n === 2 && m.userData.dalekoTez)) && m.userData.czesc === "WlosyKarty") { if (m.userData.widocznyL0 !== undefined) { m.visible = m.userData.widocznyL0 as boolean; delete m.userData.widocznyL0; } return; } // długie włosy: karty także na planie średnim (sylwetka fryzury); 2.1.27 — długie i dredy też na planie ogólnym (dalekoTez, twarzModelu)
     if (m.userData.czesc === undefined && !(m as THREE.SkinnedMesh).isSkinnedMesh && m.parent === g) return; // cień pod postacią, rekwizyty sceny — bez zmian
@@ -1085,7 +1085,7 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
       x.fillStyle = "#111111"; x.font = "bold 8px Arial"; x.fillText(oz?.linie[0] ?? "KOLEGIUM", 32, 40); x.fillText(oz?.linie[1] ?? "SĘDZIÓW", 32, 50);
       const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
       const pl = new THREE.Mesh(new THREE.PlaneGeometry(0.075, 0.094), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }));
-      pl.position.set(0.085, 1.43, zPiersi(0.085, 1.43, 0.075, 0.094, 0.145)); g.add(pl); g.updateMatrixWorld(true); kosc.attach(pl);
+      pl.name = "odznakaSedziego"; pl.position.set(0.085, 1.43, zPiersi(0.085, 1.43, 0.075, 0.094, 0.145)); g.add(pl); g.updateMatrixWorld(true); kosc.attach(pl);
     }
   }
   if (o.naszywka && o.producent && typeof Image !== "undefined") { // 1.6.3: znak partnera technicznego kolegium na prawej piersi — sam znak, bez tła
