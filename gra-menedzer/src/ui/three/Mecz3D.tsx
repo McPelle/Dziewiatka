@@ -888,7 +888,7 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
     for (const sx of [-1, 1]) for (let i = 0; i < ileFoto; i++) {
       const fr = sx === -1 && i === 0 ? osobaSwiata(s, m.dom.klubId, "fotoreporter", 0) : undefined; // łatka 1.6.7: fotoreporter lokalnej gazety — ta sama osoba co sezon
       const p = postacOsoby("fotoreporter", fr?.id ?? `foto-${idM}-${sx}-${i}`, { ...wOs, amator: otoP.foto.amator || !otoP.foto.napis }, { dna: fr?.dna ?? dnaTla("dziennikarz", idM, sx * 10 + i), seed: 1100 + i * 7 + sx, lekka: ust.lekka }, false);
-      if (otoP.foto.amator) wDloni(p, 0, aparatFoto(true), 0.05); else { stanowiskoFotoreportera(p.g); p.poza = "siedzi"; p.pozaT = 1; p.g.userData.fotoSiedzi = true; } // zawodowy: stołek i monopod (sceneria3d)
+      if (otoP.foto.amator) wDloni(p, 0, aparatFoto(true), 0.05); else { stanowiskoFotoreportera(p); p.poza = "siedzi"; p.pozaT = 1; p.g.userData.fotoSiedzi = true; } // zawodowy: stołek i monopod (sceneria3d)
       const z = (i % 2 ? 1 : -1) * (6 + Math.floor(i / 2) * 3.5); p.g.position.set(sx * (DL / 2 + 2.4), 0, z); p.g.rotation.y = sx > 0 ? -Math.PI / 2 : Math.PI / 2; p.g.traverse((o) => (o.castShadow = false)); scena.add(p.g); fotografowie.push(p);
     }
     for (let i = 0; i < ileChlopcow; i++) { const dzial = otoP.podajacy.kto === "dzialacz"; // chłopcy od piłek (mniejsi), z zapasową piłką w dłoni
