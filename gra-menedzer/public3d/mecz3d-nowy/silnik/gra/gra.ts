@@ -212,9 +212,9 @@ export class Gra extends StanMeczu {
   }
   /** Piłka opuszcza stopę / ręce: rotacja, spalony liczony w tej chwili (Przepis 11), koniec wznowienia. */
   private wypusc(z: Zaw, r: { v: V3; w: V3 }, ziemia: boolean) {
-    const b = this.b, w = this.faza === "wznowienie" ? this.wzn : null, D = this.dr[z.sd], k = D.kier; b.v = [r.v[0], r.v[1], r.v[2]]; b.w = ziemia ? [r.v[2] / R, r.w[1], -r.v[0] / R] : [r.w[0], r.w[1], r.w[2]]; b.ziemia = ziemia; if (w?.typ === "aut") b.p[2] = znak(b.p[2]) * (HZ - 0.12); if (w) { this.faza = "gra"; this.tFazy = 0; if (w.typ !== "karny") this.wzn = null; if (this.mur.length && r.v[1] > 2 && H(...r.v) > 14) for (const q of this.mur) if (!q.a && this.los.szansa(0.8)) wyskok(q.c, q.u.skocz, lin(1.9, 2.7, this.los.n())); } else this.wzn = null;
+    const b = this.b, zRak = this.trzyma === z && z.a?.r === "kop" && z.a.plan?.typ === "wyrzut", w = this.faza === "wznowienie" ? this.wzn : null, D = this.dr[z.sd], k = D.kier; b.v = [r.v[0], r.v[1], r.v[2]]; b.w = ziemia ? [r.v[2] / R, r.w[1], -r.v[0] / R] : [r.w[0], r.w[1], r.w[2]]; b.ziemia = ziemia; if (w?.typ === "aut") b.p[2] = znak(b.p[2]) * (HZ - 0.12); if (w) { this.faza = "gra"; this.tFazy = 0; if (w.typ !== "karny") this.wzn = null; if (this.mur.length && r.v[1] > 2 && H(...r.v) > 14) for (const q of this.mur) if (!q.a && this.los.szansa(0.8)) wyskok(q.c, q.u.skocz, lin(1.9, 2.7, this.los.n())); } else this.wzn = null;
     const x = this.na((1 - z.sd) as Strona).map((q) => q.c.p[0] * k).sort((a, c) => c - a), linia = Math.max(x[1] ?? 0, b.p[0] * k, 0); D.spal = linia; this.liniaPod = linia * k; const bez = this.bezSpalonego || (w && /aut|rozny|odBramki/.test(w.typ)); this.naSpalonym = bez ? [] : D.z.filter((q) => q !== z && !q.poza && q.c.p[0] * k > linia + 0.1); for (const q of this.naSpalonym) q.xSpal = q.c.p[0]; // Przepis 11: bez spalonego z autu, rożnego i rzutu od bramki
-    this.wl = this.trzyma = null; this.ost = z; this.kopnal = z; this.nrDotk++; this.tKop = this.t; this.torT = -1; this.strzal = null; z.cd = 0.36; this.ustawPosiadanie(z.sd); this.policzTor();
+    this.wl = this.trzyma = null; this.ost = z; this.kopnal = z; this.nrDotk++; this.tKop = this.t; this.zWzn = w && !zRak ? { typ: w.typ, kto: z, t: this.t } : zRak ? { typ: w?.typ ?? "rekaBr", kto: z, t: this.t } : null; this.torT = -1; this.strzal = null; z.cd = 0.36; this.ustawPosiadanie(z.sd); this.policzTor();
   }
   /** Główka: strzał, podanie albo wybicie — zależnie od miejsca; siła z piłki i wyskoku. */
   private uderzGlowa(z: Zaw) {
@@ -276,7 +276,7 @@ export class Gra extends StanMeczu {
   private zasady() {
     if (this.trzyma) return; const [x, y, z] = this.b.p, s = znak(x);
     if (this.seria) { if (Math.abs(x) > HX + R) return this.wynikSerii(Math.abs(z) < BZ && y < BY && s > 0); if (Math.abs(z) > HZ || this.t - this.tKop > 3.2) this.wynikSerii(false); return; }
-    if (Math.abs(x) > HX + R) { const br: Strona = this.dr[0].kier === -s ? 0 : 1, at = (1 - br) as Strona, strz = this.strzal?.kto ?? null; if (Math.abs(z) < BZ && y < BY) return this.gol(at);
+    if (Math.abs(x) > HX + R) { const br: Strona = this.dr[0].kier === -s ? 0 : 1, at = (1 - br) as Strona, strz = this.strzal?.kto ?? null; if (Math.abs(z) < BZ && y < BY && !this.zeWznowienia(at, ["aut", "rekaBr"]) /* Przepisy 10, 15: prosto z autu i z rąk bramkarza gola nie ma */) return this.gol(at);
       if (this.ost?.sd === br) { this.dr[at].st.rozne++; this.zd.push({ r: "roznyDany", sd: at, strzelec: strz }); this.przerwa("rozny", at, s * (HX - 0.25), znak(z) * (HZ - 0.25), 1.6); } else { this.zd.push({ r: "odBramki", sd: br, strzelec: strz }); this.przerwa("odBramki", br, s * (HX - 5.5), znak(z) * 4.5, 1.3); } return; }
     if (Math.abs(z) > HZ + R) { const sd = (this.ost ? 1 - this.ost.sd : 0) as Strona; this.zd.push({ r: "aut", sd, strzelec: null }); this.przerwa("aut", sd, kl(x, -HX + 0.8, HX - 0.8), znak(z) * HZ, 0.7); }
   }

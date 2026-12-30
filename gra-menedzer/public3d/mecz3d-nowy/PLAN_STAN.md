@@ -1,43 +1,57 @@
-# Stan kroków z PLAN_MECZ3D.md w nowym silniku (28.12.2026)
-✅ gotowe · 🟡 w części · ⬜ brak
+# Kroki z `docs/PLAN_MECZ3D.md` w nowym silniku: działa / część / brak (30.12.2026)
 
-| Krok | Stan | Uwagi |
-|---|---|---|
-| 1 ekran składów | 🟡 | składy i ustawienie nad murawą, bez dwóch boisk z kartami |
-| 2 plansza meczu | ✅ | herby, liga, pora, pogoda |
-| 3 tunel i wyjście | ⬜ | |
-| 4 stadion z lotu | ✅ | |
-| 5 szpaler | ✅ | bez rozgrzewki |
-| 6 karty składu | 🟡 | lista z numerami, bez trenera |
-| 7 ustawienie, gwizdek, pominięcie | ✅ | |
-| 8 race i oprawa kibiców | 🟡 | flagi, race i dym w barwach klubu; bez danych o grupach kibiców |
-| 9 kamera TV | ✅ | wg FILMY_ANALIZA §1.1 |
-| 10 tabelka wyniku | ✅ | herby, skróty, wynik, zegar, doliczony czas |
-| 11 sterowanie dotykowe | ✅ | joystick + 4 przyciski zależne od sytuacji, gesty |
-| 12 znacznik zawodnika | ✅ | |
-| 13 mini-mapa | ✅ | z ustawieniem drużyny |
-| 14 murawa | 🟡 | pasy, ziarno, zużycie, śnieg, mokra; bez kół |
-| 15 bandy LED | ✅ | „GOL!" z nazwiskiem |
-| 16 małe okienka | ⬜ | |
-| 17 kontuzja | ⬜ | |
-| 18 rzut wolny | ✅ | mur, kamera zza piłki, cel w bramce |
-| 19 rzut rożny | ✅ | kamera z narożnika, wybór miejsca dośrodkowania joystickiem |
-| 20 rzut karny | ✅ | także jako bramkarz: joystick wybiera stronę |
-| 21 seria karnych | ✅ | w pucharze, z tabelką serii |
-| 22–24 gol, plansza, cieszynka | ✅ | asysta, prędkość strzału, 5 cieszynek |
-| 25 powtórka z kilku ujęć | ✅ | 3 kamery |
-| 26 przejście z logo | 🟡 | |
-| 27 krótkie powtórki | 🟡 | minimalne pudło, obrona na róg, kartka; bez spalonego |
-| 28 belka po strzale | ✅ | strzały, celne, prędkość |
-| 29–31 faul, kartki, gra w dziesiątkę | ✅ | bez zejścia do szatni |
-| 32 zmiana | ✅ | z pauzy, do 5, zmęczenie, rywal też zmienia; bez tablicy przy linii |
-| 33–36 przerwa, pauza, koniec | ✅ | |
-| 37 reakcje | 🟡 | |
-| 38 zawodnik meczu | ✅ | |
-| 39 wywiad | ⬜ | |
-| 40 ekran po meczu | ✅ | |
-| 41 kasa, forma, kariera | 🟡 | prosta kariera zawodnika, menedżera i obu ról naraz |
-| T twarze prawdziwych osób | ⬜ | |
-| 42 płynność | ✅ | jakość obniża się sama |
-| 43 jeden silnik wszędzie | 🟡 | wpięty w kod obu karier (`NowyMecz3D.tsx`), czeka na zbudowanie i test w grze; mecz oglądany i skrót bez zmian |
-| 44 testy | ✅ | automat gra cały mecz, `narzedzia/` |
+„Dowód” to plik, który to robi, i miejsce, gdzie to widać: zdjęcie z `docs/zrzuty/mecz3d-silnik2/` albo narzędzie, które to sprawdza.
+Wszystko sprawdzone w Chromium z profilem iPhone'a. **Na prawdziwym telefonie: nie zrobione.**
+
+| Krok | Stan | Co jest | Dowód |
+|---|---|---|---|
+| 1 ekran składów | działa | dwa boiska, 11 kart, herby, trenerzy, prawdziwy pasek wczytywania, „Graj” startuje mecz; działa też w pionie | `silnik/obraz/EkranSkladow.tsx`, `wejscie-sklady-przelot.jpg` |
+| 2 plansza meczu | działa | zapowiedź, rezerwowi i sędziowie z oprawy TV gry (bez powtarzania składów) | `SekwencjaPrzedmeczowaTV` + `podlaczenie/laty.mjs` |
+| 2a, 4 przelot nad okolicą i stadionem | działa | okolica z danych OSM, łuk nad trybunami, nazwa stadionu, godzina, widzowie | `silnik/obraz/przelot.ts`, `wejscie-sklady-przelot.jpg` |
+| 3 tunel i wyjście | działa | sekwencja z gry: sędziowie, kapitanowie, dzieci, drużyny | `src/ui/mecz3d/przedmecz/`, `narzedzia/przedmecz.mjs` |
+| 5 szpaler i rozgrzewka | część | szpaler działa; rozgrzewka jest osobną sceną przed meczem, nie w tym przejściu | `src/ui/mecz3d/przedmecz/szpaler.ts` |
+| 6 karty nad murawą | działa | 11 kart w ustawieniu i ramka trenera, obie drużyny | `silnik/obraz/KartySkladu.tsx` |
+| 7 gwizdek i pominięcie | działa | dotknięcie pomija przelot, tunel i karty | `narzedzia/przebieg.mjs` |
+| 8 race i oprawa | działa | z danych gry o kibicach klubu | `cieszynka-lawka.jpg` |
+| 9 kamera TV | działa | | `kamera-tv-postacie-przed-po.jpg` |
+| 10 tabelka wyniku | działa | oprawa TV gry, doliczony czas, napisy pod wynikiem | `film_57s.mp4` |
+| 11 sterowanie dotykowe | działa | gałka i przyciski zależne od sytuacji, dwa palce naraz; w hali i na plaży polecenia działają, test dotyku w toku | `silnik/gra/gracz.ts`, `narzedzia/palec.mjs` |
+| 12 znacznik zawodnika | działa | | `film_57s.mp4` |
+| 13 mini-mapa | działa | | `film_57s.mp4` |
+| 14 murawa | działa | pasy, zużycie, mokra, śnieg, boisko odśnieżone i zimowa piłka | `ruch-stroju-i-slady.jpg` |
+| 15 bandy LED | działa | „GOL!” z nazwiskiem | `gol-radosc.jpg` |
+| 16 małe okienka | działa | porównanie zawodników, komunikaty taktyczne | `silnik/obraz/Okienka.tsx` |
+| 17 kontuzja | działa | leży, sędzia przerywa, fizjoterapeuta i lekarz z torbą, zmiana; także krwawienie i zmiana koszulki | `uraz-lekarz.jpg`, `wslizg_krwawiacy.jpg` |
+| 18 rzut wolny | działa | mur, odległość, znacznik celu, podkręcenie | `silnik/gra/gra.ts` |
+| 19 rzut rożny | działa | kamera z narożnika, kursor, powrót do TV | `silnik/przerwy.ts` |
+| 20 rzut karny | działa | także w roli bramkarza | `narzedzia/test-silnika.mjs` |
+| 21 seria karnych | działa | tabelka, zbliżenia, radość | `narzedzia/test-silnika.mjs --scenki` |
+| 22–24 gol, plansza, cieszynka | działa | plansza z asystentem, cieszynki, bieg do ławki | `gol-radosc.jpg`, `cieszynka-lawka.jpg` |
+| 25, 25a powtórka i prędkość | działa | kilka ujęć, prawdziwy ruch i obrót piłki z zapisu, licznik km/h | `silnik/obraz/powtorki.ts`, `gol-zza-bramki.jpg` |
+| 26 przejście przez logo | działa | | `silnik/obraz/powtorki.ts` |
+| 26a powtórka spalonego | działa | linia, szara część boiska, zawodnik w kolorze | `silnik/obraz/powtorki.ts` |
+| 27 krótkie powtórki | działa | spalony, faul, obrona, pudło | `silnik/obraz/powtorki.ts` |
+| 28 po celnym strzale | działa | zbliżenie i belka ze statystyką | `silnik/przerwy.ts` |
+| 29–31 faul, kartki, gra w dziesięciu | działa | sędzia z kartką, ostrzeżenie, zejście z boiska | `zolta-kartka.jpg` |
+| 32 zmiana | działa | tablica, karty obu zawodników, owacja | `zmiana-trener.jpg`, `zmiana-owacja.jpg` |
+| 33, 34b przerwa i zejście | działa | gwizdek i napis od razu, trener z ręką na ramieniu zawodnika | `przerwa-trener.jpg` |
+| 34 ekran przerwy i pauzy | działa | wynik, strzelcy, statystyki, najlepsi, przyciski, pasek kolejki | `silnik/obraz/PlanszaPrzerwy.tsx`, `ekran-przerwy-i-konca.jpg` |
+| 34a skład w pauzie | działa | menu gry: boisko z kartami, ławka, formacje, zmiany | `src/ui/mecz/MenuPauzy.tsx` |
+| 35 bez reklam | działa | | |
+| 36 końcowy gwizdek | działa | trzy gwizdki i napis od razu | `silnik/przerwy.ts` |
+| 37 reakcje po meczu | działa | radość, rozczarowanie, podanie rąk, trenerzy | `po-meczu-trenerzy.jpg`, `po-meczu-kibice.jpg` |
+| 38 zawodnik meczu | część | ogłasza go spiker i jest na ekranie końca; nie ma osobnej planszy na tle drużyny | `silnik/obraz/PlanszaPrzerwy.tsx` |
+| 39 wywiad pomeczowy | część | scena wywiadu jest w grze (panel mediów), nie otwiera się prosto z meczu | `src/ui/rozglos/Wywiad3D.tsx` |
+| 40 ekran po meczu | działa | statystyki, najlepszy z każdej drużyny, „Skrót meczu”, „Dalej” | `ekran-przerwy-i-konca.jpg` |
+| 41 premie, bilety, forma | działa | silnik kariery gry, mecz oddaje mu wynik | `podlaczenie/most2.ts` |
+| 41a aplikacja | brak | poza tą gałęzią | |
+| 42 płynność | część | jakość sama się obniża; liczby z prawdziwego telefonu: brak | `narzedzia/koszt-poz.mjs`, `narzedzia/pamiec.mjs` |
+| 43 jeden silnik wszędzie | część | mecz grany, oglądany, hala i plaża; skrót z zapisu odtwarza dotychczasowy odtwarzacz | `podlaczenie/most2.ts` |
+| 44 testy | część | automat od przedmeczu do ekranu końca na profilu iPhone'a; profil Androida do powtórzenia | `narzedzia/przebieg.mjs` |
+
+Twarze prawdziwych osób (etap T) robi sesja grafiki.
+
+## Punkty z listy gracza (same numery)
+Zrobione: 2.7, 6.1l, 35, 36, X103, X104, X106, G1, G2, G6, G57, G95, G97, G99, G101, G105, G110–G118, G120–G125, G129–G134, P1–P4, F1–F5, F7–F18, NK1, PL1, GP1 (hala i plaża), PI1.
+W toku: G98 (test dotyku w hali i na plaży), G30 i 1.7c (pomiar płynności), X94 (pamięć), GP1 (11 na 11 w obrazie).
+Do zrobienia: 2.11, F6, G42, G48, G49, G51, G55, G138, H25, style ruchu z DNA.

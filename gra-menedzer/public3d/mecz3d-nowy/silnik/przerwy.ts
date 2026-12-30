@@ -52,6 +52,7 @@ export class Przerwy {
   krok(dt: number) {
     const od = this.od, g = od.g, t = od.t; if (this.poMeczuT < 0 && od.nagrywaj && od.o.m.koniec && (od.koniecGotowy || od.o.m.karne)) this.poMeczu(); if (!this.ceremByla && od.nagrywaj && g.wzn?.typ === "srodek" && g.t < 2) { this.ceremByla = true; const q = od.o.m.min === 0 && this.wlaczone ? od.o.ceremonia?.() : null; if (q) this.ceremonia(q.typ, q.mistrz ?? 0); }
     if (this.cerem) { if (g.wzn) { g.wzn.od = g.t; g.wzn.gotowy = false; g.tFazy = 0; } if (t > this.cerem.do) { this.cerem = null; this.spuszczone = false; this.ujecia = []; g.aktorzy.clear(); if (g.wzn) g.rozpocznij(g.wzn.sd); } }
+    this.roznyNisko();
     if (this.pozniej && t > this.pozniej.t) { const q = this.pozniej; this.pozniej = null; q.co(); } if (this.chcePic >= 0 && !this.ujecia.length && !this.zmiana?.trwa) { if (g.faza === "stop" && g.nast && !g.seria && g.nast.typ !== "karny") this.pijcie(); else if (g.faza === "gra" && t - this.chcePic > 25 && !g.strzal && Math.abs(g.b.p[0]) < 25) { g.zd.push({ r: "gwizdek" }); g.przerwa("sedziowski", g.posiada ?? 0, g.b.p[0], kl(g.b.p[2], -HZ + 2, HZ - 2), 1.5); } } if (this.poPiciu >= 0 && t > this.poPiciu) this.wracajcie(); if (this.pilkaPod) { const z = g.po.get(this.pilkaPod); if (z) { g.b.p = this.podPacha(z); g.b.v = [0, 0, 0]; g.b.w = [0, 0, 0]; } }
     for (const [id, q] of this.idacy) { const c = q.z.c, k = q.cele[0]; if (!k) { this.idacy.delete(id); od.zszedl(q.z); continue; } const poza = Math.abs(c.p[1]) > HZ + 0.3 || Math.abs(c.p[0]) > HX + 0.3; if (q.cele.length === 1 && !q.wita && H(c.p[0] - k[0], c.p[1] - k[1]) < 5) { q.wita = true; const T = od.ludzie.trener(q.z.sd), f = od.f; if (T && !this.zajety(T.id)) { T.stan = "scenka"; T.poza = null; T.po = undefined; T.v = 2; T.cele = [[k[0] * f - Math.sign(k[0] * f - c.p[0] * f || 1) * 0.55, HZ + 1.75]]; T.patrz = [c.p[0] * f, c.p[1] * f]; this.uscisk(q.z, T, t, 5); } } /* trener podaje rękę schodzącemu */ if (t < q.rusza) c.celV = 0; else { c.cel = [k[0], k[1]]; c.celV = poza ? 1.9 : q.v; } krokCiala(c, dt); const v = H(c.v[0], c.v[1]); q.z.fk = (q.z.fk + (v * dt) / dlKroku(v, q.z.wzrost)) % 1; if (H(c.p[0] - k[0], c.p[1] - k[1]) < 0.7) q.cele.shift(); }
     for (const u of this.ujecia) if (!u.weszlo && t >= u.od) { u.weszlo = true; u.wejscie?.(); } if (this.ujecia.length) this.ujecia = this.ujecia.filter((u) => t < u.do && !(u.weszlo && g.faza === "gra"));
@@ -62,6 +63,13 @@ export class Przerwy {
     else if (g.faza === "stop" && g.nast) g.nast.czas = Math.max(g.nast.czas, g.tFazy + 0.4); else if (g.faza === "wznowienie" && g.wzn?.gotowy && !g.wzn.rozb) g.wzn.od = g.t; // Przepis 3: gra nie rusza, dopóki zmieniany nie zejdzie
   }
 
+  /** Rożny, którego nie kopie gracz: kamera nisko za chorągiewką, wykonawca na pierwszym planie (kopiący palcem ma ujęcie z góry, żeby celować). */
+  private rozny: Ujecie | null = null;
+  private roznyNisko() {
+    const g = this.od.g, t = this.od.t, w = g.wzn; if (this.rozny) { if (g.faza !== "wznowienie" || w?.typ !== "rozny") { this.rozny.do = Math.min(this.rozny.do, t + 0.45); this.rozny = null; } return; }
+    if (!w || g.faza !== "wznowienie" || w.typ !== "rozny" || g.mala || g.czl === w.sd || g.seria || !this.wlaczone || this.ujecia.some((q) => t < q.do)) return; const sx = w.x >= 0 ? 1 : -1, sz = w.z >= 0 ? 1 : -1;
+    this.rozny = { od: t, do: t + 30, szyb: 3, kadr: () => ({ poz: [sx * (HX + 1.9), 1.05, sz * (HZ + 1.5)], cel: [sx * (HX - 8), 1.5, sz * (HZ - 22)], fov: 42 }) }; this.ujecia.push(this.rozny);
+  }
   /** Kamera scenki w układzie boiska silnika albo null — zwykła kamera meczu. */
   kamera(): KadrPrzerwy | null {
     const t = this.od.t, u = this.wlaczone ? this.ujecia.find((q) => q.weszlo && t >= q.od && t < q.do) : undefined; if (!u) { this.wyg = null; return null; } const k = u.kadr(); let w = this.wyg; if (!w || w.u !== u) w = this.wyg = { u, poz: [...k.poz], cel: [...k.cel], t };

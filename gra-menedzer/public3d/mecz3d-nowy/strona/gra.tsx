@@ -27,9 +27,15 @@ const q = new URLSearchParams(location.hash.slice(1));
 async function start() {
   await wczytajDaneGry().catch(() => undefined);
   if (location.hash === "#most" && window.parent !== window) { const r = createRoot(document.getElementById("root")!); trybRamki((e) => r.render(e)); return; } // otwarte przez grę (kariera, puchar)
-  const s = nowaGra("Mecz 3D") as StanGry, klub = (n: string) => Object.values(s.kluby).find((k) => k.nazwa === n)?.id;
+  let s = nowaGra("Mecz 3D") as StanGry; const klub = (n: string) => Object.values(s.kluby).find((k) => k.nazwa === n)?.id;
   const liga = q.get("liga") ? s.ligi[Number(q.get("liga")) - 1] : undefined; // #liga=7 — dwa pierwsze kluby tej ligi (niższe rozgrywki: inna piłka, niepodgrzewana płyta)
-  const [a, b] = (q.get("para") ?? "Lech Poznań|Cracovia").split("|"), dom = liga?.kluby[0] ?? klub(a) ?? s.ligi[0].kluby[0], gosc = liga?.kluby[1] ?? klub(b) ?? s.ligi[0].kluby.find((k) => k !== dom)!;
+  const [a, b] = (q.get("para") ?? "Lech Poznań|Cracovia").split("|"); let dom = liga?.kluby[0] ?? klub(a) ?? s.ligi[0].kluby[0], gosc = liga?.kluby[1] ?? klub(b) ?? s.ligi[0].kluby.find((k) => k !== dom)!;
+  if (q.get("swiat")) { // mecz reprezentacji 11 na 11 tą samą drogą co w grze (MeczSwiata3D): #swiat=POL — najbliższy mecz tej kadry w rozgrywkach świata gry, #swiat=POL|POR — towarzyski
+    const [ka, kb] = q.get("swiat")!.split("|"), { stanSwiata, swiatDo } = await import("../../../src/engine/generatorSwiataReprezentacji/stan"), { przygotujMeczSwiata3D } = await import("../../../src/ui/reprezentacje/swiat3d"); let e: unknown = null, mm: unknown = null; if (!kb) swiatDo(s, q.get("dzien") ?? "2026-09-20", true);
+    if (!kb) for (const x of Object.values((stanSwiata(s) as unknown as { edycje: Record<string, { kat: string; mecze: { a: string; b: string; ga?: number }[] }> }).edycje ?? {})) { const w = x.kat === "A" ? x.mecze.find((y) => (y.a === ka || y.b === ka) && y.ga == null) : undefined; if (w) { e = x; mm = w; break; } }
+    if (!e) { mm = { d: "2026-12-04", a: ka, b: kb ?? "POR", f: "mecz towarzyski" }; e = { id: "szybki-tow", def: "tow", nazwa: "Mecz towarzyski", skrot: "Tow.", kat: "A", konf: "FIFA", rok: 2026, I: [1, 1], stan: "trwa", etap: "", grupy: [], mecze: [mm], zasady: [], zrodla: [] }; }
+    const r = await przygotujMeczSwiata3D(s, e as never, mm as never, "A", (mm as { d: string }).d); if (typeof r === "string") console.warn("[kadry]", r); else { [s, dom, gosc] = r; (window as unknown as { __kadry: unknown }).__kadry = { e: (e as { nazwa: string }).nazwa, m: mm }; }
+  }
   ustawieniaGry.minuty = Number(q.get("minuty") ?? 3); ustawieniaGry.poziom = Number(q.get("poziom") ?? 1); if (q.get("stary") === "1") ustawieniaGry.nowySilnik = false;
   s.mojKlub = dom; if (!s.taktyka.sklad?.length) s.taktyka.sklad = autoSklad(s, dom, s.taktyka.formacja);
   (window as unknown as { __gra: unknown }).__gra = { s, para: [dom, gosc] };
