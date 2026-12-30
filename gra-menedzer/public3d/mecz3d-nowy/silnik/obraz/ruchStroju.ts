@@ -1,9 +1,8 @@
-// Ruch stroju: materiał ma bezwładność (dół koszulki i nogawki zostają w tyle przy starcie, dolatują przy hamowaniu i chwilę się bujają), marszczy się przy skręcie
-// i zgięciu, a uniesione ręce podciągają koszulkę. Ślady: trawa, błoto albo piasek tam, gdzie ciało naprawdę dotknęło murawy (wślizg, upadek, parada), pot z wysiłku.
+// Ruch stroju: materiał ma bezwładność — dół koszulki i nogawki zostają w tyle przy starcie, dolatują przy hamowaniu i chwilę się bujają, uniesione ręce
+// podciągają koszulkę. Fałdy, pot i brud rysuje gra (strojFaldy4k, zasoby/tkaniny, ui/zabrudzenia3d) — tu tylko przesunięcie wierzchołków.
 // Tanio dla telefonu: trzy wektory na postać i kilka działań na wierzchołek, bez symulacji tkaniny. Wpięcie: łatki do pilkarzModel.ts i zasoby/tkaniny.ts.
 import * as THREE from "three";
 import type { Postac } from "../../../../src/ui/three/zawodnik3d";
-import { ustawStanStroju } from "../../../../src/ui/three/zasoby/tkaniny";
 
 export interface UniformyStroju { a: { value: THREE.Vector4 }; n: { value: THREE.Vector4 }; r: { value: THREE.Vector4 } }
 /** a — odchylenie materiału [m] (lewo, góra, przód) i skręt tułowia; n — nogawki: lewa (x, z), prawa (x, z) [m]; r — ręce w górze, zgięcie w pasie, faza i siła łopotu. */
@@ -15,13 +14,10 @@ const GORA = `{ float sD = smoothstep(1.32, 0.98, position.y) * step(0.955, posi
   vec3 dS = uStrA.xyz * (sD * sD + 0.5 * sR); transformed += dS - objectNormal * min(0.0, dot(dS, objectNormal)) + vec3(0.0, uStrR.x * 0.05 * sD * sD, 0.0) + objectNormal * 0.004 * sD * sD; // materiał nie wchodzi w ciało, dół lekko odstaje
   transformed += objectNormal * (sin(position.y * 27.0 - uStrR.z * 11.0 + position.x * 8.0) * 0.6 + sin(position.x * 22.0 + uStrR.z * 8.0 + position.z * 15.0) * 0.4) * uStrR.w * 0.007 * (sD + 0.8 * sR); }`;
 const DOL = `{ float sN = smoothstep(0.92, 0.69, position.y) * step(0.655, position.y); vec2 q = position.x > 0.0 ? uStrN.xy : uStrN.zw; vec3 dN = vec3(q.x, 0.0, q.y) * sN; transformed += dN - objectNormal * min(0.0, dot(dN, objectNormal)); }`;
-const FALDY = `{ float fT = smoothstep(1.0, 1.12, position.y) * smoothstep(1.52, 1.36, position.y) * (1.0 - smoothstep(0.17, 0.23, abs(position.x))), sk = sign(uStrA.w + 1e-5), fP = exp(-pow((position.y - 1.09) / 0.075, 2.0));
-  float f1 = cos((position.y * 0.75 + position.x * 0.66 * sk) * 58.0 + sin(position.x * 19.0 + position.z * 11.0) * 1.4), f2 = cos(position.y * 84.0 + sin(position.x * 15.0 + position.z * 10.0) * 1.3);
-  objectNormal = normalize(objectNormal + vec3(0.66 * sk, 0.75, 0.0) * f1 * fT * abs(uStrA.w) * 0.55 + vec3(0.0, 1.0, 0.0) * f2 * fP * uStrR.y * 0.5); }`;
 /** Dokłada ruch materiału do istniejącego materiału stroju (koszulka, spodenki albo scalony strój planu dalekiego). */
 export function ruchStroju(m: THREE.Material | null | undefined, co: "koszulka" | "spodenki" | "lod", u: UniformyStroju) {
   if (!m || m.userData.ruchStroju) return; m.userData.ruchStroju = true; const przed = m.onBeforeCompile.bind(m), klucz = m.customProgramCacheKey.bind(m);
-  m.onBeforeCompile = (sh, r) => { przed(sh, r); sh.uniforms.uStrA = u.a; sh.uniforms.uStrN = u.n; sh.uniforms.uStrR = u.r; sh.vertexShader = WSPOLNE + sh.vertexShader.replace("#include <skinning_vertex>", `#include <skinning_vertex>\n${co !== "spodenki" ? GORA : ""}\n${co !== "koszulka" ? DOL : ""}`).replace("#include <skinnormal_vertex>", `#include <skinnormal_vertex>\n${co !== "spodenki" ? FALDY : ""}`); };
+  m.onBeforeCompile = (sh, r) => { przed(sh, r); sh.uniforms.uStrA = u.a; sh.uniforms.uStrN = u.n; sh.uniforms.uStrR = u.r; sh.vertexShader = WSPOLNE + sh.vertexShader.replace("#include <skinning_vertex>", `#include <skinning_vertex>\n${co !== "spodenki" ? GORA : ""}\n${co !== "koszulka" ? DOL : ""}`); };
   m.customProgramCacheKey = () => `${klucz()}|ruch-${co}`;
 }
 
@@ -44,20 +40,3 @@ export function krokStroju(p: Postac) {
   const nogi = (kn: THREE.Object3D | undefined, ud: THREE.Object3D | undefined): [number, number] => { const x = wsp(kn, 0) - wsp(ud, 0), z = wsp(kn, 2) - wsp(ud, 2); return [x * cs - z * sn, x * sn + z * cs]; }, L = nogi(k.calf_l, k.thigh_l), P = nogi(k.calf_r, k.thigh_r), q = 1 - Math.exp(-dt * 13); s.lx += (L[0] - s.lx) * q; s.lz += (L[1] - s.lz) * q; s.px += (P[0] - s.px) * q; s.pz += (P[1] - s.pz) * q; const o = 0.3 * mokro, m = 0.035;
   u.n.value.set(kl((s.lx - L[0]) * o, -m, m), kl((s.lz - L[1]) * o, -m, m), kl((s.px - P[0]) * o, -m, m), kl((s.pz - P[1]) * o, -m, m));
 }
-
-/** Ślad na stroju w układzie postaci spoczynkowej: x > 0 — lewa strona ciała; w — siła 0..1. */
-export interface Slad { x: number; y: number; z: number; w: number }
-/** Stan stroju jednej osoby z silnika: pot z wysiłku, brud ogólny i ślady po kontakcie z podłożem. */
-export interface StrojOsoby { pot: number; brud: number; slady: readonly Slad[]; rodzaj: "trawa" | "bloto" | "piasek" }
-const RODZAJ = { trawa: 0, bloto: 1, piasek: 2 } as const;
-/** Uniformy śladów dla materiału tkaniny (tworzy je łatka w tkaniny.ts). */
-export const nowySlady = () => ({ value: Array.from({ length: 6 }, () => new THREE.Vector4(0, -9, 0, 0)), rodzaj: { value: 0 } });
-export function ustawStroj(p: Postac, s: StrojOsoby) {
-  const st = p.rig?.stroj; if (!st) return; for (const m of [st.kosz, st.spod, st.getry]) { if (!m) continue; const t = m.userData.tkanina as { slady?: ReturnType<typeof nowySlady> } | undefined; if (!t) continue; ustawStanStroju(m, { pot: s.pot, brud: s.brud }); if (t.slady) { t.slady.value.forEach((v, i) => { const q = s.slady[i]; if (q) v.set(q.x, q.y, q.z, q.w); else v.set(0, -9, 0, 0); }); t.slady.rodzaj.value = RODZAJ[s.rodzaj]; } }
-}
-/** GLSL: ślady (wołane w bloku zabrudzeń tkaniny; `bm` — tekstura smug, `vTkPoz` — miejsce na modelu). */
-export const GLSL_SLADY = `{ float sl = 0.0; for (int i = 0; i < 6; i++) { vec3 qs = (vTkPoz - uTkSlady[i].xyz) * vec3(1.0, 0.72, 1.0); sl = max(sl, uTkSlady[i].w * smoothstep(1.0, 0.15, dot(qs, qs) * 34.0)); }
-  if (sl > 0.01) { float sm = sl * smoothstep(0.18, 0.62, bm.r * 0.75 + sl * 0.42), bl = sl * smoothstep(0.1, 0.5, bm.g * 0.7 + sl * 0.4);
-    if (uTkRodz < 0.5) diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.34, 0.44, 0.17) + vec3(0.025, 0.036, 0.008), sm * 0.85);
-    else if (uTkRodz < 1.5) diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.22, 0.17, 0.12) + vec3(0.075, 0.052, 0.03) * (0.7 + 0.6 * bm.b), bl * 0.92);
-    else diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62, 0.5, 0.34) * (0.75 + 0.4 * bm.b), bl * 0.7); } }`;

@@ -37,7 +37,7 @@ function zdejmij(m: THREE.Mesh, wprost: boolean, /** środek czaszki: włosy ods
 }
 /** Ten sam materiał (skóra, strój, włosy), a miejsce wierzchołka z upieczonej pozy. */
 function material(o: THREE.Material): THREE.Material {
-  const k = o.clone(), przed = o.onBeforeCompile, klucz = o.customProgramCacheKey; k.userData = o.userData; k.onBeforeCompile = (sh, r) => { przed.call(o, sh, r); sh.vertexShader = "attribute vec3 aPoz; attribute vec3 aNor;\n" + sh.vertexShader.replace("#include <begin_vertex>", "vec3 transformed = aPoz;").replace("#include <beginnormal_vertex>", "vec3 objectNormal = aNor;"); }; k.customProgramCacheKey = () => klucz.call(o) + "|pieczone"; return k;
+  const k = o.clone(), przed = o.onBeforeCompile, klucz = o.customProgramCacheKey; k.userData = o.userData; if (o.defines) k.defines = { ...o.defines }; /* clone() zostawia tylko STANDARD — bez tego skóra 4K się nie kompiluje */ k.onBeforeCompile = (sh, r) => { przed.call(o, sh, r); sh.vertexShader = "attribute vec3 aPoz; attribute vec3 aNor;\n" + sh.vertexShader.replace("#include <begin_vertex>", "vec3 transformed = aPoz;").replace("#include <beginnormal_vertex>", "vec3 objectNormal = aNor;"); }; k.customProgramCacheKey = () => klucz.call(o) + "|pieczone"; return k;
 }
 let wspolny: THREE.MeshStandardMaterial | null = null;
 /** Dodatki bez tekstury (aparat, stołek, czapka) razem w jednej siatce z kolorem w wierzchołkach. */
