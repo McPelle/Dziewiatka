@@ -10,7 +10,7 @@ import { decyzjaZPilka, kierunekPrzyjecia, wykonawcaSfg, zagranieWznowienia, zPi
 import { ruchBramkarza, rekceBramkarza } from "./siBramkarz";
 import { krokGracza, type Wejscie } from "./gracz";
 import { dlKroku, doNogi, FAZA, krokRuchu, przewidz, zerujRuch } from "./ruch";
-import { akcjaSlizgu, leciPoPodcieciu, odLezacego, pozniSlizg, vSlizgu, type Slizg } from "./pomoc";
+import { akcjaSlizgu, leciPoPodcieciu, odLezacego, odLezacegoRywala, pozniSlizg, vSlizgu, type Slizg } from "./pomoc";
 import { NT, StanMeczu, type Akcja, type Plan, type RodzajWzn, type Rozbieg, type Wzn, type Zaw } from "./stan";
 
 export * from "./stan";
@@ -245,7 +245,7 @@ export class Gra extends StanMeczu {
     if (a.r === "kop") { const p = a.plan, dx = p ? p.cel[0] - c.p[0] : 0, dz = p ? p.cel[2] - c.p[1] : 0, n = H(dx, dz) || 1, wprost = p ? (dx * c.h[0] + dz * c.h[1]) / n : 1; c.celV = Math.min(c.celV, wprost < 0.3 && !a.zrobione ? 2.2 : a.mocne ? 4.6 : 6.2); if (!a.zrobione && wprost < 0.64 && this.faza === "gra") { const kat = Math.atan2(c.h[0] * dz - c.h[1] * dx, c.h[0] * dx + c.h[1] * dz), mx = lin(7.6, 9.6, um(z.u.zwin)) * kl(0.3 + a.t / 0.09, 0.3, 1) * dt, q = kl(kat, -mx, mx), co = Math.cos(q), si = Math.sin(q); c.h = [c.h[0] * co - c.h[1] * si, c.h[0] * si + c.h[1] * co]; } /* tułów obraca się w tempie człowieka (do ok. 550°/s), resztę robi stopa */ if (!a.zrobione && a.t >= a.kontakt) { a.zrobione = true; if (a.plan) this.uderz(z, a.plan); } }
     else if (a.r === "zwod") { if (a.t < 0.3) { c.cel = [c.p[0] + a.dx * 6, c.p[1] + a.dz * 6]; c.celV = Math.max(3.4, H(c.v[0], c.v[1])); } }
     else if (a.r === "odbior") { if (!a.zrobione && a.t >= a.kontakt) { a.zrobione = true; this.rozstrzygnijOdbior(z, z === this.ster && this.czl !== null ? 1.3 : 1.02, false); } }
-    else if (a.r === "wslizg") { const v = vSlizgu(a); c.v = [c.h[0] * v, c.h[1] * v]; c.cel = [c.p[0] + c.h[0], c.p[1] + c.h[1]]; c.celV = v; if (!a.blok && !a.zrobione && a.t > 0.1 && a.t < a.stop - 0.08 && this.faza === "gra") { const fx = c.p[0] + c.h[0] * 0.8, fz = c.p[1] + c.h[1] * 0.8, o = this.wl; if (H(this.b.p[0] - fx, this.b.p[2] - fz) < 0.7 && this.b.p[1] < 0.6 && !this.trzyma) { a.zrobione = true; this.rozstrzygnijOdbior(z, 2, true); } else if (o && o.sd !== z.sd && H(o.c.p[0] - fx, o.c.p[1] - fz) < 0.5) { a.zrobione = true; if (this.los.szansa(0.6)) this.faul(z, o, true); } } }
+    else if (a.r === "wslizg") { const v = vSlizgu(a); c.v = [c.h[0] * v, c.h[1] * v]; odLezacegoRywala(z, this.zaw); c.cel = [c.p[0] + c.h[0], c.p[1] + c.h[1]]; c.celV = v; if (!a.blok && !a.zrobione && a.t > 0.1 && a.t < a.stop - 0.08 && this.faza === "gra") { const fx = c.p[0] + c.h[0] * 0.8, fz = c.p[1] + c.h[1] * 0.8, o = this.wl; if (H(this.b.p[0] - fx, this.b.p[2] - fz) < 0.7 && this.b.p[1] < 0.6 && !this.trzyma) { a.zrobione = true; this.rozstrzygnijOdbior(z, 2, true); } else if (o && o.sd !== z.sd && H(o.c.p[0] - fx, o.c.p[1] - fz) < 0.5) { a.zrobione = true; if (this.los.szansa(0.6)) this.faul(z, o, true); } } }
     else if (a.r === "parada" && a.noga) { const v = a.v * kl(1 - (a.t - 0.2) / 0.25, 0, 1); c.v = [c.v[0] * 0.9, a.s * v]; c.cel = [c.p[0], c.p[1]]; c.celV = 0; }
     else if (a.r === "parada") { const v = a.t < 0.12 ? a.v * (a.t / 0.12) : a.t < 0.5 ? a.v : a.v * kl(1 - (a.t - 0.5) / 0.35, 0, 1); c.v = [c.v[0] * 0.9, a.s * v]; c.cel = [c.p[0], c.p[1]]; c.celV = 0; }
     else if (a.r === "piastka") c.celV = Math.min(c.celV, 3);

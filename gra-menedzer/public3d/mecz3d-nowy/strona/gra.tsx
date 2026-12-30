@@ -15,6 +15,7 @@ import { wczytajDaneGry } from "../../../src/ui/zapis";
 import { ligaFP, symulujMecz } from "../../../src/engine/futsalPlaza/liga";
 import { obiektDruzyny } from "../../../src/engine/futsalPlaza/obiekty";
 import { scenaMeczuFP } from "../../../src/ui/futsalPlaza/scenaMeczuFP";
+import { zmianaKoszulki } from "../../../src/engine/generatorUbioru/krew";
 import { pilkaZimowaMeczu } from "../../../src/engine/realizmMeczu";
 import type { StanGry } from "../../../src/engine/types";
 import { ustawieniaGry } from "../podlaczenie/most2";
@@ -36,6 +37,9 @@ async function start() {
   const okno = window as unknown as Record<string, unknown>, root = createRoot(document.getElementById("root")!);
   if (q.get("tylko") === "scena") { // sama scena (zrzuty i pomiary): bez przedmeczu i nakładek; #profil=, szczebel=, widzowie=, noc=, pogoda=, ster=nazwisko
     const m = rozpocznijMeczNaZywo(s, dom, gosc, q.get("ziarno") ? { ziarno: Number(q.get("ziarno")) } : undefined), stroje = zKompletemSedziow(dobierzStroje(s.kluby[dom], s.kluby[gosc], "dom"), s.ligi[m.poziom - 1]?.nazwa ?? "", m.poziom), ster = q.get("ster"), o = q as URLSearchParams;
+    if (q.get("krew")) okno.__krew = (id: string) => { // próba: krwawiąca rana (jak meczNaZywo.przepisyIfab2026) i powrót po #krew=N minutach meczu
+      const sd = m.dom.naBoisku.includes(id) ? "dom" as const : "gosc" as const, zr = sd === "dom" ? m.dom : m.gosc, zk = { ...zmianaKoszulki({ id, sd, min: m.min, numer: s.zawodnicy[id]?.numer ?? 0, poziom: m.poziom, organizator: "PZPN", koszulka: "#ffffff", klucz: "proba", klubId: zr.klubId }), rana: (q.get("rana") ?? "luk") as "luk", opatrunek: (q.get("rana") === "glowa" ? "opaska" : "plaster") as "plaster", wraca: m.min + Number(q.get("krew")) };
+      zr.naBoisku = zr.naBoisku.filter((x) => x !== id); (m.pozaBoiskiem ??= []).push({ sd, id, wraca: zk.wraca, krew: true }); (m.koszulkiZapasowe ??= []).push(zk); };
     if (q.get("zima") === "1") { pilkaZimowaMeczu(s, m); const pw = (m as unknown as { realizm?: { pogoda?: { zimowa?: boolean } } }).realizm?.pogoda; if (pw) pw.zimowa = true; } // próba piłki zimowej: płyta pod śniegiem
     if (q.get("wyjscie") !== "1") m.min = Number(q.get("od") ?? 1); // bez wyjścia z tunelu — od razu gra
     okno.__pokazPowtorke = () => { const L = m.skroty ?? [], k = [...L].reverse().find((x) => x.gol) ?? L[L.length - 1]; if (!k) return "brak skrótu"; okno.__rdzen = null; root.render(<div style={{ position: "absolute", inset: 0 }}><MeczGrany3D key={`p${k.min}`} s={s} m={m} stroje={stroje} bezPowloki tempo={1} powtorkaAkcji={{ sek: k.sek.map((p) => ({ ...p })), id: 1 }} profil={(o.get("profil") ?? undefined) as OpcjeMeczuGranego["profil"]} regulatorStaly onGotowe={(u) => { okno.__rdzen = u; }} /></div>); return `${k.min} ${k.tekst} klip ${k.sek.map((p) => (p as { klip?: number }).klip).filter(Boolean)}`; }; // powtórka na żądanie jak w ekranie meczu

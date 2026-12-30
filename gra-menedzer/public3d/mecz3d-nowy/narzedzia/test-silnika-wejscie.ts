@@ -256,6 +256,16 @@ export function scenki(): Record<string, string> {
     W[n] ??= `scenka ${(czas / 60).toFixed(1)} s · gra wraca po ${wrot < 0 ? "—" : wrot.toFixed(1) + " s"} · złe liczby ${zle} · ludzie ${od.ludzie.osoby.size}`; }
   return W;
 }
+/** Krwawiący i opatrywany (Przepis 5): fazy i ich chwile, czy ciało nigdy nie znika ani nie przeskakuje, gdzie stoi przy linii, czy wraca dopiero po zgodzie ligi i znaku sędziego. */
+export function krwawienie(): Record<string, string> {
+  const s = (swiat ??= nowaGra("Test silnika")), l = s.ligi[0].kluby, W: Record<string, string> = {};
+  for (const [n, rana, zgoda, koniec] of [["krwawi, wraca po 20 s", "luk", 20, false], ["samo opatrzenie, wraca po 12 s", null, 12, false], ["krwawi, zmieniony", "glowa", 99, true]] as const) {
+    const m = rozpocznijMeczNaZywo(s, l[2], l[8], { ziarno: 91 } as never), od = odgrywaczMeczu(s, m, { sedziowie: true }) as unknown as OdgrywaczGra, g = od.g; od.nagrywaj = true; for (let t = 0; t < 900 || g.faza !== "gra" || !g.wl; t++) od.krok(1 / 60);
+    const z = g.zaw.find((q) => !q.br && !q.poza && q !== g.wl && q.sd === 0)!, K = od.przerwy.krew, t0 = od.t; K.zacznij(z, rana); let f = "", znikl = 0, skok = 0, naLinii = "", wZnaku = false; const F: string[] = []; let px = z.c.p[0], py = z.c.p[1];
+    for (let t = 0; t < 70 * 60; t++) { if (od.t - t0 > zgoda) K.wolno(z.id); if (koniec && od.t - t0 > 26 && K.ma(z.id)) K.odpusc(z.id); od.krok(1 / 60); const q = K.lista.get(z.id), nf = q?.faza ?? (z.poza ? "zszedł" : "w grze"); if (nf !== f) { F.push(`${nf} ${(od.t - t0).toFixed(1)}`); if (nf === "opatrunek") naLinii = `(${z.c.p.map((x) => x.toFixed(1))})`; if (nf === "wraca") wZnaku = od.przerwy.zamiar("S")?.zadanie === "pozwala wrócić"; f = nf; } if (!od.ciala.has(z.id) && !koniec) znikl++; const d = Math.hypot(z.c.p[0] - px, z.c.p[1] - py); if (d > skok && !g.wzn) skok = d; px = z.c.p[0]; py = z.c.p[1]; if (f === "w grze" && od.t - t0 > 30) break; }
+    W[n] = `${F.join(" → ")} · przy linii ${naLinii} · znak sędziego ${wZnaku ? "tak" : "nie"} · przebrany ${K.przebrani.has(z.id) ? "tak" : "nie"} · klatek bez ciała ${znikl} · największy krok ${skok.toFixed(2)} m`; }
+  return W;
+}
 /** Podgląd poz jednej scenki (szukanie błędów): co 0,5 s poza i miejsce zawodnika. */
 export function podglad(co: string): string[] {
   const s = (swiat ??= nowaGra("Test silnika")), l = s.ligi[0].kluby, m = rozpocznijMeczNaZywo(s, l[1], l[6], { ziarno: 77 } as never), od = odgrywaczMeczu(s, m, { sedziowie: true }) as unknown as OdgrywaczGra, g = od.g, W: string[] = []; od.nagrywaj = true; for (let t = 0; t < 900 || g.faza !== "gra" || !g.wl || g.wl.br; t++) od.krok(1 / 60);

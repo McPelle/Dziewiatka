@@ -19,6 +19,7 @@ else {
   if (process.argv.includes("--style")) { const t = await import(pathToFileURL(plik).href); await t.przygotuj(STROJ); console.table(t.style(ile)); process.exit(0); }
   { const p = process.argv.find((a) => a.startsWith("--podglad=")); if (p) { const t = await import(pathToFileURL(plik).href); await t.przygotuj(STROJ); console.log(t.podglad(p.slice(10)).join("\n")); process.exit(0); } }
   if (process.argv.includes("--scenki")) { const t = await import(pathToFileURL(plik).href); await t.przygotuj(STROJ); for (const [k, v] of Object.entries(t.scenki())) console.log(`${k.padEnd(18)} ${v}`); process.exit(0); }
+  if (process.argv.includes("--krew")) { const t = await import(pathToFileURL(plik).href); await t.przygotuj(STROJ); for (const [k, v] of Object.entries(t.krwawienie())) console.log(`${k.padEnd(18)} ${v}`); process.exit(0); }
   if (process.argv.includes("--przepisy")) { const t = await import(pathToFileURL(plik).href); await t.przygotuj(STROJ); const w = t.przepisy(); console.log(w.join("\n")); process.exit(w.some((q) => q.startsWith("✗")) ? 1 : 0); }
   if (process.argv.includes("--jakekran")) { const t = await import(pathToFileURL(plik).href); await t.przygotuj(STROJ); console.log(t.jakEkran(ile).join("\n")); process.exit(0); }
   if (process.argv.includes("--klipy")) { const t = await import(pathToFileURL(plik).href); await t.przygotuj(STROJ); for (const [k, v] of Object.entries(t.klipy(ile))) console.log(`${k.padEnd(44)} ${v}`); process.exit(0); }

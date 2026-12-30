@@ -125,7 +125,11 @@ export const odLezacego = (bx: number, bz: number, c: Cialo) => odOdcinka(bx, bz
 /** Spóźniony wślizg trafił w nogi: ślizgający się traci prędkość na rywalu i później wstaje, a rywal leci dalej własnym pędem — pada za nim, nie na nim. */
 export function pozniSlizg(z: Zaw, o: Zaw) {
   const a = z.a; if (a?.r !== "wslizg") return; const v = vSlizgu(a), wst = a.koniec - a.stop; a.pozny = true; a.v = v * 0.55; a.tv = a.t; a.stop = a.t + kl((a.v - 0.8) / a.hamuje, 0.12, 0.6); a.koniec = a.stop + wst + 0.25;
-  if (o.a?.r !== "upadek") return; const c = o.c, vo = H(c.v[0], c.v[1]), s = kl(vo, 2, 6.5) * 0.9, dx = vo > 0.6 ? c.v[0] / vo : c.h[0], dz = vo > 0.6 ? c.v[1] / vo : c.h[1]; o.a.vx = dx * s + z.c.h[0] * 0.9; o.a.vz = dz * s + z.c.h[1] * 0.9;
+  if (o.a?.r !== "upadek") return; const c = o.c, vo = H(c.v[0], c.v[1]), s = kl(vo, 3.2, 6.5) * 0.95, dx = vo > 0.6 ? c.v[0] / vo : c.h[0], dz = vo > 0.6 ? c.v[1] / vo : c.h[1], zg = Math.max(0, dx * z.c.h[0] + dz * z.c.h[1]) * 0.9; o.a.vx = dx * s + z.c.h[0] * zg; o.a.vz = dz * s + z.c.h[1] * zg; // podcięty od przodu przelatuje nad leżącym, od tyłu i z boku leci razem z pchnięciem
 }
 /** Lot po podcięciu: pęd gaśnie w 0,7 s (najpierw w powietrzu, potem na podłożu). Zwraca true, gdy jeszcze leci. */
 export function leciPoPodcieciu(z: Zaw): boolean { const a = z.a; if (a?.r !== "upadek" || a.vx === undefined || a.t > 0.7) return false; const q = 1 - a.t / 0.7, c = z.c; c.v = [a.vx * q, a.vz! * q]; c.cel = [c.p[0] + a.vx, c.p[1] + a.vz!]; c.celV = H(c.v[0], c.v[1]); return true; }
+/** Wstając po spóźnionym wślizgu odsuwa się od leżącego rywala, zamiast wstawać przez niego. */
+export function odLezacegoRywala(z: Zaw, wszyscy: readonly Zaw[]) {
+  const a = z.a, c = z.c; if (a?.r !== "wslizg" || !a.pozny || a.t < a.stop - 0.1) return; for (const o of wszyscy) { if (o.sd === z.sd || o.a?.r !== "upadek") continue; const dx = c.p[0] - o.c.p[0], dz = c.p[1] - o.c.p[1], d = H(dx, dz); if (d > 1.25) continue; const n = d || 1, v = 1.7 * (1 - d / 1.4); c.v = [c.v[0] + (d > 0.05 ? dx / n : c.h[1]) * v, c.v[1] + (d > 0.05 ? dz / n : -c.h[0]) * v]; return; }
+}
