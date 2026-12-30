@@ -12138,7 +12138,7 @@ async function sekcja360RozmowaZSelekcjonerem() {
   const z19: ZG = { id: "t360-U19", kat: "U19", od: plusDni(dzis, 10), do: plusDni(dzis, 13), ogloszenie: plusDni(dzis, -1), mecze: [], obowiazkowe: false, powolani: [{ id: mlody.id, poz: mlody.poz as "POM", klub: mm.kluby[mlody.klubId!].nazwa }], zwolnieni: [] };
   stm.zgrupowania.push(z19);
   const k1 = R.rozmowaSelekcjoneraZKlubem(mm, mlody.id, "U19");
-  ok(typeof k1 !== "string" && k1.analiza.werdykt?.status === "powolany" && k1.mozeZatrzymac && !k1.mozePuscic && k1.zasady.some((x) => /nie jest obowiązkowe/.test(x) && /art\. 1/.test(x)) && k1.linie.some((l) => l.kto === "trener"),
+  ok(typeof k1 !== "string" && k1.analiza.werdykt?.status === "powolany" && k1.mozeZatrzymac && !k1.mozePuscic && k1.zasady.some((x) => /nie jest obowiązkowe/.test(x)) && !k1.zasady.some((x) => /art\. ?\d/.test(x)) && k1.linie.some((l) => l.kto === "trener"),
     `menedżer: selekcjoner U-19 informuje o powołaniu poza oknem FIFA — zwolnienie nieobowiązkowe, klub może zatrzymać (${typeof k1 === "string" ? k1 : k1.linie.length + " kwestii"})`);
   ok(R.zatrzymajNaMecze(mm, z19.id, mlody.id) === null, "zatrzymanie istniejącą akcją (zwolnienia.zatrzymajWKlubie)");
   const k2 = R.rozmowaSelekcjoneraZKlubem(mm, mlody.id, "U19");

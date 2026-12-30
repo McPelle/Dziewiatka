@@ -61,7 +61,7 @@ export function oprawyMeczu(cel: THREE.Object3D, plan: PokazOprawy[], o: { DL: n
   const { DL, SZ } = o;
   return plan.map((p, nr) => {
     const obS = p.sektor === "gospodarzy" ? o.obrysMlyna() : undefined, rgS = (p.o as Partial<OprawaGen>).render;
-    if (o.tkanina && obS && (p.o.rodzaj === "sektorowka" || p.o.rodzaj === "dwupoziomowa")) { const stok = Math.hypot(Math.min(obS.max.x - obS.min.x, obS.max.z - obS.min.z), obS.max.y - obS.min.y), w = Math.min(rgS?.szer ?? 40, 70), h = Math.max(4, Math.min(stok * 0.8, w * 0.5, Math.max(rgS?.wys ?? 9, w * 0.34)));
+    if (o.tkanina && obS && (p.o.rodzaj === "sektorowka" || p.o.rodzaj === "dwupoziomowa")) { const stok = Math.hypot(Math.min(obS.max.x - obS.min.x, obS.max.z - obS.min.z), obS.max.y - obS.min.y), w0 = Math.min(rgS?.szer ?? 40, 58), h = Math.max(4, Math.min(stok * 0.8, w0 * 0.5, Math.max(rgS?.wys ?? 9, w0 * 0.34))), w = Math.min(w0, h * 4.4); // niska trybuna: mniejsza płachta zamiast wąskiego paska
       const m0 = rysujOprawe(p.o, o.herbDom, w, h), s = sektorowka(m0, o.tkanina.stadion, obS, w, h, DL, SZ, o.tkanina.uCzas, (p.min + nr) % 2 === 1, o.tkanina.noc), rk = rgS ? flagiOprawy(rgS, obS) : null; if (rk) { rk.obiekt.visible = false; cel.add(rk.obiekt); } m0.visible = false; cel.add(m0); return { p, mesh: m0, pokazana: false, normalna: s.normalna, rk, sekt: s }; }
     const mesh = p.sektor === "gospodarzy" ? rysujOprawe(p.o, o.herbDom, Math.min(70, DL * 0.65), p.o.rodzaj === "dwupoziomowa" ? 13 : 9) : rysujOprawe(p.o, o.herbGosc, 14, 3.2);
     let normalna = new THREE.Vector3(0, 0, 1); const ob = p.sektor === "gospodarzy" ? o.obrysMlyna() : undefined;

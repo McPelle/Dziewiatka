@@ -5,6 +5,8 @@ import * as THREE from "three";
 import type { OprawaRender, WarstwaOprawy } from "../../../engine/generatorKibicow/typy";
 import { rekwizytyKibicow, type Rekwizyty } from "./flagi";
 import type { Obrys } from "./naTrybunie";
+import { fontyFlagGotowe, wczytajFontyFlag } from "../../flagaRysunek";
+import { malujScene } from "./malowanaScena";
 import { malujMotyw } from "./malowaneMotywy";
 import { ulozWarstwyOprawy, type WarstwaUlozona } from "./ukladOprawy";
 import { krajZPodpisu, obrazFlagiKraju, teksturaFlagiKraju } from "./flagaKraju3d";
@@ -115,10 +117,19 @@ export function meshOprawy(r: OprawaRender, w: number, h: number, herbUri?: stri
     g.fillStyle = "#ffffff"; g.strokeStyle = "#111"; g.lineWidth = 4; g.beginPath(); g.moveTo(x - s * 0.4, y - s * 0.45); g.lineTo(x + s * 0.4, y - s * 0.45); g.lineTo(x + s * 0.4, y + s * 0.05); g.quadraticCurveTo(x, y + s * 0.55, x, y + s * 0.5); g.quadraticCurveTo(x, y + s * 0.55, x - s * 0.4, y + s * 0.05); g.closePath(); g.fill(); g.stroke();
     if (herbUri && typeof Image !== "undefined") { const im = new Image(); im.onload = () => { g.drawImage(im, x - s / 2, y - s / 2, s, s); tex.needsUpdate = true; }; im.src = herbUri; }
   };
+  let herbIm: HTMLImageElement | null = null; if (herbUri && typeof Image !== "undefined") { const im = new Image(); im.onload = () => { herbIm = im; rysuj(null); }; im.src = herbUri; }
+  if (!fontyFlagGotowe()) void wczytajFontyFlag().then(() => rysuj(null));
   const kraj = krajZPodpisu(r.podpis);
   const rysuj = (flaga: HTMLCanvasElement | null) => {
   g.clearRect(0, 0, W, H);
   const rnd = los(hasz(r.podpis));
+  // 2.2.0: płachta malowana jako jedna scena (malowanaScena) — sektorówki i transparenty; kartony, folie, flagi i oprawy reprezentacji po staremu
+  if (!flaga && !kraj && !r.szalikiPas?.length && (maTlo || !r.warstwy.some((q) => q.typ === "kartony")) && !r.warstwy.some((q) => q.typ === "folie" || q.typ === "flagi" || q.typ === "szaliki")) {
+    const T = <K extends WarstwaOprawy["typ"]>(t: K) => r.warstwy.find((q): q is Extract<WarstwaOprawy, { typ: K }> => q.typ === t), mo = T("motyw"), hb = T("herb"), li = T("liczba"), tl = T("tlo");
+    const ka = T("kartony"), Hs = ka ? Math.round(H * 0.62) : H; // dwupoziomowa: malowana płachta u góry, kartony pod nią
+    malujScene(g, W, Hs, gest, { haslo: T("napis")?.tekst ?? "", pas: T("kartony") ? undefined : r.pasDolny?.tekst, kolory: tl?.kolory ?? [mo?.kolor ?? "#1f4fa0", "#ffffff"], motyw: mo ? { ksztalt: mo.ksztalt, opis: mo.opis } : null, liczba: li?.tekst, herb: herbIm, chceHerb: !!hb || (!mo && !li), mala: w < 24 || w / h > 6.5, ziarno: hasz(r.podpis) });
+    tkanina(g, W, Hs, hasz(r.podpis)); if (ka) warstwa(g, W, H, ka, rnd, maTlo, () => undefined, null); tex.needsUpdate = true; return;
+  }
   const dol = r.pasDolny ? (r.szalikiPas?.length ? 0.75 : 0.84) : 1, zLiczba = r.warstwy.some((q) => q.typ === "liczba"), kart = r.warstwy.some((q) => q.typ === "kartony") && maTlo;
   for (const x of ulozWarstwyOprawy(r.warstwy, W / H)) if (gest > 1 && x.typ === "napis") napisWielki(g, W, H, x.tekst, zLiczba ? 0.5 : x.x, zLiczba ? 0.7 : x.y, zLiczba ? 0.92 : x.maxSzer, kart ? 0.4 : zLiczba ? 0.34 : 0.56, x.kolor, x.czcionka, kart ? 0.61 : dol); else if (gest > 1 && x.typ === "liczba") { const sz = Math.min(0.42, x.wys * x.tekst.length * 0.62 * (H / W)); napis(g, W, H, x.tekst, Math.max(sz / 2 + 0.02, Math.min(0.98 - sz / 2, x.x)), Math.min(x.y, 0.27), Math.min(x.wys, 0.46), x.kolor, "blok", undefined, 0.42); } else warstwa(g, W, H, x, rnd, maTlo, herb, flaga); // P6: motyw nigdy nie zasłania hasła
   if (r.szalikiPas?.length) { // P2: rząd szalików klubów nad pasem dolnym (pasy w barwach + frędzle)

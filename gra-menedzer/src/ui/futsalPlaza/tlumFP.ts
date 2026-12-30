@@ -4,7 +4,7 @@
 // Lekka grafika: mniej kibiców (limit), reszta jak na stadionie.
 import * as THREE from "three";
 import { geometriaKibica3D, indeksKibicaLod, U_CIEN, materialKibica3D } from "../three/zasoby/kibic3d";
-import { ubiorKibica, uniformyBarw } from "../three/zasoby/ubiorKibicow";
+import { rozroznijSasiadow, ubiorKibica, uniformyBarw } from "../three/zasoby/ubiorKibicow";
 import { dnaTla, profilWygladu } from "../../engine/dna";
 import { osobaTla } from "../../engine/budowaGra";
 
@@ -27,12 +27,13 @@ export function tlumFP(miejsca: MiejsceKibica[], klucz: string, kol1: string, ko
   const n = wybrane.length; const macierze = new Float32Array(n * 16), kolory = new Float32Array(n * 3);
   const pg = new Float32Array(n * 2), aDna = new Float32Array(n * 4), aKurtka = new Float32Array(n * 3); const mtx = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), col = new THREE.Color(), v = new THREE.Vector3();
   wybrane.forEach((i, k) => { const m = miejsca[i]; const dna = dnaTla("kibic", `${klucz}:fp`, i), pw = profilWygladu(dna, "kibic"), rD = (dna >>> 8) / 16777216;
-    const bd = osobaTla("kibic", `${klucz}:fp`, i).budowa, wz = bd.wzrost / 179, sz = Math.sqrt(bd.bmi / (26 * wz)) * (0.94 + (pw.postura.barki - 0.94) * 0.5);
+    const bd = osobaTla("kibic", `${klucz}:fp`, i).budowa, wz = bd.wzrost / 179, sz = Math.sqrt((bd.bmi / 26) * wz) * (0.94 + (pw.postura.barki - 0.94) * 0.5);
     v.copy(m.p); v.y -= 0.05 + (1 - wz) * 0.6; q.setFromAxisAngle(OS_Y, m.yaw + (pw.postura.glowa + pw.postura.pochylenie) * 1.5); sc.set(sz, wz, 0.85 + sz * 0.15);
     mtx.compose(v, q, sc).toArray(macierze, k * 16);
     const u = ubiorKibica(dna, kol1, kol2, { mlyn: dop.has(i) }); col.set(u.koszulka).toArray(kolory, k * 3); col.set(u.kurtka).toArray(aKurtka, k * 3);
     aDna[k * 4] = ((dna >>> 2) % 9973) / 9973; aDna[k * 4 + 1] = 0.8 * pw.ruch.tempo * pw.ruch.kadencja; aDna[k * 4 + 2] = pw.ruch.nerwowosc; aDna[k * 4 + 3] = (pw.zwyczaje.reakcja + pw.zwyczaje.cieszynka / 8) / 4;
     pg[k * 2] = Math.min(0.99, Math.max(0.01, 0.15 + pw.ruch.nerwowosc * 0.6 + (pw.mimika.neutralna + 0.6) * 0.2 * (rD - 0.5) * 2)); if (dop.has(i)) pg[k * 2] = -(0.01 + pg[k * 2] * 0.98); pg[k * 2 + 1] = osobaTla("kibic", `${klucz}:fp`, i).plec === "k" ? 2 : 0; });
+  { const poz = new Float32Array(n * 3); for (let k = 0; k < n; k++) for (let c = 0; c < 3; c++) poz[k * 3 + c] = macierze[k * 16 + 12 + c]; rozroznijSasiadow({ n, poz, dna: aDna, koszulka: kolory, kurtka: aKurtka, barwy: () => [kol1, kol2], nowy: (k, los) => ubiorKibica(dnaTla("kibic", `${klucz}:fp:${los}`, wybrane[k]), kol1, kol2, { mlyn: dop.has(wybrane[k]) }) }); }
   // 2.2.0 (odchudzenie): kafle ok. 6 × 6 m — kafel poza kadrem się nie rysuje, a dalszy niż DALEKO bierze krótszą listę trójkątów (te same wierzchołki, ok. 1/3)
   const wzor = geometriaKibica3D(), { indeks, blisko, daleko } = indeksKibicaLod();
   const grupa = Object.assign(new THREE.Group(), { material: mat }); grupa.name = "kibiceFP"; const kafle = new Map<string, number[]>(); for (let k = 0; k < n; k++) { const kl = `${Math.floor(macierze[k * 16 + 12] / 6)}|${Math.floor(macierze[k * 16 + 14] / 6)}`; let l = kafle.get(kl); if (!l) kafle.set(kl, (l = [])); l.push(k); }

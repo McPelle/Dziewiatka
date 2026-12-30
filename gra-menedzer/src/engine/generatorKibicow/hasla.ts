@@ -50,10 +50,10 @@ const OGOLNE = [
   "Śpiewamy dla Ciebie, {K}", "{M}, {ROK}, {K} — reszta to szczegóły", "Mała ojczyzna, wielka miłość", "Na dobre i na złe — {K}", "Wiara silniejsza niż wynik",
   "Ten herb się nosi z dumą", "Każda kolejka to nasze święto", "Pokolenia trybun — jedna pieśń", "{P} na zawsze", "Ziemia {MD} — serce {KD}", "Tylko {K}, tylko {M}",
 ];
-const START = ["Nowy sezon — ta sama miłość", "Znów razem — ruszamy po swoje", "Pierwszy gwizdek, ta sama wiara", "Sezon {SEZON} — jedziemy z tym!", "Wakacje się skończyły — {K} wraca",
+const START = ["Nowy sezon — ta sama miłość", "Znów razem — ruszamy po swoje", "Pierwszy gwizdek, ta sama wiara", "Jedziemy z tym, {K}!", "Wakacje się skończyły — {K} wraca",
   "Czekaliśmy całe lato", "Od zera, z pełnym sercem", "Nowe rozdanie, stare barwy"];
 const KONIEC = ["Dziękujemy za ten sezon", "Do zobaczenia latem — {K} zawsze", "Sezon się kończy, miłość nie", "Każdy mecz z Wami był świętem", "Dziękujemy, chłopaki — do sierpnia!",
-  "Sezon {SEZON} zamknięty — wiara otwarta"];
+  "Do zobaczenia w sierpniu"];
 const DERBY_MIASTO = ["To nasze miasto, nasze derby", "Derby wygrywa serce", "Dziś liczy się tylko jedno", "Derby to nie mecz — to rozliczenie", "Historia nie wybacza słabości",
   "Na derby tylko zwycięstwo", "Całe miasto patrzy — nie zawiedźcie", "Rok czekania na ten jeden wieczór", "{M} ma jedne prawdziwe barwy", "Dziś śpiewamy za dwa sezony",
   "Derby {MD} — honor nie na sprzedaż", "Pół miasta czeka na ten mecz, całe miasto go zapamięta"];
@@ -85,8 +85,8 @@ const PUCHAR = ["Puchar ma swoją magię", "Dziś piszemy historię", "Jeden mec
   "Z pucharem w sercu", "Następna runda jest nasza"];
 const PAMIEC = ["[*] Zawsze z nami na trybunie", "Twój głos wciąż tu słychać", "Odszedłeś z trybuny, nie z naszych serc", "[*] Pamiętamy — {K} pamięta", "Twoje miejsce w młynie czeka"];
 
-const PAS_DOLNY = ["Kibice {KD} — {SEZON}", "{M} • {ROK}", "Zawsze wierni", "Wierni do końca", "Wspólnie od pokoleń", "My jesteśmy {K}", "Trybuna {MD}",
-  "{BARWYD} serca", "Gdzie {K}, tam my", "Bez względu na wynik", "{P}", "Śpiewa cała trybuna", "Razem — {SEZON}", "Dla miasta, dla barw", "Ta wiara nie gaśnie"];
+const PAS_DOLNY = ["Kibice {KD}", "{M} • {ROK}", "Zawsze wierni", "Wierni do końca", "Wspólnie od pokoleń", "My jesteśmy {K}", "Trybuna {MD}",
+  "{BARWYD} serca", "Gdzie {K}, tam my", "Bez względu na wynik", "{P}", "Śpiewa cała trybuna", "Razem silniejsi", "Dla miasta, dla barw", "Ta wiara nie gaśnie"];
 
 const BANK: Record<TypOkazji, string[]> = {
   derby: [], jubileusz: JUBILEUSZ, awans: AWANS, pozegnanie_legendy: LEGENDA, start_sezonu: START, koniec_sezonu: KONIEC, zgoda: ZGODA, wielki_mecz: WIELKI, puchar: PUCHAR,
@@ -94,16 +94,17 @@ const BANK: Record<TypOkazji, string[]> = {
 };
 
 /** 2.2.0: hasła składane z historii i miasta klubu — zapas, gdy gotowe się skończą (żadne hasło nie wraca). Trzy człony, każdy poprawny z każdym. */
-const POCZ = ["Od {ROK} roku", "Przez {LATW}", "Z ojca na syna", "W deszczu i w słońcu", "Od dziecka", "Na dobre i na złe", "W każdej lidze", "Po ostatni gwizdek", "Dzień po dniu", "Całym sercem", "Jednym głosem", "U siebie i na wyjeździe", "Mimo wszystko", "Bez kalkulacji", "Kolejka po kolejce"];
-const RDZEN = ["wierni barwom", "śpiewamy dla {KD}", "z herbem na sercu", "razem z drużyną", "stoimy za drużyną", "niesiemy tę samą pieśń", "piszemy historię {KD}", "kochamy te barwy", "budujemy tę trybunę", "niesiemy te barwy", "bronimy honoru {MD}", "nosimy ten herb"];
-const FINAL = ["", " — dziś i zawsze", " — {M}", " — {K}", " — sezon {SEZON}", " — i nic tego nie zmieni", " — tak nas wychowano", " — głośniej niż wczoraj"];
-const FINAL_OKAZJI: Partial<Record<TypOkazji, string[]>> = { derby: [" — dziś także", " — ten wieczór jest nasz", " — walczcie za nas"], puchar: [" — puchar czeka", " — idziemy po puchar"], jubileusz: [" — {LATW} razem"], awans: [" — liga wyżej"], wielki_mecz: [" — wielki dzień {MD}"], start_sezonu: [" — zaczynamy"], koniec_sezonu: [" — do zobaczenia latem"] };
-function zlozone(L: Los, okazja: TypOkazji, sl: Sloty, uzyte?: Set<string>): string | null { const f = [...(FINAL_OKAZJI[okazja] ?? []), ...FINAL]; for (let i = 0; i < 80; i++) { const t = wypelnij(L.jeden(POCZ) + " " + L.jeden(RDZEN) + L.jeden(f), sl); if (t && !uzyte?.has(t)) return t; } return null; }
+const POCZ = ["Od {ROK} roku", "Przez {LATW}", "Z ojca na syna", "W deszczu i w słońcu", "Od dziecka", "Na dobre i na złe", "W każdej lidze", "Po ostatni gwizdek", "Dzień po dniu", "Całym sercem", "Jednym głosem", "U siebie i na wyjeździe", "Mimo wszystko", "Kolejka po kolejce", "Ramię w ramię", "Bez wielkich słów", "Pod jednym herbem", "Zimą i latem", "Na każdym stadionie", "Dopóki starczy sił", "Gdy cichnie stadion", "Zawsze razem", "Od pierwszej minuty", "Pokolenie po pokoleniu"];
+const RDZEN = ["wierni barwom", "śpiewamy dla {KD}", "z herbem na sercu", "razem z drużyną", "stoimy za Wami", "niesiemy tę samą pieśń", "piszemy tę historię", "kochamy te barwy", "budujemy tę trybunę", "bronimy honoru {MD}", "nosimy ten herb", "wierzymy w ten klub", "wracamy na trybuny", "pamiętamy o tych przed nami", "zdzieramy gardła", "jedziemy za drużyną", "strzeżemy tej tradycji", "czekamy na gola", "nie odpuszczamy", "gramy razem z Wami", "trzymamy ten płot", "bijemy w bębny", "dodajemy sił", "jesteśmy z Wami"];
+const FINAL = [" — dziś i zawsze", " — {M}", " — tak nas wychowano", " — głośniej niż wczoraj", " — do końca", " — za miasto", " — dla tych barw", " — i jeszcze dalej"];
+/** Hasło z członów, z których żaden nie padł w tym klubie w tym sezonie; gdy zapas się skończy — null (oprawa jest samym obrazem). */
+function zlozone(L: Los, sl: Sloty, uzyte: Set<string>, czlony: Set<string>): WybraneHaslo | null { const P = L.tasuj(POCZ).filter((x) => !czlony.has(x)), R = L.tasuj(RDZEN).filter((x) => !czlony.has(x)), F = ["", ...L.tasuj(FINAL).filter((x) => !czlony.has(x))]; for (const a of P) for (const b of R.slice(0, 6)) { const c = L.szansa(0.45) ? F[1] ?? "" : "", t = wypelnij(`${a} ${b}${c}`, sl); if (t && !uzyte.has(t)) return { glowne: t, docinka: false, szablon: t, czlony: [a, b, c].filter(Boolean) }; } return null; }
 
-export interface WybraneHaslo { glowne: string; pas?: string; docinka: boolean; szablon: string }
+export interface WybraneHaslo { glowne: string; pas?: string; docinka: boolean; szablon: string; /** 2.2.0: człony (szablony) zużyte w sezonie klubu */ czlony?: string[] }
 
 /** Losuje hasło dla okazji (z pasem dolnym albo bez). `uzyte` — podpisy haseł już pokazanych przez klub. */
-export function haslo(L: Los, okazja: Okazja, sl: Sloty, o: { wyjazd?: boolean; tenSamOsrodek?: boolean; docinki?: boolean; pas?: boolean; uzyte?: Set<string> }): WybraneHaslo {
+export function haslo(L: Los, okazja: Okazja, sl: Sloty, o: { wyjazd?: boolean; tenSamOsrodek?: boolean; docinki?: boolean; pas?: boolean; uzyte?: Set<string>; /** człony użyte przez klub w tym sezonie — nie wracają */ czlony?: Set<string>; /** udział opraw bez hasła (sam obraz, herb, barwy) */ bezHasla?: number }): WybraneHaslo {
+  const czl = o.czlony ?? new Set<string>();
   let pula: string[] = [];
   let docinka = false;
   if (okazja.typ === "derby") {
@@ -116,13 +117,13 @@ export function haslo(L: Los, okazja: Okazja, sl: Sloty, o: { wyjazd?: boolean; 
   // dorzucamy trochę haseł tożsamości, żeby okazja nie zawsze brzmiała tak samo
   if (!docinka && (okazja.typ === "start_sezonu" || okazja.typ === "koniec_sezonu" || okazja.typ === "wielki_mecz") && L.szansa(0.25)) pula = [...pula, ...OGOLNE];
   const wolne = L.tasuj(pula).map((t) => ({ t, w: wypelnij(t, sl) })).filter((x): x is { t: string; w: string } => !!x.w);
-  const swieze = wolne.filter((x) => !o.uzyte?.has(x.w));
-  const zl = swieze.length ? null : zlozone(L, okazja.typ, sl, o.uzyte); // gotowe hasła zużyte — składamy nowe zamiast powtarzać
-  const wyb = (swieze.length ? swieze : zl ? [{ t: zl, w: zl }] : wolne)[0] ?? { t: "Zawsze wierni", w: "Zawsze wierni" };
-  let pas: string | undefined;
+  const swieze = wolne.filter((x) => !o.uzyte?.has(x.w) && !czl.has(x.t));
+  const bez = !!o.bezHasla && okazja.typ !== "pozegnanie_legendy" && okazja.typ !== "pamiec" && L.szansa(o.bezHasla), sz = bez ? undefined : swieze[0], zl = bez || sz ? null : zlozone(L, sl, o.uzyte ?? new Set(), czl); // gotowe hasła zużyte — nowe z niewykorzystanych członów
+  const wyb = sz ?? (zl ? { t: zl.szablon, w: zl.glowne } : { t: "", w: "" }); // bez hasła: sam obraz
+  let pas: string | undefined, pasT: string | undefined;
   if (o.pas) {
-    const p = L.tasuj(PAS_DOLNY).map((t) => wypelnij(t, sl)).filter((x): x is string => !!x && x !== wyb.w);
-    pas = p[0];
+    const q = L.tasuj(PAS_DOLNY).filter((t) => !czl.has(t)).map((t) => ({ t, w: wypelnij(t, sl) })).find((x) => !!x.w && x.w !== wyb.w);
+    if (q) { pas = q.w!; pasT = q.t; }
   }
-  return { glowne: wyb.w, pas, docinka, szablon: wyb.t };
+  return { glowne: wyb.w, pas, docinka, szablon: wyb.t, czlony: [...(zl?.czlony ?? (wyb.t ? [wyb.t] : [])), ...(pasT ? [pasT] : [])] };
 }
