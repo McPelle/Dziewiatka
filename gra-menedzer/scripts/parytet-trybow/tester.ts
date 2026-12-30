@@ -3060,7 +3060,7 @@ async function sekcja2120ZniknieteHerby() {
   const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
   const { kulturaTrybun } = await import("../../src/engine/flagi");
   const { napisRealnyDozwolony, napisFlagiDozwolony } = await import("../../src/engine/kibiceRelacje");
-  const { wczytajFlagiKibicow } = await import("../../src/engine/flagiRealne");
+  const { wczytajFlagiKibicow, flagiRealneKlubu } = await import("../../src/engine/flagiRealne");
   await import("../herby-brakujace/png"); // require(*.png) w Node — jak w testerach herbów
   const { kluczHerbu, nazwaPierwszejDruzyny } = await import("../../src/ui/herbKlucz");
   const { herbDlaNazwy } = await import("../../src/ui/herbZNazwy");
@@ -3075,8 +3075,10 @@ async function sekcja2120ZniknieteHerby() {
   ustawZiarno(7272); const zp = cisza(() => swiatDlaKreatora("pomorskie-gdansk"));
   const arka = (st: typeof mp, n: string) => Object.values(st.kluby).find((k) => k.nazwa === n)!;
   for (const n of ["Arka Gdynia", "Arka II Gdynia"]) {
-    const fm = kulturaTrybun(mp, arka(mp, n)).flagi.map((f) => f.tekst), fz = kulturaTrybun(zp, arka(zp, n)).flagi.map((f) => f.tekst);
-    ok(fm.includes("HFA (Hooligans From Arka)") && JSON.stringify(fm) === JSON.stringify(fz), `${n}: flaga „HFA (Hooligans From Arka)” na płocie, identyczne flagi w obu trybach (${fm.length})`);
+    const fM = kulturaTrybun(mp, arka(mp, n)).flagi, fZ = kulturaTrybun(zp, arka(zp, n)).flagi, fm = fM.map((f) => f.tekst), fz = fZ.map((f) => f.tekst);
+    /* 2.2.0 (decyzja gracza 30.12.2026): wisi tylko płótno odczytane ze zdjęcia, bez objaśnień w nawiasie. „HFA” zna tylko opis tekstowy, więc czeka na zdjęcie; gdy dane je dostaną, musi wisieć */
+    const hfa = flagiRealneKlubu(n)?.some((f) => f.t === "HFA" && f.st) ?? false;
+    ok(fM.length >= 40 && fM[0].typ === "ekipa" && fM.every((f) => f.typ === "zgoda" || !!f.wyglad?.st) && !fm.some((t) => t.includes("(")) && fm.includes("HFA") === hfa && JSON.stringify(fm) === JSON.stringify(fz), `${n}: na płocie płótna odczytane ze zdjęć, ekipa pierwsza, identyczne flagi w obu trybach (${fm.length})`);
   }
   // herby: ten sam klucz w obu trybach; rezerwa = herb pierwszej drużyny w każdym widoku (lista, podgląd po nazwie, historia bez świata)
   let roz = 0, rez = 0, rezZle = 0;
