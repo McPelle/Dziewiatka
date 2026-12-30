@@ -2,7 +2,7 @@
 // nad murawę — w dzień widać cień dachu, w nocy jupitery. Na dole nazwa stadionu, miasto, godzina i pogoda. Dotknięcie pomija sam przelot (dalej tunel).
 // Potem krótkie ujęcia po ok. 3 s, każde w ruchu: piłka meczowa z bliska na tle bramki, chorągiewka (w hali słupek i siatka) z bliska i zjazd z góry na koło środkowe; tło za
 // bohaterem jest miękkie (głębia ostrości łańcucha obrazu, gdy telefon ją ma). Hala i plaża: bez lotu nad miastem. Własna krótka pętla przed sekwencją tunelu — tylko kamera i piłka.
-import type * as THREE from "three";
+import * as THREE from "three";
 import { zacznijPrzedmecz } from "../../../../src/ui/mecz3d/przedmecz/flaga";
 
 export const CZAS_PRZELOTU = 7;
