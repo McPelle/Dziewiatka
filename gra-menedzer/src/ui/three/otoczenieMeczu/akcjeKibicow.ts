@@ -21,7 +21,7 @@ import { flagaKibicow } from "./flagiKibicow";
 import { racaNaMurawie } from "./sceneria3d";
 import { teksturaKola } from "../zasoby/race";
 import { blyskiSektora, dymSektora, raca as srodekRaca, raceWsrodKibicow, stroboskop, swiecaDymna, wDlonZacisnieta, type SrodekWDloni } from "../srodkiPirotechniczne3d";
-import { zamaskowany } from "../zamaskowani3d";
+import { kombinezonGrupy, zamaskowany } from "../zamaskowani3d";
 import { lodPostaci, type DaneMeczu, type LudzieOtoczenia } from "../otoczenieNowejSceny/ludzie";
 
 type Sektor = "gospodarzy" | "gosci";
@@ -81,11 +81,12 @@ export function akcjeKibicow(k: KontekstOtoczenia, root: THREE.Object3D, d: Dane
 
   // —— pirotechnicy: ultrasi gospodarzy (stali), peleryna, kominiarka z ubioru osoby, raca w górze ——
   const pirotechnicy: { p: Postac; raca: SrodekWDloni; /** co drugi może trzymać świecę dymną albo stroboskop */ inne?: { dym: SrodekWDloni; strob: SrodekWDloni }; trzyma?: SrodekWDloni; x: number; y: number; z: number; bok: boolean }[] = [], ziarno = [...idM].reduce((q, c) => (q * 31 + c.charCodeAt(0)) >>> 0, 7); /** cała grupa w białych kombinezonach: duży młyn, wybrane mecze (z ziarna pary — ten sam mecz zawsze tak samo; MODEL) */
-  const kombinezony = (m.kultura?.dom.pirotechnika ?? 0) > 0.5 && ziarno % 3 === 0 || (globalThis as { __kombinezony?: boolean }).__kombinezony === true; let maskiT = 0, moc = 0, wersjaRac = -1;
+  const kombinezony = (m.kultura?.dom.pirotechnika ?? 0) > 0.5 && ziarno % 3 === 0 /* większa grupa z bliska */ || (globalThis as { __kombinezony?: boolean }).__kombinezony === true; let maskiT = 0, moc = 0, wersjaRac = -1;
+  const kolKomb = kombinezonGrupy(m.kultura?.dom.pirotechnika ?? 0, ziarno) ?? (kombinezony ? "#e9ebec" : undefined); // PK40: wszyscy z racami — z bliska i w tłumie — ubrani tak samo
   // świece dymne: 3 w dłoniach + 3 na betonie przed grupą; stroboskopy: w dłoniach i rozsiane po młynie
-  const BARWA_DYMU = kit("gospodarzy").baza, dym = dymSektora(6, lekki, !!k.noc), blyski = blyskiSektora(lekki ? 24 : 60), wyl = new THREE.Vector3(), wsrod = raceWsrodKibicow(k.stadion, 64); grupa.add(dym.obj, blyski.obj, wsrod.obj); let mocS = 0, dymUst = false, pali0 = false, blyskUst = false, srodkiOst: { dym?: string; stroboskopy?: boolean } | undefined;
+  const BARWA_DYMU = kit("gospodarzy").baza, dym = dymSektora(6, lekki, !!k.noc), blyski = blyskiSektora(lekki ? 24 : 60), wyl = new THREE.Vector3(), wsrod = raceWsrodKibicow(k.stadion, 64, kolKomb); grupa.add(dym.obj, blyski.obj, wsrod.obj); let mocS = 0, dymUst = false, pali0 = false, blyskUst = false, srodkiOst: { dym?: string; stroboskopy?: boolean } | undefined;
   const zbudujPirotechnika = (i: number) => { const os = postacSwiata(s, m.dom.klubId, "ultras", i, { rola: "kibic", kontekst: idM, nr: 100 + i, osoba: `piro-${idM}-${i}` });
-    const p = zamaskowany(os.osoba ?? `piro-${idM}-${i}`, i, ziarno, wOs, { dna: os.dna, budowa: os.budowa, seed: 700 + i, lekka: lekki, ...(kombinezony ? { maska: 4 as const } : {}) }), raca = srodekRaca(i); wDlonZacisnieta(p, 0, raca.obj); const inne = i % 2 ? { dym: swiecaDymna(BARWA_DYMU), strob: stroboskop() } : undefined; if (inne) for (const x of [inne.dym, inne.strob]) { wDlonZacisnieta(p, 0, x.obj); x.obj.visible = false; } p.g.traverse((o) => { o.castShadow = false; }); // cienie rzuca tłum; bez tego każda siatka rysowałaby się trzy razy
+    const p = zamaskowany(os.osoba ?? `piro-${idM}-${i}`, i, ziarno, wOs, { dna: os.dna, budowa: os.budowa, seed: 700 + i, lekka: lekki, ...(kolKomb ? { maska: 4 as const, kombinezon: kolKomb } : {}) }), raca = srodekRaca(i); wDlonZacisnieta(p, 0, raca.obj); const inne = i % 2 ? { dym: swiecaDymna(BARWA_DYMU), strob: stroboskop() } : undefined; if (inne) for (const x of [inne.dym, inne.strob]) { wDlonZacisnieta(p, 0, x.obj); x.obj.visible = false; } p.g.traverse((o) => { o.castShadow = false; }); // cienie rzuca tłum; bez tego każda siatka rysowałaby się trzy razy
     pirotechnicy.push({ p, raca, inne, x: 0, y: 0, z: 0, bok: i % 3 === 1 }); }; // do sceny trafiają tylko na czas akcji
   /** miejsca prawdziwych osób z młyna: zamaskowany stoi dokładnie tam, gdzie kibic (ten sam stopień), a jego figura w tłumie na ten czas znika —
    *  „ci sami ludzie się przebrali”. Zwarta grupa przy skupieniu rac; punkt racy (dym) przeniesiony do dłoni. */

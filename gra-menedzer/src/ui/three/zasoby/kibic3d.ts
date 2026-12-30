@@ -336,6 +336,11 @@ else if (vCz < 4.5) { // głowa: włosy z tyłu i na czubku (albo czapka), twarz
   if (wKapturze && vLok.x < 0.06 && vLok.y > -0.3) c = kolCzapki * (0.75 + 0.25 * step(vLok.x, 0.02)); // kaptur kurtki na głowie
   if (nausz && abs(vBok) > 0.03 && abs(vLok.x + 0.02) < 0.1 && vLok.y > -0.3 && vLok.y < 0.16) c = lin(vec3(0.36, 0.3, 0.25)) * (0.8 + 0.4 * fract(vInd * 7.0)); // nauszniki
 } else c = skora; // dłonie
+// PK40: osoba z racą w jednolitym kombinezonie z kapturem i czarnej kominiarce (aKurtka − 2, srodkiPirotechniczne3d.ubierzWKombinezony)
+if (vKurtka.x < -0.5) { vec3 kK = (vKurtka + 2.0) * oswK, ciemny = lin(vec3(0.09, 0.09, 0.1));
+  if (vCz < 2.5) c = kK * (vCz < 0.5 ? 0.8 : 1.0) * (vCz > 1.2 && vCz < 1.5 ? 1.0 - 0.2 * step(abs(vLok.x), 0.012) * step(0.1, vNl.z) : 1.0); // zamek z przodu
+  else if (vCz > 3.5 && vCz < 4.5) c = vLok.x < 0.05 || vLok.y > 0.3 ? kK * 0.92 : vNl.z > 0.15 && vLok.y > 0.0 && vLok.y < 0.13 ? c : ciemny; // kaptur, szpara na oczy
+  else if (vCz >= 4.5) c = ciemny; } // rękawiczki
 if (vCz > 0.9 && vCz < 2.6) { float fal = sin(vYl * 46.0 + vInd * 30.0 + vNl.x * 5.0) * sin(vYl * 19.0 + vNl.z * 4.0 + vInd * 11.0); c *= 1.0 + 0.09 * fal; } // fałdy tkaniny
 c *= (0.72 + 0.28 * clamp((vYl + 0.56) / 1.3, 0.0, 1.0)) * 1.12; // okluzja: nogi i dół sylwetki w cieniu rzędu przed nimi
 diffuseColor.rgb = c;`)
