@@ -48,15 +48,15 @@ export function kontekstDnia(s: StanGry): KontekstDnia {
   return { d: dzienS(s), iso, mmdd: iso.slice(5), dow, dzienMies: d.getDate(), mies, rok, nowyMiesiac, nowySezon, nowyRok, tydzien: dow === 1, okres: !!s.okres, trening };
 }
 
-/** Hak dnia (oba tryby). Kalendarz gry bywa skokowy (niedziela po meczu, kilka dni przerwy) — pominięte daty (do 14)
- *  przechodzą po kolei, żeby terminy (matura, gala, sesja, wydarzenia w mieście) i codzienne sprawy nie przepadały. */
+/** Hak dnia (oba tryby). Kalendarz gry bywa skokowy (niedziela po meczu, kilka dni przerwy) — pominięte daty (do 70 —
+ *  przełom sezonu przeskakuje z ostatniej kolejki do połowy lipca, a 3 lipca są wyniki matur) przechodzą po kolei, żeby terminy (matura, gala, sesja, wydarzenia w mieście) i codzienne sprawy nie przepadały. */
 export function smaczkiDnia(s: StanGry) {
   if (s.koniecSezonu) return;
   const st = stanSmaczkow(s);
   const dzis = dzienS(s);
   if (st.ostDzien === dzis) return; // ten sam dzień dwa razy — bez podwójnych skutków
   const luka = st.ostDzien != null ? dzis - st.ostDzien : 1;
-  if (luka > 1 && luka <= 14) {
+  if (luka > 1 && luka <= 70) {
     const d0 = dzisData(s);
     for (let i = luka - 1; i >= 1; i--) {
       const d = new Date(d0.getTime()); d.setDate(d.getDate() - i);
