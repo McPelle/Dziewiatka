@@ -712,6 +712,8 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "Pogoń Walcząca"
   ],
   "fanklub": [
+   "FANKLUB Świnoujście",
+   "FANKLUB Goleniów",
    "FANKLUB Chojna",
    "FANKLUB Dębno",
    "FANKLUB Gryfino",
@@ -2237,7 +2239,6 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "FANKLUB Dzierzgoń",
    "FANKLUB Kartuzy",
    "FANKLUB Kościerzyna",
-   "FANKLUB Lębork",
    "FANKLUB Malbork",
    "FANKLUB Miłobądz",
    "FANKLUB Mława",
