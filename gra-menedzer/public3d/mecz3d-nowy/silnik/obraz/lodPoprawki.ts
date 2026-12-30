@@ -25,7 +25,7 @@ export function rekawLod(src: THREE.BufferGeometry): THREE.BufferAttribute {
   const P = src.getAttribute("position") as THREE.BufferAttribute; let w = REKAW.get(src); if (w) return w; const nr = src.getAttribute("_czesc"), N = src.getAttribute("normal"), d = new Float32Array(P.count * 3);
   for (let i = 0; i < P.count; i++) {
     let x = P.getX(i), y = P.getY(i), z = P.getZ(i); const n = nr ? Math.round(nr.getX(i)) : -1, m = x < 0 ? -1 : 1;
-    if (n === 4 && Math.abs(x) > 0.2) { const ax = x * m - BARK[0], ay = y - BARK[1], az = z - BARK[2], t = ax * OS[0] + ay * OS[1] + az * OS[2], cx = BARK[0] + OS[0] * t, cy = BARK[1] + OS[1] * t, cz = BARK[2] + OS[2] * t, r = Math.hypot(x * m - cx, y - cy, z - cz), maks = 0.1 - 0.04 * s(0.03, 0.17, t); if (t > 0.02 && r > maks) { const k = maks / r; x = m * (cx + (x * m - cx) * k); y = cy + (y - cy) * k; z = cz + (z - cz) * k; } }
+    if (n === 4 && Math.abs(x) > 0.2 && y > 1.12) { /* tylko rękaw: dół luźnej bluzy też bywa szerszy niż 20 cm i ciągnęło go do osi ramienia — trener miał przy biodrach kolce */ const ax = x * m - BARK[0], ay = y - BARK[1], az = z - BARK[2], t = ax * OS[0] + ay * OS[1] + az * OS[2], cx = BARK[0] + OS[0] * t, cy = BARK[1] + OS[1] * t, cz = BARK[2] + OS[2] * t, r = Math.hypot(x * m - cx, y - cy, z - cz), maks = 0.1 - 0.04 * s(0.03, 0.17, t); if (t > 0.02 && r > maks) { const k = maks / r; x = m * (cx + (x * m - cx) * k); y = cy + (y - cy) * k; z = cz + (z - cz) * k; } }
     else if (n === 1 && N) { x += N.getX(i) * 0.009; y += N.getY(i) * 0.009; z += N.getZ(i) * 0.009; }
     d[i * 3] = x; d[i * 3 + 1] = y; d[i * 3 + 2] = z;
   }
