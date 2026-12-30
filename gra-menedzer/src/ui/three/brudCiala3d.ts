@@ -31,7 +31,7 @@ export function przygotujCialo(rig: Rig | undefined): number {
       const glowa = sh.fragmentShader.includes("gTwWl"); if (glowa) { sh.uniforms.uBcWl = st.wlosy; sh.uniforms.uBcDeszcz = WILGOC_SKORY; } // krótkie włosy są namalowane na skórze głowy — też mokną
       sh.fragmentShader = (glowa ? "uniform float uBcWl; uniform float uBcDeszcz;\n" : "") + "varying vec3 vBcPoz; varying float vBcNx; uniform sampler2D uBcTex; uniform vec4 uBcP[8]; uniform vec4 uBcR[8];\n" + sh.fragmentShader;
       przed(sh, `{ float bcBl = 0.0, bcKr = 0.0; float ax = smoothstep(0.35, 0.85, abs(vBcNx)); ${GLSL_PLAMA("vBcPoz", "uBcTex", "uBcP", "uBcR", "bcBl", "bcKr")}${"roughness" in m ? " roughnessFactor = mix(mix(roughnessFactor, 0.85, bcBl), 0.16, bcKr);" : ""}${glowa ? " { float mw = max(uBcWl * 0.9, uBcDeszcz) * gTwWl; diffuseColor.rgb *= 1.0 - 0.45 * mw; roughnessFactor *= 1.0 - 0.3 * mw; }" : ""} }`); };
-    m.customProgramCacheKey = () => klucz() + (wl ? "|bcW2" : "|bc4"); m.needsUpdate = true; });
+    m.customProgramCacheKey = () => klucz() + (wl ? "|bcW2" : "|bc6"); m.needsUpdate = true; });
   return n;
 }
 export function plamaNaCiele(rig: Rig | undefined, p: Plama): void { const s = stanCiala(rig); if (s) wstawPlame(s.plamy.value, s.plamyR.value, p); }
