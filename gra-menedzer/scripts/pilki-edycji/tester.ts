@@ -26,7 +26,7 @@ for (const w of KATALOG) {
         kadra: { repr: w.repr, kat, konf: w.konf[0] === "*" ? undefined : w.konf[0], skrot: w.skrot, etap: "faza grupowa" } } as never);
       if (!p.id.startsWith("edycja:")) { znane++; prev = p.wzor; continue; }
       if (p.wzor === prev) pod++; prev = p.wzor; { const k = `${w.klucz}|${rok}`; (marki[w.klucz] ??= new Set()).add(p.marka.id); if (turniej && gosp.length && rok > 2030) { nTur++; if (p.marka.id !== pilkaWpisu(s, w, rok, gosp).marka.id) ok(false, `${k}: inna marka w meczu niż na ekranie turnieju`); } } pil.add(`${p.model}|${p.wzor}|${JSON.stringify(p.barwy)}`);
-      const cel = turniejEliminacji(w), rc = cel ? rokTurnieju(cel, rok) : rok, pal = tozWizualna(cel ?? w, rc, cel ? gospodarzeR(cel, rc, s) : turniej ? gosp : []).paleta; // eliminacje: barwy turnieju, do którego prowadzą if (![p.barwy.p1, p.barwy.p2, p.barwy.p3].some((x) => pal.includes(x))) barwy++;
+      const cel = turniejEliminacji(w), rc = cel ? rokTurnieju(cel, rok) : rok, pal = tozWizualna(cel ?? w, rc, cel ? gospodarzeR(cel, rc, s) : turniej ? gosp : []).paleta; /* eliminacje: barwy turnieju, do którego prowadzą */ if (![p.barwy.p1, p.barwy.p2, p.barwy.p3].some((x) => pal.includes(x))) barwy++;
     }
     for (const k of w.cyklD?.pula ?? []) if (!PO_KODZIE[k]) ok(false, `${w.klucz}: nieznany kod kraju ${k}`);
     const nz = `${w.klucz}/${kat}`;
