@@ -19,6 +19,7 @@ import type { StanGry, Klub } from "../../engine/types";
 import type { MeczLive } from "../../engine/meczNaZywo";
 import { oprawaRozgrywek, stanBelki } from "../../engine/realizmMeczu/oprawaRozgrywek";
 import { oprawaMeczuLive, pilkaZimowaMeczu, type OprawaSzczebla } from "../../engine/realizmMeczu";
+import "../pilkaHerby"; // znaki rozgrywek i związku na piłce
 import { planBandTV } from "../../engine/reklamyStadionu/bandyTV";
 import { planOprawyStadionu } from "../../engine/oprawaStadionu";
 import { decyzjaPilkiZimowej, pilkaDlaTozsamosci, pilkaRozgrywek, type PilkaMeczu } from "../../engine/pilki";

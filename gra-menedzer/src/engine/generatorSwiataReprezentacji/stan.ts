@@ -261,7 +261,7 @@ function poKoncu(c: Ctx, e: Edycja) {
   if (e.mistrz) {
     const f = e.mecze.find((m) => m.f === "finał");
     const wynik = f && f.ga != null ? `${f.ga}:${f.gb}${f.k ? ` (k. ${f.k[0]}:${f.k[1]})` : f.dg ? " (pd.)" : ""}` : undefined;
-    const nazwa = e.nazwa.replace(/ \d{4}(\/\d{2})?.*$/, "").replace(/ \(.*\)$/, "");
+    const nazwa = e.nazwa.replace(/ \d{4,}(\/\d{2})?.*$/, "").replace(/ \(.*\)$/, "");
     c.sw.archiwum.push({ rok: e.rok, nazwa: e.kat === "A" ? nazwa : `${nazwa}`, mistrz: e.mistrz, finalista: e.finalista, wynik });
     if (!c.cichy && WAZNE.test(e.id) && e.kat === "A") {
       // Audyt 2026 r4: bez odmiany nazw krajów („triumf Meksyk (w finale z Stany Zjednoczone, 2:4 (pd.))”) — wynik w kolejności gospodarz–gość finału

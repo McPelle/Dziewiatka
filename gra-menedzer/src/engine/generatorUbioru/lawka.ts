@@ -123,8 +123,11 @@ export function kolorSztabu(barwy: [string, string], zawodnicy: string[], sedzio
   // odróżniają sztab od stroju meczowego — MODEL). Dopiero na końcu kolory spoza klubu.
   const barwna = (h: string) => { const n = parseInt(h.replace("#", "").slice(0, 6), 16) || 0, r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255, mx = Math.max(r, g, b); return mx - Math.min(r, g, b) > 50 && !(r > 150 && g > 0.55 * r && b < 0.6 * g); };
   const naj = (k: string) => Math.min(...unikaj.map((x) => roznica(k, x))), odcien = (h: string, f: number, jas = 0) => { const n = parseInt(h.replace("#", "").slice(0, 6), 16) || 0; return `#${[n >> 16 & 255, n >> 8 & 255, n & 255].map((v) => Math.round(v * f + jas * 255 * (1 - f)).toString(16).padStart(2, "0")).join("")}`; };
-  const bw = barwy.filter(barwna), klubowe = [...bw.map(ciemny), "#1b2233", "#2a2d33", "#111317", ...bw.flatMap((h) => [odcien(h, 0.3), odcien(h, 0.65), h, odcien(h, 0.6, 1)]), ...barwy];
-  const ok = klubowe.find((k) => naj(k) >= 160) ?? klubowe.find((k) => naj(k) >= PROG_SZTABU) ?? kand.filter((k) => k !== ciemny("#ffffff") && k !== "#8a9099").find((k) => naj(k) >= PROG_SZTABU) ?? kand.reduce((a, b) => (naj(b) > naj(a) ? b : a));
+  const bw = barwy.filter(barwna), klubowe = [...bw.map(ciemny), "#1b2233", "#2a2d33", "#111317", ...bw.flatMap((h) => [odcien(h, 0.3), odcien(h, 0.65), h]), ...barwy], jasne = bw.map((h) => odcien(h, 0.6, 1)); // 2.2.0: rozbielony odcień (róż, błękit) dopiero, gdy żaden ciemny ani czysty kolor się nie odróżnia — sztaby noszą granat, czerń, grafit albo barwę klubu
+  // kurtka i długie spodnie odróżniają sztab od zawodnika samym krojem — ciemna odzież wystarczy wyraźnie inna od koszulki własnej drużyny, a od rywala i sędziego w podobnej
+  // czerni o odcień (granat przy czarnym rywalu jest na ławkach codziennością). MODEL: progi — przepisu o kolorze odzieży sztabu nie znaleziono.
+  const ciemneKl = [...bw.map(ciemny), "#1b2233", "#2a2d33"];
+  const ok = klubowe.find((k) => naj(k) >= 160) ?? klubowe.find((k) => naj(k) >= PROG_SZTABU) ?? ciemneKl.find((k) => roznica(k, zawodnicy[0] ?? "#ffffff") >= 140 && naj(k) >= 55) ?? jasne.find((k) => naj(k) >= PROG_SZTABU) ?? kand.filter((k) => k !== ciemny("#ffffff") && k !== "#8a9099").find((k) => naj(k) >= PROG_SZTABU) ?? kand.reduce((a, b) => (naj(b) > naj(a) ? b : a));
   const dod = [barwy[0], barwy[1], "#f2f2f2"].find((k) => roznica(k, ok) > 150) ?? "#f2f2f2";
   return { kolor: ok, dodatek: dod, barwy: [barwy[0], barwy[1]] };
 }
@@ -175,7 +178,7 @@ export function ubiorSztabu(osoba: OsobaUbioru, rola: RolaSztabuLawki, w: Warunk
   } else if (rola === "lekarz" || rola === "fizjoterapeuta" || rola === "masazysta") {
     // 2.2.0: w chłodzie (< 13 °C), deszczu i śniegu kurtka z tym samym napisem — kamizelka zostawiała gołe ręce na mrozie (MODEL)
     const napis = rola === "lekarz" ? "LEKARZ" : rola === "fizjoterapeuta" ? "FIZJOTERAPEUTA" : "MASAŻYSTA";
-    ub = { ...baza(zimno || deszcz || w.opad === "snieg" || (chlodno && zawodowe && rola !== "masazysta") ? "kurtkaMedyczna" : zawodowe && rola !== "masazysta" ? "kamizelkaMedyczna" : "dres"), napis };
+    ub = { ...baza(zimno || deszcz || w.opad === "snieg" || (chlodno && zawodowe && rola !== "masazysta") ? "kurtkaMedyczna" : T >= 18 ? "polo" : zawodowe && rola !== "masazysta" ? "kamizelkaMedyczna" : "dres"), napis }; // 2.2.0: w cieple koszulka z napisem funkcji zamiast pikowanej kamizelki
     ub.akcesoria = rola === "masazysta" ? ["bidony"] : ["torbaMedyczna"];
   } else if (rola === "analityk") { ub = baza(chlodno ? "kurtkaSztabu" : "bluzaSztabu"); ub.akcesoria = reg.tablet ? ["tablet"] : ["notatnik"]; }
   else if (rola === "kierownik") { ub = baza(chlodno || deszcz ? "kurtkaSztabu" : "polo"); ub.akcesoria = ["notatnik"]; }

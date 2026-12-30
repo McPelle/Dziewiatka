@@ -31,6 +31,8 @@ import { sprawdzRekawice } from "./test_rekawice";
 import { sprawdzOdziez } from "./test_odziez";
 import { sprawdzBrud } from "./test_brud";
 import { sprawdzRece } from "./test_rece";
+import { sprawdzSponsorow } from "./test_sponsorzy";
+import { sprawdzPrzodStroju } from "./test_przodStroju";
 import { sprawdzPrzyleganie } from "./test_przyleganie";
 import { sprawdzBielizneFP } from "./test_bieliznaFP";
 import { sprawdzKontrast } from "./test_kontrast";
@@ -233,6 +235,7 @@ const T: Record<string, (k: Kompl[]) => void> = { zawodnicy, progi, determinizm,
 if (tryb === "wszystko" || tryb === "kontrast") { const w = sprawdzKontrast(); console.log(`════════ KONTRAST KOMPLETÓW (3 dyscypliny): ${w.linia} ════════`); ok(w.bledy.length === 0, `kontrast: ${w.bledy.slice(0, 5).join("; ")}`); }
 if (tryb === "wszystko" || tryb === "lotny") { const n = testy; testLotny(ok); console.log(`════════ LOTNY BRAMKARZ (hala): ${testy - n} sprawdzeń ════════`); }
 if (tryb === "wszystko" || tryb === "rekawice") console.log(`════════ ${sprawdzRekawice(ok)} ════════`);
+if (tryb === "wszystko" || tryb === "sponsorzy") console.log(`════════ ${sprawdzSponsorow(ok)} ════════`);
 if (tryb === "wszystko" || tryb === "bielizna") console.log(`════════ ${sprawdzBielizneFP(ok)} ════════`);
 for (const [nz, f] of Object.entries(T)) if (tryb === "wszystko" || tryb === nz) f(K);
 // 2.2.0: maska ochronna (reguła i skorupa 3D), brak biżuterii na modelach meczu, getr nad brzegiem znika także w deszczu
@@ -240,6 +243,7 @@ async function stroj3d() {
   if (tryb === "wszystko" || tryb === "odziez") console.log(`════════ ${await sprawdzOdziez(ok)} ════════`);
   if (tryb === "wszystko" || tryb === "brud") console.log(`════════ ${await sprawdzBrud(ok)} ════════`);
   if (tryb === "wszystko" || tryb === "rece") console.log(`════════ ${await sprawdzRece(ok)} ════════`);
+  if (tryb === "wszystko" || tryb === "przodStroju") console.log(`════════ ${await sprawdzPrzodStroju(ok)} ════════`);
   if (tryb === "wszystko" || tryb === "przyleganie") console.log(`════════ ${await sprawdzPrzyleganie(ok)} ════════`);
   if (tryb !== "wszystko" && tryb !== "maska") return;
   console.log(`════════ ${await sprawdzMaske(ok)} ════════`);

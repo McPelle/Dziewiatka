@@ -6,6 +6,7 @@ import { dataB, decydujeGracz, dzienB, isoB, logB, osobaB, osobyB, pelne } from 
 import { odm } from "../losuj";
 import { losFP, odczytFP, osobaFP, stanFP, terminDzis } from "./stan";
 import { rozgrywki } from "./rozgrywki";
+import { piramidaKlubow } from "./piramidaKlubow";
 import { ligaFP, symulujMecz, tabelaFP, walkowerMeczuFP } from "./liga";
 import { protokolMeczuFP } from "./skladyFP";
 import { PROTESTY, dopuszczenieNaPlaze, juniorMozeGracSeniorow, rozpatrzProtest } from "./przepisyMeczu";
@@ -378,6 +379,8 @@ function rozegrajLigi(s: StanGry, osoby: { z: Zawodnik; o: OsobaFP }[], flagi: F
   }
   // sprzątanie: ligi bez graczy starsze niż 2 lata (zapis gry)
   const rokTeraz = dataB(s).getFullYear();
+  // 2.2.0 (FP1): przed usunięciem starych tabel piramida klubów dochodzi do bieżącego sezonu (awanse z prawdziwych wyników)
+  if (Object.keys(st.ligi).length) { piramidaKlubow(s, "futsal", sezonDaty(dataB(s))); piramidaKlubow(s, "plaza", rokTeraz); }
   for (const [k, L] of Object.entries(st.ligi)) if (L.sezon < rokTeraz - 1 && !aktywne.has(k)) delete st.ligi[k];
 }
 

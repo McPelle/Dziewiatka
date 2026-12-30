@@ -113,6 +113,7 @@ export function odgrywaczFP(z: ZrodloFP, o: Partial<OpcjeOdgrywacza> = {}) {
 /** Mecz hali / plaży dla sceny (MeczGrany3D, prop `hala`): źródło minut silnika sesji 3, nazwy drużyn, numery i nazwiska. */
 export interface HalaSceny {
   zrodlo: ZrodloFP; nazwy: [string, string];
+  /** 2.2.0: piłka rozgrywek hali / plaży (engine/pilki.pilkaFP) */ pilka?: import("../../engine/pilki").PilkaMeczu;
   /** 2.1.27 (sesja 3, nagrania MŚ): bramkarz po paradzie zostaje na piasku [s] (plaża — z profilu dyscypliny, MODEL); brak = jak 11 × 11 */ lezeniePoParadzie?: number;
   /** numer i nazwisko na koszulce (protokół sesji 3); brak → bez numeru */ zawodnik?: (id: string) => { numer?: number; nazwisko?: string } | undefined;
   /** kapitanowie z protokołu [dom, gość] (Przepis 4: opaska obowiązkowa); brak → pierwszy zawodnik z pola */ kapitanowie?: [string | undefined, string | undefined];

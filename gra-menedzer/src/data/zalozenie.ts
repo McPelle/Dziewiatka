@@ -2365,6 +2365,10 @@ export const ZALOZENIE_KLUBOW: Record<string, number> = {
   "Sparta Zebrzydowa": 1951, /* https://spartazebrzydowa.pl/ */
   "Stal Pleszew": 1927, /* https://stalpleszew.pl/zarzad-stali-pleszew/ */
   "Walka Kosów": 2001, /* https://walka-kosow.pl/ */
+  // 30.12: strona klubu albo dwa zgodne źródła
+  "Byki Obrowo": 1986, /* https://bykiobrowo.futbolowo.pl/o-klubie */
+  "Igliczna Cisew": 2024, /* https://iglicznacisew.pl/o-klubie/ */
+  "Jedność Żabieniec": 1922, /* https://jednosczabieniec.futbolowo.pl/o-klubie + https://www.gosir-piaseczno.pl/sport/kluby/292-ludowy-klub-sportowy */
   "Soła Łęki": 1949, /* https://klub.lks-sola.com/ */
   // sesja 7, partia B (24.12): braki danych klubów — mazowieckie, łódzkie, wielkopolskie, kujawsko-pomorskie, pomorskie, opolskie (tylko źródła oficjalne)
   "Ożarowianka Ożarów Mazowiecki": 1924, /* sesja 7, 24.12: https://ozarowianka.pl/klub/historia/ (klub: „Za początek klubu przyjmujemy rok 1924”) */

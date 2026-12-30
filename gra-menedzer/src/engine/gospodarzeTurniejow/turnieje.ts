@@ -101,12 +101,12 @@ export const CYKL: Record<KluczT, DefCyklu> = Object.fromEntries(CYKLE.map((d) =
 
 /** Klucz i rok z id edycji świata reprezentacji (katalog generatorSwiataReprezentacji) albo generatora PZPN. */
 const WZORY: [RegExp, KluczT][] = [
-  [/^ms(\d{4})$/, "ms"], [/^msu20-(\d{4})$/, "msu20"], [/^msu17-(\d{4})$/, "msu17"], [/^msk(\d{4})$/, "msk"], [/^io(\d{4})$/, "io"], [/^arab(\d{4})$/, "arab"],
-  [/^euro(\d{4})$/, "euro"], [/^ln(\d{4})$/, "lnf"], [/^meu21-(\d{4})$/, "meu21"], [/^meu19-(\d{4})$/, "meu19"], [/^meu17-(\d{4})$/, "meu17"],
-  [/^copa(\d{4})$/, "copa"], [/^sudu20-(\d{4})$/, "sudu20"], [/^sudu17-(\d{4})$/, "sudu17"], [/^preo(\d{4})$/, "preo"],
-  [/^pna(\d{4})$/, "pna"], [/^pnau23-(\d{4})$/, "pnau23"], [/^pnau20-(\d{4})$/, "pnau20"], [/^pnau17-(\d{4})$/, "pnau17"], [/^chan(\d{4})$/, "chan"],
-  [/^pa(\d{4})$/, "pa"], [/^pau23-(\d{4})$/, "pau23"], [/^pau20-(\d{4})$/, "pau20"], [/^pau17-(\d{4})$/, "pau17"],
-  [/^gc(\d{4})$/, "gc"], [/^concu20-(\d{4})$/, "concu20"], [/^concu17-(\d{4})$/, "concu17"], [/^ofc(\d{4})$/, "ofc"], [/^ofcu19-(\d{4})$/, "ofcu19"], [/^ofcu16-(\d{4})$/, "ofcu16"],
+  [/^ms(\d{4,})$/, "ms"], [/^msu20-(\d{4,})$/, "msu20"], [/^msu17-(\d{4,})$/, "msu17"], [/^msk(\d{4,})$/, "msk"], [/^io(\d{4,})$/, "io"], [/^arab(\d{4,})$/, "arab"],
+  [/^euro(\d{4,})$/, "euro"], [/^ln(\d{4,})$/, "lnf"], [/^meu21-(\d{4,})$/, "meu21"], [/^meu19-(\d{4,})$/, "meu19"], [/^meu17-(\d{4,})$/, "meu17"],
+  [/^copa(\d{4,})$/, "copa"], [/^sudu20-(\d{4,})$/, "sudu20"], [/^sudu17-(\d{4,})$/, "sudu17"], [/^preo(\d{4,})$/, "preo"],
+  [/^pna(\d{4,})$/, "pna"], [/^pnau23-(\d{4,})$/, "pnau23"], [/^pnau20-(\d{4,})$/, "pnau20"], [/^pnau17-(\d{4,})$/, "pnau17"], [/^chan(\d{4,})$/, "chan"],
+  [/^pa(\d{4,})$/, "pa"], [/^pau23-(\d{4,})$/, "pau23"], [/^pau20-(\d{4,})$/, "pau20"], [/^pau17-(\d{4,})$/, "pau17"],
+  [/^gc(\d{4,})$/, "gc"], [/^concu20-(\d{4,})$/, "concu20"], [/^concu17-(\d{4,})$/, "concu17"], [/^ofc(\d{4,})$/, "ofc"], [/^ofcu19-(\d{4,})$/, "ofcu19"], [/^ofcu16-(\d{4,})$/, "ofcu16"],
 ];
 export function kluczZId(id: string): { k: KluczT; rok: number } | null {
   for (const [w, k] of WZORY) { const m = w.exec(id); if (m) return { k, rok: Number(m[1]) }; }

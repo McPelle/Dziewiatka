@@ -38,6 +38,12 @@ async function strona(hash, ua, vp = { width: 956, height: 440 }) {
   return { p, c };
 }
 const ua = "Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1";
+// --frekwencja [--tylko futsal|plaza] (2.2.0): kamera TV przy komplecie, połowie i 5% (FR_PROC, FR_PROFILE)
+if (process.argv.includes("--frekwencja")) { const d = arg("--tylko", "futsal");
+  for (const prof of (process.env.FR_PROFILE ?? "slaby,iphone17promax").split(",")) for (const pr of (process.env.FR_PROC ?? "100,50,5").split(",").map(Number)) { const { p, c } = await strona(`hala=${d}&tempo=1&profil=${prof}&zapelnienie=${pr / 100}`, ua, { width: 960, height: 540 }); await p.addStyleTag({ content: "body *{visibility:hidden!important} canvas{visibility:visible!important}" });
+    await p.evaluate(() => { let s = [...window.__rdzen.narz.postacie.values()][0].g; while (s.parent) s = s.parent; let zs = 0; s.traverse((o) => { if (o.isInstancedMesh && o.name === "kibiceFP") { const e = o.matrixWorld.elements, c = o.boundingSphere.center; zs += (e[2] * c.x + e[6] * c.y + e[10] * c.z + e[14]) * o.count; } }); const k = Math.sign(zs) || 1; window.__rdzen.narz.kamera = { poz: [0, 6, -k * 9], cel: [-k * 6, -1.5, k * 12], fov: 66 }; window.__klatka = 1 / 120; }); /* znad parkietu na główną trybunę */ await p.waitForTimeout(2500); await p.evaluate(() => { window.__klatka = 0; }); await p.waitForTimeout(300); const f = path.join(WYJ, `frekwencja_${d}_${prof}_${pr}.jpg`); await p.screenshot({ path: f, type: "jpeg", quality: 86 });
+    console.log("zrzut", path.basename(f), JSON.stringify(await p.evaluate(() => { let s = [...window.__rdzen.narz.postacie.values()][0].g; while (s.parent) s = s.parent; let n = 0; s.traverse((o) => { if (o.isInstancedMesh && o.name === "kibiceFP") n += o.count; }); return { narysowani: n, pojemnosc: window.__mecz.ob.pojemnosc, trojkaty: window.__rdzen.narz.pomiar?.trojkaty }; }))); await c.close(); }
+  console.log(bledy.length ? "BŁĘDY: " + JSON.stringify(bledy.slice(0, 5)).slice(0, 800) : "bez błędów strony"); await b.close(); srv.close(); process.exit(0); }
 // --kibice [--tylko futsal|plaza] (2.2.0): trybuna z bliska i sektor z daleka; liczby rysowania sceny
 if (process.argv.includes("--kibice")) {
   const d = arg("--tylko", "futsal"); const { p, c } = await strona(`hala=${d}&tempo=1&profil=iphone17promax`, ua, { width: 640, height: 400 }); await p.evaluate(() => { window.__klatka = 0; });

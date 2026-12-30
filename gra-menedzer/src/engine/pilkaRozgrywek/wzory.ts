@@ -4,6 +4,7 @@
 // pasy „drogi do finału”, łuki, romby, mozaika. Tekstura (ui/three/pilkaTekstura.ts) i tester (scripts/latka1112) używają
 // tych samych funkcji — wzór jest jeden dla meczu 3D, postumentu, zdjęć i podglądu.
 import type { WzorPilki } from "./katalog";
+import { indeksMalarza } from "./malowanie";
 
 type V = [number, number, number];
 const norm = (v: V): V => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
@@ -33,6 +34,7 @@ function lokalne(d: V, c: V): [number, number] {
 const wielokat = (n: number, R: number, phi: number, obrot = 0) => { const s = (2 * Math.PI) / n; const x = ((((phi - obrot) % s) + s) % s) - s / 2; return (R * Math.cos(Math.PI / n)) / Math.cos(x); };
 const gwiazda = (n: number, R: number, r: number, phi: number) => { const s = (2 * Math.PI) / n; const x = Math.abs(((((phi) % s) + s) % s) - s / 2) / (s / 2); return r + (R - r) * x; };
 const SZEW = 0.018;
+const WSTEGA_A: V = norm([0.45, 1, 0.25]), WSTEGA_B: V = norm([-0.45, 1, -0.25]);
 
 const SRODKI32: V[] = [...IKO, ...DODE];
 /** Klasyczne 32 panele: pięciokąty (12) i sześciokąty (20) — Voronoi na środkach ściętego dwudziestościanu. */
@@ -42,28 +44,13 @@ function panele32(d: V): { pent: boolean; i: number; szew: boolean } {
 }
 
 export function indeksWzoru(w: WzorPilki, d: V): number {
+  const m = indeksMalarza(w, d[0], d[1], d[2]); if (m !== undefined) return m; // wzory odtworzone ze zdjęć (2.2.0)
   switch (w) {
     case "klasyczny": { const p = panele32(d); return p.szew ? 4 : p.pent ? 1 : 0; }
-    case "szlif": { // Brillant: ciemne pięciokąty z obwódką w barwie ligi, sześciokąty z pasem ligi wokół „równika” piłki
-      const p = panele32(d); if (p.szew) return 4;
-      if (p.pent) { const [a] = lokalne(d, IKO[p.i]); return a < 0.2 ? 3 : 1; }
-      const c = DODE[p.i - 12]; return Math.abs(c[1]) < 0.36 ? (Math.abs(d[1]) < 0.12 ? 2 : 1) : 0;
-    }
-    case "gwiazdy": { // 8 gwiazd na wierzchołkach sześcianu, wypełnienie z „mgłą” (p1↔p2), obwódka p3
-      const [i, d1] = dwaNajblizsze(d, SZESC); const [a, f] = lokalne(d, SZESC[i]);
-      const r = gwiazda(5, 0.62, 0.3, f + i); if (a > r + 0.03 || d1 < 0) return 0; if (a > r - 0.025) return 3;
-      return Math.sin(d[0] * 9 + d[1] * 5 + d[2] * 7) + Math.sin(a * 14 + i) > 0.25 ? 2 : 1;
-    }
     case "trojfala": { // 4 panele czworościanu: fala barwy gospodarza w każdym, złote obrzeże fali, szwy paneli
       const [i, d1, d2] = dwaNajblizsze(d, CZWORO); if (d1 - d2 < 0.02) return 4;
       const [a, f] = lokalne(d, CZWORO[i]); const r = 0.72 + 0.16 * Math.sin(3 * f + i * 1.7);
       if (Math.abs(a - r) < 0.035) return 4; return a < r ? [1, 2, 3, 1][i] : 0;
-    }
-    case "kanciasta": case "lukowa": { // czarne pasy „drogi do finału” + fale energii (zygzak — LE, łuk — LK)
-      for (let k = 0; k < 2; k++) { const n = OSIE_PASOW[k]; const f = Math.atan2(d[2], d[0]) * (k ? 1 : -1);
-        const mod = w === "kanciasta" ? 0.12 * (2 * Math.abs(((f * 3 / Math.PI) % 2 + 2) % 2 - 1) - 1) : 0.12 * Math.sin(f * 3);
-        const s = dot(d, n) + mod; if (Math.abs(s) < 0.07) return 1; if (Math.abs(s) < 0.2) return s > 0 ? 2 : 3; }
-      return 0;
     }
     case "szprychy": { // grube ciemne łuki, srebrne kształty prędkości, cytrynowe linie
       for (let k = 0; k < 3; k++) { const s = dot(d, OSIE_PASOW[k]) + 0.18 * Math.sin(Math.atan2(d[2], d[0]) * 2 + k); if (Math.abs(s) < 0.09) return 1; if (Math.abs(s - 0.16) < 0.018) return 3; }
@@ -89,15 +76,55 @@ export function indeksWzoru(w: WzorPilki, d: V): number {
       if (Math.abs(a - r) < 0.03) return 4; if (a < r) return i % 2 ? 1 : 2;
       const [j] = dwaNajblizsze(d, SZESC); const [b, g] = lokalne(d, SZESC[j]); return b < gwiazda(4, 0.22, 0.12, g) ? 3 : 0;
     }
-    case "odlamki": { // ostre odłamki przy 12 środkach: trójkątne „szkło” w barwach rozgrywek
-      const [i] = dwaNajblizsze(d, IKO); const [a, f] = lokalne(d, IKO[i]); const sek = Math.floor(((f + Math.PI) / (2 * Math.PI)) * 3 + i) % 3;
-      return a < wielokat(3, 0.36, f, i) && a > 0.08 ? 1 + sek : 0;
+    // ——— projekty gry dla polskich rozgrywek (zwiazki.ts) ———
+    case "fale": { // trzy pasma fal wokół piłki: szeroka, wąska i linia
+      const lon = Math.atan2(d[2], d[0]), y = d[1] - 0.13 * Math.sin(lon * 5), m = Math.abs(y);
+      if (m < 0.1) return 1; if (m > 0.17 && m < 0.235) return y > 0 ? 2 : 3; return m > 0.62 && m < 0.7 ? 1 : 0;
     }
-    case "jubileusz": { // zachodzące płaty w odcieniach niebieskiego przy 6 osiach (bezszwowa), jasne wnętrza
-      const [i] = dwaNajblizsze(d, OKTA); const [a, f] = lokalne(d, OKTA[i]); const r = 0.62 + 0.22 * Math.sin(2 * f + i);
-      if (a < r * 0.45) return 3; if (a < r) return i % 2 ? 1 : 2; return 0;
+    case "wiry": { // sześć skręconych łopat od bieguna do bieguna
+      const lon = Math.atan2(d[2], d[0]), k = (((lon + d[1] * 1.9) / (Math.PI / 3)) % 1 + 1) % 1; if (Math.abs(d[1]) > 0.95) return 1;
+      return k < 0.3 ? 1 : k < 0.42 ? 2 : k > 0.52 && k < 0.56 ? 3 : 0;
+    }
+    case "pierscienie": { // osiem tarcz ze współśrodkowych pierścieni (na wierzchołkach sześcianu)
+      const [, d1] = dwaNajblizsze(d, SZESC), a = Math.acos(Math.min(1, d1)); return a < 0.12 ? 1 : a < 0.2 ? 0 : a < 0.3 ? 2 : a < 0.38 ? 0 : a < 0.45 ? 1 : a > 0.5 && a < 0.525 ? 3 : 0;
+    }
+    case "smigla": { // dwanaście trójłopatowych śmigieł
+      const [i] = dwaNajblizsze(d, IKO), [a, f] = lokalne(d, IKO[i]), k = (((f + a * 1.5 + i) / (2 * Math.PI / 3)) % 1 + 1) % 1;
+      return a < 0.09 ? 3 : a < 0.5 && k < 0.42 * (1 - a / 0.62) + 0.06 ? (i % 2 ? 1 : 2) : 0;
+    }
+    case "szewrony": { // rzędy strzał biegnących wokół piłki
+      const lon = Math.atan2(d[2], d[0]), k = ((lon * 4 / Math.PI + Math.abs(d[1]) * 1.6) % 1 + 1) % 1; if (Math.abs(d[1]) > 0.78) return 0;
+      return k < 0.32 ? 1 : k > 0.42 && k < 0.56 ? 2 : k > 0.66 && k < 0.7 ? 3 : 0;
+    }
+    case "platki": { // sześć kwiatów po sześć płatków
+      const [i] = dwaNajblizsze(d, OKTA), [a, f] = lokalne(d, OKTA[i]), r = 0.68 * Math.sqrt(Math.abs(Math.cos(3 * f)));
+      return a < 0.13 ? 2 : a < r - 0.05 ? (a < r * 0.55 ? 3 : 1) : 0;
+    }
+    case "luski": { // łuski: zachodzące łuki w rzędach
+      const n = 7, w0 = Math.asin(Math.max(-1, Math.min(1, d[1]))) * n / Math.PI * 2 + n, rz = Math.floor(w0), lon = (Math.atan2(d[2], d[0]) / Math.PI + 1) * 9 + (rz % 2) * 0.5, u = lon - Math.floor(lon) - 0.5, v = w0 - rz;
+      const q = Math.hypot(u * 1.7, v); return Math.abs(d[1]) > 0.93 ? 1 : Math.abs(q - 0.82) < 0.075 ? 1 : q < 0.34 ? 2 : q > 0.9 && rz % 3 === 0 ? 3 : 0;
+    }
+    case "blyskawice": { // cztery błyskawice południkowe
+      const lon = Math.atan2(d[2], d[0]), z = 0.34 * (2 * Math.abs((((d[1] * 2.4) % 2) + 2) % 2 - 1) - 1), k = (((lon + z) / (Math.PI / 2)) % 1 + 1) % 1; if (Math.abs(d[1]) > 0.9) return 1;
+      return k < 0.2 ? 1 : k < 0.29 ? 2 : k > 0.62 && k < 0.655 ? 3 : 0;
+    }
+    case "splot": { // przeplatające się wstęgi (tkanina)
+      const lon = Math.atan2(d[2], d[0]), lat = Math.asin(Math.max(-1, Math.min(1, d[1]))), a = (lon + lat) * 4 / Math.PI, b = (lon - lat) * 4 / Math.PI, fa = Math.abs(a - Math.floor(a) - 0.5), fb = Math.abs(b - Math.floor(b) - 0.5), g = (Math.floor(a) + Math.floor(b)) % 2 === 0;
+      const x = fa < 0.17, y = fb < 0.17; if (Math.abs(lat) > 1.2) return 0; return x && (g || !y) ? (fa < 0.03 ? 3 : 1) : y ? (fb < 0.03 ? 3 : 2) : 0;
+    }
+    case "arlekin": { // 32 panele w trzech barwach i bieli
+      const p = panele32(d); return p.szew ? 4 : p.pent ? 1 : [0, 2, 0, 3, 0][(p.i * 7) % 5];
+    }
+    case "plaster": { // plaster miodu: sześciokąty z ramką
+      const p = panele32(d); if (p.szew) return 4; if (p.pent) { const [a] = lokalne(d, IKO[p.i]); return a < 0.17 ? 2 : 0; }
+      const [a, f] = lokalne(d, DODE[p.i - 12]), r = wielokat(6, 0.34, f, p.i); return a < r * 0.45 ? 3 : a < r * 0.6 ? 0 : a < r * 0.88 ? 1 : 0;
+    }
+    case "wstegi": { // dwie skrzyżowane wstęgi z obszyciem i korona z trójkątów przy biegunach
+      for (let k = 0; k < 2; k++) { const s = Math.abs(dot(d, k ? WSTEGA_B : WSTEGA_A)); if (s < 0.13) return k ? 3 : 1; if (s > 0.17 && s < 0.2) return 2; }
+      const lon = Math.atan2(d[2], d[0]); return Math.abs(d[1]) > 0.8 + 0.09 * Math.abs(Math.sin(lon * 4)) ? 2 : 0;
     }
   }
+  return 0;
 }
 
 /** Kierunek dla tekstury equirectangular (układ uv kuli three.js: SphereGeometry). */

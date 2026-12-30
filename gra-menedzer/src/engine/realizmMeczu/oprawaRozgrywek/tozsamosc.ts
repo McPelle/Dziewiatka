@@ -237,7 +237,7 @@ export function tozsamoscPucharuOkregowego(z: DaneZpn, okreg: string, etap = "et
   const ok = okreg.trim();
   // emblemat podokręgu: ta sama nazwa grupy, po której LogoLigi pokazuje znak podokręgu (Małopolska, Śląsk, Podkarpacie)
   const kandydaci = ok ? [`Klasa A (${ok})`, `Klasa okręgowa (${ok})`, `Klasa A — śląska (${ok})`, `Klasa A — śląska (${ok} 1)`, `Klasa A — podkarpacka (${ok})`, `Klasa A — podkarpacka (${ok} I)`] : [];
-  const logoNazwa = kandydaci.find((n) => /_pod_/.test(plikEmblematu(n) ?? "")) ?? nazwaZnakuZpn(z);
+  const logoNazwa = kandydaci.find((n) => new RegExp(`^${({ MZPN: "mal", SLA: "sla", PKR: "pkr" } as Record<string, string>)[z.kod] ?? "-"}_pod_`).test(plikEmblematu(n) ?? "")) /* 2.2.0: Krosno w lubuskiem to nie podokręg Krosno */ ?? nazwaZnakuZpn(z);
   const plik = plikEmblematu(logoNazwa) ?? plikZnakuZpn(z);
   const { paleta, zrodlo } = paletaRegionalna(plik, z, 3);
   const bro = barwyRegionalne(plik, z);
