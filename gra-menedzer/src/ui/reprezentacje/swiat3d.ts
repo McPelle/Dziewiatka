@@ -58,6 +58,7 @@ export async function przygotujMeczSwiata3D(s: StanGry, e: Edycja, m: MeczS, kat
   if (!ra || !rb) return "Brak danych kadry jednej z drużyn.";
   const w = nowaGra("Trener"); const ek = w.ligi[0]?.kluby ?? []; if (ek.length < 2) return "Nie udało się przygotować meczu.";
   const P = stanSwiata(s).pkt;
+  if (!stadion && !m.n) stadion = ra?.kategorie[kat]?.stadiony?.[0]; // 2.2.0: szybki mecz kadr — prawdziwy stadion gospodarza (Polska: Narodowy), nie obiekt ogólny
   if (!zamienKlub(w, ek[0], m.a, ra, kat, P[m.a] ?? 1000, stadion, fa)) return `Brak pełnej kadry: ${nazwaKraju(m.a)} (${kat}).`;
   if (!zamienKlub(w, ek[1], m.b, rb, kat, P[m.b] ?? 1000, stadion, fb)) return `Brak pełnej kadry: ${nazwaKraju(m.b)} (${kat}).`;
   rozpocznijKariere(w, ek[0]); w.okres = undefined;
