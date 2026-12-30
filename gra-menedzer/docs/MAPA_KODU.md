@@ -236,6 +236,7 @@
 - `mecz.ts` (1291)
 - `meczNaZywo.ts` (1946) Mecz na żywo: symulacja minuta po minucie meczu Twojej drużyny, z możliwością zmian taktyki i zmian zawodników
 - `mediaFikcyjne.ts` (28) Łatka 1.19 (pkt 39): media w grze są WYMYŚLONE (gazety, portale, radia, telewizje regionalne, redakcje dzienni
+- `miaryCiala.ts` (16) Wymiary ciała dorosłego z wzrostu i wagi. ŹRÓDŁO: ANSUR II (2012 Anthropometric Survey of U.S. Army Personnel,
 - `migracjaMarek.ts` (27) 1.6.3: zmiany nazw fikcyjnych marek w zapisach. Indeksy PRODUCENCI (sezon.ts) bez zmian — zmienia się tylko na
 - `modeleMeczu.ts` (38) P52 (przeniesione z claude/agent-herby-2117 cf8cf29f6, decyzja sesji nadrzędnej; pomiar powtórzony na tej gałę
 - `muzeum.ts` (161) Muzeum klubu: historia sezonów (z kadencji trenera), legendy klubu (najwięcej meczów / goli w barwach klubu),
@@ -2337,7 +2338,7 @@
 - `dzieckoLod.ts` (151) 2.1.26 [postac] (sesja 5, 25.12): poziomy szczegółu DZIECKA z eskorty (osoby3d.postacDziecka) — wzorem LOD pos
 - `dzwiek.ts` (111) Dźwięk meczu generowany w grze (Web Audio, bez plików): szum trybun zależny od frekwencji i akcji, przestrzenn
 - `fizykaPilki.ts` (234) Fizyka piłki meczowej: tor lotu z grawitacją, oporem powietrza i efektem Magnusa (podkręcenie), kozłowanie z t
-- `getrZeSkory.ts` (139) 2.1.27 [postac] (G135 cz. 5, wymóg gracza): getr postaci 4K to JEDEN jednolity kawałek materiału od kostki do
+- `getrZeSkory.ts` (140) 2.1.27 [postac] (G135 cz. 5, wymóg gracza): getr postaci 4K to JEDEN jednolity kawałek materiału od kostki do
 - `glos.ts` (115) Polski głos (wbudowana synteza mowy przeglądarki/telefonu). Każda postać mówi głosem swojej płci:
 - `herb3d.ts` (266) HERB 3D — jeden silnik bryły herbu dla KAŻDEGO klubu (polskiego, zagranicznego, z emblematem gry) i KAŻDEJ rep
 - `herb3dObraz.ts` (130) Obraz herbu dla herbu 3D (three/herb3d.ts) — TEN SAM wybór co herb w UI:
@@ -2355,7 +2356,7 @@
 - `ksztaltTrybun.ts` (47) Kształt trybun stadionu do budowy 3D: prawdziwy (ręczny / z OSM) albo typowy wg pojemności, z dachami z rozbud
 - `lawkaRezerwowych3d.ts` (88) Ławka rezerwowych (sesja 7): wiata z poliwęglanu na stalowych żebrach, przeszklone boki, podest, fotele w barw
 - `liniiBoiska.ts` (79) Linie boiska i bramka wg Przepisu 1 (jedno źródło dla murawy PBR, tekstury trybu lekkiego, bramki 3D i audytu
-- `lodKsztalt.ts` (51) Każda postać ma własną geometrię tych siatek (kolory wierzchołków), a three trzyma osobną teksturę 81 morfów n
+- `lodKsztalt.ts` (52) Każda postać ma własną geometrię tych siatek (kolory wierzchołków), a three trzyma osobną teksturę 81 morfów n
 - `luzneUbranie.ts` (29) 2.2.0: LUŹNE UBRANIE osób spoza boiska — spodnie, bluza i peleryna odsunięte od ciała modelu zawodnika (te sam
 - `lzejszaOdziez.ts` (38) 2.2.0: krótsze listy trójkątów odzieży (odziez3d) dla służb i zamaskowanych — w kordonie i awanturze stoi ich
 - `maska3d.ts` (107) 2.2.0 UBIÓR: maska ochronna na twarz (engine/generatorUbioru/maska) — skorupa z POWIERZCHNI twarzy tej osoby:
@@ -2374,7 +2375,7 @@
 - `otoczenieOsm3d.ts` (457) PRAWDZIWE otoczenie stadionu z OpenStreetMap (dane ODbL, © autorzy OpenStreetMap) — dekodowane w otoczenieDane
 - `otoczenieZagraniczne.ts` (48) Wspólny punkt wejścia dla PRAWDZIWEGO otoczenia stadionów spoza polskich lig: rywale w pucharach europejskich
 - `pilkaTekstura.ts` (81) TEKSTURA PIŁKI MECZOWEJ (łatka 1.11.2): wzór paneli danej piłki (engine/pilkaRozgrywek/wzory — ten sam dla mec
-- `pilkarzModel.ts` (1479) Piłkarz 3D z Blendera (MakeHuman/MPFB, CC0): szkielet + animacje (trucht, sprint, stoi, strzał, podanie, główk
+- `pilkarzModel.ts` (1484) Piłkarz 3D z Blendera (MakeHuman/MPFB, CC0): szkielet + animacje (trucht, sprint, stoi, strzał, podanie, główk
 - `podeszwy4k.ts` (102) Podeszwa buta w 3D składana w grze z danych modelu (engine/generatorKorkow/podeszwaModelu): płyta z talią pod
 - `pokrywaSniegu.ts` (35) Pokrywa śniegu na boisku (łatka 1.11.3, poprawka po przeglądzie zrzutów): jedna reguła dla Mecz3D, podglądów s
 - `rabekKoszulki.ts` (30) 2.2.0 UBIÓR: równy rąbek koszulki w ruchu. Wagi kości przy dolnym brzegu były z siatki ciała — sąsiednie punkt
@@ -2405,21 +2406,21 @@
 - `strojFaldy4k.ts` (61) Fałdy i luźniejsza sylwetka stroju postaci 4K wg linii napięcia tkaniny (grafika 4K, etap 5) — zamiast gładkie
 - `strojGladki4k.ts` (283) Strój bez odbicia ciała pod spodem, równe podwinięcie i długość spodenek (grafika 4K, etap 5).
 - `strojSedziego3d.ts` (104) Warstwa 3D strojów sędziów (studio sędziów, engine/generatorSedziow/stroje.ts) — OSOBNY plik, żeby nie ruszać
-- `sylwetka3d.ts` (215) Sylwetka 3D z prawdziwej budowy ciała (engine/budowa.ts → budowaOsoby: wzrost cm, waga kg, BMI, somatotyp, sze
+- `sylwetka3d.ts` (225) Sylwetka 3D z prawdziwej budowy ciała (engine/budowa.ts → budowaOsoby: wzrost cm, waga kg, BMI, somatotyp, sze
 - `tatuaze3d.ts` (237) Tatuaże na przedramionach modelu 3D (pole ParametryTwarzy.tatuaze: 1 — jedna ręka, 2 — obie; dziś tylko z dany
 - `teksturaLogo.ts` (44) Znak marki jako tekstura alfa (1.6.3): logo z generatora (ui/logoSponsora, układ „znak”, biały, bez tła) — kol
 - `trofeumProceduralne.ts` (117) Paczka P3 (pkt 49) — bryła 3D trofeum z projektu silnika (engine/projektyTrofeow): korpus obrotowy (Lathe) wg
 - `trybuny3d.ts` (1041) Trybuny 3D budowane z przekrojów „ciągniętych" po prostej (trybuna) albo po łuku (narożnik, łuk za bramką przy
 - `tuleja3d.ts` (102) 2.2.0 UBIÓR (zasada gracza 29.12: „każdy element przylega do ciała tak jak w rzeczywistości”): wspólne narzędz
 - `twarz3d.ts` (1118) Portrety 3D renderowane w przeglądarce: jedna głowa z Blendera (MakeHuman/MPFB, CC0) z ~70 morfami (kształt tw
-- `twarzModelu.ts` (846) Twarz modeli postaci w scenach 3D (PILKARZ_GLB / CYWIL_GLB): te same parametry co portret 3D (twarzParametry.t
-- `twarzParametry.ts` (556) Parametry twarzy osoby (deterministyczne z nazwiska): kształt twarzy (wagi morfów), karnacja, włosy, zarost, b
-- `twarzSkora4k.ts` (126) Skóra twarzy postaci 4K z map (grafika 4K, etap 3) — zamiast plam malowanych wzorami: rozkład barwników skóry
+- `twarzModelu.ts` (849) Twarz modeli postaci w scenach 3D (PILKARZ_GLB / CYWIL_GLB): te same parametry co portret 3D (twarzParametry.t
+- `twarzParametry.ts` (558) Parametry twarzy osoby (deterministyczne z nazwiska): kształt twarzy (wagi morfów), karnacja, włosy, zarost, b
+- `twarzSkora4k.ts` (127) Skóra twarzy postaci 4K z map (grafika 4K, etap 3) — zamiast plam malowanych wzorami: rozkład barwników skóry
 - `ubiorStadionuMeczu.ts` (185) UBIÓR STADIONU MECZU (sesja 7) — wszystko, co scena meczu zakłada na stadion wg rozgrywek, w JEDNYM miejscu dl
 - `ukladPiersi.ts` (98) Układ przodu koszulki 3D (metry siatki piłkarza, przodem do +Z; lewa pierś zawodnika = +x): herb, producent, s
 - `warunkiWidoku.ts` (38) Warunki widoku stadionu 3D poza meczem (zakładka klubu „Stadion z lotu ptaka”, tło menu): pora roku i aura
 - `wierzchLod.ts` (23) 2.2.0: wierzch (znacznik, bluza, kurtka) na planach średnim i dalekim. nalozWierzch podmienia materiał tylko s
-- `wyglad3d2110.ts` (1327) Łatka 2.1.10 — wygląd i sprzęt z kreatora na modelu 3D (woła sprzet3d.nalozSprzetOsoby — mecz, szatnia, rozmow
+- `wyglad3d2110.ts` (1328) Łatka 2.1.10 — wygląd i sprzęt z kreatora na modelu 3D (woła sprzet3d.nalozSprzetOsoby — mecz, szatnia, rozmow
 - `wzorStroju.ts` (507) Projekt graficzny stroju (płótno 2D) — wspólny dla strojów 3D (stroj3d.ts) i koszulki na portretach 3D (twarz3
 - `zamaskowani3d.ts` (54) 2.2.0 (życzenie gracza 29.12: „jak Batman” → prawdziwi ludzie): ZAMASKOWANI z pirotechniki i zadymy — zwykły c
 - `zasobyBlender.ts` (150) Zasoby 3D z Blendera wspólne dla całej gry (mecz, rozgrzewka, baza treningowa, widok stadionu w menu, prezenta
@@ -2540,14 +2541,15 @@
 
 ## src/ui/three/twarzMeczu
 - `emocjeMeczu.ts` (180) TWARZ W MECZU — czysta logika (bez three.js): emocje meczowe, rzut mimiki na morfy modelu, mruganie, wzrok, LO
-- `galkiOczne.ts` (84) G50 (sesja 5): RUCH GAŁEK OCZNYCH postaci 4K — wzrok, sakkady i mikrosakkady z twarzZywa (krokWzroku) widoczne
+- `galkiOczne.ts` (85) G50 (sesja 5): RUCH GAŁEK OCZNYCH postaci 4K — wzrok, sakkady i mikrosakkady z twarzZywa (krokWzroku) widoczne
+- `ksztaltTwarzy4k.ts` (113) Grafika 4K — kształt twarzy modelu według miar prawdziwych ludzi i światło z kształtu osoby.
 - `przebiegEmocji.ts` (128) PRZEBIEG EMOCJI W CZASIE (E5, ujęcia W1/W2/W4) — czysta logika (bez three.js), jedno źródło dla symulacji i me
 - `twarzZywa.ts` (328) TWARZ ŻYWA — dopracowanie twarzy modeli 3D (mecz, ławka, sędziowie, trenerzy; też rozmowy i zdjęcie drużyny):
 - `zblizeniaTwarzy.ts` (53) ZBLIŻENIA TWARZY w realizacji TV meczu: półzbliżenie „głowa i klatka piersiowa” (teleobiektyw ~28°, kamera ≥ 3
 
 ## src/ui/three/wlosy
 - `fryzKrotka.ts` (49) Krótkie i średnie fryzury (krótko, dłuższa góra, undercut, zaczesane, z przedziałkiem, grzywka, pixie) jako ze
-- `karty.ts` (626) Karty włosów (hair cards) generowane proceduralnie na skórze głowy portretowej (MakeHuman/MPFB, CC0) — własny
+- `karty.ts` (625) Karty włosów (hair cards) generowane proceduralnie na skórze głowy portretowej (MakeHuman/MPFB, CC0) — własny
 - `material4k.ts` (60) Materiał włosów postaci 4K (grafika 4K, etap 4): karty z atlasem pojedynczych pasm (scripts/postac4k/wlosy_atl
 - `tekstura.ts` (62) Atlas pasm włosów (karty z alfą) rysowany w przeglądarce na płótnie — własny, deterministyczny, 0 bajtów w pac
 - `wlosyModelu.ts` (253) Karty włosów na modelach postaci w scenach 3D (mecz, szatnia, konferencja, rozmowa…) — ta sama fryzura co na p
