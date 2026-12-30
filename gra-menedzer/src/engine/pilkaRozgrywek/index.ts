@@ -6,6 +6,7 @@ import { szczebelLigi, type Szczebel } from "../obsadaSedziowska";
 import { ZPN } from "../zpn";
 import type { TozsamoscRozgrywek } from "../realizmMeczu/oprawaRozgrywek/typy";
 import { BARWY_GOSPODARZA, PILKI, type BarwyPilki, type PewnoscPilki, type PilkaDef, type WzorPilki } from "./katalog";
+import type { DnaPilki } from "./dna";
 import { markaPilki } from "./marki";
 import { pilkaZwiazku } from "./zwiazki";
 export { PILKI, type PilkaDef, type WzorPilki, type BarwyPilki, type PewnoscPilki } from "./katalog";
@@ -24,6 +25,7 @@ export interface PilkaMeczu {
   zimowaProducenta: boolean;
   oficjalna: boolean;
   pewnosc: PewnoscPilki;
+  /** geny niepowtarzalnej piłki (PL7); brak — piłka odwzorowana ze zdjęcia */ dna?: DnaPilki;
   napis?: string;
   /** rozmiar przepisowy: 5 — trawa i plaża, 4 — futsal */ rozmiar?: 4 | 5;
   /** znaki na piłce: [znak rozgrywek — ligi, pucharu, podokręgu, edycji; znak związku] — ta sama reguła co naszywka (2.2.0) */ herby?: HerbPilki[];

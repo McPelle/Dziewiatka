@@ -6,7 +6,7 @@ import type { StanGry } from "./types";
 import { tozsamoscMeczu } from "./realizmMeczu/oprawaRozgrywek";
 import { producentKlubu } from "./generatorReklamStroju/sponsorzyKlubu";
 import { PILKI, markaPilki, pilkaRozgrywek, type HerbPilki, type PilkaMeczu, type TozsamoscPilki } from "./pilkaRozgrywek";
-import { pilkaEdycji } from "./pilkaRozgrywek/edycje";
+import { pilkaEdycji, pilkaZGenami } from "./pilkaRozgrywek/edycje";
 import { pilkaZwiazku } from "./pilkaRozgrywek/zwiazki";
 import { ZPN } from "./zpn";
 import { pilkaUmowyFP } from "./pilkaRozgrywek/edycje";
@@ -26,7 +26,7 @@ export function pilkaDlaTozsamosci(s: StanGry, t: TozsamoscPilki, klubDomId?: st
   try { const e = pilkaEdycji(s, t); if (e) return e; } catch { /* bez danych edycji — piłka z katalogu */ }
   const kd = klubDomId ? s.kluby[klubDomId] : undefined;
   let producent: string | undefined; try { producent = kd ? producentKlubu(s, kd) : undefined; } catch { producent = undefined; }
-  return pilkaRozgrywek(t, { nazwa: kd?.nazwa, producent });
+  return pilkaZGenami(pilkaRozgrywek(t, { nazwa: kd?.nazwa, producent }), t, s.sezon, klubDomId ?? t.nazwa);
 }
 
 /** Piłka ligi klubu (zdjęcie drużyny, sesje): mecz ligowy na własnym stadionie — ta sama reguła co mecz. */
@@ -43,5 +43,5 @@ export function pilkaFP(o: { dysc: "futsal" | "plaza"; poziom: number; nazwa: st
   const d = PILKI[id], m = markaPilki(d.producent), herby: HerbPilki[] = z ? [{ nazwa: z.mian }] : id === "futsal:1" ? [{ nazwa: "Futsal Ekstraklasa" }, { pzpn: true }] : [{ pzpn: true }];
   const p: PilkaMeczu = { id, nazwa: `${m.nazwa} ${d.model} — oficjalna piłka: ${o.nazwa}`, marka: { id: m.id, nazwa: m.nazwa }, model: d.model, wzor: d.wzor, barwy: d.barwy, zimowa: d.zimowa, zimowaProducenta: false, oficjalna: true, pewnosc: d.pewnosc,
     napis: d.napis, rozmiar: o.dysc === "futsal" ? 4 : 5, herby, baza: d.barwy.baza, pas1: d.barwy.p1, pas2: d.barwy.p2, szwy: d.barwy.linia };
-  return pilkaUmowyFP(p, o.sezon ?? 2026, o.nazwa);
+  return pilkaUmowyFP(p, o.sezon ?? 2026, o.nazwa, `${id}|${z?.kod ?? ""}|fp|${o.dysc}:${o.poziom}:${f}|`);
 }

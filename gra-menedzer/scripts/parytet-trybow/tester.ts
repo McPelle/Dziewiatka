@@ -6631,7 +6631,7 @@ async function sekcja100HalaSesja3() {
       o.udzial.futsal = { dysc: "futsal", druzyna: L.druzyny[1].nazwa, ligaKey: L.key, ligaNazwa: L.nazwa, sezon: 2026, od: 0, mecze: 0, gole: 0, asysty: 0, zolte: 0, czerwone: 0, minuty: 0, oceny: 0, opuszczone: 0, zwrot: 0, zarobek: 0, mvp: 0, pauza: 1, uprawnionyOd: "2026-12-12" };
       z.uraz = undefined; z.kondycja = 90; const zb = FP.dlaczegoNieGra(s, z.id, "futsal"); const zle = zb.powody.filter((p: any) => !p.ok).map((p: any) => p.kod);
       ok(!bez.gra && bez.powody[0].kod === "druzyna" && !zb.gra && zle.includes("pauza") && zle.includes("okno") && !zle.includes("uraz"), `P150 — „dlaczego nie gra”: bez drużyny; w drużynie — ${zb.powody.filter((p: any) => !p.ok).map((p: any) => p.tekst).join("; ")}`); }
-    ok(/tag: "zimoweFP"/.test(Tz) && /swiatDnia\(s, osoby\)/.test(Dz) && /<Swiat w=\{w\}/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), "H10: osobny los (zimoweFP), jeden silnik dnia, zakładka „Świat” (oba tryby)");
+    ok(/tag: "zimoweFP"/.test(Tz) && /swiatDnia\(s, osoby\)/.test(Dz) && /<Swiat s=\{s\} w=\{w\}/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), "H10: osobny los (zimoweFP), jeden silnik dnia, zakładka „Świat” (oba tryby)");
   }
 }
 

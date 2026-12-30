@@ -2,6 +2,7 @@
 // (układ paneli, kształty i barwy; bez znaków producentów). Czysta matematyka, bez three.js i DOM. Dla kierunku d na sferze:
 // barwa = mieszanka dwóch barw palety × jasność, do tego głębokość szwu (mapa wypukłości). Wzory bez wpisu tutaj (wzory.ts) dostają
 // tylko wykończenie: rastr, cieniowanie barw i szwy 32 paneli. Paleta: 0 baza, 1 p1, 2 p2, 3 p3, 4 linia, 5 p4, 6 p5.
+import { genyPilki, type DnaPilki, type GenyPilki } from "./dna";
 import type { BarwyPilki, WzorPilki } from "./katalog";
 import { OBROTY } from "./obroty";
 
@@ -82,7 +83,66 @@ const kropka = (x: number, y: number, g: number, m: number) => (m >= 1 ? 1 : m <
 const szewE = (d: number) => { O.szew = 1 - smooth(0.0025, 0.0095, Math.abs(d)); };
 
 type Malarz = (x: number, y: number, z: number) => void;
+const OSIE7: V[] = Array.from({ length: 7 }, (_, i) => { const y = 1 - (2 * (i + 0.5)) / 7, r = Math.sqrt(1 - y * y), a = i * Math.PI * (3 - Math.sqrt(5)); return N(Math.cos(a) * r, y + 0.13, Math.sin(a) * r); });
+const OSIE7B: V[] = OSIE7.map((o) => (Math.abs(o[1]) < 0.9 ? N(o[2], 0, -o[0]) : N(0, -o[2], o[1]))), OSIE7C: V[] = OSIE7.map((o, i) => { const b = OSIE7B[i]; return [o[1] * b[2] - o[2] * b[1], o[2] * b[0] - o[0] * b[2], o[0] * b[1] - o[1] * b[0]] as const; });
+const S_DODE = srodki(DODE, DODE);
 const MALARZE: Partial<Record<WzorPilki, Malarz>> = {
+  // ——— wzory turniejów kadr (PL4): przejścia barw, rastr, obwódki i szwy jak na piłkach ze zdjęć ———
+  // trzy barwy gospodarza: cztery skręcone płaty z falującymi warstwami, złota obwódka, jasny trójkąt w środku
+  trojfala(x, y, z) {
+    krawedz(G4, x, y, z); szewE(E.s + 0.1 * Math.sin(E.t * 3) * (1 - E.t * E.t)); blisko(S_CZW, x, y, z); const a = L.a, f = Math.atan2(L.y, L.x) + 0.95 * a, fala = 0.15 * Math.sin(3 * f), r = 0.7 + fala, wew = 0.2 + 0.05 * Math.sin(3 * f + 2.1), c = [1, 2, 3, 5][L.i], d = [2, 3, 1, 3][L.i];
+    if (a > r + 0.03) { ust(0, c, kropka(L.x, L.y, 50, 0.62 * (1 - smooth(r + 0.03, r + 0.24, a)))); return; } if (a > r) { ust(4, 4, 0, 1.08); return; } if (a > r - 0.016) { ust(0); return; } if (a < wew) { if (a > wew - 0.02) { ust(4); return; } ust(0, c, 0.1 * smooth(0, wew, a)); return; }
+    const q = (a - wew) / (r - wew), w = zeb(q * 5 + 0.22 * Math.sin(3 * f + q * 4)), k = Math.floor(q * 5 + 0.22 * Math.sin(3 * f + q * 4)); if (w < 0.07) { ust(0, c, 0.35); return; } ust(c, d, k === 3 ? 0.55 * smooth(0.1, 1, w) : 0, (0.8 + 0.34 * w) * (raster(L.x, L.y, 66) < 0.5 ? 0.93 : 1));
+  },
+  // skrzydła: czarny półksiężyc przechodzący rastrem w biel, w środku barwny klin z nacięciami
+  skrzydla(x, y, z) {
+    krawedz(G6, x, y, z); szewE(E.s + 0.07 * Math.sin(E.t * 2.6)); blisko(S_OKTA, x, y, z); const X = L.x, Y = L.y, r1 = Math.hypot(X + 0.05, Y), r2 = Math.hypot(X - 0.13, Y - 0.05), f = Math.atan2(Y, X), k = L.i % 2 ? 2 : 3, zew = 0.6;
+    if (r1 < zew && r2 > 0.46) { const s = smooth(zew - 0.13, zew, r1); ust(1, 0, kropka(X, Y, 46, 1.15 - 1.1 * s) ? 0 : 1, 1 + 0.5 * smooth(0.46, 0.6, r2)); return; }
+    // trzy zakrzywione pióra różnej długości wychodzące z półksiężyca (bez środka i symetrii — nie może przypominać znaku ostrzegawczego)
+    for (let n = 0; n < 3; n++) { const d = 0.1 + n * 0.125, W = 0.046 - n * 0.008, w = Y + X * 0.35 - 0.24 + d * 1.35 - 0.55 * (X - 0.1) * (X - 0.1), kon = 0.36 - n * 0.09, u = (X + 0.3) / (kon + 0.3); if (u > 0 && u < 1 && r2 < 0.44) { const g = W * Math.sin(Math.PI * Math.min(1, u * 0.62 + 0.36)); if (Math.abs(w) < g) { ust([k, 3, k === 2 ? 3 : 2][n], 1, 0.5 * (1 - smooth(0, 0.45, u)), 0.92 + 0.3 * ((w / g) * 0.5 + 0.5)); return; } if (Math.abs(w) < g + 0.007) { ust(0, 1, 0.3); return; } } }
+    ust(0, 1, kropka(X, Y, 46, 0.3 * (1 - smooth(zew, zew + 0.12, r1))));
+  },
+  // trzy ciemne łuki wokół piłki z rastrową krawędzią, srebrne kształty prędkości i neonowa linia
+  szprychy(x, y, z) {
+    panele(x, y, z); szew32(); O.szew *= 0.7; const OS: V[] = [N(0.3, 1, 0.2), N(1, -0.2, 0.6), N(-0.5, 0.3, 1)];
+    for (let k = 0; k < 3; k++) {
+      const o = OS[k], n = OS[(k + 1) % 3], b = N(n[1] * o[2] - n[2] * o[1], n[2] * o[0] - n[0] * o[2], n[0] * o[1] - n[1] * o[0]), c: V = [o[1] * b[2] - o[2] * b[1], o[2] * b[0] - o[0] * b[2], o[0] * b[1] - o[1] * b[0]], l = Math.atan2(x * c[0] + y * c[1] + z * c[2], x * b[0] + y * b[1] + z * b[2]);
+      const s = x * o[0] + y * o[1] + z * o[2] + 0.13 * Math.sin(2 * l + k), W = 0.06 + 0.055 * (0.5 + 0.5 * Math.sin(l + k * 2)), v = Math.abs(s);
+      if (v < W) { const e = s > 0 ? smooth(W * 0.35, W, v) : 0; if (e > 0 && !kropka(l * 0.9, s, 44, 1.1 - e)) { ust(0, 1, 0.12); return; } const pr = zeb(l * 5 + v * 9); ust(1, 2, v < 0.007 ? 0.75 : pr < 0.09 && v > 0.02 ? 0.3 : 0, 1 + 0.5 * (v / W)); return; }
+      if (s < 0 && v > W + 0.022 && v < W + 0.043) { ust(3); return; } if (s < 0 && v > W + 0.065 && v < W + 0.115) { const u = zeb(l * 2.6 + v * 5); if (u < 0.42) { ust(2, 0, 0.6 * smooth(0, 0.42, u), 0.95 + 0.15 * u); return; } }
+    }
+    ust(0, 2, 0.05);
+  },
+  // zagnieżdżone romby na krawędziach dwudziestościanu, metaliczne przejście barwy, drobne romby w narożach
+  romby(x, y, z) {
+    krawedz(G12, x, y, z); const u = Math.abs(E.s) / 0.33, v = Math.abs(E.t) * 0.357 / 0.35, r = u + v; panele(x, y, z); O.szew = 0.75 * (1 - smooth(0.0025, 0.009, P.d12)); const st = (E.s > 0 ? 1 : 0) + (E.t > 0 ? 2 : 0), sw = [1.14, 0.84, 0.94, 1.24][st];
+    if (r < 0.15) { ust(2, 2, 0, sw); return; } if (r < 0.21) { ust(0); return; } if (r < 0.5) { ust(1, 3, 0.5 * smooth(0.2, 0.5, r), sw * (zeb(r * 34) < 0.16 ? 0.85 : 1)); return; } if (r < 0.545) { ust(0); return; } if (r < 0.6) { ust(3, 1, 0.3); return; } if (r < 0.64) { ust(0); return; }
+    if (r < 0.86) { ust(0, 1, kropka(E.s, E.t * 0.357, 52, 0.75 * (1 - smooth(0.64, 0.86, r)))); return; } blisko(S_IKO, x, y, z); const q = Math.abs(L.x) + Math.abs(L.y); if (q < 0.055) { ust(2, 1, 0.3); return; } if (q > 0.07 && q < 0.085) { ust(1); return; } ust(0);
+  },
+  // szlifowane trójkąty na ścianach dwudziestościanu, trzy odcienie na trójkąt, falista linia między nimi
+  geometria(x, y, z) {
+    krawedz(G12, x, y, z); szewE(E.s + 0.05 * Math.sin(E.t * 4)); const fw = Math.abs(E.s - 0.03 * Math.sin(E.t * 9)); blisko(S_DODE, x, y, z); const a = L.a, f = Math.atan2(L.y, L.x) + Math.PI / 3, s = 2 * Math.PI / 3, k = Math.round(f / s), g = f - k * s, h = a * Math.cos(g), w = a * Math.sin(g), kol = L.i % 2 ? 1 : 2, H = 0.205;
+    if (h < H) { if (h > H - 0.012) { ust(kol, kol, 0, 0.72); return; } if (h > H - 0.022) { ust(0); return; } if (h < 0.06) { ust(((k % 3) + 3) % 3 === 0 ? 3 : 0, kol, 0.15); return; } if (h < 0.07) { ust(0); return; } const j = ((k % 3) + 3) % 3; ust(kol, j === 1 ? 3 : 0, (j === 1 ? 0.6 : 0.28) * smooth(0.06, H, h), [1.12, 0.92, 0.76][j] * (zeb((h + w) * 26) < 0.1 ? 1.2 : 1)); return; }
+    if (fw < 0.0075) { ust(3); return; } if (fw > 0.017 && fw < 0.0215) { ust(3, 0, 0.45); return; } ust(0, kol, kropka(L.x, L.y, 52, 0.5 * (1 - smooth(H, H + 0.1, h))));
+  },
+  // siedem wstęg o zmiennej szerokości, barwa przechodzi wzdłuż wstęgi, cienkie linie towarzyszące
+  linie(x, y, z) {
+    panele(x, y, z); szew32(); O.szew *= 0.7;
+    for (let k = 0; k < 7; k++) { const o = OSIE7[k], b = OSIE7B[k], c = OSIE7C[k], s = x * o[0] + y * o[1] + z * o[2], l = Math.atan2(x * c[0] + y * c[1] + z * c[2], x * b[0] + y * b[1] + z * b[2]), W = 0.012 + 0.036 * Math.pow(0.5 + 0.5 * Math.cos(l - k), 2), v = Math.abs(s), kol = 1 + (k % 3), nas = 1 + ((k + 1) % 3);
+      if (v < W + 0.007) { if (v > W) { ust(0); return; } ust(kol, nas, smooth(-0.5, 0.9, Math.sin(l + k)), 0.9 + 0.28 * (s / W * 0.5 + 0.5)); return; } if (W > 0.03 && v > W + 0.016 && v < W + 0.0205) { ust(kol, 0, 0.2); return; } if (W > 0.036 && s > 0 && v > W + 0.022 && v < W + 0.07 && kropka(l * 0.97, s, 50, 0.6 * (1 - (v - W - 0.022) / 0.048))) { ust(kol, 0, 0.15); return; } }
+    ust(0, 4, 0.04);
+  },
+  // mozaika zellij: ośmioramienne gwiazdy z przeplotem, krzyże między nimi, białe fugi
+  zellij(x, y, z) {
+    krawedz(G6, x, y, z); szewE(E.s); blisko(S_OKTA2, x, y, z); const a = L.a, f = Math.atan2(L.y, L.x), s = Math.PI / 4, g = Math.abs(zeb(f / s) - 0.5) * s, kw = (R: number) => R * Math.SQRT1_2 / Math.cos(Math.PI / 8 - g), kol = L.i % 2 ? 1 : 2, dr = kol === 1 ? 2 : 1, R = kw(0.62), R2 = kw(0.42), R3 = kw(0.26), fu = 0.007, sek = Math.floor(f / s + 40), pol = zeb(f / s) > 0.5;
+    if (a < 0.07) { ust(3); return; } if (a < 0.082) { ust(0); return; } if (a < R3) { ust(kol, 3, 0.12, pol ? 1.12 : 0.86); return; } if (a < R3 + 2 * fu) { ust(0); return; } if (a < R2) { const p = zeb(f / s) * s - s / 2; if (Math.abs(Math.abs(p) * a - 0.045) < 0.005) { ust(0); return; } ust(sek & 1 ? 3 : dr, 0, 0.04, pol ? 1.08 : 0.9); return; } if (a < R2 + 2 * fu) { ust(0); return; } if (a < R) { ust(kol, dr, 0, zeb((a - R2) * 30) < 0.14 ? 1.45 : 0.98); return; } if (a < R + 2 * fu) { ust(0); return; } if (a < R + 0.035) { ust(3); return; }
+    blisko(S_SZESC, x, y, z); const b = L.a, q = Math.atan2(L.y, L.x), g6 = Math.abs(zeb(q / (Math.PI / 3)) - 0.5) * 2, R6 = 0.075 + 0.075 * g6; if (b < 0.035) { ust(3); return; } if (b < R6) { ust(dr, 3, 0.1, zeb(q / (Math.PI / 3)) > 0.5 ? 1.1 : 0.85); return; } if (b < R6 + 0.012) { ust(0); return; } if (b < R6 + 0.019) { ust(kol); return; } ust(0);
+  },
+  // 32 panele: barwny pięciokąt z połyskiem i jasną ramką, w sześciokątach cienka linia i rastr od pięciokąta
+  klasyczny(x, y, z) {
+    panele(x, y, z); szew32(); if (P.pent) { blisko(S_IKO, x, y, z); if (P.d12 > 0.014 && P.d12 < 0.02) { ust(0); return; } ust(1, 2, P.d12 < 0.014 ? 0 : 0.75 * smooth(-0.16, 0.24, L.x * 0.6 - L.y * 0.8), 1.12 - 0.5 * L.a); return; }
+    if (P.d12 > 0.026 && P.d12 < 0.031) { ust(P.drugiPent ? 1 : 4, 0, P.drugiPent ? 0 : 0.3); return; } const c = P.drugiPent ? kropka(x * 1.3 + z, y * 1.2, 44, 0.5 * (1 - smooth(0.03, 0.09, P.d12))) : 0; ust(0, 3, c * 0.8);
+  },
   // Betclic 1./2./3. Liga: 32 panele, pięciokąty z „odciskiem” z łuków (pomarańcz ↔ ciemna czerwień), ciemne groty między sześciokątami,
   // jasne pierścienie i krótkie akcenty w narożach — zdjęcia pgsport.pl (piłka 1. i 2. ligi jest ta sama, różni je znak ligi)
   szlif(x, y, z) {
@@ -349,14 +409,44 @@ export function indeksMalarza(w: WzorPilki, x: number, y: number, z: number): nu
 }
 function maluj(m: Malarz, ukos: V[] | null, x: number, y: number, z: number) { O.szew = 0; if (ukos) { const [KX, KY, KZ] = ukos; m(KX[0] * x + KY[0] * y + KZ[0] * z, KX[1] * x + KY[1] * y + KZ[1] * z, KX[2] * x + KY[2] * y + KZ[2] * z); } else m(x, y, z); }
 
+/** Skręt i fala wzoru: obrót wokół osi zależny od wysokości na tej osi — przekształca kulę w kulę bez pęknięć i szwów. */
+const Q: [number, number, number] = [0, 0, 0];
+function obroc(o: V, k: number) { const c = Math.cos(k), s = Math.sin(k), [x, y, z] = Q, d = (o[0] * x + o[1] * y + o[2] * z) * (1 - c); Q[0] = x * c + (o[1] * z - o[2] * y) * s + o[0] * d; Q[1] = y * c + (o[2] * x - o[0] * z) * s + o[1] * d; Q[2] = z * c + (o[0] * y - o[1] * x) * s + o[2] * d; }
+/** Drugi motyw — tylko na wolnym tle wzoru, płatami (nie wszędzie), w jednej z barw piłki. */
+function motyw(g: GenyPilki, x: number, y: number, z: number) {
+  const pl = smooth(0.4, 0.62, szum(x * 1.5 + g.prz[0], y * 1.5 + g.prz[1], z * 1.5 + g.prz[2]) + 0.12 * (g.gest - 0.5)); if (pl <= 0.02) return;
+  const o = g.os1, q = g.os2, u = x * o[0] + y * o[1] + z * o[2], v = x * q[0] + y * q[1] + z * q[2], G = 0.75 + 0.6 * g.gest, m = g.moc * pl, c = g.kol; let w = 0;
+  switch (g.motyw) {
+    case 0: blisko(S_IKO, x, y, z); w = kropka(L.x, L.y, 40 * G, 0.6 * pl); break; // rastr kropek
+    case 1: w = Math.abs(zeb(szum(x * 2.4 + g.prz[1], y * 2.4 + g.prz[2], z * 2.4) * 11 * G) - 0.5) < 0.08 ? 1 : 0; break; // warstwice
+    case 2: w = Math.abs(zeb(u * 17 * G) - 0.5) < 0.085 ? 1 : 0; break; // cienkie równoległe linie
+    case 3: { const k = 8 * G, i = Math.floor(x * k), j = Math.floor(y * k), l = Math.floor(z * k), h = haszK(i, j, l), dx = x * k - i - 0.5, dy = y * k - j - 0.5, dz = z * k - l - 0.5; w = h > 0.35 && Math.abs(dx) + Math.abs(dy) + Math.abs(dz) < 0.2 + 0.28 * h ? 1 : 0; break; } // konfetti
+    case 4: { blisko(S_DODE, x, y, z); const f = Math.atan2(L.y, L.x), r = 0.055 + 0.085 * Math.pow(Math.abs(Math.cos(f * 2.5)), 3); w = L.a < r * (0.8 + 0.5 * g.gest) ? 1 : 0; break; } // małe gwiazdy
+    case 5: blisko(S_DODE, x, y, z); w = Math.abs(zeb(L.a * 15 * G) - 0.5) < 0.11 ? 1 : 0; break; // kręgi
+    case 6: w = zeb(u * 9 * G + 0.45 * Math.abs(tri(v * 4))) < 0.2 ? 1 : 0; break; // jodełka
+    case 7: { panele(x, y, z); w = Math.abs(P.d12 - 0.035 - 0.02 * g.gest) < 0.006 || Math.abs(P.d12 - 0.09) < 0.004 ? 1 : 0; break; } // ramki paneli
+    case 8: w = Math.abs(zeb(u * 8 * G + 0.32 * Math.sin(v * 9 + g.faza)) - 0.5) < 0.1 ? 1 : 0; break; // fale
+    case 9: w = smooth(0.58, 0.72, szum(u * 3.2 + g.prz[0], v * 26 * G, (x + z) * 3 + g.prz[1])); break; // pociągnięcia pędzla
+    case 10: { const a = Math.atan2(x * q[1] - y * q[0] + z * 0.31, v), h = zeb((a * 14 * Math.round(1 + g.gest)) / Math.PI); w = h < 0.17 ? 1 : 0; break; } // promienie
+    case 11: w = Math.abs(zeb(u * 11 * G) - 0.5) < 0.055 || Math.abs(zeb(v * 11 * G) - 0.5) < 0.055 ? 1 : 0; break; // krata
+    default: w = 0.75 * smooth(-0.2, 0.9, u) + 0.25 * szum(x * 7, y * 7, z * 7); // mgła barwy
+  }
+  if (w > 0) { O.a = 0; O.b = c; O.m = m * w; }
+}
+const odcien = (c: number[], o: number): [number, number, number] => { const k = 1 + 0.2 * o; return [Math.min(255, c[0] * k), Math.min(255, c[1] * (k + 0.05 * o)), Math.min(255, c[2] * (k - 0.05 * o))]; };
+
 const rgb = (h: string): [number, number, number] => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 /** Tekstura całej piłki (equirectangular w×h): RGBA oraz mapa szwów (0..255, 255 = dno szwu). `indeks` — wzór z wzory.ts. */
-export function malujPilke(wzor: WzorPilki, b: BarwyPilki, w: number, h: number, D: Uint8ClampedArray, indeks: Uint8Array | null, szwy?: Uint8Array): void {
-  const K = [b.baza, b.p1, b.p2, b.p3, b.linia, b.p4 ?? b.p1, b.p5 ?? b.p2].map(rgb), m = MALARZE[wzor], ukos = obrotWzoru(wzor), cf = new Float64Array(w), sf = new Float64Array(w);
+export function malujPilke(wzor: WzorPilki, b: BarwyPilki, w: number, h: number, D: Uint8ClampedArray, indeks: Uint8Array | null, szwy?: Uint8Array, dna?: DnaPilki): void {
+  const g = dna ? genyPilki(dna) : null, K = [b.baza, b.p1, b.p2, b.p3, b.linia, b.p4 ?? b.p1, b.p5 ?? b.p2].map(rgb), m = MALARZE[wzor], ukos = obrotWzoru(wzor), cf = new Float64Array(w), sf = new Float64Array(w);
+  if (g) { const B = [K[1], K[2], K[3]]; for (let i = 0; i < 3; i++) K[i + 1] = odcien(B[g.perm[i] - 1], g.odcien[i]); }
   for (let i = 0; i < w; i++) { const fi = ((i + 0.5) / w) * Math.PI * 2; cf[i] = Math.cos(fi); sf[i] = Math.sin(fi); }
   for (let j = 0; j < h; j++) { const th = ((j + 0.5) / h) * Math.PI, st = Math.sin(th), ct = Math.cos(th);
     for (let i = 0; i < w; i++) { const x = -cf[i] * st, y = ct, z = sf[i] * st, q = j * w + i, o = q * 4;
-      if (m) maluj(m, ukos, x, y, z);
+      if (m) {
+        if (g && g.skret) { Q[0] = x; Q[1] = y; Q[2] = z; obroc(g.os1, g.faza + g.skret * (x * g.os1[0] + y * g.os1[1] + z * g.os1[2])); obroc(g.os2, g.ampl * Math.sin(g.czest * (Q[0] * g.os2[0] + Q[1] * g.os2[1] + Q[2] * g.os2[2]) + g.faza)); maluj(m, ukos, Q[0], Q[1], Q[2]); } else maluj(m, ukos, x, y, z);
+        if (g && O.a === 0 && O.m < 0.06) motyw(g, x, y, z);
+      }
       else { const k = indeks![q]; panele(x, y, z); szew32(); O.szew *= 0.75; if (k === 0) ust(0, 4, 0.05); else { const lon = i / w * 150 * Math.round(st * 6) / 6, n = szum(x * 2.3 + 9, y * 2.3, z * 2.3), r = raster(lon, j / h * 75, 1); ust(k, k === 4 ? 0 : 0, k === 4 ? 0 : r < 0.75 * smooth(0.52, 0.85, n) ? 0.34 : 0, 1.05 - 0.26 * smooth(0.2, 0.75, 1 - n)); } }
       const A = K[O.a], B = K[O.b], t = O.m, s = O.s * (1 - 0.2 * O.szew); D[o] = (A[0] + (B[0] - A[0]) * t) * s; D[o + 1] = (A[1] + (B[1] - A[1]) * t) * s; D[o + 2] = (A[2] + (B[2] - A[2]) * t) * s; D[o + 3] = 255; if (szwy) szwy[q] = O.szew * 255;
     } }

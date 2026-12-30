@@ -56,7 +56,7 @@ export function rozgrywkiMeczu(s: Pick<StanGry, "ligi" | "kluby" | "sezon">, mec
   if (!nazwaP) return ligowe();
   if (/sparing|towarzysk|szybki mecz/i.test(nazwaP)) return { ...baza, rodzaj: "sparing", nazwa: nazwaP, organizator: "klub" };
   for (const [re, u] of UEFA_RE) if (re.test(nazwaP)) return { ...baza, rodzaj: "uefa", uefa: u, fazaUefa: o.fazaUefa ?? fazaUefaZNazwy(nazwaP), nazwa: nazwaP, organizator: "UEFA" };
-  if (/reprezentac|Liga Narodów|eliminacje (ME|MŚ|Mistrzostw)|Mistrzostwa (Europy|Świata)|\bEURO 20\d\d/i.test(nazwaP)) { const repr = reprZNazwy(nazwaP) ?? "towarzyski"; return { ...baza, rodzaj: "reprezentacja", repr, kraj: o.kraj, kat: o.kat, nazwa: nazwaP, organizator: /^(turniejMS|msU)/.test(repr) ? "FIFA" : "UEFA" }; }
+  if (/reprezentac|Liga Narodów|eliminacje (ME|MŚ|Mistrzostw)|Mistrzostwa (Europy|Świata)|\bEURO \d{4,}/i.test(nazwaP)) { const repr = reprZNazwy(nazwaP) ?? "towarzyski"; return { ...baza, rodzaj: "reprezentacja", repr, kraj: o.kraj, kat: o.kat, nazwa: nazwaP, organizator: /^(turniejMS|msU)/.test(repr) ? "FIFA" : "UEFA" }; }
   // paczka P3: Superpuchar UEFA (przed krajowym — „Superpuchar” bez „UEFA” to STS Superpuchar Polski albo regionalny ZPN)
   if (/Superpuchar UEFA|UEFA Super Cup/i.test(nazwaP)) return { ...baza, rodzaj: "uefa", uefa: rolaWSuperpucharzeUefa(s, klubId) ?? "LM", fazaUefa: "superpuchar", nazwa: "Superpuchar UEFA", organizator: "UEFA" };
   if (/Superpuchar/i.test(nazwaP)) return { ...baza, rodzaj: /Superpuchar Polski/i.test(nazwaP) ? "superpuchar" : "superpucharZPN", nazwa: nazwaP, organizator: /Superpuchar Polski/i.test(nazwaP) ? "PZPN" : "ZPN" };

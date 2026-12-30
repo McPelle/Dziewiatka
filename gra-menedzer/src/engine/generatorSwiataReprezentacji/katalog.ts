@@ -1062,7 +1062,7 @@ export function katalog(rokOd: number, rokDo: number): Wpis[] {
 /** Skąd uczestnicy turnieju finałowego (do testera długiego horyzontu i opisu): edycje eliminacji / turniejów kwalifikacyjnych,
  *  albo powód braku eliminacji w modelu (pełny skład konfederacji, turniej zaproszeniowy, edycja z prawdziwego losowania). */
 export function eliminacjeTurnieju(id: string): { kw?: string[]; bezEl?: string } {
-  const m = /^([a-z]+?)(?:u(\d+))?-?(\d{4})$/.exec(id); if (!m) return {};
+  const m = /^([a-z]+?)(?:u(\d+))?-?(\d{4,})$/.exec(id); if (!m) return {};
   const [, p, u, rs] = m; const Y = Number(rs); const k = u ? `${p}u${u}` : p;
   const KONF6 = ["uefa", "conmebol", "concacaf", "caf", "afc", "ofc"];
   const odEl = (el: string) => (Y >= 2028 ? { kw: [el] } : { bezEl: "edycja z eliminacjami rozegranymi przed startem gry (uczestnicy z prawdziwych / zakończonych kwalifikacji)" });

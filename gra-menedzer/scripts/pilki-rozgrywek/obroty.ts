@@ -2,7 +2,7 @@
 // Uruchomienie: npx tsx scripts/pilki-rozgrywek/obroty.ts → zapisuje src/engine/pilkaRozgrywek/obroty.ts (deterministyczne).
 import { writeFileSync } from "fs";
 import { tloMalarza } from "../../src/engine/pilkaRozgrywek/malowanie";
-const WZ = ["szlif", "mimas", "jubileusz", "odlamki", "cyklon", "gwiazdy", "fale", "smigla", "pierscienie", "platki", "szewrony", "wiry", "luski", "arlekin", "blyskawice", "splot", "plaster", "wstegi", "fasety", "warstwy", "koronka", "szyb", "parzenica", "korona", "kanciasta", "lukowa", "topografia", "polewa", "kola"] as const;
+const WZ = ["trojfala", "skrzydla", "szprychy", "romby", "geometria", "linie", "zellij", "klasyczny", "szlif", "mimas", "jubileusz", "odlamki", "cyklon", "gwiazdy", "fale", "smigla", "pierscienie", "platki", "szewrony", "wiry", "luski", "arlekin", "blyskawice", "splot", "plaster", "wstegi", "fasety", "warstwy", "koronka", "szyb", "parzenica", "korona", "kanciasta", "lukowa", "topografia", "polewa", "kola"] as const;
 let h = 12345; const los = () => ((h = (Math.imul(h, 1103515245) + 12345) >>> 0) / 4294967296);
 type V = [number, number, number]; const P: V[][] = [];
 // punkty tarczy (promień 0,34 rad — znak i naklejka) wokół z+, x+, z−, x−
