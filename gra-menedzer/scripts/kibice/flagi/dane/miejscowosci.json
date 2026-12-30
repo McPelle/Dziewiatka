@@ -1168,6 +1168,14 @@
   "rok": null
  },
  {
+  "miejscowosc": "Lubniewice",
+  "rodzaj": "miasto",
+  "klub": "Stilon Gorzów Wielkopolski",
+  "napis": "Lubniewice",
+  "zrodlo": "https://www.kibice.net/galeria/1293-stilon-gorzow-polonia-bytom.html",
+  "rok": 2023
+ },
+ {
   "miejscowosc": "ŁAGIEWNIKI",
   "rodzaj": "osiedle",
   "klub": "Ruch Chorzów",
@@ -2630,6 +2638,14 @@
   "napis": "ŚRÓDMIEŚCIE / ON TOUR",
   "zrodlo": "https://www.kibice.net/galeria/1416-gks-tychy-polonia-bytom.html",
   "rok": 2025
+ },
+ {
+  "miejscowosc": "ŚRÓDMIEŚCIE",
+  "rodzaj": "osiedle",
+  "klub": "Unia Tarnów",
+  "napis": "ŚRÓDMIEŚCIE",
+  "zrodlo": "https://www.kibice.net/galeria/1297-okocimski-brzesko-unia-oswiecim.html",
+  "rok": 2023
  },
  {
   "miejscowosc": "ŚRÓDMIEŚCIE",

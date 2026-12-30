@@ -2355,14 +2355,16 @@
     ],
     "n": "#ffffff",
     "u": "gladka",
-    "ks": "transparent",
-    "sym": "herb",
-    "zrodlo": "https://stadionowioprawcy.net/czarni-1910-jaslo-stal-sanok-01-05-2026/",
-    "data_zrodla": "01.05.2026",
-    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2026/05/Czarni-1910-Jaslo-Stal-Sanok-01.05.2026Czarni-Stal-Sanok-01.05-17.jpg",
-    "odczyt": "2026-12-03",
-    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane",
-    "st": "z"
+    "pr": 5.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1446-karpaty-krosno-czarni-jaslo.html",
+    "data_zrodla": "27.03.2026 (Karpaty Krosno – Czarni Jasło)",
+    "obraz": "1446/18",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "S5",
+    "sym": "herb"
    },
    {
     "t": "Czarni 1910 Jasło",
@@ -2524,21 +2526,96 @@
   "Ekoball Stal Sanok": [
    {
     "t": "Ludzie ze Stali",
-    "typ": "ekipa",
+    "typ": "grupa",
     "k": [
      "#111111"
     ],
     "n": "#ffffff",
     "u": "gladka",
-    "ks": "transparent",
-    "sym": "herb",
-    "zrodlo": "https://stadionowioprawcy.net/stal-sanok-igloopol-debica-23-09-2017/",
-    "data_zrodla": "23.09.2017",
-    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2017/09/S1.jpg",
-    "odczyt": "2026-12-03",
-    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane | krój: litery gotyckie (font OFL generatora)",
+    "pr": 5.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1461-stal-sanok-polonia-przemysl.html",
+    "data_zrodla": "05.09.2026 (Stal Sanok - Polonia Przemyśl)",
+    "obraz": "1461/19",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
     "font": "gotyk",
-    "st": "z"
+    "hp": "P",
+    "sym": "herb"
+   },
+   {
+    "t": "Lokalni Patrioci",
+    "typ": "grupa",
+    "k": [
+     "#1f4fb5",
+     "#f2d21b"
+    ],
+    "n": "#f2d21b",
+    "u": "obszycie",
+    "pr": 6.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1461-stal-sanok-polonia-przemysl.html",
+    "data_zrodla": "05.09.2026 (Stal Sanok - Polonia Przemyśl)",
+    "obraz": "1461/18",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "pedzel"
+   },
+   {
+    "t": "SANOK POLSKA",
+    "typ": "fanklub",
+    "k": [
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "n": "#d01c1f",
+    "u": "pasy_poziom",
+    "pr": 1.8,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1461-stal-sanok-polonia-przemysl.html",
+    "data_zrodla": "05.09.2026 (Stal Sanok - Polonia Przemyśl)",
+    "obraz": "1461/18",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "o": "#ffffff"
+   },
+   {
+    "t": "STAL SANOK",
+    "typ": "klub",
+    "k": [
+     "#1f4fb5",
+     "#f2d21b",
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 5.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1461-stal-sanok-polonia-przemysl.html",
+    "data_zrodla": "05.09.2026 (Stal Sanok - Polonia Przemyśl)",
+    "obraz": "1461/23",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "o": "#111111"
+   },
+   {
+    "t": "STAL",
+    "typ": "klub",
+    "k": [
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "n": "#111111",
+    "u": "szachownica",
+    "pr": 1.5,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1461-stal-sanok-polonia-przemysl.html",
+    "data_zrodla": "05.09.2026 (Stal Sanok - Polonia Przemyśl)",
+    "obraz": "1461/3",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S0",
+    "sym": "herb"
    },
    {
     "t": "YoungBlood’11",
@@ -2555,6 +2632,43 @@
    }
   ],
   "Elana Toruń": [
+   {
+    "t": "ELANA TORUŃ",
+    "typ": "klub",
+    "k": [
+     "#1f4fb5",
+     "#f2d21b"
+    ],
+    "n": "#f2d21b",
+    "u": "obszycie",
+    "pr": 5.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1300-pp-elana-torun-zawisza-bydgoszcz.html",
+    "data_zrodla": "17.05.2023 (PP: Elana Toruń – Zawisza Bydgoszcz)",
+    "obraz": "1300/8",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S5",
+    "g": "1968",
+    "sym": "herb"
+   },
+   {
+    "t": "MSE",
+    "typ": "ekipa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#f2d21b",
+    "u": "gladka",
+    "pr": 2.6,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1300-pp-elana-torun-zawisza-bydgoszcz.html",
+    "data_zrodla": "17.05.2023 (PP: Elana Toruń – Zawisza Bydgoszcz)",
+    "obraz": "1300/10",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk"
+   },
    {
     "t": "Elanowcy",
     "typ": "haslo",
@@ -2580,19 +2694,6 @@
     "k": [
      "#111111",
      "#f6d10a"
-    ],
-    "u": "obszycie",
-    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („żółto-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
-   },
-   {
-    "t": "Ultras Elana Toruń",
-    "typ": "grupa",
-    "zrodlo": "https://stadionowioprawcy.net/ekipy/elana-torun/",
-    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
-    "odczyt": "2026-12-30",
-    "k": [
-     "#f6d10a",
-     "#1f4fb5"
     ],
     "u": "obszycie",
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („żółto-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
@@ -2694,18 +2795,40 @@
   ],
   "GKS 62 Jastrzębie": [
    {
-    "t": "Ultras Jastrzębie",
+    "t": "ULTRAS JASTRZĘBIE",
     "typ": "grupa",
-    "zrodlo": "https://stadionowioprawcy.net/ekipy/gks-jastrzebie/",
-    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
-    "odczyt": "2026-12-30",
     "k": [
-     "#14883b",
-     "#111111",
-     "#f6d10a"
+     "#111111"
     ],
-    "u": "pasy_poziom",
-    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („zielono-czarno-żółte”); układ pól i krój pisma nieodczytane ze zdjęcia"
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 7.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1314-gks-jastrzebie-polonia-bytom.html",
+    "data_zrodla": "26.08.2023 (GKS Jastrzębie – Polonia Bytom)",
+    "obraz": "1314/3",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk"
+   },
+   {
+    "t": "ZJEDNOCZONY GKS",
+    "typ": "haslo",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 6.5,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1314-gks-jastrzebie-polonia-bytom.html",
+    "data_zrodla": "26.08.2023 (GKS Jastrzębie – Polonia Bytom)",
+    "obraz": "1314/10",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "L",
+    "sym": "herb"
    }
   ],
   "GKS Bełchatów": [
@@ -3820,7 +3943,104 @@
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („czerwono-biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
    }
   ],
+  "Góral 1956 Żywiec": [
+   {
+    "t": "GÓRAL",
+    "typ": "klub",
+    "k": [
+     "#14883b",
+     "#f2d21b"
+    ],
+    "n": "#f2d21b",
+    "u": "obszycie",
+    "pr": 5.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1416-gks-tychy-polonia-bytom.html",
+    "data_zrodla": "12.09.2025 (GKS Tychy – Polonia Bytom)",
+    "obraz": "1416/18",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   }
+  ],
   "Górnik Konin": [
+   {
+    "t": "GÓRNIK KONIN",
+    "typ": "klub",
+    "k": [
+     "#111111",
+     "#1f4fb5",
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 4.4,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1296-dyskobolia-grodzisk-wielkopolski-gornik-konin.html",
+    "data_zrodla": "06.05.2023 (Dyskobolia Grodzisk Wielkopolski – Górnik Konin)",
+    "obraz": "1296/3",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "o": "#111111"
+   },
+   {
+    "t": "RONDO",
+    "typ": "grupa",
+    "k": [
+     "#ffffff",
+     "#1f4fb5",
+     "#ffffff",
+     "#1f4fb5",
+     "#ffffff",
+     "#1f4fb5",
+     "#ffffff",
+     "#1f4fb5",
+     "#ffffff"
+    ],
+    "n": "#111111",
+    "u": "pasy_pion",
+    "pr": 4.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1296-dyskobolia-grodzisk-wielkopolski-gornik-konin.html",
+    "data_zrodla": "06.05.2023 (Dyskobolia Grodzisk Wielkopolski – Górnik Konin)",
+    "obraz": "1296/2",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "o": "#ffffff"
+   },
+   {
+    "t": "WEST GANG",
+    "typ": "grupa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 1.6,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1296-dyskobolia-grodzisk-wielkopolski-gornik-konin.html",
+    "data_zrodla": "06.05.2023 (Dyskobolia Grodzisk Wielkopolski – Górnik Konin)",
+    "obraz": "1296/12",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk"
+   },
+   {
+    "t": "ULTRAS KSG",
+    "typ": "grupa",
+    "k": [
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 1.3,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1296-dyskobolia-grodzisk-wielkopolski-gornik-konin.html",
+    "data_zrodla": "06.05.2023 (Dyskobolia Grodzisk Wielkopolski – Górnik Konin)",
+    "obraz": "1296/20",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
    {
     "t": "ZATORZE KONIN",
     "typ": "dzielnica",
@@ -4654,6 +4874,45 @@
    }
   ],
   "JKS 1909 Jarosław": [
+   {
+    "t": "PSYCHICZNIE CHORZY",
+    "typ": "grupa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#3f97d6",
+    "u": "gladka",
+    "pr": 4.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1298-jks-jaroslaw-karpaty-krosno.html",
+    "data_zrodla": "10.05.2023 (JKS Jarosław – Karpaty Krosno)",
+    "obraz": "1298/11",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "S11",
+    "g": "DOPÓKI ŻYJEMY BĘDZIEMY PRZY TOBIE",
+    "sym": "herb"
+   },
+   {
+    "t": "AVE JKS",
+    "typ": "haslo",
+    "k": [
+     "#111111"
+    ],
+    "n": "#1f4fb5",
+    "u": "gladka",
+    "pr": 6.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1298-jks-jaroslaw-karpaty-krosno.html",
+    "data_zrodla": "10.05.2023 (JKS Jarosław – Karpaty Krosno)",
+    "obraz": "1298/21",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S3",
+    "sym": "herb",
+    "o": "#3f97d6"
+   },
    {
     "t": "ŚWIRLANDIA",
     "typ": "haslo",
@@ -5511,6 +5770,26 @@
     "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
     "g": "FANATYCY ZE SZKLANEGO ZAGŁĘBIA",
     "o": "#111111"
+   },
+   {
+    "t": "KROŚNIEŃSCY FANATYCY",
+    "typ": "grupa",
+    "k": [
+     "#1f4fb5",
+     "#ffffff"
+    ],
+    "n": "#ffffff",
+    "u": "obszycie",
+    "pr": 7.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1298-jks-jaroslaw-karpaty-krosno.html",
+    "data_zrodla": "10.05.2023 (JKS Jarosław – Karpaty Krosno)",
+    "obraz": "1298/30",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S11",
+    "d": "KKS KARPATY KROSNO",
+    "sym": "herb"
    },
    {
     "t": "Chuligani Miasta Szkła",
@@ -9417,6 +9696,26 @@
   ],
   "Nasza Dyskobolia Grodzisk Wielkopolski": [
    {
+    "t": "DYSKOBOLIA",
+    "typ": "klub",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 5.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1296-dyskobolia-grodzisk-wielkopolski-gornik-konin.html",
+    "data_zrodla": "06.05.2023 (Dyskobolia Grodzisk Wielkopolski – Górnik Konin)",
+    "obraz": "1296/0",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "LP",
+    "g": "NASZ HONOR, NASZA DUMA",
+    "d": "GRODZISK WIELKOPOLSKI",
+    "sym": "herb"
+   },
+   {
     "t": "Young Bastards'04",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/dyskobolia-grodzisk-wielkopolski/",
@@ -9425,32 +9724,6 @@
     "k": [
      "#111111",
      "#ffffff"
-    ],
-    "u": "obszycie",
-    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-zielone”); układ pól i krój pisma nieodczytane ze zdjęcia"
-   },
-   {
-    "t": "Ultras Dyskobolia Grodzisk",
-    "typ": "grupa",
-    "zrodlo": "https://stadionowioprawcy.net/ekipy/dyskobolia-grodzisk-wielkopolski/",
-    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
-    "odczyt": "2026-12-30",
-    "k": [
-     "#ffffff",
-     "#14883b"
-    ],
-    "u": "obszycie",
-    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-zielone”); układ pól i krój pisma nieodczytane ze zdjęcia"
-   },
-   {
-    "t": "Młoda Dyskobolia",
-    "typ": "grupa",
-    "zrodlo": "https://stadionowioprawcy.net/ekipy/dyskobolia-grodzisk-wielkopolski/",
-    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
-    "odczyt": "2026-12-30",
-    "k": [
-     "#ffffff",
-     "#14883b"
     ],
     "u": "obszycie",
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-zielone”); układ pól i krój pisma nieodczytane ze zdjęcia"
@@ -9795,6 +10068,48 @@
   ],
   "Okocimski KS Brzesko": [
    {
+    "t": "PIWOSZE",
+    "typ": "grupa",
+    "k": [
+     "#14883b",
+     "#ffffff"
+    ],
+    "n": "#ffffff",
+    "u": "szachownica",
+    "pr": 5.6,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1297-okocimski-brzesko-unia-oswiecim.html",
+    "data_zrodla": "03.05.2023 (Okocimski Brzesko – Unia Oświęcim)",
+    "obraz": "1297/19",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "g": "BYLIŚMY, JESTEŚMY, BĘDZIEMY",
+    "d": "OKOCIMSKI KS BRZESKO",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "90 LAT TRADYCJI",
+    "typ": "haslo",
+    "k": [
+     "#14883b",
+     "#ffffff",
+     "#14883b"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "pr": 6.6,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1297-okocimski-brzesko-unia-oswiecim.html",
+    "data_zrodla": "03.05.2023 (Okocimski Brzesko – Unia Oświęcim)",
+    "obraz": "1297/25",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "sym": "herb"
+   },
+   {
     "t": "OKS",
     "typ": "klub",
     "k": [
@@ -10108,6 +10423,24 @@
    }
   ],
   "Ostrovia 1909 Ostrów Wielkopolski": [
+   {
+    "t": "1909",
+    "typ": "haslo",
+    "k": [
+     "#ffffff"
+    ],
+    "n": "#111111",
+    "u": "gladka",
+    "pr": 3.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1296-dyskobolia-grodzisk-wielkopolski-gornik-konin.html",
+    "data_zrodla": "06.05.2023 (Dyskobolia Grodzisk Wielkopolski – Górnik Konin)",
+    "obraz": "1296/9",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S2",
+    "sym": "herb"
+   },
    {
     "t": "OSTRÓW WLKP",
     "typ": "klub",
@@ -15355,20 +15688,62 @@
   ],
   "Stilon Gorzów Wielkopolski": [
    {
-    "t": "Stilon Fighters'06",
-    "typ": "ekipa",
-    "zrodlo": "https://stadionowioprawcy.net/ekipy/stilon-gorzow-wielkopolski/",
-    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
-    "odczyt": "2026-12-30",
+    "t": "STILON GORZÓW",
+    "typ": "klub",
     "k": [
-     "#111111",
      "#1f4fb5"
     ],
-    "u": "obszycie",
-    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-białe”); układ pól i krój pisma nieodczytane ze zdjęcia"
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 3.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1293-stilon-gorzow-polonia-bytom.html",
+    "data_zrodla": "30.04.2023 (Stilon Gorzów - Polonia Bytom)",
+    "obraz": "1293/13",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "LP",
+    "sym": "herb"
    },
    {
-    "t": "Młody Stilon",
+    "t": "MŁODY STILON",
+    "typ": "grupa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 7.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1293-stilon-gorzow-polonia-bytom.html",
+    "data_zrodla": "30.04.2023 (Stilon Gorzów - Polonia Bytom)",
+    "obraz": "1293/28",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk"
+   },
+   {
+    "t": "Lubniewice",
+    "typ": "fanklub",
+    "k": [
+     "#ffffff"
+    ],
+    "n": "#111111",
+    "u": "gladka",
+    "pr": 2.6,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1293-stilon-gorzow-polonia-bytom.html",
+    "data_zrodla": "30.04.2023 (Stilon Gorzów - Polonia Bytom)",
+    "obraz": "1293/44",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "L",
+    "sym": "herb"
+   },
+   {
+    "t": "Stilon Fighters'06",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/stilon-gorzow-wielkopolski/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -16841,6 +17216,44 @@
   ],
   "Unia Oświęcim": [
    {
+    "t": "UNIA ON TOUR",
+    "typ": "grupa",
+    "k": [
+     "#1f4fb5",
+     "#ffffff"
+    ],
+    "n": "#111111",
+    "u": "szachownica",
+    "pr": 3.4,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1297-okocimski-brzesko-unia-oswiecim.html",
+    "data_zrodla": "03.05.2023 (Okocimski Brzesko – Unia Oświęcim)",
+    "obraz": "1297/0",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "g": "SZLAK WYJAZDOWY, OD LAT PODĄŻAM NIM!",
+    "o": "#ffffff"
+   },
+   {
+    "t": "UOS",
+    "typ": "ekipa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 1.6,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1297-okocimski-brzesko-unia-oswiecim.html",
+    "data_zrodla": "03.05.2023 (Okocimski Brzesko – Unia Oświęcim)",
+    "obraz": "1297/2",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "d": "UNIA OŚWIĘCIM HOOLIGANS",
+    "o": "#3f97d6"
+   },
+   {
     "t": "KS UNIA OŚWIĘCIM",
     "typ": "klub",
     "k": [
@@ -16918,6 +17331,25 @@
    }
   ],
   "Unia Tarnów": [
+   {
+    "t": "ŚRÓDMIEŚCIE",
+    "typ": "dzielnica",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 1.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1297-okocimski-brzesko-unia-oswiecim.html",
+    "data_zrodla": "03.05.2023 (Okocimski Brzesko – Unia Oświęcim)",
+    "obraz": "1297/3",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "S0",
+    "sym": "herb"
+   },
    {
     "t": "MOŚCICE",
     "typ": "dzielnica",
@@ -20947,6 +21379,26 @@
     "font": "gotyk",
     "hp": "L",
     "sym": "herb"
+   },
+   {
+    "t": "NA WYPRAWIE",
+    "typ": "grupa",
+    "k": [
+     "#f07d00",
+     "#14883b"
+    ],
+    "n": "#ffffff",
+    "u": "krzyz",
+    "pr": 1.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1300-pp-elana-torun-zawisza-bydgoszcz.html",
+    "data_zrodla": "17.05.2023 (PP: Elana Toruń – Zawisza Bydgoszcz)",
+    "obraz": "1300/7",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S0",
+    "sym": "herb",
+    "o": "#111111"
    }
   ],
   "Zagłębie Sosnowiec": [
@@ -22109,10 +22561,7 @@
   ]
  },
  "pominiete": [
-  "Czarni Jasło: brak klubu w grze",
-  "GKS Jastrzębie: brak klubu w grze",
   "MKS Karlino: brak klubu w grze",
-  "Stal Sanok: brak klubu w grze",
   "Stomil Olsztyn: „STOMIL OLSZTYN” (nidzica1) — filtr treści"
  ]
 }
