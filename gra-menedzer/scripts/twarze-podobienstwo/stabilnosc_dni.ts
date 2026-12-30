@@ -18,6 +18,7 @@ import { haszDna, kluczDna, zapewnijDna, type RolaOsoby } from "../../src/engine
 import { indeksKarnacji } from "../../src/engine/karnacja";
 import { CECHY_REALNYCH } from "../../src/data/cechyRealnych";
 import { cechyRealne, kluczPortretu, normNazwy, parametryTwarzy, type OsobaTwarzy, type ParametryTwarzy } from "../../src/ui/three/twarzParametry";
+import { historiaOsoby, kluczHistorii } from "../../src/engine/generatorStarzenia/historia";
 import { czyRealnaOsoba } from "../../src/engine/osobyGenerowane/realne";
 import { cechyZParametrow, zarostWektorowy } from "../../src/ui/karnacjaPortretu";
 import type { StanGry } from "../../src/engine/types";
@@ -81,7 +82,13 @@ function ludzie(s: StanGry): Czlowiek[] {
   return [...out.values()];
 }
 
-const odcisk = (o: OsobaTwarzy) => { const p = parametryTwarzy(o); return { p, h: JSON.stringify({ ...p, markaOpaski: null }) /* logo na opasce idzie za umową na buty — nowa umowa w trakcie sezonu to nie inna twarz */ + "§" + kluczPortretu(o).replace(/\|mo[^|]*/, "") }; };
+/** Ślad kariery (uraz głowy → złamany nos albo blizna) to uzasadniona zmiana — ale WOLNO zmienić się tylko bliźnie i garbowi/łukowi nosa. */
+const tylkoSladUrazu = (a: { p: ParametryTwarzy; h: string; hist: string }, b: { p: ParametryTwarzy; h: string; hist: string }): boolean => {
+  if (a.hist === b.hist) return false;
+  const czysty = (x: { p: ParametryTwarzy; h: string; hist: string }) => { const { nos_garb: _g, nos_luk: _l, ...m } = x.p.morfy as Record<string, number>; const k = x.h.split("§")[1]; return JSON.stringify({ ...x.p, markaOpaski: null, blizna: 0, morfy: m }) + (x.hist ? k.replace(`${x.hist}|`, "|") /* znacznik śladów stoi tuż przed „|” — sam ciąg mógłby trafić w skrót cech */ : k); };
+  return czysty(a) === czysty(b);
+};
+const odcisk = (o: OsobaTwarzy) => { const p = parametryTwarzy(o); return { p, h: JSON.stringify({ ...p, markaOpaski: null }) /* logo na opasce idzie za umową na buty — nowa umowa w trakcie sezonu to nie inna twarz */ + "§" + kluczPortretu({ ...o, wiek: o.wiek ?? Math.floor(p.wiek) }) /* wpis bez wieku — wiek z rejestru DNA, twarz ta sama */.replace(/\|mo[^|]*/, "") }; };
 const rgbL = (c: readonly number[]) => c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11;
 const hexL = (h: string) => { const n = parseInt(h.slice(1), 16); return rgbL([((n >>> 16) & 255) / 255, ((n >>> 8) & 255) / 255, (n & 255) / 255]); };
 
@@ -106,10 +113,10 @@ for (const sw of SWIATY) {
     : (s.ligi.find((l) => /klasa b/i.test(l.nazwa)) ?? [...s.ligi].sort((a, b) => b.poziom - a.poziom)[0]);
   cisza(() => rozpocznijKariere(s, lg.kluby[1]));
   const t0 = performance.now();
-  const stan = new Map<string, { wiek?: number; rola?: string; kraj?: string; h: string; p: ParametryTwarzy }>();
+  const stan = new Map<string, { wiek?: number; rola?: string; kraj?: string; h: string; hist: string; p: ParametryTwarzy }>();
   const dnaId = new Map<string, number>();
   let przecieki = 0, bezCech = 0, kolizjeZCechami = 0, kolizjeHak = 0;
-  let porownan = 0, zmianBezPowodu = 0, urodzin = 0, maxKsztalt = 0, kolizje = 0, kolizjeStart = 0, realneZDanymi = 0, realnych = 0, niespojne = 0, sprawdzonych2d = 0;
+  let sladow = 0, porownan = 0, zmianBezPowodu = 0, urodzin = 0, maxKsztalt = 0, kolizje = 0, kolizjeStart = 0, realneZDanymi = 0, realnych = 0, niespojne = 0, sprawdzonych2d = 0;
   const kolizjePrzyklady: string[] = [], policzeni = new Set<string>(), realniZ = new Set<string>(), realneKlucze = new Set<string>();
   let d = 0, sezonow = 0;
   const kontrola = (koniec: boolean) => {
@@ -126,11 +133,12 @@ for (const sw of SWIATY) {
         if (c.id) { const a = dnaId.get(c.id); if (a != null && a !== c.osoba.dna) blad(`${lg.nazwa}: ${c.osoba.seed} (id ${c.id}) zmienił DNA w dniu ${d}`); dnaId.set(c.id, c.osoba.dna!); }
         const { p, h } = odcisk(c.osoba);
         const wiekEf = c.osoba.wiek ?? Math.floor(p.wiek); // wpis bez wieku (historia, kadry) — wiek z rejestru DNA (ta sama osoba się starzeje)
-        const st = stan.get(c.klucz);
+        const st = stan.get(c.klucz), hist = c.osoba.dna != null && historiaOsoby(c.osoba.dna) ? kluczHistorii(c.osoba.dna) : "";
         if (st) {
           porownan++;
           if (st.wiek === wiekEf && st.rola === c.osoba.rola && st.kraj === c.osoba.kraj) {
-            if (st.h !== h) { zmianBezPowodu++; if (zmianBezPowodu <= 5) { const rozne = Object.keys(p).filter((k) => JSON.stringify((p as unknown as Record<string, unknown>)[k]) !== JSON.stringify((st.p as unknown as Record<string, unknown>)[k])); blad(`${lg.nazwa}: ${c.osoba.seed} — inna twarz w dniu ${d} bez zmiany wieku/roli/kraju (${rozne.slice(0, 4).join(", ") || `klucz portretu: ${st.h.split("§")[1].slice(0, 300)} → ${h.split("§")[1].slice(0, 300)}`}; ${c.zrodlo ?? ""}${c.realny ? ", realny" : ""})`); } }
+            if (st.h !== h && tylkoSladUrazu(st, { p, h, hist })) sladow++;
+            else if (st.h !== h) { zmianBezPowodu++; if (zmianBezPowodu <= 5) { const rozne = Object.keys(p).filter((k) => JSON.stringify((p as unknown as Record<string, unknown>)[k]) !== JSON.stringify((st.p as unknown as Record<string, unknown>)[k])); blad(`${lg.nazwa}: ${c.osoba.seed} — inna twarz w dniu ${d} bez zmiany wieku/roli/kraju (${rozne.slice(0, 4).join(", ") || `klucz portretu: ${st.h.split("§")[1].slice(0, 300)} → ${h.split("§")[1].slice(0, 300)}`}; ${c.zrodlo ?? ""}${c.realny ? ", realny" : ""})`); } }
           } else if (st.wiek !== wiekEf) {
             urodzin++;
             const dk = Math.max(...KSZTALT.filter((m) => !(m === "nos_garb" && p.blizna === 3 && st.p.blizna !== 3)) /* złamany nos z kariery (historia urazów) ma zmienić garb nosa */.map((m) => Math.abs((st.p.morfy[m] ?? 0) - (p.morfy[m] ?? 0))));
@@ -140,7 +148,7 @@ for (const sw of SWIATY) {
           }
         }
         if (c.realny) realneKlucze.add(c.klucz);
-        stan.set(c.klucz, { wiek: wiekEf, rola: c.osoba.rola, kraj: c.osoba.kraj, h, p });
+        stan.set(c.klucz, { wiek: wiekEf, rola: c.osoba.rola, kraj: c.osoba.kraj, h, hist, p });
         // osoby generowane nie mogą być imiennikami realnych osób ani nosić ich cech (cechy tylko z flagi realna)
         const real = CECHY_REALNYCH[normNazwy(c.osoba.seed)];
         if (!c.realny && cechyRealne(c.osoba)) { przecieki++; if (przecieki <= 5) blad(`${lg.nazwa}: ${c.osoba.seed} — osoba generowana dostała cechy realnej osoby`); }
@@ -174,7 +182,7 @@ for (const sw of SWIATY) {
   }
   const dni = d;
   console.log(`\n── ${lg.nazwa} (poziom ${lg.poziom}), ${SEZONY} sez. = ${dni} dni gry, kontrola co ${CO} dni (${((performance.now() - t0) / 1000).toFixed(0)} s)`);
-  console.log(`  osób śledzonych: ${stan.size}; porównań dzień↔dzień: ${porownan}; zmian twarzy bez zmiany wieku/roli/kraju: ${zmianBezPowodu}`);
+  console.log(`  osób śledzonych: ${stan.size}; porównań dzień↔dzień: ${porownan}; zmian twarzy bez zmiany wieku/roli/kraju: ${zmianBezPowodu}; ślady urazów (nos, blizna): ${sladow}`);
   console.log(`  urodziny (zmiana wieku): ${urodzin}; największa zmiana kształtu twarzy po urodzinach: ${maxKsztalt.toFixed(3)}`);
   console.log(`  realne osoby w świecie: ${realnych} (z cechami z danych: ${realneZDanymi}, bez cech mimo flagi: ${bezCech}); generowani imiennicy realnych osób: ${kolizje} (w tym z cechami w danych: ${kolizjeZCechami})${kolizjePrzyklady.length ? " — " + kolizjePrzyklady.join(", ") : ""}; przecieki cech do generowanych: ${przecieki}`);
   console.log(`  spójność 2D ↔ 3D: ${sprawdzonych2d} sprawdzeń, niespójnych ${niespojne}`);

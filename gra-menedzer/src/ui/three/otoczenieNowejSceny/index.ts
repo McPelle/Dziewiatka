@@ -23,6 +23,7 @@ import { nowyRezyserTrybun } from "../otoczenieMeczu/rezyserTrybun";
 import { podlaczDzwiek3D } from "../../dzwiek/most3d";
 import { scena3DNadaje } from "../zdarzenia3d";
 import { oflagujTrybuny } from "../otoczenieMeczu/flagiKibicow";
+import type { Oprawa, PokazOprawy } from "../../../engine/oprawy";
 import type { PlotnaMeczu } from "../otoczenieMeczu/plotnaMlyna";
 import { barwyKlubu } from "../../../data/barwy";
 import { krokOpraw, oprawyMeczu } from "../otoczenieMeczu/oprawyKibicow";
@@ -89,9 +90,9 @@ export function otoczenieNowejSceny(k: KontekstOtoczenia): OtoczenieSceny | null
     ...(kbl?.kroki ?? []),
     () => { const kl = { dom: k.s.kluby[m.dom.klubId], gosc: k.s.kluby[m.gosc.klubId] }; flagi = pusto ? [] : oflagujTrybuny(root, { m, DL, SZ, uFlagi, herbDom, herbGosc, obrysMlyna, sektorGosci, ...(lekki ? { maks: { plot: 8, kije: 2 } } : {}), plotna: { stadion: k.stadion, lekki, ziarno: d.idM, barwyDom: barwyKlubu(kl.dom.nazwa), barwyGosc: barwyKlubu(kl.gosc.nazwa), klubDom: kl.dom.nazwa, klubGosc: kl.gosc.nazwa, miastoDom: kl.dom.miasto, miastoGosc: kl.gosc.miasto }, naPlotna: (p) => { plotna = p; } }); if (jakosc) ustawFlagi(...jakosc); },
     ...akcje.kroki,
-    () => { oprawy = oprawyMeczu(root, pusto ? [] : (m.oprawyPlan ?? []), { DL, SZ, herbDom, herbGosc, obrysMlyna }); },
+    () => { oprawy = oprawyMeczu(root, pusto ? [] : (m.oprawyPlan ?? []), { DL, SZ, herbDom, herbGosc, obrysMlyna, tkanina: { stadion: k.stadion, uCzas: uFlagi, noc: !!k.noc } }); },
     // race w wersji bez światła punktowego: światło włączane z racami zmieniałoby liczbę świateł sceny (przebudowa shaderów, koszt piksela)
-    () => { if (!pusto) { race = stworzRace(pozycjeRac(lekki ? 24 : 60, obrysMlyna(), DL, SZ), lekki, { swiatlo: false, noc: !!k.noc }); race.grupa.visible = false; root.add(race.grupa); } },
+    () => { if (!pusto) { race = stworzRace(pozycjeRac(lekki ? 24 : 60, obrysMlyna(), DL, SZ), lekki, { swiatlo: false, noc: !!k.noc }); race.ustawIle(Math.max(6, Math.round((m.kultura?.dom.pirotechnika ?? 0.5) * 70))); race.grupa.visible = false; root.add(race.grupa); } },
     () => {
       rezTryb = pusto || !trybuny ? null : nowyRezyserTrybun(d.otoP, dnaTla("inna", d.idM, 7));
       // dźwięk boiska i reakcje trybun ze zdarzeń 3D (dzwiek/most3d — ten sam most co Mecz3D): nowa scena nadaje zdarzenia (szynaZdarzen),
@@ -100,7 +101,7 @@ export function otoczenieNowejSceny(k: KontekstOtoczenia): OtoczenieSceny | null
       // druga scena powtórki akcji nad meczem (sesja 4: KontekstOtoczenia.powtorkaAkcji) — bez dźwięku, inaczej dublowałaby mecz pod spodem;
       // gwizdki sędziego gra sama scena (gwizdek rdzenia) — ze scenariuszy reakcji bez gwizdków
       if (!(k as { powtorkaAkcji?: boolean }).powtorkaAkcji) { const od = podlaczDzwiek3D({ derby, bezGwizdka: true }); scena3DNadaje(true); odpDzwiek = () => { od(); scena3DNadaje(false); }; }
-      try { (globalThis as { __otoczenieNowejSceny?: unknown }).__otoczenieNowejSceny = { stan: () => ({ ...ludzie!.stan(), plotna: plotna?.stan(), kibiceZBliska: kbl?.stan(), akcje: { ...akcje.stan(), raceT: +raceT.toFixed(1), raceZa: +raceZa.toFixed(1), interwencja: interwencja?.toArray() }, oprawy: oprawy.length, race: !!race, raceT, flagi: root.children.length, trybuny: rezTryb?.log.slice(-10) ?? null }), srodki: (x: typeof srodki) => { srodki = x; srodkiT = 60; odpal(30, 1); }, wymus: (typ: string) => typ === "rozgrzewka" ? ludzie!.wymusRozgrzewke() : typ === "race" ? void (raceT = 600) : typ === "jakoscOprawy" ? (k.stadion.userData.oprawaStadionu as { ustawJakosc?: (j: number, l: boolean) => void } | undefined)?.ustawJakosc?.(3, false) : rezTryb?.wymus(typ) }; } catch { /* diagnostyka */ }
+      try { (globalThis as { __otoczenieNowejSceny?: unknown }).__otoczenieNowejSceny = { stan: () => ({ ...ludzie!.stan(), plotna: plotna?.stan(), kibiceZBliska: kbl?.stan(), akcje: { ...akcje.stan(), raceT: +raceT.toFixed(1), raceZa: +raceZa.toFixed(1), interwencja: interwencja?.toArray() }, oprawy: oprawy.length, race: !!race, raceT, flagi: root.children.length, trybuny: rezTryb?.log.slice(-10) ?? null }), srodki: (x: typeof srodki) => { srodki = x; srodkiT = 60; odpal(30, 1); }, oprawa: (o: Oprawa) => { oprawy.push(...oprawyMeczu(root, [{ o, sektor: "gospodarzy", min: m.min } as PokazOprawy], { DL, SZ, herbDom, herbGosc, obrysMlyna, tkanina: { stadion: k.stadion, uCzas: uFlagi, noc: !!k.noc } })); }, sekt: () => oprawy.map((x) => x.sekt?.stan() ?? null), race: (n: number) => { race?.ustawIle(n); raceT = 40; }, wymus: (typ: string) => typ === "rozgrzewka" ? ludzie!.wymusRozgrzewke() : typ === "race" ? void (raceT = 600) : typ === "jakoscOprawy" ? (k.stadion.userData.oprawaStadionu as { ustawJakosc?: (j: number, l: boolean) => void } | undefined)?.ustawJakosc?.(3, false) : rezTryb?.wymus(typ) }; } catch { /* diagnostyka */ }
     },
   ];
   let nastepny = 0;
@@ -136,7 +137,7 @@ export function otoczenieNowejSceny(k: KontekstOtoczenia): OtoczenieSceny | null
         interwencja = new THREE.Vector3(xSek, 0, Math.sign(zSek) * (SZ / 2 + 5)); interwencjaT = inc.opanowany ? 6 : 10;
       }
       if (interwencjaT > 0 && interwencja) { interwencjaT -= dt; ludzie.kordon(interwencja, dt); } else ludzie.kordon(null, dt);
-      krokOpraw(oprawy, mL, dt, kam, (x) => { napiecieSektora(x.p.sektor === "gosci" ? "gosc" : "dom", 0.8); if (x.p.o.pirotechnika && race) { const pr = (x.p.o as Partial<OprawaGen>).render?.pirotechnika; srodki = pr ? { dym: pr.dym, stroboskopy: pr.stroboskopy } : undefined; odpal(8, 6); } /* sektorówka nad sektorem, płótno schodzi, dopiero race */ });
+      krokOpraw(oprawy, mL, dt, kam, (x, zRacami) => { napiecieSektora(x.p.sektor === "gosci" ? "gosc" : "dom", 0.8); if (zRacami && x.p.o.pirotechnika && race) { const pr = (x.p.o as Partial<OprawaGen>).render?.pirotechnika; srodki = pr ? { dym: pr.dym, stroboskopy: pr.stroboskopy } : undefined; odpal(14, 2); } /* sektorówka nad sektorem, płótno schodzi, dopiero race */ });
       // zmiany w niższych ligach: kierownik podnosi ręczną tabliczkę (z tablicą elektroniczną — sędzia techniczny)
       while (ostZmian < (mL.zmianyLog?.length ?? 0)) { const x = mL.zmianyLog[ostZmian++]; if (d.otoP.tablicaZmian === "reczna") ludzie.tabliczka(x.klubId === mL.dom.klubId ? "dom" : "gosc", String(k.s.zawodnicy[x.schodzi]?.numer ?? ""), String(k.s.zawodnicy[x.wchodzi]?.numer ?? "")); }
       if (raceZa > 0) { raceZa -= dt; if (raceZa <= 0) { raceT = Math.max(raceT, raceNa); raceNa = 0; } }
