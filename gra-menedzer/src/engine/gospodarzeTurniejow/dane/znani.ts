@@ -1,4 +1,4 @@
-// Gospodarze ZNANI (wybrani lub ogłoszeni) — stan wiedzy z 4.12.2026. Źródła w polu `zrodlo` (tylko dane, nigdy UI).
+// Gospodarze ZNANI (wybrani lub ogłoszeni) — stan wiedzy z 30.12.2026. Źródła w polu `zrodlo` (tylko dane, nigdy UI).
 // Edycje bez ogłoszonego gospodarza generuje generator.ts (zasady federacji). Historia gospodarzy — do oceny
 // „kraj nie organizuje często” i rotacji (kody FIFA; RFN → GER, Jugosławia → SRB).
 import type { KluczT, Stadion, Znany } from "../typy";
@@ -56,11 +56,11 @@ export const ZNANI: Partial<Record<KluczT, Record<number, Znany>>> = {
     2032: { kraje: ["ITA", "TUR"], decyzja: "2023-10-10", auto: "brak", uwaga: "Gospodarze bez gwarancji udziału — grają w eliminacjach.", zrodlo: "UEFA ExCo 10.10.2023; zasada awansu gospodarzy — polecenie użytkownika (en.wikipedia bez przypisu podaje awans z urzędu)" },
   },
   euk: { 2025: { kraje: ["SUI"], decyzja: "2023-04-03", zrodlo: "UEFA" }, 2029: { kraje: ["GER"], decyzja: "2025-12-03", zrodlo: "uefa.com 'germany to host uefa women's euro 2029'" } },
-  lnf: { 2025: { kraje: ["GER"], decyzja: "2024-12", zrodlo: "UEFA — zwycięzca ćwierćfinału Włochy–Niemcy gospodarzem" }, 2027: { kraje: [], kandydaci: [["ESP"], ["FRA"]], decyzja: "2026-12-06", uwaga: "Gospodarzem zwycięzca ćwierćfinału Hiszpania–Francja.", zrodlo: "en.wikipedia 2027 UEFA Nations League Finals (host: Spain or France, ExCo 6.12.2026)" } },
+  lnf: { 2025: { kraje: ["GER"], decyzja: "2024-12", zrodlo: "UEFA — zwycięzca ćwierćfinału Włochy–Niemcy gospodarzem" }, 2027: { kraje: [], kandydaci: [["ENG"], ["ESP"], ["FRA"]], decyzja: "2026-12-07", uwaga: "Gospodarzem Anglia, jeśli wygra ćwierćfinał z Norwegią; w przeciwnym razie zwycięzca ćwierćfinału Hiszpania–Francja.", zrodlo: "en.wikipedia 2027 UEFA Nations League Finals (host: Spain or France, ExCo 6.12.2026)" } },
   meu21: {
     2025: { kraje: ["SVK"], decyzja: "2022", zrodlo: "UEFA" },
     2027: { kraje: ["ALB", "SRB"], decyzja: "2024", zrodlo: "uefa.com 'albania and serbia to host 2027 under-21 euro'" },
-    2029: { kraje: [], kandydaci: [["ESP"], ["AUT"]], decyzja: "2026-12-06", zrodlo: "rfef.es 'Spain will bid to host the 2029 UEFA European Under 21 Championship'; kandydatura Austrii (dailysports.net); decyzja UEFA 6.12.2026" },
+    2029: { kraje: ["AUT"], decyzja: "2026-12-07", zrodlo: "uefa.com 'Austria to host 2029 U21 EURO final tournament' (Belfast); figc.it" },
   },
   meu19: {
     2026: { kraje: ["WAL"], decyzja: "2024", zrodlo: "UEFA" },
@@ -71,8 +71,8 @@ export const ZNANI: Partial<Record<KluczT, Record<number, Znany>>> = {
     2026: { kraje: ["EST"], decyzja: "2024", zrodlo: "UEFA" }, 2027: { kraje: ["LVA"], decyzja: "2024", zrodlo: "UEFA" },
     2028: { kraje: ["LTU"], decyzja: "2025-12-03", zrodlo: "uefa.com 'lithuania and moldova to host u17 euro'" }, 2029: { kraje: ["MDA"], decyzja: "2025-12-03", zrodlo: "jw." },
   },
-  meu19k: { 2028: { kraje: ["POR"], decyzja: "2025-12-03", zrodlo: "theportugalnews.com 08.12.2025" }, 2029: { kraje: ["ITA"], decyzja: "2025-12-03", zrodlo: "figc.it" } },
-  meu17k: { 2028: { kraje: ["BEL"], decyzja: "2025-12-03", zrodlo: "uefa.com 'belgium and turkiye to host wu17 euro'" }, 2029: { kraje: ["TUR"], decyzja: "2025-12-03", zrodlo: "jw." } },
+  meu19k: { 2026: { kraje: ["BIH"], decyzja: "2023-09-26", zrodlo: "uefa.com 'bosnia-herzegovina and hungary to host women s u19 euro'" }, 2027: { kraje: ["HUN"], decyzja: "2023", zrodlo: "jw." }, 2028: { kraje: ["POR"], decyzja: "2025-12-03", zrodlo: "theportugalnews.com 08.12.2025" }, 2029: { kraje: ["ITA"], decyzja: "2025-12-03", zrodlo: "figc.it" } },
+  meu17k: { 2026: { kraje: ["NIR"], decyzja: "2023-09-26", zrodlo: "uefa.com 'Northern Ireland and Finland to host Women's U17 EURO in 2026 and 2027'" }, 2027: { kraje: ["FIN"], decyzja: "2023-09-26", zrodlo: "jw." }, 2028: { kraje: ["BEL"], decyzja: "2025-12-03", zrodlo: "uefa.com 'belgium and turkiye to host wu17 euro'" }, 2029: { kraje: ["TUR"], decyzja: "2025-12-03", zrodlo: "jw." } },
   spuefa: {
     2026: { kraje: ["AUT"], miasto: "Salzburg", stadiony: [S("Red Bull Arena", "Salzburg", 30188)], decyzja: "2025", zrodlo: "uefa.com Super Cup — ExCo Tirana" },
     2027: { kraje: ["NED"], miasto: "Amsterdam", stadiony: [S("Johan Cruijff ArenA", "Amsterdam", 55865)], decyzja: "2026-09-15", zrodlo: "uefa.com '2027 and 2028 super cup venues confirmed'" },
@@ -98,6 +98,8 @@ export const ZNANI: Partial<Record<KluczT, Record<number, Znany>>> = {
     2028: { kraje: ["USA"], decyzja: "2026-11-24", uwaga: "16 drużyn: 10 z CONMEBOL i 6 z CONCACAF; Ekwador, następny w kolejce rotacji, znów czeka.", zrodlo: "concacaf.com 'CONMEBOL and Concacaf extend strategic partnership to jointly organize Copa América 2028 in the United States' (24.11.2026)" },
   },
   sudu20: { 2027: { kraje: ["COL"], decyzja: "2026-11-03", stadiony: [S("Estadio Atanasio Girardot", "Medellín", 40943), S("Polideportivo Sur", "Envigado", 12000)], zrodlo: "elnacional.com, eltiempo.com 03.11.2026 (Medellín, Envigado)" } },
+  sudu17: { 2027: { kraje: ["PAR"], decyzja: "2026-12-01", zrodlo: "CONMEBOL — kalendarz 2027 (publimetro.co, derechadiario.com.ar)" } },
+  preo: { 2027: { kraje: ["ECU"], decyzja: "2026-12-01", zrodlo: "CONMEBOL — elcomercio.com, primicias.ec, vistazo.com" } },
   pna: {
     2025: { kraje: ["MAR"], decyzja: "2023-09-27", zrodlo: "CAF ExCo 27.09.2023" },
     2027: { kraje: ["KEN", "TAN", "UGA"], decyzja: "2023-09-27", zrodlo: "CAF ExCo 27.09.2023 (Pamoja)" },
@@ -109,8 +111,8 @@ export const ZNANI: Partial<Record<KluczT, Record<number, Znany>>> = {
   pa: { 2023: { kraje: ["QAT"], decyzja: "2022-10-17", zrodlo: "AFC" }, 2027: { kraje: ["KSA"], decyzja: "2023-02-01", zrodlo: "AFC Congress Manama 01.02.2023" } },
   pau23: { 2026: { kraje: ["KSA"], decyzja: "2024", zrodlo: "AFC" }, 2028: { kraje: ["JPN"], decyzja: "2026-07-30", zrodlo: "the-afc.com 'Japan to host AFC U23 Asian Cup 2028'" } },
   pau20: { 2025: { kraje: ["CHN"], decyzja: "2024", zrodlo: "AFC" }, 2027: { kraje: ["CHN"], decyzja: "2025-12-03", zrodlo: "en.wikipedia 2027 AFC U-20 Asian Cup" } },
-  pau17: { 2026: { kraje: ["KSA"], decyzja: "2024", zrodlo: "AFC" }, 2027: { kraje: ["UZB"], decyzja: "2026-07-30", zrodlo: "the-afc.com (prawa przeniesione na Uzbekistan)" } },
-  gc: { 2025: { kraje: ["USA", "CAN"], decyzja: "2024", zrodlo: "CONCACAF" } },
+  pau17: { 2028: { kraje: ["KSA"], decyzja: "2024", zrodlo: "the-afc.com 'Saudi Arabia recommended as host of AFC U17 Asian Cup from 2026 to 2028'" }, 2029: { kraje: ["KSA"], decyzja: "2026-07-30", zrodlo: "AFC ExCo 30.07.2026 (daryo.uz, kun.uz)" }, 2026: { kraje: ["KSA"], decyzja: "2024", zrodlo: "AFC" }, 2027: { kraje: ["UZB"], decyzja: "2026-07-30", zrodlo: "the-afc.com (prawa przeniesione na Uzbekistan)" } },
+  gc: { 2027: { kraje: ["USA", "CAN"], decyzja: "2026-12-10", stadiony: [S("AT&T Stadium", "Arlington", 80000, "USA"), S("Reliant Stadium", "Houston", 72000, "USA"), S("Empower Field at Mile High", "Denver", 76125, "USA"), S("M&T Bank Stadium", "Baltimore", 71008, "USA"), S("Levi's Stadium", "Santa Clara", 68500, "USA"), S("Allegiant Stadium", "Las Vegas", 65000, "USA"), S("State Farm Stadium", "Glendale", 63400, "USA"), S("Snapdragon Stadium", "San Diego", 35000, "USA"), S("BMO Field", "Toronto", 45000, "CAN"), S("TQL Stadium", "Cincinnati", 26000, "USA")], uwaga: "18 stadionów w USA i Kanadzie; finał 11.07.2027 w Arlington.", zrodlo: "concacaf.com, ussoccer.com (XII 2026) — lista 18 obiektów" }, 2025: { kraje: ["USA", "CAN"], decyzja: "2024", zrodlo: "CONCACAF" } },
   concu20: { 2026: { kraje: ["MEX"], decyzja: "2025", stadiony: [S("Estadio Universitario BUAP", "Puebla", 19283), S("Estadio Cuauhtémoc", "Puebla", 51726), S("Estadio Banorte", "Meksyk", 83000)], zrodlo: "concacaf.com 'Mexico named host of 2026 Concacaf U-20 Championship'" } },
   ofc: { 2024: { kraje: ["VAN"], decyzja: "2023", zrodlo: "OFC" } },
   ofcu16: { 2027: { kraje: ["SOL"], decyzja: "2026-04-24", zrodlo: "oceaniafootball.com 'Hosts confirmed for 2027 OFC competitions'" } },

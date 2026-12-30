@@ -576,10 +576,12 @@ function mankiet(dane: unknown, m: THREE.Material): THREE.Material {
 }
 
 /** 2.3.0: numer i nazwisko w tkaninie koszulki (nadrukKoszulki.NADRUK_GLSL) — plecy i numer z przodu. */
-function nadrukTSL(N: { tex: THREE.Texture; tyl: THREE.Vector4; przod: THREE.Vector4; pas: THREE.Vector2; kolor: THREE.Color; obwodka: THREE.Color; waga: { value: number } } | undefined, c: W, p: W, sila: W): void {
+function nadrukTSL(N: { tex: THREE.Texture; tyl: THREE.Vector4; przod: THREE.Vector4; pas: THREE.Vector2; kolor: THREE.Color; obwodka: THREE.Color; waga: { value: number }; ramka: THREE.Vector4; kolorRamki: THREE.Color } | undefined, c: W, p: W, sila: W): void {
   if (!N) return; const maska = (u: W, v: W): W => texture(N.tex as never, vec2(u, v)).rg;
   const w0 = (q: W): W => step(abs(q.sub(0.5)), 0.5), uT: W = sub(0.5, p.x.sub(N.tyl.x).div(N.tyl.z)), vT: W = float(N.tyl.y).sub(p.y).div(N.tyl.w);
   let m: W = maska(uT, vT).mul(w0(uT)).mul(w0(vT)).mul(sub(1.0, smoothstep(-0.045, -0.02, p.z)));
+  { const R: W = zU({ value: N.ramka }), q: W = abs(vec2(p.x.sub(N.tyl.x), p.y.sub(R.y.add(R.z).mul(0.5)))).sub(vec2(R.x, R.y.sub(R.z).mul(0.5))).add(R.w), o: W = length(max(q, 0.0)).add(min(max(q.x, q.y), 0.0)).sub(R.w); // jednolite pole na koszulce we wzory
+    const f: W = step(0.001, R.x).mul(sub(1.0, smoothstep(-0.045, -0.02, p.z))).mul(sub(1.0, smoothstep(-0.6, 0.6, o.div(max(fwidth(o), 1e-5))))).toVar(); c.assign(mix(c, zU({ value: N.kolorRamki }), f.mul(zU(N.waga)).mul(sila))); m = vec2(m.x, m.y.mul(sub(1.0, f))); }
   if (N.przod.z > 0) { const v: W = float(N.przod.y).sub(p.y).div(N.przod.w); m = m.add(maska(add(0.5, p.x.sub(N.przod.x).div(N.przod.z)), v).mul(smoothstep(0.02, 0.045, p.z)).mul(step(N.pas.x, v)).mul(step(v, N.pas.y))); }
   const w: W = zU(N.waga).mul(sila); c.assign(mix(mix(c, zU({ value: N.obwodka }), min(m.y.mul(w), 1.0)), zU({ value: N.kolor }), min(m.x.mul(w), 1.0)));
 }
@@ -907,6 +909,7 @@ function strojLod(dane: unknown, m: THREE.Material): THREE.Material {
       nadrukTSL(d.nadruk, c, p, float(1.0));
       If(wzL.lessThan(1.17), () => { c.assign(uKolL); }).ElseIf(ax.greaterThan(0.236).and(dot(vec3(ax, p.y, p.z).sub(vec3(0.236, 1.511, 0.024)), vec3(0.653, -0.757, -0.011)).greaterThan(uLamS)), () => { c.assign(uLamL); });
     });
+    if (m.userData.uSdProg) { const cz: W = varying(attribute("_czesc", "float")); return select(abs(cz.sub(6.0)).lessThan(0.2).and(p.y.greaterThan(zU(m.userData.uSdProg))), vec4(zU(m.userData.uSdSk), 1.0), vec4(c.mul(materialColor.rgb), materialColor.a)); } // opuszczony getr (strojDaleki3d); fałdy z daleka tylko w WebGL
     return vec4(c.mul(materialColor.rgb), materialColor.a);
   })();
   return n;
@@ -956,9 +959,9 @@ function plamyTSL(c: W, pz: W, nz: W, bt: THREE.Texture, P: THREE.Vector4[], R: 
     c.assign(mix(c, select(Ri.x.lessThan(0.5), mix(tr, tr.mul(0.62), jad.mul(0.7)), select(Ri.x.lessThan(1.5), bl, pi)), mm.mul(select(Ri.x.lessThan(0.5), 0.82, 0.92))));
     // krew: strużka na skórze (R.w = 1) i krople w materiale (R.w = 2) — lustro GLSL_PLAMA
     const q: W = vec2(pz.x.sub(Pi.x), Pi.y.sub(pz.y)).div(Pi.w), kr: W = step(2.5, Ri.x).mul(step(abs(pz.z.sub(Pi.z)), 0.06)).mul(Ri.y), s: W = Ri.z.mul(6.283), st: W = select(Ri.z.greaterThan(0.5), 1.0, -1.0), dr: W = texture(bt, bq.mul(vec2(61.0, 37.0)).add(Ri.z)).g;
-    const L: W = fr(Ri.z.mul(7.3)).mul(16.0).add(14.0), t: W = q.y.div(L).clamp(0.0, 1.0), cx: W = sin(q.y.mul(0.42).add(s)).sub(sin(s)).mul(0.6).add(st.mul(t).mul(1.3)), hw: W = mix(0.85, 0.5, t).mul(dr.mul(0.7).add(0.65)).add(smoothstep(0.86, 0.97, t).mul(0.4));
-    const k1: W = max(smoothstep(hw, hw.mul(0.55), abs(q.x.sub(cx))).mul(smoothstep(-0.5, 0.0, q.y)).mul(smoothstep(L.add(0.5), L.sub(0.2), q.y)), smoothstep(1.25, 0.8, length(q.mul(vec2(1.0, 1.35))).add(dr.sub(0.5).mul(0.5))));
-    const r1: W = smoothstep(1.0, 0.1, length(q.sub(vec2(st.mul(3.4), L.mul(0.35))).div(vec2(4.2, 1.9)))).mul(smoothstep(0.3, 0.75, dr)).mul(0.6), skora: W = kr.mul(step(Ri.w, 1.5));
+    const L: W = fr(Ri.z.mul(7.3)).mul(16.0).add(14.0), t: W = q.y.div(L).clamp(0.0, 1.0), cx: W = sin(q.y.mul(0.42).add(s)).sub(sin(s)).mul(0.6).add(st.mul(t).mul(1.3)), hw: W = mix(0.95, 0.42, t).mul(dr.mul(1.35).add(0.3)).mul(sin(q.y.mul(0.9).add(s.mul(3.0))).mul(0.4).add(0.75)).add(smoothstep(0.88, 0.97, t).mul(0.35));
+    const k1: W = max(smoothstep(hw, hw.mul(0.55), abs(q.x.sub(cx))).mul(smoothstep(-0.5, 0.0, q.y)).mul(smoothstep(L.add(0.5), L.sub(0.2), q.y)), smoothstep(1.3, 0.6, length(vec2(q.x.mul(0.55).add(q.y.mul(0.5).mul(st)), q.y.mul(1.5).sub(q.x.mul(0.35).mul(st)))).add(dr.sub(0.5).mul(1.5))).mul(step(Ri.w, 1.1)));
+    const r1: W = smoothstep(1.0, 0.1, length(q.sub(vec2(st.mul(3.4), L.mul(0.35))).div(vec2(4.2, 1.9)))).mul(smoothstep(0.3, 0.75, dr)).mul(0.75), skora: W = kr.mul(step(Ri.w, 1.5));
     c.assign(mix(c, c.mul(vec3(0.85, 0.3, 0.26)).add(vec3(0.04, 0.0, 0.0)), r1.mul(skora))); c.assign(mix(c, mix(vec3(0.085, 0.004, 0.004), vec3(0.27, 0.008, 0.006), smoothstep(0.45, 0.95, k1)), smoothstep(0.05, 0.5, k1).mul(0.93).mul(skora)));
     let k2: W = float(0.0); for (let j = 0; j < 6; j++) { const h1: W = fr(sin(s.mul(7.7).add(j * 12.99)).mul(437.58)), h2: W = fr(sin(s.mul(3.1).add(j * 78.23)).mul(915.71)), h3: W = fr(sin(s.mul(5.3).add(j * 39.35)).mul(271.13)), d: W = q.sub(vec2(h1.sub(0.5).mul(1.7), h2.mul(2.4).sub(0.6))).mul(vec2(1.0, 0.8)), r: W = h3.mul(h3).mul(0.17).add(0.07);
       k2 = max(k2, smoothstep(r.mul(1.5), r.mul(0.45), length(d).add(dr.sub(0.5).mul(r).mul(0.7))).mul(h1.mul(0.35).add(0.65))); }

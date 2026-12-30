@@ -4,6 +4,7 @@
 // centymetrów, tylko sąsiedzi po tej samej stronie materiału), pierś koszulki bazowej jest gładka, a dolny brzeg prosty. Ciało bez stroju zostaje bez zmian.
 // Podpięcie: pilkarzModel (gladkiStroj — po luznyStroj, przed gęstą siatką koszulki; nogawkaOsoby — na klonie osoby), zasoby/tkaniny (GLSL_BRZEG_4K), bielizna3d (uBzNog).
 import * as THREE from "three";
+import { RABEK_KOSZULKI } from "./rabekKoszulki";
 import { BIODRO, DLUGOSC_UDA, KOLANO, KROJ_SPODENEK } from "./krojStroju";
 import { koszulkaHD } from "./koszulkaHD";
 
@@ -47,7 +48,9 @@ function gladkieMorfy(g: THREE.BufferGeometry, s: Siec, ile: (x: number, y: numb
 }
 
 /** Wysokość dolnego brzegu koszulki w spoczynku (m). */
-export const BRZEG_KOSZULKI = 0.9755;
+export const BRZEG_KOSZULKI = RABEK_KOSZULKI;
+/** Wysokość dolnego pierścienia w siatce z modelu — po niej rozpoznaje się brzeg, zanim zostanie wyrównany. */
+const BRZEG_SIATKI = 0.9755;
 /** Odległość od brzegu wzdłuż tkaniny (m) + 1 w atrybucie `aBrzeg` — tę samą wartość mają wszystkie budowy ciała i długości nogawki (szwy trzymają się brzegu). */
 function atrybutBrzegu(g: THREE.BufferGeometry, d: (i: number, y: number, x: number) => number): void { const P = g.getAttribute("position") as Atr, A = new Float32Array(P.count); for (let i = 0; i < P.count; i++) A[i] = 1 + d(i, P.getY(i), P.getX(i)); g.setAttribute("aBrzeg", new THREE.BufferAttribute(A, 1)); }
 
@@ -60,7 +63,7 @@ export function gladkiStroj(scena: THREE.Object3D): void {
     if (s) { gladkieMorfy(ko, s, dekolt, bud(mK)); // pierś i brzuch siatki bazowej: tylko wzdłuż normalnej, bez rękawów i dekoltu
       const b = siec(ko, () => true, (x, y) => 0.027 * tors(x, y)), P = (ko.getAttribute("position") as THREE.BufferAttribute).clone();
       if (b) { const o = gladz(b, b.P), sr = new Map<number, [number, number, number, number]>(), ix = ko.getIndex()!; // kolec pod brzegiem (tył, środek): punkt wewnętrzny poniżej brzegu → średnia sąsiadów
-        for (let t = 0; t < ix.count; t += 3) { const v = [b.id[ix.getX(t)], b.id[ix.getX(t + 1)], b.id[ix.getX(t + 2)]]; for (const q of v) if (!b.brzeg[q] && b.P[q * 3 + 1] < BRZEG_KOSZULKI - 0.002) for (const w of v) if (w !== q) { const r = sr.get(q) ?? sr.set(q, [0, 0, 0, 0]).get(q)!; r[0] += b.P[w * 3]; r[1] += Math.max(BRZEG_KOSZULKI + 0.001, b.P[w * 3 + 1]); r[2] += b.P[w * 3 + 2]; r[3]++; } }
+        for (let t = 0; t < ix.count; t += 3) { const v = [b.id[ix.getX(t)], b.id[ix.getX(t + 1)], b.id[ix.getX(t + 2)]]; for (const q of v) if (!b.brzeg[q] && b.P[q * 3 + 1] < BRZEG_SIATKI - 0.002) for (const w of v) if (w !== q) { const r = sr.get(q) ?? sr.set(q, [0, 0, 0, 0]).get(q)!; r[0] += b.P[w * 3]; r[1] += Math.max(BRZEG_KOSZULKI + 0.001, b.P[w * 3 + 1]); r[2] += b.P[w * 3 + 2]; r[3]++; } }
         for (let i = 0; i < P.count; i++) { const v = b.id[i], q = v * 3, r = sr.get(v); if (r) { P.setXYZ(i, r[0] / r[3], r[1] / r[3], r[2] / r[3]); continue; } const x = b.P[q], y = b.P[q + 1], z = b.P[q + 2], nx = b.N[q], ny = b.N[q + 1], nz = b.N[q + 2], w = (o[q] - x) * nx + (o[q + 1] - y) * ny + (o[q + 2] - z) * nz; let Y = y + ny * w; if (b.brzeg[v] && y < 1.05) Y = BRZEG_KOSZULKI; P.setXYZ(i, x + nx * w, Y, z + nz * w); } }
       ko.setAttribute("position", P); }
     atrybutBrzegu(ko, (_, y, x) => (y < 1.3 && Math.abs(x) < 0.26 ? Math.max(0, y - BRZEG_KOSZULKI) : 1)); if (s) { rantKoszulki(ko, s); rantRekawow(ko, s); } }
@@ -89,7 +92,7 @@ const kat = (x: number, z: number) => Math.atan2(x, z - SRZ), zKola = (T: Float3
  *  wewnętrzny idzie za nim o stałą grubość; wagi i morfy wewnętrznego jak zewnętrznego (warga nie rozchyla się w ruchu). */
 function rantKoszulki(g: THREE.BufferGeometry, s: Siec): void {
   const P = g.getAttribute("position") as Atr, B = g.getAttribute("aBrzeg") as THREE.BufferAttribute, J = g.getAttribute("skinIndex") as Atr | undefined, W = g.getAttribute("skinWeight") as Atr | undefined, zew: { a: number; r: number; i: number }[] = [], wew: number[] = [], widz = new Set<number>();
-  for (let i = 0; i < P.count; i++) { const y = P.getY(i), x = P.getX(i), v = s.id[i]; if (y > 1 || Math.abs(x) > 0.26) continue; if (s.brzeg[v]) { wew.push(i); continue; } if (y < BRZEG_KOSZULKI + 0.0006) { B.setX(i, 1); if (!widz.has(v)) { widz.add(v); zew.push({ a: kat(x, P.getZ(i)), r: Math.hypot(x, P.getZ(i) - SRZ), i }); } } } if (zew.length < 24) return;
+  for (let i = 0; i < P.count; i++) { const y = P.getY(i), x = P.getX(i), v = s.id[i]; if (y > 1 || Math.abs(x) > 0.26) continue; if (s.brzeg[v]) { wew.push(i); continue; } if (y < BRZEG_SIATKI + 0.0006) { B.setX(i, 1); if (!widz.has(v)) { widz.add(v); zew.push({ a: kat(x, P.getZ(i)), r: Math.hypot(x, P.getZ(i) - SRZ), i }); } } } if (zew.length < 24) return;
   const krz = (k: number, d: (i: number, r: number) => number[]) => { const T = new Float32Array(KR * k), D = zew.map((q) => d(q.i, q.r)); for (let b = 0; b < KR; b++) { let w = 0; const o = new Array<number>(k).fill(0); zew.forEach((q, j) => { const u = Math.atan2(Math.sin(q.a - (b / KR) * PI2), Math.cos(q.a - (b / KR) * PI2)) / 0.085; if (u * u > 14) return; const h = Math.exp(-u * u); w += h; for (let c = 0; c < k; c++) o[c] += D[j][c] * h; }); for (let c = 0; c < k; c++) T[b * k + c] = w > 0 ? o[c] / w : 0; } return T; };
   const m = new Map<number, Float32Array>(); ((g.morphAttributes.position ?? []) as Atr[]).forEach((a, nr) => { let mx = 0; for (const q of zew) mx = Math.max(mx, Math.abs(a.getX(q.i)), Math.abs(a.getY(q.i)), Math.abs(a.getZ(q.i))); if (mx > 4e-4) m.set(nr, krz(3, (i) => [a.getX(i), a.getY(i), a.getZ(i)])); });
   for (const i of wew) { const x = P.getX(i), z = P.getZ(i), a = kat(x, z); let b = 9, k = 0; for (const q of zew) { const d = Math.abs(Math.atan2(Math.sin(q.a - a), Math.cos(q.a - a))); if (d < b) { b = d; k = q.i; } } B.setX(i, 1 - RANT); if (J && W) for (let c = 0; c < 4; c++) { J.setComponent(i, c, J.getComponent(k, c)); W.setComponent(i, c, W.getComponent(k, c)); } }
@@ -191,12 +194,14 @@ function nogawka(g: THREE.BufferGeometry, czesc: number, R: Promien, Rs: Promien
 // ————————————————————————————— dół koszulki na podniesionym udzie —————————————————————————————
 /** Dół koszulki był przypięty do uda jak spodenki (waga do 0,8), więc przy podniesionej nodze zwijał się pod nogawkę i spodenki wychodziły przez materiał. Tkanina wisi teraz głównie na
  *  miednicy, a shader (GLSL_UDO_4K) kładzie ją na udzie. Atrybut `aUdo` = 1 + odstęp koszulki od spodenek w spoczynku (m); 0 — wierzchołek bez korekty. */
+/** Część wagi ud, którą dół koszulki oddaje miednicy (kurtki i marynarki biorą ją z powrotem: odziez4k.wagiUd). */
+const ODDANE = 0.6;
 function dolNaUdzie(m: THREE.SkinnedMesh, czesc: number, Rs: Promien): void {
   const g = m.geometry, P = g.getAttribute("position") as Atr, C = g.getAttribute("_czesc") as Atr | undefined, J = g.getAttribute("skinIndex") as Atr | undefined, W = g.getAttribute("skinWeight") as Atr | undefined, A = new Float32Array(P.count); if (g.getAttribute("aUdo") || !J || !W || (czesc >= 0 && !C)) return;
   const ix = (n: string) => m.skeleton.bones.findIndex((b) => b.name === n), mi = ix("pelvis"), ud = [ix("thigh_l"), ix("thigh_r")], j = [0, 0, 0, 0], w = [0, 0, 0, 0];
   for (let i = 0; i < P.count; i++) { const x = Math.abs(P.getX(i)), y = P.getY(i), z = P.getZ(i); if (y > 1.32 || x > 0.27 || (czesc >= 0 && Math.round(C!.getX(i)) !== czesc)) continue; const t = BIODRO.y - y, qx = x - BIODRO.x - OX * t, qz = z - BIODRO.z - OZ * t; A[i] = 1 + Math.max(0.004, Math.hypot(qx, qz) - Rs(Math.atan2(qz, qx), Math.min(0.92, Math.max(0.8, y))));
-    if (mi < 0) continue; let oddane = 0, slot = -1, wolny = -1; for (let c = 0; c < 4; c++) { j[c] = J.getComponent(i, c); w[c] = W.getComponent(i, c); if (ud.includes(j[c])) { const d = w[c] * 0.6; w[c] -= d; oddane += d; } if (j[c] === mi && w[c] > 0) slot = c; else if (w[c] <= 0) wolny = c; } if (!oddane) continue; if (slot < 0 && wolny < 0) continue; if (slot < 0) { slot = wolny; j[slot] = mi; w[slot] = 0; } w[slot] += oddane; for (let c = 0; c < 4; c++) { J.setComponent(i, c, j[c]); W.setComponent(i, c, w[c]); } }
-  J.needsUpdate = W.needsUpdate = true; g.setAttribute("aUdo", new THREE.BufferAttribute(A, 1));
+    if (mi < 0) continue; let oddane = 0, slot = -1, wolny = -1; for (let c = 0; c < 4; c++) { j[c] = J.getComponent(i, c); w[c] = W.getComponent(i, c); if (ud.includes(j[c])) { const d = w[c] * ODDANE; w[c] -= d; oddane += d; } if (j[c] === mi && w[c] > 0) slot = c; else if (w[c] <= 0) wolny = c; } if (!oddane) continue; if (slot < 0 && wolny < 0) continue; if (slot < 0) { slot = wolny; j[slot] = mi; w[slot] = 0; } w[slot] += oddane; for (let c = 0; c < 4; c++) { J.setComponent(i, c, j[c]); W.setComponent(i, c, w[c]); } }
+  J.needsUpdate = W.needsUpdate = true; if (mi >= 0) g.userData.udaOddane = { mi, ud, ile: ODDANE }; g.setAttribute("aUdo", new THREE.BufferAttribute(A, 1));
 }
 const v3 = (x: number, y: number, z: number) => `vec3(${x.toFixed(5)}, ${y.toFixed(5)}, ${z.toFixed(5)})`;
 /** Po kościach: wierzchołek koszulki nie bliżej osi uda (biodro → kolano, z macierzy kości) niż spodenki pod nim — pchany wzdłuż przodu uda (tył: do tyłu), miękko; normalna pochyla się z nim. */

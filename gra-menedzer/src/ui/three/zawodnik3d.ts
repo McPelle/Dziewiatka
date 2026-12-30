@@ -1,11 +1,13 @@
 // Zawodnik 3D z przegubami (biodra, kolana, ramiona) — animacja biegu, strzału, wślizgu, rzutu bramkarza i cieszynki.
 // Stroje: koszulka/spodenki/getry w barwach klubu, numer na plecach, osobny strój bramkarza; kolor skóry i włosów z nasionka.
 import * as THREE from "three";
-import { nalozBieliznePostaci, nalozRekawice3d } from "./bielizna3d";
+import { krojKolnierza3d } from "./krojKolnierza3d";
+import { dlugiRekaw3d } from "./rekawDlugi3d";
+import { kolorLamowki, nalozBieliznePostaci, nalozRekawice3d } from "./bielizna3d";
 import { akcesoria3D, nalozAkcesoriaPostaci, type Akcesoria3D } from "./akcesoria3d";
 import { nalozSprzetOsoby } from "./sprzet3d";
 import { akcesoriaZawodnika } from "../../engine/generatorKorkow/akcesoria";
-import { animujModel, klatkaRig, stworzModel, ustawLod, type Rig } from "./pilkarzModel";
+import { animujModel, dodajFalowanie, klatkaRig, stworzModel, ustawLod, type Rig } from "./pilkarzModel";
 import { ochraniaczeKolan, czapkaBramkarza } from "../ubior3d";
 import { ujednolicSkore } from "./skoraJednolita";
 import { EMOCJE, ustawTwarz, type OsobaTwarzy, type TwarzModelu } from "./twarzModelu";
@@ -48,7 +50,9 @@ export function stworzPostac(o: { /** plan 9.6: prawdziwe ubranie osoby spoza dr
       nalozAkcesoriaPostaci(md.g); // P6: opaska na nadgarstek i taśma kinezjologiczna (akcesoria3d) — też na materiale skóry po twarzy
       try { md.g.userData.sprzetP21 = nalozSprzetOsoby(md.rig, { ...o, getry: o.getry, rola: o.rola ?? (o.sedzia ? "sedzia" : undefined) }); } catch { /* model bez szkieletu */ } // P21: koszulka, tejpy, opaska na włosy, getry nad kolano (kreator)
       if (md.rig && (o.ochraniaczeKolan || o.czapkaBramkarza)) { try { if (o.ochraniaczeKolan) ochraniaczeKolan(md.rig, o.ochraniaczeKolan); if (o.czapkaBramkarza) czapkaBramkarza(md.rig, o.czapkaBramkarza); } catch { /* model bez szkieletu */ } } // 2.1.23: Przepis 4 hali / plaży (opcjonalne)
+      if (o.dlugiRekaw && !o.cywil && !o.lekka) try { dlugiRekaw3d(md.g, `#${kolorLamowki(o.koszulka, o.dodatek).getHexString()}`, !!(o.rekawiczki || o.rekawiceBr), false); } catch { /* model bez rąk 4K */ } // 2.2.0: długi rękaw bez szwu, z mankietem
       try { nalozRekawice3d(md.g); } catch { /* model bez dłoni 4K */ } // 2.2.0: rękawica jako bryła z mankietem
+      if (!o.lekka && !o.cywil) try { const ds = (o.projekt?.tex.image as { dataset?: { kolnierzKod?: string } } | undefined)?.dataset, fl = md.rig?.falowanie; krojKolnierza3d(md.g, ds?.kolnierzKod || (o as { kolnierz?: string }).kolnierz, fl ? (m) => dodajFalowanie(m, fl) : undefined); } catch { /* sam ściągacz */ } // 2.2.0: krój kołnierza kompletu
       ustawLod(md.g, o.lod ?? 0); // 2.1.20: poziom szczegółu po złożeniu (twarz, karty włosów, bielizna, sprzęt należą do poziomu 0)
       return { g: md.g, uda, lydki, ramiona, tulow: tul, faza: (o.seed % 100) / 15, poza: "stoi", pozaT: 0, rig: md.rig, twarzM };
     }

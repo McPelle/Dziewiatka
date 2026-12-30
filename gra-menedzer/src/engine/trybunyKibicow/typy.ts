@@ -100,6 +100,8 @@ export interface StanTrybun {
   wersja: 1;
   /** hasze projektów WSZYSTKICH opraw pokazanych w grze — żadna oprawa nie powtarza się w całym świecie */
   hasze: string[];
+  /** 2.2.0: człony haseł użyte przez kluby w tym sezonie (nie wracają); pole opcjonalne — stare zapisy bez zmian */
+  czlony?: { sezon: number; k: Record<string, string[]> };
   zdarzenia: ZdarzenieTrybun[];
   kary: KaraTrybun[];
   /** licznik identyfikatorów zdarzeń i kar */

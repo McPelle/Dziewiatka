@@ -91,7 +91,7 @@ export function dodajMankiet(korzen: THREE.Object3D, o: MankietDane, lekka: bool
   const tl = new Tuleja(UKLAD_DLONI);
   for (const s of [1, -1]) {
     // przekroje co 5 mm: niżej rękaw / skóra, wyżej dłoń z nadgarstkiem — dokładnie to, co jest pod mankietem; łagodne przejście nadgarstka w nasadę kciuka
-    const PR = 22, dt = 0.005, tp0 = t0 - 0.004, Q = trojkatyKonczyny([pr, dl, dd], UKLAD_DLONI, s, tp0 - 0.026, tp0 + PR * dt + 0.04, 0.3, (m, i) => { const A = m.geometry.getAttribute("aRek"); return A && o.bramkarskie ? A.getW(i) * ss(0.236, 0.272, A.getY(i)) : 0; });
+    const PR = 22, dt = 0.005, tp0 = t0 - 0.004, Q = trojkatyKonczyny([pr, dl, dd], UKLAD_DLONI, s, tp0 - 0.026, tp0 + PR * dt + 0.04, 0.3, (m, i) => { if (m === pr && (m.material as THREE.Material).userData?.termo) return 0.0015; /* termo: tyle dodaje shader (bielizna3d.materialTermo) */ const A = m.geometry.getAttribute("aRek"); return A && o.bramkarskie ? A.getW(i) * ss(0.236, 0.272, A.getY(i)) : 0; });
     const kt = ksztaltTulei(Q, { tp0, PR, dt, maxR: 0.075, napiecie: 0.001, bierz: (q, t) => (q.m !== pr) === t > 0.2, spadek: (t) => (t > 0.222 ? 0.0065 : t > 0.196 ? 0.0036 : null) }); if (!kt) return null;
     const punkt = (t: number, kat: number, luz: number, u: number, v: number) => tl.punkt(kt, s, t, kat, luz, u, v), siatka = (w: number[][]) => tl.siatka(w, s), idx = tl.idx;
     const gr = o.bramkarskie ? 0.0032 : 0.0018, U = (k: number) => 0.5 + s * k / 9;

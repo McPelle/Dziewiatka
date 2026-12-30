@@ -80,6 +80,13 @@ function poly(w: THREE.BufferGeometry, g: THREE.BufferGeometry, W: Float32Array,
   w.setAttribute("skinIndex", new THREE.BufferAttribute(si, 4)); w.setAttribute("skinWeight", new THREE.BufferAttribute(sw, 4)); const MG = g.morphAttributes.position, MS = sp.morphAttributes.position; if (!MG || !MS || MG.length !== MS.length) return;
   w.morphAttributes = { ...g.morphAttributes, position: MG.map((A, q) => { const B = MS[q]; let mx = 0; for (const [, v] of l) for (let c = 0; c < 3; c++) mx = Math.max(mx, Math.abs(B.getComponent(v, c))); if (mx < 1e-4) return A; const D = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) D[i] = A.getComponent(Math.floor(i / 3), i % 3); for (const [i, v, t] of l) for (let c = 0; c < 3; c++) D[i * 3 + c] = D[i * 3 + c] * (1 - t) + B.getComponent(v, c) * t; return new THREE.BufferAttribute(D, 3); }) };
 }
+/** Wagi ud oddane z powrotem: koszulka piłkarska ma je zmniejszone (strojGladki4k.dolNaUdzie), a kurtka i marynarka leżą na spodniach, które idą za udem w całości — bez tego spodnie wychodziły bokiem przez dół kurtki. */
+function wagiUd(w: THREE.BufferGeometry, g: THREE.BufferGeometry, czesc?: (i: number) => boolean): void {
+  const k = g.userData.udaOddane as { mi: number; ud: number[]; ile: number } | undefined, J = w.getAttribute("skinIndex"), W0 = w.getAttribute("skinWeight"); if (!k || !J || !W0) return;
+  const W = new THREE.BufferAttribute(new Float32Array(W0.count * 4), 4); for (let i = 0; i < W0.count; i++) { let brak = 0, mi = -1; for (let c = 0; c < 4; c++) { const j = J.getComponent(i, c), v = W0.getComponent(i, c); W.setComponent(i, c, v); if (j === k.mi && v > 0) mi = c; else if (k.ud.includes(j)) brak += (v / (1 - k.ile)) * k.ile; }
+    if (!brak || mi < 0 || (czesc && !czesc(i))) continue; const m = W.getComponent(i, mi), q = Math.min(1, m / brak); W.setComponent(i, mi, m - brak * q); for (let c = 0; c < 4; c++) if (k.ud.includes(J.getComponent(i, c))) W.setComponent(i, c, W.getComponent(i, c) * (1 + (q * k.ile) / (1 - k.ile))); }
+  w.setAttribute("skinWeight", W);
+}
 /** Góra: koszulka (tułów + krótki rękaw), przedramię długiego rękawa albo scalona siatka dalszych planów (`czesc` wybiera wierzchołki). */
 export function ksztaltGory(g: THREE.BufferGeometry, rodz: RodzajGory, kob: boolean, ob: Obwiednia, przed = false, czesc?: (i: number) => boolean, pod?: PodUbraniem): THREE.BufferGeometry {
   return zPamieci(g, `${rodz}|${kob ? 1 : 0}|${przed ? 1 : 0}|${pod?.biodra ? 1 : 0}`, (w) => { const K = KROJ[rodz], P = g.getAttribute("position"), N = g.getAttribute("normal"), W = new Float32Array(P.count * 3), hem = ob.dol, br = brzegi(g), sK = KON + 0.004; let yB = 0, nB = 0, rB = 0, nR = 0; for (let i = 0; i < P.count; i++) if (br[i] && (!czesc || czesc(i))) { const x = P.getX(i), y = P.getY(i), a = rekaw(x, y, P.getZ(i)); if ((przed || Math.abs(x) > 0.2) && a.s > KON - 0.06 && a.r < 0.125) { rB += a.r; nR++; } else if (!przed && Math.abs(x) < 0.2 && y < hem + 0.04) { yB += y; nB++; } } yB = nB ? yB / nB : hem; rB = nR ? rB / nR : 0.04;
@@ -95,7 +102,7 @@ export function ksztaltGory(g: THREE.BufferGeometry, rodz: RodzajGory, kob: bool
       if (pod && y > 1.42) { // dekolt dosunięty do szyi: po bokach koszulka piłkarska leży na karku
         const X = W[i * 3], Z = W[i * 3 + 2] - ZC, q = Math.hypot(X, Z), kt = Math.atan2(X, Z), r1 = wz(pod.S.r, kt) + gl, D = Math.max(0, r1 - rDek(kt)), v = (1 - sst(0, 0.080, q - r1)) * sst(1.42, 1.50, y), g2 = Math.max(0.03, q - D * v) / Math.max(0.03, q); W[i * 3] = X * g2; W[i * 3 + 2] = ZC + Z * g2; W[i * 3 + 1] += (yDek(kt) - wz(pod.S.y, kt)) * v - (rodz === "bluza" ? 0.016 : rodz === "sweter" ? 0 : 0.005) * (1 - sst(0.004, 0.030, q - r1)); /* brzeg pod własnym kołnierzem */ } }
     if (rodz === "marynarka" && pod?.sp && !czesc) poly(w, g, W, pod.sp);
-    w.setAttribute("position", new THREE.BufferAttribute(W, 3)); normalne(w, P, czesc); });
+    w.setAttribute("position", new THREE.BufferAttribute(W, 3)); normalne(w, P, czesc); if (!przed) wagiUd(w, g, czesc); });
 }
 const NOGA: Record<RodzajSpodni, { kol: number; dol: number; ud: number; dl: number }> = { jeansy: { kol: 0.073, dol: 0.068, ud: 0.006, dl: 0.034 }, garnitur: { kol: 0.079, dol: 0.074, ud: 0.009, dl: 0.036 }, bojowki: { kol: 0.082, dol: 0.066, ud: 0.010, dl: 0.030 }, dresy: { kol: 0.077, dol: 0.055, ud: 0.009, dl: 0.018 } };
 /** Spodnie: prosta nogawka do buta (dawniej druga skóra), z przodu nad podbiciem, z tyłu do obcasa. */
@@ -151,7 +158,7 @@ export function materialOdziezy(rodz: RodzajGory | RodzajSpodni, c1: string, c2:
 ${o.pasy ? "varying float vPas;" : ""}
 varying vec3 vOP; varying vec3 vON; uniform sampler2D tOn; uniform sampler2D tOm; uniform sampler2D tOk; uniform float uOg; uniform float uOp; uniform float uOt; uniform vec3 uO1; uniform vec3 uO2; uniform vec3 uO3; vec3 gOm = vec3(0.0), gOg = vec3(0.0); float gOa = 1.0;
 ${GLSL_UKLAD(spod)}
-vec3 oWypukla(vec3 n, vec3 g) { float hx = dot(g, dFdx(vOP)), hy = dot(g, dFdy(vOP)); vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), r1 = cross(sy, n), r2 = cross(n, sx); float det = dot(sx, r1); return normalize(abs(det) * n - sign(det) * (hx * r1 + hy * r2)); }`)
+${o.lekka ? "" : `vec3 oWypukla(vec3 n, vec3 g) { float hx = dot(g, dFdx(vOP)), hy = dot(g, dFdy(vOP)); vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), r1 = cross(sy, n), r2 = cross(n, sx); float det = dot(sx, r1); return normalize(abs(det) * n - sign(det) * (hx * r1 + hy * r2)); }`}`)
       .replace("#include <map_fragment>", `#include <map_fragment>
 { vec3 N = normalize(vON); vec2 uv, du, dv; vec3 gx, gy; float moc; oUklad(vOP, N, uOp, uv, du, dv, gx, gy, moc); ${o.gladki ? "uv = vec2(0.5); moc = 0.0;" : ""}
   vec3 t = mix(vec3(0.5, 0.5, 0.86), textureGrad(tOn, uv, du, dv).rgb, uOg); gOm = textureGrad(tOm, uv, du, dv).rgb * uOg * ${o.gladki ? "0.0" : "1.0"}; gOm.g *= uOt; vec2 q = t.xy * 2.0 - 1.0; q = -q / max(0.4, sqrt(max(0.0, 1.0 - dot(q, q)))); gOg = (gx * q.x + gy * q.y) * moc; gOa = mix(0.86, t.b, moc);
@@ -165,7 +172,7 @@ vec3 oWypukla(vec3 n, vec3 g) { float hx = dot(g, dFdx(vOP)), hy = dot(g, dFdy(v
 { float nv = 1.0 - saturate(dot(normal, normalize(vViewPosition))); totalEmissiveRadiance += diffuseColor.rgb * ${puch ? "0.10" : "0.02"} * nv * nv + vec3(0.05) * gOm.g; }`)
       .replace("#include <aomap_fragment>", "#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= 0.45 + 0.6 * gOa; reflectedLight.directSpecular *= 0.4 + 0.6 * gOa;");
   };
-  m.customProgramCacheKey = () => `odziez4k-1|${spod ? 1 : 0}|${rodz === "jeansy" ? 1 : 0}|${puch ? 1 : 0}|${o.lekka ? 1 : 0}|${o.gladki ? 1 : 0}|${rodz === "marynarka" ? 1 : rodz === "kamizelka" ? 2 : 0}|${o.pasy ? 1 : 0}`; m.name = spod ? "Spodnie" : "Koszulka"; m.userData.wspolny = true; m.userData.odziez = true; MATER.set(kl, m); return m;
+  m.customProgramCacheKey = () => `odziez4k-2|${spod ? 1 : 0}|${rodz === "jeansy" ? 1 : 0}|${puch ? 1 : 0}|${o.lekka ? 1 : 0}|${o.gladki ? 1 : 0}|${rodz === "marynarka" ? 1 : rodz === "kamizelka" ? 2 : 0}|${o.pasy ? 1 : 0}`; m.name = spod ? "Spodnie" : "Koszulka"; m.userData.wspolny = true; m.userData.odziez = true; MATER.set(kl, m); return m;
 }
 
 // ——— kołnierze i kaptur (osobne siatki przy szyi) ———

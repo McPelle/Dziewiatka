@@ -24,7 +24,7 @@ export interface TozWizualna {
 }
 
 export type TypGlowy = "kot" | "psowate" | "mis" | "ptak" | "rogaty" | "slon" | "gad" | "dlugouchy";
-export interface Maskotka { imie: string; gatunek: string; typ: TypGlowy; futro: string; opis: string; kraj: string }
+export interface Maskotka { imie: string; gatunek: string; typ: TypGlowy; futro: string; opis: string; kraj: string; /** los wyglądu: strój, nakrycie głowy, dodatki (inny w każdej edycji) */ ziarno?: number; /** ogłoszona maskotka turnieju (prawdziwe imię i gatunek; rysunek gry) */ prawdziwa?: boolean }
 
 export interface TozsamoscEdycji extends TozWizualna {
   klucz: string; rok: number; gosp: string[];
@@ -196,18 +196,40 @@ function hasloEdycji(r: Pick<RozgrywkaR, "klucz" | "kat">, rok: number, gosp: st
   return { en: "One ball, one world", pl: "Jedna piłka, jeden świat" };
 }
 
+/** Numer na koszulce maskotki: dwie cyfry roku, a po stu latach cały rok (maskotka nigdy się nie powtarza). */
+export const numerMaskotki = (rok: number) => (rok > 2125 ? String(rok) : String(rok % 100).padStart(2, "0"));
+/** Które rozgrywki mają maskotkę — wg praktyki organizatorów (sprawdzone 30.12.2026): każdy turniej finałowy FIFA (seniorzy, młodzież,
+ *  kobiety, futsal — XON 2024, Ivartito 2021; plaża — TiKay 2025, Zharishka 2021; Puchar Arabski — Juha 2025), igrzyska (olimpijskie,
+ *  azjatyckie, SEA), EURO i EURO kobiet, Copa América (mężczyźni, kobiety — Alma), PNA (mężczyźni, kobiety — Titrit), CHAN, Puchar Azji
+ *  (mężczyźni od 2000, kobiety od 2026), Puchar Zatoki (Haydo). CONCACAF: jedna stała maskotka federacji we wszystkich rozgrywkach — Volar.
+ *  Bez maskotki: eliminacje, Ligi Narodów UEFA, młodzieżowe turnieje kontynentalne i regionalne, kontynentalny futsal i plaża (brak w źródłach). */
+const Z_MASKOTKA = new Set(["mkol:io", "uefa:euro", "uefa:euk", "conmebol:copa", "conmebol:copaK", "caf:pna", "caf:pnaK", "caf:chan", "afc:pa", "afc:paK", "afc:gulf", "afc:igrzyska", "afc:igrzyskaK", "afc:seaU23"]);
+/** Edycje z ogłoszoną maskotką o postaci, której gra nie rysuje (rusałka Islana, Honohon) — bez zmyślonej w jej miejsce. */
+const BEZ_RYSUNKU = new Set(["fifa:msU20K|2026", "afc:igrzyska|2026", "afc:igrzyskaK|2026"]);
+export const maMaskotke = (r: Pick<RozgrywkaR, "klucz" | "org" | "typ">, rok: number) => !BEZ_RYSUNKU.has(`${r.klucz}|${rok}`) && (Z_MASKOTKA.has(r.klucz) || (r.org === "FIFA" && r.typ === "turniej") || (r.org === "CONCACAF" && (r.typ === "turniej" || r.typ === "liga")));
+/** Volar — stała maskotka CONCACAF od 2025 (ptak morski); strój w barwach edycji. */
+const volar = (klucz: string, rok: number): Maskotka[] => [{ imie: "Volar", gatunek: "ptak morski", typ: "ptak", futro: "#dfe7ee", kraj: "", prawdziwa: true, ziarno: hasz(`volar|${klucz}|${rok}`), opis: "Ptak morski Volar — oficjalna maskotka federacji CONCACAF we wszystkich jej rozgrywkach." }];
+const maskotkiPrawdziwe = (klucz: string, rok: number): Maskotka[] | null => PRAWDZIWE_M[`${klucz}|${rok}`]?.map(([imie, gatunek, typ, futro, kraj], i) => ({ imie, gatunek, typ, futro, kraj, prawdziwa: true, ziarno: hasz(`${imie}|${i}`), opis: `${duza(gatunek)} ${imie} — oficjalna maskotka turnieju.` })) ?? null;
 /** Maskotki edycji: jedna (gospodarz główny), para dla dwóch gospodarzy; trzech i więcej — jedna wspólna (gatunek gospodarza
  *  głównego, imię z sylab wszystkich). */
-function maskotkiEdycji(r: Pick<RozgrywkaR, "klucz">, rok: number, gosp: string[], paleta: string[]): Maskotka[] {
+const KRAJ_WZOR: Record<string, string> = { UEFA: "FRA", CAF: "GHA", AFC: "JPN", CONMEBOL: "ARG", CONCACAF: "MEX", OFC: "FIJ" };
+/** Ogłoszone maskotki turniejów (imię i gatunek prawdziwe; rysunek — projekt gry, nie kopia). Źródła: inside.fifa.com, the-afc.com. */
+const PRAWDZIWE_M: Record<string, [string, string, TypGlowy, string, string][]> = {
+  "fifa:ms|2026": [["Maple", "łoś", "rogaty", "#7a5534", "CAN"], ["Zayu", "jaguar", "kot", "#e0a84a", "MEX"], ["Clutch", "bielik", "ptak", "#f4f4f4", "USA"]],
+  "fifa:msK|2027": [["Zanara", "ara", "ptak", "#1d4fa0", "BRA"]],
+  "afc:paK|2026": [["Naara", "koń", "dlugouchy", "#d9572b", "AUS"]],
+};
+function maskotkiEdycji(r: Pick<RozgrywkaR, "klucz" | "org">, rok: number, gosp: string[], paleta: string[]): Maskotka[] {
   const z = los(hasz(`maskotka|${r.klucz}|${rok}|${gosp.join(",")}`));
-  const kraje = gosp.length === 2 ? gosp : gosp.slice(0, 1);
+  // bez gospodarza (liga, eliminacje, dwumecze): maskotka rozgrywek z regionu federacji
+  const kraje = gosp.length === 2 ? gosp : gosp.length ? gosp.slice(0, 1) : [""];
   const n = kraje.length;
-  const imie = imiona(gosp[0] ?? "POL", n, z, rok, hasz(r.klucz) % 97);
+  const imie = imiona(gosp[0] ?? KRAJ_WZOR[r.org] ?? "POL", n, z, rok, hasz(r.klucz) % 97);
   return kraje.map((kod, i) => {
-    const zw = ZWIERZETA[kod] ?? z.z(ZAPAS_ZW[PO_KODZIE[kod]?.konf ?? "UEFA"] ?? ZAPAS_ZW.UEFA);
+    const zw = ZWIERZETA[kod] ?? z.z(ZAPAS_ZW[PO_KODZIE[kod]?.konf ?? r.org] ?? ZAPAS_ZW.UEFA);
     const cecha = z.z(CECHY);
-    const nr = String(rok % 100).padStart(2, "0");
-    return { imie: imie[i], gatunek: zw[0], typ: zw[1], futro: zw[2], kraj: kod, opis: `${duza(zw[0])} ${imie[i]} w koszulce z numerem ${nr} — ${cecha}.` + (paleta.length && i === 0 && n === 2 ? " Ma brata-bliźniaka z drugiego kraju gospodarza." : "") };
+    const nr = numerMaskotki(rok);
+    return { imie: imie[i], gatunek: zw[0], typ: zw[1], futro: zw[2], kraj: kod, ziarno: hasz(`strój|${r.klucz}|${rok}|${kod}|${i}`), opis: `${duza(zw[0])} ${imie[i]} w koszulce z numerem ${nr} — ${cecha}.` + (paleta.length && i === 0 && n === 2 ? " Ma brata-bliźniaka z drugiego kraju gospodarza." : "") };
   });
 }
 
@@ -226,11 +248,10 @@ export function obroncaTytulu(s: Partial<StanGry> | undefined, klucz: string, ro
 }
 
 /** Pełna tożsamość edycji (logo/naszywka: część wizualna; ekrany: maskotki, hasło, obrońca, barwy). */
-/** Igrzyska (MKOl): bez maskotki turnieju — maskotka i hasło należą do całych igrzysk, nie do turnieju piłkarskiego. */
 export function tozsamoscEdycji(r: RozgrywkaR, rok: number, gosp: string[], generowana: boolean, s?: Partial<StanGry>): TozsamoscEdycji {
   const w = tozWizualna(r, rok, gosp);
   const ciemne = w.paleta.filter((c) => jasnosc(c) < 0.25);
   const tlo = ciemne[0] ?? r.barwy[0];
   const akcent = [...w.paleta, r.barwy[1], "#ffffff"].filter((c) => c !== tlo).sort((a, b) => kontrast(b, tlo) - kontrast(a, tlo))[0] ?? "#ffffff";
-  return { ...w, klucz: r.klucz, rok, gosp, generowana, maskotki: gosp.length && r.org !== "MKOl" ? maskotkiEdycji(r, rok, gosp, w.paleta) : [], haslo: hasloEdycji(r, rok, gosp), obronca: obroncaTytulu(s, r.klucz, rok), tlo, akcent };
+  return { ...w, klucz: r.klucz, rok, gosp, generowana, maskotki: !maMaskotke(r, rok) ? [] : r.org === "CONCACAF" ? volar(r.klucz, rok) : maskotkiPrawdziwe(r.klucz, rok) ?? (generowana ? maskotkiEdycji(r, rok, gosp, w.paleta) : []), haslo: hasloEdycji(r, rok, gosp), obronca: obroncaTytulu(s, r.klucz, rok), tlo, akcent };
 }

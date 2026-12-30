@@ -15,17 +15,19 @@ type Os = [string, () => Postac];
 // --szafa 3d — ubrania z sesji ubiorów (odziez3d) zamiast szafy odziez4k, do porównania
 if (par.get("szafa") === "3d") (globalThis as { __bezSzafy4k?: boolean }).__bezSzafy4k = true;
 const tw = (i: number, wiek: number, rola: string, plec?: "K" | "M", kraj = "Polska") => ({ dna: dna(i), seed: `osoba ${i + OD * 37}`, wiek, kraj, rola, ...(plec ? { plec } : {}) });
+/** --lekka 1 — postacie poziomu lekkiego (telefon) */
+const LK = par.get("lekka") ? { lekka: true } : {};
 const OSOBY: Os[] = [
-  ["zawodnik", () => stworzPostac({ model: true, rola: "zawodnik", seed: 1, dna: dna(0), osoba: "z", koszulka: B[0], dodatek: B[1], spodenki: "#ffffff", getry: B[0], skora: 1, nr: 9, nazwisko: "Kowalski", twarzOs: tw(0, 25, "zawodnik") } as never)],
-  ["sędzia", () => stworzPostac({ model: true, rola: "sedzia", seed: 2, dna: dna(1), osoba: "s", koszulka: "#f2d21c", dodatek: "#111111", spodenki: "#111111", getry: "#111111", buty: "#16181c", skora: 1, naszywka: true, twarzOs: tw(1, 41, "sedzia", "M") } as never)],
-  ["trener", () => { const ub = ubiorSztabuZBarw(1, B, { baza: B[0], dodatek: B[1] }, "trener", "t", TEMP), p = stworzPostac({ model: true, cywil: true, rola: "trener", seed: 3, dna: dna(2), osoba: "t", nr: 0, ...opcjePostaciSztabu(ub), twarzOs: tw(2, 52, "trener", "M") } as never); ubierzSztab(p, ub); return p; }],
-  ["steward", () => postacOsoby("steward", "st1", { temp: TEMP }, { dna: dna(3), seed: 4, twarzOs: tw(3, 46, "sztab", "M") as never })],
-  ["policjant", () => postacOsoby("policjant", "po1", { temp: TEMP }, { dna: dna(4), seed: 5, twarzOs: tw(4, 33, "sztab", "M") as never })],
-  ["fotoreporter", () => postacOsoby("fotoreporter", "fo1", { temp: TEMP }, { dna: dna(5), seed: 6, twarzOs: tw(5, 38, "sztab", "M") as never })],
-  ["kibicka, 19 lat", () => postacOsoby("kibic", "ki1", { temp: TEMP, barwy: B }, { dna: dna(6), seed: 7, twarzOs: tw(6, 19, "kibic", "K") as never })],
-  ["kibic, 34 lata", () => postacOsoby("kibic", "ki2", { temp: TEMP, barwy: B }, { dna: dna(7), seed: 8, twarzOs: tw(7, 34, "kibic", "M") as never })],
-  ["kibicka, 52 lata", () => postacOsoby("kibic", "ki3", { temp: TEMP, barwy: B }, { dna: dna(8), seed: 9, twarzOs: tw(8, 52, "kibic", "K") as never })],
-  ["kibic, 69 lat", () => postacOsoby("kibic", "ki4", { temp: TEMP, barwy: B }, { dna: dna(9), seed: 10, twarzOs: tw(9, 69, "kibic", "M") as never })],
+  ["zawodnik", () => stworzPostac({ model: true, ...LK, rola: "zawodnik", seed: 1, dna: dna(0), osoba: "z", koszulka: B[0], dodatek: B[1], spodenki: "#ffffff", getry: B[0], skora: 1, nr: 9, nazwisko: "Kowalski", twarzOs: tw(0, 25, "zawodnik") } as never)],
+  ["sędzia", () => stworzPostac({ model: true, ...LK, rola: "sedzia", seed: 2, dna: dna(1), osoba: "s", koszulka: "#f2d21c", dodatek: "#111111", spodenki: "#111111", getry: "#111111", buty: "#16181c", skora: 1, naszywka: true, twarzOs: tw(1, 41, "sedzia", "M") } as never)],
+  ["trener", () => { const ub = ubiorSztabuZBarw(1, B, { baza: B[0], dodatek: B[1] }, "trener", "t", TEMP), p = stworzPostac({ model: true, ...LK, cywil: true, rola: "trener", seed: 3, dna: dna(2), osoba: "t", nr: 0, ...opcjePostaciSztabu(ub), twarzOs: tw(2, 52, "trener", "M") } as never); ubierzSztab(p, ub); return p; }],
+  ["steward", () => postacOsoby("steward", "st1", { temp: TEMP }, { ...LK, dna: dna(3), seed: 4, twarzOs: tw(3, 46, "sztab", "M") as never })],
+  ["policjant", () => postacOsoby("policjant", "po1", { temp: TEMP }, { ...LK, dna: dna(4), seed: 5, twarzOs: tw(4, 33, "sztab", "M") as never })],
+  ["fotoreporter", () => postacOsoby("fotoreporter", "fo1", { temp: TEMP }, { ...LK, dna: dna(5), seed: 6, twarzOs: tw(5, 38, "sztab", "M") as never })],
+  ["kibicka, 19 lat", () => postacOsoby("kibic", "ki1", { temp: TEMP, barwy: B }, { ...LK, dna: dna(6), seed: 7, twarzOs: tw(6, 19, "kibic", "K") as never })],
+  ["kibic, 34 lata", () => postacOsoby("kibic", "ki2", { temp: TEMP, barwy: B }, { ...LK, dna: dna(7), seed: 8, twarzOs: tw(7, 34, "kibic", "M") as never })],
+  ["kibicka, 52 lata", () => postacOsoby("kibic", "ki3", { temp: TEMP, barwy: B }, { ...LK, dna: dna(8), seed: 9, twarzOs: tw(8, 52, "kibic", "K") as never })],
+  ["kibic, 69 lat", () => postacOsoby("kibic", "ki4", { temp: TEMP, barwy: B }, { ...LK, dna: dna(9), seed: 10, twarzOs: tw(9, 69, "kibic", "M") as never })],
 ];
 async function start() {
   document.body.style.cssText = "margin:0;background:#20242b;color:#e8edf4;font:600 14px system-ui"; if (!(await ladujModelPilkarza())) throw new Error("model postaci się nie wczytał");

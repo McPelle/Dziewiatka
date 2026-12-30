@@ -2,7 +2,7 @@
 // Zrzuty meczu hali i plaży w nowej scenie 3D (sesja 3, na wzór scripts/mecz3d/zrzuty.mjs sesji 4): harnessHali.tsx + Chromium.
 //   node scripts/futsalPlaza3d/zrzutHali.mjs [--wyj scripts/regresja/zrzuty_sesja3/mecz3d]
 // Każdy zrzut: 1600×1600 JPG (okno 800×800 przy DPR 2), plus sekwencja klatek jako jeden arkusz JPG (< 1 MB).
-import fs from "node:fs"; import path from "node:path"; import http from "node:http";
+import { pomiarTelefonu, spisRysowania } from "../mecz3d/spisRysowania.mjs"; import fs from "node:fs"; import path from "node:path"; import http from "node:http";
 import * as esbuild from "esbuild";
 import { playwright, ARGUMENTY_GL } from "../studio-meczu/urzadzenia.mjs";
 const TU = path.dirname(new URL(import.meta.url).pathname), GRA = path.resolve(TU, "../..");
@@ -53,7 +53,7 @@ if (process.argv.includes("--kibice")) {
     console.log("konsola:", con.slice(-6).join("\n")); }
   console.log(d, "kibice:", JSON.stringify(m)); if (m) for (const [n, odl, wys, fov] of [["blisko", 3, 1.1, 40], ["sektor", 14, 4, 34]]) { const [x, y, z] = m.p, l = Math.hypot(x, z) || 1, kx = Math.abs(z) > Math.abs(x) * 0.6 ? 0 : -x / l, kz = kx ? 0 : -Math.sign(z);
     await p.evaluate((k) => { window.__rdzen.narz.kamera = k; window.__klatka = 1 / 240; }, { poz: [x + kx * odl, y + wys, z + kz * odl], cel: [x, y + (odl > 5 ? 1.5 : 0.5), z], fov }); await p.waitForTimeout(1200); await p.evaluate(() => { window.__klatka = 0; }); await p.waitForTimeout(300);
-    if (process.argv.includes("--spis")) console.log("SPIS", n, await p.evaluate(() => { let s = [...window.__rdzen.narz.postacie.values()][0].g; while (s.parent) s = s.parent; const w = {}; const cz = (o) => { if (!o.visible) return; if (o.isMesh || o.isSkinnedMesh) { const g = o.geometry, t = Math.min(g.drawRange.count, g.index ? g.index.count : g.attributes.position?.count ?? 0) / 3 * (o.isInstancedMesh ? o.count : 1); let q = o, naz = o.name || o.userData.czesc || ""; for (let k = 0; k < 4 && !naz && q.parent; k++) { q = q.parent; naz = q.name; } let gr = o; while (gr.parent && gr.parent !== s) gr = gr.parent; const kl = (gr.name || gr.type) + "/" + (o.isSkinnedMesh ? "postać" : naz); w[kl] = (w[kl] ?? 0) + t; } o.children.forEach(cz); }; cz(s); return Object.entries(w).sort((a, b) => b[1] - a[1]).slice(0, 14).map(([k, v]) => k + " " + Math.round(v / 1000) + "k").join(", "); }));
+    if (process.env.OP_POMIAR) console.log("POMIAR", n, JSON.stringify(await p.evaluate(pomiarTelefonu))); if (process.argv.includes("--spis")) { const q = await p.evaluate(spisRysowania, 4000); console.log("SPIS", n, JSON.stringify(q.suma) + "\n  " + q.l.join("\n  ")); }
     const f = path.join(WYJ, `kibice_${d}_${n}.jpg`); await p.screenshot({ path: f, type: "jpeg", quality: 85 }); console.log("zrzut", f, JSON.stringify(await p.evaluate(() => window.__rdzen.narz.pomiar ?? null)).slice(0, 200)); } { const kz = await p.evaluate(() => { const q = window.__kibiceZBliska?.(); return q ? { wariantow: q.wariantow, zepsute: q.zepsute, tr: q.trojkaty?.slice(0, 2), blad: q.blad ?? null } : null; }); console.log("kibice z bliska:", JSON.stringify(kz)); if (!kz?.wariantow || kz.blad) bledy.push("kibice z bliska: " + JSON.stringify(kz)); }
   console.log(bledy.length ? "BŁĘDY: " + JSON.stringify(bledy.slice(0, 5)) : "bez błędów strony"); await b.close(); srv.close(); process.exit(0);
 }

@@ -19,9 +19,9 @@ export const GLSL_PLAMA = (poz: string, tex: string, P: string, R: string, bl: s
     for (int i = 0; i < 8; i++) { vec4 P = ${P}[i], R = ${R}[i]; if (R.y < 0.01) continue;
       if (R.x > 2.5) { vec2 q = vec2(${poz}.x - P.x, P.y - ${poz}.y) / P.w; if (abs(${poz}.z - P.z) > 0.06 || abs(q.x) > 12.0 || q.y < -4.0 || q.y > 36.0) continue;
         float s = R.z * 6.283, st = R.z > 0.5 ? 1.0 : -1.0, dr = texture2D(${tex}, bq * vec2(61.0, 37.0) + R.z).g, k = 0.0, roz = 0.0;
-        if (R.w < 1.5) { float L = 14.0 + 16.0 * fract(R.z * 7.3), t = clamp(q.y / L, 0.0, 1.0), cx = (sin(q.y * 0.42 + s) - sin(s)) * 0.6 + st * t * 1.3, hw = mix(0.85, 0.5, t) * (0.65 + 0.7 * dr) + 0.4 * smoothstep(0.86, 0.97, t);
-          k = smoothstep(hw, hw * 0.55, abs(q.x - cx)) * smoothstep(-0.5, 0.0, q.y) * smoothstep(L + 0.5, L - 0.2, q.y); k = max(k, smoothstep(1.25, 0.8, length(q * vec2(1.0, 1.35)) + (dr - 0.5) * 0.5));
-          roz = smoothstep(1.0, 0.1, length((q - vec2(st * 3.4, L * 0.35)) / vec2(4.2, 1.9))) * smoothstep(0.3, 0.75, dr) * 0.6;
+        if (R.w < 1.5) { float L = 14.0 + 16.0 * fract(R.z * 7.3), t = clamp(q.y / L, 0.0, 1.0), cx = (sin(q.y * 0.42 + s) - sin(s)) * 0.6 + st * t * 1.3, hw = mix(0.95, 0.42, t) * (0.3 + 1.35 * dr) * (0.75 + 0.4 * sin(q.y * 0.9 + s * 3.0)) + 0.35 * smoothstep(0.88, 0.97, t);
+          k = smoothstep(hw, hw * 0.55, abs(q.x - cx)) * smoothstep(-0.5, 0.0, q.y) * smoothstep(L + 0.5, L - 0.2, q.y); k = max(k, smoothstep(1.3, 0.6, length(vec2(q.x * 0.55 + q.y * 0.5 * st, q.y * 1.5 - q.x * 0.35 * st)) + (dr - 0.5) * 1.5) * step(R.w, 1.1)); /* ukośne, poszarpane rozcięcie, nie kropka */
+          roz = smoothstep(1.0, 0.1, length((q - vec2(st * 3.4, L * 0.35)) / vec2(4.2, 1.9))) * smoothstep(0.3, 0.75, dr) * 0.75;
           vec3 sw = vec3(0.27, 0.008, 0.006), sch = vec3(0.085, 0.004, 0.004); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.85, 0.3, 0.26) + vec3(0.04, 0.0, 0.0), roz * R.y);
           diffuseColor.rgb = mix(diffuseColor.rgb, mix(sch, sw, smoothstep(0.45, 0.95, k)), smoothstep(0.05, 0.5, k) * 0.93 * R.y); ${kr} = max(${kr}, k * R.y);
         } else { for (int j = 0; j < 6; j++) { float fj = float(j), h1 = fract(sin(fj * 12.99 + s * 7.7) * 437.58), h2 = fract(sin(fj * 78.23 + s * 3.1) * 915.71), h3 = fract(sin(fj * 39.35 + s * 5.3) * 271.13); vec2 d = q - vec2((h1 - 0.5) * 1.7, h2 * 2.4 - 0.6); float r = 0.07 + 0.17 * h3 * h3; d.y *= 0.8;
@@ -215,7 +215,7 @@ ${f4 ? "vec3 tkN0 = normal;" + GLSL_FALDY_4K + "\nif (vTkBrz > 0.5) normal = nor
     // mora: okluzja splotu (ORM.r) też wygaszana z odległością
     sh.fragmentShader = sh.fragmentShader.replace("#include <aomap_fragment>", (f4 ? THREE.ShaderChunk.aomap_fragment.replace(/texture2D\(\s*aoMap,\s*vAoMapUv\s*\)/, "tkOrm") : THREE.ShaderChunk.aomap_fragment).replace(/aoMapIntensity/g, "(aoMapIntensity * tkBlisko)") + (f4 ? "\n{ float tkC = mix(1.0, smoothstep(-0.05, 0.62, tkBruzda), 0.75); reflectedLight.indirectDiffuse *= tkC; reflectedLight.directDiffuse *= mix(1.0, tkC, 0.55); }" : ""));
   };
-  m.customProgramCacheKey = () => poprzKlucz() + "|tk13-" + rodzaj;
+  m.customProgramCacheKey = () => poprzKlucz() + "|tk15-" + rodzaj;
   m.needsUpdate = true;
   ustawSponsora(m, o.sponsor); ustawStanStroju(m, o);
 }
@@ -225,7 +225,7 @@ export const PLAM = 8;
 /** 2.2.0: plama w miejscu kontaktu na jednym materiale stroju — ponowny kontakt w tym samym miejscu ją wzmacnia. */
 /** Wspólna tekstura brudu — stroje i ciało (brudCiala3d). */
 export const teksturaBrudu = (): THREE.Texture => tekstura("brud", TK_BRUD, 1);
-export interface Plama { x: number; y: number; z: number; r: number; rodzaj: 0 | 1 | 2 | 3; sila: number; /** krew: ziarno kształtu 0..1 i 1 — strużka na skórze, 2 — krople na stroju */ ziarno?: number; ksztalt?: 1 | 2 }
+export interface Plama { x: number; y: number; z: number; r: number; rodzaj: 0 | 1 | 2 | 3; sila: number; /** krew: ziarno kształtu 0..1 i 1 — strużka na skórze (1,25 — bez rozcięcia: nos, warga), 2 — krople na stroju */ ziarno?: number; ksztalt?: 1 | 1.25 | 2 }
 export const nowePlamy = () => ({ plamy: { value: Array.from({ length: PLAM }, () => new THREE.Vector4(0, -9, 0, 0.1)) }, plamyR: { value: Array.from({ length: PLAM }, () => new THREE.Vector4()) } });
 export function wstawPlame(P: THREE.Vector4[], R: THREE.Vector4[], p: Plama): void {
   let i = P.findIndex((q, j) => R[j].y > 0 && R[j].x < 2.5 && p.rodzaj !== 3 && Math.abs(q.x - p.x) + Math.abs(q.y - p.y) + Math.abs(q.z - p.z) < 0.06);

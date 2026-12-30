@@ -107,7 +107,7 @@ export function widokSwiata(s: StanGry, zid: string) {
     const tabele = ost?.tabele && !E.koniec ? ost.tabele.map((t, gi) => ({ nazwa: `Grupa ${String.fromCharCode(65 + gi)}`, wiersze: t.map((w, i) => ({ poz: i + 1, nazwa: E.druzyny[w.i].nazwa, pkt: w.pkt, moja: w.i === my })) })) : [];
     const tabelaLigi = E.etapy.length === 1 && defs.length === 1 && ost?.tabele?.length === 1 ? ost.tabele[0].map((w, i) => ({ poz: i + 1, nazwa: E.druzyny[w.i].nazwa, pkt: w.pkt, m: w.m, bz: w.bz, bs: w.bs, moja: w.i === my })) : undefined;
     return {
-      kod: K.kod, rodzaj: K.rodzaj, dysc: K.dysc, ikona: K.ikona, nazwa: E.nazwa, organ: K.organ, druzyn: E.druzyny.length,
+      sezon: E.sezon, kod: K.kod, rodzaj: K.rodzaj, dysc: K.dysc, ikona: K.ikona, nazwa: E.nazwa, organ: K.organ, druzyn: E.druzyny.length,
       etap: E.koniec ? "zakończone" : nast ? `${nast.nazwa} · ${nast.data}` : "",
       druzyna: my >= 0 ? E.druzyny[my].nazwa : undefined,
       miejsce: my >= 0 && E.klasyfikacja ? E.klasyfikacja.indexOf(my) + 1 : undefined,

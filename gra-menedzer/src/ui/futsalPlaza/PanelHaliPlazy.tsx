@@ -1,6 +1,7 @@
 // Hala i plaża (2.0.6 B) — futsal i piłka plażowa czynnego piłkarza. Wspólny panel obu trybów: zakładka w karierze
 // zawodnika (gracz przyjmuje oferty, prosi klub o zgodę) i sekcja w profilu zawodnika u menedżera (menedżer jako klub
 // macierzysty wydaje albo odmawia zgody, może ją cofnąć). Dane wyłącznie z engine/futsalPlaza (widokFP).
+import { TozsamoscKlucza } from "../reprezentacje/TozsamoscEdycjiR";
 import { useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import type { StanGry } from "../../engine/types";
@@ -354,7 +355,7 @@ export function PanelHaliPlazy({ s, zid, odswiez, styl }: Props) {
           </Sekcja>
         </>
       ) : null}
-      {zak === "swiat" ? <Swiat w={w} styl={styl} /> : null}
+      {zak === "swiat" ? <Swiat s={s} w={w} styl={styl} /> : null}
       {zak === "historia" ? <Historia w={w} styl={styl} s={s} zid={zid} akcja={akcja} /> : null}
       {zak === "zasady" ? (
         <>
@@ -386,7 +387,9 @@ export function PanelHaliPlazy({ s, zid, odswiez, styl }: Props) {
 
 /** 2.1.19 (sesja 3): rozgrywki w tle — turnieje zimowe, kobiety, młodzież, puchary europejskie, reprezentacje (dane z silnika). */
 const RODZAJ: Record<string, string> = { zimowe: "Turnieje zimowe", kobiety: "Rozgrywki kobiet", mlodziez: "Młodzież", klubowe: "Puchary europejskie", reprezentacje: "Reprezentacje" };
-function Swiat({ w, styl }: { w: WidokFP; styl?: object }) {
+/** Rozgrywki reprezentacji hali i plaży → klucz katalogu naszywek (logo, piłka i maskotka edycji). */
+const KLUCZ_EDYCJI: Record<string, string> = { euroFutsal: "uefa:euroF", euroU19Futsal: "uefa:u19F", euroKFutsal: "uefa:euroFK", msFutsal: "fifa:msF", msPlaza: "fifa:msP", ebsl: "uefa:ebsl" };
+function Swiat({ w, s, styl }: { w: WidokFP; s: StanGry; styl?: object }) {
   if (!w.swiat.length) return <PustyStan maly ikona="🌍" tytul="Jeszcze nic się nie toczy" podpowiedz="Turnieje zimowe, rozgrywki kobiet, puchary europejskie i turnieje reprezentacji pojawią się tu, gdy ruszą." />;
   return (
     <>
@@ -395,6 +398,7 @@ function Swiat({ w, styl }: { w: WidokFP; styl?: object }) {
           <Text style={[st.maly, { fontWeight: "800", color: K.tekst, marginTop: 8 }]}>{RODZAJ[l[0].rodzaj]}</Text>
           {l.map((x) => (
             <Sekcja key={x.kod} tytul={x.nazwa} ikona={x.ikona} styl={styl}>
+              {KLUCZ_EDYCJI[x.kod] ? <TozsamoscKlucza s={s} klucz={KLUCZ_EDYCJI[x.kod]} rok={x.sezon} /> : null}
               <WierszDanych pierwszy etyk="Etap" wart={x.etap || "—"} />
               <WierszDanych etyk="Drużyny" wart={String(x.druzyn)} />
               {x.druzyna ? <WierszDanych etyk={x.druzyna} wart={x.miejsce ? `${x.miejsce}. miejsce` : x.sciezka.length ? "w grze" : "czeka na start"} kolor={x.miejsce === 1 ? "#3fd47f" : undefined} /> : null}

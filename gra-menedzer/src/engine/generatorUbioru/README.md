@@ -50,7 +50,7 @@ progi temperatur, determinizm, limity ławki, kolory sztabu i znaczników, brak 
 
 ## 2.2.0 — część UBIÓR
 - Getr 4K i opaska ochraniacza mają kształt osoby (`three/opaski3d.naKsztaltOsoby`: morfy budowy z siatki skóry), ściągacz 2,2 cm; skarpeta wchodzi
-  1,4 cm pod getr cięty (`three/getrZeSkory.skarpetaPodGetrem`). Plan średni i daleki: ten sam brzeg getra, wierzch i termo co z bliska.
+  3,4 cm pod getr cięty (`three/getrZeSkory.skarpetaPodGetrem`). Plan średni i daleki: ten sam brzeg getra, wierzch i termo co z bliska.
 - `maska.ts` + `three/maska3d.ts`: maska ochronna 42 dni po złamaniu nosa (`Zawodnik.maskaDo`; IFAB 2026/27, Law 4.4 — dozwolona; czas i kolor: MODEL).
 - Hala i plaża: `ui/futsalPlaza/strojeFP.ts` (dobór kompletów jak 11 × 11), `lawkaFP.ts` (rezerwowi w znacznikach), piasek i elastyczne opaski stóp (plaża).
 - Biżuteria: IFAB 2026/27 dopuszcza bezpiecznie zakryte dodatki, FIFA Futsal 2025-26 i Beach Soccer 2024/25 nadal zakazują — model meczowy bez biżuterii.

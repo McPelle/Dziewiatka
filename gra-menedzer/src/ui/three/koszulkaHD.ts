@@ -396,6 +396,6 @@ export function przygotujKoszulke(scena: THREE.Object3D): void {
     na.needsUpdate = true;
   } g.computeBoundingBox(); g.computeBoundingSphere(); g.userData.wygladzona2118 = true;
   g.userData.hdGeo = koszulkaHD(g, skoraHD); // LOD0 blisko kamery (pilkarzModel)
-  (g.userData.hdGeo as THREE.BufferGeometry).userData.dekolt2118 = g.userData.dekolt2118; // kołnierz 3D czyta krzywą dekoltu z siatki, na której stoi
+  (g.userData.hdGeo as THREE.BufferGeometry).userData.dekolt2118 = g.userData.dekolt2118; (g.userData.hdGeo as THREE.BufferGeometry).userData.udaOddane = g.userData.udaOddane; /* wagi ud dla kurtek: odziez4k.wagiUd */ // kołnierz 3D czyta krzywą dekoltu z siatki, na której stoi
 }
 
