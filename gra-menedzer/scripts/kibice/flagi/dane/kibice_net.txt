@@ -332,7 +332,7 @@ gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
 1449/8;RZESZOWIANIE;grupa;B,R;R;obszycie;7;;L;;;
 1449/10;RESOVIA;grupa;C;B;gladka;1.3;;S0;;OLD SCHOOL;
 1218/12;BARANÓWKA;dzielnica;R,B;V;obszycie;7.5;;;;;B
-1058/17;Duma Rzeszowa Najstarsza;haslo;B;R;gladka;9;gotyk;S12;;;
+1058/17;Duma Rzeszowa Najstarsza;haslo;B;R;gladka;9;gotyk;S13;;;
 @Ekoball Stal Sanok
 1461/19;Ludzie ze Stali;grupa;C;B;gladka;5;gotyk;P;;;
 1461/18;Lokalni Patrioci;grupa;N,Z;Z;obszycie;6;pedzel;;;;
