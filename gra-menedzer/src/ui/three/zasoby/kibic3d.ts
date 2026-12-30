@@ -129,9 +129,9 @@ function geometriaKibica4K(): THREE.BufferGeometry | null {
  *  opóźnienie 0,03–0,18 s, inna wysokość (6–14 cm, tyle da się przy tym tempie), co czwarty skacze co drugie uderzenie i wyżej (do 18 cm), część w ogóle nie skacze.
  *  Udziały, opóźnienia i kolejność — MODEL. `t` — czas tłumu; okres jak u szalików (stadion3d: cos(t / 10)). CPU: kibiceZBliska. */
 const okno = (u: number, a: number, b: number) => { const g = (x: number, y: number, v: number) => { const k = Math.min(1, Math.max(0, (v - x) / (y - x))); return k * k * (3 - 2 * k); }; return g(a, a + 0.015, u) * (1 - g(b - 0.015, b, u)); };
-export function dopingOsoby(t: number, takt: number, ind: number, ner: number): { skacze: number; klaszcze: number; szalik: number; skok: number; dlonie: number; spiew: number; opoznienie: number } {
+export function dopingOsoby(t: number, takt: number, ind: number, ner: number, /** 0…1: pierwsze rzędy młyna dopingują najmocniej */ zapal = 0): { skacze: number; klaszcze: number; szalik: number; skok: number; dlonie: number; spiew: number; opoznienie: number } {
   const f = (x: number) => x - Math.floor(x), u = f((t * 0.1) / 6.28318), opo = 0.03 + 0.15 * f(ind * 19.7), fB = f(takt * (t - opo)), f2 = f(takt * 0.5 * (t - opo)), luk = (x: number) => { const k = Math.min(1, x); return 4 * k * (1 - k); };
-  const skacze = okno(u, 0.16, 0.42) * (f(ind * 43.1) <= 0.82 ? 1 : 0), klaszcze = okno(u, 0.47, 0.73) * (f(ind * 27.9 + 0.3) <= 0.86 ? 1 : 0), szalik = Math.max(okno(u, -0.02, 0.09), okno(u, 0.91, 1.02));
+  const skacze = okno(u, 0.16, 0.42) * (f(ind * 43.1) <= 0.82 + 0.15 * zapal ? 1 : 0), klaszcze = okno(u, 0.47, 0.73) * (f(ind * 27.9 + 0.3) <= 0.86 + 0.12 * zapal ? 1 : 0), szalik = Math.max(okno(u, -0.02, 0.09), okno(u, 0.91, 1.02));
   return { skacze, klaszcze, szalik, opoznienie: opo, skok: skacze * (f(ind * 81.3) <= 0.25 ? luk(f2 / 0.34) * 1.3 : luk(fB / 0.56)) * (0.06 + 0.05 * f(ind * 7.7) + 0.03 * Math.min(1, ner)), dlonie: Math.pow(0.5 + 0.5 * Math.cos(6.28318 * fB), 2), spiew: Math.max(0, Math.sin(6.28318 * (takt * 0.5 * (t - opo) + f(ind * 5.1) * 0.2))) * (0.55 + 0.45 * f(ind * 33.7)) };
 }
 export const GLSL_RUCH = /* glsl */ `
@@ -145,12 +145,12 @@ float fz = aDna.x * 37.0 + aDna.w * 11.0;
 float amp = 0.45 + aDna.z * 1.0, tem = aDna.y;
 float rytm = max(0.0, sin(6.28318 * uTakt * uCzas + aGosc * 1.3 + aDna.w * 0.5 - 0.25)); // każdy trochę inaczej trafia w takt
 // 2.2.0: poza stojącego — losowana dla osoby co kilkanaście sekund, każdy we własnym czasie: 1 obie ręce w górze, 2 klaskanie nad głową, 3 jedna ręka (pokazuje / pięść), 4 dłonie przy ustach, 0 śpiewa z opuszczonymi
-float okrP = 9.0 + 8.0 * fract(ind * 13.3), nrP = uCzas / okrP + fract(ind * 53.7) * 7.0, fP = fract(nrP), losP = fract(sin(floor(nrP) * 7.13 + ind * 61.0) * 437.5), obwP = smoothstep(0.0, 0.05, fP) * smoothstep(1.0, 0.95, fP) * max(mlyn, aGosc * step(0.15, dop));
+float okrP = 9.0 + 8.0 * fract(ind * 13.3), nrP = uCzas / okrP + fract(ind * 53.7) * 7.0, fP = fract(nrP), zapal = aProg < 0.0 && aProg > -1.0 ? 1.0 - smoothstep(0.12, 0.6, -aProg) : 0.0 /* pierwsze rzędy młyna */, losP = fract(sin(floor(nrP) * 7.13 + ind * 61.0) * 437.5) * (1.0 - 0.32 * zapal), obwP = smoothstep(0.0, 0.05, fP) * smoothstep(1.0, 0.95, fP) * max(mlyn, aGosc * step(0.15, dop));
 float pozaK = losP < 0.2 ? 1.0 : losP < 0.4 ? 2.0 : losP < 0.58 ? 3.0 : losP < 0.68 ? 4.0 : 0.0; float klask = 0.5 + 0.5 * sin(uCzas * 6.28318 * uTakt * 0.5 + aDna.w);
 // wspólny doping w takt bębna (dopingOsoby)
 float udP = fract(uCzas * 0.1 / 6.28318), aktP = max(mlyn, aGosc) * smoothstep(0.1, 0.2, dop), opoP = 0.03 + 0.15 * fract(ind * 19.7), fB = fract(uTakt * (uCzas - opoP)), fB2 = fract(uTakt * 0.5 * (uCzas - opoP));
-float okSk = aktP * smoothstep(0.16, 0.175, udP) * (1.0 - smoothstep(0.405, 0.42, udP)) * step(fract(ind * 43.1), 0.82), okKl = aktP * smoothstep(0.47, 0.485, udP) * (1.0 - smoothstep(0.715, 0.73, udP)) * step(fract(ind * 27.9 + 0.3), 0.86), okSz = aktP * max(1.0 - smoothstep(0.075, 0.09, udP), smoothstep(0.91, 0.925, udP));
-if (okKl > 0.0) { pozaK = 2.0; obwP = okKl; klask = pow(0.5 + 0.5 * cos(6.28318 * fB), 2.0); } else if (okSz > 0.0 && fract(ind * 27.9) < 0.4) { pozaK = 1.0; obwP = okSz; }
+float okSk = aktP * smoothstep(0.16, 0.175, udP) * (1.0 - smoothstep(0.405, 0.42, udP)) * step(fract(ind * 43.1), 0.82 + 0.15 * zapal), okKl = aktP * smoothstep(0.47, 0.485, udP) * (1.0 - smoothstep(0.715, 0.73, udP)) * step(fract(ind * 27.9 + 0.3), 0.86 + 0.12 * zapal), okSz = aktP * max(1.0 - smoothstep(0.075, 0.09, udP), smoothstep(0.91, 0.925, udP));
+if (okKl > 0.0) { pozaK = 2.0; obwP = okKl; klask = pow(0.5 + 0.5 * cos(6.28318 * fB), 2.0); } else if (okSz > 0.0 && fract(ind * 27.9) < 0.4 + 0.45 * zapal) { pozaK = 1.0; obwP = okSz; }
 float lkA = min(1.0, fB / 0.56), lkB = min(1.0, fB2 / 0.34), lukP = fract(ind * 81.3) <= 0.25 ? 5.2 * lkB * (1.0 - lkB) : 4.0 * lkA * (1.0 - lkA);
 float skok = okSk * lukP * (0.06 + 0.05 * fract(ind * 7.7) + 0.03 * min(1.0, aDna.z)) + (mlyn + wstal * 0.5) * dop * rytm * 0.035 * amp * (1.0 - okSk)
   + wstal * step(0.6, em) * max(0.0, sin(uCzas * 9.0 * tem + fz * 1.7)) * 0.3 * em * amp;

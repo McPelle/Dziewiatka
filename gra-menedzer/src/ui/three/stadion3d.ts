@@ -41,7 +41,7 @@ import { GLSL_UBIOR, GLSL_UBIOR_DEKL, U_UBIOR, czapkiZDaty, rozroznijSasiadow, u
 import { kulturaTrybun } from "../../engine/flagi";
 import { dataGry } from "../../engine/extranet";
 import { dnaTla, profilWygladu } from "../../engine/dna";
-import { osobaTla } from "../../engine/budowaGra";
+import { nrKibicaMlyna, osobaTla } from "../../engine/budowaGra";
 import { plecTla } from "../../engine/generatorStarzenia/tlo";
 
 export { DL, SZ, ustawWymiaryBoiska } from "./trybuny3d";
@@ -777,11 +777,11 @@ if (vRodzaj < 0.5 || (vRodzaj > 1.5 && vRodzaj < 500.0)) diffuseColor.rgb *= mix
       // każdy kibic = osoba z DNA miejsca (dnaTla: kibic, stadion+trybuna, nr krzesełka) — ten sam karnetowicz co mecz;
       // profilWygladu: wzrost, budowa, barki (macierz), tempo i nerwowość ruchu, styl reakcji, próg wstawania, ubiór, sylwetka z atlasu
       for (const [arr, lista, gora] of [[z.dolne, dol, 0], [z.gorne, gor, 1]] as [number[], number[], number][]) for (const i of lista) {
-        const dna = dnaTla("kibic", `${klub.nazwa}:${z.klucz}:${gora}`, i), pw = profilWygladu(dna, "kibic"), rD = (dna >>> 8) / 16777216;
+        const nrO = typy[k] === "mlyn" || typy[k] === "bojowka" ? nrKibicaMlyna(`${klub.nazwa}:${z.klucz}:${gora}`, i) : i, dna = dnaTla("kibic", `${klub.nazwa}:${z.klucz}:${gora}`, nrO), pw = profilWygladu(dna, "kibic"), rD = (dna >>> 8) / 16777216;
         v.set(arr[i * 3] + (rD - 0.5) * 0.15, arr[i * 3 + 1], arr[i * 3 + 2]);
         baza[k * 3] = v.x; baza[k * 3 + 1] = v.y; baza[k * 3 + 2] = v.z;
         yaw[k] = Math.atan2(-v.x, -v.z) + (pw.postura.glowa + pw.postura.pochylenie) * 1.5; q.setFromAxisAngle(OS_Y, yaw[k]);
-        { const bd = osobaTla("kibic", `${klub.nazwa}:${z.klucz}:${gora}`, i).budowa, wz = bd.wzrost / 179, sz = Math.sqrt((bd.bmi / 26) * wz) * (0.94 + (pw.postura.barki - 0.94) * 0.5); sc.set(sz, wz, 0.85 + sz * 0.15); v.y -= 0.05 + (1 - wz) * 0.6; } // budowa ciała (engine/budowaGra: osobaTla — także dzieci i młodzież): prawdziwy wzrost i tusza kibica
+        { const bd = osobaTla("kibic", `${klub.nazwa}:${z.klucz}:${gora}`, nrO).budowa, wz = bd.wzrost / 179, sz = Math.sqrt((bd.bmi / 26) * wz) * (0.94 + (pw.postura.barki - 0.94) * 0.5); sc.set(sz, wz, 0.85 + sz * 0.15); v.y -= 0.05 + (1 - wz) * 0.6; } // budowa ciała (engine/budowaGra: osobaTla — także dzieci i młodzież): prawdziwy wzrost i tusza kibica
         mtx.compose(v, q, sc); im.setMatrixAt(k, mtx);
         { const u = ubiorKibica(dna, kol1, kol2, { mlyn: typy[k] === "mlyn", typ: typy[k] }); im.setColorAt(k, col.set(u.koszulka)); col.set(u.kurtka).toArray(aKurtka, k * 3); dnaK[k] = dna; } // koszulka + kurtka z DNA (pora roku wybiera warstwę w shaderze)
         kafel[k] = ((dna >>> 11) % KIBICE_N) + (((dna >>> 20) & 1) ? 1000 : 0); // +1000 = odbicie lustrzane
@@ -806,7 +806,8 @@ if (vRodzaj < 0.5 || (vRodzaj > 1.5 && vRodzaj < 500.0)) diffuseColor.rgb *= mix
       im.castShadow = false; im.name = "kibice:" + z.klucz; grupa.add(im);
       const prog = progDna;
       // szaliki: ok. 12% kibiców (w młynie 60%) — gruby pasiasty szalik w barwach klubu, unoszony nad głowę i wymachiwany
-      gK.setAttribute("aProg", new THREE.InstancedBufferAttribute(Float32Array.from(prog, (p, i) => (typy[i] === "mlyn" ? -(0.01 + p * 0.98) : typy[i] === "bojowka" ? -(1.01 + p) : typy[i] === "vip" || typy[i] === "rodzina" ? Math.min(0.99, p * 0.6 + 0.4) : p)), 1));
+      let yMl = 99; for (let i = 0; i < n; i++) if (typy[i] === "mlyn") yMl = Math.min(yMl, baza[i * 3 + 1]);
+      gK.setAttribute("aProg", new THREE.InstancedBufferAttribute(Float32Array.from(prog, (p, i) => (typy[i] === "mlyn" ? -(0.01 + Math.min(1, Math.max(0, (baza[i * 3 + 1] - yMl) / 6)) * 0.98) /* zapał: pierwsze rzędy dopingują najmocniej */ : typy[i] === "bojowka" ? -(1.01 + p) : typy[i] === "vip" || typy[i] === "rodzina" ? Math.min(0.99, p * 0.6 + 0.4) : p)), 1));
       // sektor gości: róg trybuny za bramką gości (dolny poziom) — barwy gości i osobne reakcje
       const aGosc = new Float32Array(n);
       if (o.goscie && o.goscie.ile > 0 && (z.klucz === "W" || z.klucz === "E")) {

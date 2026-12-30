@@ -16,6 +16,7 @@ import { wDlonZacisnieta } from "./srodkiPirotechniczne3d";
 import { naGlowie, gestZgiety, pochyl, animuj, stworzPostac, type Postac } from "./zawodnik3d";
 import { dopingOsoby, GLSL_SWIATLO_ROZPROSZONE, U_CIEN, type DaneMaterialuKibica } from "./zasoby/kibic3d";
 import { KIBIC_MODEL_INDEKSY } from "./zasoby/kibicModelDane";
+import { listaZOczek } from "./lzejszaOdziez";
 import { dodajCzapkeISzalik } from "../ubiorSztabu3d";
 import { kaptur } from "./zamaskowani3d";
 import { dolKibica, GLSL_WARSTWY, krojCzapki, losMiejsca, progKurtki, U_UBIOR } from "./zasoby/ubiorKibicow";
@@ -46,9 +47,10 @@ function indeksCzesci(czesc: string, g: THREE.BufferGeometry): ArrayLike<number>
   const b = KIBIC_MODEL_INDEKSY[`${czesc}|${g.getAttribute("position").count}`];
   if (b) { const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < u.length; i++) u[i] = s.charCodeAt(i); return new Uint16Array(u.buffer); }
   if (czesc === "WlosyKarty" && g.index && g.index.count > MAKS_WLOSY * 3) return rzadszeKarty(g.index.array, g.getAttribute("position").count);
+  if (czesc === "Zeby" && g.index) { const l = listaZOczek(g, 0.0022); if (l.length > 90) return l; } // widać je tylko w otwartych ustach: wystarczy zarys
   return g.index ? g.index.array : Uint32Array.from({ length: g.getAttribute("position").count }, (_, i) => i);
 }
-const POMIJANE = new Set(["Zeby", "Jezyk", "Rogowka", "Rzesy", "Sznurowki", "Korki"]);
+const POMIJANE = new Set(["Jezyk", "Rogowka", "Rzesy", "Sznurowki", "Korki"]);
 
 /** Geometria części zapisana w pozach: `position` zostaje w spoczynku (wzory i fałdy materiałów liczą z niego), pozy — morfy względne. */
 export class Zapis {
@@ -155,6 +157,14 @@ export function rysyWidza(p: Postac, kob: boolean, wiek: number): void {
     if (kob) { ust("nos_garb", () => -0.15); ust("nos_szer", (v) => v - 0.25); ust("nos_dl", (v) => v - 0.2); ust("nos_wysun", (v) => v - 0.15); ust("nos_skrzydla", (v) => v - 0.2); ust("szczeka", (v) => v - 0.4); ust("broda_szer", (v) => v - 0.45); ust("broda_wysun", (v) => v - 0.2); ust("broda_dolek", () => 0); ust("kosci_pol", (v) => v + 0.25); ust("brwi_wys", (v) => v + 0.35); ust("oczy_wiel", (v) => v + 0.4); ust("usta_gorna", (v) => v + 0.35); ust("usta_dolna", (v) => v + 0.35); ust("czolo_poch", (v) => v * 0.3 - 0.1); ust("szyja", (v) => v - 0.6); ust("glowa_kwadr", (v) => Math.min(0, v)); } });
 }
 
+/** Ciemne wnętrze ust za zębami: bez niego światło widowni rozjaśniało jamę ustną i otwarte usta wyglądały jak wystawiony język. */
+function wnetrzeUst(p: Postac): void {
+  let z0: THREE.SkinnedMesh | null = null; p.g.traverse((x) => { const m = x as THREE.SkinnedMesh; if (m.isSkinnedMesh && m.userData.czesc === "Zeby" && !m.userData.lod) z0 ??= m; }); const z = z0 as THREE.SkinnedMesh | null; if (!z) return;
+  const b = new THREE.Box3().setFromBufferAttribute(z.geometry.getAttribute("position") as THREE.BufferAttribute), c = b.getCenter(new THREE.Vector3()), r = b.getSize(new THREE.Vector3()), k = Math.max(0, z.skeleton.bones.findIndex((q) => q.name === "head"));
+  const g = new THREE.SphereGeometry(1, 12, 8).scale(r.x * 0.47, r.y * 0.62, r.z * 0.46).translate(c.x, c.y - r.y * 0.08, c.z - r.z * 0.1), n = g.getAttribute("position").count; g.setAttribute("skinIndex", new THREE.Uint16BufferAttribute(new Array(n).fill([k, 0, 0, 0]).flat(), 4)); g.setAttribute("skinWeight", new THREE.Float32BufferAttribute(new Array(n).fill([1, 0, 0, 0]).flat(), 4));
+  const m = new THREE.SkinnedMesh(g, new THREE.MeshBasicMaterial({ color: "#1d0b0b" })); m.name = "wnetrzeUst"; m.userData.czesc = "WnetrzeUst"; z.parent!.add(m); m.position.copy(z.position); m.quaternion.copy(z.quaternion); m.scale.copy(z.scale); m.updateMatrixWorld(true); m.bind(z.skeleton, z.bindMatrix);
+}
+
 /** Czepek pod kartami włosów: skóra głowy w pobliżu kart (do 2,4 cm) w kolorze włosów, 2,5 mm nad skórą — między kosmykami nie prześwituje łysina.
  *  Boki wygolone zostają wygolone, bo tam kart nie ma. */
 export function czepekWlosow(p: Postac): void {
@@ -163,7 +173,7 @@ export function czepekWlosow(p: Postac): void {
   const O = 0.024, kom = new Map<string, THREE.Vector3[]>(), v = new THREE.Vector3(), kl = (a: number, b: number, c: number) => `${a}|${b}|${c}`, K = (q: number) => Math.floor(q / O);
   for (const m of karty) { const n = m.geometry.getAttribute("position").count; for (let i = 0; i < n; i += 2) { m.getVertexPosition(i, v); v.applyMatrix4(m.matrixWorld); const k = kl(K(v.x), K(v.y), K(v.z)), l = kom.get(k); if (!l) kom.set(k, [v.clone()]); else if (l.length < 6) l.push(v.clone()); } }
   const g = s.geometry, P = g.getAttribute("position"), I = g.index!, blisko = new Int8Array(P.count).fill(-1), c = new THREE.Vector3(), oczy = 1.755;
-  const przy = (i: number): boolean => { if (blisko[i] >= 0) return blisko[i] === 1; let r = 0; if (P.getY(i) > oczy - 0.09 && !(P.getZ(i) > 0.07 && P.getY(i) < oczy + 0.035)) { s.getVertexPosition(i, c); c.applyMatrix4(s.matrixWorld); const a = K(c.x), b = K(c.y), d = K(c.z); szukaj: for (let q = -1; q < 2; q++) for (let w = -1; w < 2; w++) for (let e = -1; e < 2; e++) for (const t of kom.get(kl(a + q, b + w, d + e)) ?? []) if (t.distanceToSquared(c) < (P.getZ(i) > 0.02 ? 0.00014 /* czoło i skronie: tylko tuż pod kosmykami */ : O * O)) { r = 1; break szukaj; } } blisko[i] = r; return r === 1; };
+  const przy = (i: number): boolean => { if (blisko[i] >= 0) return blisko[i] === 1; let r = 0; if (P.getY(i) > oczy - 0.09 && !(P.getZ(i) > 0.07 && P.getY(i) < oczy + 0.035)) { s.getVertexPosition(i, c); c.applyMatrix4(s.matrixWorld); const a = K(c.x), b = K(c.y), d = K(c.z); wokol: for (let q = -1; q < 2; q++) for (let w = -1; w < 2; w++) for (let e = -1; e < 2; e++) for (const t of kom.get(kl(a + q, b + w, d + e)) ?? []) if (t.distanceToSquared(c) < (P.getZ(i) > 0.02 ? 0.00014 /* czoło i skronie: tylko tuż pod kosmykami */ : O * O)) { r = 1; break wokol; } } blisko[i] = r; return r === 1; };
   const nr = new Map<number, number>(), src: number[] = [], idx: number[] = []; for (let t = 0; t < I.count; t += 3) { const w = [I.getX(t), I.getX(t + 1), I.getX(t + 2)]; if (!w.every(przy)) continue; for (const i of w) { let k = nr.get(i); if (k === undefined) { nr.set(i, (k = src.length)); src.push(i); } idx.push(k); } } if (idx.length < 60) return;
   const n = new THREE.BufferGeometry(); for (const k of ["position", "normal", "skinIndex", "skinWeight"]) { const a = g.getAttribute(k), t = k === "skinIndex" ? new Uint16Array(src.length * a.itemSize) : new Float32Array(src.length * a.itemSize); src.forEach((i, j) => { for (let q = 0; q < a.itemSize; q++) t[j * a.itemSize + q] = a.getComponent(i, q); }); n.setAttribute(k, new THREE.BufferAttribute(t, a.itemSize)); }
   { // kształt głowy tej osoby (morfy) wprost w położeniu
@@ -242,7 +252,7 @@ export function kibiceZBliska(obiekt: THREE.Object3D, rodzic: THREE.Object3D, o:
     if (krojCz >= 0 && (!kob || krojCz === 4)) { const w: THREE.Object3D[] = []; p.g.traverse((x) => { if (x.userData.czesc === "WlosyKarty") w.push(x); }); for (const x of w) x.removeFromParent(); } // krótkie włosy w całości pod czapką (kosmyki przebijały dzianinę)
     if (czesciMa(p, "Stopy") && czesciMa(p, "Spodenki")) dorysujUda(p); // plaża
     const rek = SIEDZACE[nr % SIEDZACE.length]?.rekwizyt; if (rek) { const ob = rekwizyt(rek); wDlonZacisnieta(p, 0, ob, rek === "kubek" ? 0.06 : 0.09); ob.traverse((x) => { x.userData.wszystkieLod = true; }); }
-    rysyWidza(p, kob, wiek); if (!(krojCz >= 0)) czepekWlosow(p);
+    rysyWidza(p, kob, wiek); if (!(krojCz >= 0)) czepekWlosow(p); wnetrzeUst(p);
     const zap = zapiszOsobe(p, nr, { glowa: wiek < 15 ? 0.1 + 0.14 * (1 - gladko(8, 15, wiek)) : 0.1, barki: wiek < 15 ? 0.94 : kob ? 0.87 : 0.9 });
     const macierze = new THREE.InstancedBufferAttribute(new Float32Array(maks * 16), 16), barwa = () => new THREE.InstancedBufferAttribute(new Float32Array(maks * 3), 3), barwy = { gora: barwa(), spodnie: barwa(), buty: barwa() }; for (const a of [macierze, ...Object.values(barwy)]) a.setUsage(THREE.DynamicDrawUsage); const os = new THREE.InstancedBufferAttribute(new Float32Array(maks * 4), 4).setUsage(THREE.DynamicDrawUsage);
     const morfy = new THREE.DataTexture(new Float32Array((POZY + 1) * maks), POZY + 1, maks, THREE.RedFormat, THREE.FloatType); morfy.needsUpdate = true;
@@ -278,12 +288,12 @@ export function kibiceZBliska(obiekt: THREE.Object3D, rodzic: THREE.Object3D, o:
       for (const [nr, [, z, i]] of kand.entries()) { const w = warianty[war[nr]], n = w.n++, g = z.im.geometry, pg = g.getAttribute("aPG"), D = g.getAttribute("aDna"), U = z.d.U, u = (x: string) => U[x]?.value ?? 0, t = u("uCzas");
         // ruch: kibic3d.GLSL_RUCH przepisany 1:1 (tu dla kilkudziesięciu osób); wstawanie i ręce płynnie
         const ind = D.getX(i), tem = D.getY(i), ner = D.getZ(i), sty = D.getW(i), prog = pg.getX(i), gosc = pg.getY(i) % 2, mlyn = prog < 0 ? 1 : 0, em = gosc ? u("uEmocjeG") : u("uEmocje"), dop = gosc ? u("uDopingG") : u("uDoping");
-        const cw = Math.max(mlyn, gosc * krok(0.15, dop), krok(Math.abs(prog), Math.min(1, em * 1.7 + u("uOch") * 0.9) - 0.0001)), st = z.stan.get(i) ?? [cw, 0]; st[0] += (cw - st[0]) * Math.min(1, dt * 7); const ws = st[0];
+        const cw = Math.max(mlyn, gosc * krok(0.15, dop), krok(Math.abs(prog), Math.min(1, em * 1.7 + u("uOch") * 0.9) - 0.0001)), st = z.stan.get(i) ?? [cw, -1]; st[0] += (cw - st[0]) * Math.min(1, dt * 7); const ws = st[0];
         const fz = ind * 37 + sty * 11, amp = 0.45 + ner, tk = u("uTakt"), rytm = Math.max(0, Math.sin(6.28318 * tk * t + gosc * 1.3 + sty * 0.5 - 0.25)), lat = u("uLatarki") * krok(fr(ind * 5.3), 0.33);
-        const dp = dopingOsoby(t, tk, ind, ner), akt = Math.max(mlyn, gosc) * gladko(0.1, 0.2, dop), oSk = dp.skacze * akt, oKl = dp.klaszcze * akt, oSz = dp.szalik * akt;
+        const zap = mlyn && prog > -1 ? 1 - gladko(0.12, 0.6, -prog) : 0, dp = dopingOsoby(t, tk, ind, ner, zap), akt = Math.max(mlyn, gosc) * gladko(0.1, 0.2, dop), oSk = dp.skacze * akt, oKl = dp.klaszcze * akt, oSz = dp.szalik * akt;
         const skok = dp.skok * akt + (mlyn + ws * 0.5) * dop * rytm * 0.035 * amp * (1 - oSk) + ws * krok(0.6, em) * Math.max(0, Math.sin(t * 9 * tem + fz * 1.7)) * 0.3 * em * amp;
         const kl = oSz * 0.05 * Math.sin(1.5708 * tk * (t - dp.opoznienie)) + Math.sin(t * (0.7 + ind) + fz) * (0.02 + 0.05 * ws * em + 0.04 * mlyn) * (0.5 + ind) + dop * 0.05 * Math.sin(3.14159 * tk * t + gosc) * (mlyn + ws) + u("uGwizdy") * 0.02 * Math.sin(t * 17 + fz) + ner * 0.012 * Math.sin(t * (2 + tem * 3) + fz);
-        const cr = Math.min(1, ws * gladko(0.55, 0.85, em) * krok(0.3, sty) + (mlyn + ws * 0.4) * dop * rytm * krok(0.45, fr(ind * 3.7)) * (1 - Math.max(oSk, oKl, oSz)) + oKl + oSz * krok(fr(ind * 27.9), 0.4) + mlyn * krok(fr(ind * 9.7), 0.55) * gladko(0.15, 0.6, Math.sin(t * (0.22 + 0.33 * fr(ind * 13.3)) + fz * 2)) + lat) * ws; st[1] += (cr - st[1]) * Math.min(1, dt * 10); z.stan.set(i, st);
+        const cr = Math.min(1, ws * gladko(0.55, 0.85, em) * krok(0.3, sty) + (mlyn + ws * 0.4) * dop * rytm * krok(0.45, fr(ind * 3.7)) * (1 - Math.max(oSk, oKl, oSz)) + oKl + oSz * krok(fr(ind * 27.9), 0.4 + 0.45 * zap) + mlyn * krok(fr(ind * 9.7), 0.55 + 0.4 * zap) * gladko(0.15, 0.6, Math.sin(t * (0.22 + 0.33 * fr(ind * 13.3)) + fz * 2) + 0.75 * zap) + lat) * ws; if (st[1] < 0) st[1] = cr; /* wchodzi w kadr: od razu w pozie, w jakiej był z daleka */ st[1] += (cr - st[1]) * Math.min(1, dt * 10); z.stan.set(i, st);
         const dK = Math.abs((((Math.atan2(z.poz[i * 3], z.poz[i * 3 + 2]) - t * 1.1 + 3.14159) % 6.28318) + 6.28318) % 6.28318 - 3.14159), fala = u("uFala") * gladko(0, 1, 1 - dK / 0.5) * (0.45 + 0.4 * (1 - ws));
         z.im.getMatrixAt(i, mi); mw.multiplyMatrices(z.im.matrixWorld, mi).decompose(v, q, sc); sc.setScalar((globalThis as { __wariantyMiejsc?: number[] }).__wariantyMiejsc ? (w.wiek < 15 ? 0.62 + w.wiek * 0.019 : w.kobieta ? 0.94 : 1) : sc.y); mw.compose(v, q, sc); kos.set(0.94, kl, 0, kl * 0.5, 0, 1, 0, skok + fala, 0, 0, 1, 0, 0, 0, 0, 1); mw.multiply(kos).toArray(w.macierze.array, n * 16);
         const T = w.morfy.image.data as unknown as Float32Array, b = n * (POZY + 1), r = st[1]; T[b] = 1; T[b + 1] = 1 - ws; { const s = mlyn || gosc ? dp.spiew * Math.max(0.35, akt) : dp.spiew * dop * ws, kz = oKl * dp.dlonie; T[b + 2] = ws * (1 - r) * (1 - s); T[b + 3] = ws * (1 - r) * s; T[b + 4] = ws * r * (1 - kz); T[b + 5] = ws * r * kz; }

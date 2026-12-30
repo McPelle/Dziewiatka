@@ -176,7 +176,7 @@ float progK(float e, float x) { return clamp((x - e) / max(fwidth(x), 0.0001) + 
 vec4 nadrukK(vec2 q, float herb) { q = clamp(q, 0.004, 0.996); return texture2D(uNadr, vec2(herb > 0.5 ? 0.75 + q.x * 0.25 : q.x * 0.75, (1.0 - gNadr + q.y) * 0.5)); }
 float cyfraK(int c, vec2 p) { if (p.x < 0.0 || p.x >= 1.0 || p.y < 0.0 || p.y >= 1.0) return 0.0; int m = c == 0 ? 31599 : c == 1 ? 9362 : c == 2 ? 29671 : c == 3 ? 31207 : c == 4 ? 18925 : c == 5 ? 31183 : c == 6 ? 31689 : c == 7 ? 18727 : c == 8 ? 31727 : 18927; return float((m >> (int(p.y * 5.0) * 3 + int(p.x * 3.0))) & 1); }
 vec3 goraKibica(vec3 c, vec3 k1, vec3 k2, float kurtka, vec2 l, float nz, float rek, float ind, float vD) {
-  float ax = abs(l.x), przod = step(0.2, nz), tyl = step(nz, -0.2), sz = fract(ind * 23.7 + vD * 2.9), od = fract(ind * 83.9 + vD * 13.1); vec3 z = c; float jas = dot(c, vec3(0.3, 0.6, 0.1));
+  float ax = abs(l.x), przod = progK(0.12, nz), tyl = progK(0.12, -nz), sz = fract(ind * 23.7 + vD * 2.9), od = fract(ind * 83.9 + vD * 13.1); vec3 z = c; float jas = dot(c, vec3(0.3, 0.6, 0.1));
   vec3 kontr = jas > 0.25 ? vec3(0.02, 0.022, 0.03) : vec3(0.8);
   if (kurtka < 0.5) {
     float d1 = distance(c, k1), d2 = distance(c, k2);
