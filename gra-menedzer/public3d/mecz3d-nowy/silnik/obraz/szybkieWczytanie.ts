@@ -32,11 +32,38 @@ const ZERO = new THREE.Vector3();
 /** Oddanie wątku przeglądarce między kawałkami ciężkiej pracy (dotyk, przewijanie, klatka). */
 export const oddech = (): Promise<void> => { const S = (globalThis as { scheduler?: { yield?: () => Promise<void> } }).scheduler; if (S?.yield) return S.yield(); return new Promise((ok) => { if (typeof MessageChannel === "undefined") { setTimeout(ok, 0); return; } const k = new MessageChannel(); k.port1.onmessage = () => { k.port1.close(); ok(); }; k.port2.postMessage(0); }); };
 
-/** Budżet jednego kroku budowy postaci [ms]: po nim ekran dostaje wątek (podlaczenie/kroki.mjs). */ export const KROK_MS = 24; let ostOddech = 0;
-export const pora = (): boolean => performance.now() - ostOddech > KROK_MS;
-export const oddechKroku = async (): Promise<void> => { const D = (globalThis as { __krokiBudowy?: number[] }).__krokiBudowy; if (D && ostOddech) D.push(performance.now() - ostOddech); await oddech(); ostOddech = performance.now(); };
-/** Budowy w krokach idą jedna po drugiej: dwie naraz mieszałyby wspólne obiekty robocze modułów. */
-let kolejBudowy: Promise<unknown> = Promise.resolve(); export const poKolei = <T,>(f: () => Promise<T>): Promise<T> => { const w = kolejBudowy.then(f, f); kolejBudowy = w.catch(() => undefined); return w; };
+// ——— budowa postaci w krokach (podlaczenie/kroki.mjs dopisuje do gry wersje „…Kroki”, które między instrukcjami pytają `pora()` i oddają ekran) ———
+/** Tempo budowy: `krok` — ile ms pracy naraz, `odstep` — ile razy dłuższa ma być potem przerwa (0: od razu dalej). Za ekranem składów pełne tempo, w trakcie gry spokojne (ustawia dobudowa.ts). */
+export const tempo = { krok: 24, odstep: 0 }; const KROK_PILNY = 9; let ostOddech = 0, pilne = 0, ostMiejsce = "";
+const budzet = () => (pilne && tempo.odstep ? KROK_PILNY : tempo.krok); export const pora = (): boolean => performance.now() - ostOddech > budzet();
+/** Miejsce oddechu w pętli: zegar kosztuje, więc przy krótkich obrotach pyta o czas co 2, 4, … 1024 obroty, a przy długich — co obrót. */
+export interface Miejsce { n: number; m: number; t: number } export const miejsce = (): Miejsce => ({ n: 0, m: 1, t: 0 });
+export const poraP = (L: Miejsce): boolean => { if (++L.n < L.m) return false; L.n = 0; const t = performance.now(), d = t - L.t; L.t = t; L.m = d < 0.4 ? Math.min(1024, L.m * 2) : d > 2 ? Math.max(1, L.m >> 2) : L.m; return t - ostOddech > budzet(); };
+/** `lista.forEach` z oddechem między elementami (mapa i zbiór — zwyczajnie). */
+export const petlaPo = async <T,>(l: { forEach(f: (a: T, i: number, l: never) => void): void }, f: (a: T, i: number, l: never) => void, L: Miejsce): Promise<void> => { const T = l as unknown as ArrayLike<T>; if (!Array.isArray(l) && !ArrayBuffer.isView(l)) { l.forEach(f); return; } for (let i = 0; i < T.length; i++) { if (poraP(L)) await oddechKroku("lista"); f(T[i], i, l as never); } };
+/** Ustawienia modułów na czas budowy jednej osoby: ktoś inny w przerwie między krokami dostaje swoje, a po niej wracają tamte. */
+export const KONTEKSTY: { daj: () => unknown; wez: (w: never) => void }[] = [];
+const poKlatce = (): Promise<void> => new Promise((ok) => { let byl = false; const r = () => { if (!byl) { byl = true; ok(); } }; if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => setTimeout(r, 0)); setTimeout(r, 120); });
+export const oddechKroku = async (miejsce?: string): Promise<void> => {
+  const G = globalThis as { __krokiBudowy?: (number | [number, string, string])[]; __pieczeLekko?: boolean }, ms = performance.now() - ostOddech; if (G.__krokiBudowy && ostOddech) G.__krokiBudowy.push(miejsce ? [ms, ostMiejsce, miejsce] : ms); if (miejsce) ostMiejsce = miejsce;
+  const lekko = G.__pieczeLekko, K = KONTEKSTY.map((k) => k.daj()); G.__pieczeLekko = false;
+  if (!tempo.odstep) await oddech(); else if (pilne) await poKlatce(); else await new Promise<void>((ok) => { setTimeout(ok, Math.min(600, ms * tempo.odstep)); });
+  G.__pieczeLekko = lekko; KONTEKSTY.forEach((k, i) => k.wez(K[i] as never)); ostOddech = performance.now();
+};
+/** Budowy w krokach idą jedna po drugiej: dwie naraz mieszałyby wspólne obiekty robocze modułów. `pilnie` — ktoś zaraz wejdzie w kadr (zmiana zawodnika): kolejka przyspiesza. Nie wołać z wnętrza innej budowy. */
+let kolejBudowy: Promise<unknown> = Promise.resolve(); export const poKolei = <T,>(f: () => Promise<T> | T, pilnie = false): Promise<T> => { if (pilnie) pilne++; const g = async () => { ostOddech = performance.now(); ostMiejsce = "start"; return f(); }, w = kolejBudowy.then(g, g); kolejBudowy = w.catch(() => undefined); return pilnie ? w.finally(() => { pilne--; }) : w; };
+/** Wersje „w krokach” funkcji gry dla modułów silnika; bez bliźniaków puste — wtedy budowa idzie zwykłą drogą. */
+export const KROKOWE: Partial<Record<"stworzPostac" | "postacZUbioru" | "postacOsoby" | "ubierzSztab", (...a: never[]) => Promise<never>>> = {};
+/** Ta sama praca w dwóch wersjach: zwykłej i w krokach. */
+export type WKrokach<F extends (...a: never[]) => unknown> = F & { kroki: (...a: Parameters<F>) => Promise<Awaited<ReturnType<F>>> };
+export const zKrokami = <F extends (...a: never[]) => unknown>(f: F, kroki: (...a: Parameters<F>) => Promise<Awaited<ReturnType<F>>>): WKrokach<F> => Object.assign(f, { kroki });
+/** Wykonuje pracę w krokach, jeśli ma taką wersję, a jeśli nie — zwyczajnie. */
+export const wKrokach = async <T,>(f: () => T): Promise<Awaited<T>> => { const k = (f as { kroki?: () => Promise<Awaited<T>> }).kroki; return k ? k() : await f(); };
+/** Wszystkie węzły drzewa w kolejności `traverse` (pętla z oddechem zamiast wywołania zwrotnego). */
+export const drzewo = (o: THREE.Object3D): THREE.Object3D[] => { const l: THREE.Object3D[] = []; o.traverse((x) => { l.push(x); }); return l; };
+/** Wywołanie przepisu, który może mieć wersję w krokach (haki ubioru, `poBudowie`). */
+export const zawolaj = <A extends unknown[], R>(f: ((...a: A) => R) | undefined | null, ...a: A): R | undefined => f?.(...a);
+export const zawolajKroki = async <A extends unknown[], R>(f: ((...a: A) => R) | undefined | null, ...a: A): Promise<Awaited<R> | undefined> => { if (!f) return undefined; const k = (f as unknown as { kroki?: (...a: A) => Promise<Awaited<R>> }).kroki; return k ? k(...a) : await f(...a); };
 
 // ——— 1. kopia materiału (Material.copy) zapisuje userData przez JSON; tekstura w userData zamieniała się przy tym w obraz PNG (ok. 0,1 s na osobę), a z wyniku zostaje sam identyfikator ———
 { const P = THREE.Source.prototype as unknown as { uuid: string; toJSON(meta?: unknown): { uuid: string; url: unknown }; __szybkie?: boolean }, stare = P.toJSON;
@@ -144,3 +171,13 @@ export class CzytnikPozy {
     return v.copy(V.set(x, y, z)).applyMatrix4(sk.bindMatrixInverse);
   }
 }
+
+// ——— 8. punkty najwyżej 3 cm od danego miejsca, z siatki sześcianów (kołnierz: sześć najbliższych punktów koszulki) — te same punkty w tej samej kolejności, tylko bez dalekich ———
+const KOSTKI = new WeakMap<readonly number[], Map<number, number[]>>(), BOK = 0.0301, WSP: number[] = [], nrKostki = (a: number, b: number, c: number) => ((a + 512) * 1024 + b + 512) * 1024 + c + 512;
+export function bliskie(L: readonly number[], X: ArrayLike<number>, x: number, y: number, z: number): readonly number[] {
+  let M = KOSTKI.get(L); if (!M) { M = new Map(); for (const i of L) { const q = nrKostki(Math.floor(X[i * 3] / BOK), Math.floor(X[i * 3 + 1] / BOK), Math.floor(X[i * 3 + 2] / BOK)), l = M.get(q); if (l) l.push(i); else M.set(q, [i]); } KOSTKI.set(L, M); }
+  const a = Math.floor(x / BOK), b = Math.floor(y / BOK), c = Math.floor(z / BOK); WSP.length = 0; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) { const l = M.get(nrKostki(a + i, b + j, c + k)); if (l) for (const v of l) WSP.push(v); }
+  return WSP.sort((p, q) => p - q);
+}
+/** `lista.map` z oddechem dla ekranu po każdym elemencie. */
+export const mapaKroki = async <A, B>(L: readonly A[], f: (a: A, i: number) => Promise<B>): Promise<B[]> => { const o: B[] = []; for (let i = 0; i < L.length; i++) { if (pora()) await oddechKroku("lista"); o.push(await f(L[i], i)); } return o; };
