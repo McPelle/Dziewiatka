@@ -1,0 +1,17 @@
+// 2.2.0 UBIÓR: bark koszulki bez plamki i dziurki. Na szwie rękawa z tułowiem sąsiednie wierzchołki miały skokowo różne wagi kości, więc przy ręce cofniętej w biegu kilka ścian wywijało się
+// na drugą stronę (szara plamka z tyłu barku, na ciemnej koszulce — błysk skóry). Wagi w okolicy szwu są wygładzone po siatce; brzeg rękawa i tułów bez zmian. MODEL: strefa i liczba kroków.
+import * as THREE from "three";
+const ss = THREE.MathUtils.smoothstep;
+/** Siła wygładzania z pozycji spoczynkowej: pas szwu od obojczyka do połowy krótkiego rękawa, nad pachą. */
+const strefa = (x: number, y: number) => ss(Math.abs(x), 0.15, 0.19) * (1 - ss(Math.abs(x), 0.3, 0.335)) * ss(y, 1.34, 1.4);
+export function gladkieWagi(g: THREE.BufferGeometry, kroki = 8): number {
+  const P = g.getAttribute("position"), I = g.index, SI = g.getAttribute("skinIndex"), SW = g.getAttribute("skinWeight"); if (!P || !I || !SI || !SW) return 0;
+  const wsp = new Map<string, number>(), w = new Int32Array(P.count); for (let i = 0; i < P.count; i++) { const k = `${Math.round(P.getX(i) * 2e4)},${Math.round(P.getY(i) * 2e4)},${Math.round(P.getZ(i) * 2e4)}`; const q = wsp.get(k); if (q === undefined) { wsp.set(k, i); w[i] = i; } else w[i] = q; }
+  const sas = new Map<number, Set<number>>(), dod = (a: number, b: number) => { let s = sas.get(a); if (!s) sas.set(a, (s = new Set())); s.add(b); }; for (let t = 0; t < I.count; t += 3) for (let k = 0; k < 3; k++) { const a = w[I.getX(t + k)], b = w[I.getX(t + (k + 1) % 3)]; if (strefa(P.getX(a), P.getY(a)) > 0) dod(a, b); if (strefa(P.getX(b), P.getY(b)) > 0) dod(b, a); }
+  const W = new Map<number, Map<number, number>>(), wagi = (i: number) => { let m = W.get(i); if (!m) { m = new Map(); for (let c = 0; c < 4; c++) { const x = SW.getComponent(i, c); if (x) m.set(SI.getComponent(i, c), (m.get(SI.getComponent(i, c)) ?? 0) + x); } W.set(i, m); } return m; };
+  for (let it = 0; it < kroki; it++) { const N = new Map<number, Map<number, number>>(); for (const [i, S] of sas) { const f = 0.6 * strefa(P.getX(i), P.getY(i)), m = new Map<number, number>(); for (const [b, x] of wagi(i)) m.set(b, x * (1 - f)); for (const j of S) for (const [b, x] of wagi(j)) m.set(b, (m.get(b) ?? 0) + (x * f) / S.size); N.set(i, m); } for (const [i, m] of N) W.set(i, m); }
+  const si = new Uint16Array(P.count * 4), sw = new Float32Array(P.count * 4); let n = 0; for (let i = 0; i < P.count; i++) { if (sas.has(w[i])) { n++; const L = [...W.get(w[i])!].sort((a, b) => b[1] - a[1]).slice(0, 4), s = L.reduce((a, b) => a + b[1], 0) || 1; L.forEach(([b, x], c) => { si[i * 4 + c] = b; sw[i * 4 + c] = x / s; }); } else for (let c = 0; c < 4; c++) { si[i * 4 + c] = SI.getComponent(i, c); sw[i * 4 + c] = SW.getComponent(i, c); } }
+  g.setAttribute("skinIndex", new THREE.BufferAttribute(si, 4)); g.setAttribute("skinWeight", new THREE.BufferAttribute(sw, 4)); return n;
+}
+/** Raz po wczytaniu modelu, po zagęszczeniu koszulki. */
+export function gladkiBark(scena: THREE.Object3D): void { scena.traverse((o) => { const m = o as THREE.SkinnedMesh; if (!m.isSkinnedMesh || (Array.isArray(m.material) ? m.material[0] : m.material)?.name !== "Koszulka" || m.geometry.userData.gladkiBark) return; if (gladkieWagi(m.geometry)) m.geometry.userData.gladkiBark = true; const hd = m.geometry.userData.hdGeo as THREE.BufferGeometry | undefined; if (hd) gladkieWagi(hd, 14); /* gęsta siatka: więcej kroków na tę samą szerokość */ }); }
