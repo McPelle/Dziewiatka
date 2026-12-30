@@ -59,14 +59,14 @@ const LISTA: Poz[] = [
   { nazwa: "komplet meczowy: projekt stroju (wzór, sponsorzy, naszywki)", symbole: ["strojMeczu", "malujProjekt"] },
   { nazwa: "rękawy z naszywką i opaską (tekstura rękawa)", symbole: ["wlaczRekawy"] },
   { nazwa: "numery wg protokołu, napis i krój nad numerem", symbole: ["numeryMeczowe", "napisNaKoszulce", "krojNaKoszulce"] },
-  { nazwa: "zasłony sponsorów UEFA na koszulce", symbole: ["zaslonNaKoszulce"], brak: B("2.2.0", "S4") },
+  { nazwa: "zasłony sponsorów UEFA na koszulce", symbole: ["zaslonNaKoszulce"] },
   { nazwa: "opaska kapitana 3D w barwach rozgrywek", symbole: ["opaskaKapitana3D"] },
   { nazwa: "opaska: przejęcie (zmiana / czerwona / uraz)", symbole: ["aktualizujOpaski"] },
   { nazwa: "stan stroju (brud, mokry) i koszulka zapasowa / zmiana stroju", symbole: ["ustawStanStroju", "koszulkaZapasowa3d", "zmienStroj"] },
-  { nazwa: "opatrunek na głowie (wstrząśnienie)", symbole: ["opatrunek3d"], brak: B("2.2.0", "S4", "z kontuzją w 3D") },
+  { nazwa: "opatrunek na głowie (wstrząśnienie)", symbole: ["opatrunek3d"] },
   { nazwa: "znaczniki i wierzch rezerwowych", symbole: ["znacznikiMeczu", "wierzchRezerwowego"] }, // 2.1.24 S7: wierzch na ławce przez hak otoczenia (otoczenieNowejSceny); znaczniki rozgrzewki — brak rozgrzewki w nowej scenie
   { nazwa: "kamizelka GPS / akredytacje", symbole: ["kamizelkaGps", "akredytacjaOsoby"] },
-  { nazwa: "debiut LM (naszywka debiutanta)", symbole: ["debiutantLM"], brak: B("2.2.0", "S4") },
+  { nazwa: "debiut LM (naszywka debiutanta)", symbole: ["debiutantLM"] },
   // ławki, sztab, służby, otoczenie
   { nazwa: "ławka meczu: wyposażenie, siedziska", symbole: ["wyposazenieLawkiMeczu", "siedziskaLawki"] }, // 2.1.24 S7: hak otoczenia (otoczenieNowejSceny)
   { nazwa: "sztab na ławce: ubiór, akcesoria, osoby sztabu", symbole: ["ubiorSztabuKlubu", "dodajAkcesoriaSztabu", "osobaSztabuMeczu"] }, // 2.1.24 S7: hak otoczenia
@@ -75,15 +75,15 @@ const LISTA: Poz[] = [
   { nazwa: "dźwięk boiska i reakcje trybun ze zdarzeń 3D (most dźwięku)", symbole: ["podlaczDzwiek3D"] },
   { nazwa: "rozgrzewka rezerwowych", symbole: ["celRozgrzewki"] },
   // 2.1.24 (S7, otoczenie nowej sceny przez hak): elementy starej sceny jeszcze nieprzeniesione — z wersją docelową (koordynator 24.12)
-  { nazwa: "armatka wodna policji przy zadymie", symbole: ["armatkaT"], brak: B("2.2.0", "S7") },
-  { nazwa: "intruz na murawie (wtargnięcie)", symbole: ["intruzT"], brak: B("2.2.0", "S7") },
-  { nazwa: "transparenty kibiców (napis w trakcie meczu)", symbole: ["pokazTransparent"], brak: B("2.2.0", "S7") },
-  { nazwa: "pirotechnicy w kominiarkach (race gości), akcje specjalne: dron, balony, kukła", symbole: ["peleryna", "usunGrupe"], brak: B("2.2.0", "S7") },
-  { nazwa: "tabliczka ręczna kierownika (zmiany w niższych ligach)", symbole: ["tablicaReczna"], brak: B("2.2.0", "S7") },
-  // akredytacje SZTABU przy ławce są w nowej scenie (pozycja „kamizelka GPS / akredytacje”); mediów i służb nie ma w żadnej scenie
-  { nazwa: "akredytacje mediów i służb", symbole: ["akredytacjaMediowSluzb"], zPlanu: true, brak: B("2.2.0", "S7", "sztab przy ławce gotowy (65a2ecd07); fotoreporterzy, stewardzi, policja — bez kart") },
+  { nazwa: "armatka wodna policji przy zadymie", symbole: ["armatkaT"] },
+  { nazwa: "intruz na murawie (wtargnięcie)", symbole: ["intruzT"] },
+  { nazwa: "transparenty kibiców (napis w trakcie meczu)", symbole: ["pokazTransparent"] },
+  { nazwa: "pirotechnicy w kominiarkach (race gości), akcje specjalne: dron, balony, kukła", symbole: ["zamaskowany", "usunGrupe"] },
+  { nazwa: "tabliczka ręczna kierownika (zmiany w niższych ligach)", symbole: ["tablicaReczna"] },
+  // akredytacje SZTABU przy ławce są w nowej scenie (pozycja „kamizelka GPS / akredytacje”); 2.2.0: media i służby — ludzie.ts
+  { nazwa: "akredytacje mediów i służb", symbole: ["akredytacjaMediowSluzb"], zPlanu: true },
   { nazwa: "osoby tła 3D (stewardzi, policja, fotoreporterzy)", symbole: ["postacOsoby", "ubiorOsoby"], /* 2.1.25 (S3): dzieci z eskorty w przedmeczu to model podającego (ubiorOsoby) — nie osoby tła */ poza: "ui/mecz3d/przedmecz/" }, // 2.1.24 S7: hak otoczenia (służby jako sylwetki w instancjach, media — LOD 2)
-  { nazwa: "sceneria przy boisku (aparat, tablica ręczna, rekwizyty)", symbole: ["aparatFoto", "tablicaReczna", "rekwizytyPrzyBoisku"] }, // 2.1.24 S7: hak otoczenia (tablica ręczna — jeszcze nie)
+  { nazwa: "sceneria przy boisku (aparat, tablica ręczna, rekwizyty)", symbole: ["aparatFoto", "tablicaReczna", "rekwizytyPrzyBoisku"] }, // 2.1.24 S7: hak otoczenia
   { nazwa: "flagi i oprawy kibiców", symbole: ["flagiOprawy", "meshOprawy", "rysujFlage", "ulozNaTrybunie"] }, // 2.1.24 S7: otoczenieMeczu/flagiKibicow + oprawyKibicow (wspólne z Mecz3D) przez hak
   { nazwa: "race (tylko gdzie realia)", symbole: ["stworzRace", "pozycjeRac"] }, // 2.1.24 S7: hak otoczenia
   { nazwa: "oprawa stadionu wg rozgrywek (3D, przez ubiór stadionu sesji 7)", symbole: ["zbudujOpraweStadionu"] },
@@ -99,18 +99,18 @@ const LISTA: Poz[] = [
   { nazwa: "komentarz 3D (duet) z szyny zdarzeń", symbole: ["NapisyKomentarza"] },
   { nazwa: "dźwięk 3D sceny (most dźwięku)", symbole: ["podlaczDzwiek3D", "nadajZRdzenia"] },
   // powtórki, kamera, twarze
-  { nazwa: "powtórka gola z zestawu ujęć TV (3–4 kamery)", symbole: ["zestawUjec"], brak: B("26.12", "S4", "agent B: powtórka z kilku kamer w nowej scenie") },
-  { nazwa: "linia spalonego (blok obrony, linie)", symbole: ["linieSpalonego"], brak: B("26.12", "S4") },
-  { nazwa: "cieszynka wybrana przez zawodnika i plan cieszynki", symbole: ["cieszynkaMeczu", "planCieszynki"], brak: B("2.2.0", "S4") },
+  { nazwa: "powtórka gola z zestawu ujęć TV (3–4 kamery)", symbole: ["zestawUjec"], brak: B("2.3.0", "mecz 3D", "agent B: powtórka z kilku kamer w nowej scenie; przeniesione 29.12 przez koordynatora: robi to nowy silnik meczu (claude/mecz3d-silnik2)") },
+  { nazwa: "linia spalonego (blok obrony, linie)", symbole: ["linieSpalonego"], brak: B("2.3.0", "mecz 3D", "przeniesione 29.12 przez koordynatora: robi to nowy silnik meczu (claude/mecz3d-silnik2)") },
+  { nazwa: "cieszynka wybrana przez zawodnika i plan cieszynki", symbole: ["cieszynkaMeczu", "planCieszynki"] },
   { nazwa: "emocje twarzy, wzrok za piłką, zbliżenia twarzy", symbole: ["emocja", "ustawCelWzroku", "kadrTwarzy"] },
   { nazwa: "siatka reaguje na gola (stara: siatkaReakcja; nowa: tkanina siatkaTkanina — ten sam gotowy moduł co Mecz3DFP)", symbole: ["krokSiatek", "trafienieSiatki", "krokTkaninSceny"] },
   { nazwa: "oświetlenie i obiektyw TV, słońce wg godziny i miasta", symbole: ["oswietlenieTV", "obiektywTV", "polozenieSlonca"] },
-  { nazwa: "kadr transmisji (operator kamery głównej)", symbole: ["kadrTransmisji"], brak: B("26.12", "S4", "nowy reżyser rdzen/rezyser.ts — porównać z N1/N4/N5 (agent C)") },
+  { nazwa: "kadr transmisji (operator kamery głównej)", symbole: ["kadrTransmisji"], brak: B("2.3.0", "mecz 3D", "nowy reżyser rdzen/rezyser.ts — porównać z N1/N4/N5 (agent C); przeniesione 29.12 przez koordynatora: robi to nowy silnik meczu (claude/mecz3d-silnik2)") },
   { nazwa: "para z ust", symbole: ["paraZUst"] },
   { nazwa: "klin kamery TV (otoczenie nie wchodzi w kadr)", symbole: ["klinKameryTV"] },
   // murawa, piłka, pogoda
   { nazwa: "murawa: wygląd z haka murawy (koszenie, nawierzchnia)", symbole: ["widokMurawy", "ustawMurawe"] },
-  { nazwa: "zużycie murawy i szron na dachu", symbole: ["zuzycieMurawy", "mrozDachu"], brak: B("2.2.0", "S4") },
+  { nazwa: "zużycie murawy i szron na dachu", symbole: ["zuzycieMurawy", "mrozDachu"] },
   { nazwa: "oficjalna piłka rozgrywek (i zimowa) — w oprawie stadionu", symbole: ["pilkaRozgrywek", "pilkaZimowaMeczu", "decyzjaPilkiZimowej"] },
   { nazwa: "tekstura piłki", symbole: ["materialPilki"] },
   { nazwa: "cień kontaktu przy piłce", symbole: ["cienKontaktu"] },
@@ -120,9 +120,9 @@ const LISTA: Poz[] = [
   { nazwa: "sędziowie: ubiór z generatora (warstwy sędziego)", symbole: ["opcjeSedziego3d", "warstwySedziego"] },
   { nazwa: "wstrząśnienie mózgu: znak nad zawodnikiem, zmiana gracza", symbole: ["urazGlowyNaBoisku", "zmianaGracza"] },
   { nazwa: "styl gry drużyny (postawa)", symbole: ["stylGry"] },
-  { nazwa: "charakter bramkarza w 3D", symbole: ["charakterBramkarza"], brak: B("2.2.0", "S4") },
-  { nazwa: "IK stóp i dopasowanie kroku (mecz3d/ruch/ik, dopasowanie)", symbole: IK_SYMBOLE, poza: "ui/mecz3d/ruch/", zPlanu: true, brak: B("26.12", "S4", "moduły ruch/{ik,dopasowanie}.ts niepodpięte — podłączyć albo zapisać powód") },
-  { nazwa: "okazje meczu (żałoba, jubileusz) na strojach", symbole: ["okazjeMeczu"], brak: B("2.2.0", "S4") },
+  { nazwa: "charakter bramkarza w 3D", symbole: ["charakterBramkarza"] },
+  { nazwa: "IK stóp i dopasowanie kroku (mecz3d/ruch/ik, dopasowanie)", symbole: IK_SYMBOLE, poza: "ui/mecz3d/ruch/", zPlanu: true, brak: B("2.3.0", "mecz 3D", "moduły ruch/{ik,dopasowanie}.ts niepodpięte — podłączyć albo zapisać powód; przeniesione 29.12 przez koordynatora: robi to nowy silnik meczu (claude/mecz3d-silnik2)") },
+  { nazwa: "okazje meczu (żałoba, jubileusz) na strojach", symbole: ["okazjeMeczu"] },
 ];
 
 // ——— wersja docelowa braku: „X.Y.Z” (minęła, gdy wydana wersja gry ≥ X.Y.Z — src/data/wersja.json) albo „DD.MM” (termin

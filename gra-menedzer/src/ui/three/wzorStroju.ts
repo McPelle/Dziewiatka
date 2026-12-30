@@ -35,7 +35,8 @@ export interface EdycjaProjektu {
 /** Opaski na rękawach: kapitana (lewy rękaw) i czarna żałobna (lewy; u kapitana — prawy). */
 export interface OpaskiProjektu { kapitan?: { kolor: string; napis: string; obwodka?: string; /** 2.1.18: znak wodny opaski klubowej */ znak?: ZnakWodnyOpaski;
     /** G41 (sesja 7): herb (wodny/ostry) i znak rozgrywek obok „C” (obraz naszywki prawego rękawa) — three/opaskaZnaki.ts */ znaki?: ZnakiOpaski;
-    /** G41 (wzór gracza): tło w obu barwach drużyny / barwy zapasowe opaski jednokolorowej (rekawy.OpaskaWejscie) */ tlo?: [string, string]; zapas?: string[] }; zaloba?: boolean;
+    /** G41 (wzór gracza): tło w obu barwach drużyny / barwy zapasowe opaski jednokolorowej (rekawy.OpaskaWejscie) */ tlo?: [string, string]; zapas?: string[];
+    /** 2.2.0: wykończenie opaski wybrane przez klub */ wariant?: "A" | "B" | "C" }; zaloba?: boolean;
   /** P21: własna opaska zawodnika z kreatora (czarna albo w barwach klubu) — na ramieniu bez opaski kapitana */ wlasna?: "czarna" | "barwy" }
 /** 2.1.18: druga opaska na ramię jako bryła 3D — żałobna drużyny (czarna) ma pierwszeństwo przed własną z kreatora. */
 export function drugaOpaska3D(p: Pick<ProjektStroju, "wzor" | "baza" | "dodatek" | "wyglad" | "opaski">): { kolor: string } | null {
@@ -193,7 +194,7 @@ function wzorKoszulki(P: Panel, p: ProjektStroju) {
       g.fillStyle = gr; g.fillRect(P.ox, P.oy, P.R, P.R); g.fillStyle = d; break;
     }
     case "tonalny": g.fillStyle = "rgba(0,0,0,0.09)"; for (let i = -2; i <= 2; i++) if (i % 2 === 0) prost(i * 0.09 - 0.035, 0.9, i * 0.09 + 0.035, 1.7); g.fillStyle = d; break; // pasy ton w ton
-    case "jednolity": prost(-0.215, 1.08, -0.19, 1.36); prost(0.19, 1.08, 0.215, 1.36); break; // 2.1.20 (sesja 5, ciało 4K): od 1,08 m — niżej pas rzutu wpadał na szersze biodra (białe łaty przy dole koszulki) // wstawki boczne — 2.1.18: do 1,36 m (pod pachą); dawniej do 1,47 m: rzut z przodu rozlewał górę wstawki w klin między tułowiem a rękawem („płat” przy opasce)
+    case "jednolity": break; // 2.2.0: bez bocznych pasków x 0,19–0,215 m — na luźnej koszulce wychodziły jako biały / czarny klin od pachy do pasa
     default: break;
   }
   // rękawy w drugim kolorze; mankiety
@@ -335,7 +336,7 @@ export async function malujProjekt(p: ProjektStroju, R = 1024, plotno?: HTMLCanv
   await nadruk(tyl, sp.plecyGora, p.baza, 0, p.nazwisko ? 1.552 : 1.53, 0.17, 0.034, "napis", wzorzysty);
   if (nzw.plecy) await naszywkaNa(tyl, nzw.plecy, 0, p.nazwisko ? 1.552 : 1.53, 0.032, p.baza); // 1. Liga: sponsor rozgrywek nad nazwiskiem
   if (p.numer) napis(tyl, p.numer, 0, 1.335, 0.2, 0.3, kolN, obwNapisu, 0.13, p.krojNapisu);
-  await nadruk(tyl, sp.plecyDol, p.baza, 0, 1.175, 0.2, 0.05, "napis", wzorzysty);
+  await nadruk(tyl, sp.plecyDol, p.baza, 0, p.numer ? 1.175 : 1.145, 0.2, 0.05, "napis", wzorzysty); // 2.3.0: projekt drużyny bez numeru — niżej, pod numerem 25 cm z tkaniny (nadrukKoszulki)
   // ——— spodenki: lampas i pas, numer na prawej nogawce, sponsor na lewej ———
   const sPrz: Panel = { g, R, ox: 0, oy: R, x0: S.x0, y1: S.y1, s: S.s, tyl: false };
   const sTyl: Panel = { g, R, ox: R, oy: R, x0: S.x0, y1: S.y1, s: S.s, tyl: true };

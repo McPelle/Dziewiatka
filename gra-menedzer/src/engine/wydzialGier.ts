@@ -1,4 +1,5 @@
 import { nowePrzegraneKlubu, zlozSpor } from "./kontrakty/spory";
+import { zglosOdszkodowanie } from "./kontrakty/odszkodowanie";
 import { tydzienNadzoru, zakazRejestracji } from "./nadzorFinansowy";
 import { rozmowaKontraktowa, sygnaturaIzby } from "./generatorRozmow/kontrakty";
 // Wydział Gier, Kolegium Sędziów i Izba ds. Rozwiązywania Sporów Sportowych PZPN — sprawy „przy zielonym stoliku”:
@@ -176,6 +177,7 @@ function odejdz(s: StanGry, z: Zawodnik) {
     { const o = wpisKarieryOtwarty(z); if (o) { naliczSezonDoKariery(z); o.do = s.sezon; } } // zamknij etap kariery
     mk.zawodnicy = mk.zawodnicy.filter((id) => id !== z.id);
     zapiszTransfer(s, z, mk.nazwa, undefined, "rozwiazanie");
+    zglosOdszkodowanie(s, z, mk.id, true); // P73: rozwiązanie z winy klubu (zaległości) — odszkodowanie wg RSTP art. 17 ust. 1 pkt ii
     z.klubId = null; z.kontraktDo = s.sezon; z.wystawiony = undefined; z.klauzula = undefined;
     z.macierzysty = undefined; z.wypozyczenieDo = undefined; z.wykup = undefined; z.juniorMacierzysty = undefined;
     if (z.pensjaPelna != null) { z.pensja = z.pensjaPelna; z.pensjaPelna = undefined; z.doplataMacierzystego = undefined; }

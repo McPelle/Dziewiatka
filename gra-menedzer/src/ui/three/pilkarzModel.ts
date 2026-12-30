@@ -8,7 +8,7 @@ import { KOLNIERZ3D_GLSL, UNIFORMY_KOLNIERZA_GLSL, parametryKolnierza3d } from "
 import { halowkiOsoby } from "../../engine/generatorKorkow";
 import * as THREE from "three";
 import { zageszczSkoreKolana } from "./skoraKolana";
-import { getrZeSkory } from "./getrZeSkory";
+import { getrZeSkory, skarpetaPodGetrem } from "./getrZeSkory";
 import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
 import * as SkeletonUtils from "three/examples/jsm/utils/SkeletonUtils.js";
 import { PILKARZ_GLB } from "./modelPilkarza";
@@ -19,11 +19,14 @@ import { nalozTkanine } from "./zasoby/tkaniny";
 import { dodajKolnierzSzyi } from "./kolnierzSzyja3d"; // 2.1.18
 import { kolnierzWidoczny, materialKolnierzaButa, materialSznurowek, sznurowkiWidoczne, kolorSznurowek } from "./postac4k/buty4k";
 import { nalozMikrostruktureSkory, rozgrzejMapySkory } from "./postac4k/skora4k"; // 2.1.20 (sesja 5, E2): mikrostruktura skóry 4K // 2.1.20: postać 4K — dwa rodzaje korków
-import { PAS_NOGI, SZORSTKOSC_SKORY, sredniaTekstury, sredniaTeksturySkory } from "./skoraJednolita"; // łatka 1.6: jedna skóra na całym ciele
+import { PAS_NOGI, PAS_RAK, SZORSTKOSC_SKORY, sredniaTekstury, sredniaTeksturySkory } from "./skoraJednolita"; // łatka 1.6: jedna skóra na całym ciele
+import { celBioder, plaskoNaBiodrze } from "./receNaBiodrach";
 import { RZUT } from "./wzorStroju";
 import { uriLogo } from "../logoSponsora"; // 1.6.3: znak partnera technicznego na koszulce sędziego
 import type { SponsorzyStroju } from "../sponsorzyStroju";
 const RZUT_K = RZUT.koszulka;
+import { NADRUK_GLSL, nadrukNaSpodenkach, nowyNadruk, uniformyNadruku, type NadrukKoszulki } from "./nadrukKoszulki"; // 2.3.0: numer i nazwisko w tkaninie koszulki
+import { nadrukiZawodnika } from "../../engine/kompletMeczowy/nadruki";
 import { tekstKrojem } from "./krojNapisu"; // 2.1.10
 import { krojRekawicOsoby } from "../../engine/generatorKorkow/akcesoria";
 const KOD_KROJU_REKAWIC = { plaski: 1, negatyw: 2, rolowany: 3, hybryda: 4 } as const;
@@ -151,9 +154,9 @@ export interface Rig {
   /** Stałe ułożenie rąk w staniu (zdjęcie drużyny, sceny): ręce splecione za plecami / na biodrach — co klatkę, bez ponawiania przez scenę. */
   /** plan 9.6: rekwizyt trzymany oburącz (np. aparat) — punkty chwytu w układzie przedmiotu; dłonie dochodzą do nich co klatkę, gdy scena nie ustawia gestu */
   trzyma?: { ob: THREE.Object3D; r?: THREE.Vector3; l?: THREE.Vector3; /** ku czemu uchodzą łokcie (układ postaci) */ lokR: THREE.Vector3; lokL: THREE.Vector3 };
-  rece?: "zaPlecami" | "biodra" | "luzno";
+  rece?: "zaPlecami" | "biodra" | "luzno"; /** 2.2.0: w tej klatce dłonie leżą na biodrach — palce płasko (receNaBiodrach) */ naBiodrach?: boolean;
   /** IK stóp: stopa na murawie trzymana w miejscu (bez ślizgania) w staniu i wolnym ruchu; ustawiane przez scenę meczu */
-  /** materiały stroju (zmiana stroju bez przebudowy sceny) */ stroj?: { kosz: THREE.Material; spod?: THREE.Material; getry?: THREE.Material; /** skarpeta antypoślizgowa (getr cięty) */ skarpety?: THREE.Material; skarpetyWKolorGetra?: boolean; nr?: { mat: THREE.MeshBasicMaterial; nr: number; nazwisko?: string; kolor: string; kroj?: KrojNapisu } };
+  /** materiały stroju (zmiana stroju bez przebudowy sceny) */ stroj?: { kosz: THREE.Material; spod?: THREE.Material; getry?: THREE.Material; /** skarpeta antypoślizgowa (getr cięty) */ skarpety?: THREE.Material; skarpetyWKolorGetra?: boolean; /** numer i nazwisko w tkaninie (nadrukKoszulki) */ nr?: { nadruk: NadrukKoszulki; nr: number; nazwisko?: string; kolor: string; kroj?: KrojNapisu; obwodka?: string | null } };
   stopyIK?: boolean; lockStopy?: { l: THREE.Vector3 | null; r: THREE.Vector3 | null }; blisko?: boolean; /** bieg tyłem (klip truchtu odtwarzany wstecz) */ wstecz?: boolean;
   /** Klipy z generatora ruchu (scripts/silnik): faza kroku z przebytej drogi (bez ślizgania przy niskim FPS), wspólna dla chodu/truchtu/sprintu. */
   gen?: boolean; faza?: number; vAkt?: number; Lkroku?: number;
@@ -308,7 +311,7 @@ function ruchWtorny(r: Rig, dt: number, wSt: number) {
   dodajObrot(kk.clavicle_l, 0, 0, b * amp * 0.7); dodajObrot(kk.clavicle_r, 0, 0, -b * amp * 0.7);
   // przenoszenie ciężaru w staniu (kontrapost): miednica przechyla się na nogę podporową, tułów kontruje; IK stóp trzyma stopy
   if (wSt > 0.05) {
-    for (const [b, os] of r.przyCiele ?? []) b.quaternion.multiply(_qR.setFromAxisAngle(os, 0.055 * wSt)); // w staniu ręce luźno przy udach (w biegu bez zmian)
+    for (const [b, os] of r.przyCiele ?? []) b.quaternion.multiply(_qR.setFromAxisAngle(os, -0.35 * wSt)); // w staniu ręce luźno OBOK ud (w biegu bez zmian); 2.2.0: było +0,055 — przy węższych barkach dłonie wchodziły w koszulkę i spodenki (ubior/test_rece)
     const okres = 5.5 + (st?.przestep ?? 0.5) * 4, t = (r.czasW ?? 0) / okres * Math.PI * 2 + (st?.faza ?? 0);
     const s0 = Math.sin(t), sw = Math.sign(s0) * Math.pow(Math.abs(s0), 0.45) * wSt; // dłużej na jednej nodze, szybkie przejście
     dodajObrot(kk.pelvis, 0, 0, sw * 0.032); dodajObrot(kk.spine_01, 0, 0, -sw * 0.045); dodajObrot(kk.head, 0, 0, sw * 0.015);
@@ -318,17 +321,31 @@ function ruchWtorny(r: Rig, dt: number, wSt: number) {
 }
 
 /** Falowanie koszulki w shaderze (po skinningu, wzdłuż normalnej): dół koszulki i rękawy luźniej, tułów mniej. */
-function dodajFalowanie(m: THREE.Material, u: { value: THREE.Vector2 }) {
+function dodajFalowanie(m: THREE.Material, u: { value: THREE.Vector2 }, spodenki = false) {
   dodatekTSL(m); // P16: w WebGPU bez falowania
   const poprz = m.onBeforeCompile.bind(m), poprzKlucz = m.customProgramCacheKey.bind(m);
   m.onBeforeCompile = (sh, r) => {
     poprz(sh, r); sh.uniforms.uFal = u; sh.uniforms.uOpaska = uniformOpaski(m);
-    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nuniform vec2 uFal;\n" + GLSL_OPASKA_MASKA).replace("#include <skinning_vertex>", `#include <skinning_vertex>
-{ float luz = 0.3 + 0.7 * smoothstep(1.22, 0.98, position.y) + 0.6 * smoothstep(0.2, 0.32, abs(position.x));
+    // 2.2.0 (gracz: „fałdy czytelne z kadru całej postaci”, „spodenki jak rura”): fałdy w bryle — koszulka: rurkowe przy dole i skośne od pach, spodenki: rurkowe
+    // wokół każdej nogawki; normalna z pochodnej, więc widać je w każdym wzorze. W ruchu głębsze i przesuwają się; tył koszulki i nogawek zostaje za ciałem.
+    // Wzór: fałdy biegną od punktów podparcia (pacha, klatka, pas) w dół i skośnie (pluralsight.com „The 6 fold types”); amplitudy 5–9 mm — MODEL.
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nuniform vec2 uFal;\n" + GLSL_OPASKA_MASKA + (spodenki ? `
+float fdW(vec3 p) { vec2 q = vec2(abs(p.x) - 0.135, p.z - 0.035); float k = atan(q.y, q.x), b = p.x > 0.0 ? 0.0 : 1.7, t = uFal.x * 5.0 * clamp((uFal.y - 0.003) * 160.0, 0.0, 1.0);
+  return smoothstep(0.97, 0.74, p.y) * (0.0042 + uFal.y * 0.35) * (0.62 * sin(5.0 * k + b + 1.1 * sin(2.0 * k + b) + 7.0 * p.y) + 0.38 * sin(9.0 * k - 11.0 * p.y + b * 2.0 + t)); }` : `
+float fdW(vec3 p) { if (abs(p.x) > 0.236 || p.y > 1.42) return 0.0; float k = atan(p.x, p.z - 0.035), s = sin(k), a = abs(s), r = clamp((uFal.y - 0.003) * 160.0, 0.0, 1.0), t = uFal.x * 4.0 * r;
+  float dol = smoothstep(1.24, 1.02, p.y), sk = smoothstep(1.40, 1.30, p.y) * smoothstep(1.02, 1.14, p.y);
+  float f = dol * (0.55 * sin(7.0 * k + 1.3 + 0.9 * sin(2.0 * k)) + 0.35 * sin(12.0 * k + 9.0 * p.y + t)) + sk * (1.15 * pow(max(0.0, sin(30.0 * p.y + 8.5 * a + (s > 0.0 ? 0.6 : 2.4) + t * 0.6)), 1.6) * smoothstep(0.12, 0.55, a) * (1.0 - 0.35 * smoothstep(0.9, 1.0, a)) - 0.25);
+  return f * (0.0046 + uFal.y * 0.4) * smoothstep(0.236, 0.2, abs(p.x)); }`))
+      .replace("#include <beginnormal_vertex>", `#include <beginnormal_vertex>
+{ vec3 fa = normalize(cross(vec3(0.0, 1.0, 0.0), objectNormal) + vec3(1e-5)), fb = cross(objectNormal, fa); float f0 = fdW(position), e = 0.006;
+  objectNormal = normalize(objectNormal - fa * (fdW(position + fa * e) - f0) / e - fb * (fdW(position + fb * e) - f0) / e); }`)
+      .replace("#include <skinning_vertex>", `#include <skinning_vertex>
+{ float luz = ${spodenki ? "0.35 + 0.65 * smoothstep(0.95, 0.7, position.y)" : "0.3 + 0.7 * smoothstep(1.22, 0.98, position.y) + 0.6 * smoothstep(0.2, 0.32, abs(position.x))"};
   float fal = sin(position.y * 23.0 + uFal.x * 10.0 + position.x * 9.0) * 0.6 + sin(position.x * 31.0 - uFal.x * 7.3 + position.z * 17.0) * 0.4;
-  transformed += objectNormal * fal * uFal.y * luz * (1.0 - bzOpMaska()); }`); // 2.1.18: pod opaską bez falowania (taśma dociska)
+  float tyl = max(0.0, uFal.y - 0.003) * (1.0 + 0.35 * sin(uFal.x * 11.0 + position.x * 8.0)) * smoothstep(0.0, 0.7, -normal.z) * ${spodenki ? "smoothstep(0.9, 0.68, position.y) * 1.6" : "smoothstep(1.3, 1.0, position.y) * 2.6"};
+  transformed += normal * (max(fdW(position), -0.0035) + max(fal, -0.35) * uFal.y * luz + tyl) * (1.0 - bzOpMaska()); }`); // 2.1.18: pod opaską bez falowania (taśma dociska); do środka najwyżej o luz materiału — bez przebić ciała
   };
-  m.customProgramCacheKey = () => poprzKlucz() + "|fal";
+  m.customProgramCacheKey = () => poprzKlucz() + (spodenki ? "|falS3" : "|fal3");
 }
 
 const _qGl = new THREE.Quaternion(), _qW = new THREE.Quaternion(), _qR = new THREE.Quaternion(), _qP = new THREE.Quaternion(), _qI = new THREE.Quaternion(), _vGl = new THREE.Vector3(), _vKier = new THREE.Vector3(), _vAkt = new THREE.Vector3();
@@ -411,7 +428,7 @@ function ulozDlonie(r: Rig, d: DlonieRig) {
     const sr = suma / 4, w = Math.max(0, Math.min(1, (1.047 - sr) / 0.349)); // pełna < 40°, zero > 60°
     if (w <= 0.001) continue;
     for (let f = 0; f <= 4; f++) {
-      const kciuk = f === 0, i1 = b0 + f * 3, a = kciuk ? d.kc + 0.25 * wS : d.c0 + d.dc * (f - 1) + 0.55 * wS; // sprint: dłoń półzamknięta
+      const kciuk = f === 0, i1 = b0 + f * 3, a = r.naBiodrach ? (kciuk ? 0.05 : 0.06) : kciuk ? d.kc + 0.25 * wS : d.c0 + d.dc * (f - 1) + 0.55 * wS; // sprint: dłoń półzamknięta
       const os2 = d.os[i1 + 1];
       for (let j = 0; j < 3; j++) {
         const i = i1 + j, kos = d.k[i];
@@ -426,7 +443,7 @@ function ulozDlonie(r: Rig, d: DlonieRig) {
       }
     }
     // nadgarstek w osi przedramienia: część odchylenia dłoni z klipu zdjęta (w staniu i biegu)
-    const rk = d.reka[s], bq = rk ? r.bind?.get(rk) : undefined; if (rk && bq) rk.quaternion.slerp(bq, d.nad * w);
+    const rk = d.reka[s], bq = rk ? r.bind?.get(rk) : undefined; if (rk && bq && !r.naBiodrach) rk.quaternion.slerp(bq, d.nad * w); // na biodrach dłoń ułożona do boku (receNaBiodrach)
   }
 }
 
@@ -438,6 +455,7 @@ export function klatkaRig(r: Rig, cam?: THREE.Camera) {
   statRigow.ms += performance.now() - t0; if (statRigow.n === n0) statRigow.pominiete++;
 }
 function klatkaRigW(r: Rig, cam?: THREE.Camera) {
+  let biodra = false;
   const t = performance.now() / 1000, dtR = Math.min(0.1, Math.max(0, t - (r.ost || t))); r.ost = t;
   r.dtZal = (r.dtZal ?? 0) + dtR * (r.skalaCzasu ?? 1);
   if (cam && r.g) {
@@ -496,13 +514,13 @@ function klatkaRigW(r: Rig, cam?: THREE.Camera) {
         c0.r = new THREE.Vector3(-Math.sin(a), -Math.cos(a), 0.04); c0.rp = new THREE.Vector3(-Math.sin(b), -Math.cos(b), 0.26);
         c0.l = new THREE.Vector3(Math.sin(a), -Math.cos(a), 0.04); c0.lp = new THREE.Vector3(Math.sin(b), -Math.cos(b), 0.26); c0.wr = c0.wl = 1;
       }
-      else if (r.rece === "biodra") { c0.r = new THREE.Vector3(-0.6, -0.78, -0.12); c0.rp = new THREE.Vector3(0.75, -0.5, 0.12); c0.l = new THREE.Vector3(0.6, -0.78, -0.12); c0.lp = new THREE.Vector3(-0.75, -0.5, 0.12); c0.wr = c0.wl = 0.9; }
+      else if (r.rece === "biodra") { biodra = true; c0.r = new THREE.Vector3(-1, 0, 0); c0.l = new THREE.Vector3(1, 0, 0); c0.wr = c0.wl = 1; }
       else if (st.maniera === 1) { c0.r = new THREE.Vector3(-0.2, -1, -0.4); c0.rp = new THREE.Vector3(0.42, -0.8, -0.42); c0.l = new THREE.Vector3(0.2, -1, -0.4); c0.lp = new THREE.Vector3(-0.42, -0.8, -0.42); c0.wr = c0.wl = 0.9; } // dłonie splecione za plecami
-      else if (st.maniera === 2) { c0.r = new THREE.Vector3(-0.6, -0.78, -0.12); c0.rp = new THREE.Vector3(0.75, -0.5, 0.12); c0.l = new THREE.Vector3(0.6, -0.78, -0.12); c0.lp = new THREE.Vector3(-0.75, -0.5, 0.12); c0.wr = c0.wl = 0.9; }
+      else if (st.maniera === 2) { biodra = true; c0.r = new THREE.Vector3(-1, 0, 0); c0.l = new THREE.Vector3(1, 0, 0); c0.wr = c0.wl = 1; }
       else if (st.maniera === 3) { c0.r = new THREE.Vector3(-0.17, -1, -0.05); c0.rp = new THREE.Vector3(-0.08, -1, 0.16); c0.l = new THREE.Vector3(0.17, -1, -0.05); c0.lp = new THREE.Vector3(0.08, -1, 0.16); c0.wr = c0.wl = 0.85; } // przy udach
     }
   }
-  r.pochylenie = 0;
+  r.pochylenie = 0; r.naBiodrach = biodra;
   ruchWtorny(r, dt, r.jednorazowa ? 0 : r.akcje.stoi?.getEffectiveWeight() ?? 0);
   for (const [k, q] of r.postawa) k.quaternion.multiply(q); // indywidualna postawa (korekty sceny, np. skręt głowy)
   stopyIK(r);
@@ -513,12 +531,14 @@ function klatkaRigW(r: Rig, cam?: THREE.Camera) {
   for (const st of ["r", "l"] as const) {
     const kier = c[st]; if (!kier) continue;
     const w = (st === "r" ? c.wr : c.wl) ?? 1;
+    const bi = biodra ? celBioder(r, st) : null; if (bi) { kier.copy(bi.ramie); c[st === "r" ? "rp" : "lp"] = bi.przed; } // 2.2.0: dłonie na biodrach tej osoby, nie w brzuchu
     _vc.copy(kier).normalize().applyQuaternion(_qGr);
     const ram = r.kosci["upperarm_" + st], przed = r.kosci["lowerarm_" + st], dl = r.kosci["hand_" + st];
     celujKosc(ram, przed, _vc, w);
     const kp = st === "r" ? c.rp : c.lp; // przedramię: osobny kierunek (zgięty łokieć) albo ręka prosta
     if (kp) _vc.copy(kp).normalize().applyQuaternion(_qGr);
     celujKosc(przed, dl, _vc, kp ? w : w * 0.92);
+    if (bi && dl) { const pal = dl.children.find((x) => /middle_01/.test(x.name)), kd = bi.dlon.applyQuaternion(_qGr), celuj = () => celujKosc(dl, pal, _vc.copy(kd), 1); celuj(); plaskoNaBiodrze(przed, dl, kd, celuj); }
   }
   if (!(c.rp && Math.abs(c.rp.x) > 0.5) && !r.trzyma) odsunDlonie(r); // poza „ręce na biodrach” zostaje przy ciele
   c.r = c.l = c.rp = c.lp = undefined; // gest trwa jedną klatkę — scena ustawia go ponownie
@@ -592,8 +612,8 @@ export function odcienSkory(hex?: string) {
 /** Materiał stroju z wzorem liczonym w przestrzeni modelu (pasy pionowe / inne rękawy) — bez dodatkowych tekstur. */
 /** Projekt kompletu z ekranu Stroje (wzorStroju.malujProjekt: wzór, kołnierz, sponsorzy, herb) jako tekstura rzutowana w przestrzeni modelu
  *  (te same panele RZUT co w stroj3d). Wspólny dla drużyny; „gotowe” = 1 po namalowaniu (do tego czasu wzór z uniformów). */
-export interface ProjektTekstura { tex: THREE.Texture; gotowe: { value: number } }
-function materialStroju(baza: string, dodatek: string, wzor: "pasy" | "rekaw" | "jednolity" | undefined, lekka: boolean, projekt?: ProjektTekstura): THREE.Material {
+export interface ProjektTekstura { tex: THREE.Texture; gotowe: { value: number }; /** 2.3.0: napisy kompletu — kolor, obwódka przy wzorach, numer z przodu (reprezentacje, LaLiga, Ligue 1) */ napisy?: { kolor?: string; obwodka?: string | null; przod?: { cx: number; cy: number; h: number } | null; spodenki?: string } }
+function materialStroju(baza: string, dodatek: string, wzor: "pasy" | "rekaw" | "jednolity" | undefined, lekka: boolean, projekt?: ProjektTekstura, nadr?: NadrukKoszulki): THREE.Material {
   const M = lekka ? THREE.MeshLambertMaterial : THREE.MeshStandardMaterial;
   const m = new M({ color: baza }) as THREE.MeshStandardMaterial;
   if (projekt && projekt.tex.anisotropy < 8) { projekt.tex.anisotropy = 8; projekt.tex.generateMipmaps = true; } // nadruki ostre także pod kątem
@@ -619,8 +639,9 @@ function materialStroju(baza: string, dodatek: string, wzor: "pasy" | "rekaw" | 
   const uKolC2 = { get value() { return kK2.set(parK().c2); } }, uKolC3 = { get value() { return kK3.set(parK().c3); } }, uKolC4 = { get value() { return kK4.set(parK().c4); } };
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uDod = { value: kd }; sh.uniforms.uSk = uSk; sh.uniforms.uWzor = uWzor; sh.uniforms.uKol = uKol; sh.uniforms.uKolC = uKolC; sh.uniforms.uKol3d = uKol3d; sh.uniforms.uDlugiR = uDlugiR; Object.assign(sh.uniforms, { uKolP, uKolQ, uKolC2, uKolC3, uKolC4 });
+    if (nadr) Object.assign(sh.uniforms, uniformyNadruku(nadr));
     if (projekt) { sh.uniforms.uWzorTex = { value: projekt.tex }; sh.uniforms.uProj = projekt.gotowe; sh.uniforms.uRzut = { value: new THREE.Vector3(RZUT_K.x0, RZUT_K.y1, RZUT_K.s) }; }
-    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vPozM; uniform float uDlugiR;" + (projekt ? " varying vec3 vNorM;" : "")).replace("#include <begin_vertex>", "#include <begin_vertex>\nvPozM = position;\nif (uDlugiR > 0.5 && abs(position.x) > 0.2) { vec3 wR = vec3(abs(position.x), position.yz) - vec3(0.236, 1.511, 0.024), oR = vec3(0.653, -0.757, -0.011); float sR = dot(wR, oR); vec3 rR = wR - oR * sR; float lR = length(rR); if (lR < 0.125) transformed -= rR * vec3(sign(position.x), 1.0, 1.0) / max(lR, 0.01) * 0.0085 * smoothstep(0.106, 0.122, sR); }\n" + (projekt ? " vNorM = objectNormal;" : ""));
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vPozM; uniform float uDlugiR;" + (projekt ? " varying vec3 vNorM;" : "")).replace("#include <begin_vertex>", "#include <begin_vertex>\nvPozM = position;\nif (uDlugiR > 0.5 && abs(position.x) > 0.2) { vec3 wR = vec3(abs(position.x), position.yz) - vec3(0.236, 1.511, 0.024), oR = vec3(0.653, -0.757, -0.011); float sR = dot(wR, oR); vec3 rR = wR - oR * sR; float lR = length(rR); if (lR < 0.125) transformed -= rR * vec3(sign(position.x), 1.0, 1.0) / max(lR, 0.01) * 0.0085 * smoothstep(0.106, 0.122, sR); }\n" + (projekt ? " vNorM = normal;" : ""));
     const proj = projekt ? `
 if (uProj > 0.5) { // projekt kompletu (przód/tył z jednej tekstury, jak stroj3d)
   float przod = smoothstep(-0.3, 0.3, normalize(vNorM).z * 1.4 + (vPozM.z - 0.02) * 3.0);
@@ -630,9 +651,9 @@ if (uProj > 0.5) { // projekt kompletu (przód/tył z jednej tekstury, jak stroj
   vec3 cP = texture2D(uWzorTex, vec2(uP.x * 0.5, 1.0 - uP.y * 0.5)).rgb, cT = texture2D(uWzorTex, vec2(0.5 + uT.x * 0.5, 1.0 - uT.y * 0.5)).rgb;
   diffuseColor.rgb = mix(cT, cP, przod);
 } else` : "";
-    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vPozM;\nuniform vec3 uDod; uniform vec3 uSk; uniform float uWzor; uniform float uKol3d;\n" + UNIFORMY_KOLNIERZA_GLSL + "\n" + KOLNIERZ3D_GLSL + (projekt ? " varying vec3 vNorM; uniform sampler2D uWzorTex; uniform float uProj; uniform vec3 uRzut;" : ""))
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vPozM;\nuniform vec3 uDod; uniform vec3 uSk; uniform float uWzor; uniform float uKol3d;\n" + UNIFORMY_KOLNIERZA_GLSL + "\n" + KOLNIERZ3D_GLSL + (nadr ? NADRUK_GLSL : "") + (projekt ? " varying vec3 vNorM; uniform sampler2D uWzorTex; uniform float uProj; uniform vec3 uRzut;" : ""))
       .replace("#include <color_fragment>", `#include <color_fragment>${proj}
-if ((uWzor > 0.5 && uWzor < 1.5 && fract((vPozM.x + 0.5) * 7.5) > 0.5 && abs(vPozM.x) < 0.2) || (uWzor > 1.5 && abs(vPozM.x) > 0.21 && vPozM.y > 1.352)) diffuseColor.rgb = uDod;
+if ((uWzor > 0.5 && uWzor < 1.5 && fract((vPozM.x + 0.5) * 7.5) > 0.5 && abs(vPozM.x) < 0.2) || (uWzor > 1.5 && abs(vPozM.x) > 0.21 && vPozM.y > 1.352)) diffuseColor.rgb = uDod;${nadr ? "\ndiffuseColor.rgb = nadruk(diffuseColor.rgb, vPozM, gl_FrontFacing ? 1.0 : 0.0);" : ""}
 if (uKol3d < 0.5 && vPozM.y > 1.47 && abs(vPozM.x) < 0.2) { // 2.1.18: przy kołnierzu 3D (kolnierzSzyja3d) bez malowania 2D — nadruk koszulki biegnie do szwu ściągacza
   // kołnierz przy szyi (kolnierz3d.ts): krawędź = elipsa wokół szyi, ściągacz o realnej szerokości (okrągły / V / polo / guzik / stójka);
   // w otworze (V, resztki siatki nad krawędzią) — skóra postaci (uSk)
@@ -642,11 +663,12 @@ if (uKol3d < 0.5 && vPozM.y > 1.47 && abs(vPozM.x) < 0.2) { // 2.1.18: przy koł
   diffuseColor.rgb = mix(diffuseColor.rgb, uKolC, otwor); // 2.1.18: kołnierz zawsze zamknięty (kołnierz 3D) — siatka nad brzegiem w kolorze ściągacza, nie skóry (szpara z tyłu szyi)
 }
 if (!gl_FrontFacing) diffuseColor.rgb = (vPozM.y > 1.45 ? uKolC : diffuseColor.rgb) * 0.3; // wnętrze koszulki widoczne nad kołnierzem — ciemne, nie tło`);
+    if (nadr) sh.fragmentShader = sh.fragmentShader.replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.5, min(1.0, gNadruk));"); // folia nadruku gładsza niż dzianina
   };
   m.side = THREE.DoubleSide; // szpara między kołnierzem a szyją: widać wnętrze koszulki, nie tło (tylne ściany zasłonięte — tani test głębi)
   if (projekt) { m.userData.uProj = projekt.gotowe; m.userData.wzorRzut = { tex: projekt.tex, rzut: new THREE.Vector3(RZUT_K.x0, RZUT_K.y1, RZUT_K.s) }; } // 2.1.18: wypełnienie kołnierza 3D w nadruku
-  m.customProgramCacheKey = () => projekt ? "stroj|proj|kol4" : "stroj|kol4";
-  oznaczTSL(m, "stroj", { uSk, uDod: { value: kd }, uWzor, uKol3d, uKol, uKolC, uKolP, uKolQ, uKolC3, projekt, rzut: [RZUT_K.x0, RZUT_K.y1, RZUT_K.s] }); // P16: port WebGPU
+  m.customProgramCacheKey = () => (projekt ? "stroj|proj|kol4" : "stroj|kol4") + (nadr ? "|nadruk" : "");
+  oznaczTSL(m, "stroj", { uSk, uDod: { value: kd }, uWzor, uKol3d, uKol, uKolC, uKolP, uKolQ, uKolC3, projekt, nadruk: nadr, rzut: [RZUT_K.x0, RZUT_K.y1, RZUT_K.s] }); // P16: port WebGPU
   return m;
 }
 
@@ -676,7 +698,7 @@ function materialGetrow(kolor: string, prog: number, skora: THREE.Color, lekka: 
       .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>\nif (vYM > uProg) roughnessFactor = vYM > uLajG.w ? 0.42 : ${SZORSTKOSC_SKORY.toFixed(3)};`) // skóra jak materiał „Skora” (ta sama stała)
       .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n#ifdef USE_NORMALMAP\nif (vYM > uProg) normal = nonPerturbedNormal;\n#endif"); // bez splotu dzianiny na skórze (tkanina dokleja swój kod PRZED tym)
   };
-  m.customProgramCacheKey = () => "getry-opuszczone-2";
+  m.customProgramCacheKey = () => "getry-opuszczone-3";
   oznaczTSL(m, "getry", { uSk, uProg, uLajG, uPod }); // P16: port WebGPU
   return m;
 }
@@ -687,34 +709,25 @@ export function ustawProgGetrow(r: Rig | undefined, prog: number) {
   if (r.styl) r.styl.getry = prog;
 }
 
-function teksturaPlecow(nr: number, nazwisko: string | undefined, kolor: string, kroj?: KrojNapisu): THREE.CanvasTexture {
-  const c = document.createElement("canvas"); c.width = 256; c.height = 256; const g = c.getContext("2d")!;
-  g.clearRect(0, 0, 256, 256);
-  // 2.1.10: krój napisu (krojNapisu.ts — ten sam rysunek co tekstura projektu stroju); 256 px — litery czytelne z bliska
-  if (nazwisko) tekstKrojem(g, nazwisko.toLocaleUpperCase("pl-PL").slice(0, 14), 128, 46, 34, kroj, kolor, { maxW: 236 });
-  tekstKrojem(g, String(nr), 128, 158, 148, kroj, kolor, { maxW: 236 });
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.userData.narysowany = c.width > 0 && c.height > 0; return t;
-}
 /** 1.19 C: numer z taśmy na czystej zapasowej koszulce (krwawiąca rana) — cyfry sklejone z pasków taśmy (układ 7 odcinków,
  *  lekko krzywe końce i półprzezroczysty połysk), bez nazwiska. Deterministyczne z numeru. */
-function teksturaNumeruZTasmy(nr: number, kolor: string): THREE.CanvasTexture {
-  const c = document.createElement("canvas"); c.width = 128; c.height = 128; const g = c.getContext("2d")!; g.clearRect(0, 0, 128, 128);
+function numerZTasmy(nr: number): (g: CanvasRenderingContext2D, x: number, y: number, wys: number) => void { return (g, sx, sy, wys) => {
+  g.save(); g.translate(sx, sy); g.scale(wys / 79, wys / 79); g.translate(-64, -65); // cyfra 70 + szerokość paska = pełna wysokość numeru
   const SEG: Record<string, string> = { "0": "abcdef", "1": "bc", "2": "abged", "3": "abgcd", "4": "fgbc", "5": "afgcd", "6": "afgedc", "7": "abc", "8": "abcdefg", "9": "abcfgd" };
   const cyfry = String(nr).split(""), w = cyfry.length > 1 ? 34 : 44, h = 70, gr = 9, x0 = 64 - (cyfry.length * (w + 10) - 10) / 2, y0 = 30;
   let ziarno = nr * 7 + 3; const r = () => { ziarno = (ziarno * 1103515245 + 12345) & 0x7fffffff; return ziarno / 0x7fffffff; };
   const pasek = (x1: number, y1: number, x2: number, y2: number) => { g.save(); const dx = x2 - x1, dy = y2 - y1, l = Math.hypot(dx, dy); g.translate(x1, y1); g.rotate(Math.atan2(dy, dx) + (r() - 0.5) * 0.06);
-    g.fillStyle = kolor; g.globalAlpha = 0.93; g.fillRect(-2, -gr / 2, l + 4, gr); g.globalAlpha = 0.18; g.fillStyle = "#ffffff"; g.fillRect(-2, -gr / 2, l + 4, 2); g.globalAlpha = 1; g.restore(); };
+    g.fillStyle = "#ff0000"; g.globalAlpha = 0.93; g.fillRect(-2, -gr / 2, l + 4, gr); g.globalAlpha = 1; g.restore(); };
   cyfry.forEach((d, i) => { const x = x0 + i * (w + 10), y = y0, m = y + h / 2, b = y + h;
     for (const sg of SEG[d] ?? "") { if (sg === "a") pasek(x, y, x + w, y); if (sg === "b") pasek(x + w, y, x + w, m); if (sg === "c") pasek(x + w, m, x + w, b); if (sg === "d") pasek(x, b, x + w, b); if (sg === "e") pasek(x, m, x, b); if (sg === "f") pasek(x, y, x, m); if (sg === "g") pasek(x, m, x + w, m); } });
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.userData.narysowany = true; return t;
+  g.restore(); };
 }
 /** 1.19 C: zapasowa koszulka po krwawiącej ranie (engine/generatorUbioru/krew): „pelna” — bez zmian, „bezNazwiska” — sam numer,
- *  „numerTasma” — numer z taśmy (kolor taśmy z silnika). Podmienia tylko teksturę pleców (te same materiały). */
+ *  „numerTasma” — numer z taśmy (kolor taśmy z silnika). Przemalowuje tylko maskę nadruku (te same materiały). */
 export function koszulkaZapasowa3d(r: Rig | undefined, z: { koszulka: "pelna" | "bezNazwiska" | "numerTasma"; numer: number; kolorTasmy: string | null }) {
   const n = r?.stroj?.nr; if (!n || typeof document === "undefined" || z.koszulka === "pelna") return;
-  n.mat.map?.dispose();
-  n.mat.map = z.koszulka === "numerTasma" ? teksturaNumeruZTasmy(z.numer, z.kolorTasmy ?? n.kolor) : teksturaPlecow(z.numer, undefined, n.kolor, n.kroj);
-  n.mat.needsUpdate = true; n.nazwisko = undefined; n.nr = z.numer;
+  n.kolor = z.koszulka === "numerTasma" ? z.kolorTasmy ?? n.kolor : n.kolor; n.nazwisko = undefined; n.nr = z.numer;
+  n.nadruk.maluj({ nr: z.numer, kolor: n.kolor, kroj: n.kroj, obwodka: z.koszulka === "numerTasma" ? null : n.obwodka, tasma: z.koszulka === "numerTasma" ? numerZTasmy(z.numer) : undefined });
 }
 /** 1.19 C: opatrunek po krwawiącej ranie — biała opaska na głowie (rana głowy) albo plaster na łuku brwiowym. */
 export function opatrunek3d(r: Rig | undefined, rodzaj: "opaska" | "plaster" | "tampon" | null) {
@@ -759,7 +772,7 @@ function teksturaNapisuRoliNr(napis: string, nr: string, kolor: string): THREE.C
   x.font = "bold 86px Arial"; x.fillText(nr, 128, 64 + (c.height - 64) / 2 + 2);
   t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; texNapisRoli.set(k, t); return t;
 }
-export interface OpcjeModelu { /** plan 9.6: prawdziwe ubranie osoby spoza drużyn (kurtka, bluza, kamizelka, mundur, marynarka, spodnie) — odziez4k */ ubranie?: OdziezOsoby; /** kobieta: węższe barki, szyja i ramiona, drobniejsza budowa */ kobieta?: boolean; /** 2.1.20 (sesja 5): plaża — bose stopy (FIFA Beach Soccer Laws, Przepis 4: bez obuwia; dozwolone opaski/taping): bez butów, getrów i skarpet, stopy 4K z palcami */ boso?: boolean; /** 2.1.10: krój napisu na plecach (brak — wybór osoby z kreatora / DNA) */ krojNapisu?: KrojNapisu; /** P6: opaska na nadgarstek, taśma kinezjologiczna, nacięte getry (akcesoria3d) */ akcesoria?: import("./akcesoria3d").Akcesoria3D | null; /** 1.6.3: lajkry do kostki (sędziowie — tylko długie) */ lajkryDlugie?: boolean; /** getry cięte nad kostką + skarpeta antypoślizgowa / klasyczne (generatorUbioru: skarpety.styl); brak — nawyk z DNA */ skarpetyStyl?: import("../../engine/kompletMeczowy/getry").StylSkarpet; /** skarpeta owinięta taśmą w kolorze getra */ skarpetyTasma?: boolean; /** 2.1.14: marka butów z umowy osobistej (logo na skarpecie antypoślizgowej) */ skarpetyMarka?: string; /** 2.1.14: kolor bandaża na rękach (warstwa termo) */ bandazKolor?: string; /** wiek osoby (generator starzenia: postawa, chód); brak — z twarzy, rejestru wieku albo typowy dla roli */ wiek?: number; /** budowa ciała (engine/budowa.ts: budowaOsoby) — brak = z DNA i roli */ budowa?: BudowaCiala; /** skoczność 1–100 (wyskok do główki) */ skocz?: number; /** sponsor na piersi koszulki (tkaniny PBR) */ sponsor?: string; /** projekt kompletu z ekranu Stroje (tekstura drużyny) */ projekt?: ProjektTekstura; /** sponsorzy na miejscach stroju (sponsorzyStroju) — hak dla naszywki/decalu rękawa */ sponsorzy?: SponsorzyStroju; /** DNA osoby (engine/dna.ts) — źródło postury, ruchu i zwyczajów */ dna?: number; rola?: RolaOsoby; /** 1.6.3: marka partnera technicznego (sędziowie: znak na prawej piersi, bez tła) */ producent?: string; /** 1.6.3: odzież klubowa sztabu: znak producenta (prawa pierś), herb (lewa), nazwa klubu na plecach */ odziez?: OdziezSztabu3d; /** klucz osoby (id zawodnika, „trener-moj”…) — hasz postury i ruchu, stały we wszystkich scenach */ osoba?: string; naszywka?: boolean; dlugiRekaw?: boolean; /** termo z golfem (wysoki kołnierz pod szyją) zamiast okrągłego dekoltu — generatorUbioru: termo.kroj */ termoGolf?: boolean; lajkry?: string; skarpety?: string; termo?: string; /** 2.1.11: marka termo / lajkr (producent strojów klubu, sędziowie — partner kolegium) */ termoMarka?: string; lajkryMarka?: string; rekawiczki?: string; /** 1.6.3: rękawice bramkarskie (grube, lateks wnętrza, pasek na rzep) */ rekawiceBr?: { akcent?: string; dlon?: string; napis?: string }; rekawiceMarka?: string; cywil?: boolean; napis?: string; napisKolor?: string; /** sesja 7 (26.12): numer identyfikacyjny kamizelki służb (ubiorOsob.numerKamizelki) — pod napisem roli, plecy i pierś */ napisNr?: string; koszulka: string; dodatek?: string; wzor?: "pasy" | "rekaw" | "jednolity"; spodenki: string; getry: string; skora?: string; wlosy?: string; lysy?: boolean; nr: number; nazwisko?: string; seed: number; lekka?: boolean; /** 2.1.20 (sesja 5): poziom szczegółu postaci 4K — 0 bliski (pełny), 1 średni (~6 tys. trójkątów), 2 daleki (~3 tys., bez drobnych części); brak = 0 */ lod?: 0 | 1 | 2; buty?: string; /** akcent butów (kompletMeczowy: nogi.buty.akcent) */ butyAkcent?: string; /** wygląd butów z generatora korków (znak marki, wzór, krój, zużycie) — korki3d.WzorButa3d */ butyWzor?: import("./korki3d").WzorButa3d; /** kołki (kompletMeczowy: nogi.buty.korki); null — buty bez kołków; brak — wg roli */ korki?: RodzajKorkow | null }
+export interface OpcjeModelu { /** plan 9.6: prawdziwe ubranie osoby spoza drużyn (kurtka, bluza, kamizelka, mundur, marynarka, spodnie) — odziez4k */ ubranie?: OdziezOsoby; /** kobieta: węższe barki, szyja i ramiona, drobniejsza budowa */ kobieta?: boolean; /** 2.1.20 (sesja 5): plaża — bose stopy (FIFA Beach Soccer Laws, Przepis 4: bez obuwia; dozwolone opaski/taping): bez butów, getrów i skarpet, stopy 4K z palcami */ boso?: boolean; /** 2.1.10: krój napisu na plecach (brak — wybór osoby z kreatora / DNA) */ krojNapisu?: KrojNapisu; /** P6: opaska na nadgarstek, taśma kinezjologiczna, nacięte getry (akcesoria3d) */ akcesoria?: import("./akcesoria3d").Akcesoria3D | null; /** 1.6.3: lajkry do kostki (sędziowie — tylko długie) */ lajkryDlugie?: boolean; /** getry cięte nad kostką + skarpeta antypoślizgowa / klasyczne (generatorUbioru: skarpety.styl); brak — nawyk z DNA */ skarpetyStyl?: import("../../engine/kompletMeczowy/getry").StylSkarpet; /** skarpeta owinięta taśmą w kolorze getra */ skarpetyTasma?: boolean; /** 2.1.14: marka butów z umowy osobistej (logo na skarpecie antypoślizgowej) */ skarpetyMarka?: string; /** 2.1.14: kolor bandaża na rękach (warstwa termo) */ bandazKolor?: string; /** wiek osoby (generator starzenia: postawa, chód); brak — z twarzy, rejestru wieku albo typowy dla roli */ wiek?: number; /** budowa ciała (engine/budowa.ts: budowaOsoby) — brak = z DNA i roli */ budowa?: BudowaCiala; /** skoczność 1–100 (wyskok do główki) */ skocz?: number; /** sponsor na piersi koszulki (tkaniny PBR) */ sponsor?: string; /** projekt kompletu z ekranu Stroje (tekstura drużyny) */ projekt?: ProjektTekstura; /** sponsorzy na miejscach stroju (sponsorzyStroju) — hak dla naszywki/decalu rękawa */ sponsorzy?: SponsorzyStroju; /** DNA osoby (engine/dna.ts) — źródło postury, ruchu i zwyczajów */ dna?: number; rola?: RolaOsoby; /** 1.6.3: marka partnera technicznego (sędziowie: znak na prawej piersi, bez tła) */ producent?: string; /** 1.6.3: odzież klubowa sztabu: znak producenta (prawa pierś), herb (lewa), nazwa klubu na plecach */ odziez?: OdziezSztabu3d; /** klucz osoby (id zawodnika, „trener-moj”…) — hasz postury i ruchu, stały we wszystkich scenach */ osoba?: string; naszywka?: boolean; dlugiRekaw?: boolean; /** termo z golfem (wysoki kołnierz pod szyją) zamiast okrągłego dekoltu — generatorUbioru: termo.kroj */ termoGolf?: boolean; lajkry?: string; skarpety?: string; termo?: string; /** 2.1.11: marka termo / lajkr (producent strojów klubu, sędziowie — partner kolegium) */ termoMarka?: string; lajkryMarka?: string; rekawiczki?: string; /** 1.6.3: rękawice bramkarskie (grube, lateks wnętrza, pasek na rzep) */ rekawiceBr?: { akcent?: string; dlon?: string; napis?: string; kroj?: import("../../engine/generatorKorkow/akcesoria").KrojRekawic; detale?: import("../../engine/generatorKorkow/akcesoria").DetaleRekawic }; rekawiceMarka?: string; cywil?: boolean; napis?: string; napisKolor?: string; /** sesja 7 (26.12): numer identyfikacyjny kamizelki służb (ubiorOsob.numerKamizelki) — pod napisem roli, plecy i pierś */ napisNr?: string; koszulka: string; dodatek?: string; wzor?: "pasy" | "rekaw" | "jednolity"; spodenki: string; getry: string; skora?: string; wlosy?: string; lysy?: boolean; nr: number; nazwisko?: string; seed: number; lekka?: boolean; /** 2.1.20 (sesja 5): poziom szczegółu postaci 4K — 0 bliski (pełny), 1 średni (~6 tys. trójkątów), 2 daleki (~3 tys., bez drobnych części); brak = 0 */ lod?: 0 | 1 | 2; buty?: string; /** akcent butów (kompletMeczowy: nogi.buty.akcent) */ butyAkcent?: string; /** wygląd butów z generatora korków (znak marki, wzór, krój, zużycie) — korki3d.WzorButa3d */ butyWzor?: import("./korki3d").WzorButa3d; /** kołki (kompletMeczowy: nogi.buty.korki); null — buty bez kołków; brak — wg roli */ korki?: RodzajKorkow | null }
 
 /** 2.1.20 (sesja 5): poziom szczegółu postaci w locie (bez nowego klonu): 0 — pełna postać (wszystkie części, twarz, włosy, kołki,
  *  kołnierz), 1 — plan średni (~5,6 tys. trójkątów; + karty włosów długich fryzur), 2 — plan daleki (~2,8 tys.); poziomy 1–2 to
@@ -861,11 +874,22 @@ function indeksLod(src: THREE.BufferGeometry, cywil: boolean, boso = false): THR
   const zap = LOD_IX.get(src) ?? {}; const kl = ((cywil ? "c" : "z") + (boso ? "b" : "")) as "z" | "c" | "zb" | "cb"; if (zap[kl] !== undefined) return zap[kl]!;
   const stroj = boso && src.userData.scalone !== "SkoraLod";
   const ukryj = (v: number) => { const n = Math.round(nr.getX(v));
+    if (boso && P.getY(v) < (stroj ? 0.2 : 0.5)) return true; // 2.2.0: stopa i łydka na każdym planie z siatki „Stopy” (dawniej but w kolorze skóry: czarna podeszwa, szpara w kostce)
+    if (!boso && !cywil && src.userData.scalone === "SkoraLod" && P.getY(v) < 0.33) return true; // 2.2.0: łydka zawsze pod getrem (najniższy brzeg 0,34 m) — skóra rzucała na getr cień: ciemne plamy na goleni z daleka
     if (stroj && n === 6) return true; // getr; stopa i kostka (7–8) zostają w kolorze skóry (skoraJednolita.ujednolicSkore)
     return cywil ? n === 5 || n === 6 || n === 7 || n === 3 || (n === 0 && P.getY(v) < 0.98) : n === 11 || (!boso && n === 0 && P.getY(v) < 0.445); }; // łydka pod getrem: z daleka przebijała przez uproszczony getr
   const wy: number[] = []; for (let t = 0; t < ix.count; t += 3) { const a = ix.getX(t), b = ix.getX(t + 1), c = ix.getX(t + 2); if (!(ukryj(a) && ukryj(b) && ukryj(c))) wy.push(a, b, c); }
   const at = wy.length === ix.count ? ix : new THREE.BufferAttribute(P.count > 65535 ? Uint32Array.from(wy) : Uint16Array.from(wy), 1);
   zap[kl] = at; LOD_IX.set(src, zap); return at;
+}
+/** 2.2.0 UBIÓR: w siatkach planu średniego i dalekiego jedna trzecia trójkątów getra i skarpety miała normalne odwrócone względem ściany
+ *  (uproszczenie siatki) — na goleniach ciemne plamy z kamery TV. Normalna wierzchołka zgodna ze średnią swoich ścian; raz na geometrię. */
+function naprawNormalneNog(g: THREE.BufferGeometry): void {
+  const N = g.getAttribute("normal"), P = g.getAttribute("position"), C = g.getAttribute("_czesc"), I = g.getIndex(); if (!N || !C || !I || g.userData.normalneNog) return; g.userData.normalneNog = true;
+  const noga = (i: number) => { const n = Math.round(C.getX(i)); return n >= 6 && n <= 8; }, suma = new Map<number, THREE.Vector3>(), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+  for (let t = 0; t < I.count; t += 3) { const v = [I.getX(t), I.getX(t + 1), I.getX(t + 2)]; if (!noga(v[0])) continue; a.fromBufferAttribute(P, v[0]); b.fromBufferAttribute(P, v[1]).sub(a); c.fromBufferAttribute(P, v[2]).sub(a); const f = b.clone().cross(c); for (const i of v) (suma.get(i) ?? suma.set(i, new THREE.Vector3()).get(i)!).add(f); }
+  const o = new Float32Array(N.count * 3); for (let i = 0; i < N.count; i++) { a.fromBufferAttribute(N, i); const f = suma.get(i); if (f && f.lengthSq() > 1e-16) { f.normalize(); if (f.dot(a) < 0.3) a.copy(f); } o.set([a.x, a.y, a.z], i * 3); }
+  g.setAttribute("normal", new THREE.BufferAttribute(o, 3));
 }
 const REKAW_GEO = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
 /** Luz długiego rękawa wzdłuż ramienia [odległość od barku / od łokcia, m → m]: przy końcu krótkiego rękawa materiał wychodzi spod niego na wierzch
@@ -877,7 +901,16 @@ function rekawNaPrzedramieniu(g: THREE.BufferGeometry): THREE.BufferGeometry {
   w = g.clone(); const P = w.getAttribute("position"), N = w.getAttribute("normal"), Pn = new Float32Array(P.count * 3), B = [0.236, 1.511, 0.024], L = [0.413, 1.306, 0.021], D = [0.556, 1.17, 0.223]; // staw barkowy, łokieć, nadgarstek w pozie A
   const os = (a: number[], b: number[]) => { const v = b.map((x, k) => x - a[k]), d = Math.hypot(...v); return { a, u: v.map((x) => x / d), d }; }, r = os(B, L), q = os(L, D), rzut = (o: typeof r, x: number, y: number, z: number) => (x - o.a[0]) * o.u[0] + (y - o.a[1]) * o.u[1] + (z - o.a[2]) * o.u[2];
   for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), s = rzut(r, Math.abs(x), y, z), gr = s < r.d ? zTablicy(LUZ_RAMIE, s) : zTablicy(LUZ_PRZEDRAMIE, Math.max(0, rzut(q, Math.abs(x), y, z))); Pn[i * 3] = x + N.getX(i) * gr; Pn[i * 3 + 1] = y + N.getY(i) * gr; Pn[i * 3 + 2] = z + N.getZ(i) * gr; }
-  w.setAttribute("position", new THREE.BufferAttribute(Pn, 3)); w.userData = { ...g.userData, wspolny: true }; REKAW_GEO.set(g, w); return w;
+  w.setAttribute("position", new THREE.BufferAttribute(Pn, 3)); w.userData = { ...g.userData, wspolny: true, skoraPodRekawem: P }; REKAW_GEO.set(g, w); return w;
+}
+/** 2.2.0: plan średni i daleki — rękaw, termo i rękawice leżą na siatce skóry; ich kolor nie przechodzi przez teksturę skóry, więc termo ma
+ *  dokładnie kolor koszulki (zasada wspólna: 11 × 11, hala, plaża). */
+function tkaninaNaSkorzeLod(m: THREE.Material): void {
+  m.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec4 aTkan; varying vec4 vTkan;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvTkan = aTkan;");
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec4 vTkan;").replace("#include <color_fragment>", "#include <color_fragment>\nif (vTkan.w > 0.5) diffuseColor.rgb = vTkan.rgb / vTkan.w;");
+  };
+  m.customProgramCacheKey = () => "tkaninaSkoraLod1";
 }
 /** 2.1.20 (sesja 5): wzór koszulki na LOD 1/2 liczony na piksel (pasy, rękawy, projekt kompletu z tekstury — ten sam rzut co
  *  materialStroju), nie w kolorach wierzchołków (rzadkie wierzchołki LOD dawały z pasów przypadkowe plamy, zgłoszenie sesji 4:
@@ -885,7 +918,10 @@ function rekawNaPrzedramieniu(g: THREE.BufferGeometry): THREE.BufferGeometry {
 /** Cecha wzoru koszulki LOD: 1 + 10 × odległość (m) wierzchołka od brzegu wycięcia szyi; shader maluje z niej równy pasek ściągacza (z samych
  *  wierzchołków wychodziły trójkąty siatki). 0 — inne części stroju. */
 const CECHA_LOD = new WeakMap<THREE.BufferGeometry, Float32Array>();
-function cechaWzoruLod(src: THREE.BufferGeometry): Float32Array {
+const CECHA_LOD_N = new WeakMap<THREE.BufferGeometry, Float32Array>();
+/** `numer` — dodatkowo −1 na spodenkach (część 5): tam shader maluje numer na nogawce (2.3.0). */
+function cechaWzoruLod(src: THREE.BufferGeometry, numer = false): Float32Array {
+  if (numer) { let n = CECHA_LOD_N.get(src); if (!n) { n = cechaWzoruLod(src).slice(); const nr = src.getAttribute("_czesc"); if (nr) for (let i = 0; i < n.length; i++) if (Math.round(nr.getX(i)) === 5) n[i] = -1; CECHA_LOD_N.set(src, n); } return n; }
   let w = CECHA_LOD.get(src); if (w) return w; const P = src.getAttribute("position"), nr = src.getAttribute("_czesc"), ix = src.getIndex(); w = new Float32Array(P.count); CECHA_LOD.set(src, w); if (!nr || !ix) return w;
   const kosz = (v: number) => Math.round(nr.getX(v)) === 4, id = new Int32Array(P.count), poz = new Map<string, number>(), kraw = new Map<string, [number, number, number]>();
   for (let i = 0; i < P.count; i++) { const k = `${Math.round(P.getX(i) * 1e4)},${Math.round(P.getY(i) * 1e4)},${Math.round(P.getZ(i) * 1e4)}`, j = poz.get(k); if (j === undefined) poz.set(k, i); id[i] = j ?? i; }
@@ -895,27 +931,27 @@ function cechaWzoruLod(src: THREE.BufferGeometry): Float32Array {
   for (let i = 0; i < P.count; i++) if (kosz(i)) { let d = 0.4; const p = pkt(i); if (p.y > 1.35 && Math.abs(p.x) < 0.26) for (const [a, b] of brz) { l.set(a, b).closestPointToPoint(p, true, c); d = Math.min(d, c.distanceTo(p)); } w[i] = 1 + 10 * d; }
   return w;
 }
-function wzorStrojuLod(m: THREE.Material, o: OpcjeModelu, dod: string, pr: ProjektTekstura | undefined, kol: THREE.Color, lam: THREE.Color | null): void {
+function wzorStrojuLod(m: THREE.Material, o: OpcjeModelu, dod: string, pr: ProjektTekstura | undefined, kol: THREE.Color, lam: THREE.Color | null, nadr?: NadrukKoszulki): void {
   const uWzor = { value: o.wzor === "pasy" ? 1 : o.wzor === "rekaw" ? 2 : 0 }, uDod = { value: new THREE.Color(dod) }, uKosz = { value: new THREE.Color(o.koszulka) }, uKolL = { value: kol }, uLamL = { value: lam ?? new THREE.Color(o.koszulka) }, uLamS = { value: lam ? 0.118 : 9 };
   const uProj = pr?.gotowe ?? { value: 0 }, rz = [RZUT_K.x0, RZUT_K.y1, RZUT_K.s] as [number, number, number];
   m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, { uWzorL: uWzor, uDodL: uDod, uKoszL: uKosz, uKolL, uLamL, uLamS, uProjL: uProj, uRzutL: { value: new THREE.Vector3(...rz) }, uTexL: { value: pr?.tex ?? null } });
+    Object.assign(sh.uniforms, { uWzorL: uWzor, uDodL: uDod, uKoszL: uKosz, uKolL, uLamL, uLamS, uProjL: uProj, uRzutL: { value: new THREE.Vector3(...rz) }, uTexL: { value: pr?.tex ?? null } }, nadr ? uniformyNadruku(nadr) : {});
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float aWzorL; varying float vWzorL; varying vec3 vPozL;")
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvWzorL = aWzorL; vPozL = position;");
-    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vWzorL; varying vec3 vPozL; uniform float uWzorL; uniform vec3 uDodL; uniform vec3 uKoszL; uniform vec3 uKolL; uniform vec3 uLamL; uniform float uLamS; uniform float uProjL; uniform vec3 uRzutL;" + (pr ? " uniform sampler2D uTexL;" : ""))
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vWzorL; varying vec3 vPozL; uniform float uWzorL; uniform vec3 uDodL; uniform vec3 uKoszL; uniform vec3 uKolL; uniform vec3 uLamL; uniform float uLamS; uniform float uProjL; uniform vec3 uRzutL;" + (pr ? " uniform sampler2D uTexL;" : "") + (nadr ? NADRUK_GLSL : ""))
       .replace("#include <color_fragment>", `#include <color_fragment>
-if (vWzorL > 0.5) {
+${nadr ? "if (vWzorL < -0.5) diffuseColor.rgb = nadrukNog(diffuseColor.rgb, vPozL); else " : ""}if (vWzorL > 0.5) {
   vec3 cw = uKoszL; float ax = abs(vPozL.x);
   if ((uWzorL > 0.5 && uWzorL < 1.5 && fract((vPozL.x + 0.5) * 7.5) > 0.5 && ax < 0.2) || (uWzorL > 1.5 && ax > 0.21 && vPozL.y > 1.352)) cw = uDodL;
   ${pr ? `if (uProjL > 0.5) { float przod = smoothstep(-0.12, 0.12, (vPozL.z - 0.02) * 3.0);
     float xW = vPozL.y < 1.362 && ax < 0.24 ? clamp(vPozL.x, -0.187, 0.187) : vPozL.x; vec2 uP = clamp(vec2((xW - uRzutL.x) / uRzutL.z, (uRzutL.y - vPozL.y) / uRzutL.z), 0.002, 0.998), uT = clamp(vec2((-xW - uRzutL.x) / uRzutL.z, (uRzutL.y - vPozL.y) / uRzutL.z), 0.002, 0.998);
-    cw = mix(texture2D(uTexL, vec2(0.5 + uT.x * 0.5, 1.0 - uT.y * 0.5)).rgb, texture2D(uTexL, vec2(uP.x * 0.5, 1.0 - uP.y * 0.5)).rgb, przod); }` : ""}
+    cw = mix(texture2D(uTexL, vec2(0.5 + uT.x * 0.5, 1.0 - uT.y * 0.5)).rgb, texture2D(uTexL, vec2(uP.x * 0.5, 1.0 - uP.y * 0.5)).rgb, przod); }` : ""}${nadr ? "\n  cw = nadruk(cw, vPozL, 1.0);" : ""}
   if (vWzorL < 1.17) cw = uKolL; else if (ax > 0.236 && dot(vec3(ax, vPozL.yz) - vec3(0.236, 1.511, 0.024), vec3(0.653, -0.757, -0.011)) > uLamS) cw = uLamL; // ściągacz przy szyi i lamówka krótkiego rękawa
   diffuseColor.rgb *= cw;
 }`);
   };
-  const kl = `strojLod2-${pr ? 1 : 0}`; m.customProgramCacheKey = () => kl;
-  oznaczTSL(m, "strojLod", { uWzor, uDod, uKosz, uKolL, uLamL, uLamS, projekt: pr, rzut: rz });
+  const kl = `strojLod2-${pr ? 1 : 0}${nadr ? "n" : ""}`; m.customProgramCacheKey = () => kl;
+  oznaczTSL(m, "strojLod", { uWzor, uDod, uKosz, uKolL, uLamL, uLamS, projekt: pr, nadruk: nadr, rzut: rz });
 }
 /** 2.1.27 (G135): górny brzeg getra „do kolana” postaci 4K — pod rzepką i guzowatością piszczeli (pomiar modelu: staw 0,558 m, skóra
  *  ważona kością podudzia ≥ 0,95 do 0,49 m). Dawny brzeg siatki 0,53 m leżał na stawie (zygzak w zgięciu). */
@@ -926,7 +962,10 @@ function getrJednymKawalkiem(korzen: THREE.Object3D): void {
   korzen.traverse((o) => { const m = o as THREE.SkinnedMesh; if (!m.isSkinnedMesh) return; const n = (m.material as THREE.Material | undefined)?.name; if (n === "Getry") getr ??= m; else if (n === "Skora" && !m.geometry.getAttribute("_czesc")) sk ??= m; });
   if (!getr || !sk || !getr.geometry.userData?.skoraPod) return;
   const kg = getr.skeleton?.bones ?? [], ks = sk.skeleton?.bones ?? []; if (kg.length !== ks.length || kg.some((b, i) => b !== ks[i])) return; // wagi skóry wprost: te same kości w tej samej kolejności
-  const g = getrZeSkory(sk, getr); if (g) { getr.geometry = g; getr.userData.zeSkory = true; } // znacznik na siatce (geometrię podmienia później zagęszczenie opasek)
+  // 2.2.0 UBIÓR: getr także z powierzchni uda (część „Lajkry” od 0,62 m), skarpeta przedłużona pod getr cięty
+  let udo: THREE.SkinnedMesh | undefined; const te = (m: THREE.SkinnedMesh) => m.skeleton.bones.length === ks.length && m.skeleton.bones.every((b, i) => b === ks[i]);
+  korzen.traverse((o) => { const m = o as THREE.SkinnedMesh; if (!m.isSkinnedMesh || !te(m)) return; const n = (m.material as THREE.Material | undefined)?.name; if (n === "Lajkry") udo ??= m; else if (n === "Skarpety") m.geometry = skarpetaPodGetrem(m.geometry, sk!.geometry); });
+  const g = getrZeSkory(sk, getr, udo); if (g) { getr.geometry = g; getr.userData.zeSkory = true; } // znacznik na siatce (geometrię podmienia później zagęszczenie opasek)
 }
 export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null {
   // 2.1.20 (sesja 5, G5.19): osoby spoza drużyn (sztab, trener, ochrona, policja, sędziowie w dresie, dziennikarze) — ta sama
@@ -944,14 +983,19 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
   const lekka = !!o.lekka; g.userData.lod = o.lod ?? 0; // 2.1.20: poziom szczegółu (twarzModelu: karty włosów tylko na poziomach 0–1)
   const M = lekka ? THREE.MeshLambertMaterial : THREE.MeshStandardMaterial;
   const dod = o.dodatek ?? o.spodenki;
-  const matKosz = materialStroju(o.koszulka, dod, o.wzor, lekka, lekka || o.cywil ? undefined : o.projekt); // wspólny dla tułowia i (przy długim rękawie) przedramion
+  // 2.3.0: numer i nazwisko w tkaninie koszulki (nadrukKoszulki.ts) na każdym poziomie szczegółu; numer na prawej nogawce, gdy ma go komplet
+  const nap = o.projekt?.napisy, dsNr = !lekka && !o.cywil ? (o.projekt?.tex.image as { dataset?: { numer?: string } } | undefined) : undefined;
+  const nadr = o.nr > 0 && typeof document !== "undefined" ? nowyNadruk({ lekka, przod: nap?.przod, nogawka: o.cywil || (o.osoba && nadrukiZawodnika(o.osoba)?.numerSpodenki === false) ? null : nap?.spodenki ?? kontrast(o.spodenki), waga: () => (dsNr?.dataset?.numer ? 0 : 1) }) : undefined; // numer w projekcie kompletu — bez drugiego
+  let matNr: NonNullable<Rig["stroj"]>["nr"];
+  if (nadr) { const kolor = nap?.kolor ?? kontrast(o.koszulka); matNr = { nadruk: nadr, nr: o.nr, nazwisko: o.nazwisko, kolor, kroj: o.krojNapisu ?? (o.dna != null ? cechyWygladu(o.dna).krojNapisu : undefined), // 2.1.10: krój z kreatora / DNA (mecz: krój drużyny wg przepisów)
+    obwodka: nap ? nap.obwodka : o.wzor === "pasy" ? (kolor === "#ffffff" ? "#151515" : "#ffffff") : null }; nadr.maluj(matNr); }
+  const matKosz = materialStroju(o.koszulka, dod, o.wzor, lekka, lekka || o.cywil ? undefined : o.projekt, nadr); // wspólny dla tułowia i (przy długim rękawie) przedramion
   // długi rękaw przy wzorze „rekaw” (inne rękawy: kurtka pod kamizelką służb / plastronem fotoreportera, koszulka z rękawami w
   // kolorze dodatku): przedramię w kolorze RĘKAWA, nie tułowia — dawniej rękaw do łokcia w dodatku, a od łokcia w kolorze kamizelki
   let matRekawaC: THREE.Material | undefined;
   const matRekawa = () => o.wzor !== "rekaw" ? matKosz : (matRekawaC ??= materialStroju(dod, dod, "jednolity", lekka));
   let matSpod: THREE.Material | undefined, matGetry: THREE.Material | undefined, matSkarpet: THREE.Material | undefined;
   const skarp = skarpetyDomyslne({ ...o, rola: o.rola }); // łatka 1.4: nawyk skarpet (cięte + antypoślizgowe / klasyczne)
-  let matNr: { mat: THREE.MeshBasicMaterial; nr: number; nazwisko?: string; kolor: string; kroj?: KrojNapisu } | undefined;
   // jeden materiał skóry na postać (skóra, przedramiona, dłonie, „włosy” łysych); mapa skóry szukana raz na model
   let matSkory: THREE.Material | null = null;
   function skora() {
@@ -996,13 +1040,13 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
     else if (nazwa === "KolnierzButa") { sm.material = materialKolnierzaButa(kolB.gorna, lekka, kolB.wzor?.kolnierz); sm.visible = !o.boso && !o.cywil && kolnierzWidoczny(kolB.wzor?.kroj, h0, kolB.wzor?.skarpeta); sm.castShadow = false; } // 2.1.20: postać 4K — korki „ze skarpetą” (buty4k)
     else if (nazwa === "Wlosy") { if (o.lysy) sm.material = skora(); else sm.material = new M({ color: o.wlosy ?? "#2b1d12" }); }
     else if (nazwa === "Skora") sm.material = skora();
-    else if (nazwa === "Stopy") { sm.material = skora(); sm.visible = !!o.boso; } // 2.1.20: bose stopy (plaża) — ta sama skóra
+    else if (nazwa === "Stopy") { sm.material = skora(); sm.visible = !!o.boso; if (o.boso) sm.userData.wszystkieLod = true; } // 2.1.20: bose stopy (plaża) — ta sama skóra
     else if (nazwa === "Lajkry") sm.material = c4k ? (matSpod ??= new M({ color: o.spodenki })) : skora(); // 1.6.6: pas uda pod nogawką — ten sam materiał co skóra: lajkry maluje shader bielizny (bieliznaWSkorze) od skośnego brzegu nogawki / cięcia w górę, niżej skóra bez szwu koloru
     else if (nazwa === "Skarpety") sm.material = c4k ? (matSpod ??= new M({ color: o.spodenki })) : o.cywil ? new M({ color: o.skarpety ?? "#f4f4f4" }) : skarp.styl === "klasyczne" ? (matGetry ??= materialGetrow(o.getry, styl.getry, odcienSkory(o.skora), lekka, false, sredniaTeksturySkory(zrodlo.scene, PAS_NOGI))) // klasyczny getr ze stopą: ta sama tkanina do buta
       : (matSkarpet = materialSkarpety(skarp, lekka)); // getr cięty nad kostką, pod nim skarpeta antypoślizgowa (kropki, ściągacz, taśma)
     else if (nazwa === "Przedramie" && dlugi && zrodlo === gltf && !lekka) { sm.material = matRekawa(); sm.geometry = rekawNaPrzedramieniu(sm.geometry); const uD = matKosz.userData.uDlugiR as { value: number } | undefined; if (uD) uD.value = 1; } // G5.19: długi rękaw bez schodka przy łokciu
     else if (nazwa === "Przedramie") sm.material = dlugi ? matRekawa() : o.termo ? materialTermo(o.termo, lekka, o.termoMarka) : skora(); // koszulka z długim rękawem albo termoaktywna pod spodem
-    else if (nazwa === "Dlonie") sm.material = o.rekawiczki ? materialRekawic({ kolor: o.rekawiczki, bramkarskie: !!o.rekawiceBr, kroj: o.rekawiceBr ? KOD_KROJU_REKAWIC[krojRekawicOsoby({ id: o.osoba ?? `seed:${o.seed}`, dna: o.dna })] : 0, akcent: o.rekawiceBr?.akcent, dlon: o.rekawiceBr?.dlon, napis: o.rekawiceBr?.napis, marka: o.rekawiceMarka }, lekka) : skora(); // 1.6.3: kształt i detale rękawic (bielizna3d)
+    else if (nazwa === "Dlonie") sm.material = o.rekawiczki ? materialRekawic({ kolor: o.rekawiczki, bramkarskie: !!o.rekawiceBr, detale: o.rekawiceBr?.detale, kroj: o.rekawiceBr ? KOD_KROJU_REKAWIC[o.rekawiceBr.kroj ?? krojRekawicOsoby({ id: o.osoba ?? `seed:${o.seed}`, dna: o.dna })] : 0, akcent: o.rekawiceBr?.akcent, dlon: o.rekawiceBr?.dlon, napis: o.rekawiceBr?.napis, marka: o.rekawiceMarka }, lekka) : skora(); // 1.6.3: kształt i detale rękawic (bielizna3d)
     for (const mm of [sm.material as THREE.MeshStandardMaterial]) if ("roughness" in mm && nazwa !== "Koszulka" && !mm.userData.skarpety && !mm.userData.termo && !mm.userData.rekawice && !mm.userData.kolnierzButa && !mm.userData.oczy4k && !mm.userData.sznurowki && !mm.userData.skora4k && !mm.userData.but4k) { mm.roughness = nazwa === "Buty" ? 0.35 : mm.userData.skoraPostaci ? SZORSTKOSC_SKORY : 0.75; mm.metalness = 0; }
   });
   for (const z of zbedneKorki) z.parent?.remove(z); // inne warianty kołków — poza klonem (LOD nie może ich pokazać)
@@ -1012,34 +1056,50 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
   const odz = c4k ? o.ubranie : undefined; let hdKosz: THREE.BufferGeometry | undefined, skG: THREE.BufferGeometry | undefined, spG: THREE.BufferGeometry | undefined; if (odz) korzen.traverse((x) => { const m = x as THREE.Mesh; if (!m.isMesh || m.geometry.userData.scalone) return; if (m.userData.czesc === "Koszulka") hdKosz ??= (m.userData.geoHD as THREE.BufferGeometry | undefined) ?? m.geometry; else if (m.userData.czesc === "Skora") skG ??= m.geometry; else if (m.userData.czesc === "Spodnie") spG ??= m.geometry; });
   const projL = lekka || o.cywil ? undefined : o.projekt; // projekt kompletu — wzór na LOD 1/2 z tej samej tekstury
   for (const sm of lodScalone) {
-    const grupa = sm.geometry.userData.scalone as string, src = odz && hdKosz ? ksztaltLodOdziezy(sm.geometry, odz, { koszulka: hdKosz, skora: skG, spodnie: spG }, grupa === "SkoraLod") : grupa === "SkoraLod" && !o.cywil && !o.boso ? lydkiPodGetrem(sm.geometry) : sm.geometry, nr = src.getAttribute("_czesc"), P = src.getAttribute("position");
+    const grupa = sm.geometry.userData.scalone as string, src = odz && hdKosz ? ksztaltLodOdziezy(sm.geometry, odz, { koszulka: hdKosz, skora: skG, spodnie: spG }, grupa === "SkoraLod") : grupa === "SkoraLod" && !o.cywil && !o.boso ? lydkiPodGetrem(sm.geometry) : sm.geometry, nr = src.getAttribute("_czesc"), P = src.getAttribute("position"); if (grupa === "StrojLod") naprawNormalneNog(src);
     const geo = new THREE.BufferGeometry(); for (const k of Object.keys(src.attributes)) geo.setAttribute(k, src.attributes[k]);
     for (const k of Object.keys(src.morphAttributes)) geo.morphAttributes[k] = src.morphAttributes[k];
     geo.morphTargetsRelative = src.morphTargetsRelative; geo.setIndex(indeksLod(src, c4k, !!o.boso)); geo.userData = src.userData; geo.boundingSphere = src.boundingSphere;
-    const kol = new Float32Array(P.count * 3), c = new THREE.Color(), srS = grupa === "SkoraLod" && dlugi ? sredniaPrzedramion(zrodlo.scene) : null, bS = new THREE.Color(odcienSkory(o.skora)), kom = (hex: string) => { c.set(hex); c.r /= Math.max(0.05, bS.r * (srS?.r ?? 0.7)); c.g /= Math.max(0.05, bS.g * (srS?.g ?? 0.7)); c.b /= Math.max(0.05, bS.b * (srS?.b ?? 0.7)); return c; }; // materiał skóry (odcień × tekstura) wydzielony: tkanina ma swój kolor, także biały
-    const kKosz = new THREE.Color(o.koszulka), kDod = new THREE.Color(dod ?? o.koszulka), kSkora = new THREE.Color(odcienSkory(o.skora));
+    const kol = new Float32Array(P.count * 3), c = new THREE.Color(), kSkora = new THREE.Color(odcienSkory(o.skora));
+    // 2.2.0: tkanina na siatce skóry (rękaw, termo, rękawice) — kolor dzielony przez odcień skóry osoby × średnią tekstury (dotąd stałe ×1,45: białe rękawice wyglądały jak goła dłoń)
+    const mapaS = (skora() as THREE.MeshStandardMaterial).map, sr = grupa !== "SkoraLod" ? null : (mapaS && sredniaTekstury(src, mapaS, PAS_RAK)) || sredniaTeksturySkory(zrodlo.scene, PAS_NOGI), ks = (v: number, t: number | undefined) => Math.max(0.06, v * (t ?? 0.69));
+    const tk = grupa === "SkoraLod" ? new Float32Array(P.count * 4) : null; let iTk = 0; // aTkan: dokładny kolor tkaniny (WebGL — tkaninaNaSkorzeLod); kolor wierzchołka z podziałem zostaje dla WebGPU
+    const kom = (hex: string) => { c.set(hex); if (tk) { tk[iTk * 4] = c.r; tk[iTk * 4 + 1] = c.g; tk[iTk * 4 + 2] = c.b; tk[iTk * 4 + 3] = 1; } return c.setRGB(c.r / ks(kSkora.r, sr?.r), c.g / ks(kSkora.g, sr?.g), c.b / ks(kSkora.b, sr?.b)); };
+    const kKosz = new THREE.Color(o.koszulka), kDod = new THREE.Color(dod ?? o.koszulka);
     // kołnierz (kolor ściągacza jak shader koszulki) i lamówka krótkiego rękawa — widoczne z daleka, bez „przeskoku” przy zmianie poziomu
     const kKol = ((matKosz.userData as { uKolC?: { value: THREE.Color } }).uKolC?.value ?? kDod).clone(), kLam = kolorLamowki(o.termo ?? o.koszulka, dod, o.koszulka);
-    const zWzorem = grupa === "StrojLod"; // koszulka: wzór, ściągacz i lamówka na piksel (strojLod)
+    const zWzorem = grupa === "StrojLod" && (!!nadr || (!lekka && (!o.cywil || !!projL || o.wzor === "pasy" || o.wzor === "rekaw"))); // korpus koszulki: wzór, ściągacz, lamówka i nadruk na piksel (strojLod)
+    let xRek = 0; if (grupa === "StrojLod") for (let i = 0; i < P.count; i++) if (Math.round(nr ? nr.getX(i) : 0) === 4 && P.getY(i) > 1.2) xRek = Math.max(xRek, Math.abs(P.getX(i)));
     for (let i = 0; i < P.count; i++) {
-      const n = Math.round(nr ? nr.getX(i) : 0);
+      const n = Math.round(nr ? nr.getX(i) : 0), x = P.getX(i); iTk = i;
       if (grupa === "SkoraLod") {
         if (c4k && n === 0 && P.getY(i) < 1.0 && !o.boso) kom(o.spodenki); // G5.19: z daleka nogi w spodniach (bez gołego kolana); 2.1.26: boso (plaża) — łydka i stopa w kolorze skóry, nie spodenek
-        else if (n === 1 && dlugi) kom(odz ? (odz.gora === "kamizelka" ? odz.c2 : odz.gora ? odz.c1 : o.koszulka) : o.wzor === "rekaw" ? dod : o.koszulka); /* przedramię długiego rękawa w kolorze rękawa (wzór „rekaw”: kurtka pod kamizelką) */ else if (n === 2 && (o.rekawiceBr || o.rekawiczki)) kom(o.rekawiceBr?.dlon ?? o.rekawiczki ?? "#222222"); else if (n === 3 && (c4k || (o.lajkry && P.getY(i) > KROJ_SPODENEK.brzeg + nogaDy + 0.004))) kom(c4k ? o.spodenki : o.lajkry!); else c.setRGB(1, 1, 1);
-      } else if (n === 4) c.setRGB(1, 1, 1); // kolor daje shader stroju LOD
+        else if (n === 1 && !dlugi && o.termo) kom(o.termo); // 2.2.0: termo pod krótkim rękawem także z daleka
+        else if (n === 1 && dlugi) kom(odz ? (odz.gora === "kamizelka" ? odz.c2 : odz.gora ? odz.c1 : o.koszulka) : o.wzor === "rekaw" ? dod : o.koszulka); /* przedramię długiego rękawa w kolorze rękawa (wzór „rekaw”: kurtka pod kamizelką) */
+        else if (n === 2 && (o.rekawiceBr || o.rekawiczki)) { // 2.2.0: z daleka też widać parę — mankiet, wierzch, wnętrze i palce (dotąd cała dłoń w kolorze lateksu)
+          const D = o.rekawiceBr?.detale, t = (Math.abs(x) - 0.417) * 0.587 - (P.getY(i) - 1.278) * 0.567 + (P.getZ(i) - 0.088) * 0.578, Nn = src.getAttribute("normal"), wn = Nn ? Nn.getX(i) * Math.sign(x) < -0.2 : false;
+          kom(!o.rekawiceBr ? o.rekawiczki ?? "#222222" : t < 0.245 ? D?.mankiet ?? o.rekawiceBr.akcent ?? o.rekawiczki! : wn ? o.rekawiceBr.dlon ?? o.rekawiczki! : D && t > 0.36 ? D.czubki : o.rekawiczki ?? "#222222"); } else if (n === 3 && (c4k || (o.lajkry && P.getY(i) > KROJ_SPODENEK.brzeg + nogaDy + 0.004))) kom(c4k ? o.spodenki : o.lajkry!); else c.setRGB(1, 1, 1);
+      } else if (n === 4) {
+        const y = P.getY(i), z = P.getZ(i);
+        c.copy((o.wzor === "pasy" && ((x + 0.5) * 7.5) % 1 > 0.5 && Math.abs(x) < 0.2) || (o.wzor === "rekaw" && Math.abs(x) > 0.21) ? kDod : kKosz);
+        if (zWzorem) { c.setRGB(1, 1, 1); } // 2.2.0: kołnierz i lamówka też na piksel (wzorStrojuLod) — z kolorów rzadkich wierzchołków wychodziły ząbki
+        else if (y > 1.565 && Math.hypot(x, z - 0.02) < 0.095) c.copy(kKol); // ściągacz kołnierza
+        else if (!dlugi && Math.abs(x) > xRek - 0.022 && y > 1.2) c.copy(kLam); // lamówka rękawa
+        // pasy / rękawy / projekt — shader stroju LOD, jak na pełnym modelu
+      }
       else if (o.boso && (n === 6 || n === 7 || n === 8 || n === 12)) c.copy(kSkora).multiplyScalar(0.85); // 2.1.20: boso (plaża) — z daleka łydka i stopa w kolorze skóry
       else if (n === 5 || n === 11 || (c4k && (n === 6 || n === 7))) c.set(o.spodenki); else if (n === 6) c.set(o.getry); else if (n === 7) c.set(kolB.wzor?.kroj === 1 && P.getY(i) < 0.134 ? kolB.gorna : o.skarpety ?? o.getry); else if (n === 8) c.set(kolB.gorna); else if (n === 12) c.set(kolB.podeszwa); // skarpeta buta, cholewka, podeszwa
       else if (n === 9) { if (o.lysy) c.copy(kSkora).multiplyScalar(0.85); else c.set(o.wlosy ?? "#2b1d12"); } else c.set("#75685e"); // oko z daleka: białko, tęczówka, rzęsy i cień razem (jasne plamki wyglądały jak puste oczy)
       kol[i * 3] = c.r; kol[i * 3 + 1] = c.g; kol[i * 3 + 2] = c.b;
     }
-    geo.setAttribute("color", new THREE.BufferAttribute(kol, 3)); if (zWzorem) geo.setAttribute("aWzorL", new THREE.BufferAttribute(cechaWzoruLod(src), 1)); sm.geometry = geo;
-    if (grupa === "SkoraLod") { const m = (skora() as THREE.MeshStandardMaterial).clone(); m.vertexColors = true; m.userData = { ...m.userData, skoraPostaci: true, lodScalony: true }; sm.material = m; sm.userData.czesc = "SkoraLod"; }
-    else { const m = new M({ vertexColors: true }); if ("roughness" in m) { (m as THREE.MeshStandardMaterial).roughness = 0.75; (m as THREE.MeshStandardMaterial).metalness = 0; } m.userData.lodScalony = true; if (zWzorem) { if (odz?.gora) materialLodOdziezy(m, odz, lekka); else wzorStrojuLod(m, o, dod, projL, kKol, dlugi ? null : kLam); } sm.material = m; sm.userData.czesc = "StrojLod"; }
+    geo.setAttribute("color", new THREE.BufferAttribute(kol, 3)); if (tk) geo.setAttribute("aTkan", new THREE.BufferAttribute(tk, 4)); if (zWzorem) geo.setAttribute("aWzorL", new THREE.BufferAttribute(cechaWzoruLod(src, !!nadr && !c4k), 1)); sm.geometry = geo;
+    if (grupa === "SkoraLod") { const m = (skora() as THREE.MeshStandardMaterial).clone(); m.vertexColors = true; m.userData = { ...m.userData, skoraPostaci: true, lodScalony: true }; tkaninaNaSkorzeLod(m); sm.material = m; sm.userData.czesc = "SkoraLod"; }
+    else { const m = new M({ vertexColors: true }); if ("roughness" in m) { (m as THREE.MeshStandardMaterial).roughness = 0.75; (m as THREE.MeshStandardMaterial).metalness = 0; } m.userData.lodScalony = true; if (zWzorem) { if (odz?.gora) materialLodOdziezy(m, odz, lekka); else wzorStrojuLod(m, o, dod, projL, o.cywil ? kKosz : kKol, dlugi ? null : kLam, nadr); } sm.material = m; sm.userData.czesc = "StrojLod"; }
     sm.userData.lod = geo.userData.lod; sm.castShadow = !lekka; sm.receiveShadow = false; sm.frustumCulled = true; sm.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.9, 0), 2.2);
   }
   if (odz) ubierz4k(korzen, odz, lekka); // prawdziwe ubranie (przed napisami — te liczą położenie z siatki)
+  if (nadr && matSpod && !c4k) nadrukNaSpodenkach(matSpod, nadr);
   if (o.cywil && !c4k && !o.rekawiczki) mankietCywila(korzen, o.koszulka, skora() as THREE.MeshStandardMaterial);
-  // numer i nazwisko na plecach (przyczepione do kręgosłupa — ruszają się z ciałem)
   // 1.6.4: płaskie naszywki na piersi koszulki — odległość od osi z siatki „Koszulka” (najdalej wysunięty punkt pod całą naszywką
   // + 3 mm), nie stała 0,145: na wypukłej klatce piersiowej stała płaszczyzna wchodziła w tkaninę (znak partnera sędziów widoczny
   // jako ułamek — półkole, trójkąt; tarcza PZPN z uciętym rogiem).
@@ -1122,23 +1182,6 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
       pp.name = "napisRoliPrzod"; pp.userData.wszystkieLod = true; pp.position.set(xP, yP, zPiersi(xP, yP, wP * kP, hP * kP, o.cywil && !c4k ? 0.165 : 0.145)); g.add(pp); g.updateMatrixWorld(true); kosc.attach(pp); }
     }
   }
-  if (o.nr > 0) {
-    korzen.updateMatrixWorld(true);
-    const kosc = korzen.getObjectByName("spine_03") ?? korzen.getObjectByName("spine_02");
-    if (kosc) {
-      const kroj = o.krojNapisu ?? (o.dna != null ? cechyWygladu(o.dna).krojNapisu : undefined); // 2.1.10: krój z kreatora / DNA (mecz: krój drużyny wg przepisów)
-      const pl = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.3), new THREE.MeshBasicMaterial({ map: teksturaPlecow(o.nr, o.nazwisko, kontrast(o.koszulka), kroj), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }));
-      matNr = { mat: pl.material as THREE.MeshBasicMaterial, nr: o.nr, nazwisko: o.nazwisko, kolor: kontrast(o.koszulka), kroj };
-      pl.position.set(0, 1.36, -0.155); pl.rotation.y = Math.PI; g.add(pl); g.updateMatrixWorld(true); kosc.attach(pl);
-      // 2.1.20 (sesja 5): numer nadrukowany w projekcie kompletu (wzorStroju: dataset.numer) — płaski numer znika (podwójny „110”
-      // pod kątem 3/4 z tyłu); projekt maluje się asynchronicznie, więc sprawdzenie przy każdym rysowaniu
-      const ds = (!lekka && !o.cywil ? (o.projekt?.tex.image as { dataset?: { numer?: string } } | undefined) : undefined);
-      // sesja 5 (25.12): płaszczyzna tylko z narysowanym nadrukiem — tekstura bez danych (pusta / zwolniona kanwa po zmianie
-      // kontrastu, zanim się wgra) próbkowana jest jako czarny nieprzezroczysty kwadrat 0,3 m na plecach (zbliżenia: „czarny prostokąt”)
-      const mP = pl.material as THREE.MeshBasicMaterial;
-      pl.onBeforeRender = () => { const mp = mP.map, im = mp?.image as { width?: number } | undefined; mP.visible = !!mp && !!mp.userData.narysowany && !!im?.width && !(ds && ds.dataset?.numer); };
-    }
-  }
   // jeden szkielet na postać: części (koszulka, spodenki, skóra…) po klonowaniu miały osobne kopie Skeleton → macierze kości
   // liczone kilka razy na klatkę; wspólny obiekt = jedno przeliczenie na postać (CPU). Lista części — LOD (lodPostaci).
   const czesci: THREE.Mesh[] = []; let szk: THREE.Skeleton | undefined;
@@ -1185,7 +1228,7 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
   // P16: także w trybie lekkim (Lambert: sama mapa normalnych — jedna tekstura, bez zmiany shadera)
   else if (c4k && !lekka) { nalozTkanine(matKosz, "koszulka", { sponsor: undefined }); if (matRekawaC) nalozTkanine(matRekawaC, "koszulka", { sponsor: undefined }); if (matSpod) nalozTkanine(matSpod, "spodenki"); } // G5.19: tkaniny 4K (mipmapy, UV 1 = 1 m) — proceduralna faktura cywilna dawała morę na nowym UV
   else if (o.cywil) { const tk = tkaninaDlaRoli(o.rola, !!o.odziez); nalozTkanineCywilna(matKosz, tk); nalozTkanineCywilna(matSpod, tk === "dres" ? "dres" : "welna"); if (matRekawaC) nalozTkanineCywilna(matRekawaC, tk); }
-  const falowanie = !lekka ? { value: new THREE.Vector2() } : undefined; if (falowanie) { dodajFalowanie(matKosz, falowanie); const ruch = { get value() { return Math.max(0, Math.min(1, (falowanie.value.y - 0.0025) / 0.0075)); } }; matKosz.userData.uTkRuch = ruch; if (matSpod) matSpod.userData.uTkRuch = ruch; } // fałdy stroju rosną z prędkością
+  const falowanie = !lekka ? { value: new THREE.Vector2() } : undefined; if (falowanie) { dodajFalowanie(matKosz, falowanie); const ruch = { get value() { return Math.max(0, Math.min(1, (falowanie.value.y - 0.0025) / 0.0075)); } }; matKosz.userData.uTkRuch = ruch; if (matSpod) dodajFalowanie(matSpod, falowanie, true); if (matSpod) matSpod.userData.uTkRuch = ruch; } // fałdy stroju rosną z prędkością
   if (!o.cywil) { const uda = (sm: THREE.SkinnedMesh) => ["thigh_l", "thigh_r", "pelvis"].map((n) => sm.skeleton.bones.findIndex((b) => b.name === n)) as [number, number, number]; korzen.traverse((x) => { const sm = x as THREE.SkinnedMesh; if (sm.isSkinnedMesh && (sm.material === matKosz || sm.userData.czesc === "StrojLod") && sm.geometry.getAttribute("aUdo")) koszulkaNaUdzie(sm.material as THREE.Material, uda(sm)); }); } // grafika 4K: dół koszulki kładzie się na podniesionym udzie
   // łatka 1.6.2 (bielizna3d): brzeg krótkiego rękawa i nogawki (lamówka, nitka, grubość, odstawanie), termo w dekolcie; skórę
   // (lajkry na udzie, termo/golf przy szyi) nakłada stworzPostac po twarzy — nalozBieliznePostaci(g.userData.bielizna)
@@ -1420,6 +1463,6 @@ export function zmienStroj(r: Rig | undefined, k: { koszulka: string; dodatek: s
   (r.stroj.spod as THREE.MeshStandardMaterial | undefined)?.color.set(k.spodenki); (r.stroj.getry as THREE.MeshStandardMaterial | undefined)?.color.set(k.getry);
   albedoTkanin(r.stroj.kosz, r.stroj.spod, r.stroj.getry);
   if (r.stroj.skarpetyWKolorGetra) kolorSkarpety3d(r.stroj.skarpety, k.getry); // skarpeta antypoślizgowa w kolorze getra — razem z kompletem
-  // numer i nazwisko na plecach: kolor kontrastowy do nowej koszulki (nowa tekstura tylko przy zmianie koloru)
-  const n = r.stroj.nr; if (n) { const kol = kontrast(k.koszulka); if (kol !== n.kolor) { n.mat.map?.dispose(); n.mat.map = teksturaPlecow(n.nr, n.nazwisko, kol, n.kroj); n.mat.needsUpdate = true; n.kolor = kol; } }
+  // numer i nazwisko na plecach: kolor kontrastowy do nowej koszulki (nowa maska tylko przy zmianie koloru)
+  const n = r.stroj.nr; if (n) { const kol = kontrast(k.koszulka); if (kol !== n.kolor || n.obwodka) { n.kolor = kol; n.obwodka = k.wzor === "pasy" ? (kol === "#ffffff" ? "#151515" : "#ffffff") : null; n.nadruk.maluj(n); } }
 }

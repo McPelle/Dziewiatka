@@ -150,3 +150,15 @@ export function ocenaKandydata(k: Kandydat, kat: Kat): number {
   const szczebel = k.poziom === 0 ? 0.5 : k.poziom <= 1 ? 1 : k.poziom === 2 ? 0.2 : k.poziom === 3 ? -0.8 : -2 - (k.poziom - 4) * 0.4;
   return k.umiej + k.forma * 0.5 + gra + (mlodsza ? szczebel * 0.4 : szczebel) + Math.min(2, k.czapki * 0.08) + (mlodsza ? (k.potencjal - k.umiej) * 0.12 : 0) + (k.wojewodzka ? 0.8 : 0);
 }
+
+/** P106: składniki oceny sztabu (te same wzory co ocenaKandydata — suma = ocena; strażnik w parytet-trybow, sekcja 360).
+ *  Służą rozmowie z selekcjonerem: „dlaczego nie”, „co poprawić”. Wagi to parametry MODELU gry (nie przepis). */
+export interface SkladnikiOceny { umiej: number; forma: number; gra: number; szczebel: number; doswiadczenie: number; potencjal: number; wojewodzka: number }
+export function skladnikiOceny(k: Kandydat, kat: Kat): SkladnikiOceny {
+  const mlodsza = kat !== "A" && kat !== "U21";
+  const gra = k.zrodlo === "poza" ? 1.5 : Math.min(3, k.mecze * 0.12) - (k.mecze === 0 && k.poziom > 0 ? 1.5 : 0);
+  const szczebel = k.poziom === 0 ? 0.5 : k.poziom <= 1 ? 1 : k.poziom === 2 ? 0.2 : k.poziom === 3 ? -0.8 : -2 - (k.poziom - 4) * 0.4;
+  return { umiej: k.umiej, forma: k.forma * 0.5, gra, szczebel: mlodsza ? szczebel * 0.4 : szczebel, doswiadczenie: Math.min(2, k.czapki * 0.08),
+    potencjal: mlodsza ? (k.potencjal - k.umiej) * 0.12 : 0, wojewodzka: k.wojewodzka ? 0.8 : 0 };
+}
+export const sumaSkladnikow = (x: SkladnikiOceny) => x.umiej + x.forma + x.gra + x.szczebel + x.doswiadczenie + x.potencjal + x.wojewodzka;

@@ -75,8 +75,10 @@ export function doklejSkore(m: THREE.Material, st: StanSkory): void {
 
 /** Pasy wysokości modelu (pozycja spoczynkowa, m), z których liczona jest średnia tekstury skóry: udo+kolano (wzorzec ciała:
  *  łydka nad getrem i normalizacja rąk) i szyja (dekolt). */
-export interface ObszarSkory { y: [number, number]; /** |x| ≤ */ xMax?: number; /** normalna z ≥ (przód) */ nzMin?: number }
+export interface ObszarSkory { y: [number, number]; /** |x| ≤ */ xMax?: number; /** |x| ≥ (ręce) */ xMin?: number; /** normalna z ≥ (przód) */ nzMin?: number }
 export const PAS_NOGI: ObszarSkory = { y: [0.49, 0.72] };
+/** 2.2.0: przedramiona i dłonie siatki planów 1–2 (tekstura jaśniejsza niż na nogach) */
+export const PAS_RAK: ObszarSkory = { y: [0.6, 1.6], xMin: 0.3 };
 export const PAS_SZYI: ObszarSkory = { y: [1.5, 1.6] };
 
 
@@ -155,7 +157,7 @@ export function sredniaTekstury(geo: THREE.BufferGeometry, mapa: THREE.Texture, 
       const lin = (v: number) => { const x = v / 255; return x <= 0.04045 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); };
       let r = 0, gg = 0, b = 0, n = 0; const W = W_PROBKI;
       for (let i = 0; i < P.count; i++) {
-        if (pas) { const y = P.getY(i); if (y < pas.y[0] || y > pas.y[1]) continue; if (pas.xMax != null && Math.abs(P.getX(i)) > pas.xMax) continue; if (pas.nzMin != null && N && N.getZ(i) < pas.nzMin) continue; }
+        if (pas) { const y = P.getY(i); if (y < pas.y[0] || y > pas.y[1]) continue; if (pas.xMax != null && Math.abs(P.getX(i)) > pas.xMax) continue; if (pas.xMin != null && Math.abs(P.getX(i)) < pas.xMin) continue; if (pas.nzMin != null && N && N.getZ(i) < pas.nzMin) continue; }
         const u = UV.getX(i), v = UV.getY(i), px = Math.min(W - 1, Math.max(0, Math.floor(u * W))), py = Math.min(W - 1, Math.max(0, Math.floor((mapa.flipY ? 1 - v : v) * W))), k = (py * W + px) * 4;
         r += lin(d[k]); gg += lin(d[k + 1]); b += lin(d[k + 2]); n++;
       }

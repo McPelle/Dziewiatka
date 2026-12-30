@@ -886,11 +886,11 @@ export function* budujTrybuny(ksWe: KsztaltStadionu, poj: number, mat: THREE.Mat
   if (rogi.length) {
     const g = new Geo(), gPR = new Geo(), dolne: number[] = [], gorne: number[] = [], krzR: number[] = [];
     for (const r of rogi) {
-      const zacR = widocznoscNieba(r.prz, r.dach ? { uF: 0.2, uB: r.prz.uTyl + 0.6, yF: misa ? yMisa : r.prz.gora + 4.5, przezr: prDach } : null);
+      const zacR = widocznoscNieba(r.prz, r.dach ? { uF: r.prz.uTyl > 20 ? 2 : 0.2, uB: r.prz.uTyl + 0.6, yF: misa ? yMisa : r.prz.gora + 4.5, przezr: prDach } : null);
       ciagnij(g, r.s, r.prz.dolne, undefined, (u) => zacR(u, 0)); ciagnij(g, r.s, r.prz.gorne, undefined, (u) => zacR(u, 1));
       if (r.dach) {
         const yF = misa ? yMisa : r.prz.gora + 4.5;
-        const ds = dachSegi(otok && tylOtoku > 20 ? 2 : 0.2, (otok ? tylOtoku : r.prz.uTyl) + 0.6, yF, c, prDach, o.lekka);
+        const ds = dachSegi((otok ? tylOtoku : r.prz.uTyl) > 20 ? 2 : 0.2, (otok ? tylOtoku : r.prz.uTyl) + 0.6, yF, c, prDach, o.lekka);
         ciagnij(g, r.s, otok && !prDach ? sklepienie(ds.kryte, tylOtoku > 20 ? 2 : 0.2, tylOtoku + 0.6, yF, o) : ds.kryte); if (ds.przezr.length) ciagnij(gPR, r.s, ds.przezr);
         if (otok) bursztyn(g, r.s, tylOtoku, yF, o.lekka);
         if (zamknieta) { const z = seg([r.prz.uTyl, r.prz.gora], [r.prz.uTyl + 0.6, yF - 1.5], c.elew); z.okl = true; ciagnij(g, r.s, [z]); }

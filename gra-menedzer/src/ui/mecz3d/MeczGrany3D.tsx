@@ -20,18 +20,25 @@ import { kluczHerbu } from "../Herb";
 import { uriObrazka } from "../three/Konferencja3D";
 import { utworzRenderer, type UchwytRenderera } from "../three/renderer/utworzRenderer";
 import { odswiezLicznikFps, ustawDopisekFps } from "../three/renderer/licznikFps";
-import { swiatla, zbudujStadion, ustawWymiaryBoiska } from "../three/stadion3d";
+import { swiatla, zbudujStadion, ustawWymiaryBoiska, zuzycieMurawy } from "../three/stadion3d";
+import { mrozDachu } from "../three/dachMroz";
+import { zalobaMeczu } from "./realiaMeczu";
 import { przygotujUbiorStadionu } from "../three/ubiorStadionuMeczu";
 import { misaNocaTV, tlumTV } from "./tlumTV";
 import { podlozeZProfilu, wymiaryZProfilu } from "./dyscyplinaSceny";
 import { scalStatyczne } from "./scalanieSiatek";
 import { InercjaPozy, statInercji } from "./ruch/inercja";
 import { RODZAJE_KORKOW, type RodzajKorkow } from "../three/korki3d";
-import { opaskaKapitana3D } from "../three/wyglad3d2110";
+import { opaskaKapitana3D, ochraniaczeLokci } from "../three/wyglad3d2110";
+import { ochraniaczeKolan } from "../ubior3d";
+import { kitLotnegoFP } from "../futsalPlaza/strojeFP";
+import { graWRekawicachFP } from "../../engine/generatorKorkow/akcesoria";
+import { ochraniaczeBramkarzaFP } from "../../engine/futsalPlaza/stroje";
 import { mostOprawyAktywny } from "../transmisja/most3d";
 import { pokazPlansze, warstwaPlanszAktywna } from "../transmisja/plansze/kolejka";
 /** Zdarzenia, które scena podpisuje także przy oprawie rozgrywek (PLAN_MECZ3D pkt 10; reszta — oprawa sesji 7). */
 const NAPISY_SCENY_PRZY_OPRAWIE = new Set(["aut", "rozny", "wolny", "obok"]);
+import { uriHerbuGenerowanego } from "../herbGenSvg";
 import { opaskaNaBoisku } from "../../engine/kapitanowie";
 import { opaskaHali, strojMeczu } from "../naszywkiObraz"; // G41: opaska hali / plaży jak 11 × 11
 import { barwyKibicowGosci } from "../kibice/barwyKibicowGosci";
@@ -65,8 +72,10 @@ import { kolegiumZWoj } from "../../engine/generatorSedziow/stroje";
 import { kontaktKlipu, ladujRuchStudio } from "../three/ruchStudio";
 import { podlaczStudio, ustawieniaStudia } from "../three/tv/studio"; // Poprawka w obszarze sceny 3D (właściciel: sesja 4) — studio zrzutów sesji 7
 import { gwizdek as gwizdekDz, startDzwieku, stopDzwieku } from "../dzwiek/zgodnosc";
-import { animuj, stworzPostac, wyglad3D, type Postac } from "../three/zawodnik3d";
-import { malujProjekt, projektZOpcji } from "../three/wzorStroju";
+import { animuj, osobaBezKadry, stworzPostac, wyglad3D, type Postac } from "../three/zawodnik3d";
+import { napisyProjektu } from "../three/nadrukKoszulki"; // 2.3.0
+import { malujProjekt, malujRekawy, projektZOpcji, wlaczRekawy } from "../three/wzorStroju";
+import { kontrastKolorow } from "../naszywkiWektorowe";
 import type { ProjektTekstura } from "../three/pilkarzModel";
 import { ladujModele, statRigow, ustawOszczednosc } from "../three/pilkarzModel";
 import { ustawLodSceny, wypalKsztaltBlisko, wypalKsztaltLod } from "../three/lodKsztalt";
@@ -172,7 +181,7 @@ export interface OpcjeMeczuGranego {
 /** Przyciski kopnięcia piłki — działają tylko w momencie decyzji silnika albo u bramkarza z piłką (2.1.x; prawdziwe kopnięcie 2.3.0). */
 const KOPNIECIA: ReadonlySet<Akcja> = new Set<Akcja>(["strzal", "podanieZiemia", "prostopadle", "podanieGora"]);
 const DEC: Partial<Record<Akcja, Decyzja>> = { podanieZiemia: "podanie", prostopadle: "podanie", podanieGora: "dosrodkowanie", strzal: "strzal", zwod: "drybling", oslona: "drybling", pressing: "pressing", podwojenie: "pressing", wslizg: "odbior", odbior: "odbior" };
-const herbKlubu = (k: { herbWlasny?: string; nazwa: string; herb?: string }) => k.herbWlasny ?? uriObrazka(HERBY[kluczHerbu(k) ?? ""]);
+const herbKlubu = (k: { herbWlasny?: string; nazwa: string; herb?: string }) => k.herbWlasny ?? uriObrazka(HERBY[kluczHerbu(k) ?? ""]) ?? uriHerbuGenerowanego(k);
 
 /** Mecz z grą — zawsze w układzie poziomym (PowlokaPozioma: obrót 90° na iPhonie w pionie, blokada poziomu na Androidzie). */
 /** `bezPowloki` — scena wewnątrz ekranu, który już jest w PowlokaPozioma (MeczNaZywo): bez drugiego obrotu układu. */
@@ -199,6 +208,8 @@ const ZBLIZENIE = { ekspozycja: 0.85, /* 2.1.26: 0,72 → 0,85 — zbliżenie dn
 /** cieszynki na stojąco (pętla w ruchStudio) — kolejne po pierwszej w czasie jednej cieszynki (2.1.27) */
 const STOJACE_RADOSCI = ["radoscSalut", "radoscNiebo", "radoscHerb", "radoscUcho", "radoscTaniec", "radoscKolyska"];
 const KLIP_CIESZYNKI: Record<number, string> = { 0: "radoscNiebo", 1: "radoscTaniec", 2: "radoscGwiazda", 3: "radoscSlizgKolana", 4: "radoscHerb", 5: "radoscSalut" };
+/** 2.2.0: wariant planu cieszynki (three/realizm3d/cieszynki) → klip; „nazwisko” — klipu brak, gra firmowa */
+const KLIP_WARIANTU: Record<string, string> = { samolot: "radoscSamolot", cisza: "radoscUcho", skromnie: "radoscPiesc" };
 const NOC_TV = { misa: 0.28, krzesla: 0.28, tlum: 0.25, tlumKoniec: 0.55, gora: 0.95 };
 
 function ScenaMeczu(o: OpcjeMeczuGranego) {
@@ -304,7 +315,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       if (sw.slonce) { const ms = bokMapyCieni(reg.jakosc, ios); sw.slonce.castShadow = reg.jakosc.cienie > 0 && sw.slonce.intensity > 0 && !(noc && reg.jakosc.cienie > 1); sw.slonce.shadow.mapSize.set(ms, ms); } // noc: poświata bez własnego cienia, gdy cienie dają jupitery
       // ubiór stadionu wg rozgrywek (sesja 7, ubiorStadionuMeczu): reklamy z umów / czysty stadion UEFA, tablica wg szczebla, oprawa, LED
       fz("d_przedUbiorem"); const ubP = dys ? null : przygotujUbiorStadionu(s, m); fz("d_ubiorStadionu");
-      const stad = dys ? dys.obiekt(lekka) : zbudujStadion(s, ubP!.obiekt(kD), { tablica: ubP!.tablica, noc, wieczor, snieg: pogodaW === "snieg", deszcz: pogodaW === "deszcz", widzowie: o.widzowie ?? reg.jakosc.tlum, lekka,
+      const stad = dys ? dys.obiekt(lekka) : zbudujStadion(s, ubP!.obiekt(kD), { tablica: ubP!.tablica, noc, wieczor, snieg: pogodaW === "snieg", deszcz: pogodaW === "deszcz", mroz: mrozDachu(pm.plan?.temp, m.realizm?.pogoda), widzowie: o.widzowie ?? reg.jakosc.tlum, lekka,
         // kibice 3D z postaci 4K w bliskich rzędach (sesja 5, d1f4aff5) także na słabszych szczeblach; dalej sylwetki + ton sektora (tlumTV)
         ...(KIBICE_3D[reg.jakosc.nazwa] ? { kibice3d: KIBICE_3D[reg.jakosc.nazwa] } : {}),
         // 2.1.25 (S7, b95db55fe): budowa w krokach — od razu boisko z bandami, reszta w stad.kroki (wykonane niżej, przed scena.add)
@@ -392,8 +403,10 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         // (śnieg na płycie z modułu murawy: wm.snieg) ma tylko lekki nalot świeżego opadu, linie i zieleń czytelne; płyta pod śniegiem —
         // mocniejszy szron między płatami pokrywy. Murawa podgrzewana — zielona. MODEL: 0,3 / 0,6 (było 0,85 zawsze — siwa płyta, słabe linie).
         const szronMurawy = pogodaW === "snieg" && (kD as { murawa?: string }).murawa !== "podgrzewana" ? ((wm?.snieg ?? 0) > 0.3 ? 0.6 : 0.3) : 0;
+        // 2.2.0 (nicNieGinie): bez danych modułu murawy — zużycie z liczby meczów na boisku, pory roku i pogody, jak stara scena
+        let zuzZapas = 0; if (!wm) try { zuzZapas = zuzycieMurawy(s, kD as Parameters<typeof zuzycieMurawy>[1], (kD.poziom ?? 1) >= 7, pogodaW === "deszcz" || pogodaW === "snieg"); } catch { zuzZapas = 0.2; }
         const wk = wariantKoszenia(kD.nazwa, kD.poziom ?? 1);
-        for (const mm of mats) ustawMurawe(mm, wm ? { wzor: wm.wzor, pasy: wm.pasy, wysokosc: wm.wysokoscMm, logo: wm.logo, sztuczna: wm.sztuczna, zuzycie: wm.zuzycie, snieg: wm.snieg > 0.3, mokro: pogodaW === "deszcz" ? 0.8 : 0, szron: szronMurawy } : { wzor: wk.wzor === "brak" ? "pasy" : wk.wzor, pasy: Math.max(18, wk.pasy), wysokosc: 10, zuzycie: 0, snieg: false, mokro: pogodaW === "deszcz" ? 0.8 : 0, szron: szronMurawy }); } // wysokość — parametr modułu murawy dobrany pomiarem do kontrastu pasów 6–9% (FILMY_ANALIZA §5, scripts/mecz3d/kontrast_murawy.py)
+        for (const mm of mats) ustawMurawe(mm, wm ? { wzor: wm.wzor, pasy: wm.pasy, wysokosc: wm.wysokoscMm, logo: wm.logo, sztuczna: wm.sztuczna, zuzycie: wm.zuzycie, snieg: wm.snieg > 0.3, mokro: pogodaW === "deszcz" ? 0.8 : 0, szron: szronMurawy } : { wzor: wk.wzor === "brak" ? "pasy" : wk.wzor, pasy: Math.max(18, wk.pasy), wysokosc: 10, zuzycie: zuzZapas, snieg: false, mokro: pogodaW === "deszcz" ? 0.8 : 0, szron: szronMurawy }); } // wysokość — parametr modułu murawy dobrany pomiarem do kontrastu pasów 6–9% (FILMY_ANALIZA §5, scripts/mecz3d/kontrast_murawy.py)
         if (kompNoc) { const kol = new Set<THREE.Color>(); stad.grupa.traverse((x) => { const kU = ((x as THREE.Mesh).material as THREE.Material | undefined)?.userData?.murawa?.uKol?.value as THREE.Color | undefined; if (kU && !kol.has(kU)) { kol.add(kU); const h = { h: 0, s: 0, l: 0 }; kU.getHSL(h); kU.setHSL(h.h, h.s * BEZ_KOMPOZYTORA_NOC.nasMurawy, h.l); } }); }
       // klin kamery TV: otoczenie (drzewa, domy, lampy) między kamerą główną a linią boczną nie wchodzi w dół kadru
       const klinTV = stad.otoczenie ? klinKameryTV(stad.otoczenie, stad.grupa, 34) : null; if (klinTV) u.renderer.localClippingEnabled = true;
@@ -424,24 +437,32 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       // liczona raz na drużynę; hala / plaża i błąd — dawna żółta „C”
       const OPASKA_ZAPAS = { kolor: "#f2c418", napis: "C" };
       // G41 (S7, 2.1.27): opaska kapitana w hali i na plaży z tego samego wzoru co 11 × 11 (znak rozgrywek z projektu kompletu, herb)
-      const opaskaSd = ([m.dom, m.gosc] as const).map((z, sd) => { if (HALA) { try { const pr = HALA.h.projekt?.(sd as 0 | 1); return opaskaHali({ dyscyplina: HALA.h.zrodlo.dyscyplina, druzyna: { id: z.klubId, nazwa: HALA.h.nazwy[sd] }, barwy: barwyKlubu(HALA.h.nazwy[sd]), naszywki: pr?.naszywki, herb: pr?.herb }) ?? OPASKA_ZAPAS; } catch { return OPASKA_ZAPAS; } } try { return strojMeczu(s, m, z.klubId, { bezEdycji: true }).opaski(true)?.kapitan ?? OPASKA_ZAPAS; } catch { return OPASKA_ZAPAS; } });
+      const opaskaSd = ([m.dom, m.gosc] as const).map((z, sd) => { if (HALA) { try { const pr = HALA.h.projekt?.(sd as 0 | 1); return opaskaHali({ dyscyplina: HALA.h.zrodlo.dyscyplina, druzyna: { id: z.klubId, nazwa: HALA.h.nazwy[sd] }, barwy: ((k) => (k && kontrastKolorow(k.baza, k.dodatek) >= 1.5 ? [k.baza, k.dodatek] as [string, string] : barwyKlubu(HALA.h.nazwy[sd])))((sd === 0 ? o.stroje?.dom : o.stroje?.gosc)?.pole), naszywki: pr?.naszywki, herb: pr?.herb }) ?? OPASKA_ZAPAS; } catch { return OPASKA_ZAPAS; } } try { return strojMeczu(s, m, z.klubId, { bezEdycji: true, kit: (sd === 0 ? o.stroje?.dom : o.stroje?.gosc)?.pole }).opaski(true)?.kapitan ?? OPASKA_ZAPAS; } catch { return OPASKA_ZAPAS; } });
       const kolorKoszulki = new Map<string, string>();
+      const ZALOBA = !HALA && zalobaMeczu(s, m) ? { kolor: "#111111" } : null; // 2.2.0: czarna opaska żałobna u każdego zawodnika (pamięć zmarłego kibica)
       const nalozOpaske = (id: string, kap: boolean) => { const p = postacie.get(id), c = od.ciala.get(id); if (!p?.rig || !c) return;
-        try { opaskaKapitana3D(p.rig, kap ? opaskaSd[c.sd] : null, lekka, kolorKoszulki.get(id)); } catch { /* model bez rig */ } };
-      const aktualizujOpaski = () => { if (HALA) return;
+        try { opaskaKapitana3D(p.rig, kap ? opaskaSd[c.sd] : null, lekka, kolorKoszulki.get(id), ZALOBA); } catch { /* model bez rig */ } };
+      const kapHali = [...kapitanowie] as typeof kapitanowie; // hala / plaża: kapitanowie z protokołu
+      const aktualizujOpaski = () => {
+        // 2.2.0 hala / plaża: kapitan poza boiskiem (wykluczenie) → pierwszy zawodnik z pola składu, który gra; kapitan, który gra, nosi ją sam (MODEL)
+        if (HALA) { for (const sd of [0, 1] as const) { const gra = (sd === 0 ? m.dom : m.gosc).naBoisku, wl = kapHali[sd]; if (!gra.length || !wl) continue;
+          const nowy = gra.includes(wl) ? wl : HALA.h.zrodlo.sklady[sd].slice(1).find((x) => gra.includes(x)) ?? gra.find((x) => x !== HALA.h.zrodlo.sklady[sd][0]); if (!nowy || nowy === kapitanowie[sd]) continue;
+          const stary = kapitanowie[sd]; kapitanowie[sd] = nowy; if (stary) nalozOpaske(stary, false); nalozOpaske(nowy, true); } return; }
         ([m.dom, m.gosc] as const).forEach((z, sd) => { const nowy = (z as { opaska?: string }).opaska; if (!nowy || nowy === kapitanowie[sd]) return;
           const stary = kapitanowie[sd]; kapitanowie[sd] = nowy; if (stary) nalozOpaske(stary, false); nalozOpaske(nowy, true); }); };
       // 2.1.20 (sesja 3, zlecenie sesji głównej): hala / plaża — komplet z nadrukami (sponsorzy, producent, herb) tym samym malarzem
       // co mecz 11 × 11 (wzorStroju.projektZOpcji → malujProjekt, rękawy w tej samej teksturze); jedna tekstura na drużynę i bramkarza
-      const projektyHali = new Map<string, ProjektTekstura>();
+      const projektyHali = new Map<string, ProjektTekstura>(), rekawyHali = new Map<ProjektTekstura, THREE.Texture>(); // 2.2.0: rękawy osobno (znak ligi, sponsor) jak w 11 × 11
       const projektHali = (sd: 0 | 1, br: boolean, baza: string, dodatek: string, spodenki: string, getry: string, wzor?: string): ProjektTekstura | undefined => {
         if (lekka || typeof document === "undefined" || !HALA?.h.projekt) return undefined;
         const kl = `${sd}|${br}`; const jest = projektyHali.get(kl); if (jest) return jest;
         const cv = document.createElement("canvas"), tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
         const pt: ProjektTekstura = { tex, gotowe: { value: 0 } }; projektyHali.set(kl, pt);
         const n = HALA.h.projekt(sd);
-        const pr = projektZOpcji({ baza, dodatek, wzor: wzor ?? "jednolity", spodenki, getry, bramkarz: br, sponsorzy: n.sponsorzy, herb: n.herb ?? null });
-        void malujProjekt(pr, 1024, cv).then(() => { tex.needsUpdate = true; pt.gotowe.value = 1; }).catch(() => undefined);
+        const pr = projektZOpcji({ baza, dodatek, wzor: wzor ?? "jednolity", spodenki, getry, bramkarz: br, sponsorzy: n.sponsorzy, naszywki: n.naszywki, herb: n.herb ?? null });
+        const cR = document.createElement("canvas"), tR = new THREE.CanvasTexture(cR); tR.colorSpace = THREE.SRGBColorSpace; tR.anisotropy = 8; rekawyHali.set(pt, tR);
+        pt.napisy = napisyProjektu(pr); pr.nazwisko = " "; // 2.3.0: numer i nazwisko w tkaninie (nadrukKoszulki)
+        void Promise.all([malujProjekt(pr, 1024, cv, { rekawy: "osobno" }), malujRekawy(pr, 512, cR, { opaska3d: true, opaskiDrugie3d: true })]).then(() => { tex.needsUpdate = true; tR.needsUpdate = true; pt.gotowe.value = 1; }).catch(() => undefined);
         return pt;
       };
       /** Postać rzuca i przyjmuje cień (szczeble z mapą bliską); malowana plamka pod stopami zostaje tylko bez map cieni. */
@@ -451,7 +472,9 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         const c = rez ?? od.ciala.get(id); if (!c) return;
         const z = s.zawodnicy[id], br = c.bramkarz, kol = c.sd === 0 ? barwyKlubu(kD.nazwa) : barwyKlubu(kG.nazwa);
         // stroje z doboru meczu (MeczNaZywo: PZPN IX/140 § 13 — bez kolizji barw, bramkarz kontrastuje), inaczej barwy klubu
-        const kit = o.stroje ? (c.sd === 0 ? o.stroje.dom : o.stroje.gosc)[br ? "br" : "pole"] : undefined;
+        const sdK = o.stroje ? (c.sd === 0 ? o.stroje.dom : o.stroje.gosc) : undefined, lotny = !!HALA && br && HALA.stan.lotni[c.sd] === id;
+        // 2.2.0: lotny bramkarz — koszulka bramkarska z własnym numerem, spodenki i getry drużyny, bez rękawic i ochraniaczy bramkarza
+        const kit = sdK ? (lotny ? kitLotnegoFP(sdK) : sdK[br ? "br" : "pole"]) : undefined;
         const kos = kit?.baza ?? (br ? (c.sd === 0 ? "#f2c418" : "#16a34a") : c.sd === 0 ? barwy[0] : barwy[1]);
         const dod = kit?.dodatek ?? (br ? "#111111" : kol[1]);
         const zh = HALA?.h.zawodnik?.(id); // hala: numer i nazwisko z protokołu sesji 3
@@ -463,17 +486,23 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         // rękawice bramkarskie w każdej dyscyplinie (ta sama ścieżka stworzPostac w meczu oglądanym i granym). Długie spodnie, czapka
         // i ochraniacze kolan bramkarza idą z generatora ubioru (generatorUbioru → opcjeModeluUbioru / warstwyPoUtworzeniu), którego
         // ta scena jeszcze nie woła — do uzgodnienia z S5 (model postaci).
+        // 2.2.0: w meczu osobista para z rejestru (marka, krój, wzór, imię albo nazwisko na rzepie) — dotąd nadpisywał ją jednolity kolor stroju;
+        // hala i plaża: tylko bramkarze, którzy grają w rękawicach (graWRekawicachFP); lotny bramkarz — bez rękawic
+        const dyF = (dys as { dyscyplina?: "futsal" | "plaza" } | undefined)?.dyscyplina, zPara = br && !lotny && (!dyF || graWRekawicachFP({ id, dna: z?.dna }, dyF));
         const strojBramkarza = br ? { rekawiczki: dod, rekawiceBr: { dlon: dod } } : {}; // kolor rękawic = dodatek stroju bramkarza (MODEL)
         const pt = HALA?.h.projekt ? projektHali(c.sd, br, kos, dod, kit?.spodenki ?? (br ? "#111111" : kol[1]), kit?.getry ?? kos, kit?.wzor) : undefined;
         // [mecz3d] 2.1.24: haki sesji 5 — opcje ubioru PRZED budową (opcjeModeluUbioru), warstwy po budowie (warstwyPoUtworzeniu)
-        const kh: KontekstPostaci = { id, sd: c.sd, bramkarz: br, zawodnik: z, s, m, lekka, hala: !!HALA, pogoda: pogodaW, data: dataSceny, godz: stu7?.godz ?? o.godz, noc, wieczor, ...tempDysc,
+        const kh: KontekstPostaci = { id, sd: c.sd, bramkarz: br && !lotny, zawodnik: z, s, m, lekka, hala: !!HALA, pogoda: pogodaW, data: dataSceny, godz: stu7?.godz ?? o.godz, noc, wieczor, ...tempDysc,
           kit: { baza: kos, dodatek: dod, wzor: kit?.wzor, spodenki: kit?.spodenki ?? (br ? "#111111" : kol[1]), getry: kit?.getry ?? kos } };
-        const oh = opcjeZHakow(kh); // po wyglądzie, przed regułami dyscypliny (plaża boso, podeszwa halowa wygrywa), kolorami kompletu i numerem
-        const p = stworzPostac({ ...wyglad3D(z, { poziom: m.poziom }), ...oh, ...strojDyscypliny, ...strojBramkarza, ...(pt ? { projekt: pt } : {}), koszulka: kos, dodatek: dod, spodenki: kit?.spodenki ?? (br ? "#111111" : kol[1]), getry: kit?.getry ?? kos, ...(kit ? { wzor: kit.wzor } : {}), nr: oh.nr ?? z?.numer ?? zh?.numer ?? 0, nazwisko: oh.nazwisko ?? z?.nazwisko ?? zh?.nazwisko, seed: [...id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0), model: true, lekka });
+        const oh = { ...(!z && HALA ? wyglad3D(osobaBezKadry(id, br), { poziom: m.poziom }) : {}), ...opcjeZHakow(kh) }; /* 2.2.0: zawodnik AI hali i plaży — własna osoba */ // po wyglądzie, przed regułami dyscypliny (plaża boso, podeszwa halowa wygrywa), kolorami kompletu i numerem
+        const paraBr = !br ? {} : !zPara ? { rekawiczki: undefined, rekawiceBr: undefined } : oh.rekawiceBr ? { rekawiczki: oh.rekawiczki, rekawiceBr: oh.rekawiceBr, rekawiceMarka: oh.rekawiceMarka } : {};
+        const p = stworzPostac({ ...wyglad3D(z, { poziom: m.poziom }), ...oh, ...strojDyscypliny, ...strojBramkarza, ...paraBr, ...(pt ? { projekt: pt } : {}), koszulka: kos, dodatek: dod, spodenki: kit?.spodenki ?? (br ? "#111111" : kol[1]), getry: kit?.getry ?? kos, ...(kit ? { wzor: kit.wzor } : {}), nr: oh.nr ?? z?.numer ?? zh?.numer ?? 0, nazwisko: oh.nazwisko ?? z?.nazwisko ?? zh?.nazwisko, seed: [...id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0), model: true, lekka });
+        { const tR = pt && rekawyHali.get(pt); if (tR && p.rig?.stroj) wlaczRekawy(p.rig.stroj.kosz, tR, pt!.gotowe, { poz: "vPozM", kotwica: "diffuseColor.rgb = mix(cT, cP, przod);" }); }
         // opaska kapitana (Przepis 4 — 11 × 11 i hala / plaża): 11 × 11 — hierarchia kapitanów silnika; hala — kapitan z protokołu
         // albo pierwszy zawodnik z pola składu (MODEL do czasu protokołu sesji 3); bryła na lewym ramieniu (wyglad3d2110)
         kolorKoszulki.set(id, kos);
-        if (p.rig && !br && id === kapitanowie[c.sd]) { try { opaskaKapitana3D(p.rig, opaskaSd[c.sd], lekka, kos); } catch { /* model bez rig */ } }
+        if (p.rig && (ZALOBA || id === kapitanowie[c.sd])) { try { opaskaKapitana3D(p.rig, id === kapitanowie[c.sd] ? opaskaSd[c.sd] : null, lekka, kos, ZALOBA); } catch { /* model bez rig */ } }
+        if (p.rig && br && !lotny && dys) { try { const oc = ochraniaczeBramkarzaFP(id, dys.dyscyplina as "futsal" | "plaza", kit?.spodenki ?? "#111111"); if (oc.kolana && !(oh as { lajkryDlugie?: boolean }).lajkryDlugie) ochraniaczeKolan(p.rig, oc.kolana); if (oc.lokcie && !oh.dlugiRekaw) ochraniaczeLokci(p.rig, oc.lokcie, lekka); } catch { /* model bez rig */ } } // 2.2.0: miękkie ochraniacze (Przepis 4.4)
         wywolajHakiPostaci(p, kh); // [mecz3d] 2.1.24: hak sesji 5 (generator ubioru) — warstwy po budowie
         cienPostaci(p.g);
         // ręce nie wchodzą w biodra, spodenki, uda ani tułów (strażnik stroju sesji 5): korekta PO mikserze (klatkaRig → poMikserze)
@@ -762,10 +791,10 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
             } }
           // AI sesji 6 „wolaPilke”: kolega w miejscu / truchcie podnosi rękę (w biegu woła samym wybiegiem — README sesji 6)
           // cieszynka strzelca (rdzeń: id3d z profilu kreatora, bieg do narożnika / ławki / trybun): klip studia, gdy dobiegł albo w miejscu
-          { const cz = od.cieszy; if (cz && cz.kto === id && od.t < cz.do && (Math.hypot(c.v[0], c.v[1]) < 1.2 || cz.id3d === 0 || cz.id3d === 4)) {
+          { const cz = od.cieszy; if (cz && cz.kto === id && od.t < cz.do && cz.id3d !== 6 && (Math.hypot(c.v[0], c.v[1]) < 1.2 || cz.id3d === 0 || cz.id3d === 4)) {
             // 2.1.27 (koordynator): jeden gol = jedna cieszynka od początku do końca (klip w pętli — ruchStudio); kolejny gol tej osoby
             // w meczu = następna gotowa cieszynka na stojąco (kolejność stała z osoby); ślizg, na kolana, gwiazda — jak w profilu
-            const k0 = KLIP_CIESZYNKI[cz.id3d] ?? "radoscNiebo", i0 = STOJACE_RADOSCI.indexOf(k0);
+            const k0 = (cz.wariant && KLIP_WARIANTU[cz.wariant]) || (KLIP_CIESZYNKI[cz.id3d] ?? "radoscNiebo"), i0 = STOJACE_RADOSCI.indexOf(k0);
             const nGol = od.zdarzenia.filter((z) => z.typ === "gol" && z.kto === id && z.t < cz.od - 0.01).length;
             const klip = nGol === 0 || i0 < 0 ? k0 : STOJACE_RADOSCI[(i0 + nGol) % STOJACE_RADOSCI.length];
             const ok = gestStudia(p, klip, 0.3); narz.cieszynka = { kto: id, id3d: cz.id3d, klip, gest: ok }; } }

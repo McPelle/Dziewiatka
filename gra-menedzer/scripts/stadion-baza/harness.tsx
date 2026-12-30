@@ -7,6 +7,9 @@ import { nowaGra } from "../../src/engine/swiat";
 import { Stadion3DWidok } from "../../src/ui/three/Stadion3DWidok";
 import { Osrodek3D } from "../../src/ui/three/osrodek/Osrodek3D";
 import { dataGry } from "../../src/engine/extranet";
+import { wczytajDaneGry } from "../../src/ui/zapis";
+// dane leniwe jak w grze (bez nich „karieryStare nie są wczytane”)
+void wczytajDaneGry().then(() => {
 const q = new URLSearchParams(location.hash.slice(1));
 const s: any = nowaGra("Studio");
 const poziom = +(q.get("poziom") ?? 1);
@@ -27,3 +30,4 @@ function Scena() {
   return <Stadion3DWidok s={s} swiat={s} klub={klub} />;
 }
 createRoot(document.getElementById("root")!).render(<div style={{ width: "100%", padding: 10, boxSizing: "border-box", background: "#0b1622", color: "#dde" }}><Scena /></div>);
+});

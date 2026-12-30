@@ -95,7 +95,7 @@ export class TransmisjaFP {
 
   /** Minuta `min` pobrana przez scenę (MinutaFP silnika hali). Zwraca zdarzenia do nadania na szynę 3D (gwizdki, minuta — jak
    *  nadajMinute w 11 × 11), przerwy na żądanie w tej minucie (strony) i grafiki (koniec okresu: napis i statystyki). */
-  minuta(min: number, w: Pick<MinutaFP, "delta" | "fauleAkum" | "okres"> & { kartki: readonly MinutaFP["kartki"][number][]; sek?: readonly Pick<MinutaFP["sek"][number], "nosnik" | "zdarzenie">[] }): { szyna: Zdarzenie3D[]; timeouty: Strona[]; grafiki: WpisOprawyFP[] } {
+  minuta(min: number, w: Pick<MinutaFP, "delta" | "fauleAkum" | "okres" | "czterySekundy"> & { kartki: readonly MinutaFP["kartki"][number][]; sek?: readonly Pick<MinutaFP["sek"][number], "nosnik" | "zdarzenie">[] }): { szyna: Zdarzenie3D[]; timeouty: Strona[]; grafiki: WpisOprawyFP[] } {
     if (min <= this.min || min === 0) this.reset(); // scena zbudowana od nowa — mecz od pierwszej minuty (ten sam przebieg z klucza)
     const szyna: Zdarzenie3D[] = [], grafiki: WpisOprawyFP[] = []; const [dom, gosc] = this.t.nazwy;
     this.wynik = [...this.przed] as [number, number];
@@ -117,6 +117,9 @@ export class TransmisjaFP {
     // przerwa na żądanie (futsal, Przepis 7) — wpis relacji meczu w tej minucie (ten sam tekst co w panelu i na tablicy)
     const timeouty = this.t.L.dysc !== "futsal" ? [] : this.wpisy.filter((x) => Number(x.min.split(":")[0]) === min && RE_PRZERWY_NA_ZADANIE.test(x.tekst))
       .map((x) => (RE_PRZERWY_NA_ZADANIE.exec(x.tekst)?.[1] === this.t.L.druzyny[this.t.m.a].nazwa ? "dom" : "gosc") as Strona);
+    // 2.2.0 (H25): napis pod belką przy przekroczeniu 4 sekund przy wznowieniu (MeczFP.c4 z wyniku silnika; piłka dla rywala) — ta sama
+    // minuta, w której sędzia w 3D odlicza ręką (scenaMeczuFP.sygnalySedziowFP). Przerwa na żądanie ma już napis z tablicy (MostOprawyFP).
+    for (const c of w.czterySekundy ?? []) grafiki.push({ napis: `PRZEKROCZONE 4 SEKUNDY · ${(c.kto === 0 ? dom : gosc).toUpperCase()} · PIŁKA DLA RYWALA` });
     this.synchronizuj();
     return { szyna, timeouty, grafiki };
   }

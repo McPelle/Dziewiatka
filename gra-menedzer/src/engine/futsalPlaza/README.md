@@ -540,6 +540,8 @@ Nowy wspólny moduł `engine/antydoping/` (czyste funkcje, bez losu i bez haków
 ## Tygodniowy raport sekcji „Hala i plaża” (2.1.19 — P148)
 Moduł `raportTygodnia.ts`. Dane wyłącznie z silnika: wpisy raportu dnia osoby z ostatnich 7 dni (punkt 31), drużyny osoby, miejsce w tabeli, mecze i gole w sezonie, najważniejsze wydarzenia (waga 3). W poniedziałek — wpis „Tydzień w hali i na plaży” w raporcie dnia osoby, która w tygodniu grała; zakładka Futsal — sekcja „Ten tydzień w hali i na plaży”. MODEL GRY: kategorie wpisów wg ikon.
 
+- 2.1.27 (uzupełnienie): wyniki drużyny z ostatnich 7 dni (`tydzienDruzyny`), kartki drużyny w tych meczach, kartki i pauza osoby, dwa najbliższe mecze; żółta i czerwona kartka osoby trafia do dziennika (te same losowania i kolejność w `graOsoby`). Zakładka i wpis poniedziałkowy pokazują te dane. Czysty odczyt, bez losowania; test sekcji 100.
+
 ## Wpływ hali i plaży na wycenę i profil (2.1.19 — P149)
 Moduł `wycena.ts`. Wycena rynkowa należy do modułu transferów / finansów (poza obszarem sesji) — tu szacunek do odczytu, a ta sama premia trafia minimalnym, wydzielonym hakiem (`>>> HAK sesji 3`) do `wycenaTransferowa` (rynekTransferowy/wycena.ts) przez `premiaWyceny.ts` (czysty odczyt, bez importów silnika — bez cyklu; zawodnik bez osiągnięć w hali = ×1, wycena bez zmian): wartość bazowa z silnika (`wartosc`, swiat.ts) + premia z hali i plaży. Profil — statystyki osobno od piłki 11-osobowej (P130), przeniesienie umiejętności (H42), trofea, nagrody, kadra, prasa.
 - MODEL GRY: premia 1% za trofeum (miejsca 1–3), 1% za nagrodę indywidualną, 0,2% za mecz w reprezentacji futsalu / plaży, 0,1% za punkt rozpoznawalności — najwyżej 10%; przyrost umiejętności z hali i plaży jest już w OVR (nie liczony podwójnie). Podpięcie do wyceny transferowej — na polecenie sesji głównej (hak P149).
@@ -724,7 +726,7 @@ Zrzuty: `node scripts/futsalPlaza3d/zrzutHali.mjs --zblizenia` (2 zawodników z 
 | Okulary sportowe, ochraniacze miękkie, rękawice — dozwolone (Law 4.4) | nie występują (dozwolone, nie obowiązkowe) | ✓ | to samo; czapka bramkarza dozwolona | ✓ |
 | Opaski elastyczne na stopach, bez zakrycia pięty i palców (Beach Law 4.4; PZPN 2026: „w miękkich ściągaczach”) | — | — | nie występują (dozwolone) | ✓ |
 | Sędziowie: wyposażenie Law 6 (gwizdek, kartki, notes, zegarek), bez biżuterii; strój i obuwie — przepisy milczą (plaża boso: praktyka BSWW = MODEL) | brak sędziów w scenie hali (odgrywaczFP bez sędziów) | ✗ (sesja 4) | brak | ✗ (sesja 4) |
-| Piłka: futsal rozmiar 4, obwód 62–64 cm, 400–440 g, odbicie z 2 m 50–65 cm (Law 2); plaża obwód 68–70 cm, 0,375–0,6 atm | profil: r 0,1003 m, 0,42 kg, e 0,53 | ✓ | profil: obwód 69 cm, 0,42 kg, e 0,2 (MODEL) | ✓ |
+| Piłka: futsal rozmiar 4, obwód 62–64 cm, 400–440 g, odbicie z 2 m 50–65 cm (Law 2); plaża obwód 68–70 cm, 0,4–0,6 atm | profil: r 0,1003 m, 0,42 kg, e 0,53 | ✓ | profil: obwód 69 cm, 0,42 kg, e 0,2 (MODEL) | ✓ |
 
 Co z ✗: boso na plaży i brak getrów — kod sesji 5 (93b7484fc) wejdzie przy scaleniu łatki; opaska kapitana i sędziowie w scenie hali / plaży — zgłoszone sesji 4 (scena) i sesji 5 (opaska na ciele 4K).
 

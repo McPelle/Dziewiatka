@@ -311,7 +311,8 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
   skora = odc < 0.3 ? [skora[0] * 1.02, skora[1] * 0.985, skora[2] * 0.97] : odc > 0.75 ? [skora[0] * 0.985, skora[1] * 1.0, skora[2] * 0.95] : skora;
   { // koloryt starzejącej się skóry: lekka utrata nasycenia (starość), ziemisty/żółtawy odcień u palaczy
     const l = skora[0] * 0.3 + skora[1] * 0.55 + skora[2] * 0.15, d = S.skora.desaturacja, zl = S.skora.zolkniecie * 0.05;
-    skora = [clamp(skora[0] + (l - skora[0]) * d, 0, 1), clamp(skora[1] + (l - skora[1]) * d - zl * 0.2, 0, 1), clamp(skora[2] + (l - skora[2]) * d - zl, 0, 1)];
+    const w = zl * 0.26; // 2.2.0: wiek zmienia ton, nie jasność — osoba z granicy dwóch odcieni w dniu urodzin przeskakiwała na ciemniejszy portret
+    skora = [clamp(skora[0] + (l - skora[0]) * d + w, 0, 1), clamp(skora[1] + (l - skora[1]) * d - zl * 0.2 + w, 0, 1), clamp(skora[2] + (l - skora[2]) * d - zl + w, 0, 1)];
   }
   // ——— morfy tożsamości ———
   const morfy: Record<string, number> = {};

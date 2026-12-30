@@ -21,7 +21,7 @@ export function luznyStroj(scena: THREE.Object3D): void {
     const P = g.getAttribute("position") as THREE.BufferAttribute, N = g.getAttribute("normal"), d = bajty(FALDY_STROJU[r].przes); if (d.length !== P.count * 3) return; // inny model niż w generatorze — bez zmian
     const W = new Float32Array(P.count * 3), K = 0.00045;
     for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), dx = d[i * 3] * K, dy = d[i * 3 + 1] * K, dz = d[i * 3 + 2] * K; zr.push({ x, y, z, nx: N.getX(i), ny: N.getY(i), nz: N.getZ(i), dx, dy, dz }); W[i * 3] = x + dx; W[i * 3 + 1] = y + dy; W[i * 3 + 2] = z + dz; }
-    g.setAttribute("position", new THREE.BufferAttribute(W, 3)); if (r === "spodenki") { g.setAttribute("normal", (g.getAttribute("normal") as THREE.BufferAttribute).clone()); rownyBrzeg(g, (i) => W[i * 3 + 1] < 0.72, NOGI); } g.computeBoundingBox(); g.computeBoundingSphere(); g.userData.luzny = true; });
+    g.userData.przedLuzem = P; /* ciało bez luzu — bryły odzieży wierzchniej (odziez3d) */ g.setAttribute("position", new THREE.BufferAttribute(W, 3)); if (r === "spodenki") { g.setAttribute("normal", (g.getAttribute("normal") as THREE.BufferAttribute).clone()); rownyBrzeg(g, (i) => W[i * 3 + 1] < 0.72, NOGI); } g.computeBoundingBox(); g.computeBoundingSphere(); g.userData.luzny = true; });
   if (!zr.length) return;
   for (const g of lody) { const P = g.getAttribute("position") as THREE.BufferAttribute, N = g.getAttribute("normal"), W = new Float32Array(P.count * 3);
     for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), nx = N.getX(i), ny = N.getY(i), nz = N.getZ(i); let b = 0.015 ** 2, k: (typeof zr)[0] | null = null;

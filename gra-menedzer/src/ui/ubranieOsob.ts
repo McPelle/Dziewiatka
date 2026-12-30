@@ -14,7 +14,10 @@ const jeansy = (sp: string) => ({ spodnie: "jeansy" as const, sp1: niebieski(sp)
 const KRAWATY = ["#7a1f2b", "#1d3d7a", "#3a3d45", "#2f5f4f", "#5b4a2a"], CIEMNA_KURTKA = "#1b1f27";
 
 /** Ubranie osoby spoza drużyn: garnitur, kurtka, kamizelka z napisem, mundur, bluza albo sweter; krótki rękaw bez warstw — sama koszulka. */
-export function ubranieOsoby(u: UbiorOsoby): OdziezOsoby {
+/** Dwie szafy po scaleniu gałęzi: true — odziez4k (plan 9.6, ta sama siatka na każdym planie), false — bryły odziez3d (sesja ubiorów). Osoba nosi zawsze tylko jedną z nich. */
+export const szafa4k = (): boolean => !(globalThis as { __bezSzafy4k?: boolean }).__bezSzafy4k;
+export function ubranieOsoby(u: UbiorOsoby): OdziezOsoby | undefined {
+  if (!szafa4k()) return undefined;
   const o = ubranieBezSzalika(u); return u.szalik ? { ...o, szalik: u.barwyKlubu ?? [u.kolorCzapki, u.dodatek] } : o;
 }
 function ubranieBezSzalika(u: UbiorOsoby): OdziezOsoby {
@@ -28,7 +31,8 @@ function ubranieBezSzalika(u: UbiorOsoby): OdziezOsoby {
   return { ...dol, gora: null, c1: u.koszulka, c2: u.dodatek };
 }
 /** Ubranie członka sztabu z generatora ubioru ławki (garnitur, płaszcz, kurtka, dres, bluza, polo, odzież medyczna). */
-export function ubranieSztabu(ub: UbiorSztabu): OdziezOsoby {
+export function ubranieSztabu(ub: UbiorSztabu): OdziezOsoby | undefined {
+  if (!szafa4k()) return undefined;
   const o = ubranieSztabuBezSzalika(ub); return ub.szalik ? { ...o, szalik: ub.barwyKlubu ?? [ub.kolor, ub.dodatek] } : o;
 }
 function ubranieSztabuBezSzalika(ub: UbiorSztabu): OdziezOsoby {

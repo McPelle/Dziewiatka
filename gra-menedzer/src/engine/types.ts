@@ -124,6 +124,7 @@ export interface Zawodnik {
   wyglad?: import("./wygladOsoby").WygladOsoby; // 2.0.0: wygląd z edytora (kreator zawodnika) — nadpisania na DNA, starzeje się wspólnym generatorem
   napisKoszulki?: import("./napisKoszulki").NapisKoszulki; // łatka 1.12: napis nad numerem (brak = nazwisko) — wg szczebla (engine/napisKoszulki)
   rejestracja?: import("./rejestracjaZawodnika").RejestracjaZawodnika; // łatka 1.12: rejestracja w Extranecie PZPN przy tworzeniu (karta, klub macierzysty, smaczki)
+  maskaDo?: number; // 2.2.0: dzień gry, do którego zawodnik po złamaniu nosa gra w masce ochronnej (generatorUbioru/maska; brak — bez maski)
   slady?: import("./generatorStarzenia/historia").SladyKariery; // 2.0.0: trwałe ślady kariery (złamany nos, blizna) po urazach
   agent?: string; // agent piłkarski (profesjonaliści) — negocjuje kontrakt
   zapisy?: import("./kontrakty/zapisy").ZapisyZawodnika; // 2.1.9: zapisy umowy (hala i plaża, premie za awans/utrzymanie/występy/lojalność, spadek, świadczenia, szkoła) — engine/kontrakty/zapisy
@@ -136,7 +137,7 @@ export interface Zawodnik {
   meczeJesien?: number; // mecze rozegrane do końca rundy jesiennej (limity gry w rezerwach liczone per runda)
   meczeRezerwy?: number; // mecze w INNYM zespole klubu w sezonie (powołanie I↔II↔III, PZPN IX/140) — poza z.mecze; zasada >50% po zakończeniu sezonu wyższego zespołu
   goleRezerwy?: number; // gole w meczach innego zespołu klubu (jak meczeRezerwy) — poza z.gole, żeby statystyki sezonu zgadzały się z meczami własnej drużyny
-  przyszlyKlub?: { klubId: string; warunki: import("./transfery").WarunkiKontraktu }; // umowa wstępna — przejdzie latem za darmo
+  przyszlyKlub?: { klubId: string; warunki: import("./transfery").WarunkiKontraktu; /** P72: prowizja agenta zapłacona przy podpisie (zł) */ prowizja?: number; /** P72: kiedy podpisana (sezon*100+kolejka) */ od?: number }; // umowa wstępna — przejdzie latem za darmo
   bonusy?: { gol: number; mecz: number };
   bonusLicz?: { g: number; m: number }; // stan goli/meczów przy ostatnim rozliczeniu premii // premie kontraktowe (zł) za gola / występ
   wykup?: { kwota: number; obowiazek: boolean; klubId: string }; // wypożyczenie z opcją / obowiązkiem wykupu
@@ -235,6 +236,7 @@ export interface Klub {
   wlasny?: boolean; // klub stworzony przez gracza
   woj?: string; // województwo klubu (ustalone przy tworzeniu z danych ligi — nazwy wsi powtarzają się w różnych województwach)
   przynaleznosc?: { woj: string; jednostka: string; terc?: string; liga?: string }; // stała przynależność terytorialna: ZPN, podokręg (id jednostki), gmina TERYT, liga 2026/27 (engine/generatorPrzynaleznosci)
+  /** 2.2.0: wykończenie opaski kapitana klubu (brak — klasyczne) */ opaskaWariant?: "A" | "B" | "C";
   barwyWlasne?: [string, string]; // barwy klubu gracza (podstawowa, dodatkowa)
   strojeBramkarskie?: StrojBramkarskiWlasny[]; // 3 komplety bramkarskie zaprojektowane w kreatorze klubu (łatka 1.6.6); brak = generowane kontrastowe
   pozaPiramida?: boolean; // klub spadł/awansował do ligi swojego regionu poza symulowaną piramidą (gra dalej, ale nie w Twoich ligach)
@@ -302,6 +304,9 @@ export interface Klub {
   trenerCialoId?: string; // id trenera, dla którego policzono wzrost/wagę (zmiana trenera = nowe liczby)
 }
 
+/** Punkt 41: premia wypłacona za mecz (zapis w raporcie meczu — engine/kontrakty/premieMeczu). `id` — zawodnik; bez `id` — drużyna. */
+export interface PremiaMeczu { id?: string; za: "golSzczebla" | "gol" | "wystep" | "punkty" | "zwyciestwo"; ile: number; kwota: number }
+
 export interface Wynik {
   dom: string;
   gosc: string;
@@ -309,6 +314,7 @@ export interface Wynik {
   gg: number;
   zdarzenia?: Zdarzenie[]; // tylko mecze gracza
   kara?: number; // kara dyscyplinarna Twojego klubu za kartki w tym meczu (zł, PZPN)
+  premie?: PremiaMeczu[]; // punkt 41: premie wypłacone przez Twój klub za ten mecz (engine/kontrakty/premieMeczu)
   anulowany?: boolean; // wynik anulowany (drużyna wycofana w rundzie jesiennej) — nie liczy się do tabeli
   walkower?: boolean; // wynik zweryfikowany jako walkower (bez protestu do Wydziału Gier)
   karne?: [number, number]; // puchar: seria rzutów karnych (trafione gospodarzy, gości) — gd/gg mają wtedy +1 dla zwycięzcy serii (puchar.ts)
@@ -775,6 +781,7 @@ export interface StanGry {
   hotseat?: import("./hotseat/stan").StanHotseat; // engine/hotseat: gra kilku osób na jednym urządzeniu — menedżerowie, kolejka tury, profile czekających
   wiekUr?: string; // engine/urodziny: wiek zawodników liczony wg dnia urodzin — ostatni przeliczony dzień (ISO); brak = dawny wiek sezonowy
   dzien?: number; // dzień tygodnia w kalendarzu (0 = poniedziałek … 6 = niedziela); mecz ligowy w sobotę
+  niedzielaPo?: string; // 2.2.0: „dziś” = niedziela po sobotnim meczu ligowym; poniedziałek rozegranego tygodnia (RRRR-MM-DD). Kolejka jest już podbita, następny tydzień rusza jutro
   tydzienPrzerwy?: number; // ile tygodni przerwy reprezentacyjnej (okno FIFA, liga pauzuje) zostało przed tygodniem bieżącej kolejki — dni symulowane, bez meczu ligowego
   przerwaPoZmianieKlubu?: boolean; // tygodnie tydzienPrzerwy wynikają z terminarza ligi nowego klubu (zmiana klubu w trakcie sezonu — liga gra kolejkę później), nie z okna FIFA
   treningiDni?: number; // ile dni treningowych tego tygodnia już wykonano (każdy = 1/3 tygodniowego treningu)

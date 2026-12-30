@@ -11,8 +11,7 @@ export function teksturaKola(wew: string, sr: string, zew: string, rozm = 64): T
   g.fillStyle = gr; g.fillRect(0, 0, rozm, rozm);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
-let _blask: THREE.Texture | null = null, _dym: THREE.Texture | null = null;
-const blask = () => (_blask ??= teksturaKola("rgba(255,250,235,1)", "rgba(255,120,40,0.75)", "rgba(255,40,10,0)"));
+let _dym: THREE.Texture | null = null;
 /** skrót z indeksu (0..1) — race i dym bez Math.random: ten sam mecz / powtórka wygląda tak samo */
 const hs = (i: number, k = 0) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
 /** Atlas 2 × 2 kształtów kłębów (kanał alfa): każdy kłąb z kilkunastu miękkich plam o różnej gęstości, brzeg wygaszony
@@ -77,16 +76,19 @@ void main() {
   // przy racach ciemniejszy (gęsty, szarawy), wyżej jaśniejszy i chłodniejszy; od dołu łuna płomienia
   vec3 kol = mix(vec3(0.26, 0.245, 0.24), vec3(0.6, 0.6, 0.62), smoothstep(0.05, 0.6, vW)) * mix(1.0, 0.75, uNoc);
   float luna = pow(1.0 - vW, 3.0) * smoothstep(0.3, -0.9, q.y) * uPlomien;
-  kol += vec3(1.0, 0.22, 0.06) * luna * 0.9;
+  kol = mix(kol, vec3(1.0, 0.07, 0.03) * (0.75 + 0.5 * a), uPlomien * pow(1.0 - vW, 1.4) * mix(0.72, 0.9, uNoc)); kol += vec3(1.0, 0.1, 0.03) * luna * 0.7; // dym przy racach świeci na czerwono, wyżej szarzeje
   gl_FragColor = vec4(kol, a);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`;
 
+/** atlas kłębów dymu (kanał alfa 2 × 2) — także barwne świece (srodkiPirotechniczne3d) */
+export const atlasDymu = (): THREE.Texture => dymT();
+
 export interface Race {
   /** płomienie (pozycje rac w atrybucie position — Mecz3D przestawia je przy incydentach) */ punkty: THREE.Points;
   grupa: THREE.Group;
-  /** co klatkę: `aktywne` = race płoną; dym wygasa sam po zgaszeniu */ aktualizuj: (dt: number, aktywne: boolean) => void;
+  /** co klatkę: `aktywne` = race płoną; dym wygasa sam po zgaszeniu */ aktualizuj: (dt: number, aktywne: boolean) => void; ustawIle: (n: number) => void;
 }
 
 /** n rac w prostopadłościanie [min, max] (y = wysokość dłoni kibiców); lekka = mniej cząstek dymu (i mniejsze) i bez światła.
@@ -94,8 +96,17 @@ export interface Race {
 export function stworzRace(pozycje: Float32Array, lekka: boolean, o: { swiatlo?: boolean; noc?: boolean } = {}): Race {
   const n = pozycje.length / 3, grupa = new THREE.Group();
   const gm = new THREE.BufferGeometry(); gm.setAttribute("position", new THREE.BufferAttribute(pozycje, 3));
-  const mP = new THREE.PointsMaterial({ map: blask(), size: 0.55, color: 0xffffff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
-  const punkty = new THREE.Points(gm, mP); punkty.frustumCulled = false; grupa.add(punkty);
+  // światło racy (2.2.0, wymóg gracza: „bardzo dobrze widoczne, race są bardzo czerwone” — także z kamery TV i na telefonie). Trzy przebiegi tych samych punktów:
+  // 1) czerwone oświetlenie najbliższych ludzi — MNOŻY obraz (niebieska koszulka w czerwonym świetle ciemnieje i czerwienieje, nie robi się różowa),
+  // 2) łuna — dodaje czerwień, 3) rdzeń: oślepiająca biel z czerwoną obwódką, nigdy mniejszy niż ok. 1% wysokości obrazu. MODEL (z oglądu transmisji).
+  const US = { uMoc: { value: 0 }, uT: { value: 0 }, uSkala: { value: 400 } };
+  const swiatloMat = (rozm: number, min: number, blizej: number, mnozy: boolean, fs: string) => new THREE.ShaderMaterial({ uniforms: US, transparent: true, depthWrite: false, toneMapped: false, ...(mnozy ? { blending: THREE.CustomBlending, blendSrc: THREE.ZeroFactor, blendDst: THREE.SrcColorFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor } : { blending: rozm < 1 ? THREE.NormalBlending : THREE.AdditiveBlending }),
+    vertexShader: `uniform float uMoc, uT, uSkala; varying float vM; void main() { float f = fract(sin(dot(position.xz, vec2(12.9, 78.2))) * 4375.5); vM = uMoc * (0.86 + 0.1 * sin(uT * (31.0 + 9.0 * f) + f * 40.0) + 0.06 * sin(uT * 53.0 + f * 90.0)); vec4 mv = modelViewMatrix * vec4(position, 1.0); float L = max(0.3, length(mv.xyz)); float kx = projectionMatrix[1][1] * uSkala / max(0.3, -mv.z);
+mv.xyz *= 1.0 - min(${blizej.toFixed(2)}, L * 0.3) / L; gl_Position = projectionMatrix * mv; gl_PointSize = min(900.0, max(${rozm.toFixed(2)} * kx, ${min.toFixed(4)} * uSkala)) * step(-40.0, position.y) * step(0.01, uMoc); }`, fragmentShader: `varying float vM; void main() { float d = length(gl_PointCoord - 0.5) * 2.0; if (d > 1.0) discard; float o = 1.0 - d; ${fs} }` });
+  const punkty = new THREE.Points(gm, swiatloMat(0.62, 0.026, 1.4, false, "float r = smoothstep(0.62, 0.38, d); gl_FragColor = vec4(mix(vec3(1.0, 0.03, 0.01) * 1.35, vec3(1.7, 1.55, 1.4), r), smoothstep(0.0, 0.45, o) * min(1.0, vM * 1.2));")); punkty.frustumCulled = false; punkty.renderOrder = 9;
+  const oswietl = new THREE.Points(gm, swiatloMat(4.2, 0.06, 2.2, true, "float a = o * o * (1.6 - 0.6 * o) * 0.85 * vM; gl_FragColor = vec4(1.0, 1.0 - a, 1.0 - a * 1.02, 1.0);")), luna = new THREE.Points(gm, swiatloMat(4.6, 0.075, 2.4, false, "gl_FragColor = vec4(1.0, 0.035, 0.012, (o * o * 0.5 + pow(o, 5.0) * 0.6) * vM);")); oswietl.renderOrder = 7; luna.renderOrder = 8; for (const x of [oswietl, luna, punkty]) { x.frustumCulled = false; grupa.add(x); }
+  // łuna całego racowiska: dach, sąsiednie sektory, murawa
+  const duza = new THREE.Sprite(new THREE.SpriteMaterial({ map: teksturaKola("rgba(255,30,12,0.55)", "rgba(255,26,10,0.3)", "rgba(255,20,8,0)", 128), blending: THREE.AdditiveBlending, transparent: true, opacity: 0, depthWrite: false, depthTest: false, fog: false })); duza.renderOrder = 6; grupa.add(duza); let ileRac = n;
   // dym: po K cząstek na racę (faza wieku przesunięta), położenie = raca (kopiowane przy przestawieniu rac) + tor w shaderze
   const K = lekka ? 3 : 5, nd = n * K, pd = new Float32Array(nd * 3), los = new Float32Array(nd * 2);
   for (let i = 0; i < nd; i++) { los[i * 2] = ((i % K) + 0.35 * hs(i, 5)) / K; los[i * 2 + 1] = hs(i, 9); }
@@ -105,7 +116,7 @@ export function stworzRace(pozycje: Float32Array, lekka: boolean, o: { swiatlo?:
   const mD = new THREE.ShaderMaterial({ uniforms: U, vertexShader: DYM_VS, fragmentShader: DYM_FS, transparent: true, depthWrite: false });
   const dym = new THREE.Points(gd, mD); dym.frustumCulled = false; grupa.add(dym);
   const vb = new THREE.Vector2();
-  dym.onBeforeRender = (r) => { r.getDrawingBufferSize(vb); U.uSkala.value = vb.y / 2; U.uEkran.value.copy(vb); };
+  dym.renderOrder = 5; dym.onBeforeRender = (r) => { r.getDrawingBufferSize(vb); US.uSkala.value = vb.y / 2; U.uSkala.value = vb.y / 2; U.uEkran.value.copy(vb); };
   let swiatlo: THREE.PointLight | undefined;
   if (!lekka && o.swiatlo !== false) { swiatlo = new THREE.PointLight(0xff4a1a, 0, 28, 2); grupa.add(swiatlo); }
   let gestosc = 0, t = 0, wersja = -1; const sr = new THREE.Vector3();
@@ -113,12 +124,13 @@ export function stworzRace(pozycje: Float32Array, lekka: boolean, o: { swiatlo?:
     t += dt; gestosc = Math.max(0, Math.min(1, gestosc + (aktywne ? dt * 0.8 : -dt * 0.12)));
     // migotanie płomienia: rozmiar i jasność (wspólnie — tani efekt), kolor od czerwieni do pomarańczu; drganie z czasu, nie losowe
     const mig = 0.75 + 0.25 * Math.sin(t * 37) * Math.sin(t * 23 + 1.3) + (hs(Math.floor(t * 30)) - 0.5) * 0.15;
-    mP.opacity = aktywne ? Math.min(1, 0.8 * mig + 0.2) : Math.max(0, mP.opacity - dt * 2);
-    mP.size = 0.45 + 0.2 * mig; mP.color.setRGB(1, 0.55 + 0.25 * mig, 0.4 + 0.2 * mig);
+    US.uT.value = t; US.uMoc.value = Math.max(0, Math.min(1, US.uMoc.value + (aktywne ? dt * 2.5 : -dt * 1.2))); const widac = US.uMoc.value > 0.01; for (const x of [oswietl, luna, punkty, duza]) x.visible = widac;
+    duza.material.opacity = US.uMoc.value * (o.noc ? 0.42 : 0.15) * Math.min(1, Math.max(0, ileRac - 4) / 40) * (0.94 + 0.06 * mig);
     const pp = gm.getAttribute("position") as THREE.BufferAttribute;
     if (pp.version !== wersja) { // race przestawione (start, incydent): baza cząstek i kierunek dryfu — tylko wtedy, nie co klatkę
       wersja = pp.version; sr.set(0, 0, 0);
-      for (let r = 0; r < n; r++) { sr.x += pp.getX(r); sr.y += pp.getY(r); sr.z += pp.getZ(r); }
+      let k = 0; const mi = new THREE.Vector3(1e9, 0, 1e9), ma = new THREE.Vector3(-1e9, 0, -1e9); for (let r = 0; r < Math.min(n, ileRac); r++) { if (pp.getY(r) < -40) continue; k++; const x = pp.getX(r), y = pp.getY(r), q = pp.getZ(r); sr.x += x; sr.y += y; sr.z += q; mi.x = Math.min(mi.x, x); mi.z = Math.min(mi.z, q); ma.x = Math.max(ma.x, x); ma.z = Math.max(ma.z, q); }
+      if (k) sr.multiplyScalar(n / k); duza.position.copy(sr).divideScalar(Math.max(1, n)); duza.position.y += 3; const R = Math.max(14, Math.hypot(ma.x - mi.x, ma.z - mi.z) * 1.15); duza.scale.set(R, R * 0.62, 1);
       for (let i = 0; i < nd; i++) { const r = Math.floor(i / K); pd[i * 3] = pp.getX(r); pd[i * 3 + 1] = pp.getY(r); pd[i * 3 + 2] = pp.getZ(r); }
       (gd.getAttribute("position") as THREE.BufferAttribute).needsUpdate = true;
       // dym znosi od boiska — w górę trybuny (od środka boiska ku sektorowi rac). Dawniej zawsze w +x: z młyna za bramką (x < 0)
@@ -126,10 +138,11 @@ export function stworzRace(pozycje: Float32Array, lekka: boolean, o: { swiatlo?:
       const dl = Math.hypot(sr.x, sr.z); U.uWiatr.value.set(dl > 1 ? sr.x / dl : 1, dl > 1 ? sr.z / dl : 0);
     }
     U.uT.value = t; U.uPlomien.value = aktywne ? 0.6 + 0.4 * mig : Math.max(0, U.uPlomien.value - dt * 2);
-    U.uKrycie.value = (lekka ? 0.34 : 0.28) * gestosc; U.uRozm.value = (lekka ? 7 : 6.5) + gestosc * 2.5; // mniej cząstek w lekkiej — każda nieco gęstsza
+    U.uKrycie.value = (lekka ? 0.72 : 0.6) * gestosc; U.uRozm.value = (lekka ? 7 : 6.5) + gestosc * 2.5; // mniej cząstek w lekkiej — każda nieco gęstsza
     if (swiatlo) { swiatlo.position.set(sr.x / Math.max(1, n), sr.y / Math.max(1, n) + 1, sr.z / Math.max(1, n)); swiatlo.intensity = aktywne ? 60 * mig : 0; }
   };
-  return { punkty, grupa, aktualizuj };
+  /** ile rac pali się naraz (siła grupy; reszta punktów wygaszona) */ const ustawIle = (i: number) => { ileRac = Math.max(1, Math.min(n, i)); gm.setDrawRange(0, ileRac); gd.setDrawRange(0, ileRac * K); wersja = -1; };
+  return { punkty, grupa, aktualizuj, ustawIle };
 }
 
 /** Pozycje rac w sektorze (obrys trybuny): kilka grup w dolnej części, na wysokości uniesionych rąk. */

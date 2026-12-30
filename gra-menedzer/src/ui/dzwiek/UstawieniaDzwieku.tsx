@@ -7,6 +7,7 @@ import { WARSTWY_OPCJI, glosnoscWarstwy, przestrzenWlaczona, przyciszanie, subsk
 import { NAZWY_TRYBOW, subskrybujKomentarz, tempoKomentarza, trybKomentarza, ustawTempoKomentarza, ustawTrybKomentarza, komentarzGlos } from "../komentarz3d/ustawienia";
 import { glosMeczu, opisGlosu } from "../komentarz3d/glosKomentatora";
 import { napisySpikera, subskrybujSpikera, tlumaczenieSpikera, ustawNapisySpikera, ustawTlumaczenieSpikera } from "../spiker/ustawienia";
+import { subskrybujPrzyspiewki, ustawWulgarnePrzyspiewki, wulgarnePrzyspiewki } from "../../engine/generatorKibicow/ustawieniaPrzyspiewek";
 import { glosnoscGlosow, ustawGlosnoscGlosow } from "../glosy/stan";
 import { dzwiekiWlaczone as dzwiekiUI, glosnosc as glosnoscMuzyki, ustawDzwieki as ustawDzwiekiUI, ustawGlosnosc as ustawGlosnoscMuzyki } from "../muzyka";
 import { glosnoscMeczu, glosnoscTrybun, subskrybujDzwiekMeczu, ustawGlosnoscMeczu, ustawGlosnoscTrybun, ustawWyciszenieMeczu, wyciszonyMecz, zagrajProbe } from "./dzwiekMeczu";
@@ -41,6 +42,7 @@ export function UstawieniaDzwieku({ kompakt }: { kompakt?: boolean }) {
   useEffect(() => subskrybujPrzestrzen(() => setT((x) => x + 1)), []);
   useEffect(() => subskrybujKomentarz(() => setT((x) => x + 1)), []);
   useEffect(() => subskrybujSpikera(() => setT((x) => x + 1)), []);
+  useEffect(() => subskrybujPrzyspiewki(() => setT((x) => x + 1)), []);
   if (Platform.OS !== "web") return null;
   const wyc = wyciszonyMecz();
   return (
@@ -85,6 +87,9 @@ export function UstawieniaDzwieku({ kompakt }: { kompakt?: boolean }) {
       <View style={[st.wiersz, { gap: 6, marginTop: 6, flexWrap: "wrap" }]}>
         <Chip et={napisySpikera() ? "Napisy spikera: wł." : "Napisy spikera: wył."} akt={napisySpikera()} f={() => ustawNapisySpikera(!napisySpikera())} />
         <Chip et={tlumaczenieSpikera() ? "Za granicą: polskie napisy" : "Za granicą: napisy w oryginale"} akt={tlumaczenieSpikera()} f={() => ustawTlumaczenieSpikera(!tlumaczenieSpikera())} />
+      </View>
+      <View style={[st.wiersz, { gap: 6, marginTop: 6, flexWrap: "wrap" }]}>
+        <Chip et={wulgarnePrzyspiewki() ? "Wulgarne przyśpiewki: wł." : "Wulgarne przyśpiewki: wył."} akt={wulgarnePrzyspiewki()} f={() => ustawWulgarnePrzyspiewki(!wulgarnePrzyspiewki())} />
       </View>
       {!kompakt && (
         <View style={[st.wiersz, { gap: 6, marginTop: 10, flexWrap: "wrap" }]}>

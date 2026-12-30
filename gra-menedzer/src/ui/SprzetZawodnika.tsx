@@ -1,10 +1,11 @@
 // Karta zawodnika — sekcja „Sprzęt” (#1156): buty z generatora korków (marka wymyślona, model, krój, kolorystyka, pary w szafce,
 // stan, umowa butowa, personalizacja), rękawice bramkarza, osobiste akcesoria i nawyki. Wszystko pochodne z DNA (bez zapisu).
+import { napisRzepu } from "../engine/generatorUbioru";
 import { useMemo } from "react";
 import { Text, View } from "react-native";
 import type { StanGry, Zawodnik } from "../engine/types";
 import { rejestrujKlubSprzetu, sprzetZRejestru, rekawiceZRejestru, akcesoriaZawodnika, butyNaMecz, halowkiZRejestru, opisSpodu, wariantButa, NAZWA_PODESZWY, NAZWA_KATEGORII, type NawierzchniaMeczu } from "../engine/generatorKorkow";
-import { NAZWA_KROJU_REKAWIC } from "../engine/generatorKorkow/akcesoria";
+import { NAZWA_KROJU_REKAWIC, NAZWA_WZORU_REKAWIC, NAZWA_PIASTKI } from "../engine/generatorKorkow/akcesoria";
 import { opisSprzetu } from "../engine/generatorKorkow/smaczki";
 import { nawierzchniaDomyslna } from "../engine/generatorPogody/boisko";
 import { Sekcja } from "./komponenty";
@@ -58,7 +59,7 @@ export function SprzetZawodnika({ s, z }: { s: StanGry; z: Zawodnik }) {
       {op.wiersze.map(([e, w]) => <Pr key={e} e={e} w={w} />)}
       <Pr e="Na swoje boisko" w={`${NAZWA_PODESZWY[mecz.podeszwa]} — ${mecz.uwaga.split(" — ").slice(1).join(" — ") || "dobrane"}`} />
       <Pr e="Halówki" w={hala} />
-      {r ? <Pr e="Rękawice" w={`${r.model}, ${NAZWA_KROJU_REKAWIC[r.kroj]}, lateks ${r.lateks === "twardy" ? "twardy (sztuczna)" : "meczowy"}${r.usztywniacze ? ", usztywniacze palców" : ""}; ${r.parNaSezon} ${r.parNaSezon === 1 ? "para" : r.parNaSezon < 5 ? "pary" : "par"} na sezon`} /> : null}
+      {r ? <Pr e="Rękawice" w={`${r.model}, ${NAZWA_KROJU_REKAWIC[r.kroj]}, lateks ${r.lateks === "twardy" ? "twardy (sztuczna)" : "meczowy"}${r.usztywniacze ? ", usztywniacze palców" : ""}, wierzch: ${NAZWA_WZORU_REKAWIC[r.detale.wzor]}, piąstka ${NAZWA_PIASTKI[r.detale.piastka]}, mankiet ${["krótki", "średni", "długi"][r.detale.dlMankietu]}, na rzepie ${napisRzepu(z) ?? r.marka.nazwa}; ${r.parNaSezon} ${r.parNaSezon === 1 ? "para" : r.parNaSezon < 5 ? "pary" : "par"} na sezon`} /> : null}
       {r ? <Pr e="Rytuał" w={r.nawyk} /> : null}
       <Pr e="Umowa na buty" w={`${umowa.marka} — buty, skarpety antypoślizgowe, frotki i opaska na włosy w jednej marce`} />
       <Pr e="Skarpety" w={skarpety} />

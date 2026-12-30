@@ -5,6 +5,7 @@
 import type { StanGry, Zawodnik } from "./types";
 import { sladPoUrazie, ustawHistorieOsoby } from "./generatorStarzenia/historia";
 import { zarejestrujWygladySwiata } from "./wygladOsoby";
+import { maskaPoUrazie } from "./generatorUbioru/maska";
 import { zarejestrujOsobySprzetu } from "./generatorKorkow"; // 2.1.14
 
 export function dodajStresTrenera(s: StanGry, ile: number): void {
@@ -18,6 +19,7 @@ export function sladUrazu(s: StanGry, z: Zawodnik, typ: string, dzien: number): 
   const nowy = sladPoUrazie(z.dna, typ, dzien, s.sezon, z.slady);
   if (!nowy) return;
   z.slady = { ...(z.slady ?? {}), ...nowy };
+  if (nowy.nos != null) z.maskaDo = maskaPoUrazie(dzien); // 2.2.0: złamany nos — powrót na boisko w masce ochronnej
   ustawHistorieOsoby(z.dna, { slady: z.slady });
 }
 

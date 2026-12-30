@@ -38,6 +38,7 @@ const osAgenta = (s: StanGry, z: Zawodnik) => (z.agent ? rozmowcaAgent(s, z).os 
 export const progAgenta = (s: StanGry, z: Zawodnik) => { const o = osAgenta(s, z); return progZawodnika(s) + (o ? (o.ego - 0.5) * 0.06 : 0); };
 export const rundyAgenta = (s: StanGry, z: Zawodnik) => { const o = osAgenta(s, z); return Math.max(1, rundyZawodnika(s) + (!o ? 0 : o.temperament > 0.7 ? -1 : o.temperament < 0.3 ? 1 : 0)); };
 import { premieUmowy, premieUmowyBezNegocjacji } from "./aiKlubu/premieUmowy";
+import { realizujUmoweWstepnaAI } from "./umowyWstepneAI";
 
 export type EtapNeg = "klub" | "zawodnik" | "medyczne" | "rejestracja" | "zakonczona" | "zerwana";
 export type Rola = "kluczowy" | "rotacja" | "rezerwowy" | "perspektywa";
@@ -158,8 +159,7 @@ export function zlozOferte(s: StanGry, zId: string, oferta: OfertaTransferu, opc
   // FIFA RSTP art. 6 / uchwała PZPN VIII/124 § 27: wolny zawodnik także poza oknem (do 31 marca), bramkarz — gdy uprawniony bramkarz ma kontuzję.
   if (!opcje.wstepna && !oknoOtwarte(s) && z.klubId && !wyjatekBramkarza(s, z, s.mojKlub)) return "Okno transferowe jest zamknięte (wolnych zawodników możesz podpisać do 31 marca, albo zaproponuj umowę wstępną zawodnikowi z wygasającym kontraktem).";
   if (!opcje.wstepna) { const bl = blokadaZmianyKlubu(s, z, s.mojKlub); if (bl) return bl; } // łatka 1.17: 3 kluby w sezonie, dyskwalifikacja czasowa, wolny po 31 marca
-  if (opcje.wstepna && z.klubId && latDoKonca(s, z) === 0 && s.kolejka < polowaLigi(s)) return "Umowę wstępną można podpisać dopiero w ostatnich 6 miesiącach kontraktu (od rundy wiosennej).";
-  if (opcje.wstepna && !(z.klubId && latDoKonca(s, z) === 0)) return "Umowę wstępną można zawrzeć tylko z zawodnikiem, któremu kontrakt kończy się po tym sezonie.";
+  if (opcje.wstepna) { const bw = oknoUmowyWstepnej(s, z); if (bw) return bw; } // P72: ta sama reguła co umowy wstępne klubów AI
   // PZPN (uchwała o statusie zawodników): amator z ważną deklaracją gry — najpierw zgoda klubu macierzystego.
   const doKlubu = !!z.klubId && (z.kontraktTyp !== "amator" || deklaracjaWazna(s, z)) && !opcje.wstepna;
   const n: Negocjacja = {
@@ -374,13 +374,23 @@ export function przetworzNegocjacje(s: StanGry) {
 /** Kontynuacja po kontrze/konkurencji: odblokuj czekające negocjacje (po Twojej decyzji odpowiedź za 1 dzień). */
 export function czekaNaCiebie(n: Negocjacja, s: StanGry): boolean { return n.odpowiedz > dzienGry(s) + 1e6; }
 
+/** P72: czy z zawodnikiem wolno teraz zawrzeć umowę wstępną (null = wolno) — jedna reguła dla gracza i klubów AI.
+ *  FIFA RSTP art. 18.3: zawodnik może zawrzeć umowę z innym klubem, gdy jego kontrakt wygasa w ciągu 6 miesięcy
+ *  (sezon kończy się 30 czerwca → od rundy wiosennej). Komunikaty bez numerów przepisów. */
+export function oknoUmowyWstepnej(s: StanGry, z: Zawodnik): string | null {
+  if (!(z.klubId && latDoKonca(s, z) === 0)) return "Umowę wstępną można zawrzeć tylko z zawodnikiem, któremu kontrakt kończy się po tym sezonie.";
+  if (s.kolejka < polowaLigi(s)) return "Umowę wstępną można podpisać dopiero w ostatnich 6 miesiącach kontraktu (od rundy wiosennej).";
+  if (z.przyszlyKlub) return `Zawodnik ma już podpisaną umowę wstępną (${s.kluby[z.przyszlyKlub.klubId]?.nazwa ?? "inny klub"}).`;
+  return null;
+}
+
 /** Na koniec sezonu: umowy wstępne → zawodnicy przechodzą za darmo. */
 export function realizujUmowyWstepne(s: StanGry) {
   for (const z of Object.values(s.zawodnicy)) {
     if (!z.przyszlyKlub) continue;
     const { klubId, warunki } = z.przyszlyKlub;
     z.przyszlyKlub = undefined;
-    if (klubId !== s.mojKlub) continue;
+    if (klubId !== s.mojKlub) { realizujUmoweWstepnaAI(s, z, klubId, warunki); continue; } // P72: umowy wstępne klubów AI
     const stary = z.klubId ? s.kluby[z.klubId] : undefined;
     if (stary) stary.zawodnicy = stary.zawodnicy.filter((x) => x !== z.id);
     z.klubId = null; s.wolni.push(z.id);

@@ -9,8 +9,10 @@ import type { WywiadR } from "../../engine/rozglos/typy";
 import {
   widokKadry, zatrzymajNaMecze, zwolnijNaKadre, widokMediow, rynkoskop, odpowiedzNaWywiad, opublikujWpis, ustawAutoMedia,
   widokSponsora, przyjmijOferteSponsora, odrzucOferteSponsora, zerwijUmoweSponsora, isoNaTxt, PROG_FANKLUBU,
-  NAZWA_TONU_WYWIADU, NAZWA_TONU_WPISU, type TonWpisu,
+  NAZWA_TONU_WYWIADU, NAZWA_TONU_WPISU, type TonWpisu, rozmowaZSelekcjonerem, rozmowaSelekcjoneraZKlubem,
 } from "../../engine/rozglos";
+import type { LiniaRozmowy } from "../../engine/generatorRozmow/szatnia";
+import { RozmowaWidok } from "../szatnia/RozmowaWidok"; // P106: rozmowa z selekcjonerem — ten sam widok rozmowy co w szatni
 import { zl } from "../../engine/losuj";
 import { PustyStan, Sekcja, SiatkaKafli, WierszDanych, Zakladki } from "../komponenty";
 import { komunikat, potwierdz } from "../okna";
@@ -60,6 +62,7 @@ export function PanelKadry({ s, zid, odswiez, styl }: Props) {
           <Text style={[st.maly, { marginTop: 4 }]}>{w.ranking.opis}</Text>
         </Sekcja>
       ) : null}
+      {w.polak ? <RozmowaSelekcjonera s={s} zid={zid} odswiez={odswiez} styl={styl} /> : null}
       {w.terminy.length ? (
         <Sekcja tytul="Terminy kadr" ikona="📅" styl={styl}>
           {w.terminy.map((t, i) => <WierszDanych key={i} pierwszy={i === 0} etyk={`${isoNaTxt(t.od).slice(0, 5)}–${isoNaTxt(t.do)}`} wart={`${t.nazwa}${t.typ === "okno" ? " (okno FIFA)" : t.obowiazkowe ? " · okno FIFA" : " · poza oknem"}${t.ja ? ` · ${ROLA[t.ja]}` : ""}`} kolor={t.ja === "powolany" ? K.akcent : undefined} />)}
@@ -77,6 +80,33 @@ export function PanelKadry({ s, zid, odswiez, styl }: Props) {
         </Sekcja>
       ) : null}
     </>
+  );
+}
+
+// ——— P106: rozmowa z selekcjonerem (dodatek; kariera zawodnika — gracz pyta, kariera menedżera — selekcjoner o zawodniku klubu) ———
+function RozmowaSelekcjonera({ s, zid, odswiez, styl }: Props) {
+  const [wynik, setWynik] = useState<{ linie: LiniaRozmowy[]; zasady?: string[]; zgId?: string; mozeZatrzymac?: boolean; mozePuscic?: boolean } | string | null>(null);
+  const gracz = !!s.karieraZawodnika && s.karieraZawodnika.zawodnikId === zid;
+  const menedzer = !s.karieraZawodnika && s.zawodnicy[zid]?.klubId === s.mojKlub;
+  if (!gracz && !menedzer) return null;
+  const akcja = (b: string | null, ok: string) => { komunikat(b ?? ok); setWynik(null); odswiez?.(); };
+  return (
+    <Sekcja tytul="Rozmowa z selekcjonerem" ikona="📞" styl={styl}>
+      {gracz ? (
+        <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
+          <Przycisk t="Zapytaj o szanse powołania" na={() => setWynik(rozmowaZSelekcjonerem(s, zid, "szanse"))} />
+          <Przycisk t="Dlaczego nie ma mnie w kadrze?" na={() => setWynik(rozmowaZSelekcjonerem(s, zid, "pominiecie"))} />
+        </View>
+      ) : <Przycisk t="Porozmawiaj z selekcjonerem o zawodniku" na={() => setWynik(rozmowaSelekcjoneraZKlubem(s, zid))} />}
+      {typeof wynik === "string" ? <Text style={[st.maly, { marginTop: 6 }]}>{wynik}</Text> : wynik ? (
+        <>
+          <RozmowaWidok linie={wynik.linie} kto={{ zawodnik: "Ty", trener: s.trener || "Trener" }} />
+          {wynik.zasady?.length ? wynik.zasady.map((z, i) => <Text key={i} style={[st.maly, { marginTop: 3 }]}>• {z}</Text>) : null}
+          {wynik.zgId && wynik.mozeZatrzymac ? <Przycisk t="Zatrzymaj na mecze ligowe" kolor="#ffce47" na={() => potwierdz("Zatrzymać zawodnika w klubie? Spadnie jego morale i zaufanie do trenera.", () => akcja(zatrzymajNaMecze(s, wynik.zgId!, zid), "Zawodnik zostaje w klubie."), "Zatrzymaj")} /> : null}
+          {wynik.zgId && wynik.mozePuscic ? <Przycisk t="Puść na zgrupowanie" na={() => akcja(zwolnijNaKadre(s, wynik.zgId!, zid), "Zawodnik jedzie na zgrupowanie.")} /> : null}
+        </>
+      ) : <Text style={[st.maly, { marginTop: 6 }]}>{gracz ? "Selekcjoner odpowie z tej samej oceny, którą sztab wybiera kadrę: forma, gra w klubie, poziom ligi, pozycja, wiek i zdrowie." : "Selekcjoner powie, czy zawodnik jest w orbicie kadry, a przy powołaniu — jakie są zasady zwolnienia na zgrupowanie."}</Text>}
+    </Sekcja>
   );
 }
 

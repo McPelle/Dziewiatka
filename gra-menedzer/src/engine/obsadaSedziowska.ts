@@ -14,6 +14,7 @@
 // klasa C 85%, klasa B 60%, klasa A 20%, wyżej 0% (w rzeczywistości zależy od kolegium, liczby sędziów i budżetu ZPN).
 // Efekt: sędzia sam ocenia spalone z daleka → mniej odgwizdanych spalonych, więcej pomyłek (gole ze spalonego,
 // niesłusznie anulowane bramki), protesty i komentarze w relacji.
+import { imiennikRealnej } from "./osobyGenerowane/bariera";
 import { wybierz } from "./losuj";
 import { IMIONA, NAZWISKA } from "../data/nazwy";
 import type { StanGry, Wynik } from "./types";
@@ -108,7 +109,7 @@ export function obsadaPoMeczu(s: StanGry, w: Wynik | undefined, wiad: (t: string
   if (!dom || !gosc || maAsystentowSpolecznych(w)) return;
   const poziom = Math.min(dom.poziom, gosc.poziom);
   if (w.sedzia.asystenci.length > 0 || !tylkoSedziaGlowny(s, poziom)) return;
-  const osoba = () => `${wybierz(IMIONA)} ${wybierz(NAZWISKA)}`;
+  const osoba = () => { let im = wybierz(IMIONA); const nz = wybierz(NAZWISKA); for (let p = 0; p < 20 && imiennikRealnej(im, nz); p++) im = wybierz(IMIONA); return `${im} ${nz}`; }; // nie imiennik prawdziwej osoby
   w.sedzia = {
     ...w.sedzia,
     asystenci: [`${osoba()} (${ZNACZNIK} — ${dom.nazwa})`, `${osoba()} (${ZNACZNIK} — ${gosc.nazwa})`],

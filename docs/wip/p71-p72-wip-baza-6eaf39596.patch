@@ -1,0 +1,440 @@
+diff --git a/gra-menedzer/scripts/umowy-wstepne/tester.ts b/gra-menedzer/scripts/umowy-wstepne/tester.ts
+new file mode 100644
+index 000000000..98f542edb
+--- /dev/null
++++ b/gra-menedzer/scripts/umowy-wstepne/tester.ts
+@@ -0,0 +1,157 @@
++// Tester P71/P72 — umowy wstępne klubów AI i limit prowizji agenta (obie kariery).
++//  • AI zawiera umowy wstępne tylko z zawodnikami w ostatnich 6 miesiącach umowy (ostatni sezon, od rundy wiosennej),
++//  • po wygaśnięciu kontraktu zawodnik przechodzi do nowego klubu (rejestr: umowa wstępna), żadna umowa nie wisi po przełomie,
++//  • zawodnik klubu gracza: wiadomość przy podpisie i przy odejściu; gracz nie przedłuży mu umowy ani nie podpisze drugiej wstępnej,
++//  • prowizja agenta (gracz i AI — jeden kod) w limitach 5% / 3% rocznej pensji, małoletni bez umowy zawodowej — 0 zł,
++//  • determinizm: ten sam los → te same umowy wstępne i salda,
++//  • kariera zawodnika: rynek AI działa tak samo, postać nie dostaje umowy wstępnej od AI.
++//   npx tsx scripts/umowy-wstepne/tester.ts [--ziarno 11]
++import { ustawZiarno } from "../testy-gry/srodowisko"; // MUSI być pierwsze
++import { performance } from "node:perf_hooks";
++import { SCIEZKI } from "../../src/data/sciezki";
++import { nowaGra } from "../../src/engine/swiat";
++import { rozpocznijKariere, nowySezon, przedluzKontrakt, prowizjaAgenta } from "../../src/engine/sezon";
++import { dalejDzien } from "../../src/engine/dzien";
++import { wpisyTransferow } from "../../src/engine/rejestrTransferow";
++import { zlozOferte, oknoUmowyWstepnej } from "../../src/engine/transfery";
++import { umowyWstepneAI } from "../../src/engine/umowyWstepneAI";
++import { prowizjaAgentaDla } from "../../src/engine/generatorRynku/agenci";
++import { limitRoczny, rozliczenieAgenta, KOLEJEK_W_ROKU } from "../../src/engine/generatorRynku/agenciFifa";
++import { swiatDlaKreatora, klubyStartowe, stworzKariereZawodnika, dalejDzienZawodnika } from "../../src/engine/karieraZawodnika";
++import type { StanGry } from "../../src/engine/types";
++
++const arg = (n: string, d: string) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
++const ZIARNO = +arg("--ziarno", "11");
++const log = console.log; const cisza = () => { console.log = () => {}; console.warn = () => {}; }; const glos = () => { console.log = log; };
++let bledy = 0;
++function ok(w: boolean, opis: string, szcz: string[] = []) { glos(); log(`${w ? "✓" : "✗"} ${opis}`); if (!w) { bledy++; for (const x of szcz.slice(0, 6)) log(`   ✗ ${x}`); } }
++
++/** Limit z przepisu liczony niezależnie (5% do progu, 3% od nadwyżki, pojedyncza reprezentacja; podwójna — klub płaci połowę 10%/6%). */
++function limitKlubu(pensjaKol: number, lata: number): number {
++  const roczna = pensjaKol * KOLEJEK_W_ROKU;
++  const poj = limitRoczny(roczna, 100) * lata, podw = limitRoczny(roczna, 100, true) * lata / 2;
++  return Math.max(poj, podw) + 10; // +10 zł zaokrąglenia
++}
++
++interface Umowa { id: string; nazw: string; do: string; zKlubu: string; gracza: boolean; sezon: number; prowizja: number; kDo: number; zmiana?: string }
++interface Wynik { umowy: Umowy; bledyOkna: string[]; bledyLimitu: string[]; bledyRealizacji: string[]; brakWiad: string[]; postac: string[]; podpis: string; dodatkowe: string[] }
++type Umowy = Map<string, Umowa>;
++
++function obserwuj(s: StanGry, u: Umowy, w: Wynik) {
++  const len = s.ligi[s.kluby[s.mojKlub].poziom - 1]?.terminarz.length ?? 30;
++  for (const z of Object.values(s.zawodnicy)) {
++    const st = u.get(z.id); if (st && s.sezon === st.sezon && z.kontraktDo !== st.kDo && !st.zmiana) st.zmiana = `kolejka ${s.kolejka}, dzień ${s.licznikDni}: umowa ${st.kDo}→${z.kontraktDo} w ${s.kluby[z.klubId ?? ""]?.nazwa ?? "—"}${z.przyszlyKlub ? "" : ", umowa wstępna zdjęta"}`;
++    const p = z.przyszlyKlub; if (!p || p.klubId === s.mojKlub || u.has(z.id)) continue;
++    const k = s.kluby[z.klubId ?? ""];
++    const um: Umowa = { id: z.id, nazw: `${z.imie} ${z.nazwisko}`, do: p.klubId, zKlubu: z.klubId ?? "", gracza: z.klubId === s.mojKlub, sezon: s.sezon, prowizja: p.prowizja ?? -1, kDo: z.kontraktDo };
++    u.set(z.id, um);
++    if (!(z.kontraktDo <= s.sezon) || s.kolejka < Math.ceil(len / 2) || !k) w.bledyOkna.push(`${um.nazw}: umowa ${z.kontraktDo}, kolejka ${s.kolejka}/${len}`);
++    const oczek = z.agent ? prowizjaAgentaDla(z.agent, p.warunki.pensja, p.warunki.lata, { wiek: z.wiek, kontraktTyp: z.kontraktTyp }) : 0;
++    if (um.prowizja < 0 || um.prowizja > limitKlubu(p.warunki.pensja, p.warunki.lata)) w.bledyLimitu.push(`${um.nazw}: prowizja ${um.prowizja} > limit ${limitKlubu(p.warunki.pensja, p.warunki.lata)}`);
++    if (z.agent && Math.abs(oczek - um.prowizja) > 10 && s.kluby[p.klubId] && s.kluby[p.klubId].poziom <= 3) w.bledyLimitu.push(`${um.nazw}: prowizja ${um.prowizja} ≠ wspólny kod ${oczek}`);
++    if (s.karieraZawodnika?.zawodnikId === z.id) w.postac.push(um.nazw);
++  }
++}
++
++function sprawdzPoPrzelomie(s: StanGry, u: Umowy, w: Wynik, stary: number) {
++  const wp = wpisyTransferow(s);
++  for (const um of u.values()) {
++    if (um.sezon !== stary) continue;
++    const z = s.zawodnicy[um.id]; if (!z) continue; // zakończył karierę
++    if (!s.kluby[um.do] || s.kluby[um.do].wycofany) continue; // klub wycofany — umowa upada (MODEL)
++    if (z.klubId !== um.do) w.bledyRealizacji.push(`${um.nazw}: w ${z.klubId ? s.kluby[z.klubId]?.nazwa : "wolnych"}, miał przejść do ${s.kluby[um.do]?.nazwa} (umowa do ${z.kontraktDo}${z.realny ? ", realny" : ""}${um.zmiana ? `; ${um.zmiana}` : ""}; ruchy: ${wp.filter((x) => x.z === um.id).slice(-3).map((x) => `${x.s} ${x.od ?? "—"}→${x.do ?? "—"} ${x.t}`).join("; ")})`);
++    else if (!wp.some((x) => x.z === um.id && x.t === "umowaWstepna")) w.bledyRealizacji.push(`${um.nazw}: brak wpisu w rejestrze transferów`);
++    if (um.gracza && !s.wiadomosci.some((x) => x.tekst.includes(um.nazw) && x.tekst.includes("umowy wstępnej"))) w.brakWiad.push(`${um.nazw}: brak wiadomości o odejściu`);
++  }
++  for (const z of Object.values(s.zawodnicy)) if (z.przyszlyKlub && z.przyszlyKlub.klubId !== s.mojKlub && (z.przyszlyKlub.od ?? 0) < s.sezon * 100) w.bledyRealizacji.push(`${z.nazwisko}: umowa wstępna z poprzedniego sezonu wisi po przełomie`);
++}
++
++function nowyWynik(): Wynik { return { umowy: new Map(), bledyOkna: [], bledyLimitu: [], bledyRealizacji: [], brakWiad: [], postac: [], podpis: "", dodatkowe: [] }; }
++
++function menedzer(): Wynik {
++  ustawZiarno(ZIARNO); cisza();
++  const w = nowyWynik();
++  const s = nowaGra("Jan Tester", SCIEZKI.find((x) => x.id === "krakow-i")!);
++  rozpocznijKariere(s, s.ligi[1].kluby[ZIARNO % s.ligi[1].kluby.length]);
++  const moj = () => s.kluby[s.mojKlub];
++  // dwóch najlepszych dorosłych zawodników gracza: ostatni sezon umowy (ryzyko odejścia za darmo)
++  const najl = moj().zawodnicy.map((id) => s.zawodnicy[id]).filter((z) => z && !z.macierzysty && z.wiek >= 18).sort((a, b) => b.umiej - a.umiej).slice(0, 2);
++  for (const z of najl) { z.kontraktDo = s.sezon; z.morale = 30; }
++  const stary = s.sezon; let wymuszone = false, sprawdzoneGracza = false;
++  for (let d = 0; d < 420 && s.sezon === stary; d++) {
++    if (s.koniecSezonu) { nowySezon(s); break; }
++    dalejDzien(s);
++    // okno: przed nim AI nie podpisuje (oknoUmowyWstepnej), w nim — raz wymuszona seria (mnożnik testowy) dla klubu gracza
++    if (!wymuszone && najl.every((z) => !oknoUmowyWstepnej(s, z) || z.przyszlyKlub)) { umowyWstepneAI(s, { mnoznik: 80, tylko: new Set(najl.map((z) => z.id)) }); wymuszone = true; }
++    obserwuj(s, w.umowy, w);
++    if (!sprawdzoneGracza) for (const um of w.umowy.values()) if (um.gracza) {
++      sprawdzoneGracza = true;
++      if (!s.wiadomosci.some((x) => x.tekst.includes(um.nazw) && x.tekst.includes("umowę wstępną"))) w.brakWiad.push(`${um.nazw}: brak wiadomości przy podpisie`);
++      const bp = przedluzKontrakt(s, um.id); if (!bp || !bp.includes("umowę wstępną")) w.dodatkowe.push(`przedłużenie mimo umowy wstępnej z innym klubem: ${bp}`);
++      break;
++    }
++  }
++  // gracz: druga umowa wstępna z zawodnikiem AI, który już ją podpisał → odmowa
++  const zajety = [...w.umowy.values()].find((u) => !u.gracza && s.zawodnicy[u.id]?.przyszlyKlub);
++  if (zajety) { const b = zlozOferte(s, zajety.id, { kwota: 0, pensja: 1000, lata: 2 }, { wstepna: true }); if (!b) w.dodatkowe.push("gracz podpisał drugą umowę wstępną z zawodnikiem już związanym"); }
++  if (s.sezon === stary && s.koniecSezonu) nowySezon(s);
++  sprawdzPoPrzelomie(s, w.umowy, w, stary);
++  w.podpis = [...w.umowy.values()].map((u) => `${u.id}>${u.do}:${u.prowizja}`).sort().join("|") + "#" + Object.values(s.kluby).map((k) => Math.round(k.kasa)).join(",");
++  glos();
++  return w;
++}
++
++function zawodnik(): Wynik {
++  ustawZiarno(ZIARNO + 1); cisza();
++  const w = nowyWynik();
++  const s = swiatDlaKreatora("krakow-i"); const kl = klubyStartowe(s, "amator")[0];
++  stworzKariereZawodnika(s, { imie: "Adam", nazwisko: "Wstępny", dataUr: "01.01.2005", pozS: "NAP", noga: "prawa", wzrost: 180, start: "amator", klubId: kl.klubId });
++  const stary = s.sezon;
++  for (let d = 0; d < 460; d++) {
++    const r = dalejDzienZawodnika(s);
++    if (r.typ === "nowySezon" || s.sezon !== stary) break;
++    obserwuj(s, w.umowy, w);
++  }
++  sprawdzPoPrzelomie(s, w.umowy, w, stary);
++  glos();
++  return w;
++}
++
++function wypisz(nazwa: string, w: Wynik) {
++  const u = [...w.umowy.values()];
++  log(`— ${nazwa}: ${u.length} umów wstępnych AI (${u.filter((x) => x.gracza).length} z klubem gracza)`);
++  ok(u.length > 0, `${nazwa}: kluby AI zawierają umowy wstępne`);
++  ok(!w.bledyOkna.length, `${nazwa}: tylko zawodnicy w ostatnich 6 mies. umowy (od rundy wiosennej)`, w.bledyOkna);
++  ok(!w.bledyLimitu.length, `${nazwa}: prowizja agenta w limicie (wspólny kod gracza i AI)`, w.bledyLimitu);
++  ok(!w.bledyRealizacji.length, `${nazwa}: po wygaśnięciu umowy zawodnik przechodzi do nowego klubu`, w.bledyRealizacji);
++  ok(!w.postac.length, `${nazwa}: postać gracza bez umów wstępnych AI`, w.postac);
++}
++
++// 1) limit prowizji — czyste funkcje (gracz: prowizjaAgenta, negocjacje: prowizjaAgentaDla, AI: ten sam kod)
++{
++  const b: string[] = [];
++  for (const pensja of [50, 400, 2000, 8000, 30000, 60000, 120000]) for (const lata of [1, 2, 3, 5]) {
++    for (const p of [1, 3, 5, 8, 10]) { const r = rozliczenieAgenta(p, pensja, lata); if (r.kwota > limitKlubu(pensja, lata)) b.push(`stawka ${p}%: ${r.kwota} > ${limitKlubu(pensja, lata)} (pensja ${pensja}, ${lata} l.)`); }
++    const g = prowizjaAgenta(pensja, lata); if (g > limitKlubu(pensja, lata)) b.push(`prowizjaAgenta bez profilu: ${g}`);
++    const g2 = prowizjaAgenta(pensja, lata, { agent: "Jan Agentowy", wiek: 25, kontraktTyp: "zawodowy" }); if (g2 !== prowizjaAgentaDla("Jan Agentowy", pensja, lata, { wiek: 25, kontraktTyp: "zawodowy" })) b.push(`prowizjaAgenta ≠ prowizjaAgentaDla (${g2})`);
++  }
++  if (prowizjaAgentaDla("Jan Agentowy", 3000, 3, { wiek: 16, kontraktTyp: "amator" }) !== 0) b.push("małoletni bez umowy zawodowej — prowizja ≠ 0");
++  ok(!b.length, "limit prowizji agenta: 5% / 3% (podwójna 10% / 6%, klub połowę), małoletni 0 zł — gracz i AI jednym kodem", b);
++}
++
++const t0 = performance.now();
++const TYLKO_Z = process.argv.includes("--tylko-zawodnik");
++const m1 = TYLKO_Z ? nowyWynik() : menedzer();
++if (!TYLKO_Z) {
++wypisz("kariera menedżera", m1);
++ok(m1.umowy.size > 0 && [...m1.umowy.values()].some((u) => u.gracza), "menedżer: AI podbiera zawodnika klubu gracza umową wstępną");
++ok(!m1.brakWiad.length, "menedżer: gracz dostaje wiadomość przy podpisie i przy odejściu", m1.brakWiad);
++ok(!m1.dodatkowe.length, "menedżer: bez przedłużenia i bez drugiej umowy wstępnej z zawodnikiem już związanym", m1.dodatkowe);
++const m2 = menedzer();
++ok(m1.podpis === m2.podpis, "determinizm: ten sam los → te same umowy wstępne i salda klubów");
++}
++const z1 = zawodnik();
++wypisz("kariera zawodnika", z1);
++glos();
++log(`\n${bledy ? `✗ ${bledy} błędów` : "✓ 0 błędów"} (${((performance.now() - t0) / 1000).toFixed(0)} s)`);
++process.exit(bledy ? 1 : 0);
+diff --git a/gra-menedzer/src/engine/generatorRynku/agenciFifa.ts b/gra-menedzer/src/engine/generatorRynku/agenciFifa.ts
+index 62a472aee..f8d0122fb 100644
+--- a/gra-menedzer/src/engine/generatorRynku/agenciFifa.ts
++++ b/gra-menedzer/src/engine/generatorRynku/agenciFifa.ts
+@@ -7,7 +7,11 @@
+ //  • płaci klient — klub może zapłacić za zawodnika, gdy jego roczne wynagrodzenie nie przekracza 200 000 USD (ok. 800 000 zł, ten sam próg co nadwyżka);
+ //  • małoletni: brak wynagrodzenia agenta, chyba że podpisuje pierwszą umowę zawodową (kontakt dopiero od pół roku przed 15. urodzinami,
+ //    za pisemną zgodą opiekunów).
+-// Uwaga: FIFA zawiesiła globalnie limity w 2023 r., ale polski regulamin je utrzymuje — wariant ostrożny: kwoty zawsze w limitach.
++// Uwaga (P71 — LUKA prawna, MODEL): stosowanie limitów wynagrodzenia z FFAR 2023 zostało zawieszone (spory sądowe w UE —
++// m.in. postępowania przed sądami niemieckimi i odesłanie do TSUE), a stan po rozstrzygnięciu jest niepewny; to, czy i jak
++// krajowy regulamin agentów utrzymuje te progi w okresie zawieszenia, nie jest tu potwierdzone. MODEL gry: wariant ostrożny —
++// kwoty zawsze w limitach powyżej, jednym kodem (rozliczenieAgenta) dla gracza (negocjacje, podpis, klauzula, przedłużenie,
++// umowa wstępna) i klubów AI (transfery AI, umowy wstępne AI).
+ import type { Zawodnik } from "../types";
+ 
+ export const PROG_NADWYZKI = 800_000;     // zł rocznie — powyżej limit 3% (6% przy podwójnej reprezentacji)
+diff --git a/gra-menedzer/src/engine/generatorRynku/umowy.ts b/gra-menedzer/src/engine/generatorRynku/umowy.ts
+index 63c561c8e..d5944d810 100644
+--- a/gra-menedzer/src/engine/generatorRynku/umowy.ts
++++ b/gra-menedzer/src/engine/generatorRynku/umowy.ts
+@@ -11,7 +11,7 @@ import { klauzulaOdstepnego, popytKupca, sufitKupca, wycenaTransferowa } from ".
+ import { bierOsoby, dopKlubu, dopOsoby, zKlubu, imieINazwisko } from "../odmiana";
+ import { zl } from "../losuj";
+ import { jestAmatorem, zgodaNaZmiane } from "./amatorzy";
+-import { profilAgenta } from "./agenci";
++import { profilAgenta, prowizjaAgentaDla } from "./agenci";
+ import { prowizjaZwalniajacego } from "./agenciFifa";
+ import { stanRynku, wiesc } from "./stan";
+ import type { Rng } from "./los";
+@@ -101,7 +101,10 @@ export function wykonajTransferAI(s: StanGry, z: Zawodnik, sprzedajacy: Klub, ku
+   z.klubId = kupiec.id; if (!kupiec.zawodnicy.includes(z.id)) kupiec.zawodnicy.push(z.id);
+   przejscieDoKlubu(s, z, kupiec.nazwa); zapiszTransfer(s, z, sprzedajacy.nazwa, kupiec.nazwa, w.typ, w.kwota || undefined);
+   z.pensja = pensjaDla(z.umiej, kupiec.poziom, s);
+-  z.kontraktTyp = kontraktTyp(kupiec.poziom); z.kontraktDo = koniecUmowy(s, dlugoscKontraktu(kupiec.poziom, false, z.wiek), z.wiek);
++  const lataUmowy = dlugoscKontraktu(kupiec.poziom, false, z.wiek);
++  z.kontraktTyp = kontraktTyp(kupiec.poziom); z.kontraktDo = koniecUmowy(s, lataUmowy, z.wiek);
++  // P71: klub pozyskujący AI płaci agentowi zawodnika tym samym kodem co gracz (rozliczenieAgenta — limity 5% / 3%, małoletni bez umowy zawodowej 0 zł)
++  if (z.agent) kupiec.kasa -= prowizjaAgentaDla(z.agent, z.pensja, lataUmowy, z);
+   premieUmowyAI(s, z, kupiec); // 2.1.25: premie za gole i występy jak w umowach gracza
+   // nowy kontrakt = nowa klauzula odstępnego (stara przepada); tylko zawodowcy
+   { const kl = klauzulaOdstepnego(s, z, kupiec.poziom, r.f(), r.f()); if (kl) z.klauzula = kl; else delete z.klauzula; } // wycena: klauzule rzadkie, głównie Ekstraklasa
+diff --git a/gra-menedzer/src/engine/poprawkiGracza/przedluzenie.ts b/gra-menedzer/src/engine/poprawkiGracza/przedluzenie.ts
+index 0f32785ae..48b3916b0 100644
+--- a/gra-menedzer/src/engine/poprawkiGracza/przedluzenie.ts
++++ b/gra-menedzer/src/engine/poprawkiGracza/przedluzenie.ts
+@@ -18,6 +18,7 @@ export function nastawienieDoRozmow(s: StanGry, z: Zawodnik): Nastawienie {
+   const st = stanPoprawek(s); const k = s.kluby[s.mojKlub];
+   const dzis = dzienGryP(s);
+   const blok = st.odmowyPrzedluzen[z.id];
++  if (z.przyszlyKlub && z.przyszlyKlub.klubId !== s.mojKlub) return { odmowa: `${imie(z)} podpisał już umowę wstępną z innym klubem — latem odejdzie za darmo, nowej umowy z Wami nie podpisze.`, mn: 1, uwagi: [] }; // P72
+   if (blok && blok > dzis) return { odmowa: `${imie(z)} na razie nie chce wracać do rozmów o kontrakcie (jeszcze ok. ${blok - dzis} dni). Daj mu ochłonąć.`, mn: 1, uwagi: [] };
+   const r = rngP(s, "przedluzenie", z.id, s.sezon, s.kolejka);
+   const uwagi: string[] = []; let mn = 1; let lata: number | undefined;
+diff --git a/gra-menedzer/src/engine/sezon.ts b/gra-menedzer/src/engine/sezon.ts
+index 084d5807e..9c5b031f8 100644
+--- a/gra-menedzer/src/engine/sezon.ts
++++ b/gra-menedzer/src/engine/sezon.ts
+@@ -96,6 +96,7 @@ import { rozliczObietnice } from "./rozmowy";
+ import { tydzienRozmow } from "./generatorRozmow/swiatReaguje";
+ import { dataOkresu, dniRazem, rozpocznijOkres } from "./okres";
+ import { realizujUmowyWstepne, wykupZWypozyczenia } from "./transfery";
++import { umowyWstepneAI } from "./umowyWstepneAI";
+ import { bramkarzZInnegoZespolu, nrZespolu, powolaniaAI, powolajZZespolu, zespolyKlubu } from "./rezerwy";
+ import { awansRezerwMozliwy, kolejkaRezerw, porzadkiRezerw, POLITYKA_KLUBU } from "./rezerwyKlubu";
+ import { medianaLigi } from "./rezerwyKlubu/silaRezerw";
+@@ -154,9 +155,11 @@ import { odswiezRynekTestow, rozwojTestow, sprzatnijRynekTestow } from "./testy"
+ import { nagrodyIndywidualneSezonu, nagrodyMiesieczne, plebiscytPilkiNoznej, sezonNagrody, trofeaKoncaSezonu, trofeumPucharu } from "./nagrody";
+ import { chronieniZawodnicy, koniecUmowy, CEL_PUCHARY, celCzolowki, progCeluMiejsca, generujStadion, uzupelnijNumery, unikalneNazwiska, BILET, noweId, celSezonu, dlugoscKontraktu, KADRA, kontraktTyp, ligaKlubu, losujAgenta, maAgenta, nadajNumery, NAZWA_KONTRAKTU, nowyZawodnik, pensjaDla, jestMlodziezowcem, naliczSezonDoKariery, przejscieDoKlubu, PREMIA_AWANS, polaczRezerwy, silaKlubu, SPONSOR_SEZON, tabelaLigi, terminarz, uzupelnijWolnych, wartosc, WIDZOWIE, widzowiePoziomu, wpisKarieryOtwarty, straznikKarier, wymogMlodziezowca, zakresUmiej, liczySieJakoMlodziezowiec , nadajNumerNowemu, naPolaka, type EtapSwiata } from "./swiat";
+ 
+-/** Prowizja agenta przy podpisaniu/przedłużeniu (zł) — zależna od pensji i długości umowy. */
+-export function prowizjaAgenta(pensjaKol: number, dlugosc: number): number {
+-  return Math.round((pensjaKol * 30 * dlugosc * 0.08) / 10) * 10; // ~8% wartości kontraktu
++/** Prowizja agenta przy podpisaniu/przedłużeniu (zł) — P71: zawsze w limitach regulaminu agentów (generatorRynku/agenciFifa:
++ *  rozliczenieAgenta, ten sam kod co negocjacje i transfery AI). Z zawodnikiem — stawka z profilu jego agenta; bez — dawne ~8%
++ *  przycięte do limitu 5% / 3% (MODEL). */
++export function prowizjaAgenta(pensjaKol: number, dlugosc: number, z?: Pick<Zawodnik, "agent" | "wiek" | "kontraktTyp">): number {
++  return z?.agent ? prowizjaAgentaDla(z.agent, pensjaKol, dlugosc, z) : rozliczenieAgenta(8, pensjaKol, dlugosc).kwota;
+ }
+ import { atutBoiska, frekwencja, jestDerby, jestPrzyjazn } from "./derby";
+ import { mnoznikGodzinyTV, obslugaFinansowania, podzialPuliTV, sprzedazBiletow, umowaDotacji } from "./finanseRealia";
+@@ -180,6 +183,7 @@ import { kulturaTrybun, noweFlagiTydzien } from "./flagi";
+ import type { GraczXI, Historia, Klub, Konferencja, Wynik, Liga, Nastawienie, Sponsor, SponsorTyp, StanGry, WlasnoscKlubu, WpisTrenera, Zawodnik } from "./types";
+ import { zpnSciezki, zpnGracza } from "./zpn";
+ import { koniecSezonuRynku, prowizjaAgentaDla, transferRynkuAI, wiescRynku, wypozyczenieRynkuAI } from "./generatorRynku";
++import { rozliczenieAgenta } from "./generatorRynku/agenciFifa";
+ import { limitWypozyczenPro, wolnoWypozyczycAI } from "./rynekTransferowy/przepisy";
+ import { maPrawoGracza, progZakupuAI } from "./rynekTransferowy/operacje";
+ import { kasaStartu } from "./generatorFinansow/stawki";
+@@ -1308,6 +1312,7 @@ export function zagrajKolejke(s: StanGry) {
+   }
+   uzgodnij(s, "inne", "kadry-charytatywny");
+   etap(s, "transfery", () => { const half = polowaLigi(s, undefined, ileKolejek(s)); if (r === 1 || r === half + 1) rynekAI(s); else if (oknoKtoregokolwiek(s)) rynekAI(s, 0.35); }, "rynekAI"); // żywy rynek AI przez całe okno (lato/zima)
++  if (r >= polowaLigi(s, undefined, ileKolejek(s))) umowyWstepneAI(s); // P72: umowy wstępne klubów AI (ostatnie 6 mies. umowy — okno w oknoUmowyWstepnej)
+   if (r > 0 && r % 4 === 3) zawodnikMiesiaca(s); // co ~miesiąc (wyróżnienie klubowe)
+   if (r === polowaLigi(s, undefined, ileKolejek(s)) + 1) plebiscytPilkiNoznej(s); // łowca B3: plebiscyt „Piłki Nożnej” w styczniu (wydarzeniaKlubu.dzienWydarzenKlubu); tu tylko rezerwa (s.plebiscytRok chroni przed dublem)
+   nagrodyMiesieczne(s, r, ileKolejek(s)); // Piłkarz/Młodzieżowiec Miesiąca Ekstraklasy, Piłkarz Miesiąca 1. Ligi — wg miesięcy kalendarza
+@@ -5042,7 +5047,7 @@ export function kup(s: StanGry, zawodnikId: string): string | null {
+   const pozaOknem = wolny && !oknoOtwarte(s);
+   const premia = wolny ? premiaPodpisu(pensja) : 0;
+   const dlug = dlugoscKontraktu(moj.poziom, false, z.wiek);
+-  const prowizja = z.agent ? prowizjaAgenta(pensja, dlug) : 0;
++  const prowizja = z.agent ? prowizjaAgenta(pensja, dlug, { agent: z.agent, wiek: z.wiek, kontraktTyp: kontraktTyp(moj.poziom) }) : 0;
+   if (moj.kasa < cena + premia + prowizja) return `Nie stać Cię. Potrzeba ${zl(cena + premia + prowizja)}${prowizja ? ` (w tym prowizja agenta ${zl(prowizja)})` : premia ? " (z premią za podpis)" : ""}.`;
+   if (bilansKolejki(s, pensja).bilans < -SPONSOR_SEZON[moj.poziom - 1] * 0.05)
+     return `Ta pensja (${zl(pensja)}/kolejkę) rozwali budżet. Najpierw zwiększ wpływy albo sprzedaj kogoś.`;
+@@ -5093,7 +5098,7 @@ export function wykupKlauzula(s: StanGry, zawodnikId: string): string | null {
+   { const bl = blokadaZgloszenia(s, moj.id, z); if (bl) return `⛔ ${bl}`; }
+   const pensja = zadaniePlacowe(s, z, moj.poziom);
+   const dlug = dlugoscKontraktu(moj.poziom, false, z.wiek);
+-  const prowizja = z.agent ? prowizjaAgenta(pensja, dlug) : 0;
++  const prowizja = z.agent ? prowizjaAgenta(pensja, dlug, { agent: z.agent, wiek: z.wiek, kontraktTyp: kontraktTyp(moj.poziom) }) : 0;
+   const koszt = z.klauzula + prowizja;
+   if (moj.kasa < koszt) return `Nie stać Cię na klauzulę. Potrzeba ${zl(koszt)}${prowizja ? ` (w tym prowizja agenta ${zl(prowizja)})` : ""}.`;
+   if (bilansKolejki(s, pensja).bilans < -SPONSOR_SEZON[moj.poziom - 1] * 0.05)
+@@ -5123,10 +5128,11 @@ export function przedluzKontrakt(s: StanGry, zawodnikId: string): string | null
+   const z = s.zawodnicy[zawodnikId];
+   if (z.klubId !== moj.id) return "To nie jest Twój zawodnik.";
+   if (z.macierzysty) return `${z.nazwisko} jest u Was tylko na wypożyczeniu — kontrakt przedłuża klub macierzysty.`;
++  if (z.przyszlyKlub && z.przyszlyKlub.klubId !== moj.id) return `${z.nazwisko} podpisał już umowę wstępną z innym klubem — latem odejdzie za darmo.`; // P72
+   const nowaPensja = zadaniePlacowe(s, z, moj.poziom);
+   const premia = premiaPodpisu(nowaPensja);
+   const dlug = dlugoscKontraktu(moj.poziom, false, z.wiek);
+-  const prowizja = z.agent ? prowizjaAgenta(nowaPensja, dlug) : 0;
++  const prowizja = z.agent ? prowizjaAgenta(nowaPensja, dlug, { agent: z.agent, wiek: z.wiek, kontraktTyp: kontraktTyp(moj.poziom) }) : 0;
+   if (moj.kasa < premia + prowizja) return `Brakuje na premię za podpis${prowizja ? " i prowizję agenta" : ""} (${zl(premia + prowizja)}).`;
+   if (bilansKolejki(s, nowaPensja - z.pensja).bilans < -SPONSOR_SEZON[moj.poziom - 1] * 0.05)
+     return `Nowa pensja (${zl(nowaPensja)}/kolejkę) rozwali budżet.`;
+diff --git a/gra-menedzer/src/engine/transfery.ts b/gra-menedzer/src/engine/transfery.ts
+index 73800b016..50b43d3e2 100644
+--- a/gra-menedzer/src/engine/transfery.ts
++++ b/gra-menedzer/src/engine/transfery.ts
+@@ -37,6 +37,7 @@ const osAgenta = (s: StanGry, z: Zawodnik) => (z.agent ? rozmowcaAgent(s, z).os
+ export const progAgenta = (s: StanGry, z: Zawodnik) => { const o = osAgenta(s, z); return progZawodnika(s) + (o ? (o.ego - 0.5) * 0.06 : 0); };
+ export const rundyAgenta = (s: StanGry, z: Zawodnik) => { const o = osAgenta(s, z); return Math.max(1, rundyZawodnika(s) + (!o ? 0 : o.temperament > 0.7 ? -1 : o.temperament < 0.3 ? 1 : 0)); };
+ import { premieUmowy } from "./aiKlubu/premieUmowy";
++import { realizujUmoweWstepnaAI } from "./umowyWstepneAI";
+ 
+ export type EtapNeg = "klub" | "zawodnik" | "medyczne" | "rejestracja" | "zakonczona" | "zerwana";
+ export type Rola = "kluczowy" | "rotacja" | "rezerwowy" | "perspektywa";
+@@ -157,8 +158,7 @@ export function zlozOferte(s: StanGry, zId: string, oferta: OfertaTransferu, opc
+   // FIFA RSTP art. 6 / uchwała PZPN VIII/124 § 27: wolny zawodnik także poza oknem (do 31 marca), bramkarz — gdy uprawniony bramkarz ma kontuzję.
+   if (!opcje.wstepna && !oknoOtwarte(s) && z.klubId && !wyjatekBramkarza(s, z, s.mojKlub)) return "Okno transferowe jest zamknięte (wolnych zawodników możesz podpisać do 31 marca, albo zaproponuj umowę wstępną zawodnikowi z wygasającym kontraktem).";
+   if (!opcje.wstepna) { const bl = blokadaZmianyKlubu(s, z, s.mojKlub); if (bl) return bl; } // łatka 1.17: 3 kluby w sezonie, dyskwalifikacja czasowa, wolny po 31 marca
+-  if (opcje.wstepna && z.klubId && latDoKonca(s, z) === 0 && s.kolejka < Math.ceil((s.ligi[s.kluby[s.mojKlub].poziom - 1]?.terminarz.length ?? 30) / 2)) return "Umowę wstępną można podpisać dopiero w ostatnich 6 miesiącach kontraktu (od rundy wiosennej).";
+-  if (opcje.wstepna && !(z.klubId && latDoKonca(s, z) === 0)) return "Umowę wstępną można zawrzeć tylko z zawodnikiem, któremu kontrakt kończy się po tym sezonie.";
++  if (opcje.wstepna) { const bw = oknoUmowyWstepnej(s, z); if (bw) return bw; } // P72: ta sama reguła co umowy wstępne klubów AI
+   // PZPN (uchwała o statusie zawodników): amator z ważną deklaracją gry — najpierw zgoda klubu macierzystego.
+   const doKlubu = !!z.klubId && (z.kontraktTyp !== "amator" || deklaracjaWazna(s, z)) && !opcje.wstepna;
+   const n: Negocjacja = {
+@@ -373,13 +373,23 @@ export function przetworzNegocjacje(s: StanGry) {
+ /** Kontynuacja po kontrze/konkurencji: odblokuj czekające negocjacje (po Twojej decyzji odpowiedź za 1 dzień). */
+ export function czekaNaCiebie(n: Negocjacja, s: StanGry): boolean { return n.odpowiedz > dzienGry(s) + 1e6; }
+ 
++/** P72: czy z zawodnikiem wolno teraz zawrzeć umowę wstępną (null = wolno) — jedna reguła dla gracza i klubów AI.
++ *  FIFA RSTP art. 18.3: zawodnik może zawrzeć umowę z innym klubem, gdy jego kontrakt wygasa w ciągu 6 miesięcy
++ *  (sezon kończy się 30 czerwca → od rundy wiosennej). Komunikaty bez numerów przepisów. */
++export function oknoUmowyWstepnej(s: StanGry, z: Zawodnik): string | null {
++  if (!(z.klubId && latDoKonca(s, z) === 0)) return "Umowę wstępną można zawrzeć tylko z zawodnikiem, któremu kontrakt kończy się po tym sezonie.";
++  if (s.kolejka < Math.ceil((s.ligi[s.kluby[s.mojKlub].poziom - 1]?.terminarz.length ?? 30) / 2)) return "Umowę wstępną można podpisać dopiero w ostatnich 6 miesiącach kontraktu (od rundy wiosennej).";
++  if (z.przyszlyKlub) return `Zawodnik ma już podpisaną umowę wstępną (${s.kluby[z.przyszlyKlub.klubId]?.nazwa ?? "inny klub"}).`;
++  return null;
++}
++
+ /** Na koniec sezonu: umowy wstępne → zawodnicy przechodzą za darmo. */
+ export function realizujUmowyWstepne(s: StanGry) {
+   for (const z of Object.values(s.zawodnicy)) {
+     if (!z.przyszlyKlub) continue;
+     const { klubId, warunki } = z.przyszlyKlub;
+     z.przyszlyKlub = undefined;
+-    if (klubId !== s.mojKlub) continue;
++    if (klubId !== s.mojKlub) { realizujUmoweWstepnaAI(s, z, klubId, warunki); continue; } // P72: umowy wstępne klubów AI
+     const stary = z.klubId ? s.kluby[z.klubId] : undefined;
+     if (stary) stary.zawodnicy = stary.zawodnicy.filter((x) => x !== z.id);
+     z.klubId = null; s.wolni.push(z.id);
+diff --git a/gra-menedzer/src/engine/types.ts b/gra-menedzer/src/engine/types.ts
+index 035d6b306..ed94395fe 100644
+--- a/gra-menedzer/src/engine/types.ts
++++ b/gra-menedzer/src/engine/types.ts
+@@ -136,7 +136,7 @@ export interface Zawodnik {
+   meczeJesien?: number; // mecze rozegrane do końca rundy jesiennej (limity gry w rezerwach liczone per runda)
+   meczeRezerwy?: number; // mecze w INNYM zespole klubu w sezonie (powołanie I↔II↔III, PZPN IX/140) — poza z.mecze; zasada >50% po zakończeniu sezonu wyższego zespołu
+   goleRezerwy?: number; // gole w meczach innego zespołu klubu (jak meczeRezerwy) — poza z.gole, żeby statystyki sezonu zgadzały się z meczami własnej drużyny
+-  przyszlyKlub?: { klubId: string; warunki: import("./transfery").WarunkiKontraktu }; // umowa wstępna — przejdzie latem za darmo
++  przyszlyKlub?: { klubId: string; warunki: import("./transfery").WarunkiKontraktu; /** P72: prowizja agenta zapłacona przy podpisie (zł) */ prowizja?: number; /** P72: kiedy podpisana (sezon*100+kolejka) */ od?: number }; // umowa wstępna — przejdzie latem za darmo
+   bonusy?: { gol: number; mecz: number };
+   bonusLicz?: { g: number; m: number }; // stan goli/meczów przy ostatnim rozliczeniu premii // premie kontraktowe (zł) za gola / występ
+   wykup?: { kwota: number; obowiazek: boolean; klubId: string }; // wypożyczenie z opcją / obowiązkiem wykupu
+diff --git a/gra-menedzer/src/engine/umowyWstepneAI.ts b/gra-menedzer/src/engine/umowyWstepneAI.ts
+new file mode 100644
+index 000000000..a633e0284
+--- /dev/null
++++ b/gra-menedzer/src/engine/umowyWstepneAI.ts
+@@ -0,0 +1,83 @@
++// P72: umowy wstępne zawierane przez kluby AI (obie kariery) — ten sam stan co umowa wstępna gracza (z.przyszlyKlub),
++// to samo okno (transfery.ts → oknoUmowyWstepnej) i ta sama realizacja na przełomie sezonu (transfery.ts → realizujUmowyWstepne).
++// Przepis: FIFA RSTP art. 18.3 — zawodnik może zawrzeć umowę z innym klubem, gdy jego kontrakt wygasa w ciągu 6 miesięcy
++// (u nas: ostatni sezon umowy, od rundy wiosennej); po wygaśnięciu przechodzi bez kwoty transferowej.
++// Wynagrodzenie agenta płaci klub pozyskujący przy podpisie — tym samym kodem co gracz (generatorRynku/agenciFifa → rozliczenieAgenta).
++// MODEL gry (bez potwierdzonego źródła, nie przepis): szansa ~1,2% na kolejkę dla zawodnika, który wzmocniłby kupca
++// (×2 przy złym morale lub słabej relacji z trenerem), kupiec z tego samego albo wyższego szczebla, najwyżej 2 umowy wstępne
++// na klub w sezonie, pensja ~115% stawki szczebla kupca (premia za przyjście bez odstępnego), bez niepełnoletnich
++// (kontrakt zawodowy małoletniego — osobne reguły), bez wypożyczonych i bez postaci gracza w karierze zawodnika
++// (o niej decyduje sam gracz — engine/kontrakty). Gracz dostaje wiadomość, gdy umowę podpisze jego zawodnik.
++import type { Klub, StanGry, Zawodnik } from "./types";
++import type { WarunkiKontraktu } from "./transfery";
++import { oknoUmowyWstepnej } from "./transfery";
++import { wiadomosc } from "./sezon";
++import { chronieniZawodnicy, dlugoscKontraktu, koniecUmowy, kontraktTyp, nadajNumerNowemu, pensjaDla, przejscieDoKlubu, zakresUmiej } from "./swiat";
++import { prowizjaAgentaDla } from "./generatorRynku/agenci";
++import { rng } from "./generatorRynku/los";
++import { zapiszTransfer } from "./rejestrTransferow";
++import { klubGenerowany } from "./osobyGenerowane/osoby";
++import { premieUmowyAI } from "./aiKlubu/premieUmowy";
++import { imieINazwisko, dopKlubu, narzKlubu } from "./odmiana";
++
++export const SZANSA_KOLEJKI = 0.012, MAX_NA_KLUB = 2, PREMIA_PENSJI = 1.15;
++
++const klubRynku = (k: Klub | undefined) => !!k && !k.rezerwaDla && !k.pozaLiga && !k.pozaPiramida && !k.wycofany;
++const prog = (poziom: number) => { const [a, b] = zakresUmiej(poziom); return a + (b - a) * 0.4; };
++
++/** Raz na kolejkę: kluby AI podpisują umowy wstępne z zawodnikami w ostatnich 6 miesiącach umowy. Zwraca liczbę nowych umów. */
++export function umowyWstepneAI(s: StanGry, test?: { mnoznik: number; tylko: Set<string> }): number { // test — tylko scripts/umowy-wstepne
++  if (!s.mojKlub || s.koniecSezonu) return 0;
++  const r = rng(`umowaWstepnaAI|${s.sezon}|${s.kolejka}|${s.licznikDni ?? 0}`);
++  const chron = chronieniZawodnicy(s);
++  const postac = s.karieraZawodnika?.zawodnikId;
++  const kupcy = Object.values(s.kluby).filter((k) => k.id !== s.mojKlub && klubRynku(k)).sort((a, b) => (a.id < b.id ? -1 : 1));
++  const zajete = new Map<string, number>();
++  for (const z of Object.values(s.zawodnicy)) if (z.przyszlyKlub) zajete.set(z.przyszlyKlub.klubId, (zajete.get(z.przyszlyKlub.klubId) ?? 0) + 1);
++  const kand = Object.values(s.zawodnicy)
++    .filter((z) => z.id !== postac && !chron.has(z.id) && !z.macierzysty && !z.test && z.wiek >= 18 && z.kontraktTyp !== "amator"
++      && klubRynku(z.klubId ? s.kluby[z.klubId] : undefined) && (!test || test.tylko.has(z.id)) && !oknoUmowyWstepnej(s, z))
++    .sort((a, b) => (a.id < b.id ? -1 : 1));
++  let ile = 0;
++  for (const z of kand) {
++    const stary = s.kluby[z.klubId!];
++    const zly = (z.morale ?? 60) < 40 || (z.relacja ?? 60) < 35;
++    if (r.f() >= SZANSA_KOLEJKI * (test?.mnoznik ?? 1) * (zly ? 2 : 1)) continue;
++    const pasuja = kupcy.filter((k) => k.id !== stary.id && k.poziom <= stary.poziom && k.poziom >= stary.poziom - 1 && (zajete.get(k.id) ?? 0) < MAX_NA_KLUB
++      && z.umiej >= prog(k.poziom) && !(z.realny && klubGenerowany(k)));
++    if (!pasuja.length) continue;
++    const k = pasuja[Math.floor(r.f() * pasuja.length)];
++    const lata = dlugoscKontraktu(k.poziom, false, z.wiek + 1);
++    const pensja = Math.max(5, Math.round(pensjaDla(z.umiej, k.poziom, s) * PREMIA_PENSJI / 10) * 10);
++    const prowizja = z.agent ? prowizjaAgentaDla(z.agent, pensja, lata, { wiek: z.wiek, kontraktTyp: kontraktTyp(k.poziom) }) : 0;
++    if (k.kasa < prowizja + pensja * 10) continue;
++    k.kasa -= prowizja;
++    const warunki: WarunkiKontraktu = { pensja, lata, premia: 0, bonusGol: 0, bonusMecz: 0, klauzula: 0, rola: "rotacja" };
++    z.przyszlyKlub = { klubId: k.id, warunki, prowizja, od: s.sezon * 100 + s.kolejka };
++    zajete.set(k.id, (zajete.get(k.id) ?? 0) + 1); ile++;
++    if (stary.id === s.mojKlub)
++      wiadomosc(s, `✍️ ${imieINazwisko(z)} podpisał umowę wstępną z ${narzKlubu(k.nazwa)} — kontrakt z Wami kończy się po sezonie, więc latem odejdzie za darmo.${s.karieraZawodnika ? "" : " Nowej umowy z Wami już nie podpisze."}`);
++  }
++  return ile;
++}
++
++/** Realizacja umowy wstępnej klubu AI na przełomie sezonu (wołane z realizujUmowyWstepne). */
++export function realizujUmoweWstepnaAI(s: StanGry, z: Zawodnik, klubId: string, w: WarunkiKontraktu): boolean {
++  const nowy = s.kluby[klubId];
++  if (!nowy || nowy.wycofany || z.klubId === klubId || z.macierzysty) return false; // klub wycofany z rozgrywek — umowa wstępna upada (MODEL); zmiana ligi/statusu jej nie unieważnia
++  if (z.klubId && z.kontraktDo > s.sezon) return false; // zawodnik ma już nowszą umowę — umowa wstępna bezprzedmiotowa (MODEL)
++  const stary = z.klubId ? s.kluby[z.klubId] : undefined;
++  if (stary) stary.zawodnicy = stary.zawodnicy.filter((x) => x !== z.id);
++  s.wolni = s.wolni.filter((x) => x !== z.id);
++  if (stary && stary.id === s.mojKlub) {
++    s.taktyka.sklad = s.taktyka.sklad.filter((x) => x !== z.id);
++    wiadomosc(s, `✈️ ${imieINazwisko(z)} odchodzi za darmo do ${dopKlubu(nowy.nazwa)} na mocy umowy wstępnej (kontrakt wygasł).`);
++  }
++  z.klubId = nowy.id; if (!nowy.zawodnicy.includes(z.id)) nowy.zawodnicy.push(z.id);
++  przejscieDoKlubu(s, z, nowy.nazwa); zapiszTransfer(s, z, stary?.nazwa, nowy.nazwa, "umowaWstepna");
++  z.pensja = w.pensja; z.kontraktTyp = kontraktTyp(nowy.poziom); z.kontraktDo = koniecUmowy(s, w.lata, z.wiek);
++  premieUmowyAI(s, z, nowy);
++  delete z.klauzula; z.wystawiony = undefined; z.prosiOTransfer = false;
++  nadajNumerNowemu(s, nowy, z);
++  return true;
++}

@@ -23,6 +23,7 @@ export interface Odprawa {
   ostatnie: MeczOdprawy[];
   gwiazda?: { nazwisko: string; opis: string };
   silaWzgl: number;
+  bezKadry?: boolean; // rywal bez kadry w świecie gry (6.1g) — bez porównania sił
 }
 
 /** Ostatnie mecze ligowe klubu (najnowszy pierwszy). */
@@ -53,7 +54,7 @@ export function odprawaPrzedmeczowa(s: StanGry, rywal?: { klubId: string; uSiebi
   const o = obsadaSfg(s, xi, nasi, undefined, s.kluby[r.klubId].poziom);
   const mocne: string[] = [], slabe: string[] = [];
   if (a.silaWzgl <= -3) mocne.push(`Silniejsza kadra (średnio o ${Math.abs(a.silaWzgl).toFixed(1).replace(".", ",")} pkt).`); else if (a.silaWzgl >= 3) slabe.push(`Słabsza kadra (średnio o ${a.silaWzgl.toFixed(1).replace(".", ",")} pkt).`);
-  if (a.slabyWPowietrzu) slabe.push("Przegrywa w powietrzu — rożne i dośrodkowania to nasza szansa."); else mocne.push("Mocny w powietrzu — uważać przy stałych fragmentach.");
+  if (a.slabyWPowietrzu) slabe.push("Przegrywa w powietrzu — rożne i dośrodkowania to nasza szansa."); else if (!a.bezKadry) mocne.push("Mocny w powietrzu — uważać przy stałych fragmentach.");
   if (a.wolniObroncy) slabe.push("Wolni obrońcy — piłki za plecy linii obrony.");
   if (a.slabyBramkarz) slabe.push("Słabszy bramkarz — strzały z dystansu.");
   if (a.slabaStrona) slabe.push(`Słabsza ${a.slabaStrona === "lewa" ? "lewa" : "prawa"} flanka rywala.`);
@@ -77,5 +78,6 @@ export function odprawaPrzedmeczowa(s: StanGry, rywal?: { klubId: string; uSiebi
     mocne, slabe, wykonawcy: wyk, ostatnie: ostatnieMecze(s, r.klubId),
     gwiazda: gw && raport ? { nazwisko: imieINazwisko(gw), opis: rel(gw, ["przysp", "szyb"]) > 0.2 ? "szybki — nie zostawiać mu miejsca za plecami" : rel(gw, ["dryb", "tech"]) > 0.2 ? "drybler — podwajać krycie" : "groźny w polu karnym — krycie blisko" } : undefined,
     silaWzgl: a.silaWzgl,
+    ...(a.bezKadry ? { bezKadry: true } : {}),
   };
 }

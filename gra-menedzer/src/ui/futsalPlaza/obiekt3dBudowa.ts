@@ -168,7 +168,7 @@ export function zbudujObiektFP(o: Obiekt, lekka = false): { scena: THREE.Group; 
       gp.setAttribute("color", new THREE.Float32BufferAttribute(kol, 3)); gp.computeVertexNormals(); return gp; };
     pod.geometry.dispose(); pod.geometry = plat(mL, mS, lekka ? 0.8 : 0.3, 0, 0.4); pod.position.y = -0.012; (pod.material as THREE.MeshPhysicalMaterial).vertexColors = true; pod.receiveShadow = true; // pas plaży (rzadziej), minimalnie niżej
     const bw = L + 12, bh = S + 12; const mBo = materialNawierzchni("plaza", bw, bh, lekka, { piasek: pa?.piasek, ziarno: strumien(proj.ziarno, "tekstura").z(), boisko: { L, S, cx: 0, cz: 0 } }); mBo.vertexColors = true;
-    const boisko = new THREE.Mesh(plat(bw, bh, lekka ? 0.35 : 0.08), mBo); boisko.receiveShadow = true; boisko.rotation.x = -Math.PI / 2; boisko.name = "piasekBoiska"; g.add(boisko); }
+    const boisko = new THREE.Mesh(plat(bw, bh, lekka ? 0.35 : 0.13), mBo); boisko.receiveShadow = true; boisko.rotation.x = -Math.PI / 2; boisko.name = "piasekBoiska"; g.add(boisko); }
   pod.rotation.x = -Math.PI / 2; g.add(pod); let linie = 0; const dodaj = (m: THREE.Mesh) => { g.add(m); linie++; };
   if (hala && typeof document !== "undefined") { // mapa światła podłogi: plamy pod oprawami, spadek ku ścianom, zacienienie pod trybunami (pseudo-AO) — MODEL
     const c = document.createElement("canvas"); c.width = 1024; c.height = Math.max(64, Math.round(1024 * mS / mL)); const x = c.getContext("2d")!; const px = c.width / mL; const X0 = (wx: number) => (wx + mL / 2) * px, Z0 = (wz: number) => (wz - zOff + mS / 2) * px;
@@ -216,7 +216,7 @@ export function zbudujObiektFP(o: Obiekt, lekka = false): { scena: THREE.Group; 
     const ar = zbudujArene(o, lekka, (x, z) => wysPiasku(x, z, L, S), pa!); g.add(ar.grupa); g.userData.mgla = ar.grupa.userData.mgla; arenaRzedy = ar.rzedy; // trybuny tymczasowe, bandy, siatki, niebo i morze (arena3d.ts)
   }
   const rzedy = hala ? hala.wariant.boki.reduce((a, b) => a + b.rzedy, 0) : arenaRzedy;
-  if (!fut && !lekka) g.traverse((ob) => { const m = ob as THREE.Mesh; if (m.isMesh && !["piasekBoiska", "grunt", "morze", "jezioro", "niebo"].includes(m.name) && m.geometry && (m.geometry.boundingSphere ?? (m.geometry.computeBoundingSphere(), m.geometry.boundingSphere))!.radius < 60) m.castShadow = true; }); // cienie słońca (trybuny, bramki, maszty, kibice)
+  if (!fut && !lekka) g.traverse((ob) => { const m = ob as THREE.Mesh; if (m.isMesh && !["kibiceFP", "piasekBoiska", "grunt", "morze", "jezioro", "niebo"].includes(m.name) && m.geometry && (m.geometry.boundingSphere ?? (m.geometry.computeBoundingSphere(), m.geometry.boundingSphere))!.radius < 60) m.castShadow = true; }); // cienie słońca (trybuny, bramki, maszty); tłum bez cieni — rysowałby się dwa razy
   g.userData.cienie = !fut && !lekka;
   const sc = scalStatyczne(g); // statyczna geometria → jedna siatka na materiał (mniej wywołań rysowania)
   if (fut && o.herbSrodka) g.add(herbKolaSrodkowego(o.herbSrodka, PRZEPIS_1.futsal.koloSrodkowe)); // po scaleniu: nazwana, przezroczysta, tekstura ładowana później

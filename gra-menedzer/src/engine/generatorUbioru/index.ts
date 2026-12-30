@@ -18,7 +18,7 @@
 import { zrodloUbioru } from "./zrodla";
 import { wyborSprzetu, type WyborTejpow } from "../wygladOsoby"; // 2.0.0/P21: wybory z edytora wyglądu (kreator zawodnika — zakładka „Sprzęt”)
 import { h32, jasnosc, roznica } from "./wspolne";
-import { kolorRekawiczekPola, kolorRekawicBramkarza, widocznePrzyDloni } from "./rekawiczki";
+import { kontrastRekawiczek, KONTRAST_REKAWICZEK, kolorRekawiczekPola, kolorRekawicBramkarza, widocznePrzyDloni } from "./rekawiczki";
 import { kontrolaOchraniaczy } from "../kompletMeczowy/kontrolaOchraniaczy";
 import { nogiZawodnika, przepisKoloruSkarpet, type NogiZawodnika, type StylSkarpet } from "../kompletMeczowy/getry";
 import { rekawiceZRejestru, czasSprzetu, MARKI } from "../generatorKorkow";
@@ -30,6 +30,7 @@ export * from "./rekawiczki";
 export * from "./czapkaZimowa";
 export * from "./krew"; // 1.19 C: zapasowa koszulka przy krwawiącej ranie
 export * from "./akredytacje"; // 1.19 C: akredytacje na smyczy (UEFA, kadry)
+export * from "./maska"; // 2.2.0: maska ochronna po urazie nosa
 export * from "./gps"; // 1.19 C: kamizelka GPS pod koszulką
 
 export type RolaUbioru = "pole" | "bramkarz" | "rezerwowy" | "rezerwowyBramkarz" | "rozgrzewka" | "trening" | "portret";
@@ -43,6 +44,7 @@ export interface WarunkiUbioru {
   /** klucz meczu/dnia (determinizm kontroli i drobnych zdarzeń) */ klucz?: string;
   /** szczebel rozgrywek (buty w niższych ligach) i nawierzchnia (korki AG/TF na sztucznej) — kompletMeczowy/getry.ts */ poziom?: number; nawierzchnia?: "naturalna" | "sztuczna";
   /** nisko stojące, oślepiające słońce (pogodaUbioruMeczu: pogodnie, wysokość słońca 2–35°) — bramkarz może założyć czapkę z daszkiem (IFAB 4.4) */ slonceNisko?: boolean;
+  /** 2.2.0: mecz w hali — bramkarz futsalu bywa w długich spodniach niezależnie od temperatury (parady na parkiecie) */ hala?: boolean;
 }
 export interface StrojUbioru {
   koszulka: string; dodatek: string; wzor?: string; spodenki: string; getry: string;
@@ -66,7 +68,7 @@ export interface Ubior {
   /** kroj: okrągły dekolt (wystaje kilka mm nad kołnierzem) albo golf (wysoki kołnierz pod szyją) — łatka 1.6.2 */ termo: { kolor: string; kroj?: KrojTermo; /** 1.6.3: producent z umowy klubu */ marka?: string } | null;
   lajkry: { kolor: string; dlugosc: DlugoscLajkr; /** 1.6.3: producent z umowy klubu */ marka?: string } | null;
   spodnieBramkarza: { kolor: string; /** 2.1.11: producent z umowy klubu (jak termo i lajkry) */ marka?: string } | null;
-  rekawiczki: { kolor: string; bramkarskie: boolean; /** 1.6.3: pasek mankietu */ akcent?: string; /** lateks wnętrza dłoni */ dlon?: string; /** napis na rzepie (personalizacja z DNA; null — tylko logo marki) */ napis?: string | null; /** 1.6.3: marka (znak zawsze na rękawicy) */ marka?: string;
+  rekawiczki: { kolor: string; bramkarskie: boolean; /** 1.6.3: pasek mankietu */ akcent?: string; /** lateks wnętrza dłoni */ dlon?: string; /** napis na rzepie (personalizacja z DNA; null — tylko logo marki) */ napis?: string | null; /** 1.6.3: marka (znak zawsze na rękawicy) */ marka?: string; /** 2.2.0: krój i detale pary z rejestru (bramkarskie) */ kroj?: import("../generatorKorkow/akcesoria").KrojRekawic; detale?: import("../generatorKorkow/akcesoria").DetaleRekawic;
     /** 1.6.3: model z linii marki, wzór silikonowego chwytu (0–7), kolor chwytu, odcisk pary */ model?: string; chwyt?: number; kolorChwytu?: string; odcisk?: string } | null;
   /** czapka z daszkiem bramkarza w razącym słońcu (IFAB Prawo 4.4: bramkarz może nosić czapkę; miękka, bez twardych elementów);
    *  1.19 C: czapka zimowa (dzianina) w mrozie — z nawyku zawodnika, czarna (Przepis 4.4: nakrycie głowy czarne albo w głównym
@@ -83,6 +85,7 @@ export interface Ubior {
   /** komin dozwolony TYLKO poza grą (ławka, rozgrzewka w mrozie) — na boisku zakaz (IFAB 2011) */ kominNaLawce?: boolean;
   /** getry (wariant), taśma, nagolenniki, buty — kompletMeczowy/getry.ts */ nogi?: NogiZawodnika;
   /** numery/nazwiska drużyny wg szczebla (kompletMeczowy/nadruki.ts) — gdy znane z budowy stroju meczu */ nadruki?: NadrukiDruzyny;
+  /** 2.2.0: maska ochronna po złamaniu nosa (nadaje scena z maskaZawodnika — zależy od dnia gry) */ maska?: import("./maska").MaskaOchronna | null;
   /** wierzch rezerwowego (parka/kurtka/przeciwdeszczowa/bluza/bezrękawnik, z herbem) albo znacznik na rozgrzewce */ wierzch: Wierzch | null;
   /** drobiazgi na ławce: ręcznik i bidon w upale, koc w mrozie */ akcesoria: ("recznik" | "bidon" | "koc")[];
   /** preferencja zawodnika (dla opisu): zmarzluch / twardziel / zwykly */ typ: "zmarzluch" | "twardziel" | "zwykly";
@@ -229,21 +232,15 @@ export function producentOdziezy(st: StrojUbioru): string {
 export function markaOdziezyKlubu(_osoba: OsobaUbioru, _w: Pick<WarunkiUbioru, "poziom">, st: StrojUbioru): { marka: string } {
   return { marka: producentOdziezy(st) };
 }
-/** 1.19 C: rodzaj personalizacji rzepu — nazwisko, imię, inicjały („J.K.”) albo inicjały z numerem („JK 1”); stały z DNA. */
-export type RodzajRzepu = "nazwisko" | "imie" | "inicjaly" | "inicjalyNumer";
+/** 2.2.0 (zasada gracza 29.12): na rzepie ZAWSZE imię albo nazwisko bramkarza — stały wybór z DNA (nazwisko ~2/3). Dawne inicjały i puste rzepy
+ *  wycofane. Pełny napis z polskimi znakami; długi zwęża rysownik tekstury (bielizna3d), nie jest ucinany. */
+export type RodzajRzepu = "nazwisko" | "imie";
 export function rodzajRzepu(o: OsobaUbioru): RodzajRzepu {
-  const x = u(o, "rzepTyp"), im = !!(o.imie ?? "").trim(), naz = !!(o.nazwisko ?? "").trim();
-  if (im && naz && x >= 0.72) return o.numer != null && x >= 0.9 ? "inicjalyNumer" : "inicjaly"; // ~28% inicjały (w tym ~10% z numerem)
-  return x < 0.3 && im ? "imie" : naz ? "nazwisko" : "imie";
+  const im = !!(o.imie ?? "").trim(), naz = !!(o.nazwisko ?? "").trim();
+  return im && (!naz || u(o, "rzepTyp") < 0.35) ? "imie" : "nazwisko";
 }
-export function napisRzepu(o: OsobaUbioru, poziom?: number): string | null {
-  const naz = (o.nazwisko ?? "").trim(), im = (o.imie ?? "").trim(); if (!naz && !im) return null;
-  const p = poziom ?? 4; if (u(o, "rzepBrak") < (p <= 1 ? 0.12 : p <= 4 ? 0.2 : 0.32)) return null;
-  const r = rodzajRzepu(o);
-  // inicjały: pierwsza litera imienia i nazwiska (nazwisko dwuczłonowe — obu członów: „J.K-W.”)
-  const ini = () => `${im[0]}.${naz.split("-").map((c) => c.trim()[0]).filter(Boolean).join("-")}.`.toLocaleUpperCase("pl");
-  const t = (r === "inicjaly" ? ini() : r === "inicjalyNumer" ? `${ini().replace(/\./g, "")} ${o.numer}` : r === "imie" ? im : naz || im).toLocaleUpperCase("pl");
-  return t.length > 13 ? t.slice(0, 13) : t;
+export function napisRzepu(o: OsobaUbioru, _poziom?: number): string | null {
+  const t = (rodzajRzepu(o) === "imie" ? o.imie : o.nazwisko ?? "")?.trim().replace(/\s+/g, " "); return t ? t.toLocaleUpperCase("pl") : null;
 }
 export function ubiorZawodnika(osoba: OsobaUbioru, w: WarunkiUbioru, st: StrojUbioru, rola: RolaUbioru = "pole"): Ubior {
   const T = temperaturaOdczuwalna(w);
@@ -259,7 +256,10 @@ export function ubiorZawodnika(osoba: OsobaUbioru, w: WarunkiUbioru, st: StrojUb
   // ——— warstwa na ręce: długi rękaw koszulki meczowej albo termo pod krótkim ———
   let rekaw: "krotki" | "dlugi" = "krotki"; let termo: Ubior["termo"] = null;
   const pWarstwy = upal ? 0 : T0 < 0 ? 1 : T0 < 5 ? 0.9 : T0 < 10 ? 0.4 : T0 < 14 ? 0.08 : 0;
-  if (br) { rekaw = !upal && (T0 < 22 || u(osoba, "brRekaw") < 0.35) && u(osoba, "brRekaw") < 0.85 ? "dlugi" : "krotki"; if (rekaw === "krotki" && pWarstwy > 0 && u(osoba, "warstwa") < pWarstwy) termo = { kolor: kt }; }
+  // 2.2.0 hala: bramkarz futsalu najczęściej w krótkiej koszulce na ciasnym długim termo (nagrania futsalu), reszta w długim rękawie albo krótkim; udziały MODEL.
+  // Termo w kolorze koszulki, jeden kolor (FIFA Futsal Laws of the Game 2025-26, Law 4 pkt 3 „Undershirts”)
+  if (br && w.hala) { const x = u(osoba, "brRekaw"); rekaw = x < 0.3 ? "dlugi" : "krotki"; if (x >= 0.3 && x < 0.85) termo = { kolor: kt }; }
+  else if (br) { rekaw = !upal && (T0 < 22 || u(osoba, "brRekaw") < 0.35) && u(osoba, "brRekaw") < 0.85 ? "dlugi" : "krotki"; if (rekaw === "krotki" && pWarstwy > 0 && u(osoba, "warstwa") < pWarstwy) termo = { kolor: kt }; }
   else if (wybR === "krotki") { /* P21: wybór gracza „krótki zawsze” — bez długiego rękawa i bez termo */ }
   else if (wybR === "dlugi" && !upal) rekaw = "dlugi"; // P21: wybór gracza — długi rękaw (poza upałem)
   else if (wybR === "termo" && !upal && w.temp < 24) termo = { kolor: kt }; // P21: wybór gracza — termo pod krótkim (poza ciepłymi dniami)
@@ -281,13 +281,14 @@ export function ubiorZawodnika(osoba: OsobaUbioru, w: WarunkiUbioru, st: StrojUb
     lajkry = { kolor: kl, dlugosc: dl };
   }
   // ——— bramkarz: spodnie dresowe w mrozie (IFAB 4.4) ———
-  const spodnieBramkarza = br && !upal && T0 < 3 && u(osoba, "brSpodnie") < 0.45 ? { kolor: kl } : null;
+  // 2.2.0 hala: spodnie dozwolone (FIFA Futsal Laws of the Game 2025-26, Law 4: „Goalkeepers may wear trousers”) — nawyk 40% osób (MODEL)
+  const spodnieBramkarza = br && !upal && (w.hala ? u(osoba, "brSpodnie") < 0.4 : T0 < 3 && u(osoba, "brSpodnie") < 0.45) ? { kolor: kl } : null;
   if (spodnieBramkarza) { lajkry = null; uwagi.push("bramkarz w spodniach dresowych"); } // IFAB 4.4
   // ——— rękawiczki ———
   let rekawiczki: Ubior["rekawiczki"] = null;
   // kolor rękawiczek dobierany niżej (po wierzchu rezerwowego): zawsze wyraźnie inny niż widoczny rękaw / termo / rękaw bluzy
   const rekBr = br && rola !== "rezerwowyBramkarz" ? rekawiceZRejestru({ id: osoba.id, dna: osoba.dna, wiek: osoba.wiek, poziom: w.poziom, bramkarz: true }, { sezon: czasSprzetu().sezon }) : null; // generatorKorkow: marka, krój i kolor rękawic z DNA
-  if (rekBr) rekawiczki = { kolor: rekBr.kolor, bramkarskie: true, akcent: rekBr.akcent, dlon: rekBr.dlon, napis: napisRzepu(osoba, w.poziom), marka: rekBr.marka.nazwa };
+  if (rekBr) rekawiczki = { kolor: rekBr.kolor, bramkarskie: true, akcent: rekBr.akcent, dlon: rekBr.dlon, napis: napisRzepu(osoba, w.poziom), marka: rekBr.marka.nazwa, kroj: rekBr.kroj, detale: rekBr.detale };
   else if (wyb.rekawiczki !== "nigdy") { // P21: „nigdy” — bez rękawiczek w każdej pogodzie; „od jesieni” — już od chłodu (< 14°C odczuwalnie)
     const pR = upal ? 0 : T0 < 0 ? 0.85 : T0 < 5 ? 0.6 : T0 < 10 ? 0.22 : 0;
     if (u(osoba, "rekawiczki") < pR || (nz.rekawiczkiWczesnie && !upal && T0 < 12) || (wyb.rekawiczki === "jesien" && !upal && T < 14)) rekawiczki = { kolor: "#111111", bramkarskie: false, marka: producentOdziezy(st) }; }
@@ -317,7 +318,12 @@ export function ubiorZawodnika(osoba: OsobaUbioru, w: WarunkiUbioru, st: StrojUb
   if (rekawiczki) { // widoczne przy dłoni: rękaw koszulki (długi albo krótki), termo pod spodem, rękaw wierzchu (bluza, kurtka, parka)
     const widoczne = widocznePrzyDloni({ koszulka: { kolorRekawa: kr }, termo, wierzch });
     const wk = wyb.rekawiceKolor, pref = wk === "jaskrawe" ? ["#d7ff1f", "#ff7a00", "#00c8e6", "#ff2d6f"] : wk === "czarne" ? ["#111111"] : wk === "biale" ? ["#f2f2f2"] : wk === "barwy" ? [st.dodatek, st.koszulka] : [];
-    rekawiczki.kolor = rekBr ? kolorRekawicBramkarza(rekBr, widoczne, pref) : kolorRekawiczekPola(u(osoba, "rekKol"), widoczne, roznica(st.dodatek, kr) > 60 ? st.dodatek : st.koszulka);
+    // 2.2.0: para bramkarza jest stała — gdy wierzch zlewa się z rękawem, druga wersja TEGO SAMEGO modelu (wierzch i mankiet zamienione kolorami),
+    // dopiero gdy i ona się zlewa — dawny dobór koloru
+    // (kolor z kreatora zawodnika ma pierwszeństwo — jak dotąd)
+    const pasuje = (c: string) => kontrastRekawiczek(c, widoczne) >= KONTRAST_REKAWICZEK, zam = rekBr && !pref.length && !pasuje(rekBr.kolor) ? (["mankiet", "czubki", "szew", "pasek"] as const).find((p) => pasuje(rekBr.detale[p])) : undefined;
+    if (rekBr && zam) { rekawiczki.kolor = rekBr.detale[zam]; rekawiczki.detale = { ...rekBr.detale, [zam]: rekBr.kolor }; }
+    else rekawiczki.kolor = rekBr ? kolorRekawicBramkarza(rekBr, widoczne, pref) : kolorRekawiczekPola(u(osoba, "rekKol"), widoczne, roznica(st.dodatek, kr) > 60 ? st.dodatek : st.koszulka);
     if (!rekBr) { // 1.6.3: zimowe zawodnika — linia producenta stroju, wariant z DNA (model, ściągacz, silikonowy chwyt)
       const CH = ["#9e9e9e", "#e53935", "#fdd835", "#1e88e5", "#43a047", "#ffffff", "#111111", "#fb8c00", "#8e24aa", "#00acc1", "#d81b60", "#c0ca33"];
       const mdl = ["Termo", "Grip", "Thermo Pro", "Field", "Polar", "Warm Fit"][Math.floor(u(osoba, "rkModel") * 6)];
@@ -422,6 +428,7 @@ export function opisUbioru(ub: Ubior): string {
   // (three/bielizna3d.ciecieLajkr) — podpis „długie lajkry do kostki” przy gołym kolanie w oknie 360° był nieprawdą
   if (ub.lajkry) t.push(ub.lajkry.dlugosc === "krotkie" ? "krótkie lajkry" : "lajkry pod spodenkami");
   if (ub.spodnieBramkarza) t.push("spodnie bramkarskie");
+  if (ub.maska) t.push(ub.maska.rodzaj === "czarna" ? "czarna maska ochronna" : "przezroczysta maska ochronna");
   if (ub.czapka) t.push(ub.czapka.rodzaj === "zimowa" ? "czapka zimowa" : "czapka z daszkiem (słońce)");
   if (ub.rekawiczki && !ub.rekawiczki.bramkarskie) t.push("rękawiczki");
   if (ub.nogi) t.push(ub.nogi.getry.wariant === "zrolowane" ? "getry zrolowane" : ub.nogi.getry.wariant === "nadKolano" ? "getry nad kolano" : "getry do kolana");

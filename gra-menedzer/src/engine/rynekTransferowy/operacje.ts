@@ -3,6 +3,7 @@
 // obowiązek wykupu — także warunkowy, klauzula gry) w obie strony, wymiana zawodników z dopłatą, rozwiązanie umowy
 // (jednostronne albo za porozumieniem stron), odkup i pierwokup. Kluby AI odpowiadają po 1–2 dniach (przyjęcie,
 // kontroferta, odmowa) wg potrzeb kadrowych, budżetu szczebla i realiów polskiej piłki (rynekRealia, generatorRynku).
+import { resztaUmowy } from "../kontrakty/odszkodowanie";
 import { blokadaOdejsciaPolaka } from "../mecz"; // B3
 import { zlMies } from "../przepisyKadrowe/pensje"; // punkt 43 (#19): pensje w zł/mies.
 import { ekwiwalentKlubu } from "../sezon";
@@ -13,7 +14,7 @@ import { oknoSzczebla } from "../generatorRynku/okna";
 import { stanRynku } from "../generatorRynku/stan";
 import { jestAmatorem } from "../generatorRynku/amatorzy";
 import { bogatyKlub, miejsceWKadrze, realnyPozaCentralnym, realnyTransfer } from "../rynekRealia";
-import { cenaWywolawcza, ekwiwalentPZPN, latDoKonca, oknoOtwarte, oplataWypozyczenia, wiadomosc, wyplacOdsprzedaz, wypozyczDoKlubu, wypozyczDoSiebie, zadaniePlacowe, zwolnijZawodnika, zakonczWypozyczenieTeraz } from "../sezon";
+import { cenaWywolawcza, ekwiwalentPZPN, oknoOtwarte, oplataWypozyczenia, wiadomosc, wyplacOdsprzedaz, wypozyczDoKlubu, wypozyczDoSiebie, zadaniePlacowe, zwolnijZawodnika, zakonczWypozyczenieTeraz } from "../sezon";
 import { dlugoscKontraktu, koniecUmowy, kontraktTyp, nadajNumerNowemu, pensjaDla, przejscieDoKlubu, wartosc, zakresUmiej } from "../swiat";
 import { zapiszTransfer } from "../rejestrTransferow";
 import { autoSklad } from "../mecz";
@@ -431,7 +432,7 @@ export interface WarunkiRozwiazania { pelna: number; porozumienie: number; zgoda
 /** Rozwiązanie jednostronne (wypłata reszty kontraktu) albo za porozumieniem stron (niższa odprawa, jeśli zawodnik chce). */
 export function warunkiRozwiazania(s: StanGry, zId: string): WarunkiRozwiazania {
   const z = s.zawodnicy[zId]; if (!z) return { pelna: 0, porozumienie: 0, zgoda: false, opis: "" };
-  const pelna = z.kontraktTyp === "amator" ? 0 : z.pensja * (4 + latDoKonca(s, z) * 6);
+  const pelna = resztaUmowy(s, z); // P73: jednostronnie — pozostała wartość umowy (RSTP art. 17 ust. 1), zasądza izba
   const r = losStalyTr(`rozw|${z.id}|${s.sezon}`);
   const chceOdejsc = !!z.prosiOTransfer || z.morale < 40 || miejsceWKadrze(s, z) > 3;
   const frac = z.prosiOTransfer ? 0.3 : chceOdejsc ? 0.45 : z.wiek >= 32 ? 0.55 : 0.7;
@@ -442,10 +443,8 @@ export function warunkiRozwiazania(s: StanGry, zId: string): WarunkiRozwiazania 
 export function rozwiazZaPorozumieniem(s: StanGry, zId: string): string | null {
   const w = warunkiRozwiazania(s, zId); const m = moj(s);
   if (!w.zgoda) return "Zawodnik nie zgadza się na rozwiązanie za porozumieniem.";
-  const roznica = w.pelna - w.porozumienie;
-  m.kasa += roznica; // zwolnijZawodnika pobiera pełną odprawę — oddajemy różnicę
-  const b = zwolnijZawodnika(s, zId);
-  if (b) { m.kasa -= roznica; return b; }
+  const b = zwolnijZawodnika(s, zId, w.porozumienie); // odprawa uzgodniona — płatna od razu, bez roszczenia z art. 17
+  if (b) return b;
   const z = s.zawodnicy[zId];
   wiadomosc(s, `✂️ ${imieINazwisko(z)}: rozwiązanie umowy za porozumieniem stron — odprawa ${zl(w.porozumienie)} zamiast ${zl(w.pelna)}.`);
   return null;

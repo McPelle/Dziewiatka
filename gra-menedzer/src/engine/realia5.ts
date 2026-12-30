@@ -1,5 +1,7 @@
 // Lista 2 urealnień — partia 1: statut i uchwały PZPN o zawodnikach + regulaminy rozgrywek.
 // Wołane co tydzień z sezon.ts (zagrajKolejke, przed s.kolejka++). r = indeks właśnie rozegranej kolejki (0-based).
+import { zakazaniPrzeciwRywalowi } from "./przepisyKadrowe/wypozyczenia";
+import { zglosOdszkodowanie } from "./kontrakty/odszkodowanie";
 import { los, losInt, szansa, wybierz, zl, odm } from "./losuj";
 import { wpisKarieryOtwarty, naliczSezonDoKariery, tabelaLigi, przejscieDoKlubu, progCeluMiejsca } from "./swiat";
 import { wojKlubu } from "./regiony";
@@ -50,12 +52,13 @@ export function tydzienListy2(s: StanGry, r: number, n: number): string[] {
       { const o = wpisKarieryOtwarty(x); if (o) { naliczSezonDoKariery(x); o.do = s.sezon; } }
       k.zawodnicy = k.zawodnicy.filter((id) => id !== x.id);
       zapiszTransfer(s, x, k.nazwa, undefined, "rozwiazanie");
+      zglosOdszkodowanie(s, x, k.id, true); // P73: odszkodowanie dla zawodnika (RSTP art. 17 ust. 1 pkt ii) — decyzja izby po kilku tygodniach
       x.klubId = null; x.kontraktDo = s.sezon; s.wolni.push(x.id);
       s.taktyka.sklad = s.taktyka.sklad.filter((id) => id !== x.id);
       if (s.kapitan === x.id) s.kapitan = null;
       k.renoma = Math.max(0, k.renoma - 0.02);
       p.dlugTyg = 5;
-      out.push(`📜 ${imieINazwisko(x)} rozwiązał umowę z winy klubu (zaległości ponad 2 miesiące) i odchodzi jako wolny zawodnik. Izba ds. Rozwiązywania Sporów PZPN może dodatkowo zasądzić zaległe pensje.`);
+      out.push(`📜 ${imieINazwisko(x)} rozwiązał umowę z winy klubu (zaległości ponad 2 miesiące) i odchodzi jako wolny zawodnik. Wystąpi do Izby ds. Rozwiązywania Sporów PZPN o odszkodowanie (pozostała wartość umowy).`);
     }
   }
 
@@ -401,7 +404,8 @@ export function tydzienListy2g(s: StanGry, r: number, n: number): string[] {
 
   // #191 Okna FIFA: przerwa reprezentacyjna w ligach centralnych (Ekstraklasa, I liga); niżej gra się normalnie.
   const okno = oknoFifa(r + 1, n, s.sezon);
-  if (okno && k.poziom === 1) // R044: przerwa w terminarzu Ekstraklasy (daty kolejek z oknami FIFA) out.push(`🌍 Przed nami okno FIFA (${okno}) — przerwa reprezentacyjna w ${k.poziom === 1 ? "Ekstraklasie" : "I lidze"}. Powołani zawodnicy jadą na zgrupowania kadr; klub ma obowiązek ich zwolnić.`);
+  if (okno && k.poziom === 1) // R044: przerwa w terminarzu Ekstraklasy (daty kolejek z oknami FIFA)
+    out.push(`🌍 Przed nami okno FIFA (${okno}) — przerwa reprezentacyjna w ${k.poziom === 1 ? "Ekstraklasie" : "I lidze"}. Powołani zawodnicy jadą na zgrupowania kadr; klub ma obowiązek ich zwolnić.`);
 
   // #193 Ocena pracy trenera przez zarząd po rundzie jesiennej.
   if (r === pol - 1 && p.polowa !== s.sezon && w) {
@@ -474,13 +478,13 @@ const SASIAD: Partial<Record<string, [string, string]>> = {
   LUB: ["Niemiec", "niemieckim"], ZZPN: ["Niemiec", "niemieckim"], POD: ["Litwy", "litewskim"], // WM: granica z obwodem królewieckim — sparingi z klubami rosyjskimi zawieszone (UEFA/FIFA od 2022)
 };
 
-/** Przed kolejką: #13 wypożyczony nie gra przeciw klubowi macierzystemu (standardowa klauzula umowy wypożyczenia). */
+/** Przed kolejką: #13 wypożyczony nie gra przeciw klubowi macierzystemu, jeśli umowa wypożyczenia ma taką klauzulę (P79). */
 export function przedKolejkaListy2(s: StanGry): void {
   const k = s.kluby[s.mojKlub]; if (!k) return;
   const liga = s.ligi.find((l) => l.kluby.includes(k.id)); if (!liga) return;
   const para = liga.terminarz[s.kolejka]?.find(([a, b]) => a === k.id || b === k.id); if (!para) return;
   const rywal = para[0] === k.id ? para[1] : para[0];
-  for (const id of k.zawodnicy) { const z = s.zawodnicy[id]; if (z?.macierzysty === rywal && !s.niedostepni[id]) s.niedostepni[id] = "wypożyczony — umowa zakazuje gry przeciw klubowi macierzystemu"; }
+  for (const id of zakazaniPrzeciwRywalowi(s, k.id, rywal)) if (!s.niedostepni[id]) s.niedostepni[id] = "wypożyczony — umowa zakazuje gry przeciw klubowi macierzystemu"; // P79: klauzula umowy (przepisyKadrowe/wypozyczenia)
   // #144 student z innego miasta (trenuje tylko w weekendy) i #147 urlop tacierzyński — klasy amatorskie
   if (k.poziom >= 6) {
     const kand = k.zawodnicy.map((id) => s.zawodnicy[id]).filter((x) => x && !s.niedostepni[x.id]);

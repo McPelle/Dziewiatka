@@ -185,7 +185,8 @@ export function zbudujHale(o: { nazwa: string; dl: number; szer: number; pojemno
   // ——— tablica: ścienna albo kostka wideo nad środkiem (większe areny)
   const TB = teksturaTablicy("20:00"); const tw = TB.tex; g.userData.tablica = TB.rysuj; // przerysowanie przy zmianie wyniku / czasu
   const mEkr = new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffffff, emissiveMap: tw ?? undefined, emissiveIntensity: 1.4 }); const mObTab = new THREE.MeshStandardMaterial({ color: 0x15181c, roughness: 0.5 });
-  if ((B?.tablica ?? "scienna") === "kostka" && H >= 11) { const yk = H - 1.6; // kostka wideo pod dachem — tylko w wysokich halach const k = new THREE.Mesh(new RoundedBoxGeometry(4.4, 2.4, 4.4, 2, 0.06), mObTab); k.position.set(0, yk, 0); g.add(k);
+  if ((B?.tablica ?? "scienna") === "kostka" && H >= 11) { const yk = H - 1.6; // kostka wideo pod dachem — tylko w wysokich halach
+    const k = new THREE.Mesh(new RoundedBoxGeometry(4.4, 2.4, 4.4, 2, 0.06), mObTab); k.position.set(0, yk, 0); g.add(k);
     for (let i = 0; i < 4; i++) { const e = new THREE.Mesh(new THREE.PlaneGeometry(4, 2.1), mEkr); const a = (i * Math.PI) / 2; e.position.set(Math.sin(a) * 2.21, yk, Math.cos(a) * 2.21); e.rotation.y = a; g.add(e); }
     for (const [dx, dz] of [[-1.8, -1.8], [1.8, 1.8], [-1.8, 1.8], [1.8, -1.8]]) rura(V(dx, yk + 1.2, dz), V(dx * 0.3, H, dz * 0.3), 0.012); }
   else { const tab = new THREE.Mesh(new RoundedBoxGeometry(4.2, 1.7, 0.25, 2, 0.04), mObTab); tab.position.set(-X + 0.2, Math.min(H - 2, 6.5), 0); tab.rotation.y = Math.PI / 2; g.add(tab);
