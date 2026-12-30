@@ -2230,7 +2230,22 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
    "FANKLUB Starogard Gdański",
    "FANKLUB Sztum",
    "FANKLUB Tczew",
-   "FANKLUB Zblewo"
+   "FANKLUB Zblewo",
+   "FANKLUB Hamburg",
+   "FANKLUB Łęgowo",
+   "FANKLUB Leźno",
+   "FANKLUB Lisewo",
+   "FANKLUB Dziemiany",
+   "FANKLUB Straszyn",
+   "FANKLUB Żukowo",
+   "FANKLUB Frombork",
+   "FANKLUB Słupsk",
+   "FANKLUB Kwidzyn",
+   "FANKLUB Tuchom",
+   "FANKLUB Jantar",
+   "FANKLUB Różyny",
+   "FANKLUB Biała Piska",
+   "FANKLUB Iława"
   ],
   "kosy": [
    "Arka Gdynia",
