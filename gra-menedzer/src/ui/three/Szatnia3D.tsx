@@ -65,8 +65,8 @@ export function Szatnia3D({ s, klub, zawodnicy, kit, kitBr, nastroj, mowi, przed
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lekka ? 1 : 2)); renderer.setSize(W(), H());
     renderer.shadowMap.enabled = !lekka; renderer.toneMapping = THREE.ACESFilmicToneMapping;
     const scena = new THREE.Scene(); scena.background = new THREE.Color(0x1b1f24);
-    scena.add(new THREE.HemisphereLight(0xffffff, 0x404040, 0.7));
-    for (const x of [-2.5, 2.5]) { const l = new THREE.PointLight(0xfff1dd, 4, 12); l.position.set(x, 3.2, 0); l.castShadow = !lekka; scena.add(l); }
+    scena.add(new THREE.HemisphereLight(0xffffff, 0x8a857c, 1.9));
+    for (const x of [-2.5, 2.5]) { const l = new THREE.PointLight(0xfff1dd, 10, 14); l.position.set(x, 3.2, 0); l.castShadow = !lekka; scena.add(l); }
     const pod = new THREE.Mesh(new THREE.PlaneGeometry(14, 10), new THREE.MeshStandardMaterial({ color: 0x5a636b, roughness: 0.6 })); pod.rotation.x = -Math.PI / 2; pod.receiveShadow = true; scena.add(pod);
     // dywan z herbem klubu na środku
     const herbMat = new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true });
