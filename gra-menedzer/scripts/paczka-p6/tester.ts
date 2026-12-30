@@ -129,14 +129,15 @@ function czescD() {
   ok(drugiKolorOpaski("#ffffff") !== "#ffffff" && drugiKolorOpaski("#111111") !== "#111111", "drugi kolor opaski kontrastuje z pierwszym (biała, czarna)");
   ok(/nalozAkcesoriaPostaci\(md\.g\)/.test(czytaj("src/ui/three/zawodnik3d.ts")) && /nacieciaGetrow\(matGetry\)/.test(czytaj("src/ui/three/pilkarzModel.ts")), "akcesoria nakładane na model zawodnika (skóra, getry)");
   const bz = czytaj("src/ui/three/bielizna3d.ts");
-  ok(/#4a5059/.test(bz) && /wnZ/.test(bz), "rękawice: dwukolorowe (grip dłoni + akcent), silikonowe kropki na dłoni");
+  ok(/r\.dlon \?\? .*#4a5059/.test(bz) && /silikonowy chwyt na wnętrzu dłoni/.test(bz) && /mix\(c, uRkD \*[^;]*kr\)/.test(bz), "rękawice: dwukolorowe (grip dłoni + akcent), silikonowe kropki na dłoni");
 }
 
 // ——— E. Poprawki ———
 async function czescE() {
   console.log("\nE. Poprawki (rękawica, lekarz, flagi, „Do boju Polsko”, Widzew, Superpuchar)");
   const bz = czytaj("src/ui/three/bielizna3d.ts");
-  ok(/if \(tt < 0\.1965\) discard;/.test(bz), "rękawica bramkarza: dolna krawędź cięta gładko (bez zębów)");
+  // 2.2.0: brzeg to osobna bryła mankietu (rekawice3d.dodajMankiet), dłoń kończy się POD nią
+  ok(/dodajMankiet\(korzen/.test(bz) && /uRkMk\.x - 0\.0085 : 0\.226\)\) discard/.test(bz) && /export function dodajMankiet/.test(czytaj("src/ui/three/rekawice3d.ts")), "rękawica bramkarza: dolna krawędź cięta gładko (bez zębów)");
   ok(/q === md\.lekarz \? "siedziRekeSkrzyz" : "siedzi"/.test(czytaj("src/ui/three/Mecz3D.tsx")), "lekarz na ławce: ręce założone — palce nie wchodzą w spodnie");
   // flagi państw
   ok(krajZPodpisu("kadra|flagi|2026|Austria|gosci") === "Austria" && krajZPodpisu(undefined) === null, "podpis oprawy kadry → kraj rywala");

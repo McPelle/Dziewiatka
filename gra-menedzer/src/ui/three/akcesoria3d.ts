@@ -53,14 +53,14 @@ export function akcesoriaNaSkorze(m: THREE.Material, a: Akcesoria3D) {
   if (!u) {
     u = { uOpK: { value: new THREE.Color() }, uOpK2: { value: new THREE.Color() }, uOpR: { value: 0 }, uOpT: { value: 0 }, uKiK: { value: new THREE.Color() }, uKiM: { value: 0 }, uTpP: { value: 0 } };
     m.userData.akcesoriaU = u; const uu = u;
-    hak(m, "akcesoria3d2", (sh) => {
+    hak(m, "akcesoria3d3", (sh) => {
       Object.assign(sh.uniforms, uu);
       sh.vertexShader = sh.vertexShader.replace("#include <common>", `#include <common>\nvarying vec3 vAkP; uniform float uOpR; uniform float uOpT;\n${GLSL_RAMIE}`)
         .replace("#include <begin_vertex>", `#include <begin_vertex>
 vAkP = position;
 if (uOpR > 0.5 && abs(position.x) > 0.2) { // opaska: 3–5 mm nad skórą/termo (frotka grubsza), tylko na wybranym nadgarstku
   float sOp = position.x > 0.0 ? 1.0 : 2.0; float rr, aa; float tt = bzRamie(position, rr, aa);
-  if ((uOpR > 2.5 || abs(uOpR - sOp) < 0.5) && tt > 0.142 && tt < 0.19 && rr < 0.07) transformed += objectNormal * (uOpT > 0.5 ? 0.0022 : 0.0045) * smoothstep(0.142, 0.146, tt) * (1.0 - smoothstep(0.186, 0.19, tt));
+  if ((uOpR > 2.5 || abs(uOpR - sOp) < 0.5) && tt > 0.142 && tt < 0.19 && rr < 0.07) transformed += normal * (uOpT > 0.5 ? 0.0022 : 0.0045) * smoothstep(0.142, 0.146, tt) * (1.0 - smoothstep(0.186, 0.19, tt));
 }`);
       sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vAkP; uniform vec3 uOpK; uniform vec3 uOpK2; uniform float uOpR; uniform float uOpT; uniform vec3 uKiK; uniform float uKiM; uniform float uTpP;\n${GLSL_RAMIE}`)
         .replace("#include <alphamap_fragment>", `#include <alphamap_fragment>

@@ -57,19 +57,20 @@ export class Zapis {
       b.fromBufferAttribute(P, j).addScaledVector(_n.fromBufferAttribute(norm, j), 0.01); if (sk) { _o.fromBufferAttribute(P, j); sk.applyBoneTransform(j, _o); sk.applyBoneTransform(j, b); b.sub(_o); } else b.sub(_o.fromBufferAttribute(P, j));
       a.applyMatrix4(M).multiplyScalar(k); b.transformDirection(M);
       p[i * 3] = a.x - P.getX(j); p[i * 3 + 1] = a.y + dy - P.getY(j); p[i * 3 + 2] = a.z + dz - P.getZ(j); n[i * 3] = b.x - norm.getX(j); n[i * 3 + 1] = b.y - norm.getY(j); n[i * 3 + 2] = b.z - norm.getZ(j); }
+    for (let i = 0; i < p.length; i++) if (!Number.isFinite(p[i]) || Math.abs(p[i]) > 6) { zepsute++; p[i] = 0; } // jeden rozjechany wierzchołek zasłania cały kadr
     this.dp.push(p); this.dn.push(n);
   }
   get ostatniaPoza(): Float32Array { return this.dp[this.dp.length - 1]; }
   gotowe(): THREE.BufferGeometry { const g = this.geo; g.morphTargetsRelative = true; g.morphAttributes.position = this.dp.map((x) => new THREE.BufferAttribute(x, 3)); g.morphAttributes.normal = this.dn.map((x) => new THREE.BufferAttribute(x, 3)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 3); return g; }
 }
-const _n = new THREE.Vector3(), _o = new THREE.Vector3();
+const _n = new THREE.Vector3(), _o = new THREE.Vector3(); let zepsute = 0;
 
 /** Spód ud i pośladków na krzesełku względem punktu miejsca (ta sama wysokość co dotychczasowy tłum) — tu siada model. */
 const SIEDZISKO = { y: -0.0473, z: -0.0095 } as const;
 
 /** Materiał zawodnika + nocne światło trybuny (to samo co tłum: kibic3d uNocWys3 × uRozbl3). Kopia — materiały postaci bywają wspólne. */
 function materialNaTrybunie(m: THREE.Material, d: DaneMaterialuKibica, przygas: THREE.Color, gora = false): THREE.Material {
-  const ud = m.userData; m.userData = {}; const k = m.clone(); m.userData = ud; k.userData = ud; { const c = (k as THREE.MeshStandardMaterial).color; if (c) c.setRGB(c.r * Math.sqrt(przygas.r), c.g * Math.sqrt(przygas.g), c.b * Math.sqrt(przygas.b)); } // pierwiastek: materiał postaci jest ciemniejszy od Lamberta tłumu
+  const ud = m.userData; m.userData = {}; const k = m.clone(); m.userData = ud; k.userData = ud; { const dm = (m as { defines?: Record<string, unknown> }).defines; if (dm) (k as { defines?: Record<string, unknown> }).defines = { ...dm }; } /* MeshStandardMaterial.copy gubi własne defines (SKORA_4K): shader skóry się nie kompilował — czarna hala */ { const c = (k as THREE.MeshStandardMaterial).color; if (c) c.setRGB(c.r * Math.sqrt(przygas.r), c.g * Math.sqrt(przygas.g), c.b * Math.sqrt(przygas.b)); } // pierwiastek: materiał postaci jest ciemniejszy od Lamberta tłumu
   k.onBeforeCompile = (s, r) => { m.onBeforeCompile(s, r); s.uniforms.uCienB = U_CIEN; s.uniforms.uNocWysB = d.uNocWys; s.uniforms.uRozblB = d.uRozbl;
     s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nuniform float uCienB; uniform float uNocWysB; uniform float uRozblB;").replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * (uCienB + vec3(1.0, 0.96, 0.9) * uRozblB * uNocWysB * 0.9);");
     if (!gora) return; for (const n of ["uKlub1", "uKlub2", "uGosc1", "uGosc2"]) s.uniforms[n + "B"] = d.barwy[n]; // warstwy ubioru z DNA — ten sam wzór co w bryle tłumu (ubiorKibicow.GLSL_WARSTWY)
@@ -120,7 +121,7 @@ export function zapiszOsobe(p: Postac, nr: number): { z: Zapis; czesc: string }[
   return zap;
 }
 
-export interface KibiceZBliska { /** budowa po jednej osobie — między porcjami startu sceny */ kroki: (() => void)[]; klatka: (kamera: THREE.Camera, dt: number, wysPx: number) => void; ustawLimit: (n: number) => void; zwolnij: () => void; stan: () => { zrodel: number; wariantow: number; trojkaty: string[]; osob: number; promien: number; blad?: string } }
+export interface KibiceZBliska { /** budowa po jednej osobie — między porcjami startu sceny */ kroki: (() => void)[]; klatka: (kamera: THREE.Camera, dt: number, wysPx: number) => void; ustawLimit: (n: number) => void; zwolnij: () => void; stan: () => { zrodel: number; wariantow: number; trojkaty: string[]; osob: number; zepsute: number; promien: number; blad?: string } }
 
 /** `obiekt` — stadion, hala albo arena z tłumem kibic3d; `rodzic` — gdzie dodać siatki (układ świata). */
 export function kibiceZBliska(obiekt: THREE.Object3D, rodzic: THREE.Object3D, o: { klucz: string; lekka: boolean; /** ilu najwyżej naraz (= ile różnych osób zbudować; tekstury skóry osobne) */ osob?: number }): KibiceZBliska {
@@ -180,7 +181,7 @@ export function kibiceZBliska(obiekt: THREE.Object3D, rodzic: THREE.Object3D, o:
         const kl = Math.sin(t * (0.7 + ind) + fz) * (0.02 + 0.05 * ws * em + 0.04 * mlyn) * (0.5 + ind) + dop * 0.05 * Math.sin(3.14159 * tk * t + gosc) * (mlyn + ws) + u("uGwizdy") * 0.02 * Math.sin(t * 17 + fz) + ner * 0.012 * Math.sin(t * (2 + tem * 3) + fz);
         const cr = Math.min(1, ws * gladko(0.55, 0.85, em) * krok(0.3, sty) + (mlyn + ws * 0.4) * dop * rytm * krok(0.45, fr(ind * 3.7)) + mlyn * krok(fr(ind * 9.7), 0.55) * gladko(0.15, 0.6, Math.sin(t * (0.22 + 0.33 * fr(ind * 13.3)) + fz * 2)) + lat) * ws; st[1] += (cr - st[1]) * Math.min(1, dt * 10); z.stan.set(i, st);
         const dK = Math.abs((((Math.atan2(z.poz[i * 3], z.poz[i * 3 + 2]) - t * 1.1 + 3.14159) % 6.28318) + 6.28318) % 6.28318 - 3.14159), fala = u("uFala") * gladko(0, 1, 1 - dK / 0.5) * (0.45 + 0.4 * (1 - ws));
-        z.im.getMatrixAt(i, mi); mw.multiplyMatrices(z.im.matrixWorld, mi).decompose(v, q, sc); sc.setScalar(sc.y); mw.compose(v, q, sc); kos.set(1, kl, 0, kl * 0.5, 0, 1, 0, skok + fala, 0, 0, 1, 0, 0, 0, 0, 1); mw.multiply(kos).toArray(w.macierze.array, n * 16);
+        z.im.getMatrixAt(i, mi); mw.multiplyMatrices(z.im.matrixWorld, mi).decompose(v, q, sc); sc.setScalar(sc.y); mw.compose(v, q, sc); kos.set(0.94, kl, 0, kl * 0.5, 0, 1, 0, skok + fala, 0, 0, 1, 0, 0, 0, 0, 1); mw.multiply(kos).toArray(w.macierze.array, n * 16);
         const T = w.morfy.image.data as unknown as Float32Array, b = n * (POZY + 1), r = st[1]; T[b] = 1; T[b + 1] = 1 - ws; T[b + 2] = ws * (1 - r); T[b + 3] = ws * r;
         // kolory ubrania jak w tłumie: koszulka (kolor instancji) albo kurtka, spodnie i buty z tych samych progów
         const vD = losMiejsca(z.poz[i * 3], z.poz[i * 3 + 2], ind, sty), d4 = fr(ind * 5.9 + vD * 3.1), d2 = fr(vD * 7.13 + ind), ja = (0.9 + 0.2 * d4) * 0.86; // 0,86 — średnie zacienienie tkaniny z shadera tłumu
@@ -188,7 +189,7 @@ export function kibiceZBliska(obiekt: THREE.Object3D, rodzic: THREE.Object3D, o:
         w.os.setXYZW(n, ind, vD, w.kurtka ? 1 : 0, gosc); const dl = dolKibica(ind, vD, d4, d2), s = dl.spodnie; w.barwy.spodnie.setXYZ(n, s[0] * 1.1, s[1] * 1.1, s[2] * 1.1); w.barwy.buty.setXYZ(n, dl.buty[0], dl.buty[1], dl.buty[2]); }
       for (const w of warianty) { if (w.n) { w.macierze.needsUpdate = true; w.morfy.needsUpdate = true; w.os.needsUpdate = true; for (const a of Object.values(w.barwy)) a.needsUpdate = true; } for (const c2 of w.czesci) { c2.im.count = w.n; c2.im.visible = w.n > 0; } }
     },
-    stan: () => ({ zrodel: zrodla.length, wariantow: warianty.length, trojkaty: warianty.map((w) => w.czesci.map((c) => `${c.im.name.slice(14)}:${(c.im.geometry.index?.count ?? 0) / 3}`).join(" ")), osob, promien: +promien.toFixed(1), ...(blad ? { blad } : {}) }),
+    stan: () => ({ zrodel: zrodla.length, wariantow: warianty.length, trojkaty: warianty.map((w) => w.czesci.map((c) => `${c.im.name.slice(14)}:${(c.im.geometry.index?.count ?? 0) / 3}`).join(" ")), osob, zepsute, promien: +promien.toFixed(1), ...(blad ? { blad } : {}) }),
     zwolnij() { for (const z of zrodla) z.d.uBlisko.value = 0; grupa.removeFromParent(); for (const w of warianty) { w.morfy.dispose(); for (const c of w.czesci) { c.im.geometry.dispose(); (c.im.material as THREE.Material).dispose(); c.im.dispose(); } } warianty.length = 0; zrodla.length = 0; },
   };
 }
