@@ -40,7 +40,10 @@ const budzet = () => (pilne && tempo.odstep ? KROK_PILNY : tempo.krok); export c
 export interface Miejsce { n: number; m: number; t: number } export const miejsce = (): Miejsce => ({ n: 0, m: 1, t: 0 });
 export const poraP = (L: Miejsce): boolean => { if (++L.n < L.m) return false; L.n = 0; const t = performance.now(), d = t - L.t; L.t = t; L.m = d < 0.4 ? Math.min(1024, L.m * 2) : d > 2 ? Math.max(1, L.m >> 2) : L.m; return t - ostOddech > budzet(); };
 /** `lista.forEach` z oddechem między elementami (mapa i zbiór — zwyczajnie). */
-export const petlaPo = async <T,>(l: { forEach(f: (a: T, i: number, l: never) => void): void }, f: (a: T, i: number, l: never) => void, L: Miejsce): Promise<void> => { const T = l as unknown as ArrayLike<T>; if (!Array.isArray(l) && !ArrayBuffer.isView(l)) { l.forEach(f); return; } for (let i = 0; i < T.length; i++) { if (poraP(L)) await oddechKroku("lista"); f(T[i], i, l as never); } };
+export function petlaPo<T>(l: ArrayLike<T>, f: (a: T, i: number, l: readonly T[]) => void, L: Miejsce): Promise<void>;
+export function petlaPo<K, T>(l: ReadonlyMap<K, T>, f: (a: T, i: K, l: ReadonlyMap<K, T>) => void, L: Miejsce): Promise<void>;
+export function petlaPo<T>(l: ReadonlySet<T>, f: (a: T, i: T, l: ReadonlySet<T>) => void, L: Miejsce): Promise<void>;
+export async function petlaPo(l: unknown, f: (a: never, i: never, l: never) => void, L: Miejsce): Promise<void> { const T = l as ArrayLike<never>; if (!Array.isArray(l) && !ArrayBuffer.isView(l)) { (l as { forEach(f: unknown): void }).forEach(f); return; } for (let i = 0; i < T.length; i++) { if (poraP(L)) await oddechKroku("lista"); f(T[i], i as never, l as never); } }
 /** Ustawienia modułów na czas budowy jednej osoby: ktoś inny w przerwie między krokami dostaje swoje, a po niej wracają tamte. */
 export const KONTEKSTY: { daj: () => unknown; wez: (w: never) => void }[] = [];
 const poKlatce = (): Promise<void> => new Promise((ok) => { let byl = false; const r = () => { if (!byl) { byl = true; ok(); } }; if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => setTimeout(r, 0)); setTimeout(r, 120); });
@@ -172,12 +175,27 @@ export class CzytnikPozy {
   }
 }
 
-// ——— 8. punkty najwyżej 3 cm od danego miejsca, z siatki sześcianów (kołnierz: sześć najbliższych punktów koszulki) — te same punkty w tej samej kolejności, tylko bez dalekich ———
+// ——— 8. punkty w okolicy 3 cm, z siatki sześcianów (kołnierz: sześć najbliższych punktów koszulki) — nie po kolei, więc szukający sam pilnuje kolejności numerów ———
 const KOSTKI = new WeakMap<readonly number[], Map<number, number[]>>(), BOK = 0.0301, WSP: number[] = [], nrKostki = (a: number, b: number, c: number) => ((a + 512) * 1024 + b + 512) * 1024 + c + 512;
 export function bliskie(L: readonly number[], X: ArrayLike<number>, x: number, y: number, z: number): readonly number[] {
   let M = KOSTKI.get(L); if (!M) { M = new Map(); for (const i of L) { const q = nrKostki(Math.floor(X[i * 3] / BOK), Math.floor(X[i * 3 + 1] / BOK), Math.floor(X[i * 3 + 2] / BOK)), l = M.get(q); if (l) l.push(i); else M.set(q, [i]); } KOSTKI.set(L, M); }
   const a = Math.floor(x / BOK), b = Math.floor(y / BOK), c = Math.floor(z / BOK); WSP.length = 0; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) { const l = M.get(nrKostki(a + i, b + j, c + k)); if (l) for (const v of l) WSP.push(v); }
-  return WSP.sort((p, q) => p - q);
+  return WSP;
 }
+/** `lista.forEach` i `obiekt.traverse`, gdy sama treść idzie w krokach. */
+export const petlaKroki = async <T,>(l: ArrayLike<T>, f: (a: T, i: number, l: readonly T[]) => Promise<unknown>): Promise<void> => { for (let i = 0; i < l.length; i++) await f(l[i], i, l as readonly T[]); };
+export const drzewoKroki = async (o: THREE.Object3D, f: (q: THREE.Object3D) => Promise<unknown>): Promise<void> => { for (const q of drzewo(o)) await f(q); };
 /** `lista.map` z oddechem dla ekranu po każdym elemencie. */
 export const mapaKroki = async <A, B>(L: readonly A[], f: (a: A, i: number) => Promise<B>): Promise<B[]> => { const o: B[] = []; for (let i = 0; i < L.length; i++) { if (pora()) await oddechKroku("lista"); o.push(await f(L[i], i)); } return o; };
+
+// ——— 9. przygotowanie shaderów (renderer.compile) po kilkanaście obiektów: te same programy — światła i cel nadal biorą się z całej sceny — z oddechem dla ekranu ———
+/** Materiały sceny albo null, gdy w trakcie przerwano. */
+export async function kompilujPorcjami(r: THREE.WebGLRenderer, scena: THREE.Object3D, kamera: THREE.Camera, cel: THREE.Scene | null, anul: () => boolean): Promise<Set<THREE.Material> | null> {
+  const L: THREE.Object3D[] = [], W = new Set<THREE.Material>(), kompiluj = r.compile as unknown as (s: unknown, c: THREE.Camera, t: unknown) => Set<THREE.Material> | undefined, inny = cel && cel !== scena; let ile = 24;
+  scena.traverse((x) => { const o = x as { isMesh?: boolean; isPoints?: boolean; isLine?: boolean; isSprite?: boolean }; if (o.isMesh || o.isPoints || o.isLine || o.isSprite) L.push(x); });
+  for (let i = 0; i < L.length;) {
+    const t0 = performance.now(), porcja = L.slice(i, i + ile); kompiluj.call(r, { traverse: (f: (o: THREE.Object3D) => void) => porcja.forEach(f), traverseVisible: (f: (o: THREE.Object3D) => void) => { if (inny) scena.traverseVisible(f); } }, kamera, cel ?? scena)?.forEach((m) => W.add(m)); i += porcja.length;
+    const ms = performance.now() - t0; ile = ms < 12 ? Math.min(400, ile * 2) : ms > 40 ? Math.max(4, ile >> 1) : ile; if (i < L.length) { await oddech(); if (anul()) return null; }
+  }
+  return W;
+}

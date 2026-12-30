@@ -154,7 +154,6 @@ Wzór i materiał z `ui/three/pilkaTekstura.ts`, obrót z `ui/mecz3d/obrotPilki.
 
 | Gdzie | Co się dzieje | Poprawka |
 |---|---|---|
-| `three/stadion3d.ts` `uproscMaterialy` | szatnia w przerwie na słabym telefonie: głowy znikają, shader się nie buduje | kopiować `defines` materiału (bez `STANDARD`) razem z `onBeforeCompile` |
 | `three/brudCiala3d.ts` | mokre włosy w materiale bez skóry 4K: ten sam skutek | kod w `#if defined(SKORA_4K) && defined(STANDARD)` |
 | `three/pilkarzModel.ts` | powyżej ok. 58 m dłonie znikają | poziom szczegółu dłoni |
 | `three/jakoscObrazu.ts` | cień styku spóźniony o klatkę, pod warstwą odbicia parkietu, okrągły także pod leżącym | łatki w `laty.mjs` |
@@ -215,8 +214,9 @@ wskaźnika dla każdego palca osobno), wygląd bez zmian. Test: `narzedzia/palec
 
 | Plik | Co robi |
 |---|---|
-| `silnik/obraz/szybkieWczytanie.ts` | kształty twarzy i ciała czytane tylko tam, gdzie coś zmieniają (rzadkie tablice), koszulka i buty przygotowywane w kawałkach z oddaniem ekranu między nimi (`oddech`), bez eksportu obrazów do PNG przy kopiowaniu materiałów |
-| `silnik/obraz/dobudowa.ts` | ludzie przy boisku powstają po pierwszej klatce, po jednej osobie, najszybciej pod ekranem składów; w czasie gry z przerwą co najmniej 12 razy dłuższą niż praca |
+| `silnik/obraz/szybkieWczytanie.ts` | kształty twarzy i ciała czytane tylko tam, gdzie coś zmieniają (rzadkie tablice), bez eksportu obrazów do PNG przy kopiowaniu materiałów, shadery przygotowywane porcjami; tempo i kolejka budowy w krokach (`tempo`, `poKolei`, `zKrokami`) |
+| `podlaczenie/kroki.mjs` | przy budowaniu gry dopisuje do funkcji budujących ludzi drugą wersję „…Kroki”: ta sama treść, ale oddaje ekran co 24 ms (w trakcie gry co 6 ms, z przerwą 12 razy dłuższą; przy zmianie zawodnika co 9 ms). Lista funkcji na początku pliku. Zwykłe wersje zostają bez zmian |
+| `silnik/obraz/dobudowa.ts` | ludzie przy boisku powstają po pierwszej klatce, po jednej osobie w krótkich krokach, najszybciej pod ekranem składów |
 | `silnik/obraz/rozgrzewka.ts` | każdy zawodnik raz narysowany w małym obrazku, więc pierwsze zbliżenie nie zatrzymuje ekranu |
 | `silnik/obraz/oszczednosc.ts` | macierze liczone tylko po zmianie, dalsza mapa cieni i odbicie w parkiecie co drugą klatkę, puste kafle trybun nierysowane |
 | `silnik/obraz/pamiecKarty.ts` | rozmiary obrazów na telefonie: koszulka 3072 px (bramkarz 2048), rękawy 2048 × 1024, opaska 2048 × 256, mankiet rękawic 1024, oko 512, pas piasku 2048. Komputer dalej 4096. W największym zbliżeniu nadruk jest ostrzejszy niż ekran |
@@ -224,13 +224,16 @@ wskaźnika dla każdego palca osobno), wygląd bez zmian. Test: `narzedzia/palec
 
 Te same zmiany pomogą obecnemu meczowi: na profilu iPhone'a Pro Max cztery komplety strojów zajmują w nim 512 MB (`ubiorPostaci.projektKompletu`, `zrodlo4k`), a lustro parkietu 220 MB (`Reflector` z czterema próbkami na piksel).
 Łatki: `ubiorPostaci.ts`, `wyglad3d2110.ts` (opaska), `rekawice3d.ts`, `odbicieParkietu.ts`, `nawierzchnia3d.ts`, `obiekt3dBudowa.ts`, `lawkaFP.ts` (kształt osób na ławce), `pilkarzModel.ts`.
+**Budowa ludzi w krokach.** Żadna osoba nie powstaje już jednym ciągiem: zawodnicy i sędziowie przed meczem, ławki, służby, kibice z bliska i lekarze w tle, a zmiennik — gdy tylko zostanie zgłoszony i czeka przy linii. Na plaży rezerwowi do wyjścia drużyn są gotowi przed pierwszą klatką. Przy przenoszeniu do `src/` najprościej zostawić `kroki.mjs` jako krok budowania (tak działa `wloz-do-gry.mjs`); wtedy poprawka w zwykłej funkcji sama trafia do wersji w krokach. Długość kroków: `MECZ_KROKI_NAZWY=1 node narzedzia/buduj.mjs --szybko`, potem `node narzedzia/wczytanie.mjs --cpu=2` (lista najdłuższych kroków z miejscem w kodzie). Wersja bez kroków do porównań: `MECZ_BEZ_KROKOW=1`.
 Pomiar: `node narzedzia/tekstury.mjs --co=11|futsal|plaza --okno=956x440 --dpr=3` (lista największych obrazów i skąd są), `node narzedzia/wczytanie.mjs`, `node narzedzia/plynnosc.mjs`.
 
 ### Areny plażowe i hale: różne układy, nie tylko kolory
 
 `silnik/obraz/areny.ts` — układ z ziarna areny i liczby miejsc: trybuny z trzech stron, z dwóch, dwa bloki z podestem, zadaszona, niska z rur, stopnie przy promenadzie, kosze plażowe bez trybun; do tego osłona ławek (wiata, plandeka, parasole, nic), wieże świetlne i tablica w innym miejscu.
 `silnik/obraz/hale.ts` — charakter hali: trybuna na cokole z banerami i lożą, dwa poziomy z galerią, słupowa, z wielkimi oknami, ze ścianą w barwie klubu, ciemna arena, drewno albo cegła. Hale siedmiu klubów ligi mają typ ze zdjęć na stronach klubów i zarządców (adresy w pliku).
-Wpięcie: łatki `arena3d.ts` i `hala3d.ts`. Podgląd wielu obiektów naraz: `node narzedzia/obiekty.mjs --dysc=plaza --ligi=pI --nr=0,1,2,3 --plik=arkusz.jpg`.
+`silnik/obraz/miejsca.ts` — otoczenie areny plażowej z miejscowości gospodarza: morze i molo tylko tam, gdzie są naprawdę (Sopot, Gdańsk, Międzyzdroje, Kołobrzeg…), jezioro (Chodecz, Pabianice, Poznań…), park albo miasto w głębi kraju. Długości mol i źródła w pliku; miejsca spoza listy dostają park.
+Światło hali: cztery lampy bliżej środka i słabsze światło rozproszone (`hala3d.ts`, `hale.ts`), więc podłoga świeci równo; tworzywo jest matowe, świetliki odbijają się w parkiecie o jedną trzecią słabiej.
+Wpięcie: łatki `arena3d.ts`, `hala3d.ts`, `generatorObiektow.ts`, `arenaOtoczenie.ts`, `nawierzchnia3d.ts`. Podgląd wielu obiektów naraz: `node narzedzia/obiekty.mjs --dysc=plaza --ligi=pI --nr=0,1,2,3 --plik=arkusz.jpg`.
 
 ### Przyciski zależne od sytuacji
 
