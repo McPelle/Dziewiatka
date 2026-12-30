@@ -32,7 +32,7 @@ export function TrybunyKibicow({ s, klub }: { s: StanGry; klub: Klub }) {
       ) : null}
       {oprawy.length ? oprawy.map((o, i) => (
         <View key={i} style={{ marginTop: 6, borderTopWidth: 1, borderTopColor: K.linia, paddingTop: 4 }}>
-          <Text style={[st.tekst, { fontSize: 13 }]}>{o.wedrujaca ? "🇵🇱" : o.pirotechnika ? "🔥" : "🎨"} „{o.haslo}” — {o.rodzaj} · skala: {o.skala}</Text>
+          <Text style={[st.tekst, { fontSize: 13 }]}>{o.wedrujaca ? "🇵🇱" : o.pirotechnika ? "🔥" : "🎨"} {o.haslo ? `„${o.haslo}”` : "sam obraz"} — {o.rodzaj} · skala: {o.skala}</Text>
           <Text style={[st.maly, { fontSize: 11 }]}>{kolejkaTxt(o.sezon, o.kolejka)} · {o.sektor === "gospodarzy" ? "u siebie" : "na wyjeździe"} {zKlubem(o.rywal)}{o.gniazdowy ? ` · gniazdowy: ${o.gniazdowy}` : ""}{o.pirotechnika ? " · pirotechnika = kara" : ""}</Text>
         </View>
       )) : <Text style={[st.maly, { marginTop: 4 }]}>Kibice tego klubu nie pokazali jeszcze oprawy w meczach, które śledzisz.</Text>}

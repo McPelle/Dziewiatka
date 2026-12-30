@@ -21,7 +21,7 @@
 //   zagranicznego tym samym kodem co klub gracza (warunkiZagr → wykonajWypZagr); umowa do końca sezonu — z okna letniego
 //   ok. 11 mies., z zimowego ok. 5–6 mies. (oba w przedziale RSTP); po sezonie zawodnik wraca za granicę albo klub korzysta
 //   z opcji wykupu (koniecWypozyczenZZagr). Częstość, progi decyzji klubu AI i wykupu — MODEL (stałe niżej).
-import { DOPISKI_ZAGR, MIASTA_ZAGR } from "./klubyZagrFikcyjne";
+import { DOPISKI_ZAGR, MIASTA_ZAGR } from "../../data/klubyZagrFikcyjne";
 import type { Klub, Pozycja, StanGry, Zawodnik } from "../types";
 import { stanPK, stanPKJesli, rng, wariant, h01, type UmowaWypozyczenia, type OfertaZagr } from "./stan";
 import type { Rng } from "../generatorWydarzen/los";

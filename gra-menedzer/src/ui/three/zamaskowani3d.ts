@@ -15,7 +15,7 @@ const mat = (c: string, r = 0.92) => new THREE.MeshStandardMaterial({ color: c, 
 const wys = (i: number, k: number) => { const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
 
 /** Kaptur bluzy na głowie: powłoka z otworem na twarz, opadająca na kark i barki, z grubszym brzegiem. Układ kości głowy (jak kominiarka). */
-function kaptur(kolor: string): THREE.Group {
+export function kaptur(kolor: string): THREE.Group {
   const g = new THREE.Group(), m = mat(kolor); g.name = "kaptur";
   g.add(new THREE.Mesh(geo("kaptur", () => { const b = new THREE.SphereGeometry(1, 36, 28), P = b.getAttribute("position"), I = b.index!, w: number[] = [];
     for (let i = 0; i < P.count; i++) { let x = P.getX(i) * 0.121, y = P.getY(i) * 0.176, z = P.getZ(i) * 0.15 - 0.012; if (z < -0.06) z -= (y > 0 ? 0.02 : 0.03) * Math.min(1, (-0.06 - z) / 0.06); // luz z tyłu

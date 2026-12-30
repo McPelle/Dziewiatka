@@ -42,6 +42,7 @@
 - `karieryRealneTypy.ts` (17) Typy danych prawdziwych karier (src/data/karieryRealne.ts — generuje scripts/kariery/pobieranie/buduj.py).
 - `kibiceSiec.ts` (123) Relacje kibicowskie zebrane w całym kraju (scripts/kibice: karty ekip stadionowioprawcy.net, sekcje „Kibice”
 - `kluby.ts` (117) Kluby w grze. Edytuj śmiało: nazwa + miasto.
+- `klubyZagrFikcyjne.ts` (10) Fikcyjne kluby zagraniczne z ofert wypożyczeń (wypozyczenia.kandydatOferty) — jedno miejsce nazw, z którego ko
 - `kolorNaszywek.ts` (112) WYGENEROWANY: python3 -I scripts/naszywki-wektor/kolory.py — NIE edytować ręcznie.
 - `kontrastHerbow.ts` (10) WYGENEROWANE przez scripts/herby-kontrast/kontrast.py — nie edytuj ręcznie.
 - `kontrastLogoLig.ts` (248) WYGENEROWANE przez scripts/loga-lig/kontrast.py — NIE EDYTOWAĆ RĘCZNIE (python3 -I scripts/loga-lig/kontrast.p
@@ -1025,6 +1026,7 @@
 ## src/engine/gospodarzeTurniejow
 - `generator.ts` (239) Generator gospodarzy: prawdziwi tam, gdzie znani; dla pozostałych edycji — wybór według zasad federacji, deter
 - `hak.ts` (77) Hak dnia świata reprezentacji: ogłoszenia wyborów gospodarzy (wiadomość dla gracza + wpis w kronice klubu przy
+- `regionalne.ts` Gospodarze rozgrywek z katalogu dodatkowego (kobiety, młodzież, regiony, futsal, plaża): ogłoszeni → kandydaci → rotacja bez powtórek.
 - `stan.ts` (95) Stan gospodarzy w zapisie gry (s.gospodarzeTurniejow) i publiczne API: gospodarze edycji, nazwa turnieju z gos
 - `swiat.ts` (71) Integracja ze światem reprezentacji (generatorSwiataReprezentacji): gospodarze, nazwa, awans gospodarza i stad
 - `turnieje.ts` (115) Definicje cykli turniejów: kto organizuje, które konfederacje mogą gościć, lata edycji, wymogi infrastruktury,
@@ -1204,6 +1206,7 @@
 - `edycja.ts` (74) EDYCJE: (rozgrywka, edycja/rok, gospodarze, kategoria) → naszywka i logo edycji. Gospodarze z generatora gospo
 - `index.ts` (97) Naszywki reprezentacji — wszystkie rozgrywki świata, każda reprezentacja (U-15 → A, kobiety), logo i naszywki
 - `katalog.ts` (156) KATALOG wszystkich rozgrywek reprezentacji na świecie (FIFA, MKOl, UEFA, CONMEBOL, CAF, AFC, CONCACAF, OFC, tu
+- `katalogDodatkowy.ts` KATALOG DODATKOWY: kobiety, młodzież, turnieje regionalne, futsal i piłka plażowa — cykle, pule i ogłoszeni gospodarze.
 - `maskotka.ts` (66) RYSUNEK MASKOTKI edycji (tożsamość edycji, #1162 E): wektorowa postać w stylu maskotek turniejowych — głowa wg
 - `motywy.ts` (45) Motyw kraju-gospodarza w logo edycji turnieju: barwy flagi (barwyFlag.ts, wygenerowane z flag gry) i symbol ko
 - `oficjalne.ts` (40) OFICJALNE LOGOTYPY rozgrywek reprezentacji (#1162 C): prawdziwe pliki z assets/naszywki/ zamiast rysunku „w st
@@ -1276,7 +1279,6 @@
 
 ## src/engine/przepisyKadrowe
 - `index.ts` (31) Przepisy kadrowe (runda 9b, punkty 15, 19, 21, 22, 24, 25, 29 audytu propozycji 9.12):
-- `klubyZagrFikcyjne.ts` (10) Fikcyjne kluby zagraniczne z ofert wypożyczeń (wypozyczenia.kandydatOferty) — jedno miejsce nazw, z którego ko
 - `limitSpozaUe.ts` (65) Limit zawodników spoza UE/EOG — egzekwowanie wg szczebla (#21 audytu propozycji 9.12).
 - `mlodzi.ts` (28) Gra 14- i 15-latków w zespole seniorów (#15) — szybkie sprawdzenie uprawnienia (hak: mecz.dostepny).
 - `pensje.ts` (96) Pensje MIESIĘCZNE (#19 audytu propozycji 9.12).

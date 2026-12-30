@@ -9694,7 +9694,7 @@ async function sekcja2120Osoby4k() {
     ok(/\(1 - ss\(0\.2, 0\.55, u\[2\]\)\)/.test(kt) && /Math\.abs\(q\[0\]\) < 0\.013 && q\[1\] > 0\.0/.test(kt) && /gladkiPromien \? promienOpaski\(R, q\)/.test(kt) && /czaszka4k: true/.test(czytaj("src/ui/three/wlosy/wlosyModelu.ts")),
       "długie włosy 4K: brzeg grzywki gładkim łukiem (bez płaskich kosmyków nad czołem, gładki promień czaszki), przedziałek zamknięty pasmem po skórze");
     { const tk = czytaj("src/ui/three/zasoby/tkaniny.ts"), pp = czytaj("src/ui/three/renderer/portyPostaci.ts"), sj = czytaj("src/ui/three/skoraJednolita.ts");
-      ok(/tkPot = smoothstep\(1\.0 - uTkPot, 1\.5 - uTkPot, mP\)/.test(tk) && /sh\.uniforms\.uTkPot = stan\.pot/.test(tk) && /function stanTkaniny\(/.test(pp) && /zs\(wezlowy\(m\), m\)/.test(pp)
+      ok(/tkPot = smoothstep\(0\.8 - uTkPot, 1\.75 - uTkPot, mP\)/.test(tk) && /pot = smoothstep\(sub\(0\.8, uP\), sub\(1\.75, uP\), mP\)/.test(pp) && /sh\.uniforms\.uTkPot = stan\.pot/.test(tk) && /function stanTkaniny\(/.test(pp) && /zs\(wezlowy\(m\), m\)/.test(pp)
         && /WILGOC_SKORY\.value = t\.mokro\.value/.test(tk) && /export const WILGOC_SKORY/.test(sj) && /uSkMokro: WILGOC_SKORY/.test(czytaj("src/ui/three/twarzModelu.ts")) && /mix\(1\.0, 0\.78, uTkMokro\)/.test(tk) && /mix\(1\.0, 0\.78, uM\)/.test(pp),
         "stan meczu 4K: pot koszulki (mostek, kręgosłup, pachy), brud, błoto i mokry strój także w WebGPU; deszcz moczy skórę — WebGL i WebGPU"); }
     ok(!/: W = materialColor;/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")) && /const c0: W = vec4\(materialColor\);/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")),
@@ -12138,7 +12138,7 @@ async function sekcja360RozmowaZSelekcjonerem() {
   const z19: ZG = { id: "t360-U19", kat: "U19", od: plusDni(dzis, 10), do: plusDni(dzis, 13), ogloszenie: plusDni(dzis, -1), mecze: [], obowiazkowe: false, powolani: [{ id: mlody.id, poz: mlody.poz as "POM", klub: mm.kluby[mlody.klubId!].nazwa }], zwolnieni: [] };
   stm.zgrupowania.push(z19);
   const k1 = R.rozmowaSelekcjoneraZKlubem(mm, mlody.id, "U19");
-  ok(typeof k1 !== "string" && k1.analiza.werdykt?.status === "powolany" && k1.mozeZatrzymac && !k1.mozePuscic && k1.zasady.some((x) => /nie jest obowiązkowe/.test(x) && /art\. 1/.test(x)) && k1.linie.some((l) => l.kto === "trener"),
+  ok(typeof k1 !== "string" && k1.analiza.werdykt?.status === "powolany" && k1.mozeZatrzymac && !k1.mozePuscic && k1.zasady.some((x) => /nie jest obowiązkowe/.test(x)) && !k1.zasady.some((x) => /art\. ?\d/.test(x)) && k1.linie.some((l) => l.kto === "trener"),
     `menedżer: selekcjoner U-19 informuje o powołaniu poza oknem FIFA — zwolnienie nieobowiązkowe, klub może zatrzymać (${typeof k1 === "string" ? k1 : k1.linie.length + " kwestii"})`);
   ok(R.zatrzymajNaMecze(mm, z19.id, mlody.id) === null, "zatrzymanie istniejącą akcją (zwolnienia.zatrzymajWKlubie)");
   const k2 = R.rozmowaSelekcjoneraZKlubem(mm, mlody.id, "U19");

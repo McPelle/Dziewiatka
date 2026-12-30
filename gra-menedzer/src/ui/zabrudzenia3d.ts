@@ -41,7 +41,7 @@ export function krwawi(rig: Rig | undefined, rana: RodzajRany, ziarno = 0.37): v
   // siatki różnią się między osobami — kropla siada na najbliższym punkcie powierzchni z przodu
   const siatki: Record<string, THREE.BufferAttribute> = {}; rig.korzen.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && !m.userData.lod) siatki[String(m.userData.czesc)] ??= m.geometry.getAttribute("position") as THREE.BufferAttribute; });
   const siada = (cz: string, x: number, y: number, z: number): number => { const q = siatki[cz]; let d = 9e-4, w = z; if (q) for (let i = 0; i < q.count; i++) { if (q.getZ(i) < 0.02) continue; const e = (q.getX(i) - x) ** 2 + (q.getY(i) - y) ** 2 - q.getZ(i) * 0.002; if (e < d) { d = e; w = q.getZ(i); } } return w; };
-  { const [x0, y0, z, r] = R.cialo, x = x0 * str + (rana === "nos" ? 0 : (z2 - 0.5) * 0.012), y = y0 + (z3 - 0.5) * 0.01; plamaNaCiele(rig, { x, y, z: siada("Skora", x, y, z), r: r * (0.85 + 0.4 * z2), rodzaj: 3, sila: 1, ziarno: z1, ksztalt: 1 }); }
+  { const [x0, y0, z, r] = R.cialo, x = x0 * str + (rana === "nos" ? 0 : (z2 - 0.5) * 0.012), y = y0 + (z3 - 0.5) * 0.01; plamaNaCiele(rig, { x, y, z: siada("Skora", x, y, z), r: r * (0.85 + 0.4 * z2), rodzaj: 3, sila: 1, ziarno: z1, ksztalt: rana === "nos" || rana === "warga" ? 1.25 : 1 }); }
   { const [x0, y0, z, r] = R.stroj, x = x0 * str + (z3 - 0.5) * 0.03, y = y0 + (z2 - 0.5) * 0.06, k = { x, y, z: siada(R.m === "kosz" ? "Koszulka" : "Getry", x, y, z), r: r * (0.8 + 0.5 * z3), rodzaj: 3 as const, sila: 1, ziarno: z2, ksztalt: 2 as const }; dodajPlame(mat, k); plamaNaStrojuLod(rig, k); }
 }
 /** Opatrzony przy linii: krew zmyta, na stroju ani śladu (IFAB, Przepis 5). */

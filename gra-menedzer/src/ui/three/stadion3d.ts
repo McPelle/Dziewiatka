@@ -36,8 +36,8 @@ import { dodajSponsorowStadionu, ledBand, planBand, rotacjaBand, sponsorzyBand }
 import { atlasBand, geometriaBand, type SegmentBandy } from "./bandyScalone";
 import { rekwizytyKibicow, type Rekwizyty } from "./zasoby/flagi";
 import { teksturaFlagiKraju } from "./zasoby/flagaKraju3d";
-import { GLSL_RUCH, U_CIEN, geometriaKibica3D, indeksKibicaLod, materialKibica3D } from "./zasoby/kibic3d";
-import { GLSL_UBIOR, GLSL_UBIOR_DEKL, U_UBIOR, czapkiZDaty, ubiorKibica, uniformyBarw, wielkoscMlyna, zimaZDaty, type TypKibica } from "./zasoby/ubiorKibicow";
+import { GLSL_RUCH, U_CIEN, geometriaKibica3D, wybierzListe, indeksKibicaLod, materialKibica3D } from "./zasoby/kibic3d";
+import { GLSL_UBIOR, GLSL_UBIOR_DEKL, U_UBIOR, czapkiZDaty, rozroznijSasiadow, ubiorKibica, uniformyBarw, wielkoscMlyna, zimaZDaty, type TypKibica } from "./zasoby/ubiorKibicow";
 import { kulturaTrybun } from "../../engine/flagi";
 import { dataGry } from "../../engine/extranet";
 import { dnaTla, profilWygladu } from "../../engine/dna";
@@ -48,6 +48,8 @@ export { DL, SZ, ustawWymiaryBoiska } from "./trybuny3d";
 /** Wyposażenie boiska, które WOLNO postawić w pasie bezpieczeństwa wokół pola gry (bramki, chorągiewki, ławki rezerwowych,
  *  bandy, barierki, piłkochwyty, maty/ścianka/tunel sponsorów, ludzie) — tester kolizji (scripts/studio-grafiki/generatory/stadiony/kolizjeBoiska.ts) pomija je w pasie;
  *  każda inna bryła (trybuny, budynki, kontenery, tablice, maszty, otoczenie OSM) musi stać poza boiskiem z pasem 6 m / 7,5 m. */
+/** Kafel tłumu: własne dane osób, wspólne wierzchołki kibica (kopia na każdy kafel zajmowała kilkanaście MB). */
+function wspolnaSiatka(g: THREE.BufferGeometry): THREE.BufferGeometry { const w = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(g.attributes)) w.setAttribute(k, a); w.setIndex(g.index); w.boundingBox = g.boundingBox; w.boundingSphere = g.boundingSphere; return w; }
 export function oznaczWyposazenie<T extends THREE.Object3D>(o: T, rodzaj: string): T { o.userData.wyposazenie = rodzaj; return o; }
 
 /** Warstwa podłoża pod inną płaszczyzną (odstęp kilku cm): polygonOffset odsuwa ją w buforze głębi — bez migotania z daleka. */
@@ -342,7 +344,7 @@ function nocnePasy(m: THREE.Material, k: number, kol = 1): THREE.Material { cons
 /** sesja 7: nocny spadek jasności trybun z wysokością (1 noc, 0,5 zmierzch, 0 dzień) — wspólny dla konstrukcji i krzesełek */
 const U_NOC_WYS = { value: 0 };
 /** sesja 7: siła rozproszonego światła jupiterów na tłumie dolnych rzędów nocą (kalibracja: porownanie-klatek ↔ N4) */
-export const U_ROZBLASK = { value: 0.8 };
+export const U_ROZBLASK = { value: 1.25 }; // 2.2.0: 0,8 → 1,25 — przy reflektorach trybuna jest czytelna także poza racami (MODEL)
 function nocWysKrzesel(m: THREE.MeshStandardMaterial) {
   const prev = m.onBeforeCompile.bind(m), prevKey = m.customProgramCacheKey.bind(m); // łańcuch (mipMozaikiKrzesel z trybuny3d)
   m.onBeforeCompile = (sh, r) => { prev(sh, r);
@@ -350,7 +352,7 @@ function nocWysKrzesel(m: THREE.MeshStandardMaterial) {
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying float vYw;")
       .replace("#include <project_vertex>", "#include <project_vertex>\nvec4 wpK = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\nwpK = instanceMatrix * wpK;\n#endif\nvYw = (modelMatrix * wpK).y;");
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vYw; uniform float uNocWys;")
-      .replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb *= mix(1.0, 0.42, smoothstep(3.0, 30.0, vYw) * uNocWys);");
+      .replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb *= mix(1.0, 0.6, smoothstep(3.0, 30.0, vYw) * uNocWys);");
   };
   m.customProgramCacheKey = () => prevKey() + "|krzesla-nocWys"; m.needsUpdate = true;
 }
@@ -423,7 +425,7 @@ if (uLodS > 0.0 && distance((modelMatrix * wpK).xyz, cameraPosition) < uLodS * (
   // pokrycie (sesja 7): ton sektora sceny TV (barwa gospodarzy) nocą robił z ciemnych kurtek niebieską fakturę jak krzesełka Lecha —
   // światło trybun bierze barwę w połowie z ubrania (ta sama jasność), sektor gości w całości
   vec3 kibNoc = mix(diffuseColor.rgb * min(6.0, lPrzed / max(lPo, 1e-4)), albKib, max(vGosc, 0.5));
-  totalEmissiveRadiance += kibNoc * vec3(1.0, 0.96, 0.9) * uRozbl * uNocWys * mix(0.45, 1.0, 1.0 - smoothstep(3.0, 24.0, vYk)); }
+  totalEmissiveRadiance += kibNoc * vec3(1.0, 0.96, 0.9) * uRozbl * uNocWys * mix(0.62, 1.0, 1.0 - smoothstep(3.0, 24.0, vYk)); }
 totalEmissiveRadiance += diffuseColor.rgb * uCienK;
 totalEmissiveRadiance += vec3(1.0, 0.97, 0.9) * vLat * smoothstep(0.06, 0.0, distance(fract(vMapUv * vec2(${KIBICE_KOL}.0, ${KIBICE_WIER}.0)), vec2(0.58, 0.64))) * 2.5;`)
       .replace("#include <color_fragment>", `float mk = texture2D(uMaska, vMapUv).r;
@@ -779,7 +781,7 @@ if (vRodzaj < 0.5 || (vRodzaj > 1.5 && vRodzaj < 500.0)) diffuseColor.rgb *= mix
         v.set(arr[i * 3] + (rD - 0.5) * 0.15, arr[i * 3 + 1], arr[i * 3 + 2]);
         baza[k * 3] = v.x; baza[k * 3 + 1] = v.y; baza[k * 3 + 2] = v.z;
         yaw[k] = Math.atan2(-v.x, -v.z) + (pw.postura.glowa + pw.postura.pochylenie) * 1.5; q.setFromAxisAngle(OS_Y, yaw[k]);
-        { const bd = osobaTla("kibic", `${klub.nazwa}:${z.klucz}:${gora}`, i).budowa, wz = bd.wzrost / 179, sz = Math.sqrt(bd.bmi / (26 * wz)) * (0.94 + (pw.postura.barki - 0.94) * 0.5); sc.set(sz, wz, 0.85 + sz * 0.15); v.y -= 0.05 + (1 - wz) * 0.6; } // budowa ciała (engine/budowaGra: osobaTla — także dzieci i młodzież): prawdziwy wzrost i tusza kibica
+        { const bd = osobaTla("kibic", `${klub.nazwa}:${z.klucz}:${gora}`, i).budowa, wz = bd.wzrost / 179, sz = Math.sqrt((bd.bmi / 26) * wz) * (0.94 + (pw.postura.barki - 0.94) * 0.5); sc.set(sz, wz, 0.85 + sz * 0.15); v.y -= 0.05 + (1 - wz) * 0.6; } // budowa ciała (engine/budowaGra: osobaTla — także dzieci i młodzież): prawdziwy wzrost i tusza kibica
         mtx.compose(v, q, sc); im.setMatrixAt(k, mtx);
         { const u = ubiorKibica(dna, kol1, kol2, { mlyn: typy[k] === "mlyn", typ: typy[k] }); im.setColorAt(k, col.set(u.koszulka)); col.set(u.kurtka).toArray(aKurtka, k * 3); dnaK[k] = dna; } // koszulka + kurtka z DNA (pora roku wybiera warstwę w shaderze)
         kafel[k] = ((dna >>> 11) % KIBICE_N) + (((dna >>> 20) & 1) ? 1000 : 0); // +1000 = odbicie lustrzane
@@ -814,6 +816,8 @@ if (vRodzaj < 0.5 || (vRodzaj > 1.5 && vRodzaj < 500.0)) diffuseColor.rgb *= mix
         for (const i of kand) { if (ile >= o.goscie.ile) break; aGosc[i] = 1; const u = ubiorKibica(dnaK[i], o.goscie.kolory[0], o.goscie.kolory[1], { gosc: true }); im.setColorAt(i, col.set(u.koszulka)); col.set(u.kurtka).toArray(aKurtka, i * 3); ile++; }
         if (im.instanceColor) im.instanceColor.needsUpdate = true; (gK.getAttribute("aKurtka") as THREE.InstancedBufferAttribute).needsUpdate = true;
       }
+      if (im.instanceColor) { rozroznijSasiadow({ n, poz: baza, dna: aDna, koszulka: im.instanceColor.array as Float32Array, kurtka: aKurtka, barwy: (i) => (aGosc[i] && o.goscie ? o.goscie.kolory : [kol1, kol2]), pomin: (i) => typy[i] === "bojowka",
+        nowy: (i, los) => (aGosc[i] && o.goscie ? ubiorKibica(dnaTla("kibic", `${klub.nazwa}:${z.klucz}:s${los}`, i), o.goscie.kolory[0], o.goscie.kolory[1], { gosc: true }) : ubiorKibica(dnaTla("kibic", `${klub.nazwa}:${z.klucz}:s${los}`, i), kol1, kol2, { mlyn: typy[i] === "mlyn", typ: typy[i] })) }); im.instanceColor.needsUpdate = true; }
       gK.setAttribute("aGosc", new THREE.InstancedBufferAttribute(aGosc, 1));
       // kibice 3D: kafle ~14 m (po ok. kilkaset osób) z kopią danych instancji (ta sama osoba = ten sam wygląd i ruch co sylwetka);
       // rysowane tylko kafle w zasięgu LOD — koszt wierzchołków ograniczony do najbliższych kibiców
@@ -821,11 +825,12 @@ if (vRodzaj < 0.5 || (vRodzaj > 1.5 && vRodzaj < 500.0)) diffuseColor.rgb *= mix
         // narożniki (X: wszystkie rogi w jednym źródle, średnie x ≈ 0) — kafle 14 × 14 m w obu osiach: dawniej pas po x przez całą
         // szerokość (z od −74 do +77 m) liczył do budżetu 3D kibiców z rogu po drugiej stronie boiska (sesja 7, plan TV przy polu karnym)
         const osX = Math.abs(srX) > DL / 2 - 2, rogi = z.klucz === "X", kafle = new Map<string, number[]>();
-        for (let i = 0; i < n; i++) { const kl = rogi ? `${Math.floor(baza[i * 3] / 14)}:${Math.floor(baza[i * 3 + 2] / 14)}:${Math.floor(baza[i * 3 + 1] / 6)}` : `${Math.floor((osX ? baza[i * 3 + 2] : baza[i * 3]) / 14)}:${Math.floor(baza[i * 3 + 1] / 6)}`; let l = kafle.get(kl); if (!l) kafle.set(kl, (l = [])); l.push(i); }
+        const KAFEL_M = 7; // 2.2.0: 14 → 7 m i 3 m w górę: pełna bryła tylko tuż przy kamerze, mniej osób poza kadrem
+        for (let i = 0; i < n; i++) { const kl = rogi ? `${Math.floor(baza[i * 3] / KAFEL_M)}:${Math.floor(baza[i * 3 + 2] / KAFEL_M)}:${Math.floor(baza[i * 3 + 1] / 6)}` : `${Math.floor((osX ? baza[i * 3 + 2] : baza[i * 3]) / KAFEL_M)}:${Math.floor(baza[i * 3 + 1] / 3)}`; let l = kafle.get(kl); if (!l) kafle.set(kl, (l = [])); l.push(i); }
         const aP = gK.getAttribute("aProg") as THREE.InstancedBufferAttribute, aG = gK.getAttribute("aGosc") as THREE.InstancedBufferAttribute, aD = gK.getAttribute("aDna") as THREE.InstancedBufferAttribute;
         // ta sama osoba w obu LOD: kopia koszulki (kolor instancji), kurtki, progu, sektora gości i DNA ruchu
         for (const idx of kafle.values()) {
-          const m = idx.length, g3 = geo3d.clone(), im3 = new THREE.InstancedMesh(g3, k3d.mat, m), bx = new THREE.Box3();
+          const m = idx.length, g3 = wspolnaSiatka(geo3d), im3 = new THREE.InstancedMesh(g3, k3d.mat, m), bx = new THREE.Box3();
           const p3 = new Float32Array(m), g3a = new Float32Array(m), d3 = new Float32Array(m * 4), ku3 = new Float32Array(m * 3);
           idx.forEach((i, j) => { im.getMatrixAt(i, mtx); im3.setMatrixAt(j, mtx); im.getColorAt(i, col); im3.setColorAt(j, col); p3[j] = aP.getX(i); g3a[j] = aG.getX(i) + (plecTla(dnaK[i], "kibic") === "K" ? 2 : 0); /* 2.2.0: płeć kibica 3D (kibic3d: aPG.y) */ for (let c = 0; c < 4; c++) d3[j * 4 + c] = aD.array[i * 4 + c]; for (let c = 0; c < 3; c++) ku3[j * 3 + c] = aKurtka[i * 3 + c]; bx.expandByPoint(v.set(baza[i * 3], baza[i * 3 + 1], baza[i * 3 + 2])); });
           g3.setAttribute("aKurtka", new THREE.InstancedBufferAttribute(ku3, 3));
@@ -834,7 +839,7 @@ if (vRodzaj < 0.5 || (vRodzaj > 1.5 && vRodzaj < 500.0)) diffuseColor.rgb *= mix
           im3.frustumCulled = false; im3.castShadow = false; im3.name = "kibice3d:" + z.klucz; const lodI = indeksKibicaLod(); if (lodI.daleko && g3.getIndex()?.count === lodI.blisko) { g3.setIndex(lodI.indeks); g3.setDrawRange(0, lodI.blisko); }
           // widoczni ci sami co w sylwetkach: indeksy < bieżącej liczby (wychodzenie, schowana trybuna) — lista rosnąca, więc licznik od początku
           const kf = { im: im3, bx, idx, c: 0, lim: (cam: THREE.Camera) => { const u = ukryj ? ukryj(cam) : 0; return Math.min(limit.n, u === 2 ? 0 : u === 1 ? nDol : n); } }; kafle3d.push(kf);
-          im3.onBeforeRender = (r, _s, cam) => { wybierzLod(r, cam); im3.count = kf.c; if (lodI.daleko && g3.getIndex() === lodI.indeks) { const d = ((kf as { bw?: THREE.Box3 }).bw?.distanceToPoint(cam.position) ?? 0) * 2.7 / cam.projectionMatrix.elements[5]; if (d > 5) g3.setDrawRange(lodI.blisko, lodI.daleko); else g3.setDrawRange(0, lodI.blisko); } }; im3.userData.limKib = (cam: THREE.Camera) => { const l = kf.lim(cam); let c = 0; while (c < idx.length && idx[c] < l) c++; return c; }; // 2.2.0: kibiceZBliska
+          im3.onBeforeRender = (r, _s, cam) => { wybierzLod(r, cam); im3.count = kf.c; if (lodI.daleko && g3.getIndex() === lodI.indeks) { const d = ((kf as { bw?: THREE.Box3 }).bw?.distanceToPoint(cam.position) ?? 0) * 2.7 / cam.projectionMatrix.elements[5]; wybierzListe(g3, lodI, d, 5); } }; im3.userData.limKib = (cam: THREE.Camera) => { const l = kf.lim(cam); let c = 0; while (c < idx.length && idx[c] < l) c++; return c; }; // 2.2.0: kibiceZBliska
           grupa.add(im3);
         }
       }
@@ -849,29 +854,30 @@ if (vRodzaj < 0.5 || (vRodzaj > 1.5 && vRodzaj < 500.0)) diffuseColor.rgb *= mix
         // szalik: gruby (17 cm), oświetlony, w pasy barw klubu z frędzlami na końcach
         // szalik w sektorze gości — w barwach gości (kolor instancji = barwa 1, aK2 = pasy i frędzle)
         const gSz = new THREE.BoxGeometry(1.0, 0.17, 0.04, 4, 1, 1), mSz = new THREE.MeshLambertMaterial({ color: 0xffffff }), aK2 = new Float32Array(ileSz * 3);
-        gSz.setAttribute("aFaza", new THREE.InstancedBufferAttribute(Float32Array.from({ length: ileSz }, (_, j) => j * 0.9), 1));
-        for (let i = 0; i < ileSz; i++) col.set(aGosc[szalIdx[i]] && o.goscie ? o.goscie.kolory[1] : kol2).toArray(aK2, i * 3);
+        const hSz = Array.from({ length: ileSz }, (_, j) => { const x = Math.sin(j * 0.9 * 91.7) * 4375.85; return x - Math.floor(x); }), kolSz = Array.from({ length: ileSz }, (_, j) => j).sort((a, b) => hSz[a] - hSz[b]), uWid = { value: n };
+        gSz.setAttribute("aFaza", new THREE.InstancedBufferAttribute(Float32Array.from(kolSz, (j) => j * 0.9), 1)); gSz.setAttribute("aHs", new THREE.InstancedBufferAttribute(Float32Array.from({ length: ileSz * 2 }, (_, i) => (i % 2 ? szalIdx[kolSz[i >> 1]] : hSz[kolSz[i >> 1]])), 2));
+        for (let i = 0; i < ileSz; i++) col.set(aGosc[szalIdx[kolSz[i]]] && o.goscie ? o.goscie.kolory[1] : kol2).toArray(aK2, i * 3);
         gSz.setAttribute("aK2", new THREE.InstancedBufferAttribute(aK2, 3));
         mSz.onBeforeCompile = (sh) => { // wymachiwanie szalikiem nad głową — w shaderze (bez przeliczania macierzy na CPU)
-          sh.uniforms.uCzas = U_KIB.uCzas; sh.uniforms.uEmocje = U_KIB.uEmocje;
+          sh.uniforms.uCzas = U_KIB.uCzas; sh.uniforms.uEmocje = U_KIB.uEmocje; sh.uniforms.uWid = uWid;
           sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vSzX; varying float vSzY; varying float vWz; varying vec3 vK2;")
             .replace("#include <color_fragment>", "#include <color_fragment>\nfloat pas = vWz < 0.2 ? step(0.5, fract(vSzX * 4.5)) : vWz < 0.4 ? step(0.0, vSzX) : vWz < 0.6 ? step(0.22, abs(vSzY)) : vWz < 0.8 ? step(0.34, abs(vSzX)) : step(0.5, fract(vSzX * 9.0)) * step(0.2, abs(vSzX)); /* każdy szalik z innym wzorem */ float konc = step(0.46, abs(vSzX));\ndiffuseColor.rgb = mix(mix(diffuseColor.rgb, vK2, pas * 0.85), vK2 * 0.8, konc);");
-          sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float aFaza; attribute vec3 aK2; uniform float uCzas; uniform float uEmocje; varying float vSzX; varying float vSzY; varying float vWz; varying vec3 vK2;")
+          sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float aFaza; attribute vec2 aHs; uniform float uWid; attribute vec3 aK2; uniform float uCzas; uniform float uEmocje; varying float vSzX; varying float vSzY; varying float vWz; varying vec3 vK2;")
             .replace("#include <begin_vertex>", `#include <begin_vertex>
 vSzX = position.x; vK2 = aK2; transformed.y -= (position.x * position.x) * 0.25; // lekko zwisa między dłońmi
 float kat = sin(uCzas * ${mlyn ? "5.0" : "8.0"} + aFaza) * 0.6; float ck = cos(kat), sk = sin(kat);
 transformed.xy = vec2(ck * transformed.x - sk * transformed.y, sk * transformed.x + ck * transformed.y);
 transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;
 // 2.2.0: szalik w górze tylko w chwilach śpiewu (początek meczu, co ok. minutę i po golu) i nie u wszystkich; poza tym na szyi (zwój w kibic3d)
-{ float hSz = fract(sin(aFaza * 91.7) * 4375.85), spiew = max(smoothstep(0.86, 0.97, cos(uCzas * 0.1)) * 0.6, smoothstep(0.55, 0.9, uEmocje) * 0.45) + 0.03; vWz = fract(hSz * 17.3); vSzY = uv.y - 0.5; transformed *= smoothstep(hSz - 0.03, hSz + 0.03, spiew); }`);
+{ float hSz = aHs.x, spiew = max(smoothstep(0.86, 0.97, cos(uCzas * 0.1)) * 0.6, smoothstep(0.55, 0.9, uEmocje) * 0.45) + 0.03; vWz = fract(hSz * 17.3); vSzY = uv.y - 0.5; transformed *= smoothstep(hSz - 0.03, hSz + 0.03, spiew) * step(aHs.y + 0.5, uWid); }`);
         };
         mSz.customProgramCacheKey = () => "szalik2" + (mlyn ? "M" : "");
         szal = new THREE.InstancedMesh(gSz, mSz, ileSz);
-        for (let i = 0; i < ileSz; i++) { const b = szalIdx[i]; szal.setColorAt(i, col.set(aGosc[b] && o.goscie ? o.goscie.kolory[0] : kol1));
+        for (let i = 0; i < ileSz; i++) { const b = szalIdx[kolSz[i]]; szal.setColorAt(i, col.set(aGosc[b] && o.goscie ? o.goscie.kolory[0] : kol1));
           v.set(baza[b * 3], baza[b * 3 + 1] + 1.05, baza[b * 3 + 2]); q.setFromAxisAngle(OS_Y, Math.atan2(-baza[b * 3], -baza[b * 3 + 2])); sc.set(1, 1, 1); mtx.compose(v, q, sc); szal.setMatrixAt(i, mtx); }
         szal.visible = mlyn;
         szal.frustumCulled = false; { const sz0 = szal; sz0.onBeforeRender = (_r, _s, cam) => { const u = ukryj ? ukryj(cam) : 0, wid = Math.min(limit.n, u === 2 ? 0 : u === 1 ? nDol : n);
-          let c = 0; if (obrysK.distanceToPoint(cam.position) < 110) while (c < ileSz && szalIdx[c] < wid) c++; sz0.count = c; }; } // te same osoby co sylwetki (schowana trybuna/górny poziom, wychodzenie); LOD: dalej niż 110 m szalik ma < 1 px — nie rysujemy
+          let c = 0; if (obrysK.distanceToPoint(cam.position) < 110) { const gl = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, sp = Math.max(gl(0.86, 0.97, Math.cos(U_KIB.uCzas.value * 0.1)) * 0.6, gl(0.55, 0.9, U_KIB.uEmocje.value) * 0.45) + 0.03; while (c < ileSz && hSz[kolSz[c]] < sp + 0.031) c++; } uWid.value = wid; sz0.count = c; /* tylko szaliki właśnie uniesione (kolejność wg progu; ten sam wzór co w shaderze) */ }; } // te same osoby co sylwetki (schowana trybuna/górny poziom, wychodzenie); LOD: dalej niż 110 m szalik ma < 1 px — nie rysujemy
         grupa.add(szal);
       }
       // młyn: flagi na drzewcach i flagi wywieszone na płocie przed pierwszym rzędem (barwy klubu; tylko pełna grafika)

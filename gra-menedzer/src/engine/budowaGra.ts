@@ -73,7 +73,7 @@ export function osobaTla(rola: "kibic" | "porzadkowy" | "policja", kontekst: str
   const rolaDna: RolaOsoby = rola === "kibic" ? "kibic" : rola === "porzadkowy" ? "steward" : "policjant";
   const dna = dnaTla(rolaDna, kontekst, nr);
   const plec: "m" | "k" = plecTla(dna, rolaDna as RolaTla) === "K" ? "k" : "m";
-  // generator starzenia (wiekTla): kibice ~7% dzieci (8–14), ~10% młodzież, dorośli do ~75; służby 21–57 — ten sam wiek co twarz
+  // generator starzenia (wiekTla): kibice 11% dzieci (6–14), 9% młodzież, dorośli do 78; służby 21–57 — ten sam wiek co twarz
   // (twarzParametry) i tłum na trybunach (kibic3d), bo liczony z tego samego DNA
   const wiek = wiekTla(dna, rolaDna as RolaTla);
   return { dna, plec, wiek, budowa: budowaOsoby({ id: `${kontekst}:${nr}`, dna }, rola, { wiek, plec }) };
