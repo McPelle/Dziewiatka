@@ -85,7 +85,7 @@ export function nalozTkanine(m: THREE.Material, rodzaj: RodzajTkaniny, o: OpcjeT
   m.aoMap = orm; m.aoMapIntensity = rodzaj === "koszulka" ? 0.35 : 0.8;
   const faldy = tekstura("faldy", TK_FALDY_N, 1);
   const napis = { value: null as THREE.Texture | null }, napisOn = { value: 0 };
-  const stan: StanTkaniny = { napis, napisOn, brud: { value: 0 }, bloto: { value: 0 }, mokro: { value: 0 }, pot: { value: 0 }, piasek: { value: 0 } };
+  const stan: StanTkaniny = { napis, napisOn, brud: { value: 0 }, bloto: { value: 0 }, mokro: { value: 0 }, pot: { value: 0 }, piasek: { value: 0 }, plamy: { value: Array.from({ length: PLAM }, () => new THREE.Vector4(0, -9, 0, 0.1)) }, plamyR: { value: Array.from({ length: PLAM }, () => new THREE.Vector4()) } };
   ud.tkanina = stan;
   const brudTex = tekstura("brud", TK_BRUD, 1); stan.brudTex = brudTex; // też dla portu TSL (WebGPU)
   const sila = { value: (o.faldy ?? 1) * (rodzaj === "getry" ? 0.35 : rodzaj === "spodenki" ? 0.9 : 1) }; // 2.1.11: spodenki gładsze (nie „pomięta satyna”)
@@ -97,12 +97,12 @@ export function nalozTkanine(m: THREE.Material, rodzaj: RodzajTkaniny, o: OpcjeT
     sh.uniforms.uTkRuch = (m.userData.uTkRuch as { value: number } | undefined) ?? { value: 0.35 }; // ruch postaci 0–1: w staniu materiał prawie gładki, w biegu fałdy pełne
     if (f4) { sh.uniforms.uTkFaldy4 = { value: mapaFald(f4) }; sh.uniforms.uTkOkno = { value: new THREE.Vector4(...OKNO_FALD[f4]) }; }
     sh.uniforms.uTkFaldy = { value: faldy }; sh.uniforms.uTkNapis = napis; sh.uniforms.uTkNapisOn = napisOn; sh.uniforms.uTkSila = sila;
-    sh.uniforms.uTkBrudTex = { value: brudTex }; sh.uniforms.uTkBrud = stan.brud; sh.uniforms.uTkBloto = stan.bloto; sh.uniforms.uTkMokro = stan.mokro; sh.uniforms.uTkPot = stan.pot; sh.uniforms.uTkPiasek = stan.piasek;
+    sh.uniforms.uTkBrudTex = { value: brudTex }; sh.uniforms.uTkBrud = stan.brud; sh.uniforms.uTkBloto = stan.bloto; sh.uniforms.uTkMokro = stan.mokro; sh.uniforms.uTkPot = stan.pot; sh.uniforms.uTkPiasek = stan.piasek; sh.uniforms.uTkPlamy = stan.plamy; sh.uniforms.uTkPlamyR = stan.plamyR;
     sh.vertexShader = sh.vertexShader
       .replace("#include <common>", "#include <common>\nvarying vec3 vTkPoz; varying vec3 vTkNrm; varying vec2 vTkUv;")
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvTkPoz = position; vTkNrm = normal; vTkUv = uv;");
     sh.fragmentShader = sh.fragmentShader
-      .replace("#include <common>", "#include <common>\nvarying vec3 vTkPoz; varying vec3 vTkNrm; varying vec2 vTkUv; float tkBruzda = 0.5;\nuniform sampler2D uTkFaldy4; uniform vec4 uTkOkno; uniform float uTkRuch; uniform sampler2D uTkFaldy; uniform sampler2D uTkNapis; uniform float uTkNapisOn; uniform float uTkSila;\nuniform sampler2D uTkBrudTex; uniform float uTkBrud; uniform float uTkBloto; uniform float uTkMokro; uniform float uTkPot; uniform float uTkPiasek;")
+      .replace("#include <common>", "#include <common>\nvarying vec3 vTkPoz; varying vec3 vTkNrm; varying vec2 vTkUv; float tkBruzda = 0.5;\nuniform sampler2D uTkFaldy4; uniform vec4 uTkOkno; uniform vec4 uTkPlamy[8]; uniform vec4 uTkPlamyR[8]; uniform float uTkRuch; uniform sampler2D uTkFaldy; uniform sampler2D uTkNapis; uniform float uTkNapisOn; uniform float uTkSila;\nuniform sampler2D uTkBrudTex; uniform float uTkBrud; uniform float uTkBloto; uniform float uTkMokro; uniform float uTkPot; uniform float uTkPiasek;")
       // kolor: szwy (lekkie zagłębienie — ciemniejsza linia) i nadruk sponsora — PO wzorze stroju (pasy/rękawy)
       .replace("#include <alphamap_fragment>", `#include <alphamap_fragment>
 // 2.1.20 (E2, mora): dzianina (oczko ~2 mm) wygaszana z odległością — gdy na piksel przypada ≥ ~1 teksel mapy (256 px na kafel),
@@ -137,17 +137,24 @@ float tkBl = 0.0, tkPot = 0.0;
   diffuseColor.rgb = mix(diffuseColor.rgb, mix(diffuseColor.rgb * vec3(0.3, 0.24, 0.17) + vec3(0.07, 0.05, 0.03) * (0.7 + 0.6 * bm.b), diffuseColor.rgb * 0.25 + vec3(0.46, 0.35, 0.21) * (0.75 + 0.35 * bm.b), uTkPiasek), tkBl * mix(0.85, 0.7, uTkPiasek)); // 2.2.0: na plaży zamiast błota jasny, suchy piasek
   // błoto: brąz, przebija kolor stroju na brzegach
   diffuseColor.rgb *= 1.0 - uTkBrud * 0.18 * bm.b * nisko; // szarzenie od kurzu
+  // 2.2.0: zabrudzenia w miejscu kontaktu z podłożem (ui/zabrudzenia3d): środek i promień w spoczynku modelu; rodzaj 0 trawa, 1 błoto, 2 piasek; smuga dłuższa wzdłuż ciała
+  { vec2 bq = vec2(mix(vTkPoz.x, vTkPoz.z, ax), vTkPoz.y); vec3 b1 = texture2D(uTkBrudTex, bq * vec2(5.1, 2.6) + 0.21).rgb, b2 = texture2D(uTkBrudTex, bq * vec2(17.0, 6.0)).rgb;
+    for (int i = 0; i < 8; i++) { vec4 P = uTkPlamy[i], R = uTkPlamyR[i]; if (R.y < 0.01) continue; vec3 dq = (vTkPoz - P.xyz) / vec3(P.w, P.w * 1.55, P.w); float dd = length(dq); if (dd > 1.6) continue;
+      float szum = (b1.r - 0.5) * 0.9 + (b2.g - 0.5) * 0.45, m = smoothstep(1.0, 0.3, dd + szum) * R.y, jad = smoothstep(0.6, 0.1, dd + szum * 1.3) * R.y; // smuga i ciemniejszy środek
+      vec3 tr = diffuseColor.rgb * vec3(0.3, 0.44, 0.13) + vec3(0.016, 0.034, 0.004), bl = diffuseColor.rgb * vec3(0.22, 0.18, 0.13) + vec3(0.085, 0.056, 0.032) * (0.7 + 0.6 * b2.b), pi = diffuseColor.rgb * 0.3 + vec3(0.46, 0.35, 0.21) * (0.75 + 0.35 * b2.b);
+      vec3 kp = R.x < 0.5 ? mix(tr, tr * 0.62, jad * 0.7) : R.x < 1.5 ? bl : pi; diffuseColor.rgb = mix(diffuseColor.rgb, kp, m * (R.x < 0.5 ? 0.82 : 0.92)); if (R.x > 0.5) tkBl = max(tkBl, m); } }
   // mokry materiał: ciemniejszy i bardziej nasycony (woda wypełnia splot)
   diffuseColor.rgb = mix(diffuseColor.rgb, pow(diffuseColor.rgb, vec3(1.25)) * 0.78, uTkMokro);
   // 2.1.20 (sesja 5, pkt 31): pot koszulki — ciemniejsze, wilgotne plamy na mostku, wzdłuż kręgosłupa i pod pachami; rośnie z minutą
   // (uTkPot), w deszczu znika w ogólnym przemoczeniu. Brzeg plamy nieregularny z tej samej tekstury brudu
   if (${kosz}.0 > 0.5) {
     float pAx = abs(vTkPoz.x);
-    float most = exp(-pow(vTkPoz.x / 0.045, 2.0) - pow((vTkPoz.y - 1.34) / 0.12, 2.0)) * smoothstep(0.0, 0.06, vTkPoz.z);
+    float most = exp(-pow(vTkPoz.x / (0.038 + 0.085 * smoothstep(1.22, 1.52, vTkPoz.y)), 2.0) - pow((vTkPoz.y - 1.42) / 0.15, 2.0)) * smoothstep(0.0, 0.06, vTkPoz.z);
     float kreg = exp(-pow(vTkPoz.x / 0.05, 2.0) - pow((vTkPoz.y - 1.3) / 0.18, 2.0)) * smoothstep(0.0, -0.06, vTkPoz.z);
     float pacha = exp(-pow((pAx - 0.17) / 0.04, 2.0) - pow((vTkPoz.y - 1.38) / 0.06, 2.0)) * ax; // pod pachą (bok), nie na plecach
     float sz = texture2D(uTkBrudTex, vTkPoz.xy * 5.3 + 0.37).b;
-    float mP = (most + kreg + 0.9 * pacha) * (0.6 + 0.4 * bm.b + 0.35 * sz);
+    float kolp = smoothstep(1.5, 1.6, vTkPoz.y) * 0.75, lopat = exp(-pow((pAx - 0.09) / 0.07, 2.0) - pow((vTkPoz.y - 1.36) / 0.12, 2.0)) * smoothstep(0.0, -0.05, vTkPoz.z) * 0.8, brz = exp(-pow(vTkPoz.x / 0.09, 2.0) - pow((vTkPoz.y - 1.14) / 0.09, 2.0)) * 0.55; // 2.2.0: kołnierz, łopatki, brzuch i krzyż
+    float mP = (max(max(most, kreg), max(lopat, max(brz, kolp))) + 0.35 * min(most + kreg, 1.0) + 0.9 * pacha) * (0.6 + 0.4 * bm.b + 0.35 * sz);
     tkPot = smoothstep(1.0 - uTkPot, 1.5 - uTkPot, mP) * min(1.0, uTkPot * 2.0) * (1.0 - uTkMokro);
     float pL = dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15)); // jasny materiał: mokry prześwituje skórą
     diffuseColor.rgb = mix(diffuseColor.rgb, pow(diffuseColor.rgb, vec3(1.3)) * 0.66 * mix(vec3(1.0), vec3(1.0, 0.9, 0.8), smoothstep(0.45, 0.85, pL)), tkPot * 0.8);
@@ -163,7 +170,7 @@ roughnessFactor = mix(roughnessFactor, 0.8 + 0.12 * (1.0 - texture2D(roughnessMa
 roughnessFactor = min(1.0, roughnessFactor + tkSzew * 0.08);
 if (${spod}.0 > 0.5) roughnessFactor = max(roughnessFactor, 0.72); // 2.1.11: matowy poliester meczowy spodenek (bez satynowego połysku)
 if (${kosz}.0 > 0.5) roughnessFactor = max(roughnessFactor, 0.68); // 2.1.20 (sesja 5, wg N10): dżersej matowy — ciemny komplet nie świeci jak plastik (połysk miękki, szeroki)
-roughnessFactor *= mix(1.0, 0.78, uTkMokro) * (1.0 - 0.3 * tkPot); // mokry poliester (i pot) lśni — miękko, nie folia (2.1.20: było 0,58)
+roughnessFactor *= mix(1.0, 0.78, uTkMokro) * (1.0 - 0.1 * tkPot); // mokry poliester (i pot) lśni — miękko, nie folia (2.1.20: było 0,58)
 roughnessFactor = mix(roughnessFactor, mix(0.9, 0.35, uTkMokro), tkBl); // błoto: matowe suche, lśniące mokre`)
       // normalne: nadruk przykrywa splot; fałdy rzutowane z przodu/boku modelu (ciągłe UV — bez szwu rzutu)
       .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
@@ -188,12 +195,22 @@ ${f4 ? GLSL_FALDY_4K : `{
     // mora: okluzja splotu (ORM.r) też wygaszana z odległością
     sh.fragmentShader = sh.fragmentShader.replace("#include <aomap_fragment>", THREE.ShaderChunk.aomap_fragment.replace(/aoMapIntensity/g, "(aoMapIntensity * tkBlisko)") + (f4 ? "\n{ float tkC = mix(1.0, smoothstep(-0.05, 0.62, tkBruzda), 0.75); reflectedLight.indirectDiffuse *= tkC; reflectedLight.directDiffuse *= mix(1.0, tkC, 0.55); }" : ""));
   };
-  m.customProgramCacheKey = () => poprzKlucz() + "|tk8-" + rodzaj;
+  m.customProgramCacheKey = () => poprzKlucz() + "|tk9-" + rodzaj;
   m.needsUpdate = true;
   ustawSponsora(m, o.sponsor); ustawStanStroju(m, o);
 }
 
-interface StanTkaniny { napis: { value: THREE.Texture | null }; napisOn: { value: number }; brud: { value: number }; bloto: { value: number }; mokro: { value: number }; pot: { value: number }; /** 2.2.0: 1 — „błoto” to piasek plaży (kolor) */ piasek: { value: number }; brudTex?: THREE.Texture }
+/** Najwięcej miejsc kontaktu z podłożem na osobę (nowe zastępuje najsłabsze). */
+export const PLAM = 8;
+/** 2.2.0: plama w miejscu kontaktu na jednym materiale stroju — ponowny kontakt w tym samym miejscu ją wzmacnia. */
+export function dodajPlame(m: THREE.Material | undefined, p: { x: number; y: number; z: number; r: number; rodzaj: 0 | 1 | 2; sila: number }): void {
+  const t = (m?.userData as { tkanina?: StanTkaniny } | undefined)?.tkanina; if (!t) return; const P = t.plamy.value, R = t.plamyR.value; let i = P.findIndex((q, j) => R[j].y > 0 && Math.abs(q.x - p.x) + Math.abs(q.y - p.y) + Math.abs(q.z - p.z) < 0.06);
+  if (i < 0) { i = 0; for (let j = 1; j < PLAM; j++) if (R[j].y < R[i].y) i = j; if (R[i].y > p.sila) return; P[i].set(p.x, p.y, p.z, p.r); R[i].set(p.rodzaj, 0, 0, 0); }
+  R[i].x = Math.max(R[i].x, p.rodzaj); R[i].y = Math.min(1, R[i].y + p.sila * (1 - R[i].y * 0.6)); P[i].w = Math.min(p.r * 1.35, P[i].w + p.r * 0.03);
+}
+/** Czysty komplet (zmiana stroju). */
+export function wyczyscPlamy(m: THREE.Material | undefined): void { const t = (m?.userData as { tkanina?: StanTkaniny } | undefined)?.tkanina; if (t) for (const r of t.plamyR.value) r.set(0, 0, 0, 0); }
+interface StanTkaniny { plamy: { value: THREE.Vector4[] }; plamyR: { value: THREE.Vector4[] }; napis: { value: THREE.Texture | null }; napisOn: { value: number }; brud: { value: number }; bloto: { value: number }; mokro: { value: number }; pot: { value: number }; /** 2.2.0: 1 — „błoto” to piasek plaży (kolor) */ piasek: { value: number }; brudTex?: THREE.Texture }
 export interface StanStroju { /** smugi trawy i kurz 0..1 (rośnie w trakcie meczu, zwłaszcza po wślizgach) */ brud?: number; /** błoto 0..1 (deszcz, niższe ligi, łysiny) */ bloto?: number; /** przemoczenie 0..1 (deszcz) */ mokro?: number;
   /** pot koszulki 0..1; bez podania — z minuty, którą niesie brud (0,06 + t·0,45…0,6) */ pot?: number; /** 2.2.0: plaża — zabrudzenie w kolorze piasku (ilość niesie `bloto`) */ piasek?: boolean }
 /** Stan stroju w trakcie meczu — tylko uniformy, bez rekompilacji (np. co minutę: brud += …, w deszczu mokro → 1). */
