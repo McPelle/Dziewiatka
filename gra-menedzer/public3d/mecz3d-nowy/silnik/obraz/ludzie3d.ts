@@ -46,12 +46,18 @@ export class Ludzie3D {
     for (const [id, p] of this.p) if (p && !L.osoby.has(id)) p.g.visible = false; this.drobne(L, od.t, widac, kam, px); if (postac) this.bidony(od.przerwy, postac); if (postac && (od.przerwy?.koszulki || this.szmatki)) this.koszulki(od.przerwy?.koszulki ?? null, od.t, postac, kolor);
   }
   /** Kroki do kolejki dobudowy: ławki i trenerzy powstają przed meczem, a nie w trakcie akcji (każda osoba to kilkadziesiąt ms). */
-  kroki(od: OdLudzi): (() => unknown)[] { try { od.ludzie?.przygotuj(); } catch { /* spis powstanie w pierwszym kroku */ } return [...(od.ludzie?.osoby.values() ?? [])].filter((q) => !(this.lekka && q.stan === "siedzi" && q.fotel > 5)).map((q) => zKrokami(() => { if (!this.p.has(q.id)) { this.p.set(q.id, this.stworz(q)); this.stat.jest++; } }, () => this.wKrokach(q))); }
+  kroki(od: OdLudzi, kolor?: (id: string) => string | undefined): (() => unknown)[] { if (od.o?.mala) return this.zalozObsade(od, kolor); try { od.ludzie?.przygotuj(); } catch { /* spis powstanie w pierwszym kroku */ } return [...(od.ludzie?.osoby.values() ?? [])].filter((q) => !(this.lekka && q.stan === "siedzi" && q.fotel > 5)).map((q) => zKrokami(() => { if (!this.p.has(q.id)) { this.p.set(q.id, this.stworz(q)); this.stat.jest++; } }, () => this.wKrokach(q))); }
   private piecze = false; private obsada: OsobyPieczone | null = null; private trenerzy = new TrenerzyHali();
   /** Hala i plaża: ławki, trenerzy, stolik sędziowski, porządkowi, fotoreporterzy — upieczone postacie w miejscach obiektu. */
   private hala(od: OdLudzi, dt: number, widac: boolean, kam: THREE.PerspectiveCamera, wysObrazu: number, kolor?: (id: string) => string | undefined, postac?: (id: string) => Postac | undefined) { if (postac) this.bidony(od.przerwy, postac);
-    if (widac) this.trenerzy.klatka(this.scena, od, dt, kam, wysObrazu); if (!this.obsada) { const kos = ([0, 1] as const).map((sd) => { const z = od.g?.zaw.find((q) => q.sd === sd && !q.br); return [(z && kolor?.(z.id)) || (sd ? "#c8102e" : "#1d8a4a"), "#1b2130"] as [string, string]; }) as [[string, string], [string, string]]; this.obsada = obsadaHali({ dysc: od.o!.mala!.dysc, dl: 2 * HX, szer: 2 * HZ, kos, klucz: String(od.o?.ziarno ?? "hala"), lekka: this.lekka, lawki: !this.scena.getObjectByName("rezerwowi-fp") }); this.scena.add(this.obsada.obiekt); const O = this.obsada; poLudziach.unshift(...Array.from({ length: O.zostalo() }, () => zKrokami(() => O.piecz(1), () => O.pieczKroki().then(() => undefined)))); }
-    const O = this.obsada; if (O.zostalo() && !tloTrwa() && this.nr++ % 20 === 0) { if (odRazu()) O.piecz(1); else if (!this.piecze) { this.piecze = true; void poKolei(() => O.pieczKroki()).finally(() => { this.piecze = false; }); } } O.obiekt.visible = widac; if (widac) O.klatka(dt, kam.position, kam);
+    if (widac) this.trenerzy.klatka(this.scena, od, dt, kam, wysObrazu); if (!this.obsada) poLudziach.unshift(...this.zalozObsade(od, kolor));
+    const O = this.obsada!; if (O.zostalo() && !tloTrwa() && this.nr++ % 20 === 0) { if (odRazu()) O.piecz(1); else if (!this.piecze) { this.piecze = true; void poKolei(() => O.pieczKroki()).finally(() => { this.piecze = false; }); } } O.obiekt.visible = widac; if (widac) O.klatka(dt, kam.position, kam);
+  }
+  /** Spis ludzi wokół boiska hali albo plaży i kroki, w których powstają. */
+  private zalozObsade(od: OdLudzi, kolor?: (id: string) => string | undefined): (() => unknown)[] {
+    if (this.obsada) return []; const kos = ([0, 1] as const).map((sd) => { const z = od.g?.zaw.find((q) => q.sd === sd && !q.br); return [(z && kolor?.(z.id)) || (sd ? "#c8102e" : "#1d8a4a"), "#1b2130"] as [string, string]; }) as [[string, string], [string, string]];
+    const O = (this.obsada = obsadaHali({ dysc: od.o!.mala!.dysc, dl: 2 * HX, szer: 2 * HZ, kos, klucz: String(od.o?.ziarno ?? "hala"), lekka: this.lekka, lawki: !this.scena.getObjectByName("rezerwowi-fp") })); this.scena.add(O.obiekt);
+    return Array.from({ length: O.zostalo() }, () => zKrokami(() => O.piecz(1), () => O.pieczKroki().then(() => undefined)));
   }
   /** Podający piłki i ich piłki (także ta w locie i ta, która wypadła). */
   private drobne(L: Ludzie, t: number, widac: boolean, kam: THREE.PerspectiveCamera, px: number) {

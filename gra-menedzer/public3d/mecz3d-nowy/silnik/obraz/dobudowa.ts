@@ -1,6 +1,7 @@
-// Reszta ludzi przy boisku (stewardzi, ławki, media, widzowie z bliska, pirotechnicy) powstaje po pierwszej klatce, a nie przed nią: „Graj” jest czynne,
-// gdy stoi stadion i obie drużyny. Dopóki na ekranie są składy — osoba za osobą, w krótkich krokach z oddechem na dotyk. Gdy obraz już się rusza — te same kroki,
-// ale krótsze i z przerwą 12 razy dłuższą niż praca (ubywa najwyżej ok. 8% czasu klatki). Narzędzia na stałym kroku czasu dostają od razu komplet.
+// Reszta ludzi przy boisku (stewardzi, ławki, media, widzowie z bliska, pirotechnicy) powstaje przed meczem, pod ekranem składów: osoba za osobą, w krótkich krokach
+// z oddechem na dotyk i z postępem na pasku (`wszyscyLudzie`); „Graj” zapala się, gdy stoją wszyscy, więc w grze nikt już się nie buduje. Kto pojawia się dopiero w akcji
+// (kibice na dachu, zmiennik) — w krokach po parę milisekund na klatkę (`osobaWTle`). Powtórka akcji z analizy meczu nie czeka: jej ludzie dochodzą w tle, z przerwą 12 razy
+// dłuższą niż praca. Narzędzia na stałym kroku czasu dostają od razu komplet.
 import { poKolei, tempo, wKrokach } from "./szybkieWczytanie";
 
 let skladyStoja: () => boolean = () => false;
@@ -10,11 +11,22 @@ export const zaslonaSkladow = (f: () => boolean) => { skladyStoja = f; };
 /** Po ludziach: pierwsze rysowanie zawodników z bliska (rozgrzewka.ts). Nowa scena zaczyna od pustej listy. */
 export const poLudziach: (() => unknown)[] = [];
 
+/** Ludzie, których stawia sam obiekt (ławki hali i plaży): czekają tu na swoją kolej pod kurtyną. Nowa scena zaczyna od pustej listy. */
+export const zObiektu: (() => unknown)[] = [];
+export const krokObiektu = (f: () => void): void => { if (odRazu()) f(); else zObiektu.push(f); };
+
 /** Kolejka jeszcze pracuje: kto nie jest teraz potrzebny w kadrze, niech poczeka na swoją kolej zamiast budować się w trakcie akcji. */
 let pracuje = false; export const tloTrwa = () => pracuje;
 
 /** Narzędzia na stałym kroku czasu chcą mieć osobę od razu; w grze nikt nie powstaje jednym ciągiem w trakcie akcji. */
 export const odRazu = (): boolean => { const W = typeof window !== "undefined" ? (window as unknown as { __czasNaKlatke?: unknown; __dobudowa?: unknown }) : null; return !W || (W.__czasNaKlatke !== undefined && W.__dobudowa !== "tlo"); };
+
+/** Kolejka bieżącej sceny — dla `wszyscyLudzie`. */
+let biezaca: { wszyscy(postep: (n: number, ile: number) => void, anul: () => boolean): Promise<void> } | null = null;
+/** Buduje do końca wszystkich, którzy jeszcze czekają w kolejce (pod ekranem składów albo kurtyną), i podaje postęp. */
+export const wszyscyLudzie = async (postep: (n: number, ile: number) => void, anul: () => boolean): Promise<void> => { await biezaca?.wszyscy(postep, anul); };
+/** Ktoś potrzebny dopiero w akcji: powstaje w krokach, a `gotowa` dostaje go, gdy stoi — chyba że `nadal` mówi, że już niepotrzebny. */
+export const osobaWTle = <T,>(przepis: () => T, gotowa: (t: Awaited<T>) => void, nadal: () => boolean): void => { if (odRazu()) { gotowa(przepis() as Awaited<T>); return; } void poKolei(async () => { if (!nadal()) return; const t = await wKrokach(przepis); if (nadal()) gotowa(t); }, true).catch((e) => console.warn("[mecz3d] osoba w tle", e)); };
 
 export interface Dobudowa { /** z pętli sceny, co klatkę */ klatka(): void; zostalo(): number; /** wszystko naraz */ dokoncz(): void; stop(): void }
 const ODSTEP = 12, NAJMNIEJ_MS = 250;
@@ -31,6 +43,8 @@ export function dobudowa(krok: () => boolean, zostalo: () => number): Dobudowa {
   const widac = () => teraz() - klatka < 400 && !skladyStoja();
   // tempo zmienia się także w połowie osoby (gracz właśnie nacisnął „Graj”); po budowie w krokach wystarczy zwykła przerwa, bo praca była już rozłożona
   const petla = () => { if (koniec) return; const w = widac(); spokojnie(w); if (w && teraz() - ost < przerwa) { setTimeout(petla, 50); return; } const pilnuj = setInterval(() => spokojnie(widac()), 100); void poKolei(() => (koniec ? undefined : jedenKroki())).catch((e) => { console.warn("[dobudowa]", e); policz(teraz()); }).finally(() => { clearInterval(pilnuj); if (!koniec) setTimeout(petla, w ? 50 : 0); }); };
+  biezaca = { async wszyscy(postep, anul) { if (zamknieta || (stoi && !koniec)) return; if (koniec && poLudziach.length) { koniec = false; pracuje = true; } stoi = true; if (odRazu()) { while (!koniec) jeden(); return; }
+    spokojnie(false); const razem = () => zostalo() + poLudziach.length, ile = razem(); while (!koniec && !anul()) { const t = teraz(); await poKolei(() => (koniec ? undefined : jedenKroki())).catch((e) => { console.warn("[dobudowa]", e); policz(t); }); postep(ile - razem(), ile); } } };
   return {
     klatka() { klatka = teraz(); if (koniec && poLudziach.length && !zamknieta) { koniec = false; stoi = false; pracuje = true; } if (koniec || stoi) return; stoi = true; if (odRazu()) { while (!koniec) jeden(); return; } setTimeout(petla, 60); },
     zostalo: () => (koniec ? 0 : zostalo()), dokoncz() { while (!koniec) jeden(); }, stop() { koniec = zamknieta = true; pracuje = false; poLudziach.length = 0; spokojnie(false); },

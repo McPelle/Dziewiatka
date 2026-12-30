@@ -37,6 +37,11 @@ export const KROKI = {
   "src/ui/three/kibiceZBliska.ts": [{ fabryki: true }, ...F("gesteWlosy", { f: "przylegajace", drzewa: true }, { f: "zapiszOsobe", drzewa: true }, "rysyWidza", "mankiety")],
   "src/ui/three/strojGladki4k.ts": F("gladkiStroj", "gesteSpodenki", "nogawka", "rantNogawki"),
   "src/ui/three/koszulkaHD.ts": F("przygotujKoszulke", "koszulkaHD", "podzielSiatke", "wyprostujDekolt", "wygladzKoszulke"),
+  "src/ui/futsalPlaza/lawkaFP.ts": [{ fabryki: true }, ...F("sztabFP")],
+  "src/ui/three/zamaskowani3d.ts": F("zamaskowany"),
+  "src/ui/three/otoczenieMeczu/akcjeKibicow.ts": [{ fabryki: true }],
+  "src/ui/three/korki3d.ts": F("przebudujButy"),
+  "src/ui/three/korki4k.ts": F("podmienButy", "butyLod", "para", "lustroSiatki"),
   "src/ui/three/skoraKolana.ts": F("zageszczSkoreKolana", "zageszczObszar", "przebieg"),
 };
 /** Funkcje silnika meczu, które mają ręcznie napisane obie wersje (nazwa i nazwa + „Kroki”). */

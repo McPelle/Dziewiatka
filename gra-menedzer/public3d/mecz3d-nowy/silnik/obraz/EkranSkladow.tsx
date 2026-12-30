@@ -16,7 +16,9 @@ import { uzyjRamy } from "./rama";
 import { zaslonaSkladow } from "./dobudowa";
 
 /** Etapy budowy sceny (MeczGrany3D: `faza`) i jaka część pracy jest za nami — z pomiaru startu na profilu telefonu. */
-const ETAPY: Record<string, [number, string]> = { start: [0.04, "Wczytuję mecz"], modele: [0.18, "Zawodnicy wychodzą z szatni"], renderer: [0.24, "Kamery na stanowiska"], stadion: [0.52, "Stadion i trybuny"], postacie: [0.74, "Drużyny w tunelu"], sedziowie: [0.8, "Sędziowie sprawdzają siatki"], shadery: [0.96, "Światła na murawę"] };
+const ETAPY: Record<string, [number, string]> = { start: [0.03, "Wczytuję mecz"], modele: [0.1, "Zawodnicy wychodzą z szatni"], renderer: [0.12, "Kamery na stanowiska"], stadion: [0.3, "Stadion i trybuny"], postacie: [0.46, "Drużyny w tunelu"], sedziowie: [0.5, "Sędziowie sprawdzają siatki"], ludzie: [0.9, "Ławki, służby i kibice na miejsca"], shadery: [0.98, "Światła na murawę"] };
+/** Te same etapy w hali i na plaży. */
+const ETAPY_FP: Record<"futsal" | "plaza", Record<string, string>> = { futsal: { stadion: "Hala i trybuny", postacie: "Drużyny na parkiet", sedziowie: "Sędziowie sprawdzają bramki", shadery: "Światła na parkiet" }, plaza: { stadion: "Arena i trybuny", postacie: "Drużyny na piasek", sedziowie: "Sędziowie sprawdzają bramki", shadery: "Ostatnie poprawki piasku" } };
 const SAM_PO = 6000;
 const KOLEJ = Object.keys(ETAPY);
 interface Stan { etap: string; /** ile z następnego etapu już zrobione (0–1): osoby i kroki otoczenia po kolei */ czesc: number; gotowe: boolean; ruszyl: boolean; /** nad ekranem stoją jeszcze plansze TV (zapowiedź, rezerwowi, sędziowie) */ plansze: boolean; /** ekran jest na stronie */ widac: boolean }
@@ -27,7 +29,7 @@ export const ekranSkladow = {
   /** Sekwencja plansz TV nad ekranem: odliczanie do meczu zaczyna się dopiero po niej. */ plansze(b: boolean) { if (stan.plansze !== b) ustaw({ plansze: b }); },
   etap(n: string) { if (n in ETAPY) ustaw({ etap: n, czesc: 0 }); },
   /** Postęp w środku etapu: `n` z `ile` osób albo kroków. */
-  postep(n: number, ile: number) { const c = Math.min(1, n / Math.max(1, ile)); if (stan.widac && Math.abs(c - stan.czesc) > 0.03) ustaw({ czesc: c }); },
+  postep(n: number, ile: number) { const c = Math.min(1, n / Math.max(1, ile)); if (Math.abs(c - stan.czesc) > 0.02 || (c === 1 && stan.czesc < 1)) ustaw({ czesc: c }); },
   /** Scena gotowa: czeka na „Graj” albo 6 s od chwili, gdy zeszły plansze TV. */
   async czekaj(anulowano: () => boolean, stoi: () => boolean): Promise<void> {
     while (stoi() && !anulowano()) await chwila(120); /* scena bywa gotowa jeszcze pod przedmeczem */ ustaw({ etap: "shadery", gotowe: true }); while (stan.plansze && !anulowano()) await chwila(120);
@@ -36,6 +38,8 @@ export const ekranSkladow = {
 };
 export const grajMecz = () => puszcza?.();
 zaslonaSkladow(() => stan.widac && !stan.ruszyl);
+/** Ile pracy za nami (0–1) i co się teraz dzieje: napis mówi o etapie, który trwa, a nie o skończonym. */
+const postepBudowy = (st: Stan, dysc?: "futsal" | "plaza"): [number, string] => { const nast = KOLEJ[Math.min(KOLEJ.length - 1, KOLEJ.indexOf(st.etap) + 1)], [a] = ETAPY[st.etap], [b, opis] = ETAPY[nast]; return [a + (b - a) * st.czesc, (dysc && ETAPY_FP[dysc][nast]) || opis]; };
 const uzyjStanu = () => useSyncExternalStore((f) => { sluchacze.add(f); return () => { sluchacze.delete(f); }; }, () => stan, () => stan);
 /** Start meczu z przycisku „Graj” zamiast osobnego napisu „Rozpocznij mecz”; `children` — dawny przycisk, gdy ekranu składów nie ma (np. wyłączony przedmecz). */
 export function StartZeSkladow({ graj, children }: { graj: () => void; children?: React.ReactNode }) {
@@ -69,6 +73,13 @@ function Boisko({ s, pl, w, h, sd, kolor }: { s: StanGry; pl: PlanszaSkladuTV; w
   </div>;
 }
 
+const Pasek = ({ ile }: { ile: number }) => <div style={{ height: 5, borderRadius: 3, background: "rgba(255,255,255,.14)", overflow: "hidden" }}><div data-testid="postep-meczu" style={{ width: `${Math.round(ile * 100)}%`, height: "100%", background: "linear-gradient(90deg, #f5be3c, #ffdf8a)", transition: "width .5s ease-out" }} /></div>;
+/** Hala i plaża: napis i pasek postępu na kurtynie (plansze składów ma tam transmisja meczu). */
+export function PostepObiektu({ dysc }: { dysc?: "futsal" | "plaza" }) {
+  const st = uzyjStanu(), [ile, opis] = postepBudowy(st, dysc);
+  return <div data-testid="kurtyna-obiektu" style={{ width: "min(320px, 60%)", fontFamily: F, userSelect: "none", textAlign: "center" }}><div style={{ color: "#fff", font: `800 15px ${F}`, letterSpacing: 0.6, marginBottom: 6 }}>Przygotowuję mecz</div><div style={{ font: `700 12px ${F}`, color: "#cfd8e3", marginBottom: 8 }}>{opis}</div><Pasek ile={ile} /></div>;
+}
+
 export function EkranSkladow({ s, m, stroje }: { s: StanGry; m: MeczLive; stroje: [[string, string], [string, string]] }) {
   const st = uzyjStanu();
   useEffect(() => { const cisza = zacznijPrzedmecz(); ustaw({ widac: true }); return () => { ustaw({ widac: false }); setTimeout(cisza, 400); }; }, []); // belka wyniku i napisy TV milczą, dopóki stoi ekran składów
@@ -76,7 +87,7 @@ export function EkranSkladow({ s, m, stroje }: { s: StanGry; m: MeczLive; stroje
   const [ref, R] = uzyjRamy(), [zostalo, setZostalo] = useState(Math.ceil(SAM_PO / 1000));
   useEffect(() => { if (!st.gotowe || st.plansze) return; const t0 = performance.now(), t = setInterval(() => setZostalo(Math.max(0, Math.ceil((SAM_PO - (performance.now() - t0)) / 1000))), 200); return () => clearInterval(t); }, [st.gotowe, st.plansze]);
   if (!d || d.pl[0].xi.length < 7 || d.pl[1].xi.length < 7) return <div ref={ref} style={{ color: "#cfd8e3", font: `800 14px ${F}`, letterSpacing: 1 }}>Przygotowuję mecz…</div>;
-  const W = R.w, H = R.h, pion = H > W, bok = Math.max(12, W * 0.02, R.lewo, R.prawo), naglowek = 46, stopka = 52 + Math.max(0, R.dol - 8), pole: [number, number] = pion ? [W - 2 * bok, (H - naglowek - stopka - 3 * 40 - 20) / 2] : [(W - 2 * bok - 14) / 2, H - naglowek - stopka - 14], [odI] = ETAPY[st.etap], [doI, opis] = ETAPY[KOLEJ[Math.min(KOLEJ.length - 1, KOLEJ.indexOf(st.etap) + 1)]] /* napis mówi, co się teraz dzieje */, ile = odI + (doI - odI) * st.czesc;
+  const W = R.w, H = R.h, pion = H > W, bok = Math.max(12, W * 0.02, R.lewo, R.prawo), naglowek = 46, stopka = 52 + Math.max(0, R.dol - 8), pole: [number, number] = pion ? [W - 2 * bok, (H - naglowek - stopka - 3 * 40 - 20) / 2] : [(W - 2 * bok - 14) / 2, H - naglowek - stopka - 14], [ile, opis] = postepBudowy(st);
   const wiersz = (i: 0 | 1) => { const pl = d.pl[i], kl = s.kluby[pl.klubId]; return <div style={{ display: "flex", alignItems: "center", gap: 9, flexDirection: i && !pion ? "row-reverse" : "row", height: naglowek - 6, width: pole[0], boxSizing: "border-box", paddingLeft: i ? 0 : Math.max(0, 82 - bok) /* przycisk „Mecz” */, color: "#fff", textAlign: i && !pion ? "right" : "left" }}>
     {kl ? <Herb klub={kl} rozmiar={36} /> : null}<div style={{ flex: 1, minWidth: 0 }}><div style={{ font: `800 17px ${F}`, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{pl.nazwa}</div><div style={{ font: `600 11.5px ${F}`, color: "#b9c6d6" }}>Ustawienie {pl.formacja}</div></div>
     <div style={{ display: "flex", alignItems: "center", gap: 7, flexDirection: i && !pion ? "row-reverse" : "row" }}><TwarzSztabu s={s} klubId={pl.klubId} osobaId={`trener-${pl.klubId}`} rola="trener" rozmiar={32} seed={pl.trener} dna={dnaTreneraKlubu(s, pl.klubId)} /><div><div style={{ font: `700 12px ${F}`, whiteSpace: "nowrap" }}>{pl.trener}</div><div style={{ font: `600 10.5px ${F}`, color: "#b9c6d6" }}>Trener</div></div></div></div>; };
@@ -84,7 +95,7 @@ export function EkranSkladow({ s, m, stroje }: { s: StanGry; m: MeczLive; stroje
     <style>{"@keyframes karta3d{from{opacity:0;transform:translateY(14px) scale(.86)}to{opacity:1;transform:none}}@keyframes puls3d{50%{box-shadow:0 0 0 7px rgba(245,190,60,0)}}"}</style>
     <div style={{ display: "flex", flexDirection: pion ? "column" : "row", gap: 14, justifyContent: "center" }}>{([0, 1] as const).map((i) => <div key={i}>{wiersz(i)}<Boisko s={s} pl={d.pl[i]} w={pole[0]} h={pole[1]} sd={pion ? 0 : i} kolor={stroje[i]} /></div>)}</div>
     <div style={{ display: "flex", alignItems: "center", gap: 14, height: stopka - 6, marginTop: 3 }}>
-      <div style={{ flex: 1 }}><div style={{ font: `700 12px ${F}`, color: "#cfd8e3", marginBottom: 5 }}>{st.gotowe ? "Stadion gotowy" : opis}</div><div style={{ height: 5, borderRadius: 3, background: "rgba(255,255,255,.14)", overflow: "hidden" }}><div data-testid="postep-meczu" style={{ width: `${Math.round((st.gotowe ? 1 : ile) * 100)}%`, height: "100%", background: "linear-gradient(90deg, #f5be3c, #ffdf8a)", transition: "width .5s ease-out" }} /></div></div>
+      <div style={{ flex: 1 }}><div style={{ font: `700 12px ${F}`, color: "#cfd8e3", marginBottom: 5 }}>{st.gotowe ? "Stadion gotowy" : opis}</div><Pasek ile={st.gotowe ? 1 : ile} /></div>
       <button data-testid="graj-mecz" disabled={!st.gotowe || st.ruszyl} onClick={grajMecz} onPointerDown={(e) => { e.stopPropagation(); grajMecz(); }} style={{ minWidth: 168, height: 42, borderRadius: 9, border: 0, font: `800 17px ${F}`, letterSpacing: 0.4, color: st.gotowe ? "#171003" : "rgba(255,255,255,.45)", background: st.gotowe ? "linear-gradient(180deg, #ffd766, #eda91f)" : "rgba(255,255,255,.1)", boxShadow: st.gotowe ? "0 0 0 0 rgba(245,190,60,.6)" : "none", animation: st.gotowe && !st.ruszyl ? "puls3d 1.3s infinite" : "none", cursor: st.gotowe ? "pointer" : "default" }}>{st.gotowe ? `Graj (${zostalo})` : "Graj"}</button>
     </div>
   </div>;
