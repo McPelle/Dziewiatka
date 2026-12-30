@@ -74,8 +74,9 @@ vec3 twSkora(vec3 baza, vec3 p, float ax) {
   return baza * exp(-(o.x * TW_MEL + o.y * mix(1.0, 0.62, uTwO.y) * TW_KREW + o.z * 0.62 * uTwP.w)); }
 /** brwi z włosków: x pokrycie, y jasność włoska, z cień nasad; długość po łuku głowy (nie w rzucie z przodu — na skroni rzut rozciągał ogon brwi w kreskę) */
 vec3 twBrwi(vec3 p, float ax) {
-  float u = (0.102 * atan(ax, p.z + 0.072) - 0.0075 - uBrwiT.w) / 0.049, yb = 0.0156 + 0.0034 * sin(clamp(u, 0.0, 1.2) * 2.5) * (1.0 + 1.3 * uBrwiT.y) - 0.0036 * u + uBrwiT.z * 0.011 * (u - 0.45) - smoothstep(0.75, 1.15, u) * 0.0030; // początek brwi prawie na wysokości łuku: spokojna twarz, nie gniewna; kąt i łuk z DNA
-  float gr = 0.0040 + 0.0026 * uBrwiT.x, vB = (p.y - yb) / (gr * 1.7); vec2 q = vec2((u + 0.06) / 1.12, (uTwO.z + 0.5 - 0.5 * clamp(vB, -0.98, 0.98)) / 6.0), dx = dFdx(q), dy = dFdy(q);
+  float los = uTwO.w, szB = 0.52 + 0.2 * fract(los * 3.71), u = (0.102 * atan(ax, p.z + 0.072) - 0.0035 - 0.8 * uBrwiT.w) / (0.0402 + 0.0086 * fract(los * 7.13)), hB = (u - szB) / (u < szB ? szB : 1.15 - szB); // długość 47 ± 5 mm, szczyt w 2/3, odstęp 18–34 mm — osoba
+  float yb = 0.0090 + (0.0014 + 0.0030 * clamp(0.45 + 0.9 * uBrwiT.y, 0.0, 1.5)) * (1.0 - hB * hB) + uBrwiT.z * 0.009 * (u - 0.45) - smoothstep(0.8, 1.1, u) * 0.0018; // męska brew: płaska i nisko nad okiem (środek ok. 16 mm nad źrenicą; było 25 — wszyscy patrzyli ze zdziwieniem); kąt i łuk z DNA
+  float gr = 0.0026 + 0.0042 * uBrwiT.x, vB = (p.y - yb) / (gr * 1.7); vec2 q = vec2((u + 0.06) / 1.12, (uTwO.z + 0.5 - 0.5 * clamp(vB, -0.98, 0.98)) / 6.0), dx = dFdx(q), dy = dFdy(q);
   if (u < -0.06 || u > 1.06 || abs(vB) > 1.0 || p.z < -0.03) return vec3(0.0); return textureGrad(tTwW, q, dx, dy).rgb * smoothstep(1.0, 0.86, abs(vB)); }
 /** kafel zarostu: broda 0 — kilka dni, 1 — długi włos; dwie warstwy o różnej skali, bez widocznego powtórzenia */
 vec3 twZarost(vec3 p, float broda) {
