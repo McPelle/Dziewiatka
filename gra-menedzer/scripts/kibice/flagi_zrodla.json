@@ -12178,6 +12178,63 @@
   ],
   "RKS Radomsko": [
    {
+    "t": "ULTRAS RKS",
+    "typ": "grupa",
+    "k": [
+     "#f2d21b",
+     "#1f4fb5"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "pr": 0.9,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1306-rks-radomsko-gks-belchatow.html",
+    "data_zrodla": "17.06.2023 (RKS Radomsko – GKS Bełchatów)",
+    "obraz": "1306/33",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "g": "YELLOW BLUE BRIGADE",
+    "d": "YBB '03",
+    "o": "#ffffff"
+   },
+   {
+    "t": "AVE RKS",
+    "typ": "haslo",
+    "k": [
+     "#f2d21b",
+     "#111111",
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 2.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1306-rks-radomsko-gks-belchatow.html",
+    "data_zrodla": "17.06.2023 (RKS Radomsko – GKS Bełchatów)",
+    "obraz": "1306/32",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "o": "#111111"
+   },
+   {
+    "t": "RKS RADOMSKO",
+    "typ": "klub",
+    "k": [
+     "#f2d21b"
+    ],
+    "n": "#111111",
+    "u": "gladka",
+    "pr": 4.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1306-rks-radomsko-gks-belchatow.html",
+    "data_zrodla": "17.06.2023 (RKS Radomsko – GKS Bełchatów)",
+    "obraz": "1306/13",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk"
+   },
+   {
     "t": "Banditenstadt",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/rks-radomsko/",
@@ -21531,6 +21588,44 @@
   ],
   "Łada Biłgoraj": [
    {
+    "t": "ŁBH",
+    "typ": "ekipa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#1f4fb5",
+    "u": "gladka",
+    "pr": 3.4,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1308-lada-bilgoraj-hetman-zamosc.html",
+    "data_zrodla": "25.06.2023 (Łada Biłgoraj – Hetman Zamość)",
+    "obraz": "1308/12",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "P",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
+   {
+    "t": "ŁADA",
+    "typ": "klub",
+    "k": [
+     "#ffffff",
+     "#3f97d6",
+     "#ffffff",
+     "#3f97d6"
+    ],
+    "n": "#111111",
+    "u": "pasy_pion",
+    "pr": 4.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1308-lada-bilgoraj-hetman-zamosc.html",
+    "data_zrodla": "25.06.2023 (Łada Biłgoraj – Hetman Zamość)",
+    "obraz": "1308/13",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
     "t": "OD ZAWSZE NA ZAWSZE",
     "typ": "haslo",
     "k": [
@@ -21545,19 +21640,6 @@
     "odczyt": "2026-12-03",
     "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane",
     "st": "z"
-   },
-   {
-    "t": "ŁBH",
-    "typ": "ekipa",
-    "zrodlo": "https://stadionowioprawcy.net/ekipy/lada-bilgoraj/",
-    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
-    "odczyt": "2026-12-30",
-    "k": [
-     "#111111",
-     "#ffffff"
-    ],
-    "u": "obszycie",
-    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
    },
    {
     "t": "Swans Team'06",

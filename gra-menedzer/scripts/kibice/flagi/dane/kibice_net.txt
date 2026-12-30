@@ -380,3 +380,10 @@ gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
 1314/10;ZJEDNOCZONY GKS;haslo;C;B;gladka;6.5;gotyk;L;;;
 @Hutnik Kraków
 1346/5;HUTNIK KRAKÓW;klub;N;B;gladka;7;;S6;;;
+@RKS Radomsko
+1306/33;ULTRAS RKS;grupa;Z,N;C;pasy_poziom;0.9;;;YELLOW BLUE BRIGADE;YBB '03;B
+1306/32;AVE RKS;haslo;Z,C,N;B;pasy_poziom;2;gotyk;;;;C
+1306/13;RKS RADOMSKO;klub;Z;C;gladka;4;gotyk;;;;
+@Łada Biłgoraj
+1308/12;ŁBH;ekipa;C;N;gladka;3.4;;P;;;B
+1308/13;ŁADA;klub;B,J,B,J;C;pasy_pion;4;;;;;
