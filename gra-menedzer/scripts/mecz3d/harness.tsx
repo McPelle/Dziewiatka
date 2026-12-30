@@ -38,21 +38,24 @@ function profilTestowy(d: "futsal" | "plaza"): ProfilSceny {
 const q = new URLSearchParams(location.hash.slice(1)); if (q.get("kombinezony")) (globalThis as any).__kombinezony = true; // #kombinezony=1 — cała grupa pirotechników w białych kombinezonach
 let a = 42; Math.random = () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 async function start() {
-const s: any = nowaGra("Zrzuty 3D");
+let s: any = nowaGra("Zrzuty 3D");
 const hala = q.get("hala") as "futsal" | "plaza" | null;
 if (hala) { const z = zrodloProbneFP(hala); (window as any).__mecz = { s };
   createRoot(document.getElementById("root")!).render(<div style={{ position: "absolute", inset: 0 }}>
     <MeczGrany3D s={s} hala={{ zrodlo: z, nazwy: ["Rekord Bielsko-Biała", "Piast Gliwice"], zawodnik: (id) => ({ numer: +id.slice(-1) + 1 }) }} dyscyplina={profilTestowy(hala)} noc={false} profil={(q.get("profil") as any) ?? undefined}
       tempo={+(q.get("tempo") ?? "1")} czasNaKlatke={() => (window as any).__klatka ?? 0.05} onGotowe={(u) => { (window as any).__rdzen = u; }} /></div>);
   return; }
+// #kadra=POL-GER&ed=eleuro2028|ln2027|ms2026|tow — mecz reprezentacji dokładnie tą drogą co w grze (ui/reprezentacje/MeczSwiata3D → przygotujMeczSwiata3D)
+let paraK: [string, string] | null = null; if (q.get("kadra")) { const [ka, kb] = q.get("kadra")!.split("-"), id = q.get("ed") ?? "eleuro2028", d = q.get("data")?.slice(0, 10) ?? "2027-03-26", e = { id, def: id === "tow" ? "tow" : "test", nazwa: id === "tow" ? "Mecz towarzyski" : "Test", skrot: "", kat: "A", konf: "UEFA", rok: +(id.match(/\d{4}/)?.[0] ?? 2027), gosp: [], mecze: [], grupy: [] };
+  const x = await (await import("../../src/ui/reprezentacje/swiat3d")).przygotujMeczSwiata3D(s, e as any, { d, a: ka, b: kb, f: q.get("faza") ?? "Grupa A" } as any, "A", d); if (typeof x === "string") throw new Error(x); s = x[0]; paraK = [x[1], x[2]]; }
 const liga = s.ligi[Math.max(0, +(q.get("poziom") ?? "1") - 1)]; // #poziom=4 — IV liga (murawa bez podgrzewania)
 const lech = Object.values(s.kluby).find((k: any) => k.nazwa === "Lech Poznań") as any;
 // mecz dwóch drużyn AI (składy z autoSkładu silnika); „mój klub” z innej ligi — jak w laboratorium
 const gosp = (liga === s.ligi[0] ? lech?.id : undefined) ?? liga.kluby[0];
-s.mojKlub = s.ligi[1].kluby[0];
+s.mojKlub = paraK?.[0] ?? s.ligi[1].kluby[0];
 // mecz wzorcowy (scena wzorcowa 26.12): Lech Poznań – Cracovia; #rywal=<nazwa> — inny gość; inna liga — pierwszy mecz gospodarza
 const rywal = Object.values(s.kluby).find((k: any) => k.nazwa === (q.get("rywal") ?? "Cracovia")) as any;
-const para = (gosp === lech?.id && rywal && rywal.id !== gosp ? [gosp, rywal.id] : null) ?? liga.terminarz.flat().find(([d, g]: [string, string]) => d === gosp && g !== PAUZA) ?? liga.terminarz[0][0];
+const para = paraK ?? (gosp === lech?.id && rywal && rywal.id !== gosp ? [gosp, rywal.id] : null) ?? liga.terminarz.flat().find(([d, g]: [string, string]) => d === gosp && g !== PAUZA) ?? liga.terminarz[0][0];
 const m = rozpocznijMeczNaZywo(s, para[0], para[1]);
 const do_ = +(q.get("minuta") ?? "0"); while (m.min < do_ && !m.koniec) krokMinuty(s, m);
 const ster = m.dom.naBoisku.find((id: string) => s.zawodnicy[id]?.poz === "N") ?? m.dom.naBoisku[9];
