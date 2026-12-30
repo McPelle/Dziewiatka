@@ -188,7 +188,7 @@ export function nalozWierzch(rig: Rig | undefined, w: Wierzch | null, lekka = fa
   if ((!lekka || w.rodzaj === "znacznik") && zalozOdziez(rig, KROJ_WIERZCHU[w.rodzaj], koloryOdziezy(w.kolor, w.dodatek))) {
     if (w.pod && !lekka) zalozOdziez(rig, w.pod.rodzaj === "bluza" ? "bluza" : "kurtka", koloryOdziezy(w.pod.kolor, w.pod.kolor));
     // scalona siatka z daleka: kolor tego, co leży na ciele — pod kamizelką bez rękawów koszulka albo bluza, nie sama kamizelka
-    const bez = w.rodzaj === "znacznik" || w.rodzaj === "bezrekawnik"; wierzchNaLod(rig, !bez ? w : w.pod ? { ...w, rodzaj: "bluza", kolor: w.pod.kolor, rekaw: "dlugi", pod: null } : null); nadrukPlecowPodWierzchem(rig, true); koszulkaPodWierzchem(rig, true); znakiWierzchu(rig, w, herb);
+    const bez = w.rodzaj === "znacznik" || w.rodzaj === "bezrekawnik"; wierzchZDaleka(rig, !bez ? w : w.pod ? { ...w, rodzaj: "bluza", kolor: w.pod.kolor, rekaw: "dlugi", pod: null } : null); nadrukPlecowPodWierzchem(rig, true); koszulkaPodWierzchem(rig, true); znakiWierzchu(rig, w, herb);
     const gps = rig.korzen.getObjectByName("modulGps"); if (gps) gps.visible = false; return;
   }
   const mat = materialWierzchu(w, lekka);
@@ -200,26 +200,15 @@ export function nalozWierzch(rig: Rig | undefined, w: Wierzch | null, lekka = fa
     const zakryj = cz === "Koszulka" || (cz === "Przedramie" && w.rekaw === "dlugi") || (w.dlugi && (cz === "Spodenki" || cz === "Lajkry"));
     sm.material = zakryj ? (cz === "Przedramie" ? matRek : mat) : orig;
   });
-  wierzchNaLod(rig, w);
   const gps = rig.korzen.getObjectByName("modulGps"); if (gps) gps.visible = false; // 1.19 C: moduł GPS pod kurtką niewidoczny
   nadrukPlecowPodWierzchem(rig, true);
   koszulkaPodWierzchem(rig, true); // 2.1.11: kurtka / znacznik na spodenkach, nie wpuszczone w spodenki jak koszulka meczowa
   znakiWierzchu(rig, w, herb);
-  kolorWierzchuLod(rig.korzen, { tulow: w.kolor, rekaw: w.pod?.kolor ?? w.kolor, dlugi: w.rekaw === "dlugi" }); // 2.2.0: znacznik i kurtka także z daleka
+  wierzchZDaleka(rig, w); // 2.2.0: znacznik i kurtka także z daleka
 }
-/** 2.2.0: wierzch także na planie średnim i dalekim (kamera TV): kolory wierzchołków scalonych siatek osoby — tułów, rękawy (długi rękaw
- *  zakrywa przedramię), przy parce spodenki. Dotąd z daleka znikały kurtki i znaczniki (tylko siatki planu bliskiego). null — oryginał. */
-function wierzchNaLod(rig: Rig, w: Wierzch | null) {
-  rig.korzen.traverse((o) => { const m = o as THREE.Mesh, cz = m.userData?.czesc; if (!m.isMesh || (cz !== "StrojLod" && cz !== "SkoraLod")) return;
-    const g = m.geometry, C = g.getAttribute("color") as THREE.BufferAttribute | undefined, N = g.getAttribute("_czesc"), P = g.getAttribute("position"), W = g.getAttribute("aWzorL") as THREE.BufferAttribute | undefined; if (!C || !N) return;
-    const ud = m.userData as { lodBezWierzchu?: { c: Float32Array; w?: Float32Array } };
-    if (ud.lodBezWierzchu) { (C.array as Float32Array).set(ud.lodBezWierzchu.c); if (W && ud.lodBezWierzchu.w) (W.array as Float32Array).set(ud.lodBezWierzchu.w); if (!w) delete ud.lodBezWierzchu; }
-    else if (w) ud.lodBezWierzchu = { c: Float32Array.from(C.array as Float32Array), ...(W ? { w: Float32Array.from(W.array as Float32Array) } : {}) };
-    if (w) { const k = new THREE.Color(w.kolor), r = w.pod ? new THREE.Color(w.pod.kolor) : k, dlugi = w.rekaw === "dlugi" || !!w.pod, bez = w.rodzaj === "znacznik" || w.rodzaj === "bezrekawnik";
-      for (let i = 0; i < C.count; i++) { const n = Math.round(N.getX(i)), rekaw = Math.abs(P.getX(i)) > 0.21; let c: THREE.Color | null = null, s = 1;
-        if (cz === "StrojLod") { if (n === 4) c = rekaw ? (bez && !w.pod ? null : r) : k; else if (n === 5 && w.dlugi) c = k; } else if (n === 1 && dlugi) { c = r; s = 1.45; } // ×1,45 — tekstura skóry (jak pilkarzModel)
-        if (c) { C.setXYZ(i, c.r * s, c.g * s, c.b * s); if (W && n === 4) W.setX(i, 0); } } }
-    C.needsUpdate = true; if (W) W.needsUpdate = true; });
+/** 2.2.0: wierzch na planie średnim i dalekim (kamera TV) — kolory scalonych siatek osoby (wierzchLod); null — z powrotem strój meczowy. */
+function wierzchZDaleka(rig: Rig, w: Wierzch | null): void {
+  kolorWierzchuLod(rig.korzen, w && { tulow: w.kolor, rekaw: w.pod?.kolor ?? w.kolor, dlugi: w.rekaw === "dlugi" || !!w.pod, bezRekawow: !w.pod && (w.rodzaj === "znacznik" || w.rodzaj === "bezrekawnik"), parka: !!w.dlugi });
 }
 /** 2.1.24 [stroje] (zrzuty przedmeczu S3: nazwisko na bluzie w tunelu): numer i nazwisko z pleców koszulki to osobna płaszczyzna
  *  przyczepiona do kręgosłupa (pilkarzModel: rig.stroj.nr, polygonOffset — zawsze nad tkaniną), więc podmiana materiału koszulki
@@ -286,7 +275,7 @@ export function znakiOdziezyKlubu(rig: Rig | undefined, o: { marka?: string; kol
 }
 /** Zdejmuje wierzch (wejście na boisko: rezerwowy zdejmuje kurtkę albo znacznik). */
 export function zdejmijWierzch(rig: Rig | undefined) {
-  if (rig) { usunZnakiWierzchu(rig); zdejmijOdziez(rig); wierzchNaLod(rig, null); }
+  if (rig) { usunZnakiWierzchu(rig); zdejmijOdziez(rig); }
   rig?.korzen.traverse((o) => { const sm = o as THREE.Mesh; if (sm.isMesh && sm.userData.matOrig) { sm.material = sm.userData.matOrig as THREE.Material; delete sm.userData.matOrig; } });
   const gps = rig?.korzen.getObjectByName("modulGps"); if (gps) gps.visible = true;
   if (rig) { nadrukPlecowPodWierzchem(rig, false); koszulkaPodWierzchem(rig, false); kolorWierzchuLod(rig.korzen, null); }

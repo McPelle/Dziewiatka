@@ -57,8 +57,8 @@ const KONIEC = ["Dziękujemy za ten sezon", "Do zobaczenia latem — {K} zawsze"
 const DERBY_MIASTO = ["To nasze miasto, nasze derby", "Derby wygrywa serce", "Dziś liczy się tylko jedno", "Derby to nie mecz — to rozliczenie", "Historia nie wybacza słabości",
   "Na derby tylko zwycięstwo", "Całe miasto patrzy — nie zawiedźcie", "Rok czekania na ten jeden wieczór", "{M} ma jedne prawdziwe barwy", "Dziś śpiewamy za dwa sezony",
   "Derby {MD} — honor nie na sprzedaż", "Pół miasta czeka na ten mecz, całe miasto go zapamięta"];
-const DERBY_REGION = ["Region ma jednego króla — {K}", "Od {M} po {MR} wszyscy wiedzą, kto tu rządzi", "Derby regionu — honor nie na sprzedaż", "Dziś liczy się tylko jedno",
-  "Na derby tylko zwycięstwo", "Historia nie wybacza słabości", "Derby wygrywa serce", "Ta ziemia pamięta nasze zwycięstwa", "Dziś cała okolica patrzy na {M}"];
+const DERBY_REGION = ["Region ma jednego króla — {K}", "{M} czy {MR}? Wszyscy wiedzą, kto tu rządzi", "Derby regionu — honor nie na sprzedaż", "Dziś liczy się tylko jedno",
+  "Na derby tylko zwycięstwo", "Historia nie wybacza słabości", "Derby wygrywa serce", "Ta ziemia pamięta nasze zwycięstwa", "{M}! Dziś patrzy cała okolica"];
 /** Mecz podwyższonego ryzyka (kosa) — bez słowa „derby”. */
 const KOSA = ["Mecz o honor", "Dziś nie ma sentymentów — liczy się tylko wynik", "Nasza ziemia, nasze zasady", "Tu się nie przegrywa", "Honor i barwy — reszta się nie liczy",
   "Na ten mecz czekaliśmy cały sezon", "Nie oddamy ani metra", "{M} nie zapomina", "Dziś gramy o coś więcej niż trzy punkty"];
