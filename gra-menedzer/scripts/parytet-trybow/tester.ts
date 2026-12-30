@@ -3471,7 +3471,7 @@ async function sekcja2118FinalyHaliPlazy() {
       const E = FP.ligaFP(s, "fEkstra", 2026, undefined, { nazwa: K[5].nazwa, miasto: K[5].miasto });
       ok(E.druzyny.map((d) => d.nazwa).join("|") === K.map((k) => k.nazwa).join("|") && JSON.stringify(E.terminarz) === JSON.stringify(T) && E.terminy.join() === D0.join(), "liga w grze = prawdziwe kluby, pary i daty (drużyna osoby z tej ligi niczego nie podmienia)");
       const E27 = FP.ligaFP(s, "fEkstra", 2027, undefined);
-      ok(!E27.druzyny.some((d) => K.some((k) => k.nazwa === d.nazwa)), "2027/28 — brak oficjalnych danych: drużyny modelowe");
+      ok(E27.druzyny.length === 16 && new Set(E27.druzyny.map((d) => d.nazwa)).size === 16 && E27.druzyny.filter((d) => K.some((k) => k.nazwa === d.nazwa)).length === 13, "2027/28 — zostaje 13 klubów, trzech beniaminków z I ligi (FP1)");
       const s2 = JSON.parse(JSON.stringify(sw)) as any; delete s2.futsalPlaza;
       const PP = FP.postepPucharu(s2, "futsal", 2026, "2026-09-01", [])!;
       ok(K.every((k) => PP.druzyny.some((d) => d.nazwa === k.nazwa && d.poz === 1 && d.woj === k.woj)) && PP.druzyny.filter((d) => d.poz === 1).length === 16, "Puchar Polski 2026/27 — 16 prawdziwych klubów Ekstraklasy (makroregiony wg województw)");
@@ -4768,8 +4768,8 @@ async function sekcja100HalaSesja3() {
   { // H6 (2.1.19): Ekstraklasa plażowa 2026 — prawdziwe kluby (kpzpn.pl, 18.08.2026), los ligi bez zmian
     const K = await import("../../src/engine/futsalPlaza/kluby2026"); const FL = await import("../../src/engine/futsalPlaza/liga"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; const L = FL.ligaFP(s, "pEkstra", 2026, undefined);
     const nazwy = L.druzyny.map((d: any) => d.nazwa); const s2 = JSON.parse(JSON.stringify(swiatMenedzera())) as any; const L27 = FL.ligaFP(s2, "pEkstra", 2027, undefined);
-    ok(K.KLUBY_PE_2026.every((k: any) => nazwy.includes(k.nazwa)) && new Set(nazwy).size === nazwy.length && !L27.druzyny.some((d: any) => d.nazwa === "KP Łódź") && L.terminarz.length > 0,
-      `H6 — Ekstraklasa plażowa 2026: ${K.KLUBY_PE_2026.length} klubów ze źródła związkowego (${K.KLUBY_PE_2026.slice(0, 3).map((k: any) => k.nazwa).join(", ")} …), reszta modelowa (${nazwy.length - K.KLUBY_PE_2026.length}); od 2027 — drużyny modelu`); }
+    ok(K.KLUBY_PE_2026.every((k: any) => nazwy.includes(k.nazwa)) && new Set(nazwy).size === nazwy.length && K.KLUBY_PE_2026.length === 10 && L27.druzyny.filter((d: any) => K.KLUBY_PE_2026.some((k: any) => k.nazwa === d.nazwa)).length === 8 && L.terminarz.length > 0,
+      `H6 — Ekstraklasa plażowa 2026: ${K.KLUBY_PE_2026.length} klubów ze źródła związkowego (${K.KLUBY_PE_2026.slice(0, 3).map((k: any) => k.nazwa).join(", ")} …); w 2027 zostaje 8, dwa spadają (FP1)`); }
   { // H22 (2.1.19): Euro Beach Soccer League w formacie 2026 (beachsoccer.com „Road to Viareggio”)
     const SW = await import("../../src/engine/futsalPlaza/swiat"); const RP = await import("../../src/engine/futsalPlaza/reprezentacje"); const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any;
     const E = SW.edycjaSwiata(s, "ebsl", 2027, "2027-12-31")!; const et = (k: string) => E.etapy.find((x: any) => x.kod === k)!;

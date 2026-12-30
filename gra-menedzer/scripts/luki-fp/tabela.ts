@@ -3,24 +3,26 @@
 import fs from "node:fs"; import path from "node:path";
 import { nowaGra } from "../../src/engine/swiat";
 import { ligaFP } from "../../src/engine/futsalPlaza/liga";
-import { KLUBY_FE_2026, KLUBY_PE_2026 } from "../../src/engine/futsalPlaza/kluby2026";
+import { GRUPY_I_LIGI, GRUPY_II_LIGI } from "../../src/engine/futsalPlaza/piramida";
+import { KLUBY_FE_2026, KLUBY_FI_2026, KLUBY_FII_2026, KLUBY_FZPN_2026, KLUBY_PE_2026 } from "../../src/engine/futsalPlaza/kluby2026";
 import { HALE_FUTSAL_EKSTRAKLASY_2026 } from "../../src/data/haleFutsalu";
 import { KADRY_FE } from "../../src/data/kadryFutsalFE";
 import { KADRY_PE } from "../../src/data/kadryPlazaPE";
 
 const HERBY = new Set(fs.readFileSync(path.resolve(__dirname, "../../src/data/herbyFutsal.ts"), "utf8").match(/^\s*"([^"]+)":\s*require/gm)?.map((l) => l.match(/"([^"]+)"/)![1]) ?? []);
 const s: any = nowaGra("Tabela luk");
-const realne = new Set([...KLUBY_FE_2026, ...KLUBY_PE_2026].map((k) => k.nazwa));
+const realne = new Set([KLUBY_FE_2026, KLUBY_PE_2026, ...Object.values(KLUBY_FI_2026), ...Object.values(KLUBY_FII_2026), ...Object.values(KLUBY_FZPN_2026)].flat().map((k) => k.nazwa));
 const hala = new Map(HALE_FUTSAL_EKSTRAKLASY_2026.map((h) => [h.klub, h])), kadry = new Map<string, { trener?: string; czesciowa?: true }>([...KADRY_FE, ...KADRY_PE].map((k) => [k.druzyna, k]));
 const POLA = ["Nazwa", "Miasto", "Herb", "Barwy", "Hala / arena", "Adres", "Skład", "Trener"];
 const proc: Record<string, { p: number[]; n: number }> = { futsal: { p: POLA.map(() => 0), n: 0 }, plaza: { p: POLA.map(() => 0), n: 0 } };
-const LIGI: [string, string][] = [["fEkstra", "Futsal Ekstraklasa"], ["fI", "I liga futsalu"], ["pEkstra", "Ekstraklasa piłki plażowej"]];
+const LIGI: [string, string, string?][] = [["fEkstra", "Futsal Ekstraklasa"], ...GRUPY_I_LIGI.map((g) => ["fI", `I liga futsalu, ${g.id}`, g.woj[0]] as [string, string, string]), ...GRUPY_II_LIGI.map((g) => ["fII", `II liga futsalu, ${g.id}`, g.woj[0]] as [string, string, string]),
+  ...Object.keys(KLUBY_FZPN_2026).map((x) => ["fZPN", `III liga futsalu, ${x}`, x] as [string, string, string]), ["pEkstra", "Ekstraklasa piłki plażowej"]];
 const w: string[] = ["# Luki danych — kluby hali i plaży (G61, sesja 3)", "",
   "Stan generowany skryptem `scripts/luki-fp/tabela.ts` z danych gry. **P** — prawdziwe (dane ze źródła w plikach danych), **M** — modelowe (wygenerowane przez grę), **—** — brak (w grze pole neutralne albo model do zastąpienia).",
   "Nic nie jest zmyślane: pozycje M i — to lista do uzupełnienia przy kolejnych łatkach (źródła i daty prób — w sekcji „Próby”).", ""];
 let luki = 0, wszystkie = 0;
-for (const [kod, nazwaL] of LIGI) {
-  const L: any = ligaFP(s, kod, 2026, undefined);
+for (const [kod, nazwaL, reg] of LIGI) {
+  const L: any = ligaFP(s, kod as never, 2026, reg);
   w.push(`## ${nazwaL} (${L.druzyny.length} drużyn)`, "", "| Klub | Nazwa | Miasto | Herb | Barwy | Hala / arena | Adres | Skład | Trener |", "|---|---|---|---|---|---|---|---|---|");
   for (const d of L.druzyny) {
     const r = realne.has(d.nazwa), h = hala.get(d.nazwa);
@@ -52,6 +54,7 @@ w.push("## Kadry reprezentacji (futsal, plaża)", "", "| Pole | Stan |", "|---|-
   "- 25.12.2026 — hale i adresy Futsal Ekstraklasy: FC Reiter Toruń — adres SP 28 z listy szkół Miasta Torunia (sp28.torun.pl 503); Jaxan Śląsk Wrocław — hala AWF potwierdzona meczami domowymi jesieni 2026 (strona /hala klubu z UPWr nieaktualna), adres ze strony AWF; TEXOM EUROBUS Przemyśl — strona drużyny w serwisie ligi podaje tylko adres kontaktowy klubu (Czarneckiego 7, nie jako hala), strony meczów domowych 05.09–28.11.2026 bez hali, mosir.przemysl.pl nieosiągalny (DNS) — luka.",
   "- 25.12.2026 — I liga futsalu 2026/27 (druga próba): futsal-polska.pl 403, 90minut.pl 503 (dwa razy), wzpn.pl i slzpn.katowice.pl 403; Wikipedia — brak artykułu 2026/27, jest tylko sezon 2025/26 (spadek z FE: Dreman Opole Komprachcice, Widzew Łódź, Ruch Chorzów; awans: Wiara Lecha, KKF Motus, Jagiellonia); strony klubów w Wikipedii (Ruch, Widzew, Dreman, Team Lębork, Red Devils Chojnice, Futsal Team Brzeg) bez potwierdzenia grupy 2026/27 → drużyny I ligi zostają modelowe (bez dwóch zgodnych źródeł).",
   "- 25.12.2026 — plaża: BSWW Euro Winners Cup 2026 — jedyny polski klub KP Łódź (trener J. Bistuła, 6 zgłoszonych zawodników) → src/data/kadryPlazaPE.ts; 4 brakujące drużyny Ekstraklasy 2026 i areny turniejów — kpzpn.pl bez wpisów o plaży, lodzkizpn.pl i pomorskizpn.pl nieosiągalne (DNS), PZPN 403 → luka.",
+  "- 30.12.2026 — I, II i III ligi futsalu 2026/27: regionalnyfutbol.pl (wszystkie grupy; I liga i II liga gr. 2 zgodne z drugim serwisem), Ekstraklasa plażowa 2026: Pomorski ZPN i bscpoddebice.pl — kluby prawdziwe w grze (KLUBY_FI/FII/FZPN/PE_2026). Brakuje: herby, hale, adresy, składy klubów poniżej Ekstraklasy; III liga: lubelskie, opolskie, podlaskie, warmińsko-mazurskie.",
   "- 25.12.2026 — punktacja plaży 3/2/1/0 w turniejach BSWW potwierdzona (beachsoccer.com, „Laws of the game”) — poza tabelą klubów.", "");
 const out = path.resolve(process.cwd(), process.argv[2] ?? "docs/LUKI_HALA_PLAZA.md"); fs.writeFileSync(out, w.join("\n"));
 console.log(`zapisano ${out}: ${wszystkie} pól, luk ${luki}`);
