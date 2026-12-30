@@ -25046,19 +25046,25 @@
     "t": "BYDGOSKO LĘBORSKA KOALICJA",
     "typ": "haslo",
     "k": [
-     "#ffffff"
+     "#1f4fb5",
+     "#ffffff",
+     "#111111",
+     "#ffffff",
+     "#1f4fb5",
+     "#d01c1f"
     ],
     "n": "#111111",
-    "u": "gladka",
-    "pr": 11.0,
+    "u": "pasy_dwa",
+    "pr": 14.0,
     "st": "z",
     "zrodlo": "https://www.kibice.net/galeria/1360-zawisza-bydgoszcz-gryf-slupsk.html",
     "data_zrodla": "21.08.2024 (Zawisza Bydgoszcz – Gryf Słupsk)",
     "obraz": "1360/22",
     "odczyt": "2026-12-30",
     "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
-    "hp": "S8",
-    "sym": "herb"
+    "hp": "LS8U",
+    "sym": "herb",
+    "o": "#ffffff"
    },
    {
     "t": "ZAWISZACY",

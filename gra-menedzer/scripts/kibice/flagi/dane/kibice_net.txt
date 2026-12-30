@@ -441,7 +441,7 @@ bt3/0;WOM;grupa;R,N;B;pol_ukos;1.8;gotyk;;;;C
 1360/3;UNITED HOOLIGANS ZAWISZA BYDGOSZCZ;ekipa;C;B;gladka;10;;S16;;;
 1360/3;INOWROCŁAW;fanklub;B,N;N;ramka;6;;;;;
 1360/26;GIT ZAWISZACY;grupa;C,N;B;obszycie;4.6;;L;;;
-1360/22;BYDGOSKO LĘBORSKA KOALICJA;haslo;B;C;gladka;11;;S8;;;
+1360/22;BYDGOSKO LĘBORSKA KOALICJA;haslo;N,B,C,B,N,R;C;pasy_dwa;14;;LS8U;;;B
 1181/14;ZAWISZACY;grupa;C;B;gladka;5.2;;P;;NA WYPRAWIE;
 1181/2;ULTRAS;grupa;C;B;gladka;2.4;;;;WYSOKIEJ KLASY SPECJALIŚCI ON TOUR;
 1299/9;Bydgoscy Chuligani;ekipa;C,N;B;obszycie;5;gotyk;;;JESTEŚMY Z TEGO DUMNI;
