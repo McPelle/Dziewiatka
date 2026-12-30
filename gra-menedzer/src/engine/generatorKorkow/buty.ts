@@ -44,6 +44,13 @@ let WERSJA_UMOW = 0;
 /** 2.1.14: licznik zmian umów sprzętowych (pamięć marki umowy na buty po DNA — portret, opaska na włosy). */
 export function wersjaUmowSprzetowych(): number { return WERSJA_UMOW; }
 export function ustawUmoweSprzetowa(id: string, k: UmowaSprzetowa | null): void { WERSJA_UMOW++; if (k) UMOWY_SPRZETOWE.set(id, k); else UMOWY_SPRZETOWE.delete(id); }
+/** Umowa sprzętowa osoby (dane pary w zapisie gry). */
+export const umowaSprzetowa = (id: string): UmowaSprzetowa | undefined => UMOWY_SPRZETOWE.get(id);
+/** Liczy z podaną umową osoby (para wybrana przed podpisaniem albo po jej końcu), potem przywraca bieżącą. */
+export function zUmowa<T>(id: string, k: UmowaSprzetowa | undefined, f: () => T): T {
+  const b = UMOWY_SPRZETOWE.get(id); if (k) UMOWY_SPRZETOWE.set(id, k); else UMOWY_SPRZETOWE.delete(id);
+  try { return f(); } finally { if (b) UMOWY_SPRZETOWE.set(id, b); else UMOWY_SPRZETOWE.delete(id); }
+}
 export function wyczyscUmowySprzetowe(): void { WERSJA_UMOW++; UMOWY_SPRZETOWE.clear(); }
 
 /** Kontrakt butowy wg szczebla, umiejętności i wieku. Ciągłość: kontrakty 2–4 sezony, 60% odnowień u tej samej marki. */
