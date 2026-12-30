@@ -148,7 +148,7 @@ export function zgloszeniePoKolejce(s: StanGry) {
     for (const w of z.walkowery.filter((x) => x.runda === r)) {
       const liga = s.ligi[w.poziom - 1]; if (!liga) continue;
       const domWyc = w.dom === w.wycofany;
-      (liga.wyniki[r] ??= []).push({ dom: w.dom, gosc: w.gosc, gd: domWyc ? 0 : 3, gg: domWyc ? 3 : 0 });
+      (liga.wyniki[r] ??= []).push({ dom: w.dom, gosc: w.gosc, gd: domWyc ? 0 : 3, gg: domWyc ? 3 : 0, walkower: true });
     }
     z.walkowery = z.walkowery.filter((x) => x.runda > r);
   }

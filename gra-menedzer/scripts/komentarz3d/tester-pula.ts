@@ -21,11 +21,12 @@ import { osobySwiata, polskiBylyZawodnik, rankingDuetow, zarejestrujOsobySwiata 
 import { czolowka, hitMeczu } from "../../src/ui/komentarz3d/duet/wazne";
 import { Komentator, type Wypowiedz } from "../../src/ui/komentarz3d/komentator";
 import { IMIONA_K_MLODE, IMIONA_K_STARE, IMIONA_M_MLODE, IMIONA_M_SREDNIE, IMIONA_M_STARE } from "../../src/engine/generatorSwiata/slowniki";
+import { IMIONA as IMIONA_ZAWODNIKOW } from "../../src/data/nazwy"; // druga pula imion gry: stąd mają je zawodnicy, więc i emerytowani eksperci
 import { losZ } from "../../src/ui/komentarz3d/bezPowtorzen";
 
 let bledy = 0, testy = 0;
 const ok = (w: boolean, opis: string) => { testy++; if (!w) { bledy++; console.log("  ✗", opis); } else if (process.env.GADAJ) console.log("  ✓", opis); };
-const IMIONA = new Set([...IMIONA_K_MLODE, ...IMIONA_K_STARE, ...IMIONA_M_MLODE, ...IMIONA_M_SREDNIE, ...IMIONA_M_STARE]);
+const IMIONA = new Set([...IMIONA_ZAWODNIKOW, ...IMIONA_K_MLODE, ...IMIONA_K_STARE, ...IMIONA_M_MLODE, ...IMIONA_M_SREDNIE, ...IMIONA_M_STARE]);
 const kopia = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
 
 type Em = { id: string; imie: string; nazwisko: string; dna?: number; wiek: number; poz: string; klub: string; klubId: string; poziom: number; sezon: number; mecze: number; doSztabu?: string };

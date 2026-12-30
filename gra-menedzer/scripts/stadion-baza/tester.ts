@@ -29,8 +29,8 @@ const argv = process.argv.slice(2);
 const arg = (n: string, d: string) => { const i = argv.indexOf(`--${n}`); return i >= 0 ? argv[i + 1] : d; };
 const PROBKA = argv.includes("--probka"), SEZONY = PROBKA ? 0 : Number(arg("sezony", "2")), SZCZEBLE = arg("szczeble", "1,4,8").split(",").map(Number), POKAZ = argv.includes("--pokaz");
 const log = console.log; console.log = () => {}; console.warn = () => {};
-let bledy = 0, testy = 0;
-const sprawdz = (ok: boolean, t: string) => { testy++; if (!ok) { bledy++; if (bledy < 60) log(`  ✘ ${t}`); } else if (POKAZ) log(`  ✔ ${t}`); return ok; };
+let bledy = 0, testy = 0; const widziane = new Set<string>(); // każdy rodzaj błędu wypisany choć raz
+const sprawdz = (ok: boolean, t: string) => { testy++; if (!ok) { bledy++; if (bledy < 60 || !widziane.has(t.replace(/\d+/g, "#"))) { widziane.add(t.replace(/\d+/g, "#")); log(`  ✘ ${t}`); } } else if (POKAZ) log(`  ✔ ${t}`); return ok; };
 
 const elementy = (p: PlanMiniMiasta) => p.legenda.filter((l) => l.jest).length;
 
@@ -87,13 +87,18 @@ function kariera(poziom: number) {
   sprawdz(ru.napiecie === "szpilki" && (ru.sprana ?? 0) >= 0.5, "bramki z rur: siatka na szpilkach, sprana");
   sprawdz(gl.wzor === sk.wzor && gl.napiecie === sk.napiecie && gl.glebDol === sk.glebDol, "elita: boisko nr 1 z siatką identyczną jak na stadionie");
   sprawdz((tr.sprana ?? 0) > (sk.sprana ?? 0), "siatka na bocznym boisku bardziej sprana niż stadionowa");
-  const sezon0 = s.sezon; let poprz = -1, dniMecz = 0;
+  const sezon0 = s.sezon; let poprz = -1, poprzPoziom = k.poziom, dniMecz = 0;
   for (let dzien = 0; dzien < 400 * SEZONY && s.sezon < sezon0 + SEZONY; dzien++) {
     if (s.koniecSezonu) { // przerwa między sezonami: gracz rozbudowuje po jednym obiekcie (parking → kasy → gastronomia → sklep → toalety → strefa)
+      const przed = { ...k.obiekty };
       const kol = ["parking", "kasy", "gastronomia", "sklep", "toalety", "strefaKibica"] as const;
       for (const o of kol) { const ob = k.obiekty as unknown as Record<string, number | undefined>; if ((ob[o] ?? 0) < 5) { ob[o] = (ob[o] ?? 0) + 2; break; } }
       k.obiekty.baza = Math.min(5, (k.obiekty.baza ?? 0) + 1);
-      nowySezon(s); const e = elementy(planMiniMiasta(wej(0))); sprawdz(e >= poprz, `sezon ${s.sezon}: rozbudowa tylko dokłada elementów mini-miasta (${poprz} → ${e})`); poprz = e; continue;
+      // po spadku znika to, co wynikało z minimum licencyjnego wyższej ligi (np. strefa kibica) — porównujemy z planem sprzed rozbudowy w NOWEJ lidze
+      const kopia = { ...k, obiekty: przed } as Klub; nowySezon(s); kopia.poziom = k.poziom; kopia.pojemnosc = k.pojemnosc;
+      const e = elementy(planMiniMiasta(wej(0))), bez = elementy(planMiniMiasta({ klub: kopia, widzowie: 0, goscie: 0 })), spadek = k.poziom > poprzPoziom;
+      sprawdz(e >= (spadek ? bez : Math.max(bez, poprz)), `sezon ${s.sezon}: rozbudowa tylko dokłada elementów mini-miasta (${poprz} → ${e}, szczebel ${poprzPoziom} → ${k.poziom}, bez rozbudowy ${bez})`);
+      log(`  sezon ${s.sezon}: szczebel ${poprzPoziom} → ${k.poziom}, elementów ${poprz} → ${e} (bez rozbudowy ${bez})`); poprz = e; poprzPoziom = k.poziom; continue;
     }
     dalejDzien(s);
     if (dzien % 20 !== 0) continue;
