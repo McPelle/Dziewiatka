@@ -6201,7 +6201,7 @@ async function sekcja100HalaSesja3() {
         for (let n = 0; n < 120; n++) { r.krok(1 / 60); a.push(r.aktywne()); } return { a, poz: Array.from((r.obiekt.geometry.attributes.position.array as Float32Array).slice(0, 30)) }; };
       const r1 = przebieg(), r2 = przebieg();
       const okR = r1.a[5] > 50 && r1.a[119] === 0 && JSON.stringify(r1) === JSON.stringify(r2);
-      const okW = /HALA\.technikaStrzalu\(z\.kto\)/.test(czytaj("src/ui/mecz3d/MeczGrany3D.tsx")) && /lezeniePoParadzie/.test(czytaj("src/ui/mecz3d/MeczGrany3D.tsx")) && /pm\.plan\.slonce\.kier/.test(czytaj("src/ui/mecz3d/MeczGrany3D.tsx")) && /krokEfektow\?\.\(dt\)/.test(czytaj("src/ui/mecz3d/MeczGrany3D.tsx"))
+      const okW = /HALA\.technikaStrzalu\(z\.kto\)/.test(czytaj("src/ui/mecz3d/MeczGrany3D.tsx")) && /lezeniePoParadzie/.test(czytaj("src/ui/mecz3d/MeczGrany3D.tsx")) && /plan: pm\.plan \}/.test(czytaj("src/ui/mecz3d/MeczGrany3D.tsx")) && /dys === "plaza"[^\n]*\n[^\n]*o\.plan\.slonce\.kier/.test(czytaj("src/ui/mecz3d/swiatloMeczu.ts")) && /krokEfektow\?\.\(dt\)/.test(czytaj("src/ui/mecz3d/MeczGrany3D.tsx"))
         && /rozpryskPiasku\(/.test(czytaj("src/ui/futsalPlaza/stadionFP.ts")) && /"przewrotka"\) baza = "strzalPrzewrotka"/.test(czytaj("src/ui/three/ruchStudio.ts")) && /data=\{sc\.termin\?\.data\}/.test(czytaj("src/ui/futsalPlaza/Mecz3DFP.tsx"));
       ok(golePrz > 0 && golePrz === tekstPrz && minTech > 0 && minZgodne === minTech && scenaTech === minTech && okT && okR && okW,
         `nagrania MŚ (plaża): ${meczy} meczów — gole z przewrotki / nożyc w relacji ${tekstPrz} = w planie ${golePrz}; minuty z techniką ${minTech} (gol strzelca w sekwencji ${minZgodne}, scena: klip ${scenaTech}); `
@@ -6319,7 +6319,7 @@ async function sekcja100HalaSesja3() {
       const jednaDroga = (g3.match(/stworzPostac\(/g) ?? []).length === 2 && (g3.match(/sedziowie3d\.set\(/g) ?? []).length === 1 && (g3.match(/dodajSedziego\(id\)/g) ?? []).length >= 3
         && !/stworzPostac\(/.test(pmz) && /k\.sedziowie3d\.get\(u\.id\)/.test(pmz) && /sedziowie: k\.sedziowie3d/.test(pmz); // przedmecz: te same postacie sędziów
       const lod = /if \(o\.boso && \(sm\.userData\.rodzajKorkow \|\| \/\^\(Buty\|KolnierzButa\|Sznurowki\|Getry\|Skarpety\)\$\//.test(pm) && /nazwa === "Stopy"\) \{ sm\.material = skora\(\); sm\.visible = !!o\.boso;/.test(pm)
-        && /P\.getY\(i\) < 1\.0 && !o\.boso\) kom\(o\.spodenki\)/.test(pm) && /else if \(o\.boso && \(n === 6 \|\| n === 7 \|\| n === 8\)\) c\.copy\(kSkora\)/.test(pm) && /korzen\.userData\.boso = !!o\.boso/.test(pm)
+        && /P\.getY\(i\) < 1\.0 && !o\.boso\) kom\(o\.spodenki\)/.test(pm) && /else if \(o\.boso && \(n === 6 \|\| n === 7 \|\| n === 8 \|\| n === 12\)\) c\.copy\(kSkora\)/.test(pm) && /korzen\.userData\.boso = !!o\.boso/.test(pm)
         && /const boso = !!rig\.korzen\.userData\.boso/.test(sp) && /if \(ub\.nogi && !rig\.korzen\.userData\.boso\)/.test(u3);
       const dysc = pp.modelPostaci?.boso === true && !pf.modelPostaci?.boso; // futsal bez boso (plazaS = {}); 11 × 11: o.dyscyplina brak → {}
       ok(plazaS && kolejnosc && jednaDroga && lod && dysc && JSON.stringify(swiatMenedzera()) === s0,
@@ -9461,7 +9461,7 @@ async function sekcja2118Zrodlo4K() {
   const { n, m } = I.licznik4K(); ok(n >= 9 && n <= m && I.INWENTARZ_4K.every((e) => e.status !== "4K" || !!e.kontrola), `inwentarz 4K: ${n}/${m} elementów ze źródłem 4K (każdy z kontrolą w kodzie)`);
   const W = czytaj("src/ui/three/wyglad3d2110.ts");
   ok(/function dopasujElipse\(/.test(W) && /const eD = dopasuj\(pktRekawa\), eG = dopasuj\(pktGora\)/.test(W) && /kosciRamienia\.has\(bm\)/.test(W), "opaska: pierścień z przekroju ramienia — dwie elipsy (górny/dolny brzeg) z wierzchołków rękawu z dominującą kością ramienia (bez tułowia)");
-  ok(/case "jednolity": prost\(-0\.215, 1\.(0|08), -0\.19, 1\.36\)/.test(czytaj("src/ui/three/wzorStroju.ts")), "wstawki boczne koszulki kończą się pod pachą (1,36 m) — bez klina/„płata” między tułowiem a rękawem");
+  ok(/case "jednolity": break;/.test(czytaj("src/ui/three/wzorStroju.ts")), "gładka koszulka bez wstawek bocznych (2.2.0: na luźnym kroju wychodziły jako klin od pachy do pasa) — bez klina/„płata” między tułowiem a rękawem");
   ok(/vBzRam > 0\.93/.test(czytaj("src/ui/three/bielizna3d.ts")) && /kosciRamion\b/.test(czytaj("src/ui/three/pilkarzModel.ts")), "lamówka i cięcie rękawa tylko na rękawie (waga kości ramienia > 0,93), nie na tułowiu przy pasze");
   // ——— KOŁNIERZ ZAWSZE ZAPIĘTY POD SZYJĘ (wymóg gracza 22.12: „nigdy już” rozcięcia): każdy krój × siatka parametrów (głębokość
   // 0–120 mm, 0–3 guziki, każdy styl) — kod kołnierza z katalogu to zawsze (krój, parametry), więc to pokrywa cały katalog klubów;
@@ -9548,10 +9548,10 @@ async function sekcja2120Korki4k() {
   console.log("\n163. Łatka 2.1.20 (postać 4K) — korki jak prawdziwe: cholewka do języka, sznurówki 3D, cienka płyta z kołkami, podeszwa do pogody i nawierzchni");
   const { sznurowkiWidoczne } = await import("../../src/ui/three/postac4k/buty4k");
   const { ocenaPodeszwy } = await import("../../src/engine/generatorKorkow/podeszwa");
-  ok(sznurowkiWidoczne(0) && sznurowkiWidoczne(1) && !sznurowkiWidoczne(2) && !sznurowkiWidoczne(3), "sznurówki 3D przy sznurowaniu środkowym; krój „bez sznurówek” i boczne — bez poprzeczek 3D");
+  ok(sznurowkiWidoczne(0) && sznurowkiWidoczne(1) && !sznurowkiWidoczne(2) && sznurowkiWidoczne(3), "sznurówki 3D przy sznurowaniu z przodu i z boku (własna siatka po zewnętrznej stronie); krój „bez sznurówek” — bez poprzeczek 3D");
   const pm = czytaj("src/ui/three/pilkarzModel.ts"), k3 = czytaj("src/ui/three/korki3d.ts"), gen = czytaj("scripts/postac4k/generuj.py");
   ok(/nazwa === "Sznurowki"/.test(pm) && /materialSznurowek\(kolorSznurowek\(kolB\.wzor\?\.sznurowki/.test(pm), "sznurówki w kolorze pary z generatora korków, inaczej kontrastowe do cholewki");
-  ok(/cienka \? 0\.003 : 0\.012/.test(k3) && /if \(!g\.userData\.postac4k\) nakladkaGetra/.test(k3) && /uP\.x > -0\.5 && uK4 < 0\.5/.test(k3) && /materialButa\(kolB, lekka, !!sm\.geometry\.userData\.postac4k\)/.test(pm), "kopyto 4K: cienka płyta podeszwy (~6,5 mm) z kołkami 12–14 mm (FG/SG/AG/TF), skarpeta wchodzi DO buta, marka smugą na boku (bez okrągłej plakietki)");
+  ok(/cienka \? 0\.003 : 0\.012/.test(k3) && /if \(!g\.userData\.postac4k\) nakladkaGetra/.test(k3) && /uP\.x > -0\.5 && uK4 < 0\.5/.test(k3) && /materialButa\(kolB, lekka, !!sm\.geometry\.userData\.postac4k, !!sm\.geometry\.userData\.but4k\)/.test(pm) && /if \(but4k\) return materialButa4k\(k, GLSL_ZNAK, lekka\)/.test(k3) && /podmienButy\(scena, buty, kosci/.test(k3), "kopyto 4K: cienka płyta podeszwy (~6,5 mm) z kołkami 12–14 mm (FG/SG/AG/TF), skarpeta wchodzi DO buta, marka smugą na boku (bez okrągłej plakietki)");
   ok(!/kolczyk/.test(czytaj("src/ui/three/twarzModelu.ts")) && !/kolczyk/.test(pm), "Przepis 4: model meczowy bez biżuterii (kolczyk tylko w portrecie poza boiskiem — twarz3d)");
   ok(/język: płat cholewki/.test(gen) && /sznurówki: poprzeczki na podbiciu/.test(gen) && /wcisnij/.test(gen), "generator: język nad sznurowaniem, 6 poprzeczek + kokardka, stopa w skarpecie wciśnięta pod projekt buta");
   const tr = { nawierzchnia: "naturalna" } as Parameters<typeof ocenaPodeszwy>[1];
@@ -9590,7 +9590,7 @@ async function sekcja2120Skora4k() {
   ok(rozne === 0 && max - min > 0.5, `pole wysokości skóry identyczne przy każdym generowaniu (zapis/wczytanie, każda scena) — zakres ${(max - min).toFixed(2)}`);
   ok(S.REPEAT_SKORY * 1024 >= 4096 * 4, `gęstość mikrostruktury: kafel 1024² × ${S.REPEAT_SKORY} na atlasie skóry = ${S.REPEAT_SKORY * 1024} px (≥ 4× profil 4K)`);
   const pm = czytaj("src/ui/three/pilkarzModel.ts");
-  ok(/if \(!lekka\) nalozMikrostruktureSkory\(matSkory\)/.test(pm) && /!mm\.userData\.skora4k\)/.test(pm), "skóra całego ciała (twarz, ręce, nogi) z mikrostrukturą w pełnym profilu; profil słaby bez map (Lambert) — automatyczne obniżenie");
+  ok(/if \(!lekka\) nalozMikrostruktureSkory\(matSkory\)/.test(pm) && /!mm\.userData\.skora4k\b/.test(pm), "skóra całego ciała (twarz, ręce, nogi) z mikrostrukturą w pełnym profilu; profil słaby bez map (Lambert) — automatyczne obniżenie");
 }
 
 async function sekcja2120Oczy4k() {
@@ -9603,7 +9603,7 @@ async function sekcja2120Oczy4k() {
   ok(/def rzesy_i_lzy/.test(gen) && /W\[TRr\] \* Br/.test(gen) && /morfy\[k\]\[TRr\] \* Br/.test(gen), "rzęsy i film łzowy przypięte do trójkąta powieki (wagi kości i morfy mrugania barycentrycznie — zamykają się z powieką)");
   ok(/zespawany z otworem gałki/.test(gen), "brzeg rogówki zespawany z otworem gałki (bez prześwitu tła przy tęczówce)");
   ok(/rgb\[tecz, 2\] = 1 - ri\[tecz\]/.test(tx) && /1\.0 - pow\(tO\.b, 0\.4545\)/.test(tw), "tekstura tęczówki: B = 1 − promień (brzeg maski ciemny jak rąbek — bez barwnej obwódki po kompresji), dekodowanie sRGB w shaderze");
-  ok(/c === "Rzesy"/.test(tw) && /p\.wlosy\[0\]/.test(tw.split('c === "Rzesy"')[1] ?? "") && /okluzja oczodołu/.test(tw) && /clearcoat: 1/.test(tw), "rzęsy w kolorze włosów (ciemniejsze), cień powieki i kącików na gałce, rogówka z lakierem (blik wilgoci)");
+  ok(/c === "Rzesy"/.test(tw) && /p\.wlosy\[0\]/.test(tw.split('c === "Rzesy"')[1] ?? "") && /okluzja oczodołu/.test(tw) && /blending: THREE\.AdditiveBlending, roughness: 0\.03/.test(tw.split('c === "Rogowka"')[1] ?? ""), "rzęsy w kolorze włosów (ciemniejsze), cień powieki i kącików na gałce, rogówka: sam blik wilgoci dodawany do gałki");
   const Zg = await import("../../src/ui/three/renderer/zgodnosc"), porty = czytaj("src/ui/three/renderer/portyPostaci.ts");
   ok(Zg.PORTY_ZNANE.has("oczy4k") && porty.includes('PORTY.set("oczy4k"') && /oznaczTSL\(mat, "oczy4k"/.test(tw), "oczy 4K z portem TSL (WebGPU — iPhone 17 Pro Max): scena z postacią nie cofa się do WebGL przez materiał oczu");
   const { teczowka4k } = await import("../../src/ui/three/twarzModelu");
@@ -9686,7 +9686,7 @@ async function sekcja2120Osoby4k() {
       && /nazwa === "Stopy"\) \{ sm\.material = skora\(\); sm\.visible = !!o\.boso;/.test(pmB) && /czesc === "Stopy"\) ms\.material = skora!\.material/.test(sj),
       "plaża boso: stopy z palcami w skórze ciała (ten sam materiał, bez szwu przy kostce), bez butów, getrów, skarpet i korków");
     const k3 = czytaj("src/ui/three/korki3d.ts");
-    ok(/RODZAJE_KORKOW: RodzajKorkow\[\] = \["FG", "SG", "AG", "TF", "IC"\]/.test(k3) && /if \(rodzaj === "IC"\) return \{ kolki: \[\]/.test(k3) && /rodzaj === "IC" \? 0\.0158/.test(k3),
+    ok(/RODZAJE_KORKOW: RodzajKorkow\[\] = \["FG", "SG", "AG", "MG", "TF", "IC"\]/.test(k3) && /if \(rodzaj === "IC"\) return \{ kolki: \[\]/.test(k3) && /rodzaj === "IC" \? 0\.0158/.test(k3),
       "futsal: podeszwa halowa IC — płaska guma do podłoża, bez kołków (getry i ochraniacze zostają)");
     ok(/korzen\.userData\.boso = !!o\.boso/.test(pmB) && /if \(!boso && g\.wariant === "nadKolano"\)/.test(czytaj("src/ui/three/sprzet3d.ts")) && /ub\.nogi && !rig\.korzen\.userData\.boso/.test(czytaj("src/ui/ubior3d.ts")) && /boso\?: boolean \}\): Postac/.test(czytaj("src/ui/three/zawodnik3d.ts")),
       "plaża boso na całej ścieżce stworzPostac: sprzęt (getry nad kolano, farba getra) i warstwy ubioru (getry kompletu, ochraniacze) pominięte");
@@ -9743,8 +9743,8 @@ async function sekcja2120CzteryKariery() {
   console.log("\n162. Łatka 2.1.20 (postać 4K) — ten sam wygląd w 4 karierach: jedna ścieżka kodu (model, twarz, sylwetka, korki) bez trybu gry");
   const pliki = ["src/ui/three/postac4k/buty4k.ts", "src/ui/three/sylwetka3d.ts", "src/ui/three/twarzModelu.ts", "src/ui/three/modelPilkarza.ts"];
   ok(pliki.every((f) => !/kariera|tryb(Gry)?\b|karieraZawodnika/i.test(czytaj(f).split("\n").filter((l) => l.startsWith("import")).join("\n"))), "moduły postaci nie importują trybu ani kariery (menedżer / zawodnik / hala / plaża — ta sama postać)");
-  ok(/korekZeSkarpeta\(h0\)/.test(czytaj("src/ui/three/pilkarzModel.ts")) && /morfyCiala\(korzen, b, tluszcz/.test(czytaj("src/ui/three/sylwetka3d.ts")) && /oczyPostaci4k\(root, p, nowe\)/.test(czytaj("src/ui/three/twarzModelu.ts")), "stworzModel → korki z DNA, nalozSylwetke → morfy ciała z budowy, ustawTwarz → oczy 4K — wspólne dla wszystkich scen");
-  ok(/uPod > 0\.5 && diffuseColor\.r < -0\.5/.test(czytaj("src/ui/three/pilkarzModel.ts")) && /uPod\.greaterThan\(0\.5\)/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")), "opuszczony getr odsłania prawdziwą skórę (jedna karnacja) — WebGL i WebGPU");
+  ok(/kolnierzWidoczny\(kolB\.wzor\?\.kroj, h0\)/.test(czytaj("src/ui/three/pilkarzModel.ts")) && /morfyCiala\(korzen, b, tluszcz/.test(czytaj("src/ui/three/sylwetka3d.ts")) && /oczyPostaci4k\(root, p, nowe, zu\)/.test(czytaj("src/ui/three/twarzModelu.ts")), "stworzModel → korki z DNA, nalozSylwetke → morfy ciała z budowy, ustawTwarz → oczy 4K — wspólne dla wszystkich scen");
+  ok(/bool getrSkora = vYM > uProg && vYM <= uLajG\.w && uPod > 0\.5/.test(czytaj("src/ui/three/pilkarzModel.ts")) && /if \(getrSkora\) discard/.test(czytaj("src/ui/three/pilkarzModel.ts")) && /uPod\.greaterThan\(0\.5\)/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")), "opuszczony getr odsłania prawdziwą skórę (jedna karnacja) — WebGL i WebGPU");
 }
 
 

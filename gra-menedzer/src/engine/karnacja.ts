@@ -78,6 +78,6 @@ export function indeksKarnacji(rgb: [number, number, number]): number {
   const jas = (c: number[]) => c[0] * 0.3 + c[1] * 0.55 + c[2] * 0.15;
   const l = jas(rgb);
   let naj = 0, d = Infinity;
-  PALETA_KARNACJI.forEach((h, i) => { const n = parseInt(h.slice(1), 16); const x = Math.abs(jas([(n >>> 16 & 255) / 255, (n >>> 8 & 255) / 255, (n & 255) / 255]) - l); if (x < d) { d = x; naj = i; } });
+  PALETA_KARNACJI.forEach((h, i) => { const n = parseInt(h.slice(1), 16); const x = Math.abs(jas([(n >>> 16 & 255) / 255, (n >>> 8 & 255) / 255, (n & 255) / 255]) - l); if (x < d - 1e-9) { d = x; naj = i; } });
   return naj;
 }

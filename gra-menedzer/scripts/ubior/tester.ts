@@ -27,7 +27,11 @@ import { kontrastRekawiczek, KONTRAST_REKAWICZEK, widocznePrzyDloni } from "../.
 import fs from "node:fs";
 import { sprawdzMaske } from "./test_maska";
 import { testLotny } from "./test_lotny";
+import { sprawdzRekawice } from "./test_rekawice";
 import { sprawdzOdziez } from "./test_odziez";
+import { sprawdzBrud } from "./test_brud";
+import { sprawdzRece } from "./test_rece";
+import { sprawdzPrzyleganie } from "./test_przyleganie";
 import { sprawdzBielizneFP } from "./test_bieliznaFP";
 import { sprawdzKontrast } from "./test_kontrast";
 import { przepisKoloruSkarpet } from "../../src/engine/kompletMeczowy/getry";
@@ -219,6 +223,7 @@ function rozklad(K: Kompl[]) {
   // 2.2.0 hala: spodnie tylko u części bramkarzy, nigdy u zawodnika z pola; pod dachem bez rękawiczek i termo z zimna
   const H = { temp: 18, hala: true, organizator: "PZPN" as const }, ub = (rola: any) => os.map((o) => ubiorZawodnika(o, H, st0, rola)), sp = ub("bramkarz").filter((x) => x.spodnieBramkarza).length / os.length;
   ok(sp > 0.25 && sp < 0.55, `hala: spodnie bramkarza ${pr(sp)} (nawyk ~40%)`); ok(ub("pole").every((x) => !x.spodnieBramkarza), "hala: zawodnik z pola w spodniach bramkarza");
+  { const B = ub("bramkarz"), t = B.filter((x) => x.termo).length / os.length; ok(t > 0.4 && t < 0.7, `hala: bramkarz w termo ${pr(t)} (~55%)`); ok(B.every((x) => !x.termo || (x.termo.kolor === st0.koszulka && x.koszulka.rekaw === "krotki")), "hala: termo bramkarza ≠ koszulka"); }
   ok(ub("pole").filter((x) => x.rekawiczki).length / os.length < 0.05, "hala: rękawiczki zimowe pod dachem");
   ok(cz({ temp: 22, slonceNisko: true, organizator: "PZPN" }, "pole") === 0 && cz({ temp: 22, slonceNisko: true, organizator: "PZPN" }, "rezerwowyBramkarz") === 0, "czapka poza bramkarzem na boisku");
 }
@@ -227,16 +232,20 @@ const K = komplety();
 const T: Record<string, (k: Kompl[]) => void> = { zawodnicy, progi, determinizm, lawka, kolory, rozklad };
 if (tryb === "wszystko" || tryb === "kontrast") { const w = sprawdzKontrast(); console.log(`════════ KONTRAST KOMPLETÓW (3 dyscypliny): ${w.linia} ════════`); ok(w.bledy.length === 0, `kontrast: ${w.bledy.slice(0, 5).join("; ")}`); }
 if (tryb === "wszystko" || tryb === "lotny") { const n = testy; testLotny(ok); console.log(`════════ LOTNY BRAMKARZ (hala): ${testy - n} sprawdzeń ════════`); }
+if (tryb === "wszystko" || tryb === "rekawice") console.log(`════════ ${sprawdzRekawice(ok)} ════════`);
 if (tryb === "wszystko" || tryb === "bielizna") console.log(`════════ ${sprawdzBielizneFP(ok)} ════════`);
 for (const [nz, f] of Object.entries(T)) if (tryb === "wszystko" || tryb === nz) f(K);
 // 2.2.0: maska ochronna (reguła i skorupa 3D), brak biżuterii na modelach meczu, getr nad brzegiem znika także w deszczu
 async function stroj3d() {
   if (tryb === "wszystko" || tryb === "odziez") console.log(`════════ ${await sprawdzOdziez(ok)} ════════`);
+  if (tryb === "wszystko" || tryb === "brud") console.log(`════════ ${await sprawdzBrud(ok)} ════════`);
+  if (tryb === "wszystko" || tryb === "rece") console.log(`════════ ${await sprawdzRece(ok)} ════════`);
+  if (tryb === "wszystko" || tryb === "przyleganie") console.log(`════════ ${await sprawdzPrzyleganie(ok)} ════════`);
   if (tryb !== "wszystko" && tryb !== "maska") return;
   console.log(`════════ ${await sprawdzMaske(ok)} ════════`);
   const zr = (f: string) => fs.readFileSync(new URL(`../../src/ui/three/${f}`, import.meta.url), "utf8");
   ok(!/kolczyk|lancuszek|obraczk/i.test(zr("twarzModelu.ts") + zr("sprzet3d.ts") + zr("pilkarzModel.ts")), "biżuteria na modelu meczowym (kolczyki tylko na portrecie)");
-  ok(/if \(gOdslon\) discard;/.test(zr("pilkarzModel.ts")) && !/vec3\(-1\.0\)/.test(zr("pilkarzModel.ts")), "getr: znacznik odsłonięcia skóry nie może być kolorem (mokra tkanina: pow z liczby ujemnej = biała plama na kolanie)");
+  ok(/if \(getrSkora\) discard;/.test(zr("pilkarzModel.ts")) && !/vec3\(-1\.0\)/.test(zr("pilkarzModel.ts")), "getr: znacznik odsłonięcia skóry nie może być kolorem (mokra tkanina: pow z liczby ujemnej = biała plama na kolanie)");
 }
 void stroj3d().then(() => {
 for (const p of przyklady) console.log("  ✗ " + p);

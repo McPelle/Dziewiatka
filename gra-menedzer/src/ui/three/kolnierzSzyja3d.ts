@@ -130,7 +130,7 @@ export function geometriaKolnierzaSzyi(kosz: THREE.SkinnedMesh, skora: THREE.Ski
     const yg = Math.max(yt, ym + 0.004);
     void rm; const zew: [number, number, number][] = [];
     for (let i = 0; i < ZEWN; i++) { const t = i / (ZEWN - 1), r = rb + 0.0028 + (rn + grubosc - rb - 0.0028) * t, yb0 = Math.min(yb, yBw[k] + 0.002), y0 = (yb0 + 0.0015) + (yg - 0.003 - yb0 - 0.0015) * t;
-      const h = kd ? wysSkoryS(k, r, yg + 0.002) : wysSkory(k, r, yg + 0.002), hk = wysKosz(k, r), pow = Math.max(hk + 0.0018, h + 0.0025), ws = Math.max(0, Math.min(1, (t - 0.55) / 0.45)); // ws: 0 = na materiale, 1 = ściągacz przy szyi
+      const h = kd ? wysSkoryS(k, r, yg + 0.002) : wysSkory(k, r, yg + 0.002), hk = wysKosz(k, r), pow = Math.max(hk + 0.0026, h + 0.0025), ws = Math.max(0, Math.min(1, (t - 0.55) / 0.45)); // ws: 0 = na materiale, 1 = ściągacz przy szyi
       const yz = ws <= 0 ? pow : Math.max(pow, pow + (yg - 0.003 - pow) * (ws * ws * (3 - 2 * ws)));
       if (kd) { const yl = y0 + (yg - 0.003 - y0) * t; // skóra z SUROWEJ mapy (wygładzona po obwodzie ±15° zawyżała bark przy krzywej dekoltu → półka i fałda)
         zew.push([r, Math.min(yg + 0.0008, Math.max(yl, h + 0.0025)), 0.1 + 0.72 * t]); continue; } // 2.1.18: dekolt pod szyją — prosty stożek ściągacza od szwu do szyi (bez mapy wysokości koszulki: zero schodków między rzędami)
@@ -172,6 +172,9 @@ export function geometriaKolnierzaSzyi(kosz: THREE.SkinnedMesh, skora: THREE.Ski
   // 2.1.20 (sesja 5, ciało 4K bez wyprostowanego dekoltu): zawinięty górny brzeg i ściana przy szyi (rzędy > ZEWN) też jako gładka
   // obwiednia wysokości — siatka szyi 4K dawała „piłę” 0,7 mm na górnym brzegu (strażnik ząbków < 0,6 mm)
   if (!kd) for (let j = ZEWN + 1; j < ZEWN + 4; j++) { const v0 = PROF.map((p) => p[j][1]), v = obw(v0, true); for (let k = 0; k < NA; k++) PROF[k][j][1] = v0[k] + Math.min(0.003, v[k] - v0[k]); }
+  // grafika 4K: na ciele 4K cały pierścień z łagodnej krzywej (do 5 harmonicznych wokół szyi) — równy dolny brzeg z przodu, bez fal i załamań; najwyżej 2,4 mm nad pomiarem
+  if (!kd) for (let j = 0; j < ZEWN + 4; j++) for (const c of [0, 1]) { const v0 = PROF.map((p) => p[j][c]), f = v0.slice(); fourier(f, j === 0 ? 6 : 5); let d = 0; for (let k = 0; k < NA; k++) d = Math.max(d, v0[k] - f[k]); d = j === 0 && c === 1 ? 0 : Math.min(d, 0.0024); for (let k = 0; k < NA; k++) PROF[k][j][c] = j === 0 && c === 1 ? Math.min(v0[k], f[k]) : f[k] + d; }
+  if (!kd) for (let j = 1; j < 5; j++) for (let k = 0; k < NA; k++) { PROF[k][j][0] += 0.0021 * (1 - j / 5); PROF[k][j][1] += 0.0012 * (1 - j / 5); } // dolna część nad tkaniną także u masywnych (koszulka z morfem budowy przebijała ściągacz z przodu)
   const NR = ZEWN + 4, poz: number[] = [], uv: number[] = [], zeb: number[] = [], wew: number[] = [], rzx: number[] = [], si: number[] = [], sw: number[] = [], ind: number[] = []; const zrodla: [number, number, number][] = []; // 2.1.20: źródła delt morfów (koszulka, skóra, waga koszulki)
   const kostKosz = kosz.skeleton.bones, kostSkora = skora.skeleton.bones;
   const KSI = kosz.geometry.getAttribute("skinIndex"), KSW = kosz.geometry.getAttribute("skinWeight"), SSI = skora.geometry.getAttribute("skinIndex"), SSW = skora.geometry.getAttribute("skinWeight");

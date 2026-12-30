@@ -6,6 +6,8 @@
 #   bash scripts/regresja/wszystkie.sh [-j 3] [-l log] [fragment nazwy …]
 #     -j N   ile testerów naraz (domyślnie 3; każdy osobny proces z timeout 1500 s)
 #     -l     plik dziennika (domyślnie: wypis na ekran); wiersze „== <tester> EXIT <kod> (<s>s)”
+#     WZNOW=1 — dokończ przerwany przebieg z tym samym dziennikiem: testery zielone (plik <log>.zielone) nie idą drugi raz,
+#               czerwone i niewykonane idą od początku. Wolno tylko dla tego samego commita (pilnuje tego wydaj.sh).
 #     fragment — uruchom tylko testery, których wpis zawiera ten tekst (np. „latka20”)
 # Kod wyjścia: 0 = wszystko zielone, 1 = co najmniej jeden tester czerwony (albo przekroczony czas — EXIT 124).
 set -u
@@ -17,6 +19,7 @@ TMPR=$(mktemp -d "${TMPDIR:-/tmp}/regresja.XXXXXX"); trap 'rm -rf "$TMPR" /tmp/d
 LISTA=$(cat <<'L'
 kariera-zawodnika/test_starzenie.ts
 kariera-zawodnika/test_kadraPrzelom.ts
+kibice/wulgarne.ts
 latka204/tester.ts
 mecz3d/laboratorium.ts --mecze 40
 mecz3d/kontrole.ts
@@ -116,10 +119,15 @@ jeden() { # $1 = wpis listy
   # shellcheck disable=SC2086
   TMPDIR="$TMPR" KZ_TMP="$TMPR" timeout "$lim" npx tsx scripts/$w > "$o" 2>&1; r=$?
   { echo "== $t EXIT $r ($(( $(date +%s)-s ))s)"; [ $r -ne 0 ] && tail -25 "$o" | sed 's/^/   | /'; } | tee -a "$LOG"
+  [ $r -eq 0 ] && echo "$w" >> "$LOG.zielone"
   rm -f "$o"; return 0
 }
 export -f jeden; export TMPR LOG
-[ -n "$LOG" ] || LOG="$TMPR/dziennik.log"; : > "$LOG"
+[ -n "$LOG" ] || LOG="$TMPR/dziennik.log"
+if [ "${WZNOW:-0}" = 1 ] && [ -s "$LOG.zielone" ]; then
+  cp "$LOG" "$LOG.przerwany-$(date +%s)"; ZOST=$(echo "$LISTA" | grep -vxFf "$LOG.zielone" || true)
+  grep '^== .* EXIT 0 ' "$LOG.przerwany-"* -h | awk '!w[$0]++' > "$LOG"; echo "== WZNOWIENIE: zielonych $(sort -u "$LOG.zielone" | wc -l), zostało $(echo "$ZOST" | grep -vc '^$')" | tee -a "$LOG"; LISTA=$ZOST
+else : > "$LOG"; : > "$LOG.zielone"; fi
 T0=$(date +%s)
 echo "$LISTA" | grep -v '^$' | tr '\n' '\0' | xargs -0 -P "$J" -I{} bash -c 'jeden "$1"' _ {}
 echo "== RAZEM $(echo "$LISTA" | grep -vc '^$') testerów, $(( $(date +%s)-T0 ))s" | tee -a "$LOG"

@@ -113,9 +113,16 @@ function powtorki(o: OsobaS[]): string[] {
 // ——— C. kariera zawodnika ———
 console.log(`C. Kariera zawodnika — 18-latek w niższej lidze, ${DNI} dni`);
 const C = (() => {
-  // ziarno 2062: 18-latek w technikum przed maturą 2027 (przy 2061 świat losuje szkołę branżową I stopnia — ta nie kończy się
-  // maturą, więc scenariusz szkoły i matury nie miałby czego sprawdzać)
-  const { s, id } = swiatKZ(2062);
+  // Scenariusz wymaga 18-latka w klasie MATURALNEJ (matura 2027). Szkołę losuje świat gry: w pięcioletnim technikum rocznik
+  // 2008 jest dopiero w klasie 4 (matura 2028), a szkoła branżowa nie kończy się maturą — szukamy pierwszego ziarna z maturzystą.
+  const ziarnoMaturzysty = (() => {
+    for (let zi = 2062; zi < 2092; zi++) {
+      const p = swiatKZ(zi); cisza(() => dalejDzienZawodnika(p.s)); const q = stanSmaczkow(p.s).osoby[p.id]?.szkola;
+      if (q && q.typ !== "branzowa" && q.klasa >= q.klasMax && !q.ukonczona) { console.log(`   ziarno ${zi}: ${q.typ}, klasa ${q.klasa}/${q.klasMax}`); return zi; }
+    }
+    ok(false, "w 30 światach nie ma 18-letniego maturzysty"); return 2062;
+  })();
+  const { s, id } = swiatKZ(ziarnoMaturzysty);
   const raport: string[] = []; let wybory = 0, bladWyboru = "", decyzji = 0; const rodzaje = new Set<string>();
   const z0 = mojZawodnik(s);
   ok(decydujeGracz(s, id) && decydujeGraczKlub(s, id), "kariera zawodnika: gracz decyduje w sprawach osobistych i klubowych swojej postaci");

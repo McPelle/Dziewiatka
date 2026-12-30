@@ -79,6 +79,8 @@ export function sprzetZRejestru(o: OsobaSprzetu, ctx: Partial<KontekstSprzetu> =
 /** P2: rękawice bramkarza z rejestru globalnego — para niepowtarzalna w całej grze (wariant podbijany przy kolizji). */
 const WARIANT_R = new Map<string, number>(), WARIANT_S = new Map<string, number>();
 export function rekawiceZRejestru(o: OsobaSprzetu, ctx: Partial<KontekstSprzetu> = {}): Rekawice {
+  // 2.2.0: kraj i szczebel z rejestru drużyny — karta „Sprzęt” (zna kraj) i mecz (nie znał) losowały inną markę
+  const inf = INFO.get(o.id); if (inf) o = { ...o, dna: o.dna ?? inf.dna, kraj: inf.kraj ?? o.kraj, poziom: inf.poziom ?? o.poziom, wiek: inf.wiek ?? o.wiek };
   const c: KontekstSprzetu = { sezon: ctx.sezon ?? CZAS.sezon, data: ctx.data ?? CZAS.data };
   const { w, x } = wolnyWariant("rekawice", o.id, WARIANT_R.get(o.id) ?? 0, (w) => rekawiceBramkarskie({ ...o, bramkarz: true }, { ...c, wariant: w }), (r) => `${c.sezon}|${r.odcisk}`);
   zajmijSygnature("rekawice", o.id, `${c.sezon}|${x.odcisk}`); WARIANT_R.set(o.id, w);
@@ -95,8 +97,8 @@ export function rejestrujSwiatSprzetu(s: StanR, data?: Date): number {
 
 /** Wygląd butów dla 3D (korki3d.ts: materialButa) — wszystko, co rysuje shader. */
 export interface WzorButa3d { znak: number; pelny: boolean; wzor: number; sila: number; kroj: number; kolnierz: string; znakKolor: string; drugi: string; zuzycie: number; sygnowana: boolean;
-  /** 1.6.3: nazwa marki, gdy znak 3D to logo z generatora (bez tła) */ logo?: string; sznurowki?: string; /** 0 mat, 1 połysk, 2 metalik, 3 perła */ wykonczenie?: number }
-import { ZNAKI, type Kroj } from "./marki";
+  /** 1.6.3: nazwa marki, gdy znak 3D to logo z generatora (bez tła) */ logo?: string; sznurowki?: string; /** 0 mat, 1 połysk, 2 metalik, 3 perła */ wykonczenie?: number; /** grafika 4K: materiał cholewki (0 syntetyk, 1 dzianina, 2 skóra, 3 skóra „kangurza”) */ material?: number; /** kategoria linii (KATEGORIE_LINII): bryła buta 3D — nosek, pięta, panele */ linia?: number }
+import { ZNAKI, type KategoriaLinii, type Kroj } from "./marki";
 import { WZORY as WZ, jasnosc } from "./kolory";
 import { przyNowejGrze } from "../resetModulow";
 /** 1.6.3: znak marki zawsze czytelny na cholewce — przy zbyt małej różnicy jasności biały albo czarny. */
@@ -105,10 +107,12 @@ export function znakKontrast(znak: string, baza: string): string {
   return Math.abs(jasnosc(znak) - jasnosc(baza)) >= 0.3 ? znak : jasnosc(baza) > 0.5 ? "#141414" : "#f4f4f4";
 }
 const KROJE: Kroj[] = ["niski", "skarpeta", "bezSznurowek", "boczneSznurowanie"];
+/** Kolejność kategorii linii w WzorButa3d.linia (korki4k.modelButa). */
+export const KATEGORIE_LINII: KategoriaLinii[] = ["szybkosc", "kontrola", "sila", "komfort", "klasyka", "budzet", "dziecieca"];
 export function wzorButa3d(b: SprzetButow): WzorButa3d {
   const k = b.kolorystyka;
   return { znak: ZNAKI.indexOf(b.marka.znak), pelny: b.marka.pelny, wzor: WZ.indexOf(k.wzor), sila: k.sila, kroj: KROJE.indexOf(b.kroj), kolnierz: k.kolnierz, znakKolor: k.edycja === "zamalowana" ? k.baza : znakKontrast(k.znak, k.baza), drugi: k.akcent, zuzycie: b.zuzycie.poziom, sygnowana: k.edycja === "sygnowana",
-    logo: b.marka.logo ? b.marka.nazwa : undefined, sznurowki: b.detal.sznurowki, wykonczenie: ["mat", "polysk", "metalik", "perla"].indexOf(b.detal.wykonczenie) };
+    logo: b.marka.logo ? b.marka.nazwa : undefined, sznurowki: b.detal.sznurowki, wykonczenie: ["mat", "polysk", "metalik", "perla"].indexOf(b.detal.wykonczenie), material: ["syntetyk", "dzianina", "skora", "skoraKangura"].indexOf(b.material), linia: KATEGORIE_LINII.indexOf(b.kategoria) };
 }
 
 /** Buty na mecz w formie kompletu meczowego (kompletMeczowy/getry.ts → NogiZawodnika.buty). */

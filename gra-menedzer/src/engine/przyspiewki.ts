@@ -21,11 +21,11 @@ const dla = (k: Klub) => PRZYSPIEWKI[k.nazwa]?.przyspiewki ?? [];
 /** Przyśpiewka pasująca do chwili: na rywala (derby/kosa), zgodowa, albo doping/okrzyk/miasto. Zwraca tekst ocenzurowany lub null. */
 const _ostatnie = new Map<string, Set<string>>();
 przyNowejGrze(() => _ostatnie.clear()); // łatka 1.19 (pkt 21): bez pamięci poprzedniej gry (niedawne przyśpiewki)
-export function przyspiewka(k: Klub, rywal: Klub, o: { derby: boolean; zgoda: boolean; wynik: number }): string | null {
+export function przyspiewka(k: Klub, rywal: Klub, o: { derby: boolean; zgoda: boolean; kosa?: boolean; wynik: number }): string | null {
   // tylko przyśpiewki dopuszczone przez filtr treści generatora kibiców (zasada 40: bez wulgaryzmów, przemocy, policji,
   // narkotyków, polityki, religii i obelg, bez urwanych fragmentów); „na rywala” — wyłącznie te o DZISIEJSZYM rywalu
   const ost = (_ostatnie.get(k.nazwa) ?? new Set<string>()); _ostatnie.set(k.nazwa, ost);
-  const t = realnaPrzyspiewka(new Los(Math.floor(rnd() * 4294967296)), k, rywal, { wynik: o.wynik, min: 0, derby: o.derby, zgoda: o.zgoda }, ost);
+  const t = realnaPrzyspiewka(new Los(Math.floor(rnd() * 4294967296)), k, rywal, { wynik: o.wynik, min: 0, derby: o.derby, zgoda: o.zgoda, kosa: o.kosa }, ost);
   if (ost.size > 10) ost.delete(ost.values().next().value as string); // bez powtórek tej samej pieśni w krótkim odstępie
   return t;
 }
