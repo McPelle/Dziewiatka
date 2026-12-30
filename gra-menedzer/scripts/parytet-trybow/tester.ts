@@ -5700,28 +5700,30 @@ async function sekcja100HalaSesja3() {
     //   (nowa gra: bieżący sezon, stary zapis z ligami: następny), ligi starego zapisu bez zmian nazw; ten sam wynik w obu światach
     { const LG = await import("../../src/engine/futsalPlaza/liga"), PU = await import("../../src/engine/futsalPlaza/puchar"), ZG = await import("../../src/engine/futsalPlaza/zgoda"), SB = await import("../../src/engine/smaczkiB/stan");
       const WOJ16 = Object.keys(PU.MIASTA).sort(); const wy: string[] = []; const opis: string[] = [];
+      const K26 = await import("../../src/engine/futsalPlaza/kluby2026"); const realneFP = new Set([K26.KLUBY_FI_2026, K26.KLUBY_FII_2026, K26.KLUBY_FZPN_2026].flatMap((R) => Object.values(R).flat()).map((k) => k.nazwa));
       for (const sw of [swiatMenedzera(), swiatZawodnika()]) {
         const s = JSON.parse(JSON.stringify(sw)) as any; delete s.futsalPlaza; const biez = ZG.sezonDaty(SB.dataB(s));
         const inne = [FP.ligaFP(s, "fEkstra", biez, undefined), FP.ligaFP(s, "fI", biez, "mazowieckie"), FP.ligaFP(s, "fII", biez, "śląskie"), FP.ligaFP(s, "pEkstra", biez + 1, undefined), FP.ligaFP(s, "pI", biez + 1, undefined)];
         const prog = s.futsalPlaza.miastaZPNOd; let spoza = 0, dupl = 0; const nz: string[] = []; const obce = new Set<string>([...Object.values(s.kluby).map((k: any) => k.nazwa), ...inne.flatMap((L) => L.druzyny.map((d) => d.nazwa))]);
-        for (const rok of [biez, biez + 1]) for (const w of WOJ16) { const L = FP.ligaFP(s, "fZPN", rok, w); const mj = LG.miejscowosciWoj(s, w); const dozw = new Set([...mj.miasta, ...mj.mniejsze]);
-          for (const d of L.druzyny) { if (!dozw.has(d.miasto)) spoza++; if (obce.has(d.nazwa) || nz.includes(d.nazwa)) dupl++; nz.push(d.nazwa); }
-          if (L.druzyny.length !== 8) dupl++; }
+        for (const rok of [biez, biez + 1]) { const wRoku = new Map<string, string>(); for (const w of WOJ16) { const L = FP.ligaFP(s, "fZPN", rok, w); // 2.2.0: prawdziwe kluby 2026/27 (KLUBY_FZPN_2026) i piramida — klub gra dalej w kolejnym sezonie; lubuskie i dolnośląskie to jedna liga; 6–12 drużyn
+          const reg = w === "lubuskie" ? "dolnośląskie" : w; const mj = [w, ...(reg === "dolnośląskie" ? ["dolnośląskie", "lubuskie"] : [])].map((q) => LG.miejscowosciWoj(s, q)); const dozw = new Set(mj.flatMap((q) => [...q.miasta, ...q.mniejsze]));
+          for (const d of L.druzyny) { const pr = realneFP.has(d.nazwa); if (!pr && !dozw.has(d.miasto)) spoza++; if ((!pr && obce.has(d.nazwa)) || (wRoku.has(d.nazwa) && wRoku.get(d.nazwa) !== reg)) dupl++; wRoku.set(d.nazwa, reg); nz.push(d.nazwa); }
+          if (new Set(L.druzyny.map((d) => d.nazwa)).size !== L.druzyny.length || L.druzyny.length < 5 || L.druzyny.length > 12) dupl++; } }
         // stary zapis: stan z ligami i bez pola progu — trwający sezon starą regułą (jak przy progu poza zasięgiem), liga już utworzona bez zmian nazw
         const s2 = JSON.parse(JSON.stringify(sw)) as any; delete s2.futsalPlaza; FP.ligaFP(s2, "fEkstra", biez, undefined); delete s2.futsalPlaza.miastaZPNOd;
         const Ls = FP.ligaFP(s2, "fZPN", biez, "warmińsko-mazurskie"); const prog2 = s2.futsalPlaza.miastaZPNOd; const przed = Ls.druzyny.map((d: any) => `${d.nazwa}/${d.miasto}`).join();
         const s3 = JSON.parse(JSON.stringify(sw)) as any; delete s3.futsalPlaza; FP.ligaFP(s3, "fEkstra", biez, undefined); s3.futsalPlaza.miastaZPNOd = 9999;
         const stara = FP.ligaFP(s3, "fZPN", biez, "warmińsko-mazurskie").druzyny.map((d: any) => `${d.nazwa}/${d.miasto}`).join();
         const s4 = JSON.parse(JSON.stringify(s2)) as any; s4.futsalPlaza.miastaZPNOd = biez; const po = FP.ligaFP(s4, "fZPN", biez, "warmińsko-mazurskie").druzyny.map((d: any) => `${d.nazwa}/${d.miasto}`).join();
-        const mjWM = LG.miejscowosciWoj(s4, "warmińsko-mazurskie"); const nast = FP.ligaFP(s4, "fZPN", biez + 1, "warmińsko-mazurskie").druzyny.filter((d) => !mjWM.miasta.includes(d.miasto) && !mjWM.mniejsze.includes(d.miasto)).length;
+        const mjWM = LG.miejscowosciWoj(s4, "warmińsko-mazurskie"); const nast = FP.ligaFP(s4, "fZPN", biez + 1, "warmińsko-mazurskie").druzyny.filter((d) => !realneFP.has(d.nazwa) && !mjWM.miasta.includes(d.miasto) && !mjWM.mniejsze.includes(d.miasto)).length;
         const os = FP.ligaFP(s4, "fZPN", biez + 2, "podlaskie", { nazwa: "Drużyna Osoby", miasto: "Łomża" }).druzyny.at(-1)!.nazwa;
         const okStary = prog2 === biez + 1 && przed === stara && po === przed && nast === 0 && os === "Drużyna Osoby";
-        wy.push(`${prog}|${spoza}|${dupl}|${okStary}|${nz.length}`); opis.push(`próg ${prog === biez ? "bieżący" : prog} sezon, ${WOJ16.length} woj. × 2 sezony, spoza ${spoza}, powtórzeń ${dupl}, stary zapis: próg ${prog2 === biez + 1 ? "następny sezon" : prog2}, nazwy ${po === przed && przed === stara ? "bez zmian" : "ZMIENIONE"}`);
+        wy.push(`${prog}|${spoza}|${dupl}|${okStary}|${nz.length}`); opis.push(`próg ${prog === biez ? "bieżący" : prog} sezon, ${WOJ16.length} woj. × 2 sezony, spoza ${spoza}, powtórzeń ${dupl}, stary zapis: próg ${prog2 === biez + 1 ? "następny sezon" : prog2}, nazwy ${po === przed && przed === stara ? "bez zmian" : "ZMIENIONE"}${okStary ? "" : ` [stary zapis: następny sezon spoza województwa ${nast}, drużyna osoby „${os}”]`}`);
       }
       // parytet: ten sam kod i ten sam wynik reguły w obu światach (konkretne nazwy zależą od ziarna świata — jak los „liga” przed zmianą)
       const [a] = wy.map((x) => x.split("|"));
-      ok(WOJ16.length === 16 && a[1] === "0" && a[2] === "0" && a[3] === "true" && a[4] === String(16 * 2 * 8) && wy[0] === wy[1],
-        `III liga futsalu ZPN — miasta drużyn z własnego województwa (16 województw, najpierw miasta, potem mniejsze miejscowości z danych gry), nazwy unikalne globalnie, osobny los, stary zapis bez zmian, parytet obu światów (${opis[0]}${wy[0] === wy[1] ? "; świat zawodnika — ten sam wynik" : `; świat zawodnika: ${wy[1]}`})`); }
+      ok(WOJ16.length === 16 && a[1] === "0" && a[2] === "0" && a[3] === "true" && Number(a[4]) >= 16 * 2 * 5 && wy.every((x) => x.split("|").slice(0, 4).join() === a.slice(0, 4).join()),
+        `III liga futsalu ZPN — miasta drużyn z własnego województwa (16 województw, najpierw miasta, potem mniejsze miejscowości z danych gry), nazwy unikalne globalnie, osobny los, stary zapis bez zmian, parytet obu światów (${opis[0]}${wy[0].split("|").slice(0, 4).join() === wy[1].split("|").slice(0, 4).join() ? "; świat zawodnika — ten sam wynik" : `; świat zawodnika: ${wy[1]}`})`); }
     // 2.1.23 (audyt komentarza i belki FP): mecz hali i plaży w 3D tym samym kodem transmisji co 11 × 11 — komentarz duetu (Komentator, NapisyKomentarza
     //   `wlasny`, duet z puli świata, profil futsal / plaża), minuty i gwizdki na szynę 3D jak nadajMinute, belka (wynik odsłaniany golem w 3D, zegar okresu
     //   bez doliczonego czasu, faule akumulowane z minut silnika hali), grafiki 11 × 11 (belka strzelca i czerwonej kartki z osłabieniem, napisy końca okresu,

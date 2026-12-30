@@ -60,6 +60,12 @@ function okrezny(n: number, rewanz: boolean): [number, number][][] {
   }
   return rewanz ? [...out, ...out.map((k) => k.map(([a, b]) => [b, a] as [number, number]))] : out;
 }
+/** Siły klubów z piramidy rozłożone na szerokość ligi: odchylenie jak przy losie 50 punktów (14,4) — z takim rozrzutem zgodny jest rozkład
+ *  wyników Futsal Ekstraklasy (837 meczów, daneWynikowFE.json). Piramida trzyma siłę długofalową (węższą); kolejność i średnia bez zmian. */
+export function rozrzutSil(s: number[]): number[] {
+  const n = s.length, sr = s.reduce((a, x) => a + x, 0) / Math.max(1, n), od = Math.sqrt(s.reduce((a, x) => a + (x - sr) ** 2, 0) / Math.max(1, n));
+  const w = od > 0.5 ? Math.min(4, 14.4 / od) : 1; return s.map((x) => Math.max(5, Math.min(95, Math.round(sr + (x - sr) * w))));
+}
 /** Liga (tworzona leniwie): klucz = kod|rok|region. Druga drużyna (indeks 0) to drużyna osoby, jeśli podano. */
 export function ligaFP(s: StanGry, kod: string, rok: number, woj: string | undefined, druzynaOsoby?: { nazwa: string; miasto: string }): LigaFP {
   // 2.1.18: I i II liga futsalu w grupach wg ZPN (regulamin PZPN II/25 z 11.08.2025) — klucz i miasta grupy; reszta bez zmian
@@ -78,7 +84,7 @@ export function ligaFP(s: StanGry, kod: string, rok: number, woj: string | undef
   });
   // 2.2.0 (FP1): kluby z piramidy — prawdziwe z 2026/27 grają dalej, awansują i spadają (piramidaKlubow.ts)
   const sklad = realne ? undefined : klubyLigi(s, kod, rok, reg.id);
-  if (sklad?.length) druzyny.splice(0, druzyny.length, ...sklad.map((k) => ({ nazwa: k.n, miasto: k.m, sila: k.s })));
+  if (sklad?.length) { const sily = rozrzutSil(sklad.map((k) => k.s)); druzyny.splice(0, druzyny.length, ...sklad.map((k, i) => ({ nazwa: k.n, miasto: k.m, sila: sily[i] }))); }
   // 2.1.23 (miasta ZPN): III liga futsalu w województwie od sezonu progu — nazwy i miasta z województwa (osobny los; siła z losu „liga” bez zmian)
   const wZ = normWoj(reg.id);
   if (!sklad?.length && kod === "fZPN" && MIASTA[wZ] && rok >= progMiastZPN(s, st)) {
