@@ -59,6 +59,8 @@ import { przygotujKoszulke } from "./koszulkaHD"; // 2.1.18: koszulka wysokopoli
 
 let gltf: GLTF | null = null;
 let gltfCywil: GLTF | null = null;
+/** Oddech między krokami: następny krok w nowym zadaniu. */
+const nowyTakt = () => new Promise<void>((r) => setTimeout(r, 0));
 let ladowanie: Promise<boolean> | null = null;
 
 export const modelGotowy = () => !!gltf;
@@ -109,8 +111,17 @@ export function ladujModelPilkarza(): Promise<boolean> {
       const bin = atob(PILKARZ_GLB); const buf = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
       new GLTFLoader().parse(buf.buffer, "", (g) => {
-        przytnijKlipy(g); ustawSzkieletWzorcowy(g.scene); try { poprawMorfyTwarzy(g.scene); } catch { /* kształt twarzy modelu jak dotąd */ } try { przebudujButy(g.scene); } catch { /* dawne buty modelu */ } dopasujKrojStroju(g.scene); try { luznyStroj(g.scene); } catch { /* strój przy ciele jak dotąd */ } try { gladkiStroj(g.scene); } catch { /* strój z rzeźbą ciała jak dotąd */ } try { plaskaKlatka(g.scene); } catch { /* przód jak w siatce */ } try { skoraUda(g.scene); } catch { /* tekstura jak w modelu */ } przygotujKoszulke(g.scene); try { gladkiBark(g.scene); } catch { /* wagi z modelu */ } try { rownyDolKoszulki(g.scene); } catch { /* brzeg siatki jak dotąd */ } try { rabekModelu(g.scene); } catch { /* wagi jak w modelu */ } gltf = g; ok(true); // 2.1.11: współczesna długość spodenek (krojStroju)
+        void (async () => { try { // 2.2.0 (WY2): każdy krok w osobnym zadaniu (kolejność i wynik bez zmian) — dotąd jedno zadanie ~3 s na telefonie w tle Klubu
+        const krok = async (f: (s: THREE.Object3D) => void) => { try { f(g.scene); } catch { /* ten element modelu zostaje jak w pliku */ } await nowyTakt(); };
+        przytnijKlipy(g); ustawSzkieletWzorcowy(g.scene); await nowyTakt();
+        await krok(poprawMorfyTwarzy); await krok(przebudujButy);
+        dopasujKrojStroju(g.scene); await nowyTakt(); // 2.1.11: współczesna długość spodenek (krojStroju)
+        await krok(luznyStroj); await krok(gladkiStroj); await krok(plaskaKlatka); await krok(skoraUda);
+        przygotujKoszulke(g.scene); await nowyTakt();
+        await krok(gladkiBark); await krok(rownyDolKoszulki); await krok(rabekModelu);
+        gltf = g; ok(true);
         try { const b2 = atob(CYWIL_GLB); const u2 = new Uint8Array(b2.length); for (let i = 0; i < b2.length; i++) u2[i] = b2.charCodeAt(i); new GLTFLoader().parse(u2.buffer, "", (c) => { przytnijKlipy(c); zastapRuchCywila(c, g); gltfCywil = c; }, () => undefined); } catch { /* bez cywila — postacie w strojach */ }
+        } catch { ok(false); } })();
       }, () => ok(false));
     } catch { ok(false); }
   });

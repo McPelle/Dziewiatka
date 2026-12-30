@@ -9,7 +9,7 @@ import { flagiKadry } from "../../../src/engine/flagiKadry"; import { PLOTNA_KAD
 import { SCIEZKI } from "../../../src/data/sciezki";
 import { polaFlagi, kolorNapisu } from "../../../src/ui/flagaRysunek";
 
-const ZAKAZANE = /\b(88|1488|ss|ns|white|aryan|jude|juden|żyd|zyd|jew|ciot|pedał|pedal|lgbt|antifa|acab|hwdp|1312|jeb|kurw|chuj|huj|pizd|pierdol|fuck|cwel|kutas|zabij|śmierć|smierc|kill|banderow|wołyń|smoleńsk|katyń|wyklęt|niepodleg|marsz|ojczyzn|swastyk|policj|pamięci|\[\*\]|tusk|kaczyń|sejm|islam|murzyn|cygan)\b/i;
+const ZAKAZANE = /\b(88|1488|ss|ns|white|aryan|jude|juden|żyd|zyd|jew|ciot|pedał|pedal|lgbt|antifa|acab|hwdp|1312|jeb|kurw|chuj|huj|pizd|pierdol|fuck|cwel|kutas|zabij|śmierć|smierc|kill|banderow|wołyń|smoleńsk|katyń|wyklęt|niepodleg|marsz|ojczyzn|swastyk|policj|pamięci|\[\*\]|tusk|kaczyń|sejm|islam|murzyn|cygan|honorem jest wierność|basta biała)\b/i;
 const UKLADY = new Set(["gladka", "pasy_poziom", "pasy_pion", "obszycie", "ramka", "pol_pion", "ukos", "krzyz", "szachownica", "pol_ukos", "krzyz_ukos"]);
 const KSZ = new Set(["plot", "sektorowka", "transparent", "kij"]);
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -26,6 +26,7 @@ const HEX = /^#[0-9a-f]{6}$/i;
     if (pierwszaDruzyna(n)) bledy.push(`${n}: wpis dla rezerw (mają dziedziczyć)`);
     for (const f of fl) {
       flag++;
+      for (const w of [f.g, f.d]) if (w && ZAKAZANE.test(w)) bledy.push(`${n}: treść „${w}”`);
       if (ZAKAZANE.test(f.t.replace(/\bwhite(?=[\s-]+(red|blue|green|black)\b)/gi, "biało"))) bledy.push(`${n}: treść „${f.t}”`);
       if (f.k?.some((c) => !HEX.test(c))) bledy.push(`${n}: kolor ${f.k}`);
       if (f.n && !HEX.test(f.n)) bledy.push(`${n}: kolor napisu ${f.n}`);

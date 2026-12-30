@@ -9,6 +9,7 @@ import { nowaGra } from "../../src/engine/swiat";
 import { wczytajDaneGry } from "../../src/ui/zapis";
 import { ligaFP, symulujMecz } from "../../src/engine/futsalPlaza/liga";
 import { plotnaMeczuFP } from "../../src/ui/futsalPlaza/flagiKadryFP";
+import { ubiorKadry } from "../../src/ui/kibice/ubiorKadry";
 import { obiektDruzyny } from "../../src/engine/futsalPlaza/obiekty";
 import { MeczGrany3D } from "../../src/ui/mecz3d/MeczGrany3D";
 import "../../src/ui/mecz3d/ubiorPostaci"; // haki ubioru i emocji jak w aplikacji (ui/leniwe/trojwymiar)
@@ -43,7 +44,7 @@ async function start() {
   const dom = L.druzyny[m.a]; const ob = obiektDruzyny(s, dom.nazwa, dom.miasto ?? "", d, L.poziom); if (q.get("zapelnienie")) (ob as any).zapelnienie = +q.get("zapelnienie")!; // odbiór frekwencji
   const nz = [L.druzyny[m.a].nazwa, L.druzyny[m.b].nazwa]; const hu = (n: string) => { const x = HERBY_FUTSAL[n] as any; return typeof x === "string" ? x : x?.uri ?? x?.default ?? null; };
   const herbSrodka = d === "futsal" && q.get("herbSrodka") !== "0" ? hu(nz[0]) ?? undefined : undefined; // jak Mecz3DFP (2.1.27)
-  const kadry = q.get("nazwy")?.split(",") as [string, string] | undefined; /* mecz kadr: ?nazwy=Polska,Hiszpania */ if (kadry) (ob as any).plotna = plotnaMeczuFP(kadry, d as any, q.get("mecz") ?? "1", Object.values(s.kluby));
+  const kadry = q.get("nazwy")?.split(",") as [string, string] | undefined; /* mecz kadr: ?nazwy=Polska,Hiszpania */ if (kadry) (ob as any).kadry = kadry.map((n) => ubiorKadry(n)); if (kadry) (ob as any).plotna = plotnaMeczuFP(kadry, d as any, q.get("mecz") ?? "1", Object.values(s.kluby));
   const sc = scenaMeczuFP(s, L, 0, m, { ...(ob as any), ...(herbSrodka ? { herbSrodka } : {}) }, [L.druzyny[m.a].nazwa, L.druzyny[m.b].nazwa], { faza: (q.get("faza") as any) ?? undefined, kadra: q.get("kadra") === "1" });
   const p0 = sc.hala.projekt; sc.hala.projekt = (sd) => ({ ...(p0?.(sd) ?? {}), herb: hu(nz[sd]), naszywki: naszywkiProjektu(naszywkiFP(s, L, nz[sd])) });
   if (q.get("lotny")) { const mi = sc.hala.zrodlo.minuta; sc.hala.zrodlo.minuta = (min) => ({ ...mi(min), lotny: [true, true] }); } // 2.2.0 #lotny=1: lotny bramkarz obu drużyn od pierwszej minuty (zrzuty stroju)

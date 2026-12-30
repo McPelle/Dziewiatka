@@ -1168,6 +1168,14 @@
   "rok": null
  },
  {
+  "miejscowosc": "Lubniewice",
+  "rodzaj": "miasto",
+  "klub": "Stilon Gorzów Wielkopolski",
+  "napis": "Lubniewice",
+  "zrodlo": "https://www.kibice.net/galeria/1293-stilon-gorzow-polonia-bytom.html",
+  "rok": 2023
+ },
+ {
   "miejscowosc": "ŁAGIEWNIKI",
   "rodzaj": "osiedle",
   "klub": "Ruch Chorzów",
@@ -1248,6 +1256,14 @@
   "rok": null
  },
  {
+  "miejscowosc": "Mała",
+  "rodzaj": "miasto",
+  "klub": "Start Namysłów",
+  "napis": "Mała Głuszyna swe serca oddała... / FC Głuszyna / ...dla Startu na wieki cześć i chwała!",
+  "zrodlo": "https://www.kibice.net/galeria/1286-start-namyslow-slask-wroclaw.html",
+  "rok": 2023
+ },
+ {
   "miejscowosc": "MATECZNY",
   "rodzaj": "osiedle",
   "klub": "Wisła Kraków",
@@ -1262,6 +1278,14 @@
   "napis": "MIASTECZKO ŚL.",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
   "rok": null
+ },
+ {
+  "miejscowosc": "Miechów",
+  "rodzaj": "miasto",
+  "klub": "Cracovia",
+  "napis": "CRACOVIA MIECHÓW",
+  "zrodlo": "https://www.kibice.net/galeria/1256-pogon-miechow-cracovia-krakow.html",
+  "rok": 2022
  },
  {
   "miejscowosc": "Miechów",
@@ -1726,6 +1750,14 @@
   "napis": "ORZESZE",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
   "rok": null
+ },
+ {
+  "miejscowosc": "os. 1-go Maja",
+  "rodzaj": "osiedle",
+  "klub": "Start Namysłów",
+  "napis": "Nasza droga nigdy się nie skończy, / os. 1-go Maja / a kto odejdzie na zawsze będzie sam!",
+  "zrodlo": "https://www.kibice.net/galeria/1286-start-namyslow-slask-wroclaw.html",
+  "rok": 2023
  },
  {
   "miejscowosc": "OSIEDLOWA",
@@ -2248,6 +2280,14 @@
   "rok": 2026
  },
  {
+  "miejscowosc": "RYNEK",
+  "rodzaj": "osiedle",
+  "klub": "JKS 1909 Jarosław",
+  "napis": "RYNEK",
+  "zrodlo": "https://www.kibice.net/galeria/1216-jks-jaroslaw-polonia-przemysl.html",
+  "rok": 2022
+ },
+ {
   "miejscowosc": "Siechnice",
   "rodzaj": "miasto",
   "klub": "Śląsk Wrocław",
@@ -2630,6 +2670,14 @@
   "napis": "ŚRÓDMIEŚCIE / ON TOUR",
   "zrodlo": "https://www.kibice.net/galeria/1416-gks-tychy-polonia-bytom.html",
   "rok": 2025
+ },
+ {
+  "miejscowosc": "ŚRÓDMIEŚCIE",
+  "rodzaj": "osiedle",
+  "klub": "Unia Tarnów",
+  "napis": "ŚRÓDMIEŚCIE",
+  "zrodlo": "https://www.kibice.net/galeria/1297-okocimski-brzesko-unia-oswiecim.html",
+  "rok": 2023
  },
  {
   "miejscowosc": "ŚRÓDMIEŚCIE",
@@ -3029,14 +3077,6 @@
   "klub": "Motor Lublin",
   "napis": "ZAKLIKÓW",
   "zrodlo": "https://motorlublin.com/kibice/flagi/",
-  "rok": null
- },
- {
-  "miejscowosc": "Zaspa",
-  "rodzaj": "osiedle",
-  "klub": "Lechia Gdańsk",
-  "napis": "NIE MÓWI BASTA BIAŁA... / ZASPA",
-  "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
   "rok": null
  },
  {
