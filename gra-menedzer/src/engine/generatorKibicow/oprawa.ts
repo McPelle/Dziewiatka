@@ -6,7 +6,8 @@
 import { barwyKlubu } from "../../data/barwy";
 import type { RodzajOprawy, UkladBarw } from "../oprawy";
 import type { Klub, StanGry } from "../types";
-import { haslo, slotyKlubu } from "./hasla";
+import { haslo, rdzenHasla, slotyKlubu, ustawMiasta } from "./hasla";
+import { haslaMotywu } from "./motywyKlubow";
 import { Los } from "./los";
 import { barwyMsc, czysc, kolorM, lp } from "./tekst";
 import { tozsamosc, type Motyw, type TozsamoscKlubu } from "./tozsamosc";
@@ -59,18 +60,18 @@ function wagiRodzajow(tz: TozsamoscKlubu, o: OpcjeOprawy): [RodzajOprawy, number
 }
 
 /** Motyw dopasowany do okazji. */
-function motywOkazji(L: Los, tz: TozsamoscKlubu, ok: Okazja, rywal: Klub): Motyw {
+function motywOkazji(L: Los, tz: TozsamoscKlubu, ok: Okazja, rywal: Klub, obce: ReadonlyMap<string, number> = new Map(), swoje: readonly string[] = []): Motyw {
   const z = (emoji: string, opis: string, ksztalt: Motyw["ksztalt"], zrodlo: Motyw["zrodlo"] = "okazja"): Motyw => ({ emoji, opis, ksztalt, zrodlo });
   const pierw = (zr: Motyw["zrodlo"]) => tz.motywy.filter((m) => m.zrodlo === zr);
   switch (ok.typ) {
-    case "jubileusz": return L.jeden([z("🎂", `wielka liczba „${ok.lat}” i tort ze świeczkami w barwach`, "liczba"), ...(tz.rok ? [z("📅", `daty „${tz.rok}–${tz.rok + (ok.lat ?? 0)}” nad herbem`, "liczba")] : []), ...pierw("herb")]);
+    case "jubileusz": return L.jeden([z("🎂", `wielka liczba „${ok.lat ?? tz.wiek ?? ""}” i tort ze świeczkami w barwach`, "liczba"), ...(tz.rok ? [z("📅", `daty „${tz.rok}–${tz.rok + (ok.lat ?? 0)}” nad herbem`, "liczba")] : []), ...pierw("herb")]);
     case "pozegnanie_legendy": return L.jeden([z("👕", ok.legenda?.numer ? `koszulka z numerem ${ok.legenda.numer} i nazwiskiem ${ok.legenda.nazwisko}` : `koszulka z nazwiskiem ${ok.legenda?.nazwisko}`, "postac", "legenda"), z("🧑", `portret legendy (${ok.legenda?.imie} ${ok.legenda?.nazwisko}) w kapitańskiej opasce`, "postac", "legenda")]);
     case "awans": case "mistrzostwo": return L.jeden([z("🏆", "puchar uniesiony nad głowami piłkarzy", "puchar"), z("📈", "strzała w górę przez szczeble ligowej tabeli", "gwiazda"), z("⭐", "gwiazda nad herbem", "gwiazda")]);
     case "pamiec": return z("🕯", "znicz i puste krzesełko w młynie", "znicz");
     case "zgoda": return L.jeden([z("🤝", `splecione szaliki obu klubów (${tz.K} i ${rywal.nazwa.split(" ")[0]})`, "szalik"), z("🫂", "dwóch kibiców w barwach obu klubów, ramię w ramię", "postac")]);
     case "koniec_sezonu": return L.jeden([z("🙌", "kibice z rękami w górze — „Dziękujemy”", "postac"), ...pierw("herb")]);
     default: {
-      const wagi: [Motyw, number][] = tz.motywy.map((m) => [m, m.zrodlo === "herb" ? 3 : m.zrodlo === "rok" ? 2 : m.zrodlo === "przydomek" ? 2 : m.zrodlo === "nazwa" ? 2.5 : m.zrodlo === "miasto" ? 1.5 : m.zrodlo === "region" ? 1 : 0.6]);
+      const wagi: [Motyw, number][] = tz.motywy.map((m) => [m, (m.zrodlo === "klub" ? 6 : m.zrodlo === "herb" ? 1.6 : m.zrodlo === "rok" ? 0.8 : m.zrodlo === "przydomek" ? 0.8 : m.zrodlo === "nazwa" ? 4 : m.zrodlo === "miasto" ? 0.8 : m.zrodlo === "region" ? 1.6 : 0.25) / (1 + 3 * (m.zrodlo === "herb" || m.zrodlo === "rok" ? 0 : obce.get(m.opis) ?? 0)) / (1 + 2 * swoje.filter((x) => x.split("|")[1] === m.opis).length)]);
       return L.wazony(wagi);
     }
   }
@@ -169,6 +170,8 @@ export function skalaOprawy(rodzaj: RodzajOprawy, kibice: number, poziom: number
 }
 const NAZWA_ELEMENTU: Record<RodzajOprawy, string> = { sektorowka: "sektorówka", kartoniada: "kartoniada", flagi_na_kijach: "flagi", folie: "folie", transparent_malowany: "transparent", dwupoziomowa: "sektorówka + kartoniada", szaliki: "szaliki", pirotechniczna: "pirotechnika" };
 
+/** rdzenie haseł już policzone (klub|hasło) — lista innych klubów jest przeglądana przy każdej oprawie */
+const RDZENIE = new Map<string, string>();
 /** Nowa oprawa klubu — deterministyczna z ziarna (klub, sezon, kolejka, licznik opraw) i NIEPOWTARZALNA (podpis w s.oprawyUzyte). */
 export function generujOprawe(s: StanGry, k: Klub, o: OpcjeOprawy): OprawaGen {
   const uzyteL = ((s.oprawyUzyte ??= {})[k.nazwa] ??= []);
@@ -179,12 +182,14 @@ export function generujOprawe(s: StanGry, k: Klub, o: OpcjeOprawy): OprawaGen {
   const kolKlubu = tz.barwy;
   // 2.2.0: hasło nie wraca w tym klubie ani u ostatnich opraw innych klubów (żeby nie stało obok siebie na dwóch stadionach)
   const haslaUzyte = new Set(uzyteL.map((x) => x.split("|")[2])); for (const l of Object.values(s.oprawyUzyte ?? {})) for (const x of l.slice(-12)) haslaUzyte.add(x.split("|")[2]);
+  // jeden klub na szablon hasła i na obraz: co pokazali inni, tego ten klub nie powtarza nawet z podmienioną nazwą
+  ustawMiasta(s.kluby); const obcePasy = new Set<string>(), rz = (n: string, h0: string, sl0: () => ReturnType<typeof slotyKlubu>) => { const kz = `${n}|${h0}`; let rd = RDZENIE.get(kz); if (rd === undefined) { rd = rdzenHasla(h0, sl0()); if (RDZENIE.size > 30000) RDZENIE.clear(); RDZENIE.set(kz, rd); } return rd; }, obce = new Set<string>(), obrazyObce = new Map<string, number>(), poNazwie = new Map(Object.values(s.kluby).map((x) => [x.nazwa, x])); for (const [n, l] of Object.entries(s.oprawyUzyte ?? {})) { if (n === k.nazwa) continue; const kl = poNazwie.get(n); let sO: ReturnType<typeof slotyKlubu> | null = null; const slO = () => (sO ??= kl ? slotyKlubu(s, kl, tozsamosc(s, kl)) : {}); for (const x of l) { const [, ob, h0, , , pas] = x.split("|"); if (h0) obce.add(rz(n, h0, slO)); if (pas) obcePasy.add(rz(n, pas, slO) || pas); if (ob) obrazyObce.set(ob, (obrazyObce.get(ob) ?? 0) + 1); } } obce.delete("");
   const stT = zapewnijTrybuny(s), sez = stT.czlony?.sezon === s.sezon ? stT.czlony : (stT.czlony = { sezon: s.sezon, k: {} }), czlony = new Set(sez.k[k.nazwa] ?? []); let noweCzlony: string[] = [];
   let wynik: OprawaGen | undefined;
   for (let proba = 0; proba < 40 && !wynik; proba++) {
     const L = L0.pod(String(proba));
     const rodzaj = L.wazony(wagiRodzajow(tz, o));
-    const motyw = motywOkazji(L, tz, o.okazja, o.rywal);
+    const motyw = motywOkazji(L, tz, o.okazja, o.rywal, obrazyObce, uzyteL);
     const uklad = L.jeden(UKLADY);
     const odwr = L.szansa(0.4);
     let kol: string[] = odwr ? [kolKlubu[1], kolKlubu[0]] : [kolKlubu[0], kolKlubu[1]];
@@ -192,7 +197,7 @@ export function generujOprawe(s: StanGry, k: Klub, o: OpcjeOprawy): OprawaGen {
     if (o.okazja.typ === "pamiec") kol = ["#111111", kolKlubu[0]];
     if (L.szansa(0.15) && o.okazja.typ !== "zgoda") kol = [...kol, kol[0] === "#ffffff" ? "#111111" : "#ffffff"]; // trzeci kolor (biel/czerń) dla kontrastu
     const derbyDoc = o.okazja.typ === "derby";
-    const h = haslo(L, o.okazja, sl, { wyjazd: o.sektor === "gosci", tenSamOsrodek: o.tenSamOsrodek, docinki: derbyDoc, pas: ["sektorowka", "kartoniada", "dwupoziomowa", "flagi_na_kijach", "szaliki"].includes(rodzaj) && L.szansa(0.6), uzyte: haslaUzyte, czlony, bezHasla: ["sektorowka", "kartoniada"].includes(rodzaj) ? 0.38 : 0 });
+    const h = haslo(L, o.okazja, sl, { wyjazd: o.sektor === "gosci", tenSamOsrodek: o.tenSamOsrodek, docinki: derbyDoc, pas: ["sektorowka", "kartoniada", "dwupoziomowa", "flagi_na_kijach", "szaliki"].includes(rodzaj) && L.szansa(0.6), uzyte: haslaUzyte, czlony, obce, obcePasy, doMotywu: haslaMotywu(k.nazwa, motyw.opis), bezHasla: ["sektorowka", "kartoniada"].includes(rodzaj) ? 0.38 : 0 });
     // paczka P2 (zasada 40): na pasie pod sektorówką / kartoniadą często PRAWDZIWA nazwa grupy kibiców klubu (z danych; tylko
     // neutralne nazwy — nazwaGrupyNaFlage odrzuca grupy chuligańskie i napisy niedozwolone); osobne ziarno — reszta projektu bez zmian
     const grupaFl = nazwaGrupyNaFlage(k.nazwa);
@@ -207,8 +212,10 @@ export function generujOprawe(s: StanGry, k: Klub, o: OpcjeOprawy): OprawaGen {
     const skala = skalaOprawy(rodzaj, o.kibice, k.poziom, o.okazja.typ);
     const sztandary = (skala === "duża" || skala === "wielka") && L.szansa(skala === "wielka" ? 0.7 : 0.35);
     const elementy = [NAZWA_ELEMENTU[rodzaj], ...(h.pas && rodzaj !== "transparent_malowany" ? ["transparent"] : []), ...(sztandary ? ["sztandary"] : []), ...(skala === "wielka" && rodzaj !== "flagi_na_kijach" && L.szansa(0.5) ? ["flagi"] : []), ...(pir && rodzaj !== "pirotechniczna" ? ["pirotechnika"] : [])];
+    // 2.2.0: scena — inne znaki tego samego klubu i miasta obok głównego obrazu oraz styl malowania (bez wspólnych „kibiców z szalikiem” u wszystkich)
+    const wlasneZ = tz.motywy.filter((m) => m.opis !== motyw.opis && ["klub", "nazwa", "region", "miasto"].includes(m.zrodlo)), scena = { styl: L.int(0, 6), tow: [...L.tasuj(wlasneZ.filter((m) => m.zrodlo === "klub" || m.zrodlo === "nazwa")), ...L.tasuj(wlasneZ.filter((m) => m.zrodlo === "region" || m.zrodlo === "miasto"))].filter((m, i, l) => m.ksztalt !== motyw.ksztalt && l.findIndex((q) => q.ksztalt === m.ksztalt) === i).slice(0, 4).map((m) => ({ ksztalt: m.ksztalt, opis: m.opis })) };
     const render: OprawaRender = {
-      wersja: 1, miejsce: gosc ? "klatka" : rodzaj === "transparent_malowany" ? "mlyn_srodek" : rodzaj === "dwupoziomowa" ? "cala_trybuna" : "mlyn",
+      scena, wersja: 1, miejsce: gosc ? "klatka" : rodzaj === "transparent_malowany" ? "mlyn_srodek" : rodzaj === "dwupoziomowa" ? "cala_trybuna" : "mlyn",
       szer: gosc ? Math.min(20, 6 + Math.sqrt(o.kibice) * 0.5) : rodzaj === "transparent_malowany" ? Math.min(30, 8 + h.glowne.length * 0.4) : Math.min(70, 12 + Math.sqrt(o.kibice) * 0.9),
       wys: gosc ? 3.2 : rodzaj === "dwupoziomowa" ? 13 : rodzaj === "transparent_malowany" ? 1.6 : 9,
       warstwy: w, pasDolny: h.pas ? { tekst: h.pas, kolor: kontrast(kol[1]), tlo: kol[1] } : undefined, pirotechnika: pir, animacja,

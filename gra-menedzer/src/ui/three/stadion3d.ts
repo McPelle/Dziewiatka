@@ -358,7 +358,7 @@ function nocWysKrzesel(m: THREE.MeshStandardMaterial) {
   m.customProgramCacheKey = () => prevKey() + "|krzesla-nocWys"; m.needsUpdate = true;
 }
 /** Ruch kibiców liczony w shaderze (wstawanie przy akcji, skoki po golu, młyn) — wspólne uniformy czasu i emocji. */
-const U_KIB = { uCzas: { value: 0 }, uEmocje: { value: 0 }, uFala: { value: 0 }, uLatarki: { value: 0 }, uEmocjeG: { value: 0 }, uDoping: { value: 0 }, uDopingG: { value: 0 }, uTakt: { value: 2 }, uOch: { value: 0 }, uGwizdy: { value: 0 } };
+const U_KIB = { uCzas: { value: 0 }, uEmocje: { value: 0 }, uFala: { value: 0 }, uLatarki: { value: 0 }, uEmocjeG: { value: 0 }, uDoping: { value: 0 }, uDopingG: { value: 0 }, uTakt: { value: 2 }, uOch: { value: 0 }, uGwizdy: { value: 0 }, /** 1 = oprawa z szalików (oprawyKibicow.krokOpraw) */ uSzal: { value: 0 } };
 let _texKib: [THREE.Texture, THREE.Texture] | null = null;
 /** Materiał sylwetek z atlasu — osobny na trybunę (własny próg LOD `lodS`) i stadion (barwy klubu i gości: `barwy`
  *  z zasoby/ubiorKibicow.uniformyBarw), program wspólny (ten sam klucz). */
@@ -384,9 +384,9 @@ function materialKibica(lodS: { value: number } = U_LOD_SPRITE, barwy: Record<st
   const m = new THREE.MeshLambertMaterial({ map: mapa, alphaTest: 0.5, side: THREE.DoubleSide });
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uMaska = { value: maska }; sh.uniforms.uCzas = U_KIB.uCzas; sh.uniforms.uEmocje = U_KIB.uEmocje; sh.uniforms.uFala = U_KIB.uFala; sh.uniforms.uLatarki = U_KIB.uLatarki;
-    for (const k of ["uEmocjeG", "uDoping", "uDopingG", "uTakt", "uOch", "uGwizdy"] as const) sh.uniforms[k] = U_KIB[k];
+    for (const k of ["uEmocjeG", "uDoping", "uDopingG", "uTakt", "uOch", "uGwizdy", "uSzal"] as const) sh.uniforms[k] = U_KIB[k];
     sh.uniforms.uLodS = lodS; sh.uniforms.uCienK = U_CIEN; sh.uniforms.uNocWys = U_NOC_WYS; sh.uniforms.uRozbl = U_ROZBLASK; sh.uniforms.uZima = U_UBIOR.uZima; sh.uniforms.uCzapki = U_UBIOR.uCzapki; Object.assign(sh.uniforms, barwy);
-    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying float vYk;\nattribute float aKafel; attribute float aProg; attribute float aGosc; attribute vec4 aDna; attribute vec3 aKurtka; uniform float uCzas; uniform float uEmocje; uniform float uFala; uniform float uLatarki; uniform float uEmocjeG; uniform float uDoping; uniform float uDopingG; uniform float uTakt; uniform float uOch; uniform float uGwizdy; uniform float uLodS; varying float vInd; varying float vLat; varying float vGosc; varying float vMlyn; varying vec3 vKurtka;")
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying float vYk;\nattribute float aKafel; attribute float aProg; attribute float aGosc; attribute vec4 aDna; attribute vec3 aKurtka; uniform float uCzas; uniform float uEmocje; uniform float uFala; uniform float uLatarki; uniform float uEmocjeG; uniform float uDoping; uniform float uDopingG; uniform float uTakt; uniform float uOch; uniform float uGwizdy; uniform float uSzal; uniform float uLodS; varying float vInd; varying float vLat; varying float vGosc; varying float vMlyn; varying vec3 vKurtka;")
       .replace("#include <begin_vertex>", `#include <begin_vertex>
 // ruch z DNA kibica (wspólny z kibicem 3D: zasoby/kibic3d.ts) — siedzi / wstaje, skacze, kołysze się, doping, „och”, gwizdy
 ${GLSL_RUCH}
@@ -869,17 +869,17 @@ if (vRodzaj < 0.5 || (vRodzaj > 1.5 && vRodzaj < 500.0)) diffuseColor.rgb *= mix
         for (let i = 0; i < ileSz; i++) col.set(barwyOs.get(szalIdx[kolSz[i]])?.[1] ?? (aGosc[szalIdx[kolSz[i]]] && o.goscie ? o.goscie.kolory[1] : kol2)).toArray(aK2, i * 3);
         gSz.setAttribute("aK2", new THREE.InstancedBufferAttribute(aK2, 3));
         mSz.onBeforeCompile = (sh) => { // wymachiwanie szalikiem nad głową — w shaderze (bez przeliczania macierzy na CPU)
-          sh.uniforms.uCzas = U_KIB.uCzas; sh.uniforms.uEmocje = U_KIB.uEmocje; sh.uniforms.uWid = uWid;
+          sh.uniforms.uCzas = U_KIB.uCzas; sh.uniforms.uEmocje = U_KIB.uEmocje; sh.uniforms.uSzal = U_KIB.uSzal; sh.uniforms.uWid = uWid;
           sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vSzX; varying float vSzY; varying float vWz; varying vec3 vK2;")
             .replace("#include <color_fragment>", "#include <color_fragment>\nfloat pas = vWz < 0.2 ? step(0.5, fract(vSzX * 4.5)) : vWz < 0.4 ? step(0.0, vSzX) : vWz < 0.6 ? step(0.22, abs(vSzY)) : vWz < 0.8 ? step(0.34, abs(vSzX)) : step(0.5, fract(vSzX * 9.0)) * step(0.2, abs(vSzX)); /* każdy szalik z innym wzorem */ float konc = step(0.46, abs(vSzX));\ndiffuseColor.rgb = mix(mix(diffuseColor.rgb, vK2, pas * 0.85), vK2 * 0.8, konc);");
-          sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float aFaza; attribute vec2 aHs; uniform float uWid; attribute vec3 aK2; uniform float uCzas; uniform float uEmocje; varying float vSzX; varying float vSzY; varying float vWz; varying vec3 vK2;")
+          sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float aFaza; attribute vec2 aHs; uniform float uWid; uniform float uSzal; attribute vec3 aK2; uniform float uCzas; uniform float uEmocje; varying float vSzX; varying float vSzY; varying float vWz; varying vec3 vK2;")
             .replace("#include <begin_vertex>", `#include <begin_vertex>
 vSzX = position.x; vK2 = aK2; transformed.y -= (position.x * position.x) * 0.25; // lekko zwisa między dłońmi
 float kat = sin(uCzas * ${mlyn ? "5.0" : "8.0"} + aFaza) * 0.6; float ck = cos(kat), sk = sin(kat);
 transformed.xy = vec2(ck * transformed.x - sk * transformed.y, sk * transformed.x + ck * transformed.y);
 transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;
 // 2.2.0: szalik w górze tylko w chwilach śpiewu (początek meczu, co ok. minutę i po golu) i nie u wszystkich; poza tym na szyi (zwój w kibic3d)
-{ float hSz = aHs.x, spiew = max(smoothstep(0.86, 0.97, cos(uCzas * 0.1)) * 0.6, smoothstep(0.55, 0.9, uEmocje) * 0.45) + 0.03; vWz = fract(hSz * 17.3); vSzY = uv.y - 0.5; transformed *= smoothstep(hSz - 0.03, hSz + 0.03, spiew) * step(aHs.y + 0.5, uWid); }`);
+{ float hSz = aHs.x, spiew = max(smoothstep(0.86, 0.97, cos(uCzas * 0.1)) * 0.6, smoothstep(0.55, 0.9, uEmocje) * 0.45) + 0.03; if (uSzal > 0.5) spiew = 1.05; vWz = fract(hSz * 17.3); vSzY = uv.y - 0.5; transformed *= smoothstep(hSz - 0.03, hSz + 0.03, spiew) * step(aHs.y + 0.5, uWid); }`);
         };
         mSz.customProgramCacheKey = () => "szalik2" + (mlyn ? "M" : "");
         szal = new THREE.InstancedMesh(gSz, mSz, ileSz);
@@ -887,7 +887,7 @@ transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;
           v.set(baza[b * 3], baza[b * 3 + 1] + 1.05, baza[b * 3 + 2]); q.setFromAxisAngle(OS_Y, Math.atan2(-baza[b * 3], -baza[b * 3 + 2])); sc.set(1, 1, 1); mtx.compose(v, q, sc); szal.setMatrixAt(i, mtx); }
         szal.visible = mlyn;
         szal.frustumCulled = false; { const sz0 = szal; sz0.onBeforeRender = (_r, _s, cam) => { const u = ukryj ? ukryj(cam) : 0, wid = Math.min(limit.n, u === 2 ? 0 : u === 1 ? nDol : n);
-          let c = 0; if (obrysK.distanceToPoint(cam.position) < 110) { const gl = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, sp = Math.max(gl(0.86, 0.97, Math.cos(U_KIB.uCzas.value * 0.1)) * 0.6, gl(0.55, 0.9, U_KIB.uEmocje.value) * 0.45) + 0.03; while (c < ileSz && hSz[kolSz[c]] < sp + 0.031) c++; } uWid.value = wid; sz0.count = c; /* tylko szaliki właśnie uniesione (kolejność wg progu; ten sam wzór co w shaderze) */ }; } // te same osoby co sylwetki (schowana trybuna/górny poziom, wychodzenie); LOD: dalej niż 110 m szalik ma < 1 px — nie rysujemy
+          let c = 0; if (obrysK.distanceToPoint(cam.position) < 110) { const gl = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, sp = Math.max(gl(0.86, 0.97, Math.cos(U_KIB.uCzas.value * 0.1)) * 0.6, gl(0.55, 0.9, U_KIB.uEmocje.value) * 0.45, U_KIB.uSzal.value > 0.5 ? 1.05 : 0) + 0.03; while (c < ileSz && hSz[kolSz[c]] < sp + 0.031) c++; } uWid.value = wid; sz0.count = c; /* tylko szaliki właśnie uniesione (kolejność wg progu; ten sam wzór co w shaderze) */ }; } // te same osoby co sylwetki (schowana trybuna/górny poziom, wychodzenie); LOD: dalej niż 110 m szalik ma < 1 px — nie rysujemy
         grupa.add(szal);
       }
       // młyn: flagi na drzewcach i flagi wywieszone na płocie przed pierwszym rzędem (barwy klubu; tylko pełna grafika)
