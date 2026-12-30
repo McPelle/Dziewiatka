@@ -23,7 +23,7 @@
 - `geografiaPogody.ts` (92) Geografia pogodowa miejscowości (wybrzeże, góry, kotliny, doliny, biegun zimna) — czyste dane bez importów sil
 - `godloRpDane.ts` (5) Godło RP (herb na koszulkach reprezentacji Polski) — plik wzoru z Wikimedia Commons „File:Herb_Polski.svg” (do
 - `granice.ts` (23) Granice województw (uproszczone kontury, lon,lat) — na podstawie danych PRG/GUGiK (repozytorium ppatrzyk/polsk
-- `grupyKibicow.ts` (7321) Prawdziwe grupy kibicowskie (ultras, ekipy, fankluby), nazwy trybun i zgody — tylko potwierdzone w źródłach
+- `grupyKibicow.ts` (7346) Prawdziwe grupy kibicowskie (ultras, ekipy, fankluby), nazwy trybun i zgody — tylko potwierdzone w źródłach
 - `haleFutsalu.ts` (24) Sesja 7 (24.12.2026): PRAWDZIWE hale domowe klubów Futsal Ekstraklasy 2026/27 — tylko źródła oficjalne (strony
 - `herby.ts` (3184) WYGENEROWANE — mapowanie id herbu → plik. Herby z regiowyniki.pl (użytek prywatny).
 - `herbyFutsal.ts` (60) Herby klubów Futsal Ekstraklasy 2026/27 — PRAWDZIWE herby klubów (decyzja gracza 23.12, WSPOLNE_ZASADY: klub z
@@ -621,10 +621,10 @@
 - `index.ts` (14) Generator naszywek rozgrywek — API (README.md w katalogu).
 - `kluby.ts` (82) Naszywki KLUBÓW w pucharach i lista rozgrywek klubu do podglądu strojów (chipy): liga, baraż, STS Puchar Polsk
 - `mapa.ts` (131) Paczka P3 (pkt 14 i 26) — MAPA OZNACZEŃ STROJÓW: jedna, uporządkowana mapa naszywek i napisów dla wszystkich r
-- `naszywki.ts` (189) Generator naszywek rozgrywek: dla KAŻDEGO meczu i KAŻDEGO zawodnika (także bramkarza) — zestaw naszywek na kos
+- `naszywki.ts` (201) Generator naszywek rozgrywek: dla KAŻDEGO meczu i KAŻDEGO zawodnika (także bramkarza) — zestaw naszywek na kos
 - `rekawy.ts` (208) UKŁAD RĘKAWÓW — jedno miejsce, które decyduje, co i gdzie jest na rękawach koszulki w CAŁEJ grze (podgląd stro
 - `reprezentacje.ts` (265) Naszywki REPREZENTACJI (Polska i rywale, wszystkie kategorie wiekowe): odznaka rozgrywek na prawym rękawie (ka
-- `rozgrywki.ts` (69) Rozpoznanie rozgrywek KONKRETNEGO meczu (liga / baraż / STS PP / PP ZPN / Superpuchar / UEFA / reprezentacja /
+- `rozgrywki.ts` (74) Rozpoznanie rozgrywek KONKRETNEGO meczu (liga / baraż / STS PP / PP ZPN / Superpuchar / UEFA / reprezentacja /
 - `typy.ts` (117) Typy generatora naszywek rozgrywek (src/engine/generatorNaszywek) — czysty TypeScript, bez React Native i thre
 - `zagraniczne.ts` (60) Naszywki i napisy LIG ZAGRANICZNYCH klubów UEFA (#84 / #1162 D, łatka 1.7): klub zagraniczny (id „euro:ENG-ars
 - `zrodla.ts` (188) Źródła zasad (naszywki, reklamy na strojach, branding lig) — wspólne dla generatorNaszywek, generatorReklamStr
@@ -2390,9 +2390,9 @@
 - `nadrukKurtki.ts` (51) 2.2.0 UBIÓR (RZ1): plecy kurtki ławki — herb i nazwa klubu. Herb klubu i napisy na odzieży ławkowej to standar
 - `numerPlecow.ts` (24) 2.2.0 UBIÓR: nazwisko i numer na plecach — JEDEN rysunek dla projektu kompletu, meczu, szatni i podglądów, w m
 - `odziez3d.ts` (232) 2.2.0 UBIÓR: ODZIEŻ WIERZCHNIA JAKO BRYŁA — kurtka, płaszcz ławkowy, bluza, spodnie dresowe i siatkowy znaczni
-- `odziez4k.ts` (329) Szafa osób na meczu (plan 9.6): ubrania cywilne i służbowe na TEJ SAMEJ postaci 4K co zawodnik. Kurtka, puchów
+- `odziez4k.ts` (331) Szafa osób na meczu (plan 9.6): ubrania cywilne i służbowe na TEJ SAMEJ postaci 4K co zawodnik. Kurtka, puchów
 - `odziezSiedzaca.ts` (163) 2.2.0 UBIÓR: ODZIEŻ SIEDZĄCEGO REZERWOWEGO. Bryły z odziez3d powstają w pozycji spoczynkowej (ręce odwiedzione
-- `opaskaZnaki.ts` (227) G41 (sesja 7, wzór gracza 25.12: „w tle BARWY KLUBU ORAZ HERB jako znak wodny, na wierzchu „C” i znak rozgrywe
+- `opaskaZnaki.ts` (236) G41 (sesja 7, wzór gracza 25.12: „w tle BARWY KLUBU ORAZ HERB jako znak wodny, na wierzchu „C” i znak rozgrywe
 - `opaski3d.ts` (437) P20b — opaski na ochraniacze i taśma jako PRAWDZIWA geometria (życzenie gracza: „mają odstawać od nogi jak pra
 - `oprawaStadionu3d.ts` (314) OPRAWA STADIONU 3D (łatka 1.11) — rysunek planu z engine/oprawaStadionu: tablica centralna rozgrywek naprzeciw
 - `osoby3d.ts` (173) OSOBY SPOZA DRUŻYN W 3D (łatka 2.1.12) — jedyne miejsce, w którym ubiór osoby (ui/ubiorOsob.ts) staje się post
@@ -2446,7 +2446,7 @@
 - `trybuny3d.ts` (1042) Trybuny 3D budowane z przekrojów „ciągniętych" po prostej (trybuna) albo po łuku (narożnik, łuk za bramką przy
 - `tuleja3d.ts` (102) 2.2.0 UBIÓR (zasada gracza 29.12: „każdy element przylega do ciała tak jak w rzeczywistości”): wspólne narzędz
 - `twarz3d.ts` (1148) Portrety 3D renderowane w przeglądarce: jedna głowa z Blendera (MakeHuman/MPFB, CC0) z ~70 morfami (kształt tw
-- `twarzModelu.ts` (915) Twarz modeli postaci w scenach 3D (PILKARZ_GLB / CYWIL_GLB): te same parametry co portret 3D (twarzParametry.t
+- `twarzModelu.ts` (918) Twarz modeli postaci w scenach 3D (PILKARZ_GLB / CYWIL_GLB): te same parametry co portret 3D (twarzParametry.t
 - `twarzParametry.ts` (597) Parametry twarzy osoby (deterministyczne z nazwiska): kształt twarzy (wagi morfów), karnacja, włosy, zarost, b
 - `twarzSkora4k.ts` (140) Skóra twarzy postaci 4K z map (grafika 4K, etap 3) — zamiast plam malowanych wzorami: rozkład barwników skóry
 - `ubiorStadionuMeczu.ts` (186) UBIÓR STADIONU MECZU (sesja 7) — wszystko, co scena meczu zakłada na stadion wg rozgrywek, w JEDNYM miejscu dl
@@ -2587,7 +2587,7 @@
 
 ## src/ui/three/wlosy
 - `fryzKrotka.ts` (49) Krótkie i średnie fryzury (krótko, dłuższa góra, undercut, zaczesane, z przedziałkiem, grzywka, pixie) jako ze
-- `karty.ts` (650) Karty włosów (hair cards) generowane proceduralnie na skórze głowy portretowej (MakeHuman/MPFB, CC0) — własny
+- `karty.ts` (651) Karty włosów (hair cards) generowane proceduralnie na skórze głowy portretowej (MakeHuman/MPFB, CC0) — własny
 - `lokiMasa.ts` (28) Zwarta masa loków (afro, kręcone) na głowie postaci 4K: tekstura wysokości włosów, kafelkowana bez szwu, liczo
 - `material4k.ts` (73) Materiał włosów postaci 4K (grafika 4K, etap 4): karty z atlasem pojedynczych pasm (scripts/postac4k/wlosy_atl
 - `tekstura.ts` (62) Atlas pasm włosów (karty z alfą) rysowany w przeglądarce na płótnie — własny, deterministyczny, 0 bajtów w pac
