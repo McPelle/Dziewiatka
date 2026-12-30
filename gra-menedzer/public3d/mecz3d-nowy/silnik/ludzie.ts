@@ -24,8 +24,10 @@ export class Ludzie {
   trener(sd: Strona) { return this.osoby.get(`trener|${sd}`); }
   /** punkt układu obrazu ↔ boiska silnika (ten sam obrót) */ naBoisko(p: P2): P2 { const f = this.od.f; return [p[0] * f, p[1] * f]; }
 
+  /** Spis osób przed pierwszym krokiem meczu: scena buduje je jeszcze pod ekranem składów. */
+  przygotuj() { const t = this.od.t; if (!this.podajacy.length) this.start(); if (t - this.spis > 1.5) { this.spis = t; this.przeglad(); } }
   krok(dt: number) {
-    const od = this.od, g = od.g, t = od.t, f = od.f; if (!this.podajacy.length) this.start(); if (t - this.spis > 1.5) { this.spis = t; this.przeglad(); }
+    const od = this.od, g = od.g, t = od.t, f = od.f; this.przygotuj();
     const bx = g.b.p[0] * f, bz = g.b.p[2] * f;
     const ch = od.przerwy.maChwyty; for (const q of this.osoby.values()) {
       const c = q.c; q.dl = ch ? od.przerwy.dlonie(q.id) : null; if (q.stan === "scenka" && g.faza === "gra" && !q.cele.length && !od.przerwy.zajety(q.id)) this.zwolnij(q); if (q.stan === "siedzi") { if (q.gest && t > q.gestDo) q.gest = null; continue; }

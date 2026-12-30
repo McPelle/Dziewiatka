@@ -41,13 +41,16 @@ interface Stan { l: StanNogi; r: StanNogi; af: number; ab: number; f: number }
 const stany = new WeakMap<Rig, Stan>();
 /** Numer klatki sceny i klatka, w której poza postaci jest już policzona — wtedy haczyk rysowania jej nie powtarza. */
 let nrKlatki = 0; const policzone = new WeakMap<Rig, number>();
-export const nowaKlatka = () => { nrKlatki++; kontakty.ileStop = 0; };
+export const nowaKlatka = () => { nrKlatki++; kontakty.ileStop = 0; const t = performance.now(); if (t - ostKlatka > 0.5) { sredniaKlatka += (Math.min(60, t - ostKlatka) - sredniaKlatka) * 0.1; ostKlatka = t; } };
+let ostKlatka = 0, sredniaKlatka = 33; const parzystosc = new WeakMap<Rig, number>(); let ileRigow = 0;
+/** Przy pełnych 60 klatkach postać z planu dalekiego (poniżej ok. 55 pikseli) liczy pozę co drugą klatkę: połowa w jednej, połowa w następnej; na ekranie przesuwa się w każdej. */
+const pomijaPoze = (p: Postac, r: Rig): boolean => { if (sredniaKlatka > 21 || p.g.userData.lodAkt !== 2 || swiezo.has(r)) return false; let k = parzystosc.get(r); if (k === undefined) parzystosc.set(r, (k = ileRigow++ & 1)); return ((nrKlatki + k) & 1) === 1; };
 /** koszt liczenia póz [ms] i liczba (pomiar: narzedzia/koszt-poz.mjs) */ export const statPoz = { ms: 0, n: 0, nogi: true }; if (typeof window !== "undefined") (window as unknown as { __statPoz?: typeof statPoz }).__statPoz = statPoz;
 /** Liczy pozę postaci teraz (przed rysowaniem). */
 export function policzPoze(p: Postac, kam: THREE.Camera, kto = "") {
   const r = p.rig; if (!r || !p.g.visible) return; krokStroju(p);
   if (!policzone.has(r)) r.korzen.traverse((x) => { const m = x as THREE.SkinnedMesh; if (!m.isSkinnedMesh) return; const hak = m.onBeforeRender; m.onBeforeRender = function (this: THREE.Object3D, ...a) { if (policzone.get(r) !== nrKlatki) hak.apply(this, a); }; });
-  kontaktCiala(p); const t = performance.now(), bylo = statInercji.wylaczona; policzone.set(r, nrKlatki); if (swiezo.delete(r)) statInercji.wylaczona = true; klatkaRig(r, kam); statInercji.wylaczona = bylo; kontaktyPostaci(p, kto); statPoz.ms += performance.now() - t; statPoz.n++;
+  if (pomijaPoze(p, r)) { policzone.set(r, nrKlatki); return; } kontaktCiala(p); const t = performance.now(), bylo = statInercji.wylaczona; policzone.set(r, nrKlatki); if (swiezo.delete(r)) statInercji.wylaczona = true; klatkaRig(r, kam); statInercji.wylaczona = bylo; kontaktyPostaci(p, kto); statPoz.ms += performance.now() - t; statPoz.n++;
 }
 /** Klip prowadzony przez silnik ma zatrzymany zegar — po akcji trzeba go puścić (inaczej wstawanie z murawy zamierało w pół ruchu). */
 const prowadzony = new WeakMap<Rig, THREE.AnimationAction>(), pusc = (r: Rig) => { const a = prowadzony.get(r); if (a) { a.timeScale = 1; prowadzony.delete(r); } };

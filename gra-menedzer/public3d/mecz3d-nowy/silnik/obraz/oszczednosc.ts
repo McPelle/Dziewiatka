@@ -9,7 +9,7 @@ interface Zapamietane { px: number; py: number; pz: number; qx: number; qy: numb
 let macierze = false;
 /** Object3D.updateMatrix pomija obiekt, którego położenie, obrót i skala są takie same jak przy ostatnim liczeniu. */
 export function tanieMacierze(): void {
-  if (macierze) return; macierze = true; const P = THREE.Object3D.prototype as THREE.Object3D & { __tr?: Zapamietane }, dodaj = P.add;
+  przedKlatka.clear(); /* nowa scena */ if (macierze) return; macierze = true; const P = THREE.Object3D.prototype as THREE.Object3D & { __tr?: Zapamietane }, dodaj = P.add;
   P.updateMatrix = function (this: THREE.Object3D & { __tr?: Zapamietane }) {
     const p = this.position, q = this.quaternion, s = this.scale, t = this.__tr;
     if (t !== undefined && t.px === p.x && t.py === p.y && t.pz === p.z && t.qx === q.x && t.qy === q.y && t.qz === q.z && t.qw === q.w && t.sx === s.x && t.sy === s.y && t.sz === s.z) return;
@@ -57,3 +57,8 @@ export function oszczedneOdbicie(lustro: THREE.Mesh): void {
     const w = chowane.map((x) => x.visible); for (const x of chowane) x.visible = false; try { stare.apply(this, a); } finally { chowane.forEach((x, i) => { x.visible = w[i]; }); }
   };
 }
+
+// ——— co ma się policzyć przed rysowaniem klatki ———
+/** Kafle kibiców 3D (ok. 640 na stadionie) dostawały numer „ilu narysować” dopiero w trakcie rysowania, więc karta dostawała też wszystkie puste. Stadion wpisuje tu swój wybór i chowa puste. */
+export const przedKlatka = new Set<(r: THREE.WebGLRenderer, kam: THREE.Camera) => void>();
+export function przygotujKlatke(r: THREE.WebGLRenderer, kam: THREE.Camera): void { if (!przedKlatka.size) return; kam.updateMatrixWorld(); for (const f of przedKlatka) { try { f(r, kam); } catch { przedKlatka.delete(f); } } }
