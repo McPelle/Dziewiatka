@@ -15055,6 +15055,25 @@
     "o": "#ffffff"
    },
    {
+    "t": "Duma Rzeszowa Najstarsza",
+    "typ": "haslo",
+    "k": [
+     "#ffffff"
+    ],
+    "n": "#d01c1f",
+    "u": "gladka",
+    "pr": 9.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1058-resovia-rzeszow-lech-poznan.html",
+    "data_zrodla": "29.10.2019 (Resovia Rzeszów - Lech Poznań)",
+    "obraz": "1058/17",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "S12",
+    "sym": "herb"
+   },
+   {
     "t": "Leśne Ludki",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/resovia/",
