@@ -341,6 +341,7 @@ gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
 1446/12;KGR 1921;grupa;B;C;gladka;3.2;;S3;;;
 1169/17;GLINIK;klub;C;B;gladka;3.5;;P;JEDNO MIASTO;;
 1169/11;MB;grupa;C;Z;gladka;3;gotyk;S1;Obrońcy Honoru Miasta;Młoda Banda Glinik Gorlice;
+1015/20;GLINIK FANS;grupa;N;B;gladka;5;;;;;
 @Czarni 1910 Jasło
 1446/18;Black Army;grupa;C;B;gladka;5;gotyk;S5;;;
 @ROW 1964 Rybnik
@@ -397,6 +398,7 @@ gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
 1181/2;ULTRAS;grupa;C;B;gladka;2.4;;;;WYSOKIEJ KLASY SPECJALIŚCI ON TOUR;
 1299/9;Bydgoscy Chuligani;ekipa;C,N;B;obszycie;5;gotyk;;;JESTEŚMY Z TEGO DUMNI;
 1149/2;FZW BZ;grupa;N,C,N;B;pasy_poziom;1.5;;S3;JESTEŚMY ZAWSZE TAM;GDZIE NASZ WKS GRA;
+963/2;TUCHOLA;fanklub;N,C;B;ukos;4;;L;CHOCIAŻ MAŁO NAS TU JEST, W NASZYCH SERCACH WKS!;;
 @Gryf Słupsk
 1360/6;GRYF SŁUPSK;klub;B,R,N;C;pasy_poziom;4.6;gotyk;S4;NA PRZEKÓR TYM, KTÓRZY W NAS NIGDY NIE WIERZYLI;;B
 1360/6;GRYF SŁUPSK;klub;R,B,N;C;pasy_poziom;4;gotyk;S4;;;
@@ -488,6 +490,7 @@ gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
 1257/5;MOTO JELCZ NIGDY NIE ZGINIE;klub;V;B;gladka;6.2;;P;;;
 @Bielawianka Bielawa
 1257/6;1946;klub;N;B;gladka;2.7;;S2;;Bielawski Klub Sportowy;C
+1019/20;BIELAWIANIE;grupa;N,B,N;B;pasy_poziom;5;;L;;;C
 @Rokita 1946 Brzeg Dolny
 1257/9;ROKITA;klub;N;B;gladka;3.9;;;;;
 @Flota Świnoujście
@@ -627,3 +630,10 @@ gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
 1124/39;BERDECHÓW;fanklub;C,N,R,C;B;pasy_poziom;3.6;;P;CO BY SIĘ NIE DZIAŁO;JA ZA BRATEM MUREM STANĘ;C
 @Orzeł Dębno
 1114/2;ORZEŁ DĘBNO;klub;J,B,J,B,J;C;pasy_poziom;7;;S5;;;B
+@MKS Mazur Ełk
+1026/9;MAZUROWCY;grupa;B,R;N;ramka;8;;P;;PRAWDZIWI EŁCZANIE;
+@Lechia Dzierżoniów
+1019/19;TGR;ekipa;C;B;gladka;4;;P;;;
+@Brzozovia Brzozów
+1014/8;Brzozoviacy;grupa;V,R;B;szachownica;6;skrypt;L;FANATYCZNIE WYCHOWANI;ZAWSZE WIERNI I ODDANI;C
+1014/27;BRZOZOWSCY PIROMANIACY;grupa;B;C;gladka;11;;S10;;;
