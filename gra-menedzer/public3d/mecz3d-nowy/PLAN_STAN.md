@@ -52,6 +52,7 @@ Wszystko sprawdzone w Chromium z profilem iPhone'a. **Na prawdziwym telefonie: n
 Twarze prawdziwych osób (etap T) robi sesja grafiki.
 
 ## Punkty z listy gracza (same numery)
-Zrobione: 2.7, 6.1l, 35, 36, X103, X104, X106, G1, G2, G6, G57, G95, G97, G99, G101, G105, G110–G118, G120–G125, G129–G134, P1–P4, F1–F5, F7–F18, NK1, PL1, GP1 (hala i plaża), PI1.
-W toku: G98 (test dotyku w hali i na plaży), G30 i 1.7c (pomiar płynności), X94 (pamięć), GP1 (11 na 11 w obrazie).
-Do zrobienia: 2.11, F6, G42, G48, G49, G51, G55, G138, H25, style ruchu z DNA.
+**Zrobione** (obraz albo test): 2.7, 5.6, 6.1l, 35, 36, F1–F5, F8–F12, F14–F16, F18, G1, G57, G95, G97, G99, G101, G105, G110–G118, G120–G125, G130–G134, GP1, NK1, P1, P4, PI1, PL1, X93, X103, X104.
+**W toku** (kod jest, brakuje sprawdzenia albo części): 2.11, F17, G98 (hala i plaża), G129, P2, P3, X106.
+**Bez pomiaru na prawdziwym telefonie:** 1.6, 1.7c, G30, X94.
+**Do zrobienia:** F6, G42, G48, G49, G51, G55, H25, W7, style ruchu z DNA.

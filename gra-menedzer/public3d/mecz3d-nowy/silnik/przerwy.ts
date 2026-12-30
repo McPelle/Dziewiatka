@@ -68,7 +68,7 @@ export class Przerwy {
   private roznyNisko() {
     const g = this.od.g, t = this.od.t, w = g.wzn; if (this.rozny) { if (g.faza !== "wznowienie" || w?.typ !== "rozny") { this.rozny.do = Math.min(this.rozny.do, t + 0.45); this.rozny = null; } return; }
     if (!w || g.faza !== "wznowienie" || w.typ !== "rozny" || g.mala || g.czl === w.sd || g.seria || !this.wlaczone || this.ujecia.some((q) => t < q.do)) return; const sx = w.x >= 0 ? 1 : -1, sz = w.z >= 0 ? 1 : -1;
-    this.rozny = { od: t, do: t + 30, szyb: 3, kadr: () => ({ poz: [sx * (HX + 1.9), 1.05, sz * (HZ + 1.5)], cel: [sx * (HX - 8), 1.5, sz * (HZ - 22)], fov: 42 }) }; this.ujecia.push(this.rozny);
+    this.rozny = { od: t, do: t + 30, szyb: 3, kadr: () => ({ poz: [sx * (HX + 0.95), 1.15, sz * (HZ + 2.5)], cel: [sx * (HX - 7), 1.35, sz * (HZ - 22)], fov: 44 }) }; this.ujecia.push(this.rozny);
   }
   /** Kamera scenki w układzie boiska silnika albo null — zwykła kamera meczu. */
   kamera(): KadrPrzerwy | null {

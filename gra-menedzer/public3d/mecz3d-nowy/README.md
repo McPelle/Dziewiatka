@@ -1,26 +1,22 @@
-# Dziewiątka 3D — nowy mecz do grania
+# Mecz 3D na nowym silniku
 
-Mecz 11 na 11, w którym **strzał i podanie naprawdę kopią piłkę**: wynik powstaje na boisku z fizyki i decyzji gracza.
-Działa w przeglądarce, bez budowania. Otwórz `index.html` przez serwer HTTP (np. `npx http-server`), nie z dysku.
+Ekran meczu z gry (`MeczNaZywo`, scena `MeczGrany3D`, oprawa TV, menu) z podmienionym silnikiem: o wyniku decyduje boisko, a nie losowanie minuty.
+Trzy osobne silniki: 11 na 11, hala (futsal) i plaża. Grafika, stadiony, stroje, twarze, herby i dane pochodzą z gry; nic nie jest tu kopiowane.
 
-| Plik | Co robi |
+| Folder | Co jest |
 |---|---|
-| `mecz.js` | zasady, SI, podania, strzały, bramkarz, faule, spalone, oceny (bez grafiki, da się testować w Node) |
-| `fizyka.js` | rdzeń z `src/ui/mecz3d/rdzen` (`pilka.ts`, `ciala.ts`, `stale.ts`) po kompilacji |
-| `scena.js` | three.js r170: murawa, stadion wg szczebla, kibice, światło, pogoda, kamery, piłkarze |
-| `app.js` | sterowanie palcem, ekrany, dźwięk, komentarz, powtórki, liga, kariera, most do Dziewiątki |
-| `model.json` | piłkarz `postac4k` (LOD + pełny), szkielet 23 kości i klipy ruchu z `ruch-studio` |
-| `dane.json` | kluby, ligi, barwy, stroje, siła, składy szczebla centralnego z `src/data` i `assets` |
-| `narzedzia/` | skrypty, które robią `model.json` i `dane.json` z plików projektu, oraz testy |
+| `silnik/gra/` | silnik 11 na 11: fizyka, ciała, decyzje, przepisy, sterowanie palcem; `futsal/` i `plaza/` to osobne silniki z własną fizyką i mechaniką |
+| `silnik/` | odtwarzacz dla sceny (`odgrywaczGra.ts`), scenki w przerwach (`przerwy.ts`), ludzie przy boisku |
+| `silnik/obraz/` | ciała i kontakt z podłożem, powtórki, ekran składów, karty nad murawą, ekran przerwy i końca, piłka, medycy |
+| `podlaczenie/` | zmiany w `src/`, nakładane tylko przy budowaniu (`laty.mjs`), most do silnika minutowego |
+| `strona/`, `nowa.html` | strona, na której mecz działa sam |
+| `narzedzia/` | budowanie, zdjęcia, filmy, testy, pomiary |
 
-## Podłączenie do karier (gotowe w kodzie, do zbudowania i sprawdzenia w grze)
-`src/ui/MeczNaZywo.tsx` pokazuje przed meczem przycisk „Zagraj w nowym meczu 3D" w karierze menedżera i zawodnika.
-`src/ui/NowyMecz3D.tsx` otwiera tę stronę w ramce, wysyła `dz3d:mecz` (składy z atrybutami, stroje, herby, prawdziwy kształt
-stadionu i pojemność), a po meczu `zastosujWynik` wpisuje do `MeczLive` gole, asysty, kartki, zmiany, karne, statystyki i oceny.
-Dalej działa zwykła droga: `dalejDzien` (menedżer) i `zakonczMeczZawodnika` (zawodnik).
-W karierze zawodnika steruje się tylko swoim piłkarzem, jeśli jest w wyjściowym składzie.
+**Budowanie:** `node narzedzia/buduj.mjs` tworzy folder `gra/` (nie trafia do repo). Potem dowolny serwer HTTP i `nowa.html`.
+Adres przyjmuje opcje po `#`, np. `#para=Legia Warszawa|Lech Poznań&minuty=3`, `#tylko=hala&dysc=futsal`, `#swiat=POL|POR` (mecz kadr), `#pogoda=deszcz`.
 
-Sprawdzone: rozmowa ramki z grą na stronie testowej, typy obu plików. **Niesprawdzone:** pełna gra po zbudowaniu.
-Folder musi trafić na serwer razem z resztą `public3d` (adresy próbowane po kolei są w `SCIEZKI`).
+**Testy bez przeglądarki:** `narzedzia/test-silnika.mjs` (mecze, `--scenki`, `--przepisy`), `narzedzia/test-dyscyplin.mjs` (trzy silniki obok siebie, `--fizyka`, `--izolacja`, `--palec`, `--wznowienia`).
+**W przeglądarce:** `przebieg.mjs` (cały mecz ze zdjęciami), `palec.mjs` (prawdziwy dotyk), `podloze.mjs` (czy leżący dotyka ziemi), `arkusz.mjs` i `film.mjs`, `pamiec.mjs`, `koszt-poz.mjs`.
 
-Stan 44 kroków z `docs/PLAN_MECZ3D.md`: `PLAN_STAN.md`.
+Stan kroków 1–44 z `docs/PLAN_MECZ3D.md` i punktów gracza: `PLAN_STAN.md`. Co przenieść do gry: `DO_PODPIECIA.md`.
+Pliki `index.html`, `app.js`, `mecz.js`, `scena.js`, `fizyka.js`, `model.json`, `dane.json` to pierwszy prototyp; gra ich już nie używa.

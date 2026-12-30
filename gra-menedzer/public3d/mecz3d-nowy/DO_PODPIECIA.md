@@ -76,13 +76,45 @@ zawodników, zanim poprosi o następną minutę (`gotowa`).
 **Belka „strzały” w oprawie** (`transmisja/most3d.tsx`) liczyła obronę bramkarzowi, a nie strzelcowi, gdy zdarzenie `obrona` nie miało
 pola `ofiara`. Nowy silnik podaje strzelca w `ofiara`; w starym odgrywaczu warto zrobić to samo.
 
-### Hala i plaża
+### Hala i plaża: osobne silniki
 
-Ten sam silnik gra 5 na 5: `silnik/gra/mala.ts` (ustawienie, krycie, decyzje, stałe fragmenty, przepisy FIFA), wymiary bierze z `ustawDyscypline`. Podpięcie to jedna linia w `MeczGrany3D.tsx`: `odgrywaczFP(HALA.h.zrodlo, …)` → `odgrywaczHali(HALA, …)` (`podlaczenie/most2.ts`).
+`silnik/gra/silniki.ts` wybiera silnik: `Gra` (11 na 11), `GraHali` albo `GraPlazy`. Wspólny jest tylko stan meczu, pomocnicza matematyka i format poleceń z palców (`wejscie.ts`).
+Każdy ma własną fizykę piłki, mechanikę, decyzje i sterowanie (`futsal/`, `plaza/`). Zmiana liczby w jednym nie rusza pozostałych: `test-dyscyplin.mjs --izolacja`.
 
-- Mecz oglądany jest już rozegrany w lidze, więc wynik i strzelcy są z ligi: `Gra.scen` mówi, ile goli i czyich ma paść w danej minucie, reszta gry toczy się swobodnie. Próba `test-silnika.mjs 14 --hala=futsal` (i `plaza`): 28 meczów, 28 zgodnych wyników.
-- Bez `scen` silnik gra o wynik sam (`--mala=futsal|plaza`) — to wersja do meczu granego palcem. Brakuje do niej zapisu wyniku do ligi hali.
-- Ławki, rozgrzewka i podający piłki są na razie tylko na stadionie (`Ludzie` działa dla 11 na 11).
+- Mecz oglądany jest już rozegrany w lidze, więc wynik i strzelcy są z ligi: `scen` mówi, ile goli i czyich ma paść w danej minucie, reszta gry toczy się swobodnie.
+- Bez `scen` silnik gra o wynik sam. To wersja do meczu granego palcem; brakuje jej zapisu wyniku do ligi hali.
+- Mecz kadr: źródło hali dostaje pole `kadry` (wpis katalogu, rok, etap). Naszywkę edycji i brak sponsorów daje `silnik/obraz/edycjaKadr.ts`, piłkę edycji `silnik/obraz/pilkaSceny.ts`.
+- Ławki, trenerzy i podający w hali i na plaży: `silnik/obraz/obsadaHali.ts`.
+
+### Ekrany przed meczem, w przerwie i po meczu
+
+| Plik | Co robi |
+|---|---|
+| `silnik/obraz/EkranSkladow.tsx` | dwa boiska z kartami zamiast „Przygotowuję mecz…”; pasek pokazuje prawdziwe etapy budowy sceny, „Graj” zastępuje „Rozpocznij mecz”; plansze składów z sekwencji TV są wtedy pomijane |
+| `silnik/obraz/przelot.ts`, `KartySkladu.tsx` | przelot nad okolicą i stadionem, karty nad murawą |
+| `silnik/obraz/PlanszaPrzerwy.tsx` | przerwa, pauza (przycisk „Mecz”) i koniec: wynik, strzelcy, statystyki, najlepsi, pasek kolejki; przyciski otwierają istniejące menu, panel, powtórkę i zakończenie |
+| `silnik/obraz/rama.ts` | rozmiar i wcięcia ekranu, także gdy w pionie gra obraca obraz o 90° |
+
+Gwizdek i napis końca połowy albo meczu padają na początku scenki (`przerwy.gwizd`), dlatego `krok()` w `MeczNaZywo` już ich nie powtarza w nowej scenie.
+
+### Piłka
+
+Wzór i materiał z `ui/three/pilkaTekstura.ts`, obrót z `ui/mecz3d/obrotPilki.ts`. Tu dochodzi:
+- rotacja i „w dłoniach” z silnika także w powtórce (`zapisRuchu.ts` → `obrotPilki(t)`);
+- smuga wzoru przy mocnym strzale (`smugaPilki.ts`; czas naświetlania klatki to MODEL);
+- piłka leży na widocznej siatce piasku, nie na płaskiej płycie (`pilkaNaPiasku.ts`);
+- wzór malowany do 1024 na telefonie i 2048 na komputerze: 4096 malowało się średnio 8,4 s, najdłużej 20,7 s; 2048 średnio 2,1 s; 1024 średnio 0,55 s, najdłużej 2,1 s (komputer testowy pod obciążeniem).
+
+### Błędy w `src/` do poprawienia u źródła
+
+| Gdzie | Co się dzieje | Poprawka |
+|---|---|---|
+| `three/stadion3d.ts` `uproscMaterialy` | szatnia w przerwie na słabym telefonie: głowy znikają, shader się nie buduje | kopiować `defines` materiału (bez `STANDARD`) razem z `onBeforeCompile` |
+| `three/brudCiala3d.ts` | mokre włosy w materiale bez skóry 4K: ten sam skutek | kod w `#if defined(SKORA_4K) && defined(STANDARD)` |
+| `three/pilkarzModel.ts` | powyżej ok. 58 m dłonie znikają | poziom szczegółu dłoni |
+| `three/jakoscObrazu.ts` | cień styku spóźniony o klatkę, pod warstwą odbicia parkietu, okrągły także pod leżącym | łatki w `laty.mjs` |
+| `ubiorSztabu3d.ts`, `three/osoby3d.ts` | torba medyka to czerwone pudełko | `silnik/obraz/torbaMedyka.ts` |
+| `three/pilkaTekstura.ts` | wzór 4096 zatrzymuje start meczu | rozmiar jak wyżej |
 
 ### Postacie z daleka (błąd także w wydanej grze)
 
@@ -192,6 +224,3 @@ K.nawierzchnia                            // trawa | trawaMokra | bloto | snieg 
 K.zabrudz = (osoba, czesc, strona, rodzaj, sila) => …   // odbiorca brudu: raz przy każdym dotknięciu ciałem
 ```
 Pomiar: `node narzedzia/kontakty.mjs [--tylko=hala --hash=dysc=plaza]`.
-
-## Rozmiar piłki
-Z bliska i w powtórkach dokładnie z Przepisu 2 dyscypliny (`rdzen/stale.PILKA`), w szerokim planie najwyżej 1,6 raza większa. Powiększenie zależy tylko od oddalenia, więc piłka halowa zawsze jest mniejsza (63 : 69). Piłka w dłoniach podającego ma zawsze prawdziwy rozmiar, dłonie leżą na jej powierzchni.

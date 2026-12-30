@@ -1,14 +1,14 @@
 // KROPLE NA OBIEKTYWIE (2.11): w deszczu kamera przy murawie (zbliżenia, powtórki, scenki) ma na szkle kilka kropli: rozmywają i rozjaśniają obraz pod sobą, dwie powoli
 // spływają. Kamera TV stoi wysoko pod dachem — bez kropli. Zwykłe elementy strony nad obrazem, tylko gdy je widać, więc na boisku nic nie kosztują.
-const ILE = 13;
+const ILE = 17;
 export class KropleObiektywu {
   private el: HTMLDivElement | null = null; private k: { e: HTMLDivElement; x: number; y: number; r: number; v: number }[] = []; private jest = false; private t = 0; private ziarno = 7;
   constructor(private host: HTMLElement | null | undefined, private deszcz: boolean) {}
   private los() { this.ziarno = (this.ziarno * 16807) % 2147483647; return this.ziarno / 2147483647; }
   private zbuduj() {
     const w = document.createElement("div"); w.setAttribute("data-testid", "krople"); w.style.cssText = "position:absolute;inset:0;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .25s"; this.host!.append(w); this.el = w;
-    for (let i = 0; i < ILE; i++) { const e = document.createElement("div"), r = 0.9 + this.los() ** 2.2 * 3.4, x = this.los() * 100, y = this.los() * 100; // średnica w % wysokości obrazu: dużo małych, kilka większych
-      e.style.cssText = `position:absolute;left:0;top:0;border-radius:${48 + this.los() * 8}% ${44 + this.los() * 12}% ${50 + this.los() * 6}% ${46 + this.los() * 10}%;background:radial-gradient(circle at 34% 28%, rgba(255,255,255,.42), rgba(255,255,255,.07) 42%, rgba(10,16,24,.13) 80%, rgba(10,16,24,.02));backdrop-filter:blur(2.4px) brightness(1.13);-webkit-backdrop-filter:blur(2.4px) brightness(1.13)`; w.append(e); this.k.push({ e, x, y, r, v: i < 2 ? 1.6 + this.los() * 2 : 0 }); }
+    for (let i = 0; i < ILE; i++) { const e = document.createElement("div"), r = 1.5 + this.los() ** 1.9 * 7.5, x = this.los() * 100, y = this.los() * 100; // średnica w % wysokości obrazu: dużo małych, kilka większych
+      e.style.cssText = `position:absolute;left:0;top:0;border-radius:${48 + this.los() * 8}% ${44 + this.los() * 12}% ${50 + this.los() * 6}% ${46 + this.los() * 10}%;background:radial-gradient(circle at 34% 28%, rgba(255,255,255,.4), rgba(255,255,255,.1) 45%, rgba(10,16,24,.16) 74%, rgba(10,16,24,.03) 96%);backdrop-filter:blur(4px) brightness(1.16);-webkit-backdrop-filter:blur(4px) brightness(1.16)`; w.append(e); this.k.push({ e, x, y, r, v: i < 2 ? 1.6 + this.los() * 2 : 0 }); }
   }
   /** Co klatkę: `nisko` — kamera przy murawie; `t` — zegar obrazu [s]. */
   klatka(nisko: boolean, t: number): void {
