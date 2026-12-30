@@ -1112,12 +1112,14 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
       znak(o.odziez.marka ? uriLogo(o.odziez.marka, { uklad: "znak", mono: kol, sprzet: true }) : undefined, -0.09, 0.05); // prawa pierś: znak producenta (bez tła)
       znak(o.odziez.herb, 0.09, 0.065); // lewa pierś: herb klubu (UEFA 44.02 — odzież niemeczowa)
       if (o.odziez.nazwa) { // plecy: nazwa klubu (pod napisem funkcji, jeśli jest)
-        const c = document.createElement("canvas"); c.width = 512; c.height = 64; const x = c.getContext("2d")!; const tx = o.odziez.nazwa.toUpperCase();
-        x.fillStyle = kol; let f = 34; x.font = `bold ${f}px Arial`; while (f > 14 && x.measureText(tx).width > 490) { f -= 2; x.font = `bold ${f}px Arial`; }
-        x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(tx, 256, 34);
+        // 2.2.0: litery ok. 5 cm (dawniej 2 cm — nieczytelne nawet z bliska), długa nazwa w dwóch wierszach; kolor o większym kontraście do odzieży. MODEL: wymiary
+        const c = document.createElement("canvas"); c.width = 768; c.height = 288; const x = c.getContext("2d")!; const tx = o.odziez.nazwa.toLocaleUpperCase("pl-PL"), sl = tx.split(/\s+/); x.font = "bold 100px Arial"; const sz = (t: string) => (x.measureText(t)?.width ?? t.length * 60);
+        let W = [tx]; if (sl.length > 1 && sz(tx) > 900) { let naj = Infinity; for (let i = 1; i < sl.length; i++) { const a = sl.slice(0, i).join(" "), b = sl.slice(i).join(" "), m = Math.max(sz(a), sz(b)); if (m < naj) { naj = m; W = [a, b]; } } }
+        const f = Math.min(132 / W.length + 14, (740 * 100) / Math.max(...W.map(sz))), jas = new THREE.Color(o.koszulka), L = 0.2126 * jas.r + 0.7152 * jas.g + 0.0722 * jas.b; x.fillStyle = 1.05 / (L + 0.05) >= 4.5 ? "#ffffff" : "#14181f"; x.font = `bold ${f}px Arial`;
+        x.textAlign = "center"; x.textBaseline = "middle"; W.forEach((t, i) => x.fillText(t, 384, 144 + (i - (W.length - 1) / 2) * f * 1.12));
         const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-        const pl = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.0425), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }));
-        pl.position.set(0, o.napis ? 1.31 : 1.42, -(o.cywil && !c4k ? 0.175 : 0.16)); pl.rotation.y = Math.PI; g.add(pl); g.updateMatrixWorld(true); kosc.attach(pl);
+        const pl = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.1275), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }));
+        pl.position.set(0, o.napis ? 1.265 : 1.42, -(o.cywil && !c4k ? 0.175 : 0.16)); pl.rotation.y = Math.PI; g.add(pl); g.updateMatrixWorld(true); kosc.attach(pl);
       }
     }
   }
