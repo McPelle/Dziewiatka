@@ -8,6 +8,7 @@ import { rozwinUmiejetnosc, um, type KluczUm } from "../umiejetnosci";
 import { dodajImpuls } from "../szatnia/nastroj";
 import { losujUraz, nadajUraz } from "../urazy";
 import { NAZWISKA, IMIONA } from "../../data/nazwy";
+import { imiennikRealnej } from "../osobyGenerowane/bariera";
 import { zl } from "../losuj";
 import { cl, dataB, decydujeGracz, dzienB, klubZ, logB, losB, pelne, pensjaMies, osobaB } from "./stan";
 import { tekstB } from "./rozmowy";
@@ -29,7 +30,9 @@ export function ofertyTrenerow(s: StanGry, z: Zawodnik): OfertaTrenera[] {
   const specy: SpecTrenera[] = (z.poz === "BR" ? ["bramkarz", "prewencja", "mentalny", "motoryka"] : ["motoryka", "szybkosc", "technika", "prewencja", "mentalny"]) as SpecTrenera[];
   return r.tasuj(specy).slice(0, 3).map((spec) => {
     const jakosc = cl(r.int(1, 3) + (p <= 3 ? 2 : p <= 5 ? 1 : 0), 1, 5);
-    return { imie: r.wybierz(IMIONA), nazwisko: r.wybierz(NAZWISKA), spec, jakosc, koszt: Math.round(KOSZT[spec] * (0.6 + jakosc * 0.25) / 50) * 50, miasto: k?.miasto ?? "" };
+    let imie = r.wybierz(IMIONA); const nazwisko = r.wybierz(NAZWISKA);
+    for (let p = 0; p < 20 && imiennikRealnej(imie, nazwisko); p++) imie = r.wybierz(IMIONA); // nie imiennik prawdziwego piłkarza ani trenera
+    return { imie, nazwisko, spec, jakosc, koszt: Math.round(KOSZT[spec] * (0.6 + jakosc * 0.25) / 50) * 50, miasto: k?.miasto ?? "" };
   });
 }
 

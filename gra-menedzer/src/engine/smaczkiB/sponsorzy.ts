@@ -5,6 +5,7 @@
 // (marki ogólnopolskie i sprzętowe) — tu sponsorzy z najbliższej okolicy, częstsi w niższych ligach.
 import type { StanGry, Zawodnik } from "../types";
 import { NAZWISKA, IMIONA } from "../../data/nazwy";
+import { imiennikRealnej } from "../osobyGenerowane/bariera";
 import { zl } from "../losuj";
 import { rozwinUmiejetnosc } from "../umiejetnosci";
 import { cl, dataB, decydujeGracz, dzienB, klubZ, logB, losB, nowyIdB, osobaB, pelne } from "./stan";
@@ -33,7 +34,9 @@ export function popularnoscLokalna(s: StanGry, z: Zawodnik): number {
 export function nowaOfertaLokalna(s: StanGry, z: Zawodnik): UmowaLokalna {
   const r = losB(s, "sponsorLok", z.id, dzienB(s)); const k = klubZ(s, z);
   const branza = r.wybierz(Object.keys(BRANZE) as BranzaLokalna[]); const B = BRANZE[branza];
-  const wlasciciel = `${r.wybierz(IMIONA)} ${r.wybierz(NAZWISKA)}`; const nazw = wlasciciel.split(" ").slice(-1)[0];
+  let imieW = r.wybierz(IMIONA); const nazw = r.wybierz(NAZWISKA);
+  for (let p = 0; p < 20 && imiennikRealnej(imieW, nazw); p++) imieW = r.wybierz(IMIONA); // nie imiennik prawdziwej osoby
+  const wlasciciel = `${imieW} ${nazw}`;
   const p = k?.poziom ?? 9;
   const kolizja = r.szansa(0.12) ? "branża sponsora klubu — potrzebna zgoda zarządu" : undefined;
   return { id: nowyIdB(s, "sl"), firma: B.nazwa(nazw, k?.miasto ?? ""), branza, wlasciciel, miesiecznie: p <= 4 ? r.int(2, 8) * 100 : r.int(0, 4) * 50, barter: r.wybierz(B.barter), obowiazek: r.wybierz(OBOWIAZKI), od: s.sezon, do: s.sezon + 1, wpisy: 0, naruszenia: 0, zablokowana: kolizja };
