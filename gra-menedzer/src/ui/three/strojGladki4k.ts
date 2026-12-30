@@ -115,10 +115,15 @@ function rantRekawow(g: THREE.BufferGeometry, s: Siec): void {
   const k = new Float32Array(KW * 2); for (let b = 0; b < KW; b++) { let ws = 0, wr = 0, S = 0, R = 0; for (const q of pk) { const d = Math.atan2(Math.sin(q.a - (b / KW) * PI2), Math.cos(q.a - (b / KW) * PI2)), u = Math.exp(-((d / 0.42) ** 2)), v = Math.exp(-((d / 0.2) ** 2)); ws += u; S += q.s * u; wr += v; R += q.r * v; } k[b * 2] = S / (ws || 1); k[b * 2 + 1] = R / (wr || 1); }
   g.userData.rekawy4k = { k } satisfies Rek; rowneRekawy(g);
 }
+/** 2.2.0: przy brzegu normalne z modelu celowały w różne strony (warga podwinięcia do środka i w dół), a shader odsuwa rękaw od ręki właśnie wzdłuż nich — warga wchodziła w skórę i spod mankietu
+ *  wystawał postrzępiony pas. Ostatnie 5 mm: krawędź na wspólnej krzywej (warga 1,8 mm do środka), normalne promieniście na zewnątrz, na wardze pochylone w stronę dłoni. */
 function rowneRekawy(g: THREE.BufferGeometry): void {
-  const D = g.userData.rekawy4k as Rek | undefined, B = g.getAttribute("aBrzeg") as THREE.BufferAttribute | undefined; if (!D || !B) return; const P = g.getAttribute("position") as Atr, v = new THREE.Vector3(), R = new Float32Array(P.count).fill(1.3), T = D.k;
+  const D = g.userData.rekawy4k as Rek | undefined, B = g.getAttribute("aBrzeg") as THREE.BufferAttribute | undefined; if (!D || !B) return; const P = g.getAttribute("position") as Atr, v = new THREE.Vector3(), R = new Float32Array(P.count).fill(1.3), T = D.k, N = g.getAttribute("normal") as Atr | undefined;
   for (let i = 0; i < P.count; i++) { const x = P.getX(i); if (Math.abs(x) < 0.2) continue; const q = wRek(x, P.getY(i), P.getZ(i)); if (q.r > 0.115 || q.s < -0.06) continue; const f = ((q.a / PI2) * KW + KW) % KW, j = Math.floor(f), u = f - j, w = (c: number) => T[(j % KW) * 2 + c] * (1 - u) + T[((j + 1) % KW) * 2 + c] * u; R[i] = 1 + Math.max(0, w(0) - q.s);
-    if (B.getX(i) > 2.999) { R[i] = 1; v.copy(BARK).addScaledVector(OS_R, w(0)).addScaledVector(E1, Math.cos(q.a) * w(1)).addScaledVector(E2, Math.sin(q.a) * w(1)); P.setXYZ(i, x < 0 ? -v.x : v.x, v.y, v.z); } } P.needsUpdate = true;
+    if (B.getX(i) > 2.999) { R[i] = 1; v.copy(BARK).addScaledVector(OS_R, w(0)).addScaledVector(E1, Math.cos(q.a) * w(1)).addScaledVector(E2, Math.sin(q.a) * w(1)); P.setXYZ(i, x < 0 ? -v.x : v.x, v.y, v.z); }
+    const warga = B.getX(i) > 2.999, bl = warga ? 1 : ss(0.012, 0.003, w(0) - q.s); if (bl <= 0 || Math.abs(x) < 0.26) continue;
+    if (!warga && w(0) - q.s < 0.004) { v.copy(BARK).addScaledVector(OS_R, w(0)).addScaledVector(E1, Math.cos(q.a) * (w(1) + 0.0018)).addScaledVector(E2, Math.sin(q.a) * (w(1) + 0.0018)); P.setXYZ(i, x < 0 ? -v.x : v.x, v.y, v.z); R[i] = 1; }
+    if (N) { v.copy(E1).multiplyScalar(Math.cos(q.a)).addScaledVector(E2, Math.sin(q.a)).addScaledVector(OS_R, warga ? 0.5 : 0.05).normalize(); if (x < 0) v.x = -v.x; const nx = N.getX(i) * (1 - bl) + v.x * bl, ny = N.getY(i) * (1 - bl) + v.y * bl, nz = N.getZ(i) * (1 - bl) + v.z * bl, l = Math.hypot(nx, ny, nz) || 1; N.setXYZ(i, nx / l, ny / l, nz / l); } } P.needsUpdate = true; if (N) N.needsUpdate = true;
   g.setAttribute("aBrzR", new THREE.BufferAttribute(R, 1)); // 1 + odległość od brzegu rękawa (m): lamówka tej samej szerokości przy każdej budowie ramienia
 }
 /** Po przygotowaniu koszulki (koszulkaHD liczy normalne od nowa i buduje gęstą siatkę): równy dół na obu siatkach. */
