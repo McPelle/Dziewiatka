@@ -10,7 +10,7 @@ import { pokazWedrujaca } from "./trybunyKibicow/wedrujaca";
 import { dopiszOprawe, zapewnijTrybuny } from "./trybunyKibicow/stan";
 import { osobaSwiata } from "./ludzieSwiata/odczyt";
 import { kontekstReprezentacji } from "./generatorNaszywek/reprezentacje";
-import { oprawaKadryPolski, oprawaKadryRywala } from "./trybunyKibicow/doBojuPolsko";
+import { oprawaKadryRywala, planKadryPolski } from "./trybunyKibicow/doBojuPolsko";
 import { FLAGI_BARWY } from "./generatorKolnierzy/profile";
 import { barwyKlubu } from "../data/barwy";
 
@@ -42,9 +42,11 @@ export function planOpraw(s: StanGry, kd: Klub, kg: Klub, o: { derby: string | n
     for (const [k, r, sektor] of [[kd, kg, "gospodarzy"], [kg, kd, "gosci"]] as const) {
       if (sektor === "gosci" && o.gosci <= 0) continue;
       const fl = FLAGI_BARWY[k.nazwa], kol: [string, string] = fl ? [fl[0], fl[1] ?? fl[0]] : barwyKlubu(k.nazwa);
-      kadry.push({ o: k.nazwa === "Polska" ? oprawaKadryPolski(s.sezon, r.nazwa, sektor) : oprawaKadryRywala(k.nazwa, kol, s.sezon, sektor), min: sektor === "gospodarzy" ? 0 : 1, sektor });
+      // 2.2.0: kibice Polski za każdym razem inaczej — druga oprawa po przerwie, gdy grają u siebie
+      if (k.nazwa === "Polska") planKadryPolski(s.sezon, r.nazwa, sektor, sektor === "gospodarzy" ? 2 : 1, `${kontekstReprezentacji(s)?.edycja?.id ?? ""}:${s.kolejka}`).forEach((x, i) => kadry.push({ o: x, min: sektor === "gosci" ? 1 : i ? 46 : 0, sektor }));
+      else kadry.push({ o: oprawaKadryRywala(k.nazwa, kol, s.sezon, sektor), min: sektor === "gospodarzy" ? 0 : 1, sektor });
     }
-    return kadry;
+    return kadry.sort((a, b) => a.min - b.min);
   }
   const out: PokazOprawy[] = planOprawGen(s, kd, kg, { ...o, pogoda: o.pogoda ?? pogodaZeStanu(s, kd.miasto) });
   // łatka 1.10: wędrująca oprawa „Do boju Polsko” (własny projekt) — jeśli akurat jest u gospodarza i jeszcze jej nie pokazał
