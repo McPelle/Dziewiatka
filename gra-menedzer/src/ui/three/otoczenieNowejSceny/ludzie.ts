@@ -47,9 +47,9 @@ type Sd = "dom" | "gosc";
  *  pasy, połówki, obręcze…), bramkarz w komplecie bramkarskim; spodenki i getry jak w 2D. Tester: scripts/osoby-stadion (G). */
 export function kompletRezerwowego(stroje: { dom: { pole: KitLawki; br: KitLawki }; gosc: { pole: KitLawki; br: KitLawki } } | undefined, sd: Sd, br: boolean, zapas: KitLawki) {
   const kz = (br ? stroje?.[sd].br : stroje?.[sd].pole) ?? zapas;
-  return { baza: kz.baza, dodatek: kz.dodatek, wzor: kz.wzor, spodenki: kz.spodenki ?? (br ? kz.baza : kz.dodatek), getry: kz.getry ?? kz.baza };
+  return { baza: kz.baza, dodatek: kz.dodatek, wzor: kz.wzor, spodenki: kz.spodenki ?? (br ? kz.baza : kz.dodatek), getry: kz.getry ?? kz.baza, ...(kz.kolnierz ? { kolnierz: kz.kolnierz } : {}) }; // 2.2.0: ławka maluje komplet pierwsza — bez kodu cała drużyna traciła swój kołnierz
 }
-type KitLawki = { baza: string; dodatek: string; wzor?: string; spodenki?: string; getry?: string };
+type KitLawki = { baza: string; dodatek: string; wzor?: string; spodenki?: string; getry?: string; /** kod kołnierza kompletu */ kolnierz?: string };
 /** 2.1.26 [postac] G39 (3): jak siedzi osoba na ławce — gotowe klipy siedzenia modelu (te same co szatnia i rozmowy): dłonie na
  *  udach („siedzi”), przedramiona na kolanach z dłońmi splecionymi między kolanami („sluchaSiedzi”), ręce skrzyżowane
  *  („siedziRekeSkrzyz”). Wybór stały z hasza osoby (DNA rezerwowego: id zawodnika) — bez losowania w meczu. */
