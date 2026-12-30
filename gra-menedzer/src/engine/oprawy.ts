@@ -42,8 +42,8 @@ export function planOpraw(s: StanGry, kd: Klub, kg: Klub, o: { derby: string | n
     for (const [k, r, sektor] of [[kd, kg, "gospodarzy"], [kg, kd, "gosci"]] as const) {
       if (sektor === "gosci" && o.gosci <= 0) continue;
       const fl = FLAGI_BARWY[k.nazwa], kol: [string, string] = fl ? [fl[0], fl[1] ?? fl[0]] : barwyKlubu(k.nazwa);
-      // 2.2.0: kibice Polski za każdym razem inaczej — druga oprawa po przerwie, gdy grają u siebie
-      if (k.nazwa === "Polska") planKadryPolski(s.sezon, r.nazwa, sektor, sektor === "gospodarzy" ? 2 : 1, `${kontekstReprezentacji(s)?.edycja?.id ?? ""}:${s.kolejka}`).forEach((x, i) => kadry.push({ o: x, min: sektor === "gosci" ? 1 : i ? 46 : 0, sektor }));
+      // 2.2.0: kibice Polski za każdym razem inaczej — druga oprawa po przerwie
+      if (k.nazwa === "Polska") planKadryPolski(s.sezon, r.nazwa, sektor, 2, `${kontekstReprezentacji(s)?.edycja?.id ?? ""}:${s.kolejka}`).forEach((x, i) => kadry.push({ o: x, min: (sektor === "gosci" ? 1 : 0) + i * 46, sektor }));
       else kadry.push({ o: oprawaKadryRywala(k.nazwa, kol, s.sezon, sektor), min: sektor === "gospodarzy" ? 0 : 1, sektor });
     }
     return kadry.sort((a, b) => a.min - b.min);
