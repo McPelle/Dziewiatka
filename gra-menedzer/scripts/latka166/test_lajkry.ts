@@ -122,7 +122,7 @@ function brzegSpodenek(): V[] {
 // termo przylega: przesunięcie siatki „Przedramie” w shaderze termo tylko przy nadgarstku (t > 0,15), pod rękawem 0 mm
 {
   const src = require("node:fs").readFileSync(require("node:path").join(__dirname, "../../src/ui/three/bielizna3d.ts"), "utf8") as string;
-  const m = /export function materialTermo[\s\S]*?objectNormal \* ([0-9.]+) \* smoothstep\(([0-9.]+), ([0-9.]+), tt\)/.exec(src);
+  const m = /export function materialTermo[\s\S]*?(?:objectN|n)ormal \* ([0-9.]+) \* smoothstep\(([0-9.]+), ([0-9.]+), tt\)/.exec(src);
   ok(!!m && +m[1] <= 0.002 && +m[2] >= 0.1, `termo przylega do ramienia: przesunięcie ${m ? +m[1] * 1000 : "?"} mm dopiero od t = ${m?.[2]} (nadgarstek) — pod rękawem 0 mm`);
   const pm = require("node:fs").readFileSync(require("node:path").join(__dirname, "../../src/ui/three/pilkarzModel.ts"), "utf8") as string;
   ok(/nazwa === "Lajkry"\) sm\.material = skora\(\);/.test(pm) && /czesc === "Lajkry"\) sm\.material = matSkory!/.test(src) && /vBzK\.y > bzC\) \{\$\{GLSL_LAJKRY/.test(src) && !/bielizna2"[\s\S]{0,400}vBzK.y < 0.8[^\n]*transformed/.test(src),

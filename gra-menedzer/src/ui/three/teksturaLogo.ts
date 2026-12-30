@@ -12,7 +12,7 @@ export function teksturaLogo(nazwa?: string): THREE.Texture {
   if (!texPusta) { texPusta = new THREE.DataTexture(new Uint8Array(4), 1, 1); texPusta.needsUpdate = true; }
   if (!nazwa || typeof document === "undefined") return texPusta;
   let t = texLogo.get(nazwa); if (t) return t;
-  const c = document.createElement("canvas"); c.width = c.height = 128;
+  const c = document.createElement("canvas"); c.width = c.height = 128; c.getContext("2d"); // kontekst od razu: WebGPU nie przyjmuje płótna bez kontekstu i przełączał całą scenę na WebGL
   const tex = new THREE.CanvasTexture(c); tex.anisotropy = 4; texLogo.set(nazwa, tex);
   const img = new Image();
   const p = new Promise<void>((ok) => { img.onload = () => { c.getContext("2d")?.drawImage(img, 4, 4, 120, 120); tex.needsUpdate = true; ok(); }; img.onerror = () => ok(); });
@@ -31,7 +31,7 @@ export const PROMIEN_LYDKI_KOLANO = 0.05, PROMIEN_LYDKI_KOSTKA = 0.036;
 export function teksturaNapisuMarki(nazwa?: string | null): THREE.Texture {
   if (!nazwa || typeof document === "undefined") return teksturaLogo();
   let t = texNapis.get(nazwa); if (t) return t;
-  const c = document.createElement("canvas"); c.width = 512; c.height = 128;
+  const c = document.createElement("canvas"); c.width = 512; c.height = 128; c.getContext("2d"); // jw.
   const tex = new THREE.CanvasTexture(c); tex.anisotropy = 8; tex.generateMipmaps = true; tex.minFilter = THREE.LinearMipmapLinearFilter; texNapis.set(nazwa, tex);
   const l = logoSponsora(nazwa, { uklad: "poziomy", mono: "#ffffff", sprzet: true });
   const s = Math.min((c.width * 0.94) / l.w, (c.height * 0.8) / l.h), w = l.w * s, h = l.h * s;

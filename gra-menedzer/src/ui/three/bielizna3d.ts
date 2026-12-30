@@ -23,6 +23,7 @@
 // (wyżej siatka „Lajkry” 0,726–0,795 — dziś cała pod nogawką).
 // Pomiar i test: scripts/stroje3d/termo360.mjs (README), kolory: generatorUbioru.kolorBielizny (Przepis 4 IFAB).
 import * as THREE from "three";
+import { oznaczTSL } from "./renderer/zgodnosc";
 import { dodajMankiet, wspolrzedneDloni, type MankietDane } from "./rekawice3d";
 import { teksturaLogo } from "./teksturaLogo";
 import { BRZEG_NOGAWKI_SIATKI, KROJ_SPODENEK } from "./krojStroju"; // 2.1.11: współczesna długość spodenek
@@ -180,6 +181,7 @@ const lancuch = (m: THREE.Material, klucz: string, f: (sh: THREE.WebGLProgramPar
   m.customProgramCacheKey = () => `${prevKey()}|${klucz}`;
   m.needsUpdate = true;
 };
+// UWAGA 2.2.0: przy „begin_vertex” objectNormal jest już po kościach (three liczy skinnormal_vertex wcześniej), a pozycja jeszcze przed — przesunięcie o objectNormal szło w zgięciu w złą stronę (palce chudły). Przesuwać o `normal` (siatka w spoczynku).
 const vert = (sh: THREE.WebGLProgramParametersWithUniforms, nazwa: string, extra = "") => {
   sh.vertexShader = sh.vertexShader.replace("#include <common>", `#include <common>\nvarying vec3 ${nazwa};`)
     .replace("#include <begin_vertex>", `#include <begin_vertex>\n${nazwa} = position;${extra}`);
@@ -211,7 +213,7 @@ export function hakKoszulki(m: THREE.Material, o: { krotki: boolean; lamowka: TH
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nuniform vec4 uBzKR; varying float vBzRam;")
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvBzRam = 1.0;\n#ifdef USE_SKINNING\nif (uBzKR.x >= 0.0) { vBzRam = 0.0; for (int c = 0; c < 4; c++) { float bi = skinIndex[c]; if (abs(bi - uBzKR.x) < 0.5 || abs(bi - uBzKR.y) < 0.5 || abs(bi - uBzKR.z) < 0.5 || abs(bi - uBzKR.w) < 0.5) vBzRam += skinWeight[c]; } }\n#endif");
     // rękaw odstaje od ramienia przy brzegu (grubość, luz) — tylko na rękawie, przy krótkim rękawie
-    vert(sh, "vBzP", `\nif (uBzK > 0.5 && abs(position.x) > 0.2) { float rr, aa; float tt = bzRamieK(position, rr, aa); if (rr < 0.11) transformed += objectNormal * ${ODSTEP_REKAWA} * smoothstep(-0.06, 0.0, tt - bzBrzegK(aa)) * (1.0 - bzOpMaska()); }`); // 1.6.6: 3 mm — rękaw odstaje od przylegającego termo (1.6.3: 2 mm; wnętrze rękawa = lamówka, bez czarnej szpary)
+    vert(sh, "vBzP", `\nif (uBzK > 0.5 && abs(position.x) > 0.2) { float rr, aa; float tt = bzRamieK(position, rr, aa); if (rr < 0.11) transformed += normal * ${ODSTEP_REKAWA} * smoothstep(-0.06, 0.0, tt - bzBrzegK(aa)) * (1.0 - bzOpMaska()); }`); // 1.6.6: 3 mm — rękaw odstaje od przylegającego termo (1.6.3: 2 mm; wnętrze rękawa = lamówka, bez czarnej szpary)
     sh.vertexShader = sh.vertexShader.replace("#include <common>", `#include <common>\nuniform float uBzK;\n${sh.vertexShader.includes("float bzRamie(") ? "" : GLSL_RAMIE}${GLSL_RAMIE_K}`);
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\n" + GLSL_OPASKA_MASKA); sh.uniforms.uOpaska = uniformOpaski(m); // 2.1.18
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vBzP; varying float vBzRam; uniform float uBzK; uniform vec3 uBzL; uniform vec3 uBzT; uniform float uBzTT;\n${GLSL_RAMIE}${GLSL_RAMIE_K}${GLSL_SZYJA}`)
@@ -261,8 +263,8 @@ export function materialRekawic(r: RekawiceModelu, lekka: boolean): THREE.Materi
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U);
     // 2.2.0: grubość pianki i lateksu z atrybutu (rekawice3d.wspolrzedneDloni); pod mankietem dłoń bez grubości — obręcz mankietu leży na niej
-    vert(sh, "vBzP", `\nvBzN = objectNormal; vBzP = transformed; vRk = aRek; vRk2 = aRek2;
-transformed += objectNormal * (uRkB > 0.5 ? aRek.w * smoothstep(0.236, 0.272, aRek.y) * (uRkK > 2.5 && uRkK < 3.5 ? 1.0 + 0.2 * aRek.z : 1.0) : 0.0016 * smoothstep(0.232, 0.25, aRek.y));`);
+    vert(sh, "vBzP", `\nvBzN = normal; vBzP = transformed; vRk = aRek; vRk2 = aRek2;
+transformed += normal * (uRkB > 0.5 ? aRek.w * smoothstep(0.236, 0.272, aRek.y) * (uRkK > 2.5 && uRkK < 3.5 ? 1.0 + 0.2 * aRek.z : 1.0) : 0.0016 * smoothstep(0.232, 0.25, aRek.y));`);
     sh.vertexShader = sh.vertexShader.replace("#include <common>", `#include <common>\nattribute vec4 aRek; attribute vec4 aRek2; varying vec4 vRk; varying vec4 vRk2; varying vec3 vBzN; uniform float uRkB; uniform float uRkK;\n${GLSL_RAMIE}`);
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vBzP; varying vec3 vBzN; varying vec4 vRk; varying vec4 vRk2; uniform float uRkK; uniform vec4 uRkW; uniform vec2 uRkMk; uniform vec3 uRkKC; uniform vec3 uRkKS; uniform vec3 uRkA; uniform vec3 uRkD; uniform float uRkB; uniform float uRkJ; uniform sampler2D uRkL; uniform vec3 uRkLK; uniform float uRkLN;
 ${GLSL_RAMIE}
@@ -320,7 +322,8 @@ float rkH = 0.0; // wysokość powierzchni (m): szwy, zgięcia, ryflowanie`)
       .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
 { vec3 rx = dFdx(-vViewPosition), ry = dFdy(-vViewPosition), r1 = cross(ry, normal), r2 = cross(normal, rx); float rd = dot(rx, r1) * faceDirection; vec3 gd = sign(rd) * (dFdx(rkH) * r1 + dFdy(rkH) * r2); normal = normalize(abs(rd) * normal - gd); }`);
   };
-  m.customProgramCacheKey = () => `rekawice20${lekka ? "L" : ""}`;
+  m.customProgramCacheKey = () => `rekawice21${lekka ? "L" : ""}`;
+  oznaczTSL(m, "rekawice", U as unknown as Record<string, { value: unknown }>); // 2.2.0: port WebGPU (portyPostaci.rekawice)
   m.userData.rekawice = true; m.userData.rekawiceDane = { bramkarskie: br, detale: r.detale, kolor: r.kolor, akcent: `#${akc.getHexString()}`, napis: r.napis, marka: r.marka };
   return m;
 }
@@ -343,7 +346,7 @@ export function materialTermo(kolor: string, lekka: boolean, marka?: string): TH
     Object.assign(sh.uniforms, { uTmL, uTmLK, uTmLN });
     // 1.6.3: mankiet termo kończy się równo (TERMO_KONIEC); wcześniej z-fighting z postrzępionym brzegiem siatki dłoni = „zęby”;
     // od t 0,17 termo 1,5 mm grubsze — przykrywa początek dłoni bez migotania
-    vert(sh, "vBzP", `\nif (abs(position.x) > 0.2) { transformed = bzNadgarstek(transformed); vBzP = transformed; float rr, aa; float tt = bzRamie(position, rr, aa); transformed += objectNormal * 0.0015 * smoothstep(0.15, 0.17, tt); }`);
+    vert(sh, "vBzP", `\nif (abs(position.x) > 0.2) { transformed = bzNadgarstek(transformed); vBzP = transformed; float rr, aa; float tt = bzRamie(position, rr, aa); transformed += normal * 0.0015 * smoothstep(0.15, 0.17, tt); }`);
     sh.vertexShader = sh.vertexShader.replace("#include <common>", `#include <common>\n${GLSL_RAMIE}`);
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vBzP; uniform sampler2D uTmL; uniform vec3 uTmLK; uniform float uTmLN;\n${GLSL_RAMIE}`)
       .replace("#include <alphamap_fragment>", `#include <alphamap_fragment>
@@ -363,7 +366,7 @@ export function materialTermo(kolor: string, lekka: boolean, marka?: string): TH
   }
 }`);
   };
-  m.customProgramCacheKey = () => `termoRamie5${lekka ? "L" : ""}`;
+  m.customProgramCacheKey = () => `termoRamie6${lekka ? "L" : ""}`;
   return m;
 }
 
@@ -373,7 +376,7 @@ export function hakSpodenek(m: THREE.Material, lamowka: THREE.Color) {
   const uL = { value: lamowka.clone() }; m.userData.bzSpod = uL;
   lancuch(m, "bzSpod1", (sh) => {
     sh.uniforms.uBzLS = uL;
-    vert(sh, "vBzS", `\nif (position.y < ${(BRZEG_SPODENEK + 0.056).toFixed(3)} && length(objectNormal.xz) > 0.05) transformed += vec3(normalize(objectNormal.xz), 0.0).xzy * ${ODSTEP_NOGAWKI} * (1.0 - smoothstep(bzBrzegNog(position), bzBrzegNog(position) + 0.05, position.y));`); // 1.6.6: 12,5 mm od SKOŚNEGO brzegu, zwęża się w 5 cm, tylko w poziomie (normalne zawiniętego brzegu patrzą w dół — przesunięcie po normalnej obniżało brzeg o kilka mm i chowało lajkry)
+    vert(sh, "vBzS", `\nif (position.y < ${(BRZEG_SPODENEK + 0.056).toFixed(3)} && length(normal.xz) > 0.05) transformed += vec3(normalize(normal.xz), 0.0).xzy * ${ODSTEP_NOGAWKI} * (1.0 - smoothstep(bzBrzegNog(position), bzBrzegNog(position) + 0.05, position.y));`); // 1.6.6: 12,5 mm od SKOŚNEGO brzegu, zwęża się w 5 cm, tylko w poziomie (normalne zawiniętego brzegu patrzą w dół — przesunięcie po normalnej obniżało brzeg o kilka mm i chowało lajkry)
     sh.vertexShader = sh.vertexShader.replace("#include <common>", `#include <common>\n${GLSL_BRZEG_NOG}`);
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vBzS; uniform vec3 uBzLS;")
       .replace("#include <alphamap_fragment>", `#include <alphamap_fragment>
@@ -424,7 +427,7 @@ export function bieliznaWSkorze(mat: THREE.Material): UniformyBielizny {
   lancuch(mat, "bielizna4", (sh) => {
     Object.assign(sh.uniforms, U);
     // golf: kołnierz odsunięty od szyi o 3 mm (grubość dzianiny), przy górnym brzegu wraca do skóry — bez przenikania przez brodę
-    vert(sh, "vBzK", `\nif (uTermoTyp > 1.5 && position.y > 1.57 && abs(position.x) < 0.12 && bzRSzyi(position) < BZ_R_GOLFU) { float gt = bzGoraTermo(position, uTermoTyp); transformed += objectNormal * 0.003 * smoothstep(1.57, 1.6, position.y) * (1.0 - smoothstep(gt - 0.008, gt, position.y)); }`);
+    vert(sh, "vBzK", `\nif (uTermoTyp > 1.5 && position.y > 1.57 && abs(position.x) < 0.12 && bzRSzyi(position) < BZ_R_GOLFU) { float gt = bzGoraTermo(position, uTermoTyp); transformed += normal * 0.003 * smoothstep(1.57, 1.6, position.y) * (1.0 - smoothstep(gt - 0.008, gt, position.y)); }`);
     sh.vertexShader = sh.vertexShader.replace("#include <common>", `#include <common>\nuniform float uTermoTyp;\n${GLSL_SZYJA}`);
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vBzK;\nuniform vec3 uLajk; uniform float uCut; uniform sampler2D uLjL; uniform vec3 uLjLK; uniform float uLjLN; uniform vec3 uGetK; uniform float uGetOd; uniform float uGetDo; uniform float uGetUkryj; uniform vec3 uTermo; uniform float uTermoTyp; uniform float uPiasek; uniform vec4 uOpStop;\n${GLSL_SZYJA}${GLSL_BRZEG_NOG}${GLSL_PIASEK}`)
       .replace("#include <alphamap_fragment>", `#include <alphamap_fragment>
