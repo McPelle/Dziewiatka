@@ -10,8 +10,10 @@ import { nowaPilka, type StanPilki } from "../../../src/ui/mecz3d/rdzen/pilka";
 import { BOISKO } from "../../../src/ui/mecz3d/rdzen/stale";
 import type { SkladOdgrywacza, WejscieMinuty, Zdarzenie3D } from "../../../src/ui/mecz3d/rdzen/odgrywacz";
 import type { ApiMinuty, Boisko } from "../podlaczenie/hakBoiska";
-import { nowyZaw, Gra, type OpcjeGry2, type Zaw, type Zdarzenie } from "./gra/gra";
-import type { MalaGra } from "./gra/mala";
+import { type Gra } from "./gra/gra";
+import { nowySilnik } from "./gra/silniki";
+import { nowyZaw, type StanMeczu, type Zaw, type Zdarzenie } from "./gra/stan";
+import type { MalaGra } from "./gra/stan";
 import { planZagrania, PROG_SPRINTU, type Polecenie } from "./gra/gracz";
 import { dlKroku } from "./gra/ruch";
 import type { Kontakt, ObrazCiala } from "./obraz/cialo3d";
@@ -27,7 +29,7 @@ export interface DaneZawodnika { nazwisko: string; numer: number; wzrost: number
 export interface OpcjeGry {
   ziarno: string; m: MeczLive; dane: (id: string) => DaneZawodnika; /** aktualne sloty (skład i ustawienie z meczu) */ sloty: () => SkladOdgrywacza[]; kondycja: (id: string) => number;
   pogoda?: { mokro?: boolean; snieg?: boolean }; /** minuty prawdziwego czasu na połowę */ minuty?: number; /** 0 łatwy … 3 mistrz */ poziom?: number; /** pomoc przy podaniach: 0 pełna, 1 częściowa, 2 ręczna */ pomoc?: 0 | 1 | 2; /** gracz steruje tylko jednym zawodnikiem (kariera zawodnika) */ zablokowany?: boolean;
-  aiSedziow?: (m: MigawkaSedziow & { t0: number }) => DecyzjeSedziow; cieszynka?: (kto: string, klucz: string) => number; /** hala albo plaża: dyscyplina, podłoże, który okres trwa; wynik jest z ligi — boisko pokazuje go jako grę */ mala?: { dysc: MalaGra; podloze: NonNullable<OpcjeGry2["podloze"]>; okres: () => number }; /** podpis debiutu wchodzącego z ławki (pierwszy mecz w klubie / w seniorach) albo null */ debiut?: (id: string) => string | null; /** uroczystość przed pierwszym gwizdkiem: minuta ciszy albo szpaler dla mistrza */ ceremonia?: () => { typ: "cisza" | "szpaler"; mistrz?: Strona } | null;
+  aiSedziow?: (m: MigawkaSedziow & { t0: number }) => DecyzjeSedziow; cieszynka?: (kto: string, klucz: string) => number; /** hala albo plaża: dyscyplina, podłoże, który okres trwa; wynik jest z ligi — boisko pokazuje go jako grę */ mala?: { dysc: MalaGra; okres: () => number }; /** podpis debiutu wchodzącego z ławki (pierwszy mecz w klubie / w seniorach) albo null */ debiut?: (id: string) => string | null; /** uroczystość przed pierwszym gwizdkiem: minuta ciszy albo szpaler dla mistrza */ ceremonia?: () => { typ: "cisza" | "szpaler"; mistrz?: Strona } | null;
   /** oczekiwane gole na minutę obu drużyn z modelu wyniku gry (engine/meczNaZywo: tempoGoli) — składy, taktyka, forma, pogoda, stan meczu */ tempo?: () => [number, number];
   /** styl gry drużyny z taktyki gracza albo charakteru trenera */ styl?: (sd: Strona) => Styl;
 }
@@ -50,7 +52,7 @@ type DoZapisu = { r: string; sd: Strona; kto?: string; asysta?: string; x: numbe
 /** Przyciski ekranu → polecenia silnika. */
 const PRZYCISKI: Record<string, Polecenie["b"]> = { podanieZiemia: "podanie", podanieGora: "gora", prostopadle: "prostopadle", strzal: "strzal", zwod: "zwod", wslizg: "wslizg", oslona: "oslona", zmiana: "zmiana" };
 export class OdgrywaczGra implements Boisko {
-  readonly silnik2 = true as const; readonly g: Gra;
+  readonly silnik2 = true as const; /** silnik tej dyscypliny: 11 × 11, hala albo plaża (gra/silniki.ts) */ readonly g: StanMeczu;
   readonly ciala = new Map<string, Cialo>(); readonly sedziowie = new Map<string, Cialo>(); readonly intencjeSedziow = new Map<string, IntencjaSedziego>(); varSedziow: StanVar | undefined; readonly wolaPilke = new Map<string, number>(); readonly zeszli: Cialo[] = [];
   readonly glowka = null; readonly ostGlowka = null; readonly zamach = null; zdarzenia: Zdarzenie3D[] = []; t = 0; nr = 0; tMinuty = 0; zywy = 0; cieszy: { kto: string; id3d: number; od: number; do: number } | null = null;
   sterowany: string | null = null; joy: [number, number] = [0, 0]; sprint = false;
@@ -58,7 +60,7 @@ export class OdgrywaczGra implements Boisko {
   private ostSt = [0, 1].map(() => ({ strz: 0, cel: 0, rozne: 0, faule: 0, spal: 0, xg: 0 })); private posOst: [number, number] = [0, 0]; private przedStartem: StanPilki | null = null; private strzal: DoZapisu | null = null; private seriaWyn: { gol: boolean; obrona: boolean } | null = null; private korzyscT: { t: number; sd: Strona } | null = null;
 
   constructor(readonly o: OpcjeGry) {
-    const { m } = o; this.g = new Gra({ ziarno: hash(o.ziarno), pogoda: o.pogoda, minuty: o.minuty ?? 3, poziom: [0.15, 0.5, 0.8, 1][o.poziom ?? 1], ...(o.mala ? { mala: o.mala.dysc, podloze: o.mala.podloze } : {}) });
+    const { m } = o; this.g = nowySilnik({ ziarno: hash(o.ziarno), pogoda: o.pogoda, minuty: o.minuty ?? 3, poziom: [0.15, 0.5, 0.8, 1][o.poziom ?? 1], ...(o.mala ? { mala: o.mala.dysc } : {}) });
     this.g.pomoc = o.pomoc ?? 0; const sl = o.sloty(); for (const q of sl) this.wejdz(q, [0, 0]); this.uloz(sl); this.g.dr[0].gole = m.gd; this.g.dr[1].gole = m.gg; this.minutaDo = m.min; this.bloki(); this.dopasuj(); this.nowaPolowa(); if (o.mala && o.aiSedziow) this.tickSedziow(); // scena bierze z tego listę sędziów (inaczej ktoś z przedmeczu zostawał na środku)
   }
   private wejdz(q: SkladOdgrywacza, gdzie: [number, number]): Zaw {
@@ -186,9 +188,9 @@ export class OdgrywaczGra implements Boisko {
   /** Gałka w układzie boiska; przy karnym i wolnym z bliska kamera stoi za strzelcem, więc gałka działa względem ekranu. */
   private galka(): { x: number; z: number } { const w = this.g.wzn, za = this.ujecieSfg() && w && w.typ !== "rozny" && this.t < this.sfgDo ? this.g.dr[w.sd].kier * this.f : 0; return { x: za ? -this.joy[1] * za : this.joy[0], z: za ? this.joy[0] * za : this.joy[1] }; }
   /** Dokąd poleci piłka, gdy gracz puści przycisk teraz (akcja i siła 0..1 jak w akcjaGracza): `id` adresata albo sam punkt na boisku (układ sceny, metry). Tylko odczyt — bez losu i bez wpływu na grę. null: to zagranie nie jest teraz możliwe. */
-  celZagrania(a: string, sila: number): { id: string | null; x: number; z: number; typ: string } | null {
+  celZagrania(a: string, sila: number): { id: string | null; x: number; z: number; typ: string } | null { if (this.o.mala) return null; /* sterowanie palcem w hali i na plaży — osobny zestaw */
     const g = this.g, z = g.ster, b = PRZYCISKI[a]; if (!z || g.czl === null || (g.wl !== z && g.trzyma !== z && g.wzn?.kto !== z) || !b || !/strzal|podanie|prostopadle|gora/.test(b)) return null;
-    const p = planZagrania(g, z, { b, sila }, this.galka()); return p ? { id: p.odbiorca ?? null, x: p.cel[0] * this.f, z: p.cel[2] * this.f, typ: p.typ } : null; }
+    const p = planZagrania(g as Gra, z, { b, sila }, this.galka()); return p ? { id: p.odbiorca ?? null, x: p.cel[0] * this.f, z: p.cel[2] * this.f, typ: p.typ } : null; }
 
   krok(dt: number) {
     const g = this.g; if (this.zlec && this.nagrywaj && g.faza === "stop" && g.nast && g.tFazy >= g.nast.czas - 0.06 && this.t - this.zlec.t <= 6) { if ((this.czekaNaScene += dt) < 0.5) return; this.zlec = null; } this.czekaNaScene = 0; // chwila na odebranie powtórki przez scenę
