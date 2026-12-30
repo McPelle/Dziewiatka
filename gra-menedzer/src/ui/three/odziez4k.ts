@@ -172,7 +172,7 @@ ${o.lekka ? "" : `vec3 oWypukla(vec3 n, vec3 g) { float hx = dot(g, dFdx(vOP)), 
 { float nv = 1.0 - saturate(dot(normal, normalize(vViewPosition))); totalEmissiveRadiance += diffuseColor.rgb * ${puch ? "0.10" : "0.02"} * nv * nv + vec3(0.05) * gOm.g; }`)
       .replace("#include <aomap_fragment>", "#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= 0.45 + 0.6 * gOa; reflectedLight.directSpecular *= 0.4 + 0.6 * gOa;");
   };
-  m.customProgramCacheKey = () => `odziez4k-2|${spod ? 1 : 0}|${rodz === "jeansy" ? 1 : 0}|${puch ? 1 : 0}|${o.lekka ? 1 : 0}|${o.gladki ? 1 : 0}|${rodz === "marynarka" ? 1 : rodz === "kamizelka" ? 2 : 0}|${o.pasy ? 1 : 0}`; m.name = spod ? "Spodnie" : "Koszulka"; m.userData.wspolny = true; m.userData.odziez = true; MATER.set(kl, m); return m;
+  m.customProgramCacheKey = () => `odziez4k-2|${spod ? 1 : 0}|${rodz === "jeansy" ? 1 : 0}|${puch ? 1 : 0}|${o.lekka ? 1 : 0}|${o.gladki ? 1 : 0}|${rodz === "marynarka" ? 1 : rodz === "kamizelka" ? 2 : 0}|${o.pasy ? 1 : 0}`; m.name = spod ? "Spodnie" : "Koszulka"; m.userData.wspolny = true; m.userData.odziez = true; if (!o.lekka) m.userData.wersjaLekka = () => materialOdziezy(rodz, c1, c2, c3, { ...o, lekka: true }); /* uproscMaterialy (telefon): barwy są w shaderze, zwykły Lambert dawał białe ubrania */ MATER.set(kl, m); return m;
 }
 
 // ——— kołnierze i kaptur (osobne siatki przy szyi) ———
@@ -306,5 +306,6 @@ export function materialLodOdziezy(m: THREE.Material, o: OdziezOsoby, lekka: boo
   m.onBeforeCompile = (sh, r) => { wczytaj(n, r, lekka); Object.assign(sh.uniforms, U); sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float aWzorL; varying float vWzorL; varying vec3 vOP; varying float vOz;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvWzorL = aWzorL; vOP = position; vOz = normal.z;");
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vWzorL; varying vec3 vOP; varying float vOz; uniform sampler2D tOm; uniform float uOg; uniform float uOt; uniform vec3 uO1; uniform vec3 uO2; uniform vec3 uO3; uniform vec3 uOk;").replace("#include <color_fragment>", `#include <color_fragment>
 if (vWzorL > 0.5) { float t = vOz > 0.0 ? 1.0 : -1.0; vec2 uv = vec2(((t > 0.0 ? 0.0 : 640.0) + clamp((vOP.x * t + 0.30) / 0.60, 0.003, 0.997) * 640.0) / 1536.0, (1.62 - vOP.y) / 0.72); vec3 s = abs(vOP.x) > 0.21 && vOP.y > 1.2 ? vec3(${n === "kamizelka" ? "1.0" : "0.0"}, 0.0, 0.0) : textureLod(tOm, uv, 2.0).rgb * uOg; vec3 c = mix(mix(uO1, uO2, s.r), uO3, s.b * 0.9); c = mix(c, vec3(0.6), s.g * uOt); if (vWzorL < 1.2) c = uOk; diffuseColor.rgb *= c; }`); };
+  m.userData.shaderDlaLamberta = true; // barwy stref w shaderze (tylko diffuseColor) — działa też po uproszczeniu do Lamberta
   m.customProgramCacheKey = () => `odziezLod-1|${n === "kamizelka" ? 1 : 0}`;
 }
