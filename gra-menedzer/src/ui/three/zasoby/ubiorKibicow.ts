@@ -108,7 +108,7 @@ export const GLSL_UBIOR_DEKL = "uniform float uZima; uniform float uCzapki; unif
 export const GLSL_UBIOR = /* glsl */ `
 float progKurtki(float z) { return min(1.0, z * 1.06); }
 float kurtkaKibica(float ind, float mlyn) { float h = fract(ind * 11.17 + 0.37); return step(h, progKurtki(uZima) - 0.12 * mlyn * (1.0 - uZima)); }
-float szalikKibica(float ind, float mlyn) { return step(fract(ind * 5.71 + 0.11), mix(0.07, 0.36, uZima) + mlyn * 0.3); }
+float szalikKibica(float ind, float mlyn) { return step(fract(ind * 5.71 + 0.11), mix(0.12, 0.42, uZima) + mlyn * 0.3); }
 float czapkaKibica(float ind) { return step(fract(ind * 7.31 + 0.13), uCzapki); }
 vec3 barwa1(float gosc) { return mix(uKlub1, uGosc1, gosc); }
 vec3 barwa2(float gosc) { return mix(uKlub2, uGosc2, gosc); }
@@ -126,7 +126,7 @@ export interface WarstwyKibica { koszulka: "gladka" | "pasy" | "obrecze" | "polo
 export function warstwyKibica(ind: number, vD: number): WarstwyKibica {
   const a = fr1(ind * 67.3 + vD * 5.3), g = fr1(ind * 131.7 + vD * 19.3), k = fr1(ind * 171.1 + vD * 3.7), b = fr1(ind * 211.3 + vD * 7.1);
   return { koszulka: a < 0.2 ? "pasy" : a < 0.34 ? "obrecze" : a < 0.44 ? "polowki" : a < 0.54 ? "szarfa" : a < 0.66 ? "karczek" : "gladka", numer: 1 + Math.floor(fr1(ind * 37.9 + vD * 11.3) * 98.99), zwykla: g < 0.38 ? "tshirt" : g < 0.58 ? "polo" : g < 0.8 ? "krata" : "paski", nadruk: Math.floor(fr1(ind * 47.1) * 4),
-    kurtka: k < 0.3 ? "zamek" : k < 0.5 ? "puchowa" : k < 0.66 ? "dwukolorowa" : k < 0.8 ? "bezrekawnik" : "bluza", bagaz: b < 0.09 ? "plecak" : b < 0.16 ? "torba" : null, szer: fr1(ind * 23.7 + vD * 2.9), odcien: fr1(ind * 83.9 + vD * 13.1) };
+    kurtka: k < 0.3 ? "zamek" : k < 0.5 ? "puchowa" : k < 0.66 ? "dwukolorowa" : k < 0.8 ? "bezrekawnik" : "bluza", bagaz: b < 0.045 ? "plecak" : b < 0.09 ? "torba" : null, szer: fr1(ind * 23.7 + vD * 2.9), odcien: fr1(ind * 83.9 + vD * 13.1) };
 }
 /** GLSL: `l` — miejsce na tułowiu (x: −0,5…0,5 w poprzek, y: −0,5 biodra … 0,5 szyja), `nz` — przód (+) / tył (−), `rek` 1 = rękaw. */
 export const GLSL_WARSTWY = /* glsl */ `
@@ -153,7 +153,7 @@ vec3 goraKibica(vec3 c, vec3 k1, vec3 k2, float kurtka, vec2 l, float nz, float 
     else if (k < 0.66) { c = mix(c, mix(vec3(0.16 + 0.5 * od, 0.17 + 0.35 * sz, 0.2 + 0.4 * (1.0 - od)), vec3(0.03), step(0.55, sz)), step(0.12 + 0.12 * od, l.y)); c *= 1.0 - 0.4 * przod * step(ax, 0.01); } // dwukolorowa: karczek
     else if (k < 0.8) { if (rek > 0.5) c = mix(vec3(0.25 + 0.3 * od), vec3(0.03 + 0.1 * sz, 0.04, 0.08 + 0.12 * od), step(0.4, sz)); else c *= (1.0 - 0.3 * smoothstep(0.7, 1.0, abs(fract(l.y * 6.0) * 2.0 - 1.0))) * (1.0 - 0.5 * przod * step(ax, 0.012)); } // bezrękawnik na bluzie
     else { c = mix(c, c * 0.72, przod * (1.0 - rek) * step(ax, 0.26 - 0.25 * max(0.0, l.y + 0.33)) * step(abs(l.y + 0.27), 0.1)); c = mix(c, kontr, przod * (1.0 - rek) * step(0.5, od) * step(abs(l.y - 0.14), 0.04) * step(ax, 0.16) * step(0.3, fract(l.x * 13.0))); } } // bluza z kieszenią i napisem
-  float b = fract(ind * 211.3 + vD * 7.1); if (rek < 0.5 && b < 0.16) { vec3 kb = mix(vec3(0.03), vec3(0.35 * od, 0.1 + 0.12 * sz, 0.4 * (1.0 - od)), step(0.4, sz));
-    if (b < 0.09) c = mix(c, kb, max(przod * step(abs(ax - 0.21), 0.035) * step(-0.12, l.y), tyl * step(ax, 0.3) * step(abs(l.y + 0.02), 0.36))); else c = mix(c, kb, step(abs(l.y - 0.05 - l.x * 1.15 * (nz > 0.0 ? 1.0 : -1.0)), 0.04)); } // szelki i plecak / torba na skos
+  float b = fract(ind * 211.3 + vD * 7.1); if (rek < 0.5 && b < 0.09) { vec3 kb = mix(vec3(0.03), vec3(0.35 * od, 0.1 + 0.12 * sz, 0.4 * (1.0 - od)), step(0.4, sz));
+    if (b < 0.045) c = mix(c, kb, max(przod * step(abs(ax - 0.21), 0.035) * step(-0.12, l.y), tyl * step(ax, 0.3) * step(abs(l.y + 0.02), 0.36))); else c = mix(c, kb, step(abs(l.y - 0.05 - l.x * 1.15 * (nz > 0.0 ? 1.0 : -1.0)), 0.04)); } // szelki i plecak / torba na skos
   return c; }
 `;

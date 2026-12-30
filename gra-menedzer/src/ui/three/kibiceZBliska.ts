@@ -10,7 +10,7 @@ import { ubiorOsoby } from "../ubiorOsob";
 import { postacZUbioru } from "./osoby3d";
 import { morfyMimiki } from "./twarzParametry";
 import { klatkaRig } from "./pilkarzModel";
-import { animuj, stworzPostac, type Postac } from "./zawodnik3d";
+import { gestZgiety, pochyl, animuj, stworzPostac, type Postac } from "./zawodnik3d";
 import { U_CIEN, type DaneMaterialuKibica } from "./zasoby/kibic3d";
 import { KIBIC_MODEL_INDEKSY } from "./zasoby/kibicModelDane";
 import { dolKibica, GLSL_WARSTWY, losMiejsca, progKurtki, U_UBIOR } from "./zasoby/ubiorKibicow";
@@ -74,7 +74,7 @@ function materialNaTrybunie(m: THREE.Material, d: DaneMaterialuKibica, przygas: 
   k.onBeforeCompile = (s, r) => { m.onBeforeCompile(s, r); s.uniforms.uCienB = U_CIEN; s.uniforms.uNocWysB = d.uNocWys; s.uniforms.uRozblB = d.uRozbl;
     s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nuniform float uCienB; uniform float uNocWysB; uniform float uRozblB;").replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * (uCienB + vec3(1.0, 0.96, 0.9) * uRozblB * uNocWysB * 0.9);");
     if (!gora) return; for (const n of ["uKlub1", "uKlub2", "uGosc1", "uGosc2"]) s.uniforms[n + "B"] = d.barwy[n]; // warstwy ubioru z DNA — ten sam wzór co w bryle tłumu (ubiorKibicow.GLSL_WARSTWY)
-    s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nattribute vec4 aOs; varying vec4 vOs; varying vec3 vSp; varying float vPrz;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvOs = aOs; vSp = position; vPrz = normal.z;");
+    s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nattribute vec4 aOs; varying vec4 vOs; varying vec3 vSp; varying float vPrz;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvOs = aOs; vSp = position; vPrz = normal.z;\n{ float ty = fract(aOs.x * 41.3), tu = smoothstep(0.55, 0.8, ty), rk = step(0.215, abs(position.x)), tal = exp(-pow((position.y - 1.16) / 0.13, 2.0)) * (1.0 - rk); transformed.x *= 1.0 + tal * (0.1 + 0.2 * tu); transformed.z += tal * max(0.0, normal.z) * (0.02 + 0.12 * tu); transformed += normal * 0.006; } // talia i brzuch jak w bryle tłumu");
     s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec4 vOs; varying vec3 vSp; varying float vPrz; uniform vec3 uKlub1B; uniform vec3 uKlub2B; uniform vec3 uGosc1B; uniform vec3 uGosc2B;\n${GLSL_WARSTWY}`)
       .replace("#include <alphatest_fragment>", `#include <alphatest_fragment>
 #ifdef USE_COLOR
@@ -83,7 +83,14 @@ function materialNaTrybunie(m: THREE.Material, d: DaneMaterialuKibica, przygas: 
   const kl = m.customProgramCacheKey.bind(m); k.customProgramCacheKey = () => `${kl()}|trybuna${gora ? 'G' : ''}`; return k;
 }
 
-function ustawPoze(p: Postac, poza: Postac["poza"]): void { for (let i = 0; i < 12; i++) { p.poza = poza; p.pozaT = 9; animuj(p, 0, 0.09); if (p.rig) { p.rig.ost = performance.now() / 1000 - 0.09; klatkaRig(p.rig); } } /* mikser zwykle rusza przy rysowaniu */ p.g.updateMatrixWorld(true); }
+type Gest = [[number, number, number], [number, number, number]]; // kierunek ramienia i przedramienia (układ osoby: x bok, y góra, z przód)
+/** Pozy siedzących modelu z najbliższego planu — każdy wariant osoby inną (null = z klipu: słucha / ręce skrzyżowane). */
+const SIEDZACE: ({ p?: Gest; l?: Gest; tul?: number } | null)[] = [
+  { p: [[-0.35, -0.8, 0.5], [0.45, 0.55, 0.75]], l: [[0.35, -0.8, 0.5], [-0.45, 0.55, 0.75]], tul: 0.1 } /* telefon */, { p: [[-0.3, -0.75, 0.6], [0.35, 0.95, 0.1]], tul: 0.14 } /* ręka przy brodzie */, null /* ręce skrzyżowane */,
+  { p: [[-0.5, -0.4, 0.8], [-0.1, 0.35, 1]] } /* wskazuje */, { p: [[-0.4, -0.7, 0.6], [0.55, 0.45, 0.75]], l: [[0.4, -0.7, 0.6], [-0.55, 0.45, 0.75]] } /* klaszcze */, { p: [[-0.45, -0.85, 0.35], [0.1, 0.2, 1]], l: [[0.45, -0.85, 0.35], [-0.05, -0.1, 1]], tul: -0.1 } /* rozparty */,
+  { l: [[0.9, -0.3, -0.25], [0.8, -0.2, 0.3]], tul: -0.06 } /* ręka na oparciu */, { p: [[-0.35, -0.75, 0.55], [0.3, 0.7, 0.65]] } /* napój */, null, { p: [[-0.2, -0.65, 0.8], [0.45, -0.35, 0.8]], l: [[0.2, -0.65, 0.8], [-0.45, -0.35, 0.8]], tul: 0.34 } /* pochylony, łokcie na kolanach */,
+  { p: [[-0.8, 0.45, 0.15], [0.55, 0.6, -0.5]], l: [[0.8, 0.45, 0.15], [-0.55, 0.6, -0.5]], tul: -0.12 } /* ręce za głową */, { p: [[-0.3, -0.9, 0.3], [0.5, -0.1, 0.85]], l: [[0.3, -0.9, 0.3], [-0.5, -0.1, 0.85]] } /* splecione dłonie */ ];
+function ustawPoze(p: Postac, poza: Postac["poza"], g?: { p?: Gest; l?: Gest; tul?: number } | null): void { for (let i = 0; i < 12; i++) { p.poza = poza; p.pozaT = 9; animuj(p, 0, 0.09); if (g?.p) gestZgiety(p, 0, g.p[0], g.p[1]); if (g?.l) gestZgiety(p, 1, g.l[0], g.l[1]); if (g?.tul) pochyl(p, g.tul); if (p.rig) { p.rig.ost = performance.now() / 1000 - 0.09; klatkaRig(p.rig); } } /* mikser zwykle rusza przy rysowaniu */ p.g.updateMatrixWorld(true); }
 
 /** Siedzący trzyma stopy pod krzesełkiem: czubek buta najwyżej 0,46 m przed miejscem — dalej wystawały przez oparcie rzędu niżej (na pustym krzesełku
  *  było widać same buty). Podudzia cofane liniowo od kolan do podłogi. */
@@ -114,7 +121,7 @@ export function zapiszOsobe(p: Postac, nr: number): { z: Zapis; czesc: string }[
   // wzrost wzorcowy tłumu (1,79 m — dalej skaluje go budowa osoby z trybuny)
   ustawPoze(p, "stoi"); let wys = 0; const v = new THREE.Vector3(), sk = zap.find((x) => x.czesc === "Skora")?.z; if (sk) for (const j of sk.uz) wys = Math.max(wys, sk.m.getVertexPosition(j, v).applyMatrix4(sk.m.matrixWorld).y); const k = WZROST / Math.max(1.2, wys);
   const sp = zap.find((x) => x.czesc === "Spodnie")?.z ?? zap.find((x) => x.czesc === "Spodenki")?.z;
-  mina(p, nr, 0); ustawPoze(p, (["sluchaSiedzi", "siedziRekeSkrzyz"] as const)[nr % 5 === 2 || nr % 5 === 3 ? 1 : 0]); let y = 9, zS = 0; { const S = SIEDZISKO, mied = p.rig?.kosci.pelvis ?? p.rig?.korzen.getObjectByName("pelvis"), c = mied ? mied.getWorldPosition(new THREE.Vector3()) : new THREE.Vector3();
+  mina(p, nr, 0); ustawPoze(p, nr % 6 === 2 ? "siedziRekeSkrzyz" : "sluchaSiedzi", SIEDZACE[nr % SIEDZACE.length]); let y = 9, zS = 0; { const S = SIEDZISKO, mied = p.rig?.kosci.pelvis ?? p.rig?.korzen.getObjectByName("pelvis"), c = mied ? mied.getWorldPosition(new THREE.Vector3()) : new THREE.Vector3();
     if (sp) for (const j of sp.uz) { sp.m.getVertexPosition(j, v).applyMatrix4(sp.m.matrixWorld); if (Math.abs(v.z - c.z) < 0.16) y = Math.min(y, v.y); } zS = S.z - c.z * k; const dy = S.y - (y < 5 ? y : c.y - 0.1) * k; for (const x of zap) x.z.poza(k, dy, zS); cofnijStopy(zap.map((x) => x.z)); }
   mina(p, nr, 1); ustawPoze(p, "stoi"); for (const x of zap) x.z.poza(k, STOPY, 0);
   mina(p, nr, 2); ustawPoze(p, "trzymaSzal"); for (const x of zap) x.z.poza(k, STOPY, 0);
