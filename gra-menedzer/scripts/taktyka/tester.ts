@@ -70,7 +70,8 @@ for (let n = 0; n < ILE; n++) {
     const brakBR = !k.zawodnicy.some((id) => { const b = s!.zawodnicy[id]; return b?.poz === "BR" && !b.kontuzja && !b.zawieszenie && !s!.niedostepni[id] && b.wiek >= 16; });
     if (m.slot === "BR" && z.poz !== "BR" && brakBR) { ok(plan.uwagi.some((u) => u.includes("w bramce stanie")), `${nazwa}: brak uwagi o polowym w bramce`); bezBR++; }
     else if (z.poz === "BR" || m.slot === "BR") ok(z.poz === "BR" && m.slot === "BR", `${nazwa}: ${imieINazwisko(z)} (${z.poz}) na ${m.slot}`);
-    ok(!!ROLE_POZYCJI[z.poz].find((r) => r.kod === m.rola), `${nazwa}: rola ${m.rola} spoza katalogu (${z.poz})`);
+    const liniaRoli = m.slot === "BR" ? "BR" : z.poz; // zawodnik z pola awaryjnie w bramce dostaje rolę bramkarską (przydzial.ts, lista ról slotu BR)
+    ok(!!ROLE_POZYCJI[liniaRoli].find((r) => r.kod === m.rola), `${nazwa}: rola ${m.rola} spoza katalogu (${z.poz} na ${m.slot})`);
     role[m.rola] = (role[m.rola] ?? 0) + 1;
     if (m.slot === "BR" && plan.przepisy[0]?.includes("musi być") && plan.przepisy[0].includes(z.nazwisko)) mlodziezowcyBR++;
   });

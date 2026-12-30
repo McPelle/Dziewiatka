@@ -81,7 +81,7 @@ export async function uruchomScene(host: HTMLElement, o: OpcjeScenyZywej): Promi
   // prerender w ramce od razu (zanim fabryka wybierze API i scena zbuduje modele)
   if (kadr) Object.assign(host.style, { backgroundImage: `url("${kadr}")`, backgroundSize: "cover", backgroundPosition: "center" });
   let zwolniona = false;
-  const styl = (c: HTMLCanvasElement, widac: boolean) => Object.assign(c.style, { width: "100%", height: "100%", display: "block", ...(o.styl ?? {}), ...(kadr ? { opacity: widac ? "1" : "0", transition: "opacity 0.4s ease-out" } : {}) });
+  const styl = (c: HTMLCanvasElement, widac: boolean) => Object.assign(c.style, { width: "100%", height: "100%", display: "block", ...(o.styl ?? {}), ...(o.kadr ? { opacity: widac ? "1" : "0", transition: "opacity 0.4s ease-out" } : {}) });
   let pokazana = false;
   const wystartowala = startSceny3D(); // obrazy 3D w tle czekają na pierwsze klatki tej sceny
   const u = await utworzRenderer({

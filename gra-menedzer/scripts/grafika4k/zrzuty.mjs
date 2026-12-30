@@ -18,7 +18,7 @@ export async function buduj(wejscie = path.join(TU, "../mecz3d/harness.tsx"), wy
     b.onResolve({ filter: /assets-registry\/registry$/ }, () => ({ path: "reg", namespace: "stub" }));
     b.onLoad({ filter: /.*/, namespace: "stub" }, () => ({ contents: "export const getAssetByID = () => null;", loader: "js" })); } };
   // SILNIK2=1: łatki i most nowego silnika (public3d/mecz3d-nowy) — ta sama rozgrywka co na stronie gry (wślizgi, silniki hali i plaży)
-  process.env.MECZ_BEZ ??= "src/ui/futsalPlaza/odbicieParkietu.ts"; // ta łatka jest już w źródle gry (2.2.0)
+  process.env.MECZ_BEZ ??= "src/ui/three/brudCiala3d.ts"; // ta łatka jest już w źródle gry (2.2.0)
   const plugins = [stub]; if (process.env.SILNIK2 && fs.existsSync(GRA + "/public3d/mecz3d-nowy/narzedzia/wtyczka.mjs")) plugins.unshift((await import(GRA + "/public3d/mecz3d-nowy/narzedzia/wtyczka.mjs")).wtyczka);
   await esbuild.build({ entryPoints: [wejscie], bundle: true, outfile: wyj, format: "iife", plugins, nodePaths: [GRA + "/node_modules"],
     loader: { ".png": "file", ".webp": "file", ".jpg": "file", ".ttf": "file", ".glb": "file", ".mp3": "file", ".ogg": "file" }, assetNames: "a/[name]-[hash]",

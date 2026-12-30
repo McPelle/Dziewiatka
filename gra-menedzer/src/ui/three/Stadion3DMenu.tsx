@@ -36,7 +36,8 @@ function Stadion3DV2({ s, klub, tlo, wysokosc, noc }: { s: StanGry | null; klub:
     renderer.shadowMap.enabled = false; // tło menu: bez cieni — błyskawiczne przygotowanie grafiki na iPhonie renderer.toneMapping = THREE.ACESFilmicToneMapping;
     // 1.6.1: tło menu — do pierwszej klatki widać zapamiętany kadr (bez mignięcia), potem płynne przejście w żywe 3D
     const kadr = tlo ? odczytajKadr() : null;
-    if (kadr) { Object.assign(el.style, { backgroundImage: `url("${kadr}")`, backgroundSize: "cover", backgroundPosition: "center" }); Object.assign(renderer.domElement.style, { opacity: "0", transition: "opacity 0.45s ease-out" }); }
+    if (kadr) Object.assign(el.style, { backgroundImage: `url("${kadr}")`, backgroundSize: "cover", backgroundPosition: "center" });
+    if (tlo) { /* bez kadru (pierwsze uruchomienie) pod spodem widać rysunek z MenuGlowne, nie czarne płótno */ Object.assign(renderer.domElement.style, { opacity: "0", transition: "opacity 0.45s ease-out" }); }
     const war = warunkiWidokuStadionu(s, klub, { noc }); // pora roku i aura z daty gry + generatora pogody
     const scena = new THREE.Scene();
     // studio pogody i światła (pogodaSwiatlo/): niebo z chmurami, słońce z DATY GRY i szerokości geograficznej miasta klubu
@@ -110,7 +111,7 @@ function Stadion3DV2({ s, klub, tlo, wysokosc, noc }: { s: StanGry | null; klub:
       stad.aktualizuj(t, tlo ? 0.15 : 0); swiatlo.aktualizuj(t, cam);
       sz.klatka(scena, cam);
       klatki++;
-      if (klatki === 2 && kadr) renderer.domElement.style.opacity = "1";
+      if (klatki === 2 && tlo) renderer.domElement.style.opacity = "1";
       if (tlo && klatki === 90) zapiszKadr(renderer.domElement); // kadr na następne uruchomienie (po ~1,5 s — scena już pełna)
     };
     raf = requestAnimationFrame(petla);

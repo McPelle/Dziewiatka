@@ -1,11 +1,11 @@
 {
  "opis": "Źródła relacji kibicowskich w grze (src/data/relacjeKibicowSiec.ts): para → dowody (URL, data odczytu).",
- "zapis": "2026-12-16",
+ "zapis": "2026-12-30",
  "statystyka": {
-  "aktualne": 781,
+  "aktualne": 782,
   "byle": 715,
   "zgody": 134,
-  "uklady": 42,
+  "uklady": 43,
   "kosy": 605,
   "byle_brak_na_kartach": 656,
   "derby": 5,
@@ -425,6 +425,14 @@
     "odczyt": "2026-12-03",
     "do": 2016,
     "data": "2016-01-19"
+   },
+   {
+    "zr": "stylkibica",
+    "typ": "uklad",
+    "stan": "aktualna",
+    "url": "https://www.stylkibica.net/zgody/",
+    "odczyt": "2026-12-30",
+    "od": 2019
    }
   ],
   "Astra Krotoszyn | KKS 1925 Kalisz": [
@@ -632,6 +640,14 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/miedz-legnica/",
     "odczyt": "2026-12-03"
+   },
+   {
+    "zr": "stylkibica",
+    "typ": "zgoda",
+    "stan": "aktualna",
+    "url": "https://www.stylkibica.net/zgody/",
+    "odczyt": "2026-12-30",
+    "od": 2021
    }
   ],
   "BKS Stal Bielsko-Biała | Podbeskidzie Bielsko-Biała": [
@@ -3034,6 +3050,14 @@
     "odczyt": "2026-12-03",
     "do": 2025,
     "data": "2025-10-03"
+   },
+   {
+    "zr": "stylkibica",
+    "typ": "uklad",
+    "stan": "byla",
+    "url": "https://www.stylkibica.net/zgody/",
+    "odczyt": "2026-12-30",
+    "od": 2018
    }
   ],
   "Elana Toruń | Widzew Łódź": [
@@ -4008,6 +4032,14 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/puszcza-niepolomice/",
     "odczyt": "2026-12-03"
+   },
+   {
+    "zr": "stylkibica",
+    "typ": "zgoda",
+    "stan": "aktualna",
+    "url": "https://www.stylkibica.net/zgody/",
+    "odczyt": "2026-12-30",
+    "od": 2022
    }
   ],
   "Glinik Gorlice | Karpaty Krosno": [
@@ -6799,6 +6831,14 @@
     "odczyt": "2026-12-03",
     "do": 2026,
     "data": "2026-07-08"
+   },
+   {
+    "zr": "stylkibica",
+    "typ": "zgoda",
+    "stan": "byla",
+    "url": "https://www.stylkibica.net/zgody/",
+    "odczyt": "2026-12-30",
+    "od": 2019
    }
   ],
   "Kotwica Kołobrzeg | Stilon Gorzów Wielkopolski": [
@@ -10852,6 +10892,14 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/wisla-sandomierz/",
     "odczyt": "2026-12-03"
+   },
+   {
+    "zr": "stylkibica",
+    "typ": "zgoda",
+    "stan": "aktualna",
+    "url": "https://www.stylkibica.net/zgody/",
+    "odczyt": "2026-12-30",
+    "od": 2013
    }
   ],
   "Siarka Tarnobrzeg | Wisłoka Dębica": [
@@ -11191,6 +11239,14 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/lada-bilgoraj/",
     "odczyt": "2026-12-03"
+   },
+   {
+    "zr": "stylkibica",
+    "typ": "zgoda",
+    "stan": "aktualna",
+    "url": "https://www.stylkibica.net/zgody/",
+    "odczyt": "2026-12-30",
+    "od": 2023
    }
   ],
   "Star Starachowice | Wisła Sandomierz": [
@@ -11951,6 +12007,16 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/dolcan-zabki/",
     "odczyt": "2026-12-03"
+   }
+  ],
+  "KKS 1925 Kalisz | Ruch Chorzów": [
+   {
+    "zr": "stylkibica",
+    "typ": "uklad",
+    "stan": "aktualna",
+    "url": "https://www.stylkibica.net/zgody/",
+    "odczyt": "2026-12-30",
+    "od": 2024
    }
   ],
   "Arka Gdynia | BKS Stal Bielsko-Biała": [

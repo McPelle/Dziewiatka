@@ -70,7 +70,10 @@ export function materialySpodu(m: ModelPodeszwy, k: KoloryPodeszwy, gorna: strin
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>
 varying vec3 vSP; varying vec3 vSN; varying vec2 vSU; uniform vec3 uS1; uniform vec3 uS2; uniform vec3 uSg; uniform vec4 uSt; uniform vec4 uSb; uniform vec4 uSk[2]; uniform vec4 uSr;
 float sRow(float f) { return smoothstep(0.0, 0.10, f) * (1.0 - smoothstep(0.60, 0.72, f)); }
-float gSH = 0.0; vec3 sRelief(vec3 n) { vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), r1 = cross(sy, n), r2 = cross(n, sx); float det = dot(sx, r1); return normalize(abs(det) * n - sign(det) * (dFdx(gSH) * r1 + dFdy(gSH) * r2)); }
+float gSH = 0.0;
+#ifdef STANDARD
+vec3 sRelief(vec3 n) { vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), r1 = cross(sy, n), r2 = cross(n, sx); float det = dot(sx, r1); return normalize(abs(det) * n - sign(det) * (dFdx(gSH) * r1 + dFdy(gSH) * r2)); }
+#endif // słaby telefon: Lambert bez wypukłości (vViewPosition deklarowane później)
 float sBieznik(vec2 q) { float r = 1.0, ok = uSb.y, pas = uSb.z, ka = uSb.w;
   if (uSb.x < 0.5) { float k = floor(q.x / pas); r = sRow(fract((q.y + (mod(k, 2.0) * 2.0 - 1.0) * (q.x - k * pas) * ka * 1.5) / ok)); }
   else if (uSb.x < 1.5) r = sRow(fract((q.y + 0.34 * pas * sin(q.x * 6.2832 / pas)) / ok));
@@ -92,7 +95,7 @@ float sBieznik(vec2 q) { float r = 1.0, ok = uSb.y, pas = uSb.z, ka = uSb.w;
     vec2 w2 = max(vec2(abs(q.x + 0.004) - 0.0035 - 0.0030 * cos((q.y - 0.12) * 60.0), abs(q.y - 0.121) - 0.030), 0.0); float wk = (1.0 - smoothstep(-0.0004, 0.0004, length(w2) - 0.0075)) * step(0.5, uSt.y); // wkładka śródstopia w drugim tonie
     c = mix(c, uSt.x > 0.5 && uSt.x < 2.5 ? mix(uS2, uS1, t) : c * 0.62 + 0.10, wk * dol * 0.85);
     r = 1.0 - 0.34 * (1.0 - zeb) * sr * uSt.w * step(0.13, e) - 0.22 * prz * smoothstep(0.30, 0.44, fk) - 0.42 * (1.0 - smoothstep(0.0, 0.03, abs(e - 0.125))) * dol; gSH = dol * (0.0007 * rama + 0.0008 * zeb * uSt.w - 0.0003 * prz * smoothstep(0.30, 0.44, fk));`}
-  diffuseColor.rgb = c * mix(1.0, 0.56 + 0.44 * mix(r, 0.62, smoothstep(0.0006, 0.0024, px)), dol); }`); if (!lekka) sh.fragmentShader = sh.fragmentShader.replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\nnormal = sRelief(normal);"); };
+  diffuseColor.rgb = c * mix(1.0, 0.56 + 0.44 * mix(r, 0.62, smoothstep(0.0006, 0.0024, px)), dol); }`); if (!lekka) sh.fragmentShader = sh.fragmentShader.replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n#ifdef STANDARD\nnormal = sRelief(normal);\n#endif"); };
   p.customProgramCacheKey = () => `podeszwa4k-2|${m.rodzaj === "IC" ? 2 : m.rodzaj === "TF" ? 1 : 0}`;
   const V = { uKk: { value: C(k.koncowki) } }; s.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, V); wierz(sh); sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vSP; varying vec3 vSN; varying vec2 vSU; uniform vec3 uKk;").replace("#include <map_fragment>", "#include <map_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, uKk, smoothstep(0.50, 0.56, vSU.x)) * (0.72 + 0.28 * smoothstep(0.0, 0.22, vSU.x));").replace("#include <metalnessmap_fragment>", "#include <metalnessmap_fragment>\nmetalnessFactor = 0.85 * vSU.y;").replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.28, vSU.y);"); };
   s.customProgramCacheKey = () => "kolki4k-1"; p.side = s.side = THREE.DoubleSide; p.name = "Podeszwa"; s.name = "Kolki"; p.userData.wspolny = s.userData.wspolny = true; const w: [THREE.Material, THREE.Material] = [p, s]; return zLimitem(MAT, kl, w, 160);

@@ -33,7 +33,7 @@ const SCENY = [];
 if (TYLKO.includes("osrodek")) for (const [id, h] of [
   ["osr_klasaB_baza0", "tryb=osrodek&poziom=9&baza=0"], ["osr_okregowka_baza1", "tryb=osrodek&poziom=7&baza=1"], ["osr_IIIliga_baza2_budowa", "tryb=osrodek&poziom=4&baza=2&akademia=2&budowa=1"],
   ["osr_Iliga_baza3", "tryb=osrodek&poziom=2&baza=3&akademia=3"], ["osr_ekstraklasa_baza5", "tryb=osrodek&poziom=1&baza=5&akademia=5"], ["osr_ekstraklasa_zima", "tryb=osrodek&poziom=1&baza=5&akademia=5&zima=1"],
-]) for (const uj of ["calosc", "boisko"]) SCENY.push({ id: `${id}_${uj}`, h: h.replace("tryb=osrodek", PRZED ? "tryb=osrodek" : "tryb=osrodek"), uj, rodz: "osrodek" });
+]) for (const uj of ["calosc", "boisko", ...(process.argv.includes("--sprzet") ? ["maszynaPilek", "murMechaniczny", "stojakGPS", "tablicaTaktyczna", "sanki", "opona", "malowarka"].map((x) => "sprzet:" + x) : [])]) SCENY.push({ id: `${id}_${uj.replace(":", "_")}`, h: h.replace("tryb=osrodek", PRZED ? "tryb=osrodek" : "tryb=osrodek"), uj, rodz: "osrodek" });
 if (TYLKO.includes("siatka") && !PRZED) for (const sp of ["kwadrat,biala,trapez", "heks,barwy,box", "romb,czerwonoBiala,chmurka", "gruba,dwukolorowa,box", "kwadrat,biala,szpilki", "heks,czarna,chmurka"]) SCENY.push({ id: `siatka_${sp.replace(/,/g, "_")}`, h: `tryb=siatka&poziom=1&siatka=${sp}`, rodz: "siatka" });
 if (TYLKO.includes("stadion")) for (const [id, h] of [["std_ekstraklasa_sponsorzy", "tryb=stadion&poziom=1&sponsorzy=1"], ["std_IIIliga_sponsorzy", "tryb=stadion&poziom=4&sponsorzy=1"], ["std_klasaA_sponsorzy", "tryb=stadion&poziom=8&sponsorzy=1"], ["std_ekstraklasa_pp_czysty", "tryb=stadion&poziom=1&sponsorzy=1&puchar=pp"]])
   for (const uj of ["glowna", "bramka", "lawka"]) SCENY.push({ id: `${id}_${uj}`, h, uj, rodz: "stadion" });
@@ -42,7 +42,8 @@ const { PROFILE } = await import("../studio-meczu/urzadzenia.mjs");
 const start = () => chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 let b = await start();
 const wyn = [];
-for (const sc of SCENY) {
+const WZOR = arg("--sceny"); // część nazwy sceny, np. Iliga — tylko pasujące
+for (const sc of SCENY.filter((x) => !WZOR || x.id.includes(WZOR))) {
   if (process.argv.includes("--pomin-istniejace") && fs.existsSync(path.join(WY, sc.id + ".png"))) { wyn.push({ ...sc, plik: path.join(WY, sc.id + ".png") }); continue; }
   let ctx, p; try { if (!b.isConnected()) b = await start(); ctx = await b.newContext({ ...PROFILE.iphone.kontekst, deviceScaleFactor: 2 }); p = await ctx.newPage(); } catch { try { await b.close(); } catch {} b = await start(); ctx = await b.newContext({ ...PROFILE.iphone.kontekst, deviceScaleFactor: 2 }); p = await ctx.newPage(); }
   const err = [];
@@ -50,7 +51,7 @@ for (const sc of SCENY) {
   await p.addInitScript(() => { localStorage.setItem("dz_lekka", "0"); localStorage.setItem("dz_test_godz", "13"); });
   try { await p.goto("file://" + H + "/index.html#" + sc.h, { timeout: 180000 }); } catch (e) { err.push("goto: " + e.message.slice(0, 60)); }
   try {
-    if (sc.rodz === "osrodek") { await p.waitForFunction(() => window.__dzOsrodek || document.querySelector("canvas"), null, { timeout: 60000 }); await p.waitForTimeout(2500); if (sc.uj !== "calosc") await p.evaluate((u) => window.__dzOsrodek?.ujecie(u), sc.uj); await p.waitForTimeout(3500); }
+    if (sc.rodz === "osrodek") { await p.waitForFunction(() => window.__dzOsrodek || document.querySelector("canvas"), null, { timeout: 60000 }); await p.waitForTimeout(2500); if (sc.uj !== "calosc") await p.evaluate((u) => { const o = window.__dzOsrodek; if (!u.startsWith("sprzet:")) return o?.ujecie(u); const x = o.plan.sprzet.find((q) => q.rodzaj === u.slice(7)); if (x) o.zbliz(x.x, x.z, 0.02); }, sc.uj); await p.waitForTimeout(3500); }
     else if (sc.rodz === "stadion") { await p.waitForFunction(() => window.__dzZwiedzanie || window.__dzAwaria3D, null, { timeout: 90000 }); await p.waitForTimeout(4000); await p.evaluate((u) => window.__dzZwiedzanie?.przelec(u), sc.uj); await p.waitForTimeout(4000); }
     else { await p.waitForSelector("canvas", { timeout: 60000 }); await p.waitForTimeout(2600); }
   } catch (e) { err.push("czas: " + e.message.slice(0, 80)); }

@@ -7,6 +7,7 @@
 //   t?.ustawEmocje({ radosc: 1 }, 0.25);   // np. po golu; t?.ustawEmocje({}) — powrót do neutralnej miny osoby
 // Aktualizacja (mruganie, płynne przejścia) dzieje się sama w onBeforeRender głowy — nie trzeba nic wołać co klatkę.
 import * as THREE from "three";
+import { klonMaterialu } from "./klonMaterialu"; // 2.2.0 WY2: bez zamiany tekstur na tekst
 import { GLSL_NORMALNE, GLSL_NORMALNE_DEKL, KOREKTA, OKO, zapasOka, NORMALNE_MATERIALU, uniformyNormalnych, wpiszNormalne } from "./twarzMeczu/ksztaltTwarzy4k";
 import { maskaBrody, zbudujOkulary } from "./twarz3d";
 import { oznaczTSL } from "./renderer/zgodnosc"; // P16
@@ -224,7 +225,7 @@ vec3 twarzKolor(vec3 alb){
       alb = mix(alb, mix(alb, vec3(dot(alb, vec3(0.3, 0.55, 0.15))), 0.45) * 0.72 + kM * 0.08, cW * cW * lysW);
 #ifdef SKORA_4K
       if (uTwG > 0.5) { // włoski z kafla (bez zbiegania się na czubku); maska z Blendera daje tylko gęstość: bliżej brzegu fryzury rzadziej
-        vec3 w5 = twSkalp(p, q / r, smoothstep(0.25, 1.3, uFrT.y)); float ge = clamp(max(gW, smoothstep(0.3, 0.55, q.y / r) * clamp(dot(textureLod(tLiniaW, vec2(0.6, 0.9), 6.0), uKanalW) * 1.05, 0.0, 1.0)) * lysW, 0.0, 1.0); /* czubek: gęstość fryzury z ciemienia (mapa kątowa ma na biegunie szwy) */
+        vec3 w5 = twSkalp(p, q / r, smoothstep(0.25, 1.3, uFrT.y)); float ge = clamp(max(gW, smoothstep(0.80, 0.93, q.y / r) /* tylko ciemię; od 0,3 dosypywało włosy w zakolach i każdy miał prostą, niską linię */ * clamp(dot(textureLod(tLiniaW, vec2(0.6, 0.9), 6.0), uKanalW) * 1.05, 0.0, 1.0)) * lysW, 0.0, 1.0); /* czubek: gęstość fryzury z ciemienia (mapa kątowa ma na biegunie szwy) */
         // brzeg fryzury rzednie na ok. 2 cm: z bliska włos po włosie (każdy ma swój los — jasność w kaflu), z dalszej odległości, gdy włos jest cieńszy niż piksel, kępkami; krótko strzyżone — kropkami
         float los5 = clamp((w5.y - 0.2) / 0.6, 0.0, 1.0), mi = smoothstep(0.00006, 0.0002, gTwPx), dlW = smoothstep(0.2, 1.1, uFrT.y), rz = 4.0 * ge * (1.0 - ge);
         float kl = szumT(vec3(p.x * 1250.0, p.y * mix(900.0, 300.0, dlW), p.z * 1250.0)), kl2 = szumT(vec3(p.x * 2300.0, p.y * 640.0, p.z * 2300.0) + 5.0), kl3 = szumT(vec3(p.x * 330.0, p.y * 130.0, p.z * 330.0) + 9.0);
@@ -359,10 +360,10 @@ vec3 twarzKolor(vec3 alb){
 #ifdef SKORA_4K
   { // włoski z kafla: krótki zarost (kropki i kreski, skóra prześwituje, sinawy cień nasad) albo broda; brzeg strefy przerzedza się włos po włosie
     if (zs > 0.5 && zs < 5.5 && !(zs > 3.5 && zs < 4.5)) { float dZ = min(min(gora, p.y + 0.135), p.z + 0.068) + (szumT(p * 130.0) - 0.5) * 0.012, rg = clamp((dZ + 0.009) / 0.03, 0.0, 1.0) * smoothstep(1.0, 1.45, usta); z = zs < 3.5 ? rg : max(rg * 0.45, wasy); region = rg; } // policzek: linia zarostu nierówna, rzednie na ok. 2,5 cm — nie naklejka
-    float dlugi = step(2.5, zs) * step(0.5, zs), br4 = clamp(z, 0.0, 1.0); vec3 w4 = br4 > 0.002 || uZarT.z > 0.0 ? twZarost(p, dlugi) : vec3(0.0); vec3 kZ = mix(uWlosyT * uWlosyT * 0.85, vec3(0.34, 0.33, 0.32), uSiwT) + alb * 0.05;
+    float dlugi = step(1.5, zs), krB = zs > 1.5 && zs < 2.5 ? 0.66 + 0.24 * uZarT.y : 1.0, br4 = clamp(z, 0.0, 1.0); /* krótka broda (styl 2) z włosów brody, nieco rzadsza — jak na portrecie; z kropek kilkudniowego zarostu ginęła i zawodnik z brodą na awatarze był w meczu bez brody (AW1) */ vec3 w4 = br4 > 0.002 || uZarT.z > 0.0 ? twZarost(p, dlugi) : vec3(0.0); vec3 kZ = mix(uWlosyT * uWlosyT * 0.85, vec3(0.34, 0.33, 0.32), uSiwT) + alb * 0.05;
     alb = mix(alb, alb * vec3(0.72, 0.75, 0.8), region * uZarT.z * (0.25 + 0.5 * w4.z)); // cień po goleniu
     if (br4 > 0.002) { float prog = 1.0 - br4 * mix(0.75, 1.15, dlugi), miZ = smoothstep(0.00006, 0.0002, gTwPx), kz1 = szumT(vec3(p.x * 1150.0, p.y * 380.0, p.z * 1150.0) + 3.0), kz2 = szumT(vec3(p.x * 2200.0, p.y * 760.0, p.z * 2200.0)), rzZ = 4.0 * br4 * (1.0 - br4), pok = dlugi > 0.5 ? mix(smoothstep(0.2, 0.55, w4.x) * smoothstep(-0.03, 0.16, br4 * 1.18 - clamp((w4.y - 0.2) / 0.6, 0.0, 1.0)), pow(clamp((br4 - 0.03 + ((kz1 - 0.5) * 0.55 + (kz2 - 0.5) * 0.45) * rzZ) / 0.95, 0.0, 1.0), 1.3) * 0.94, miZ) : w4.x * br4 * (0.55 + 0.45 * g) * smoothstep(prog - 0.4, prog + 0.3, 0.4 + 0.6 * w4.y);
-      alb = mix(alb, mix(alb * 0.62, kZ, 0.4), br4 * mix(1.0, br4, dlugi) * w4.z * mix(0.55, 0.9, dlugi)); alb = mix(alb, kZ * mix(0.55 + 0.9 * w4.y, 0.5 + 0.65 * kz1 + 0.5 * kz2, miZ * dlugi), clamp(pok, 0.0, 1.0) * mix(0.85, 0.96, dlugi)); } }
+      pok *= krB; alb = mix(alb, mix(alb * 0.62, kZ, 0.4 + 0.2 * dlugi), br4 * mix(1.0, br4, dlugi) * w4.z * mix(0.55, 0.74, dlugi) * krB); alb = mix(alb, kZ * mix(0.55 + 0.9 * w4.y, 0.5 + 0.65 * kz1 + 0.5 * kz2, miZ * dlugi), clamp(pok, 0.0, 1.0) * mix(0.85, 0.96, dlugi)); } }
 #else
   float szB = szumT(p * 380.0);
   float kropki = mix(0.55, 1.0, szumT(p * 420.0 + 7.0)) * mix(0.7, 1.0, szumT(p * 140.0));
@@ -430,7 +431,7 @@ function krajCzapki(geo: THREE.BufferGeometry): THREE.Vector2[] {
 }
 
 function przygotujMaterial(m: THREE.Material, p: ParametryTwarzy, trybWlosow = 1, kraj?: THREE.Vector2[], skoraP?: THREE.Color, zu: UniformyZywe = uniformyZywe(p), oczy3d = false): THREE.Material {
-  const mat = m.clone() as THREE.MeshStandardMaterial;
+  const mat = klonMaterialu(m) as THREE.MeshStandardMaterial;
   const s4 = maSkore4k(oczy3d, m);
   const mW = oczy3d && trybWlosow > 0.5 && !(m as THREE.MeshLambertMaterial).isMeshLambertMaterial ? maskaLiniiWlosow(p) : null;
   // (2.1.20: próba „sheen” jako rozpraszania podpowierzchniowego odrzucona — czerwona poświata na włosach malowanych na skórze)
@@ -481,7 +482,7 @@ function przygotujMaterial(m: THREE.Material, p: ParametryTwarzy, trybWlosow = 1
       .replace("roughnessFactor = zPolysk(roughnessFactor);", "#ifdef SKORA_4K\n  roughnessFactor = mix(mix(roughnessFactor, mix(0.6, 0.37, gTwZ.b) * (1.0 + (0.5 - gTwN.b) * 0.25), gTwW), 0.86, gTwWl);\n#endif\n  roughnessFactor = zPolysk(roughnessFactor);\n#ifndef SKORA_4K\n  if (uOczy3d > 0.5) roughnessFactor *= 1.0 - 0.45 * strefaT(vTw);\n#endif\n  roughnessFactor *= 1.0 - 0.45 * uSkMokro; diffuseColor.rgb *= 1.0 - 0.08 * uSkMokro; // 2.1.20: mokra skóra w deszczu\n#ifdef SKORA_4K\n  roughnessFactor = mix(roughnessFactor, 0.06, gKrW); diffuseColor.rgb *= 1.0 - gKrC;\n#endif\n  if (uOczy3d > 0.5) roughnessFactor = mix(roughnessFactor, 0.12, zMenisk(vTw)); // G50: film łzowy na brzegu powieki — ostry, wilgotny blik")
       .replace("vec3 twarzKolor(vec3 alb){", GLSL_AO_TWARZY + "float strefaT(vec3 p){ float ax = abs(p.x); return clamp((smoothstep(0.0, 0.04, p.y) * smoothstep(0.075, 0.05, p.y) * smoothstep(0.06, 0.03, ax) + exp(-pow(ax / 0.008, 2.0) - pow((p.y + 0.02) / 0.022, 2.0)) + 0.7 * exp(-pow((ax - 0.045) / 0.014, 2.0) - pow((p.y + 0.03) / 0.01, 2.0)) + 2.0 * exp(-pow(ax / 0.015, 2.0) - pow((p.y + 0.0775) / 0.0045, 2.0))) * smoothstep(-0.01, 0.02, p.z), 0.0, 1.0); }\nvec3 twarzKolor(vec3 alb){");
   };
-  mat.customProgramCacheKey = () => (mW ? "twarzModelu52lw" : "twarzModelu52") + (s4 ? "s4" : "");
+  mat.customProgramCacheKey = () => (mW ? "twarzModelu55lw" : "twarzModelu55") + (s4 ? "s4" : "");
   mat.userData.twarz = uni;
   if (!s4) oznaczTSL(mat, "twarz", uni); // P16: port WebGPU (portyPostaci.ts — ta sama funkcja twarzy w TSL)
   return mat;
@@ -568,7 +569,7 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
     // 2.1.20 (E2): w postaci 4K czapka to skóra głowy (te same UV atlasu MakeHuman, pod nią nie ma drugiej skóry) — ten sam materiał
     // co skóra (tekstura, pory) i ta sama farba włosów: poza linią włosów zwykła skóra, bez płaskich łat; dawny model — bez tekstury
     const g4k = !!m.geometry.userData.postac4k;
-    const baza = src.clone() as THREE.MeshStandardMaterial; if (!g4k) baza.map = null; baza.onBeforeCompile = () => undefined; // dawny model: UV czapki inne niż skóry
+    const baza = klonMaterialu(src) as THREE.MeshStandardMaterial; if (!g4k) baza.map = null; baza.onBeforeCompile = () => undefined; // dawny model: UV czapki inne niż skóry
     const nm = przygotujMaterial(baza, p, g4k ? (objetosc ? 1.25 : 1) : objetosc ? 2 : 1, g4k ? krajC : undefined, g4k ? skoraPlaska : undefined, zu, g4k) as THREE.MeshStandardMaterial; baza.dispose();
     if (g4k) nm.color.copy(skoraKol); else { nm.color.copy(skoraPlaska); if ("roughness" in nm) { nm.roughness = 0.8; nm.metalness = 0; } }
     nowe.push(nm); m.material = nm;

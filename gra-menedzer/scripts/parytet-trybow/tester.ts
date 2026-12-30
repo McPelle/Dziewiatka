@@ -2878,7 +2878,8 @@ async function sekcja2112Bledy() {
           G.sztab.n += lw.sztab.length;
           if (lw.marka !== stZ.producent) G.sztab.bl.push(`${mecz} · ${pn} · ${k0.nazwa}: odzież sztabu w marce ${lw.marka}`);
           const r = Math.min(...[stD.koszulka, stG.koszulka, st.dom.br.baza, st.gosc.br.baza, kS.baza].map((x) => roznica(lw.kolorSztabu.kolor, x)));
-          if (r < 120) G.sztab.bl.push(`${mecz} · ${pn} · ${k0.nazwa}: sztab ${lw.kolorSztabu.kolor} za bliski strojom na boisku (${r})`);
+          // 2.2.0 (894d1b9d, próg przyjęty przez koordynatora): ciemna odzież klubowa — co najmniej 140 od koszulki WŁASNEJ drużyny i 55 od pozostałych; każdy inny kolor nadal 120
+          if (r < 120 && !(r >= 55 && roznica(lw.kolorSztabu.kolor, stZ.koszulka) >= 140)) G.sztab.bl.push(`${mecz} · ${pn} · ${k0.nazwa}: sztab ${lw.kolorSztabu.kolor} za bliski strojom na boisku (${r})`);
           for (const o of lw.sztab) if (w.temp >= 20 && (o.ubior.czapka === "zimowa" || o.ubior.rekawiczki || o.ubior.szalik)) G.sztab.bl.push(`${mecz} · ${pn}: ${o.rola} w odzieży zimowej w ${w.temp}°C`);
         }
         // sędziowie: główny, dwaj asystenci, techniczny — ubiór z jednego generatora (engine/generatorUbioru/sedzia)
@@ -6020,7 +6021,7 @@ async function sekcja100HalaSesja3() {
         dzwiek: /from "\.\.\/dzwiek\/atmosfera"/.test(dz) && /from "\.\.\/dzwiek\/dzwiekMeczu"/.test(mz) && /akustyka/.test(st),
         oprawaTV: /from "\.\.\/realizm\/oprawaTV\/ElementyTV"/.test(op) && /from "\.\.\/transmisja\/most3d"/.test(mz),
         sedziowie: /import \{ aiSedziowHaliDlaRdzenia \} from "\.\.\/\.\.\/engine\/aiSedziow3d"/.test(sc) && /obsadaFP\(s, L, kol, m\.a, m\.b\)/.test(sc) && /aiSedziow: aiSedziowMeczuFP\(s, mecz\.L, mecz\.kol, mecz\.m\)/.test(mz),
-        widzowie: /frekwencjaMeczu\(s, mecz\.L, mecz\.kol, mecz\.m\.a, mecz\.m\.b\)/.test(mz) && /zapelnienie \}, mecz\.nazwy\)/.test(mz) && /zapelnienie/.test(ha),
+        widzowie: /frekwencjaMeczu\(s, mecz\.L, mecz\.kol, mecz\.m\.a, mecz\.m\.b\)/.test(mz) && /scenaMeczuFP\([^\n]*\bzapelnienie\b[^\n]*\}, mecz\.nazwy\)/.test(mz) && /zapelnienie/.test(ha),
       };
       const oprawa = [ha, ar, tl, sp, dz, mz, sc, op, ao, st].join("\n"); const okLos = !/\brnd\(|Math\.random|engine\/los"|silnikSymulacja/.test(oprawa);
       // obsada: trzeci sędzia i mierzący czas tylko z obsady meczu (Ekstraklasa — pełna; ZPN — dwóch sędziów)
@@ -9439,7 +9440,7 @@ async function sekcja2118OpaskiKlubowe() {
   // 3D: jedno źródło bryły, oba ramiona, tekstury przez potok 4K, znak wodny w scenach
   const W = czytaj("src/ui/three/wyglad3d2110.ts");
   ok(/function opaskaNaRamie3D\(rig: Rig, o: OpaskaKapitana3D, zn: 1 \| -1/.test(W) && /oblozenieReki\(\[sm\], t0, t1, \[zn\]/.test(W) && /skorowany\(rig, "Koszulka", g, m, nazwa\)/.test(W), "bryła opaski na lewym albo prawym ramieniu, skórowana jak koszulka (porusza się z ramieniem 1:1)");
-  ok(/zrodlo4k\(OPH \/ OPW\)/.test(W) && /dostosujTeksture\(t, undefined, \{ nazwa: "opaska-kapitana"/.test(W) && /if \(o\.znak\) znakWodnyOpaski\(g, W4 >= 4096 \? \{ \.\.\.o\.znak, kolor: tonWTon\(o\.kolor, 0\.1\d\) \} : o\.znak\)/.test(W), "tekstura opaski przez potok 4K (4K 4096×512, budżet pamięci) ze znakiem wodnym ton w ton (4K — wyraźniejszy z bliska)");
+  ok(/zrodlo4k\(OPH \/ OPW\)/.test(W) && /dostosujTeksture\(t, undefined, \{ nazwa: "opaska-kapitana"/.test(W) && /if \(wodny\) herbWodny\(g, U, ob\.herb!/.test(W) && !/monogram/.test(W.slice(W.indexOf("function teksturaOpaskiKapitana"), W.indexOf("function dopasujElipse"))), "tekstura opaski przez potok 4K (4K 4096×512, budżet pamięci) z herbem jako znakiem wodnym; bez herbu — sam pas w barwach");
   ok(/uv\.push\(\(a \+ Math\.PI\) \/ \(2 \* Math\.PI\), v\)/.test(W) && /OP_C = \{ x: 0\.25 \* 2048, font: 2\d\d/.test(W) && /for \(const u of \[OP_C\.x \/ OPW\]\)/.test(W), "„C”: jedno, duże, na środku zewnętrznej strony ramienia (obwód bez lustra)");
   { const RK2 = await import("../../src/engine/generatorNaszywek/rekawy"); const o = RK2.opaskaNaRekaw({ kolor: "#1e3a8a", obwodka: "#c8102e", napis: "C", znak: {} }, "#c8102e");
     ok(o.kolor === "#1e3a8a" && !!o.krawedz && (o.kontrastKrawedzi ?? 0) >= 3, `klub granat/czerwień na czerwonym rękawie → ${o.kolor} z krawędzią ${o.obwodka} (nie żółć)`); }

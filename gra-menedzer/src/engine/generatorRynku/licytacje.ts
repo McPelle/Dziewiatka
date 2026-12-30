@@ -107,7 +107,7 @@ export function postepLicytacji(s: StanGry): void {
   for (const l of st.lic) {
     if (l.faza === "koniec") continue;
     const z = s.zawodnicy[l.z], sprz = s.kluby[l.sprz];
-    if (!z || !sprz || z.klubId !== sprz.id) { l.faza = "koniec"; l.wyn = "zostaje"; rozstrzygnijPlotki(s, l.id, false); continue; }
+    if (!z || !sprz || z.klubId !== sprz.id || z.przyszlyKlub /* 2.1.28: w trakcie licytacji podpisał umowę wstępną — jest już związany z innym klubem */) { l.faza = "koniec"; l.wyn = "zostaje"; rozstrzygnijPlotki(s, l.id, false); continue; }
     const r = losRynku(s, st, `lic|${l.id}`);
     const okno = !!oknoSzczebla(s, sprz.poziom);
     // oferty: każdy zainteresowany składa swoją między 2. dniem a rozstrzygnięciem

@@ -3,6 +3,10 @@ import { POJEMNOSC_GEN, uzupelnij } from "./wojewodztwaGenDane";
 // Tylko kluby ze znanym, udokumentowanym stadionem. Brak = pojemność generowana (dla amatorów ~gminne boisko).
 
 export const POJEMNOSC_KLUBOW: Record<string, number> = {
+  // 30.12: strony gmin
+  "Herosi Krzaki-Słomiana": 120, /* https://pysznica.pl/katalog/699/ludowy-zespol-sportowy-herosi-krzaki---slomiana */
+  "MGKS Drzewica": 1145, /* https://drzewica.pl/kluby-sportowe */
+  "LKS Radzice": 255, /* https://drzewica.pl/kluby-sportowe (5 trybun po 51 miejsc) */
   // Ekstraklasa 2026/27 (źródła: stadiony.net / stadiumdb / Wikipedia)
   "Lech Poznań": 42837, "Legia Warszawa": 31103, "Górnik Zabrze": 28236, "Śląsk Wrocław": 42771,
   "Wisła Kraków": 33130, "Jagiellonia Białystok": 22372, "Pogoń Szczecin": 21163, "Cracovia": 15016,

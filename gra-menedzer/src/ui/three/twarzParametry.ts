@@ -107,7 +107,7 @@ const WYRAZ: Record<string, [number, number?]> = {
   nos_dl: [1.45], nos_szer: [1.2, -0.12], nos_garb: [1.6, -0.1], nos_czubek: [1.3], nos_wysun: [1.5], nos_skrzydla: [1.6, -0.2], nos_luk: [1.6], nos_dol: [1.3],
   szczeka: [1.35, -0.3], broda_wysun: [1.5], broda_dl: [1.15], broda_szer: [1.6, -0.1], broda_dolek: [1.3], glowa_kwadr: [0.7], glowa_okr: [0.55], kosci_pol: [1.25, -0.05], policzki: [1.35, 0.06], pol_zapad: [1.05, -0.14],
   brwi_kat: [1.35, 0.14], brwi_wys: [1.05, -0.95], brwi_luk: [1.6], glowa_szer: [0.7, -0.05], glowa_dl: [0.95], czolo_wys: [1.4], czolo_poch: [1.4], skronie: [1.2], oczy_rozstaw: [1.35], oczy_kat: [1.5], oczy_powieka: [1.3, -0.14],
-  oczy_glab: [1.4], oczy_wiel: [1.15], uszy_wiel: [0.8, -0.2], uszy_odst: [1.5], usta_szer: [1.35], usta_gorna: [1.9, -0.5], usta_dolna: [1.8, -0.52], usta_kaciki: [1.3, 0.14], szyja: [0.8, -0.45],
+  oczy_glab: [1.4], oczy_wiel: [1.15], uszy_wiel: [0.8, -0.2], uszy_odst: [1.5], usta_szer: [1.35], usta_gorna: [1.9, -0.5], usta_dolna: [1.8, -0.52], usta_kaciki: [1.3, 0.26], szyja: [0.8, -0.45],
 };
 /** [morf, strona, próg, ile zostaje za progiem] */
 const SPOKOJ: [string, 1 | -1, number, number][] = [["usta_kaciki", -1, 0.02, 0.3], ["usta_kaciki", 1, 0.34, 0.5], ["brwi_kat", -1, 0, 0.38], ["policzki", -1, -0.1, 0.5], ["pol_zapad", 1, 0.25, 0.6], ["usta_dolna", 1, 0.38, 0.5], ["usta_gorna", 1, 0.42, 0.5], ["oczy_powieka", 1, 0.22, 0.6]];
@@ -220,7 +220,7 @@ export function morfyMimiki(st: StylMimiki, e: EmocjaTwarzy, mrug = 0): Record<s
   return w;
 }
 
-const WERSJA = 17; // 17 (2.1.13): opaska na włosy jako pas materiału (włosy spod opaski), kolor z kreatora; 16 (2.0.0): edytor wyglądu (nadpisania na DNA), stres i ślady kariery, okulary z genu wzroku, wzór siwienia; 15: 15: karnacja wg narodowości/pochodzenia (engine/karnacja.ts — Polacy bez ciemnej karnacji); 14: fryzury z kart włosów generowanych na skórze głowy (wlosy/karty.ts) — undercut, warkocz, kok, loki…; 13: 13: styl w czasie (fryzura i zarost etapami życia), tusza z wiekiem, siwa broda bez „kropek”, oczy; 12: 12: rękawy koszulki portretu jak w meczu (malujRekawy + wlaczRekawy); 11: generator starzenia (engine/generatorStarzenia); 10: 10: wyraźniejszy zarost kilkudniowy i wąsy; 9: koszulka 3D z kołnierzem (szyja w kołnierzu), wybory z kreatora (kolor włosów, zarost); 8: studio graficzne
+const WERSJA = 18; // 18 (2.2.0): portret z tymi samymi rysami, brwiami i barwami co postać 3D (AW1); 17 (2.1.13): opaska na włosy jako pas materiału (włosy spod opaski), kolor z kreatora; 16 (2.0.0): edytor wyglądu (nadpisania na DNA), stres i ślady kariery, okulary z genu wzroku, wzór siwienia; 15: 15: karnacja wg narodowości/pochodzenia (engine/karnacja.ts — Polacy bez ciemnej karnacji); 14: fryzury z kart włosów generowanych na skórze głowy (wlosy/karty.ts) — undercut, warkocz, kok, loki…; 13: 13: styl w czasie (fryzura i zarost etapami życia), tusza z wiekiem, siwa broda bez „kropek”, oczy; 12: 12: rękawy koszulki portretu jak w meczu (malujRekawy + wlaczRekawy); 11: generator starzenia (engine/generatorStarzenia); 10: 10: wyraźniejszy zarost kilkudniowy i wąsy; 9: koszulka 3D z kołnierzem (szyja w kołnierzu), wybory z kreatora (kolor włosów, zarost); 8: studio graficzne
 
 /** Cechy realnej osoby (Ekstraklasa – 2. Liga, trenerzy, kadry) z publicznych danych tekstowych — bez zdjęć; brak = undefined. */
 export function cechyRealne(o: Pick<OsobaTwarzy, "seed" | "realna">): CechyRealne | undefined {
@@ -371,11 +371,12 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
   // ——— włosy ———
   let wl: [number, number, number];
   if (znane?.wlosy && /^#[0-9a-fA-F]{6}$/.test(znane.wlosy)) wl = hex(znane.wlosy);
-  else if (wj("kolorWlosow")) { wl = hex(KOLORY_WLOSOW_EDYTOR[clamp(Math.round(W!.kolorWlosow), 0, KOLORY_WLOSOW_EDYTOR.length - 1)]); if (wj("pasemka") && W!.pasemka > 0) wl = lerp3(wl, hex("#cdb07a"), clamp(W!.pasemka, 0, 1) * 0.55); }
+  else if (wj("kolorWlosow")) { wl = hex(KOLORY_WLOSOW_EDYTOR[clamp(Math.round(W!.kolorWlosow), 0, KOLORY_WLOSOW_EDYTOR.length - 1)]); }
   else if (o.cechy?.wlosy != null && Number.isFinite(o.cechy.wlosy)) wl = hex(KOLORY_WLOSOW[Math.abs(Math.floor(o.cechy.wlosy)) % KOLORY_WLOSOW.length]); // wybór z kreatora — cała paleta (także siwe i platyna)
   else if (ciemna > 0.5 || azjata) wl = hex(KOLORY_WLOSOW[(h >>> 3) % 2]);
   else if (POLUDNIE.test(kraj)) wl = hex(KOLORY_WLOSOW[(h >>> 3) % 3]);
   else { const t = R2(); wl = hex(KOLORY_WLOSOW[t < 0.08 ? 0 : t < 0.3 ? 1 : t < 0.55 ? 2 : t < 0.75 ? 3 : t < 0.88 ? 4 : t < 0.96 ? 5 : 6]); if (R2() < 0.04) wl = [0.53, 0.29, 0.165]; }
+  if (wj("pasemka") && W!.pasemka > 0 && !znane?.wlosy) wl = lerp3(wl, hex("#cdb07a"), clamp(W!.pasemka, 0, 1) * 0.55); // 2.2.0 (KP3): rozjaśnienie także na naturalnym kolorze włosów
   // kolor włosów wyraźnie odróżnialny od skóry (blond / siwe na jasnej karnacji nie może zlać się z czołem):
   // gdy jasności są zbyt bliskie — włosy ciemniejsze i bardziej nasycone (złocisty blond, popielaty siwy)
   {
@@ -432,6 +433,7 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
   const fe = !K && wj("fryzura") ? FRYZURY_EDYTORA[clamp(Math.round(W!.fryzura), 0, FRYZURY_EDYTORA.length - 1)] : undefined;
   const feAktywna = !!fe && fryzDanych == null && (wiek < 33 || !(lysina > 0.15 && [0, 1, 3].includes(sty.fryzura)));
   if (fe && feAktywna) { fryzura = fe.f; dlugosc = wj("dlugosc") ? clamp(W!.dlugosc, 0, 3) : fe.dl; }
+  else if (wj("dlugosc") && fryzDanych == null) dlugosc = clamp(W!.dlugosc, 0, 3); // 2.2.0 (KP3): suwak „Długość” działa także bez wybrania fryzury
   if (lysina > 0.55 && (fryzura === 2 || fryzura === 7) && R2() < 0.7 && znane?.dlugosc == null) { fryzura = R2() < 0.5 ? 3 : 1; dlugosc = fryzura === 3 ? 0 : 0.5; }
   if (!K && wiek > 62) dlugosc *= 1 - ss(62, 85, wiek) * 0.3; // starsi panowie — krócej (rzadsze, cieńsze włosy)
   const boki = fryzura === 2 ? 0.2 + Rf() * 0.4 : fryzura === 1 || fryzura === 3 ? 0.6 : fryzura === 0 ? 0.55 + Rf() * 0.35 : 1;

@@ -12,6 +12,7 @@ import { maMalarza } from "../../src/engine/pilkaRozgrywek/malowanie";
 import { MARKA } from "../../src/engine/generatorKorkow/marki";
 import { kluczUmowy, pilkaDlaMeczu, pilkaDlaTozsamosci, pilkaFP, umowaPilki } from "../../src/engine/pilki";
 import type { StanGry } from "../../src/engine/types";
+import { spawnSync } from "node:child_process";
 
 ustawZiarno(220);
 let zle = 0, ok = 0; const spr = (w: boolean, t: string) => { if (w) ok++; else { zle++; if (zle < 60) console.log(`✗ ${t}`); } };
@@ -74,4 +75,5 @@ for (const z of Object.values(ZPN)) {
     const h = ([["futsal", 2, "liga"], ["futsal", 3, "liga"], ["futsal", 1, "puchar"], ["futsal", 1, "superpuchar"]] as const).map(([d, p, f]) => pilkaFP({ dysc: d, poziom: p, nazwa: "x", klucz: "x", faza: f, sezon: r }).marka.id); spr(new Set(h).size === 1, `${r}: hala PZPN — jedna marka`); if (r < 2030) spr(h[0] === "mirello", `${r}: hala PZPN — umowa do 2030`);
     const b = ([["plaza", 1, "liga"], ["plaza", 2, "liga"], ["plaza", 1, "puchar"], ["plaza", 1, "final"]] as const).map(([d, p, f]) => pilkaFP({ dysc: d, poziom: p, nazwa: "x", klucz: "x", faza: f, sezon: r }).marka.id); spr(new Set(b).size === 1, `${r}: plaża — jedna marka`); }
   spr(zmian > 40 && przedl > 40, `przetargi: ${zmian} zmian marki, ${przedl} przedłużeń`); console.log(`  80 sezonów × 16 związków: ${zmian} zmian marki, ${przedl} przedłużeń`); s.sezon = t0; }
+spr(spawnSync("node", ["scripts/pilki-rozgrywek/buduj_worker.mjs", "--sprawdz"], { encoding: "utf8" }).status === 0, "wątek roboczy piłki 4K nieaktualny — node scripts/pilki-rozgrywek/buduj_worker.mjs"); // PL8
 console.log(zle ? `✗ błędów: ${zle}, dobrych: ${ok}` : `✓ piłki rozgrywek: ${ok} sprawdzeń, lig ${ligi.size}, błędy: 0`); process.exit(zle ? 1 : 0);
