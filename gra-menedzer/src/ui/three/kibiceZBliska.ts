@@ -8,7 +8,7 @@ import { dnaTla } from "../../engine/dna";
 import { plecTla, wiekKibicaZUlamka, wiekTla } from "../../engine/generatorStarzenia/tlo";
 import { ubiorOsoby } from "../ubiorOsob";
 import { postacZUbioru } from "./osoby3d";
-import { morfyMimiki } from "./twarzParametry";
+import { morfyMimiki, parametryTwarzy } from "./twarzParametry";
 import { klatkaRig } from "./pilkarzModel";
 import { wDlonZacisnieta } from "./srodkiPirotechniczne3d";
 import { naGlowie, gestZgiety, pochyl, animuj, stworzPostac, type Postac } from "./zawodnik3d";
@@ -90,12 +90,12 @@ function materialNaTrybunie(m: THREE.Material, d: DaneMaterialuKibica, przygas: 
   const ud = m.userData; m.userData = {}; const k = m.clone(); m.userData = ud; k.userData = ud; { const dm = (m as { defines?: Record<string, unknown> }).defines; if (dm) (k as { defines?: Record<string, unknown> }).defines = { ...dm }; } /* MeshStandardMaterial.copy gubi własne defines (SKORA_4K): shader skóry się nie kompilował — czarna hala */ { const c = (k as THREE.MeshStandardMaterial).color; if (c) c.setRGB(c.r * Math.sqrt(przygas.r), c.g * Math.sqrt(przygas.g), c.b * Math.sqrt(przygas.b)); } // pierwiastek: materiał postaci jest ciemniejszy od Lamberta tłumu
   k.onBeforeCompile = (s, r) => { m.onBeforeCompile(s, r); s.uniforms.uCienB = U_CIEN; s.uniforms.uNocWysB = d.uNocWys; s.uniforms.uRozblB = d.uRozbl;
     s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nuniform float uCienB; uniform float uNocWysB; uniform float uRozblB;").replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n" + GLSL_SWIATLO_ROZPROSZONE("(uCienB + vec3(1.0, 0.96, 0.9) * uRozblB * uNocWysB * 0.9)"));
-    if (!gora) return; for (const n of ["uKlub1", "uKlub2", "uGosc1", "uGosc2"]) s.uniforms[n + "B"] = d.barwy[n]; // warstwy ubioru z DNA — ten sam wzór co w bryle tłumu (ubiorKibicow.GLSL_WARSTWY)
+    if (!gora) return; for (const n of ["uKlub1", "uKlub2", "uGosc1", "uGosc2"]) s.uniforms[n + "B"] = d.barwy[n]; s.uniforms.uNadr = d.barwy.uNadr; // warstwy ubioru z DNA — ten sam wzór co w bryle tłumu (ubiorKibicow.GLSL_WARSTWY)
     s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nattribute vec4 aOs; varying vec4 vOs; varying vec3 vSp; varying float vPrz;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvOs = aOs; vSp = position; vPrz = normal.z;\n{ float ty = fract(aOs.x * 41.3), tu = smoothstep(0.55, 0.8, ty), rk = step(0.215, abs(position.x)), tal = exp(-pow((position.y - 1.16) / 0.13, 2.0)) * (1.0 - rk); transformed.x *= 1.0 + tal * (0.08 + 0.14 * tu); transformed.z += tal * max(0.0, normal.z) * (0.015 + 0.08 * tu); transformed += normal * 0.006; } // talia i brzuch jak w bryle tłumu");
     s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec4 vOs; varying vec3 vSp; varying float vPrz; uniform vec3 uKlub1B; uniform vec3 uKlub2B; uniform vec3 uGosc1B; uniform vec3 uGosc2B;\n${GLSL_WARSTWY}`)
       .replace("#include <alphatest_fragment>", `#include <alphatest_fragment>
 #ifdef USE_COLOR
-{ float osB = (0.9 + 0.2 * fract(vOs.x * 5.9 + vOs.y * 3.1)) * 0.86, rekB = step(0.215, abs(vSp.x)); vec3 podst = max(vColor.rgb, vec3(0.004)), wz = goraKibica(podst, mix(uKlub1B, uGosc1B, vOs.w) * osB, mix(uKlub2B, uGosc2B, vOs.w) * osB, vOs.z, vec2(rekB > 0.5 ? 0.45 : vSp.x / 0.4, (vSp.y - 1.0) / 0.6 - 0.5), vPrz, rekB, vOs.x, vOs.y); diffuseColor.rgb = wz * dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)) / dot(podst, vec3(0.3, 0.6, 0.1)); } // jasnością (nie kanałami): biel na granatowej koszulce wychodziła błękitna
+{ gNadr = vOs.w; float osB = (0.9 + 0.2 * fract(vOs.x * 5.9 + vOs.y * 3.1)) * 0.86, rekB = step(0.215, abs(vSp.x)); vec3 podst = max(vColor.rgb, vec3(0.004)), wz = goraKibica(podst, mix(uKlub1B, uGosc1B, vOs.w) * osB, mix(uKlub2B, uGosc2B, vOs.w) * osB, vOs.z, vec2(rekB > 0.5 ? 0.45 : vSp.x / 0.4, (vSp.y - 1.0) / 0.6 - 0.5), vPrz, rekB, vOs.x, vOs.y); diffuseColor.rgb = wz * dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)) / dot(podst, vec3(0.3, 0.6, 0.1)); } // jasnością (nie kanałami): biel na granatowej koszulce wychodziła błękitna
 #endif`); };
   const kl = m.customProgramCacheKey.bind(m); k.customProgramCacheKey = () => `${kl()}|trybuna${gora ? 'G' : ''}`; return k;
 }
@@ -196,7 +196,7 @@ export function kibiceZBliska(obiekt: THREE.Object3D, rodzic: THREE.Object3D, o:
 
   const zbuduj = (nr: number) => {
     if (!zrodla.length) return; const hex = (n: string) => `#${(zrodla[0].d.barwy[n]?.value as THREE.Color | undefined)?.getHexString() ?? "f2f2f2"}`, barwyKl: [string, string] = [hex("uKlub1"), hex("uKlub2")], kob = nr % 3 === 1, lato = U_UBIOR.uLato.value > 0.5, /* odcień przygaszenia tłumu w hali (hala3d) */ przygas = (zrodla[0].im.material as THREE.MeshLambertMaterial).color, pK = progKurtki(U_UBIOR.uZima.value), kurtka = pK > 0.92 || (pK > 0.08 && nr % 2 === 0), czapka = fr(nr * 0.618 + 0.21) < U_UBIOR.uCzapki.value;
-    let i = nr * 40, dna = dnaTla("kibic", `${o.klucz}:zbliska`, i); const wk0 = WIEK_WARIANTU[nr % WIEK_WARIANTU.length]; while (((plecTla(dna, "kibic") === "K") !== kob || wiekTla(dna, "kibic") < wk0[0] || wiekTla(dna, "kibic") > wk0[1]) && i < nr * 40 + 900) dna = dnaTla("kibic", `${o.klucz}:zbliska`, ++i); const wiek = wiekTla(dna, "kibic");
+    let i = nr * 40, dna = dnaTla("kibic", `${o.klucz}:zbliska`, i); const lysina = (d: number) => { if (kob) return nr % 18 === 6 || nr % 18 === 11; const t = parametryTwarzy({ dna: d, rola: "kibic", seed: `zbliska-${o.klucz}-${nr}` }); return t.fryzura === 3 || t.fryzura === 1 || !t.fryzura3d || t.lysina > 0.35; }; /* ogoleni i łysi: najwyżej dwóch z osiemnastu */ const wk0 = WIEK_WARIANTU[nr % WIEK_WARIANTU.length]; while (((plecTla(dna, "kibic") === "K") !== kob || wiekTla(dna, "kibic") < wk0[0] || wiekTla(dna, "kibic") > wk0[1] || lysina(dna) !== (nr % 18 === 6 || nr % 18 === 11)) && i < nr * 40 + 3000) dna = dnaTla("kibic", `${o.klucz}:zbliska`, ++i); const wiek = wiekTla(dna, "kibic");
     const id = `zbliska-${o.klucz}-${nr}`, u = ubiorOsoby("kibic", id, { temp: kurtka ? -2 : 22, barwy: barwyKl } as never);
     Object.assign(u, { koszulka: "#ffffff", dodatek: "#ffffff", spodnie: "#ffffff", buty: "#ffffff", dlugiRekaw: kurtka, czapka: null, szalik: false });
     // nakrycie głowy i szalik: pięć krojów czapek (jak w bryle tłumu), kolory klubu i zwykłe; założone niżej, już na postaci

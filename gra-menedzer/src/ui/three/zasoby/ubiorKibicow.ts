@@ -91,9 +91,21 @@ export function ubiorKibica(dna: number, k1: string, k2: string, o: { gosc?: boo
   return { koszulka, kurtka };
 }
 
+/** Nadruk koszulek klubu: górny pas — gospodarze, dolny — goście; po lewej nazwa klubu (maska), po prawej herb. Bez danych — pusty (koszulka gładka). */
+let _pusty: THREE.Texture | null = null;
+const pustyNadruk = (): THREE.Texture => (_pusty ??= (() => { const t = new THREE.DataTexture(new Uint8Array(4), 1, 1); t.needsUpdate = true; return t; })());
+export function teksturaNadrukow(o: { dom: { tekst: string; herb?: string; barwy: [string, string] }; gosc: { tekst: string; herb?: string; barwy: [string, string] } }): THREE.Texture {
+  const c = document.createElement("canvas"); c.width = 1024; c.height = 512; const x = c.getContext("2d")!, t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  [o.dom, o.gosc].forEach((q, w) => { const Y = w * 256, n = q.tekst.toUpperCase(); x.fillStyle = "#ffffff"; x.textAlign = "center"; x.textBaseline = "middle"; let px = 190; x.font = `900 ${px}px "Arial Black", Arial, sans-serif`; const m = x.measureText(n).width; if (m > 730) { px = Math.max(90, (px * 730) / m); x.font = `900 ${px}px "Arial Black", Arial, sans-serif`; } x.fillText(n, 384, Y + 134, 740);
+    // zanim wczyta się herb (albo gdy klub go nie ma): tarcza w barwach
+    x.save(); x.translate(896, Y + 128); x.beginPath(); x.moveTo(-84, -104); x.lineTo(84, -104); x.lineTo(84, 20); x.quadraticCurveTo(74, 88, 0, 116); x.quadraticCurveTo(-74, 88, -84, 20); x.closePath(); x.fillStyle = q.barwy[1]; x.fill(); x.lineWidth = 12; x.strokeStyle = q.barwy[0]; x.stroke(); x.restore();
+    if (q.herb) { const im = new Image(); im.onload = () => { const s = 236 / Math.max(im.width, im.height, 1); x.clearRect(772, Y + 4, 252, 248); x.drawImage(im, 896 - (im.width * s) / 2, Y + 128 - (im.height * s) / 2, im.width * s, im.height * s); t.needsUpdate = true; }; im.src = q.herb; } });
+  return t;
+}
+
 /** Uniformy barw materiału kibiców (per stadion): uKlub1/2 — gospodarze, uGosc1/2 — sektor gości. */
 export function uniformyBarw(k1: string, k2: string, g?: [string, string]): Record<string, THREE.IUniform> {
-  return { uKlub1: { value: new THREE.Color(k1) }, uKlub2: { value: new THREE.Color(k2) }, uGosc1: { value: new THREE.Color(g?.[0] ?? k2) }, uGosc2: { value: new THREE.Color(g?.[1] ?? k1) } };
+  return { uKlub1: { value: new THREE.Color(k1) }, uKlub2: { value: new THREE.Color(k2) }, uGosc1: { value: new THREE.Color(g?.[0] ?? k2) }, uGosc2: { value: new THREE.Color(g?.[1] ?? k1) }, uNadr: { value: pustyNadruk() } };
 }
 
 /** Deklaracje GLSL fragmentu (uniformy ubioru i barw). */
@@ -158,6 +170,8 @@ export function rozroznijSasiadow(t: TlumUbiory): number {
 }
 /** GLSL: `l` — miejsce na tułowiu (x: −0,5…0,5 w poprzek, y: −0,5 biodra … 0,5 szyja), `nz` — przód (+) / tył (−), `rek` 1 = rękaw. */
 export const GLSL_WARSTWY = /* glsl */ `
+uniform sampler2D uNadr; float gNadr = 0.0; // gNadr: 0 gospodarze, 1 goście (ustawia wywołujący)
+vec4 nadrukK(vec2 q, float herb) { q = clamp(q, 0.004, 0.996); return texture2D(uNadr, vec2(herb > 0.5 ? 0.75 + q.x * 0.25 : q.x * 0.75, (1.0 - gNadr + q.y) * 0.5)); }
 float cyfraK(int c, vec2 p) { if (p.x < 0.0 || p.x >= 1.0 || p.y < 0.0 || p.y >= 1.0) return 0.0; int m = c == 0 ? 31599 : c == 1 ? 9362 : c == 2 ? 29671 : c == 3 ? 31207 : c == 4 ? 18925 : c == 5 ? 31183 : c == 6 ? 31689 : c == 7 ? 18727 : c == 8 ? 31727 : 18927; return float((m >> (int(p.y * 5.0) * 3 + int(p.x * 3.0))) & 1); }
 vec3 goraKibica(vec3 c, vec3 k1, vec3 k2, float kurtka, vec2 l, float nz, float rek, float ind, float vD) {
   float ax = abs(l.x), przod = step(0.2, nz), tyl = step(nz, -0.2), sz = fract(ind * 23.7 + vD * 2.9), od = fract(ind * 83.9 + vD * 13.1); vec3 z = c; float jas = dot(c, vec3(0.3, 0.6, 0.1));
@@ -168,8 +182,10 @@ vec3 goraKibica(vec3 c, vec3 k1, vec3 k2, float kurtka, vec2 l, float nz, float 
       if (a < 0.2) w = step(0.5, fract(l.x * (3.0 + floor(sz * 4.0)) + 0.25)) * (1.0 - rek); else if (a < 0.34) w = step(0.5, fract(l.y * (2.5 + floor(sz * 4.0)))); else if (a < 0.44) w = step(0.0, l.x); else if (a < 0.54) w = step(abs(l.y - l.x * 0.9), 0.07 + 0.05 * sz) * przod; else if (a < 0.66) w = max(step(0.24 + 0.1 * sz, l.y), rek);
       c = mix(c, mix(dr, dr * 0.6, step(0.75, od) * 0.5), w); float jd = dot(c, vec3(0.3, 0.6, 0.1)); vec3 kn = a < 0.44 ? (dot(k1 + k2, vec3(0.3, 0.6, 0.1)) > 0.7 ? vec3(0.02) : vec3(0.9)) : jd > 0.25 ? vec3(0.02) : vec3(0.85);
       if (tyl > 0.5 && rek < 0.5) { int n = 1 + int(fract(ind * 37.9 + vD * 11.3) * 98.99); vec2 q = vec2(-l.x, 0.2 - l.y) / vec2(0.15, 0.36); // plecy: numer, nad nim nazwisko
-        float cy = n < 10 ? cyfraK(n, q + vec2(0.5, 0.0)) : max(cyfraK(n / 10, q + vec2(1.1, 0.0)), cyfraK(n - n / 10 * 10, q - vec2(0.1, 0.0))); cy = max(cy, step(abs(l.y - 0.275), 0.022) * step(ax, 0.12 + 0.12 * sz) * step(0.3, fract(l.x * 23.0 + od))); c = mix(c, kn, cy); }
-      if (przod > 0.5 && rek < 0.5) c = mix(c, kn, max(step(abs(l.y - 0.1), 0.035) * step(ax, 0.17 + 0.08 * od) * step(0.25, fract(l.x * 17.0 + sz)), step(length(vec2(l.x - 0.2, (l.y - 0.27) * 1.3)), 0.036))); // sponsor i herb
+        float cy = n < 10 ? cyfraK(n, q + vec2(0.5, 0.0)) : max(cyfraK(n / 10, q + vec2(1.1, 0.0)), cyfraK(n - n / 10 * 10, q - vec2(0.1, 0.0))); { vec2 qn = vec2(-l.x / 0.5 + 0.5, (l.y - 0.285) / 0.085 + 0.5); if (abs(qn.x - 0.5) < 0.5 && abs(qn.y - 0.5) < 0.5) cy = max(cy, nadrukK(qn, 0.0).a); } c = mix(c, kn, cy); }
+      if (przod > 0.5 && rek < 0.5) { vec2 qn = vec2(l.x / 0.66 + 0.5, (l.y - 0.07) / 0.14 + 0.5), qh = vec2((l.x - 0.2) / 0.19 + 0.5, (l.y - 0.265) / 0.125 + 0.5); // nazwa klubu na piersi i herb na sercu
+        if (abs(qn.x - 0.5) < 0.5 && abs(qn.y - 0.5) < 0.5) { float tn = nadrukK(qn, 0.0).a; vec3 obw = dot(kn, vec3(0.33)) > 0.4 ? vec3(0.02) : vec3(0.85); if (a < 0.44) c = mix(c, obw, smoothstep(0.02, 0.35, tn)); c = mix(c, kn, smoothstep(0.45, 0.6, tn)); }
+        if (abs(qh.x - 0.5) < 0.5 && abs(qh.y - 0.5) < 0.5) { vec4 th = nadrukK(qh, 1.0); c = mix(c, th.rgb, th.a); } }
     } else { float g = fract(ind * 131.7 + vD * 19.3);
       if (g < 0.38) { float n = floor(fract(ind * 47.1) * 4.0); vec3 kd = mix(kontr, vec3(0.6 * od, 0.12 + 0.3 * sz, 0.7 * (1.0 - od)), step(0.5, sz)); if (przod * (1.0 - rek) > 0.5) { float w = n < 1.0 ? step(length(l - vec2(0.0, 0.12)), 0.13) * step(0.07, length(l - vec2(0.03, 0.12))) : n < 2.0 ? step(abs(l.y - 0.12), 0.09) * step(ax, 0.19) * step(0.4, fract(l.y * 17.0)) : n < 3.0 ? step(length(vec2(l.x - 0.18, l.y - 0.24)), 0.035) : 0.0; c = mix(c, kd, w); } }
       else if (g < 0.58) { c = mix(c, kontr, max(step(0.435, l.y) * (1.0 - rek), przod * step(ax, 0.018) * step(0.22, l.y)) * 0.85); if (sz > 0.5) c = mix(c, mix(kontr, z, 0.35), step(abs(l.y - 0.05), 0.05 + 0.06 * od)); } // polo: kołnierz, plisa, czasem pas

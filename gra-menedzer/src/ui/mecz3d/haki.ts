@@ -28,6 +28,7 @@ export type HakOpcjiPostaci = (k: KontekstPostaci) => OpcjePostaci | undefined;
 export interface KontekstOtoczenia {
   scena: THREE.Scene; s: StanGry; m: MeczLive; /** grupa stadionu (trybuny, dach, otoczenie) */ stadion: THREE.Object3D;
   /** wymiary boiska w metrach (11 × 11 105 × 68; hala, plaża — z dyscypliny) */ boisko: { dl: number; sz: number };
+  /** 2.2.0: drużyny hali i plaży (nie ma ich w s.kluby) — nazwa i herb na koszulkach kibiców */ druzyny?: { nazwa: string; miasto?: string; herb?: string | null }[];
   profil: "lekki" | "pelny"; jakosc: number; noc: boolean; pogoda?: unknown; data?: Date; hala: boolean;
   /** scena powtórki akcji (druga MeczGrany3D nad meczem w MeczNaZywo / Analiza meczu) — bez dźwięku i ciężkiego otoczenia, mecz pod spodem już je ma */ powtorkaAkcji: boolean;
 }
