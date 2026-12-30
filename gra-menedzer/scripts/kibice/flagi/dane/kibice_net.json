@@ -1123,5 +1123,35 @@
   "mecz": "Wisła Płock - ŁKS Łódź",
   "data": "2019-08-31",
   "url": "https://www.kibice.net/galeria/1021-wisla-plock-lks-lodz.html"
+ },
+ "bt1": {
+  "mecz": "Puszcza Niepołomice - Podbeskidzie",
+  "data": "2026-08-29",
+  "url": "https://www.bielskatwierdza.net/galeria/on-tour/params/group/294650/"
+ },
+ "bt2": {
+  "mecz": "Podhale Nowy Targ - Podbeskidzie",
+  "data": "2025-11-16",
+  "url": "https://www.bielskatwierdza.net/galeria/on-tour/params/group/286362/"
+ },
+ "bt3": {
+  "mecz": "Podbeskidzie - Unia Skierniewice",
+  "data": "2026-09-20",
+  "url": "https://www.bielskatwierdza.net/galeria/sezon-20262027/params/group/295428/"
+ },
+ "bt4": {
+  "mecz": "Rekord Bielsko-Biała - Podbeskidzie",
+  "data": "2026-04-12",
+  "url": "https://www.bielskatwierdza.net/galeria/params/group/291125/"
+ },
+ "bt5": {
+  "mecz": "Podbeskidzie - Rekord Bielsko-Biała",
+  "data": "2025-09-28",
+  "url": "https://www.bielskatwierdza.net/galeria/params/group/284751/"
+ },
+ "wk1": {
+  "mecz": "Wieczysta Kraków - Chrobry Głogów (finał baraży)",
+  "data": "2026-05-31",
+  "url": "https://www.sportowetempo.pl/aktualnosci/artykul/60693_PILKA_NOZNA_Wieczysta_w_ekstraklasie_FOTO"
  }
 }
