@@ -1,6 +1,7 @@
 // Wpisy kibicowskie do relacji na żywo i transmisji: przed meczem (atmosfera, pogoda, wyjazd, relacja kibiców,
 // oprawy), w trakcie (reakcje na gole, przerwa, końcówka, protest, doping z danych lub szablonów), po meczu
 // (podziękowania pod sektorem albo gwizdy). Bezstanowe: decyzje z ziarna (mecz + minuta + liczba goli).
+import { relacjaKlubow } from "../kibiceRelacje/siec";
 import type { MeczLive } from "../meczNaZywo";
 import type { Klub, StanGry } from "../types";
 import { atmosferaMeczu } from "./atmosfera";
@@ -102,7 +103,7 @@ export function kibiceNaMinute(s: StanGry, m: MeczLive): WpisKibicow[] {
   if (!m.koniec && losDop < (tzD.sila > 0.3 ? 0.035 : 0.02)) {
     const goscie = gosci > 0 && L.szansa(m.zgodaMecz ? 0.5 : 0.3);
     const k = goscie ? kg : kd, r = goscie ? kd : kg;
-    const z = doping(L.pod("dop"), k, r, goscie ? slG : slD, (goscie ? tzG : tzD).rodzaj, { wynik: goscie ? -w : w, min: m.min, derby: rel === "derby", zgoda: rel === "zgoda" }, u);
+    const z = doping(L.pod("dop"), k, r, goscie ? slG : slD, (goscie ? tzG : tzD).rodzaj, { wynik: goscie ? -w : w, min: m.min, derby: rel === "derby", zgoda: rel === "zgoda", kosa: relacjaKlubow(s, k.id, r.id)?.typ === "kosa" }, u);
     const kto = m.zgodaMecz ? `Wspólna trybuna (dla ${D(k)})` : goscie ? "Klatka gości" : tzD.sila < 0.1 ? "Kibice przy barierce" : "Młyn";
     out.push({ min: m.min, sektor: goscie ? "gosci" : "gospodarzy", rodzaj: z.realny ? "przyspiewka" : "doping", tekst: `🎵 ${kto}: „${z.tekst}”` });
   }

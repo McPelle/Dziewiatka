@@ -6,7 +6,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { GLSL_STARZENIE_KIBICA } from "../../../engine/generatorStarzenia/tlo"; // generator starzenia: tłum — siwizna i łysina z wieku z DNA
-import { GLSL_UBIOR, GLSL_UBIOR_DEKL, U_UBIOR, uniformyBarw } from "./ubiorKibicow";
+import { GLSL_DOL_KIBICA, GLSL_UBIOR, GLSL_UBIOR_DEKL, U_UBIOR, uniformyBarw } from "./ubiorKibicow";
 import { KIBIC4K_DANE, KIBIC4K_GLOWA, KIBIC4K_N, KIBIC4K_T } from "./kibic4kDane"; // 2.1.20 (sesja 5): kibic z modelu postaci 4K // koszulka/kurtka/szalik/czapka — jak sylwetki z atlasu
 
 type V3 = [number, number, number];
@@ -106,6 +106,9 @@ vLat = uLatarki * step(fract(ind * 5.3), 0.33);
 `;
 
 const U_LOD = { value: 0 };
+/** 2.2.0: światło odbite od murawy pod dachem trybuny w dzień (0 nocą) — bez niego widownia w cieniu była prawie czarna; wspólne dla kibica z bliska, bryły
+ *  tłumu i sylwetki z atlasu. MODEL. */
+export const U_CIEN = { value: 0 };
 /** 2.2.0: dane materiału dla kibiców z bliska (three/kibiceZBliska): uniformy ruchu, nocne światło i promień, w którym rysuje ich model zawodnika. */
 export interface DaneMaterialuKibica { U: Record<string, { value: number }>; uBlisko: { value: number }; uNocWys: { value: number }; uRozbl: { value: number }; /** barwy gospodarzy (ubiorKibicow.uniformyBarw) */ barwy: Record<string, THREE.IUniform> }
 /**
@@ -118,7 +121,7 @@ export function materialKibica3D(U: Record<string, { value: number }>, barwy: Re
   const m = new THREE.MeshLambertMaterial({ color: 0xffffff }), uBlisko = { value: 0 };
   m.userData.kibic3d = { U, uBlisko, uNocWys: noc?.uNocWys ?? { value: 0 }, uRozbl: noc?.uRozbl ?? { value: 0 }, barwy } satisfies DaneMaterialuKibica;
   m.onBeforeCompile = (sh) => {
-    sh.uniforms.uBlisko = uBlisko; for (const k of Object.keys(U)) sh.uniforms[k] = U[k];
+    sh.uniforms.uBlisko = uBlisko; sh.uniforms.uCienK = U_CIEN; for (const k of Object.keys(U)) sh.uniforms[k] = U[k];
     sh.uniforms.uNocWys3 = noc?.uNocWys ?? { value: 0 }; sh.uniforms.uRozbl3 = noc?.uRozbl ?? { value: 0 };
     sh.uniforms.uLod = U_LOD; sh.uniforms.uZima = U_UBIOR.uZima; sh.uniforms.uCzapki = U_UBIOR.uCzapki; sh.uniforms.uLato = U_UBIOR.uLato; Object.assign(sh.uniforms, barwy);
     const un = Object.keys(U).map((k) => `uniform float ${k};`).join(" ");
@@ -134,12 +137,12 @@ ${GLSL_STARZENIE_KIBICA}
 ${un} uniform float uLod; uniform float uBlisko; uniform float uZima; uniform float uCzapki; uniform float uLato; varying float vBok; varying float vKob; varying float vYw3; varying float vInd; varying float vLat; varying float vGosc; flat varying float vCz; varying vec3 vNl; varying float vDna; varying float vYl; varying float vMlyn; varying vec3 vKurtka; varying vec2 vLok; // vCz bez przejść (flat): na styku szyi z głową przejście 0 → 4 malowało trójkąty kolorem spodni i butów`)
       .replace("#include <beginnormal_vertex>", `${GLSL_RUCH}
 // ręce w górze: przy wielkich emocjach (gol), w młynie w takt dopingu, przy latarkach telefonów (nie wszyscy)
-float rece = clamp(wstal * smoothstep(0.55, 0.85, em) * step(0.3, aDna.w) + (mlyn + wstal * 0.4) * dop * rytm * step(0.45, fract(ind * 3.7)) + vLat, 0.0, 1.0);
+float rece = clamp(wstal * smoothstep(0.55, 0.85, em) * step(0.3, aDna.w) + (mlyn + wstal * 0.4) * dop * rytm * step(0.45, fract(ind * 3.7)) + mlyn * step(fract(ind * 9.7), 0.55) * smoothstep(0.15, 0.6, sin(uCzas * (0.22 + 0.33 * fract(ind * 13.3)) + fz * 2.0)) + vLat, 0.0, 1.0); // młyn: ponad połowa co pewien czas z rękami w górze (każdy we własnym rytmie), reszta śpiewa z opuszczonymi
 vec3 objectNormal = normalize(mix(mix(normal, aN1, wstal), aN2, rece * wstal));
 // szyja i spód żuchwy (siatka 4K): normalne w dół / w głąb — tylko światło otoczenia (sine) dawało poszarpaną ciemną plamę pod
 // brodą; normalna odchylona ku górze i do przodu — szyja oświetlona jak twarz
 if (aCzL.x < 0.5 || (aCzL.x > 3.5 && aCzL.x < 4.5 && aCzL.z < -0.15)) objectNormal = normalize(objectNormal + vec3(0.0, 0.9, 0.6));
-vCz = aCzL.x; vNl = objectNormal; vMlyn = mlyn; vKurtka = aKurtka; vLok = aCzL.yz;`)
+vCz = aCzL.x; vNl = objectNormal; vMlyn = mlyn - 2.0 * step(aProg, -1.0); /* aProg ≤ −1: bojówka — stoi jak młyn, ale bez szalików i barw */ vKurtka = aKurtka; vLok = aCzL.yz;`)
       .replace("#include <begin_vertex>", `vec3 transformed = mix(mix(position, aP1, wstal), aP2, rece * wstal);
 // zimą ręka w rękawie kurtki: siatka 4K ma cienką rękę spod bufki krótkiego rękawa — w kurtce (ten sam próg co kurtkaKibica
 // w ubiorKibicow) ręka grubsza o warstwę ocieplenia, równo od barku do nadgarstka
@@ -152,7 +155,7 @@ vYl = transformed.y; vBok = (aCzL.x - 4.0) * 0.5; vKob = aKob; // bok głowy (oc
   float zimV = step(fract(ind * 7.31 + 0.13), uCzapki), daszV = (1.0 - zimV) * step(fract(vDna * 13.7 + 0.31), uLato > 0.5 ? 0.32 : 0.1);
   // sylwetka: kobiety węższe w barkach i talii, dłuższe włosy; brzuch u części starszych; dziecko — większa głowa względem ciała
   float wkV = wiekKibica(ind), dlV = aKob * step(0.3, fract(ind * 23.1)); vec3 glP = mix(mix(vec3(${KIBIC4K_GLOWA[0]}), vec3(${KIBIC4K_GLOWA[1]}), wstal), vec3(${KIBIC4K_GLOWA[2]}), rece * wstal);
-  if (aCzL.x > 0.9 && aCzL.x < 1.5) { transformed.x *= 1.0 - 0.09 * aKob * (aCzL.x < 1.2 ? 1.0 : smoothstep(-0.45, 0.3, aCzL.z));
+  if (aCzL.x > 0.9 && aCzL.x < 1.5) { transformed.x *= 0.93 - 0.09 * aKob * (aCzL.x < 1.2 ? 1.0 : smoothstep(-0.45, 0.3, aCzL.z));
     if (aCzL.x > 1.2) { float brz = (1.0 - 0.6 * aKob) * smoothstep(30.0, 60.0, wkV) * fract(ind * 41.3) * 0.075 * (1.0 - smoothstep(0.0, 0.32, abs(aCzL.z + 0.2))); transformed.z += brz * max(0.0, objectNormal.z);
       // kaptur bluzy / kurtki: fałda na karku
       float kapV = step(fract(ind * 13.7 + 0.2), 0.45) * step(fract(ind * 11.17 + 0.37), min(1.0, uZima * 1.06)); transformed += vec3(0.0, 0.012, -0.05) * kapV * step(0.36, aCzL.z) * step(aCzL.z, 0.46) * step(objectNormal.z, -0.2); } }
@@ -160,7 +163,7 @@ vYl = transformed.y; vBok = (aCzL.x - 4.0) * 0.5; vKob = aKob; // bok głowy (oc
     transformed = glP + (transformed - glP) * (1.0 + 0.2 * (1.0 - smoothstep(9.0, 15.0, wkV)) - 0.03 * aKob); }
   if (aCzL.x > 3.5 && aCzL.x < 4.5) { float strefa = max(step(0.16, aCzL.z), step(aCzL.y, -0.1) * step(-0.02, aCzL.z));
     transformed += objectNormal * strefa * (0.013 * zimV + 0.007 * daszV) + vec3(0.0, 0.012, 0.0) * zimV * step(0.38, aCzL.z); }
-  float szalV = step(fract(ind * 5.71 + 0.11), mix(0.07, 0.36, uZima) + mlyn * 0.3);
+  float szalV = step(fract(ind * 5.71 + 0.11), mix(0.07, 0.36, uZima) + mlyn * 0.3 - step(aProg, -1.0) * 0.7);
   if (aCzL.x < 0.5) transformed += objectNormal * (aCzL.z < 0.0 ? 0.03 : 0.0) * szalV; else if (aCzL.x > 1.2 && aCzL.x < 1.5) transformed += objectNormal * 0.014 * szalV * step(0.38, aCzL.z) * step(abs(aCzL.y), 0.22); }
 #endif
 ${noc?.realny ? `// pokrycie trybun (sesja 7): model kibica ma 1,5 m (skala atlasu sprzed poprawki) — na krzesełku czubek głowy 0,57 m nad siedziskiem,
@@ -181,11 +184,11 @@ if (uLod > 0.0 && distance(wpK.xyz, cameraPosition) > uLod * (0.8 + 0.4 * aDna.x
 if (uBlisko > 0.0 && distance(wpK.xyz, cameraPosition) < uBlisko) transformed = vec3(0.0); // 2.2.0: najbliżsi — model zawodnika (kibiceZBliska)
 #endif`);
     sh.fragmentShader = sh.fragmentShader
-      .replace("#include <common>", "#include <common>\nuniform float uNocWys3; uniform float uRozbl3; uniform float uLato; varying float vYw3; varying float vBok; varying float vKob;\nvarying float vInd; varying float vLat; varying float vGosc; flat varying float vCz; varying vec3 vNl; varying float vDna; varying float vYl; varying float vMlyn; varying vec3 vKurtka; varying vec2 vLok;\nvec3 lin(vec3 c) { return pow(c, vec3(2.2)); }\n" + GLSL_STARZENIE_KIBICA + GLSL_UBIOR_DEKL + GLSL_UBIOR)
+      .replace("#include <common>", "#include <common>\nuniform float uCienK; uniform float uNocWys3; uniform float uRozbl3; uniform float uLato; varying float vYw3; varying float vBok; varying float vKob;\nvarying float vInd; varying float vLat; varying float vGosc; flat varying float vCz; varying vec3 vNl; varying float vDna; varying float vYl; varying float vMlyn; varying vec3 vKurtka; varying vec2 vLok;\nvec3 lin(vec3 c) { return pow(c, vec3(2.2)); }\n" + GLSL_STARZENIE_KIBICA + GLSL_UBIOR_DEKL + GLSL_UBIOR + GLSL_DOL_KIBICA)
       .replace("#include <color_fragment>", `#include <color_fragment>
 // wygląd z DNA miejsca
 float d1 = vDna, d2 = fract(vDna * 7.13 + vInd), d3 = fract(vDna * 13.7 + 0.31), d4 = fract(vInd * 5.9 + vDna * 3.1);
-vec3 skora = lin(d1 < 0.36 ? vec3(0.96, 0.8, 0.69) : d1 < 0.74 ? vec3(0.9, 0.72, 0.58) : d1 < 0.97 ? vec3(0.8, 0.6, 0.46) : d1 < 0.99 ? vec3(0.62, 0.44, 0.32) : vec3(0.42, 0.29, 0.21)); // karnacja polskich trybun (engine/karnacja.ts): jasne, rzadko śniadsze, pojedynczo ciemne
+vec3 skora = lin(d1 < 0.36 ? vec3(0.86, 0.67, 0.55) : d1 < 0.74 ? vec3(0.8, 0.6, 0.48) : d1 < 0.97 ? vec3(0.71, 0.51, 0.39) : d1 < 0.99 ? vec3(0.62, 0.44, 0.32) : vec3(0.42, 0.29, 0.21)); // karnacja polskich trybun (engine/karnacja.ts): jasne, rzadko śniadsze, pojedynczo ciemne
 vec3 wlosy = lin(d2 < 0.28 ? vec3(0.08, 0.07, 0.06) : d2 < 0.55 ? vec3(0.22, 0.15, 0.1) : d2 < 0.7 ? vec3(0.42, 0.3, 0.18) : d2 < 0.8 ? vec3(0.75, 0.62, 0.4) : d2 < 0.9 ? vec3(0.62, 0.62, 0.6) : skora * 1.0);
 // generator starzenia (engine/generatorStarzenia/tlo.ts): wiek z DNA kibica (vInd = ułamek DNA, ten sam co budowaGra.osobaTla) —
 // siwienie i łysina rosną z wiekiem; dzieci i młodzież bez zmian
@@ -199,8 +202,8 @@ bool czapka = zimowa || d3 < (uLato > 0.5 ? 0.32 : 0.1); // 2.1.27 (G58): latem 
 vec3 kolCzapki = zimowa ? kolorCzapki(vInd, vGosc) : d3 < 0.05 ? barwa1(vGosc) : lin(vec3(0.12, 0.13, 0.15));
 float kurtka = kurtkaKibica(vInd, vMlyn), szal = szalikKibica(vInd, vMlyn);
 vec3 tulow = mix(vColor, vKurtka, kurtka) * (0.9 + 0.2 * d4);
-vec3 spodnie = lin(d4 < 0.45 ? vec3(0.2, 0.27, 0.42) : d4 < 0.75 ? vec3(0.09, 0.09, 0.1) : d4 < 0.9 ? vec3(0.32, 0.33, 0.35) : vec3(0.55, 0.48, 0.36));
-vec3 buty = (uLato > 0.5 && d3 > 0.55) ? skora * 0.95 : d2 > 0.6 ? lin(vec3(0.85)) : lin(vec3(0.08)); // 2.1.27 (G58): latem część w klapkach / boso (MODEL)
+vec3 spodnie = spodnieKibica(vInd, vDna, d4);
+vec3 buty = (uLato > 0.5 && d3 > 0.55) ? skora * 0.95 : butyKibica(vInd, vDna, d2); // 2.1.27 (G58): latem część w klapkach / boso (MODEL); kolory z ciągłej palety (ubiorKibicow)
 vec3 c = vColor; // góra: koszulka/kurtka (barwy klubu, sektor gości)
 if (vCz < 0.5) c = szal > 0.5 && vLok.y < 0.12 ? kolorSzalika(0.75, vGosc) * 0.92 : skora; // szyja owinięta szalikiem — jednolity zwój (prążki na kilku trójkątach szyi dawały poszarpane ciemne plamy pod brodą)
 else if (vCz < 1.05) c = tulow; // ramię (rękaw)
@@ -252,6 +255,7 @@ c *= (0.72 + 0.28 * clamp((vYl + 0.56) / 1.3, 0.0, 1.0)) * 1.12; // okluzja: nog
 diffuseColor.rgb = c;`)
       .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3(1.0, 0.97, 0.9) * vLat * step(4.5, vCz) * 3.0; // latarka telefonu w uniesionej dłoni\n" +
         // sesja 7: nocne światło trybuny jak u sylwetek z atlasu (stadion3d: dolne rzędy jaśniej, górny poziom ok. 0,45)
+        "totalEmissiveRadiance += diffuseColor.rgb * uCienK;\n" +
         "totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.96, 0.9) * uRozbl3 * uNocWys3 * mix(0.45, 1.0, 1.0 - smoothstep(3.0, 24.0, vYw3));");
   };
   m.customProgramCacheKey = () => "kibic3d" + (noc?.realny ? "R" : "");

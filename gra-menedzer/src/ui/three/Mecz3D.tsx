@@ -81,6 +81,7 @@ import { kadrTwarzy, OKNO_CIESZYNKI, PROG_KARNEGO } from "./twarzMeczu/zblizenia
 import { ustawCelWzroku } from "./twarzMeczu/twarzZywa"; // twarze: wzrok za piłką, LOD
 import { animuj, emocja, gest, gestZgiety, naGlowie, obrocDo, pochyl, skretGlowy, stworzPostac, stylPostaci, wDloni, wyglad3D, type Postac } from "./zawodnik3d";
 import { zwolnijWidok } from "./sprzatanie";
+import { zamaskowany } from "./zamaskowani3d";
 import { podlaczSilnik } from "./debugSilnika";
 import { ulepszObraz } from "./jakoscObrazu";
 import { nadajZdarzenie3D, type RodzajKopniecia3D } from "./zdarzenia3d"; // łatka 1.8: jedna szyna zdarzeń 3D → dźwięk i komentarz
@@ -825,10 +826,9 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
     const pirotechnicy: { p: Postac; raca: THREE.Mesh }[] = [];
     if (race && !ust.pusto) for (let i = 0; i < (ust.lekka ? 4 : 8); i++) {
       const os = postacSwiata(s, m.dom.klubId, "ultras", i, { rola: "kibic", kontekst: idM, nr: 100 + i, osoba: `piro-${idM}-${i}` }); // łatka 1.6.7: ultrasi gospodarzy — stali
-      const p = postacOsoby("pirotechnik", os.osoba ?? `piro-${idM}-${i}`, wOs, { dna: os.dna, budowa: os.budowa, seed: 700 + i, lysy: true, lekka: ust.lekka }, false); // kominiarka z ubioru osoby
-      const peleryna = new THREE.Mesh(new THREE.ConeGeometry(0.42, 1.1, 10, 1, true), new THREE.MeshLambertMaterial({ color: 0x18181c, side: THREE.DoubleSide })); peleryna.position.y = 1.35; if (p.rig) { const k = p.rig.korzen.getObjectByName("spine_03"); if (k) { peleryna.position.y = -0.1; k.add(peleryna); } else p.g.add(peleryna); } else { peleryna.position.y = 0.35; p.tulow.add(peleryna); }
-      const raca = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.35, 6), new THREE.MeshBasicMaterial({ color: 0xff2a10 })); wDloni(p, 0, raca, 0.08);
-      const blask = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 6), new THREE.MeshBasicMaterial({ color: 0xff5a1a, transparent: true, opacity: 0.9 })); blask.position.y = -0.2; raca.add(blask);
+      const p = zamaskowany(os.osoba ?? `piro-${idM}-${i}`, i, idM.length * 7 + idM.charCodeAt(0), wOs, { dna: os.dna, budowa: os.budowa, seed: 700 + i, lekka: ust.lekka }); // 2.2.0: zwykli ludzie w luźnych ubraniach (zamaskowani3d) — dotąd stożek zamiast peleryny
+      const raca = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.24, 8), new THREE.MeshBasicMaterial({ color: 0xb3261c })); wDloni(p, 0, raca, 0.05);
+      const blask = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffe2a0, transparent: true, opacity: 0.9 })); blask.position.y = 0.15; raca.add(blask);
       p.g.visible = false; scena.add(p.g); pirotechnicy.push({ p, raca: blask });
     }
     // akcje specjalne kibiców: dach trybuny, dron z flagą, balony z transparentem, płonąca kukła

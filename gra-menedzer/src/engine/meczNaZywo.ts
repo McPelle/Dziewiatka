@@ -6,6 +6,7 @@
 // • Zachodniopomorski ZPN — IV liga, okręgówka, A klasa 7, B klasa: zmiany powrotne bez limitu;
 // • Kujawsko-Pomorski ZPN — IV liga, okręgówka, A klasa 5, B klasa 7.
 // Po meczu wynik (gole, kartki, urazy, zmiany, kondycja) trafia do zwykłej kolejki jako „scenariusz" meczu.
+import { relacjaKlubow } from "./kibiceRelacje/siec";
 import { bezWypozyczonychOdRywala } from "./przepisyKadrowe/wypozyczenia";
 import { planZmian, zmianyWOknie } from "./silnikSymulacja/planZmian";
 import { DOLICZ, ustalDoliczony } from "./przepisyIfab/doliczony"; // Przepis 7.3 — jedna tabela z meczem symulowanym
@@ -552,7 +553,7 @@ function krokMinutyWew(s: StanGry, m: MeczLive): boolean {
     // prawdziwe przyśpiewki klubu (gdy są w danych), inaczej ogólny doping młyna; czasem odpowiada klatka gości
     const goscie = (m.zgodaMecz || (m.sektorGosci ?? 0) > 0 || m.komentarz.some((c) => c.tekst.startsWith("🧱"))) && rnd() < (m.zgodaMecz ? 0.5 : 0.35); // na meczu zgody — doping na zmianę dla obu drużyn
     const k = s.kluby[goscie ? m.gosc.klubId : m.dom.klubId], r = s.kluby[goscie ? m.dom.klubId : m.gosc.klubId];
-    const p = przyspiewka(k, r, { derby: m.bezp.derby, zgoda: !!m.komentarz.find((c) => c.tekst.startsWith("🤝")), wynik: goscie ? m.gg - m.gd : m.gd - m.gg });
+    const p = przyspiewka(k, r, { derby: m.bezp.derby, kosa: relacjaKlubow(s, k.id, r.id)?.typ === "kosa", zgoda: !!m.komentarz.find((c) => c.tekst.startsWith("🤝")), wynik: goscie ? m.gg - m.gd : m.gd - m.gg });
     if (p) m.komentarz.unshift({ min: tekstMinuty(m), typ: "kibice", tekst: `🎵 ${m.zgodaMecz ? `Wspólna trybuna (dla ${dopKlubu(k.nazwa)})` : goscie ? "Klatka gości" : "Młyn"}: „${p}”` });
     else if (!goscie && m.kultura?.dom.gniazdowy) m.komentarz.unshift({ min: tekstMinuty(m), typ: "kibice", tekst: okrzykMlyna(s.kluby[m.dom.klubId], m.kultura.dom, m.gd - m.gg) });
   }

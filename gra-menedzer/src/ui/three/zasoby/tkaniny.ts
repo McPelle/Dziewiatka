@@ -9,6 +9,7 @@ import { dodatekTSL } from "../renderer/zgodnosc"; // P16
 import { profilAktywny } from "../../jakosc4k/profil";
 import { WILGOC_SKORY } from "../skoraJednolita"; // 2.1.20: deszcz moczy też skórę (wspólny stan pogody)
 import { ladujTeksture } from "../../jakosc4k/ktx2"; // 2.1.18: tkaniny wysoki/4K z pliku (KTX2 lub WebP)
+import { GLSL_FALDY_4K, mapaFald, OKNO_FALD } from "../strojFaldy4k"; // grafika 4K: fałdy z symulacji tkaniny (koszulka, spodenki)
 import { TK_BRUD, TK_FALDY_N, TK_GETRY_N, TK_GETRY_ORM, TK_KOSZULKA_N, TK_KOSZULKA_ORM, TK_SPODENKI_N, TK_SPODENKI_ORM } from "./tkaninyDane";
 
 export type RodzajTkaniny = "koszulka" | "spodenki" | "getry";
@@ -87,19 +88,21 @@ export function nalozTkanine(m: THREE.Material, rodzaj: RodzajTkaniny, o: OpcjeT
   const stan: StanTkaniny = { napis, napisOn, brud: { value: 0 }, bloto: { value: 0 }, mokro: { value: 0 }, pot: { value: 0 }, piasek: { value: 0 } };
   ud.tkanina = stan;
   const brudTex = tekstura("brud", TK_BRUD, 1); stan.brudTex = brudTex; // też dla portu TSL (WebGPU)
-  const sila = { value: (o.faldy ?? 1) * (rodzaj === "getry" ? 0.35 : rodzaj === "spodenki" ? 0.55 : 1) }; // 2.1.11: spodenki gładsze (nie „pomięta satyna”)
-  const kosz = rodzaj === "koszulka" ? 1 : 0, spod = rodzaj === "spodenki" ? 1 : 0;
+  const sila = { value: (o.faldy ?? 1) * (rodzaj === "getry" ? 0.35 : rodzaj === "spodenki" ? 0.9 : 1) }; // 2.1.11: spodenki gładsze (nie „pomięta satyna”)
+  const kosz = rodzaj === "koszulka" ? 1 : 0, spod = rodzaj === "spodenki" ? 1 : 0, f4 = rodzaj === "getry" ? null : rodzaj;
   dodatekTSL(m); // P16: w WebGPU bez fałd, szwów i nadruku tkaniny
   const poprz = m.onBeforeCompile.bind(m), poprzKlucz = m.customProgramCacheKey.bind(m);
   m.onBeforeCompile = (sh, r) => {
     poprz(sh, r); ulepszTier(r);
+    sh.uniforms.uTkRuch = (m.userData.uTkRuch as { value: number } | undefined) ?? { value: 0.35 }; // ruch postaci 0–1: w staniu materiał prawie gładki, w biegu fałdy pełne
+    if (f4) { sh.uniforms.uTkFaldy4 = { value: mapaFald(f4) }; sh.uniforms.uTkOkno = { value: new THREE.Vector4(...OKNO_FALD[f4]) }; }
     sh.uniforms.uTkFaldy = { value: faldy }; sh.uniforms.uTkNapis = napis; sh.uniforms.uTkNapisOn = napisOn; sh.uniforms.uTkSila = sila;
     sh.uniforms.uTkBrudTex = { value: brudTex }; sh.uniforms.uTkBrud = stan.brud; sh.uniforms.uTkBloto = stan.bloto; sh.uniforms.uTkMokro = stan.mokro; sh.uniforms.uTkPot = stan.pot; sh.uniforms.uTkPiasek = stan.piasek;
     sh.vertexShader = sh.vertexShader
-      .replace("#include <common>", "#include <common>\nvarying vec3 vTkPoz; varying vec3 vTkNrm;")
-      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvTkPoz = position; vTkNrm = normal;");
+      .replace("#include <common>", "#include <common>\nvarying vec3 vTkPoz; varying vec3 vTkNrm; varying vec2 vTkUv;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvTkPoz = position; vTkNrm = normal; vTkUv = uv;");
     sh.fragmentShader = sh.fragmentShader
-      .replace("#include <common>", "#include <common>\nvarying vec3 vTkPoz; varying vec3 vTkNrm;\nuniform sampler2D uTkFaldy; uniform sampler2D uTkNapis; uniform float uTkNapisOn; uniform float uTkSila;\nuniform sampler2D uTkBrudTex; uniform float uTkBrud; uniform float uTkBloto; uniform float uTkMokro; uniform float uTkPot; uniform float uTkPiasek;")
+      .replace("#include <common>", "#include <common>\nvarying vec3 vTkPoz; varying vec3 vTkNrm; varying vec2 vTkUv; float tkBruzda = 0.5;\nuniform sampler2D uTkFaldy4; uniform vec4 uTkOkno; uniform float uTkRuch; uniform sampler2D uTkFaldy; uniform sampler2D uTkNapis; uniform float uTkNapisOn; uniform float uTkSila;\nuniform sampler2D uTkBrudTex; uniform float uTkBrud; uniform float uTkBloto; uniform float uTkMokro; uniform float uTkPot; uniform float uTkPiasek;")
       // kolor: szwy (lekkie zagłębienie — ciemniejsza linia) i nadruk sponsora — PO wzorze stroju (pasy/rękawy)
       .replace("#include <alphamap_fragment>", `#include <alphamap_fragment>
 // 2.1.20 (E2, mora): dzianina (oczko ~2 mm) wygaszana z odległością — gdy na piksel przypada ≥ ~1 teksel mapy (256 px na kafel),
@@ -166,7 +169,7 @@ roughnessFactor = mix(roughnessFactor, mix(0.9, 0.35, uTkMokro), tkBl); // błot
       .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
 normal = normalize(mix(nonPerturbedNormal, normal, tkBlisko)); // mora: splot tylko z bliska
 normal = normalize(mix(normal, nonPerturbedNormal, max(tkNadr * 0.85, tkBl * 0.7)));
-{
+${f4 ? GLSL_FALDY_4K : `{
   float ax = smoothstep(0.35, 0.85, abs(normalize(vTkNrm).x));
   vec2 fUv = vec2(mix(vTkPoz.x, vTkPoz.z, ax) * 2.6, vTkPoz.y * 2.1);
   // 2.1.18 (sesja 5: „bąble” na całym torsie ciała 4K): na koszulce fałdy TYLKO tam, gdzie robi je ciało (N1/N5/N9) —
@@ -181,11 +184,11 @@ normal = normalize(mix(normal, nonPerturbedNormal, max(tkNadr * 0.85, tkBl * 0.7
   mat3 tbnF = getTangentFrame(-vViewPosition, normal, fUv);
   vec3 fN = texture2D(uTkFaldy, fUv).xyz * 2.0 - 1.0; fN.xy *= w;
   normal = normalize(tbnF * fN);
-}`);
+}`}`);
     // mora: okluzja splotu (ORM.r) też wygaszana z odległością
-    sh.fragmentShader = sh.fragmentShader.replace("#include <aomap_fragment>", THREE.ShaderChunk.aomap_fragment.replace(/aoMapIntensity/g, "(aoMapIntensity * tkBlisko)"));
+    sh.fragmentShader = sh.fragmentShader.replace("#include <aomap_fragment>", THREE.ShaderChunk.aomap_fragment.replace(/aoMapIntensity/g, "(aoMapIntensity * tkBlisko)") + (f4 ? "\n{ float tkC = mix(1.0, smoothstep(-0.05, 0.62, tkBruzda), 0.75); reflectedLight.indirectDiffuse *= tkC; reflectedLight.directDiffuse *= mix(1.0, tkC, 0.55); }" : ""));
   };
-  m.customProgramCacheKey = () => poprzKlucz() + "|tk6-" + rodzaj;
+  m.customProgramCacheKey = () => poprzKlucz() + "|tk8-" + rodzaj;
   m.needsUpdate = true;
   ustawSponsora(m, o.sponsor); ustawStanStroju(m, o);
 }

@@ -726,7 +726,7 @@ Zrzuty: `node scripts/futsalPlaza3d/zrzutHali.mjs --zblizenia` (2 zawodników z 
 | Okulary sportowe, ochraniacze miękkie, rękawice — dozwolone (Law 4.4) | nie występują (dozwolone, nie obowiązkowe) | ✓ | to samo; czapka bramkarza dozwolona | ✓ |
 | Opaski elastyczne na stopach, bez zakrycia pięty i palców (Beach Law 4.4; PZPN 2026: „w miękkich ściągaczach”) | — | — | nie występują (dozwolone) | ✓ |
 | Sędziowie: wyposażenie Law 6 (gwizdek, kartki, notes, zegarek), bez biżuterii; strój i obuwie — przepisy milczą (plaża boso: praktyka BSWW = MODEL) | brak sędziów w scenie hali (odgrywaczFP bez sędziów) | ✗ (sesja 4) | brak | ✗ (sesja 4) |
-| Piłka: futsal rozmiar 4, obwód 62–64 cm, 400–440 g, odbicie z 2 m 50–65 cm (Law 2); plaża obwód 68–70 cm, 0,375–0,6 atm | profil: r 0,1003 m, 0,42 kg, e 0,53 | ✓ | profil: obwód 69 cm, 0,42 kg, e 0,2 (MODEL) | ✓ |
+| Piłka: futsal rozmiar 4, obwód 62–64 cm, 400–440 g, odbicie z 2 m 50–65 cm (Law 2); plaża obwód 68–70 cm, 0,4–0,6 atm | profil: r 0,1003 m, 0,42 kg, e 0,53 | ✓ | profil: obwód 69 cm, 0,42 kg, e 0,2 (MODEL) | ✓ |
 
 Co z ✗: boso na plaży i brak getrów — kod sesji 5 (93b7484fc) wejdzie przy scaleniu łatki; opaska kapitana i sędziowie w scenie hali / plaży — zgłoszone sesji 4 (scena) i sesji 5 (opaska na ciele 4K).
 

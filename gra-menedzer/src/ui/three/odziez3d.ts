@@ -55,7 +55,7 @@ interface Powloka { pos: Float32Array; nor: Float32Array; idx: number[]; /** 0 t
 const K = 4, gotowe = new WeakMap<THREE.BufferGeometry, Map<KrojOdziezy, Powloka | null>>();
 type Cialo = { m: THREE.SkinnedMesh; P: THREE.BufferAttribute; N: THREE.BufferAttribute }[];
 const cialo = (rig: Rig): Cialo => ["Koszulka", "Spodnie", "Skora", "Przedramie", "Dlonie"].flatMap((c) => { const m = czesciSiatki(rig, [c])[0] as THREE.SkinnedMesh | undefined; if (!m?.isSkinnedMesh) return [];
-  const g = (m.geometry.userData?.zrodloP21 as THREE.BufferGeometry | undefined) ?? m.geometry; return [{ m, P: (g.userData?.przedLuzem ?? g.getAttribute("position")) as THREE.BufferAttribute, N: g.getAttribute("normal") as THREE.BufferAttribute }]; });
+  const g = (m.geometry.userData?.zrodloP21 as THREE.BufferGeometry | undefined) ?? m.geometry; return [{ m, P: g.getAttribute("position") as THREE.BufferAttribute, N: g.getAttribute("normal") as THREE.BufferAttribute }]; });
 
 /** Punkty ciała z normalną na zewnątrz (warstwy wewnętrzne koszulki odpadają — normalna do osi). */
 function punkty(C: Cialo): number[][] {

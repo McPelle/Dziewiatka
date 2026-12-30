@@ -4,6 +4,11 @@
 // budowlany, kominiarka) i rekwizyty roli (aparat, telefon, megafon, raca, piłka, radio). Mecz, konferencja, losowanie, ceremonie,
 // budowa stadionu i menu wołają TO SAMO — LOD (sylwetka z daleka) jest wspólny dla wszystkich postaci w scenie.
 import * as THREE from "three";
+import { luzneCzesci } from "./luzneUbranie";
+import { koloryOdziezy, odcienSpodni, zalozOdziez } from "./odziez3d";
+import { rynsztunek } from "./rynsztunek3d";
+import { lzejszaOdziez } from "./lzejszaOdziez";
+import { kolorWierzchuLod } from "./wierzchLod";
 import { stworzPostac, naGlowie, wDloni, type Postac } from "./zawodnik3d";
 import { dodajCzapkeISzalik } from "../ubiorSztabu3d";
 import { opcjePostaciOsoby, ubiorOsoby, SKALA_DZIECKA, type RolaOsobyTla, type UbiorOsoby, type WarunkiOsoby } from "../ubiorOsob";
@@ -30,7 +35,11 @@ function nakrycie(u: UbiorOsoby): THREE.Object3D | null {
     const otok = new THREE.Mesh(geo("czapkaPO", () => new THREE.CylinderGeometry(0.112, 0.112, 0.025, 16)), std("#0d0d0d")); otok.position.y = 0.0; g.add(otok);
     const daszek = new THREE.Mesh(geo("czapkaPD", () => new THREE.BoxGeometry(0.16, 0.01, 0.08)), std("#0d0d0d", { roughness: 0.3 })); daszek.position.set(0, -0.005, 0.12); g.add(daszek);
   } else if (u.czapka === "kominiarka") {
-    const k = new THREE.Mesh(geo("kaptur", () => new THREE.SphereGeometry(0.17, 12, 10).scale(1.05, 1.15, 1.1)), std(u.kolorCzapki, { roughness: 1 })); k.position.y = -0.12; g.add(k);
+    // 2.2.0: dzianina przylega do głowy i szyi, z otworem na oczy (dotąd gładka kula zakrywająca całą głowę)
+    const k = new THREE.Mesh(geo("kaptur", () => { const b = new THREE.SphereGeometry(1, 28, 26).scale(0.1, 0.157, 0.137), P = b.getAttribute("position"), I = b.index!, w: number[] = [];
+      for (let t = 0; t < I.count; t += 3) { const s = [0, 1, 2].map((q) => { const i = I.getX(t + q); return [P.getX(i), P.getY(i), P.getZ(i)]; }), y = (s[0][1] + s[1][1] + s[2][1]) / 3, x = Math.abs(s[0][0] + s[1][0] + s[2][0]) / 3, z = (s[0][2] + s[1][2] + s[2][2]) / 3; if (!(z > 0.05 && x < 0.062 && y > -0.026 && y < 0.02)) w.push(I.getX(t), I.getX(t + 1), I.getX(t + 2)); }
+      b.setIndex(w); return b; }), mat(`kominiarka${u.kolorCzapki}`, () => new THREE.MeshStandardMaterial({ color: u.kolorCzapki, roughness: 1, side: THREE.DoubleSide }))); k.position.set(0, -0.053, 0.024); g.add(k);
+    const sz = new THREE.Mesh(geo("kominiarkaSz", () => new THREE.CylinderGeometry(0.08, 0.092, 0.17, 20, 1, true)), k.material); sz.position.set(0, -0.175, -0.012); g.add(sz);
   } else return null;
   return g;
 }
@@ -42,30 +51,34 @@ const PAS_KAMIZELKI = { gora: 1.12, dol: 0.9, seg: 28, odstep: 0.008 } as const;
 /** Materiał pasa: dolna część rysowana o 4,5 cm bliżej kamery (sama głębia) — udo w kroku nie przebija kamizelki; druga strona bioder ją zasłania. */
 const matPasa = (kolor: string) => mat(`pas${kolor}`, () => { const m = new THREE.MeshStandardMaterial({ color: kolor, roughness: 0.85, side: THREE.DoubleSide });
   m.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\n{ vec4 blizej = projectionMatrix * ( mvPosition + vec4( 0.0, 0.0, 0.045 * smoothstep( 1.06, 0.99, position.y ), 0.0 ) ); gl_Position.z = blizej.z / blizej.w * gl_Position.w; }"); }; m.customProgramCacheKey = () => "pasKamizelki"; return m; });
-function dolKamizelki(p: Postac, kolor: string): void {
-  const r = p.rig; if (!r) return; let wz: THREE.SkinnedMesh | undefined; const C = PAS_KAMIZELKI, ys = [C.gora, 1.05, 0.98, C.dol], OKNO = [0.022, 0.05, 0.06, 0.075], R = ys.map(() => new Float32Array(C.seg)), ost = ys.length - 1;
+/** Luźny dół bluzy albo peleryny (ta sama metoda co dół kamizelki): `dol` — wysokość brzegu, `luz` — odstęp od ciała. */
+export function dolLuzny(p: Postac, kolor: string, o: { dol: number; luz: number; rough: number }): void { dolKamizelki(p, kolor, o); }
+function dolKamizelki(p: Postac, kolor: string, luzny?: { dol: number; luz: number; rough: number }): void {
+  const r = p.rig; if (!r) return; let wz: THREE.SkinnedMesh | undefined; const C = luzny ? { ...PAS_KAMIZELKI, gora: 1.37, seg: 36, dol: luzny.dol, odstep: luzny.luz } : PAS_KAMIZELKI, ys = luzny ? [C.gora, 1.29, 1.19, 1.09, (1.09 + C.dol) / 2, C.dol] : [C.gora, 1.05, 0.98, C.dol], OKNO = luzny ? [0.03, 0.04, 0.05, 0.05, 0.07, 0.07] : [0.022, 0.05, 0.06, 0.075], R = ys.map(() => new Float32Array(C.seg)), ost = ys.length - 1;
   const pkt: [number, number, number][] = [], v = new THREE.Vector3();
   r.korzen.traverse((o) => { const m = o as THREE.SkinnedMesh; if (!m.isSkinnedMesh || (m.userData.czesc !== "Koszulka" && m.userData.czesc !== "Spodenki")) return; if (m.userData.czesc === "Koszulka") wz ??= m;
     const P = m.geometry.getAttribute("position"), M = m.geometry.morphAttributes.position, w = m.morphTargetInfluences;
-    for (let i = 0; i < P.count; i++) { const y0 = P.getY(i); if (y0 < C.dol - 0.05 || y0 > C.gora + 0.05 || Math.abs(P.getX(i)) > 0.26) continue; v.fromBufferAttribute(P, i);
+    for (let i = 0; i < P.count; i++) { const y0 = P.getY(i); if (y0 < C.dol - 0.05 || y0 > C.gora + 0.05 || Math.abs(P.getX(i)) > (luzny ? 0.2 : 0.26)) continue; v.fromBufferAttribute(P, i);
       if (M && w) for (let j = 0; j < M.length; j++) { const x = w[j]; if (x) { v.x += x * M[j].getX(i); v.y += x * M[j].getY(i); v.z += x * M[j].getZ(i); } } pkt.push([v.x, v.y, v.z]); } });
   const kosc = wz?.skeleton.bones.findIndex((b) => b.name === "pelvis") ?? -1; if (!wz || kosc < 0 || pkt.length < 40) return;
   let z0 = 0; { let a = 9, b = -9; for (const q of pkt) { a = Math.min(a, q[2]); b = Math.max(b, q[2]); } z0 = (a + b) / 2; }
   for (const [x, y, z] of pkt) { const k = ((Math.round((Math.atan2(z - z0, x) / (2 * Math.PI)) * C.seg) % C.seg) + C.seg) % C.seg, d = Math.hypot(x, z - z0); ys.forEach((h, l) => { if (Math.abs(y - h) < OKNO[l]) R[l][k] = Math.max(R[l][k], d); }); }
   for (const t of R) { const s = [...t].filter((x) => x > 0), sr = s.reduce((a, b) => a + b, 0) / Math.max(1, s.length) || 0.17; for (let k = 0; k < C.seg; k++) if (!t[k]) t[k] = sr;
     for (let i = 0; i < 2; i++) { const k0 = t.slice(); for (let k = 0; k < C.seg; k++) t[k] = Math.max(k0[k], (k0[(k + 1) % C.seg] + k0[(k + C.seg - 1) % C.seg]) / 2); } }
+  if (luzny) for (let l = 1; l < R.length; l++) for (let k = 0; k < C.seg; k++) R[l][k] = Math.max(R[l][k], R[l - 1][k] * 0.985); // materiał zwisa z klatki piersiowej, nie wcina się w talię
+  const kp = luzny ? Math.max(kosc, wz.skeleton.bones.findIndex((b) => b.name === "spine_02")) : kosc;
   const pos: number[] = [], si: number[] = [], sw: number[] = [], idx: number[] = [];
-  ys.forEach((h, l) => { for (let k = 0; k < C.seg; k++) { const a = (k / C.seg) * 2 * Math.PI, d = R[l][k] + C.odstep + (l === ost ? 0.012 : l > 1 ? 0.005 : 0) - (l === 0 ? 0.012 : 0) /* górny brzeg schowany pod materiałem — bez widocznego progu */; pos.push(Math.cos(a) * d, h, z0 + Math.sin(a) * d); si.push(kosc, 0, 0, 0); sw.push(1, 0, 0, 0); } });
+  ys.forEach((h, l) => { for (let k = 0; k < C.seg; k++) { const a = (k / C.seg) * 2 * Math.PI, d = R[l][k] + (luzny ? (Math.sin(k * 2.4 + l * 0.7) * 0.009 + Math.sin(k * 1.1 - l * 1.9) * 0.007) * (l / ost) : 0) + C.odstep * (luzny ? l / ost : 1) + (l === ost ? 0.012 : l > 1 ? 0.005 : 0) - (l === 0 ? 0.012 : 0) /* górny brzeg schowany pod materiałem — bez widocznego progu */; pos.push(Math.cos(a) * d, h, z0 + Math.sin(a) * d); const wk = luzny ? Math.max(0, Math.min(1, (h - 1.05) / 0.2)) : 0; si.push(kosc, kp, 0, 0); sw.push(1 - wk, wk, 0, 0); } });
   for (let l = 0; l < ost; l++) for (let k = 0; k < C.seg; k++) { const a = l * C.seg + k, b = l * C.seg + ((k + 1) % C.seg), c = a + C.seg, d = b + C.seg; idx.push(a, b, c, b, d, c); }
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("skinIndex", new THREE.Uint16BufferAttribute(si, 4)); g.setAttribute("skinWeight", new THREE.Float32BufferAttribute(sw, 4)); g.setIndex(idx); g.computeVertexNormals();
-  const m = new THREE.SkinnedMesh(g, matPasa(kolor)); m.name = "dolKamizelki"; m.position.copy(wz.position); m.quaternion.copy(wz.quaternion); m.scale.copy(wz.scale); m.bind(wz.skeleton, wz.bindMatrix); m.bindMode = wz.bindMode;
+  const m = new THREE.SkinnedMesh(g, luzny ? mat(`dolLuzny${kolor}${luzny.rough}`, () => new THREE.MeshStandardMaterial({ color: kolor, roughness: luzny.rough, side: THREE.DoubleSide })) : matPasa(kolor)); m.name = "dolKamizelki"; m.position.copy(wz.position); m.quaternion.copy(wz.quaternion); m.scale.copy(wz.scale); m.bind(wz.skeleton, wz.bindMatrix); m.bindMode = wz.bindMode;
   m.userData.czesc = "DolKamizelki"; m.userData.wszystkieLod = true; m.frustumCulled = wz.frustumCulled; m.boundingSphere = wz.boundingSphere?.clone() ?? null; wz.parent!.add(m);
 }
 /** 2.2.0: napis kamizelki zawsze NA materiale — płaszczyzna liczona z modelu bez budowy osoby u tęższych zapadała się w plecy (połowa liter
- *  znikała). Przesunięta jest sama głębia (6 cm ku kamerze); druga strona tułowia (≥ 20 cm) nadal ją zasłania. */
+ *  znikała). Przesunięta jest sama głębia (10 cm ku kamerze); druga strona tułowia (≥ 20 cm) nadal ją zasłania. */
 function napisNaMateriale(p: Postac): void {
-  p.g.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !/^napisRoli/.test(m.name)) return; const mt = m.material as THREE.Material;
-    mt.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\n{ vec4 blizej = projectionMatrix * ( mvPosition + vec4( 0.0, 0.0, 0.06, 0.0 ) ); gl_Position.z = blizej.z / blizej.w * gl_Position.w; }"); };
+  p.g.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !/^napisRoli/.test(m.name)) return; const mt = m.material as THREE.Material; m.renderOrder = 3; /* po kamizelce (siatka półprzezroczysta) */
+    mt.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\n{ vec4 blizej = projectionMatrix * ( mvPosition + vec4( 0.0, 0.0, 0.1, 0.0 ) ); gl_Position.z = blizej.z / blizej.w * gl_Position.w; }"); };
     mt.customProgramCacheKey = () => "napisRoliBlizej"; mt.needsUpdate = true; });
 }
 
@@ -91,16 +104,23 @@ export interface OpcjeOsoby3D { dna?: number; budowa?: BudowaCiala; osoba?: stri
 /** Postać osoby z gotowego ubioru (komplet, skala, nakrycie głowy, szalik, rekwizyty w dłoniach). */
 export function postacZUbioru(u: UbiorOsoby, o: OpcjeOsoby3D = {}, rekwizyty = true): Postac {
   if (u.rola === "eskorta") return postacDziecka(u, o);
-  const p = stworzPostac({ ...o, ...opcjePostaciOsoby(u), nr: 0, seed: o.seed ?? 1, model: o.model ?? true } as Parameters<typeof stworzPostac>[0]);
+  const sluzby = (u.rola === "steward" || u.rola === "ochrona" || u.rola === "porzadkowy") && !!u.napis, podKam = u.dlugiRekaw ? u.dodatek : "#20252e";
+  const p = stworzPostac({ ...o, ...opcjePostaciOsoby(u), ...(sluzby ? { koszulka: podKam, dodatek: podKam, wzor: "jednolity" } : {}), nr: 0, seed: o.seed ?? 1, model: o.model ?? true } as Parameters<typeof stworzPostac>[0]);
   if (u.skala !== 1) p.g.scale.multiplyScalar(u.skala);
   p.g.userData.ubiorOsoby = u;
   if (u.czapka === "zimowa" || u.czapka === "z daszkiem" || u.szalik)
     dodajCzapkeISzalik(p, { czapka: u.czapka === "zimowa" || u.czapka === "z daszkiem" ? u.czapka : "brak", szalik: u.szalik, kolor: u.kolorCzapki, dodatek: u.barwyKlubu?.[1] ?? u.dodatek, barwyKlubu: u.barwyKlubu, pompon: true } as Parameters<typeof dodajCzapkeISzalik>[1]);
-  const n = nakrycie(u); if (n) naGlowie(p, n);
+  const prew = u.rola === "policjant" && u.czapka === "kask"; if (prew) rynsztunek(p, u.kolorCzapki, u.akcesoria.includes("tarcza"), !!o.lekka); // oddział prewencji
+  const n = prew ? null : nakrycie(u); if (n) naGlowie(p, n); if (u.czapka === "kominiarka" || prew) { const w: THREE.Object3D[] = []; p.g.traverse((o) => { if (o.userData.czesc === "WlosyKarty") w.push(o); }); for (const o of w) o.removeFromParent(); } // włosy pod dzianiną
   // 2.2.0: czapka, kask i szalik na każdym planie (jak czapka zawodnika) — na planie średnim osoba nagle była bez czapki
+  if (n && !n.name) n.name = "nakrycieGlowy";
   for (const nz of ["czapkaZimowa", "szalikSztabu", n?.name ?? ""]) if (nz) p.rig?.korzen.getObjectByName(nz)?.traverse((o) => { if ((o as THREE.Mesh).isMesh) o.userData.wszystkieLod = true; });
+  luzneCzesci(p, "spodnie"); if (u.kurtka) luzneCzesci(p, "bluza"); // 2.2.0: luźne spodnie zamiast obcisłych, kurtka odstaje od ciała
   if (u.napis) napisNaMateriale(p);
-  if (u.warstwy.includes("kamizelka")) dolKamizelki(p, u.koszulka);
+  // 2.2.0: służby — kamizelka jako osobna warstwa NA bluzie, kurtce albo ciemnej koszulce, luźne spodnie (odziez3d); dotąd obcisła żółta koszulka
+  const bryly = sluzby && zalozOdziez(p.rig, "znacznik", koloryOdziezy(u.koszulka, "#dfe3e6"), !!o.lekka); if (bryly) { if (u.dlugiRekaw) zalozOdziez(p.rig, "bluza", koloryOdziezy(u.dodatek, u.dodatek), !!o.lekka) /* także pod kurtkę: grubszy krój „kurtka” przebijał kamizelkę w pasie */; zalozOdziez(p.rig, "spodnie", koloryOdziezy(u.spodnie, odcienSpodni(u.spodnie)), !!o.lekka); }
+  if (bryly || prew) { lzejszaOdziez(p); p.g.userData.progBliski = prew ? 420 : 300; p.g.userData.scalonaZDaleka = true; if (bryly && p.rig) kolorWierzchuLod(p.rig.korzen, { tulow: u.koszulka, rekaw: podKam, dlugi: u.dlugiRekaw }); } // pełny model (90 tys. trójkątów) dopiero w dużym zbliżeniu
+  if (u.warstwy.includes("kamizelka") && !bryly) dolKamizelki(p, u.koszulka);
   if (u.marka) znakiOdziezyKlubu(p.rig, { marka: u.marka, kolor: u.koszulka }); // 2.1.26 (G10): komplet treningowy klubu z logo producenta
   if (rekwizyty) { let reka: 0 | 1 = 0; for (const a of u.akcesoria) { const r = rekwizyt(a, u); if (!r) continue; r.name = `rekwizyt-${a}`; wDloni(p, reka, r, a === "pilka" ? 0.05 : 0.06); reka = reka ? 0 : 1; } }
   return p;

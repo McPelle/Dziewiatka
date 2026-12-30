@@ -46,6 +46,9 @@ const POZIOMY = [
   { kol: "#5a720c", sheen: 0.04, sucho: 0.42, plamy: 0.5, lys: 1.35, chwasty: 0.55, krzywe: 0.32, farba: 0.6 },
   { kol: "#5f710c", sheen: 0.035, sucho: 0.46, plamy: 0.58, lys: 1.5, chwasty: 0.65, krzywe: 0.42, farba: 0.7 },
 ];
+/** Barwa darni murawy 4K (zasoby/murawa4k.ts, sceny meczu) wg poziomu ligi: naturalna zieleń życicy (niebieski ~⅕ zieleni) pod światło i krzywą
+ *  filmową swiatloMeczu / KompozytorTV — dawne wartości powyżej (prawie bez niebieskiego) dawały „neon” i zostają dla menu i podglądów. */
+export const KOL_MURAWY_4K = ["#496d2d", "#4c6e2c", "#50712c", "#53722c", "#58762d", "#5b762d", "#5f772e", "#64762f", "#687530"];
 export const parametryMurawy = (poziom: number) => POZIOMY[Math.max(0, Math.min(POZIOMY.length - 1, Math.round(poziom) - 1))];
 
 /** Wzór koszenia z nazwy klubu (stały dla stadionu): wyższe ligi częściej kratka/koła, klasy A–C zwykle bez wzoru. */
@@ -78,7 +81,7 @@ function tekstury() {
   return _tex;
 }
 
-const GLSL_FUNKCJE = /* glsl */ `
+export const GLSL_FUNKCJE = /* glsl */ `
 varying vec2 vMP; varying vec3 vMT; varying vec3 vMB;
 uniform sampler2D uTA; uniform sampler2D uTN; uniform sampler2D uZA; uniform sampler2D uZN; uniform sampler2D uMapa; uniform sampler2D uSlady;
 uniform vec3 uKol; uniform vec2 uZasieg; uniform float uWzor, uPasy, uSheen, uSucho, uPlamy, uLys, uChwasty, uKrzywe, uFarba;
@@ -311,7 +314,7 @@ export function ustawMurawe(m: THREE.Material, o: Partial<OpcjeMurawy>): void {
   const U = m.userData.murawa as Record<string, THREE.IUniform> | undefined; if (!U) return;
   if (o.poziom != null) {
     const p = parametryMurawy(o.poziom);
-    (U.uKol.value as THREE.Color).set(p.kol);
+    U.uPoziom = { value: Math.max(1, Math.min(POZIOMY.length, Math.round(o.poziom))) }; (U.uKol.value as THREE.Color).set(U.u4k?.value ? KOL_MURAWY_4K[U.uPoziom.value - 1] : p.kol);
     U.uSheen.value = p.sheen; U.uSucho.value = p.sucho; U.uPlamy.value = p.plamy; U.uLys.value = p.lys;
     U.uChwasty.value = p.chwasty; U.uKrzywe.value = p.krzywe; U.uFarba.value = p.farba;
   }

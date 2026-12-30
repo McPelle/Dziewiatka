@@ -10,13 +10,16 @@ import * as THREE from "three";
 import { zbudujOkulary } from "./twarz3d";
 import { oznaczTSL } from "./renderer/zgodnosc"; // P16
 import { maskaLiniiWlosow } from "./postac4k/liniaWlosow4k"; // sesja 5: linia włosów wypalona w Blenderze
+import { dopasujGlowe } from "./sylwetka3d";
 import { DOPAS_S, DOPAS_T, geometriaWlosow, glowaKart4k, wagiTozsamosci, LOD_SCENY, przyczepDoGlowy, siatkaWlosowModelu, maKartyWScenie } from "./wlosy/wlosyModelu"; // karty włosów jak na portrecie
 import { nalozWizerunekNaModel } from "../wizerunek/wizerunek3d"; // generator wizerunku: zdjęcie gracza na głowie modelu (trener gracza, własni zawodnicy)
 import { cechyWygladu } from "../../engine/wygladDodatki"; // 2.1.10: motyw i wielkość tatuażu z kreatora
 import { materialZTatuazami } from "./tatuaze3d"; // tatuaże na przedramionach (generowane wzory)
 import { GLSL_SKORA_JEDNOLITA, jasnoscKarnacji, PAS_NOGI, skoraJednolitaCPU, sredniaTekstury, stanSkory, ujednolicSkore, WILGOC_SKORY } from "./skoraJednolita"; // łatka 1.6: jedna skóra na całym ciele
-import { dnaTwarzy, morfyMimiki, parametryTwarzy, uzupelnijOsobe, type EmocjaTwarzy, type OsobaTwarzy, type ParametryTwarzy } from "./twarzParametry";
-import { doklejPolysk, EMOCJE_MECZU, GLSL_ZYWA, twarzZywa, uniformyZywe, type TwarzZywa, type UniformyZywe } from "./twarzMeczu/twarzZywa"; // twarz żywa: LOD, oczy, emocje meczowe, skóra w zbliżeniu
+import { GLSL_SKORA_4K, GLSL_SWIATLO_SKORY, klatkaSkory4k, maSkore4k, ODNIESIENIE_SKORY, uniformySkory4k } from "./twarzSkora4k"; // grafika 4K: skóra twarzy z map barwników, por i zmarszczek
+import { dnaTwarzy, morfyMimiki, parametryTwarzy, twarzZmierzona, uzupelnijOsobe, wyrazistaTwarz, type EmocjaTwarzy, type OsobaTwarzy, type ParametryTwarzy } from "./twarzParametry";
+import { doklejPolysk, EMOCJE_MECZU, GLSL_ZYWA, twarzZywa, uniformyZywe, type TwarzZywa, type UniformyZywe } from "./twarzMeczu/twarzZywa";
+import { doklejGalki, podlaczGalki } from "./twarzMeczu/galkiOczne"; // G50: gałki 4K obracają się za wzrokiem (sakkady, śledzenie piłki) // twarz żywa: LOD, oczy, emocje meczowe, skóra w zbliżeniu
 
 export type { EmocjaTwarzy, OsobaTwarzy } from "./twarzParametry";
 
@@ -90,6 +93,9 @@ uniform vec3 uWlosyT; uniform float uSiwT;
 uniform vec4 uZarT;  // styl, gęstość, cień po goleniu, -
 uniform vec4 uBrwiT; // grubość, łuk, kąt, przerwa
 uniform vec3 uOkoT; uniform float uOczy3d; uniform float uSkMokro; // 2.1.20: 1 = prawdziwe gałki oczne (postać 4K) — oko nie jest malowane na skórze
+#ifdef SKORA_4K
+uniform vec3 uTwOdn; uniform vec3 diffuse;
+#endif
 uniform vec4 uFrT;  // fryzura, długość, gęstość, boki (jak portret)
 uniform vec2 uKrajT[9]; // krawędź „czapki” włosów: min/max elewacji co 22,5° azymutu (styk siatek skóry i czapki)
 uniform vec3 uSkoraP;   // płaska karnacja (jak czapka bez tekstury) — skóra przy styku dostaje ten sam kolor, styk znika
@@ -114,14 +120,21 @@ float liniaT(float az){
 }
 ${GLSL_ZYWA}
 ${GLSL_SKORA_JEDNOLITA}
+${GLSL_SKORA_4K}
 vec3 twarzKolor(vec3 alb){
   vec3 p = vTw; float ax = abs(p.x);
   // karnacja jak na portrecie: tekstura MakeHuman × mnożnik wychodzi szarawa (nasycenie ~0,24 wobec ~0,35 na portrecie) — żywsza skóra
   // (portret: „krew pod naskórkiem”); cała siatka skóry (twarz, szyja, kark), więc bez szwu
   // jedna funkcja skóry dla całego ciała (skoraJednolita.ts: przedramiona, dłonie, łydka nad getrem, dekolt — łatka 1.6)
   if (uSkoraP.r > 0.0) alb = skoraJednolita(alb, dot(uSkoraP, vec3(0.3, 0.55, 0.15)));
+#ifdef SKORA_4K
+  twUklad(p); vec3 brwiW = twBrwi(p, ax); // pochodne przed rozgałęzieniami
+  if (gTwW > 0.0) { alb = mix(alb, twSkora(uSkoraP.r > 0.0 ? skoraJednolita(diffuse * uTwOdn, dot(uSkoraP, vec3(0.3, 0.55, 0.15))) : diffuse * uTwOdn, p, ax), gTwW); gTwAO = mix(1.0, gTwN.b, 0.9 * gTwW);
+    if (uZSkora.x > 0.5) { float ile = max(uSkMokro * 0.5, clamp(uZSkora.z * 1.4 - 0.4, 0.0, 1.0) * 0.4 * (0.25 + 0.75 * strefaT(p))) * gTwW; if (ile > 0.01) twKrople(p, ile); } } // krople na skórze: deszcz, pot po wysiłku
+#endif
   if (p.y < -0.2 || p.y > 0.2 || ax > 0.13) return alb;
   alb = zywaPodklad(alb, p, ax); // twarz żywa: rumieniec, bladość, w zbliżeniu zmarszczki, piegi, pieprzyki, blizna
+#ifndef SKORA_4K
   if (uOczy3d > 0.5) { // 2.1.20 (E2): strefy barwne twarzy 4K (anatomia ukrwienia): czerwieńszy czubek nosa, policzki i uszy, chłodniejszy
     // cień pod oczami, jaśniejsze czoło — subtelnie (mnożniki), na każdej karnacji; bez tekstur (jedna funkcja, każda osoba)
     float wNos = exp(-pow(ax / 0.014, 2.0) - pow((p.y + 0.044) / 0.012, 2.0)) * smoothstep(0.02, 0.045, p.z);
@@ -143,6 +156,7 @@ vec3 twarzKolor(vec3 alb){
     alb *= (1.0 - 0.32 * wLin) * (1.0 - 0.4 * wPdW);
     float wRef = exp(-pow(ax / 0.009, 2.0) - pow((p.y + 0.0768) / 0.0028, 2.0)) * smoothstep(0.0, 0.02, p.z); // refleks wilgotnej dolnej wargi (N10)
     alb = mix(alb, alb * 1.45 + vec3(0.06), wRef);
+    float wMen = zMenisk(p); alb = mix(alb, vec3(dot(alb, vec3(0.3, 0.55, 0.15))) * vec3(1.25, 0.82, 0.8) * 1.1 + vec3(0.03), wMen * 0.7); // G50: wilgotny, różowawy brzeg dolnej powieki
     // 2.1.20 (E2): okluzja wnęk twarzy (modelowanie formy jak w Gra B N10 — twarz nie „płaska”, oczy nie „namalowane”):
     // oczodół pod łukiem brwiowym, skrzydełka nosa, fałda nosowo-wargowa, cień pod kością policzkową
     float wOcz = exp(-pow((ax - 0.03) / 0.017, 2.0) - pow((p.y - 0.0055) / 0.005, 2.0)) * smoothstep(-0.015, 0.01, p.z)
@@ -157,6 +171,7 @@ vec3 twarzKolor(vec3 alb){
     alb *= max(0.45, 1.0 - 0.5 * wOcz - 0.4 * wNosB - 0.26 * wFal - 0.34 * wPolC - 0.22 * wZuch);
     alb *= 1.0 + 0.07 * wSzczyt;
   }
+#endif
   vec3 kW = mix(uWlosyT * uWlosyT, vec3(0.3), uSiwT);
   // styk skóry z czapką (poszarpana krawędź siatki): pas skóry przy krawędzi w kolorze czapki — bez widocznego zygzaka
   if (uLinT.w > 0.5 && uLinT.w < 1.5 && uSkoraP.r > 0.0 && uOczy3d < 0.5) { // 2.1.20: nie dla postaci 4K (czapka przycięta do linii włosów — płaski pas dawał łaty na skroniach)
@@ -185,14 +200,37 @@ vec3 twarzKolor(vec3 alb){
       kG *= 1.3 * (0.75 + 0.45 * szumT(p * vec3(380.0, 380.0, 120.0)) * mix(1.0, 0.6, krotkie)); // jak dawna farba (jeden szum zamiast pięciu)
       float azD = degrees(az), przM = 1.0 - smoothstep(28.0, 50.0, azD);
       float elM = degrees(el - uLinT.x * przM - uLinT.y * 0.26 * exp(-pow((azD - 40.0) / 16.0, 2.0)) - uLinT.y * 0.05 * przM);
-      vec2 uvW = vec2(az * 0.31830989, (elM + 56.0) / 108.0);
+#ifdef SKORA_4K
+      // grafika 4K: linia włosów nierówna jak u człowieka (kilka mm w górę i w dół, także przed uchem) — prosta krawędź wyglądała jak kask
+      elM += (szumT(p * 95.0) - 0.5) * 3.6 + (szumT(p * 290.0) - 0.5) * 2.2 + (uTwO.w * 5.0 - 1.5) * exp(-pow(azD / 14.0, 2.0)) - (1.0 + 3.2 * uTwP.y) * exp(-pow((azD - 37.0) / 12.0, 2.0)); // osobniczy kształt: czubek na środku czoła, zaokrąglone rogi
+      float azW = az + ((szumT(p * 120.0 + 7.0) - 0.5) * 0.075 + (szumT(p * 330.0 + 3.0) - 0.5) * 0.03) * smoothstep(0.7, 1.0, az);
+#else
+      float azW = az;
+#endif
+      vec2 uvW = vec2(azW * 0.31830989, (elM + 56.0) / 108.0);
       float aW = dot(texture2D(tLiniaW, uvW), uKanalW), cW = dot(texture2D(tLiniaW, uvW, 2.5), uKanalW); // pokrycie włoskami (kanał fryzury); cień nasad (mipmapa ≈ 1,5 mm)
+#ifdef SKORA_4K
+      float gW = 0.0; for (int i = -2; i <= 2; i++) gW += dot(textureLod(tLiniaW, uvW + vec2(0.0, float(i) * 0.030), 5.0), uKanalW) * 0.2; // gęstość w paśmie ok. 1 cm: brzeg rzednie stopniowo
+      gW = clamp(gW * 1.04 - 0.02, 0.0, 1.0); cW = min(cW, gW * 1.05); /* ciemne włosy na jasnej skórze: pierwsze milimetry to pojedyncze włoski */
+#endif
       float kartW = smoothstep(uKartW.x, uKartW.y, elM) * (1.0 - smoothstep(uKartW.z, uKartW.w, cos(el) * sin(az))); // pod kartami (wypiek.py: strefa_kart)
+      if (uKartW.x < 60.0) kartW = max(kartW, smoothstep(0.72, 0.90, q.y / r)); // czubek pod kartami: ta sama głębia co obok (bez jaśniejszego paska przedziałka)
       float lysW = uszyM; if (uLinT.z > 0.0) lysW *= smoothstep(uLinT.z - 0.1, uLinT.z + 0.08, acos(clamp((q.y * 0.97 - q.z * 0.24) / r, -1.0, 1.0)));
       vec3 kM = kG * mix(1.0, 0.62, kartW) * (0.7 + 0.3 * aW); // pojedyncze włoski (niskie pokrycie) nieco ciemniejsze od gęstych
       kM = mix(kM, vec3(dot(kM, vec3(0.3, 0.55, 0.15))), 0.25 * (1.0 - kartW)); // krótkie boki mniej nasycone (bez rudego połysku)
       // skóra między krótkimi włosami: ciemniejsza i chłodniejsza (nasady i cień włosów pod naskórkiem — szarawy prześwit, nie brąz)
-      alb = mix(alb, mix(alb, vec3(dot(alb, vec3(0.3, 0.55, 0.15))), 0.45) * 0.66 + kM * 0.1, cW * lysW);
+      alb = mix(alb, mix(alb, vec3(dot(alb, vec3(0.3, 0.55, 0.15))), 0.45) * 0.72 + kM * 0.08, cW * cW * lysW);
+#ifdef SKORA_4K
+      if (uTwG > 0.5) { // włoski z kafla (bez zbiegania się na czubku); maska z Blendera daje tylko gęstość: bliżej brzegu fryzury rzadziej
+        vec3 w5 = twSkalp(p, q / r, smoothstep(0.25, 1.3, uFrT.y)); float ge = clamp(max(gW, smoothstep(0.3, 0.55, q.y / r) * clamp(dot(textureLod(tLiniaW, vec2(0.6, 0.9), 6.0), uKanalW) * 1.05, 0.0, 1.0)) * lysW, 0.0, 1.0); /* czubek: gęstość fryzury z ciemienia (mapa kątowa ma na biegunie szwy) */
+        // brzeg fryzury rzednie na ok. 2 cm: z bliska włos po włosie (każdy ma swój los — jasność w kaflu), z dalszej odległości, gdy włos jest cieńszy niż piksel, kępkami; krótko strzyżone — kropkami
+        float los5 = clamp((w5.y - 0.2) / 0.6, 0.0, 1.0), mi = smoothstep(0.00006, 0.0002, gTwPx), dlW = smoothstep(0.2, 1.1, uFrT.y), rz = 4.0 * ge * (1.0 - ge);
+        float kl = szumT(vec3(p.x * 1250.0, p.y * mix(900.0, 300.0, dlW), p.z * 1250.0)), kl2 = szumT(vec3(p.x * 2300.0, p.y * 640.0, p.z * 2300.0) + 5.0), kl3 = szumT(vec3(p.x * 330.0, p.y * 130.0, p.z * 330.0) + 9.0);
+        float poW = smoothstep(0.2, 0.55, w5.x) * smoothstep(-0.02, 0.14, ge * 1.16 - los5) * smoothstep(0.0, 0.05, ge), poK = pow(clamp((ge - 0.03 + ((kl - 0.5) * 0.5 + (kl2 - 0.5) * 0.4 + (kl3 - 0.5) * 0.28) * rz) / 0.95, 0.0, 1.0), 1.35), poS = smoothstep(1.02 - ge, 1.34 - ge * 0.72, w5.x * 0.72 + w5.z * 0.5);
+        float po = mix(poS, mix(poW, poK, mi), smoothstep(0.0, 0.35, dlW));
+        alb = mix(alb, mix(alb * 0.6, kM * 0.52, mix(0.3, 0.85, dlW)), ge * ge * mix(0.42, 0.96, dlW) * (0.62 + 0.38 * w5.z)); alb = mix(alb, kM * mix(0.55 + 0.95 * w5.y, 0.55 + 0.6 * kl + 0.4 * kl2, mi * dlW), po); gTwWl = max(gTwWl, max(po, ge * 0.75)); }
+      else
+#endif
       alb = mix(alb, kM, aW * lysW);
     } else {
 #endif
@@ -233,13 +271,25 @@ vec3 twarzKolor(vec3 alb){
     // prześwitywała przez rzadszą farbę jako jasna obwódka na linii włosów)
     if (uOczy3d > 0.5) alb = mix(alb, alb * 0.7 + kG * 0.2, smoothstep(-0.022, 0.01, pole) * uszyM); // małżowina bez przyciemnienia skóry głowy
     if (uOczy3d > 0.5) alb *= 1.0 - 0.22 * exp(-pow((pole + 0.01) / 0.014, 2.0)) * smoothstep(1.0, 1.35, length((vec3(ax, p.y, p.z) - uC) / uR)) * smoothstep(-0.11, -0.085, p.y);
+#ifdef SKORA_4K
+    if (uTwG > 0.5 && uOczy3d > 0.5) { // grafika 4K: brzeg malowanych włosów rzednie kępkami na ok. 1,5 cm, a pod pasmami widać kierunek włosów
+      float gP = clamp((pole + 0.055 + (szumT(p * 95.0) - 0.5) * 0.05) / 0.15, 0.0, 1.0) * uszyM * smoothstep(-0.115, -0.085, p.y), k1 = szumT(vec3(p.x * 760.0, p.y * 230.0, p.z * 760.0)), k2 = szumT(vec3(p.x * 1700.0, p.y * 420.0, p.z * 1700.0) + 5.0), rP = 4.0 * gP * (1.0 - gP);
+      if (uLinT.z > 0.0) gP *= smoothstep(uLinT.z - 0.1, uLinT.z + 0.08, acos(clamp((q.y * 0.97 - q.z * 0.24) / r, -1.0, 1.0)));
+      pokrycie = min(pokrycie, 1.0) * step(0.001, pokrycie) > 0.0 || gP > 0.0 ? smoothstep(0.08, 0.92, gP + ((k1 - 0.5) * 0.9 + (k2 - 0.5) * 0.45) * rP) * mix(1.0, (0.6 + 0.4 * k2) * (0.55 + 0.4 * gestW), krotkie) * mix(gestW, 1.0, 0.35) : 0.0; kG *= 0.6 + 0.55 * k1 + 0.35 * k2; }
+#endif
     alb = mix(alb, kG, pokrycie);
+#ifdef SKORA_4K
+    gTwWl = max(gTwWl, pokrycie);
+#endif
 #ifdef LINIA_W
     }
 #endif
   }
   // brwi
   // brwi jak na portrecie (twarz3d FS_SKORA): łuk z opadającym ogonem, pojedyncze włoski, miękki podkład — bez twardej „kreski” przez czoło
+#ifdef SKORA_4K
+  { vec3 kB = mix(min(uWlosyT * uWlosyT * 0.62, alb * 0.4), vec3(0.32), uSiwT * 0.5); alb = mix(alb, mix(alb * 0.6, kB, 0.5), brwiW.z * 0.62); alb = mix(alb, kB * (0.6 + 0.8 * brwiW.y), smoothstep(0.02, 0.5, brwiW.x) * 0.95); }
+#else
   float u = (ax - 0.0075 - uBrwiT.w) / 0.046;
   float yb = 0.0108 + 0.0055 * sin(clamp(u, 0.0, 1.2) * 2.5) * (1.0 + uBrwiT.y) + uBrwiT.z * 0.006 * (u - 0.4) - smoothstep(0.75, 1.15, u) * 0.004;
   float gr = (0.0032 + 0.0026 * uBrwiT.x) * (1.15 - 0.55 * clamp(u, 0.0, 1.0));
@@ -248,10 +298,12 @@ vec3 twarzKolor(vec3 alb){
   float brMiek = smoothstep(gr * 2.4, gr * 0.6, abs(p.y - yb)) * zasB;
   alb *= 1.0 - brMiek * 0.1;
   alb = mix(alb, mix(min(uWlosyT * uWlosyT * 0.7, alb * 0.42), vec3(0.3), uSiwT * 0.45), br * 0.8);
+#endif
   // oczy (oczodoły zdecymowanego modelu są zamknięte — oko malowane: białko, tęczówka, źrenica, powieki, cień oczodołu)
   vec2 qo = vec2(ax - 0.0293, p.y + 0.0032);
   // zamknięty oczodół ma trójkąty z ciemnym fragmentem tekstury MakeHuman (rzęsy, wnętrze oka) — poszarpane plamy pod okiem i pas
   // przez nasadę nosa; w obrębie oczodołu tekstura wygładzana do koloru skóry (tylko ciemne plamy — reszta skóry bez zmian)
+#ifndef SKORA_4K
   if (uSkoraP.r > 0.0 && p.z > -0.03) { // 2.1.20: tylko przód głowy — bez p.z oczodół malował dwa owale skóry na potylicy (we włosach)
     float oczodol = smoothstep(1.0, 0.7, length(vec2(qo.x / 0.0205, (qo.y + 0.0016) / 0.0098)));
     float nasada = smoothstep(0.019, 0.012, ax) * smoothstep(0.006, 0.002, abs(p.y + 0.0045)) * step(0.0, p.z + 0.01);
@@ -264,6 +316,7 @@ vec3 twarzKolor(vec3 alb){
     float podOk = exp(-pow(qo.x / 0.012, 2.0) - pow((qo.y + 0.0078) / 0.0022, 2.0));
     alb *= 1.0 - faldG * 0.22 - powieka * 0.1 - kacik * 0.18 - podOk * 0.07;
   }
+#endif
   // szpara powiekowa w kształcie migdała (wys./szer. ≈ 0,33 jak u człowieka): górny łuk wyżej i spłaszczony ku skroni, dolny płytszy
   // szpara jak na portrecie (≈ 26 × 10 mm): wcześniej 24 × 7,6 mm — wąska „szczelina”
   float hG = max(1e-5, (0.0055 - 0.0009 * clamp(qo.x / 0.013, 0.0, 1.0)) * zOtw(p.x)), hD = max(1e-5, 0.0039 * min(1.0, zOtw(p.x) * 1.6) * zDolna()); // powieki: mruganie, mrużenie (twarzZywa)
@@ -281,7 +334,9 @@ vec3 twarzKolor(vec3 alb){
   float brzeg = 1.0 - smoothstep(0.0, 0.22, abs(dE - 1.0));
   float rzesy = brzeg * smoothstep(-0.0015, 0.001, qo.y) * step(0.0, p.z + 0.01);
   float dolna = brzeg * smoothstep(0.001, -0.0015, qo.y) * step(0.0, p.z + 0.01);
+#ifndef SKORA_4K
   alb *= 1.0 - rzesy * 0.55 - dolna * 0.15;
+#endif
   alb = mix(alb, oko, bial * (1.0 - uOczy3d));
   // zarost
   float zs = uZarT.x;
@@ -289,8 +344,9 @@ vec3 twarzKolor(vec3 alb){
   float region = smoothstep(-0.003, 0.012, min(min(gora, p.y + 0.135), p.z + 0.068));
   float usta = length(vec2(ax / 0.028, (p.y + 0.071) / 0.0095));
   region *= smoothstep(1.0, 1.3, usta);
-  float wasy = smoothstep(0.034, 0.022, ax + (szumT(p * 300.0) - 0.5) * 0.006) * smoothstep(-0.067, -0.061, p.y) * smoothstep(-0.045, -0.053, p.y);
-  float brodka = smoothstep(0.031, 0.016, ax + (szumT(p * 300.0) - 0.5) * 0.008) * smoothstep(-0.072, -0.085, p.y) * step(-0.14, p.y);
+  float wasG = -0.0450 - 0.0085 * smoothstep(0.006, 0.031, ax) - 0.0022 * exp(-ax * ax / 0.000018); // górny brzeg wąsów: opada ku kącikom ust, wcięty pod rynienką nosa
+  float wasy = smoothstep(0.036, 0.019, ax + (szumT(p * 420.0) - 0.5) * 0.003) * smoothstep(-0.067 + 0.0030 * smoothstep(0.004, 0.0, ax), -0.0605, p.y) * smoothstep(wasG, wasG - 0.0075, p.y);
+  float brodka = smoothstep(0.031, 0.016, ax + (szumT(p * 420.0) - 0.5) * 0.004) * smoothstep(-0.072, -0.085, p.y) * step(-0.14, p.y);
   // wąsy i bródka tylko z przodu (jak region zarostu): bez tego maska po |x| i y powtarzała się na karku — pas pod linią włosów
   // i prostokąt „bródki” szerokości szyi (widoczne z tyłu, np. Strój 360°)
   float przodZ = smoothstep(-0.075, -0.06, p.z);
@@ -298,6 +354,14 @@ vec3 twarzKolor(vec3 alb){
   float z = zs < 0.5 ? 0.0 : zs < 3.5 ? region : zs < 4.5 ? max(brodka, wasy) : zs < 5.5 ? max(region * 0.45, wasy) : wasy;
   float g = zs < 1.5 ? 0.6 : zs < 2.5 ? 0.75 : 0.9;
   // zarost jak na portrecie: kropki włosków (prześwituje skóra), kolor włosów z DNA, nigdy „czarna dziura” w cieniu
+#ifdef SKORA_4K
+  { // włoski z kafla: krótki zarost (kropki i kreski, skóra prześwituje, sinawy cień nasad) albo broda; brzeg strefy przerzedza się włos po włosie
+    if (zs > 0.5 && zs < 5.5 && !(zs > 3.5 && zs < 4.5)) { float dZ = min(min(gora, p.y + 0.135), p.z + 0.068) + (szumT(p * 130.0) - 0.5) * 0.012, rg = clamp((dZ + 0.009) / 0.03, 0.0, 1.0) * smoothstep(1.0, 1.45, usta); z = zs < 3.5 ? rg : max(rg * 0.45, wasy); region = rg; } // policzek: linia zarostu nierówna, rzednie na ok. 2,5 cm — nie naklejka
+    float dlugi = step(2.5, zs) * step(0.5, zs), br4 = clamp(z, 0.0, 1.0); vec3 w4 = br4 > 0.002 || uZarT.z > 0.0 ? twZarost(p, dlugi) : vec3(0.0); vec3 kZ = mix(uWlosyT * uWlosyT * 0.85, vec3(0.34, 0.33, 0.32), uSiwT) + alb * 0.05;
+    alb = mix(alb, alb * vec3(0.72, 0.75, 0.8), region * uZarT.z * (0.25 + 0.5 * w4.z)); // cień po goleniu
+    if (br4 > 0.002) { float prog = 1.0 - br4 * mix(0.75, 1.15, dlugi), miZ = smoothstep(0.00006, 0.0002, gTwPx), kz1 = szumT(vec3(p.x * 1150.0, p.y * 380.0, p.z * 1150.0) + 3.0), kz2 = szumT(vec3(p.x * 2200.0, p.y * 760.0, p.z * 2200.0)), rzZ = 4.0 * br4 * (1.0 - br4), pok = dlugi > 0.5 ? mix(smoothstep(0.2, 0.55, w4.x) * smoothstep(-0.03, 0.16, br4 * 1.18 - clamp((w4.y - 0.2) / 0.6, 0.0, 1.0)), pow(clamp((br4 - 0.03 + ((kz1 - 0.5) * 0.55 + (kz2 - 0.5) * 0.45) * rzZ) / 0.95, 0.0, 1.0), 1.3) * 0.94, miZ) : w4.x * br4 * (0.55 + 0.45 * g) * smoothstep(prog - 0.4, prog + 0.3, 0.4 + 0.6 * w4.y);
+      alb = mix(alb, mix(alb * 0.62, kZ, 0.4), br4 * mix(1.0, br4, dlugi) * w4.z * mix(0.55, 0.9, dlugi)); alb = mix(alb, kZ * mix(0.55 + 0.9 * w4.y, 0.5 + 0.65 * kz1 + 0.5 * kz2, miZ * dlugi), clamp(pok, 0.0, 1.0) * mix(0.85, 0.96, dlugi)); } }
+#else
   float szB = szumT(p * 380.0);
   float kropki = mix(0.55, 1.0, szumT(p * 420.0 + 7.0)) * mix(0.7, 1.0, szumT(p * 140.0));
   float pokrZ = z * mix(kropki * g, kropki, smoothstep(0.75, 0.95, g)) * mix(0.75, 0.95, smoothstep(0.5, 0.9, g));
@@ -305,6 +369,7 @@ vec3 twarzKolor(vec3 alb){
   vec3 kz = mix(alb * vec3(0.55, 0.56, 0.6), kW, smoothstep(0.35, 0.9, g)) * (0.75 + 0.5 * szB);
   kz = max(kz, alb * 0.12 + kW * 1.2); // ciemny zarost nie zlewa się w czarną plamę (portret: jasne światło wypełniające) — brąz w kolorze włosów z DNA
   alb = mix(alb, kz, pokrZ);
+#endif
   // wnętrze ust (otwarte usta: krzyk, zadyszka) — ciemne, nie różowy „język” z wewnętrznej strony wargi
   float wn = max(smoothstep(1.25, 0.9, length(vec2(ax / 0.026, (p.y + 0.071) / 0.013))) * smoothstep(0.0, -0.4, vTwN.z) * step(-0.04, p.z), zUsta(p, ax));
   return mix(alb, vec3(0.09, 0.03, 0.03), wn * 0.85);
@@ -317,6 +382,9 @@ vec3 twarzKolor(vec3 alb){
  *  pośrednie (pełne) i bezpośrednie rozproszone (×0,4 — mikrocień wnęk). Lustro TSL: portyPostaci (aoNode, SkoraLM). */
 export const GLSL_AO_TWARZY = /* glsl */ `
 float aoTwarzy(vec3 p){
+#ifdef SKORA_4K
+  if (gTwW > 0.5) return gTwAO * mix(1.0, 0.9, smoothstep(-0.2, -0.12, p.y));
+#endif
   float ax = abs(p.x), prz = smoothstep(-0.02, 0.01, p.z);
   float ocz = exp(-pow((ax - 0.03) / 0.018, 2.0) - pow((p.y - 0.004) / 0.007, 2.0)) * prz + 0.8 * exp(-pow((ax - 0.015) / 0.007, 2.0) - pow((p.y - 0.0) / 0.009, 2.0)) * prz;
   float nosB = exp(-pow((ax - 0.017) / 0.006, 2.0) - pow((p.y + 0.042) / 0.01, 2.0)) * smoothstep(0.015, 0.035, p.z);
@@ -361,6 +429,7 @@ function krajCzapki(geo: THREE.BufferGeometry): THREE.Vector2[] {
 
 function przygotujMaterial(m: THREE.Material, p: ParametryTwarzy, trybWlosow = 1, kraj?: THREE.Vector2[], skoraP?: THREE.Color, zu: UniformyZywe = uniformyZywe(p), oczy3d = false): THREE.Material {
   const mat = m.clone() as THREE.MeshStandardMaterial;
+  const s4 = maSkore4k(oczy3d, m);
   const mW = oczy3d && trybWlosow > 0.5 && !(m as THREE.MeshLambertMaterial).isMeshLambertMaterial ? maskaLiniiWlosow(p) : null;
   // (2.1.20: próba „sheen” jako rozpraszania podpowierzchniowego odrzucona — czerwona poświata na włosach malowanych na skórze)
   const uni = {
@@ -370,26 +439,29 @@ function przygotujMaterial(m: THREE.Material, p: ParametryTwarzy, trybWlosow = 1
     uZarT: { value: new THREE.Vector4(p.zarost, p.zarostDl, p.zarostCien, 0) }, uBrwiT: { value: new THREE.Vector4(p.brwiGrub, p.brwiLuk, p.brwiKat, p.brwiPrzerwa) },
     uTwS: { value: DOPAS_S }, uOkoT: { value: new THREE.Color(p.oczy[0], p.oczy[1], p.oczy[2]) }, uOczy3d: { value: oczy3d ? 1 : 0 }, uTwT: { value: DOPAS_T.clone() }, uSkMokro: WILGOC_SKORY, ...zu,
     // sesja 5: maska linii włosów z Blendera — tylko skóra 4K w pełnej grafice (profil słaby, Lambert: bez tekstury i bez kodu w shaderze)
+    ...(s4 ? { ...uniformySkory4k(p, kolorSkory3D(p)), uTwOdn: { value: new THREE.Color(...ODNIESIENIE_SKORY) } } : {}),
     ...(mW ? { tLiniaW: { value: mW.tex }, uLiniaW: mW.gotowa, uKanalW: { value: mW.kanal }, uKartW: { value: mW.kart } } : {}),
   };
-  if (mW) mat.defines = { ...(mat.defines ?? {}), LINIA_W: "" };
-  mat.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, uni);
+  if (mW || s4) mat.defines = { ...(mat.defines ?? {}), ...(mW ? { LINIA_W: "" } : {}), ...(s4 ? { SKORA_4K: "" } : {}) };
+  mat.onBeforeCompile = (sh, renderer) => {
+    Object.assign(sh.uniforms, uni); if (s4) { klatkaSkory4k(renderer); sh.fragmentShader = sh.fragmentShader.replace("uniform vec3 diffuse;", ""); } // deklaracja przeniesiona przed funkcję twarzy
     sh.vertexShader = "uniform float uTwS; uniform vec3 uTwT; varying vec3 vTw; varying vec3 vTwN;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n  vTw = (position - uTwT) * uTwS; vTwN = normal;");
     // 2.1.20 (E2, skóra wg N10 — nie wosk): „wrap lighting” rozproszenia podpowierzchniowego — światło owija się za granicę
     // cienia (miękkie przejście zamiast twardej linii), w strefie przejścia ciepły, czerwonawy pas (krew pod naskórkiem); połysk bez
     // zmian (twarde dotNL). Tylko skóra 4K (uOczy3d), lustro TSL: portyPostaci.SkoraLM
     sh.fragmentShader = sh.fragmentShader.replace("#include <lights_physical_pars_fragment>", THREE.ShaderChunk.lights_physical_pars_fragment.replace(
-      "reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );",
+      "reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );", s4 ? GLSL_SWIATLO_SKORY :
       "if (uOczy3d > 0.5) { float nlW = dot( geometryNormal, directLight.direction ); float wrW = saturate( ( nlW + 0.25 ) / 1.25 ); float trW = smoothstep( -0.4, 0.1, nlW ) * ( 1.0 - smoothstep( 0.1, 0.55, nlW ) );\n    reflectedLight.directDiffuse += directLight.color * ( wrW * vec3( 0.93, 0.95, 0.96 ) + trW * vec3( 0.08, 0.03, 0.015 ) ) * BRDF_Lambert( material.diffuseColor ) * mix( 1.0, aoTwarzy( vTw ), 0.4 ); }\n  else reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );"));
     sh.fragmentShader = doklejPolysk(GLSL_TWARZ + sh.fragmentShader.replace("#include <map_fragment>", "#include <map_fragment>\n  diffuseColor.rgb = twarzKolor(diffuseColor.rgb);\n")
       // 2.1.20 (E2): rozpraszanie podpowierzchniowe (przybliżenie): światło przechodzące pod naskórkiem wychodzi ciepłe na krawędziach
       // i w półcieniu (uszy, nos, kontur twarzy) — ×albedo skóry (na ciemnych włosach malowanych na skórze prawie zero); lustro TSL
-      .replace("#include <aomap_fragment>", "#include <aomap_fragment>\n  if (uOczy3d > 0.5) { float aoTw = aoTwarzy(vTw); reflectedLight.indirectDiffuse *= aoTw; reflectedLight.indirectSpecular *= aoTw; }\n  if (uOczy3d > 0.5) { float frS = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 2.5); reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(0.42, 0.1, 0.1) * frS * 0.2; }")) // pot: połysk (twarzZywa)
+      .replace("#include <aomap_fragment>", "#include <aomap_fragment>\n  reflectedLight.indirectDiffuse *= 1.0 + 1.05 * (1.0 - smoothstep(0.035, 0.20, dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)))); /* ciemna karnacja w cieniu: mocniejsze światło otoczenia, jak doświetlenie twarzy przez realizatora (L 55 → ok. 85) */\n  if (uOczy3d > 0.5) { float aoTw = aoTwarzy(vTw); reflectedLight.indirectDiffuse *= aoTw; reflectedLight.indirectSpecular *= aoTw; }\n  if (uOczy3d > 0.5) { float frS = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 2.5); \n#ifndef SKORA_4K\n    reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(0.42, 0.1, 0.1) * frS * 0.2;\n#else\n    reflectedLight.indirectDiffuse *= mix(vec3(1.0), vec3(1.12, 0.97, 0.94), frS);\n#endif\n }")) // pot: połysk (twarzZywa)
       // 2.1.20 (E2): naturalny połysk strefy T (czoło, grzbiet nosa, kości policzkowe) — blik modeluje formę w płaskim świetle meczu; lustro TSL
       // 2.1.20 (pkt 44): pory skóry 4K w zbliżeniu (LOD 2) — zaburzenie normalnej z szumu wysokości (pochodne ekranowe, bez tekstury);
       // mocniej na nosie i w strefie T, bez warg; wygaszone, gdy por jest mniejszy od piksela (bez migotania z daleka)
-      .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
+      .replace("#include <lights_physical_fragment>", s4 ? "#include <lights_physical_fragment>\n  material.specularColor *= mix(0.75, 0.25, gTwWl); material.specularF90 *= mix(0.85, 0.2, gTwWl);" : "#include <lights_physical_fragment>") // skóra: słabszy odblask niż plastik; włosy na głowie matowe
+      .replace("#include <normal_fragment_maps>", s4 ? `#include <normal_fragment_maps>
+  gTwNG = normal; if (gTwW > 0.0 && uZSkora.x > 0.5) normal = twNormalna(normal, -vViewPosition);` : `#include <normal_fragment_maps>
   if (uOczy3d > 0.5 && uZSkora.x > 0.5) {
     vec3 ppP = vTw * 900.0, pgP = vTw * vec3(300.0, 380.0, 300.0); // pory ~1 mm i ziarno (bruzdki) skóry ~3 mm
     float stP = (0.55 + 0.45 * strefaT(vTw)) * (1.0 - exp(-pow(abs(vTw.x) / 0.03, 2.0) - pow((vTw.y + 0.075) / 0.014, 2.0)));
@@ -398,13 +470,16 @@ function przygotujMaterial(m: THREE.Material, p: ParametryTwarzy, trybWlosow = 1
     vec2 dhP = vec2(dFdx(hP), dFdy(hP)); vec3 vSxP = dFdx(-vViewPosition), vSyP = dFdy(-vViewPosition);
     vec3 R1P = cross(vSyP, normal), R2P = cross(normal, vSxP); float fDetP = dot(vSxP, R1P);
     normal = normalize(abs(fDetP) * normal - sign(fDetP) * (dhP.x * R1P + dhP.y * R2P));
-  }`)
-      .replace("roughnessFactor = zPolysk(roughnessFactor);", "roughnessFactor = zPolysk(roughnessFactor);\n  if (uOczy3d > 0.5) roughnessFactor *= 1.0 - 0.45 * strefaT(vTw);\n  roughnessFactor *= 1.0 - 0.45 * uSkMokro; diffuseColor.rgb *= 1.0 - 0.08 * uSkMokro; // 2.1.20: mokra skóra w deszczu")
+  }
+#ifdef SKORA_4K
+  { vec2 dK = vec2(dFdx(gKrH), dFdy(gKrH)); vec3 kx = dFdx(-vViewPosition), ky = dFdy(-vViewPosition), r1 = cross(ky, normal), r2 = cross(normal, kx); float fd = dot(kx, r1); if (gKrW > 0.0) normal = normalize(abs(fd) * normal - sign(fd) * (dK.x * r1 + dK.y * r2)); }
+#endif`)
+      .replace("roughnessFactor = zPolysk(roughnessFactor);", "#ifdef SKORA_4K\n  roughnessFactor = mix(mix(roughnessFactor, mix(0.6, 0.37, gTwZ.b) * (1.0 + (0.5 - gTwN.b) * 0.25), gTwW), 0.86, gTwWl);\n#endif\n  roughnessFactor = zPolysk(roughnessFactor);\n#ifndef SKORA_4K\n  if (uOczy3d > 0.5) roughnessFactor *= 1.0 - 0.45 * strefaT(vTw);\n#endif\n  roughnessFactor *= 1.0 - 0.45 * uSkMokro; diffuseColor.rgb *= 1.0 - 0.08 * uSkMokro; // 2.1.20: mokra skóra w deszczu\n#ifdef SKORA_4K\n  roughnessFactor = mix(roughnessFactor, 0.06, gKrW); diffuseColor.rgb *= 1.0 - 0.3 * gKrW * smoothstep(0.0011, 0.0002, gKrH);\n#endif\n  if (uOczy3d > 0.5) roughnessFactor = mix(roughnessFactor, 0.12, zMenisk(vTw)); // G50: film łzowy na brzegu powieki — ostry, wilgotny blik")
       .replace("vec3 twarzKolor(vec3 alb){", GLSL_AO_TWARZY + "float strefaT(vec3 p){ float ax = abs(p.x); return clamp((smoothstep(0.0, 0.04, p.y) * smoothstep(0.075, 0.05, p.y) * smoothstep(0.06, 0.03, ax) + exp(-pow(ax / 0.008, 2.0) - pow((p.y + 0.02) / 0.022, 2.0)) + 0.7 * exp(-pow((ax - 0.045) / 0.014, 2.0) - pow((p.y + 0.03) / 0.01, 2.0)) + 2.0 * exp(-pow(ax / 0.015, 2.0) - pow((p.y + 0.0775) / 0.0045, 2.0))) * smoothstep(-0.01, 0.02, p.z), 0.0, 1.0); }\nvec3 twarzKolor(vec3 alb){");
   };
-  mat.customProgramCacheKey = () => (mW ? "twarzModelu36lw" : "twarzModelu36");
+  mat.customProgramCacheKey = () => (mW ? "twarzModelu49lw" : "twarzModelu49") + (s4 ? "s4" : "");
   mat.userData.twarz = uni;
-  oznaczTSL(mat, "twarz", uni); // P16: port WebGPU (portyPostaci.ts — ta sama funkcja twarzy w TSL)
+  if (!s4) oznaczTSL(mat, "twarz", uni); // P16: port WebGPU (portyPostaci.ts — ta sama funkcja twarzy w TSL)
   return mat;
 }
 
@@ -414,7 +489,7 @@ function przygotujMaterial(m: THREE.Material, p: ParametryTwarzy, trybWlosow = 1
  */
 export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { korzen: THREE.Object3D }, osoba: OsobaTwarzy, emocja?: EmocjaTwarzy): TwarzModelu | null {
   const root: THREE.Object3D = (obiekt as { g?: THREE.Object3D }).g ?? (obiekt as { korzen?: THREE.Object3D }).korzen ?? (obiekt as THREE.Object3D);
-  const p = parametryTwarzy({ ...uzupelnijOsobe(osoba), nastroj: 0 }); // ta sama osoba co na portrecie (imię, wiek, kraj z rejestru portretów)
+  const p = wyrazistaTwarz(parametryTwarzy({ ...uzupelnijOsobe(osoba), nastroj: 0 }), twarzZmierzona(osoba)); // ta sama osoba co na portrecie (imię, wiek, kraj z rejestru portretów)
   const glowy: THREE.Mesh[] = [];
   const nowe: THREE.Material[] = [];
   root.traverse((o) => {
@@ -517,7 +592,7 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
     baza.rzezba = (p.plec === "M" ? 1 : 0.35) * (0.75 + 0.5 * kp) * (0.25 + 0.75 * dor);
   }
   let kosz4k: THREE.Mesh | undefined; if (skoraM?.geometry.userData.postac4k) root.traverse((o) => { const m = o as THREE.Mesh; if (!kosz4k && m.isMesh && czesc(m) === "Koszulka") kosz4k = m; });
-  const g4k = skoraM?.geometry.userData.postac4k ? glowaKart4k(skoraM, czapka, kosz4k, p.opaska > 0 ? wagiTozsamosci(skoraM, baza) : undefined) : null; // 2.1.20: karty na czaszce postaci 4K; agent F: pod opaską — czaszka po morfach tożsamości (ta sama co pas opaski, wyglad3d2110.opaskaDopasowana)
+  const g4k = skoraM?.geometry.userData.postac4k ? glowaKart4k(skoraM, czapka, kosz4k, wagiTozsamosci(skoraM, baza)) : null; /* grafika 4K: zawsze czaszka z kształtem osoby — na spoczynkowej karty czubka chowały się pod wyższą głową („łysy krąg” na czubku) */ // 2.1.20: karty na czaszce postaci 4K; agent F: pod opaską — czaszka po morfach tożsamości (ta sama co pas opaski, wyglad3d2110.opaskaDopasowana)
   const kartyW = !foto ? siatkaWlosowModelu(p, kolorWlosow3D(p), g4k) : null;
   // 2.1.27 (tożsamość, koordynator: ta sama osoba nie może być z daleka łysa): długie włosy i dredy — karty także na planie ogólnym
   // (LOD 2, pilkarzModel.ustawLod); krótkie fryzury z daleka malowane na bryle planu (kolorujLod) jak dotąd. Ta sama, współdzielona geometria kart.
@@ -540,7 +615,7 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
       ok.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.Material | undefined; if (m && !nowe.includes(m)) nowe.push(m); });
     }
   }
-  oczyPostaci4k(root, p, nowe);
+  oczyPostaci4k(root, p, nowe, zu);
   const ustaw = (w: Record<string, number>) => {
     for (const m of glowy) { const d = m.morphTargetDictionary!, inf = m.morphTargetInfluences!; for (const [k, v] of Object.entries(w)) { const i = d[k]; if (i != null) inf[i] = v; } }
   };
@@ -548,6 +623,7 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
   // skorupa włosów przy czaszce: łysi, ogoleni i krótko ostrzyżeni; objętość tylko dla dłuższych fryzur (jak grubość włosów portretu)
   baza.lysy = g4k ? (kartyW ? 0.92 : 1) /* 2.1.20 (E2): postać 4K — czapka przy czaszce (objętość dają karty, krótkie są malowane): bez stopnia „kasku” na czole i skroniach */ : kartyW ? 0.7 /* czapka przy czaszce — objętość dają karty */ : lysy || p.fryzura === 3 ? 1 : p.fryzura === 1 ? 0.9 : p.fryzura === 0 ? 0.7 : p.fryzura === 2 || p.fryzura === 7 ? Math.max(0.3, 0.6 - p.dlugosc * 0.12) : 0.25;
   ustaw(baza);
+  { const kg = skoraM?.geometry.userData.postac4k ? root.getObjectByName("head") : undefined; if (kg && skoraM) dopasujGlowe(kg, skoraM, wagiTozsamosci(skoraM, baza)); } // grafika 4K: wielkość głowy w ludzkich granicach
   // twarz żywa: LOD, oczy (mruganie, wzrok), emocje meczowe na skórze — twarzMeczu/twarzZywa.ts
   // zbliżenie (LOD 2): karty włosów w gęstości portretu (rzadkie karty sceny z bliska wyglądają jak kolce); plan średni/ogólny — rzadkie
   // 2.1.20 (sesja 5): postać 4K — plan średni (radość, zmiana, ławka) w gęstości 0,6 zamiast rzadkich kart planu ogólnego („makaron”)
@@ -604,17 +680,20 @@ function liniaWlosowJS(az: number, p: ParametryTwarzy): number {
 }
 /** 2.1.20 (sesja 5): poziomy LOD 1/2 (scalony strój — atrybut _czesc): czapka włosów wg linii włosów osoby (zakola, łysina, uszy —
  *  jak farba w shaderze twarzy, w wierzchołkach) i oczy (tęczówka z DNA, białko) — bez przeskoku koloru głowy przy zmianie poziomu. */
+const WLOSY_LOD = new WeakSet<THREE.BufferAttribute>();
 function kolorujLod(root: THREE.Object3D, p: ParametryTwarzy, kW: THREE.Color, kS: THREE.Color, lysy: boolean): void {
   const ss = (e0: number, e1: number, x: number) => { const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
   const iris = new THREE.Color().setRGB(p.oczy[0], p.oczy[1], p.oczy[2], THREE.SRGBColorSpace), bial = new THREE.Color(0.78, 0.74, 0.7), c = new THREE.Color();
-  const kWD = kW.clone().lerp(new THREE.Color(1, 1, 1), 0.14); // połysk długich włosów z daleka (2.1.27)
+  const kWD = kW.clone().lerp(new THREE.Color(1, 1, 1), 0.015), jS = Math.min(1, (kS.r * 0.3 + kS.g * 0.6 + kS.b * 0.1) / 0.4); // połysk długich włosów z daleka (2.1.27); jasność skóry
   root.traverse((o) => {
     const m = o as THREE.Mesh; if (!m.isMesh || m.userData.czesc !== "StrojLod") return;
     const P = m.geometry.getAttribute("position"), nr = m.geometry.getAttribute("_czesc"), K = m.geometry.getAttribute("color") as THREE.BufferAttribute | undefined; if (!nr || !K) return;
+    if (!WLOSY_LOD.has(P as THREE.BufferAttribute)) { // bryła włosów 4 mm nad czaszką (raz na siatkę): rzadka siatka planu przecinała się ze skórą — łatki na głowie
+      WLOSY_LOD.add(P as THREE.BufferAttribute); const N = m.geometry.getAttribute("normal"); for (let i = 0; i < P.count; i++) if (Math.round(nr.getX(i)) === 9) P.setXYZ(i, P.getX(i) + N.getX(i) * 0.004, P.getY(i) + N.getY(i) * 0.004, P.getZ(i) + N.getZ(i) * 0.004); P.needsUpdate = true; }
     for (let i = 0; i < P.count; i++) {
       const n = Math.round(nr.getX(i)); if (n !== 9 && n !== 10) continue;
       const x = (P.getX(i) - DOPAS_T.x) * DOPAS_S, y = (P.getY(i) - DOPAS_T.y) * DOPAS_S, z = (P.getZ(i) - DOPAS_T.z) * DOPAS_S;
-      if (n === 10) { const os = Math.hypot(Math.abs(x) - 0.0296, y + 0.003); c.copy(bial).lerp(iris, os < 0.008 ? 0.8 : 0.35).multiplyScalar(0.8); } // z daleka oko to ciemniejsza plamka (tęczówka + cień powiek), nie białe „ślepia”
+      if (n === 10) { const os = Math.hypot(Math.abs(x) - 0.0296, y + 0.003); c.copy(bial).lerp(iris, os < 0.008 ? 0.8 : 0.35).multiplyScalar(0.3 + 0.12 * jS); } // z daleka oko to ciemniejsza plamka (tęczówka, rzęsy i cień powiek razem), nie białe „ślepia”
       else {
         const qy = y - 0.012, qz = z + 0.072, r = Math.hypot(x, qy, qz), el = Math.asin(Math.max(-1, Math.min(1, qy / r))), az = Math.abs(Math.atan2(x, qz));
         let w = lysy ? 0 : ss(-0.012, 0.012, el - liniaWlosowJS(az, p) + 0.04);
@@ -645,7 +724,7 @@ export function teczowka4k(p: ParametryTwarzy): { kolor: [number, number, number
 
 /** 2.1.20: oczy postaci 4K — gałka (tekstura: białko, rąbek, tęczówka w skali szarości w kanale A) barwiona kolorem oczu z DNA,
  *  rogówka przezroczysta i lśniąca (odblask światła, wilgoć). */
-function oczyPostaci4k(root: THREE.Object3D, p: ParametryTwarzy, nowe: THREE.Material[]) {
+function oczyPostaci4k(root: THREE.Object3D, p: ParametryTwarzy, nowe: THREE.Material[], zu?: UniformyZywe) {
   root.traverse((o) => {
     const m = o as THREE.Mesh; if (!m.isMesh) return;
     const c = (m.userData.czesc as string | undefined) ?? (m.material as THREE.Material).name;
@@ -656,8 +735,9 @@ function oczyPostaci4k(root: THREE.Object3D, p: ParametryTwarzy, nowe: THREE.Mat
       // B = 1 − promień w tęczówce (1 źrenica … 0 rąbek), A = maska tęczówki ze źrenicą. Kolor z DNA (sRGB), środek cieplejszy (barwnik przy źrenicy).
       const tk = teczowka4k(p);
       const uT = { value: new THREE.Color().setRGB(tk.kolor[0], tk.kolor[1], tk.kolor[2], THREE.SRGBColorSpace) }, uS = { value: tk.srodek };
-      mat.onBeforeCompile = (sh) => { sh.uniforms.uTecz = uT; sh.uniforms.uSrodek = uS;
-        sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vPO;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvPO = position;");
+      const uG = zu ? podlaczGalki(m, zu.uZWzrok) : null; // G50: obrót gałki za wzrokiem (twarzMeczu/galkiOczne)
+      mat.onBeforeCompile = (sh) => { sh.uniforms.uTecz = uT; sh.uniforms.uSrodek = uS; if (uG) doklejGalki(sh, uG);
+        sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vPO;").replace("#include <begin_vertex>", uG ? "#include <begin_vertex>\nvPO = (galkaM() * vec4(position, 1.0)).xyz; // cień powieki zostaje przy powiece" : "#include <begin_vertex>\nvPO = position;");
         sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform vec3 uTecz;\nuniform float uSrodek;\nvarying vec3 vPO;")
           .replace("#include <map_fragment>", `#ifdef USE_MAP
 vec4 tO = texture2D(map, vMapUv);
@@ -677,7 +757,7 @@ diffuseColor.rgb *= (1.0 - 0.42 * smoothstep(-0.0025, 0.0025, dyO)) * (1.0 - 0.1
           .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
 { vec3 nO = normalize(normal); float ckl = pow(max(dot(nO, normalize(vec3(-0.14, 0.0, 0.99))), 0.0), 260.0) * 1.6 + pow(max(dot(nO, normalize(vec3(0.2, 0.3, 0.93))), 0.0), 40.0) * 0.045;
   totalEmissiveRadiance += vec3(ckl) * (1.0 - smoothstep(0.004, 0.007, vPO.y - 1.7691)); }`); };
-      mat.customProgramCacheKey = () => "oczy4k-10"; oznaczTSL(mat, "oczy4k", { uTecz: uT, uSrodek: uS }); /* port WebGPU: portyPostaci.oczy4k */ mat.userData.oczy4k = true; nowe.push(mat); m.material = mat; m.receiveShadow = false; // cień powieki = okluzja w shaderze (mapa cieni na małej gałce dawała pasy)
+      mat.customProgramCacheKey = () => (uG ? "oczy4k-11g" : "oczy4k-10"); oznaczTSL(mat, "oczy4k", { uTecz: uT, uSrodek: uS, ...(uG ?? {}) }); /* port WebGPU: portyPostaci.oczy4k */ mat.userData.oczy4k = true; nowe.push(mat); m.material = mat; m.receiveShadow = false; // cień powieki = okluzja w shaderze (mapa cieni na małej gałce dawała pasy)
     } else if (c === "Rzesy") {
       const zr = m.material as THREE.Material; if (zr.userData.oczy4k) return;
       // rzęsy: kolor włosów przyciemniony (rzęsy są ciemniejsze od włosów; siwieją późno), lekki połysk keratyny
@@ -686,9 +766,15 @@ diffuseColor.rgb *= (1.0 - 0.42 * smoothstep(-0.0025, 0.0025, dyO)) * (1.0 - 0.1
       mat.userData.oczy4k = true; nowe.push(mat); m.material = mat; m.castShadow = false;
     } else if (c === "Rogowka") {
       const zr = m.material as THREE.MeshStandardMaterial; if (zr.userData.oczy4k) return;
-      const mat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.1, roughness: 0.02, metalness: 0, depthWrite: false, envMapIntensity: 2.2, clearcoat: 1, clearcoatRoughness: 0.02, ior: 1.376 }); // wilgotna rogówka: ostry blik (K8)
+      // rogówka i film łzowy: sam odblask dodawany do gałki (baza czarna, dodawanie) — biała baza z kryciem 10% robiła z oka „mleczną” szybę bez źrenicy
+      const mat = new THREE.MeshPhysicalMaterial({ color: 0x000000, transparent: true, blending: THREE.AdditiveBlending, roughness: 0.03, metalness: 0, depthWrite: false, envMapIntensity: 1.1, ior: 1.376 });
+      let galka: THREE.BufferGeometry | undefined; root.traverse((x) => { const q = x as THREE.Mesh; if (!galka && q.isMesh && q.userData.czesc === "Oczy") galka = q.geometry; });
+      const uG = zu && galka ? podlaczGalki(m, zu.uZWzrok, galka) : null; // G50: rogówka obraca się razem z gałką, blik idzie z okiem
+      if (uG) { mat.onBeforeCompile = (sh) => doklejGalki(sh, uG); mat.customProgramCacheKey = () => "rogowka4k-2"; oznaczTSL(mat, "rogowka4k", uG); }
       mat.userData.oczy4k = true; nowe.push(mat); m.material = mat; m.renderOrder = 2; m.castShadow = false;
     } else if (c === "Zeby" || c === "Jezyk") {
+      // grafika 4K: brzeg górnych siekaczy 2,5 mm niżej — jak u człowieka tuż pod górną wargą (dotąd uśmiech i krzyk odsłaniały tylko dolne zęby). Geometria wspólna: raz
+      { const gz = m.geometry; if (!gz.userData.zebyNizej) { gz.userData.zebyNizej = true; gz.translate(0, -0.0025, 0); } }
       const zr = m.material as THREE.MeshStandardMaterial; if (zr.userData.oczy4k) return;
       // 2.1.20 (G5.16): zęby i język z pomocników MakeHuman (CC0). Zęby: kość słoniowa (nie biel, nie szarość), z wiekiem z DNA
       // cieplejsze i żółtsze; przygaszone, bo wnętrze ust jest w cieniu (bez „świecących” zębów). Język: ciemnoróżowy, wilgotny

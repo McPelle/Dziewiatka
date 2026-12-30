@@ -58,11 +58,11 @@ export function wspolrzedneDloni(m: THREE.SkinnedMesh, wzor = m): void { // wzor
 }
 
 const rekawy = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
-/** Rękaw wsunięty pod mankiet: przy nadgarstku dociśnięty do ręki (siatka długiego rękawa stoi 12 mm od skóry). */
+/** Rękaw wsunięty pod mankiet: przy nadgarstku dociśnięty do ręki (siatka długiego rękawa stoi kilka mm od skóry; userData.skoraPodRekawem — skóra pod nim). */
 function dociskRekawa(pr: THREE.SkinnedMesh, t0: number): void {
-  const g = pr.geometry; if (!g.userData?.wspolny || g.userData.docisk) return; let w = rekawy.get(g);
+  const g = pr.geometry, Sk = g.userData?.skoraPodRekawem as THREE.BufferAttribute | undefined; if (!Sk || g.userData.docisk) return; let w = rekawy.get(g);
   if (!w) { w = kopia(g); const P = (g.getAttribute("position") as THREE.BufferAttribute).clone(), No = g.getAttribute("normal"), p = v3();
-    for (let i = 0; i < P.count; i++) { lustro(p.fromBufferAttribute(P, i), Math.sign(P.getX(i))).sub(O); const k = 0.0112 * ss(t0 - 0.03, t0 + 0.004, p.dot(T)); if (k) P.setXYZ(i, P.getX(i) - No.getX(i) * k, P.getY(i) - No.getY(i) * k, P.getZ(i) - No.getZ(i) * k); }
+    for (let i = 0; i < P.count; i++) { lustro(p.fromBufferAttribute(P, i), Math.sign(P.getX(i))).sub(O); const k = ss(t0 - 0.03, t0 + 0.004, p.dot(T)), m = (w: number, s: number, n: number) => w + (s + n * 0.0008 - w) * k; if (k) P.setXYZ(i, m(P.getX(i), Sk.getX(i), No.getX(i)), m(P.getY(i), Sk.getY(i), No.getY(i)), m(P.getZ(i), Sk.getZ(i), No.getZ(i))); }
     w.setAttribute("position", P); w.userData = { ...g.userData, docisk: true }; rekawy.set(g, w); }
   pr.geometry = w;
 }
@@ -72,7 +72,7 @@ const nadgarstki = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
 function nadgarstek(pr: THREE.SkinnedMesh, dl: THREE.SkinnedMesh): THREE.SkinnedMesh {
   const g = pr.geometry; let w = nadgarstki.get(g); if (!w) { w = kopia(g); const I = g.index!, P = g.getAttribute("position"), No = g.getAttribute("normal"), p = v3(), k: number[] = [], za = (i: number) => { lustro(p.fromBufferAttribute(P, i), Math.sign(P.getX(i))).sub(O); return p.dot(T) > 0.2; };
     for (let e = 0; e + 2 < I.count; e += 3) if (za(I.getX(e)) || za(I.getX(e + 1)) || za(I.getX(e + 2))) k.push(I.getX(e), I.getX(e + 1), I.getX(e + 2)); w.clearGroups(); w.setIndex(k);
-    if (g.userData?.wspolny) { const Q = (P as THREE.BufferAttribute).clone(); for (let i = 0; i < Q.count; i++) Q.setXYZ(i, P.getX(i) - No.getX(i) * 0.012, P.getY(i) - No.getY(i) * 0.012, P.getZ(i) - No.getZ(i) * 0.012); w.setAttribute("position", Q); delete w.userData.zrodloP21; } nadgarstki.set(g, w); }
+    if (g.userData?.skoraPodRekawem) { w.setAttribute("position", g.userData.skoraPodRekawem as THREE.BufferAttribute); delete w.userData.zrodloP21; } nadgarstki.set(g, w); }
   const m = new THREE.SkinnedMesh(w, dl.material); m.name = "nadgarstekRekawic"; m.userData.czesc = "NadgarstekRekawic"; m.bind(pr.skeleton, pr.bindMatrix); m.bindMode = pr.bindMode; m.position.copy(pr.position); m.quaternion.copy(pr.quaternion); m.scale.copy(pr.scale); m.frustumCulled = false; m.castShadow = dl.castShadow; m.receiveShadow = dl.receiveShadow;
   if (pr.morphTargetInfluences) { m.morphTargetInfluences = pr.morphTargetInfluences.slice(); m.morphTargetDictionary = pr.morphTargetDictionary; } wspolrzedneDloni(m, dl); dl.parent!.add(m); return m;
 }
