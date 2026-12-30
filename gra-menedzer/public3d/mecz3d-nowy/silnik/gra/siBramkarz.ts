@@ -17,7 +17,7 @@ export const wyjscie = (L: number) => (L < 17 ? kl(1.5 + L * 0.1, 1.7, 3.2) : li
 /** skuteczność strzałów rywala tego bramkarza (strojenie całej gry × przewaga drużyny) */
 const skutecznosc = (g: Gra, z: Zaw) => lin(STROJ.skut * g.przewaga[1 - z.sd], 1, 0.75 * rampa(g.strzal?.dg ?? 10, 13, 24));
 export function ruchBramkarza(g: Gra, z: Zaw, dt: number) {
-  const c = z.c, D = g.dr[z.sd], k = D.kier, gx = -HX * k, b = g.b, bp = b.p; if (z.a || z.stun > 0) return; if (g.trzyma === z && g.faza === "gra") { return wRekach(g, z); }
+  const c = z.c, D = g.dr[z.sd], k = D.kier, gx = -HX * k, b = g.b, bp = b.p; if (z.a || z.stun > 0) return; if (g.trzyma === z && g.faza === "gra") { return wRekach(g, z); } skokPoPilke(g, z);
   if (g.faza !== "gra") { const m = g.cele.get(z.id); if (g.wzn?.kto === z) return; if (m) g.idz(z, m[0], m[1]); else if (g.faza !== "gol") g.idz(z, gx + k * (g.posiada === z.sd ? 12 : 4), 0); else c.celV = 0; return; } if (g.wl === z) return;
   const v = predkosc(b), T = g.tor; // strzał: gdzie i kiedy piłka minie linię bramkarza
   if (!g.wl && -b.v[0] * k > 5 && v > 7 && g.ost !== z) {
@@ -38,6 +38,12 @@ export function ruchBramkarza(g: Gra, z: Zaw, dt: number) {
   const L = H(bp[0] - gx, bp[2]) || 1, wy = g.posiada === z.sd ? kl(L * 0.22, 1.2, 20) : L > 45 ? 9 : wyjscie(L), x = gx + ((bp[0] - gx) / L) * wy, y = kl((bp[2] / L) * wy, -BZ + 0.35, BZ - 0.35), d = H(x - c.p[0], y - c.p[1]); g.idz(z, x, y, d < 0.25 ? 0 : kl(d * 1.6, 0.6, 5.5), L < 30 ? 0.7 : 0.25); void dt; void doPilki;
 }
 
+/** Wyskok do piłki, która za chwilę będzie nad wyciągniętymi rękami (dośrodkowanie, przelobowanie): szczyt lotu wypada na złapaniu. */
+function skokPoPilke(g: Gra, z: Zaw) {
+  const c = z.c, b = g.b; if (g.faza !== "gra" || c.y > 0 || (c.vy ?? 0) > 0 || b.p[1] < 1.5) return; const vx = b.v[0] - c.v[0], vz = b.v[2] - c.v[1], dx = b.p[0] - c.p[0], dz = b.p[2] - c.p[1], w2 = vx * vx + vz * vz; if (w2 < 1) return; const t = -(dx * vx + dz * vz) / w2; if (t < 0.12 || t > 0.3) return;
+  const y = b.p[1] + b.v[1] * t - 4.9 * t * t, r = z.wzrost / 100; if (H(dx + vx * t, dz + vz * t) > 0.75 || y < r + 0.4 || y > r + 1) return; c.vy = Math.sqrt(19.6 * kl(y - r - 0.35, 0.12, 0.45));
+}
+
 /** Piłka przy rękach bramkarza: true — dotknął (koniec kontaktów w tym kroku). */
 export function rekceBramkarza(g: Gra, z: Zaw, d: number): boolean {
   const b = g.b, c = z.c, y = b.p[1], k = g.dr[z.sd].kier; if (d > 2.7 || y > 3) return false; if (!(b.p[0] * -k > HX - POLE_KARNE - 0.1 && Math.abs(b.p[2]) < POLE_KARNE_Z)) return false;
@@ -52,7 +58,7 @@ export function rekceBramkarza(g: Gra, z: Zaw, d: number): boolean {
   const v = predkosc(b), strz = !!g.strzal && g.strzal.kto.sd !== z.sd; if (z.proba === g.nrDotk) return false; z.proba = g.nrDotk;
   if (strz) { g.dr[1 - z.sd].st.cel++; g.strzal!.kto.st.cel++; z.st.ob++; }
   if (a && s > 0.86 && g.los.szansa(kl((v - 17) * 0.028 - 0.3 * um(z.u.ref), 0, 0.5))) { b.v = [b.v[0] * 0.8, b.v[1] + g.los.g(), b.v[2] + g.los.g() * 2]; g.torT = -1; return false; } // musnął końcami palców — piłka leci dalej
-  if (!nog && g.los.szansa(kl(1.22 - v / 29 + 0.4 * (um(z.u.chwyt) - 0.5) - (a ? 0.32 : 0) - (y > 1.8 ? 0.12 : 0), 0.03, 0.97))) { if (!a) z.a = { r: "chwyt", t: 0, koniec: 0.5, niski: y < 0.7 }; chwyt(g, z); g.zd.push(strz ? { r: "obrona", kto: z, chwyt: true } : { r: "chwyt", kto: z }); if (g.seria) g.koniecSerii(true); return true; }
+  if (!nog && g.los.szansa(kl(1.22 - v / 29 + 0.4 * (um(z.u.chwyt) - 0.5) - (a ? 0.32 : 0) - (y > 1.8 ? 0.12 : 0), 0.03, 0.97))) { if (!a) z.a = { r: "chwyt", t: 0, koniec: y > 1.7 ? 0.95 : 0.5, niski: y < 0.7, wysoki: y > 1.7 }; chwyt(g, z); g.zd.push(strz ? { r: "obrona", kto: z, chwyt: true } : { r: "chwyt", kto: z }); if (g.seria) g.koniecSerii(true); return true; }
   const bok = a ? a.s : znak(b.p[2] - c.p[1]), sl = 0.12 + g.los.n() * 0.2; b.v = a && s > 0.38 && g.los.szansa(0.74) ? [-k * (2 + g.los.n() * 4), 1 + g.los.n() * 3, bok * (6 + g.los.n() * 6)] : [k * Math.abs(b.v[0]) * sl, 1 + g.los.n() * 3, bok * (4.5 + g.los.n() * 5)]; /* wyciągnięty jak struna zbija za linię — rożny */ b.ziemia = false; b.w = [0, 0, 0]; g.ost = z; g.nrDotk++; g.torT = -1; g.strzal = null; g.wl = null; g.adresat = null; g.podawal = null; g.przedPodaniem = null; z.cd = 0.35; g.naSpalonym = g.naSpalonym.filter(() => true); g.zd.push(strz ? { r: "obrona", kto: z, chwyt: false } : { r: "chwyt", kto: z }); if (g.seria) g.koniecSerii(true); return true;
 }
 export function chwyt(g: Gra, z: Zaw) { g.trzyma = z; g.wl = null; g.adresat = null; g.ost = z; g.nrDotk++; g.torT = -1; g.strzal = null; g.podawal = null; g.przedPodaniem = null; g.naSpalonym = []; z.trzymaOd = 0; g.posOd = g.posiada === z.sd ? g.posOd : g.t; g.posiada = z.sd; if (g.czl === z.sd && !g.tylko) g.ster = z; }

@@ -4,10 +4,11 @@
 // tekstury w pamięci podręcznej (klucz: piłka × zima × rozmiar) — kilka meczów pod rząd nie liczy wzoru ponownie.
 import * as THREE from "three";
 import { anizotropia4k, zarejestrujTeksture, zrodlo4k } from "../jakosc4k/tekstury3d"; // 2.1.18: fundament 4K
-import { maMalarza, malujPilke } from "../../engine/pilkaRozgrywek/malowanie";
+import { maMalarza, malujPilke, mapaSzwow } from "../../engine/pilkaRozgrywek/malowanie";
 import { indeksyTekstury } from "../../engine/pilkaRozgrywek/wzory";
 import { barwyNaMecz, type HerbPilki, type PilkaMeczu } from "../../engine/pilkaRozgrywek";
 import { uriLogo } from "../logoSponsora";
+import { pilkaWTle } from "./pilkaWTle";
 
 const hex = (h: string): [number, number, number] => { const x = h.replace("#", ""); return [parseInt(x.slice(0, 2), 16), parseInt(x.slice(2, 4), 16), parseInt(x.slice(4, 6), 16)]; };
 export const rozmiarTeksturyPilki = (jakosc: number, lekka: boolean): number => (lekka || jakosc <= 0 ? 256 : jakosc >= 3 ? 1024 : 512);
@@ -34,13 +35,16 @@ function nadruk(q: HTMLImageElement, znak: string): HTMLImageElement | HTMLCanva
 /** Uchwyt kanwy szwów i faktury (mapa wypukłości) — rysowana razem z barwą, tylko gdy scena jej używa. */
 type Szwy = { c: HTMLCanvasElement; szer: number };
 /** Rysuje piłkę (equirectangular) na kanwie; `gotowe` — po dorysowaniu znaków (obrazy ładowane asynchronicznie). */
-export function rysujPilke(c: HTMLCanvasElement, p: PilkaMeczu, zima: boolean, szer: number, gotowe?: () => void, szwy?: Szwy): void {
+export function rysujPilke(c: HTMLCanvasElement, p: PilkaMeczu, zima: boolean, szer: number, gotowe?: () => void, szwy?: Szwy, /** wzór policzony w tle (pilkaWTle) */ zTla?: { obraz: Uint8ClampedArray<ArrayBuffer>; szwy?: Uint8ClampedArray<ArrayBuffer> }): void {
   const w = szer, h = szer / 2; c.width = w; c.height = h;
   const x = c.getContext("2d"); if (!x) return;
-  const b = barwyNaMecz(p, zima), img = x.createImageData(w, h), sz = szwy ? new Uint8Array(w * h) : undefined;
+  const b = barwyNaMecz(p, zima), img = zTla ? new ImageData(zTla.obraz, w, h) : x.createImageData(w, h), sz = szwy && !zTla ? new Uint8Array(w * h) : undefined;
+  if (!zTla) {
   const ix = maMalarza(p.wzor) ? null : indeksyTekstury(p.wzor, w, h); // wzór bez malarza: indeksy barw z wzory.ts (ten sam wzór co indeksWzoru), wykończenie z malowanie.ts
-  malujPilke(p.wzor, b, w, h, img.data, ix, sz, p.dna); x.putImageData(img, 0, 0);
-  if (szwy && sz) rysujSzwy(szwy, sz, w, h);
+  malujPilke(p.wzor, b, w, h, img.data, ix, sz, p.dna);
+  }
+  x.putImageData(img, 0, 0);
+  if (szwy && (sz || zTla?.szwy)) { const W = Math.min(w, szwy.szer); szwy.c.width = W; szwy.c.height = W / 2; szwy.c.getContext("2d")?.putImageData(new ImageData(zTla?.szwy ?? mapaSzwow(sz!, w, h, szwy.szer), W, W / 2), 0, 0); }
   // znaki jak na prawdziwych piłkach: duże logo marki z nazwą modelu na dwóch bokach, na pozostałych nadrukowany znak rozgrywek i związku
   const s = h / 128, sr = h * 0.5, tlo = (u: number, R: number, mx = 1, my = 0.8): number => { // udział jasnego tła pod znakiem
     const B = hex(b.baza), D = img.data; let n = 0, t = 0; for (let j = -6; j <= 6; j++) for (let i = -6; i <= 6; i++) { if (i * i + j * j > 38) continue; const X = (((Math.round(u * w + (i / 6) * R * mx) % w) + w) % w), Y = Math.round(sr + (j / 6) * R * my), o = (Y * w + X) * 4; n++; if (Math.abs(D[o] - B[0]) + Math.abs(D[o + 1] - B[1]) + Math.abs(D[o + 2] - B[2]) < 80) t++; } return t / n; };
@@ -61,16 +65,9 @@ export function rysujPilke(c: HTMLCanvasElement, p: PilkaMeczu, zima: boolean, s
     if (ob.length) { herb(ob[0], 0.5 * w); const d = ob[1] ?? ob[0]; herb(d, 0); herb(d, w); } // jeden bok — rozgrywki, drugi — związek
   };
   if (typeof Image === "undefined") { rysuj(null, []); gotowe?.(); return; }
-  rysuj(null, []);
-  void Promise.all([obrazZ(uriZnakuMarki(p.marka.nazwa)), ...herby.map(obrazZ)]).then(([znak, ...hs]) => { x.putImageData(img, 0, 0); rysuj(znak, hs.filter((q): q is HTMLImageElement => !!q)); gotowe?.(); });
+  if (!zTla) rysuj(null, []);
+  void Promise.all([obrazZ(uriZnakuMarki(p.marka.nazwa)), ...herby.map(obrazZ)]).then(([znak, ...hs]) => { if (c.width !== w) return; /* kanwa przejęta przez wersję 4K */ x.putImageData(img, 0, 0); rysuj(znak, hs.filter((q): q is HTMLImageElement => !!q)); gotowe?.(); });
 }
-/** Mapa wypukłości: szwy w dół, drobna faktura powłoki (punkty jak na prawdziwych piłkach), zmniejszona do `szer`. */
-function rysujSzwy(o: Szwy, sz: Uint8Array, w: number, h: number): void {
-  const W = Math.min(w, o.szer), H = W / 2, k = w / W; o.c.width = W; o.c.height = H; const x = o.c.getContext("2d"); if (!x) return; const im = x.createImageData(W, H), D = im.data;
-  for (let j = 0; j < H; j++) { const st = Math.max(0.05, Math.sin(((j + 0.5) / H) * Math.PI)), g = Math.max(8, Math.round(230 * st)); for (let i = 0; i < W; i++) { const q = sz[Math.floor(j * k) * w + Math.floor(i * k)], a = (i / W) * g * Math.PI * 2 / 3, c = Math.sin(a) * Math.sin((j / H) * 230 * Math.PI / 3), v = Math.max(0, 214 + 22 * c - q * 0.78), e = (j * W + i) * 4; D[e] = D[e + 1] = D[e + 2] = v; D[e + 3] = 255; } }
-  x.putImageData(im, 0, 0);
-}
-
 const PAMIEC = new Map<string, THREE.CanvasTexture>();
 /** Tekstura piłki (sRGB, mipmapy, anizotropia) — wspólna dla wszystkich miejsc sceny. */
 export function teksturaPilki(p: PilkaMeczu, o: { zima: boolean; jakosc: number; lekka: boolean }): THREE.CanvasTexture | null {
@@ -79,9 +76,17 @@ export function teksturaPilki(p: PilkaMeczu, o: { zima: boolean; jakosc: number;
     `${p.id}|${p.dna ? `${p.dna.k}:${p.dna.n}` : ""}|${uriHerbow(p).map((u) => `${u.length}${u.slice(-40)}`).join("+")}|${p.napis ?? ""}|${p.marka.id}|${o.zima ? 1 : 0}|${r}`;
   const jest = PAMIEC.get(k); if (jest) return jest;
   const c = document.createElement("canvas"), cs = o.lekka ? undefined : document.createElement("canvas");
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = o.lekka ? 1 : Math.max(4, anizotropia4k()); t.userData.wspolna = true; zarejestrujTeksture(t, { nazwa: "pilka", scena: "mecz", bajty: Math.ceil(r * r / 2 * 4 * 4 / 3) });
-  const bt = cs ? new THREE.CanvasTexture(cs) : undefined; if (bt) { bt.anisotropy = 4; bt.userData.wspolna = true; t.userData.szwy = bt; zarejestrujTeksture(bt, { nazwa: "pilka-szwy", scena: "mecz", bajty: Math.ceil(2048 * 1024 * 4 * 4 / 3) }); }
-  rysujPilke(c, p, o.zima, r, () => { t.needsUpdate = true; }, cs ? { c: cs, szer: 2048 } : undefined); if (bt) bt.needsUpdate = true;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = o.lekka ? 1 : Math.max(4, anizotropia4k()); t.userData.wspolna = true;
+  const bt = cs ? new THREE.CanvasTexture(cs) : undefined; if (bt) { bt.anisotropy = 4; bt.userData.wspolna = true; t.userData.szwy = bt; }
+  const wBudzecie = () => { zarejestrujTeksture(t, { nazwa: "pilka", scena: "mecz", bajty: Math.ceil(r * r / 2 * 4 * 4 / 3) }); if (bt) zarejestrujTeksture(bt, { nazwa: "pilka-szwy", scena: "mecz", bajty: Math.ceil(2048 * 1024 * 4 * 4 / 3) }); };
+  const szwy = cs ? { c: cs, szer: 2048 } : undefined, szybka = Math.min(r, o.jakosc >= 3 && r <= 1024 ? 1024 : 512);
+  rysujPilke(c, p, o.zima, szybka, () => { t.needsUpdate = true; }, szwy); if (bt) bt.needsUpdate = true;
+  // PL8: 512 od razu, wzór 4K liczy się w tle i podmienia teksturę (dispose — inny rozmiar na karcie graficznej)
+  if (r <= szybka) wBudzecie();
+  else t.userData.pelna = pilkaWTle({ wzor: p.wzor, b: barwyNaMecz(p, o.zima), w: r, h: r / 2, dna: p.dna, szwy: szwy?.szer ?? 0 }).then((w) => new Promise<void>((ok) => {
+    if (PAMIEC.get(k) !== t) { ok(); return; } // piłka już zwolniona z pamięci
+    rysujPilke(c, p, o.zima, r, () => { t.dispose(); t.needsUpdate = true; if (bt) { bt.dispose(); bt.needsUpdate = true; } wBudzecie(); ok(); }, szwy, w ?? undefined);
+  }));
   t.needsUpdate = true; PAMIEC.set(k, t); if (PAMIEC.size > 12) { const [k0, t0] = PAMIEC.entries().next().value as [string, THREE.CanvasTexture]; PAMIEC.delete(k0); (t0.userData.szwy as THREE.Texture | undefined)?.dispose(); t0.dispose(); }
   return t;
 }

@@ -8,6 +8,7 @@
 // oznaczona jako realna (z.realny / trenerReal) i nie ma imienników w danych gry; sędziowie PZPN — DNA sędziego szczebla
 // centralnego. Wartości: 2 znaki base-36 na pole (KLUCZE_WZORU), „zz” = brak (pole z DNA). Moduł danych — bez importów silnika i UI.
 
+import { ODWROCONE_W_PORTRECIE } from "./znakiMorfow";
 /** Znormalizowane imię i nazwisko (klucz realnych osób — wspólny z data/cechyRealnych). */
 export const normNazwy = (t: string) => t.toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/ł/g, "l").replace(/[\s-]/g, "");
 
@@ -29,17 +30,18 @@ export const KLUCZE_WZORU: string[] = [
   "okulary",
 ];
 
+const ZNAK = (k: string) => (ODWROCONE_W_PORTRECIE.has(k.slice(2)) ? -1 : 1); // zapis w konwencji siatki portretu, na zewnątrz znak jak w edytorze i modelu 3D
 /** Kod wartości: q = round((x + 2) · 100) ∈ [0, 1294] → 2 znaki base-36; „zz” = brak. */
 export function koduj(v: Record<string, number>): string {
   return KLUCZE_WZORU.map((k) => {
-    const x = v[k]; if (typeof x !== "number" || !Number.isFinite(x)) return "zz";
+    const x = ZNAK(k) * v[k]; if (typeof x !== "number" || !Number.isFinite(x)) return "zz";
     const q = Math.max(0, Math.min(1294, Math.round((x + 2) * 100)));
     return q.toString(36).padStart(2, "0");
   }).join("");
 }
 export function dekoduj(kod: string): Record<string, number> {
   const v: Record<string, number> = {};
-  KLUCZE_WZORU.forEach((k, i) => { const s = kod.slice(i * 2, i * 2 + 2); if (s.length === 2 && s !== "zz") v[k] = Math.round(parseInt(s, 36) - 200) / 100; });
+  KLUCZE_WZORU.forEach((k, i) => { const s = kod.slice(i * 2, i * 2 + 2); if (s.length === 2 && s !== "zz") v[k] = ZNAK(k) * Math.round(parseInt(s, 36) - 200) / 100; });
   return v;
 }
 

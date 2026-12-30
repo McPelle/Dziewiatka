@@ -96,14 +96,14 @@ if (process.argv.includes("--wydajnosc")) {
   await b.close(); srv.close(); process.exit(0);
 }
 // --sektor-gosci: kibice gości w barwach drużyny gości (zbudujStadion goscie: róg trybuny za bramką gości, x > 0, z < 0) —
-// dzień i noc, ujęcie kamery narzędzi na sektor (szeroko i bliżej); wypisuje narz.goscie (sektory „W/E:ile/n”, m.sektorGosci)
+// SG_PAR="&zgoda=1" | "&wsparcie=1", SG_NOC=0; dzień i noc, ujęcie kamery narzędzi na sektor (szeroko i bliżej) i na młyn; wypisuje narz.goscie (sektory „W/E:ile/n”, m.sektorGosci)
 if (process.argv.includes("--sektor-gosci")) {
   const wyj = path.join(WYJ, "sektor_gosci"); fs.mkdirSync(wyj, { recursive: true });
-  for (const noc of ["0", "1"]) {
-    const { p, c } = await strona(`tempo=1&profil=komputer&noc=${noc}&widzowie=${process.env.WIDZOWIE || "30000"}`, UA17, { width: 800, height: 367 }, 1);
+  for (const noc of (process.env.SG_NOC ?? "0,1").split(",")) {
+    const { p, c } = await strona(`tempo=1&profil=komputer&noc=${noc}&widzowie=${process.env.WIDZOWIE || "30000"}${process.env.SG_PAR ?? ""}`, UA17, { width: 800, height: 367 }, 1);
     await p.evaluate(() => { window.__klatka = 1 / 60; }); await p.waitForTimeout(5000);
     console.log(`  noc=${noc}:`, JSON.stringify(await p.evaluate(() => ({ goscie: window.__rdzen.narz.goscie, para: [window.__mecz.s.kluby[window.__mecz.m.dom.klubId]?.nazwa, window.__mecz.s.kluby[window.__mecz.m.gosc.klubId]?.nazwa] }))));
-    for (const [n, k] of [["szeroko", { poz: [8, 14, 18], cel: [58, 6, -26], fov: 40 }], ["blisko", { poz: [40, 6, -14], cel: [60, 7, -30], fov: 34 }]]) {
+    for (const [n, k] of [["szeroko", { poz: [8, 14, 18], cel: [58, 6, -26], fov: 40 }], ["blisko", { poz: [40, 6, -14], cel: [60, 7, -30], fov: 34 }], ["mlyn", { poz: [-34, 9, 6], cel: [-62, 6, 0], fov: 46 }]]) {
       await p.evaluate((k) => { window.__rdzen.narz.kamera = k; window.__klatka = 0; }, k); await p.waitForTimeout(1800);
       const f = path.join(wyj, `${noc === "1" ? "noc" : "dzien"}_${n}.jpg`); await p.screenshot({ path: f, type: "jpeg", quality: 72 }); console.log("zrzut", path.relative(GRA, f), (fs.statSync(f).size / 1024).toFixed(0) + " kB");
     }

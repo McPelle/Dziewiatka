@@ -1,5 +1,6 @@
 // Skaner twarzy — wynik (kształt + kolory) → wartości edytora wyglądu (te same klucze co suwaki kreatora: engine/wygladOsoby,
 // ui/zawodnik/wygladSchemat). Zapis gry dostaje tylko te liczby — nigdy zdjęcie.
+import { ODWROCONE_W_PORTRECIE } from "../../data/znakiMorfow";
 import { KALIBRACJA, type Kalibracja } from "./kalibracja";
 import { dE, lab, type KoloryTwarzy, type RGB } from "./kolory";
 import type { WynikDopasowania } from "./dopasowanie";
@@ -45,7 +46,7 @@ export function wygladZeSkanu(ks: WynikDopasowania | null, k: KoloryTwarzy | nul
   const v: Record<string, number> = {}; const opisy: string[] = [];
   let warFryz: Wariant[] = [], warZar: Wariant[] = [];
   if (ks) {
-    for (const [m, x] of Object.entries(ks.morfy)) v["m_" + m] = r2(x);
+    for (const [m, x] of Object.entries(ks.morfy)) v["m_" + m] = r2(ODWROCONE_W_PORTRECIE.has(m) ? -x : x);
     v.ksztaltGlowy = 0; // kształt głowy wprost z morfów (bez gotowego przyrostu)
     const zmierzone = Object.values(ks.pewnosc).filter((p) => p >= 0.15).length;
     opisy.push(`Kształt twarzy: ${zmierzone} proporcji zmierzonych ${ks.pozy.length > 1 ? "na dwóch zdjęciach" : "na zdjęciu"} (głowa, oczy, usta, broda, nos, żuchwa, policzki). Profil nosa i czoła mierzy się słabo (najlepiej z dodatkowym zdjęciem z boku) — popraw suwakami.`);

@@ -16,7 +16,7 @@ export type WarstwaOprawy =
   | { typ: "herb"; x: number; y: number; rozmiar: number }
   | { typ: "napis"; tekst: string; x: number; y: number; wys: number; kolor: string; tlo?: string; czcionka: "blok" | "gotyk" | "pismo" | "szablon" }
   | { typ: "liczba"; tekst: string; x: number; y: number; wys: number; kolor: string; obrys?: string }
-  | { typ: "kartony"; kolumny: number; wiersze: number; wzor: "pasy" | "napis" | "herb" | "szachownica" | "serce" | "liczba"; kolory: string[]; tekst?: string }
+  | { typ: "kartony"; kolumny: number; wiersze: number; wzor: "pasy" | "polowy" | "napis" | "herb" | "szachownica" | "serce" | "liczba"; kolory: string[]; tekst?: string }
   | { typ: "folie"; kolory: string[]; blysk: number }
   | { typ: "flagi"; ile: number; kolory: string[]; machanie: number }
   | { typ: "szaliki"; kolory: string[]; uklad: "rozpiete" | "kreci" | "w_gorze" };

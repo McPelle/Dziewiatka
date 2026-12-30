@@ -13,7 +13,7 @@ import { PrzerywnikPowtorki } from "../realizm/OprawaTV";
 import { PlanszaListySkladowTV } from "../realizm/oprawaTV/PlanszaSkladuTV";
 import { NapisSytuacjiTV, type StylPlansz } from "../transmisja/plansze/WarstwaPlanszTV";
 import { Twarz, TwarzZawodnika } from "../Twarz";
-import { dnaOsoby } from "../../engine/dna";
+import { osobaKartyFP } from "../../engine/futsalPlaza/osobaBezKadry";
 import type { ZawodnikPlanszy } from "../../engine/realizmMeczu/oprawaTV";
 import { sluchajZdarzen3D } from "../three/zdarzenia3d";
 import { barwyDruzynyFP } from "./HerbFP";
@@ -32,7 +32,7 @@ function portretFP(s: StanGry, nazwa: string, z: ZawodnikPlanszy, r: number): Re
   const b = barwyDruzynyFP(nazwa); // kadra — barwy ze strojów kraju (G60)
   // zasada projektu: junior < 18 (osoba świata gry — także z prawdziwych kadr) BEZ twarzy — krążek w barwach drużyny
   if (zw) return <View style={{ width: r, height: r, borderRadius: r / 2, backgroundColor: b[0], borderWidth: Math.max(1, r * 0.06), borderColor: b[1] }} />;
-  return <Twarz seed={`${nazwa}|${z.id}|${z.nazwisko}`} rozmiar={r} jersey={b[0]} dodatek={b[1]} dna={dnaOsoby("zawodnik", z.id)} rola={z.br ? "bramkarz" : "zawodnik"} bezRamki />;
+  return <Twarz {...osobaKartyFP(z)} rozmiar={r} jersey={b[0]} dodatek={b[1]} bezRamki />; // ta sama osoba co postać na boisku (AW1)
 }
 
 export function OprawaZdarzenFP({ s, o, prof, tr, powt, gotowa, herb }: { s: StanGry; o: OprawaRozgrywek; prof: ProfilOprawyTV; tr: TransmisjaFP; powt: boolean; /** scena gotowa (pierwsza klatka) — plansze przedmeczowe */ gotowa: boolean; herb: (nazwa: string, rozmiar: number) => ReactNode }) {

@@ -53,6 +53,7 @@ function napisWielki(g: CanvasRenderingContext2D, W: number, H: number, tekst: s
 /** Maska napisu/liczby/kształtu w siatce kartonów (true = kolor 2). */
 function maskaKartonow(wzor: string, kol: number, wie: number, tekst?: string): (cx: number, cy: number) => boolean {
   if (wzor === "pasy") return (cx) => Math.floor(cx / Math.max(1, Math.round(kol / 10))) % 2 === 1;
+  if (wzor === "polowy") return (_, cy) => cy >= wie / 2; // flaga: biel u góry, czerwień u dołu
   if (wzor === "szachownica") return (cx, cy) => (Math.floor(cx / 3) + Math.floor(cy / 3)) % 2 === 1;
   if (wzor === "serce" || wzor === "herb") return (cx, cy) => {
     const x = (cx / kol - 0.5) * 2.4 * (kol / wie) / 3, y = (cy / wie - 0.45) * -2.4;
@@ -124,7 +125,7 @@ export function meshOprawy(r: OprawaRender, w: number, h: number, herbUri?: stri
   g.clearRect(0, 0, W, H);
   const rnd = los(hasz(r.podpis));
   // 2.2.0: płachta malowana jako jedna scena (malowanaScena) — sektorówki i transparenty; kartony, folie, flagi i oprawy reprezentacji po staremu
-  if (!flaga && !kraj && !r.szalikiPas?.length && (maTlo || !r.warstwy.some((q) => q.typ === "kartony")) && !r.warstwy.some((q) => q.typ === "folie" || q.typ === "flagi" || q.typ === "szaliki")) {
+  if (!flaga && !kraj && !r.szalikiPas?.length && (maTlo || !r.warstwy.some((q) => q.typ === "kartony")) && !r.warstwy.some((q) => q.typ === "folie" || (q.typ === "flagi" && !r.podpis.startsWith("kadra|orzel")) /* flagi 3D stoją obok malowanego orła */ || q.typ === "szaliki")) {
     const T = <K extends WarstwaOprawy["typ"]>(t: K) => r.warstwy.find((q): q is Extract<WarstwaOprawy, { typ: K }> => q.typ === t), mo = T("motyw"), hb = T("herb"), li = T("liczba"), tl = T("tlo");
     const ka = T("kartony"), Hs = ka ? Math.round(H * 0.62) : H; // dwupoziomowa: malowana płachta u góry, kartony pod nią
     malujScene(g, W, Hs, gest, { haslo: T("napis")?.tekst ?? "", pas: T("kartony") ? undefined : r.pasDolny?.tekst, kolory: tl?.kolory ?? [mo?.kolor ?? "#1f4fa0", "#ffffff"], motyw: mo ? { ksztalt: mo.ksztalt, opis: mo.opis } : null, liczba: li?.tekst, herb: herbIm, chceHerb: !!hb || (!mo && !li), mala: w < 24 || w / h > 6.5, ziarno: hasz(r.podpis) });
