@@ -85,7 +85,7 @@ function ludzie(s: StanGry): Czlowiek[] {
 /** Ślad kariery (uraz głowy → złamany nos albo blizna) to uzasadniona zmiana — ale WOLNO zmienić się tylko bliźnie i garbowi/łukowi nosa. */
 const tylkoSladUrazu = (a: { p: ParametryTwarzy; h: string; hist: string }, b: { p: ParametryTwarzy; h: string; hist: string }): boolean => {
   if (a.hist === b.hist) return false;
-  const czysty = (x: { p: ParametryTwarzy; h: string; hist: string }) => { const { nos_garb: _g, nos_luk: _l, ...m } = x.p.morfy as Record<string, number>; const k = x.h.split("§")[1]; return JSON.stringify({ ...x.p, markaOpaski: null, blizna: 0, morfy: m }) + (x.hist ? k.replace(x.hist, "") : k); };
+  const czysty = (x: { p: ParametryTwarzy; h: string; hist: string }) => { const { nos_garb: _g, nos_luk: _l, ...m } = x.p.morfy as Record<string, number>; const k = x.h.split("§")[1]; return JSON.stringify({ ...x.p, markaOpaski: null, blizna: 0, morfy: m }) + (x.hist ? k.replace(`${x.hist}|`, "|") /* znacznik śladów stoi tuż przed „|” — sam ciąg mógłby trafić w skrót cech */ : k); };
   return czysty(a) === czysty(b);
 };
 const odcisk = (o: OsobaTwarzy) => { const p = parametryTwarzy(o); return { p, h: JSON.stringify({ ...p, markaOpaski: null }) /* logo na opasce idzie za umową na buty — nowa umowa w trakcie sezonu to nie inna twarz */ + "§" + kluczPortretu({ ...o, wiek: o.wiek ?? Math.floor(p.wiek) }) /* wpis bez wieku — wiek z rejestru DNA, twarz ta sama */.replace(/\|mo[^|]*/, "") }; };
