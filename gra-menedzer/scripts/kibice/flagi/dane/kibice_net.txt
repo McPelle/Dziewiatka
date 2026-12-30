@@ -106,6 +106,13 @@ gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
 1361/16;JAGIELLONIA;klub;R;Z;gladka;5.5;pedzel;S5;;;C
 1361/16;THE BEST FANS;grupa;R,C;Z;obszycie;1.7;;;;;
 1361/27;ULTRAS;grupa;R;Z;gladka;2.6;pedzel;;;;C
+1268/21;Dzieci Białegostoku;grupa;Z,R,Z;Z;pasy_poziom;8;gotyk;P;;;
+1277/9;DUMA PODLASIA;haslo;R,Z,R;R;pasy_poziom;7;;S4;;;
+1277/20;SOKÓŁKA;fanklub;C,R,Z,R;B;pasy_poziom;2.8;;L;FAN CLUB;;C
+1277/5;ULTRA JAGIELLONIA;grupa;Z,R;R;pasy_poziom;2.4;;S0;;;
+1268/17;JAGIELLONIA;klub;R;Z;gladka;5;;P;WIARA – FANATYCY!;BIAŁYSTOK;C
+1277/19;WETERANI;grupa;C;Z;gladka;4.5;;LP;;;R
+1198/18;JAGIELLONIA BIAŁYSTOK;klub;R,Z,R,Z,R,Z,R,Z,R,Z;C;pasy_pion;12;gotyk;;;;
 @Korona Kielce
 1376/34;hooligans KORONA KIELCE;ekipa;Z,R;C;szachownica;2.7;gotyk;;;;
 1406/1;YBH'01;ekipa;Z,R;C;szachownica;2.7;pedzel;;;;
@@ -130,10 +137,11 @@ gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
 1331/7;CRACOVIA;klub;B,R;R;obszycie;1.6;;;;;
 1331/7;CRACOVIA;klub;R,B;B;obszycie;2.8;;LP;;;
 1331/15;JEDNO OSIEDLE;dzielnica;D,G;B;pol_ukos;1.2;;S0;;;
+1198/7;CRACOVIA;klub;B,R,B;C;pasy_poziom;4.6;gotyk;;;;B
+1268/24;HYCLE;fanklub;B;R;gladka;1;;S0;;WIELICZKA NIEPOŁOMICE;
 @Śląsk Wrocław
 1396/48;GREEN GANG;grupa;V,B;V;szachownica;7;;;;;B
 1396/48;WOŁÓW;fanklub;B;C;gladka;4;;L;;;
-1396/29;MILICZ;fanklub;V;B;gladka;4;;;;;C
 1396/29;ZĄBKOWICE ŚLĄSKIE;fanklub;V,R;Z;pasy_poziom;4;;;;;
 1396/29;NAMYSŁÓW;fanklub;V;B;gladka;5;;L;;;
 1311/9;AS;grupa;V;R;gladka;2;;S1;;;B
@@ -141,6 +149,14 @@ gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
 1311/23;Chojnice;fanklub;V;B;gladka;5;gotyk;LP;;;
 1311/10;OŁAWA;fanklub;R;B;gladka;6;gotyk;;;;
 1311/10;ŁAZIORY;grupa;C;Z;gladka;4;gotyk;L;;;
+1442/22;MILICZ;fanklub;V,B,R;C;pasy_poziom;2.4;;;;;
+1442/22;FURIACI;grupa;V,R,V;B;pasy_poziom;5;;LP;;;C
+1442/22;ŚRODA ŚLĄSKA;fanklub;C,V;B;obszycie;4;;;;;
+1442/5;ŚLĄSK WROCŁAW OPOLSZCZYZNA;fanklub;V,R;B;pasy_poziom;11;;L;;;C
+1436/0;Legiony Wrocławia;grupa;V,R;B;pasy_poziom;8;gotyk;;;;C
+1436/1;FRADI ŚLĄSK;grupa;C,V,B,R,C;B;pasy_poziom;3.4;gotyk;S5;;;C
+1436/4;Ł'99;ekipa;C;B;gladka;0.9;gotyk;;;ŚLĄSK WROCŁAW;
+1436/19;AVE SILESIA;ekipa;C,V;B;obszycie;1;;;;;
 @Miedź Legnica
 1396/46;MIEDŹ;klub;N,B;B;obszycie;3.2;;P;;;C
 1396/48;CUPRUM INVICTUS;grupa;C;B;gladka;6;;;;;
@@ -159,6 +175,7 @@ gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
 1359/0;ŚCINAWA;fanklub;P,V;B;obszycie;3.6;;L;W ŚCINAWIE NIEZMIENNIE;TYLKO MKS ZAGŁĘBIE;C
 1311/12;Zagłębie HZL;grupa;V,C;P;szachownica;1.1;pedzel;;;;C
 1311/12;Ultras na wyprawie;grupa;P,V;B;krzyz_ukos;1.1;gotyk;S0;;;C
+1442/10;ZAGŁĘBIE LUBIN;klub;B;P;gladka;6.5;;S8;;;V
 @Radomiak Radom
 1431/1;TRYBUNA HONOROWA;haslo;C,V,C;B;pasy_poziom;12;gotyk;;;;C
 1386/17;RADOMIAK;klub;V;B;gladka;5.5;;LP;;;
@@ -168,8 +185,8 @@ gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
 @Motor Lublin
 1395/26;KIBICE;haslo;C;Z;gladka;4.5;pedzel;P;JESTEŚMY ZA DRUŻYNĄ SWĄ;;
 1356/40;WŁADCY WSCHODU;grupa;Z,B,J,B,Z,B,J,B,Z;N;pasy_pion;4.6;;S6;W KRAINIE WSCHODNICH WRAŻEŃ;POZBAWIMY WAS WSZELKICH MARZEŃ;B
-1356/31;HWK;ekipa;C;B;gladka;2.4;skrypt;;;;
 1356/39;MOTOR LUBLIN;klub;N,B;N;obszycie;5;;;;;B
+1436/2;MOTOR LUBLIN;klub;C;B;gladka;1.6;;;;;
 @Wisła Płock
 1438/5;DOGSBAND;ekipa;C,N,B,N,C;B;pasy_pion;1.1;;;;PETROCHEMIA;
 1438/3;PETROCHEMIA PŁOCK;klub;R,B;B;obszycie;4;;LP;;;
@@ -195,3 +212,8 @@ gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
 1327/39;RZECZPOSPOLITA WIDZEWSKA;haslo;R;B;gladka;8;;;;NASZA MAŁA OJCZYZNA;C
 1327/8;ULTRAS WIDZEW;grupa;C;S;gladka;0.9;gotyk;;;;
 1327/24;WIDZEW POLSKA;klub;C;B;gladka;6;;S6;;;
+1277/12;Ultras Widzew;grupa;R,B;B;szachownica;5;gotyk;;;;C
+@Odra Opole
+1442/13;VOS 98;ekipa;C,N,R,C;B;pasy_poziom;3.8;gotyk;;;;C
+@Hetman Zamość
+1356/31;HWK;ekipa;C;B;gladka;2.4;skrypt;;;;

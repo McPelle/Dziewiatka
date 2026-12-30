@@ -1220,8 +1220,8 @@
   "rodzaj": "miasto",
   "klub": "Śląsk Wrocław",
   "napis": "MILICZ",
-  "zrodlo": "https://www.kibice.net/galeria/1396-slask-wroclaw-zaglebie-lubin.html",
-  "rok": 2025
+  "zrodlo": "https://www.kibice.net/galeria/1442-slask-wroclaw-odra-opole.html",
+  "rok": 2026
  },
  {
   "miejscowosc": "Miłakowo",
@@ -1382,6 +1382,14 @@
   "napis": "PASIASTE OKOLICE / HYCLE / WIELICZKA NIEPOŁOMICE",
   "zrodlo": "https://www.kibice.net/galeria/1331-cracovia-krakow-ruch-chorzow.html",
   "rok": 2023
+ },
+ {
+  "miejscowosc": "Niepołomice",
+  "rodzaj": "miasto",
+  "klub": "Cracovia",
+  "napis": "HYCLE / WIELICZKA NIEPOŁOMICE",
+  "zrodlo": "https://www.kibice.net/galeria/1268-cracovia-krakow-jagiellonia-bialystok.html",
+  "rok": 2022
  },
  {
   "miejscowosc": "Niepołomice",
@@ -2096,6 +2104,14 @@
   "rok": 2024
  },
  {
+  "miejscowosc": "Sokółka",
+  "rodzaj": "miasto",
+  "klub": "Jagiellonia Białystok",
+  "napis": "FAN CLUB / SOKÓŁKA",
+  "zrodlo": "https://www.kibice.net/galeria/1277-widzew-lodz-jagiellonia-bialystok.html",
+  "rok": 2023
+ },
+ {
   "miejscowosc": "Sopot",
   "rodzaj": "miasto",
   "klub": "Arka Gdynia",
@@ -2256,6 +2272,14 @@
   "rok": null
  },
  {
+  "miejscowosc": "ŚLĄSK WROCŁAW OPOLSZCZYZNA",
+  "rodzaj": "do sprawdzenia",
+  "klub": "Śląsk Wrocław",
+  "napis": "ŚLĄSK WROCŁAW OPOLSZCZYZNA",
+  "zrodlo": "https://www.kibice.net/galeria/1442-slask-wroclaw-odra-opole.html",
+  "rok": 2026
+ },
+ {
   "miejscowosc": "Śrem",
   "rodzaj": "miasto",
   "klub": "Lech Poznań",
@@ -2270,6 +2294,14 @@
   "napis": "ŚREMSCY FANATYCY",
   "zrodlo": "https://www.kibice.net/galeria/1395-motor-lublin-lech-poznan.html",
   "rok": 2025
+ },
+ {
+  "miejscowosc": "Środa Śląska",
+  "rodzaj": "miasto",
+  "klub": "Śląsk Wrocław",
+  "napis": "ŚRODA ŚLĄSKA",
+  "zrodlo": "https://www.kibice.net/galeria/1442-slask-wroclaw-odra-opole.html",
+  "rok": 2026
  },
  {
   "miejscowosc": "ŚRÓDMIEŚCIE",

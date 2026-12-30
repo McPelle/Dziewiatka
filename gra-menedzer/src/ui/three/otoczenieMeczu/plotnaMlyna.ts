@@ -3,6 +3,7 @@
 // transparent z hasłem podnoszony nad płótnami oraz flagi na kijach w rękach prawdziwych kibiców z tłumu (tkanina z bezwładnością).
 // Napisy tylko z danych gry (engine/flagi: KulturaTrybun.flagi); płótno dopełniające ścianę jest bez napisu albo z nazwą klubu / miasta.
 // Wszystko w jednym atlasie na mecz: ściany = 1 rysowanie, flagi na kijach = 1 rysowanie. Wygląd i rozmiary — MODEL (własny rysunek).
+import { GODLO_RP_URI } from "../../../data/godloRpDane";
 import * as THREE from "three";
 import type { Flaga, WygladFlagi } from "../../../engine/flagi";
 import { fontyFlagGotowe, kolorNapisu, rysujFlageZeZdjecia, naHerbFlagi, polaFlagi, rodzinaFontu, wczytajFontyFlag, wygladFlagi } from "../../flagaRysunek";
@@ -113,7 +114,7 @@ export function plotnaMlyna(cel: THREE.Object3D, o: OpcjePlocien, barierka?: Rza
   const wsz: Poz[] = [], sciany: { r: Rzad; p: Plotno; q: Poz }[] = [], hasla: { r: Rzad; q: Poz; s: number }[] = [], kije: { m: Miejsce; q: Poz; kij: number; los: number }[] = [], dlugosc: number[] = [];
   for (const [rz, st, kto] of [[rm, o.dom, "dom"], [rg, o.gosc, "gosc"]] as const) { if (!rz || !st) continue; const L = rz.do - rz.od, z = ziarnoZ(o.ziarno + kto), r = losP(z); dlugosc.push(+L.toFixed(1));
     const hs = st.flagi.filter((f) => f.typ === "haslo" && !f.wyglad?.st), plan = planPlocien({ flagi: rozsunZgody(st.flagi.filter((f) => f !== hs[0])), barwy: st.barwy, klub: st.klub, miasto: st.miasto, L, ziarno: z, drugiRzad: rz.podloga > 1.7 });
-    for (const p of o.las ? [] : plan) { const q: Poz = { p, w: p.w, h: p.h, rodzaj: "plotno", herb: kto === "dom" && o.dom.goscie?.flagi.has(p.f) ? o.dom.goscie.herb : st.herb }; wsz.push(q); sciany.push({ r: rz, p, q }); }
+    for (const p of o.las ? [] : plan) { const q: Poz = { p, w: p.w, h: p.h, rodzaj: "plotno", herb: p.f.wyglad?.godlo ? GODLO_RP_URI : kto === "dom" && o.dom.goscie?.flagi.has(p.f) ? o.dom.goscie.herb : st.herb }; wsz.push(q); sciany.push({ r: rz, p, q }); }
     if (hs[0] && L > 14 && !o.las) { const w = Math.min(L * 0.62, hs[0].tekst.length * 0.58 + 1.2), q: Poz = { p: { f: { ...hs[0], wyglad: { u: "gladka", k: [st.barwy[0], st.barwy[1]] } }, styl: 5, ziarno: z ^ 77 }, w, h: 1.25, rodzaj: "haslo" }; wsz.push(q); hasla.push({ r: rz, q, s: L / 2 + (r() - 0.5) * (L - w) * 0.5 }); }
     // flagi na kijach: trzymają je kibice od drugiego rzędu wzwyż, rozsunięci; największe pośrodku
     const ile = Math.min(o.lekki ? 5 : 14, st.flagi.length <= 7 ? 1 : Math.round(rz.miejsca.length / 55) + 2, kto === "gosc" ? 5 : 14), kand = rz.miejsca.filter((m) => m.y > rz.podloga + 0.8 && m.y < rz.podloga + (o.las ? 13 : 7)), ileF = o.las?.ile ?? ile, odst = o.las ? 1.5 : 3.2, wez: Miejsce[] = [];

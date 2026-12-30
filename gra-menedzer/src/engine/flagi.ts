@@ -12,6 +12,8 @@ import { RELACJE_KIBICOW } from "../data/relacjeKibicow";
 import { flagiRealneKlubu, pierwszaDruzyna, wczytajFlagiKibicow } from "./flagiRealne";
 import { napisFlagiDozwolony, napisRealnyDozwolony } from "./kibiceRelacje/siec";
 import { druzynaKibicow } from "./kibiceRelacje/druzyna";
+import { kontekstReprezentacji } from "./generatorNaszywek/reprezentacje";
+import { flagiKadry } from "./flagiKadry";
 import type { FlagaRealna, FontFlagi, KsztaltFlagi, UkladFlagi } from "../data/flagiKibicowTypy";
 import { rnd } from "./losuj"; // P43: losowość meczu z ziarnem (poza meczem — Math.random)
 void wczytajFlagiKibicow(); // prawdziwe flagi (scripts/kibice/flagi) — osobna część paczki, ładowana w tle
@@ -72,7 +74,7 @@ const krot = (k: Klub) => k.nazwa.split(" ").filter((w) => w.length > 2 && !/^(K
 
 export type TypFlagi = "klub" | "ekipa" | "dzielnica" | "fanklub" | "grupa" | "zgoda" | "haslo";
 /** Wygląd prawdziwej flagi odczytany ze źródła (układ pól, kolory, kolor napisu, kształt, symbol) — rysuje ui/flagaRysunek.ts. */
-export interface WygladFlagi { u: UkladFlagi; k: string[]; n?: string; ks?: KsztaltFlagi; sym?: string; font?: FontFlagi; /** ze zdjęcia: proporcja, miejsce herbu, małe napisy, obwódka (data/flagiKibicowTypy) */ st?: "z"; pr?: number; hp?: string; g?: string; d?: string; o?: string }
+export interface WygladFlagi { u: UkladFlagi; k: string[]; n?: string; ks?: KsztaltFlagi; sym?: string; font?: FontFlagi; /** ze zdjęcia: proporcja, miejsce herbu, małe napisy, obwódka (data/flagiKibicowTypy) */ st?: "z"; pr?: number; hp?: string; g?: string; d?: string; o?: string; /** kadra: kolor drugiego wiersza (napis dzielony na dwa pasy) */ n2?: string; /** kadra: orzeł zamiast herbu klubu */ godlo?: boolean }
 export interface Flaga { tekst: string; typ: TypFlagi; kolory: [string, string]; kolory2?: [string, string] /* flaga zgody: druga połowa w barwach zgody */; wyglad?: WygladFlagi; realna?: boolean }
 const klucz = (t: string) => t.toUpperCase().replace(/^(FANKLUB|FAN CLUB|FC)\s+/, "").replace(/[^0-9A-ZĄĆĘŁŃÓŚŹŻ]/g, ""); // „FANKLUB WIZNA” = flaga „WIZNA”
 /** Prawdziwa flaga z danych → Flaga gry (kolory brzegowe dla starych rysowników: tło + pasy). */
@@ -99,6 +101,11 @@ function sila(k: Klub) { return Math.max(0.05, (k.poziom <= 1 ? 1 : k.poziom <= 
  *  flagi i zgody pierwszej drużyny 1:1 (kibiceRelacje/druzyna.ts); natężenie (pirotechnika, gniazdowy) — z samego klubu rezerw,
  *  bo mecz rezerw ma swoją frekwencję i oprawy (silnik). */
 export function kulturaTrybun(s: StanGry, k: Klub, kolory?: [string, string]): KulturaTrybun {
+  const kr = kontekstReprezentacji(s), kod = kr?.kraje[k.id];
+  if (kr && kod) { // mecz reprezentacji: płótna kibiców z całego kraju (flagiKadry), bez flag zgód
+    const id = Object.keys(kr.kraje), mecz = kr.nrOpraw ?? `${kr.edycja?.id ?? ""}/${kr.nazwa ?? ""}/${Object.values(kr.kraje).join("-")}/${kr.rok ?? ""}`;
+    return { ...kulturaTrybunWlasna(s, k, kolory ?? barwyKlubu(k.nazwa)), flagi: flagiKadry({ kod, mecz, gosc: id[1] === k.id, rodzaj: kr.kat && kr.kat !== "A" ? "mlodziez" : "stadion", kluby: kod === "POL" ? Object.values(s.kluby) : [] }) };
+  }
   const m = druzynaKibicow(s, k);
   if (m !== k) { const w = kulturaTrybunWlasna(s, k, kolory ?? barwyKlubu(k.nazwa)), p = kulturaTrybunWlasna(s, m, kolory ?? barwyKlubu(m.nazwa)); return { ...p, pirotechnika: w.pirotechnika, gniazdowy: w.gniazdowy }; }
   return kulturaTrybunWlasna(s, k, kolory ?? barwyKlubu(k.nazwa));

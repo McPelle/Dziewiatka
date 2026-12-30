@@ -939,7 +939,7 @@
     ],
     "n": "#f2d21b",
     "u": "gladka",
-    "pr": 1.8,
+    "pr": 2.6,
     "st": "z",
     "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
     "data_zrodla": "z lat ok. 2003–2012",
@@ -947,7 +947,7 @@
     "odczyt": "2026-12-30",
     "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
     "font": "gotyk",
-    "hp": "S8",
+    "hp": "M",
     "sym": "herb"
    },
    {
@@ -1298,7 +1298,7 @@
     "wyglad": "napis z opisu w raporcie meczowym; kolory = barwy klubu (w opisie brak)"
    },
    {
-    "t": "HFA (Hooligans From Arka)",
+    "t": "HFA",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/arka-gdynia/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -1433,7 +1433,7 @@
   ],
   "Barycz Sułów": [
    {
-    "t": "Sułowscy Fanatycy - SF'47",
+    "t": "Sułowscy Fanatycy",
     "typ": "grupa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/barycz-sulow/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -1545,7 +1545,7 @@
   ],
   "Bielawianka Bielawa": [
    {
-    "t": "MB - Młoda Bielawianka",
+    "t": "MB",
     "typ": "grupa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/bielawianka-bielawa/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -1560,7 +1560,7 @@
   ],
   "Broń Radom": [
    {
-    "t": "MG'04 - Młoda Gwardia",
+    "t": "MG'04",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/bron-radom/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -1602,7 +1602,7 @@
   ],
   "Bruk-Bet Termalica Nieciecza": [
    {
-    "t": "NF'09 - Nieliczni Fanatyczni",
+    "t": "NF'09",
     "typ": "grupa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/bruk-bet-termalica-nieciecza/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -1759,7 +1759,7 @@
   ],
   "Chemik Kędzierzyn-Koźle": [
    {
-    "t": "ChB - Chemical Brothers",
+    "t": "ChB",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/chemik-kedzierzyn-kozle/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -1809,7 +1809,7 @@
     "st": "z"
    },
    {
-    "t": "YFC’06 - Young Fighters Clan’06",
+    "t": "YFC’06",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/chelmianka-chelm/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -1909,7 +1909,7 @@
     "st": "z"
    },
    {
-    "t": "FZGT - Fanatycy z Grodu Tura",
+    "t": "FZGT",
     "typ": "grupa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/chojniczanka-chojnice/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -2172,6 +2172,45 @@
     "sym": "herb"
    },
    {
+    "t": "CRACOVIA",
+    "typ": "klub",
+    "k": [
+     "#ffffff",
+     "#d01c1f",
+     "#ffffff"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "pr": 4.6,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1198-jagiellonia-bialystok-cracovia-krakow.html",
+    "data_zrodla": "19.02.2022 (Jagiellonia Białystok - Cracovia Kraków)",
+    "obraz": "1198/7",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "o": "#ffffff"
+   },
+   {
+    "t": "HYCLE",
+    "typ": "fanklub",
+    "k": [
+     "#ffffff"
+    ],
+    "n": "#d01c1f",
+    "u": "gladka",
+    "pr": 1.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1268-cracovia-krakow-jagiellonia-bialystok.html",
+    "data_zrodla": "05.11.2022 (Cracovia Kraków - Jagiellonia Białystok)",
+    "obraz": "1268/24",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S0",
+    "d": "WIELICZKA NIEPOŁOMICE",
+    "sym": "herb"
+   },
+   {
     "t": "ZJEDNOCZONA CRACOVIA",
     "typ": "haslo",
     "k": [
@@ -2394,7 +2433,7 @@
     "st": "z"
    },
    {
-    "t": "GTW - Grupa Trzymająca Władzę",
+    "t": "GTW",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/elana-torun/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -2422,7 +2461,7 @@
   ],
   "Energetyk Gryfino": [
    {
-    "t": "FZR '14 - Fanatycy znad Regalicy",
+    "t": "FZR '14",
     "typ": "grupa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/energetyk-gryfino/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -2501,7 +2540,7 @@
   ],
   "GKP Targówek": [
    {
-    "t": "UTZH'08 - Ultras Targówek Zielona Horda",
+    "t": "UTZH'08",
     "typ": "grupa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/gkp-targowek/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -2578,7 +2617,7 @@
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-zielono-czarne”); układ pól i krój pisma nieodczytane ze zdjęcia"
    },
    {
-    "t": "BP’08 – Bełchatowscy Patrioci",
+    "t": "BP’08",
     "typ": "grupa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/gks-belchatow/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -3020,7 +3059,7 @@
   ],
   "GKS Sompolno": [
    {
-    "t": "SB'12 - Sao Boys",
+    "t": "SB'12",
     "typ": "grupa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/gks-sompolno/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -3094,7 +3133,7 @@
     "st": "z"
    },
    {
-    "t": "YRH – Young Rats Hooligans",
+    "t": "YRH",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/gks-tychy/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -3104,6 +3143,20 @@
      "#14883b"
     ],
     "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („zielono-czarno-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "TNG’03",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/gks-tychy/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-30",
+    "k": [
+     "#14883b",
+     "#111111",
+     "#d01c1f"
+    ],
+    "u": "pasy_poziom",
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („zielono-czarno-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
    }
   ],
@@ -3227,7 +3280,7 @@
   ],
   "Goplania Inowrocław": [
    {
-    "t": "UG'24 - Ultras Goplania",
+    "t": "UG'24",
     "typ": "grupa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/goplania-inowroclaw/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -3255,7 +3308,7 @@
   ],
   "Granat Skarżysko-Kamienna": [
    {
-    "t": "EGWGR'16 - Emigranci Granatu Wspierają Granat Razem",
+    "t": "EGWGR'16",
     "typ": "grupa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/granat-skarzysko-kamienna/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -3585,19 +3638,6 @@
     "odczyt": "2026-12-03",
     "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane",
     "st": "z"
-   },
-   {
-    "t": "HGK – Hooligans Górnik Konin",
-    "typ": "ekipa",
-    "zrodlo": "https://stadionowioprawcy.net/ekipy/gornik-konin/",
-    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
-    "odczyt": "2026-12-30",
-    "k": [
-     "#111111",
-     "#ffffff"
-    ],
-    "u": "obszycie",
-    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
    },
    {
     "t": "Ultras Konin",
@@ -4129,17 +4169,21 @@
   ],
   "Hetman Zamość": [
    {
-    "t": "HWK – Hetman Wielki Koronny",
+    "t": "HWK",
     "typ": "ekipa",
-    "zrodlo": "https://stadionowioprawcy.net/ekipy/hetman-zamosc/",
-    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
-    "odczyt": "2026-12-30",
     "k": [
-     "#111111",
-     "#ffffff"
+     "#111111"
     ],
-    "u": "obszycie",
-    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-zielono-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 2.4,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1356-motor-lublin-korona-kielce.html",
+    "data_zrodla": "04.08.2024 (Motor Lublin – Korona Kielce)",
+    "obraz": "1356/31",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "skrypt"
    },
    {
     "t": "Stadionowi Artyści’02",
@@ -4413,6 +4457,155 @@
     "o": "#111111"
    },
    {
+    "t": "Dzieci Białegostoku",
+    "typ": "grupa",
+    "k": [
+     "#f2d21b",
+     "#d01c1f",
+     "#f2d21b"
+    ],
+    "n": "#f2d21b",
+    "u": "pasy_poziom",
+    "pr": 8.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1268-cracovia-krakow-jagiellonia-bialystok.html",
+    "data_zrodla": "05.11.2022 (Cracovia Kraków - Jagiellonia Białystok)",
+    "obraz": "1268/21",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "P",
+    "sym": "herb"
+   },
+   {
+    "t": "DUMA PODLASIA",
+    "typ": "haslo",
+    "k": [
+     "#d01c1f",
+     "#f2d21b",
+     "#d01c1f"
+    ],
+    "n": "#d01c1f",
+    "u": "pasy_poziom",
+    "pr": 7.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1277-widzew-lodz-jagiellonia-bialystok.html",
+    "data_zrodla": "03.02.2023 (Widzew Łódź -Jagiellonia Białystok)",
+    "obraz": "1277/9",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S4",
+    "sym": "herb"
+   },
+   {
+    "t": "SOKÓŁKA",
+    "typ": "fanklub",
+    "k": [
+     "#111111",
+     "#d01c1f",
+     "#f2d21b",
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 2.8,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1277-widzew-lodz-jagiellonia-bialystok.html",
+    "data_zrodla": "03.02.2023 (Widzew Łódź -Jagiellonia Białystok)",
+    "obraz": "1277/20",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "g": "FAN CLUB",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "ULTRA JAGIELLONIA",
+    "typ": "grupa",
+    "k": [
+     "#f2d21b",
+     "#d01c1f"
+    ],
+    "n": "#d01c1f",
+    "u": "pasy_poziom",
+    "pr": 2.4,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1277-widzew-lodz-jagiellonia-bialystok.html",
+    "data_zrodla": "03.02.2023 (Widzew Łódź -Jagiellonia Białystok)",
+    "obraz": "1277/5",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S0",
+    "sym": "herb"
+   },
+   {
+    "t": "JAGIELLONIA",
+    "typ": "klub",
+    "k": [
+     "#d01c1f"
+    ],
+    "n": "#f2d21b",
+    "u": "gladka",
+    "pr": 5.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1268-cracovia-krakow-jagiellonia-bialystok.html",
+    "data_zrodla": "05.11.2022 (Cracovia Kraków - Jagiellonia Białystok)",
+    "obraz": "1268/17",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "P",
+    "g": "WIARA – FANATYCY!",
+    "d": "BIAŁYSTOK",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "WETERANI",
+    "typ": "grupa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#f2d21b",
+    "u": "gladka",
+    "pr": 4.5,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1277-widzew-lodz-jagiellonia-bialystok.html",
+    "data_zrodla": "03.02.2023 (Widzew Łódź -Jagiellonia Białystok)",
+    "obraz": "1277/19",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "LP",
+    "sym": "herb",
+    "o": "#d01c1f"
+   },
+   {
+    "t": "JAGIELLONIA BIAŁYSTOK",
+    "typ": "klub",
+    "k": [
+     "#d01c1f",
+     "#f2d21b",
+     "#d01c1f",
+     "#f2d21b",
+     "#d01c1f",
+     "#f2d21b",
+     "#d01c1f",
+     "#f2d21b",
+     "#d01c1f",
+     "#f2d21b"
+    ],
+    "n": "#111111",
+    "u": "pasy_pion",
+    "pr": 12.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1198-jagiellonia-bialystok-cracovia-krakow.html",
+    "data_zrodla": "19.02.2022 (Jagiellonia Białystok - Cracovia Kraków)",
+    "obraz": "1198/18",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk"
+   },
+   {
     "t": "SPORTOWY BIAŁYSTOK",
     "typ": "grupa",
     "k": [
@@ -4428,6 +4621,19 @@
     "odczyt": "2026-12-03",
     "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane",
     "st": "z"
+   },
+   {
+    "t": "UJB",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/jagiellonia-bialystok/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-30",
+    "k": [
+     "#f6d10a",
+     "#d01c1f"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („żółto-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
    }
   ],
   "Jarota Jarocin": [
@@ -4488,7 +4694,7 @@
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („żółto-czerwono-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
    },
    {
-    "t": "JF'24 - Jarota Fanatics'24",
+    "t": "JF'24",
     "typ": "grupa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/jarota-jarocin/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -4524,7 +4730,7 @@
   ],
   "Jeziorak Iława": [
    {
-    "t": "ZNW - Zdecydowani Na Wszystko",
+    "t": "ZNW",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/jeziorak-ilawa/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -4537,7 +4743,7 @@
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
    },
    {
-    "t": "UFJ'06 - Ultras Fans Jeziorak",
+    "t": "UFJ'06",
     "typ": "grupa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/jeziorak-ilawa/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -4606,7 +4812,7 @@
     "st": "z"
    },
    {
-    "t": "KF'18 - Kocborowo Fans",
+    "t": "KF'18",
     "typ": "grupa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/kp-starogard-gdanski/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -5026,19 +5232,6 @@
     "odczyt": "2026-12-30",
     "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
     "font": "gotyk"
-   },
-   {
-    "t": "YBH’01 – Young Boys Hooligans",
-    "typ": "ekipa",
-    "zrodlo": "https://stadionowioprawcy.net/ekipy/korona-kielce/",
-    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
-    "odczyt": "2026-12-30",
-    "k": [
-     "#111111",
-     "#f6d10a"
-    ],
-    "u": "obszycie",
-    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („żółto-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
    }
   ],
   "Kotwica Kołobrzeg": [
@@ -5090,7 +5283,7 @@
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
    },
    {
-    "t": "UK'10 - Ultras Kotwa",
+    "t": "UK'10",
     "typ": "grupa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/kotwica-kolobrzeg/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -5105,7 +5298,7 @@
   ],
   "Kujawiak Kowal": [
    {
-    "t": "KF'18 - Kowal Fans",
+    "t": "KF'18",
     "typ": "grupa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/kujawiak-kowal/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -6202,14 +6395,14 @@
     "d": "LECHIA GDAŃSK"
    },
    {
-    "t": "CHWM - Chuligani Wolnego Miasta",
-    "typ": "ekipa",
+    "t": "ULG",
+    "typ": "grupa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/lechia-gdansk/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
     "odczyt": "2026-12-30",
     "k": [
-     "#111111",
-     "#ffffff"
+     "#ffffff",
+     "#14883b"
     ],
     "u": "obszycie",
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-zielone”); układ pól i krój pisma nieodczytane ze zdjęcia"
@@ -6245,7 +6438,7 @@
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („czerwono-zielono-białe”); układ pól i krój pisma nieodczytane ze zdjęcia"
    },
    {
-    "t": "MB'13 - Młoda Banda",
+    "t": "MB'13",
     "typ": "grupa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/legia-chelmza/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -6621,7 +6814,7 @@
   ],
   "MKS Ciechanów": [
    {
-    "t": "BZ'03 - Brygaza Zamek",
+    "t": "BZ'03",
     "typ": "grupa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/mks-ciechanow/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -6828,7 +7021,7 @@
   ],
   "Mazur Pisz": [
    {
-    "t": "GF - Grupa Fanatyków'04",
+    "t": "GF",
     "typ": "grupa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/mazur-pisz/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -6961,7 +7154,7 @@
     "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
    },
    {
-    "t": "UML - Ultras Miedź Legnica",
+    "t": "UML",
     "typ": "grupa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/miedz-legnica/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -7219,23 +7412,6 @@
     "o": "#ffffff"
    },
    {
-    "t": "HWK",
-    "typ": "ekipa",
-    "k": [
-     "#111111"
-    ],
-    "n": "#ffffff",
-    "u": "gladka",
-    "pr": 2.4,
-    "st": "z",
-    "zrodlo": "https://www.kibice.net/galeria/1356-motor-lublin-korona-kielce.html",
-    "data_zrodla": "04.08.2024 (Motor Lublin – Korona Kielce)",
-    "obraz": "1356/31",
-    "odczyt": "2026-12-30",
-    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
-    "font": "skrypt"
-   },
-   {
     "t": "MOTOR LUBLIN",
     "typ": "klub",
     "k": [
@@ -7252,6 +7428,22 @@
     "odczyt": "2026-12-30",
     "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
     "o": "#ffffff"
+   },
+   {
+    "t": "MOTOR LUBLIN",
+    "typ": "klub",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 1.6,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1436-ruch-chorzow-slask-wroclaw.html",
+    "data_zrodla": "08.02.2026 (Ruch Chorzów - Śląsk Wrocław)",
+    "obraz": "1436/2",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
    },
    {
     "t": "KOZIOŁ",
@@ -7290,7 +7482,7 @@
   ],
   "Naprzód Jędrzejów": [
    {
-    "t": "MG'99 - Młodzi Gniewni",
+    "t": "MG'99",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/naprzod-jedrzejow/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -7303,7 +7495,7 @@
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („żółto-czarne”); układ pól i krój pisma nieodczytane ze zdjęcia"
    },
    {
-    "t": "MW’23 - Młoda Wiara",
+    "t": "MW’23",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/naprzod-jedrzejow/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -7318,7 +7510,7 @@
   ],
   "Narew Ostrołęka": [
    {
-    "t": "NU - Narew Ultras'12",
+    "t": "NU",
     "typ": "grupa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/narew-ostroleka/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -7391,7 +7583,7 @@
     "st": "z"
    },
    {
-    "t": "CZK'12 - Chłopcy z Kościuszki",
+    "t": "CZK'12",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/nielba-wagrowiec/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -7467,6 +7659,27 @@
   ],
   "Odra Opole": [
    {
+    "t": "VOS 98",
+    "typ": "ekipa",
+    "k": [
+     "#111111",
+     "#1f4fb5",
+     "#d01c1f",
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 3.8,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1442-slask-wroclaw-odra-opole.html",
+    "data_zrodla": "22.02.2026 (Śląsk Wrocław - Odra Opole)",
+    "obraz": "1442/13",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "o": "#111111"
+   },
+   {
     "t": "OKS ODRA OPOLE",
     "typ": "klub",
     "k": [
@@ -7483,20 +7696,7 @@
     "st": "z"
    },
    {
-    "t": "VoS'98 – Vikings of South",
-    "typ": "ekipa",
-    "zrodlo": "https://stadionowioprawcy.net/ekipy/odra-opole/",
-    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
-    "odczyt": "2026-12-30",
-    "k": [
-     "#111111",
-     "#1f4fb5"
-    ],
-    "u": "obszycie",
-    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
-   },
-   {
-    "t": "UGO - Underground Odra",
+    "t": "UGO",
     "typ": "grupa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/odra-opole/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -7527,7 +7727,7 @@
     "st": "z"
    },
    {
-    "t": "BF - Brzescy Fanatycy",
+    "t": "BF",
     "typ": "grupa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/okocimski-ks-brzesko/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -7622,7 +7822,7 @@
   ],
   "Olimpia Grudziądz": [
    {
-    "t": "ChzM'05 - Chłopcy z Marginesu",
+    "t": "ChzM'05",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/olimpia-grudziadz/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -7648,7 +7848,7 @@
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-zielone”); układ pól i krój pisma nieodczytane ze zdjęcia"
    },
    {
-    "t": "BZF'07 - Biało-Zieloni Fanatycy",
+    "t": "BZF'07",
     "typ": "grupa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/olimpia-grudziadz/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -7796,7 +7996,7 @@
     "st": "z"
    },
    {
-    "t": "MPOP'07 - Młode Pokolenie Orzeł Przeworsk",
+    "t": "MPOP'07",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/orzel-przeworsk/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -7809,7 +8009,7 @@
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-czerwono-białe”); układ pól i krój pisma nieodczytane ze zdjęcia"
    },
    {
-    "t": "MWOP - Młoda Wiara Orzeł Przeworsk",
+    "t": "MWOP",
     "typ": "grupa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/orzel-przeworsk/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -7925,7 +8125,7 @@
     "st": "z"
    },
    {
-    "t": "Pelikan Łowicz 1945 - Duma i Tradycja",
+    "t": "Pelikan Łowicz 1945",
     "typ": "grupa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/pelikan-lowicz/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -8153,6 +8353,19 @@
     "sym": "herb"
    },
    {
+    "t": "HPG",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/piast-gliwice/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-30",
+    "k": [
+     "#111111",
+     "#1f4fb5"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
     "t": "Młode Gliwice",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/piast-gliwice/",
@@ -8166,7 +8379,7 @@
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
    },
    {
-    "t": "ASP - Anonimowi Sympatycy Piasta",
+    "t": "ASP",
     "typ": "grupa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/piast-gliwice/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -8286,7 +8499,7 @@
   ],
   "Pogoń Lębork": [
    {
-    "t": "ChML - Chuligani Miasta Lwa",
+    "t": "ChML",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/pogon-lebork/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -8299,7 +8512,7 @@
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebiesko-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
    },
    {
-    "t": "UPL - Ultras Pogoń Lębork",
+    "t": "UPL",
     "typ": "grupa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/pogon-lebork/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -8354,7 +8567,7 @@
   ],
   "Pogoń Siedlce": [
    {
-    "t": "PSH - Pogoń Siedlce Hooligans",
+    "t": "PSH",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/pogon-siedlce/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -9205,11 +9418,37 @@
     "g": "ZAWSZE WIERNI",
     "d": "MIĘDZYZDROJE",
     "sym": "herb"
+   },
+   {
+    "t": "LFS",
+    "typ": "ekipa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/pogon-szczecin/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-30",
+    "k": [
+     "#111111",
+     "#16295e"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („granatowo-bordowe”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   },
+   {
+    "t": "UPS",
+    "typ": "grupa",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/pogon-szczecin/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
+    "odczyt": "2026-12-30",
+    "k": [
+     "#16295e",
+     "#7a1630"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („granatowo-bordowe”); układ pól i krój pisma nieodczytane ze zdjęcia"
    }
   ],
   "Polonia Bydgoszcz": [
    {
-    "t": "WRB - White Red Brothers",
+    "t": "WRB",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/polonia-bydgoszcz/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -9222,7 +9461,7 @@
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
    },
    {
-    "t": "UFP - Ultras From Polonia",
+    "t": "UFP",
     "typ": "grupa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/polonia-bydgoszcz/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -9292,7 +9531,7 @@
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
    },
    {
-    "t": "MCHPB – Młodzi Chuligani Polonii Bytom",
+    "t": "MCHPB",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/polonia-bytom/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -9579,7 +9818,7 @@
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („żółto-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
    },
    {
-    "t": "YBB'03 - Yellow Blue Brigade",
+    "t": "YBB'03",
     "typ": "grupa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/rks-radomsko/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -11983,7 +12222,7 @@
     "st": "z"
    },
    {
-    "t": "STH – Siarka Tarnobrzeg Hooligans",
+    "t": "STH",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/siarka-tarnobrzeg/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -12076,7 +12315,7 @@
     "st": "z"
    },
    {
-    "t": "DC'08 - Dzielne Chłopaki'08",
+    "t": "DC'08",
     "typ": "grupa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/sokol-sieniawa/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -12089,7 +12328,7 @@
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
    },
    {
-    "t": "MWS - Młoda Wiara Sokół",
+    "t": "MWS",
     "typ": "grupa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/sokol-sieniawa/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -12160,7 +12399,7 @@
   ],
   "Stal Mielec": [
    {
-    "t": "USM’08 – Ultras Stal Mielec",
+    "t": "USM’08",
     "typ": "grupa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/stal-mielec/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -12297,7 +12536,7 @@
   ],
   "Stal Stalowa Wola": [
    {
-    "t": "STF - Stalówka The Firm",
+    "t": "STF",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/stal-stalowa-wola/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -13814,7 +14053,7 @@
   ],
   "Szombierki Bytom": [
    {
-    "t": "ZH - Zielona Hołota",
+    "t": "ZH",
     "typ": "grupa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/szombierki-bytom/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -13956,7 +14195,7 @@
     "st": "z"
    },
    {
-    "t": "UTSC - Unia Tarnów Sportowe Charaktery",
+    "t": "UTSC",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/unia-tarnow/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -13969,7 +14208,7 @@
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
    },
    {
-    "t": "WBF - White Blue Fans",
+    "t": "WBF",
     "typ": "grupa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/unia-tarnow/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -13999,7 +14238,7 @@
   ],
   "Victoria 1918 Jaworzno": [
    {
-    "t": "LSM - Lepsza Strona Miasta",
+    "t": "LSM",
     "typ": "grupa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/victoria-jaworzno/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -14919,7 +15158,26 @@
     "sym": "herb"
    },
    {
-    "t": "DHW'95 – Destroyers Hooligans Widzew",
+    "t": "Ultras Widzew",
+    "typ": "grupa",
+    "k": [
+     "#d01c1f",
+     "#ffffff"
+    ],
+    "n": "#ffffff",
+    "u": "szachownica",
+    "pr": 5.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1277-widzew-lodz-jagiellonia-bialystok.html",
+    "data_zrodla": "03.02.2023 (Widzew Łódź -Jagiellonia Białystok)",
+    "obraz": "1277/12",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "o": "#111111"
+   },
+   {
+    "t": "DHW'95",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/widzew-lodz/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -16401,16 +16659,15 @@
     ],
     "n": "#ffffff",
     "u": "pasy_poziom",
-    "pr": 1.6,
+    "pr": 1.9,
     "st": "z",
     "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
     "data_zrodla": "z lat ok. 1990–2017",
     "obraz": "153",
     "odczyt": "2026-12-30",
     "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
-    "hp": "S8",
-    "sym": "herb",
-    "o": "#3f97d6"
+    "hp": "M",
+    "sym": "herb"
    },
    {
     "t": "CHOLERZYN",
@@ -16681,14 +16938,14 @@
     ],
     "n": "#ffffff",
     "u": "szachownica",
-    "pr": 1.4,
+    "pr": 1.6,
     "st": "z",
     "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
     "data_zrodla": "z lat ok. 1990–2017",
     "obraz": "181",
     "odczyt": "2026-12-30",
     "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
-    "hp": "S8",
+    "hp": "M",
     "sym": "herb",
     "o": "#1f4fb5"
    },
@@ -17138,7 +17395,7 @@
     "obraz": "220",
     "odczyt": "2026-12-30",
     "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
-    "hp": "L",
+    "hp": "G",
     "sym": "herb",
     "o": "#1f4fb5"
    },
@@ -17458,7 +17715,7 @@
     "st": "z"
    },
    {
-    "t": "ŁHE'03 - Łowcy Hordy Edwarda",
+    "t": "ŁHE'03",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/wisloka-debica/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -17486,7 +17743,7 @@
   ],
   "Włocłavia Włocławek": [
    {
-    "t": "GOC'04 - Gang of Chopina",
+    "t": "GOC'04",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/wloclavia-wloclawek/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -17800,17 +18057,23 @@
     "o": "#111111"
    },
    {
-    "t": "HZL – Hooligans Zagłębie Lubin",
-    "typ": "ekipa",
-    "zrodlo": "https://stadionowioprawcy.net/ekipy/zaglebie-lubin/",
-    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
-    "odczyt": "2026-12-30",
+    "t": "ZAGŁĘBIE LUBIN",
+    "typ": "klub",
     "k": [
-     "#111111",
      "#ffffff"
     ],
-    "u": "obszycie",
-    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („miedziano-biało-zielone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+    "n": "#f07d00",
+    "u": "gladka",
+    "pr": 6.5,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1442-slask-wroclaw-odra-opole.html",
+    "data_zrodla": "22.02.2026 (Śląsk Wrocław - Odra Opole)",
+    "obraz": "1442/10",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S8",
+    "sym": "herb",
+    "o": "#14883b"
    }
   ],
   "Zagłębie Sosnowiec": [
@@ -17978,7 +18241,7 @@
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-czarne”); układ pól i krój pisma nieodczytane ze zdjęcia"
    },
    {
-    "t": "WKS’10 – Wysokiej Klasy Specjaliści",
+    "t": "WKS’10",
     "typ": "grupa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/zawisza-bydgoszcz/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -18189,7 +18452,7 @@
     "st": "z"
    },
    {
-    "t": "ŁBH - Łada Biłgoraj Hooligans",
+    "t": "ŁBH",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/lada-bilgoraj/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -18251,23 +18514,6 @@
     "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
     "hp": "L",
     "sym": "herb"
-   },
-   {
-    "t": "MILICZ",
-    "typ": "fanklub",
-    "k": [
-     "#14883b"
-    ],
-    "n": "#ffffff",
-    "u": "gladka",
-    "pr": 4.0,
-    "st": "z",
-    "zrodlo": "https://www.kibice.net/galeria/1396-slask-wroclaw-zaglebie-lubin.html",
-    "data_zrodla": "03.05.2025 (Śląsk Wrocław – Zagłębie Lubin)",
-    "obraz": "1396/29",
-    "odczyt": "2026-12-30",
-    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
-    "o": "#111111"
    },
    {
     "t": "ZĄBKOWICE ŚLĄSKIE",
@@ -18397,6 +18643,160 @@
     "sym": "herb"
    },
    {
+    "t": "MILICZ",
+    "typ": "fanklub",
+    "k": [
+     "#14883b",
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "pr": 2.4,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1442-slask-wroclaw-odra-opole.html",
+    "data_zrodla": "22.02.2026 (Śląsk Wrocław - Odra Opole)",
+    "obraz": "1442/22",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "FURIACI",
+    "typ": "grupa",
+    "k": [
+     "#14883b",
+     "#d01c1f",
+     "#14883b"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 5.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1442-slask-wroclaw-odra-opole.html",
+    "data_zrodla": "22.02.2026 (Śląsk Wrocław - Odra Opole)",
+    "obraz": "1442/22",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "LP",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "ŚRODA ŚLĄSKA",
+    "typ": "fanklub",
+    "k": [
+     "#111111",
+     "#14883b"
+    ],
+    "n": "#ffffff",
+    "u": "obszycie",
+    "pr": 4.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1442-slask-wroclaw-odra-opole.html",
+    "data_zrodla": "22.02.2026 (Śląsk Wrocław - Odra Opole)",
+    "obraz": "1442/22",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "ŚLĄSK WROCŁAW OPOLSZCZYZNA",
+    "typ": "fanklub",
+    "k": [
+     "#14883b",
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 11.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1442-slask-wroclaw-odra-opole.html",
+    "data_zrodla": "22.02.2026 (Śląsk Wrocław - Odra Opole)",
+    "obraz": "1442/5",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "Legiony Wrocławia",
+    "typ": "grupa",
+    "k": [
+     "#14883b",
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 8.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1436-ruch-chorzow-slask-wroclaw.html",
+    "data_zrodla": "08.02.2026 (Ruch Chorzów - Śląsk Wrocław)",
+    "obraz": "1436/0",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "o": "#111111"
+   },
+   {
+    "t": "FRADI ŚLĄSK",
+    "typ": "grupa",
+    "k": [
+     "#111111",
+     "#14883b",
+     "#ffffff",
+     "#d01c1f",
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 3.4,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1436-ruch-chorzow-slask-wroclaw.html",
+    "data_zrodla": "08.02.2026 (Ruch Chorzów - Śląsk Wrocław)",
+    "obraz": "1436/1",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "S5",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "Ł'99",
+    "typ": "ekipa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 0.9,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1436-ruch-chorzow-slask-wroclaw.html",
+    "data_zrodla": "08.02.2026 (Ruch Chorzów - Śląsk Wrocław)",
+    "obraz": "1436/4",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "d": "ŚLĄSK WROCŁAW"
+   },
+   {
+    "t": "AVE SILESIA",
+    "typ": "ekipa",
+    "k": [
+     "#111111",
+     "#14883b"
+    ],
+    "n": "#ffffff",
+    "u": "obszycie",
+    "pr": 1.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1436-ruch-chorzow-slask-wroclaw.html",
+    "data_zrodla": "08.02.2026 (Ruch Chorzów - Śląsk Wrocław)",
+    "obraz": "1436/19",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
     "t": "ŚLĄSK WROCŁAW",
     "typ": "klub",
     "k": [
@@ -18431,19 +18831,6 @@
     "odczyt": "2026-12-03",
     "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane",
     "st": "z"
-   },
-   {
-    "t": "Ave Silesia",
-    "typ": "ekipa",
-    "zrodlo": "https://stadionowioprawcy.net/ekipy/slask-wroclaw/",
-    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
-    "odczyt": "2026-12-30",
-    "k": [
-     "#111111",
-     "#14883b"
-    ],
-    "u": "obszycie",
-    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („zielono-biało-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
    },
    {
     "t": "Ultravaganza",

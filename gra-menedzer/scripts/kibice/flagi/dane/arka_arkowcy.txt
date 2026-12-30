@@ -47,7 +47,7 @@ i40;FAN-CLUB RUMIA;fanklub;Z,N;N;pasy_poziom;1.7;;;;;B
 i20;Wejherowo;fanklub;C;B;gladka;3.4;gotyk;P;;;
 e9x7cz;WEJHEROWO;fanklub;N,Z,N;N;pasy_poziom;4.4;;;;WSZYSTKO DLA CIEBIE ARKO;
 puck;PUCK;fanklub;N;Z;gladka;2;;LP;NIE MA PIŁKI BEZ ARECZKI;A BEZ ARKI POLSKIEJ PIŁKI;
-i35;FAN CLUB WŁADYSŁAWOWO;fanklub;N;Z;gladka;1.8;gotyk;S8;;;
+i35;FAN CLUB WŁADYSŁAWOWO;fanklub;N;Z;gladka;2.6;gotyk;M;;;
 i22;ARKA F.C. HEL;fanklub;Z,Z,N;N;pasy_poziom;2.6;;P;DUMNI PO ZWYCIĘSTWIE;WIERNI PO PORAŻCE;B
 i17;MOSTY;fanklub;Z,J,Z;Z;pasy_poziom;2.8;;LP;;ZAWSZE Z WAMI;
 rozewie;ARKA GDYNIA;fanklub;N,Z,N;N;pasy_poziom;3.2;;S4;;ROZEWIE;

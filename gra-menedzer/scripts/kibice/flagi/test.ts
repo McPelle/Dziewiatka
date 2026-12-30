@@ -5,6 +5,7 @@ import { join } from "path";
 import { FLAGI_KIBICOW } from "../../../src/data/flagiKibicow";
 import { kulturaTrybun } from "../../../src/engine/flagi";
 import { wczytajFlagiKibicow, pierwszaDruzyna } from "../../../src/engine/flagiRealne";
+import { flagiKadry } from "../../../src/engine/flagiKadry"; import { PLOTNA_KADRY } from "../../../src/data/flagiKadry";
 import { SCIEZKI } from "../../../src/data/sciezki";
 import { polaFlagi, kolorNapisu } from "../../../src/ui/flagaRysunek";
 
@@ -61,6 +62,16 @@ const HEX = /^#[0-9a-f]{6}$/i;
     { const juz = new Set<string>(); for (const f of kt.flagi) { if (/\s[-–—]\s/.test(f.tekst) && f.typ !== "zgoda" && f.typ !== "klub") bledy.push(`${n}: opis zamiast napisu „${f.tekst}”`); if (!f.wyglad?.st) continue; const x = [f.tekst.toLowerCase().replace(/[^0-9a-ząćęłńóśźż]/g, ""), f.wyglad.k, f.wyglad.u, f.wyglad.font, f.wyglad.g, f.wyglad.d].join("|"); if (juz.has(x)) bledy.push(`${n}: dwa razy to samo płótno „${f.tekst}”`); juz.add(x); } }
     if (!kt.realne && kt.flagi.filter((f) => f.typ !== "zgoda").length > (k.poziom >= 9 ? 2 : 3)) bledy.push(`${n}: za dużo płócien bez źródła`); }
     console.log("szczebel: kluby / flagi / ze zdjęcia / nazwa pewna, wygląd niepewny / płótno klubu (model)"); for (const [p, w] of Object.entries(L)) console.log(`  ${p}: ${w.kl} / ${w.fl} / ${w.z} / ${w.n} / ${w.m}`); }
+  // napis na płótnie bez objaśnień ze źródła: bez nawiasu i bez „skrót – rozwinięcie” (dotyczy wszystkich klubów, także flag, które nie wiszą)
+  for (const [n, l] of Object.entries(FLAGI_KIBICOW)) for (const f of l) if (/[()]/.test(f.t) || /\s[-–—]\s/.test(f.t)) bledy.push(`${n}: objaśnienie w napisie „${f.t}”`);
+  // 2.2.0 FL2: flagi na meczach reprezentacji — każdy napis z danych ze zdjęć (data/flagiKadry) albo nazwa prawdziwego klubu / miasta; 60 meczów u siebie i 60 na wyjeździe bez powtórki zestawu
+  { const { BARWY_KLUBOW } = await import("../../../src/data/barwy"), pula = [...kluby].map(([nazwa, k]) => ({ nazwa, miasto: k.miasto, poziom: k.poziom })), nazwy = new Set(pula.flatMap((k) => [k.nazwa.toUpperCase(), (k.miasto ?? "").toUpperCase()]).concat(Object.keys(BARWY_KLUBOW).map((n) => n.toUpperCase()))), zdj = new Set(PLOTNA_KADRY.POL.map((p) => p.t)); let mn = 99, mx = 0, nizsze = 0, zeZdj = 0, razem = 0;
+    for (const rodzaj of ["stadion", "hala", "plaza", "mlodziez"] as const) { const zest = new Set<string>(); for (let i = 0; i < 60; i++) for (const gosc of [false, true]) { const l = flagiKadry({ kod: "POL", mecz: i, gosc, rodzaj, kluby: pula }), kl = l.map((f) => f.tekst).sort().join("|"); if (zest.has(kl)) bledy.push(`kadra ${rodzaj}: powtórzony zestaw ${i}`); zest.add(kl);
+      if (new Set(l.map((f) => f.tekst)).size !== l.length) bledy.push(`kadra ${rodzaj} ${i}: dwa razy to samo płótno`);
+      for (const f of l) { if (!zdj.has(f.tekst) && !nazwy.has(f.tekst)) bledy.push(`kadra: napis bez źródła „${f.tekst}”`); if (!nazwy.has(f.tekst) && ZAKAZANE.test(f.tekst)) bledy.push(`kadra: treść „${f.tekst}”`); if (f.wyglad?.k.some((c) => !["#ffffff", "#d01c1f"].includes(c)) && !zdj.has(f.tekst)) bledy.push(`kadra: płótno „${f.tekst}” nie jest biało-czerwone`); }
+      if (rodzaj === "stadion") { mn = Math.min(mn, l.length); mx = Math.max(mx, l.length); razem += l.length; zeZdj += l.filter((f) => zdj.has(f.tekst)).length; nizsze += l.filter((f) => pula.some((k) => k.poziom >= 5 && k.nazwa.toUpperCase() === f.tekst)).length; } } }
+    for (const kod of ["ENG", "GER", "AUT", "CZE", "BRA"]) for (const f of flagiKadry({ kod, mecz: 1 })) if (f.tekst && !(PLOTNA_KADRY[kod] ?? []).some((p) => p.t === f.tekst)) bledy.push(`${kod}: napis bez źródła „${f.tekst}”`);
+    if (mn < 20) bledy.push(`kadra: tylko ${mn} płócien`); if (!nizsze) bledy.push("kadra: brak klubów z niższych lig"); console.log(`kadra: ${mn}–${mx} płócien na meczu, ze zdjęć ${Math.round((zeZdj / razem) * 100)}%, nazw klubów V liga i niżej ${nizsze} w 120 zestawach`); }
   console.log(bledy.length ? `\nBŁĘDY (${bledy.length}):\n` + bledy.slice(0, 60).join("\n") : "\nOK — brak błędów");
   process.exit(bledy.length ? 1 : 0);
 })();

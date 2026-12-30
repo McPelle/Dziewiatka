@@ -34,7 +34,7 @@ export interface FlagaRealna {
   /** „z” = wygląd odczytany ze zdjęcia; brak = nazwa pewna, wygląd niepewny (barwy z karty ekipy albo klubu) */
   st?: "z";
   /** proporcja szerokość : wysokość ze zdjęcia */ pr?: number;
-  /** miejsce herbu: L z lewej, P z prawej, LP po obu, S<n> po n-tej literze napisu (S0 — pośrodku, napis nad nim) */ hp?: string;
+  /** miejsce herbu: L z lewej, P z prawej, LP po obu, S<n> po n-tej literze napisu (S0 — pośrodku, napis nad nim); M / G — ostatnie słowo w dolnym rzędzie, herb pośrodku albo z lewej górnego; F — cała flaga kraju */ hp?: string;
   /** mały napis u góry i u dołu */ g?: string; d?: string;
   /** kolor obwódki liter */ o?: string;
 }

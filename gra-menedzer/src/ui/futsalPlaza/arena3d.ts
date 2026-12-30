@@ -12,6 +12,7 @@ import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { MIEJSCE, SZ, zbudujTrybuneModulowa } from "../three/trybuny3d";
+import { powiesPlotnaFP, type PlotnoFP } from "./flagiKadryFP";
 import { zbudujBandy } from "../three/stadion3d";
 import { zbudujLawkeRezerwowych, zbudujStanowiskoCzwartego, LAWKA, type UkladLawek } from "../three/lawkaRezerwowych3d";
 import { zbudujMaszt } from "../three/maszt3d";
@@ -44,7 +45,7 @@ export function planAreny(nazwa: string, ziarno: string | undefined, lekka: bool
   return planPogodySwiatla({ data: new Date(2026, 6, 15), godz: "17:00", klub: { nazwa, miasto, poziom: 4 }, pogoda: "slonce", lekka });
 }
 
-export function zbudujArene(o: { nazwa: string; dl: number; szer: number; pojemnosc: number; zapelnienie?: number }, lekka: boolean, wysPiasku: (x: number, z: number) => number, PA?: ProjektAreny): { grupa: THREE.Group; miejsca: number; rzedy: number } {
+export function zbudujArene(o: { nazwa: string; dl: number; szer: number; pojemnosc: number; zapelnienie?: number; plotna?: PlotnoFP[] }, lekka: boolean, wysPiasku: (x: number, z: number) => number, PA?: ProjektAreny): { grupa: THREE.Group; miejsca: number; rzedy: number } {
   const g = new THREE.Group(); g.name = "arenaFP"; const L = o.dl, S = o.szer; const r = los(hash(o.nazwa) ^ 0xbeac);
   const plan = planAreny(o.nazwa, PA?.ziarno, lekka); g.userData.planPogody = plan; // niebo rysuje scena (zbudujNiebo z planu — jak Mecz3D)
   otoczenieAreny(g, o.dl, o.szer, PA, lekka, wysPiasku, plan.slonce.kier, koloryNieba(plan)); g.userData.mgla = MGLA; // perspektywa powietrzna — scene.fog w widoku
@@ -61,6 +62,7 @@ export function zbudujArene(o: { nazwa: string; dl: number; szer: number; pojemn
   const banerKol = PA?.trybuny.baner ?? [0x0b3d91, 0xd62828, 0x1b998b, 0x222831, 0xf77f00][Math.floor(r() * 5)];
   const mRura = new THREE.MeshStandardMaterial({ color: 0xb8bec4, roughness: 0.35, metalness: 0.85 });
   const miejscaK: MiejsceKibica[] = []; let nMiejsc = 0;
+  { let p = o.plotna ?? []; for (const st of ["N", "E", "W"] as Strona[]) if (p.length && boki.some((b) => b.st === st)) p = powiesPlotnaFP(g, p, rama(st, front[st] - 0.1), dlBoku[st] - 1, 1.5, 1); } // mecz kadr: płótna kibiców na froncie trybuny
   for (const b of boki) {
     const t = zbudujTrybuneModulowa({ st: b.st, front: front[b.st], dl: dlBoku[b.st], rzedy: b.rz, y0: 0.6, krzeselka: kolM.map((c) => `#${c.getHexString()}`), wzor: kolM.length > 1 ? "sektory" : "jednolity", rusztowanie: true, lekka, ziarno: hash(`${o.nazwa}|${b.st}`) });
     g.add(t.grupa); const mk = miejscaZModulu(t.miejsca); nMiejsc += mk.length; for (const m of mk) miejscaK.push(m);

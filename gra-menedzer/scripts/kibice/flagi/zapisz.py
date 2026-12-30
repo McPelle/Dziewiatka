@@ -37,6 +37,7 @@ def z_karty(k):
         m = re.match(r"(.*?)((?:\s*\([uhfc&/ ]+\))+)\s*$", g.strip())
         typy = set(re.findall(r"fc|u|h", m.group(2))) if m else set()
         nazwa = m.group(1).strip() if m else g.strip()
+        nazwa = re.split(r"\s*\(|\s+[-–—]\s+", nazwa)[0].strip()  # „HFA (Hooligans From Arka)”, „YBH'01 – Young Boys Hooligans”: skrót to nazwa, reszta to objaśnienie ze źródła
         typ = "fanklub" if typy == {"fc"} else "ekipa" if typy == {"h"} else "grupa"
         nazwa = re.sub(r"\s*\[.*?\]\s*", " ", nazwa).strip()
         if re.match(r"(?i)(fc|fan ?club|fanklub)\s", nazwa) and not typy:  # „FC Ruchu Chorzów” na karcie innego klubu — fanklub obcego klubu
