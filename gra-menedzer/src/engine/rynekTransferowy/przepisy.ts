@@ -56,7 +56,7 @@ export function stanOkna(s: StanGry, poziom = s.kluby[s.mojKlub]?.poziom ?? 1): 
   let nastepne = okna.find((o) => o.od.getTime() > t);
   if (otwarte && !biezace && nastepne && nastepne.od.getTime() - t < 45 * 864e5) { biezace = nastepne; nastepne = okna.find((o) => o.od.getTime() > biezace!.do.getTime()); } // przerwa letnia: okno „za pasem”
   let dni = biezace ? Math.max(0, Math.round((biezace.do.getTime() - t) / 864e5)) : null;
-  if (ostatniTydzien) dni = Math.max(0, 4 - (s.dzien ?? 0));
+  if (ostatniTydzien) dni = s.niedzielaPo ? 5 : Math.max(0, 4 - (s.dzien ?? 0));
   return { otwarte, nazwa: biezace?.nazwa ?? (otwarte ? (dzis.getMonth() >= 5 && dzis.getMonth() <= 9 ? "letnie" : "zimowe") : null), dniDoKonca: otwarte ? dni : null, ostatniDzien: otwarte && ostatniTydzien && dni === 0, ostatniTydzien, nastepne, biezace, zawodowe };
 }
 

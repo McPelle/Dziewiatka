@@ -10,6 +10,9 @@ import { wczytajDaneGry } from "../../src/ui/zapis";
 import { ligaFP, symulujMecz } from "../../src/engine/futsalPlaza/liga";
 import { obiektDruzyny } from "../../src/engine/futsalPlaza/obiekty";
 import { MeczGrany3D } from "../../src/ui/mecz3d/MeczGrany3D";
+import "../../src/ui/mecz3d/ubiorPostaci"; // haki ubioru i emocji jak w aplikacji (ui/leniwe/trojwymiar)
+import "../../src/ui/mecz3d/emocjePostaci";
+import "../../src/ui/three/otoczenieNowejSceny"; // jak w grze (leniwe/trojwymiar): hak otoczenia — kibice z bliska
 import { scenaMeczuFP } from "../../src/ui/futsalPlaza/scenaMeczuFP";
 import { HERBY_FUTSAL } from "../../src/data/herbyFutsal";
 import { naszywkiProjektu } from "../../src/ui/naszywkiObraz";
@@ -41,6 +44,7 @@ async function start() {
   const herbSrodka = d === "futsal" && q.get("herbSrodka") !== "0" ? hu(nz[0]) ?? undefined : undefined; // jak Mecz3DFP (2.1.27)
   const sc = scenaMeczuFP(s, L, 0, m, { ...(ob as any), ...(herbSrodka ? { herbSrodka } : {}) }, [L.druzyny[m.a].nazwa, L.druzyny[m.b].nazwa], { faza: (q.get("faza") as any) ?? undefined, kadra: q.get("kadra") === "1" });
   const p0 = sc.hala.projekt; sc.hala.projekt = (sd) => ({ ...(p0?.(sd) ?? {}), herb: hu(nz[sd]), naszywki: naszywkiProjektu(naszywkiFP(s, L, nz[sd])) });
+  if (q.get("lotny")) { const mi = sc.hala.zrodlo.minuta; sc.hala.zrodlo.minuta = (min) => ({ ...mi(min), lotny: [true, true] }); } // 2.2.0 #lotny=1: lotny bramkarz obu drużyn od pierwszej minuty (zrzuty stroju)
   (window as any).__mecz = { s, L, m, ob };
   // 2.1.27 (zrzuty nagrań MŚ, --nagrania): zdarzenia szyny 3D do okna i techniki goli z minut silnika (przewrotka / wolej wg relacji)
   if (q.get("nagrania")) { const zd: any[] = ((window as any).__zd = []); sluchajZdarzen3D((z: any) => { zd.push({ ...z, tw: performance.now() }); if ((window as any).__pauza?.(z)) (window as any).__klatka = 0; }); // pauza w klatce zdarzenia
@@ -48,7 +52,7 @@ async function start() {
       const ost = w.sek[w.sek.length - 1]; if (ost?.zdarzenie === "obrona" && !(window as any).__obrona) (window as any).__obrona = { min: mm, kto: ost.nosnik }; }
     (window as any).__tech = tech; }
   createRoot(document.getElementById("root")!).render(<div style={{ position: "absolute", inset: 0 }}>
-    <MeczGrany3D s={s} hala={sc.hala} dyscyplina={sc.dyscyplina} noc={q.get("noc") === "1"} data={q.get("stare") ? undefined : sc.termin?.data} godz={q.get("godz") ?? (q.get("stare") ? undefined : sc.termin?.godz)} temp={q.get("stare") ? undefined : sc.termin?.temp} profil={(q.get("profil") as any) ?? undefined} tempo={+(q.get("tempo") ?? "1")}
+    <MeczGrany3D s={s} hala={sc.hala} {...(q.get("stare") ? {} : { stroje: sc.stroje })} dyscyplina={sc.dyscyplina} noc={q.get("noc") === "1"} data={q.get("stare") ? undefined : sc.termin?.data} godz={q.get("godz") ?? (q.get("stare") ? undefined : sc.termin?.godz)} temp={q.get("stare") ? undefined : sc.termin?.temp} profil={(q.get("profil") as any) ?? undefined} tempo={+(q.get("tempo") ?? "1")}
       czasNaKlatke={() => (window as any).__klatka ?? 0.05} onGotowe={(u) => { (window as any).__rdzen = u; }} />
     {/* nakładka 2D oprawy TV jak w Mecz3DFP (tablica po całej relacji — zrzut belki) */}
     {(() => { const mo = { dysc: d, poziom: L.poziom ?? 1, nazwa: L.nazwa, faza: "liga" as const, etap: "1. KOLEJKA", sezon: s.sezon }; const w = relacjaMeczu(s, L, 0, m);

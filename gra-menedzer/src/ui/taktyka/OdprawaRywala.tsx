@@ -17,6 +17,7 @@ export function OdprawaRywala({ s }: { s: StanGry }) {
     <View>
       <Text style={{ color: K.tekst, fontWeight: "900", fontSize: 15, fontFamily: CZCIONKA }}>{o.nazwa} <Text style={st.maly}>· {o.uSiebie ? "u siebie" : "na wyjeździe"}{o.puchar ? " · puchar" : ""} · formacja {o.formacja}</Text></Text>
       {!o.raport && <Text style={[st.maly, { marginTop: 4 }]}>Bez raportu skauta znasz tylko ustawienie, formę i wykonawcę karnych. Zleć obserwację rywala, by zobaczyć jedenastkę i wszystkich wykonawców.</Text>}
+      {o.bezKadry && <Text style={[st.maly, { marginTop: 4 }]}>Kadra rywala nie jest jeszcze znana (ustali się przed meczem) — porównanie sił pojawi się, gdy będzie z czego liczyć.</Text>}
       {nag("Ostatnie mecze")}
       <View style={[st.wiersz, { flexWrap: "wrap", gap: 6, marginTop: 4 }]}>
         {o.ostatnie.length ? o.ostatnie.map((m, i) => (

@@ -6,6 +6,8 @@
 // • Zachodniopomorski ZPN — IV liga, okręgówka, A klasa 7, B klasa: zmiany powrotne bez limitu;
 // • Kujawsko-Pomorski ZPN — IV liga, okręgówka, A klasa 5, B klasa 7.
 // Po meczu wynik (gole, kartki, urazy, zmiany, kondycja) trafia do zwykłej kolejki jako „scenariusz" meczu.
+import { relacjaKlubow } from "./kibiceRelacje/siec";
+import { bezWypozyczonychOdRywala } from "./przepisyKadrowe/wypozyczenia";
 import { planZmian, zmianyWOknie } from "./silnikSymulacja/planZmian";
 import { DOLICZ, ustalDoliczony } from "./przepisyIfab/doliczony"; // Przepis 7.3 — jedna tabela z meczem symulowanym
 import { CZESTOSC_VAR, decyzjaVar, dopisekVar, losVar, powodCzerwonejVar, powodKarnego, powodNieuznania, powodZNieuznania, varWMeczu, type DecyzjaVar } from "./przepisyIfab/var"; // P19 + P20: protokół VAR i gdzie VAR jest
@@ -309,7 +311,7 @@ function rozpocznijMeczNaZywoWew(s: StanGry, domId: string, goscId: string, opc?
   };
   const poziom = Math.min(s.kluby[domId].poziom, s.kluby[goscId].poziom);
   const m: MeczLive = {
-    dom: zesp(domId, goscId), gosc: zesp(goscId, domId), moja: opc?.moja ?? (domId === s.mojKlub ? "dom" : "gosc"),
+    dom: bezWypozyczonychOdRywala(s, domId, goscId, () => zesp(domId, goscId)), gosc: bezWypozyczonychOdRywala(s, goscId, domId, () => zesp(goscId, domId)), /* P79: klauzula umowy wypożyczenia (XI i ławka) */ moja: opc?.moja ?? (domId === s.mojKlub ? "dom" : "gosc"),
     min: 0, polowa: 1, dolicz: [0, 0], dolUst: [false, false, false, false], dolDog: [0, 0], gd: 0, gg: 0, koniec: false,
     gole: [], kartki: [], urazy: [], zmianyLog: [], komentarz: [],
     staty: { strz: [0, 0], celne: [0, 0], rozne: [0, 0], faule: [0, 0], spalone: [0, 0], posD: 0, posN: 0, xg: [0, 0], slupki: [0, 0], obrony: [0, 0], strzaly: [] },
@@ -551,7 +553,7 @@ function krokMinutyWew(s: StanGry, m: MeczLive): boolean {
     // prawdziwe przyśpiewki klubu (gdy są w danych), inaczej ogólny doping młyna; czasem odpowiada klatka gości
     const goscie = (m.zgodaMecz || (m.sektorGosci ?? 0) > 0 || m.komentarz.some((c) => c.tekst.startsWith("🧱"))) && rnd() < (m.zgodaMecz ? 0.5 : 0.35); // na meczu zgody — doping na zmianę dla obu drużyn
     const k = s.kluby[goscie ? m.gosc.klubId : m.dom.klubId], r = s.kluby[goscie ? m.dom.klubId : m.gosc.klubId];
-    const p = przyspiewka(k, r, { derby: m.bezp.derby, zgoda: !!m.komentarz.find((c) => c.tekst.startsWith("🤝")), wynik: goscie ? m.gg - m.gd : m.gd - m.gg });
+    const p = przyspiewka(k, r, { derby: m.bezp.derby, kosa: relacjaKlubow(s, k.id, r.id)?.typ === "kosa", zgoda: !!m.komentarz.find((c) => c.tekst.startsWith("🤝")), wynik: goscie ? m.gg - m.gd : m.gd - m.gg });
     if (p) m.komentarz.unshift({ min: tekstMinuty(m), typ: "kibice", tekst: `🎵 ${m.zgodaMecz ? `Wspólna trybuna (dla ${dopKlubu(k.nazwa)})` : goscie ? "Klatka gości" : "Młyn"}: „${p}”` });
     else if (!goscie && m.kultura?.dom.gniazdowy) m.komentarz.unshift({ min: tekstMinuty(m), typ: "kibice", tekst: okrzykMlyna(s.kluby[m.dom.klubId], m.kultura.dom, m.gd - m.gg) });
   }

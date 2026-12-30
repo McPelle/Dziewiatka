@@ -117,7 +117,7 @@ function materialGetrow(kolor: string, trim: string): THREE.MeshStandardMaterial
 /** Części postaci bez cienia (wnętrze głowy i drobiazgi): mniej rysowań w przebiegu cienia (siatki z 81 morfami) i mniej
  *  programów głębi do kompilacji przy pierwszym otwarciu — cienia oczu, zębów, rzęs czy sznurówek i tak nie widać. */
 const BEZ_CIENIA = new Set(["Oczy", "Rogowka", "Zeby", "Jezyk", "Rzesy", "Sznurowki", "KolnierzButa"]);
-const CZESCI_STROJU = new Set(["Koszulka", "KolnierzSzyi", "Przedramie", "Spodenki", "Getry", "Buty", "KolnierzButa", "Sznurowki", "Korki", "Dlonie", "Opaski", "Dodatek2110"]);
+const CZESCI_STROJU = new Set(["Koszulka", "KolnierzSzyi", "Przedramie", "MankietRekawic", "NadgarstekRekawic", "Spodenki", "Getry", "Buty", "KolnierzButa", "Sznurowki", "Korki", "Dlonie", "Opaski", "Dodatek2110"]);
 /** Koszulka/spodenki modelu bez ciała: obie strony tkaniny (wnętrze ciemniejsze), nad gładkim dekoltem — brak materiału
  *  (model ma tam poszarpane cięcie siatki, które z postacią przykrywa kolor skóry). KOPIA materiału postaci (te same tekstury
  *  i uniformy, łańcuch onBeforeCompile oryginału + dopisek) — oryginał zostaje dla trybu z zawodnikiem. */
@@ -490,7 +490,8 @@ export class Widok360 {
     this.postac = post; this.obrotnica.add(post.g);
     post.g.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(post.g);
-    this.wysP = ogr(box.max.y - Math.min(0, box.min.y), 1.4, 2.2); if (!Number.isFinite(this.wysP)) this.wysP = 1.85; // bryła w NaN — kadr domyślny this.skala = post.g.scale.y || 1;
+    this.wysP = ogr(box.max.y - Math.min(0, box.min.y), 1.4, 2.2); if (!Number.isFinite(this.wysP)) this.wysP = 1.85; // bryła w NaN — kadr domyślny
+      this.skala = post.g.scale.y || 1;
     const pierwsza = !this.gotowy;
     if (pierwsza || !Number.isFinite(this.cy)) { this.cy = this.cyDomyslne(); }
     tr?.ustaw(this.trybCel); // tryb docelowy (także przełącznik kliknięty w trakcie budowy)

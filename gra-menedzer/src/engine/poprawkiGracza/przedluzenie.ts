@@ -18,6 +18,7 @@ export function nastawienieDoRozmow(s: StanGry, z: Zawodnik): Nastawienie {
   const st = stanPoprawek(s); const k = s.kluby[s.mojKlub];
   const dzis = dzienGryP(s);
   const blok = st.odmowyPrzedluzen[z.id];
+  if (z.przyszlyKlub && z.przyszlyKlub.klubId !== s.mojKlub) return { odmowa: `${imie(z)} podpisał już umowę wstępną z innym klubem — latem odejdzie za darmo, nowej umowy z Wami nie podpisze.`, mn: 1, uwagi: [] }; // P72
   if (blok && blok > dzis) return { odmowa: `${imie(z)} na razie nie chce wracać do rozmów o kontrakcie (jeszcze ok. ${blok - dzis} dni). Daj mu ochłonąć.`, mn: 1, uwagi: [] };
   const r = rngP(s, "przedluzenie", z.id, s.sezon, s.kolejka);
   const uwagi: string[] = []; let mn = 1; let lata: number | undefined;

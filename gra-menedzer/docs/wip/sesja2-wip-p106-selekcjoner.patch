@@ -1,0 +1,612 @@
+From f15908dcba0b6c0c54336c9badba2ae1e9340f3d Mon Sep 17 00:00:00 2001
+From: McPelle <McPelle@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 18:05:09 +0000
+Subject: [PATCH] =?UTF-8?q?P106:=20rozmowa=20z=20selekcjonerem=20i=20jedna?=
+ =?UTF-8?q?=20ocena=20sztabu=20dla=20powo=C5=82a=C5=84=20AI,=20gracza-sele?=
+ =?UTF-8?q?kcjonera=20i=20rozmowy=20=E2=80=94=20sekcja=20360,=20MAPA=2090?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- powolania.ts: pulaZgrupowania, powodNiedostepnosci (uraz — RSTP zał. 1 art. 4; starsza kadra w tym terminie) wspólne dla
+  wybierzKadre i kadraZRecznego (gracz-selekcjoner dotąd pomijał tylko uraz); werdyktSztabu dla rozmowy
+- pula.ts: skladnikiOceny (suma = ocenaKandydata, wagi MODEL)
+- rozglos/selekcjoner.ts: rozmowa w karierze zawodnika (szanse / pominięcie, co poprawić) i menedżera (powołanie, zasady
+  zwolnienia RSTP zał. 1 art. 1–5, RGAS art. 5–9); tylko odczyt, deterministycznie z ziarna
+- PanelRozglosu: sekcja „Rozmowa z selekcjonerem” (dodatek)
+- testy: parytet 360, 3, 4, 11, 24, 44, 263, swiat-reprezentacji, horyzont-reprezentacji — 0 ✗; tsc czysty;
+  4 kariery: menedzer, zawodnik, wlasnyKlub 0 różnic, halaPlaza nie liczona (STOP)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01GmL7GS7TS8eFAZMidCvEmR
+---
+ gra-menedzer/scripts/parytet-trybow/tester.ts |  90 +++++++-
+ gra-menedzer/scripts/regresja/MAPA.md         |   1 +
+ .../scripts/regresja/coNowego_sesja2_2122.txt |   1 +
+ .../engine/generatorReprezentacji/README.md   |   2 +-
+ .../generatorReprezentacji/powolania.ts       |  70 +++++-
+ .../src/engine/generatorReprezentacji/pula.ts |  12 +
+ .../engine/generatorReprezentacji/zrodla.md   |   1 +
+ gra-menedzer/src/engine/rozglos/index.ts      |   1 +
+ .../src/engine/rozglos/selekcjoner.ts         | 217 ++++++++++++++++++
+ gra-menedzer/src/ui/rozglos/PanelRozglosu.tsx |  32 ++-
+ 10 files changed, 414 insertions(+), 13 deletions(-)
+ create mode 100644 gra-menedzer/src/engine/rozglos/selekcjoner.ts
+
+diff --git a/gra-menedzer/scripts/parytet-trybow/tester.ts b/gra-menedzer/scripts/parytet-trybow/tester.ts
+index 0fe3295f1..84d5b47af 100644
+--- a/gra-menedzer/scripts/parytet-trybow/tester.ts
++++ b/gra-menedzer/scripts/parytet-trybow/tester.ts
+@@ -11843,6 +11843,94 @@ async function sekcja351StykPrzypadki() {
+     ok(s.dataKoncaSezonu === undefined && dz(dataGry(s)) >= dz(a) && !!k2 && s2.dataKoncaSezonu === undefined, `pole dataKoncaSezonu: brak przy zmianie do ligi kończącej później (stary zapis = data z terminarza), ${k2} przy zmianie do ligi kończącej wcześniej, usunięte na przełomie`); }
+ }
+ 
++async function sekcja360RozmowaZSelekcjonerem() {
++  console.log("\n360. P106 — rozmowa z selekcjonerem i logika powołań AI (jedna ocena sztabu dla AI, gracza-selekcjonera i rozmowy; oba tryby)");
++  const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
++  const P = await import("../../src/engine/generatorReprezentacji/powolania"), PU = await import("../../src/engine/generatorReprezentacji/pula");
++  const { stanReprezentacji, reprezentacjeDnia } = await import("../../src/engine/generatorReprezentacji/studio");
++  const { plusDni } = await import("../../src/engine/generatorReprezentacji/rozgrywki");
++  const R = await import("../../src/engine/rozglos"), KAL = await import("../../src/engine/kalendarz");
++  type ZG = import("../../src/engine/generatorReprezentacji/typy").ZgrupowanieR;
++  const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
++  // A. statyka: jedna reguła dostępności w wyborze AI i ręcznym; składniki = ocena; teksty bez Math.random; panel z rozmową
++  const pw = czytaj("src/engine/generatorReprezentacji/powolania.ts"), rs = czytaj("src/engine/rozglos/selekcjoner.ts"), ui = czytaj("src/ui/rozglos/PanelRozglosu.tsx");
++  ok((pw.match(/powodNiedostepnosci\(k, zaj\)/g) ?? []).length >= 2 && (pw.match(/pulaZgrupowania\(s, st, zg, rJ\)/g) ?? []).length >= 3, "wybierzKadre (AI), kadraZRecznego (gracz-selekcjoner) i werdyktSztabu (rozmowa) — ta sama pula i ta sama reguła dostępności");
++  ok(!/Math\.random/.test(rs.replace(/\/\/.*$/gm, "")) && /RSTP/.test(rs) && /RGAS/.test(rs) && /MODEL/.test(rs), "rozmowa z selekcjonerem: bez Math.random, źródła przepisów (FIFA RSTP zał. 1, RGAS) i parametry MODEL w komentarzach");
++  ok(/rozmowaZSelekcjonerem\(s, zid, "szanse"\)/.test(ui) && /rozmowaSelekcjoneraZKlubem\(s, zid\)/.test(ui) && /<RozmowaSelekcjonera /.test(ui), "panel Kadra (oba tryby): sekcja „Rozmowa z selekcjonerem” jako dodatek");
++  // B. ten sam świat w obu trybach
++  ustawZiarno(3606); let zs = swiatDlaKreatora(SCIEZKA); const kl = klubyStartowe(zs, "amator")[0];
++  zs = cisza(() => stworzKariereZawodnika(zs, { imie: "Tomasz", nazwisko: "Kadrowy", dataUr: `05.05.${zs.sezon - 19}`, pozS: "SP", noga: "prawa", wzrost: 182, start: "amator", klubId: kl.klubId }));
++  const ms = JSON.parse(JSON.stringify(zs)) as typeof zs; delete ms.karieraZawodnika;
++  cisza(() => { reprezentacjeDnia(zs); reprezentacjeDnia(ms); });
++  const stZ = stanReprezentacji(zs), stM = stanReprezentacji(ms); const rJ = KAL.rokJesieni(ms.sezon); const dzis = iso(dataGry(ms));
++  const zgA = stM.zgrupowania.filter((x) => x.kat === "A" && x.od >= dzis).sort((a, b) => a.od.localeCompare(b.od))[0];
++  ok(!!zgA, `najbliższe zgrupowanie kadry A w stanie (${zgA?.od})`);
++  if (!zgA) return;
++  // C. składniki oceny = ocena (A i kadra młodzieżowa) — rozmowa tłumaczy dokładnie to, czym kieruje się wybór
++  let roznic = 0, n = 0;
++  for (const kat of ["A", "U19"] as const) for (const k of P.pulaZgrupowania(ms, stM, { kat, od: zgA.od }, rJ)) { n++; if (Math.abs(PU.sumaSkladnikow(PU.skladnikiOceny(k, kat)) - PU.ocenaKandydata(k, kat)) > 1e-9) roznic++; }
++  ok(n > 100 && roznic === 0, `suma składników oceny = ocenaKandydata dla ${n} kandydatów (A, U-19)`);
++  // D. AI: determinizm i parytet trybów
++  const wZ = P.wybierzKadre(zs, stZ, stZ.zgrupowania.find((x) => x.id === zgA.id)!, rJ), wM = P.wybierzKadre(ms, stM, zgA, rJ), wM2 = P.wybierzKadre(JSON.parse(JSON.stringify(ms)), stanReprezentacji(JSON.parse(JSON.stringify(ms))), zgA, rJ);
++  const sig = (w: typeof wM) => JSON.stringify(w.powolani);
++  ok(sig(wZ) === sig(wM) && sig(wM) === sig(wM2) && wM.powolani.filter((p) => !p.rez).length === 26, `selekcjoner AI kadry A: ta sama lista w karierze zawodnika i menedżera, deterministyczna (26 + ${wM.powolani.filter((p) => p.rez).length} rez.)`);
++  // E. werdykt sztabu = wybór AI (każdy kandydat), kontuzja i kwalifikacja
++  const pula = P.pulaZgrupowania(ms, stM, zgA, rJ); let zgodne = 0, zle = 0;
++  for (const k of pula.slice(0, 400)) { const w = P.werdyktSztabu(ms, stM, zgA, rJ, k.id); const p = wM.powolani.find((x) => x.id === k.id);
++    const exp = p ? (p.rez ? "rezerwa" : "powolany") : k.kontuzja ? "niedostepny" : "pominiety"; if (w.status === exp) zgodne++; else zle++; }
++  ok(zle === 0 && zgodne > 0, `werdykt sztabu zgodny z wyborem AI dla ${zgodne} kandydatów kadry A`);
++  const top = wM.powolani.find((p) => !p.rez && ms.zawodnicy[p.id])!; const zTop = ms.zawodnicy[top.id];
++  const ms2 = JSON.parse(JSON.stringify(ms)) as typeof ms; ms2.zawodnicy[top.id].kontuzja = 3; const st2 = stanReprezentacji(ms2);
++  const wK = P.werdyktSztabu(ms2, st2, zgA, rJ, top.id);
++  ok(wK.status === "niedostepny" && wK.powod === "kontuzja" && !P.wybierzKadre(ms2, st2, zgA, rJ).powolani.some((p) => p.id === top.id) && !P.kadraZRecznego(ms2, st2, zgA, rJ, [top.id]).length, `kontuzja: ${zTop.nazwisko} poza kadrą u selekcjonera AI i gracza-selekcjonera (werdykt „kontuzja”)`);
++  ms2.zawodnicy[top.id].kontuzja = 0; (ms2.zawodnicy[top.id] as { kraj?: string }).kraj = "Niemcy";
++  const wN = P.werdyktSztabu(ms2, st2, zgA, rJ, top.id); const kwN = R.kwalifikacjaDoKadry(ms2, ms2.zawodnicy[top.id]);
++  ok(wN.status === "pozaPula" && !kwN.ok && /obywatelstw/.test(kwN.powod), `kwalifikacja (RGAS art. 5): bez obywatelstwa polskiego poza pulą — „${kwN.powod}”`);
++  // F. starsza kadra w tym samym terminie — ta sama reguła dla AI i gracza-selekcjonera
++  const p21 = P.pulaZgrupowania(ms, stM, { kat: "U21", od: zgA.od }, rJ).filter((k) => !k.kontuzja && ms.zawodnicy[k.id]).sort((a, b) => PU.ocenaKandydata(b, "U21") - PU.ocenaKandydata(a, "U21"));
++  const X = p21[0], Y = p21[1];
++  const ms3 = JSON.parse(JSON.stringify(ms)) as typeof ms; const st3 = stanReprezentacji(ms3);
++  const zA: ZG = { id: "t360-A", kat: "A", od: plusDni(dzis, 20), do: plusDni(dzis, 28), ogloszenie: plusDni(dzis, 5), mecze: [], obowiazkowe: true, powolani: [{ id: X.id, poz: X.poz, klub: X.klub }] };
++  const z21: ZG = { id: "t360-U21", kat: "U21", od: plusDni(dzis, 21), do: plusDni(dzis, 27), ogloszenie: plusDni(dzis, 6), mecze: [], obowiazkowe: true };
++  st3.zgrupowania.push(zA, z21);
++  const ai21 = P.wybierzKadre(ms3, st3, z21, rJ), rec21 = P.kadraZRecznego(ms3, st3, z21, rJ, [X.id, Y.id]), w21 = P.werdyktSztabu(ms3, st3, z21, rJ, X.id);
++  ok(!ai21.powolani.some((p) => p.id === X.id) && ai21.pominieci.some((p) => p.k.id === X.id && p.powod === "powołany do starszej kadry") && rec21.map((p) => p.id).join() === Y.id && w21.status === "niedostepny",
++    "zawodnik powołany do kadry A w tym samym terminie: poza U-21 u selekcjonera AI, w ręcznym wyborze gracza i w werdykcie (1:1)");
++  // G. kariera zawodnika: gracz pyta selekcjonera — deterministycznie, bez zmiany stanu, ta sama analiza w świecie menedżera
++  const gid = zs.karieraZawodnika!.zawodnikId;
++  const r1 = R.rozmowaZSelekcjonerem(zs, gid, "szanse"); const przed = JSON.stringify(zs); const r2 = R.rozmowaZSelekcjonerem(zs, gid, "szanse"); const po = JSON.stringify(zs);
++  const rp = R.rozmowaZSelekcjonerem(zs, gid, "pominiecie");
++  const aM = R.analizaSelekcjonera(ms, gid);
++  ok(typeof r1 !== "string" && typeof r2 !== "string" && typeof rp !== "string" && JSON.stringify(r1) === JSON.stringify(r2) && przed === po
++    && r1.linie.some((l) => l.kto === "rozmowca" && l.mowca === r1.analiza.selekcjoner) && r1.linie.some((l) => l.kto === "zawodnik"),
++    `kariera zawodnika: rozmowa z selekcjonerem (${typeof r1 === "string" ? r1 : `${r1.analiza.kadra}, ${r1.analiza.werdykt?.status}`}) — deterministyczna, bez zmiany stanu`);
++  ok(typeof r1 !== "string" && !!aM && JSON.stringify({ ...aM, graczSelekcjonerem: 0 }) === JSON.stringify({ ...r1.analiza, graczSelekcjonerem: 0 }), "ta sama analiza selekcjonera w świecie menedżera i zawodnika");
++  if (typeof r1 !== "string") console.log(`   „${r1.linie.filter((l) => l.kto !== "narracja").map((l) => l.tekst).join(" / ")}”`);
++  // braki wobec ostatniego powołanego — rada, gdy zawodnik przegrywa w danym składniku
++  const slaby = pula.filter((k) => !k.kontuzja && !wM.powolani.some((p) => p.id === k.id) && ms.zawodnicy[k.id]).slice(-1)[0];
++  const ws = P.werdyktSztabu(ms, stM, zgA, rJ, slaby.id); const br = R.brakiKadrowe(ws);
++  ok(ws.status === "pominiety" && !!ws.prog && br.length > 0 && br.every((b) => b.ile > 0 && b.rada.length > 5), `pominięty (${slaby.nazwisko}): braki wobec ostatniego powołanego na pozycji — ${br.map((b) => `${b.co} −${b.ile}`).join(", ")}`);
++  // H. kariera menedżera: selekcjoner o zawodniku klubu — zasady zwolnienia (okno / poza oknem), zatrzymanie istniejącą akcją
++  const mlody = Object.values(ms.zawodnicy).find((z) => z && z.klubId && PU.polak(z) && ms.kluby[z.klubId] && !ms.kluby[z.klubId].pozaLiga && z.kontuzja === 0 && PU.rokUr(z, rJ) === rJ - 17 && ms.kluby[z.klubId].zawodnicy.includes(z.id));
++  ok(!!mlody, "zawodnik z rocznika U-19 w klubie świata gry");
++  if (!mlody) return;
++  const mm = JSON.parse(JSON.stringify(ms)) as typeof ms; mm.mojKlub = mlody.klubId!; const stm = stanReprezentacji(mm);
++  const z19: ZG = { id: "t360-U19", kat: "U19", od: plusDni(dzis, 10), do: plusDni(dzis, 13), ogloszenie: plusDni(dzis, -1), mecze: [], obowiazkowe: false, powolani: [{ id: mlody.id, poz: mlody.poz as "POM", klub: mm.kluby[mlody.klubId!].nazwa }], zwolnieni: [] };
++  stm.zgrupowania.push(z19);
++  const k1 = R.rozmowaSelekcjoneraZKlubem(mm, mlody.id, "U19");
++  ok(typeof k1 !== "string" && k1.analiza.werdykt?.status === "powolany" && k1.mozeZatrzymac && !k1.mozePuscic && k1.zasady.some((x) => /nie jest obowiązkowe/.test(x) && /art\. 1/.test(x)) && k1.linie.some((l) => l.kto === "trener"),
++    `menedżer: selekcjoner U-19 informuje o powołaniu poza oknem FIFA — zwolnienie nieobowiązkowe, klub może zatrzymać (${typeof k1 === "string" ? k1 : k1.linie.length + " kwestii"})`);
++  ok(R.zatrzymajNaMecze(mm, z19.id, mlody.id) === null, "zatrzymanie istniejącą akcją (zwolnienia.zatrzymajWKlubie)");
++  const k2 = R.rozmowaSelekcjoneraZKlubem(mm, mlody.id, "U19");
++  ok(typeof k2 !== "string" && !k2.mozeZatrzymac && k2.mozePuscic && k2.linie.some((l) => /Przyjmuję decyzję klubu/.test(l.tekst)), "po zatrzymaniu: selekcjoner przyjmuje decyzję klubu, można cofnąć (puść na zgrupowanie)");
++  z19.obowiazkowe = true; z19.zwolnieni = [];
++  const k3 = R.rozmowaSelekcjoneraZKlubem(mm, mlody.id, "U19");
++  ok(typeof k3 !== "string" && !k3.mozeZatrzymac && k3.zasady[0].includes("musi zwolnić") && k3.zasady.some((x) => /art\. 2/.test(x)) && k3.zasady.some((x) => /art\. 4–5/.test(x)), "okno FIFA: klub musi zwolnić (zał. 1 art. 1), bez rekompensaty (art. 2), skutki niestawienia się (art. 4–5)");
++  const zm = JSON.parse(JSON.stringify(mm)) as typeof mm; zm.karieraZawodnika = zs.karieraZawodnika;
++  const obcy = Object.values(mm.zawodnicy).find((z) => z && z.klubId && z.klubId !== mm.mojKlub)!;
++  ok(typeof R.rozmowaSelekcjoneraZKlubem(zm, mlody.id) === "string" && typeof R.rozmowaSelekcjoneraZKlubem(mm, obcy.id) === "string", "rozmowa klubowa tylko u menedżera i tylko o zawodniku jego klubu");
++}
++
+ async function main() {
+   const chce = (n: number) => !TYLKO || TYLKO.has(n);
+   const sekcje: [number, () => void | Promise<void>][] = [[1, sekcjaSwiat], [2, sekcjaRejestry], [3, sekcjaImporty], [4, sekcjaDuplikaty], [5, sekcjaParytetDoc], [6, sekcjaKreatory], [7, sekcjaSwiatZawodnika], [8, sekcjaKreatorKlubu], [9, sekcjaKontrakty], [10, sekcjaMeczZawodnika], [11, sekcjaRozglos], [12, sekcjaKoniecKariery], [13, sekcjaPilkaZimowa], [14, sekcjaKreatory112],
+@@ -11851,7 +11939,7 @@ async function main() {
+     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
+     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
+     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
+-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [70, sekcja2120RezerwyPonadLige], [71, sekcja71StrojeUltra], [72, sekcja2120ZniknieteHerby], [73, sekcjaK1DuetKomentatorow], [74, sekcja74PrzepisyIfab], [75, sekcja75TabeleKryteria], [76, sekcja2118Fundament4K], [77, sekcja2121PucharyHaliPlazy], [78, sekcja2122Spikerzy], [80, sekcja80WspolczynnikiTabeleFP], [82, sekcja2118FinalyHaliPlazy], [85, sekcja85NadzorFinansowy], [86, sekcja86UnikalneOsoby], [87, sekcja2119Finanse], [90, sekcja90MojTydzien], [91, sekcja91ZapisOdporny], [92, sekcja92RozbicieNoty], [92, sekcja92AIKlubu], [93, sekcja93Porownanie], [94, sekcja94Wyszukiwarka], [95, sekcja95Dostepnosc], [96, sekcja96CentrumPrzepisow], [97, sekcja97RelacjaTrenera], [98, sekcja98DrogaTrenera], [99, sekcja99UprawnieniaTrenera], [100, sekcja100HalaSesja3], [120, sekcja120ObciazeniaUrazy], [121, sekcja121Przedmeczowe], [122, sekcja122TestyPrzygotowan], [123, sekcja123PlanNauki], [124, sekcja124RozwojMinuty], [125, sekcja125Mentoring], [126, sekcja126Potencjal], [127, sekcja127Regeneracja], [128, sekcja128Kryzys], [129, sekcja129MechanizmUrazu], [130, sekcja130Rehabilitacja], [131, sekcja131Antydoping], [132, sekcja132Choroby], [133, sekcja133Przelozenia], [134, sekcja134TurniejHalowy], [135, sekcja135WarunkiUrazow], [136, sekcja136NoweKluby], [137, sekcja137SztabLicencje], [138, sekcja138JedenOrganizmUI], [139, sekcja139ParytetUrazow], [200, sekcja200KompletPlansz], [201, sekcja201PlanszeCzteryKariery], [202, sekcja202DanePlansz], [203, sekcja203ApiPlansz], [204, sekcja204HerbBezTla], [205, sekcja205KoszulkaZawodnikaTV], [210, sekcja210BandyLed], [211, sekcja211HakiOprawy], [215, sekcja215AktualizacjaSwiata], [217, sekcja217Zapis2119], [230, sekcja230LicencjeAI], [231, sekcja231PoprawkiE2E], [232, sekcja232Muzyka], [233, sekcja233ParytetZmeczenia], [234, sekcja234KadryProtokolu], [235, sekcja235MagazynPauza], [236, sekcja236Planer], [237, sekcja237Rozgrzewka], [238, sekcja238ZapisSceny], [239, sekcja239StatystykiMeczu], [240, sekcja240Protokol], [241, sekcja241Przerwa], [246, sekcja246Stabilnosc], [247, sekcja247RezerwyKibice], [249, sekcja249KrokWKrokNegatywna], [216, sekcja216OprawaJuniorow], [79, sekcja2118OpaskiKlubowe], [83, sekcja2118Zrodlo4K], [140, sekcja140Mecz3DParytet], [141, sekcja141Mecz3DDeterminizm], [142, sekcja142Mecz3DFizyka], [143, sekcja143Mecz3DWydajnosc], [160, sekcja2120WygladUnikalny], [161, sekcja2120Determinizm], [162, sekcja2120CzteryKariery], [163, sekcja2120Korki4k], [164, sekcja2120StraznikStroju], [165, sekcja2120Skora4k], [166, sekcja2120Oczy4k], [167, sekcja2120Lod], [168, sekcja2120Kibic4k], [169, sekcja2120Osoby4k], [180, sekcja180Formacje], [181, sekcja181Instrukcje], [182, sekcja182Sfg], [183, sekcja183Kontra], [184, sekcja184Zgranie], [185, sekcja185Odprawa], [186, sekcja186Kapitan], [187, sekcja187AutoAZ], [188, sekcja188Api3D], [189, sekcja189KreatorAudyt], [190, sekcja190AiInterfejs], [191, sekcja191AiZPilka], [192, sekcja192AiBezPilki], [193, sekcja193AiObrona], [194, sekcja194AiSfg], [195, sekcja195AiTrudnosc], [196, sekcja196AiKalibracja], [197, sekcja197SedziowieSklad], [198, sekcja198SedziowieUstawienie], [199, sekcja199SedziowieSygnaly], [242, sekcja242PowtorkaModele], [248, sekcja248HistoriaHerby], [250, sekcja250PrzebiegSezonu], [251, sekcja251PodatekNieruchomosci], [252, sekcja252ZapisyStarychWersji], [253, sekcja253DostepnoscG2C], [254, sekcja254PrzebiegUrazu], [255, sekcja255DotykWykresow], [256, sekcja256PrzegladEkranow], [257, sekcja257GlosyAZ], [258, sekcja258OdmianaMorfeusz], [259, sekcja259KwestieBezPowtorek], [260, sekcja260ZapisGzip], [261, sekcja261KolnierzeZZapisu], [262, sekcja262SplataPozyczki], [263, sekcja263ZapisJakGraCiagla], [264, sekcja264ZapisWTle], [266, sekcja266KarieryRealnePierwszeWczytanie], [267, sekcja267JedenMeczSeniorowDziennie], [268, sekcja268SkladBezOdeszlych], [269, sekcja269EkranyTylkoOdczyt], [265, sekcja265KontynuujPonizejSekundy], [273, sekcja273NowaGraJakWczytana], [274, sekcja274KadryPrzyNowychDanych], [275, sekcja275Okno360Pamiec], [271, sekcja271NaprawaB1], [272, sekcja272AudytEkranowStarychZapisow], [270, sekcja270PamiecModulow], [278, sekcja278Zasada48hPoWczytaniu], [276, sekcja276AstraZapisMeczuNazwy], [277, sekcja277CzerwonaWDzienniku], [279, sekcja279HakiPrzedPierwszymDniem], [280, sekcja280PrzygotowanieWKawalkach], [281, sekcja281OdczytZapisuWTle], [282, sekcja282MechanizmUrazuTegoDnia], [283, sekcja283ObrazyWOsobnychZadaniach], [284, sekcja284KontrastObnizAuto], [285, sekcja285KadryPucharuZawczasu], [286, sekcja286StadionWTrzechZadaniach], [287, sekcja287KlubyPolskieZDnia], [288, sekcja288PamieciKluczowaneStanem], [289, sekcja289TeksturaPilkiSzybciej], [290, sekcja290MeczeJuniorowWszedzieTeSame], [291, sekcja291PrzygotujRenderOpcje], [293, sekcja293KartaZawodnikaU17U19], [294, sekcja294JuniorzyDoSeniorow], [295, sekcja295KartaZeStaregoZapisu], [296, sekcja296DzienEtapami], [298, sekcja298ZiarnoMeczuPrzedStartem], [299, sekcja299Na90Modelu], [297, sekcja297PlanerPasSceny], [340, sekcja340PucharWOkresie], [292, sekcja292PamiecPrzegladania], [320, sekcja320KadryFPWStanie], [330, sekcja330TenSamMecz4Kariery], [310, sekcja310ProtokolUzupelniony], [311, sekcja311StrefySkroconejTabeli], [312, sekcja312KontrastHerbow], [314, sekcja314WaskieEkrany], [315, sekcja315PrzewijanieList], [331, sekcja331CoRosnieWZapisie], [332, sekcja332PodrozeUefa], [313, sekcja313TaSamaTwarz], [350, sekcja350StykSezonow], [351, sekcja351StykPrzypadki]];
++    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [70, sekcja2120RezerwyPonadLige], [71, sekcja71StrojeUltra], [72, sekcja2120ZniknieteHerby], [73, sekcjaK1DuetKomentatorow], [74, sekcja74PrzepisyIfab], [75, sekcja75TabeleKryteria], [76, sekcja2118Fundament4K], [77, sekcja2121PucharyHaliPlazy], [78, sekcja2122Spikerzy], [80, sekcja80WspolczynnikiTabeleFP], [82, sekcja2118FinalyHaliPlazy], [85, sekcja85NadzorFinansowy], [86, sekcja86UnikalneOsoby], [87, sekcja2119Finanse], [90, sekcja90MojTydzien], [91, sekcja91ZapisOdporny], [92, sekcja92RozbicieNoty], [92, sekcja92AIKlubu], [93, sekcja93Porownanie], [94, sekcja94Wyszukiwarka], [95, sekcja95Dostepnosc], [96, sekcja96CentrumPrzepisow], [97, sekcja97RelacjaTrenera], [98, sekcja98DrogaTrenera], [99, sekcja99UprawnieniaTrenera], [100, sekcja100HalaSesja3], [120, sekcja120ObciazeniaUrazy], [121, sekcja121Przedmeczowe], [122, sekcja122TestyPrzygotowan], [123, sekcja123PlanNauki], [124, sekcja124RozwojMinuty], [125, sekcja125Mentoring], [126, sekcja126Potencjal], [127, sekcja127Regeneracja], [128, sekcja128Kryzys], [129, sekcja129MechanizmUrazu], [130, sekcja130Rehabilitacja], [131, sekcja131Antydoping], [132, sekcja132Choroby], [133, sekcja133Przelozenia], [134, sekcja134TurniejHalowy], [135, sekcja135WarunkiUrazow], [136, sekcja136NoweKluby], [137, sekcja137SztabLicencje], [138, sekcja138JedenOrganizmUI], [139, sekcja139ParytetUrazow], [200, sekcja200KompletPlansz], [201, sekcja201PlanszeCzteryKariery], [202, sekcja202DanePlansz], [203, sekcja203ApiPlansz], [204, sekcja204HerbBezTla], [205, sekcja205KoszulkaZawodnikaTV], [210, sekcja210BandyLed], [211, sekcja211HakiOprawy], [215, sekcja215AktualizacjaSwiata], [217, sekcja217Zapis2119], [230, sekcja230LicencjeAI], [231, sekcja231PoprawkiE2E], [232, sekcja232Muzyka], [233, sekcja233ParytetZmeczenia], [234, sekcja234KadryProtokolu], [235, sekcja235MagazynPauza], [236, sekcja236Planer], [237, sekcja237Rozgrzewka], [238, sekcja238ZapisSceny], [239, sekcja239StatystykiMeczu], [240, sekcja240Protokol], [241, sekcja241Przerwa], [246, sekcja246Stabilnosc], [247, sekcja247RezerwyKibice], [249, sekcja249KrokWKrokNegatywna], [216, sekcja216OprawaJuniorow], [79, sekcja2118OpaskiKlubowe], [83, sekcja2118Zrodlo4K], [140, sekcja140Mecz3DParytet], [141, sekcja141Mecz3DDeterminizm], [142, sekcja142Mecz3DFizyka], [143, sekcja143Mecz3DWydajnosc], [160, sekcja2120WygladUnikalny], [161, sekcja2120Determinizm], [162, sekcja2120CzteryKariery], [163, sekcja2120Korki4k], [164, sekcja2120StraznikStroju], [165, sekcja2120Skora4k], [166, sekcja2120Oczy4k], [167, sekcja2120Lod], [168, sekcja2120Kibic4k], [169, sekcja2120Osoby4k], [180, sekcja180Formacje], [181, sekcja181Instrukcje], [182, sekcja182Sfg], [183, sekcja183Kontra], [184, sekcja184Zgranie], [185, sekcja185Odprawa], [186, sekcja186Kapitan], [187, sekcja187AutoAZ], [188, sekcja188Api3D], [189, sekcja189KreatorAudyt], [190, sekcja190AiInterfejs], [191, sekcja191AiZPilka], [192, sekcja192AiBezPilki], [193, sekcja193AiObrona], [194, sekcja194AiSfg], [195, sekcja195AiTrudnosc], [196, sekcja196AiKalibracja], [197, sekcja197SedziowieSklad], [198, sekcja198SedziowieUstawienie], [199, sekcja199SedziowieSygnaly], [242, sekcja242PowtorkaModele], [248, sekcja248HistoriaHerby], [250, sekcja250PrzebiegSezonu], [251, sekcja251PodatekNieruchomosci], [252, sekcja252ZapisyStarychWersji], [253, sekcja253DostepnoscG2C], [254, sekcja254PrzebiegUrazu], [255, sekcja255DotykWykresow], [256, sekcja256PrzegladEkranow], [257, sekcja257GlosyAZ], [258, sekcja258OdmianaMorfeusz], [259, sekcja259KwestieBezPowtorek], [260, sekcja260ZapisGzip], [261, sekcja261KolnierzeZZapisu], [262, sekcja262SplataPozyczki], [263, sekcja263ZapisJakGraCiagla], [264, sekcja264ZapisWTle], [266, sekcja266KarieryRealnePierwszeWczytanie], [267, sekcja267JedenMeczSeniorowDziennie], [268, sekcja268SkladBezOdeszlych], [269, sekcja269EkranyTylkoOdczyt], [265, sekcja265KontynuujPonizejSekundy], [273, sekcja273NowaGraJakWczytana], [274, sekcja274KadryPrzyNowychDanych], [275, sekcja275Okno360Pamiec], [271, sekcja271NaprawaB1], [272, sekcja272AudytEkranowStarychZapisow], [270, sekcja270PamiecModulow], [278, sekcja278Zasada48hPoWczytaniu], [276, sekcja276AstraZapisMeczuNazwy], [277, sekcja277CzerwonaWDzienniku], [279, sekcja279HakiPrzedPierwszymDniem], [280, sekcja280PrzygotowanieWKawalkach], [281, sekcja281OdczytZapisuWTle], [282, sekcja282MechanizmUrazuTegoDnia], [283, sekcja283ObrazyWOsobnychZadaniach], [284, sekcja284KontrastObnizAuto], [285, sekcja285KadryPucharuZawczasu], [286, sekcja286StadionWTrzechZadaniach], [287, sekcja287KlubyPolskieZDnia], [288, sekcja288PamieciKluczowaneStanem], [289, sekcja289TeksturaPilkiSzybciej], [290, sekcja290MeczeJuniorowWszedzieTeSame], [291, sekcja291PrzygotujRenderOpcje], [293, sekcja293KartaZawodnikaU17U19], [294, sekcja294JuniorzyDoSeniorow], [295, sekcja295KartaZeStaregoZapisu], [296, sekcja296DzienEtapami], [298, sekcja298ZiarnoMeczuPrzedStartem], [299, sekcja299Na90Modelu], [297, sekcja297PlanerPasSceny], [340, sekcja340PucharWOkresie], [292, sekcja292PamiecPrzegladania], [320, sekcja320KadryFPWStanie], [330, sekcja330TenSamMecz4Kariery], [310, sekcja310ProtokolUzupelniony], [311, sekcja311StrefySkroconejTabeli], [312, sekcja312KontrastHerbow], [314, sekcja314WaskieEkrany], [315, sekcja315PrzewijanieList], [331, sekcja331CoRosnieWZapisie], [332, sekcja332PodrozeUefa], [313, sekcja313TaSamaTwarz], [350, sekcja350StykSezonow], [351, sekcja351StykPrzypadki], [360, sekcja360RozmowaZSelekcjonerem]];
+   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
+   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
+   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).
+diff --git a/gra-menedzer/scripts/regresja/MAPA.md b/gra-menedzer/scripts/regresja/MAPA.md
+index 19b6b3d74..2acd8ed81 100644
+--- a/gra-menedzer/scripts/regresja/MAPA.md
++++ b/gra-menedzer/scripts/regresja/MAPA.md
+@@ -1168,6 +1168,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
+ | 83 | P63: obciążenie podróżą na mecze pucharów europejskich — jeden mechanizm dla klubu gracza (menedżer, zawodnik, własny klub) i polskich klubów AI: po meczach dnia UEFA drużyna przyjezdna (w finale obie) traci kondycję wg odległości lotu między stadionami (polskie kluby — data/miasta, zagraniczne — położenie stadionów z Wikidanych P625: data/kluby-europejskie/polozenie, brak — środek federacji); MODEL: do 400 km 0, 1 pkt na rozpoczęte 700 km, najwyżej 5, dolna granica 40, kadra podróżująca 23 zgłoszonych zdrowych (protokół UEFA 11 + 12); rozliczenie raz na mecz (MeczU.pdr), wyjazdy starsze niż 3 dni (stary zapis) bez skutku wstecz; wiadomość tylko dla gracza [łańcuch: dzien → most.uefaDzien → gra.dzienUefa → przetworzDo → podroze.podrozeUefa → kondycja → mecz ligowy] | `parytet-trybow (332, 33, 78, 80, 85, 263)` [łańcuch]; `puchary-europejskie/tester.ts`; `zapis-migracje/czteryKariery.ts` (4 kariery, 0 różnic) |
+ | 84 | G136: styk sezonów — nowy sezon rusza najwcześniej dzień po ostatnim dniu starego (wcześniej data się cofała: koniec 2. Ligi 14.06.2027, lato 1. Ligi po awansie od 28.05.2027; na 30 z 50 przejść szczebel × kierunek). Ostatni dzień liczony w nowySezon przed awansami i spadkami (dataGry, szczebel, na którym klub grał); okres letni (kalendarz.okresyDlaPoziomu, `najwczesniej`) skraca urlop do 7 dni, potem przygotowania do 14, potem resztę urlopu (MODEL) — pierwsza kolejka ligi i rundy pucharów w terminach kalendarza; terminy generatora okresu (urlop, badania) z tych samych ram (Okres.najwczesniej); stary zapis i trwający okres letni bez zmian [łańcuch: przełom (menedżer, zawodnik) → sezon.nowySezon → nowySezonWlasciwy → okres.rozpocznijOkres → kalendarz.okresyDlaPoziomu → terminy.ramyOkresu] | `parytet-trybow (350, 20, 23, 340, 263)` [łańcuch]; `kalendarz-zawodnika/tester.ts`, `okres-przygotowawczy/tester.ts`; `zapis-migracje/czteryKariery.ts` (4 kariery, 0 różnic) |
+ | 85 | G136 cd.: styk sezonów w przypadkach szczególnych — baraże klubu gracza (o awans i utrzymanie, wygrane i przegrane: każdy mecz raz, przełom nie dogrywa rozegranych, lato od dnia po końcu sezonu), zwolnienie po spadku (tygodnie bez pracy w lecie, oferta, przejęcie w okresie), zmiana klubu po sezonie i latem (menedżer i zawodnik). Poprawione: (1) zmiana klubu po ostatniej kolejce, przed przełomem, do ligi, która skończyła sezon wcześniej (klasa B 14.06 → Ekstraklasa 31.05; IV liga 28.06 → 1. Liga) cofała datę i lato liczyło się od końca krótszej ligi — „dziś” zostaje (StanGry.dataKoncaSezonu, usuwane na przełomie; brak = data z terminarza, stary zapis bez zmian); (2) trener zwolniony w trakcie sezonu: przełom w tydzienSwiata szedł bez okresu letniego (zwolniony = brak rozpocznijOkres) i jeden „tydzień” bez pracy przeskakiwał z 25.05 do 20.07 — lato tydzień po tygodniu, jak po zwolnieniu po sezonie [łańcuch: przejmijKlub / przejdzDoKlubu → rozpocznijKariereEtapami → extranet.dataGry → nowySezon (ostatniDzien) → rozpocznijOkres; bezPracy.tydzienSwiata → nowySezon → rozpocznijOkres] | `parytet-trybow (351, 350, 340, 263)` [łańcuch]; `kalendarz-zawodnika/tester.ts`, `okres-przygotowawczy/tester.ts` |
++| 90 | P106: rozmowa z selekcjonerem i logika powołań AI — selekcjoner AI, gracz-selekcjoner i rozmowa liczą z jednej oceny sztabu (generatorReprezentacji/powolania: pulaZgrupowania, powodNiedostepnosci, werdyktSztabu; pula.skladnikiOceny = ocenaKandydata): forma, gra w klubie (mecze w sezonie), szczebel ligi, umiejętności na tle konkurentów na pozycji, rocznik i potencjał (kadry młodzieżowe), doświadczenie w kadrze; kwalifikacja z obywatelstwa i wyboru federacji (FIFA RGAS art. 5–9), uraz (FIFA RSTP zał. 1 art. 4) i zgrupowanie starszej kadry w tym terminie wykluczają — także w ręcznym wyborze gracza-selekcjonera (wcześniej tylko uraz). Kariera zawodnika: „Zapytaj o szanse powołania” / „Dlaczego nie ma mnie w kadrze?” — selekcjoner mówi, którym jesteś na pozycji i co poprawić (braki wobec ostatniego powołanego). Kariera menedżera: selekcjoner o zawodniku klubu — powołanie, lista rezerwowa albo obserwacja; zasady zwolnienia (RSTP zał. 1 art. 1–5: okno FIFA obowiązkowe, poza oknem nie, powrót 24/48 h, bez rekompensaty, skutki niestawienia się); zatrzymanie poza oknem istniejącą akcją. Rozmowa tylko czyta stan, deterministyczna z ziarna [łańcuch: ui/rozglos/PanelRozglosu (Kadra) → rozglos/selekcjoner → powolania.werdyktSztabu → wybierzKadre → pula.kandydaci/ocenaKandydata; studio.powolaj → wybierzKadre / kadraZRecznego] | `parytet-trybow (360, 3, 4, 11, 24, 44, 263)` [łańcuch]; `swiat-reprezentacji/tester.ts`, `horyzont-reprezentacji/tester.ts`; `zapis-migracje/czteryKariery.ts` (4 kariery, 0 różnic) |
+ 
+ ## 2.1.21 (sesja 2 — w przygotowaniu)
+ 
+diff --git a/gra-menedzer/scripts/regresja/coNowego_sesja2_2122.txt b/gra-menedzer/scripts/regresja/coNowego_sesja2_2122.txt
+index 4a0a7316d..d99154dcc 100644
+--- a/gra-menedzer/scripts/regresja/coNowego_sesja2_2122.txt
++++ b/gra-menedzer/scripts/regresja/coNowego_sesja2_2122.txt
+@@ -71,3 +71,4 @@ Zapis gry rośnie wolniej z sezonu na sezon (po 5 sezonach menedżera ok. 460 KB
+ Puchary europejskie: daleki wyjazd (np. Norwegia, Azerbejdżan, Kazachstan) kosztuje kadrę meczową kondycję przed najbliższym meczem ligowym — tak samo Twój klub i inne polskie kluby w Europie; przy wyjeździe dostajesz wiadomość z odległością.
+ Koniec sezonu: data w grze już się nie cofa — gdy liga skończy się późno (np. 2. Liga w czerwcu), nowy sezon rusza dzień po ostatnim dniu starego, a urlop i przygotowania są krótsze; pierwsza kolejka i puchary w swoich terminach.
+ Koniec sezonu, cd.: przejęcie klubu albo transfer zaraz po ostatniej kolejce do ligi, która skończyła grać wcześniej, nie cofa już kalendarza; trener bez pracy przeżywa lato tydzień po tygodniu (wcześniej jeden tydzień przeskakiwał całe wakacje), a oferta w lipcu trafia w okres przygotowawczy.
++Reprezentacja: w zakładce Kadra możesz porozmawiać z selekcjonerem — jako piłkarz zapytasz o szanse powołania albo o to, czemu Cię pominął (powie, którym jesteś na pozycji i co poprawić), a jako trener usłyszysz od niego o powołaniu zawodnika i zasadach zwolnienia na zgrupowanie; selekcjoner powołuje tą samą oceną, którą tłumaczy.
+diff --git a/gra-menedzer/src/engine/generatorReprezentacji/README.md b/gra-menedzer/src/engine/generatorReprezentacji/README.md
+index 9c70c2c68..49c21f462 100644
+--- a/gra-menedzer/src/engine/generatorReprezentacji/README.md
++++ b/gra-menedzer/src/engine/generatorReprezentacji/README.md
+@@ -15,7 +15,7 @@ Wszystko jest deterministyczne z ziarna kariery i nie używa `Math.random`.
+ | `kadrowiczeRealne.ts` | 144 prawdziwych kadrowiczów (A, U-21, U-20, U-17) z datą urodzenia, klubem i dorobkiem. Generuje go `scripts/reprezentacje/dane/ekstrakt.py` |
+ | `rozgrywki.ts` | daty i okna, terminarz „każdy z każdym”, symulacja wyniku (Poisson, dogrywka, karne), tabele UEFA z „małą tabelą”, losowanie grup z koszyków |
+ | `pula.ts` | pula kandydatów (szczegóły niżej) |
+-| `powolania.ts` | wybór kadry według pozycji, oceny sztabu i dostępności; lista rezerwowa; kadry na siebie nie nachodzą (pierwszeństwo ma starsza) |
++| `powolania.ts` | wybór kadry według pozycji, oceny sztabu i dostępności; lista rezerwowa; kadry na siebie nie nachodzą (pierwszeństwo ma starsza). P106: jedna pula (`pulaZgrupowania`) i reguła dostępności (`powodNiedostepnosci`) dla AI i gracza-selekcjonera; `werdyktSztabu` — status i składniki oceny jednego zawodnika dla rozmowy z selekcjonerem (`rozglos/selekcjoner.ts`) |
+ | `mecz.ts` | skład, siła z jedenastki, strzelcy, kartki (pauza po 3., 5.… żółtej i po czerwonej), urazy, statystyki (szczegóły niżej) |
+ | `etapy.ts` | sezon 2026/27 z rzeczywistości i cykl dla kolejnych sezonów (szczegóły niżej) |
+ | `studio.ts` | przetwarzanie dzień po dniu, wiadomości (limit 4 na tydzień, mecze kadry A zawsze), skutki dla klubu, ranking FIFA, świadczenia dla klubów, migracja, przełącznik |
+diff --git a/gra-menedzer/src/engine/generatorReprezentacji/powolania.ts b/gra-menedzer/src/engine/generatorReprezentacji/powolania.ts
+index e30822932..a26a40d2a 100644
+--- a/gra-menedzer/src/engine/generatorReprezentacji/powolania.ts
++++ b/gra-menedzer/src/engine/generatorReprezentacji/powolania.ts
+@@ -4,7 +4,7 @@
+ // Zawodnik kontuzjowany nie jest powoływany; uraz na zgrupowaniu → odesłanie do klubu (lekarz kadry).
+ import type { StanGry } from "../types";
+ import { KADRY } from "./dane";
+-import { kandydaci, ocenaKandydata, type Kandydat, type Poz } from "./pula";
++import { kandydaci, ocenaKandydata, skladnikiOceny, type Kandydat, type Poz, type SkladnikiOceny } from "./pula";
+ import { nrIso } from "./rozgrywki";
+ import type { Kat, PowolanyR, StanReprezentacji, ZgrupowanieR } from "./typy";
+ 
+@@ -15,7 +15,7 @@ export function limity(n: number): Record<Poz, number> {
+ }
+ 
+ /** Zgrupowania nakładające się w czasie (zawodnik nie może być na dwóch naraz — pierwszeństwo ma starsza kadra). */
+-function zajeci(st: StanReprezentacji, zg: ZgrupowanieR): Set<string> {
++export function zajeci(st: StanReprezentacji, zg: ZgrupowanieR): Set<string> {
+   const a = nrIso(zg.od), b = nrIso(zg.do); const out = new Set<string>();
+   for (const x of st.zgrupowania) {
+     if (x === zg || !x.powolani) continue;
+@@ -25,17 +25,35 @@ function zajeci(st: StanReprezentacji, zg: ZgrupowanieR): Set<string> {
+   return out;
+ }
+ 
++/** P106: pula zgrupowania — JEDNA dla selekcjonera AI, gracza-selekcjonera i rozmowy z selekcjonerem. Kwalifikacja do kadry:
++ *  obywatelstwo polskie i brak wyboru innej federacji (pula.polak → lista2Reszta/obywatelstwo: FIFA Regulations Governing the
++ *  Application of the Statutes, art. 5–9) oraz rocznik kategorii (regulaminy rozgrywek UEFA młodzieżowych: „urodzeni 1.01.X
++ *  lub później”; kadra A bez limitu). Straż rocznika niezależna od puli. */
++export function pulaZgrupowania(s: StanGry, st: StanReprezentacji, zg: Pick<ZgrupowanieR, "kat" | "od">, rJ: number): Kandydat[] {
++  const odR = KADRY[zg.kat].rocznik(rJ);
++  return kandydaci(s, st, zg.kat, rJ, zg.od).filter((k) => odR == null || k.rokUr >= odR);
++}
++
++/** P106: powód niedostępności kandydata (null — dostępny). Ta sama reguła dla AI i gracza-selekcjonera:
++ *  • uraz — lekarz kadry nie dopuszcza zawodnika kontuzjowanego (zawodnik, który z powodu urazu nie może odpowiedzieć na
++ *    powołanie, poddaje się badaniu lekarza federacji — FIFA RSTP, zał. 1, art. 4);
++ *  • zgrupowanie starszej kadry w tym samym terminie — zawodnik nie może być na dwóch zgrupowaniach naraz. */
++export function powodNiedostepnosci(k: Pick<Kandydat, "id" | "kontuzja">, zaj: Set<string>): string | null {
++  if (k.kontuzja) return "kontuzja";
++  if (zaj.has(k.id)) return "powołany do starszej kadry";
++  return null;
++}
++
+ /** Automatyczny wybór kadry (asystent selekcjonera / sztab PZPN). */
+ export function wybierzKadre(s: StanGry, st: StanReprezentacji, zg: ZgrupowanieR, rJ: number): { powolani: PowolanyR[]; pominieci: { k: Kandydat; powod: string }[]; szeroka: string[] } {
+   const def = KADRY[zg.kat];
+   const zaj = zajeci(st, zg);
+   // regulamin rozgrywek: nikt starszy niż rocznik kategorii (gra w starszej kadrze — dozwolona); straż niezależna od puli
+-  const odR = def.rocznik(rJ);
+-  const wszyscy = kandydaci(s, st, zg.kat, rJ, zg.od).filter((k) => odR == null || k.rokUr >= odR);
++  const wszyscy = pulaZgrupowania(s, st, zg, rJ);
+   const pominieci: { k: Kandydat; powod: string }[] = [];
+   const dost = wszyscy.filter((k) => {
+-    if (k.kontuzja) { pominieci.push({ k, powod: "kontuzja" }); return false; }
+-    if (zaj.has(k.id)) { pominieci.push({ k, powod: "powołany do starszej kadry" }); return false; }
++    const pw = powodNiedostepnosci(k, zaj);
++    if (pw) { pominieci.push({ k, powod: pw }); return false; }
+     return true;
+   });
+   const oc = new Map(dost.map((k) => [k.id, ocenaKandydata(k, zg.kat)]));
+@@ -57,11 +75,43 @@ export function wybierzKadre(s: StanGry, st: StanReprezentacji, zg: ZgrupowanieR
+   return { powolani, pominieci, szeroka };
+ }
+ 
+-/** Ręczny wybór selekcjonera-gracza (UI): lista id → powołani. Kandydaci spoza puli są pomijani. */
++/** Ręczny wybór selekcjonera-gracza (UI): lista id → powołani. Kandydaci spoza puli i niedostępni (uraz, zgrupowanie starszej
++ *  kadry w tym terminie — P106: ta sama reguła co u selekcjonera AI) są pomijani. */
+ export function kadraZRecznego(s: StanGry, st: StanReprezentacji, zg: ZgrupowanieR, rJ: number, ids: string[]): PowolanyR[] {
+-  const odR = KADRY[zg.kat].rocznik(rJ);
+-  const map = new Map(kandydaci(s, st, zg.kat, rJ, zg.od).filter((k) => odR == null || k.rokUr >= odR).map((k) => [k.id, k]));
+-  return ids.map((id) => map.get(id)).filter((k): k is Kandydat => !!k && !k.kontuzja).slice(0, KADRY[zg.kat].kadra).map((k) => ({ id: k.id, poz: k.poz, klub: k.klub }));
++  const zaj = zajeci(st, zg);
++  const map = new Map(pulaZgrupowania(s, st, zg, rJ).map((k) => [k.id, k]));
++  return ids.map((id) => map.get(id)).filter((k): k is Kandydat => !!k && !powodNiedostepnosci(k, zaj)).slice(0, KADRY[zg.kat].kadra).map((k) => ({ id: k.id, poz: k.poz, klub: k.klub }));
++}
++
++/** P106: werdykt sztabu wobec jednego zawodnika na zgrupowanie — liczony TĄ SAMĄ funkcją co powołania (wybierzKadre), więc
++ *  rozmowa z selekcjonerem mówi dokładnie to, czym kierował się selekcjoner AI (i asystent gracza-selekcjonera). Tylko odczyt
++ *  (poza idempotentnym zasianiem wirtualnych roczników w puli). Gdy powołania już ogłoszono, status pochodzi z ogłoszonej listy.
++ *  `prog` — składniki oceny ostatniego powołanego na pozycji zawodnika (z nim się porównuje „co poprawić”). */
++export interface WerdyktSztabu {
++  kat: Kat; zgId: string; status: "powolany" | "rezerwa" | "pominiety" | "niedostepny" | "pozaPula";
++  powod: string; ogloszone: boolean; miejsce?: number; naPozycji?: number; limit: number;
++  ocena?: number; ocenaProgu?: number; skladniki?: SkladnikiOceny; prog?: SkladnikiOceny;
++}
++export function werdyktSztabu(s: StanGry, st: StanReprezentacji, zg: ZgrupowanieR, rJ: number, zid: string): WerdyktSztabu {
++  const def = KADRY[zg.kat]; const lim = limity(def.kadra);
++  const pula = pulaZgrupowania(s, st, zg, rJ); const ja = pula.find((k) => k.id === zid);
++  const ogl = !!zg.powolani;
++  if (!ja) return { kat: zg.kat, zgId: zg.id, status: "pozaPula", powod: "poza pulą kadry (obywatelstwo, rocznik albo klub poza ligami)", ogloszone: ogl, limit: 0 };
++  const auto = wybierzKadre(s, st, zg, rJ);
++  const lista = zg.powolani ?? auto.powolani;
++  const p = lista.find((x) => x.id === zid);
++  const niedost = auto.pominieci.find((x) => x.k.id === zid && x.powod !== "decyzja sztabu");
++  const ocJa = ocenaKandydata(ja, zg.kat); const limit = lim[ja.poz];
++  const naPoz = pula.filter((k) => k.poz === ja.poz && !powodNiedostepnosci(k, zajeci(st, zg))).sort((a, b) => ocenaKandydata(b, zg.kat) - ocenaKandydata(a, zg.kat));
++  const powolaniPoz = naPoz.filter((k) => lista.some((x) => x.id === k.id && !x.rez));
++  const ostatni = powolaniPoz[powolaniPoz.length - 1];
++  const miejsce = naPoz.indexOf(ja) + 1 || undefined;
++  const baza = { kat: zg.kat, zgId: zg.id, ogloszone: ogl, miejsce, naPozycji: naPoz.length, limit, ocena: ocJa, skladniki: skladnikiOceny(ja, zg.kat),
++    ocenaProgu: ostatni ? ocenaKandydata(ostatni, zg.kat) : undefined, prog: ostatni && ostatni.id !== zid ? skladnikiOceny(ostatni, zg.kat) : undefined };
++  if (p && !p.rez) return { ...baza, status: "powolany", powod: "w kadrze" };
++  if (p?.rez) return { ...baza, status: "rezerwa", powod: "lista rezerwowa" };
++  if (niedost && !p) return { ...baza, status: "niedostepny", powod: niedost.powod };
++  return { ...baza, status: "pominiety", powod: "decyzja sztabu" };
+ }
+ 
+ export type { Kat };
+diff --git a/gra-menedzer/src/engine/generatorReprezentacji/pula.ts b/gra-menedzer/src/engine/generatorReprezentacji/pula.ts
+index e872389ce..c8b7a6d17 100644
+--- a/gra-menedzer/src/engine/generatorReprezentacji/pula.ts
++++ b/gra-menedzer/src/engine/generatorReprezentacji/pula.ts
+@@ -150,3 +150,15 @@ export function ocenaKandydata(k: Kandydat, kat: Kat): number {
+   const szczebel = k.poziom === 0 ? 0.5 : k.poziom <= 1 ? 1 : k.poziom === 2 ? 0.2 : k.poziom === 3 ? -0.8 : -2 - (k.poziom - 4) * 0.4;
+   return k.umiej + k.forma * 0.5 + gra + (mlodsza ? szczebel * 0.4 : szczebel) + Math.min(2, k.czapki * 0.08) + (mlodsza ? (k.potencjal - k.umiej) * 0.12 : 0) + (k.wojewodzka ? 0.8 : 0);
+ }
++
++/** P106: składniki oceny sztabu (te same wzory co ocenaKandydata — suma = ocena; strażnik w parytet-trybow, sekcja 360).
++ *  Służą rozmowie z selekcjonerem: „dlaczego nie”, „co poprawić”. Wagi to parametry MODELU gry (nie przepis). */
++export interface SkladnikiOceny { umiej: number; forma: number; gra: number; szczebel: number; doswiadczenie: number; potencjal: number; wojewodzka: number }
++export function skladnikiOceny(k: Kandydat, kat: Kat): SkladnikiOceny {
++  const mlodsza = kat !== "A" && kat !== "U21";
++  const gra = k.zrodlo === "poza" ? 1.5 : Math.min(3, k.mecze * 0.12) - (k.mecze === 0 && k.poziom > 0 ? 1.5 : 0);
++  const szczebel = k.poziom === 0 ? 0.5 : k.poziom <= 1 ? 1 : k.poziom === 2 ? 0.2 : k.poziom === 3 ? -0.8 : -2 - (k.poziom - 4) * 0.4;
++  return { umiej: k.umiej, forma: k.forma * 0.5, gra, szczebel: mlodsza ? szczebel * 0.4 : szczebel, doswiadczenie: Math.min(2, k.czapki * 0.08),
++    potencjal: mlodsza ? (k.potencjal - k.umiej) * 0.12 : 0, wojewodzka: k.wojewodzka ? 0.8 : 0 };
++}
++export const sumaSkladnikow = (x: SkladnikiOceny) => x.umiej + x.forma + x.gra + x.szczebel + x.doswiadczenie + x.potencjal + x.wojewodzka;
+diff --git a/gra-menedzer/src/engine/generatorReprezentacji/zrodla.md b/gra-menedzer/src/engine/generatorReprezentacji/zrodla.md
+index 08af16ac6..2a1c08f31 100644
+--- a/gra-menedzer/src/engine/generatorReprezentacji/zrodla.md
++++ b/gra-menedzer/src/engine/generatorReprezentacji/zrodla.md
+@@ -36,6 +36,7 @@ Klucze w `dane.ts` (`zrodlo`) i w komentarzach wskazują na poniższe pozycje.
+ 
+ ## Przepisy
+ - Zał. 1 RSTP FIFA (Regulations on the Status and Transfer of Players), art. 1: obowiązek zwalniania zawodników w oknach międzynarodowych i na turnieje finałowe.
++- P106 (rozmowa z selekcjonerem, `rozglos/selekcjoner.ts`): zał. 1 RSTP — art. 1 ust. 3 (poza kalendarzem zwolnienie nieobowiązkowe), art. 1 (powrót do klubu 24 h, 48 h przy innej konfederacji), art. 2 (bez rekompensaty, ubezpieczenie po stronie federacji), art. 3 (powołanie zawodnika grającego za granicą na piśmie co najmniej 15 dni przed oknem), art. 4 (badanie przez lekarza federacji przy urazie), art. 5 (zakaz gry w klubie przez czas zwolnienia + 5 dni po niestawieniu się); FIFA Regulations Governing the Application of the Statutes, art. 5–9 (kwalifikacja do reprezentacji) — inside.fifa.com (Legal documents).
+ - Kartki: UEFA, regulamin eliminacji / Ligi Narodów, art. 54 (zawieszenie po 3. żółtej i każdej kolejnej nieparzystej; wygasanie po fazie grupowej) — documents.uefa.com.
+ - Kryteria przy równej liczbie punktów (UEFA): mecze bezpośrednie (punkty, bilans, bramki) → bilans ogólny → bramki → zwycięstwa.
+ - Okna FIFA 2026–2030: kalendarz międzynarodowy FIFA (wrzesień/październik 16 dni, listopad 9 dni, marzec 9 dni) — `engine/kalendarz.ts`; czerwiec — okno po sezonie.
+diff --git a/gra-menedzer/src/engine/rozglos/index.ts b/gra-menedzer/src/engine/rozglos/index.ts
+index e0fc12b90..e276e10c7 100644
+--- a/gra-menedzer/src/engine/rozglos/index.ts
++++ b/gra-menedzer/src/engine/rozglos/index.ts
+@@ -7,3 +7,4 @@ export { PROG_FANKLUBU, zalozFanklub } from "./kibice";
+ export { ocenaOferty, przyjmijOferteSponsora, odrzucOferteSponsora, zerwijUmoweSponsora, widokSponsora, type WidokSponsora } from "./sponsor";
+ export { rozglosDnia } from "./dzien";
+ export { TONY_WYWIADU, NAZWA_TONU_WYWIADU, NAZWA_TONU_WPISU, type TonWywiadu, type TonWpisu } from "../generatorRozmow/rozglos";
++export { analizaSelekcjonera, rozmowaZSelekcjonerem, rozmowaSelekcjoneraZKlubem, zasadyZwolnienia, kwalifikacjaDoKadry, brakiKadrowe, type AnalizaSelekcjonera, type BrakKadrowy, type TematSelekcjonera } from "./selekcjoner"; // P106
+diff --git a/gra-menedzer/src/engine/rozglos/selekcjoner.ts b/gra-menedzer/src/engine/rozglos/selekcjoner.ts
+new file mode 100644
+index 000000000..2bfbded19
+--- /dev/null
++++ b/gra-menedzer/src/engine/rozglos/selekcjoner.ts
+@@ -0,0 +1,217 @@
++// P106 — rozmowa z selekcjonerem (oba tryby; jeden moduł, warstwa odczytu nad generatorem reprezentacji).
++//  • Kariera zawodnika: gracz-piłkarz pyta selekcjonera o szanse powołania albo o to, czemu go pominięto; selekcjoner
++//    odpowiada z werdyktu sztabu (generatorReprezentacji/powolania.ts → werdyktSztabu), czyli TĄ SAMĄ oceną, którą wybiera
++//    kadrę (pula.ts → ocenaKandydata / skladnikiOceny): forma, gra w klubie (mecze w sezonie), szczebel ligi, umiejętności na
++//    tle konkurentów na pozycji, wiek/rocznik i potencjał (kadry młodzieżowe), uraz, kwalifikacja (obywatelstwo, federacja).
++//  • Kariera menedżera: selekcjoner dzwoni do trenera klubu w sprawie jego zawodnika — informuje o powołaniu i zasadach
++//    zwolnienia albo pyta o zawodnika z szerokiej listy obserwowanych; przy zgrupowaniu poza oknem FIFA klub może poprosić
++//    o pozostawienie zawodnika (akcja istniejąca: zwolnienia.ts → zatrzymajWKlubie / puscNaKadre, rozglos/kadra.ts).
++// Rozmowa niczego nie zmienia w stanie gry (poza idempotentnym zasianiem wirtualnych roczników puli — jak rankingKadry);
++// teksty są deterministyczne z ziarna kariery, zawodnika, daty i tematu (losStaly). Bez Math.random.
++//
++// Przepisy (tylko oficjalne; numery artykułów wg wydania RSTP 2024/2025 i RGAS 2020):
++//  • FIFA Regulations on the Status and Transfer of Players (RSTP), zał. 1 „Release of players to association teams”:
++//    – art. 1 ust. 1–2: klub MUSI zwolnić zawodnika powołanego przez federację, do której reprezentowania jest uprawniony —
++//      w oknach z międzynarodowego kalendarza meczów i na turnieje finałowe (MŚ, mistrzostwa kontynentalne kadr A);
++//    – art. 1 ust. 3: na mecze w terminach spoza kalendarza zwolnienie nie jest obowiązkowe;
++//    – art. 1: zawodnik wraca do klubu najpóźniej 24 h po zakończeniu okresu zwolnienia (48 h, gdy kadra grała w innej
++//      konfederacji niż ta, w której zarejestrowany jest klub);
++//    – art. 2: klub nie dostaje rekompensaty za zwolnienie; ubezpieczenie zawodnika na czas zwolnienia zapewnia federacja;
++//    – art. 3: zawodnika grającego za granicą federacja powołuje na piśmie co najmniej 15 dni przed oknem (klub dostaje kopię);
++//    – art. 4: zawodnik, który z powodu urazu nie może przyjąć powołania, poddaje się na wniosek federacji badaniu jej lekarza;
++//    – art. 5: zawodnik, który nie stawił się na powołanie, nie gra w klubie przez okres zwolnienia i kolejne 5 dni
++//      (gra nie modeluje odmowy zawodnika — tylko informacja w rozmowie).
++//  • FIFA Regulations Governing the Application of the Statutes (RGAS), art. 5–9 — kwalifikacja do reprezentacji (obywatelstwo,
++//    jednorazowa zmiana federacji): lista2Reszta/obywatelstwo.ts.
++//  • Kadry młodzieżowe — rocznik kategorii z regulaminów UEFA (generatorReprezentacji/dane.ts, regulaminy.ts).
++//  • Zwalnianie zawodników polskich klubów na kadry młodzieżowe poza oknem FIFA — zasada MODELU gry (zwolnienia.ts: do
++//    weryfikacji uchwała PZPN).
++import type { StanGry, Zawodnik } from "../types";
++import { KADRY, SZTABY } from "../generatorReprezentacji/dane";
++import { zKrajem } from "../generatorReprezentacji/kraje";
++import { werdyktSztabu, type WerdyktSztabu } from "../generatorReprezentacji/powolania";
++import type { SkladnikiOceny } from "../generatorReprezentacji/pula";
++import { polak } from "../generatorReprezentacji/pula";
++import { losStaly, plusDni } from "../generatorReprezentacji/rozgrywki";
++import { stanReprezentacji } from "../generatorReprezentacji/studio";
++import type { Kat, StanReprezentacji, ZgrupowanieR } from "../generatorReprezentacji/typy";
++import { POWOD_ODMOWY_KLUBU, decydujeKlubAI, klubMozeZatrzymac } from "../generatorReprezentacji/zwolnienia";
++import { maObywatelstwoPolskie } from "../lista2Reszta/obywatelstwo";
++import { rokJesieni } from "../kalendarz";
++import { imieP, nazwiskoP } from "../generatorRozmow/odmiana";
++import { plecOsoby } from "../generatorRozmow/meczZawodnika";
++import { plecTrenera } from "../generatorRozmow/szatnia";
++import type { LiniaRozmowy } from "../generatorRozmow/szatnia";
++import { kategorieZawodnika, nazwaKadry } from "./kadra";
++import { dzisIso, krotko } from "./stan";
++
++const DNI_PO = 21; // MODEL: ile dni po zgrupowaniu rozmowa dotyczy jeszcze tego zgrupowania
++const pz = (s: StanGry): StanReprezentacji | null => (s as StanGry & { reprezentacjePZPN?: StanReprezentacji }).reprezentacjePZPN ?? null;
++const termin = (zg: Pick<ZgrupowanieR, "od" | "do">) => `${krotko(zg.od)}–${krotko(zg.do)}`;
++
++export type TematSelekcjonera = "szanse" | "pominiecie";
++export interface BrakKadrowy { co: keyof SkladnikiOceny; ile: number; rada: string }
++export interface AnalizaSelekcjonera {
++  kat: Kat; kadra: string; selekcjoner: string; werdykt: WerdyktSztabu | null;
++  zg: Pick<ZgrupowanieR, "id" | "od" | "do" | "obowiazkowe" | "ogloszenie"> | null; prognoza: boolean;
++  braki: BrakKadrowy[]; kwalifikacja: { ok: boolean; powod: string };
++  /** gracz sam jest selekcjonerem tej kadry (kariera menedżera) — rozmowa nie ma sensu */ graczSelekcjonerem: boolean;
++}
++
++/** Rady sztabu do składników oceny (kolejność — od największego braku). */
++const RADA: Record<keyof SkladnikiOceny, string> = {
++  umiej: "umiejętności na tle konkurentów na pozycji — praca na treningu",
++  forma: "forma w ostatnich meczach",
++  gra: "regularna gra w klubie — mecze w tym sezonie",
++  szczebel: "poziom rozgrywek — gra na wyższym szczeblu",
++  doswiadczenie: "doświadczenie w tej kadrze — przychodzi z kolejnymi powołaniami",
++  potencjal: "rozwój — w kadrach młodzieżowych sztab patrzy też na potencjał",
++  wojewodzka: "występy w kadrze wojewódzkiej (droga do kadr centralnych)",
++};
++
++/** Braki względem ostatniego powołanego na pozycji (tylko składniki, w których zawodnik przegrywa; MODEL: próg 0,05). */
++export function brakiKadrowe(w: WerdyktSztabu | null): BrakKadrowy[] {
++  if (!w?.skladniki || !w.prog) return [];
++  const out: BrakKadrowy[] = [];
++  for (const k of Object.keys(RADA) as (keyof SkladnikiOceny)[]) { const d = w.prog[k] - w.skladniki[k]; if (d > 0.05) out.push({ co: k, ile: Math.round(d * 10) / 10, rada: RADA[k] }); }
++  return out.sort((a, b) => b.ile - a.ile || a.co.localeCompare(b.co)).slice(0, 3);
++}
++
++/** Kwalifikacja do kadr PZPN (RGAS art. 5–9: obywatelstwo, wybór federacji) i wiek (najmłodszy wiek powołania w grze). */
++export function kwalifikacjaDoKadry(s: StanGry, z: Zawodnik): { ok: boolean; powod: string } {
++  if (!maObywatelstwoPolskie(z)) return { ok: false, powod: "bez obywatelstwa polskiego nie można grać w reprezentacji Polski (FIFA: kwalifikacja z obywatelstwa)" };
++  if (!polak(z)) return { ok: false, powod: `wybrana inna federacja${(z as Zawodnik & { federacja?: string }).federacja ? ` (${(z as Zawodnik & { federacja?: string }).federacja})` : ""} — powrót tylko przy jednorazowej zmianie federacji (FIFA)` };
++  if (!kategorieZawodnika(s, z).length) return { ok: false, powod: "za młody na kadry centralne (od U-15)" };
++  return { ok: true, powod: "" };
++}
++
++/** Zgrupowanie, o którym się rozmawia: ogłoszone (do 21 dni po), inaczej najbliższe planowane (prognoza), inaczej termin „dziś”. */
++function zgDla(st: StanReprezentacji, kat: Kat, dzis: string): { zg: ZgrupowanieR; prognoza: boolean } {
++  const granica = plusDni(dzis, -DNI_PO);
++  const kadry = st.zgrupowania.filter((x) => x.kat === kat);
++  const ogl = kadry.filter((x) => x.powolani && x.ogloszenie <= dzis && x.do >= granica).sort((a, b) => b.od.localeCompare(a.od))[0];
++  if (ogl) return { zg: ogl, prognoza: false };
++  const nast = kadry.filter((x) => x.od >= dzis).sort((a, b) => a.od.localeCompare(b.od))[0];
++  if (nast) return { zg: nast, prognoza: true };
++  return { zg: { id: `prognoza-${kat}`, kat, od: dzis, do: dzis, ogloszenie: dzis, mecze: [], obowiazkowe: false }, prognoza: true };
++}
++
++/** Analiza selekcjonera dla zawodnika (oba tryby). `kat` — wybrana kadra; bez niej: najstarsza, w której zawodnik jest
++ *  powołany lub na liście rezerwowej, potem najstarsza, w której jest w szerokim gronie (miejsce ≤ 4 × limit — MODEL),
++ *  wreszcie najmłodsza dostępna wiekiem. */
++export function analizaSelekcjonera(s: StanGry, zid: string, kat?: Kat): AnalizaSelekcjonera | null {
++  const z = s.zawodnicy[zid]; if (!z) return null;
++  const st = pz(s) ? stanReprezentacji(s) : null; if (!st) return null;
++  const dzis = dzisIso(s); const rJ = rokJesieni(s.sezon);
++  const kw = kwalifikacjaDoKadry(s, z);
++  const kats = kategorieZawodnika(s, z);
++  const wynik = (k: Kat, w: WerdyktSztabu | null, zg: ZgrupowanieR | null, prognoza: boolean): AnalizaSelekcjonera => ({
++    kat: k, kadra: nazwaKadry(k), selekcjoner: st.selekcjonerzy?.[k] ?? SZTABY[k].selekcjoner, werdykt: w,
++    zg: zg ? { id: zg.id, od: zg.od, do: zg.do, obowiazkowe: zg.obowiazkowe, ogloszenie: zg.ogloszenie } : null, prognoza,
++    braki: w && w.status !== "powolany" ? brakiKadrowe(w) : [], kwalifikacja: kw, graczSelekcjonerem: !s.karieraZawodnika && st.gracz?.kat === k,
++  });
++  if (!kw.ok) return wynik(kat ?? "A", null, null, true);
++  const lista = kat ? [kat] : [...kats].reverse(); // od najstarszej
++  const oceny = lista.map((k) => { const { zg, prognoza } = zgDla(st, k, dzis); return { k, zg, prognoza, w: werdyktSztabu(s, st, zg, rJ, zid) }; });
++  const wyb = oceny.find((o) => o.w.status === "powolany" || o.w.status === "rezerwa")
++    ?? oceny.find((o) => o.w.miejsce != null && o.w.miejsce <= o.w.limit * 4)
++    ?? oceny[oceny.length - 1];
++  return wynik(wyb.k, wyb.w, wyb.zg, wyb.prognoza);
++}
++
++// ——— teksty ———
++const wybierz = (s: StanGry, klucz: string, t: readonly string[]) => losStaly(s, `p106|${klucz}`).wybierz(t);
++const wolacz = (imie: string, plec: "M" | "K") => imieP(imie, "W", plec) ?? imie;
++const rywaleZg = (st: StanReprezentacji, zgId: string) => {
++  const zg = st.zgrupowania.find((x) => x.id === zgId); if (!zg) return "";
++  const r = [...new Set(zg.mecze.map((id) => st.mecze[id]).filter(Boolean).map((m) => (m.dom === "Polska" ? m.gosc : m.dom)).filter((n) => n && n !== "Polska"))];
++  return r.length ? ` Gramy ${r.length > 1 ? `${r.slice(0, -1).map(zKrajem).join(", ")} i ${zKrajem(r[r.length - 1])}` : zKrajem(r[0])}.` : "";
++};
++/** Uzasadnienie selekcjonera; `doZawodnika` — mówi do zawodnika (2. osoba), inaczej o nim do trenera klubu (3. osoba). */
++function zdanieBrakow(a: AnalizaSelekcjonera, doZawodnika: boolean): string {
++  const w = a.werdykt; if (!w) return "";
++  if (w.status === "niedostepny") return w.powod === "kontuzja" ? "Najpierw zdrowie — kontuzjowanych nie powołujemy, lekarz kadry musi dać zielone światło."
++    : `W tym terminie ${doZawodnika ? "jesteś potrzebny" : "jest potrzebny"} w starszej kadrze — dwóch zgrupowań naraz się nie da.`;
++  if (w.status === "pozaPula") return `${doZawodnika ? "Nie ma cię" : "Nie ma go"} w puli tej kadry — rocznik albo klub poza naszymi rozgrywkami.`;
++  const poz = w.miejsce ? `Na ${doZawodnika ? "twojej" : "jego"} pozycji powołujemy około ${w.limit}, ${doZawodnika ? "ty jesteś" : "on jest"} teraz ${w.miejsce}. na ${w.naPozycji}.` : "";
++  const br = a.braki.length ? ` Co poprawić: ${a.braki.map((b) => b.rada).join("; ")}.` : "";
++  return `${poz}${br}`.trim();
++}
++
++/** Kariera zawodnika: gracz-piłkarz rozmawia z selekcjonerem. Zwraca linie rozmowy albo powód, czemu rozmowa się nie odbędzie. */
++export function rozmowaZSelekcjonerem(s: StanGry, zid: string, temat: TematSelekcjonera = "szanse", kat?: Kat): { linie: LiniaRozmowy[]; analiza: AnalizaSelekcjonera } | string {
++  const z = s.zawodnicy[zid]; if (!z) return "Brak zawodnika.";
++  const a = analizaSelekcjonera(s, zid, kat); if (!a) return "Reprezentacje jeszcze nie ruszyły w tym zapisie.";
++  const st = stanReprezentacji(s); const dzis = dzisIso(s);
++  const sel = a.selekcjoner; const plS = plecOsoby(sel.split(" ")[0]); const plZ = plecOsoby(z.imie);
++  const k = `${zid}|${dzis}|${temat}|${a.kat}`;
++  const panie = plS === "K" ? "Pani selekcjoner" : `Panie ${wybierz(s, `${k}|z`, ["trenerze", "selekcjonerze"])}`;
++  const ja = wolacz(z.imie, plZ);
++  const linie: LiniaRozmowy[] = [{ kto: "narracja", tekst: `Telefon do sztabu kadry ${a.kadra} — rozmowa z selekcjonerem (${sel}).` }];
++  const S = (t: string) => linie.push({ kto: "rozmowca", mowca: sel, tekst: t });
++  const Z = (t: string) => linie.push({ kto: "zawodnik", tekst: t });
++  if (!a.kwalifikacja.ok) { Z(`${panie}, czy mogę liczyć na powołanie?`); S(`${ja}, przykro mi — ${a.kwalifikacja.powod}.`); return { linie, analiza: a }; }
++  const w = a.werdykt!;
++  if (temat === "pominiecie") Z(wybierz(s, `${k}|p`, [`${panie}, nie ma mnie na liście ${a.kadra}. Dlaczego?`, `${panie}, ${plZ === "K" ? "chciałabym" : "chciałbym"} zrozumieć, czemu tym razem nie ${plZ === "K" ? "dostałam" : "dostałem"} powołania.`, `${panie}, co muszę zrobić, żeby wrócić do kadry?`]));
++  else Z(wybierz(s, `${k}|s`, [`${panie}, jakie mam szanse na powołanie do ${a.kadra === "Polska" ? "reprezentacji" : `kadry ${a.kadra.replace("Polska ", "")}`}?`, `${panie}, czy jestem w planach na najbliższe zgrupowanie?`, `${panie}, jak sztab ocenia moją grę?`]));
++  const kiedy = a.zg && a.zg.id.startsWith("prognoza") ? "" : a.zg ? ` (${termin(a.zg)})` : "";
++  if (w.status === "powolany") S(`${ja}, ${a.prognoza ? `dziś ${plZ === "K" ? "byłabyś" : "byłbyś"} w kadrze` : "jesteś na liście"}${kiedy}.${a.zg ? rywaleZg(st, a.zg.id) : ""} ${wybierz(s, `${k}|pw`, ["Graj tak dalej w klubie.", `${plZ === "K" ? "Zasłużyłaś" : "Zasłużyłeś"} na to grą w klubie.`, "Liczę na ciebie, ale miejsce trzeba utrzymać formą."])}`);
++  else if (w.status === "rezerwa") S(`${ja}, ${a.prognoza ? `dziś ${plZ === "K" ? "byłabyś" : "byłbyś"}` : "jesteś"} na liście rezerwowej${kiedy} — wskakujesz, jeśli ktoś wypadnie. ${zdanieBrakow(a, true)}`.trim());
++  else S(`${ja}, ${a.prognoza ? "na dziś cię nie ma w kadrze" : "tym razem cię nie powołałem"}${kiedy}. ${zdanieBrakow(a, true)} ${wybierz(s, `${k}|pm`, ["Oglądamy wszystkie ligi, drzwi są otwarte.", "Patrzymy na każdy mecz — odpowiedz na boisku.", "To nie jest decyzja na zawsze."])}`.replace(/\s+/g, " ").trim());
++  Z(wybierz(s, `${k}|o`, ["Rozumiem. Dziękuję za szczerość.", "Dobrze. Wezmę to do siebie.", `Dziękuję, będę ${plZ === "K" ? "pracowała" : "pracował"}.`]));
++  return { linie, analiza: a };
++}
++
++/** Zasady zwolnienia zawodnika na zgrupowanie (FIFA RSTP, zał. 1) — teksty do rozmowy z klubem. */
++export function zasadyZwolnienia(zg: Pick<ZgrupowanieR, "obowiazkowe" | "kat">): string[] {
++  const out: string[] = [];
++  if (zg.obowiazkowe || zg.kat === "A") out.push("Termin w oknie z kalendarza FIFA albo turniej finałowy — klub musi zwolnić zawodnika (FIFA RSTP, zał. 1, art. 1).");
++  else out.push("Termin poza kalendarzem FIFA — zwolnienie nie jest obowiązkowe (FIFA RSTP, zał. 1, art. 1); klub może poprosić o pozostawienie zawodnika na mecze o punkty, do startu zgrupowania.");
++  out.push("Zawodnik wraca do klubu najpóźniej 24 godziny po zakończeniu zwolnienia, 48 godzin, gdy kadra grała w innej konfederacji (zał. 1, art. 1).");
++  out.push("Za zwolnienie klubowi nie przysługuje rekompensata, a ubezpieczenie zawodnika na ten czas zapewnia federacja (zał. 1, art. 2).");
++  out.push("Zawodnik, który nie stawi się na powołanie, nie może grać w klubie przez czas zwolnienia i kolejne 5 dni; przy urazie federacja może zlecić badanie lekarzowi kadry (zał. 1, art. 4–5).");
++  return out;
++}
++
++/** Kariera menedżera: selekcjoner w sprawie zawodnika klubu (powołanie, lista rezerwowa, obserwacja). Akcje zatrzymania /
++ *  zwolnienia — istniejące (rozglos/kadra.ts: zatrzymajNaMecze / zwolnijNaKadre); tu tylko flagi, czy są dostępne. */
++export function rozmowaSelekcjoneraZKlubem(s: StanGry, zid: string, kat?: Kat): { linie: LiniaRozmowy[]; analiza: AnalizaSelekcjonera; zasady: string[]; zgId?: string; mozeZatrzymac: boolean; mozePuscic: boolean } | string {
++  const z = s.zawodnicy[zid]; if (!z) return "Brak zawodnika.";
++  if (s.karieraZawodnika || z.klubId !== s.mojKlub) return "Selekcjoner rozmawia o zawodniku z trenerem jego klubu.";
++  const a = analizaSelekcjonera(s, zid, kat); if (!a) return "Reprezentacje jeszcze nie ruszyły w tym zapisie.";
++  if (!a.kwalifikacja.ok) return `Kadry PZPN: ${a.kwalifikacja.powod}.`;
++  if (a.graczSelekcjonerem) return `Jesteś selekcjonerem kadry ${a.kadra} — o powołaniu decydujesz sam (Reprezentacje → Selekcjoner).`;
++  const st = stanReprezentacji(s); const dzis = dzisIso(s); const w = a.werdykt!;
++  const sel = a.selekcjoner; const plT = plecTrenera(s);
++  const k = `${zid}|${dzis}|klub|${a.kat}`;
++  const kto = `${z.imie} ${z.nazwisko}`; const ktoB = `${imieP(z.imie, "B", plecOsoby(z.imie)) ?? z.imie} ${nazwiskoP(z.nazwisko, "B", plecOsoby(z.imie)) ?? z.nazwisko}`;
++  const trener = plT === "K" ? "Pani trener" : "Panie trenerze";
++  const linie: LiniaRozmowy[] = [{ kto: "narracja", tekst: `Dzwoni selekcjoner kadry ${a.kadra} — ${sel}.` }];
++  const S = (t: string) => linie.push({ kto: "rozmowca", mowca: sel, tekst: t });
++  const T = (t: string) => linie.push({ kto: "trener", tekst: t });
++  const zg = a.zg && !a.prognoza ? st.zgrupowania.find((x) => x.id === a.zg!.id) : undefined;
++  const zw = zg?.zwolnieni?.find((x) => x.id === zid);
++  const menedzer = !decydujeKlubAI(s, z);
++  const mozeZatrzymac = !!zg && menedzer && w.status === "powolany" && !zw && klubMozeZatrzymac(zg) && dzis < zg.od;
++  const mozePuscic = !!zg && menedzer && zw?.powod === POWOD_ODMOWY_KLUBU && dzis < zg.od;
++  let zasady: string[] = [];
++  if (zg && w.status === "powolany" && !a.prognoza) {
++    zasady = zasadyZwolnienia(zg);
++    S(`${trener}, dzień dobry. Powołałem ${ktoB} na zgrupowanie ${termin(zg)}.${rywaleZg(st, zg.id)} ${wybierz(s, `${k}|i`, ["Jak u niego ze zdrowiem i obciążeniem?", "Proszę o informację o jego zdrowiu przed wyjazdem.", "Chciałbym wiedzieć, w jakim jest stanie."])}`);
++    T(z.kontuzja > 0 ? "Ma uraz — wyślemy dokumentację lekarzowi kadry." : `Zdrowy. W tym sezonie ${z.mecze} ${z.mecze === 1 ? "mecz" : "meczów"}${z.forma >= 1 ? ", jest w dobrej formie" : z.forma <= -1 ? ", forma ostatnio słabsza" : ""}.`);
++    if (zw) S(zw.powod === POWOD_ODMOWY_KLUBU ? "Przyjmuję decyzję klubu — termin jest poza oknem FIFA, więc klub ma do niej prawo." : `Odnotowane: ${zw.powod}.`);
++    else S(zasady[0].replace(/ \(FIFA RSTP.*$/, ".") + (mozeZatrzymac ? ` Jeśli klub chce go zatrzymać na mecze o punkty, proszę o decyzję przed ${krotko(zg.od)}.` : ""));
++  } else if (w.status === "rezerwa" && !a.prognoza && zg) {
++    S(`${trener}, ${kto} jest na liście rezerwowej na zgrupowanie ${termin(zg)}. Jeśli ktoś wypadnie, zadzwonię — proszę, żeby był gotowy.`);
++    T(wybierz(s, `${k}|r`, ["Będzie gotowy.", "Rozumiem, damy znać, gdyby coś się działo ze zdrowiem."]));
++  } else if (w.status === "powolany" || w.status === "rezerwa" || (w.miejsce != null && w.miejsce <= w.limit * 4)) {
++    S(`${trener}, obserwujemy ${ktoB}${a.zg && !a.zg.id.startsWith("prognoza") ? ` przed zgrupowaniem ${termin(a.zg)}` : ""}. ${wybierz(s, `${k}|o`, ["Jak wygląda jego rola w zespole?", "Ile gra i jak się prowadzi?", "Proszę o kilka słów o nim."])}`);
++    T(`${z.mecze} ${z.mecze === 1 ? "mecz" : "meczów"} w sezonie${z.kontuzja > 0 ? ", teraz leczy uraz" : ""}${z.forma >= 1 ? ", forma rośnie" : z.forma <= -1 ? ", forma w dołku" : ""}.`);
++    S(w.status === "powolany" || w.status === "rezerwa" ? "Jest blisko kadry — zobaczymy przy najbliższych powołaniach." : zdanieBrakow(a, false) || "Jest w szerokim gronie.");
++  } else {
++    linie[0] = { kto: "narracja", tekst: `Dzwonisz do selekcjonera kadry ${a.kadra} (${sel}) w sprawie zawodnika.` };
++    T(`Dzień dobry, chciałbym zapytać o ${ktoB} — czy jest w orbicie kadry?`);
++    S(`Na razie nie. ${zdanieBrakow(a, false)} Oglądamy wszystkie ligi.`.replace(/\s+/g, " ").trim());
++  }
++  return { linie, analiza: a, zasady, zgId: zg?.id, mozeZatrzymac, mozePuscic };
++}
+diff --git a/gra-menedzer/src/ui/rozglos/PanelRozglosu.tsx b/gra-menedzer/src/ui/rozglos/PanelRozglosu.tsx
+index 337ec03d6..d7a41384c 100644
+--- a/gra-menedzer/src/ui/rozglos/PanelRozglosu.tsx
++++ b/gra-menedzer/src/ui/rozglos/PanelRozglosu.tsx
+@@ -9,8 +9,10 @@ import type { WywiadR } from "../../engine/rozglos/typy";
+ import {
+   widokKadry, zatrzymajNaMecze, zwolnijNaKadre, widokMediow, rynkoskop, odpowiedzNaWywiad, opublikujWpis, ustawAutoMedia,
+   widokSponsora, przyjmijOferteSponsora, odrzucOferteSponsora, zerwijUmoweSponsora, isoNaTxt, PROG_FANKLUBU,
+-  NAZWA_TONU_WYWIADU, NAZWA_TONU_WPISU, type TonWpisu,
++  NAZWA_TONU_WYWIADU, NAZWA_TONU_WPISU, type TonWpisu, rozmowaZSelekcjonerem, rozmowaSelekcjoneraZKlubem,
+ } from "../../engine/rozglos";
++import type { LiniaRozmowy } from "../../engine/generatorRozmow/szatnia";
++import { RozmowaWidok } from "../szatnia/RozmowaWidok"; // P106: rozmowa z selekcjonerem — ten sam widok rozmowy co w szatni
+ import { zl } from "../../engine/losuj";
+ import { PustyStan, Sekcja, SiatkaKafli, WierszDanych, Zakladki } from "../komponenty";
+ import { komunikat, potwierdz } from "../okna";
+@@ -60,6 +62,7 @@ export function PanelKadry({ s, zid, odswiez, styl }: Props) {
+           <Text style={[st.maly, { marginTop: 4 }]}>{w.ranking.opis}</Text>
+         </Sekcja>
+       ) : null}
++      {w.polak ? <RozmowaSelekcjonera s={s} zid={zid} odswiez={odswiez} styl={styl} /> : null}
+       {w.terminy.length ? (
+         <Sekcja tytul="Terminy kadr" ikona="📅" styl={styl}>
+           {w.terminy.map((t, i) => <WierszDanych key={i} pierwszy={i === 0} etyk={`${isoNaTxt(t.od).slice(0, 5)}–${isoNaTxt(t.do)}`} wart={`${t.nazwa}${t.typ === "okno" ? " (okno FIFA)" : t.obowiazkowe ? " · okno FIFA" : " · poza oknem"}${t.ja ? ` · ${ROLA[t.ja]}` : ""}`} kolor={t.ja === "powolany" ? K.akcent : undefined} />)}
+@@ -80,6 +83,33 @@ export function PanelKadry({ s, zid, odswiez, styl }: Props) {
+   );
+ }
+ 
++// ——— P106: rozmowa z selekcjonerem (dodatek; kariera zawodnika — gracz pyta, kariera menedżera — selekcjoner o zawodniku klubu) ———
++function RozmowaSelekcjonera({ s, zid, odswiez, styl }: Props) {
++  const [wynik, setWynik] = useState<{ linie: LiniaRozmowy[]; zasady?: string[]; zgId?: string; mozeZatrzymac?: boolean; mozePuscic?: boolean } | string | null>(null);
++  const gracz = !!s.karieraZawodnika && s.karieraZawodnika.zawodnikId === zid;
++  const menedzer = !s.karieraZawodnika && s.zawodnicy[zid]?.klubId === s.mojKlub;
++  if (!gracz && !menedzer) return null;
++  const akcja = (b: string | null, ok: string) => { komunikat(b ?? ok); setWynik(null); odswiez?.(); };
++  return (
++    <Sekcja tytul="Rozmowa z selekcjonerem" ikona="📞" styl={styl}>
++      {gracz ? (
++        <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
++          <Przycisk t="Zapytaj o szanse powołania" na={() => setWynik(rozmowaZSelekcjonerem(s, zid, "szanse"))} />
++          <Przycisk t="Dlaczego nie ma mnie w kadrze?" na={() => setWynik(rozmowaZSelekcjonerem(s, zid, "pominiecie"))} />
++        </View>
++      ) : <Przycisk t="Porozmawiaj z selekcjonerem o zawodniku" na={() => setWynik(rozmowaSelekcjoneraZKlubem(s, zid))} />}
++      {typeof wynik === "string" ? <Text style={[st.maly, { marginTop: 6 }]}>{wynik}</Text> : wynik ? (
++        <>
++          <RozmowaWidok linie={wynik.linie} kto={{ zawodnik: "Ty", trener: s.trener || "Trener" }} />
++          {wynik.zasady?.length ? wynik.zasady.map((z, i) => <Text key={i} style={[st.maly, { marginTop: 3 }]}>• {z}</Text>) : null}
++          {wynik.zgId && wynik.mozeZatrzymac ? <Przycisk t="Zatrzymaj na mecze ligowe" kolor="#ffce47" na={() => potwierdz("Zatrzymać zawodnika w klubie? Spadnie jego morale i zaufanie do trenera.", () => akcja(zatrzymajNaMecze(s, wynik.zgId!, zid), "Zawodnik zostaje w klubie."), "Zatrzymaj")} /> : null}
++          {wynik.zgId && wynik.mozePuscic ? <Przycisk t="Puść na zgrupowanie" na={() => akcja(zwolnijNaKadre(s, wynik.zgId!, zid), "Zawodnik jedzie na zgrupowanie.")} /> : null}
++        </>
++      ) : <Text style={[st.maly, { marginTop: 6 }]}>{gracz ? "Selekcjoner odpowie z tej samej oceny, którą sztab wybiera kadrę: forma, gra w klubie, poziom ligi, pozycja, wiek i zdrowie." : "Selekcjoner powie, czy zawodnik jest w orbicie kadry, a przy powołaniu — jakie są zasady zwolnienia na zgrupowanie."}</Text>}
++    </Sekcja>
++  );
++}
++
+ // ——— Media ———
+ export function PanelMediow({ s, zid, odswiez, styl }: Props) {
+   const w = widokMediow(s, zid);
+-- 
+2.43.0
+

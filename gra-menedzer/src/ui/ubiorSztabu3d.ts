@@ -14,7 +14,8 @@ import { kolorSztabu, napisNaKolorze, wzorCzapkiZimowej, regulaminLawki, rozgryw
 import type { Organizator } from "../engine/generatorUbioru";
 import { szczebelPoziomu } from "../engine/obsadaSedziowska";
 import { dataGry } from "../engine/extranet";
-import { czapkaBramkarza, warunkiUbioru } from "./ubior3d";
+import { czapkaBramkarza, znakiWierzchu, warunkiUbioru } from "./ubior3d";
+import { koloryOdziezy, odcienSpodni, zalozOdziez } from "./three/odziez3d";
 import { pogodaUbioruMeczu } from "./three/pogodaSwiatlo";
 import { barwyKlubu } from "./barwy";
 import { kity } from "./strojeDane";
@@ -51,8 +52,8 @@ export function ubiorSztabuZBarw(poziom: number, barwy: [string, string], kit: {
 /** Opcje stworzPostac (model cywila) z ubioru sztabu. */
 /** 1.6.3: z `odziez` (marka producenta z umowy — producentKlubu, herb, nazwa klubu) — dres, kurtka, bluza, polo i odzież medyczna dostają
  *  znak producenta (prawa pierś), herb (lewa) i nazwę klubu na plecach; garnitur i płaszcz — bez oznaczeń (odzież prywatna/oficjalna). */
-export function opcjePostaciSztabu(ub: UbiorSztabu, odziez?: OdziezSztabu3d): { koszulka: string; dodatek: string; wzor: "jednolity" | "rekaw"; spodenki: string; getry: string; buty: string; napis?: string; napisKolor?: string; dlugiRekaw: boolean; odziez?: OdziezSztabu3d } {
-  const o = opcjeBez(ub);
+export function opcjePostaciSztabu(ub: UbiorSztabu, odziez?: OdziezSztabu3d): { koszulka: string; dodatek: string; wzor: "jednolity" | "rekaw"; spodenki: string; getry: string; buty: string; napis?: string; napisKolor?: string; dlugiRekaw: boolean; odziez?: OdziezSztabu3d; rekawiczki?: string } {
+  const o = opcjeBez(ub); if (ub.rekawiczki) o.rekawiczki = "#15171b"; // 2.2.0: generator je wybierał, postać nie nosiła
   if (odziez && ub.gora !== "garnitur" && ub.gora !== "plaszcz") o.odziez = { marka: odziez.marka, herb: ub.herb || ub.gora === "dres" ? odziez.herb : undefined, nazwa: odziez.nazwa };
   return o;
 }
@@ -187,6 +188,22 @@ export function dodajCzapkeISzalik(p: Postac, ub: Pick<UbiorSztabu, "czapka" | "
     for (const x of [-0.035, 0.03]) { const e = new THREE.Mesh(box(0.055, 0.22, 0.02), m1); e.position.set(x, -0.12, 0.095); e.rotation.z = x * 2; g.add(e); }
     przypnij(szyja, g, -0.01, 0.0);
   }
+}
+
+/** 2.2.0: odzież sztabu jako bryła (three/odziez3d): kurtka klubowa, długi płaszcz ławkowy (mróz) albo palto, bluza dresowa, kamizelka
+ *  medyczna i luźne spodnie w innym odcieniu; herb i producent na kurtce, napis roli na jej plecach. Garnitur i polo — jak dotąd (sam strój
+ *  modelu). Zwraca true, gdy założono górę. Wołać raz, po stworzPostac i przed akcesoriami. */
+export function ubierzSztab(p: Postac, ub: UbiorSztabu, o: { marka?: string; herb?: string; lekka?: boolean; mroz?: boolean; koc?: boolean; krotkie?: boolean } = {}): boolean {
+  const r = p.rig; if (!r || o.lekka || (ub.gora === "garnitur" && !o.krotkie)) return false;
+  if (o.krotkie) { zalozOdziez(r, "spodenki", koloryOdziezy(odcienSpodni(ub.kolor), ub.dodatek)); return zalozOdziez(r, "polo", koloryOdziezy(ub.kolor, ub.dodatek)); } // plaża: polo i krótkie spodenki
+  const kr = ub.gora === "plaszcz" ? "palto" as const : ub.gora === "kurtkaSztabu" || ub.gora === "kurtkaMedyczna" ? (o.mroz ? "plaszcz" as const : "kurtka" as const) : ub.gora === "dres" || ub.gora === "bluzaSztabu" ? "bluza" as const : ub.gora === "kamizelkaMedyczna" ? "bezrekawnik" as const : ub.gora === "polo" ? "polo" as const : null;
+  if (ub.gora !== "plaszcz") zalozOdziez(r, "spodnie", koloryOdziezy(odcienSpodni(ub.kolor), ub.dodatek));
+  if (!kr || !zalozOdziez(r, kr, koloryOdziezy(ub.kolor, ub.gora === "plaszcz" ? ub.kolor : ub.dodatek))) return false;
+  if (ub.gora !== "plaszcz") znakiWierzchu(r, { rodzaj: "kurtka", kolor: ub.kolor, dodatek: ub.dodatek, herb: ub.herb || ub.gora === "dres", dlugi: false, rekaw: "dlugi", ...(o.marka ? { marka: o.marka } : {}) }, o.herb);
+  const s = new THREE.Vector3(); r.korzen.updateMatrixWorld(true); // napis LEKARZ / FIZJOTERAPEUTA z koszulki na kurtkę
+  for (const n of ["napisRoliPlecy", "napisRoliPrzod"]) { const m = r.korzen.getObjectByName(n); if (m?.parent) { m.parent.getWorldScale(s); if (n === "napisRoliPrzod") m.visible = false; else m.translateZ(((kr === "plaszcz" ? 0.055 : 0.04) * (p.g.scale.y || 1)) / (s.y || 1)); } }
+  if (o.koc) zalozOdziez(r, "koc", koloryOdziezy(ub.kolor, ub.dodatek));
+  return true;
 }
 
 /** Ławka wg wyposażenia (wyposazenieLawki): fotele kubełkowe w barwie sztabu (podgrzewane — czerwony pasek grzałki), wiata

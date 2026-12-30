@@ -48,15 +48,15 @@ function kolorKropek(c: THREE.Color): THREE.Color {
 export function materialSkarpety(o: OpcjeSkarpet3d, lekka: boolean): THREE.Material {
   const M = lekka ? THREE.MeshLambertMaterial : THREE.MeshStandardMaterial;
   const m = new M({ color: o.kolor }) as THREE.MeshStandardMaterial;
-  if ("roughness" in m) { m.roughness = o.tasma ? 0.42 : 0.95; m.metalness = 0; } // frotte: zupełnie matowa (getr 0,75)
+  if ("roughness" in m) { m.roughness = o.tasma ? 0.88 : 0.95; m.metalness = 0; } // frotte: zupełnie matowa (getr 0,75)
   const uKrop = { value: kolorKropek(m.color) }, uTasma = { value: o.tasma ? 1 : 0 };
   // 2.1.14: logo marki butów (umowa osobista) — ta sama tekstura napisu co na opaskach ochraniaczy (teksturaNapisuMarki)
   const uSkLogo = { value: teksturaNapisuMarki(o.marka ?? null) }, uSkLogoOn = { value: o.marka && !o.tasma ? 1 : 0 };
-  m.userData.skarpety = { uKrop, uTasma, uSkLogo, uSkLogoOn }; m.userData.markaSkarpet = o.marka ?? null; oznaczTSL(m, "skarpety", { uTasma, uSkLogo, uSkLogoOn }); // P16: port WebGPU (bez kropek; P20: z równymi zwojami taśmy)
+  const uSkMokre = { value: 0 }; m.userData.skarpety = { uKrop, uTasma, uSkLogo, uSkLogoOn, uSkMokre }; m.userData.markaSkarpet = o.marka ?? null; oznaczTSL(m, "skarpety", { uTasma, uSkLogo, uSkLogoOn }); // P16: port WebGPU (bez kropek; P20: z równymi zwojami taśmy)
   m.onBeforeCompile = (sh) => {
-    sh.uniforms.uKrop = uKrop; sh.uniforms.uTasma = uTasma; sh.uniforms.uSkLogo = uSkLogo; sh.uniforms.uSkLogoOn = uSkLogoOn;
+    sh.uniforms.uKrop = uKrop; sh.uniforms.uTasma = uTasma; sh.uniforms.uSkLogo = uSkLogo; sh.uniforms.uSkLogoOn = uSkLogoOn; sh.uniforms.uSkMokre = uSkMokre;
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vPSk; varying vec3 vNSk;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvPSk = position; vNSk = normal;");
-    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vPSk; varying vec3 vNSk; uniform vec3 uKrop; uniform float uTasma; uniform sampler2D uSkLogo; uniform float uSkLogoOn;")
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vPSk; varying vec3 vNSk; uniform vec3 uKrop; uniform float uTasma; uniform sampler2D uSkLogo; uniform float uSkLogoOn; uniform float uSkMokre;")
       .replace("#include <color_fragment>", `#include <color_fragment>
 {
   float y = vPSk.y;
@@ -79,8 +79,8 @@ export function materialSkarpety(o: OpcjeSkarpet3d, lekka: boolean): THREE.Mater
     float strefa = (1.0 - smoothstep(-0.012, 0.018, vPSk.z)) * (1.0 - smoothstep(0.152, 0.162, y)) * smoothstep(0.112, 0.118, y);
     diffuseColor.rgb = mix(diffuseColor.rgb, uKrop, strefa * (1.0 - smoothstep(0.2, 0.27, d)));
   }
-  // ciemne skarpety: pętelka frotte rozprasza światło — wyraźnie szarawa wobec gładkiego getra (czerń na czerni nadal czytelna)
-  float jasS = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)); if (jasS < 0.2) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.26), 0.45 * (1.0 - jasS / 0.2));
+  // ciemne skarpety: pętelka frotte rozprasza światło — ślad szarości (2.2.0: dawniej 45% — czarna skarpeta wychodziła szara, a widoczna skarpeta ma mieć kolor getra; czytelność daje obręb getra i logo)
+  float jasS = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)); if (jasS < 0.2) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.26), 0.06 * (1.0 - jasS / 0.2));
   // 2.1.14: logo marki butów (umowa osobista) po obu bokach kostki nad kołnierzem buta — wysokość 1,5 cm, proporcja napisu marki,
   // nadruk biały na ciemnej skarpecie i grafitowy na jasnej; ostre krawędzie (antyaliasing z fwidth, bez rozmycia z mipmap)
   if (uSkLogoOn > 0.5) {
@@ -94,11 +94,15 @@ export function materialSkarpety(o: OpcjeSkarpet3d, lekka: boolean): THREE.Mater
       diffuseColor.rgb = mix(diffuseColor.rgb, jasL > 0.5 ? vec3(0.08) : vec3(0.96), ostr * smoothstep(0.35, 0.5, abs(bok)));
     }
   }
+  diffuseColor.rgb = mix(diffuseColor.rgb, pow(diffuseColor.rgb, vec3(1.25)) * 0.78, uSkMokre); // 2.2.0: mokra dzianina — ten sam wzór co getr (zasoby/tkaniny)
   // cień kontaktowy pod odstającym brzegiem getra (łatka 1.6.2): 1,2 cm pod linią cięcia, najciemniej tuż pod brzegiem
   diffuseColor.rgb *= mix(0.45, 1.0, smoothstep(0.0, 0.012, ${LINIA_CIECIA.toFixed(4)} - y));
-}`);
+}`)
+      // 2.2.0: getr ma mapę zacienienia splotu (tkaniny: AO 0,8), skarpeta była gładka — w świetle nieba czarna skarpeta wychodziła szara, a niebieska
+      // jaśniejsza od getra; ten sam średni cień splotu i prawie bez odblasku (frotte), żeby kolor zgadzał się z getrem (Przepis 4)
+      .replace("#include <aomap_fragment>", "#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= 0.62; reflectedLight.indirectSpecular *= 0.12; reflectedLight.directSpecular *= 0.12;");
   };
-  m.customProgramCacheKey = () => `skarpetyGrip3${lekka ? "L" : ""}`;
+  m.customProgramCacheKey = () => `skarpetyGrip4${lekka ? "L" : ""}`;
   return m;
 }
 

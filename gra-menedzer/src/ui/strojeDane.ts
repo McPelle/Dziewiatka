@@ -247,8 +247,8 @@ export interface StrojeMeczu { dom: { pole: Kit; br: Kit }; gosc: { pole: Kit; b
  * sędzia — koszulka odmienna od wszystkich (dostarcza gospodarz).
  * `moj` = wybór gracza [pole, bramkarz] dla jego drużyny.
  */
-export function dobierzStroje(dom: Klub, gosc: Klub, mojaStrona: "dom" | "gosc", moj?: [number, number]): StrojeMeczu {
-  const kd = kity(dom), kg = kity(gosc);
+export function dobierzStroje(dom: Klub, gosc: Klub, mojaStrona: "dom" | "gosc", moj?: [number, number], /** 2.2.0: gotowe komplety stron (kadry na plaży i w hali) zamiast klubowych */ komplety?: [ReturnType<typeof kity>, ReturnType<typeof kity>]): StrojeMeczu {
+  const kd = komplety?.[0] ?? kity(dom), kg = komplety?.[1] ?? kity(gosc);
   const uwagi: string[] = [];
   const wolny = (lista: Kit[], zajete: Kit[], start = 0) => {
     for (let i = 0; i < lista.length; i++) { const j = (start + i) % lista.length; if (!zajete.some((z) => zlewaSie(lista[j], z))) return j; }

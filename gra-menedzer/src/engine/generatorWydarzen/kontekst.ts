@@ -26,7 +26,7 @@ export function kontekst(s: StanGry): Kontekst | null {
   return {
     s, k, poziom: k.poziom, szczebel: szczebelPoziomu(k.poziom),
     dzien: s.licznikDni ?? 0, data, miesiac: data.getMonth() + 1, okres: !!s.okres, dzienTyg,
-    dniDoMeczu: s.okres || s.koniecSezonu ? null : Math.max(0, dzienMeczu(s) - (s.dzien ?? 0)),
+    dniDoMeczu: s.okres || s.koniecSezonu ? null : s.niedzielaPo ? dzienMeczu(s) + 1 : Math.max(0, dzienMeczu(s) - (s.dzien ?? 0)),
     rywalId: para ? (para[0] === k.id ? para[1] : para[0]) : null, uSiebie: !!para && para[0] === k.id,
     miejsce: idx + 1, druzyn: tab.length || 16, oczekiwane: oczek, rozczarowanie: idx >= 0 ? idx + 1 - oczek : 0,
     forma, punktyOst5: forma.reduce((a, f) => a + (f === "Z" ? 3 : f === "R" ? 1 : 0), 0), seria: k.seria ?? 0,

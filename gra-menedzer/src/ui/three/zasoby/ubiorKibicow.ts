@@ -34,16 +34,42 @@ export function czapkiZDaty(d: Date): number { const t = SREDNIA_MIESIACA[d.getM
 const KASUAL = ["#b33a3a", "#2f6db5", "#3c8a4e", "#e2c044", "#d9d4c7", "#6d4c8c", "#e07b39", "#5fa3c7", "#c56a8f", "#7d8f3a"];
 const KURTKI = ["#17181b", "#17181b", "#1e2a44", "#3b3e44", "#4a5236", "#5b1e27", "#8b7a5c", "#2d3a2e", "#454a55", "#1d2333"];
 const PUCHOWE = ["#b0282e", "#2649a8", "#d0632a", "#d8d8d8", "#2e7d5b"];
+/** Odcień z ciągłej palety: kolor podstawowy przesunięty o DNA (barwa ±0,035, jasność ±22%) i stonowany (`nas` — ile nasycenia zostaje). */
+function odcien(hex: string, dna: number, nas: number): string { const h = { h: 0, s: 0, l: 0 }, c = new THREE.Color(hex); c.getHSL(h); const a = ((dna >>> 4) % 1021) / 1021 - 0.5, b = ((dna >>> 13) % 1013) / 1013 - 0.5; return "#" + c.setHSL((h.h + a * 0.07 + 1) % 1, Math.min(1, h.s * nas), Math.min(0.92, Math.max(0.03, h.l * (1 + b * 0.44)))).getHexString(); }
+/** Dół i buty osoby — wspólny wzór bryły tłumu (GLSL: spodnieKibica, butyKibica) i kibica z bliska (CPU). `d4`, `d2` — liczby z DNA osoby (kibic3d), kolory liniowe. */
+const fr1 = (x: number) => x - Math.floor(x);
+export function dolKibica(ind: number, vD: number, d4: number, d2: number): { spodnie: [number, number, number]; buty: [number, number, number] } {
+  const j = fr1(ind * 83.1 + vD * 17.7), t = fr1(ind * 57.3 + vD * 29.9), L = (c: number[]) => c.map((x) => x ** 2.2) as [number, number, number];
+  const s = d4 < 0.45 ? [0.13 + 0.26 * j, 0.19 + 0.29 * j, 0.32 + 0.3 * j] : d4 < 0.7 ? [0.07 + 0.09 * j + 0.03 * t, 0.07 + 0.09 * j, 0.08 + 0.1 * j] : d4 < 0.85 ? [0.25 + 0.2 * j, 0.26 + 0.2 * j, 0.28 + 0.2 * j - 0.05 * t] : [0.42 + 0.25 * j, 0.36 + 0.24 * j, 0.26 + 0.22 * j - 0.08 * t]; // dżins, czerń, dres, bojówki / chino
+  const k = fr1(d2 * 31.7), b = d2 > 0.6 ? [0.78 + 0.16 * k, 0.78 + 0.15 * k, 0.76 + 0.14 * k] : d2 > 0.42 ? [0.2 + 0.25 * k, 0.12 + 0.16 * k, 0.07 + 0.1 * k] : d2 > 0.3 ? [0.12 + 0.5 * k, 0.16 + 0.2 * t, 0.25 + 0.4 * (1 - k)] : [0.05 + 0.08 * k, 0.05 + 0.08 * k, 0.06 + 0.08 * k]; return { spodnie: L(s), buty: L(b) }; // białe, brązowe, kolorowe, czarne
+}
+export const GLSL_DOL_KIBICA = /* glsl */ `
+vec3 spodnieKibica(float ind, float vD, float d4) { float j = fract(ind * 83.1 + vD * 17.7), t = fract(ind * 57.3 + vD * 29.9);
+  return pow(d4 < 0.45 ? vec3(0.13 + 0.26 * j, 0.19 + 0.29 * j, 0.32 + 0.3 * j) : d4 < 0.7 ? vec3(0.07 + 0.09 * j + 0.03 * t, 0.07 + 0.09 * j, 0.08 + 0.1 * j) : d4 < 0.85 ? vec3(0.25 + 0.2 * j, 0.26 + 0.2 * j, 0.28 + 0.2 * j - 0.05 * t) : vec3(0.42 + 0.25 * j, 0.36 + 0.24 * j, 0.26 + 0.22 * j - 0.08 * t), vec3(2.2)); }
+vec3 butyKibica(float ind, float vD, float d2) { float t = fract(ind * 57.3 + vD * 29.9), k = fract(d2 * 31.7);
+  return pow(d2 > 0.6 ? vec3(0.78 + 0.16 * k, 0.78 + 0.15 * k, 0.76 + 0.14 * k) : d2 > 0.42 ? vec3(0.2 + 0.25 * k, 0.12 + 0.16 * k, 0.07 + 0.1 * k) : d2 > 0.3 ? vec3(0.12 + 0.5 * k, 0.16 + 0.2 * t, 0.25 + 0.4 * (1.0 - k)) : vec3(0.05 + 0.08 * k, 0.05 + 0.08 * k, 0.06 + 0.08 * k), vec3(2.2)); }
+`;
 /** Kurtka w barwie klubu — przyciemniona jak kolor tkaniny w cieniu (kurtka, nie koszulka meczowa). */
 const ciemniej = (hex: string, f: number) => "#" + new THREE.Color(hex).multiplyScalar(f).getHexString();
+
+/** Rodzaj kibica na trybunie (życzenie gracza 29.12): młyn stoi cały mecz, bojówka obok niego bez barw, wzdłuż boiska zwykli, dalej rodziny, w środku
+ *  trybuny głównej goście honorowi. */
+export type TypKibica = "mlyn" | "bojowka" | "zwykly" | "rodzina" | "vip";
+const CIEMNE = ["#131417", "#17181b", "#1b1f27", "#22252b", "#101215", "#20242e", "#2a2c30"];
+/** ilu widzów stoi w młynie (generatorKibicow/plan: 15–30% widowni wg siły sceny; bez gniazdowego — klub młyna nie ma) i ilu z nich to bojówka */
+export function wielkoscMlyna(widzowie: number, k: { gniazdowy: boolean; pirotechnika: number }): { mlyn: number; bojowka: number } {
+  if (!k.gniazdowy || widzowie < 60) return { mlyn: 0, bojowka: 0 }; const mlyn = Math.round(widzowie * (k.pirotechnika > 0.55 ? 0.3 : k.pirotechnika > 0.2 ? 0.22 : 0.15)); return { mlyn, bojowka: Math.min(70, Math.round(mlyn * 0.05)) };
+}
 
 /**
  * Strój kibica z DNA miejsca. `k1`, `k2` — barwy jego drużyny (gospodarzy albo gości), `mlyn` — sektor najzagorzalszych
  * (więcej koszulek meczowych i klubowych bluz). Zwraca kolory CSS: koszulka (kolor instancji) i kurtka (atrybut aKurtka).
  */
-export function ubiorKibica(dna: number, k1: string, k2: string, o: { gosc?: boolean; mlyn?: boolean } = {}): { koszulka: string; kurtka: string } {
+export function ubiorKibica(dna: number, k1: string, k2: string, o: { gosc?: boolean; mlyn?: boolean; typ?: TypKibica } = {}): { koszulka: string; kurtka: string } {
+  if (o.typ === "bojowka") { const x = CIEMNE[dna % CIEMNE.length]; return { koszulka: x, kurtka: x }; } // zwarta grupa bez barw
+  if (o.typ === "vip") { const x = (dna >>> 7) % 5; return { koszulka: ["#e9ebee", "#dfe6ef", "#1f2632", "#f1efe9", "#2b2f36"][x], kurtka: ["#1c2230", "#23262b", "#3a3128", "#2a3142", "#4a4d52"][(dna >>> 11) % 5] }; } // trybuna honorowa: koszule, marynarki, płaszcze
   const a = ((dna >>> 5) % 1000) / 1000, b = ((dna >>> 15) % 997) / 997, c = ((dna >>> 23) % 101) / 101;
-  const klubowo = o.mlyn ? 0.72 : o.gosc ? 0.66 : 0.46; // udział koszulek meczowych (w młynie i na wyjeździe prawie wszyscy w barwach)
+  const klubowo = o.typ === "rodzina" ? 0.2 : o.mlyn ? 0.72 : o.gosc ? 0.66 : 0.46; // udział koszulek meczowych (w młynie i na wyjeździe prawie wszyscy w barwach)
   let koszulka: string;
   if (a < klubowo * 0.72) koszulka = k1;
   else if (a < klubowo) koszulka = k2;
@@ -51,13 +77,14 @@ export function ubiorKibica(dna: number, k1: string, k2: string, o: { gosc?: boo
   else if (a < klubowo + 0.18) koszulka = "#16171a";
   else if (a < klubowo + 0.24) koszulka = "#8a8d91";
   else if (a < klubowo + 0.31) koszulka = "#24324f";
-  else koszulka = KASUAL[Math.floor(c * KASUAL.length) % KASUAL.length];
+  else if (o.mlyn) koszulka = CIEMNE[dna % CIEMNE.length]; // w młynie barwy klubu, biel i czerń — bez przypadkowych kolorów
+  else koszulka = odcien(KASUAL[Math.floor(c * KASUAL.length) % KASUAL.length], dna, 0.62);
   let kurtka: string;
   const klubKurtki = o.mlyn ? 0.34 : o.gosc ? 0.3 : 0.13; // klubowe bluzy, kurtki i softshelle (sklep kibica)
   if (b < klubKurtki * 0.75) kurtka = ciemniej(k1, 0.72);
   else if (b < klubKurtki) kurtka = ciemniej(k2, 0.72);
   else if (b < klubKurtki + 0.07) kurtka = PUCHOWE[Math.floor(c * PUCHOWE.length) % PUCHOWE.length];
-  else kurtka = KURTKI[Math.floor(((dna >>> 9) % 1009) / 1009 * KURTKI.length) % KURTKI.length];
+  else kurtka = odcien(KURTKI[Math.floor(((dna >>> 9) % 1009) / 1009 * KURTKI.length) % KURTKI.length], dna >>> 3, 0.9);
   return { koszulka, kurtka };
 }
 

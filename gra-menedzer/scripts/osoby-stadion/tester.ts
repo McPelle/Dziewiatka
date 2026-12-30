@@ -252,7 +252,10 @@ async function main() {
 async function nogiBoso() {
   console.log("\nH. Plaża boso: łydka i stopa jak przedramię (karnacje × zawodnik/sędzia × LOD 0/1/2)");
   const Z = await import("../../src/ui/three/zawodnik3d");
-  const { odcienSkory } = await import("../../src/ui/three/pilkarzModel");
+  const { odcienSkory, ustawLod } = await import("../../src/ui/three/pilkarzModel");
+  /** Czy siatka (i każdy jej rodzic) jest widoczna po przełączeniu postaci na dany plan — jak w meczu (ustawLod), potem powrót do planu 0. */
+  const widocznaNaLod = (p: { g: THREE.Object3D }, m: THREE.Object3D, lod: number) => { ustawLod(p.g, lod as 0 | 1 | 2); let w = true;
+    for (let o: THREE.Object3D | null = m; o; o = o.parent) { if (!o.visible) w = false; if (o === p.g) break; } ustawLod(p.g, 0); return w && ((m as THREE.Mesh).geometry.index?.count ?? 0) > 0; };
   let n = 0;
   for (const skora of ["#f1c9a5", "#b07a52", "#4e3220"]) for (const rola of ["zawodnik", "sedzia"] as const) {
     const tag = `boso ${rola} ${skora}`;
@@ -275,8 +278,11 @@ async function nogiBoso() {
       } else { let getr = 0, stopa = 0; const kSt = new Set<string>(), c = new THREE.Color(), pal = new THREE.Color(odcienSkory(skora)).multiplyScalar(0.85).getHexString();
         for (let t = 0; t < ix.count; t++) { const v = ix.getX(t), k = Math.round(nr.getX(v)); if (k === 6) getr++; if (k === 8 || k === 7) { stopa++; if (kol) kSt.add(c.fromBufferAttribute(kol as THREE.BufferAttribute, v).getHexString()); } }
         ok(getr === 0, `${tag}: LOD ${lod} — siatka stroju ma ${getr} wierzchołków getra (przykrywa skórę łydki)`);
-        ok(stopa > 0, `${tag}: LOD ${lod} — brak stopy (kostka i stopa 7–8 wycięte, skóra LOD stopy nie ma)`);
-        ok(kSt.size === 1 && !kSt.has(pal), `${tag}: LOD ${lod} — stopa w kolorze z palety portretu albo niejednolita (${[...kSt].join(",")}), a nie w kolorze skóry nóg`); }
+// 2.2.0: stopa na KAŻDYM planie to siatka „Stopy” (userData.wszystkieLod), a nie but w kolorze skóry — w siatce stroju nie może być
+        // drugiej stopy (kSt/pal: dawny kolor z palety portretu), a „Stopy” muszą być widoczne na tym LOD i mieć materiał skóry nóg
+        ok(stopa === 0 && !kSt.has(pal), `${tag}: LOD ${lod} — druga stopa (${stopa} wierzchołków buta) pod bosą stopą`);
+        ok(!!stopy && widocznaNaLod(p, stopy, lod as number), `${tag}: LOD ${lod} — bosa stopa niewidoczna na tym planie`);
+        ok(!!stopy && !!przedr && stopy.material === przedr, `${tag}: LOD ${lod} — stopa w innym materiale niż skóra nóg`); }
     });
   }
   console.log(`   ${n} porównań łydka–przedramię na LOD 1/2`);

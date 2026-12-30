@@ -37,6 +37,7 @@ export interface UmowaWypozyczenia {
   karaMin?: number;        // opłata za każde brakujące 90 minut (zł)
   premiaGra?: number;      // premia od wypożyczającego za każdy mecz w podstawie (zł)
   odwolanieZima?: boolean; // klauzula odwołania w zimowym oknie
+  bezMacierz?: boolean;    // P79: klauzula zakazu gry przeciw klubowi macierzystemu (brak pola — MODEL częstości, maKlauzuleMacierzystego)
   minuty: number;          // szacowane minuty ligowe od startu
   mecze0: number;          // z.mecze w chwili startu
   meczeOst: number;        // z.mecze przy ostatnim liczeniu

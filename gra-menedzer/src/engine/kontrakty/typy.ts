@@ -82,4 +82,15 @@ export interface StanKontraktow {
   prezentacje: Prezentacja[];
   wiesci: Record<string, { ikona: string; tekst: string }[]>; // wiadomości dla zawodnika (opróżnia tryb gry)
   ostatniaGeneracja: Record<string, number>; // zid → dzień ostatniego przeglądu ofert
+  odszk?: RoszczenieOdszk[]; // P73: roszczenia zawodników o odszkodowanie (kontrakty/odszkodowanie.ts)
+}
+/** Roszczenie zawodnika o odszkodowanie za przedterminowe rozwiązanie umowy z winy klubu (RSTP art. 17 ust. 1). */
+export interface RoszczenieOdszk {
+  zid: string; klubId: string;
+  reszta: number;      // pozostała wartość umowy w chwili rozwiązania (zł)
+  pensja: number;      // pensja na kolejkę w rozwiązanej umowie
+  n: number;           // kolejek w sezonie (szczebel klubu)
+  zaleglosci: boolean; // rozwiązanie z powodu zaległości (dodatkowe 3 pensje)
+  dzien: number;       // dzień rozwiązania (dzienK)
+  kwota?: number;      // zasądzona kwota (po decyzji)
 }

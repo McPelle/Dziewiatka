@@ -23,6 +23,7 @@ import {
   stanRozglosu, widokMediow, widokKadry, widokSponsora, rynkoskop, odpowiedzNaWywiad, opublikujWpis, przyjmijOferteSponsora, odrzucOferteSponsora,
   zerwijUmoweSponsora, zatrzymajNaMecze, zwolnijNaKadre, TONY_WYWIADU, skutekTonu, faktyOsoby, kategorieZawodnika, zgrupowaniaZawodnika, type TonWpisu, type OsobaR,
 } from "../../src/engine/rozglos";
+import { rozglosDnia } from "../../src/engine/rozglos/dzien";
 import { osobaR, popBazowa, obserwujacy, decydujeGracz } from "../../src/engine/rozglos/stan";
 import { nowaOferta } from "../../src/engine/rozglos/sponsor";
 import { wpisKibica } from "../../src/engine/generatorRozmow/rozglos";
@@ -263,10 +264,27 @@ function parytet() {
   if (!decydujeGracz(zs, id) || decydujeGracz(ms, id)) R.dodaj("decyzje: w karierze zawodnika gracz, u menedżera AI — niezgodne");
   // ten sam dzień w obu trybach: zawodnik w klubie gracza menedżera → ten sam stan kadry, popularności i wyceny
   ms.mojKlub = zs.mojKlub;
-  for (let i = 0; i < 30; i++) { dalejDzien(zs); dalejDzien(ms); }
+  // Świat dnia i wyniki meczów każdy tryb rozgrywa własną drogą (mecz na boisku z decyzjami gracza / symulacja), więc gole w dwóch osobno
+  // granych światach mogą się różnić (tak samo w 2.1.27: ziarno 2026 gole, 7006 wycena). Parytet modułu sprawdzamy ostrzej: codziennie ten
+  // SAM dzień, ten SAM mecz i te same gole dostaje moduł w obu trybach — kadra, wycena, klub i liczniki muszą być identyczne.
+  const pola = (o: { kadra: unknown; wycena: unknown; klub: unknown; mk: number; gk: number; jm: number; jg: number }): [string, unknown][] => [["kadra", o.kadra], ["wycena", o.wycena], ["klub", o.klub], ["migawki", [o.mk, o.gk, o.jm, o.jg]]];
+  let meczow = 0, goli = 0, dni = 0;
+  for (let i = 0; i < 30; i++) {
+    const rozPrzed = JSON.stringify(stanRozglosu(zs)); const mk0 = stanRozglosu(zs).osoby[id]?.mk ?? 0, gk0 = stanRozglosu(zs).osoby[id]?.gk ?? 0;
+    dalejDzien(zs); dalejDzien(ms);
+    const wspolny = JSON.stringify(zs), A = JSON.parse(wspolny) as StanGry, B = JSON.parse(wspolny) as StanGry; delete (B as { karieraZawodnika?: unknown }).karieraZawodnika;
+    const meczDzis = (stanRozglosu(zs).osoby[id]?.mk ?? 0) > mk0; // w dniu meczu dopisany gol — ścieżka gola (cieszynka, premia, kibice) też w obu trybach
+    for (const s of [A, B]) { (s as unknown as { rozglos: unknown }).rozglos = JSON.parse(rozPrzed); if (meczDzis) (s.zawodnicy[id] as Zawodnik).goleKariera = ((s.zawodnicy[id] as Zawodnik).goleKariera ?? 0) + 1; ustawZiarno(ZIARNO + 700 + i); rozglosDnia(s); }
+    const oA = stanRozglosu(A).osoby[id], oB = stanRozglosu(B).osoby[id];
+    if (!oA || !oB) { R.dodaj(`dzień ${i + 1}: brak stanu rozgłosu w jednym z trybów`); break; }
+    dni++; if (oA.mk > mk0 && mk0 >= 0) meczow += oA.mk - mk0; if (oA.gk > gk0) goli += oA.gk - gk0;
+    const pb = pola(oB as never); pola(oA as never).forEach(([k, x], n) => { if (r6(x) !== r6(pb[n][1])) R.dodaj(`dzień ${i + 1}: różnica „${k}” (${r6(x).slice(0, 80)} ≠ ${r6(pb[n][1]).slice(0, 80)})`); });
+  }
+  if (dni === 30 && (!meczow || !goli)) R.dodaj(`30 dni: meczów ${meczow}, goli ${goli} — parytet liczników niesprawdzony`);
   const oa = stanRozglosu(zs).osoby[id], ob = stanRozglosu(ms).osoby[id];
   if (!oa || !ob) R.dodaj("po 30 dniach brak stanu rozgłosu w jednym z trybów");
-  else for (const [k, x, y] of [["kadra", oa.kadra, ob.kadra], ["wycena", oa.wycena, ob.wycena], ["klub", oa.klub, ob.klub], ["migawki", [oa.mk, oa.gk, oa.jm, oa.jg], [ob.mk, ob.gk, ob.jm, ob.jg]]] as [string, unknown, unknown][]) if (r6(x) !== r6(y)) R.dodaj(`30 dni: różnica „${k}” (${r6(x).slice(0, 80)} ≠ ${r6(y).slice(0, 80)})`);
+  else for (const [k, x, y] of [["kadra", oa.kadra, ob.kadra], ["klub", oa.klub, ob.klub], ["mecze", [oa.mk, oa.jm], [ob.mk, ob.jm]]] as [string, unknown, unknown][]) if (r6(x) !== r6(y)) R.dodaj(`30 dni: różnica „${k}” (${r6(x).slice(0, 80)} ≠ ${r6(y).slice(0, 80)})`);
+  R.info.push(`ten sam dzień w obu trybach: ${dni} dni, meczów ${meczow}, goli ${goli}`);
   R.info.push(`porównano: popularność bazowa, obserwujący, oferta sponsora, skutki tonów, kategorie i zgrupowania, Rynkoskop, ranking kadry, tekst kibica; 30 dni świata w obu trybach`);
   R.koniec();
 }

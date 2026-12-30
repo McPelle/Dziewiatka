@@ -851,7 +851,8 @@ export function silnikHerbu(): SilnikHerbu {
       var x0 = src.w, y0 = src.h, x1 = -1, y1 = -1, sd = src.d;
       for (var yy = 0; yy < src.h; yy++) for (var xx = 0; xx < src.w; xx++) { var p = (yy * src.w + xx) * 4; if (sd[p + 3] >= 16 && Math.min(sd[p], sd[p + 1], sd[p + 2]) < 235) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (yy < y0) y0 = yy; if (yy > y1) y1 = yy; } }
       if (x1 > x0 && y1 > y0 && (x1 - x0 + 1) * (y1 - y0 + 1) < 0.8 * src.w * src.h) {
-        var mg = Math.max(8, Math.round(L * 0.04)); x0 = Math.max(0, x0 - mg); // margines: pas zalewania od ramki musi być tłem y0 = Math.max(0, y0 - mg); x1 = Math.min(src.w - 1, x1 + mg); y1 = Math.min(src.h - 1, y1 + mg);
+        var mg = Math.max(8, Math.round(L * 0.04)); x0 = Math.max(0, x0 - mg); // margines: pas zalewania od ramki musi być tłem
+          y0 = Math.max(0, y0 - mg); x1 = Math.min(src.w - 1, x1 + mg); y1 = Math.min(src.h - 1, y1 + mg);
         var cw = x1 - x0 + 1, ch = y1 - y0 + 1, cd = new Uint8ClampedArray(cw * ch * 4);
         for (var y2 = 0; y2 < ch; y2++) cd.set(sd.subarray(((y0 + y2) * src.w + x0) * 4, ((y0 + y2) * src.w + x0 + cw) * 4), y2 * cw * 4);
         src = { w: cw, h: ch, d: cd }; L = Math.max(cw, ch);

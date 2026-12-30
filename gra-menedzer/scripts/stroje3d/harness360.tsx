@@ -2,6 +2,10 @@
 // Parametry w adresie: ?br=1 (bramkarz), &kol=okragly|V|polo|guzik, &baza=%237b2fd6&dod=%23d9b8f5&wzor=rekaw, &zaw=<indeks zawodnika>,
 // &tryb=postac|stroj, &prod=<marka producenta> (fikcyjna, znak na prawej piersi), &betclic=1 (Betclic 3. Liga: śliniak, naszywka ligi na prawym rękawie, herb, producent, sponsorzy — zgłoszenie Wikęd). Budowany przez zrzuty360.mjs (esbuild, react-native-web). Chipy i kadry klikane z Playwrighta.
 import { herbKadryUri } from "../../src/engine/generatorReprezentacji/stroje";
+import { maskaOchronna3d } from "../../src/ui/three/maska3d";
+import { ustawPozeZdjecia } from "../../src/ui/three/zawodnik3d";
+import { czapkaBramkarza, ochraniaczeKolan } from "../../src/ui/ubior3d";
+import { ochraniaczeLokci } from "../../src/ui/three/wyglad3d2110";
 import { createRoot } from "react-dom/client";
 import { Text, View } from "react-native";
 import stan from "../zdjecie-druzyny/podglad/stan.json";
@@ -17,6 +21,18 @@ import EK100_BIALY from "../../assets/ligi/ekstraklasa100_rekaw_bialy.png";
 import EK100_GRANAT from "../../assets/ligi/ekstraklasa100_rekaw_granat.png";
 
 const q = new URLSearchParams(location.search);
+// &ochr=%23161616 — ochraniacze kolan i łokci bramkarza hali na postaci okna (2.2.0; w grze zakłada je scena meczu hali)
+if (q.get("ochr")) (window as any).__ochr = () => { const w = (window as any).__stroj360.widok(); let sk: any; w.scena.traverse((o: any) => { if (!sk && o.isSkinnedMesh && o.userData.czesc === "Skora") sk = o; });
+  const kosci: any = {}; for (const b of sk.skeleton.bones) kosci[b.name] = b; let korzen = sk; while (korzen.parent && korzen.parent !== w.scena) korzen = korzen.parent;
+  const rig: any = { korzen, kosci }; ochraniaczeKolan(rig, q.get("ochr")); ochraniaczeLokci(rig, q.get("ochr"), false); };
+// 2.2.0 UBIÓR: poza z ruchu zamrożona w klatce (bieg, strzał, wślizg, przysiad…) — window.__poza("sprint", 0.3); dopasowanie stroju w zgięciu
+(window as any).__poza = (klip: string, faza: number) => { const w = (window as any).__stroj360.widok(), p = w.postac; if (!p?.rig?.akcje[klip]) return false;
+  p.g.traverse((o: any) => { if (o.isSkinnedMesh && o.__hak) o.onBeforeRender = o.__hak; }); p.rig.rece = undefined; ustawPozeZdjecia(p, klip as any, faza); p.g.traverse((o: any) => { if (o.isSkinnedMesh) { o.__hak ??= o.onBeforeRender; o.onBeforeRender = () => {}; } }); return true; };
+// rysunek na żądanie (bez pętli okna — w programowym WebGL jedna klatka 4K to sekundy): kadr na kość, wynik jako JPEG
+(window as any).__maska = (rodzaj: string) => rodzaj.startsWith("#") ? (czapkaBramkarza((window as any).__stroj360.widok().postac.rig, rodzaj), true) : maskaOchronna3d((window as any).__stroj360.widok().postac.rig, rodzaj ? { rodzaj: rodzaj as any } : null);
+(window as any).__kadr = (kat: number, kosc: string, zoom: number) => { const w = (window as any).__stroj360.widok(), r = (window as any).__r, o = w.obrotnica, b = w.postac.rig.korzen.getObjectByName(kosc); w.widoczny = false; o.updateMatrixWorld(true);
+  const t = o.worldToLocal(b.getWorldPosition(w.tgt.clone())).applyAxisAngle(w.tgt.clone().set(0, 1, 0), kat); w.cel = null; w.v = 0; w.kat = kat; w.zoom = zoom; w.pochyl = 0.08; w.cy = t.y; w.tgt.copy(t); w.rysuj(r); return r.domElement.toDataURL("image/jpeg", 0.92); };
+{ const t = setInterval(() => { const w = (window as any).__stroj360?.widok?.(); if (!w || w.__lap) return; w.__lap = 1; clearInterval(t); const rys = w.rysuj; w.rysuj = (r: any) => { (window as any).__r = r; rys.call(w, r); }; }, 20); }
 const s: any = (stan as any).stan;
 const klub = s.kluby[s.mojKlub];
 const kadra = (klub.zawodnicy ?? []).map((id: string) => s.zawodnicy[id]).filter(Boolean);
@@ -30,7 +46,7 @@ const zaw2 = zaw1 && (q.get("waga") || q.get("wzrost")) ? { ...zaw1, ...(q.get("
 // &kraj=Japonia&dna=123&opw=1|2 — kraj i DNA zawodnika, opaska na włosy z kreatora (1 frotka, 2 opaska; zgłoszenie: Kobayashi, kropki na skroni)
 const zaw = zaw2 && (q.get("kraj") || q.get("dna")) ? { ...zaw2, ...(q.get("kraj") ? { kraj: q.get("kraj") } : {}), ...(q.get("dna") ? { dna: +q.get("dna")! } : {}) } : zaw2;
 if (zaw && q.get("opw")) ustawWygladOsoby(zaw.dna, { wersja: 1, ...(wygladOsoby(zaw.dna) ?? {}), v: { ...(wygladOsoby(zaw.dna)?.v ?? {}), opaskaWlosy: +q.get("opw")! } } as any);
-const kit = { baza: q.get("baza") ?? "#7b2fd6", dodatek: q.get("dod") ?? "#d9b8f5", wzor: q.get("wzor") ?? "rekaw", spodenki: q.get("spod") ?? undefined, getry: q.get("getry") ?? undefined, kolnierz: q.get("kol") ?? undefined };
+const kit = (window as any).__kit ?? { baza: q.get("baza") ?? "#7b2fd6", dodatek: q.get("dod") ?? "#d9b8f5", wzor: q.get("wzor") ?? "rekaw", spodenki: q.get("spod") ?? undefined, getry: q.get("getry") ?? undefined, kolnierz: q.get("kol") ?? undefined };
 const H = window.innerHeight, W = window.innerWidth;
 // Betclic 3. Liga (zgłoszenie: Wikęd Luzino, komplet wyjazdowy): śliniak + naszywka ligi + herb + producent + sponsorzy (fikcyjni)
 const betclic = q.get("betclic") === "1";
@@ -55,12 +71,13 @@ const extra: any = betclic ? { herb: q.get("herbKadr") === "1" ? herbKadryUri() 
 
 // G41: opaska kapitana z gry (scripts/opaska-kapitana/render3d.mjs: window.__kap = strojMeczu(…).opaski(true).kapitan, obrazy jako data URI)
 const kapW = (window as any).__kap; if (kapW) extra.opaski = { kapitan: kapW };
+if ((window as any).__stroj) Object.assign(extra, (window as any).__stroj); // 2.2.0: herb, naszywki i sponsorzy z gry (scripts/opaska-kapitana/scenariusze.ts)
 function Strona() {
   return (
     <View style={{ flex: 1, backgroundColor: "rgba(3,6,10,0.94)", padding: 10 }}>
       <Text style={{ color: "#fff", fontSize: 16, fontWeight: "800", marginBottom: 8 }} numberOfLines={1}>{zaw?.nazwisko ?? "Zawodnik"} — stroje 360°</Text>
       <Stroj360 pelny szer={W - 20} wys={Math.max(240, H - 20 - 30 - (W < 420 ? 190 : 150))} komplety={[{ etykieta: br ? "Bramkarski 1" : "Domowy", kit, bramkarz: br, numer: br ? 12 : 8 }]}
-        zawodnik={zaw} nazwisko={zaw?.nazwisko} poziom={q.get("poziom") ? +q.get("poziom")! : klub.poziom} tryb={(q.get("tryb") as any) ?? "postac"} tytul="Stroje" {...extra} />
+        zawodnik={zaw} nazwisko={zaw?.nazwisko} poziom={q.get("poziom") ? +q.get("poziom")! : klub.poziom} tryb={(q.get("tryb") as any) ?? "postac"} tytul="Stroje" {...(q.get("pog") ? { pogoda: q.get("pog") as any } : {})} {...(q.get("get") ? { getry: q.get("get") as any } : {})} {...(q.get("rek") ? { rekaw: q.get("rek") as any } : {})} {...extra} />
     </View>
   );
 }

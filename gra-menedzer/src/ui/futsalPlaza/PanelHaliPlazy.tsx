@@ -310,7 +310,14 @@ export function PanelHaliPlazy({ s, zid, odswiez, styl }: Props) {
       {zak === "futsal" && w.tydzien.wpisow ? (
         <Sekcja tytul="Ten tydzień w hali i na plaży" ikona="🗞" styl={styl}>
           <Text style={st.maly}>{Object.entries(w.tydzien.kategorie).map(([k, v]) => `${k}: ${v}`).join(" · ")}</Text>
-          {w.tydzien.druzyny.map((d) => <WierszDanych key={d.dysc} etyk={d.druzyna} wart={`${d.miejsce}. miejsce · ${d.liga} · ${d.mecze} m., ${d.gole} g.`} />)}
+          {w.tydzien.druzyny.map((d) => <View key={d.dysc}>
+            <WierszDanych etyk={d.druzyna} wart={`${d.miejsce}. miejsce · ${d.liga} · ${d.mecze} m., ${d.gole} g.`} />
+            {/* P148 (2.1.27): wyniki tygodnia, kartki drużyny, kartki i pauza osoby, najbliższe mecze */}
+            {d.wyniki.length ? <Text style={st.maly}>Wyniki tygodnia: {d.wyniki.map((m) => `${m.data.slice(8, 10)}.${m.data.slice(5, 7)} ${m.dom ? "z" : "u"} ${m.rywal} ${m.wynik}`).join(" · ")}</Text> : null}
+            {d.kartki.zolte || d.kartki.czerwone ? <Text style={st.maly}>Kartki drużyny w tym tygodniu: żółte {d.kartki.zolte}, czerwone {d.kartki.czerwone}</Text> : null}
+            {d.osoba.zolte || d.osoba.czerwone || d.osoba.pauza ? <Text style={st.maly}>Twoje kartki w sezonie: żółte {d.osoba.zolte}, czerwone {d.osoba.czerwone}{d.osoba.pauza ? ` · pauza: ${d.osoba.pauza} ${d.osoba.pauza === 1 ? "mecz" : "mecze"}` : ""}</Text> : null}
+            {d.nastepne.length ? <Text style={st.maly}>Najbliższe mecze: {d.nastepne.map((m) => `${m.data.slice(8, 10)}.${m.data.slice(5, 7)} ${m.dom ? "z" : "u"} ${m.rywal}`).join(" · ")}</Text> : null}
+          </View>)}
           {w.tydzien.najwazniejsze.map((t, i) => <Text key={i} style={[st.maly, { marginTop: 2 }]}>• {t}</Text>)}
         </Sekcja>
       ) : null}

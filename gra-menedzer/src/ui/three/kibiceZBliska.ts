@@ -1,0 +1,187 @@
+// 2.2.0 (warunek gracza: „wszyscy na meczu wyglądają tak dobrze jak zawodnicy”): KIBICE Z BLISKA — najbliższe kamery osoby na trybunach to model
+// zawodnika (postacZUbioru → stworzPostac: to samo ciało, twarz, dłonie, tkaniny i materiały), a nie osobna, uproszczona bryła tłumu.
+// Kilka–kilkanaście różnych osób (płeć, twarz, kurtka, czapka) zapisanych raz w trzech pozach (siedzi / stoi / ręce w górze) i rysowanych w instancjach:
+// pozy = morfy instancji, listy trójkątów skrócone (kibicModelDane: błąd kształtu ~1 mm). Kto to jest, gdzie siedzi, kolor ubrania i ruch — z danych
+// tłumu (zasoby/kibic3d: aPG, aDna, aKurtka, kolor instancji), ten sam wzór ruchu co w shaderze. Tłum w promieniu `blisko` się zwija (kibic3d.uBlisko).
+import * as THREE from "three";
+import { dnaTla } from "../../engine/dna";
+import { plecTla } from "../../engine/generatorStarzenia/tlo";
+import { ubiorOsoby } from "../ubiorOsob";
+import { postacZUbioru } from "./osoby3d";
+import { morfyMimiki } from "./twarzParametry";
+import { klatkaRig } from "./pilkarzModel";
+import { animuj, stworzPostac, type Postac } from "./zawodnik3d";
+import { U_CIEN, type DaneMaterialuKibica } from "./zasoby/kibic3d";
+import { KIBIC_MODEL_INDEKSY } from "./zasoby/kibicModelDane";
+import { dolKibica, progKurtki, U_UBIOR } from "./zasoby/ubiorKibicow";
+
+/** od ilu pikseli wzrostu osoba na trybunie jest modelem zawodnika (niżej różnicy nie widać) i ilu najwyżej naraz */
+export const ZBLISKA = { px: 95, osob: 18, osobLekko: 7, wariantow: 18, wariantowLekko: 7 } as const;
+const WZROST = 1.79, STOPY = -0.56, POZY = 3;
+const fr = (x: number) => x - Math.floor(x), krok = (g: number, x: number) => (x >= g ? 1 : 0), gladko = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+type Barwione = "gora" | "spodnie" | "buty" | null;
+interface Czesc { im: THREE.InstancedMesh; barwa: Barwione }
+interface Wariant { kobieta: boolean; kurtka: boolean; czapka: boolean; czesci: Czesc[]; macierze: THREE.InstancedBufferAttribute; morfy: THREE.DataTexture; barwy: Record<"gora" | "spodnie" | "buty", THREE.InstancedBufferAttribute>; n: number }
+interface Zrodlo { im: THREE.InstancedMesh; d: DaneMaterialuKibica; poz: Float32Array; box: THREE.Box3; stan: Map<number, [number, number]>; war: Int16Array }
+
+/** trójkątów włosów na osobę: gęste fryzury mają co drugą / trzecią kartę (karty zachodzą na siebie — sylwetka fryzury ta sama) */
+const MAKS_WLOSY = 4000;
+function rzadszeKarty(I: ArrayLike<number>, n: number): number[] {
+  const r = Int32Array.from({ length: n }, (_, i) => i), k = (i: number): number => { while (r[i] !== i) { r[i] = r[r[i]]; i = r[i]; } return i; }; for (let t = 0; t < I.length; t += 3) { const a = k(I[t]); r[k(I[t + 1])] = a; r[k(I[t + 2])] = a; }
+  const nr = new Map<number, number>(), co = Math.ceil(I.length / 3 / MAKS_WLOSY), w: number[] = []; for (let t = 0; t < I.length; t += 3) { const a = k(I[t]); let q = nr.get(a); if (q === undefined) nr.set(a, (q = nr.size)); if (q % co === 0) w.push(I[t], I[t + 1], I[t + 2]); }
+  return w.length > I.length / 6 ? w : Array.from(I);
+}
+/** Lista trójkątów części: skrócona (te same wierzchołki) albo pełna, gdy siatka jest inna niż przy liczeniu danych. */
+function indeksCzesci(czesc: string, g: THREE.BufferGeometry): ArrayLike<number> {
+  const b = KIBIC_MODEL_INDEKSY[`${czesc}|${g.getAttribute("position").count}`];
+  if (b) { const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < u.length; i++) u[i] = s.charCodeAt(i); return new Uint16Array(u.buffer); }
+  if (czesc === "WlosyKarty" && g.index && g.index.count > MAKS_WLOSY * 3) return rzadszeKarty(g.index.array, g.getAttribute("position").count);
+  return g.index ? g.index.array : Uint32Array.from({ length: g.getAttribute("position").count }, (_, i) => i);
+}
+const POMIJANE = new Set(["Zeby", "Jezyk", "Rogowka", "Rzesy", "Sznurowki", "Korki"]);
+
+/** Geometria części zapisana w pozach: `position` zostaje w spoczynku (wzory i fałdy materiałów liczą z niego), pozy — morfy względne. */
+export class Zapis {
+  readonly geo = new THREE.BufferGeometry(); readonly uz: Int32Array; private readonly dp: Float32Array[] = []; private readonly dn: Float32Array[] = [];
+  constructor(readonly m: THREE.Mesh, czesc: string) {
+    const g = m.geometry, I = indeksCzesci(czesc, g), nr = new Map<number, number>(), idx = new Uint16Array(I.length), uz: number[] = [];
+    for (let i = 0; i < I.length; i++) { let k = nr.get(I[i]); if (k === undefined) { k = uz.length; nr.set(I[i], k); uz.push(I[i]); } idx[i] = k; }
+    this.uz = Int32Array.from(uz); this.geo.setIndex(new THREE.BufferAttribute(idx, 1));
+    for (const [n, a] of Object.entries(g.attributes)) { if (n === "skinIndex" || n === "skinWeight") continue; const t = new Float32Array(uz.length * a.itemSize); for (let i = 0; i < uz.length; i++) for (let c = 0; c < a.itemSize; c++) t[i * a.itemSize + c] = a.getComponent(uz[i], c); this.geo.setAttribute(n, new THREE.BufferAttribute(t, a.itemSize)); }
+  }
+  /** bieżąca poza postaci → kolejny morf; `dy`, `dz`, `k` — ustawienie na krzesełku i wzrost wzorcowy */
+  poza(k: number, dy: number, dz: number): void {
+    const { m, uz } = this, P = m.geometry.getAttribute("position"), norm = m.geometry.getAttribute("normal"), sk = (m as THREE.SkinnedMesh).isSkinnedMesh ? (m as THREE.SkinnedMesh) : null, p = new Float32Array(uz.length * 3), n = new Float32Array(uz.length * 3), a = new THREE.Vector3(), b = new THREE.Vector3(), M = m.matrixWorld;
+    for (let i = 0; i < uz.length; i++) { const j = uz[i]; m.getVertexPosition(j, a);
+      b.fromBufferAttribute(P, j).addScaledVector(_n.fromBufferAttribute(norm, j), 0.01); if (sk) { _o.fromBufferAttribute(P, j); sk.applyBoneTransform(j, _o); sk.applyBoneTransform(j, b); b.sub(_o); } else b.sub(_o.fromBufferAttribute(P, j));
+      a.applyMatrix4(M).multiplyScalar(k); b.transformDirection(M);
+      p[i * 3] = a.x - P.getX(j); p[i * 3 + 1] = a.y + dy - P.getY(j); p[i * 3 + 2] = a.z + dz - P.getZ(j); n[i * 3] = b.x - norm.getX(j); n[i * 3 + 1] = b.y - norm.getY(j); n[i * 3 + 2] = b.z - norm.getZ(j); }
+    this.dp.push(p); this.dn.push(n);
+  }
+  get ostatniaPoza(): Float32Array { return this.dp[this.dp.length - 1]; }
+  gotowe(): THREE.BufferGeometry { const g = this.geo; g.morphTargetsRelative = true; g.morphAttributes.position = this.dp.map((x) => new THREE.BufferAttribute(x, 3)); g.morphAttributes.normal = this.dn.map((x) => new THREE.BufferAttribute(x, 3)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 3); return g; }
+}
+const _n = new THREE.Vector3(), _o = new THREE.Vector3();
+
+/** Spód ud i pośladków na krzesełku względem punktu miejsca (ta sama wysokość co dotychczasowy tłum) — tu siada model. */
+const SIEDZISKO = { y: -0.0473, z: -0.0095 } as const;
+
+/** Materiał zawodnika + nocne światło trybuny (to samo co tłum: kibic3d uNocWys3 × uRozbl3). Kopia — materiały postaci bywają wspólne. */
+function materialNaTrybunie(m: THREE.Material, d: DaneMaterialuKibica, przygas: THREE.Color): THREE.Material {
+  const ud = m.userData; m.userData = {}; const k = m.clone(); m.userData = ud; k.userData = ud; { const c = (k as THREE.MeshStandardMaterial).color; if (c) c.setRGB(c.r * Math.sqrt(przygas.r), c.g * Math.sqrt(przygas.g), c.b * Math.sqrt(przygas.b)); } // pierwiastek: materiał postaci jest ciemniejszy od Lamberta tłumu
+  k.onBeforeCompile = (s, r) => { m.onBeforeCompile(s, r); s.uniforms.uCienB = U_CIEN; s.uniforms.uNocWysB = d.uNocWys; s.uniforms.uRozblB = d.uRozbl;
+    s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nuniform float uCienB; uniform float uNocWysB; uniform float uRozblB;").replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * (uCienB + vec3(1.0, 0.96, 0.9) * uRozblB * uNocWysB * 0.9);"); };
+  const kl = m.customProgramCacheKey.bind(m); k.customProgramCacheKey = () => `${kl()}|trybuna`; return k;
+}
+
+function ustawPoze(p: Postac, poza: Postac["poza"]): void { for (let i = 0; i < 12; i++) { p.poza = poza; p.pozaT = 9; animuj(p, 0, 0.09); if (p.rig) { p.rig.ost = performance.now() / 1000 - 0.09; klatkaRig(p.rig); } } /* mikser zwykle rusza przy rysowaniu */ p.g.updateMatrixWorld(true); }
+
+/** Siedzący trzyma stopy pod krzesełkiem: czubek buta najwyżej 0,46 m przed miejscem — dalej wystawały przez oparcie rzędu niżej (na pustym krzesełku
+ *  było widać same buty). Podudzia cofane liniowo od kolan do podłogi. */
+const STOPA_Z = 0.46;
+function cofnijStopy(l: Zapis[]): void {
+  let zM = -9, y0 = 9; for (const z of l) { const P = z.geo.getAttribute("position"), d = z.ostatniaPoza; for (let i = 0; i < P.count; i++) { const y = P.getY(i) + d[i * 3 + 1]; if (y < -0.3) zM = Math.max(zM, P.getZ(i) + d[i * 3 + 2]); y0 = Math.min(y0, y); } }
+  const nad = zM - STOPA_Z, yK = -0.02; if (!(nad > 0)) return; for (const z of l) { const P = z.geo.getAttribute("position"), d = z.ostatniaPoza; for (let i = 0; i < P.count; i++) { const y = P.getY(i) + d[i * 3 + 1]; if (y < yK) d[i * 3 + 2] -= nad * Math.min(1, (yK - y) / Math.max(0.1, yK - y0 - 0.1)); } }
+}
+
+/** Mina zapisywanej pozy (te same morfy mimiki co zawodnik): siedzi — spokojnie albo z lekkim uśmiechem, stoi — ożywiony, ręce w górze — okrzyk. Rzeźba
+ *  twarzy sportowca (zapadnięte policzki, łuk brwi) przygaszona: u widza dawała jedną, gniewną minę. */
+function mina(p: Postac, nr: number, poza: 0 | 1 | 2): void {
+  const st = p.twarzM?.parametry.mimika; if (!st) return; const u = [0.1, 0.45, 0.25, 0, 0.6][nr % 5], w = morfyMimiki(st, poza === 0 ? { radosc: u } : poza === 1 ? { radosc: 0.25 + u * 0.5 } : nr % 2 ? { radosc: 0.8, krzyk: 0.75 } : { krzyk: 0.9, radosc: 0.4 });
+  p.g.traverse((x) => { const m = x as THREE.Mesh, d = m.morphTargetDictionary, i = m.morphTargetInfluences; if (!d || !i || m.userData.lod) return; for (const k of Object.keys(w)) if (d[k] !== undefined) i[d[k]] = w[k]; if (d.rzezba !== undefined && m.userData.rzezba0 === undefined) { m.userData.rzezba0 = i[d.rzezba]; i[d.rzezba] *= 0.35; } });
+}
+
+/** strój plażowy kibica: ten sam komplet co zawodnik beach soccera (koszulka, spodenki, boso), bez numeru; biel barwi instancja */
+export const ubiorPlazowy = (o: { dna: number; osoba: string; seed: number; lekka?: boolean }) => ({ ...o, rola: "kibic", koszulka: "#ffffff", dodatek: "#ffffff", spodenki: "#ffffff", getry: "#ffffff", nr: 0, boso: true, model: true, lod: 0 });
+const boso = (p: Postac): boolean => { let j = false; p.g.traverse((x) => { if ((x as THREE.Mesh).isMesh && x.visible && x.userData.czesc === "Stopy") j = true; }); return j; };
+
+/** Części widocznej postaci zapisane w trzech pozach (siedzi / stoi / ręce w górze) i ustawione na miejscu na trybunie. Używa też generator dalszego
+ *  tłumu (scripts/kibice3d/indeksy.ts): dalszy kibic to to samo ciało, tylko z mniejszą liczbą trójkątów. */
+export function zapiszOsobe(p: Postac, nr: number): { z: Zapis; czesc: string }[] {
+  const zap: { z: Zapis; czesc: string }[] = [];
+  p.g.updateMatrixWorld(true);
+  p.g.traverse((x) => { const m = x as THREE.Mesh; if (!m.isMesh || Array.isArray(m.material)) return; const c = m.userData.czesc as string | undefined; if (m.userData.lod || (c && POMIJANE.has(c))) return; for (let q: THREE.Object3D | null = m; q; q = q.parent) if (!q.visible) return;
+    if (!(m as THREE.SkinnedMesh).isSkinnedMesh && !m.userData.wszystkieLod && c !== "WlosyKarty") return; if (c === "WlosyKarty" && m.children.some((q) => q.name === "wlosyRdzen") && (m.geometry.index?.count ?? 0) > 2500 * 3) return; /* gęsta fryzura: wystarczy rdzeń (te same karty, bez drugiej, miękkiej warstwy) */ if (c === "Spodenki" && czesciMa(p, "Spodnie")) return; zap.push({ z: new Zapis(m, c === "Skora" && boso(p) ? "SkoraPlaza" : c ?? m.name), czesc: c ?? "dodatek" }); });
+  // wzrost wzorcowy tłumu (1,79 m — dalej skaluje go budowa osoby z trybuny)
+  ustawPoze(p, "stoi"); let wys = 0; const v = new THREE.Vector3(), sk = zap.find((x) => x.czesc === "Skora")?.z; if (sk) for (const j of sk.uz) wys = Math.max(wys, sk.m.getVertexPosition(j, v).applyMatrix4(sk.m.matrixWorld).y); const k = WZROST / Math.max(1.2, wys);
+  const sp = zap.find((x) => x.czesc === "Spodnie")?.z ?? zap.find((x) => x.czesc === "Spodenki")?.z;
+  mina(p, nr, 0); ustawPoze(p, (["sluchaSiedzi", "siedziRekeSkrzyz"] as const)[nr % 5 === 2 || nr % 5 === 3 ? 1 : 0]); let y = 9, zS = 0; { const S = SIEDZISKO, mied = p.rig?.kosci.pelvis ?? p.rig?.korzen.getObjectByName("pelvis"), c = mied ? mied.getWorldPosition(new THREE.Vector3()) : new THREE.Vector3();
+    if (sp) for (const j of sp.uz) { sp.m.getVertexPosition(j, v).applyMatrix4(sp.m.matrixWorld); if (Math.abs(v.z - c.z) < 0.16) y = Math.min(y, v.y); } zS = S.z - c.z * k; const dy = S.y - (y < 5 ? y : c.y - 0.1) * k; for (const x of zap) x.z.poza(k, dy, zS); cofnijStopy(zap.map((x) => x.z)); }
+  mina(p, nr, 1); ustawPoze(p, "stoi"); for (const x of zap) x.z.poza(k, STOPY, 0);
+  mina(p, nr, 2); ustawPoze(p, "trzymaSzal"); for (const x of zap) x.z.poza(k, STOPY, 0);
+  return zap;
+}
+
+export interface KibiceZBliska { /** budowa po jednej osobie — między porcjami startu sceny */ kroki: (() => void)[]; klatka: (kamera: THREE.Camera, dt: number, wysPx: number) => void; ustawLimit: (n: number) => void; zwolnij: () => void; stan: () => { zrodel: number; wariantow: number; trojkaty: string[]; osob: number; promien: number; blad?: string } }
+
+/** `obiekt` — stadion, hala albo arena z tłumem kibic3d; `rodzic` — gdzie dodać siatki (układ świata). */
+export function kibiceZBliska(obiekt: THREE.Object3D, rodzic: THREE.Object3D, o: { klucz: string; lekka: boolean; /** ilu najwyżej naraz (= ile różnych osób zbudować; tekstury skóry osobne) */ osob?: number }): KibiceZBliska {
+  const grupa = new THREE.Group(); grupa.name = "kibiceZBliska"; rodzic.add(grupa);
+  const maks = Math.min(o.osob ?? 99, o.lekka ? ZBLISKA.osobLekko : ZBLISKA.osob), ile = Math.min(maks, o.lekka ? ZBLISKA.wariantowLekko : ZBLISKA.wariantow); let limit: number = maks, blad: string | undefined, promien = 0, osob = 0;
+  const zrodla: Zrodlo[] = []; const warianty: Wariant[] = [];
+  const znajdzTlum = () => { obiekt.updateMatrixWorld(true); obiekt.traverse((x) => { const im = x as THREE.InstancedMesh, d = (im.material as THREE.Material | undefined)?.userData?.kibic3d as DaneMaterialuKibica | undefined; if (!im.isInstancedMesh || !d) return;
+    const n = im.instanceMatrix.count, poz = new Float32Array(n * 3), box = new THREE.Box3(), mt = new THREE.Matrix4(), v = new THREE.Vector3();
+    for (let i = 0; i < n; i++) { im.getMatrixAt(i, mt); v.setFromMatrixPosition(mt).applyMatrix4(im.matrixWorld); v.toArray(poz, i * 3); box.expandByPoint(v); }
+    zrodla.push({ im, d, poz, box: box.expandByScalar(1.2), stan: new Map(), war: new Int16Array(n).fill(-1) }); }); };
+
+  const zbuduj = (nr: number) => {
+    if (!zrodla.length) return; const hex = (n: string) => `#${(zrodla[0].d.barwy[n]?.value as THREE.Color | undefined)?.getHexString() ?? "f2f2f2"}`, barwyKl: [string, string] = [hex("uKlub1"), hex("uKlub2")], kob = nr % 3 === 1, lato = U_UBIOR.uLato.value > 0.5, /* odcień przygaszenia tłumu w hali (hala3d) */ przygas = (zrodla[0].im.material as THREE.MeshLambertMaterial).color, pK = progKurtki(U_UBIOR.uZima.value), kurtka = pK > 0.92 || (pK > 0.08 && nr % 2 === 0), czapka = fr(nr * 0.618 + 0.21) < U_UBIOR.uCzapki.value;
+    let i = nr * 40, dna = dnaTla("kibic", `${o.klucz}:zbliska`, i); while ((plecTla(dna, "kibic") === "K") !== kob && i < nr * 40 + 39) dna = dnaTla("kibic", `${o.klucz}:zbliska`, ++i);
+    const id = `zbliska-${o.klucz}-${nr}`, u = ubiorOsoby("kibic", id, { temp: kurtka ? -2 : 22, barwy: barwyKl } as never);
+    Object.assign(u, { koszulka: "#ffffff", dodatek: "#ffffff", spodnie: "#ffffff", buty: "#ffffff", dlugiRekaw: kurtka, czapka: czapka ? "zimowa" : null, szalik: !lato && (kurtka ? nr % 3 === 0 : nr % 5 === 4) });
+    if (u.szalik) u.barwyKlubu = [barwyKl[1], barwyKl[0]]; // szalik i pompon w barwach klubu
+    const p = lato && nr % 10 < 7 ? stworzPostac(ubiorPlazowy({ dna, osoba: id, seed: 60 + nr, lekka: o.lekka }) as never) : postacZUbioru(u, { dna, osoba: id, seed: 60 + nr, lekka: o.lekka, lod: 0 } as never, false); // latem ok. 70% w szortach, jak w tłumie
+    if (czapka && !kob) { const w: THREE.Object3D[] = []; p.g.traverse((x) => { if (x.userData.czesc === "WlosyKarty") w.push(x); }); for (const x of w) x.removeFromParent(); } // krótkie włosy w całości pod czapką (kosmyki przebijały dzianinę)
+    const zap = zapiszOsobe(p, nr);
+    const macierze = new THREE.InstancedBufferAttribute(new Float32Array(maks * 16), 16), barwa = () => new THREE.InstancedBufferAttribute(new Float32Array(maks * 3), 3), barwy = { gora: barwa(), spodnie: barwa(), buty: barwa() }; for (const a of [macierze, ...Object.values(barwy)]) a.setUsage(THREE.DynamicDrawUsage);
+    const morfy = new THREE.DataTexture(new Float32Array((POZY + 1) * maks), POZY + 1, maks, THREE.RedFormat, THREE.FloatType); morfy.needsUpdate = true;
+    const mat = new Map<THREE.Material, THREE.Material>(), w: Wariant = { kobieta: kob, kurtka, czapka, czesci: [], macierze, morfy, barwy, n: 0 };
+    for (const { z, czesc } of zap) { const mz = z.m.material as THREE.Material; let mk = mat.get(mz); if (!mk) mat.set(mz, (mk = materialNaTrybunie(mz, zrodla[0].d, przygas)));
+      const b: Barwione = czesc === "Koszulka" || czesc === "KolnierzSzyi" || (czesc === "Przedramie" && kurtka) ? "gora" : czesc === "Spodnie" || czesc === "Spodenki" ? "spodnie" : czesc === "Buty" ? "buty" : null;
+      const im = new THREE.InstancedMesh(z.gotowe(), mk, maks); im.instanceMatrix = macierze; im.morphTexture = morfy; if (b) im.instanceColor = barwy[b]; im.count = 0; im.visible = false; im.frustumCulled = false; im.castShadow = false; im.name = `kibicZBliska:${czesc}`; grupa.add(im); w.czesci.push({ im, barwa: b }); }
+    warianty.push(w);
+  };
+  const kroki: (() => void)[] = [znajdzTlum, ...Array.from({ length: ile }, (_, i) => () => { try { zbuduj(i); } catch (e) { blad = String((e as Error)?.stack ?? e).slice(0, 300); } })];
+
+  /** osoba na miejscu → wariant o tej samej płci, kurtce i czapce (te same progi z DNA co shader tłumu). W kadrze nikt się nie powtarza: osób jest najwyżej
+   *  tyle co wariantów, każdy wariant ma jedną osobę, a kto już jest w kadrze, zachowuje swoją twarz. */
+  let zajete = new Map<number, [Zrodlo, number]>();
+  const przydziel = (kand: [number, Zrodlo, number][]): number[] => { const w = kand.map(([, z, i]) => (z.war[i] >= 0 && zajete.get(z.war[i])?.[0] === z && zajete.get(z.war[i])?.[1] === i ? z.war[i] : -1)), uz = new Set(w.filter((x) => x >= 0));
+    kand.forEach(([, z, i], n) => { if (w[n] >= 0) return; const pg = z.im.geometry.getAttribute("aPG"), D = z.im.geometry.getAttribute("aDna"), ind = D.getX(i), mlyn = pg.getX(i) < -1 ? -1 : pg.getX(i) < 0 ? 1 : 0, zi = U_UBIOR.uZima.value, ku = fr(ind * 11.17 + 0.37) <= Math.min(1, zi * 1.06) - 0.12 * mlyn * (1 - zi), cz = fr(ind * 7.31 + 0.13) <= U_UBIOR.uCzapki.value, ko = pg.getY(i) >= 1.5; let naj = -1, pkt = -1;
+      warianty.forEach((q, k) => { if (uz.has(k)) return; const s = (q.kurtka === ku ? 8 : 0) + (q.kobieta === ko ? 4 : 0) + (q.czapka === cz ? 2 : 0) + fr(ind * 91.7 + k * 0.618 + i * 0.37); if (s > pkt) { pkt = s; naj = k; } }); w[n] = z.war[i] = naj; uz.add(naj); });
+    zajete = new Map(w.map((k, n) => [k, [kand[n][1], kand[n][2]]])); return w; };
+
+  const pm = new THREE.Matrix4(), fru = new THREE.Frustum(), kam = new THREE.Vector3(), kula = new THREE.Sphere(new THREE.Vector3(), 1.1), mi = new THREE.Matrix4(), mw = new THREE.Matrix4(), sc = new THREE.Vector3(), q = new THREE.Quaternion(), v = new THREE.Vector3(), kol = new THREE.Color(), kos = new THREE.Matrix4();
+  return {
+    kroki, ustawLimit: (n) => { limit = Math.max(0, Math.min(maks, n)); },
+    klatka(kamera, dt, wysPx) {
+      if (!warianty.length) return; const c = kamera as THREE.PerspectiveCamera; kamera.updateMatrixWorld(); kamera.getWorldPosition(kam); pm.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse); fru.setFromProjectionMatrix(pm);
+      const lim = Math.min(limit, warianty.length), R = lim ? (1.75 * wysPx * c.projectionMatrix.elements[5]) / (2 * ZBLISKA.px) : 0, kand: [number, Zrodlo, number][] = [];
+      if (R > 0) for (const z of zrodla) { if (z.box.distanceToPoint(kam) > R || !fru.intersectsBox(z.box)) continue; const n = Math.min(z.im.userData.limKib ? (z.im.userData.limKib as (c: THREE.Camera) => number)(kamera) : z.im.instanceMatrix.count, z.im.instanceMatrix.count);
+        for (let i = 0; i < n; i++) { const x = z.poz[i * 3] - kam.x, y = z.poz[i * 3 + 1] - kam.y, zz = z.poz[i * 3 + 2] - kam.z, d = x * x + y * y + zz * zz; if (d > R * R) continue; kula.center.set(z.poz[i * 3], z.poz[i * 3 + 1] + 0.3, z.poz[i * 3 + 2]); if (fru.intersectsSphere(kula)) kand.push([d, z, i]); } }
+      kand.sort((a, b) => a[0] - b[0]); promien = kand.length > lim ? Math.sqrt(kand[lim][0]) - 1e-4 : R; if (kand.length > lim) kand.length = lim; osob = kand.length; const war = przydziel(kand);
+      for (const z of zrodla) z.d.uBlisko.value = osob ? promien : 0;
+      for (const w of warianty) w.n = 0;
+      for (const [nr, [, z, i]] of kand.entries()) { const w = warianty[war[nr]], n = w.n++, g = z.im.geometry, pg = g.getAttribute("aPG"), D = g.getAttribute("aDna"), U = z.d.U, u = (x: string) => U[x]?.value ?? 0, t = u("uCzas");
+        // ruch: kibic3d.GLSL_RUCH przepisany 1:1 (tu dla kilkudziesięciu osób); wstawanie i ręce płynnie
+        const ind = D.getX(i), tem = D.getY(i), ner = D.getZ(i), sty = D.getW(i), prog = pg.getX(i), gosc = pg.getY(i) % 2, mlyn = prog < 0 ? 1 : 0, em = gosc ? u("uEmocjeG") : u("uEmocje"), dop = gosc ? u("uDopingG") : u("uDoping");
+        const cw = Math.max(mlyn, gosc * krok(0.15, dop), krok(Math.abs(prog), Math.min(1, em * 1.7 + u("uOch") * 0.9) - 0.0001)), st = z.stan.get(i) ?? [cw, 0]; st[0] += (cw - st[0]) * Math.min(1, dt * 7); const ws = st[0];
+        const fz = ind * 37 + sty * 11, amp = 0.45 + ner, tk = u("uTakt"), rytm = Math.max(0, Math.sin(6.28318 * tk * t + gosc * 1.3 + sty * 0.5 - 0.25)), lat = u("uLatarki") * krok(fr(ind * 5.3), 0.33);
+        const skok = mlyn * Math.max(0, Math.sin(t * 6.5 * tem + fz)) * 0.28 * amp * (1 - dop * 0.7) + (mlyn + ws * 0.5) * dop * rytm * 0.26 * amp + ws * krok(0.6, em) * Math.max(0, Math.sin(t * 9 * tem + fz * 1.7)) * 0.45 * em * amp;
+        const kl = Math.sin(t * (0.7 + ind) + fz) * (0.02 + 0.05 * ws * em + 0.04 * mlyn) * (0.5 + ind) + dop * 0.05 * Math.sin(3.14159 * tk * t + gosc) * (mlyn + ws) + u("uGwizdy") * 0.02 * Math.sin(t * 17 + fz) + ner * 0.012 * Math.sin(t * (2 + tem * 3) + fz);
+        const cr = Math.min(1, ws * gladko(0.55, 0.85, em) * krok(0.3, sty) + (mlyn + ws * 0.4) * dop * rytm * krok(0.45, fr(ind * 3.7)) + lat) * ws; st[1] += (cr - st[1]) * Math.min(1, dt * 10); z.stan.set(i, st);
+        const dK = Math.abs((((Math.atan2(z.poz[i * 3], z.poz[i * 3 + 2]) - t * 1.1 + 3.14159) % 6.28318) + 6.28318) % 6.28318 - 3.14159), fala = u("uFala") * gladko(0, 1, 1 - dK / 0.5) * (0.45 + 0.4 * (1 - ws));
+        z.im.getMatrixAt(i, mi); mw.multiplyMatrices(z.im.matrixWorld, mi).decompose(v, q, sc); sc.setScalar(sc.y); mw.compose(v, q, sc); kos.set(1, kl, 0, kl * 0.5, 0, 1, 0, skok + fala, 0, 0, 1, 0, 0, 0, 0, 1); mw.multiply(kos).toArray(w.macierze.array, n * 16);
+        const T = w.morfy.image.data as unknown as Float32Array, b = n * (POZY + 1), r = st[1]; T[b] = 1; T[b + 1] = 1 - ws; T[b + 2] = ws * (1 - r); T[b + 3] = ws * r;
+        // kolory ubrania jak w tłumie: koszulka (kolor instancji) albo kurtka, spodnie i buty z tych samych progów
+        const px = Math.floor(z.poz[i * 3] * 2), pz = Math.floor(z.poz[i * 3 + 2] * 2), vD = fr(Math.sin(px * 12.9898 + pz * 78.233 + ind * 78.1 + sty * 37.7) * 43758.5453), d4 = fr(ind * 5.9 + vD * 3.1), d2 = fr(vD * 7.13 + ind), ja = (0.9 + 0.2 * d4) * 0.86; // 0,86 — średnie zacienienie tkaniny z shadera tłumu
+        if (w.kurtka) kol.fromBufferAttribute(g.getAttribute("aKurtka") as THREE.BufferAttribute, i); else z.im.getColorAt(i, kol); kol.multiplyScalar(ja).toArray(w.barwy.gora.array, n * 3);
+        const dl = dolKibica(ind, vD, d4, d2), s = dl.spodnie; w.barwy.spodnie.setXYZ(n, s[0] * 1.1, s[1] * 1.1, s[2] * 1.1); w.barwy.buty.setXYZ(n, dl.buty[0], dl.buty[1], dl.buty[2]); }
+      for (const w of warianty) { if (w.n) { w.macierze.needsUpdate = true; w.morfy.needsUpdate = true; for (const a of Object.values(w.barwy)) a.needsUpdate = true; } for (const c2 of w.czesci) { c2.im.count = w.n; c2.im.visible = w.n > 0; } }
+    },
+    stan: () => ({ zrodel: zrodla.length, wariantow: warianty.length, trojkaty: warianty.map((w) => w.czesci.map((c) => `${c.im.name.slice(14)}:${(c.im.geometry.index?.count ?? 0) / 3}`).join(" ")), osob, promien: +promien.toFixed(1), ...(blad ? { blad } : {}) }),
+    zwolnij() { for (const z of zrodla) z.d.uBlisko.value = 0; grupa.removeFromParent(); for (const w of warianty) { w.morfy.dispose(); for (const c of w.czesci) { c.im.geometry.dispose(); (c.im.material as THREE.Material).dispose(); c.im.dispose(); } } warianty.length = 0; zrodla.length = 0; },
+  };
+}
+const czesciMa = (p: Postac, n: string) => { let j = false; p.g.traverse((x) => { if ((x as THREE.Mesh).isMesh && x.visible && x.userData.czesc === n) j = true; }); return j; };
