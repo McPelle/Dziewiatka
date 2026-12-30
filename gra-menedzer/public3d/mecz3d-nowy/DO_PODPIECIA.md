@@ -207,6 +207,32 @@ o 0,2 m. W rogu powstawały ząbki, a na boisku schodkowy cień. Jedna wspólna 
 naraz. Kto trzyma gałkę, ten nie może jednocześnie podać ani strzelić. Poprawka: `podlaczenie/wieloDotyk.ts` (zdarzenia
 wskaźnika dla każdego palca osobno), wygląd bez zmian. Test: `narzedzia/palec.mjs`.
 
+### Wczytywanie, tańsza klatka i pamięć karty (telefon)
+
+| Plik | Co robi |
+|---|---|
+| `silnik/obraz/szybkieWczytanie.ts` | kształty twarzy i ciała czytane tylko tam, gdzie coś zmieniają (rzadkie tablice), koszulka i buty przygotowywane w kawałkach z oddaniem ekranu między nimi (`oddech`), bez eksportu obrazów do PNG przy kopiowaniu materiałów |
+| `silnik/obraz/dobudowa.ts` | ludzie przy boisku powstają po pierwszej klatce, po jednej osobie, najszybciej pod ekranem składów; w czasie gry z przerwą co najmniej 12 razy dłuższą niż praca |
+| `silnik/obraz/rozgrzewka.ts` | każdy zawodnik raz narysowany w małym obrazku, więc pierwsze zbliżenie nie zatrzymuje ekranu |
+| `silnik/obraz/oszczednosc.ts` | macierze liczone tylko po zmianie, dalsza mapa cieni i odbicie w parkiecie co drugą klatkę, puste kafle trybun nierysowane |
+| `silnik/obraz/pamiecKarty.ts` | rozmiary obrazów na telefonie: koszulka 3072 px (bramkarz 2048), rękawy 2048 × 1024, opaska 2048 × 256, mankiet rękawic 1024, oko 512, pas piasku 2048. Komputer dalej 4096. W największym zbliżeniu nadruk jest ostrzejszy niż ekran |
+| `silnik/obraz/cienieLamp.ts` | cienie zawodników od lamp w hali i nocą, cień styku na piasku |
+
+Te same zmiany pomogą obecnemu meczowi: na profilu iPhone'a Pro Max cztery komplety strojów zajmują w nim 512 MB (`ubiorPostaci.projektKompletu`, `zrodlo4k`), a lustro parkietu 220 MB (`Reflector` z czterema próbkami na piksel).
+Łatki: `ubiorPostaci.ts`, `wyglad3d2110.ts` (opaska), `rekawice3d.ts`, `odbicieParkietu.ts`, `nawierzchnia3d.ts`, `obiekt3dBudowa.ts`, `lawkaFP.ts` (kształt osób na ławce), `pilkarzModel.ts`.
+Pomiar: `node narzedzia/tekstury.mjs --co=11|futsal|plaza --okno=956x440 --dpr=3` (lista największych obrazów i skąd są), `node narzedzia/wczytanie.mjs`, `node narzedzia/plynnosc.mjs`.
+
+### Areny plażowe i hale: różne układy, nie tylko kolory
+
+`silnik/obraz/areny.ts` — układ z ziarna areny i liczby miejsc: trybuny z trzech stron, z dwóch, dwa bloki z podestem, zadaszona, niska z rur, stopnie przy promenadzie, kosze plażowe bez trybun; do tego osłona ławek (wiata, plandeka, parasole, nic), wieże świetlne i tablica w innym miejscu.
+`silnik/obraz/hale.ts` — charakter hali: trybuna na cokole z banerami i lożą, dwa poziomy z galerią, słupowa, z wielkimi oknami, ze ścianą w barwie klubu, ciemna arena, drewno albo cegła. Hale siedmiu klubów ligi mają typ ze zdjęć na stronach klubów i zarządców (adresy w pliku).
+Wpięcie: łatki `arena3d.ts` i `hala3d.ts`. Podgląd wielu obiektów naraz: `node narzedzia/obiekty.mjs --dysc=plaza --ligi=pI --nr=0,1,2,3 --plik=arkusz.jpg`.
+
+### Przyciski zależne od sytuacji
+
+`silnik/obraz/przyciski.ts` → `sytuacjaPrzyciskow(od, strona, atak | obrona)` daje podpisy i listę nieczynnych: przy karnym sam STRZAŁ, przy karnym rywala przyciski znikają (stronę wybiera gałka), rożny WRZUTKA i KRÓTKO, aut WRZUT i DALEKO, wkopnięcie WKOP, bramkarz z piłką WYRZUT i WYKOP, wysoka piłka GŁÓWKA albo na plaży PRZEWROTKA, stojąca piłka na piasku PODRZUT.
+Ikony, kolory i rozmiary zostają z `hud/Sterowanie.tsx` (dochodzą dwa pola: `podpisy`, `ukryj`).
+
 ### Pełne trybuny
 
 `src/ui/jakosc4k/profil.ts`: lekki profil rysował 9000 kibiców na cały stadion, więc komplet wyglądał jak połowa. Teraz do

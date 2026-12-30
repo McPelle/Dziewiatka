@@ -45,9 +45,46 @@ Wszystko sprawdzone w Chromium z profilem iPhone'a. **Na prawdziwym telefonie: n
 | 40 ekran po meczu | działa | statystyki, najlepszy z każdej drużyny, „Skrót meczu”, „Dalej” | `ekran-przerwy-i-konca.jpg` |
 | 41 premie, bilety, forma | działa | silnik kariery gry, mecz oddaje mu wynik | `podlaczenie/most2.ts` |
 | 41a aplikacja | brak | poza tą gałęzią | |
-| 42 płynność | część | jakość sama się obniża; liczby z prawdziwego telefonu: brak | `narzedzia/koszt-poz.mjs`, `narzedzia/pamiec.mjs` |
+| 42 płynność | część | jakość sama się obniża; pomiar na profilu iPhone'a niżej („Wczytywanie, klatka, pamięć”); liczby z prawdziwego telefonu: brak | `narzedzia/plynnosc.mjs`, `narzedzia/wczytanie.mjs`, `narzedzia/tekstury.mjs` |
 | 43 jeden silnik wszędzie | część | mecz grany, oglądany, hala i plaża; skrót z zapisu odtwarza dotychczasowy odtwarzacz | `podlaczenie/most2.ts` |
 | 44 testy | część | automat od przedmeczu do ekranu końca na profilu iPhone'a; profil Androida do powtórzenia | `narzedzia/przebieg.mjs` |
+
+## Wczytywanie, klatka, pamięć (LD1, G30, X94): przed i po
+
+Pomiar w Chromium z profilem iPhone'a na wolnej maszynie bez karty graficznej (kartę udaje procesor), więc liczą się proporcje, nie same milisekundy. **Na prawdziwym telefonie: nie zrobione.**
+
+**Wczytanie zawodnika i meczu (LD1)**
+
+| Co | Przed | Po |
+|---|---|---|
+| koszulka modelu | 1043 ms w jednym kawałku | 459 ms w kawałkach |
+| buty modelu | 761 ms w jednym kawałku | 502 ms w kawałkach |
+| gładki strój | 672 ms | 531 ms w kawałkach |
+| najdłuższe zatrzymanie przy przygotowaniu modelu | 740 ms | 184 ms |
+| jeden zawodnik, najdłuższe zatrzymanie | 6,3 s | 1,6 s |
+| wszyscy ludzie meczu razem | 75,6 s | 12,9 s |
+| 11 na 11 od wejścia do pierwszej klatki | 172,6 s | 60,7 s |
+| pierwsze zbliżenie na zawodnika | 1238 ms zatrzymania | najdłuższa klatka 78 ms |
+
+Wygląd zawodników bez zmian: 14 682 porównań siatek, 0 różnic (`narzedzia/zrzut-postaci.mjs`). Ludzie przy boisku powstają po pierwszej klatce, pod ekranem składów.
+
+**Jedna klatka w czasie gry** (mediana / 95% klatek)
+
+| Mecz | Logika przed | Logika po | Zlecenie rysowania przed | Zlecenie rysowania po | Wywołania | Trójkąty (tys.) |
+|---|---|---|---|---|---|---|
+| 11 na 11 | 58,5 / 213,5 ms | 19,4 / 30,2 ms | 33,1 / 41,5 ms | 25,3 / 33,3 ms | 336 → 255 | 649 → 485 |
+| hala | 34,5 / 47,0 ms | 10,4 / 15,0 ms | 47,5 / 70,7 ms | 31,0 / 44,1 ms | 571 → 313 | 1401 → 1021 |
+| plaża | 52,7 / 139,2 ms | 10,4 / 14,9 ms | 40,1 / 89,3 ms | 30,4 / 38,4 ms | 620 → 551 | 1670 → 1562 |
+
+**Pamięć karty graficznej** przy pełnym ekranie iPhone'a Pro Max (2868 × 1320, obrazy skompresowane jak na telefonie)
+
+| Mecz | Przed | Po |
+|---|---|---|
+| 11 na 11 | 989 MB | @11@ MB |
+| hala | 1114 MB | @futsal@ MB |
+| plaża | @plazaPrzed@ MB | @plaza@ MB |
+
+Budżet gry dla iPhone'a to 512 MB obrazów (`jakosc4k/profil.ts`); strona, która bierze ok. 1,5 GB razem z programem, bywa zamykana przez Safari ([WebKit, zgłoszenie 277848](https://bugs.webkit.org/show_bug.cgi?id=277848)). Pamięć programu w czasie gry stoi: 0,3–1,1 MB na minutę.
 
 Twarze prawdziwych osób (etap T) robi sesja grafiki.
 

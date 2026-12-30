@@ -19,7 +19,7 @@ const OD = { bok: 4, koniec: 5 }; // front trybuny od linii — jak ARENA.odLini
 export function planAreny(o: { nazwa: string; dl: number; szer: number; pojemnosc: number }, PA?: ProjektAreny): PlanAreny | undefined {
   if (!PA) return undefined; const z = PA.ziarno, U = strumien(z, "uklad"), L = o.dl, S = o.szer, poj = o.pojemnosc, naRzad = (dl: number) => Math.max(8, Math.floor(dl / MIEJSCE) - 4), rz = (ile: number, dl: number, a: number, b: number) => Math.max(a, Math.min(b, Math.round(ile / naRzad(dl))));
   const dN = L + 4, dE = S + 6, koniec = (U.f() < 0.5 ? 1 : -1) as 1 | -1, kon: Strona = koniec > 0 ? "E" : "W";
-  const uklad = poj >= 1000 ? U.wybierz(["podkowa", "podkowa", "jedenKoniec", "zadaszona"] as const) : poj >= 450 ? U.wybierz(["jedenKoniec", "dwaBloki", "zadaszona", "rury"] as const) : poj >= 180 ? U.wybierz(["rury", "dwaBloki", "promenada", "kosze"] as const) : U.wybierz(["kosze", "promenada", "rury", "kosze"] as const);
+  const uklad = poj >= 1000 ? U.wybierz(["podkowa", "podkowa", "jedenKoniec", "zadaszona"] as const) : poj >= 450 ? U.wybierz(["jedenKoniec", "dwaBloki", "zadaszona", "rury"] as const) : poj >= 180 ? U.wybierz(["rury", "dwaBloki", "promenada", "kosze"] as const) : U.wybierz(["kosze", "promenada", "rury"] as const);
   let boki: BokAreny[] = [];
   if (uklad === "podkowa") { const r = rz(poj, dN + 2 * dE, 7, 13); boki = [{ st: "N", rz: r }, { st: "E", rz: Math.max(5, r - 2) }, { st: "W", rz: Math.max(5, r - 2) }]; }
   else if (uklad === "jedenKoniec") { const r = rz(poj, dN + dE, 5, 14); boki = [{ st: "N", rz: r }, { st: kon, rz: Math.max(4, r - 1) }]; }
