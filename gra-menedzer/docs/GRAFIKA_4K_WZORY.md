@@ -72,3 +72,11 @@ Krótko: jak to wygląda naprawdę, zanim powstanie w grze. Własne słowa, bez 
 - **Plaster na nosie** leży na środku nosa, tuż nad skrzydełkami, i przylega do obu boków (?).
 - **Model przed poprawką:** żuchwa 130 mm u każdego, brwi 25 mm nad źrenicą, suwak ust zmieniał je o 1 mm; u ok. 11% osób skóra pod okiem wchodziła w gałkę. Po: wszystkie miary w granicach normy, rozrzut jak u ludzi.
 - **W grze:** `twarzMeczu/ksztaltTwarzy4k.ts` (poprawka bryły, typy twarzy, powieki, światło z kształtu osoby, zamknięte usta, skóra przed gałką), `twarzParametry.ts` (`WYRAZ`, `KOBIECE`), `wlosy/karty.ts` (krótki włos z odcinka pasma o swojej długości). Sprawdzian: `npx tsx scripts/grafika4k/miaryTwarzy.ts`.
+
+## Oczy, piegi, opalenizna, loki, kołnierz (uwagi z 30.12.2026)
+- **Kolory oczu Polaków** (1020 dorosłych): niebieskie i szare 52,5%, piwne 21,4%, brązowe 13,7%, zielone 12,5%. [Pośpiech i in. 2016](https://pmc.ncbi.nlm.nih.gov/articles/PMC4912978). Południe Europy i Afryka: przewaga brązu (?).
+- **Oko z bliska:** tęczówka ma ciemny brzeg, górną część przykrywa cień powieki i rzęs, białko nie jest białe (szarokremowe), blik jest mały i jeden (?).
+- **Piegi** 1–3 mm, gęściej na nosie i policzkach, o różnej sile; **pieprzyki** 2–5 mm (?). **Mocna opalenizna** przyciemnia jasną skórę o kilkanaście procent i ociepla ją, ciemną prawie wcale (?).
+- **Włosy afro i kręcone** (zdjęcia piłkarzy na Wikimedia Commons, tylko do porównania): gęsta, ciemna w głębi masa bez prześwitów skóry, loki widać na jej powierzchni i na obrysie; w kręconych pasma skręcają się po kilkanaście włosów razem w luźne zwoje 1–2 cm, w afro zwoje mają kilka milimetrów (?).
+- **Kołnierz** przylega do szyi na całym obwodzie, bez widocznej skóry pod nim (ustalenie gracza).
+

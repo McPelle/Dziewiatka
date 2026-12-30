@@ -10,6 +10,7 @@
 //    łydka lśniła inaczej niż udo).
 // Wywołanie: ujednolicSkore(korzeń postaci) — po nałożeniu twarzy (twarzModelu.ustawTwarz) i w zawodnik3d (także bez twarzy).
 import * as THREE from "three";
+import { kopiaMaterialu } from "./kopiaMaterialu";
 import { daneTSL, oznaczTSL } from "./renderer/zgodnosc"; // P16
 
 /** Szorstkość skóry (materiał „Skora”, przedramiona, dłonie, łydka nad getrem). */
@@ -109,7 +110,7 @@ export function ujednolicSkore(korzen: THREE.Object3D): void {
   const wspolne = new Map<THREE.Material, string>();
   for (const ms of reczne) {
     let m = ms.material as THREE.MeshStandardMaterial; const cz = ms.userData.czesc as string;
-    const kto = wspolne.get(m); if (kto && kto !== cz) { m = m.clone(); m.userData.skoraPostaci = true; ms.material = m; } else wspolne.set(m, cz);
+    const kto = wspolne.get(m); if (kto && kto !== cz) { m = kopiaMaterialu(m); m.userData.skoraPostaci = true; ms.material = m; } else wspolne.set(m, cz);
     const sCz = m.map ? sredniaTekstury(ms.geometry, m.map) : null;
     m.color.copy(mnoznik); if (sCz) m.color.multiply(new THREE.Color(wzor.r / Math.max(1e-4, sCz.r), wzor.g / Math.max(1e-4, sCz.g), wzor.b / Math.max(1e-4, sCz.b)));
     doklejSkore(m, st);

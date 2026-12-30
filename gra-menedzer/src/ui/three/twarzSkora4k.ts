@@ -45,7 +45,7 @@ export function uniformySkory4k(p: ParametryTwarzy, karnacja: THREE.Color): Reco
   wczytaj(); for (const k of Object.keys(T) as Nazwa[]) T[k].value ??= pusta();
   const lum = karnacja.r * 0.2126 + karnacja.g * 0.7152 + karnacja.b * 0.0722, ss = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   const wiek = Math.min(1, Math.max(0, ((p.wiek ?? 26) - 25) / 40)), typ = p.brwiGrub > 0.72 ? 1 : p.brwiGrub < 0.26 ? 2 : hasz(p, 3) < 0.28 ? 3 : 0;
-  return { ...T, uTwG, uTwO: { value: new THREE.Vector4(Math.min(1, wiek * 0.85 + p.zmarszczki * 0.2), 1 - ss(0.05, 0.24, lum), typ, hasz(p, 7)) }, uTwP: { value: new THREE.Vector4(hasz(p, 1), hasz(p, 2), 0.85 + 0.3 * hasz(p, 4), 0.8 + 0.4 * hasz(p, 5)) } };
+  return { ...T, uTwG, uTwO: { value: new THREE.Vector4(Math.min(1, wiek * 0.85 + p.zmarszczki * 0.2), 1 - ss(0.05, 0.24, lum), typ, hasz(p, 7)) }, uTwP: { value: new THREE.Vector4(hasz(p, 1), hasz(p, 2), 0.85 + 0.3 * hasz(p, 4), (0.8 + 0.4 * hasz(p, 5)) * (p.plec === "K" ? 0.72 : 1)) }, uTwK: { value: p.plec === "K" ? 1 : 0.8 * (1 - ss(12, 16, p.wiek ?? 26)) } };
 }
 
 export const GLSL_SKORA_4K = /* glsl */ `
@@ -53,6 +53,7 @@ export const GLSL_SKORA_4K = /* glsl */ `
 uniform sampler2D tTwM; uniform sampler2D tTwS; uniform sampler2D tTwC; uniform sampler2D tTwN; uniform sampler2D tTwZ; uniform sampler2D tTwW; uniform float uTwG;
 uniform vec4 uTwO; // wiek skóry, ciemność karnacji, wzór brwi 0–3, los osoby
 uniform vec4 uTwP; // los 1, los 2, siła ukrwienia, siła faktury
+uniform float uTwK; // twarz bez zarostu (kobiety, dzieci): dół twarzy w barwie policzków
 vec2 gTwUv = vec2(0.5), gTwX = vec2(0.0), gTwY = vec2(0.0); float gTwPx = 0.0005 /* wielkość piksela na skórze [m] */, gTwW = 0.0, gTwF = 0.0, gTwAO = 1.0, gTwWl = 0.0; vec3 gTwNG = vec3(0.0, 0.0, 1.0); vec3 gTwN = vec3(0.5, 0.5, 1.0), gTwZ = vec3(0.5, 0.5, 0.0);
 const vec3 TW_MEL = vec3(0.4143, 0.3570, 0.8372), TW_KREW = vec3(0.2988, 0.6838, 0.6657);
 /** układ kątowy głowy — te same wzory co skora_twarzy.py */
@@ -70,7 +71,9 @@ vec3 twSkora(vec3 baza, vec3 p, float ax) {
   gTwF = twFaldy(p, ax); gTwN = textureGrad(tTwN, gTwUv, gTwX, gTwY).rgb; gTwZ = textureGrad(tTwZ, gTwUv, gTwX, gTwY).rgb;
   vec3 m = textureGrad(tTwM, gTwUv, gTwX, gTwY).rgb, s = textureGrad(tTwS, gTwUv, gTwX, gTwY).rgb, c = textureGrad(tTwC, gTwUv, gTwX, gTwY).rgb, o = mix(m, s, uTwO.x * 0.9);
   o.b = m.b + (s.b - 0.5) * min(gTwF, 1.0); o = (o - 0.5) * vec3(1.8, 1.8, 1.6); c = (c - 0.5) * vec3(1.1, 1.3, 1.2); o = mix(o, c, uTwO.y * vec3(0.75, 0.8, 0.6));
-  o.y *= uTwP.z; o.y = o.y > 0.3 ? 0.3 + (o.y - 0.3) * mix(0.6, 0.42, uTwO.y) : o.y; // czerwień warg bez „szminki”
+  if (uTwK > 0.0) { float dT = uTwK * 0.95 * smoothstep(-0.046, -0.064, p.y) * smoothstep(-0.05, 0.01, p.z) * smoothstep(0.85, 1.2, length(vec2(ax / 0.0265, (p.y + 0.0722) / 0.0132))); /* bez warg */ o.xy = mix(o.xy, vec2(-0.03, 0.02) + (o.xy - 0.08) * 0.12, dT); o.z *= 1.0 - 0.4 * dT; } // cień po goleniu ze skór męskich w mapie: u kobiet żółtawe plamy na brodzie
+  { float nM = exp(-pow(ax / 0.021, 4.0) - pow((p.y + 0.029) / 0.027, 4.0)) * smoothstep(-0.005, 0.02, p.z) * smoothstep(0.55, 0.35, o.y); o.xy -= max(o.xy - vec2(0.0, 0.03), 0.0) * 0.62 * nM; } // nos jak policzki: w mapie był czerwony na czubku i brązowy po bokach
+  o.y *= uTwP.z; o.y = o.y > 0.3 ? 0.3 + (o.y - 0.3) * (mix(0.6, 0.42, uTwO.y) + 0.12 * uTwK) : o.y; // czerwień warg bez „szminki”
   baza = mix(vec3(dot(baza, vec3(0.3, 0.55, 0.15))), baza, mix(1.0, 0.8, uTwO.y)); // ciemna karnacja: mniej pomarańczowa (melanina gasi czerwień)
   return baza * exp(-(o.x * TW_MEL + o.y * mix(1.0, 0.62, uTwO.y) * TW_KREW + o.z * 0.62 * uTwP.w)); }
 ${GLSL_BREW}

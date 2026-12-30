@@ -4,6 +4,7 @@
 // (bluecotton.com „T-shirt types”; nssmag.com „The most beautiful collars in the history of football”). MODEL: długości rogów, grubości, wysokość stójki.
 import * as THREE from "three";
 import { dekoduj, type OpisKolnierza } from "../../engine/generatorKolnierzy";
+import { zgrajKolnierz } from "./kolnierzSzyja3d";
 
 const NA = 96, DR = 0.002, NR = 75, v3 = () => new THREE.Vector3();
 type Pow = { X: Float32Array; N: THREE.BufferAttribute; T: number[]; SI: THREE.BufferAttribute; SW: THREE.BufferAttribute };
@@ -38,7 +39,7 @@ const pamiec = new WeakMap<THREE.BufferGeometry, Map<string, { geo: THREE.Buffer
 /** Dokłada krój do postaci (zastępuje poprzedni). false — brak kodu albo kołnierza 3D (okrągły i podwójny: sam ściągacz z równą taśmą na szwie). Kształt liczony raz na klub, osoba dostaje dopasowanie do swojej budowy. */
 export function krojKolnierza3d(g: THREE.Object3D, kod: string | undefined, fala?: (m: THREE.Material) => void): boolean {
   g.getObjectByName("krojKolnierza220")?.removeFromParent(); const o = dekoduj(kod); if (!kod || !o) return false;
-  let ko: THREE.SkinnedMesh | undefined; const ks = g.getObjectByName("kolnierzSzyi2118") as THREE.SkinnedMesh | undefined; g.traverse((x) => { const m = x as THREE.SkinnedMesh; if (m.isSkinnedMesh && m.userData.czesc === "Koszulka" && !m.userData.lod) ko ??= m; }); if (!ko || !ks?.parent) return false;
+  let ko: THREE.SkinnedMesh | undefined; const ks = g.getObjectByName("kolnierzSzyi2118") as THREE.SkinnedMesh | undefined; g.traverse((x) => { const m = x as THREE.SkinnedMesh; if (m.isSkinnedMesh && m.userData.czesc === "Koszulka" && !m.userData.lod) ko ??= m; }); if (!ko || !ks?.parent) return false; zgrajKolnierz(ks); /* ściągacz w budowie osoby także przed pierwszą klatką */
   const zr = ko.geometry; let M = pamiec.get(zr); if (!M) pamiec.set(zr, (M = new Map())); let w = M.get(kod); if (!w) M.set(kod, (w = zbuduj(ko, ks, o)));
   let geo = w.geo; const D = [ko, ks].map((m) => { const q = m.geometry, B = q.getAttribute("position"); return (m.morphTargetInfluences ?? []).map((v, j) => [q.morphAttributes.position?.[j], v] as const).filter(([a, v]) => a && Math.abs(v) > 1e-3).map(([a, v]) => [a!, v, q.morphTargetsRelative ? null : B] as const); });
   if (D[0].length || D[1].length) { geo = w.geo.clone(); const P = geo.getAttribute("position"); w.blisko.forEach((L, i) => { for (let c = 0; c < 3; c++) { let d = 0; for (const [s, b, wg] of L) for (const [a, v, B] of D[s]) d += wg * v * (a.getComponent(b, c) - (B ? B.getComponent(b, c) : 0)); P.setComponent(i, c, P.getComponent(i, c) + d); } }); geo.computeVertexNormals(); }

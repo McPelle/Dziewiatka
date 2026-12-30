@@ -7,6 +7,7 @@ import { dodatekTSL, oznaczTSL } from "./renderer/zgodnosc"; // P16: porty TSL p
 import { KOLNIERZ3D_GLSL, UNIFORMY_KOLNIERZA_GLSL, parametryKolnierza3d } from "./kolnierz3d";
 import { halowkiOsoby } from "../../engine/generatorKorkow";
 import * as THREE from "three";
+import { kopiaMaterialu } from "./kopiaMaterialu";
 import { zageszczSkoreKolana } from "./skoraKolana";
 import { getrZeSkory, skarpetaPodGetrem } from "./getrZeSkory";
 import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
@@ -672,12 +673,14 @@ if (uKol3d < 0.5 && vPozM.y > 1.47 && abs(vPozM.x) < 0.2) { // 2.1.18: przy koł
   diffuseColor.rgb = kolorKolnierza3dP(diffuseColor.rgb, uKolC, uKolC2, uKolC3, uKolC4, vPozM, kk, uKol, uKolP, uKolQ);
   diffuseColor.rgb = mix(diffuseColor.rgb, uKolC, otwor); // 2.1.18: kołnierz zawsze zamknięty (kołnierz 3D) — siatka nad brzegiem w kolorze ściągacza, nie skóry (szpara z tyłu szyi)
 }
-if (!gl_FrontFacing) diffuseColor.rgb = (vPozM.y > 1.45 ? uKolC : diffuseColor.rgb) * (abs(vPozM.x) < 0.3 ? mix(0.7, 0.3, smoothstep(0.996, 1.012, vPozM.y)) : 0.3); // wnętrze koszulki; podwinięty dół jak wierzch (ciemny spód dawał ząbki na brzegu) widoczne nad kołnierzem — ciemne, nie tło`);
+bool faldP = !gl_FrontFacing && vPozM.y > 1.3 && vPozM.y < (vPozM.z > 0.02 ? 1.556 : 1.59) && abs(vPozM.x) < 0.2; // stroma fałda przy dekolcie widziana od spodu to dalej wierzch koszulki, nie jej wnętrze (1-pikselowe czarne kreski na białej)
+if (!gl_FrontFacing && !faldP) diffuseColor.rgb = (vPozM.y > 1.45 ? uKolC : diffuseColor.rgb) * (abs(vPozM.x) < 0.3 ? mix(0.7, 0.3, smoothstep(0.996, 1.012, vPozM.y)) : 0.3); // wnętrze koszulki; podwinięty dół jak wierzch (ciemny spód dawał ząbki na brzegu) widoczne nad kołnierzem — ciemne, nie tło`);
+    sh.fragmentShader = sh.fragmentShader.replace("#include <normal_fragment_begin>", "#include <normal_fragment_begin>\nif (faldP) { normal = -normal; nonPerturbedNormal = normal; }");
     if (nadr) sh.fragmentShader = sh.fragmentShader.replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.5, min(1.0, gNadruk));"); // folia nadruku gładsza niż dzianina
   };
   m.side = THREE.DoubleSide; // szpara między kołnierzem a szyją: widać wnętrze koszulki, nie tło (tylne ściany zasłonięte — tani test głębi)
   if (projekt) { m.userData.uProj = projekt.gotowe; m.userData.wzorRzut = { tex: projekt.tex, rzut: new THREE.Vector3(RZUT_K.x0, RZUT_K.y1, RZUT_K.s) }; } // 2.1.18: wypełnienie kołnierza 3D w nadruku
-  m.customProgramCacheKey = () => (projekt ? "stroj|proj|kol5" : "stroj|kol5") + (nadr ? "|nadruk" : "");
+  m.customProgramCacheKey = () => (projekt ? "stroj|proj|kol6" : "stroj|kol6") + (nadr ? "|nadruk" : "");
   oznaczTSL(m, "stroj", { uSk, uDod: { value: kd }, uWzor, uKol3d, uKol, uKolC, uKolP, uKolQ, uKolC3, projekt, nadruk: nadr, rzut: [RZUT_K.x0, RZUT_K.y1, RZUT_K.s] }); // P16: port WebGPU
   return m;
 }
@@ -847,7 +850,7 @@ function mankietCywila(korzen: THREE.Object3D, kolor: string, skora: THREE.MeshS
     if (siD) siD.needsUpdate = true; if (swD) swD.needsUpdate = true;
     g.setAttribute("aRekaw", new THREE.BufferAttribute(a, 1));
   }
-  const m = skora.clone(); m.userData.skoraPostaci = true; m.userData.mankietCywila = true;
+  const m = kopiaMaterialu(skora); m.userData.skoraPostaci = true; m.userData.mankietCywila = true;
   const uK = { value: new THREE.Color(kolor).multiplyScalar(0.93) };
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uMankiet = uK;
@@ -1108,7 +1111,7 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
       kol[i * 3] = c.r; kol[i * 3 + 1] = c.g; kol[i * 3 + 2] = c.b;
     }
     geo.setAttribute("color", new THREE.BufferAttribute(kol, 3)); if (tk) geo.setAttribute("aTkan", new THREE.BufferAttribute(tk, 4)); if (zWzorem) geo.setAttribute("aWzorL", new THREE.BufferAttribute(cechaWzoruLod(src, !!nadr && !c4k), 1)); sm.geometry = geo;
-    if (grupa === "SkoraLod") { const m = (skora() as THREE.MeshStandardMaterial).clone(); m.vertexColors = true; m.userData = { ...m.userData, skoraPostaci: true, lodScalony: true }; tkaninaNaSkorzeLod(m, dlugi && !o.cywil && !o.rekawiceBr && !o.rekawiczki ? kolorLamowki(o.koszulka, dod) : null, o.cywil ? 0 : BRZEG_SPODENEK + nogaDy - 0.003); sm.material = m; sm.userData.czesc = "SkoraLod"; }
+    if (grupa === "SkoraLod") { const m = kopiaMaterialu(skora() as THREE.MeshStandardMaterial); m.vertexColors = true; m.userData = { ...m.userData, skoraPostaci: true, lodScalony: true }; tkaninaNaSkorzeLod(m, dlugi && !o.cywil && !o.rekawiceBr && !o.rekawiczki ? kolorLamowki(o.koszulka, dod) : null, o.cywil ? 0 : BRZEG_SPODENEK + nogaDy - 0.003); sm.material = m; sm.userData.czesc = "SkoraLod"; }
     else { const m = new M({ vertexColors: true }); if ("roughness" in m) { (m as THREE.MeshStandardMaterial).roughness = 0.75; (m as THREE.MeshStandardMaterial).metalness = 0; } m.userData.lodScalony = true; if (zWzorem) { if (odz?.gora) materialLodOdziezy(m, odz, lekka); else wzorStrojuLod(m, o, dod, projL, o.cywil ? kKosz : kKol, dlugi ? null : kLam, nadr); if (!o.boso && !o.cywil) szczegolyStrojuLod(m, matGetry); /* fałdy i opuszczone getry także z daleka */ } sm.material = m; sm.userData.czesc = "StrojLod"; }
     sm.userData.lod = geo.userData.lod; sm.castShadow = !lekka; sm.receiveShadow = false; sm.frustumCulled = true; sm.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.9, 0), 2.2);
   }
@@ -1218,14 +1221,14 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
   for (const n of gen ? LOKO : ["stoi", "trucht", "sprint", "biegTylem"]) { const a = akcje[n]; if (a) { a.play(); a.setEffectiveWeight(n === "stoi" ? 1 : 0); a.time = ((h0 >>> 9) % 1000) / 1000 * a.getClip().duration; if (gen && V_PROJ[n]) a.timeScale = 0; } }
   // sylwetka z prawdziwej budowy ciała (engine/budowa.ts): wzrost co do centymetra (1 j. = 1 m), szerokość z wagi/BMI i somatotypu
   // (barki, klatka, talia/brzuszek, biodra, uda, łydki, ramiona), głowa bez liniowego wzrostu — sylwetka3d.ts. Proporcje osobnicze z DNA.
-  const syl = nalozSylwetke(g, korzen, budowaDo3D(o, h0), { barki: styl.barki, nogi: styl.nogi, rece: styl.rece }, o.skocz, !!o.kobieta, { osoba: o.dna ?? h0, sport: !o.cywil && (o.rola == null || ["zawodnik", "bramkarz", "junior", "sedzia"].includes(o.rola)) });
+  const syl = nalozSylwetke(g, korzen, budowaDo3D(o, h0), { barki: styl.barki, nogi: styl.nogi, rece: styl.rece }, o.skocz, !!o.kobieta, { osoba: o.dna ?? h0, sport: !o.cywil && (o.rola == null || ["zawodnik", "bramkarz", "junior", "sedzia"].includes(o.rola)), odziez: !!(o.cywil && o.ubranie) });
   const kosci: Record<string, THREE.Bone | undefined> = {};
   for (const n of KOSCI_DYN) kosci[n] = korzen.getObjectByName(n) as THREE.Bone | undefined;
   const postawa: [THREE.Object3D, THREE.Quaternion][] = [], przyCiele: [THREE.Object3D, THREE.Vector3][] = [];
   { let h = (h0 * 40503 + 17) >>> 0; const los = (a: number, b: number) => { h = Math.imul(h ^ (h >>> 15), 2246822519) >>> 0; h = Math.imul(h ^ (h >>> 13), 3266489917) >>> 0; return a + ((h ^ (h >>> 16)) >>> 0) % 1000 / 1000 * (b - a); };
     const dodaj = (n: string, x: number, y: number, z: number) => { const b = korzen.getObjectByName(n); if (b) postawa.push([b, new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, z))]); };
     dodaj("spine_01", los(-0.05, 0.07), 0, los(-0.025, 0.025)); dodaj("spine_03", los(-0.04, 0.05), los(-0.03, 0.03), 0);
-    dodaj("neck_01", los(-0.07, 0.06), los(-0.05, 0.05), los(-0.03, 0.03)); dodaj("head", los(-0.05, 0.05) - 0.075 /* wzrok przed siebie: pozy spoczynkowe chyliły głowę o ok. 5° (mina „spode łba”) */, los(-0.06, 0.06), los(-0.04, 0.04));
+    dodaj("neck_01", los(-0.07, 0.06), los(-0.05, 0.05), los(-0.012, 0.012)); dodaj("head", los(-0.05, 0.05) - 0.075 /* wzrok przed siebie: pozy spoczynkowe chyliły głowę o ok. 5° (mina „spode łba”) */, los(-0.05, 0.05), los(-0.013, 0.013) /* przechył do 1,5° — większy razem z szyją wyglądał jak krzywe usta i oczy */);
     for (const st of ["l", "r"]) { dodaj("upperarm_" + st, los(-0.06, 0.06), los(-0.05, 0.05), los(-0.045, 0.045) /* ±0,09 dawało dłoń 10 cm od uda */); dodaj("lowerarm_" + st, los(-0.1, 0.05), 0, 0); dodaj("foot_" + st, 0, 0, los(-0.08, 0.08)); }
   }
   const odw = postawaSylwetki(korzen, syl), odwiedzenie = odw.length ? 2 * Math.acos(Math.min(1, Math.abs(odw[0][1].w))) : 0; postawa.push(...odw); // masywni: ramiona lekko odwiedzione od tułowia
@@ -1275,7 +1278,7 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
   // mikser z rysowania: haczyk na KAŻDEJ siatce ze szkieletem (raz na klatkę) — przy LOD 1/2 siatki LOD 0 są ukryte i sam
   // haczyk na pierwszej z nich nie odpalał miksera (dalecy zawodnicy w kamerze TV bez animacji; poprawka S4, G4.25)
   { let klatka = -1; const hak = (rend: THREE.WebGLRenderer, _s: THREE.Scene, cam: THREE.Camera) => { const f = rend.info.render.frame; if (f !== klatka) { klatka = f; klatkaRig(rig, cam); } };
-    korzen.traverse((x) => { if ((x as THREE.SkinnedMesh).isSkinnedMesh) (x as THREE.Object3D).onBeforeRender = hak as unknown as THREE.Object3D["onBeforeRender"]; }); }
+    korzen.traverse((x) => { if (!(x as THREE.SkinnedMesh).isSkinnedMesh) return; const kol = x.name === "kolnierzSzyi2118" ? x.onBeforeRender : null; /* kołnierz sam bierze kolor i budowę z koszulki */ x.onBeforeRender = (kol ? function (this: THREE.Object3D, ...a: unknown[]) { (kol as (...b: unknown[]) => void).apply(this, a); (hak as unknown as (...b: unknown[]) => void)(...a); } : hak) as unknown as THREE.Object3D["onBeforeRender"]; }); }
   ustawLod(g, poziom);
   return { g, rig };
 }

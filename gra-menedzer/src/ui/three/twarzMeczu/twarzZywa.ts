@@ -38,7 +38,7 @@ vec2 zWzrok(float x){ return vec2(uZOko.z * sign(x), uZOko.w); }
 // wnętrze ust: pas styku warg (w spoczynku 5 mm) rozciągany przy otwarciu — ciemny jak jama ustna, nie różowa „warga-język”
 float zUsta(vec3 p, float ax){ return uZUsta.x <= 0.02 ? 0.0 : smoothstep(0.0022, 0.001, abs(p.y + 0.0712) - (p.y < -0.0712 ? 0.0006 : 0.0)) * smoothstep(0.024, 0.016, ax) * step(0.008, p.z) * smoothstep(0.04, 0.3, uZUsta.x); }
 float zDolna(){ return 1.0 - uZDet.w * 0.45; }
-float zPiegi(vec3 q) { vec3 i = floor(q), f = fract(q) - 0.5, h = fract(sin(vec3(dot(i, vec3(127.1, 311.7, 74.7)), dot(i, vec3(269.5, 183.3, 246.1)), dot(i, vec3(113.5, 271.9, 124.6)))) * 43758.5453); float r = mix(0.1, 0.3, h.x * h.x); return (1.0 - smoothstep(r * 0.35, r, length(f - (h - 0.5) * 0.4))) * step(0.42, h.z); }
+float zPiegi(vec3 q) { vec3 i = floor(q), f = fract(q) - 0.5, h = fract(sin(vec3(dot(i, vec3(127.1, 311.7, 74.7)), dot(i, vec3(269.5, 183.3, 246.1)), dot(i, vec3(113.5, 271.9, 124.6)))) * 43758.5453); float r = mix(0.2, 0.46, h.x * h.x); return (1.0 - smoothstep(r * 0.5, r, length(f - (h - 0.5) * 0.4))) * step(0.24, h.z) * (0.55 + 0.45 * h.y); }
 float zPieprz(vec4 m, vec2 q){ return m.w > 0.0 ? 1.0 - smoothstep(m.w * 0.4, m.w, length(q - m.xy)) : 0.0; }
 vec3 zywaPodklad(vec3 alb, vec3 p, float ax){
   float tw = smoothstep(-0.04, 0.0, p.z);
@@ -46,7 +46,7 @@ vec3 zywaPodklad(vec3 alb, vec3 p, float ax){
   float nos = exp(-pow(length(vec2(ax, p.y + 0.035)) / 0.014, 2.0)) * tw;
   float czol = smoothstep(-0.01, 0.05, p.y) * smoothstep(0.065, 0.03, ax) * tw;
   // rumieniec (stały z portretu + wysiłek/złość) i bladość (ból) — także w planie średnim (widać z daleka)
-  alb *= mix(vec3(1.0), vec3(1.17, 0.86, 0.84), clamp((pol + nos * 0.6) * (uZDet.z * 0.5 + uZSkora.y) + czol * uZSkora.y * 0.4, 0.0, 1.0));
+  alb *= mix(vec3(1.0), vec3(1.17, 0.86, 0.84), clamp((pol + nos * 0.25) * (uZDet.z * 0.5 + uZSkora.y) + czol * uZSkora.y * 0.4, 0.0, 1.0));
   alb = mix(alb, vec3(dot(alb, vec3(0.3, 0.55, 0.15))) * vec3(0.97, 1.0, 1.03) * 1.05, uZSkora.w * 0.5 * tw);
   if (uZSkora.x < 0.5) return alb;
   // ——— zbliżenie: zmarszczki (wiek + mimika), piegi, pieprzyki, blizna — wzory jak w portrecie 3D (twarz3d.ts, FS_SKORA) ———
@@ -64,9 +64,9 @@ vec3 zywaPodklad(vec3 alb, vec3 p, float ax){
 #ifndef SKORA_4K
   alb *= 1.0 - (czolo * (linieCz * 0.075 - grzbiet * 0.02) * aCz + kurze * 0.24 * aKu + bruzda * 0.22 * aBr + lwia * 0.2 * aLw);
 #endif
-  float piegiR = smoothstep(0.0, 0.05, p.z + 0.02) * (exp(-pow(length(vec2(ax - 0.025, p.y + 0.025)) / 0.035, 2.0)) + 0.3);
-  float pg = (zPiegi(p * 330.0 + uZDet.y * 50.0) + 0.8 * zPiegi(p * 520.0 + 17.3 + uZDet.y * 31.0)) * (0.45 + 0.75 * szumT(p * 60.0 + 5.0)) * piegiR * uZDet.x; // okrągłe plamki 0,5–2 mm o różnej sile, gęściej na nosie i policzkach
-  alb *= mix(vec3(1.0), vec3(0.74, 0.61, 0.5), min(1.0, pg) * 0.62);
+  float piegiR = smoothstep(0.0, 0.05, p.z + 0.02) * (exp(-pow(length(vec2(ax - 0.027, p.y + 0.024)) / 0.041, 2.0)) + 0.26);
+  float pg = (zPiegi(p * 300.0 + uZDet.y * 50.0) + 0.75 * zPiegi(p * 470.0 + 17.3 + uZDet.y * 31.0)) * (0.5 + 0.8 * szumT(p * 60.0 + 5.0)) * piegiR * sqrt(uZDet.x); // okrągłe plamki 1–3 mm o różnej sile, gęściej na nosie i policzkach (dawniej 0,5–1 mm i 10% ciemniejsze — na postaci nie było ich widać)
+  alb *= mix(vec3(1.0), vec3(0.66, 0.47, 0.35), min(1.0, pg) * 0.86);
   alb *= mix(vec3(1.0), vec3(0.4, 0.28, 0.22), (zPieprz(uZPiep0, p.xy) + zPieprz(uZPiep1, p.xy) + zPieprz(uZPiep2, p.xy) + zPieprz(uZPiep3, p.xy)) * 0.85 * tw);
   if (uZBlizna.w > 0.0) { vec2 qb = p.xy - uZBlizna.xy; float a = uZBlizna.z; vec2 r = vec2(cos(a) * qb.x + sin(a) * qb.y, -sin(a) * qb.x + cos(a) * qb.y);
     float bl = smoothstep(0.0011, 0.0003, abs(r.y)) * smoothstep(uZBlizna.w, uZBlizna.w * 0.7, abs(r.x)) * tw; alb = mix(alb, alb * vec3(1.25, 1.05, 1.02), bl * 0.8); }
@@ -167,6 +167,8 @@ export interface TwarzZywa {
   /** Ustawia bieżące spojrzenie (studio): kąty [rad] względem twarzy albo null. */
   wymusWzrok(k: { yaw: number; pitch: number } | null): void;
   mrugnij(): void;
+  /** Zdjęcie (awatar, arkusz): bez mrugania — oczy otwarte w chwili zdjęcia. */
+  nieruchoma?: boolean;
 }
 
 /** Sterownik twarzy żywej jednej osoby. */
@@ -190,7 +192,7 @@ export function twarzZywa(o: OpcjeZywej): TwarzZywa {
   let domkUst: [number, number, number] | null = null; /* domknięcie ust tej osoby (rysy warg) — liczone raz */
   let otw = 1, glowaYaw = 0, glowaPitch = 0, glowaWpis: { q: THREE.Quaternion; baza: THREE.Quaternion } | null | undefined;
   const ciemna = Math.max(0, Math.min(1, (0.55 - (p.skora[0] * 0.3 + p.skora[1] * 0.55 + p.skora[2] * 0.15)) / 0.3));
-  const ziel: { yaw: number; pitch: number } = { yaw: 0, pitch: 0 };
+  const ziel: { yaw: number; pitch: number } = { yaw: 0, pitch: 0 }; let dalWzroku = 0; // odległość do punktu, na który patrzy (zbieżność oczu — galkiOczne)
   // G50: miękka mina spoczynkowa postaci 4K. Model w zerze mimiki ma lekko opuszczone
   // kąciki i zwarte wargi, a DNA osoby dokłada „zaciętość” (neutralUsta < 0, neutralBrwi > 0) — razem mina jak z kamienia. Gdy osoba
   // jest spokojna: rozluźnienie (kąciki w poziomie, wargi lekko rozchylone, brwi odpuszczone — charakter z DNA zostaje, słabszy o ~45%),
@@ -267,14 +269,14 @@ export function twarzZywa(o: OpcjeZywej): TwarzZywa {
       const wys = rig?.wysilek ?? 0, zmR = Math.max(rig?.zmeczenie ?? 0, rig?.zmeczenieTwarzy ?? 0);
       const odd = oddechUst(wys, Math.max(zmR, zm * 0.7), rig?.oddechF ?? 0); if (odd > 0) w.e_szczeka = Math.min(1, Math.max(w.e_szczeka ?? 0, odd + (w.e_szczeka ?? 0) * 0.5));
       // wzrok za piłką (gałki), w zbliżeniu też głowa; w planie średnim co drugą klatkę
-      let cel: { yaw: number; pitch: number } | null = wzrokW;
+      let cel: { yaw: number; pitch: number } | null = wzrokW; if (wzrokW) dalWzroku = 0;
       const celS = !wzrokW && !e.bezPilki ? celeWzroku.get(scena) : undefined;
       if (celS && glowa && ik >= 0 && (lod === 2 || nr % 2 === 0)) {
         _M.multiplyMatrices(sm.matrixWorld, sm.bindMatrixInverse).multiply(glowa.matrixWorld).multiply(sm.skeleton.boneInverses[ik]).multiply(sm.bindMatrix);
         _Mi.copy(_M).invert();
         if ((celS as THREE.Object3D).isObject3D) (celS as THREE.Object3D).getWorldPosition(_c); else _c.copy(celS as THREE.Vector3);
         _c.applyMatrix4(_Mi).sub(okoG);
-        ziel.yaw = Math.atan2(_c.x, _c.z); ziel.pitch = Math.atan2(_c.y, Math.hypot(_c.x, _c.z));
+        dalWzroku = _c.length(); ziel.yaw = Math.atan2(_c.x, _c.z); ziel.pitch = Math.atan2(_c.y, Math.hypot(_c.x, _c.z));
         // piłka za plecami — patrzy przed siebie (nie wykręca oczu)
         cel = Math.abs(ziel.yaw) < 1.6 ? ziel : null;
       } else if (celS && lod === 1) cel = { yaw: wz.celYaw, pitch: wz.celPitch };
@@ -291,14 +293,14 @@ export function twarzZywa(o: OpcjeZywej): TwarzZywa {
         glowaYaw *= 0.9; glowaPitch *= 0.9; _e.set(-glowaPitch, glowaYaw, 0); glowaWpis.q.copy(glowaWpis.baza).multiply(_q.setFromEuler(_e));
       }
       // mruganie (tempo osoby; skupienie rzadziej, zmęczenie i złość częściej; z dużą sakkadą)
-      const zamk = krokMrugania(mrug, dt, p.mimika.mruganie, { wpatrzenie: e.wpatrzenie, zmeczenie: Math.max(zm, zmR), zlosc: e.zlosc }, skok);
+      const zamk = api.nieruchoma ? 0 : krokMrugania(mrug, dt, p.mimika.mruganie, { wpatrzenie: e.wpatrzenie, zmeczenie: Math.max(zm, zmR), zlosc: e.zlosc }, skok);
       // powieki malowanego oka: mrużenie, ciężkie powieki, zaciśnięte przy bólu, szeroko w zdziwieniu
       const otwCel = Math.max(0.05, 1 - mim.mruz * 0.42 - Math.max(zm, zmR * 0.6) * 0.22 - bol * 0.85 + mim.szer * 0.38);
       otw += (otwCel - otw) * (1 - Math.exp(-dt * 10));
       const o2 = otw * (1 - zamk);
       const [tx, ty] = przesuniecieTeczowki(wz.yaw, wz.pitch);
       uni.uZOko.value.set(o2, o2, tx, ty);
-      uni.uZWzrok.value.set(wz.yaw, wz.pitch, 0, 0); // G50: gałki 4K obracają się za wzrokiem (sakkady, mikrosakkady, śledzenie)
+      uni.uZWzrok.value.set(wz.yaw, wz.pitch, cel ? dalWzroku : 0, 0); // G50: gałki 4K obracają się za wzrokiem (sakkady, mikrosakkady, śledzenie)
       // G50: powieka górna idzie za gałką (wzrok w dół — powieka opada, w górę — unosi się), jak u żywego oka
       // grafika 4K: zmrużone oko (uśmiech, krzyk) nie domyka się od patrzenia w dół — źrenica zostaje widoczna
       const luzP = Math.max(0, 0.46 - Math.max(w.e_mruzL ?? 0, w.e_mruzP ?? 0) * 0.8 - (w.e_policzkiUn ?? 0) * 0.12), pd = g4k ? Math.min(luzP, Math.max(0, -wz.pitch) * 0.9) : 0, pg = g4k ? Math.max(0, wz.pitch) * 0.8 : 0;

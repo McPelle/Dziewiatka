@@ -41,8 +41,11 @@ export interface OsobaTwarzy {
 }
 
 export const KOLORY_SKORY = ["#f6d6b8", "#efc7a4", "#e3b08b", "#d29b73", "#b9865f", "#9a6c4d", "#785341", "#553b2f"];
-export const KOLORY_WLOSOW = ["#16110d", "#2a1d14", "#3d2b1c", "#5b3f26", "#7c5a35", "#a27b48", "#cdb07a", "#6f6a66", "#a9a6a2", "#d8c49a"];
-const KOLORY_OCZU = ["#4b3424", "#5e4630", "#3c5f7d", "#5a7a5a", "#6d8aa8", "#2f2a26", "#7a8a6a"];
+export const KOLORY_WLOSOW = ["#16110d", "#2a1d14", "#3d2b1c", "#5b3f26", "#7c5a35", "#9b7a50", "#c3ab80", "#6f6a66", "#a9a6a2", "#d2c19c"]; // blondy mniej żółte
+/** Kolory tęczówek i jak często się zdarzają [udział]. Polska i północ Europy: badanie 1020 dorosłych Polaków (Pośpiech i in. 2016, PMC4912978): niebieskie i szare 52,5%, piwne 21,4%, brązowe 13,7%, zielone 12,5%. Południe: przewaga brązu (szacunek). Zwykłe, przygaszone barwy — czyste błękity i zielenie są rzadkie. */
+const OCZY_POLNOC: [string, number][] = [["#56687a", 0.17], ["#647078", 0.16], ["#4a6075", 0.12], ["#6f7f8c", 0.07], ["#6b5533", 0.12], ["#5f4a2c", 0.1], ["#4b3424", 0.09], ["#38271b", 0.05], ["#5f6b4c", 0.07], ["#707558", 0.05]];
+const OCZY_POLUDNIE: [string, number][] = [["#4b3424", 0.32], ["#38271b", 0.26], ["#5f4a2c", 0.16], ["#6b5533", 0.1], ["#5f6b4c", 0.06], ["#647078", 0.05], ["#56687a", 0.05]], OCZY_CIEMNE: [string, number][] = [["#2c1e15", 0.55], ["#38271b", 0.35], ["#4b3424", 0.1]];
+const kolorOczu = (L: [string, number][], h: number): string => { let x = (((h >>> 5) * 2654435761) >>> 0) / 4294967296; for (const [k, f] of L) { x -= f; if (x <= 0) return k; } return L[0][0]; };
 /** 2.0.0 — edytor wyglądu: kolory tęczówki do wyboru (nazwy w ui/zawodnik/wygladSchemat.ts). */
 export const KOLORY_OCZU_EDYTOR = ["#4b3424", "#2f2a26", "#5e4630", "#6b5a2e", "#5a7a5a", "#7a8a6a", "#7b8790", "#3c5f7d", "#6d8aa8", "#8a6a2a"];
 /** 2.0.0 — edytor: kolory włosów (paleta gry + rude). */
@@ -107,12 +110,12 @@ const WYRAZ: Record<string, [number, number?]> = {
   nos_dl: [1.45], nos_szer: [1.2, -0.12], nos_garb: [1.6, -0.1], nos_czubek: [1.3], nos_wysun: [1.5], nos_skrzydla: [1.6, -0.2], nos_luk: [1.6], nos_dol: [1.3],
   szczeka: [0.8, -0.28], broda_wysun: [1.5], broda_dl: [1.15], broda_szer: [1.4, -0.1], broda_dolek: [1.3], glowa_kwadr: [0.25], glowa_okr: [0.2], /* obrys twarzy daje typ (cechyBryly) */ kosci_pol: [1.25, -0.05], policzki: [1.35, 0.06], pol_zapad: [1.05, -0.14],
   brwi_kat: [1.35, 0.14], brwi_wys: [1.2, -0.22], brwi_luk: [1.6], glowa_szer: [0.7, -0.05], glowa_dl: [0.95], czolo_wys: [1.4], czolo_poch: [0.95], skronie: [1.2], oczy_rozstaw: [1.35], oczy_kat: [1.5], oczy_powieka: [1.3, -0.14],
-  oczy_glab: [1.4], oczy_wiel: [1.15], uszy_wiel: [0.8, -0.2], uszy_odst: [1.5], usta_szer: [1.35, 0.05], usta_gorna: [1.9, -0.22], usta_dolna: [1.8, -0.3], usta_kaciki: [1.2, 0.36], szyja: [0.8, -0.45],
+  oczy_glab: [1.4], oczy_wiel: [1.15], uszy_wiel: [1.15, -0.2], uszy_odst: [2.0], usta_szer: [1.35, 0.05], usta_gorna: [1.9, -0.22], usta_dolna: [1.8, -0.3], usta_kaciki: [1.2, 0.36], szyja: [0.8, -0.45],
 };
 /** [morf, strona, próg, ile zostaje za progiem] */
 const SPOKOJ: [string, 1 | -1, number, number][] = [["usta_kaciki", -1, 0.24, 0.3], ["usta_kaciki", 1, 0.44, 0.5], ["brwi_kat", -1, 0, 0.38], ["policzki", -1, -0.1, 0.5], ["pol_zapad", 1, 0.25, 0.6], ["usta_dolna", 1, 0.5, 0.5], ["usta_gorna", 1, 0.55, 0.5], ["oczy_powieka", 1, 0.22, 0.6]];
 /** Kobieta: morf „kobieta” modelu zbliżał oczy (26,7 mm między kącikami zamiast 31,4), zwężał żuchwę i obniżał brwi do 10 mm nad źrenicą — przesunięcia z pomiaru (miaryTwarzy.ts: PMC6714104, ANSUR II kobiety do 34 lat). */
-const KOBIECE: [string, number][] = [["nos_szer", -0.24], ["nos_dl", 0.10], ["nos_wysun", -0.16], ["nos_skrzydla", -0.18], ["nos_garb", -0.12], ["usta_gorna", 0.34], ["usta_dolna", 0.30], ["usta_szer", -0.1], ["oczy_wiel", 0.20], ["oczy_rozstaw", 0.60], ["brwi_wys", 1.30], ["brwi_luk", 0.05], ["czolo_wys", -0.24], ["broda_szer", -0.05], ["szczeka", 0.42], ["broda_dl", 0.06], ["pol_zapad", -0.15]];
+const KOBIECE: [string, number][] = [["nos_szer", 0.06], ["nos_dl", 0.10], ["nos_wysun", -0.16], ["nos_skrzydla", -0.34], ["nos_garb", 0.08], ["nos_luk", 0.12], ["usta_gorna", 0.10], ["usta_dolna", 0.02], ["usta_szer", -0.1], ["oczy_wiel", 0.34], ["oczy_rozstaw", 0.50], ["brwi_wys", 1.30], ["broda_dolek", -0.3], ["brwi_luk", 0.05], ["czolo_wys", -0.24], ["broda_szer", -0.05], ["szczeka", 0.42], ["broda_dl", 0.06], ["pol_zapad", -0.15]];
 /** Twarz ustawiona ręcznie (suwaki edytora) albo wzorzec realnej osoby — bez wzmacniania rysów. */
 export function twarzZmierzona(osoba: OsobaTwarzy): boolean {
   const o = uzupelnijOsobe(osoba), dna = dnaTwarzy(o); if (twarzWzoru({ seed: o.seed, realna: o.realna, dna })) return true;
@@ -128,9 +131,10 @@ function cechyBryly(p: ParametryTwarzy): Record<string, number> {
   const wybierz = (L: [string, number][], r: number) => { const S = L.map(szansa); let x = r * S.reduce((a, b) => a + b, 0); for (let i = 0; i < L.length; i++) { x -= S[i]; if (x <= 0) return L[i][0]; } return ""; };
   const mlody = 0.55 + 0.45 * ss(12, 19, p.wiek), sila = (K ? 0.6 : 1) * mlody, t1 = wybierz(TYPY_TWARZY, R()), s1 = clamp(0.86 + 0.2 * N(), 0.5, 1.2) * sila, t2 = wybierz(TYPY_TWARZY.filter(([n]) => n !== t1 && !(PRZECIWNE[t1] ?? "").includes(n || "-")), R()), s2 = R() * (t1 ? 0.35 : 0.3) * sila;
   if (t1) w[t1] = s1; if (t2) w[t2] = s2;
-  w.nos_grzb = clamp(N() * 0.5 - (K ? 0.25 : 0), -1, 1.1); const krzywy = N(); w.nos_krzywy = p.blizna === 3 ? (krzywy < 0 ? -1 : 1) * clamp(0.6 + Math.abs(krzywy) * 0.3, 0, 1.1) : clamp(krzywy * (R() < 0.25 ? 0.55 : 0.2), -0.9, 0.9);
-  w.luk_brwi = clamp(N() * 0.42 - (K ? 0.6 : 0.12), -1, 0.9); w.powieka_fald = clamp(N() * 0.5 + ss(42, 75, p.wiek) * 0.6 + (p.morfy.azja ?? 0) * 0.4, -0.9, 1.2); w.powieki4k = clamp(1 + N() * 0.22 + (K ? 0.12 : 0) - ss(50, 85, p.wiek) * 0.45, 0.35, 1.5);
-  w.usta_luk = clamp(N() * 0.5 + 0.2, -0.8, 1.2); w.usta_wysun = clamp(N() * 0.45 + (p.morfy.afryka ?? 0) * 0.25, -1, 1.1); w.asym_twarz = clamp(N() * 0.42, -1, 1); return w;
+  w.nos_grzb = clamp(N() * (K ? 0.3 : 0.5) - (K ? 0.05 : 0), K ? -0.55 : -1, 1.1); /* kobieta: wąski grzbiet daje już morf płci — razem z nim nos robił się „strzałką” */ const krzywy = N(); w.nos_krzywy = p.blizna === 3 ? (krzywy < 0 ? -1 : 1) * clamp(0.6 + Math.abs(krzywy) * 0.3, 0, 1.1) : clamp(krzywy * (R() < 0.25 ? 0.55 : 0.2), -0.9, 0.9);
+  w.luk_brwi = clamp(N() * 0.42 - (K ? 0.6 : 0.12), -1, 0.9); w.powieka_fald = clamp(N() * 0.5 + ss(42, 75, p.wiek) * 0.6 + (p.morfy.azja ?? 0) * 0.4, -0.9, 1.2); w.powieki4k = clamp(1 + N() * 0.22 - (K ? 0.1 : 0) - ss(50, 85, p.wiek) * 0.45, 0.35, 1.5);
+  w.usta_luk = clamp(N() * 0.5 + 0.2, -0.8, 1.2); w.usta_wysun = clamp(N() * (K ? 0.28 : 0.45) + (p.morfy.afryka ?? 0) * (K ? 0.1 : 0.25) - (K ? 0.15 : 0), -1, 1.1); w.asym_twarz = clamp(N() * 0.42, -1, 1);
+  w.ucho_platek = clamp(N() * 0.6, -1.1, 1.3); w.ucho_gora = clamp(N() * 0.55, -1, 1.2); w.ucho_kat = clamp(N() * 0.5, -1, 1); w.ucho_szer = clamp(N() * 0.55, -1, 1.1); return w;
 }
 /** Parametry do modelu 3D: rysy wzmocnione; `wzorzec` — twarz zmierzona (realna osoba, edytor): tylko szyja. Kobiety: szczęka bez zmian, reszta o połowę słabiej. */
 export function wyrazistaTwarz(p: ParametryTwarzy, wzorzec: boolean): ParametryTwarzy {
@@ -139,10 +143,11 @@ export function wyrazistaTwarz(p: ParametryTwarzy, wzorzec: boolean): ParametryT
     const [a, b] = z, m = a < 0 ? (a + b) / 2 : b * 0.09, h = (b - a) / 2, k = K ? 1 + (k0 - 1) / 2 : k0; morfy[n] = m + ds + h * 1.3 * Math.tanh(((w - m) * k) / (h * 1.3)); }
   // mina spoczynkowa (arkusz 22 zawodników): opadnięte kąciki, brwi ku nosowi, ciężkie powieki, wydęte wargi i zapadnięte policzki razem dawały grymas — krańce tych cech łagodniejsze, różnice zostają
   if (!wzorzec) for (const [n, str, prog, k] of SPOKOJ) { const w = morfy[n]; if (w != null && (w - prog) * str > 0) morfy[n] = prog + (w - prog) * k; }
-  for (const n of ["usta_gorna", "usta_dolna"]) if (morfy[n] < -0.95) morfy[n] = -0.95; // węższych warg nie ma
+  for (const n of ["usta_gorna", "usta_dolna"]) if (morfy[n] < -0.8) morfy[n] = -0.8 + (morfy[n] + 0.8) * 0.3; // węższych warg nie ma
+  if (!wzorzec && morfy.nos_szer > 0.3 && morfy.nos_skrzydla > 0) morfy.nos_skrzydla *= Math.max(0.25, 1 - (morfy.nos_szer - 0.3) * 1.5); // szeroki grzbiet i szerokie skrzydełka naraz: nos bez kształtu
   // kobiety: mniejszy i węższy nos, pełniejsze usta, większe oczy, niższe czoło, węższa żuchwa — rysy z DNA zostają, środek przesunięty
-  if (K) { for (const [n, d] of KOBIECE) if (morfy[n] != null) morfy[n] = clamp(morfy[n] + d, -0.95, 0.95); if (morfy.rzezba != null) morfy.rzezba *= 0.35; }
-  if (!wzorzec) Object.assign(morfy, cechyBryly(p)); else morfy.powieki4k = 1;
+  if (K) { for (const [n, d] of KOBIECE) if (morfy[n] != null) morfy[n] = clamp(morfy[n] + d, n === "nos_szer" ? -0.55 : -0.95, 0.95); for (const [n, a, b] of [["nos_czubek", -0.7, 0.22], ["nos_wysun", -0.6, 0.3], ["usta_dolna", -0.7, 0.45], ["usta_gorna", -0.6, 0.55]] as const) if (morfy[n] != null) morfy[n] = clamp(morfy[n], a, b); /* czubek nosa i wargi ma już pełne sam morf płci */ if (morfy.rzezba != null) morfy.rzezba *= 0.35; }
+  if (!wzorzec) { Object.assign(morfy, cechyBryly(p)); /* szeroki grzbiet przy wąskich skrzydełkach i czubku: nos robił się prostym klockiem — grzbiet najwyżej tak szeroki, jak pozwala dół nosa */ if (morfy.nos_grzb > 0) morfy.nos_grzb = Math.min(morfy.nos_grzb, clamp(0.42 + 0.7 * ((morfy.nos_skrzydla ?? 0) + (morfy.nos_szer ?? 0)) , 0.05, 0.9)); } else morfy.powieki4k = 1;
   return wzorzec ? { ...p, morfy } : { ...p, morfy, brwiGrub: clamp(0.72 + (p.brwiGrub - 0.72) * 2.0, 0.22, 1.65), brwiLuk: p.brwiLuk * 1.9, brwiKat: p.brwiKat * 1.25 };
 }
 
@@ -235,7 +240,7 @@ export function morfyMimiki(st: StylMimiki, e: EmocjaTwarzy, mrug = 0): Record<s
   return w;
 }
 
-const WERSJA = 18; // 18 (2.2.0): portret z tymi samymi rysami, brwiami i barwami co postać 3D (AW1); 17 (2.1.13): opaska na włosy jako pas materiału (włosy spod opaski), kolor z kreatora; 16 (2.0.0): edytor wyglądu (nadpisania na DNA), stres i ślady kariery, okulary z genu wzroku, wzór siwienia; 15: 15: karnacja wg narodowości/pochodzenia (engine/karnacja.ts — Polacy bez ciemnej karnacji); 14: fryzury z kart włosów generowanych na skórze głowy (wlosy/karty.ts) — undercut, warkocz, kok, loki…; 13: 13: styl w czasie (fryzura i zarost etapami życia), tusza z wiekiem, siwa broda bez „kropek”, oczy; 12: 12: rękawy koszulki portretu jak w meczu (malujRekawy + wlaczRekawy); 11: generator starzenia (engine/generatorStarzenia); 10: 10: wyraźniejszy zarost kilkudniowy i wąsy; 9: koszulka 3D z kołnierzem (szyja w kołnierzu), wybory z kreatora (kolor włosów, zarost); 8: studio graficzne
+const WERSJA = 19; // 19 (2.2.0): awatar z tej samej postaci 3D co na boisku (obraz3d/portret.ts); 18 (2.2.0): portret z tymi samymi rysami, brwiami i barwami co postać 3D (AW1); 17 (2.1.13): opaska na włosy jako pas materiału (włosy spod opaski), kolor z kreatora; 16 (2.0.0): edytor wyglądu (nadpisania na DNA), stres i ślady kariery, okulary z genu wzroku, wzór siwienia; 15: 15: karnacja wg narodowości/pochodzenia (engine/karnacja.ts — Polacy bez ciemnej karnacji); 14: fryzury z kart włosów generowanych na skórze głowy (wlosy/karty.ts) — undercut, warkocz, kok, loki…; 13: 13: styl w czasie (fryzura i zarost etapami życia), tusza z wiekiem, siwa broda bez „kropek”, oczy; 12: 12: rękawy koszulki portretu jak w meczu (malujRekawy + wlaczRekawy); 11: generator starzenia (engine/generatorStarzenia); 10: 10: wyraźniejszy zarost kilkudniowy i wąsy; 9: koszulka 3D z kołnierzem (szyja w kołnierzu), wybory z kreatora (kolor włosów, zarost); 8: studio graficzne
 
 /** Cechy realnej osoby (Ekstraklasa – 2. Liga, trenerzy, kadry) z publicznych danych tekstowych — bez zdjęć; brak = undefined. */
 export function cechyRealne(o: Pick<OsobaTwarzy, "seed" | "realna">): CechyRealne | undefined {
@@ -382,7 +387,7 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
   const wory = clamp(R3() * 0.35 + S.wory * 0.65, 0, 1);
   // (worki pod oczami z wiekiem: morf oczy_wory z generatora starzenia — wyżej)
   // ——— oczy ———
-  const oczy = wj("kolorOczu") ? hex(KOLORY_OCZU_EDYTOR[clamp(Math.round(W!.kolorOczu), 0, KOLORY_OCZU_EDYTOR.length - 1)]) : znane?.oczy && /^#[0-9a-fA-F]{6}$/.test(znane.oczy) ? hex(znane.oczy) : hex(ciemna > 0.5 || azjata ? KOLORY_OCZU[(h >>> 5) % 2 === 0 ? 0 : 5] : KOLORY_OCZU[(h >>> 5) % KOLORY_OCZU.length]);
+  const oczy = wj("kolorOczu") ? hex(KOLORY_OCZU_EDYTOR[clamp(Math.round(W!.kolorOczu), 0, KOLORY_OCZU_EDYTOR.length - 1)]) : znane?.oczy && /^#[0-9a-fA-F]{6}$/.test(znane.oczy) ? hex(znane.oczy) : hex(kolorOczu(ciemna > 0.5 || azjata ? OCZY_CIEMNE : POLUDNIE.test(kraj) ? OCZY_POLUDNIE : OCZY_POLNOC, h));
   // ——— włosy ———
   let wl: [number, number, number];
   if (znane?.wlosy && /^#[0-9a-fA-F]{6}$/.test(znane.wlosy)) wl = hex(znane.wlosy);

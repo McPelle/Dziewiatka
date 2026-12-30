@@ -12,6 +12,7 @@ import { teksturaNapisuMarki, logaGotowe, PROPORCJA_NAPISU_MARKI } from "./tekst
 import { oznaczTSL } from "./renderer/zgodnosc"; // 2.1.14: logo marki butów na opasce na włosy
 import { kluczPortretu, parametryTwarzy, twarzZmierzona, wyrazistaTwarz, type OsobaTwarzy, type ParametryTwarzy } from "./twarzParametry";
 import { ksztaltPortretu } from "./twarzMeczu/ksztaltTwarzy4k";
+import { profilAktywny } from "../jakosc4k/profil";
 import { GLSL_BREW } from "./twarzMeczu/ksztaltBrwi";
 import { ODWROCONE_W_PORTRECIE } from "../../data/znakiMorfow";
 import { GLSL_SKORA_JEDNOLITA } from "./skoraJednolita";
@@ -473,9 +474,9 @@ void main(){
 }
 `;
 
-const VS_TLO = `varying vec2 vP; void main(){ vP = position.xy; gl_Position = vec4(position.xy, 0.9999, 1.0); }`;
+export const VS_TLO = `varying vec2 vP; void main(){ vP = position.xy; gl_Position = vec4(position.xy, 0.9999, 1.0); }`;
 // tło studyjne: papier fotograficzny w chłodnym granacie, poświata lampy tła za głową (lekko z boku), winieta w rogach
-const FS_TLO = `varying vec2 vP;
+export const FS_TLO = `varying vec2 vP;
 float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 void main(){ vec2 q = vP * 0.5 + 0.5;
   float d = length((q - vec2(0.42, 0.66)) / vec2(0.62, 0.7));
@@ -976,14 +977,18 @@ function ladujFryzury(): Promise<void> { teksturaWlosow(); return Promise.resolv
 
 // ————————————————————————————— strój na portrecie —————————————————————————————
 const projekty = new Map<string, { klucz: string; plotno: HTMLCanvasElement; rekawy: HTMLCanvasElement | null; dodatek: string; kolnierz: string; kolnierzKod?: string; kolorKolnierza: string }>();
-function kluczStrojuPortretu(o: OsobaTwarzy): string { const k = o.stroj; return k ? `${k.baza}|${k.dodatek}|${k.wzor ?? ""}|${k.sponsor ?? ""}|${k.herb ? k.herb.length + k.herb.slice(-24) : ""}|${(k.naszywki?.prawy ?? []).map((n) => n.uri.length + n.uri.slice(-16)).join(",")}|${k.opaska ? k.opaska.kolor + k.opaska.napis : ""}|${k.wyglad ? JSON.stringify(k.wyglad.rekawy ?? {}) : ""}|${k.kolnierz ?? ""}|${k.wyglad?.kolorKolnierza ?? ""}` : "brak"; }
+export function kluczStrojuPortretu(o: OsobaTwarzy): string { const k = o.stroj; return k ? `${k.baza}|${k.dodatek}|${k.wzor ?? ""}|${k.sponsor ?? ""}|${k.herb ? k.herb.length + k.herb.slice(-24) : ""}|${(k.naszywki?.prawy ?? []).map((n) => n.uri.length + n.uri.slice(-16)).join(",")}|${k.opaska ? k.opaska.kolor + k.opaska.napis : ""}|${k.wyglad ? JSON.stringify(k.wyglad.rekawy ?? {}) : ""}|${k.kolnierz ?? ""}|${k.wyglad?.kolorKolnierza ?? ""}` : "brak"; }
+/** Komplet osoby na portrecie (barwy, wzór, herb, sponsor, kołnierz, naszywki) jako projekt stroju; bez danych — zielona treningowa. */
+export function projektStrojuPortretu(o: OsobaTwarzy) {
+  const st = o.stroj ?? { baza: "#1f7a43", dodatek: "#ffffff", wzor: "jednolity" };
+  return projektZOpcji({ baza: st.baza, dodatek: st.dodatek, wzor: st.wzor ?? "jednolity", herb: st.herb ?? null, sponsorzy: st.sponsor ? { piers: st.sponsor } : undefined, kolnierz: "kolnierz" in st ? st.kolnierz : undefined,
+    naszywki: "naszywki" in st ? st.naszywki : undefined, opaski: "opaska" in st && st.opaska ? { kapitan: st.opaska } : undefined, wyglad: "wyglad" in st ? st.wyglad : undefined });
+}
 /** Płótno projektu koszulki dla portretu (asynchronicznie: obrazy herbu i logo sponsora). Domyślnie — zielona treningowa. */
 async function przygotujStroj(o: OsobaTwarzy): Promise<void> {
   if (o.przezroczyste && !o.popiersie) return;
   const k = kluczStrojuPortretu(o); if (projekty.has(k)) return;
-  const st = o.stroj ?? { baza: "#1f7a43", dodatek: "#ffffff", wzor: "jednolity" };
-  const p = projektZOpcji({ baza: st.baza, dodatek: st.dodatek, wzor: st.wzor ?? "jednolity", herb: st.herb ?? null, sponsorzy: st.sponsor ? { piers: st.sponsor } : undefined, kolnierz: "kolnierz" in st ? st.kolnierz : undefined,
-    naszywki: "naszywki" in st ? st.naszywki : undefined, opaski: "opaska" in st && st.opaska ? { kapitan: st.opaska } : undefined, wyglad: "wyglad" in st ? st.wyglad : undefined });
+  const p = projektStrojuPortretu(o);
   const plotno = document.createElement("canvas");
   // rękawy jak w meczu: projekt bez rzutu rękawów + osobna tekstura rękawów (malujRekawy → wlaczRekawy w shaderze koszulki)
   let rekawy: HTMLCanvasElement | null = document.createElement("canvas");
@@ -1009,7 +1014,13 @@ const LIMIT_PROJEKTOW = IOS_PORTRETY ? 16 : 64;
 const PAMIEC_MAX = IOS_PORTRETY ? 200 : 500, IDB_MAX = 4000; // RAM: dataURL JPEG 256² ≈ 20–30 KB (×2 w UTF-16) — na iOS ok. 10 MB zamiast 25 MB
 const pamiec = new Map<string, string>();
 const oczekujace = new Map<string, Promise<string | null>>();
-const kolejka: { k: string; o: OsobaTwarzy; ok: (s: string | null) => void; proby?: number }[] = [];
+const kolejka: { k: string; o: OsobaTwarzy; ok: (s: string | null) => void; proby?: number; /** awatar chwilowo się nie udał — dawny portret bez zapisu na dysk */ zapas?: boolean; bezAwatara?: boolean }[] = [];
+// AW1: awatar = postać z boiska. Trzy porażki z rzędu (brak modelu, pamięci GPU) — do końca sesji dawny portret; najsłabsze telefony zawsze dawny.
+let bledyAwatara = 0;
+const awatarMozliwy = (o: OsobaTwarzy) => bledyAwatara < 3 && profilAktywny().profil !== "slaby" && !(o.popiersie && wstrzymane()) /* karta strzelca w trakcie meczu: drugi kontekst z pełną postacią zaciąłby grę */;
+async function awatar(o: OsobaTwarzy): Promise<string | null> { try { const u = await Promise.race([(await import("../obraz3d/portret")).awatarZPostaci(norm(o)), new Promise<null>((ok) => setTimeout(() => ok(null), 45000))]) /* zawieszona praca nie zatrzymuje kolejki */; bledyAwatara = u ? 0 : bledyAwatara + 1; return u; } catch (e) { console.warn("[awatar] z postaci się nie udał — dawny portret", e); bledyAwatara++; return null; } }
+/** Tekstury, fryzura i strój dawnego portretu (zapas) — wczytywane dopiero, gdy są potrzebne. */
+const dawnyGotowy = (o: OsobaTwarzy): Promise<unknown> => laduj().then(ladujFryzury).then(() => przygotujStroj(o).catch(() => undefined)).then(() => przygotujLogoOpaski(o)).catch(() => undefined);
 const PRZERWY_PONOWIEN = [700, 2000, 5000, 12000, 25000]; // ms — potem portret z puli (Twarz.tsx ponowi jeszcze później)
 let bezczynnosc: ReturnType<typeof setTimeout> | null = null;
 /** Bez portretów do zrobienia przez 20 s — oddajemy kontekst WebGL (na iOS miejsce dla meczu 3D i innych scen). */
@@ -1046,10 +1057,17 @@ async function petla() {
   try {
     const czas = { ms: 0 }; // tylko praca w wątku (render + odczyt), bez czekania na GPU
     while (kolejka.length && czas.ms < (wolno ? 1 : 12)) {
+      // AW1: najpierw awatar z tej samej postaci 3D co na boisku (obraz3d/portret.ts); dawny portret z własną głową — tylko zapas
+      if (!kolejka[0].bezAwatara && awatarMozliwy(kolejka[0].o)) {
+        const z = kolejka.shift()!, t0 = teraz(); await chwilaBezczynnosci(600); const w = await awatar(z.o); czas.ms += Math.max(4, (teraz() - t0) * 0.05);
+        if (w) { zapamietaj(z.k, w); void idbZapisz(z.k, w); z.ok(w); continue; }
+        z.zapas = z.bezAwatara = true; await dawnyGotowy(z.o); kolejka.unshift(z);
+      }
+      if (!texA?.image || !texB?.image) await dawnyGotowy(kolejka[0].o);
       if (!silnik && texA?.image && texB?.image) { await chwilaBezczynnosci(1500); const s0 = silnik ?? zbuduj(); if (!s0) break; continue; } // 2.1.8: bez rozgrzej() — kompilacja całej sceny w tle (sekundy GPU) trafiała na wejście w Skład/Klub; shadery kompilują się przy pierwszym portrecie, tylko potrzebne (jak 2.1.7)
       const z = kolejka.shift()!;
       let wynik: string | null = null; try { wynik = await renderujBezBlokady(z.o, (z.proby ?? 0) >= 2, czas); } catch { wynik = null; }
-      if (wynik) { zapamietaj(z.k, wynik); void idbZapisz(z.k, wynik); z.ok(wynik); continue; }
+      if (wynik) { zapamietaj(z.k, wynik); if (!z.zapas) void idbZapisz(z.k, wynik); /* chwilowy zapas nie zostaje na stałe — po ponownym uruchomieniu osoba dostanie awatar z postaci */ z.ok(wynik); continue; }
       // pusty/niepełny render (utracony kontekst, niegotowe zasoby, brak kontekstu) — NIE zapisujemy; ponowienie po przerwie
       const proba = z.proby ?? 0;
       if (brakWebGL || proba >= PRZERWY_PONOWIEN.length) { z.ok(null); continue; }
@@ -1061,7 +1079,7 @@ async function petla() {
     }
   } finally { pracuje = false; zajety = null; zwolnij(); }
   if (!kolejka.length) planujZwolnienie();
-  if (!silnik && kolejka.length) { setTimeout(planuj, Math.max(400, budowaPo - teraz())); return; }
+  if (!silnik && kolejka.length && (kolejka[0].bezAwatara || !awatarMozliwy(kolejka[0].o))) { setTimeout(planuj, Math.max(400, budowaPo - teraz())); return; }
   if (wolno) { if (kolejka.length) setTimeout(planuj, 350); return; }
   planuj();
 }
@@ -1119,11 +1137,11 @@ export function portret3d(osoba: OsobaTwarzy): Promise<string | null> {
   if (!webglDostepny()) return Promise.resolve(null);
   const pr = idbCzytaj(k).then((z) => {
     if (z) { zapamietaj(k, z); return z; }
-    return laduj().then(ladujFryzury).then(() => przygotujStroj(o).catch(() => undefined)).then(() => przygotujLogoOpaski(o)).then(() => new Promise<string | null>((ok) => { kolejka.push({ k, o, ok }); planuj(); }));
+    return (awatarMozliwy(o) ? Promise.resolve() : dawnyGotowy(o)).then(() => new Promise<string | null>((ok) => { kolejka.push({ k, o, ok }); planuj(); }));
   }).catch(() => null).finally(() => oczekujace.delete(k));
   oczekujace.set(k, pr);
   return pr;
 }
 
 /** Do testów/arkuszy: render bez kolejki i pamięci. */
-export async function portret3dTeraz(o: OsobaTwarzy): Promise<string | null> { await laduj(); await ladujFryzury(); await przygotujStroj(o); await przygotujLogoOpaski(o); await poKolejce(); return renderuj(norm(o)); }
+export async function portret3dTeraz(o: OsobaTwarzy, dawny = false): Promise<string | null> { if (!dawny && awatarMozliwy({ ...o, popiersie: false })) { const u = await awatar(o); if (u) return u; } await laduj(); await ladujFryzury(); await przygotujStroj(o); await przygotujLogoOpaski(o); await poKolejce(); return renderuj(norm(o)); }

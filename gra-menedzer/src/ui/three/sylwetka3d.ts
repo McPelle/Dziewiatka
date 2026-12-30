@@ -111,7 +111,7 @@ export function budowaDo3D(o: { budowa?: BudowaCiala; dna?: number; rola?: RolaO
  * Nakłada sylwetkę na świeży klon modelu (kości w pozie spoczynkowej). `prop` — osobnicze proporcje z DNA (StylOsoby:
  * barki, nogi, ręce; ~0,92–1,1), `skocz` — skoczność 1–100 (zawodnicy). Zwraca parametry zapisane też w g.userData.sylwetka.
  */
-export function nalozSylwetke(g: THREE.Object3D, korzen: THREE.Object3D, b: BudowaCiala, prop: { barki: number; nogi: number; rece: number }, skocz?: number, kob = false, /** skrót osoby (rozrzut osobniczy), sportowiec: mniej tkanki tłuszczowej przy tej samej wadze */ os: { osoba?: number; sport?: boolean } = {}): Sylwetka {
+export function nalozSylwetke(g: THREE.Object3D, korzen: THREE.Object3D, b: BudowaCiala, prop: { barki: number; nogi: number; rece: number }, skocz?: number, kob = false, /** skrót osoby (rozrzut osobniczy), sportowiec: mniej tkanki tłuszczowej przy tej samej wadze */ os: { osoba?: number; sport?: boolean; /** ubranie cywilne albo służbowe (odziez4k) — kości noszą tkaninę, nie skórę */ odziez?: boolean } = {}): Sylwetka {
   const H = b.wzrost / 100 + PODESZWA, bmi = b.bmi;
   const endo = b.somatotyp === "endomorfik" ? 1 : 0, ekto = b.somatotyp === "ektomorfik" ? 1 : 0, mezo = b.somatotyp === "mezomorfik" ? 1 : 0;
   const tluszcz = Math.max(0, Math.min(1.3, (bmi - 24.5) / 7)) * (0.55 + 0.45 * endo); // brzuszek: rośnie z BMI, mocniej u endomorfików
@@ -128,7 +128,9 @@ export function nalozSylwetke(g: THREE.Object3D, korzen: THREE.Object3D, b: Budo
   for (const [n, [sd, m, e, c]] of Object.entries(OSOBNICZE)) W[n] = 1 + norm() * sd + m * mezo + e * endo + c * ekto; { const mm = mezo * Math.max(0, Math.min(1.3, (bmi - 22.5) / 3.5)); for (const [n, d] of [["barki", 0.032], ["klatka", 0.03], ["pas", -0.03], ["udo", 0.032], ["ramie", 0.04], ["szyja", 0.03], ["lydka", 0.015]] as const) W[n] *= 1 + d * mm; } /* umięśniony: ta sama waga siedzi w klatce, barkach i udach, nie w pasie */ W.barki *= 1 + Math.max(-0.1, Math.min(0.12, prop.barki - 1)) * 0.3;
   /** skala poprzeczna kości: miara człowieka / miara modelu z jego morfami (jedna skala na całą postać: k) */
   const sk = (n: keyof typeof MODEL, zm = 1) => { const [m0, ...d] = MODEL[n]; return ((M[n as keyof MiaryCiala] as number) * zm) / (k * m0 * (kob ? MODEL_K[n] ?? 1 : 1) * (1 + d.reduce((a, x, q) => a + x * mw[q], 0))); };
-  const sPas = [sk("pasS", W.pas), sk("pasG", W.pas)], sKl = [sk("klatkaS", W.klatka), sk("klatkaG", W.klatka) * 0.99], sBi = [sk("biodraS", W.biodra), sk("biodraG", W.biodra)], sUda = (sk("udo", W.udo) + sk("udoGora", W.udo)) / 2, sLyd = sk("lydka", W.lydka) * 0.75 + sk("kostka", W.lydka) * 0.25, sRam = sk("ramie", W.ramie) * 0.975, sPrz = sk("przedramie", W.przedramie) * 0.72 + sk("nadgarstek", W.przedramie) * 0.28, sSz = sk("szyja", W.szyja) * (kob ? 1.12 : 1.03);
+  // ubranie ma już swój luz w kroju; skala kości mnożyła go razem z ciałem (u tęgich rękaw 16 cm, dół kurtki 48 cm zamiast 13 i 43) — tu wspólna poprawka szerokości dla wszystkich ubranych osób
+  const od = os.odziez ? 1 : 0, tg = od * Math.max(0, Math.min(1, (bmi - 24.5) / 7)), oR = 1 - 0.13 * od - 0.02 * tg, oP = 1 - 0.09 * od, oU = 1 - 0.06 * od, oB = 1 - 0.03 * od - 0.065 * tg, oT = 1 - 0.015 * od - 0.045 * tg;
+  const sPas = [sk("pasS", W.pas) * oT, sk("pasG", W.pas) * oT], sKl = [sk("klatkaS", W.klatka), sk("klatkaG", W.klatka) * 0.99], sBi = [sk("biodraS", W.biodra) * oB, sk("biodraG", W.biodra) * oB], sUda = ((sk("udo", W.udo) + sk("udoGora", W.udo)) / 2) * oU, sLyd = sk("lydka", W.lydka) * 0.75 + sk("kostka", W.lydka) * 0.25, sRam = sk("ramie", W.ramie) * 0.975 * oR, sPrz = (sk("przedramie", W.przedramie) * 0.72 + sk("nadgarstek", W.przedramie) * 0.28) * oP, sSz = sk("szyja", W.szyja) * (kob ? 1.12 : 1.03);
   const sOb = Math.max(0.6, Math.min(1.05, ((M.barki * W.barki * (kob ? 0.95 : 0.98)) / 2 / k - OBOJCZYK_X * sKl[0] - NARAMIENNY * (kob ? 0.93 : 1) * sRam) / (STAW_BARKU_X - OBOJCZYK_X))), staw = Math.max(0.7, Math.min(1.1, ((M.biodraS * W.biodra * 0.98) / 2 / k - UDO_POZA_STAWEM * sUda) / (STAW_BIODRA_X * sBi[0])));
   let tulY = 1;
   for (let it = 0; it < 5; it++) {
@@ -136,7 +138,7 @@ export function nalozSylwetke(g: THREE.Object3D, korzen: THREE.Object3D, b: Budo
       pelvis: [sBi[0], tulY, sBi[1]], spine_01: [sPas[0], tulY, sPas[1]], spine_02: [sr(sPas[0], sKl[0], 0.5), tulY, sr(sPas[1], sKl[1], 0.5)], spine_03: [sKl[0], tulY, sKl[1]],
       neck_01: [sSz, 1, sSz], head: [sk("glowaS"), sk("glowaW") * GLOWA_WYS, sk("glowaD")],
     };
-    const rece = Math.max(0.95, Math.min(1.05, prop.rece)), dl = Math.pow(sPrz * sRam, 0.25) * 1.05;
+    const rece = Math.max(0.95, Math.min(1.05, prop.rece)), dl = Math.pow((sPrz * sRam) / (oR * oP), 0.25) * 1.05;
     for (const s of ["l", "r"]) {
       cel["clavicle_" + s] = [sKl[1], sOb, sKl[1]]; cel["upperarm_" + s] = [sRam, rece, sRam]; cel["lowerarm_" + s] = [sPrz, rece, sPrz]; cel["hand_" + s] = [dl, 1, dl];
       cel["thigh_" + s] = [sUda, 1, sUda]; cel["calf_" + s] = [sLyd, 1, sLyd]; cel["foot_" + s] = [Math.pow(sLyd / 0.92, 0.4), 1, 1];

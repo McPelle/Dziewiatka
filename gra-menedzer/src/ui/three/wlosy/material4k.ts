@@ -6,6 +6,7 @@ import * as THREE from "three";
 import { anizotropia4k, zarejestrujTeksture } from "../../jakosc4k/tekstury3d";
 import { ladujTeksture } from "../../jakosc4k/ktx2";
 import { profilAktywny } from "../../jakosc4k/profil";
+import { LOKI_MASY, teksturaLokow, type LokiMasy } from "./lokiMasa";
 
 const uAtlas = { value: null as THREE.Texture | null }, uGotowy = { value: 0 }; let start = false, ulepszony = false;
 function wczytaj(zapas: THREE.Texture | null): void {
@@ -19,10 +20,10 @@ function ulepsz(r: THREE.WebGLRenderer): void {
 }
 
 export const GLSL_WLOS = /* glsl */ `
-varying vec3 vStycz; uniform vec3 uSiwy; uniform float uSiwizna, uAtlasNowy; vec4 gWl = vec4(0.6, 1.0, 0.5, 1.0); vec3 gKolW = vec3(0.1); float gBryla = 0.0;
+varying vec3 vStycz; uniform vec3 uSiwy; uniform float uSiwizna, uAtlasNowy; vec4 gWl = vec4(0.6, 1.0, 0.5, 1.0); vec3 gKolW = vec3(0.1), gStLok = vec3(0.0); float gBryla = 0.0;
 float wlPolysk(vec3 T, vec3 V, vec3 L, float wyk) { vec3 H = normalize(L + V); float th = dot(T, H), sn = sqrt(max(0.0, 1.0 - th * th)); return smoothstep(-1.0, 0.0, th) * pow(sn, wyk); }
 void RE_Direct_Wlos(const in IncidentLight directLight, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in PhysicalMaterial material, inout ReflectedLight reflectedLight) {
-  vec3 L = directLight.direction, V = geometryViewDir, N = geometryNormal, T = normalize(vStycz); float nl = dot(N, L), roz = clamp((nl + 0.45) / 1.45, 0.0, 1.0), los = gWl.z - 0.5;
+  vec3 L = directLight.direction, V = geometryViewDir, N = geometryNormal, T = dot(gStLok, gStLok) > 0.1 ? normalize(gStLok) : normalize(vStycz); float nl = dot(N, L), roz = clamp((nl + 0.45) / 1.45, 0.0, 1.0), los = gWl.z - 0.5;
   vec3 T1 = normalize(T + N * (0.06 + los * 0.22)), T2 = normalize(T - N * (0.1 - los * 0.22)); float osl = mix(0.25, 1.0, gWl.y) * clamp(nl * 1.6 + 0.45, 0.0, 1.0);
   float s1 = wlPolysk(T1, V, L, 120.0), s2 = wlPolysk(T2, V, L, 26.0); vec3 E = directLight.color;
   reflectedLight.directDiffuse += E * roz * mix(0.62, 1.0, gWl.y) * BRDF_Lambert(gKolW);
@@ -32,29 +33,40 @@ void RE_Direct_Wlos(const in IncidentLight directLight, const in vec3 geometryPo
 #define RE_Direct RE_Direct_Wlos
 `;
 
+/** Masa loków (lokiMasa.ts): próbka tekstury wysokości w rzucie na dominującą płaszczyznę (granica rzutów poszarpana wzorem — bez szwu), krycie powłoki na wysokości s, kierunek i jasność włosa. */
+const GLSL_MASA = /* glsl */ `
+varying vec3 vPozL; varying mat3 vOsL; uniform sampler2D uLoki; uniform float uLokiSk;
+float masaLokow(float s, float gr) {
+  vec3 q = vPozL * uLokiSk, ng = cross(dFdx(vPozL), dFdy(vPozL)), n = abs(normalize(vPozL - vec3(0.0, 0.012, -0.072))) * 0.35 + abs(ng / max(1e-12, length(ng))) * 0.65; float lod = log2(max(1.0, max(length(dFdx(q)), length(dFdy(q))) * 512.0));
+  n += (textureLod(uLoki, q.xy * 0.37 + q.z * 0.31, 2.0).r - 0.5) * vec3(0.30, -0.22, 0.26); int o = n.y > n.x && n.y > n.z ? 1 : n.x > n.z ? 0 : 2;
+  vec2 u = o == 1 ? q.xz : o == 0 ? q.zy : q.xy; vec4 t = textureLod(uLoki, u + vec2(0.13, 0.41) * float(o), lod); float k = t.b * 3.14159; vec2 d = vec2(cos(k), sin(k)); vec3 st = o == 1 ? vec3(d.x, 0.0, d.y) : o == 0 ? vec3(0.0, d.y, d.x) : vec3(d, 0.0);
+  gStLok = normalize(vOsL * st); float glebia = clamp(1.0 - (t.r - s) * 1.1, 0.0, 1.0); gWl = vec4(0.30 + 0.62 * t.g, mix(0.35, 1.0, s) * mix(1.0, 0.72, glebia * (1.0 - s)), 0.2 + 0.6 * t.g, 1.0);
+  float prog = max(s, 1.05 * (1.0 - gr)); return prog < 0.02 ? 1.0 : clamp((t.r - prog) / max(0.05, fwidth(t.r)) + 0.5, 0.0, 1.0); }
+`;
+
 /** Materiał kart (jeden na osobę — do zwolnienia razem z twarzą). `kolor` — naturalna barwa (bez siwizny), `siwizna` 0..1, `gestaAlfa` — próg alfy. */
-export function materialWlosow4k(kolor: THREE.Color, siwizna: number, zapas: THREE.Texture | null, kolorWierzch: boolean): THREE.MeshStandardMaterial {
+export function materialWlosow4k(kolor: THREE.Color, siwizna: number, zapas: THREE.Texture | null, kolorWierzch: boolean, loki: LokiMasy | null = null): THREE.MeshStandardMaterial {
   wczytaj(zapas); const m = new THREE.MeshStandardMaterial({ color: kolor, map: zapas ?? undefined, alphaTest: 0.18, alphaToCoverage: true, side: THREE.DoubleSide, roughness: 0.6, metalness: 0, vertexColors: kolorWierzch, envMapIntensity: 0.5 }); m.name = "WlosyKarty";
-  const U = { uSiwy: { value: new THREE.Color(0.42, 0.41, 0.4) }, uSiwizna: { value: Math.min(1, Math.max(0, siwizna)) }, uAtlasNowy: uGotowy, uAtlasW: uAtlas, uRuchW: { value: new THREE.Vector3() } }; m.userData.uRuch = U.uRuchW;
+  const U = { uSiwy: { value: new THREE.Color(0.42, 0.41, 0.4) }, uSiwizna: { value: Math.min(1, Math.max(0, siwizna)) }, uAtlasNowy: uGotowy, uAtlasW: uAtlas, uRuchW: { value: new THREE.Vector3() }, ...(loki ? { uLoki: { value: teksturaLokow(loki) }, uLokiSk: { value: 1 / LOKI_MASY[loki].bok } } : {}) }; m.userData.uRuch = U.uRuchW;
   m.onBeforeCompile = (sh, r) => {
     Object.assign(sh.uniforms, U); ulepsz(r);
-    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec4 tangent; varying vec3 vStycz; uniform vec3 uRuchW;").replace("#include <begin_vertex>", "#include <begin_vertex>\n#ifdef USE_COLOR\n{ float gi = color.b > 1.5 ? color.b - 2.0 : color.b; transformed += uRuchW * gi; transformed.y += dot(uRuchW, uRuchW) * gi * 3.0; }\n#endif\nvStycz = normalize((modelViewMatrix * vec4(tangent.xyz, 0.0)).xyz);");
-    sh.fragmentShader = sh.fragmentShader.replace("#include <lights_physical_pars_fragment>", "#include <lights_physical_pars_fragment>\n" + GLSL_WLOS).replace("#include <map_pars_fragment>", "#include <map_pars_fragment>\nuniform sampler2D uAtlasW;")
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec4 tangent; varying vec3 vStycz; uniform vec3 uRuchW;" + (loki ? "\nvarying vec3 vPozL; varying mat3 vOsL;" : "")).replace("#include <begin_vertex>", "#include <begin_vertex>\n" + (loki ? "vPozL = position; vOsL = mat3(modelViewMatrix);\n" : "") + "#ifdef USE_COLOR\n{ float gi = color.b > 3.5 ? 0.0 : color.b > 1.5 ? color.b - 2.0 : color.b; transformed += uRuchW * gi; transformed.y += dot(uRuchW, uRuchW) * gi * 3.0; }\n#endif\nvStycz = normalize((modelViewMatrix * vec4(tangent.xyz, 0.0)).xyz);");
+    sh.fragmentShader = sh.fragmentShader.replace("#include <lights_physical_pars_fragment>", "#include <lights_physical_pars_fragment>\n" + GLSL_WLOS + (loki ? GLSL_MASA : "")).replace("#include <map_pars_fragment>", "#include <map_pars_fragment>\nuniform sampler2D uAtlasW;")
       .replace("#include <map_fragment>", /* glsl */ `
 vec4 wT = texture2D(uAtlasW, vMapUv); if (uAtlasNowy < 0.5) wT = vec4(wT.r, 0.7, wT.r, wT.a); gWl = wT;
-{ vec2 pxW = fwidth(vMapUv) * vec2(textureSize(uAtlasW, 0)); float mip = max(0.0, log2(max(pxW.x, pxW.y))); diffuseColor.a = clamp(wT.a * (1.0 + mip * 0.32), 0.0, 1.0); } // dalej od kamery mipmapy przerzedzają pasma — pokrycie bez zmian`)
+{ vec2 pxW = fwidth(vMapUv) * vec2(textureSize(uAtlasW, 0)); float mip = max(0.0, log2(max(pxW.x, pxW.y))); diffuseColor.a = clamp(wT.a * (1.0 + mip * 0.32), 0.0, 1.0); } // dalej od kamery mipmapy przerzedzają pasma — pokrycie bez zmian` + (loki ? "\n#ifdef USE_COLOR\nif (vColor.b > 3.5) diffuseColor.a = masaLokow(vColor.b - 4.0, vColor.g);\n#endif" : ""))
       .replace("#include <color_fragment>", /* glsl */ `
 #ifdef USE_COLOR
-float nasada = vColor.r, jasK = vColor.g, jasB = vColor.b; if (jasB > 1.5) diffuseColor.a = 1.0; gBryla = step(1.5, jasB) * (1.0 - step(2.95, jasB));
+float nasada = vColor.r, jasB = vColor.b, jasK = jasB > 3.5 ? 0.4 : vColor.g; if (jasB > 1.5 && jasB < 3.5) diffuseColor.a = 1.0; gBryla = step(1.5, jasB) * (1.0 - step(2.95, jasB));
 #else
 float nasada = 1.0, jasK = 0.5, jasB = 1.0;
 #endif
 nasada = mix(nasada, max(nasada, 0.92), clamp(dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15)) * 2.6, 0.0, 0.65)); // jasne włosy rozpraszają światło w głąb — bez czarnych dziur między kosmykami
 { vec3 k = diffuseColor.rgb * mix(vec3(0.8, 0.86, 1.0), vec3(1.2, 1.1, 0.95), gWl.z) * mix(0.82, 1.20, jasK); k = mix(k, uSiwy * (0.8 + 0.4 * gWl.r), smoothstep(-0.30, 0.30, uSiwizna - gWl.z * 0.94 - 0.03)); // siwieje włos po włosie
   k = mix(k, vec3(dot(k, vec3(0.3, 0.55, 0.15))), 0.16); // brąz włosów mniej pomarańczowy (jak farba na skórze)
-  gKolW = k * mix(1.75, 1.0, smoothstep(0.03, 0.30, dot(k, vec3(0.3, 0.55, 0.15)))) * min(nasada, 1.15) * (0.55 + 0.85 * gWl.r) * mix(0.62, 1.08, gWl.y) * (jasB > 1.5 ? 1.5 : 1.0); if (jasB > 1.5) gKolW = max(gKolW, vec3(0.030, 0.025, 0.022)); diffuseColor.rgb = gKolW; } // zbite, ciemne sploty nie są czarną plamą`)
+  gKolW = k * mix(1.75, 1.0, smoothstep(0.03, 0.30, dot(k, vec3(0.3, 0.55, 0.15)))) * min(nasada, 1.15) * (0.55 + 0.85 * gWl.r) * mix(0.62, 1.08, gWl.y) * (jasB > 3.5 ? 1.2 : jasB > 1.5 ? 1.5 : 1.0); if (jasB > 1.5 && jasB < 3.5) gKolW = max(gKolW, vec3(0.030, 0.025, 0.022)); diffuseColor.rgb = gKolW; } // zbite, ciemne sploty nie są czarną plamą`)
       .replace("#include <normal_fragment_begin>", "#include <normal_fragment_begin>\n#ifdef DOUBLE_SIDED\nnormal *= faceDirection; nonPerturbedNormal = normal;\n#endif // normalna pasma jest promieniowa (jedna bryła fryzury) — odwrócona na spodniej stronie karty dawała czarne łaty w jasnych włosach")
       .replace("#include <aomap_fragment>", "#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= 1.25 * mix(0.7, 1.0, gWl.y) * min(1.0, 0.45 + 0.55 * nasada); reflectedLight.indirectSpecular *= 0.12 * gWl.y;");
   };
-  m.customProgramCacheKey = () => "wlosy4k-10" + (kolorWierzch ? "c" : ""); return m;
+  m.customProgramCacheKey = () => "wlosy4k-11" + (kolorWierzch ? "c" : "") + (loki ? "l" : ""); return m;
 }

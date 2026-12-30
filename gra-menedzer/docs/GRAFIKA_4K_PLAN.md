@@ -88,4 +88,12 @@ Zrzuty powstają na rysowaniu programowym, więc pokazują wygląd. Płynność 
 
 **Arkusz sześciu i awatary (30.12.2026, AW1).** `arkusz22.mjs --ile 6`; `awatar.ts` pilnuje, że portret z menu i postać mają te same rysy.
 
+**Oczy, uszy, nosy, cera, zarost (30.12.2026, uwagi do arkuszy 06 i 07).** Oczy bez szkła: ciemny brzeg tęczówki, cień górnej powieki, jeden mały blik, zwykłe kolory według danych o Polakach (`twarzParametry.OCZY_*`), oba oczy patrzą w jeden punkt (`galkiOczne.ts`). Ucho każdego inne: wielkość, odstawanie, płatek, góra, pochylenie (`ucho_*` w `ksztaltTwarzy4k.ts`). Rowek między czubkiem nosa a skrzydełkami, nos w kolorze policzków, grzbiet nie szerszy niż dół nosa. Głowa i usta prosto, nierówność 1–2 mm. Jasny zarost w barwie włosów, prześwituje skóra. Najciemniejsza skóra jaśniejsza w cieniu. Piegi, pieprzyki i opalenizna z kreatora widać na postaci i na awatarze (`twarzZywa.ts`, `twarzModelu.kolorSkory3D`). Zdjęcia: `08-dwanascie-twarzy.jpg`, `12-piegi-opalenizna.jpg`.
+
+**Loki (30.12.2026).** Afro i kręcone to zwarta masa z lokami na brzegu: rdzeń i kilka powłok tej samej bryły, w których wzór loków wycina włosy (`wlosy/lokiMasa.ts`, `karty.masaLokow`, `material4k.GLSL_MASA`), sprężynki tylko na obrysie; to samo z bliska, na planie średnim i w kadrze TV. Zdjęcie: `09-loki.jpg`.
+
+**Kobiety i kołnierz (30.12.2026).** Osobne miary kobiet (`KOBIECE`), skóra bez odcienia zarostu, upięte włosy z miękką linią przy czole i na karku. Kołnierz przylega do szyi u każdego: ma wagi kości koszulki i idzie z nią razem (`kolnierzSzyja3d.zgrajKolnierz`), a dekolt koszulki jest gładki (`dekoltKoszulki4k.ts`). Zdjęcie: `10-kobiety-kolnierze.jpg`.
+
+**Awatar = postać (30.12.2026, AW1).** Awatar w menu to popiersie tej samej postaci 3D co na boisku (`ui/obraz3d/portret.ts`): ta sama głowa, skóra, oczy, włosy, zarost, kołnierz i koszulka kompletu, w kadrze i na tle dawnego portretu. Dawny portret z własną głową (`three/twarz3d.ts`) zostaje jako zapas (brak modelu, najsłabsze telefony, karta strzelca w trakcie meczu). Kolejka i pamięć portretów bez zmian. Zdjęcie: `11-awatar-postac.jpg`. Przy okazji: tworzenie osoby 0,3 s krótsze (kopie materiałów kodowały tekstury do PNG — `three/kopiaMaterialu.ts`), więc szybciej buduje się też cały mecz.
+
 Narzędzia: `scripts/grafika4k/arkusz3d.mjs` (arkusze butów i twarzy, ok. 30–60 s), `postac360.mjs` (zbliżenia postaci z każdej strony), `zrzuty.mjs`, `sesja.mjs`, `oczy.ts`, `podobienstwo.ts`, `sprawdz_laty.mjs` (czy łatki nowego silnika nakładają się na bieżące `src/`).

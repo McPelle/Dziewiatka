@@ -27,6 +27,8 @@ const obrys = (x: number, y: number, z: number, o: Przes, P: readonly (readonly 
 const dolTwarzy = (x: number, y: number, z: number, o: Przes, y0: number, k: number) => { o[1] -= k * ss(y0, 1.647, y) * ss(1.598, 1.64, y) * ss(-0.01, 0.05, z) * ss(0.075, 0.066, Math.abs(x)); };
 /** Policzek pełniejszy (dodatnie) albo zapadnięty: `k` m na zewnątrz i do przodu. */
 const policzek = (x: number, y: number, z: number, o: Przes, k: number, y0 = 1.712) => { const w = k * dz(Math.abs(x) - 0.047, 0.019) * dz(y - y0, 0.022) * dz(z - 0.137, 0.04); o[0] += Math.sign(x) * 0.62 * w; o[2] += 0.78 * w; };
+/** Małżowina (0–1): ucho modelu leży przy x 74–95 mm, y 1,72–1,80, z 18–80 mm; przy nasadzie przechodzi w skórę głowy. */
+const ucho = (x: number, y: number, z: number) => ss(0.0745, 0.0815, Math.abs(x)) * ss(1.706, 1.716, y) * ss(1.818, 1.806, y) * ss(0.004, 0.014, z) * ss(0.092, 0.082, z);
 /** Ruch powiek po gałce: górna w górę o `g`, dolna o `d` (m); pełny na brzegu powieki, zero w kącikach oka, pod brwią i na policzku. */
 const GALKA = [0.0316, 1.7701, 0.1402, 0.0167] as const;
 const powieki = (x: number, y: number, z: number, o: Przes, g: number, d: number) => {
@@ -41,6 +43,7 @@ export const POWIEKI = "powieki4k";
 const DODATKI: Record<string, (x: number, y: number, z: number, o: Przes) => void> = {
   [KOREKTA]: (x, y, z, o) => { o[0] -= x * (0.13 * ss(1.722, 1.68, y) + 0.005 * ss(1.68, 1.655, y)) * zuchwa(x, y, z); /* zwężenie dopiero od kącika ust: zaczęte pod kośćmi policzkowymi robiło z dołu twarzy klin */ o[1] -= 0.0022 * ss(1.7125, 1.7025, y) * ss(0.1, 0.13, z) * ss(0.062, 0.036, Math.abs(x)) * ss(1.6, 1.64, y);
     { const a = Math.abs(x), f = ss(0.13, 0.15, z); o[2] += f * (0.0013 * dz(y - 1.6972, 0.0027) * ss(0.03, 0.011, a) - 0.0005 * dz(y - 1.7032, 0.0018) * ss(0.026, 0.012, a)); } // górna warga pełniejsza, z wyraźnym brzegiem — w modelu była płaska
+    if (z > 0.148 && y > 1.71 && y < 1.752) { const a = Math.abs(x), row = dz(a - 0.0112 - 0.3 * Math.max(0, y - 1.728), 0.0027) * dz(y - 1.732, 0.0076), skr = dz(a - 0.0159, 0.003) * dz(y - 1.7262, 0.0056), kul = dz(a, 0.0064) * dz(y - 1.7308, 0.0058); o[2] += 0.0009 * kul + 0.0008 * skr - 0.0019 * row; o[0] += Math.sign(x) * (0.0006 * skr - 0.0004 * row); } // rowek między czubkiem nosa a skrzydełkami — bez niego szeroki nos był płaskim klockiem
     const c = 0.21 * ss(1.861, 1.888, y); o[0] -= x * c; o[2] -= (z - 0.052) * c * 0.8; /* czubek czaszki modelu był płaski (6 mm pod szczytem 91 mm szerokości, u człowieka ok. 65) — łysi wyglądali jak ścięci */ },
   [POWIEKI]: (x, y, z, o) => powieki(x, y, z, o, 0.0025, 0.0009),
   // fałd skóry nad powieką: dodatni zachodzi na powiekę (głębiej na zewnątrz), ujemny odsłania całą powiekę
@@ -61,7 +64,12 @@ const DODATKI: Record<string, (x: number, y: number, z: number, o: Przes) => voi
   usta_luk: (x, y, z, o) => { const a = Math.abs(x); o[1] += (0.0011 * dz(a - 0.0068, 0.0036) - 0.001 * dz(a, 0.0032)) * dz(y - 1.7006, 0.0034) * ss(0.12, 0.14, z); },
   usta_wysun: (x, y, z, o) => { o[2] += 0.0028 * dz(y - 1.692, 0.0115) * ss(0.036, 0.012, Math.abs(x)) * ss(0.13, 0.15, z); },
   // nierówność twarzy: broda w bok, jeden kącik ust i jedna brew wyżej
-  asym_twarz: (x, y, z, o) => { const b = Math.tanh(x / 0.018); o[0] += 0.0024 * ss(1.706, 1.652, y) * ss(0.05, 0.11, z) * ss(1.6, 1.64, y); o[1] += b * (0.0009 * dz(y - 1.6925, 0.009) * ss(0.045, 0.03, Math.abs(x)) * ss(0.13, 0.15, z) - 0.0011 * dz(y - 1.791, 0.0085) * ss(0.13, 0.15, z)); },
+  asym_twarz: (x, y, z, o) => { const b = Math.tanh(x / 0.018); o[0] += 0.0014 * ss(1.706, 1.652, y) * ss(0.05, 0.11, z) * ss(1.6, 1.64, y); o[1] += b * (0.0004 * dz(y - 1.6925, 0.009) * ss(0.045, 0.03, Math.abs(x)) * ss(0.13, 0.15, z) - 0.0007 * dz(y - 1.791, 0.0085) * ss(0.13, 0.15, z)); }, // razem 1–2 mm jak u ludzi
+  // uszy: płatek długi i luźny (dodatni) albo krótki, przyrośnięty; góra małżowiny szersza i odstająca albo wąska; pochylenie; szerokość
+  ucho_platek: (x, y, z, o) => { const w = ucho(x, y, z); if (!w) return; const d = ss(1.744, 1.7225, y) * w; o[1] -= 0.0052 * d; o[2] += 0.0012 * d * (z - 0.05 > 0 ? 1 : -1); o[0] += Math.sign(x) * 0.0012 * d; },
+  ucho_gora: (x, y, z, o) => { const w = ucho(x, y, z); if (!w) return; const d = ss(1.758, 1.788, y) * w; o[0] += Math.sign(x) * 0.0045 * d * ss(0.062, 0.03, z); o[1] += 0.0026 * d; o[2] -= 0.0026 * d; },
+  ucho_kat: (x, y, z, o) => { const w = ucho(x, y, z) * 0.17; if (!w) return; o[1] += (z - 0.058) * w; o[2] -= (y - 1.757) * w; },
+  ucho_szer: (x, y, z, o) => { const w = ucho(x, y, z); if (w) o[2] += (z - 0.064) * 0.17 * w; },
   // szeroka żuchwa: kąt niżej i na zewnątrz; ujemna: zwężenie ku brodzie, kąt wyżej
   szczeka: (x, y, z, o) => { const w = zuchwa(x, y, z) * ss(1.722, 1.686, y), k = dz(Math.abs(x) - 0.058, 0.024) * dz(y - 1.686, 0.028) * dz(z - 0.075, 0.045); o[0] += x * (0.06 * w + 0.015 * k); o[1] -= 0.002 * k; },
   // czerwień górna: brzeg wyżej (łuk Kupidyna przy 6 mm od środka), zwęża się ku kącikom
@@ -109,8 +117,8 @@ export function poprawMorfyTwarzy(scena: THREE.Object3D): void {
   scena.traverse((ob) => {
     const m = ob as THREE.Mesh; if (!m.isMesh) return; const n = (Array.isArray(m.material) ? m.material[0] : m.material)?.name, g = m.geometry, P = g.getAttribute("position") as Atr, d = m.morphTargetDictionary, M = g.morphAttributes.position as Atr[] | undefined; if (g.userData.twarz4k) return;
     if (n === "Zeby" || n === "Jezyk") { g.userData.twarz4k = true; for (let i = 0; i < P.count; i++) P.setY(i, P.getY(i) - 0.0022); P.needsUpdate = true; return; }
-    // film łzowy (Rogowka) rozciągał się razem z powiekami i wystawał jako biała plama za zewnętrznym kącikiem: poza rogówką leży 0,2 mm nad gałką i jedzie z nią sztywno
-    if (n === "Rogowka" && oko && d && M?.length) { g.userData.twarz4k = true; const { c, r, d: ruch } = oko, ile = P.count; for (let v = 0; v < ile; v++) { const zn = P.getX(v) < 0 ? -1 : 1, x = Math.abs(P.getX(v)) - c[0], y = P.getY(v) - c[1], z = P.getZ(v) - c[2], l = Math.hypot(x, y, z) || 1, t = ss(0.86, 0.76, z / l), k = (l + (Math.min(l, r + 2e-4) - l) * t) / l; P.setXYZ(v, zn * (c[0] + x * k), c[1] + y * k, c[2] + z * k); } P.needsUpdate = true;
+    // film łzowy (Rogowka) rozciągał się razem z powiekami i wystawał jako biała plama za zewnętrznym kącikiem: poza rogówką leży 0,07 mm nad gałką (przy 0,2 mm przebijał dolną powiekę kobiet białą kreską) i jedzie z nią sztywno
+    if (n === "Rogowka" && oko && d && M?.length) { g.userData.twarz4k = true; const { c, r, d: ruch } = oko, ile = P.count; for (let v = 0; v < ile; v++) { const zn = P.getX(v) < 0 ? -1 : 1, x = Math.abs(P.getX(v)) - c[0], y = P.getY(v) - c[1], z = P.getZ(v) - c[2], l = Math.hypot(x, y, z) || 1, t = ss(0.86, 0.76, z / l), k = (l + (Math.min(l, r + 7e-5) - l) * t) / l; P.setXYZ(v, zn * (c[0] + x * k), c[1] + y * k, c[2] + z * k); } P.needsUpdate = true;
       const R = new Map(ruch); for (const [nazwa, j] of Object.entries(d)) { if (nazwa.startsWith("e_")) continue; const w = R.get(nazwa) ?? [0, 0, 0], T = new Float32Array(ile * 3); for (let v = 0; v < ile; v++) T.set([P.getX(v) < 0 ? -w[0] : w[0], w[1], w[2]], v * 3); const a = new THREE.BufferAttribute(T, 3); a.name = M[j].name; M[j] = a; } return; }
     if (oko && d && M?.length && d[OKO] == null && (n === "Skora" || n === "Rzesy")) { const { c, r } = oko, T = new Float32Array(P.count * 3), N = g.getAttribute("normal") as Atr | undefined, pier: number[] = [], sila: number[] = [];
       for (let v = 0; v < P.count; v++) { const zn = P.getX(v) < 0 ? -1 : 1, x = Math.abs(P.getX(v)) - c[0], y = P.getY(v) - c[1], z = P.getZ(v) - c[2], l = Math.hypot(x, y, z); if (l > r + 0.011 || l < 1e-4) continue; const f = (n === "Skora" ? ss(r - 0.0015, r + 2e-4, l) : 1) * ss(r + 0.011, r + 0.0035, l) * ss(-0.002, 0.003, z); if (!f) continue; T.set([(zn * x / l) * f * 1e-3, (y / l) * f * 1e-3, (z / l) * f * 1e-3], v * 3);

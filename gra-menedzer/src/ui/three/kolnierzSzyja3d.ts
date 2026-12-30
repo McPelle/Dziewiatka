@@ -175,7 +175,7 @@ export function geometriaKolnierzaSzyi(kosz: THREE.SkinnedMesh, skora: THREE.Ski
   // grafika 4K: na ciele 4K cały pierścień z łagodnej krzywej (do 5 harmonicznych wokół szyi) — równy dolny brzeg z przodu, bez fal i załamań; najwyżej 2,4 mm nad pomiarem
   if (!kd) for (let j = 0; j < ZEWN + 4; j++) for (const c of [0, 1]) { const v0 = PROF.map((p) => p[j][c]), f = v0.slice(); fourier(f, j === 0 ? 6 : 5); let d = 0; for (let k = 0; k < NA; k++) d = Math.max(d, v0[k] - f[k]); d = j === 0 && c === 1 ? 0 : Math.min(d, 0.0024); for (let k = 0; k < NA; k++) PROF[k][j][c] = j === 0 && c === 1 ? Math.min(v0[k], f[k]) : f[k] + d; }
   if (!kd) for (let j = 1; j < 5; j++) for (let k = 0; k < NA; k++) { PROF[k][j][0] += 0.0021 * (1 - j / 5); PROF[k][j][1] += 0.0012 * (1 - j / 5); } // dolna część nad tkaniną także u masywnych (koszulka z morfem budowy przebijała ściągacz z przodu)
-  const NR = ZEWN + 4, poz: number[] = [], uv: number[] = [], zeb: number[] = [], wew: number[] = [], rzx: number[] = [], si: number[] = [], sw: number[] = [], ind: number[] = []; const zrodla: [number, number, number][] = []; // 2.1.20: źródła delt morfów (koszulka, skóra, waga koszulki)
+  const NR = ZEWN + 4, poz: number[] = [], uv: number[] = [], zeb: number[] = [], wew: number[] = [], rzx: number[] = [], si: number[] = [], sw: number[] = [], ind: number[] = []; const wagiR: Map<number, number>[] = [], zrodla: [number, number, number][] = []; // 2.1.20: źródła delt morfów (koszulka, skóra, waga koszulki)
   const kostKosz = kosz.skeleton.bones, kostSkora = skora.skeleton.bones;
   const KSI = kosz.geometry.getAttribute("skinIndex"), KSW = kosz.geometry.getAttribute("skinWeight"), SSI = skora.geometry.getAttribute("skinIndex"), SSW = skora.geometry.getAttribute("skinWeight");
   const TK = plaskie(KP), TS = plaskie(SP);
@@ -203,9 +203,15 @@ export function geometriaKolnierzaSzyi(kosz: THREE.SkinnedMesh, skora: THREE.Ski
       if (tK > 0) { const vi = viK; for (let c = 0; c < 4; c++) { const b = vi >= 0 ? KSI.getComponent(vi, c) : 0, w = (vi >= 0 ? KSW.getComponent(vi, c) : c === 0 ? 1 : 0) * tK; if (w > 0) mw.set(b, (mw.get(b) ?? 0) + w); } }
       if (tK < 1) { const vi = viS; for (let c = 0; c < 4; c++) { const b = vi >= 0 ? Math.max(0, kostKosz.indexOf(kostSkora[SSI.getComponent(vi, c)])) : 0, w = (vi >= 0 ? SSW.getComponent(vi, c) : c === 0 ? 1 : 0) * (1 - tK); if (w > 0) mw.set(b, (mw.get(b) ?? 0) + w); } }
       zrodla.push([viK, viS, tK]);
-      { const top = [...mw].sort((p2, q2) => q2[1] - p2[1]).slice(0, 4), sm2 = top.reduce((s2, e2) => s2 + e2[1], 0) || 1; for (let c = 0; c < 4; c++) { si.push(top[c]?.[0] ?? 0); sw.push((top[c]?.[1] ?? 0) / sm2); } }
+      wagiR.push(mw);
     }
   }
+  // wagi kości równo wokół szyi: brane z najbliższego wierzchołka skakały z kierunku na kierunek, a przy innych skalach kości (kobiety: obojczyk × 0,8) robiły z dolnego brzegu ząbki; brzeg dekoltu koszulki dostaje te same wagi, więc leży zawsze pod ściągaczem
+  const cztery = (w: Map<number, number>, daj: (c: number, b: number, v: number) => void) => { const top = [...w].sort((p2, q2) => q2[1] - p2[1] || p2[0] - q2[0]).slice(0, 4), s2 = top.reduce((a, e2) => a + e2[1], 0) || 1; for (let c = 0; c < 4; c++) daj(c, top[c]?.[0] ?? 0, (top[c]?.[1] ?? 0) / s2); };
+  for (let it = 0; it < 3; it++) { const st = wagiR.slice(); for (let k = 0; k < NA; k++) for (let j = 0; j < NR; j++) { const m = new Map<number, number>(); for (let e = -4; e <= 4; e++) for (const [b, v] of st[((k + e + NA) % NA) * NR + j]) m.set(b, (m.get(b) ?? 0) + v / 9); wagiR[k * NR + j] = m; } for (let j = 0; j < NR; j++) wagiR[NA * NR + j] = wagiR[j]; }
+  for (const m of wagiR) cztery(m, (_c, b, v) => { si.push(b); sw.push(v); });
+  if (KSI && KSW) { for (let i = 0; i < KP.count; i++) { const x = KP.getX(i), y = KP.getY(i), z = KP.getZ(i), r = Math.hypot(x - cx, z - cz); if (y < 1.42 || r > 0.2) continue; const k = kat(x, z), d = Math.hypot(r - rB[k], y - yB[k]), bok = x / (r || 1), u = Math.max(0, Math.min(1, 1 - (d - 0.006) / (0.085 - 0.055 * bok * bok))), w = u * u * (3 - 2 * u); if (w < 0.02) continue; // szyja pochylona do przodu ciągnie tkaninę na 8 cm (na barkach 3) — inaczej pod kołnierzem robił się stopień
+      const m = new Map<number, number>(); for (const [b, v] of wagiR[k * NR]) m.set(b, v * w); for (let c = 0; c < 4; c++) { const v = KSW.getComponent(i, c) * (1 - w), b = KSI.getComponent(i, c); if (v > 0) m.set(b, (m.get(b) ?? 0) + v); } cztery(m, (c, b, v) => { KSI.setComponent(i, c, b); KSW.setComponent(i, c, v); }); } (KSI as THREE.BufferAttribute).needsUpdate = (KSW as THREE.BufferAttribute).needsUpdate = true; }
   for (let k = 0; k < NA; k++) for (let j = 0; j < NR - 1; j++) { const a = k * NR + j, b = (k + 1) * NR + j; ind.push(a, b, a + 1, b, b + 1, a + 1); }
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(poz, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute("aKzX", new THREE.Float32BufferAttribute(rzx, 1)); g.setAttribute("aZebro", new THREE.Float32BufferAttribute(zeb, 1)); g.setAttribute("aKzW", new THREE.Float32BufferAttribute(wew, 1));
@@ -220,7 +226,7 @@ export function geometriaKolnierzaSzyi(kosz: THREE.SkinnedMesh, skora: THREE.Ski
       if (nm.startsWith("e_") || dS[nm] == null || !mK[ik] || !mS[dS[nm]]) continue;
       const aK = mK[ik], aS = mS[dS[nm]], d = new Float32Array(zrodla.length * 3); let maks = 0;
       zrodla.forEach(([viK, viS, tK], i) => { for (let c = 0; c < 3; c++) { const v = (viK >= 0 ? aK.getComponent(viK, c) : 0) * tK + (viS >= 0 ? aS.getComponent(viS, c) : 0) * (1 - tK); d[i * 3 + c] = v; maks = Math.max(maks, Math.abs(v)); } });
-      for (let j = 0; j < NR; j++) for (let c = 0; c < 3; c++) { const a = Array.from({ length: NA }, (_, k) => d[(k * NR + j) * 3 + c]); fourier(a, 6); for (let k = 0; k <= NA; k++) d[(k * NR + j) * 3 + c] = a[k % NA]; }
+      for (let j = 0; j < NR; j++) for (let c = 0; c < 3; c++) { const a = Array.from({ length: NA }, (_, k) => d[(k * NR + j) * 3 + c]); fourier(a, nm === "kobieta" ? 4 : 6); for (let k = 0; k <= NA; k++) d[(k * NR + j) * 3 + c] = a[k % NA]; }
       if (maks > 1e-5) { nazwy.push(nm); morfy.push(new THREE.Float32BufferAttribute(d, 3)); }
     }
     if (morfy.length) { g.morphAttributes.position = morfy; g.morphTargetsRelative = kosz.geometry.morphTargetsRelative; g.userData.morfy = nazwy; } }
@@ -238,6 +244,11 @@ function prazek(): THREE.Texture | null {
   return (mapaPrazka = t);
 }
 
+/** Kołnierz w kształcie osoby: wagi budowy, wieku i płci z koszulki (co klatkę i zanim krój kołnierza policzy swój kształt). Postać podmienia `onBeforeRender` siatek na wspólny mikser — kołnierz zostawał wtedy męski i odstawał od szczupłych szyj. */
+export function zgrajKolnierz(ks: THREE.SkinnedMesh): void {
+  const ko = ks.userData.koszulka as THREE.SkinnedMesh | undefined, d = ko?.morphTargetDictionary, w = ko?.morphTargetInfluences, inf = ks.morphTargetInfluences, n = ks.morphTargetDictionary; if (!d || !w || !inf || !n) return;
+  for (const [k, i] of Object.entries(n)) { const j = d[k]; inf[i] = j != null ? w[j] : 0; }
+}
 /** Dokłada kołnierz 3D do postaci (raz). `kolor` — uniform koloru kołnierza z materiału koszulki (czytany co klatkę). */
 export function dodajKolnierzSzyi(g: THREE.Object3D, kosz: THREE.SkinnedMesh, skora: THREE.SkinnedMesh, kolor: { value: THREE.Color }, lekka: boolean): THREE.SkinnedMesh | null {
   if (g.getObjectByName("kolnierzSzyi2118")) return null;
@@ -249,8 +260,7 @@ export function dodajKolnierzSzyi(g: THREE.Object3D, kosz: THREE.SkinnedMesh, sk
   sm.castShadow = false; sm.receiveShadow = false;
   const nazwy = (geo.userData.morfy as string[] | undefined) ?? [];
   if (nazwy.length) { sm.morphTargetDictionary = Object.fromEntries(nazwy.map((n, i) => [n, i])); sm.morphTargetInfluences = new Array(nazwy.length).fill(0); }
-  sm.onBeforeRender = () => { (m.color as THREE.Color).copy(kolor.value);
-    if (nazwy.length) { const d = kosz.morphTargetDictionary, w = kosz.morphTargetInfluences, inf = sm.morphTargetInfluences!; if (d && w) for (let i = 0; i < nazwy.length; i++) { const j = d[nazwy[i]]; inf[i] = j != null ? w[j] : 0; } } }; // 2.1.20: wpływy z koszulki po nazwie (sylwetka, wiek)
+  sm.userData.koszulka = kosz; sm.onBeforeRender = () => { (m.color as THREE.Color).copy(kolor.value); zgrajKolnierz(sm); }; // 2.1.20: wpływy z koszulki po nazwie (sylwetka, wiek)
   // 2.1.18: wypełnienie między dekoltem siatki a ściągaczem (na barkach i z tyłu siatka MakeHuman kończy się daleko od szyi) —
   // w nadruku koszulki (ten sam rzut przód/tył co koszulka), prążek tylko na ściągaczu
   const mk = kosz.material as THREE.Material, wz = mk.userData.wzorRzut as { tex: THREE.Texture; rzut: THREE.Vector3 } | undefined, kolK = (mk as THREE.MeshStandardMaterial).color?.clone() ?? new THREE.Color(1, 1, 1);
