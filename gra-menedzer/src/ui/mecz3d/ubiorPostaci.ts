@@ -114,7 +114,7 @@ function strojeSd(k: KontekstPostaci, p: PamiecMeczu): NonNullable<PamiecMeczu["
  *  zasad drużyny (stałe z kadry / meczowe 1–18 wg protokołu w ligach ZPN), napis nad numerem wybrany przez zawodnika (przepisy
  *  szczebla, UEFA) i krój napisu drużyny. Hala i plaża — numer i nazwisko z protokołu sesji 3 (scena), tu nic. */
 function nadrukMeczowy(k: KontekstPostaci, p: PamiecMeczu): Pick<OpcjePostaci, "nr" | "krojNapisu"> & { nazwisko?: string } {
-  if (k.hala) return {};
+  if (k.hala) { const d = (k.sd === 0 ? k.m.dom : k.m.gosc) as { nazwa?: string; klubId: string }; return { krojNapisu: krojNaKoszulce((k.zawodnik ?? k.s.zawodnicy[k.id])?.dna, { klub: d.nazwa || d.klubId }) }; } // 2.2.0: jeden krój cyfr w drużynie także tu
   const nr = (p.numery ??= [undefined, undefined]);
   if (nr[k.sd] === undefined) {
     try { const d = k.sd === 0 ? k.m.dom : k.m.gosc; nr[k.sd] = numeryMeczowe(strojeSd(k, p)[k.sd]?.nadruki, d.start, d.lawka, (x) => k.s.zawodnicy[x]); } catch { nr[k.sd] = null; }
