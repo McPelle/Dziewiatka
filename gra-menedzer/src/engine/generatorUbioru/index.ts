@@ -84,6 +84,7 @@ export interface Ubior {
   bandaz: (BandazRak & { kolor: string; marka: null; widoczny: boolean }) | null;
   /** komin dozwolony TYLKO poza grą (ławka, rozgrzewka w mrozie) — na boisku zakaz (IFAB 2011) */ kominNaLawce?: boolean;
   /** getry (wariant), taśma, nagolenniki, buty — kompletMeczowy/getry.ts */ nogi?: NogiZawodnika;
+  /** 2.2.0: sędzia — getr gładki (bez ochraniacza i opaski), długie lajkry w chłodzie widoczne pod spodenkami */ sedzia?: true;
   /** numery/nazwiska drużyny wg szczebla (kompletMeczowy/nadruki.ts) — gdy znane z budowy stroju meczu */ nadruki?: NadrukiDruzyny;
   /** 2.2.0: maska ochronna po złamaniu nosa (nadaje scena z maskaZawodnika — zależy od dnia gry) */ maska?: import("./maska").MaskaOchronna | null;
   /** wierzch rezerwowego (parka/kurtka/przeciwdeszczowa/bluza/bezrękawnik, z herbem) albo znacznik na rozgrzewce */ wierzch: Wierzch | null;

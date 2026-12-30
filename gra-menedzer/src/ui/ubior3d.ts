@@ -155,13 +155,13 @@ export function warstwyPoUtworzeniu(rig: Rig | undefined, ub: Ubior) {
   const dl = ub.spodnieBramkarza ? "spodnie" : ub.lajkry?.dlugosc;
   if (!dl || dl === "krotkie" || dl === "udo") return; // 1.6.6: krótkie i do połowy uda kończą się równo z nogawką (cięcie z stworzModel)
   const kolor = (ub.spodnieBramkarza ?? ub.lajkry)!.kolor;
-  const ciecie = ciecieLajkr(dl, Math.round((rig.faza ?? 0) * 1e6)); // długość z DNA (faza ruchu = hasz osoby)
+  const ciecie = ciecieLajkr(ub.sedzia ? "spodnie" : dl, Math.round((rig.faza ?? 0) * 1e6)); // długość z DNA (faza ruchu = hasz osoby); 2.2.0: zawodnik — nigdy spod spodenek, sędzia w chłodzie — do kostki
   const c = new THREE.Color(kolor);
   rig.korzen.traverse((o) => {
     const sm = o as THREE.Mesh; if (!sm.isMesh) return;
     if (sm.userData.czesc === "Skora" || sm.userData.czesc === "SkoraLod") { const U = lajkryWSkorze(sm.material as THREE.Material); U.uLajk.value.copy(c); U.uCut.value = ciecie; }
     // 1.6.3: getr opuszczony/zrolowany — nad nim lajkry (długie do kostki), nie skóra łydki
-    if (sm.userData.czesc === "Getry") (sm.material as THREE.Material).userData.uLajG?.value.set(c.r, c.g, c.b, ciecie);
+    if (sm.userData.czesc === "Getry" && !getrZeSkory4k(rig)) /* 2.2.0: przy getrze z powierzchni nogi lajkry rysuje sama skóra — druga warstwa świeciła na szaro */ (sm.material as THREE.Material).userData.uLajG?.value.set(c.r, c.g, c.b, ciecie);
   });
 }
 
@@ -422,6 +422,7 @@ function getryKompletu(rig: Rig, ub: Ubior) {
     // P20b: wysokości pasów z płytki ochraniacza (silnik: pozycjeOpasek) — z bieżącym progiem zrolowanego getra postaci
     const poz = pozycjeOpasek(n, prog);
     U.uOpZ.value.set(ust(U.uOpN.value, U.uOpNK.value, op?.kolano ?? null, poz.kolano ?? 9), ust(U.uOpK.value, U.uOpKK.value, op?.kostka ?? null, poz.kostka));
+    if (ub.sedzia) { U.uNag.value.set(9, 9, 9, 9); U.uNagG.value = 0; U.uNagP.value.set(9, 0, 0, 0); U.uOpK.value.set(9, 9, 0, 0); U.uOpN.value.set(9, 9, 0, 0); U.uOpM.value.x = U.uOpM.value.y = 0; for (const st of sm.children.filter((c) => c.name === "opaskiP20b")) sm.remove(st); return; } // 2.2.0: gładki getr sędziego
     zalozOpaski(sm as THREE.SkinnedMesh, U, n, poz, z, (sm.material as THREE.Material).type === "MeshLambertMaterial");
 
   });

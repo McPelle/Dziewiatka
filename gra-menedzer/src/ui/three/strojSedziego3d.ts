@@ -87,11 +87,13 @@ export function zZimaSedziow<T extends { kompletSedziow: KompletSedziego }>(st: 
   return (zima ? { ...st, kompletSedziow: { ...st.kompletSedziow, zima } } : st) as T & { kompletSedziow: KompletSedziegoMeczu };
 }
 
+/** 2.2.0: kołnierz kompletu z opisu kroju kolegium — zapinany kołnierzyk albo ściągacz przy szyi, w kolorze dodatków. MODEL: wymiary. */
+export const kolnierzSedziego = (k: Pick<KompletSedziego, "kroj" | "dodatek">): string => `K1.${/kołnierzyk/.test(k.kroj) ? "2.21.55.2" : "0.13.0.0"}.0.0.0.0.0.0.${k.dodatek.replace("#", "").toLowerCase()}.000000.000000.000000`;
 /** Parametry stworzPostac() dla sędziego / asystenta związkowego. `dlugiRekaw` — z sceny (śnieg); ubiór zimowy kompletu meczu
  *  (zZimaSedziow) dokłada długi rękaw i rękawiczki w chłodzie. */
 export function parametrySedziego3d(k: KompletSedziegoMeczu, dlugiRekaw: boolean) {
   const z = k.zima;
-  return { koszulka: k.baza, dodatek: k.dodatek, wzor: k.wzor, spodenki: k.spodenki, getry: k.getry, skarpety: k.getryDetal?.kolor ?? k.getry, dlugiRekaw: dlugiRekaw || !!z?.dlugiRekaw, naszywka: true, producent: k.producent,
+  return { koszulka: k.baza, dodatek: k.dodatek, kolnierz: kolnierzSedziego(k), wzor: k.wzor, spodenki: k.spodenki, getry: k.getry, skarpety: k.getryDetal?.kolor ?? k.getry, dlugiRekaw: dlugiRekaw || !!z?.dlugiRekaw, naszywka: true, producent: k.producent,
     ...(z?.rekawiczki ? { rekawiczki: z.rekawiczki, rekawiceMarka: z.rekawiceMarka } : {}) } as const;
 }
 /** Parametry stworzPostac() dla klubowego asystenta (dres w barwie klubu, bez naszywki kolegium). */
