@@ -307,6 +307,16 @@ if (process.argv.includes("--kibice")) {
   const kz = await p.evaluate(() => { const q = window.__otoczenieNowejSceny?.stan?.().kibiceZBliska; return q ? { wariantow: q.wariantow, blad: q.blad ?? null } : null; }); console.log("kibice z bliska:", JSON.stringify(kz)); if (!kz?.wariantow || kz.blad) bledy.push("kibice z bliska: " + JSON.stringify(kz));
   console.log(bledy.length ? "BŁĘDY: " + JSON.stringify(bledy.slice(0, 5)) : "bez błędów strony"); await b.close(); srv.close(); process.exit(0);
 }
+// --frekwencja (2.2.0): ta sama kamera TV przy komplecie, połowie i 5% widzów, na profilach z FR_PROFILE (domyślnie słaby telefon i iPhone); liczba narysowanych
+// osób = liczba widzów × (miejsca 3D / pojemność). FR_PROC="100,50,5"
+if (process.argv.includes("--frekwencja")) {
+  for (const prof of (process.env.FR_PROFILE ?? "slaby,iphone17promax").split(",")) for (const pr of (process.env.FR_PROC ?? "100,50,5").split(",").map(Number)) { const poj = +(process.env.FR_POJ ?? 41600), wid = Math.round((poj * pr) / 100);
+    const t0 = Date.now(), { p, c } = await strona(`tempo=1&profil=${prof}&widzowie=${wid}`, UA17, { width: 960, height: 540 }, 1); const start = Date.now() - t0; await p.addStyleTag({ content: "body *{visibility:hidden!important} canvas{visibility:visible!important}" }); await p.evaluate(() => { window.__klatka = 1 / 60; }); await p.waitForTimeout(2500);
+    const q = await p.evaluate(() => { let s = [...window.__rdzen.narz.postacie.values()][0].g; while (s.parent) s = s.parent; let n = 0; const l = []; s.traverse((o) => { if (o.isInstancedMesh && /^kibice:/.test(o.name)) { n += o.instanceMatrix.count; l.push(o.name.slice(7) + "=" + o.instanceMatrix.count); } }); const k = window.__mecz.s.kluby[window.__mecz.m.dom.klubId]; return { n, trybuny: l.join(" "), klub: k?.nazwa, poj: k?.pojemnosc }; });
+    for (const [n, k] of [["tv", { poz: [0, 24, 58], cel: [0, 3, -12], fov: 62 }], ["bramka", { poz: [6, 22, 56], cel: [-52, 4, -6], fov: 44 }], ["glowna", { poz: [0, 24, -58], cel: [0, 3, 12], fov: 62 }]]) { await p.evaluate((k) => { window.__rdzen.narz.kamera = k; window.__klatka = 1 / 120; }, k); await p.waitForTimeout(1500); await p.evaluate(() => { window.__klatka = 0; }); await p.waitForTimeout(300);
+      const f = path.join(WYJ, `frekwencja_${prof}_${pr}_${n}.jpg`); await p.screenshot({ path: f, type: "jpeg", quality: 86 }); console.log("zrzut", path.basename(f), JSON.stringify({ widzowie: wid, narysowani: q.n, ...q, startMs: start, trojkaty: await p.evaluate(() => window.__rdzen.narz.pomiar?.trojkaty) })); } await c.close(); }
+  console.log(bledy.length ? "BŁĘDY: " + JSON.stringify(bledy.slice(0, 5)) : "bez błędów strony"); await b.close(); srv.close(); process.exit(0);
+}
 // --akcje [--czesc a|b|c|d|e] (2.2.0): akcje kibiców i służb wymuszone danymi silnika na obiekcie meczu (transparent, race i pirotechnicy, dron, balony,
 // kukła, dach, wtargnięcie, zadyma z armatką — derby; ręczna tabliczka — poziom 4; akredytacje — #puchar) + liczby rysowania przed i w trakcie
 if (process.argv.includes("--akcje")) {

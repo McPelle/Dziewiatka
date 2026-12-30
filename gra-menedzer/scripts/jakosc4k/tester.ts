@@ -65,9 +65,9 @@ export function sprawdzenieJakosci4k(): [boolean, string][] {
   ok(mapaCieni(PARAMETRY.ultra, 2048, 16384) === 4096 && mapaCieni(PARAMETRY.ultra, 1024, 16384) === 2048 && mapaCieni(PARAMETRY.ultra, 2048, 2048) === 2048, "cienie 4K: mapa ×2 (do 4096, w limicie GPU; auto-jakość meczu dalej schodzi)");
   ok(mapaCieni(PARAMETRY.wysoki, 2048) === 2048 && mapaCieni(PARAMETRY.sredni, 2048) === 1024 && mapaCieni(PARAMETRY.slaby, 1024) === 1024, "cienie: wysoki jak dotąd, średni do 1024");
   ok(probkiMsaa(PARAMETRY.ultra, 3) === 2 && probkiMsaa(PARAMETRY.ultra, 2) === 4 && probkiMsaa(PARAMETRY.wysoki, 2) === 4 && probkiMsaa(PARAMETRY.slaby, 1) === 0, "MSAA: 4 próbki jak dotąd, 4K przy natywnym 3× — 2 (gęstość pikseli wygładza)");
-  ok(tlumProfilu(PARAMETRY.ultra, true).maks === 9000 && tlumProfilu(PARAMETRY.ultra, true).budzet3d === 0, "tłum w lekkiej grafice jak dotąd (9000 sylwetek, bez kibiców 3D)");
-  ok(tlumProfilu(PARAMETRY.wysoki, false).maks === 32000 && tlumProfilu(PARAMETRY.sredni, false).maks === 22000 && tlumProfilu(PARAMETRY.wysoki, false).pelneDo === 40 && tlumProfilu(PARAMETRY.wysoki, false).budzet3d === 700, "tłum wysoki/średni: 32 000 sylwetek (sesja 7: 22 000 przerzedzało 80% Bułgarskiej do 51% miejsc), kibice 3D do 40 m, 700 na klatkę");
-  ok(tlumProfilu(PARAMETRY.ultra, false).maks > 22000 && tlumProfilu(PARAMETRY.ultra, false).pelneDo === 60 && tlumProfilu(PARAMETRY.ultra, false).budzet3d === 1400, "tłum 4K: 32 000 sylwetek, kibice 3D do 60 m, 1400 na klatkę");
+  ok(tlumProfilu(PARAMETRY.ultra, true).maks >= 43000 && tlumProfilu(PARAMETRY.ultra, true).budzet3d === 0, "tłum w lekkiej grafice: komplet Bułgarskiej bez przerzedzania (2.2.0), bez kibiców 3D");
+  ok(tlumProfilu(PARAMETRY.wysoki, false).maks >= 100000 && tlumProfilu(PARAMETRY.sredni, false).maks >= 58000 && tlumProfilu(PARAMETRY.wysoki, false).pelneDo === 40 && tlumProfilu(PARAMETRY.wysoki, false).budzet3d === 700, "tłum wysoki/średni: komplet każdego stadionu / Narodowego (22 000 przerzedzało trybuny do połowy), kibice 3D do 40 m, 700 na klatkę");
+  ok(tlumProfilu(PARAMETRY.ultra, false).maks > 22000 && tlumProfilu(PARAMETRY.ultra, false).pelneDo === 60 && tlumProfilu(PARAMETRY.ultra, false).budzet3d === 1400, "tłum 4K: komplet każdego stadionu, kibice 3D do 60 m, 1400 na klatkę");
   // 5. budżet pamięci
   const B = new BudzetTekstur(100 * 1048576);
   const a = B.zarejestruj(bajtyTekstury(2048, 2048), "murawa", "mecz"), b = B.zarejestruj(bajtyTekstury(1024, 1024), "baner", "mecz");
