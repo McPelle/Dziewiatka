@@ -383,6 +383,9 @@ export const LATY = {
     { opis: "bryła odzieży: komórki mapy pod liczbami zamiast napisów", szukaj: "mapa = new Map<string, number[]>(), kl = (a: number, b: number, c: number) => `${a},${b},${c}`;", zamien: "mapa = new Map<number, number[]>(), kl = (a: number, b: number, c: number) => ((a + 512) * 1024 + b + 512) * 1024 + c + 512;" },
     { opis: "szybkie wczytanie: import", szukaj: 'import { czesciSiatki } from "./wyglad3d2110";', zamien: `import { czesciSiatki } from "./wyglad3d2110";\nimport { przesuniecieOsoby } from ${JSON.stringify(SZYBKO)};` },
   ],
+  "src/ui/three/bielizna3d.ts": [ // błąd także w obecnej grze: na słabym telefonie bielizna ma materiał Lambert, a tam nie ma zmiennej totalDiffuse — shader się nie kompilował
+    { opis: "lamówka bielizny: ten sam kolor w każdym rodzaju materiału", szukaj: "outgoingLight = totalDiffuse;", zamien: "outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse;" },
+  ],
   "src/ui/three/zywaNawierzchnia/zywaNawierzchnia.ts": [ // na telefonie 5 cm na piksel zamiast 3,5 cm: 10 MB zamiast 24 MB karty i drugie tyle programu
     { opis: "pamięć karty: mapa śladów na murawie", szukaj: "pias || park ? 2048 : 3072, {", zamien: "pias || park ? 2048 : naTelefonie(3072, 2048), {" },
     { opis: "pamięć karty: mapa śladów, import", szukaj: 'import type { Rig } from "../pilkarzModel";', zamien: `import type { Rig } from "../pilkarzModel";\nimport { naTelefonie } from ${JSON.stringify(PAMIEC_KARTY)};` },
