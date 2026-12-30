@@ -1,19 +1,12 @@
 [
  {
-  "miejscowosc": "'38",
-  "rodzaj": "osiedle",
-  "klub": "Stal Stalowa Wola",
-  "napis": "STALÓWKA / '38 / PŁAWO",
-  "zrodlo": "https://www.kibice.net/galeria/1204-stal-stalowa-wola-wisloka-debica.html",
-  "rok": 2022
- },
- {
   "miejscowosc": "1000-LECIA",
   "rodzaj": "osiedle",
   "klub": "Wisła Kraków",
   "napis": "1000-LECIA / ZAWSZE WIERNE",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "1000-LECIE",
@@ -21,7 +14,8 @@
   "klub": "Ruch Chorzów",
   "napis": "1000-LECIE",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "ALBERTYŃSKIE",
@@ -29,7 +23,8 @@
   "klub": "Wisła Kraków",
   "napis": "NA PRZEKÓR TYM WSZYSTKIM, KTÓRZY SIĘ OBRAZILI / ALBERTYŃSKIE",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "BARANÓWKA",
@@ -40,12 +35,21 @@
   "rok": 2022
  },
  {
+  "miejscowosc": "Barcin",
+  "rodzaj": "miasto",
+  "klub": "Zawisza Bydgoszcz",
+  "napis": "W TWIERDZY ZAWISZY MIEŚCIE ZWANYM / BARCIN / TU LUDZIE HONORU TRZYMAJĄ WSZYSTKO W GARŚCI",
+  "zrodlo": "https://www.kibice.net/galeria/1325-pp-zawisza-bydgoszcz-lech-poznan.html",
+  "rok": 2023
+ },
+ {
   "miejscowosc": "Barczewo",
   "rodzaj": "miasto",
   "klub": "Stomil Olsztyn",
   "napis": "ULTRAS / STOMIL / BARCZEWO",
   "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Barczewo",
@@ -53,7 +57,8 @@
   "klub": "Stomil Olsztyn",
   "napis": "BARCZEWO",
   "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "BATORY",
@@ -61,7 +66,16 @@
   "klub": "Ruch Chorzów",
   "napis": "BATORY",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
+ },
+ {
+  "miejscowosc": "Berdechów",
+  "rodzaj": "miasto",
+  "klub": "Kolejarz Stróże",
+  "napis": "CO BY SIĘ NIE DZIAŁO / BERDECHÓW / JA ZA BRATEM MUREM STANĘ",
+  "zrodlo": "https://www.kibice.net/galeria/1124-kolejarz-stroze-grybovia-grybow.html",
+  "rok": 2020
  },
  {
   "miejscowosc": "Biała Piska",
@@ -69,7 +83,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "MAZURY = LECHIA / BIAŁA PISKA",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Bieżanów",
@@ -77,7 +92,8 @@
   "klub": "Wisła Kraków",
   "napis": "BIEŻANÓW",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Bieżanów",
@@ -85,7 +101,8 @@
   "klub": "Wisła Kraków",
   "napis": "BIEŻANÓW",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Bieżanów",
@@ -93,7 +110,8 @@
   "klub": "Wisła Kraków",
   "napis": "BIEŻANÓW",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Biskupiec",
@@ -101,7 +119,32 @@
   "klub": "Stomil Olsztyn",
   "napis": "DUMA NASZYCH SERC / STOMIL OLSZTYN / WNM BISKUPIEC",
   "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
+ },
+ {
+  "miejscowosc": "Błonie",
+  "rodzaj": "osiedle",
+  "klub": "Zawisza Bydgoszcz",
+  "napis": "BŁONIE",
+  "zrodlo": "https://www.kibice.net/galeria/1325-pp-zawisza-bydgoszcz-lech-poznan.html",
+  "rok": 2023
+ },
+ {
+  "miejscowosc": "Błonie",
+  "rodzaj": "osiedle",
+  "klub": "Zawisza Bydgoszcz",
+  "napis": "JESZCZE NIERAZ O NAS USŁYSZYCIE / Błonie Fans / Z ZAWISZĄ NA CAŁE ŻYCIE",
+  "zrodlo": "https://www.kibice.net/galeria/1424-pp-zawisza-bydgoszcz-wisla-krakow.html",
+  "rok": 2025
+ },
+ {
+  "miejscowosc": "Bobrowa",
+  "rodzaj": "miasto",
+  "klub": "Wisłoka Dębica",
+  "napis": "BOBROWA",
+  "zrodlo": "https://www.kibice.net/galeria/1204-stal-stalowa-wola-wisloka-debica.html",
+  "rok": 2022
  },
  {
   "miejscowosc": "Bochnia",
@@ -109,7 +152,8 @@
   "klub": "Wisła Kraków",
   "napis": "BOCHNIA",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Bochnia",
@@ -117,7 +161,8 @@
   "klub": "Wisła Kraków",
   "napis": "TS WISŁA BOCHNIA",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Bochnia",
@@ -125,7 +170,8 @@
   "klub": "Wisła Kraków",
   "napis": "BOCHNIA",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Bolesławiec",
@@ -149,7 +195,8 @@
   "klub": "Wisła Kraków",
   "napis": "BRONOWICE",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Bronowice",
@@ -157,7 +204,8 @@
   "klub": "Wisła Kraków",
   "napis": "WISŁA KRAKÓW BRONOWICE",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Brzeg",
@@ -173,7 +221,8 @@
   "klub": "Wisła Kraków",
   "napis": "BRZESZCZE",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Brzeszcze",
@@ -181,7 +230,8 @@
   "klub": "Wisła Kraków",
   "napis": "BRZESZCZE",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "BUROWIEC",
@@ -189,7 +239,8 @@
   "klub": "Ruch Chorzów",
   "napis": "BUROWIEC",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Bykowina",
@@ -197,7 +248,8 @@
   "klub": "Ruch Chorzów",
   "napis": "Bykowina",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Bytów",
@@ -205,7 +257,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "BYTÓW / BIAŁO-ZIELONA STREFA",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Centrum",
@@ -229,7 +282,8 @@
   "klub": "Ruch Chorzów",
   "napis": "CHEBZIE",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Chełm",
@@ -237,7 +291,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "W ŚWIECIE BARANÓW JESTEŚMY WILKAMI / Chełm",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Chełm",
@@ -245,7 +300,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "FORZA CHEŁM",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Chełm",
@@ -253,7 +309,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "CHEŁM",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Chełm",
@@ -261,7 +318,8 @@
   "klub": "Widzew Łódź",
   "napis": "ELITA CHEŁMA / WIERNI TYLKO TOBIE",
   "zrodlo": "https://www.widzewtomy.net/flagi/",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Chełmno",
@@ -269,7 +327,8 @@
   "klub": "Arka Gdynia",
   "napis": "FANATYCY GDYŃSKIEJ ARKI / CHEŁMNO",
   "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Chicago (USA)",
@@ -285,7 +344,8 @@
   "klub": "Tarnovia Tarnów",
   "napis": "TARNOVIA FC CHICAGO",
   "zrodlo": "https://www.kibice.net/galeria/1039-tarnovia-tarnow-okocimski-brzesko.html",
-  "rok": 2019
+  "rok": 2019,
+  "uwaga": "dawniej, do potwierdzenia"
  },
  {
   "miejscowosc": "Chicago (USA)",
@@ -293,7 +353,8 @@
   "klub": "Wisła Kraków",
   "napis": "FAN CLUB CHICAGO",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Chojnice",
@@ -301,7 +362,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "LECHIA GDAŃSK / CHOJNICE",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Chojnice",
@@ -320,12 +382,21 @@
   "rok": 2025
  },
  {
+  "miejscowosc": "Chojny",
+  "rodzaj": "osiedle",
+  "klub": "ŁKS Łódź",
+  "napis": "CHOJNY - RUDA - KURAK - ROKICIE / DZIELNICA GÓRNA",
+  "zrodlo": "https://www.kibice.net/galeria/1337-lks-lodz-widzew-lodz.html",
+  "rok": 2024
+ },
+ {
   "miejscowosc": "Cholerzyn",
   "rodzaj": "miasto",
   "klub": "Wisła Kraków",
   "napis": "CHOLERZYN / TS WISŁA",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Chorzów Stary",
@@ -333,7 +404,8 @@
   "klub": "Ruch Chorzów",
   "napis": "Chorzów Stary",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "CHORZÓW STARY",
@@ -341,7 +413,8 @@
   "klub": "Ruch Chorzów",
   "napis": "Zawsze wierny / CHORZÓW STARY",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Chrzanów",
@@ -349,7 +422,8 @@
   "klub": "Wisła Kraków",
   "napis": "CHRZANÓW / ULTRAS",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Chrzanów",
@@ -357,7 +431,8 @@
   "klub": "Wisła Kraków",
   "napis": "CHRZANÓW",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Chrzanów",
@@ -365,7 +440,8 @@
   "klub": "Wisła Kraków",
   "napis": "CHRZANÓW",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Chylonia",
@@ -373,7 +449,8 @@
   "klub": "Arka Gdynia",
   "napis": "CHYLONIA 100% ARKA",
   "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Chylonia",
@@ -381,7 +458,8 @@
   "klub": "Arka Gdynia",
   "napis": "ARKA / CHYLONIA",
   "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Chylonia",
@@ -389,7 +467,8 @@
   "klub": "Arka Gdynia",
   "napis": "CHYLONIA",
   "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Ciechanów",
@@ -397,7 +476,8 @@
   "klub": "Widzew Łódź",
   "napis": "CIECHANÓW",
   "zrodlo": "https://www.widzewtomy.net/flagi/",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Cieplice",
@@ -413,7 +493,8 @@
   "klub": "Arka Gdynia",
   "napis": "CISOWA",
   "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Cisowa",
@@ -421,7 +502,8 @@
   "klub": "Arka Gdynia",
   "napis": "Cisowa",
   "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Cisowa",
@@ -429,7 +511,8 @@
   "klub": "Arka Gdynia",
   "napis": "ARKA GDYNIA CISOWA",
   "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Czarnków",
@@ -469,7 +552,8 @@
   "klub": "Ruch Chorzów",
   "napis": "CZERWIONKA / TO WŁAŚNIE MY JESTEŚMY DUMĄ TEGO MIASTA...",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Czyżyny",
@@ -477,7 +561,8 @@
   "klub": "Wisła Kraków",
   "napis": "CZYŻYNY",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Dajtki",
@@ -485,7 +570,8 @@
   "klub": "Stomil Olsztyn",
   "napis": "DAJTKI",
   "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "DĄBROWA",
@@ -493,7 +579,8 @@
   "klub": "Arka Gdynia",
   "napis": "DĄBROWA",
   "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Dobczyce",
@@ -501,7 +588,8 @@
   "klub": "Wisła Kraków",
   "napis": "TS / DOBCZYCE / WISŁA",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Dobre",
@@ -509,7 +597,8 @@
   "klub": "Ruch Chorzów",
   "napis": "WSZYSTKO CO DOBRE KOJARZY SIĘ Z RUCHEM / MYSZKOWIANIE",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Dobre Miasto",
@@ -517,7 +606,8 @@
   "klub": "Stomil Olsztyn",
   "napis": "W NASZYCH ŻYŁACH BŁĘKIT ORAZ BIEL / DOBRE MIASTO",
   "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Dobre Miasto",
@@ -525,7 +615,8 @@
   "klub": "Stomil Olsztyn",
   "napis": "STOMIL OLSZTYN DOBRE MIASTO",
   "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Dobrowo",
@@ -533,7 +624,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "LECHIA GDAŃSK FAN CLUB / DOBROWO",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "DOLNE MIASTO",
@@ -541,7 +633,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "BKS 1945 LECHIA GDAŃSK / DOLNE MIASTO / NA ZAWSZE WIERNI",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Drezdenko",
@@ -549,7 +642,8 @@
   "klub": "Widzew Łódź",
   "napis": "DREZDENKO / ZAWSZE Z WIDZEWEM",
   "zrodlo": "https://www.widzewtomy.net/flagi/",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Dywity",
@@ -557,7 +651,8 @@
   "klub": "Stomil Olsztyn",
   "napis": "DYWITY",
   "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Dzierzgoń",
@@ -565,7 +660,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "WYCHOWANI NA ZIEMIACH POWIŚLA / DZIERZGOŃ / TYLKO LECHIA W NASZYCH MYŚLACH",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "DZIERZKÓW GLINICE",
@@ -581,7 +677,8 @@
   "klub": "Ruch Chorzów",
   "napis": "NIE LICZY SIĘ ODLEGŁOŚĆ / DZIERŻONIÓW / LICZY SIĘ FANATYZM",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "EJSMOND PARK",
@@ -589,7 +686,8 @@
   "klub": "Arka Gdynia",
   "napis": "EJSMOND PARK",
   "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Frombork",
@@ -597,7 +695,16 @@
   "klub": "Lechia Gdańsk",
   "napis": "HOOLIGANS / FROMBORK / ZAWSZE Z LECHIĄ",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
+ },
+ {
+  "miejscowosc": "Fyrtel Północ",
+  "rodzaj": "osiedle",
+  "klub": "Lech Poznań",
+  "napis": "Fyrtel Północ",
+  "zrodlo": "https://www.kibice.net/galeria/1325-pp-zawisza-bydgoszcz-lech-poznan.html",
+  "rok": 2023
  },
  {
   "miejscowosc": "Gdynia",
@@ -605,7 +712,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "GDYNIA / LECHIA NASZYM KLUBEM",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Gdynia",
@@ -613,7 +721,8 @@
   "klub": "Wisła Kraków",
   "napis": "GDYNIA / SERCA WIŚLE SWE ODDAMY",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Gietrzwałd",
@@ -621,7 +730,8 @@
   "klub": "Stomil Olsztyn",
   "napis": "STOMIL / GIETRZWAŁD",
   "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Gliwice",
@@ -645,7 +755,24 @@
   "klub": "Pogoń Szczecin",
   "napis": "GOLENIÓW / FAN CLUB",
   "zrodlo": "https://www.pogononline.pl/index.php/galeria/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
+ },
+ {
+  "miejscowosc": "Gostynin",
+  "rodzaj": "miasto",
+  "klub": "Wisła Płock",
+  "napis": "GOSTYNIN",
+  "zrodlo": "https://www.kibice.net/galeria/1248-widzew-lodz-wisla-plock.html",
+  "rok": 2022
+ },
+ {
+  "miejscowosc": "Gostyń",
+  "rodzaj": "miasto",
+  "klub": "Lech Poznań",
+  "napis": "GOSTYŃ / KOLEJORZ",
+  "zrodlo": "https://www.kibice.net/galeria/1325-pp-zawisza-bydgoszcz-lech-poznan.html",
+  "rok": 2023
  },
  {
   "miejscowosc": "GÓRKA",
@@ -653,7 +780,8 @@
   "klub": "Arka Gdynia",
   "napis": "GDYŃSKA / GÓRKA / ZAWSZE Z WAMI",
   "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "GÓRKA",
@@ -661,7 +789,8 @@
   "klub": "Arka Gdynia",
   "napis": "GDYŃSKA / GÓRKA / ZAWSZE Z WAMI",
   "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Grochów",
@@ -677,7 +806,8 @@
   "klub": "Arka Gdynia",
   "napis": "AG / GROSSETO ITALIA",
   "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Grójec",
@@ -693,7 +823,8 @@
   "klub": "Pogoń Szczecin",
   "napis": "FAN CLUB GRYFINO",
   "zrodlo": "https://www.pogononline.pl/index.php/galeria/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "GRZEGÓRZKI",
@@ -701,7 +832,8 @@
   "klub": "Wisła Kraków",
   "napis": "GRZEGÓRZKI",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Hamburg (Niemcy)",
@@ -709,7 +841,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "KLUB PRZYJACIÓŁ / LECHII-GDAŃSK / HAMBURG",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Hamburg (Niemcy)",
@@ -717,7 +850,8 @@
   "klub": "Stomil Olsztyn",
   "napis": "Hamburg / STOMIL OLSZTYN",
   "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Hamburg (Niemcy)",
@@ -725,7 +859,8 @@
   "klub": "Stomil Olsztyn",
   "napis": "Hamburg",
   "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Hel",
@@ -733,7 +868,8 @@
   "klub": "Arka Gdynia",
   "napis": "DUMNI PO ZWYCIĘSTWIE / ARKA F.C. HEL / WIERNI PO PORAŻCE",
   "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Iława",
@@ -741,7 +877,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "IŁAWA",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Imielin",
@@ -749,7 +886,8 @@
   "klub": "Ruch Chorzów",
   "napis": "IMIELIN",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Inowrocław",
@@ -768,12 +906,21 @@
   "rok": 2024
  },
  {
+  "miejscowosc": "Inowrocław",
+  "rodzaj": "miasto",
+  "klub": "Zawisza Bydgoszcz",
+  "napis": "ZAWISZA FAN CLUB / INOWROCŁAW",
+  "zrodlo": "https://www.kibice.net/galeria/1325-pp-zawisza-bydgoszcz-lech-poznan.html",
+  "rok": 2023
+ },
+ {
   "miejscowosc": "JANOVO",
   "rodzaj": "osiedle",
   "klub": "Lechia Gdańsk",
   "napis": "JANOVO",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Jaroszowiec",
@@ -781,7 +928,8 @@
   "klub": "Wisła Kraków",
   "napis": "JAROSZOWIEC",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Jaroty",
@@ -789,7 +937,8 @@
   "klub": "Stomil Olsztyn",
   "napis": "STOMIL / JAROTY",
   "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Jastrzębia",
@@ -805,7 +954,8 @@
   "klub": "Ruch Chorzów",
   "napis": "JAWORZNO",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Jaworzno",
@@ -813,7 +963,8 @@
   "klub": "Ruch Chorzów",
   "napis": "PRZED NAMI NIE BYŁO NIC / JAWORZNO",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Jaworzno",
@@ -821,7 +972,8 @@
   "klub": "Wisła Kraków",
   "napis": "JEDNOŚĆ, WIERNOŚĆ I CHARAKTER / JAWORZNO",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "JEDNO OSIEDLE",
@@ -837,7 +989,8 @@
   "klub": "Widzew Łódź",
   "napis": "KALISZFORNIA / WIDZEW / HOLLYŁÓDŹ",
   "zrodlo": "https://www.widzewtomy.net/flagi/",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "KAMIENNA GÓRA",
@@ -845,7 +998,8 @@
   "klub": "Arka Gdynia",
   "napis": "KAMIENNA GÓRA",
   "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Kamień Pomorski",
@@ -853,7 +1007,8 @@
   "klub": "Pogoń Szczecin",
   "napis": "FAN CLUB / POGOŃ / KAMIEŃ POMORSKI",
   "zrodlo": "https://www.pogononline.pl/index.php/galeria/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Kartuzy",
@@ -861,7 +1016,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "KARTUSKA LECHIA",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Kartuzy",
@@ -869,7 +1025,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "LECHIA GDAŃSK / FC KARTUZY ON TOUR",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Kartuzy",
@@ -877,7 +1034,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "KARTUZY",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Karwiny",
@@ -885,7 +1043,8 @@
   "klub": "Arka Gdynia",
   "napis": "ARKA GDYNIA / KARWINY",
   "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Karwiny",
@@ -893,7 +1052,8 @@
   "klub": "Arka Gdynia",
   "napis": "Arka Gdynia Karwiny",
   "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Katowice",
@@ -901,7 +1061,8 @@
   "klub": "Ruch Chorzów",
   "napis": "BYLIŚMY, JESTEŚMY, BĘDZIEMY... / KATOWICE / ...ZAWSZE Z RUCHEM",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Katowice",
@@ -909,7 +1070,8 @@
   "klub": "Ruch Chorzów",
   "napis": "NIEBIESKIE KATOWICE / WSZYSTKIE DZIELNICE!",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Kazimierz",
@@ -917,7 +1079,8 @@
   "klub": "Wisła Kraków",
   "napis": "KAZIMIERZ / OD PONAD 30 LAT ZAWSZE WIERNI I ODDANI",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "KAZIMIERZA WIELKIEGO",
@@ -941,7 +1104,8 @@
   "klub": "Ruch Chorzów",
   "napis": "ŚWIAT BEZ RUCHU TO CHAOS / KĘTY",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Kęty",
@@ -949,7 +1113,8 @@
   "klub": "Ruch Chorzów",
   "napis": "ŻYCIE BEZ RUCHU TO CHAOS / KĘTY / NASZE ŻYCIE JEST NIEBIESKIE",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Kęty",
@@ -957,7 +1122,8 @@
   "klub": "Ruch Chorzów",
   "napis": "KĘTY / ON TOUR",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Kieźliny",
@@ -965,7 +1131,8 @@
   "klub": "Stomil Olsztyn",
   "napis": "STOMIL OLSZTYN / KIEŹLINY / STOMIL 1945",
   "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "KLEPARZ",
@@ -973,7 +1140,8 @@
   "klub": "Wisła Kraków",
   "napis": "KLEPARZ",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Klimzowiec",
@@ -981,7 +1149,8 @@
   "klub": "Ruch Chorzów",
   "napis": "KLIMZOWIEC",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Kłaj",
@@ -989,7 +1158,8 @@
   "klub": "Wisła Kraków",
   "napis": "TS WISŁA KŁAJ",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Knurów",
@@ -1013,7 +1183,8 @@
   "klub": "Widzew Łódź",
   "napis": "KOLUSZKI / TYLKO WIDZEW",
   "zrodlo": "https://www.widzewtomy.net/flagi/",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "KOSOCICE",
@@ -1021,7 +1192,8 @@
   "klub": "Wisła Kraków",
   "napis": "KOSOCICE",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Koszęcin",
@@ -1029,7 +1201,8 @@
   "klub": "Ruch Chorzów",
   "napis": "KOSZĘCIN / KS RUCH",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "KOSZUTKA",
@@ -1037,7 +1210,8 @@
   "klub": "Ruch Chorzów",
   "napis": "KOSZUTKA",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Kościan",
@@ -1053,7 +1227,8 @@
   "klub": "Arka Gdynia",
   "napis": "KOŚCIERZYNA",
   "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Kościerzyna",
@@ -1061,7 +1236,8 @@
   "klub": "Arka Gdynia",
   "napis": "KOŚCIERZYNA",
   "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Kościerzyna",
@@ -1069,7 +1245,8 @@
   "klub": "Arka Gdynia",
   "napis": "KOŚCIERSKA ARKA BRYGADA",
   "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Kościerzyna",
@@ -1077,7 +1254,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "KOŚCIERZYNA / KOŚCIERSCY LECHIŚCI ON TOUR",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Kościerzyna",
@@ -1085,7 +1263,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "KOŚCIERZYNA DZIEMIANY / STARA GWARDIA",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "KS",
@@ -1093,7 +1272,8 @@
   "klub": "Ruch Chorzów",
   "napis": "ŁAWKI / KS RUCH WIELKIE HAJDUKI",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "KS RUCH CHORZÓW BYTKÓW",
@@ -1101,7 +1281,8 @@
   "klub": "Ruch Chorzów",
   "napis": "KS RUCH CHORZÓW BYTKÓW",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Kwidzyn",
@@ -1109,7 +1290,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "LECHIA KWIDZYN",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "L G",
@@ -1117,7 +1299,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "L G / ŻABIANKA",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "LECHIA",
@@ -1125,7 +1308,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "NADMORSKA DZIELNICA / LECHIA",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "LECHIA",
@@ -1133,7 +1317,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "LECHIA / SUCHANINO",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "LECHIA GDAŃSK KAMIONKA",
@@ -1141,7 +1326,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "LECHIA GDAŃSK KAMIONKA",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "LECHIA KARWINY",
@@ -1149,7 +1335,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "LECHIA KARWINY",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Leszno",
@@ -1165,7 +1352,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "TU NA ZAWSZE BĘDZIE / LEŹNO / BIAŁO-ZIELONA STREFA",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Lędziny",
@@ -1173,7 +1361,8 @@
   "klub": "Ruch Chorzów",
   "napis": "LĘDZINY",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Lędziny",
@@ -1181,7 +1370,8 @@
   "klub": "Ruch Chorzów",
   "napis": "LĘDZINY BIERUŃ",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Libiąż",
@@ -1189,7 +1379,8 @@
   "klub": "Wisła Kraków",
   "napis": "LIBIĄŻ",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Lidzbark Warmiński",
@@ -1197,7 +1388,8 @@
   "klub": "Stomil Olsztyn",
   "napis": "STOMIL OLSZTYN / LIDZBARK WARMIŃSKI / MAŁE MIASTO — WIELKA WIARA",
   "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "LIPINY",
@@ -1205,7 +1397,8 @@
   "klub": "Ruch Chorzów",
   "napis": "CIEMNA STRONA MIASTA / LIPINY",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Lisewo",
@@ -1213,7 +1406,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "LISEWO / MAMY LECHIĘ I SWOJE ŻYCIE",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Londyn (Wielka Brytania)",
@@ -1221,7 +1415,8 @@
   "klub": "Wisła Kraków",
   "napis": "WISŁA KRAKÓW / LONDYN",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Lubniewice",
@@ -1245,7 +1440,8 @@
   "klub": "Ruch Chorzów",
   "napis": "ŁAGIEWNIKI / ŚLĄSKIE",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Łask",
@@ -1253,7 +1449,8 @@
   "klub": "Widzew Łódź",
   "napis": "CAŁE NASZE ŻYCIE / WIDZEW ŁÓDŹ / FC ŁASK",
   "zrodlo": "https://www.widzewtomy.net/flagi/",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Łaziska",
@@ -1261,7 +1458,8 @@
   "klub": "Ruch Chorzów",
   "napis": "CHORY NA DWA KOLORY / NIEBIESKIE ŁAZISKA",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Łaziska",
@@ -1269,7 +1467,8 @@
   "klub": "Ruch Chorzów",
   "napis": "BYŁO NAS WIELU... ZOSTALI NAJWIERNIEJSI / MIKOŁÓW ŁAZISKA / FANATYZMU NIE MA KOŃCA",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Łęgowo",
@@ -1277,7 +1476,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "ULTRAS ŁĘGOWO",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Łęgowo",
@@ -1285,7 +1485,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "ŁĘGOWO / BO TYLKO LECHIA W ŻYCIU MA SENS",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Łomżyca",
@@ -1301,7 +1502,16 @@
   "klub": "Widzew Łódź",
   "napis": "WIDZEWSKIE IMPERIUM / CZERWONO-BIAŁO-CZERWONY ŁOWICZ",
   "zrodlo": "https://www.widzewtomy.net/flagi/",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
+ },
+ {
+  "miejscowosc": "Maków Podhalański",
+  "rodzaj": "miasto",
+  "klub": "Cracovia",
+  "napis": "MAKÓW PODHALAŃSKI",
+  "zrodlo": "https://www.kibice.net/galeria/1245-gks-tychy-wisla-krakow.html",
+  "rok": 2022
  },
  {
   "miejscowosc": "Malbork",
@@ -1309,7 +1519,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "MALBORSCY LECHIŚCI",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Malbork",
@@ -1317,7 +1528,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "MALBORK / ZAWSZE WIERNY LECHII",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Mała",
@@ -1333,7 +1545,8 @@
   "klub": "Wisła Kraków",
   "napis": "MATECZNY",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Miasteczko Śląskie",
@@ -1341,7 +1554,8 @@
   "klub": "Ruch Chorzów",
   "napis": "MIASTECZKO ŚL.",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Miechów",
@@ -1357,7 +1571,8 @@
   "klub": "Wisła Kraków",
   "napis": "BYLIŚMY JESTEŚMY BĘDZIEMY / WIŚLACKI MIECHÓW / MIASTO MIECHÓW WIERNE WIŚLE",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "MIĘDZYTORZE",
@@ -1373,7 +1588,8 @@
   "klub": "Pogoń Szczecin",
   "napis": "ZAWSZE WIERNI / POGOŃ / MIĘDZYZDROJE",
   "zrodlo": "https://www.pogononline.pl/index.php/galeria/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Mikołów",
@@ -1381,7 +1597,8 @@
   "klub": "Ruch Chorzów",
   "napis": "MIKOŁÓW",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Mikołów",
@@ -1389,7 +1606,8 @@
   "klub": "Ruch Chorzów",
   "napis": "BANDO DE LOUCOS / MIKOŁÓW / ON TOUR",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Milicz",
@@ -1405,7 +1623,8 @@
   "klub": "Stomil Olsztyn",
   "napis": "FORZA STOMIL / MIŁAKOWO",
   "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Miłakowo",
@@ -1413,7 +1632,8 @@
   "klub": "Stomil Olsztyn",
   "napis": "FORZA STOMIL / MIŁAKOWO",
   "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Mława",
@@ -1421,7 +1641,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "MŁAWA",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Morąg",
@@ -1429,7 +1650,8 @@
   "klub": "Stomil Olsztyn",
   "napis": "PIŁKARSKIE OSZOŁOMY / 1945 / FANATYCY Z MORĄGA",
   "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Morena",
@@ -1437,7 +1659,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "MORENA",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Mosty",
@@ -1445,7 +1668,8 @@
   "klub": "Arka Gdynia",
   "napis": "MOSTY / ZAWSZE Z WAMI",
   "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Mościce",
@@ -1461,7 +1685,8 @@
   "klub": "Stomil Olsztyn",
   "napis": "BYLIŚMY JESTEŚMY BĘDZIEMY / MRĄGOWO / ZAWSZE Z WAMI",
   "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Mysłowice",
@@ -1477,7 +1702,8 @@
   "klub": "Ruch Chorzów",
   "napis": "MYSŁOWICE / ...Z KAŻDYM ZWYCIĘSTWEM WZRASTA SIŁA NASZEGO KLUBU I MIASTA...",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Mysłowice",
@@ -1485,7 +1711,8 @@
   "klub": "Ruch Chorzów",
   "napis": "MYSŁOWICE / ON TOUR",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Myszków",
@@ -1493,7 +1720,8 @@
   "klub": "Ruch Chorzów",
   "napis": "HONOR GODNOŚĆ ELEGANCJA KLASA / MYSZKÓW / CAŁY CZAS PO STRONIE ZASAD",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Myślenice",
@@ -1501,7 +1729,8 @@
   "klub": "Wisła Kraków",
   "napis": "NA POŁUDNIU BEZ ZMIAN / MYŚLENICE / ZAWSZE Z WISŁĄ",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Myślenice",
@@ -1509,7 +1738,8 @@
   "klub": "Wisła Kraków",
   "napis": "FAN CLUB MYŚLENICE",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Myślibórz",
@@ -1517,7 +1747,8 @@
   "klub": "Pogoń Szczecin",
   "napis": "Myślibórz",
   "zrodlo": "https://www.pogononline.pl/index.php/galeria/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Nagórki",
@@ -1525,7 +1756,16 @@
   "klub": "Stomil Olsztyn",
   "napis": "NAGÓRKI ZE STOMILEM / NAGÓRKI / NA DOBRE I NA ZŁE",
   "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
+ },
+ {
+  "miejscowosc": "Nakło",
+  "rodzaj": "miasto",
+  "klub": "Zawisza Bydgoszcz",
+  "napis": "NAKŁO",
+  "zrodlo": "https://www.kibice.net/galeria/1325-pp-zawisza-bydgoszcz-lech-poznan.html",
+  "rok": 2023
  },
  {
   "miejscowosc": "Nakło Śląskie",
@@ -1533,7 +1773,8 @@
   "klub": "Ruch Chorzów",
   "napis": "NAKŁO ŚLĄSKIE",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Namysłów",
@@ -1549,7 +1790,8 @@
   "klub": "Stomil Olsztyn",
   "napis": "FC NIDZICA",
   "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Nidzica",
@@ -1557,7 +1799,8 @@
   "klub": "Stomil Olsztyn",
   "napis": "ULTRAS STOMIL / NIDZICA",
   "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "NIEBIESCY FANATYCY Z CHEBZIA",
@@ -1565,7 +1808,8 @@
   "klub": "Ruch Chorzów",
   "napis": "NIEBIESCY FANATYCY Z CHEBZIA",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "NIEBIESKI GISZOWIEC",
@@ -1573,7 +1817,8 @@
   "klub": "Ruch Chorzów",
   "napis": "NIEBIESKI GISZOWIEC",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Niepołomice",
@@ -1597,7 +1842,8 @@
   "klub": "Wisła Kraków",
   "napis": "Niepołomice",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Nikiszowiec",
@@ -1605,7 +1851,8 @@
   "klub": "Ruch Chorzów",
   "napis": "NIKISZ FANS",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Nowa Huta",
@@ -1613,7 +1860,8 @@
   "klub": "Wisła Kraków",
   "napis": "NOWA HUTA",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Nowa Huta",
@@ -1621,7 +1869,8 @@
   "klub": "Wisła Kraków",
   "napis": "ULTRAS / NOWA HUTA",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Nowa Huta",
@@ -1629,7 +1878,8 @@
   "klub": "Wisła Kraków",
   "napis": "NOWA HUTA",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Nowe",
@@ -1637,7 +1887,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "NOWE",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Nowe Chechło",
@@ -1645,7 +1896,8 @@
   "klub": "Ruch Chorzów",
   "napis": "NOWE CHECHŁO",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "NOWODWORSKA KANADA",
@@ -1653,7 +1905,8 @@
   "klub": "Świt Nowy Dwór Mazowiecki",
   "napis": "NOWODWORSKA KANADA",
   "zrodlo": "https://stadionowioprawcy.net/swit-nowy-dwor-mazowiecki-polonia-warszawa-03-11-2018/",
-  "rok": 2018
+  "rok": 2018,
+  "uwaga": "dawniej, do potwierdzenia"
  },
  {
   "miejscowosc": "Nowy Port",
@@ -1661,7 +1914,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "LECHIA GDAŃSK / NOWY PORT",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Nowy Targ",
@@ -1669,7 +1923,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "NOWY TARG",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Nowy Targ",
@@ -1677,7 +1932,8 @@
   "klub": "Wisła Kraków",
   "napis": "NOWY TARG",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Oberhausen (Niemcy)",
@@ -1685,7 +1941,8 @@
   "klub": "Arka Gdynia",
   "napis": "ARKA / GDYNIA / OBERHAUSEN",
   "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Oberhausen (Niemcy)",
@@ -1693,7 +1950,8 @@
   "klub": "Arka Gdynia",
   "napis": "ARKA / GDYNIA / OBERHAUSEN",
   "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "OBŁUŻE",
@@ -1701,7 +1959,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "OBŁUŻE",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Oksywie",
@@ -1709,7 +1968,8 @@
   "klub": "Arka Gdynia",
   "napis": "ORGANIZACJA / Oksywie",
   "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Oleśnica",
@@ -1725,7 +1985,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "NAJWIERNIEJSI FANATYCY / OLIWA / Z NAJSTARSZEJ DZIELNICY",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Olkusz",
@@ -1733,7 +1994,8 @@
   "klub": "Wisła Kraków",
   "napis": "OLKUSZ / OD ZAWSZE NA ZAWSZE",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "OLSZA",
@@ -1741,7 +2003,8 @@
   "klub": "Wisła Kraków",
   "napis": "WISŁA ★ KRAKÓW / OLSZA",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Olsztynek",
@@ -1749,7 +2012,8 @@
   "klub": "Stomil Olsztyn",
   "napis": "JESZCZE POLSKA NIE ZGINĘŁA / OLSZTYNEK / KIEDY MY ŻYJEMY",
   "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Olsztynek",
@@ -1757,7 +2021,8 @@
   "klub": "Stomil Olsztyn",
   "napis": "ZAWSZE WIERNI I ODDANI / OLSZTYNEK / JEDYNEJ DUMIE WARMII I MAZUR",
   "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Oława",
@@ -1781,7 +2046,8 @@
   "klub": "Widzew Łódź",
   "napis": "RED BOYS / FAN CLUB OPOCZNO",
   "zrodlo": "https://www.widzewtomy.net/flagi/",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Opoczno",
@@ -1789,7 +2055,8 @@
   "klub": "Widzew Łódź",
   "napis": "OPOCZNO / FANATYCY WIDZEWA",
   "zrodlo": "https://www.widzewtomy.net/flagi/",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "ORŁOWO",
@@ -1797,7 +2064,8 @@
   "klub": "Arka Gdynia",
   "napis": "ARKA GDYNIA / ORŁOWO",
   "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Orunia",
@@ -1805,7 +2073,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "ORUNIA",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Orzesze",
@@ -1813,7 +2082,8 @@
   "klub": "Ruch Chorzów",
   "napis": "ORZESZE",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "os. 1-go Maja",
@@ -1829,7 +2099,8 @@
   "klub": "RKS Radomsko",
   "napis": "RADOMSZCZAŃSKI / OS. CENTRUM / KLUB SPORTOWY",
   "zrodlo": "https://www.kibice.net/galeria/1061-rks-radomsko-bron-radom.html",
-  "rok": 2019
+  "rok": 2019,
+  "uwaga": "dawniej, do potwierdzenia"
  },
  {
   "miejscowosc": "OSIEDLOWA",
@@ -1853,7 +2124,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "GDAŃSK POLSKA / OSLO",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Osowa",
@@ -1861,7 +2133,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "PIERWSZA LINIA ALBO ŻADNA / LECHIA GDAŃSK / SEKCJA OSOWA",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Ostróda",
@@ -1869,7 +2142,8 @@
   "klub": "Stomil Olsztyn",
   "napis": "OSTRÓDA / STOMIL OLSZTYN",
   "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Ostróda",
@@ -1877,7 +2151,8 @@
   "klub": "Stomil Olsztyn",
   "napis": "FAN CLUB OSTRÓDA / STOMIL OLSZTYN",
   "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Ostróda",
@@ -1885,7 +2160,8 @@
   "klub": "Stomil Olsztyn",
   "napis": "Zachodni Bastion Ostróda",
   "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Ostróda",
@@ -1893,7 +2169,8 @@
   "klub": "Stomil Olsztyn",
   "napis": "YOUNG BRIGADE FROM STOMIL / OSTRÓDA",
   "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Oświęcim",
@@ -1901,7 +2178,8 @@
   "klub": "Wisła Kraków",
   "napis": "TYLKO WISŁA / Oświęcim / W NASZYCH SERCACH",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Pabianice",
@@ -1909,7 +2187,8 @@
   "klub": "Widzew Łódź",
   "napis": "ELITA PABIANIC / EPA",
   "zrodlo": "https://www.widzewtomy.net/flagi/",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Pabianice",
@@ -1917,7 +2196,8 @@
   "klub": "Widzew Łódź",
   "napis": "PABIANICE",
   "zrodlo": "https://www.widzewtomy.net/flagi/",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "PANEWNIKI KS RUCH",
@@ -1925,7 +2205,8 @@
   "klub": "Ruch Chorzów",
   "napis": "PANEWNIKI KS RUCH / CHORZÓW",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Pasłęk",
@@ -1941,7 +2222,8 @@
   "klub": "Stomil Olsztyn",
   "napis": "FAN CLUB / PASŁĘK / STOMIL OLSZTYN",
   "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Pasym",
@@ -1949,7 +2231,8 @@
   "klub": "Stomil Olsztyn",
   "napis": "PASYM",
   "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Pelplin",
@@ -1957,7 +2240,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "LECHIA GDAŃSK / PELPLIN",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Pelplin",
@@ -1965,7 +2249,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "PELPLIN",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Piątnica",
@@ -1981,7 +2266,16 @@
   "klub": "Stomil Olsztyn",
   "napis": "NAS NIE INTERESUJE PRAWO / PIECZEWO / NAS INTERESUJE SPRAWIEDLIWOŚĆ",
   "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
+ },
+ {
+  "miejscowosc": "Piekary",
+  "rodzaj": "osiedle",
+  "klub": "Miedź Legnica",
+  "napis": "PIEKARY",
+  "zrodlo": "https://www.kibice.net/galeria/1282-zaglebie-lubin-miedz-legnica.html",
+  "rok": 2023
  },
  {
   "miejscowosc": "Piekary",
@@ -1989,7 +2283,8 @@
   "klub": "Ruch Chorzów",
   "napis": "FC PIEKARY OSIEDLE WIECZORKA",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Piekary",
@@ -1997,7 +2292,8 @@
   "klub": "Ruch Chorzów",
   "napis": "FOOTBALL FANATICS / PIEKARY / ŚLĄSKIE",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Piekary Śląskie",
@@ -2013,7 +2309,8 @@
   "klub": "Ruch Chorzów",
   "napis": "PIEKARY ŚLĄSKIE / KOZŁOWA GÓRA / OD ZAWSZE NA ZAWSZE...",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "PIOTROWICE",
@@ -2021,7 +2318,8 @@
   "klub": "Ruch Chorzów",
   "napis": "PIOTROWICE",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Pisz",
@@ -2029,7 +2327,16 @@
   "klub": "Lechia Gdańsk",
   "napis": "MAZURSCY LECHIŚCI / PISZ",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
+ },
+ {
+  "miejscowosc": "Pławo",
+  "rodzaj": "osiedle",
+  "klub": "Stal Stalowa Wola",
+  "napis": "STALÓWKA / '38 / PŁAWO",
+  "zrodlo": "https://www.kibice.net/galeria/1204-stal-stalowa-wola-wisloka-debica.html",
+  "rok": 2022
  },
  {
   "miejscowosc": "Pocono (USA)",
@@ -2037,7 +2344,8 @@
   "klub": "Wisła Kraków",
   "napis": "POCONO, PA",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Podgórze",
@@ -2045,7 +2353,16 @@
   "klub": "Wisła Kraków",
   "napis": "PODGÓRZE",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
+ },
+ {
+  "miejscowosc": "PODOLSZYCE",
+  "rodzaj": "osiedle",
+  "klub": "Wisła Płock",
+  "napis": "PODOLSZYCE",
+  "zrodlo": "https://www.kibice.net/galeria/1082-wisla-plock-pogon-szczecin.html",
+  "rok": 2020
  },
  {
   "miejscowosc": "POGODA BYTOM",
@@ -2061,7 +2378,8 @@
   "klub": "Pogoń Szczecin",
   "napis": "POGOŃ / TILL I DIE POGODNO",
   "zrodlo": "https://www.pogononline.pl/index.php/galeria/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Pogodno",
@@ -2069,7 +2387,8 @@
   "klub": "Pogoń Szczecin",
   "napis": "OLD BOYS POGODNO",
   "zrodlo": "https://www.pogononline.pl/index.php/galeria/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Pogórze",
@@ -2077,7 +2396,8 @@
   "klub": "Arka Gdynia",
   "napis": "ARKA GDYNIA / POGÓRZE DOLNE",
   "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Pogórze",
@@ -2085,7 +2405,8 @@
   "klub": "Arka Gdynia",
   "napis": "POGÓRZE",
   "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "POJEZIERZE",
@@ -2093,7 +2414,8 @@
   "klub": "Stomil Olsztyn",
   "napis": "NA ZAWSZE WIERNI SWOIM IDEAŁOM / POJEZIERZE / NAWET KLĘSKA NIE ZŁAMIE NASZEJ WIARY",
   "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Police",
@@ -2101,7 +2423,8 @@
   "klub": "Pogoń Szczecin",
   "napis": "POLICE",
   "zrodlo": "https://www.pogononline.pl/index.php/galeria/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Police",
@@ -2109,7 +2432,8 @@
   "klub": "Pogoń Szczecin",
   "napis": "POLICE",
   "zrodlo": "https://www.pogononline.pl/index.php/galeria/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Police",
@@ -2117,7 +2441,8 @@
   "klub": "Pogoń Szczecin",
   "napis": "Fan Club Police",
   "zrodlo": "https://www.pogononline.pl/index.php/galeria/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "PROKOCIM",
@@ -2133,7 +2458,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "NASZE SERCA BIJĄ / PRUSZCZ",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Pruszcz Gdański",
@@ -2141,7 +2467,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "NASZE SERCA BIJĄ TYLKO DLA LECHII / PRUSZCZ GDAŃSKI",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Przechlewo",
@@ -2157,7 +2484,8 @@
   "klub": "Wisła Kraków",
   "napis": "PRZEMYŚL",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Przemyśl",
@@ -2165,7 +2493,8 @@
   "klub": "Wisła Kraków",
   "napis": "Przemyśl",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Przymorze",
@@ -2173,7 +2502,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "BUDOWLANY KLUB SPORTOWY / PRZYMORZE / LECHIA GDAŃSK",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Pszów",
@@ -2181,7 +2511,8 @@
   "klub": "Ruch Chorzów",
   "napis": "PSZÓW / GÓRNY ŚLĄSK",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Pszów",
@@ -2189,7 +2520,8 @@
   "klub": "Ruch Chorzów",
   "napis": "PSZÓW / MAŁE MIASTO WIELKA WIARA",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Pszów",
@@ -2197,7 +2529,8 @@
   "klub": "Ruch Chorzów",
   "napis": "PSZÓW / NIEBIESKI BASTION",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Puck",
@@ -2205,10 +2538,11 @@
   "klub": "Arka Gdynia",
   "napis": "NIE MA PIŁKI BEZ ARECZKI / PUCK / A BEZ ARKI POLSKIEJ PIŁKI",
   "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
-  "miejscowosc": "PUSTKÓW OSIEDLE",
+  "miejscowosc": "Pustków-Osiedle",
   "rodzaj": "osiedle",
   "klub": "Wisłoka Dębica",
   "napis": "PUSTKÓW OSIEDLE",
@@ -2229,7 +2563,8 @@
   "klub": "Wisła Kraków",
   "napis": "OD ZAWSZE NA ZAWSZE / QRDWANÓW / OSIEDLE Z CHARAKTEREM",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Racibórz",
@@ -2237,7 +2572,8 @@
   "klub": "Ruch Chorzów",
   "napis": "NIEBIESKI / RACIBÓRZ / BASTION",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Radlin",
@@ -2245,7 +2581,8 @@
   "klub": "Ruch Chorzów",
   "napis": "RADLIN",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Radomsko",
@@ -2253,7 +2590,8 @@
   "klub": "Stomil Olsztyn",
   "napis": "Stomil Olsztyn / FC RADOMSKO",
   "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Radzionków",
@@ -2285,7 +2623,8 @@
   "klub": "Widzew Łódź",
   "napis": "RAWA MAZ.",
   "zrodlo": "https://www.widzewtomy.net/flagi/",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Reda",
@@ -2293,7 +2632,16 @@
   "klub": "Arka Gdynia",
   "napis": "REDA",
   "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
+ },
+ {
+  "miejscowosc": "Rejowiec",
+  "rodzaj": "miasto",
+  "klub": "Motor Lublin",
+  "napis": "Rejowiec",
+  "zrodlo": "https://www.kibice.net/galeria/1317-gks-tychy-motor-lublin.html",
+  "rok": 2023
  },
  {
   "miejscowosc": "ROJCA",
@@ -2309,7 +2657,8 @@
   "klub": "Arka Gdynia",
   "napis": "ARKA GDYNIA / ROZEWIE",
   "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "RUCZAJ",
@@ -2317,7 +2666,16 @@
   "klub": "Wisła Kraków",
   "napis": "RUCZAJ",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
+ },
+ {
+  "miejscowosc": "RUDA",
+  "rodzaj": "osiedle",
+  "klub": "ŁKS Łódź",
+  "napis": "1908 / RUDA / FANATYCY Z RUDY",
+  "zrodlo": "https://www.kibice.net/galeria/1332-lks-lodz-legia-warszawa.html",
+  "rok": 2023
  },
  {
   "miejscowosc": "Ruda Śląska",
@@ -2333,7 +2691,8 @@
   "klub": "Arka Gdynia",
   "napis": "RUMIA",
   "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Rumia",
@@ -2341,7 +2700,8 @@
   "klub": "Arka Gdynia",
   "napis": "FAN-CLUB RUMIA",
   "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Rybnik",
@@ -2349,7 +2709,8 @@
   "klub": "Ruch Chorzów",
   "napis": "RYBNIK NIEWIADOM",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Rybno",
@@ -2357,7 +2718,8 @@
   "klub": "Stomil Olsztyn",
   "napis": "SAMI PRZECIW WSZYSTKIM / STOMIL / F.C. RYBNO",
   "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Rydułtowy",
@@ -2389,7 +2751,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "LECHIA GDAŃSK / SIEDLCE",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Siedlce",
@@ -2397,7 +2760,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "SIEDLCE",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Siemianowice Śląskie",
@@ -2405,7 +2769,8 @@
   "klub": "GKS Katowice",
   "napis": "W MIEŚCIE, GDZIE WIELU WYBRAŁO INACZEJ, MY PODĄŻAMY WŁASNĄ DROGĄ / SIEMIANOWICE",
   "zrodlo": "https://gieksa.pl/galeria/kibice/flagi/",
-  "rok": 2015
+  "rok": 2015,
+  "uwaga": "dawniej, do potwierdzenia"
  },
  {
   "miejscowosc": "Siemianowice Śląskie",
@@ -2413,7 +2778,8 @@
   "klub": "Ruch Chorzów",
   "napis": "SIEMCE",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Sieradz",
@@ -2429,7 +2795,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "Z SERCA KASZUB KIBICE / LECHIA GDAŃSK / FC SIERAKOWICE",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "SKARPA",
@@ -2437,7 +2804,8 @@
   "klub": "Hutnik Kraków",
   "napis": "SKARPA",
   "zrodlo": "https://www.kibice.net/galeria/1044-hutnik-krakow-wisloka-debica.html",
-  "rok": 2019
+  "rok": 2019,
+  "uwaga": "dawniej, do potwierdzenia"
  },
  {
   "miejscowosc": "Skarszewy",
@@ -2445,7 +2813,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "SKARSZEWIACY",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Skarszewy",
@@ -2453,7 +2822,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "SKARSZEWY / 100% LECHIA",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Skawina",
@@ -2461,7 +2831,8 @@
   "klub": "Wisła Kraków",
   "napis": "SKAWINA",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Skawina",
@@ -2469,7 +2840,8 @@
   "klub": "Wisła Kraków",
   "napis": "Wisła Skawina",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Słomniki",
@@ -2477,7 +2849,8 @@
   "klub": "Wisła Kraków",
   "napis": "FANATYCY ZE SŁOMNIK / ULTRAS WISŁA / ZAWSZE WIERNI WISEŁCE",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Słupsk",
@@ -2485,7 +2858,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "SŁUPSK",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Sochaczew",
@@ -2509,7 +2883,8 @@
   "klub": "Arka Gdynia",
   "napis": "SOPOT / ŻÓŁTO-NIEBIESKI",
   "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Sopot",
@@ -2517,7 +2892,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "SOPOT",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Spychowo",
@@ -2525,7 +2901,8 @@
   "klub": "Stomil Olsztyn",
   "napis": "SPYCHOWO",
   "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "STARA HUTA",
@@ -2533,7 +2910,8 @@
   "klub": "Wisła Kraków",
   "napis": "STARA HUTA / WISŁA NA WIEKI",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Starachowice",
@@ -2541,7 +2919,8 @@
   "klub": "Widzew Łódź",
   "napis": "WIDZEW / FAN CLUB STARACHOWICE",
   "zrodlo": "https://www.widzewtomy.net/flagi/",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "STARE MIASTO",
@@ -2557,7 +2936,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "STARE MIASTO",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Starogard Gdański",
@@ -2565,7 +2945,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "STAROGARDZIANIE / LECHIA GDAŃSK",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Starogard Gdański",
@@ -2573,7 +2954,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "LECHIA GDAŃSK / STAROGARD / GDAŃSKI",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Staszów",
@@ -2581,7 +2963,8 @@
   "klub": "Ruch Chorzów",
   "napis": "STASZÓW",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Stogi",
@@ -2589,7 +2972,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "STOGI",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "STOMIL OLSZTYN",
@@ -2597,7 +2981,8 @@
   "klub": "Stomil Olsztyn",
   "napis": "STOMIL OLSZTYN / GRUNWALDZKA",
   "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Straszyn",
@@ -2605,7 +2990,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "CZAS Z LECHIJKĄ SZYBKO PŁYNIE / STRASZYN / WIELE JUŻ MINĘŁO, WIELE JESZCZE MINIE",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Stroszek",
@@ -2629,7 +3015,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "Z MAŁEJ DZIELNICY FANI / STRZYŻA / SERCEM LECHII ODDANI",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Sucha Beskidzka",
@@ -2637,7 +3024,8 @@
   "klub": "Wisła Kraków",
   "napis": "SUCHA BESKIDZKA / WISŁA",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Szamotuły",
@@ -2653,7 +3041,8 @@
   "klub": "Stomil Olsztyn",
   "napis": "SZCZYTNO",
   "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Szczytno",
@@ -2661,7 +3050,8 @@
   "klub": "Stomil Olsztyn",
   "napis": "FC SZCZYTNO / 1945",
   "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Szczytno",
@@ -2669,7 +3059,8 @@
   "klub": "Stomil Olsztyn",
   "napis": "FC SZCZYTNO / STOMIL MY CIĘ KOCHAMY",
   "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Szczytno",
@@ -2677,7 +3068,8 @@
   "klub": "Stomil Olsztyn",
   "napis": "NASZA MIŁOŚĆ NIE ZNA GRANIC / FAN CLUB SZCZYTNO / STOMIL OLSZTYN 1945",
   "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Szczytno",
@@ -2685,7 +3077,8 @@
   "klub": "Stomil Olsztyn",
   "napis": "YOUNG LOUT / OKS / SZCZYTNO",
   "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Szopienice",
@@ -2693,7 +3086,8 @@
   "klub": "Ruch Chorzów",
   "napis": "Górny Śląsk / Szopienice / KS Ruch Chorzów",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "SZOPIENICE",
@@ -2701,7 +3095,8 @@
   "klub": "Ruch Chorzów",
   "napis": "NIGDY NIE ZDOBYTA / SZOPIENICE / KATOWIC DZIELNICA",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Sztum",
@@ -2709,7 +3104,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "NASZE SERCA SĄ BIAŁO-ZIELONE / SZTUM / 100% LECHIA",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Sztum",
@@ -2717,7 +3113,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "SZTUM ZAWSZE Z LECHIĄ",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Ścinawa",
@@ -2781,7 +3178,8 @@
   "klub": "Wisła Kraków",
   "napis": "ŚRÓDMIEŚCIE",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "ŚRÓDMIEŚCIE",
@@ -2790,6 +3188,14 @@
   "napis": "JEDEN ZA WSZYSTKICH / ŚRÓDMIEŚCIE / WSZYSCY ZA JEDNEGO",
   "zrodlo": "https://www.kibice.net/galeria/1149-pp-wloclavia-wloclawek-elana-torun.html",
   "rok": 2021
+ },
+ {
+  "miejscowosc": "ŚRÓDMIEŚCIE",
+  "rodzaj": "osiedle",
+  "klub": "Zawisza Bydgoszcz",
+  "napis": "ŚRÓDMIEŚCIE",
+  "zrodlo": "https://www.kibice.net/galeria/1325-pp-zawisza-bydgoszcz-lech-poznan.html",
+  "rok": 2023
  },
  {
   "miejscowosc": "Świdwin",
@@ -2813,7 +3219,8 @@
   "klub": "Ruch Chorzów",
   "napis": "ŚWIĘTOCHŁOWICE",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Świętochłowice",
@@ -2821,7 +3228,8 @@
   "klub": "Ruch Chorzów",
   "napis": "NADCHODZI ARMIA / Świętochłowice / NAJLEPSI RUCHU KIBICE",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Świętochłowice",
@@ -2829,7 +3237,8 @@
   "klub": "Ruch Chorzów",
   "napis": "ŚWIĘTOCHŁOWICE",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Świnoujście",
@@ -2837,7 +3246,8 @@
   "klub": "Pogoń Szczecin",
   "napis": "FAN CLUB POGOŃ / ŚWINOUJŚCIE",
   "zrodlo": "https://www.pogononline.pl/index.php/galeria/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Świnoujście",
@@ -2845,7 +3255,8 @@
   "klub": "Pogoń Szczecin",
   "napis": "FAN CLUB ŚWINOUJŚCIE",
   "zrodlo": "https://www.pogononline.pl/index.php/galeria/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Tarnowskie Góry",
@@ -2861,7 +3272,8 @@
   "klub": "Ruch Chorzów",
   "napis": "TARNOWSKIE GÓRY",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Tczew",
@@ -2869,7 +3281,8 @@
   "klub": "Arka Gdynia",
   "napis": "BASTION TCZEW",
   "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Tczew",
@@ -2877,7 +3290,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "LGFT TCZEW",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Teofilów",
@@ -2893,7 +3307,8 @@
   "klub": "Widzew Łódź",
   "napis": "ULTRAS / WIDZEW / FANS TOMASZÓW MAZ.",
   "zrodlo": "https://www.widzewtomy.net/flagi/",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Toronto (Kanada)",
@@ -2901,7 +3316,8 @@
   "klub": "Wisła Kraków",
   "napis": "TORONTO",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Trzebiatów",
@@ -2909,7 +3325,8 @@
   "klub": "Pogoń Szczecin",
   "napis": "POGOŃ NASZA DUMA / FAN CLUB TRZEBIATÓW",
   "zrodlo": "https://www.pogononline.pl/index.php/galeria/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Trzebinia",
@@ -2917,7 +3334,8 @@
   "klub": "Wisła Kraków",
   "napis": "TRZEBINIA",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "TS WISŁA KRAKÓW",
@@ -2925,7 +3343,8 @@
   "klub": "Wisła Kraków",
   "napis": "TS WISŁA KRAKÓW / PRĄDNIK BIAŁY",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "TS WISŁA PRĄDNIK BIAŁY",
@@ -2933,7 +3352,17 @@
   "klub": "Wisła Kraków",
   "napis": "TS WISŁA PRĄDNIK BIAŁY",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
+ },
+ {
+  "miejscowosc": "Tuchola",
+  "rodzaj": "miasto",
+  "klub": "Zawisza Bydgoszcz",
+  "napis": "CHOCIAŻ MAŁO NAS TU JEST, W NASZYCH SERCACH WKS! / TUCHOLA",
+  "zrodlo": "https://www.kibice.net/galeria/963-mlks-tucholanka-tuchola-zawisza-bydgoszcz.html",
+  "rok": 2017,
+  "uwaga": "dawniej, do potwierdzenia"
  },
  {
   "miejscowosc": "Tuchom",
@@ -2941,7 +3370,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "LECHIA GDAŃSK / TUCHOM",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Tymbark",
@@ -2949,7 +3379,8 @@
   "klub": "Wisła Kraków",
   "napis": "TS WISŁA KRAKÓW / TYMBARK",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Wadowice",
@@ -2957,7 +3388,8 @@
   "klub": "Wisła Kraków",
   "napis": "WADOWICE",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Wadowice",
@@ -2965,7 +3397,8 @@
   "klub": "Wisła Kraków",
   "napis": "F C WADOWICE",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Wadowice",
@@ -2973,7 +3406,8 @@
   "klub": "Wisła Kraków",
   "napis": "WADOWICE",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Wałcz",
@@ -2981,7 +3415,8 @@
   "klub": "Pogoń Szczecin",
   "napis": "WAŁCZ / POGOŃ SZCZECIN",
   "zrodlo": "https://www.pogononline.pl/index.php/galeria/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Warszawa",
@@ -2989,7 +3424,8 @@
   "klub": "Widzew Łódź",
   "napis": "RED BULLS WARSZAWA",
   "zrodlo": "https://www.widzewtomy.net/flagi/",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Warszawa",
@@ -3005,7 +3441,8 @@
   "klub": "Wisła Kraków",
   "napis": "WARSZAWA",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Wejherowo",
@@ -3013,7 +3450,8 @@
   "klub": "Arka Gdynia",
   "napis": "Wejherowo",
   "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Wejherowo",
@@ -3021,7 +3459,8 @@
   "klub": "Arka Gdynia",
   "napis": "WEJHEROWO / WSZYSTKO DLA CIEBIE ARKO",
   "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "WĘZŁOWIEC",
@@ -3029,7 +3468,8 @@
   "klub": "Ruch Chorzów",
   "napis": "WĘZŁOWIEC",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Wieliczka",
@@ -3037,7 +3477,8 @@
   "klub": "Wisła Kraków",
   "napis": "LICZY SIĘ JAKOŚĆ, NIE ILOŚĆ / FANATYCY / WIELICZKA",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Wielkie Hajduki",
@@ -3045,7 +3486,8 @@
   "klub": "Ruch Chorzów",
   "napis": "Wielkie Hajduki",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Wilda",
@@ -3061,7 +3503,8 @@
   "klub": "Wisła Kraków",
   "napis": "WISŁA KRAKÓW / PŁASZÓW STARY",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "WISŁA ŁAGIEWNIKI",
@@ -3069,7 +3512,8 @@
   "klub": "Wisła Kraków",
   "napis": "WISŁA ŁAGIEWNIKI",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "WISŁA PIASTÓW",
@@ -3077,7 +3521,8 @@
   "klub": "Wisła Kraków",
   "napis": "WISŁA PIASTÓW",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "WISŁA PIASTÓW",
@@ -3085,7 +3530,8 @@
   "klub": "Wisła Kraków",
   "napis": "WISŁA PIASTÓW",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Witomino",
@@ -3093,7 +3539,8 @@
   "klub": "Arka Gdynia",
   "napis": "ARKA GDYNIA / WITOMINO",
   "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Witosa",
@@ -3117,7 +3564,8 @@
   "klub": "Arka Gdynia",
   "napis": "FAN CLUB WŁADYSŁAWOWO",
   "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Wolbrom",
@@ -3125,7 +3573,8 @@
   "klub": "Wisła Kraków",
   "napis": "WIERNI I ODDANI / WOLBROM",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Wołów",
@@ -3141,7 +3590,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "WRZESZCZ",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Wrzeszcz",
@@ -3149,7 +3599,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "WRZESZCZ",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "WSCHÓD",
@@ -3165,7 +3616,8 @@
   "klub": "Arka Gdynia",
   "napis": "ARKA GDYNIA / WZGÓRZE",
   "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Zabierzów",
@@ -3173,7 +3625,8 @@
   "klub": "Wisła Kraków",
   "napis": "ZABIERZÓW",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Zaklików",
@@ -3181,7 +3634,8 @@
   "klub": "Motor Lublin",
   "napis": "ZAKLIKÓW",
   "zrodlo": "https://motorlublin.com/kibice/flagi/",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Zator",
@@ -3189,7 +3643,8 @@
   "klub": "Wisła Kraków",
   "napis": "ZATOR",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Zatorze",
@@ -3197,7 +3652,8 @@
   "klub": "Stomil Olsztyn",
   "napis": "ZATORZE",
   "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "ZATORZE KONIN",
@@ -3213,7 +3669,8 @@
   "klub": "Ruch Chorzów",
   "napis": "ZAWIERCIE",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Ząbkowice Śląskie",
@@ -3237,7 +3694,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "ZIELONKA / ZAWSZE WIERNA LECHII",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "ZŁOTY WIEK",
@@ -3245,7 +3703,8 @@
   "klub": "Wisła Kraków",
   "napis": "ZŁOTY WIEK",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Żegocina",
@@ -3253,7 +3712,8 @@
   "klub": "Wisła Kraków",
   "napis": "TS WISŁA ŻEGOCINA",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Żory",
@@ -3269,7 +3729,8 @@
   "klub": "Ruch Chorzów",
   "napis": "BLUE BRIGADE FROM / ŻORY / WŁADCY MIASTA OGNIA",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Żory",
@@ -3277,7 +3738,8 @@
   "klub": "Ruch Chorzów",
   "napis": "ŻORY",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Żukowo",
@@ -3285,7 +3747,8 @@
   "klub": "Arka Gdynia",
   "napis": "ŻUKOWO / ŻÓŁTY I BŁĘKITNY",
   "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Żukowo",
@@ -3293,7 +3756,8 @@
   "klub": "Lechia Gdańsk",
   "napis": "ŻUKOWO",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  },
  {
   "miejscowosc": "Żurawica",
@@ -3301,7 +3765,8 @@
   "klub": "Polonia Przemyśl",
   "napis": "NIE WAŻNE ILU - WAŻNE, ŻE JESTEŚMY / ŻURAWICA",
   "zrodlo": "https://www.kibice.net/galeria/1056-polonia-przemysl-jks-jaroslaw.html",
-  "rok": 2019
+  "rok": 2019,
+  "uwaga": "dawniej, do potwierdzenia"
  },
  {
   "miejscowosc": "Żyrardów",
@@ -3309,6 +3774,7 @@
   "klub": "Widzew Łódź",
   "napis": "F.C. Żyrardów",
   "zrodlo": "https://www.widzewtomy.net/flagi/",
-  "rok": null
+  "rok": null,
+  "uwaga": "rok zdjęcia nieznany"
  }
 ]
