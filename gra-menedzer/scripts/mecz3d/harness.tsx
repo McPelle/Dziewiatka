@@ -61,6 +61,8 @@ sledzZawodnika(m, ster, "zawodnik", true);
 // i scena nie sadza kibiców gości w ich barwach (warunek goscie w MeczGrany3D)
 { const kd = s.kluby[para[0]], kg = s.kluby[para[1]], sg = sektorGosci(s, kd, false); const g = sg.zamkniety ? 0 : Math.min(sg.miejsca, Math.round(sg.miejsca * (0.35 + kg.renoma * 0.5)));
   if (g > 0 && !(q.get("widzowie") === "0")) m.sektorGosci = g; }
+// ?zgoda=1 — mecz zgody (kibice przemieszani w młynie), ?wsparcie=1 — grupy zaprzyjaźnionych klubów w młynie i w sektorze gości
+if (q.get("zgoda")) m.zgodaMecz = true; if (q.get("wsparcie")) m.wsparcie = { dom: [{ nazwa: "A", kolory: ["#1b7a2e", "#ffffff"] }], gosc: [{ nazwa: "B", kolory: ["#f2c200", "#111111"] }] };
 if (q.get("puchar")) m.puchar = { ...(m.puchar ?? {}), nazwa: q.get("puchar")! } as any; // #puchar=Liga Europy — oprawa UEFA (akredytacje)
 m.kultura ??= { dom: kulturaTrybun(s, s.kluby[m.dom.klubId]), gosc: kulturaTrybun(s, s.kluby[m.gosc.klubId]) }; // jak w grze (MeczNaZywo) — bez tego trybuny bez flag
 (window as any).__mecz = { s, m }; (window as any).__oprawy = (n: number, wsz = false) => { const l: any[] = []; for (let i = 0; i < n * 6 && l.length < n; i++) for (const p of planOpraw(s, s.kluby[para[0]], s.kluby[para[1]], { derby: "Derby", zgoda: null, gosci: 800, silaD: 0.95, silaG: 0.7, widzowie: +(q.get("poziom") ?? "1") > 5 ? 180 : +(q.get("poziom") ?? "1") > 1 ? 5000 : 30000 } as any)) if (p.sektor === "gospodarzy" && (wsz ? !["szaliki", "flagi_na_kijach", "folie", "kartoniada"].includes(p.o.rodzaj) : p.o.rodzaj === "sektorowka")) l.push(p.o); return l; };
