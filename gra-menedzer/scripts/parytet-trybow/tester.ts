@@ -3064,7 +3064,7 @@ async function sekcja2120ZniknieteHerby() {
   const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
   const { kulturaTrybun } = await import("../../src/engine/flagi");
   const { napisRealnyDozwolony, napisFlagiDozwolony } = await import("../../src/engine/kibiceRelacje");
-  const { wczytajFlagiKibicow } = await import("../../src/engine/flagiRealne");
+  const { wczytajFlagiKibicow } = await import("../../src/engine/flagiRealne"), { NAZWA_PEWNA } = await import("../../src/engine/flagi");
   await import("../herby-brakujace/png"); // require(*.png) w Node — jak w testerach herbów
   const { kluczHerbu, nazwaPierwszejDruzyny } = await import("../../src/ui/herbKlucz");
   const { herbDlaNazwy } = await import("../../src/ui/herbZNazwy");
@@ -3079,9 +3079,14 @@ async function sekcja2120ZniknieteHerby() {
   ustawZiarno(7272); const zp = cisza(() => swiatDlaKreatora("pomorskie-gdansk"));
   const arka = (st: typeof mp, n: string) => Object.values(st.kluby).find((k) => k.nazwa === n)!;
   for (const n of ["Arka Gdynia", "Arka II Gdynia"]) {
-    const fm = kulturaTrybun(mp, arka(mp, n)).flagi.map((f) => f.tekst), fz = kulturaTrybun(zp, arka(zp, n)).flagi.map((f) => f.tekst);
-    ok(fm.includes("HFA (Hooligans From Arka)") && JSON.stringify(fm) === JSON.stringify(fz), `${n}: flaga „HFA (Hooligans From Arka)” na płocie, identyczne flagi w obu trybach (${fm.length})`);
+    const fM = kulturaTrybun(mp, arka(mp, n)).flagi, fZ = kulturaTrybun(zp, arka(zp, n)).flagi, fm = fM.map((f) => f.tekst), fz = fZ.map((f) => f.tekst);
+    ok(fm.includes("HFA") && fm.includes("Hooligans From Arka") && JSON.stringify(fm) === JSON.stringify(fz), `${n}: flagi „HFA” i „Hooligans From Arka” na płocie, identyczne flagi w obu trybach (${fm.length})`);
+    ok(fM.filter((f) => f.wyglad?.st).length >= 40 && fM[0].typ === "ekipa" && fM.every((f) => f.typ === "zgoda" || !!f.wyglad?.st || NAZWA_PEWNA.has(f.tekst)) && !fm.some((t) => t.includes("(")), `${n}: co najmniej 40 płócien odczytanych ze zdjęć, ekipa pierwsza, bez objaśnień grup`);
   }
+  // główne płótna wskazane przez gracza wiszą u swoich klubów; „Wisła Sharks” nigdzie
+  { const wsz = Object.values(mp.kluby), fl = (n: string) => kulturaTrybun(mp, wsz.find((x) => x.nazwa === n) ?? ({ ...arka(mp, "Arka Gdynia"), id: "test72", nazwa: n } as never)).flagi.map((f) => f.tekst.toUpperCase());
+    const brak = ([["Arka Gdynia", "HFA"], ["Lech Poznań", "LPH"], ["Górnik Zabrze", "TORCIDA"], ["GKS Katowice", "PERSONA NON GRATA"], ["Wisła Kraków", "MŁODA FERAJNA"], ["Ruch Chorzów", "PSYCHO FANS"], ["Ruch Chorzów", "P F"]] as const).filter(([k, t]) => !fl(k).includes(t));
+    ok(!brak.length && !fl("Wisła Kraków").some((t) => t.includes("SHARKS")), `główne płótna wskazane przez gracza wiszą (${brak.map((x) => x.join(": ")).join(", ") || "wszystkie"}), bez „Wisła Sharks”`); }
   // herby: ten sam klucz w obu trybach; rezerwa = herb pierwszej drużyny w każdym widoku (lista, podgląd po nazwie, historia bez świata)
   let roz = 0, rez = 0, rezZle = 0;
   for (const k of Object.values(mp.kluby)) {

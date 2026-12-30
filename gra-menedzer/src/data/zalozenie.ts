@@ -4,6 +4,7 @@ import { ZALOZENIE_GEN, uzupelnij } from "./wojewodztwaGenDane";
 
 export const ZALOZENIE_KLUBOW: Record<string, number> = {
   "Mszczonowianka Mszczonów": 1957, /* https://www.mszczonowianka.pl/kluby/ks-mszczonowianka,1.html */
+  "Alfa Siedliska": 1967, /* https://alfasiedliska.pl/o-klubie/ */
   // Ekstraklasa / czołówka krajowa
   "Lech Poznań": 1922, "Legia Warszawa": 1916, "Lechia Gdańsk": 1945, "Arka Gdynia": 1929,
   "Górnik Zabrze": 1948, "Cracovia": 1906, "Wisła Kraków": 1906, "Wisła Płock": 1947,
