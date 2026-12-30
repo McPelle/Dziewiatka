@@ -80,7 +80,8 @@ export function rezerwowiNaLawceFP(d: DaneLawkiFP, lekka: boolean): THREE.Group 
       warstwyPoUtworzeniu(p.rig, ub); nalozWierzch(p.rig, { rodzaj: "znacznik", kolor: znacznikFP(d.stroje, sd), dodatek: "#ffffff", herb: false, dlugi: false, rekaw: "brak", ...(marka ? { marka } : {}) }, lekka);
       if (d.plaza) { piasekNaPostaci(p.rig, 0.4); opaskiStop3d(p.rig, { id, dna: z?.dna }); }
       p.g.position.set(x0 + i * ROZ, 0, m.z); p.g.rotation.y = Math.PI; if (p.rig) p.rig.receLawki = receRezerwowego(i, sd * 2 + (d.nazwy[sd].length % 5), false, lekka); /* 2.2.0: dłonie na udach, kolanach albo splecione — jak na dużej ławce */ ustawPozeZdjecia(p, "siedzi" as PozaZdjecia, (i * 0.37) % 1); ustawLod(p.g, 1); g.add(p.g); siedza.set(id, p.g); if (!lekka && !br && i >= ile - ROZGRZEWKA_FP.ilu - 1 && rozg.filter((q) => q.sd === sd).length < Math.min(ROZGRZEWKA_FP.ilu, ile - 3)) rozg.push({ sd, p, id, z: m.z - 0.75, x0: sd ? m.x1 + 0.8 : m.x0 - 0.8, x1: sd ? m.x1 + 6 : m.x0 - 6, siedzi: p.g.position.clone(), faza: i * 1.7 });
-      if (!rozg.some((q) => q.id === id)) spodenkiSiedzacego(p.g); // kto wstaje na rozgrzewkę, zostaje w zwykłych p.g.visible = !(g.userData.graja as ReadonlySet<string> | undefined)?.has(id);
+      if (!rozg.some((q) => q.id === id)) spodenkiSiedzacego(p.g); // kto wstaje na rozgrzewkę, zostaje w zwykłych
+      p.g.visible = !(g.userData.graja as ReadonlySet<string> | undefined)?.has(id);
     } catch (e) { console.warn("[ławka FP]", id, e); } });
   } });
   return g;

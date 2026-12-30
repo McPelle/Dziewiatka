@@ -282,26 +282,33 @@ gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
 1449/15;KARPATY;klub;G;B;gladka;3.4;gotyk;;;KROSNO 1928;
 1326/8;KARPACIARZE;grupa;N,B;B;obszycie;4.4;;;FANATYCY ZE SZKLANEGO ZAGŁĘBIA;;C
 1298/30;KROŚNIEŃSCY FANATYCY;grupa;N,B;B;obszycie;7;;S11;;KKS KARPATY KROSNO;
+1209/13;KARPATY KROSNO;klub;J;B;gladka;6.2;;S7;;;
 @Podbeskidzie Bielsko-Biała
 1367/26;WIECZNIE MŁODZI;grupa;R,N;B;pol_pion;8;;S8;;ULTRAS;C
 1367/29;ULTRAS;grupa;C;B;gladka;1;;;;;
 1367/33;PODBESKIDZIE;klub;B;N;gladka;2.4;;S0;;;
+1470/12;CZECHOWICE DZIEDZICE;fanklub;R,B,N;B;szachownica;1;;S0;;;N
+1470/9;BIELSZCZANIE;klub;C;B;gladka;4.5;;L;;;
 @Resovia
 1449/10;MR 17;grupa;C;B;gladka;3;gotyk;L;;;
 1449/9;1953;haslo;R,B,V;C;pasy_pion;2;gotyk;;;;B
 1449/8;RZESZOWIANIE;grupa;B,R;R;obszycie;7;;L;;;
 1449/10;RESOVIA;grupa;C;B;gladka;1.3;;S0;;OLD SCHOOL;
+1218/12;BARANÓWKA;dzielnica;R,B;V;obszycie;7.5;;;;;B
 @Ekoball Stal Sanok
 1461/19;Ludzie ze Stali;grupa;C;B;gladka;5;gotyk;P;;;
 1461/18;Lokalni Patrioci;grupa;N,Z;Z;obszycie;6;pedzel;;;;
 1461/18;SANOK POLSKA;fanklub;B,R;R;pasy_poziom;1.8;;;;;B
 1461/23;STAL SANOK;klub;N,Z,N;B;pasy_poziom;5;;;;;C
 1461/3;STAL;klub;B,N;C;szachownica;1.5;;S0;;;
+1142/16;FORZA STAL;grupa;N;Z;gladka;5;;;ZWYCIĘŻAJ DLA NAS MY ZWYCIĘŻYMY DLA CIEBIE;;
+1207/4;ZKS;klub;Z,N,Z;C;pasy_pion;3;gotyk;;;;
 @Star Starachowice
 1447/5;STAR STARACHOWICE;klub;B,R;C;pasy_poziom;2.4;;P;;;B
 1447/4;MŁODY STAR '23;grupa;V,C;B;obszycie;1.7;;;;;
 1447/4;SKS STAR;klub;V;C;gladka;4.4;;P;;;B
 1447/5;WS;grupa;C,V;V;obszycie;2.4;gotyk;S1;ULTRAS STAR;STARA WIARA;B
+1305/30;STAR;grupa;V,C;B;pasy_poziom;3.1;gotyk;P;;Turystyka i Rekreacja;
 @KSZO Ostrowiec Świętokrzyski
 1447/7;Supporters;grupa;C;P;gladka;5;gotyk;;;;B
 1447/7;MŁODA WIARA;grupa;C,P;B;obszycie;2.8;;S5;;;
@@ -312,6 +319,7 @@ gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
 1409/33;ULTRAS KSZO;grupa;P,C;C;obszycie;6;pedzel;;;;P
 1394/1;CAŁE KSZO ZAWSZE RAZEM;haslo;P,C;B;obszycie;8;;;;;
 1326/3;Świętokrzyska Duma;grupa;C,P;B;ramka;4;gotyk;P;;;
+1305/11;FANATYCY KSZO;grupa;P;C;gladka;9;;S8;;;
 @Naprzód Jędrzejów
 1444/9;NAPRZÓD JĘDRZEJÓW;klub;Z;C;gladka;9;;S7;;;
 1444/18;Wiara Miasta Zegara;grupa;Z,C;B;szachownica;8;skrypt;;;;C
@@ -320,6 +328,7 @@ gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
 1472/19;ULTRAS SIARKA;grupa;Z,V;C;obszycie;5;;S6;W SZPONACH FANATYZMU;WIERNI MIASTU I KLUBOWI;
 1472/25;SIARKOMANI;grupa;C;Z;gladka;4;pedzel;P;NIE MA GENIALNOŚCI;BEZ DOMIESZKI SZALEŃSTWA;
 1472/3;OSIEK;fanklub;C,V;Z;obszycie;2.7;;L;MŁODA KREW, STARE ZASADY;;
+1204/16;YELLOW HORDE;grupa;Z,V;C;obszycie;3.6;gotyk;S6;;;
 @Czarni Połaniec
 1472/15;CZARNI POŁANIEC;klub;C;B;gladka;4.4;;S6;;;Z
 @Stal Mielec
@@ -337,6 +346,10 @@ gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
 @ROW 1964 Rybnik
 1456/22;ROW RYBNIK;klub;V,B;B;obszycie;9;;;;;C
 1399/3;ZIELONO CZARNI;haslo;C;V;gladka;5;pedzel;S7;;;B
+1329/31;KS ROW RYBNIK NIGDY NIE ZGINIE;klub;V;B;gladka;10;;LP;;;
+1352/14;KS ROW;grupa;V,C;B;pasy_poziom;3.6;gotyk;;;;
+1175/8;PNG;grupa;V,C;Z;gladka;2.3;pedzel;;;;B
+1170/15;Gladiators;grupa;C;B;gladka;4.5;pedzel;;;;
 @Polonia Przemyśl
 1461/4;LEGENDA PRZEMYSKIEGO GRODU;grupa;R,B,N;B;pasy_poziom;6;gotyk;LP;;;C
 1216/11;TATARLAND;grupa;C,R;B;obszycie;4.4;;;;;
@@ -344,17 +357,23 @@ gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
 1393/20;KS WISŁOKA;klub;V,B,V,B,V,B,V,B,V;B;pasy_pion;5;gotyk;S2;;;C
 1409/38;ŁE;ekipa;C;B;gladka;2;gotyk;;;;
 1172/23;WISŁOKA DĘBICA;klub;V;B;gladka;5;pedzel;P;NAJSTARSI BIAŁO-ZIELONI W POLSCE;;
+1204/13;PUSTKÓW OSIEDLE;dzielnica;B;C;gladka;1.1;;S0;;;
+1204/13;BOBROWA;fanklub;B;V;gladka;1;;S0;;;
+1217/32;STARA WIARA;grupa;B;C;gladka;5;;;;;
 @Igloopol Dębica
 1393/26;IGLOOPOL DĘBICA;klub;N,B;B;szachownica;6;gotyk;S8;IGLOOPOL W MOIM SERCU;;C
 1393/11;LUDZIE KOCHAJĄCY SPORT;grupa;J,B;C;obszycie;8;gotyk;;;;B
 1393/13;ULTRAS;grupa;N;B;gladka;3;pedzel;P;;MORSY;
 1393/22;IGLOOPOL;klub;N;B;gladka;5;;;;;
+1179/12;FORZA MORSY;grupa;B;N;gladka;6.2;pedzel;;;;
 @WTS Odra Wodzisław Śląski
 1399/34;MKS ODRA;klub;Z,N,R;N;pasy_poziom;2;;;;WODZISŁAW ŚLĄSKI;B
+1329/18;ODRA WODZISŁAW;klub;N,R;Z;pasy_poziom;5.7;;S4;;;
 @Kotwica Kołobrzeg
 1392/3;KOTWICA KOŁOBRZEG;klub;B;N;gladka;1.5;;S0;;;
 1392/15;KF;ekipa;C;B;gladka;3;;S1;;;
 1310/17;KOTWICA KOŁOBRZEG;klub;B,N,B;C;pasy_poziom;7;;S7;;;B
+1154/15;KOTWA FANS;grupa;C,N,C;B;pasy_poziom;8;;S5;;;C
 @MKS Karlino
 1392/13;MKS KARLINO;klub;V,C;B;obszycie;4.4;gotyk;S3;;;C
 @Sparta Brodnica
@@ -371,6 +390,8 @@ gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
 1360/22;BYDGOSKO LĘBORSKA KOALICJA;haslo;B;C;gladka;11;;S8;;;
 1181/14;ZAWISZACY;grupa;C;B;gladka;5.2;;P;;NA WYPRAWIE;
 1181/2;ULTRAS;grupa;C;B;gladka;2.4;;;;WYSOKIEJ KLASY SPECJALIŚCI ON TOUR;
+1299/9;Bydgoscy Chuligani;ekipa;C,N;B;obszycie;5;gotyk;;;JESTEŚMY Z TEGO DUMNI;
+1149/2;FZW BZ;grupa;N,C,N;B;pasy_poziom;1.5;;S3;JESTEŚMY ZAWSZE TAM;GDZIE NASZ WKS GRA;
 @Gryf Słupsk
 1360/6;GRYF SŁUPSK;klub;B,R,N;C;pasy_poziom;4.6;gotyk;S4;NA PRZEKÓR TYM, KTÓRZY W NAS NIGDY NIE WIERZYLI;;B
 1360/6;GRYF SŁUPSK;klub;R,B,N;C;pasy_poziom;4;gotyk;S4;;;
@@ -397,12 +418,14 @@ gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
 1306/33;ULTRAS RKS;grupa;Z,N;C;pasy_poziom;0.9;;;YELLOW BLUE BRIGADE;YBB '03;B
 1306/32;AVE RKS;haslo;Z,C,N;B;pasy_poziom;2;gotyk;;;;C
 1306/13;RKS RADOMSKO;klub;Z;C;gladka;4;gotyk;;;;
+1249/12;RADOMSKO;klub;N;Z;gladka;4.5;;;;;
 @Łada Biłgoraj
 1308/12;ŁBH;ekipa;C;N;gladka;3.4;;P;;;B
 1308/13;ŁADA;klub;B,J,B,J;C;pasy_pion;4;;;;;
 @Elana Toruń
 1300/8;ELANA TORUŃ;klub;N,Z;Z;obszycie;5;;S5;1968;;
 1300/10;MSE;ekipa;C;Z;gladka;2.6;gotyk;;;;
+1163/2;WŁADCY TORUNIA;klub;N,Z;Z;obszycie;7.5;;S6;;;
 @JKS 1909 Jarosław
 1298/11;PSYCHICZNIE CHORZY;grupa;C;J;gladka;4;gotyk;S11;DOPÓKI ŻYJEMY BĘDZIEMY PRZY TOBIE;;
 1298/21;AVE JKS;haslo;C;N;gladka;6;;S3;;;J
@@ -420,6 +443,7 @@ gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
 1172/14;ULTRAS;grupa;N,C;B;obszycie;4.5;;S3;;;
 1172/13;FORZA UNIA;klub;N,B,N,B,N;C;pasy_pion;5.8;;;;;B
 1172/13;ZIELONI;grupa;N;B;gladka;2.6;gotyk;;;;
+1217/7;Unia Tarnów;klub;B;N;gladka;5.5;gotyk;S4;;;C
 @Nasza Dyskobolia Grodzisk Wielkopolski
 1296/0;DYSKOBOLIA;klub;C;B;gladka;5;;LP;NASZ HONOR, NASZA DUMA;GRODZISK WIELKOPOLSKI;
 @Górnik Konin
@@ -438,6 +462,7 @@ gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
 @Karkonosze Jelenia Góra
 1290/12;KS KARKONOSZE JELENIA GÓRA;klub;B,J;N;pasy_poziom;1.0;;S0;;;B
 1290/26;WSB;grupa;G;B;gladka;1.7;pedzel;;;;
+1147/3;CIEPLICE;dzielnica;N;B;gladka;3.5;;L;;;
 @Górnik Wałbrzych
 1290/18;GÓRNIK WAŁBRZYCH;klub;N,B,N;C;pasy_poziom;3.6;;L;WAŁBRZYSKA UPRZEJMOŚĆ;RAZEM TWORZYMY JEDNOŚĆ;
 @Polonia-Stal Świdnica
@@ -470,10 +495,17 @@ gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
 @Polonia Bystrzyca Kłodzka
 1225/2;POLONIA BYSTRZYCA;klub;N,R;B;szachownica;2.5;;S7;;;
 @Ruch Radzionków
-1266/10;BYTOM PÓŁNOC;klub;G,Z,G;G;pasy_poziom;7;;S5;;;B
+1266/10;BYTOM PÓŁNOC;klub;C,Z,C;C;pasy_poziom;7;;S5;;;B
+1470/17;RUCH;klub;Z,C,Z,C;C;pasy_pion;2.1;;;;;Z
+1470/17;MŁODA WIARA;grupa;C,Z;Z;obszycie;1.8;;;RUCH RADZIONKÓW;NA CAŁE ŻYCIE;
+1470/13;Ciderland;ekipa;Z,C;B;pasy_poziom;4.8;gotyk;;;;C
+1155/9;RR;klub;C,Z,C;C;pasy_poziom;2.6;;S1;;;B
+1155/25;FORZA CIDRY;grupa;C;Z;gladka;6;pedzel;;;;
 @Szombierki Bytom
 1266/18;SZOMBRY;klub;C;B;gladka;4.8;;L;;;V
 1266/6;Duma Dzielnicy;haslo;V,B;C;szachownica;7.5;pedzel;;;;B
+1155/5;1919;klub;V,B;B;ramka;2.6;;S2;;;
+1155/2;ZH;ekipa;V,B,V;B;pasy_poziom;1.6;;S1;;;C
 @KKS Koluszki
 1221/18;KS KOLUSZKI;klub;B,N,R,B,N,R;C;pasy_pion;9;;;;;B
 1221/5;ULTRAS KKS;grupa;N,R;B;pol_pion;4.6;;;;;
@@ -493,6 +525,7 @@ gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
 @Pogoń Zduńska Wola
 1156/5;KSP;klub;C;V;gladka;2.1;;;;;
 1156/19;Old School;grupa;C;Z;gladka;5.4;gotyk;;;;
+1106/12;POGOŃ ZDUŃSKA WOLA;klub;V;B;gladka;1.6;;S0;;1945;
 @Boruta Zgierz
 1156/12;BORUTA ZGIERZ;klub;R,B;C;szachownica;2.3;;;;;B
 1156/6;KSB;klub;C,B,C;B;pasy_pion;2.1;;;;;C
@@ -507,3 +540,45 @@ gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
 @Warmia Grajewo
 1304/10;warmiacy;klub;R,N;B;szachownica;3.9;gotyk;;;;
 1304/31;WARMIA;ekipa;C;R;gladka;3.2;;;;nie unika przeciwnika;J
+@Włocłavia Włocławek
+1259/14;SZLACHTA Z WŁOCŁAWKA;klub;N,R,C;B;pasy_poziom;7.5;;L;;LATA ZA NAMI A HISTORIA NADAL TRWA;C
+1149/54;WŁOCŁAWSCY CHULIGANI;ekipa;C;B;gladka;1.6;;;TUTAJ URODZENI, TUTAJ WYCHOWANI;;
+1260/26;ULTRAS WŁOCŁAVIA;grupa;B;C;gladka;9.4;;S6;;;
+1149/35;ŚRÓDMIEŚCIE;dzielnica;C;B;gladka;3;pedzel;P;JEDEN ZA WSZYSTKICH;WSZYSCY ZA JEDNEGO;
+1149/34;KAZIMIERZA WIELKIEGO;dzielnica;N,B,R;B;pasy_poziom;0.85;;S0;;;C
+@Granat Skarżysko-Kamienna
+1305/18;GRANAT SKARŻYSKO KAMIENNA;klub;B,N,R;B;pasy_poziom;2.3;;L;;Sekcja Wyjazdowa;N
+@Tarnovia Tarnów
+1167/15;RODOWICI TARNOVIANIE;grupa;R,B;C;szachownica;6;gotyk;P;;;B
+@Hetman Zamość
+1144/4;HETMAN;klub;V;R;gladka;5.4;;;;;B
+@Wisła Sandomierz
+1144/8;WISŁA SANDOMIERZ;klub;J;B;gladka;9.4;;;JEDNOŚĆ UMYSŁÓW SERC I RĄK;;
+@Pogoń Nowe Skalmierzyce
+1143/1;NOWE SKALMIERZYCE;klub;B,R;C;pasy_poziom;3.2;;S0;;;B
+@Unia Krapkowice
+1138/10;KS UNIA KRAPKOWICE;klub;N,B,B,B,B,B,N;N;pasy_pion;4.8;gotyk;LP;Nasze Miasto Królewskie;Od Zawsze Biało-Niebieskie;
+1139/30;KS UNIA;klub;N;B;gladka;2.4;;S2;;;
+@Chemik Kędzierzyn-Koźle
+1139/37;CHEMICAL BROTHERS;grupa;N,R;B;pasy_poziom;4.6;;LP;;;
+1139/10;WM'17;grupa;R,C,C,C,N;B;pasy_poziom;0.98;;;CHEMIK;KĘDZIERZYN-KOŹLE;
+@LKS Kamienica Polska
+1140/12;LKS KAMIENICA POLSKA;klub;B;N;gladka;3.6;;L;;NAJWIERNIEJSI KIBICE;
+@Stal Zawadzkie
+1146/6;Z HUTNICZEGO MIASTA;haslo;S;Z;gladka;8;pedzel;;;HKS STAL ZAWADZKIE;C
+1141/4;ILE TO JUŻ BRACIE LAT;haslo;N;B;gladka;7;pedzel;;;;C
+@Góral 1956 Żywiec
+1175/9;Góral Żywiec;klub;B;C;gladka;5.5;gotyk;;;;
+@Olimpia Elbląg
+1242/11;OLIMPIA ELBLĄG;klub;N,Z;B;ramka;6;;P;;;
+1242/21;AGRYKOLA 8;haslo;B,N;C;obszycie;4;;;TU JEST NASZA ŚWIĄTYNIA;ODWIEDŹ TO MIEJSCE I POCZUJ TEN KLIMAT;
+1242/22;WETERANI;grupa;Z,B,N;B;pasy_pion;4.8;;S4;;;C
+1242/20;OLIMPIJCZYCY;grupa;N,Z;Z;pasy_poziom;4;;L;;;C
+1242/22;OLIMPIA;klub;N,Z;Z;obszycie;5;;P;;;
+1242/22;PASŁĘK;fanklub;C;B;gladka;3.2;;;;;
+1242/13;Forza Olimpia;grupa;N;B;gladka;5;pedzel;P;;;
+1242/10;ŻUŁAWY;fanklub;N,B;Z;obszycie;3.2;gotyk;;;;C
+@Stal Stalowa Wola
+1145/18;SARMACI POŁUDNIA;grupa;B,V;C;obszycie;6.5;;S7;;;
+1204/12;'38;dzielnica;C;V;gladka;1.05;;;STALÓWKA;PŁAWO;
+1152/20;STF;ekipa;C;B;gladka;4.2;;;;;

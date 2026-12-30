@@ -302,6 +302,7 @@ if (stK.y > 0.5) wlosy = skora * 0.97;
 // czapki: zimowe z mechanizmu pogody (U_UBIOR.uCzapki — ten sam próg z DNA co w atlasie) + przez cały rok czapki z daszkiem
 bool zimowa = czapkaKibica(vInd) > 0.5;
 float krC = krojCzapki(vInd); bool zPomponem = zimowa && krC < 0.5, wKapturze = zimowa && krC > 3.5, nausz = zimowa && krC > 2.5 && krC < 3.5; bool czapka = zimowa || d3 < (uLato > 0.5 ? 0.32 : 0.1); // 2.1.27 (G58): latem na plaży czapki z daszkiem u ok. 1/3 (MODEL)
+gSwoi = gSwoiC = max(step(0.5, vMlyn), vGosc);
 vec3 kolCzapki = zimowa ? kolorCzapki(vInd, vGosc) : d3 < 0.05 ? barwa1(vGosc) : lin(vec3(0.12, 0.13, 0.15));
 gNadr = vGosc; float kurtka = kurtkaKibica(vInd, vMlyn), szal = szalikKibica(vInd, vMlyn);
 float oswK = 0.9 + 0.2 * d4; vec3 tulow = mix(vColor, vKurtka, kurtka) * oswK;
