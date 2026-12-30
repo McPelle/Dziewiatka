@@ -12,7 +12,7 @@ import { cechyWygladu } from "../wygladDodatki";
 import { butyZawodnika, paraZawodnika, dzienSezonu, kontraktButowy, sklepLokalny, ustawUmoweSprzetowa, wyczyscUmowySprzetowe, wersjaUmowSprzetowych, type UmowaSprzetowa } from "./buty";
 import { butyNaMecz, ocenaPodeszwy } from "./podeszwa";
 import { nawierzchniaDomyslna } from "../generatorPogody/boisko";
-import { rekawiceBramkarskie, rekawiceDruzyny, akcesoriaZawodnika } from "./akcesoria";
+import { rekawiceBramkarskie, rekawiceDruzyny, roznicaRekawic, akcesoriaZawodnika } from "./akcesoria";
 import type { OsobaSprzetu, KontekstSprzetu, SprzetButow, WarunkiMeczuSprzetu, ButyNaMecz, NawierzchniaMeczu } from "./typy";
 import type { Rekawice } from "./akcesoria";
 import { wolnyWariant, zajmijSygnature, wyczyscDzialy, wyczyscRejestrGlobalny } from "./rejestrGlobalny";
@@ -32,7 +32,7 @@ const BARWY = new Map<string, [string, string]>(); // P21: barwy klubu zawodnika
 const INFO = new Map<string, OsobaSprzetu>(), WARIANT_H = new Map<string, number>(), WARIANT = new Map<string, number>(), DOM = new Map<string, NawierzchniaMeczu>();
 const ZNANE_DRUZYNY = new Map<string, string>(); // klucz drużyny → podpis składu (bez ponownego liczenia)
 /** Pamięć sprzętu (rejestry drużyn, warianty, rejestr globalny) — czyszczona przy nowej grze; tester parytetu woła ją wprost. */
-export function wyczyscPamiecSprzetu(): void { BARWY.clear(); INFO.clear(); WARIANT.clear(); DOM.clear(); ZNANE_DRUZYNY.clear(); WARIANT_R.clear(); WARIANT_S.clear(); WARIANT_H.clear(); EPOKI.clear(); PAMIEC_PAR.clear(); EPOKA = ""; SWIAT = null; CZAS = { sezon: 2025 }; wyczyscRejestrGlobalny(); wyczyscCechy(); }
+export function wyczyscPamiecSprzetu(): void { BARWY.clear(); INFO.clear(); WARIANT.clear(); DOM.clear(); ZNANE_DRUZYNY.clear(); WARIANT_R.clear(); PARY_R.clear(); KOSZE_R.clear(); WARIANT_S.clear(); WARIANT_H.clear(); EPOKI.clear(); PAMIEC_PAR.clear(); EPOKA = ""; SWIAT = null; CZAS = { sezon: 2025 }; wyczyscRejestrGlobalny(); wyczyscCechy(); }
 przyNowejGrze(wyczyscPamiecSprzetu); // łatka 1.19 (pkt 21): bez pamięci poprzedniej gry (buty zawodników wg id)
 export function ustawCzasSprzetu(sezon: number, data?: Date): void { if (sezon !== CZAS.sezon || (data && data.getTime() !== CZAS.data?.getTime())) { CZAS = { sezon, data }; ZNANE_DRUZYNY.clear(); } }
 export function czasSprzetu() { return CZAS; }
@@ -136,12 +136,27 @@ export function opisSpodu(b: SprzetButow, rodzaj: SprzetButow["szafka"][number])
 }
 
 /** P2: rękawice bramkarza z rejestru globalnego — para niepowtarzalna w całej grze (wariant podbijany przy kolizji). */
+/** Pary sezonu w koszach cech bez koloru: przy najwyżej 2 różnicach z 10 co najmniej jeden z trzech koszy jest wspólny, więc wystarczy przejrzeć je zamiast całego świata. */
+const PARY_R = new Map<string, { odcisk: string; r: Rekawice; kosze: string[] }>(), KOSZE_R = new Map<string, Set<string>>();
+const koszeR = (sezon: number, r: Rekawice): string[] => [`${sezon}|a|${r.kroj}|${r.detale.wzor}`, `${sezon}|b|${r.detale.piastka}|${r.marka.id}`, `${sezon}|c|${r.detale.dlMankietu}|${r.detale.ksztalt}`];
+function zaPodobna(id: string, sezon: number, r: Rekawice): boolean {
+  if (PARY_R.get(`${sezon}|${id}`)?.odcisk === r.odcisk) return false; // ta sama osoba z tą samą parą — już sprawdzona
+  for (const k of koszeR(sezon, r)) for (const q of KOSZE_R.get(k) ?? []) if (q !== `${sezon}|${id}` && roznicaRekawic(r, PARY_R.get(q)!.r) < 3) return true;
+  return false;
+}
+function zapiszPare(id: string, sezon: number, r: Rekawice): void {
+  const kl = `${sezon}|${id}`, st = PARY_R.get(kl); if (st?.odcisk === r.odcisk) return; for (const k of st?.kosze ?? []) KOSZE_R.get(k)?.delete(kl);
+  const kosze = koszeR(sezon, r); PARY_R.set(kl, { odcisk: r.odcisk, r, kosze }); for (const k of kosze) { let z = KOSZE_R.get(k); if (!z) KOSZE_R.set(k, (z = new Set())); z.add(kl); }
+}
 const WARIANT_R = new Map<string, number>(), WARIANT_S = new Map<string, number>();
 export function rekawiceZRejestru(o: OsobaSprzetu, ctx: Partial<KontekstSprzetu> = {}): Rekawice {
   // 2.2.0: kraj i szczebel z rejestru drużyny — karta „Sprzęt” (zna kraj) i mecz (nie znał) losowały inną markę
   const inf = INFO.get(o.id); if (inf) o = { ...o, dna: o.dna ?? inf.dna, kraj: inf.kraj ?? o.kraj, poziom: inf.poziom ?? o.poziom, wiek: inf.wiek ?? o.wiek };
   const c: KontekstSprzetu = { sezon: ctx.sezon ?? CZAS.sezon, data: ctx.data ?? CZAS.data };
-  const { w, x } = wolnyWariant("rekawice", o.id, WARIANT_R.get(o.id) ?? 0, (w) => rekawiceBramkarskie({ ...o, bramkarz: true }, { ...c, wariant: w }), (r) => `${c.sezon}|${r.odcisk}`);
+  // 2.2.0: sam inny odcisk to za mało (dwie pary różniły się tylko odcieniem i szwem) — nowa para ma co najmniej 3 widoczne różnice wobec każdej innej w tym sezonie
+  let start = WARIANT_R.get(o.id) ?? 0, { w, x } = wolnyWariant("rekawice", o.id, start, (w) => rekawiceBramkarskie({ ...o, bramkarz: true }, { ...c, wariant: w }), (r) => `${c.sezon}|${r.odcisk}`);
+  for (let n = 0; n < 60 && zaPodobna(o.id, c.sezon, x); n++) { start = w + 1; ({ w, x } = wolnyWariant("rekawice", o.id, start, (w) => rekawiceBramkarskie({ ...o, bramkarz: true }, { ...c, wariant: w }), (r) => `${c.sezon}|${r.odcisk}`)); }
+  zapiszPare(o.id, c.sezon, x);
   zajmijSygnature("rekawice", o.id, `${c.sezon}|${x.odcisk}`); WARIANT_R.set(o.id, w);
   return x;
 }
