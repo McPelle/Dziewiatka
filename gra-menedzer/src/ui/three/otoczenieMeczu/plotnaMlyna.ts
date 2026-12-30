@@ -183,7 +183,7 @@ if (aFl.y > 0.5) { vec3 dU = punktFlagi(position.z + 0.04, position.y) - punktFl
 else { pF += vec3(cos(position.x), 0.0, sin(position.x)) * (0.012 + 0.004 * aFl.x); objectNormal = vec3(cos(position.x), 0.0, sin(position.x)); }
 float cY = cos(aBaza.w), sY = sin(aBaza.w); objectNormal = vec3(cY * objectNormal.x + sY * objectNormal.z, objectNormal.y, -sY * objectNormal.x + cY * objectNormal.z);`).replace("#include <begin_vertex>", `// dłonie kibica nad głową (kibic3d: trzymający flagę) ; trzymający nie podskakuje
 vec3 lok = pF + vec3(0.0, 1.36, 0.3); vec3 transformed = aBaza.xyz + vec3(cY * lok.x + sY * lok.z, lok.y, -sY * lok.x + cY * lok.z);`); };
-    m.customProgramCacheKey = () => "flagiKijeMlyna"; czytelnaZObuStron(m, true); const me = new THREE.Mesh(ge, m); me.name = "flagiKijeMlyna"; me.frustumCulled = false; cel.add(me); obiekty.push(me);
+    m.customProgramCacheKey = () => "flagiKijeMlyna"; czytelnaZObuStron(m, true); const me = new THREE.Mesh(ge, m); me.name = "flagiKijeMlyna"; me.frustumCulled = false; m.transparent = true; m.depthWrite = true; me.renderOrder = 8.5; /* po łunie rac (zasoby/race: 7 i 8), przed płomieniem (9): płótno zasłania racę, która jest za nim */ cel.add(me); obiekty.push(me);
     // trzymający: ci sami ludzie w tłumie 3D dostają pozę „obie dłonie na kiju nad głową” (kibic3d: aPG.y + 4)
     trzymaja = kije.map((q) => q.m); pozaTrzymania(o.stadion, trzymaja, true); }
   // dawne ogólne płótna i drzewce stadionu (bez człowieka przy kiju) ustępują temu oflagowaniu
