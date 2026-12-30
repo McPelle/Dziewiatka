@@ -886,6 +886,7 @@ function strojLod(dane: unknown, m: THREE.Material): THREE.Material {
       });
       If(wzL.lessThan(1.17), () => { c.assign(uKolL); }).ElseIf(ax.greaterThan(0.236).and(dot(vec3(ax, p.y, p.z).sub(vec3(0.236, 1.511, 0.024)), vec3(0.653, -0.757, -0.011)).greaterThan(uLamS)), () => { c.assign(uLamL); });
     });
+    if (m.userData.uSdProg) { const cz: W = varying(attribute("_czesc", "float")); return select(abs(cz.sub(6.0)).lessThan(0.2).and(p.y.greaterThan(zU(m.userData.uSdProg))), vec4(zU(m.userData.uSdSk), 1.0), vec4(c.mul(materialColor.rgb), materialColor.a)); } // opuszczony getr (strojDaleki3d); fałdy z daleka tylko w WebGL
     return vec4(c.mul(materialColor.rgb), materialColor.a);
   })();
   return n;

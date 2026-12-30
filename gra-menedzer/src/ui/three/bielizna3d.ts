@@ -373,7 +373,7 @@ export function materialTermo(kolor: string, lekka: boolean, marka?: string): TH
 /** SPODENKI: lamówka na dole nogawki, nitka, zawinięcie, lekkie odstawanie nogawki od uda. */
 export function hakSpodenek(m: THREE.Material, lamowka: THREE.Color) {
   if (m.userData.bzSpod) { (m.userData.bzSpod as U<THREE.Color>).value.copy(lamowka); return; }
-  const uL = { value: lamowka.clone() }; m.userData.bzSpod = uL;
+  const uL = { value: lamowka.clone() }; m.userData.bzSpod = uL; m.side = THREE.DoubleSide; // 2.2.0: przy uniesionym udzie patrzy się w głąb nogawki — bez wewnętrznej strony było widać na wylot, a z brzegu zostawała cienka nitka w powietrzu
   lancuch(m, "bzSpod1", (sh) => {
     sh.uniforms.uBzLS = uL;
     vert(sh, "vBzS", `\nif (position.y < ${(BRZEG_SPODENEK + 0.056).toFixed(3)} && length(normal.xz) > 0.05) transformed += vec3(normalize(normal.xz), 0.0).xzy * ${ODSTEP_NOGAWKI} * (1.0 - smoothstep(bzBrzegNog(position), bzBrzegNog(position) + 0.05, position.y));`); // 1.6.6: 12,5 mm od SKOŚNEGO brzegu, zwęża się w 5 cm, tylko w poziomie (normalne zawiniętego brzegu patrzą w dół — przesunięcie po normalnej obniżało brzeg o kilka mm i chowało lajkry)

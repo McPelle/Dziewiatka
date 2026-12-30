@@ -342,7 +342,7 @@ export function getryNadKolanemWariantu(rig: Rig, kolor: string, wariant: string
  *  (0,49 m → góra, gdy getr sięga nad siatkę). Jedno miejsce dla ubior3d.getryKompletu i sprzet3d (nawyk). */
 export function pasGetraNaSkorze(rig: Rig, wariant: string, gora: number): { od: number; do: number; ukryj: boolean } | null {
   // G135 cz. 5: getr 4K z powierzchni nogi (getrZeSkory) — skóra pod nim UKRYTA (nic nie przebija), getr jedną warstwą do brzegu
-  if (getrZeSkory4k(rig)) return { od: 0.05, do: goraGetra4k(wariant, gora) - 0.006, ukryj: true }; // 2.2.0: 6 mm skóry pod brzegiem (patrząc z góry za brzeg — skóra, nie czarna dziura)
+  if (getrZeSkory4k(rig)) return { od: 0.05, do: Math.min(goraGetra4k(wariant, gora), (rig as { styl?: { getry?: number } }).styl?.getry ?? 9) - 0.006, ukryj: true }; // getr opuszczony z DNA (styl.getry) ma pierwszeństwo — inaczej skóra znikała aż do kolana i między nią a getrem była dziura. // 2.2.0: 6 mm skóry pod brzegiem (patrząc z góry za brzeg — skóra, nie czarna dziura)
   if (wariant === "zrolowane" || gora <= WYS_SIATKI_GETRA + 0.001) return null;
   if (!getrNaSkorze4k(rig)) return { od: 0.49, do: gora, ukryj: false };
   return wariant === "nadKolano" ? { od: 0.3, do: gora, ukryj: false } : null;
@@ -589,7 +589,8 @@ export function bandazNaRekach(rig: Rig, strony: (1 | -1)[], z: { reka: "nadgars
   // kostek (koniec śródręcza), nasada kciuka owinięta i ucięta równo w poprzek kciuka, palce wolne
   const dl = czesciSiatki(rig, ["Dlonie"])[0], pr = czesciSiatki(rig, ["Przedramie"])[0];
   if (!dl?.isSkinnedMesh || !dl.skeleton) return;
-  const t0 = z.reka ? ZAKRES_BANDAZA_T[z.reka][0] : ZAKRES_BANDAZA_T.dlon[0], t1 = z.dlon ? ZAKRES_BANDAZA_T.dlon[1] : ZAKRES_BANDAZA_T.nadgarstek[1];
+  // 2.2.0: przy długim rękawie bandaż zaczyna się pod mankietem — nie wychodzi na niego
+  let rek = false; rig.korzen.traverse((o) => { if (o.name === "mankietRekawic") rek = true; }); const t0 = rek ? 0.224 : z.reka ? ZAKRES_BANDAZA_T[z.reka][0] : ZAKRES_BANDAZA_T.dlon[0], t1 = z.dlon ? ZAKRES_BANDAZA_T.dlon[1] : ZAKRES_BANDAZA_T.nadgarstek[1];
   const g = oblozenieReki([dl, ...(pr?.isSkinnedMesh && z.reka ? [pr] : [])], t0, t1, strony, GRUBOSC_BANDAZA, z.dlon ? KCIUK_BANDAZA : 0); if (!g) return;
   const zw = Math.max(2, Math.round((t1 - t0) / 0.02)); // zwój co ~2 cm
   skorowany(rig, "Dlonie", g, materialPierscienia(uniformyPasaRamienia(kolor, null, t0, t1, 2, zw, (g.getAttribute("aOp") as THREE.BufferAttribute).getZ(0) % 1 || 0.03), lekka), "bandaz2114");

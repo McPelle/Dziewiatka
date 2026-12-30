@@ -178,7 +178,7 @@ function materialWierzchu(w: Wierzch, lekka: boolean): THREE.Material {
 }
 /** 2.2.0: wierzch → krój bryły (three/odziez3d). */
 const KROJ_WIERZCHU: Record<Wierzch["rodzaj"], KrojOdziezy> = { parka: "plaszcz", kurtka: "kurtka", przeciwdeszczowa: "kurtka", bluza: "bluza", bezrekawnik: "bezrekawnik", znacznik: "znacznik" };
-const CZESCI_WIERZCHU = new Set(["Koszulka", "Przedramie", "Spodenki", "Lajkry"]);
+const CZESCI_WIERZCHU = new Set(["Koszulka", "LacznikRekawa", "Przedramie", "Spodenki", "Lajkry"]);
 /** Zakłada wierzch (ławka: kurtka/parka/bluza/bezrękawnik; rozgrzewka: znacznik). null = bez wierzchu (zdejmuje). */
 export function nalozWierzch(rig: Rig | undefined, w: Wierzch | null, lekka = false, herb?: string) {
   if (!rig) return;
@@ -197,7 +197,7 @@ export function nalozWierzch(rig: Rig | undefined, w: Wierzch | null, lekka = fa
   rig.korzen.traverse((o) => {
     const sm = o as THREE.Mesh; const cz = sm.userData?.czesc as string | undefined; if (!sm.isMesh || !cz || !CZESCI_WIERZCHU.has(cz)) return;
     const orig = (sm.userData.matOrig ??= sm.material) as THREE.Material;
-    const zakryj = cz === "Koszulka" || (cz === "Przedramie" && w.rekaw === "dlugi") || (w.dlugi && (cz === "Spodenki" || cz === "Lajkry"));
+    const zakryj = cz === "Koszulka" || cz === "LacznikRekawa" || (cz === "Przedramie" && w.rekaw === "dlugi") || (w.dlugi && (cz === "Spodenki" || cz === "Lajkry"));
     sm.material = zakryj ? (cz === "Przedramie" ? matRek : mat) : orig;
   });
   const gps = rig.korzen.getObjectByName("modulGps"); if (gps) gps.visible = false; // 1.19 C: moduł GPS pod kurtką niewidoczny

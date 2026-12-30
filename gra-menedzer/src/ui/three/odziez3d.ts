@@ -56,7 +56,7 @@ const K = 4, gotowe = new WeakMap<THREE.BufferGeometry, Map<KrojOdziezy, Powloka
 type Cialo = { m: THREE.SkinnedMesh; P: THREE.BufferAttribute; N: THREE.BufferAttribute }[];
 /** Siatka ciała pod odzieżą: rzadka koszulka bazowa (nie HD), bez luzu materiału (strojFaldy4k: przedLuzem) — kurtka nie puchnie od luźnej koszulki. */
 const geoCiala = (m: THREE.Mesh): THREE.BufferGeometry => { const g = (m.userData.geoBaza as THREE.BufferGeometry | undefined) ?? m.geometry; return (g.userData?.zrodloP21 as THREE.BufferGeometry | undefined) ?? g; };
-const cialo = (rig: Rig): Cialo => ["Koszulka", "Spodnie", "Skora", "Przedramie", "Dlonie"].flatMap((c) => { const m = czesciSiatki(rig, [c])[0] as THREE.SkinnedMesh | undefined; if (!m?.isSkinnedMesh) return [];
+const cialo = (rig: Rig): Cialo => ["Koszulka", "LacznikRekawa", "Spodnie", "Skora", "Przedramie", "Dlonie"].flatMap((c) => { const m = czesciSiatki(rig, [c])[0] as THREE.SkinnedMesh | undefined; if (!m?.isSkinnedMesh) return [];
   const g = geoCiala(m); return [{ m, P: (g.userData?.przedLuzem ?? g.getAttribute("position")) as THREE.BufferAttribute, N: g.getAttribute("normal") as THREE.BufferAttribute }]; });
 
 /** Punkty ciała z normalną na zewnątrz (warstwy wewnętrzne koszulki odpadają — normalna do osi). */
@@ -171,7 +171,7 @@ function material(kr: KrojOdziezy, lekka: boolean): THREE.Material {
     if (x) { for (let y = 0; y < 128; y++) { const u = Math.abs(y / 64 - 1), v = Math.round(255 * (1 - 0.1 * u ** 3 - (u > 0.95 ? 0.35 : 0))); x.fillStyle = `rgb(${v},${v},${v})`; x.fillRect(0, y, 8, 1); } const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 0.95); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; m.map = t; const b = t.clone(); b.colorSpace = THREE.NoColorSpace; m.bumpMap = b; m.bumpScale = 3; } }
   m.userData.wspolny = true; mat.set(kl, m); return m;
 }
-const CHOWA: Record<KrojOdziezy, string[]> = { kurtka: ["Koszulka", "Przedramie", "KolnierzSzyi"], plaszcz: ["Koszulka", "Przedramie", "Spodenki", "KolnierzSzyi"], palto: ["Koszulka", "Przedramie", "KolnierzSzyi"], koc: [], polo: ["Koszulka", "KolnierzSzyi"], spodenki: ["Spodenki", "Spodnie", "Lajkry"], kurtkaKaptur: ["Koszulka", "Przedramie", "KolnierzSzyi"], bluzaKaptur: ["Koszulka", "Przedramie", "KolnierzSzyi"], kapturNaGlowie: [], bluza: ["Koszulka", "Przedramie", "KolnierzSzyi"], bezrekawnik: [], znacznik: [], spodnie: ["Spodnie", "Spodenki", "Lajkry"] };
+const CHOWA: Record<KrojOdziezy, string[]> = { kurtka: ["Koszulka", "LacznikRekawa", "Przedramie", "KolnierzSzyi"], plaszcz: ["Koszulka", "LacznikRekawa", "Przedramie", "Spodenki", "KolnierzSzyi"], palto: ["Koszulka", "LacznikRekawa", "Przedramie", "KolnierzSzyi"], koc: [], polo: ["Koszulka", "LacznikRekawa", "KolnierzSzyi"], spodenki: ["Spodenki", "Spodnie", "Lajkry"], kurtkaKaptur: ["Koszulka", "LacznikRekawa", "Przedramie", "KolnierzSzyi"], bluzaKaptur: ["Koszulka", "LacznikRekawa", "Przedramie", "KolnierzSzyi"], kapturNaGlowie: [], bluza: ["Koszulka", "LacznikRekawa", "Przedramie", "KolnierzSzyi"], bezrekawnik: [], znacznik: [], spodnie: ["Spodnie", "Spodenki", "Lajkry"] };
 /** Plany 1–2 to jedna scalona siatka — części zakryte odzieżą wypadają z jej indeksu (stary rękaw koszulki przebijał węższą kurtkę). */
 const NR_CZESCI: Record<string, number> = { Koszulka: 4, Przedramie: 1, Spodenki: 5, Spodnie: 11 };
 function lodPodOdzieza(rig: Rig): void {
