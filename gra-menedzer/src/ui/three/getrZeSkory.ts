@@ -38,10 +38,10 @@ function zUdem(a: THREE.BufferGeometry, b: THREE.BufferGeometry): THREE.BufferGe
 }
 
 /** Ile skarpety wchodzi pod getr cięty (m) i odstęp tej części od skóry (getr leży 2,5 mm nad skórą, przy brzegu szerzej). */
-const POD_GETREM = [0.003, 0.014], ODSTEP_SKARPETY = 0.0002; // dwa rzędy: od razu przy skórze, potem w górę — brzeg getra zawsze na wierzchu
+const POD_GETREM = [0.003, 0.014, 0.024, 0.034], ODSTEP_SKARPETY = 0.0002; // rzędy: od razu przy skórze, potem w górę — brzeg getra zawsze na wierzchu
 const SKARPETY = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
 /** 2.2.0 UBIÓR: skarpeta kończyła się dokładnie na linii cięcia getra (obie siatki stykały się postrzępionym brzegiem) — przy zgiętej
- *  kostce i na innej budowie robiła się szpara ze skórą albo czarny pas. Górny brzeg skarpety przedłużony o 1,4 cm pod getr: pas od
+ *  kostce i na innej budowie robiła się szpara ze skórą albo czarny pas. Górny brzeg skarpety przedłużony o 3,4 cm pod getr (14 mm bywało na styk przy zgiętej kostce): pas od
  *  otwartych krawędzi do powierzchni łydki, wagi i morfy z najbliższego trójkąta skóry (idzie za łydką razem z getrem). */
 export function skarpetaPodGetrem(sk: THREE.BufferGeometry, skora: THREE.BufferGeometry): THREE.BufferGeometry {
   const got = SKARPETY.get(sk); if (got) return got; SKARPETY.set(sk, sk);
@@ -52,7 +52,7 @@ export function skarpetaPodGetrem(sk: THREE.BufferGeometry, skora: THREE.BufferG
   for (let t = 0; t < I.count; t += 3) for (let j = 0; j < 3; j++) { const a = I.getX(t + j), b = I.getX(t + (j + 1) % 3), ka = kl(a), kb = kl(b); if (ka === kb) continue; const k = ka < kb ? `${ka}|${kb}` : `${kb}|${ka}`; const w = kr.get(k); if (w) w[2]++; else kr.set(k, [a, b, 1]); }
   const brzeg = [...kr.values()].filter(([a, b, n]) => n === 1 && P.getY(a) > 0.17 && P.getY(b) > 0.17); if (brzeg.length < 8) return sk;
   const tr: { v: number[]; t: THREE.Triangle; zn: number }[] = [], w3 = (i: number) => new THREE.Vector3(SP.getX(i), SP.getY(i), SP.getZ(i));
-  for (let t = 0; t < SI.count; t += 3) { const v = [SI.getX(t), SI.getX(t + 1), SI.getX(t + 2)], y = v.map((i) => SP.getY(i)); if (Math.min(...y) > 0.24 || Math.abs(SP.getX(v[0])) > X_NOGI) continue; const T = new THREE.Triangle(w3(v[0]), w3(v[1]), w3(v[2])); if (T.getArea() > 1e-10) tr.push({ v, t: T, zn: Math.sign(T.a.x) }); }
+  for (let t = 0; t < SI.count; t += 3) { const v = [SI.getX(t), SI.getX(t + 1), SI.getX(t + 2)], y = v.map((i) => SP.getY(i)); if (Math.min(...y) > 0.26 || Math.abs(SP.getX(v[0])) > X_NOGI) continue; const T = new THREE.Triangle(w3(v[0]), w3(v[1]), w3(v[2])); if (T.getArea() > 1e-10) tr.push({ v, t: T, zn: Math.sign(T.a.x) }); }
   if (tr.length < 8) return sk;
   const n = P.count, nowe = new Map<string, number>(), zr: { od: number; v: number[]; b: THREE.Vector3; p: THREE.Vector3; n: THREE.Vector3 }[] = [], p = new THREE.Vector3(), q = new THREE.Vector3();
   const gora = (i: number, rz: number): number => { const k = `${kl(i)}|${rz}`, j = nowe.get(k); if (j !== undefined) return j; p.set(P.getX(i), P.getY(i) + POD_GETREM[rz], P.getZ(i)); let best = 9, naj = tr[0], qn = new THREE.Vector3();
