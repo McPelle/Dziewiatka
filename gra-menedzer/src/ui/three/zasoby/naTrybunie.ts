@@ -27,20 +27,21 @@ export function ulozNaTrybunie(mesh: THREE.Mesh, o: Obrys, w: number, h: number,
 }
 
 /** Tył płótna z teksturą: odwrócone U (napis czytelny z obu stron — jak flaga drukowana dwustronnie). */
-export function czytelnaZObuStron(m: THREE.Material): void {
+/* `atlas`: siatka ma atrybut `aLustro` = suma skrajnych współrzędnych u własnej komórki (u0 + u1); bez niego tył brał lustrzane miejsce całego atlasu, czyli cudzą flagę */
+export function czytelnaZObuStron(m: THREE.Material, atlas = false): void {
   if (m.userData.dwustronna) return; m.userData.dwustronna = true; // P6: strażnik podwójnego wstrzyknięcia GLSL w łańcuchu onBeforeCompile
   const poprz = m.onBeforeCompile.bind(m), klucz = m.customProgramCacheKey.bind(m);
   m.side = THREE.DoubleSide;
   m.onBeforeCompile = (sh, r) => {
-    poprz(sh, r);
+    poprz(sh, r); const S = atlas ? "vLustro" : "1.0"; if (atlas) { sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float aLustro; varying float vLustro;").replace("#include <uv_vertex>", "#include <uv_vertex>\nvLustro = aLustro;"); sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vLustro;"); }
     sh.fragmentShader = sh.fragmentShader.replace("#include <map_fragment>", `#ifdef USE_MAP
-  vec4 sampledDiffuseColor = texture2D(map, gl_FrontFacing ? vMapUv : vec2(1.0 - vMapUv.x, vMapUv.y));
+  vec4 sampledDiffuseColor = texture2D(map, gl_FrontFacing ? vMapUv : vec2(${S} - vMapUv.x, vMapUv.y));
   diffuseColor *= sampledDiffuseColor;
 #endif`).replace("#include <emissivemap_fragment>", `#ifdef USE_EMISSIVEMAP
-  vec4 emissiveColor = texture2D(emissiveMap, gl_FrontFacing ? vEmissiveMapUv : vec2(1.0 - vEmissiveMapUv.x, vEmissiveMapUv.y));
+  vec4 emissiveColor = texture2D(emissiveMap, gl_FrontFacing ? vEmissiveMapUv : vec2(${S} - vEmissiveMapUv.x, vEmissiveMapUv.y));
   totalEmissiveRadiance *= emissiveColor.rgb;
 #endif`);
   };
-  m.customProgramCacheKey = () => klucz() + "|dwustronna";
+  m.customProgramCacheKey = () => klucz() + "|dwustronna" + (atlas ? "|atlas" : "");
   m.needsUpdate = true;
 }

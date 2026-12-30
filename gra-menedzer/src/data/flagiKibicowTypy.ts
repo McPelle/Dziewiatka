@@ -9,6 +9,8 @@ export type UkladFlagi =
   | "pol_pion" // dwie połowy pionowo
   | "ukos" // pas ukośny k[1] na tle k[0]
   | "krzyz" // krzyż k[1] na tle k[0]
+  | "pol_ukos" // dwa pola przecięte po przekątnej: k[0] u góry z lewej, k[1] u dołu z prawej
+  | "krzyz_ukos" // ukośny krzyż k[1] na tle k[0]
   | "szachownica"; // szachownica k[0]/k[1]
 /** Kształt / rodzaj: płot (podłużna na ogrodzenie), sektorówka (duża, nad sektorem), transparent (napis na płótnie), kij (flaga na drzewcu). */
 export type KsztaltFlagi = "plot" | "sektorowka" | "transparent" | "kij";
@@ -29,4 +31,10 @@ export interface FlagaRealna {
   sym?: string;
   /** krój pisma napisu (fonty OFL: src/ui/zasoby/fontyFlag.ts) */
   font?: FontFlagi;
+  /** „z” = wygląd odczytany ze zdjęcia; brak = nazwa pewna, wygląd niepewny (barwy z karty ekipy albo klubu) */
+  st?: "z";
+  /** proporcja szerokość : wysokość ze zdjęcia */ pr?: number;
+  /** miejsce herbu: L z lewej, P z prawej, LP po obu, S<n> po n-tej literze napisu (S0 — pośrodku, napis nad nim); M / G — ostatnie słowo w dolnym rzędzie, herb pośrodku albo z lewej górnego; F — cała flaga kraju */ hp?: string;
+  /** mały napis u góry i u dołu */ g?: string; d?: string;
+  /** kolor obwódki liter */ o?: string;
 }

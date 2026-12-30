@@ -115,13 +115,13 @@ export function sponsorKrajowy(los: Los): string {
 
 // ——— Nazwy handlowe lig ———
 /** Tokeny sponsorów w oficjalnych nazwach rozgrywek z danych (2026/27) — usuwane, gdy umowa wygasa. */
-const SPONSOR_W_NAZWIE = /\s*(PKO BP|Betclic|TEXOM|Unisport|KEEZA|Keeza|MAGIC SPORT|R-GOL\.com|Decathlon|Eurokan|Eurotech|Football World|Instal Max|JAKO|InterHall|Majer|Superscore|Koleje Dolnośląskie|Bank Spółdzielczy w Leśnicy|Bank Spółdzielczy Bielsk Podlaski|RWS Investment Group)\s*/g;
+const SPONSOR_W_NAZWIE = /\s*(PKO BP|Betclic|TEXOM|Unisport|KEEZA|Keeza|MAGIC SPORT|R-GOL\.com|Decathlon|Eurokan|Eurotech|Football World|Instal Max|JAKO|InterHall|Majer|Superscore|Koleje Dolnośląskie|Bank Spółdzielczy w Leśnicy|Bank Spółdzielczy Bielsk Podlaski|RWS Investment Group|Macron|MetaLaser|REDBOX|PROTON)\s*/g;
 
 /** Oficjalna nazwa bez sponsora tytularnego („KEEZA Klasa A, Grupa 3” → „Klasa A, Grupa 3”). */
 export function bezSponsora(oficjalna: string): string {
   let t = oficjalna.replace(SPONSOR_W_NAZWIE, " ");
   t = t.replace(/"\s*"/g, "").replace(/"\s*(Grupa \d+)\s*"/g, "$1").replace(/\s+–\s*$/, "").replace(/^\s*–\s*/, "").replace(/\s{2,}/g, " ").replace(/\s+,/g, ",").trim();
-  t = t.replace(/^IV Liga$/i, "IV liga").replace(/^IV liga$/, oficjalna.includes("Bielsk") ? "IV liga podlaska" : t);
+  t = t.replace(/^4\. Liga$/, "IV liga lubelska").replace(/^IV Liga$/i, "IV liga").replace(/^IV liga$/, oficjalna.includes("Bielsk") ? "IV liga podlaska" : t);
   return t || oficjalna;
 }
 

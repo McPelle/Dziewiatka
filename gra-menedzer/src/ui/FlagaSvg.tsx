@@ -21,6 +21,8 @@ export function FlagaRys({ f, x, y, w, h, herb }: { f: Flaga; x: number; y: numb
     <G>
       {polaFlagi(wy).map((p, i) => p.ksztalt === "ukos"
         ? <Polygon key={i} points={`${x + w * 0.15},${y} ${x + w * 0.35},${y} ${x + w * 0.85},${y + h} ${x + w * 0.65},${y + h}`} fill={p.kolor} />
+        : p.ksztalt === "pol_ukos" ? <Polygon key={i} points={`${x + w},${y} ${x + w},${y + h} ${x},${y + h}`} fill={p.kolor} />
+        : p.ksztalt === "krzyz_ukos" ? <Path key={i} d={`M${x} ${y}L${x + w} ${y + h}M${x + w} ${y}L${x} ${y + h}`} stroke={p.kolor} strokeWidth={h * 0.18} />
         : p.ksztalt === "krzyz"
           ? <G key={i}><Rect x={x} y={y + h * 0.4} width={w} height={h * 0.2} fill={p.kolor} /><Rect x={x + w * 0.3} y={y} width={w * 0.08} height={h} fill={p.kolor} /></G>
           : <Rect key={i} x={x + p.x * w} y={y + p.y * h} width={p.w * w + 0.05} height={p.h * h + 0.05} fill={p.kolor} />)}

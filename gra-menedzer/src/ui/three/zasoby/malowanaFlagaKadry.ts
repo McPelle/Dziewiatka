@@ -1,0 +1,14 @@
+// Biało-czerwone płachty kibiców reprezentacji (2.2.0): układ pól z engine/trybunyKibicow/wzoryKadry, napis w odwrotnych kolorach (czerwony na bieli, biały na czerwieni), więc czyta się na każdym układzie.
+import { poleKadry } from "../../../engine/trybunyKibicow/wzoryKadry";
+type G = CanvasRenderingContext2D;
+export const PISMA_KADRY = ["900 %px Arial, sans-serif", "%px 'FlagaPedzel', cursive", "900 %px Georgia, serif", "italic 900 %px Arial, sans-serif", "%px 'FlagaGotyk', serif", "900 %px 'Arial Narrow', 'Liberation Sans Narrow', Arial, sans-serif"] as const;
+export interface FlagaKadry { pole: number; odwrotnie: boolean; pismo: number; obrys: boolean }
+export function malujFlageKadry(cel: G, W: number, H: number, gest: number, haslo: string, f: FlagaKadry): void {
+  const w = Math.round(W * gest), h = Math.round(H * gest), a = w / h, pl = () => { const c = document.createElement("canvas"); c.width = w; c.height = h; return [c, c.getContext("2d", { willReadFrequently: true })!] as const; }, [ct, t] = pl(), [, o] = pl();
+  const gotyk = f.pismo % 6 === 4, sl = (gotyk ? haslo : haslo.toUpperCase()).split(/\s+/), kroj = (q: number) => PISMA_KADRY[f.pismo % 6].replace("%", String(q)); t.font = kroj(100); let naj = { q: 0, l: [""] };
+  for (let n = 1; n <= Math.min(3, sl.length); n++) { const cala = t.measureText(sl.join(" ")).width / n, l = [""]; for (const s of sl) { const x = l[l.length - 1]; if (x && l.length < n && t.measureText(`${x} ${s}`).width > cala * 1.12) l.push(s); else l[l.length - 1] = x ? `${x} ${s}` : s; } const q = Math.min((w * 0.86 * 100) / Math.max(...l.map((x) => t.measureText(x).width)), (h * 0.84) / (l.length * 1.06)); if (q > naj.q) naj = { q, l }; }
+  for (const g of [t, o]) { g.font = kroj(naj.q); g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round"; g.fillStyle = "#fff"; g.strokeStyle = "#fff"; g.lineWidth = naj.q * (f.obrys ? 0.13 : 0.05); naj.l.forEach((x, i) => { const y = h / 2 + (i - (naj.l.length - 1) / 2) * naj.q * 1.06 + naj.q * 0.03; if (g === o) g.strokeText(x, w / 2, y); g.fillText(x, w / 2, y); }); }
+  const T = t.getImageData(0, 0, w, h).data, O = o.getImageData(0, 0, w, h).data, d = t.createImageData(w, h), D = d.data, BI = [240, 236, 226], CZ = [200, 22, 48], TU = [20, 18, 22];
+  for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i += 4) { let b = poleKadry(f.pole, (x + 0.5) / w, (y + 0.5) / h, a) !== f.odwrotnie; const lit = T[i + 3] > 120; if (lit) b = !b; const k = !lit && O[i + 3] > 120 ? (f.obrys ? TU : b ? BI : CZ) : b ? BI : CZ, sz = 0.965 + 0.03 * Math.sin(y * 0.07 + Math.sin(x * 0.004) * 3) + (((x * 7919 + y * 104729) >>> 3) & 7) * 0.003; D[i] = k[0] * sz; D[i + 1] = k[1] * sz; D[i + 2] = k[2] * sz; D[i + 3] = 255; }
+  t.putImageData(d, 0, 0); cel.drawImage(ct, 0, 0, W, H);
+}
