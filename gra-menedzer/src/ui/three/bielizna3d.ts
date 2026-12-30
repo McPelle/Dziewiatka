@@ -392,7 +392,7 @@ export function hakSpodenek(m: THREE.Material, lamowka: THREE.Color) {
 
 /** Fragment GLSL lajkr (kolor, cień pod nogawką, ściągacz) — wspólny dla siatki „Lajkry” i skóry uda. `y` — wysokość. */
 const GLSL_LAJKRY = (y: string, x: string, z: string) => `
-  bzR = 0.34; // lycra: gładka, z połyskiem (spodenki 0,75)
+  bzR = bzC < 0.5 ? 0.8 : 0.34; // lycra: gładka, z połyskiem (spodenki 0,75); 2.2.0: długie do kostki — matowa dzianina termiczna (w śniegu czarne świeciły jak folia)
   diffuseColor.rgb = uLajk * 0.93; // lycra o odcień głębsza od tkaniny spodenek i z połyskiem — widać drugą warstwę także przy tym samym kolorze
   { float dB = ${y} - bzBrzegNog(vec3(${x}, ${y}, ${z})); // 1.6.6: nad brzegiem nogawki — cień w szparze narasta w głąb; pod brzegiem (długie) — wąski cień kontaktowy
     diffuseColor.rgb *= dB > 0.0 ? 1.0 - 0.4 * smoothstep(0.003, 0.014, dB) : (bzC < 0.5 ? 1.0 - 0.3 * (1.0 - smoothstep(0.0, 0.005, -dB)) : 0.86 * mix(0.6, 1.0, smoothstep(0.0, 0.0012, -dB))); } // krótkie: pod nogawką wąski cień szpary, niżej pas lajkr o odcień głębszy od spodenek (czytelny także przy tym samym kolorze)
@@ -424,7 +424,7 @@ export function bieliznaWSkorze(mat: THREE.Material): UniformyBielizny {
   const ud = mat.userData as { lajkryU?: UniformyBielizny };
   if (ud.lajkryU) return ud.lajkryU;
   const U: UniformyBielizny = { uLajk: { value: new THREE.Color() }, uCut: { value: -1 }, uLjL: { value: teksturaLogo(undefined) }, uLjLK: { value: new THREE.Color() }, uLjLN: { value: 0 }, uGetK: { value: new THREE.Color() }, uGetOd: { value: 9 }, uGetDo: { value: 9 }, uGetUkryj: { value: 0 }, uTermo: { value: new THREE.Color() }, uTermoTyp: { value: 0 }, uPiasek: { value: 0 }, uOpStop: { value: new THREE.Vector4(1, 1, 1, 0) } };
-  lancuch(mat, "bielizna4", (sh) => {
+  lancuch(mat, "bielizna7", (sh) => {
     Object.assign(sh.uniforms, U);
     // golf: kołnierz odsunięty od szyi o 3 mm (grubość dzianiny), przy górnym brzegu wraca do skóry — bez przenikania przez brodę
     vert(sh, "vBzK", `\nif (uTermoTyp > 1.5 && position.y > 1.57 && abs(position.x) < 0.12 && bzRSzyi(position) < BZ_R_GOLFU) { float gt = bzGoraTermo(position, uTermoTyp); transformed += normal * 0.003 * smoothstep(1.57, 1.6, position.y) * (1.0 - smoothstep(gt - 0.008, gt, position.y)); }`);
@@ -464,6 +464,7 @@ if (uTermoTyp > 0.5 && abs(vBzK.x) < 0.2 && vBzK.y > 1.3) {
   }
 }`)
       .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nif (bzR >= 0.0) roughnessFactor = bzR;")
+      .replace("#include <aomap_fragment>", "#include <aomap_fragment>\nif (bzR >= 0.0) reflectedLight.indirectDiffuse /= 1.0 + 1.05 * (1.0 - smoothstep(0.035, 0.20, dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)))); // rozjaśnienie ciemnej karnacji (twarzModelu) nie dotyczy tkaniny na skórze\nif (bzR > 0.79 && bzR < 0.81) { reflectedLight.indirectSpecular *= 0.55; reflectedLight.directSpecular *= 0.4; }") // długie lajkry: cień splotu jak getr (skarpety3d) — czarne zostają czarne
       // 2.1.27 [postac] (G135): dzianina getra na skórze („nad kolano”) — zamiast porów i guzków skóry pionowy prążek dzianiny
       // (ok. 3 mm, wypukłość z pochodnych ekranu) na gładkiej normalnej siatki. Po normal_fragment_maps i mikrostrukturze skóry.
       .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
