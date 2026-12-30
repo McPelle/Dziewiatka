@@ -22,6 +22,7 @@ kariera-zawodnika/test_kadraPrzelom.ts
 kibice/wulgarne.ts
 latka204/tester.ts
 mecz3d/laboratorium.ts --mecze 40
+mecz3d/obrotPilki.ts
 mecz3d/kontrole.ts
 latka166/test_unikalnosc_swiata.ts
 kariera-zawodnika/test_rozwoj_juniorow.ts
