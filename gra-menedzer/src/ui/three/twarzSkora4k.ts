@@ -54,7 +54,7 @@ uniform sampler2D tTwM; uniform sampler2D tTwS; uniform sampler2D tTwC; uniform 
 uniform vec4 uTwO; // wiek skóry, ciemność karnacji, wzór brwi 0–3, los osoby
 uniform vec4 uTwP; // los 1, los 2, siła ukrwienia, siła faktury
 uniform float uTwK; // twarz bez zarostu (kobiety, dzieci): dół twarzy w barwie policzków
-vec2 gTwUv = vec2(0.5), gTwX = vec2(0.0), gTwY = vec2(0.0); float gTwPx = 0.0005 /* wielkość piksela na skórze [m] */, gTwW = 0.0, gTwF = 0.0, gTwAO = 1.0, gTwWl = 0.0; vec3 gTwNG = vec3(0.0, 0.0, 1.0); vec3 gTwN = vec3(0.5, 0.5, 1.0), gTwZ = vec3(0.5, 0.5, 0.0);
+vec2 gTwUv = vec2(0.5), gTwX = vec2(0.0), gTwY = vec2(0.0); float gTwPx = 0.0005 /* wielkość piksela na skórze [m] */, gTwW = 0.0, gTwF = 0.0, gTwAO = 1.0, gTwWl = 0.0, gTwGl = 0.0 /* skóra głowy zasłonięta dłuższymi włosami: bez własnego połysku */; vec3 gTwNG = vec3(0.0, 0.0, 1.0); vec3 gTwN = vec3(0.5, 0.5, 1.0), gTwZ = vec3(0.5, 0.5, 0.0);
 const vec3 TW_MEL = vec3(0.4143, 0.3570, 0.8372), TW_KREW = vec3(0.2988, 0.6838, 0.6657);
 /** układ kątowy głowy — te same wzory co skora_twarzy.py */
 void twUklad(vec3 p) { gTwPx = max(length(dFdx(p)), length(dFdy(p)));

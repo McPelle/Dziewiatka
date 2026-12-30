@@ -235,7 +235,7 @@ vec3 twarzKolor(vec3 alb){
         float kl = szumT(vec3(p.x * 1250.0, p.y * mix(900.0, 300.0, dlW), p.z * 1250.0)), kl2 = szumT(vec3(p.x * 2300.0, p.y * 640.0, p.z * 2300.0) + 5.0), kl3 = szumT(vec3(p.x * 330.0, p.y * 130.0, p.z * 330.0) + 9.0);
         float poW = smoothstep(0.2, 0.55, w5.x) * smoothstep(-0.02, 0.14, ge * 1.16 - los5) * smoothstep(0.0, 0.05, ge), poK = pow(clamp((ge - 0.03 + ((kl - 0.5) * 0.5 + (kl2 - 0.5) * 0.4 + (kl3 - 0.5) * 0.28) * rz) / 0.95, 0.0, 1.0), 1.35), poS = smoothstep(1.02 - ge, 1.34 - ge * 0.72, w5.x * 0.72 + w5.z * 0.5);
         float po = mix(poS, mix(poW, poK, mi), smoothstep(0.0, 0.35, dlW));
-        alb = mix(alb, mix(alb * 0.6, kM * 0.52, mix(0.3, 0.85, dlW)), ge * ge * mix(0.42, 0.96, dlW) * (0.62 + 0.38 * w5.z)); alb = mix(alb, kM * mix(0.55 + 0.95 * w5.y, 0.55 + 0.6 * kl + 0.4 * kl2, mi * dlW), po); gTwWl = max(gTwWl, max(po, ge * 0.75)); }
+        alb = mix(alb, mix(alb * 0.6, kM * 0.52, mix(0.3, 0.85, dlW)), ge * ge * mix(0.42, 0.96, dlW) * (0.62 + 0.38 * w5.z)); alb = mix(alb, kM * mix(0.55 + 0.95 * w5.y, 0.55 + 0.6 * kl + 0.4 * kl2, mi * dlW), po); gTwWl = max(gTwWl, max(po, ge * 0.75)); gTwGl = kartW * ge; }
       else
 #endif
       alb = mix(alb, kM, aW * lysW);
@@ -481,7 +481,7 @@ function przygotujMaterial(m: THREE.Material, p: ParametryTwarzy, trybWlosow = 1
       // 2.1.20 (E2): naturalny połysk strefy T (czoło, grzbiet nosa, kości policzkowe) — blik modeluje formę w płaskim świetle meczu; lustro TSL
       // 2.1.20 (pkt 44): pory skóry 4K w zbliżeniu (LOD 2) — zaburzenie normalnej z szumu wysokości (pochodne ekranowe, bez tekstury);
       // mocniej na nosie i w strefie T, bez warg; wygaszone, gdy por jest mniejszy od piksela (bez migotania z daleka)
-      .replace("#include <lights_physical_fragment>", s4 ? "#include <lights_physical_fragment>\n  material.specularColor *= mix(0.75, 0.25, gTwWl); material.specularF90 *= mix(0.85, 0.2, gTwWl);" : "#include <lights_physical_fragment>") // skóra: słabszy odblask niż plastik; włosy na głowie matowe
+      .replace("#include <lights_physical_fragment>", s4 ? "#include <lights_physical_fragment>\n  material.specularColor *= mix(0.75, 0.25, gTwWl) * (1.0 - 0.85 * gTwGl); material.specularF90 *= mix(0.85, 0.2, gTwWl) * (1.0 - 0.85 * gTwGl);" : "#include <lights_physical_fragment>") // skóra: słabszy odblask niż plastik; włosy na głowie matowe
       .replace("#include <normal_fragment_maps>", s4 ? `#include <normal_fragment_maps>
   gTwNG = normal; if (gTwW > 0.0 && uZSkora.x > 0.5) normal = twNormalna(normal, -vViewPosition);` : `#include <normal_fragment_maps>
   if (uOczy3d > 0.5 && uZSkora.x > 0.5) {
@@ -500,7 +500,7 @@ function przygotujMaterial(m: THREE.Material, p: ParametryTwarzy, trybWlosow = 1
       .replace("roughnessFactor = zPolysk(roughnessFactor);", "#ifdef SKORA_4K\n  roughnessFactor = mix(mix(roughnessFactor, mix(0.6, 0.37, gTwZ.b) * (1.0 + (0.5 - gTwN.b) * 0.25), gTwW), 0.86, gTwWl);\n#endif\n  roughnessFactor = zPolysk(roughnessFactor);\n#ifndef SKORA_4K\n  if (uOczy3d > 0.5) roughnessFactor *= 1.0 - 0.45 * strefaT(vTw);\n#endif\n  roughnessFactor *= 1.0 - 0.45 * uSkMokro; diffuseColor.rgb *= 1.0 - 0.08 * uSkMokro; // 2.1.20: mokra skóra w deszczu\n#ifdef SKORA_4K\n  roughnessFactor = mix(roughnessFactor, 0.06, gKrW); diffuseColor.rgb *= 1.0 - gKrC;\n#endif\n  if (uOczy3d > 0.5) roughnessFactor = mix(roughnessFactor, 0.12, zMenisk(vTw)); // G50: film łzowy na brzegu powieki — ostry, wilgotny blik")
       .replace("vec3 twarzKolor(vec3 alb){", GLSL_AO_TWARZY + "float strefaT(vec3 p){ float ax = abs(p.x); return clamp((smoothstep(0.0, 0.04, p.y) * smoothstep(0.075, 0.05, p.y) * smoothstep(0.06, 0.03, ax) + exp(-pow(ax / 0.008, 2.0) - pow((p.y + 0.02) / 0.022, 2.0)) + 0.7 * exp(-pow((ax - 0.045) / 0.014, 2.0) - pow((p.y + 0.03) / 0.01, 2.0)) + 2.0 * exp(-pow(ax / 0.015, 2.0) - pow((p.y + 0.0775) / 0.0045, 2.0))) * smoothstep(-0.01, 0.02, p.z), 0.0, 1.0); }\nvec3 twarzKolor(vec3 alb){");
   };
-  mat.customProgramCacheKey = () => (mW ? "twarzModelu59lw" : "twarzModelu59") + (s4 ? "s4" : "");
+  mat.customProgramCacheKey = () => (mW ? "twarzModelu60lw" : "twarzModelu60") + (s4 ? "s4" : "");
   mat.userData.twarz = uni;
   if (!s4) oznaczTSL(mat, "twarz", uni); // P16: port WebGPU (portyPostaci.ts — ta sama funkcja twarzy w TSL)
   return mat;
