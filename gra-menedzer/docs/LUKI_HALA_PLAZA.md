@@ -28,7 +28,7 @@ Nic nie jest zmyślane: pozycje M i — to lista do uzupełnienia przy kolejnych
 
 | Klub | Nazwa | Miasto | Herb | Barwy | Hala / arena | Adres | Skład | Trener |
 |---|---|---|---|---|---|---|---|---|
-| Widzew Łódź | P | P | — | M | — | — | M | — |
+| Widzew Łódź | P | P | P | M (z herbu) | — | — | M | — |
 | LSSS Lębork | P | P | — | M | — | — | M | — |
 | Futbalo Białystok | P | P | — | M | — | — | M | — |
 | AZS UG Gdańsk | P | P | — | M | — | — | M | — |
@@ -45,13 +45,13 @@ Nic nie jest zmyślane: pozycje M i — to lista do uzupełnienia przy kolejnych
 
 | Klub | Nazwa | Miasto | Herb | Barwy | Hala / arena | Adres | Skład | Trener |
 |---|---|---|---|---|---|---|---|---|
-| Ruch Chorzów | P | P | — | M | — | — | M | — |
-| Górnik Polkowice | P | P | — | M | — | — | M | — |
-| Sośnica Gliwice | P | P | — | M | — | — | M | — |
+| Ruch Chorzów | P | P | P | M (z herbu) | — | — | M | — |
+| Górnik Polkowice | P | P | P | M (z herbu) | — | — | M | — |
+| Sośnica Gliwice | P | P | P | M (z herbu) | — | — | M | — |
 | Moravia Obice | P | P | — | M | — | — | M | — |
 | AZS AWF Wrocław | P | P | — | M | — | — | M | — |
-| GKS Tychy | P | P | — | M | — | — | M | — |
-| Polonia Bielany Wrocławskie | P | P | — | M | — | — | M | — |
+| GKS Tychy | P | P | P | M (z herbu) | — | — | M | — |
+| Polonia Bielany Wrocławskie | P | P | P | M (z herbu) | — | — | M | — |
 | Futsal Team Brzeg | P | P | — | M | — | — | M | — |
 | Futsal Club Tarnów | P | P | — | M | — | — | M | — |
 | Gwiazda Ruda Śląska | P | P | — | M | — | — | M | — |
@@ -62,7 +62,7 @@ Nic nie jest zmyślane: pozycje M i — to lista do uzupełnienia przy kolejnych
 
 | Klub | Nazwa | Miasto | Herb | Barwy | Hala / arena | Adres | Skład | Trener |
 |---|---|---|---|---|---|---|---|---|
-| Constract II Lubawa | P | P | — | M | — | — | M | — |
+| Constract II Lubawa | P | P | P | M (z herbu) | — | — | M | — |
 | GKS Bedlno | P | P | — | M | — | — | M | — |
 | Futsal Team Gostynin | P | P | — | M | — | — | M | — |
 | Pegaz Drobin | P | P | — | M | — | — | M | — |
@@ -88,13 +88,13 @@ Nic nie jest zmyślane: pozycje M i — to lista do uzupełnienia przy kolejnych
 
 | Klub | Nazwa | Miasto | Herb | Barwy | Hala / arena | Adres | Skład | Trener |
 |---|---|---|---|---|---|---|---|---|
-| Śląsk II Wrocław | P | P | — | M | — | — | M | — |
-| BKS Stal Bielsko-Biała | P | P | — | M | — | — | M | — |
-| Orzeł Ząbkowice Śląskie | P | P | — | M | — | — | M | — |
+| Śląsk II Wrocław | P | P | P | M (z herbu) | — | — | M | — |
+| BKS Stal Bielsko-Biała | P | P | P | M (z herbu) | — | — | M | — |
+| Orzeł Ząbkowice Śląskie | P | P | P | M (z herbu) | — | — | M | — |
 | Wiking Opole | P | P | — | M | — | — | M | — |
-| Górnik Sosnowiec | P | P | — | M | — | — | M | — |
-| Sośnica II Gliwice | P | P | — | M | — | — | M | — |
-| GLKS Wilkowice | P | P | — | M | — | — | M | — |
+| Górnik Sosnowiec | P | P | P | M (z herbu) | — | — | M | — |
+| Sośnica II Gliwice | P | P | P | M (z herbu) | — | — | M | — |
+| GLKS Wilkowice | P | P | P | M (z herbu) | — | — | M | — |
 
 ## II liga futsalu, G4 (6 drużyn)
 
@@ -111,18 +111,18 @@ Nic nie jest zmyślane: pozycje M i — to lista do uzupełnienia przy kolejnych
 
 | Klub | Nazwa | Miasto | Herb | Barwy | Hala / arena | Adres | Skład | Trener |
 |---|---|---|---|---|---|---|---|---|
-| Iskra Kochlice | P | P | — | M | — | — | M | — |
-| Miedź Legnica | P | P | — | M | — | — | M | — |
-| Stal Chocianów | P | P | — | M | — | — | M | — |
+| Iskra Kochlice | P | P | P | M (z herbu) | — | — | M | — |
+| Miedź Legnica | P | P | P | M (z herbu) | — | — | M | — |
+| Stal Chocianów | P | P | P | M (z herbu) | — | — | M | — |
 | Mundial Żary | P | P | — | M | — | — | M | — |
-| Wilk Długołęka | P | P | — | M | — | — | M | — |
+| Wilk Długołęka | P | P | P | M (z herbu) | — | — | M | — |
 
 ## III liga futsalu, kujawsko-pomorskie (5 drużyn)
 
 | Klub | Nazwa | Miasto | Herb | Barwy | Hala / arena | Adres | Skład | Trener |
 |---|---|---|---|---|---|---|---|---|
-| Victoria Koronowo | P | P | — | M | — | — | M | — |
-| Futsal II Świecie | P | P | — | M | — | — | M | — |
+| Victoria Koronowo | P | P | P | M (z herbu) | — | — | M | — |
+| Futsal II Świecie | P | P | P | M (z herbu) | — | — | M | — |
 | Futsal Bydgoszcz | P | P | — | M | — | — | M | — |
 | Kujavia Włocławek | P | P | — | M | — | — | M | — |
 | Power-Pol Chełmża | P | P | — | M | — | — | M | — |
@@ -133,7 +133,7 @@ Nic nie jest zmyślane: pozycje M i — to lista do uzupełnienia przy kolejnych
 |---|---|---|---|---|---|---|---|---|
 | Futsal Team Parzęczew | P | P | — | M | — | — | M | — |
 | Futsal Opoczno | P | P | — | M | — | — | M | — |
-| Widzew II Łódź | P | P | — | M | — | — | M | — |
+| Widzew II Łódź | P | P | P | M (z herbu) | — | — | M | — |
 | KS Stefan Łączy Nas Łowicz | P | P | — | M | — | — | M | — |
 | Ławeczkowcy Sieradz | P | P | — | M | — | — | M | — |
 | Bingo Futsal Szczerców | P | P | — | M | — | — | M | — |
@@ -146,7 +146,7 @@ Nic nie jest zmyślane: pozycje M i — to lista do uzupełnienia przy kolejnych
 | Olimp Team Kamienica | P | P | — | M | — | — | M | — |
 | DG Futsal Mszana Dolna | P | P | — | M | — | — | M | — |
 | Migrond Ostrowsko | P | P | — | M | — | — | M | — |
-| Beskid Andrychów | P | P | — | M | — | — | M | — |
+| Beskid Andrychów | P | P | P | M (z herbu) | — | — | M | — |
 | Futsal Club II Tarnów | P | P | — | M | — | — | M | — |
 | Futsal Szczucin | P | P | — | M | — | — | M | — |
 
@@ -171,7 +171,7 @@ Nic nie jest zmyślane: pozycje M i — to lista do uzupełnienia przy kolejnych
 | Futsal Aniela Nowa Sarzyna | P | P | — | M | — | — | M | — |
 | Futsal Zarzecze | P | P | — | M | — | — | M | — |
 | I Love This Game Przeworsk | P | P | — | M | — | — | M | — |
-| Stal Mielec | P | P | — | M | — | — | M | — |
+| Stal Mielec | P | P | P | M (z herbu) | — | — | M | — |
 | Sympatyczni Nisko | P | P | — | M | — | — | M | — |
 | Żółwie Ninja Leżajsk | P | P | — | M | — | — | M | — |
 | Tech-Project Jarosław | P | P | — | M | — | — | M | — |
@@ -183,25 +183,25 @@ Nic nie jest zmyślane: pozycje M i — to lista do uzupełnienia przy kolejnych
 
 | Klub | Nazwa | Miasto | Herb | Barwy | Hala / arena | Adres | Skład | Trener |
 |---|---|---|---|---|---|---|---|---|
-| We-Met Futsal Club II Gmina Sierakowice | P | P | — | M | — | — | M | — |
-| Chojniczanka Chojnice | P | P | — | M | — | — | M | — |
+| We-Met Futsal Club II Gmina Sierakowice | P | P | P | M (z herbu) | — | — | M | — |
+| Chojniczanka Chojnice | P | P | P | M (z herbu) | — | — | M | — |
 | FC Grabowo | P | P | — | M | — | — | M | — |
 | 49 Baza Futsal Team | P | P | — | M | — | — | M | — |
-| KS Bytonia | P | P | — | M | — | — | M | — |
-| Borowiak Czersk | P | P | — | M | — | — | M | — |
+| KS Bytonia | P | P | P | M (z herbu) | — | — | M | — |
+| Borowiak Czersk | P | P | P | M (z herbu) | — | — | M | — |
 | Futsal Kolnik | P | P | — | M | — | — | M | — |
-| Jantar Ustka | P | P | — | M | — | — | M | — |
+| Jantar Ustka | P | P | P | M (z herbu) | — | — | M | — |
 
 ## III liga futsalu, śląskie (6 drużyn)
 
 | Klub | Nazwa | Miasto | Herb | Barwy | Hala / arena | Adres | Skład | Trener |
 |---|---|---|---|---|---|---|---|---|
-| Rekord II Bielsko-Biała | P | P | — | M | — | — | M | — |
+| Rekord II Bielsko-Biała | P | P | P | M (z herbu) | — | — | M | — |
 | Samce Knurów | P | P | — | M | — | — | M | — |
 | Trampkarz 22 Zabrze | P | P | — | M | — | — | M | — |
 | Futsal Jastrzębie-Zdrój | P | P | — | M | — | — | M | — |
-| Rozbark Bytom | P | P | — | M | — | — | M | — |
-| Inter Krostoszowice | P | P | — | M | — | — | M | — |
+| Rozbark Bytom | P | P | P | M (z herbu) | — | — | M | — |
+| Inter Krostoszowice | P | P | P | M (z herbu) | — | — | M | — |
 
 ## III liga futsalu, świętokrzyskie (10 drużyn)
 
@@ -229,13 +229,13 @@ Nic nie jest zmyślane: pozycje M i — to lista do uzupełnienia przy kolejnych
 | KP Września | P | P | — | M | — | — | M | — |
 | Orlik Mosina | P | P | — | M | — | — | M | — |
 | Futsal Team Rawicz | P | P | — | M | — | — | M | — |
-| Victoria Września | P | P | — | M | — | — | M | — |
+| Victoria Września | P | P | P | M (z herbu) | — | — | M | — |
 
 ## III liga futsalu, zachodniopomorskie (5 drużyn)
 
 | Klub | Nazwa | Miasto | Herb | Barwy | Hala / arena | Adres | Skład | Trener |
 |---|---|---|---|---|---|---|---|---|
-| Wielim Szczecinek | P | P | — | M | — | — | M | — |
+| Wielim Szczecinek | P | P | P | M (z herbu) | — | — | M | — |
 | Jedność/Ikar Krosino | P | P | — | M | — | — | M | — |
 | KS Gwda Wielka/Futsal Czarne | P | P | — | M | — | — | M | — |
 | Extra Time Pro Koszalin | P | P | — | M | — | — | M | — |
@@ -262,7 +262,7 @@ Nic nie jest zmyślane: pozycje M i — to lista do uzupełnienia przy kolejnych
 |---|---|---|
 | Nazwa | 100% | 100% |
 | Miasto | 100% | 100% |
-| Herb | 11% | 0% |
+| Herb | 32% | 0% |
 | Barwy | 0% | 0% |
 | Hala / arena | 10% | 0% |
 | Adres | 10% | 0% |
@@ -282,7 +282,7 @@ P* — prawdziwe dane zapisane w plikach danych (src/data/kadryFutsalFE.ts), jes
 | Powołania plaża (prawdziwi zawodnicy) | P* częściowo — skład meczowy z oficjalnego serwisu BSWW (24.05.2026, EBSL El Puerto de Santa María): 12 nazwisk, imię tylko u bramkarza (F. Mańka), bez klubów — src/data/kadryPolskiFP.ts |
 | Trener kadry plażowej | P* — Andrzej Szłapa (BSWW beachsoccer.com/teams/Poland i Wikipedia pl, zgodne) — src/data/kadryPolskiFP.ts |
 
-**Razem:** 1264 pól, z czego nie-prawdziwych (M lub —): **902**. Po każdej łatce podać, ile ubyło.
+**Razem:** 1264 pól, z czego nie-prawdziwych (M lub —): **870**. Po każdej łatce podać, ile ubyło.
 
 ## Próby (źródła, data)
 
@@ -295,5 +295,5 @@ P* — prawdziwe dane zapisane w plikach danych (src/data/kadryFutsalFE.ts), jes
 - 25.12.2026 — hale i adresy Futsal Ekstraklasy: FC Reiter Toruń — adres SP 28 z listy szkół Miasta Torunia (sp28.torun.pl 503); Jaxan Śląsk Wrocław — hala AWF potwierdzona meczami domowymi jesieni 2026 (strona /hala klubu z UPWr nieaktualna), adres ze strony AWF; TEXOM EUROBUS Przemyśl — strona drużyny w serwisie ligi podaje tylko adres kontaktowy klubu (Czarneckiego 7, nie jako hala), strony meczów domowych 05.09–28.11.2026 bez hali, mosir.przemysl.pl nieosiągalny (DNS) — luka.
 - 25.12.2026 — I liga futsalu 2026/27 (druga próba): futsal-polska.pl 403, 90minut.pl 503 (dwa razy), wzpn.pl i slzpn.katowice.pl 403; Wikipedia — brak artykułu 2026/27, jest tylko sezon 2025/26 (spadek z FE: Dreman Opole Komprachcice, Widzew Łódź, Ruch Chorzów; awans: Wiara Lecha, KKF Motus, Jagiellonia); strony klubów w Wikipedii (Ruch, Widzew, Dreman, Team Lębork, Red Devils Chojnice, Futsal Team Brzeg) bez potwierdzenia grupy 2026/27 → drużyny I ligi zostają modelowe (bez dwóch zgodnych źródeł).
 - 25.12.2026 — plaża: BSWW Euro Winners Cup 2026 — jedyny polski klub KP Łódź (trener J. Bistuła, 6 zgłoszonych zawodników) → src/data/kadryPlazaPE.ts; 4 brakujące drużyny Ekstraklasy 2026 i areny turniejów — kpzpn.pl bez wpisów o plaży, lodzkizpn.pl i pomorskizpn.pl nieosiągalne (DNS), PZPN 403 → luka.
-- 30.12.2026 — I, II i III ligi futsalu 2026/27: regionalnyfutbol.pl (wszystkie grupy; I liga i II liga gr. 2 zgodne z drugim serwisem), Ekstraklasa plażowa 2026: Pomorski ZPN i bscpoddebice.pl — kluby prawdziwe w grze (KLUBY_FI/FII/FZPN/PE_2026). Brakuje: herby, hale, adresy, składy klubów poniżej Ekstraklasy; III liga: lubelskie, opolskie, podlaskie, warmińsko-mazurskie.
+- 30.12.2026 — I, II i III ligi futsalu 2026/27: regionalnyfutbol.pl (wszystkie grupy; I liga i II liga gr. 2 zgodne z drugim serwisem), Ekstraklasa plażowa 2026: Pomorski ZPN i bscpoddebice.pl — kluby prawdziwe w grze (KLUBY_FI/FII/FZPN/PE_2026). I liga PD, II liga gr. 4 i III liga świętokrzyska A potwierdzone drugim serwisem (kieleckapilka.pl). Herby: 32 kluby (ten sam klub 11-osobowy albo rezerwy). Hal nie podają profile klubów w serwisach regionalnyfutbol.pl, pomorskifutbol.pl i kieleckapilka.pl. Brakuje: pozostałe herby, hale, adresy, składy klubów poniżej Ekstraklasy; III liga: lubelskie, opolskie, podlaskie, warmińsko-mazurskie.
 - 25.12.2026 — punktacja plaży 3/2/1/0 w turniejach BSWW potwierdzona (beachsoccer.com, „Laws of the game”) — poza tabelą klubów.

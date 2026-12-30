@@ -9,7 +9,9 @@ import { HALE_FUTSAL_EKSTRAKLASY_2026 } from "../../src/data/haleFutsalu";
 import { KADRY_FE } from "../../src/data/kadryFutsalFE";
 import { KADRY_PE } from "../../src/data/kadryPlazaPE";
 
-const HERBY = new Set(fs.readFileSync(path.resolve(__dirname, "../../src/data/herbyFutsal.ts"), "utf8").match(/^\s*"([^"]+)":\s*require/gm)?.map((l) => l.match(/"([^"]+)"/)![1]) ?? []);
+const PLIK_H = fs.readFileSync(path.resolve(__dirname, "../../src/data/herbyFutsal.ts"), "utf8");
+const HERBY = new Set([...PLIK_H.matchAll(/^\s*"([^"]+)":\s*require/gm), ...PLIK_H.matchAll(/^ {2}"([^"]+)",$/gm)].map((x) => x[1]));
+for (const [, rez, pierwszy] of PLIK_H.matchAll(/"([^"]+ II[^"]*)": "([^"]+)"/g)) if (HERBY.has(pierwszy)) HERBY.add(rez); // rezerwy: herb pierwszej drużyny
 const s: any = nowaGra("Tabela luk");
 const realne = new Set([KLUBY_FE_2026, KLUBY_PE_2026, ...Object.values(KLUBY_FI_2026), ...Object.values(KLUBY_FII_2026), ...Object.values(KLUBY_FZPN_2026)].flat().map((k) => k.nazwa));
 const hala = new Map(HALE_FUTSAL_EKSTRAKLASY_2026.map((h) => [h.klub, h])), kadry = new Map<string, { trener?: string; czesciowa?: true }>([...KADRY_FE, ...KADRY_PE].map((k) => [k.druzyna, k]));
@@ -54,7 +56,7 @@ w.push("## Kadry reprezentacji (futsal, plaża)", "", "| Pole | Stan |", "|---|-
   "- 25.12.2026 — hale i adresy Futsal Ekstraklasy: FC Reiter Toruń — adres SP 28 z listy szkół Miasta Torunia (sp28.torun.pl 503); Jaxan Śląsk Wrocław — hala AWF potwierdzona meczami domowymi jesieni 2026 (strona /hala klubu z UPWr nieaktualna), adres ze strony AWF; TEXOM EUROBUS Przemyśl — strona drużyny w serwisie ligi podaje tylko adres kontaktowy klubu (Czarneckiego 7, nie jako hala), strony meczów domowych 05.09–28.11.2026 bez hali, mosir.przemysl.pl nieosiągalny (DNS) — luka.",
   "- 25.12.2026 — I liga futsalu 2026/27 (druga próba): futsal-polska.pl 403, 90minut.pl 503 (dwa razy), wzpn.pl i slzpn.katowice.pl 403; Wikipedia — brak artykułu 2026/27, jest tylko sezon 2025/26 (spadek z FE: Dreman Opole Komprachcice, Widzew Łódź, Ruch Chorzów; awans: Wiara Lecha, KKF Motus, Jagiellonia); strony klubów w Wikipedii (Ruch, Widzew, Dreman, Team Lębork, Red Devils Chojnice, Futsal Team Brzeg) bez potwierdzenia grupy 2026/27 → drużyny I ligi zostają modelowe (bez dwóch zgodnych źródeł).",
   "- 25.12.2026 — plaża: BSWW Euro Winners Cup 2026 — jedyny polski klub KP Łódź (trener J. Bistuła, 6 zgłoszonych zawodników) → src/data/kadryPlazaPE.ts; 4 brakujące drużyny Ekstraklasy 2026 i areny turniejów — kpzpn.pl bez wpisów o plaży, lodzkizpn.pl i pomorskizpn.pl nieosiągalne (DNS), PZPN 403 → luka.",
-  "- 30.12.2026 — I, II i III ligi futsalu 2026/27: regionalnyfutbol.pl (wszystkie grupy; I liga i II liga gr. 2 zgodne z drugim serwisem), Ekstraklasa plażowa 2026: Pomorski ZPN i bscpoddebice.pl — kluby prawdziwe w grze (KLUBY_FI/FII/FZPN/PE_2026). Brakuje: herby, hale, adresy, składy klubów poniżej Ekstraklasy; III liga: lubelskie, opolskie, podlaskie, warmińsko-mazurskie.",
+  "- 30.12.2026 — I, II i III ligi futsalu 2026/27: regionalnyfutbol.pl (wszystkie grupy; I liga i II liga gr. 2 zgodne z drugim serwisem), Ekstraklasa plażowa 2026: Pomorski ZPN i bscpoddebice.pl — kluby prawdziwe w grze (KLUBY_FI/FII/FZPN/PE_2026). I liga PD, II liga gr. 4 i III liga świętokrzyska A potwierdzone drugim serwisem (kieleckapilka.pl). Herby: 32 kluby (ten sam klub 11-osobowy albo rezerwy). Hal nie podają profile klubów w serwisach regionalnyfutbol.pl, pomorskifutbol.pl i kieleckapilka.pl. Brakuje: pozostałe herby, hale, adresy, składy klubów poniżej Ekstraklasy; III liga: lubelskie, opolskie, podlaskie, warmińsko-mazurskie.",
   "- 25.12.2026 — punktacja plaży 3/2/1/0 w turniejach BSWW potwierdzona (beachsoccer.com, „Laws of the game”) — poza tabelą klubów.", "");
 const out = path.resolve(process.cwd(), process.argv[2] ?? "docs/LUKI_HALA_PLAZA.md"); fs.writeFileSync(out, w.join("\n"));
 console.log(`zapisano ${out}: ${wszystkie} pól, luk ${luki}`);

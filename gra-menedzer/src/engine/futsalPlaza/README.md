@@ -846,7 +846,7 @@ Opis zmian tej wersji (bez pełnej tabeli audytu). Nic nie budowano od nowa — 
 
 ### Kluby hali i plaży przez wszystkie sezony (2.2.0, FP1 i FP2)
 - `piramidaKlubow.ts`: kluby zostają w grze na zawsze; po sezonie awansują i spadają według tabel gry (liga nierozegrana w grze — wynik z siły klubów i losu świata). Wcześniej od 2027/28 zastępowały je drużyny modelowe.
-- I liga 2026/27 (2 × 12) i II liga (8, 8, 7 i 6 drużyn), odczyt 30.12.2026: regionalnyfutbol.pl (I i II liga), zgodność z futsal-polska.pl (I liga) i pomorskifutbol.pl (I liga PN, II liga gr. 2). II liga gr. 1, 3 i 4 oraz III ligi: jedno źródło (regionalnyfutbol.pl) — do potwierdzenia drugim.
+- I liga 2026/27 (2 × 12) i II liga (8, 8, 7 i 6 drużyn), odczyt 30.12.2026: regionalnyfutbol.pl (I i II liga), zgodność z futsal-polska.pl (I liga) i pomorskifutbol.pl (I liga PN, II liga gr. 2). I liga PD, II liga gr. 4 i III liga świętokrzyska A także zgodne z kieleckapilka.pl. II liga gr. 1 i 3 oraz pozostałe III ligi: jedno źródło (regionalnyfutbol.pl) — do potwierdzenia drugim.
 - III liga: 11 lig wojewódzkich; dolnośląskie i lubuskie grają razem; świętokrzyskie — dwie grupy, w grze jedna liga (MODEL). Lubelskie, opolskie, podlaskie, warmińsko-mazurskie: brak ligi w źródle — MODEL. Miejscowość „woj. …” = źródło nie podaje miejscowości.
 - Ekstraklasa plażowa 2026 (10 drużyn): pomorski-zpn.pl (22.07.2026) i bscpoddebice.pl.
 - MODEL: od 2027/28 II liga ma 4 × 8 drużyn, III liga 6–12; rezerwy nie awansują do I ligi; siła klubów; kluby niewymienione w źródłach.

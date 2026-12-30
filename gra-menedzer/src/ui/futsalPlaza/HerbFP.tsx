@@ -3,16 +3,16 @@
 // wymyślony z nazwy; kolory neutralne jak pole kadr bez pliku, reprezentacje/herbFederacji.poleNeutralne). Klub trafia na listę luk
 // docs/LUKI_HALA_PLAZA.md (scripts/luki-fp/tabela.ts).
 import { Image, Text, View } from "react-native";
-import { HERBY_FUTSAL } from "../../data/herbyFutsal";
+import { zrodloHerbuFP } from "./herbKlubuFP";
 import { skrotTV } from "../../engine/futsalPlaza/grafikaTV";
 import { barwyKlubu } from "../../data/barwy";
 import { barwyKadryPoNazwie, kodKadry } from "../reprezentacje/herbFederacji";
 import { EmblematFederacji } from "../reprezentacje/EmblematFederacji";
 
 /** Ten sam herb sekcji futsalu dla klubu o nazwie z tabeli ligi (np. „Legia Warszawa” w futsalu = herb sekcji futsalu). */
-export const maHerbFP = (nazwa: string) => !!HERBY_FUTSAL[nazwa.trim()] || !!kodKadry(nazwa);
+export const maHerbFP = (nazwa: string) => !!zrodloHerbuFP(nazwa) || !!kodKadry(nazwa);
 export function HerbFP({ nazwa, rozmiar = 16 }: { nazwa: string; rozmiar?: number }) {
-  const z = HERBY_FUTSAL[nazwa.trim()];
+  const z = zrodloHerbuFP(nazwa);
   if (z) return <View style={{ width: rozmiar, height: rozmiar, alignItems: "center", justifyContent: "center" }}><Image source={z} style={{ width: rozmiar, height: rozmiar }} resizeMode="contain" /></View>;
   // G60 (sesja 7): drużyna reprezentacji („Polska”, „Hiszpania U-19”, „Portugalia (kobiety)”) — herb z tego samego źródła co kadry
   // (herbFederacji.ts: oryginał z herby.ts; rysunek gry tylko dla kraju bez pliku)
