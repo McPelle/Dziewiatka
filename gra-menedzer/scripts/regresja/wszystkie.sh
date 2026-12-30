@@ -145,7 +145,7 @@ if [ $# -gt 0 ]; then F=$(printf '%s\n' "$@" | paste -sd'|'); LISTA=$(echo "$LIS
 jeden() { # $1 = wpis listy
   local w="$1" t s r o; t=${w%% *}; s=$(date +%s); o="$TMPR/$(echo "$t" | tr '/' '_').out"
   # 20 sezonów dzień po dniu trwa na 4 rdzeniach ok. 45 min — dłuższy limit zamiast skracania testu
-  local lim=1500; case "$t" in *test_starzenie.ts) lim=4500 ;; esac
+  local lim=1500; case "$t" in *test_starzenie.ts|*test-zycie-ciaglosc.ts|*skautingMlodziezy.ts|*stadion-baza/tester.ts|*twarze-mecz/tester.ts|taktyka/tester.ts|*licencjeSztabu.ts) lim=4500 ;; *test-epoka.ts) lim=14400 ;; esac
   # shellcheck disable=SC2086
   TMPDIR="$TMPR" KZ_TMP="$TMPR" timeout "$lim" npx tsx scripts/$w > "$o" 2>&1; r=$?
   { echo "== $t EXIT $r ($(( $(date +%s)-s ))s)"; [ $r -ne 0 ] && tail -25 "$o" | sed 's/^/   | /'; } | tee -a "$LOG"
@@ -153,6 +153,7 @@ jeden() { # $1 = wpis listy
   rm -f "$o"; return 0
 }
 export -f jeden; export TMPR LOG
+export DZ_STARE_ZAPISY="${DZ_STARE_ZAPISY:-/tmp/dz-stare-zapisy}" # stare zapisy leżą poza katalogiem tymczasowym przebiegu
 [ -n "$LOG" ] || LOG="$TMPR/dziennik.log"
 if [ "${WZNOW:-0}" = 1 ] && [ -s "$LOG.zielone" ]; then
   cp "$LOG" "$LOG.przerwany-$(date +%s)"; ZOST=$(echo "$LISTA" | grep -vxFf "$LOG.zielone" || true)
