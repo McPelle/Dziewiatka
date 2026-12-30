@@ -77,9 +77,9 @@ export function indeksKibicaLod(): IndeksKibica {
   const lista = new Uint16Array(blisko + daleko + najdalej); lista.set(wsp.array as ArrayLike<number>); const z = (b64: string, od: number) => { const t = atob(b64), b = new Uint8Array(t.length); for (let i = 0; i < b.length; i++) b[i] = t.charCodeAt(i); lista.set(new Uint16Array(b.buffer), od); }; if (pas) { z(KIBIC_DALEKI.indeksy, blisko); z(KIBIC_DALEKI.indeksy2, blisko + daleko); }
   return (_lod = { indeks: new THREE.BufferAttribute(lista, 1), blisko, daleko, najdalej });
 }
-/** Lista trójkątów kafla tłumu wg odległości `d` (m, przeliczonej na obiektyw 41°): bliska, daleka od `prog`, najdalsza od 2,6 × `prog`. */
+/** Lista trójkątów kafla tłumu wg odległości `d` (m, przeliczonej na obiektyw 41°): bliska, daleka od `prog`, najdalsza od 2 × `prog`. */
 export function wybierzListe(g: THREE.BufferGeometry, l: IndeksKibica, d: number, prog: number): void {
-  if (!l.daleko || d <= prog) g.setDrawRange(0, l.blisko); else if (d > prog * 2.6) g.setDrawRange(l.blisko + l.daleko, l.najdalej); else g.setDrawRange(l.blisko, l.daleko);
+  if (!l.daleko || d <= prog) g.setDrawRange(0, l.blisko); else if (d > prog * 2) g.setDrawRange(l.blisko + l.daleko, l.najdalej); else g.setDrawRange(l.blisko, l.daleko);
 }
 /** Dawna bryła kibica (~200 trójkątów z pudełek) — awaryjna, gdy dane 4K się nie wczytają; też do porównań przed/po. */
 export function geometriaKibicaBryly(): THREE.BufferGeometry {
@@ -129,8 +129,8 @@ function geometriaKibica4K(): THREE.BufferGeometry | null {
  *  opóźnienie 0,03–0,18 s, inna wysokość (6–14 cm, tyle da się przy tym tempie), co czwarty skacze co drugie uderzenie i wyżej (do 18 cm), część w ogóle nie skacze.
  *  Udziały, opóźnienia i kolejność — MODEL. `t` — czas tłumu; okres jak u szalików (stadion3d: cos(t / 10)). CPU: kibiceZBliska. */
 const okno = (u: number, a: number, b: number) => { const g = (x: number, y: number, v: number) => { const k = Math.min(1, Math.max(0, (v - x) / (y - x))); return k * k * (3 - 2 * k); }; return g(a, a + 0.015, u) * (1 - g(b - 0.015, b, u)); };
-export function dopingOsoby(t: number, takt: number, ind: number, ner: number, /** 0…1: pierwsze rzędy młyna dopingują najmocniej */ zapal = 0): { skacze: number; klaszcze: number; szalik: number; skok: number; dlonie: number; spiew: number; opoznienie: number } {
-  const f = (x: number) => x - Math.floor(x), u = f((t * 0.1) / 6.28318), opo = 0.03 + 0.15 * f(ind * 19.7), fB = f(takt * (t - opo)), f2 = f(takt * 0.5 * (t - opo)), luk = (x: number) => { const k = Math.min(1, x); return 4 * k * (1 - k); };
+export function dopingOsoby(t: number, takt: number, ind: number, ner: number, /** 0…1: pierwsze rzędy młyna dopingują najmocniej */ zapal = 0, /** oprawa z szalików: cały młyn trzyma je nad głową */ szaliki = false): { skacze: number; klaszcze: number; szalik: number; skok: number; dlonie: number; spiew: number; opoznienie: number } {
+  const f = (x: number) => x - Math.floor(x), u = szaliki ? 0 : f((t * 0.1) / 6.28318), opo = 0.03 + 0.15 * f(ind * 19.7), fB = f(takt * (t - opo)), f2 = f(takt * 0.5 * (t - opo)), luk = (x: number) => { const k = Math.min(1, x); return 4 * k * (1 - k); };
   const skacze = okno(u, 0.16, 0.42) * (f(ind * 43.1) <= 0.82 + 0.15 * zapal ? 1 : 0), klaszcze = okno(u, 0.47, 0.73) * (f(ind * 27.9 + 0.3) <= 0.86 + 0.12 * zapal ? 1 : 0), szalik = Math.max(okno(u, -0.02, 0.09), okno(u, 0.91, 1.02));
   return { skacze, klaszcze, szalik, opoznienie: opo, skok: skacze * (f(ind * 81.3) <= 0.25 ? luk(f2 / 0.34) * 1.3 : luk(fB / 0.56)) * (0.06 + 0.05 * f(ind * 7.7) + 0.03 * Math.min(1, ner)), dlonie: Math.pow(0.5 + 0.5 * Math.cos(6.28318 * fB), 2), spiew: Math.max(0, Math.sin(6.28318 * (takt * 0.5 * (t - opo) + f(ind * 5.1) * 0.2))) * (0.55 + 0.45 * f(ind * 33.7)) };
 }
@@ -148,7 +148,7 @@ float rytm = max(0.0, sin(6.28318 * uTakt * uCzas + aGosc * 1.3 + aDna.w * 0.5 -
 float okrP = 9.0 + 8.0 * fract(ind * 13.3), nrP = uCzas / okrP + fract(ind * 53.7) * 7.0, fP = fract(nrP), zapal = aProg < 0.0 && aProg > -1.0 ? 1.0 - smoothstep(0.12, 0.6, -aProg) : 0.0 /* pierwsze rzędy młyna */, losP = fract(sin(floor(nrP) * 7.13 + ind * 61.0) * 437.5) * (1.0 - 0.32 * zapal), obwP = smoothstep(0.0, 0.05, fP) * smoothstep(1.0, 0.95, fP) * max(mlyn, aGosc * step(0.15, dop));
 float pozaK = losP < 0.2 ? 1.0 : losP < 0.4 ? 2.0 : losP < 0.58 ? 3.0 : losP < 0.68 ? 4.0 : 0.0; float klask = 0.5 + 0.5 * sin(uCzas * 6.28318 * uTakt * 0.5 + aDna.w);
 // wspólny doping w takt bębna (dopingOsoby)
-float udP = fract(uCzas * 0.1 / 6.28318), aktP = max(mlyn, aGosc) * smoothstep(0.1, 0.2, dop), opoP = 0.03 + 0.15 * fract(ind * 19.7), fB = fract(uTakt * (uCzas - opoP)), fB2 = fract(uTakt * 0.5 * (uCzas - opoP));
+float udP = uSzal > 0.5 ? 0.0 /* oprawa z szalików */ : fract(uCzas * 0.1 / 6.28318), aktP = max(mlyn, aGosc) * smoothstep(0.1, 0.2, dop), opoP = 0.03 + 0.15 * fract(ind * 19.7), fB = fract(uTakt * (uCzas - opoP)), fB2 = fract(uTakt * 0.5 * (uCzas - opoP));
 float okSk = aktP * smoothstep(0.16, 0.175, udP) * (1.0 - smoothstep(0.405, 0.42, udP)) * step(fract(ind * 43.1), 0.82 + 0.15 * zapal), okKl = aktP * smoothstep(0.47, 0.485, udP) * (1.0 - smoothstep(0.715, 0.73, udP)) * step(fract(ind * 27.9 + 0.3), 0.86 + 0.12 * zapal), okSz = aktP * max(1.0 - smoothstep(0.075, 0.09, udP), smoothstep(0.91, 0.925, udP));
 if (okKl > 0.0) { pozaK = 2.0; obwP = okKl; klask = pow(0.5 + 0.5 * cos(6.28318 * fB), 2.0); } else if (okSz > 0.0 && fract(ind * 27.9) < 0.4 + 0.45 * zapal) { pozaK = 1.0; obwP = okSz; }
 float lkA = min(1.0, fB / 0.56), lkB = min(1.0, fB2 / 0.34), lukP = fract(ind * 81.3) <= 0.25 ? 5.2 * lkB * (1.0 - lkB) : 4.0 * lkA * (1.0 - lkA);
@@ -172,6 +172,7 @@ export interface DaneMaterialuKibica { U: Record<string, { value: number }>; uBl
 /** `noc` (stadion, sesja 7): nocne rozproszone światło jupiterów na trybunie — te same uniformy co sylwetki z atlasu (stadion3d:
  *  U_NOC_WYS, U_ROZBLASK), żeby bliski kibic 3D i daleka sylwetka tej samej osoby miały nocą tę samą jasność. */
 export function materialKibica3D(U: Record<string, { value: number }>, barwy: Record<string, THREE.IUniform> = uniformyBarw("#c8102e", "#ffffff"), noc?: { uNocWys: { value: number }; uRozbl: { value: number }; realny?: boolean }): { mat: THREE.MeshLambertMaterial; lod: { value: number } } {
+  U.uSzal ??= { value: 0 }; // hala, menu i podglądy mają własne uniformy ruchu
   const m = new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.DoubleSide /* 2.2.0: pod pachą i na barku widać wnętrze rękawa, nie tło (trójkątne dziury) */ }), uBlisko = { value: 0 };
   m.userData.kibic3d = { U, uBlisko, uNocWys: noc?.uNocWys ?? { value: 0 }, uRozbl: noc?.uRozbl ?? { value: 0 }, barwy } satisfies DaneMaterialuKibica;
   m.onBeforeCompile = (sh) => {

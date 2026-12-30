@@ -79,7 +79,7 @@ const LEGENDA = ["Dziękujemy, {LIMIE} {LNAZW}!", "{LIMIE} {LNAZW} — legenda {
 const LEGENDA_KAPITAN = ["Kapitanie, dziękujemy!", "Opaska zostaje w sercach — dzięki, Kapitanie {LNAZW}"];
 const ZGODA = ["{K} & {R} — zgoda na wieki", "Przyjaźń ponad kilometrami", "Dwa kluby, jedna rodzina", "Bracia z {MRD} — witamy w domu", "Razem od lat — {M} i {MR}",
   "Szaliki pół na pół, serca na całość", "Zgoda nie zna tabeli", "Przyjaciół poznaje się na wyjazdach", "{M} i {MR} — jedna trybuna", "Witajcie, przyjaciele z {MRD}!"];
-const WIELKI = ["Dziś piszemy historię", "Na takie mecze czeka się latami", "Nie boimy się nikogo", "Faworyt? U nas nie ma faworytów", "{M} wita {R} — ale punktów nie oddaje",
+const WIELKI = ["Dziś piszemy historię", "Na takie mecze czeka się latami", "Nie boimy się nikogo", "Faworyt? U nas nie ma faworytów", "{M} wita gości — ale punktów nie oddaje",
   "Dawid też miał procę", "Mały klub, wielkie serce", "Pokażcie im, jak gra {M}"];
 const PUCHAR = ["Puchar ma swoją magię", "Dziś piszemy historię", "Jeden mecz, jedno marzenie", "Puchar to nasza szansa — {K} nie pęka", "Na takie mecze czeka się latami",
   "Z pucharem w sercu", "Następna runda jest nasza"];
@@ -102,10 +102,20 @@ function zlozone(L: Los, sl: Sloty, uzyte: Set<string>, czlony: Set<string>): Wy
 
 export interface WybraneHaslo { glowne: string; pas?: string; docinka: boolean; szablon: string; /** 2.2.0: człony (szablony) zużyte w sezonie klubu */ czlony?: string[] }
 
+/** 2.2.0: powiedzenie bez nazwy klubu dostaje podpis (klub, miasto, przydomek albo rok), więc to samo płótno nie stanie na dwóch stadionach. */
+function podpisane(L: Los, w: string, sl: Sloty): string {
+  const p = L.tasuj(["{K}", "{M}", "{P}", "od {ROK} roku"]).map((x) => wypelnij(x, sl)).find((x) => !!x && !w.includes(x) && w.length + x.length <= 54); if (!p) return w; /* długie hasło zostaje bez podpisu — musi się zmieścić na płótnie */
+  return /[!?.]$/.test(w) ? `${w} ${duza(p)}!` : / — /.test(w) ? `${w}. ${duza(p)}!` : `${w} — ${p}`;
+}
+/** Hasła już użyte — z podpisem i bez niego (to samo powiedzenie z innym podpisem też jest powtórką). */
+function bezPodpisow(uzyte: Set<string>, sl: Sloty): Set<string> {
+  const o = new Set(uzyte), p = ["{K}", "{M}", "{P}", "od {ROK} roku"].map((x) => wypelnij(x, sl)).filter((x): x is string => !!x), kon = p.flatMap((x) => [` — ${x}`, `. ${duza(x)}!`, ` ${duza(x)}!`]);
+  for (const u of uzyte) for (const k of kon) if (u.endsWith(k)) o.add(u.slice(0, -k.length)); return o;
+}
 /** Losuje hasło dla okazji (z pasem dolnym albo bez). `uzyte` — podpisy haseł już pokazanych przez klub. */
 export function haslo(L: Los, okazja: Okazja, sl: Sloty, o: { wyjazd?: boolean; tenSamOsrodek?: boolean; docinki?: boolean; pas?: boolean; uzyte?: Set<string>; /** człony użyte przez klub w tym sezonie — nie wracają */ czlony?: Set<string>; /** udział opraw bez hasła (sam obraz, herb, barwy) */ bezHasla?: number }): WybraneHaslo {
   const czl = o.czlony ?? new Set<string>();
-  let pula: string[] = [];
+  let pula: string[] = []; const uz = bezPodpisow(o.uzyte ?? new Set(), sl);
   let docinka = false;
   if (okazja.typ === "derby") {
     const kosa = /ryzyka|kosa|zerwana/i.test(okazja.opis);
@@ -117,9 +127,9 @@ export function haslo(L: Los, okazja: Okazja, sl: Sloty, o: { wyjazd?: boolean; 
   // dorzucamy trochę haseł tożsamości, żeby okazja nie zawsze brzmiała tak samo
   if (!docinka && (okazja.typ === "start_sezonu" || okazja.typ === "koniec_sezonu" || okazja.typ === "wielki_mecz") && L.szansa(0.25)) pula = [...pula, ...OGOLNE];
   const wolne = L.tasuj(pula).map((t) => ({ t, w: wypelnij(t, sl) })).filter((x): x is { t: string; w: string } => !!x.w);
-  const swieze = wolne.filter((x) => !o.uzyte?.has(x.w) && !czl.has(x.t));
-  const bez = !!o.bezHasla && okazja.typ !== "pozegnanie_legendy" && okazja.typ !== "pamiec" && L.szansa(o.bezHasla), wlasne = L.szansa(0.7) ? swieze.find((x) => x.t.includes("{")) : undefined /* 2.2.0: częściej z nazwą, miastem albo rokiem klubu — wspólne powiedzenia rzadziej stoją na kilku stadionach */, sz = bez ? undefined : wlasne ?? swieze[0], zl = bez || sz ? null : zlozone(L, sl, o.uzyte ?? new Set(), czl); // gotowe hasła zużyte — nowe z niewykorzystanych członów
-  const wyb = sz ?? (zl ? { t: zl.szablon, w: zl.glowne } : { t: "", w: "" }); // bez hasła: sam obraz
+  const swieze = wolne.filter((x) => !uz.has(x.w) && !czl.has(x.t));
+  const bez = !!o.bezHasla && okazja.typ !== "pozegnanie_legendy" && okazja.typ !== "pamiec" && L.szansa(o.bezHasla), wlasne = L.szansa(0.7) ? swieze.find((x) => x.t.includes("{")) : undefined /* 2.2.0: częściej z nazwą, miastem albo rokiem klubu — wspólne powiedzenia rzadziej stoją na kilku stadionach */, sz = bez ? undefined : wlasne ?? swieze[0], zl = bez || sz ? null : zlozone(L, sl, uz, czl); // gotowe hasła zużyte — nowe z niewykorzystanych członów
+  const wyb = sz ? { t: sz.t, w: sz.t.includes("{") ? sz.w : podpisane(L, sz.w, sl) } : (zl ? { t: zl.szablon, w: podpisane(L, zl.glowne, sl) } : { t: "", w: "" }); // bez hasła: sam obraz
   let pas: string | undefined, pasT: string | undefined;
   if (o.pas) {
     const q = L.tasuj(PAS_DOLNY).filter((t) => !czl.has(t)).map((t) => ({ t, w: wypelnij(t, sl) })).find((x) => !!x.w && x.w !== wyb.w);
