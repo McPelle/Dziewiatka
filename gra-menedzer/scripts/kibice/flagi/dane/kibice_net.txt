@@ -305,7 +305,7 @@ gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
 1472/24;1929;haslo;P,C;C;obszycie;3;;S2;;;
 1444/1;WSPIERAJ SWÓJ KLUB!;haslo;C,P;B;obszycie;6;;;;;
 1409/33;ULTRAS KSZO;grupa;P,C;C;obszycie;6;pedzel;;;;P
-1394/1;CHCE KSZO ZAWSZE RAZEM;haslo;P,C;B;obszycie;8;;;;;
+1394/1;CAŁE KSZO ZAWSZE RAZEM;haslo;P,C;B;obszycie;8;;;;;
 @Naprzód Jędrzejów
 1444/9;NAPRZÓD JĘDRZEJÓW;klub;Z;C;gladka;9;;S7;;;
 1444/18;Wiara Miasta Zegara;grupa;Z,C;B;szachownica;8;skrypt;;;;C
@@ -348,8 +348,8 @@ gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
 1392/13;MKS KARLINO;klub;V,C;B;obszycie;4.4;gotyk;S3;;;C
 @Sparta Brodnica
 1388/17;SPARTANIE;grupa;C;Z;gladka;4.4;gotyk;;;;
-1388/10;ULTRAS SPARTA;grupa;Z,C,Z,C,Z;Z;pasy_pion;4.4;;;;;C
+1388/10;ULTRAS SPARTA;grupa;C,Z,C,Z,C,C,C,C,C,Z,C,Z,C;Z;pasy_pion;5;;;;;C
 @Unia Wąbrzeźno
 1388/28;CWA 1950;grupa;B,G;G;ramka;4;;;;;
-1388/29;Unia Wąbrzeźno;klub;B,J;C;obszycie;5;gotyk;S4;;;
+1388/29;Unia Wąbrzeźno;klub;B,N,B,N,B,N,B;C;pasy_pion;5;gotyk;;;;B
 1388/14;UNIA PANY;haslo;N;B;gladka;5;;S4;;;

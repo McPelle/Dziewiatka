@@ -5240,7 +5240,7 @@
     "o": "#f07d00"
    },
    {
-    "t": "CHCE KSZO ZAWSZE RAZEM",
+    "t": "CAŁE KSZO ZAWSZE RAZEM",
     "typ": "haslo",
     "k": [
      "#f07d00",
@@ -14761,15 +14761,23 @@
     "t": "ULTRAS SPARTA",
     "typ": "grupa",
     "k": [
-     "#f2d21b",
      "#111111",
      "#f2d21b",
      "#111111",
-     "#f2d21b"
+     "#f2d21b",
+     "#111111",
+     "#111111",
+     "#111111",
+     "#111111",
+     "#111111",
+     "#f2d21b",
+     "#111111",
+     "#f2d21b",
+     "#111111"
     ],
     "n": "#f2d21b",
     "u": "pasy_pion",
-    "pr": 4.4,
+    "pr": 5.0,
     "st": "z",
     "zrodlo": "https://www.kibice.net/galeria/1388-sparta-brodnica-unia-wabrzezno.html",
     "data_zrodla": "15.03.2025 (Sparta Brodnica – Unia Wąbrzeźno)",
@@ -16800,10 +16808,15 @@
     "typ": "klub",
     "k": [
      "#ffffff",
-     "#3f97d6"
+     "#1f4fb5",
+     "#ffffff",
+     "#1f4fb5",
+     "#ffffff",
+     "#1f4fb5",
+     "#ffffff"
     ],
     "n": "#111111",
-    "u": "obszycie",
+    "u": "pasy_pion",
     "pr": 5.0,
     "st": "z",
     "zrodlo": "https://www.kibice.net/galeria/1388-sparta-brodnica-unia-wabrzezno.html",
@@ -16812,8 +16825,7 @@
     "odczyt": "2026-12-30",
     "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
     "font": "gotyk",
-    "hp": "S4",
-    "sym": "herb"
+    "o": "#ffffff"
    },
    {
     "t": "UNIA PANY",
