@@ -4,6 +4,1269 @@
  "kluby": {
   "Arka Gdynia": [
    {
+    "t": "ARKA",
+    "typ": "grupa",
+    "k": [
+     "#3f97d6",
+     "#f2d21b",
+     "#3f97d6",
+     "#f2d21b",
+     "#3f97d6",
+     "#f2d21b"
+    ],
+    "n": "#1f4fb5",
+    "u": "pasy_pion",
+    "pr": 4.0,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "ultrasarkagdynia",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
+   {
+    "t": "ULTRAS ARKA GDYNIA",
+    "typ": "grupa",
+    "k": [
+     "#f2d21b",
+     "#1f4fb5"
+    ],
+    "n": "#1f4fb5",
+    "u": "ramka",
+    "pr": 0.9,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "4",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "pedzel"
+   },
+   {
+    "t": "CRAZY FAN'S CHYLONIA",
+    "typ": "grupa",
+    "k": [
+     "#f2d21b",
+     "#1f4fb5"
+    ],
+    "n": "#1f4fb5",
+    "u": "ramka",
+    "pr": 1.7,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "i32",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "pedzel"
+   },
+   {
+    "t": "MŁODE LESZCZE 98",
+    "typ": "grupa",
+    "k": [
+     "#f2d21b",
+     "#1f4fb5"
+    ],
+    "n": "#1f4fb5",
+    "u": "pasy_poziom",
+    "pr": 1.5,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "25",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "d": "WSZYSCY ZA JEDNEGO!!!",
+    "sym": "herb",
+    "o": "#f2d21b"
+   },
+   {
+    "t": "MŁODE WILCZKI 1992",
+    "typ": "grupa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#f2d21b",
+    "u": "gladka",
+    "pr": 1.6,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "i45",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk"
+   },
+   {
+    "t": "MŁODZI WIKINGOWIE",
+    "typ": "grupa",
+    "k": [
+     "#3f97d6",
+     "#f2d21b",
+     "#3f97d6"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 1.4,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "1zqzn6p",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "d": "SZACUNEK I HONOR 1999"
+   },
+   {
+    "t": "DZL EKIPA",
+    "typ": "ekipa",
+    "k": [
+     "#1f4fb5"
+    ],
+    "n": "#f2d21b",
+    "u": "gladka",
+    "pr": 1.6,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "v1048302",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "P",
+    "sym": "herb"
+   },
+   {
+    "t": "DZ-L",
+    "typ": "ekipa",
+    "k": [
+     "#d01c1f",
+     "#1f4fb5",
+     "#d01c1f"
+    ],
+    "n": "#f2d21b",
+    "u": "pasy_poziom",
+    "pr": 1.2,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "img-5562",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "d": "MŁODA GDYNIA"
+   },
+   {
+    "t": "COMMANDO ARKA GDYNIA",
+    "typ": "grupa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 7.0,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "commandoreplika",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S8",
+    "sym": "herb"
+   },
+   {
+    "t": "REDA",
+    "typ": "fanklub",
+    "k": [
+     "#f2d21b"
+    ],
+    "n": "#1f4fb5",
+    "u": "gladka",
+    "pr": 4.0,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "i44",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S2",
+    "sym": "herb"
+   },
+   {
+    "t": "ŚLEDZIE",
+    "typ": "grupa",
+    "k": [
+     "#f2d21b",
+     "#1f4fb5"
+    ],
+    "n": "#1f4fb5",
+    "u": "ramka",
+    "pr": 6.0,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "sledzie",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "L",
+    "sym": "herb"
+   },
+   {
+    "t": "WIELKA ARKA",
+    "typ": "klub",
+    "k": [
+     "#1f4fb5",
+     "#f2d21b",
+     "#1f4fb5"
+    ],
+    "n": "#1f4fb5",
+    "u": "pasy_poziom",
+    "pr": 6.0,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "i48",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S6",
+    "sym": "herb",
+    "o": "#f2d21b"
+   },
+   {
+    "t": "ARKA",
+    "typ": "klub",
+    "k": [
+     "#3f97d6",
+     "#f2d21b",
+     "#3f97d6"
+    ],
+    "n": "#1f4fb5",
+    "u": "pasy_poziom",
+    "pr": 3.4,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "mzksarkagdynia",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "d": "1929",
+    "sym": "herb"
+   },
+   {
+    "t": "ARKA",
+    "typ": "klub",
+    "k": [
+     "#f2d21b"
+    ],
+    "n": "#1f4fb5",
+    "u": "gladka",
+    "pr": 2.6,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "i18",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S2",
+    "sym": "herb"
+   },
+   {
+    "t": "ARKA GDYNIA",
+    "typ": "klub",
+    "k": [
+     "#f2d21b",
+     "#1f4fb5",
+     "#f2d21b"
+    ],
+    "n": "#1f4fb5",
+    "u": "pasy_poziom",
+    "pr": 3.4,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "i28",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "LP",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
+   {
+    "t": "ARKA GDYNIA",
+    "typ": "klub",
+    "k": [
+     "#f2d21b",
+     "#1f4fb5"
+    ],
+    "n": "#1f4fb5",
+    "u": "pasy_poziom",
+    "pr": 5.0,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "17",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "o": "#ffffff"
+   },
+   {
+    "t": "Arka Gdynia!",
+    "typ": "klub",
+    "k": [
+     "#f2d21b",
+     "#1f4fb5"
+    ],
+    "n": "#1f4fb5",
+    "u": "pasy_poziom",
+    "pr": 4.6,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "2",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "skrypt",
+    "hp": "P",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
+   {
+    "t": "TYLKO ARKA GDYNIA",
+    "typ": "haslo",
+    "k": [
+     "#1f4fb5",
+     "#f2d21b"
+    ],
+    "n": "#f2d21b",
+    "u": "ramka",
+    "pr": 1.35,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "i43",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "HEJ ARKA GOL!!!",
+    "typ": "haslo",
+    "k": [
+     "#f2d21b",
+     "#1f4fb5"
+    ],
+    "n": "#1f4fb5",
+    "u": "pasy_poziom",
+    "pr": 2.2,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "v1156647",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "d": "ŻURLANDIA",
+    "o": "#ffffff"
+   },
+   {
+    "t": "Do Boju Arkowcy",
+    "typ": "haslo",
+    "k": [
+     "#1f4fb5",
+     "#f2d21b",
+     "#1f4fb5"
+    ],
+    "n": "#1f4fb5",
+    "u": "pasy_poziom",
+    "pr": 4.4,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "26",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "LP",
+    "g": "CZY W GDYNI, CZY NA WYJEŹDZIE",
+    "sym": "herb"
+   },
+   {
+    "t": "NIGDY NIE ZOSTANIESZ SAM",
+    "typ": "haslo",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 6.0,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "i41",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk"
+   },
+   {
+    "t": "SUPER ARKA GDYNIA",
+    "typ": "haslo",
+    "k": [
+     "#f2d21b"
+    ],
+    "n": "#1f4fb5",
+    "u": "gladka",
+    "pr": 5.0,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "23",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "d": "FANATYCY I DZIELNICA"
+   },
+   {
+    "t": "CHYLONIA 100% ARKA",
+    "typ": "dzielnica",
+    "k": [
+     "#f2d21b",
+     "#1f4fb5",
+     "#f2d21b"
+    ],
+    "n": "#f2d21b",
+    "u": "pasy_poziom",
+    "pr": 5.0,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "27",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "sym": "herb"
+   },
+   {
+    "t": "ORŁOWO",
+    "typ": "dzielnica",
+    "k": [
+     "#f2d21b",
+     "#1f4fb5"
+    ],
+    "n": "#1f4fb5",
+    "u": "ramka",
+    "pr": 2.6,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "j9ss9y",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "pedzel",
+    "hp": "P",
+    "g": "ARKA GDYNIA",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
+   {
+    "t": "ARKA GDYNIA",
+    "typ": "dzielnica",
+    "k": [
+     "#1f4fb5"
+    ],
+    "n": "#f2d21b",
+    "u": "gladka",
+    "pr": 3.4,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "i36",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S5",
+    "d": "POGÓRZE DOLNE",
+    "sym": "herb"
+   },
+   {
+    "t": "POGÓRZE",
+    "typ": "dzielnica",
+    "k": [
+     "#3f97d6",
+     "#f2d21b",
+     "#3f97d6"
+    ],
+    "n": "#1f4fb5",
+    "u": "pasy_poziom",
+    "pr": 2.4,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "pogorze-stara",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "ARKA GDYNIA",
+    "typ": "dzielnica",
+    "k": [
+     "#1f4fb5",
+     "#f2d21b",
+     "#1f4fb5",
+     "#f2d21b",
+     "#1f4fb5",
+     "#f2d21b"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_pion",
+    "pr": 2.2,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "28vf53c",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S0",
+    "d": "KARWINY",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "Arka Gdynia Karwiny",
+    "typ": "dzielnica",
+    "k": [
+     "#f2d21b",
+     "#1f4fb5"
+    ],
+    "n": "#1f4fb5",
+    "u": "ramka",
+    "pr": 3.6,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "karwiny",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "L",
+    "sym": "herb"
+   },
+   {
+    "t": "CISOWA",
+    "typ": "dzielnica",
+    "k": [
+     "#3f97d6"
+    ],
+    "n": "#f2d21b",
+    "u": "gladka",
+    "pr": 2.7,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "2dcephi",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S3",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
+   {
+    "t": "Cisowa",
+    "typ": "dzielnica",
+    "k": [
+     "#f2d21b",
+     "#1f4fb5"
+    ],
+    "n": "#111111",
+    "u": "szachownica",
+    "pr": 3.6,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "28",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "LP",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
+   {
+    "t": "ARKA GDYNIA CISOWA",
+    "typ": "dzielnica",
+    "k": [
+     "#1f4fb5",
+     "#f2d21b",
+     "#1f4fb5"
+    ],
+    "n": "#1f4fb5",
+    "u": "pasy_poziom",
+    "pr": 2.4,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "8",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "ARKA GDYNIA",
+    "typ": "dzielnica",
+    "k": [
+     "#1f4fb5",
+     "#f2d21b",
+     "#3f97d6"
+    ],
+    "n": "#1f4fb5",
+    "u": "pasy_poziom",
+    "pr": 2.8,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "1zh34gj",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "d": "WZGÓRZE"
+   },
+   {
+    "t": "ARKA",
+    "typ": "dzielnica",
+    "k": [
+     "#1f4fb5",
+     "#f2d21b",
+     "#1f4fb5"
+    ],
+    "n": "#1f4fb5",
+    "u": "pasy_poziom",
+    "pr": 3.4,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "i25",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "d": "CHYLONIA"
+   },
+   {
+    "t": "CHYLONIA",
+    "typ": "dzielnica",
+    "k": [
+     "#1f4fb5",
+     "#f2d21b",
+     "#1f4fb5",
+     "#f2d21b",
+     "#1f4fb5",
+     "#f2d21b",
+     "#1f4fb5"
+    ],
+    "n": "#f2d21b",
+    "u": "pasy_pion",
+    "pr": 2.0,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "25slmp4",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S0",
+    "sym": "herb",
+    "o": "#1f4fb5"
+   },
+   {
+    "t": "ARKA GDYNIA",
+    "typ": "dzielnica",
+    "k": [
+     "#1f4fb5",
+     "#f2d21b",
+     "#1f4fb5"
+    ],
+    "n": "#1f4fb5",
+    "u": "pasy_poziom",
+    "pr": 3.4,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "i39",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "P",
+    "d": "WITOMINO",
+    "sym": "herb"
+   },
+   {
+    "t": "KAMIENNA GÓRA",
+    "typ": "dzielnica",
+    "k": [
+     "#14883b",
+     "#3f97d6"
+    ],
+    "n": "#1f4fb5",
+    "u": "pasy_poziom",
+    "pr": 2.0,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "kamiennagora",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "P",
+    "sym": "herb",
+    "o": "#f2d21b"
+   },
+   {
+    "t": "DĄBROWA",
+    "typ": "dzielnica",
+    "k": [
+     "#f2d21b",
+     "#1f4fb5"
+    ],
+    "n": "#1f4fb5",
+    "u": "pasy_poziom",
+    "pr": 3.6,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "29o3801a",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "LP",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
+   {
+    "t": "EJSMOND PARK",
+    "typ": "dzielnica",
+    "k": [
+     "#1f4fb5",
+     "#f2d21b",
+     "#1f4fb5"
+    ],
+    "n": "#1f4fb5",
+    "u": "pasy_poziom",
+    "pr": 4.0,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "mb517q",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "LP",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
+   {
+    "t": "Oksywie",
+    "typ": "dzielnica",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 3.6,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "1zo9rtz",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "P",
+    "g": "ORGANIZACJA",
+    "sym": "herb"
+   },
+   {
+    "t": "GÓRKA",
+    "typ": "dzielnica",
+    "k": [
+     "#111111",
+     "#f2d21b"
+    ],
+    "n": "#ffffff",
+    "u": "ramka",
+    "pr": 3.0,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "v1156542",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "g": "GDYŃSKA",
+    "d": "ZAWSZE Z WAMI",
+    "sym": "herb"
+   },
+   {
+    "t": "GÓRKA",
+    "typ": "dzielnica",
+    "k": [
+     "#1f4fb5"
+    ],
+    "n": "#f2d21b",
+    "u": "gladka",
+    "pr": 2.6,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "27753",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "g": "GDYŃSKA",
+    "d": "ZAWSZE Z WAMI",
+    "sym": "herb"
+   },
+   {
+    "t": "SOPOT",
+    "typ": "fanklub",
+    "k": [
+     "#f2d21b",
+     "#1f4fb5",
+     "#f2d21b"
+    ],
+    "n": "#f2d21b",
+    "u": "pasy_poziom",
+    "pr": 5.0,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "7",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "LP",
+    "d": "ŻÓŁTO-NIEBIESKI",
+    "sym": "herb"
+   },
+   {
+    "t": "RUMIA",
+    "typ": "fanklub",
+    "k": [
+     "#f2d21b"
+    ],
+    "n": "#1f4fb5",
+    "u": "gladka",
+    "pr": 4.4,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "8-001",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "pedzel",
+    "hp": "L",
+    "sym": "herb"
+   },
+   {
+    "t": "FAN-CLUB RUMIA",
+    "typ": "fanklub",
+    "k": [
+     "#f2d21b",
+     "#1f4fb5"
+    ],
+    "n": "#1f4fb5",
+    "u": "pasy_poziom",
+    "pr": 1.7,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "i40",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "o": "#ffffff"
+   },
+   {
+    "t": "Wejherowo",
+    "typ": "fanklub",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 3.4,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "i20",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "P",
+    "sym": "herb"
+   },
+   {
+    "t": "WEJHEROWO",
+    "typ": "fanklub",
+    "k": [
+     "#1f4fb5",
+     "#f2d21b",
+     "#1f4fb5"
+    ],
+    "n": "#1f4fb5",
+    "u": "pasy_poziom",
+    "pr": 4.4,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "e9x7cz",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "d": "WSZYSTKO DLA CIEBIE ARKO"
+   },
+   {
+    "t": "PUCK",
+    "typ": "fanklub",
+    "k": [
+     "#1f4fb5"
+    ],
+    "n": "#f2d21b",
+    "u": "gladka",
+    "pr": 2.0,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "puck",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "LP",
+    "g": "NIE MA PIŁKI BEZ ARECZKI",
+    "d": "A BEZ ARKI POLSKIEJ PIŁKI",
+    "sym": "herb"
+   },
+   {
+    "t": "FAN CLUB WŁADYSŁAWOWO",
+    "typ": "fanklub",
+    "k": [
+     "#1f4fb5"
+    ],
+    "n": "#f2d21b",
+    "u": "gladka",
+    "pr": 1.8,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "i35",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "S8",
+    "sym": "herb"
+   },
+   {
+    "t": "ARKA F.C. HEL",
+    "typ": "fanklub",
+    "k": [
+     "#f2d21b",
+     "#f2d21b",
+     "#1f4fb5"
+    ],
+    "n": "#1f4fb5",
+    "u": "pasy_poziom",
+    "pr": 2.6,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "i22",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "P",
+    "g": "DUMNI PO ZWYCIĘSTWIE",
+    "d": "WIERNI PO PORAŻCE",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
+   {
+    "t": "MOSTY",
+    "typ": "fanklub",
+    "k": [
+     "#f2d21b",
+     "#3f97d6",
+     "#f2d21b"
+    ],
+    "n": "#f2d21b",
+    "u": "pasy_poziom",
+    "pr": 2.8,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "i17",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "LP",
+    "d": "ZAWSZE Z WAMI",
+    "sym": "herb"
+   },
+   {
+    "t": "ARKA GDYNIA",
+    "typ": "fanklub",
+    "k": [
+     "#1f4fb5",
+     "#f2d21b",
+     "#1f4fb5"
+    ],
+    "n": "#1f4fb5",
+    "u": "pasy_poziom",
+    "pr": 3.2,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "rozewie",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S4",
+    "d": "ROZEWIE",
+    "sym": "herb"
+   },
+   {
+    "t": "ŻUKOWO",
+    "typ": "fanklub",
+    "k": [
+     "#f2d21b",
+     "#1f4fb5"
+    ],
+    "n": "#1f4fb5",
+    "u": "ramka",
+    "pr": 2.8,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "eamdrd",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "d": "ŻÓŁTY I BŁĘKITNY",
+    "sym": "herb"
+   },
+   {
+    "t": "KOŚCIERZYNA",
+    "typ": "fanklub",
+    "k": [
+     "#1f4fb5",
+     "#f2d21b",
+     "#1f4fb5"
+    ],
+    "n": "#1f4fb5",
+    "u": "pasy_poziom",
+    "pr": 4.0,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "6",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
+   {
+    "t": "KOŚCIERZYNA",
+    "typ": "fanklub",
+    "k": [
+     "#f2d21b",
+     "#3f97d6",
+     "#f2d21b"
+    ],
+    "n": "#1f4fb5",
+    "u": "pasy_poziom",
+    "pr": 2.6,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "28vrrio",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "KOŚCIERSKA ARKA BRYGADA",
+    "typ": "fanklub",
+    "k": [
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 7.0,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "2q1cc4z",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "BASTION TCZEW",
+    "typ": "fanklub",
+    "k": [
+     "#f2d21b",
+     "#1f4fb5"
+    ],
+    "n": "#1f4fb5",
+    "u": "pasy_poziom",
+    "pr": 4.0,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "jsnhgw",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "o": "#ffffff"
+   },
+   {
+    "t": "CHEŁMNO",
+    "typ": "fanklub",
+    "k": [
+     "#3f97d6",
+     "#14883b"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "pr": 2.6,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "polonia-lech",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "g": "FANATYCY GDYŃSKIEJ ARKI",
+    "o": "#f2d21b"
+   },
+   {
+    "t": "GDYNIA",
+    "typ": "fanklub",
+    "k": [
+     "#1f4fb5",
+     "#f2d21b"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "pr": 2.8,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "t020hv",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "g": "ARKA",
+    "d": "OBERHAUSEN",
+    "sym": "herb",
+    "o": "#f2d21b"
+   },
+   {
+    "t": "GDYNIA",
+    "typ": "fanklub",
+    "k": [
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "pr": 2.2,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "1z4wxo0",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "LP",
+    "g": "ARKA",
+    "d": "OBERHAUSEN",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
+   {
+    "t": "AG",
+    "typ": "fanklub",
+    "k": [
+     "#1f4fb5"
+    ],
+    "n": "#f2d21b",
+    "u": "gladka",
+    "pr": 3.0,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "15",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S1",
+    "d": "GROSSETO ITALIA",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
+   {
+    "t": "GDYNIANIE",
+    "typ": "klub",
+    "k": [
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 3.2,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "i19",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "L",
+    "sym": "herb"
+   },
+   {
+    "t": "ARKA GDYNIA",
+    "typ": "klub",
+    "k": [
+     "#f2d21b",
+     "#1f4fb5"
+    ],
+    "n": "#1f4fb5",
+    "u": "ramka",
+    "pr": 2.8,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "ztiu6v",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk"
+   },
+   {
+    "t": "ARKA GDYNIA",
+    "typ": "klub",
+    "k": [
+     "#1f4fb5",
+     "#f2d21b",
+     "#1f4fb5"
+    ],
+    "n": "#1f4fb5",
+    "u": "pasy_poziom",
+    "pr": 3.4,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "2gv95xc",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "d": "WIERNI BARWOM I TRADYCJI"
+   },
+   {
+    "t": "ŻÓŁTO-NIEBIESCY",
+    "typ": "grupa",
+    "k": [
+     "#1f4fb5",
+     "#f2d21b",
+     "#1f4fb5"
+    ],
+    "n": "#1f4fb5",
+    "u": "pasy_poziom",
+    "pr": 7.0,
+    "st": "z",
+    "zrodlo": "https://www.arkowcy.pl/gallery/25/flagi-by-arkowcypl/1.html",
+    "data_zrodla": "z lat ok. 2003–2012",
+    "obraz": "21",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
     "t": "Hooligans From Arka",
     "typ": "haslo",
     "zrodlo": "https://stadionowioprawcy.net/pp-kszo-ostrowiec-swietokrzyski-arka-gdynia-22-09-2016/",
@@ -25,19 +1288,6 @@
     "k": [
      "#111111",
      "#f6d10a"
-    ],
-    "u": "obszycie",
-    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („żółto-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
-   },
-   {
-    "t": "Ultras Arka Gdynia",
-    "typ": "grupa",
-    "zrodlo": "https://stadionowioprawcy.net/ekipy/arka-gdynia/",
-    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
-    "odczyt": "2026-12-30",
-    "k": [
-     "#f6d10a",
-     "#1f4fb5"
     ],
     "u": "obszycie",
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („żółto-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
@@ -3950,6 +5200,127 @@
   ],
   "Motor Lublin": [
    {
+    "t": "RYCERZE KOZIEGO GRODU",
+    "typ": "grupa",
+    "k": [
+     "#1f4fb5",
+     "#f07d00",
+     "#1f4fb5"
+    ],
+    "n": "#1f4fb5",
+    "u": "pasy_poziom",
+    "pr": 8.0,
+    "st": "z",
+    "zrodlo": "https://motorlublin.com/kibice/flagi/",
+    "data_zrodla": "z lat 2011–2026",
+    "obraz": "000",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "L",
+    "g": "NASZYM HONOREM JEST WIERNOŚĆ",
+    "sym": "herb"
+   },
+   {
+    "t": "Urodziliśmy się po to by kochać... Motor",
+    "typ": "haslo",
+    "k": [
+     "#f2d21b",
+     "#1f4fb5",
+     "#f2d21b"
+    ],
+    "n": "#1f4fb5",
+    "u": "pasy_poziom",
+    "pr": 4.6,
+    "st": "z",
+    "zrodlo": "https://motorlublin.com/kibice/flagi/",
+    "data_zrodla": "z lat 2011–2026",
+    "obraz": "001",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "skrypt",
+    "o": "#ffffff"
+   },
+   {
+    "t": "ZAKLIKÓW",
+    "typ": "fanklub",
+    "k": [
+     "#f2d21b",
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "pr": 2.2,
+    "st": "z",
+    "zrodlo": "https://motorlublin.com/kibice/flagi/",
+    "data_zrodla": "z lat 2011–2026",
+    "obraz": "002",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "L",
+    "sym": "herb"
+   },
+   {
+    "t": "BANDA MOTOR",
+    "typ": "ekipa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 4.4,
+    "st": "z",
+    "zrodlo": "https://motorlublin.com/kibice/flagi/",
+    "data_zrodla": "z lat 2011–2026",
+    "obraz": "003",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "sym": "herb"
+   },
+   {
+    "t": "ULTRAS",
+    "typ": "grupa",
+    "k": [
+     "#1f4fb5"
+    ],
+    "n": "#f2d21b",
+    "u": "gladka",
+    "pr": 3.6,
+    "st": "z",
+    "zrodlo": "https://motorlublin.com/kibice/flagi/",
+    "data_zrodla": "z lat 2011–2026",
+    "obraz": "004",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "S3",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
+   {
+    "t": "WITAMY W NASZYM MIEŚCIE!",
+    "typ": "haslo",
+    "k": [
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 7.0,
+    "st": "z",
+    "zrodlo": "https://motorlublin.com/kibice/flagi/",
+    "data_zrodla": "z lat 2011–2026",
+    "obraz": "005",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "pedzel",
+    "hp": "L",
+    "sym": "herb",
+    "o": "#f2d21b"
+   },
+   {
     "t": "KOZIOŁ",
     "typ": "haslo",
     "k": [
@@ -3982,19 +5353,6 @@
     "odczyt": "2026-12-03",
     "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane",
     "st": "z"
-   },
-   {
-    "t": "Banda Motor",
-    "typ": "ekipa",
-    "zrodlo": "https://stadionowioprawcy.net/ekipy/motor-lublin/",
-    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
-    "odczyt": "2026-12-30",
-    "k": [
-     "#111111",
-     "#f6d10a"
-    ],
-    "u": "obszycie",
-    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („żółto-biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
    }
   ],
   "Naprzód Jędrzejów": [
@@ -8763,6 +10121,1294 @@
   ],
   "Stomil Olsztyn": [
    {
+    "t": "STOMIL",
+    "typ": "klub",
+    "k": [
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "n": "#1f4fb5",
+    "u": "krzyz",
+    "pr": 1.4,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "angielka",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "o": "#ffffff"
+   },
+   {
+    "t": "STOMIL",
+    "typ": "fanklub",
+    "k": [
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "n": "#1f4fb5",
+    "u": "krzyz_ukos",
+    "pr": 2.3,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "barczewo",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S3",
+    "g": "ULTRAS",
+    "d": "BARCZEWO",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
+   {
+    "t": "BARCZEWO",
+    "typ": "fanklub",
+    "k": [
+     "#111111"
+    ],
+    "n": "#1f4fb5",
+    "u": "gladka",
+    "pr": 4.4,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "barczewo1",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "pedzel"
+   },
+   {
+    "t": "Banda Juranda",
+    "typ": "grupa",
+    "k": [
+     "#ffffff"
+    ],
+    "n": "#1f4fb5",
+    "u": "gladka",
+    "pr": 4.0,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "bandajuranda",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk"
+   },
+   {
+    "t": "STOMIL OLSZTYN",
+    "typ": "fanklub",
+    "k": [
+     "#3f97d6",
+     "#ffffff",
+     "#3f97d6"
+    ],
+    "n": "#3f97d6",
+    "u": "pasy_poziom",
+    "pr": 2.9,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "biskupiec",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "g": "DUMA NASZYCH SERC",
+    "d": "WNM BISKUPIEC"
+   },
+   {
+    "t": "BRZUCHACZE",
+    "typ": "grupa",
+    "k": [
+     "#ffffff"
+    ],
+    "n": "#1f4fb5",
+    "u": "gladka",
+    "pr": 2.3,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "brzuchacze",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "pedzel",
+    "g": "STOMIL OLSZTYN",
+    "o": "#111111"
+   },
+   {
+    "t": "BRZUCHACZE",
+    "typ": "grupa",
+    "k": [
+     "#3f97d6",
+     "#1f4fb5"
+    ],
+    "n": "#1f4fb5",
+    "u": "krzyz",
+    "pr": 0.95,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "brzu",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "o": "#ffffff"
+   },
+   {
+    "t": "DAJTKI",
+    "typ": "dzielnica",
+    "k": [
+     "#1f4fb5",
+     "#ffffff"
+    ],
+    "n": "#1f4fb5",
+    "u": "szachownica",
+    "pr": 3.0,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "dajtki",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "S3",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
+   {
+    "t": "DENATURAT BOYS",
+    "typ": "grupa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 2.4,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "db1",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk"
+   },
+   {
+    "t": "DOBRE MIASTO",
+    "typ": "fanklub",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 3.6,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "dobrem",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S5",
+    "g": "W NASZYCH ŻYŁACH BŁĘKIT ORAZ BIEL",
+    "sym": "herb"
+   },
+   {
+    "t": "STOMIL OLSZTYN DOBRE MIASTO",
+    "typ": "fanklub",
+    "k": [
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 2.4,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "dm2",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "STOMIL OLSZTYN",
+    "typ": "klub",
+    "k": [
+     "#3f97d6"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 5.0,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "dumareplika",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "P",
+    "g": "OLSZTYŃSKI KLUB SPORTOWY",
+    "sym": "herb"
+   },
+   {
+    "t": "STOMIL OLSZTYN",
+    "typ": "klub",
+    "k": [
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "n": "#1f4fb5",
+    "u": "ramka",
+    "pr": 8.0,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "duma",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "P",
+    "g": "OLSZTYŃSKI KLUB SPORTOWY",
+    "sym": "herb"
+   },
+   {
+    "t": "DYWITY",
+    "typ": "fanklub",
+    "k": [
+     "#ffffff",
+     "#111111",
+     "#ffffff"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 2.5,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "dywity",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk"
+   },
+   {
+    "t": "STOMIL",
+    "typ": "fanklub",
+    "k": [
+     "#1f4fb5",
+     "#ffffff",
+     "#1f4fb5",
+     "#ffffff",
+     "#1f4fb5",
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "n": "#111111",
+    "u": "pasy_pion",
+    "pr": 2.0,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "gietrzwald",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "P",
+    "d": "GIETRZWAŁD",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
+   {
+    "t": "STOMIL OLSZTYN",
+    "typ": "dzielnica",
+    "k": [
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "n": "#1f4fb5",
+    "u": "pol_ukos",
+    "pr": 0.95,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "grunwaldzka",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S0",
+    "d": "GRUNWALDZKA",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
+   {
+    "t": "Hamburg",
+    "typ": "fanklub",
+    "k": [
+     "#1f4fb5",
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "pr": 2.4,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "hamburg",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "P",
+    "d": "STOMIL OLSZTYN",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
+   {
+    "t": "Hamburg",
+    "typ": "fanklub",
+    "k": [
+     "#1f4fb5",
+     "#ffffff"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "pr": 0.65,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "hamburg1",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "S0",
+    "sym": "herb"
+   },
+   {
+    "t": "STOMIL",
+    "typ": "dzielnica",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 1.05,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "jaroty",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S0",
+    "d": "JAROTY",
+    "sym": "herb"
+   },
+   {
+    "t": "KIEŹLINY",
+    "typ": "fanklub",
+    "k": [
+     "#ffffff",
+     "#1f4fb5",
+     "#ffffff"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 2.0,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "kiezliny",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "g": "STOMIL OLSZTYN",
+    "d": "STOMIL 1945",
+    "o": "#1f4fb5"
+   },
+   {
+    "t": "KOMANDOSI",
+    "typ": "grupa",
+    "k": [
+     "#1f4fb5",
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "pol_ukos",
+    "pr": 0.95,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "komandosi",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "g": "JESTEŚ TYM CO PIJESZ!",
+    "o": "#111111"
+   },
+   {
+    "t": "KRAINA TYSIĄCA JEZIOR",
+    "typ": "haslo",
+    "k": [
+     "#1f4fb5",
+     "#ffffff"
+    ],
+    "n": "#ffffff",
+    "u": "ramka",
+    "pr": 9.0,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "kraina",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "LIDZBARK WARMIŃSKI",
+    "typ": "fanklub",
+    "k": [
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "n": "#1f4fb5",
+    "u": "szachownica",
+    "pr": 1.9,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "lw",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "L",
+    "g": "STOMIL OLSZTYN",
+    "d": "MAŁE MIASTO — WIELKA WIARA",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
+   {
+    "t": "LOKALNI PATRIOCI",
+    "typ": "grupa",
+    "k": [
+     "#3f97d6"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 2.3,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "lokalni1",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "S8",
+    "d": "HONOR LOJALNOŚĆ BRATERSTWO",
+    "sym": "herb"
+   },
+   {
+    "t": "FORZA STOMIL",
+    "typ": "fanklub",
+    "k": [
+     "#ffffff",
+     "#3f97d6"
+    ],
+    "n": "#1f4fb5",
+    "u": "ramka",
+    "pr": 2.6,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "milakowo2",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S5",
+    "d": "MIŁAKOWO",
+    "sym": "herb"
+   },
+   {
+    "t": "FORZA STOMIL",
+    "typ": "fanklub",
+    "k": [
+     "#ffffff",
+     "#3f97d6"
+    ],
+    "n": "#3f97d6",
+    "u": "pasy_poziom",
+    "pr": 1.6,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "milakowo",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S5",
+    "d": "MIŁAKOWO",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
+   {
+    "t": "MŁODE POKOLENIE STOMILOWCÓW",
+    "typ": "grupa",
+    "k": [
+     "#1f4fb5",
+     "#ffffff",
+     "#1f4fb5",
+     "#ffffff",
+     "#1f4fb5",
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_pion",
+    "pr": 4.0,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "mlodepokolenie",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "P",
+    "g": "DUMNI, WIERNI, NIENAWIDZĄCY NUDY",
+    "sym": "herb",
+    "o": "#1f4fb5"
+   },
+   {
+    "t": "1945",
+    "typ": "fanklub",
+    "k": [
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 3.2,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "oszolomy",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S2",
+    "g": "PIŁKARSKIE OSZOŁOMY",
+    "d": "FANATYCY Z MORĄGA",
+    "sym": "herb"
+   },
+   {
+    "t": "MRĄGOWO",
+    "typ": "fanklub",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 3.2,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "mragowo",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "P",
+    "g": "BYLIŚMY JESTEŚMY BĘDZIEMY",
+    "d": "ZAWSZE Z WAMI",
+    "sym": "herb",
+    "o": "#1f4fb5"
+   },
+   {
+    "t": "NAGÓRKI",
+    "typ": "dzielnica",
+    "k": [
+     "#1f4fb5",
+     "#f2d21b",
+     "#1f4fb5",
+     "#f2d21b"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_pion",
+    "pr": 3.2,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "nagorki",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "LP",
+    "g": "NAGÓRKI ZE STOMILEM",
+    "d": "NA DOBRE I NA ZŁE",
+    "sym": "herb",
+    "o": "#1f4fb5"
+   },
+   {
+    "t": "FC NIDZICA",
+    "typ": "fanklub",
+    "k": [
+     "#111111",
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "ramka",
+    "pr": 3.4,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "fcnidzica",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "sym": "herb"
+   },
+   {
+    "t": "ULTRAS STOMIL",
+    "typ": "fanklub",
+    "k": [
+     "#3f97d6",
+     "#ffffff",
+     "#3f97d6"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 4.6,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "ultrasnidzica",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "LP",
+    "d": "NIDZICA",
+    "sym": "herb",
+    "o": "#1f4fb5"
+   },
+   {
+    "t": "OKS",
+    "typ": "klub",
+    "k": [
+     "#ffffff"
+    ],
+    "n": "#1f4fb5",
+    "u": "gladka",
+    "pr": 2.0,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "oks",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "pedzel"
+   },
+   {
+    "t": "OLSZTYN",
+    "typ": "klub",
+    "k": [
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 3.6,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "flaga",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "pedzel"
+   },
+   {
+    "t": "OLSZTYNEK",
+    "typ": "fanklub",
+    "k": [
+     "#d01c1f",
+     "#ffffff"
+    ],
+    "n": "#111111",
+    "u": "ramka",
+    "pr": 2.2,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "olsztynek1",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "g": "JESZCZE POLSKA NIE ZGINĘŁA",
+    "d": "KIEDY MY ŻYJEMY",
+    "o": "#ffffff"
+   },
+   {
+    "t": "OLSZTYNEK",
+    "typ": "fanklub",
+    "k": [
+     "#1f4fb5",
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 3.0,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "olsztynek2",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "g": "ZAWSZE WIERNI I ODDANI",
+    "d": "JEDYNEJ DUMIE WARMII I MAZUR",
+    "sym": "herb",
+    "o": "#1f4fb5"
+   },
+   {
+    "t": "OSTRÓDA",
+    "typ": "fanklub",
+    "k": [
+     "#1f4fb5",
+     "#ffffff",
+     "#1f4fb5",
+     "#ffffff",
+     "#1f4fb5",
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "n": "#111111",
+    "u": "pasy_pion",
+    "pr": 2.8,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "ostroda",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "d": "STOMIL OLSZTYN",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
+   {
+    "t": "FAN CLUB OSTRÓDA",
+    "typ": "fanklub",
+    "k": [
+     "#ffffff"
+    ],
+    "n": "#1f4fb5",
+    "u": "gladka",
+    "pr": 1.0,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "OSTRODAAA",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S0",
+    "d": "STOMIL OLSZTYN",
+    "sym": "herb"
+   },
+   {
+    "t": "OKS STOMIL ZBO",
+    "typ": "fanklub",
+    "k": [
+     "#1f4fb5",
+     "#ffffff"
+    ],
+    "n": "#ffffff",
+    "u": "krzyz_ukos",
+    "pr": 1.6,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "ostroda1",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "o": "#1f4fb5"
+   },
+   {
+    "t": "Zachodni Bastion Ostróda",
+    "typ": "fanklub",
+    "k": [
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "n": "#1f4fb5",
+    "u": "pasy_poziom",
+    "pr": 3.0,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "zachodnibastion",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "L",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
+   {
+    "t": "OSTRÓDA",
+    "typ": "fanklub",
+    "k": [
+     "#ffffff"
+    ],
+    "n": "#111111",
+    "u": "gladka",
+    "pr": 2.4,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "y",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "g": "YOUNG BRIGADE FROM STOMIL"
+   },
+   {
+    "t": "PASŁĘK",
+    "typ": "fanklub",
+    "k": [
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 2.7,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "paslek1",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S3",
+    "g": "FAN CLUB",
+    "d": "STOMIL OLSZTYN",
+    "sym": "herb"
+   },
+   {
+    "t": "PASYM",
+    "typ": "fanklub",
+    "k": [
+     "#1f4fb5",
+     "#ffffff",
+     "#1f4fb5",
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "n": "#1f4fb5",
+    "u": "pasy_pion",
+    "pr": 4.4,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "pasym",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "o": "#ffffff"
+   },
+   {
+    "t": "PIECZEWO",
+    "typ": "dzielnica",
+    "k": [
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 2.4,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "pieczewo",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "g": "NAS NIE INTERESUJE PRAWO",
+    "d": "NAS INTERESUJE SPRAWIEDLIWOŚĆ",
+    "sym": "herb"
+   },
+   {
+    "t": "STOMIL OLSZTYN",
+    "typ": "fanklub",
+    "k": [
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 2.4,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "pielgrzymi",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "S6",
+    "g": "JESTEŚMY ZAWSZE TAM, GDZIE NASZ O.K.S. GRA",
+    "sym": "herb"
+   },
+   {
+    "t": "POJEZIERZE",
+    "typ": "dzielnica",
+    "k": [
+     "#1f4fb5",
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 3.8,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "pojezierze",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "LP",
+    "g": "NA ZAWSZE WIERNI SWOIM IDEAŁOM",
+    "d": "NAWET KLĘSKA NIE ZŁAMIE NASZEJ WIARY",
+    "sym": "herb",
+    "o": "#1f4fb5"
+   },
+   {
+    "t": "Stomil Olsztyn",
+    "typ": "fanklub",
+    "k": [
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "n": "#1f4fb5",
+    "u": "ramka",
+    "pr": 2.4,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "radomsko",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "S6",
+    "d": "FC RADOMSKO",
+    "sym": "herb"
+   },
+   {
+    "t": "STOMIL",
+    "typ": "fanklub",
+    "k": [
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 3.0,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "rybno",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "L",
+    "g": "SAMI PRZECIW WSZYSTKIM",
+    "d": "F.C. RYBNO",
+    "sym": "herb"
+   },
+   {
+    "t": "SPW",
+    "typ": "fanklub",
+    "k": [
+     "#ffffff",
+     "#1f4fb5",
+     "#ffffff"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "pr": 2.0,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "flagaspw",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "SPYCHOWO",
+    "typ": "fanklub",
+    "k": [
+     "#3f97d6",
+     "#ffffff",
+     "#3f97d6"
+    ],
+    "n": "#1f4fb5",
+    "u": "pasy_poziom",
+    "pr": 4.2,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "spychowo",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "P",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
+   {
+    "t": "STOMIL",
+    "typ": "klub",
+    "k": [
+     "#3f97d6",
+     "#ffffff"
+    ],
+    "n": "#ffffff",
+    "u": "pol_ukos",
+    "pr": 2.6,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "stomilolsztyn",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "pedzel",
+    "o": "#1f4fb5"
+   },
+   {
+    "t": "STOMILOWCY",
+    "typ": "grupa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 4.4,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "stomilowcy",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "P",
+    "d": "OLSZTYŃSKI KLUB SPORTOWY SINCE 1945",
+    "sym": "herb"
+   },
+   {
+    "t": "POLSKA",
+    "typ": "klub",
+    "k": [
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "pr": 3.2,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "polska",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S3",
+    "g": "STOMILOWCY PAMIĘTAJĄ",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
+   {
+    "t": "STOMIL OLSZTYN FOREVER",
+    "typ": "haslo",
+    "k": [
+     "#1f4fb5",
+     "#ffffff"
+    ],
+    "n": "#ffffff",
+    "u": "ramka",
+    "pr": 5.0,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "fckryta",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "Stomil Olsztyn",
+    "typ": "klub",
+    "k": [
+     "#1f4fb5",
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 5.4,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "Clipboard01",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "S6",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "STOMIL OLSZTYN",
+    "typ": "klub",
+    "k": [
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "pr": 3.2,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "kadrowka",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "LP",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
+   {
+    "t": "SZCZYTNO",
+    "typ": "fanklub",
+    "k": [
+     "#d01c1f",
+     "#ffffff",
+     "#d01c1f",
+     "#ffffff",
+     "#d01c1f",
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "n": "#f2d21b",
+    "u": "pasy_pion",
+    "pr": 2.9,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "szczytnooo",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "o": "#111111"
+   },
+   {
+    "t": "FC SZCZYTNO",
+    "typ": "fanklub",
+    "k": [
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "n": "#1f4fb5",
+    "u": "krzyz",
+    "pr": 0.8,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "fcc",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "d": "1945",
+    "o": "#ffffff"
+   },
+   {
+    "t": "FC SZCZYTNO",
+    "typ": "fanklub",
+    "k": [
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 4.0,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "szczytno",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "pedzel",
+    "hp": "P",
+    "d": "STOMIL MY CIĘ KOCHAMY",
+    "sym": "herb"
+   },
+   {
+    "t": "FAN CLUB SZCZYTNO",
+    "typ": "fanklub",
+    "k": [
+     "#1f4fb5",
+     "#ffffff"
+    ],
+    "n": "#ffffff",
+    "u": "ramka",
+    "pr": 2.5,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "szczytno1",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "P",
+    "g": "NASZA MIŁOŚĆ NIE ZNA GRANIC",
+    "d": "STOMIL OLSZTYN 1945",
+    "sym": "herb"
+   },
+   {
+    "t": "OKS",
+    "typ": "fanklub",
+    "k": [
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "pr": 2.4,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "szczutnp",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "g": "YOUNG LOUT",
+    "d": "SZCZYTNO",
+    "o": "#ffffff"
+   },
+   {
+    "t": "STOMIL",
+    "typ": "grupa",
+    "k": [
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "n": "#1f4fb5",
+    "u": "krzyz",
+    "pr": 1.2,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "fcuk",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "o": "#ffffff"
+   },
+   {
+    "t": "ULTRA STOMIL",
+    "typ": "grupa",
+    "k": [
+     "#3f97d6",
+     "#ffffff",
+     "#3f97d6"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "pr": 6.0,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "ultras",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "o": "#ffffff"
+   },
+   {
+    "t": "ZATORZE",
+    "typ": "dzielnica",
+    "k": [
+     "#ffffff",
+     "#14883b",
+     "#ffffff"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 2.6,
+    "st": "z",
+    "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
+    "data_zrodla": "zdjęcia bez dat",
+    "obraz": "zatorze",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "pedzel",
+    "o": "#14883b"
+   },
+   {
     "t": "STOMIL Duma Warmii OLSZTYN",
     "typ": "grupa",
     "k": [
@@ -8809,32 +11455,6 @@
      "#1f4fb5"
     ],
     "wyglad": "napis z opisu w raporcie meczowym; kolory = barwy klubu (w opisie brak)"
-   },
-   {
-    "t": "Stomil",
-    "typ": "haslo",
-    "zrodlo": "https://stadionowioprawcy.net/zaglebie-sosnowiec-stomil-olsztyn-04-03-2017/",
-    "data_zrodla": "04.03.2017",
-    "odczyt": "2026-12-30",
-    "cytat": "Flaga „Stomil” zaliczyła tego dnia debiut.",
-    "k": [
-     "#ffffff",
-     "#1f4fb5"
-    ],
-    "wyglad": "napis z opisu w raporcie meczowym; kolory = barwy klubu (w opisie brak)"
-   },
-   {
-    "t": "Denaturat Boys",
-    "typ": "ekipa",
-    "zrodlo": "https://stadionowioprawcy.net/ekipy/stomil-olsztyn/",
-    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
-    "odczyt": "2026-12-30",
-    "k": [
-     "#111111",
-     "#ffffff"
-    ],
-    "u": "obszycie",
-    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
    },
    {
     "t": "HooliGang’00",
@@ -12903,5 +15523,7 @@
    }
   ]
  },
- "pominiete": []
+ "pominiete": [
+  "Stomil Olsztyn: „STOMIL OLSZTYN” (nidzica1) — filtr treści"
+ ]
 }
