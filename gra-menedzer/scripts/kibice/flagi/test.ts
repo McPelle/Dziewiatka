@@ -3,13 +3,13 @@
 import { readFileSync } from "fs";
 import { join } from "path";
 import { FLAGI_KIBICOW } from "../../../src/data/flagiKibicow";
-import { kulturaTrybun } from "../../../src/engine/flagi";
+import { kulturaTrybun, NAZWA_PEWNA } from "../../../src/engine/flagi";
 import { wczytajFlagiKibicow, pierwszaDruzyna } from "../../../src/engine/flagiRealne";
 import { flagiKadry } from "../../../src/engine/flagiKadry"; import { PLOTNA_KADRY } from "../../../src/data/flagiKadry";
 import { SCIEZKI } from "../../../src/data/sciezki";
 import { polaFlagi, kolorNapisu } from "../../../src/ui/flagaRysunek";
 
-const ZAKAZANE = /\b(88|1488|ss|ns|white|aryan|jude|juden|żyd|zyd|jew|ciot|pedał|pedal|lgbt|antifa|acab|hwdp|1312|jeb|kurw|chuj|huj|pizd|pierdol|fuck|cwel|kutas|zabij|śmierć|smierc|kill|banderow|wołyń|smoleńsk|katyń|wyklęt|niepodleg|marsz|ojczyzn|swastyk|policj|pamięci|\[\*\]|tusk|kaczyń|sejm|islam|murzyn|cygan|honorem jest wierność|basta biała)\b/i;
+const ZAKAZANE = /\b(88|1488|ss|ns|white|aryan|jude|juden|żyd|zyd|jew|ciot|pedał|pedal|lgbt|antifa|acab|hwdp|1312|jeb|kurw|chuj|huj|pizd|pierdol|fuck|cwel|kutas|zabij|śmierć|smierc|kill|banderow|wołyń|smoleńsk|katyń|wyklęt|niepodleg|marsz|ojczyzn|swastyk|policj|pamięci|\[\*\]|tusk|kaczyń|sejm|islam|murzyn|cygan|honorem jest wierność|basta biała|do bitki)\b/i;
 const UKLADY = new Set(["gladka", "pasy_poziom", "pasy_pion", "obszycie", "ramka", "pol_pion", "ukos", "krzyz", "szachownica", "pol_ukos", "krzyz_ukos"]);
 const KSZ = new Set(["plot", "sektorowka", "transparent", "kij"]);
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -26,6 +26,7 @@ const HEX = /^#[0-9a-f]{6}$/i;
     if (pierwszaDruzyna(n)) bledy.push(`${n}: wpis dla rezerw (mają dziedziczyć)`);
     for (const f of fl) {
       flag++;
+      if (/(^|\s)(z|ze|bez) (herbem|logo|logiem|godłem|orłem|napisem|flagą|krzyżem|trupią)|\b(w barwach|sektorówka|transparent|płótno|biało-czerwona flaga|najstarsz[aą] flag|flaga (z|w|klubu))\b/i.test(f.t)) bledy.push(`${n}: opis zamiast napisu „${f.t}”`);
       for (const w of [f.g, f.d]) if (w && ZAKAZANE.test(w)) bledy.push(`${n}: treść „${w}”`);
       if (ZAKAZANE.test(f.t.replace(/\bwhite(?=[\s-]+(red|blue|green|black)\b)/gi, "biało"))) bledy.push(`${n}: treść „${f.t}”`);
       if (f.k?.some((c) => !HEX.test(c))) bledy.push(`${n}: kolor ${f.k}`);
@@ -58,7 +59,7 @@ const HEX = /^#[0-9a-f]{6}$/i;
   }
   // 2.2.0 FL1: nic zmyślonego — każda flaga ma źródło albo jest płótnem z nazwą klubu / flagą zgody; główna flaga grupy pierwsza na każdym meczu; licznik wg szczebla i stanu
   { const L: Record<number, { kl: number; fl: number; z: number; n: number; m: number }> = {}; let bezGl = 0; for (const [n, k] of kluby) { const kt = kulturaTrybun({ kluby: {} } as any, { nazwa: n, miasto: k.miasto, poziom: k.poziom, renoma: 0.5 } as any), w = (L[k.poziom] ??= { kl: 0, fl: 0, z: 0, n: 0, m: 0 }); w.kl++;
-    for (const f of kt.flagi) { if (f.typ === "zgoda") continue; w.fl++; if (f.wyglad?.st) w.z++; else if (f.realna) { w.n++; bledy.push(`${n}: wisi „${f.tekst}” bez zdjęcia płótna`); } else { w.m++; if (f.typ !== "klub" || ![n.toUpperCase(), (k.miasto ?? "").toUpperCase()].includes(f.tekst) && !n.toUpperCase().includes(f.tekst)) bledy.push(`${n}: napis bez źródła „${f.tekst}”`); } }
+    for (const f of kt.flagi) { if (f.typ === "zgoda") continue; w.fl++; if (f.wyglad?.st) w.z++; else if (f.realna) { w.n++; /* poza płótnami wskazanymi przez gracza */ if (!NAZWA_PEWNA.has(f.tekst)) bledy.push(`${n}: wisi „${f.tekst}” bez zdjęcia płótna`); } else { w.m++; if (f.typ !== "klub" || ![n.toUpperCase(), (k.miasto ?? "").toUpperCase()].includes(f.tekst) && !n.toUpperCase().includes(f.tekst)) bledy.push(`${n}: napis bez źródła „${f.tekst}”`); } }
     const zz = FLAGI_KIBICOW[n]?.filter((f) => f.st) ?? [], gl = zz.find((f) => f.typ === "ekipa") ?? zz[0]; if (gl && !kt.flagi.slice(0, 8).some((f) => f.tekst === gl.t)) { bezGl++; bledy.push(`${n}: główna flaga „${gl.t}” nie wisi na każdym meczu`); }
     { const juz = new Set<string>(); for (const f of kt.flagi) { if (/\s[-–—]\s/.test(f.tekst) && f.typ !== "zgoda" && f.typ !== "klub") bledy.push(`${n}: opis zamiast napisu „${f.tekst}”`); if (!f.wyglad?.st) continue; const x = [f.tekst.toLowerCase().replace(/[^0-9a-ząćęłńóśźż]/g, ""), f.wyglad.k, f.wyglad.u, f.wyglad.font, f.wyglad.g, f.wyglad.d].join("|"); if (juz.has(x)) bledy.push(`${n}: dwa razy to samo płótno „${f.tekst}”`); juz.add(x); } }
     if (!kt.realne && kt.flagi.filter((f) => f.typ !== "zgoda").length > (k.poziom >= 9 ? 2 : 3)) bledy.push(`${n}: za dużo płócien bez źródła`); }

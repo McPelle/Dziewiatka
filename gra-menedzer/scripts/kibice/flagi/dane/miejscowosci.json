@@ -1,5 +1,13 @@
 [
  {
+  "miejscowosc": "'38",
+  "rodzaj": "osiedle",
+  "klub": "Stal Stalowa Wola",
+  "napis": "STALÓWKA / '38 / PŁAWO",
+  "zrodlo": "https://www.kibice.net/galeria/1204-stal-stalowa-wola-wisloka-debica.html",
+  "rok": 2022
+ },
+ {
   "miejscowosc": "1000-LECIA",
   "rodzaj": "osiedle",
   "klub": "Wisła Kraków",
@@ -22,6 +30,14 @@
   "napis": "NA PRZEKÓR TYM WSZYSTKIM, KTÓRZY SIĘ OBRAZILI / ALBERTYŃSKIE",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
   "rok": null
+ },
+ {
+  "miejscowosc": "BARANÓWKA",
+  "rodzaj": "osiedle",
+  "klub": "Resovia",
+  "napis": "BARANÓWKA",
+  "zrodlo": "https://www.kibice.net/galeria/1218-odra-opole-resovia-rzeszow.html",
+  "rok": 2022
  },
  {
   "miejscowosc": "Barczewo",
@@ -200,6 +216,14 @@
   "rok": 2024
  },
  {
+  "miejscowosc": "CENTRUM",
+  "rodzaj": "osiedle",
+  "klub": "Ostrovia 1909 Ostrów Wielkopolski",
+  "napis": "CENTRUM",
+  "zrodlo": "https://www.kibice.net/galeria/1110-ostrovia-ostrow-odolanovia-odolanow.html",
+  "rok": 2020
+ },
+ {
   "miejscowosc": "CHEBZIE",
   "rodzaj": "osiedle",
   "klub": "Ruch Chorzów",
@@ -254,6 +278,14 @@
   "napis": "CHICAGO",
   "zrodlo": "https://stadionowioprawcy.net/lks-lomza-stomil-olsztyn-16-11-2024/",
   "rok": 2024
+ },
+ {
+  "miejscowosc": "Chicago (USA)",
+  "rodzaj": "miasto",
+  "klub": "Tarnovia Tarnów",
+  "napis": "TARNOVIA FC CHICAGO",
+  "zrodlo": "https://www.kibice.net/galeria/1039-tarnovia-tarnow-okocimski-brzesko.html",
+  "rok": 2019
  },
  {
   "miejscowosc": "Chicago (USA)",
@@ -368,6 +400,14 @@
   "rok": null
  },
  {
+  "miejscowosc": "Cieplice",
+  "rodzaj": "osiedle",
+  "klub": "Karkonosze Jelenia Góra",
+  "napis": "CIEPLICE",
+  "zrodlo": "https://www.kibice.net/galeria/1147-lechia-dzierzoniow-karkonosze-jelenia-gora.html",
+  "rok": 2021
+ },
+ {
   "miejscowosc": "Cisowa",
   "rodzaj": "osiedle",
   "klub": "Arka Gdynia",
@@ -397,6 +437,14 @@
   "klub": "Lech Poznań",
   "napis": "FC CZARNKÓW",
   "zrodlo": "https://www.kibice.net/galeria/1475-gks-katowice-lech-poznan.html",
+  "rok": 2026
+ },
+ {
+  "miejscowosc": "Czechowice-Dziedzice",
+  "rodzaj": "miasto",
+  "klub": "Podbeskidzie Bielsko-Biała",
+  "napis": "CZECHOWICE DZIEDZICE",
+  "zrodlo": "https://www.kibice.net/galeria/1470-ruch-radzionkow-rks-walcownia-czechowice-dziedzice.html",
   "rok": 2026
  },
  {
@@ -872,6 +920,14 @@
   "rok": null
  },
  {
+  "miejscowosc": "KAZIMIERZA WIELKIEGO",
+  "rodzaj": "osiedle",
+  "klub": "Włocłavia Włocławek",
+  "napis": "KAZIMIERZA WIELKIEGO",
+  "zrodlo": "https://www.kibice.net/galeria/1149-pp-wloclavia-wloclawek-elana-torun.html",
+  "rok": 2021
+ },
+ {
   "miejscowosc": "Kępno",
   "rodzaj": "miasto",
   "klub": "Lech Poznań",
@@ -1174,6 +1230,14 @@
   "napis": "Lubniewice",
   "zrodlo": "https://www.kibice.net/galeria/1293-stilon-gorzow-polonia-bytom.html",
   "rok": 2023
+ },
+ {
+  "miejscowosc": "Lwowska",
+  "rodzaj": "osiedle",
+  "klub": "Unia Tarnów",
+  "napis": "Lwowska",
+  "zrodlo": "https://www.kibice.net/galeria/1113-bks-bochnia-unia-tarnow.html",
+  "rok": 2020
  },
  {
   "miejscowosc": "ŁAGIEWNIKI",
@@ -1760,6 +1824,14 @@
   "rok": 2023
  },
  {
+  "miejscowosc": "OS. CENTRUM",
+  "rodzaj": "osiedle",
+  "klub": "RKS Radomsko",
+  "napis": "RADOMSZCZAŃSKI / OS. CENTRUM / KLUB SPORTOWY",
+  "zrodlo": "https://www.kibice.net/galeria/1061-rks-radomsko-bron-radom.html",
+  "rok": 2019
+ },
+ {
   "miejscowosc": "OSIEDLOWA",
   "rodzaj": "osiedle",
   "klub": "Radomiak Radom",
@@ -1854,6 +1926,14 @@
   "napis": "PANEWNIKI KS RUCH / CHORZÓW",
   "zrodlo": "https://www.niebiescy.pl/flagi.php",
   "rok": null
+ },
+ {
+  "miejscowosc": "Pasłęk",
+  "rodzaj": "miasto",
+  "klub": "Olimpia Elbląg",
+  "napis": "PASŁĘK",
+  "zrodlo": "https://www.kibice.net/galeria/1242-olimpia-elblag-stomil-olsztyn.html",
+  "rok": 2022
  },
  {
   "miejscowosc": "Pasłęk",
@@ -2128,6 +2208,14 @@
   "rok": null
  },
  {
+  "miejscowosc": "PUSTKÓW OSIEDLE",
+  "rodzaj": "osiedle",
+  "klub": "Wisłoka Dębica",
+  "napis": "PUSTKÓW OSIEDLE",
+  "zrodlo": "https://www.kibice.net/galeria/1204-stal-stalowa-wola-wisloka-debica.html",
+  "rok": 2022
+ },
+ {
   "miejscowosc": "Pyskowice",
   "rodzaj": "miasto",
   "klub": "Górnik Zabrze",
@@ -2342,6 +2430,14 @@
   "napis": "Z SERCA KASZUB KIBICE / LECHIA GDAŃSK / FC SIERAKOWICE",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
   "rok": null
+ },
+ {
+  "miejscowosc": "SKARPA",
+  "rodzaj": "osiedle",
+  "klub": "Hutnik Kraków",
+  "napis": "SKARPA",
+  "zrodlo": "https://www.kibice.net/galeria/1044-hutnik-krakow-wisloka-debica.html",
+  "rok": 2019
  },
  {
   "miejscowosc": "Skarszewy",
@@ -2688,6 +2784,14 @@
   "rok": null
  },
  {
+  "miejscowosc": "ŚRÓDMIEŚCIE",
+  "rodzaj": "osiedle",
+  "klub": "Włocłavia Włocławek",
+  "napis": "JEDEN ZA WSZYSTKICH / ŚRÓDMIEŚCIE / WSZYSCY ZA JEDNEGO",
+  "zrodlo": "https://www.kibice.net/galeria/1149-pp-wloclavia-wloclawek-elana-torun.html",
+  "rok": 2021
+ },
+ {
   "miejscowosc": "Świdwin",
   "rodzaj": "miasto",
   "klub": "Kotwica Kołobrzeg",
@@ -2830,6 +2934,14 @@
   "napis": "TS WISŁA PRĄDNIK BIAŁY",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
   "rok": null
+ },
+ {
+  "miejscowosc": "Tuchola",
+  "rodzaj": "miasto",
+  "klub": "Zawisza Bydgoszcz",
+  "napis": "CHOCIAŻ MAŁO NAS TU JEST, W NASZYCH SERCACH WKS! / TUCHOLA",
+  "zrodlo": "https://www.kibice.net/galeria/963-mlks-tucholanka-tuchola-zawisza-bydgoszcz.html",
+  "rok": 2017
  },
  {
   "miejscowosc": "Tuchom",
@@ -3190,6 +3302,14 @@
   "napis": "ŻUKOWO",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
   "rok": null
+ },
+ {
+  "miejscowosc": "Żurawica",
+  "rodzaj": "miasto",
+  "klub": "Polonia Przemyśl",
+  "napis": "NIE WAŻNE ILU - WAŻNE, ŻE JESTEŚMY / ŻURAWICA",
+  "zrodlo": "https://www.kibice.net/galeria/1056-polonia-przemysl-jks-jaroslaw.html",
+  "rok": 2019
  },
  {
   "miejscowosc": "Żyrardów",

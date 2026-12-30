@@ -728,7 +728,7 @@ export function teksturaOpaskiKapitana(o: OpaskaKapitana3D, sx: number = OP_C.sx
   let z = 1234567; const los = () => ((z = (z * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
   const wodny = o.znaki?.herb?.tryb === "wodny" && !!ob.herb;
   // G59: herb w tle PRZED splotem — splot leży na nim jak na tkaninie (herb wyraźny, ale spokojny); wcześniej szum dzianiny go gasił
-  if (wodny) herbWodny(g, U, ob.herb!, { kolor: o.kolor, kolor2: o.kolor2 }, W4 >= 4096, wr); // G41: herb klubu ton w ton zamiast monogramu
+  if (wodny) herbWodny(g, U, ob.herb!, { kolor: o.kolor, kolor2: o.kolor2 }, W4 >= 4096, wr); // G41: herb klubu ton w ton
   if (wr === "A") { // dzianina: rzędy oczek (prążek poprzeczny ton w ton) + pojedyncze włókna — ziarno stałe, ten sam wzór na każdej opasce
     for (let y = 0; y < OPH; y += 4) for (let x = (y / 4) % 2 ? 0 : 3; x < OPW; x += 6) { g.fillStyle = `rgba(${swiatlo},${0.03 + los() * 0.025})`; g.fillRect(x, y, 4, 2); g.fillStyle = `rgba(${cien},${0.04 + los() * 0.025})`; g.fillRect(x, y + 2, 4, 1); }
     for (let i = 0; i < 2600; i++) { const x = los() * OPW, y = los() * OPH; g.fillStyle = `rgba(${los() > 0.5 ? swiatlo : cien},${0.04 + los() * 0.05})`; g.fillRect(x, y, 1 + los() * 5, 1); }
@@ -740,7 +740,7 @@ export function teksturaOpaskiKapitana(o: OpaskaKapitana3D, sx: number = OP_C.sx
     g.strokeStyle = `rgba(${swiatlo},0.07)`; g.beginPath(); for (let x = -OPH; x < OPW; x += 4) { g.moveTo(x, 0); g.lineTo(x + OPH, OPH); } g.stroke();
     g.strokeStyle = `rgba(${cien},0.06)`; g.beginPath(); for (let x = -OPH + 2; x < OPW; x += 4) { g.moveTo(x, 0); g.lineTo(x + OPH, OPH); } g.stroke(); g.restore();
   }
-  // 2.2.0 (decyzja koordynatora 30.12): drużyna bez herbu w spisie — sam pas w barwach, bez monogramu i wzoru zastępczego („****ŁÓ****”)
+  // 2.2.0 (decyzja koordynatora 30.12): drużyna bez herbu w spisie — sam pas w barwach, bez liter i wzoru zastępczego („****ŁÓ****”)
   // cienka krawędź kontrastowa (opaska klubowa w barwach na rękawie w tym samym kolorze) — 2,5 mm przy brzegach
   if (o.krawedz && o.obwodka) { g.fillStyle = o.obwodka; g.fillRect(0, 4, OPW, 13); g.fillRect(0, OPH - 17, OPW, 13); }
   // brzegi zawinięte (ten sam kolor, miękki cień w zagięciu — tkanina, nie pasek farby); G59: B/C — lamówka z przeszyciem w barwie

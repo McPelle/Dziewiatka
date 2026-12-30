@@ -228,7 +228,7 @@ function nogawka(g: THREE.BufferGeometry, czesc: number, R: Promien, Rs: Promien
     const r2 = Math.max(r + Rs(a, y + dy) - Rs(a, y), R(a, y + dy) - POD_SPODNIAMI + 0.015 * (1 - ss(0.69, 0.8, y))), k = r2 / r, sr = ss(0, 0.03, x); D[i * 3] = zn * (-OX * dy + qx * (k - 1)) * sr; D[i * 3 + 1] = dy; D[i * 3 + 2] = -OZ * dy + qz * (k - 1); }
   // podwinięcie jedzie razem z brzegiem: liczone z własnego położenia schodziło miejscami niżej niż brzeg i spod nogawki wystawały szare „ząbki”
   const pary = (czesc < 0 ? g.userData.podwiniecie : undefined) as number[] | undefined; if (pary) for (let k = 0; k < pary.length; k += 2) for (let c = 0; c < 3; c++) D[pary[k] * 3 + c] = D[pary[k + 1] * 3 + c];
-  g.userData.nogawka4k = D;
+  g.userData.nogawka4k = D; g.userData.promUda = { R, Rs, czesc };
 }
 // ————————————————————————————— dół koszulki na podniesionym udzie —————————————————————————————
 /** Dół koszulki był przypięty do uda jak spodenki (waga do 0,8), więc przy podniesionej nodze zwijał się pod nogawkę i spodenki wychodziły przez materiał. Tkanina wisi teraz głównie na
@@ -265,7 +265,7 @@ export function koszulkaNaUdzie(m: THREE.Material, kosci: [number, number, numbe
 /** Gęsta siatka spodenek z bliska (podział jak koszulka HD): gładki obrys nogawki i miejsce na fałdy; przesunięcia nogawki przechodzą na nią jako atrybut. */
 function gesteSpodenki(g: THREE.BufferGeometry): void {
   const D = g.userData.nogawka4k as Float32Array | undefined; if (!D || g.userData.hdGeo) return; g.setAttribute("aNog", new THREE.BufferAttribute(D, 3)); const h = koszulkaHD(g); g.deleteAttribute("aNog");
-  h.userData.nogawka4k = (h.getAttribute("aNog") as THREE.BufferAttribute).array; h.deleteAttribute("aNog"); h.name = "Spodenki_HD"; rownaNogawka(g, h); g.userData.hdGeo = h;
+  h.userData.nogawka4k = (h.getAttribute("aNog") as THREE.BufferAttribute).array; h.deleteAttribute("aNog"); h.name = "Spodenki_HD"; h.userData.promUda = g.userData.promUda; rownaNogawka(g, h); g.userData.hdGeo = h;
 }
 /** Podział wypycha środki boków wzdłuż normalnej, a na podwinięciu (dwie warstwy co 2 mm) robił z tego ząbki — widać je od spodu, przy zgiętej nodze i we wślizgu. Punkty podwinięcia
  *  leżą więc na łuku wokół uda dokładnie między sąsiadami: ta sama wysokość, promień i przesunięcia morfów co średnia z końców boku. */
@@ -288,6 +288,20 @@ function wersjaNogawki(g: THREE.BufferGeometry, k: number): THREE.BufferGeometry
   for (let i = 0; i < P.count; i++) { d[i * 3] = P.getX(i) + D[i * 3] * f; d[i * 3 + 1] = P.getY(i) + D[i * 3 + 1] * f; d[i * 3 + 2] = P.getZ(i) + D[i * 3 + 2] * f; }
   h = new THREE.BufferGeometry(); for (const n of Object.keys(g.attributes)) h.setAttribute(n, g.attributes[n]); for (const n of Object.keys(g.morphAttributes)) h.morphAttributes[n] = g.morphAttributes[n]; h.morphTargetsRelative = g.morphTargetsRelative; h.setAttribute("position", new THREE.BufferAttribute(d, 3)); h.setIndex(g.getIndex()); for (const q of g.groups) h.addGroup(q.start, q.count, q.materialIndex);
   h.name = g.name; h.userData = { ...g.userData, nogawka4k: undefined, ...(hd ? { hdGeo: wersjaNogawki(hd, k) } : {}) }; h.boundingBox = g.boundingBox; h.boundingSphere = g.boundingSphere; w.set(k, h); return h;
+}
+const naSiedzaco = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
+/** Spodenki siedzącego: nogawka stała jak sztywna rura i z przodu było widać jej wnętrze. Tkanina leży teraz na wierzchu uda (w spoczynku to jego przód) i jest pod nim ściśnięta siedziskiem, luz
+ *  zostaje po bokach, z dwiema miękkimi fałdami. Przesunięcie względem obwodu kroju, więc działa przy każdej budowie i długości. WZÓR: oficjalna galeria klubu (lechpoznan.pl, XII 2026, siedzący
+ *  w strojach). MODEL: luzy. */
+function spodenkiNaUdzie(g: THREE.BufferGeometry): THREE.BufferGeometry {
+  const q = g.userData.promUda as { R: Promien; Rs: Promien; czesc: number } | undefined; if (!q || g.userData.siedzace) return g; let h = naSiedzaco.get(g); if (h) return h; const P = g.getAttribute("position") as Atr, C = g.getAttribute("_czesc") as Atr | undefined, d = new Float32Array(P.count * 3);
+  for (let i = 0; i < P.count; i++) { const x0 = P.getX(i), y = P.getY(i), z = P.getZ(i), zn = x0 < 0 ? -1 : 1; d[i * 3] = x0; d[i * 3 + 1] = y; d[i * 3 + 2] = z; if (y > 0.96 || (q.czesc >= 0 && (!C || Math.round(C.getX(i)) !== q.czesc))) continue; const t = BIODRO.y - y, qx = x0 * zn - BIODRO.x - OX * t, qz = z - BIODRO.z - OZ * t, r = Math.hypot(qx, qz) || 1, a = Math.atan2(qz, qx), w = ss(0.96, 0.84, y) * Math.max(ss(0, 0.02, x0 * zn), ss(0.92, 0.89, y)); // poniżej kroku nogawki są osobne: także ich wewnętrzna strona przylega do uda, więc na złączonych udach brzegi nie krzyżują się w trójkąty
+    const gora = Math.max(0, qz / r), dol = Math.max(0, -qz / r), luz = 0.006 + (qx > 0 ? 0.011 : 0.001) * (1 - gora ** 0.7) * (1 - dol ** 1.5) + 0.0022 * Math.sin(a * 5 + zn + y * 40) * (1 - gora), k = 1 - (w * Math.max(0, q.Rs(a, y) - (q.R(a, y) - POD_SPODNIAMI + luz))) / r; d[i * 3] = zn * (BIODRO.x + OX * t + qx * k); d[i * 3 + 2] = BIODRO.z + OZ * t + qz * k; }
+  h = new THREE.BufferGeometry(); for (const n of Object.keys(g.attributes)) h.setAttribute(n, g.attributes[n]); for (const n of Object.keys(g.morphAttributes)) h.morphAttributes[n] = g.morphAttributes[n]; h.morphTargetsRelative = g.morphTargetsRelative; h.setAttribute("position", new THREE.BufferAttribute(d, 3)); h.setIndex(g.getIndex()); for (const x of g.groups) h.addGroup(x.start, x.count, x.materialIndex);
+  h.name = g.name; h.userData = { ...g.userData, siedzace: true }; h.boundingBox = g.boundingBox; h.boundingSphere = g.boundingSphere; naSiedzaco.set(g, h); return h;
+}
+export function spodenkiSiedzacego(korzen: THREE.Object3D | undefined): void {
+  korzen?.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !m.geometry?.userData.promUda) return; for (const k of ["geoBaza", "geoHD"]) { const g = m.userData[k] as THREE.BufferGeometry | undefined; if (g) m.userData[k] = spodenkiNaUdzie(g); } m.geometry = spodenkiNaUdzie(m.geometry); });
 }
 /** Wysokość brzegu nogawki osoby (m): zakrycie uda 2/3 na boisku, w hali i na plaży 1/2–2/3; różni się krojem kompletu i osobą (podwinięty pas, wzrost, przyzwyczajenie). */
 export function brzegNogawkiOsoby(h: number, dyscyplina: "boisko" | "hala" | "plaza", kroj = 0): number {

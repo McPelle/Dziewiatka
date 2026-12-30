@@ -871,7 +871,7 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Wisłoka Dębica": { stadion: "Park Arena", adres: "ul. Parkowa 1, 39-200 Dębica" }, /* sesja 7, 24.12: stadion — https://www.wislokadebica.pl/wisloka-debica/stadion/ (strona klubu) */
   "Witniczanka Witnica": { stadion: "Boisko LUKS Witniczanka", adres: "Moryńska 15 (nowszy; starszy: Chojeńska 8/2), 74-503 Witnica (gm. Moryń, poczta Moryń)" }, // stadion: https://regiowyniki.pl/mecz/303170/Pilka_Nozna/Zachodniopomorskie/Klasa_A/
   "Witów Mszana Górna": { stadion: "Stadion Sportowy w Mszanie Górnej", adres: "Mszana Górna 491" },
-  "Wiślanie Skawina": { adres: "Skawińska 32, 32-050 Skawina" },
+  "Wiślanie Skawina": { stadion: "Stadion Milenium", adres: "Skawińska 32, 32-050 Skawina" },
   "Wiślanie Wola Przemykowska": { stadion: "Boisko piłkarskie LKS Wiślanie Wola Przemykowska", adres: "Wola Przemykowska 115" },
   "Wiślanin Bobrowniki": { stadion: "Boisko sportowe Bobrowniki", adres: "Nieszawska 1, Bobrowniki" },
   "Wojownik Wabcz": { stadion: "Stadion K.S. Wojownik Wabcz", adres: "79, Wabcz" },
