@@ -31,7 +31,7 @@ testy) # „testy --wznow” kończy przerwany przebieg tego samego commita i te
   czyste; wymagaj buduj; [ "$(odcisk)" = "$(cat "$WYD/odcisk")" ] || blad "strona zmieniła się po budowie"; stan testy nie
   krok straznik npx tsx scripts/straznik/sprawdz.ts --cicho --pelny; [ $ZLE = 0 ] || exit 1   # strażnik pierwszy
   # testy silnika równolegle; testy w przeglądarce potem po kolei (razem dławią się i dają fałszywe błędy)
-  krok bramka1 bash scripts/straznik/bramka.sh --bez-budowania & krok regresja bash scripts/regresja/wszystkie.sh -j 2 & wait
+  krok bramka1 bash scripts/straznik/bramka.sh --bez-budowania & krok regresja bash scripts/regresja/wszystkie.sh -j 2 -l "$WYD/regresja_pelna.log" & wait
   krok asystent npx tsx scripts/asystent-auto/tester.ts
   krok kontekst npx tsx scripts/komentarz3d/tester-kontekst.ts
   krok bramka2 bash scripts/straznik/bramka.sh --bez-budowania

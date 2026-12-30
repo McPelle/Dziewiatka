@@ -11,7 +11,7 @@ import { postacZUbioru } from "./osoby3d";
 import { morfyMimiki } from "./twarzParametry";
 import { klatkaRig } from "./pilkarzModel";
 import { naGlowie, gestZgiety, pochyl, animuj, stworzPostac, type Postac } from "./zawodnik3d";
-import { GLSL_SWIATLO_ROZPROSZONE, U_CIEN, type DaneMaterialuKibica } from "./zasoby/kibic3d";
+import { dopingOsoby, GLSL_SWIATLO_ROZPROSZONE, U_CIEN, type DaneMaterialuKibica } from "./zasoby/kibic3d";
 import { KIBIC_MODEL_INDEKSY } from "./zasoby/kibicModelDane";
 import { dodajCzapkeISzalik } from "../ubiorSztabu3d";
 import { kaptur } from "./zamaskowani3d";
@@ -19,7 +19,7 @@ import { dolKibica, GLSL_WARSTWY, krojCzapki, losMiejsca, progKurtki, U_UBIOR } 
 
 /** od ilu pikseli wzrostu osoba na trybunie jest modelem zawodnika (niżej różnicy nie widać) i ilu najwyżej naraz */
 export const ZBLISKA = { px: 95, osob: 18, osobLekko: 7, wariantow: 18, wariantowLekko: 7 } as const;
-const WZROST = 1.79, STOPY = -0.56, POZY = 3;
+const WZROST = 1.79, STOPY = -0.56, POZY = 5; // siedzi / stoi / stoi i śpiewa / ręce w górze / dłonie złączone nad głową
 const fr = (x: number) => x - Math.floor(x), krok = (g: number, x: number) => (x >= g ? 1 : 0), gladko = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 type Barwione = "gora" | "spodnie" | "buty" | "kaptur" | null;
@@ -114,8 +114,8 @@ function cofnijStopy(l: Zapis[]): void {
 
 /** Mina zapisywanej pozy (te same morfy mimiki co zawodnik): siedzi — spokojnie albo z lekkim uśmiechem, stoi — ożywiony, ręce w górze — okrzyk. Rzeźba
  *  twarzy sportowca (zapadnięte policzki, łuk brwi) przygaszona: u widza dawała jedną, gniewną minę. */
-function mina(p: Postac, nr: number, poza: 0 | 1 | 2): void {
-  const st = p.twarzM?.parametry.mimika; if (!st) return; const u = [0.1, 0.45, 0.25, 0, 0.6][nr % 5], w = morfyMimiki(st, poza === 0 ? { radosc: u } : poza === 1 ? { radosc: 0.25 + u * 0.5 } : nr % 2 ? { radosc: 0.8, krzyk: 0.75 } : { krzyk: 0.9, radosc: 0.4 });
+function mina(p: Postac, nr: number, poza: 0 | 1 | 2 | /* śpiewa */ 3): void {
+  const st = p.twarzM?.parametry.mimika; if (!st) return; const u = [0.1, 0.45, 0.25, 0, 0.6][nr % 5], w = morfyMimiki(st, poza === 0 ? { radosc: u } : poza === 1 ? { radosc: 0.25 + u * 0.5 } : poza === 3 ? { krzyk: 0.5 + 0.12 * (nr % 5), radosc: u * 0.7 } : nr % 2 ? { radosc: 0.8, krzyk: 0.75 } : { krzyk: 0.9, radosc: 0.4 });
   p.g.traverse((x) => { const m = x as THREE.Mesh, d = m.morphTargetDictionary, i = m.morphTargetInfluences; if (!d || !i || m.userData.lod) return; for (const k of Object.keys(w)) if (d[k] !== undefined) i[d[k]] = w[k]; if (d.rzezba !== undefined && m.userData.rzezba0 === undefined) { m.userData.rzezba0 = i[d.rzezba]; i[d.rzezba] *= 0.35; } });
 }
 
@@ -155,7 +155,9 @@ export function zapiszOsobe(p: Postac, nr: number, /** proporcje widza: o ile wi
   mina(p, nr, 0); ustawPoze(p, nr % 6 === 2 ? "siedziRekeSkrzyz" : "sluchaSiedzi", SIEDZACE[nr % SIEDZACE.length]); let y = 9, zS = 0; { const S = SIEDZISKO, mied = p.rig?.kosci.pelvis ?? p.rig?.korzen.getObjectByName("pelvis"), c = mied ? mied.getWorldPosition(new THREE.Vector3()) : new THREE.Vector3();
     if (sp) for (const j of sp.uz) { sp.m.getVertexPosition(j, v).applyMatrix4(sp.m.matrixWorld); if (Math.abs(v.z - c.z) < 0.16) y = Math.min(y, v.y); } zS = S.z - c.z * k; const dy = S.y - (y < 5 ? y : c.y - 0.1) * k; for (const x of zap) x.z.poza(k, dy, zS, widz && { glowa: widz.glowa, szer: 0.31, rece: nr % 6 === 2 ? 0.045 : 0, wcisnij: x.czesc === "Skora" ? wcisk : x.czesc === "Spodenki" ? wypchnij : undefined }); cofnijStopy(zap.map((x) => x.z)); }
   mina(p, nr, 1); ustawPoze(p, "stoi"); for (const x of zap) x.z.poza(k, STOPY, 0, widz && { glowa: widz.glowa, szer: 0.38, wcisnij: x.czesc === "Skora" ? wcisk : x.czesc === "Spodenki" ? wypchnij : undefined });
+  if (widz) { mina(p, nr, 3); ustawPoze(p, "stoi"); for (const x of zap) x.z.poza(k, STOPY, 0, { glowa: widz.glowa, szer: 0.36, wcisnij: x.czesc === "Skora" ? wcisk : undefined }); }
   mina(p, nr, 2); ustawPoze(p, "trzymaSzal"); for (const x of zap) x.z.poza(k, STOPY, 0, widz && { glowa: widz.glowa, szer: 0.38, wcisnij: x.czesc === "Skora" ? wcisk : x.czesc === "Spodenki" ? wypchnij : undefined });
+  if (widz) { mina(p, nr, 3); ustawPoze(p, "stoi", { p: [[-0.32, 0.88, 0.32], [0.4, 0.86, 0.2]], l: [[0.32, 0.88, 0.32], [-0.4, 0.86, 0.2]] }); for (const x of zap) x.z.poza(k, STOPY, 0, { glowa: widz.glowa, wcisnij: x.czesc === "Skora" ? wcisk : undefined }); }
   return zap;
 }
 
@@ -180,7 +182,8 @@ export function kibiceZBliska(obiekt: THREE.Object3D, rodzic: THREE.Object3D, o:
     const nrC = nr + Math.floor(o.klucz.length * 1.7), krojCz = !czapka ? -1 : [1, 0, 4, 2, 1, 3][nrC % 6], szalik = !lato && (kurtka ? nr % 5 < 2 : nr % 5 === 4), KC = [barwyKl[0], "#1d2026", "#7c1f28", "#8d9096", barwyKl[1], "#24324f", "#b98a2f", "#33482f"], KS: [string, string][] = [[barwyKl[1], barwyKl[0]], [barwyKl[0], barwyKl[1]], ["#2a2d33", "#3a3d44"], [barwyKl[0], barwyKl[0]], ["#6d1f2a", "#7a2a34"], ["#8b8478", "#9a9388"]], kolCz = KC[(nrC * 3 + 1) % KC.length], bSz = KS[(nr * 5 + (nr >> 2)) % KS.length];
     const p = lato && nr % 10 < 7 ? stworzPostac(ubiorPlazowy({ dna, osoba: id, seed: 60 + nr, lekka: o.lekka }) as never) : postacZUbioru(u, { dna, osoba: id, seed: 60 + nr, lekka: o.lekka, lod: 0 } as never, false); // latem ok. 70% w szortach, jak w tłumie
     const wsz = (n: string) => p.rig?.korzen.getObjectByName(n)?.traverse((x) => { if ((x as THREE.Mesh).isMesh) x.userData.wszystkieLod = true; });
-    if ((krojCz >= 0 && krojCz !== 4) || szalik) { dodajCzapkeISzalik(p, { czapka: krojCz < 0 || krojCz === 4 ? "brak" : krojCz === 2 ? "z daszkiem" : "zimowa", szalik, kolor: kolCz, dodatek: bSz[0], ...(krojCz === 0 ? { barwyKlubu: [kolCz, barwyKl[1]] as [string, string] } : {}), pompon: krojCz === 0 } as Parameters<typeof dodajCzapkeISzalik>[1]); wsz("czapkaZimowa"); wsz("czapkaBramkarza"); wsz("szalikSztabu"); }
+    if ((krojCz >= 0 && krojCz !== 4) || szalik) { dodajCzapkeISzalik(p, { czapka: krojCz < 0 || krojCz === 4 ? "brak" : krojCz === 2 ? "z daszkiem" : "zimowa", szalik, kolor: kolCz, dodatek: bSz[0], ...(krojCz === 0 ? { barwyKlubu: [kolCz, barwyKl[1]] as [string, string] } : {}), pompon: krojCz === 0 } as Parameters<typeof dodajCzapkeISzalik>[1]); { const cz = p.rig?.korzen.getObjectByName("czapkaZimowa"), k = cz?.parent; if (cz && k) { p.g.updateMatrixWorld(true); const c = cz.getWorldPosition(new THREE.Vector3()); c.y += 0.024 * p.g.scale.y; cz.position.copy(k.worldToLocal(c)); cz.rotateX(-0.1); } } // brzeg nad brwiami, tył głębiej na potylicy
+      wsz("czapkaZimowa"); wsz("czapkaBramkarza"); wsz("szalikSztabu"); }
     let kap: THREE.Group | null = null; if (krojCz === 4) { kap = kaptur("#ffffff"); naGlowie(p, kap); wsz("kaptur"); kap.traverse((x) => { x.userData.czesc = "Kaptur"; }); }
     if (krojCz === 3) { const cz = p.rig?.korzen.getObjectByName("czapkaZimowa"); if (cz) { const mf = new THREE.MeshStandardMaterial({ color: "#6a5a4b", roughness: 1 }); for (const s of [-1, 1]) { const f = new THREE.Mesh(new THREE.SphereGeometry(0.05, 14, 10).scale(0.42, 1.15, 0.85), mf); f.position.set(s * 0.098, -0.07, 0); f.rotation.z = s * 0.1; f.userData.wszystkieLod = true; cz.add(f); } } } // uszanka: klapy z futerkiem
     if (krojCz >= 0 && (!kob || krojCz === 4)) { const w: THREE.Object3D[] = []; p.g.traverse((x) => { if (x.userData.czesc === "WlosyKarty") w.push(x); }); for (const x of w) x.removeFromParent(); } // krótkie włosy w całości pod czapką (kosmyki przebijały dzianinę)
@@ -222,12 +225,13 @@ export function kibiceZBliska(obiekt: THREE.Object3D, rodzic: THREE.Object3D, o:
         const ind = D.getX(i), tem = D.getY(i), ner = D.getZ(i), sty = D.getW(i), prog = pg.getX(i), gosc = pg.getY(i) % 2, mlyn = prog < 0 ? 1 : 0, em = gosc ? u("uEmocjeG") : u("uEmocje"), dop = gosc ? u("uDopingG") : u("uDoping");
         const cw = Math.max(mlyn, gosc * krok(0.15, dop), krok(Math.abs(prog), Math.min(1, em * 1.7 + u("uOch") * 0.9) - 0.0001)), st = z.stan.get(i) ?? [cw, 0]; st[0] += (cw - st[0]) * Math.min(1, dt * 7); const ws = st[0];
         const fz = ind * 37 + sty * 11, amp = 0.45 + ner, tk = u("uTakt"), rytm = Math.max(0, Math.sin(6.28318 * tk * t + gosc * 1.3 + sty * 0.5 - 0.25)), lat = u("uLatarki") * krok(fr(ind * 5.3), 0.33);
-        const skok = mlyn * Math.max(0, Math.sin(t * 6.5 * tem + fz)) * 0.28 * amp * (1 - dop * 0.7) + (mlyn + ws * 0.5) * dop * rytm * 0.26 * amp + ws * krok(0.6, em) * Math.max(0, Math.sin(t * 9 * tem + fz * 1.7)) * 0.45 * em * amp;
-        const kl = Math.sin(t * (0.7 + ind) + fz) * (0.02 + 0.05 * ws * em + 0.04 * mlyn) * (0.5 + ind) + dop * 0.05 * Math.sin(3.14159 * tk * t + gosc) * (mlyn + ws) + u("uGwizdy") * 0.02 * Math.sin(t * 17 + fz) + ner * 0.012 * Math.sin(t * (2 + tem * 3) + fz);
-        const cr = Math.min(1, ws * gladko(0.55, 0.85, em) * krok(0.3, sty) + (mlyn + ws * 0.4) * dop * rytm * krok(0.45, fr(ind * 3.7)) + mlyn * krok(fr(ind * 9.7), 0.55) * gladko(0.15, 0.6, Math.sin(t * (0.22 + 0.33 * fr(ind * 13.3)) + fz * 2)) + lat) * ws; st[1] += (cr - st[1]) * Math.min(1, dt * 10); z.stan.set(i, st);
+        const dp = dopingOsoby(t, tk, ind, ner), akt = Math.max(mlyn, gosc) * gladko(0.1, 0.2, dop), oSk = dp.skacze * akt, oKl = dp.klaszcze * akt, oSz = dp.szalik * akt;
+        const skok = dp.skok * akt + (mlyn + ws * 0.5) * dop * rytm * 0.035 * amp * (1 - oSk) + ws * krok(0.6, em) * Math.max(0, Math.sin(t * 9 * tem + fz * 1.7)) * 0.3 * em * amp;
+        const kl = oSz * 0.05 * Math.sin(1.5708 * tk * (t - dp.opoznienie)) + Math.sin(t * (0.7 + ind) + fz) * (0.02 + 0.05 * ws * em + 0.04 * mlyn) * (0.5 + ind) + dop * 0.05 * Math.sin(3.14159 * tk * t + gosc) * (mlyn + ws) + u("uGwizdy") * 0.02 * Math.sin(t * 17 + fz) + ner * 0.012 * Math.sin(t * (2 + tem * 3) + fz);
+        const cr = Math.min(1, ws * gladko(0.55, 0.85, em) * krok(0.3, sty) + (mlyn + ws * 0.4) * dop * rytm * krok(0.45, fr(ind * 3.7)) * (1 - Math.max(oSk, oKl, oSz)) + oKl + oSz * krok(fr(ind * 27.9), 0.4) + mlyn * krok(fr(ind * 9.7), 0.55) * gladko(0.15, 0.6, Math.sin(t * (0.22 + 0.33 * fr(ind * 13.3)) + fz * 2)) + lat) * ws; st[1] += (cr - st[1]) * Math.min(1, dt * 10); z.stan.set(i, st);
         const dK = Math.abs((((Math.atan2(z.poz[i * 3], z.poz[i * 3 + 2]) - t * 1.1 + 3.14159) % 6.28318) + 6.28318) % 6.28318 - 3.14159), fala = u("uFala") * gladko(0, 1, 1 - dK / 0.5) * (0.45 + 0.4 * (1 - ws));
         z.im.getMatrixAt(i, mi); mw.multiplyMatrices(z.im.matrixWorld, mi).decompose(v, q, sc); sc.setScalar(sc.y); mw.compose(v, q, sc); kos.set(0.94, kl, 0, kl * 0.5, 0, 1, 0, skok + fala, 0, 0, 1, 0, 0, 0, 0, 1); mw.multiply(kos).toArray(w.macierze.array, n * 16);
-        const T = w.morfy.image.data as unknown as Float32Array, b = n * (POZY + 1), r = st[1]; T[b] = 1; T[b + 1] = 1 - ws; T[b + 2] = ws * (1 - r); T[b + 3] = ws * r;
+        const T = w.morfy.image.data as unknown as Float32Array, b = n * (POZY + 1), r = st[1]; T[b] = 1; T[b + 1] = 1 - ws; { const s = mlyn || gosc ? dp.spiew * Math.max(0.35, akt) : dp.spiew * dop * ws, kz = oKl * dp.dlonie; T[b + 2] = ws * (1 - r) * (1 - s); T[b + 3] = ws * (1 - r) * s; T[b + 4] = ws * r * (1 - kz); T[b + 5] = ws * r * kz; }
         // kolory ubrania jak w tłumie: koszulka (kolor instancji) albo kurtka, spodnie i buty z tych samych progów
         const vD = losMiejsca(z.poz[i * 3], z.poz[i * 3 + 2], ind, sty), d4 = fr(ind * 5.9 + vD * 3.1), d2 = fr(vD * 7.13 + ind), ja = (0.9 + 0.2 * d4) * 0.86; // 0,86 — średnie zacienienie tkaniny z shadera tłumu
         if (w.kurtka) kol.fromBufferAttribute(g.getAttribute("aKurtka") as THREE.BufferAttribute, i); else z.im.getColorAt(i, kol); kol.multiplyScalar(ja).toArray(w.barwy.gora.array, n * 3);

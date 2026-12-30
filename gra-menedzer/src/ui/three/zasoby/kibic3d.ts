@@ -56,10 +56,16 @@ export function geometriaKibica3D(): THREE.BufferGeometry {
 export const GLSL_SWIATLO_ROZPROSZONE = (u: string) => `{ vec3 nR = inverseTransformDirection(normalize(normal), viewMatrix); float bok = dot(normalize(normal), normalize(vec3(-0.75, 0.2, 0.5))); totalEmissiveRadiance += diffuseColor.rgb * ${u} * clamp(0.62 + 0.42 * nR.y + 0.62 * bok, 0.16, 1.5); }\n`;
 
 /** Jeden indeks z dwiema listami trójkątów kibica: pełna (`setDrawRange(0, blisko)`) i daleka, ok. 0,4 trójkątów (`setDrawRange(blisko, daleko)`); `daleko` = 0, gdy dane nie pasują do bryły. */
-let _lod: { indeks: THREE.BufferAttribute; blisko: number; daleko: number } | null = null;
-export function indeksKibicaLod(): { indeks: THREE.BufferAttribute; blisko: number; daleko: number } {
-  if (_lod) return _lod; const wzor = geometriaKibica3D(), wsp = wzor.getIndex()!, blisko = wsp.count, daleko = wzor.getAttribute("position").count === KIBIC_DALEKI.wierzcholkow ? KIBIC_DALEKI.trojkatow * 3 : 0;
-  const lista = new Uint16Array(blisko + daleko); lista.set(wsp.array as ArrayLike<number>); if (daleko) { const t = atob(KIBIC_DALEKI.indeksy), b = new Uint8Array(t.length); for (let i = 0; i < b.length; i++) b[i] = t.charCodeAt(i); lista.set(new Uint16Array(b.buffer), blisko); } return (_lod = { indeks: new THREE.BufferAttribute(lista, 1), blisko, daleko });
+export interface IndeksKibica { indeks: THREE.BufferAttribute; blisko: number; daleko: number; najdalej: number }
+let _lod: IndeksKibica | null = null;
+export function indeksKibicaLod(): IndeksKibica {
+  if (_lod) return _lod; const wzor = geometriaKibica3D(), wsp = wzor.getIndex()!, blisko = wsp.count, pas = wzor.getAttribute("position").count === KIBIC_DALEKI.wierzcholkow, daleko = pas ? KIBIC_DALEKI.trojkatow * 3 : 0, najdalej = pas ? KIBIC_DALEKI.trojkatow2 * 3 : 0;
+  const lista = new Uint16Array(blisko + daleko + najdalej); lista.set(wsp.array as ArrayLike<number>); const z = (b64: string, od: number) => { const t = atob(b64), b = new Uint8Array(t.length); for (let i = 0; i < b.length; i++) b[i] = t.charCodeAt(i); lista.set(new Uint16Array(b.buffer), od); }; if (pas) { z(KIBIC_DALEKI.indeksy, blisko); z(KIBIC_DALEKI.indeksy2, blisko + daleko); }
+  return (_lod = { indeks: new THREE.BufferAttribute(lista, 1), blisko, daleko, najdalej });
+}
+/** Lista trójkątów kafla tłumu wg odległości `d` (m, przeliczonej na obiektyw 41°): bliska, daleka od `prog`, najdalsza od 2,6 × `prog`. */
+export function wybierzListe(g: THREE.BufferGeometry, l: IndeksKibica, d: number, prog: number): void {
+  if (!l.daleko || d <= prog) g.setDrawRange(0, l.blisko); else if (d > prog * 2.6) g.setDrawRange(l.blisko + l.daleko, l.najdalej); else g.setDrawRange(l.blisko, l.daleko);
 }
 /** Dawna bryła kibica (~200 trójkątów z pudełek) — awaryjna, gdy dane 4K się nie wczytają; też do porównań przed/po. */
 export function geometriaKibicaBryly(): THREE.BufferGeometry {
@@ -104,6 +110,16 @@ function geometriaKibica4K(): THREE.BufferGeometry | null {
 }
 
 /** Wspólny ruch kibica (siedzi/wstaje, skoki, kołysanie, doping, fala) — ten sam co sylwetek z atlasu. Wejście: aProg (próg wstawania, < 0 = młyn), aGosc, aDna, uniformy U_KIB. */
+/** 2.2.0: DOPING CAŁEGO MŁYNA w takt bębna. Młyn robi to samo naraz — skacze, klaszcze nad głową albo śpiewa z szalikami — prowadzi go gniazdowy, a rytm
+ *  podaje bęben (`uTakt`, 2,1 uderzenia/s; w badaniach obciążenia trybun ludzie skaczą razem najrówniej przy 2–2,5 Hz). Każdy trafia w takt po swojemu:
+ *  opóźnienie 0,03–0,18 s, inna wysokość (6–14 cm, tyle da się przy tym tempie), co czwarty skacze co drugie uderzenie i wyżej (do 18 cm), część w ogóle nie skacze.
+ *  Udziały, opóźnienia i kolejność — MODEL. `t` — czas tłumu; okres jak u szalików (stadion3d: cos(t / 10)). CPU: kibiceZBliska. */
+const okno = (u: number, a: number, b: number) => { const g = (x: number, y: number, v: number) => { const k = Math.min(1, Math.max(0, (v - x) / (y - x))); return k * k * (3 - 2 * k); }; return g(a, a + 0.015, u) * (1 - g(b - 0.015, b, u)); };
+export function dopingOsoby(t: number, takt: number, ind: number, ner: number): { skacze: number; klaszcze: number; szalik: number; skok: number; dlonie: number; spiew: number; opoznienie: number } {
+  const f = (x: number) => x - Math.floor(x), u = f((t * 0.1) / 6.28318), opo = 0.03 + 0.15 * f(ind * 19.7), fB = f(takt * (t - opo)), f2 = f(takt * 0.5 * (t - opo)), luk = (x: number) => { const k = Math.min(1, x); return 4 * k * (1 - k); };
+  const skacze = okno(u, 0.16, 0.42) * (f(ind * 43.1) <= 0.82 ? 1 : 0), klaszcze = okno(u, 0.47, 0.73) * (f(ind * 27.9 + 0.3) <= 0.86 ? 1 : 0), szalik = Math.max(okno(u, -0.02, 0.09), okno(u, 0.91, 1.02));
+  return { skacze, klaszcze, szalik, opoznienie: opo, skok: skacze * (f(ind * 81.3) <= 0.25 ? luk(f2 / 0.34) * 1.3 : luk(fB / 0.56)) * (0.06 + 0.05 * f(ind * 7.7) + 0.03 * Math.min(1, ner)), dlonie: Math.pow(0.5 + 0.5 * Math.cos(6.28318 * fB), 2), spiew: Math.max(0, Math.sin(6.28318 * (takt * 0.5 * (t - opo) + f(ind * 5.1) * 0.2))) * (0.55 + 0.45 * f(ind * 33.7)) };
+}
 export const GLSL_RUCH = /* glsl */ `
 float mlyn = aProg < 0.0 ? 1.0 : 0.0; vGosc = aGosc;
 float em = mix(uEmocje, uEmocjeG, aGosc);
@@ -117,9 +133,14 @@ float rytm = max(0.0, sin(6.28318 * uTakt * uCzas + aGosc * 1.3 + aDna.w * 0.5 -
 // 2.2.0: poza stojącego — losowana dla osoby co kilkanaście sekund, każdy we własnym czasie: 1 obie ręce w górze, 2 klaskanie nad głową, 3 jedna ręka (pokazuje / pięść), 4 dłonie przy ustach, 0 śpiewa z opuszczonymi
 float okrP = 9.0 + 8.0 * fract(ind * 13.3), nrP = uCzas / okrP + fract(ind * 53.7) * 7.0, fP = fract(nrP), losP = fract(sin(floor(nrP) * 7.13 + ind * 61.0) * 437.5), obwP = smoothstep(0.0, 0.05, fP) * smoothstep(1.0, 0.95, fP) * max(mlyn, aGosc * step(0.15, dop));
 float pozaK = losP < 0.2 ? 1.0 : losP < 0.4 ? 2.0 : losP < 0.58 ? 3.0 : losP < 0.68 ? 4.0 : 0.0; float klask = 0.5 + 0.5 * sin(uCzas * 6.28318 * uTakt * 0.5 + aDna.w);
-float skok = mlyn * max(0.0, sin(uCzas * 6.5 * tem + fz)) * 0.28 * amp * (1.0 - dop * 0.7) + (mlyn + wstal * 0.5) * dop * rytm * 0.26 * amp
-  + wstal * step(0.6, em) * max(0.0, sin(uCzas * 9.0 * tem + fz * 1.7)) * 0.45 * em * amp;
-float kol = sin(uCzas * (0.7 + ind) + fz) * (0.02 + 0.05 * wstal * em + 0.04 * mlyn) * (0.5 + ind) + dop * 0.05 * sin(3.14159 * uTakt * uCzas + aGosc) * (mlyn + wstal)
+// wspólny doping w takt bębna (dopingOsoby)
+float udP = fract(uCzas * 0.1 / 6.28318), aktP = max(mlyn, aGosc) * smoothstep(0.1, 0.2, dop), opoP = 0.03 + 0.15 * fract(ind * 19.7), fB = fract(uTakt * (uCzas - opoP)), fB2 = fract(uTakt * 0.5 * (uCzas - opoP));
+float okSk = aktP * smoothstep(0.16, 0.175, udP) * (1.0 - smoothstep(0.405, 0.42, udP)) * step(fract(ind * 43.1), 0.82), okKl = aktP * smoothstep(0.47, 0.485, udP) * (1.0 - smoothstep(0.715, 0.73, udP)) * step(fract(ind * 27.9 + 0.3), 0.86), okSz = aktP * max(1.0 - smoothstep(0.075, 0.09, udP), smoothstep(0.91, 0.925, udP));
+if (okKl > 0.0) { pozaK = 2.0; obwP = okKl; klask = pow(0.5 + 0.5 * cos(6.28318 * fB), 2.0); } else if (okSz > 0.0 && fract(ind * 27.9) < 0.4) { pozaK = 1.0; obwP = okSz; }
+float lkA = min(1.0, fB / 0.56), lkB = min(1.0, fB2 / 0.34), lukP = fract(ind * 81.3) <= 0.25 ? 5.2 * lkB * (1.0 - lkB) : 4.0 * lkA * (1.0 - lkA);
+float skok = okSk * lukP * (0.06 + 0.05 * fract(ind * 7.7) + 0.03 * min(1.0, aDna.z)) + (mlyn + wstal * 0.5) * dop * rytm * 0.035 * amp * (1.0 - okSk)
+  + wstal * step(0.6, em) * max(0.0, sin(uCzas * 9.0 * tem + fz * 1.7)) * 0.3 * em * amp;
+float kol = okSz * 0.05 * sin(1.5708 * uTakt * (uCzas - opoP)) + sin(uCzas * (0.7 + ind) + fz) * (0.02 + 0.05 * wstal * em + 0.04 * mlyn) * (0.5 + ind) + dop * 0.05 * sin(3.14159 * uTakt * uCzas + aGosc) * (mlyn + wstal)
   + uGwizdy * 0.02 * sin(uCzas * 17.0 + fz) + aDna.z * 0.012 * sin(uCzas * (2.0 + aDna.y * 3.0) + fz); // nerwowi się wiercą
 vLat = uLatarki * step(fract(ind * 5.3), 0.33);
 `;
@@ -159,7 +180,7 @@ ${GLSL_KROJ_CZAPKI}
 ${un} uniform float uLod; uniform float uBlisko; uniform float uZima; uniform float uCzapki; uniform float uLato; varying float vBok; varying float vKob; varying float vYw3; varying float vInd; varying float vLat; varying float vGosc; flat varying float vCz; varying vec3 vNl; varying float vDna; varying float vYl; varying float vMlyn; varying vec3 vKurtka; varying vec2 vLok; // vCz bez przejść (flat): na styku szyi z głową przejście 0 → 4 malowało trójkąty kolorem spodni i butów`)
       .replace("#include <beginnormal_vertex>", `${GLSL_RUCH}
 // ręce w górze: przy wielkich emocjach (gol), w młynie w takt dopingu, przy latarkach telefonów (nie wszyscy)
-float rece = clamp(wstal * smoothstep(0.55, 0.85, em) * step(0.3, aDna.w) + (mlyn + wstal * 0.4) * dop * rytm * step(0.45, fract(ind * 3.7)) + (pozaK > 0.5 ? (pozaK > 3.5 ? 0.55 : 1.0) * obwP : 0.0) + vLat + 2.0 * aKij, 0.0, 1.0); if (aKij > 0.5) wstal = 1.0; // młyn: ponad połowa co pewien czas z rękami w górze (każdy we własnym rytmie), reszta śpiewa z opuszczonymi
+float rece = clamp(wstal * smoothstep(0.55, 0.85, em) * step(0.3, aDna.w) + (mlyn + wstal * 0.4) * dop * rytm * step(0.45, fract(ind * 3.7)) * (1.0 - max(okSk, max(okKl, okSz))) + (pozaK > 0.5 ? (pozaK > 3.5 ? 0.55 : 1.0) * obwP : 0.0) + vLat + 2.0 * aKij, 0.0, 1.0); if (aKij > 0.5) wstal = 1.0; // młyn: ponad połowa co pewien czas z rękami w górze (każdy we własnym rytmie), reszta śpiewa z opuszczonymi
 float ramK = (aCzL.x > 4.9 || (aCzL.x > 0.99 && aCzL.x < 1.2)) ? 1.0 : 0.0; if (pozaK > 2.5 && pozaK < 3.5 && aKij < 0.5 && ramK > 0.5 && (aP1.x > 0.0) == (fract(ind * 71.3) > 0.5)) rece *= 1.0 - obwP; // jedna ręka
 float obrK = (fract(ind * 29.7) - 0.5) * 0.9 * wstal + 0.18 * sin(uCzas * 0.23 + fz) * wstal; vec3 objectNormal = normalize(mix(mix(normal, aN1, wstal), aN2, rece * wstal));
 // szyja i spód żuchwy (siatka 4K): normalne w dół / w głąb — tylko światło otoczenia (sine) dawało poszarpaną ciemną plamę pod

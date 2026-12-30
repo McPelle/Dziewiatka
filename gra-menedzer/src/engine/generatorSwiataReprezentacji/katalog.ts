@@ -12,6 +12,7 @@ import { grupa12, grupa6, grupa8 } from "./rozplan";
 import { koszyki, losujGrupy, rankingMiejsca, tabela, tabelaBez, zwyciezca, type Rng } from "./silnik";
 import { zrodlo } from "./zrodla";
 import type { Edycja, GrupaS, KatS, MeczS } from "./typy";
+import { gospodarzRegionalny } from "../gospodarzeTurniejow/regionalne";
 import { awansGospodarzy, gospodarze, gospodarzLNF } from "../gospodarzeTurniejow/stan";
 import type { KluczT } from "../gospodarzeTurniejow/typy";
 import { UEFA_ZAKAZ, dalejElGc, dalejElGrupowe, dalejElMlUefa, dalejElOfc, dalejElPary, dniJesieni, dniTurnieju, oknoMies, utworzElGc, utworzElGrupowe, utworzElMlUefa, utworzElOfc, utworzElPary } from "./eliminacje";
@@ -102,9 +103,9 @@ function dalejLN2027(c: Ctx, e: Edycja) {
     e.inne!.ab = ["AB1", "AB2", "AB3", "AB4"].map((k) => zwyciezcaDwumeczu(e, k)!); e.inne!.bc = ["BC1", "BC2", "BC3", "BC4"].map((k) => zwyciezcaDwumeczu(e, k)!);
     e.inne!.abPrz = ["AB1", "AB2", "AB3", "AB4"].map((k) => { const m = e.mecze.find((x) => x.dw === k)!; const w = zwyciezcaDwumeczu(e, k); return w === m.a ? m.b : m.a; });
     e.inne!.bcPrz = ["BC1", "BC2", "BC3", "BC4"].map((k) => { const m = e.mecze.find((x) => x.dw === k)!; const w = zwyciezcaDwumeczu(e, k); return w === m.a ? m.b : m.a; });
-    const dLnf = gospodarzLNF(c.s, 2027, pol.filter((k) => ["ESP", "FRA"].includes(k)).concat(pol).slice(0, 1), "2027-03-28"); const host = dLnf.kraje[0];
+    const dLnf = gospodarzLNF(c.s, 2027, (pol.includes("ENG") ? ["ENG"] : pol.filter((k) => ["ESP", "FRA"].includes(k)).concat(pol)).slice(0, 1), "2027-03-28"); const host = dLnf.kraje[0];
     e.stadiony = dLnf.st.map((x) => [x[0], x[1], x[2], host]); e.par = { miejsce: PO_KODZIE[host]?.n, ko: [["półfinał", "2027-06-09"], ["mecz o 3. miejsce", "2027-06-13"], ["finał", "2027-06-13"]], neutral: true };
-    e.gosp = [host]; e.zasady.push(`Turniej finałowy 2027: gospodarzem zwycięzca ćwierćfinału Hiszpania–Francja (decyzja UEFA z 6.12.2026) — ${PO_KODZIE[host]?.n}.`);
+    e.gosp = [host]; e.zasady.push(`Turniej finałowy 2027: gospodarzem Anglia, jeśli awansuje do półfinału, a w przeciwnym razie zwycięzca ćwierćfinału Hiszpania–Francja (decyzja UEFA z 7.12.2026) — ${PO_KODZIE[host]?.n}.`);
     const p = r.tasuj(pol); mecz(e, { d: "2027-06-09", a: p[0], b: p[1], f: "półfinał", ko: 1, n: p[0] === host ? undefined : 1 }); mecz(e, { d: "2027-06-10", a: p[2], b: p[3], f: "półfinał", ko: 1, n: p[2] === host ? undefined : 1 });
     e.etap = "ko0"; return;
   }
@@ -770,17 +771,17 @@ function katalogRegionalny(add: (w: Wpis) => void, rokDo: number) {
     }));
     add(turniejDyn(`cosafa${rok}`, `${rok}-05-01`, (c, r) => {
       const ucz = zListy(c, REG.COSAFA, 12, r, [], 150);
-      return { ucz, d: T({ id: `cosafa${rok}`, nazwa: `Puchar COSAFA ${rok}`, skrot: "COSAFA", konf: "CAF", rok, start: wolnyTermin(c, ucz, `${rok}-06-20`, 16), grup: 3, wych: 1, trzecie: 1, ko: KO8, I: I5, bezUzup: true, zwol: "brak", orient: true,
+      return { ucz, d: T({ id: `cosafa${rok}`, nazwa: `Puchar COSAFA ${rok}`, skrot: "COSAFA", konf: "CAF", rok, gosp: gospodarzRegionalny(c.s, "caf:cosafa", rok), start: wolnyTermin(c, ucz, `${rok}-06-20`, 16), grup: 3, wych: 1, trzecie: 1, ko: KO8, I: I5, bezUzup: true, zwol: "brak", orient: true,
         zasady: ["Coroczny turniej Rady Federacji Afryki Południowej (COSAFA) — od 1997 (poprzednik od 1983); poza kalendarzem FIFA, często z rezerwowymi składami.", "W grze: 12 drużyn, 3 grupy po 4; zwycięzcy grup + najlepsza druga drużyna → półfinały, finał.", "Historia: rekordzista Zambia (7 tytułów), Zimbabwe 6; obrońca — Angola (5. tytuł)."], zrodla: zrodla("cosafa") }) };
     }));
     if (rok % 2 === 1) add(turniejDyn(`cecafa${rok}`, `${rok}-11-05`, (c, r) => {
       const ucz = zListy(c, REG.CECAFA, 11, r, [], 150);
-      return { ucz, d: T({ id: `cecafa${rok}`, nazwa: `Puchar CECAFA ${rok}`, skrot: "CECAFA", konf: "CAF", rok, start: wolnyTermin(c, ucz, `${rok}-11-25`, 16), grup: 3, wych: 1, trzecie: 1, ko: [["półfinał", 11], ["finał", 15]], mecz3: 14, I: I5, bezUzup: true, zwol: "brak", orient: true,
+      return { ucz, d: T({ id: `cecafa${rok}`, nazwa: `Puchar CECAFA ${rok}`, skrot: "CECAFA", konf: "CAF", rok, gosp: gospodarzRegionalny(c.s, "caf:cecafa", rok), start: wolnyTermin(c, ucz, `${rok}-11-25`, 16), grup: 3, wych: 1, trzecie: 1, ko: [["półfinał", 11], ["finał", 15]], mecz3: 14, I: I5, bezUzup: true, zwol: "brak", orient: true,
         zasady: ["Najstarszy turniej piłkarski Afryki: Gossage Cup (1926–1966), East and Central African Senior Challenge Cup (1967–1971), od 1973 — Puchar CECAFA.", "W grze: 11 członków FIFA (Zanzibar nie jest członkiem FIFA — pominięty), 3 grupy; zwycięzcy + najlepsza druga → półfinały, mecz o 3. miejsce, finał; termin orientacyjny.", "Historia: Uganda — 40 tytułów (z Gossage Cup) i obrońca."], zrodla: zrodla("cecafa") }) };
     }));
     if (rok % 2 === 1 && rok >= 2029) add(turniejDyn(`wafu${rok}`, `${rok}-05-15`, (c, r) => {
       const ucz = [...REG.WAFU_A, ...REG.WAFU_B].filter((k) => PO_KODZIE[k]);
-      return { ucz, d: T({ id: `wafu${rok}`, nazwa: `Puchar Narodów WAFU ${rok}`, skrot: "WAFU", konf: "CAF", rok, start: wolnyTermin(c, ucz, poCzerwcowymOknie(rok), 18), grup: 4, ko: KO16, mecz3: 20, I: I5, bezUzup: true, zwol: "brak", orient: true,
+      return { ucz, d: T({ id: `wafu${rok}`, nazwa: `Puchar Narodów WAFU ${rok}`, skrot: "WAFU", konf: "CAF", rok, gosp: gospodarzRegionalny(c.s, "caf:wafu", rok), start: wolnyTermin(c, ucz, poCzerwcowymOknie(rok), 18), grup: 4, ko: KO16, mecz3: 20, I: I5, bezUzup: true, zwol: "brak", orient: true,
         zasady: ["Turniej Zachodnioafrykańskiej Unii Piłkarskiej (strefy A i B, 16 drużyn), trofeum ufundowane w 1974; obecna formuła od 2002.", "W grze: 4 grupy po 4 → ćwierćfinały; termin orientacyjny (turniej nieregularny).", "Historia: rekordzista Ghana (2 tytuły), obrońca Senegal."], zrodla: zrodla("wafu") }) };
     }));
     // —— AFC ——
@@ -805,7 +806,7 @@ function katalogRegionalny(add: (w: Wpis) => void, rokDo: number) {
     }));
     if (rok % 2 === 0) add(turniejDyn(`gulf${rok}`, `${rok}-11-20`, (c, r) => {
       const ucz = REG.GULF;
-      return { ucz, d: T({ id: `gulf${rok}`, nazwa: `Puchar Zatoki Perskiej ${rok}`, skrot: "Puchar Zatoki", konf: "AFC", rok, start: wolnyTermin(c, ucz, `${rok}-12-21`, 15), grup: 2, ko: KO8, gosp: zListy(c, REG.GULF, 1, r, [], 400), I: I5, bezUzup: true, zwol: "brak", orient: true,
+      return { ucz, d: T({ id: `gulf${rok}`, nazwa: `Puchar Zatoki Perskiej ${rok}`, skrot: "Puchar Zatoki", konf: "AFC", rok, start: wolnyTermin(c, ucz, `${rok}-12-21`, 15), grup: 2, ko: KO8, gosp: gospodarzRegionalny(c.s, "afc:gulf", rok), I: I5, bezUzup: true, zwol: "brak", orient: true,
         zasady: ["Turniej Federacji Piłkarskiej Zatoki (8 członków): 2 grupy po 4 → półfinały, finał; zwykle co dwa lata, przełom grudnia i stycznia.", "Historia: pomysł z IO 1968, pierwsza edycja 1970 (zwycięzca Kuwejt); rekordzista Kuwejt (10 tytułów); obrońca — Arabia Saudyjska (4. tytuł na 27. edycji).", "Gospodarz i termin orientacyjne."], zrodla: zrodla("gulf") }) };
     }));
     if (rok % 2 === 0) add(turniejDyn(`asean${rok}`, `${rok}-10-15`, (c, r) => {
@@ -815,12 +816,12 @@ function katalogRegionalny(add: (w: Wpis) => void, rokDo: number) {
     }));
     if (rok % 2 === 0) add(turniejDyn(`saff${rok}`, `${rok}-05-01`, (c, r) => {
       const ucz = REG.SAFF;
-      return { ucz, d: T({ id: `saff${rok}`, nazwa: `Mistrzostwa SAFF ${rok}`, skrot: "SAFF", konf: "AFC", rok, start: wolnyTermin(c, ucz, poCzerwcowymOknie(rok), 14), grup: 2, ko: KO8, gosp: zListy(c, REG.SAFF, 1, r, [], 400), I: I5, bezUzup: true, zwol: "brak", orient: true,
+      return { ucz, d: T({ id: `saff${rok}`, nazwa: `Mistrzostwa SAFF ${rok}`, skrot: "SAFF", konf: "AFC", rok, start: wolnyTermin(c, ucz, poCzerwcowymOknie(rok), 14), grup: 2, ko: KO8, gosp: gospodarzRegionalny(c.s, "afc:saff", rok), I: I5, bezUzup: true, zwol: "brak", orient: true,
         zasady: ["Mistrzostwa Federacji Piłkarskiej Azji Południowej (Bangladesz, Bhutan, Indie, Malediwy, Nepal, Pakistan, Sri Lanka), mniej więcej co dwa lata; Afganistan grał 2005–2015.", "2 grupy (4 i 3 drużyny) → półfinały, finał; termin i gospodarz orientacyjne.", "Historia: od 1993 (SAARC Gold Cup); rekordzista i obrońca Indie (10 tytułów), Malediwy 2."], zrodla: zrodla("saff") }) };
     }));
     if (rok % 2 === 0) add(turniejDyn(`eaff${rok}`, `${rok}-05-20`, (c, r) => {
       const ucz = [...REG.EAFF_F, ...zListy(c, REG.EAFF_W, 1, r, [], 120)];
-      return { ucz, d: T({ id: `eaff${rok}`, nazwa: `Mistrzostwa Azji Wschodniej EAFF E-1 ${rok}`, skrot: "EAFF E-1", konf: "AFC", rok, start: wolnyTermin(c, ucz, `${rok}-07-07`, 8), grup: 1, ko: [], gosp: [r.wybierz(REG.EAFF_F)], dniKol: 3, I: I5, bezUzup: true, zwol: "brak", orient: true,
+      return { ucz, d: T({ id: `eaff${rok}`, nazwa: `Mistrzostwa Azji Wschodniej EAFF E-1 ${rok}`, skrot: "EAFF E-1", konf: "AFC", rok, start: wolnyTermin(c, ucz, `${rok}-07-07`, 8), grup: 1, ko: [], gosp: gospodarzRegionalny(c.s, "afc:eaff", rok), dniKol: 3, I: I5, bezUzup: true, zwol: "brak", orient: true,
         zasady: ["Runda wstępna (Hongkong, Tajwan, Korea Płn., Guam, Makau, Mongolia) — w grze w tle; zwycięzca dołącza do Japonii, Korei Płd. i Chin.", "Turniej finałowy: 4 drużyny „każdy z każdym”, decyduje tabela; poza kalendarzem FIFA (lipiec) — zwykle zawodnicy lig krajowych.", "Historia: od 2003 (wcześniej Dynasty Cup); rekordzista Korea Płd. (5 tytułów), obrońca Japonia (3. tytuł, 2025)."], zrodla: zrodla("eaff") }) };
     }));
     // —— CONMEBOL (młodzież) ——

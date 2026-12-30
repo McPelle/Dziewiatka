@@ -61,7 +61,8 @@ for (const kraj of KRAJE_SWIATA) for (const kat of KATEGORIE_WSZYSTKIE) {
     if (bledy.length === b0) { kombOk++; naRozgrywke.set(r.klucz, (naRozgrywke.get(r.klucz) ?? 0) + 1); }
   }
 }
-const nieuzyte = KATALOG.filter((r) => r.typ !== "kampania" && r.typ !== "wyroznienie" && r.klucz !== "uefa:lnO" && !naRozgrywke.has(r.klucz)).map((r) => r.klucz);
+// futsal i plaża grają w osobnym świecie (engine/futsalPlaza) — ich edycje sprawdza scripts/pilki-edycji/tester.ts
+const nieuzyte = KATALOG.filter((r) => !r.dysc && r.typ !== "kampania" && r.typ !== "wyroznienie" && r.klucz !== "uefa:lnO" && !naRozgrywke.has(r.klucz)).map((r) => r.klucz);
 if (nieuzyte.length) blad(`rozgrywki katalogu bez żadnej reprezentacji: ${nieuzyte.join(", ")}`);
 console.log(`1) Macierz: ${KRAJE_SWIATA.length} reprezentacji × ${KATEGORIE_WSZYSTKIE.length} kategorii → ${komb} par (reprezentacja, kategoria, rozgrywka); z kompletem naszywek: ${kombOk}; braków: ${komb - kombOk}`);
 

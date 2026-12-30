@@ -12,7 +12,7 @@ import { zrodlo } from "../generatorNaszywek/zrodla";
 import { PO_KODZIE } from "../generatorSwiataReprezentacji/kraje";
 
 type Odznaka = Extract<Emblemat, { typ: "odznaka" }>;
-const KONT = KATALOG.filter((r) => r.skrot && (r.repr === "kontynentalny" || r.repr === "eliminacjeKontynentalne" || r.repr === "towarzyski"));
+const KONT = KATALOG.filter((r) => r.skrot && !r.dysc && (r.repr === "kontynentalny" || r.repr === "eliminacjeKontynentalne" || r.repr === "towarzyski"));
 const KONF_ZAPAS: Record<string, [string, string, string]> = {
   CONMEBOL: ["#0d2240", "#d4af37", "#c8102e"], CAF: ["#00733b", "#f2b705", "#c8102e"], AFC: ["#0a3d91", "#c8a24a", "#e4002b"],
   CONCACAF: ["#111111", "#c99a2e", "#00a3e0"], OFC: ["#0b4f6c", "#00a3ad", "#f5b335"], UEFA: ["#0b1d4f", "#c0c6d0", "#13a3e0"], FIFA: ["#326295", "#d4af37", "#0d1b2a"],
