@@ -9,6 +9,7 @@ import { rozgrywkiMeczu } from "./rozgrywki";
 import type { MeczOpis, Naszywka, NaszywkiMeczu, PucharUefa, Rozgrywki, WersjaStroju } from "./typy";
 import { zrodlo } from "./zrodla";
 import { naszywkiReprezentacji, type StanRepr } from "./reprezentacje";
+import { wojLigi } from "../regiony";
 import { honorowaLM, klubowyMistrzSwiata, obroncaUefa, skrotZpnKlubu, triumfyUefa, wojZwiazkuKlubu } from "./kluby";
 import { naszywkiLigiZagranicznej } from "./zagraniczne";
 
@@ -35,6 +36,15 @@ function naszywkaLigowa(r: Rozgrywki): Naszywka | null {
   return { id: `zpn:${r.nazwaLigi}`, nazwa: "Logo ligi (albo wojewódzkiego ZPN)", emblemat: { typ: "liga", nazwaLigi: r.nazwaLigi, poziom: p }, miejsce: "rekawPrawy", maxCm2: 81, styl: { tlo: "#ffffff", obwodka: "#1d3d8f", promien: 1.2 }, pewnosc: "gra", zrodla: [zrodlo("ix140")], uwaga: "W realu ligi ZPN (IV liga → klasa C) nie mają obowiązkowej naszywki — gra naszywa oryginalny emblemat ligi/podokręgu albo herb ZPN województwa (konwencja gry)" };
 }
 
+/** 2.2.0: województwo znaku ligi — jedno dla WSZYSTKICH drużyn ligi. Liga bez województwa w nazwie (ścieżka domyślna: kluby z kilku związków)
+ *  dawała sąsiadom różne znaki; tam jedyne znane województwo klubów, a przy kilku — brak (znak PZPN). */
+function wojLigiMieszanej(s: StanNaszywek, liga: string | undefined, klubId: string): string | undefined {
+  const wk = (id: string) => { const k = s.kluby[id]; return k?.przynaleznosc?.woj ?? k?.woj; };
+  if (!liga || wojLigi(liga)) return wk(klubId);
+  const l = s.ligi.find((x) => x.nazwa === liga && x.kluby.includes(klubId)); if (!l) return wk(klubId);
+  const w = new Set(l.kluby.map(wk).filter(Boolean)); return w.size === 1 ? [...w][0] : undefined;
+}
+
 /** Pełny zestaw naszywek meczu dla klubu. */
 export function naszywkiDlaRozgrywek(s: StanNaszywek, r: Rozgrywki, klubId: string, o: OpcjeNaszywek = {}): NaszywkiMeczu {
   const out: Naszywka[] = []; let brak: string | undefined; let wersja: WersjaStroju = "ligowa";
@@ -45,7 +55,9 @@ export function naszywkiDlaRozgrywek(s: StanNaszywek, r: Rozgrywki, klubId: stri
     case "liga": case "baraz": {
       const n = naszywkaLigowa(r);
       // województwo klubu: liga bez własnego emblematu w zasobach (np. ścieżka domyślna) → znak wojewódzkiego ZPN (naszywkiObraz)
-      if (n && n.emblemat.typ === "liga") { const k = s.kluby[klubId]; const woj = k?.przynaleznosc?.woj ?? k?.woj; if (woj) n.emblemat = { ...n.emblemat, woj }; }
+      if (n && n.emblemat.typ === "liga") { const k = s.kluby[klubId]; const jun = /Juniorów/.test(r.nazwaLigi ?? "");
+        const woj = r.organizator === "PZPN" ? undefined : jun ? wojZwiazkuKlubu(s, klubId) : wojLigiMieszanej(s, r.nazwaLigi, klubId) ?? undefined; if (woj) n.emblemat = { ...n.emblemat, woj };
+        if (jun) n.emblemat = { ...n.emblemat, nazwaLigi: "Juniorzy" }; } // „I Liga Okręgowa Juniorów” nie może trafić w logo 1. Ligi seniorów
       if (n) out.push(n);
       out.push(...naszywkiSponsoraLigi(r, o).naszywki);
       break;
