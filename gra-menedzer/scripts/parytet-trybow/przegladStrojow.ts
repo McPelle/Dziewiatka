@@ -118,7 +118,7 @@ function sprawdzSedziow(bl: (kod: string, t: string) => void, m: string, st0: St
 const kontrastBr = (b: Kit, p: Kit) => roznicaKolorow(b.baza, p.baza) >= 60 || podobienstwo(b, p) < 0.6;
 
 /** Pełny przegląd. `krok` > 1 — co n-ta drużyna (deterministyczny podzbiór, każdy typ drużyny), `rywali` — mecze na drużynę. */
-export async function przegladStrojow(o: { krok?: number; rywali?: number; pelnyUbior?: boolean } = {}): Promise<WynikPrzegladu> {
+export async function przegladStrojow(o: { krok?: number; rywali?: number; pelnyUbior?: boolean; /** [która, z ilu]: część rejestru do liczenia równolegle — razem wszystkie drużyny */ czesc?: [number, number] } = {}): Promise<WynikPrzegladu> {
   const krok = Math.max(1, o.krok ?? 1), rywali = o.rywali ?? 2;
   const bledy: Record<string, string[]> = {}; const zKolizja = new Set<string>();
   const widz = new Set<string>();
@@ -148,7 +148,7 @@ export async function przegladStrojow(o: { krok?: number; rywali?: number; pelny
   const kopiaKl = new Map<string, unknown>(), kopiaBr = new Map<string, unknown>();
   let i = -1;
   for (const d of wszystkie) {
-    i++; if (i % krok) continue;
+    i++; if (i % krok) continue; if (o.czesc && i % o.czesc[1] !== o.czesc[0]) continue;
     let kt: { pole: Kit[]; bramkarz: Kit[] };
     if (d.kadra) { // jak swiat3d.przygotujMeczSwiata3D
       const r = await reprezentacjaZ(d.kadra.kraj); const pole = r ? kompletyZ(r, d.kadra.kat as never) : []; if (!pole.length) continue;
@@ -228,12 +228,26 @@ export async function przegladStrojow(o: { krok?: number; rywali?: number; pelny
   return { druzyn, kompletow, ubiorow, meczow, sedziowie, bledy, zKolizja };
 }
 
+/** Cały rejestr w kilku procesach naraz (2.2.0: jeden proces nie mieścił się w godzinie); suma jak z jednego przebiegu, żadna drużyna nie odpada. */
+export async function przegladRownolegle(czesci: number, o: { krok?: number; rywali?: number } = {}): Promise<WynikPrzegladu> {
+  const { spawn } = await import("node:child_process"), fs = await import("node:fs"), os = await import("node:os"), path = await import("node:path"), kat = fs.mkdtempSync(path.join(os.tmpdir(), "przeglad-"));
+  try {
+    const L = await Promise.all(Array.from({ length: czesci }, (_, c) => new Promise<Omit<WynikPrzegladu, "sedziowie" | "zKolizja"> & { sedziowie: { meczow: number; ubiorow: number; organy: string[]; rozgrywki: string[] }; zKolizja: string[] }>((tak, nie) => {
+      const plik = path.join(kat, `${c}.json`), p = spawn("npx", ["tsx", "scripts/parytet-trybow/przegladStrojow.ts", "--krok", String(o.krok ?? 1), "--rywali", String(o.rywali ?? 2), "--czesc", String(c), "--z", String(czesci)], { env: { ...process.env, PRZEGLAD_JSON: plik }, stdio: ["ignore", "ignore", "pipe"] }); let err = ""; p.stderr.on("data", (d) => { err = (err + d).slice(-2000); });
+      p.on("error", nie); p.on("close", () => { if (fs.existsSync(plik)) tak(JSON.parse(fs.readFileSync(plik, "utf8"))); else nie(new Error(`przegląd strojów, część ${c + 1}/${czesci}: brak wyniku\n${err}`)); }); })));
+    const w: WynikPrzegladu = { druzyn: {}, kompletow: 0, ubiorow: 0, meczow: 0, sedziowie: { meczow: 0, ubiorow: 0, organy: new Set(), rozgrywki: new Set() }, bledy: {}, zKolizja: new Set() };
+    for (const x of L) { for (const [t, n] of Object.entries(x.druzyn)) w.druzyn[t] = (w.druzyn[t] ?? 0) + n; w.kompletow += x.kompletow; w.ubiorow += x.ubiorow; w.meczow += x.meczow; w.sedziowie.meczow += x.sedziowie.meczow; w.sedziowie.ubiorow += x.sedziowie.ubiorow; for (const q of x.sedziowie.organy) w.sedziowie.organy.add(q); for (const q of x.sedziowie.rozgrywki) w.sedziowie.rozgrywki.add(q); for (const [k, l] of Object.entries(x.bledy)) (w.bledy[k] ??= []).push(...l); for (const q of x.zKolizja) w.zKolizja.add(q); }
+    return w;
+  } finally { fs.rmSync(kat, { recursive: true, force: true }); }
+}
+
 // uruchomienie samodzielne: npx tsx scripts/parytet-trybow/przegladStrojow.ts [--krok N] [--rywali N]
 if (process.argv[1]?.endsWith("przegladStrojow.ts")) {
   const a = process.argv.slice(2), arg = (n: string, dd: number) => { const j = a.indexOf(n); return j >= 0 ? Number(a[j + 1]) : dd; };
   void (async () => {
     const t0 = Date.now();
-    const w = await przegladStrojow({ krok: arg("--krok", 1), rywali: arg("--rywali", 2) });
+    const w = await przegladStrojow({ krok: arg("--krok", 1), rywali: arg("--rywali", 2), ...(arg("--z", 0) > 1 ? { czesc: [arg("--czesc", 0), arg("--z", 1)] as [number, number] } : {}) });
+    if (process.env.PRZEGLAD_JSON) { (await import("node:fs")).writeFileSync(process.env.PRZEGLAD_JSON, JSON.stringify({ ...w, zKolizja: [...w.zKolizja], sedziowie: { ...w.sedziowie, organy: [...w.sedziowie.organy], rozgrywki: [...w.sedziowie.rozgrywki] } })); process.exit(0); }
     console.log(`drużyn: ${Object.values(w.druzyn).reduce((x, y) => x + y, 0)}`); for (const [t, n] of Object.entries(w.druzyn)) console.log(`  ${t}: ${n}`);
     console.log(`kompletów: ${w.kompletow}, ubiorów: ${w.ubiorow}, meczów: ${w.meczow} (kolizje rozstrzygnięte przez sędziego: ${w.zKolizja.size}), ${((Date.now() - t0) / 1000).toFixed(0)} s`);
     console.log(`sędziowie: ${w.sedziowie.meczow} meczów, ${w.sedziowie.ubiorow} ubiorów, kolegia ${w.sedziowie.organy.size} (${[...w.sedziowie.organy].join(", ")}), rozgrywki ${[...w.sedziowie.rozgrywki].sort().join(", ")}`);

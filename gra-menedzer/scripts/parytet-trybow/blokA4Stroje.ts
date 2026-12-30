@@ -13,8 +13,8 @@ type Ok = (w: boolean, opis: string) => void;
 export async function blokA4Stroje(ok: Ok, czytaj: (p: string) => string): Promise<void> {
   // ——— A4.1 przegląd wszystkich drużyn ———
   {
-    const { przegladStrojow } = await import("./przegladStrojow");
-    const w = await przegladStrojow({ krok: Number(process.env.KROK_PRZEGLADU ?? 1), rywali: 2 });
+    const { przegladRownolegle } = await import("./przegladStrojow"); // 2.2.0: cały rejestr w 4 procesach naraz
+    const w = await przegladRownolegle(4, { krok: Number(process.env.KROK_PRZEGLADU ?? 1), rywali: 2 });
     const typy = ["seniorzy szczebel centralny", "rezerwy", "seniorzy ZPN (IV liga – klasa C)", "junior U19", "junior U17", "junior U15", "UEFA", ...["A", "U21", "U20", "U19", "U18", "U17", "U16", "U15"].map((k) => `reprezentacja ${k}`)];
     const brak = typy.filter((t) => !(w.druzyn[t] > 0));
     const suma = Object.values(w.druzyn).reduce((a, b) => a + b, 0);
