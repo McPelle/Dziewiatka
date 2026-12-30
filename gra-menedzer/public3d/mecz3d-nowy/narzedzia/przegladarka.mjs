@@ -2,11 +2,11 @@
 import { createRequire } from "node:module"; import path from "node:path"; import { serwer } from "./serwer.mjs";
 const require = createRequire(import.meta.url); let pw; try { pw = require("playwright"); } catch { pw = require(path.join(process.env.NODE_PATH || "/opt/node22/lib/node_modules", "playwright")); }
 export const UA = { iphone: "Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1", android: "Mozilla/5.0 (Linux; Android 13; SM-A135F) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36" };
-export async function otworz({ hash = "", okno = { width: 956, height: 440 }, dpr = 1, ua = UA.iphone, przed } = {}) {
+export async function otworz({ hash = "", okno = { width: 956, height: 440 }, dpr = 1, ua = UA.iphone, przed, /** przed wejściem na stronę: dławienie procesora, profil */ start } = {}) {
   const srv = await serwer(), b = await pw.chromium.launch({ headless: true, args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--enable-precise-memory-info"] });
   const c = await b.newContext({ viewport: okno, deviceScaleFactor: dpr, userAgent: ua, hasTouch: true }), p = await c.newPage(), bledy = [];
   p.on("pageerror", (e) => bledy.push("wyjątek: " + (e.stack ?? String(e)).slice(0, 500))); p.on("console", (m) => { if (m.type() === "error" && !/404|Failed to load resource/.test(m.text())) bledy.push(m.text().slice(0, 300)); });
-  await p.addInitScript(() => { localStorage.setItem("dz_renderer", "webgl"); }); if (przed) await p.addInitScript(przed);
+  await p.addInitScript(() => { localStorage.setItem("dz_renderer", "webgl"); }); if (przed) await p.addInitScript(przed); if (start) await start(p, c);
   await p.goto(srv.url + "nowa.html#" + hash);
   return { p, c, b, bledy, zamknij: async () => { await b.close(); srv.zamknij(); } };
 }

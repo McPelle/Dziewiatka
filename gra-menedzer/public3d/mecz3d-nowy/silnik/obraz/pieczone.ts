@@ -13,6 +13,7 @@ import { dnaTla } from "../../../../src/engine/dna";
 import type { SylwetkiOsob, WpisSylwetki } from "../../../../src/ui/three/otoczenieMeczu/sylwetkiOsob";
 import { PILKA } from "../../../../src/ui/mecz3d/rdzen/stale";
 import { dlonie } from "./cialo3d";
+import { przesuniecieOsoby, widok } from "./szybkieWczytanie";
 
 interface Bryla { geo: THREE.BufferGeometry; mat: THREE.Material | THREE.Material[] }
 /** Gotowa siatka osoby: plan średni i daleki. */
@@ -23,15 +24,15 @@ const W = new THREE.Matrix4(), S = new THREE.Matrix4(), V = new THREE.Vector3(),
  *  a `position` zostaje spoczynkowa, bo shadery skóry, włosów i wzoru stroju liczą z niej strefy (twarz, szyja, pasy). */
 function zdejmij(m: THREE.Mesh, wprost: boolean, /** środek czaszki: włosy odsuwają się od niej o 5%, bo uproszczona głowa jest kanciasta i by je zasłaniała */ wlosy: THREE.Vector3 | null = null): THREE.BufferGeometry {
   const g = m.geometry, P = g.getAttribute("position"), NR = g.getAttribute("normal"), n = P.count, p = new Float32Array(n * 3), nr = new Float32Array(n * 3), sk = (m as THREE.SkinnedMesh).isSkinnedMesh ? (m as THREE.SkinnedMesh) : null;
-  const I = sk && g.getAttribute("skinIndex"), WG = sk && g.getAttribute("skinWeight"), mor = g.morphAttributes.position, wag = m.morphTargetInfluences, wzgl = g.morphTargetsRelative; W.copy(m.matrixWorld); let bm: Float32Array | null = null;
+  const I = sk && g.getAttribute("skinIndex") ? widok(g.getAttribute("skinIndex")) : null, WG = sk && g.getAttribute("skinWeight") ? widok(g.getAttribute("skinWeight")) : null, wag = m.morphTargetInfluences, wp = widok(P), wn = NR ? widok(NR) : null, prz = wag ? przesuniecieOsoby(g, wag, 1e-4) : null; W.copy(m.matrixWorld); let bm: Float32Array | null = null;
   if (sk) { sk.skeleton.update(); bm = sk.skeleton.boneMatrices as Float32Array; W.multiply(sk.bindMatrixInverse); } const e = S.elements;
   for (let i = 0; i < n; i++) {
-    V.fromBufferAttribute(P, i); if (NR) N.fromBufferAttribute(NR, i); else N.set(0, 1, 0);
-    if (mor && wag) for (let j = 0; j < mor.length; j++) { const w = wag[j] ?? 0; if (Math.abs(w) < 1e-4) continue; const a = mor[j]; V.x += w * (a.getX(i) - (wzgl ? 0 : P.getX(i))); V.y += w * (a.getY(i) - (wzgl ? 0 : P.getY(i))); V.z += w * (a.getZ(i) - (wzgl ? 0 : P.getZ(i))); }
-    if (sk && bm && I && WG) { for (let q = 0; q < 16; q++) e[q] = 0; for (let k = 0; k < 4; k++) { const w = WG.getComponent(i, k); if (!w) continue; const o = I.getComponent(i, k) * 16; for (let q = 0; q < 16; q++) e[q] += w * bm[o + q]; } S.multiply(sk.bindMatrix).premultiply(W); } else S.copy(W);
+    const kp = wp.o + i * wp.s; V.set(wp.D[kp] / wp.dz, wp.D[kp + 1] / wp.dz, wp.D[kp + 2] / wp.dz); if (wn) { const kn = wn.o + i * wn.s; N.set(wn.D[kn] / wn.dz, wn.D[kn + 1] / wn.dz, wn.D[kn + 2] / wn.dz); } else N.set(0, 1, 0);
+    if (prz) { V.x += prz[i * 3]; V.y += prz[i * 3 + 1]; V.z += prz[i * 3 + 2]; }
+    if (sk && bm && I && WG) { for (let q = 0; q < 16; q++) e[q] = 0; for (let k = 0; k < 4; k++) { const w = WG.D[WG.o + i * WG.s + k] / WG.dz; if (!w) continue; const o = I.D[I.o + i * I.s + k] * 16; for (let q = 0; q < 16; q++) e[q] += w * bm[o + q]; } S.multiply(sk.bindMatrix).premultiply(W); } else S.copy(W);
     V.applyMatrix4(S); N.transformDirection(S); if (wlosy) V.sub(wlosy).multiplyScalar(1.05).add(wlosy); p[i * 3] = V.x; p[i * 3 + 1] = V.y; p[i * 3 + 2] = V.z; nr[i * 3] = N.x; nr[i * 3 + 1] = N.y; nr[i * 3 + 2] = N.z;
   }
-  const h = new THREE.BufferGeometry(); h.setAttribute(wprost ? "position" : "aPoz", new THREE.BufferAttribute(p, 3)); h.setAttribute(wprost ? "normal" : "aNor", new THREE.BufferAttribute(nr, 3)); if (!wprost) { h.setAttribute("position", P.clone() as THREE.BufferAttribute); if (NR) h.setAttribute("normal", NR.clone() as THREE.BufferAttribute); } h.boundingSphere = new THREE.Sphere().setFromPoints(Array.from({ length: n }, (_, i) => new THREE.Vector3(p[i * 3], p[i * 3 + 1], p[i * 3 + 2]))); if (g.index) h.setIndex(g.index.clone());
+  const h = new THREE.BufferGeometry(); h.setAttribute(wprost ? "position" : "aPoz", new THREE.BufferAttribute(p, 3)); h.setAttribute(wprost ? "normal" : "aNor", new THREE.BufferAttribute(nr, 3)); if (!wprost) { h.setAttribute("position", P.clone() as THREE.BufferAttribute); if (NR) h.setAttribute("normal", NR.clone() as THREE.BufferAttribute); } { const q = new THREE.BufferGeometry(); q.setAttribute("position", new THREE.BufferAttribute(p, 3)); q.computeBoundingSphere(); h.boundingSphere = q.boundingSphere; } if (g.index) h.setIndex(g.index.clone());
   for (const k of Object.keys(g.attributes)) if (!/^(position|normal|tangent|skinIndex|skinWeight)$/.test(k)) h.setAttribute(k, g.getAttribute(k).clone() as THREE.BufferAttribute);
   for (const q of g.groups) h.addGroup(q.start, q.count, q.materialIndex); h.setDrawRange(g.drawRange.start, g.drawRange.count); return h;
 }
@@ -58,7 +59,7 @@ export function upiecz(p: Postac, plany: readonly [0 | 1 | 2, 0 | 1 | 2] = [1, 2
   return { lod, wys: 1.8 * g.scale.y };
 }
 
-const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), P3 = new THREE.Vector3(), JEDEN = new THREE.Vector3(1, 1, 1);
+const PM = new THREE.Matrix4(), FR = new THREE.Frustum(), KU = new THREE.Sphere(new THREE.Vector3(), 1.4), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), P3 = new THREE.Vector3(), JEDEN = new THREE.Vector3(1, 1, 1);
 /** Jedna osoba w scenie: dwa plany szczegółu, lekkie kołysanie (nikt nie stoi jak posąg). */
 export class Figura {
   readonly g = new THREE.Group(); private siatki: THREE.Mesh[][] = [[], []]; private akt = 1; private u: Upieczona | null = null;
@@ -108,6 +109,9 @@ export class OsobyPieczone implements SylwetkiOsob {
     if (typeof window !== "undefined") (window as unknown as { __pieczone?: unknown }).__pieczone = this;
   }
   zostalo() { return this.kolejka.length; }
+  /** Po jednej osobie z każdego rodzaju (ławka, służby, media, podający): ich materiały kompilują się razem ze sceną, przed pierwszą klatką. */
+  pieczWzorce(): boolean { const i = this.kolejka.findIndex((q) => !this.wzorce.has(this.rodzajQ(q))); if (i < 0) return false; const [q] = this.kolejka.splice(i, 1); this.wzorce.add(this.rodzajQ(q)); this.jedna(q); return true; }
+  private readonly wzorce = new Set<string>(); private rodzajQ(q: DoPieczenia): string { const s = this.st[q.i]; return !s ? "podajacy" : `${s.r}|${q.o.sd ?? ""}|${q.o.foto ? "foto" : ""}|${q.w.siedzi ? "s" : ""}|${q.w.gora}`; }
   /** Piecze następne osoby, aż minie `ms` (start sceny robi to porcjami, za kurtyną). */
   piecz(ms: number) { const t0 = performance.now(); while (this.kolejka.length && performance.now() - t0 < ms) this.jedna(this.kolejka.shift()!); }
   private jedna(q: DoPieczenia & { nr: number }) {
@@ -121,8 +125,9 @@ export class OsobyPieczone implements SylwetkiOsob {
   polozenie(i: number) { const { x, y, z, ry, widoczna } = this.st[i]; return { x, y, z, ry, widoczna }; }
   odswiez() { /* miejsce wchodzi w `klatka` */ }
   klatka(dt: number, kam: THREE.Vector3, kamera?: THREE.Camera) {
-    this.t += dt; if (this.kolejka.length) this.piecz(1); const fov = (kamera as THREE.PerspectiveCamera | undefined)?.fov ?? 31, skala = ((typeof innerHeight === "number" ? innerHeight : 900) * 1.8) / (2 * Math.tan((fov * Math.PI) / 360));
-    for (const s of this.st) { if (!s.f) continue; const w = s.widoczna && !(s.r === "lawka" && s.id && zywi.rysuje?.(s.id)); s.f.g.visible = w; if (w) s.f.klatka(s.x, s.y, s.z, s.ry, this.t, kam, skala, s.siedzi); }
+    this.t += dt; const fov = (kamera as THREE.PerspectiveCamera | undefined)?.fov ?? 31, skala = ((typeof innerHeight === "number" ? innerHeight : 900) * 1.8) / (2 * Math.tan((fov * Math.PI) / 360));
+    if (kamera) { PM.multiplyMatrices((kamera as THREE.PerspectiveCamera).projectionMatrix, kamera.matrixWorldInverse); FR.setFromProjectionMatrix(PM); } // osoba poza kadrem: jedno sprawdzenie zamiast czterech siatek (co klatkę ok. 80 osób)
+    for (const s of this.st) { if (!s.f) continue; KU.center.set(s.x, s.y + 0.9, s.z); const w = s.widoczna && !(s.r === "lawka" && s.id && zywi.rysuje?.(s.id)) && (!kamera || FR.intersectsSphere(KU)); s.f.g.visible = w; if (w) s.f.klatka(s.x, s.y, s.z, s.ry, this.t, kam, skala, s.siedzi); }
   }
   /** pomiar i próby */ stan() { return { osoby: this.n, figury: this.st.filter((s) => s.f).length, widoczne: this.st.filter((s) => s.f?.g.visible).length, sztuk: this.sztuk, ms: Math.round(this.msPieczenia), msModelu: Math.round(this.msModelu), czeka: this.kolejka.length, podajacy: this.podajacy.length, bledy: this.bledy }; }
   zwolnij() { this.obiekt.removeFromParent(); }

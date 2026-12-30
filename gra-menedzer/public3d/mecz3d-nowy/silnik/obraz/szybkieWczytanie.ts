@@ -1,0 +1,140 @@
+// Szybsze budowanie postaci na starcie meczu — te same liczby, mniej liczenia (wygląd bez zmian: narzedzia/zrzut-postaci.mjs --porownaj).
+// Pomiar przed (11 × 11, ok. 100 osób): start sceny 172 s na maszynie testowej, z tego ok. 100 s w postaciach — 81 morfów na każdy wierzchołek przez getX(),
+// choć niezerowych jest co dziesiąty; mapa czaszki liczona każdemu, a potrzebna tylko włosom spiętym i czapkom; tekstury zapisywane do PNG przy kopii materiału.
+// Wpięcie: łatki w podlaczenie/laty.mjs (lodKsztalt, ksztaltTwarzy4k, wlosyModelu, karty, odziez3d, kibiceZBliska).
+import * as THREE from "three";
+
+type Atr = THREE.BufferAttribute | THREE.InterleavedBufferAttribute;
+type Tab = { readonly length: number; [i: number]: number };
+/** Tablica atrybutu bez pośredników: wartość = D[o + i·s + c] / dz (dokładnie to, co getX/getY/getZ). */
+interface Widok { D: Tab; s: number; o: number; dz: number; n: number }
+const DZIELNIK = (a: Tab): number => (a instanceof Int16Array ? 32767 : a instanceof Uint16Array ? 65535 : a instanceof Int8Array ? 127 : a instanceof Uint8Array ? 255 : a instanceof Int32Array ? 2147483647 : a instanceof Uint32Array ? 4294967295 : 1);
+export function widok(a: Atr): Widok {
+  const il = a as THREE.InterleavedBufferAttribute; if (il.isInterleavedBufferAttribute) { const D = il.data.array as unknown as Tab; return { D, s: il.data.stride, o: il.offset, dz: il.normalized ? DZIELNIK(D) : 1, n: il.count }; }
+  const b = a as THREE.BufferAttribute, D = b.array as unknown as Tab; return { D, s: b.itemSize, o: 0, dz: b.normalized ? DZIELNIK(D) : 1, n: b.count };
+}
+const wersja = (a: Atr): number => ((a as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute ? (a as THREE.InterleavedBufferAttribute).data.version : (a as THREE.BufferAttribute).version);
+
+/** Morf zapisany rzadko: numery wierzchołków z przesunięciem i ich surowe wartości (dzielone przez `dz` przy użyciu); `min`/`max` — jak Box3.setFromBufferAttribute. */
+export interface Rzadki { w: number; src: Tab; nr: Uint32Array; d: Float32Array | Int16Array | Int8Array | Float64Array; dz: number; min: THREE.Vector3; max: THREE.Vector3 }
+const RZ = new WeakMap<object, Rzadki>();
+export function rzadki(a: Atr): Rzadki {
+  const v = widok(a), w = wersja(a), z = RZ.get(a); if (z && z.w === w && z.src === v.D) return z;
+  const { D, s, o, dz, n } = v; let ile = 0; for (let i = 0, k = o; i < n; i++, k += s) if (D[k] !== 0 || D[k + 1] !== 0 || D[k + 2] !== 0) ile++;
+  const nr = new Uint32Array(ile), d = D instanceof Float32Array ? new Float32Array(ile * 3) : D instanceof Int16Array ? new Int16Array(ile * 3) : D instanceof Int8Array ? new Int8Array(ile * 3) : new Float64Array(ile * 3), dol = dz > 1 && !(D instanceof Uint8Array || D instanceof Uint16Array || D instanceof Uint32Array) ? -dz : -Infinity;
+  const min = new THREE.Vector3(Infinity, Infinity, Infinity), max = new THREE.Vector3(-Infinity, -Infinity, -Infinity); let q = 0;
+  for (let i = 0, k = o; i < n; i++, k += s) { const x = D[k], y = D[k + 1], zz = D[k + 2]; if (x === 0 && y === 0 && zz === 0) continue; nr[q] = i; const a0 = x < dol ? dol : x, a1 = y < dol ? dol : y, a2 = zz < dol ? dol : zz; d[q * 3] = a0; d[q * 3 + 1] = a1; d[q * 3 + 2] = a2; q++;
+    const X = a0 / dz, Y = a1 / dz, Z = a2 / dz; if (X < min.x) min.x = X; if (Y < min.y) min.y = Y; if (Z < min.z) min.z = Z; if (X > max.x) max.x = X; if (Y > max.y) max.y = Y; if (Z > max.z) max.z = Z; }
+  if (ile < n) { min.min(ZERO); max.max(ZERO); } const r: Rzadki = { w, src: D, nr, d, dz, min, max }; RZ.set(a, r); return r;
+}
+const ZERO = new THREE.Vector3();
+
+/** Oddanie wątku przeglądarce między kawałkami ciężkiej pracy (dotyk, przewijanie, klatka). */
+export const oddech = (): Promise<void> => { const S = (globalThis as { scheduler?: { yield?: () => Promise<void> } }).scheduler; if (S?.yield) return S.yield(); return new Promise((ok) => { if (typeof MessageChannel === "undefined") { setTimeout(ok, 0); return; } const k = new MessageChannel(); k.port1.onmessage = () => { k.port1.close(); ok(); }; k.port2.postMessage(0); }); };
+
+// ——— 1. kopia materiału (Material.copy) zapisuje userData przez JSON; tekstura w userData zamieniała się przy tym w obraz PNG (ok. 0,1 s na osobę), a z wyniku zostaje sam identyfikator ———
+{ const P = THREE.Source.prototype as unknown as { uuid: string; toJSON(meta?: unknown): { uuid: string; url: unknown }; __szybkie?: boolean }, stare = P.toJSON;
+  if (!P.__szybkie) { P.__szybkie = true; P.toJSON = function (this: { uuid: string }, meta?: unknown) { return meta === undefined || typeof meta === "string" ? { uuid: this.uuid, url: "" } : stare.call(this, meta); }; } }
+
+// ——— 2. bryły ograniczające: te same wyniki, bez przechodzenia 81 morfów dla każdego wierzchołka (morf zerowy w wierzchołku daje ten sam punkt co siatka) ———
+{ const P = THREE.BufferGeometry.prototype as THREE.BufferGeometry & { __szybkie?: boolean }, kula = P.computeBoundingSphere, box = P.computeBoundingBox, B = new THREE.Box3(), Q = new THREE.Vector3();
+  const da = (a: unknown): a is Atr => !!a && !(a as { isGLBufferAttribute?: boolean }).isGLBufferAttribute && (a as Atr).itemSize === 3;
+  const pudlo = (g: THREE.BufferGeometry, cel: THREE.Box3): boolean => {
+    const p = g.attributes.position, M = g.morphAttributes.position; if (!da(p) || (M?.length && (!g.morphTargetsRelative || !M.every(da)))) return false;
+    const { D, s, o, dz, n } = widok(p); let x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity;
+    for (let i = 0, k = o; i < n; i++, k += s) { const x = D[k] / dz, y = D[k + 1] / dz, z = D[k + 2] / dz; if (x < x0) x0 = x; if (y < y0) y0 = y; if (z < z0) z0 = z; if (x > x1) x1 = x; if (y > y1) y1 = y; if (z > z1) z1 = z; if (x !== x || y !== y || z !== z) return false; }
+    cel.min.set(x0, y0, z0); cel.max.set(x1, y1, z1);
+    if (M) for (const a of M) { const r = rzadki(a); cel.expandByPoint(Q.addVectors(cel.min, r.min)); cel.expandByPoint(Q.addVectors(cel.max, r.max)); }
+    return true;
+  };
+  if (!P.__szybkie) { P.__szybkie = true;
+    P.computeBoundingBox = function (this: THREE.BufferGeometry) { if (!this.attributes.position || !pudlo(this, B)) return box.call(this); (this.boundingBox ??= new THREE.Box3()).copy(B); };
+    P.computeBoundingSphere = function (this: THREE.BufferGeometry) {
+      if (!this.attributes.position || !pudlo(this, B)) return kula.call(this); const S = (this.boundingSphere ??= new THREE.Sphere()), c = B.getCenter(S.center), cx = c.x, cy = c.y, cz = c.z, { D, s, o, dz, n } = widok(this.attributes.position as Atr); let r2 = 0;
+      for (let i = 0, k = o; i < n; i++, k += s) { const x = cx - D[k] / dz, y = cy - D[k + 1] / dz, z = cz - D[k + 2] / dz, d = x * x + y * y + z * z; if (d > r2) r2 = d; }
+      for (const a of (this.morphAttributes.position ?? []) as Atr[]) { const { nr, d: R, dz: e } = rzadki(a); for (let q = 0; q < nr.length; q++) { const k = o + nr[q] * s, x = cx - (R[q * 3] / e + D[k] / dz), y = cy - (R[q * 3 + 1] / e + D[k + 1] / dz), z = cz - (R[q * 3 + 2] / e + D[k + 2] / dz), d = x * x + y * y + z * z; if (d > r2) r2 = d; } }
+      S.radius = Math.sqrt(r2);
+    }; } }
+
+/** Kopia położeń (Float32) z atrybutu dowolnego rodzaju. */
+export function kopiaPolozen(a: Atr): Float32Array { const { D, s, o, dz, n } = widok(a); if (D instanceof Float32Array && s === 3 && !o && dz === 1) return D.slice(0, n * 3); const w = new Float32Array(n * 3); for (let i = 0, k = o; i < n; i++, k += s) { w[i * 3] = D[k] / dz; w[i * 3 + 1] = D[k + 1] / dz; w[i * 3 + 2] = D[k + 2] / dz; } return w; }
+/** cel += waga · morf (kolejność i zaokrąglenia jak w pętli po wszystkich wierzchołkach). */
+export function dodajMorf(cel: Float32Array | Float64Array, a: Atr, w: number): void { const { nr, d, dz } = rzadki(a); for (let q = 0, k = 0; q < nr.length; q++, k += 3) { const i = nr[q] * 3; cel[i] += w * (d[k] / dz); cel[i + 1] += w * (d[k + 1] / dz); cel[i + 2] += w * (d[k + 2] / dz); } }
+
+// ——— 3. kształt osoby wpisany w siatkę (lodKsztalt.wypalona) ———
+export function wypalonaSzybko(geo: THREE.BufferGeometry, mp: Atr[], wagi: readonly number[]): THREE.BufferGeometry {
+  const P = geo.getAttribute("position") as Atr, d = kopiaPolozen(P), rel = geo.morphTargetsRelative; let suma = 0;
+  for (let j = 0; j < mp.length; j++) { const w = wagi[j] ?? 0; if (Math.abs(w) < 1e-5) continue; suma += w; dodajMorf(d, mp[j], w); }
+  if (!rel && suma) { const { D, s, o, dz, n } = widok(P); for (let i = 0, k = o; i < n; i++, k += s) { d[i * 3] -= suma * (D[k] / dz); d[i * 3 + 1] -= suma * (D[k + 1] / dz); d[i * 3 + 2] -= suma * (D[k + 2] / dz); } }
+  const h = new THREE.BufferGeometry(); for (const k of Object.keys(geo.attributes)) h.setAttribute(k, geo.attributes[k]);
+  h.setAttribute("position", new THREE.BufferAttribute(d, 3)); h.setIndex(geo.getIndex()); h.userData = geo.userData; h.boundingSphere = geo.boundingSphere; h.name = geo.name; for (const gr of geo.groups) h.addGroup(gr.start, gr.count, gr.materialIndex);
+  return h;
+}
+
+// ——— 4. światło z kształtu osoby (ksztaltTwarzy4k.normalneOsoby): tylko trójkąty głowy i szyi, wspólne dane siatki raz na model ———
+interface Normalna { I: Tab; ile: number; w: number; rep: Int32Array; n0: Float32Array; tr: Uint32Array; wg: Float64Array; nr: Uint32Array }
+const NORM = new WeakMap<object, Normalna>(), stopien = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+function normalneTrojkatow(X: Float32Array, I: Tab, tr: Uint32Array, rep: Int32Array, nr: Uint32Array): Float32Array {
+  const N = new Float32Array(X.length); for (let q = 0; q < tr.length; q++) { const t = tr[q], i = I[t], j = I[t + 1], k = I[t + 2], a = i * 3, b = j * 3, c = k * 3, ux = X[b] - X[a], uy = X[b + 1] - X[a + 1], uz = X[b + 2] - X[a + 2], vx = X[c] - X[a], vy = X[c + 1] - X[a + 1], vz = X[c + 2] - X[a + 2], nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    let r = rep[i] * 3; N[r] += nx; N[r + 1] += ny; N[r + 2] += nz; r = rep[j] * 3; N[r] += nx; N[r + 1] += ny; N[r + 2] += nz; r = rep[k] * 3; N[r] += nx; N[r + 1] += ny; N[r + 2] += nz; }
+  for (let q = 0; q < nr.length; q++) { const i = nr[q]; if (rep[i] !== i) continue; const k = i * 3, l = Math.hypot(N[k], N[k + 1], N[k + 2]) || 1; N[k] /= l; N[k + 1] /= l; N[k + 2] /= l; } for (let q = 0; q < nr.length; q++) { const i = nr[q]; if (rep[i] === i) continue; const r = rep[i] * 3, k = i * 3; N[k] = N[r]; N[k + 1] = N[r + 1]; N[k + 2] = N[r + 2]; } return N;
+}
+/** Klucz → numer pierwszego wierzchołka w tym samym miejscu (bez tekstów: 21 bitów na oś). */
+function zespawane(X: Float32Array, ile: number, sk: number): Int32Array {
+  const rep = new Int32Array(ile), mp = new Map<number, Map<number, number>>(); for (let i = 0; i < ile; i++) { const a = Math.round(X[i * 3] * sk), b = Math.round(X[i * 3 + 1] * sk), c = Math.round(X[i * 3 + 2] * sk), k = (a + 2097152) * 4194304 + (b + 2097152); let m = mp.get(k); if (!m) mp.set(k, (m = new Map())); const j = m.get(c); if (j === undefined) m.set(c, i); rep[i] = j ?? i; } return rep;
+}
+export function normalneOsobySzybko(g: THREE.BufferGeometry, wagi: readonly number[], pomin?: ReadonlySet<number>): Float32Array | null {
+  const P = g.getAttribute("position") as Atr, N = g.getAttribute("normal") as Atr | undefined, M = g.morphAttributes.position as Atr[] | undefined, I = g.getIndex()?.array as Tab | undefined; if (!N || !M?.length || !I) return null; const akt: number[] = []; for (let j = 0; j < M.length; j++) if (!(Math.abs(wagi[j] ?? 0) < 1e-4) && !pomin?.has(j)) akt.push(j); if (!akt.length) return null;
+  const ile = P.count, X = kopiaPolozen(P), kl = (P as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute ? P : (P as THREE.BufferAttribute).array; let b = NORM.get(kl as object);
+  if (!b || b.I !== I || b.ile !== ile || b.w !== wersja(P)) { const rep = zespawane(X, ile, 1e5), wg = new Float64Array(ile), nr: number[] = [], tr: number[] = []; for (let i = 0; i < ile; i++) { wg[i] = stopien(1.5, 1.57, X[i * 3 + 1]); if (wg[i] > 0) nr.push(i); } for (let t = 0; t + 2 < I.length; t += 3) if (wg[I[t]] > 0 || wg[I[t + 1]] > 0 || wg[I[t + 2]] > 0 || wg[rep[I[t]]] > 0 || wg[rep[I[t + 1]]] > 0 || wg[rep[I[t + 2]]] > 0) tr.push(t);
+    const T = Uint32Array.from(tr), Q = Uint32Array.from(nr); b = { I, ile, w: wersja(P), rep, tr: T, wg, nr: Q, n0: normalneTrojkatow(X, I, T, rep, Q) }; NORM.set(kl as object, b); }
+  for (const j of akt) dodajMorf(X, M[j], wagi[j]);
+  const n1 = normalneTrojkatow(X, I, b.tr, b.rep, b.nr), o = new Float32Array(ile * 3), { D, s, o: of, dz } = widok(N), n0 = b.n0, wg = b.wg;
+  for (let i = 0, q = of; i < ile; i++, q += s) { const k = i * 3, w = wg[i], x = D[q] / dz + (w ? (n1[k] - n0[k]) * w : 0), y = D[q + 1] / dz + (w ? (n1[k + 1] - n0[k + 1]) * w : 0), z = D[q + 2] / dz + (w ? (n1[k + 2] - n0[k + 2]) * w : 0), l = Math.hypot(x, y, z) || 1; o[k] = x / l; o[k + 1] = y / l; o[k + 2] = z / l; } return o;
+}
+
+// ——— 5. głowa dla kart włosów (wlosyModelu.glowaKart4k): trójkąty głowy i barków wybrane raz na siatkę, osobie zostaje samo przesunięcie morfów ———
+export interface GlowaKart { base: Float32Array; nBaza: Float32Array; idx: Uint16Array; nSk: number; /** każdy punkt użyty, w kolejności pierwszego wystąpienia w `idx` */ poKolei?: true }
+interface CzescGlowy { I: Tab; w: number; v: Uint32Array; lok: Int32Array; ind: Uint32Array; nor: Float64Array; baza: Float64Array }
+const GLOWA = new WeakMap<object, CzescGlowy>(), RAZEM = new WeakMap<object, WeakMap<object, { nBaza: Float32Array; idx: Uint16Array }>>(), BEZ = {};
+function czescGlowy(g: THREE.BufferGeometry, T: THREE.Vector3, S: number): CzescGlowy | null {
+  const P = g.getAttribute("position") as Atr | undefined, N = g.getAttribute("normal") as Atr | undefined, I = g.getIndex()?.array as Tab | undefined; if (!P || !N || !I) return null; const z = GLOWA.get(P); if (z && z.I === I && z.w === wersja(P)) return z;
+  const p = widok(P), n = widok(N), X = (v: number, c: number) => p.D[p.o + v * p.s + c] / p.dz, lok = new Int32Array(p.n).fill(-1), v: number[] = [], ind: number[] = []; for (let t = 0; t < I.length; t += 3) { const a = I[t], b = I[t + 1], c = I[t + 2], yc = (X(a, 1) + X(b, 1) + X(c, 1)) / 3; if ((yc - T.y) * S < -0.26) continue; for (const q of [a, b, c]) { if (lok[q] < 0) { lok[q] = v.length; v.push(q); } ind.push(lok[q]); } }
+  const nor = new Float64Array(v.length * 3), baza = new Float64Array(v.length * 3); v.forEach((q, i) => { for (let c = 0; c < 3; c++) { nor[i * 3 + c] = n.D[n.o + q * n.s + c] / n.dz; baza[i * 3 + c] = X(q, c); } });
+  const w: CzescGlowy = { I, w: wersja(P), v: Uint32Array.from(v), lok, ind: Uint32Array.from(ind), nor, baza }; GLOWA.set(P, w); return w;
+}
+export function glowaKartSzybko(skora: THREE.Mesh, kosz: THREE.Mesh | undefined, wagi: readonly number[] | undefined, T: THREE.Vector3, S: number): GlowaKart | null {
+  const a = czescGlowy(skora.geometry, T, S), b = kosz ? czescGlowy(kosz.geometry, T, S) : null, nA = a ? a.v.length : 0, nB = b ? b.v.length : 0, ile = (a ? a.ind.length : 0) + (b ? b.ind.length : 0); if (!ile || nA + nB > 65535) return null;
+  const base = new Float32Array((nA + nB) * 3), M = wagi ? (skora.geometry.morphAttributes.position as Atr[] | undefined) : undefined;
+  if (a) { const X = a.baza.slice(), { lok } = a; if (M && wagi) for (let j = 0; j < M.length; j++) { const f = wagi[j]; if (!f) continue; const { nr, d, dz } = rzadki(M[j]); for (let q = 0; q < nr.length; q++) { const l = lok[nr[q]]; if (l < 0) continue; const k = l * 3; X[k] += (d[q * 3] / dz) * f; X[k + 1] += (d[q * 3 + 1] / dz) * f; X[k + 2] += (d[q * 3 + 2] / dz) * f; } }
+    for (let i = 0; i < nA; i++) { base[i * 3] = (X[i * 3] - T.x) * S; base[i * 3 + 1] = (X[i * 3 + 1] - T.y) * S; base[i * 3 + 2] = (X[i * 3 + 2] - T.z) * S; } }
+  if (b) for (let i = 0; i < nB; i++) { const k = (nA + i) * 3; base[k] = (b.baza[i * 3] - T.x) * S; base[k + 1] = (b.baza[i * 3 + 1] - T.y) * S; base[k + 2] = (b.baza[i * 3 + 2] - T.z) * S; }
+  let m = RAZEM.get(a ?? BEZ); if (!m) RAZEM.set(a ?? BEZ, (m = new WeakMap())); let r = m.get(b ?? BEZ);
+  if (!r) { const nBaza = new Float32Array((nA + nB) * 3), idx = new Uint16Array(ile); if (a) { nBaza.set(a.nor, 0); idx.set(a.ind, 0); } if (b) { nBaza.set(b.nor, nA * 3); const o = a ? a.ind.length : 0; for (let i = 0; i < b.ind.length; i++) idx[o + i] = nA + b.ind[i]; } r = { nBaza, idx }; m.set(b ?? BEZ, r); }
+  return { base, nBaza: r.nBaza, idx: r.idx, nSk: ile, poKolei: true };
+}
+
+// ——— 6. bryły odzieży w kształcie osoby (odziez3d.geometriaOdziezy): przesunięcie wierzchołka ciała liczone raz, a nie dla każdego przyszytego punktu osobno ———
+/** Suma przesunięć ciała osoby (wagi · morfy) w wierzchołkach siatki; `prog` — najmniejsza waga brana pod uwagę. */
+export function przesuniecieOsoby(g: THREE.BufferGeometry, wagi: readonly number[], prog = 1e-3): Float64Array | null {
+  const M = g.morphAttributes.position as Atr[] | undefined, P = g.getAttribute("position") as Atr; if (!M?.length) return null; const S = new Float64Array(P.count * 3), v = widok(P);
+  for (let j = 0; j < M.length; j++) { const f = wagi[j] ?? 0; if (!(Math.abs(f) > prog)) continue; if (g.morphTargetsRelative) dodajMorf(S, M[j], f); else { const m = widok(M[j]); for (let i = 0; i < Math.min(m.n, v.n); i++) for (let c = 0; c < 3; c++) S[i * 3 + c] += f * (m.D[m.o + i * m.s + c] / m.dz - v.D[v.o + i * v.s + c] / v.dz); } }
+  return S;
+}
+
+// ——— 7. punkty siatki w pozie (getVertexPosition i applyBoneTransform całej części naraz) — widzowie z bliska i ludzie z upieczoną pozą ———
+export class CzytnikPozy {
+  private readonly P: Widok; private readonly przes: Float64Array | null; private readonly kosc: (Float64Array | undefined)[] = []; private readonly I: Widok | null; private readonly W: Widok | null; private readonly sk: THREE.SkinnedMesh | null; private readonly V = new THREE.Vector3(); private readonly B = new THREE.Vector3(); private readonly M = new THREE.Matrix4();
+  constructor(readonly m: THREE.Mesh) {
+    const g = m.geometry, MP = g.morphAttributes.position as Atr[] | undefined, w = m.morphTargetInfluences; this.P = widok(g.getAttribute("position") as Atr); this.sk = (m as THREE.SkinnedMesh).isSkinnedMesh ? (m as THREE.SkinnedMesh) : null; this.I = this.sk ? widok(g.getAttribute("skinIndex") as Atr) : null; this.W = this.sk ? widok(g.getAttribute("skinWeight") as Atr) : null;
+    this.przes = MP?.length && w ? przesuniecieOsoby(g, w, 0) : null;
+  }
+  /** bieżące kości (po ustawieniu pozy); wołać przed odczytem */ poza(): this { this.kosc.length = 0; return this; }
+  /** punkt w pozie, w układzie siatki — jak Mesh/SkinnedMesh.getVertexPosition */ pozycja(i: number, cel: THREE.Vector3): THREE.Vector3 { const { P, przes } = this, k = P.o + i * P.s; cel.set(P.D[k] / P.dz, P.D[k + 1] / P.dz, P.D[k + 2] / P.dz); if (przes) { cel.x += przes[i * 3]; cel.y += przes[i * 3 + 1]; cel.z += przes[i * 3 + 2]; } return this.sk ? this.kosci(i, cel) : cel; }
+  /** jak SkinnedMesh.applyBoneTransform */ kosci(i: number, v: THREE.Vector3): THREE.Vector3 {
+    const { sk, I, W, V, B } = this; if (!sk || !I || !W) return v; B.copy(v).applyMatrix4(sk.bindMatrix); let x = 0, y = 0, z = 0;
+    for (let c = 0; c < 4; c++) { const w = W.D[W.o + i * W.s + c] / W.dz; if (w === 0) continue; const b = I.D[I.o + i * I.s + c]; let e = this.kosc[b]; if (!e) e = this.kosc[b] = Float64Array.from(this.M.multiplyMatrices(sk.skeleton.bones[b].matrixWorld, sk.skeleton.boneInverses[b]).elements);
+      const q = 1 / (e[3] * B.x + e[7] * B.y + e[11] * B.z + e[15]); x += (e[0] * B.x + e[4] * B.y + e[8] * B.z + e[12]) * q * w; y += (e[1] * B.x + e[5] * B.y + e[9] * B.z + e[13]) * q * w; z += (e[2] * B.x + e[6] * B.y + e[10] * B.z + e[14]) * q * w; }
+    return v.copy(V.set(x, y, z)).applyMatrix4(sk.bindMatrixInverse);
+  }
+}

@@ -13,6 +13,7 @@ import type { MeczLive } from "../../../../src/engine/meczNaZywo";
 import type { StanGry } from "../../../../src/engine/types";
 import { zacznijPrzedmecz } from "../../../../src/ui/mecz3d/przedmecz/flaga";
 import { uzyjRamy } from "./rama";
+import { zaslonaSkladow } from "./dobudowa";
 
 /** Etapy budowy sceny (MeczGrany3D: `faza`) i jaka część pracy jest za nami — z pomiaru startu na profilu telefonu. */
 const ETAPY: Record<string, [number, string]> = { start: [0.04, "Wczytuję mecz"], modele: [0.18, "Zawodnicy wychodzą z szatni"], renderer: [0.24, "Kamery na stanowiska"], stadion: [0.52, "Stadion i trybuny"], postacie: [0.74, "Drużyny w tunelu"], sedziowie: [0.8, "Sędziowie sprawdzają siatki"], shadery: [0.96, "Światła na murawę"] };
@@ -31,6 +32,7 @@ export const ekranSkladow = {
   },
 };
 export const grajMecz = () => puszcza?.();
+zaslonaSkladow(() => stan.widac && !stan.ruszyl);
 const uzyjStanu = () => useSyncExternalStore((f) => { sluchacze.add(f); return () => { sluchacze.delete(f); }; }, () => stan, () => stan);
 /** Start meczu z przycisku „Graj” zamiast osobnego napisu „Rozpocznij mecz”; `children` — dawny przycisk, gdy ekranu składów nie ma (np. wyłączony przedmecz). */
 export function StartZeSkladow({ graj, children }: { graj: () => void; children?: React.ReactNode }) {
