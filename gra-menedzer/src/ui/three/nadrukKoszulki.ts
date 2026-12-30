@@ -57,7 +57,7 @@ export function nowyNadruk(o: { lekka?: boolean; /** numer z przodu koszulki: ś
       const pisz = (t: string, wzor: string, z: { y: number; wys: number; maxSzer: number }, grub: number) => { const { H, dy } = miara(g, wzor, p.kroj, z.wys * s), yy = y(z.y) + dy, maxW = z.maxSzer * s;
         if (p.obwodka) tekstKrojem(g, t, x, yy, H, p.kroj, "#00ff00", { obw: "#00ff00", grubObw: grub, maxW });
         g.globalCompositeOperation = "lighter"; tekstKrojem(g, t, x, yy, H, p.kroj, "#ff0000", { maxW }); g.globalCompositeOperation = "source-over"; };
-      if (p.nazwisko?.trim()) pisz(p.nazwisko.trim().toLocaleUpperCase("pl-PL").slice(0, 16), "E", N.nazwisko, 0.12);
+      if (p.nazwisko?.trim()) pisz(p.nazwisko.trim().toLocaleUpperCase("pl-PL"), "E", N.nazwisko, 0.12);
       if (p.tasma) { g.globalCompositeOperation = "lighter"; p.tasma(g, x, y(N.numer.y), N.numer.wys * s); g.globalCompositeOperation = "source-over"; } else pisz(String(p.nr), "0", N.numer, 0.06);
       const D = g.getImageData(0, 0, W, Hp).data, M = tex.image.data as unknown as Uint8Array; for (let i = 0, j = 0; i < D.length; i += 4) { M[j++] = D[i]; M[j++] = D[i + 1]; }
       c.width = c.height = 0; tex.needsUpdate = true; kolorNadruku(n.kolor, p.kolor); if (p.obwodka) kolorNadruku(n.obwodka, p.obwodka);
