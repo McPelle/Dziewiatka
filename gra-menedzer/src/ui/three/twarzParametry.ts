@@ -120,7 +120,7 @@ const WYRAZ: Record<string, [number, number?]> = {
   oczy_glab: [1.4], oczy_wiel: [1.15], uszy_wiel: [1.15, -0.2], uszy_odst: [2.0], usta_szer: [1.35, 0.05], usta_gorna: [1.9, -0.22], usta_dolna: [1.8, -0.3], usta_kaciki: [1.2, 0.36], szyja: [0.8, -0.45],
 };
 /** [morf, strona, próg, ile zostaje za progiem] */
-const SPOKOJ: [string, 1 | -1, number, number][] = [["usta_kaciki", -1, 0.24, 0.3], ["usta_kaciki", 1, 0.44, 0.5], ["brwi_kat", -1, 0, 0.38], ["policzki", -1, -0.1, 0.5], ["pol_zapad", 1, 0.25, 0.6], ["usta_dolna", 1, 0.5, 0.5], ["usta_gorna", 1, 0.55, 0.5], ["oczy_powieka", 1, 0.22, 0.6]];
+const SPOKOJ: [string, 1 | -1, number, number][] = [["usta_kaciki", -1, 0.24, 0.3], ["usta_kaciki", 1, 0.44, 0.5], ["brwi_kat", -1, 0, 0.38], ["policzki", -1, -0.1, 0.5], ["pol_zapad", 1, 0.25, 0.6], ["usta_dolna", 1, 0.3, 0.45], ["usta_gorna", 1, 0.55, 0.5], ["oczy_powieka", 1, 0.22, 0.6]];
 /** Kobieta: morf „kobieta” modelu zbliżał oczy (26,7 mm między kącikami zamiast 31,4), zwężał żuchwę i obniżał brwi do 10 mm nad źrenicą — przesunięcia z pomiaru (miaryTwarzy.ts: PMC6714104, ANSUR II kobiety do 34 lat). */
 const KOBIECE: [string, number][] = [["nos_szer", 0.06], ["nos_dl", 0.10], ["nos_wysun", -0.16], ["nos_skrzydla", -0.34], ["nos_garb", 0.08], ["nos_luk", 0.12], ["usta_gorna", 0.10], ["usta_dolna", 0.02], ["usta_szer", -0.1], ["oczy_wiel", 0.34], ["oczy_rozstaw", 0.50], ["brwi_wys", 1.30], ["broda_dolek", -0.3], ["brwi_luk", 0.05], ["czolo_wys", -0.24], ["broda_szer", -0.05], ["szczeka", 0.42], ["broda_dl", 0.06], ["pol_zapad", -0.15]];
 /** Twarz ustawiona ręcznie (suwaki edytora) albo wzorzec realnej osoby — bez wzmacniania rysów. */
@@ -140,7 +140,7 @@ function cechyBryly(p: ParametryTwarzy): Record<string, number> {
   if (t1) w[t1] = s1; if (t2) w[t2] = s2;
   w.nos_grzb = clamp(N() * (K ? 0.3 : 0.5) - (K ? 0.05 : 0), K ? -0.55 : -1, 1.1); /* kobieta: wąski grzbiet daje już morf płci — razem z nim nos robił się „strzałką” */ const krzywy = N(); w.nos_krzywy = p.blizna === 3 ? (krzywy < 0 ? -1 : 1) * clamp(0.6 + Math.abs(krzywy) * 0.3, 0, 1.1) : clamp(krzywy * (R() < 0.25 ? 0.55 : 0.2), -0.9, 0.9);
   w.luk_brwi = clamp(N() * 0.42 - (K ? 0.6 : 0.12), -1, 0.9); w.powieka_fald = clamp(N() * 0.5 + ss(42, 75, p.wiek) * 0.6 + (p.morfy.azja ?? 0) * 0.4, -0.9, 1.2); w.powieki4k = clamp(1 + N() * 0.22 - (K ? 0.1 : 0) - ss(50, 85, p.wiek) * 0.45, 0.35, 1.5);
-  w.usta_luk = clamp(N() * 0.5 + 0.2, -0.8, 1.2); w.usta_wysun = clamp(N() * (K ? 0.28 : 0.45) + (p.morfy.afryka ?? 0) * (K ? 0.1 : 0.25) - (K ? 0.15 : 0), -1, 1.1); w.asym_twarz = clamp(N() * 0.42, -1, 1);
+  w.usta_luk = clamp(N() * 0.5 + 0.2, -0.8, 1.2); { const u = clamp(N() * (K ? 0.28 : 0.45) + (p.morfy.afryka ?? 0) * (K ? 0.1 : 0.25) - (K ? 0.15 : 0), -1, 1.1); w.usta_wysun = u > 0.3 ? 0.3 + (u - 0.3) * 0.4 : u; } /* bardzo wysunięte wargi: u ludzi rzadko ponad 2,5 mm */ w.asym_twarz = clamp(N() * 0.42, -1, 1);
   w.ucho_platek = clamp(N() * 0.6, -1.1, 1.3); w.ucho_gora = clamp(N() * 0.55, -1, 1.2); w.ucho_kat = clamp(N() * 0.5, -1, 1); w.ucho_szer = clamp(N() * 0.55, -1, 1.1); return w;
 }
 /** Parametry do modelu 3D: rysy wzmocnione; `wzorzec` — twarz zmierzona (realna osoba, edytor): tylko szyja. Kobiety: szczęka bez zmian, reszta o połowę słabiej. */
