@@ -69,6 +69,9 @@ function WierszEtapu({ s, z, w, wcieta, obecny }: { s: StanGry; z: Zawodnik; w: 
   const meta: string[] = [lata(w)];
   if (w.wypozyczenie) meta.push(w.z ? `wypożyczenie z ${w.z}` : "wypożyczenie");
   if (w.rez?.mecze) meta.push(`rezerwy: ${w.rez.mecze} ${odmM(w.rez.mecze)}${!br && w.rez.gole ? `, ${w.rez.gole} gol.` : ""}`);
+  // PK126: junior ma licznik seniorski 0 — mecze ligi juniorów widoczne od razu, nie dopiero po rozwinięciu
+  const jb = obecny ? juniorzyWSezonie(z, s.sezon) : null;
+  if (jb?.mecze) meta.push(`liga juniorów${jb.kat ? ` ${jb.kat}` : ""}: ${jb.mecze} ${odmM(jb.mecze)}${!br && jb.gole ? `, ${jb.gole} gol.` : ""}`);
   return (
     <View style={{ borderTopWidth: wcieta ? 0 : 1, borderTopColor: K.linia }}>
       <Pressable onPress={() => setOtw(!otw)} style={[st.wiersz, { justifyContent: "space-between", paddingVertical: 4, paddingLeft: wcieta ? 18 : 0 }]}>
