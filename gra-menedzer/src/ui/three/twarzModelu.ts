@@ -688,8 +688,9 @@ function kolorujLod(root: THREE.Object3D, p: ParametryTwarzy, kW: THREE.Color, k
   const ss = (e0: number, e1: number, x: number) => { const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
   const iris = new THREE.Color().setRGB(p.oczy[0], p.oczy[1], p.oczy[2], THREE.SRGBColorSpace), bial = new THREE.Color(0.78, 0.74, 0.7), c = new THREE.Color();
   const kWD = kW.clone().lerp(new THREE.Color(1, 1, 1), 0.015), jS = Math.min(1, (kS.r * 0.3 + kS.g * 0.6 + kS.b * 0.1) / 0.4); // połysk długich włosów z daleka (2.1.27); jasność skóry
+  root.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && m.userData.czesc === "SkoraLod") rysyLod(m, p, kW, kS); });
   root.traverse((o) => {
-    const m = o as THREE.Mesh; if (!m.isMesh) return; if (m.userData.czesc === "SkoraLod") { rysyLod(m, p, kW, kS); return; } if (m.userData.czesc !== "StrojLod") return;
+    const m = o as THREE.Mesh; if (!m.isMesh || m.userData.czesc !== "StrojLod") return;
     const P = m.geometry.getAttribute("position"), nr = m.geometry.getAttribute("_czesc"), K = m.geometry.getAttribute("color") as THREE.BufferAttribute | undefined; if (!nr || !K) return;
     if (!WLOSY_LOD.has(P as THREE.BufferAttribute)) { // bryła włosów 4 mm nad czaszką (raz na siatkę): rzadka siatka planu przecinała się ze skórą — łatki na głowie
       WLOSY_LOD.add(P as THREE.BufferAttribute); const N = m.geometry.getAttribute("normal"); for (let i = 0; i < P.count; i++) if (Math.round(nr.getX(i)) === 9) P.setXYZ(i, P.getX(i) + N.getX(i) * 0.004, P.getY(i) + N.getY(i) * 0.004, P.getZ(i) + N.getZ(i) * 0.004); P.needsUpdate = true; }
