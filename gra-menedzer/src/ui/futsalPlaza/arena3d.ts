@@ -45,7 +45,7 @@ export function planAreny(nazwa: string, ziarno: string | undefined, lekka: bool
   return planPogodySwiatla({ data: new Date(2026, 6, 15), godz: "17:00", klub: { nazwa, miasto, poziom: 4 }, pogoda: "slonce", lekka });
 }
 
-export function zbudujArene(o: { nazwa: string; dl: number; szer: number; pojemnosc: number; zapelnienie?: number; plotna?: PlotnoFP[] }, lekka: boolean, wysPiasku: (x: number, z: number) => number, PA?: ProjektAreny): { grupa: THREE.Group; miejsca: number; rzedy: number } {
+export function zbudujArene(o: { nazwa: string; dl: number; szer: number; pojemnosc: number; zapelnienie?: number; plotna?: PlotnoFP[]; kadry?: Parameters<typeof tlumFP>[7] }, lekka: boolean, wysPiasku: (x: number, z: number) => number, PA?: ProjektAreny): { grupa: THREE.Group; miejsca: number; rzedy: number } {
   const g = new THREE.Group(); g.name = "arenaFP"; const L = o.dl, S = o.szer; const r = los(hash(o.nazwa) ^ 0xbeac);
   const plan = planAreny(o.nazwa, PA?.ziarno, lekka); g.userData.planPogody = plan; // niebo rysuje scena (zbudujNiebo z planu — jak Mecz3D)
   otoczenieAreny(g, o.dl, o.szer, PA, lekka, wysPiasku, plan.slonce.kier, koloryNieba(plan)); g.userData.mgla = MGLA; // perspektywa powietrzna — scene.fog w widoku
@@ -81,7 +81,7 @@ export function zbudujArene(o: { nazwa: string; dl: number; szer: number; pojemn
       imR.name = "slupyDachu"; g.add(imR); }
   }
   { const RK = los(hash(o.nazwa) ^ 0x7c1c); const k1 = new THREE.Color().setHSL(RK(), 0.65, 0.42), k2 = RK() < 0.5 ? new THREE.Color(0xf4f4f2) : new THREE.Color().setHSL(RK(), 0.6, 0.3); // kibice — wspólny tłum 3D
-    const tl = tlumFP(miejscaK, `${o.nazwa}|arena`, `#${k1.getHexString()}`, `#${k2.getHexString()}`, o.zapelnienie ?? 0.45 + RK() * 0.45, lekka); if (tl.siatka) g.add(tl.siatka); g.userData.emocje = tl.emocje; }
+    const tl = tlumFP(miejscaK, `${o.nazwa}|arena`, `#${k1.getHexString()}`, `#${k2.getHexString()}`, o.zapelnienie ?? 0.45 + RK() * 0.45, lekka, 0.12, o.kadry); if (tl.siatka) g.add(tl.siatka); g.userData.emocje = tl.emocje; }
   // ławki (strona S, przy strefie zmian — FIFA Beach Soccer LotG, Przepis 3): wiaty wspólnego modułu (sesja 7: zbudujLawkeRezerwowych),
   // 10 miejsc na stronę (MODEL), rząd foteli 2,6 m od linii (przód wiaty 1,35 m — jak bandy ≥ 1 m); bandy stają za wiatami (zZaLawkami) — strefa zmian wolna
   const zL = S / 2 + 2.6; const uL: UkladLawek = { miejsca: 10, naOsobe: 0.58, odLinii: zL - SZ / 2 + LAWKA.zPrzod, x0Gosp: -(4 + 9 * 0.58), x0Gosc: 4 };

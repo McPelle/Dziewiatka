@@ -418,3 +418,53 @@ gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
 1293/44;Lubniewice;fanklub;B;C;gladka;2.6;gotyk;L;;;
 @Góral 1956 Żywiec
 1416/18;GÓRAL;klub;V,Z;Z;obszycie;5;;;;;
+@Karkonosze Jelenia Góra
+1290/12;KS KARKONOSZE JELENIA GÓRA;klub;B,J;N;pasy_poziom;1.0;;S0;;;B
+1290/26;WSB;grupa;G;B;gladka;1.7;pedzel;;;;
+@Górnik Wałbrzych
+1290/18;GÓRNIK WAŁBRZYCH;klub;N,B,N;C;pasy_poziom;3.6;;L;WAŁBRZYSKA UPRZEJMOŚĆ;RAZEM TWORZYMY JEDNOŚĆ;
+@Polonia-Stal Świdnica
+1290/11;POLONIA ŚWIDNICA;klub;V,B,V;C;pasy_poziom;3.6;;P;ŚWIDNICKA KULTURA OSOBISTA;SPRAWA JEST OCZYWISTA;
+@Czarni Starcza
+1271/7;czarni starcza;klub;C;B;gladka;3.1;gotyk;S6;;;
+@Moto Jelcz Oława
+1257/5;MOTO JELCZ NIGDY NIE ZGINIE;klub;V;B;gladka;6.2;;P;;;
+@Bielawianka Bielawa
+1257/6;1946;klub;N;B;gladka;2.7;;S2;;Bielawski Klub Sportowy;C
+@Rokita 1946 Brzeg Dolny
+1257/9;ROKITA;klub;N;B;gladka;3.9;;;;;
+@Flota Świnoujście
+1255/14;FLOTA ŚWINOUJŚCIE;klub;B,N;N;pasy_poziom;4.4;;L;;;B
+1255/15;WEST COAST;grupa;C;C;gladka;2.9;gotyk;S4;ZASADY SĄ TE SAME, NIE ZMIENIAJĄ SIĘ OD LAT;ODWAGA, HONOR, JEDNOŚĆ, KAŻDY ZIOMAL JEST JAK BRAT;B
+@Gwardia Koszalin
+1255/2;GWARDIA;klub;R,J;B;pasy_poziom;2.5;;;;;
+1255/22;KLUB SPORTOWY GWARDIA KOSZALIN;klub;R,B,N;C;pasy_poziom;7.5;;;;;
+1255/2;koszalińska HOŁOTA;grupa;G;B;gladka;2.8;gotyk;;;;
+@Gryf Wejherowo
+1255/8;Wejherowska Wiara;grupa;C;B;gladka;1.5;pedzel;S0;;;
+@Start Namysłów
+1286/17;START NAMYSŁÓW;klub;C,R;B;obszycie;2.4;;L;;;
+1286/26;Księstwo Namysłowskie;grupa;R,C;B;szachownica;6;gotyk;;;;C
+1286/11;FC Głuszyna;fanklub;C,R,C;B;pasy_poziom;2.1;gotyk;P;Mała Głuszyna swe serca oddała...;...dla Startu na wieki cześć i chwała!;
+1286/12;Chłopcy z Pułaskiego;grupa;C,R,C;B;pasy_poziom;5.6;gotyk;P;Przy Pułaskiego Wychowani;Zawsze Wierni i Oddani;
+1286/13;os. 1-go Maja;dzielnica;C,R,C;B;pasy_poziom;3.6;gotyk;L;Nasza droga nigdy się nie skończy,;a kto odejdzie na zawsze będzie sam!;
+@Lotnik Twardogóra
+1234/2;Lotnik Twardogóra;klub;R,N;B;szachownica;2.9;;P;;;
+@Polonia Bystrzyca Kłodzka
+1225/2;POLONIA BYSTRZYCA;klub;N,R;B;szachownica;2.5;;S7;;;
+@Ruch Radzionków
+1266/10;BYTOM PÓŁNOC;klub;G,Z,G;G;pasy_poziom;7;;S5;;;B
+@Szombierki Bytom
+1266/18;SZOMBRY;klub;C;B;gladka;4.8;;L;;;V
+1266/6;Duma Dzielnicy;haslo;V,B;C;szachownica;7.5;pedzel;;;;B
+@KKS Koluszki
+1221/18;KS KOLUSZKI;klub;B,N,R,B,N,R;C;pasy_pion;9;;;;;B
+1221/5;ULTRAS KKS;grupa;N,R;B;pol_pion;4.6;;;;;
+1221/24;NB 03;ekipa;C;B;gladka;1.9;gotyk;;NALEWCZI BOYS'03;ULTRAS KKS KOLUSZKI;
+@Odra Ścinawa
+1219/0;ODRA;klub;R,N;B;pasy_poziom;2.0;;L;;Ścinawa;
+@Stal Chocianów
+1219/9;STAL;klub;Z,B,Z;N;pasy_poziom;3.6;;S2;;;
+1219/0;STAL;klub;B,Z,N;B;pasy_poziom;2.0;;P;;Chocianów;N
+@Sparta Rudna
+1219/8;SPARTA RUDNA;klub;C,R;B;pol_pion;2.3;;S6;;;
