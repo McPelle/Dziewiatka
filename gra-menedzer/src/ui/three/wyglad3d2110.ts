@@ -104,16 +104,17 @@ function mat(kolor: string, lekka: boolean, o: { szorstkosc?: number; przezr?: n
 const KOLOR_PLASTRA: Record<PlasterNosa, [string, number]> = { bezowy: ["#d9b48f", 1], czarny: ["#1b1b1d", 1], przezroczysty: ["#e8e2d8", 0.45] };
 export function plasterNaNosie(rig: Rig, rodzaj: PlasterNosa, lekka: boolean) {
   const g = glowaRig(rig); if (!g?.nos) return;
-  // pasek „psia kość” 4,6 × 1,2 cm wygięty na grzbiecie nosa, ~1,8 cm nad czubkiem
-  const geo = new THREE.PlaneGeometry(0.046, 0.012, 12, 2); const p = geo.getAttribute("position");
-  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); const w = Math.abs(x) / 0.023; p.setY(i, y * (0.75 + 0.45 * w * w)); p.setZ(i, -(x * x) * 26); }
+  // pasek „psia kość” 5,2 × 1,4 cm przyklejony do skóry: każdy punkt leży na nosie tej osoby (dotąd stały łuk na stałej wysokości — odstawał od wąskiego nosa i siedział między oczami)
+  const sk = czesciSiatki(rig, ["Skora"])[0], P = pozycjeZMorfami(sk), I = sk.geometry.getIndex()!.array, y0 = g.nos.y + 0.0165, T: number[] = [];
+  for (let t = 0; t + 2 < I.length; t += 3) { let ok = true; for (let k = 0; k < 3 && ok; k++) { const v = I[t + k]; ok = Math.abs(P.getX(v) - g.nos.x) < 0.045 && Math.abs(P.getY(v) - y0) < 0.03 && P.getZ(v) > g.nos.z - 0.06; } if (ok) T.push(t); }
+  const naSkorze = (x: number, y: number): number => { let z = -9; for (const t of T) { const a = I[t], b = I[t + 1], c = I[t + 2], ax = P.getX(a), ay = P.getY(a), bx = P.getX(b), by = P.getY(b), cx = P.getX(c), cy = P.getY(c), d = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy); if (Math.abs(d) < 1e-12) continue; const u = ((by - cy) * (x - cx) + (cx - bx) * (y - cy)) / d, v = ((cy - ay) * (x - cx) + (ax - cx) * (y - cy)) / d; if (u < -1e-4 || v < -1e-4 || u + v > 1.0001) continue; z = Math.max(z, u * P.getZ(a) + v * P.getZ(b) + (1 - u - v) * P.getZ(c)); } return z; };
+  const geo = new THREE.PlaneGeometry(0.052, 0.014, 26, 5), p = geo.getAttribute("position"), zs = naSkorze(g.nos.x, y0), L = [0]; for (let i = 1; i <= 52; i++) { const x = i * 0.0005, dz = naSkorze(g.nos.x + x, y0) - naSkorze(g.nos.x + x - 0.0005, y0); L.push(L[i - 1] + Math.hypot(0.0005, Number.isFinite(dz) && Math.abs(dz) < 0.02 ? dz : 0)); } // długość paska mierzona po skórze
+  const xDla = (s: number): number => { let i = 0; while (i < 51 && L[i + 1] < s) i++; return (i + Math.min(1, (s - L[i]) / Math.max(1e-6, L[i + 1] - L[i]))) * 0.0005; };
+  for (let i = 0; i < p.count; i++) { const s0 = p.getX(i), w = Math.abs(s0) / 0.026, x = Math.sign(s0) * xDla(Math.abs(s0)), y = p.getY(i) * (0.74 + 0.46 * w * w) * (1 - 0.35 * Math.max(0, w - 0.86) / 0.14) - 0.004 * w * w, z = naSkorze(g.nos.x + x, y0 + y); p.setXYZ(i, x, y, (z > -8 ? z : zs) - zs + 0.0007); }
   geo.computeVertexNormals();
   const [k, a] = KOLOR_PLASTRA[rodzaj];
   const m = new THREE.Mesh(geo, mat(k, lekka, { szorstkosc: rodzaj === "przezroczysty" ? 0.25 : 0.8, przezr: a }));
-  // grzbiet nosa ~2,6 cm nad czubkiem: z = najbardziej wysunięta skóra na tej wysokości przy osi twarzy
-  const sk = czesciSiatki(rig, ["Skora"])[0], P = pozycjeZMorfami(sk), y = g.nos.y + 0.026; let zg = g.nos.z - 0.02;
-  for (let i = 0; i < P.count; i++) if (Math.abs(P.getY(i) - y) < 0.006 && Math.abs(P.getX(i) - g.nos.x) < 0.008) zg = Math.max(zg, P.getZ(i));
-  m.position.set(g.nos.x, y, zg + 0.0022); m.rotation.x = -0.42; m.scale.setScalar(0.85); m.renderOrder = 2;
+  m.position.set(g.nos.x, y0, zs); m.renderOrder = 2;
   przypnij(rig, rig.kosci.head, m, "plasterNosa2110");
 }
 

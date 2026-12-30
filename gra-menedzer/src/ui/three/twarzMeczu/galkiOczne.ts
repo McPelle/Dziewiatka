@@ -32,7 +32,8 @@ function daneGalki(geo: THREE.BufferGeometry): DaneGalki {
     for (let k = 0; k < mor.length; k++) { const M = mor[k]; d[s][k * 3] += M.getX(i) - (wzgl ? 0 : x); d[s][k * 3 + 1] += M.getY(i) - (wzgl ? 0 : y); d[s][k * 3 + 2] += M.getZ(i) - (wzgl ? 0 : zz); }
   }
   for (const s of [0, 1]) for (let k = 0; k < d[s].length; k++) d[s][k] /= Math.max(1, n[s]);
-  const w: DaneGalki = { c: [min[0].clone().add(max[0]).multiplyScalar(0.5), min[1].clone().add(max[1]).multiplyScalar(0.5)], d };
+  const sr = (s: 0 | 1) => { const v = min[s].clone().add(max[s]).multiplyScalar(0.5); v.z = max[s].z - (max[s].x - min[s].x) / 2; return v; }; // siatka to przednia część kuli: środek z promienia (z połowy głębokości wychodził 5 mm za blisko i gałka przy patrzeniu w bok wysuwała się z oczodołu)
+  const w: DaneGalki = { c: [sr(0), sr(1)], d };
   daneGeometrii.set(geo, w); return w;
 }
 

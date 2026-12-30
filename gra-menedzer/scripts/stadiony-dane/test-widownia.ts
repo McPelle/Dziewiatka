@@ -22,7 +22,7 @@ for(const nazwa of ["Lech Poznań","Lechia Gdańsk","Arka Gdynia","Legia Warszaw
  for(const lekka of [true,false]){
  const tr=zbudujTrybuny(ks,klub.pojemnosc,new THREE.MeshBasicMaterial(),{lekka,snieg:false,kol1:"#333",kol2:"#aaa",y0:1.2},7);
  const z=tr.miejsca, n=z.reduce((a,m)=>a+(m.dolne.length+m.gorne.length)/3,0);
- const limit=lekka?9000:22000;
+ const limit=lekka?9000:22000; /* zachowanie przy limicie mniejszym niż widownia (dawne limity profili); dziś profile mieszczą komplet */
  assert(n>0);
  function plan(ile:number){
    let seed=7;

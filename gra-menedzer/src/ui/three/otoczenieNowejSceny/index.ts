@@ -32,9 +32,12 @@ import { akcjeKibicow } from "../otoczenieMeczu/akcjeKibicow";
 import type { OprawaGen } from "../../../engine/generatorKibicow/typy";
 import { pozycjeRac, stworzRace, type Race } from "../zasoby/race";
 import { zwolnijScene } from "../sprzatanie";
+import { teksturaNadrukow } from "../zasoby/ubiorKibicow";
+import { krotka } from "../../../engine/generatorKibicow/tekst";
+import type { Klub } from "../../../engine/types";
 import { listyZOdleglosci } from "../lzejszaOdziez";
 import { kibiceZBliska } from "../kibiceZBliska";
-import { beben, daneMeczu, ludzieOtoczenia } from "./ludzie";
+import { beben, daneMeczu, herbKlubu, ludzieOtoczenia } from "./ludzie";
 import "./gps"; // 2.1.26: kamizelka GPS zawodników (hak postaci — jak Mecz3D)
 
 /** flag widocznych na najniższej jakości (telefon): pierwsze z płotu młyna i barierki — jak limit profilu lekkiego */
@@ -43,19 +46,28 @@ const FLAG_LEKKO = 10;
 const KROKI_POSTACI = 20; // w tym kawałki mapy skóry przy pierwszej postaci w sesji (puste kroki ~0 ms)
 
 /** ilu kibiców naraz jest modelem zawodnika na szczeblach jakości 0–3 (telefon zwykle 2): zbliżenie na trybunę najwyżej ok. 25% cięższe od kadru meczowego */
-const LIMIT_Z_BLISKA = [6, 8, 10, 18];
+const LIMIT_Z_BLISKA = [6, 8, 10, 16];
 /** hala i plaża: trybuna jest tuż przy kamerze, bliższy model ma cały pierwszy plan */
-const LIMIT_HALA = [6, 16, 18, 18];
+const LIMIT_HALA = [6, 16, 16, 16];
 /** wysokość kadru w pikselach (próg „z bliska” dla kibiców) */
 const wysKadru = () => (typeof window === "undefined" ? 700 : window.innerHeight || 700);
+/** nazwa klubu i herb na koszulkach kibiców (tłum i kibice z bliska — wspólny uniform materiału) */
+function nadrukiKoszulek(k: KontekstOtoczenia): () => void {
+  if (typeof document === "undefined") return () => {};
+  const opis = (id: string, i: 0 | 1) => { const q = k.s.kluby[id] as Klub | undefined, f = k.druzyny?.[i]; if (q) return { tekst: krotka(q), herb: herbKlubu(q), barwy: barwyKlubu(q.nazwa) as [string, string] };
+    return { tekst: f ? krotka({ nazwa: f.nazwa.replace(/\b(futsal|beach|soccer|team|sekcja|plaża|plażowa|BSC?|FS)\b/gi, " ").replace(/\s+/g, " ").trim() || f.nazwa, miasto: f.miasto ?? "" }) : "", herb: f?.herb ?? undefined, barwy: (f ? barwyKlubu(f.nazwa) : ["#ffffff", "#222222"]) as [string, string] }; }; let t: THREE.Texture | null = null;
+  try { t = teksturaNadrukow({ dom: opis(k.m.dom.klubId, 0), gosc: opis(k.m.gosc.klubId, 1) }); } catch { return () => {}; }
+  const ust = new Set<THREE.IUniform>(); k.stadion.traverse((o) => { const u = ((o as THREE.Mesh).material as THREE.Material | undefined)?.userData?.kibic3d?.barwy?.uNadr as THREE.IUniform | undefined; if (u && !ust.has(u)) { ust.add(u); u.value = t; } }); return () => t?.dispose();
+}
 /** 2.2.0: hala i plaża — najbliżsi kibice jako model zawodnika (jak na stadionie) */
 function kibiceHali(k: KontekstOtoczenia): OtoczenieSceny | null {
   if (k.powtorkaAkcji) return null;
-  const kb = kibiceZBliska(k.stadion, k.scena, { klucz: `hala-${k.m.dom.klubId}`, lekka: k.profil === "lekki", osob: 18 }); kb.ustawLimit(LIMIT_HALA[Math.max(0, Math.min(3, k.jakosc))]); let i = 0, nrL = 0; const krok = () => { if (i < kb.kroki.length) kb.kroki[i++](); };
+  const kb = kibiceZBliska(k.stadion, k.scena, { klucz: `hala-${k.m.dom.klubId}`, lekka: k.profil === "lekki", osob: 16 }); kb.ustawLimit(LIMIT_HALA[Math.max(0, Math.min(3, k.jakosc))]); let i = 0, nrL = 0; const krok = () => { if (i < kb.kroki.length) kb.kroki[i++](); };
+  const zdejmijNadruki = nadrukiKoszulek(k);
   // bęben przed grupą dopingującą (tlumFP.userData.sektorDopingu)
   const bb = new THREE.Group(); k.scena.add(bb); k.stadion.traverse((x) => { const d = x.userData.sektorDopingu as { srodek: THREE.Vector3 } | null | undefined; if (!d) return; x.updateWorldMatrix(true, false); const p = d.srodek.clone().applyMatrix4(x.matrixWorld), b = beben([k.m.dom.klubId.length % 2 ? "#1f3f8c" : "#a8202a", "#f2f2f2"]), l = Math.hypot(p.x, p.z) || 1; b.position.set(p.x * (1 - 0.55 / l), p.y + 0.42, p.z * (1 - 0.55 / l)); b.rotation.y = Math.atan2(p.x, p.z); bb.add(b); });
   try { (globalThis as { __kibiceZBliska?: unknown }).__kibiceZBliska = kb.stan; } catch { /* diagnostyka */ }
-  return { kroki: kb.kroki.map(() => krok), klatka(_t, dt, { kamera }) { while (i < kb.kroki.length) krok(); if (nrL++ % (nrL < 240 ? 12 : 120) === 0) listyZOdleglosci(k.scena); kb.klatka(kamera, dt, wysKadru()); }, ustawJakosc(j) { kb.ustawLimit(LIMIT_HALA[Math.max(0, Math.min(3, j))]); }, zwolnij: () => { kb.zwolnij(); bb.removeFromParent(); try { zwolnijScene(bb); } catch { /* — */ } } };
+  return { kroki: kb.kroki.map(() => krok), klatka(_t, dt, { kamera }) { while (i < kb.kroki.length) krok(); if (nrL++ % (nrL < 240 ? 12 : 120) === 0) listyZOdleglosci(k.scena); kb.klatka(kamera, dt, wysKadru()); }, ustawJakosc(j) { kb.ustawLimit(LIMIT_HALA[Math.max(0, Math.min(3, j))]); }, zwolnij: () => { kb.zwolnij(); zdejmijNadruki(); bb.removeFromParent(); try { zwolnijScene(bb); } catch { /* — */ } } };
 }
 
 export function otoczenieNowejSceny(k: KontekstOtoczenia): OtoczenieSceny | null {
@@ -76,7 +88,7 @@ export function otoczenieNowejSceny(k: KontekstOtoczenia): OtoczenieSceny | null
   let interwencja: THREE.Vector3 | null = null, interwencjaT = 0;
   const kam = new THREE.Vector3();
   // 2.2.0: najbliżsi kamery kibice — ten sam model co zawodnicy (three/kibiceZBliska); dalej tłum w instancjach
-  const kbl = pusto || k.powtorkaAkcji ? null : kibiceZBliska(k.stadion, root, { klucz: d.idM, lekka: lekki, osob: k.jakosc >= 3 ? 18 : 10 });
+  const kbl = pusto || k.powtorkaAkcji ? null : kibiceZBliska(k.stadion, root, { klucz: d.idM, lekka: lekki, osob: k.jakosc >= 3 ? 16 : 10 });
   // akcje kibiców ze starej sceny: transparent, dron / balony / kukła / dach, pirotechnicy, armatka, wtargnięcie (otoczenieMeczu/akcjeKibicow)
   const akcje = akcjeKibicow(k, root, d, uFlagi); let ostZmian = m.zmianyLog?.length ?? 0;
   kbl?.ustawLimit(LIMIT_Z_BLISKA[Math.max(0, Math.min(3, k.jakosc))]);
@@ -85,12 +97,13 @@ export function otoczenieNowejSceny(k: KontekstOtoczenia): OtoczenieSceny | null
   const trybuny = k.stadion.userData.trybuny as { fala?: (s: number) => void; latarki?: (w: boolean) => void; kibiceWychodza?: (u: number) => void } | undefined;
   let rezTryb: ReturnType<typeof nowyRezyserTrybun> | null = null;
   let nrL = 0, nrKlatki = 0, jakosc: [number, boolean] | null = null, zwolnione = false;
-  let odpDzwiek = () => {};
+  let odpDzwiek = () => {}, zdejmijNadruki = () => {};
   const kroki: (() => void)[] = [
     () => { ludzie = ludzieOtoczenia(k, root, d); if (jakosc) ludzie.ustawJakosc(...jakosc); },
     // postacie z bliska (ławki, sztab, służby, media, gniazdowy) — po ~180 ms na krok; ostatni dokańcza resztę
     ...Array.from({ length: KROKI_POSTACI }, (_, i) => () => { ludzie?.zbudujPostacie(i === KROKI_POSTACI - 1 ? Infinity : 180); }),
     ...(kbl?.kroki ?? []),
+    () => { zdejmijNadruki = pusto ? () => {} : nadrukiKoszulek(k); },
     () => { const kl = { dom: k.s.kluby[m.dom.klubId], gosc: k.s.kluby[m.gosc.klubId] }; flagi = pusto ? [] : oflagujTrybuny(root, { m, DL, SZ, uFlagi, herbDom, herbGosc, obrysMlyna, sektorGosci, ...(lekki ? { maks: { plot: 8, kije: 2 } } : {}), plotna: { stadion: k.stadion, lekki, ziarno: d.idM, barwyDom: barwyKlubu(kl.dom.nazwa), barwyGosc: barwyKlubu(kl.gosc.nazwa), klubDom: kl.dom.nazwa, klubGosc: kl.gosc.nazwa, miastoDom: kl.dom.miasto, miastoGosc: kl.gosc.miasto }, naPlotna: (p) => { plotna = p; } }); if (jakosc) ustawFlagi(...jakosc); },
     ...akcje.kroki,
     () => { oprawy = oprawyMeczu(root, pusto ? [] : (m.oprawyPlan ?? []), { DL, SZ, herbDom, herbGosc, obrysMlyna, tkanina: { stadion: k.stadion, uCzas: uFlagi, noc: !!k.noc } }); },
@@ -155,7 +168,7 @@ export function otoczenieNowejSceny(k: KontekstOtoczenia): OtoczenieSceny | null
     zwolnij() {
       zwolnione = true;
       try { odpDzwiek(); } catch { /* — */ }
-      kbl?.zwolnij(); akcje.zwolnij(); ludzie?.dopnijWszystko(); root.removeFromParent(); // geometrie, materiały, tekstury, szkielety (wspólne zasoby modeli wgrają się ponownie — sprzatanie.ts)
+      zdejmijNadruki(); kbl?.zwolnij(); akcje.zwolnij(); ludzie?.dopnijWszystko(); root.removeFromParent(); // geometrie, materiały, tekstury, szkielety (wspólne zasoby modeli wgrają się ponownie — sprzatanie.ts)
       try { zwolnijScene(root); } catch { /* sprzątanie nie zatrzymuje zamknięcia sceny */ }
     },
   };
