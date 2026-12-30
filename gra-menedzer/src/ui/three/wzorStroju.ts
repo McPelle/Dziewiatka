@@ -331,7 +331,7 @@ export async function malujProjekt(p: ProjektStroju, R = 1024, plotno?: HTMLCanv
     if (ed.flagaKark) { g.fillStyle = "#ffffff"; g.fillRect(px(tyl, fx + 0.016), py(tyl, 1.6), m2p(tyl, 0.032), m2p(tyl, 0.01)); g.fillStyle = "#d4213d"; g.fillRect(px(tyl, fx + 0.016), py(tyl, 1.59), m2p(tyl, 0.032), m2p(tyl, 0.01)); }
     if (ed.napisKark) napis(tyl, ed.napisKark, ed.flagaKark ? 0.02 : 0, 1.59, 0.017, ed.flagaKark ? 0.12 : 0.15, ed.kolorKolnierza && roznica(ed.kolorKolnierza, p.baza) > 160 ? ed.kolorKolnierza : kolN, null);
   } else await nadruk(tyl, sp.kark, p.baza, 0, 1.592, 0.08, 0.022, "napis", wzorzysty);
-  if (p.numer || p.nazwisko) rysujPlecy(g, { nr: p.numer, nazwisko: p.nazwisko, kolor: kolN, kroj: p.krojNapisu, pole: wzorZPolem(p.wzor) ? p.baza : null }, (x) => px(tyl, x), (y) => py(tyl, y), m2p(tyl, 1)); // 2.2.0: przepisowa wysokość i jednolite pole na wzorach
+  if (p.numer || p.nazwisko?.trim()) rysujPlecy(g, { nr: p.numer, nazwisko: p.nazwisko, kolor: kolN, kroj: p.krojNapisu, pole: wzorZPolem(p.wzor) ? p.baza : null }, (x) => px(tyl, x), (y) => py(tyl, y), m2p(tyl, 1)); // 2.2.0: przepisowa wysokość i jednolite pole na wzorach; w meczu numer i nazwisko maluje tkanina każdej osoby (nadrukKoszulki — te same wymiary)
   await nadruk(tyl, sp.plecyGora, p.baza, 0, 1.568, 0.17, 0.026, "napis", wzorzysty);
   if (nzw.plecy) await naszywkaNa(tyl, nzw.plecy, 0, 1.568, 0.026, p.baza); // 1. Liga: sponsor rozgrywek nad nazwiskiem
   await nadruk(tyl, sp.plecyDol, p.baza, 0, 1.142, 0.2, 0.05, "napis", wzorzysty);

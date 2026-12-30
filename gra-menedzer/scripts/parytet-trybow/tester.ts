@@ -6631,7 +6631,7 @@ async function sekcja100HalaSesja3() {
       o.udzial.futsal = { dysc: "futsal", druzyna: L.druzyny[1].nazwa, ligaKey: L.key, ligaNazwa: L.nazwa, sezon: 2026, od: 0, mecze: 0, gole: 0, asysty: 0, zolte: 0, czerwone: 0, minuty: 0, oceny: 0, opuszczone: 0, zwrot: 0, zarobek: 0, mvp: 0, pauza: 1, uprawnionyOd: "2026-12-12" };
       z.uraz = undefined; z.kondycja = 90; const zb = FP.dlaczegoNieGra(s, z.id, "futsal"); const zle = zb.powody.filter((p: any) => !p.ok).map((p: any) => p.kod);
       ok(!bez.gra && bez.powody[0].kod === "druzyna" && !zb.gra && zle.includes("pauza") && zle.includes("okno") && !zle.includes("uraz"), `P150 — „dlaczego nie gra”: bez drużyny; w drużynie — ${zb.powody.filter((p: any) => !p.ok).map((p: any) => p.tekst).join("; ")}`); }
-    ok(/tag: "zimoweFP"/.test(Tz) && /swiatDnia\(s, osoby\)/.test(Dz) && /<Swiat s=\{s\} w=\{w\}/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), "H10: osobny los (zimoweFP), jeden silnik dnia, zakładka „Świat” (oba tryby)");
+    ok(/tag: "zimoweFP"/.test(Tz) && /swiatDnia\(s, osoby\)/.test(Dz) && /<Swiat (?:s=\{s\} )?w=\{w\}/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), "H10: osobny los (zimoweFP), jeden silnik dnia, zakładka „Świat” (oba tryby)");
   }
 }
 
@@ -9484,6 +9484,7 @@ async function sekcja2118Zrodlo4K() {
     { const { wczytajGlb } = await import("../silnik-ruchu/glbNode"), K3 = await import("../../src/ui/three/kolnierzSzyja3d"), M = await import("../../src/ui/three/modelPilkarza");
       const gl = await wczytajGlb(M.PILKARZ_GLB); let ko: import("three").SkinnedMesh | undefined, sk: import("three").SkinnedMesh | undefined;
       gl.scene.traverse((x) => { const m = x as import("three").SkinnedMesh; if (!m.isSkinnedMesh) return; const n = (m.material as import("three").Material).name; if (n === "Koszulka") ko ??= m; if (n === "Skora") sk ??= m; });
+      { const [k1, k2, k3, k4] = await Promise.all([import("../../src/ui/three/krojStroju"), import("../../src/ui/three/strojFaldy4k"), import("../../src/ui/three/strojGladki4k"), import("../../src/ui/three/koszulkaHD")]); k1.dopasujKrojStroju(gl.scene); k2.luznyStroj(gl.scene); k3.gladkiStroj(gl.scene); k4.przygotujKoszulke(gl.scene); } // jak w pilkarzModel.ladujModelPilkarza — kołnierz stoi na przygotowanej koszulce, nie na surowej siatce z pliku
       const sz = ko && sk ? K3.szczelinyKolnierza(ko, sk) : { skora: -1, brzeg: -1, kierunki: [] as number[], zabki: 1 };
       ok(sz.zabki < 0.0006, `kołnierz 3D: górny brzeg gładki wokół szyi (bez „ząbków”) — max odchylenie ${(sz.zabki * 1000).toFixed(2)} mm < 0,6 mm`);
       ok(sz.skora === 0 && sz.brzeg === 0, `kołnierz 3D bez szpary 360° (model gry, poza spoczynkowa): 0 wierzchołków skóry i brzegu dekoltu nad kołnierzem — skóra ${sz.skora}, brzeg ${sz.brzeg}${sz.kierunki.length ? `, kierunki ${sz.kierunki.join(",")}` : ""}`); }
@@ -9550,7 +9551,7 @@ async function sekcja2120Korki4k() {
   const { ocenaPodeszwy } = await import("../../src/engine/generatorKorkow/podeszwa");
   ok(sznurowkiWidoczne(0) && sznurowkiWidoczne(1) && !sznurowkiWidoczne(2) && sznurowkiWidoczne(3), "sznurówki 3D przy sznurowaniu z przodu i z boku (własna siatka po zewnętrznej stronie); krój „bez sznurówek” — bez poprzeczek 3D");
   const pm = czytaj("src/ui/three/pilkarzModel.ts"), k3 = czytaj("src/ui/three/korki3d.ts"), gen = czytaj("scripts/postac4k/generuj.py");
-  ok(/nazwa === "Sznurowki"/.test(pm) && /materialSznurowek\(kolorSznurowek\(kolB\.wzor\?\.sznurowki/.test(pm), "sznurówki w kolorze pary z generatora korków, inaczej kontrastowe do cholewki");
+  ok(/nazwa === "Sznurowki"/.test(pm) && /materialSznurowek\((o\.cywil && o\.ubranie \? kolB\.akcent : )?kolorSznurowek\(kolB\.wzor\?\.sznurowki/.test(pm), "sznurówki w kolorze pary z generatora korków, inaczej kontrastowe do cholewki");
   ok(/cienka \? 0\.003 : 0\.012/.test(k3) && /if \(!g\.userData\.postac4k\) nakladkaGetra/.test(k3) && /uP\.x > -0\.5 && uK4 < 0\.5/.test(k3) && /materialButa\(kolB, lekka, !!sm\.geometry\.userData\.postac4k, !!sm\.geometry\.userData\.but4k\)/.test(pm) && /if \(but4k\) return materialButa4k\(k, GLSL_ZNAK, lekka\)/.test(k3) && /podmienButy\(scena, buty, kosci/.test(k3), "kopyto 4K: cienka płyta podeszwy (~6,5 mm) z kołkami 12–14 mm (FG/SG/AG/TF), skarpeta wchodzi DO buta, marka smugą na boku (bez okrągłej plakietki)");
   ok(!/kolczyk/.test(czytaj("src/ui/three/twarzModelu.ts")) && !/kolczyk/.test(pm), "Przepis 4: model meczowy bez biżuterii (kolczyk tylko w portrecie poza boiskiem — twarz3d)");
   ok(/język: płat cholewki/.test(gen) && /sznurówki: poprzeczki na podbiciu/.test(gen) && /wcisnij/.test(gen), "generator: język nad sznurowaniem, 6 poprzeczek + kokardka, stopa w skarpecie wciśnięta pod projekt buta");
@@ -9743,7 +9744,7 @@ async function sekcja2120CzteryKariery() {
   console.log("\n162. Łatka 2.1.20 (postać 4K) — ten sam wygląd w 4 karierach: jedna ścieżka kodu (model, twarz, sylwetka, korki) bez trybu gry");
   const pliki = ["src/ui/three/postac4k/buty4k.ts", "src/ui/three/sylwetka3d.ts", "src/ui/three/twarzModelu.ts", "src/ui/three/modelPilkarza.ts"];
   ok(pliki.every((f) => !/kariera|tryb(Gry)?\b|karieraZawodnika/i.test(czytaj(f).split("\n").filter((l) => l.startsWith("import")).join("\n"))), "moduły postaci nie importują trybu ani kariery (menedżer / zawodnik / hala / plaża — ta sama postać)");
-  ok(/kolnierzWidoczny\(kolB\.wzor\?\.kroj, h0\)/.test(czytaj("src/ui/three/pilkarzModel.ts")) && /morfyCiala\(korzen, b, tluszcz/.test(czytaj("src/ui/three/sylwetka3d.ts")) && /oczyPostaci4k\(root, p, nowe, zu\)/.test(czytaj("src/ui/three/twarzModelu.ts")), "stworzModel → korki z DNA, nalozSylwetke → morfy ciała z budowy, ustawTwarz → oczy 4K — wspólne dla wszystkich scen");
+  ok(/kolnierzWidoczny\(kolB\.wzor\?\.kroj, h0(, kolB\.wzor\?\.skarpeta)?\)/.test(czytaj("src/ui/three/pilkarzModel.ts")) && /morfyCiala\(korzen, b, tluszcz/.test(czytaj("src/ui/three/sylwetka3d.ts")) && /oczyPostaci4k\(root, p, nowe, zu\)/.test(czytaj("src/ui/three/twarzModelu.ts")), "stworzModel → korki z DNA, nalozSylwetke → morfy ciała z budowy, ustawTwarz → oczy 4K — wspólne dla wszystkich scen");
   ok(/bool getrSkora = vYM > uProg && vYM <= uLajG\.w && uPod > 0\.5/.test(czytaj("src/ui/three/pilkarzModel.ts")) && /if \(getrSkora\) discard/.test(czytaj("src/ui/three/pilkarzModel.ts")) && /uPod\.greaterThan\(0\.5\)/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")), "opuszczony getr odsłania prawdziwą skórę (jedna karnacja) — WebGL i WebGPU");
 }
 

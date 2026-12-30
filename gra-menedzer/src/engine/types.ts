@@ -641,7 +641,7 @@ export interface StanGry {
   okresAIWe?: Record<string, { b: string[]; u: Record<string, string[]> }>; // generatorOkresuPrzygotowawczego/ai: wejścia planów klubów AI (kasa, UEFA) z chwili pierwszego planu
   biografieZDnia?: 1; // ui/zapis przygotujNowaGre: biografie nowej gry nadaje dzień gry, nie wczytanie
   karieryRegionalne?: 1; // ui/zapis: jednorazowe uregulowanie fikcyjnych klubów w karierach starego zapisu wykonane
-  czasSprzetu?: { sezon: number; data?: string }; // ui/zapis doZapisu: zegar sprzętu (generatorKorkow) z chwili zapisu — po wczytaniu ten sam
+  czasSprzetu?: { sezon: number; data?: string; /** 2.3.0: pary noszone dłużej niż pakiet (generatorKorkow.pamiecPar) — te same buty po wczytaniu */ pary?: Record<string, number> }; // ui/zapis doZapisu: zegar sprzętu (generatorKorkow) z chwili zapisu — po wczytaniu ten sam
   formacjeAI?: { klucz: string; m: Record<string, string> }; // rownowaga/formacjaAI: formacje trenerów AI w bieżącej kolejce (para klub>rywal)
   budzetyWe?: { sezon: number; pasma: Record<number, [number, number]>; k: Record<string, [number, number | null, number | null, number, number, number, number?, WlasnoscKlubu?]> }; // generatorFinansow/budzet: wejścia planów sezonu klubów (zapis = gra bez przerwy)
   standardySezonu?: { sezon: number; sztab: Record<number, Record<RolaSztabu, number>>; rozwoj: Record<number, { akademia: number; baza: number }> }; // rownowaga: standardy szczebla sezonu (średni sztab, akademia i baza klubów AI) z chwili pierwszego użycia w sezonie (zapis = gra bez przerwy)

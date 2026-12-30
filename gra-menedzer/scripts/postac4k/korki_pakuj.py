@@ -36,13 +36,20 @@ d = np.load(WE); S = np.concatenate([d["Stopy_P"], d["Skarpety_P"]]); S = S[(S[:
 def obrysnogi(y):
     c = os_(y); w = np.abs(S[:, 1] - y) < .011; q = S[w][:, [0, 2]] - c; a = np.arctan2(q[:, 0], q[:, 1]); r = np.hypot(q[:, 0], q[:, 1]); o = np.array([r[np.abs((a - k + np.pi) % (2 * np.pi) - np.pi) < .24].max() if (np.abs((a - k + np.pi) % (2 * np.pi) - np.pi) < .24).any() else np.nan for k in kat]); g = ~np.isnan(o); return np.interp(np.arange(H), np.arange(H)[g], o[g], period=H)
 WYS = {"szybkosc": .1310, "kontrola": .1450, "sila": .1380, "komfort": .1340, "klasyka": .1330} # górny brzeg dzianiny — równy, lekko niższy z tyłu
+SKARP = {"d": .0065, "f": .0170, "fb": .0040, "w0": .046, "w1": .088} # linia cięcia brzegu buta pod dzianiną: odległość od brzegu z boku i z tyłu, dodatek z przodu (nad oczkami język zastępuje dzianina), zasięg przodu w u
 def kolnierz(bryla):
-    e = K.Cholewka(200, 161); br = e.P[-1] - e.N[-1] * .0012; kk = np.arctan2(br[:, 0] - .0015, br[:, 2] - .0745); o_ = np.argsort(kk); r0 = np.interp(kat, kk[o_], np.hypot(br[o_, 0] - .0015, br[o_, 2] - .0745), period=2 * np.pi); y0 = np.interp(kat, kk[o_], br[o_, 1], period=2 * np.pi) - .0035; y0 = np.minimum(y0, .106)
-    ytop = WYS[bryla] + .0050 * np.cos(kat); rz = []
-    for t in np.linspace(0, 1, 9):
-        y = y0 + (ytop - y0) * t; r = np.array([obrysnogi(float(v))[i] for i, v in enumerate(y)]) + .0044; w = np.clip(1 - t / .30, 0, 1) ** 1.2; r = r * (1 - w) + (r0 - .0012) * w; c = np.array([os_(v) for v in y]); rz.append(np.stack([c[:, 0] + np.sin(kat) * r, y, c[:, 1] + np.cos(kat) * r], 1))
+    # dzianina wyrasta z cholewki: zaczyna się pod linią cięcia (gra ucina tam obszyty brzeg i czubek języka — korki4k.ksztaltButa), równo z powierzchnią, i idzie po nodze — bez rantu i szczeliny
+    e = K.Cholewka(200, 161); m = e.P.shape[1]; c_ = np.concatenate([np.zeros((1, m)), np.cumsum(np.linalg.norm(np.diff(e.P, axis=0), axis=2), 0)]); c_ = c_[-1:] - c_; D_ = SKARP["d"] + SKARP["fb" if K.STAN["w"] == "bez" else "f"] * (1 - K.sm(SKARP["w0"], SKARP["w1"], np.abs(np.linspace(0, 1, m) - .5)))
+    def pas(od, wy):
+        i = np.array([np.interp(-(D_[j] + od), -c_[:, j], np.arange(len(c_))) for j in range(m)]); a_ = np.minimum(i.astype(int), len(c_) - 2); t = (i - a_)[:, None]; J = np.arange(m); b = (e.P[a_, J] + e.N[a_, J] * wy) * (1 - t) + (e.P[a_ + 1, J] + e.N[a_ + 1, J] * wy) * t
+        kk = np.arctan2(b[:, 0] - .0015, b[:, 2] - .0745); o_ = np.argsort(kk); return np.interp(kat, kk[o_], np.hypot(b[o_, 0] - .0015, b[o_, 2] - .0745), period=2 * np.pi), np.interp(kat, kk[o_], b[o_, 1], period=2 * np.pi)
+    (rA, yA), (rB, yB), (rC, yC) = pas(.0055, .0001), pas(.0025, .0008), pas(-.0005, .0012); yC = np.minimum(yC, .109); ytop = WYS[bryla] + .0050 * np.cos(kat); rz = []; c0 = np.array([.0015, .0745]); sr = lambda y, w: np.array([os_(v) for v in y]) * (1 - w[:, None]) + c0 * w[:, None]
+    for q in range(9):
+        if q < 3: r, y = ((rA, yA), (rB, yB), (rC, yC))[q]; w = np.ones(H)
+        else: t = (q - 2) / 6; y = yC + (ytop - yC) * t; w = np.full(H, max(0, 1 - t / .5) ** 1.3); r = (np.array([obrysnogi(float(v))[i] for i, v in enumerate(y)]) + .0040) * (1 - w) + rC * w
+        c = sr(y, w); rz.append(np.stack([c[:, 0] + np.sin(kat) * r, y, c[:, 1] + np.cos(kat) * r], 1))
     for dr, dy in ((.0004, .0016), (-.0014, .0022), (-.0030, .0004)): g = rz[8].copy(); c = np.array([os_(v) for v in g[:, 1]]); v = g[:, [0, 2]] - c; r = np.linalg.norm(v, axis=1, keepdims=True); v = v / r * (r + dr); rz.append(np.stack([c[:, 0] + v[:, 0], g[:, 1] + dy, c[:, 1] + v[:, 1]], 1))
-    KP = np.array(rz); w_ = np.array([.25, .5, .25]); KP[1:9] = sum(w_[q] * KP[np.clip(np.arange(1, 9) + q - 1, 0, 8)] for q in range(3)); KP[1:] = sum(w_[q] * np.roll(KP[1:], q - 1, 1) for q in range(3)); KP = np.concatenate([KP, KP[:, :1]], 1); KU = np.stack(np.broadcast_arrays(np.linspace(0, 1, H + 1)[None], np.linspace(0, 1, len(KP))[:, None]), -1); KI = siatka(len(KP), H + 1); KPp = KP.reshape(-1, 3); KN = gladkie(KPp, KI); KN = KN.reshape(KP.shape); s0 = KN[:, 0] + KN[:, -1]; KN[:, 0] = KN[:, -1] = s0 / np.linalg.norm(s0, axis=1, keepdims=True)
+    KP = np.array(rz); w_ = np.array([.25, .5, .25]); KP[4:9] = sum(w_[q] * KP[np.clip(np.arange(4, 9) + q - 1, 0, 8)] for q in range(3)); KP[3:] = sum(w_[q] * np.roll(KP[3:], q - 1, 1) for q in range(3)); KP = np.concatenate([KP, KP[:, :1]], 1); KU = np.stack(np.broadcast_arrays(np.linspace(0, 1, H + 1)[None], np.linspace(0, 1, len(KP))[:, None]), -1); KI = siatka(len(KP), H + 1); KPp = KP.reshape(-1, 3); KN = gladkie(KPp, KI); KN = KN.reshape(KP.shape); s0 = KN[:, 0] + KN[:, -1]; KN[:, 0] = KN[:, -1] = s0 / np.linalg.norm(s0, axis=1, keepdims=True)
     if (KN[4, :, 0] * (KP[4, :, 0] - .0015)).sum() < 0: KI = KI[:, ::-1]; KN = -KN
     return KPp, KN.reshape(-1, 3), KI, KU.reshape(-1, 2)
 # ——— okluzja (Cycles, układ UV cholewki)
@@ -83,17 +90,19 @@ for b, w in K.MODELE:
     if w != "bez":
         SZ = K.sznurowki(K.Cholewka(240, 241), 7); q = skroc(SZ[0], gladkie(SZ[0], SZ[1])); wyn["sznurowki"][nz] = ksztalt(*q)
         if "sznurowki" not in wyn["wzor"]: wyn["wzor"]["sznurowki"] = paczka(*q, SZ[1], np.stack([SZ[2][:, 0], SZ[2][:, 1] % 1.0], 1))
-    if w == "przod":
-        q = kolnierz(b); wyn["kolnierze"][b] = ksztalt(q[0], q[1])
+    if w in ("przod", "bez"):
+        q = kolnierz(b); wyn["kolnierze"][nz] = ksztalt(q[0], q[1])
         if "kolnierz" not in wyn["wzor"]: wyn["wzor"]["kolnierz"] = paczka(*q, "Skarpety")
     z = np.linspace(0, .142, 24); pol = lambda s_: np.interp(z, *(lambda q: (q[np.argsort(q[:, 2]), 2], q[np.argsort(q[:, 2]), 1]))(pb[(pb[:, 0] * s_) >= -.004])); brz.append(np.minimum(pol(1), pol(-1)))
     if not BEZMAP: mapa(nz, okluzja(SZ is not None, SZ))
+wyn["skarpeta"] = {**SKARP, "kol": int(len(K.U_NISKA)), "rz": int(len(K.K_NISKA))}
 wyn["brzeg"] = [round(float(v), 4) for v in np.min(brz, 0)]
 for r, (p, i, j) in POD.items():
+    if r != "FG": continue # wagi i morfy: jedna podeszwa wzorcowa; prawdziwe podeszwy składa gra z danych modelu (podeszwy4k.ts)
     os0 = lambda c: np.stack([0 * c[:, 0], np.full(len(c), .012), c[:, 2]], 1); i = K.orientuj(p, i, lambda c: np.stack([0 * c[:, 0], np.full(len(c), .010), np.clip(c[:, 2], .03, .27)], 1)) # płyta na zewnątrz
     n = gladkie(p, np.concatenate([i, j]) if len(j) else i); p, n = skroc(p, n); wyn["podeszwy"][r] = {**paczka(p, n, np.concatenate([i, j]) if len(j) else i), "kolki": int(len(i) * 3)}
 open(os.path.join(KAT, "korki.json"), "w").write(json.dumps(wyn)); NAG = "// Wygenerowane przez scripts/postac4k/korki_pakuj.py (projekt buta: korki_model.py) — nie edytować ręcznie.\n"
-ZAS = os.path.join(TU, "..", "..", "src", "ui", "three", "zasoby"); open(os.path.join(ZAS, "korkiDane.ts"), "w").write(NAG + "/** but lewy w układzie modelu (µm×10, int16), prawy — odbicie: b — najbliższy wierzchołek dawnej siatki (morfy sylwetki, wagi dzianiny) */\nexport interface CzescKorka { n: number; b: string; p: string; o: string; i: string; u?: string; kolki?: number }\n/** kształt części o topologii wzorca: same położenia i normalne */\nexport interface KsztaltKorka { p: string; o: string }\nexport const KORKI_4K: { wzor: { cholewka: CzescKorka; sznurowki: CzescKorka; kolnierz: CzescKorka }; modele: Record<string, KsztaltKorka>; sznurowki: Record<string, KsztaltKorka>; kolnierze: Record<string, KsztaltKorka>; podeszwy: Record<string, CzescKorka>; /** połowa szerokości rantu wzdłuż buta (bok zewnętrzny, wewnętrzny) */ szer: Record<string, number[][]>; brzeg: number[] } = " + json.dumps(wyn) + ";\n"); print("siatki", round(len(json.dumps(wyn)) / 1024), "kB; brzeg", wyn["brzeg"][::4])
+ZAS = os.path.join(TU, "..", "..", "src", "ui", "three", "zasoby"); open(os.path.join(ZAS, "korkiDane.ts"), "w").write(NAG + "/** but lewy w układzie modelu (µm×10, int16), prawy — odbicie: b — najbliższy wierzchołek dawnej siatki (morfy sylwetki, wagi dzianiny) */\nexport interface CzescKorka { n: number; b: string; p: string; o: string; i: string; u?: string; kolki?: number }\n/** kształt części o topologii wzorca: same położenia i normalne */\nexport interface KsztaltKorka { p: string; o: string }\nexport const KORKI_4K: { wzor: { cholewka: CzescKorka; sznurowki: CzescKorka; kolnierz: CzescKorka }; modele: Record<string, KsztaltKorka>; sznurowki: Record<string, KsztaltKorka>; kolnierze: Record<string, KsztaltKorka>; podeszwy: Record<string, CzescKorka>; /** połowa szerokości rantu wzdłuż buta (bok zewnętrzny, wewnętrzny) */ szer: Record<string, number[][]>; brzeg: number[]; skarpeta: { d: number; f: number; fb: number; w0: number; w1: number; kol: number; rz: number } } = " + json.dumps(wyn) + ";\n"); print("siatki", round(len(json.dumps(wyn)) / 1024), "kB; brzeg", wyn["brzeg"][::4])
 if BEZMAP: sys.exit()
 def webp(sc, bok, q): b = io.BytesIO(); Image.open(sc).resize((bok, bok), Image.LANCZOS).save(b, "WEBP", quality=q, method=6); return b.getvalue()
 NAZWY = [NZ(*m) for m in K.MODELE]; md = {f"{nz}-{t}": "data:image/webp;base64," + base64.b64encode(webp(f"{KAT}/but-{nz}-{t}.png", 512 if t == "n" else 256, 72 if t == "n" else 70)).decode() for nz in NAZWY for t in "nm"}

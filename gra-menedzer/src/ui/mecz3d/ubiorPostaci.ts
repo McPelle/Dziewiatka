@@ -25,6 +25,7 @@ import { rozgrywkiMeczu } from "../../engine/generatorNaszywek/rozgrywki";
 import * as THREE from "three";
 import { strojMeczu } from "../naszywkiObraz";
 import { debiutuje, derbyMeczu, naszywkiDebiutu, sponsorzyNaMecz, zalobaMeczu } from "./realiaMeczu";
+import { napisyProjektu } from "../three/nadrukKoszulki"; // 2.3.0
 import { malujProjekt, malujRekawy, projektZOpcji, wlaczRekawy } from "../three/wzorStroju";
 import type { ProjektTekstura } from "../three/pilkarzModel";
 import { bajtyTekstury, parametryAktywne } from "../jakosc4k/profil";
@@ -159,6 +160,7 @@ function projektKompletu(k: KontekstPostaci): { pt: ProjektTekstura; rekawy: THR
       const pt: ProjektTekstura = { tex, gotowe: { value: 0 } };
       const pr = projektZOpcji({ baza: k.kit.baza, dodatek: k.kit.dodatek, wzor: (k.kit.wzor ?? "jednolity") as never, spodenki: k.kit.spodenki || k.kit.dodatek, getry: k.kit.getry || k.kit.baza, kolnierz: k.kit.kolnierz,
         bramkarz: k.bramkarz, sponsorzy: sponsorzyNaMecz(k.s, k.m, k.sd, sm), naszywki: (kl.endsWith("|deb") && naszywkiDebiutu(sm)) || sm.projekt, edycja: k.bramkarz ? undefined : sm.edycjaProjektu, herb: sm.herb ?? herbDruzyny(k) ?? null });
+      pt.napisy = napisyProjektu(pr); pr.nazwisko = " "; // 2.3.0: numer i nazwisko maluje tkanina każdego zawodnika (nadrukKoszulki); sponsor nad nazwiskiem zostawia na nie miejsce
       void Promise.all([malujProjekt(pr, Rp, c, { rekawy: "osobno" }), malujRekawy(pr, Rr, cR, { opaska3d: true, opaskiDrugie3d: true })])
         .then(() => { tex.needsUpdate = true; texR.needsUpdate = true; pt.gotowe.value = 1; }).catch(() => undefined);
       wynik = { pt, rekawy: texR };

@@ -181,6 +181,7 @@ function kartyPasm(lista: { pts: V3[]; nrm: (i: number) => V3; szer: (t: number)
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ind); g.computeVertexNormals(); return g;
 }
 export function fryzuraMeczowa(rig: Rig, rodzaj: FryzuraMeczowa, kolorWlosow: string, lekka: boolean, kolorOpaski?: string, markaOpaski: string | null = null) {
+  { const st = rig.kosci.head?.getObjectByName("wlosyKarty")?.userData.styl as string | undefined; if (!st || !/^(dlugie|fale|krecone|bob)$/.test(st)) return; } // gumka, kok i warkoczyki tylko na rozpuszczonych, długich włosach (dawniej kitka przy fryzurze na centymetr albo drugi raz przy już związanych)
   const g = glowaRig(rig); if (!g) return;
   if (rodzaj === "opaska") { opaskaDopasowana(rig, kolorOpaski ?? "#141414", "opaska", lekka, markaOpaski); return; }
   // JEDEN system z fryzurą: ten sam materiał kart pasm (atlas, kolor, połysk, alfa) co włosy na głowie; rdzeń matowy w kolorze włosów

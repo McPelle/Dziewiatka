@@ -40,7 +40,7 @@ export function teksturaFlagiKraju(kraj: string, zapas?: [string, string], naGot
     const c = document.createElement("canvas"); c.width = 128; c.height = 86; const g = c.getContext("2d")!;
     g.fillStyle = zapas?.[0] ?? "#8a8f98"; g.fillRect(0, 0, 128, 43); g.fillStyle = zapas?.[1] ?? zapas?.[0] ?? "#8a8f98"; g.fillRect(0, 43, 128, 43);
     const tt = new THREE.CanvasTexture(c); tt.colorSpace = THREE.NoColorSpace; // shader rekwizytów dekoduje sRGB sam (pow 2.2)
-      t = tt; tekstury.set(kraj, tt);
+    t = tt; tekstury.set(kraj, tt);
     void obrazFlagiKraju(kraj).then((f) => { if (!f) return; c.width = f.width; c.height = f.height; c.getContext("2d")!.drawImage(f, 0, 0); tt.needsUpdate = true; tt.userData.gotowa = true; naGotowe?.(); });
   } else if (naGotowe) { if (t.userData.gotowa) naGotowe(); else void obrazFlagiKraju(kraj).then(() => naGotowe()); }
   return t ?? null;

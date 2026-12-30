@@ -85,6 +85,26 @@ export function klasyczne(klucz: string): { baza: string; akcent: string; podesz
   return x < 0.62 ? { baza: "#101010", akcent: "#f4f4f4", podeszwa: x < 0.4 ? "#1a1a1a" : "#c62828" } : x < 0.8 ? { baza: "#101010", akcent: "#c9a227", podeszwa: "#1a1a1a" } : x < 0.92 ? { baza: "#f2f2f2", akcent: "#101010", podeszwa: "#101010" } : { baza: "#3e2a1e", akcent: "#e8d9b5", podeszwa: "#1a1a1a" };
 }
 
+/** Nazwa barwy: „czarne” (buty, kołki); `f`: „czarnym” (z …), „czarny” (spód), „czarnego” (z … w …). */
+export function nazwaBarwy(k: string, f?: "nim" | "m" | "d"): string {
+  const [h, s, l] = doHsl(k); let n: string;
+  if (s < 0.2 || l < 0.1 || l > 0.93) n = l < 0.16 ? "czarne" : l < 0.4 ? "grafitowe" : l < 0.8 ? "srebrne" : "białe";
+  else if (h < 14 || h >= 346 || (h > 330 && l < 0.3)) n = l < 0.3 ? "bordowe" : "czerwone"; else if (h < 39) n = l < 0.33 ? "brązowe" : s < 0.6 && l > 0.6 ? "kremowe" : "pomarańczowe";
+  else if (h < 53) n = l < 0.52 && s < 0.85 ? "złote" : s < 0.6 && l > 0.7 ? "kremowe" : "żółte"; else if (h < 68) n = l < 0.35 ? "oliwkowe" : "żółte"; else if (h < 100) n = l < 0.33 ? "oliwkowe" : "limonkowe";
+  else if (h < 166) n = l < 0.27 ? "ciemnozielone" : "zielone"; else if (h < 192) n = "turkusowe"; else if (h < 212) n = "błękitne"; else if (h < 252) n = l < 0.3 ? "granatowe" : l > 0.66 ? "błękitne" : "niebieskie";
+  else if (h < 290) n = "fioletowe"; else n = l < 0.3 ? "śliwkowe" : "różowe";
+  const kon = f === "nim" ? ["kim", "ym"] : f === "m" ? ["ki", "y"] : ["kiego", "ego"]; return !f ? n : /kie$/.test(n) ? n.replace(/kie$/, kon[0]) : n.replace(/e$/, kon[1]);
+}
+/** Edycja własna z konfiguratora marki (kolory spoza pakietów sezonu): dla pary, której seryjną kolorystykę ma już kto inny. `prosta` — niskie ligi: podstawowe barwy. */
+export function wlasnaEdycja(klucz: string, prosta: boolean): { baza: string; akcent: string; podeszwa: string; nazwa: string } {
+  const r = (n: string) => u01(`${klucz}|we|${n}`), k = <T,>(t: readonly T[], n: string) => wybierz(t, `${klucz}|we|${n}`), x = r("b");
+  const baza = x < 0.24 ? k(["#101113", "#16181d", "#1d1f24", "#262a31"], "cz") : x < 0.42 ? k(["#f4f4f4", "#ece9e1", "#e3e7eb"], "bi") : x < 0.48 ? k(["#8d939b", "#b9bec5", "#5d636c"], "sz")
+    : prosta ? hsl(k([2, 24, 47, 76, 135, 206, 224, 322], "h"), 0.82, k([0.28, 0.44, 0.52], "l")) : hsl((h32(`${klucz}|we|h`) % 24) * 15 + r("j") * 8, 0.62 + r("s") * 0.36, k([0.2, 0.3, 0.44, 0.52, 0.68, 0.78], "l"));
+  const [h] = doHsl(baza), ciemna = jasnosc(baza) < 0.42, L = [ciemna ? "#f4f4f4" : "#121212", ciemna ? "#d4ff1e" : "#1c2f6b", ciemna ? "#ff3d3d" : "#c1121f", ciemna ? "#ffc21a" : "#1565c0", ciemna ? "#35c4ff" : "#1f7a3a", ciemna ? "#ff7a1a" : "#ea5b0c", ciemna ? "#ff5fa8" : "#6a2cd8", ciemna ? "#4be08a" : "#b8860b", ciemna ? "#b98cff" : "#c2185b", ciemna ? "#c9a227" : "#00838f", hsl(h + 180, 0.8, ciemna ? 0.6 : 0.36), hsl(h + 35, 0.8, ciemna ? 0.62 : 0.34)];
+  const dob = L.filter((c) => komorkaKoloru(c) !== komorkaKoloru(baza)), akcent = k(prosta ? dob.slice(0, 8) : dob, "a");
+  return { baza, akcent, podeszwa: k([akcent, "#f0f0f0", "#161616", akcent], "p"), nazwa: `${nazwaBarwy(baza)} z ${nazwaBarwy(akcent, "nim")}` };
+}
+
 /** Kolorystyka budżetowa (market / klub): mało wariantów w sklepie — rozróżnia je akcent i podeszwa. */
 export function budzetowe(markaId: string, sezon: number, klucz: string): { baza: string; akcent: string; podeszwa: string; nazwa: string } {
   const opcje: [string, string, string][] = [["#111111", "#f4f4f4", "czarno-białe"], ["#111111", "#d4ff1e", "czarno-limonkowe"], ["#1565c0", "#f4f4f4", "niebiesko-białe"], ["#f4f4f4", "#d81e2a", "biało-czerwone"], ["#d81e2a", "#111111", "czerwono-czarne"], ["#ff6d00", "#111111", "pomarańczowe"], ["#111111", "#ff3d8b", "czarno-różowe"], ["#ffe600", "#111111", "żółte"], ["#9e9e9e", "#1565c0", "szaro-niebieskie"], ["#1b5e20", "#f4f4f4", "zielone"]];
