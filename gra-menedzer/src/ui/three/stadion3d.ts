@@ -780,7 +780,7 @@ if (vRodzaj < 0.5 || (vRodzaj > 1.5 && vRodzaj < 500.0)) diffuseColor.rgb *= mix
         const nrO = typy[k] === "mlyn" || typy[k] === "bojowka" ? nrKibicaMlyna(`${klub.nazwa}:${z.klucz}:${gora}`, i) : i, dna = dnaTla("kibic", `${klub.nazwa}:${z.klucz}:${gora}`, nrO), pw = profilWygladu(dna, "kibic"), rD = (dna >>> 8) / 16777216;
         v.set(arr[i * 3] + (rD - 0.5) * 0.15, arr[i * 3 + 1], arr[i * 3 + 2]);
         baza[k * 3] = v.x; baza[k * 3 + 1] = v.y; baza[k * 3 + 2] = v.z;
-        yaw[k] = Math.atan2(-v.x, -v.z) + (pw.postura.glowa + pw.postura.pochylenie) * 1.5; q.setFromAxisAngle(OS_Y, yaw[k]);
+        yaw[k] = Math.atan2(-v.x, -v.z) + (pw.postura.glowa + pw.postura.pochylenie) * 0.6 /* patrzą na boisko */; q.setFromAxisAngle(OS_Y, yaw[k]);
         { const bd = osobaTla("kibic", `${klub.nazwa}:${z.klucz}:${gora}`, nrO).budowa, wz = bd.wzrost / 179, sz = Math.sqrt((bd.bmi / 26) * wz) * (0.94 + (pw.postura.barki - 0.94) * 0.5); sc.set(sz, wz, 0.85 + sz * 0.15); v.y -= 0.05 + (1 - wz) * 0.6; } // budowa ciała (engine/budowaGra: osobaTla — także dzieci i młodzież): prawdziwy wzrost i tusza kibica
         mtx.compose(v, q, sc); im.setMatrixAt(k, mtx);
         { const u = ubiorKibica(dna, kol1, kol2, { mlyn: typy[k] === "mlyn", typ: typy[k] }); im.setColorAt(k, col.set(u.koszulka)); col.set(u.kurtka).toArray(aKurtka, k * 3); dnaK[k] = dna; } // koszulka + kurtka z DNA (pora roku wybiera warstwę w shaderze)

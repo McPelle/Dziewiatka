@@ -61,3 +61,7 @@ W kolumnach: **potwierdzone / jedno źródło / brak**. Potwierdzone = oficjalna
 - 3. liga (35): AKS 1947 Busko Zdrój, Bałtyk Koszalin, Błękitni Stargard, Chemik Bydgoszcz, Czarni Połaniec, Gedania Gdańsk, Górnik Polkowice, Grom Nowy Staw, Karkonosze Jelenia Góra, Kluczevia Stargard, Kotwica Kórnik, KS CK Troszyn, KTS Weszło, Lechia Tomaszów Mazowiecki, Lipno Stęszew, LKS Goczałkowice-Zdrój, Mławianka Mława, Moravia Morawica, Noteć Czarnków, Odra Bytom Odrzański, Pogoń-Sokół Lubaczów, Polonia Lidzbark Warmiński, Polonia Nysa, Polonia Środa Wielkopolska, Sokół Kolbuszowa Dolna, Sparta Katowice, Stal Brzeg, Ślęza Wrocław, Unia Swarzędz, Victoria Września, Warta Gorzów Wielkopolski, Warta Sieradz, Wda Świecie, Wikęd Luzino, Wiślanie Skawina
 
 Niżej (od 4. ligi) lista luk jest zbyt długa do pliku; te same kluby wypisuje `npx tsx scripts/kibice/licz.ts` z `WSZYSTKIE=1`.
+
+## Kibic z bliska (proporcje, herby)
+- Szerokość głowy i barków dorosłych: średnie ANSUR II podane w raporcie NIOSH/CDC (stacks.cdc.gov/view/cdc/224382): mężczyźni 155 i 510 mm, kobiety 146 i 450 mm. Obwodu szyi i wysokości głowy nie znaleziono w dostępnych tabelach; proporcje dzieci to MODEL.
+- Drużyny hali i plaży bez herbu w danych mają na koszulkach kibiców neutralne pole ze skrótem nazwy (jak w tabelach). Prawdziwy herb pojawi się sam po uzupełnieniu danych.

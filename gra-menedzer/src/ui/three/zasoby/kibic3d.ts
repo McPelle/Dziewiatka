@@ -197,7 +197,7 @@ ${un} uniform float uLod; uniform float uBlisko; uniform float uZima; uniform fl
 // ręce w górze: przy wielkich emocjach (gol), w młynie w takt dopingu, przy latarkach telefonów (nie wszyscy)
 float rece = clamp(wstal * smoothstep(0.55, 0.85, em) * step(0.3, aDna.w) + (mlyn + wstal * 0.4) * dop * rytm * step(0.45, fract(ind * 3.7)) * (1.0 - max(okSk, max(okKl, okSz))) + (pozaK > 0.5 ? (pozaK > 3.5 ? 0.55 : 1.0) * obwP : 0.0) + vLat + 2.0 * aKij, 0.0, 1.0); if (aKij > 0.5) wstal = 1.0; // młyn: ponad połowa co pewien czas z rękami w górze (każdy we własnym rytmie), reszta śpiewa z opuszczonymi
 float ramK = (aCzL.x > 4.9 || (aCzL.x > 0.99 && aCzL.x < 1.2)) ? 1.0 : 0.0; if (pozaK > 2.5 && pozaK < 3.5 && aKij < 0.5 && ramK > 0.5 && (aP1.x > 0.0) == (fract(ind * 71.3) > 0.5)) rece *= 1.0 - obwP; // jedna ręka
-float obrK = (fract(ind * 29.7) - 0.5) * 0.9 * wstal + 0.18 * sin(uCzas * 0.23 + fz) * wstal; vec3 objectNormal = normalize(mix(mix(normal, aN1, wstal), aN2, rece * wstal));
+float obrK = (fract(ind * 29.7) - 0.5) * 0.4 * wstal + 0.1 * sin(uCzas * 0.23 + fz) * wstal; vec3 objectNormal = normalize(mix(mix(normal, aN1, wstal), aN2, rece * wstal));
 // szyja i spód żuchwy (siatka 4K): normalne w dół / w głąb — tylko światło otoczenia (sine) dawało poszarpaną ciemną plamę pod
 // brodą; normalna odchylona ku górze i do przodu — szyja oświetlona jak twarz
 if (aCzL.x < 0.5 || (aCzL.x > 3.5 && aCzL.x < 4.5 && aCzL.z < -0.15)) objectNormal = normalize(objectNormal + vec3(0.0, 0.9, 0.6));
@@ -226,7 +226,7 @@ vYl = transformed.y; vBok = (aCzL.x - 4.0) * 0.5; vKob = aKob; // bok głowy (oc
     transformed.z += 0.055 * daszV * step(0.12, aCzL.y) * step(0.14, aCzL.z) * step(aCzL.z, 0.26); // daszek
     transformed += objectNormal * (0.022 * kapG * step(aCzL.y, 0.06) + 0.02 * nauV * step(0.03, abs((aCzL.x - 4.0) * 0.5)) * step(abs(aCzL.y + 0.02), 0.1)) * step(-0.3, aCzL.z) * (1.0 - strefa); }
   float szalV = step(fract(ind * 5.71 + 0.11), mix(0.12, 0.42, uZima) + mlyn * 0.3 - step(aProg, -1.0) * 0.7);
-  if (aCzL.x < 0.5) transformed += objectNormal * 0.03 * smoothstep(0.42, 0.2, aCzL.z) * szalV; else if (aCzL.x > 1.2 && aCzL.x < 1.5) transformed += objectNormal * 0.014 * szalV * step(0.38, aCzL.z) * step(abs(aCzL.y), 0.22); }
+  if (aCzL.x < 0.5) transformed += objectNormal * 0.03 * smoothstep(0.42, 0.2, aCzL.z) * szalV; else if (aCzL.x > 1.2 && aCzL.x < 1.5) transformed += objectNormal * 0.012 * szalV * smoothstep(0.3, 0.42, aCzL.z) * smoothstep(0.3, 0.16, abs(aCzL.y)); }
 #endif
 ${noc?.realny ? `// pokrycie trybun (sesja 7): model kibica ma 1,5 m (skala atlasu sprzed poprawki) — na krzesełku czubek głowy 0,57 m nad siedziskiem,
 // barki poniżej oparcia (0,85 m); dorosły 1,79 m: siedzący ~0,75–0,9 m od siedziska do czubka głowy, barki ~0,5 m. Skala od siedziska
@@ -246,23 +246,28 @@ ${noc?.realny ? `// pokrycie trybun (sesja 7): model kibica ma 1,5 m (skala atla
   vec3 skR = mix(vec3(1.05, 1.12, 1.05), vec3(1.03, 1.19, 1.03), wstal);
   transformed = vec3(transformed.x * skR.x, (transformed.y - pv) * skR.y + pv, transformed.z * skR.z); }` : ""}
 { // 2.2.0: pozy siedzących — trzynaście, los osoby zmienia się co ok. pół minuty
-  float sie = 1.0 - wstal, okS = 22.0 + 20.0 * fract(ind * 37.1), nS = uCzas / okS + fract(ind * 17.9) * 9.0, fS = fract(nS), lS = fract(sin(floor(nS) * 5.71 + ind * 83.0) * 237.3), eS = sie * smoothstep(0.0, 0.05, fS) * smoothstep(1.0, 0.95, fS), dl = step(4.9, aCzL.x), pr = (aCzL.x > 1.05 && aCzL.x < 1.2) ? smoothstep(0.35, 0.0, transformed.y) : 0.0, rk = max(dl, pr), st1 = step(0.0, transformed.x * (fract(ind * 71.3) - 0.5));
-  float dz = 0.0, ob = 0.0, bk = transformed.x > 0.0 ? 1.0 : -1.0, ry = dl > 0.5 ? 1.0 : 0.6; float e1 = rk * eS;
-  if (lS < 0.07) { transformed.x *= 1.0 - 0.7 * e1; transformed.z += 0.05 * e1; } // splecione dłonie
-  else if (lS < 0.17) { transformed.x *= 1.0 - 0.66 * e1; transformed.y += 0.2 * e1; transformed.z += 0.06 * e1; dz = 0.06; } // telefon
-  else if (lS < 0.23) { dz = 0.26; transformed.x *= 1.0 - 0.45 * e1; } // pochylony, łokcie na kolanach
+  float sie = 1.0 - wstal, okS = 22.0 + 20.0 * fract(ind * 37.1), nS = uCzas / okS + fract(ind * 17.9) * 9.0, fS = fract(nS), lS = fract(sin(floor(nS) * 5.71 + ind * 83.0) * 237.3), eS = sie * smoothstep(0.0, 0.05, fS) * smoothstep(1.0, 0.95, fS), dl = step(4.9, aCzL.x), pr = (aCzL.x > 1.05 && aCzL.x < 1.2) ? smoothstep(0.045, 0.185, position.z) : 0.0 /* przedramię: 0 łokieć, 1 nadgarstek — z siatki, nie z wysokości */, rk = max(dl, pr), st1 = step(0.0, transformed.x * (fract(ind * 71.3) - 0.5));
+  float dz = 0.0, ob = 0.0, przP = 0.0, bk = transformed.x > 0.0 ? 1.0 : -1.0, ry = dl > 0.5 ? 1.0 : 1.0; float e1 = rk * eS;
+  if (lS < 0.07) { /* dłoń przesuwana, nie zwężana: ściśnięta wyglądała jak rozcięcie bluzy */ transformed.x -= mix(transformed.x, bk * 0.155, dl) * 0.7 * e1; transformed.z += 0.05 * e1; } // splecione dłonie
+  else if (lS < 0.17) { transformed.x -= mix(transformed.x, bk * 0.155, dl) * 0.66 * e1; transformed.y += 0.2 * e1; transformed.z += 0.06 * e1; dz = 0.06; } // telefon
+  else if (lS < 0.23) { dz = 0.26; transformed.x -= mix(transformed.x, bk * 0.155, dl) * 0.45 * e1; } // pochylony, łokcie na kolanach
   else if (lS < 0.32) { dz = -0.16; transformed.x *= 1.0 + 0.12 * e1; } // rozparty, dłonie na udach
-  else if (lS < 0.43) { ob = (fract(ind * 71.3) > 0.5 ? 0.55 : -0.55) * (0.8 + 0.2 * sin(uCzas * 0.9 + ind * 30.0)); dz = 0.05; } // rozmowa z sąsiadem
-  else if (lS < 0.52) { float r1 = e1 * st1; transformed.x *= 1.0 - 0.75 * r1; transformed.y += 0.47 * r1 * ry; transformed.z += 0.02 * r1; dz = 0.1; } // ręka przy brodzie
-  else if (lS < 0.6) { float kl = 0.5 + 0.5 * sin(uCzas * 15.0 + ind * 40.0); transformed.x *= 1.0 - (0.55 + 0.35 * kl) * e1; transformed.y += 0.26 * e1; transformed.z += 0.08 * e1; } // klaszcze
-  else if (lS < 0.72) { transformed.x = mix(transformed.x, -bk * 0.09 * dl + transformed.x * 0.6 * (1.0 - dl), e1); transformed.y += 0.2 * e1 * ry; transformed.z += 0.05 * e1 * dl; dz = -0.05; } // ręce założone na piersi
-  else if (lS < 0.78) { float r1 = e1 * st1; transformed.x *= 1.0 - 0.35 * r1; transformed.y += 0.42 * r1 * ry; transformed.z += 0.26 * r1 * dl + 0.1 * r1; dz = 0.08; } // wskazuje na boisko
-  else if (lS < 0.85) { float r1 = e1 * st1; transformed.x *= 1.0 - 0.45 * r1; transformed.y += (0.24 + 0.16 * smoothstep(0.55, 0.9, sin(uCzas * 0.5 + ind * 50.0))) * r1 * ry; transformed.z += 0.06 * r1; } // napój: co chwilę podnosi do ust
-  else if (lS < 0.9) { transformed.x *= 1.0 - 0.3 * e1; transformed.y += 0.66 * e1 * ry; transformed.z -= 0.2 * e1 * dl; dz = -0.1; } // ręce za głową
+  else if (lS < 0.43) { ob = (fract(ind * 71.3) > 0.5 ? 0.5 : -0.5) * smoothstep(0.35, 0.75, sin(uCzas * 0.45 + ind * 30.0)); dz = 0.05; } // rozmowa z sąsiadem: zerka na niego co chwilę, patrzy na boisko
+  else if (lS < 0.52) { float r1 = e1 * st1; transformed.x -= mix(transformed.x, bk * 0.155, dl) * 0.75 * r1; transformed.y += 0.47 * r1 * ry; transformed.z += 0.02 * r1; dz = 0.1; } // ręka przy brodzie
+  else if (lS < 0.6) { float kl = 0.5 + 0.5 * sin(uCzas * 15.0 + ind * 40.0); transformed.x -= mix(transformed.x, bk * 0.155, dl) * (0.55 + 0.35 * kl) * e1; transformed.y += 0.26 * e1; transformed.z += 0.08 * e1; } // klaszcze
+  else if (lS < 0.72) { transformed.x = mix(transformed.x, dl > 0.5 ? transformed.x - bk * 0.25 : transformed.x * 0.6, e1); transformed.y += 0.2 * e1 * ry; transformed.z += 0.05 * e1 * dl; dz = -0.05; } // ręce założone na piersi
+  else if (lS < 0.78) { float r1 = e1 * st1; transformed.x -= mix(transformed.x, bk * 0.155, dl) * 0.35 * r1; transformed.y += 0.42 * r1 * ry; transformed.z += 0.26 * r1 * dl + 0.1 * r1; dz = 0.08; } // wskazuje na boisko
+  else if (lS < 0.85) { float r1 = e1 * st1; transformed.x -= mix(transformed.x, bk * 0.155, dl) * 0.45 * r1; transformed.y += (0.24 + 0.16 * smoothstep(0.55, 0.9, sin(uCzas * 0.5 + ind * 50.0))) * r1 * ry; transformed.z += 0.06 * r1; } // napój: co chwilę podnosi do ust
+  else if (lS < 0.9) { transformed.x -= mix(transformed.x, bk * 0.155, dl) * 0.3 * e1; transformed.y += 0.66 * e1 * ry; transformed.z -= 0.2 * e1 * dl; dz = -0.1; } // ręce za głową
   else if (lS < 0.96) { float r1 = e1 * st1; transformed.x *= 1.0 + 0.06 * r1; transformed.y += 0.2 * r1 * ry; transformed.z += 0.02 * r1; dz = -0.06; } // ręka na własnym oparciu
   transformed.z += 0.055 * rk * eS * step(-0.02, transformed.z); // przedramiona przed luźną koszulką
-  float gT = smoothstep(0.02, 0.5, transformed.y) * eS; if (aCzL.x < 1.5 || aCzL.x > 3.5) { transformed.z += dz * gT * (aCzL.x > 4.9 ? 0.6 : 1.0); transformed.y -= abs(dz) * 0.18 * gT; }
-  float gl = (aCzL.x > 3.5 && aCzL.x < 4.5) ? 1.0 : aCzL.x < 0.5 ? 0.5 : 0.0, kt = gl * (0.5 * sin(uCzas * (0.17 + 0.2 * fract(ind * 7.7)) + fz) * (0.4 + 0.6 * fract(ind * 3.3)) + ob * 0.7 * eS) + ob * gT * (aCzL.x < 1.5 ? 0.8 : 0.0) + ob * gT * gl * 0.3; // głowa rozgląda się u każdego inaczej
+  if (dl < 0.5 && aCzL.x > 0.9 && aCzL.x < 1.2 && (lS < 0.23 || (lS > 0.52 && lS < 0.72))) { float lkP = eS * smoothstep(0.42, 0.2, transformed.y) * smoothstep(0.12, 0.2, abs(transformed.x)); transformed.z += 0.13 * lkP; transformed.x += bk * 0.02 * lkP; } // łokieć idzie do przodu razem z dłonią — przedramię leży na brzuchu, nie w nim
+  { // dłonie i przedramiona zawsze przed tkaniną: przód tułowia siatki (0,165 m) + luz koszulki, brzuch osoby i kurtka — dawniej przebijały bluzę „dziurami”
+    float tuP = smoothstep(0.55, 0.8, fract(ind * 41.3)) * (1.0 - 0.55 * aKob), taP = exp(-pow((transformed.y - 0.18) / 0.17, 2.0)), kuP = step(fract(ind * 11.17 + 0.37), min(1.0, uZima * 1.06));
+    float zfP = 0.24 + 0.035 * taP + (0.13 * tuP + 0.06 * smoothstep(30.0, 60.0, wiekKibica(ind)) * fract(ind * 41.3)) * taP + 0.02 * kuP + (dl > 0.5 ? 0.035 : 0.02), wP = rk * smoothstep(0.02, 0.2, eS) * smoothstep(0.31, 0.23, abs(transformed.x)) * smoothstep(0.62, 0.5, transformed.y) * smoothstep(-0.12, 0.0, transformed.y) * step(-0.06, transformed.z);
+    transformed.z = dl > 0.5 ? transformed.z + max(0.0, zfP - 0.255) * wP : mix(transformed.z, max(transformed.z, zfP), smoothstep(0.0, 0.5, wP)); przP = wP; } // dłoń przesunięta w całości (bez spłaszczenia)
+  float gT = smoothstep(0.02, 0.5, transformed.y) * eS; if (aCzL.x < 1.5 || aCzL.x > 3.5) { transformed.z += dz * gT * (aCzL.x > 4.9 ? mix(0.6, 1.0, przP) : 1.0); transformed.y -= abs(dz) * 0.18 * gT; }
+  float gl = (aCzL.x > 3.5 && aCzL.x < 4.5) ? 1.0 : aCzL.x < 0.5 ? 0.5 : 0.0, kt = gl * (0.14 * sin(uCzas * (0.17 + 0.2 * fract(ind * 7.7)) + fz) * (0.4 + 0.6 * fract(ind * 3.3)) + ob * 0.7 * eS) + ob * gT * (aCzL.x < 1.5 ? 0.8 : 0.0) + ob * gT * gl * 0.3; // głowa ku boisku, wodzi za akcją; u każdego trochę inaczej
   float cG = cos(kt), sG = sin(kt), z0 = gl * (0.02 + dz * gT); transformed.xz = vec2(cG * transformed.x + sG * (transformed.z - z0), -sG * transformed.x + cG * (transformed.z - z0) + z0); }
 if (aKij > 0.5) { kol = 0.0; skok = 0.0; if (aCzL.x > 4.9 || (aCzL.x > 1.05 && aCzL.x < 1.2)) { float ku = smoothstep(0.55, 1.2, transformed.y); transformed.x *= 1.0 - 0.86 * ku; transformed.z += 0.13 * ku; transformed.y += transformed.x > 0.0 ? 0.0 : -0.1 * ku; } } // obie dłonie na kiju nad głową
 else { if (ramK > 0.5) { float gK = smoothstep(0.45, 1.1, transformed.y) * obwP; if (pozaK > 1.5 && pozaK < 2.5) { transformed.x *= 1.0 - gK * (0.35 + 0.55 * klask); transformed.z += 0.1 * gK; } if (pozaK > 3.5) { float gU = smoothstep(0.0, 0.5, transformed.y) * obwP; transformed.x *= 1.0 - 0.7 * gU; transformed.z += 0.16 * gU; } }
@@ -306,12 +311,12 @@ if (vCz < 0.5) c = szal > 0.5 && vLok.y < 0.3 ? szalikOsoby(0.6, vGosc, vInd) * 
 else if (vCz < 1.05) c = goraKibica(tulow, barwa1(vGosc) * oswK, barwa2(vGosc) * oswK, kurtka, vec2(clamp(vXs / 0.36, -0.55, 0.55), vLok.y), vNl.z, progK(0.178, abs(vXs)), vInd, vDna); // ramię (rękaw)
 else if (vCz < 1.2) c = kurtka > 0.5 ? goraKibica(tulow, barwa1(vGosc), barwa2(vGosc), 1.0, vec2(0.45, vLok.y - 0.3), vNl.z, 1.0, vInd, vDna) : skora; // przedramię: rękaw kurtki albo goła ręka w koszulce
 else if (vCz < 1.5) { c = tulow; // tułów: koszulka/kurtka; szalik na szyi — pas u góry i u części zwisające końce
-  float pas = step(0.4, vLok.y) * step(abs(vLok.x), 0.2), konce = step(0.5, fract(vInd * 2.31)) * step(abs(vLok.x - 0.12), 0.055) * step(-0.12, vLok.y) * step(0.3, vNl.z); // końce tylko z przodu
+  float pas = progK(0.33 + 0.55 * max(0.0, abs(vLok.x) - 0.07), vLok.y) * progK(-0.26, -abs(vLok.x)), konce = step(0.5, fract(vInd * 2.31)) * progK(-0.052, -abs(vLok.x - 0.1 - 0.05 * (vLok.y - 0.4))) * progK(-0.1, vLok.y) * progK(0.1, vNl.z); // końce tylko z przodu
   c *= 1.0 - 0.22 * step(vLok.y, -0.46) * step(0.5, fract(vLok.x * 60.0)); c *= 1.0 - 0.16 * step(abs(abs(vNl.x) - 0.965), 0.012); // ściągacz, szwy boczne
   c = goraKibica(c, barwa1(vGosc) * oswK, barwa2(vGosc) * oswK, kurtka, vLok, vNl.z, progK(0.178, abs(vXs)), vInd, vDna);
   if (kurtka > 0.5 && fract(vInd * 13.7 + 0.2) < 0.45) c *= 1.0 - 0.28 * step(0.36, vLok.y) * step(vNl.z, -0.1); // kaptur na karku
   c *= 1.0 - 0.2 * step(0.465, vLok.y);
-  if (szal > 0.5 && max(pas, konce) > 0.5) c = szalikOsoby(pas > 0.5 ? vLok.x * 5.0 : vLok.y * 6.0, vGosc, vInd); }
+  if (szal > 0.5) c = mix(c, szalikOsoby(pas > 0.5 ? 0.6 : vLok.y * 6.0, vGosc, vInd) * (konce > 0.5 && pas < 0.5 ? 1.0 - 0.3 * progK(0.036, abs(vLok.x - 0.1 - 0.05 * (vLok.y - 0.4))) : 1.0), max(pas, konce)); } // gładkie brzegi i cień krawędzi szalika
 else if (vCz < 2.5) c = (uLato > 0.5 && d4 < 0.7 && vLok.y < 0.02) ? skora : spodnie; // 2.1.27 (G58): latem szorty — goła łydka poniżej kolana u ok. 70% (MODEL)
 else if (vCz < 3.5) c = buty;
 else if (vCz < 4.5) { // głowa: włosy z tyłu i na czubku (albo czapka), twarz z przodu
