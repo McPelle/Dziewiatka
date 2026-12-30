@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Arkusz zawodników z meczu: przód, tył i twarz każdej osoby na boisku w tym samym momencie gry oraz kadr kamery TV (22 osoby na boisku, 10 w hali i na plaży).
 //   node scripts/grafika4k/arkusz22.mjs <plik.jpg> [--dyscyplina pole|hala|plaza] [--hash "…"] [--rozbieg 30] [--ile 22] [--kol 4] [--ujecia przod,tyl,twarz] [--bez-budowy]
-//   rozbieg: ile klatek po 0,05 s gry przed zamrożeniem czasu; zdjęcia robione przy __klatka = 0 (nikt się nie rusza między ujęciami)
+//   SILNIK2=1 w środowisku: mecz na nowym silniku (jak na stronie gry); rozbieg: ile klatek po 0,05 s gry przed zamrożeniem czasu; zdjęcia robione przy __klatka = 0 (nikt się nie rusza między ujęciami)
 import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url";
 import { playwright, ARGUMENTY_GL } from "../studio-meczu/urzadzenia.mjs"; import { buduj, serwer } from "./zrzuty.mjs"; import { SCENY } from "./ujecia.mjs";
 const TU = path.dirname(fileURLToPath(import.meta.url)), arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; }, WY = path.resolve(process.argv[2]), DY = arg("--dyscyplina", "pole"), KAT = path.join(process.env.TMPDIR || "/tmp", `arkusz22-${DY}`), W = +arg("--w", "460"), H = +arg("--h", "430"); // okno poziome: w pionowym gra obraca obraz

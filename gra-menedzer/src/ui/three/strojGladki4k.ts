@@ -71,7 +71,7 @@ export function gladkiStroj(scena: THREE.Object3D): void {
   const spodnie = cz.Spodnie?.[0], skora = cz.Skora?.[0]; if (!spodnie || !skora || !sp) return; const R = promien(spodnie.geometry, () => true), Rs = promien(sp, (i, q) => { const n = sp.getAttribute("normal"); return n.getX(i) * q[0] + n.getZ(i) * q[1] > 0; });
   for (const m of cz.Lajkry ?? []) udoPodNogawka(m, skora, spodnie, R, [0.62, 0.637, 0.657, 0.68, 0.705, 0.73, 0.757, 0.785, 0.82, 0.855], -1);
   for (const m of cz.SkoraLod ?? []) udoPodNogawka(m, m, spodnie, R, m.geometry.userData.lod === 2 ? [0.62, 0.72, 0.84] : [0.62, 0.68, 0.74, 0.8, 0.85], 3);
-  nogawka(sp, -1, R, Rs); gesteSpodenki(sp); for (const m of cz.StrojLod ?? []) nogawka(m.geometry, 5, R, Rs);
+  rantNogawki(sp); nogawka(sp, -1, R, Rs); gesteSpodenki(sp); for (const m of cz.StrojLod ?? []) nogawka(m.geometry, 5, R, Rs);
   if (mK) dolNaUdzie(mK, -1, Rs); for (const m of cz.StrojLod ?? []) dolNaUdzie(m, 4, Rs);
 }
 
@@ -165,6 +165,20 @@ function udoPodNogawka(m: THREE.SkinnedMesh, zrodlo: THREE.SkinnedMesh, spodnie:
   const ind: number[] = []; if (ile0) for (let t = 0; t < ix.count; t += 3) { const a = ix.getX(t), b = ix.getX(t + 1), c = ix.getX(t + 2); if (![a, b, c].every((v) => Math.round(C!.getX(v)) === czesc)) ind.push(a, b, c); } ind.push(...tr);
   for (const k of Object.keys(g.attributes)) g.deleteAttribute(k); for (const k of Object.keys(wyn)) g.setAttribute(k, wyn[k]); g.morphAttributes.position = mor; g.setIndex(new THREE.BufferAttribute(n > 65535 ? Uint32Array.from(ind) : Uint16Array.from(ind), 1)); g.computeBoundingBox(); g.computeBoundingSphere(); g.userData.udo4k = true;
 }
+/** Podwinięcie nogawki: w modelu oba rzędy brzegu leżą w jednym miejscu, a połowa ścianek między nimi zniknęła — od spodu, przy zgiętej nodze i we wślizgu wychodziły zęby. Dolny rząd idzie
+ *  2,4 mm do środka i 1,5 mm w górę (grubość podwiniętej tkaniny), z pełnym pierścieniem ścianek; wagi i morfy bierze z punktu nad sobą, więc podwinięcie nie rozchodzi się w ruchu. */
+function rantNogawki(g: THREE.BufferGeometry): void {
+  const ix = g.getIndex(); if (!ix || g.userData.rantNog4k) return; g.userData.rantNog4k = true; const P = g.getAttribute("position") as Atr, N = g.getAttribute("normal") as Atr, J = g.getAttribute("skinIndex") as Atr | undefined, W = g.getAttribute("skinWeight") as Atr | undefined, M = (g.morphAttributes.position ?? []) as Atr[], G = KROJ_SPODENEK.brzeg + 0.0066, tr: number[] = [];
+  const strefa = (i: number) => P.getY(i) < G, gora: Set<number>[] = [new Set(), new Set()], dol: Set<number>[] = [new Set(), new Set()], str = (i: number) => (P.getX(i) < 0 ? 1 : 0);
+  for (let t = 0; t < ix.count; t += 3) { const q = [ix.getX(t), ix.getX(t + 1), ix.getX(t + 2)], ile = q.filter(strefa).length; if (ile === 3) continue; tr.push(...q); if (ile) for (const i of q) if (strefa(i)) gora[str(i)].add(i); }
+  for (let i = 0; i < P.count; i++) if (strefa(i) && !gora[str(i)].has(i)) dol[str(i)].add(i);
+  const os = (i: number) => { const t = BIODRO.y - P.getY(i), x = Math.abs(P.getX(i)) - BIODRO.x - OX * t, z = P.getZ(i) - BIODRO.z - OZ * t; return { i, a: Math.atan2(z, x), r: Math.hypot(x, z) }; };
+  for (const s2 of [0, 1]) { const zn = s2 ? -1 : 1, U: { i: number; a: number; r: number }[] = []; for (const q of [...gora[s2]].map(os).sort((p, q) => p.a - q.a)) { const o = U[U.length - 1]; if (!o || q.a - o.a > 0.004) U.push(q); } const wol = [...dol[s2]]; if (U.length < 12 || wol.length < U.length) return; // inny model — zostaje jak był
+    const nizej = U.map((u) => { const i = wol.pop()!, y = P.getY(u.i) + 0.0015, t = BIODRO.y - y, r = u.r - 0.0024, c = Math.cos(u.a), d = Math.sin(u.a); P.setXYZ(i, zn * (BIODRO.x + OX * t + c * r), y, BIODRO.z + OZ * t + d * r); N.setXYZ(i, -zn * c * 0.75, -0.66, -d * 0.75);
+      if (J && W) for (let k = 0; k < 4; k++) { J.setComponent(i, k, J.getComponent(u.i, k)); W.setComponent(i, k, W.getComponent(u.i, k)); } for (const m of M) m.setXYZ(i, m.getX(u.i), m.getY(u.i), m.getZ(u.i)); return i; });
+    for (let k = 0; k < U.length; k++) { const n = (k + 1) % U.length, a = U[k].i, b = U[n].i, c = nizej[k], d = nizej[n]; if (zn > 0) tr.push(a, b, c, c, b, d); else tr.push(a, c, b, c, d, b); } }
+  g.setIndex(new THREE.BufferAttribute(P.count > 65535 ? Uint32Array.from(tr) : Uint16Array.from(tr), 1)); P.needsUpdate = N.needsUpdate = true; if (J && W) J.needsUpdate = W.needsUpdate = true; for (const m of M) m.needsUpdate = true;
+}
 /** Przesunięcia wierzchołków spodenek (na SKROT) w `userData.nogawka4k`: brzeg idzie w górę po powierzchni bazowych spodenek (ta sama sylwetka, krótsza nogawka), przy brzegu
  *  najmniej 15 mm od uda — wyżej udo jest grubsze. */
 function nogawka(g: THREE.BufferGeometry, czesc: number, R: Promien, Rs: Promien): void {
@@ -207,7 +221,16 @@ export function koszulkaNaUdzie(m: THREE.Material, kosci: [number, number, numbe
 /** Gęsta siatka spodenek z bliska (podział jak koszulka HD): gładki obrys nogawki i miejsce na fałdy; przesunięcia nogawki przechodzą na nią jako atrybut. */
 function gesteSpodenki(g: THREE.BufferGeometry): void {
   const D = g.userData.nogawka4k as Float32Array | undefined; if (!D || g.userData.hdGeo) return; g.setAttribute("aNog", new THREE.BufferAttribute(D, 3)); const h = koszulkaHD(g); g.deleteAttribute("aNog");
-  h.userData.nogawka4k = (h.getAttribute("aNog") as THREE.BufferAttribute).array; h.deleteAttribute("aNog"); h.name = "Spodenki_HD"; g.userData.hdGeo = h;
+  h.userData.nogawka4k = (h.getAttribute("aNog") as THREE.BufferAttribute).array; h.deleteAttribute("aNog"); h.name = "Spodenki_HD"; rownaNogawka(g, h); g.userData.hdGeo = h;
+}
+/** Podział wypycha środki boków wzdłuż normalnej, a na podwinięciu (dwie warstwy co 2 mm) robił z tego ząbki — widać je od spodu, przy zgiętej nodze i we wślizgu. Punkty podwinięcia
+ *  leżą więc na łuku wokół uda dokładnie między sąsiadami: ta sama wysokość, promień i przesunięcia morfów co średnia z końców boku. */
+function rownaNogawka(g: THREE.BufferGeometry, h: THREE.BufferGeometry): void {
+  const P0 = g.getAttribute("position") as Atr, N0 = g.getAttribute("normal") as Atr, P = h.getAttribute("position") as Atr, N = h.getAttribute("normal") as Atr, I = h.getIndex()!.array, n0 = P0.count, rod = new Int32Array((P.count - n0) * 2).fill(-1), M = (h.morphAttributes.position ?? []) as Atr[], G = 0.67 + 0.0058;
+  for (let t = 0; t + 11 < I.length; t += 12) { const a = I[t], ab = I[t + 1], ca = I[t + 2], b = I[t + 4], bc = I[t + 5], c = I[t + 8]; for (const [v, p, q] of [[ab, a, b], [bc, b, c], [ca, c, a]]) if (v >= n0) { rod[(v - n0) * 2] = p; rod[(v - n0) * 2 + 1] = q; } }
+  for (let v = n0; v < P.count; v++) { const a = rod[(v - n0) * 2], b = rod[(v - n0) * 2 + 1]; if (a < 0 || a >= n0 || b >= n0 || P0.getY(a) > G || P0.getY(b) > G) continue; const y = (P0.getY(a) + P0.getY(b)) / 2, zn = P0.getX(a) < 0 ? -1 : 1, os = (i: number) => { const t = BIODRO.y - P0.getY(i), x = P0.getX(i) * zn - BIODRO.x - OX * t, z = P0.getZ(i) - BIODRO.z - OZ * t; return [Math.atan2(z, x), Math.hypot(x, z)]; }, [ka, ra] = os(a), [kb, rb] = os(b), k = ka + Math.atan2(Math.sin(kb - ka), Math.cos(kb - ka)) / 2, r = (ra + rb) / 2, t = BIODRO.y - y;
+    P.setXYZ(v, zn * (BIODRO.x + OX * t + Math.cos(k) * r), y, BIODRO.z + OZ * t + Math.sin(k) * r); const nx = N0.getX(a) + N0.getX(b), ny = N0.getY(a) + N0.getY(b), nz = N0.getZ(a) + N0.getZ(b), l = Math.hypot(nx, ny, nz) || 1; N.setXYZ(v, nx / l, ny / l, nz / l);
+    for (const m of M) m.setXYZ(v, (m.getX(a) + m.getX(b)) / 2, (m.getY(a) + m.getY(b)) / 2, (m.getZ(a) + m.getZ(b)) / 2); }
 }
 const wersje = new WeakMap<THREE.BufferGeometry, Map<number, THREE.BufferGeometry>>();
 /** Nogawka osoby: brzeg o `dy` metrów wyżej niż w kroju bazowym (0 — bez zmian) na siatkach bliskich i dalszych. Kształt wpisany w położenia, więc numer i herb na spodenkach
