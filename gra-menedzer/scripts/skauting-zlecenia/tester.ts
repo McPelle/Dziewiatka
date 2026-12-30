@@ -90,7 +90,10 @@ for (const ziarno of ZIARNA) for (const poz of [1, 3, 6]) {
   for (const x of rs) { zr[x.zl?.zrodlo ?? "stary"] = (zr[x.zl?.zrodlo ?? "stary"] ?? 0) + 1; sprawdzRaport(s, x, `raport ${x.zl?.zrodlo ?? "stary"}`); }
   log(`   po ${DNI} dniach: ${rs.length} raportów — ${Object.entries(zr).map(([a, b]) => `${a} ${b}`).join(", ")}`);
   // 6) zapis/odczyt
-  st.obserwacje = []; zlecObserwacje(s, wszyscy[7].id);
+  st.obserwacje = [];
+  // zawodnik, który po tych dniach nadal gra w innym klubie (w świecie gry część osób odchodzi — odmowa zlecenia jest wtedy poprawna)
+  const doZapisu = wszyscy.slice(7).find((z) => s.zawodnicy[z.id]?.klubId && s.zawodnicy[z.id].klubId !== s.mojKlub)!;
+  const odm = zlecObserwacje(s, doZapisu.id); if (odm) blad(`zlecenie przed zapisem odrzucone: ${odm}`);
   const s2 = zapisZTekstu(JSON.stringify(s));
   if (!s2?.personel?.obserwacje?.length) blad("zapis gubi zlecenia obserwacji");
   if (Object.keys(s2?.raportySkauta ?? {}).length !== rs.length) blad("zapis gubi raporty");
