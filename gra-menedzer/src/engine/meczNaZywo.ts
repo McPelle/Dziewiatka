@@ -186,7 +186,7 @@ export interface MeczLive {
   /** Wejście w mecz po rozgrzewce: mnożnik siły ataku mojej drużyny do danej minuty. */
   rozruch?: { do: number; mn: number };
   /** Bezpieczeństwo: plan zabezpieczenia (mecz u siebie), ryzyko i incydenty na trybunach. */
-  bezp?: { ryzyko: number; plan?: import("./bezpieczenstwo").Zabezpieczenie; derby: boolean; widzowie: number; poziom?: number /* szczebel gospodarza — skala zadymy */ };
+  bezp?: { ryzyko: number; plan?: import("./bezpieczenstwo").Zabezpieczenie; derby: boolean; widzowie: number; poziom?: number /* szczebel gospodarza — skala zadymy */; /** policyjna polewaczka stoi przy stadionie (brak w starym zapisie: jak derby) */ polewaczka?: boolean };
   incydenty?: import("./bezpieczenstwo").Incydent[]; /** 2.1.18: minuta zakończenia meczu krokiem 3 procedury UEFA przeciw rasizmowi */ krok3?: number;
   incydentTeraz?: import("./bezpieczenstwo").Incydent;
   akcjeKibicow?: import("./kibice").AkcjaKibicow[]; akcjeIdx?: number;

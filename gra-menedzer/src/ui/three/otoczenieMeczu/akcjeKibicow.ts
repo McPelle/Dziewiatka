@@ -147,16 +147,22 @@ export function akcjeKibicow(k: KontekstOtoczenia, root: THREE.Object3D, d: Dane
     grupa.add(transparent); transT = 25;
   };
 
-  // —— armatka wodna: tylko mecze podwyższonego ryzyka; użyta przy poważnej zadymie ——
+  // —— armatka wodna: mecze podwyższonego ryzyka (derby, kosa kibiców) — stoi w gotowości od początku; użyta przy poważnej zadymie ——
   let armatka: THREE.Group | undefined, wieza: THREE.Group | undefined, strumien: THREE.Group | undefined, armatkaT = 0, naAkcje = false;
-  const zbudujArmatke = () => { if (!derby || pusto || widzowie <= 0) return;
+  const zbudujArmatke = () => { if (!(m.bezp?.polewaczka ?? derby) || pusto || widzowie <= 0) return;
     armatka = new THREE.Group(); armatka.name = "armatkaWodna"; const pz = pojazdArmatki(); armatka.add(pz.obj); wieza = pz.wieza;
     strumien = strumienWody(); strumien.visible = false; wieza.add(strumien);
     armatka.position.set(DL / 2 + 12, 0, -SZ / 2 - 17); armatka.rotation.y = Math.PI * 0.85; grupa.add(armatka);
-    // duży stadion: dawne miejsce wypada wewnątrz trybuny (w starej scenie armatki nie było tam widać) — wjeżdża pasem technicznym do narożnika, na czas akcji
+    // duży stadion: dawne miejsce wypada wewnątrz trybuny (w starej scenie armatki nie było tam widać) — stoi w pasie technicznym przy narożniku
     const P = armatka.position, ob = (k.stadion.userData.obrysy as { min: THREE.Vector3; max: THREE.Vector3 }[] | undefined) ?? [];
-    naAkcje = ob.length >= 4 || ob.some((b) => P.x > b.min.x - 3 && P.x < b.max.x + 3 && P.z > b.min.z - 3 && P.z < b.max.z + 3); // cztery trybuny — narożnik zabudowany
-    if (naAkcje) { P.set(DL / 2 + 5.4, 0, -SZ / 2 + 8.5); armatka.rotation.y = Math.PI / 2; /* za linią końcową, przodem do narożnika */ armatka.visible = false; } };
+    if (ob.length < 4 && !ob.some((b) => P.x > b.min.x - 3 && P.x < b.max.x + 3 && P.z > b.min.z - 3 && P.z < b.max.z + 3)) return;
+    // zabudowany narożnik: parkuje za chorągiewką, przodem do sektora gości; obrys auta nie może przecinać muru, band ani schodów
+    const siatki: THREE.Mesh[] = [], okolica = new THREE.Box3(new THREE.Vector3(DL / 2 - 6, 0.2, -SZ / 2 - 14), new THREE.Vector3(DL / 2 + 14, 3, -SZ / 2 + 12)), bx = new THREE.Box3(); let kor: THREE.Object3D = k.stadion; while (kor.parent) kor = kor.parent; kor.updateMatrixWorld(true);
+    kor.traverse((o) => { const q = o as THREE.Mesh; if (!q.isMesh || (q as unknown as THREE.InstancedMesh).isInstancedMesh || (q as unknown as THREE.SkinnedMesh).isSkinnedMesh || !q.visible) return; for (let w: THREE.Object3D | null = q; w; w = w.parent) if (w === armatka) return; if (bx.setFromObject(q).intersectsBox(okolica)) siatki.push(q); });
+    const r = new THREE.Raycaster(), A = new THREE.Vector3(), B = new THREE.Vector3(), rog = (x: number, z: number, o: number, u: number, v: number, y: number, cel: THREE.Vector3) => cel.set(x + Math.cos(o) * u + Math.sin(o) * v, y, z - Math.sin(o) * u + Math.cos(o) * v);
+    const wolne = (x: number, z: number, o: number) => [0.6, 1.8].every((y) => ([[-4.4, -1.4, 5.1, -1.4], [-4.4, 1.4, 5.1, 1.4], [-4.4, -1.4, 5.1, 1.4], [-4.4, 1.4, 5.1, -1.4], [5.1, -1.4, 5.1, 1.4], [-4.4, 1.4, -4.4, -1.4]] as const).every(([u, v, u2, v2]) => [0, 1].every((q) => { rog(x, z, o, q ? u2 : u, q ? v2 : v, y, A); rog(x, z, o, q ? u : u2, q ? v : v2, y, B); r.far = A.distanceTo(B); r.set(A, B.sub(A).normalize()); return !r.intersectObjects(siatki, false).length; })));
+    for (const [dx, dz, o] of [[4, -4, 0.75], [3.4, -3.4, 0.75], [4.6, -1, 0.5], [4.2, -0.5, 0.5], [2.6, -4.6, 1], [-1, -4.4, 1]] as const) if (wolne(DL / 2 + dx, -SZ / 2 + dz, o * Math.PI)) { P.set(DL / 2 + dx, 0, -SZ / 2 + dz); armatka.rotation.y = o * Math.PI; return; }
+    naAkcje = true; P.set(DL / 2 + 5.4, 0, -SZ / 2 + 8.5); armatka.rotation.y = Math.PI / 2; armatka.visible = false; }; // brak miejsca: czeka za bramą, wjeżdża na czas akcji
 
   // —— wtargnięcie kibica na murawę: biegnie, stewardzi gonią i wyprowadzają ——
   let intruz: Postac | undefined, intruzT = 0, ostInc = (m.incydenty ?? []).length; const cel = new THREE.Vector3(), z0 = new THREE.Vector3();

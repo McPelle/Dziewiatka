@@ -45,6 +45,12 @@ export function minimumSluzbUBIM(widzowie: number, ryzyko: boolean): { razem: nu
   return { razem, porzadkowa: Math.ceil(razem * (ryzyko ? 0.5 : 0.2)) };
 }
 
+/** Mecz podwyższonego ryzyka: derby albo kosa kibiców pierwszych drużyn (jak w szybkim modelu sezonu). */
+export const meczPodwyzszonegoRyzyka = (s: StanGry, kd: Klub, kg: Klub | undefined, derby: boolean): boolean => derby || sluzbyMeczu(s, kd, kg).kosa;
+/** Polewaczka policji czeka w gotowości: impreza masowa podwyższonego ryzyka od Ekstraklasy do III ligi (MODEL: granica szczebla;
+ *  użycie na meczu III ligi Flota – Elana: tvp.info/92349009, sprawdzone 30.12.2026). */
+export const polewaczkaNaMeczu = (kd: Pick<Klub, "poziom" | "pojemnosc"> | undefined, widzowie: number, ryzyko: boolean): boolean => !!kd && ryzyko && widzowie > 0 && kd.pojemnosc >= 1000 && kd.poziom <= 4;
+
 /** Plan zabezpieczenia meczu u siebie: ile osób wymaga ustawa, ile wystawia firma, ile policji, koszt.
  *  `kg` (łatka 1.9) — gość: relacja kibiców pierwszych drużyn zmienia obsadę (zgoda: mniej policji i ochrony ponad minimum,
  *  kosa: więcej policji i stewardów); minimum ustawowe zostaje nienaruszone. */
@@ -158,7 +164,7 @@ export function rozliczBezpieczenstwo(s: StanGry, kd: Klub, kg: Klub, widzowie: 
   if (widzowie <= 0) return wp;
   let inc: Incydent[] = incydentyLive ?? incydentyMeczu(s, kd, kg, widzowie, derby, z); // łatka 1.10: deterministycznie, wspólnie ze światem
   const opisZab = z.masowa
-    ? `🛡 Zabezpieczenie: ${z.ochroniarze} stewardów (${FIRMY_OCHRONY[z.firma].nazwa}${z.zgodne ? "" : " — PONIŻEJ minimum ustawowego!"}), ${z.koordynatorzy} koord., policja z urzędu: ${z.policja} funkcjonariuszy, ${z.radiowozy} radiowozów${derby ? ", armatka wodna w gotowości" : ""}. Koszt dla klubu: ${zl(z.koszt)}.`
+    ? `🛡 Zabezpieczenie: ${z.ochroniarze} stewardów (${FIRMY_OCHRONY[z.firma].nazwa}${z.zgodne ? "" : " — PONIŻEJ minimum ustawowego!"}), ${z.koordynatorzy} koord., policja z urzędu: ${z.policja} funkcjonariuszy, ${z.radiowozy} radiowozów${polewaczkaNaMeczu(kd, widzowie, derby) ? ", armatka wodna w gotowości" : ""}. Koszt dla klubu: ${zl(z.koszt)}.`
     : `🛡 Porządek: ${z.ochroniarze} porządkowych (${FIRMY_OCHRONY[z.firma].nazwa}). Koszt: ${zl(z.koszt)}.`;
   if (derby || !z.zgodne || inc.some((i) => i.typ !== "oprawa")) wp.push(opisZab); // zwykłe mecze bez zdarzeń — tylko w panelu Bezpieczeństwo
   let suma = 0;

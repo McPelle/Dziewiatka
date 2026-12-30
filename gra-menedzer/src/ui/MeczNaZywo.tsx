@@ -40,7 +40,7 @@ import { poraMeczu } from "./mecz3d/poraMeczu"; // silnik 3D ładowany przy pier
 import { CeremoniaPucharu3D } from "./leniwe/ceremonia";
 import { grajMotywPrzedmeczu, maMotywPrzedmeczu } from "./hymnPrzedmeczu"; // motyw przy wyjściu drużyn (wspólny z mecz3d/przedmecz) // wręczenie trofeum po finale (3D, osobny kawałek)
 import { PrzedMeczem } from "./PrzedMeczem";
-import { planZabezpieczenia, ryzykoIncydentow } from "../engine/bezpieczenstwo";
+import { meczPodwyzszonegoRyzyka, planZabezpieczenia, polewaczkaNaMeczu, ryzykoIncydentow } from "../engine/bezpieczenstwo";
 import { akcjeKibicow, dojazdKibicow, liczbaDelegacji, pozdrowieniaZgod, sektorGosci, wsparcieKibicow } from "../engine/kibice";
 import { barwyKlubu } from "../data/barwy";
 import { NowyMecz3D, nowyMecz3DMozliwy } from "./NowyMecz3D"; // nowy mecz 3D do grania (public3d/mecz3d-nowy)
@@ -183,8 +183,9 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
     const nm = rozpocznijMeczNaZywo(s, para[0], para[1], zewn || opcjeStartu?.ziarno != null ? opcjeStartu : { ...opcjeStartu, ziarno: ziarnoMeczuNaZywo(s, para[0], para[1]) });
     const oprawaStartu = () => { // bezpieczeństwo meczu: plan ochrony (u siebie płaci klub), ryzyko incydentów, oprawa na start
       const u = warunki(s, para[0], para[1], !!puchar, puchar?.oprawa), kd0 = s.kluby[para[0]], kg0 = s.kluby[para[1]];
-      const plan = para[0] === s.mojKlub ? planZabezpieczenia(s, kd0, u.widzowie, !!u.derby, kg0) : undefined;
-      nm.bezp = { ryzyko: ryzykoIncydentow(s, kd0, kg0, u.widzowie, !!u.derby, plan), plan, derby: !!u.derby, widzowie: u.widzowie, poziom: kd0?.poziom }; // poziom → skala zadymy (engine/zadyma.ts)
+      const pr = !!kd0 && meczPodwyzszonegoRyzyka(s, kd0, kg0, !!u.derby), polewaczka = polewaczkaNaMeczu(kd0, u.widzowie, pr); // kosa też: ten sam plan co w rozliczeniu po meczu
+      const plan = para[0] === s.mojKlub ? planZabezpieczenia(s, kd0, u.widzowie, pr, kg0) : undefined;
+      nm.bezp = { ryzyko: ryzykoIncydentow(s, kd0, kg0, u.widzowie, !!u.derby, plan), plan, derby: !!u.derby, widzowie: u.widzowie, poziom: kd0?.poziom, polewaczka }; // poziom → skala zadymy (engine/zadyma.ts)
       // oprawy — kilka w meczu (derby, zgody, wielkie mecze), każda inna, nigdy się nie powtarza
       const dn = jestDerby(s, para[0], para[1]), zg = zgodaKibicow(s, kd0, kg0);
       const sg0 = sektorGosci(s, kd0, !!u.derby);
@@ -226,7 +227,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
       const kd0Poz = s.kluby[s.mojKlub]?.poziom ?? 9;
       if (gosci > 0) nm.sektorGosci = gosci; // jawne pole zamiast wykrywania z tekstu komentarza (B58)
       if (gosci > 0) nm.komentarz.unshift({ min: "0'", typ: "kibice", tekst: (kd0Poz <= 4) ? `🧱 Sektor gości („klatka”, ogrodzenie 2,2 m): ${liczba(gosci)} kibiców ${dopKlubu(kg0.nazwa)} na ${odm(sg.miejsca, "miejsce", "miejsca", "miejsc")} (${Math.round(sg.procent * 100)}% stadionu; wymóg licencyjny min. 5%).` : `🧱 Kibice gości: ${liczba(gosci)} ${zKlubem(kg0.nazwa)} w wydzielonej części trybuny.` });
-      if (plan) nm.komentarz.unshift({ min: "0'", typ: "info", tekst: plan.masowa ? `🛡 Zabezpieczenie: ${plan.ochroniarze} stewardów, ${plan.koordynatorzy} koordynatorów${plan.zgodne ? "" : " (PONIŻEJ minimum z ustawy!)"} · policja z urzędu: ${plan.policja} funkcjonariuszy${plan.podwyzszoneRyzyko ? " — mecz podwyższonego ryzyka" : ""} · karetka na stadionie.` : `🛡 Porządek zapewnia ${plan.ochroniarze} porządkowych klubu (to nie jest impreza masowa).` });
+      if (plan) nm.komentarz.unshift({ min: "0'", typ: "info", tekst: plan.masowa ? `🛡 Zabezpieczenie: ${plan.ochroniarze} stewardów, ${plan.koordynatorzy} koordynatorów${plan.zgodne ? "" : " (PONIŻEJ minimum z ustawy!)"} · policja z urzędu: ${plan.policja} funkcjonariuszy${plan.podwyzszoneRyzyko ? " — mecz podwyższonego ryzyka" : ""}${polewaczka ? ", polewaczka w gotowości przy stadionie" : ""} · karetka na stadionie.` : `🛡 Porządek zapewnia ${plan.ochroniarze} porządkowych klubu (to nie jest impreza masowa).` });
     }; nm.los ? zLosem(nm.los, oprawaStartu) : oprawaStartu(); // P43 (sesja 2): oprawa i ryzyko z ziarna meczu (po wczytaniu te same)
     if (puchar) {
       nm.puchar = { nazwa: puchar.nazwa, dogrywka: puchar.dogrywka, remis: puchar.remis, bilans: puchar.bilans, transmisja: puchar.oprawa?.transmisja, obiekt: puchar.oprawa?.obiekt }; // m.puchar → Mecz3D (naszywki, piłka) + stacja rundy
