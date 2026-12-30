@@ -51,14 +51,14 @@ export function ciecieLajkr(dlugosc: "krotkie" | "udo" | "kolano" | "lydka" | "s
 }
 /** 1.6.6: dół nogawki jest SKOŚNY — 0,774 m od wewnątrz-tyłu uda, 0,794 m z boku-przodu (siatka „Spodenki”). Szereg Fouriera
  *  (4 harmoniczne) po kącie θ wokół osi uda (|x| − cx, z − cz), osobno lewa (x > 0) i prawa noga, dopasowany do krawędzi
- *  brzegowej siatki (błąd ≤ 0,3 mm). Krótkie lajkry (cięcie = BRZEG_SPODENEK) kończą się z tym brzegiem: `zapas` −3,5 mm
- *  → krawędź 3–4 mm pod nogawką (dla oka równo; z boku ≥ 6 px w kadrze udo_bok), w luźnym otworze nogawki — test_lajkry.ts. */
+ *  brzegowej siatki (błąd ≤ 0,3 mm). Krótkie lajkry (cięcie = BRZEG_SPODENEK) kończą się z tym brzegiem: `zapas` 0 —
+ *  nigdy niżej, widać je tylko z dołu w luźnym otworze nogawki — test_lajkry.ts. */
 // 2.1.11: po wydłużeniu nogawki (krojStroju.krojSpodenekPunkt) brzeg jest PROSTY — szereg ma tylko wyraz stały (te same funkcje
 // i GLSL, więc lajkry, lamówka i cień w szparze idą za brzegiem jak dotąd); dawny skośny brzeg siatki: BRZEG_NOGAWKI_SIATKI.
 export const BRZEG_NOGAWKI = {
   lewa: { cx: BRZEG_NOGAWKI_SIATKI.lewa.cx, cz: BRZEG_NOGAWKI_SIATKI.lewa.cz, k: [KROJ_SPODENEK.brzeg, 0, 0, 0, 0, 0, 0, 0, 0] },
   prawa: { cx: BRZEG_NOGAWKI_SIATKI.prawa.cx, cz: BRZEG_NOGAWKI_SIATKI.prawa.cz, k: [KROJ_SPODENEK.brzeg, 0, 0, 0, 0, 0, 0, 0, 0] },
-  zapas: -0.0035, // 1.6.6 (koordynator): krawędź lajkr ok. 3,5 mm pod brzegiem nogawki (z boku ≥ 6 px przy kadrze udo_bok) — dla oka ta sama wysokość, widoczna cienka obcisła warstwa w szerszym otworze nogawki
+  zapas: 0, // LJ1 (2.2.0): krawędź lajkr nigdy niżej niż brzeg nogawki (dawniej 3,5 mm pod nim); w grze jeszcze 8 mm wyżej (pilkarzModel: nogawka)
 } as const;
 /** Wysokość dołu nogawki nad punktem uda (x, z) w pozycji spoczynkowej (m) — bliźniak GLSL `bzBrzegNog`. */
 export function brzegNogawki(x: number, z: number): number {
@@ -84,7 +84,7 @@ float bzCiecie(float c, vec3 p) { return c > ${(BRZEG_SPODENEK - 0.001).toFixed(
 /** Odstawanie dołu nogawki spodenek od uda/lajkr (m) — lajkry przylegają do skóry, spodenki na nich lekko odstają. */
 /** O ile skóra uda (i lajkry na niej) cofa się pod nogawką (m) — tkanina leży na udzie, a nie w nim. MODEL. */
 export const UDO_POD_NOGAWKA = 0.006;
-export const ODSTEP_NOGAWKI = 0.006; // 2.1.11: dłuższa nogawka sięga węższej części uda — sama siatka odstaje 10–24 mm, shader dokłada 6 mm (luźny, współczesny otwór)
+export const ODSTEP_NOGAWKI = 0.004; // 2.1.11: dłuższa nogawka sięga węższej części uda — sama siatka odstaje 10–24 mm, shader dokłada 4 mm (luźny, współczesny otwór)
 /** Odstawanie brzegu krótkiego rękawa koszulki od ramienia/termo (m) — termo przylega, rękaw lekko odstaje. */
 export const ODSTEP_REKAWA = 0.003;
 
