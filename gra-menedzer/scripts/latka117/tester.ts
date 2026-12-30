@@ -18,10 +18,11 @@ import {
 } from "../../src/engine/generatorDyscypliny/przepisy";
 import { stanDyscypliny, zatrzyjKary } from "../../src/engine/generatorDyscypliny";
 import { losujIncydent, decyzjaWojewody, minimumSluzbUBIM } from "../../src/engine/bezpieczenstwo";
-import { blokadaZmianyKlubu, bezczynny12Miesiecy, klubyWSezonie, wolnyPozaOknem, wyjatekBramkarza } from "../../src/engine/transfery";
+import { ekwiwalentZaWyszkolenie, blokadaZmianyKlubu, bezczynny12Miesiecy, klubyWSezonie, wolnyPozaOknem, wyjatekBramkarza } from "../../src/engine/transfery";
 import { limitWypozyczenPro, wypozyczenieMiedzynarodowe, LIMIT_KRAJOWY, LIMIT_KRAJOWY_PARA } from "../../src/engine/rynekTransferowy/przepisy";
 import { brakPolakow, ileSpozaUE, liczySieDoLimituUE, mozeGracWSeniorach, MIN_POLAKOW } from "../../src/engine/mecz";
 import { ekwiwalentPZPN, oknoOtwarte, zakonczWypozyczenieTeraz, zgodaNaSkrocenieWypozyczenia } from "../../src/engine/sezon";
+import { ekwiwalentDla } from "../../src/engine/kontrakty/przepisy"; import { typLigi } from "../../src/engine/regulyZpn";
 import { PJS, nagrodyPJS, rocznikPJS, spelniaProgPJS, uprawnionyPJS, zapiszWystepPJS, klasyfikacjaPJS } from "../../src/engine/mlodziezowiec20";
 import { bramkiH2HWKryteriach, kryteriaH2HPoWszystkichMeczach } from "../../src/engine/swiat";
 import { brakiLicencyjne, luksyKlubu, monitoringWymagany, punktyF09, wymogLuksow, SEKTOR_GOSCI_MIN, WIDELKI_KAR_LICENCYJNYCH, ZESPOLY_MLODZIEZOWE } from "../../src/engine/przepisyPzpn/licencjaCykl";
@@ -133,7 +134,11 @@ console.log("3. Transfery i rejestracja");
   for (const id of dodane) delete s.zawodnicy[id]; }
 { const a = ekwiwalentPZPN(20, 7, "Klasa A", "IV liga"), b = ekwiwalentPZPN(20, 7, "Klasa A", "Klasa B"), c = ekwiwalentPZPN(20, 5, "IV liga");
   ok(a > 0 && a === c && b === 0, `pkt 27: ekwiwalent — klub klasy A z klubu IV ligi M = 0,5 (${a} zł), z klasy B — 0`);
-  ok(/ligaKlubuZawodnika\(s, z\)/.test(czytaj("src/engine/kontrakty/przepisy.ts")) && /ligaKlubuZawodnika\(s, z\)/.test(czytaj("src/engine/transfery.ts")), "pkt 181: ekwiwalent przy pierwszym kontrakcie — ta sama funkcja z klubem odstępującym"); }
+  // Kwoty, nie nazwy w kodzie: pierwszy kontrakt (przepisy umowy) i transfer liczą tę samą sumę z klubem odstępującym.
+  const nizsza = s.ligi.find((l) => typLigi(l.nazwa) === "A")!, wyzsza = s.ligi.find((l) => /IV liga/i.test(l.nazwa))!;
+  const kA = nizsza.kluby[0], kIV = wyzsza.kluby[0], kA2 = nizsza.kluby[1], moj = s.mojKlub, z = zaw({ id: "e181", wiek: 20, klubId: kIV, kariera: [{ klub: s.kluby[kIV].nazwa, od: s.sezon - 1 }] } as unknown as Partial<Zawodnik>);
+  s.mojKlub = kA; const u = ekwiwalentDla(s, z, kA), tr = ekwiwalentZaWyszkolenie(s, z).kwota, zA = ekwiwalentDla(s, { ...z, klubId: kA2 } as Zawodnik, kA); s.mojKlub = moj;
+  ok(u > 0 && u === tr && u === a && zA === 0, `pkt 181: ekwiwalent przy pierwszym kontrakcie i transferze taki sam (${u} zł = ${tr} zł), z klasy A do klasy A — ${zA} zł`); }
 { const ua = zaw({ kraj: "Ukraina" }), br = zaw({ kraj: "Brazylia" }); s.zawodnicy.ua117 = { ...ua, id: "ua117" }; s.zawodnicy.br117 = { ...br, id: "br117" };
   ok(!liczySieDoLimituUE(ua, 2) && liczySieDoLimituUE(br, 2) && ileSpozaUE(s, ["ua117", "br117"], 3) === 1, "pkt 30: obywatele Ukrainy poza limitem spoza UE na każdym szczeblu (także 1.–3. Liga)");
   delete s.zawodnicy.ua117; delete s.zawodnicy.br117;
