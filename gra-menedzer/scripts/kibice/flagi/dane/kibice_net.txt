@@ -277,6 +277,7 @@ gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
 1446/7;KROŚNIEŃSKI KLUB SPORTOWY;klub;B;C;gladka;9;gotyk;;;;
 1446/22;MŁODE KARPATY;grupa;N;B;gladka;2.8;;S5;;;
 1449/15;KARPATY;klub;G;B;gladka;3.4;gotyk;;;KROSNO 1928;
+1326/8;KARPACIARZE;grupa;N,B;B;obszycie;4.4;;;FANATYCY ZE SZKLANEGO ZAGŁĘBIA;;C
 @Podbeskidzie Bielsko-Biała
 1367/26;WIECZNIE MŁODZI;grupa;R,N;B;pol_pion;8;;S8;;ULTRAS;C
 1367/29;ULTRAS;grupa;C;B;gladka;1;;;;;
@@ -306,6 +307,7 @@ gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
 1444/1;WSPIERAJ SWÓJ KLUB!;haslo;C,P;B;obszycie;6;;;;;
 1409/33;ULTRAS KSZO;grupa;P,C;C;obszycie;6;pedzel;;;;P
 1394/1;CAŁE KSZO ZAWSZE RAZEM;haslo;P,C;B;obszycie;8;;;;;
+1326/3;Świętokrzyska Duma;grupa;C,P;B;ramka;4;gotyk;P;;;
 @Naprzód Jędrzejów
 1444/9;NAPRZÓD JĘDRZEJÓW;klub;Z;C;gladka;9;;S7;;;
 1444/18;Wiara Miasta Zegara;grupa;Z,C;B;szachownica;8;skrypt;;;;C
@@ -344,6 +346,7 @@ gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
 @Kotwica Kołobrzeg
 1392/3;KOTWICA KOŁOBRZEG;klub;B;N;gladka;1.5;;S0;;;
 1392/15;KF;ekipa;C;B;gladka;3;;S1;;;
+1310/17;KOTWICA KOŁOBRZEG;klub;B,N,B;C;pasy_poziom;7;;S7;;;B
 @MKS Karlino
 1392/13;MKS KARLINO;klub;V,C;B;obszycie;4.4;gotyk;S3;;;C
 @Sparta Brodnica
@@ -353,3 +356,27 @@ gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
 1388/28;CWA 1950;grupa;B,G;G;ramka;4;;;;;
 1388/29;Unia Wąbrzeźno;klub;B,N,B,N,B,N,B;C;pasy_pion;5;gotyk;;;;B
 1388/14;UNIA PANY;haslo;N;B;gladka;5;;S4;;;
+@Zawisza Bydgoszcz
+1360/3;UNITED HOOLIGANS ZAWISZA BYDGOSZCZ;ekipa;C;B;gladka;10;;S16;;;
+1360/3;INOWROCŁAW;fanklub;B,N;N;ramka;6;;;;;
+1360/26;GIT ZAWISZACY;grupa;C,N;B;obszycie;4.6;;L;;;
+1360/22;BYDGOSKO LĘBORSKA KOALICJA;haslo;B;C;gladka;11;;S8;;;
+@Gryf Słupsk
+1360/6;GRYF SŁUPSK;klub;B,R,N;C;pasy_poziom;4.6;gotyk;S4;NA PRZEKÓR TYM, KTÓRZY W NAS NIGDY NIE WIERZYLI;;B
+1360/6;GRYF SŁUPSK;klub;R,B,N;C;pasy_poziom;4;gotyk;S4;;;
+1360/6;STARE MIASTO;dzielnica;N,R;R;obszycie;2.3;gotyk;P;;GRYF SŁUPSK 1946;B
+1360/6;Centrum;dzielnica;C;B;gladka;4;gotyk;;;;
+@ŁKS Łomża
+1349/12;ŁKS Łomża;klub;R,C,R;B;pasy_poziom;3.6;pedzel;P;;NIEKOŃCZĄCA SIĘ HISTORIA;C
+1349/27;ŁOMŻYŃSCY SZALIKOWCY;grupa;B;R;gladka;7;gotyk;S9;;;C
+1349/21;KOLNO;fanklub;B,R;C;pasy_poziom;3;;;;;B
+1349/8;ŁOMŻYCA;dzielnica;B;C;gladka;3;;P;WIERNA ODDANA DZIELNICA;Z WAMI DO KOŃCA ŻYCIA;R
+1349/8;WIZNA;fanklub;B;R;gladka;5;;;;;
+1349/11;ŚNIADOWO;fanklub;B,R;C;pasy_poziom;3.6;;;;;B
+@GKS Bełchatów
+1349/19;GKS BEŁCHATÓW;klub;C,V;B;obszycie;9;;S3;;;
+@GKS Jastrzębie
+1314/3;ULTRAS JASTRZĘBIE;grupa;C;B;gladka;7;gotyk;;;;
+1314/10;ZJEDNOCZONY GKS;haslo;C;B;gladka;6.5;gotyk;L;;;
+@Hutnik Kraków
+1346/5;HUTNIK KRAKÓW;klub;N;B;gladka;7;;S6;;;

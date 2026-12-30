@@ -192,6 +192,14 @@
   "rok": null
  },
  {
+  "miejscowosc": "Centrum",
+  "rodzaj": "osiedle",
+  "klub": "Gryf Słupsk",
+  "napis": "Centrum",
+  "zrodlo": "https://www.kibice.net/galeria/1360-zawisza-bydgoszcz-gryf-slupsk.html",
+  "rok": 2024
+ },
+ {
   "miejscowosc": "CHEBZIE",
   "rodzaj": "osiedle",
   "klub": "Ruch Chorzów",
@@ -704,6 +712,14 @@
   "rok": 2026
  },
  {
+  "miejscowosc": "Inowrocław",
+  "rodzaj": "miasto",
+  "klub": "Zawisza Bydgoszcz",
+  "napis": "INOWROCŁAW",
+  "zrodlo": "https://www.kibice.net/galeria/1360-zawisza-bydgoszcz-gryf-slupsk.html",
+  "rok": 2024
+ },
+ {
   "miejscowosc": "JANOVO",
   "rodzaj": "osiedle",
   "klub": "Lechia Gdańsk",
@@ -925,6 +941,14 @@
   "klub": "Górnik Zabrze",
   "napis": "TORCIDA KNURÓW / 1999",
   "zrodlo": "https://www.kibice.net/galeria/1376-korona-kielce-gornik-zabrze.html",
+  "rok": 2024
+ },
+ {
+  "miejscowosc": "Kolno",
+  "rodzaj": "miasto",
+  "klub": "ŁKS Łomża",
+  "napis": "KOLNO",
+  "zrodlo": "https://www.kibice.net/galeria/1349-lks-lomza-gks-belchatow.html",
   "rok": 2024
  },
  {
@@ -1195,8 +1219,8 @@
   "miejscowosc": "Łomżyca",
   "rodzaj": "osiedle",
   "klub": "ŁKS Łomża",
-  "napis": "ŁOMŻYCA",
-  "zrodlo": "https://stadionowioprawcy.net/lks-lomza-stomil-olsztyn-16-11-2024/",
+  "napis": "WIERNA ODDANA DZIELNICA / ŁOMŻYCA / Z WAMI DO KOŃCA ŻYCIA",
+  "zrodlo": "https://www.kibice.net/galeria/1349-lks-lomza-gks-belchatow.html",
   "rok": 2024
  },
  {
@@ -2386,6 +2410,14 @@
  {
   "miejscowosc": "STARE MIASTO",
   "rodzaj": "osiedle",
+  "klub": "Gryf Słupsk",
+  "napis": "STARE MIASTO / GRYF SŁUPSK 1946",
+  "zrodlo": "https://www.kibice.net/galeria/1360-zawisza-bydgoszcz-gryf-slupsk.html",
+  "rok": 2024
+ },
+ {
+  "miejscowosc": "STARE MIASTO",
+  "rodzaj": "osiedle",
   "klub": "Lechia Gdańsk",
   "napis": "STARE MIASTO",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
@@ -2557,6 +2589,14 @@
   "klub": "Zagłębie Lubin",
   "napis": "W ŚCINAWIE NIEZMIENNIE / ŚCINAWA / TYLKO MKS ZAGŁĘBIE",
   "zrodlo": "https://www.kibice.net/galeria/1359-zaglebie-lubin-lech-poznan.html",
+  "rok": 2024
+ },
+ {
+  "miejscowosc": "Śniadowo",
+  "rodzaj": "miasto",
+  "klub": "ŁKS Łomża",
+  "napis": "ŚNIADOWO",
+  "zrodlo": "https://www.kibice.net/galeria/1349-lks-lomza-gks-belchatow.html",
   "rok": 2024
  },
  {
@@ -2916,7 +2956,7 @@
   "rodzaj": "miasto",
   "klub": "ŁKS Łomża",
   "napis": "WIZNA",
-  "zrodlo": "https://stadionowioprawcy.net/lks-lomza-stomil-olsztyn-16-11-2024/",
+  "zrodlo": "https://www.kibice.net/galeria/1349-lks-lomza-gks-belchatow.html",
   "rok": 2024
  },
  {

@@ -2710,6 +2710,25 @@
   ],
   "GKS Bełchatów": [
    {
+    "t": "GKS BEŁCHATÓW",
+    "typ": "klub",
+    "k": [
+     "#111111",
+     "#14883b"
+    ],
+    "n": "#ffffff",
+    "u": "obszycie",
+    "pr": 9.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1349-lks-lomza-gks-belchatow.html",
+    "data_zrodla": "20.04.2024 (ŁKS Łomża – GKS Bełchatów)",
+    "obraz": "1349/19",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S3",
+    "sym": "herb"
+   },
+   {
     "t": "Bełchatowianie",
     "typ": "grupa",
     "k": [
@@ -2727,20 +2746,6 @@
     "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane | krój: litery gotyckie (font OFL generatora)",
     "font": "gotyk",
     "st": "z"
-   },
-   {
-    "t": "GKS Bełchatów",
-    "typ": "haslo",
-    "zrodlo": "https://stadionowioprawcy.net/gks-belchatow-rakow-czestochowa-12-08-2016/",
-    "data_zrodla": "12.08.2016",
-    "odczyt": "2026-12-30",
-    "cytat": "Z boku, na płocie trybuny południowej wisi nasza największa flaga „GKS Bełchatów”.",
-    "k": [
-     "#ffffff",
-     "#14883b",
-     "#111111"
-    ],
-    "wyglad": "napis z opisu w raporcie meczowym; kolory = barwy klubu (w opisie brak)"
    },
    {
     "t": "Valiant Boys",
@@ -3578,18 +3583,83 @@
     "typ": "klub",
     "k": [
      "#ffffff",
-     "#d01c1f"
+     "#d01c1f",
+     "#1f4fb5"
     ],
     "n": "#111111",
-    "u": "obszycie",
-    "ks": "plot",
+    "u": "pasy_poziom",
+    "pr": 4.6,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1360-zawisza-bydgoszcz-gryf-slupsk.html",
+    "data_zrodla": "21.08.2024 (Zawisza Bydgoszcz – Gryf Słupsk)",
+    "obraz": "1360/6",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "S4",
+    "g": "NA PRZEKÓR TYM, KTÓRZY W NAS NIGDY NIE WIERZYLI",
     "sym": "herb",
-    "zrodlo": "https://stadionowioprawcy.net/cracovia-lechia-gdansk-03-08-2025/",
-    "data_zrodla": "03.08.2025",
-    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2025/08/Cracovia-%E2%80%93-Lechia-Gdansk-03.08.2025DSC_5053.jpg",
-    "odczyt": "2026-12-03",
-    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane",
-    "st": "z"
+    "o": "#ffffff"
+   },
+   {
+    "t": "GRYF SŁUPSK",
+    "typ": "klub",
+    "k": [
+     "#d01c1f",
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "pr": 4.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1360-zawisza-bydgoszcz-gryf-slupsk.html",
+    "data_zrodla": "21.08.2024 (Zawisza Bydgoszcz – Gryf Słupsk)",
+    "obraz": "1360/6",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "S4",
+    "sym": "herb"
+   },
+   {
+    "t": "STARE MIASTO",
+    "typ": "dzielnica",
+    "k": [
+     "#1f4fb5",
+     "#d01c1f"
+    ],
+    "n": "#d01c1f",
+    "u": "obszycie",
+    "pr": 2.3,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1360-zawisza-bydgoszcz-gryf-slupsk.html",
+    "data_zrodla": "21.08.2024 (Zawisza Bydgoszcz – Gryf Słupsk)",
+    "obraz": "1360/6",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "P",
+    "d": "GRYF SŁUPSK 1946",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
+   {
+    "t": "Centrum",
+    "typ": "dzielnica",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 4.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1360-zawisza-bydgoszcz-gryf-slupsk.html",
+    "data_zrodla": "21.08.2024 (Zawisza Bydgoszcz – Gryf Słupsk)",
+    "obraz": "1360/6",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk"
    },
    {
     "t": "Tricolores Hooligans Gryf",
@@ -3615,20 +3685,6 @@
      "#d01c1f"
     ],
     "u": "obszycie",
-    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („czerwono-biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
-   },
-   {
-    "t": "Ultras Gryf Słupsk",
-    "typ": "grupa",
-    "zrodlo": "https://stadionowioprawcy.net/ekipy/gryf-slupsk/",
-    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
-    "odczyt": "2026-12-30",
-    "k": [
-     "#d01c1f",
-     "#ffffff",
-     "#1f4fb5"
-    ],
-    "u": "pasy_poziom",
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („czerwono-biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
    }
   ],
@@ -4409,6 +4465,24 @@
    }
   ],
   "Hutnik Kraków": [
+   {
+    "t": "HUTNIK KRAKÓW",
+    "typ": "klub",
+    "k": [
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 7.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1346-hutnik-krakow-stal-stalowa-wola.html",
+    "data_zrodla": "24.03.2024 (Hutnik Kraków – Stal Stalowa Wola)",
+    "obraz": "1346/5",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S6",
+    "sym": "herb"
+   },
    {
     "t": "Butchers'98",
     "typ": "ekipa",
@@ -5257,6 +5331,26 @@
     "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
    },
    {
+    "t": "Świętokrzyska Duma",
+    "typ": "grupa",
+    "k": [
+     "#111111",
+     "#f07d00"
+    ],
+    "n": "#ffffff",
+    "u": "ramka",
+    "pr": 4.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1326-kszo-ostrowiec-karpaty-krosno.html",
+    "data_zrodla": "05.11.2023 (KSZO Ostrowiec – Karpaty Krosno)",
+    "obraz": "1326/3",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "P",
+    "sym": "herb"
+   },
+   {
     "t": "TERAZ MY TWORZYMY HISTORIĘ",
     "typ": "haslo",
     "k": [
@@ -5271,19 +5365,6 @@
     "odczyt": "2026-12-03",
     "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane",
     "st": "z"
-   },
-   {
-    "t": "Świętokrzyska Duma",
-    "typ": "haslo",
-    "zrodlo": "https://stadionowioprawcy.net/kszo-ostrowiec-swietokrzyski-rakow-czestochowa-09-08-2016/",
-    "data_zrodla": "09.08.2016",
-    "odczyt": "2026-12-30",
-    "cytat": "Na płocie wywiesiliśmy jedną flagę „Świętokrzyska Duma”.",
-    "k": [
-     "#f07d00",
-     "#111111"
-    ],
-    "wyglad": "napis z opisu w raporcie meczowym; kolory = barwy klubu (w opisie brak)"
    },
    {
     "t": "Świętokrzyscy Rozbójnicy",
@@ -5411,6 +5492,25 @@
     "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
     "font": "gotyk",
     "d": "KROSNO 1928"
+   },
+   {
+    "t": "KARPACIARZE",
+    "typ": "grupa",
+    "k": [
+     "#1f4fb5",
+     "#ffffff"
+    ],
+    "n": "#ffffff",
+    "u": "obszycie",
+    "pr": 4.4,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1326-kszo-ostrowiec-karpaty-krosno.html",
+    "data_zrodla": "05.11.2023 (KSZO Ostrowiec – Karpaty Krosno)",
+    "obraz": "1326/8",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "g": "FANATYCY ZE SZKLANEGO ZAGŁĘBIA",
+    "o": "#111111"
    },
    {
     "t": "Chuligani Miasta Szkła",
@@ -5776,6 +5876,27 @@
     "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
     "hp": "S1",
     "sym": "herb"
+   },
+   {
+    "t": "KOTWICA KOŁOBRZEG",
+    "typ": "klub",
+    "k": [
+     "#ffffff",
+     "#1f4fb5",
+     "#ffffff"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "pr": 7.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1310-kotwica-kolobrzeg-polonia-bytom.html",
+    "data_zrodla": "22.07.2023 (Kotwica Kołobrzeg – Polonia Bytom)",
+    "obraz": "1310/17",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S7",
+    "sym": "herb",
+    "o": "#ffffff"
    },
    {
     "t": "KOTWICA",
@@ -20957,6 +21078,78 @@
   ],
   "Zawisza Bydgoszcz": [
    {
+    "t": "UNITED HOOLIGANS ZAWISZA BYDGOSZCZ",
+    "typ": "ekipa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 10.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1360-zawisza-bydgoszcz-gryf-slupsk.html",
+    "data_zrodla": "21.08.2024 (Zawisza Bydgoszcz – Gryf Słupsk)",
+    "obraz": "1360/3",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S16",
+    "sym": "herb"
+   },
+   {
+    "t": "INOWROCŁAW",
+    "typ": "fanklub",
+    "k": [
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "n": "#1f4fb5",
+    "u": "ramka",
+    "pr": 6.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1360-zawisza-bydgoszcz-gryf-slupsk.html",
+    "data_zrodla": "21.08.2024 (Zawisza Bydgoszcz – Gryf Słupsk)",
+    "obraz": "1360/3",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "GIT ZAWISZACY",
+    "typ": "grupa",
+    "k": [
+     "#111111",
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "obszycie",
+    "pr": 4.6,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1360-zawisza-bydgoszcz-gryf-slupsk.html",
+    "data_zrodla": "21.08.2024 (Zawisza Bydgoszcz – Gryf Słupsk)",
+    "obraz": "1360/26",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "sym": "herb"
+   },
+   {
+    "t": "BYDGOSKO LĘBORSKA KOALICJA",
+    "typ": "haslo",
+    "k": [
+     "#ffffff"
+    ],
+    "n": "#111111",
+    "u": "gladka",
+    "pr": 11.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1360-zawisza-bydgoszcz-gryf-slupsk.html",
+    "data_zrodla": "21.08.2024 (Zawisza Bydgoszcz – Gryf Słupsk)",
+    "obraz": "1360/22",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S8",
+    "sym": "herb"
+   },
+   {
     "t": "Wojowniczy Klub Sportowy",
     "typ": "haslo",
     "k": [
@@ -21067,40 +21260,120 @@
   ],
   "ŁKS Łomża": [
    {
-    "t": "WIZNA",
+    "t": "ŁKS Łomża",
+    "typ": "klub",
+    "k": [
+     "#d01c1f",
+     "#111111",
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 3.6,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1349-lks-lomza-gks-belchatow.html",
+    "data_zrodla": "20.04.2024 (ŁKS Łomża – GKS Bełchatów)",
+    "obraz": "1349/12",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "pedzel",
+    "hp": "P",
+    "d": "NIEKOŃCZĄCA SIĘ HISTORIA",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "ŁOMŻYŃSCY SZALIKOWCY",
+    "typ": "grupa",
+    "k": [
+     "#ffffff"
+    ],
+    "n": "#d01c1f",
+    "u": "gladka",
+    "pr": 7.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1349-lks-lomza-gks-belchatow.html",
+    "data_zrodla": "20.04.2024 (ŁKS Łomża – GKS Bełchatów)",
+    "obraz": "1349/27",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "S9",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "KOLNO",
     "typ": "fanklub",
     "k": [
      "#ffffff",
      "#d01c1f"
     ],
-    "n": "#d01c1f",
-    "u": "ramka",
-    "ks": "plot",
-    "sym": "herb",
-    "zrodlo": "https://stadionowioprawcy.net/lks-lomza-stomil-olsztyn-16-11-2024/",
-    "data_zrodla": "16.11.2024",
-    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2024/11/a1.jpg",
-    "odczyt": "2026-12-03",
-    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane",
-    "st": "z"
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "pr": 3.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1349-lks-lomza-gks-belchatow.html",
+    "data_zrodla": "20.04.2024 (ŁKS Łomża – GKS Bełchatów)",
+    "obraz": "1349/21",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "o": "#ffffff"
    },
    {
     "t": "ŁOMŻYCA",
     "typ": "dzielnica",
     "k": [
+     "#ffffff"
+    ],
+    "n": "#111111",
+    "u": "gladka",
+    "pr": 3.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1349-lks-lomza-gks-belchatow.html",
+    "data_zrodla": "20.04.2024 (ŁKS Łomża – GKS Bełchatów)",
+    "obraz": "1349/8",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "P",
+    "g": "WIERNA ODDANA DZIELNICA",
+    "d": "Z WAMI DO KOŃCA ŻYCIA",
+    "sym": "herb",
+    "o": "#d01c1f"
+   },
+   {
+    "t": "WIZNA",
+    "typ": "fanklub",
+    "k": [
+     "#ffffff"
+    ],
+    "n": "#d01c1f",
+    "u": "gladka",
+    "pr": 5.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1349-lks-lomza-gks-belchatow.html",
+    "data_zrodla": "20.04.2024 (ŁKS Łomża – GKS Bełchatów)",
+    "obraz": "1349/8",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "ŚNIADOWO",
+    "typ": "fanklub",
+    "k": [
      "#ffffff",
      "#d01c1f"
     ],
     "n": "#111111",
-    "u": "ramka",
-    "ks": "plot",
-    "sym": "herb",
-    "zrodlo": "https://stadionowioprawcy.net/lks-lomza-stomil-olsztyn-16-11-2024/",
-    "data_zrodla": "16.11.2024",
-    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2024/11/a1.jpg",
-    "odczyt": "2026-12-03",
-    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane",
-    "st": "z"
+    "u": "pasy_poziom",
+    "pr": 3.6,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1349-lks-lomza-gks-belchatow.html",
+    "data_zrodla": "20.04.2024 (ŁKS Łomża – GKS Bełchatów)",
+    "obraz": "1349/11",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "o": "#ffffff"
    },
    {
     "t": "CHICAGO",
@@ -21755,6 +22028,7 @@
  },
  "pominiete": [
   "Czarni Jasło: brak klubu w grze",
+  "GKS Jastrzębie: brak klubu w grze",
   "MKS Karlino: brak klubu w grze",
   "Stal Sanok: brak klubu w grze",
   "Stomil Olsztyn: „STOMIL OLSZTYN” (nidzica1) — filtr treści"
