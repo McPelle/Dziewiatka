@@ -10,6 +10,7 @@ import { wyjscie } from "../silnik/gra/siBramkarz";
 import { Los, STROJ } from "../silnik/gra/model";
 import { Gra, nowyZaw } from "../silnik/gra/gra";
 import { PRZEPISY } from "../silnik/gra/mala";
+import * as GRACZ from "../silnik/gra/gracz";
 import { BOISKO, BRAMKA, PILKA, ustawDyscypline } from "../../../src/ui/mecz3d/rdzen/stale";
 import { podlozeZProfilu, wymiaryZProfilu } from "../../../src/ui/mecz3d/dyscyplinaSceny";
 import { krokPilki } from "../../../src/ui/mecz3d/rdzen/pilka";
@@ -62,6 +63,35 @@ export function mecz(nr: number, minuty = 3, kadry = 0, mix = false, poziomBota 
 }
 
 /** Strzelnica: strzelec kontra bramkarz z różnych miejsc (bez obrońców) i rzuty karne — do kalibracji bramkarza względem prawdziwych szans. Wzór: strzały bez presji i bez obrońców na linii (przybliżenie z modeli xG). */
+/** Pasek siły: przytrzymanie 0,15 / 0,5 / 1 → średnia prędkość, odległość celu, droga piłki do pierwszego dotknięcia, ile trafia do swoich; strzał z 16 m bez bramkarza: wysokość na linii i ile leci nad poprzeczką. */
+export function sila(n = 40): Record<string, Record<string, number | string>> {
+  const s = (swiat ??= nowaGra("Test silnika")), l = s.ligi[0].kluby, wy: Record<string, Record<string, number | string>> = {}, SILY = [0.15, 0.5, 1], m: MeczLive = rozpocznijMeczNaZywo(s, l[2], l[3], { ziarno: 23 } as never), od = odgrywaczMeczu(s, m, { sedziowie: false }) as unknown as OdgrywaczGra, g = od.g, los = new Los(77), HX = MODEL_G.HX;
+  const dalej = () => { if (g.faza === "gol" && g.tFazy > 1) g.rozpocznij((1 - g.golSd) as 0 | 1); g.krok(1 / 60); g.zd.length = 0; };
+  for (const [nazwa, b, strefa] of [["strzał z 16 m", "strzal", null], ["podanie po ziemi", "podanie", (x: number, z: number) => x > -30 && x < 25 && Math.abs(z) < 25], ["prostopadłe", "prostopadle", (x: number, z: number) => x > -15 && x < 22 && Math.abs(z) < 25], ["górna piłka", "gora", (x: number, z: number) => x < 20 && Math.abs(z) < 30], ["dośrodkowanie", "gora", null]] as const) for (const sl of SILY) {
+    let v = 0, cel = 0, droga = 0, swoi = 0, ile = 0, wys = 0, nad = 0, glab = 0, i = 0;
+    while (ile < n && i++ < 400000) { let z = g.wl;
+      if (strefa) { if (g.faza !== "gra" || !z || z.br || z.a || z.stun > 0 || !strefa(g.b.p[0] * g.dr[z.sd].kier, g.b.p[2])) { dalej(); continue; } }
+      else if (nazwa === "dośrodkowanie") { const k = g.dr[0].kier, bok = ile % 2 ? 1 : -1, poz: [number, number][] = [[7, 4], [8, -0.5], [9, -6.5]], A = g.zaw.filter((q) => q.sd === 0 && !q.br && q.linia >= 2), O = g.zaw.filter((q) => q.sd === 1 && !q.br && q.linia === 1); if (A.length < 4 || O.length < 3) break; g.wzn = g.nast = null; g.faza = "gra"; g.trzyma = g.adresat = null; g.strzal = null; // z boku przy polu karnym, trzech kolegów wbiega (bliższy słupek, środek, dalszy), każdy z obrońcą
+        for (const q of g.zaw) { q.a = null; q.stun = 0; q.cd = 0; q.bieg = null; if (!q.br) { q.c.p = [-20 * k + (los.n() - 0.5) * 30, (los.n() - 0.5) * 50]; q.c.v = [0, 0]; } else if (q.sd === 1) { q.c.p = [(HX - 1) * k, bok * 0.8]; q.c.v = [0, 0]; } } z = A[3]; const x = (HX - 9 - los.n() * 6) * k, y = bok * (20 + los.n() * 8); g.b = nowaPilka(x, y); g.wl = z; g.posiada = 0; z.c.h = [0.5 * k, -bok * 0.86]; z.c.p = [x - z.c.h[0] * 0.5, y - z.c.h[1] * 0.5]; z.c.v = [0, 0];
+        poz.forEach(([dx, dz], j) => { const a = A[j], o = O[j], ax = (HX - dx - 4 + los.n()) * k, az = bok * dz + (los.n() - 0.5) * 2; a.c.p = [ax, az]; a.c.v = [4 * k, 0]; a.c.h = [k, 0]; o.c.p = [ax + 1.1 * k, az + (los.n() - 0.5) * 2]; o.c.v = [3.5 * k, 0]; o.c.h = [-k, 0]; }); g.policzTor(); }
+      else { const st = g.zaw.filter((q) => q.sd === 0 && !q.br && q.linia >= 2 && !q.poza); if (!st.length) break; z = st[ile % st.length]; const y = (los.n() - 0.5) * 14, k = g.dr[0].kier, x = (HX - 15.5) * k, u = Math.hypot(HX * k - x, y); g.wzn = g.nast = null; g.faza = "gra"; g.trzyma = g.adresat = null; g.strzal = null; for (const q of g.zaw) { q.a = null; q.stun = 0; q.cd = 0; if (q !== z && Math.abs(q.c.p[0] - HX * k) < 24) q.c.p = [-10 * k + (los.n() - 0.5) * 20, (los.n() - 0.5) * 40]; } g.b = nowaPilka(x, y); g.wl = z; g.posiada = 0; z.c.h = [(HX * k - x) / u, -y / u]; z.c.p = [x - z.c.h[0] * 0.5, y - z.c.h[1] * 0.5]; z.c.v = [z.c.h[0] * 3, z.c.h[1] * 3]; g.policzTor(); }
+      const k = g.dr[z.sd].kier, kat = (los.n() - 0.5) * 1.4, we = { x: Math.cos(kat) * k, z: b === "strzal" ? (los.n() < 0.5 ? -1 : 1) * 0.5 : Math.sin(kat), sprint: false, odbior: false, polecenia: [] }, x0 = g.b.p[0], z0 = g.b.p[2]; g.czl = z.sd; g.ster = z; GRACZ.wykonaj(g, z, { b, sila: sl }, we, false);
+      let vv = 0, dl = 0, dotk = -1; for (let t = 0; t < 420; t++) { g.krok(1 / 60, we); const e = g.zd.find((q) => (q.r === "kop" || q.r === "strzal") && q.kto === z) as { v: number; dl?: number; dg?: number } | undefined; if (e && !vv) { vv = e.v; dl = e.dl ?? e.dg ?? 0; dotk = g.nrDotk; if (nazwa === "dośrodkowanie" && g.plan) glab += -g.plan.cel[2] * Math.sign(z0); } g.zd.length = 0; we.x = we.z = 0;
+        if (vv && b === "strzal" && Math.abs(g.b.p[0]) >= HX - 0.05) { wys += g.b.p[1]; if (g.b.p[1] > 2.44) nad++; droga += 16; swoi++; break; }
+        if (vv && b !== "strzal" && (g.nrDotk !== dotk || g.faza !== "gra")) { droga += Math.hypot(g.b.p[0] - x0, g.b.p[2] - z0); if (g.faza === "gra" && g.posiada === z.sd) swoi++; break; } if (!vv && !z.a) break; if (t > 400) break; }
+      g.czl = null; if (vv) { ile++; v += vv; cel += dl; } if (!strefa && ile + 1 > n) break; if (strefa) dalej(); }
+    const o = (q: number, d = 1) => +(q / Math.max(1, ile)).toFixed(d); wy[`${nazwa} · ${sl}`] = { "km/h": o(v, 0), "cel [m]": o(cel), "droga [m]": o(droga), "do swoich %": o(100 * swoi, 0), ...(b === "strzal" ? { "wysokość [m]": o(wys, 2), "nad bramką %": o(100 * nad, 0) } : {}), ...(nazwa === "dośrodkowanie" ? { "za środek bramki [m]": o(glab) } : {}), prób: ile };
+  }
+  return wy;
+}
+/** Sprint z gałki: 60 s biegu przy wychyleniu 0,3 / 0,49 / 0,5 / 1 — prędkość i zmęczenie; potem podanie, strzał i zwód w pełnym biegu. */
+export function sprintGalki(): string[] {
+  const s = (swiat ??= nowaGra("Test silnika")), l = s.ligi[0].kluby, L: string[] = [], m: MeczLive = rozpocznijMeczNaZywo(s, l[4], l[5], { ziarno: 31 } as never), od = odgrywaczMeczu(s, m, { sedziowie: false }) as unknown as OdgrywaczGra, g = od.g;
+  for (const w of [0.3, 0.49, 0.5, 1]) { const z = g.zaw.find((q) => q.sd === 0 && !q.br && q.linia === 2)!; for (const q of g.zaw) { q.a = null; q.stun = 0; if (q !== z) q.poza = true; } g.faza = "gra"; g.wzn = g.nast = null; g.czl = 0; g.ster = z; g.wl = null; g.b = nowaPilka(0, 30); z.c.zmecz = 0; let v = 0, n = 0; z.c.p = [-30, 0]; z.c.v = [0, 0]; let kier = 1;
+    for (let t = 0; t < 1800; t++) { if (Math.abs(z.c.p[0]) > 32) kier = -Math.sign(z.c.p[0]); g.wl = null; g.b.p = [0, 0.11, 33]; g.b.v = [0, 0, 0]; g.faza = "gra"; g.krok(1 / 60, { x: w * kier, z: 0, sprint: w >= 0.5, odbior: false, polecenia: [] }); if (t > 120) { v += Math.hypot(z.c.v[0], z.c.v[1]); n++; } }
+    L.push(`gałka ${w}: tempo ${GRACZ.tempoGalki(w).toFixed(2)}, średnio ${(v / n).toFixed(1)} m/s (maks. zawodnika ${z.c.vMax.toFixed(1)}), zmęczenie po 30 s: ${z.c.zmecz.toFixed(3)}`); for (const q of g.zaw) q.poza = false; }
+  return L;
+}
 export function strzelnica(n = 240, sladS = ""): Record<string, Record<string, number | string>> {
   const s = (swiat ??= nowaGra("Test silnika")), l = s.ligi[0].kluby, WZOR: Record<string, number> = { "6 m": 72, "9 m": 54, "9 m kąt 40°": 40, "12 m": 38, "12 m kąt 45°": 22, "16 m": 20, "20 m": 11, "25 m": 6, "30 m": 3, karny: 77 }, wy: Record<string, Record<string, number | string>> = {};
   const m: MeczLive = rozpocznijMeczNaZywo(s, l[0], l[1], { ziarno: 11 } as never), od = odgrywaczMeczu(s, m, { sedziowie: false }) as unknown as OdgrywaczGra, g = od.g, str = g.zaw.filter((z) => z.sd === 0 && !z.br && z.linia >= 2), br = g.zaw.find((z) => z.sd === 1 && z.br)!;

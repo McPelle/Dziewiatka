@@ -11,6 +11,7 @@ import { postacZUbioru } from "../../../../src/ui/three/osoby3d";
 import { ubiorOsoby, type WarunkiOsoby } from "../../../../src/ui/ubiorOsob";
 import { dnaTla } from "../../../../src/engine/dna";
 import type { SylwetkiOsob, WpisSylwetki } from "../../../../src/ui/three/otoczenieMeczu/sylwetkiOsob";
+import { PILKA } from "../../../../src/ui/mecz3d/rdzen/stale";
 import { dlonie } from "./cialo3d";
 
 interface Bryla { geo: THREE.BufferGeometry; mat: THREE.Material | THREE.Material[] }
@@ -80,12 +81,18 @@ export const osobaSilnika = (o: DoPieczenia["o"], w: WpisSylwetki) => rodzajOsob
 
 const STOI: Record<string, PozaZdjecia[]> = { steward: ["rekeZaPlecami", "stoi", "rekeSkrzyz"], ochrona: ["rekeZaPlecami", "rekeSkrzyz", "stoi"], porzadkowy: ["stoi", "rekeZaPlecami", "rekeNaBiodrach"], policjant: ["rekeZaPlecami", "rekeSkrzyz", "stoi"], ratownik: ["stoi", "rekeNaBiodrach", "rekeZaPlecami"] }, SIEDZI = ["siedzi", "sluchaSiedzi", "siedziRekeSkrzyz"] as unknown as PozaZdjecia[];
 const obie = (p: Postac, y: number, z: number, x: number) => { dlonie(p, null, 1); for (let i = 0; i < 3; i++) dlonie(p, { r: [-x, y, z], l: [x, y, z] }, 1); if (p.rig) klatkaRig(p.rig); };
+/** Oburącz przed sobą: dłonie leżą na powierzchni piłki (rozstaw z jej promienia). Zwraca środek piłki [wysokość, wysunięcie]. */
+function trzymaj(p: Postac, y: number, z: number): [number, number] {
+  let x = PILKA.r + 0.02; const A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), srodek = (s: "l" | "r", o: THREE.Vector3) => { const h = p.rig!.kosci["hand_" + s], m = p.rig!.korzen.getObjectByName(`middle_01_${s}`); if (h) h.getWorldPosition(o); if (m) o.lerp(m.getWorldPosition(C), 0.75); };
+  for (let i = 0; i < 6; i++) { obie(p, y, z, x); if (!p.rig) return [y, z]; p.g.updateMatrixWorld(true); srodek("l", A); srodek("r", B); x = Math.min(0.3, Math.max(0.04, x + (2 * (PILKA.r + 0.016) - A.distanceTo(B)) / 2)); } // 1,6 cm — grubość dłoni od kości do skóry
+  return [(A.y + B.y) / 2, (A.z + B.z) / 2];
+}
 function upozuj(p: Postac, q: DoPieczenia, nr: number) {
   const rola = (p.g.userData.ubiorOsoby as { rola?: string } | undefined)?.rola ?? "", f = ((nr * 0.37) % 1) + 0.02, k = p.g.scale.y; p.g.position.set(0, 0, 0); p.g.rotation.set(0, 0, 0); if (p.rig) p.rig.maniera = false;
   if (q.o.foto) { ustawPozeZdjecia(p, "siedzi", f); rekiFotoreportera(p); } else if (q.w.siedzi) ustawPozeZdjecia(p, SIEDZI[nr % 3], f); else { const l = STOI[rola]; ustawPozeZdjecia(p, l ? l[nr % l.length] : "stoi", f); if (rola === "operator") obie(p, 1.34 * k, 0.42 * k, 0.12); }
   p.g.updateMatrixWorld(true);
 }
-export interface Podajacy3D { trzyma: Upieczona; rzuca: Upieczona; stoi: Upieczona }
+export interface Podajacy3D { trzyma: Upieczona; rzuca: Upieczona; stoi: Upieczona; /** środek trzymanej piłki: wysokość i wysunięcie przed ciało [m] */ pilka: [number, number] }
 /** Zastępca `sylwetkiOsob` w otoczeniu sceny: to samo API (miejsce, obrót, widoczność), a zamiast pionków — ludzie. */
 export class OsobyPieczone implements SylwetkiOsob {
   /** do prób: porównanie planów szczegółu obok siebie */ static readonly narzedzia = { upiecz: (p: Postac, a: 0 | 1 | 2, b: 0 | 1 | 2) => upiecz(p, [a, b]), Figura: (u: Upieczona) => new Figura(u) };
@@ -106,7 +113,7 @@ export class OsobyPieczone implements SylwetkiOsob {
   private jedna(q: DoPieczenia & { nr: number }) {
     const s: (typeof this.st)[number] | undefined = this.st[q.i], G = globalThis as { __pieczeLekko?: boolean }; try {
       const t0 = performance.now(); let p: Postac | undefined; G.__pieczeLekko = true; try { p = q.p(); } finally { G.__pieczeLekko = false; } this.msModelu += performance.now() - t0; if (!p) return; const glowa = () => { if ((q.w.skala ?? 1) < 0.95) p.rig?.kosci.head?.scale.setScalar(1.14); }; /* głowa nastolatka względem ciała */ this.sztuk++;
-      if (!s || s.r === "podajacy") { const k = p.g.scale.y; p.g.traverse((x) => { if (x.name === "rekwizyt-pilka") x.visible = false; }); upozuj(p, q, q.nr); glowa(); const stoi = upiecz(p); if (!s) { obie(p, 1.08 * k, 0.29 * k, 0.1); glowa(); const trzyma = upiecz(p); obie(p, 1.5 * k, 0.5 * k, 0.12); glowa(); this.podajacy.push({ stoi, trzyma, rzuca: upiecz(p) }); } else { s.f = new Figura(stoi, q.nr * 1.7); this.obiekt.add(s.f.g); } }
+      if (!s || s.r === "podajacy") { const k = p.g.scale.y; p.g.traverse((x) => { if (x.name === "rekwizyt-pilka") x.visible = false; }); upozuj(p, q, q.nr); glowa(); const stoi = upiecz(p); if (!s) { const pilka = trzymaj(p, 1.06 * k, 0.24 * k); glowa(); const trzyma = upiecz(p); obie(p, 1.5 * k, 0.5 * k, 0.12); glowa(); this.podajacy.push({ stoi, trzyma, rzuca: upiecz(p), pilka }); } else { s.f = new Figura(stoi, q.nr * 1.7); this.obiekt.add(s.f.g); } }
       else { upozuj(p, q, q.nr); s.f = new Figura(upiecz(p), q.nr * 1.7); this.obiekt.add(s.f.g); } this.msPieczenia += performance.now() - t0;
     } catch (e) { G.__pieczeLekko = false; if (this.bledy.length < 8) this.bledy.push(`${s?.r ?? "podający"} ${q.nr}: ${String((e as Error)?.stack ?? e).slice(0, 220)}`); }
   }

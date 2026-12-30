@@ -2,6 +2,7 @@
 // a ciało pochyla się przy ruszaniu, hamowaniu i w zakręcie. Klipy zostają bez zmian — to tylko poprawka po mikserze (IK nogi) i obrót postaci.
 // Pozę liczymy przed rysowaniem klatki (klatkaRig w haczyku siatki działał już po policzeniu szkieletu: obraz ciała był o klatkę spóźniony, a włosy — nie).
 import { krokStroju } from "./ruchStroju";
+import { kontakty, kontaktyPilki, kontaktyPostaci } from "./kontaktyPodloza";
 import * as THREE from "three";
 import { animuj, type Postac } from "../../../../src/ui/three/zawodnik3d";
 import * as studio from "../../../../src/ui/three/ruchStudio";
@@ -10,6 +11,7 @@ import type { KlatkaPowtorki, BuforPowtorki } from "../../../../src/ui/mecz3d/po
 import type { AkcjaObrazu } from "../odgrywaczGra";
 import { klatkaRig, type Rig } from "../../../../src/ui/three/pilkarzModel";
 import { statInercji } from "../../../../src/ui/mecz3d/ruch/inercja";
+import { PILKA } from "../../../../src/ui/mecz3d/rdzen/stale";
 
 const { kontaktKlipu } = studio;
 /** Klip gestu na górę ciała: ze studia ruchu albo z podstawowego modelu (klaskanie — w pętli, dopóki trwa gest). */
@@ -17,11 +19,12 @@ export const klipNaGore = (r: Rig, n: string): string | undefined => { const s =
 
 /** Kontakt stopy z piłką: chwila `t` (czas gry), punkt kostki względem ciała [m, układ boiska], wysokość kostki; noga null — ta, która w tej fazie kroku jest z przodu. */
 export interface Kontakt { n: "l" | "r" | null; t: number; x: number; z: number; y: number; /** kierunek od kostki do piłki */ ux: number; uz: number }
-/** Rozmiar piłki w obrazie: w szerokim planie 1,6 raza większa (na telefonie musi być widoczna), w zbliżeniu i powtórce prawdziwa. */
-let skala = 1.6;
-export function skalaPilki(kam: THREE.PerspectiveCamera, p: THREE.Vector3, R: number): number { const q = R / Math.max(0.1, kam.position.distanceTo(p) * Math.tan((kam.fov * Math.PI) / 360)); return (skala = 1.6 - 0.55 * gladko((q - 0.018) / 0.027)); }
-/** ta sama skala dla piłek podających */ export const rozmiarPilki = () => skala;
-export interface ObrazCiala { /** faza kroku z silnika 0..1 */ faza: number; /** o ile fazy przesunie się krok do kontaktu */ doKontaktu: number; kontakty: Kontakt[]; /** przyspieszenie ciała [m/s²] w układzie boiska */ a: [number, number]; /** kierunek ciała */ h: [number, number]; v: number; /** trwa akcja z klipu (bez pochylania i zgrywania kroku) */ akcja: boolean; /** zmęczenie 0..1 */ zmecz: number; /** bramkarz: akcja blisko — postawa gotowości */ czujny?: boolean; /** numer cięcia: zmiana = zawodnik przestawiony albo inne ujęcie, poza zaczyna się od nowa */ nrC?: number; /** gest samą górą ciała (klip studia), nogi dalej biegną */ gest?: string; /** dłonie prowadzone do punktów (uścisk, ręka na ramieniu, piłka pod pachą) — układ boiska silnika */ rece?: { l?: [number, number, number]; r?: [number, number, number] } | null; /** na co patrzy zamiast na piłkę (układ boiska silnika) */ patrzy?: [number, number, number]; /** czas gry */ t: number }
+/** Rozmiar piłki w obrazie: w zbliżeniu i powtórce dokładnie z przepisów, w szerokim planie najwyżej 1,6 raza większa (na telefonie musi być widoczna). Powiększenie liczone
+ *  z samego oddalenia (piłka wzorcowa 69 cm), więc jest jednakowe w trzech dyscyplinach i piłka halowa (62–64 cm) zawsze jest widocznie mniejsza. */
+let skala = 1.6; const R_WZOR = 0.69 / (2 * Math.PI);
+export function skalaPilki(kam: THREE.PerspectiveCamera, p: THREE.Vector3, R: number): number { const q = R_WZOR / Math.max(0.1, kam.position.distanceTo(p) * Math.tan((kam.fov * Math.PI) / 360)); skala = 1.6 - 0.6 * gladko((q - 0.016) / 0.024); kontaktyPilki(p.x, p.y - R * 0.6, p.z, R); return skala; }
+/** ta sama skala dla piłki w locie od podającego */ export const rozmiarPilki = () => skala;
+export interface ObrazCiala { /** faza kroku z silnika 0..1 */ faza: number; /** o ile fazy przesunie się krok do kontaktu */ doKontaktu: number; kontakty: Kontakt[]; /** przyspieszenie ciała [m/s²] w układzie boiska */ a: [number, number]; /** kierunek ciała */ h: [number, number]; v: number; /** trwa akcja z klipu (bez pochylania i zgrywania kroku) */ akcja: boolean; /** zmęczenie 0..1 */ zmecz: number; /** bramkarz: akcja blisko — postawa gotowości */ czujny?: boolean; /** numer cięcia: zmiana = zawodnik przestawiony albo inne ujęcie, poza zaczyna się od nowa */ nrC?: number; /** gest samą górą ciała (klip studia), nogi dalej biegną */ gest?: string; /** dłonie prowadzone do punktów (uścisk, ręka na ramieniu, piłka pod pachą) — układ boiska silnika */ rece?: { l?: [number, number, number]; r?: [number, number, number] } | null; /** kontuzjowany: dłoń na twarzy, obie dłonie na kolanie */ trzyma?: "twarz" | "kolano"; /** na co patrzy zamiast na piłkę (układ boiska silnika) */ patrzy?: [number, number, number]; /** czas gry */ t: number }
 
 /** Chwila, w której kostka nogi kopiącej jest ~25 cm przed miednicą i najniżej [s] — zmierzone w klipach (dotąd kontakt zakładano ~0,07 s za wcześnie: piłka ruszała, zanim noga do niej doszła). */
 export const KONTAKT_STOPY: Record<string, number> = { strzal: 0.5, strzalPodbicie: 0.5, strzalPodbicieB: 0.51, strzalPodbicieC: 0.505, strzalWewnetrzna: 0.53, strzalWolej: 0.435, podanie: 0.47, podanieKrotkie: 0.49, podanieGorne: 0.495, podanieDlugie: 0.46, bramkarzWykop: 0.465 };
@@ -32,13 +35,13 @@ interface Stan { l: StanNogi; r: StanNogi; af: number; ab: number; f: number }
 const stany = new WeakMap<Rig, Stan>();
 /** Numer klatki sceny i klatka, w której poza postaci jest już policzona — wtedy haczyk rysowania jej nie powtarza. */
 let nrKlatki = 0; const policzone = new WeakMap<Rig, number>();
-export const nowaKlatka = () => { nrKlatki++; };
+export const nowaKlatka = () => { nrKlatki++; kontakty.ileStop = 0; };
 /** koszt liczenia póz [ms] i liczba (pomiar: narzedzia/koszt-poz.mjs) */ export const statPoz = { ms: 0, n: 0, nogi: true }; if (typeof window !== "undefined") (window as unknown as { __statPoz?: typeof statPoz }).__statPoz = statPoz;
 /** Liczy pozę postaci teraz (przed rysowaniem). */
-export function policzPoze(p: Postac, kam: THREE.Camera) {
+export function policzPoze(p: Postac, kam: THREE.Camera, kto = "") {
   const r = p.rig; if (!r || !p.g.visible) return; krokStroju(p);
   if (!policzone.has(r)) r.korzen.traverse((x) => { const m = x as THREE.SkinnedMesh; if (!m.isSkinnedMesh) return; const hak = m.onBeforeRender; m.onBeforeRender = function (this: THREE.Object3D, ...a) { if (policzone.get(r) !== nrKlatki) hak.apply(this, a); }; });
-  const t = performance.now(), bylo = statInercji.wylaczona; policzone.set(r, nrKlatki); if (swiezo.delete(r)) statInercji.wylaczona = true; klatkaRig(r, kam); statInercji.wylaczona = bylo; statPoz.ms += performance.now() - t; statPoz.n++;
+  const t = performance.now(), bylo = statInercji.wylaczona; policzone.set(r, nrKlatki); if (swiezo.delete(r)) statInercji.wylaczona = true; klatkaRig(r, kam); statInercji.wylaczona = bylo; kontaktyPostaci(p, kto); statPoz.ms += performance.now() - t; statPoz.n++;
 }
 /** Klip prowadzony przez silnik ma zatrzymany zegar — po akcji trzeba go puścić (inaczej wstawanie z murawy zamierało w pół ruchu). */
 const prowadzony = new WeakMap<Rig, THREE.AnimationAction>(), pusc = (r: Rig) => { const a = prowadzony.get(r); if (a) { a.timeScale = 1; prowadzony.delete(r); } };
@@ -53,17 +56,22 @@ const DOJSCIE = 0.2, POWROT = 0.14, gladko = (x: number) => { const t = Math.min
 /** Przed animacją: noga kopiąca z silnika (klip lustrzany, gdy kopie druga noga); głowa patrzy na piłkę. */
 export function przedAnimacja(p: Postac, noga: "l" | "r" | undefined, pilka: THREE.Vector3) { const r = p.rig; if (!r) return; r.patrz = pilka; const st = r.styl as (Rig["styl"] & { lewa0?: boolean }) | undefined; if (!st) return; st.lewa0 ??= st.lewonozny; st.lewonozny = noga ? noga === "l" : st.lewa0; }
 
+/** Punkty na własnym ciele, których trzyma się kontuzjowany (układ sceny). */
+function chwytCiala(p: Postac, r: Rig, co: "twarz" | "kolano"): { l?: [number, number, number] | null; r?: [number, number, number] | null } | null {
+  const k = r.kosci; if (co === "twarz") { if (!k.head) return null; k.head.getWorldPosition(H); return { l: null, r: [H.x, H.y + 0.15, H.z] }; } if (!k.calf_l || !k.spine_03) return null; k.calf_l.getWorldPosition(K); k.spine_03.getWorldPosition(H); const x = H.x - K.x, z = H.z - K.z, n = Math.hypot(x, z) || 1, a = p.g.rotation.y, bx = Math.cos(a) * 0.075, bz = -Math.sin(a) * 0.075;
+  return { l: [K.x + bx + (x / n) * 0.05, K.y + 0.02, K.z + bz + (z / n) * 0.05], r: [K.x - bx + (x / n) * 0.05, K.y, K.z - bz + (z / n) * 0.05] };
+}
 /** Co klatkę, po ustawieniu pozycji i animacji postaci. `f` — odbicie układu boiska w obrazie (±1). */
 export function obrazCiala(p: Postac, o: ObrazCiala, f: number, dt: number) {
   const r = p.rig; if (!r || dt <= 0) return; let s = stany.get(r);
   if (!s) { stany.set(r, (s = { l: { w: 0, x: 0, z: 0, y: 0 }, r: { w: 0, x: 0, z: 0, y: 0 }, af: 0, ab: 0, f })); p.g.rotation.order = "YXZ"; const prev = r.poMikserze, st = s; r.poMikserze = (q) => { prev?.(q); nogi(q, st); }; }
-  s.f = f; r.stopyIK = statPoz.nogi; r.zmeczenie = o.zmecz; dlonie(p, o.rece ? { l: o.rece.l && [o.rece.l[0] * f, o.rece.l[1], o.rece.l[2] * f], r: o.rece.r && [o.rece.r[0] * f, o.rece.r[1], o.rece.r[2] * f] } : null, dt);
+  s.f = f; r.stopyIK = statPoz.nogi; r.zmeczenie = o.zmecz; dlonie(p, o.rece ? { l: o.rece.l && [o.rece.l[0] * f, o.rece.l[1], o.rece.l[2] * f], r: o.rece.r && [o.rece.r[0] * f, o.rece.r[1], o.rece.r[2] * f] } : o.trzyma ? chwytCiala(p, r, o.trzyma) : null, dt);
   // krok w rytmie dotknięć piłki: faza z silnika, dosuwana powoli (najwyżej ćwierć tempa kroku — bez ślizgania stóp)
   if (!o.akcja && r.gen && o.v > 0.8 && r.faza !== undefined) { const e = ((((o.faza - r.faza + 0.25) % 0.5) + 0.5) % 0.5) - 0.25, m = 0.25 * (o.v * dt) / Math.max(1, r.Lkroku ?? 2.2); r.faza = (r.faza + kl(e, -m, m) + 1) % 1; }
   // stopy: dojście do piłki i powrót do animacji
   const cel: Record<"l" | "r", { w: number; k: Kontakt } | null> = { l: null, r: null };
   for (const k of o.kontakty) { const za = k.t - o.t, w = za > 0 ? gladko(1 - za / DOJSCIE) : gladko(1 + za / POWROT); if (w <= 0) continue; if (!k.n) { const fz = ((r.faza ?? 0) + o.doKontaktu) % 1; k.n = fz > 0.2 && fz < 0.7 ? "r" : "l"; } const q = cel[k.n]; if (!q || q.w < w) cel[k.n] = { w, k }; }
-  for (const n of ["l", "r"] as const) { const c = cel[n], q = s[n], w = c?.w ?? 0; if (c) { const g = q.w < 0.05 ? 1 : 1 - Math.exp(-dt * 40); const bl = 0.11 * (1.6 - skala); q.x += (c.k.x + c.k.ux * bl - q.x) * g; q.z += (c.k.z + c.k.uz * bl - q.z) * g; q.y += (c.k.y - q.y) * g; } q.w += kl(w - q.w, -16 * dt, 16 * dt); }
+  for (const n of ["l", "r"] as const) { const c = cel[n], q = s[n], w = c?.w ?? 0; if (c) { const g = q.w < 0.05 ? 1 : 1 - Math.exp(-dt * 40); const bl = PILKA.r * (1.6 - skala); q.x += (c.k.x + c.k.ux * bl - q.x) * g; q.z += (c.k.z + c.k.uz * bl - q.z) * g; q.y += (c.k.y - q.y) * g; } q.w += kl(w - q.w, -16 * dt, 16 * dt); }
   r.priorytet = s.l.w > 0 || s.r.w > 0 || o.kontakty.length > 0 || undefined;
   // pochylenie: w przód przy ruszaniu, w tył przy hamowaniu, do środka zakrętu — jak odwrócone wahadło (część całym ciałem, część tułowiem)
   const af = o.akcja ? 0 : o.a[0] * o.h[0] + o.a[1] * o.h[1], ab = o.akcja ? 0 : o.a[0] * o.h[1] - o.a[1] * o.h[0], k = 1 - Math.exp(-dt / 0.11); s.af += (af - s.af) * k; s.ab += (ab - s.ab) * k;
@@ -96,6 +104,11 @@ const plynna: KlatkaPowtorki & { a: KlatkaPowtorki | null; b: KlatkaPowtorki | n
 /** Tablica sędziego technicznego trzymana oburącz i prosto (była przypięta do jednej dłoni i kręciła się razem z nią). */
 export function tablicaWDloniach(p: Postac, t: THREE.Object3D) {
   const a = p.rig?.kosci.hand_l, b = p.rig?.kosci.hand_r; if (!a || !b || !t.parent || !t.visible) return; a.getWorldPosition(A); b.getWorldPosition(T); A.add(T).multiplyScalar(0.5); A.y += 0.1; A.x += Math.sin(p.g.rotation.y) * 0.06; A.z += Math.cos(p.g.rotation.y) * 0.06; qa.setFromAxisAngle(D.set(0, 1, 0), p.g.rotation.y); t.parent.updateWorldMatrix(true, false); MT.compose(A, qa, K2.set(1, 1, 1)); MT.premultiply(MO.copy(t.parent.matrixWorld).invert()); MT.decompose(t.position, t.quaternion, t.scale);
+}
+/** Kartka sędziego trzymana w palcach: wystaje ponad dłoń, przodem do ukaranego (była w środku pięści i widać było najwyżej jej krawędź). 8 × 11,5 cm. */
+export function kartkaWDloni(p: Postac, k: THREE.Object3D) {
+  const h = p.rig?.kosci.hand_r, m = p.rig?.korzen.getObjectByName("middle_01_r"); if (!h || !m || !k.parent || !k.visible) return; h.getWorldPosition(A); m.getWorldPosition(T); D.subVectors(T, A).normalize(); A.copy(T).addScaledVector(D, 0.062); P.set(Math.sin(p.g.rotation.y), 0, Math.cos(p.g.rotation.y)); P.addScaledVector(D, -P.dot(D)); if (P.lengthSq() < 0.02) return; P.normalize(); K2.crossVectors(D, P);
+  k.parent.updateWorldMatrix(true, false); MT.makeBasis(K2, D, P).setPosition(A); MT.premultiply(MO.copy(k.parent.matrixWorld).invert()); MT.decompose(k.position, k.quaternion, k.scale); k.scale.multiplyScalar(1.15);
 }
 /** Postać bez silnika (powtórka bez zapisu, cieszynka): prosto. */
 export function wyprostuj(p: Postac) { if (p.g.rotation.x || p.g.rotation.z) p.g.rotation.x = p.g.rotation.z = 0; if (p.rig) { const s = stany.get(p.rig); if (s) { s.l.w = s.r.w = 0; s.af = s.ab = 0; } } }

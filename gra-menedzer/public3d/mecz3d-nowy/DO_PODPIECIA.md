@@ -166,3 +166,32 @@ Jeśli mecz działa wewnątrz aplikacji (punkty 1–4), osobna strona i te pola 
 
 Zbudowana strona ma około 190 MB (kod 81 MB, zasoby 111 MB), więc nie trafia do repo. Trzeba wskazać miejsce na paczkę
 albo użyć silnika wewnątrz aplikacji, gdzie te same zasoby już są.
+
+## Numer i nazwisko w tkaninie (zmiana w `src/`, osobny commit)
+`src/ui/three/nadrukKoszulki.ts` + kilka linii w `pilkarzModel.ts` (`materialStroju`, `wzorStrojuLod`, `stworzModel`), `renderer/portyPostaci.ts` (WebGPU), `Mecz3D.tsx`, `mecz3d/MeczGrany3D.tsx`, `mecz3d/ubiorPostaci.ts`, `wzorStroju.ts`.
+Dawna płaska kartka 0,3 × 0,3 m przypięta do kręgosłupa zniknęła. Numer rysuje materiał koszulki, więc leży na tkaninie w każdej pozie i na każdym poziomie szczegółu, bez dodatkowego wywołania rysowania.
+- Wymiary: cyfry 25 cm, nazwisko 5,5 cm nad numerem, odstęp 4 cm, numer na prawej nogawce 11 cm, numer z przodu tam, gdzie wymaga go regulamin (`naszywki.numerPrzod`).
+- Projekt drużyny może podać `napisy` (kolor, obwódka, numer z przodu): `napisyProjektu(projekt)`. Gdy projekt ma już własny numer (`dataset.numer`), nadruk się wyłącza.
+- Do uzgodnienia: ekran stroju 360° rysuje numer o wysokości ok. 14 cm (`wzorStroju.ts`, `napis(tyl, p.numer, …, 0.2, …)`) — przepisy mówią 25–35 cm.
+
+## Pasek siły i adresat zagrania
+- `akcjaGracza(a, sila)` bez zmian; siła 0..1 to 0,9 s przytrzymania. Strzał 60–110 km/h i coraz wyżej (powyżej 0,9 często nad bramkę, poniżej 0,3 techniczny po ziemi), podanie i prostopadłe: dalej i mocniej, dośrodkowanie: bliższy słupek → środek → dalszy słupek, górna: zasięg.
+- `od.celZagrania(akcja, sila)` → `{ id, x, z, typ } | null` — do kogo albo gdzie poleci piłka, gdy gracz puści przycisk teraz (układ sceny, metry). Tylko odczyt; można wołać co klatkę podczas ładowania paska.
+- Gałka: od połowy wychylenia pełny sprint, niżej tempo jak w `tempoZGalki` z hudu.
+
+## Kontakt z podłożem (żywa nawierzchnia, brud)
+`silnik/obraz/kontaktyPodloza.ts`, w przeglądarce `window.__kontaktyPodloza`. Czyta gotową pozę, więc ślad jest dokładnie pod butem — na żywo i w powtórce, w trzech dyscyplinach. Nie wpływa na grę ani losowość i nie tworzy obiektów w trakcie meczu.
+```ts
+let nr = K.licznik;                       // raz, na starcie
+nr = K.nowe(nr, (k) => slad(k));          // co klatkę: nowe dotknięcia i oderwania
+// k: { kto, czesc: "stopa"|"kolano"|"biodro"|"plecy"|"bark"|"dlon"|"glowa"|"pilka", strona, faza: "dotyk"|"oderwanie",
+//      x, z, kx, kz (kierunek ruchu), kat (obrót buta), sila 0..1, poslizg [m/s], trwal [s], droga [m] }
+K.stopy, K.ileStop                        // stopy stojące teraz: x, z, obrót, nacisk — Float32Array gotowa na uniform
+K.pilka, K.toczy                          // tocząca się piłka: x, z, vx, vz
+K.nawierzchnia                            // trawa | trawaMokra | bloto | snieg | piasek | parkiet
+K.zabrudz = (osoba, czesc, strona, rodzaj, sila) => …   // odbiorca brudu: raz przy każdym dotknięciu ciałem
+```
+Pomiar: `node narzedzia/kontakty.mjs [--tylko=hala --hash=dysc=plaza]`.
+
+## Rozmiar piłki
+Z bliska i w powtórkach dokładnie z Przepisu 2 dyscypliny (`rdzen/stale.PILKA`), w szerokim planie najwyżej 1,6 raza większa. Powiększenie zależy tylko od oddalenia, więc piłka halowa zawsze jest mniejsza (63 : 69). Piłka w dłoniach podającego ma zawsze prawdziwy rozmiar, dłonie leżą na jej powierzchni.
