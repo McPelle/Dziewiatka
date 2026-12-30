@@ -250,7 +250,7 @@ export function warunkiOsobMeczu(m: Mecz): { temp: number; opad: "deszcz" | "sni
  *  (m.koszulkiZapasowe, engine/generatorUbioru/krew), jak stara scena Mecz3D. Zakładane, gdy jest poza boiskiem (ciała nie ma w scenie). */
 export function opatrunkiMeczu(m: Mecz): number {
   const pm = pamiec.get(m), L = m.koszulkiZapasowe; if (!pm || !L?.length || (pm.opatrzeni?.size ?? 0) >= L.length) return 0; let n = 0;
-  for (const zk of L) { if (pm.opatrzeni?.has(zk.id)) continue; for (const [p, k] of pm.wyjscie) if (k.id === zk.id && p.rig) { if (p.g.parent && p.g.visible && (m.min ?? 0) < zk.wraca) { if (!pm.krwawia?.has(zk.id)) { (pm.krwawia ??= new Set()).add(zk.id); krwawi(p.rig, zk.rana); } continue; } poOpatrzeniu(p.rig); // jeszcze schodzi — krew widać; przebiera się dopiero poza boiskiem
+  for (const zk of L) { if (pm.opatrzeni?.has(zk.id)) continue; for (const [p, k] of pm.wyjscie) if (k.id === zk.id && p.rig) { if (p.g.parent && p.g.visible && (m.min ?? 0) < zk.wraca) { if (!pm.krwawia?.has(zk.id)) { (pm.krwawia ??= new Set()).add(zk.id); krwawi(p.rig, zk.rana, (Math.imul((pm.komplety?.get(p)?.dna ?? 1) ^ (zk.min * 7919), 2654435761) >>> 0) / 4294967296); } continue; } poOpatrzeniu(p.rig); // jeszcze schodzi — krew widać; przebiera się dopiero poza boiskiem
       (pm.opatrzeni ??= new Set()).add(zk.id); n++;
     koszulkaZapasowa3d(p.rig, { ...zk, kolorTasmy: zk.kolorTasmy ? kolorTasmyNumeru(k.kit.baza) : null }); opatrunekNaGlowe(p.rig, zk.opatrunek); } }
   return n;

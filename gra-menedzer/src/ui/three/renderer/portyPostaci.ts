@@ -928,11 +928,21 @@ function oczy4k(dane: unknown, m: THREE.Material): THREE.Material {
  *  koszulki) na wyniku KAŻDEGO portu tkaniny (kolor i szorstkość portu są bazą). Te same obiekty uniformów (ustawStanStroju). */
 /** 2.2.0 — lustro GLSL_PLAMA (zasoby/tkaniny): trawa, błoto, piasek, krew w miejscu kontaktu; strój i ciało. */
 function plamyTSL(c: W, pz: W, nz: W, bt: THREE.Texture, P: THREE.Vector4[], R: THREE.Vector4[]): void {
-  const ax: W = smoothstep(0.35, 0.85, abs(normalize(nz).x)), bq: W = vec2(mix(pz.x, pz.z, ax), pz.y), b1: W = texture(bt, bq.mul(vec2(5.1, 2.6)).add(0.21)).rgb, b2: W = texture(bt, bq.mul(vec2(17.0, 6.0))).rgb;
-  for (let i = 0; i < P.length; i++) { const Pi: W = uniform(P[i]), Ri: W = uniform(R[i]), kr: W = step(2.5, Ri.x), szum: W = b1.r.sub(0.5).mul(0.9).add(b2.g.sub(0.5).mul(mix(0.45, 1.1, kr)));
-    const dd: W = length(pz.sub(Pi.xyz).div(vec3(Pi.w, Pi.w.mul(mix(1.55, 2.3, kr)), Pi.w))), mm: W = smoothstep(mix(1.0, 0.8, kr), mix(0.3, 0.55, kr), dd.add(szum)).mul(Ri.y), jad: W = smoothstep(0.6, 0.1, dd.add(szum.mul(1.3))).mul(Ri.y);
-    const tr: W = c.mul(vec3(0.3, 0.44, 0.13)).add(vec3(0.016, 0.034, 0.004)), bl: W = c.mul(vec3(0.22, 0.18, 0.13)).add(vec3(0.085, 0.056, 0.032).mul(b2.b.mul(0.6).add(0.7))), pi: W = c.mul(0.3).add(vec3(0.46, 0.35, 0.21).mul(b2.b.mul(0.35).add(0.75))), kw: W = c.mul(vec3(0.3, 0.03, 0.03)).add(vec3(0.09, 0.004, 0.004));
-    c.assign(mix(c, select(Ri.x.lessThan(0.5), mix(tr, tr.mul(0.62), jad.mul(0.7)), select(Ri.x.lessThan(1.5), bl, select(Ri.x.lessThan(2.5), pi, mix(kw, kw.mul(0.6), jad)))), mm.mul(select(Ri.x.lessThan(0.5), 0.82, 0.92)))); }
+  const ax: W = smoothstep(0.35, 0.85, abs(normalize(nz).x)), bq: W = vec2(mix(pz.x, pz.z, ax), pz.y), b1: W = texture(bt, bq.mul(vec2(5.1, 2.6)).add(0.21)).rgb, b2: W = texture(bt, bq.mul(vec2(17.0, 6.0))).rgb, fr = (v: W): W => v.sub(floor(v));
+  for (let i = 0; i < P.length; i++) { const Pi: W = uniform(P[i]), Ri: W = uniform(R[i]), jest: W = step(Ri.x, 2.5).mul(Ri.y), szum: W = b1.r.sub(0.5).mul(0.9).add(b2.g.sub(0.5).mul(0.45));
+    const dd: W = length(pz.sub(Pi.xyz).div(vec3(Pi.w, Pi.w.mul(1.55), Pi.w))), mm: W = smoothstep(1.0, 0.3, dd.add(szum)).mul(jest), jad: W = smoothstep(0.6, 0.1, dd.add(szum.mul(1.3))).mul(jest);
+    const tr: W = c.mul(vec3(0.3, 0.44, 0.13)).add(vec3(0.016, 0.034, 0.004)), bl: W = c.mul(vec3(0.22, 0.18, 0.13)).add(vec3(0.085, 0.056, 0.032).mul(b2.b.mul(0.6).add(0.7))), pi: W = c.mul(0.3).add(vec3(0.46, 0.35, 0.21).mul(b2.b.mul(0.35).add(0.75)));
+    c.assign(mix(c, select(Ri.x.lessThan(0.5), mix(tr, tr.mul(0.62), jad.mul(0.7)), select(Ri.x.lessThan(1.5), bl, pi)), mm.mul(select(Ri.x.lessThan(0.5), 0.82, 0.92))));
+    // krew: strużka na skórze (R.w = 1) i krople w materiale (R.w = 2) — lustro GLSL_PLAMA
+    const q: W = vec2(pz.x.sub(Pi.x), Pi.y.sub(pz.y)).div(Pi.w), kr: W = step(2.5, Ri.x).mul(step(abs(pz.z.sub(Pi.z)), 0.06)).mul(Ri.y), s: W = Ri.z.mul(6.283), st: W = select(Ri.z.greaterThan(0.5), 1.0, -1.0), dr: W = texture(bt, bq.mul(vec2(61.0, 37.0)).add(Ri.z)).g;
+    const L: W = fr(Ri.z.mul(7.3)).mul(16.0).add(14.0), t: W = q.y.div(L).clamp(0.0, 1.0), cx: W = sin(q.y.mul(0.42).add(s)).sub(sin(s)).mul(0.6).add(st.mul(t).mul(1.3)), hw: W = mix(0.85, 0.5, t).mul(dr.mul(0.7).add(0.65)).add(smoothstep(0.86, 0.97, t).mul(0.4));
+    const k1: W = max(smoothstep(hw, hw.mul(0.55), abs(q.x.sub(cx))).mul(smoothstep(-0.5, 0.0, q.y)).mul(smoothstep(L.add(0.5), L.sub(0.2), q.y)), smoothstep(1.25, 0.8, length(q.mul(vec2(1.0, 1.35))).add(dr.sub(0.5).mul(0.5))));
+    const r1: W = smoothstep(1.0, 0.1, length(q.sub(vec2(st.mul(3.4), L.mul(0.35))).div(vec2(4.2, 1.9)))).mul(smoothstep(0.3, 0.75, dr)).mul(0.6), skora: W = kr.mul(step(Ri.w, 1.5));
+    c.assign(mix(c, c.mul(vec3(0.85, 0.3, 0.26)).add(vec3(0.04, 0.0, 0.0)), r1.mul(skora))); c.assign(mix(c, mix(vec3(0.085, 0.004, 0.004), vec3(0.27, 0.008, 0.006), smoothstep(0.45, 0.95, k1)), smoothstep(0.05, 0.5, k1).mul(0.93).mul(skora)));
+    let k2: W = float(0.0); for (let j = 0; j < 6; j++) { const h1: W = fr(sin(s.mul(7.7).add(j * 12.99)).mul(437.58)), h2: W = fr(sin(s.mul(3.1).add(j * 78.23)).mul(915.71)), h3: W = fr(sin(s.mul(5.3).add(j * 39.35)).mul(271.13)), d: W = q.sub(vec2(h1.sub(0.5).mul(1.7), h2.mul(2.4).sub(0.6))).mul(vec2(1.0, 0.8)), r: W = h3.mul(h3).mul(0.17).add(0.07);
+      k2 = max(k2, smoothstep(r.mul(1.5), r.mul(0.45), length(d).add(dr.sub(0.5).mul(r).mul(0.7))).mul(h1.mul(0.35).add(0.65))); }
+    const r2: W = smoothstep(1.0, 0.0, length(q.sub(vec2(st.mul(0.3), 0.3)).div(vec2(0.8, 0.34)))).mul(smoothstep(0.35, 0.8, dr.mul(0.6).add(b2.r.mul(0.4)))).mul(0.5);
+    c.assign(mix(c, c.mul(vec3(0.5, 0.07, 0.06)).add(vec3(0.075, 0.004, 0.003)), max(k2, r2).mul(0.88).mul(kr).mul(step(1.5, Ri.w)))); }
 }
 /** 2.2.0 — brud i krew na skórze i rękawicach (brudCiala3d) na wyniku portu. */
 function cialoTSL(n: THREE.Material & Record<string, W>, st: { plamy: { value: THREE.Vector4[] }; plamyR: { value: THREE.Vector4[] }; brudTex: THREE.Texture; wlosy: { value: number } }, wlosy: boolean): THREE.Material {
