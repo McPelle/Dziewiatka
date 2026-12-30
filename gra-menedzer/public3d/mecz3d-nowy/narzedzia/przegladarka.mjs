@@ -11,7 +11,7 @@ export async function otworz({ hash = "", okno = { width: 956, height: 440 }, dp
   return { p, c, b, bledy, zamknij: async () => { await b.close(); srv.zamknij(); } };
 }
 /** Przejście przez ekran przedmeczowy do gry: symulacja przedmeczu, start, pominięcie wyjścia drużyn. */
-export async function wejdz(p, { ms = 60000, pomin = true } = {}) {
+export async function wejdz(p, { ms = 600000, pomin = true } = {}) {
   await p.getByText("Zasymuluj przedmecz", { exact: false }).first().click({ timeout: ms });
   const t0 = Date.now(); while (Date.now() - t0 < ms) { // przycisk startu bywa jeszcze pod kurtyną — ponawiaj, aż powstanie boisko
     if (await p.evaluate(() => !!window.__boisko && !document.querySelector('[data-testid="kurtyna-meczu"]'))) break;

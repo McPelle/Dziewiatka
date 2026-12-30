@@ -99,7 +99,7 @@ Budżet gry dla iPhone'a to 512 MB obrazów (`jakosc4k/profil.ts`); strona, któ
 
 Wszyscy powstają pod ekranem składów (hala i plaża: pod kurtyną), a pasek pokazuje, ile już stoi; „Graj” zapala się na końcu. Najdłużej bez reakcji na dotyk przy budowie ludzi: 11 na 11 0,22 s, plaża 0,23 s, hala 0,34 s (`narzedzia/ekran-skladow.mjs --cpu=2`). Dłużej stoją jeszcze kroki budowy stadionu (do 1,2 s) i areny plażowej (do 2,1 s).
 Kształty przed i po: zawodnicy, sędziowie i kibice z bliska w 11 na 11 bez różnic (14 833 porównania). U ludzi z upieczoną pozą ręce różnią się do 8 cm, tak samo jak między dwoma uruchomieniami tej samej wersji. W hali i na plaży zmieniły się też buty: para bierze się teraz z daty meczu, jak na karcie „Sprzęt”.
-Pamięć karty graficznej z kompletem ludzi (pomiar jak wyżej): 11 na 11 641 MB, hala 615 MB, plaża 592 MB.
+Pamięć karty graficznej z kompletem ludzi (pomiar jak wyżej): 11 na 11 641 MB, hala 595 MB, plaża 576 MB. Na telefonie mapa śladów na murawie ma 2048 px zamiast 3072, a atlas włosów 1024 zamiast 2048.
 
 Twarze prawdziwych osób (etap T) robi sesja grafiki.
 
