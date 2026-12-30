@@ -43,6 +43,7 @@ krok tsc timeout 900 node --stack-size=16000 node_modules/typescript/lib/tsc.js 
 krok straznik npx tsx scripts/straznik/sprawdz.ts --cicho $PELNY
 # 2.2.0: instrukcje połknięte przez komentarz „//” w środku linii (29.12 znalezione 18 takich miejsc, tsc ich nie widzi)
 krok polkniety_kod node scripts/straznik/polknietyKod.cjs "$PWD"
+krok shadery_lekkie node scripts/straznik/shaderyLekkie.cjs "$PWD"
 sed -n '/^PODSUMOWANIE/p' "$LOG/straznik.log"
 # herb przy każdym klubie z transferu / historii (scripts/herby-transferow/tester.ts): dziura albo klub bez danych herbu
 # w rejestrze transferów (lista „Przyszli / Odeszli”, start + jeden zasymulowany sezon) zamyka bramkę
