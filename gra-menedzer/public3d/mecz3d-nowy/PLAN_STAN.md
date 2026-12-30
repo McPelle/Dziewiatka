@@ -86,6 +86,21 @@ Wygląd zawodników bez zmian: 14 682 porównań siatek, 0 różnic (`narzedzia/
 
 Budżet gry dla iPhone'a to 512 MB obrazów (`jakosc4k/profil.ts`); strona, która bierze ok. 1,5 GB razem z programem, bywa zamykana przez Safari ([WebKit, zgłoszenie 277848](https://bugs.webkit.org/show_bug.cgi?id=277848)). Pamięć programu w czasie gry stoi: 0,3–1,1 MB na minutę.
 
+**Budowa ludzi w krokach (LD2)**, procesor spowolniony dwa razy. „Przed”: ta sama wersja gry, ale każda osoba powstaje jednym ciągiem (`MECZ_BEZ_KROKOW=1`).
+
+| 11 na 11 | Przed | Po |
+|---|---|---|
+| ludzie wokół boiska: najdłuższe zatrzymanie ekranu | 38,5 s | 0,2 s |
+| zawodnicy: najdłuższe zatrzymanie | 2,1 s | 0,6 s (portret na karcie, sam zawodnik 0,2 s) |
+| stadion i otoczenie: najdłuższe zatrzymanie | 3,6 s | 0,8 s |
+| zatrzymania dłuższe niż 0,2 s do pierwszej klatki | 92 | 46 (głównie shadery i obrazy na udawanej karcie) |
+| po pierwszym gwizdku: kawałki budowy dłuższe niż 0,2 s | 15, najdłuższy 3,7 s | 0 |
+| zmiennik gotowy | 4,9 s po dojściu do linii | zanim dojdzie do linii |
+
+Wszyscy powstają pod ekranem składów (hala i plaża: pod kurtyną), a pasek pokazuje, ile już stoi; „Graj” zapala się na końcu. Najdłużej bez reakcji na dotyk przy budowie ludzi: 11 na 11 0,22 s, plaża 0,23 s, hala 0,34 s (`narzedzia/ekran-skladow.mjs --cpu=2`). Dłużej stoją jeszcze kroki budowy stadionu (do 1,2 s) i areny plażowej (do 2,1 s).
+Kształty przed i po: zawodnicy, sędziowie i kibice z bliska w 11 na 11 bez różnic (14 833 porównania). U ludzi z upieczoną pozą ręce różnią się do 8 cm, tak samo jak między dwoma uruchomieniami tej samej wersji. W hali i na plaży zmieniły się też buty: para bierze się teraz z daty meczu, jak na karcie „Sprzęt”.
+Pamięć karty graficznej z kompletem ludzi (pomiar jak wyżej): 11 na 11 641 MB, hala 615 MB, plaża 592 MB.
+
 Twarze prawdziwych osób (etap T) robi sesja grafiki.
 
 ## Punkty z listy gracza (same numery)
