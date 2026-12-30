@@ -1,5 +1,6 @@
 // Rysowanie ludzi wokół boiska (ruch: silnik/ludzie.ts): trenerzy, rezerwowi na ławce i na rozgrzewce, podający piłki.
 // Płynność: postacie powstają po jednej co kilka klatek; ławkę liczymy tylko w ujęciach, w których ją widać; dalekie pozy co 2–3 klatki; dzieci i piłki to dwie siatki instancjonowane.
+import { gwizdek } from "../../../../src/ui/three/dzwiek";
 import * as THREE from "three";
 import { animuj, stworzPostac, wyglad3D, type Postac } from "../../../../src/ui/three/zawodnik3d";
 import { gestStudia } from "../../../../src/ui/three/sedziowie3d";
@@ -30,7 +31,7 @@ export class Ludzie3D {
   constructor(private s: StanGry, private m: MeczLive, private scena: THREE.Scene, private lekka: boolean, private data: Date, private wzorPilki: () => THREE.Mesh | null) { if (typeof window !== "undefined") (window as unknown as { __ludzie3d?: unknown }).__ludzie3d = this; }
 
   klatka(od: OdLudzi, dt: number, widac: boolean, kam: THREE.PerspectiveCamera, wysObrazu: number, postac?: (id: string) => Postac | undefined, kolor?: (id: string) => string | undefined) {
-    if (od.nawierzchnia) kontakty.nawierzchnia = od.nawierzchnia(); if (postac && od.brud?.length) { const n = kontakty.nawierzchnia, rodzaj = n === "piasek" ? "piasek" as const : n === "bloto" || n === "trawaMokra" ? "bloto" as const : "trawa" as const; for (const q of od.brud.splice(0)) zabrudz(postac(q.kto)?.rig ?? undefined, q.czesc, q.strona, rodzaj, q.sila); } // wślizg, upadek, parada: plama po tej stronie, na której leżał
+    if (od.przerwy?.gwizd) { gwizdek(true, od.przerwy.gwizd); od.przerwy.gwizd = 0; } if (od.nawierzchnia) kontakty.nawierzchnia = od.nawierzchnia(); if (postac && od.brud?.length) { const n = kontakty.nawierzchnia, rodzaj = n === "piasek" ? "piasek" as const : n === "bloto" || n === "trawaMokra" ? "bloto" as const : "trawa" as const; for (const q of od.brud.splice(0)) zabrudz(postac(q.kto)?.rig ?? undefined, q.czesc, q.strona, rodzaj, q.sila); } // wślizg, upadek, parada: plama po tej stronie, na której leżał
     if (od.o?.mala) return this.hala(od, dt, widac, kam, wysObrazu, kolor); const L = od.ludzie; if (!L) return; this.nr++; this.stat.liczone = 0; this.L = L; this.widziane.clear(); zywi.rysuje ??= (id) => { const q = this.L?.osoby.get(id); return !!q && (this.widziane.has(id) || q.stan !== "siedzi"); }; kam.updateMatrixWorld(); this.frustum.setFromProjectionMatrix(this.M.multiplyMatrices(kam.projectionMatrix, kam.matrixWorldInverse)); const nisko = kam.position.y < 7, px = (1.8 * wysObrazu) / (2 * Math.tan((kam.fov * Math.PI) / 360)), sl = this.lekka ? 2.2 : 1; let nowa = this.nr % 5 === 0, i = 0;
     for (const q of L.osoby.values()) {
       i++; let p = this.p.get(q.id); const siedzi = q.stan === "siedzi"; if (p === undefined) { if (!nowa || (this.lekka && siedzi && q.fotel > 5)) continue; nowa = false; const t0 = performance.now(); p = this.stworz(q); this.p.set(q.id, p); this.stat.msTworzenia = Math.max(this.stat.msTworzenia, performance.now() - t0); this.stat.jest++; } if (!p) continue;

@@ -11,6 +11,7 @@ import { dnaTreneraKlubu } from "../../../../src/engine/generatorAkcji/trenerAI"
 import type { MeczLive } from "../../../../src/engine/meczNaZywo";
 import type { StanGry } from "../../../../src/engine/types";
 import { zacznijPrzedmecz } from "../../../../src/ui/mecz3d/przedmecz/flaga";
+import { uzyjRamy } from "./rama";
 
 /** Etapy budowy sceny (MeczGrany3D: `faza`) i jaka część pracy jest za nami — z pomiaru startu na profilu telefonu. */
 const ETAPY: Record<string, [number, string]> = { start: [0.04, "Wczytuję mecz"], modele: [0.18, "Zawodnicy wychodzą z szatni"], renderer: [0.24, "Kamery na stanowiska"], stadion: [0.52, "Stadion i trybuny"], postacie: [0.74, "Drużyny w tunelu"], sedziowie: [0.8, "Sędziowie sprawdzają siatki"], shadery: [0.96, "Światła na murawę"] };
@@ -48,8 +49,6 @@ export function rozkladKart(xi: { x: number; y: number }[], w: number, h: number
 
 const jasny = (h: string) => { const n = parseInt(h.replace("#", "").slice(0, 6), 16) || 0; return (((n >> 16) & 255) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11) / 255 > 0.58; };
 const F = "system-ui, -apple-system, 'Segoe UI', sans-serif";
-/** Wcięcia ekranu telefonu (lewo, prawo, dół) [px]. */
-function wciecia(): [number, number, number] { const d = document.createElement("div"); d.style.cssText = "position:fixed;visibility:hidden;padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)"; document.body.append(d); const c = getComputedStyle(d), o = [c.paddingLeft, c.paddingRight, c.paddingBottom].map((x) => parseFloat(x) || 0) as [number, number, number]; d.remove(); return o; }
 /** Jedno boisko: gospodarze atakują w prawo, goście w lewo; `w`, `h` — piksele pola gry. */
 function Boisko({ s, pl, w, h, sd, kolor }: { s: StanGry; pl: PlanszaSkladuTV; w: number; h: number; sd: 0 | 1; kolor: [string, string] }) {
   const { kw, kh, m } = useMemo(() => rozkladKart(pl.xi, w, h), [pl, w, h]), napis = jasny(kolor[0]) ? "#10151d" : "#ffffff";
@@ -68,16 +67,14 @@ export function EkranSkladow({ s, m, stroje }: { s: StanGry; m: MeczLive; stroje
   const st = uzyjStanu();
   useEffect(() => { const cisza = zacznijPrzedmecz(); ustaw({ widac: true }); return () => { ustaw({ widac: false }); setTimeout(cisza, 400); }; }, []); // belka wyniku i napisy TV milczą, dopóki stoi ekran składów
   const d = useMemo(() => { try { const op = oprawaRozgrywek(s, m); return { op: op as unknown as { nazwa?: string; etap?: string; kolejka?: string } | null, pl: [planszaSkladuTV(s, m, "dom", op as never), planszaSkladuTV(s, m, "gosc", op as never)] as [PlanszaSkladuTV, PlanszaSkladuTV] }; } catch { return null; } }, [s, m]);
-  const [roz, setRoz] = useState<[number, number]>(() => [innerWidth, innerHeight]), [zostalo, setZostalo] = useState(Math.ceil(SAM_PO / 1000));
-  useEffect(() => { const f = () => setRoz([innerWidth, innerHeight]); addEventListener("resize", f); return () => removeEventListener("resize", f); }, []);
+  const [ref, R] = uzyjRamy(), [zostalo, setZostalo] = useState(Math.ceil(SAM_PO / 1000));
   useEffect(() => { if (!st.gotowe || st.plansze) return; const t0 = performance.now(), t = setInterval(() => setZostalo(Math.max(0, Math.ceil((SAM_PO - (performance.now() - t0)) / 1000))), 200); return () => clearInterval(t); }, [st.gotowe, st.plansze]);
-  const [wl, wp, wd] = useMemo(wciecia, [roz]);
-  if (!d || d.pl[0].xi.length < 7 || d.pl[1].xi.length < 7) return <div style={{ color: "#cfd8e3", font: `800 14px ${F}`, letterSpacing: 1 }}>Przygotowuję mecz…</div>;
-  const [W, H] = roz, pion = H > W, bok = Math.max(12, W * 0.02, wl, wp), naglowek = 46, stopka = 52 + Math.max(0, wd - 8), pole: [number, number] = pion ? [W - 2 * bok, (H - naglowek - stopka - 3 * 40 - 20) / 2] : [(W - 2 * bok - 14) / 2, H - naglowek - stopka - 14], [ile, opis] = ETAPY[st.etap];
+  if (!d || d.pl[0].xi.length < 7 || d.pl[1].xi.length < 7) return <div ref={ref} style={{ color: "#cfd8e3", font: `800 14px ${F}`, letterSpacing: 1 }}>Przygotowuję mecz…</div>;
+  const W = R.w, H = R.h, pion = H > W, bok = Math.max(12, W * 0.02, R.lewo, R.prawo), naglowek = 46, stopka = 52 + Math.max(0, R.dol - 8), pole: [number, number] = pion ? [W - 2 * bok, (H - naglowek - stopka - 3 * 40 - 20) / 2] : [(W - 2 * bok - 14) / 2, H - naglowek - stopka - 14], [ile, opis] = ETAPY[st.etap];
   const wiersz = (i: 0 | 1) => { const pl = d.pl[i], kl = s.kluby[pl.klubId]; return <div style={{ display: "flex", alignItems: "center", gap: 9, flexDirection: i && !pion ? "row-reverse" : "row", height: naglowek - 6, width: pole[0], boxSizing: "border-box", paddingLeft: i ? 0 : Math.max(0, 82 - bok) /* przycisk „Mecz” */, color: "#fff", textAlign: i && !pion ? "right" : "left" }}>
     {kl ? <Herb klub={kl} rozmiar={36} /> : null}<div style={{ flex: 1, minWidth: 0 }}><div style={{ font: `800 17px ${F}`, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{pl.nazwa}</div><div style={{ font: `600 11.5px ${F}`, color: "#b9c6d6" }}>Ustawienie {pl.formacja}</div></div>
     <div style={{ display: "flex", alignItems: "center", gap: 7, flexDirection: i && !pion ? "row-reverse" : "row" }}><TwarzSztabu s={s} klubId={pl.klubId} osobaId={`trener-${pl.klubId}`} rola="trener" rozmiar={32} seed={pl.trener} dna={dnaTreneraKlubu(s, pl.klubId)} /><div><div style={{ font: `700 12px ${F}`, whiteSpace: "nowrap" }}>{pl.trener}</div><div style={{ font: `600 10.5px ${F}`, color: "#b9c6d6" }}>Trener</div></div></div></div>; };
-  return <div data-testid="ekran-skladow" style={{ position: "absolute", inset: 0, background: "radial-gradient(120% 90% at 50% 0%, #17304a, #0b1622 70%)", padding: `6px ${bok}px 0`, boxSizing: "border-box", fontFamily: F, userSelect: "none" }}>
+  return <div ref={ref} data-testid="ekran-skladow" style={{ position: "absolute", inset: 0, background: "radial-gradient(120% 90% at 50% 0%, #17304a, #0b1622 70%)", padding: `6px ${bok}px 0`, boxSizing: "border-box", fontFamily: F, userSelect: "none" }}>
     <style>{"@keyframes karta3d{from{opacity:0;transform:translateY(14px) scale(.86)}to{opacity:1;transform:none}}@keyframes puls3d{50%{box-shadow:0 0 0 7px rgba(245,190,60,0)}}"}</style>
     <div style={{ display: "flex", flexDirection: pion ? "column" : "row", gap: 14, justifyContent: "center" }}>{([0, 1] as const).map((i) => <div key={i}>{wiersz(i)}<Boisko s={s} pl={d.pl[i]} w={pole[0]} h={pole[1]} sd={pion ? 0 : i} kolor={stroje[i]} /></div>)}</div>
     <div style={{ display: "flex", alignItems: "center", gap: 14, height: stopka - 6, marginTop: 3 }}>
