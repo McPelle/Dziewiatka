@@ -3787,6 +3787,108 @@
     "o": "#111111"
    },
    {
+    "t": "SEKTOR GOŚCI",
+    "typ": "haslo",
+    "k": [
+     "#14883b",
+     "#111111",
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 4.2,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1328-gks-katowice-gks-tychy.html",
+    "data_zrodla": "12.11.2023 (GKS Katowice – GKS Tychy)",
+    "obraz": "1328/19",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "pedzel",
+    "hp": "S6",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "TB",
+    "typ": "grupa",
+    "k": [
+     "#14883b",
+     "#111111",
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 1.2,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1328-gks-katowice-gks-tychy.html",
+    "data_zrodla": "12.11.2023 (GKS Katowice – GKS Tychy)",
+    "obraz": "1328/20",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S1",
+    "g": "CZYSTY FANATYZM PROSTO Z SERCA",
+    "d": "MIASTA SYPIALNI",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "GKS TYCHY",
+    "typ": "klub",
+    "k": [
+     "#ffffff",
+     "#d01c1f",
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "pr": 4.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1328-gks-katowice-gks-tychy.html",
+    "data_zrodla": "12.11.2023 (GKS Katowice – GKS Tychy)",
+    "obraz": "1328/22",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "o": "#ffffff"
+   },
+   {
+    "t": "GKS TYCHY",
+    "typ": "klub",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 5.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1317-gks-tychy-motor-lublin.html",
+    "data_zrodla": "17.09.2023 (GKS Tychy – Motor Lublin)",
+    "obraz": "1317/7",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "pedzel"
+   },
+   {
+    "t": "GKS TYCHY",
+    "typ": "klub",
+    "k": [
+     "#14883b"
+    ],
+    "n": "#d01c1f",
+    "u": "gladka",
+    "pr": 4.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1317-gks-tychy-motor-lublin.html",
+    "data_zrodla": "17.09.2023 (GKS Tychy – Motor Lublin)",
+    "obraz": "1317/7",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S3",
+    "g": "GÓRNY ŚLĄSK",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
+   {
     "t": "BYŁ BĘDZIE JEST TYSKI GKS",
     "typ": "haslo",
     "k": [
@@ -10232,6 +10334,99 @@
     "sym": "herb"
    },
    {
+    "t": "MIEDŹ ON TOUR",
+    "typ": "grupa",
+    "k": [
+     "#1f4fb5",
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 3.6,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1282-zaglebie-lubin-miedz-legnica.html",
+    "data_zrodla": "27.02.2023 (Zagłębie Lubin - Miedź Legnica)",
+    "obraz": "1282/24",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "sym": "herb",
+    "o": "#1f4fb5"
+   },
+   {
+    "t": "CI",
+    "typ": "grupa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 1.4,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1282-zaglebie-lubin-miedz-legnica.html",
+    "data_zrodla": "27.02.2023 (Zagłębie Lubin - Miedź Legnica)",
+    "obraz": "1282/8",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "g": "POZOSTALI NAJWIERNIEJSI",
+    "d": "DOŁĄCZAJĄ NAJLEPSI"
+   },
+   {
+    "t": "OLD SCHOOL",
+    "typ": "grupa",
+    "k": [
+     "#14883b",
+     "#1f4fb5",
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_pion",
+    "pr": 1.1,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1282-zaglebie-lubin-miedz-legnica.html",
+    "data_zrodla": "27.02.2023 (Zagłębie Lubin - Miedź Legnica)",
+    "obraz": "1282/9",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S0",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "PIEKARY",
+    "typ": "dzielnica",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 1.5,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1282-zaglebie-lubin-miedz-legnica.html",
+    "data_zrodla": "27.02.2023 (Zagłębie Lubin - Miedź Legnica)",
+    "obraz": "1282/11",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk"
+   },
+   {
+    "t": "ULTRAS",
+    "typ": "grupa",
+    "k": [
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 6.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1282-zaglebie-lubin-miedz-legnica.html",
+    "data_zrodla": "27.02.2023 (Zagłębie Lubin - Miedź Legnica)",
+    "obraz": "1282/10",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "o": "#111111"
+   },
+   {
     "t": "UML",
     "typ": "grupa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/miedz-legnica/",
@@ -10502,6 +10697,29 @@
     "obraz": "1436/2",
     "odczyt": "2026-12-30",
     "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "Rejowiec",
+    "typ": "fanklub",
+    "k": [
+     "#f2d21b",
+     "#ffffff",
+     "#ffffff",
+     "#ffffff",
+     "#ffffff",
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "n": "#111111",
+    "u": "pasy_pion",
+    "pr": 2.8,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1317-gks-tychy-motor-lublin.html",
+    "data_zrodla": "17.09.2023 (GKS Tychy – Motor Lublin)",
+    "obraz": "1317/16",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk"
    },
    {
     "t": "KOZIOŁ",
@@ -14426,30 +14644,126 @@
     "o": "#111111"
    },
    {
+    "t": "RKS RAKÓW",
+    "typ": "klub",
+    "k": [
+     "#d01c1f",
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 3.2,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1324-rakow-czestochowa-widzew-lodz.html",
+    "data_zrodla": "29.10.2023 (Raków Częstochowa – Widzew Łódź)",
+    "obraz": "1324/10",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S3",
+    "d": "ALEJA POKOJU",
+    "sym": "herb"
+   },
+   {
     "t": "Berzowcy'98",
     "typ": "ekipa",
-    "zrodlo": "https://stadionowioprawcy.net/ekipy/rakow-czestochowa/",
-    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
-    "odczyt": "2026-12-30",
     "k": [
+     "#d01c1f",
      "#111111",
-     "#d01c1f"
+     "#111111",
+     "#111111",
+     "#1f4fb5"
     ],
-    "u": "obszycie",
-    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („czerwono-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 6.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1289-rakow-czestochowa-widzew-lodz.html",
+    "data_zrodla": "15.04.2023 (Raków Częstochowa – Widzew Łódź)",
+    "obraz": "1289/33",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk"
+   },
+   {
+    "t": "RAKÓW",
+    "typ": "grupa",
+    "k": [
+     "#d01c1f",
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 2.8,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1289-rakow-czestochowa-widzew-lodz.html",
+    "data_zrodla": "15.04.2023 (Raków Częstochowa – Widzew Łódź)",
+    "obraz": "1289/3",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "pedzel",
+    "d": "THE RELIGION"
+   },
+   {
+    "t": "HOOLIGANS",
+    "typ": "ekipa",
+    "k": [
+     "#1f4fb5",
+     "#d01c1f",
+     "#1f4fb5",
+     "#d01c1f",
+     "#1f4fb5",
+     "#d01c1f",
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_pion",
+    "pr": 4.6,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1194-rakow-czestochowa-wisla-krakow.html",
+    "data_zrodla": "06.02.2022 (Raków Częstochowa - Wisła Kraków)",
+    "obraz": "1194/4",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "pedzel",
+    "hp": "L",
+    "sym": "herb"
    },
    {
     "t": "Red Blue Youngs",
-    "typ": "ekipa",
-    "zrodlo": "https://stadionowioprawcy.net/ekipy/rakow-czestochowa/",
-    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
-    "odczyt": "2026-12-30",
+    "typ": "grupa",
     "k": [
      "#111111",
-     "#d01c1f"
+     "#111111",
+     "#d01c1f",
+     "#1f4fb5"
     ],
-    "u": "obszycie",
-    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („czerwono-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 3.6,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1194-rakow-czestochowa-wisla-krakow.html",
+    "data_zrodla": "06.02.2022 (Raków Częstochowa - Wisła Kraków)",
+    "obraz": "1194/11",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "pedzel"
+   },
+   {
+    "t": "ul. Limanowskiego 83",
+    "typ": "haslo",
+    "k": [
+     "#3f97d6",
+     "#ffffff"
+    ],
+    "n": "#ffffff",
+    "u": "ramka",
+    "pr": 5.5,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1087-rakow-czestochowa-legia-warszawa.html",
+    "data_zrodla": "15.02.2020 (Raków Częstochowa - Legia Warszawa)",
+    "obraz": "1087/81",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
    },
    {
     "t": "Cosa Nostra'03",
@@ -17287,6 +17601,47 @@
     "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
     "hp": "S10",
     "sym": "herb"
+   },
+   {
+    "t": "WŁADCY RZESZOWA",
+    "typ": "grupa",
+    "k": [
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 5.5,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1312-wisla-krakow-stal-rzeszow.html",
+    "data_zrodla": "05.08.2023 (Wisła Kraków - Stal Rzeszów)",
+    "obraz": "1312/13",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "pedzel",
+    "hp": "L",
+    "g": "HERB MIASTA TO POTWIERDZA",
+    "sym": "herb"
+   },
+   {
+    "t": "1944",
+    "typ": "haslo",
+    "k": [
+     "#ffffff",
+     "#3f97d6"
+    ],
+    "n": "#111111",
+    "u": "szachownica",
+    "pr": 3.4,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1215-stal-rzeszow-motor-lublin.html",
+    "data_zrodla": "07.05.2022 (Stal Rzeszów - Motor Lublin)",
+    "obraz": "1215/30",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "S2",
+    "sym": "herb",
+    "o": "#ffffff"
    },
    {
     "t": "Wojownicy z ulicy’03",
@@ -23260,6 +23615,25 @@
     "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
    },
    {
+    "t": "PODOLSZYCE",
+    "typ": "dzielnica",
+    "k": [
+     "#1f4fb5",
+     "#3f97d6"
+    ],
+    "n": "#ffffff",
+    "u": "obszycie",
+    "pr": 5.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1082-wisla-plock-pogon-szczecin.html",
+    "data_zrodla": "09.02.2020 (Wisła Płock - Pogoń Szczecin)",
+    "obraz": "1082/23",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "P",
+    "sym": "herb"
+   },
+   {
     "t": "Wisła Płock",
     "typ": "klub",
     "k": [
@@ -23267,13 +23641,51 @@
     ],
     "n": "#ffffff",
     "u": "gladka",
-    "ks": "plot",
-    "zrodlo": "https://stadionowioprawcy.net/wisla-plock-korona-kielce-19-07-2025/",
-    "data_zrodla": "19.07.2025",
-    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2025/07/Wisla-Plock-%E2%80%93-Korona-Kielce-18.07.2025Foto-36.jpg",
-    "odczyt": "2026-12-03",
-    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane",
-    "st": "z"
+    "pr": 7.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1248-widzew-lodz-wisla-plock.html",
+    "data_zrodla": "27.08.2022 (Widzew Łódź - Wisła Płock)",
+    "obraz": "1248/11",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "S5",
+    "sym": "herb",
+    "o": "#3f97d6"
+   },
+   {
+    "t": "WIELKA PŁYTA",
+    "typ": "grupa",
+    "k": [
+     "#ffffff"
+    ],
+    "n": "#111111",
+    "u": "gladka",
+    "pr": 6.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1082-wisla-plock-pogon-szczecin.html",
+    "data_zrodla": "09.02.2020 (Wisła Płock - Pogoń Szczecin)",
+    "obraz": "1082/22",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S6",
+    "sym": "herb"
+   },
+   {
+    "t": "GOSTYNIN",
+    "typ": "fanklub",
+    "k": [
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 6.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1248-widzew-lodz-wisla-plock.html",
+    "data_zrodla": "27.08.2022 (Widzew Łódź - Wisła Płock)",
+    "obraz": "1248/12",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
    },
    {
     "t": "Patoloyoung",
@@ -23286,20 +23698,6 @@
      "#1f4fb5"
     ],
     "u": "obszycie",
-    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
-   },
-   {
-    "t": "Wisła Płock Ultras",
-    "typ": "grupa",
-    "zrodlo": "https://stadionowioprawcy.net/ekipy/wisla-plock/",
-    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
-    "odczyt": "2026-12-30",
-    "k": [
-     "#1f4fb5",
-     "#ffffff",
-     "#1f4fb5"
-    ],
-    "u": "pasy_poziom",
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
    }
   ],
@@ -24710,6 +25108,133 @@
     "odczyt": "2026-12-30",
     "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
     "hp": "P",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "DZIELNICA GÓRNA",
+    "typ": "dzielnica",
+    "k": [
+     "#111111"
+    ],
+    "n": "#d01c1f",
+    "u": "gladka",
+    "pr": 5.5,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1337-lks-lodz-widzew-lodz.html",
+    "data_zrodla": "18.02.2024 (ŁKS Łódź – Widzew Łódź)",
+    "obraz": "1337/52",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "g": "CHOJNY - RUDA - KURAK - ROKICIE",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
+   {
+    "t": "Reprezentacja Łodzi",
+    "typ": "haslo",
+    "k": [
+     "#ffffff",
+     "#d01c1f",
+     "#ffffff"
+    ],
+    "n": "#f2d21b",
+    "u": "pasy_pion",
+    "pr": 8.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1332-lks-lodz-legia-warszawa.html",
+    "data_zrodla": "10.12.2023 (ŁKS Łódź – Legia Warszawa)",
+    "obraz": "1332/5",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "skrypt",
+    "hp": "L",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "RUDA",
+    "typ": "dzielnica",
+    "k": [
+     "#ffffff",
+     "#d01c1f",
+     "#ffffff"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "pr": 2.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1332-lks-lodz-legia-warszawa.html",
+    "data_zrodla": "10.12.2023 (ŁKS Łódź – Legia Warszawa)",
+    "obraz": "1332/8",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "g": "1908",
+    "d": "FANATYCY Z RUDY",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
+   {
+    "t": "ŁKS",
+    "typ": "klub",
+    "k": [
+     "#ffffff",
+     "#d01c1f",
+     "#ffffff"
+    ],
+    "n": "#d01c1f",
+    "u": "pasy_pion",
+    "pr": 2.6,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1332-lks-lodz-legia-warszawa.html",
+    "data_zrodla": "10.12.2023 (ŁKS Łódź – Legia Warszawa)",
+    "obraz": "1332/11",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "o": "#ffffff"
+   },
+   {
+    "t": "ULTRAS",
+    "typ": "grupa",
+    "k": [
+     "#ffffff",
+     "#d01c1f",
+     "#ffffff"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "pr": 5.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1350-lks-lodz-lech-poznan.html",
+    "data_zrodla": "21.04.2024 (ŁKS Łódź – Lech Poznań)",
+    "obraz": "1350/27",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S3",
+    "d": "GALERA WARRIORS",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
+   {
+    "t": "ŁKS ŁÓDŹ",
+    "typ": "klub",
+    "k": [
+     "#ffffff",
+     "#d01c1f",
+     "#ffffff"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 3.4,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1119-lks-lodz-stadecja-nowy-sacz.html",
+    "data_zrodla": "27.09.2020 (ŁKS Łódź - Stadecja Nowy Sącz)",
+    "obraz": "1119/47",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S3",
     "sym": "herb",
     "o": "#111111"
    },
