@@ -401,6 +401,7 @@ export function hakSpodenek(m: THREE.Material, lamowka: THREE.Color, nogawka = 0
   });
 }
 
+// 2.2.0: lajkry na udzie do 0,93 m (dawniej 0,80) — przy krótkiej nogawce i uniesionym udzie widać było nad nimi skórę
 /** Fragment GLSL lajkr (kolor, cień pod nogawką, ściągacz) — wspólny dla siatki „Lajkry” i skóry uda. `y` — wysokość. */
 const GLSL_LAJKRY = (y: string, x: string, z: string) => `
   bzR = bzC < 0.5 ? 0.8 : 0.34; // lycra: gładka, z połyskiem (spodenki 0,75); 2.2.0: długie do kostki — matowa dzianina termiczna (w śniegu czarne świeciły jak folia)
@@ -449,7 +450,7 @@ if (abs(position.x) < 0.3 && position.y > 0.6 && position.y < 0.98) { float bG =
       .replace("#include <alphamap_fragment>", `#include <alphamap_fragment>
 float bzR = -1.0;
 float bzC = bzCiecie(uCut, vBzK);
-if (uCut > -0.5 && (vBzK.y < 0.8 || (vBzK.y < 0.93 && abs(vBzK.x) < 0.3)) && vBzK.y > bzC) { /* 2.2.0: przy krótkiej nogawce i uniesionym udzie widać było skórę nad lajkrami */ ${GLSL_LAJKRY("vBzK.y", "vBzK.x", "vBzK.z")}
+if (uCut > -0.5 && (vBzK.y < 0.8 || (vBzK.y < 0.93 && abs(vBzK.x) < 0.3)) && vBzK.y > bzC) {${GLSL_LAJKRY("vBzK.y", "vBzK.x", "vBzK.z")}
   if (uLjLN > 0.5 && vBzK.x > 0.0 && bzC < 0.5) { // 2.1.11: logo producenta na lewym udzie, pod brzegiem nogawki (tylko długie lajkry)
     float hB = bzBrzegNog(vBzK) - ${LOGO_BIELIZNY.lajkry.podBrzegiem}; float katL = atan(vBzK.z - 0.035, vBzK.x - 0.135);
     vec2 uvL = vec2(0.5 + katL * 0.075 / ${LOGO_BIELIZNY.lajkry.rozmiar}, (vBzK.y - (hB - ${LOGO_BIELIZNY.lajkry.rozmiar})) / ${LOGO_BIELIZNY.lajkry.rozmiar});
