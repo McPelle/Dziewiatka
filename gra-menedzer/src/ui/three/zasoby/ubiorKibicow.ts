@@ -99,6 +99,7 @@ export function uniformyBarw(k1: string, k2: string, g?: [string, string]): Reco
 /** Deklaracje GLSL fragmentu (uniformy ubioru i barw). */
 export const GLSL_UBIOR_DEKL = "uniform float uZima; uniform float uCzapki; uniform vec3 uKlub1; uniform vec3 uKlub2; uniform vec3 uGosc1; uniform vec3 uGosc2;";
 
+export const GLSL_KROJ_CZAPKI = "float krojCzapki(float ind) { float h = fract(ind * 97.1 + 0.29); return h < 0.24 ? 0.0 : h < 0.58 ? 1.0 : h < 0.72 ? 2.0 : h < 0.82 ? 3.0 : 4.0; }";
 /**
  * Wspólne funkcje GLSL (fragment): `ind` = ułamek DNA kibica (vInd), `gosc` 0/1, `mlyn` 0/1.
  *  kurtkaKibica — czy ma na sobie kurtkę / bluzę z długim rękawem (próg z DNA vs uZima; w młynie przy łagodnej pogodzie
@@ -112,7 +113,10 @@ float szalikKibica(float ind, float mlyn) { return step(fract(ind * 5.71 + 0.11)
 float czapkaKibica(float ind) { return step(fract(ind * 7.31 + 0.13), uCzapki); }
 vec3 barwa1(float gosc) { return mix(uKlub1, uGosc1, gosc); }
 vec3 barwa2(float gosc) { return mix(uKlub2, uGosc2, gosc); }
-vec3 kolorCzapki(float ind, float gosc) { float w = fract(ind * 3.7); return w < 0.34 ? barwa1(gosc) : w < 0.48 ? barwa2(gosc) : w < 0.8 ? vec3(0.03, 0.035, 0.045) : w < 0.9 ? vec3(0.2, 0.21, 0.23) : vec3(0.75, 0.74, 0.72); }
+vec3 kolorCzapki(float ind, float gosc) { float w = fract(ind * 3.7), o = 0.7 + 0.6 * fract(ind * 57.1); return w < 0.2 ? barwa1(gosc) : w < 0.3 ? barwa2(gosc) : w < 0.5 ? vec3(0.03, 0.035, 0.045) * o : w < 0.6 ? vec3(0.2, 0.21, 0.23) * o : w < 0.67 ? vec3(0.7, 0.68, 0.64) : w < 0.76 ? vec3(0.03, 0.05, 0.13) * o : w < 0.83 ? vec3(0.22, 0.03, 0.04) * o : w < 0.89 ? vec3(0.45, 0.24, 0.05) * o : w < 0.95 ? vec3(0.05, 0.1, 0.05) * o : vec3(0.35, 0.27, 0.18) * o; }
+// krój nakrycia zimowego: 0 z pomponem, 1 gładka, 2 z daszkiem, 3 z nausznikami, 4 kaptur (CPU: krojCzapki)
+${GLSL_KROJ_CZAPKI}
+vec3 szalikOsoby(float t, float gosc, float ind) { float w = fract(ind * 19.3 + 0.47); vec3 z = w < 0.8 ? vec3(0.05) : w < 0.88 ? vec3(0.3, 0.28, 0.25) : w < 0.94 ? vec3(0.22, 0.03, 0.05) : vec3(0.04, 0.07, 0.16); return w < 0.3 ? mix(barwa1(gosc), barwa2(gosc), step(0.5, fract(t))) : w < 0.48 ? barwa1(gosc) : w < 0.6 ? barwa2(gosc) : w < 0.7 ? mix(barwa2(gosc), barwa1(gosc), step(0.75, fract(t))) : z; } // klubowy w pasy, jednobarwny, z wąskim pasem albo zwykły
 vec3 kolorSzalika(float t, float gosc) { return mix(barwa1(gosc), barwa2(gosc), step(0.5, fract(t))); }
 `;
 
@@ -127,6 +131,30 @@ export function warstwyKibica(ind: number, vD: number): WarstwyKibica {
   const a = fr1(ind * 67.3 + vD * 5.3), g = fr1(ind * 131.7 + vD * 19.3), k = fr1(ind * 171.1 + vD * 3.7), b = fr1(ind * 211.3 + vD * 7.1);
   return { koszulka: a < 0.2 ? "pasy" : a < 0.34 ? "obrecze" : a < 0.44 ? "polowki" : a < 0.54 ? "szarfa" : a < 0.66 ? "karczek" : "gladka", numer: 1 + Math.floor(fr1(ind * 37.9 + vD * 11.3) * 98.99), zwykla: g < 0.38 ? "tshirt" : g < 0.58 ? "polo" : g < 0.8 ? "krata" : "paski", nadruk: Math.floor(fr1(ind * 47.1) * 4),
     kurtka: k < 0.3 ? "zamek" : k < 0.5 ? "puchowa" : k < 0.66 ? "dwukolorowa" : k < 0.8 ? "bezrekawnik" : "bluza", bagaz: b < 0.045 ? "plecak" : b < 0.09 ? "torba" : null, szer: fr1(ind * 23.7 + vD * 2.9), odcien: fr1(ind * 83.9 + vD * 13.1) };
+}
+/** Krój nakrycia zimowego (GLSL: krojCzapki): 0 z pomponem, 1 gładka, 2 z daszkiem, 3 z nausznikami, 4 kaptur. */
+export const krojCzapki = (ind: number): 0 | 1 | 2 | 3 | 4 => { const h = fr1(ind * 97.1 + 0.29); return h < 0.24 ? 0 : h < 0.58 ? 1 : h < 0.72 ? 2 : h < 0.82 ? 3 : 4; };
+
+/** Osoby na miejscach do rozróżnienia: tablice instancji (xyz co 3, `dna` = aDna co 4, kolory liniowe co 3). */
+export interface TlumUbiory { n: number; poz: ArrayLike<number>; dna: Float32Array; koszulka: Float32Array; kurtka: Float32Array; /** barwy osoby (gospodarze / goście), CSS */ barwy: (i: number) => [string, string]; /** ubiór zastępczy (inny los) */ nowy: (i: number, los: number) => { koszulka: string; kurtka: string }; /** bojówka: celowo jednakowo ciemna */ pomin?: (i: number) => boolean }
+/** promień sąsiedztwa: osiem miejsc wokół (rozstaw ok. 0,5 m, rząd ok. 0,8 m w głąb i 0,4 m w górę) */
+export const SASIEDZI_M = 1.2;
+const odl = (a: ArrayLike<number>, i: number, b: ArrayLike<number>, j: number) => { let s = 0; for (let c = 0; c < 3; c++) { const x = Math.pow(Math.max(0, a[i * 3 + c]), 1 / 2.2) - Math.pow(Math.max(0, b[j * 3 + c]), 1 / 2.2); s += x * x; } return Math.sqrt(s); };
+/** Wzór góry osoby bez koloru: koszulka (klubowa albo zwykła) i kurtka. */
+function wzoryGory(t: TlumUbiory, i: number, klub: THREE.Color[]): [string, string] {
+  const ind = t.dna[i * 4], vD = losMiejsca(t.poz[i * 3], t.poz[i * 3 + 2], ind, t.dna[i * 4 + 3]), w = warstwyKibica(ind, vD), kl = klub.some((k) => Math.hypot(k.r - t.koszulka[i * 3], k.g - t.koszulka[i * 3 + 1], k.b - t.koszulka[i * 3 + 2]) < 0.12);
+  return [kl ? `k:${w.koszulka}` : w.zwykla, w.kurtka];
+}
+/** Nikt nie ma tej samej koszulki ani kurtki co ktoś z ośmiu miejsc wokół: przy zgodnym wzorze i podobnym kolorze zmienia się los wzoru (aDna.w o ułamek —
+ *  wiek, płeć i ruch zostają), a gdy to nie wystarcza — ubranie. Deterministycznie. Zwraca liczbę par, których nie dało się rozdzielić. */
+export function rozroznijSasiadow(t: TlumUbiory): number {
+  const kr = SASIEDZI_M, siatka = new Map<string, number[]>(), wz: [string, string][] = new Array(t.n), klC = new Map<string, THREE.Color[]>(), c = new THREE.Color(); let zostalo = 0;
+  for (let i = 0; i < t.n; i++) { const x = t.poz[i * 3], y = t.poz[i * 3 + 1], z = t.poz[i * 3 + 2], kx = Math.floor(x / kr), kz = Math.floor(z / kr), obok: number[] = [], b = t.barwy(i), kb = b.join("|"); let kl = klC.get(kb); if (!kl) klC.set(kb, (kl = b.map((h) => new THREE.Color(h))));
+    for (let a = -1; a < 2; a++) for (let d = -1; d < 2; d++) for (const j of siatka.get(`${kx + a}|${kz + d}`) ?? []) if (Math.hypot(t.poz[j * 3] - x, t.poz[j * 3 + 1] - y, t.poz[j * 3 + 2] - z) < SASIEDZI_M) obok.push(j);
+    wz[i] = wzoryGory(t, i, kl); if (!t.pomin?.(i)) { const w0 = t.dna[i * 4 + 3], kolizja = (scisle: boolean) => obok.some((j) => !t.pomin?.(j) && (odl(t.koszulka, i, t.koszulka, j) < (wz[j][0] === wz[i][0] ? 0.16 : !scisle || wz[i][0].startsWith("k:") ? 0 : 0.1) || odl(t.kurtka, i, t.kurtka, j) < (wz[j][1] === wz[i][1] ? 0.12 : scisle ? 0.04 : 0)));
+      let p = 0; while (p < 240 && kolizja(p < 40) /* najpierw także podobny kolor w innym kroju, potem sam ten sam ubiór */) { p++; t.dna[i * 4 + 3] = w0 + (p % 16) * 0.0037; if (p % 4 === 0) { const u = t.nowy(i, p); c.set(u.koszulka).toArray(t.koszulka, i * 3); c.set(u.kurtka).toArray(t.kurtka, i * 3); } wz[i] = wzoryGory(t, i, kl); } if (kolizja(false)) zostalo++; }
+    const k = `${kx}|${kz}`, l = siatka.get(k); if (l) l.push(i); else siatka.set(k, [i]); }
+  return zostalo;
 }
 /** GLSL: `l` — miejsce na tułowiu (x: −0,5…0,5 w poprzek, y: −0,5 biodra … 0,5 szyja), `nz` — przód (+) / tył (−), `rek` 1 = rękaw. */
 export const GLSL_WARSTWY = /* glsl */ `

@@ -6,15 +6,17 @@ import { losDna, type RolaOsoby } from "../dna";
 /** Ułamek z DNA używany też przez tłum na trybunach (aDna.x = ((dna >>> 2) % 9973) / 9973 w stadion3d). */
 export const ulamekTla = (dna: number): number => ((dna >>> 2) % 9973) / 9973;
 
-/** Wiek kibica z ułamka DNA: ~7% dzieci 8–14, ~10% młodzież 15–18, dorośli 19–75 (więcej młodszych). Ta sama funkcja w GLSL. */
+/** Wiek kibica z ułamka DNA: 11% dzieci 6–14, 9% młodzież 15–18, dorośli 19–78, w tym ok. 17% po sześćdziesiątce. Ta sama funkcja w GLSL.
+ *  Podział wieku — MODEL (kluby nie publikują pełnych tabel; badania mówią tylko „głównie wiek średni, ok. 1/3 przychodzi z rodziną”). */
 export function wiekKibicaZUlamka(u: number): number {
-  if (u < 0.07) return 8 + Math.floor((u / 0.07) * 7);
-  if (u < 0.17) return 15 + Math.floor(((u - 0.07) / 0.1) * 4);
-  return 19 + Math.floor(Math.pow((u - 0.17) / 0.83, 1.4) * 56);
+  if (u < 0.11) return 6 + Math.floor((u / 0.11) * 9);
+  if (u < 0.2) return 15 + Math.floor(((u - 0.11) / 0.09) * 4);
+  return 19 + Math.floor(Math.pow((u - 0.2) / 0.8, 1.4) * 60);
 }
 
 export type RolaTla = "kibic" | "steward" | "policjant";
-const P_KOBIET: Record<RolaTla, number> = { kibic: 0.2, steward: 0.1, policjant: 0.15 };
+/** kobiety na meczach Ekstraklasy: średnio 21,8%, od 14 do 25% zależnie od klubu (badanie Selectivv, sezon 2018/2019); przyjęte 24%, bo udział rośnie (MODEL) */
+const P_KOBIET: Record<RolaTla, number> = { kibic: 0.24, steward: 0.1, policjant: 0.15 };
 
 /** Płeć osoby tła (jak engine/budowaGra.osobaTla). */
 export function plecTla(dna: number, rola: RolaTla): "M" | "K" { const r = losDna(((dna >>> 0) ^ 0x2545f491) >>> 0); return r() < P_KOBIET[rola] ? "K" : "M"; }
@@ -43,7 +45,7 @@ export function wiekDomyslny(dna: number, rola: RolaOsoby = "inna"): number {
 
 /** GLSL dla tłumu (kibic3d): wiek z ułamka DNA (vInd) i uproszczone starzenie — siwizna i łysina rosną z wiekiem; dzieci bez zmian. */
 export const GLSL_STARZENIE_KIBICA = /* glsl */ `
-float wiekKibica(float u){ return u < 0.07 ? 8.0 + floor(u / 0.07 * 7.0) : u < 0.17 ? 15.0 + floor((u - 0.07) / 0.1 * 4.0) : 19.0 + floor(pow((u - 0.17) / 0.83, 1.4) * 56.0); }
+float wiekKibica(float u){ return u < 0.11 ? 6.0 + floor(u / 0.11 * 9.0) : u < 0.2 ? 15.0 + floor((u - 0.11) / 0.09 * 4.0) : 19.0 + floor(pow((u - 0.2) / 0.8, 1.4) * 60.0); }
 // x = siwizna 0..1, y = łysina (1 = czubek bez włosów)
 vec2 starzenieKibica(float wiek, float los){
   float siw = clamp((wiek - 33.0 - los * 18.0) / 28.0, 0.0, 1.0);
