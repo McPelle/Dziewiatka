@@ -24,7 +24,7 @@ import { PAS_NOGI, PAS_RAK, SZORSTKOSC_SKORY, sredniaTekstury, sredniaTeksturySk
 import { wzorZPolem } from "./numerPlecow";
 import { szczegolyStrojuLod } from "./strojDaleki3d";
 import { celBioder, plaskoNaBiodrze } from "./receNaBiodrach";
-import { celLawki, type ReceLawki } from "./receNaLawce"; import { receOdStroju } from "./receOdStroju"; // 2.2.0 (KB5): ręce poza strojem w każdej pozie
+import { celLawki, rozstawKolan, type ReceLawki } from "./receNaLawce"; import { receOdStroju } from "./receOdStroju"; // 2.2.0 (KB5): ręce poza strojem w każdej pozie
 import { RZUT } from "./wzorStroju";
 import { uriLogo } from "../logoSponsora"; // 1.6.3: znak partnera technicznego na koszulce sędziego
 import type { SponsorzyStroju } from "../sponsorzyStroju";
@@ -174,7 +174,7 @@ export interface Rig {
   /** Stałe ułożenie rąk w staniu (zdjęcie drużyny, sceny): ręce splecione za plecami / na biodrach — co klatkę, bez ponawiania przez scenę. */
   /** plan 9.6: rekwizyt trzymany oburącz (np. aparat) — punkty chwytu w układzie przedmiotu; dłonie dochodzą do nich co klatkę, gdy scena nie ustawia gestu */
   trzyma?: { ob: THREE.Object3D; r?: THREE.Vector3; l?: THREE.Vector3; /** ku czemu uchodzą łokcie (układ postaci) */ lokR: THREE.Vector3; lokL: THREE.Vector3 };
-  rece?: "zaPlecami" | "biodra" | "luzno"; /** 2.2.0: w tej klatce dłonie leżą na biodrach — palce płasko (receNaBiodrach) */ naBiodrach?: boolean; /** 2.2.0: siedzący rezerwowy — gdzie trzyma dłonie (receNaLawce) */ receLawki?: ReceLawki;
+  rece?: "zaPlecami" | "biodra" | "luzno"; /** 2.2.0: w tej klatce dłonie leżą na biodrach — palce płasko (receNaBiodrach) */ naBiodrach?: boolean; /** 2.2.0: siedzący rezerwowy — gdzie trzyma dłonie (receNaLawce) */ receLawki?: ReceLawki; /** o ile wyżej leżą dłonie siedzącego (m): grubość spodni dresowych */ receLawkiWyzej?: number;
   /** IK stóp: stopa na murawie trzymana w miejscu (bez ślizgania) w staniu i wolnym ruchu; ustawiane przez scenę meczu */
   /** materiały stroju (zmiana stroju bez przebudowy sceny) */ stroj?: { kosz: THREE.Material; spod?: THREE.Material; getry?: THREE.Material; /** skarpeta antypoślizgowa (getr cięty) */ skarpety?: THREE.Material; skarpetyWKolorGetra?: boolean; /** numer i nazwisko w tkaninie (nadrukKoszulki) */ nr?: { nadruk: NadrukKoszulki; nr: number; nazwisko?: string; kolor: string; kroj?: KrojNapisu; obwodka?: string | null; /** jednolite pole na wzorach (kolor) */ pole?: string | null } };
   stopyIK?: boolean; lockStopy?: { l: THREE.Vector3 | null; r: THREE.Vector3 | null }; blisko?: boolean; /** bieg tyłem (klip truchtu odtwarzany wstecz) */ wstecz?: boolean;
@@ -553,7 +553,7 @@ function klatkaRigW(r: Rig, cam?: THREE.Camera) {
   patrzGlowa(r, dt);
   if (r.trzyma && r.g && !r.cele?.r && !r.cele?.l) trzymajPrzedmiot(r); // plan 9.6: rekwizyt oburącz (aparat fotoreportera)
   const c = r.cele; if (!c || !r.g || (!c.r && !c.l)) { odsunDlonie(r); ograniczKorekty(r, dt); return; }
-  r.g.updateWorldMatrix(true, false); r.korzen.updateMatrixWorld(true); r.g.getWorldQuaternion(_qGr); // 2.2.0: najpierw postać, potem kości — inaczej cel dłoni liczył się z obrotu poprzedniej klatki
+  r.g.updateWorldMatrix(true, false); r.korzen.updateMatrixWorld(true); if (lawka) rozstawKolan(r, lawka, wLaw); r.g.getWorldQuaternion(_qGr); // 2.2.0: najpierw postać, potem kości — inaczej cel dłoni liczył się z obrotu poprzedniej klatki
   for (const st of ["r", "l"] as const) {
     const kier = c[st]; if (!kier) continue;
     const w = (st === "r" ? c.wr : c.wl) ?? 1;

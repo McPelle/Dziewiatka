@@ -216,6 +216,14 @@
   "rok": 2024
  },
  {
+  "miejscowosc": "CENTRUM",
+  "rodzaj": "osiedle",
+  "klub": "Ostrovia 1909 Ostrów Wielkopolski",
+  "napis": "CENTRUM",
+  "zrodlo": "https://www.kibice.net/galeria/1110-ostrovia-ostrow-odolanovia-odolanow.html",
+  "rok": 2020
+ },
+ {
   "miejscowosc": "CHEBZIE",
   "rodzaj": "osiedle",
   "klub": "Ruch Chorzów",
@@ -270,6 +278,14 @@
   "napis": "CHICAGO",
   "zrodlo": "https://stadionowioprawcy.net/lks-lomza-stomil-olsztyn-16-11-2024/",
   "rok": 2024
+ },
+ {
+  "miejscowosc": "Chicago (USA)",
+  "rodzaj": "miasto",
+  "klub": "Tarnovia Tarnów",
+  "napis": "TARNOVIA FC CHICAGO",
+  "zrodlo": "https://www.kibice.net/galeria/1039-tarnovia-tarnow-okocimski-brzesko.html",
+  "rok": 2019
  },
  {
   "miejscowosc": "Chicago (USA)",
@@ -1216,6 +1232,14 @@
   "rok": 2023
  },
  {
+  "miejscowosc": "Lwowska",
+  "rodzaj": "osiedle",
+  "klub": "Unia Tarnów",
+  "napis": "Lwowska",
+  "zrodlo": "https://www.kibice.net/galeria/1113-bks-bochnia-unia-tarnow.html",
+  "rok": 2020
+ },
+ {
   "miejscowosc": "ŁAGIEWNIKI",
   "rodzaj": "osiedle",
   "klub": "Ruch Chorzów",
@@ -1798,6 +1822,14 @@
   "napis": "Nasza droga nigdy się nie skończy, / os. 1-go Maja / a kto odejdzie na zawsze będzie sam!",
   "zrodlo": "https://www.kibice.net/galeria/1286-start-namyslow-slask-wroclaw.html",
   "rok": 2023
+ },
+ {
+  "miejscowosc": "OS. CENTRUM",
+  "rodzaj": "osiedle",
+  "klub": "RKS Radomsko",
+  "napis": "RADOMSZCZAŃSKI / OS. CENTRUM / KLUB SPORTOWY",
+  "zrodlo": "https://www.kibice.net/galeria/1061-rks-radomsko-bron-radom.html",
+  "rok": 2019
  },
  {
   "miejscowosc": "OSIEDLOWA",
@@ -2400,6 +2432,14 @@
   "rok": null
  },
  {
+  "miejscowosc": "SKARPA",
+  "rodzaj": "osiedle",
+  "klub": "Hutnik Kraków",
+  "napis": "SKARPA",
+  "zrodlo": "https://www.kibice.net/galeria/1044-hutnik-krakow-wisloka-debica.html",
+  "rok": 2019
+ },
+ {
   "miejscowosc": "Skarszewy",
   "rodzaj": "miasto",
   "klub": "Lechia Gdańsk",
@@ -2896,6 +2936,14 @@
   "rok": null
  },
  {
+  "miejscowosc": "Tuchola",
+  "rodzaj": "miasto",
+  "klub": "Zawisza Bydgoszcz",
+  "napis": "CHOCIAŻ MAŁO NAS TU JEST, W NASZYCH SERCACH WKS! / TUCHOLA",
+  "zrodlo": "https://www.kibice.net/galeria/963-mlks-tucholanka-tuchola-zawisza-bydgoszcz.html",
+  "rok": 2017
+ },
+ {
   "miejscowosc": "Tuchom",
   "rodzaj": "miasto",
   "klub": "Lechia Gdańsk",
@@ -3254,6 +3302,14 @@
   "napis": "ŻUKOWO",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
   "rok": null
+ },
+ {
+  "miejscowosc": "Żurawica",
+  "rodzaj": "miasto",
+  "klub": "Polonia Przemyśl",
+  "napis": "NIE WAŻNE ILU - WAŻNE, ŻE JESTEŚMY / ŻURAWICA",
+  "zrodlo": "https://www.kibice.net/galeria/1056-polonia-przemysl-jks-jaroslaw.html",
+  "rok": 2019
  },
  {
   "miejscowosc": "Żyrardów",

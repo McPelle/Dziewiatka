@@ -341,6 +341,7 @@ gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
 1446/12;KGR 1921;grupa;B;C;gladka;3.2;;S3;;;
 1169/17;GLINIK;klub;C;B;gladka;3.5;;P;JEDNO MIASTO;;
 1169/11;MB;grupa;C;Z;gladka;3;gotyk;S1;Obrońcy Honoru Miasta;Młoda Banda Glinik Gorlice;
+1015/20;GLINIK FANS;grupa;N;B;gladka;5;;;;;
 @Czarni 1910 Jasło
 1446/18;Black Army;grupa;C;B;gladka;5;gotyk;S5;;;
 @ROW 1964 Rybnik
@@ -349,10 +350,12 @@ gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
 1329/31;KS ROW RYBNIK NIGDY NIE ZGINIE;klub;V;B;gladka;10;;LP;;;
 1352/14;KS ROW;grupa;V,C;B;pasy_poziom;3.6;gotyk;;;;
 1175/8;PNG;grupa;V,C;Z;gladka;2.3;pedzel;;;;B
-1170/15;Gladiators;grupa;C;B;gladka;4.5;pedzel;;;;
+1044/11;Gladiators;grupa;C;B;gladka;4;skrypt;P;;;V
 @Polonia Przemyśl
 1461/4;LEGENDA PRZEMYSKIEGO GRODU;grupa;R,B,N;B;pasy_poziom;6;gotyk;LP;;;C
 1216/11;TATARLAND;grupa;C,R;B;obszycie;4.4;;;;;
+1056/4;ŻURAWICA;fanklub;B,C;R;obszycie;3.4;;L;NIE WAŻNE ILU - WAŻNE, ŻE JESTEŚMY;;C
+1056/7;PRZEMYSKIE BRACTWO;grupa;C;B;gladka;6;;S10;;;
 @Wisłoka Dębica
 1393/20;KS WISŁOKA;klub;V,B,V,B,V,B,V,B,V;B;pasy_pion;5;gotyk;S2;;;C
 1409/38;ŁE;ekipa;C;B;gladka;2;gotyk;;;;
@@ -360,6 +363,7 @@ gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
 1204/13;PUSTKÓW OSIEDLE;dzielnica;B;C;gladka;1.1;;S0;;;
 1204/13;BOBROWA;fanklub;B;V;gladka;1;;S0;;;
 1217/32;STARA WIARA;grupa;B;C;gladka;5;;;;;
+1044/12;Biało Zieloni;grupa;V,C;B;obszycie;6;gotyk;S5;;;C
 @Igloopol Dębica
 1393/26;IGLOOPOL DĘBICA;klub;N,B;B;szachownica;6;gotyk;S8;IGLOOPOL W MOIM SERCU;;C
 1393/11;LUDZIE KOCHAJĄCY SPORT;grupa;J,B;C;obszycie;8;gotyk;;;;B
@@ -374,6 +378,8 @@ gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
 1392/15;KF;ekipa;C;B;gladka;3;;S1;;;
 1310/17;KOTWICA KOŁOBRZEG;klub;B,N,B;C;pasy_poziom;7;;S7;;;B
 1154/15;KOTWA FANS;grupa;C,N,C;B;pasy_poziom;8;;S5;;;C
+1120/7;MŁODA KOTWICA;grupa;C;B;gladka;3.2;;P;;;
+1120/13;EMIGRANCI;fanklub;B;N;gladka;3.6;;L;MIMO ODLEGŁOŚCI JAKĄ MAMY, KOTWICĘ TAK SAMO KOCHAMY!;;
 @MKS Karlino
 1392/13;MKS KARLINO;klub;V,C;B;obszycie;4.4;gotyk;S3;;;C
 @Sparta Brodnica
@@ -392,6 +398,7 @@ gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
 1181/2;ULTRAS;grupa;C;B;gladka;2.4;;;;WYSOKIEJ KLASY SPECJALIŚCI ON TOUR;
 1299/9;Bydgoscy Chuligani;ekipa;C,N;B;obszycie;5;gotyk;;;JESTEŚMY Z TEGO DUMNI;
 1149/2;FZW BZ;grupa;N,C,N;B;pasy_poziom;1.5;;S3;JESTEŚMY ZAWSZE TAM;GDZIE NASZ WKS GRA;
+963/2;TUCHOLA;fanklub;N,C;B;ukos;4;;L;CHOCIAŻ MAŁO NAS TU JEST, W NASZYCH SERCACH WKS!;;
 @Gryf Słupsk
 1360/6;GRYF SŁUPSK;klub;B,R,N;C;pasy_poziom;4.6;gotyk;S4;NA PRZEKÓR TYM, KTÓRZY W NAS NIGDY NIE WIERZYLI;;B
 1360/6;GRYF SŁUPSK;klub;R,B,N;C;pasy_poziom;4;gotyk;S4;;;
@@ -414,14 +421,19 @@ gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
 1314/10;ZJEDNOCZONY GKS;haslo;C;B;gladka;6.5;gotyk;L;;;
 @Hutnik Kraków
 1346/5;HUTNIK KRAKÓW;klub;N;B;gladka;7;;S6;;;
+1044/17;NOWA HUTA;klub;C;B;gladka;5.5;;S4;;;
+1044/18;SKARPA;dzielnica;N;B;gladka;3.4;;S3;;;
+1044/17;HKS;klub;N;B;gladka;2.8;;L;;HUTNIK NOWA HUTA;
 @RKS Radomsko
 1306/33;ULTRAS RKS;grupa;Z,N;C;pasy_poziom;0.9;;;YELLOW BLUE BRIGADE;YBB '03;B
 1306/32;AVE RKS;haslo;Z,C,N;B;pasy_poziom;2;gotyk;;;;C
 1306/13;RKS RADOMSKO;klub;Z;C;gladka;4;gotyk;;;;
 1249/12;RADOMSKO;klub;N;Z;gladka;4.5;;;;;
+1061/13;OS. CENTRUM;dzielnica;C,Z;B;obszycie;2.6;;P;RADOMSZCZAŃSKI;KLUB SPORTOWY;
 @Łada Biłgoraj
 1308/12;ŁBH;ekipa;C;N;gladka;3.4;;P;;;B
 1308/13;ŁADA;klub;B,J,B,J;C;pasy_pion;4;;;;;
+1056/8;BKS ŁADA;klub;B,C;C;ramka;3.6;;S3;;;
 @Elana Toruń
 1300/8;ELANA TORUŃ;klub;N,Z;Z;obszycie;5;;S5;1968;;
 1300/10;MSE;ekipa;C;Z;gladka;2.6;gotyk;;;;
@@ -444,6 +456,7 @@ gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
 1172/13;FORZA UNIA;klub;N,B,N,B,N;C;pasy_pion;5.8;;;;;B
 1172/13;ZIELONI;grupa;N;B;gladka;2.6;gotyk;;;;
 1217/7;Unia Tarnów;klub;B;N;gladka;5.5;gotyk;S4;;;C
+1113/18;Lwowska;dzielnica;B;N;gladka;3.4;pedzel;;;;
 @Nasza Dyskobolia Grodzisk Wielkopolski
 1296/0;DYSKOBOLIA;klub;C;B;gladka;5;;LP;NASZ HONOR, NASZA DUMA;GRODZISK WIELKOPOLSKI;
 @Górnik Konin
@@ -453,6 +466,10 @@ gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
 1296/20;ULTRAS KSG;grupa;N;B;gladka;1.3;;;;;
 @Ostrovia 1909 Ostrów Wielkopolski
 1296/9;1909;haslo;B;C;gladka;3;;S2;;;
+1110/33;UO;grupa;B,R,B;B;pasy_poziom;2;;S1;;OSTROVIA 1909;C
+1110/34;BAŻANTY;grupa;R;B;gladka;4;;L;;;
+1110/12;YOUNG FIGHTERS'01;grupa;B;R;gladka;1.3;;S0;;;
+1110/11;CENTRUM;dzielnica;C;B;gladka;1.3;;S0;;;
 @Stilon Gorzów Wielkopolski
 1293/13;STILON GORZÓW;klub;N;B;gladka;3;gotyk;LP;;;
 1293/28;MŁODY STILON;grupa;C;B;gladka;7;gotyk;;;;
@@ -473,6 +490,7 @@ gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
 1257/5;MOTO JELCZ NIGDY NIE ZGINIE;klub;V;B;gladka;6.2;;P;;;
 @Bielawianka Bielawa
 1257/6;1946;klub;N;B;gladka;2.7;;S2;;Bielawski Klub Sportowy;C
+1019/20;BIELAWIANIE;grupa;N,B,N;B;pasy_poziom;5;;L;;;C
 @Rokita 1946 Brzeg Dolny
 1257/9;ROKITA;klub;N;B;gladka;3.9;;;;;
 @Flota Świnoujście
@@ -482,6 +500,7 @@ gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
 1255/2;GWARDIA;klub;R,J;B;pasy_poziom;2.5;;;;;
 1255/22;KLUB SPORTOWY GWARDIA KOSZALIN;klub;R,B,N;C;pasy_poziom;7.5;;;;;
 1255/2;koszalińska HOŁOTA;grupa;G;B;gladka;2.8;gotyk;;;;
+1120/25;GWARDIA 89;grupa;R,N;B;pasy_poziom;5;;L;;;
 @Gryf Wejherowo
 1255/8;Wejherowska Wiara;grupa;C;B;gladka;1.5;pedzel;S0;;;
 @Start Namysłów
@@ -522,6 +541,7 @@ gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
 1186/47;WARTA;klub;C;S;gladka;2.6;;;;;
 @Jarota Jarocin
 1181/5;JAROTA;klub;C;B;gladka;2.6;;;SZACUNEK HONOR WALKA;READY TO RUMBLE;
+1125/12;1998;klub;R,N;B;szachownica;1.35;;S2;;JAROTA JAROCIN;Z
 @Pogoń Zduńska Wola
 1156/5;KSP;klub;C;V;gladka;2.1;;;;;
 1156/19;Old School;grupa;C;Z;gladka;5.4;gotyk;;;;
@@ -550,6 +570,8 @@ gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
 1305/18;GRANAT SKARŻYSKO KAMIENNA;klub;B,N,R;B;pasy_poziom;2.3;;L;;Sekcja Wyjazdowa;N
 @Tarnovia Tarnów
 1167/15;RODOWICI TARNOVIANIE;grupa;R,B;C;szachownica;6;gotyk;P;;;B
+1039/2;Tarnovia;klub;R,B,R,B,R,B,R;C;pasy_poziom;5;gotyk;S4;;;
+1039/7;TARNOVIA FC CHICAGO;fanklub;B,R;C;pasy_poziom;5;;S8;;;B
 @Hetman Zamość
 1144/4;HETMAN;klub;V;R;gladka;5.4;;;;;B
 @Wisła Sandomierz
@@ -567,6 +589,7 @@ gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
 @Stal Zawadzkie
 1146/6;Z HUTNICZEGO MIASTA;haslo;S;Z;gladka;8;pedzel;;;HKS STAL ZAWADZKIE;C
 1141/4;ILE TO JUŻ BRACIE LAT;haslo;N;B;gladka;7;pedzel;;;;C
+1128/7;ULTRAS STAL;grupa;Z;N;gladka;8;pedzel;S6;;;B
 @Góral 1956 Żywiec
 1175/9;Góral Żywiec;klub;B;C;gladka;5.5;gotyk;;;;
 @Olimpia Elbląg
@@ -582,3 +605,35 @@ gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
 1145/18;SARMACI POŁUDNIA;grupa;B,V;C;obszycie;6.5;;S7;;;
 1204/12;'38;dzielnica;C;V;gladka;1.05;;;STALÓWKA;PŁAWO;
 1152/20;STF;ekipa;C;B;gladka;4.2;;;;;
+@Chojniczanka Chojnice
+209/0;CHOJNICZANKA CHOJNICE;klub;Z,B,B,R;C;pasy_poziom;8;;S12;FANATYCY Z GRODU TURA;STRAŻNICY BRAMY POMORZA;
+@Unia Rędziny
+1127/27;UNIA RĘDZINY;klub;R,C;B;obszycie;3.6;;S4;RĘDZIŃSCY FANATYCY;;
+@Mieszko Gniezno
+1125/24;M;klub;B,J;N;szachownica;1.5;;;;;
+@Nielba Wągrowiec
+1063/29;MKS;klub;C,Z;B;krzyz_ukos;1;;;;;C
+@Odolanovia Odolanów
+1110/30;MLKS;klub;C,N,C;B;pasy_poziom;2.6;;L;TO MY ODOLANOWSCY FANI;W TYM KLUBIE ZAKOCHANI!;
+@Broń Radom
+1061/17;BRONIARZE;grupa;C,R,N;B;pasy_pion;3.6;;;POMIMO TRUDNYCH OKOLICZNOŚCI;;C
+@Powiślanka Lipsko
+1061/16;KRÓLOWA POWIŚLA;klub;V;B;gladka;1;;S0;;;
+@Piast Nowa Ruda
+1060/3;GKS PIAST NOWA RUDA;klub;C,V;B;obszycie;8;;P;;;
+@Kryształ Stronie Śląskie
+1060/4;KS KRYSZTAŁ STRONIE ŚLĄSKIE;klub;B,N;N;pasy_poziom;2.4;;P;;;B
+@Wisła Kraków
+1113/17;Młoda Ferajna;ekipa;C;B;gladka;0.8;gotyk;S0;;;
+@Kolejarz Stróże
+1134/20;KOLEJARZ;klub;N;B;gladka;3;;S4;;;
+1124/39;BERDECHÓW;fanklub;C,N,R,C;B;pasy_poziom;3.6;;P;CO BY SIĘ NIE DZIAŁO;JA ZA BRATEM MUREM STANĘ;C
+@Orzeł Dębno
+1114/2;ORZEŁ DĘBNO;klub;J,B,J,B,J;C;pasy_poziom;7;;S5;;;B
+@MKS Mazur Ełk
+1026/9;MAZUROWCY;grupa;B,R;N;ramka;8;;P;;PRAWDZIWI EŁCZANIE;
+@Lechia Dzierżoniów
+1019/19;TGR;ekipa;C;B;gladka;4;;P;;;
+@Brzozovia Brzozów
+1014/8;Brzozoviacy;grupa;V,R;B;szachownica;6;skrypt;L;FANATYCZNIE WYCHOWANI;ZAWSZE WIERNI I ODDANI;C
+1014/27;BRZOZOWSCY PIROMANIACY;grupa;B;C;gladka;11;;S10;;;

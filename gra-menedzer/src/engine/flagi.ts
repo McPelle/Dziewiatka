@@ -100,6 +100,8 @@ function sila(k: Klub) { return Math.max(0.05, (k.poziom <= 1 ? 1 : k.poziom <= 
 /** Kultura trybun klubu — tylko napisy dozwolone (zasada 40) na flagach i w nazwach grup. Rezerwy (II, III): młyn, grupy,
  *  flagi i zgody pierwszej drużyny 1:1 (kibiceRelacje/druzyna.ts); natężenie (pirotechnika, gniazdowy) — z samego klubu rezerw,
  *  bo mecz rezerw ma swoją frekwencję i oprawy (silnik). */
+/** Płótna głównych grup wskazane przez gracza (30.12.2026): nazwa potwierdzona, zdjęcia płótna jeszcze nie ma — wiszą w prostym wyglądzie w barwach klubu, do podmiany po znalezieniu zdjęcia. */
+export const NAZWA_PEWNA: ReadonlySet<string> = new Set(["HFA", "Hooligans From Arka", "Młoda Ferajna"]);
 export function kulturaTrybun(s: StanGry, k: Klub, kolory?: [string, string]): KulturaTrybun {
   const kr = kontekstReprezentacji(s), kod = kr?.kraje[k.id];
   if (kr && kod) { // mecz reprezentacji: płótna kibiców z całego kraju (flagiKadry), bez flag zgód
@@ -133,15 +135,15 @@ function kulturaTrybunSurowa(s: StanGry, k: Klub, kolory: [string, string]): Kul
   }).filter((f, i, a) => a.findIndex((x) => x.tekst === f.tekst) === i); // jedna flaga na ten sam napis
   const p1 = pierwszaDruzyna(k.nazwa), rezerwa = !!p1 && !GRUPY_KIBICOW[k.nazwa]; // rezerwy dziedziczą flagi pierwszej drużyny
   const real = GRUPY_KIBICOW[k.nazwa] ?? (p1 ? GRUPY_KIBICOW[p1] : undefined);
-  /* wiszą tylko płótna, których wygląd odczytano ze zdjęcia (st „z”); sama nazwa grupy z karty albo spisu nie jest napisem na fladze (decyzja gracza 30.12.2026) */ const wszystkie = flagiRealneKlubu(k.nazwa), fr = wszystkie?.filter((f) => f.st);
+  /* wiszą tylko płótna, których wygląd odczytano ze zdjęcia (st „z”); sama nazwa grupy z karty albo spisu nie jest napisem na fladze (decyzja gracza 30.12.2026) */ const wszystkie = flagiRealneKlubu(k.nazwa), fr = wszystkie?.filter((f) => f.st || NAZWA_PEWNA.has(f.t)).map((f) => (f.st ? f : { ...f, typ: "ekipa" as const, u: f.u ?? ("obszycie" as const) }));
   if (fr?.length) {
     // prawdziwe flagi (napis, barwy, układ ze źródeł) — bez flag wymyślonych: ekipy, klub, grupy, hasła, fankluby, potem zgody
     const juz = new Set<string>(), fl: Flaga[] = [];
     const z = fr.map((f) => flagaZDanych(f, kolory)), wg = (t: string) => z.filter((f) => f.typ === t);
     const zKlucz = new Map(z.map((f) => [klucz(f.tekst), f])); // ten sam napis z grupyKibicow.ts → wersja z wyglądem ze źródła
     const dodaj = (f0: Flaga) => { if (f0.wyglad?.st) { if (!fl.includes(f0)) { fl.push(f0); juz.add(klucz(f0.tekst)); } return; } /* ta sama miejscowość może mieć kilka różnych płócien ze zdjęć */ const x = klucz(f0.tekst), f = zKlucz.get(x) ?? f0; if (x && !juz.has(x)) { juz.add(x); fl.push(f); } };
-    for (const f of wg("ekipa")) dodaj(f);
-    if (!fl.length) for (const f of wg("grupa").slice(0, 2)) dodaj(f); /* główna flaga grupy zawsze na początku */
+    for (const f of [...wg("ekipa").filter((x) => !x.wyglad?.st), ...wg("ekipa").filter((x) => x.wyglad?.st)]) dodaj(f);
+    if (!fl.some((x) => x.wyglad?.st)) for (const f of wg("grupa").slice(0, 2)) dodaj(f); /* główna flaga grupy zawsze na początku */
     for (const f of wg("klub")) dodaj(f);
     // bez dopisanej flagi z nazwą klubu — na płocie tylko flagi ze źródeł
     for (const f of [...wg("grupa"), ...wg("haslo"), ...wg("dzielnica")]) dodaj(f);

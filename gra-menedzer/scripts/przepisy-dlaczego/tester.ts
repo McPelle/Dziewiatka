@@ -32,7 +32,7 @@ const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; 
 // ——— 1–2: słownik ———
 const KODY = Object.keys(DLACZEGO_PRZEPISY) as KodPrzepisu[];
 const WYMAGANE: KodPrzepisu[] = ["mlodziezowiec", "spozaUe", "polacy", "kartki", "zgloszenie", "zakazRejestracji", "wypozyczenia", "okno", "licencja", "zmiany", "protokol"];
-const zdania = (t: string) => t.split(/(?<=[^\d\s][.!?])\s+(?=[A-ZĄĆĘŁŃÓŚŹŻ])/) // „1. Lidze” to nie koniec zdania.filter((x) => x.trim());
+const zdania = (t: string) => t.split(/(?<=[^\d\s][.!?])\s+(?=[A-ZĄĆĘŁŃÓŚŹŻ])/) /* „1. Lidze” to nie koniec zdania */ .filter((x) => x.trim());
 const slowa = (t: string) => t.split(/\s+/).filter((x) => /[\p{L}\d]/u.test(x)).length;
 for (const k of WYMAGANE) ok(!!DLACZEGO_PRZEPISY[k], `brak wyjaśnienia dla kodu ${k}`);
 for (const k of KODY) {

@@ -38,7 +38,7 @@ if (katDost) {
   for (const [id, n] of Object.entries(NADPISANIA)) {
     const k = kat.get(id); if (!k) continue; const d = dopasuj(k, ix, sedz); if (d.rodzaj !== "osoba") continue;
     razem++; const v = twarzWzoru({ seed: d.klucz, realna: true }); const p = polaNadpisania(n);
-    if (v && Object.entries(p).every(([kl, x]) => (kl === "fryzura" ? Math.round(v[kl]) === x : v[kl] === x))) zgodne++; // fryzura 11 (kok): kod 2 znaków kończy się na 10,94 → w grze Math.round else zle.push(id);
+    if (v && Object.entries(p).every(([kl, x]) => (kl === "fryzura" ? Math.round(v[kl]) === x : v[kl] === x))) zgodne++; /* fryzura 11 (kok): kod 2 znaków kończy się na 10,94 → w grze Math.round */ else zle.push(id);
   }
   ok(razem > 100 && zgodne === razem, `przegląd ręczny wpisany w dane gry: ${zgodne}/${razem}${zle.length ? " (" + zle.slice(0, 4).join(", ") + ")" : ""}`);
   const odrz = Object.keys(ODRZUCONE).filter((id) => { const k = kat.get(id); if (!k) return false; const d = dopasuj(k, ix, sedz); return d.rodzaj === "osoba" && !!twarzWzoru({ seed: d.klucz, realna: true }); });

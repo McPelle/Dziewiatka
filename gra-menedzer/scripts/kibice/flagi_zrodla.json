@@ -1605,6 +1605,27 @@
     "o": "#111111"
    },
    {
+    "t": "BIELAWIANIE",
+    "typ": "grupa",
+    "k": [
+     "#1f4fb5",
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 5.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1019-bielawianka-bielawa-lechia-dzierzoniow.html",
+    "data_zrodla": "31.08.2019 (Bielawianka Bielawa - Lechia Dzierżoniów)",
+    "obraz": "1019/20",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
     "t": "MB",
     "typ": "grupa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/bielawianka-bielawa/",
@@ -1658,6 +1679,26 @@
    }
   ],
   "Broń Radom": [
+   {
+    "t": "BRONIARZE",
+    "typ": "grupa",
+    "k": [
+     "#111111",
+     "#d01c1f",
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_pion",
+    "pr": 3.6,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1061-rks-radomsko-bron-radom.html",
+    "data_zrodla": "03.11.2019 (RKS Radomsko - Broń Radom)",
+    "obraz": "1061/17",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "g": "POMIMO TRUDNYCH OKOLICZNOŚCI",
+    "o": "#111111"
+   },
    {
     "t": "MG'04",
     "typ": "ekipa",
@@ -1798,20 +1839,24 @@
     "t": "Brzozoviacy",
     "typ": "grupa",
     "k": [
-     "#f08a1a",
-     "#1f7a3a"
+     "#14883b",
+     "#d01c1f"
     ],
-    "n": "#111111",
+    "n": "#ffffff",
     "u": "szachownica",
-    "ks": "transparent",
+    "pr": 6.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1014-brzozovia-brzozow-czarni-jaslo.html",
+    "data_zrodla": "11.08.2019 (Brzozovia Brzozów - Czarni Jasło)",
+    "obraz": "1014/8",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "skrypt",
+    "hp": "L",
+    "g": "FANATYCZNIE WYCHOWANI",
+    "d": "ZAWSZE WIERNI I ODDANI",
     "sym": "herb",
-    "zrodlo": "https://stadionowioprawcy.net/brzozovia-brzozow-czarni-jaslo-11-08-2019/",
-    "data_zrodla": "11.08.2019",
-    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2019/08/Brzozovia-Brzoz%C3%B3w-Czarni-Jas%C5%82o11.08.2019-4.jpg",
-    "odczyt": "2026-12-03",
-    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane | krój: litery gotyckie (font OFL generatora)",
-    "font": "gotyk",
-    "st": "z"
+    "o": "#111111"
    },
    {
     "t": "BRZOZOWSCY PIROMANIACY",
@@ -1821,15 +1866,15 @@
     ],
     "n": "#111111",
     "u": "gladka",
-    "ks": "transparent",
-    "sym": "herb",
-    "zrodlo": "https://stadionowioprawcy.net/brzozovia-brzozow-czarni-jaslo-11-08-2019/",
-    "data_zrodla": "11.08.2019",
-    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2019/08/Brzozovia-Brzoz%C3%B3w-Czarni-Jas%C5%82o11.08.2019-19.jpg",
-    "odczyt": "2026-12-03",
-    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane | krój: litery malowane pędzlem (font OFL generatora)",
-    "font": "pedzel",
-    "st": "z"
+    "pr": 11.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1014-brzozovia-brzozow-czarni-jaslo.html",
+    "data_zrodla": "11.08.2019 (Brzozovia Brzozów - Czarni Jasło)",
+    "obraz": "1014/27",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S10",
+    "sym": "herb"
    },
    {
     "t": "Brzozowscy Fanatycy",
@@ -2054,6 +2099,29 @@
    }
   ],
   "Chojniczanka Chojnice": [
+   {
+    "t": "CHOJNICZANKA CHOJNICE",
+    "typ": "klub",
+    "k": [
+     "#f2d21b",
+     "#ffffff",
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "pr": 8.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/209-chojniczanka-chojnice-wisla-plock.html",
+    "data_zrodla": "15.09.2013 (Chojniczanka Chojnice - Wisła Płock)",
+    "obraz": "209/0",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S12",
+    "g": "FANATYCY Z GRODU TURA",
+    "d": "STRAŻNICY BRAMY POMORZA",
+    "sym": "herb"
+   },
    {
     "t": "PRZECHLEWO",
     "typ": "fanklub",
@@ -3864,6 +3932,22 @@
     "sym": "herb"
    },
    {
+    "t": "GLINIK FANS",
+    "typ": "grupa",
+    "k": [
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 5.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1015-glinik-gorlice-okocimski-brzesko.html",
+    "data_zrodla": "24.08.2019 (Glinik Gorlice - Okocimski Brzesko)",
+    "obraz": "1015/20",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
     "t": "DZIŚ HONORU MIASTA STRZEŻE BIAŁO NIEBIESKA BANDA",
     "typ": "haslo",
     "k": [
@@ -3897,22 +3981,6 @@
     "st": "z"
    },
    {
-    "t": "GLINIK FANS",
-    "typ": "grupa",
-    "k": [
-     "#2a5fc4"
-    ],
-    "n": "#ffffff",
-    "u": "gladka",
-    "ks": "plot",
-    "zrodlo": "https://stadionowioprawcy.net/glinik-gorlice-tarnovia-tarnow-18-03-2017/",
-    "data_zrodla": "18.03.2017",
-    "obraz": "https://stadionowioprawcy.net/foto/19-03-2017/ac5dfbfef0_4.jpg",
-    "odczyt": "2026-12-03",
-    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane",
-    "st": "z"
-   },
-   {
     "t": "Młoda Banda'19",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/glinik-gorlice/",
@@ -3921,19 +3989,6 @@
     "k": [
      "#111111",
      "#ffffff"
-    ],
-    "u": "obszycie",
-    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
-   },
-   {
-    "t": "Glinik Fans'04",
-    "typ": "grupa",
-    "zrodlo": "https://stadionowioprawcy.net/ekipy/glinik-gorlice/",
-    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
-    "odczyt": "2026-12-30",
-    "k": [
-     "#ffffff",
-     "#1f4fb5"
     ],
     "u": "obszycie",
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
@@ -4281,6 +4336,25 @@
     "odczyt": "2026-12-30",
     "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
     "font": "gotyk"
+   },
+   {
+    "t": "GWARDIA 89",
+    "typ": "grupa",
+    "k": [
+     "#d01c1f",
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 5.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1120-kotwica-kolobrzeg-gwardia-koszalin.html",
+    "data_zrodla": "26.09.2020 (Kotwica Kołobrzeg - Gwardia Koszalin)",
+    "obraz": "1120/25",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "sym": "herb"
    },
    {
     "t": "KOSZALIN",
@@ -5130,6 +5204,61 @@
     "sym": "herb"
    },
    {
+    "t": "NOWA HUTA",
+    "typ": "klub",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 5.5,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1044-hutnik-krakow-wisloka-debica.html",
+    "data_zrodla": "29.09.2019 (Hutnik Kraków - Wisłoka Dębica)",
+    "obraz": "1044/17",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S4",
+    "sym": "herb"
+   },
+   {
+    "t": "SKARPA",
+    "typ": "dzielnica",
+    "k": [
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 3.4,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1044-hutnik-krakow-wisloka-debica.html",
+    "data_zrodla": "29.09.2019 (Hutnik Kraków - Wisłoka Dębica)",
+    "obraz": "1044/18",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S3",
+    "sym": "herb"
+   },
+   {
+    "t": "HKS",
+    "typ": "klub",
+    "k": [
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 2.8,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1044-hutnik-krakow-wisloka-debica.html",
+    "data_zrodla": "29.09.2019 (Hutnik Kraków - Wisłoka Dębica)",
+    "obraz": "1044/17",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "d": "HUTNIK NOWA HUTA",
+    "sym": "herb"
+   },
+   {
     "t": "Butchers'98",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/hutnik-krakow/",
@@ -5731,6 +5860,27 @@
     "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
     "g": "SZACUNEK HONOR WALKA",
     "d": "READY TO RUMBLE"
+   },
+   {
+    "t": "1998",
+    "typ": "klub",
+    "k": [
+     "#d01c1f",
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "szachownica",
+    "pr": 1.35,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1125-mieszko-gniezno-jarota-jarocin.html",
+    "data_zrodla": "10.10.2020 (Mieszko Gniezno - Jarota Jarocin)",
+    "obraz": "1125/12",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S2",
+    "d": "JAROTA JAROCIN",
+    "sym": "herb",
+    "o": "#f2d21b"
    },
    {
     "t": "JAROTA POŁUDNIE",
@@ -6515,18 +6665,43 @@
     "t": "KOLEJARZ",
     "typ": "klub",
     "k": [
-     "#2a3f9a"
+     "#1f4fb5"
     ],
     "n": "#ffffff",
     "u": "gladka",
-    "ks": "plot",
+    "pr": 3.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1134-grybovia-grybow-kolejarz-stroze.html",
+    "data_zrodla": "16.05.2021 (Grybovia Grybów - Kolejarz Stróże)",
+    "obraz": "1134/20",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S4",
+    "sym": "herb"
+   },
+   {
+    "t": "BERDECHÓW",
+    "typ": "fanklub",
+    "k": [
+     "#111111",
+     "#1f4fb5",
+     "#d01c1f",
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 3.6,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1124-kolejarz-stroze-grybovia-grybow.html",
+    "data_zrodla": "04.10.2020 (Kolejarz Stróże - Grybovia Grybów)",
+    "obraz": "1124/39",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "P",
+    "g": "CO BY SIĘ NIE DZIAŁO",
+    "d": "JA ZA BRATEM MUREM STANĘ",
     "sym": "herb",
-    "zrodlo": "https://stadionowioprawcy.net/pp-kolejarz-stroze-grybovia-grybow-15-09-2021/",
-    "data_zrodla": "15.09.2021",
-    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2021/09/614245c7d8a04_o_large.jpg",
-    "odczyt": "2026-12-03",
-    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane",
-    "st": "z"
+    "o": "#111111"
    }
   ],
   "Korona Kielce": [
@@ -6816,6 +6991,43 @@
     "o": "#111111"
    },
    {
+    "t": "MŁODA KOTWICA",
+    "typ": "grupa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 3.2,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1120-kotwica-kolobrzeg-gwardia-koszalin.html",
+    "data_zrodla": "26.09.2020 (Kotwica Kołobrzeg - Gwardia Koszalin)",
+    "obraz": "1120/7",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "P",
+    "sym": "herb"
+   },
+   {
+    "t": "EMIGRANCI",
+    "typ": "fanklub",
+    "k": [
+     "#ffffff"
+    ],
+    "n": "#1f4fb5",
+    "u": "gladka",
+    "pr": 3.6,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1120-kotwica-kolobrzeg-gwardia-koszalin.html",
+    "data_zrodla": "26.09.2020 (Kotwica Kołobrzeg - Gwardia Koszalin)",
+    "obraz": "1120/13",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "g": "MIMO ODLEGŁOŚCI JAKĄ MAMY, KOTWICĘ TAK SAMO KOCHAMY!",
+    "sym": "herb"
+   },
+   {
     "t": "KOTWICA",
     "typ": "klub",
     "k": [
@@ -6850,19 +7062,6 @@
     "st": "z"
    },
    {
-    "t": "Młoda Kotwica",
-    "typ": "ekipa",
-    "zrodlo": "https://stadionowioprawcy.net/ekipy/kotwica-kolobrzeg/",
-    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
-    "odczyt": "2026-12-30",
-    "k": [
-     "#111111",
-     "#ffffff"
-    ],
-    "u": "obszycie",
-    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
-   },
-   {
     "t": "UK'10",
     "typ": "grupa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/kotwica-kolobrzeg/",
@@ -6874,6 +7073,28 @@
     ],
     "u": "obszycie",
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Kryształ Stronie Śląskie": [
+   {
+    "t": "KS KRYSZTAŁ STRONIE ŚLĄSKIE",
+    "typ": "klub",
+    "k": [
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "n": "#1f4fb5",
+    "u": "pasy_poziom",
+    "pr": 2.4,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1060-piast-nowa-ruda-polonia-swidnica.html",
+    "data_zrodla": "02.11.2019 (Piast Nowa Ruda - Polonia Świdnica)",
+    "obraz": "1060/4",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "P",
+    "sym": "herb",
+    "o": "#ffffff"
    }
   ],
   "Kujawiak Kowal": [
@@ -7406,6 +7627,26 @@
     ],
     "u": "obszycie",
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-białe”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Lechia Dzierżoniów": [
+   {
+    "t": "TGR",
+    "typ": "ekipa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 4.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1019-bielawianka-bielawa-lechia-dzierzoniow.html",
+    "data_zrodla": "31.08.2019 (Bielawianka Bielawa - Lechia Dzierżoniów)",
+    "obraz": "1019/19",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "P",
+    "sym": "herb"
    }
   ],
   "Lechia Gdańsk": [
@@ -9641,6 +9882,26 @@
   ],
   "MKS Mazur Ełk": [
    {
+    "t": "MAZUROWCY",
+    "typ": "grupa",
+    "k": [
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "n": "#1f4fb5",
+    "u": "ramka",
+    "pr": 8.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1026-mazur-elk-granica-ketrzyn.html",
+    "data_zrodla": "14.09.2019 (Mazur Ełk - Granica Kętrzyn)",
+    "obraz": "1026/9",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "P",
+    "d": "PRAWDZIWI EŁCZANIE",
+    "sym": "herb"
+   },
+   {
     "t": "Byliśmy, jesteśmy, BĘDZIEMY!",
     "typ": "haslo",
     "k": [
@@ -9983,6 +10244,25 @@
     ],
     "u": "pasy_poziom",
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („zielono-niebiesko-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Mieszko Gniezno": [
+   {
+    "t": "M",
+    "typ": "klub",
+    "k": [
+     "#ffffff",
+     "#3f97d6"
+    ],
+    "n": "#1f4fb5",
+    "u": "szachownica",
+    "pr": 1.5,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1125-mieszko-gniezno-jarota-jarocin.html",
+    "data_zrodla": "10.10.2020 (Mieszko Gniezno - Jarota Jarocin)",
+    "obraz": "1125/24",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
    }
   ],
   "Moto Jelcz Oława": [
@@ -10396,18 +10676,19 @@
     "t": "MKS",
     "typ": "klub",
     "k": [
-     "#f2c21b",
-     "#111111"
+     "#111111",
+     "#f2d21b"
     ],
     "n": "#ffffff",
-    "u": "ukos",
-    "ks": "kij",
-    "zrodlo": "https://stadionowioprawcy.net/nielba-wagrowiec-jarota-jarocin-09-11-2019/",
-    "data_zrodla": "09.11.2019",
-    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2019/11/Nielba-W%C4%85growiec-Jarota-Jarocin-09.11.2019-4.jpg",
-    "odczyt": "2026-12-03",
-    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane",
-    "st": "z"
+    "u": "krzyz_ukos",
+    "pr": 1.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1063-nielba-wagrowiec-jarota-jarocin.html",
+    "data_zrodla": "09.11.2019 (Nielba Wągrowiec - Jarota Jarocin)",
+    "obraz": "1063/29",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "o": "#111111"
    },
    {
     "t": "CZK'12",
@@ -10454,6 +10735,30 @@
     "odczyt": "2026-12-03",
     "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane",
     "st": "z"
+   }
+  ],
+  "Odolanovia Odolanów": [
+   {
+    "t": "MLKS",
+    "typ": "klub",
+    "k": [
+     "#111111",
+     "#1f4fb5",
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 2.6,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1110-ostrovia-ostrow-odolanovia-odolanow.html",
+    "data_zrodla": "23.08.2020 (Ostrovia Ostrów - Odolanovia Odolanów)",
+    "obraz": "1110/30",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "g": "TO MY ODOLANOWSCY FANI",
+    "d": "W TYM KLUBIE ZAKOCHANI!",
+    "sym": "herb"
    }
   ],
   "Odra Chojna": [
@@ -11191,6 +11496,29 @@
   ],
   "Orzeł Dębno": [
    {
+    "t": "ORZEŁ DĘBNO",
+    "typ": "klub",
+    "k": [
+     "#3f97d6",
+     "#ffffff",
+     "#3f97d6",
+     "#ffffff",
+     "#3f97d6"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "pr": 7.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1114-orzel-debno-sokol-maszkienice.html",
+    "data_zrodla": "19.09.2020 (Orzeł Dębno - Sokół Maszkienice)",
+    "obraz": "1114/2",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S5",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
+   {
     "t": "Biało-Niebieska Zaraza",
     "typ": "grupa",
     "k": [
@@ -11272,6 +11600,82 @@
     "odczyt": "2026-12-30",
     "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
     "hp": "S2",
+    "sym": "herb"
+   },
+   {
+    "t": "UO",
+    "typ": "grupa",
+    "k": [
+     "#ffffff",
+     "#d01c1f",
+     "#ffffff"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 2.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1110-ostrovia-ostrow-odolanovia-odolanow.html",
+    "data_zrodla": "23.08.2020 (Ostrovia Ostrów - Odolanovia Odolanów)",
+    "obraz": "1110/33",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S1",
+    "d": "OSTROVIA 1909",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "BAŻANTY",
+    "typ": "grupa",
+    "k": [
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 4.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1110-ostrovia-ostrow-odolanovia-odolanow.html",
+    "data_zrodla": "23.08.2020 (Ostrovia Ostrów - Odolanovia Odolanów)",
+    "obraz": "1110/34",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "sym": "herb"
+   },
+   {
+    "t": "YOUNG FIGHTERS'01",
+    "typ": "grupa",
+    "k": [
+     "#ffffff"
+    ],
+    "n": "#d01c1f",
+    "u": "gladka",
+    "pr": 1.3,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1110-ostrovia-ostrow-odolanovia-odolanow.html",
+    "data_zrodla": "23.08.2020 (Ostrovia Ostrów - Odolanovia Odolanów)",
+    "obraz": "1110/12",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S0",
+    "sym": "herb"
+   },
+   {
+    "t": "CENTRUM",
+    "typ": "dzielnica",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 1.3,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1110-ostrovia-ostrow-odolanovia-odolanow.html",
+    "data_zrodla": "23.08.2020 (Ostrovia Ostrów - Odolanovia Odolanów)",
+    "obraz": "1110/11",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S0",
     "sym": "herb"
    },
    {
@@ -11640,6 +12044,27 @@
     ],
     "u": "obszycie",
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Piast Nowa Ruda": [
+   {
+    "t": "GKS PIAST NOWA RUDA",
+    "typ": "klub",
+    "k": [
+     "#111111",
+     "#14883b"
+    ],
+    "n": "#ffffff",
+    "u": "obszycie",
+    "pr": 8.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1060-piast-nowa-ruda-polonia-swidnica.html",
+    "data_zrodla": "02.11.2019 (Piast Nowa Ruda - Polonia Świdnica)",
+    "obraz": "1060/3",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "P",
+    "sym": "herb"
    }
   ],
   "Piast Żmigród": [
@@ -13262,27 +13687,49 @@
     "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
    },
    {
-    "t": "POLONIA PRZEMYŚL",
-    "typ": "klub",
+    "t": "ŻURAWICA",
+    "typ": "fanklub",
     "k": [
-     "#1f3f9a"
+     "#ffffff",
+     "#111111"
     ],
-    "n": "#ffffff",
-    "u": "gladka",
-    "ks": "transparent",
+    "n": "#d01c1f",
+    "u": "obszycie",
+    "pr": 3.4,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1056-polonia-przemysl-jks-jaroslaw.html",
+    "data_zrodla": "27.10.2019 (Polonia Przemyśl - JKS Jarosław)",
+    "obraz": "1056/4",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "g": "NIE WAŻNE ILU - WAŻNE, ŻE JESTEŚMY",
     "sym": "herb",
-    "zrodlo": "https://stadionowioprawcy.net/polonia-przemysl-stal-sanok-07-04-2018/",
-    "data_zrodla": "07.04.2018",
-    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2018/04/30226109_1841543255896527_1716594975333941248_n.jpg",
-    "odczyt": "2026-12-03",
-    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane",
-    "st": "z"
+    "o": "#111111"
    },
    {
     "t": "PRZEMYSKIE BRACTWO",
     "typ": "grupa",
     "k": [
      "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 6.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1056-polonia-przemysl-jks-jaroslaw.html",
+    "data_zrodla": "27.10.2019 (Polonia Przemyśl - JKS Jarosław)",
+    "obraz": "1056/7",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S10",
+    "sym": "herb"
+   },
+   {
+    "t": "POLONIA PRZEMYŚL",
+    "typ": "klub",
+    "k": [
+     "#1f3f9a"
     ],
     "n": "#ffffff",
     "u": "gladka",
@@ -13410,6 +13857,26 @@
     ],
     "u": "pasy_poziom",
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-czarno-żółte”); układ pól i krój pisma nieodczytane ze zdjęcia"
+   }
+  ],
+  "Powiślanka Lipsko": [
+   {
+    "t": "KRÓLOWA POWIŚLA",
+    "typ": "klub",
+    "k": [
+     "#14883b"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 1.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1061-rks-radomsko-bron-radom.html",
+    "data_zrodla": "03.11.2019 (RKS Radomsko - Broń Radom)",
+    "obraz": "1061/16",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S0",
+    "sym": "herb"
    }
   ],
   "Proch Pionki": [
@@ -13589,6 +14056,27 @@
     "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
    },
    {
+    "t": "OS. CENTRUM",
+    "typ": "dzielnica",
+    "k": [
+     "#111111",
+     "#f2d21b"
+    ],
+    "n": "#ffffff",
+    "u": "obszycie",
+    "pr": 2.6,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1061-rks-radomsko-bron-radom.html",
+    "data_zrodla": "03.11.2019 (RKS Radomsko - Broń Radom)",
+    "obraz": "1061/13",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "P",
+    "g": "RADOMSZCZAŃSKI",
+    "d": "KLUB SPORTOWY",
+    "sym": "herb"
+   },
+   {
     "t": "Banditenstadt",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/rks-radomsko/",
@@ -13717,14 +14205,17 @@
     ],
     "n": "#ffffff",
     "u": "gladka",
-    "pr": 4.5,
+    "pr": 4.0,
     "st": "z",
-    "zrodlo": "https://www.kibice.net/galeria/1170-pp-row-rybnik-odra-wodzislaw.html",
-    "data_zrodla": "13.10.2021 (PP: ROW Rybnik - Odra Wodzisław)",
-    "obraz": "1170/15",
+    "zrodlo": "https://www.kibice.net/galeria/1044-hutnik-krakow-wisloka-debica.html",
+    "data_zrodla": "29.09.2019 (Hutnik Kraków - Wisłoka Dębica)",
+    "obraz": "1044/11",
     "odczyt": "2026-12-30",
     "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
-    "font": "pedzel"
+    "font": "skrypt",
+    "hp": "P",
+    "sym": "herb",
+    "o": "#14883b"
    },
    {
     "t": "MŁODY ROW",
@@ -16942,6 +17433,26 @@
     "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
     "font": "pedzel",
     "o": "#111111"
+   },
+   {
+    "t": "ULTRAS STAL",
+    "typ": "grupa",
+    "k": [
+     "#f2d21b"
+    ],
+    "n": "#1f4fb5",
+    "u": "gladka",
+    "pr": 8.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1128-stal-zawadzkie-silesius-kotorz-maly.html",
+    "data_zrodla": "29.11.2020 (Stal Zawadzkie - Silesius Kotórz Mały)",
+    "obraz": "1128/7",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "pedzel",
+    "hp": "S6",
+    "sym": "herb",
+    "o": "#ffffff"
    }
   ],
   "Star Starachowice": [
@@ -18807,19 +19318,46 @@
     "t": "Tarnovia",
     "typ": "klub",
     "k": [
-     "#d4202a",
-     "#ffffff"
+     "#d01c1f",
+     "#ffffff",
+     "#d01c1f",
+     "#ffffff",
+     "#d01c1f",
+     "#ffffff",
+     "#d01c1f"
     ],
     "n": "#111111",
     "u": "pasy_poziom",
-    "ks": "transparent",
-    "zrodlo": "https://stadionowioprawcy.net/tarnovia-tarnow-okocimski-ks-brzesko-21-09-2019/",
-    "data_zrodla": "21.09.2019",
-    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2019/09/Tarnovia-Tarn%C3%B3w-Okocimski-KS-Brzesko-21.09.2019-6.jpg",
-    "odczyt": "2026-12-03",
-    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane | krój: litery gotyckie (font OFL generatora)",
+    "pr": 5.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1039-tarnovia-tarnow-okocimski-brzesko.html",
+    "data_zrodla": "21.09.2019 (Tarnovia Tarnów - Okocimski Brzesko)",
+    "obraz": "1039/2",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
     "font": "gotyk",
-    "st": "z"
+    "hp": "S4",
+    "sym": "herb"
+   },
+   {
+    "t": "TARNOVIA FC CHICAGO",
+    "typ": "fanklub",
+    "k": [
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "n": "#111111",
+    "u": "pasy_poziom",
+    "pr": 5.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1039-tarnovia-tarnow-okocimski-brzesko.html",
+    "data_zrodla": "21.09.2019 (Tarnovia Tarnów - Okocimski Brzesko)",
+    "obraz": "1039/7",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S8",
+    "sym": "herb",
+    "o": "#ffffff"
    },
    {
     "t": "Młodzi Gniewni",
@@ -18966,6 +19504,28 @@
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
    }
   ],
+  "Unia Rędziny": [
+   {
+    "t": "UNIA RĘDZINY",
+    "typ": "klub",
+    "k": [
+     "#d01c1f",
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "obszycie",
+    "pr": 3.6,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1127-unia-redziny-lotnik-koscielec.html",
+    "data_zrodla": "14.11.2020 (Unia Rędziny - Lotnik Kościelec)",
+    "obraz": "1127/27",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S4",
+    "g": "RĘDZIŃSCY FANATYCY",
+    "sym": "herb"
+   }
+  ],
   "Unia Skierniewice": [
    {
     "t": "MKS UNIA SKIERNIEWICE",
@@ -19094,6 +19654,23 @@
     "hp": "S4",
     "sym": "herb",
     "o": "#111111"
+   },
+   {
+    "t": "Lwowska",
+    "typ": "dzielnica",
+    "k": [
+     "#ffffff"
+    ],
+    "n": "#1f4fb5",
+    "u": "gladka",
+    "pr": 3.4,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1113-bks-bochnia-unia-tarnow.html",
+    "data_zrodla": "19.09.2020 (BKS Bochnia - Unia Tarnów)",
+    "obraz": "1113/18",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "pedzel"
    },
    {
     "t": "MOŚCICE",
@@ -22454,20 +23031,26 @@
     "o": "#1f4fb5"
    },
    {
-    "t": "Wisła Devils",
+    "t": "Młoda Ferajna",
     "typ": "ekipa",
-    "zrodlo": "https://stadionowioprawcy.net/ekipy/wisla-krakow/",
-    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
-    "odczyt": "2026-12-30",
     "k": [
-     "#111111",
-     "#1f4fb5"
+     "#111111"
     ],
-    "u": "obszycie",
-    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-biało-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 0.8,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1113-bks-bochnia-unia-tarnow.html",
+    "data_zrodla": "19.09.2020 (BKS Bochnia - Unia Tarnów)",
+    "obraz": "1113/17",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "S0",
+    "sym": "herb"
    },
    {
-    "t": "Młoda Ferajna",
+    "t": "Wisła Devils",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/wisla-krakow/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -22883,6 +23466,27 @@
     "obraz": "1217/32",
     "odczyt": "2026-12-30",
     "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "Biało Zieloni",
+    "typ": "grupa",
+    "k": [
+     "#14883b",
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "obszycie",
+    "pr": 6.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1044-hutnik-krakow-wisloka-debica.html",
+    "data_zrodla": "29.09.2019 (Hutnik Kraków - Wisłoka Dębica)",
+    "obraz": "1044/12",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "S5",
+    "sym": "herb",
+    "o": "#111111"
    },
    {
     "t": "ŁHE'03",
@@ -23728,25 +24332,28 @@
     "sym": "herb"
    },
    {
-    "t": "Wojowniczy Klub Sportowy",
-    "typ": "haslo",
+    "t": "TUCHOLA",
+    "typ": "fanklub",
     "k": [
-     "#16295e"
+     "#1f4fb5",
+     "#111111"
     ],
     "n": "#ffffff",
-    "u": "gladka",
-    "ks": "transparent",
-    "sym": "herb",
-    "zrodlo": "https://stadionowioprawcy.net/zawisza-bydgoszcz-elana-torun-18-10-2025/",
-    "data_zrodla": "18.10.2025",
-    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2025/10/Zawisza-Bydgoszcz-%E2%80%93-Elana-Torun-18.10.2025DSC_5470.png",
-    "odczyt": "2026-12-03",
-    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane",
-    "st": "z"
+    "u": "ukos",
+    "pr": 4.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/963-mlks-tucholanka-tuchola-zawisza-bydgoszcz.html",
+    "data_zrodla": "11.11.2017 (MLKS Tucholanka Tuchola - Zawisza Bydgoszcz)",
+    "obraz": "963/2",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "g": "CHOCIAŻ MAŁO NAS TU JEST, W NASZYCH SERCACH WKS!",
+    "sym": "herb"
    },
    {
-    "t": "Bydgoszcz Chuligani",
-    "typ": "ekipa",
+    "t": "Wojowniczy Klub Sportowy",
+    "typ": "haslo",
     "k": [
      "#16295e"
     ],
@@ -24172,6 +24779,25 @@
     "obraz": "1308/13",
     "odczyt": "2026-12-30",
     "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "BKS ŁADA",
+    "typ": "klub",
+    "k": [
+     "#ffffff",
+     "#111111"
+    ],
+    "n": "#111111",
+    "u": "ramka",
+    "pr": 3.6,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1056-polonia-przemysl-jks-jaroslaw.html",
+    "data_zrodla": "27.10.2019 (Polonia Przemyśl - JKS Jarosław)",
+    "obraz": "1056/8",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S3",
+    "sym": "herb"
    },
    {
     "t": "OD ZAWSZE NA ZAWSZE",

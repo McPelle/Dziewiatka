@@ -35,10 +35,13 @@ const PROMIEN_ZAOKR = 0.0007, PROMIEN_ZAOKR_T = 0.0006;
 const ss = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 /** Przejście krawędzi płytki (m): dół i góra. */
 export const PRZEJSCIE_PLYTKI = 0.022; // 2.2.0: 15 → 22 mm (krótszy brzeg wyglądał z boku łydki jak schodek na getrze)
+/** Boczne brzegi płytki (składowa z normalnej goleni). 2.2.0: płytka obejmuje przód goleni i ma czytelny, łagodny brzeg po bokach — dawne 0,08–0,72 rozmywało go na pół łydki i ochraniacza nie było widać. WZÓR:
+ *  oficjalna galeria klubu (lechpoznan.pl, XII 2026): getr leży gładko, przód goleni szerszy i płaski, brzeg ledwie zaznaczony. MODEL: liczby. */
+export const BOK_PLYTKI = [0.3, 0.62] as const;
 /** Wypchnięcie getra przez płytkę (m) na wysokości y przy składowej z normalnej (przód goleni = 1). */
 export function wypukloscPlytki(y: number, nz: number, p: PlytkaOchr): number {
   if (p.g <= 0 || p.od > 5) return 0;
-  return p.g * ss(p.od, p.od + PRZEJSCIE_PLYTKI, y) * (1 - ss(p.do - PRZEJSCIE_PLYTKI, p.do, y)) * ss(0.08, 0.72, nz) * (0.7 + 0.3 * ss(0.5, 0.95, nz));
+  return p.g * ss(p.od, p.od + PRZEJSCIE_PLYTKI, y) * (1 - ss(p.do - PRZEJSCIE_PLYTKI, p.do, y)) * ss(BOK_PLYTKI[0], BOK_PLYTKI[1], nz) * (0.7 + 0.3 * ss(0.5, 0.95, nz));
 }
 /** GLSL (vertex i fragment): wypukłość płytki i jej analityczne nachylenie (pochodne funkcji, nie ekranu — gładko i bez ząbków).
  *  uNag.xy — od/do płytki, uNagG — wypchnięcie. Vertex: `nagWypukl(position.y, nz)`; fragment: `nagNachylenie(y, nz, nx)`. */
@@ -46,7 +49,7 @@ export const GLSL_WYPUKLOSC = `
 float nagSs(float a, float b, float x) { float t = clamp((x - a) / (b - a), 0.0, 1.0); return t * t * (3.0 - 2.0 * t); }
 float nagSd(float a, float b, float x) { float t = clamp((x - a) / (b - a), 0.0, 1.0); return 6.0 * t * (1.0 - t) / (b - a); }
 float nagA(float y) { return nagSs(uNag.x, uNag.x + ${PRZEJSCIE_PLYTKI}, y) * (1.0 - nagSs(uNag.y - ${PRZEJSCIE_PLYTKI}, uNag.y, y)); }
-float nagF(float nz) { return nagSs(0.08, 0.72, nz) * (0.7 + 0.3 * nagSs(0.5, 0.95, nz)); }
+float nagF(float nz) { return nagSs(${BOK_PLYTKI[0]}, ${BOK_PLYTKI[1]}, nz) * (0.7 + 0.3 * nagSs(0.5, 0.95, nz)); }
 float nagWypukl(float y, float nz) { return uNagG * nagA(y) * nagF(nz); }
 // nachylenie wypukłości: x — dD/dy (w górę łydki), y — dD/ds (po obwodzie, ku +x z przodu); liczone PER PIKSEL z wysokości
 // i normalnej modelu (nie z wierzchołków: na rzadkiej siatce dawało to piłokształtne cienie, nie z pochodnych ekranu: ząbki)
@@ -54,8 +57,8 @@ vec2 nagNachylenie(float y, float nz, float nx) {
   if (uNagG <= 0.0 || uNag.x > 5.0) return vec2(0.0);
   float s1 = nagSs(uNag.x, uNag.x + ${PRZEJSCIE_PLYTKI}, y), s2 = nagSs(uNag.y - ${PRZEJSCIE_PLYTKI}, uNag.y, y);
   float dA = nagSd(uNag.x, uNag.x + ${PRZEJSCIE_PLYTKI}, y) * (1.0 - s2) - s1 * nagSd(uNag.y - ${PRZEJSCIE_PLYTKI}, uNag.y, y);
-  float f1 = nagSs(0.08, 0.72, nz), f2 = 0.7 + 0.3 * nagSs(0.5, 0.95, nz);
-  float dF = nagSd(0.08, 0.72, nz) * f2 + f1 * 0.3 * nagSd(0.5, 0.95, nz);
+  float f1 = nagSs(${BOK_PLYTKI[0]}, ${BOK_PLYTKI[1]}, nz), f2 = 0.7 + 0.3 * nagSs(0.5, 0.95, nz);
+  float dF = nagSd(${BOK_PLYTKI[0]}, ${BOK_PLYTKI[1]}, nz) * f2 + f1 * 0.3 * nagSd(0.5, 0.95, nz);
   float R = mix(0.036, 0.05, clamp((y - 0.2) / 0.25, 0.0, 1.0)); // promień łydki (łuk po obwodzie)
   return vec2(uNagG * dA * f1 * f2, uNagG * s1 * (1.0 - s2) * dF * (-nx) / R);
 }`;
