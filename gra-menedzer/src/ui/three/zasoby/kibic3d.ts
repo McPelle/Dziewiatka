@@ -98,6 +98,9 @@ float ind = aDna.x; vInd = ind;
 float fz = aDna.x * 37.0 + aDna.w * 11.0;
 float amp = 0.45 + aDna.z * 1.0, tem = aDna.y;
 float rytm = max(0.0, sin(6.28318 * uTakt * uCzas + aGosc * 1.3 + aDna.w * 0.5 - 0.25)); // każdy trochę inaczej trafia w takt
+// 2.2.0: poza stojącego — losowana dla osoby co kilkanaście sekund, każdy we własnym czasie: 1 obie ręce w górze, 2 klaskanie nad głową, 3 jedna ręka (pokazuje / pięść), 4 dłonie przy ustach, 0 śpiewa z opuszczonymi
+float okrP = 9.0 + 8.0 * fract(ind * 13.3), nrP = uCzas / okrP + fract(ind * 53.7) * 7.0, fP = fract(nrP), losP = fract(sin(floor(nrP) * 7.13 + ind * 61.0) * 437.5), obwP = smoothstep(0.0, 0.05, fP) * smoothstep(1.0, 0.95, fP) * max(mlyn, aGosc * step(0.15, dop));
+float pozaK = losP < 0.2 ? 1.0 : losP < 0.4 ? 2.0 : losP < 0.58 ? 3.0 : losP < 0.68 ? 4.0 : 0.0; float klask = 0.5 + 0.5 * sin(uCzas * 6.28318 * uTakt * 0.5 + aDna.w);
 float skok = mlyn * max(0.0, sin(uCzas * 6.5 * tem + fz)) * 0.28 * amp * (1.0 - dop * 0.7) + (mlyn + wstal * 0.5) * dop * rytm * 0.26 * amp
   + wstal * step(0.6, em) * max(0.0, sin(uCzas * 9.0 * tem + fz * 1.7)) * 0.45 * em * amp;
 float kol = sin(uCzas * (0.7 + ind) + fz) * (0.02 + 0.05 * wstal * em + 0.04 * mlyn) * (0.5 + ind) + dop * 0.05 * sin(3.14159 * uTakt * uCzas + aGosc) * (mlyn + wstal)
@@ -139,8 +142,9 @@ ${GLSL_LOS_MIEJSCA}
 ${un} uniform float uLod; uniform float uBlisko; uniform float uZima; uniform float uCzapki; uniform float uLato; varying float vBok; varying float vKob; varying float vYw3; varying float vInd; varying float vLat; varying float vGosc; flat varying float vCz; varying vec3 vNl; varying float vDna; varying float vYl; varying float vMlyn; varying vec3 vKurtka; varying vec2 vLok; // vCz bez przejść (flat): na styku szyi z głową przejście 0 → 4 malowało trójkąty kolorem spodni i butów`)
       .replace("#include <beginnormal_vertex>", `${GLSL_RUCH}
 // ręce w górze: przy wielkich emocjach (gol), w młynie w takt dopingu, przy latarkach telefonów (nie wszyscy)
-float rece = clamp(wstal * smoothstep(0.55, 0.85, em) * step(0.3, aDna.w) + (mlyn + wstal * 0.4) * dop * rytm * step(0.45, fract(ind * 3.7)) + mlyn * step(fract(ind * 9.7), 0.55) * smoothstep(0.15, 0.6, sin(uCzas * (0.22 + 0.33 * fract(ind * 13.3)) + fz * 2.0)) + vLat + 2.0 * aKij, 0.0, 1.0); if (aKij > 0.5) wstal = 1.0; // młyn: ponad połowa co pewien czas z rękami w górze (każdy we własnym rytmie), reszta śpiewa z opuszczonymi
-vec3 objectNormal = normalize(mix(mix(normal, aN1, wstal), aN2, rece * wstal));
+float rece = clamp(wstal * smoothstep(0.55, 0.85, em) * step(0.3, aDna.w) + (mlyn + wstal * 0.4) * dop * rytm * step(0.45, fract(ind * 3.7)) + (pozaK > 0.5 ? (pozaK > 3.5 ? 0.55 : 1.0) * obwP : 0.0) + vLat + 2.0 * aKij, 0.0, 1.0); if (aKij > 0.5) wstal = 1.0; // młyn: ponad połowa co pewien czas z rękami w górze (każdy we własnym rytmie), reszta śpiewa z opuszczonymi
+float ramK = (aCzL.x > 4.9 || (aCzL.x > 0.99 && aCzL.x < 1.2)) ? 1.0 : 0.0; if (pozaK > 2.5 && pozaK < 3.5 && aKij < 0.5 && ramK > 0.5 && (aP1.x > 0.0) == (fract(ind * 71.3) > 0.5)) rece *= 1.0 - obwP; // jedna ręka
+float obrK = (fract(ind * 29.7) - 0.5) * 0.9 * wstal + 0.18 * sin(uCzas * 0.23 + fz) * wstal; vec3 objectNormal = normalize(mix(mix(normal, aN1, wstal), aN2, rece * wstal));
 // szyja i spód żuchwy (siatka 4K): normalne w dół / w głąb — tylko światło otoczenia (sine) dawało poszarpaną ciemną plamę pod
 // brodą; normalna odchylona ku górze i do przodu — szyja oświetlona jak twarz
 if (aCzL.x < 0.5 || (aCzL.x > 3.5 && aCzL.x < 4.5 && aCzL.z < -0.15)) objectNormal = normalize(objectNormal + vec3(0.0, 0.9, 0.6));
@@ -176,6 +180,8 @@ ${noc?.realny ? `// pokrycie trybun (sesja 7): model kibica ma 1,5 m (skala atla
 { transformed.y += 0.15 * (1.0 - wstal); float pv = mix(-0.02, -0.56, wstal); vec3 skR = mix(vec3(1.08, 1.12, 1.08), vec3(1.06, 1.19, 1.06), wstal);
   transformed = vec3(transformed.x * skR.x, (transformed.y - pv) * skR.y + pv, transformed.z * skR.z); }` : ""}
 if (aKij > 0.5) { kol = 0.0; skok = 0.0; if (aCzL.x > 4.9 || (aCzL.x > 1.05 && aCzL.x < 1.2)) { float ku = smoothstep(0.55, 1.2, transformed.y); transformed.x *= 1.0 - 0.86 * ku; transformed.z += 0.13 * ku; transformed.y += transformed.x > 0.0 ? 0.0 : -0.1 * ku; } } // obie dłonie na kiju nad głową
+else { if (ramK > 0.5) { float gK = smoothstep(0.45, 1.1, transformed.y) * obwP; if (pozaK > 1.5 && pozaK < 2.5) { transformed.x *= 1.0 - gK * (0.35 + 0.55 * klask); transformed.z += 0.1 * gK; } if (pozaK > 3.5) { float gU = smoothstep(0.0, 0.5, transformed.y) * obwP; transformed.x *= 1.0 - 0.7 * gU; transformed.z += 0.16 * gU; } }
+  transformed.z += (fract(ind * 91.3) - 0.45) * 0.12 * wstal * (transformed.y + 0.56); float cO = cos(obrK), sO = sin(obrK); transformed.xz = vec2(cO * transformed.x + sO * transformed.z, -sO * transformed.x + cO * transformed.z); } // różne obroty i pochylenia
 transformed.x += kol * (transformed.y + 0.5);
 transformed.y += skok;
 #ifdef USE_INSTANCING

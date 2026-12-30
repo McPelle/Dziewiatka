@@ -39,6 +39,14 @@ function napis(g: CanvasRenderingContext2D, W: number, H: number, tekst: string,
   g.fillStyle = kolor; g.fillText(t, x * W, y * H);
 }
 
+/** 2.2.0: hasło wielkiej sektorówki — czytelne z kamery TV: do trzech wierszy, największe litery, jakie mieszczą się w polu, biel albo czerń z grubą obwódką (bez szarej podkładki). */
+function napisWielki(g: CanvasRenderingContext2D, W: number, H: number, tekst: string, x: number, y: number, maxSzer: number, maxWys: number, kolor: string, czc: string, dol: number) {
+  const sl = tekst.toUpperCase().split(/\s+/), f = (r: number) => (CZCIONKI[czc] ?? CZCIONKI.blok).replace("{r}", String(r)); let naj = { r: 0, l: [tekst.toUpperCase()] };
+  for (let n = 1; n <= Math.min(3, sl.length); n++) { g.font = f(100); const cala = g.measureText(sl.join(" ")).width / n, l: string[] = [""]; for (const s of sl) { const t = l[l.length - 1]; if (t && l.length < n && g.measureText(t + " " + s).width > cala * 1.12) l.push(s); else l[l.length - 1] = t ? `${t} ${s}` : s; }
+    const r = Math.floor(Math.min((maxSzer * W * 100) / Math.max(...l.map((q) => g.measureText(q).width)), (maxWys * H) / (l.length * 1.02))); if (r > naj.r) naj = { r, l }; }
+  const { r, l } = naj, pol = (l.length * r * 1.02) / 2, ys = Math.max(pol + H * 0.03, Math.min(dol * H - pol - H * 0.02, y * H)), jasny = /^#(f|e|d|c)/i.test(kolor); g.font = f(r); g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round";
+  l.forEach((q, i) => { const yy = ys - pol + r * 1.02 * (i + 0.54); g.strokeStyle = jasny ? "#0c0d12" : "#ffffff"; g.lineWidth = r * 0.24; g.strokeText(q, x * W, yy); g.fillStyle = jasny ? "#ffffff" : "#0c0d12"; g.fillText(q, x * W, yy); });
+}
 /** Maska napisu/liczby/kształtu w siatce kartonów (true = kolor 2). */
 function maskaKartonow(wzor: string, kol: number, wie: number, tekst?: string): (cx: number, cy: number) => boolean {
   if (wzor === "pasy") return (cx) => Math.floor(cx / Math.max(1, Math.round(kol / 10))) % 2 === 1;
@@ -65,7 +73,8 @@ function warstwa(g: CanvasRenderingContext2D, W: number, H: number, w: WarstwaUl
       const R = (w.rozmiar * H) / 2;
       g.fillStyle = w.kolor; g.beginPath(); g.arc(w.x * W, w.y * H, R * 0.95, 0, Math.PI * 2); g.fill();
       if (w.obrys) { g.strokeStyle = w.obrys; g.lineWidth = Math.max(3, R * 0.06); g.stroke(); }
-      g.font = `${Math.round(R * 1.3)}px serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(w.emoji, w.x * W, w.y * H + R * 0.05);
+      g.font = `${Math.round(R * 1.3)}px serif`; g.textAlign = "center"; g.textBaseline = "middle"; const prz = w.emoji === "🔠" ? /„(.+?)”/.exec(w.opis)?.[1] : undefined; const jas = parseInt(w.kolor.slice(1, 3), 16) * 0.3 + parseInt(w.kolor.slice(3, 5), 16) * 0.6 + parseInt(w.kolor.slice(5, 7), 16) * 0.1 > 140; g.fillStyle = jas ? "#101218" : "#ffffff"; // znak jednobarwny nie ginie w kole
+      if (prz) napis(g, W, H, prz, w.x, w.y, (R * 0.75) / H, jas ? "#101218" : "#ffffff", "blok", undefined, (R * 1.6) / W); else g.fillText(w.emoji, w.x * W, w.y * H + R * 0.05);
       break;
     }
     case "kartony": { // dwupoziomowa: kartony w dolnych 38% pod sektorówką
@@ -102,7 +111,7 @@ function warstwa(g: CanvasRenderingContext2D, W: number, H: number, w: WarstwaUl
 
 /** Płótno oprawy (w × h metrów) jako siatka z teksturą. `herbUri` — obrazek herbu klubu (opcjonalnie). */
 export function meshOprawy(r: OprawaRender, w: number, h: number, herbUri?: string | null): THREE.Mesh {
-  const c = document.createElement("canvas"); c.width = 1024; c.height = Math.max(64, Math.round((1024 * h) / w)); const g = c.getContext("2d")!; const W = c.width, H = c.height;
+  const c = document.createElement("canvas"); const gest = w > 24 ? 2 : 1, W = 1024, H = Math.max(64, Math.round((1024 * h) / w)); c.width = W * gest; c.height = H * gest; const g = c.getContext("2d")!; g.scale(gest, gest); // wielkie płótna w 2048 px — hasło ostre z bliska i z kamery TV
   const maTlo = r.warstwy.some((x) => x.typ === "tlo");
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
   const herb = (x: number, y: number, s: number) => {
@@ -113,7 +122,8 @@ export function meshOprawy(r: OprawaRender, w: number, h: number, herbUri?: stri
   const rysuj = (flaga: HTMLCanvasElement | null) => {
   g.clearRect(0, 0, W, H);
   const rnd = los(hasz(r.podpis));
-  for (const x of ulozWarstwyOprawy(r.warstwy, W / H)) warstwa(g, W, H, x, rnd, maTlo, herb, flaga); // P6: motyw nigdy nie zasłania hasła
+  const dol = r.pasDolny ? (r.szalikiPas?.length ? 0.75 : 0.84) : 1, zLiczba = r.warstwy.some((q) => q.typ === "liczba"), kart = r.warstwy.some((q) => q.typ === "kartony") && maTlo;
+  for (const x of ulozWarstwyOprawy(r.warstwy, W / H)) if (gest > 1 && x.typ === "napis") napisWielki(g, W, H, x.tekst, x.x, zLiczba ? 0.7 : x.y, x.maxSzer, kart ? 0.4 : zLiczba ? 0.34 : 0.56, x.kolor, x.czcionka, kart ? 0.61 : dol); else if (gest > 1 && x.typ === "liczba") { const sz = Math.min(0.42, x.wys * x.tekst.length * 0.62 * (H / W)); napis(g, W, H, x.tekst, Math.max(sz / 2 + 0.02, Math.min(0.98 - sz / 2, x.x)), Math.min(x.y, 0.27), Math.min(x.wys, 0.46), x.kolor, "blok", undefined, 0.42); } else warstwa(g, W, H, x, rnd, maTlo, herb, flaga); // P6: motyw nigdy nie zasłania hasła
   if (r.szalikiPas?.length) { // P2: rząd szalików klubów nad pasem dolnym (pasy w barwach + frędzle)
     const y0 = H * (r.pasDolny ? 0.76 : 0.88), hh = H * 0.07, n = Math.max(8, Math.round(W / 46));
     for (let i = 0; i < n; i++) { const kol = r.szalikiPas[i % r.szalikiPas.length], x = (i + 0.5) * (W / n), sw = W / n * 0.82;
