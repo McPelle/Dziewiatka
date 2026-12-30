@@ -3,13 +3,17 @@
 // na ławce — dłonie na udach i kolanach, splecione między udami, w kieszeniach kurtki). MODEL: odległości i kąty.
 import * as THREE from "three";
 import type { Rig } from "./pilkarzModel";
-import type { CelBioder } from "./receNaBiodrach";
+import { obrocSwiat, type CelBioder } from "./receNaBiodrach";
 
 export type ReceLawki = "uda" | "kolana" | "mieszane" | "splecione" | "kieszenie";
 export const UKLADY_RAK: readonly ReceLawki[] = ["uda", "splecione", "kieszenie", "kolana", "mieszane"];
 /** Układ rąk na miejscu `i` ławki: sąsiedzi siedzą inaczej; kieszenie tylko w kurtce albo bluzie i bez rękawic bramkarskich. */
 export function receRezerwowego(i: number, hasz: number, wierzch: boolean, lekka = false): ReceLawki { const L = lekka ? UKLADY_RAK.slice(0, 2) /* słaby telefon: dwa układy, bo każdy to osobne ułożenie kurtki */ : UKLADY_RAK, x = L[(i + (hasz % L.length)) % L.length]; return x === "kieszenie" && !wierzch ? "uda" : x; }
 export interface CelLawki extends CelBioder { /** kierunek od małego do wskazującego palca */ palce: THREE.Vector3 }
+/** Siedzący ma kolana szerzej niż w klipie (tam uda nachodziły na siebie, a brzegi nogawek się krzyżowały): każda noga odchylona w bok wokół pionu biodra. MODEL: 4–5° (szerzej stopy sąsiadów na ławce się stykały). */
+export function rozstawKolan(r: Rig, uklad: ReceLawki, w: number): void {
+  if (!r.g) return; const os = new THREE.Vector3(0, 1, 0).transformDirection(r.g.matrixWorld), kat = (uklad === "splecione" || uklad === "kolana" ? 0.085 : 0.065) * w; for (const [st, zn] of [["l", 1], ["r", -1]] as const) { const u = r.kosci["thigh_" + st]; if (u) obrocSwiat(u, os, zn * kat); }
+}
 const _i = new THREE.Matrix4();
 /** Kierunki kości ręki `st` w układzie postaci; null — brak kości. */
 export function celLawki(r: Rig, st: "l" | "r", uklad: ReceLawki): CelLawki | null {
