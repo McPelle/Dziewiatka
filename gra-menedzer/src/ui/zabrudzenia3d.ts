@@ -29,20 +29,20 @@ export function zabrudz(rig: Rig | undefined, czesc: CzescBrudu, strona: 1 | -1,
   if (M.m.length) plamaNaStrojuLod(rig, { x: M.p[0] * strona, y: M.p[1], z: M.p[2], r: M.r, rodzaj: KOD[rodzaj], sila: Math.min(1, sila) });
   if (NA_CIELE.has(czesc)) plamaNaCiele(rig, { x: M.p[0] * strona, y: M.p[1], z: M.p[2], r: M.r, rodzaj: KOD[rodzaj], sila: Math.min(1, sila) * 0.8 });
 }
-/** Krwawiąca rana (decyzja: engine/generatorUbioru/krew): ślad na twarzy albo kolanie i krople na stroju. Kształt i wielkość — MODEL. */
-const RANY: Record<RodzajRany, { cialo: [number, number, number, number][]; m: "kosz" | "getry"; stroj: [number, number, number, number][] }> = {
-  luk: { cialo: [[0.036, 1.785, 0.165, 0.0065]], m: "kosz", stroj: [[0.05, 1.45, 0.12, 0.014], [0.02, 1.38, 0.14, 0.009]] },
-  glowa: { cialo: [[0.03, 1.84, 0.155, 0.009]], m: "kosz", stroj: [[0.07, 1.47, 0.1, 0.017], [0.05, 1.4, 0.13, 0.009]] },
-  nos: { cialo: [[0.006, 1.7, 0.178, 0.006]], m: "kosz", stroj: [[0.01, 1.44, 0.13, 0.016], [-0.03, 1.36, 0.145, 0.009]] },
-  warga: { cialo: [[0.012, 1.665, 0.165, 0.005]], m: "kosz", stroj: [[0.015, 1.44, 0.13, 0.011]] },
-  kolano: { cialo: [[0.158, 0.53, 0.09, 0.028]], m: "getry", stroj: [[0.16, 0.45, 0.07, 0.022]] },
+/** Krwawiąca rana (decyzja: engine/generatorUbioru/krew): strużka od rany w dół i krople na stroju. Każdy uraz inny (ziarno): strona, miejsce, długość, liczba kropel.
+ *  Zawodnik po rozcięciu głowy albo łuku wraca w opatrunku (np. opisy: theblaze.com — Pepe 2013; fourfourtwo.com — Butcher 1989). Wymiary: MODEL. */
+const RANY: Record<RodzajRany, { cialo: [number, number, number, number]; m: "kosz" | "getry"; stroj: [number, number, number, number] }> = {
+  luk: { cialo: [0.05, 1.782, 0.155, 0.0021], m: "kosz", stroj: [0.055, 1.42, 0.12, 0.05] }, glowa: { cialo: [0.035, 1.812, 0.16, 0.0024], m: "kosz", stroj: [0.06, 1.43, 0.11, 0.06] },
+  nos: { cialo: [0.008, 1.714, 0.175, 0.0019], m: "kosz", stroj: [0.012, 1.4, 0.13, 0.055] }, warga: { cialo: [0.014, 1.684, 0.165, 0.0015], m: "kosz", stroj: [0.015, 1.42, 0.13, 0.035] },
+  kolano: { cialo: [0.158, 0.545, 0.09, 0.0042], m: "getry", stroj: [0.158, 0.44, 0.07, 0.035] },
 };
-export function krwawi(rig: Rig | undefined, rana: RodzajRany): void {
-  const R = RANY[rana], mat = rig?.stroj?.[R.m] as THREE.Material | undefined; if (!rig) return;
+export function krwawi(rig: Rig | undefined, rana: RodzajRany, ziarno = 0.37): void {
+  const R = RANY[rana], mat = rig?.stroj?.[R.m] as THREE.Material | undefined; if (!rig) return; const z1 = (ziarno * 7.13) % 1, z2 = (ziarno * 31.7) % 1, z3 = (ziarno * 113.3) % 1, str = rana === "luk" ? 1 /* plaster (maska3d.plasterNaLuku) jest na lewym łuku */ : z1 > 0.5 ? 1 : -1;
   // siatki różnią się między osobami — kropla siada na najbliższym punkcie powierzchni z przodu
   const siatki: Record<string, THREE.BufferAttribute> = {}; rig.korzen.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && !m.userData.lod) siatki[String(m.userData.czesc)] ??= m.geometry.getAttribute("position") as THREE.BufferAttribute; });
   const siada = (cz: string, x: number, y: number, z: number): number => { const q = siatki[cz]; let d = 9e-4, w = z; if (q) for (let i = 0; i < q.count; i++) { if (q.getZ(i) < 0.02) continue; const e = (q.getX(i) - x) ** 2 + (q.getY(i) - y) ** 2 - q.getZ(i) * 0.002; if (e < d) { d = e; w = q.getZ(i); } } return w; };
-  for (const [x, y, z, r] of R.cialo) plamaNaCiele(rig, { x, y, z: siada("Skora", x, y, z), r, rodzaj: 3, sila: 1 }); for (const [x, y, z, r] of R.stroj) { const k = { x, y, z: siada(R.m === "kosz" ? "Koszulka" : "Getry", x, y, z), r, rodzaj: 3 as const, sila: 1 }; dodajPlame(mat, k); plamaNaStrojuLod(rig, k); }
+  { const [x0, y0, z, r] = R.cialo, x = x0 * str + (rana === "nos" ? 0 : (z2 - 0.5) * 0.012), y = y0 + (z3 - 0.5) * 0.01; plamaNaCiele(rig, { x, y, z: siada("Skora", x, y, z), r: r * (0.85 + 0.4 * z2), rodzaj: 3, sila: 1, ziarno: z1, ksztalt: 1 }); }
+  { const [x0, y0, z, r] = R.stroj, x = x0 * str + (z3 - 0.5) * 0.03, y = y0 + (z2 - 0.5) * 0.06, k = { x, y, z: siada(R.m === "kosz" ? "Koszulka" : "Getry", x, y, z), r: r * (0.8 + 0.5 * z3), rodzaj: 3 as const, sila: 1, ziarno: z2, ksztalt: 2 as const }; dodajPlame(mat, k); plamaNaStrojuLod(rig, k); }
 }
 /** Opatrzony przy linii: krew zmyta, na stroju ani śladu (IFAB, Przepis 5). */
 export function poOpatrzeniu(rig: Rig | undefined): void { zmyjKrew(rig); czystyStrojLod(rig); const st = rig?.stroj; if (st) { wyczyscPlamy(st.kosz as THREE.Material); wyczyscPlamy(st.getry as THREE.Material); } }

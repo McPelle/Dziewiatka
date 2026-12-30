@@ -19,6 +19,7 @@ import { dodajKolnierzSzyi } from "./kolnierzSzyja3d"; // 2.1.18
 import { kolnierzWidoczny, materialKolnierzaButa, materialSznurowek, sznurowkiWidoczne, kolorSznurowek } from "./postac4k/buty4k";
 import { nalozMikrostruktureSkory, rozgrzejMapySkory } from "./postac4k/skora4k"; // 2.1.20 (sesja 5, E2): mikrostruktura skóry 4K // 2.1.20: postać 4K — dwa rodzaje korków
 import { PAS_NOGI, PAS_RAK, SZORSTKOSC_SKORY, sredniaTekstury, sredniaTeksturySkory } from "./skoraJednolita"; // łatka 1.6: jedna skóra na całym ciele
+import { celBioder, plaskoNaBiodrze } from "./receNaBiodrach";
 import { RZUT } from "./wzorStroju";
 import { uriLogo } from "../logoSponsora"; // 1.6.3: znak partnera technicznego na koszulce sędziego
 import type { SponsorzyStroju } from "../sponsorzyStroju";
@@ -144,7 +145,7 @@ export interface Rig {
   /** Gesty sceny na tę klatkę: dodatkowe pochylenie tułowia (zmęczenie: ręce na kolanach), maniera w staniu (sceny ją włączają). */
   pochylenie?: number; maniera?: boolean; czasW?: number;
   /** Stałe ułożenie rąk w staniu (zdjęcie drużyny, sceny): ręce splecione za plecami / na biodrach — co klatkę, bez ponawiania przez scenę. */
-  rece?: "zaPlecami" | "biodra" | "luzno";
+  rece?: "zaPlecami" | "biodra" | "luzno"; /** 2.2.0: w tej klatce dłonie leżą na biodrach — palce płasko (receNaBiodrach) */ naBiodrach?: boolean;
   /** IK stóp: stopa na murawie trzymana w miejscu (bez ślizgania) w staniu i wolnym ruchu; ustawiane przez scenę meczu */
   /** materiały stroju (zmiana stroju bez przebudowy sceny) */ stroj?: { kosz: THREE.Material; spod?: THREE.Material; getry?: THREE.Material; /** skarpeta antypoślizgowa (getr cięty) */ skarpety?: THREE.Material; skarpetyWKolorGetra?: boolean; nr?: { mat: THREE.MeshBasicMaterial; nr: number; nazwisko?: string; kolor: string; kroj?: KrojNapisu } };
   stopyIK?: boolean; lockStopy?: { l: THREE.Vector3 | null; r: THREE.Vector3 | null }; blisko?: boolean; /** bieg tyłem (klip truchtu odtwarzany wstecz) */ wstecz?: boolean;
@@ -409,7 +410,7 @@ function ulozDlonie(r: Rig, d: DlonieRig) {
     const sr = suma / 4, w = Math.max(0, Math.min(1, (1.047 - sr) / 0.349)); // pełna < 40°, zero > 60°
     if (w <= 0.001) continue;
     for (let f = 0; f <= 4; f++) {
-      const kciuk = f === 0, i1 = b0 + f * 3, a = kciuk ? d.kc + 0.25 * wS : d.c0 + d.dc * (f - 1) + 0.55 * wS; // sprint: dłoń półzamknięta
+      const kciuk = f === 0, i1 = b0 + f * 3, a = r.naBiodrach ? (kciuk ? 0.05 : 0.06) : kciuk ? d.kc + 0.25 * wS : d.c0 + d.dc * (f - 1) + 0.55 * wS; // sprint: dłoń półzamknięta
       const os2 = d.os[i1 + 1];
       for (let j = 0; j < 3; j++) {
         const i = i1 + j, kos = d.k[i];
@@ -424,7 +425,7 @@ function ulozDlonie(r: Rig, d: DlonieRig) {
       }
     }
     // nadgarstek w osi przedramienia: część odchylenia dłoni z klipu zdjęta (w staniu i biegu)
-    const rk = d.reka[s], bq = rk ? r.bind?.get(rk) : undefined; if (rk && bq) rk.quaternion.slerp(bq, d.nad * w);
+    const rk = d.reka[s], bq = rk ? r.bind?.get(rk) : undefined; if (rk && bq && !r.naBiodrach) rk.quaternion.slerp(bq, d.nad * w); // na biodrach dłoń ułożona do boku (receNaBiodrach)
   }
 }
 
@@ -436,6 +437,7 @@ export function klatkaRig(r: Rig, cam?: THREE.Camera) {
   statRigow.ms += performance.now() - t0; if (statRigow.n === n0) statRigow.pominiete++;
 }
 function klatkaRigW(r: Rig, cam?: THREE.Camera) {
+  let biodra = false;
   const t = performance.now() / 1000, dtR = Math.min(0.1, Math.max(0, t - (r.ost || t))); r.ost = t;
   r.dtZal = (r.dtZal ?? 0) + dtR * (r.skalaCzasu ?? 1);
   if (cam && r.g) {
@@ -494,13 +496,13 @@ function klatkaRigW(r: Rig, cam?: THREE.Camera) {
         c0.r = new THREE.Vector3(-Math.sin(a), -Math.cos(a), 0.04); c0.rp = new THREE.Vector3(-Math.sin(b), -Math.cos(b), 0.26);
         c0.l = new THREE.Vector3(Math.sin(a), -Math.cos(a), 0.04); c0.lp = new THREE.Vector3(Math.sin(b), -Math.cos(b), 0.26); c0.wr = c0.wl = 1;
       }
-      else if (r.rece === "biodra") { c0.r = new THREE.Vector3(-0.6, -0.78, -0.12); c0.rp = new THREE.Vector3(0.75, -0.5, 0.12); c0.l = new THREE.Vector3(0.6, -0.78, -0.12); c0.lp = new THREE.Vector3(-0.75, -0.5, 0.12); c0.wr = c0.wl = 0.9; }
+      else if (r.rece === "biodra") { biodra = true; c0.r = new THREE.Vector3(-1, 0, 0); c0.l = new THREE.Vector3(1, 0, 0); c0.wr = c0.wl = 1; }
       else if (st.maniera === 1) { c0.r = new THREE.Vector3(-0.12, -1, -0.38); c0.l = new THREE.Vector3(0.12, -1, -0.38); c0.wr = c0.wl = 0.85; }
-      else if (st.maniera === 2) { c0.r = new THREE.Vector3(-0.6, -0.78, -0.12); c0.rp = new THREE.Vector3(0.75, -0.5, 0.12); c0.l = new THREE.Vector3(0.6, -0.78, -0.12); c0.lp = new THREE.Vector3(-0.75, -0.5, 0.12); c0.wr = c0.wl = 0.9; }
+      else if (st.maniera === 2) { biodra = true; c0.r = new THREE.Vector3(-1, 0, 0); c0.l = new THREE.Vector3(1, 0, 0); c0.wr = c0.wl = 1; }
       else if (st.maniera === 3) { c0.r = new THREE.Vector3(-0.08, -1, -0.12); c0.l = new THREE.Vector3(0.08, -1, -0.12); c0.wr = c0.wl = 0.8; }
     }
   }
-  r.pochylenie = 0;
+  r.pochylenie = 0; r.naBiodrach = biodra;
   ruchWtorny(r, dt, r.jednorazowa ? 0 : r.akcje.stoi?.getEffectiveWeight() ?? 0);
   for (const [k, q] of r.postawa) k.quaternion.multiply(q); // indywidualna postawa (korekty sceny, np. skręt głowy)
   stopyIK(r);
@@ -510,12 +512,14 @@ function klatkaRigW(r: Rig, cam?: THREE.Camera) {
   for (const st of ["r", "l"] as const) {
     const kier = c[st]; if (!kier) continue;
     const w = (st === "r" ? c.wr : c.wl) ?? 1;
+    const bi = biodra ? celBioder(r, st) : null; if (bi) { kier.copy(bi.ramie); c[st === "r" ? "rp" : "lp"] = bi.przed; } // 2.2.0: dłonie na biodrach tej osoby, nie w brzuchu
     _vc.copy(kier).normalize().applyQuaternion(_qGr);
     const ram = r.kosci["upperarm_" + st], przed = r.kosci["lowerarm_" + st], dl = r.kosci["hand_" + st];
     celujKosc(ram, przed, _vc, w);
     const kp = st === "r" ? c.rp : c.lp; // przedramię: osobny kierunek (zgięty łokieć) albo ręka prosta
     if (kp) _vc.copy(kp).normalize().applyQuaternion(_qGr);
     celujKosc(przed, dl, _vc, kp ? w : w * 0.92);
+    if (bi && dl) { const pal = dl.children.find((x) => /middle_01/.test(x.name)), kd = bi.dlon.applyQuaternion(_qGr), celuj = () => celujKosc(dl, pal, _vc.copy(kd), 1); celuj(); plaskoNaBiodrze(przed, dl, kd, celuj); }
   }
   c.r = c.l = c.rp = c.lp = undefined; // gest trwa jedną klatkę — scena ustawia go ponownie
   ograniczKorekty(r, dt);

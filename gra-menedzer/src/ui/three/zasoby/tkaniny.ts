@@ -11,12 +11,27 @@ import { WILGOC_SKORY } from "../skoraJednolita"; // 2.1.20: deszcz moczy też s
 import { ladujTeksture } from "../../jakosc4k/ktx2"; // 2.1.18: tkaniny wysoki/4K z pliku (KTX2 lub WebP)
 import { GLSL_FALDY_4K, mapaFald, OKNO_FALD } from "../strojFaldy4k"; // grafika 4K: fałdy z symulacji tkaniny (koszulka, spodenki)
 import { TK_BRUD, TK_FALDY_N, TK_GETRY_N, TK_GETRY_ORM, TK_KOSZULKA_N, TK_KOSZULKA_ORM, TK_SPODENKI_N, TK_SPODENKI_ORM } from "./tkaninyDane";
-/** Plamy w miejscu kontaktu (wspólne dla tkanin i ciała): rodzaj 0 trawa, 1 błoto, 2 piasek, 3 krew (wąska, ścieka w dół, wyraźny brzeg). Wymaga `ax` (udział boku). */
-export const GLSL_PLAMA = (poz: string, tex: string, P: string, R: string, bl: string) => `{ vec2 bq = vec2(mix(${poz}.x, ${poz}.z, ax), ${poz}.y); vec3 b1 = texture2D(${tex}, bq * vec2(5.1, 2.6) + 0.21).rgb, b2 = texture2D(${tex}, bq * vec2(17.0, 6.0)).rgb;
-    for (int i = 0; i < 8; i++) { vec4 P = ${P}[i], R = ${R}[i]; if (R.y < 0.01) continue; bool kr = R.x > 2.5; vec3 dq = (${poz} - P.xyz) / vec3(P.w, P.w * (kr ? 2.3 : 1.55), P.w); float dd = length(dq); if (dd > 1.6) continue;
-      float szum = (b1.r - 0.5) * 0.9 + (b2.g - 0.5) * (kr ? 1.1 : 0.45), m = smoothstep(kr ? 0.8 : 1.0, kr ? 0.55 : 0.3, dd + szum) * R.y, jad = smoothstep(0.6, 0.1, dd + szum * 1.3) * R.y; // smuga i ciemniejszy środek
-      vec3 tr = diffuseColor.rgb * vec3(0.3, 0.44, 0.13) + vec3(0.016, 0.034, 0.004), bl = diffuseColor.rgb * vec3(0.22, 0.18, 0.13) + vec3(0.085, 0.056, 0.032) * (0.7 + 0.6 * b2.b), pi = diffuseColor.rgb * 0.3 + vec3(0.46, 0.35, 0.21) * (0.75 + 0.35 * b2.b), kw = diffuseColor.rgb * vec3(0.3, 0.03, 0.03) + vec3(0.09, 0.004, 0.004);
-      vec3 kp = R.x < 0.5 ? mix(tr, tr * 0.62, jad * 0.7) : R.x < 1.5 ? bl : kr ? mix(kw, kw * 0.6, jad) : pi; diffuseColor.rgb = mix(diffuseColor.rgb, kp, m * (R.x < 0.5 ? 0.82 : 0.92)); if (R.x > 0.5 && !kr) ${bl} = max(${bl}, m); } }`;
+/** Plamy w miejscu kontaktu (wspólne dla tkanin i ciała): rodzaj 0 trawa, 1 błoto, 2 piasek, 3 krew. Wymaga `ax` (udział boku); `bl` — ile błota, `kr` — ile świeżej krwi (połysk).
+ *  Krew: R.z — ziarno (każdy uraz inny), R.w — 1 strużka na skórze (od rany w dół, wąska, kręta, z kroplą na końcu i rozmazem po otarciu), 2 krople i rozmaz wsiąknięte w materiał (miękki brzeg:
+ *  krew rozchodzi się w tkaninie włoskowato — pubmed.ncbi.nlm.nih.gov/27475631; NIST, „Interaction of Blood and Fabrics”). Kształt, liczba kropel i barwa: MODEL. */
+export const GLSL_PLAMA = (poz: string, tex: string, P: string, R: string, bl: string, kr: string) => `{ vec2 bq = vec2(mix(${poz}.x, ${poz}.z, ax), ${poz}.y); vec3 b1 = texture2D(${tex}, bq * vec2(5.1, 2.6) + 0.21).rgb, b2 = texture2D(${tex}, bq * vec2(17.0, 6.0)).rgb;
+    for (int i = 0; i < 8; i++) { vec4 P = ${P}[i], R = ${R}[i]; if (R.y < 0.01) continue;
+      if (R.x > 2.5) { vec2 q = vec2(${poz}.x - P.x, P.y - ${poz}.y) / P.w; if (abs(${poz}.z - P.z) > 0.06 || abs(q.x) > 12.0 || q.y < -4.0 || q.y > 36.0) continue;
+        float s = R.z * 6.283, st = R.z > 0.5 ? 1.0 : -1.0, dr = texture2D(${tex}, bq * vec2(61.0, 37.0) + R.z).g, k = 0.0, roz = 0.0;
+        if (R.w < 1.5) { float L = 14.0 + 16.0 * fract(R.z * 7.3), t = clamp(q.y / L, 0.0, 1.0), cx = (sin(q.y * 0.42 + s) - sin(s)) * 0.6 + st * t * 1.3, hw = mix(0.85, 0.5, t) * (0.65 + 0.7 * dr) + 0.4 * smoothstep(0.86, 0.97, t);
+          k = smoothstep(hw, hw * 0.55, abs(q.x - cx)) * smoothstep(-0.5, 0.0, q.y) * smoothstep(L + 0.5, L - 0.2, q.y); k = max(k, smoothstep(1.25, 0.8, length(q * vec2(1.0, 1.35)) + (dr - 0.5) * 0.5));
+          roz = smoothstep(1.0, 0.1, length((q - vec2(st * 3.4, L * 0.35)) / vec2(4.2, 1.9))) * smoothstep(0.3, 0.75, dr) * 0.6;
+          vec3 sw = vec3(0.27, 0.008, 0.006), sch = vec3(0.085, 0.004, 0.004); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.85, 0.3, 0.26) + vec3(0.04, 0.0, 0.0), roz * R.y);
+          diffuseColor.rgb = mix(diffuseColor.rgb, mix(sch, sw, smoothstep(0.45, 0.95, k)), smoothstep(0.05, 0.5, k) * 0.93 * R.y); ${kr} = max(${kr}, k * R.y);
+        } else { for (int j = 0; j < 6; j++) { float fj = float(j), h1 = fract(sin(fj * 12.99 + s * 7.7) * 437.58), h2 = fract(sin(fj * 78.23 + s * 3.1) * 915.71), h3 = fract(sin(fj * 39.35 + s * 5.3) * 271.13); vec2 d = q - vec2((h1 - 0.5) * 1.7, h2 * 2.4 - 0.6); float r = 0.07 + 0.17 * h3 * h3; d.y *= 0.8;
+            k = max(k, smoothstep(r * 1.5, r * 0.45, length(d) + (dr - 0.5) * r * 0.7) * (0.65 + 0.35 * h1)); }
+          roz = smoothstep(1.0, 0.0, length((q - vec2(st * 0.3, 0.3)) / vec2(0.8, 0.34))) * smoothstep(0.35, 0.8, dr * 0.6 + b2.r * 0.4) * 0.5; float kk = max(k, roz);
+          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.5, 0.07, 0.06) + vec3(0.075, 0.004, 0.003), kk * 0.88 * R.y); }
+        continue; }
+      vec3 dq = (${poz} - P.xyz) / vec3(P.w, P.w * 1.55, P.w); float dd = length(dq); if (dd > 1.6) continue;
+      float szum = (b1.r - 0.5) * 0.9 + (b2.g - 0.5) * 0.45, m = smoothstep(1.0, 0.3, dd + szum) * R.y, jad = smoothstep(0.6, 0.1, dd + szum * 1.3) * R.y; // smuga i ciemniejszy środek
+      vec3 tr = diffuseColor.rgb * vec3(0.3, 0.44, 0.13) + vec3(0.016, 0.034, 0.004), bl = diffuseColor.rgb * vec3(0.22, 0.18, 0.13) + vec3(0.085, 0.056, 0.032) * (0.7 + 0.6 * b2.b), pi = diffuseColor.rgb * 0.3 + vec3(0.46, 0.35, 0.21) * (0.75 + 0.35 * b2.b);
+      vec3 kp = R.x < 0.5 ? mix(tr, tr * 0.62, jad * 0.7) : R.x < 1.5 ? bl : pi; diffuseColor.rgb = mix(diffuseColor.rgb, kp, m * (R.x < 0.5 ? 0.82 : 0.92)); if (R.x > 0.5) ${bl} = max(${bl}, m); } }`;
 
 export type RodzajTkaniny = "koszulka" | "spodenki" | "getry";
 
@@ -144,7 +159,7 @@ float tkBl = 0.0, tkPot = 0.0;
   // błoto: brąz, przebija kolor stroju na brzegach
   diffuseColor.rgb *= 1.0 - uTkBrud * 0.18 * bm.b * nisko; // szarzenie od kurzu
   // 2.2.0: zabrudzenia w miejscu kontaktu z podłożem (ui/zabrudzenia3d): środek i promień w spoczynku modelu; rodzaj 0 trawa, 1 błoto, 2 piasek; smuga dłuższa wzdłuż ciała
-  ${GLSL_PLAMA("vTkPoz", "uTkBrudTex", "uTkPlamy", "uTkPlamyR", "tkBl")}
+  float tkKr = 0.0; ${GLSL_PLAMA("vTkPoz", "uTkBrudTex", "uTkPlamy", "uTkPlamyR", "tkBl", "tkKr")}
   // mokry materiał: ciemniejszy i bardziej nasycony (woda wypełnia splot)
   diffuseColor.rgb = mix(diffuseColor.rgb, pow(diffuseColor.rgb, vec3(1.25)) * 0.78, uTkMokro);
   // 2.1.20 (sesja 5, pkt 31): pot koszulki — ciemniejsze, wilgotne plamy na mostku, wzdłuż kręgosłupa i pod pachami; rośnie z minutą
@@ -197,7 +212,7 @@ ${f4 ? GLSL_FALDY_4K : `{
     // mora: okluzja splotu (ORM.r) też wygaszana z odległością
     sh.fragmentShader = sh.fragmentShader.replace("#include <aomap_fragment>", THREE.ShaderChunk.aomap_fragment.replace(/aoMapIntensity/g, "(aoMapIntensity * tkBlisko)") + (f4 ? "\n{ float tkC = mix(1.0, smoothstep(-0.05, 0.62, tkBruzda), 0.75); reflectedLight.indirectDiffuse *= tkC; reflectedLight.directDiffuse *= mix(1.0, tkC, 0.55); }" : ""));
   };
-  m.customProgramCacheKey = () => poprzKlucz() + "|tk10-" + rodzaj;
+  m.customProgramCacheKey = () => poprzKlucz() + "|tk12-" + rodzaj;
   m.needsUpdate = true;
   ustawSponsora(m, o.sponsor); ustawStanStroju(m, o);
 }
@@ -207,11 +222,11 @@ export const PLAM = 8;
 /** 2.2.0: plama w miejscu kontaktu na jednym materiale stroju — ponowny kontakt w tym samym miejscu ją wzmacnia. */
 /** Wspólna tekstura brudu — stroje i ciało (brudCiala3d). */
 export const teksturaBrudu = (): THREE.Texture => tekstura("brud", TK_BRUD, 1);
-export interface Plama { x: number; y: number; z: number; r: number; rodzaj: 0 | 1 | 2 | 3; sila: number }
+export interface Plama { x: number; y: number; z: number; r: number; rodzaj: 0 | 1 | 2 | 3; sila: number; /** krew: ziarno kształtu 0..1 i 1 — strużka na skórze, 2 — krople na stroju */ ziarno?: number; ksztalt?: 1 | 2 }
 export const nowePlamy = () => ({ plamy: { value: Array.from({ length: PLAM }, () => new THREE.Vector4(0, -9, 0, 0.1)) }, plamyR: { value: Array.from({ length: PLAM }, () => new THREE.Vector4()) } });
 export function wstawPlame(P: THREE.Vector4[], R: THREE.Vector4[], p: Plama): void {
-  let i = P.findIndex((q, j) => R[j].y > 0 && (R[j].x > 2.5) === (p.rodzaj === 3) && Math.abs(q.x - p.x) + Math.abs(q.y - p.y) + Math.abs(q.z - p.z) < 0.06);
-  if (i < 0) { i = 0; const w = (r: THREE.Vector4) => r.y + (r.x > 2.5 ? 1 : 0); /* krwi nie wypiera zwykły brud */ for (let j = 1; j < PLAM; j++) if (w(R[j]) < w(R[i])) i = j; if (w(R[i]) > p.sila + (p.rodzaj === 3 ? 1 : 0)) return; P[i].set(p.x, p.y, p.z, p.r); R[i].set(p.rodzaj, 0, 0, 0); }
+  let i = P.findIndex((q, j) => R[j].y > 0 && R[j].x < 2.5 && p.rodzaj !== 3 && Math.abs(q.x - p.x) + Math.abs(q.y - p.y) + Math.abs(q.z - p.z) < 0.06);
+  if (i < 0) { i = 0; const w = (r: THREE.Vector4) => r.y + (r.x > 2.5 ? 1 : 0); /* krwi nie wypiera zwykły brud */ for (let j = 1; j < PLAM; j++) if (w(R[j]) < w(R[i])) i = j; if (w(R[i]) > p.sila + (p.rodzaj === 3 ? 1 : 0)) return; P[i].set(p.x, p.y, p.z, p.r); R[i].set(p.rodzaj, 0, p.ziarno ?? 0, p.ksztalt ?? 0); }
   R[i].x = Math.max(R[i].x, p.rodzaj); R[i].y = Math.min(1, R[i].y + p.sila * (1 - R[i].y * 0.6)); P[i].w = Math.min(p.r * 1.35, P[i].w + p.r * 0.03);
 }
 export function dodajPlame(m: THREE.Material | undefined, p: Plama): void { const t = (m?.userData as { tkanina?: StanTkaniny } | undefined)?.tkanina; if (t) wstawPlame(t.plamy.value, t.plamyR.value, p); }
