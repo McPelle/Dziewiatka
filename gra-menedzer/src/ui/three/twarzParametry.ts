@@ -134,9 +134,9 @@ const PRZECIWNE: Record<string, string> = { typ_okr: "typ_dl", typ_dl: "typ_okr"
 /** Cechy bryły spoza suwaków, stałe przez całe życie (z DNA): typ twarzy z domieszką drugiego, grzbiet i krzywizna nosa, łuk nadoczodołowy, otwarcie oczu, fałd powieki, łuk i wysunięcie warg, nierówność twarzy. */
 function cechyBryly(p: ParametryTwarzy): Record<string, number> {
   const K = p.plec === "K", R = losowe(hash32("bryla" + p.ziarno)), N = () => (R() + R() + R() + R() - 2) / 0.577, w: Record<string, number> = {}, tusza = (p.morfy.waga ?? 0) + Math.max(0, p.morfy.tusza ?? 0) * 0.5 - (p.morfy.chudy ?? 0) * 0.6;
-  const szansa = ([n, f]: [string, number]) => f * (n === "typ_okr" || n === "typ_grusz" ? clamp(1 + tusza * 1.6, 0.35, 2.6) : n === "typ_dl" || n === "typ_diam" || n === "typ_serce" ? clamp(1 - tusza * 1.1, 0.35, 1.9) : 1) * (K && (n === "typ_kwadr" || n === "typ_grusz") ? 0.35 : 1);
+    const szansa = ([n, f]: [string, number]) => f * (n === "typ_okr" || n === "typ_grusz" ? clamp(1 + tusza * 1.6, 0.35, 2.6) * (p.sport ? 0.5 : 1) : n === "typ_dl" || n === "typ_diam" || n === "typ_serce" ? clamp(1 - tusza * 1.1, 0.35, 1.9) : 1) * (K && (n === "typ_kwadr" || n === "typ_grusz") ? 0.35 : 1);
   const wybierz = (L: [string, number][], r: number) => { const S = L.map(szansa); let x = r * S.reduce((a, b) => a + b, 0); for (let i = 0; i < L.length; i++) { x -= S[i]; if (x <= 0) return L[i][0]; } return ""; };
-  const mlody = 0.55 + 0.45 * ss(12, 19, p.wiek), sila = (K ? 0.6 : 1) * mlody, t1 = wybierz(TYPY_TWARZY, R()), s1 = clamp(0.86 + 0.2 * N(), 0.5, 1.2) * sila, t2 = wybierz(TYPY_TWARZY.filter(([n]) => n !== t1 && !(PRZECIWNE[t1] ?? "").includes(n || "-")), R()), s2 = R() * (t1 ? 0.35 : 0.3) * sila;
+  const mlody = 0.55 + 0.45 * ss(12, 19, p.wiek), sila = (K ? 0.6 : 1) * mlody, t1 = wybierz(TYPY_TWARZY, R()), s1 = clamp(0.86 + 0.2 * N(), 0.5, 1.2) * sila * (p.sport && (t1 === "typ_okr" || t1 === "typ_grusz") ? 0.7 : 1), t2 = wybierz(TYPY_TWARZY.filter(([n]) => n !== t1 && !(PRZECIWNE[t1] ?? "").includes(n || "-")), R()), s2 = R() * (t1 ? 0.35 : 0.3) * sila;
   if (t1) w[t1] = s1; if (t2) w[t2] = s2;
   w.nos_grzb = clamp(N() * (K ? 0.3 : 0.5) - (K ? 0.05 : 0), K ? -0.55 : -1, 1.1); /* kobieta: wąski grzbiet daje już morf płci — razem z nim nos robił się „strzałką” */ const krzywy = N(); w.nos_krzywy = p.blizna === 3 ? (krzywy < 0 ? -1 : 1) * clamp(0.6 + Math.abs(krzywy) * 0.3, 0, 1.1) : clamp(krzywy * (R() < 0.25 ? 0.55 : 0.2), -0.9, 0.9);
   w.luk_brwi = clamp(N() * 0.42 - (K ? 0.6 : 0.12), -1, 0.9); w.powieka_fald = clamp(N() * 0.5 + ss(42, 75, p.wiek) * 0.6 + (p.morfy.azja ?? 0) * 0.4, -0.9, 1.2); w.powieki4k = clamp(1 + N() * 0.22 - (K ? 0.1 : 0) - ss(50, 85, p.wiek) * 0.45, 0.35, 1.5);
@@ -153,6 +153,7 @@ export function wyrazistaTwarz(p: ParametryTwarzy, wzorzec: boolean): ParametryT
   for (const n of ["usta_gorna", "usta_dolna"]) if (morfy[n] < -0.8) morfy[n] = -0.8 + (morfy[n] + 0.8) * 0.3; // węższych warg nie ma
   if (!wzorzec && morfy.nos_szer > 0.3 && morfy.nos_skrzydla > 0) morfy.nos_skrzydla *= Math.max(0.25, 1 - (morfy.nos_szer - 0.3) * 1.5); // szeroki grzbiet i szerokie skrzydełka naraz: nos bez kształtu
   if (!wzorzec) { morfy.nos_garb = Math.min(morfy.nos_garb, 0.5); morfy.nos_skrzydla = Math.max(morfy.nos_skrzydla, -0.5); morfy.nos_dol = Math.max(morfy.nos_dol, -0.36); } // garbek przy bardzo wąskich skrzydełkach albo opadającym czubku: nos z załamaniem w połowie i ostrą bruzdą
+  morfy.nos_skrzydla = Math.max(morfy.nos_skrzydla ?? 0, -0.5, -0.72 - Math.min(0, morfy.nos_szer ?? 0)); morfy.nos_garb = Math.min(morfy.nos_garb ?? 0, 0.62); // wąski nos i wąskie skrzydełka naraz: od przodu robiła się z niego strzałka
   // kobiety: mniejszy i węższy nos, pełniejsze usta, większe oczy, niższe czoło, węższa żuchwa — rysy z DNA zostają, środek przesunięty
   if (K) { for (const [n, d] of KOBIECE) if (morfy[n] != null) morfy[n] = clamp(morfy[n] + d, n === "nos_szer" ? -0.55 : -0.95, 0.95); for (const [n, a, b] of [["nos_czubek", -0.7, 0.22], ["nos_wysun", -0.6, 0.3], ["usta_dolna", -0.7, 0.45], ["usta_gorna", -0.6, 0.55]] as const) if (morfy[n] != null) morfy[n] = clamp(morfy[n], a, b); /* czubek nosa i wargi ma już pełne sam morf płci */ if (morfy.rzezba != null) morfy.rzezba *= 0.35; }
   if (!wzorzec) { Object.assign(morfy, cechyBryly(p)); /* szeroki grzbiet przy wąskich skrzydełkach i czubku: nos robił się prostym klockiem — grzbiet najwyżej tak szeroki, jak pozwala dół nosa */ if (morfy.nos_grzb > 0) morfy.nos_grzb = Math.min(morfy.nos_grzb, clamp(0.42 + 0.7 * ((morfy.nos_skrzydla ?? 0) + (morfy.nos_szer ?? 0)) , 0.05, 0.9)); } else morfy.powieki4k = 1;
@@ -176,7 +177,7 @@ export interface ParametryTwarzy {
   wersja: number;
   plec: "M" | "K";
   /** fryzura z kart włosów 3D (wlosy/karty.ts, StylKart) albo null — tylko malowana na skórze */
-  fryzura3d: string | null;
+  fryzura3d: string | null; /** 2.2.0: zawodnik albo sędzia — szczupła twarz sportowca */ sport?: boolean;
   wiek: number;
   morfy: Record<string, number>; // wszystkie wagi (tożsamość + wiek + pochodzenie + mimika)
   skora: [number, number, number]; // sRGB 0..1
@@ -248,7 +249,7 @@ export function morfyMimiki(st: StylMimiki, e: EmocjaTwarzy, mrug = 0): Record<s
   return w;
 }
 
-const WERSJA = 20; // 20 (2.2.0): naturalne nasycenie włosów, oczy osłonięte powieką; 19 (2.2.0): awatar z tej samej postaci 3D co na boisku (obraz3d/portret.ts); 18 (2.2.0): portret z tymi samymi rysami, brwiami i barwami co postać 3D (AW1); 17 (2.1.13): opaska na włosy jako pas materiału (włosy spod opaski), kolor z kreatora; 16 (2.0.0): edytor wyglądu (nadpisania na DNA), stres i ślady kariery, okulary z genu wzroku, wzór siwienia; 15: 15: karnacja wg narodowości/pochodzenia (engine/karnacja.ts — Polacy bez ciemnej karnacji); 14: fryzury z kart włosów generowanych na skórze głowy (wlosy/karty.ts) — undercut, warkocz, kok, loki…; 13: 13: styl w czasie (fryzura i zarost etapami życia), tusza z wiekiem, siwa broda bez „kropek”, oczy; 12: 12: rękawy koszulki portretu jak w meczu (malujRekawy + wlaczRekawy); 11: generator starzenia (engine/generatorStarzenia); 10: 10: wyraźniejszy zarost kilkudniowy i wąsy; 9: koszulka 3D z kołnierzem (szyja w kołnierzu), wybory z kreatora (kolor włosów, zarost); 8: studio graficzne
+const WERSJA = 21; // 21 (2.2.0): szczupła twarz sportowców; 20 (2.2.0): naturalne nasycenie włosów, oczy osłonięte powieką; 19 (2.2.0): awatar z tej samej postaci 3D co na boisku (obraz3d/portret.ts); 18 (2.2.0): portret z tymi samymi rysami, brwiami i barwami co postać 3D (AW1); 17 (2.1.13): opaska na włosy jako pas materiału (włosy spod opaski), kolor z kreatora; 16 (2.0.0): edytor wyglądu (nadpisania na DNA), stres i ślady kariery, okulary z genu wzroku, wzór siwienia; 15: 15: karnacja wg narodowości/pochodzenia (engine/karnacja.ts — Polacy bez ciemnej karnacji); 14: fryzury z kart włosów generowanych na skórze głowy (wlosy/karty.ts) — undercut, warkocz, kok, loki…; 13: 13: styl w czasie (fryzura i zarost etapami życia), tusza z wiekiem, siwa broda bez „kropek”, oczy; 12: 12: rękawy koszulki portretu jak w meczu (malujRekawy + wlaczRekawy); 11: generator starzenia (engine/generatorStarzenia); 10: 10: wyraźniejszy zarost kilkudniowy i wąsy; 9: koszulka 3D z kołnierzem (szyja w kołnierzu), wybory z kreatora (kolor włosów, zarost); 8: studio graficzne
 
 /** Cechy realnej osoby (Ekstraklasa – 2. Liga, trenerzy, kadry) z publicznych danych tekstowych — bez zdjęć; brak = undefined. */
 export function cechyRealne(o: Pick<OsobaTwarzy, "seed" | "realna">): CechyRealne | undefined {
@@ -373,6 +374,8 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
     morfy.szczeka = Math.min(morfy.szczeka, 0.05); morfy.broda_szer = Math.min(morfy.broda_szer, 0.05); morfy.glowa_szer = Math.min(morfy.glowa_szer, 0.1); morfy.policzki = Math.min(morfy.policzki, 0.15);
     morfy.glowa_kwadr = 0; morfy.broda_dl = clamp(morfy.broda_dl - 0.2, -0.6, 0.3); morfy.nos_szer = Math.min(morfy.nos_szer, 0.1); morfy.uszy_wiel = Math.min(morfy.uszy_wiel, 0);
   }
+  // 2.2.0: sportowiec ma szczupłą twarz (8–13% tkanki tłuszczowej) — pełne policzki tylko przy prawdziwej dużej wadze; bez tego szczupły piłkarz miewał okrągłą twarz dziecka
+  if ((gracz || rola === "sedzia") && !K) { const d = clamp(tuszaB ?? 0, 0, 0.6); morfy.tusza = Math.min(morfy.tusza, 0.12 + d * 0.6); morfy.waga = Math.min(morfy.waga, 0.18 + d * 0.6); morfy.policzki = Math.min(morfy.policzki, 0.2 + d * 0.3); morfy.glowa_okr = Math.min(morfy.glowa_okr ?? 0, 0.3); }
   // 2.0.0: suwaki z edytora (wartość bezwzględna morfu) + kształt głowy (przyrosty)
   if (W) {
     for (const [k, v] of Object.entries(W)) if (k.startsWith("m_") && Number.isFinite(v)) morfy[k.slice(2)] = clamp(v, -1, 1.2);
@@ -522,7 +525,7 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
   const mimPortret = { ...mimika, intensywnosc: mimika.intensywnosc * 0.7, neutralUsta: mimika.neutralUsta * 0.6, neutralBrwi: mimika.neutralBrwi * 0.6 };
   Object.assign(morfy, morfyMimiki(mimPortret, em));
   return {
-    wersja: WERSJA, plec, fryzura3d: fe && feAktywna ? (lysina > 0.3 || zakola > 0.45 ? null : fe.k) : fryzura3d(fryzura, lysina, zakola, Rf, { krecone: ciemna > 0.5 || ((h >>> 19) % 100) < 11, ciemna: ciemna > 0.5, wiek }), wiek, morfy, skora,
+    wersja: WERSJA, plec, sport: gracz || rola === "sedzia", fryzura3d: fe && feAktywna ? (lysina > 0.3 || zakola > 0.45 ? null : fe.k) : fryzura3d(fryzura, lysina, zakola, Rf, { krecone: ciemna > 0.5 || ((h >>> 19) % 100) < 11, ciemna: ciemna > 0.5, wiek }), wiek, morfy, skora,
     rumieniec: wj("rumieniec") ? clamp(W!.rumieniec, 0, 1) + S.skora.rumien + tradzik * 0.3 : 0.2 + R3() * 0.6 * jasna + S.skora.rumien + tradzik * 0.3, opalenizna: wj("opalenizna") ? W!.opalenizna : opalenizna, piegi: wj("piegi") ? clamp(W!.piegi, 0, 1) * (1 - ss(40, 65, wiek) * 0.5) : piegi, pieprzyki, blizna, plamy, zmarszczki, wory, oczy,
     tatuaze: znane?.tatuaze ? clamp(Math.round(znane.tatuaze), 0, 2) : tatW, ...(tatW ? { tatuazZiarno: wj("tatuazWzor") ? (dna ^ Math.imul(Math.round(W!.tatuazWzor) + 1, 0x2f6b9a1d)) >>> 0 : dna, tatuazBlakniecie: wyblakniecieTatuazu(wiek, wj("tatuazWiek") ? W!.tatuazWiek : 19) } : {}),
     wzorSiwienia: S.wzorSiwienia,

@@ -87,3 +87,11 @@ Krótko: jak to wygląda naprawdę, zanim powstanie w grze. Własne słowa, bez 
 - **Okulary:** szkło ok. 50 mm szerokości, mostek ok. 18 mm, oprawka z tworzywa ok. 2 mm, metalowa ok. 1 mm; szkło węższe u dołu i ścięte od strony nosa (?).
 - **Prewencja:** przezroczysta tarcza ok. 0,56 × 0,98 m trzymana pionowo przed lewą stroną ciała na przedramieniu, pałka w prawej garści, w kasku ciemna wyściółka między skorupą i głową, szyba sięga pod brodę (?).
 - **W grze:** `twarzParametry.barwaWlosow3D`, `twarzMeczu/oslonaOka.ts`, `twarz3d.zbudujOkulary`, `rynsztunek3d.ts`.
+
+## Twarz w świetle dziennym — porównanie z portretami (30.12.2026)
+Zdjęcia CC0 ze StockSnap (tylko do porównania, nie ma ich w repo): młody mężczyzna w słońcu, mężczyzna o ciemnej karnacji w świetle rozproszonym, mężczyzna z pełną brodą, profil w świetle z boku.
+- Usta: kąciki na jednej wysokości, linia ust cienka i miękka; spód górnej wargi w słońcu ciemniejszy, ale nadal czerwony (światło odbite od dolnej wargi).
+- Oczy: w słońcu przymrużone, tęczówka ciemna, białko przygaszone cieniem powieki; blik mały albo niewidoczny.
+- Skóra: odblask na nosie i czole szeroki i miękki, nie kreska. Szorstkość skóry 0,45–0,6 — liczby orientacyjne „?”.
+- Włosy strzyżone maszynką: zarys gęsty od pierwszych 2–5 mm, prześwituje skóra głowy, kolor szarobrązowy, nie czarny.
+- Krótka broda: rzadsza na policzkach, przerwa pośrodku wąsów (rynienka), pasemka jaśniejsze i ciemniejsze.

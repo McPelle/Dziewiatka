@@ -106,6 +106,12 @@ Zrzuty powstają na rysowaniu programowym, więc pokazują wygląd. Płynność 
 
 **Twarz spokojna, zarost, nos, ucho (30.12.2026, uwagi do arkuszy 08 i 09).** Grymas „jeden kącik wyżej” robiło przechylenie głowy 3–5° w pozie stojącej, nie usta (kąciki różnią się w głowie najwyżej o 0,3 mm) — głowa stoi teraz prosto do ok. 1,5° i u każdego trochę inaczej (`pilkarzModel.prostujGlowe`). Jasny zarost to osobne jasne włoski na skórze, bez musztardowej plamy (`twarzSkora4k.jasnyZarost`). Garb i skrzydełka nosa w ludzkich granicach, bez załamania i bruzdy. Tuż nad uchem i za nim zostaje krótka farba — pojedyncze karty wyglądały tam jak czarne kreski (`karty.odUcha`). Sprawdzanie: `arkusz3d.mjs twarze … --osoby 43,44 --usta 1 --glowa 1`.
 
+**Porównanie z prawdziwymi portretami (30.12.2026).** Trzy różnice wzięte z natury: linia ust miękka (spód górnej wargi dostaje różowe światło od dolnej, `twarzModelu`), wąsy rzadsze w rynience pod nosem i u każdego inne, włosy strzyżone maszynką gęste od pierwszych milimetrów (sam zarys z farby, bez czarnych kresek kart — `karty.kartyWlosow`, `maszynka`). Do tego: nos i czoło z miękkim odblaskiem suchej skóry (szorstkość 0,47–0,62), blik w oku ok. 1 mm, broda i wąsy z jasnych i ciemnych pasemek, włosy czesane w górę i na bok rosną tak od samej linii czoła (koniec jasnego szwu nad czołem), matowe dredy z włókien o tym samym kształcie na każdym planie, jasne włosy bez szarych i seledynowych łat w cieniu, szczupła twarz sportowców (`ParametryTwarzy.sport`), wąski nos bez „strzałki”.
+
+**Skóra i rzeczy na głowie w tej samej klatce (30.12.2026).** three liczy macierze szkieletu przed hakiem, w którym ustawiamy pozę: skóra była o klatkę starsza od włosów, plastra i opaski (w awatarach i podglądach do 1 mm — plaster chował się w nosie). Hak odświeża szkielet od razu (`pilkarzModel`, haczyk miksera). Sprawdzanie: `twarze … --kosc 1`, `--plasterDbg 1`.
+
+**Te same osoby co w meczu, w 2 minuty.** `arkusz22.mjs … --tylko-dane 1` zapisuje osoby z meczu do `osoby.json`, a `arkusz3d.mjs twarze … --dane osoby.json` rysuje ich twarze.
+
 **WebGPU.** Twarz i włosy 4K celowo nie mają portu: scena z taką postacią zostaje na WebGL i wygląda wszędzie tak samo (`renderer/zgodnosc.ts`).
 
 Narzędzia: `scripts/grafika4k/arkusz3d.mjs` (arkusze butów, twarzy, osób i `kolorSkory`, ok. 30–60 s), `postac360.mjs` (zbliżenia postaci z każdej strony), `zrzuty.mjs`, `sesja.mjs`, `oczy.ts`, `podobienstwo.ts`, `sprawdz_laty.mjs` (czy łatki nowego silnika nakładają się na bieżące `src/`).
