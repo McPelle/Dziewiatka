@@ -9,9 +9,9 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { BoiskoOsrodka, BudynekOsrodka, PlanOsrodka, RodzajSprzetu } from "../../../engine/osrodek/plan";
-import { siatkaNaBramke, type SiatkaBramki } from "../siatkaBramki";
+import { siatkaNaBramke, siatkaTreningowa, type SiatkaBramki } from "../siatkaBramki";
 
-export interface OpcjeSceny { lekka: boolean; noc: boolean; zima: boolean; snieg: boolean; kolory: [string, string]; skrot: string; herb?: string }
+export interface OpcjeSceny { lekka: boolean; noc: boolean; zima: boolean; snieg: boolean; kolory: [string, string]; skrot: string; herb?: string; /** siatka klubu — z niej siatki treningowe */ siatka?: SiatkaBramki }
 export interface ScenaOsrodka { grupa: THREE.Group; aktualizuj: (t: number, dt: number, cam: THREE.Camera) => void; srodek: THREE.Vector3; promien: number; glowne: THREE.Vector3; budynek: THREE.Vector3; zwolnij: () => void }
 
 const fnvLos = (t: string) => { let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); h >>>= 0; return () => { h = Math.imul(h ^ (h >>> 15), 2246822519) >>> 0; h = Math.imul(h ^ (h >>> 13), 3266489917) >>> 0; h ^= h >>> 16; return (h >>> 0) / 4294967296; }; };
@@ -109,7 +109,7 @@ export function zbudujOsrodek(p: PlanOsrodka, o: OpcjeSceny): ScenaOsrodka {
   }
   // ——— boiska ———
   const texB: THREE.Texture[] = [];
-  const siatkaTr = (b: BoiskoOsrodka): SiatkaBramki | null => !b.siatki ? null : b.bramki === "rury" ? { wzor: "kwadrat", kolor: "232,232,226", grubosc: 1.4, napiecie: "szpilki", glebGora: 0.4, glebDol: 1.4, wysiegniki: "brak", sprana: 0.5 }
+  const siatkaTr = (b: BoiskoOsrodka): SiatkaBramki | null => !b.siatki ? null : o.siatka ? { ...siatkaTreningowa(o.siatka, b.bramki === "rury" ? "rury" : b.id === "A" || b.id === "g" ? "glowne" : "boczne", p.szczebel === "elita"), ...(b.bramki === "pelne" || b.bramki === "rury" ? {} : { glebDol: 1.2 }), ...(o.lekka ? { wysiegniki: "brak" as const } : {}) } : b.bramki === "rury" ? { wzor: "kwadrat", kolor: "232,232,226", grubosc: 1.4, napiecie: "szpilki", glebGora: 0.4, glebDol: 1.4, wysiegniki: "brak", sprana: 0.5 }
     : p.szczebel === "elita" && b.id === "A" ? { wzor: "heks", kolor: "250,250,248", grubosc: 2, napiecie: "box", glebGora: 2, glebDol: 2, wysiegniki: "stelaz" }
     : { wzor: "kwadrat", kolor: "250,250,248", grubosc: 1.6, napiecie: "trapez", glebGora: 0.8, glebDol: b.bramki === "pelne" ? 1.8 : 1.2, wysiegniki: o.lekka ? "brak" : "rury" };
   const matBramki = M.biel;

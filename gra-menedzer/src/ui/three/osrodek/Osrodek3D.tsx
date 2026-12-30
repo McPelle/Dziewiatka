@@ -14,6 +14,7 @@ import { planPogodySwiatla, swiatloMenu } from "../pogodaSwiatlo";
 import { dataGry } from "../../../engine/extranet";
 import { ziarnoPogody } from "../../../engine/generatorPogody";
 import { zbudujOsrodek } from "./scenaOsrodka";
+import { siatkaDlaStadionu } from "../siatkaBramki";
 import { st } from "../../styl";
 import { LegendaOsrodka } from "../../osrodek/LegendaOsrodka";
 import { startujScene } from "../renderer/scenaZywa";
@@ -56,7 +57,7 @@ export function Osrodek3D({ s, klub, wysokosc }: { s: StanGry | null; klub: Klub
       scena.add(new THREE.HemisphereLight(0xe6f2ff, 0x4a5a35, noc ? 0.5 : 0.95)); const sl = new THREE.DirectionalLight(0xfff2dd, noc ? 0.35 : 2.2); sl.position.set(-90, 140, 70); scena.add(sl);
     }
     if (scena.fog instanceof THREE.Fog) scena.fog.far = Math.max(scena.fog.far, 900);
-    const sc = zbudujOsrodek(plan, { lekka, noc, zima, snieg, kolory: barwy, skrot: klub.nazwa });
+    const sc = zbudujOsrodek(plan, { lekka, noc, zima, snieg, kolory: barwy, skrot: klub.nazwa, siatka: siatkaDlaStadionu(s, klub) });
     if (lekka) uproscMaterialy(sc.grupa);
     scena.add(sc.grupa);
     // ——— kamera: orbita, przeciąganie, szczypanie, ujęcia ———

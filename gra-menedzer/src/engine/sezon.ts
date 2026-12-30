@@ -2084,7 +2084,7 @@ function tydzien(s: StanGry) {
   }
   // Aktywacja KLAUZULI WYKUPU Twojego zawodnika przez bogatszy/wyżej grający klub — klub nie może zablokować.
   if (oknoOtwarte(s) && szansa(0.16) && moj.zawodnicy.length > 15) {
-    const zKl = moj.zawodnicy.map((id) => s.zawodnicy[id]).filter((z) => z.klauzula && !z.macierzysty && z.id !== s.karieraZawodnika?.zawodnikId); // 2.0.2: odstępne zawodnika kariery to oferta w engine/kontrakty (decyduje gracz), nie przymusowy transfer
+    const zKl = moj.zawodnicy.map((id) => s.zawodnicy[id]).filter((z) => z.klauzula && !z.macierzysty && !z.przyszlyKlub && z.id !== s.karieraZawodnika?.zawodnikId); // 2.0.2: odstępne zawodnika kariery to oferta w engine/kontrakty (decyduje gracz), nie przymusowy transfer
     if (zKl.length) {
       const zz = s.zawodnicy[wybierz(zKl.map((z) => z.id))];
       const kwota = zz.klauzula!;
@@ -5200,6 +5200,7 @@ export function przyjmijOferte(s: StanGry, idx: number): string | null {
   if (!z || z.klubId !== moj.id || !moj.zawodnicy.includes(z.id)) { s.oferty.splice(idx, 1); return "Oferta nieaktualna — zawodnik nie jest już w Twoim klubie."; }
   if (!oknoOtwarte(s)) return "Okno transferowe jest zamknięte — sprzedaż możliwa w następnym oknie.";
   if (z.macierzysty) return `${z.nazwisko} jest u Was na wypożyczeniu — nie możesz go sprzedać.`;
+  if (z.przyszlyKlub) return `${z.nazwisko} podpisał już umowę wstępną z innym klubem — latem odejdzie za darmo, sprzedać go już nie można.`; // 2.1.28
   { const bp = blokadaOdejsciaPolaka(s, moj.id, z); if (bp) return `⛔ ${bp} Najpierw pozyskaj innego zawodnika z polskim obywatelstwem.`; } // B3: VIII/124 § 35 ust. 8 — jak kluby AI
   const ulubiony = ulubieniecTrybun(s, z, moj.id); // wychowanek-ulubieniec → sprzedaż rozgniewa trybuny
   const kupiec = s.kluby[o.klubId];

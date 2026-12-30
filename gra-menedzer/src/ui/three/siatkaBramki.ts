@@ -28,6 +28,15 @@ export function siatkaDlaStadionu(s: StanGry | null, klub: Klub): SiatkaBramki {
   try { return zeSpecyfikacji(siatkaNaStadionie(s, klub.id, klub)); } catch { return { wzor: "kwadrat", kolor: "250,250,248", grubosc: 2 }; }
 }
 
+/** Siatka boiska treningowego z siatki klubu (wzór i kolor te same): „glowne” w elicie — identyczna jak na stadionie; „boczne” — starsza,
+ *  bardziej sprana, na trapezie; „rury” — bramki z rur, siatka na szpilkach. 2.1.28: przywrócona (opis w scripts/stadion-baza/README.md). */
+export function siatkaTreningowa(sk: SiatkaBramki, boisko: "glowne" | "boczne" | "rury", elita = false): SiatkaBramki {
+  const spr = sk.sprana ?? 0;
+  if (boisko === "glowne" && elita) return { ...sk };
+  if (boisko === "rury") return { ...sk, grubosc: Math.min(sk.grubosc, 1.5), napiecie: "szpilki", glebGora: 0.4, glebDol: 1.4, wysiegniki: "brak", sprana: Math.max(0.5, Math.min(1, spr + 0.35)) };
+  return { ...sk, grubosc: Math.min(sk.grubosc, 1.8), napiecie: "trapez", glebGora: 0.8, glebDol: 1.8, wysiegniki: "rury", sprana: Math.min(1, spr + (boisko === "glowne" ? 0.1 : 0.25)) };
+}
+
 /** Dawne API (los + szczebel + kolor klubu) — zostawione dla zgodności (np. baza treningowa, narzędzia). */
 export function siatkaStadionu(los: () => number, poziom: number, kolorKlubu: string): SiatkaBramki {
   const r = los();
