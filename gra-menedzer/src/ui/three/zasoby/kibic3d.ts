@@ -6,7 +6,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { GLSL_STARZENIE_KIBICA } from "../../../engine/generatorStarzenia/tlo"; // generator starzenia: tłum — siwizna i łysina z wieku z DNA
-import { GLSL_DOL_KIBICA, GLSL_UBIOR, GLSL_UBIOR_DEKL, U_UBIOR, uniformyBarw } from "./ubiorKibicow";
+import { GLSL_LOS_MIEJSCA, GLSL_DOL_KIBICA, GLSL_UBIOR, GLSL_UBIOR_DEKL, GLSL_WARSTWY, U_UBIOR, uniformyBarw } from "./ubiorKibicow";
 import { KIBIC4K_DANE, KIBIC4K_GLOWA, KIBIC4K_N, KIBIC4K_T } from "./kibic4kDane"; // 2.1.20 (sesja 5): kibic z modelu postaci 4K // koszulka/kurtka/szalik/czapka — jak sylwetki z atlasu
 
 type V3 = [number, number, number];
@@ -131,6 +131,7 @@ export function materialKibica3D(U: Record<string, { value: number }>, barwy: Re
 // aPG (próg + sektor gości), aDna, aP1, aN1, aP2, aN2, aCzL (część + położenie w części), aKurtka = 15
 attribute vec2 aPG; attribute vec4 aDna; attribute vec3 aP1; attribute vec3 aN1; attribute vec3 aP2; attribute vec3 aN2; attribute vec3 aCzL; attribute vec3 aKurtka;
 ${GLSL_STARZENIE_KIBICA}
+${GLSL_LOS_MIEJSCA}
 #define aProg aPG.x
 #define aGosc mod(aPG.y, 2.0)
 #define aKob step(1.5, mod(aPG.y, 4.0)) // 2.2.0: płeć osoby z DNA (aPG.y = sektor gości + 2 × kobieta + 4 × trzyma flagę na kiju)
@@ -152,7 +153,7 @@ vYl = transformed.y; vBok = (aCzL.x - 4.0) * 0.5; vKob = aKob; // bok głowy (oc
 // 2.2.0: czapka ma grubość materiału — wierzchołki głowy w strefie czapki odsunięte (włosy są pod nią, niżej tylko z boków i z tyłu);
 // szalik — zwój na szyi i karku. Te same progi z DNA co kolory we fragmencie
 #ifdef USE_INSTANCING
-{ vec4 wpD = modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0); vDna = fract(sin(dot(floor(wpD.xz * 2.0), vec2(12.9898, 78.233)) + ind * 78.1 + aDna.w * 37.7) * 43758.5453); // 2.2.0: też z DNA osoby — sąsiedzi z jednej kratki 0,5 m mieli te same włosy, karnację i spodnie
+{ vec4 wpD = modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0); vDna = losMiejsca(wpD.xz, ind, aDna.w); // 2.2.0: też z DNA osoby — sąsiedzi z jednej kratki 0,5 m mieli te same włosy, karnację i spodnie
   float zimV = step(fract(ind * 7.31 + 0.13), uCzapki), daszV = (1.0 - zimV) * step(fract(vDna * 13.7 + 0.31), uLato > 0.5 ? 0.32 : 0.1);
   // sylwetka: kobiety węższe w barkach i talii, dłuższe włosy; brzuch u części starszych; dziecko — większa głowa względem ciała
   float wkV = wiekKibica(ind), dlV = aKob * step(0.3, fract(ind * 23.1)); vec3 glP = mix(mix(vec3(${KIBIC4K_GLOWA[0]}), vec3(${KIBIC4K_GLOWA[1]}), wstal), vec3(${KIBIC4K_GLOWA[2]}), rece * wstal);
@@ -186,7 +187,7 @@ if (uLod > 0.0 && distance(wpK.xyz, cameraPosition) > uLod * (0.8 + 0.4 * aDna.x
 if (uBlisko > 0.0 && aKij < 0.5 && distance(wpK.xyz, cameraPosition) < uBlisko) transformed = vec3(0.0); // 2.2.0: najbliżsi — model zawodnika (kibiceZBliska)
 #endif`);
     sh.fragmentShader = sh.fragmentShader
-      .replace("#include <common>", "#include <common>\nuniform float uCienK; uniform float uNocWys3; uniform float uRozbl3; uniform float uLato; varying float vYw3; varying float vBok; varying float vKob;\nvarying float vInd; varying float vLat; varying float vGosc; flat varying float vCz; varying vec3 vNl; varying float vDna; varying float vYl; varying float vMlyn; varying vec3 vKurtka; varying vec2 vLok;\nvec3 lin(vec3 c) { return pow(c, vec3(2.2)); }\n" + GLSL_STARZENIE_KIBICA + GLSL_UBIOR_DEKL + GLSL_UBIOR + GLSL_DOL_KIBICA)
+      .replace("#include <common>", "#include <common>\nuniform float uCienK; uniform float uNocWys3; uniform float uRozbl3; uniform float uLato; varying float vYw3; varying float vBok; varying float vKob;\nvarying float vInd; varying float vLat; varying float vGosc; flat varying float vCz; varying vec3 vNl; varying float vDna; varying float vYl; varying float vMlyn; varying vec3 vKurtka; varying vec2 vLok;\nvec3 lin(vec3 c) { return pow(c, vec3(2.2)); }\n" + GLSL_STARZENIE_KIBICA + GLSL_UBIOR_DEKL + GLSL_UBIOR + GLSL_WARSTWY + GLSL_DOL_KIBICA)
       .replace("#include <color_fragment>", `#include <color_fragment>
 // wygląd z DNA miejsca
 float d1 = vDna, d2 = fract(vDna * 7.13 + vInd), d3 = fract(vDna * 13.7 + 0.31), d4 = fract(vInd * 5.9 + vDna * 3.1);
@@ -203,28 +204,19 @@ bool zimowa = czapkaKibica(vInd) > 0.5;
 bool czapka = zimowa || d3 < (uLato > 0.5 ? 0.32 : 0.1); // 2.1.27 (G58): latem na plaży czapki z daszkiem u ok. 1/3 (MODEL)
 vec3 kolCzapki = zimowa ? kolorCzapki(vInd, vGosc) : d3 < 0.05 ? barwa1(vGosc) : lin(vec3(0.12, 0.13, 0.15));
 float kurtka = kurtkaKibica(vInd, vMlyn), szal = szalikKibica(vInd, vMlyn);
-vec3 tulow = mix(vColor, vKurtka, kurtka) * (0.9 + 0.2 * d4);
+float oswK = 0.9 + 0.2 * d4; vec3 tulow = mix(vColor, vKurtka, kurtka) * oswK;
 vec3 spodnie = spodnieKibica(vInd, vDna, d4);
 vec3 buty = (uLato > 0.5 && d3 > 0.55) ? skora * 0.95 : butyKibica(vInd, vDna, d2); // 2.1.27 (G58): latem część w klapkach / boso (MODEL); kolory z ciągłej palety (ubiorKibicow)
 vec3 c = vColor; // góra: koszulka/kurtka (barwy klubu, sektor gości)
 if (vCz < 0.5) c = szal > 0.5 && vLok.y < 0.12 ? kolorSzalika(0.75, vGosc) * 0.92 : skora; // szyja owinięta szalikiem — jednolity zwój (prążki na kilku trójkątach szyi dawały poszarpane ciemne plamy pod brodą)
-else if (vCz < 1.05) c = tulow; // ramię (rękaw)
-else if (vCz < 1.2) c = kurtka > 0.5 ? tulow : skora; // przedramię: rękaw kurtki albo goła ręka w koszulce
+else if (vCz < 1.05) c = goraKibica(tulow, barwa1(vGosc) * oswK, barwa2(vGosc) * oswK, kurtka, vec2(0.45, vLok.y), vNl.z, 1.0, vInd, vDna); // ramię (rękaw)
+else if (vCz < 1.2) c = kurtka > 0.5 ? goraKibica(tulow, barwa1(vGosc), barwa2(vGosc), 1.0, vec2(0.45, vLok.y - 0.3), vNl.z, 1.0, vInd, vDna) : skora; // przedramię: rękaw kurtki albo goła ręka w koszulce
 else if (vCz < 1.5) { c = tulow; // tułów: koszulka/kurtka; szalik na szyi — pas u góry i u części zwisające końce
   float pas = step(0.4, vLok.y) * step(abs(vLok.x), 0.2), konce = step(0.5, fract(vInd * 2.31)) * step(abs(vLok.x - 0.12), 0.055) * step(-0.12, vLok.y) * step(0.3, vNl.z); // końce tylko z przodu
-  { // krój: szwy boczne, ściągacz u dołu, zamek i kieszenie kurtki, kaptur, nadruk na koszulce — ubranie nie jest gładką bryłą
-    float ax = abs(vLok.x), przod = step(0.25, vNl.z), kt = fract(vInd * 13.7 + 0.2);
-    c *= 1.0 - 0.22 * step(vLok.y, -0.46) * step(0.5, fract(vLok.x * 60.0)) - 0.12 * step(abs(vLok.y + 0.455), 0.006);
-    c *= 1.0 - 0.16 * step(abs(abs(vNl.x) - 0.965), 0.012);
-    if (kurtka > 0.5) { if (kt > 0.3) c = mix(c, c * 0.45 + 0.1, przod * step(ax, 0.011)); // zamek
-      c *= 1.0 - 0.3 * przod * step(abs(ax - 0.27), 0.012) * step(abs(vLok.y + 0.25), 0.09); // kieszenie
-      if (fract(vInd * 19.9) < 0.3) c *= 1.0 - 0.2 * step(0.86, fract(vLok.y * 7.0)); // pikowanie puchówki
-      if (kt < 0.45) c *= 1.0 - 0.28 * step(0.36, vLok.y) * step(vNl.z, -0.1); } // kaptur na karku
-    else { float n1 = fract(vInd * 47.1); vec3 jasny = dot(c, vec3(0.33)) > 0.4 ? vec3(0.03) : vec3(0.85);
-      if (n1 < 0.45) c = mix(c, jasny, przod * step(ax, 0.2) * step(abs(vLok.y - 0.14), 0.035) * step(0.25, fract(vLok.x * 14.0 + n1))); // napis na piersi (bez liter — z daleka nadruk)
-      else if (n1 < 0.6) c = mix(c, barwa2(vGosc), step(abs(vLok.y - 0.1), 0.07)); // pas w drugiej barwie
-      if (n1 < 0.7) c = mix(c, jasny, przod * step(length(vec2(vLok.x - 0.2, (vLok.y - 0.27) * 1.4)), 0.035)); // znak na sercu
-      c *= 1.0 - 0.25 * step(0.46, vLok.y); } } // kołnierzyk
+  c *= 1.0 - 0.22 * step(vLok.y, -0.46) * step(0.5, fract(vLok.x * 60.0)); c *= 1.0 - 0.16 * step(abs(abs(vNl.x) - 0.965), 0.012); // ściągacz, szwy boczne
+  c = goraKibica(c, barwa1(vGosc) * oswK, barwa2(vGosc) * oswK, kurtka, vLok, vNl.z, 0.0, vInd, vDna);
+  if (kurtka > 0.5 && fract(vInd * 13.7 + 0.2) < 0.45) c *= 1.0 - 0.28 * step(0.36, vLok.y) * step(vNl.z, -0.1); // kaptur na karku
+  c *= 1.0 - 0.2 * step(0.465, vLok.y);
   if (szal > 0.5 && max(pas, konce) > 0.5) c = kolorSzalika(pas > 0.5 ? vLok.x * 5.0 : vLok.y * 6.0, vGosc); }
 else if (vCz < 2.5) c = (uLato > 0.5 && d4 < 0.7 && vLok.y < 0.02) ? skora : spodnie; // 2.1.27 (G58): latem szorty — goła łydka poniżej kolana u ok. 70% (MODEL)
 else if (vCz < 3.5) c = buty;

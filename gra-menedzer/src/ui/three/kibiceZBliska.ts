@@ -13,7 +13,7 @@ import { klatkaRig } from "./pilkarzModel";
 import { animuj, stworzPostac, type Postac } from "./zawodnik3d";
 import { U_CIEN, type DaneMaterialuKibica } from "./zasoby/kibic3d";
 import { KIBIC_MODEL_INDEKSY } from "./zasoby/kibicModelDane";
-import { dolKibica, progKurtki, U_UBIOR } from "./zasoby/ubiorKibicow";
+import { dolKibica, GLSL_WARSTWY, losMiejsca, progKurtki, U_UBIOR } from "./zasoby/ubiorKibicow";
 
 /** od ilu pikseli wzrostu osoba na trybunie jest modelem zawodnika (niżej różnicy nie widać) i ilu najwyżej naraz */
 export const ZBLISKA = { px: 95, osob: 18, osobLekko: 7, wariantow: 18, wariantowLekko: 7 } as const;
@@ -22,7 +22,7 @@ const fr = (x: number) => x - Math.floor(x), krok = (g: number, x: number) => (x
 
 type Barwione = "gora" | "spodnie" | "buty" | null;
 interface Czesc { im: THREE.InstancedMesh; barwa: Barwione }
-interface Wariant { kobieta: boolean; kurtka: boolean; czapka: boolean; czesci: Czesc[]; macierze: THREE.InstancedBufferAttribute; morfy: THREE.DataTexture; barwy: Record<"gora" | "spodnie" | "buty", THREE.InstancedBufferAttribute>; n: number }
+interface Wariant { kobieta: boolean; kurtka: boolean; czapka: boolean; czesci: Czesc[]; macierze: THREE.InstancedBufferAttribute; morfy: THREE.DataTexture; barwy: Record<"gora" | "spodnie" | "buty", THREE.InstancedBufferAttribute>; n: number; os: THREE.InstancedBufferAttribute }
 interface Zrodlo { im: THREE.InstancedMesh; d: DaneMaterialuKibica; poz: Float32Array; box: THREE.Box3; stan: Map<number, [number, number]>; war: Int16Array }
 
 /** trójkątów włosów na osobę: gęste fryzury mają co drugą / trzecią kartę (karty zachodzą na siebie — sylwetka fryzury ta sama) */
@@ -68,11 +68,18 @@ const _n = new THREE.Vector3(), _o = new THREE.Vector3();
 const SIEDZISKO = { y: -0.0473, z: -0.0095 } as const;
 
 /** Materiał zawodnika + nocne światło trybuny (to samo co tłum: kibic3d uNocWys3 × uRozbl3). Kopia — materiały postaci bywają wspólne. */
-function materialNaTrybunie(m: THREE.Material, d: DaneMaterialuKibica, przygas: THREE.Color): THREE.Material {
+function materialNaTrybunie(m: THREE.Material, d: DaneMaterialuKibica, przygas: THREE.Color, gora = false): THREE.Material {
   const ud = m.userData; m.userData = {}; const k = m.clone(); m.userData = ud; k.userData = ud; { const c = (k as THREE.MeshStandardMaterial).color; if (c) c.setRGB(c.r * Math.sqrt(przygas.r), c.g * Math.sqrt(przygas.g), c.b * Math.sqrt(przygas.b)); } // pierwiastek: materiał postaci jest ciemniejszy od Lamberta tłumu
   k.onBeforeCompile = (s, r) => { m.onBeforeCompile(s, r); s.uniforms.uCienB = U_CIEN; s.uniforms.uNocWysB = d.uNocWys; s.uniforms.uRozblB = d.uRozbl;
-    s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nuniform float uCienB; uniform float uNocWysB; uniform float uRozblB;").replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * (uCienB + vec3(1.0, 0.96, 0.9) * uRozblB * uNocWysB * 0.9);"); };
-  const kl = m.customProgramCacheKey.bind(m); k.customProgramCacheKey = () => `${kl()}|trybuna`; return k;
+    s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nuniform float uCienB; uniform float uNocWysB; uniform float uRozblB;").replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * (uCienB + vec3(1.0, 0.96, 0.9) * uRozblB * uNocWysB * 0.9);");
+    if (!gora) return; for (const n of ["uKlub1", "uKlub2", "uGosc1", "uGosc2"]) s.uniforms[n + "B"] = d.barwy[n]; // warstwy ubioru z DNA — ten sam wzór co w bryle tłumu (ubiorKibicow.GLSL_WARSTWY)
+    s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nattribute vec4 aOs; varying vec4 vOs; varying vec3 vSp; varying float vPrz;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvOs = aOs; vSp = position; vPrz = normal.z;");
+    s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec4 vOs; varying vec3 vSp; varying float vPrz; uniform vec3 uKlub1B; uniform vec3 uKlub2B; uniform vec3 uGosc1B; uniform vec3 uGosc2B;\n${GLSL_WARSTWY}`)
+      .replace("#include <alphatest_fragment>", `#include <alphatest_fragment>
+#ifdef USE_COLOR
+{ float osB = (0.9 + 0.2 * fract(vOs.x * 5.9 + vOs.y * 3.1)) * 0.86, rekB = step(0.215, abs(vSp.x)); vec3 podst = max(vColor.rgb, vec3(0.004)), wz = goraKibica(podst, mix(uKlub1B, uGosc1B, vOs.w) * osB, mix(uKlub2B, uGosc2B, vOs.w) * osB, vOs.z, vec2(rekB > 0.5 ? 0.45 : vSp.x / 0.4, (vSp.y - 1.0) / 0.6 - 0.5), vPrz, rekB, vOs.x, vOs.y); diffuseColor.rgb = wz * dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)) / dot(podst, vec3(0.3, 0.6, 0.1)); } // jasnością (nie kanałami): biel na granatowej koszulce wychodziła błękitna
+#endif`); };
+  const kl = m.customProgramCacheKey.bind(m); k.customProgramCacheKey = () => `${kl()}|trybuna${gora ? 'G' : ''}`; return k;
 }
 
 function ustawPoze(p: Postac, poza: Postac["poza"]): void { for (let i = 0; i < 12; i++) { p.poza = poza; p.pozaT = 9; animuj(p, 0, 0.09); if (p.rig) { p.rig.ost = performance.now() / 1000 - 0.09; klatkaRig(p.rig); } } /* mikser zwykle rusza przy rysowaniu */ p.g.updateMatrixWorld(true); }
@@ -134,11 +141,12 @@ export function kibiceZBliska(obiekt: THREE.Object3D, rodzic: THREE.Object3D, o:
     const p = lato && nr % 10 < 7 ? stworzPostac(ubiorPlazowy({ dna, osoba: id, seed: 60 + nr, lekka: o.lekka }) as never) : postacZUbioru(u, { dna, osoba: id, seed: 60 + nr, lekka: o.lekka, lod: 0 } as never, false); // latem ok. 70% w szortach, jak w tłumie
     if (czapka && !kob) { const w: THREE.Object3D[] = []; p.g.traverse((x) => { if (x.userData.czesc === "WlosyKarty") w.push(x); }); for (const x of w) x.removeFromParent(); } // krótkie włosy w całości pod czapką (kosmyki przebijały dzianinę)
     const zap = zapiszOsobe(p, nr);
-    const macierze = new THREE.InstancedBufferAttribute(new Float32Array(maks * 16), 16), barwa = () => new THREE.InstancedBufferAttribute(new Float32Array(maks * 3), 3), barwy = { gora: barwa(), spodnie: barwa(), buty: barwa() }; for (const a of [macierze, ...Object.values(barwy)]) a.setUsage(THREE.DynamicDrawUsage);
+    const macierze = new THREE.InstancedBufferAttribute(new Float32Array(maks * 16), 16), barwa = () => new THREE.InstancedBufferAttribute(new Float32Array(maks * 3), 3), barwy = { gora: barwa(), spodnie: barwa(), buty: barwa() }; for (const a of [macierze, ...Object.values(barwy)]) a.setUsage(THREE.DynamicDrawUsage); const os = new THREE.InstancedBufferAttribute(new Float32Array(maks * 4), 4).setUsage(THREE.DynamicDrawUsage);
     const morfy = new THREE.DataTexture(new Float32Array((POZY + 1) * maks), POZY + 1, maks, THREE.RedFormat, THREE.FloatType); morfy.needsUpdate = true;
-    const mat = new Map<THREE.Material, THREE.Material>(), w: Wariant = { kobieta: kob, kurtka, czapka, czesci: [], macierze, morfy, barwy, n: 0 };
-    for (const { z, czesc } of zap) { const mz = z.m.material as THREE.Material; let mk = mat.get(mz); if (!mk) mat.set(mz, (mk = materialNaTrybunie(mz, zrodla[0].d, przygas)));
+    const matG = new Map<THREE.Material, THREE.Material>(), mat = new Map<THREE.Material, THREE.Material>(), w: Wariant = { kobieta: kob, kurtka, czapka, czesci: [], macierze, morfy, barwy, n: 0, os };
+    for (const { z, czesc } of zap) {
       const b: Barwione = czesc === "Koszulka" || czesc === "KolnierzSzyi" || (czesc === "Przedramie" && kurtka) ? "gora" : czesc === "Spodnie" || czesc === "Spodenki" ? "spodnie" : czesc === "Buty" ? "buty" : null;
+      const mz = z.m.material as THREE.Material; let mk = b === "gora" ? matG.get(mz) : mat.get(mz); if (!mk) (b === "gora" ? matG : mat).set(mz, (mk = materialNaTrybunie(mz, zrodla[0].d, przygas, b === "gora"))); if (b === "gora") z.geo.setAttribute("aOs", os);
       const im = new THREE.InstancedMesh(z.gotowe(), mk, maks); im.instanceMatrix = macierze; im.morphTexture = morfy; if (b) im.instanceColor = barwy[b]; im.count = 0; im.visible = false; im.frustumCulled = false; im.castShadow = false; im.name = `kibicZBliska:${czesc}`; grupa.add(im); w.czesci.push({ im, barwa: b }); }
     warianty.push(w);
   };
@@ -175,10 +183,10 @@ export function kibiceZBliska(obiekt: THREE.Object3D, rodzic: THREE.Object3D, o:
         z.im.getMatrixAt(i, mi); mw.multiplyMatrices(z.im.matrixWorld, mi).decompose(v, q, sc); sc.setScalar(sc.y); mw.compose(v, q, sc); kos.set(1, kl, 0, kl * 0.5, 0, 1, 0, skok + fala, 0, 0, 1, 0, 0, 0, 0, 1); mw.multiply(kos).toArray(w.macierze.array, n * 16);
         const T = w.morfy.image.data as unknown as Float32Array, b = n * (POZY + 1), r = st[1]; T[b] = 1; T[b + 1] = 1 - ws; T[b + 2] = ws * (1 - r); T[b + 3] = ws * r;
         // kolory ubrania jak w tłumie: koszulka (kolor instancji) albo kurtka, spodnie i buty z tych samych progów
-        const px = Math.floor(z.poz[i * 3] * 2), pz = Math.floor(z.poz[i * 3 + 2] * 2), vD = fr(Math.sin(px * 12.9898 + pz * 78.233 + ind * 78.1 + sty * 37.7) * 43758.5453), d4 = fr(ind * 5.9 + vD * 3.1), d2 = fr(vD * 7.13 + ind), ja = (0.9 + 0.2 * d4) * 0.86; // 0,86 — średnie zacienienie tkaniny z shadera tłumu
+        const vD = losMiejsca(z.poz[i * 3], z.poz[i * 3 + 2], ind, sty), d4 = fr(ind * 5.9 + vD * 3.1), d2 = fr(vD * 7.13 + ind), ja = (0.9 + 0.2 * d4) * 0.86; // 0,86 — średnie zacienienie tkaniny z shadera tłumu
         if (w.kurtka) kol.fromBufferAttribute(g.getAttribute("aKurtka") as THREE.BufferAttribute, i); else z.im.getColorAt(i, kol); kol.multiplyScalar(ja).toArray(w.barwy.gora.array, n * 3);
-        const dl = dolKibica(ind, vD, d4, d2), s = dl.spodnie; w.barwy.spodnie.setXYZ(n, s[0] * 1.1, s[1] * 1.1, s[2] * 1.1); w.barwy.buty.setXYZ(n, dl.buty[0], dl.buty[1], dl.buty[2]); }
-      for (const w of warianty) { if (w.n) { w.macierze.needsUpdate = true; w.morfy.needsUpdate = true; for (const a of Object.values(w.barwy)) a.needsUpdate = true; } for (const c2 of w.czesci) { c2.im.count = w.n; c2.im.visible = w.n > 0; } }
+        w.os.setXYZW(n, ind, vD, w.kurtka ? 1 : 0, gosc); const dl = dolKibica(ind, vD, d4, d2), s = dl.spodnie; w.barwy.spodnie.setXYZ(n, s[0] * 1.1, s[1] * 1.1, s[2] * 1.1); w.barwy.buty.setXYZ(n, dl.buty[0], dl.buty[1], dl.buty[2]); }
+      for (const w of warianty) { if (w.n) { w.macierze.needsUpdate = true; w.morfy.needsUpdate = true; w.os.needsUpdate = true; for (const a of Object.values(w.barwy)) a.needsUpdate = true; } for (const c2 of w.czesci) { c2.im.count = w.n; c2.im.visible = w.n > 0; } }
     },
     stan: () => ({ zrodel: zrodla.length, wariantow: warianty.length, trojkaty: warianty.map((w) => w.czesci.map((c) => `${c.im.name.slice(14)}:${(c.im.geometry.index?.count ?? 0) / 3}`).join(" ")), osob, promien: +promien.toFixed(1), ...(blad ? { blad } : {}) }),
     zwolnij() { for (const z of zrodla) z.d.uBlisko.value = 0; grupa.removeFromParent(); for (const w of warianty) { w.morfy.dispose(); for (const c of w.czesci) { c.im.geometry.dispose(); (c.im.material as THREE.Material).dispose(); c.im.dispose(); } } warianty.length = 0; zrodla.length = 0; },
