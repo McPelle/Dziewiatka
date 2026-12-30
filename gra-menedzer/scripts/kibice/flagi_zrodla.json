@@ -13249,6 +13249,42 @@
     "o": "#ffffff"
    },
    {
+    "t": "KS ROW RYBNIK NIGDY NIE ZGINIE",
+    "typ": "klub",
+    "k": [
+     "#14883b"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 10.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1329-pp-odra-wodzislaw-slaski-row-rybnik.html",
+    "data_zrodla": "18.11.2023 (PP: Odra Wodzisław Śląski – ROW Rybnik)",
+    "obraz": "1329/31",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "LP",
+    "sym": "herb"
+   },
+   {
+    "t": "KS ROW",
+    "typ": "grupa",
+    "k": [
+     "#14883b",
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 3.6,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1352-row-rybnik-odra-wodzislaw.html",
+    "data_zrodla": "01.05.2024 (ROW Rybnik – Odra Wodzisław)",
+    "obraz": "1352/14",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk"
+   },
+   {
     "t": "MŁODY ROW",
     "typ": "grupa",
     "k": [
@@ -18521,21 +18557,23 @@
     "o": "#ffffff"
    },
    {
-    "t": "Odra Wodzisław",
+    "t": "ODRA WODZISŁAW",
     "typ": "klub",
     "k": [
-     "#111111"
+     "#1f4fb5",
+     "#d01c1f"
     ],
-    "n": "#ffffff",
-    "u": "gladka",
-    "ks": "sektorowka",
-    "zrodlo": "https://stadionowioprawcy.net/odra-wodzislaw-polonia-marklowice-03-11-2018/",
-    "data_zrodla": "03.11.2018",
-    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2018/11/2-4.jpg",
-    "odczyt": "2026-12-03",
-    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane | krój: litery gotyckie (font OFL generatora)",
-    "font": "gotyk",
-    "st": "z"
+    "n": "#f2d21b",
+    "u": "pasy_poziom",
+    "pr": 5.7,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1329-pp-odra-wodzislaw-slaski-row-rybnik.html",
+    "data_zrodla": "18.11.2023 (PP: Odra Wodzisław Śląski – ROW Rybnik)",
+    "obraz": "1329/18",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S4",
+    "sym": "herb"
    }
   ],
   "Warmia Grajewo": [
@@ -22103,6 +22141,83 @@
     "o": "#111111"
    },
    {
+    "t": "WŁOCŁAWSCY CHULIGANI",
+    "typ": "ekipa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 1.6,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1149-pp-wloclavia-wloclawek-elana-torun.html",
+    "data_zrodla": "26.06.2021 (PP: Włocłavia Włocławek - Elana Toruń)",
+    "obraz": "1149/54",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "g": "TUTAJ URODZENI, TUTAJ WYCHOWANI"
+   },
+   {
+    "t": "ULTRAS WŁOCŁAVIA",
+    "typ": "grupa",
+    "k": [
+     "#ffffff"
+    ],
+    "n": "#111111",
+    "u": "gladka",
+    "pr": 9.4,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1260-wloclavia-wloclawek-elana-torun.html",
+    "data_zrodla": "15.10.2022 (Włocłavia Włocławek - Elana Toruń)",
+    "obraz": "1260/26",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S6",
+    "sym": "herb"
+   },
+   {
+    "t": "ŚRÓDMIEŚCIE",
+    "typ": "dzielnica",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 3.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1149-pp-wloclavia-wloclawek-elana-torun.html",
+    "data_zrodla": "26.06.2021 (PP: Włocłavia Włocławek - Elana Toruń)",
+    "obraz": "1149/35",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "pedzel",
+    "hp": "P",
+    "g": "JEDEN ZA WSZYSTKICH",
+    "d": "WSZYSCY ZA JEDNEGO",
+    "sym": "herb"
+   },
+   {
+    "t": "KAZIMIERZA WIELKIEGO",
+    "typ": "dzielnica",
+    "k": [
+     "#1f4fb5",
+     "#ffffff",
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 0.85,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1149-pp-wloclavia-wloclawek-elana-torun.html",
+    "data_zrodla": "26.06.2021 (PP: Włocłavia Włocławek - Elana Toruń)",
+    "obraz": "1149/34",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S0",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
     "t": "GOC'04",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/wloclavia-wloclawek/",
@@ -22113,20 +22228,6 @@
      "#1f4fb5"
     ],
     "u": "obszycie",
-    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-biało-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
-   },
-   {
-    "t": "Ultras Włocłavia Group",
-    "typ": "grupa",
-    "zrodlo": "https://stadionowioprawcy.net/ekipy/wloclavia-wloclawek/",
-    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
-    "odczyt": "2026-12-30",
-    "k": [
-     "#1f4fb5",
-     "#ffffff",
-     "#d01c1f"
-    ],
-    "u": "pasy_poziom",
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-biało-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
    }
   ],
@@ -22792,6 +22893,47 @@
     "d": "WYSOKIEJ KLASY SPECJALIŚCI ON TOUR"
    },
    {
+    "t": "Bydgoscy Chuligani",
+    "typ": "ekipa",
+    "k": [
+     "#111111",
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "obszycie",
+    "pr": 5.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1299-elana-torun-wloclavia-wloclawek.html",
+    "data_zrodla": "13.05.2023 (Elana Toruń – Włocłavia Włocławek)",
+    "obraz": "1299/9",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "d": "JESTEŚMY Z TEGO DUMNI"
+   },
+   {
+    "t": "FZW BZ",
+    "typ": "grupa",
+    "k": [
+     "#1f4fb5",
+     "#111111",
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 1.5,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1149-pp-wloclavia-wloclawek-elana-torun.html",
+    "data_zrodla": "26.06.2021 (PP: Włocłavia Włocławek - Elana Toruń)",
+    "obraz": "1149/2",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S3",
+    "g": "JESTEŚMY ZAWSZE TAM",
+    "d": "GDZIE NASZ WKS GRA",
+    "sym": "herb"
+   },
+   {
     "t": "Wojowniczy Klub Sportowy",
     "typ": "haslo",
     "k": [
@@ -22824,19 +22966,6 @@
     "odczyt": "2026-12-03",
     "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane",
     "st": "z"
-   },
-   {
-    "t": "Bydgoscy Chuligani",
-    "typ": "ekipa",
-    "zrodlo": "https://stadionowioprawcy.net/ekipy/zawisza-bydgoszcz/",
-    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
-    "odczyt": "2026-12-30",
-    "k": [
-     "#111111",
-     "#1f4fb5"
-    ],
-    "u": "obszycie",
-    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-czarne”); układ pól i krój pisma nieodczytane ze zdjęcia"
    },
    {
     "t": "WKS’10",

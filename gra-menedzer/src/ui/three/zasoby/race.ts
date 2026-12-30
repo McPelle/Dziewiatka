@@ -60,7 +60,7 @@ void main() {
   vDir = dot(d, d) > 1e-6 ? normalize(d) : vec2(0.0, 1.0);
   vW = w; vE = 1.0 + 0.5 * w * (0.6 + 0.4 * aLos.y); // wydłużenie rośnie z wiekiem (kłąb rozciąga wiatr)
   vRot = aLos.y * 6.2832; vKsz = floor(fract(aLos.y * 7.13) * 3.999);
-  gl_PointSize = uRozm * (0.7 + 0.6 * w) * vE * uSkala / max(0.5, -mv.z);
+  gl_PointSize = min(uEkran.y * 0.6, uRozm * (0.7 + 0.6 * w) * vE * uSkala / max(0.5, -mv.z));
 }`;
 const DYM_FS = /* glsl */ `
 uniform sampler2D uAtlas; uniform float uKrycie, uPlomien, uNoc;
@@ -71,7 +71,7 @@ void main() {
   if (dot(l, l) > 1.0) discard;
   float c = cos(vRot), s = sin(vRot); vec2 r = mat2(c, s, -s, c) * l;
   vec2 uv = (r * 0.5 + 0.5 + vec2(mod(vKsz, 2.0), floor(vKsz / 2.0))) * 0.5;
-  float a = min(0.82, pow(texture2D(uAtlas, uv).a, 0.75) * 1.55) * smoothstep(0.0, 0.1, vW) * (1.0 - smoothstep(0.4, 1.0, vW)) * uKrycie; // gęsty kłąb: na tle pełnej trybuny rzadki dym znikał
+  float a = min(0.88, pow(texture2D(uAtlas, uv).a, 0.62) * 1.75) * smoothstep(0.0, 0.1, vW) * (1.0 - smoothstep(0.4, 1.0, vW)) * uKrycie; // gęsty kłąb: na tle pełnej trybuny rzadki dym znikał
   if (a < 0.004) discard;
   // przy racach różowawy, wyżej jasnoszary (zdjęcia: kibice.net 1257, 1186, 1221; wcześniej ciemny dym ginął na tle trybuny); od dołu łuna płomienia
   vec3 kol = mix(vec3(0.5, 0.42, 0.42), vec3(0.74, 0.71, 0.73), smoothstep(0.05, 0.6, vW)) * mix(1.0, 0.5, uNoc);
@@ -91,7 +91,8 @@ float sR(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
 float fR(vec2 p) { return sR(p) * 0.55 + sR(p * 2.1 + 7.3) * 0.29 + sR(p * 4.3 + 3.1) * 0.16; }`;
 const PLOMIEN_FS = /* glsl */ `
 vec2 p = (gl_PointCoord - 0.5) * 2.0; p.y = -p.y; float t = uT, s = vF * 50.0, bok = (vF < 0.5 ? -1.0 : 1.0) * (0.45 + 0.5 * fract(vF * 7.3));
-float da = d * 2.4, rA = smoothstep(0.62, 0.38, da); vec4 dal = vec4(mix(vec3(1.35, 0.04, 0.014), vec3(1.7, 1.55, 1.4), rA), smoothstep(0.0, 0.45, 1.0 - da)); // daleko: jasny punkt
+float gy = p.y - 0.07, pw = p.x - gy * gy * sign(bok) * 0.5 - 0.04 * sin(t * 13.0 + s) * max(gy, 0.0), da = length(vec2(pw * (gy > 0.0 ? 3.1 + 2.2 * gy : 3.1), gy > 0.0 ? gy * (1.75 + 0.3 * sin(t * 17.0 + s)) : gy * 4.2)), rA = smoothstep(0.75, 0.35, da), hd = exp(-dot(p, p) * 7.0) * smoothstep(1.0, 0.75, d); // daleko: jasny, strzelający w górę płomyk (nie koło) z czerwoną łuną
+vec4 dal = vec4(mix(vec3(1.4, 0.07, 0.02), vec3(1.9, 1.75, 1.5), rA), max(hd * 0.8, smoothstep(1.05, 0.55, da)));
 float h = p.y, xc = bok * (max(h, 0.0) * 0.3 + h * h * 0.65) + 0.05 * sin(h * 7.0 - t * 5.0 + s) * max(h, 0.0), w = 0.07 + 0.3 * max(h, 0.0);
 float n1 = fR(vec2((p.x - xc) * 4.5 + s, h * 3.6 - t * 1.9)), aD = smoothstep(1.0, 0.15, abs(p.x - xc) / w + (n1 - 0.45) * 1.7) * smoothstep(0.05, 0.22, h) * smoothstep(0.98, 0.5, h);
 vec3 kD = mix(vec3(1.6, 1.2, 0.95), vec3(1.05, 0.3, 0.27), smoothstep(0.12, 0.62, h + (0.5 - n1) * 0.35)) * (0.6 + 0.75 * n1); // dym rozświetlony ogniem
@@ -100,7 +101,7 @@ float zP = smoothstep(-0.05, 0.02, hf) * smoothstep(1.05, 0.45, hf + (n3 - 0.5) 
 float ds = length(p - vec2(0.0, 0.13)), hal = exp(-ds * ds * 11.0) * 0.6 * smoothstep(1.0, 0.7, d);
 vec4 c = vec4(1.35, 0.06, 0.02, hal); c = vec4(mix(c.rgb, kD, aD), max(c.a, aD * 0.94)); c = vec4(mix(c.rgb, mix(vec3(1.7, 0.34, 0.08), vec3(2.1, 1.95, 1.6), rdz), pl), max(c.a, pl));
 float is = 0.0; for (int k = 0; k < 14; k++) { float q = float(k), u = fract(t * (0.9 + hR(vec2(q, s)) * 1.3) + hR(vec2(s, q))), a = hR(vec2(q, s + 3.0 + floor(t * 0.7 + q))) * 6.2832; vec2 pi = vec2(cos(a), 0.55 + 0.7 * sin(a)) * u * (0.25 + 0.55 * hR(vec2(q + 9.0, s))) + vec2(0.0, 0.05 - u * u * 0.75), v = normalize(vec2(cos(a), 0.5 + sin(a) - u * 2.0) + 0.001), e = p - pi; is += smoothstep(0.014, 0.003, abs(dot(e, vec2(-v.y, v.x)))) * smoothstep(0.045, 0.01, abs(dot(e, v))) * (1.0 - u * 0.7); } // iskry: krótkie kreski lecące w bok i opadające
-is = min(1.0, is); c = vec4(mix(c.rgb, vec3(2.0, 1.35, 0.6), is), max(c.a, is * smoothstep(1.0, 0.8, d))); float bl = smoothstep(44.0, 100.0, vPx); c = mix(dal, c, bl); gl_FragColor = vec4(c.rgb, c.a * min(1.0, vM * 1.2));`;
+is = min(1.0, is); c = vec4(mix(c.rgb, vec3(2.0, 1.35, 0.6), is), max(c.a, is * smoothstep(1.0, 0.8, d))); float bl = smoothstep(38.0, 72.0, vPx); c = mix(dal, c, bl); gl_FragColor = vec4(c.rgb, c.a * min(1.0, vM * 1.2));`;
 
 /** atlas kłębów dymu (kanał alfa 2 × 2) — także barwne świece (srodkiPirotechniczne3d) */
 export const atlasDymu = (): THREE.Texture => dymT();
@@ -128,7 +129,7 @@ mv.xyz *= 1.0 - min(${blizej.toFixed(2)}, L * 0.3) / L; gl_Position = projection
   // łuna całego racowiska: dach, sąsiednie sektory, murawa
   const duza = new THREE.Sprite(new THREE.SpriteMaterial({ map: teksturaKola("rgba(255,30,12,0.55)", "rgba(255,26,10,0.3)", "rgba(255,20,8,0)", 128), blending: THREE.AdditiveBlending, transparent: true, opacity: 0, depthWrite: false, depthTest: false, fog: false })); duza.renderOrder = 6; grupa.add(duza); let ileRac = n;
   // dym: po K cząstek na racę (faza wieku przesunięta), położenie = raca (kopiowane przy przestawieniu rac) + tor w shaderze
-  const K = lekka ? 3 : 5, nd = n * K, pd = new Float32Array(nd * 3), los = new Float32Array(nd * 2);
+  const K = lekka ? 5 : 9, nd = n * K, pd = new Float32Array(nd * 3), los = new Float32Array(nd * 2);
   for (let i = 0; i < nd; i++) { los[i * 2] = ((i % K) + 0.35 * hs(i, 5)) / K; los[i * 2 + 1] = hs(i, 9); }
   const gd = new THREE.BufferGeometry(); gd.setAttribute("position", new THREE.BufferAttribute(pd, 3)); gd.setAttribute("aLos", new THREE.BufferAttribute(los, 2));
   const U = { uT: { value: 0 }, uSkala: { value: 400 }, uRozm: { value: 6 }, uWiatr: { value: new THREE.Vector2(1, 0) }, uEkran: { value: new THREE.Vector2(800, 400) },

@@ -880,6 +880,14 @@
   "rok": null
  },
  {
+  "miejscowosc": "KAZIMIERZA WIELKIEGO",
+  "rodzaj": "osiedle",
+  "klub": "Włocłavia Włocławek",
+  "napis": "KAZIMIERZA WIELKIEGO",
+  "zrodlo": "https://www.kibice.net/galeria/1149-pp-wloclavia-wloclawek-elana-torun.html",
+  "rok": 2021
+ },
+ {
   "miejscowosc": "Kępno",
   "rodzaj": "miasto",
   "klub": "Lech Poznań",
@@ -2694,6 +2702,14 @@
   "napis": "ŚRÓDMIEŚCIE",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
   "rok": null
+ },
+ {
+  "miejscowosc": "ŚRÓDMIEŚCIE",
+  "rodzaj": "osiedle",
+  "klub": "Włocłavia Włocławek",
+  "napis": "JEDEN ZA WSZYSTKICH / ŚRÓDMIEŚCIE / WSZYSCY ZA JEDNEGO",
+  "zrodlo": "https://www.kibice.net/galeria/1149-pp-wloclavia-wloclawek-elana-torun.html",
+  "rok": 2021
  },
  {
   "miejscowosc": "Świdwin",

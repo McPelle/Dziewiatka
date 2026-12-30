@@ -339,6 +339,8 @@ gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
 @ROW 1964 Rybnik
 1456/22;ROW RYBNIK;klub;V,B;B;obszycie;9;;;;;C
 1399/3;ZIELONO CZARNI;haslo;C;V;gladka;5;pedzel;S7;;;B
+1329/31;KS ROW RYBNIK NIGDY NIE ZGINIE;klub;V;B;gladka;10;;LP;;;
+1352/14;KS ROW;grupa;V,C;B;pasy_poziom;3.6;gotyk;;;;
 @Polonia Przemyśl
 1461/4;LEGENDA PRZEMYSKIEGO GRODU;grupa;R,B,N;B;pasy_poziom;6;gotyk;LP;;;C
 1216/11;TATARLAND;grupa;C,R;B;obszycie;4.4;;;;;
@@ -353,6 +355,7 @@ gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
 1393/22;IGLOOPOL;klub;N;B;gladka;5;;;;;
 @WTS Odra Wodzisław Śląski
 1399/34;MKS ODRA;klub;Z,N,R;N;pasy_poziom;2;;;;WODZISŁAW ŚLĄSKI;B
+1329/18;ODRA WODZISŁAW;klub;N,R;Z;pasy_poziom;5.7;;S4;;;
 @Kotwica Kołobrzeg
 1392/3;KOTWICA KOŁOBRZEG;klub;B;N;gladka;1.5;;S0;;;
 1392/15;KF;ekipa;C;B;gladka;3;;S1;;;
@@ -373,6 +376,8 @@ gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
 1360/22;BYDGOSKO LĘBORSKA KOALICJA;haslo;B;C;gladka;11;;S8;;;
 1181/14;ZAWISZACY;grupa;C;B;gladka;5.2;;P;;NA WYPRAWIE;
 1181/2;ULTRAS;grupa;C;B;gladka;2.4;;;;WYSOKIEJ KLASY SPECJALIŚCI ON TOUR;
+1299/9;Bydgoscy Chuligani;ekipa;C,N;B;obszycie;5;gotyk;;;JESTEŚMY Z TEGO DUMNI;
+1149/2;FZW BZ;grupa;N,C,N;B;pasy_poziom;1.5;;S3;JESTEŚMY ZAWSZE TAM;GDZIE NASZ WKS GRA;
 @Gryf Słupsk
 1360/6;GRYF SŁUPSK;klub;B,R,N;C;pasy_poziom;4.6;gotyk;S4;NA PRZEKÓR TYM, KTÓRZY W NAS NIGDY NIE WIERZYLI;;B
 1360/6;GRYF SŁUPSK;klub;R,B,N;C;pasy_poziom;4;gotyk;S4;;;
@@ -515,3 +520,7 @@ gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
 1304/31;WARMIA;ekipa;C;R;gladka;3.2;;;;nie unika przeciwnika;J
 @Włocłavia Włocławek
 1259/14;SZLACHTA Z WŁOCŁAWKA;klub;N,R,C;B;pasy_poziom;7.5;;L;;LATA ZA NAMI A HISTORIA NADAL TRWA;C
+1149/54;WŁOCŁAWSCY CHULIGANI;ekipa;C;B;gladka;1.6;;;TUTAJ URODZENI, TUTAJ WYCHOWANI;;
+1260/26;ULTRAS WŁOCŁAVIA;grupa;B;C;gladka;9.4;;S6;;;
+1149/35;ŚRÓDMIEŚCIE;dzielnica;C;B;gladka;3;pedzel;P;JEDEN ZA WSZYSTKICH;WSZYSCY ZA JEDNEGO;
+1149/34;KAZIMIERZA WIELKIEGO;dzielnica;N,B,R;B;pasy_poziom;0.85;;S0;;;C
