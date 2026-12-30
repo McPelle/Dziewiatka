@@ -17,9 +17,9 @@ export const NADRUK = {
 } as const;
 const rgbHex = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) || 0), roznica = (a: string, b: string) => { const A = rgbHex(a), B = rgbHex(b); return A.reduce((s, v, i) => s + Math.abs(v - B[i]), 0); }, jasny = (h: string) => { const [r, g, b] = rgbHex(h); return r * 0.2126 + g * 0.7152 + b * 0.0722 > 128; };
 /** Kolor i obwódka napisów kompletu oraz numer z przodu — te same zasady co malowanie projektu (wzorStroju.malujProjekt). */
-export function napisyProjektu(p: ProjektStroju): { kolor: string; obwodka: string | null; przod: { cx: number; cy: number; h: number } | null; spodenki: string } {
+export function napisyProjektu(p: ProjektStroju): { kolor: string; obwodka: string | null; przod: { cx: number; cy: number; h: number } | null; spodenki: string; /** nad nazwiskiem jest sponsor */ sponsorNad: boolean } {
   const e = p.edycja?.kolorNapisow, w = p.wyglad?.kolorNumerow, kolor = e && roznica(e, p.baza) > 200 ? e : w && kontrast(w, p.baza) >= 2.5 ? w : kolorNapisow(p), wzor = p.wzor !== "jednolity" && p.wzor !== "rekaw", nr = ukladPiersi(p).numer;
-  return { kolor, obwodka: wzor ? (jasny(kolor) ? "#151515" : "#ffffff") : roznica(p.dodatek, p.baza) > 200 && roznica(p.dodatek, kolor) > 200 ? p.dodatek : null, przod: nr ? { cx: nr.cx, cy: nr.cy, h: nr.h } : null, spodenki: e && roznica(e, p.spodenki) > 200 ? e : jasny(p.spodenki) ? "#151515" : "#ffffff" };
+  return { kolor, obwodka: wzor ? (jasny(kolor) ? "#151515" : "#ffffff") : roznica(p.dodatek, p.baza) > 200 && roznica(p.dodatek, kolor) > 200 ? p.dodatek : null, przod: nr ? { cx: nr.cx, cy: nr.cy, h: nr.h } : null, spodenki: e && roznica(e, p.spodenki) > 200 ? e : jasny(p.spodenki) ? "#151515" : "#ffffff", sponsorNad: !!(p.sponsorzy?.plecyGora || p.naszywki?.plecy) };
 }
 const PX_CM = 11, MAKS_JASNOSC = 0.86;
 
@@ -39,7 +39,7 @@ function miara(g: CanvasRenderingContext2D, wzor: string, kroj: KrojNapisu | und
   const H = (wys * 100) / (a + d + (kroj === "zaokraglony" ? 8 : 0)) /* krój zaokrąglony: litery pogrubione obrysem 0,08 H */; return { H, dy: ((a - d) / 2) * (H / 100) };
 }
 /** Nadruk osoby. `lekka` — mniejsza maska (telefon, osoby w tle). */
-export function nowyNadruk(o: { lekka?: boolean; /** numer z przodu koszulki: środek i wysokość cyfr [m] */ przod?: { cx: number; cy: number; h: number } | null; /** numer na prawej nogawce */ nogawka?: string | null; waga?: () => number } = {}): NadrukKoszulki {
+export function nowyNadruk(o: { lekka?: boolean; /** numer z przodu koszulki: środek i wysokość cyfr [m] */ przod?: { cx: number; cy: number; h: number } | null; /** numer na prawej nogawce */ nogawka?: string | null; /** sponsor nad nazwiskiem: nazwisko niżej, żeby ogonki i kreski wielkich liter miały odstęp */ sponsorNad?: boolean; waga?: () => number } = {}): NadrukKoszulki {
   const s = PX_CM * 100 * (o.lekka ? 0.6 : 1), W = Math.round((NADRUK.pole.szer * s) / 4) * 4, Hp = Math.round((NADRUK.pole.wys * s) / 4) * 4;
   const tex = new THREE.DataTexture(new Uint8Array(W * Hp * 2), W, Hp, THREE.RGFormat, THREE.UnsignedByteType);
   tex.generateMipmaps = true; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.magFilter = THREE.LinearFilter; tex.anisotropy = 8; tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping; tex.name = "nadruk";
@@ -57,7 +57,7 @@ export function nowyNadruk(o: { lekka?: boolean; /** numer z przodu koszulki: ś
       const pisz = (t: string, wzor: string, z: { y: number; wys: number; maxSzer: number }, grub: number) => { const m0 = miara(g, wzor, p.kroj, z.wys * s), maxW = z.maxSzer * s; g.save(); g.font = fontKroju(p.kroj, m0.H); const ile = maxW / Math.max(1, g.measureText(t).width); g.restore(); const niz = ile < 0.7 ? Math.max(0.74, ile / 0.7) : 1 /* długie nazwisko: litery trochę niższe (przepisy: 5,5–7,5 cm), dopiero potem węższe — kreski zostają grube i czytelne */, H = m0.H * niz, yy = y(z.y) + m0.dy * niz;
         if (p.obwodka) tekstKrojem(g, t, x, yy, H, p.kroj, "#00ff00", { obw: "#00ff00", grubObw: grub, maxW });
         g.globalCompositeOperation = "lighter"; tekstKrojem(g, t, x, yy, H, p.kroj, "#ff0000", { maxW }); g.globalCompositeOperation = "source-over"; };
-      if (p.nazwisko?.trim()) pisz(p.nazwisko.trim().toLocaleUpperCase("pl-PL"), "E", N.nazwisko, 0.12);
+      if (p.nazwisko?.trim()) pisz(p.nazwisko.trim().toLocaleUpperCase("pl-PL"), "E", o.sponsorNad ? { ...N.nazwisko, y: N.nazwisko.y - 0.015 } : N.nazwisko, 0.12);
       if (p.tasma) { g.globalCompositeOperation = "lighter"; p.tasma(g, x, y(N.numer.y), N.numer.wys * s); g.globalCompositeOperation = "source-over"; } else pisz(String(p.nr), "0", N.numer, 0.06);
       const D = g.getImageData(0, 0, W, Hp).data, M = tex.image.data as unknown as Uint8Array; for (let i = 0, j = 0; i < D.length; i += 4) { M[j++] = D[i]; M[j++] = D[i + 1]; }
       c.width = c.height = 0; tex.needsUpdate = true; kolorNadruku(n.kolor, p.kolor); if (p.obwodka) kolorNadruku(n.obwodka, p.obwodka);

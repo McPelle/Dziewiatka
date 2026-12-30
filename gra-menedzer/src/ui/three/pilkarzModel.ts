@@ -588,7 +588,7 @@ export function odcienSkory(hex?: string) {
 /** Materiał stroju z wzorem liczonym w przestrzeni modelu (pasy pionowe / inne rękawy) — bez dodatkowych tekstur. */
 /** Projekt kompletu z ekranu Stroje (wzorStroju.malujProjekt: wzór, kołnierz, sponsorzy, herb) jako tekstura rzutowana w przestrzeni modelu
  *  (te same panele RZUT co w stroj3d). Wspólny dla drużyny; „gotowe” = 1 po namalowaniu (do tego czasu wzór z uniformów). */
-export interface ProjektTekstura { tex: THREE.Texture; gotowe: { value: number }; /** 2.3.0: napisy kompletu — kolor, obwódka przy wzorach, numer z przodu (reprezentacje, LaLiga, Ligue 1) */ napisy?: { kolor?: string; obwodka?: string | null; przod?: { cx: number; cy: number; h: number } | null; spodenki?: string } }
+export interface ProjektTekstura { tex: THREE.Texture; gotowe: { value: number }; /** 2.3.0: napisy kompletu — kolor, obwódka przy wzorach, numer z przodu (reprezentacje, LaLiga, Ligue 1) */ napisy?: { kolor?: string; obwodka?: string | null; przod?: { cx: number; cy: number; h: number } | null; spodenki?: string; /** nad nazwiskiem jest sponsor */ sponsorNad?: boolean } }
 function materialStroju(baza: string, dodatek: string, wzor: "pasy" | "rekaw" | "jednolity" | undefined, lekka: boolean, projekt?: ProjektTekstura, nadr?: NadrukKoszulki): THREE.Material {
   const M = lekka ? THREE.MeshLambertMaterial : THREE.MeshStandardMaterial;
   const m = new M({ color: baza }) as THREE.MeshStandardMaterial;
@@ -952,7 +952,7 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
   const dod = o.dodatek ?? o.spodenki;
   // 2.3.0: numer i nazwisko w tkaninie koszulki (nadrukKoszulki.ts) na każdym poziomie szczegółu; numer na prawej nogawce, gdy ma go komplet
   const nap = o.projekt?.napisy, dsNr = !lekka && !o.cywil ? (o.projekt?.tex.image as { dataset?: { numer?: string } } | undefined) : undefined;
-  const nadr = o.nr > 0 && typeof document !== "undefined" ? nowyNadruk({ lekka, przod: nap?.przod, nogawka: o.cywil || (o.osoba && nadrukiZawodnika(o.osoba)?.numerSpodenki === false) ? null : nap?.spodenki ?? kontrast(o.spodenki), waga: () => (dsNr?.dataset?.numer ? 0 : 1) }) : undefined; // numer w projekcie kompletu — bez drugiego
+  const nadr = o.nr > 0 && typeof document !== "undefined" ? nowyNadruk({ lekka, przod: nap?.przod, sponsorNad: nap?.sponsorNad, nogawka: o.cywil || (o.osoba && nadrukiZawodnika(o.osoba)?.numerSpodenki === false) ? null : nap?.spodenki ?? kontrast(o.spodenki), waga: () => (dsNr?.dataset?.numer ? 0 : 1) }) : undefined; // numer w projekcie kompletu — bez drugiego
   let matNr: NonNullable<Rig["stroj"]>["nr"];
   if (nadr) { const kolor = nap?.kolor ?? kontrast(o.koszulka); matNr = { nadruk: nadr, nr: o.nr, nazwisko: o.nazwisko, kolor, kroj: o.krojNapisu ?? (o.dna != null ? cechyWygladu(o.dna).krojNapisu : undefined), // 2.1.10: krój z kreatora / DNA (mecz: krój drużyny wg przepisów)
     obwodka: nap ? nap.obwodka : o.wzor === "pasy" ? (kolor === "#ffffff" ? "#151515" : "#ffffff") : null }; nadr.maluj(matNr); }

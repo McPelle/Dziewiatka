@@ -333,8 +333,8 @@ export async function malujProjekt(p: ProjektStroju, R = 1024, plotno?: HTMLCanv
     if (ed.napisKark) napis(tyl, ed.napisKark, ed.flagaKark ? 0.02 : 0, 1.59, 0.017, ed.flagaKark ? 0.12 : 0.15, ed.kolorKolnierza && roznica(ed.kolorKolnierza, p.baza) > 160 ? ed.kolorKolnierza : kolN, null);
   } else await nadruk(tyl, sp.kark, p.baza, 0, 1.592, 0.08, 0.022, "napis", wzorzysty);
   if (p.nazwisko) napis(tyl, p.nazwisko.toLocaleUpperCase("pl-PL"), 0, 1.5, 0.05, 0.3, kolN, wzorzysty ? obwNapisu : null, 0.16, p.krojNapisu);
-  await nadruk(tyl, sp.plecyGora, p.baza, 0, p.nazwisko ? 1.552 : 1.53, 0.17, 0.034, "napis", wzorzysty);
-  if (nzw.plecy) await naszywkaNa(tyl, nzw.plecy, 0, p.nazwisko ? 1.552 : 1.53, 0.032, p.baza); // 1. Liga: sponsor rozgrywek nad nazwiskiem
+  await nadruk(tyl, sp.plecyGora, p.baza, 0, 1.558, 0.17, 0.032, "napis", wzorzysty);
+  if (nzw.plecy) await naszywkaNa(tyl, nzw.plecy, 0, 1.558, 0.032, p.baza); // 1. Liga: sponsor rozgrywek nad nazwiskiem (2.3.0: stałe miejsce — nazwisko z tkaniny nigdy na niego nie nachodzi)
   if (p.numer) napis(tyl, p.numer, 0, 1.335, 0.2, 0.3, kolN, obwNapisu, 0.13, p.krojNapisu);
   await nadruk(tyl, sp.plecyDol, p.baza, 0, p.numer ? 1.175 : 1.145, 0.2, 0.05, "napis", wzorzysty); // 2.3.0: projekt drużyny bez numeru — niżej, pod numerem 25 cm z tkaniny (nadrukKoszulki)
   // ——— spodenki: lampas i pas, numer na prawej nogawce, sponsor na lewej ———

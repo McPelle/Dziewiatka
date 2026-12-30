@@ -56,6 +56,13 @@ export const PILKI: Record<string, PilkaDef> = Object.fromEntries([
   P("2liga", "select", "Szlif Liga 2", "szlif", B("#f6f6f6", "#e41c2b", "#aaadb0", "#111111", "#a9a9ad", "#111111"), "prawdopodobne"),
   // Betclic 3. Liga: „oficjalne piłki dostarczane przez PZPN/PLP” — marki nie podano (podręcznik marketingowy PZPN 2025/26)
   P("3liga", "neutralna", "Liga Centralna", "klasyczny", B("#f6f6f6", "#e51c2b", "#8d191b", "#111111"), "niepotwierdzone"),
+  // ——— hala i plaża ———
+  // Futsal Ekstraklasa: Select „Futsal Super TB” w wersji ligi (oferta sklepów, biel i czerwień) — rozmiar 4 (Przepisy Gry w Futsal, Przepis 2: 62–64 cm, 400–440 g)
+  P("futsal", "select", "Szlif Hala", "szlif", B("#f7f7f7", "#d9202c", "#8d1420", "#111111", "#a9a9ad"), "prawdopodobne"),
+  // niższe ligi hali: piłka organizatora (modelu nie podano)
+  P("futsalOrg", "neutralna", "Hala", "klasyczny", B("#f6f6f6", "#e51c2b", "#8d191b", "#111111"), "niepotwierdzone"),
+  // plaża: regulamin PZPN 2026 nie podaje modelu — piłka organizatora w barwach widocznych na piasku; rozmiar 5 (Przepisy Gry w Piłkę Nożną Plażową, Przepis 2: 68–70 cm, 400–440 g)
+  P("plaza", "neutralna", "Plaża", "klasyczny", B("#fbf6e6", "#f2b705", "#1f6fd1", "#111111", "#b9b2a0"), "niepotwierdzone"),
   // ——— ZPN (IV liga i niżej) ———
   // ZZPN: KEEZA Cyclone obowiązkowa od IV ligi do klasy B — zzpn.pl (komunikat 2015, aktualności 2276); barw brak w źródłach
   P("zzpn", "keeza", "Bałtyk", "klasyczny", B("#f6f6f6", "#0f4c9e", "#ffcc00", "#111111"), "potwierdzone"),
