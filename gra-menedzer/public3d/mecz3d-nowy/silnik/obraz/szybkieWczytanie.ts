@@ -92,6 +92,19 @@ export const zawolajKroki = async <A extends unknown[], R>(f: ((...a: A) => R) |
       S.radius = Math.sqrt(r2);
     }; } }
 
+// ——— 2b. światło z trójkątów (computeVertexNormals): te same działania w tej samej kolejności, wprost na tablicach ———
+{ const P = THREE.BufferGeometry.prototype as THREE.BufferGeometry & { __szybkieN?: boolean }, stare = P.computeVertexNormals, prosty = (a: unknown): a is THREE.BufferAttribute => { const b = a as THREE.BufferAttribute & { isInterleavedBufferAttribute?: boolean; isGLBufferAttribute?: boolean }; return !!b && !b.isInterleavedBufferAttribute && !b.isGLBufferAttribute && b.itemSize === 3 && !b.normalized && b.array instanceof Float32Array; };
+  if (!P.__szybkieN) { P.__szybkieN = true; P.computeVertexNormals = function (this: THREE.BufferGeometry) {
+    const I = this.index?.array, p = this.attributes.position, n0 = this.attributes.normal; if (!I || (this.index as { isInterleavedBufferAttribute?: boolean }).isInterleavedBufferAttribute || !prosty(p) || (n0 && !prosty(n0))) return stare.call(this);
+    let n = n0 as THREE.BufferAttribute | undefined; if (n) (n.array as Float32Array).fill(0, 0, n.count * 3); else this.setAttribute("normal", (n = new THREE.BufferAttribute(new Float32Array(p.count * 3), 3))); const X = p.array as Float32Array, N = n.array as Float32Array;
+    for (let t = 0, il = this.index!.count; t < il; t += 3) { const a = I[t] * 3, b = I[t + 1] * 3, c = I[t + 2] * 3, bx = X[b], by = X[b + 1], bz = X[b + 2], ux = X[c] - bx, uy = X[c + 1] - by, uz = X[c + 2] - bz, vx = X[a] - bx, vy = X[a + 1] - by, vz = X[a + 2] - bz, x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx;
+      const ax = N[a] + x, ay = N[a + 1] + y, az = N[a + 2] + z, bX = N[b] + x, bY = N[b + 1] + y, bZ = N[b + 2] + z, cx = N[c] + x, cy = N[c + 1] + y, cz = N[c + 2] + z; N[a] = ax; N[a + 1] = ay; N[a + 2] = az; N[b] = bX; N[b + 1] = bY; N[b + 2] = bZ; N[c] = cx; N[c + 1] = cy; N[c + 2] = cz; }
+    for (let k = 0, ile = n.count * 3; k < ile; k += 3) { const x = N[k], y = N[k + 1], z = N[k + 2], s = 1 / (Math.sqrt(x * x + y * y + z * z) || 1); N[k] = x * s; N[k + 1] = y * s; N[k + 2] = z * s; } n.needsUpdate = true;
+  }; } }
+/** Najbliższy z wierzchołków `l` (szukanie po kolei, jak w pętli po getX/getY/getZ); współrzędne listy wypisane raz. */
+const WSP_LISTY = new WeakMap<readonly number[], Float64Array>();
+export function najblizszyZ(P: Atr, l: readonly number[], x: number, y: number, z: number): number { let X = WSP_LISTY.get(l); if (!X || X.length !== l.length * 3) { X = new Float64Array(l.length * 3); for (let k = 0; k < l.length; k++) { X[k * 3] = P.getX(l[k]); X[k * 3 + 1] = P.getY(l[k]); X[k * 3 + 2] = P.getZ(l[k]); } WSP_LISTY.set(l, X); } let b = 9, v = l[0]; for (let k = 0, i = 0; k < l.length; k++, i += 3) { const d = (X[i] - x) ** 2 + (X[i + 1] - y) ** 2 + (X[i + 2] - z) ** 2; if (d < b) { b = d; v = l[k]; } } return v; }
+
 /** Kopia położeń (Float32) z atrybutu dowolnego rodzaju. */
 export function kopiaPolozen(a: Atr): Float32Array { const { D, s, o, dz, n } = widok(a); if (D instanceof Float32Array && s === 3 && !o && dz === 1) return D.slice(0, n * 3); const w = new Float32Array(n * 3); for (let i = 0, k = o; i < n; i++, k += s) { w[i * 3] = D[k] / dz; w[i * 3 + 1] = D[k + 1] / dz; w[i * 3 + 2] = D[k + 2] / dz; } return w; }
 /** cel += waga · morf (kolejność i zaokrąglenia jak w pętli po wszystkich wierzchołkach). */
@@ -186,6 +199,9 @@ export function bliskie(L: readonly number[], X: ArrayLike<number>, x: number, y
 export const petlaKroki = async <T,>(l: ArrayLike<T>, f: (a: T, i: number, l: readonly T[]) => Promise<unknown>): Promise<void> => { for (let i = 0; i < l.length; i++) await f(l[i], i, l as readonly T[]); };
 export const drzewoKroki = async (o: THREE.Object3D, f: (q: THREE.Object3D) => Promise<unknown>): Promise<void> => { for (const q of drzewo(o)) await f(q); };
 /** `lista.map` z oddechem dla ekranu po każdym elemencie. */
+/** `lista.map` z oddechem między elementami. */
+export const mapaPo = async <A, B>(L: readonly A[], f: (a: A, i: number, l: readonly A[]) => B): Promise<B[]> => { const o: B[] = []; for (let i = 0; i < L.length; i++) { if (pora()) await oddechKroku("lista"); o.push(f(L[i], i, L)); } return o; };
+export const mapaPoLubNic = async <A, B>(L: readonly A[] | undefined | null, f: (a: A, i: number, l: readonly A[]) => B): Promise<B[] | undefined> => (L ? mapaPo(L, f) : undefined);
 export const mapaKroki = async <A, B>(L: readonly A[], f: (a: A, i: number) => Promise<B>): Promise<B[]> => { const o: B[] = []; for (let i = 0; i < L.length; i++) { if (pora()) await oddechKroku("lista"); o.push(await f(L[i], i)); } return o; };
 
 // ——— 9. przygotowanie shaderów (renderer.compile) po kilkanaście obiektów: te same programy — światła i cel nadal biorą się z całej sceny — z oddechem dla ekranu ———

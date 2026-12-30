@@ -26,14 +26,16 @@ export const KROKI = {
   "src/ui/three/osoby3d.ts": F({ f: "postacZUbioru", rejestr: true }, { f: "postacOsoby", rejestr: true }),
   "src/ui/three/rynsztunek3d.ts": F("rynsztunek"),
   "src/ui/three/odziez3d.ts": F("zalozOdziez", "geometriaOdziezy", "zbuduj"),
-  "src/ui/three/odziez4k.ts": F({ f: "ubierz4k", wewn: ["dodaj", "szal"] }, { f: "geometriaKolnierza", wewn: ["pierscien"] }, "doczep", "zejscie", { f: "zPamieci", wewn: ["f"], cb: [2] }, "ksztaltGory", "ksztaltSpodni"),
+  "src/ui/three/odziez4k.ts": F({ f: "ubierz4k", wewn: ["dodaj", "szal"] }, "geometriaKolnierza", "geometriaSzalika", "pierscien", "doczep", "zejscie", { f: "zPamieci", wewn: ["f"], cb: [2] }, "ksztaltGory", "ksztaltSpodni", "obwiednia", "normalne", "brzegi", "promien", "szyja", "poly", "wagiUd", "podUbraniem", "kafel", "materialOdziezy"),
+  "src/ui/three/opaski3d.ts": F("zageszczonyGetr", "naKsztaltOsoby", "kotwicePierscienia"),
   "src/ui/ubior3d.ts": F("warstwyPoUtworzeniu", "getryKompletu", "zalozOpaski", "nalozWierzch"),
   "src/ui/ubiorSztabu3d.ts": F({ f: "ubierzSztab", rejestr: true }),
   "src/ui/three/sprzetSedziego3d.ts": F("sprzetSedziego3d", "zegarek", "gwizdek", "zestaw", "kieszen", "naSkorze", "naPiersi"),
   "src/ui/mecz3d/haki.ts": F("wywolajHakiPostaci", "wywolajHakiSedziego"),
   "src/ui/mecz3d/ubiorPostaci.ts": [{ fabryki: true }],
   "src/ui/mecz3d/MeczGrany3D.tsx": F("dodajPostac", "dodajSedziego"),
-  "src/ui/three/otoczenieNowejSceny/ludzie.ts": [{ fabryki: true }],
+  "src/ui/three/otoczenieNowejSceny/ludzie.ts": [{ fabryki: true }, ...F("zbudujJedna")],
+  "src/ui/three/wagiBarku.ts": F({ f: "gladkiBark", drzewa: true }, "gladkieWagi"),
   "src/ui/three/kibiceZBliska.ts": [{ fabryki: true }, ...F("gesteWlosy", { f: "przylegajace", drzewa: true }, { f: "zapiszOsobe", drzewa: true }, "rysyWidza", "mankiety")],
   "src/ui/three/strojGladki4k.ts": F("gladkiStroj", "gesteSpodenki", "nogawka", "rantNogawki"),
   "src/ui/three/koszulkaHD.ts": F("przygotujKoszulke", "koszulkaHD", "podzielSiatke", "wyprostujDekolt", "wygladzKoszulke"),
@@ -69,6 +71,8 @@ export function dopiszKroki(plik, tekst, proste = false) {
   let ile = 0, sync = new Set(), drzewa = false; const wiodace = (x) => tekst.slice(x.getFullStart(), x.getStart()), dzieci = (x) => { const d = []; ts.forEachChild(x, (c) => { d.push(c); }); return d.sort((a, b) => a.getFullStart() - b.getFullStart()); }, linia = (x) => S.getLineAndCharacterOfPosition(x.getStart());
   const MIEJSCA = []; const licznik = () => { potrzebne.add("poraP").add("oddechKroku").add("miejsce"); MIEJSCA.push(`kL${MIEJSCA.length}_`); return MIEJSCA[MIEJSCA.length - 1]; }, etykieta = (x) => (NAZWY ? JSON.stringify(`${plik.split("/").pop()}:${linia(x).line + 1}:${linia(x).character}`) : "");
   const malaPetla = (x) => ts.isForStatement(x) && x.condition && ts.isBinaryExpression(x.condition) && ts.isNumericLiteral(x.condition.right) && Number(x.condition.right.text) <= 32, maPetle = (x) => { let w = false; const v = (q) => { if (w || (q !== x && fun(q))) return; if (q !== x && petla(q)) { w = true; return; } ts.forEachChild(q, v); }; v(x); return w; };
+  /** `lista.map((q) => { … pętla … })`: element po elemencie z oddechem. */
+  const duzaMapa = (x) => { const c = x.expression, f = x.arguments[0]; return ts.isPropertyAccessExpression(c) && c.name.text === "map" && x.arguments.length === 1 && strz(f) && ts.isBlock(f.body) && maPetle(f.body) && !(c.questionDotToken && wola(f.body)); };
   /** Instrukcja, która może trwać: woła funkcję albo ma w sobie pętlę. */
   const pracuje = (x) => { let w = false; const v = (q) => { if (w || (q !== x && fun(q))) return; if (ts.isCallExpression(q) || petla(q)) { w = true; return; } ts.forEachChild(q, v); }; v(x); return w; };
   const punktPetli = (x) => { ile++; return `if (poraP(${licznik()})) await oddechKroku(${etykieta(x)}); `; };
@@ -82,6 +86,7 @@ export function dopiszKroki(plik, tekst, proste = false) {
       if (mapy.size && ts.isVariableDeclaration(x.parent) && mapy.has(x.parent.name.getText()) && ts.isPropertyAccessExpression(c) && c.name.text === "map" && strz(x.arguments[0])) { potrzebne.add("mapaKroki"); return `${wiodace(x)}(await mapaKroki(${gen(c.expression, true, gl, mx).trim()}, ${asynch(x.arguments[0], mx)}))`; }
       if (ts.isIdentifier(c) && wewn.has(c.text)) return `${wiodace(x)}(await ${c.text}${zl(c.end)})`;
       if (wewn.size && ts.isPropertyAccessExpression(c) && c.name.text === "then" && x.arguments.length === 1 && strz(x.arguments[0]) && wola(x.arguments[0].body)) return `${wiodace(x)}${gen(c, true, gl, mx).trim()}(${asynch(x.arguments[0], mx)})`;
+      if (duzaMapa(x)) { const ew = !!c.questionDotToken, n = wola(x.arguments[0].body) ? "mapaKroki" : ew ? "mapaPoLubNic" : "mapaPo"; potrzebne.add(n); ile++; return `${wiodace(x)}(await ${n}(${gen(c.expression, true, gl, mx).trim()}, ${n === "mapaKroki" ? asynch(x.arguments[0], mx) : gen(x.arguments[0], false, 0, mx).trim()}))`; }
       if (petlaCb(x) && c.name.text === "forEach" && !wola(x) && ts.isBlock(x.arguments[0].body)) { potrzebne.add("petlaPo"); return `${wiodace(x)}(await petlaPo(${gen(c.expression, true, gl, mx).trim()}, ${gen(x.arguments[0], false, 0, mx).trim()}, ${licznik()}))`; }
       if (petlaCb(x) && (wola(x) || (drzewa && c.name.text === "traverse" && ts.isBlock(x.arguments[0].body)))) { const n = c.name.text === "traverse" ? "drzewoKroki" : "petlaKroki"; potrzebne.add(n); return `${wiodace(x)}(await ${n}(${gen(c.expression, true, gl, mx).trim()}, ${asynch(x.arguments[0], mx)}))`; }
     }
