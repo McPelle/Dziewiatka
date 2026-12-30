@@ -4,6 +4,7 @@
 // Wygląd z DNA miejsca (hasz pozycji): karnacja, włosy (łysi, siwi…), czapka, spodnie, buty; góra = kolor instancji (barwy klubu,
 // kurtki). Oświetlenie Lamberta z normalnymi bryły — koniec „kartonowych” sylwetek z bliska. Dalej od kamery: atlas (impostor).
 import * as THREE from "three";
+import { KIBIC_DALEKI } from "./kibicDalekiDane";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { GLSL_STARZENIE_KIBICA } from "../../../engine/generatorStarzenia/tlo"; // generator starzenia: tłum — siwizna i łysina z wieku z DNA
 import { GLSL_LOS_MIEJSCA, GLSL_DOL_KIBICA, GLSL_UBIOR, GLSL_UBIOR_DEKL, GLSL_WARSTWY, U_UBIOR, uniformyBarw } from "./ubiorKibicow";
@@ -45,6 +46,12 @@ export function geometriaKibica3D(): THREE.BufferGeometry {
   return _geo;
 }
 
+/** Jeden indeks z dwiema listami trójkątów kibica: pełna (`setDrawRange(0, blisko)`) i daleka, ok. 0,4 trójkątów (`setDrawRange(blisko, daleko)`); `daleko` = 0, gdy dane nie pasują do bryły. */
+let _lod: { indeks: THREE.BufferAttribute; blisko: number; daleko: number } | null = null;
+export function indeksKibicaLod(): { indeks: THREE.BufferAttribute; blisko: number; daleko: number } {
+  if (_lod) return _lod; const wzor = geometriaKibica3D(), wsp = wzor.getIndex()!, blisko = wsp.count, daleko = wzor.getAttribute("position").count === KIBIC_DALEKI.wierzcholkow ? KIBIC_DALEKI.trojkatow * 3 : 0;
+  const lista = new Uint16Array(blisko + daleko); lista.set(wsp.array as ArrayLike<number>); if (daleko) { const t = atob(KIBIC_DALEKI.indeksy), b = new Uint8Array(t.length); for (let i = 0; i < b.length; i++) b[i] = t.charCodeAt(i); lista.set(new Uint16Array(b.buffer), blisko); } return (_lod = { indeks: new THREE.BufferAttribute(lista, 1), blisko, daleko });
+}
 /** Dawna bryła kibica (~200 trójkątów z pudełek) — awaryjna, gdy dane 4K się nie wczytają; też do porównań przed/po. */
 export function geometriaKibicaBryly(): THREE.BufferGeometry {
   const czesciGeo: THREE.BufferGeometry[] = [];
@@ -177,8 +184,22 @@ ${noc?.realny ? `// pokrycie trybun (sesja 7): model kibica ma 1,5 m (skala atla
 // (siedzi) / od stóp (stoi), żeby nie zapadał się w krzesełko ani stopień.
 // 2.2.0: siedzący podniesiony o 15 cm (przed skalą) — pośladki na siedzisku, uda nad jego krawędzią (dotąd ok. 20 cm pod nią, a krawędź
 // siedziska przecinała brzuch); wysokość 1,12 zamiast 1,28, głowa bez rozciągania w pionie
-{ transformed.y += 0.15 * (1.0 - wstal); float pv = mix(-0.02, -0.56, wstal); vec3 skR = mix(vec3(1.08, 1.12, 1.08), vec3(1.06, 1.19, 1.06), wstal);
+{ transformed.y += 0.15 * (1.0 - wstal); float pv = mix(-0.02, -0.56, wstal); float glK = (aCzL.x > 3.5 && aCzL.x < 4.5) || aCzL.x < 0.5 ? 1.0 : 0.0, bark = 0.87 + 0.13 * fract(ind * 67.9) - 0.05 * aKob - 0.1 * (1.0 - smoothstep(9.0, 16.0, wiekKibica(ind))); // zwykłe barki, każdy inne (model 4K to sportowiec); głowa i szyja bez zwężania
+  if (glK < 0.5 && transformed.y > mix(0.05, 0.0, wstal)) transformed.x *= mix(bark, 1.0, 0.35 * (1.0 - smoothstep(0.05, 0.35, transformed.y))); if (glK > 0.5 && aCzL.x > 3.5) transformed.y += 0.018;
+  vec3 skR = mix(vec3(1.05, 1.12, 1.05), vec3(1.03, 1.19, 1.03), wstal);
   transformed = vec3(transformed.x * skR.x, (transformed.y - pv) * skR.y + pv, transformed.z * skR.z); }` : ""}
+{ // 2.2.0: pozy siedzących (los osoby zmienia się co ok. pół minuty): dłonie splecione, telefon, pochylony do przodu, odchylony, rozmowa z sąsiadem, ręka przy brodzie / napój, klaskanie, łokcie na kolanach, zwykła
+  float sie = 1.0 - wstal, okS = 22.0 + 20.0 * fract(ind * 37.1), nS = uCzas / okS + fract(ind * 17.9) * 9.0, fS = fract(nS), lS = fract(sin(floor(nS) * 5.71 + ind * 83.0) * 237.3), eS = sie * smoothstep(0.0, 0.05, fS) * smoothstep(1.0, 0.95, fS), dl = step(4.9, aCzL.x), pr = (aCzL.x > 1.05 && aCzL.x < 1.2) ? smoothstep(0.35, 0.0, transformed.y) : 0.0, rk = max(dl, pr), st1 = step(0.0, transformed.x * (fract(ind * 71.3) - 0.5));
+  float dz = 0.0, ob = 0.0; if (lS < 0.14) { transformed.x *= 1.0 - 0.72 * rk * eS; transformed.z += 0.05 * rk * eS; } // splecione dłonie
+  else if (lS < 0.27) { transformed.x *= 1.0 - 0.66 * rk * eS; transformed.y += 0.2 * rk * eS; transformed.z += 0.06 * rk * eS; dz = 0.06; } // telefon w dłoniach
+  else if (lS < 0.38) { dz = 0.34; transformed.x *= 1.0 - 0.45 * rk * eS; } // pochylony, łokcie na kolanach
+  else if (lS < 0.49) { dz = -0.16; transformed.x *= 1.0 - 0.2 * rk * eS; } // rozparty
+  else if (lS < 0.62) { ob = (fract(ind * 71.3) > 0.5 ? 0.55 : -0.55) * (0.8 + 0.2 * sin(uCzas * 0.9 + ind * 30.0)); dz = 0.05; } // rozmowa z sąsiadem
+  else if (lS < 0.74) { float r1 = rk * st1 * eS; transformed.x *= 1.0 - 0.75 * r1; transformed.y += 0.47 * r1 * (dl > 0.5 ? 1.0 : 0.6); transformed.z += 0.02 * r1; dz = 0.1; } // ręka przy brodzie, napój
+  else if (lS < 0.84) { float kl = 0.5 + 0.5 * sin(uCzas * 15.0 + ind * 40.0); transformed.x *= 1.0 - (0.55 + 0.35 * kl) * rk * eS; transformed.y += 0.26 * rk * eS; transformed.z += 0.08 * rk * eS; } // klaszcze na siedząco
+  float gT = smoothstep(0.02, 0.5, transformed.y) * eS; if (aCzL.x < 1.5 || aCzL.x > 3.5) { transformed.z += dz * gT * (aCzL.x > 4.9 ? 0.6 : 1.0); transformed.y -= abs(dz) * 0.18 * gT; }
+  float gl = (aCzL.x > 3.5 && aCzL.x < 4.5) ? 1.0 : 0.0, kt = gl * (0.5 * sin(uCzas * (0.17 + 0.2 * fract(ind * 7.7)) + fz) * (0.4 + 0.6 * fract(ind * 3.3)) + ob * 0.7 * eS) + ob * gT * (aCzL.x < 1.5 ? 0.8 : 0.0) + ob * gT * gl * 0.3; // głowa rozgląda się u każdego inaczej
+  float cG = cos(kt), sG = sin(kt), z0 = gl * (0.02 + dz * gT); transformed.xz = vec2(cG * transformed.x + sG * (transformed.z - z0), -sG * transformed.x + cG * (transformed.z - z0) + z0); }
 if (aKij > 0.5) { kol = 0.0; skok = 0.0; if (aCzL.x > 4.9 || (aCzL.x > 1.05 && aCzL.x < 1.2)) { float ku = smoothstep(0.55, 1.2, transformed.y); transformed.x *= 1.0 - 0.86 * ku; transformed.z += 0.13 * ku; transformed.y += transformed.x > 0.0 ? 0.0 : -0.1 * ku; } } // obie dłonie na kiju nad głową
 else { if (ramK > 0.5) { float gK = smoothstep(0.45, 1.1, transformed.y) * obwP; if (pozaK > 1.5 && pozaK < 2.5) { transformed.x *= 1.0 - gK * (0.35 + 0.55 * klask); transformed.z += 0.1 * gK; } if (pozaK > 3.5) { float gU = smoothstep(0.0, 0.5, transformed.y) * obwP; transformed.x *= 1.0 - 0.7 * gU; transformed.z += 0.16 * gU; } }
   transformed.z += (fract(ind * 91.3) - 0.45) * 0.12 * wstal * (transformed.y + 0.56); float cO = cos(obrK), sO = sin(obrK); transformed.xz = vec2(cO * transformed.x + sO * transformed.z, -sO * transformed.x + cO * transformed.z); } // różne obroty i pochylenia
