@@ -21,9 +21,18 @@ const DODATKI: Record<string, (x: number, y: number, z: number, o: [number, numb
   // czerwień górna: brzeg wyżej (łuk Kupidyna przy 6 mm od środka), zwęża się ku kącikom
   usta_gorna: (x, y, z, o) => { const a = Math.abs(x), w = dz(y - 1.7008, 0.0032) * ss(0.031, 0.013, a) * ss(0.12, 0.14, z); o[1] += 0.0018 * w * (1 + 0.35 * dz(a - 0.006, 0.004) - 0.25 * dz(a, 0.003)); },
   usta_dolna: (x, y, z, o) => { const w = dz(y - 1.683, 0.0036) * ss(0.033, 0.011, Math.abs(x)) * ss(0.12, 0.14, z); o[1] -= 0.0021 * w; o[2] += 0.0006 * w; },
+  // kąt oczu: w modelu odwrotnie niż opis w edytorze (dodatni opuszczał zewnętrzny kącik) i ledwo widoczny (0,8 mm)
+  oczy_kat: (_x, _y, _z, o) => { o[0] *= -2.4; o[1] *= -2.4; o[2] *= -2.4; },
   // czubek nosa: dodatni — szeroki, okrągły, ujemny — wąski, ostry
   nos_skrzydla: (x, y, z, o) => { o[0] += x * 0.22 * dz(y - 1.727, 0.0095) * ss(0.17, 0.181, z); },
 };
+const PORTRET = { S: 0.9, T: [0, 1.7736, 0.1379] } as const; // jak wlosyModelu.DOPAS_S / DOPAS_T (tam z three.js i całą głową)
+let portretD: { base: Float32Array; d: [string, Float32Array][] } | null = null;
+/** Portret z menu (AW1): te same poprawki bryły na głowie portretu. `base` — położenia spoczynkowe, `pos` — wynik po morfach. Układ: x_modelu = x_portretu / S + T (wlosyModelu.DOPAS_S, DOPAS_T). */
+export function ksztaltPortretu(base: Float32Array, morfy: Record<string, number>, pos: Float32Array): void {
+  const S = PORTRET.S, T = PORTRET.T; if (portretD?.base !== base) portretD = { base, d: Object.entries(DODATKI).filter(([n]) => n !== "szczeka" && n !== "oczy_kat" /* morf szczęki portretu sam ma pełną siłę */).map(([n, f]) => { const D = new Float32Array(base.length), o: [number, number, number] = [0, 0, 0]; for (let i = 0; i < base.length; i += 3) { const y = base[i + 1] / S + T[1]; if (y < 1.585) continue; o[0] = o[1] = o[2] = 0; f(base[i] / S + T[0], y, base[i + 2] / S + T[2], o); D[i] = o[0] * S; D[i + 1] = o[1] * S; D[i + 2] = o[2] * S; } return [n, D]; }) };
+  for (const [n, D] of portretD.d) { const w = n === KOREKTA ? 1 : morfy[n] ?? 0; if (Math.abs(w) > 1e-3) for (let i = 0; i < D.length; i++) pos[i] += D[i] * w; }
+}
 /** Dodatkowy morf: skóra i rzęsy wokół oka odsunięte od gałki, waga 1 = 1 mm. U ok. 11% osób kształt oczu wpychał skórę w gałkę i pod okiem albo za kącikiem prześwitywała biała plama. */
 export const OKO = "oko4k";
 interface DaneOka { c: number[]; r: number; /** przesunięcie gałki na jednostkę wagi morfu */ d: [string, number[]][]; /** widoczna skóra przed gałką (lewe oko; prawe jest odbiciem) */ pier: number[]; sila: number[] }

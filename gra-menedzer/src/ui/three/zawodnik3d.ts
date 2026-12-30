@@ -233,7 +233,7 @@ export function wyglad3D(z?: Zawodnik, ctx: { poziom?: number } = {}): { akcesor
 
 /** 2.2.0: zawodnik hali / plaży spoza kadry gracza (drużyny AI mają same identyfikatory) — stała osoba z DNA identyfikatora: ta sama twarz i budowa
  *  na boisku, na ławce i w portrecie oprawy (dnaOsoby). Bez tego wszyscy dostawali ten sam domyślny wygląd. */
-export function osobaBezKadry(id: string, br: boolean): Zawodnik { const h = dnaOsoby("zawodnik", id) >>> 0; return { id, dna: h, imie: "", nazwisko: id, wiek: 19 + (h >>> 5) % 17, kraj: "POL", poz: br ? "BR" : "PO" } as unknown as Zawodnik; }
+export { osobaBezKadry } from "../../engine/futsalPlaza/osobaBezKadry"; // wspólna z grafikami TV hali i plaży
 
 /** Sceny z modelem (szatnia, rozmowa, konferencja, prezentacja): zapętlony klip z Blendera jako poza postaci.
  *  `faza` (0–1) przesuwa klip, żeby sąsiedzi nie ruszali się identycznie. Postać proceduralna (bez modelu) — bez zmian. */

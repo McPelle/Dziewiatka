@@ -172,14 +172,15 @@ function udoPodNogawka(m: THREE.SkinnedMesh, zrodlo: THREE.SkinnedMesh, spodnie:
  *  2,4 mm do środka i 1,5 mm w górę (grubość podwiniętej tkaniny), z pełnym pierścieniem ścianek; wagi i morfy bierze z punktu nad sobą, więc podwinięcie nie rozchodzi się w ruchu. */
 function rantNogawki(g: THREE.BufferGeometry): void {
   const ix = g.getIndex(); if (!ix || g.userData.rantNog4k) return; g.userData.rantNog4k = true; const P = g.getAttribute("position") as Atr, N = g.getAttribute("normal") as Atr, J = g.getAttribute("skinIndex") as Atr | undefined, W = g.getAttribute("skinWeight") as Atr | undefined, M = (g.morphAttributes.position ?? []) as Atr[], G = KROJ_SPODENEK.brzeg + 0.0066, tr: number[] = [];
-  const strefa = (i: number) => P.getY(i) < G, gora: Set<number>[] = [new Set(), new Set()], dol: Set<number>[] = [new Set(), new Set()], str = (i: number) => (P.getX(i) < 0 ? 1 : 0);
+  const strefa = (i: number) => P.getY(i) < G, pary: number[] = [], gora: Set<number>[] = [new Set(), new Set()], dol: Set<number>[] = [new Set(), new Set()], str = (i: number) => (P.getX(i) < 0 ? 1 : 0);
   for (let t = 0; t < ix.count; t += 3) { const q = [ix.getX(t), ix.getX(t + 1), ix.getX(t + 2)], ile = q.filter(strefa).length; if (ile === 3) continue; tr.push(...q); if (ile) for (const i of q) if (strefa(i)) gora[str(i)].add(i); }
   for (let i = 0; i < P.count; i++) if (strefa(i) && !gora[str(i)].has(i)) dol[str(i)].add(i);
   const os = (i: number) => { const t = BIODRO.y - P.getY(i), x = Math.abs(P.getX(i)) - BIODRO.x - OX * t, z = P.getZ(i) - BIODRO.z - OZ * t; return { i, a: Math.atan2(z, x), r: Math.hypot(x, z) }; };
   for (const s2 of [0, 1]) { const zn = s2 ? -1 : 1, U: { i: number; a: number; r: number }[] = []; for (const q of [...gora[s2]].map(os).sort((p, q) => p.a - q.a)) { const o = U[U.length - 1]; if (!o || q.a - o.a > 0.004) U.push(q); } const wol = [...dol[s2]]; if (U.length < 12 || wol.length < U.length) return; // inny model — zostaje jak był
     const nizej = U.map((u) => { const i = wol.pop()!, y = P.getY(u.i) + 0.0015, t = BIODRO.y - y, r = u.r - 0.0024, c = Math.cos(u.a), d = Math.sin(u.a); P.setXYZ(i, zn * (BIODRO.x + OX * t + c * r), y, BIODRO.z + OZ * t + d * r); N.setXYZ(i, -zn * c * 0.75, -0.66, -d * 0.75);
-      if (J && W) for (let k = 0; k < 4; k++) { J.setComponent(i, k, J.getComponent(u.i, k)); W.setComponent(i, k, W.getComponent(u.i, k)); } for (const m of M) m.setXYZ(i, m.getX(u.i), m.getY(u.i), m.getZ(u.i)); return i; });
+      if (J && W) for (let k = 0; k < 4; k++) { J.setComponent(i, k, J.getComponent(u.i, k)); W.setComponent(i, k, W.getComponent(u.i, k)); } for (const m of M) m.setXYZ(i, m.getX(u.i), m.getY(u.i), m.getZ(u.i)); pary.push(i, u.i); return i; });
     for (let k = 0; k < U.length; k++) { const n = (k + 1) % U.length, a = U[k].i, b = U[n].i, c = nizej[k], d = nizej[n]; if (zn > 0) tr.push(a, b, c, c, b, d); else tr.push(a, c, b, c, d, b); } }
+  g.userData.podwiniecie = pary; // [punkt podwinięcia, punkt brzegu nad nim, …]
   g.setIndex(new THREE.BufferAttribute(P.count > 65535 ? Uint32Array.from(tr) : Uint16Array.from(tr), 1)); P.needsUpdate = N.needsUpdate = true; if (J && W) J.needsUpdate = W.needsUpdate = true; for (const m of M) m.needsUpdate = true;
 }
 /** Przesunięcia wierzchołków spodenek (na SKROT) w `userData.nogawka4k`: brzeg idzie w górę po powierzchni bazowych spodenek (ta sama sylwetka, krótsza nogawka), przy brzegu
@@ -189,6 +190,8 @@ function nogawka(g: THREE.BufferGeometry, czesc: number, R: Promien, Rs: Promien
   for (let i = 0; i < P.count; i++) { if (czesc >= 0 && Math.round(C!.getX(i)) !== czesc) continue; const x0 = P.getX(i), y = P.getY(i), zn = x0 < 0 ? -1 : 1, x = Math.abs(x0), z = P.getZ(i); if (y > KROJ_SPODENEK.pas) continue;
     const dy = SKROT * (1 - ss(KROJ_SPODENEK.brzeg + 0.015, KROJ_SPODENEK.pas, y)), t = BIODRO.y - y, qx = x - BIODRO.x - OX * t, qz = z - BIODRO.z - OZ * t, r = Math.hypot(qx, qz) || 1, a = Math.atan2(qz, qx);
     const r2 = Math.max(r + Rs(a, y + dy) - Rs(a, y), R(a, y + dy) - POD_SPODNIAMI + 0.015 * (1 - ss(0.69, 0.8, y))), k = r2 / r, sr = ss(0, 0.03, x); D[i * 3] = zn * (-OX * dy + qx * (k - 1)) * sr; D[i * 3 + 1] = dy; D[i * 3 + 2] = -OZ * dy + qz * (k - 1); }
+  // podwinięcie jedzie razem z brzegiem: liczone z własnego położenia schodziło miejscami niżej niż brzeg i spod nogawki wystawały szare „ząbki”
+  const pary = (czesc < 0 ? g.userData.podwiniecie : undefined) as number[] | undefined; if (pary) for (let k = 0; k < pary.length; k += 2) for (let c = 0; c < 3; c++) D[pary[k] * 3 + c] = D[pary[k + 1] * 3 + c];
   g.userData.nogawka4k = D;
 }
 // ————————————————————————————— dół koszulki na podniesionym udzie —————————————————————————————
