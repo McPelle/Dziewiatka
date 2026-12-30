@@ -81,7 +81,7 @@ const klucz = (t: string) => t.toUpperCase().replace(/^(FANKLUB|FAN CLUB|FC)\s+/
 function flagaZDanych(f: FlagaRealna, kolory: [string, string]): Flaga {
   const k = f.k?.length ? f.k : f.typ === "ekipa" ? ["#0b0b0b", kolory[0]] : f.typ === "fanklub" ? [kolory[1], kolory[0]] : [kolory[0], kolory[1]];
   const u: UkladFlagi = f.u ?? (k.length >= 3 ? "pasy_poziom" : "obszycie");
-  return { tekst: f.t, typ: f.typ as TypFlagi, kolory: [k[0], k[1] ?? k[0]], wyglad: { u, k, n: f.n, ks: f.ks, sym: f.sym, font: f.font, ...(f.st ? { st: f.st, pr: f.pr, hp: f.hp, g: f.g, d: f.d, o: f.o } : {}) }, realna: true };
+  return { tekst: f.t, typ: f.typ as TypFlagi, kolory: [k[0], k[1] ?? k[0]], wyglad: { u, k, n: f.n, ks: f.ks, sym: f.sym, font: f.font, ...(f.st ? { st: f.st, pr: f.pr ?? { plot: 4, transparent: 6, sektorowka: 1.8, kij: 1.5 }[f.ks ?? "plot"], hp: f.hp ?? (f.sym === "herb" ? "L" : undefined), g: f.g, d: f.d, o: f.o } : {}) }, realna: true };
 }
 export interface KulturaTrybun { mlyn: string; gniazdowy: boolean; grupy: string[]; flagi: Flaga[]; pirotechnika: number /* 0–1 skłonność */; zgody?: string[]; realne?: boolean }
 

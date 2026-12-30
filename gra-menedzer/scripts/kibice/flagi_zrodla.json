@@ -4344,19 +4344,15 @@
    {
     "t": "HWK",
     "typ": "ekipa",
-    "k": [
-     "#111111"
-    ],
-    "n": "#ffffff",
-    "u": "gladka",
-    "pr": 2.4,
-    "st": "z",
-    "zrodlo": "https://www.kibice.net/galeria/1356-motor-lublin-korona-kielce.html",
-    "data_zrodla": "04.08.2024 (Motor Lublin – Korona Kielce)",
-    "obraz": "1356/31",
+    "zrodlo": "https://stadionowioprawcy.net/ekipy/hetman-zamosc/",
+    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
     "odczyt": "2026-12-30",
-    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
-    "font": "skrypt"
+    "k": [
+     "#111111",
+     "#ffffff"
+    ],
+    "u": "obszycie",
+    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („biało-zielono-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
    },
    {
     "t": "Stadionowi Artyści’02",

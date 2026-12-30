@@ -31,7 +31,7 @@ export function flagiKadry(o: OpcjeFlagKadry): Flaga[] {
   const r = ziarno(`flagiKadry:${o.kod}:${o.mecz}:${o.gosc ? 1 : 0}`), [a, b] = ILE[o.rodzaj ?? "stadion"], ile = a + Math.floor(r() * (b - a + 1)), wz = PLOTNA_KADRY[o.kod] ?? [];
   const tasuj = <T,>(l: T[]) => { const x = [...l]; for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; };
   if (o.kod !== "POL") { // połowa zwykłych flag kraju, reszta płótna ze zdjęć
-    const m = Math.max(3, Math.round(ile * 0.45)), n = tasuj(wz).slice(0, Math.max(1, m - 2)).map(flaga), z = Array.from({ length: Math.max(3, m - n.length) }, () => zwykla(1.5)); return tasuj([...n, ...z]);
+    const m = Math.max(3, Math.round(ile * 0.45)), n = tasuj(wz).slice(0, Math.max(1, m - 2)).map(flaga), z = Array.from({ length: Math.max(3, m - n.length) }, () => zwykla([1.5, 1.5, 1.6, 1.8, 2, 2.4][Math.floor(r() * 6)])); return tasuj([...n, ...z]);
   }
   const wyn = tasuj(wz).slice(0, Math.min(wz.length, Math.round(ile * 0.45))).map(flaga), juz = new Set(wyn.map((f) => f.tekst)), miasta = new Set<string>();
   const L = o.kluby ?? [], gora = L.filter((k) => k.poziom <= 4), dol = L.filter((k) => k.poziom >= 5 && k.poziom <= 8);

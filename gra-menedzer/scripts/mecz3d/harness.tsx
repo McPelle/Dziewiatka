@@ -1,8 +1,7 @@
 // Harness zrzutów nowego meczu 3D (sesja 4): prawdziwy komponent MeczGrany3D na świecie gry (Ekstraklasa), bez reszty aplikacji.
 // #hash: profil=iphone17promax|slaby|komputer, tempo=N, noc=1, minuta=M (szybka symulacja do minuty M przed startem sceny).
 import { planOpraw } from "../../src/engine/oprawy"; import { planKadryPolski } from "../../src/engine/trybunyKibicow/doBojuPolsko"; import { projektWedrujacej } from "../../src/engine/trybunyKibicow/wedrujaca";
-import { flagaSvg } from "../../src/engine/reprezentacjeZagraniczne";
-import { ustawKontekstReprezentacji } from "../../src/engine/generatorNaszywek/reprezentacje";
+import { przygotujMeczSwiata3D } from "../../src/ui/reprezentacje/swiat3d";
 import { kulturaTrybun } from "../../src/engine/flagi";
 import React from "react";
 import { createRoot } from "react-dom/client";
@@ -40,7 +39,7 @@ function profilTestowy(d: "futsal" | "plaza"): ProfilSceny {
 const q = new URLSearchParams(location.hash.slice(1)); if (q.get("kombinezony")) (globalThis as any).__kombinezony = true; // #kombinezony=1 — cała grupa pirotechników w białych kombinezonach
 let a = 42; Math.random = () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 async function start() {
-const s: any = nowaGra("Zrzuty 3D");
+let s: any = nowaGra("Zrzuty 3D");
 const hala = q.get("hala") as "futsal" | "plaza" | null;
 if (hala) { const z = zrodloProbneFP(hala); (window as any).__mecz = { s };
   createRoot(document.getElementById("root")!).render(<div style={{ position: "absolute", inset: 0 }}>
@@ -54,7 +53,9 @@ const gosp = (liga === s.ligi[0] ? lech?.id : undefined) ?? liga.kluby[0];
 s.mojKlub = s.ligi[1].kluby[0];
 // mecz wzorcowy (scena wzorcowa 26.12): Lech Poznań – Cracovia; #rywal=<nazwa> — inny gość; inna liga — pierwszy mecz gospodarza
 const rywal = Object.values(s.kluby).find((k: any) => k.nazwa === (q.get("rywal") ?? "Cracovia")) as any;
-const para = (gosp === lech?.id && rywal && rywal.id !== gosp ? [gosp, rywal.id] : null) ?? liga.terminarz.flat().find(([d, g]: [string, string]) => d === gosp && g !== PAUZA) ?? liga.terminarz[0][0];
+let para = (gosp === lech?.id && rywal && rywal.id !== gosp ? [gosp, rywal.id] : null) ?? liga.terminarz.flat().find(([d, g]: [string, string]) => d === gosp && g !== PAUZA) ?? liga.terminarz[0][0];
+// ?swiat=POL,CZE[&nrkadry=3] — mecz reprezentacji tą samą drogą co „Obejrzyj” w karierze (ui/reprezentacje/swiat3d): stroje, flagi, płótna i kibice kadr
+if (q.get("swiat")) { const [ka, kb] = q.get("swiat")!.split(","), w = await przygotujMeczSwiata3D(s, { id: "elms2030", def: "el", skrot: "el. MŚ 2030", konf: "UEFA", kat: "A", rok: 2030, nazwa: "Eliminacje MŚ 2030" } as never, { a: ka, b: kb, f: `Grupa G — ${q.get("nrkadry") ?? 1}. kolejka` } as never, "A" as never, "2026-12-09"); if (typeof w === "string") throw new Error(w); s = w[0]; para = [w[1], w[2]]; }
 const m = rozpocznijMeczNaZywo(s, para[0], para[1]);
 const do_ = +(q.get("minuta") ?? "0"); while (m.min < do_ && !m.koniec) krokMinuty(s, m);
 const ster = m.dom.naBoisku.find((id: string) => s.zawodnicy[id]?.poz === "N") ?? m.dom.naBoisku[9];
@@ -66,9 +67,6 @@ sledzZawodnika(m, ster, "zawodnik", true);
 // ?zgoda=1 — mecz zgody (kibice przemieszani w młynie), ?wsparcie=1 — grupy zaprzyjaźnionych klubów w młynie i w sektorze gości
 if (q.get("zgoda")) m.zgodaMecz = true; if (q.get("wsparcie")) m.wsparcie = { dom: [{ nazwa: "A", kolory: ["#1b7a2e", "#ffffff"] }], gosc: [{ nazwa: "B", kolory: ["#f2c200", "#111111"] }] };
 if (q.get("puchar")) m.puchar = { ...(m.puchar ?? {}), nazwa: q.get("puchar")! } as any; // #puchar=Liga Europy — oprawa UEFA (akredytacje)
-// ?kraje=POL,ENG&nrkadry=3 — płótna jak na meczu reprezentacji (engine/flagiKadry): nazwy i flagi państw zamiast klubów
-if (q.get("kraje")) { const [ka, kb] = q.get("kraje")!.split(","), NZ: Record<string, string> = { POL: "Polska", ENG: "Anglia", GER: "Niemcy", CZE: "Czechy", AUT: "Austria" }; for (const [id, kod] of [[m.dom.klubId, ka], [m.gosc.klubId, kb]]) { s.kluby[id].nazwa = NZ[kod] ?? kod; void flagaSvg(NZ[kod] ?? kod, kod).then((svg) => { if (svg) s.kluby[id].herbWlasny = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`; }); }
-  ustawKontekstReprezentacji(s, { repr: "eliminacjeMS", kraje: { [m.dom.klubId]: ka, [m.gosc.klubId]: kb }, nrOpraw: +(q.get("nrkadry") ?? 1) }); }
 m.kultura ??= { dom: kulturaTrybun(s, s.kluby[m.dom.klubId]), gosc: kulturaTrybun(s, s.kluby[m.gosc.klubId]) }; // jak w grze (MeczNaZywo) — bez tego trybuny bez flag
 (window as any).__mecz = { s, m }; /* po jednej oprawie kadry każdego rodzaju i wędrująca (zrzuty --akcje --czesc k) */ (window as any).__oprawyKadry = () => { const w = new Map<string, any>(); for (const r of ["Niemcy", "Holandia", "Litwa", "Malta", "Szkocja", "Walia", "Czechy", "Dania", "Austria", "Norwegia", "Francja", "Belgia", "Irlandia", "Turcja"]) for (const o of planKadryPolski(2026, r, "gospodarzy", 2)) if (!w.has(o.id.split("|")[1])) w.set(o.id.split("|")[1], o); const kl = s.ligi[0].kluby.map((id: number) => ({ klub: s.kluby[id].nazwa })); w.set("wedrujaca", projektWedrujacej(s, s.kluby[para[0]], 7, kl.slice(1, 5) as never)); return [...w]; }; (window as any).__oprawy = (n: number, wsz = false) => { const l: any[] = []; for (let i = 0; i < n * 6 && l.length < n; i++) for (const p of planOpraw(s, s.kluby[para[0]], s.kluby[para[1]], { derby: "Derby", zgoda: null, gosci: 800, silaD: 0.95, silaG: 0.7, widzowie: +(q.get("poziom") ?? "1") > 5 ? 180 : +(q.get("poziom") ?? "1") > 1 ? 5000 : 30000 } as any)) if (p.sektor === "gospodarzy" && (wsz ? !["szaliki", "flagi_na_kijach", "folie", "kartoniada"].includes(p.o.rodzaj) : p.o.rodzaj === "sektorowka")) l.push(p.o); return l; };
 // stroje jak w grze (MeczNaZywo / PowtorkaSkrotu3D): dobór wg uchwały PZPN (bez kolizji barw, bramkarz kontrastuje) + komplet sędziów

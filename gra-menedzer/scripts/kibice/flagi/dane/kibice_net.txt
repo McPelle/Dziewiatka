@@ -244,8 +244,7 @@ gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
 1347/23;TYLKO ODRA OKS;haslo;N,R;B;ukos;4.8;;L;;AŻ PO ŻYCIA KRES;C
 1410/8;OKS ODRA OPOLE;klub;C,N,R;B;pasy_poziom;3.4;;;;;
 1410/36;SPOŁECZNOŚĆ;haslo;C;B;gladka;4.4;gotyk;;;;
-@Hetman Zamość
-1356/31;HWK;ekipa;C;B;gladka;2.4;skrypt;;;;
+# 1356/31 „HWK” (Motor – Korona, 4.08.2024): podpis zdjęcia nie wskazuje klubu — niepewne, nie wieszamy.
 @ŁKS Łódź
 1420/14;TEOFILÓW;dzielnica;B;R;gladka;5;;L;;;
 1420/6;ŁKS ULTRAS;grupa;B;R;gladka;5.5;gotyk;S7;;;C
