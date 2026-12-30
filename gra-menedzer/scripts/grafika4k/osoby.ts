@@ -7,6 +7,8 @@ import { animuj, stworzPostac, type Postac } from "../../src/ui/three/zawodnik3d
 import { ustawLodSceny } from "../../src/ui/three/lodKsztalt";
 import { postacOsoby } from "../../src/ui/three/osoby3d";
 import { rekiFotoreportera } from "../../src/ui/three/otoczenieMeczu/sceneria3d";
+import { opcjeModeluUbioru, warstwyPoUtworzeniu } from "../../src/ui/ubior3d";
+import { ubiorZawodnika } from "../../src/engine/generatorUbioru";
 import { opcjePostaciSztabu, ubierzSztab, ubiorSztabuZBarw } from "../../src/ui/ubiorSztabu3d";
 
 const par = new URLSearchParams(location.search), W = +(par.get("w") ?? 1900), H = +(par.get("h") ?? 560), TEMP = +(par.get("temp") ?? 14), OD = +(par.get("od") ?? 0), LOD = par.get("lod");
@@ -17,9 +19,11 @@ if (par.get("szafa") === "3d") (globalThis as { __bezSzafy4k?: boolean }).__bezS
 const tw = (i: number, wiek: number, rola: string, plec?: "K" | "M", kraj = "Polska") => ({ dna: dna(i), seed: `osoba ${i + OD * 37}`, wiek, kraj, rola, ...(plec ? { plec } : {}) });
 /** --lekka 1 — postacie poziomu lekkiego (telefon) */
 const LK = par.get("lekka") ? { lekka: true } : {};
+/** Zawodnik, bramkarz i sędzia ubrani jak w meczu (generator ubioru: rękawice, getry, bielizna na tę temperaturę). */
+const zUbiorem = (o: Record<string, unknown>, poz: "pole" | "bramkarz"): Postac => { const ub = ubiorZawodnika({ id: String(o.osoba), dna: o.dna as number }, { temp: TEMP, organizator: "PZPN" } as never, { koszulka: o.koszulka, dodatek: o.dodatek, wzor: o.wzor, spodenki: o.spodenki, getry: o.getry } as never, poz), p = stworzPostac({ ...o, ...opcjeModeluUbioru(ub), ...(o.buty ? { buty: o.buty } : {}) } as never); warstwyPoUtworzeniu(p.rig, ub); return p; };
 const OSOBY: Os[] = [
-  ["zawodnik", () => stworzPostac({ model: true, ...LK, rola: "zawodnik", seed: 1, dna: dna(0), osoba: "z", koszulka: B[0], dodatek: B[1], spodenki: "#ffffff", getry: B[0], skora: 1, nr: 9, nazwisko: "Kowalski", twarzOs: tw(0, 25, "zawodnik") } as never)],
-  ["sędzia", () => stworzPostac({ model: true, ...LK, rola: "sedzia", seed: 2, dna: dna(1), osoba: "s", koszulka: "#f2d21c", dodatek: "#111111", spodenki: "#111111", getry: "#111111", buty: "#16181c", skora: 1, naszywka: true, twarzOs: tw(1, 41, "sedzia", "M") } as never)],
+  ["zawodnik", () => zUbiorem({ model: true, ...LK, rola: "zawodnik", seed: 1, dna: dna(0), osoba: "z", koszulka: B[0], dodatek: B[1], wzor: "jednolity", spodenki: "#ffffff", getry: B[0], skora: 1, nr: 9, nazwisko: "Kowalski", twarzOs: tw(0, 25, "zawodnik") }, "pole")],
+  ["sędzia", () => zUbiorem({ model: true, ...LK, rola: "sedzia", seed: 2, dna: dna(1), osoba: "s", koszulka: "#f2d21c", dodatek: "#111111", wzor: "jednolity", spodenki: "#111111", getry: "#111111", buty: "#16181c", skora: 1, nr: 0, naszywka: true, twarzOs: tw(1, 41, "sedzia", "M") }, "pole")],
   ["trener", () => { const ub = ubiorSztabuZBarw(1, B, { baza: B[0], dodatek: B[1] }, "trener", "t", TEMP), p = stworzPostac({ model: true, ...LK, cywil: true, rola: "trener", seed: 3, dna: dna(2), osoba: "t", nr: 0, ...opcjePostaciSztabu(ub), twarzOs: tw(2, 52, "trener", "M") } as never); ubierzSztab(p, ub); return p; }],
   ["steward", () => postacOsoby("steward", "st1", { temp: TEMP }, { ...LK, dna: dna(3), seed: 4, twarzOs: tw(3, 46, "sztab", "M") as never })],
   ["policjant", () => postacOsoby("policjant", "po1", { temp: TEMP }, { ...LK, dna: dna(4), seed: 5, twarzOs: tw(4, 33, "sztab", "M") as never })],
@@ -28,6 +32,8 @@ const OSOBY: Os[] = [
   ["kibic, 34 lata", () => postacOsoby("kibic", "ki2", { temp: TEMP, barwy: B }, { ...LK, dna: dna(7), seed: 8, twarzOs: tw(7, 34, "kibic", "M") as never })],
   ["kibicka, 52 lata", () => postacOsoby("kibic", "ki3", { temp: TEMP, barwy: B }, { ...LK, dna: dna(8), seed: 9, twarzOs: tw(8, 52, "kibic", "K") as never })],
   ["kibic, 69 lat", () => postacOsoby("kibic", "ki4", { temp: TEMP, barwy: B }, { ...LK, dna: dna(9), seed: 10, twarzOs: tw(9, 69, "kibic", "M") as never })],
+  ["bramkarz", () => zUbiorem({ model: true, ...LK, rola: "bramkarz", seed: 11, dna: dna(10), osoba: "br", koszulka: "#1fa84a", dodatek: "#0d3b1c", wzor: "jednolity", spodenki: "#101418", getry: "#1fa84a", nr: 1, nazwisko: "Nowak", twarzOs: tw(10, 28, "bramkarz") }, "bramkarz")],
+  ["prewencja", () => postacOsoby("policjant", "pr1", { temp: TEMP, tarcze: true }, { ...LK, dna: dna(11), seed: 12, twarzOs: tw(11, 31, "sztab", "M") as never })],
 ];
 async function start() {
   document.body.style.cssText = "margin:0;background:#20242b;color:#e8edf4;font:600 14px system-ui"; if (!(await ladujModelPilkarza())) throw new Error("model postaci się nie wczytał");
