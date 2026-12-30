@@ -277,7 +277,7 @@ diffuseColor.rgb = c;`)
       .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3(1.0, 0.97, 0.9) * vLat * step(4.5, vCz) * 3.0; // latarka telefonu w uniesionej dłoni\n" +
         // sesja 7: nocne światło trybuny jak u sylwetek z atlasu (stadion3d: dolne rzędy jaśniej, górny poziom ok. 0,45)
         "totalEmissiveRadiance += diffuseColor.rgb * uCienK;\n" +
-        "totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.96, 0.9) * uRozbl3 * uNocWys3 * mix(0.45, 1.0, 1.0 - smoothstep(3.0, 24.0, vYw3));");
+        "totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.96, 0.9) * uRozbl3 * uNocWys3 * mix(0.62, 1.0, 1.0 - smoothstep(3.0, 24.0, vYw3));");
   };
   m.customProgramCacheKey = () => "kibic3d" + (noc?.realny ? "R" : "");
   return { mat: m, lod: U_LOD };
