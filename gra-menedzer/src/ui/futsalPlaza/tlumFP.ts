@@ -3,7 +3,7 @@
 // Ten sam mechanizm co na stadionie 11-osobowym (bez własnej kopii): tu tylko rozstawienie po krzesełkach hali / areny i zapełnienie.
 // Lekka grafika: mniej kibiców (limit), reszta jak na stadionie.
 import * as THREE from "three";
-import { geometriaKibica3D, indeksKibicaLod, U_CIEN, materialKibica3D } from "../three/zasoby/kibic3d";
+import { geometriaKibica3D, indeksKibicaLod, wybierzListe, U_CIEN, materialKibica3D } from "../three/zasoby/kibic3d";
 import { rozroznijSasiadow, ubiorKibica, uniformyBarw } from "../three/zasoby/ubiorKibicow";
 import { dnaTla, profilWygladu } from "../../engine/dna";
 import { osobaTla } from "../../engine/budowaGra";
@@ -35,7 +35,7 @@ export function tlumFP(miejsca: MiejsceKibica[], klucz: string, kol1: string, ko
     pg[k * 2] = Math.min(0.99, Math.max(0.01, 0.15 + pw.ruch.nerwowosc * 0.6 + (pw.mimika.neutralna + 0.6) * 0.2 * (rD - 0.5) * 2)); if (dop.has(i)) pg[k * 2] = -(0.01 + pg[k * 2] * 0.98); pg[k * 2 + 1] = osobaTla("kibic", `${klucz}:fp`, i).plec === "k" ? 2 : 0; });
   { const poz = new Float32Array(n * 3); for (let k = 0; k < n; k++) for (let c = 0; c < 3; c++) poz[k * 3 + c] = macierze[k * 16 + 12 + c]; rozroznijSasiadow({ n, poz, dna: aDna, koszulka: kolory, kurtka: aKurtka, barwy: () => [kol1, kol2], nowy: (k, los) => ubiorKibica(dnaTla("kibic", `${klucz}:fp:${los}`, wybrane[k]), kol1, kol2, { mlyn: dop.has(wybrane[k]) }) }); }
   // 2.2.0 (odchudzenie): kafle ok. 6 × 6 m — kafel poza kadrem się nie rysuje, a dalszy niż DALEKO bierze krótszą listę trójkątów (te same wierzchołki, ok. 1/3)
-  const wzor = geometriaKibica3D(), { indeks, blisko, daleko } = indeksKibicaLod();
+  const wzor = geometriaKibica3D(), lodK = indeksKibicaLod(), { indeks, blisko, daleko } = lodK;
   const grupa = Object.assign(new THREE.Group(), { material: mat }); grupa.name = "kibiceFP"; const kafle = new Map<string, number[]>(); for (let k = 0; k < n; k++) { const kl = `${Math.floor(macierze[k * 16 + 12] / 6)}|${Math.floor(macierze[k * 16 + 14] / 6)}`; let l = kafle.get(kl); if (!l) kafle.set(kl, (l = [])); l.push(k); }
   const wybierz = (a: Float32Array, l: number[], r: number) => { const w = new Float32Array(l.length * r); l.forEach((k, i) => { for (let c = 0; c < r; c++) w[i * r + c] = a[k * r + c]; }); return w; }, kamP = new THREE.Vector3(), srP = new THREE.Vector3(); const ims: THREE.InstancedMesh[] = [];
   for (const l of kafle.values()) { const geo = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(wzor.attributes)) geo.setAttribute(k, a); geo.setIndex(indeks); geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.3, 0), 1.6);
@@ -43,7 +43,7 @@ export function tlumFP(miejsca: MiejsceKibica[], klucz: string, kol1: string, ko
     const im = new THREE.InstancedMesh(geo, mat, l.length); im.name = "kibiceFP"; im.instanceMatrix.array.set(wybierz(macierze, l, 16)); im.instanceColor = new THREE.InstancedBufferAttribute(wybierz(kolory, l, 3), 3); im.computeBoundingSphere(); geo.setDrawRange(0, blisko); ims.push(im); grupa.add(im); }
   // 2.1.26: emocje jako impuls wygasający (~4 s) nad spokojnym tłem 0,1 — reakcja trybun na gol / okazję (stadionFP: szyna zdarzeń 3D)
   const teraz = () => (typeof performance !== "undefined" ? performance.now() : 0); const t0 = teraz(); let szczyt = 0, tSz = 0;
-  for (const im of ims) im.onBeforeRender = (_r, _s, kam) => { U_CIEN.value = swiatlo; if (daleko) { const p5 = (kam as THREE.PerspectiveCamera).projectionMatrix.elements[5], d = srP.copy(im.boundingSphere!.center).applyMatrix4(im.matrixWorld).distanceTo(kamP.setFromMatrixPosition(kam.matrixWorld)) - im.boundingSphere!.radius * 0.6; if (d * 2.7 / p5 > DALEKO) im.geometry.setDrawRange(blisko, daleko); else im.geometry.setDrawRange(0, blisko); } const t = (teraz() - t0) / 1000; U.uCzas.value = t; U.uEmocje.value = Math.max(0.1, szczyt * Math.exp(-Math.max(0, t - tSz) / 4)); grupa.userData.ostRender = teraz(); };
+  for (const im of ims) im.onBeforeRender = (_r, _s, kam) => { U_CIEN.value = swiatlo; if (daleko) { const p5 = (kam as THREE.PerspectiveCamera).projectionMatrix.elements[5], d = srP.copy(im.boundingSphere!.center).applyMatrix4(im.matrixWorld).distanceTo(kamP.setFromMatrixPosition(kam.matrixWorld)) - im.boundingSphere!.radius * 0.6; wybierzListe(im.geometry, lodK, d * 2.7 / p5, DALEKO); } const t = (teraz() - t0) / 1000; U.uCzas.value = t; U.uEmocje.value = Math.max(0.1, szczyt * Math.exp(-Math.max(0, t - tSz) / 4)); grupa.userData.ostRender = teraz(); };
   { const sr = new THREE.Vector3(); for (const i of dop) sr.addScaledVector(miejsca[i].p, 1 / Math.max(1, dop.size)); grupa.userData.sektorDopingu = dop.size ? { srodek: sr, osob: dop.size } : null; }
   return { siatka: grupa, emocje: (e: number) => { grupa.userData.ostRender = teraz(); /* scena żyje, nawet gdy żaden kafel nie jest w kadrze */ const t = (teraz() - t0) / 1000, akt = szczyt * Math.exp(-Math.max(0, t - tSz) / 4); if (e >= akt) { szczyt = e; tSz = t; } } };
 }

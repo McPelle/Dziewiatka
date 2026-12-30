@@ -7,7 +7,7 @@ import * as THREE from "three";
 import { GLSL_POL_LINII, glslLinii } from "./liniiBoiska";
 import { GLSL_CIEN_STOP, uStopy } from "./tv/cienStop";
 
-export interface Zdzbla4k { obiekt: THREE.Mesh; klatka: (czas: number, kam: THREE.Camera, cel: THREE.Vector3) => void; /** gęstość 0..1 (szczebel jakości) */ ustawGestosc: (g: number) => void }
+export interface Zdzbla4k { obiekt: THREE.Object3D; klatka: (czas: number, kam: THREE.Camera, cel: THREE.Vector3) => void; /** gęstość 0..1 (szczebel jakości) */ ustawGestosc: (g: number) => void }
 
 /** Siatki: krok najdrobniejszej [m], liczba pierścieni. */
 const KROK = 0.021, PIERSCIENIE = 4;
@@ -17,10 +17,14 @@ export function zbudujZdzbla4k(murawa: THREE.Material, o: { naBok?: number; wymi
   const N = o.naBok ?? 128, g = new THREE.InstancedBufferGeometry(), P: number[] = [], L: number[] = [], I: number[] = [];
   for (let l = 0; l < 3; l++) { const b = P.length / 3; for (const [x, y] of [[-0.5, 0], [0.5, 0], [-0.4, 0.5], [0.4, 0.5], [0, 1]]) { P.push(x, y, 0); L.push(l); } I.push(b, b + 1, b + 2, b + 2, b + 1, b + 3, b + 2, b + 3, b + 4); }
   g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(new Array(P.length / 3).fill([0, 1, 0]).flat(), 3)); g.setAttribute("aLisc", new THREE.Float32BufferAttribute(L, 1)); g.setIndex(I);
-  // komórki (i, j) i pierścień; kolejność wymieszana — mniejsza gęstość to po prostu mniej instancji
-  const n = N * N * PIERSCIENIE, kom = new Float32Array(n * 3); { let k = 0; for (let p = 0; p < PIERSCIENIE; p++) for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { kom[k++] = i - N / 2; kom[k++] = j - N / 2; kom[k++] = p; }
-    let s = 12345; for (let i = n - 1; i > 0; i--) { s = (Math.imul(s, 1103515245) + 12345) & 0x7fffffff; const j = s % (i + 1); for (let c = 0; c < 3; c++) { const t = kom[i * 3 + c]; kom[i * 3 + c] = kom[j * 3 + c]; kom[j * 3 + c] = t; } } }
-  g.setAttribute("aKom", new THREE.InstancedBufferAttribute(kom, 3)); g.instanceCount = n;
+  // komórki (i, j) i pierścień; kolejność wymieszana — mniejsza gęstość to po prostu mniej instancji. 2.2.0: każdy pierścień w 3 × 3 płatach (te same
+  // kępki): płat poza kadrem, poza boiskiem albo w całości w dziurze po drobniejszym pierścieniu się nie rysuje
+  const PLATY = 3, platy: { g: THREE.InstancedBufferGeometry; n: number; p: number; x0: number; x1: number; z0: number; z1: number }[] = []; let s0 = 12345;
+  for (let p = 0; p < PIERSCIENIE; p++) for (let b = 0; b < PLATY; b++) for (let a = 0; a < PLATY; a++) {
+    const gr = (k: number) => Math.round((N * k) / PLATY), i0 = gr(a), i1 = gr(a + 1), j0 = gr(b), j1 = gr(b + 1), n = (i1 - i0) * (j1 - j0), kom = new Float32Array(n * 3); { let k = 0; for (let j = j0; j < j1; j++) for (let i = i0; i < i1; i++) { kom[k++] = i - N / 2; kom[k++] = j - N / 2; kom[k++] = p; } }
+    for (let i = n - 1; i > 0; i--) { s0 = (Math.imul(s0, 1103515245) + 12345) & 0x7fffffff; const j = s0 % (i + 1); for (let c = 0; c < 3; c++) { const t = kom[i * 3 + c]; kom[i * 3 + c] = kom[j * 3 + c]; kom[j * 3 + c] = t; } }
+    const gp = new THREE.InstancedBufferGeometry(); for (const k of Object.keys(g.attributes)) gp.setAttribute(k, g.attributes[k]); gp.setIndex(g.index); gp.setAttribute("aKom", new THREE.InstancedBufferAttribute(kom, 3)); gp.instanceCount = n;
+    platy.push({ g: gp, n, p, x0: i0 - N / 2, x1: i1 - N / 2, z0: j0 - N / 2, z1: j1 - N / 2 }); }
   const [DLb, SZb] = o.wymiary ?? [105, 68], sr = { value: Array.from({ length: PIERSCIENIE }, () => new THREE.Vector2()) };
   const U = { uSr: sr, uPolN: { value: N / 2 }, uKrok: { value: KROK }, uCzas: { value: 0 }, uSila: { value: 0 }, uZas: { value: new THREE.Vector2(DLb / 2 + 2.6, SZb / 2 + 2.6) }, uGrunt: { value: 0.008 } /* płyta boiska leży 1 cm nad ziemią (stadion3d) */ };
   const m = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.78, metalness: 0 }); m.name = "zdzbla4k"; // to samo światło otoczenia co murawa pod spodem
@@ -69,15 +73,22 @@ diffuseColor.rgb = kol * vKont;`)
       .replace("#include <lights_physical_fragment>", "#include <lights_physical_fragment>\nmaterial.specularColor *= 0.3 + 0.5 * uMokro; material.specularF90 = 0.05;");
   };
   m.customProgramCacheKey = () => "zdzbla4k-4";
-  const siatka = new THREE.Mesh(g, m); siatka.name = "zdzbla4k"; siatka.frustumCulled = false; siatka.receiveShadow = true; siatka.castShadow = false; siatka.visible = false; siatka.userData.niescalaj = true;
-  const k = new THREE.Vector3();
+  const siatka = new THREE.Group(); siatka.name = "zdzbla4k"; siatka.visible = false; siatka.userData.niescalaj = true;
+  const siatki = platy.map((q) => { const x = new THREE.Mesh(q.g, m); x.name = "zdzbla4k"; x.frustumCulled = false; x.receiveShadow = true; x.castShadow = false; x.userData.niescalaj = true; siatka.add(x); return x; });
+  const k = new THREE.Vector3(), fru = new THREE.Frustum(), pm = new THREE.Matrix4(), box = new THREE.Box3();
+  const przytnij = (kam: THREE.Camera) => { kam.updateMatrixWorld(); pm.multiplyMatrices(kam.projectionMatrix, pm.copy(kam.matrixWorld).invert()); fru.setFromProjectionMatrix(pm); siatka.updateWorldMatrix(true, false);
+    platy.forEach((q, i) => { const kr = KROK * 2 ** q.p, c = sr.value[q.p], cx = Math.floor(c.x / kr + 0.5), cz = Math.floor(c.y / kr + 0.5), zap = kr * 1.8 + 0.06; box.min.set((cx + q.x0) * kr - zap, -0.05, (cz + q.z0) * kr - zap); box.max.set((cx + q.x1) * kr + zap, 0.12, (cz + q.z1) * kr + zap);
+      let wid = box.max.x > -U.uZas.value.x && box.min.x < U.uZas.value.x && box.max.z > -U.uZas.value.y && box.min.z < U.uZas.value.y;
+      if (wid && q.p > 0) { const w = sr.value[q.p - 1], h = (N / 2) * kr * 0.5 * 0.84; if (box.min.x > w.x - h && box.max.x < w.x + h && box.min.z > w.y - h && box.max.z < w.y + h) wid = false; }
+      siatki[i].visible = wid && fru.intersectsBox(box.applyMatrix4(siatka.matrixWorld).expandByScalar(0.25)); }); };
   return {
-    obiekt: siatka, ustawGestosc: (x) => { g.instanceCount = Math.round(n * Math.max(0, Math.min(1, x))); },
+    obiekt: siatka, ustawGestosc: (x) => { for (const q of platy) q.g.instanceCount = Math.round(q.n * Math.max(0, Math.min(1, x))); },
     klatka: (czas, kam, cel) => {
       const h = kam.position.y, d = kam.position.distanceTo(cel), pk = kam as THREE.PerspectiveCamera, ob = Math.tan((pk.fov * Math.PI) / 360); // długi obiektyw zbliża: liczy się wielkość źdźbła na ekranie
       const sila = Math.min(1, Math.max(0, (1.25 - (Math.min(h * 0.8, d) * ob) / 1.15) * 3)); U.uSila.value = sila; siatka.visible = sila > 0.01; if (!siatka.visible) return; U.uCzas.value = czas;
       kam.getWorldDirection(k); const po = Math.hypot(k.x, k.z) || 1e-3, dx = k.x / po, dz = k.z / po, kat = Math.atan2(-k.y, po) + Math.atan(ob); // dolna krawędź kadru
       const od = kat > 0.02 ? Math.min(9, h / Math.tan(Math.min(1.5, kat))) : 9; for (let p = 0; p < PIERSCIENIE; p++) { const z = N * KROK * 2 ** p, a = od * 0.92 + z * 0.4; sr.value[p].set(kam.position.x + dx * a, kam.position.z + dz * a); }
+      przytnij(kam);
     },
   };
 }
