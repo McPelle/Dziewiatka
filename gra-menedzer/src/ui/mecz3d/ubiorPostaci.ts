@@ -7,6 +7,7 @@
 // Hala i plaża: strój dyscypliny ze sceny wygrywa (plaża boso, podeszwa halowa) — scena scala opcje po haku.
 // Hak nie woła rnd() silnika (generator ubioru jest deterministyczny z id osoby i klucza meczu); błąd nie zatrzymuje meczu.
 import { ustawStanStroju } from "../three/zasoby/tkaniny";
+import { czystyKomplet, kontaktZPodlozem, potOsoby, sladyZWczesniej, ustawPot, zmieniaWPrzerwie } from "../zabrudzenia3d";
 import type { Postac } from "../three/zawodnik3d";
 import { zarejestrujHakOpcjiPostaci, zarejestrujHakPostaci, zarejestrujHakZdarzen, zarejestrujHakFazy, zarejestrujHakOtoczenia, zarejestrujHakOpcjiSedziego, zarejestrujHakSedziego, type FazaMeczu, type KontekstPostaci, type KontekstSedziego, type OpcjePostaci } from "./haki";
 import { rejestrujKlubSprzetu } from "../../engine/generatorKorkow";
@@ -35,7 +36,9 @@ import { TEMP_HALI } from "../../engine/generatorUbioru/wspolne";
 import { pogodaZapasowaMeczu, zimnoNaMeczu } from "../three/strojSedziego3d";
 
 type Mecz = KontekstPostaci["m"];
-interface PamiecMeczu { warunki?: WarunkiUbioru; producent: [string | undefined, string | undefined]; ubiory: Map<string, Ubior>;
+/** 2.2.0: komplet osoby na boisku — od której minuty go nosi i dane do potu (zabrudzenia3d). */
+interface KompletOsoby { odMin: number; dna: number; bramkarz: boolean; temp: number; dlugosc: number; rodzaj: "trawa" | "bloto" | "piasek" | null }
+interface PamiecMeczu { komplety?: Map<Postac, KompletOsoby>; startMin?: number;  warunki?: WarunkiUbioru; producent: [string | undefined, string | undefined]; ubiory: Map<string, Ubior>;
   /** 2.2.0: postacie plaży (piasek na skórze i stroju) */ plaza?: Set<Postac>;
   /** 2.2.0: zawodnicy z założonym opatrunkiem i zapasową koszulką */ opatrzeni?: Set<string>;
   /** postacie meczu (brud, błoto, mokry strój — jak stara scena Mecz3D.stanStrojow), pogoda z kontekstu */ postacie: Set<Postac>; pogoda?: string;
@@ -195,7 +198,7 @@ export function strojRezerwowegoMeczu(k: KontekstPostaci): { opcje: OpcjePostaci
 function stanStrojowMeczu(m: Mecz, s: KontekstPostaci["s"], p: PamiecMeczu, tylko?: Postac): void {
   const t = Math.min(1, (m.min ?? 0) / 90), deszcz = p.pogoda === "deszcz", snieg = p.pogoda === "snieg", niska = (m.poziom ?? 1) >= 6;
   const kd = s.kluby[m.dom.klubId];
-  const st = { brud: Math.min(1, 0.06 + t * (niska ? 0.6 : 0.45)), bloto: deszcz ? (niska ? 0.15 + 0.7 * t : 0.05 + 0.35 * t) : niska && kd?.murawa !== "sztuczna" ? 0.15 * t : 0,
+  const st = { brud: Math.min(1, 0.04 + t * (niska ? 0.3 : 0.16)) /* 2.2.0: ogólne szarzenie; smugi powstają w miejscu kontaktu (zabrudzenia3d) */, bloto: deszcz ? (niska ? 0.15 + 0.7 * t : 0.05 + 0.35 * t) : niska && kd?.murawa !== "sztuczna" ? 0.15 * t : 0,
     mokro: deszcz ? Math.min(1, 0.35 + t * 2.5) : snieg ? Math.min(0.5, 0.1 + t) : 0 };
   for (const x of tylko ? [tylko] : p.postacie) { const sr = x.rig?.stroj; if (!sr) continue; ustawStanStroju(sr.kosz, st); if (sr.spod) ustawStanStroju(sr.spod, st); if (sr.getry) ustawStanStroju(sr.getry, st); mokreSkarpety(x.rig, st.mokro); }
 }
@@ -217,9 +220,21 @@ export function fazaUbioru(f: FazaMeczu, m: Mecz): void {
     pm.wBluzach = true; for (const [p, k] of pm.wyjscie) bluzaWyjscia(p, k, pm);
   } else if (f === "hymn" && pm.wBluzach) {
     setTimeout(() => zdejmijBluzy(pm), PO_HYMNIE_MS); // jak w transmisjach: bluzy schodzą po hymnie, przed losowaniem i zdjęciem drużyn
+  } else if (f === "drugaPolowa") { // 2.2.0: część zawodników wychodzi po przerwie w czystym komplecie (ten sam numer i nazwisko)
+    for (const [p, k] of pm.komplety ?? []) if (zmieniaWPrzerwie({ dna: k.dna, deszcz: pm.pogoda === "deszcz", temp: k.temp })) { k.odMin = m.min ?? k.dlugosc / 2; czystyKomplet(p.rig); }
+    potMeczu(m, pm);
   } else if (f === "start") zdejmijBluzy(pm); // najpóźniej przy pierwszym gwizdku (mecz bez fazy „hymn”)
 }
 const PO_HYMNIE_MS = 6000;
+function potMeczu(m: Mecz, pm: PamiecMeczu): void { for (const [p, k] of pm.komplety ?? []) ustawPot(p.rig, potOsoby({ ...k, min: m.min ?? 0 })); }
+/** 2.2.0: komplet nowej postaci — rezerwowy wchodzi w czystym; na trawie zielone smugi, w deszczu i na słabej murawie błoto, na plaży piasek, w hali tylko pot. */
+function kompletPostaci(p: Postac, k: KontekstPostaci): void {
+  const pm = pamiecMeczu(k), min = k.m.min ?? 0; pm.startMin ??= min; const plaza = !!p.rig?.korzen.userData.boso, dl = k.hala ? (plaza ? 36 : 40) : 90, kd = k.s.kluby[k.m.dom.klubId], deszcz = k.pogoda === "deszcz";
+  (pm.komplety ??= new Map()).set(p, { odMin: min > pm.startMin + 0.5 ? min : 0, dna: (k.zawodnik?.dna ?? [...k.id].reduce((a, c) => Math.imul(a ^ c.charCodeAt(0), 16777619), 2166136261)) >>> 0, bramkarz: k.bramkarz, dlugosc: dl,
+    temp: k.temp ?? pm.warunki?.temp ?? (k.hala ? 19 : 14), rodzaj: k.hala ? (plaza ? "piasek" : null) : deszcz ? "bloto" : (k.m.poziom ?? 1) >= 6 && kd?.murawa !== "sztuczna" ? "bloto" : kd?.murawa === "sztuczna" ? null : "trawa" });
+  { const q = pm.komplety!.get(p)!; if (q.rodzaj && !q.odMin && min > 8) sladyZWczesniej(p.rig, { dna: q.dna, minuty: min, bramkarz: k.bramkarz, rodzaj: q.rodzaj }); }
+  potMeczu(k.m, pm);
+}
 function zdejmijBluzy(pm: PamiecMeczu): void {
   if (!pm.wBluzach) return;
   pm.wBluzach = false; for (const p of pm.wyjscie.keys()) zdejmijWierzch(p.rig);
@@ -253,13 +268,15 @@ export function zarejestrujUbiorPostaci(): void {
     if (pk && p.rig?.stroj) wlaczRekawy(p.rig.stroj.kosz, pk.rekawy, pk.pt.gotowe, { poz: "vPozM", kotwica: "diffuseColor.rgb = mix(cT, cP, przod);" });
     // 2.2.0: plaża (postać boso) — piasek na nogach i stroju od pierwszej minuty (rozgrzewka), dalej rośnie z minutami (hak zdarzeń)
     if (k.hala && p.rig?.korzen.userData.boso) { const pm = pamiecMeczu(k); (pm.plaza ??= new Set()).add(p); piasekNaPostaci(p.rig, iloscPiasku(k.m)); opaskiStop3d(p.rig, { id: k.id, dna: k.zawodnik?.dna }); }
-    if (!k.hala && p.rig?.stroj) { const pm = pamiecMeczu(k); pm.postacie.add(p); stanyMeczow.set(k.m, k.s); stanStrojowMeczu(k.m, k.s, pm, p); }
+    if (p.rig?.stroj) kompletPostaci(p, k);
+    if (!k.hala && p.rig?.stroj) { const pm = pamiecMeczu(k); pm.postacie.add(p); stanyMeczow.set(k.m, k.s); stanStrojowMeczu(k.m, k.s, pm, p); potMeczu(k.m, pm); }
     if (!k.hala && p.rig) { const pm = pamiecMeczu(k); pm.wyjscie.set(p, k); if (pm.wBluzach) bluzaWyjscia(p, k, pm); } // postać zbudowana w trakcie wyjścia — też w bluzie
   });
   // brud i mokry strój narastają z minutą: odświeżenie przy zdarzeniach meczu (gol, strzał, faul…) — kilkanaście materiałów, nie co klatkę
-  zarejestrujHakZdarzen((z) => { const pm = pamiec.get(z.m), s = stanyMeczow.get(z.m); if (pm && s) stanStrojowMeczu(z.m, s, pm); if (pm?.plaza) for (const p of pm.plaza) piasekNaPostaci(p.rig, iloscPiasku(z.m)); });
+  zarejestrujHakZdarzen((z) => { const pm = pamiec.get(z.m), s = stanyMeczow.get(z.m); if (pm && s) stanStrojowMeczu(z.m, s, pm); if (pm) potMeczu(z.m, pm); if (pm?.plaza) for (const p of pm.plaza) piasekNaPostaci(p.rig, iloscPiasku(z.m)); });
   zarejestrujHakFazy((f, m) => fazaUbioru(f, m));
-  zarejestrujHakOtoczenia(() => { let n = 0; return { klatka: (_t, _dt, o) => { if (++n % 20 === 0) opatrunkiMeczu(o.m); } }; }); // sprawdzenie listy 3 razy na sekundę
+  zarejestrujHakOtoczenia(() => { let n = 0, czas = 0; return { klatka: (_t, dt, o) => { czas += dt; if (++n % 20 === 0) opatrunkiMeczu(o.m); if (n % 5) return; const pm = pamiec.get(o.m), d = czas; czas = 0; if (!pm?.komplety || o.powtorka) return;
+    for (const [p, k] of pm.komplety) if (k.rodzaj && p.rig && p.g.parent) kontaktZPodlozem(p.rig, k.rodzaj, k.rodzaj === "trawa" ? 0.55 : 0.8, d, p.g.position.y); if (n % 600 === 0) potMeczu(o.m, pm); } }; }); // sprawdzenie listy 3 razy na sekundę
   // 2.1.26: zespół sędziowski — ubiór z generatora (jak stara scena: opcjeSedziego3d przed budową, warstwySedziego po budowie)
   zarejestrujHakOpcjiSedziego((k) => { const w = warunkiSedziow(k); // 2.2.0: sędzia hali w butach bez kołków (na plaży scena i tak daje boso)
     return w ? { ...(opcjeSedziego3d({ id: k.id, dna: k.dna }, w, k.strojS as never, glownySedzia(k)) as OpcjePostaci), ...(k.m.dom.klubId.startsWith("fp|") ? { korki: "TF" as const } : {}) } : undefined; });

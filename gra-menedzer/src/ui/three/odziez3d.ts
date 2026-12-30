@@ -36,26 +36,28 @@ const KAPTUR = (p: number[]) => (Math.hypot(p[0] / 0.145, (p[1] - 1.54) / 0.1, (
 const KAPTUROWE = new Set<KrojOdziezy>(["kurtkaKaptur", "bluzaKaptur"]);
 const KROJE = {} as Record<Exclude<KrojOdziezy, "koc">, Kroj>;
 Object.assign(KROJE, {
-  polo: { h: 0.0265, min: [-0.5, 0.86, -0.2], max: [0.5, 1.72, 0.3], luz: gorne({ t: 0.013, r: 0.012, dol: -9, pas: 0.012, szyi: 0.01 }), ciecia: [(p) => 0.94 - p[1], szyja(1.612), (p) => (Math.abs(p[0]) > 0.26 ? wzdluzReki(p) - 0.2 : -1), (p) => Math.abs(p[0]) - 0.43 + (p[1] < 1.3 ? Math.max(0, 1.3 - p[1]) * 0.9 : 0)], brzeg: 0.008, spodnica: [0.24, 0.158] },
-  spodenki: { h: 0.0245, min: [-0.36, 0.5, -0.2], max: [0.36, 1.12, 0.26], luz: (p) => 0.012 + 0.02 * ss(0.95, 0.62, p[1]) + fala(p[0], p[1], p[2]) * 0.003, ciecia: [(p) => 0.6 - p[1], (p) => p[1] - 1.05], brzeg: 0.009 },
+  polo: { h: 0.0265, min: [-0.5, 0.86, -0.2], max: [0.5, 1.72, 0.3], luz: gorne({ t: 0.013, r: 0.027, dol: -9, pas: 0.012, szyi: 0.005 }), ciecia: [(p) => 0.94 - p[1], szyja(1.652), (p) => (Math.abs(p[0]) > 0.26 ? wzdluzReki(p) - 0.2 : -1)], brzeg: 0.008, spodnica: [0.24, 0.158] },
+  spodenki: { h: 0.0245, min: [-0.36, 0.5, -0.2], max: [0.36, 1.12, 0.26], luz: (p) => 0.012 - 0.013 * ss(0.92, 0.98, p[1]) + 0.02 * ss(0.95, 0.62, p[1]) + fala(p[0], p[1], p[2]) * 0.003, ciecia: [(p) => 0.6 - p[1], (p) => p[1] - 1.01], brzeg: 0.009 },
   kapturNaGlowie: { h: 0.0265, min: [-0.24, 1.42, -0.24], max: [0.24, 2.02, 0.3], luz: (p) => 0.026 + 0.012 * ss(0.04, -0.06, p[2]) + fala(p[0], p[1], p[2]) * 0.003, ciecia: [(p) => 1.565 - p[1] - 0.3 * Math.max(0, p[2]), (p) => (p[2] > 0.03 ? 1 - Math.hypot(p[0] / 0.078, (p[1] - 1.752) / 0.125) : -1) * 0.08, (p) => Math.abs(p[0]) - 0.17], brzeg: 0.014 },
 } satisfies Partial<Record<KrojOdziezy, Kroj>>, {
   palto: { h: 0.0265, min: [-0.68, 0.6, -0.22], max: [0.68, 1.72, 0.38], luz: gorne({ t: 0.026, r: 0.022, dol: -9, pas: 0.012, szyi: 0.016 }), ciecia: [(p) => 0.64 - p[1], szyja(1.64), mankiet], brzeg: 0.012, spodnica: [0.247, 0.18] },
   kurtka: { h: 0.0265, min: [-0.66, 0.86, -0.2], max: [0.66, 1.72, 0.36], luz: gorne({ t: 0.024, r: 0.02, dol: 0.93, pas: 0.012, szyi: 0.017 }), ciecia: [(p) => 0.93 - p[1], szyja(1.652), mankiet], strefa: (p) => (Math.abs(p[0]) > 0.36 ? -1 : p[1] + 0.3 * Math.abs(p[0]) - (p[2] > 0.03 ? 1.565 : 1.55)), strefaKol: 1, brzeg: 0.016, spodnica: [0.241, 0.166] },
   plaszcz: { h: 0.0265, min: [-0.68, 0.6, -0.22], max: [0.68, 1.72, 0.38], luz: gorne({ t: 0.031, r: 0.024, dol: 0.7, pas: 0.014, szyi: 0.024, piki: 0.01 }), ciecia: [(p) => 0.68 - p[1], szyja(1.668), mankiet], brzeg: 0.019, spodnica: [0.258, 0.19] },
-  bluza: { h: 0.0265, min: [-0.66, 0.86, -0.2], max: [0.66, 1.72, 0.36], luz: gorne({ t: 0.0145, r: 0.013, dol: 0.945, pas: 0.008, szyi: 0.012 }), ciecia: [(p) => 0.945 - p[1], szyja(1.628), mankiet], brzeg: 0.012, spodnica: [0.237, 0.156] },
+  bluza: { h: 0.0265, min: [-0.66, 0.86, -0.2], max: [0.66, 1.72, 0.36], luz: gorne({ t: 0.0145, r: 0.013, dol: 0.945, pas: 0.008, szyi: 0.007 }), ciecia: [(p) => 0.945 - p[1], szyja(1.655), mankiet], brzeg: 0.012, spodnica: [0.237, 0.156] },
   bezrekawnik: { h: 0.0265, min: [-0.34, 0.86, -0.2], max: [0.34, 1.72, 0.26], luz: gorne({ t: 0.03, r: 0.03, dol: 0.93, pas: 0.01, szyi: 0.02, piki: 0.009 }), ciecia: [(p) => 0.93 - p[1], szyja(1.655), (p) => Math.abs(p[0]) - 0.188 - 0.06 * (1 - ss(1.28, 1.4, p[1]))], brzeg: 0.012, spodnica: [0.24, 0.162] },
   znacznik: { h: 0.0265, min: [-0.34, 0.84, -0.2], max: [0.34, 1.72, 0.26], luz: (p) => 0.024 + 0.006 * (1 - ss(0.95, 1.25, p[1])) + fala(p[0], p[1] * 0.8, p[2]) * 0.004,
     ciecia: [(p) => 0.95 - p[1], (p) => { const a = Math.abs(p[0]) / 0.105, b = (p[1] - 1.62) / (p[2] > 0.03 ? 0.13 : 0.06); return (1 - Math.hypot(a, Math.min(0, b))) * 0.1; }, (p) => Math.abs(p[0]) - (0.158 + 0.11 * (1 - ss(1.14, 1.36, p[1])))], brzeg: 0.007, spodnica: [0.24, 0.162] },
-  spodnie: { h: 0.0245, min: [-0.36, 0.03, -0.2], max: [0.36, 1.12, 0.26], luz: (p) => 0.013 + 0.011 * ss(0.95, 0.55, p[1]) + 0.004 * Math.exp(-(((p[1] - 0.2) / 0.1) ** 2)) + fala(p[0] * 0.7, p[1] * (p[1] < 0.3 ? 2.2 : 1), p[2]) * (0.002 + 0.0035 * Math.exp(-(((p[1] - 0.55) / 0.08) ** 2)) + 0.0045 * Math.exp(-(((p[1] - 0.15) / 0.07) ** 2))), ciecia: [(p) => 0.072 - p[1], (p) => p[1] - 1.05], brzeg: 0.008 },
+  spodnie: { h: 0.0245, min: [-0.36, 0.03, -0.2], max: [0.36, 1.12, 0.26], luz: (p) => 0.013 - 0.012 * ss(0.92, 0.99, p[1]) + 0.011 * ss(0.95, 0.55, p[1]) + 0.004 * Math.exp(-(((p[1] - 0.2) / 0.1) ** 2)) + fala(p[0] * 0.7, p[1] * (p[1] < 0.3 ? 2.2 : 1), p[2]) * (0.002 + 0.0035 * Math.exp(-(((p[1] - 0.55) / 0.08) ** 2)) + 0.0045 * Math.exp(-(((p[1] - 0.15) / 0.07) ** 2))), ciecia: [(p) => 0.072 - p[1], (p) => p[1] - 1.02], brzeg: 0.008 },
 } satisfies Partial<Record<KrojOdziezy, Kroj>>);
 KROJE.kurtkaKaptur = { ...KROJE.kurtka, min: [KROJE.kurtka.min[0], KROJE.kurtka.min[1], -0.26], strefa: undefined }; KROJE.bluzaKaptur = { ...KROJE.bluza, min: [KROJE.bluza.min[0], KROJE.bluza.min[1], -0.26] };
 
 interface Powloka { pos: Float32Array; nor: Float32Array; idx: number[]; /** 0 tkanina, 1 dodatek, 2 ciemna listwa / zamek, 3 podszewka */ kol: Uint8Array; si: Uint16Array; sw: Float32Array; /** najbliższe wierzchołki ciała: [część, wierzchołek] × K i wagi */ zr: Int32Array; zw: Float32Array; uv: Float32Array }
 const K = 4, gotowe = new WeakMap<THREE.BufferGeometry, Map<KrojOdziezy, Powloka | null>>();
 type Cialo = { m: THREE.SkinnedMesh; P: THREE.BufferAttribute; N: THREE.BufferAttribute }[];
+/** Siatka ciała pod odzieżą: rzadka koszulka bazowa (nie HD), bez luzu materiału (strojFaldy4k: przedLuzem) — kurtka nie puchnie od luźnej koszulki. */
+const geoCiala = (m: THREE.Mesh): THREE.BufferGeometry => { const g = (m.userData.geoBaza as THREE.BufferGeometry | undefined) ?? m.geometry; return (g.userData?.zrodloP21 as THREE.BufferGeometry | undefined) ?? g; };
 const cialo = (rig: Rig): Cialo => ["Koszulka", "Spodnie", "Skora", "Przedramie", "Dlonie"].flatMap((c) => { const m = czesciSiatki(rig, [c])[0] as THREE.SkinnedMesh | undefined; if (!m?.isSkinnedMesh) return [];
-  const g = (m.geometry.userData?.zrodloP21 as THREE.BufferGeometry | undefined) ?? m.geometry; return [{ m, P: g.getAttribute("position") as THREE.BufferAttribute, N: g.getAttribute("normal") as THREE.BufferAttribute }]; });
+  const g = geoCiala(m); return [{ m, P: (g.userData?.przedLuzem ?? g.getAttribute("position")) as THREE.BufferAttribute, N: g.getAttribute("normal") as THREE.BufferAttribute }]; });
 
 /** Punkty ciała z normalną na zewnątrz (warstwy wewnętrzne koszulki odpadają — normalna do osi). */
 function punkty(C: Cialo): number[][] {
@@ -123,7 +125,7 @@ function zbuduj(rig: Rig, kr: KrojOdziezy): Powloka | null {
   // wagi kości i źródło kształtu: K najbliższych wierzchołków ciała
   const CK = 0.03, mapa = new Map<string, number[]>(), kl = (a: number, b: number, c: number) => `${a},${b},${c}`; pts.forEach((q, i) => { if (q[6] === 4 && kr !== "spodnie" && Math.abs(q[0]) > 0.6) return; const k = kl(Math.floor(q[0] / CK), Math.floor(q[1] / CK), Math.floor(q[2] / CK)); (mapa.get(k) ?? mapa.set(k, []).get(k)!).push(i); });
   const n = V.length, o: Powloka = { pos: new Float32Array(n * 3), nor: new Float32Array(n * 3), idx: T.flat(), kol: Uint8Array.from(kol), si: new Uint16Array(n * 4), sw: new Float32Array(n * 4), zr: new Int32Array(n * K * 2), zw: new Float32Array(n * K), uv: new Float32Array(n * 2) };
-  const SI = C.map((c) => c.m.geometry.getAttribute("skinIndex")), SW = C.map((c) => c.m.geometry.getAttribute("skinWeight"));
+  const SI = C.map((c) => geoCiala(c.m).getAttribute("skinIndex")), SW = C.map((c) => geoCiala(c.m).getAttribute("skinWeight"));
   const najblizsze = (p: number[], ile: number) => { const naj: [number, number][] = [], a = Math.floor(p[0] / CK), b = Math.floor(p[1] / CK), c = Math.floor(p[2] / CK);
     for (let z = 2; z < 6 && naj.length < ile; z++) { naj.length = 0; for (let i = -z; i <= z; i++) for (let j = -z; j <= z; j++) for (let k = -z; k <= z; k++) for (const q of mapa.get(kl(a + i, b + j, c + k)) ?? []) { const Q = pts[q], d = (Q[0] - p[0]) ** 2 + (Q[1] - p[1]) ** 2 + (Q[2] - p[2]) ** 2; if (naj.length < ile || d < naj[ile - 1][0]) { naj.push([d, q]); naj.sort((x, y) => x[0] - y[0]); if (naj.length > ile) naj.pop(); } } }
     return naj; };
@@ -139,7 +141,7 @@ function zbuduj(rig: Rig, kr: KrojOdziezy): Powloka | null {
 /** Koc na nogach siedzącego: płat przed udami i kolanami w spoczynku — po zgięciu nóg leży na udach i zwisa przed goleniami. */
 function zbudujKoc(C: Cialo): Powloka {
   const pts = punkty(C).filter((q) => (q[6] === 1 || q[6] === 2) && q[1] < 1.08 && q[1] > 0.2), NX = 20, NY = 34, n = (NX + 1) * (NY + 1), V: number[][] = [], idx: number[] = [], o: Powloka = { pos: new Float32Array(n * 3), nor: new Float32Array(n * 3), idx, kol: new Uint8Array(n), si: new Uint16Array(n * 4), sw: new Float32Array(n * 4), zr: new Int32Array(n * K * 2), zw: new Float32Array(n * K), uv: new Float32Array(n * 2) };
-  const SI = C.map((c) => c.m.geometry.getAttribute("skinIndex")), SW = C.map((c) => c.m.geometry.getAttribute("skinWeight"));
+  const SI = C.map((c) => geoCiala(c.m).getAttribute("skinIndex")), SW = C.map((c) => geoCiala(c.m).getAttribute("skinWeight"));
   for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) { const y = 1.03 - 0.72 * j / NY, u = i / NX * 2 - 1, x = u * (0.27 + 0.02 * Math.sin(j * 0.5)), v = V.length; let z = 0; for (const q of pts) if (Math.abs(q[1] - y) < 0.04) z = Math.max(z, q[2]);
     V.push([x, y, Math.max(0.08, z) + 0.05 - 0.26 * Math.max(0, Math.abs(u) - 0.62) ** 1.3 - 0.018 * Math.cos(u * 3.1) * ss(0.75, 0.55, y) + 0.009 * Math.sin(u * 11 + j * 0.22) * ss(0.95, 0.5, y) + 0.004 * Math.sin(j * 0.9 + u * 4)]); o.kol[v] = 0; o.uv.set([x * 8, y * 8], v * 2);
     const t = ss(-0.1, 0.1, x), m = new Map<number, number>(); [[-Math.max(0.09, Math.abs(Math.min(x, 0))), 1 - t], [Math.max(0.09, Math.max(x, 0)), t]].forEach(([cx, w], b) => { const naj: number[][] = []; pts.forEach((q, a) => { const d = (q[0] - cx) ** 2 + (q[1] - y) ** 2 + (q[2] - 0.1) ** 2 * 0.3; if (naj.length < K / 2 || d < naj[naj.length - 1][0]) { naj.push([d, a]); naj.sort((f, h) => f[0] - h[0]); if (naj.length > K / 2) naj.pop(); } });
@@ -151,10 +153,10 @@ function zbudujKoc(C: Cialo): Powloka {
 
 /** Geometria kroju w kształcie TEJ osoby (morfy budowy z siatek ciała) i kolorach. */
 export function geometriaOdziezy(rig: Rig, kr: KrojOdziezy, kolory: string[]): THREE.BufferGeometry | null {
-  const kosz = czesciSiatki(rig, ["Koszulka"])[0]; if (!kosz) return null; const zr = (kosz.geometry.userData?.zrodloP21 as THREE.BufferGeometry | undefined) ?? kosz.geometry;
+  const kosz = czesciSiatki(rig, ["Koszulka"])[0]; if (!kosz) return null; const zr = geoCiala(kosz as THREE.Mesh);
   let m = gotowe.get(zr); if (!m) gotowe.set(zr, (m = new Map())); let b = m.get(kr); if (b === undefined) { b = zbuduj(rig, kr); m.set(kr, b); } if (!b) return null;
   const C = cialo(rig), n = b.kol.length, pos = b.pos.slice(), kol = new Float32Array(n * 3), k4 = kolory.map((x) => new THREE.Color(x));
-  const akt = C.map(({ m: s }) => (s.morphTargetInfluences ?? []).map((w, j) => [j, w] as const).filter(([, w]) => Math.abs(w) > 1e-3)), MP = C.map(({ m: s }) => s.geometry.morphAttributes.position ?? []), rel = C.map(({ m: s }) => s.geometry.morphTargetsRelative);
+  const akt = C.map(({ m: s }) => (s.morphTargetInfluences ?? []).map((w, j) => [j, w] as const).filter(([, w]) => Math.abs(w) > 1e-3)), MP = C.map(({ m: s }) => geoCiala(s).morphAttributes.position ?? []), rel = C.map(({ m: s }) => geoCiala(s).morphTargetsRelative);
   for (let v = 0; v < n; v++) { let x = 0, y = 0, z = 0; for (let i = 0; i < K; i++) { const c = b.zr[(v * K + i) * 2], q = b.zr[(v * K + i) * 2 + 1], w = b.zw[v * K + i]; for (const [j, f] of akt[c] ?? []) { const a = MP[c][j]; if (!a || q >= a.count) continue; const P = C[c].P, g = w * f; x += g * (a.getX(q) - (rel[c] ? 0 : P.getX(q))); y += g * (a.getY(q) - (rel[c] ? 0 : P.getY(q))); z += g * (a.getZ(q) - (rel[c] ? 0 : P.getZ(q))); } }
     pos[v * 3] += x; pos[v * 3 + 1] += y; pos[v * 3 + 2] += z; const c = k4[b.kol[v]] ?? k4[0]; kol[v * 3] = c.r; kol[v * 3 + 1] = c.g; kol[v * 3 + 2] = c.b; }
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); g.setAttribute("normal", new THREE.BufferAttribute(b.nor, 3)); g.setAttribute("uv", new THREE.BufferAttribute(b.uv, 2)); g.setAttribute("color", new THREE.BufferAttribute(kol, 3));

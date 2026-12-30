@@ -44,6 +44,9 @@ export interface OstatniWybor { tryb: TrybRenderera; powod: string; scena: strin
 export function zapiszOstatniWybor(w: OstatniWybor) { try { ls()?.setItem("dz_renderer_ost", JSON.stringify(w)); } catch { /* */ } }
 export function ostatniWybor(): OstatniWybor | null { try { const v = ls()?.getItem("dz_renderer_ost"); return v ? JSON.parse(v) as OstatniWybor : null; } catch { return null; } }
 
+/** „Ogranicz błyski” (stroboskopy i race pulsują łagodnie) — wrażliwość na migotanie. */
+export const mniejBlyskow = (): boolean => { try { return ls()?.getItem("dz_mniej_blyskow") === "1"; } catch { return false; } };
+export function ustawMniejBlyskow(w: boolean) { const l = ls(); if (!l) return; if (w) l.setItem("dz_mniej_blyskow", "1"); else l.removeItem("dz_mniej_blyskow"); }
 export const licznikFpsWlaczony = () => ls()?.getItem("dz_fps") === "1";
 export function ustawLicznikFps(w: boolean) { const l = ls(); if (!l) return; if (w) l.setItem("dz_fps", "1"); else l.removeItem("dz_fps"); }
 

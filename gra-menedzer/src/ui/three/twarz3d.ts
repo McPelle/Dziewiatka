@@ -650,7 +650,9 @@ export function zbudujOkulary(styl: number): THREE.Group {
     const zew = ksz(w + gr * 2, h + gr * 2, r + gr); zew.holes.push(ksz(w, h, r) as unknown as THREE.Path);
     const ram = new THREE.Mesh(new THREE.ExtrudeGeometry(zew, { depth: styl === 1 ? 0.0012 : 0.003, bevelEnabled: false, curveSegments: 6 }), mat); ram.position.x = sx * 0.031; g.add(ram);
     const sz = new THREE.Mesh(new THREE.ShapeGeometry(ksz(w, h, r), 6), szk); sz.position.set(sx * 0.031, 0, 0.001); g.add(sz);
-    const zaus = new THREE.Mesh(new THREE.BoxGeometry(gr * 0.9, gr * 1.4, 0.1), mat); zaus.position.set(sx * (0.031 + w / 2 + gr * 0.5), h * 0.25, -0.05); g.add(zaus);
+    // grafika 4K: zawias poza oprawką i zausznik rozchylony do ucha, z zagięciem za małżowiną (prosty zausznik chował się w skroni)
+    const odc = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, gx: number, gy: number) => { const d = new THREE.Vector3(x1 - x0, y1 - y0, z1 - z0), b = new THREE.Mesh(new THREE.BoxGeometry(gx, gy, d.length()), mat); b.position.set(sx * (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); b.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(sx * d.x, d.y, d.z).normalize()); g.add(b); };
+    const xk = 0.031 + w / 2, yk = h * 0.25; odc(xk - gr * 0.2, yk, 0.001, 0.0605, yk, -0.0015, gr * 1.1, gr * 1.6); odc(0.0605, yk, -0.0015, 0.0695, yk - 0.002, -0.094, gr * 0.9, gr * 1.5); odc(0.0695, yk - 0.002, -0.094, 0.069, yk - 0.028, -0.11, gr * 0.9, gr * 1.4);
   }
   const most = new THREE.Mesh(new THREE.BoxGeometry(0.016, gr * 1.1, gr), mat); most.position.set(0, h * 0.22, 0.001); g.add(most);
   g.userData.mat = mat;

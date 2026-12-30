@@ -8,6 +8,7 @@ import { daneGlowy, kartyOsoby, kluczKart, maskaWlosow, materialOpaskiGlowy, tek
 import { kartyWlosow, jestStylemKart, siatkaOpaskiGlowy, stylObjetosciowy, type GlowaKart } from "./karty";
 import type { ParametryTwarzy } from "../twarzParametry";
 import { profilAktywny } from "../../jakosc4k/profil";
+import { materialWlosow4k } from "./material4k"; // grafika 4K: pojedyncze pasma i światło na włóknie
 
 export const LOD_SCENY = 0.35;
 /** Dopasowanie układu głowy portretowej do kości głowy modelu: x_model = x_portret / S + T (twarzModelu, karty włosów, opaska). */
@@ -116,7 +117,9 @@ export function glowaKart4k(skora: THREE.Mesh, czapka?: THREE.Mesh, kosz?: THREE
 }
 const pamiec4k = new Map<string, ReturnType<typeof kartyWlosow>>();
 /** sesja 5 (tura 2): gęstsze, węższe karty krótkich fryzur z dłuższą górą — tylko profil 4K (ultra); inne profile bez zmian. */
-function gesteCzubki4k(p: ParametryTwarzy): boolean { return profilAktywny().profil === "ultra" && ["undercut", "boki", "krotkie"].includes(p.fryzura3d ?? ""); }
+function gesteCzubki4k(p: ParametryTwarzy): boolean { const pr = profilAktywny().profil; return (pr === "ultra" || pr === "wysoki") && kosmykowa(p); }
+/** fryzura z osobnych kosmyków (bez dredów, warkoczy i związanych) — w zbliżeniu wąskie kosmyki i loki 3D także na poziomie lekkim, tylko rzadziej */
+const kosmykowa = (p: ParametryTwarzy) => !["dredy", "warkocz", "kok", "kokM", "kucyk"].includes(p.fryzura3d ?? "");
 function karty4k(p: ParametryTwarzy, lod: number, g: GlowaKart): ReturnType<typeof kartyWlosow> | null {
   if (!jestStylemKart(p.fryzura3d)) return null;
   const k = kluczKart(p, lod) + "|4k" + (gesteCzubki4k(p) ? "u" : ""); const z = pamiec4k.get(k); if (z) return z;
@@ -126,8 +129,9 @@ function karty4k(p: ParametryTwarzy, lod: number, g: GlowaKart): ReturnType<type
   const ucho = (x: number, y: number, z2: number) => ss(1.25, 1.75, Math.hypot((Math.abs(x) - 0.077) / 0.021, (y + 0.011) / 0.042, (z2 + 0.08) / 0.031));
   // 2.1.20 (E2): długie fryzury na czaszce 4K gęściej (×1,5) — rzadkie cienkie pasma z prześwitami dawały z bliska „makaron” (vs Gra B N10)
   const dlugaF = ["dlugie", "fale", "krecone", "bob", "bobPodw"].includes(p.fryzura3d ?? "") ? 1.5 : 1, gestK = p.fryzura3d === "krotkie" ? 2.2 : 1; // 2.1.20: krótkie na 4K gęściej (bez prześwitów skóry)
-  const u4 = gesteCzubki4k(p) ? 1 : 0; // sesja 5 (tura 2): profil 4K — pasma krótkich fryzur węższe (×0,6) i gęstsze (×1,7): bez płaskich „wstążek” na czubku
-  const w = kartyWlosow(g, p.fryzura3d, { maska: (x, y, z2) => maskaWlosow(x, y, z2, p) * ucho(x, y, z2), ziarno: p.ziarno, gestosc: (p.gestosc ?? 1) * dlugaF * gestK * (u4 ? 1.7 : 1), dlugosc: dlug * (gestK > 1 ? 0.55 : 1), lod, opaska: p.opaska > 0, kosmyki: dlugaF > 1, czaszka4k: true, szerK: u4 ? 0.6 : 1 });
+  // grafika 4K: zbliżenie (lod 1) — 4,5× więcej kosmyków szerokości 2–3 mm zamiast wstążek 8 mm: fryzura z włosów, nie z „liści”
+  const u4 = gesteCzubki4k(p) ? 1 : 0, bl = kosmykowa(p) && lod > 0.9 ? 1 : 0; // sesja 5 (tura 2): profil 4K — pasma krótkich fryzur węższe (×0,6) i gęstsze (×1,7): bez płaskich „wstążek” na czubku
+  const w = kartyWlosow(g, p.fryzura3d, { maska: (x, y, z2) => maskaWlosow(x, y, z2, p) * ucho(x, y, z2), ziarno: p.ziarno, gestosc: (p.gestosc ?? 1) * dlugaF * gestK * (bl ? (gestK > 1 ? 2.6 : 4.5) * (u4 ? 1 : 0.6) : u4 ? 1.7 : 1), kosmykiWaskie: !!bl, dlugosc: dlug * (gestK > 1 ? 0.55 : 1), lod, opaska: p.opaska > 0, kosmyki: dlugaF > 1, czaszka4k: true, szerK: bl ? (u4 ? 0.3 : 0.4) : u4 ? 0.6 : 1 });
   pamiec4k.set(k, w); if (pamiec4k.size > 48) pamiec4k.delete(pamiec4k.keys().next().value as string);
   return w;
 }
@@ -141,13 +145,13 @@ export function siatkaWlosowModelu(p: ParametryTwarzy, kolor: THREE.Color, g4k?:
   if (!maKartyWScenie(p) && !krotkie4k) return null;
   const tex = g4k ? teksturaWlosowModelu4k() : teksturaWlosowModelu(); if (!tex) return null;
   const geo = geometriaWlosow(p, LOD_SCENY, g4k); if (!geo) return null;
-  // 2.1.20 (E2): połysk włosa — sheen (miękki pas światła na zgięciach pasm w kolorze włosa), mniej odbić otoczenia
-  // (czarne włosy nie świecą szarym „lakierem”), nasady/końce z koloru wierzchołków; MeshPhysical — zgodne z WebGPU bez portu
-  const mat = new THREE.MeshPhysicalMaterial({ color: kolor, map: tex, alphaTest: 0.3, alphaToCoverage: true /* MSAA: miękkie końcówki zamiast zębów */, side: THREE.DoubleSide, roughness: 0.7, metalness: 0,
-    vertexColors: !!geo.getAttribute("color"), envMapIntensity: 0.1, specularIntensity: 0.15, sheen: 0.35, sheenRoughness: 0.5, sheenColor: kolor.clone().multiplyScalar(1.8) }); // włos: słaby połysk dielektryka (bez szarych „odłamków”)
-  if (g4k && geo.getAttribute("tangent")) { mat.anisotropy = 0.85; mat.specularIntensity = 0.45; mat.roughness = 0.45; } // 2.1.20 (E2): pas połysku wzdłuż włosów (jak Gra B N10), styczne = kierunek pasma
+  // grafika 4K: głowa 4K — materiał włókien (material4k: atlas pasm, dwa połyski, siwizna włos po włosie); dawny model — jak dotąd
+  const w4 = !!g4k && !!geo.getAttribute("tangent");
+  const mat = w4 ? materialWlosow4k(new THREE.Color().setRGB(p.wlosy[0], p.wlosy[1], p.wlosy[2], THREE.SRGBColorSpace), p.siwizna, tex, !!geo.getAttribute("color"))
+    : new THREE.MeshPhysicalMaterial({ color: kolor, map: tex, alphaTest: 0.3, alphaToCoverage: true /* MSAA: miękkie końcówki zamiast zębów */, side: THREE.DoubleSide, roughness: 0.7, metalness: 0,
+      vertexColors: !!geo.getAttribute("color"), envMapIntensity: 0.1, specularIntensity: 0.15, sheen: 0.35, sheenRoughness: 0.5, sheenColor: kolor.clone().multiplyScalar(1.8) }); // włos: słaby połysk dielektryka (bez szarych „odłamków”)
   mat.name = "WlosyKarty";
-  const m = new THREE.Mesh(geo, mat); m.name = "wlosyKarty"; m.castShadow = false; m.receiveShadow = false; m.userData.czesc = "WlosyKarty";
+  const m = new THREE.Mesh(geo, mat); m.name = "wlosyKarty"; m.castShadow = false; m.receiveShadow = w4; m.userData.czesc = "WlosyKarty";
   // 2.1.20 (E2 POWRÓT 1, pkt 4): długie fryzury 4K — nieprzezroczysty rdzeń pod kartami (ta sama geometria, pełne wnętrza kart,
   // ciemniejszy jak głąb włosów, cofnięty polygonOffset): masa włosów bez prześwitów tła, miękka alfa tylko na brzegach (Gra B N10)
   const tR = g4k && ["dlugie", "fale", "krecone", "bob", "bobPodw"].includes(p.fryzura3d ?? "") ? teksturaRdzenia4k() : null;

@@ -41,3 +41,5 @@ yarn-error.*
 /android
 __pycache__/
 scripts/regresja/robocze/
+# wyniki testów (scripts/sprawdz.sh)
+out/sprawdz/

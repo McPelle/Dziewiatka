@@ -1,5 +1,6 @@
 // Harness zrzutów nowego meczu 3D (sesja 4): prawdziwy komponent MeczGrany3D na świecie gry (Ekstraklasa), bez reszty aplikacji.
 // #hash: profil=iphone17promax|slaby|komputer, tempo=N, noc=1, minuta=M (szybka symulacja do minuty M przed startem sceny).
+import { kulturaTrybun } from "../../src/engine/flagi";
 import React from "react";
 import { createRoot } from "react-dom/client";
 import { nowaGra, PAUZA } from "../../src/engine/swiat";
@@ -22,7 +23,7 @@ import { zKompletemSedziow } from "../../src/ui/three/strojSedziego3d";
 /** #hala=futsal|plaza: test ścieżki hali (mostFP) na prostym obiekcie testowym — właściwa hala / arena: sesja 3 (stadionFP). */
 function profilTestowy(d: "futsal" | "plaza"): ProfilSceny {
   const fut = d === "futsal", dl = fut ? 40 : 37, sz = fut ? 20 : 28;
-  return { dyscyplina: d, boisko: { dl, sz }, bramka: fut ? { szer: 3, wys: 2, glebokosc: 1, slupek: 0.08 } : { szer: 5.5, wys: 2.2, glebokosc: 1.5, slupek: 0.1 }, naStrone: 5,
+  return { dyscyplina: d, boisko: { dl, sz }, bramka: fut ? { szer: 3, wys: 2, glebokosc: 1, slupek: 0.08 } : { szer: 5.5, wys: 2.2, glebokosc: 1.5, slupek: 0.1 }, naStrone: 5, modelPostaci: fut ? { korki: "IC" } : { boso: true }, // jak profil sesji 3 (Przepis 4)
     pilka: fut ? { r: 0.1, masa: 0.42, e: 0.535, mu: 0.5, crr: 0.02 } : { r: 0.11, masa: 0.42, e: 0.3, mu: 0.8, crr: 0.15 }, sedziowie: [],
     kamera: { wys: 9, odl: 22, fovPoz: 34, wysPrzyBramce: 6, odlPrzyBramce: 14, fovPrzyBramce: 30 },
     obiekt: () => { const g = new THREE.Group();
@@ -60,6 +61,7 @@ sledzZawodnika(m, ster, "zawodnik", true);
 { const kd = s.kluby[para[0]], kg = s.kluby[para[1]], sg = sektorGosci(s, kd, false); const g = sg.zamkniety ? 0 : Math.min(sg.miejsca, Math.round(sg.miejsca * (0.35 + kg.renoma * 0.5)));
   if (g > 0 && !(q.get("widzowie") === "0")) m.sektorGosci = g; }
 if (q.get("puchar")) m.puchar = { ...(m.puchar ?? {}), nazwa: q.get("puchar")! } as any; // #puchar=Liga Europy — oprawa UEFA (akredytacje)
+m.kultura ??= { dom: kulturaTrybun(s, s.kluby[m.dom.klubId]), gosc: kulturaTrybun(s, s.kluby[m.gosc.klubId]) }; // jak w grze (MeczNaZywo) — bez tego trybuny bez flag
 (window as any).__mecz = { s, m };
 // stroje jak w grze (MeczNaZywo / PowtorkaSkrotu3D): dobór wg uchwały PZPN (bez kolizji barw, bramkarz kontrastuje) + komplet sędziów
 const stroje = zKompletemSedziow(dobierzStroje(s.kluby[para[0]], s.kluby[para[1]], para[0] === s.mojKlub ? "dom" : "gosc"), s.ligi[m.poziom - 1]?.nazwa ?? "", m.poziom);

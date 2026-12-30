@@ -42,9 +42,9 @@
 - `karieryRealneTypy.ts` (17) Typy danych prawdziwych karier (src/data/karieryRealne.ts — generuje scripts/kariery/pobieranie/buduj.py).
 - `kibiceSiec.ts` (123) Relacje kibicowskie zebrane w całym kraju (scripts/kibice: karty ekip stadionowioprawcy.net, sekcje „Kibice”
 - `kluby.ts` (117) Kluby w grze. Edytuj śmiało: nazwa + miasto.
-- `kolorNaszywek.ts` (111) WYGENEROWANY: python3 -I scripts/naszywki-wektor/kolory.py — NIE edytować ręcznie.
+- `kolorNaszywek.ts` (112) WYGENEROWANY: python3 -I scripts/naszywki-wektor/kolory.py — NIE edytować ręcznie.
 - `kontrastHerbow.ts` (10) WYGENEROWANE przez scripts/herby-kontrast/kontrast.py — nie edytuj ręcznie.
-- `kontrastLogoLig.ts` (243) WYGENEROWANE przez scripts/loga-lig/kontrast.py — NIE EDYTOWAĆ RĘCZNIE (python3 -I scripts/loga-lig/kontrast.p
+- `kontrastLogoLig.ts` (248) WYGENEROWANE przez scripts/loga-lig/kontrast.py — NIE EDYTOWAĆ RĘCZNIE (python3 -I scripts/loga-lig/kontrast.p
 - `krajowe-adresy.ts` (85) Realne nazwy stadionów i adresy klubów szczebli krajowych (Ekstraklasa / I / II / III liga).
 - `ksztaltyDuzychStadionow.ts` (136) Kształty DUŻYCH stadionów (≥ ok. 36 tys. miejsc): kluby z pucharów europejskich, areny finałów, stadiony repre
 - `ksztaltyStadionow.ts` (485) Przybliżony PRAWDZIWY kształt stadionów (3D): które boki mają trybuny, ile poziomów, dachy, narożniki, bieżnia
@@ -80,6 +80,7 @@
 - `producenciStrojow.ts` (16) Fikcyjne marki strojów (dostawcy strojów klubowych) — bez znaków towarowych i bez podobieństwa do prawdziwych
 - `przydomki.ts` (286) Realne, powszechnie znane przydomki klubów (koloryt). Tylko potwierdzone — reszta bez przydomka.
 - `przyspiewki.ts` (3625) Prawdziwe przyśpiewki kibiców (krótkie, z dopingu) — tylko znalezione w źródłach (śpiewniki kibiców, prace nau
+- `przyspiewkiWulgarne.ts` (63) Wulgarne przyśpiewki kibiców (decyzja gracza z 29.12, zmienia zasadę 40 tylko w części o wulgaryzmach): prawdz
 - `regionalne-adresy.ts` (1302) Realne stadiony i adresy klubów niższych lig (IV liga → klasa B) wszystkich 4 województw.
 - `relacjeKibicow.ts` (4038) Relacje kibicowskie (zgody, układy, kosy) — tylko potwierdzone w źródłach (stadionowioprawcy.net, Wikipedia, p
 - `relacjeKibicowSiec.ts` (1515) PLIK GENEROWANY — scripts/kibice/scal.py (nie edytować ręcznie). Źródła i daty odczytu: scripts/kibice/zrodla.
@@ -109,7 +110,7 @@
 - `wojewodztwaGen.ts` (300) WYGENEROWANE przez scripts/wojewodztwa/generuj.py — nie edytuj ręcznie (zmiany: konfig/<woj>.json lub dane źró
 - `wojewodztwaGenDane.ts` (8957) WYGENEROWANE przez scripts/wojewodztwa/generuj.py — nie edytuj ręcznie (zmiany: konfig/<woj>.json lub dane źró
 - `zachodniopomorskie.ts` (744) Województwo ZACHODNIOPOMORSKIE — piramida IV liga → klasa B (sezon 2026/2027).
-- `zalozenie.ts` (2379) Rok założenia klubu (fakt publiczny). Znane kluby + pomorskie III/IV/V ligi (z infoboksów Wikipedii).
+- `zalozenie.ts` (2388) Rok założenia klubu (fakt publiczny). Znane kluby + pomorskie III/IV/V ligi (z infoboksów Wikipedii).
 - `zmianyNazwKlubow.ts` (62) Zmiany nazw drużyn w danych gry (nazwa w grze = nazwa w tabeli rozgrywek ZPN sezonu 2026/27: regiowyniki.pl, 9
 - `znakiRozgrywek.ts` (7) WYGENEROWANY: python3 -I scripts/naszywki-wektor/znaki_rozgrywek.py — NIE edytować ręcznie.
 
@@ -203,15 +204,15 @@
 - `dna.ts` (331) „DNA wyglądu” — jedno źródło unikalności KAŻDEJ osoby w grze (zawodnik, junior, trener, sztab, sędzia, prezes,
 - `dodatkiDnia.ts` (20) Dzienny hak dodatków rundy 9 (audyt propozycji 9.12.2026): urodziny i wiek z daty (pkt 16), ogłoszenie klasyfi
 - `dyrektorzy.ts` (20) 2.1.20 [sztab][akademia] (sesja 5): automaty dyrektorów — dyrektor sportowy (sztab: przedłużenia, następcy, wa
-- `dzien.ts` (588)
+- `dzien.ts` (608)
 - `dziennik.ts` (300) Dziennik kariery trenera — oś czasu kluczowych momentów (debiut, pierwsza wygrana, awanse/spadki, tytuły,
 - `etapyAsync.ts` (74) Budowa świata i start kariery kawałkami (paczka P17): wykonuje generator etapów silnika (engine/swiat.ts → now
 - `europa.ts` (282) Europejskie puchary — format OBOWIĄZUJĄCY OD SEZONU 2024/25 (reforma UEFA).
-- `extranet.ts` (230) Extranet PZPN i karty zawodników (#79) + certyfikat ITC dla zawodników z zagranicy (#126).
+- `extranet.ts` (231) Extranet PZPN i karty zawodników (#79) + certyfikat ITC dla zawodników z zagranicy (#126).
 - `flagi.ts` (202) Kultura trybun: młyn (sektor najzagorzalszych kibiców z gniazdowym, bębnem i megafonem), oflagowanie płotu
 - `flagiRealne.ts` (28) Prawdziwe flagi kibiców (src/data/flagiKibicow.ts) — dane ładowane leniwie (import()), żeby nie powiększać pac
 - `hakiSilnika.ts` (13) 2.1.23 (sesja 2): komplet modułów silnika, które przy imporcie rejestrują haki (ustawHak…, zarejestruj…, sluch
-- `historiaOsob.ts` (31) Historia osób świata gry → wspólny generator starzenia (2.0.0). Jeden mechanizm dla kariery menedżera i karier
+- `historiaOsob.ts` (33) Historia osób świata gry → wspólny generator starzenia (2.0.0). Jeden mechanizm dla kariery menedżera i karier
 - `jezyki.ts` (265) Języki w szatni: cudzoziemiec, który nie zna jeszcze polskiego, mówi w swoim języku (głosem w tym języku),
 - `juniorzy.ts` (284) Zespół juniorów (U-21) i akademia „z ulicy". Osobny skład młodzieżowy przy Twoim klubie:
 - `kalendarz.ts` (401) Kalendarz sezonu: realny polski rytm jesień–wiosna z przerwą zimową.
@@ -231,8 +232,8 @@
 - `liczebnoscGrupZpn.ts` (27) Najwyższa liczebność grup najniższych klas wg regulaminów wojewódzkich ZPN — tylko tam, gdzie regulamin ją pod
 - `ligaJuniorow.ts` (408) Rozgrywki juniorskie — liga i puchar w dwóch kategoriach: U-19 (juniorzy starsi) i U-17 (juniorzy młodsi),
 - `losuj.ts` (68) P43 (sesja 3, 2.1.19): źródło losowości. Poza meczem — Math.random (bez zmian). W `zLosem(stan, fn)` — generat
-- `mecz.ts` (1290)
-- `meczNaZywo.ts` (1944) Mecz na żywo: symulacja minuta po minucie meczu Twojej drużyny, z możliwością zmian taktyki i zmian zawodników
+- `mecz.ts` (1291)
+- `meczNaZywo.ts` (1946) Mecz na żywo: symulacja minuta po minucie meczu Twojej drużyny, z możliwością zmian taktyki i zmian zawodników
 - `mediaFikcyjne.ts` (28) Łatka 1.19 (pkt 39): media w grze są WYMYŚLONE (gazety, portale, radia, telewizje regionalne, redakcje dzienni
 - `migracjaMarek.ts` (27) 1.6.3: zmiany nazw fikcyjnych marek w zapisach. Indeksy PRODUCENCI (sezon.ts) bez zmian — zmienia się tylko na
 - `modeleMeczu.ts` (38) P52 (przeniesione z claude/agent-herby-2117 cf8cf29f6, decyzja sesji nadrzędnej; pomiar powtórzony na tej gałę
@@ -272,8 +273,8 @@
 - `puchar.ts` (835) Puchar — jak w Polsce: najpierw wojewódzki (regionalny) Puchar Polski dla amatorów,
 - `pzpnCykl.ts` (56) Haki cyklu gry dla realiów PZPN: Extranet/badania/ITC (#79, #126), zgłoszenie drużyny i wycofania (#133),
 - `raportTransferowy.ts` (51) 2.1.19 P80: raport transferowy sezonu — dla każdego klubu (gracz i AI, obie kariery), z rejestru transferów:
-- `realia.ts` (331) Realia polskiej piłki — partia urealnień (lista 100 propozycji): przepisy ZPN, życie niższych lig, kalendarz
-- `realia5.ts` (949) Lista 2 urealnień — partia 1: statut i uchwały PZPN o zawodnikach + regulaminy rozgrywek.
+- `realia.ts` (332) Realia polskiej piłki — partia urealnień (lista 100 propozycji): przepisy ZPN, życie niższych lig, kalendarz
+- `realia5.ts` (953) Lista 2 urealnień — partia 1: statut i uchwały PZPN o zawodnikach + regulaminy rozgrywek.
 - `region.ts` (193) Życie regionu — każde z 10 województw ma własne, prawdziwe media i instytucje:
 - `regiony.ts` (220) Regiony klubów: województwo i podokręg — żeby awanse i spadki były realne (PZPN/ZPN):
 - `regulyZpn.ts` (161) Regulaminy awansów, spadków i baraży 2026/27 — każdy wojewódzki ZPN i podokręg, granice od IV ligi w dół.
@@ -290,7 +291,7 @@
 - `rynekGracza.ts` (121) Rynek wokół klubu gracza: oferty wypożyczenia za wystawionych, licytacje (kilka klubów), oferty za amatorów
 - `rynekRealia.ts` (87) Realizm rynku transferowego klubów AI: kto realnie zmienia szczebel w dół, a kto idzie tylko na wypożyczenie.
 - `serwisKraj.ts` (44) Wiadomości z kraju (#52): serwis informacyjny ze świata gry po każdej kolejce — Ekstraklasa i I liga (lider, h
-- `sezon.ts` (5464)
+- `sezon.ts` (5493)
 - `sezonZawodnika.ts` (42) Bilans BIEŻĄCEGO sezonu zawodnika = seniorzy (z.mecze/gole/asysty — liga, puchary, rezerwy liczone przez silni
 - `silaKlubow.ts` (84) Siła klubów wg PRAWDZIWYCH wyników (kalibrator scripts/sila/kalibruj.ts → src/data/silaKlubow.ts).
 - `skauting.ts` (499) Rozbudowany scouting talentów — serce pracy skauta. Wysyłanie w regiony świata,
@@ -305,22 +306,23 @@
 - `sztab.ts` (490) Sztab szkoleniowy KAŻDEGO klubu (Ekstraklasa→B klasa, oba województwa) — specjaliści działają jak piłkarze:
 - `taktyka.ts` (590) TAKTYKA — własne formacje (siatka slotów jak w Football Managerze), instrukcje zespołowe i indywidualne, stałe
 - `testy.ts` (207) Zawodnicy na testach (realia niższych lig, IV liga → klasa B). Testowani to WOLNI zawodnicy (wolna karta):
-- `transfery.ts` (427) Transfery rozłożone w czasie (dni kalendarza), z realiami polskiego futbolu:
+- `transfery.ts` (437) Transfery rozłożone w czasie (dni kalendarza), z realiami polskiego futbolu:
 - `trenerProfil.ts` (148) Profil trenera gracza: edycja danych osobowych + uprawnienia licencyjne wg uchwał PZPN o licencjach trenerskic
 - `trening.ts` (235) System treningu — rozbudowany. Trzy warstwy, wszystkie wpływają na rozwój Twojej kadry:
 - `treningLive.ts` (82) Trening „na żywo" (dla chętnych): program zajęć z bloków ćwiczeń, zdarzenia na boisku z decyzjami trenera,
 - `tryby.ts` (42) Tryby gry (lista 2: #199 „sezon jednej rundy”, #200 wyzwanie „Ratuj klub przed upadłością”).
 - `tworzenieKlubu.ts` (302) Tworzenie klubu (łatka 2.0.0) — LUSTRO engine/tworzenieZawodnika.ts dla kreatora klubu. Jeden moduł dla obu tr
 - `tworzenieZawodnika.ts` (61) Tworzenie i edycja wyglądu zawodnika — JEDEN moduł dla kariery menedżera i kariery zawodnika (docs/ZASADA_JEDN
-- `types.ts` (930) behawioralne (wpływ na mecz, kontuzje, formę, transfery):
+- `types.ts` (937) behawioralne (wpływ na mecz, kontuzje, formę, transfery):
 - `ukladTrybun.ts` (121) UKŁAD TRYBUN NA DZIAŁCE STADIONU (czyste dane, bez three.js — używane w oknie projektu, w planie 2D, w duchu 3
 - `umiejetnosci.ts` (547) Szczegółowe umiejętności zawodnika — model jak w Football Managerze (skala gry 1–99, spójna z OVR).
+- `umowyWstepneAI.ts` (84) P72: umowy wstępne zawierane przez kluby AI (obie kariery) — ten sam stan co umowa wstępna gracza (z.przyszlyK
 - `uprawnieniaTrenera.ts` (38) P112 (2.1.18): uprawnienia trenera — praca wyżej bez wymaganej licencji jest zablokowana, wyjątki ograniczone
 - `urazy.ts` (195) KONTUZJE W DNIACH — realne typy urazów i czasy przerwy, etapy powrotu (leczenie → indywidualny trening → pełny
 - `urazyMeczu.ts` (118) 2.1.22 (sesja 2): JEDNA ścieżka urazów meczowych dla meczu symulowanego (mecz.ts: zagrajMecz) i meczu na żywo
 - `wlasnyKlub.ts` (144) Własny klub: gracz zakłada nowy klub i zgłasza go do wybranej ligi (zastępuje jedną z drużyn).
 - `wydarzeniaKlubu.ts` (89) Życie klubu poza boiskiem:
-- `wydzialGier.ts` (194) Wydział Gier, Kolegium Sędziów i Izba ds. Rozwiązywania Sporów Sportowych PZPN — sprawy „przy zielonym stoliku
+- `wydzialGier.ts` (196) Wydział Gier, Kolegium Sędziów i Izba ds. Rozwiązywania Sporów Sportowych PZPN — sprawy „przy zielonym stoliku
 - `wygladDodatki.ts` (136) Łatka 2.1.10 — wygląd i sprzęt, część druga (kreator zawodnika: krój napisu na plecach, podeszwa i cholewka ko
 - `wygladOsoby.ts` (217) Wygląd osoby ustawiony ręcznie (2.0.0 — edytor wyglądu w kreatorze zawodnika). Jeden wspólny mechanizm dla OBU
 - `wyszukiwarka.ts` (109) P116 (2.1.18): globalne wyszukiwanie z filtrami — zawodnik, klub, sędzia, liga — i zapisane filtry skautingu.
@@ -361,12 +363,12 @@
 - `zespol.ts` (49) Skład zespołu sędziowskiego w meczu 3D — z istniejących modułów, bez dublowania reguł:
 
 ## src/engine/aiZawodnika3d
-- `decyzje.ts` (452) Kształt drużyny i zamiary: taktykaZespolu/mecz3d (te same dane co szybki silnik). Wynik (strzały, faule, gole)
+- `decyzje.ts` (457) Kształt drużyny i zamiary: taktykaZespolu/mecz3d (te same dane co szybki silnik). Wynik (strzały, faule, gole)
 - `hala.ts` (157) spalonego: futsal nie ma przepisu o spalonym) i w Piłkę Plażową FIFA 2024/25 (Przepis 1: bramka 5,5 × 2,2 m, p
 - `index.ts` (6)
 - `model.ts` (96) szansa podania (przechwyt na linii podania), szansa dryblingu, parametry trudności. Wszystko deterministyczne.
 - `rdzen.ts` (48) Typy wejścia poniżej odwzorowują hakAI.ts strukturalnie (bez importu z ui — silnik nie zależy od warstwy widok
-- `typy.ts` (71) UKŁAD jak w rdzeniu sesji 4: metry, środek boiska (0, 0), x wzdłuż boiska, z w poprzek; drużyna atakuje w stro
+- `typy.ts` (72) UKŁAD jak w rdzeniu sesji 4: metry, środek boiska (0, 0), x wzdłuż boiska, z w poprzek; drużyna atakuje w stro
 
 ## src/engine/akademia
 - `certyfikacja.ts` (115) Program Certyfikacji PZPN dla Szkółek Piłkarskich (U6–U13) w akademii klubu: drużyny dziecięce z wirtualnych r
@@ -383,7 +385,7 @@
 - `zawodnik.ts` (249) Wychowanek „od środka”: szkoła i oceny, matura, rodzice, dojazdy/internat, wiek biologiczny, efekt daty urodze
 
 ## src/engine/aktualizacjaSwiata
-- `index.ts` (157) Żywy świat między sezonami i w trakcie sezonu (#78, łatka 1.8) — kadry klubów AI w zgodzie z przepisami PZPN/Z
+- `index.ts` (160) Żywy świat między sezonami i w trakcie sezonu (#78, łatka 1.8) — kadry klubów AI w zgodzie z przepisami PZPN/Z
 
 ## src/engine/aktualizacjaSwiata/rocznik
 - `index.ts` (147) Roczna aktualizacja świata (sesja 7, P119 + #78): dane PRAWDZIWEGO świata (transfery w trakcie sezonu, nazwy l
@@ -425,7 +427,7 @@
 - `asystentFP.ts` (36) 2.1.20 (sesja 3, poziom podstawowy) — asystent AUTO meczu hali i plaży: ta sama funkcja dla drużyny gracza i d
 - `budzet.ts` (91) H32 (sesja 3) — budżet sekcji / drużyny futsalu i piłki plażowej: sponsorzy, nagrody, premie, koszty (wersja s
 - `dlaczego.ts` (31) P150 (sesja 3) — asystent przepisów „Dlaczego nie gra?” w hali i na plaży (ten sam kod w 4 karierach). Zbiera
-- `dzien.ts` (416) Futsal i piłka plażowa — dzień (wspólny dla obu trybów, wołany z silnika dnia): zgody, oferty, dołączenie,
+- `dzien.ts` (418) Futsal i piłka plażowa — dzień (wspólny dla obu trybów, wołany z silnika dnia): zgody, oferty, dołączenie,
 - `europa.ts` (194) Sesja 3 (2.1.19) — europejskie puchary klubowe w hali i na plaży, w tle (wersja streszczona). Los: losFP "euro
 - `finaly.ts` (321) Mistrzostwa, Superpuchar, baraże i awanse w hali i na plaży (2.1.18, wersja STRESZCZONA — w tle, raport dnia,
 - `frekwencja.ts` (33) H35 (sesja 3) — frekwencja, bilety i transmisje meczów hali i plaży — MODEL GRY (brak źródeł z liczbami: frekw
@@ -459,7 +461,7 @@
 - `przepisyMeczu.ts` (296) Sesja 3 (2.1.19) — przepisy meczowe hali i plaży (lista P122–P150): czyste funkcje + teksty do zakładki „Zasad
 - `puchar.ts` (347) Puchar Polski w futsalu (H1) i w piłce nożnej plażowej (H3), 2.1.17, wersja STRESZCZONA: rozgrywki w tle (loso
 - `ranking.ts` (49) H24 (sesja 3) — ranking reprezentacji (futsal, piłka plażowa) i rozstawienia w losowaniach.
-- `raportTygodnia.ts` (28) P148 (sesja 3) — tygodniowy raport sekcji „Hala i plaża” (ten sam kod w 4 karierach). Dane wyłącznie z silnika
+- `raportTygodnia.ts` (48) P148 (sesja 3) — tygodniowy raport sekcji „Hala i plaża” (ten sam kod w 4 karierach). Dane wyłącznie z silnika
 - `realniFP.ts` (40) G61 (sesja 3, 2.1.27) — warstwa danych PRAWDZIWYCH osób Futsal Ekstraklasy 2026/27 (src/data/kadryFutsalFE.ts)
 - `rejestrSwiata.ts` (8) Sesja 3 (2.1.19) — rejestr wszystkich rozgrywek w tle (import modułów katalogu = rejestracja). Jedno miejsce w
 - `relacja.ts` (88) H46 (sesja 3) — relacja tekstowa „na żywo” z meczu futsalu i piłki plażowej (wersja tekstowa; mecz 11-osobowy
@@ -471,7 +473,7 @@
 - `skladyFP.ts` (185) 2.1.20 (sesja 3) — kadry drużyn hali i plaży z PRAWDZIWYCH osób świata gry (poziom „podstawowy”): ta sama osob
 - `stan.ts` (23) Futsal i piłka plażowa — stan (s.futsalPlaza, leniwie), los z ziarna świata.
 - `statystykiFP.ts` (92) 2.1.23 (c): statystyki sezonu i historii w hali i na plaży — królowie strzelców lig i pucharów, najlepsi zawod
-- `stroje.ts` (48) H49 (sesja 3) — stroje do futsalu i piłki plażowej w kreatorze zawodnika (zakładka Hala i plaża; ten sam kod w
+- `stroje.ts` (58) H49 (sesja 3) — stroje do futsalu i piłki plażowej w kreatorze zawodnika (zakładka Hala i plaża; ten sam kod w
 - `swiat.ts` (127) Sesja 3 (2.1.19) — rejestr rozgrywek hali i plaży w tle (wersja STRESZCZONA): każda rozgrywka = wpis katalogu
 - `taktykaFP.ts` (90) Sesja 6 (2.1.20) — podstawowa taktyka hali i plaży: ten sam układ co w piłce 11-osobowej (asystent AUTO albo w
 - `trener.ts` (55) H38 (sesja 3) — licencje trenerskie w futsalu: UEFA Futsal C → Futsal B → Futsal A (ten sam kod w 4 karierach:
@@ -566,18 +568,19 @@
 
 ## src/engine/generatorKibicow
 - `atmosfera.ts` (72) Zachowanie tłumu: głośność i nastrój trybun wg wyniku i minuty, derbów/kosy/zgody, frekwencji (wypełnienie
-- `doping.ts` (89) Doping: prawdziwe przyśpiewki (TYLKO z istniejących danych data/przyspiewki.ts, dosłownie — zasada 40: filtr t
+- `doping.ts` (104) Doping: prawdziwe przyśpiewki (TYLKO z istniejących danych data/przyspiewki.ts, dosłownie — zasada 40: filtr t
 - `hasla.ts` (121) Hasła opraw — WYMYŚLONE, kompozycyjne (szablon × sloty × pas dolny), bez wulgaryzmów i polityki. Sloty biorą
 - `index.ts` (23) Generator kibiców i opraw — publiczne API.
 - `los.ts` (32) Deterministyczne losowanie generatora kibiców: ziarno z kontekstu (sezon, kolejka, kluby, licznik opraw) — ten
 - `okazje.ts` (68) Okazje do oprawy — z żywego stanu gry: derby i kosy, zgody, jubileusz (rok założenia), awans i mistrzostwo
 - `oprawa.ts` (236) Generator opraw: rodzaj (wg siły sceny, liczby kibiców w sektorze, pogody i okazji), motyw (herb, rok założeni
 - `plan.ts` (59) Plan opraw na mecz: ile i jakie oprawy pokażą gospodarze i goście, w których minutach — wg okazji (derby, zgod
-- `relacja.ts` (129) Wpisy kibicowskie do relacji na żywo i transmisji: przed meczem (atmosfera, pogoda, wyjazd, relacja kibiców,
+- `relacja.ts` (130) Wpisy kibicowskie do relacji na żywo i transmisji: przed meczem (atmosfera, pogoda, wyjazd, relacja kibiców,
 - `relacje.ts` (59) Zgody, układy i kosy na konkretnym meczu — z danych (relacjeKibicow.ts, derby.ts) i z relacji zmienionych w gr
 - `tekst.ts` (197) Narzędzia tekstowe generatora kibiców: filtr treści (zasada 40 — na trybunach w grze NIE ma treści wulgarnych,
 - `tozsamosc.ts` (87) Tożsamość klubu na trybunach — z czego kibice robią oprawy: herb, rok założenia, przydomek, miasto, barwy,
 - `typy.ts` (68) Typy generatora kibiców i opraw.
+- `ustawieniaPrzyspiewek.ts` (8) Wulgarne przyśpiewki — przełącznik gracza (decyzja 29.12; domyślnie włączone). Wspólny dla obu karier; zapis:
 - `wyjazd.ts` (73) Wyjazdy kibiców: ilu pojedzie (szczebel, renoma, siła sceny, odległość drogowa, derby/kosa, zgoda, pogoda, poj
 
 ## src/engine/generatorKolnierzy
@@ -593,9 +596,9 @@
 - `typy.ts` (61) Generator kołnierzy — typy. Czysty TypeScript (bez three/DOM): silnik, testery i warstwa 3D (ui/three/kolnierz
 
 ## src/engine/generatorKorkow
-- `akcesoria.ts` (156) Akcesoria osobiste zawodnika (unikalne, z DNA): rękawice bramkarskie (marka, krój, lateks, usztywniacze, kolor
+- `akcesoria.ts` (176) Akcesoria osobiste zawodnika (unikalne, z DNA): rękawice bramkarskie (marka, krój, lateks, usztywniacze, kolor
 - `buty.ts` (300) Generator butów piłkarskich zawodnika — deterministycznie z DNA/ID, szczebla, sezonu i dnia kalendarza.
-- `index.ts` (167) GENERATOR KORKÓW I SPRZĘTU OSOBISTEGO (#1156) — jedno API dla całej gry (README.md w tym katalogu).
+- `index.ts` (171) GENERATOR KORKÓW I SPRZĘTU OSOBISTEGO (#1156) — jedno API dla całej gry (README.md w tym katalogu).
 - `kolory.ts` (94) Kolorystyki butów: kolekcje sezonowe marek („pakiety” wydawane ~4 razy w roku, jak u prawdziwych producentów:
 - `marki.ts` (196) Marki butów i rękawic — WYMYŚLONE (zasada projektu: generowani producenci i sponsorzy nie mogą przypominać pra
 - `podeszwa.ts` (48) Dobór podeszwy na mecz: nawierzchnia (naturalna / podgrzewana / hybryda / sztuczna / hala), wilgotność i tward
@@ -707,9 +710,9 @@
 - `kraje.ts` (65) Reprezentacje narodowe — rywale Polski. Dane prawdziwe (źródła: zrodla.md):
 - `mecz.ts` (152) Mecz reprezentacji Polski: wyjściowa jedenastka i zmiany z powołanych, siła z jedenastki, wynik (rozgrywki.ts)
 - `naZywo.ts` (179) Łatka 1.13 — mecz reprezentacji NA ŻYWO z kalendarza zawodnika (powołanie → dzień meczu kadry → MeczNaZywo / M
-- `powolania.ts` (68) Powołania: sztab kadry wybiera z puli (pula.ts) wg pozycji, umiejętności, formy, grania w klubie i doświadczen
+- `powolania.ts` (118) Powołania: sztab kadry wybiera z puli (pula.ts) wg pozycji, umiejętności, formy, grania w klubie i doświadczen
 - `powolaniaApi.ts` (49) Wspólne API powołań reprezentacyjnych — JEDEN mechanizm dla wszystkich federacji (bez dublowania):
-- `pula.ts` (153) Pula kandydatów do kadr: (1) polscy zawodnicy świata gry (wszystkie szczeble, także klub gracza i jego akademi
+- `pula.ts` (165) Pula kandydatów do kadr: (1) polscy zawodnicy świata gry (wszystkie szczeble, także klub gracza i jego akademi
 - `regulaminy.ts` (82) Regulaminy rozgrywek, w których gra Polska — zasady zaimplementowane w etapy.ts / mecz.ts / studio.ts, każda z
 - `rejestrPowolan.ts` (24) Rejestr zewnętrznych źródeł powołań (inne federacje) — bez zależności, żeby studio.ts i powolaniaApi.ts nie tw
 - `rozgrywki.ts` (189) Rdzeń rozgrywek reprezentacji: los z ziarna, terminarze (każdy z każdym, dwumecze), symulacja wyników z siły d
@@ -756,7 +759,7 @@
 
 ## src/engine/generatorRynku
 - `agenci.ts` (125) Agenci zawodników — WYŁĄCZNIE wymyśleni (osoby i agencje). Profil agenta wynika deterministycznie z jego nazwi
-- `agenciFifa.ts` (67) Agenci z licencją FIFA (audyt r9 #7) — realia regulaminu agentów piłkarskich PZPN (od 1.10.2023, zgodny z FFAR
+- `agenciFifa.ts` (71) Agenci z licencją FIFA (audyt r9 #7) — realia regulaminu agentów piłkarskich PZPN (od 1.10.2023, zgodny z FFAR
 - `amatorzy.ts` (75) Zmiana klubu przez zawodnika AMATORA (okręgówka → klasa B; w grze: kontrakt „amator”) wg przepisów PZPN.
 - `index.ts` (261) GENERATOR RYNKU TRANSFEROWEGO — żywy rynek w całym świecie gry (Ekstraklasa → klasa B, wszystkie województwa).
 - `licytacje.ts` (178) Licytacje: kilka klubów zabiega o jednego zawodnika. Przebieg w dniach kalendarza:
@@ -765,7 +768,7 @@
 - `plotki.ts` (105) Plotki transferowe — kompozycyjne (źródło × czasownik zainteresowania × opis zawodnika × szczegół × kwota).
 - `stan.ts` (45) Stan generatora rynku + kanał wiadomości z budżetem (bez spamu) + migracja starych zapisów.
 - `typy.ts` (98) Typy generatora rynku transferowego (stan zapisywany w s.rynekGen — zwięźle, krótkie klucze, bo zapis gry ma b
-- `umowy.ts` (163) Warunki umów transferowych klubów AI (kwota zgodna z kalibracją + klauzule) i ich wykonanie:
+- `umowy.ts` (166) Warunki umów transferowych klubów AI (kwota zgodna z kalibracją + klauzule) i ich wykonanie:
 - `zagranica.ts` (294) Kluby zagraniczne na rynku — tak jak reszta gry: PRAWDZIWE kluby europejskie wyłącznie z danych gry (europa-kl
 
 ## src/engine/generatorSedziow
@@ -893,10 +896,10 @@
 - `przydzial.ts` (238) Generator taktyki — PRZYDZIAŁ OPTYMALNY: algorytm węgierski (Kuhn–Munkres) dla zawodnik ↔ slot i zawodnik ↔ ro
 - `reprezentacja.ts` (54) Asystent AUTO w reprezentacji (gracz-selekcjoner, generatorReprezentacji): jedenastka i ławka z powołanych wed
 - `role.ts` (84) Generator taktyki — role i zadania na każdej pozycji. Rola z katalogu data/role.ts (silnik liczy jej wkład prz
-- `rywal.ts` (81) Generator taktyki — analiza najbliższego rywala: jego ustawienie (to samo, którym zagra w silniku — formacjaAI
+- `rywal.ts` (85) Generator taktyki — analiza najbliższego rywala: jego ustawienie (to samo, którym zagra w silniku — formacjaAI
 - `sfg.ts` (82) Generator taktyki — stałe fragmenty gry: wykonawcy (karne w kolejności, wolne bezpośrednie i z boku, rożne z k
 - `tryby.ts` (188) Generator taktyki — TRYBY ASYSTENTA. Każdy tryb to osobny, pełny mechanizm: zmienia ocenę zawodników na ten me
-- `typy.ts` (120) Generator taktyki — typy wspólne (liść: bez importów silnika poza typami).
+- `typy.ts` (121) Generator taktyki — typy wspólne (liść: bez importów silnika poza typami).
 - `wybor.ts` (180) Generator taktyki — wybór zawodników tygodnia: ocena gotowości (forma z treningu, kondycja, wellness i obciąże
 - `zmianyLive.ts` (21) Mecz na żywo z włączonym AUTO: asystent sam przeprowadza zaplanowane zmiany (plan zmian z planu meczowego —
 
@@ -947,15 +950,16 @@
 - `zdarzenia.ts` (144) Zdarzenia na treningu: wyróżnienia, słabszy dzień, konflikty i anegdoty. Spójne z pamięcią rozmów (generatorRo
 
 ## src/engine/generatorUbioru
-- `akredytacje.ts` (40) Łatka 1.19 C — akredytacje na smyczy dla sztabu w meczach pucharów europejskich (i kadr). Czysta logika: kto n
+- `akredytacje.ts` (45) Łatka 1.19 C — akredytacje na smyczy dla sztabu w meczach pucharów europejskich (i kadr). Czysta logika: kto n
 - `czapkaZimowa.ts` (62) Czapka zimowa sztabu (łatka 1.12, poprawka po przeglądzie zrzutów): klubowa czapka z dzianiny, nie czapka Miko
 - `gps.ts` (37) Łatka 1.19 C — kamizelka GPS pod koszulką: kto ją nosi i jak ją widać w scenach 3D (szatnia, trening, mecz). C
-- `index.ts` (434) GENERATOR UBIORU — jeden centralny moduł warstw stroju KAŻDEGO zawodnika w KAŻDEJ scenie (mecz 3D, zdjęcie dru
+- `index.ts` (441) GENERATOR UBIORU — jeden centralny moduł warstw stroju KAŻDEGO zawodnika w KAŻDEJ scenie (mecz 3D, zdjęcie dru
 - `krew.ts` (70) Łatka 1.19 C — zmiana koszulki przy krwawiącej ranie. Czysta logika (bez three.js), wspólna dla kariery menedż
-- `lawka.ts` (244) ŁAWKA REZERWOWYCH I SZTAB — część generatora ubioru. Ten sam jeden moduł mówi: ilu rezerwowych i osób funkcyjn
+- `lawka.ts` (253) ŁAWKA REZERWOWYCH I SZTAB — część generatora ubioru. Ten sam jeden moduł mówi: ilu rezerwowych i osób funkcyjn
+- `maska.ts` (18) 2.2.0 UBIÓR: maska ochronna na twarz po urazie. Przepisy: IFAB Laws of the Game 2026/27, Law 4 pkt 4 („non-dan
 - `rekawiczki.ts` (46) Kolor rękawiczek zawodnika (z pola i bramkarza) — ZAWSZE wyraźnie inny niż widoczny rękaw: długi rękaw koszulk
 - `sedzia.ts` (46) 2.1.12 (jeden organizm — zawodnicy, sztab, sędziowie): ubiór SĘDZIEGO (główny, asystent związkowy, techniczny)
-- `wspolne.ts` (6) Wspólne narzędzia generatora ubioru (hasz, kolory).
+- `wspolne.ts` (8) Wspólne narzędzia generatora ubioru (hasz, kolory).
 - `wyjscie.ts` (45) Łatka 1.19 C — dresy i kurtki przy wyjściu z tunelu, zdejmowane przy hymnie. Czysta logika (kto, w czym, kiedy
 - `zrodla.ts` (81) Źródła zasad ubioru zawodnika (pobrane i przeczytane 3.12.2026). Każda reguła w generatorUbioru wskazuje klucz
 
@@ -1033,7 +1037,7 @@
 
 ## src/engine/herbWlasny
 - `praca.ts` (172) Własny herb — przeglądarka: wczytanie pliku (bez sieci), Web Worker z silnikiem, zapis wyniku do data URI.
-- `silnik.ts` (1076) Własny herb gracza — SILNIK obróbki (łatka 2.0.0). Ten sam schemat co nasz proces herbów (A→Z), przeniesiony d
+- `silnik.ts` (1077) Własny herb gracza — SILNIK obróbki (łatka 2.0.0). Ten sam schemat co nasz proces herbów (A→Z), przeniesiony d
 
 ## src/engine/hotseat
 - `index.ts` (248) Gra kilku osób na jednym urządzeniu (hot-seat) — zarządzanie: dołączanie menedżerów, podmiana profili, kolejka
@@ -1126,16 +1130,18 @@
 ## src/engine/kontrakty
 - `agent.ts` (89) Agent zawodnika (2.0.2): wybór agenta z licencją FIFA albo „znajomego menedżera” bez licencji, prowizja i jako
 - `haki.ts` (10) Haki trybu gry (2.0.2): wspólny moduł nie zna trybów — kariera zawodnika rejestruje tu, co zrobić, gdy „jej” z
-- `index.ts` (24) Kontrakty i transfery (łatka 2.0.2) — wspólny moduł obu trybów (docs/ZASADA_JEDNEGO_SILNIKA.md). Opis: README.
+- `index.ts` (27) Kontrakty i transfery (łatka 2.0.2) — wspólny moduł obu trybów (docs/ZASADA_JEDNEGO_SILNIKA.md). Opis: README.
+- `odszkodowanie.ts` (86) Odszkodowanie dla ZAWODNIKA za przedterminowe rozwiązanie umowy z winy klubu (P73) — jeden mechanizm dla obu t
 - `oferty.ts` (418) Oferty dla zawodnika (2.0.2): transfery, wypożyczenia, testy w klubach, nowa umowa w obecnym klubie, wolny zaw
 - `portfel.ts` (68) Portfel zawodnika (2.0.2): pensja za kolejkę z kontraktu, premie za gole i występy (Zawodnik.bonusy), zaległoś
+- `premieMeczu.ts` (36) Punkt 41: premie wypłacone za mecz — zapis w raporcie meczu (Wynik.premie), z miejsc, w których premie naprawd
 - `przepisy.ts` (129) Przepisy kontraktów i transferów zawodnika (2.0.2) — JEDNO miejsce dla obu trybów. W kodzie źródła i stan wery
 - `rozmowy.ts` (57) Rozmowa o przyszłości (2.0.2): prośba zawodnika o zgodę na transfer albo o nowy kontrakt — przez rozmowę z tre
-- `spory.ts` (100) Spory kontraktowe (2.0.2) — izba PZPN rozstrzygająca spory zawodnik ↔ klub. Jeden model dla obu trybów:
+- `spory.ts` (102) Spory kontraktowe (2.0.2) — izba PZPN rozstrzygająca spory zawodnik ↔ klub. Jeden model dla obu trybów:
 - `stan.ts` (29) Kontrakty (2.0.2) — stan w StanGry.kontrakty (leniwy), deterministyczna losowość z ziarna stanu, wiadomości dl
-- `typy.ts` (86) Kontrakty i transfery (łatka 2.0.2) — typy wspólnego modułu obu trybów (docs/ZASADA_JEDNEGO_SILNIKA.md).
+- `typy.ts` (97) Kontrakty i transfery (łatka 2.0.2) — typy wspólnego modułu obu trybów (docs/ZASADA_JEDNEGO_SILNIKA.md).
 - `warunki.ts` (65) Warunki kontraktu (2.0.2) — jedna ocena i jedna wycena dla obu trybów:
-- `zapisy.ts` (333) Zapisy umowy (łatka 2.1.9) — detale kontraktu wspólne dla obu trybów (jedna logika: negocjacje menedżer ↔ zawo
+- `zapisy.ts` (334) Zapisy umowy (łatka 2.1.9) — detale kontraktu wspólne dla obu trybów (jedna logika: negocjacje menedżer ↔ zawo
 
 ## src/engine/kreatorZawodnika
 - `api3d.ts` (38) Kreator zawodnika (sesja 6, obszar B) — JEDNO zapytanie dla sceny 3D (sesja 4 — ruch, cieszynki, tunel; sesja
@@ -1244,7 +1250,7 @@
 - `migracja.ts` (28) Migracja starych zapisów dla poprawek gracza (wołane z ui/zapis.ts → przygotuj): pusty stan poprawek i podmian
 - `nazwySponsorow.ts` (86) Generator nazw sponsorów — kompozycyjny (rdzeń z sylab + końcówka + branża wg miejsca umowy), deterministyczny
 - `numery.ts` (84) Numery na koszulkach — zasady wg szczebla i ręczna zmiana numeru przez gracza.
-- `przedluzenie.ts` (102) Przedłużenie kontraktu = pełne negocjacje (transfery.ts → zlozPrzedluzenie / przetworzNegocjacje, jak przy tra
+- `przedluzenie.ts` (103) Przedłużenie kontraktu = pełne negocjacje (transfery.ts → zlozPrzedluzenie / przetworzNegocjacje, jak przy tra
 - `siecSkautow.ts` (144) Sieć skautów klubu gracza: poza głównym skautem sztabu klub zatrudnia kolejnych skautów (limit wg szczebla), k
 - `sklad.ts` (118) Trwały skład gracza między meczami: zapisany plan (taktyka.plan) wraca co kolejkę (sezon.ts → przygotujKolejke
 - `sparingZagr.ts` (44) Rozegranie sparingu z rywalem zagranicznym w trakcie sezonu (planDnia → case "sparing" z a.zagr). Rywal spoza
@@ -1270,13 +1276,14 @@
 
 ## src/engine/przepisyKadrowe
 - `index.ts` (31) Przepisy kadrowe (runda 9b, punkty 15, 19, 21, 22, 24, 25, 29 audytu propozycji 9.12):
+- `klubyZagrFikcyjne.ts` (10) Fikcyjne kluby zagraniczne z ofert wypożyczeń (wypozyczenia.kandydatOferty) — jedno miejsce nazw, z którego ko
 - `limitSpozaUe.ts` (65) Limit zawodników spoza UE/EOG — egzekwowanie wg szczebla (#21 audytu propozycji 9.12).
 - `mlodzi.ts` (28) Gra 14- i 15-latków w zespole seniorów (#15) — szybkie sprawdzenie uprawnienia (hak: mecz.dostepny).
 - `pensje.ts` (96) Pensje MIESIĘCZNE (#19 audytu propozycji 9.12).
 - `przyjeciaAkademii.ts` (103) Przyjęcie juniora do akademii (#24): nikt nie „dołącza od ręki”. Zanim chłopak wejdzie na trening i do protoko
-- `stan.ts` (115) Stan modułu przepisyKadrowe (pole `s.przepisyKadrowe`, opcjonalne — stare zapisy działają bez migracji).
+- `stan.ts` (116) Stan modułu przepisyKadrowe (pole `s.przepisyKadrowe`, opcjonalne — stare zapisy działają bez migracji).
 - `wycofanie.ts` (143) Wycofanie drużyny z rozgrywek: kara finansowa i degradacja wg szczebla (#25 audytu propozycji 9.12).
-- `wypozyczenia.ts` (454) Wypożyczenia: limity FIFA (także międzynarodowe), gwarancja minut, odwołanie, raporty z gry wypożyczonego
+- `wypozyczenia.ts` (482) Wypożyczenia: limity FIFA (także międzynarodowe), gwarancja minut, odwołanie, raporty z gry wypożyczonego
 - `zgodySeniorskie.ts` (162) Zgoda na grę 14/15-latka w seniorach (#15) — proces jak w realu: wniosek klubu → pisemna zgoda rodziców →
 
 ## src/engine/przepisyPzpn
@@ -1356,17 +1363,18 @@
 
 ## src/engine/rozglos
 - `dzien.ts` (92) Rozgłos (2.0.4) — hak dnia: engine/dzien.ts → dalejDzien (oba tryby, po meczach i kadrach dnia). Dla każdej śl
-- `index.ts` (10) Rozgłos (2.0.4) — kadra, media, kibice i sponsor zawodnika: jeden moduł dla kariery menedżera i kariery zawodn
+- `index.ts` (11) Rozgłos (2.0.4) — kadra, media, kibice i sponsor zawodnika: jeden moduł dla kariery menedżera i kariery zawodn
 - `kadra.ts` (177) Kadra z perspektywy jednego zawodnika (2.0.4) — warstwa odczytu i zdarzeń nad generatorem reprezentacji (powoł
 - `kibice.ts` (71) Kibice zawodnika (2.0.4): popularność (dryf do bazy), fan-klub, przyśpiewki z nazwiskiem (tylko pozytywne lub
 - `media.ts` (210) Media zawodnika (2.0.4): konto w serwisie Kibicownik (obserwujący, wpisy kibiców po meczach, własne wpisy), wy
+- `selekcjoner.ts` (220) P106 — rozmowa z selekcjonerem (oba tryby; jeden moduł, warstwa odczytu nad generatorem reprezentacji).
 - `sponsor.ts` (185) Sponsor sprzętowy zawodnika (2.0.4): oferty marek (fikcyjne marki generatora korków — generatorKorkow/marki.ts
 - `stan.ts` (79) Rozgłos (2.0.4) — stan, osoby śledzone w trybie, los z ziarna, dziennik wydarzeń. Bez zależności od karieraZaw
 - `typy.ts` (47) Rozgłos zawodnika (łatka 2.0.4) — typy stanu. Stan w StanGry.rozglos (leniwy, wspólny dla obu trybów): osoby ś
 
 ## src/engine/rynekTransferowy
 - `index.ts` (18) RYNEK TRANSFEROWY GRACZA — rozbudowa modułu transferów (transfery.ts, sezon.ts, generatorRynku, rynekGracza) o
-- `operacje.ts` (487) Operacje transferowe gracza wprost z profilu zawodnika: sprzedaż do wybranego klubu (z klauzulami: % od następ
+- `operacje.ts` (486) Operacje transferowe gracza wprost z profilu zawodnika: sprzedaż do wybranego klubu (z klauzulami: % od następ
 - `prawaZeSprzedazy.ts` (66) P68: „Ile mamy na sprzedanych” — przegląd praw klubu gracza do zawodników, którzy od niego odeszli, i tego, co
 - `przepisy.ts` (192) Przepisy rynku transferowego (stan 2026/27) — w kodzie źródła, w UI tylko treść zasad (bez przypisów):
 - `sezonowe.ts` (151) Krok dzienny i rozliczenia po sezonie modułu transferów gracza:
@@ -1536,7 +1544,7 @@
 - `kapitan.ts` (40) Taktyka zespołu (sesja 6) — P42: kapitan i lider na boisku. Odporność drużyny r ∈ [−1, 1] (opaska z engine/kap
 - `kontrTaktyka.ts` (70) Taktyka zespołu (sesja 6) — P37: kontrtaktyka. Gdy jedna drużyna zmieni USTAWIENIE (gracz, trener AI klubu zaw
 - `mecz3d.ts` (337) Taktyka zespołu (sesja 6) — API dla meczu 3D (sesja 4): deterministyczne zapytanie „na tick”, z którego rdzeń
-- `odprawa.ts` (82) Taktyka zespołu (sesja 6) — P39: odprawa przedmeczowa z danymi o rywalu: mocne i słabe strony (analiza tymi sa
+- `odprawa.ts` (84) Taktyka zespołu (sesja 6) — P39: odprawa przedmeczowa z danymi o rywalu: mocne i słabe strony (analiza tymi sa
 - `plan.ts` (52) Taktyka zespołu (sesja 6) — jeden plan drużyny na mecz (instrukcje P31, krycie indywidualne, SFG P32, zgranie
 - `planWynikuAI.ts` (130) P33 (audyt listy 150): plan trenera AI na wynik W MECZU — nie tylko nastawienie. Ten sam kształt co plan na wy
 - `sfg.ts` (127) Taktyka zespołu (sesja 6) — P32: plan stałych fragmentów (edytor SFG). Rożne (strefa / indywidualne / mieszane
@@ -1587,7 +1595,7 @@
 - `prezes.ts` (19) Charakter prezesa (DNA, generatorZyciaKlubu.charakterZycia) w decyzjach zarządu — nadrzędne gracza 23.12: char
 
 ## src/engine/zaufanieKibicow
-- `index.ts` (76) Zaufanie kibiców i sondaże — publiczne API (README: scripts/kibice-zaufanie/README.md).
+- `index.ts` (77) Zaufanie kibiców i sondaże — publiczne API (README: scripts/kibice-zaufanie/README.md).
 - `model.ts` (432) Model zaufania kibiców klubu gracza — zrównoważony, z punktem równowagi i wyjaśnieniami.
 - `segmenty.ts` (55) Grupy kibiców klubu (segmenty) — kto chodzi na mecze i kto głosuje w sondażach. Udziały zależą od szczebla, mo
 - `sondaze.ts` (371) Sondaże wśród kibiców przed decyzjami klubu: ceny biletów i karnetów, nazwa stadionu (naming rights), herb, ba
@@ -1626,7 +1634,7 @@
 - `GraWieloosobowa.tsx` (111) Gra wieloosobowa na jednym urządzeniu (hot-seat) — ekran w „Więcej": zaproszenie menedżerów, kolejka, odejście
 - `Grafika.tsx` (29) Tło w pasy skoszonej murawy (jak boisko) — subtelne, kładzione pod treść nagłówka.
 - `Gwiazdki.tsx` (41) Gwiazdki raportu skauta (#1158): 0,5–5 co pół gwiazdki, ikony z Ikona (bez emoji). Opcjonalne widełki niepewno
-- `Herb.tsx` (100)
+- `Herb.tsx` (102)
 - `HerbEuro.tsx` (33) Herb europejskiego rywala: oryginalny herb klubu, gdy gra go ma (ui/herbZNazwy.ts → data/herbyObce.ts, typ „pl
 - `HerbGen.tsx` (124) Oryginalny, proceduralny herb klubu — WŁASNY emblemat w prawdziwych barwach klubu
 - `HerbKlubuNazwa.tsx` (41) Herb klubu PO NAZWIE — jedyny komponent do herbu przy klubie z transferu, historii kariery, wiadomości, rynku,
@@ -1645,14 +1653,15 @@
 - `KreatorKlubu.tsx` (232) Kreator własnego klubu (2.0.0) — LUSTRO kreatora zawodnika (ui/zawodnik/KreatorZawodnika.tsx), krok po kroku:
 - `KronikaKlubu.tsx` (131) „Historia i kronika” w podglądzie klubu (WidokKlubu): fakty, kalendarium, sezony, legendy i rekordziści, rywal
 - `ListaWiadomosci.tsx` (53) Lista wiadomości skrzynki (jak w FM: ikona tematu, treść, najnowsza wyróżniona, ważne przypięte). Wspólna dla
-- `LogoLigi.tsx` (126) Oryginalne logo rozgrywek szczebla centralnego (PKO BP Ekstraklasa, Betclic 1./2./3. Liga) — z Transfermarktu
+- `LogoLigi.tsx` (128) Oryginalne logo rozgrywek szczebla centralnego (PKO BP Ekstraklasa, Betclic 1./2./3. Liga) — z Transfermarktu
 - `LogoMarki.tsx` (48) Wygenerowane logo marki (oryginalne, deterministyczne z nazwy) — bez znaków towarowych.
 - `MapaWojewodztwa.tsx` (616) Mapa województwa i mapa Polski — prawdziwe granice (PRG/GUGiK), podokręgi ZPN (z powiatów), relief (SRTM/EU-DE
-- `MeczNaZywo.tsx` (873)
+- `MeczNaZywo.tsx` (879)
 - `MenuGlowne.tsx` (170) dane lig wszystkich województw (ok. 0,9 MB źródeł do skompilowania przed menu). Zgodność z SCIEZKI: parytet-tr
 - `Muzeum.tsx` (259) Muzeum klubu: gablota trofeów, zastrzeżone numery, legendy (mecze / gole w barwach klubu), historia sezonów,
 - `NegocjacjePanel.tsx` (115)
 - `NowaGra.tsx` (445)
+- `NowyMecz3D.tsx` (74) Nowy mecz 3D do grania (public3d/mecz3d-nowy) wpięty w obie kariery: MeczNaZywo → ta ramka → wynik wraca do Me
 - `Odtwarzacz.tsx` (98) Odtwarzacz soundtracku (jak w grach sportowych): „Teraz gra”, poprzedni/następny, pauza, losowo, głośność, cał
 - `OfertyPracy.tsx` (72) Karta ofert pracy dla trenera: szczegóły (liga, miejsce w tabeli, pensja, długość umowy, kiedy, odstępne, term
 - `Osiagniecia.tsx` (44) Osiągnięcia trenera i poziom trudności (Centrum klubu). 2.1.11: ten sam komponent w karierze zawodnika (`baza`
@@ -1695,9 +1704,9 @@
 - `Spolecznosc.tsx` (122) „Kibice w sieci” — wymyślona platforma społecznościowa: kanał klubu (wyniki, noty kibiców, memy, przecieki z s
 - `Sponsorzy.tsx` (9) Ekran Sponsorzy — pełny moduł w src/ui/sponsorzy/EkranSponsorow.tsx (oferty, negocjacje, umowy, sprawy, obsług
 - `SprawyZwiazkowe.tsx` (105) Ekran „Sprawy związkowe” (lista urealnień 2: 8, 15, 22, 38, 42, 127, 161) — decyzje gracza, przepis o młodzież
-- `SprzetZawodnika.tsx` (74) Karta zawodnika — sekcja „Sprzęt” (#1156): buty z generatora korków (marka wymyślona, model, krój, kolorystyka
+- `SprzetZawodnika.tsx` (75) Karta zawodnika — sekcja „Sprzęt” (#1156): buty z generatora korków (marka wymyślona, model, krój, kolorystyka
 - `StrojSvg.tsx` (356) Grafika kompletu meczowego (SVG, projekt wektorowy jak w Inkscape): koszulka z rękawami, kołnierzem, mankietam
-- `Stroje.tsx` (175)
+- `Stroje.tsx` (187)
 - `StrukturaBudzetu.tsx` (29)
 - `Sztab.tsx` (278)
 - `SzybkiMecz.tsx` (135) Tryb „Szybki mecz”: dowolne dwie drużyny (Ekstraklasa → klasa C, 10 województw), mecz na żywo w 3D z całą otoc
@@ -1744,9 +1753,10 @@
 - `flagaRysunek.ts` (121) Rysowanie flag kibiców generatorem (oryginalny rysunek, żadnych zdjęć): układ pól, kolory, napis, symbol.
 - `format.ts` (34) Jednolite formatowanie liczb w UI (polski zapis): spacja jako separator tysięcy (także dla 4 cyfr: „1 300”),
 - `herbGenProjekt.ts` (74) Projekt emblematu gry (herb zastępczy klubu bez oryginału) — decyzje BEZ rysowania: kształt (tarcza/koło), wzó
+- `herbGenSvg.ts` (45) 2.2.0: herb klubu BEZ pliku (kreator klubu, kluby bez herbu w danych) jako obraz SVG (data URI) — ten sam proj
 - `herbKlucz.ts` (60) JEDYNA logika wyboru klucza herbu dla klubu świata gry: Herb.tsx (listy, kreatory, tabele), sceny 3D, motyw, m
 - `herbPonawianie.ts` (25) Odporne ładowanie herbów (poprawka po przeglądzie zrzutów): przy błędzie pobrania obrazu herb NIE zamienia się
-- `herbZNazwy.ts` (394) JEDYNA droga od NAZWY klubu (transfer, historia kariery, wiadomość, rynek, wypożyczenie, kadra rywala) do jego
+- `herbZNazwy.ts` (396) JEDYNA droga od NAZWY klubu (transfer, historia kariery, wiadomość, rynek, wypożyczenie, kadra rywala) do jego
 - `hymnPrzedmeczu.ts` (18) Motyw przedmeczowy przy wyjściu drużyn (pucharowe rozgrywki europejskie) — wspólne wywołanie dla ekranu „Rozpo
 - `hymnUefa.ts` (112) Motyw przedmeczowy pucharów europejskich — WŁASNA, oryginalna kompozycja gry (nie prawdziwy hymn UEFA ani jego
 - `kalendarzZdarzenia.ts` (101) Wpisy kalendarza miesiąca (mecze, pauzy, okna transferowe, baraże, święta, życie klubu, kolejne sezony, kadry,
@@ -1755,8 +1765,8 @@
 - `komponenty.tsx` (227) Wspólne klocki interfejsu w stylu menu gier piłkarskich (EA FC / Football Manager):
 - `kontrastLogo.ts` (113) Kontrast emblematu ligi z tłem interfejsu — dobór plakietki (tło + obrys + ewentualna poświata) dla LogoLigi `
 - `kontrastTekstu.ts` (8) 2.1.22 (sesja 2, przegląd ekranów G2-A): wybór czytelnego koloru napisu na tle barw klubu — kontrast WCAG 2.x
-- `logaLigGen.ts` (84) WYGENEROWANE przez scripts/herby-logotypy/logotypy.py — oficjalne emblematy lig (źródła: scripts/herby-logotyp
-- `logoKlucz.ts` (51) Dobór oryginalnego logo rozgrywek po nazwie ligi/pucharu (bez zależności od React Native — testowalne).
+- `logaLigGen.ts` (87) WYGENEROWANE przez scripts/herby-logotypy/logotypy.py — oficjalne emblematy lig (źródła: scripts/herby-logotyp
+- `logoKlucz.ts` (53) Dobór oryginalnego logo rozgrywek po nazwie ligi/pucharu (bez zależności od React Native — testowalne).
 - `logoOprawy.ts` (16) Łatka 1.11.2: adres obrazka oficjalnego logo rozgrywek dla oprawy stadionu 3D (łuk, koło, tablice, LED, postum
 - `logoSponsora.ts` (160) Studio graficzne — logo sponsora generowane z „DNA” nazwy (oryginalne, deterministyczne, bez znaków towarowych
 - `mapaKlubow.ts` (149) Dane do mapy klubów: rzut współrzędnych (stożkowe Lamberta, km), lista klubów województwa / Polski z położenie
@@ -1764,7 +1774,7 @@
 - `muzyka.ts` (417) Soundtrack „Dziewiątki” — własne, oryginalne utwory generowane na żywo przez Web Audio (bez plików, zero MB):
 - `muzykaLista.ts` (56) PLIK GENEROWANY (scripts/generatory/muzyka/lista_ts.py z lista.json kompozytora) — nie edytować ręcznie.
 - `naszywkiKonfederacji.ts` (146) Naszywki rozgrywek KONFEDERACJI SPOZA UEFA (#1162 D): CONMEBOL, CONCACAF, CAF, AFC, OFC — prawdziwe znaki z of
-- `naszywkiObraz.ts` (234) Obrazy naszywek i projekt stroju meczowego (2D/3D) z generatorów: generatorNaszywek (naszywki rozgrywek), gene
+- `naszywkiObraz.ts` (241) Obrazy naszywek i projekt stroju meczowego (2D/3D) z generatorów: generatorNaszywek (naszywki rozgrywek), gene
 - `naszywkiReprezentacjiOficjalne.ts` (26) Prawdziwe pliki logo rozgrywek reprezentacji (#1162 C) → rejestr silnika (engine/naszywkiReprezentacji/oficjal
 - `naszywkiWektorowe.ts` (94) Naszywki maksymalnie ostre (wektor): naszywki Betclic 1./2./3. Ligi jako CAŁY znak z jego polem (czerwone pole
 - `naszywkiZagraniczne.ts` (24) Obrazy naszywek LIG ZAGRANICZNYCH klubów UEFA (#84, łatka 1.7): prawdziwe znaki z oficjalnych stron lig (asset
@@ -1782,9 +1792,9 @@
 - `strojeDane.ts` (366) Komplety strojów klubów (3 dla zawodników z pola + 3 bramkarskie) i dobór na mecz bez kolizji kolorów —
 - `styl.ts` (93) Profesjonalny motyw „nocna murawa” — głęboka zieleń, subtelne linie, złoto jako akcent.
 - `tarczaJuniorowDane.ts` (13) Łatka 2.1.10: dane tarczy lig juniorów (bez React Native — używane też przez testery).
-- `ubior3d.ts` (566) Ubiór 3D — tłumaczy opis z generatora ubioru (src/engine/generatorUbioru) na model 3D piłkarza. Jedyne miejsce
+- `ubior3d.ts` (729) Ubiór 3D — tłumaczy opis z generatora ubioru (src/engine/generatorUbioru) na model 3D piłkarza. Jedyne miejsce
 - `ubiorOsob.ts` (242) UBIÓR KAŻDEJ OSOBY SPOZA DRUŻYN (łatka 2.1.12) — jedno źródło dla wszystkich postaci, które nie są zawodnikiem
-- `ubiorSztabu3d.ts` (222) Ubiór sztabu i wyposażenie ławki w 3D — most między generatorem ubioru (src/engine/generatorUbioru/lawka.ts: u
+- `ubiorSztabu3d.ts` (239) Ubiór sztabu i wyposażenie ławki w 3D — most między generatorem ubioru (src/engine/generatorUbioru/lawka.ts: u
 - `uriZasobu.ts` (11) Adres obrazka z require() / { uri } / { default } (web) — do tekstur 3D (herby, naszywki) i <img>.
 - `wersja.tsx` (60) Numer wersji gry widoczny dla gracza („czy łatka się wczytała?”) i toast „Zaktualizowano do wersji X — co nowe
 - `wiekOsoby.ts` (39) całą karierę). Z daty urodzenia (Profil trenera), a bez niej: wiek domyślny z DNA w sezonie startu gry (2026/2
@@ -1847,7 +1857,7 @@
 - `zapisKariery.tsx` (50) Zapis kariery — JEDEN klocek dla kariery menedżera („Więcej”: Wiecej.tsx) i kariery zawodnika („Więcej”: Karie
 
 ## src/ui/dzwiek
-- `UstawieniaDzwieku.tsx` (99) Ustawienia dźwięku meczu (Więcej → Muzyka): głośność ogólna, głośność trybun, wyciszenie i próbki efektów.
+- `UstawieniaDzwieku.tsx` (104) Ustawienia dźwięku meczu (Więcej → Muzyka): głośność ogólna, głośność trybun, wyciszenie i próbki efektów.
 - `atmosfera.ts` (25) Atmosfera stadionu wg szczebla i frekwencji (łatka 1.8) — jeden wzór dla dźwięku (profil stadionu: zapał młyna
 - `dsp.ts` (177) Klocki DSP dźwięku meczu — czysty TypeScript, bez Web Audio: ten sam kod liczy próbki w przeglądarce (bufor →
 - `dzwiekMeczu.ts` (416) Silnik dźwięku meczu na żywo (Web Audio): gwar trybun w dwóch pętlach (spokój ↔ wrzenie, przenikanie wg emocji
@@ -1882,15 +1892,16 @@
 
 ## src/ui/futsalPlaza
 - `HerbFP.tsx` (34) Herb klubu hali i plaży: prawdziwy herb klubu z oficjalnego źródła ligi (data/herbyFutsal.ts — także z logo sp
-- `Mecz3DFP.tsx` (139) 2.1.20 (sesja 3) — mecz hali i plaży w nowej scenie meczu 3D (MeczGrany3D sesji 4: ten sam rdzeń, kamera, świa
+- `Mecz3DFP.tsx` (140) 2.1.20 (sesja 3) — mecz hali i plaży w nowej scenie meczu 3D (MeczGrany3D sesji 4: ten sam rdzeń, kamera, świa
 - `Obiekt3DFP.tsx` (60) 2.1.19 (H48) — hala futsalu i boisko plażowe w 3D na wspólnym silniku renderowania (renderer/scenaZywa: startu
 - `OprawaZdarzenFP.tsx` (93) 2.1.23 (sesja 3) — grafiki zdarzeń meczu hali i plaży nad sceną 3D z modułów oprawy 11 × 11 (bez kopii klocków
-- `PanelHaliPlazy.tsx` (480) Hala i plaża (2.0.6 B) — futsal i piłka plażowa czynnego piłkarza. Wspólny panel obu trybów: zakładka w karier
+- `PanelHaliPlazy.tsx` (487) Hala i plaża (2.0.6 B) — futsal i piłka plażowa czynnego piłkarza. Wspólny panel obu trybów: zakładka w karier
 - `arena3d.ts` (151) 2.1.19 (sesja 3) — arena plażowa (stadion tymczasowy): trybuny na rusztowaniu, bandy reklamowe, siatki za bram
 - `arenaOtoczenie.ts` (118) 2.1.19 (sesja 3) — otoczenie areny plażowej na poziomie hal: morze (shader: fale Gerstnera, Fresnel, odbicie n
 - `dzwiekFP.ts` (40) 2.1.20 (sesja 3) — dźwięk meczu hali i plaży w nowej scenie 3D: trybuny i atmosfera wg szczebla (atmosferaMecz
 - `generatorObiektow.ts` (129) 2.1.19 (sesja 3) — generator setek unikalnych hal futsalowych i aren plażowych (decyzja gracza: każdy obiekt i
-- `hala3d.ts` (251) 2.1.19 (sesja 3) — budynek hali futsalowej: trybuny teleskopowe i stałe, ściany, dach z kratownicami, oprawy L
+- `hala3d.ts` (252) 2.1.19 (sesja 3) — budynek hali futsalowej: trybuny teleskopowe i stałe, ściany, dach z kratownicami, oprawy L
+- `lawkaFP.ts` (76) 2.2.0 UBIÓR: rezerwowi na ławce w hali i na plaży — ta sama ścieżka co 11 × 11 (generator ubioru → opcjeModelu
 - `nawierzchnia3d.ts` (111) 2.1.19 (sesja 3, D1 „wszystko w 4K”) — nawierzchnie hali i areny plażowej składane w przeglądarce do 4096 px z
 - `nawierzchnieDane.ts` (8) Nawierzchnie hali i plaży (generator scripts/generatory/nawierzchnie.py): kafle 1024 px — drewno parkietu (R w
 - `obiekt3dBudowa.ts` (226) 2.1.19 (H48) — budowa sceny hali futsalu i boiska plażowego (bez React Native — do widoku i do zrzutów kontrol
@@ -1898,15 +1909,16 @@
 - `profilDyscypliny3d.ts` (156) 2.1.19 (sesja 3) — profil dyscypliny dla wspólnej sceny meczu 3D (MeczGrany3D, sesja 4): futsal w hali i piłka
 - `rozpryskPiasku.ts` (79) 2.1.27 (sesja 3, nagrania transmisji MŚ w piłce plażowej) — rozprysk piasku spod stopy przy strzale i spod cia
 - `scalanieFP.ts` (20) 2.1.19 (sesja 3) — wydajność: scalanie statycznej geometrii hali / areny w jedną siatkę na materiał (setki rur
-- `scenaMeczuFP.ts` (70) 2.1.20 (sesja 3) — źródło sceny meczu 3D (MeczGrany3D sesji 4) dla meczu hali / plaży: minuty silnika hali (mi
+- `scenaMeczuFP.ts` (127) 2.1.20 (sesja 3) — źródło sceny meczu 3D (MeczGrany3D sesji 4) dla meczu hali / plaży: minuty silnika hali (mi
 - `spikerFP.ts` (40) 2.1.23 (spiker FP) — spiker meczu 3D hali i plaży przez WSPÓLNY moduł spikera 11 × 11: kwestie z engine/spiker
 - `stadionFP.ts` (47) 2.1.19 (sesja 3) — hala / arena jako „stadion” wspólnego potoku meczu 3D: ten sam kształt co Stadion3D (ui/thr
 - `stanPowtorkiFP.ts` (35) 2.1.24 (sesja 3) — stan powtórki meczu hali i plaży wystawiany przez halę (zamiast odpytywania narzędzi sceny
+- `strojeFP.ts` (39) 2.2.0 UBIÓR: stroje meczu hali i plaży z TEGO SAMEGO doboru co 11 × 11 (strojeDane.dobierzStroje → strojSedzie
 - `tablicaFP.ts` (16) Tablica wyników hali / areny (wyświetlacz LED): skróty drużyn, wynik, czas gry — przerysowywana tylko przy zmi
 - `tekstury4kFP.ts` (18) Adapter potoku tekstur 4K dla hali i plaży — te same nazwy i znaczenie co wspólny fundament `ui/jakosc4k/tekst
 - `terenPiasku.ts` (40) 2.1.19 (sesja 3) — teren piasku areny plażowej: piasek zryty grą (dołki po stopach z wałem wokół, kopki, kolei
-- `tlumFP.ts` (45) 2.1.19 (sesja 3) — kibice na trybunach hali i areny: wspólny tłum 3D gry (zasoby/kibic3d.ts — bryła, ruch w sh
-- `transmisjaFP.ts` (191) 2.1.23 (sesja 3) — transmisja meczu hali i plaży w scenie 3D TYM SAMYM kodem co 11 × 11 (audyt komentarza i be
+- `tlumFP.ts` (50) 2.1.19 (sesja 3) — kibice na trybunach hali i areny: wspólny tłum 3D gry (zasoby/kibic3d.ts — bryła, ruch w sh
+- `transmisjaFP.ts` (194) 2.1.23 (sesja 3) — transmisja meczu hali i plaży w scenie 3D TYM SAMYM kodem co 11 × 11 (audyt komentarza i be
 
 ## src/ui/glosy
 - `GeneratorGlosow.tsx` (160) Ekran „Głosy” (Więcej → Głosy, ładowany leniwie): pobranie polskich głosów gry (pasek postępu, offline), włącz
@@ -2025,36 +2037,41 @@
 - `PanelPrzelozen.tsx` (26) P95 (2.1.20): przełożenia meczów — ten sam panel w terminarzu menedżera i w meczach kariery zawodnika (engine/
 - `PowtorkaMeczu.tsx` (50) P50 (2.1.22): powtórka meczu z zapisu zdarzeń — oś czasu (minuty z akcjami wyróżnione) i sytuacja na boisku 2D
 - `ProtokolMeczu.tsx` (81) P47 (2.1.22, sesja 2): protokół meczu w układzie protokołu PZPN Extranet — składy obu drużyn z numerami, minut
-- `Relacja.tsx` (175) Relacja z rozegranego meczu (wynik, przebieg minuta po minucie, sędziowie, statystyki, oceny, analiza) — wspól
+- `Relacja.tsx` (200) Relacja z rozegranego meczu (wynik, przebieg minuta po minucie, sędziowie, statystyki, oceny, analiza) — wspól
 - `RozbicieNoty.tsx` (32) P46 (2.1.18): rozbicie noty — plusy i minusy (engine/rozbicieNoty). Jeden komponent: raport meczu kariery zawo
 - `StatystykiMeczu.tsx` (30) P44 (2.1.22, sesja 2): pełne statystyki meczu obu drużyn — wspólny widok (relacja menedżera, raport meczu zawo
 - `StrefyMeczu.tsx` (28) P48 (audyt listy 150): strefy strat piłki i xG obu drużyn z podziałem na okresy — wspólny widok przerwy meczu
 - `TerminarzLigi.tsx` (86) Terminarz i wyniki kolejki całej ligi (każdy szczebel Twojej piramidy): wybór ligi i kolejki, wszystkie mecze
 
 ## src/ui/mecz3d
-- `MeczGrany3D.tsx` (1164) Nowy mecz 3D z grą (sesja 4, etap B planu: kroki 9–14) — scena na nowym fundamencie:
+- `MeczGrany3D.tsx` (1131) Nowy mecz 3D z grą (sesja 4, etap B planu: kroki 9–14) — scena na nowym fundamencie:
 - `PowlokaPozioma.tsx` (85) Powłoka meczu — ZAWSZE POZIOMO (WSPOLNE_ZASADY §7 / D10, decyzja gracza 22.12):
 - `cienSlonca.ts` (56) Pudło mapy cienia słońca dopasowane do kadru (scena wzorcowa 26.12): wcześniej stałe ±38 m wokół celu kamery —
+- `cieszynkaGola.ts` (22) 2.2.0: cieszynka strzelca (wybór zawodnika + sytuacja meczu) — osobno od realiaMeczu, bo woła ją rdzeń meczu (
 - `dyscyplinaSceny.ts` (30) Futsal i piłka plażowa w tej samej scenie meczu (MeczGrany3D) co 11 × 11 — jeden pipeline (WSPOLNE_ZASADY): lu
 - `emocjePostaci.ts` (58) 2.1.24 [postac] (sesja 5): emocje twarzy w NOWEJ scenie meczu (MeczGrany3D, właściciel: sesja 4) — przez haki
 - `haki.ts` (101) [mecz3d] 2.1.24 — haki nowej sceny meczu (MeczGrany3D, właściciel: sesja 4) dla innych sesji, bez edycji samej
 - `lawki.ts` (35) Ławki rezerwowych w meczu 3D (sesja 4: miejsca w scenie; geometria wiaty i foteli — sesja 7, lawkaRezerwowych3
-- `most.ts` (106) Most silnik ↔ nowy mecz 3D: z MeczLive + StanGry składa wejście odgrywacza (składy z profilem ciała, minuta: s
-- `mostFP.ts` (155) Most silnik hali / plaży ↔ nowy mecz 3D (ten sam rdzeń i scena co 11 × 11 — jeden pipeline). Źródłem minut jes
+- `most.ts` (109) Most silnik ↔ nowy mecz 3D: z MeczLive + StanGry składa wejście odgrywacza (składy z profilem ciała, minuta: s
+- `mostFP.ts` (170) Most silnik hali / plaży ↔ nowy mecz 3D (ten sam rdzeń i scena co 11 × 11 — jeden pipeline). Źródłem minut jes
 - `napisPominiecia.ts` (15) 2.1.26 (usterki 26.12): JEDEN styl napisu „Dotknij, aby pominąć” w scenie meczu 3D — przedmecz (przedmecz/belk
 - `poraMeczu.ts` (34) JEDNO ŹRÓDŁO PORY DNIA meczu 3D (sesja 4): data gry + godzina meczu + miasto klubu (studio pogody i światła,
 - `powtorka.ts` (90) Powtórki w meczu 3D (sesja 4, D11): bufor ostatnich ~10 s (stały krok 1/60 s — każda klatka symulacji). Położe
 - `powtorkaKamery.ts` (167) Powtórka gola z 3–4 ujęć (PLAN_MECZ3D, etap D pkt 25–26) dla MeczGrany3D — czysty moduł (bez three.js), odtwar
+- `realiaMeczu.ts` (38) 2.2.0 (nicNieGinie): realia meczu ze starej sceny (three/Mecz3D) w nowej — jedno miejsce dla sceny i dla ubior
 - `rekwizytySedziow.ts` (59) Rekwizyty zespołu sędziowskiego w meczu 3D (sesja 4): chorągiewka asystenta (zawsze w ręku), kartka sędziego (
 - `scalanieSiatek.ts` (32) Scalanie statycznych siatek poddrzewa w jedną siatkę na materiał (słaby szczebel: mniej wywołań rysowania przy
+- `swiatloMeczu.ts` (64) Światło i obraz sceny meczu 3D wg pory dnia, pogody i dyscypliny — jedno miejsce liczb (grafika 4K, etap 1). S
 - `szynaZdarzen.ts` (38) Most nowej sceny meczu (sesja 4) do wspólnej szyny zdarzeń 3D (three/zdarzenia3d): komentarz 3D (NapisyKomenta
 - `tlumTV.ts` (78) Daleki tłum w obrazie TV (sesja 4 — właściciel światła i obrazu sceny meczu). Materiał kibica z atlasu (stadio
-- `ubiorPostaci.ts` (240) 2.1.24 [postac] (sesja 5): ubiór z generatora ubioru w NOWEJ scenie meczu (MeczGrany3D, właściciel: sesja 4) —
+- `ubiorPostaci.ts` (275) 2.1.24 [postac] (sesja 5): ubiór z generatora ubioru w NOWEJ scenie meczu (MeczGrany3D, właściciel: sesja 4) —
 - `wydajnosc.ts` (113) Wydajność nowego meczu 3D: profile urządzeń i regulator jakości (czysty TS — test w scripts/mecz3d, użycie w s
 
 ## src/ui/mecz3d/hud
 - `Hud.tsx` (101) HUD nowego meczu 3D (etap B planu: kroki 10–13) — nasza oprawa TV, polskie napisy:
-- `Sterowanie.tsx` (155) Sterowanie dotykowe meczu 3D — język projektowy 1:1 jak w nowszych filmach gracza (Gra B, FILMY_ANALIZA §7.3;
+- `Sterowanie.tsx` (196) Sterowanie dotykowe meczu 3D — język projektowy 1:1 jak w nowszych filmach gracza (Gra B, FILMY_ANALIZA §7.3;
+- `ikony3d.ts` (20) PLIK GENEROWANY (scripts/sterowanie-dotyk/ikony3d: przyciski.py → pakuj.py). Przyciski i gałka wyrenderowane w
+- `wieloDotyk.ts` (23) Wielodotyk dla gałki i przycisków meczu: każdy palec ma swój element (zdarzenia wskaźnika z przechwyceniem), w
 
 ## src/ui/mecz3d/przedmecz
 - `belka.ts` (49) 2.1.24 (tunel i szpaler): belka meczu z herbami i nazwami drużyn na dole kadru (PLAN_MECZ3D pkt 3) i podpowied
@@ -2071,7 +2088,7 @@
 - `hakAI.ts` (8) Hak AI zawodnika (sesja 6: src/engine/aiZawodnika3d) — JEDEN interfejs: typy z modułu sesji 6 (bez własnej kop
 - `los.ts` (23) Losownik rdzenia meczu 3D — deterministyczny (mulberry32) z ziarna tekstowego (ziarno meczu + połowa + minuta)
 - `migawkaStanu.ts` (55) Migawka stanu meczu 3D (sesja 4, dla zapisu w trakcie meczu — sesja 2): pełny stan odgrywacza (piłka z flagą s
-- `odgrywacz.ts` (802) Odgrywacz minuty nowego meczu 3D — JEDEN ORGANIZM: wynik minuty (gole, strzały, faule, kartki, stałe fragmenty
+- `odgrywacz.ts` (804) Odgrywacz minuty nowego meczu 3D — JEDEN ORGANIZM: wynik minuty (gole, strzały, faule, kartki, stałe fragmenty
 - `pilka.ts` (227) Fizyka piłki nowego meczu 3D (czysty TypeScript, bez three.js — ten sam kod w scenie i w laboratorium).
 - `rezyser.ts` (231) Reżyser realizacji TV nowego meczu 3D (czysty TS: scena + testy). Wybiera ujęcie i prowadzi kamerę płynnie:
 - `stale.ts` (59) Stałe fizyczne meczu 3D. KROK 0: każda liczba z przepisów albo z literatury — źródła w docs/ARCHITEKTURA_MECZ3
@@ -2199,7 +2216,7 @@
 - `EkranRezerw.tsx` (328) Ekran „Rezerwy” (Skład → Rezerwy) w systemie wizualnym src/ui/ds:
 
 ## src/ui/rozglos
-- `PanelRozglosu.tsx` (227) Rozgłos (łatka 2.0.4) — wspólne panele obu trybów: zakładki „Kadra”, „Media” i „Sponsor” w karierze zawodnika
+- `PanelRozglosu.tsx` (257) Rozgłos (łatka 2.0.4) — wspólne panele obu trybów: zakładki „Kadra”, „Media” i „Sponsor” w karierze zawodnika
 - `Wywiad3D.tsx` (34) Wywiad po meczu w 3D (łatka 1.15) — wspólny dla kariery zawodnika (zakładka Media) i profilu zawodnika u mened
 
 ## src/ui/rynekTransferowy
@@ -2259,7 +2276,7 @@
 - `Stroj360.tsx` (220) Strój 360° — jeden komponent do obracania CAŁEGO kompletu palcem (dotyk) albo myszą, wszędzie, gdzie gra pokaz
 - `Widok360.tsx` (38) Strój 360° — warstwa React nad sceną three.js (kawałek leniwy: importowany WYŁĄCZNIE przez import() z Stroj360
 - `poza360.ts` (15) Poza spoczynkowa postaci w podglądach stroju (okno 360°, obraz postaci): naturalna poza do zdjęcia stroju zami
-- `scena360.ts` (732) Strój 360° — scena three.js (kawałek ładowany leniwie: Stroj360 → import("./Widok360") → ten plik).
+- `scena360.ts` (733) Strój 360° — scena three.js (kawałek ładowany leniwie: Stroj360 → import("./Widok360") → ten plik).
 - `typy.ts` (66) Podgląd stroju 360° — typy wspólne dla części bez three.js (Stroj360.tsx, StrojSvg) i leniwego kawałka 3D (Wid
 
 ## src/ui/szatnia
@@ -2279,7 +2296,7 @@
 ## src/ui/taktyka
 - `AsystentTaktyki.tsx` (222) Asystent trenera (generatorTaktyki) w zakładce „Taktyka”: kto decyduje przed meczem (ręcznie / asystent wybier
 - `EdytorSfg.tsx` (87) Edytor stałych fragmentów (sesja 6, P32) w Taktyce: rożne (obrona strefa / indywidualne / mieszana, blok, krót
-- `OdprawaRywala.tsx` (47) Odprawa przedmeczowa z danymi o rywalu (sesja 6, P39): mocne i słabe strony, wykonawcy stałych fragmentów, ost
+- `OdprawaRywala.tsx` (48) Odprawa przedmeczowa z danymi o rywalu (sesja 6, P39): mocne i słabe strony, wykonawcy stałych fragmentów, ost
 - `TaktykaHaliPlazy.tsx` (33) Sesja 6 (2.1.20) — podstawowy ekran taktyki hali i plaży: ten sam komponent wyboru co w piłce 11-osobowej (Wyb
 - `TrybyAsystenta.tsx` (59) Tryby asystenta AUTO na ekranie składu (generatorTaktyki/tryby.ts): Auto, Najmocniejszy, Rotacja, Młodzież, Po
 - `WyborOpcji.tsx` (25) Wybór jednej opcji (chipy) — wspólny komponent ekranów taktyki: 11-osobowa (TaktykaPanel) oraz hala i plaża (T
@@ -2291,16 +2308,16 @@
 - `Cwiczenia3D.tsx` (225) Boisko z ćwiczeniami w 3D — wspólne dla treningu w tygodniu i rozgrzewki przedmeczowej.
 - `Konferencja3D.tsx` (322) Konferencja prasowa w 3D. Scenografia wg szczebla klubu (zywePostacie/scenografiaKonferencji): sala prasowa ze
 - `LosowanieUefa3D.tsx` (178) Losowanie UEFA w 3D (generatorPucharowEuropejskich): gala losowania fazy ligowej w Monako (koniec sierpnia) al
-- `Mecz3D.tsx` (2420) Widok meczu w 3D: postacie biegające za akcją, piłka po torze z łukami, bramkarze, sędzia i asystenci,
+- `Mecz3D.tsx` (2421) Widok meczu w 3D: postacie biegające za akcją, piłka po torze z łukami, bramkarze, sędzia i asystenci,
 - `Prezentacja3D.tsx` (138) Prezentacja nowego zawodnika w 3D: ścianka z herbem klubu, stolik z kontraktem, prezes, trener i zawodnik w ko
 - `Rozmowa3D.tsx` (161) Rozmowa z zawodnikiem w gabinecie trenera (3D): biurko, okno z widokiem na boisko, tablica taktyczna, gablota
 - `Stadion3DMenu.tsx` (140) Tło menu: dokładnie ta wersja stadionu 3D, która działała w aplikacji z ikony na iPhonie (wersja 2), uruchamia
-- `Stadion3DWidok.tsx` (222) Stadion 3D do oglądania: w zakładce klubu (zwiedzanie: obracanie, przybliżanie, przesuwanie, gotowe ujęcia, sp
+- `Stadion3DWidok.tsx` (223) Stadion 3D do oglądania: w zakładce klubu (zwiedzanie: obracanie, przybliżanie, przesuwanie, gotowe ujęcia, sp
 - `Szatnia3D.tsx` (417) Szatnia w przerwie meczu (3D): szafki z koszulkami i numerami, ławki pod ścianami, zawodnicy w strojach meczow
 - `Trofea3D.tsx` (211) Gablota trofeów (3D) — puchary za mistrzostwa, awanse i puchary, medale za wyróżnienia, tabliczki z sezonami;
 - `akcesoria3d.ts` (139) grubość 3–5 mm (przesunięcie wierzchołków), prążki frotki, połysk silikonu;
 - `bandyScalone.ts` (45) Bandy reklamowe jako JEDNA siatka (1 wywołanie rysowania zamiast ~28) — wydajność telefonów.
-- `bielizna3d.ts` (507) Bielizna termoaktywna i brzegi stroju na modelu piłkarza (łatka 1.6.2, zgłoszenie gracza: „termo i lajkry są n
+- `bielizna3d.ts` (516) Bielizna termoaktywna i brzegi stroju na modelu piłkarza (łatka 1.6.2, zgłoszenie gracza: „termo i lajkry są n
 - `dachMroz.ts` (7) Dach rozsuwany (Narodowy, Bernabéu…) zasuwa się w deszcz, śnieg i mróz — mróz z pogody meczu (bez three.js: te
 - `debugSilnika.ts` (74) Debug silnika 3D (tylko audyt / testy): liczniki renderu na klatkę, rejestr mikserów animacji i wykrywanie sko
 - `detaleBoiska.ts` (66)
@@ -2311,71 +2328,84 @@
 - `dzieckoLod.ts` (151) 2.1.26 [postac] (sesja 5, 25.12): poziomy szczegółu DZIECKA z eskorty (osoby3d.postacDziecka) — wzorem LOD pos
 - `dzwiek.ts` (111) Dźwięk meczu generowany w grze (Web Audio, bez plików): szum trybun zależny od frekwencji i akcji, przestrzenn
 - `fizykaPilki.ts` (234) Fizyka piłki meczowej: tor lotu z grawitacją, oporem powietrza i efektem Magnusa (podkręcenie), kozłowanie z t
-- `getrZeSkory.ts` (90) 2.1.27 [postac] (G135 cz. 5, wymóg gracza): getr postaci 4K to JEDEN jednolity kawałek materiału od kostki do
+- `getrZeSkory.ts` (139) 2.1.27 [postac] (G135 cz. 5, wymóg gracza): getr postaci 4K to JEDEN jednolity kawałek materiału od kostki do
 - `glos.ts` (115) Polski głos (wbudowana synteza mowy przeglądarki/telefonu). Każda postać mówi głosem swojej płci:
 - `herb3d.ts` (266) HERB 3D — jeden silnik bryły herbu dla KAŻDEGO klubu (polskiego, zagranicznego, z emblematem gry) i KAŻDEJ rep
 - `herb3dObraz.ts` (130) Obraz herbu dla herbu 3D (three/herb3d.ts) — TEN SAM wybór co herb w UI:
-- `jakoscObrazu.ts` (113) Prototypy jakości obrazu meczu 3D — przełączane w locie (audyt mierzy przed/po w tej samej sesji, te same waru
+- `jakoscObrazu.ts` (117) Prototypy jakości obrazu meczu 3D — przełączane w locie (audyt mierzy przed/po w tej samej sesji, te same waru
+- `kibiceZBliska.ts` (188) 2.2.0 (warunek gracza: „wszyscy na meczu wyglądają tak dobrze jak zawodnicy”): KIBICE Z BLISKA — najbliższe ka
 - `klinKameryTV.ts` (73) Klin widoku kamery TV meczu (1.16): kamera stoi za schowaną trybuną przy linii bocznej (Mecz3D chowa trybunę i
 - `kolnierz3d.ts` (139) Kołnierz koszulki 3D — wspólny GLSL dla modelu piłkarza (pilkarzModel.materialStroju: mecz, okno 360°, obraz p
-- `kolnierzSzyja3d.ts` (308) 2.1.18 (wymóg gracza 22.12: „kołnierzyk do szyi, bez rozcięcia — nigdy już”): PRAWDZIWY kołnierz 3D — ściągacz
-- `korki3d.ts` (332) Korki 3D — prawdziwe buty piłkarskie na modelu piłkarza (pilkarzModel: mecz, podgląd stroju 360°, zdjęcie druż
+- `kolnierzSzyja3d.ts` (311) 2.1.18 (wymóg gracza 22.12: „kołnierzyk do szyi, bez rozcięcia — nigdy już”): PRAWDZIWY kołnierz 3D — ściągacz
+- `korki3d.ts` (337) Korki 3D — prawdziwe buty piłkarskie na modelu piłkarza (pilkarzModel: mecz, podgląd stroju 360°, zdjęcie druż
+- `korki4k.ts` (235) Korki postaci 4K (grafika 4K, etap 5): pięć brył buta wg kategorii linii z generatora korków (szybkość, kontro
 - `koszulkaHD.ts` (402) 2.1.18 (sesja 4K, stroje): koszulka wysokopoligonowa — podział siatki stroju z przeniesieniem wag skóry i morf
 - `krojNapisu.ts` (32) Łatka 2.1.10 — krój napisu na plecach (nazwisko nad numerem i numer): JEDEN rysunek dla tekstury projektu stro
 - `krojStroju.ts` (71) Krój stroju meczowego na modelu piłkarza (łatka 2.1.11, zgłoszenie gracza: „spodenki za krótkie — jak z lat 80
 - `ksztaltTrybun.ts` (47) Kształt trybun stadionu do budowy 3D: prawdziwy (ręczny / z OSM) albo typowy wg pojemności, z dachami z rozbud
 - `lawkaRezerwowych3d.ts` (88) Ławka rezerwowych (sesja 7): wiata z poliwęglanu na stalowych żebrach, przeszklone boki, podest, fotele w barw
 - `liniiBoiska.ts` (79) Linie boiska i bramka wg Przepisu 1 (jedno źródło dla murawy PBR, tekstury trybu lekkiego, bramki 3D i audytu
-- `lodKsztalt.ts` (41) Każda postać ma własną geometrię tych siatek (kolory wierzchołków), a three trzyma osobną teksturę 81 morfów n
+- `lodKsztalt.ts` (51) Każda postać ma własną geometrię tych siatek (kolory wierzchołków), a three trzyma osobną teksturę 81 morfów n
+- `luzneUbranie.ts` (29) 2.2.0: LUŹNE UBRANIE osób spoza boiska — spodnie, bluza i peleryna odsunięte od ciała modelu zawodnika (te sam
+- `lzejszaOdziez.ts` (13) 2.2.0: krótsze listy trójkątów odzieży (odziez3d) dla służb i zamaskowanych — w kordonie i awanturze stoi ich
+- `maska3d.ts` (107) 2.2.0 UBIÓR: maska ochronna na twarz (engine/generatorUbioru/maska) — skorupa z POWIERZCHNI twarzy tej osoby:
 - `maszt3d.ts` (52) Maszt oświetleniowy stadionu (sesja 7): stożkowy słup stalowy (16 ścian), drabina z koszem ochronnym, podest s
 - `modelPilkarza.ts` (4) Postać 4K (scripts/postac4k: generuj.py — MakeHuman/MPFB CC0, szkielet game_engine 53 kości, morfy twarzy/ciał
-- `opaskaZnaki.ts` (225) G41 (sesja 7, wzór gracza 25.12: „w tle BARWY KLUBU ORAZ HERB jako znak wodny, na wierzchu „C” i znak rozgrywe
-- `opaski3d.ts` (384) P20b — opaski na ochraniacze i taśma jako PRAWDZIWA geometria (życzenie gracza: „mają odstawać od nogi jak pra
-- `oprawaStadionu3d.ts` (312) OPRAWA STADIONU 3D (łatka 1.11) — rysunek planu z engine/oprawaStadionu: tablica centralna rozgrywek naprzeciw
-- `osoby3d.ts` (97) OSOBY SPOZA DRUŻYN W 3D (łatka 2.1.12) — jedyne miejsce, w którym ubiór osoby (ui/ubiorOsob.ts) staje się post
+- `odziez3d.ts` (206) 2.2.0 UBIÓR: ODZIEŻ WIERZCHNIA JAKO BRYŁA — kurtka, płaszcz ławkowy, bluza, spodnie dresowe i siatkowy znaczni
+- `opaskaZnaki.ts` (227) G41 (sesja 7, wzór gracza 25.12: „w tle BARWY KLUBU ORAZ HERB jako znak wodny, na wierzchu „C” i znak rozgrywe
+- `opaski3d.ts` (434) P20b — opaski na ochraniacze i taśma jako PRAWDZIWA geometria (życzenie gracza: „mają odstawać od nogi jak pra
+- `oprawaStadionu3d.ts` (314) OPRAWA STADIONU 3D (łatka 1.11) — rysunek planu z engine/oprawaStadionu: tablica centralna rozgrywek naprzeciw
+- `osoby3d.ts` (155) OSOBY SPOZA DRUŻYN W 3D (łatka 2.1.12) — jedyne miejsce, w którym ubiór osoby (ui/ubiorOsob.ts) staje się post
 - `otoczenie3d.ts` (342) Otoczenie stadionu 3D (#32): miasto (bloki z wielkiej płyty, wieżowce, ulice, park), miasteczko (bloki + domki
 - `otoczenieDane.ts` (86) Dekoder prawdziwego otoczenia stadionu z OpenStreetMap (dane otwarte ODbL, © autorzy OpenStreetMap).
 - `otoczenieOsm3d.ts` (457) PRAWDZIWE otoczenie stadionu z OpenStreetMap (dane ODbL, © autorzy OpenStreetMap) — dekodowane w otoczenieDane
 - `otoczenieZagraniczne.ts` (48) Wspólny punkt wejścia dla PRAWDZIWEGO otoczenia stadionów spoza polskich lig: rywale w pucharach europejskich
 - `pilkaTekstura.ts` (81) TEKSTURA PIŁKI MECZOWEJ (łatka 1.11.2): wzór paneli danej piłki (engine/pilkaRozgrywek/wzory — ten sam dla mec
-- `pilkarzModel.ts` (1352) Piłkarz 3D z Blendera (MakeHuman/MPFB, CC0): szkielet + animacje (trucht, sprint, stoi, strzał, podanie, główk
+- `pilkarzModel.ts` (1415) Piłkarz 3D z Blendera (MakeHuman/MPFB, CC0): szkielet + animacje (trucht, sprint, stoi, strzał, podanie, główk
 - `pokrywaSniegu.ts` (35) Pokrywa śniegu na boisku (łatka 1.11.3, poprawka po przeglądzie zrzutów): jedna reguła dla Mecz3D, podglądów s
-- `reakcjeTrybun3d.ts` (45) Tłum reaguje na akcję (pkt 45, sesja 7) — nowa scena meczu: emocje trybun ze zdarzeń szyny 3D (zdarzenia3d), j
+- `reakcjeTrybun3d.ts` (49) Tłum reaguje na akcję (pkt 45, sesja 7) — nowa scena meczu: emocje trybun ze zdarzeń szyny 3D (zdarzenia3d), j
 - `regiony3d.ts` (73) Cechy krajobrazu województw (tylko ogólne, realne): Śląsk — familoki z czerwonej cegły, hałdy i wieże szybowe
+- `rekawice3d.ts` (157) 2.2.0 UBIÓR (uwaga gracza 29.12: „rękawice nie przylegają”): rękawica jako bryła na dłoni, nie kolor na skórze
 - `rozlozWidownie.ts` (59) Rozmieszczenie jak na prawdziwym meczu: każde miejsce dostaje „atrakcyjność” — trybuna główna (S) pierwsza, po
 - `ruchStudio.ts` (150) Klipy STUDIA RUCHU (scripts/studio-ruchu): realistyczniejsze akcje — strzały z nagrań mocap (CMU, wolna licenc
+- `rynsztunek3d.ts` (48) 2.2.0: RYNSZTUNEK ODDZIAŁU PREWENCJI — kask z przyłbicą i osłoną karku, kamizelka, naramienniki, ochraniacze p
 - `sedziowie3d.ts` (82) Studio sędziów w 3D: gesty z klipów STUDIA RUCHU (sygnały IFAB) i rozgrzewka zespołu sędziowskiego przed wyjśc
 - `siatkaBramki.ts` (116) Siatki bramkowe 3D: wzór oczek (kwadratowe, rombowe, heksagonalne „plaster miodu”, gruba linka), kolor (biała,
 - `siatkaReakcja.ts` (69) Siatka bramki reagująca na gol (łatka 1.11): zamiast drgania CAŁEJ siatki obu bramek (skala x) — lokalny worek
 - `siatkaTkanina.ts` (305) Siatka bramki jako TKANINA (sesja 4, mechanizm wspólny: mecz 11 × 11, hale, plaża — każda bramka z `siatkaNaBr
 - `silnikSymulacja3d.ts` (62) Haki 3D dla danych z engine/silnikSymulacja (moduł NIE modyfikuje Mecz3D.tsx — właściciel sceny podpina je w k
-- `skarpety3d.ts` (121) Skarpety antypoślizgowe (grip socks) pod getrem ciętym nad kostką — łatka 1.4 (zgłoszenie gracza: „Brak skarpe
-- `skoraJednolita.ts` (167) Jednolita skóra postaci (łatka 1.6, zgłoszenie gracza: skóra nogi w dwóch odcieniach — uda jaśniejsze, łydka n
+- `skarpety3d.ts` (125) Skarpety antypoślizgowe (grip socks) pod getrem ciętym nad kostką — łatka 1.4 (zgłoszenie gracza: „Brak skarpe
+- `skoraJednolita.ts` (169) Jednolita skóra postaci (łatka 1.6, zgłoszenie gracza: skóra nogi w dwóch odcieniach — uda jaśniejsze, łydka n
 - `skoraKolana.ts` (89) 2.1.27 [postac] (G135 cz. 4, „jeden zawodnik do końca”): zagęszczenie skóry kolana postaci 4K.
 - `sponsorzyStadionu3d.ts` (211) SPONSORZY WIDOCZNI NA STADIONIE (3D) — po podpisaniu umowy, znikają po jej wygaśnięciu. Co i gdzie — engine/re
 - `sprzatanie.ts` (48) Sprzątanie scen 3D: zwolnienie pamięci GPU (geometrie, materiały, tekstury, render targety) i kontekstu WebGL.
 - `sprzet3d.ts` (273) P21 — SPRZĘT Z KREATORA NA MODELU 3D (zakładka „Sprzęt” edytora wyglądu): koszulka w spodenkach / na wierzchu,
 - `sprzetRealizacji3d.ts` (91) SPRZĘT REALIZACJI TV PRZY BOISKU (sesja 7, G7.19) — kamery na statywach, skrzynie transportowe i szpule kabli,
-- `stadion3d.ts` (1116) Stadion 3D budowany z danych klubu (Three.js): murawa z pasami koszenia, linie, bramki z siatkami, trybuny wg
+- `stadion3d.ts` (1139) Stadion 3D budowany z danych klubu (Three.js): murawa z pasami koszenia, linie, bramki z siatkami, trybuny wg
 - `stroj3d.ts` (338) Stroje 3D (studio graficzne): komplet meczowy jako zdjęcie produktowe „na niewidzialnym manekinie” — koszulka,
-- `strojSedziego3d.ts` (99) Warstwa 3D strojów sędziów (studio sędziów, engine/generatorSedziow/stroje.ts) — OSOBNY plik, żeby nie ruszać
-- `sylwetka3d.ts` (189) Sylwetka 3D z prawdziwej budowy ciała (engine/budowa.ts → budowaOsoby: wzrost cm, waga kg, BMI, somatotyp, sze
+- `strojFaldy4k.ts` (61) Fałdy i luźniejsza sylwetka stroju postaci 4K wg linii napięcia tkaniny (grafika 4K, etap 5) — zamiast gładkie
+- `strojSedziego3d.ts` (102) Warstwa 3D strojów sędziów (studio sędziów, engine/generatorSedziow/stroje.ts) — OSOBNY plik, żeby nie ruszać
+- `sylwetka3d.ts` (213) Sylwetka 3D z prawdziwej budowy ciała (engine/budowa.ts → budowaOsoby: wzrost cm, waga kg, BMI, somatotyp, sze
 - `tatuaze3d.ts` (237) Tatuaże na przedramionach modelu 3D (pole ParametryTwarzy.tatuaze: 1 — jedna ręka, 2 — obie; dziś tylko z dany
 - `teksturaLogo.ts` (44) Znak marki jako tekstura alfa (1.6.3): logo z generatora (ui/logoSponsora, układ „znak”, biały, bez tła) — kol
 - `trofeumProceduralne.ts` (117) Paczka P3 (pkt 49) — bryła 3D trofeum z projektu silnika (engine/projektyTrofeow): korpus obrotowy (Lathe) wg
 - `trybuny3d.ts` (1041) Trybuny 3D budowane z przekrojów „ciągniętych" po prostej (trybuna) albo po łuku (narożnik, łuk za bramką przy
-- `twarz3d.ts` (1116) Portrety 3D renderowane w przeglądarce: jedna głowa z Blendera (MakeHuman/MPFB, CC0) z ~70 morfami (kształt tw
-- `twarzModelu.ts` (744) Twarz modeli postaci w scenach 3D (PILKARZ_GLB / CYWIL_GLB): te same parametry co portret 3D (twarzParametry.t
-- `twarzParametry.ts` (521) Parametry twarzy osoby (deterministyczne z nazwiska): kształt twarzy (wagi morfów), karnacja, włosy, zarost, b
-- `ubiorStadionuMeczu.ts` (183) UBIÓR STADIONU MECZU (sesja 7) — wszystko, co scena meczu zakłada na stadion wg rozgrywek, w JEDNYM miejscu dl
+- `twarz3d.ts` (1118) Portrety 3D renderowane w przeglądarce: jedna głowa z Blendera (MakeHuman/MPFB, CC0) z ~70 morfami (kształt tw
+- `twarzModelu.ts` (830) Twarz modeli postaci w scenach 3D (PILKARZ_GLB / CYWIL_GLB): te same parametry co portret 3D (twarzParametry.t
+- `twarzParametry.ts` (542) Parametry twarzy osoby (deterministyczne z nazwiska): kształt twarzy (wagi morfów), karnacja, włosy, zarost, b
+- `twarzSkora4k.ts` (121) Skóra twarzy postaci 4K z map (grafika 4K, etap 3) — zamiast plam malowanych wzorami: rozkład barwników skóry
+- `ubiorStadionuMeczu.ts` (184) UBIÓR STADIONU MECZU (sesja 7) — wszystko, co scena meczu zakłada na stadion wg rozgrywek, w JEDNYM miejscu dl
 - `ukladPiersi.ts` (98) Układ przodu koszulki 3D (metry siatki piłkarza, przodem do +Z; lewa pierś zawodnika = +x): herb, producent, s
 - `warunkiWidoku.ts` (38) Warunki widoku stadionu 3D poza meczem (zakładka klubu „Stadion z lotu ptaka”, tło menu): pora roku i aura
-- `wyglad3d2110.ts` (1251) Łatka 2.1.10 — wygląd i sprzęt z kreatora na modelu 3D (woła sprzet3d.nalozSprzetOsoby — mecz, szatnia, rozmow
-- `wzorStroju.ts` (508) Projekt graficzny stroju (płótno 2D) — wspólny dla strojów 3D (stroj3d.ts) i koszulki na portretach 3D (twarz3
+- `wierzchLod.ts` (19) 2.2.0: wierzch (znacznik, bluza, kurtka) na planach średnim i dalekim. nalozWierzch podmienia materiał tylko s
+- `wyglad3d2110.ts` (1324) Łatka 2.1.10 — wygląd i sprzęt z kreatora na modelu 3D (woła sprzet3d.nalozSprzetOsoby — mecz, szatnia, rozmow
+- `wzorStroju.ts` (509) Projekt graficzny stroju (płótno 2D) — wspólny dla strojów 3D (stroj3d.ts) i koszulki na portretach 3D (twarz3
+- `zamaskowani3d.ts` (69) 2.2.0 (życzenie gracza 29.12: „jak Batman” → prawdziwi ludzie): ZAMASKOWANI z pirotechniki i zadymy — zwykły c
 - `zasobyBlender.ts` (150) Zasoby 3D z Blendera wspólne dla całej gry (mecz, rozgrzewka, baza treningowa, widok stadionu w menu, prezenta
-- `zawodnik3d.ts` (310) Zawodnik 3D z przegubami (biodra, kolana, ramiona) — animacja biegu, strzału, wślizgu, rzutu bramkarza i ciesz
+- `zawodnik3d.ts` (311) Zawodnik 3D z przegubami (biodra, kolana, ramiona) — animacja biegu, strzału, wślizgu, rzutu bramkarza i ciesz
 - `zdarzenia3d.ts` (51) ZDARZENIA MECZU 3D (łatka 1.8) — jedna szyna zdarzeń widoku meczu 3D: kopnięcia w chwili kontaktu stopy z piłk
 - `zdzbla3d.ts` (104) Źdźbła trawy 3D w zbliżeniach (pkt 29, sesja 7): przy niskiej, bliskiej kamerze (powtórki, kamera przy linii,
+- `zdzbla4k.ts` (84) Źdźbła trawy 3D w zbliżeniach (grafika 4K, etap 2): przy niskiej, bliskiej kamerze z murawy wyrastają prawdziw
 
 ## src/ui/three/mechanika
 - `bramkarz.ts` (77) Bramkarz w meczu 3D (łatka 1.11.1): ustawienie względem piłki (na dwusiecznej kąta między piłką a słupkami, od
@@ -2388,12 +2418,12 @@
 - `ustawienie.ts` (127) Zachowanie zawodników bez piłki (łatka 1.11.1): ustawienie w formacji, blok w obronie (linia obrony, kompaktow
 
 ## src/ui/three/miniMiasto
-- `scena3d.ts` (369) MINI-MIASTO 3D wokół stadionu (plan: engine/miniMiasto) — bramy i kołowroty, kasy, parkingi z autami, budki z
+- `scena3d.ts` (370) MINI-MIASTO 3D wokół stadionu (plan: engine/miniMiasto) — bramy i kołowroty, kasy, parkingi z autami, budki z
 
 ## src/ui/three/osrodek
 - `Osrodek3D.tsx` (120) Podgląd 3D ośrodka treningowego (Klub → „Ośrodek treningowy”): scena z planu engine/osrodek (boiska, budynki,
 - `PodgladSiatki3D.tsx` (59) Podgląd 3D bramki z siatką (Murawa → Koszenie → „Siatki bramkowe”): ta sama budowa siatki co na stadionie
-- `scenaOsrodka.ts` (274) Scena 3D ośrodka treningowego z planu engine/osrodek (planOsrodka): boiska z liniami i liniami małych gier, br
+- `scenaOsrodka.ts` (275) Scena 3D ośrodka treningowego z planu engine/osrodek (planOsrodka): boiska z liniami i liniami małych gier, br
 
 ## src/ui/three/otoczenie
 - `bryly.ts` (90) Zbieracz geometrii (niezindeksowane trójkąty, płaskie normalne, kolory wierzchołków) z atrybutami wzoru elewac
@@ -2411,6 +2441,7 @@
 - `teren.ts` (212) Teren: siatka gruntu z kolorami wierzchołków (pola w pasy z uprawą zależną od miesiąca, łąki, trawniki i ogród
 
 ## src/ui/three/otoczenieMeczu
+- `akcjeKibicow.ts` (206) AKCJE KIBICÓW W TRAKCIE MECZU (2.2.0) — przeniesione 1:1 ze starej sceny Mecz3D dla nowej (otoczenieNowejSceny
 - `flagiKibicow.ts` (83) OTOCZENIE MECZU 3D — flagi kibiców (wydzielone 1:1 ze starej sceny three/Mecz3D, 2.1.24): jedna flaga (płótno
 - `index.ts` (6) OTOCZENIE MECZU 3D (Mecz3D): plan osób i zachowań wokół boiska wg szczebla, reżyser reakcji trybun, ławka, rek
 - `lawka.ts` (12) OTOCZENIE MECZU 3D — ławka (czysty moduł). Nakłada się na generator ubioru (engine/generatorUbioru.wierzchReze
@@ -2422,8 +2453,8 @@
 
 ## src/ui/three/otoczenieNowejSceny
 - `gps.ts` (20) 2.1.26: kamizelka GPS zawodników w nowej scenie MeczGrany3D — PODŁĄCZONE z gotowych modułów starej sceny Mecz3
-- `index.ts` (125) OTOCZENIE NOWEJ SCENY MECZU (2.1.24, sesja 7) — to, co miała stara scena three/Mecz3D, a nie ma nowa mecz3d/Me
-- `ludzie.ts` (382) OTOCZENIE NOWEJ SCENY — ludzie poza boiskiem (ławki, sztab, służby, media, podający, gniazdowy) i wspólne dane
+- `index.ts` (157) OTOCZENIE NOWEJ SCENY MECZU (2.1.24, sesja 7) — to, co miała stara scena three/Mecz3D, a nie ma nowa mecz3d/Me
+- `ludzie.ts` (426) OTOCZENIE NOWEJ SCENY — ludzie poza boiskiem (ławki, sztab, służby, media, podający, gniazdowy) i wspólne dane
 
 ## src/ui/three/pogodaSwiatlo
 - `index.ts` (137) STUDIO POGODY I ŚWIATŁA — punkt wejścia dla scen 3D (mecz: Mecz3D, tło menu: Stadion3DMenu).
@@ -2436,7 +2467,7 @@
 - `wiatr.ts` (68) Wiatr studia pogody i światła: jedna siła (km/h z generatora pogody) i kierunek (DNA dnia) dla całej sceny —
 
 ## src/ui/three/postac4k
-- `buty4k.ts` (45) Postać 4K (sesja 5, 2.1.20): dwa rodzaje korków na nowym ciele — niski (kołnierz pod kostką, nad butem widać s
+- `buty4k.ts` (58) Postać 4K (sesja 5, 2.1.20): dwa rodzaje korków na nowym ciele — niski (kołnierz pod kostką, nad butem widać s
 - `dzianina4k.ts` (68) Dzianina czapki zimowej 4K (sesja 5, agent F): splot generowany w grze (bez plików, offline, identyczny na każ
 - `liniaWlosow4k.ts` (53) Linia włosów i boki postaci 4K jako MASKA Z ZANIKANIEM wypalona w Blenderze (sesja 5): gęste pojedyncze włoski
 - `skora4k.ts` (113) Skóra 4K postaci (sesja 5, E2): mikrostruktura skóry — pory, drobne bruzdy i nierówności naskórka — jako kafel
@@ -2459,7 +2490,7 @@
 - `UstawieniaRenderera.tsx` (58) Ustawienia → Grafika: przełącznik diagnostyczny silnika grafiki 3D (Automatycznie / WebGPU / WebGL) i licznik
 - `licznikFps.ts` (53) Licznik klatek na ekranie (diagnostyka dla gracza: Więcej → Ustawienia → Grafika → „Licznik klatek”).
 - `opisDiagnostyki.ts` (39) Ludzkie opisy diagnostyki silnika 3D (Ustawienia → Grafika). Czyste funkcje — bez React i three.js,
-- `portyPostaci.ts` (931) P16 (pkt 61.2/4) — PORTY TSL POSTACI: skóra i twarz, strój (wzór pasy/rękawy, projekt kompletu, kołnierz), get
+- `portyPostaci.ts` (951) P16 (pkt 61.2/4) — PORTY TSL POSTACI: skóra i twarz, strój (wzór pasy/rękawy, projekt kompletu, kołnierz), get
 - `portyTSL.ts` (82) Porty TSL (materiały węzłowe WebGPU) naszych shaderów GLSL. Moduł ładowany TYLKO razem z three/webgpu (leniwie
 - `scenaZywa.ts` (164) SCENA ŻYWA (P9, pkt 61) — jedno uruchomienie sceny 3D poza nagłówkiem: hub klubu (biuro), stadion klubu, szatn
 - `ustawienia.ts` (52) Ustawienia wyboru renderera 3D (WebGPU / WebGL) — BEZ importu three.js, żeby ekran ustawień i licznik FPS
@@ -2475,6 +2506,9 @@
 - `sterowanie.ts` (104) SILNIK RUCHU 1.7 — sterowanie zawodnikiem między celem z symulacji a postacią 3D (czysty moduł, bez three.js).
 
 ## src/ui/three/tv
+- `cienStop.ts` (18) Cień kontaktowy pod butami i ciałem przy murawie (grafika 4K): okluzja liczona wprost w shaderze murawy i źdźb
+- `cienieMiekkie.ts` (111) Cienie sceny meczu (grafika 4K, etap 1):
+- `kompozytorTV.ts` (273) Łańcuch obrazu meczu 3D (grafika 4K, etap 1) — jeden przebieg sceny i kilka tanich przebiegów ekranowych zamia
 - `obiektywTV.ts` (178) „Obiektyw TV” — jeden przebieg końcowy po mapowaniu tonów (OutputPass), w przestrzeni ekranu (sRGB):
 - `oswietlenieTV.ts` (203) Oświetlenie fizyczne meczu jak w transmisji: słońce z daty gry i godziny meczu (azymut, wysokość, barwa, zachm
 - `paraZUst.ts` (59) Para z ust w chłodzie (temperatura z daty gry i godziny meczu — slonce.ts → temperaturaMeczu, nie z zegara tel
@@ -2483,33 +2517,40 @@
 
 ## src/ui/three/twarzMeczu
 - `emocjeMeczu.ts` (180) TWARZ W MECZU — czysta logika (bez three.js): emocje meczowe, rzut mimiki na morfy modelu, mruganie, wzrok, LO
+- `galkiOczne.ts` (84) G50 (sesja 5): RUCH GAŁEK OCZNYCH postaci 4K — wzrok, sakkady i mikrosakkady z twarzZywa (krokWzroku) widoczne
 - `przebiegEmocji.ts` (128) PRZEBIEG EMOCJI W CZASIE (E5, ujęcia W1/W2/W4) — czysta logika (bez three.js), jedno źródło dla symulacji i me
-- `twarzZywa.ts` (281) TWARZ ŻYWA — dopracowanie twarzy modeli 3D (mecz, ławka, sędziowie, trenerzy; też rozmowy i zdjęcie drużyny):
+- `twarzZywa.ts` (322) TWARZ ŻYWA — dopracowanie twarzy modeli 3D (mecz, ławka, sędziowie, trenerzy; też rozmowy i zdjęcie drużyny):
 - `zblizeniaTwarzy.ts` (53) ZBLIŻENIA TWARZY w realizacji TV meczu: półzbliżenie „głowa i klatka piersiowa” (teleobiektyw ~28°, kamera ≥ 3
 
 ## src/ui/three/wlosy
-- `karty.ts` (511) Karty włosów (hair cards) generowane proceduralnie na skórze głowy portretowej (MakeHuman/MPFB, CC0) — własny
+- `karty.ts` (527) Karty włosów (hair cards) generowane proceduralnie na skórze głowy portretowej (MakeHuman/MPFB, CC0) — własny
+- `material4k.ts` (59) Materiał włosów postaci 4K (grafika 4K, etap 4): karty z atlasem pojedynczych pasm (scripts/postac4k/wlosy_atl
 - `tekstura.ts` (62) Atlas pasm włosów (karty z alfą) rysowany w przeglądarce na płótnie — własny, deterministyczny, 0 bajtów w pac
-- `wlosyModelu.ts` (221) Karty włosów na modelach postaci w scenach 3D (mecz, szatnia, konferencja, rozmowa…) — ta sama fryzura co na p
+- `wlosyModelu.ts` (225) Karty włosów na modelach postaci w scenach 3D (mecz, szatnia, konferencja, rozmowa…) — ta sama fryzura co na p
 
 ## src/ui/three/zasoby
 - `blachaTrapezDane.ts` (6) Profil blachy trapezowej spodu dachów trybun: ambientCG CorrugatedSteel009 (CC0 — LICENCJE/MAPA.md), 256 × 4 p
 - `cywil.ts` (3) Postać w kurtce i długich spodniach (Blender + MakeHuman/MPFB, CC0) — policja, ochrona, sztab, trenerzy. Gener
 - `detale.ts` (4) Detale stadionów i otoczenia z Blendera (kontener szatni, wiata, budka spikera, bufet, grill, tablice, zegar,
 - `fasady.ts` (4) Atlas elewacji budynków (Blender, Cycles): blok z wielkiej płyty, dom z tynkiem, cegła, blacha falista; alfa =
-- `flagaKraju3d.ts` (47) „czerwony prostokąt z białym”) flaga państwowa z danych gry (engine/reprezentacjeZagraniczne → flagaSvg: wekto
+- `flagaKraju3d.ts` (48) „czerwony prostokąt z białym”) flaga państwowa z danych gry (engine/reprezentacjeZagraniczne → flagaSvg: wekto
 - `flagi.ts` (73) Rekwizyty kibiców w barwach klubu: flagi na drzewcach (łopoczące — 4 klatki z atlasu, każda z inną fazą i temp
 - `flagiDane.ts` (5) Rekwizyty kibiców (generator scripts/generatory/flagi.py): maski do barwienia R cień, G barwa 1, B barwa 2, A
 - `glowa3d.ts` (7) Głowa 3D (Blender + MakeHuman/MPFB, zasoby CC0; mimika: MakeHuman faceunits01, CC0) — siatka z morfami twarzy
-- `kibic3d.ts` (206) Kibic 3D (bliski poziom szczegółu tłumu): prosta bryła z ok. 200 trójkątów — buty, łydki, uda, biodra, tułów (
-- `kibic4kDane.ts` (5) Kibic z bliska z modelu postaci 4K (scripts/postac4k/kibic4k.ts) — wygenerowane, nie edytować ręcznie.
+- `kibic3d.ts` (264) Kibic 3D (bliski poziom szczegółu tłumu): prosta bryła z ok. 200 trójkątów — buty, łydki, uda, biodra, tułów (
+- `kibic4kDane.ts` (6) Dalszy kibic (tłum) z modelu zawodnika — PLIK WYGENEROWANY: node scripts/kibice3d/zrzuty.mjs --cialo
+- `kibicModelDane.ts` (3) PLIK WYGENEROWANY: node scripts/kibice3d/zrzuty.mjs --indeksy (listy trójkątów części modelu zawodnika dla kib
 - `kibice.ts` (5) Atlas kibiców wyrenderowany w Blenderze (MakeHuman/MPFB, CC0): 64 osób + maska ubrania — generowane skryptem.
 - `konstrukcje.ts` (4) Tekstury konstrukcji trybun z Blendera (beton z zaciekami, blacha falista dachów) — skala szarości, generowane
 - `konstrukcjePHDane.ts` (5) Beton i blacha trybun: baza z Blendera (konstrukcje.ts) + detal Poly Haven (CC0 — LICENCJE/MAPA.md), 512 px, s
+- `korkiDane.ts` (7) Wygenerowane przez scripts/postac4k/korki_pakuj.py (projekt buta: korki_model.py) — nie edytować ręcznie.
+- `korkiMapyDane.ts` (4) Wygenerowane przez scripts/postac4k/korki_pakuj.py (projekt buta: korki_model.py) — nie edytować ręcznie.
 - `krzesla.ts` (3) Tekstura rzędów krzesełek na stopniach trybuny (render z Blendera, odcienie szarości — barwę daje kolor sektor
 - `liniaWlosowDane.ts` (7) Maski linii włosów i boków postaci 4K — wypalone w Blenderze z pojedynczych włosków (scripts/postac4k/liniaWlo
 - `medale.ts` (3) Medale z Blendera (złoty/srebrny/brązowy, wstążka barwiona w grze) — generowane skryptem.
-- `murawa.ts` (333) Murawa PBR: materiał boiska (i trawy wokół) liczony w shaderze z kafelkowalnych map (scripts/generatory/murawa
+- `murawa.ts` (336) Murawa PBR: materiał boiska (i trawy wokół) liczony w shaderze z kafelkowalnych map (scripts/generatory/murawa
+- `murawa4k.ts` (158) Murawa scen meczu (grafika 4K, etap 2): ten sam stan boiska co zasoby/murawa.ts (wspólne uniformy: poziom ligi
+- `murawa4kDane.ts` (7) Murawa 4K (generator scripts/generatory/murawa_blender.py + murawa_pakuj.py): darń z własnych źdźbeł 3D wypalo
 - `murawaDane.ts` (10) Murawa PBR (generator scripts/generatory/murawa.py): darń na poziomie źdźbeł 2048 px — 4K (R jasność, G zeschn
 - `naTrybunie.ts` (47) Ustawianie płaskich rekwizytów kibiców (sektorówki, transparenty) NA trybunie — na kibicach, przodem do boiska
 - `niebaHdri.ts` (39) Mapa otoczenia (odbicia strojów, piłki, band; oświetlenie otoczenia PBR) z prawdziwego nieba HDRI — Poly Haven
@@ -2525,14 +2566,17 @@
 - `reklamyDane.ts` (10) Bandy reklamowe fikcyjnych sponsorów (generator scripts/generatory/reklamy.py): atlas 4×20 tablic 1024×128 px
 - `ruchStudioKlipy.ts` (10) Klipy ruchu ze studia ruchu (scripts/studio-ruchu): mocap CMU (mocap.cs.cmu.edu, NSF EIA-0196217) przeniesiony
 - `sponsorKlubu.ts` (18) Sponsor na piersi koszulki: klub gracza — prawdziwy sponsor główny z umowy; pozostałe kluby — stała (z nazwy k
-- `tkaniny.ts` (211) Tkaniny strojów: nakłada na materiał koszulki / spodenek / getrów wygenerowane mapy (scripts/generatory/tkanin
+- `strojFaldyDane.ts` (7) Fałdy i sylwetka stroju postaci 4K (grafika 4K, etap 5): scripts/postac4k/tkanina_symulacja.py (gęsta siatka),
+- `tkaniny.ts` (216) Tkaniny strojów: nakłada na materiał koszulki / spodenek / getrów wygenerowane mapy (scripts/generatory/tkanin
 - `tkaninyCywilne.ts` (112) TKANINY CYWILNE (P9 r2, pkt 61) — faktura ubrań osób spoza boiska: garnitur prezesa / rzecznika / dziennikarza
 - `tkaninyDane.ts` (15) Tkaniny strojów (generator scripts/generatory/tkaniny.py): mapy normalnych i ORM (R okluzja, G szorstkość, B f
 - `trawa.ts` (3) Faktura źdźbeł trawy z Blendera (mapa wysokości, widok z góry) — generowane skryptem.
 - `trofea.ts` (4) Trofea polskiej piłki z Blendera (sylwetki wg opisów/zdjęć, bez logo; brakujące — zaprojektowane) — generowane
-- `ubiorKibicow.ts` (88) UBIÓR KIBICÓW NA TRYBUNACH (sylwetki z atlasu + kibice 3D z bliska — ten sam człowiek, ten sam strój w obu LOD
+- `twarzSkora4kDane.ts` (11) Mapy skóry twarzy postaci 4K (grafika 4K, etap 3) — generatory: scripts/postac4k/skora_twarzy.py, wloski_twarz
+- `ubiorKibicow.ts` (115) UBIÓR KIBICÓW NA TRYBUNACH (sylwetki z atlasu + kibice 3D z bliska — ten sam człowiek, ten sam strój w obu LOD
 - `ukladOprawy.ts` (77) Zgłoszenie: na oprawie Widzewa koło motywu zakrywało napis. Przyczyna: generator (engine/generatorKibicow/opra
 - `wlosy3d.ts` (5) Fryzury 3D (proxy włosów MakeHuman, CC0) do portretów — wygenerowane skryptem t3d/wlosy.py + pakuj_wlosy.py, n
+- `wlosyAtlasDane.ts` (3) Atlas pasm włosów postaci 4K (grafika 4K, etap 4): scripts/postac4k/wlosy_atlas.py — własny generator. Plik ge
 
 ## src/ui/three/zwiedzanie
 - `PanelZwiedzania.tsx` (87) Zwiedzanie stadionu: przyciski na podglądzie 3D — przybliż / oddal / reset, pełny ekran, pora dnia, spacer

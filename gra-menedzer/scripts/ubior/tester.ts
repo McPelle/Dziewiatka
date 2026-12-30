@@ -29,6 +29,8 @@ import { sprawdzMaske } from "./test_maska";
 import { testLotny } from "./test_lotny";
 import { sprawdzRekawice } from "./test_rekawice";
 import { sprawdzOdziez } from "./test_odziez";
+import { sprawdzBrud } from "./test_brud";
+import { sprawdzRece } from "./test_rece";
 import { sprawdzPrzyleganie } from "./test_przyleganie";
 import { sprawdzBielizneFP } from "./test_bieliznaFP";
 import { sprawdzKontrast } from "./test_kontrast";
@@ -236,12 +238,14 @@ for (const [nz, f] of Object.entries(T)) if (tryb === "wszystko" || tryb === nz)
 // 2.2.0: maska ochronna (reguła i skorupa 3D), brak biżuterii na modelach meczu, getr nad brzegiem znika także w deszczu
 async function stroj3d() {
   if (tryb === "wszystko" || tryb === "odziez") console.log(`════════ ${await sprawdzOdziez(ok)} ════════`);
+  if (tryb === "wszystko" || tryb === "brud") console.log(`════════ ${await sprawdzBrud(ok)} ════════`);
+  if (tryb === "wszystko" || tryb === "rece") console.log(`════════ ${await sprawdzRece(ok)} ════════`);
   if (tryb === "wszystko" || tryb === "przyleganie") console.log(`════════ ${await sprawdzPrzyleganie(ok)} ════════`);
   if (tryb !== "wszystko" && tryb !== "maska") return;
   console.log(`════════ ${await sprawdzMaske(ok)} ════════`);
   const zr = (f: string) => fs.readFileSync(new URL(`../../src/ui/three/${f}`, import.meta.url), "utf8");
   ok(!/kolczyk|lancuszek|obraczk/i.test(zr("twarzModelu.ts") + zr("sprzet3d.ts") + zr("pilkarzModel.ts")), "biżuteria na modelu meczowym (kolczyki tylko na portrecie)");
-  ok(/if \(gOdslon\) discard;/.test(zr("pilkarzModel.ts")) && !/vec3\(-1\.0\)/.test(zr("pilkarzModel.ts")), "getr: znacznik odsłonięcia skóry nie może być kolorem (mokra tkanina: pow z liczby ujemnej = biała plama na kolanie)");
+  ok(/if \(getrSkora\) discard;/.test(zr("pilkarzModel.ts")) && !/vec3\(-1\.0\)/.test(zr("pilkarzModel.ts")), "getr: znacznik odsłonięcia skóry nie może być kolorem (mokra tkanina: pow z liczby ujemnej = biała plama na kolanie)");
 }
 void stroj3d().then(() => {
 for (const p of przyklady) console.log("  ✗ " + p);
