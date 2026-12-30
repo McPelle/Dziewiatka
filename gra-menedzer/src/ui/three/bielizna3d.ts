@@ -75,7 +75,9 @@ const GLSL_NOGA = (n: { cx: number; cz: number; k: readonly number[] }) => `{ fl
 // ten sam pomocnik dwa razy do jednego programu (błąd kompilacji „redefinition” w wydaniu); strażnik czyni to nieszkodliwym.
 const strzez = (nazwa: string, kod: string) => `\n#ifndef ${nazwa}\n#define ${nazwa}\n${kod}\n#endif\n`;
 const GLSL_BRZEG_NOG = strzez("BZ_BRZEG_NOG", `
-float bzBrzegNog(vec3 p) { if (p.x > 0.0) ${GLSL_NOGA(BRZEG_NOGAWKI.lewa)} else ${GLSL_NOGA(BRZEG_NOGAWKI.prawa)} }
+uniform float uBzNog; // o ile wyżej kończy się nogawka tej osoby (strojGladki4k.nogawkaOsoby) — lajkry, cień szpary i lamówka idą za nią
+float bzBrzegNog0(vec3 p) { if (p.x > 0.0) ${GLSL_NOGA(BRZEG_NOGAWKI.lewa)} else ${GLSL_NOGA(BRZEG_NOGAWKI.prawa)} }
+float bzBrzegNog(vec3 p) { return bzBrzegNog0(p) + uBzNog; }
 float bzCiecie(float c, vec3 p) { return c > ${(BRZEG_SPODENEK - 0.001).toFixed(4)} ? bzBrzegNog(p) + ${BRZEG_NOGAWKI.zapas.toFixed(4)} : c; }`);
 /** Odstawanie dołu nogawki spodenek od uda/lajkr (m) — lajkry przylegają do skóry, spodenki na nich lekko odstają. */
 export const ODSTEP_NOGAWKI = 0.004; // 2.1.11: dłuższa nogawka sięga węższej części uda — sama siatka odstaje 10–24 mm, shader dokłada 4 mm (luźny, współczesny otwór)
@@ -203,20 +205,21 @@ export function hakKoszulki(m: THREE.Material, o: { krotki: boolean; lamowka: TH
   const uK = { value: o.krotki ? 1 : 0 }, uL = { value: o.lamowka.clone() }, uT = { value: new THREE.Color(o.termo ?? "#000000") }, uTT = { value: o.termo ? o.termoTyp : 0 };
   m.userData.bzKosz = { k: uK, l: uL, t: uT, tt: uTT };
   const maKolnierz = !!m.userData.uWzor; // materialStroju (kołnierz kolnierz3d w shaderze)
-  lancuch(m, "bzKosz1", (sh) => {
+  lancuch(m, "bzKosz2", (sh) => {
     Object.assign(sh.uniforms, { uBzK: uK, uBzL: uL, uBzT: uT, uBzTT: uTT, uBzKR: uKR }, uR);
     // 2.1.18 (biały klin przy pasze): lamówka/cięcie rękawa tylko na wierzchołkach RĘKAWA (waga kości ramienia > 0,93; złącze z tułowiem ma 0,6–0,85) — tułów przy
     // pasze leży blisko osi ramienia i linii brzegu, więc dawniej dostawał pas lamówki w drugim kolorze stroju
-    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nuniform vec4 uBzKR; varying float vBzRam;")
-      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvBzRam = 1.0;\n#ifdef USE_SKINNING\nif (uBzKR.x >= 0.0) { vBzRam = 0.0; for (int c = 0; c < 4; c++) { float bi = skinIndex[c]; if (abs(bi - uBzKR.x) < 0.5 || abs(bi - uBzKR.y) < 0.5 || abs(bi - uBzKR.z) < 0.5 || abs(bi - uBzKR.w) < 0.5) vBzRam += skinWeight[c]; } }\n#endif");
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nuniform vec4 uBzKR; varying float vBzRam; attribute float aBrzR; varying float vBzRk;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvBzRk = aBrzR; vBzRam = 1.0;\n#ifdef USE_SKINNING\nif (uBzKR.x >= 0.0) { vBzRam = 0.0; for (int c = 0; c < 4; c++) { float bi = skinIndex[c]; if (abs(bi - uBzKR.x) < 0.5 || abs(bi - uBzKR.y) < 0.5 || abs(bi - uBzKR.z) < 0.5 || abs(bi - uBzKR.w) < 0.5) vBzRam += skinWeight[c]; } }\n#endif");
     // rękaw odstaje od ramienia przy brzegu (grubość, luz) — tylko na rękawie, przy krótkim rękawie
     vert(sh, "vBzP", `\nif (uBzK > 0.5 && abs(position.x) > 0.2) { float rr, aa; float tt = bzRamieK(position, rr, aa); if (rr < 0.11) transformed += objectNormal * ${ODSTEP_REKAWA} * smoothstep(-0.06, 0.0, tt - bzBrzegK(aa)) * (1.0 - bzOpMaska()); }`); // 1.6.6: 3 mm — rękaw odstaje od przylegającego termo (1.6.3: 2 mm; wnętrze rękawa = lamówka, bez czarnej szpary)
     sh.vertexShader = sh.vertexShader.replace("#include <common>", `#include <common>\nuniform float uBzK;\n${sh.vertexShader.includes("float bzRamie(") ? "" : GLSL_RAMIE}${GLSL_RAMIE_K}`);
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\n" + GLSL_OPASKA_MASKA); sh.uniforms.uOpaska = uniformOpaski(m); // 2.1.18
-    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vBzP; varying float vBzRam; uniform float uBzK; uniform vec3 uBzL; uniform vec3 uBzT; uniform float uBzTT;\n${GLSL_RAMIE}${GLSL_RAMIE_K}${GLSL_SZYJA}`)
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vBzP; varying float vBzRam; varying float vBzRk; uniform float uBzK; uniform vec3 uBzL; uniform vec3 uBzT; uniform float uBzTT;\n${GLSL_RAMIE}${GLSL_RAMIE_K}${GLSL_SZYJA}`)
       .replace("#include <clipping_planes_fragment>", `#include <clipping_planes_fragment>
 float bzD = 1.0;
-if (uBzK > 0.5 && abs(vBzP.x) > 0.2) { float rr, aa; float tt = bzRamieK(vBzP, rr, aa); if (rr < 0.11 && vBzRam > 0.93) { bzD = bzBrzegK(aa) - tt; if (bzD < 0.0) discard; } }`)
+if (uBzK > 0.5 && vBzRk > 0.5) bzD = vBzRk - 1.0; // grafika 4K: odległość od brzegu z siatki (strojGladki4k) — bez cięcia na skos i bez zębów przy pasze
+else if (uBzK > 0.5 && abs(vBzP.x) > 0.2) { float rr, aa; float tt = bzRamieK(vBzP, rr, aa); if (rr < 0.11 && vBzRam > 0.93) { bzD = bzBrzegK(aa) - tt; if (bzD < 0.0) discard; } }`)
       .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\nif (bzD < 0.045 && !gl_FrontFacing && uBzK > 0.5 && abs(vBzP.x) > 0.2) totalEmissiveRadiance += diffuseColor.rgb * 0.38;")
       .replace("#include <alphamap_fragment>", `#include <alphamap_fragment>
 if (bzD < 0.02 && gl_FrontFacing) {
@@ -384,16 +387,16 @@ export function materialTermo(kolor: string, lekka: boolean, marka?: string): TH
 }
 
 /** SPODENKI: lamówka na dole nogawki, nitka, zawinięcie, lekkie odstawanie nogawki od uda. */
-export function hakSpodenek(m: THREE.Material, lamowka: THREE.Color) {
+export function hakSpodenek(m: THREE.Material, lamowka: THREE.Color, nogawka = 0) {
   if (m.userData.bzSpod) { (m.userData.bzSpod as U<THREE.Color>).value.copy(lamowka); return; }
   const uL = { value: lamowka.clone() }; m.userData.bzSpod = uL;
-  lancuch(m, "bzSpod1", (sh) => {
-    sh.uniforms.uBzLS = uL;
-    vert(sh, "vBzS", `\nif (position.y < ${(BRZEG_SPODENEK + 0.056).toFixed(3)} && length(objectNormal.xz) > 0.05) transformed += vec3(normalize(objectNormal.xz), 0.0).xzy * ${ODSTEP_NOGAWKI} * (1.0 - smoothstep(bzBrzegNog(position), bzBrzegNog(position) + 0.05, position.y));`); // 1.6.6: 12,5 mm od SKOŚNEGO brzegu, zwęża się w 5 cm, tylko w poziomie (normalne zawiniętego brzegu patrzą w dół — przesunięcie po normalnej obniżało brzeg o kilka mm i chowało lajkry)
-    sh.vertexShader = sh.vertexShader.replace("#include <common>", `#include <common>\n${GLSL_BRZEG_NOG}`);
-    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vBzS; uniform vec3 uBzLS;")
+  lancuch(m, "bzSpod2", (sh) => {
+    sh.uniforms.uBzLS = uL; sh.uniforms.uBzNog = { value: nogawka };
+    vert(sh, "vBzS", `\nif (position.y < ${(BRZEG_SPODENEK + 0.056).toFixed(3)} + uBzNog && length(objectNormal.xz) > 0.05) transformed += vec3(normalize(objectNormal.xz), 0.0).xzy * ${ODSTEP_NOGAWKI} * (1.0 - smoothstep(bzBrzegNog(position), bzBrzegNog(position) + 0.05, position.y));`); // 1.6.6: 12,5 mm od SKOŚNEGO brzegu, zwęża się w 5 cm, tylko w poziomie (normalne zawiniętego brzegu patrzą w dół — przesunięcie po normalnej obniżało brzeg o kilka mm i chowało lajkry)
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", `#include <common>\n${sh.vertexShader.includes("attribute float aBrzeg;") ? "" : "attribute float aBrzeg; "}varying float vBzOdl;\n${GLSL_BRZEG_NOG}`).replace("#include <begin_vertex>", `#include <begin_vertex>\nvBzOdl = aBrzeg > 0.5 ? aBrzeg - 1.0 : position.y - ${BRZEG_SPODENEK} - uBzNog; /* odległość od brzegu wzdłuż tkaniny — ta sama przy każdej budowie i długości */`);
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vBzS; varying float vBzOdl; uniform vec3 uBzLS;")
       .replace("#include <alphamap_fragment>", `#include <alphamap_fragment>
-{ float d = vBzS.y - ${BRZEG_SPODENEK};
+{ float d = vBzOdl;
   if (d < 0.02 && gl_FrontFacing) {
     diffuseColor.rgb = mix(diffuseColor.rgb, uBzLS, 1.0 - smoothstep(0.0075, 0.0088, d));
     diffuseColor.rgb *= 1.0 - 0.25 * smoothstep(0.0088, 0.0096, d) * (1.0 - smoothstep(0.0102, 0.0112, d));
@@ -416,14 +419,14 @@ const GLSL_LAJKRY = (y: string, x: string, z: string) => `
 `;
 
 /** Uniformy bielizny w materiale skóry (siatka „Skora”: uda, szyja). Te same nazwy co dawne lajkryWSkorze (ubior3d). */
-export type UniformyBielizny = { uLajk: U<THREE.Color>; uCut: U<number>; /** 2.1.11: logo marki lajkr */ uLjL: U<THREE.Texture>; uLjLK: U<THREE.Color>; uLjLN: U<number>; uGetK: U<THREE.Color>; uGetOd: U<number>; uGetDo: U<number>; /** 2.1.27 (G135 cz. 5): 1 — skóra pod getrem z powierzchni nogi ukryta (zamiast malowania) */ uGetUkryj: U<number>; uTermo: U<THREE.Color>; uTermoTyp: U<number> };
+export type UniformyBielizny = { uLajk: U<THREE.Color>; uCut: U<number>; /** 2.1.11: logo marki lajkr */ uLjL: U<THREE.Texture>; uLjLK: U<THREE.Color>; uLjLN: U<number>; uGetK: U<THREE.Color>; uGetOd: U<number>; uGetDo: U<number>; /** 2.1.27 (G135 cz. 5): 1 — skóra pod getrem z powierzchni nogi ukryta (zamiast malowania) */ uGetUkryj: U<number>; uTermo: U<THREE.Color>; uTermoTyp: U<number>; /** grafika 4K: brzeg nogawki tej osoby o tyle wyżej (m) */ uBzNog: U<number> };
 /** Shader bielizny na skórze: lajkry (od nogawki do cięcia), getry nad kolano, termo przy szyi (okrągły dekolt / golf). Łańcuch
  *  onBeforeCompile (skóra jednolita, twarz zostają), jeden program dla wszystkich postaci. */
 export function bieliznaWSkorze(mat: THREE.Material): UniformyBielizny {
   const ud = mat.userData as { lajkryU?: UniformyBielizny };
   if (ud.lajkryU) return ud.lajkryU;
-  const U: UniformyBielizny = { uLajk: { value: new THREE.Color() }, uCut: { value: -1 }, uLjL: { value: teksturaLogo(undefined) }, uLjLK: { value: new THREE.Color() }, uLjLN: { value: 0 }, uGetK: { value: new THREE.Color() }, uGetOd: { value: 9 }, uGetDo: { value: 9 }, uGetUkryj: { value: 0 }, uTermo: { value: new THREE.Color() }, uTermoTyp: { value: 0 } };
-  lancuch(mat, "bielizna2", (sh) => {
+  const U: UniformyBielizny = { uLajk: { value: new THREE.Color() }, uCut: { value: -1 }, uLjL: { value: teksturaLogo(undefined) }, uLjLK: { value: new THREE.Color() }, uLjLN: { value: 0 }, uGetK: { value: new THREE.Color() }, uGetOd: { value: 9 }, uGetDo: { value: 9 }, uGetUkryj: { value: 0 }, uTermo: { value: new THREE.Color() }, uTermoTyp: { value: 0 }, uBzNog: { value: 0 } };
+  lancuch(mat, "bielizna3", (sh) => {
     Object.assign(sh.uniforms, U);
     // golf: kołnierz odsunięty od szyi o 3 mm (grubość dzianiny), przy górnym brzegu wraca do skóry — bez przenikania przez brodę
     vert(sh, "vBzK", `\nif (uTermoTyp > 1.5 && position.y > 1.57 && abs(position.x) < 0.12 && bzRSzyi(position) < BZ_R_GOLFU) { float gt = bzGoraTermo(position, uTermoTyp); transformed += objectNormal * 0.003 * smoothstep(1.57, 1.6, position.y) * (1.0 - smoothstep(gt - 0.008, gt, position.y)); }`);
@@ -476,7 +479,7 @@ if (bzG > 0.5) {
 }
 
 /** Ustawienia bielizny postaci zapisane przez stworzModel (g.userData.bielizna) — nakładane na skórę po twarzy (stworzPostac). */
-export interface BieliznaPostaci { lajkry?: string; /** 2.1.11: marka lajkr (logo na udzie) */ lajkryMarka?: string; ciecie: number; termo?: string; termoTyp: number; /** 1.19 C: rękawiczki/rękawice bez termo — szew nadgarstka też domknięty (skóra przedramienia nie wchodzi „zębami” w mankiet) */ rekawice?: boolean }
+export interface BieliznaPostaci { lajkry?: string; /** 2.1.11: marka lajkr (logo na udzie) */ lajkryMarka?: string; ciecie: number; /** o ile wyżej niż w kroju bazowym kończy się nogawka (m) */ nogawka?: number; termo?: string; termoTyp: number; /** 1.19 C: rękawiczki/rękawice bez termo — szew nadgarstka też domknięty (skóra przedramienia nie wchodzi „zębami” w mankiet) */ rekawice?: boolean }
 /** 1.6.3: domknięcie szwu nadgarstka na skórze (siatki „Dlonie”/„Przedramie” w kolorze skóry) — przy termo i rękawicach. */
 export function domknijNadgarstek(mat: THREE.Material) {
   if (mat.userData.nadgarstek || mat.userData.termo || mat.userData.rekawice) return; mat.userData.nadgarstek = true;
@@ -500,7 +503,7 @@ export function nalozBieliznePostaci(korzen: THREE.Object3D) {
     if (!sm.isMesh || sm.userData.czesc !== "Skora") return;
     if (!b.lajkry && !b.termo) return;
     const U = bieliznaWSkorze(sm.material as THREE.Material);
-    if (b.lajkry) { U.uLajk.value.set(b.lajkry); U.uCut.value = b.ciecie; U.uLjLN.value = b.lajkryMarka ? 1 : 0; if (b.lajkryMarka) { U.uLjL.value = teksturaLogo(b.lajkryMarka); U.uLjLK.value.copy(kontrastLogo(b.lajkry)); } }
+    U.uBzNog.value = b.nogawka ?? 0; if (b.lajkry) { U.uLajk.value.set(b.lajkry); U.uCut.value = b.ciecie; U.uLjLN.value = b.lajkryMarka ? 1 : 0; if (b.lajkryMarka) { U.uLjL.value = teksturaLogo(b.lajkryMarka); U.uLjLK.value.copy(kontrastLogo(b.lajkry)); } }
     if (b.termo) { U.uTermo.value.set(b.termo); U.uTermoTyp.value = b.termoTyp; }
   });
 }

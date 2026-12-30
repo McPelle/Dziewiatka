@@ -7,7 +7,7 @@ export const SCENY = {
   mgla: { hash: "tempo=1&profil=komputer&szczebel=4&staly=1&noc=0&pogoda=mgla&widzowie=26000" },
   zlota: { hash: "tempo=1&profil=komputer&szczebel=4&staly=1&noc=auto&data=2026-09-19&godz=18:15&widzowie=26000" },
   hala: { hash: "hala=futsal&tempo=1&profil=komputer" },
-  plaza: { hash: "hala=plaza&tempo=1&profil=komputer" },
+  plaza: { hash: "hala=plaza&tempo=1&profil=komputer&data=2026-07-11" },
   lekki: { hash: "tempo=1&profil=iphone&szczebel=2&staly=1&noc=0&widzowie=9000" },
 };
 /** Kamera względem zawodnika nr `i` (kolejność ciał rdzenia, bez bramkarzy): kąt względem jego przodu, odległość, wysokości, fov. */

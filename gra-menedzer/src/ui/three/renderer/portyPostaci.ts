@@ -44,7 +44,8 @@ export function wezlowy(m: THREE.Material): THREE.Material & Record<string, W> {
 function tkaninaZOdlegloscia(n: THREE.Material & Record<string, W>): void {
   const nm = n.normalMap as THREE.Texture | null, orm = n.roughnessMap as THREE.Texture | null; if (!nm) return;
   const blisko: W = FnL(() => { const g: W = fwidth(uv().mul(vec2(nm.repeat.x, nm.repeat.y))).mul(256.0); return sub(1.0, smoothstep(1.5, 3.0, max(g.x, g.y))); });
-  const ns = n.normalScale as THREE.Vector2;
+  const ns = n.normalScale as THREE.Vector2, rodz = n.userData?.rodzajTkaniny as string | undefined;
+  if (rodz === "koszulka" || rodz === "spodenki") { splotModelu(n, nm, orm, ns.x, rodz === "koszulka" ? 0.68 : 0.72); return; } // grafika 4K: przód stroju nie ma UV — splot w układzie modelu
   n.normalNode = FnL(() => normalize(mix(normalView, normalMap(texture(nm), vec2(ns.x, ns.y)), blisko())))();
   if (orm) {
     const ao = n.aoMapIntensity as number;
@@ -52,6 +53,15 @@ function tkaninaZOdlegloscia(n: THREE.Material & Record<string, W>): void {
     const prog = n.userData?.rodzajTkaniny === "koszulka" ? 0.68 : n.userData?.rodzajTkaniny === "spodenki" ? 0.72 : 0.0; // 2.1.20: matowy dżersej / poliester (lustro GLSL tkaniny.ts)
     n.roughnessNode = FnL(() => max(mix(texture(orm).level(9.0).g, texture(orm).g, blisko()), prog))();
   }
+}
+/** Lustro GLSL_SPLOT_4K (strojGladki4k.ts): splot koszulki i spodenek z rzutu przód/tył i boki modelu, kafel 3,3 cm. */
+function splotModelu(n: THREE.Material & Record<string, W>, nm: THREE.Texture, orm: THREE.Texture | null, sila: number, prog: number): void {
+  const p: W = positionGeometry.mul(30.0), bok: W = smoothstep(0.58, 0.8, abs(normalize(normalGeometry).x)), blisko: W = FnL(() => { const g: W = max(abs(dFdx(p)), abs(dFdy(p))).mul(256.0); return sub(1.0, smoothstep(2.0, 4.5, mix(max(g.x, g.y), max(g.z, g.y), bok))); });
+  n.normalNode = FnL(() => { const N: W = normalView.toVar(), a: W = texture(nm, p.xy).xy.mul(2.0).sub(1.0).mul(sub(1.0, bok)), b: W = texture(nm, p.zy).xy.mul(2.0).sub(1.0).mul(bok), s: W = vec3(a.x, a.y.add(b.y), b.x).mul(sila).mul(blisko()).toVar();
+    const q0: W = dFdx(positionView), q1: W = dFdy(positionView), A: W = cross(q1, N).toVar(), B: W = cross(N, q0).toVar(), s0: W = dFdx(positionGeometry).toVar(), s1: W = dFdy(positionGeometry).toVar(), os = (k: "x" | "y" | "z"): W => { const t: W = A.mul(s0[k]).add(B.mul(s1[k])); return t.div(max(length(t), 1e-10)).mul(s[k]); };
+    return normalize(N.add(os("x")).add(os("y")).add(os("z"))); })();
+  if (!orm) return; const ao = n.aoMapIntensity as number, o: W = mix(texture(orm, p.xy), texture(orm, p.zy), bok);
+  n.aoNode = FnL(() => mix(float(1.0), o.r.sub(1.0).mul(ao).add(1.0), blisko()))(); n.roughnessNode = FnL(() => max(mix(texture(orm).level(9.0).g, o.g, blisko()), prog))();
 }
 const maSzorstkosc = (n: THREE.Material): boolean => "roughness" in n;
 

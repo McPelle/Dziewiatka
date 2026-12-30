@@ -55,6 +55,6 @@ function rownyBrzeg(g: THREE.BufferGeometry, czesc: (i: number) => boolean, osie
 /** Fałdy w shaderze tkaniny (po splocie): rzut z przodu i z tyłu modelu; na bokach (normalna w bok) mapa gaśnie. Cień bruzdy w `tkBruzda`. */
 export const GLSL_FALDY_4K = /* glsl */ `
 { float fZ = normalize(vTkNrm).z, fW = smoothstep(0.06, 0.34, abs(fZ)); vec2 fU = vec2((vTkPoz.x - uTkOkno.x) / (uTkOkno.y - uTkOkno.x) * 0.5 + (fZ > 0.0 ? 0.0 : 0.5), (uTkOkno.w - vTkPoz.y) / (uTkOkno.w - uTkOkno.z));
-  vec3 fM = texture2D(uTkFaldy4, fU).rgb; vec2 fN = (fM.xy * 2.0 - 1.0) * uTkSila * (1.5 + 1.5 * uTkRuch) * fW * (0.35 + 0.65 * abs(fZ)); tkBruzda = mix(0.5, fM.b, fW);
+  vec3 fM = (texture2D(uTkFaldy4, fU + vec2(0.0022, 0.0011), 1.6).rgb + texture2D(uTkFaldy4, fU + vec2(-0.0022, -0.0011), 1.6).rgb + texture2D(uTkFaldy4, fU + vec2(-0.0011, 0.0044), 1.6).rgb + texture2D(uTkFaldy4, fU + vec2(0.0011, -0.0044), 1.6).rgb) * 0.25; /* fałda ma > 16 mm, więc średnia z 4 mm zdejmuje tylko kwadraty kompresji */ vec2 fN = (fM.xy * 2.0 - 1.0) * uTkSila * (1.5 + 1.5 * uTkRuch) * fW * (0.35 + 0.65 * abs(fZ)); tkBruzda = mix(0.5, fM.b, fW);
   vec3 q0 = dFdx(-vViewPosition), q1 = dFdy(-vViewPosition), a = cross(q1, normal), b = cross(normal, q0); vec2 s0 = dFdx(vTkPoz.xy), s1 = dFdy(vTkPoz.xy); vec3 tx = a * s0.x + b * s1.x, ty = a * s0.y + b * s1.y; float lx = dot(tx, tx), ly = dot(ty, ty);
   if (lx > 0.0 && ly > 0.0) normal = normalize(normal + tx * inversesqrt(lx) * fN.x + ty * inversesqrt(ly) * fN.y); }`;
