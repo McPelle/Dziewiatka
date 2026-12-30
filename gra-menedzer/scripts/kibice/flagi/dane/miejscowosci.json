@@ -35,6 +35,14 @@
   "rok": 2022
  },
  {
+  "miejscowosc": "Barcin",
+  "rodzaj": "miasto",
+  "klub": "Zawisza Bydgoszcz",
+  "napis": "W TWIERDZY ZAWISZY MIEŚCIE ZWANYM / BARCIN / TU LUDZIE HONORU TRZYMAJĄ WSZYSTKO W GARŚCI",
+  "zrodlo": "https://www.kibice.net/galeria/1325-pp-zawisza-bydgoszcz-lech-poznan.html",
+  "rok": 2023
+ },
+ {
   "miejscowosc": "Barczewo",
   "rodzaj": "miasto",
   "klub": "Stomil Olsztyn",
@@ -113,6 +121,22 @@
   "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
   "rok": null,
   "uwaga": "rok zdjęcia nieznany"
+ },
+ {
+  "miejscowosc": "Błonie",
+  "rodzaj": "osiedle",
+  "klub": "Zawisza Bydgoszcz",
+  "napis": "BŁONIE",
+  "zrodlo": "https://www.kibice.net/galeria/1325-pp-zawisza-bydgoszcz-lech-poznan.html",
+  "rok": 2023
+ },
+ {
+  "miejscowosc": "Błonie",
+  "rodzaj": "osiedle",
+  "klub": "Zawisza Bydgoszcz",
+  "napis": "JESZCZE NIERAZ O NAS USŁYSZYCIE / Błonie Fans / Z ZAWISZĄ NA CAŁE ŻYCIE",
+  "zrodlo": "https://www.kibice.net/galeria/1424-pp-zawisza-bydgoszcz-wisla-krakow.html",
+  "rok": 2025
  },
  {
   "miejscowosc": "Bobrowa",
@@ -675,6 +699,14 @@
   "uwaga": "rok zdjęcia nieznany"
  },
  {
+  "miejscowosc": "Fyrtel Północ",
+  "rodzaj": "osiedle",
+  "klub": "Lech Poznań",
+  "napis": "Fyrtel Północ",
+  "zrodlo": "https://www.kibice.net/galeria/1325-pp-zawisza-bydgoszcz-lech-poznan.html",
+  "rok": 2023
+ },
+ {
   "miejscowosc": "Gdynia",
   "rodzaj": "miasto",
   "klub": "Lechia Gdańsk",
@@ -733,6 +765,14 @@
   "napis": "GOSTYNIN",
   "zrodlo": "https://www.kibice.net/galeria/1248-widzew-lodz-wisla-plock.html",
   "rok": 2022
+ },
+ {
+  "miejscowosc": "Gostyń",
+  "rodzaj": "miasto",
+  "klub": "Lech Poznań",
+  "napis": "GOSTYŃ / KOLEJORZ",
+  "zrodlo": "https://www.kibice.net/galeria/1325-pp-zawisza-bydgoszcz-lech-poznan.html",
+  "rok": 2023
  },
  {
   "miejscowosc": "GÓRKA",
@@ -864,6 +904,14 @@
   "napis": "INOWROCŁAW",
   "zrodlo": "https://www.kibice.net/galeria/1360-zawisza-bydgoszcz-gryf-slupsk.html",
   "rok": 2024
+ },
+ {
+  "miejscowosc": "Inowrocław",
+  "rodzaj": "miasto",
+  "klub": "Zawisza Bydgoszcz",
+  "napis": "ZAWISZA FAN CLUB / INOWROCŁAW",
+  "zrodlo": "https://www.kibice.net/galeria/1325-pp-zawisza-bydgoszcz-lech-poznan.html",
+  "rok": 2023
  },
  {
   "miejscowosc": "JANOVO",
@@ -1458,6 +1506,14 @@
   "uwaga": "rok zdjęcia nieznany"
  },
  {
+  "miejscowosc": "Maków Podhalański",
+  "rodzaj": "miasto",
+  "klub": "Cracovia",
+  "napis": "MAKÓW PODHALAŃSKI",
+  "zrodlo": "https://www.kibice.net/galeria/1245-gks-tychy-wisla-krakow.html",
+  "rok": 2022
+ },
+ {
   "miejscowosc": "Malbork",
   "rodzaj": "miasto",
   "klub": "Lechia Gdańsk",
@@ -1702,6 +1758,14 @@
   "zrodlo": "https://kibice.stomil.olsztyn.pl/flagi/",
   "rok": null,
   "uwaga": "rok zdjęcia nieznany"
+ },
+ {
+  "miejscowosc": "Nakło",
+  "rodzaj": "miasto",
+  "klub": "Zawisza Bydgoszcz",
+  "napis": "NAKŁO",
+  "zrodlo": "https://www.kibice.net/galeria/1325-pp-zawisza-bydgoszcz-lech-poznan.html",
+  "rok": 2023
  },
  {
   "miejscowosc": "Nakło Śląskie",
@@ -3124,6 +3188,14 @@
   "napis": "JEDEN ZA WSZYSTKICH / ŚRÓDMIEŚCIE / WSZYSCY ZA JEDNEGO",
   "zrodlo": "https://www.kibice.net/galeria/1149-pp-wloclavia-wloclawek-elana-torun.html",
   "rok": 2021
+ },
+ {
+  "miejscowosc": "ŚRÓDMIEŚCIE",
+  "rodzaj": "osiedle",
+  "klub": "Zawisza Bydgoszcz",
+  "napis": "ŚRÓDMIEŚCIE",
+  "zrodlo": "https://www.kibice.net/galeria/1325-pp-zawisza-bydgoszcz-lech-poznan.html",
+  "rok": 2023
  },
  {
   "miejscowosc": "Świdwin",
