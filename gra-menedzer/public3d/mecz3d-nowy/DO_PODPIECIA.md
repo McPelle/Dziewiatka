@@ -110,6 +110,17 @@ Każdy ma własną fizykę piłki, mechanikę, decyzje i sterowanie (`futsal/`, 
 - Karny (Przepis 14): naruszenia i skutki z `engine/przepisyIfab` (te same częstości co w meczu bez obrazu). Winnego widać: bramkarz wychodzi przed linię, zawodnik wbiega w pole.
 - Kontuzja mojego zawodnika i czerwona kartka: najpierw scenka na boisku, po 6,5 s ekran pauzy z powodem i przyciskiem „Zrób zmianę” (dotąd sam napis „Wznów grę”).
 
+### Hala i plaża: wszystkie rozgrywki, dogrywka i karne
+Do tej pory w 3D dało się obejrzeć tylko ostatni mecz ligi. Teraz w zakładce „Hala i plaża” jest lista **wszystkich rozegranych meczów poza ligą** (`podlaczenie/MeczeRozgrywekFP.tsx`): Puchar Polski, play-off, baraże, Superpuchar, turniej mistrzowski na plaży, Liga Mistrzów w futsalu, Euro Winners Cup, turniej zimowy, reprezentacje (eliminacje, turnieje, towarzyskie, U-19), CLJ U-19 i MMP U-19 w hali, MMP U-21 na plaży. Rozgrywek kobiet nie ma, bo postacie meczu 3D to mężczyźni.
+
+- `podlaczenie/rozgrywkiFP.ts` zamienia zapisany mecz na mecz do sceny. **Nic nie wraca do zapisu gry**: kadry liczą się na kopii, a dodane osoby istnieją tylko w oglądanym meczu.
+- `podlaczenie/rozstrzygniecie.ts` — dogrywka i karne. Futsal: 2 × 5 minut, bez przerwy na żądanie, faule akumulowane z drugiej połowy liczą się dalej (Futsal Laws 2025/26, 7.3, 10, 13.4). Plaża: 3 minuty (Beach Soccer Laws 2024/25, 10). Karne: pięć rzutów na zmianę, potem do pierwszej różnicy; strzelają też rezerwowi, nikt drugi raz przed innymi; ustawienie zawodników, bramkarza strzelających i sędziów z Przepisu 10.3. Superpuchar i MMP: po remisie od razu karne, tak jak w silniku gry.
+- Gole wpadają w tym okresie, w którym są zapisane. Gdy okazja nie przychodzi przez 50 sekund, drużyna dostaje rzut karny (MODEL; w teście około 6 na 100 goli).
+- Belka TV i tablica sceny mają zegar co do sekundy, w dogrywce napis „DOGRYWKA”, w serii „KARNE 3:2”. Plansza statystyk bierze liczby z boiska: posiadanie, strzały, celne, zablokowane, słupki i poprzeczki, rożne, faule, żółte i czerwone.
+- MODEL: podział goli na czas gry i dogrywkę (silnik zapisuje sumę); to, czy karny obronił bramkarz, czy piłka minęła bramkę; kadra Polski (najlepsi Polacy z lig gry); rywale z zagranicy i juniorzy (osoby wymyślone, w U-19 tylko osiemnastolatkowie). Bez źródła: miejsce Superpucharu futsalu oraz piłki Ligi Mistrzów futsalu i Euro Winners Cup, więc obiekt neutralny i piłka bez znaku PZPN.
+
+Test: `node narzedzia/test-rozgrywek.mjs --mecze=3` (bez obrazu, około minuty): wynik, dogrywka, każdy rzut karny, strzelcy, belka, statystyki i pełnoletność kadr. Podgląd na stronie: `#tylko=rozgrywki&dysc=futsal&szukaj=Puchar Polski&co=karne&nr=0`.
+
 ### Ekrany przed meczem, w przerwie i po meczu
 
 | Plik | Co robi |

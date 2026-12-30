@@ -52,7 +52,7 @@ Wszystko sprawdzone w Chromium z profilem iPhone'a. **Na prawdziwym telefonie: n
 Twarze prawdziwych osób (etap T) robi sesja grafiki.
 
 ## Punkty z listy gracza (same numery)
-**Zrobione** (obraz albo test): 2.7, 5.6, 6.1l, 35, 36, F1–F5, F8–F12, F14–F18, G1, G57, G95, G97, G99, G101, G105, G110–G118 (odliczanie sędziego na palcach i skutki w trzech silnikach), G120–G125, G130–G134, GP1, H25, HP1 (305 drużyn — 305 różnych hal), HP2 (105 drużyn — 105 aren), HP3, HP4, HP5, HP6 (podłogi składane do 4096 px, słabszy telefon 2048), NK1, style ruchu z DNA (`style-biegu.jpg`), SG1, SG3, W7, cień, głowa i siatka (`cien-glowa-siatka.jpg`), P1–P4, PI1, PL1, X93, X103, X104.
-**W toku** (kod jest, brakuje sprawdzenia albo części): 2.11, SG2, SG4, G98 (plaża), G129, X106.
+**Zrobione** (obraz albo test): 2.7, 5.6, 6.1l, 35, 36, F1–F6, F8–F12, F14–F18, G1, G57, G95, G97, G99, G101, G105, G110–G118 (odliczanie sędziego na palcach i skutki w trzech silnikach), G120–G125, G130–G134, GP1, H25, HP1 (305 drużyn — 305 różnych hal), HP2 (105 drużyn — 105 aren), HP3, HP4, HP5, HP6 (podłogi składane do 4096 px, słabszy telefon 2048), NK1, style ruchu z DNA (`style-biegu.jpg`), SG1, SG3, światło w cieniu (`swiatlo-w-cieniu-nr21.jpg`), głowa i siatka (`cien-glowa-siatka.jpg`), G48 (rożne, bloki, słupki, żółte, zegar co do sekundy), G98 (dotyk w hali i na plaży), P1–P4, PI1, PL1, X93, X103, X104.
+**W toku** (kod jest, brakuje sprawdzenia albo części): 2.11, FP1 i G55 (test zielony, brakuje zdjęć), SG2, SG4, G129, W7, X106.
 **Bez pomiaru na prawdziwym telefonie:** 1.6, 1.7c, G30, X94.
-**Do zrobienia:** F6, G42, G48, G49, G51, G55.
+**Do zrobienia:** G42, G49, G51.
