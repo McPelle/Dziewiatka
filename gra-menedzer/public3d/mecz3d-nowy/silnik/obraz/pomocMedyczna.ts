@@ -1,5 +1,6 @@
 // Lekarz i fizjoterapeuta na murawie przy kontuzjowanym (ruch: silnik/przerwy.ts). Te same osoby i ubiór co na ławce klubu; postacie powstają dopiero przy pierwszym urazie.
 import * as THREE from "three";
+import { wypalKsztaltBlisko, wypalKsztaltLod } from "../../../../src/ui/three/lodKsztalt";
 import { animuj, stworzPostac, type Postac } from "../../../../src/ui/three/zawodnik3d";
 import { gestStudia } from "../../../../src/ui/three/sedziowie3d";
 import { opcjePostaciSztabu, ubiorSztabuKlubu } from "../../../../src/ui/ubiorSztabu3d";
@@ -46,5 +47,5 @@ export class PomocMedyczna {
   }
   private nowa(rola: "lekarz" | "fizjo", sd: 0 | 1): Postac | null { try { const { o, ub, kl } = this.opis(rola, sd), p = stworzPostac(o); if (ub) ubierzOsobe(p, ub, this.s, kl); return this.gotowa(p); } catch { return null; } }
   /** Cień, torba, miejsce w scenie; niewidoczna, dopóki nikt jej nie woła. */
-  private gotowa(p: Postac): Postac { p.g.traverse((x) => { x.castShadow = true; }); p.g.visible = false; this.scena.add(p.g); const o = torbaMedyka(); o.visible = false; this.scena.add(o); this.torby.set(p, { o, u: 0, dol: false, x: 0, z: 0, a: 0, kol: 0, faza: 0 }); return p; }
+  private gotowa(p: Postac): Postac { p.g.traverse((x) => { x.castShadow = true; }); p.g.visible = false; wypalKsztaltLod(p.g); wypalKsztaltBlisko(p.g); this.scena.add(p.g); const o = torbaMedyka(); o.visible = false; this.scena.add(o); this.torby.set(p, { o, u: 0, dol: false, x: 0, z: 0, a: 0, kol: 0, faza: 0 }); return p; }
 }

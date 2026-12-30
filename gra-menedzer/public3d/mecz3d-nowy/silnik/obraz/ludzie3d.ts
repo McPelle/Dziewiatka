@@ -11,7 +11,7 @@ import type { MeczLive } from "../../../../src/engine/meczNaZywo";
 import type { StanGry } from "../../../../src/engine/types";
 import type { Czlowiek, Ludzie } from "../ludzie";
 import type { Przerwy } from "../przerwy";
-import { ustawLodSceny } from "../../../../src/ui/three/lodKsztalt";
+import { ustawLodSceny, wypalKsztaltBlisko, wypalKsztaltLod } from "../../../../src/ui/three/lodKsztalt";
 import { ciecie, dlonie, klipNaGore, poCieciu, policzPoze, rozmiarPilki } from "./cialo3d";
 import { kontakty, type Nawierzchnia } from "./kontaktyPodloza";
 import { Figura, otoczenie, zywi, type OsobyPieczone } from "./pieczone";
@@ -93,5 +93,5 @@ export class Ludzie3D {
     const id = kId === s.mojKlub ? "trener-moj" : `trener-${kId}`; let ub: ReturnType<typeof ubiorSztabuKlubu> | null = null; try { ub = kl ? ubiorSztabuKlubu(s, kl, "trener", id, { data: this.data }) : null; } catch { /* bez ubioru klubu */ }
     return { kl, ub, o: { dna: dnaTreneraKlubu(s, kId), budowa: kId !== s.mojKlub && kl ? budowaTreneraKlubu(kl) : undefined, rola: "trener", osoba: id, koszulka: "#1d2536", spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: q.sd ? 44 : 21, model: true, cywil: true, lekka: this.lekka, ...(ub ? opcjePostaciSztabu(ub, odziezKlubu(s, kl)) : {}) } as O };
   }
-  private gotowa(q: Czlowiek, p: Postac): Postac { if (q.rola === "trener" && p.rig) p.rig.maniera = true; p.g.traverse((x) => { x.castShadow = q.rola === "trener"; }); p.g.userData.lodAkt ??= 0; p.g.visible = false; this.scena.add(p.g); return p; }
+  private gotowa(q: Czlowiek, p: Postac): Postac { if (q.rola === "trener" && p.rig) p.rig.maniera = true; p.g.traverse((x) => { x.castShadow = q.rola === "trener"; }); p.g.userData.lodAkt ??= 0; p.g.visible = false; wypalKsztaltLod(p.g); wypalKsztaltBlisko(p.g); /* kształt osoby wpisany w siatkę jak u zawodników: bez 81 kształtów na karcie */ this.scena.add(p.g); return p; }
 }
