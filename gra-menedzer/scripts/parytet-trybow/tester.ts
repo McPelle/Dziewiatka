@@ -2878,7 +2878,8 @@ async function sekcja2112Bledy() {
           G.sztab.n += lw.sztab.length;
           if (lw.marka !== stZ.producent) G.sztab.bl.push(`${mecz} · ${pn} · ${k0.nazwa}: odzież sztabu w marce ${lw.marka}`);
           const r = Math.min(...[stD.koszulka, stG.koszulka, st.dom.br.baza, st.gosc.br.baza, kS.baza].map((x) => roznica(lw.kolorSztabu.kolor, x)));
-          if (r < 120) G.sztab.bl.push(`${mecz} · ${pn} · ${k0.nazwa}: sztab ${lw.kolorSztabu.kolor} za bliski strojom na boisku (${r})`);
+          // 2.2.0 (894d1b9d, próg przyjęty przez koordynatora): ciemna odzież klubowa — co najmniej 140 od koszulki WŁASNEJ drużyny i 55 od pozostałych; każdy inny kolor nadal 120
+          if (r < 120 && !(r >= 55 && roznica(lw.kolorSztabu.kolor, stZ.koszulka) >= 140)) G.sztab.bl.push(`${mecz} · ${pn} · ${k0.nazwa}: sztab ${lw.kolorSztabu.kolor} za bliski strojom na boisku (${r})`);
           for (const o of lw.sztab) if (w.temp >= 20 && (o.ubior.czapka === "zimowa" || o.ubior.rekawiczki || o.ubior.szalik)) G.sztab.bl.push(`${mecz} · ${pn}: ${o.rola} w odzieży zimowej w ${w.temp}°C`);
         }
         // sędziowie: główny, dwaj asystenci, techniczny — ubiór z jednego generatora (engine/generatorUbioru/sedzia)
