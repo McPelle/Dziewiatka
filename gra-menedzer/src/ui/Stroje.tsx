@@ -24,6 +24,7 @@ import { rozgrywkiKlubu } from "../engine/generatorNaszywek";
 import type { Rozgrywki360 } from "./stroj360/typy";
 import { NAZWY_WARIANTOW, WARIANT_OPASKI, type WariantOpaski } from "./three/opaskaZnaki";
 import { StrojObraz3D } from "./obraz3d/StrojObraz3D";
+import { strojZawodnikaTeraz } from "./strojOsoby";
 
 export { uriHerbu };
 export { kity };
@@ -63,6 +64,13 @@ export function StrojZawodnika({ s, klub, numer, nazwisko, bramkarz }: { s: Stan
   // obraz z 3D (ta sama postać, cienie, tkanina) zamiast żywej sceny w profilu — obrót palcem w oknie 360° po dotknięciu
   return <StrojObraz3D komplety={komplety} kompakt szer={104} wys={156} numer={numer || undefined} nazwisko={nazwisko && smZ.nadruki.nazwiska ? (z ? napisNaKoszulce(z, { poziom: klub.poziom, zawszeNapis: true }) : nazwiskoNaKoszulce(nazwisko)) : undefined} herb={uriHerbu(klub)}
     sponsorzy={sponsorzyStroju(s, klub)} naszywki={smZ.projekt} zawodnik={z} poziom={klub.poziom} tytul={`${nazwisko ?? ""} — stroje ${klub.nazwa} ${sez}`} />;
+}
+
+/** PK85: junior akademii i zawodnik bez klubu też mają w profilu strój do obracania — ten sam co na portrecie (strojOsoby): akademia klubu bez numeru i nazwiska albo losowy neutralny strój treningowy. */
+export function StrojBezNumeru({ s, z }: { s: StanGry; z: Zawodnik }) {
+  const o = strojZawodnikaTeraz(s, z.klubId ? z : { ...z, wiek: Math.min(z.wiek, 34) }); // weteran na portrecie jest w cywilnym — tu zawsze strój piłkarski
+  return <StrojObraz3D komplety={[{ etykieta: o.rodzaj === "akademia" ? "Akademia" : "Treningowy", kit: o.kit, numer: 0, bramkarz: z.poz === "BR" }]} kompakt szer={104} wys={156} sponsorzy={o.sponsor ? { piers: o.sponsor } as SponsorzyStroju : undefined}
+    herb={o.klubStroju ? uriHerbu(o.klubStroju) : undefined} zawodnik={z} poziom={o.klubStroju?.poziom} tytul={`${z.nazwisko} — ${o.opis}`} />;
 }
 
 /** Zawodnicy klubu do zdjęć strojów: kapitan (albo „dziesiątka”, albo pierwszy z pola) i pierwszy bramkarz (najlepiej z „jedynką”). */

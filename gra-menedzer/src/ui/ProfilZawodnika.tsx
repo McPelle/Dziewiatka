@@ -50,7 +50,7 @@ import { narodowoscKraju } from "../data/narodowosci";
 import { barwyKlubu } from "./barwy";
 import { EdytorZawodnika } from "./EdytorZawodnika";
 import { Rozmowa } from "./leniwe/trojwymiar"; // rozmowa 3D ładowana przy pierwszym otwarciu
-import { StrojZawodnika } from "./Stroje";
+import { StrojBezNumeru, StrojZawodnika } from "./Stroje";
 import { Twarz, TwarzZawodnika } from "./Twarz";
 import { klubPoNazwie, pierwszaDruzyna } from "./strojOsoby";
 import { kity } from "./strojeDane";
@@ -322,9 +322,9 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                     })()}
                   </View>
                 </View>
-                {z.klubId && s.kluby[z.klubId] && !(s.kluby[z.klubId].juniorzy ?? []).includes(z.id) && ( // junior akademii: bez numeru i kompletu meczowego (gra w stroju akademii)
+                {z.klubId && s.kluby[z.klubId] && !(s.kluby[z.klubId].juniorzy ?? []).includes(z.id) ? ( // junior akademii: bez numeru i kompletu meczowego (gra w stroju akademii)
                   <StrojZawodnika s={s} klub={s.kluby[z.klubId]} numer={z.numer} nazwisko={z.nazwisko} bramkarz={z.poz === "BR"} />
-                )}
+                ) : <StrojBezNumeru s={s} z={z} />}
                 </View>
                 <View style={{ marginTop: 10, paddingTop: 8, borderTopWidth: 1, borderTopColor: K.linia }}>
                   <Text style={[st.maly, { marginTop: 0 }]}>
