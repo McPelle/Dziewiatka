@@ -6,4 +6,7 @@ const m = new THREE.MeshStandardMaterial({ color: "#ff0000", map: t }); m.name =
 const k = klonMaterialu(m); ok(ile === 0, "tekstura nie jest zamieniana na tekst"); ok(k !== m && k.name === "Skora" && k.map === t && k.color.equals(m.color), "wygląd kopii jak oryginału");
 ok(k.userData.tatuaze === true && k.userData.wzorRzut.tex === t, "znaczniki i tekstura w kopii"); k.userData.twarz = 1; ok(m.userData.twarz === undefined && m.userData.tatuaze === true, "kopia nie zmienia oryginału");
 const z = fs.readFileSync("src/ui/three/twarzModelu.ts", "utf8"); ok(!/\b(m|src)\.clone\(\) as THREE\.MeshStandardMaterial/.test(z), "twarz korzysta z taniej kopii");
+// zbiorczy plik three (Addons.js) wciąga fizykę z adresu https — gra się nie buduje
+const zle: string[] = []; const idz = (d: string) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = d + "/" + e.name; if (e.isDirectory()) idz(f); else if (/\.tsx?$/.test(e.name) && /from "three\/(examples\/jsm|addons)\/Addons/.test(fs.readFileSync(f, "utf8"))) zle.push(f); } };
+idz("src"); ok(!zle.length, "żaden plik nie wczytuje zbiorczego Addons.js" + (zle.length ? ": " + zle.join(", ") : ""));
 console.log(bl ? `BŁĘDY: ${bl}` : "OK"); process.exit(bl ? 1 : 0);
