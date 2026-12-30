@@ -11,7 +11,8 @@ import type { Polecenie, Wejscie } from "../wejscie";
 import { krokGracza, planGracza } from "./gracz";
 import { krokPilki, PIASEK } from "./fizyka";
 import { bramkarz, cyklKroku, czasDo, klad, kontakty, MP, odbior, prowadz, slizgTrafia, uderz, wslizg, zamach, zwod } from "./mechanika";
-import { decyzja, dokad, planStrzalu, radosc, ruch, szansa, ustawienie, wykonawca, wyrzut, zagranie, zPierwszej } from "./si";
+import { krokPomocy } from "../polecenia";
+import { decyzja, dokad, naciska, planStrzalu, radosc, ruch, szansa, ustawienie, wykonawca, wyrzut, zagranie, zPierwszej } from "./si";
 
 export const PRZEPISY_PLAZY = { okresy: 3, minut: 12, sekundy: 4, odleglosc: 5, oslabienie: 120 } as const;
 export interface OpcjePlazy { ziarno: number; minuty: number; poziom: number; /** wiatr [m/s] wzdłuż i w poprzek boiska; brak — lekka bryza z losu */ wiatr?: P2 }
@@ -42,6 +43,7 @@ export class GraPlazy extends StanMeczu {
     if (this.n % 5 === 2) for (const D of this.dr) ruch(this, D); const leci = gra && !this.wl && !this.trzyma; if (this.n % 5 === 2 || (leci && predkosc(this.b) > 6)) for (const D of this.dr) { const b = this.bramkarz(D.sd); if (b && !this.steruje(b)) bramkarz(this, b); }
     if (gra && this.wl && this.zRozpoczecia === this.wl.id && !this.wl.a && this.t - this.tKop < 1.6) { const z = this.wl; this.zRozpoczecia = null; this.licz("~strzał z rozpoczęcia"); this.kopnij(z, { ...planStrzalu(this, z, HX), typ: "strzal", styl: "podbicie", sila: 0.95 }); } if (gra && this.wl && !this.steruje(this.wl) && !this.wl.a && this.n % 3 === 0) decyzja(this, this.wl);
     if (leci && !this.trzyma) { const a = this.adresat; if (a && !this.steruje(a) && !a.br && a.stun <= 0 && a.zam && a.zam.nr === this.nrDotk && a.zam.co !== "przyjecie" && this.n % 5 !== 2) ruch(this, this.dr[a.sd]); } // przewrotka i wolej wymagają trafienia w chwilę: odbiorca liczy tor co klatkę
+    if (this.pomocO) krokPomocy(this, (z, o) => naciska(this, this.dr[z.sd], z, o, true));
     for (const z of this.zaw) if (!z.poza) this.ruszCialo(z, dt, gra); if (this.faza !== "wznowienie") for (const s of zderzenia(this.zaw.filter((z) => !z.poza && z.a?.r !== "upadek" && z.a?.r !== "wslizg").map((z) => z.c), dt, PIASEK.ruch.promien, 2)) if (this.t - (this.starcia.get(s.a + s.b) ?? -9) > 0.8) { this.starcia.set(s.a + s.b, this.t); this.zd.push({ r: "starcie", s }); }
     if (gra && this.trzyma?.br && this.trzyma.trzymaOd > PRZEPISY_PLAZY.sekundy && !this.trzyma.a) { const z = this.trzyma; this.zd.push({ r: "osiem", kto: z }, { r: "gwizdek" }); this.przerwa("wolny", (1 - z.sd) as Strona, znak(z.c.p[0]) * (HX - POLE_KARNE), kl(z.c.p[1], -BZ, BZ), 1.4); }
     if (this.faza === "stop" && this.nast) this.podsun(); this.krokPilki(dt); if (this.faza === "gra") this.zasady(); else if (this.faza === "stop" && this.nast && this.tFazy > this.nast.czas) this.ustaw(); else if (this.faza === "wznowienie") this.czekaj();

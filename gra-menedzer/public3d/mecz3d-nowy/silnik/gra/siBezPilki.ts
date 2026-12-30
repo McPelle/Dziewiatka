@@ -136,7 +136,7 @@ function blokiWslizgiem(g: Gra, D: Dru) {
     if (g.los.szansa(0.14 + 0.2 * um(z.u.odb) + 0.12 * um(z.u.agr))) { g.wslizgBlok(z, bx + (cx / n) * (w + 0.3), bz + (cz / n) * (w + 0.3)); return; } }
 }
 /** Doskok: dobieg od strony własnej bramki, ustawienie na dystans, odbiór gdy piłka jest odsłonięta. */
-function doskok(g: Gra, D: Dru, z: Zaw, o: Zaw, ostro: boolean) {
+export function doskok(g: Gra, D: Dru, z: Zaw, o: Zaw, ostro: boolean) {
   const k = D.kier, c = z.c, od = g.odl(z, o.c.p[0], o.c.p[1]), ux = -HX * k - o.c.p[0], uz = -o.c.p[1] * 0.75, n = H(ux, uz) || 1, gracz = g.czl === D.sd, I = gracz ? 0.75 : lin(0.55, 1, g.o.poziom), wPolu = g.wPolu(o.c.p[0], o.c.p[1], D.sd);
   if (gracz && !g.tylko && g.reczny && g.ster && g.ster !== z && g.odl(g.ster, o.c.p[0], o.c.p[1]) < 8 && !wPolu) { g.idz(z, o.c.p[0] + (ux / n) * 4.5, o.c.p[1] + (uz / n) * 4.5); return; } // gracz sam pressuje — kolega asekuruje
   if (!ostro) { g.idz(z, o.c.p[0] + (ux / n) * 6.5, o.c.p[1] + (uz / n) * 6.5); return; }

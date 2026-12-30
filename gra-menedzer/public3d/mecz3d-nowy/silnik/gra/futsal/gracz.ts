@@ -3,6 +3,7 @@
 // miejsce przed kolegą; strzał: lekko wewnętrzną, mocniej podbiciem, pod naciskiem szpicem (siła = pasek, za mocno idzie nad bramkę).
 // Obrona: PRESSING biegnie między rywala a bramkę i sam dziobie piłkę, WŚLIZG — blok w torze strzału albo wejście po piłkę (nieudane to faul, a szósty w połowie
 // daje rzut z 10 m). Wznowienia: 4 sekundy na decyzję, potem gra zespół. Bramkarz z piłką w rękach rzuca tam, gdzie pokazuje gałka.
+import { CZAS_WYJSCIA, podwoj } from "../polecenia";
 import { obrocKu } from "../../../../../src/ui/mecz3d/rdzen/ciala";
 import { BY, BZ, H, HX, HZ, kl, lin, rampa, znak, type P2, type Strona } from "../model";
 import { tempoGalki, type Polecenie, type Wejscie } from "../wejscie";
@@ -33,7 +34,7 @@ export function krokGracza(g: GraHali, we: Wejscie, dt: number) {
   else if (g.adresat === z && !z.a && g.faza === "gra" && g.b.p[1] < 0.75) { const s = g.spotkanie(z); if (s.t > 0.07 && s.t < 0.24 && s.d < 0.75) { g.bufor = null; zagraj(g, z, b.akcja, we, true, s.t); } } // z pierwszej piłki: zamach zaczyna się, zanim piłka dojdzie
 }
 function polecenie(g: GraHali, z: Zaw, p: Polecenie, we: Wejscie) {
-  const o = g.wl, br = g.bramkarz(z.sd); if (p.b === "zmiana") return zmien(g, z);
+  const o = g.wl, br = g.bramkarz(z.sd); if (p.b === "zmiana") return zmien(g, z); if (p.b === "podwojenie") return void podwoj(g, z); if (p.b === "wyjscie") { g.wyjscieDo[z.sd] = g.t + CZAS_WYJSCIA; return; }
   if (p.b === "zwod") { if (o === z) { const s = we.x * -z.c.h[1] + we.z * z.c.h[0]; zwod(g, z, (Math.abs(s) > 0.2 ? znak(s) : g.los.n() < 0.5 ? -1 : 1) as 1 | -1); } return; }
   if (p.b === "wslizg") { if (g.faza !== "gra" || (o && o.sd === z.sd)) return; const a = o?.a; if (a?.r === "kop" && !a.zrobione && a.plan) { const x = a.plan.cel[0] - g.b.p[0], y = a.plan.cel[2] - g.b.p[2], n = H(x, y) || 1, L = kl(((z.c.p[0] - g.b.p[0]) * x + (z.c.p[1] - g.b.p[2]) * y) / n + 0.2, 0.6, 4); klad(g, z, g.b.p[0] + (x / n) * L, g.b.p[2] + (y / n) * L); } else wslizg(g, z); return; }
   if (p.b === "oslona") { if (o === z) { const r = g.najblizszy(z.c.p[0], z.c.p[1], (1 - z.sd) as Strona, null, false).z; if (r) { const x = z.c.p[0] - r.c.p[0], y = z.c.p[1] - r.c.p[1], n = H(x, y) || 1; g.idz(z, z.c.p[0] + (x / n) * 1.5, z.c.p[1] + (y / n) * 1.5, 1.4, 1); } } return; } // plecami do rywala, piłka pod podeszwą po drugiej stronie

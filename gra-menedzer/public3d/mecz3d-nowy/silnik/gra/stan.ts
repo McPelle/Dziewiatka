@@ -79,6 +79,7 @@ export abstract class StanMeczu {
   odl(z: Zaw, x: number, y: number) { return H(z.c.p[0] - x, z.c.p[1] - y); }
   najblizszy(x: number, y: number, sd: Strona, bez?: Zaw | null, zBr = true): { z: Zaw | null; d: number } { let n: Zaw | null = null, d = 1e9; for (const z of this.dr[sd].z) { if (z.poza || z === bez || (!zBr && z.br)) continue; const q = this.odl(z, x, y); if (q < d) { d = q; n = z; } } return { z: n, d }; }
   wolny(z: Zaw) { return !z.poza && z.stun <= 0 && !z.a; }
+  /** przycisk PODWOJENIE: kto pomaga i do kiedy; przycisk WYJŚCIE: do kiedy bramkarz tej strony idzie do piłki (gra/polecenia.ts) */ pomocO: { z: Zaw; do: number } | null = null; wyjscieDo: [number, number] = [0, 0];
   steruje(z: Zaw) { return this.reczny && z === this.ster; }
   /** zawodnik wybrany przez gracza — także w trakcie odbioru, gdy gałka chwilowo go nie prowadzi */ palec(z: Zaw) { return this.czl === z.sd && z === this.ster; }
   licz(k: string) { (this.rodzaje[k] ??= [0, 0, 0])[0]++; }

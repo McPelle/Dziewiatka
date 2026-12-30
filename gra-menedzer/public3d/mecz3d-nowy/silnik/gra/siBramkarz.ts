@@ -1,5 +1,6 @@
 // Bramkarz: ustawienie na dwusiecznej, reakcja i rzut w granicach fizyki (czas reakcji, krok, zasięg rąk), wyjścia do dośrodkowań
 // i sam na sam, chwyt albo odbicie, wprowadzenie piłki (Przepis 12: najwyżej 8 s w rękach).
+import { wyjscieBramkarza } from "./polecenia";
 import type { Gra, Zaw } from "./gra";
 import { doPilki } from "./siBezPilki";
 import { wprowadzenie } from "./siPilka";
@@ -31,6 +32,7 @@ export function ruchBramkarza(g: Gra, z: Zaw, dt: number) {
       if (Math.abs(dz) > 0.45 && (t < 0.44 || (potrz > vR * 0.92 && t < 0.62))) { z.a = { r: "parada", t: 0, koniec: 0.95, s: znak(dz) as 1 | -1, y: tr.y, v: kl(potrz, 0.6, vR), tk: t, przerzut: tr.y > 1.6 && Math.abs(dz) < 1.5 }; c.h = [k, 0]; g.zd.push({ r: "parada", kto: z }); return; }
       g.idz(z, c.p[0], cel, kl(Math.abs(dz) / Math.max(0.1, t), 0.6, 3.6), 1); return;
     } }
+  if (wyjscieBramkarza(g, z, 30, 1.7)) return; // przycisk WYJŚCIE
   const o = g.wl; if (!o && g.ost !== z && g.wPolu(z.prz.x, z.prz.z, z.sd)) { let ryw = 9; for (const q of g.dr[1 - z.sd].z) if (!q.poza) ryw = Math.min(ryw, q.prz.t); const wys = z.prz.y > 1.3, dal = Math.abs(z.prz.x - gx);
     if (wys && z.wyjscie?.[0] !== g.nrDotk) z.wyjscie = [g.nrDotk, dal < 8.5 && Math.abs(z.prz.z) < 9 && g.los.szansa(lin(0.25, 0.75, um(z.u.kom)) * rampa(9.5 - dal, 0, 3.5))]; // dośrodkowanie: tłok przed bramką, więc wychodzi tylko do pewnych piłek
     if (wys && z.wyjscie![1] && z.prz.t < 0.34 && g.odl(z, z.prz.x, z.prz.z) < 1.3 && ryw < z.prz.t + 0.35) { z.a = { r: "piastka", t: 0, kontakt: Math.max(0.05, z.prz.t), koniec: z.prz.t + 0.5, zrobione: false }; wyskok(z.c, z.u.skocz, kl((z.prz.y - z.wzrost / 100 - 0.25) * 6, 1.2, 3.2)); return; } /* w tłoku piąstkuje */ if (wys ? z.wyjscie![1] : z.prz.t < ryw - 0.3 + lin(0.05, 0.4, um(z.u.ekscen)) && dal < 15.5 && Math.abs(z.prz.z) < 18) { g.idz(z, z.prz.x, z.prz.z, 9.8, 1); return; } } // piłka za obronę

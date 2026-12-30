@@ -95,7 +95,7 @@ const boli = (r: Rig | undefined) => { const a = r?.jednorazowa && /^lezyBol/.te
 /** Cały ruch postaci na tę klatkę z danych silnika (na żywo albo z zapisu powtórki). Zwraca lot zawarty w klipie główki — do odjęcia od wysokości. */
 export function ruchZSilnika(p: Postac, ak: AkcjaObrazu | null, ob: ObrazCiala | null, v: number, dt: number, f: number, pilka: THREE.Vector3): number {
   const cie = !!ob && ciecie(p, v, ob.nrC ?? 0);
-  ustawStyl(p, v, dt, !!ak || !!ob?.gest || !!ob?.wRekach);
+  ustawStyl(p, v, dt, !!ak || !!ob?.gest || !!ob?.wRekach, ob?.zmecz ?? 0);
   const sl = !!ak && czySlizg(ak.poza); ustawSlizg(p.rig, sl ? ak!.poza : null, ak?.noga, ak?.t); if (ak) { p.poza = (sl ? "wslizg" : ak.poza) as Postac["poza"]; p.pozaT = Math.max(p.pozaT, Math.min(ak.zostalo, 0.6)); if (ak.kier) p.kierParady = ak.kier; if (ak.typStrzalu) p.g.userData.typStrzalu = ak.typStrzalu; if (ak.wysoka !== undefined) p.g.userData.paradaWysoka = ak.wysoka; if (ak.parada) p.g.userData.parada = ak.parada; }
   if (p.rig) lezenie(p, ak?.poza === "lezyBol"); chwytPilki(p, ak?.poza ?? (ob?.wRekach ? "chwyt" : undefined), pilka, ak ? !!ak.wReku && (ak.poza !== "aut" || (ak.za ?? 1) > 0) : !!ob?.wRekach, PILKA.r * 1.15, dt, ak?.poza === "bramkarzChwytKlatka" && ak.wysoka ? 1 - gladko(((-(ak.za ?? 0)) - 0.34) / 0.42) : 0);
   if (!ak && p.poza === "lezy") { p.poza = "stoi"; p.pozaT = 0; } // poza „leży” sama się nie kończyła: faulowany grał dalej na leżąco

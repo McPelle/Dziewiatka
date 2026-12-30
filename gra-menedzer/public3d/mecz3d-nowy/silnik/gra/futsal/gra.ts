@@ -12,7 +12,8 @@ import type { Polecenie, Wejscie } from "../wejscie";
 import { krokGracza, planGracza } from "./gracz";
 import { HALA, krokPilki } from "./fizyka";
 import { bramkarz, czasDo, klad, kontakty, MH, odbior, prowadz, slizgTrafia, uderz, wslizg, zamach, zwod } from "./mechanika";
-import { decyzja, dokad, lotny, radosc, ruch, szansa, ustawienie, wykonawca, wyrzut, zagranie, zPierwszej } from "./si";
+import { krokPomocy } from "../polecenia";
+import { decyzja, dokad, naciska, lotny, radosc, ruch, szansa, ustawienie, wykonawca, wyrzut, zagranie, zPierwszej } from "./si";
 
 export const PRZEPISY_HALI = { okresy: 2, minut: 20, sekundy: 4, odleglosc: 5, faule: 5, przedluzony: 10, oslabienie: 120 } as const;
 export interface OpcjeHali { ziarno: number; minuty: number; /** 0..1 — jak dobrze myśli SI rywala gracza */ poziom: number }
@@ -43,6 +44,7 @@ export class GraHali extends StanMeczu {
     for (const z of this.zaw) { if (z.poza) continue; z.cd -= dt; z.stun -= dt; z.tDec -= dt; z.dotk -= dt; if (z.bieg && this.t > z.bieg.do) z.bieg = null; if (this.wl === z || this.trzyma === z) z.trzymaOd += dt; else z.trzymaOd = 0; } this.reczny = false; this.pressing = this.czl !== null && !!we?.odbior; if (we && this.czl !== null && (gra || this.faza === "wznowienie")) krokGracza(this, we, dt);
     if (this.n % 5 === 2) for (const D of this.dr) ruch(this, D); const leci = gra && !this.wl && !this.trzyma && predkosc(this.b) > 6; if (this.n % 5 === 2 || leci) for (const D of this.dr) { const b = this.bramkarz(D.sd); if (b && !this.steruje(b) && lotny(this, D) !== b) bramkarz(this, b); }
     if (gra && this.wl && !this.steruje(this.wl) && !this.wl.a && this.n % 3 === 0) decyzja(this, this.wl);
+    if (this.pomocO) krokPomocy(this, (z, o) => naciska(this, this.dr[z.sd], z, o, true));
     for (const z of this.zaw) if (!z.poza) this.ruszCialo(z, dt, gra);
     if (this.faza !== "wznowienie") for (const s of zderzenia(this.zaw.filter((z) => !z.poza && z.a?.r !== "wslizg").map((z) => z.c), dt, HALA.ruch.promien, 2.2)) if (this.t - (this.starcia.get(s.a + s.b) ?? -9) > 0.7) { this.starcia.set(s.a + s.b, this.t); this.zd.push({ r: "starcie", s }); }
     if (gra && this.trzyma?.br && this.trzyma.trzymaOd > PRZEPISY_HALI.sekundy && !this.trzyma.a) { const z = this.trzyma; this.zd.push({ r: "osiem", kto: z }, { r: "gwizdek" }); this.przerwa("wolny", (1 - z.sd) as Strona, znak(z.c.p[0]) * (HX - POLE_KARNE), kl(z.c.p[1], -BZ, BZ), 1.2); } // 4 sekundy bramkarza: rzut wolny z linii pola karnego

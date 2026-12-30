@@ -1,6 +1,7 @@
 // MECHANIKA HALI (futsal): co zawodnik potrafi zrobić z piłką i bez niej na parkiecie. Podeszwa zatrzymuje i przestawia piłkę, zagrania są
 // krótkie, mocne i po ziemi, strzał szpicem nie potrzebuje zamachu, obrońca blokuje nogą przy strzelcu, bramkarz stoi 0,5–1 m przed linią
 // i broni na trzy sposoby: szpagatem, blokiem w przysiadzie (sam na sam) i rzutem na ręce. Liczby MH — MODEL strojony meczami (--dyscypliny).
+import { wyjscieBramkarza } from "../polecenia";
 import { predkosc, R, type StanPilki, type V3 } from "../../../../../src/ui/mecz3d/rdzen/pilka";
 import { wyskok } from "../../../../../src/ui/mecz3d/rdzen/ciala";
 import { BY, BZ, H, HX, HZ, KARNY, kl, lin, POLE_KARNE, POLE_KARNE_Z, rampa, um, znak, type P2, type Strona } from "../model";
@@ -146,6 +147,7 @@ export function bramkarz(g: GraHali, z: Zaw) {
       if (tr.y < (ad < 0.8 || t < 0.2 ? 0.85 : 0.56) && ad < 1.62) z.a = { r: "parada", t: 0, koniec: 0.32 + HALA.wstaje.nogi, s, y: tr.y, v: kl((ad - K.nogi * 0.72) / Math.max(0.08, t), 0, lin(K.krok[0], K.krok[1], um(z.u.zwin)) * pom), tk: t, noga: true, rodzaj: "nogi" };
       else z.a = { r: "parada", t: 0, koniec: 0.5 + HALA.wstaje.rzut, s, y: tr.y, v: kl((ad - K.rece * 0.7) / Math.max(0.08, t), 0.4, lin(K.rzut[0], K.rzut[1], um(z.u.ref * 0.6 + z.u.skocz * 0.4)) * pom), tk: t, przerzut: tr.y > 1.45 && ad < 0.8, rodzaj: "rzut" };
       c.h = [k, 0]; g.licz(`~obrona ${z.a.rodzaj}`); g.zd.push({ r: "parada", kto: z }); return; } }
+  if (wyjscieBramkarza(g, z, 12, 1.2)) return; // przycisk WYJŚCIE
   const o = g.wl; if (!o && g.wPolu(z.prz.x, z.prz.z, z.sd) && g.ost !== z && !(g.ost?.sd === z.sd && !g.mozeDoBr[z.sd])) { let ryw = 9; for (const q of g.dr[1 - z.sd].z) if (!q.poza) ryw = Math.min(ryw, q.prz.t); if (z.prz.t < ryw - 0.1 + 0.3 * um(z.u.ekscen)) { g.idz(z, z.prz.x, z.prz.z, 9, 1); return; } }
   if (o && o.sd !== z.sd) { const od = H(o.c.p[0] - gx, o.c.p[1]), dp = g.odl(z, b.p[0], b.p[2]), sam = od < 9 && g.na(z.sd).every((q) => q.br || H(q.c.p[0] - gx, q.c.p[1]) > od - 0.3 || g.odl(q, o.c.p[0], o.c.p[1]) > 2.2);
     if (sam || od < 4.5) { const kop = o.a?.r === "kop" && !o.a.zrobione && /strzal|techn|podc/.test(o.a.plan?.typ ?? ""); if (dp < 2.9 && kop && o.a!.r === "kop" && o.a!.kontakt - o.a!.t < 0.1) { const s = znak(b.p[2] - c.p[1] || los.g()) as 1 | -1; z.a = { r: "parada", t: 0, koniec: 0.4 + HALA.wstaje.krzyz, s, y: 0.5, v: 0.3, tk: 0.1, noga: true, rodzaj: "krzyz" }; c.h = [k, 0]; g.licz("~obrona krzyz"); g.zd.push({ r: "parada", kto: z }); return; } // zamach z bliska: przysiad z rozłożonymi rękami i nogami

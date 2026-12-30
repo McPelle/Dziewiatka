@@ -4,6 +4,7 @@ import type { Gra, Plan, TypZagrania, Zaw } from "./gra";
 import { doPilki } from "./siBezPilki";
 import { szansaDojscia, wprowadzenie } from "./siPilka";
 import { BZ, H, HX, HZ, kl, lin, podanieZiemia, rampa, znak, type Strona } from "./model";
+import { CZAS_WYJSCIA, podwoj } from "./polecenia";
 import { obrocKu } from "../../../../src/ui/mecz3d/rdzen/ciala";
 
 export { PROG_SPRINTU, tempoGalki, type Polecenie, type Wejscie } from "./wejscie";
@@ -32,7 +33,7 @@ export function krokGracza(g: Gra, we: Wejscie, dt: number) {
   else if (b && g.ster?.a?.r === "glowka" && !g.ster.a.zrobione && !g.ster.a.plan) { g.ster.a.plan = { typ: b.akcja.b === "strzal" ? "strzal" : "gora", cel: [HX * D.kier, 1, we.z * 3], sila: b.akcja.sila }; g.bufor = null; }
 }
 function polecenie(g: Gra, z: Zaw, p: Polecenie, we: Wejscie) {
-  const sd = z.sd, o = g.wl; if (p.b === "zmiana") return zmien(g); if (p.b === "zwod") { if (o === z) { const s = we.x * -z.c.h[1] + we.z * z.c.h[0]; g.zwod(z, (Math.abs(s) > 0.2 ? znak(s) : g.los.n() < 0.5 ? -1 : 1) as 1 | -1); } return; } if (p.b === "wslizg") { if (g.faza === "gra" && (!o || o.sd !== sd)) g.wslizg(z); return; } if (p.b === "oslona") { if (o === z) z.c.celV = Math.min(z.c.celV, 2); return; }
+  const sd = z.sd, o = g.wl; if (p.b === "zmiana") return zmien(g); if (p.b === "podwojenie") return void podwoj(g, z); if (p.b === "wyjscie") { g.wyjscieDo[sd] = g.t + CZAS_WYJSCIA; return; } if (p.b === "zwod") { if (o === z) { const s = we.x * -z.c.h[1] + we.z * z.c.h[0]; g.zwod(z, (Math.abs(s) > 0.2 ? znak(s) : g.los.n() < 0.5 ? -1 : 1) as 1 | -1); } return; } if (p.b === "wslizg") { if (g.faza === "gra" && (!o || o.sd !== sd)) g.wslizg(z); return; } if (p.b === "oslona") { if (o === z) z.c.celV = Math.min(z.c.celV, 2); return; }
   const moze = o === z || (g.trzyma === z && (g.faza === "wznowienie" ? g.wzn!.gotowy : z.trzymaOd > 0.35)) || (g.faza === "wznowienie" && g.wzn?.kto === z && g.wzn.gotowy);
   if (moze) { if (!z.a || z.a.r === "zwod") { if (z.a) z.a = null; wykonaj(g, z, p, we, false); } } else if (g.tylko && o && o.sd === sd && o !== z && p.b !== "strzal" && !o.a) { g.zd.push({ r: "wola", kto: z }); if (szansaDojscia(g, sd, o.c.p[0], o.c.p[1], z.c.p[0], z.c.p[1], g.odl(z, o.c.p[0], o.c.p[1]) / 12) > 0.45) g.kopnij(o, { typ: p.b === "prostopadle" ? "prostopadle" : g.odl(z, o.c.p[0], o.c.p[1]) > 26 ? "gora" : "podanie", cel: p.b === "prostopadle" ? [kl(z.c.p[0] + g.dr[sd].kier * 11, -HX + 3, HX - 3), 0.11, z.c.p[1]] : [z.c.p[0], 0.11, z.c.p[1]], odbiorca: z.id, sila: 0.4 }); } // „podaj!” w karierze zawodnika
   else if (g.faza === "gra") g.bufor = { akcja: p, do: g.t + 1.1 };

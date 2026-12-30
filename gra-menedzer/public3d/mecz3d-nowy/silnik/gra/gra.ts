@@ -1,11 +1,12 @@
 // Nowy silnik meczu: stan i przebieg gry. Wynik powstaje na boisku — z fizyki piłki i ciał (rdzeń projektu), umiejętności, decyzji SI
 // i poleceń gracza. Bez grafiki i bez domknięć w stanie (zapis w trakcie meczu = zwykły JSON). Przepisy: IFAB 2026/27.
 // Decyzje: siBezPilki.ts (ustawienie, krycie, pressing), siPilka.ts (zawodnik z piłką), siBramkarz.ts, gracz.ts (sterowanie).
+import { krokPomocy } from "./polecenia";
 import { kolizje, krokCiala, obrocKu, wyskok } from "../../../../src/ui/mecz3d/rdzen/ciala";
 import { celuj, kopia, krokPilki, nowaPilka, predkosc, R, type V3, type WarunkiLotu } from "../../../../src/ui/mecz3d/rdzen/pilka";
 import { G as GRAW, nawierzchnia } from "../../../../src/ui/mecz3d/rdzen/stale";
 import { BY, BZ, bladZagrania, czasDo, czasGora, H, HX, HZ, KARNY, kl, KOLO, lin, Los, podanieZiemia, POLE_KARNE, POLE_KARNE_Z, rampa, STROJ, STYL_ZWYKLY, um, xG, znak, type Cialo, type P2, type Strona, type Styl, type Umiejetnosci } from "./model";
-import { ruchBezPilki } from "./siBezPilki";
+import { doskok, ruchBezPilki } from "./siBezPilki";
 import { decyzjaZPilka, kierunekPrzyjecia, wykonawcaSfg, zagranieWznowienia, zPierwszej } from "./siPilka";
 import { ruchBramkarza, rekceBramkarza } from "./siBramkarz";
 import { krokGracza, type Wejscie } from "./gracz";
@@ -43,6 +44,7 @@ export class Gra extends StanMeczu {
     for (const z of this.zaw) { if (z.poza) continue; z.cd -= dt; z.stun -= dt; z.tDec -= dt; z.dotk -= dt; if (z.bieg && this.t > z.bieg.do) z.bieg = null; if (this.wl === z || this.trzyma === z) z.trzymaOd += dt; else z.trzymaOd = 0; }
     this.reczny = false; this.pressing = this.czl !== null && !!we?.odbior; if (this.czl !== null && we) krokGracza(this, we, dt);
     if (this.n % 6 === 3) { for (const D of this.dr) ruchBezPilki(this, D); } if (this.n % 6 === 3 || (gra && this.n % 2 && !this.wl && !this.trzyma && predkosc(this.b) > 7)) for (const D of this.dr) { const b = this.bramkarz(D.sd); if (b && !this.steruje(b)) ruchBramkarza(this, b, 0.1); } // przy strzale bramkarz reaguje co klatkę
+    if (this.pomocO) krokPomocy(this, (z, o) => doskok(this, this.dr[z.sd], z, o, true));
     if (gra && this.wl && !this.steruje(this.wl) && !this.wl.a && this.n % 3 === 0) decyzjaZPilka(this, this.wl);
     for (const z of this.zaw) if (!z.poza) { if (z.a) this.krokAkcji(z, dt); const ak = this.aktorzy.size && !z.a ? this.aktorzy.get(z.id) : undefined; if (ak) { z.c.cel = [ak.x, ak.y]; z.c.celV = H(ak.x - z.c.p[0], ak.y - z.c.p[1]) < 0.35 ? 0 : ak.v; z.pil = 0.2; } const zm = z.c.zmecz, st = this.steruje(z), a0 = z.c.aMax, b0 = z.c.aBok, sam = z.a && /^(wslizg|parada|upadek)$/.test(z.a.r); if (st) { z.c.aMax *= 1.35; z.c.aBok *= 1.3; } const cel0 = z.c.cel, v0 = z.c.celV; if (gra && z === this.wl && !z.a) this.torPrzyPilce(z); else if (!z.a && !st) this.omin(z); if (sam) { krokCiala(z.c, dt); zerujRuch(z); } else krokRuchu(z, dt, z.a?.r === "zwod" ? 1 : z.pil, st); z.c.cel = cel0; z.c.celV = v0; z.c.aMax = a0; z.c.aBok = b0; { const v = H(z.c.v[0], z.c.v[1]), f = (v * dt) / dlKroku(v, z.wzrost); z.fk = (z.fk + f) % 1; z.fD -= f; z.tD += dt; } /* sterowany palcem reaguje żywiej */ if (z.c.zmecz > zm) z.c.zmecz = Math.min(1, zm + (z.c.zmecz - zm) * Math.min(12, this.skala * 0.8)); this.twarz(z, dt); z.c.p[0] = kl(z.c.p[0], -HX - 5, HX + 5); z.c.p[1] = kl(z.c.p[1], -HZ - 4, HZ + 4); }
     if (this.faza !== "wznowienie") { const l = this.zaw.filter((z) => !z.poza && z.a?.r !== "wslizg").map((z) => z.c), P = this.przedZ; l.forEach((c, i) => { P[i * 2] = c.v[0]; P[i * 2 + 1] = c.v[1]; }); for (const s of kolizje(l, dt)) if (s.dv > 2.4) this.zd.push({ r: "starcie", s });

@@ -4,11 +4,12 @@
 import * as THREE from "three";
 import { swiatloMeczu as swiatloGry, type OpcjeSwiatla, type RodzajObrazu, type SwiatloMeczu } from "../../../../src/ui/mecz3d/swiatloMeczu";
 
-const ODBITE: Record<RodzajObrazu, [number, number, number]> = { dzien: [0.56, 0.58, 0.47], zlota: [0.48, 0.45, 0.36], noc: [0.16, 0.17, 0.14], snieg: [0.42, 0.44, 0.47], deszcz: [0.13, 0.14, 0.13], mgla: [0.12, 0.13, 0.12], futsal: [0.1, 0.09, 0.075], plaza: [0.74, 0.68, 0.55] };
+const ODBITE: Record<RodzajObrazu, [number, number, number]> = { dzien: [0.56, 0.58, 0.47], zlota: [0.48, 0.45, 0.36], noc: [0.16, 0.17, 0.14], snieg: [0.42, 0.44, 0.47], deszcz: [0.13, 0.14, 0.13], mgla: [0.12, 0.13, 0.12], futsal: [0, 0, 0], plaza: [0.74, 0.68, 0.55] };
 const uOdbite = { value: new THREE.Color(0, 0, 0) }, zrobione = new WeakSet<THREE.Material>();
 /** Światła meczu z gry + światło odbite, włączone tylko na czas rysowania tej sceny. */
 export function swiatloMeczu(scena: THREE.Scene, renderer: { toneMappingExposure: number }, o: OpcjeSwiatla): SwiatloMeczu {
-  const w = swiatloGry(scena, renderer, o), c = ODBITE[w.rodzaj], przed = scena.onBeforeRender, po = scena.onAfterRender;
+  const w = swiatloGry(scena, renderer, o), c = ODBITE[w.rodzaj]; if (w.rodzaj === "futsal") { w.sw.hemi.intensity = 0.62; w.sw.hemi.color.set(0xcfd8e2); w.sw.hemi.groundColor.set(0xe2bd92); } /* hala: jasny parkiet oddaje ok. 40% światła opraw na ściany, dach i ludzi (dotąd ściany były prawie czarne) — MODEL */
+  const przed = scena.onBeforeRender, po = scena.onAfterRender;
   scena.onBeforeRender = function (this: THREE.Object3D, ...a) { uOdbite.value.setRGB(c[0], c[1], c[2]); przed.apply(this, a); }; scena.onAfterRender = function (this: THREE.Object3D, ...a) { uOdbite.value.setRGB(0, 0, 0); po.apply(this, a); };
   if (typeof window !== "undefined") (window as unknown as { __odbite?: number[] }).__odbite = c; return w;
 }

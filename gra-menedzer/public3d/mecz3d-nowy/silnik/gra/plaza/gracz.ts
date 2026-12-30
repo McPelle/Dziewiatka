@@ -1,6 +1,7 @@
 // STEROWANIE PALCEM NA PLAŻY — te same przyciski, prostszy zestaw i własne zasady: na nierównym piasku gra się w powietrzu. Podanie na kilka metrów idzie dołem, dalsze
 // samo leci na klatkę; „górą” — na głowę albo pod przewrotkę. STRZAŁ do lecącej piłki: tyłem do bramki przewrotka, przodem wolej; do leżącej — z piasku.
 // ZWÓD bez gałki podbija piłkę do góry (potem wolej). Obrona: PRESSING i WŚLIZG jak w hali. Wolny bije sfaulowany, bez muru. Bramkarz rzuca, gdzie pokazuje gałka.
+import { CZAS_WYJSCIA, podwoj } from "../polecenia";
 import { obrocKu } from "../../../../../src/ui/mecz3d/rdzen/ciala";
 import { BY, BZ, H, HX, HZ, kl, lin, rampa, znak, type P2, type Strona } from "../model";
 import { tempoGalki, type Polecenie, type Wejscie } from "../wejscie";
@@ -34,7 +35,7 @@ export function krokGracza(g: GraPlazy, we: Wejscie, dt: number) {
 /** Strzał z powietrza: kierunek i wysokość z gałki i paska, reszta (chwila i miejsce uderzenia) z lotu piłki. */
 function celuj(g: GraPlazy, pl: Plan, z: Zaw, p: Polecenie, we: Pick<Wejscie, "x" | "z">) { const q = planGracza(g, z, p, we); if (q && q.typ === "strzal") { pl.cel = [...q.cel]; pl.sila = kl(pl.sila * 0.4 + q.sila * 0.6, 0.3, 1); } }
 function polecenie(g: GraPlazy, z: Zaw, p: Polecenie, we: Wejscie) {
-  const o = g.wl, br = g.bramkarz(z.sd), m = H(we.x, we.z); if (p.b === "zmiana") return zmien(g, z);
+  const o = g.wl, br = g.bramkarz(z.sd), m = H(we.x, we.z); if (p.b === "zmiana") return zmien(g, z); if (p.b === "podwojenie") return void podwoj(g, z); if (p.b === "wyjscie") { g.wyjscieDo[z.sd] = g.t + CZAS_WYJSCIA; return; }
   if (p.b === "zwod") { if (o !== z) return; if (m < 0.2 && !z.niesie && g.b.p[1] < 0.35) return podnies(g, z); const s = we.x * -z.c.h[1] + we.z * z.c.h[0]; zwod(g, z, (Math.abs(s) > 0.2 ? znak(s) : g.los.n() < 0.5 ? -1 : 1) as 1 | -1); return; }
   if (p.b === "wslizg") { if (g.faza !== "gra" || (o && o.sd === z.sd)) return; const a = o?.a; if (a?.r === "kop" && !a.zrobione && a.plan && a.plan.styl !== "przewrotka") { const x = a.plan.cel[0] - g.b.p[0], y = a.plan.cel[2] - g.b.p[2], n = H(x, y) || 1, L = kl(((z.c.p[0] - g.b.p[0]) * x + (z.c.p[1] - g.b.p[2]) * y) / n + 0.2, 0.6, 3.5); klad(g, z, g.b.p[0] + (x / n) * L, g.b.p[2] + (y / n) * L); } else wslizg(g, z); return; }
   if (p.b === "oslona") { if (o === z) { const r = g.najblizszy(z.c.p[0], z.c.p[1], (1 - z.sd) as Strona, null, false).z; if (r) { const x = z.c.p[0] - r.c.p[0], y = z.c.p[1] - r.c.p[1], n = H(x, y) || 1; g.idz(z, z.c.p[0] + (x / n) * 1.5, z.c.p[1] + (y / n) * 1.5, 1.1, 1); } } return; }

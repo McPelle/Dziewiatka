@@ -52,7 +52,7 @@ const procX = (x: number) => kl((x / (2 * HX) + 0.5) * 100, 0, 100), procY = (z:
 type DoZapisu = { r: string; sd: Strona; kto?: string; asysta?: string; x: number; z: number; xg?: number; dg?: number; celny?: boolean; kartka?: "zolta" | "czerwona"; typ?: ScenGol["typ"]; glowa?: boolean; karny?: boolean };
 
 /** Przyciski ekranu → polecenia silnika. */
-const PRZYCISKI: Record<string, Polecenie["b"]> = { podanieZiemia: "podanie", podanieGora: "gora", prostopadle: "prostopadle", strzal: "strzal", zwod: "zwod", wslizg: "wslizg", oslona: "oslona", zmiana: "zmiana" };
+const PRZYCISKI: Record<string, Polecenie["b"]> = { podanieZiemia: "podanie", podanieGora: "gora", prostopadle: "prostopadle", strzal: "strzal", zwod: "zwod", wslizg: "wslizg", oslona: "oslona", zmiana: "zmiana", podwojenie: "podwojenie", wyjscieBr: "wyjscie" };
 export class OdgrywaczGra implements Boisko {
   readonly silnik2 = true as const; /** silnik tej dyscypliny: 11 × 11, hala albo plaża (gra/silniki.ts) */ readonly g: StanMeczu;
   readonly ciala = new Map<string, Cialo>(); readonly sedziowie = new Map<string, Cialo>(); readonly intencjeSedziow = new Map<string, IntencjaSedziego>(); varSedziow: StanVar | undefined; readonly wolaPilke = new Map<string, number>(); readonly zeszli: Cialo[] = [];
@@ -182,7 +182,7 @@ export class OdgrywaczGra implements Boisko {
 
   // ——— sterowanie ———
   zmienSterowanego() { this.pol.push({ b: "zmiana", sila: 1 }); }
-  akcjaGracza(a: string, sila = 1) { if (PRZYCISKI[a]) this.pol.push({ b: PRZYCISKI[a], sila }); else if (a === "pressing" || a === "odbior" || a === "podwojenie") this.odbiorDo = this.t + 0.8 + 1.2 * sila; }
+  akcjaGracza(a: string, sila = 1) { if (PRZYCISKI[a]) this.pol.push({ b: PRZYCISKI[a], sila }); else if (a === "pressing" || a === "odbior") this.odbiorDo = this.t + 0.8 + 1.2 * sila; }
 
   /** Gałka w układzie boiska; przy karnym i wolnym z bliska kamera stoi za strzelcem, więc gałka działa względem ekranu. */
   private galka(): { x: number; z: number } { const w = this.g.wzn, za = this.ujecieSfg() && w && w.typ !== "rozny" && this.t < this.sfgDo ? this.g.dr[w.sd].kier * this.f : 0; return { x: za ? -this.joy[1] * za : this.joy[0], z: za ? this.joy[0] * za : this.joy[1] }; }
