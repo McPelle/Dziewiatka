@@ -8,6 +8,7 @@
 // i ciemna, złota dla byłych mistrzów; el. MŚ 2026 — logo MŚ w podwójnej ramce („box within box”); FIFA „Football Unites the World”
 // — okrągła niebieska odznaka kampanii (el. MŚ poza UEFA, MŚ). Pozostałe — styl organizatora (barwy, puchar), bez kopiowania plików.
 import type { ReprRodzaj } from "../generatorNaszywek/typy";
+import { KATALOG_DODATKOWY } from "./katalogDodatkowy";
 
 export type Org = "FIFA" | "MKOl" | "UEFA" | "CONMEBOL" | "CAF" | "AFC" | "CONCACAF" | "OFC" | "UEFA-CONMEBOL";
 export type TypRozgrywki = "turniej" | "eliminacje" | "liga" | "finaly" | "towarzyski" | "kampania" | "wyroznienie";
@@ -22,6 +23,8 @@ export const KATEGORIE_WSZYSTKIE = ["A", "U23", "U21", "U20", "U19", "U18", "U17
 export type KatR = (typeof KATEGORIE_WSZYSTKIE)[number];
 export const KONFEDERACJE_R = ["UEFA", "CONMEBOL", "CONCACAF", "CAF", "AFC", "OFC"] as const;
 
+/** Cykl własny rozgrywek z katalogu dodatkowego: co ile lat, pierwsza edycja, pula gospodarzy, gospodarze ogłoszeni i kandydaci. */
+export interface CyklD { co: number; od: number; pula: string[]; znane?: Record<number, string[]>; kandydaci?: Record<number, string[]> }
 export interface RozgrywkaR {
   klucz: string;
   /** nazwa po polsku (UI) */ nazwa: string;
@@ -33,6 +36,8 @@ export interface RozgrywkaR {
   /** rodzaj meczu w generatorze naszywek (wejście naszywkaMeczu) */ repr: ReprRodzaj;
   /** skrót rozgrywek kontynentalnych (wejście naszywkaMeczu: kontynentalny / eliminacjeKontynentalne) */ skrot?: string;
   /** cykl gospodarzy (engine/gospodarzeTurniejow) */ cykl?: string;
+  /** dyscyplina (brak — piłka na trawie) */ dysc?: "futsal" | "plaza";
+  /** cykl własny (katalog dodatkowy) */ cyklD?: CyklD;
   styl: Styl;
   /** napisy na logo/naszywce — oficjalna nazwa (po angielsku, jak na odznakach) */ napis: string[];
   /** barwy organizatora [główna, akcent, trzecia] */ barwy: [string, string, string];
@@ -127,6 +132,7 @@ export const KATALOG: RozgrywkaR[] = [
   R({ klucz: "ofc:elNc", nazwa: "Eliminacje Pucharu Narodów OFC", etykieta: "El. Pucharu OFC", org: "OFC", konf: ["OFC"], kat: ["A"], typ: "eliminacje", repr: "eliminacjeKontynentalne", skrot: "Pucharu OFC", cykl: "ofc", styl: "konfEl", napis: ["OFC NATIONS CUP", "QUALIFYING"], barwy: OFC_B, znak: "fala" }),
   R({ klucz: "ofc:elU19", nazwa: "Eliminacje mistrzostw OFC U-19", etykieta: "El. OFC U-19", org: "OFC", konf: ["OFC"], kat: ["U19"], typ: "eliminacje", repr: "eliminacjeKontynentalne", skrot: "OFC U-19", cykl: "ofcu19", styl: "konfEl", napis: ["OFC U-19", "QUALIFYING"], barwy: OFC_B, znak: "fala" }),
   R({ klucz: "ofc:elU16", nazwa: "Eliminacje mistrzostw OFC U-16", etykieta: "El. OFC U-16", org: "OFC", konf: ["OFC"], kat: ["U17", "U16"], typ: "eliminacje", repr: "eliminacjeKontynentalne", skrot: "OFC U-16", cykl: "ofcu16", styl: "konfEl", napis: ["OFC U-16", "QUALIFYING"], barwy: OFC_B, znak: "fala" }),
+  ...KATALOG_DODATKOWY,
   // ——— odznaki wyróżnień i kampanii (nie rozgrywki — w arkuszu i testerze obrazów) ———
   R({ klucz: "fifa:mistrz", nazwa: "Złota odznaka mistrza świata", etykieta: "Mistrz świata", org: "FIFA", konf: ["*"], kat: ["A"], typ: "wyroznienie", repr: "turniejMS", styl: "fifaMistrz", napis: ["WORLD", "CHAMPIONS"], barwy: ["#d4af37", "#6e5410", "#ffffff"], znak: "kula" }),
   R({ klucz: "uefa:zwyciezcaEuro", nazwa: "Odznaka zwycięzcy EURO", etykieta: "Zwycięzca EURO", org: "UEFA", konf: ["UEFA"], kat: ["A"], typ: "wyroznienie", repr: "turniejME", styl: "uefaZwyciezca", napis: ["UEFA EURO", "WINNER"], barwy: ["#d9b54a", "#6e5410", "#ffffff"], znak: "uszy" }),
@@ -151,5 +157,5 @@ const graWKonf = (r: RozgrywkaR, konf: string) => r.konf.includes("*") || r.konf
  *  kategorii jeszcze nie ma w danych gry). Kolejność: towarzyskie, kontynentalne, FIFA. */
 export function rozgrywkiDla(kat: string, konf = "UEFA"): RozgrywkaR[] {
   const k = katR(kat);
-  return ROZGRYWKI_MECZOWE.filter((r) => r.kat.includes(k) && graWKonf(r, konf) && !(r.klucz === "uefa:lnO"));
+  return ROZGRYWKI_MECZOWE.filter((r) => !r.dysc && r.kat.includes(k) && graWKonf(r, konf) && !(r.klucz === "uefa:lnO"));
 }

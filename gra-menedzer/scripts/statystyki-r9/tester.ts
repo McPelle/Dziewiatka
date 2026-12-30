@@ -81,10 +81,17 @@ function kariera(poziomZadany: number, ziarno: number) {
   console.log(`\nB. ${liga.nazwa} — ${s.kluby[klubId].nazwa} (ziarno ${ziarno})`);
 
   let sumy = new Map<string, Suma>(); // klucz: zawodnik|klub zawodnika w chwili meczu|kod
-  let zawieszeniPrzed = new Set<string>();
+  let zawieszeniPrzed = new Map<string, number>(); // pozostałe mecze pauzy; mecz zaległy i kolejka tego samego dnia = dwa mecze klubu
   let licz = { mecze: 0, mojeL: 0, minDruz: 0, M5spr: 0 };
   const sluchacz = (m: MeczDoStatystyk, kod: string, min: Map<string, number>, st?: StanGry) => {
-    if (st !== s || !min.size) return;
+    if (st !== s) return;
+    // pauza odbyta w tym meczu (klub grał, zawieszony nie) — liczy się przed następnym meczem tego samego dnia; najpierw M4
+    if (kod === "L") for (const d of m.druzyny) for (const id of s.kluby[d.klubId]?.zawodnicy ?? []) {
+      const p = zawieszeniPrzed.get(id); if (!p) continue;
+      if (d.zagrali.includes(id)) zgl("M4", `${s.zawodnicy[id]?.nazwisko} (${s.kluby[d.klubId]?.nazwa}) zagrał w lidze mimo pauzy`);
+      else if (p > 1) zawieszeniPrzed.set(id, p - 1); else zawieszeniPrzed.delete(id);
+    }
+    if (!min.size) return;
     licz.mecze++;
     for (const d of m.druzyny) {
       let suma = 0, wejsciaKoniec = 0;
@@ -100,7 +107,6 @@ function kariera(poziomZadany: number, ziarno: number) {
       if (kod === "L" && d.klubId === s.mojKlub) { licz.mojeL++; licz.minDruz += suma; }
       for (const id of d.zagrali) {
         const z = s.zawodnicy[id]; if (!z) continue;
-        if (kod === "L" && z.klubId === d.klubId && zawieszeniPrzed.has(id)) zgl("M4", `${z.nazwisko} (${s.kluby[d.klubId]?.nazwa}) zagrał w lidze mimo pauzy`);
         const kodZ = z.klubId && z.klubId !== d.klubId ? "REZ" : kod;
         const klucz = `${id}|${z.klubId}|${kodZ}`;
         const a = sumy.get(klucz) ?? { min: 0, mecze: 0, gole: 0, zolte: 0, zc: 0 };
@@ -139,8 +145,8 @@ function kariera(poziomZadany: number, ziarno: number) {
       }
       let dni = 0, raporty = 0;
       while (!s.koniecSezonu && dni++ < 800) {
-        zawieszeniPrzed = new Set();
-        for (const l of s.ligi) for (const kid of l.kluby) for (const zid of s.kluby[kid]?.zawodnicy ?? []) { const z = s.zawodnicy[zid]; if (z && z.zawieszenie > 0) zawieszeniPrzed.add(zid); }
+        zawieszeniPrzed = new Map();
+        for (const l of s.ligi) for (const kid of l.kluby) for (const zid of s.kluby[kid]?.zawodnicy ?? []) { const z = s.zawodnicy[zid]; if (z && z.zawieszenie > 0) zawieszeniPrzed.set(zid, z.zawieszenie); }
         ustawAutoBadania(s, true);
         dalejDzien(s);
         if (dni % 15 === 0) { // dymne odczyty UI

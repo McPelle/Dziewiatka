@@ -23,3 +23,37 @@ export const HERBY_FUTSAL: Record<string, ImageSourcePropType> = {
   "TEXOM EUROBUS PRZEMYŚL": require("../../assets/herby/futsal/texom-eurobus-przemysl.png"),
   "We-Met Futsal Club Gmina Sierakowice": require("../../assets/herby/futsal/we-met-futsal-club-gmina-sierakowice.png"),
 };
+
+/** 2.2.0 (FP2): kluby futsalu o tej samej nazwie i miejscowości co klub 11-osobowy w grze — ten sam herb klubu (data/herbyNazwy.ts),
+ *  i zespoły rezerwowe — herb pierwszej drużyny. Pozostałe kluby bez pliku: neutralne pole (HerbFP), nic nie zmyślamy. */
+export const HERB_KLUBU_11: ReadonlySet<string> = new Set([
+  "Widzew Łódź",
+  "Ruch Chorzów",
+  "GKS Tychy",
+  "Górnik Polkowice",
+  "Sośnica Gliwice",
+  "Polonia Bielany Wrocławskie",
+  "BKS Stal Bielsko-Biała",
+  "Orzeł Ząbkowice Śląskie",
+  "Górnik Sosnowiec",
+  "GLKS Wilkowice",
+  "Iskra Kochlice",
+  "Miedź Legnica",
+  "Stal Chocianów",
+  "Wilk Długołęka",
+  "Victoria Koronowo",
+  "Beskid Andrychów",
+  "Stal Mielec",
+  "Chojniczanka Chojnice",
+  "KS Bytonia",
+  "Borowiak Czersk",
+  "Jantar Ustka",
+  "Rozbark Bytom",
+  "Inter Krostoszowice",
+  "Victoria Września",
+  "Wielim Szczecinek",
+]);
+export const HERB_PIERWSZEJ_FP: Record<string, string> = {
+  "Constract II Lubawa": "Constract Olsztyn", "Śląsk II Wrocław": "Jaxan Śląsk Wrocław", "Sośnica II Gliwice": "Sośnica Gliwice", "Widzew II Łódź": "Widzew Łódź",
+  "Rekord II Bielsko-Biała": "Rekord Bielsko-Biała", "Futsal II Świecie": "Futsal Świecie", "We-Met Futsal Club II Gmina Sierakowice": "We-Met Futsal Club Gmina Sierakowice",
+};

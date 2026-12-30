@@ -207,7 +207,9 @@ export async function przegladStrojow(o: { krok?: number; rywali?: number; pelny
           const zn = Math.min(...widac.map((x) => roznica(lw.znacznik, x)));
           if (zn < 90) bl("S07", `${m} (${strona}): znacznik ${lw.znacznik} za bliski stroju na boisku (różnica ${zn})`);
           const ks = Math.min(...widac.map((x) => roznica(lw.kolorSztabu.kolor, x)));
-          if (ks < 120) bl("S07", `${m} (${strona}): sztab ${lw.kolorSztabu.kolor} za bliski stroju na boisku (różnica ${ks})`);
+          // 2.2.0: ciemna odzież klubowa (granat, grafit, ciemny odcień barwy) wystarczy wyraźnie inna od koszulki własnej drużyny (≥ 140) i co najmniej o odcień od reszty (≥ 55) —
+          // wymóg 120 od wszystkich ubierał sztaby w róż i błękit, gdy rywal albo sędzia grał w czerni
+          if (ks < 120 && !(roznica(lw.kolorSztabu.kolor, mojS.koszulka) >= 140 && ks >= 55)) bl("S07", `${m} (${strona}): sztab ${lw.kolorSztabu.kolor} za bliski stroju na boisku (różnica ${ks})`);
           for (const os of lw.sztab) {
             const u = os.ubior;
             if (w.temp >= 20 && (u.czapka === "zimowa" || u.rekawiczki || u.szalik)) bl("S07", `${m} (${strona}): ${os.rola} w czapce/rękawiczkach/szaliku w ${w.temp}°C`);

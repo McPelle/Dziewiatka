@@ -5,7 +5,7 @@ import { losFP, stanFP } from "./stan";
 import { rozgrywki, terminy } from "./rozgrywki";
 import { normWoj, regionLigi } from "./piramida";
 import { MIASTA } from "./puchar";
-import { KLUBY_FE_2026, KLUBY_PE_2026, TERMINARZ_FE_2026, TERMINY_FE_2026, realneFE, realnePE } from "./kluby2026";
+import { KLUBY_FE_2026, TERMINARZ_FE_2026, TERMINY_FE_2026, realneFE } from "./kluby2026";
 import type { LigaFP, MeczFP } from "./typy";
 import { WALKOWER, walkowerFutsal, walkowerPlaza, type PowodWalkowera, type PowodWalkoweraPlazy } from "./przepisyMeczu";
 import { losTabeli } from "../tabelaLosowanie";
@@ -13,6 +13,7 @@ import { MIASTA_WOJ } from "../../data/miastaWoj";
 import { dataB } from "../smaczkiB/stan";
 import { sezonDaty } from "./zgoda";
 import { ustawUjemneLicencji } from "./licencja";
+import { klubyLigi } from "./piramidaKlubow";
 
 const RDZEN = { futsal: ["Parkiet", "Kometa", "Iskra Hala", "Sprint", "Odlot", "Bandy", "Tempo", "Rykoszet", "Zryw", "Halny"], plaza: ["Piasek", "Fala", "Mewa", "Bryza", "Wydma", "Muszla", "Latarnia", "Mola", "Przypływ", "Słońce"] };
 
@@ -75,11 +76,12 @@ export function ligaFP(s: StanGry, kod: string, rok: number, woj: string | undef
     uzyte.add(nazwa);
     return { nazwa, miasto: m, sila: Math.round((35 + r.f() * 50) - r0.poziom * 6) };
   });
-  // 2.1.19 (H6): Ekstraklasa plażowa 2026 — 6 klubów ze źródła związkowego na pierwszych miejscach listy; nazwy po losowaniu (los „liga” bez zmian)
-  if (realnePE(kod, rok)) KLUBY_PE_2026.forEach((k, i) => { if (i < druzyny.length) druzyny[i] = { nazwa: k.nazwa, miasto: k.miasto, sila: druzyny[i].sila }; });
+  // 2.2.0 (FP1): kluby z piramidy — prawdziwe z 2026/27 grają dalej, awansują i spadają (piramidaKlubow.ts)
+  const sklad = realne ? undefined : klubyLigi(s, kod, rok, reg.id);
+  if (sklad?.length) druzyny.splice(0, druzyny.length, ...sklad.map((k) => ({ nazwa: k.n, miasto: k.m, sila: k.s })));
   // 2.1.23 (miasta ZPN): III liga futsalu w województwie od sezonu progu — nazwy i miasta z województwa (osobny los; siła z losu „liga” bez zmian)
   const wZ = normWoj(reg.id);
-  if (kod === "fZPN" && MIASTA[wZ] && rok >= progMiastZPN(s, st)) {
+  if (!sklad?.length && kod === "fZPN" && MIASTA[wZ] && rok >= progMiastZPN(s, st)) {
     const zajete = new Set<string>([...Object.values(s.kluby).map((k) => k.nazwa), ...Object.values(st.ligi).flatMap((x) => x.druzyny.map((d) => d.nazwa)),
       ...Object.values(st.puchary ?? {}).flatMap((x) => x.druzyny.map((d) => d.nazwa)), ...(druzynaOsoby ? [druzynaOsoby.nazwa] : [])]);
     nazwyZPN(s, wZ, druzyny.length, key, zajete).forEach((n, i) => { druzyny[i] = { ...n, sila: druzyny[i].sila }; });

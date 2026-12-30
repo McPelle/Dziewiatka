@@ -3,7 +3,7 @@
 // wymyślone, z własnym znakiem z generatora logo). Tabela tylko w kodzie — w UI pokazujemy wyłącznie naszą markę i nasz model.
 //
 //   adidas → Strefa · Select → Fjerda · Kipsta (Decathlon) → Orkan · Molten → Hayate · Puma → Vigor · Kelme → Remate
-//   Nike → Aero · Erima → Haldner · KEEZA → Murawa · Jako → Kadar · Macron → Calvetta
+//   Nike → Aero · Erima → Haldner · KEEZA → Murawa · Jako → Kadar · Macron → Calvetta · JOMA → Mirello · REDBOX → Ligowiec
 //
 // Piłka gospodarza (rozgrywki bez oficjalnej piłki): marka producenta strojów klubu-gospodarza (umowa „producent”), a gdy jej
 // nie ma w rejestrze sprzętu — stała marka średniej/budżetowej półki z nazwy gospodarza.
@@ -12,7 +12,7 @@ import { MARKA, MARKI, type Marka } from "../generatorKorkow/marki";
 /** Klucz prawdziwego producenta (tylko kod) → id naszej marki. */
 export const PRODUCENT_NA_MARKE: Readonly<Record<string, string>> = Object.freeze({
   adidas: "strefa", select: "fjerda", kipsta: "orkan", molten: "hayate", puma: "vigor", kelme: "remate",
-  nike: "aero", erima: "haldner", keeza: "murawa", jako: "kadar", macron: "calvetta",
+  nike: "aero", erima: "haldner", keeza: "murawa", jako: "kadar", macron: "calvetta", joma: "mirello", redbox: "ligowiec",
 });
 export type ProducentPilki = keyof typeof PRODUCENT_NA_MARKE | "gospodarz" | "neutralna";
 

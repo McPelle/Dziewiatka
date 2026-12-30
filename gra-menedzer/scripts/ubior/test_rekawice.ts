@@ -4,6 +4,7 @@ import { nowaGra } from "../../src/engine/swiat";
 import { rejestrujKlubSprzetu, rejestrujSwiatSprzetu, rekawiceZRejestru } from "../../src/engine/generatorKorkow";
 import { graWRekawicachFP, roznicaRekawic, type Rekawice } from "../../src/engine/generatorKorkow/akcesoria";
 import { ubiorZawodnika } from "../../src/engine/generatorUbioru";
+import { kontrastRekawiczek, KONTRAST_REKAWICZEK } from "../../src/engine/generatorUbioru/rekawiczki";
 
 /** Ta sama para: identyczna albo druga wersja modelu — wierzch zamieniony z jednym z kolorów TEJ pary, wzór, krój i kształt bez zmian. */
 const ta = (r: Rekawice, u: { kolor: string; detale?: Rekawice["detale"] }) => { const D = u.detale; if (!D) return false; const k = (c: string, d: Rekawice["detale"]) => [c, d.mankiet, d.czubki, d.szew, d.pasek].sort().join(), f = (d: Rekawice["detale"]) => [d.wzor, d.piastka, d.dlMankietu, d.ksztalt, d.usztywnienia].join(); return k(r.kolor, r.detale) === k(u.kolor, D) && f(r.detale) === f(D); };
@@ -14,7 +15,9 @@ export function sprawdzRekawice(ok: (w: boolean, opis: string) => void): string 
   const br = Object.values(s.kluby).flatMap((k) => (k.zawodnicy ?? []).map((id) => ({ z: s.zawodnicy[id], k })).filter(({ z }) => z?.poz === "BR"));
   for (const { z, k } of br) { const r = rekawiceZRejestru({ id: z.id, dna: z.dna, wiek: z.wiek, poziom: k.poziom, kraj: z.kraj, bramkarz: true }, { sezon: s.sezon }); R.set(z.id, r); const kto = odc.get(r.odcisk); if (kto && kto !== z.id) dubli++; odc.set(r.odcisk, z.id);
     const u = ubiorZawodnika({ id: z.id, dna: z.dna, wiek: z.wiek, imie: z.imie, nazwisko: z.nazwisko, numer: z.numer, kraj: z.kraj }, { temp: 14, poziom: k.poziom, organizator: "PZPN" }, st, "bramkarz").rekawiczki; // droga meczu
-    if (u?.marka !== r.marka.nazwa || !ta(r, u) || u.kroj !== r.kroj) inne++;
+    // reguła generatora: gdy ŻADEN kolor pary nie odcina się od rękawa, wierzch dostaje inny kolor (reszta pary bez zmian)
+    const bezWyjscia = [r.kolor, r.detale.mankiet, r.detale.czubki, r.detale.szew, r.detale.pasek].every((c) => kontrastRekawiczek(c, [st.koszulka]) < KONTRAST_REKAWICZEK);
+    if (u?.marka !== r.marka.nazwa || (!ta(r, u) && !(bezWyjscia && u.detale?.wzor === r.detale.wzor)) || u.kroj !== r.kroj) inne++;
     const im = z.imie.trim().toLocaleUpperCase("pl"), na = z.nazwisko.trim().toLocaleUpperCase("pl"); if (!u?.napis || !u.marka || (u.napis !== im && u.napis !== na)) bezNap++; else if (u.napis.length > dlugi.length) dlugi = u.napis; }
   // skala: 6000 osób z DNA (przyszłe roczniki, juniorzy, akademie) — nadal bez powtórek
   { const O2 = new Set<string>(); let p2 = 0; for (let i = 0; i < 6000; i++) { const x = rekawiceZRejestru({ id: `jr${i}`, dna: (i * 2654435761) >>> 0, wiek: 15 + (i % 20), poziom: 1 + (i % 9), kraj: i % 5 ? "POL" : "ESP", bramkarz: true }, { sezon: s.sezon }).odcisk; if (O2.has(x) || odc.has(x)) p2++; O2.add(x); } ok(p2 === 0, `powtórki w 6000 dodatkowych bramkarzy: ${p2}`); }

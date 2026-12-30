@@ -9,42 +9,86 @@
 // GLOBALNY rejestr (rejestrGlobalny.ts) — sygnatura pary korków, rękawic bramkarza i butów sędziego jest jedna na całą grę. Stabilność: para zmienia się
 // tylko przy nowym pakiecie producenta (kontrakt), zakupie (co 1–3 sezony), zmianie kontraktu lub rozpadzie „szczęśliwych”.
 import { cechyWygladu } from "../wygladDodatki";
-import { butyZawodnika, dzienSezonu, kontraktButowy, sklepLokalny, ustawUmoweSprzetowa, wyczyscUmowySprzetowe, wersjaUmowSprzetowych, type UmowaSprzetowa } from "./buty";
+import { butyZawodnika, paraZawodnika, dzienSezonu, kontraktButowy, sklepLokalny, ustawUmoweSprzetowa, wyczyscUmowySprzetowe, wersjaUmowSprzetowych, type UmowaSprzetowa } from "./buty";
 import { butyNaMecz, ocenaPodeszwy } from "./podeszwa";
 import { nawierzchniaDomyslna } from "../generatorPogody/boisko";
 import { rekawiceBramkarskie, rekawiceDruzyny, akcesoriaZawodnika } from "./akcesoria";
 import type { OsobaSprzetu, KontekstSprzetu, SprzetButow, WarunkiMeczuSprzetu, ButyNaMecz, NawierzchniaMeczu } from "./typy";
 import type { Rekawice } from "./akcesoria";
-import { wolnyWariant, zajmijSygnature, wyczyscRejestrGlobalny } from "./rejestrGlobalny";
+import { wolnyWariant, zajmijSygnature, wyczyscDzialy, wyczyscRejestrGlobalny } from "./rejestrGlobalny";
+import { cechyPary, koloryPary, paraWolna, przydzielPare, spodPary, wariantButa, wyczyscCechy, type RodzajPary } from "./unikalnosc";
+import { modelPodeszwy, opisUkladu } from "./podeszwaModelu";
 export { wolnaSygnatura, zajmijSygnature, zwolnijOsobe, statystykaRejestru, przydzial, wyczyscRejestrGlobalny, type RodzajSprzetu } from "./rejestrGlobalny";
 export * from "./typy";
 export * from "./marki";
 export { butyZawodnika, dzienSezonu, kontraktButowy, sklepLokalny, ustawUmoweSprzetowa, wyczyscUmowySprzetowe, type UmowaSprzetowa, butyNaMecz, ocenaPodeszwy, rekawiceBramkarskie, rekawiceDruzyny, akcesoriaZawodnika };
+export { cechyPary, koloryPary, spodPary, wariantButa, MIN_ROZNIC } from "./unikalnosc";
+export { modelPodeszwy, opisUkladu, podpisPodeszwy } from "./podeszwaModelu";
 export { komorkaKoloru, NAZWA_WZORU, WZORY, type WzorCholewki } from "./kolory";
 
 /** Czas gry (sezon, data) dla scen bez stanu — ustawiany przez rejestr (kompletMeczowy, ekrany). */
 let CZAS: { sezon: number; data?: Date } = { sezon: 2025 };
 const BARWY = new Map<string, [string, string]>(); // P21: barwy klubu zawodnika (kolorystyka korków „w barwach klubu”)
-const INFO = new Map<string, OsobaSprzetu>(), WARIANT = new Map<string, number>(), DOM = new Map<string, NawierzchniaMeczu>();
+const INFO = new Map<string, OsobaSprzetu>(), WARIANT_H = new Map<string, number>(), WARIANT = new Map<string, number>(), DOM = new Map<string, NawierzchniaMeczu>();
 const ZNANE_DRUZYNY = new Map<string, string>(); // klucz drużyny → podpis składu (bez ponownego liczenia)
 /** Pamięć sprzętu (rejestry drużyn, warianty, rejestr globalny) — czyszczona przy nowej grze; tester parytetu woła ją wprost. */
-export function wyczyscPamiecSprzetu(): void { BARWY.clear(); INFO.clear(); WARIANT.clear(); DOM.clear(); ZNANE_DRUZYNY.clear(); WARIANT_R.clear(); WARIANT_S.clear(); CZAS = { sezon: 2025 }; wyczyscRejestrGlobalny(); }
+export function wyczyscPamiecSprzetu(): void { BARWY.clear(); INFO.clear(); WARIANT.clear(); DOM.clear(); ZNANE_DRUZYNY.clear(); WARIANT_R.clear(); WARIANT_S.clear(); WARIANT_H.clear(); EPOKI.clear(); PAMIEC_PAR.clear(); EPOKA = ""; SWIAT = null; CZAS = { sezon: 2025 }; wyczyscRejestrGlobalny(); wyczyscCechy(); }
 przyNowejGrze(wyczyscPamiecSprzetu); // łatka 1.19 (pkt 21): bez pamięci poprzedniej gry (buty zawodników wg id)
 export function ustawCzasSprzetu(sezon: number, data?: Date): void { if (sezon !== CZAS.sezon || (data && data.getTime() !== CZAS.data?.getTime())) { CZAS = { sezon, data }; ZNANE_DRUZYNY.clear(); } }
 export function czasSprzetu() { return CZAS; }
+
+// ——— przydział par w całym świecie gry ———
+// Pary zmieniają się z pakietem producenta (co ~91 dni) i z sezonem: na każdy taki okres świat dostaje przydział raz, w stałej kolejności
+// (najpierw pary na lata, na końcu wymieniane co pakiet; w grupie para noszona dłużej, potem numer osoby) — ten sam wynik po każdym wczytaniu gry, bez względu na to, czyją kartę otwarto pierwszą.
+interface OsobaSwiata { o: OsobaSprzetu; c: KontekstSprzetu }
+let SWIAT: { epoka: string; osoby: OsobaSwiata[]; praca: Record<RodzajPary, Generator<void, void> | null>; gotowe: Record<RodzajPary, boolean> } | null = null, EPOKA = "";
+const EPOKI = new Map<string, { buty: Map<string, number>; hala: Map<string, number> }>(); // ostatnie okresy: powrót do dawnej daty = te same pary
+/** Pary noszone dłużej niż jeden pakiet: osoba → wariant i chwila zakupu (kodPary). Zapisywane z grą (ui/zapis → czasSprzetu.pary): zawodnik ma te same buty aż do wymiany, także po latach i po wczytaniu. */
+const PAMIEC_PAR = new Map<string, number>();
+const kodPary = (w: number, od: SprzetButow["od"]) => w * 10000 + (od.sezon % 1000) * 10 + od.pakiet;
+export function pamiecPar(): Record<string, number> | undefined { return PAMIEC_PAR.size ? Object.fromEntries([...PAMIEC_PAR].sort((a, b) => (a[0] < b[0] ? -1 : 1))) : undefined; }
+export function wczytajPary(p: Record<string, number> | undefined): void { for (const [id, k] of Object.entries(p ?? {})) if (Number.isInteger(k) && k > 0) PAMIEC_PAR.set(id, k); }
+/** Zapisuje przydział pary osoby. */
+function ustalPare(r: RodzajPary, id: string, w: number, b: SprzetButow): void { wariantyPar(r).set(id, w); if (r === "hala") return; if (w > 0 && !b.od.zmienna) PAMIEC_PAR.set(id, kodPary(w, b.od)); else PAMIEC_PAR.delete(id); }
+const wariantyPar = (r: RodzajPary) => (r === "hala" ? WARIANT_H : WARIANT);
+function epokaPar(): string {
+  const e = `${CZAS.sezon}|${Math.min(3, Math.floor(dzienSezonu(CZAS.sezon, CZAS.data) / 91))}`; if (e === EPOKA) return e;
+  if (EPOKA) { EPOKI.set(EPOKA, { buty: new Map(WARIANT), hala: new Map(WARIANT_H) }); if (EPOKI.size > 3) EPOKI.delete(EPOKI.keys().next().value!); WARIANT.clear(); WARIANT_H.clear(); wyczyscDzialy("buty", "wyglad", "hala", "wygladHala"); wyczyscCechy(); ZNANE_DRUZYNY.clear();
+    const z = EPOKI.get(e); if (z) { for (const [i, w] of z.buty) WARIANT.set(i, w); for (const [i, w] of z.hala) WARIANT_H.set(i, w); } }
+  EPOKA = e; return e;
+}
+const osobyKlubu = (s: StanR, klubId: string): OsobaSwiata[] => {
+  const k = s.kluby?.[klubId], naw: NawierzchniaMeczu = (k?.murawa as NawierzchniaMeczu | undefined) ?? nawierzchniaDomyslna(k?.poziom ?? 5), out: OsobaSwiata[] = []; if (!k?.zawodnicy || !s.zawodnicy) return out; // jak generatorPogody/boisko
+  for (const id of k.zawodnicy) { const z = s.zawodnicy[id]; if (z) out.push({ o: { id: z.id, dna: z.dna, wiek: z.wiek, imie: z.imie, nazwisko: z.nazwisko, umiej: z.umiej, kraj: z.kraj, poz: z.poz, bramkarz: z.poz === "BR", poziom: k.poziom ?? 5, klubId, reprezentant: !!z.reprezentant }, c: { sezon: CZAS.sezon, data: CZAS.data, nawierzchniaDomowa: naw, barwy: k.barwyWlasne } }); }
+  return out;
+};
+/** Przydział jednego rodzaju par całemu światu — po osobie na krok (tło), bez zmiany par już przydzielonych. */
+function* przydzialSwiata(r: RodzajPary, osoby: OsobaSwiata[]): Generator<void, void> {
+  const W = wariantyPar(r), P: { o: OsobaSprzetu; c: KontekstSprzetu; gen: (w: number) => SprzetButow; b: SprzetButow }[] = [];
+  for (const { o, c } of osoby) { const gen = paraZawodnika(o, c, r === "hala"); P.push({ o, c, gen, b: gen(0) }); yield; }
+  P.sort((a, b) => (a.b.od.zmienna ? 1 : 0) - (b.b.od.zmienna ? 1 : 0) || a.b.od.sezon - b.b.od.sezon || a.b.od.pakiet - b.b.od.pakiet || a.o.id.length - b.o.id.length || (a.o.id < b.o.id ? -1 : 1));
+  const DR = new Map<string, Set<string>>(), przydziel = (p: (typeof P)[number], start: number) => { const kl = p.o.klubId ?? ""; let d = DR.get(kl); if (!d) DR.set(kl, (d = new Set())); const x = przydzielPare(r, p.o.id, p.c.sezon, p.gen, start, p.b, d); ustalPare(r, p.o.id, x.w, x.b); };
+  if (r === "buty") { const zyja = new Set(P.map((p) => p.o.id)); for (const p of P) { const m = PAMIEC_PAR.get(p.o.id); if (m != null && !W.has(p.o.id) && m % 10000 === kodPary(0, p.b.od)) { przydziel(p, Math.floor(m / 10000)); yield; } } for (const id of [...PAMIEC_PAR.keys()]) if (!zyja.has(id)) PAMIEC_PAR.delete(id); } // najpierw pary już noszone
+  for (const p of P) { if (!W.has(p.o.id)) przydziel(p, 0); yield; }
+}
+/** Przydziela pary w całym świecie: `ms` — najwyżej tyle czasu naraz (tło po wczytaniu gry), brak — do końca. Zwraca true, gdy skończone. */
+export function przydzielParySwiata(s: StanR | null, r: RodzajPary = "buty", ms = Infinity): boolean {
+  const e = epokaPar(); if (SWIAT?.epoka !== e) { if (!s?.kluby || !s.zawodnicy) return true; const osoby = Object.keys(s.kluby).sort().flatMap((id) => osobyKlubu(s, id)); for (const { o, c } of osoby) { INFO.set(o.id, o); if (c.nawierzchniaDomowa) DOM.set(o.id, c.nawierzchniaDomowa); if (c.barwy) BARWY.set(o.id, c.barwy); } SWIAT = { epoka: e, osoby, praca: { buty: null, hala: null }, gotowe: { buty: false, hala: false } }; }
+  if (SWIAT.gotowe[r]) return true; const g = (SWIAT.praca[r] ??= przydzialSwiata(r, SWIAT.osoby)), t = ms === Infinity ? 0 : Date.now();
+  for (let i = 0; ; i++) { if (g.next().done) { SWIAT.gotowe[r] = true; SWIAT.praca[r] = null; return true; } if (ms !== Infinity && i % 8 === 7 && Date.now() - t >= ms) return false; }
+}
 
 /** Rejestr drużyny: ustala `wariant` każdego zawodnika tak, by odciski wizualne butów w zespole się nie powtarzały.
  *  Kolejność wg id (stabilna; nowy zawodnik nie zmienia butów starszych stażem w rejestrze, chyba że koliduje z nim). */
 export function rejestrujDruzyneSprzetu(klucz: string, osoby: OsobaSprzetu[], ctx: Partial<KontekstSprzetu> = {}): Map<string, SprzetButow> {
   const c: KontekstSprzetu = { sezon: ctx.sezon ?? CZAS.sezon, data: ctx.data ?? CZAS.data, nawierzchniaDomowa: ctx.nawierzchniaDomowa, barwy: ctx.barwy };
   const podpis = `${c.sezon}|${c.data?.toISOString().slice(0, 10) ?? ""}|${c.nawierzchniaDomowa ?? ""}|` + osoby.map((o) => `${o.id}:${o.poziom ?? ""}`).sort().join(",");
-  const wynik = new Map<string, SprzetButow>();
-  const zajete = new Set<string>();
+  const wynik = new Map<string, SprzetButow>(), wDruzynie = new Set<string>(); epokaPar();
   for (const o of [...osoby].sort((a, b) => (a.id < b.id ? -1 : 1))) {
     INFO.set(o.id, o); if (o.dna != null) OSOBY_DNA.set(o.dna >>> 0, { id: o.id, dna: o.dna, wiek: o.wiek, bramkarz: o.bramkarz, poziom: o.poziom }); if (c.nawierzchniaDomowa) DOM.set(o.id, c.nawierzchniaDomowa); if (c.barwy) BARWY.set(o.id, c.barwy);
-    // wariant: sygnatura wolna w CAŁEJ grze (rejestr globalny) i odcisk wizualny wolny w drużynie
-    const { w, x: b } = wolnyWariant("buty", o.id, 0, (w) => butyZawodnika(o, { ...c, wariant: w }), (b) => `${c.sezon}|${b.sygnatura}`, (b) => !zajete.has(b.odciskWizualny));
-    zajete.add(b.odciskWizualny); zajmijSygnature("buty", o.id, `${c.sezon}|${b.sygnatura}`); WARIANT.set(o.id, w); wynik.set(o.id, b);
+    // para z przydziału świata zostaje; bez przydziału (albo gdy wygląd ma już kto inny) — pierwszy wolny wygląd w całej grze
+    const gen = paraZawodnika(o, c), w0 = WARIANT.get(o.id), b0 = gen(w0 ?? 0); if (w0 != null && !wDruzynie.has(b0.odciskWizualny) && paraWolna("buty", o.id, c.sezon, b0)) { wynik.set(o.id, b0); wDruzynie.add(b0.odciskWizualny); continue; }
+    const { w, b } = przydzielPare("buty", o.id, c.sezon, gen, 0, b0, wDruzynie); ustalPare("buty", o.id, w, b); wynik.set(o.id, b);
   }
   ZNANE_DRUZYNY.set(klucz, podpis);
   return wynik;
@@ -55,12 +99,9 @@ type StanR = { sezon: number; kluby: Record<string, { poziom?: number; zawodnicy
 export function rejestrujKlubSprzetu(s: StanR, klubId: string, data?: Date): void {
   const k = s.kluby?.[klubId]; if (!k?.zawodnicy?.length || !s.zawodnicy) return;
   ustawCzasSprzetu(s.sezon, data ?? CZAS.data);
-  const podpis0 = ZNANE_DRUZYNY.get(klubId);
-  const naw: NawierzchniaMeczu = (k.murawa as NawierzchniaMeczu | undefined) ?? nawierzchniaDomyslna(k.poziom ?? 5); // jak generatorPogody/boisko
-  const osoby: OsobaSprzetu[] = [];
-  for (const id of k.zawodnicy) { const z = s.zawodnicy[id]; if (!z) continue; osoby.push({ id: z.id, dna: z.dna, wiek: z.wiek, imie: z.imie, nazwisko: z.nazwisko, umiej: z.umiej, kraj: z.kraj, poz: z.poz, bramkarz: z.poz === "BR", poziom: k.poziom ?? 5, klubId, reprezentant: !!z.reprezentant }); }
-  const podpis = `${CZAS.sezon}|${CZAS.data?.toISOString().slice(0, 10) ?? ""}|${naw}|` + osoby.map((o) => `${o.id}:${o.poziom ?? ""}`).sort().join(",");
-  if (podpis0 === podpis) return;
+  epokaPar(); const podpis0 = ZNANE_DRUZYNY.get(klubId), lista = osobyKlubu(s, klubId), osoby = lista.map((x) => x.o), naw = lista[0]?.c.nawierzchniaDomowa;
+  const podpis = `${CZAS.sezon}|${CZAS.data?.toISOString().slice(0, 10) ?? ""}|${naw ?? ""}|` + osoby.map((o) => `${o.id}:${o.poziom ?? ""}`).sort().join(",");
+  if (podpis0 === podpis) return; przydzielParySwiata(s);
   rejestrujDruzyneSprzetu(klubId, osoby, { nawierzchniaDomowa: naw, barwy: k.barwyWlasne });
 }
 
@@ -71,9 +112,27 @@ export function sprzetZRejestru(o: OsobaSprzetu, ctx: Partial<KontekstSprzetu> =
   const os: OsobaSprzetu = inf ? { ...o, ...inf, dna: o.dna ?? inf.dna, wiek: o.wiek ?? inf.wiek } : o;
   const c: KontekstSprzetu = { sezon: ctx.sezon ?? CZAS.sezon, data: ctx.data ?? CZAS.data, nawierzchniaDomowa: ctx.nawierzchniaDomowa ?? DOM.get(o.id), barwy: ctx.barwy, derby: ctx.derby, barwyKlubu: ctx.barwyKlubu ?? ctx.barwy ?? BARWY.get(o.id) };
   if (ctx.wariant != null || ctx.derby) return butyZawodnika(os, { ...c, wariant: ctx.wariant ?? WARIANT.get(o.id) ?? 0 }); // jawny wariant / edycja derbowa — bez zmian w rejestrze
-  const { w, x } = wolnyWariant("buty", o.id, WARIANT.get(o.id) ?? 0, (w) => butyZawodnika(os, { ...c, wariant: w }), (b) => `${c.sezon}|${b.sygnatura}`);
-  zajmijSygnature("buty", o.id, `${c.sezon}|${x.sygnatura}`); if (w !== (WARIANT.get(o.id) ?? 0)) WARIANT.set(o.id, w);
-  return x;
+  return zRejestru("buty", os, c);
+}
+/** Para osoby z przydziału; bez przydziału albo gdy jej wygląd ma już kto inny — pierwszy wolny. */
+function zRejestru(r: RodzajPary, o: OsobaSprzetu, c: KontekstSprzetu): SprzetButow {
+  epokaPar(); if (!INFO.has(o.id)) INFO.set(o.id, o); const W = wariantyPar(r), gen = paraZawodnika(o, c, r === "hala"), w0 = W.get(o.id), b0 = gen(w0 ?? 0);
+  if (w0 != null && paraWolna(r, o.id, c.sezon, b0)) return b0;
+  const { w, b } = przydzielPare(r, o.id, c.sezon, gen, 0, b0); ustalPare(r, o.id, w, b); return b;
+}
+/** Halówki zawodnika — osobna para tej samej marki (inny model, krój i kolory), niepowtarzalna wśród halówek świata gry. */
+export function halowkiZRejestru(o: OsobaSprzetu, ctx: Partial<KontekstSprzetu> = {}): SprzetButow {
+  const inf = INFO.get(o.id), os: OsobaSprzetu = inf ? { ...o, ...inf, dna: o.dna ?? inf.dna, wiek: o.wiek ?? inf.wiek } : o; przydzielParySwiata(null, "hala");
+  return zRejestru("hala", os, { sezon: ctx.sezon ?? CZAS.sezon, data: ctx.data ?? CZAS.data, barwyKlubu: ctx.barwyKlubu ?? ctx.barwy ?? BARWY.get(o.id) });
+}
+/** Halówki osoby o danym id dla modelu 3D (futsal: scena ma komplet z boiska i podeszwę IC); null — osoba nieznana rejestrom. */
+export function halowkiOsoby(id: string | undefined): { kolor: string; akcent: string; wzor: WzorButa3d } | null {
+  const o = id ? INFO.get(id) : undefined; if (!o) return null; try { const b = halowkiZRejestru(o); return { kolor: b.kolorystyka.baza, akcent: b.kolorystyka.akcent, wzor: wzorButa3d(b) }; } catch { return null; }
+}
+/** Podeszwa pary słowami na kartę „Strój i sprzęt”: układ kołków modelu i kolory spodu — to samo rysuje model 3D. */
+export function opisSpodu(b: SprzetButow, rodzaj: SprzetButow["szafka"][number]): string {
+  const k = koloryPary(b, rodzaj), n = (c: string, f?: "m" | "d") => nazwaBarwy(c, f), jeden = n(k.plyta) === n(k.druga), sp = k.tryb === 3 ? `półprzezroczysty, ${n(k.plyta, "m")}` : !k.tryb || jeden ? n(k.plyta, "m") : k.tryb === 1 ? `${n(k.plyta, "m").replace(/y$/, "o").replace(/ki$/, "ko")}-${n(k.druga, "m")}` : `przechodzi z ${n(k.plyta, "d")} w ${n(k.druga, "m")}`;
+  return `${opisUkladu(modelPodeszwy(b.model, rodzaj))}; spód ${sp}${rodzaj !== "IC" && n(k.kolki) !== n(k.plyta) ? `, kołki ${n(k.kolki)}` : ""}`;
 }
 
 /** P2: rękawice bramkarza z rejestru globalnego — para niepowtarzalna w całej grze (wariant podbijany przy kolizji). */
@@ -89,17 +148,17 @@ export function rekawiceZRejestru(o: OsobaSprzetu, ctx: Partial<KontekstSprzetu>
 
 /** P2: rejestr całego świata (wszystkie kluby wg id — deterministyczny przydział; tester „0 kolizji”, start sezonu). */
 export function rejestrujSwiatSprzetu(s: StanR, data?: Date): number {
-  let n = 0;
+  let n = 0; ustawCzasSprzetu(s.sezon, data ?? CZAS.data); przydzielParySwiata(s);
   for (const id of Object.keys(s.kluby ?? {}).sort()) { const k = s.kluby[id]; if (!k?.zawodnicy?.length) continue; rejestrujKlubSprzetu(s, id, data); n++;
     for (const zid of k.zawodnicy) { const z = s.zawodnicy?.[zid]; if (z?.poz === "BR") rekawiceZRejestru({ id: z.id, dna: z.dna, wiek: z.wiek, poziom: k.poziom ?? 5, kraj: z.kraj, bramkarz: true }); } }
   return n;
 }
 
 /** Wygląd butów dla 3D (korki3d.ts: materialButa) — wszystko, co rysuje shader. */
-export interface WzorButa3d { znak: number; pelny: boolean; wzor: number; sila: number; kroj: number; kolnierz: string; znakKolor: string; drugi: string; zuzycie: number; sygnowana: boolean;
-  /** 1.6.3: nazwa marki, gdy znak 3D to logo z generatora (bez tła) */ logo?: string; sznurowki?: string; /** 0 mat, 1 połysk, 2 metalik, 3 perła */ wykonczenie?: number; /** grafika 4K: materiał cholewki (0 syntetyk, 1 dzianina, 2 skóra, 3 skóra „kangurza”) */ material?: number; /** kategoria linii (KATEGORIE_LINII): bryła buta 3D — nosek, pięta, panele */ linia?: number }
+export interface WzorButa3d { /** właściciel pary (scena hali bierze jego halówki — halowkiOsoby) */ id?: string; znak: number; pelny: boolean; wzor: number; sila: number; kroj: number; kolnierz: string; znakKolor: string; drugi: string; zuzycie: number; sygnowana: boolean;
+  /** 1.6.3: nazwa marki, gdy znak 3D to logo z generatora (bez tła) */ logo?: string; sznurowki?: string; /** 0 mat, 1 połysk, 2 metalik, 3 perła */ wykonczenie?: number; /** 2.3.0: podeszwa — ziarno modelu (układ kołków, bieżnik), ziarno pary i spód z generatora (kolory), stonowana para, but ze skarpetą */ spod?: { model: string; para: string; podeszwa: string; stonowana: boolean }; skarpeta?: boolean; /** grafika 4K: materiał cholewki (0 syntetyk, 1 dzianina, 2 skóra, 3 skóra „kangurza”) */ material?: number; /** kategoria linii (KATEGORIE_LINII): bryła buta 3D — nosek, pięta, panele */ linia?: number }
 import { ZNAKI, type KategoriaLinii, type Kroj } from "./marki";
-import { WZORY as WZ, jasnosc } from "./kolory";
+import { WZORY as WZ, jasnosc, nazwaBarwy } from "./kolory";
 import { przyNowejGrze } from "../resetModulow";
 /** 1.6.3: znak marki zawsze czytelny na cholewce — przy zbyt małej różnicy jasności biały albo czarny. */
 export function znakKontrast(znak: string, baza: string): string {
@@ -112,12 +171,13 @@ export const KATEGORIE_LINII: KategoriaLinii[] = ["szybkosc", "kontrola", "sila"
 export function wzorButa3d(b: SprzetButow): WzorButa3d {
   const k = b.kolorystyka;
   return { znak: ZNAKI.indexOf(b.marka.znak), pelny: b.marka.pelny, wzor: WZ.indexOf(k.wzor), sila: k.sila, kroj: KROJE.indexOf(b.kroj), kolnierz: k.kolnierz, znakKolor: k.edycja === "zamalowana" ? k.baza : znakKontrast(k.znak, k.baza), drugi: k.akcent, zuzycie: b.zuzycie.poziom, sygnowana: k.edycja === "sygnowana",
+    id: b.id, spod: spodPary(b), skarpeta: wariantButa(b).skarpeta,
     logo: b.marka.logo ? b.marka.nazwa : undefined, sznurowki: b.detal.sznurowki, wykonczenie: ["mat", "polysk", "metalik", "perla"].indexOf(b.detal.wykonczenie), material: ["syntetyk", "dzianina", "skora", "skoraKangura"].indexOf(b.material), linia: KATEGORIE_LINII.indexOf(b.kategoria) };
 }
 
 /** Buty na mecz w formie kompletu meczowego (kompletMeczowy/getry.ts → NogiZawodnika.buty). */
 export function butyKompletu(o: OsobaSprzetu, w: WarunkiMeczuSprzetu & { poziom?: number }): { kolor: string; akcent: string; korki: ButyNaMecz["korki3d"]; opis: string; podeszwa: ButyNaMecz["podeszwa"]; marka: string; model: string; wzor: WzorButa3d; dopasowanie: ButyNaMecz["dopasowanie"]; drugaPara: ButyNaMecz["drugaPara"] } {
-  const b = sprzetZRejestru(osobaButow(o, w.poziom));
+  const hala = w.nawierzchnia === "hala", b = hala ? halowkiZRejestru(osobaButow(o, w.poziom)) : sprzetZRejestru(osobaButow(o, w.poziom)); // hala: osobna para
   const m = butyNaMecz(b, { ...w, preferowana: w.preferowana ?? cechyWygladu(o.dna).podeszwa ?? undefined }); // 2.1.10: podeszwa z kreatora
   return { kolor: b.kolorystyka.baza, akcent: b.kolorystyka.akcent, korki: m.korki3d, podeszwa: m.podeszwa, marka: b.marka.nazwa, model: b.model, wzor: wzorButa3d(b), dopasowanie: m.dopasowanie, drugaPara: m.drugaPara,
     opis: `${b.model} (${b.kolorystyka.nazwa}), ${m.uwaga}` };

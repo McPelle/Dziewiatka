@@ -8,9 +8,9 @@ export function PodgladPilki({ p, zima, rozmiar = 34, kolor = "#ddd" }: { p: Pil
   const [uri, setUri] = useState("");
   useEffect(() => {
     let zyje = true;
-    void import("./three/pilkaTekstura").then((m) => m.podgladPilki(p, !!zima, rozmiar * 2)).then((u) => { if (zyje) setUri(u); }, () => {});
+    void Promise.all([import("./three/pilkaTekstura"), import("./pilkaHerby")]).then(([m]) => m.podgladPilki(p, !!zima, rozmiar * 2)).then((u) => { if (zyje) setUri(u); }, () => {});
     return () => { zyje = false; };
-  }, [p.id, p.marka.id, zima, rozmiar]);
+  }, [p.id, p.nazwa, p.marka.id, zima, rozmiar]);
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 4 }}>
       {uri ? <Image source={{ uri }} style={{ width: rozmiar, height: rozmiar }} /> : <Text style={{ fontSize: rozmiar * 0.6 }}>⚽</Text>}

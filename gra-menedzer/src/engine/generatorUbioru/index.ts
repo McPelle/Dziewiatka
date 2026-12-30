@@ -84,6 +84,7 @@ export interface Ubior {
   bandaz: (BandazRak & { kolor: string; marka: null; widoczny: boolean }) | null;
   /** komin dozwolony TYLKO poza grą (ławka, rozgrzewka w mrozie) — na boisku zakaz (IFAB 2011) */ kominNaLawce?: boolean;
   /** getry (wariant), taśma, nagolenniki, buty — kompletMeczowy/getry.ts */ nogi?: NogiZawodnika;
+  /** 2.2.0: sędzia — getr gładki (bez ochraniacza i opaski), długie lajkry w chłodzie widoczne pod spodenkami */ sedzia?: true;
   /** numery/nazwiska drużyny wg szczebla (kompletMeczowy/nadruki.ts) — gdy znane z budowy stroju meczu */ nadruki?: NadrukiDruzyny;
   /** 2.2.0: maska ochronna po złamaniu nosa (nadaje scena z maskaZawodnika — zależy od dnia gry) */ maska?: import("./maska").MaskaOchronna | null;
   /** wierzch rezerwowego (parka/kurtka/przeciwdeszczowa/bluza/bezrękawnik, z herbem) albo znacznik na rozgrzewce */ wierzch: Wierzch | null;
@@ -190,8 +191,10 @@ export function wierzchRezerwowego(osoba: OsobaUbioru, w: WarunkiUbioru, st: Str
   if (T < 4) return x < 0.85 ? w0("parka", true) : w0("kurtka", false);
   if (w.opad === "deszcz" || w.opad === "snieg") return x < 0.7 ? w0("przeciwdeszczowa", false) : w0("parka", true);
   if (T < 10) return x < 0.55 ? w0("kurtka", false) : x < 0.85 ? w0("parka", true) : w0("bluza", false);
-  if (T < 17) return x < 0.6 ? w0("bluza", false) : w0("bezrekawnik", false, "brak");
-  return x < 0.35 ? w0("bezrekawnik", false, "brak") : null;
+  // 2.2.0: pikowany bezrękawnik tylko w chłodzie; w ciepły wieczór najwyżej cienka bluza (dawniej co trzeci siedział w pikowanym także przy 20 °C). MODEL: progi
+  if (T < 14) return x < 0.6 ? w0("bluza", false) : w0("bezrekawnik", false, "brak");
+  if (T < 17) return x < 0.6 ? w0("bluza", false) : null;
+  return T < 20 && x < 0.2 ? w0("bluza", false) : null;
 }
 /** Znacznik na rozgrzewkę: kontrast do koszulki; w UEFA bez fluorescencyjnej żółci i pomarańczu (art. 47.04). */
 export function kolorZnacznika(st: StrojUbioru, w: Pick<WarunkiUbioru, "organizator">): string {
