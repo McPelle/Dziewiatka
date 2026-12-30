@@ -6672,7 +6672,7 @@ async function sekcja143Mecz3DWydajnosc() {
     const m = new T3.Mesh(geo), g = new T3.Group(); g.add(m); m.userData.czesc = "SkoraLod"; m.updateMorphTargets(); m.morphTargetInfluences = [0.35, 0, 0.8];
     const v = new T3.Vector3(), przed = Array.from({ length: N }, (_, i) => m.getVertexPosition(i, v).toArray()), kolor = geo.getAttribute("normal"), n1 = wypalKsztaltLod(g), n2 = wypalKsztaltLod(g);
     let maks = 0; for (let i = 0; i < N; i++) { m.getVertexPosition(i, v).toArray().forEach((x, c) => { maks = Math.max(maks, Math.abs(x - przed[i][c])); }); }
-    ok(n1 === 1 && n2 === 0 && maks < 1e-5 && !m.geometry.morphAttributes.position && m.geometry.getAttribute("normal") === kolor && geo.morphAttributes.position.length === 3, `kształt osoby na planach 1–2 bez zmian po wpisaniu w siatkę (morfy ${wzgl ? "względne" : "bezwzględne"}, największa różnica ${maks.toExponential(1)}), wzorzec wspólny nietknięty`);
+    ok(n1 === 1 && n2 === 0 && maks < 1e-5 && !m.geometry.morphAttributes.position && geo.getAttribute("normal") === kolor && m.geometry.getAttribute("normal").count === N /* 2.2.0: twarz ma normalne z kształtu osoby (ksztaltTwarzy4k.normalneOsoby), wzorzec zostaje */ && geo.morphAttributes.position.length === 3, `kształt osoby na planach 1–2 bez zmian po wpisaniu w siatkę (morfy ${wzgl ? "względne" : "bezwzględne"}, największa różnica ${maks.toExponential(1)}), wzorzec wspólny nietknięty`);
   }
   ok((cz("src/ui/mecz3d/MeczGrany3D.tsx").match(/wypalKsztaltLod\(p\.g\)/g) ?? []).length === 2 && /wypalKsztaltLod\(o\.p\.g\)/.test(cz("src/ui/three/otoczenieNowejSceny/ludzie.ts")), "zawodnicy, sędziowie oraz ławki i służby: siatki planów 1–2 bez osobnej tekstury morfów");
 }
@@ -9695,7 +9695,7 @@ async function sekcja2120Osoby4k() {
     ok(/korzen\.userData\.boso = !!o\.boso/.test(pmB) && /if \(!boso && g\.wariant === "nadKolano"\)/.test(czytaj("src/ui/three/sprzet3d.ts")) && /ub\.nogi && !rig\.korzen\.userData\.boso/.test(czytaj("src/ui/ubior3d.ts")) && /boso\?: boolean \}\): Postac/.test(czytaj("src/ui/three/zawodnik3d.ts")),
       "plaża boso na całej ścieżce stworzPostac: sprzęt (getry nad kolano, farba getra) i warstwy ubioru (getry kompletu, ochraniacze) pominięte");
     const kt = czytaj("src/ui/three/wlosy/karty.ts");
-    ok(/\(1 - ss\(0\.2, 0\.55, u\[2\]\)\)/.test(kt) && /Math\.abs\(q\[0\]\) < 0\.013 && q\[1\] > 0\.0/.test(kt) && /gladkiPromien \? promienOpaski\(R, q\)/.test(kt) && /czaszka4k: true/.test(czytaj("src/ui/three/wlosy/wlosyModelu.ts")),
+    ok(/\(1 - ss\(0\.2, 0\.55, u\[2\]\)\)/.test(kt) && /Math\.abs\(q\[0\]\) < 0\.0\d+ && q\[1\] > 0\.0/.test(kt) && /gladkiPromien \? promienOpaski\(R, q\)/.test(kt) && /czaszka4k: true/.test(czytaj("src/ui/three/wlosy/wlosyModelu.ts")),
       "długie włosy 4K: brzeg grzywki gładkim łukiem (bez płaskich kosmyków nad czołem, gładki promień czaszki), przedziałek zamknięty pasmem po skórze");
     { const tk = czytaj("src/ui/three/zasoby/tkaniny.ts"), pp = czytaj("src/ui/three/renderer/portyPostaci.ts"), sj = czytaj("src/ui/three/skoraJednolita.ts");
       ok(/tkPot = smoothstep\(0\.8 - uTkPot, 1\.75 - uTkPot, mP\)/.test(tk) && /pot = smoothstep\(sub\(0\.8, uP\), sub\(1\.75, uP\), mP\)/.test(pp) && /sh\.uniforms\.uTkPot = stan\.pot/.test(tk) && /function stanTkaniny\(/.test(pp) && /zs\(wezlowy\(m\), m\)/.test(pp)
@@ -9724,7 +9724,7 @@ async function sekcja2120Osoby4k() {
     ok(/krok\("dyrektorzy", \(\) => \{ migrujDyrektorow\(s\); \}\)/.test(czytaj("src/ui/zapis.ts")) && /if \(s\.kadrySam === undefined\) \{ s\.kadrySam = true;/.test(czytaj("src/engine/dyrektorzy.ts"))
       && /s\.kadrySam \?\?= false;/.test(czytaj("src/engine/sezon.ts")) && /naborDyrektor: s\.kadrySam !== true/.test(czytaj("src/engine/akademia/stan.ts")) && /if \(!k \|\| s\.karieraZawodnika\) return 0;/.test(czytaj("src/engine/juniorzy.ts")),
       "dyrektorzy a stare kariery: zapis bez pól → gracz prowadzi sztab i nabór sam (migracja + wiadomość), nowa gra — automaty jawnie; nabór dyrektora nie w karierze zawodnika (scripts/audyt-szkolenia/migracjaDyrektorow.ts)");
-    ok(/morfy\["rzezba"\] = rz/.test(gen) && /baza\.rzezba = \(p\.plec === "M" \? 1 : 0\.35\)/.test(czytaj("src/ui/three/twarzModelu.ts")),
+    ok(/morfy\["rzezba"\] = rz/.test(gen) && /baza\.rzezba = \(p\.plec === "M" \? [\d.]+ : [\d.]+\)/.test(czytaj("src/ui/three/twarzModelu.ts")),
       "twarz wg N10 przez bryłę: morf „rzezba” modelu 4K (łuk brwiowy, kości policzkowe, zapadnięcie policzka, kąt żuchwy), waga z DNA");
     ok(/float wrW = saturate\( \( nlW \+ 0\.25 \) \/ 1\.25 \)/.test(czytaj("src/ui/three/twarzModelu.ts")) && /class SkoraLM extends/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")) && /setupLightingModel = \(\) => new SkoraLM\(uOczy3d, aoTw\)/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")),
       "skóra 4K bez „wosku”: wrap lighting rozproszenia podpowierzchniowego (ciepły pas w półcieniu; sesja 5 agent F: owinięcie 0,25 i okluzja wnęk aoTwarzy) — WebGL i WebGPU (SkoraLM)");

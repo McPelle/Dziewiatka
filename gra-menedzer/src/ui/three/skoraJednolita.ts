@@ -25,10 +25,10 @@ vec3 skoraJednolita(vec3 alb, float jas){
 }
 `;
 
-/** Ciemna karnacja w cieniu: mocniejsze i cieplejsze światło otoczenia, jak doświetlenie i balans bieli realizatora — samo światło nieba robiło ją fioletowoszarą.
- *  Wspólne dla twarzy, rąk, nóg i dalszych planów (dotąd miały je tylko twarz i uda, więc przedramiona ciemnoskórych były wyraźnie ciemniejsze od twarzy).
- *  `maska` — ile z tego dostaje piksel (włosy i zarost na skórze: 0). */
-export const swiatloKarnacji = (maska = "1.0"): string => `reflectedLight.indirectDiffuse *= vec3(1.0) + vec3(1.32, 1.0, 0.62) * ((${maska}) * (1.0 - smoothstep(0.035, 0.20, dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)))));`;
+/** Ciemna karnacja: w słabym świetle (cień trybun) jaśniejsza, jak doświetlenie twarzy przez realizatora, a barwa światła nieba wyrównana (bez tego robiła się fioletowoszara).
+ *  W jasnym świetle zostaje głęboki odcień z karnacji osoby: dawne stałe, ciepłe doświetlenie rozjaśniało ją na każdym planie i dodawało czerwieni (pomarańczowy brąz).
+ *  Wspólne dla twarzy, rąk, nóg i dalszych planów. `maska` — ile z tego dostaje piksel (włosy i zarost na skórze: 0). */
+export const swiatloKarnacji = (maska = "1.0"): string => `{ float dK = (${maska}) * (1.0 - smoothstep(0.035, 0.20, dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)))); vec3 aK = reflectedLight.indirectDiffuse / max(diffuseColor.rgb, vec3(1e-3)); float iK = dot(aK, vec3(0.3, 0.6, 0.1)); reflectedLight.indirectDiffuse = diffuseColor.rgb * mix(aK, iK * vec3(1.03, 1.0, 0.94), 0.7 * dK) * (1.0 + dK * mix(1.05, 0.15, smoothstep(0.3, 0.9, iK))); }`;
 const smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 /** To samo co GLSL_SKORA_JEDNOLITA, na CPU (kolor liniowy). */
 export function skoraJednolitaCPU(alb: THREE.Color, jas: number): THREE.Color {
@@ -74,7 +74,7 @@ export function doklejSkore(m: THREE.Material, st: StanSkory): void {
       .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n  roughnessFactor *= (1.0 - 0.45 * uSkMokro) * (1.0 - 0.38 * smoothstep(0.25, 0.9, uSkPotC)); // mokra skóra: deszcz, pot po wysiłku")
       .replace("#include <aomap_fragment>", "#include <aomap_fragment>\n" + swiatloKarnacji());
   };
-  m.customProgramCacheKey = () => klucz() + "|skj7";
+  m.customProgramCacheKey = () => klucz() + "|skj8";
   if ("roughness" in m) (m as THREE.MeshStandardMaterial).roughness = SZORSTKOSC_SKORY;
   m.needsUpdate = true;
 }

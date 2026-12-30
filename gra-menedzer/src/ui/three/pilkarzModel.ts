@@ -9,6 +9,7 @@ import { KOLNIERZ3D_GLSL, UNIFORMY_KOLNIERZA_GLSL, parametryKolnierza3d } from "
 import { halowkiOsoby, butySportoweOsoby } from "../../engine/generatorKorkow";
 import * as THREE from "three";
 import { klonMaterialu } from "./klonMaterialu";
+import { GLSL_TWARZ_LOD, mapaTwarzyLod, type MapaTwarzyLod } from "./twarzMeczu/wypiekTwarzy";
 import { zageszczSkoreKolana } from "./skoraKolana";
 import { getrZeSkory, skarpetaPodGetrem } from "./getrZeSkory";
 import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
@@ -941,24 +942,26 @@ function rekawNaPrzedramieniu(g: THREE.BufferGeometry): THREE.BufferGeometry {
   w.setAttribute("position", new THREE.BufferAttribute(Pn, 3)); w.userData = { ...g.userData, wspolny: true, skoraPodRekawem: P }; REKAW_GEO.set(g, w); return w;
 }
 /** Skóra dalszych planów: płaski kolor ciała osoby i średnia jasność tekstury na twarzy, rękach i nogach. */
-export interface SkoraLodU { uSkoraL: { value: THREE.Color }; uSrL: { value: THREE.Vector3 } }
+export interface SkoraLodU extends MapaTwarzyLod { uSkoraL: { value: THREE.Color }; uSrL: { value: THREE.Vector3 } }
 /** 2.2.0: plan średni i daleki — rękaw, termo i rękawice leżą na siatce skóry; ich kolor nie przechodzi przez teksturę skóry, więc termo ma
  *  dokładnie kolor koszulki (zasada wspólna: 11 × 11, hala, plaża). */
 function tkaninaNaSkorzeLod(m: THREE.Material, mankiet: THREE.Color | null, lajkryDo: number): void {
-  const uM = { value: mankiet ?? new THREE.Color(-1, -1, -1) }, uL = { value: lajkryDo }, sL: SkoraLodU = { uSkoraL: { value: new THREE.Color(-1, -1, -1) }, uSrL: { value: new THREE.Vector3(1, 1, 1) } }; m.userData.skoraLodU = sL; m.userData.uLajL = uL; // wartości wpisuje skoraJednolita.ujednolicSkore
+  const uM = { value: mankiet ?? new THREE.Color(-1, -1, -1) }, uL = { value: lajkryDo }, sL: SkoraLodU = { uSkoraL: { value: new THREE.Color(-1, -1, -1) }, uSrL: { value: new THREE.Vector3(1, 1, 1) }, ...mapaTwarzyLod() }; m.userData.skoraLodU = sL; m.userData.uLajL = uL; // wartości wpisuje skoraJednolita.ujednolicSkore
   m.onBeforeCompile = (sh) => { sh.uniforms.uMankL = uM; sh.uniforms.uLajL = uL; Object.assign(sh.uniforms, sL);
-    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec4 aTkan; varying vec4 vTkan; varying vec3 vTkPozL;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvTkan = aTkan; vTkPozL = position;");
-    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec4 vTkan; varying vec3 vTkPozL; uniform float uLajL; uniform vec3 uMankL; uniform vec3 uSkoraL; uniform vec3 uSrL;").replace("#include <color_fragment>", `if (uSkoraL.x >= 0.0) { float yL = vTkPozL.y, xL = abs(vTkPozL.x), lT = dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15)), tw = smoothstep(1.56, 1.66, yL) * step(xL, 0.2), lS = max(1e-4, mix(xL > 0.2 ? uSrL.y : uSrL.z, uSrL.x, tw)); // jeden odcień skóry całego ciała jak z bliska; z tekstury zostaje światłocień, na twarzy też część barwy (usta, policzki)
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec4 aTkan; attribute vec3 aSpo; varying vec4 vTkan; varying vec3 vTkPozL; varying vec3 vSpoL;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvTkan = aTkan; vTkPozL = position; vSpoL = aSpo;");
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec4 vTkan; varying vec3 vTkPozL; varying vec3 vSpoL; uniform float uLajL; uniform vec3 uMankL; uniform vec3 uSkoraL; uniform vec3 uSrL; uniform sampler2D uTwarzL; uniform float uTwarzJ; float gWlL = 0.0;\n" + GLSL_TWARZ_LOD).replace("#include <color_fragment>", `if (uSkoraL.x >= 0.0) { float yL = vTkPozL.y, xL = abs(vTkPozL.x), lT = dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15)), tw = smoothstep(1.56, 1.66, yL) * step(xL, 0.2), lS = max(1e-4, mix(xL > 0.2 ? uSrL.y : uSrL.z, uSrL.x, tw)); // jeden odcień skóry całego ciała jak z bliska; z tekstury zostaje światłocień, na twarzy też część barwy (usta, policzki)
   diffuseColor.rgb = mix(uSkoraL * pow(clamp(lT / lS, 0.25, 1.4), 0.75), diffuseColor.rgb * dot(uSkoraL, vec3(0.3, 0.55, 0.15)) / lS, 0.3 * tw);
   diffuseColor.rgb *= 1.0 - 0.38 * exp(-pow((yL - 1.631) / 0.022, 2.0)) * smoothstep(0.075, 0.035, xL) * smoothstep(0.0, 0.04, vTkPozL.z); } // cień pod brodą
 vec3 skL = diffuseColor.rgb;\n#include <color_fragment>
 if (vTkan.w > 0.5) { diffuseColor.rgb = vTkan.rgb / vTkan.w; float axL = abs(vTkPozL.x);
   if (axL < 0.3 && vTkPozL.y < uLajL) diffuseColor.rgb = skL; // krótkie lajkry kończą się z nogawką także z daleka
   else if (uMankL.x >= 0.0 && axL > 0.4 && (axL - 0.417) * 0.587 - (vTkPozL.y - 1.278) * 0.567 + (vTkPozL.z - 0.088) * 0.578 > 0.182) diffuseColor.rgb = uMankL; }
-else if (vTkPozL.y < 1.5) diffuseColor.rgb = skL; // mankiet długiego rękawa (rekawDlugi3d); przejście tkanina–skóra bez mnożnika tkaniny (jasny pasek na udzie pod nogawką)`)
-      .replace("#include <aomap_fragment>", "#include <aomap_fragment>\nif (uSkoraL.x >= 0.0 && (vTkan.w < 0.5 || (abs(vTkPozL.x) < 0.3 && vTkPozL.y < uLajL))) { " + swiatloKarnacji() + " }");
+else if (vTkPozL.y < 1.5) diffuseColor.rgb = skL; // mankiet długiego rękawa (rekawDlugi3d); przejście tkanina–skóra bez mnożnika tkaniny (jasny pasek na udzie pod nogawką)
+{ vec2 uvL = twLod(vSpoL), dxL = dFdx(uvL), dyL = dFdy(uvL); if (abs(dxL.x) > 0.4) dxL.x = 0.0; if (abs(dyL.x) > 0.4) dyL.x = 0.0; // twarz z mapy tej osoby (twarzMeczu/wypiekTwarzy): brwi, oczy, usta, zarost i linia włosów jak z bliska
+  vec4 tL = textureGrad(uTwarzL, uvL, dxL, dyL); if (uTwarzJ > 0.5 && vSpoL.y > 1.556 && tL.a > 0.04) { vec3 kL = tL.rgb / tL.a; float wTL = smoothstep(1.558, 1.585, vSpoL.y); kL *= kL; diffuseColor.rgb = mix(diffuseColor.rgb, kL, wTL); gWlL = wTL * smoothstep(0.6, 0.35, dot(kL, vec3(0.3, 0.55, 0.15)) / max(1e-4, dot(uSkoraL, vec3(0.3, 0.55, 0.15)))); } }`)
+      .replace("#include <aomap_fragment>", "#include <aomap_fragment>\nif (uSkoraL.x >= 0.0 && (vTkan.w < 0.5 || (abs(vTkPozL.x) < 0.3 && vTkPozL.y < uLajL))) { " + swiatloKarnacji("1.0 - gWlL") + " }");
   };
-  m.customProgramCacheKey = () => "tkaninaSkoraLod8";
+  m.customProgramCacheKey = () => "tkaninaSkoraLod10";
 }
 /** 2.1.20 (sesja 5): wzór koszulki na LOD 1/2 liczony na piksel (pasy, rękawy, projekt kompletu z tekstury — ten sam rzut co
  *  materialStroju), nie w kolorach wierzchołków (rzadkie wierzchołki LOD dawały z pasów przypadkowe plamy, zgłoszenie sesji 4:
@@ -1165,7 +1168,7 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
       if (grupa === "StrojLod" && !(zWzorem && n === 4)) { const mx = Math.max(c.r, c.g, c.b); if (mx > BIEL_LOD) c.multiplyScalar(BIEL_LOD / mx); } // biel dzianiny jak z bliska (albedoTkanin i cień splotu) — z daleka spodenki robiły się kredowe
       kol[i * 3] = c.r; kol[i * 3 + 1] = c.g; kol[i * 3 + 2] = c.b;
     }
-    geo.setAttribute("color", new THREE.BufferAttribute(kol, 3)); if (tk) geo.setAttribute("aTkan", new THREE.BufferAttribute(tk, 4)); if (zWzorem) geo.setAttribute("aWzorL", new THREE.BufferAttribute(cechaWzoruLod(src, !!nadr && !c4k), 1)); sm.geometry = geo;
+    geo.setAttribute("color", new THREE.BufferAttribute(kol, 3)); if (tk) { geo.setAttribute("aTkan", new THREE.BufferAttribute(tk, 4)); geo.setAttribute("aSpo", src.getAttribute("position")); } /* położenie spoczynkowe do mapy twarzy: wspólny bufor wszystkich osób */ if (zWzorem) geo.setAttribute("aWzorL", new THREE.BufferAttribute(cechaWzoruLod(src, !!nadr && !c4k), 1)); sm.geometry = geo;
     if (grupa === "SkoraLod") { const m = klonMaterialu(skora() as THREE.MeshStandardMaterial); m.vertexColors = true; m.userData = { ...m.userData, skoraPostaci: true, lodScalony: true }; tkaninaNaSkorzeLod(m, dlugi && !o.cywil && !o.rekawiceBr && !o.rekawiczki ? kolorLamowki(o.koszulka, dod) : null, o.cywil ? 0 : BRZEG_SPODENEK + nogaDy - 0.003); sm.material = m; sm.userData.czesc = "SkoraLod"; }
     else { const m = new M({ vertexColors: true }); if ("roughness" in m) { (m as THREE.MeshStandardMaterial).roughness = 0.75; (m as THREE.MeshStandardMaterial).metalness = 0; } m.userData.lodScalony = true; if (zWzorem) { if (odz?.gora) materialLodOdziezy(m, odz, lekka); else wzorStrojuLod(m, o, dod, projL, o.cywil ? kKosz : kKol, dlugi ? null : kLam, nadr); if (!o.boso && !o.cywil) szczegolyStrojuLod(m, matGetry); /* fałdy i opuszczone getry także z daleka */ } sm.material = m; sm.userData.czesc = "StrojLod"; }
     sm.userData.lod = geo.userData.lod; sm.castShadow = !lekka; sm.receiveShadow = false; sm.frustumCulled = true; sm.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.9, 0), 2.2);

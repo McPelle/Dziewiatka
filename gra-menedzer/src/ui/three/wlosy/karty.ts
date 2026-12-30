@@ -226,6 +226,9 @@ export function kartyWlosow(g: GlowaKart, styl: StylKart, o: OpcjeKart): KartyWl
   const B = g.base, N = g.nBaza;
   const szerL = (o.szerK ?? 1) / Math.sqrt(lod); // mniej kart w LOD — szersze; szerK — profil 4K (węższe)
   let waskie = !!o.kosmykiWaskie || !!o.waskieUV;
+  // plan sceny (LOD 0,35): karty są prawie 2× szersze, więc skrajne rogi luźnych włosów wystawały nad uszami jak kolce — róg karty nie odchodzi od głowy dalej niż sama fryzura
+  const zasieg = lod < 0.5 ? ({ dlugie: 0.064, fale: 0.064, krecone: 0.054 } as Partial<Record<StylKart, number>>)[styl] ?? 0 : 0;
+  const wZasiegu = (q: V): V => { if (!zasieg || q[1] - C[1] < -0.035) return q; const e = sub(q, C), re = len(e), rm = promien(R, e) + zasieg; return re > rm ? add(C, mul(e, rm / re)) : q; };
   const pasmoKarty = (pts: V[], szer: number, kol: number, skv: number, v0: number, ramie: V | null, krzyz = false, odlMin = 0, szpicK = 0) => {
     const n = pts.length; if (n < 2) return; const uc = !!(pts as V[] & { uciete?: boolean }).uciete;
     const du = waskie ? 0.42 * Math.min(1, Math.max(0.16, szer / 0.0088)) : 0.42, u0 = (kol + 0.08 + r() * (0.84 - du)) / KOLUMNY, u1 = u0 + du / KOLUMNY;
@@ -240,7 +243,7 @@ export function kartyWlosow(g: GlowaKart, styl: StylKart, o: OpcjeKart): KartyWl
         if (obrot) s = norm(cross(d, s));
         const t = i / (n - 1), w = szer * (uc ? 1 - 0.9 * Math.pow(t, 1.25) : 1 - 0.55 * Math.pow(t, 1.6)) * 0.5 * (1 - szpicK * 0.85 * (1 - Math.min(1, t / 0.3))); // szpicK: nasada w szpic (2.1.20, 4K: bez płaskich, ukośnych końców kart — „piła” nad czołem) // ucięte przed twarzą: końcówka w szpic (bez płaskiego, szerokiego końca karty)
         const odl = Math.max(odlMin, Math.min(0.04, len(sub(p, C)) - promien(R, sub(p, C)))); // odlMin: głębia (kolor nasady) jak warstwa wierzchnia
-        for (const k of [-1, 1]) { const q = add(p, s, k * w); pos.push(q[0], q[1], q[2]); uv.push(k < 0 ? u0 : u1, 1 - (va + (vb - va) * t)); dist.push(odl); tan.push(d[0], d[1], d[2]); sk.push(skv); tt.push(t); jj.push(jasK); dd.push(dlK); }
+        for (const k of [-1, 1]) { const q = wZasiegu(add(p, s, k * w)); pos.push(q[0], q[1], q[2]); uv.push(k < 0 ? u0 : u1, 1 - (va + (vb - va) * t)); dist.push(odl); tan.push(d[0], d[1], d[2]); sk.push(skv); tt.push(t); jj.push(jasK); dd.push(dlK); }
       }
       for (let i = 0; i < n - 1; i++) { const a = start + i * 2; ind.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
     }

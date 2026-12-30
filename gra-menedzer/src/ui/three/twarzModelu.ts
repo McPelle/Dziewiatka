@@ -8,12 +8,14 @@
 // Aktualizacja (mruganie, płynne przejścia) dzieje się sama w onBeforeRender głowy — nie trzeba nic wołać co klatkę.
 import * as THREE from "three";
 import { GLSL_NORMALNE, GLSL_NORMALNE_DEKL, KOREKTA, OKO, POWIEKI, RZESY_KR, zapasOka, NORMALNE_MATERIALU, uniformyNormalnych, wpiszNormalne } from "./twarzMeczu/ksztaltTwarzy4k";
+import { mapaTwarzyOsoby, type MapaTwarzyLod } from "./twarzMeczu/wypiekTwarzy";
+import { profilAktywny } from "../jakosc4k/profil";
 import { klonMaterialu } from "./klonMaterialu"; // 2.2.0 WY2: bez zamiany tekstur na tekst
 import { maskaBrody, zbudujOkulary } from "./twarz3d";
 import { oznaczTSL } from "./renderer/zgodnosc"; // P16
 import { maskaLiniiWlosow } from "./postac4k/liniaWlosow4k"; // sesja 5: linia włosów wypalona w Blenderze
 import { dopasujGlowe } from "./sylwetka3d";
-import { zMaszynka } from "./wlosy/fryzKrotka";
+import { jestKrotka, zMaszynka } from "./wlosy/fryzKrotka";
 import { DOPAS_S, DOPAS_T, geometriaGotowa, geometriaWlosow, glowaKart4k, wagiTozsamosci, LOD_SCENY, przyczepDoGlowy, siatkaWlosowModelu, maKartyWScenie, ruchWlosow } from "./wlosy/wlosyModelu"; // karty włosów jak na portrecie
 import { nalozWizerunekNaModel } from "../wizerunek/wizerunek3d"; // generator wizerunku: zdjęcie gracza na głowie modelu (trener gracza, własni zawodnicy)
 import { cechyWygladu } from "../../engine/wygladDodatki"; // 2.1.10: motyw i wielkość tatuażu z kreatora
@@ -485,7 +487,7 @@ function przygotujMaterial(m: THREE.Material, p: ParametryTwarzy, trybWlosow = 1
     sh.fragmentShader = doklejPolysk(GLSL_TWARZ + sh.fragmentShader.replace("#include <map_fragment>", "#include <map_fragment>\n  diffuseColor.rgb = twarzKolor(diffuseColor.rgb);\n")
       // 2.1.20 (E2): rozpraszanie podpowierzchniowe (przybliżenie): światło przechodzące pod naskórkiem wychodzi ciepłe na krawędziach
       // i w półcieniu (uszy, nos, kontur twarzy) — ×albedo skóry (na ciemnych włosach malowanych na skórze prawie zero); lustro TSL
-      .replace("#include <aomap_fragment>", "#include <aomap_fragment>\n  float wlC = 0.0;\n#ifdef SKORA_4K\n  wlC = gTwWl; /* włosy i zarost na skórze: bez tego doświetlenia (czarne boki robiły się sine) */\n#endif\n  " + swiatloKarnacji("1.0 - wlC") + " /* ciemna karnacja w cieniu: mocniejsze światło otoczenia, jak doświetlenie twarzy przez realizatora (L 55 → ok. 85) */\n  if (uOczy3d > 0.5) { float aoTw = aoTwarzy(vTw);\n#ifdef SKORA_4K\n    float wgU = gTwW * smoothstep(1.15, 0.8, length(vec2(abs(vTw.x) / 0.0278, (vTw.y + 0.0722) / 0.0132))) * smoothstep(0.0, 0.03, vTw.z); aoTw = mix(aoTw, max(aoTw, 0.8), wgU); reflectedLight.indirectDiffuse *= mix(vec3(1.0), vec3(2.1, 1.35, 1.3), wgU * smoothstep(0.25, -0.45, dot(normal, viewMatrix[1].xyz))); /* spód górnej wargi dostaje różowe światło odbite od dolnej — bez tego był czarną kreską */\n#endif\n    reflectedLight.indirectDiffuse *= aoTw; reflectedLight.indirectSpecular *= aoTw; }\n  if (uOczy3d > 0.5) { float frS = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 2.5); \n#ifndef SKORA_4K\n    reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(0.42, 0.1, 0.1) * frS * 0.2;\n#else\n    reflectedLight.indirectDiffuse *= mix(vec3(1.0), vec3(1.12, 0.97, 0.94), frS);\n#endif\n }")) // pot: połysk (twarzZywa)
+      .replace("#include <aomap_fragment>", "#include <aomap_fragment>\n  float wlC = 0.0;\n#ifdef SKORA_4K\n  wlC = gTwWl; /* włosy i zarost na skórze: bez tego doświetlenia (czarne boki robiły się sine) */\n#endif\n  " + swiatloKarnacji("1.0 - wlC") + "\n  if (uOczy3d > 0.5) { float aoTw = aoTwarzy(vTw);\n#ifdef SKORA_4K\n    float wgU = gTwW * smoothstep(1.15, 0.8, length(vec2(abs(vTw.x) / 0.0278, (vTw.y + 0.0722) / 0.0132))) * smoothstep(0.0, 0.03, vTw.z); aoTw = mix(aoTw, max(aoTw, 0.8), wgU); reflectedLight.indirectDiffuse *= mix(vec3(1.0), vec3(2.1, 1.35, 1.3), wgU * smoothstep(0.25, -0.45, dot(normal, viewMatrix[1].xyz))); /* spód górnej wargi dostaje różowe światło odbite od dolnej — bez tego był czarną kreską */\n#endif\n    reflectedLight.indirectDiffuse *= aoTw; reflectedLight.indirectSpecular *= aoTw; }\n  if (uOczy3d > 0.5) { float frS = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 2.5); \n#ifndef SKORA_4K\n    reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(0.42, 0.1, 0.1) * frS * 0.2;\n#else\n    reflectedLight.indirectDiffuse *= mix(vec3(1.0), vec3(1.12, 0.97, 0.94), frS);\n#endif\n }")) // pot: połysk (twarzZywa)
       // 2.1.20 (E2): naturalny połysk strefy T (czoło, grzbiet nosa, kości policzkowe) — blik modeluje formę w płaskim świetle meczu; lustro TSL
       // 2.1.20 (pkt 44): pory skóry 4K w zbliżeniu (LOD 2) — zaburzenie normalnej z szumu wysokości (pochodne ekranowe, bez tekstury);
       // mocniej na nosie i w strefie T, bez warg; wygaszone, gdy por jest mniejszy od piksela (bez migotania z daleka)
@@ -508,7 +510,7 @@ function przygotujMaterial(m: THREE.Material, p: ParametryTwarzy, trybWlosow = 1
       .replace("roughnessFactor = zPolysk(roughnessFactor);", "#ifdef SKORA_4K\n  roughnessFactor = mix(mix(roughnessFactor, mix(0.62, 0.47, gTwZ.b) * (1.0 + (0.5 - gTwN.b) * 0.25) /* sucha skóra: na nosie i czole miękki odblask, nie mokra kreska (pomiary skóry: szorstkość 0,45–0,6); pot i deszcz dodają połysk niżej */, gTwW), 0.86, gTwWl);\n#endif\n  roughnessFactor = zPolysk(roughnessFactor);\n#ifndef SKORA_4K\n  if (uOczy3d > 0.5) roughnessFactor *= 1.0 - 0.45 * strefaT(vTw);\n#endif\n  roughnessFactor *= 1.0 - 0.45 * uSkMokro; diffuseColor.rgb *= 1.0 - 0.08 * uSkMokro; // 2.1.20: mokra skóra w deszczu\n#ifdef SKORA_4K\n  roughnessFactor = mix(roughnessFactor, 0.06, gKrW); diffuseColor.rgb *= 1.0 - gKrC;\n#endif\n  if (uOczy3d > 0.5) roughnessFactor = mix(roughnessFactor, 0.12, zMenisk(vTw)); // G50: film łzowy na brzegu powieki — ostry, wilgotny blik")
       .replace("vec3 twarzKolor(vec3 alb){", GLSL_AO_TWARZY + "float strefaT(vec3 p){ float ax = abs(p.x); return clamp((smoothstep(0.0, 0.04, p.y) * smoothstep(0.075, 0.05, p.y) * smoothstep(0.06, 0.03, ax) + exp(-pow(ax / 0.008, 2.0) - pow((p.y + 0.02) / 0.022, 2.0)) + 0.7 * exp(-pow((ax - 0.045) / 0.014, 2.0) - pow((p.y + 0.03) / 0.01, 2.0)) + 2.0 * exp(-pow(ax / 0.015, 2.0) - pow((p.y + 0.0775) / 0.0045, 2.0))) * smoothstep(-0.01, 0.02, p.z), 0.0, 1.0); }\nvec3 twarzKolor(vec3 alb){");
   };
-  mat.customProgramCacheKey = () => (mW ? "twarzModelu70lw" : "twarzModelu70") + (s4 ? "s4" : "");
+  mat.customProgramCacheKey = () => (mW ? "twarzModelu71lw" : "twarzModelu71") + (s4 ? "s4" : "");
   mat.userData.twarz = uni;
   if (!s4) oznaczTSL(mat, "twarz", uni); // P16: port WebGPU (portyPostaci.ts — ta sama funkcja twarzy w TSL)
   return mat;
@@ -523,6 +525,7 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
   let p = wyrazistaTwarz(parametryTwarzy({ ...uzupelnijOsobe(osoba), nastroj: 0 }), twarzZmierzona(osoba)); p = zMaszynka(p); // ta sama osoba co na portrecie (imię, wiek, kraj z rejestru portretów)
   const glowy: THREE.Mesh[] = [];
   const nowe: THREE.Material[] = [];
+  let mapaLod: ReturnType<typeof mapaTwarzyOsoby> | null = null;
   root.traverse((o) => {
     const m = o as THREE.Mesh; if (!m.isMesh || !m.morphTargetDictionary) return;
     if (m.morphTargetDictionary.nos_dl == null) return;
@@ -633,6 +636,13 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
   // profilach (pełny materiał skóry); słaby (Lambert, lekka) — malowana fryzura z obrysem długich włosów i połyskiem (kolorujLod)
   const lekkaPostac = (skoraM?.material as THREE.Material | undefined)?.type === "MeshLambertMaterial";
   if (kartyW && p.dlugosc >= DLUGIE_WLOSY_DALEKO && !lekkaPostac) kartyW.userData.dalekoTez = true;
+  { // dalsze plany: barwa twarzy z małej mapy tej osoby zamiast kolorów rzadkich wierzchołków (mapa powstaje przy pierwszym rysowaniu; do tego czasu i bez WebGL — kolory z kolorujLod)
+    const uT = (matSkory as THREE.Material | null)?.userData.twarz as { uTwG?: { value: number }; uLiniaW?: { value: number } } | undefined, lody: THREE.Mesh[] = [], bryly: THREE.Mesh[] = []; let oczy: THREE.Mesh | null = null;
+    root.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; const c = czesc(m); if (c === "SkoraLod" && (m.material as THREE.Material).userData.skoraLodU) lody.push(m); else if (c === "StrojLod") bryly.push(m); else if (c === "Oczy") oczy ??= m; });
+    if (skoraM && uT?.uTwG && lody.length) { const krotka = jestKrotka(p.fryzura3d) || !p.fryzura3d;
+      mapaLod = mapaTwarzyOsoby({ skora: skoraM, oczy, gotowa: () => uT.uTwG!.value > 0.5 && (uT.uLiniaW?.value ?? 1) > 0.5, U: lody.map((m) => (m.material as THREE.Material).userData.skoraLodU as MapaTwarzyLod), lekka: !/^(ultra|wysoki)$/.test(profilAktywny().profil), po: () => { // krótkie włosy: linię i boki daje mapa, a kanciasta bryła włosów planu chowa się w czaszce (jej brzeg wyglądał jak czapka)
+        if (krotka) for (const m of bryly) { const g = m.geometry, P = g.getAttribute("position") as THREE.BufferAttribute, N = g.getAttribute("normal"), C = g.getAttribute("_czesc"); if (!C || !N) continue; for (let i = 0; i < P.count; i++) if (Math.round(C.getX(i)) === 9) P.setXYZ(i, P.getX(i) - N.getX(i) * 0.02, P.getY(i) - N.getY(i) * 0.02, P.getZ(i) - N.getZ(i) * 0.02); P.needsUpdate = true; } } });
+      for (const m of lody) { const b = new THREE.Mesh(BUDZIK.geo, BUDZIK.mat); b.name = "krokMapyTwarzy"; b.userData.lod = m.userData.lod; b.frustumCulled = false; b.renderOrder = -60; b.raycast = () => undefined; b.userData.pomocniczy = true; b.onBeforeRender = (r) => { if (mapaLod?.krok(r)) queueMicrotask(() => b.removeFromParent()); }; m.add(b); } } }
   kolorujLod(root, p, kolorWlosow3D(p), skoraPlaska, lysy); // 2.1.20: poziomy LOD 1/2 — linia włosów i oczy osoby w kolorach wierzchołków
   if (kartyW && przyczepDoGlowy(root, skoraM, kartyW, DOPAS_S, DOPAS_T)) { nowe.push(kartyW.material as THREE.Material); const rd = kartyW.getObjectByName("wlosyRdzen") as THREE.Mesh | undefined; if (rd) nowe.push(rd.material as THREE.Material); } // + rdzeń długiej fryzury (wlosyModelu)
   if (p.okulary > 0 && !foto) {
@@ -709,7 +719,7 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
     mrugnij() { mrug = 0.16; zywa?.mrugnij(); },
     zywa: zywa ?? undefined,
     ustawMowe(w) { mowa = w; },
-    zwolnij() { glowna.onBeforeRender = stary; budzik.removeFromParent(); kartyW?.removeFromParent(); for (const m of nowe) m.dispose(); },
+    zwolnij() { mapaLod?.zwolnij(); glowna.onBeforeRender = stary; budzik.removeFromParent(); kartyW?.removeFromParent(); for (const m of nowe) m.dispose(); },
   };
 }
 
@@ -857,7 +867,8 @@ const BAZA_TWARZY = new THREE.Color("#d6a07c");
 export function kolorSkory3D(p: ParametryTwarzy): THREE.Color {
   const j0 = p.skora[0] * 0.3 + p.skora[1] * 0.55 + p.skora[2] * 0.15, o = (p.opalenizna > 0 ? p.opalenizna : p.opalenizna * 0.2 /* blada: tylko odrobinę jaśniejsza */) * Math.min(1, Math.max(0.25, (j0 - 0.3) / 0.35)) /* na ciemnej skórze opalenizna prawie nie zmienia barwy */, r = Math.min(1, p.skora[0] * (1 - o * 0.28)), g = Math.min(1, p.skora[1] * (1 - o * 0.46)), b = Math.min(1, p.skora[2] * (1 - o * 0.64)) /* mocna opalenizna (0,5): o 14, 23 i 32% ciemniej — dawniej 6, 9 i 12%, nie było jej widać */, l = r * 0.3 + g * 0.55 + b * 0.15, t = Math.min(1, Math.max(0, (l - 0.5) / 0.22)), d = 0.24 * (1 - t * t * (3 - 2 * t)); // śniada i ciemna skóra mniej nasycona (melanina gasi czerwień — bez pomarańczu)
   const jc = 1 + 0.15 * (1 - Math.min(1, Math.max(0, (l - 0.24) / 0.2))); // najciemniejsza karnacja jaśniejsza o jedną trzecią (liniowo): w cieniu trybun ginęły rysy
-  return new THREE.Color().setRGB((r + (l - r) * d) * jc, (g + (l - g) * d) * jc, (b + (l - b) * d) * jc, THREE.SRGBColorSpace);
+  const br = 1 - Math.min(1, Math.max(0, (l - 0.24) / 0.2)); // ciemna skóra jest brązowa, nie czerwonawa: kąt barwy ok. 65° (pomiary: PMC3465481), a krew z map skóry i tak dokłada czerwień
+  return new THREE.Color().setRGB((r + (l - r) * d) * jc * (1 - 0.012 * br), (g + (l - g) * d) * jc * (1 + 0.032 * br), (b + (l - b) * d) * jc * (1 - 0.03 * br), THREE.SRGBColorSpace);
 }
 /** Sesja 5 (agent F): maks. albedo (liniowe, kanał najjaśniejszy) skóry twarzy postaci 4K — skóra jasna ~0,55–0,65 w czerwieni (dobrane zrzutami: 0,62 — twarz nadal blada). */
 export const ALBEDO_SKORY_MAKS = 0.56;

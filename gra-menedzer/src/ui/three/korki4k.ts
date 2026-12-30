@@ -175,12 +175,15 @@ function barwyCholewki(k: KolorButow) {
   const nakl = k.cywil ? drugi.clone() : Math.abs(jasn(drugi) - J) + Math.abs(drugi.r - baza.r) * 0.4 > 0.06 ? drugi.clone() : baza.clone().lerp(new THREE.Color(J > 0.35 ? 0x101012 : 0xf0f0f2), 0.55); // nakładki zawsze czytelne na cholewce
   return { baza, drugi, J, nakl };
 }
-/** Kolor cholewki na planie średnim i dalekim: ten sam wzór pary co z bliska, uśredniony (z daleka but miał sam kolor bazowy — łososiowy but robił się pomarańczowy). */
+/** Kolor cholewki na planie średnim i dalekim: w każdym miejscu buta wygrywa jedna barwa pary (cholewka, wzór, sznurówki, znak, podeszwa). Mieszane po równo barwy gasiły się nawzajem
+ *  i wielobarwny but robił się z daleka szary. Szary, biały albo czarny but z żywym dodatkiem dostaje jego odcień. */
 export function kolorButaLod(k: KolorButow, sznurowki: string): (t: number, h: number, bok: number, c: THREE.Color) => void {
-  const { baza, drugi, nakl } = barwyCholewki(k), w = k.wzor?.wzor ?? 0, sila = k.wzor?.sila ?? 0, szn = new THREE.Color(sznurowki), pod = new THREE.Color(k.podeszwa), znak = new THREE.Color(k.wzor?.znakKolor ?? k.akcent), jas = modelButa(k).material === 1 ? 0.57 : 0.76; // dzianina: cień oczek
-  return (t, h, bok, c) => { const la = Math.abs(bok), wm = w === 1 ? sst(0.2, 0.95, t) : w === 2 ? 0.12 + 0.26 * t : [0, 0, 0, 0.3, 0.17, 0.25, 0.11, 0.45][w] ?? 0.2;
-    c.copy(baza).lerp(drugi, wm * sila).lerp(nakl, 0.13); if (k.wzor && k.wzor.znak >= 0) c.lerp(znak, 0.3 * sst(0.4, 0.6, la) * (1 - sst(0.05, 0.12, Math.abs(t - 0.335))) * (1 - sst(0.1, 0.22, Math.abs(h - 0.385))));
-    c.lerp(szn, 0.35 * (1 - sst(0.15, 0.35, la)) * sst(0.4, 0.5, t) * (1 - sst(0.72, 0.8, t))).lerp(pod, 0.6 * (1 - sst(0.02, 0.06, h))).multiplyScalar(jas); }; // cień szwów, nakładek i języka jak z bliska (pomiar kolorSkory)
+  const { baza, drugi, nakl, J } = barwyCholewki(k), w = k.wzor?.wzor ?? 0, sila = k.wzor?.sila ?? 0, szn = new THREE.Color(sznurowki), pod = new THREE.Color(k.podeszwa), znak = new THREE.Color(k.wzor?.znakKolor ?? k.akcent), jas = modelButa(k).material === 1 ? 0.6 : 0.78; // dzianina: cień oczek
+  const zyw = (q: THREE.Color) => Math.max(q.r, q.g, q.b) - Math.min(q.r, q.g, q.b), dod = [drugi, znak, szn].reduce((a, b) => (zyw(b) > zyw(a) ? b : a)), odcien = zyw(baza) < 0.1 && zyw(dod) > 0.22 ? dod : null, ileO = 0.13 * Math.max(0.3, Math.min(1, J / 0.25)), ileN = 0.11 * Math.max(0.15, 1 - zyw(baza) * 3); /* żywa barwa nie blednie od nakładek */ // ciemny but: odcień słabszy (mała domieszka czerwieni robiła z czarnego buta czerwony)
+  return (t, h, bok, c) => { const la = Math.abs(bok), wm = (w === 1 ? sst(0.2, 0.95, t) : w === 2 ? 0.12 + 0.26 * t : [0, 0, 0, 0.3, 0.17, 0.25, 0.11, 0.45][w] ?? 0.2) * sila;
+    c.copy(baza).lerp(drugi, wm > 0.4 ? sst(0.4, 0.65, wm) : wm * 0.45); c.lerp(nakl, ileN); if (odcien) c.lerp(odcien, ileO);
+    if (k.wzor && k.wzor.znak >= 0) c.lerp(znak, 0.8 * sst(0.4, 0.6, la) * (1 - sst(0.05, 0.12, Math.abs(t - 0.335))) * (1 - sst(0.1, 0.22, Math.abs(h - 0.385))));
+    c.lerp(szn, 0.75 * (1 - sst(0.18, 0.34, la)) * sst(0.4, 0.5, t) * (1 - sst(0.72, 0.8, t))).lerp(pod, 0.85 * (1 - sst(0.03, 0.07, h))).multiplyScalar(jas); };
 }
 /** Materiał cholewki 4K: kolory i wzór pary z generatora, kształt (szwy, żeberka, dzianina, pikowanie) z map. */
 export function materialButa4k(k: KolorButow, glslZnak: string, lekka = false): THREE.Material {
