@@ -33,6 +33,10 @@ const SCEN = [
   { id: "pole_guzik", q: "baza=%23111111&dod=%23ffd400&wzor=jednolity&kol=guzik" },
   { id: "pole_termo", q: "baza=%231d428a&dod=%23ffffff&wzor=jednolity&kol=okragly", chipy: ["Krótki + termo"] },
   { id: "pole_getry_nisko", q: "baza=%23c8102e&dod=%23ffffff&wzor=jednolity&kol=okragly", chipy: ["Opuszczone"] },
+  // 2.2.0 (H49): wybór z zakładki „Hala i plaża”: buty halowe w kolorze, plaża boso albo z opaskami
+  ...[["hala_czerw", { buty: "#c8102e", butyAkcent: "#f4f4f4", korki: "IC" }], ["hala_fluo", { buty: "#d9f425", butyAkcent: "#17191d", korki: "TF" }], ["plaza_boso", { boso: true, opaski: null }], ["plaza_opaski", { boso: true, opaski: "#1f4fbf" }]].map(([i, w]) => ({ id: `h49_${i}`, q: `baza=%23c8102e&dod=%23ffffff&spod=%23ffffff&getry=%23c8102e&wzor=jednolity&kol=okragly&zaw=1&rek=krotki&stopy=${encodeURIComponent(JSON.stringify(w))}`, kadry: [["stopy", 0.6, [0.1, 0.1, 0.06], 4], ["spod", 0.6, [0.1, 0.05, 0.06], 5, -0.35]] })),
+  // 2.2.0 (G47): getry przełączane w otwartym oknie — po zmianie nie może zostać nic z poprzedniej długości
+  ...[["dokol", ["Nad kolano", "Do kolana"]], ["opu", ["Nad kolano", "Opuszczone"]], ["opunad", ["Opuszczone", "Nad kolano"]], ["dokolopu", ["Do kolana", "Opuszczone"]]].flatMap(([i, ch]) => [["cz", "baza=%231c1c1c&dod=%23d8b600&spod=%231c1c1c&getry=%231c1c1c"], ["bi", "baza=%23c8102e&dod=%23ffffff&spod=%23ffffff&getry=%23ffffff"]].map(([k, q]) => ({ id: `przel_${i}_${k}`, q: `${q}&wzor=jednolity&kol=okragly&zaw=1`, chipy: ch, kadry: [["nprz", 0.35, [0.1, 0.42, 0.05], 3], ["ntyl", 2.8, [0.1, 0.42, 0.05], 3]] }))),
   { id: "pole_getry_wysoko", q: "baza=%23c8102e&dod=%23ffffff&wzor=jednolity&kol=okragly", chipy: ["Nad kolano"] },
   // 1.6.6 (zgłoszenie z iPhone'a, Zenit Łęczyce, wyjazdowy): poza stojąca — ręce odwiedzione, dłonie OBOK ud, nie w spodenkach
   { id: "rece_termo", q: "baza=%231d2b5a&dod=%231e5bff&spod=%231e5bff&getry=%231d2b5a&wzor=jednolity&kol=okragly&zaw=1", chipy: ["Lato 18°", "Krótki + termo"] },

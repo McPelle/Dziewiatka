@@ -717,9 +717,9 @@ export function piasekNaPostaci(rig: Rig | undefined, ile: number) {
 }
 /** 2.2.0 (plaża): elastyczne opaski na stopach — część zawodników (nawyk z DNA: ~22% śródstopie, ~10% także kostka); pięta i palce zawsze
  *  odsłonięte (Beach Soccer Laws, Law 4). Kolor bez wymogu w przepisie: cielisty, biały albo czarny; odsetki — MODEL. */
-export function opaskiStop3d(rig: Rig | undefined, o: { id: string; dna?: number }): number {
-  if (!rig?.korzen.userData.boso) return 0; const h = h32(`${o.dna ?? ""}:${o.id}:opaskaStop`), x = h % 100, w = x < 10 ? 2 : x < 32 ? 1 : 0; if (!w) return 0;
-  const c = new THREE.Color(["#d8b591", "#f1efe8", "#1b1b1d"][(h >>> 8) % 3]);
+export function opaskiStop3d(rig: Rig | undefined, o: { id: string; dna?: number; /** H49: wybór gracza — barwa opasek albo null (całkiem boso) */ wybor?: string | null }): number {
+  if (!rig?.korzen.userData.boso) return 0; const h = h32(`${o.dna ?? ""}:${o.id}:opaskaStop`), x = h % 100, w = o.wybor === null ? 0 : o.wybor ? 2 : x < 10 ? 2 : x < 32 ? 1 : 0; if (!w) return 0;
+  const c = new THREE.Color(o.wybor ?? ["#d8b591", "#f1efe8", "#1b1b1d"][(h >>> 8) % 3]);
   rig.korzen.traverse((q) => { const m = q as THREE.Mesh; if (m.isMesh && m.userData.czesc === "Stopy") bieliznaWSkorze(m.material as THREE.Material).uOpStop.value.set(c.r, c.g, c.b, w); });
   return w;
 }

@@ -6013,7 +6013,9 @@ async function sekcja100HalaSesja3() {
       // H49: strój z kreatora → opcje postaci 3D
       STF.ustawStroj(s, "test-h49", "futsal", "halowki", "czerwony"); STF.ustawStroj(s, "test-h49", "plaza", "opaski", "czarny");
       const sf = STF.strojSceny3dFP(s, "test-h49", "futsal"), sp = STF.strojSceny3dFP(s, "test-h49", "plaza"), sd = STF.strojSceny3dFP(s, "nikt", "plaza");
-      const ok49 = sf.buty === "#c8102e" && sf.korki === null && !sf.boso && sp.boso === true && sp.opaski === "#151515" && sd.boso === true && !sd.opaski;
+      const wf = STF.wybraneStopyFP(s, "test-h49", "futsal"), wp = STF.wybraneStopyFP(s, "test-h49", "plaza"); // 2.2.0: wybór dociera do meczu, ławki i okna 360°; bez wyboru zostaje generator
+      const ok49w = wf.buty === "#c8102e" && wf.korki === "IC" && wp.boso === true && wp.opaski === "#151515" && STF.wybraneStopyFP(s, "nikt", "futsal") === undefined && ["src/ui/mecz3d/ubiorPostaci.ts", "src/ui/futsalPlaza/lawkaFP.ts", "src/ui/futsalPlaza/PanelHaliPlazy.tsx"].every((f) => /wybraneStopyFP\(/.test(czytaj(f)));
+      const ok49 = ok49w && sf.buty === "#c8102e" && sf.korki === null && !sf.boso && sp.boso === true && sp.opaski === "#151515" && sd.boso === true && !sd.opaski;
       ok(ok29 && zLic > 0 && ciagla && ok32 && ciagla32 && ok25 && ok26 && ok4 && ok49, `2.1.26 (audyt 50 punktów): H29 punkty ujemne licencji w tabeli (${zLic} drużyn w 10 sezonach FE/I ligi): ${ok29}; zapis w połowie sezonu = gra ciągła: ${ciagla}; H32 saldo sekcji ${kl?.nazwa} Futsal w kasie klubu (${saldo} zł, raz): ${ok32}, zapis = gra ciągła: ${ciagla32}; H25 time-out ${to}/${toR}, 4 sekundy ${c4}/${c4M}, gole bez zmian: ${ok25}; H26 wolny wykonuje sfaulowany (${fl} fauli): ${ok26}; H4 półfinały MP: ${ok4}; H49 strój → 3D: ${ok49}`); }
     // 2.1.26 (oprawa 3D hali i plaży): otoczenie, kibice, spiker, dźwięk, ławki, stolik, sędziowie i trybuny z GOTOWYCH modułów (sesja 7 / 6 / 5) —
     // podłączone importy (regex), jedna liczba widzów z frekwencji silnika (H35), obsada sędziów z obsadaFP, brak rnd() i Math.random w oprawie

@@ -1,5 +1,6 @@
 // Podgląd stroju 360° — typy wspólne dla części bez three.js (Stroj360.tsx, StrojSvg) i leniwego kawałka 3D (Widok360.tsx, scena360.ts).
 import type { Zawodnik } from "../../engine/types";
+import type { StopyFP } from "../../engine/futsalPlaza/stroje";
 import type { SponsorzyStroju } from "../sponsorzyStroju";
 import type { EdycjaProjektu, NaszywkiProjektu, OpaskiProjektu, WygladKompletu } from "../three/wzorStroju";
 
@@ -49,6 +50,7 @@ export interface Opcje360 {
   /** łatka 1.12 — podgląd na żywo w kreatorach: klucz wersji wyglądu (zmiana = nowa postać w tej samej scenie, bez remontu),
    *  rękaw/getry z wyglądu (zamiast chipów), postać w ubraniu cywilnym (trener), tryb podglądu bez chipów i okna */
   odswiez?: string; rekaw?: Rekaw360; getry?: Getry360; cywil?: Cywil360Opcje; podglad?: boolean;
+  /** 2.2.0 (H49): strój do hali (buty bez kołków) albo na plażę (boso, opaski na stopy) — engine/futsalPlaza/stroje.wybraneStopyFP */ stopy?: StopyFP;
   /** rozgrywki do przełączania na żywo (naszywki/reklamy zastępują `naszywki`/`sponsorzy`) i wybrany wariant na start */ rozgrywki?: Rozgrywki360[]; rozgrywkiStart?: number;
 }
 
