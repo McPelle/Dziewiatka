@@ -260,7 +260,7 @@ export function dodajKolnierzSzyi(g: THREE.Object3D, kosz: THREE.SkinnedMesh, sk
   sm.castShadow = false; sm.receiveShadow = false;
   const nazwy = (geo.userData.morfy as string[] | undefined) ?? [];
   if (nazwy.length) { sm.morphTargetDictionary = Object.fromEntries(nazwy.map((n, i) => [n, i])); sm.morphTargetInfluences = new Array(nazwy.length).fill(0); }
-  sm.userData.koszulka = kosz; sm.onBeforeRender = () => { (m.color as THREE.Color).copy(kolor.value); zgrajKolnierz(sm); }; // 2.1.20: wpływy z koszulki po nazwie (sylwetka, wiek)
+  sm.userData.koszulka = kosz; sm.onBeforeRender = sm.userData.krokZywy = () => { (m.color as THREE.Color).copy(kolor.value); zgrajKolnierz(sm); }; // 2.1.20: wpływy z koszulki po nazwie (sylwetka, wiek)
   // 2.1.18: wypełnienie między dekoltem siatki a ściągaczem (na barkach i z tyłu siatka MakeHuman kończy się daleko od szyi) —
   // w nadruku koszulki (ten sam rzut przód/tył co koszulka), prążek tylko na ściągaczu
   const mk = kosz.material as THREE.Material, wz = mk.userData.wzorRzut as { tex: THREE.Texture; rzut: THREE.Vector3 } | undefined, kolK = (mk as THREE.MeshStandardMaterial).color?.clone() ?? new THREE.Color(1, 1, 1);

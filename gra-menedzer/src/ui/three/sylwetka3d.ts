@@ -59,7 +59,7 @@ export interface Sylwetka {
   /** poprzeczny mnożnik masy (1 = model bazowy) */ szer: number;
   /** promień obrysu ciała w poziomie [m] — cień, kolizje, odstęp w murze */ promien: number;
   /** bezwładność: ciężsi wolniej przyspieszają i hamują (1 = 78 kg) */ bezwl: number;
-  /** odchylenie ramienia od pionu [rad], przy którym dłoń w staniu wisi tuż obok uda (szerokość bioder i barków osoby, długość ręki) */ reka?: number;
+  /** odchylenie ramienia od pionu [rad], przy którym dłoń w staniu wisi tuż obok uda (szerokość bioder i barków osoby, długość ręki) */ reka?: number; /** osoba w ubraniu: najbliższe dopuszczalne położenie dłoni od osi ciała [j. modelu] — biodro, tkanina, pół dłoni (bez tego dłonie sztabu wisiały 7 cm od kurtki) */ dlonX?: number;
   /** różnica wyskoku do główki względem klipu [m, w skali modelu] (skoczność, waga) */ skok: number;
 }
 
@@ -131,7 +131,7 @@ export function nalozSylwetke(g: THREE.Object3D, korzen: THREE.Object3D, b: Budo
   // ubranie ma już swój luz w kroju; skala kości mnożyła go razem z ciałem (u tęgich rękaw 16 cm, dół kurtki 48 cm zamiast 13 i 43) — tu wspólna poprawka szerokości dla wszystkich ubranych osób
   const od = os.odziez ? 1 : 0, tg = od * Math.max(0, Math.min(1, (bmi - 24.5) / 7)), oR = 1 - 0.13 * od - 0.02 * tg, oP = 1 - 0.09 * od, oU = 1 - 0.06 * od, oB = 1 - 0.03 * od - 0.065 * tg, oT = 1 - 0.015 * od - 0.045 * tg;
   const sPas = [sk("pasS", W.pas) * oT * wyb.talia, sk("pasG", W.pas) * oT * (1 + (wyb.talia - 1) * 0.7)], sKl = [sk("klatkaS", W.klatka), sk("klatkaG", W.klatka) * 0.99], sBi = [sk("biodraS", W.biodra) * oB, sk("biodraG", W.biodra) * oB], sUda = ((sk("udo", W.udo) + sk("udoGora", W.udo)) / 2) * oU, sLyd = sk("lydka", W.lydka) * 0.75 + sk("kostka", W.lydka) * 0.25, sRam = sk("ramie", W.ramie) * 0.975 * oR, sPrz = (sk("przedramie", W.przedramie) * 0.72 + sk("nadgarstek", W.przedramie) * 0.28) * oP, sSz = sk("szyja", W.szyja) * (kob ? 1.12 : 1.03);
-  const sOb = Math.max(0.6, Math.min(1.05, ((M.barki * W.barki * (kob ? 0.95 : 0.98)) / 2 / k - OBOJCZYK_X * sKl[0] - NARAMIENNY * (kob ? 0.93 : 1) * sRam) / (STAW_BARKU_X - OBOJCZYK_X))), staw = Math.max(0.7, Math.min(1.1, ((M.biodraS * W.biodra * 0.98) / 2 / k - UDO_POZA_STAWEM * sUda) / (STAW_BIODRA_X * sBi[0])));
+  const sOb = Math.max(0.6, Math.min(1.05, ((M.barki * W.barki * (kob ? 0.95 : 0.98) + 3 * od /* kurtka, marynarka: szew barkowy i wkład 1,5 cm z każdej strony — inaczej ramiona spadały jak szyjka butelki */) / 2 / k - OBOJCZYK_X * sKl[0] - NARAMIENNY * (kob ? 0.93 : 1) * sRam) / (STAW_BARKU_X - OBOJCZYK_X))), staw = Math.max(0.7, Math.min(1.1, ((M.biodraS * W.biodra * 0.98) / 2 / k - UDO_POZA_STAWEM * sUda) / (STAW_BIODRA_X * sBi[0])));
   let tulY = 1;
   for (let it = 0; it < 5; it++) {
     const sr = (a: number, b: number, t: number) => a + (b - a) * t, cel: Record<string, V3> = {
@@ -156,6 +156,7 @@ export function nalozSylwetke(g: THREE.Object3D, korzen: THREE.Object3D, b: Budo
   g.scale.setScalar(k);
   const syl = parametrySylwetki(b, k, skocz), bark = k * (OBOJCZYK_X * sKl[0] + (STAW_BARKU_X - OBOJCZYK_X) * sOb), luz = os.sport ? 2 : 3.5; /* strój na biodrze [cm] */
   syl.reka = Math.asin(Math.max(-0.02, Math.min(0.3, ((M.biodraS * W.biodra) / 2 + luz + 3.4 - bark) / (0.304 * b.wzrost * Math.max(0.95, Math.min(1.05, prop.rece)))))); /* 3,4: dłoń i 1,5 cm powietrza */
+  if (os.odziez) syl.dlonX = ((M.biodraS * W.biodra) / 2 + luz + 2.8) / 100 / k;
   g.userData.sylwetka = syl;
   return syl;
 }

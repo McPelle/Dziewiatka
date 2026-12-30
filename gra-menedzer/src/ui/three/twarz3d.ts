@@ -10,7 +10,7 @@ import { jestStylemKart, kartyWlosow, siatkaOpaskiGlowy, type KartyWlosow } from
 import { atlasWlosow } from "./wlosy/tekstura";
 import { teksturaNapisuMarki, logaGotowe, PROPORCJA_NAPISU_MARKI } from "./teksturaLogo";
 import { oznaczTSL } from "./renderer/zgodnosc"; // 2.1.14: logo marki butów na opasce na włosy
-import { kluczPortretu, parametryTwarzy, twarzZmierzona, wyrazistaTwarz, type OsobaTwarzy, type ParametryTwarzy } from "./twarzParametry";
+import { barwaWlosow3D, kluczPortretu, parametryTwarzy, twarzZmierzona, wyrazistaTwarz, type OsobaTwarzy, type ParametryTwarzy } from "./twarzParametry";
 import { ksztaltPortretu } from "./twarzMeczu/ksztaltTwarzy4k";
 import { profilAktywny } from "../jakosc4k/profil";
 import { GLSL_BREW } from "./twarzMeczu/ksztaltBrwi";
@@ -711,7 +711,7 @@ export function ustawMaterialSkory(m: THREE.ShaderMaterial, p: ParametryTwarzy) 
   const u = m.uniforms;
   u.tA.value = texA; u.tB.value = texB;
   (u.uSkora.value as THREE.Color).setRGB(p.skora[0], p.skora[1], p.skora[2]);
-  (u.uWlosy.value as THREE.Color).setRGB(p.wlosy[0], p.wlosy[1], p.wlosy[2]);
+  (u.uWlosy.value as THREE.Color).setRGB(...barwaWlosow3D(p.wlosy));
   (u.uOpaska.value as THREE.Color).setRGB(p.kolorOpaski[0], p.kolorOpaski[1], p.kolorOpaski[2]);
   u.uWiek.value = p.wiek; u.uWzSiw.value = p.wzorSiwienia ?? 0; u.uSiwizna.value = p.siwizna; u.uRum.value = p.rumieniec; u.uOpal.value = p.opalenizna; u.uPiegi.value = p.piegi; u.uPlamy.value = p.plamy;
   u.uMakijaz.value = p.plec === "K" ? 0.35 + p.ziarno * 0.5 : 0;
@@ -799,7 +799,7 @@ function kadr(o: OsobaTwarzy, bezStrojuOk = false, widok?: WidokGlowy): Kadr | n
       for (let i = 0; i < f.nV; i++) { const k = f.sk[i] * 3; for (let j = 0; j < 3; j++) fp[i * 3 + j] = P[k + j] + (f.base[i * 3 + j] - B[k + j]) * vol; }
       (f.geo.getAttribute("position") as THREE.BufferAttribute).needsUpdate = true; f.geo.computeVertexNormals();
       f.mesh.visible = true; s.matWlosy.uniforms.tW.value = f.tex;
-      const sw = p.siwizna; (s.matWlosy.uniforms.uKol.value as THREE.Color).setRGB(p.wlosy[0], p.wlosy[1], p.wlosy[2]); s.matWlosy.uniforms.uSiw.value = sw; s.matWlosy.uniforms.uZiarno.value = p.ziarno;
+      const sw = p.siwizna; (s.matWlosy.uniforms.uKol.value as THREE.Color).setRGB(...barwaWlosow3D(p.wlosy)); s.matWlosy.uniforms.uSiw.value = sw; s.matWlosy.uniforms.uZiarno.value = p.ziarno;
     }
   }
   // koszulka (portret z tłem): projekt stroju przygotowany wcześniej (przygotujStroj — płótno z nadrukami)

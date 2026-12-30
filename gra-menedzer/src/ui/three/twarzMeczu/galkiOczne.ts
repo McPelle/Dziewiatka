@@ -48,8 +48,7 @@ export function podlaczGalki(m: THREE.Mesh, katy: KatyWzroku, galka?: THREE.Buff
   const sm = m as THREE.SkinnedMesh, dg = daneGalki(galka ?? m.geometry);
   const ik = sm.isSkinnedMesh ? sm.skeleton.bones.findIndex((b) => b.name === "head") : -1;
   const stary = m.onBeforeRender;
-  m.onBeforeRender = function (r, s, c, g, mt, gr) {
-    stary.call(this, r, s, c, g, mt, gr);
+  const licz = () => {
     const yaw = katy.value.x, pitch = katy.value.y, zb = Math.atan(ROZSTAW_OCZU / Math.max(0.35, katy.value.z || 3)) + 0.007; // zbieżność: oba oczy patrzą w ten sam punkt (z — odległość do niego [m], 0 — rozmówca 3 m dalej); równoległe patrzyły „w próżnię”
     const wezlowy = ik >= 0; // macierze po skinningu zawsze (port WebGPU może mieć inny obiekt materiału niż ten w siatce)
     // obrót: oś Y (w lewo / w prawo, twarz patrzy w +z), oś X (w górę: pitch > 0 → oś optyczna ku +y)
@@ -65,6 +64,7 @@ export function podlaczGalki(m: THREE.Mesh, katy: KatyWzroku, galka?: THREE.Buff
       if (wezlowy) (s0 === 0 ? u.uGalkaSL : u.uGalkaSP).value.multiplyMatrices(_S, B).multiply(_Si);
     }
   };
+  m.onBeforeRender = function (r, s, c, g, mt, gr) { stary.call(this, r, s, c, g, mt, gr); licz(); }; m.userData.krokZywy = licz; // krokZywy: woła go też krok twarzy (twarzModelu) — silnik meczu pomija haki siatek ze szkieletem
   return u;
 }
 

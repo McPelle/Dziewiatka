@@ -7,6 +7,7 @@ import { atlasWlosow } from "./tekstura";
 import { daneGlowy, kartyOsoby, kluczKart, maskaWlosow, materialOpaskiGlowy, teksturaWlosow, ustawLogoOpaskiGlowy } from "../twarz3d";
 import { kartyWlosow, jestStylemKart, siatkaOpaskiGlowy, stylObjetosciowy, wUchu, type GlowaKart } from "./karty";
 import type { ParametryTwarzy } from "../twarzParametry";
+import { barwaWlosow3D } from "../twarzParametry";
 import { dlugoscKrotkiej, jestKrotka } from "./fryzKrotka";
 import { profilAktywny } from "../../jakosc4k/profil";
 import { masaLokowStylu } from "./lokiMasa";
@@ -154,7 +155,7 @@ export function siatkaWlosowModelu(p: ParametryTwarzy, kolor: THREE.Color, g4k?:
   const geo = geometriaWlosow(p, LOD_SCENY, g4k); if (!geo) return null;
   // grafika 4K: głowa 4K — materiał włókien (material4k: atlas pasm, dwa połyski, siwizna włos po włosie); dawny model — jak dotąd
   const w4 = !!g4k && !!geo.getAttribute("tangent");
-  const mat = w4 ? materialWlosow4k(new THREE.Color().setRGB(p.wlosy[0], p.wlosy[1], p.wlosy[2], THREE.SRGBColorSpace), p.siwizna, tex, !!geo.getAttribute("color"), masaLokowStylu(p.fryzura3d))
+  const mat = w4 ? materialWlosow4k(new THREE.Color().setRGB(...barwaWlosow3D(p.wlosy), THREE.SRGBColorSpace), p.siwizna, tex, !!geo.getAttribute("color"), masaLokowStylu(p.fryzura3d))
     : new THREE.MeshPhysicalMaterial({ color: kolor, map: tex, alphaTest: 0.3, alphaToCoverage: true /* MSAA: miękkie końcówki zamiast zębów */, side: THREE.DoubleSide, roughness: 0.7, metalness: 0,
       vertexColors: !!geo.getAttribute("color"), envMapIntensity: 0.1, specularIntensity: 0.15, sheen: 0.35, sheenRoughness: 0.5, sheenColor: kolor.clone().multiplyScalar(1.8) }); // włos: słaby połysk dielektryka (bez szarych „odłamków”)
   mat.name = "WlosyKarty";
@@ -171,6 +172,8 @@ export function siatkaWlosowModelu(p: ParametryTwarzy, kolor: THREE.Color, g4k?:
   return m;
 }
 
+/** Czy karty włosów osoby w tej gęstości są już policzone (podmiana nic nie kosztuje). */
+export const geometriaGotowa = (p: ParametryTwarzy, lod: number, g4k?: GlowaKart | null): boolean => geometrie.has(kluczKart(p, lod) + (g4k ? "|4k" + (gesteCzubki4k(p) ? "u" : "") : ""));
 /** Geometria kart włosów osoby w danym poziomie szczegółu (wspólna, w pamięci podręcznej). Zbliżenie twarzy (twarzMeczu) bierze
  *  gęstość portretu (lod 1) — rzadkie, szerokie karty planu sceny z bliska wyglądają jak kolce. */
 export function geometriaWlosow(p: ParametryTwarzy, lod: number, g4k?: GlowaKart | null): THREE.BufferGeometry | null {

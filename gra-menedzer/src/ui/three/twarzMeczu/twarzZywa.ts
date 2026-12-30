@@ -188,7 +188,7 @@ export function twarzZywa(o: OpcjeZywej): TwarzZywa {
   // składowe warstwy 4K (stała mina bez przebiegu nie przeskakuje)
   const prz = nowyPrzebieg(p.ziarno); let emo: EmocjaZywa = {}, t0 = 0, ostP = 0;
   const wS = { bol: 0, wydech: 0, krzyk: 0, radosc: 0, zdziwienie: 0 }, eW: EmocjaZywa = {};
-  let lod: LodTwarzy = 1 /* pierwsza klatka mierzy poziom; 1 — bez gęstych włosów na starcie */, wymus: LodTwarzy | null = null, wzrokW: { yaw: number; pitch: number } | null = null, nr = 0;
+  let pierwszy = true, lod: LodTwarzy = 1 /* pierwsza klatka mierzy poziom; 1 — bez gęstych włosów na starcie */, wymus: LodTwarzy | null = null, wzrokW: { yaw: number; pitch: number } | null = null, nr = 0;
   let domkUst: [number, number, number] | null = null; /* domknięcie ust tej osoby (rysy warg) — liczone raz */
   let otw = 1, glowaYaw = 0, glowaPitch = 0, glowaWpis: { q: THREE.Quaternion; baza: THREE.Quaternion } | null | undefined;
   const ciemna = Math.max(0, Math.min(1, (0.55 - (p.skora[0] * 0.3 + p.skora[1] * 0.55 + p.skora[2] * 0.15)) / 0.3));
@@ -243,6 +243,7 @@ export function twarzZywa(o: OpcjeZywej): TwarzZywa {
           const fov = (cam as THREE.PerspectiveCamera).isPerspectiveCamera ? (cam as THREE.PerspectiveCamera).fov / Math.max(0.01, (cam as THREE.PerspectiveCamera).zoom) : 30;
           l = poziomLod(pikseleGlowy(odl, fov, r.domElement.height || 800), lod);
         }
+        if (pierwszy) { pierwszy = false; if (l === lod) o.naLod?.(l, 0); } // osoba od pierwszej klatki na planie średnim: włosy startowały (i zostawały) w gęstości planu dalekiego — szerokie kępki jak liście
         if (l !== lod) {
           if (l === 0) { o.ustaw(daleko); uni.uZSkora.value.x = 0; }
           else if (lod === 0) o.ustaw(o.baza);

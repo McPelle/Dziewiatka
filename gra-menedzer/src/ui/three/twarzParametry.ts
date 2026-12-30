@@ -42,6 +42,13 @@ export interface OsobaTwarzy {
 
 export const KOLORY_SKORY = ["#f6d6b8", "#efc7a4", "#e3b08b", "#d29b73", "#b9865f", "#9a6c4d", "#785341", "#553b2f"];
 export const KOLORY_WLOSOW = ["#16110d", "#2a1d14", "#3d2b1c", "#5b3f26", "#7c5a35", "#9b7a50", "#c3ab80", "#6f6a66", "#a9a6a2", "#d2c19c"]; // blondy mniej żółte
+/** Barwa włosów na postaci i portrecie: paleta jest nasycona jak farba, a włos nie (jasny brąz w pomiarach: L* 32,6, a* 6,9, b* 14,4; nasz #7c5a35 miał b* 27) —
+ *  w słońcu szatyni wyglądali na rudych. Rude i kasztanowe zostają wyraźnie cieplejsze. Źródło: docs/GRAFIKA_4K_WZORY.md (włosy). */
+export function barwaWlosow3D(w: [number, number, number]): [number, number, number] {
+  const mx = Math.max(...w), mn = Math.min(...w), l = 0.3 * w[0] + 0.55 * w[1] + 0.15 * w[2]; if (mx - mn < 1e-4) return w;
+  const h = mx === w[0] ? ((w[1] - w[2]) / (mx - mn)) * 60 : 60, rude = (mx - mn) / mx > 0.6 ? Math.max(0, Math.min(1, (27 - h) / 5)) : 0, k = (0.6 + 0.24 * Math.max(0, Math.min(1, (l - 0.32) / 0.34))) * (1 - rude) + 0.76 * rude;
+  return [l + (w[0] - l) * k, l + (w[1] - l) * k, l + (w[2] - l) * k];
+}
 /** Kolory tęczówek i jak często się zdarzają [udział]. Polska i północ Europy: badanie 1020 dorosłych Polaków (Pośpiech i in. 2016, PMC4912978): niebieskie i szare 52,5%, piwne 21,4%, brązowe 13,7%, zielone 12,5%. Południe: przewaga brązu (szacunek). Zwykłe, przygaszone barwy — czyste błękity i zielenie są rzadkie. */
 const OCZY_POLNOC: [string, number][] = [["#56687a", 0.17], ["#647078", 0.16], ["#4a6075", 0.12], ["#6f7f8c", 0.07], ["#6b5533", 0.12], ["#5f4a2c", 0.1], ["#4b3424", 0.09], ["#38271b", 0.05], ["#5f6b4c", 0.07], ["#707558", 0.05]];
 const OCZY_POLUDNIE: [string, number][] = [["#4b3424", 0.32], ["#38271b", 0.26], ["#5f4a2c", 0.16], ["#6b5533", 0.1], ["#5f6b4c", 0.06], ["#647078", 0.05], ["#56687a", 0.05]], OCZY_CIEMNE: [string, number][] = [["#2c1e15", 0.55], ["#38271b", 0.35], ["#4b3424", 0.1]];
@@ -240,7 +247,7 @@ export function morfyMimiki(st: StylMimiki, e: EmocjaTwarzy, mrug = 0): Record<s
   return w;
 }
 
-const WERSJA = 19; // 19 (2.2.0): awatar z tej samej postaci 3D co na boisku (obraz3d/portret.ts); 18 (2.2.0): portret z tymi samymi rysami, brwiami i barwami co postać 3D (AW1); 17 (2.1.13): opaska na włosy jako pas materiału (włosy spod opaski), kolor z kreatora; 16 (2.0.0): edytor wyglądu (nadpisania na DNA), stres i ślady kariery, okulary z genu wzroku, wzór siwienia; 15: 15: karnacja wg narodowości/pochodzenia (engine/karnacja.ts — Polacy bez ciemnej karnacji); 14: fryzury z kart włosów generowanych na skórze głowy (wlosy/karty.ts) — undercut, warkocz, kok, loki…; 13: 13: styl w czasie (fryzura i zarost etapami życia), tusza z wiekiem, siwa broda bez „kropek”, oczy; 12: 12: rękawy koszulki portretu jak w meczu (malujRekawy + wlaczRekawy); 11: generator starzenia (engine/generatorStarzenia); 10: 10: wyraźniejszy zarost kilkudniowy i wąsy; 9: koszulka 3D z kołnierzem (szyja w kołnierzu), wybory z kreatora (kolor włosów, zarost); 8: studio graficzne
+const WERSJA = 20; // 20 (2.2.0): naturalne nasycenie włosów, oczy osłonięte powieką; 19 (2.2.0): awatar z tej samej postaci 3D co na boisku (obraz3d/portret.ts); 18 (2.2.0): portret z tymi samymi rysami, brwiami i barwami co postać 3D (AW1); 17 (2.1.13): opaska na włosy jako pas materiału (włosy spod opaski), kolor z kreatora; 16 (2.0.0): edytor wyglądu (nadpisania na DNA), stres i ślady kariery, okulary z genu wzroku, wzór siwienia; 15: 15: karnacja wg narodowości/pochodzenia (engine/karnacja.ts — Polacy bez ciemnej karnacji); 14: fryzury z kart włosów generowanych na skórze głowy (wlosy/karty.ts) — undercut, warkocz, kok, loki…; 13: 13: styl w czasie (fryzura i zarost etapami życia), tusza z wiekiem, siwa broda bez „kropek”, oczy; 12: 12: rękawy koszulki portretu jak w meczu (malujRekawy + wlaczRekawy); 11: generator starzenia (engine/generatorStarzenia); 10: 10: wyraźniejszy zarost kilkudniowy i wąsy; 9: koszulka 3D z kołnierzem (szyja w kołnierzu), wybory z kreatora (kolor włosów, zarost); 8: studio graficzne
 
 /** Cechy realnej osoby (Ekstraklasa – 2. Liga, trenerzy, kadry) z publicznych danych tekstowych — bez zdjęć; brak = undefined. */
 export function cechyRealne(o: Pick<OsobaTwarzy, "seed" | "realna">): CechyRealne | undefined {

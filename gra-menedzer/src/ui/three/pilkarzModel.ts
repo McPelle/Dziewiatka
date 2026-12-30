@@ -298,10 +298,11 @@ const _odD = new THREE.Vector3(), _odM = new THREE.Vector3(), _odB = new THREE.V
 /** Dłoń nie wchodzi w biodro ani udo: gdy mija ciało bliżej niż szerokość bioder (stanie, wymach w biegu), ramię odwodzi się o brakujący kąt. */
 function odsunDlonie(r: Rig): void {
   if (!r.g || r.jednorazowa || (r.g.userData.lodAkt as number | undefined) === 2) return; const kk = r.kosci, m = kk.pelvis; if (!m) return; m.updateWorldMatrix(true, false); _odI.copy(r.g.matrixWorld).invert(); _odM.setFromMatrixPosition(m.matrixWorld).applyMatrix4(_odI);
-  const bio = 0.232 * Math.max(0.94, r.syl?.szer ?? 1) + 0.03;
+  const bio = r.syl?.dlonX ?? 0.232 * Math.max(0.94, r.syl?.szer ?? 1) + 0.03;
   for (const [st, zn] of [["l", 1], ["r", -1]] as const) { const d = kk["hand_" + st], b = kk["upperarm_" + st]; if (!d || !b?.parent) continue; d.updateWorldMatrix(true, false); _odD.setFromMatrixPosition(d.matrixWorld).applyMatrix4(_odI); _odB.setFromMatrixPosition(b.matrixWorld).applyMatrix4(_odI);
-    const dz = Math.abs(_odD.z - _odM.z), dy = _odD.y - _odM.y; if (dy > 0.14 || dz > 0.21 || _odB.y - _odD.y < 0.25) continue; const t = Math.min(1, Math.max(0, (0.21 - dz) / 0.09)), brak = bio * t * (3 - 2 * t) * t - zn * (_odD.x - _odM.x); if (brak <= 0) continue;
-    b.parent.getWorldQuaternion(_odP); _odO.set(0, 0, 1).transformDirection(r.g.matrixWorld).applyQuaternion(_odP.invert()); b.quaternion.premultiply(_odQ.setFromAxisAngle(_odO, zn * Math.min(0.5, brak / (_odB.y - _odD.y)))); }
+    const dz = Math.abs(_odD.z - _odM.z), dy = _odD.y - _odM.y; if (dy > 0.14 || dz > 0.21 || _odB.y - _odD.y < 0.25) continue; const t = Math.min(1, Math.max(0, (0.21 - dz) / 0.09)), tw = t * (3 - 2 * t) * t, xd = zn * (_odD.x - _odM.x); let brak = bio * tw - xd;
+    if (brak <= 0) { if (r.syl?.dlonX == null || xd <= bio) continue; const u = Math.min(1, Math.max(0, (0.14 - dy) / 0.1)); brak = (bio - xd) * tw * u * u * (3 - 2 * u); } // osoba w ubraniu (sztab, służby): zwisająca ręka wraca do boku — poza stania zostawiała dłonie nawet 13 cm od kurtki
+    b.parent.getWorldQuaternion(_odP); _odO.set(0, 0, 1).transformDirection(r.g.matrixWorld).applyQuaternion(_odP.invert()); b.quaternion.premultiply(_odQ.setFromAxisAngle(_odO, zn * Math.max(-0.4, Math.min(0.5, brak / (_odB.y - _odD.y))))); }
 }
 function ruchWtorny(r: Rig, dt: number, wSt: number) {
   if (!zycie || !r.g || dt <= 0) return;
