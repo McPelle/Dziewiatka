@@ -19,7 +19,8 @@ import { dodajKolnierzSzyi } from "./kolnierzSzyja3d"; // 2.1.18
 import { kolnierzWidoczny, materialKolnierzaButa, materialSznurowek, sznurowkiWidoczne, kolorSznurowek } from "./postac4k/buty4k";
 import { nalozMikrostruktureSkory, rozgrzejMapySkory } from "./postac4k/skora4k"; // 2.1.20 (sesja 5, E2): mikrostruktura skóry 4K // 2.1.20: postać 4K — dwa rodzaje korków
 import { PAS_NOGI, PAS_RAK, SZORSTKOSC_SKORY, sredniaTekstury, sredniaTeksturySkory } from "./skoraJednolita"; // łatka 1.6: jedna skóra na całym ciele
-import { nadrukNaKoszulce } from "./nadrukPlecow";
+import { NADRUK_PLECOW, nadrukNaKoszulce, odswiezNadruk } from "./nadrukPlecow";
+import { rysujPlecy, wzorZPolem } from "./numerPlecow";
 import { szczegolyStrojuLod } from "./strojDaleki3d";
 import { celBioder, plaskoNaBiodrze } from "./receNaBiodrach";
 import { RZUT } from "./wzorStroju";
@@ -682,15 +683,10 @@ export function ustawProgGetrow(r: Rig | undefined, prog: number) {
   if (r.styl) r.styl.getry = prog;
 }
 
-function teksturaPlecow(nr: number, nazwisko: string | undefined, kolor: string, kroj?: KrojNapisu, /** kolor koszulki — obwódka */ tlo?: string): THREE.CanvasTexture {
-  const c = document.createElement("canvas"); c.width = 256; c.height = 256; const g = c.getContext("2d")!;
-  g.clearRect(0, 0, 256, 256);
-  // 2.1.10: krój napisu (krojNapisu.ts — ten sam rysunek co tekstura projektu stroju); 256 px — litery czytelne z bliska
-  // 2.2.0: obwódka w kolorze koszulki — na gładkiej niewidoczna, na pasach i obręczach numer zostaje czytelny (przepisy strojów wymagają numeru odcinającego się od tła); MODEL: 9 mm i 4 mm
-  if (tlo) for (let i = 0; i < 16; i++) { const a = (i / 16) * 2 * Math.PI, dx = Math.cos(a), dy = Math.sin(a); if (nazwisko) tekstKrojem(g, nazwisko.toLocaleUpperCase("pl-PL").slice(0, 14), 128 + dx * 3.5, 46 + dy * 3.5, 34, kroj, tlo, { maxW: 236 }); tekstKrojem(g, String(nr), 128 + dx * 8, 158 + dy * 8, 148, kroj, tlo, { maxW: 236 }); }
-  if (nazwisko) tekstKrojem(g, nazwisko.toLocaleUpperCase("pl-PL").slice(0, 14), 128, 46, 34, kroj, kolor, { maxW: 236 });
-  tekstKrojem(g, String(nr), 128, 158, 148, kroj, kolor, { maxW: 236 });
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.userData.narysowany = c.width > 0 && c.height > 0; return t;
+function teksturaPlecow(nr: number, nazwisko: string | undefined, kolor: string, kroj?: KrojNapisu, /** jednolite pole na wzorzystej koszulce */ pole?: string | null): THREE.CanvasTexture {
+  const N = 384, c = document.createElement("canvas"); c.width = c.height = N; const g = c.getContext("2d")!, { y, bok } = NADRUK_PLECOW, m = N / bok; g.clearRect(0, 0, N, N);
+  rysujPlecy(g, { nr: String(nr), nazwisko: nazwisko?.slice(0, 14), kolor, kroj, pole }, (x) => (bok / 2 - x) * m, (v) => (y + bok / 2 - v) * m, m); // 2.2.0: wspólny rysunek z projektem kompletu (numerPlecow.ts)
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.userData.narysowany = c.width > 0 && c.height > 0; return t;
 }
 /** 1.19 C: numer z taśmy na czystej zapasowej koszulce (krwawiąca rana) — cyfry sklejone z pasków taśmy (układ 7 odcinków,
  *  lekko krzywe końce i półprzezroczysty połysk), bez nazwiska. Deterministyczne z numeru. */
@@ -1147,18 +1143,19 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
     const kosc = korzen.getObjectByName("spine_03") ?? korzen.getObjectByName("spine_02");
     if (kosc) {
       const kroj = o.krojNapisu ?? (o.dna != null ? cechyWygladu(o.dna).krojNapisu : undefined); // 2.1.10: krój z kreatora / DNA (mecz: krój drużyny wg przepisów)
-      const matP = new THREE.MeshBasicMaterial({ map: teksturaPlecow(o.nr, o.nazwisko, kontrast(o.koszulka), kroj, o.koszulka), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 });
-      const pl = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.3), matP);
-      matNr = { mat: pl.material as THREE.MeshBasicMaterial, nr: o.nr, nazwisko: o.nazwisko, kolor: kontrast(o.koszulka), kroj, tlo: o.koszulka };
-      pl.position.set(0, 1.36, -0.155); pl.rotation.y = Math.PI; g.add(pl); g.updateMatrixWorld(true); kosc.attach(pl);
+      const poleNr = wzorZPolem(o.wzor) ? o.koszulka : undefined;
+      const matP = new THREE.MeshBasicMaterial({ map: teksturaPlecow(o.nr, o.nazwisko, kontrast(o.koszulka), kroj, poleNr), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 });
+      const pl = new THREE.Mesh(new THREE.PlaneGeometry(NADRUK_PLECOW.bok, NADRUK_PLECOW.bok), matP);
+      matNr = { mat: pl.material as THREE.MeshBasicMaterial, nr: o.nr, nazwisko: o.nazwisko, kolor: kontrast(o.koszulka), kroj, tlo: poleNr };
+      pl.position.set(0, NADRUK_PLECOW.y, -0.155); pl.rotation.y = Math.PI; g.add(pl); g.updateMatrixWorld(true); kosc.attach(pl);
       // 2.1.20 (sesja 5): numer nadrukowany w projekcie kompletu (wzorStroju: dataset.numer) — płaski numer znika (podwójny „110”
       // pod kątem 3/4 z tyłu); projekt maluje się asynchronicznie, więc sprawdzenie przy każdym rysowaniu
       const ds = (!lekka && !o.cywil ? (o.projekt?.tex.image as { dataset?: { numer?: string } } | undefined) : undefined);
       // sesja 5 (25.12): płaszczyzna tylko z narysowanym nadrukiem — tekstura bez danych (pusta / zwolniona kanwa po zmianie
       // kontrastu, zanim się wgra) próbkowana jest jako czarny nieprzezroczysty kwadrat 0,3 m na plecach (zbliżenia: „czarny prostokąt”)
       const mP = pl.material as THREE.MeshBasicMaterial;
-      // nadruk w materiale koszulki (WebGL) — płytka niepotrzebna; WebGPU nie zna shadera GLSL, więc tam zostaje płytka. Bez danych — przezroczysta (ukryty materiał nie wracał)
-      pl.onBeforeRender = (r) => { const mp = mP.map, im = mp?.image as { width?: number } | undefined; if (mP.userData.wMateriale && !(r as unknown as { isWebGPURenderer?: boolean }).isWebGPURenderer) { mP.visible = false; return; } mP.opacity = !!mp && !!mp.userData.narysowany && !!im?.width && !(ds && ds.dataset?.numer) ? 1 : 0; };
+      // nadruk w materiale koszulki (WebGL) — płytka niepotrzebna; w WebGPU nadruk rysuje port koszulki (portyPostaci), a płytka tylko odświeża jego teksturę. Bez danych — przezroczysta (ukryty materiał nie wracał)
+      pl.onBeforeRender = (r) => { const mp = mP.map, im = mp?.image as { width?: number } | undefined; if (mP.userData.wMateriale && !(r as unknown as { isWebGPURenderer?: boolean }).isWebGPURenderer) { mP.visible = false; return; } if (mP.userData.wMateriale && odswiezNadruk(mP)) { mP.opacity = 0; return; } mP.opacity = !!mp && !!mp.userData.narysowany && !!im?.width && !(ds && ds.dataset?.numer) ? 1 : 0; };
     }
   }
   // jeden szkielet na postać: części (koszulka, spodenki, skóra…) po klonowaniu miały osobne kopie Skeleton → macierze kości
@@ -1444,5 +1441,5 @@ export function zmienStroj(r: Rig | undefined, k: { koszulka: string; dodatek: s
   albedoTkanin(r.stroj.kosz, r.stroj.spod, r.stroj.getry);
   if (r.stroj.skarpetyWKolorGetra) kolorSkarpety3d(r.stroj.skarpety, k.getry); // skarpeta antypoślizgowa w kolorze getra — razem z kompletem
   // numer i nazwisko na plecach: kolor kontrastowy do nowej koszulki (nowa tekstura tylko przy zmianie koloru)
-  const n = r.stroj.nr; if (n) { const kol = kontrast(k.koszulka); if (kol !== n.kolor || k.koszulka !== n.tlo) { n.tlo = k.koszulka; n.mat.map?.dispose(); n.mat.map = teksturaPlecow(n.nr, n.nazwisko, kol, n.kroj, n.tlo); n.mat.needsUpdate = true; n.kolor = kol; } }
+  const n = r.stroj.nr; if (n) { const kol = kontrast(k.koszulka); const pole = n.tlo ? k.koszulka : undefined; if (kol !== n.kolor || pole !== n.tlo) { n.tlo = pole; n.mat.map?.dispose(); n.mat.map = teksturaPlecow(n.nr, n.nazwisko, kol, n.kroj, n.tlo); n.mat.needsUpdate = true; n.kolor = kol; } }
 }

@@ -7,6 +7,7 @@
 // i poprawione ręcznie (wczesne „return” w If → bloki If, atan(y,x) → atan2, uniformy z danych materiału).
 // Uproszczenia względem GLSL (opis w $S/LUKI_P16.txt): kołnierz — krój okrągły i serek (bez guzików, sznurowania, pasków
 // w ściągaczu, taśmy na karku); bez fałd i szwów tkaniny, falowania koszulki, bielizny pod strojem, wzorów butów i kropek skarpet.
+import { NADRUKI, NADRUK_PLECOW } from "../nadrukPlecow";
 import { WILGOC_SKORY } from "../skoraJednolita";
 import * as THREE from "three";
 import {
@@ -565,6 +566,11 @@ function mankiet(dane: unknown, m: THREE.Material): THREE.Material {
 }
 
 // ——— STRÓJ (pilkarzModel.materialStroju: pasy / inne rękawy, projekt kompletu z ekranu Stroje, kołnierz, wnętrze koszulki) ———
+/** 2.2.0: numer i nazwisko w materiale koszulki — lustro GLSL nadrukPlecow.ts (rzut na plecy w pozie spoczynkowej). */
+function nadrukNumeru(m: THREE.Material, c: W, p: W, nG: W): void {
+  const d = NADRUKI.get(m); if (!d) return; const { y, bok } = NADRUK_PLECOW, u: W = vec2(sub(bok / 2, p.x), p.y.sub(y - bok / 2)).div(bok), t: W = texture(d.tekstura() as never, u); d.wezly.push(t);
+  If(nG.z.lessThan(-0.15).and(frontFacing).and(u.x.greaterThan(0.0)).and(u.x.lessThan(1.0)).and(u.y.greaterThan(0.0)).and(u.y.lessThan(1.0)), () => { c.assign(mix(c, t.rgb, t.a)); });
+}
 function stroj(dane: unknown, m: THREE.Material): THREE.Material {
   const n = wezlowy(m); const d = dane as (U & { projekt?: { tex: THREE.Texture; gotowe: { value: number } }; rzut?: [number, number, number] }) | undefined;
   if (!d?.uWzor) return n;
@@ -607,6 +613,7 @@ function stroj(dane: unknown, m: THREE.Material): THREE.Material {
       c.mulAssign(sub(1.0, mul(0.28, smoothstep(w.sub(0.0004), w.add(0.0004), dist).sub(smoothstep(w.add(0.0012), w.add(0.0024), dist)))));
       c.assign(mix(c, uSk, sub(1.0, smoothstep(-0.0008, 0.0008, dist)))); // otwór — skóra postaci
     });
+    nadrukNumeru(m, c, p, nG);
     // wnętrze koszulki (tylne ściany) ciemne
     return vec4(select(frontFacing, c, select(p.y.greaterThan(1.45), uKolC, c).mul(0.3)), c0.a);
   })();
@@ -885,6 +892,7 @@ function strojLod(dane: unknown, m: THREE.Material): THREE.Material {
         c.assign(mix(texture(proj.tex as never, vec2(add(0.5, uT.x.mul(0.5)), sub(1.0, uT.y.mul(0.5)))).rgb, texture(proj.tex as never, vec2(uP.x.mul(0.5), sub(1.0, uP.y.mul(0.5)))).rgb, przod));
       });
       If(wzL.lessThan(1.17), () => { c.assign(uKolL); }).ElseIf(ax.greaterThan(0.236).and(dot(vec3(ax, p.y, p.z).sub(vec3(0.236, 1.511, 0.024)), vec3(0.653, -0.757, -0.011)).greaterThan(uLamS)), () => { c.assign(uLamL); });
+      nadrukNumeru(m, c, p, varying(normalGeometry));
     });
     if (m.userData.uSdProg) { const cz: W = varying(attribute("_czesc", "float")); return select(abs(cz.sub(6.0)).lessThan(0.2).and(p.y.greaterThan(zU(m.userData.uSdProg))), vec4(zU(m.userData.uSdSk), 1.0), vec4(c.mul(materialColor.rgb), materialColor.a)); } // opuszczony getr (strojDaleki3d); fałdy z daleka tylko w WebGL
     return vec4(c.mul(materialColor.rgb), materialColor.a);
