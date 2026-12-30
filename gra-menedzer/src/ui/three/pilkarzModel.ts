@@ -292,7 +292,7 @@ function ruchWtorny(r: Rig, dt: number, wSt: number) {
   dodajObrot(kk.clavicle_l, 0, 0, b * amp * 0.7); dodajObrot(kk.clavicle_r, 0, 0, -b * amp * 0.7);
   // przenoszenie ciężaru w staniu (kontrapost): miednica przechyla się na nogę podporową, tułów kontruje; IK stóp trzyma stopy
   if (wSt > 0.05) {
-    for (const [b, os] of r.przyCiele ?? []) b.quaternion.multiply(_qR.setFromAxisAngle(os, 0.055 * wSt)); // w staniu ręce luźno przy udach (w biegu bez zmian)
+    for (const [b, os] of r.przyCiele ?? []) b.quaternion.multiply(_qR.setFromAxisAngle(os, -0.35 * wSt)); // w staniu ręce luźno OBOK ud (w biegu bez zmian); 2.2.0: było +0,055 — przy węższych barkach dłonie wchodziły w koszulkę i spodenki (ubior/test_rece)
     const okres = 5.5 + (st?.przestep ?? 0.5) * 4, t = (r.czasW ?? 0) / okres * Math.PI * 2 + (st?.faza ?? 0);
     const s0 = Math.sin(t), sw = Math.sign(s0) * Math.pow(Math.abs(s0), 0.45) * wSt; // dłużej na jednej nodze, szybkie przejście
     dodajObrot(kk.pelvis, 0, 0, sw * 0.032); dodajObrot(kk.spine_01, 0, 0, -sw * 0.045); dodajObrot(kk.head, 0, 0, sw * 0.015);

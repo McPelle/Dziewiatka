@@ -226,6 +226,10 @@ export function wyglad3D(z?: Zawodnik, ctx: { poziom?: number } = {}): { akcesor
     akcesoria: (() => { try { return akcesoria3D(akcesoriaZawodnika({ id: z.id, dna: z.dna, wiek: z.wiek, poziom: ctx.poziom, bramkarz: z.poz === "BR" }, { sezon: 0 })); } catch { return null; } })() };
 }
 
+/** 2.2.0: zawodnik hali / plaży spoza kadry gracza (drużyny AI mają same identyfikatory) — stała osoba z DNA identyfikatora: ta sama twarz i budowa
+ *  na boisku, na ławce i w portrecie oprawy (dnaOsoby). Bez tego wszyscy dostawali ten sam domyślny wygląd. */
+export function osobaBezKadry(id: string, br: boolean): Zawodnik { const h = dnaOsoby("zawodnik", id) >>> 0; return { id, dna: h, imie: "", nazwisko: id, wiek: 19 + (h >>> 5) % 17, kraj: "POL", poz: br ? "BR" : "PO" } as unknown as Zawodnik; }
+
 /** Sceny z modelem (szatnia, rozmowa, konferencja, prezentacja): zapętlony klip z Blendera jako poza postaci.
  *  `faza` (0–1) przesuwa klip, żeby sąsiedzi nie ruszali się identycznie. Postać proceduralna (bez modelu) — bez zmian. */
 export function grajPoze(p: Postac, poza: Postac["poza"], dt: number, faza = 0) {
