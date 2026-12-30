@@ -102,6 +102,12 @@ const GLSL_BRZEG_REKAWA = `float bzBrzeg(float a) { return ${BRZEG_REKAWA[0].toF
  *  y prawe ramię; 0..1) liczony raz dla siatki koszulki (wyglad3d2110.maskaOpaski) × uniform `uOpaska` (opaska założona na danym
  *  ramieniu). Pod opaską elastyczna taśma dociska rękaw: shader NIE odsuwa tam rękawa (odstęp rękawa, falowanie). */
 export const GLSL_OPASKA_MASKA = strzez("BZ_OPASKA", `attribute vec4 aOpaska; uniform vec2 uOpaska; float bzOpMaska() { return clamp(dot(aOpaska.xy, uOpaska), 0.0, 1.0); }`);
+/** 2.2.0: z bliska opaska kapitana jest nadrukiem na SAMEJ tkaninie rękawa (ta sama tekstura co na bryle taśmy): bryła wchodziła w koszulkę przy klatce (postrzępiony ząb) i przy innej budowie
+ *  mijała się z rękawem. Taśma lekko wypukła, z cieniem pod oboma brzegami. Bryła zostaje na dalszych planach. `uOpStrona` 0 — bez opaski z nadrukiem. */
+export interface MalowanaOpaska { uOpTex: { value: THREE.Texture | null }; uOpStrona: { value: number }; uOpO: { value: THREE.Vector3 }; uOpX1: { value: THREE.Vector3 }; uOpX2: { value: THREE.Vector3 }; uOpC: { value: THREE.Vector2 } }
+let pustaT: THREE.DataTexture | null = null; const pusta = () => { if (!pustaT) { pustaT = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); pustaT.needsUpdate = true; pustaT.userData.wspolna = true; } return pustaT; };
+export function malowanaOpaska(m: THREE.Material): MalowanaOpaska { const ud = m.userData as { opMal?: MalowanaOpaska }; return (ud.opMal ??= { uOpTex: { value: pusta() }, uOpStrona: { value: 0 }, uOpO: { value: new THREE.Vector3() }, uOpX1: { value: new THREE.Vector3() }, uOpX2: { value: new THREE.Vector3() }, uOpC: { value: new THREE.Vector2() } }); }
+export function zdejmijMalowana(m: THREE.Material): void { const u = malowanaOpaska(m); u.uOpStrona.value = 0; u.uOpTex.value = pusta(); }
 /** Uniform maski opaski materiału koszulki (wspólny dla wszystkich łańcuchów onBeforeCompile tego materiału). */
 export function uniformOpaski(m: THREE.Material): { value: THREE.Vector2 } { const ud = m.userData as { uOpaska?: { value: THREE.Vector2 } }; return (ud.uOpaska ??= { value: new THREE.Vector2() }); }
 /** 2.1.18 (koordynator: „opaska — oś ramienia ze szkieletu zamiast stałej w GLSL_RAMIE”): układ RAMIENIA z pozy spoczynkowej
@@ -212,25 +218,31 @@ export function hakKoszulki(m: THREE.Material, o: { krotki: boolean; lamowka: TH
   const uK = { value: o.krotki ? 1 : 0 }, uL = { value: naTermo(o.lamowka, o.termo) }, uT = { value: new THREE.Color(o.termo ?? "#000000") }, uTT = { value: o.termo ? o.termoTyp : 0 };
   m.userData.bzKosz = { k: uK, l: uL, t: uT, tt: uTT };
   const maKolnierz = !!m.userData.uWzor; // materialStroju (kołnierz kolnierz3d w shaderze)
-  lancuch(m, "bzKosz8", (sh) => {
+  lancuch(m, "bzKosz11", (sh) => {
+    Object.assign(sh.uniforms, malowanaOpaska(m));
     Object.assign(sh.uniforms, { uBzK: uK, uBzL: uL, uBzT: uT, uBzTT: uTT, uBzKR: uKR }, uR);
     // 2.1.18 (biały klin przy pasze): lamówka/cięcie rękawa tylko na wierzchołkach RĘKAWA (waga kości ramienia > 0,93; złącze z tułowiem ma 0,6–0,85) — tułów przy
     // pasze leży blisko osi ramienia i linii brzegu, więc dawniej dostawał pas lamówki w drugim kolorze stroju
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nuniform vec4 uBzKR; varying float vBzRam; attribute float aBrzR; varying float vBzRk;")
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvBzRk = aBrzR; vBzRam = 1.0;\n#ifdef USE_SKINNING\nif (uBzKR.x >= 0.0) { vBzRam = 0.0; for (int c = 0; c < 4; c++) { float bi = skinIndex[c]; if (abs(bi - uBzKR.x) < 0.5 || abs(bi - uBzKR.y) < 0.5 || abs(bi - uBzKR.z) < 0.5 || abs(bi - uBzKR.w) < 0.5) vBzRam += skinWeight[c]; } }\n#endif");
     // rękaw odstaje od ramienia przy brzegu (grubość, luz) — tylko na rękawie, przy krótkim rękawie
-    vert(sh, "vBzP", `\nif (uBzK > 0.5 && abs(position.x) > 0.2) { float rr, aa; float tt = bzRamieK(position, rr, aa); if (rr < 0.11) transformed += normal * ${ODSTEP_REKAWA} * smoothstep(-0.06, 0.0, tt - bzBrzegK(aa)) * (1.0 - bzOpMaska()); }\nvBzOpM = vec3(aOpaska.zw, position.x > 0.0 ? uOpaska.x : uOpaska.y);
-if (vBzOpM.z > 0.5 && vBzOpM.y < 0.02) { float k = smoothstep(-0.55, -0.02, vBzOpM.x) * (1.0 - smoothstep(1.02, 1.45, vBzOpM.x)); transformed -= normal * k * (max(0.0, vBzOpM.y + 0.001) + 0.0018); } // 2.2.0: elastyczna taśma ściąga rękaw przy obu brzegach — materiał nie wychodzi nad nią`); // 1.6.6: 3 mm — rękaw odstaje od przylegającego termo (1.6.3: 2 mm; wnętrze rękawa = lamówka, bez czarnej szpary)
+    vert(sh, "vBzP", `\nif (uBzK > 0.5 && abs(position.x) > 0.2) { float rr, aa; float tt = bzRamieK(position, rr, aa); if (rr < 0.11) transformed += normal * ${ODSTEP_REKAWA} * smoothstep(-0.06, 0.0, tt - bzBrzegK(aa)) * (1.0 - bzOpMaska()); }\nvBzOpM = vec3(aOpaska.zw, position.x > 0.0 ? uOpaska.x : uOpaska.y); { vec3 dO = vec3(abs(position.x), position.yz) - uOpO; vBzOpK = vec2(dot(dO, uOpX1), dot(dO, uOpX2)) - uOpC; }
+if (vBzOpM.z > 0.5 && vBzOpM.y < 0.02) { float k = smoothstep(-0.55, -0.02, vBzOpM.x) * (1.0 - smoothstep(1.02, 1.45, vBzOpM.x)); transformed -= normal * (k * (max(0.0, vBzOpM.y + 0.001) + 0.0018) - (uOpStrona * position.x > 0.0 ? 0.0024 * smoothstep(-0.02, 0.04, vBzOpM.x) * (1.0 - smoothstep(0.96, 1.02, vBzOpM.x)) : 0.0)); } // 2.2.0: elastyczna taśma ściąga rękaw przy obu brzegach — materiał nie wychodzi nad nią`); // 1.6.6: 3 mm — rękaw odstaje od przylegającego termo (1.6.3: 2 mm; wnętrze rękawa = lamówka, bez czarnej szpary)
     sh.vertexShader = sh.vertexShader.replace("#include <common>", `#include <common>\nuniform float uBzK;\n${sh.vertexShader.includes("float bzRamie(") ? "" : GLSL_RAMIE}${GLSL_RAMIE_K}`);
-    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vBzOpM;\n" + GLSL_OPASKA_MASKA); sh.uniforms.uOpaska = uniformOpaski(m); // 2.1.18
-    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vBzOpM; varying vec3 vBzP; varying float vBzRam; varying float vBzRk; uniform float uBzK; uniform vec3 uBzL; uniform vec3 uBzT; uniform float uBzTT;\n${GLSL_RAMIE}${GLSL_RAMIE_K}${GLSL_SZYJA}`)
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vBzOpM; varying vec2 vBzOpK; uniform float uOpStrona; uniform vec3 uOpO; uniform vec3 uOpX1; uniform vec3 uOpX2; uniform vec2 uOpC;\n" + GLSL_OPASKA_MASKA); sh.uniforms.uOpaska = uniformOpaski(m); // 2.1.18
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vBzOpM; varying vec2 vBzOpK; uniform sampler2D uOpTex; uniform float uOpStrona; varying vec3 vBzP; varying float vBzRam; varying float vBzRk; uniform float uBzK; uniform vec3 uBzL; uniform vec3 uBzT; uniform float uBzTT;\n${GLSL_RAMIE}${GLSL_RAMIE_K}${GLSL_SZYJA}`)
       .replace("#include <clipping_planes_fragment>", `#include <clipping_planes_fragment>
-float bzD = 1.0;
-if (vBzOpM.z > 0.5 && vBzOpM.x > 0.05 && vBzOpM.x < 0.78 && vBzOpM.y < 0.008 && vBzRam > 0.5) discard; // 2.2.0: rękaw pod opaską kapitana (x — położenie na szerokości taśmy, y — odległość od jej pierścienia) zasłania taśma — bez rysowania nie ma czym przebić nadruku z tyłu ręki; cięcie 2,5 mm pod górnym i 11 mm pod dolnym brzegiem taśmy, proste
+float bzD = 1.0, bzOpU = atan(vBzOpK.y, vBzOpK.x) / 6.2831853 + 0.5, bzOpP = abs(bzOpU - 0.75) * 6.2831853; bool bzMal = uOpStrona * vBzP.x > 0.0 && vBzOpM.z > 0.5;
+if (!bzMal && vBzOpM.z > 0.5 && vBzOpM.x > 0.05 && vBzOpM.x < 0.78 && vBzOpM.y < 0.008 && vBzRam > 0.5) discard; // 2.2.0: rękaw pod opaską kapitana (x — położenie na szerokości taśmy, y — odległość od jej pierścienia) zasłania taśma — bez rysowania nie ma czym przebić nadruku z tyłu ręki; cięcie 2,5 mm pod górnym i 11 mm pod dolnym brzegiem taśmy, proste
 if (uBzK > 0.5 && vBzRk > 0.5) bzD = vBzRk - 1.0; // grafika 4K: odległość od brzegu z siatki (strojGladki4k) — bez cięcia na skos i bez zębów przy pasze
 else if (uBzK > 0.5 && abs(vBzP.x) > 0.2) { float rr, aa; float tt = bzRamieK(vBzP, rr, aa); if (rr < 0.11 && vBzRam > 0.93) { bzD = bzBrzegK(aa) - tt; if (bzD < 0.0) discard; } }`)
       .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\nif (bzD < 0.045 && !gl_FrontFacing && uBzK > 0.5 && abs(vBzP.x) > 0.2) totalEmissiveRadiance += diffuseColor.rgb * 0.38;\nif (vBzRk > 0.5 && bzD < 0.003 && gl_FrontFacing && uBzK > 0.5 && abs(vBzP.x) > 0.2) totalEmissiveRadiance += diffuseColor.rgb * 0.34 * (1.0 - smoothstep(0.0008, 0.003, bzD)); // 2.2.0: podwinięty spód mankietu w kolorze tkaniny, nie czarna, poszarpana kreska")
       .replace("#include <alphamap_fragment>", `#include <alphamap_fragment>
+if (bzMal && gl_FrontFacing && vBzOpM.x > -0.12 && vBzOpM.x < 1.12) { float naR = max(smoothstep(0.66, 0.70, vBzRam) * (1.0 - smoothstep(0.009, 0.011, vBzOpM.y)), smoothstep(1.35, 1.6, min(bzOpP, 6.2831853 - bzOpP))), bO = min(vBzOpM.x, 1.0 - vBzOpM.x), eO = max(fwidth(vBzOpM.x), 1e-4); // tylko tkanina leżąca na ręce — dalej jest już koszulka tułowia
+  diffuseColor.rgb *= 1.0 - 0.42 * naR * smoothstep(-0.12, 0.0, bO); // miękki cień pod brzegiem taśmy
+  vec2 uO = vec2(bzOpU, clamp(vBzOpM.x, 0.004, 0.996)), dX = dFdx(vBzOpK), dY = dFdy(vBzOpK); float rO = max(1e-6, dot(vBzOpK, vBzOpK)) * 6.2831853; // pochodne kąta z położenia — bez szwu tekstury na styku 0/1
+  vec3 kO = textureGrad(uOpTex, uO, vec2((vBzOpK.x * dX.y - vBzOpK.y * dX.x) / rO, dFdx(vBzOpM.x)), vec2((vBzOpK.x * dY.y - vBzOpK.y * dY.x) / rO, dFdy(vBzOpM.x))).rgb;
+  diffuseColor.rgb = mix(diffuseColor.rgb, kO * mix(0.74, 1.0, smoothstep(0.0, 0.035, bO)), naR * smoothstep(-0.5 * eO, 0.5 * eO, bO)); }
 if (bzD < 0.02 && gl_FrontFacing) {
   // lamówka/mankiet 9 mm, nitka obszycia, zawinięty brzeg (1,8 mm ciemniej — grubość podwójnej warstwy)
   diffuseColor.rgb = mix(diffuseColor.rgb, uBzL, 1.0 - smoothstep(0.0085, 0.0098, bzD));
