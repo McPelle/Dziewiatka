@@ -613,7 +613,7 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
       if (!p.rig) { p.uda.forEach((u) => (u.rotation.x = -1.45)); p.lydki.forEach((l) => (l.rotation.x = 1.45)); } else { p.poza = "siedzi"; p.pozaT = 1; }
       lawkowiSet.add(p);
       // ławka: parka / kurtka / bluza / bezrękawnik w barwach klubu wg pogody (generator ubioru); w upale sama koszulka meczowa
-      { const id = [...postacie].find(([, x]) => x === p)?.[0]; const k = stroje[sd].pole; if (id && p.rig) nalozWierzch(p.rig, wierzchLawki(wierzchRezerwowego({ id, wiek: s.zawodnicy[id]?.wiek }, warunkiUb(), strojUbioru({ baza: k.baza, dodatek: k.dodatek, wzor: k.wzor }, prodKl[sd])), otoP, id, warunkiUb().temp, [k.baza, k.dodatek ?? k.baza]), ust.lekka, (() => { const kl = s.kluby[m[sd].klubId]; return kl ? uriHerbuKlubu(kl) : undefined; })() /* 2.11.1: herb i znak producenta na kurtce rezerwowego */); }
+      { const id = [...postacie].find(([, x]) => x === p)?.[0]; const k = stroje[sd].pole; if (id && p.rig) nalozWierzch(p.rig, ((w) => (w ? { ...w, nazwa: s.kluby[m[sd].klubId]?.nazwa } : w))(wierzchLawki(wierzchRezerwowego({ id, wiek: s.zawodnicy[id]?.wiek }, warunkiUb(), strojUbioru({ baza: k.baza, dodatek: k.dodatek, wzor: k.wzor }, prodKl[sd])), otoP, id, warunkiUb().temp, [k.baza, k.dodatek ?? k.baza])), ust.lekka, (() => { const kl = s.kluby[m[sd].klubId]; return kl ? uriHerbuKlubu(kl) : undefined; })() /* 2.11.1: herb i znak producenta na kurtce rezerwowego */); }
     };
     const rozgrzewka = new Set<Postac>(); let rozgrzewkaStart = false, rozgWymus = false; // rezerwowi rozgrzewający się przy linii (2. połowa)
     const wstanZLawki = (p: Postac) => { // rezerwowy wchodzi: wstaje, prostuje nogi, zostaje zwykłym zawodnikiem

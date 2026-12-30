@@ -9,6 +9,7 @@
 //
 // Wydajność: materiały wierzchu i warstw w pamięci podręcznej wg koloru (współdzielone przez wszystkich), shader lajkr ma jeden
 // klucz programu (jedna kompilacja), wszystko liczone RAZ przy tworzeniu postaci — zero alokacji na klatkę.
+import { nadrukPlecowKurtki, znakNaPiersi } from "./three/nadrukKurtki"; // 2.2.0 (RZ1): herb i nazwa klubu na plecach kurtki
 import { klubowyAsystent } from "../engine/generatorSedziow/stroje";
 import { ubiorSedziego } from "../engine/generatorUbioru/sedzia";
 import * as THREE from "three";
@@ -263,12 +264,14 @@ export function znakiWierzchu(rig: Rig, w: Wierzch, herb?: string) {
   const znak = (uri: string, m: { x: number; y: number; rozmiar: number }) => {
     const c = document.createElement("canvas"); c.width = c.height = 128; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
     const im = new Image(); im.onload = () => { const k = Math.min(120 / (im.width || 120), 120 / (im.height || 120)), a = (im.width || 120) * k, b = (im.height || 120) * k; c.getContext("2d")!.drawImage(im, 64 - a / 2, 64 - b / 2, a, b); t.needsUpdate = true; }; im.src = uri;
+    if (od && znakNaPiersi(od, t, m)) return; // 2.2.0: na powierzchni kurtki, z jej wagami kości
     const pl = new THREE.Mesh(new THREE.PlaneGeometry(m.rozmiar, m.rozmiar), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }));
     const M = new THREE.Matrix4().makeTranslation(m.x, m.y, zPiersi(m.x, m.y, m.rozmiar)).premultiply(kosz!.bindMatrix).premultiply(sk.boneInverses[bi]);
     M.decompose(pl.position, pl.quaternion, pl.scale); pl.userData.znakWierzchu = true; pl.name = "znakWierzchu"; pl.frustumCulled = false; kosc.add(pl);
   };
   if (plan.logo) znak(uriLogo(plan.logo, { uklad: "znak", mono: jasna ? "#111111" : "#ffffff", sprzet: true }), ZNAKI_WIERZCHU.logo);
   if (plan.herb) znak(plan.herb, ZNAKI_WIERZCHU.herb);
+  if (w.nazwa && od && w.rodzaj !== "znacznik" && w.rodzaj !== "bluza") nadrukPlecowKurtki(rig, od, { nazwa: w.nazwa, herb: plan.herb ?? undefined, kolor: jasna ? "#111111" : "#ffffff" }); // RZ1: plecy kurtki ławki
 }
 /** 2.1.26 [stroje] (G10): znak producenta strojów klubu (i herb) na piersi odzieży klubowej osoby spoza drużyny — komplet
  *  treningowy podającego piłki, strój akademii dziecka z eskorty — ta sama naszywka co na bluzie i kurtce rezerwowego (znakiWierzchu). */
