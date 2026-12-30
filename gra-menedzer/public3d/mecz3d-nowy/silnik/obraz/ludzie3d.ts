@@ -16,6 +16,7 @@ import { ciecie, dlonie, klipNaGore, poCieciu, policzPoze, rozmiarPilki } from "
 import { kontakty, type Nawierzchnia } from "./kontaktyPodloza";
 import { Figura, otoczenie, zywi, type OsobyPieczone } from "./pieczone";
 import { obsadaHali } from "./obsadaHali";
+import { syrena, TrenerzyHali, type OdTrenerow } from "./trenerzyHali";
 import { odziezKlubu, ubierzOsobe } from "./ubiorKlubu";
 import { zabrudz, type CzescBrudu } from "../../../../src/ui/zabrudzenia3d";
 import { PILKA } from "../../../../src/ui/mecz3d/rdzen/stale";
@@ -23,7 +24,7 @@ import { HX, HZ } from "../gra/model";
 import type { Zaw } from "../gra/gra";
 
 const ZIEMIA = new THREE.Vector3(0, -50, 0);
-interface OdLudzi { ludzie?: Ludzie; przerwy?: Przerwy; t: number; o?: { mala?: { dysc: "futsal" | "plaza" }; ziarno?: string; dane?: unknown }; g?: { zaw: Zaw[] }; brud?: { kto: string; czesc: CzescBrudu; strona: 1 | -1; sila: number }[]; nawierzchnia?: () => Nawierzchnia }
+interface OdLudzi { zdarzenia?: OdTrenerow["zdarzenia"]; ludzie?: Ludzie; przerwy?: Przerwy; t: number; o?: { mala?: { dysc: "futsal" | "plaza" }; ziarno?: string; dane?: unknown }; g?: { zaw: Zaw[]; posiada: 0 | 1 | null; faza: string }; brud?: { kto: string; czesc: CzescBrudu; strona: 1 | -1; sila: number }[]; nawierzchnia?: () => Nawierzchnia }
 /** Każda piłka u podającego leży inną stroną do kamery; ta w locie obraca się. */ const OBROTY = Array.from({ length: 9 }, (_, i) => new THREE.Quaternion().setFromEuler(new THREE.Euler(i * 1.7 + 0.4, i * 2.9, 0))), OBROT_LOTU = new THREE.Quaternion();
 export class Ludzie3D {
   private p = new Map<string, Postac | null>(); private nr = 0; private kula = new THREE.Sphere(); private frustum = new THREE.Frustum(); private M = new THREE.Matrix4(); private dzieci: Figura[] = []; private widziane = new Set<string>(); private L: Ludzie | null = null; private pilki: THREE.InstancedMesh | null = null; private V = new THREE.Vector3(); private Q = new THREE.Quaternion(); private J = new THREE.Vector3(1, 1, 1);
@@ -31,8 +32,8 @@ export class Ludzie3D {
   constructor(private s: StanGry, private m: MeczLive, private scena: THREE.Scene, private lekka: boolean, private data: Date = new Date(2026, 8, 20), private wzorPilki: () => THREE.Mesh | null) { if (typeof window !== "undefined") (window as unknown as { __ludzie3d?: unknown }).__ludzie3d = this; }
 
   klatka(od: OdLudzi, dt: number, widac: boolean, kam: THREE.PerspectiveCamera, wysObrazu: number, postac?: (id: string) => Postac | undefined, kolor?: (id: string) => string | undefined) {
-    if (od.przerwy?.gwizd) { gwizdek(true, od.przerwy.gwizd); od.przerwy.gwizd = 0; } if (od.nawierzchnia) kontakty.nawierzchnia = od.nawierzchnia(); if (postac && od.brud?.length) { const n = kontakty.nawierzchnia, rodzaj = n === "piasek" ? "piasek" as const : n === "bloto" || n === "trawaMokra" ? "bloto" as const : "trawa" as const; for (const q of od.brud.splice(0)) zabrudz(postac(q.kto)?.rig ?? undefined, q.czesc, q.strona, rodzaj, q.sila); } // wślizg, upadek, parada: plama po tej stronie, na której leżał
-    if (od.o?.mala) return this.hala(od, dt, widac, kam, wysObrazu, kolor); const L = od.ludzie; if (!L) return; this.nr++; this.stat.liczone = 0; this.L = L; this.widziane.clear(); zywi.rysuje ??= (id) => { const q = this.L?.osoby.get(id); return !!q && (this.widziane.has(id) || q.stan !== "siedzi"); }; kam.updateMatrixWorld(); this.frustum.setFromProjectionMatrix(this.M.multiplyMatrices(kam.projectionMatrix, kam.matrixWorldInverse)); const nisko = kam.position.y < 7, px = (1.8 * wysObrazu) / (2 * Math.tan((kam.fov * Math.PI) / 360)), sl = this.lekka ? 2.2 : 1; let nowa = this.nr % 5 === 0, i = 0;
+    if (od.przerwy?.gwizd) { gwizdek(true, od.przerwy.gwizd); od.przerwy.gwizd = 0; } if (od.przerwy?.syrena) { od.przerwy.syrena = 0; syrena(); } if (od.nawierzchnia) kontakty.nawierzchnia = od.nawierzchnia(); if (postac && od.brud?.length) { const n = kontakty.nawierzchnia, rodzaj = n === "piasek" ? "piasek" as const : n === "bloto" || n === "trawaMokra" ? "bloto" as const : "trawa" as const; for (const q of od.brud.splice(0)) zabrudz(postac(q.kto)?.rig ?? undefined, q.czesc, q.strona, rodzaj, q.sila); } // wślizg, upadek, parada: plama po tej stronie, na której leżał
+    if (od.o?.mala) return this.hala(od, dt, widac, kam, wysObrazu, kolor, postac); const L = od.ludzie; if (!L) return; this.nr++; this.stat.liczone = 0; this.L = L; this.widziane.clear(); zywi.rysuje ??= (id) => { const q = this.L?.osoby.get(id); return !!q && (this.widziane.has(id) || q.stan !== "siedzi"); }; kam.updateMatrixWorld(); this.frustum.setFromProjectionMatrix(this.M.multiplyMatrices(kam.projectionMatrix, kam.matrixWorldInverse)); const nisko = kam.position.y < 7, px = (1.8 * wysObrazu) / (2 * Math.tan((kam.fov * Math.PI) / 360)), sl = this.lekka ? 2.2 : 1; let nowa = this.nr % 5 === 0, i = 0;
     for (const q of L.osoby.values()) {
       i++; let p = this.p.get(q.id); const siedzi = q.stan === "siedzi"; if (p === undefined) { if (!nowa || (this.lekka && siedzi && q.fotel > 5)) continue; nowa = false; const t0 = performance.now(); p = this.stworz(q); this.p.set(q.id, p); this.stat.msTworzenia = Math.max(this.stat.msTworzenia, performance.now() - t0); this.stat.jest++; } if (!p) continue;
       const c = q.c, wstal = siedzi && !!q.poza && od.t < q.do, x = c.p[0], z = c.p[1] - (wstal ? 0.62 : siedzi ? 0.06 : 0); this.kula.center.set(x, 0.9, z); this.kula.radius = 1.3; const d = kam.position.distanceTo(this.kula.center), w = widac && this.frustum.intersectsSphere(this.kula) && (!siedzi || (nisko && d < 45)); p.g.visible = w; if (!w) continue; this.widziane.add(q.id); { const akt = (p.g.userData.lodAkt as 0 | 1 | 2) ?? 0, k = px / Math.max(0.5, d), n = k >= 160 * sl * (akt === 0 ? 0.87 : 1.15) ? 0 : k >= 55 * sl * (akt <= 1 ? 0.87 : 1.15) ? 1 : 2; if (n !== akt) ustawLodSceny(p.g, n as 0 | 1 | 2); }
@@ -41,10 +42,10 @@ export class Ludzie3D {
     }
     for (const [id, p] of this.p) if (p && !L.osoby.has(id)) p.g.visible = false; this.drobne(L, od.t, widac, kam, px); if (postac) this.bidony(od.przerwy, postac); if (postac && (od.przerwy?.koszulki || this.szmatki)) this.koszulki(od.przerwy?.koszulki ?? null, od.t, postac, kolor);
   }
-  private obsada: OsobyPieczone | null = null;
+  private obsada: OsobyPieczone | null = null; private trenerzy = new TrenerzyHali();
   /** Hala i plaża: ławki, trenerzy, stolik sędziowski, porządkowi, fotoreporterzy — upieczone postacie w miejscach obiektu. */
-  private hala(od: OdLudzi, dt: number, widac: boolean, kam: THREE.PerspectiveCamera, wysObrazu: number, kolor?: (id: string) => string | undefined) {
-    void wysObrazu; if (!this.obsada) { const kos = ([0, 1] as const).map((sd) => { const z = od.g?.zaw.find((q) => q.sd === sd && !q.br); return [(z && kolor?.(z.id)) || (sd ? "#c8102e" : "#1d8a4a"), "#1b2130"] as [string, string]; }) as [[string, string], [string, string]]; this.obsada = obsadaHali({ dysc: od.o!.mala!.dysc, dl: 2 * HX, szer: 2 * HZ, kos, klucz: String(od.o?.ziarno ?? "hala"), lekka: this.lekka, lawki: !this.scena.getObjectByName("rezerwowi-fp") }); this.scena.add(this.obsada.obiekt); }
+  private hala(od: OdLudzi, dt: number, widac: boolean, kam: THREE.PerspectiveCamera, wysObrazu: number, kolor?: (id: string) => string | undefined, postac?: (id: string) => Postac | undefined) { if (postac) this.bidony(od.przerwy, postac);
+    if (widac) this.trenerzy.klatka(this.scena, od, dt, kam, wysObrazu); if (!this.obsada) { const kos = ([0, 1] as const).map((sd) => { const z = od.g?.zaw.find((q) => q.sd === sd && !q.br); return [(z && kolor?.(z.id)) || (sd ? "#c8102e" : "#1d8a4a"), "#1b2130"] as [string, string]; }) as [[string, string], [string, string]]; this.obsada = obsadaHali({ dysc: od.o!.mala!.dysc, dl: 2 * HX, szer: 2 * HZ, kos, klucz: String(od.o?.ziarno ?? "hala"), lekka: this.lekka, lawki: !this.scena.getObjectByName("rezerwowi-fp") }); this.scena.add(this.obsada.obiekt); }
     const O = this.obsada; if (O.zostalo()) O.piecz(this.nr++ < 6 ? 300 : 4); /* na starcie sceny, za kurtyną */ O.obiekt.visible = widac; if (widac) O.klatka(dt, kam.position, kam);
   }
   /** Podający piłki i ich piłki (także ta w locie i ta, która wypadła). */
