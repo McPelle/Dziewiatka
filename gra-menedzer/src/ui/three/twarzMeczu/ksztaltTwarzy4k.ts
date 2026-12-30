@@ -46,7 +46,7 @@ export const POWIEKI = "powieki4k";
 const DODATKI: Record<string, (x: number, y: number, z: number, o: Przes) => void> = {
   [KOREKTA]: (x, y, z, o) => { o[0] -= x * (0.13 * ss(1.722, 1.68, y) + 0.005 * ss(1.68, 1.655, y)) * zuchwa(x, y, z); /* zwężenie dopiero od kącika ust: zaczęte pod kośćmi policzkowymi robiło z dołu twarzy klin */ o[1] -= 0.0022 * ss(1.7125, 1.7025, y) * ss(0.1, 0.13, z) * ss(0.062, 0.036, Math.abs(x)) * ss(1.6, 1.64, y);
     { const a = Math.abs(x), f = ss(0.13, 0.15, z); o[2] += f * (0.0013 * dz(y - 1.6972, 0.0027) * ss(0.03, 0.011, a) - 0.0005 * dz(y - 1.7032, 0.0018) * ss(0.026, 0.012, a)); } // górna warga pełniejsza, z wyraźnym brzegiem — w modelu była płaska
-    if (z > 0.13 && y > 1.655 && y < 1.7) o[2] += prof(y, WARGI_PROFIL) * ss(0.13, 0.15, z) * ss(0.032, 0.010, Math.abs(x)); // styk warg i dolna warga
+    if (z > 0.13 && y > 1.655 && y < 1.7) { const w = ss(0.13, 0.15, z) * ss(0.032, 0.010, Math.abs(x)); o[2] += prof(y, WARGI_PROFIL) * w; o[1] += 0.0009 * dz(y - 1.6818, 0.0034) * w; } // styk warg i dolna warga (czerwień niższa: 9,5 mm jak u ludzi)
     if (z > 0.148 && y > 1.71 && y < 1.752) { const a = Math.abs(x), row = dz(a - 0.0112 - 0.3 * Math.max(0, y - 1.728), 0.0027) * dz(y - 1.732, 0.0076), skr = dz(a - 0.0159, 0.003) * dz(y - 1.7262, 0.0056), kul = dz(a, 0.0064) * dz(y - 1.7308, 0.0058); o[2] += 0.0009 * kul + 0.0008 * skr - 0.0019 * row; o[0] += Math.sign(x) * (0.0006 * skr - 0.0004 * row); } // rowek między czubkiem nosa a skrzydełkami — bez niego szeroki nos był płaskim klockiem
     const c = 0.21 * ss(1.861, 1.888, y); o[0] -= x * c; o[2] -= (z - 0.052) * c * 0.8; /* czubek czaszki modelu był płaski (6 mm pod szczytem 91 mm szerokości, u człowieka ok. 65) — łysi wyglądali jak ścięci */ },
   [POWIEKI]: (x, y, z, o) => powieki(x, y, z, o, 0.0025, 0.0009),
@@ -65,6 +65,7 @@ const DODATKI: Record<string, (x: number, y: number, z: number, o: Przes) => voi
   // łuk nadoczodołowy wysunięty (dodatni) albo płaski
   luk_brwi: (x, y, z, o) => { const a = Math.abs(x); o[2] += 0.0032 * dz(y - 1.787, 0.0105) * ss(0.056, 0.036, a) * ss(0.13, 0.15, z) * (0.75 + 0.25 * dz(a - 0.024, 0.014)); },
   // usta: łuk Kupidyna wyraźny (dodatni) albo prosty brzeg; wargi wysunięte albo cofnięte
+  afryka: (x, y, z, o) => { const w = ss(0.034, 0.010, Math.abs(x)) * ss(0.13, 0.15, z); o[1] += 0.0024 * dz(y - 1.6808, 0.0042) * w; o[2] -= 0.0011 * dz(y - 1.6855, 0.006) * w; }, // dolna warga pełna, ale nie 16 mm wysoka i nie zwisająca
   usta_luk: (x, y, z, o) => { const a = Math.abs(x); o[1] += (0.0011 * dz(a - 0.0068, 0.0036) - 0.001 * dz(a, 0.0032)) * dz(y - 1.7006, 0.0034) * ss(0.12, 0.14, z); },
   usta_wysun: (x, y, z, o) => { o[2] += 0.0028 * dz(y - 1.692, 0.0115) * ss(0.036, 0.012, Math.abs(x)) * ss(0.13, 0.15, z); },
   // nierówność twarzy: broda w bok, jeden kącik ust i jedna brew wyżej
