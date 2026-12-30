@@ -11,6 +11,7 @@
 // Bez nowych atrybutów wierzchołków (iOS: limit 16) — tylko uniformy i gałęzie shadera zależne od uniformu „detal”.
 // Podpięcie: twarzModelu.ustawTwarz (hak: uniformy + GLSL_ZYWA + klatka), zawodnik3d.stworzPostac (polaczRig),
 // Mecz3D (ustawCelWzroku — piłka; zbliżenia kamery TV: zblizeniaTwarzy.ts).
+import { DOMKNIECIE, domkniecieUst } from "./ksztaltTwarzy4k";
 import * as THREE from "three";
 import type { ParametryTwarzy } from "../twarzParametry";
 import type { Rig } from "../pilkarzModel";
@@ -186,7 +187,7 @@ export function twarzZywa(o: OpcjeZywej): TwarzZywa {
   const prz = nowyPrzebieg(p.ziarno); let emo: EmocjaZywa = {}, t0 = 0, ostP = 0;
   const wS = { bol: 0, wydech: 0, krzyk: 0, radosc: 0, zdziwienie: 0 }, eW: EmocjaZywa = {};
   let lod: LodTwarzy = 1 /* pierwsza klatka mierzy poziom; 1 — bez gęstych włosów na starcie */, wymus: LodTwarzy | null = null, wzrokW: { yaw: number; pitch: number } | null = null, nr = 0;
-  let domkUst = -1; /* domknięcie ust tej osoby (rysy warg) — liczone raz */
+  let domkUst: [number, number, number] | null = null; /* domknięcie ust tej osoby (rysy warg) — liczone raz */
   let otw = 1, glowaYaw = 0, glowaPitch = 0, glowaWpis: { q: THREE.Quaternion; baza: THREE.Quaternion } | null | undefined;
   const ciemna = Math.max(0, Math.min(1, (0.55 - (p.skora[0] * 0.3 + p.skora[1] * 0.55 + p.skora[2] * 0.15)) / 0.3));
   const ziel: { yaw: number; pitch: number } = { yaw: 0, pitch: 0 };
@@ -207,7 +208,7 @@ export function twarzZywa(o: OpcjeZywej): TwarzZywa {
     w.e_smutek = g("e_smutek") * (1 - 0.55 * k);
     for (const n of ["e_brwiDL", "e_brwiDP", "e_zacisk"]) w[n] = g(n) * (1 - 0.45 * k);
     w.e_usmL = g("e_usmL") + (0.1 + asymS) * k; w.e_usmP = g("e_usmP") + (0.1 - asymS) * k; // kąciki w poziomie, lekka asymetria osoby
-    w.e_szczeka = g("e_szczeka") + (0.035 + 0.02 * odd) * k; // wargi lekko rozchylone, oddychają
+    w.e_szczeka = g("e_szczeka") + (g4k ? 0.003 + 0.006 * odd : 0.035 + 0.02 * odd) * k; // w spoczynku oddech nosem, wargi zamknięte (szczęka modelu 4K opuszcza wargę o 30 mm na jednostkę: dawne 0,045 rozchylało usta każdemu o 1,4 mm)
     w.e_nozdrza = g("e_nozdrza") + 0.08 * odd * k;
     w.e_mruzL = g("e_mruzL") + 0.07 * k; w.e_mruzP = g("e_mruzP") + 0.07 * k; // miękkie spojrzenie: dolna powieka odrobinę w górę (bez „wytrzeszczu”)
     w.e_brwiWew = g("e_brwiWew") + Math.max(0, dryf) * 0.06 * k; w.e_brwiZewL = g("e_brwiZewL") + Math.max(0, -dryf) * 0.05 * k; w.e_brwiZewP = g("e_brwiZewP") + Math.max(0, -dryf) * 0.04 * k;
@@ -313,9 +314,8 @@ export function twarzZywa(o: OpcjeZywej): TwarzZywa {
       if (lod === 2) w.e_szczeka = Math.min(w.e_szczeka ?? 0, g4k ? 0.8 : 0.45);
       // grafika 4K: uśmiech bez krzyku — górna warga odsłania górne zęby, dolna zasłania dolne, szczęka zamknięta (liczone na siatce ust: 5–6 mm górnych, 0 dolnych)
       if (g4k) { const us = Math.max(w.e_usmL ?? 0, w.e_usmP ?? 0), ci = Math.max(0, Math.min(1, (us - 0.2) / 0.3)) * Math.max(0, Math.min(1, (0.45 - (w.e_szczeka ?? 0)) / 0.2)); if (ci > 0) { w.e_szczeka = (w.e_szczeka ?? 0) * (1 - 0.92 * ci); w.e_warDolDol = Math.max(w.e_warDolDol ?? 0, 0.3 * ci); w.e_wargaGora = Math.max(w.e_wargaGora ?? 0, 0.57 * us * ci); } }
-      // usta w spoczynku domknięte: na siatce zostawała między wargami szczelina 1–3 mm (pełna dolna warga, rysy) i słońce świeciło na wnętrze wargi jasnym paskiem — górna warga schodzi na dolną (liczone na siatce: poniżej 0,3 mm)
-      if (g4k) { if (domkUst < 0) { const mi = (n: string) => { const i = sm.morphTargetDictionary?.[n]; return i == null ? 0 : sm.morphTargetInfluences?.[i] ?? 0; }, dl = mi("usta_dolna"), gw = mi("usta_gorna"); domkUst = Math.max(0.1, Math.min(0.5, 0.21 + 0.19 * Math.max(0, dl) + 0.24 * mi("afryka") + 0.08 * mi("azja") - 0.07 * Math.max(0, gw) + 0.12 * Math.max(0, -gw))); }
-        const zam = domkUst * Math.max(0, 1 - Math.max(0, (w.e_szczeka ?? 0) - 0.012) / 0.05) * Math.max(0, 1 - Math.max(w.e_usmL ?? 0, w.e_usmP ?? 0) / 0.3) * Math.max(0, 1 - (w.e_wargaGora ?? 0) / 0.12); if (zam > 0) w.e_wargaGora = (w.e_wargaGora ?? 0) - zam; }
+      // usta w spoczynku domknięte: na siatce zostawała między wargami szczelina 1–3 mm (pełna dolna warga, rysy) i słońce świeciło na wnętrze wargi jasnym paskiem — wargi schodzą się w trzech strefach (liczone na siatce)
+      if (g4k) { domkUst ??= domkniecieUst(sm); const zam = Math.max(0, 1 - Math.max(0, (w.e_szczeka ?? 0) - 0.012) / 0.05) * Math.max(0, 1 - Math.max(0, Math.max(w.e_usmL ?? 0, w.e_usmP ?? 0) - 0.25) / 0.3) /* lekki uśmiech spoczynkowy nie rozchyla warg */ * Math.max(0, 1 - (w.e_wargaGora ?? 0) / 0.12); DOMKNIECIE.forEach((n, k) => { w[n] = domkUst![k] * zam; }); }
       uni.uZUsta.value.x = w.e_szczeka ?? 0;
       statTwarzy.ms += performance.now() - t0; statTwarzy.klatki++;
     },

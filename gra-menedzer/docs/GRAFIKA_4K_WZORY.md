@@ -56,3 +56,14 @@ Krótko: jak to wygląda naprawdę, zanim powstanie w grze. Własne słowa, bez 
 - Model przed poprawką (184 cm / 79 kg): barki 57,4 cm (+17%), ramię 37,2 (+24%), szerokość bioder 40,2 (+22%), stawy biodrowe 24 cm od siebie (u człowieka ok. 17). Po: wszystko w granicach kilku procent.
 - Dłoń w staniu wisi 1–4 cm od uda; kąt ramienia zależy od szerokości bioder i barków. (?)
 - Sprawdzian: `npx tsx scripts/grafika4k/miary.ts`; arkusz: `node scripts/grafika4k/arkusz3d.mjs osoby <plik> --sylwetki 1`.
+
+## Twarz: miary, brwi, usta, oczy, krótkie włosy (3.8, 4.4, 4.5)
+- **Mężczyźni ok. 22 lat (mm, zdjęcia 3D, n = 50):** nos 36,6 ± 3,3 szer. i 56,9 ± 4,5 wys., usta 51,1 ± 4,8, żuchwa 113,5 ± 6,2, siodełko nosa–broda 120,4 ± 8,2, oczy 32,5 między wewnętrznymi i 90,4 między zewnętrznymi kącikami. **Kobiety (n = 50):** nos 31,2, usta 47,3, żuchwa 107,6, oczy 31,4 i 86,6. [Badanie z Granady, tabela 2](https://pmc.ncbi.nlm.nih.gov/articles/PMC6714104/)
+- **ANSUR II, do 34 lat:** policzki 142,2 ± 6,3 (kobiety 133,6 ± 5,5), siodełko nosa–broda 122,4 (112,8), ucho 63,4 (58,9). [Dane publiczne](https://www.openlab.psu.edu/datasets/ansur2/)
+- **Brew mężczyzny jest płaska i niska:** dolny brzeg 11,2 mm, górny 19,8 mm nad źrenicą. [Goldstein, Katowitz 2005](https://read.qxmd.com/read/16052142/). Długość 47,3 ± 4,6 mm. [Badanie modeli](https://bvbvf1.bib-bvb.de/vufind/PrimoRecord/cdi_proquest_miscellaneous_2771635744). Kobieca brew ok. 2 mm wyżej i bardziej łukowata (?).
+- **Usta w spoczynku są zamknięte,** oddycha się nosem; otwarte usta dopiero przy zadyszce.
+- **Przedziałek** to cienka linia skóry (2–3 mm), włosy odchodzą od niej na obie strony (?).
+- **Włosy cięte maszynką** (3–6 mm): widać pojedyncze włosy w jednym kierunku, przy czole rzadsze i cieńsze, bez kępek i płytek (?).
+- **Plaster na nosie** leży na środku nosa, tuż nad skrzydełkami, i przylega do obu boków (?).
+- **Model przed poprawką:** żuchwa 130 mm u każdego, brwi 25 mm nad źrenicą, suwak ust zmieniał je o 1 mm; u ok. 11% osób skóra pod okiem wchodziła w gałkę. Po: wszystkie miary w granicach normy, rozrzut jak u ludzi.
+- **W grze:** `twarzMeczu/ksztaltTwarzy4k.ts` (poprawka bryły, światło z kształtu osoby, zamknięte usta, skóra przed gałką), `twarzParametry.ts` (`WYRAZ`, `KOBIECE`), `wlosy/karty.ts` (krótki włos z odcinka pasma o swojej długości). Sprawdzian: `npx tsx scripts/grafika4k/miaryTwarzy.ts`.

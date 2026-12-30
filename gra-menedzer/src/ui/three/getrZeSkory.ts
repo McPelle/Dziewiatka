@@ -7,6 +7,7 @@
 // dzianiny) ciągłe: kąt wokół osi nogi i wysokość — splot ten sam od kostki do brzegu. Widoczna wysokość (do kolana / nad kolano / opuszczony) to próg
 // shadera getra (uProg, odrzucenie nad nim), a skóra pod getrem jest ukryta (bielizna3d, uGetUkryj) — jedna warstwa, równy brzeg.
 import * as THREE from "three";
+import { morfyCiala } from "./twarzMeczu/ksztaltTwarzy4k";
 
 /** Odstęp dzianiny od skóry (m) — ta sama grubość na całej długości (poza wypukłością płytki ochraniacza z shadera getra). */
 export const ODSTEP_GETRA = 0.0025;
@@ -28,7 +29,7 @@ export function getrZeSkory(skora: THREE.SkinnedMesh, getr: THREE.SkinnedMesh, u
  *  kolano” sięga 0,62–0,64 m: getr urywał się na granicy siatek i nad brzegiem zostawał czarny pas (skóra ukryta, getra brak).
  *  Źródłem getra są więc obie części razem (te same kości i morfy; wierzchołki granicy leżą w tych samych punktach). */
 function zUdem(a: THREE.BufferGeometry, b: THREE.BufferGeometry): THREE.BufferGeometry {
-  const NAZWY = ["position", "normal", "skinIndex", "skinWeight"], ma = a.morphAttributes.position ?? [], mb = b.morphAttributes.position ?? [];
+  const NAZWY = ["position", "normal", "skinIndex", "skinWeight"], ma = morfyCiala(a.morphAttributes.position ?? []), mb = b.morphAttributes.position ?? [];
   if (!a.index || !b.index || NAZWY.some((n) => !b.getAttribute(n)) || ma.length !== mb.length || ma.some((m, i) => m.name !== mb[i].name)) return a;
   const zl = (x: A, y: A): THREE.BufferAttribute => { const c = x.itemSize, o = new (x.normalized ? Float32Array : (x.array.constructor as { new (n: number): Float32Array }))((x.count + y.count) * c); for (let i = 0; i < x.count; i++) for (let k = 0; k < c; k++) o[i * c + k] = x.getComponent(i, k); for (let i = 0; i < y.count; i++) for (let k = 0; k < c; k++) o[(x.count + i) * c + k] = y.getComponent(i, k); const w = new THREE.BufferAttribute(o, c); w.name = x.name; return w; };
   const g = new THREE.BufferGeometry(), n = a.getAttribute("position").count; for (const nz of NAZWY) g.setAttribute(nz, zl(a.getAttribute(nz) as A, b.getAttribute(nz) as A));
@@ -68,7 +69,7 @@ export function skarpetaPodGetrem(sk: THREE.BufferGeometry, skora: THREE.BufferG
   // wagi kości: mieszanka trójkąta skóry pod brzegiem
   { const U = g.getAttribute("skinIndex"), W = g.getAttribute("skinWeight"); zr.forEach((z, j) => { const m = new Map<number, number>(); z.v.forEach((v, r) => { for (let k = 0; k < 4; k++) { const w = SW.getComponent(v, k) * bw(z, r); if (w > 0) m.set(SU.getComponent(v, k), (m.get(SU.getComponent(v, k)) ?? 0) + w); } });
     const top = [...m].sort((x, y) => y[1] - x[1]).slice(0, 4), s = top.reduce((x, y) => x + y[1], 0) || 1; for (let k = 0; k < 4; k++) { U.setComponent(n + j, k, top[k]?.[0] ?? 0); W.setComponent(n + j, k, (top[k]?.[1] ?? 0) / s); } }); }
-  const mor = (kt: "position" | "normal") => { const M = (sk.morphAttributes[kt] ?? []) as A[], S = (skora.morphAttributes[kt] ?? []) as A[]; if (!M.length || S.length !== M.length) return M.length ? false : true;
+  const mor = (kt: "position" | "normal") => { const M = (sk.morphAttributes[kt] ?? []) as A[], S = morfyCiala((skora.morphAttributes[kt] ?? []) as A[]); if (!M.length || S.length !== M.length) return M.length ? false : true;
     g.morphAttributes[kt] = M.map((m, i) => { const o = new Float32Array((n + zr.length) * 3); for (let v = 0; v < n; v++) for (let k = 0; k < 3; k++) o[v * 3 + k] = m.getComponent(v, k); zr.forEach((z, j) => { for (let k = 0; k < 3; k++) { let x = 0; z.v.forEach((v, r) => { x += S[i].getComponent(v, k) * bw(z, r); }); o[(n + j) * 3 + k] = x; } }); const b = new THREE.BufferAttribute(o, 3); b.name = m.name; return b; }); return true; };
   if (!mor("position") || !mor("normal")) return sk;
   g.morphTargetsRelative = sk.morphTargetsRelative; g.setIndex(idx); g.computeBoundingBox(); g.computeBoundingSphere(); SKARPETY.set(sk, g); return g;
@@ -120,7 +121,7 @@ function zbuduj(sg: THREE.BufferGeometry, gg: THREE.BufferGeometry): THREE.Buffe
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.BufferAttribute(fP, 3)); g.setAttribute("normal", new THREE.BufferAttribute(fN, 3)); g.setAttribute("uv", new THREE.BufferAttribute(fUV, 2));
   g.setAttribute("skinIndex", new THREE.BufferAttribute(fSI, 4)); g.setAttribute("skinWeight", new THREE.BufferAttribute(fSW, 4));
-  const mp = (sg.morphAttributes.position ?? []) as A[];
+  const mp = morfyCiala((sg.morphAttributes.position ?? []) as A[]);
   if (mp.length) { g.morphAttributes.position = mp.map((m) => { const o = new Float32Array(n2 * 3); src.forEach((i, k) => { o[k * 3] = m.getX(i); o[k * 3 + 1] = m.getY(i); o[k * 3 + 2] = m.getZ(i); }); const b = new THREE.BufferAttribute(o, 3); b.name = m.name; return b; }); g.morphTargetsRelative = sg.morphTargetsRelative; }
   const mn = (sg.morphAttributes.normal ?? []) as A[];
   if (mn.length) g.morphAttributes.normal = mn.map((m) => { const o = new Float32Array(n2 * 3); src.forEach((i, k) => { o[k * 3] = m.getX(i); o[k * 3 + 1] = m.getY(i); o[k * 3 + 2] = m.getZ(i); }); const b = new THREE.BufferAttribute(o, 3); b.name = m.name; return b; });
