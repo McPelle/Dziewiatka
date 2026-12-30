@@ -1,0 +1,38 @@
+# Widzew Łódź — flagi odczytane ze zdjęć galerii https://www.widzewtomy.net/flagi/ (odczyt 30.12.2026; zdjęcia z lat ok. 2005–2011)
+# plik = numer zdjęcia w galerii. Pominięte: hasła o śmierci i religii, podobizny osób, płótna nieczytelne. Herby miast i postacie nierysowane.
+000;ŁÓDZKI WIDZEW;klub;R,B;B;ramka;7;gotyk;S7;;;
+008;WIDZEW;klub;B,R;B;pasy_poziom;5;gotyk;;;;C
+010;DISCOVERY;grupa;R,B,R;R;pasy_poziom;4.6;;LP;JESTEŚMY ZAWSZE TAM, GDZIE NASZ WIDZEW GRA;TRAVEL & ADVENTURE;
+012;DISCOVERY;grupa;R;B;gladka;1.8;;L;;TRAVEL & ADVENTURE;C
+014;ZIEMIA OBIECANA;grupa;R,B,R,B,R,B,R,B;Z;pasy_pion;5.4;gotyk;;;;C
+018;YH '02;grupa;C,R;B;ramka;3.4;gotyk;;;;
+020;LUDZIE HONORU;grupa;C;B;gladka;5.6;pedzel;;;;
+020b;1910;klub;R;B;gladka;4.4;gotyk;;;;C
+022;WIDZEW;klub;R;B;gladka;4.4;;L;NASZ KLUB;NASZE MIASTO;Z
+024;WIDZEW;klub;R;B;gladka;5;gotyk;L;;;C
+032;ŁÓDZKI WIDZEW CHORZOWSKI RUCH;haslo;B,B;N;gladka;5.2;;;;;R
+034;Awanturnicy;grupa;R;B;gladka;7.4;gotyk;L;;;
+036;YOU'LL NEVER WALK ALONE;haslo;R,B,R;R;pasy_poziom;9.5;;;;;B
+038;ŁÓDŹ;klub;Z;R;gladka;3.4;gotyk;P;;;
+040;WIDZEW ŁÓDŹ;klub;R;B;gladka;4.4;;;ROBOTNICZE TOWARZYSTWO SPORTOWE;;
+042;WIDZEW ŁÓDŹ;klub;C;B;gladka;5;;S6;;;
+046;Ultras Widzew;grupa;B,R,B,R,B,R;C;pasy_pion;5.6;gotyk;;;;B
+048;F C WLKP;fanklub;R;B;gladka;2;;S1;W WIELKOPOLSCE MIESZKAMY;WIDZEW W SERCACH MAMY;C
+050;WIDZEWSKIE IMPERIUM;fanklub;C;B;gladka;4.6;;;;CZERWONO-BIAŁO-CZERWONY ŁOWICZ;
+054;WIDZEW;fanklub;R;B;gladka;3.8;;L;ULTRAS;FANS TOMASZÓW MAZ.;
+056;WIDZEW;fanklub;R,B,R;C;pasy_poziom;2.4;gotyk;L;KALISZFORNIA;HOLLYŁÓDŹ;
+058;ELITA CHEŁMA;fanklub;C,R;B;ramka;2;;L;;WIERNI TYLKO TOBIE;R
+060;DREZDENKO;fanklub;R,B,R;B;pasy_poziom;1.9;pedzel;S0;;ZAWSZE Z WIDZEWEM;R
+062;RAWA MAZ.;fanklub;R,B;B;ramka;2;;;;;
+064;F.C. Żyrardów;fanklub;R;C;gladka;1.35;gotyk;;;;B
+066;RED BULLS WARSZAWA;fanklub;R,B;B;ukos;3.6;;;;;R
+068;RED BOYS;fanklub;R,B,R,B,R;B;pasy_pion;1.9;;S3;;FAN CLUB OPOCZNO;C
+070;ELITA PABIANIC;fanklub;C,R;R;ramka;0.8;;S0;;EPA;B
+072;KOLUSZKI;fanklub;R,B,R;C;pasy_poziom;2.1;;;;TYLKO WIDZEW;
+074;CIECHANÓW;fanklub;R,B;R;ukos;1.9;gotyk;L;;;B
+076;OPOCZNO;fanklub;R;B;gladka;3.6;pedzel;P;;FANATYCY WIDZEWA;C
+078;WIDZEW;fanklub;R;B;gladka;3.2;;L;;FAN CLUB STARACHOWICE;C
+082;WIDZEW ŁÓDŹ;fanklub;C;B;gladka;3.4;;LP;CAŁE NASZE ŻYCIE;FC ŁASK;
+084;FCP;fanklub;R;B;gladka;1.9;gotyk;P;DLA NAS TO NIE JEST MODA;DLA NAS TO ŻYCIOWA DROGA;C
+086;F.C.B.'91;fanklub;R;C;gladka;3.2;gotyk;;;;B
+088;PABIANICE;fanklub;B;R;gladka;3.6;;L;;;

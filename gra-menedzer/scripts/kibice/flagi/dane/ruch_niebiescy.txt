@@ -1,0 +1,98 @@
+# Ruch Chorzów — flagi odczytane ze zdjęć galerii https://www.niebiescy.pl/flagi.php (14 stron, odczyt 30.12.2026; zdjęcia bez dat, głównie lata 2005–2015).
+# plik zdjęcia ; napis ; typ ; kolory pól ; napis ; układ ; proporcja ; krój ; herb (L S P; przy S liczba = ile liter przed herbem) ; mały napis u góry ; mały napis u dołu ; obwódka
+# Skróty kolorów: N niebieski, J jasnoniebieski, G granat, C czarny, B biały, Z żółty. Pominięte świadomie: hasła i symbole zakazane, przemoc, osoby zmarłe, polityka, obrażanie rywali (opis w README).
+# Uproszczenia: herby miast, postacie i tła graficzne nie są rysowane (własny rysunek tylko z napisu, pól i herbu klubu).
+psycho_fans_01;PSYCHO FANS;ekipa;G;B;gladka;7;pedzel;;;;
+psycho_fans_02;P F;ekipa;G;B;gladka;2.9;pedzel;S1;;;
+niebiescy_01;NIEBIESCY;grupa;B;N;gladka;5.2;gotyk;L;;;Z
+nucleo_01;NUCLEO ULTRA;grupa;N;B;gladka;2.1;;P;;OFFICIAL RUCH CHORZÓW ULTRAS GROUP '03;
+ultras_01;ULTRAS;grupa;N;B;gladka;4.6;pedzel;;;1920;
+ultras_boys_01;ULTRAS BOYS;grupa;N,B;B;pasy_poziom;1.8;;;;;N
+blue_elite_01;BLUE ELITE;grupa;N,B;B;pol_pion;1;;S0;;1920;N
+blue_army_01;BLUE ARMY;grupa;C;B;gladka;3.6;;S4;;;
+special_guest_01;SPECIAL GUEST;grupa;J,B;B;ramka;5.4;;S7;;;
+ekipa_remontowa_01;EKIPA REMONTOWA;grupa;N;B;gladka;5.6;;;;;
+dziesiona_01;DZIES10NA;grupa;N;B;gladka;6.6;;L;;;G
+szarancza_01;SZARAŃCZA;grupa;C;B;gladka;5;pedzel;L;;;
+chachary_01;Chachary;grupa;B,N,B;B;pasy_poziom;2.2;gotyk;P;Nojwiynksze;KS Ruch Chorzów;
+1920;19 20;klub;N,B;N;krzyz;1.6;gotyk;S2;;;
+forever_ruch_01;FOREVER RUCH;haslo;N;B;gladka;5.2;;L;;;
+naszym_honorem_01;KS RUCH CHORZÓW;haslo;N;B;gladka;6;gotyk;;NASZYM HONOREM JEST NASZ KLUB;;
+ruch_01;Ruch;klub;J,B,J,B,J,B;N;pasy_pion;2.4;gotyk;;;KS;B
+ruch_02;RUCH;klub;B;N;gladka;3.6;;S2;;;
+ruch_chorzow_01;RUCH 1920 CHORZÓW;klub;J;B;gladka;10;;;;;
+ruch_chorzow_02;RUCH CHORZÓW;klub;N,B,N;C;pasy_poziom;1.6;;;;;
+ruch_chorzow_03;RUCH CHORZÓW;klub;C,N,B,N,C;B;pasy_poziom;8;gotyk;;;;C
+ruch_chorzow_04;RUCH CHORZÓW;klub;N;B;gladka;6;;S4;;;
+1000lecie_01;1000-LECIE;dzielnica;N;B;gladka;7.4;;L;;;
+batory_01;BATORY;dzielnica;N;B;gladka;5.6;;;;;
+burowiec_01;BUROWIEC;dzielnica;G,B,G;J;pasy_poziom;1.45;;;;;
+bykowina_01;Bykowina;dzielnica;C;B;gladka;4;skrypt;;;;
+bytkow_01;KS RUCH CHORZÓW BYTKÓW;dzielnica;G;B;gladka;2.3;;;;;
+chebzie_01;NIEBIESCY FANATYCY Z CHEBZIA;dzielnica;G;J;gladka;10;;;;;
+chebzie_02;CHEBZIE;dzielnica;N;B;gladka;6.6;pedzel;L;;;
+chorzow_stary_01;CHORZÓW STARY;dzielnica;N,B,N;B;pasy_poziom;1.55;;;Zawsze wierny;;N
+chorzow_stary_02;Chorzów Stary;dzielnica;C,B;B;ramka;6.4;gotyk;S7;;;
+giszowiec_01;NIEBIESKI GISZOWIEC;dzielnica;B;N;gladka;8;;L;;;
+klimzowiec_01;KLIMZOWIEC;dzielnica;N,B,N;N;pasy_poziom;1.8;;;;;
+koszutka_01;KOSZUTKA;dzielnica;J,B,J;J;pasy_poziom;3;;L;;;
+lagiewniki_slaskie_01;ŁAGIEWNIKI;dzielnica;N;B;gladka;0.85;gotyk;S0;;ŚLĄSKIE;
+lipiny_01;LIPINY;dzielnica;C,B;B;ramka;4.4;;S3;CIEMNA STRONA MIASTA;;
+osiedle_wieczorka_01;FC PIEKARY OSIEDLE WIECZORKA;fanklub;G,N;B;szachownica;2.4;pedzel;;;;
+panewniki_01;PANEWNIKI KS RUCH;dzielnica;N;B;gladka;6;gotyk;;;CHORZÓW;
+piotrowice_01;PIOTROWICE;dzielnica;N,B;N;pasy_poziom;3.4;;;;;
+szopienice_01;Szopienice;dzielnica;C,B;B;ramka;4.8;gotyk;L;Górny Śląsk;KS Ruch Chorzów;
+szopienice_02;SZOPIENICE;dzielnica;C;B;gladka;2.4;pedzel;S5;NIGDY NIE ZDOBYTA;KATOWIC DZIELNICA;
+wezlowiec_01;WĘZŁOWIEC;dzielnica;J,B,J,B,J,B,J,B,J;C;pasy_pion;6;;;;;
+wielkie_hajduki_01;Wielkie Hajduki;dzielnica;Z,N;B;pasy_poziom;7.6;gotyk;S7;;;N
+katowice_01;KATOWICE;fanklub;C;B;gladka;4.4;;L;BYLIŚMY, JESTEŚMY, BĘDZIEMY...;...ZAWSZE Z RUCHEM;
+katowice_03;NIEBIESKIE KATOWICE;fanklub;C;N;gladka;3.8;pedzel;L;;WSZYSTKIE DZIELNICE!;B
+katowice_05;N K;fanklub;N,B,N;C;pasy_poziom;2.6;;S1;;PRAWDZIWY FANATYZM POZNAJE SIĘ W TRASIE!;B
+czerwionka_01;CZERWIONKA;fanklub;J;B;gladka;5;;S5;;TO WŁAŚNIE MY JESTEŚMY DUMĄ TEGO MIASTA...;
+dzierzoniow_01;DZIERŻONIÓW;fanklub;N,B;B;ramka;6.8;;LP;NIE LICZY SIĘ ODLEGŁOŚĆ;LICZY SIĘ FANATYZM;
+england_01;FC BLUE ENGLAND;fanklub;B,N;N;pol_pion;1.15;;S0;THE NEVERENDING STORY;;B
+fcd_01;FAN CLUB DEUTSCHLAND;fanklub;B,N;N;pol_ukos;2.3;;L;;;B
+ireland_01;FAN CLUB IRELAND;fanklub;N,B,N;C;pasy_poziom;2.6;gotyk;P;THE BLUE PEOPLE;FROM GREEN ISLAND;
+imielin_01;IMIELIN;fanklub;B;C;gladka;4.8;gotyk;L;;;
+jaworzno_01;JAWORZNO;fanklub;N;B;gladka;5;;S4;;;
+jaworzno_02;JAWORZNO;fanklub;N,B;B;ramka;2.7;;L;PRZED NAMI NIE BYŁO NIC;;
+kety_01;KĘTY;fanklub;J;B;gladka;2.9;;P;ŚWIAT BEZ RUCHU TO CHAOS;;
+kety_02;KĘTY;fanklub;N;B;gladka;2.8;gotyk;P;ŻYCIE BEZ RUCHU TO CHAOS;NASZE ŻYCIE JEST NIEBIESKIE;
+kety_04;KĘTY;fanklub;C,B,C;B;pasy_poziom;1.6;;S0;;ON TOUR;C
+koszecin_01;KOSZĘCIN;fanklub;J,J,B;B;pasy_poziom;2.8;;;;KS RUCH;N
+kozlowa_gora_01;KOZŁOWA GÓRA;fanklub;C,N,C;B;pasy_poziom;6.4;;;PIEKARY ŚLĄSKIE;OD ZAWSZE NA ZAWSZE...;
+lawki_01;ŁAWKI;fanklub;N,B;B;krzyz_ukos;1.9;;S0;;KS RUCH WIELKIE HAJDUKI;N
+laziska_02;NIEBIESKIE ŁAZISKA;fanklub;N;B;gladka;2.6;;L;CHORY NA DWA KOLORY;;
+ledziny_01;LĘDZINY;fanklub;B;G;gladka;2.4;pedzel;;;;
+ledziny_bierun_01;LĘDZINY BIERUŃ;fanklub;N,B;B;ramka;2.5;;S7;;;
+miasteczko_slaskie_01;MIASTECZKO ŚL.;fanklub;B;N;gladka;2.6;;P;;;
+mikolow_02;MIKOŁÓW;fanklub;J,B,J;J;pasy_poziom;3.6;;;;;
+mikolow_03;MIKOŁÓW;fanklub;N,B,N;N;pasy_poziom;3.2;pedzel;L;BANDO DE LOUCOS;ON TOUR;
+mikolow_laziska_01;MIKOŁÓW ŁAZISKA;fanklub;N,B,N;N;pasy_poziom;5.2;;S7;BYŁO NAS WIELU... ZOSTALI NAJWIERNIEJSI;FANATYZMU NIE MA KOŃCA;
+myslowice_01;MYSŁOWICE;fanklub;C,Z;B;ramka;3.6;;P;;...Z KAŻDYM ZWYCIĘSTWEM WZRASTA SIŁA NASZEGO KLUBU I MIASTA...;
+myslowice_02;MYSŁOWICE;fanklub;N;B;gladka;1.05;;S0;;ON TOUR;C
+myszkow_01;MYSZKOWIANIE;fanklub;J,G;N;pasy_poziom;4;pedzel;L;WSZYSTKO CO DOBRE KOJARZY SIĘ Z RUCHEM;;B
+myszkow_02;MYSZKÓW;fanklub;C;B;gladka;3;pedzel;P;HONOR GODNOŚĆ ELEGANCJA KLASA;CAŁY CZAS PO STRONIE ZASAD;
+naklo_slaskie_01;NAKŁO ŚLĄSKIE;fanklub;N;B;gladka;7.4;;S5;;;
+nikiszowiec_01;NIKISZ FANS;fanklub;C;B;gladka;4.4;pedzel;;;;N
+niewiadom_01;RYBNIK NIEWIADOM;fanklub;N;B;gladka;6;pedzel;;;;
+nowe_chechlo_01;NOWE CHECHŁO;fanklub;N;B;gladka;5.4;;S4;;;
+orzesze_01;ORZESZE;fanklub;J;B;gladka;5;;S4;;;N
+piekary_slaskie_02;PIEKARY;fanklub;N;B;gladka;2.3;;S5;FOOTBALL FANATICS;ŚLĄSKIE;
+pszow_01;PSZÓW;fanklub;C;B;gladka;3.3;pedzel;L;;GÓRNY ŚLĄSK;
+pszow_02;PSZÓW;fanklub;N;B;gladka;2.8;pedzel;L;;MAŁE MIASTO WIELKA WIARA;
+pszow_03;PSZÓW;fanklub;G;J;gladka;3.6;pedzel;L;;NIEBIESKI BASTION;
+raciborz_02;RACIBÓRZ;fanklub;N,B;B;ramka;3.8;;S4;NIEBIESKI;BASTION;
+radlin_01;RADLIN;fanklub;N;B;gladka;5.4;;;;;
+ruda_slaska_02;R ŚL;fanklub;C,N,B,N,C;B;pasy_poziom;2.9;;S1;;;C
+siemianowice_02;SIEMCE;fanklub;N,B,N;C;pasy_poziom;2.9;pedzel;L;;;
+slask_cieszynski_01;ŚLĄSK CIESZYŃSKI;fanklub;N;B;gladka;3.6;gotyk;L;;ZAWSZE Z RUCHEM;
+staszow_01;STASZÓW;fanklub;N,B;N;krzyz_ukos;5.4;gotyk;;;;B
+swietochlowice_01;ŚWIĘTOCHŁOWICE;fanklub;N;B;gladka;7.4;;P;;;
+swietochlowice_02;Świętochłowice;fanklub;N,B,N,B,N;B;pasy_poziom;5;gotyk;L;NADCHODZI ARMIA;NAJLEPSI RUCHU KIBICE;N
+swietochlowice_03;ŚWIĘTOCHŁOWICE;fanklub;C,N;B;ramka;7.4;;S6;;;
+tarnowskie_gory_01;TARNOWSKIE GÓRY;fanklub;N;B;gladka;7;pedzel;;;;
+zawiercie_01;ZAWIERCIE;fanklub;N;B;gladka;3.4;;;;;
+zory_01;ŻORY;fanklub;C;J;gladka;2.4;pedzel;S2;BLUE BRIGADE FROM;WŁADCY MIASTA OGNIA;
+zory_02;ŻORY;fanklub;N,B,N;C;pasy_poziom;1.8;;;;;
+ruch_elana_01;W JEDNOŚCI SIŁA;haslo;B,N;C;ramka;2.9;gotyk;L;;;

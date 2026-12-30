@@ -1,0 +1,7 @@
+# Motor Lublin — flagi odczytane ze zdjęć strony https://motorlublin.com/kibice/flagi/ (odczyt 30.12.2026; zdjęcia z lat 2011–2026)
+000;RYCERZE KOZIEGO GRODU;grupa;N,P,N;N;pasy_poziom;8;gotyk;L;NASZYM HONOREM JEST WIERNOŚĆ;;
+001;Urodziliśmy się po to by kochać... Motor;haslo;Z,N,Z;N;pasy_poziom;4.6;skrypt;;;;B
+002;ZAKLIKÓW;fanklub;Z,B,N;C;pasy_poziom;2.2;gotyk;L;;;
+003;BANDA MOTOR;ekipa;C;B;gladka;4.4;;L;;;
+004;ULTRAS;grupa;N;Z;gladka;3.6;gotyk;S3;;;B
+005;WITAMY W NASZYM MIEŚCIE!;haslo;N;B;gladka;7;pedzel;L;;;Z

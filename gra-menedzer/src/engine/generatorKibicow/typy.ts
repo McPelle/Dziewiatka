@@ -16,7 +16,7 @@ export type WarstwaOprawy =
   | { typ: "herb"; x: number; y: number; rozmiar: number }
   | { typ: "napis"; tekst: string; x: number; y: number; wys: number; kolor: string; tlo?: string; czcionka: "blok" | "gotyk" | "pismo" | "szablon" }
   | { typ: "liczba"; tekst: string; x: number; y: number; wys: number; kolor: string; obrys?: string }
-  | { typ: "kartony"; kolumny: number; wiersze: number; wzor: "pasy" | "polowy" | "napis" | "herb" | "szachownica" | "serce" | "liczba"; kolory: string[]; tekst?: string }
+  | { typ: "kartony"; kolumny: number; wiersze: number; wzor: "pasy" | "polowy" | "napis" | "herb" | "szachownica" | "serce" | "liczba"; kolory: string[]; tekst?: string; /** kadra: układ dwóch pól pod napisem (wzoryKadry); litery w odwrotnym kolorze */ pole?: number }
   | { typ: "folie"; kolory: string[]; blysk: number }
   | { typ: "flagi"; ile: number; kolory: string[]; machanie: number }
   | { typ: "szaliki"; kolory: string[]; uklad: "rozpiete" | "kreci" | "w_gorze" };
@@ -32,7 +32,7 @@ export interface OprawaRender {
   pirotechnika?: PirotechnikaOprawy;
   /** Jak oprawa się „dzieje”: rozwinięcie sektorówki od dołu, podniesienie kartonów, falowanie folii. */
   animacja: "rozwin_od_dolu" | "podnies" | "faluj" | "machaj" | "statyczna";
-  /** 2.2.0: styl malowania płachty (0–6) i inne znaki klubu w tej samej scenie */ scena?: { styl: number; tow: { ksztalt: KsztaltMotywu; opis: string }[] };
+  /** 2.2.0: styl malowania płachty (0–6) i inne znaki klubu w tej samej scenie */ scena?: { styl: number; tow: { ksztalt: KsztaltMotywu; opis: string }[]; /** kadra: układ płachty z orłem i jego poza (wzoryKadry) */ uklad?: string; poza?: number; /** kadra: układ bieli i czerwieni oraz pismo */ flaga?: { pole: number; odwrotnie: boolean; pismo: number; obrys: boolean } };
   czas: number; // ile sekund widoczna
   podpis: string; // unikalny podpis (pamięć: każda oprawa inna)
 }

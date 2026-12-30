@@ -1,6 +1,6 @@
 {
  "opis": "Źródła relacji kibicowskich w grze (src/data/relacjeKibicowSiec.ts): para → dowody (URL, data odczytu).",
- "zapis": "2026-12-16",
+ "zapis": "2026-12-30",
  "statystyka": {
   "aktualne": 781,
   "byle": 715,
@@ -62,11 +62,6 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/arka-gdynia/",
     "odczyt": "2026-12-03"
-   },
-   {
-    "typ": "zgoda",
-    "stan": "aktualna",
-    "url": "https://www.arkowcy.pl/artykul/14477/kibicowskie-podsumowanie-rundy-wyjazdowej-2026-27.html"
    }
   ],
   "Arka Gdynia | Gryf Słupsk": [
@@ -165,11 +160,6 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/kszo-ostrowiec-swietokrzyski/",
     "odczyt": "2026-12-03"
-   },
-   {
-    "typ": "zgoda",
-    "stan": "aktualna",
-    "url": "https://www.arkowcy.pl/artykul/14477/kibicowskie-podsumowanie-rundy-wyjazdowej-2026-27.html"
    }
   ],
   "Arka Gdynia | Lech Poznań": [
@@ -188,11 +178,6 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/lech-poznan/",
     "odczyt": "2026-12-03"
-   },
-   {
-    "typ": "zgoda",
-    "stan": "aktualna",
-    "url": "https://www.onet.pl/sport/wydawnictwo-sqn/historia-zgody-arki-gdynia-z-lechem-poznan-wspomnienia-zagorzalego-arkowca-fragment/mk8xm6t,30bc1058"
    }
   ],
   "Arka Gdynia | Lechia Gdańsk": [
@@ -440,6 +425,14 @@
     "odczyt": "2026-12-03",
     "do": 2016,
     "data": "2016-01-19"
+   },
+   {
+    "zr": "stylkibica",
+    "typ": "uklad",
+    "stan": "aktualna",
+    "url": "https://www.stylkibica.net/zgody/",
+    "odczyt": "2026-12-30",
+    "od": 2019
    }
   ],
   "Astra Krotoszyn | KKS 1925 Kalisz": [
@@ -647,6 +640,14 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/miedz-legnica/",
     "odczyt": "2026-12-03"
+   },
+   {
+    "zr": "stylkibica",
+    "typ": "zgoda",
+    "stan": "aktualna",
+    "url": "https://www.stylkibica.net/zgody/",
+    "odczyt": "2026-12-30",
+    "od": 2021
    }
   ],
   "BKS Stal Bielsko-Biała | Podbeskidzie Bielsko-Biała": [
@@ -3049,6 +3050,14 @@
     "odczyt": "2026-12-03",
     "do": 2025,
     "data": "2025-10-03"
+   },
+   {
+    "zr": "stylkibica",
+    "typ": "uklad",
+    "stan": "byla",
+    "url": "https://www.stylkibica.net/zgody/",
+    "odczyt": "2026-12-30",
+    "od": 2018
    }
   ],
   "Elana Toruń | Widzew Łódź": [
@@ -4023,6 +4032,14 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/puszcza-niepolomice/",
     "odczyt": "2026-12-03"
+   },
+   {
+    "zr": "stylkibica",
+    "typ": "zgoda",
+    "stan": "aktualna",
+    "url": "https://www.stylkibica.net/zgody/",
+    "odczyt": "2026-12-30",
+    "od": 2022
    }
   ],
   "Glinik Gorlice | Karpaty Krosno": [
@@ -6814,6 +6831,14 @@
     "odczyt": "2026-12-03",
     "do": 2026,
     "data": "2026-07-08"
+   },
+   {
+    "zr": "stylkibica",
+    "typ": "zgoda",
+    "stan": "byla",
+    "url": "https://www.stylkibica.net/zgody/",
+    "odczyt": "2026-12-30",
+    "od": 2019
    }
   ],
   "Kotwica Kołobrzeg | Stilon Gorzów Wielkopolski": [
@@ -7311,11 +7336,6 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/slask-wroclaw/",
     "odczyt": "2026-12-03"
-   },
-   {
-    "typ": "zgoda",
-    "stan": "aktualna",
-    "url": "https://weszlo.com/2024/09/28/slask-wroclaw-motor-lublin-historia-zgody-kibicowskiej/"
    }
   ],
   "Lechia Tomaszów Mazowiecki | Pelikan Łowicz": [
@@ -7455,11 +7475,6 @@
     "url": "https://pl.wikipedia.org/wiki/Olimpia_Elbl%C4%85g",
     "odczyt": "2026-12-03",
     "sekcja": "Kibice"
-   },
-   {
-    "typ": "zgoda",
-    "stan": "aktualna",
-    "url": "https://www.meczyki.pl/newsy/pilka-nozna/legia-warszawa-zgody-kosy-i-uklady-kibicowskie/127416"
    }
   ],
   "Legia Warszawa | Pelikan Łowicz": [
@@ -7556,11 +7571,6 @@
     "odczyt": "2026-12-03",
     "od": 2017,
     "data": "2017-11-27"
-   },
-   {
-    "typ": "zgoda",
-    "stan": "aktualna",
-    "url": "https://www.meczyki.pl/newsy/pilka-nozna/legia-warszawa-zgody-kosy-i-uklady-kibicowskie/127416"
    }
   ],
   "Legia Warszawa | Ruch Chorzów": [
@@ -7700,11 +7710,6 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/zaglebie-sosnowiec/",
     "odczyt": "2026-12-03"
-   },
-   {
-    "typ": "zgoda",
-    "stan": "aktualna",
-    "url": "https://www.meczyki.pl/newsy/pilka-nozna/legia-warszawa-zgody-kosy-i-uklady-kibicowskie/127416"
    }
   ],
   "Legia Warszawa | Zawisza Bydgoszcz": [
@@ -8470,11 +8475,6 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/slask-wroclaw/",
     "odczyt": "2026-12-03"
-   },
-   {
-    "typ": "zgoda",
-    "stan": "aktualna",
-    "url": "https://weszlo.com/2024/09/28/slask-wroclaw-motor-lublin-historia-zgody-kibicowskiej/"
    }
   ],
   "Mławianka Mława | Sparta Brodnica": [
@@ -10892,6 +10892,14 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/wisla-sandomierz/",
     "odczyt": "2026-12-03"
+   },
+   {
+    "zr": "stylkibica",
+    "typ": "zgoda",
+    "stan": "aktualna",
+    "url": "https://www.stylkibica.net/zgody/",
+    "odczyt": "2026-12-30",
+    "od": 2013
    }
   ],
   "Siarka Tarnobrzeg | Wisłoka Dębica": [
@@ -11231,6 +11239,14 @@
     "stan": "aktualna",
     "url": "https://stadionowioprawcy.net/ekipy/lada-bilgoraj/",
     "odczyt": "2026-12-03"
+   },
+   {
+    "zr": "stylkibica",
+    "typ": "zgoda",
+    "stan": "aktualna",
+    "url": "https://www.stylkibica.net/zgody/",
+    "odczyt": "2026-12-30",
+    "od": 2023
    }
   ],
   "Star Starachowice | Wisła Sandomierz": [

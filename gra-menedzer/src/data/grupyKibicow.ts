@@ -1235,8 +1235,7 @@ export const GRUPY_KIBICOW: Record<string, GrupyKlubu> = {
   ],
   "chuligani": [
    "Wisła Devils",
-   "Młoda Ferajna",
-   "Wisła Sharks"
+   "Młoda Ferajna"
   ],
   "zgody": [
    "Ruch Chorzów",
