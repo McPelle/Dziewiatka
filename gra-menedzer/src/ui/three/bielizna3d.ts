@@ -333,7 +333,7 @@ float rkH = 0.0; // wysokość powierzchni (m): szwy, zgięcia, ryflowanie`)
  *  Termo: na grzbiecie przedramienia tuż nad ściągaczem mankietu (t 0,135–0,159 na osi ramienia; ściągacz od 0,17, tejp nadgarstka
  *  przy 0,19 — bez kolizji; naszywki ligi są na rękawie koszulki, t < −0,15). Lajkry: na zewnętrznej stronie lewego uda, 1–3,2 cm pod
  *  brzegiem nogawki spodenek — tylko długie lajkry i spodnie bramkarza (krótkie kończą się z brzegiem, więc logo byłoby pod spodenkami). */
-export const LOGO_BIELIZNY = { termo: { od: 0.135, rozmiar: 0.024 }, lajkry: { podBrzegiem: 0.01, rozmiar: 0.022 } } as const;
+export const LOGO_BIELIZNY = { termo: { od: 0.1, rozmiar: 0.024 } /* pod mankietem rękawiczki (od 0,13) znak przebijał */, lajkry: { podBrzegiem: 0.01, rozmiar: 0.022 } } as const;
 const kontrastLogo = (kolor: string) => { const c = new THREE.Color(kolor); return new THREE.Color(c.r * 0.3 + c.g * 0.59 + c.b * 0.11 > 0.5 ? "#141414" : "#f4f4f4"); };
 export function materialTermo(kolor: string, lekka: boolean, marka?: string): THREE.Material {
   const M = lekka ? THREE.MeshLambertMaterial : THREE.MeshStandardMaterial;
@@ -366,7 +366,7 @@ export function materialTermo(kolor: string, lekka: boolean, marka?: string): TH
   }
 }`);
   };
-  m.customProgramCacheKey = () => `termoRamie6${lekka ? "L" : ""}`;
+  m.customProgramCacheKey = () => `termoRamie7${lekka ? "L" : ""}`;
   return m;
 }
 
