@@ -10,7 +10,7 @@ try {
     const q = await p.evaluate(() => { const o = __boisko, m = o.o.m, S = m.staty; return { t: Math.round(o.t), min: m.min, pol: m.polowa, wynik: `${m.gd}:${m.gg}`, koniec: !!m.koniec, faza: o.g.faza, gole: m.gole.length, zmiany: m.dom.zmiany + m.gosc.zmiany, strz: S.strz.join(":"), rozne: S.rozne.join(":"), faule: S.faule.join(":"), js: Math.round(performance.memory.usedJSHeapSize / 1048576) }; }); js0 ||= q.js;
     const k = `${q.pol}|${q.wynik}|${q.zmiany}|${Math.floor(q.min / 15)}|${q.koniec}`; if (k !== ost) { ost = k; T(`${q.min}' połowa ${q.pol} · ${q.wynik} · strzały ${q.strz} · rożne ${q.rozne} · faule ${q.faule} · zmiany ${q.zmiany} · JS ${q.js} MB · czas gry ${q.t} s`); }
     if (q.koniec) { T(`KONIEC MECZU ${q.wynik} · JS ${js0} → ${q.js} MB`); kod = g.bledy.length ? 1 : 0; break; }
-    if (EKRAN) for (const n of ["Wznów grę"]) { const l = p.getByText(n, { exact: false }); if (await l.count().catch(() => 0)) await l.first().click({ timeout: 800, force: true }).then(() => T("klik:", n)).catch(() => undefined); }
+    if (EKRAN) for (const [n, caly] of [["Wznów grę", false], ["Druga połowa", true]]) { const l = p.getByText(n, { exact: caly }); if (await l.count().catch(() => 0)) await l.first().click({ timeout: 800, force: true }).then(() => T("klik:", n)).catch(() => undefined); }
     await p.waitForTimeout(700);
   }
   if (kod && !g.bledy.length) T("nie dobiegł końca w limicie");
