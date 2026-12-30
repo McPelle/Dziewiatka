@@ -60,6 +60,13 @@ export function modelButa(k: Pick<KolorButow, "gorna" | "akcent" | "wzor" | "cyw
   let nazwa: string = BRYLY[bryla] + (kroj === 2 ? "-bez" : kroj === 3 ? "-bok" : ""); if (!KORKI_4K.modele[nazwa]) { nazwa = kroj === 2 ? "kontrola-bez" : "szybkosc-bok"; bryla = kroj === 2 ? 1 : 0; } // zestaw spoza dziesięciu wzorów — najbliższy o tym samym kroju
   return { bryla, nazwa, material, bezSznurowek: kroj === 2, skarpeta: !!k.wzor?.skarpeta };
 }
+/** 2.2.0 UBIÓR (KB3): but niski przylega do skarpety — kopyto jest szersze od kostki, więc zapiętek odstawał o 5–8 mm od ścięgna, a język o 1 cm od podbicia. Obszycie, zapiętek i język (z węzłem
+ *  sznurówek) idą ku osi kostki, najmocniej przy górnym brzegu, płynnie do zera niżej. Pomiar: scripts/ubior/test_przodStroju.ts; wielkości dobrane do skarpety modelu — MODEL.
+ *  Wzór: but niski kończy się pod kostką albo na niej, kołnierz ze skarpetą tuż nad kością kostki, pięta w bucie się nie rusza (nike.com „How Should Nike Football Boots Fit?”, dickssportinggoods.com „Dynamic Fit Collar”). */
+export function doSkarpety(x: number, y: number, z: number): [number, number] {
+  const a = x - X0, b = z + 0.005, l = Math.hypot(a, b); if (l < 1e-4 || y < 0.045) return [0, 0]; const c = b / l, przod = sst(0.45, 0.88, c), tyl = sst(0.2, 0.9, -c);
+  const ile = 0.0107 * przod * sst(0.084, 0.112, y) + (1 - przod) * (0.003 * sst(0.045, 0.074, y) + 0.0075 * tyl * sst(0.05, 0.086, y)); return [(-a / l) * ile, (-b / l) * ile];
+}
 type CzescButa = "cholewka" | "sznurowki" | "kolnierz" | "podeszwa";
 const KSZTALTY = new WeakMap<THREE.BufferGeometry, { cz: CzescButa; wzor: THREE.BufferGeometry; pamiec: Map<string, THREE.BufferGeometry> }>();
 const jakoWzor = (g: THREE.BufferGeometry, cz: CzescButa) => { KSZTALTY.set(g, { cz, wzor: g, pamiec: new Map() }); return g; };
@@ -73,6 +80,7 @@ export function ksztaltButa(g: THREE.BufferGeometry, m: ModelButa, spod?: ModelP
     const C = KORKI_4K.skarpeta, uv = wz.getAttribute("uv"), f = m.bezSznurowek ? C.fb : C.f, gl = (x: number) => { const t = Math.max(0, Math.min(1, (x - C.w0) / (C.w1 - C.w0))); return t * t * (3 - 2 * t); };
     for (let c = 0; c < C.kol; c++) { const D = C.d + f * (1 - gl(Math.abs(uv.getX(c) - 0.5))), I = (r: number) => (r * C.kol + c) * 3; let r = C.rz - 1, s = 0, dl = 0; for (; r > 1; r--) { dl = Math.hypot(P[I(r)] - P[I(r - 1)], P[I(r) + 1] - P[I(r - 1) + 1], P[I(r) + 2] - P[I(r - 1) + 2]); if (s + dl >= D) break; s += dl; }
       const t = (D - s) / Math.max(1e-9, dl), X = [0, 1, 2].map((q) => P[I(r) + q] * (1 - t) + P[I(r - 1) + q] * t), Y = [0, 1, 2].map((q) => N[I(r - 1) + q]); for (let g = r; g < C.rz + 4; g++) for (let q = 0; q < 3; q++) for (let e = 0; e < 2; e++) { const k = I(g) + q + e * n * 3, z = e && q === 0 ? -1 : 1; P[k] = (X[q] - Y[q] * 0.0011 * Math.min(1, g - r + 0.4)) * z; N[k] = Y[q] * z; } } }
+  if (!m.skarpeta && (q.cz === "cholewka" || q.cz === "sznurowki")) for (let i = 0; i < N2; i++) { const s = P[i * 3] < 0 ? -1 : 1, d = doSkarpety(P[i * 3] * s, P[i * 3 + 1], P[i * 3 + 2]); P[i * 3] += d[0] * s; P[i * 3 + 2] += d[1]; }
   for (let i = 0; i < N2; i++) { const s = P[i * 3] < 0 ? -1 : 1; B[i * 4] = zKopyta(P[i * 3 + 2]) / DL; B[i * 4 + 1] = (P[i * 3 + 1] - 0.0045) / 0.109; B[i * 4 + 2] = (P[i * 3] * s - X0) / 0.046; B[i * 4 + 3] = s; }
   w = new THREE.BufferGeometry(); for (const a of ["uv", "skinIndex", "skinWeight"]) { const v = wz.getAttribute(a); if (v) w.setAttribute(a, v); } w.setAttribute("position", new THREE.BufferAttribute(P, 3)); w.setAttribute("normal", new THREE.BufferAttribute(N, 3)); w.setAttribute("aBut4", new THREE.BufferAttribute(B, 4));
   w.setIndex(wz.getIndex()); for (const gr of wz.groups) w.addGroup(gr.start, gr.count, gr.materialIndex); if (wz.morphAttributes.position) { w.morphAttributes.position = wz.morphAttributes.position; w.morphTargetsRelative = wz.morphTargetsRelative; } w.userData = { ...wz.userData, bryla: b }; w.computeBoundingBox(); w.computeBoundingSphere(); q.pamiec.set(kp, w); return w;
