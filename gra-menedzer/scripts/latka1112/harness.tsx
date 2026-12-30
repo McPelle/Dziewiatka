@@ -11,9 +11,13 @@ import { planOprawyStadionu, realizacjaTypowa } from "../../src/engine/oprawaSta
 import { zbudujOpraweStadionu } from "../../src/ui/three/oprawaStadionu3d";
 import { uriLogoOprawy } from "../../src/ui/logoOprawy";
 import { pilkaRozgrywek } from "../../src/engine/pilkaRozgrywek";
+import { PILKI } from "../../src/engine/pilkaRozgrywek/katalog";
+import { pilkaWpisu, rokTurnieju } from "../../src/engine/pilkaRozgrywek/edycje";
+import { turniejEliminacji } from "../../src/engine/pilkaRozgrywek/eliminacje";
+import { KATALOG, gospodarzeR } from "../../src/engine/naszywkiReprezentacji";
 import { podgladPilki } from "../../src/ui/three/pilkaTekstura";
 import "../../src/ui/pilkaHerby";
-import { pilkaFP } from "../../src/engine/pilki";
+import { pilkaDlaTozsamosci, pilkaFP } from "../../src/engine/pilki";
 import { tozsamoscPucharuOkregowego, tozsamoscSuperpucharuUefa } from "../../src/engine/realizmMeczu/oprawaRozgrywek/tozsamosc";
 
 const DL = 105, SZ = 68;
@@ -112,7 +116,7 @@ async function pilki() {
 
 /** Arkusze 2.2.0: każda piłka z dwóch stron (logo marki · znak rozgrywek) — przez te same tożsamości co mecz. */
 async function arkusz(co: string) {
-  const L: [string, ReturnType<typeof pilkaRozgrywek>][] = []; const dod = (n: string, t: TozsamoscRozgrywek) => L.push([n, pilkaRozgrywek(t, { nazwa: "Klub testowy" })]);
+  const L: [string, ReturnType<typeof pilkaRozgrywek>][] = []; const dodP = (n: string, p: ReturnType<typeof pilkaRozgrywek>) => L.push([n, p]); const dod = (n: string, t: TozsamoscRozgrywek) => L.push([n, pilkaRozgrywek(t, { nazwa: "Klub testowy" })]);
   for (const z of co === "centralne" || co === "warianty" || co.startsWith("szczeble-") ? [] : Object.values(ZPN)) {
     if (co === "liga") { const s = SCIEZKI.find((x) => x.ligi.some((l, i) => i > 3 && tozsamoscLigi(l.nazwa, i + 1).zpn === z.kod)); const i = s ? s.ligi.findIndex((l, k) => k > 4 && /okr/i.test(l.nazwa)) : -1; if (s) dod(s.ligi[i < 0 ? 4 : i].nazwa, tozsamoscLigi(s.ligi[i < 0 ? 4 : i].nazwa, (i < 0 ? 4 : i) + 1, false, z)); }
     else if (co === "puchar") { dod(`Puchar ${z.skrot ?? z.kod}`, tozsamoscPucharuZpn(z, "Półfinał")); dod(`Superpuchar ${z.skrot ?? z.kod}`, tozsamoscSuperpucharu(z)); }
@@ -124,6 +128,16 @@ async function arkusz(co: string) {
     dod("Liga Mistrzów", SCEN.LM()); dod("Liga Europy", SCEN.LE()); dod("Liga Konferencji", SCEN.LK()); dod("Superpuchar Europy", tozsamoscSuperpucharuUefa(2026)); { const z = zpn("PKR"); dod("Puchar podokręgu (Podkarpacie)", tozsamoscPucharuOkregowego(z, "Rzeszów")); }
     for (const [n, dysc, poziom, faza] of [["Futsal Ekstraklasa", "futsal", 1, "liga"], ["1. Liga Futsalu", "futsal", 2, "liga"], ["2. Liga Futsalu", "futsal", 3, "liga"], ["Puchar Polski w futsalu", "futsal", 1, "puchar"], ["Superpuchar w futsalu", "futsal", 1, "superpuchar"], ["Ekstraklasa beach soccera", "plaza", 1, "liga"], ["1. Liga beach soccera", "plaza", 2, "liga"], ["Beach soccer — finał MP", "plaza", 1, "final"], ["Puchar Polski beach soccera", "plaza", 1, "puchar"]] as const) L.push([n, pilkaFP({ dysc, poziom, nazwa: n, klucz: `${dysc}|x`, faza })]);
   }
+  // kadry (PL5): turniej i eliminacje do niego — ta sama piłka; nowe wzory na barwach MŚ
+  if (co === "kadry") for (const [el, lata] of [["fifa:elMs", 2224], ["afc:elPa", 2051], ["caf:elPna", 2049], ["concacaf:elGc", 2047], ["ofc:elNc", 2052], ["uefa:elU17", 2045], ["fifa:elMsF", 2048], ["fifa:elMsP", 2047]] as const) {
+    const w = KATALOG.find((x) => x.klucz === el)!, c = turniejEliminacji(w)!, rok = rokTurnieju(c, lata), gosp = gospodarzeR(c, rok); L.push([`${c.nazwa} ${rok} (${gosp.join(", ")})`, pilkaWpisu(undefined, c, rok, gosp)], [`Eliminacje: ${w.nazwa}`, pilkaWpisu(undefined, w, rok, [])]);
+  }
+  // PL7: ta sama rozgrywka w kolejnych sezonach i wszystkie szczeble jednego związku — każda piłka inna
+  const gr = (sezon: number) => ({ sezon, kluby: {} }) as never;
+  if (co === "sezony") { for (const r of [2027, 2028, 2029, 2030]) dodP(`Ekstraklasa ${r}/${(r + 1) % 100}`, pilkaDlaTozsamosci(gr(r), SCEN.ekstraklasa())); for (const r of [2027, 2028, 2029, 2030]) dodP(`Liga Mistrzów ${r}/${(r + 1) % 100}`, pilkaDlaTozsamosci(gr(r), SCEN.LM())); for (const r of [2027, 2028]) for (const l of ["1liga", "3liga"]) dodP(`${l} ${r}`, pilkaDlaTozsamosci(gr(r), SCEN[l]()));
+    const w = KATALOG.find((x) => x.klucz === "concacaf:gc")!; for (const r of [2047, 2049, 2051, 2053]) dodP(`Złoty Puchar ${r} (${gospodarzeR(w, r).join(", ")})`, pilkaWpisu(undefined, w, r, gospodarzeR(w, r))); }
+  if (co.startsWith("dna-")) { const z = zpn(co.slice(4)), byly = new Set<string>(); for (const s of SCIEZKI) s.ligi.forEach((l, i) => { if (i < 4 || tozsamoscLigi(l.nazwa, i + 1).zpn !== z.kod) return; const p = pilkaDlaTozsamosci(gr(2026), tozsamoscLigi(l.nazwa, i + 1)); const k = p.dna?.k ?? p.id; if (byly.has(k) || L.length > 13) return; byly.add(k); dodP(l.nazwa, p); }); dodP("Puchar", pilkaDlaTozsamosci(gr(2026), tozsamoscPucharuZpn(z, "Półfinał"))); dodP("Superpuchar", pilkaDlaTozsamosci(gr(2026), tozsamoscSuperpucharu(z))); }
+  if (co === "wzory") for (const wzor of ["trojfala", "skrzydla", "szprychy", "romby", "geometria", "linie", "zellij", "klasyczny"] as const) L.push([wzor, { ...pilkaRozgrywek(SCEN.ekstraklasa(), {}), napis: undefined, herby: [], wzor, barwy: PILKI.MS.barwy }]);
   document.body.innerHTML = `<div id="g" style="display:grid;grid-template-columns:repeat(4,412px);gap:10px;padding:12px;background:#0b1622;font-family:sans-serif"></div>`; const g = document.getElementById("g")!;
   for (const [n, p] of L) { const a = await podgladPilki(p, false, 400, 0), c = await podgladPilki(p, false, 400, 0.25), d = document.createElement("div"); d.style.cssText = "background:#dfe4ea;border-radius:8px;padding:6px;text-align:center;color:#111"; d.innerHTML = `<img src="${a}" width="198" height="198"/><img src="${c}" width="198" height="198"/><div style="font-weight:700;font-size:14px">${n}</div><div style="font-size:12px;color:#445">${p.marka.nazwa} ${p.model} · ${p.wzor}</div>`; g.appendChild(d); }
   W.__gotowe = true;

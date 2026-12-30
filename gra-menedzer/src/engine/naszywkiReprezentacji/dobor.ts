@@ -49,7 +49,7 @@ export function wpisDlaRozgrywek(r0: Partial<Pick<Rozgrywki, "repr" | "skrot" | 
     case "olimpijski": return PO_KLUCZU["mkol:io"];
     default: {
       const el = repr === "eliminacjeKontynentalne";
-      const norm = (x: string) => x.toLowerCase().replace(/^el\.\s*/, "").replace(/\s+\d{4}$/, "").trim();
+      const norm = (x: string) => x.toLowerCase().replace(/^el\.\s*/, "").replace(/\s+\d{4,}$/, "").trim();
       const s = norm(sk);
       const hit = KONT.filter((w) => w.repr === (el ? "eliminacjeKontynentalne" : "kontynentalny")).sort((a, b) => (b.skrot!.length - a.skrot!.length))
         .find((w) => s === norm(w.skrot!) || s.startsWith(norm(w.skrot!)));

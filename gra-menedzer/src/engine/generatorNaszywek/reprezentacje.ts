@@ -115,7 +115,7 @@ export function reprZEdycji(e: { id: string; def?: string; skrot?: string; konf?
   if (/el\. ME U-17/i.test(sk)) return { repr: "eliminacjeU17" };
   if (/ME U-17/.test(sk)) return { repr: "turniejU17" };
   if (/^IO|olimp/i.test(sk) || /^io\d/.test(id)) return { repr: "olimpijski" };
-  const skrot = sk.replace(/^el\.\s*/i, "").replace(/\s+\d{4}$/, "").trim() || e.nazwa || "Turniej";
+  const skrot = sk.replace(/^el\.\s*/i, "").replace(/\s+\d{4,}$/, "").trim() || e.nazwa || "Turniej";
   return { repr: /^el\./i.test(sk) || /^el/.test(id) ? "eliminacjeKontynentalne" : "kontynentalny", skrot, konf: e.konf };
 }
 

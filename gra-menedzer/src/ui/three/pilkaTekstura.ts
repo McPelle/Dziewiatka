@@ -39,7 +39,7 @@ export function rysujPilke(c: HTMLCanvasElement, p: PilkaMeczu, zima: boolean, s
   const x = c.getContext("2d"); if (!x) return;
   const b = barwyNaMecz(p, zima), img = x.createImageData(w, h), sz = szwy ? new Uint8Array(w * h) : undefined;
   const ix = maMalarza(p.wzor) ? null : indeksyTekstury(p.wzor, w, h); // wzór bez malarza: indeksy barw z wzory.ts (ten sam wzór co indeksWzoru), wykończenie z malowanie.ts
-  malujPilke(p.wzor, b, w, h, img.data, ix, sz); x.putImageData(img, 0, 0);
+  malujPilke(p.wzor, b, w, h, img.data, ix, sz, p.dna); x.putImageData(img, 0, 0);
   if (szwy && sz) rysujSzwy(szwy, sz, w, h);
   // znaki jak na prawdziwych piłkach: duże logo marki z nazwą modelu na dwóch bokach, na pozostałych nadrukowany znak rozgrywek i związku
   const s = h / 128, sr = h * 0.5, tlo = (u: number, R: number, mx = 1, my = 0.8): number => { // udział jasnego tła pod znakiem
@@ -53,11 +53,11 @@ export function rysujPilke(c: HTMLCanvasElement, p: PilkaMeczu, zima: boolean, s
     naBokach([0.25, 0.75], (cx) => { x.font = `900 ${(Math.min(7.6, 46 / nazwaM.length) * s).toFixed(1)}px "Arial Black", Arial, sans-serif`; x.fillText(nazwaM, cx, sr + 6.5 * s); x.font = `600 ${(Math.min(3.1, 44 / model.length) * s).toFixed(1)}px Arial, sans-serif`; x.fillText(model, cx, sr + 12 * s); });
     if (p.napis) naBokach([0.5, 0], (cx) => { const dl = p.napis!.length; x.font = `800 ${((herby.length ? Math.min(3.8, 56 / dl) : Math.min(12, 90 / dl)) * s).toFixed(1)}px Arial, sans-serif`; x.fillText(p.napis!, cx, sr + (herby.length ? 12.4 * s : 0)); });
   };
-  const podMarka = [0.25, 0.75].filter((u) => tlo(u, 16 * s, 1.3) < 0.86), podHerb = [0.5, 0].filter((u) => tlo(u, 14 * s) < 0.86);
+  const podMarka = [0.25, 0.75].filter((u) => tlo(u, 16 * s, 1.3) < 0.94), podHerb = [0.5, 0].filter((u) => tlo(u, 14 * s) < 0.94);
   const rysuj = (znak: HTMLImageElement | null, ob: HTMLImageElement[]) => {
     for (const u of podMarka) naBokach([u], (cx) => pole(cx, 21 * s, 17.5 * s)); if (herby.length || p.napis) for (const u of podHerb) naBokach([u], (cx) => pole(cx, 18.5 * s, 18.5 * s));
     napisy(); if (znak) { const r = 17 * s; naBokach([0.25, 0.75], (cx) => x.drawImage(znak, cx - r / 2, sr - 14.5 * s, r, r)); }
-    const herb = (q0: HTMLImageElement, cx: number) => { const q = nadruk(q0, b.znak), nw = q.width || 1, nh = q.height || 1, m = Math.min(((nw > nh * 2 ? 40 : 27) * s) / nw, ((p.napis ? 20 : 25) * s) / nh); x.save(); x.shadowColor = "#ffffff"; x.shadowBlur = 1.6 * s; const cy = sr - (p.napis ? 2.6 * s : 0); x.drawImage(q, cx - (nw * m) / 2, cy - (nh * m) / 2, nw * m, nh * m); x.restore(); };
+    const herb = (q0: HTMLImageElement, cx: number) => { const q = nadruk(q0, b.znak), nw = q.width || 1, nh = q.height || 1, m = Math.min(((nw > nh * 2 ? 31 : 27) * s) / nw, ((p.napis ? 20 : 25) * s) / nh); x.save(); x.shadowColor = "#ffffff"; x.shadowBlur = 1.6 * s; const cy = sr - (p.napis ? 2.6 * s : 0); x.drawImage(q, cx - (nw * m) / 2, cy - (nh * m) / 2, nw * m, nh * m); x.restore(); };
     if (ob.length) { herb(ob[0], 0.5 * w); const d = ob[1] ?? ob[0]; herb(d, 0); herb(d, w); } // jeden bok — rozgrywki, drugi — związek
   };
   if (typeof Image === "undefined") { rysuj(null, []); gotowe?.(); return; }
@@ -76,7 +76,7 @@ const PAMIEC = new Map<string, THREE.CanvasTexture>();
 export function teksturaPilki(p: PilkaMeczu, o: { zima: boolean; jakosc: number; lekka: boolean }): THREE.CanvasTexture | null {
   if (typeof document === "undefined") return null;
   const r0 = rozmiarTeksturyPilki(o.jakosc, o.lekka), r = o.lekka ? r0 : Math.max(r0, zrodlo4k(0.5)), k = // źródło 4K: 4096×2048 (niższe profile — zmniejszenie)
-    `${p.id}|${uriHerbow(p).map((u) => `${u.length}${u.slice(-40)}`).join("+")}|${p.napis ?? ""}|${p.marka.id}|${o.zima ? 1 : 0}|${r}`;
+    `${p.id}|${p.dna ? `${p.dna.k}:${p.dna.n}` : ""}|${uriHerbow(p).map((u) => `${u.length}${u.slice(-40)}`).join("+")}|${p.napis ?? ""}|${p.marka.id}|${o.zima ? 1 : 0}|${r}`;
   const jest = PAMIEC.get(k); if (jest) return jest;
   const c = document.createElement("canvas"), cs = o.lekka ? undefined : document.createElement("canvas");
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = o.lekka ? 1 : Math.max(4, anizotropia4k()); t.userData.wspolna = true; zarejestrujTeksture(t, { nazwa: "pilka", scena: "mecz", bajty: Math.ceil(r * r / 2 * 4 * 4 / 3) });

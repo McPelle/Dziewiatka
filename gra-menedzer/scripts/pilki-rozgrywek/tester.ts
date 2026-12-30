@@ -1,6 +1,7 @@
 // Tester piłek rozgrywek (PL1, 2.2.0): każda liga, puchar i superpuchar 16 związków, rozgrywki centralne, UEFA, hala i plaża mają własną
 // piłkę z marką gry i czystym herbem; jedna umowa związku; zmiana piłki sama po awansie, spadku i w pucharze; ta sama w obu trybach.
 //   npx tsx scripts/pilki-rozgrywek/tester.ts
+import { podpisDna } from "../../src/engine/pilkaRozgrywek/dna";
 import { ustawZiarno } from "../testy-gry/srodowisko"; // MUSI być pierwsze (zaślepki react-native)
 import { SCIEZKI } from "../../src/data/sciezki";
 import { ZPN } from "../../src/engine/zpn";
@@ -15,6 +16,7 @@ import type { StanGry } from "../../src/engine/types";
 ustawZiarno(220);
 let zle = 0, ok = 0; const spr = (w: boolean, t: string) => { if (w) ok++; else { zle++; if (zle < 60) console.log(`✗ ${t}`); } };
 const wyglad = (p: PilkaMeczu) => `${p.wzor}|${p.barwy.baza}|${p.barwy.p1}|${p.barwy.p2}|${p.barwy.p3}`, herb = (p: PilkaMeczu) => JSON.stringify(p.herby ?? []);
+const cechy = (p: PilkaMeczu) => `${wyglad(p)}|${p.dna ? podpisDna(p.dna) : "zdjęcie"}`; // wygląd z genami
 const naZwiazek = new Map<string, { marki: Map<string, Set<string>>; p: Map<string, PilkaMeczu> }>(), rej = (kod: string) => { let x = naZwiazek.get(kod); if (!x) naZwiazek.set(kod, (x = { marki: new Map(), p: new Map() })); return x; };
 const dobra = (n: string, p: PilkaMeczu, mian?: string, pod?: string) => {
   spr(p.oficjalna, `${n}: własna piłka rozgrywek (jest ${p.id})`); spr(!!MARKA[p.marka.id as keyof typeof MARKA], `${n}: marka z gry (${p.marka.id})`);
@@ -57,7 +59,7 @@ for (const z of Object.values(ZPN)) {
   const wDol: string[] = []; for (let p = 1; p <= s.ligi.length; p++) { przenies(p); const b = gra(s, p); wDol.unshift(`${b.id}|${herb(b)}`); } spr(JSON.stringify(wDol) === JSON.stringify(seria), "spadki: te same piłki w odwrotnej kolejności");
   przenies(start); const l0 = gra(s, start), pp = gra(s, start, "STS Puchar Polski — 1/16 finału"); spr(l0.id !== pp.id, `puchar w tygodniu ligowym: inna piłka (${l0.id} / ${pp.id})`); spr(gra(s, start).id === l0.id, "po pucharze wraca piłka ligi");
   spr(JSON.stringify(gra({ ...s, tryb: "zawodnik" } as never, start)) === JSON.stringify(gra({ ...s, tryb: "menedzer" } as never, start)), "ta sama piłka w obu trybach"); void idxStart; }
-// 6. UMOWY: 80 sezonów — jedna marka organizatora naraz, umowa trzyma piłkę bez zmian, po końcu przedłużenie albo nowa marka
+// 6. UMOWY: 80 sezonów — jedna marka organizatora naraz, przez umowę ta sama marka, a piłka co sezon nowa (PL7), po końcu przedłużenie albo nowa marka
 { const s: StanGry = nowaGra("Tester Piłek", SCIEZKI[0]), t0 = s.sezon; let zmian = 0, przedl = 0;
   const z3 = Object.values(ZPN), poprz = new Map<string, { m: string; w: string; nr: string }>();
   for (let r = 2026; r < 2106; r++) { s.sezon = r;
@@ -65,8 +67,8 @@ for (const z of Object.values(ZPN)) {
       const nizsze = z.kod === "MAZ" ? 2 : 1; const mm = new Set([...lg, pu, su, po, fu].map((p) => p.marka.id)); spr(mm.size <= nizsze, `${r} ${z.kod}: marki ${[...mm].join(", ")}`);
       spr(wyglad(pu) !== wyglad(su) && lg.every((l) => wyglad(l) !== wyglad(pu) && wyglad(l) !== wyglad(su)), `${r} ${z.kod}: liga, puchar i superpuchar różne`); spr([...lg, pu, su].every((p) => !p.napis && (p.herby ?? []).length > 0 && maMalarza(p.wzor)), `${r} ${z.kod}: herb, bez napisu, bogaty wzór`);
       const q = poprz.get(z.kod), u = umowaPilki(kluczUmowy(pu.id, z.kod)!, PILKI[`zpn:${z.kod}:puchar`].producent, r), nr = `${u.nr}`; spr(u.od <= r && r <= u.do && u.do - u.od <= 3, `${r} ${z.kod}: umowa ${u.od}–${u.do}`);
-      if (q) { if (q.nr === nr) spr(q.w === wyglad(pu) && q.m === pu.marka.id, `${r} ${z.kod}: piłka zmieniła się w trakcie umowy`); else { spr(q.w !== wyglad(pu), `${r} ${z.kod}: nowa umowa bez nowej piłki`); if (q.m === pu.marka.id) przedl++; else zmian++; } } poprz.set(z.kod, { m: pu.marka.id, w: wyglad(pu), nr }); }
-    const c = [2, 3, 4].map((i) => pilkaDlaTozsamosci(s, tozsamoscLigi([...ligi].find(([, q]) => q === i)![0], i))); spr(new Set(c.map((p) => `${p.marka.id}|${wyglad(p)}`)).size === 1, `${r}: 1.–3. liga — jedna umowa i piłka`);
+      if (q) { spr(q.w !== cechy(pu), `${r} ${z.kod}: ta sama piłka co sezon wcześniej`); if (q.nr === nr) spr(q.m === pu.marka.id, `${r} ${z.kod}: marka zmieniła się w trakcie umowy`); else { if (q.m === pu.marka.id) przedl++; else zmian++; } } poprz.set(z.kod, { m: pu.marka.id, w: cechy(pu), nr }); }
+    const c = [2, 3, 4].map((i) => pilkaDlaTozsamosci(s, tozsamoscLigi([...ligi].find(([, q]) => q === i)![0], i))); spr(new Set(c.map((p) => p.marka.id)).size === 1, `${r}: 1.–3. liga — jedna umowa`); spr(new Set(c.map(cechy)).size === (r <= 2026 ? 1 : 3), `${r}: 1.–3. liga — ${r <= 2026 ? "prawdziwa wspólna piłka" : "każda liga ma własną piłkę"}`);
     { const pp = pilkaDlaTozsamosci(s, tozsamoscPucharuPolski("1/8")), pf = pilkaDlaTozsamosci(s, tozsamoscPucharuPolski("final")), sp = pilkaDlaTozsamosci(s, tozsamoscSuperpucharu()), ek = pilkaDlaTozsamosci(s, tozsamoscLigi("Ekstraklasa", 1)); spr(pp.marka.id === sp.marka.id && pf.marka.id === pp.marka.id, `${r}: Puchar i Superpuchar Polski — jedna umowa (${pp.marka.id}/${pf.marka.id}/${sp.marka.id})`); spr(pp.marka.id !== ek.marka.id && pp.marka.id !== c[0].marka.id, `${r}: Puchar Polski — inna marka niż ligi (${pp.marka.id})`);
       const [lm, le, lk] = (["LM", "LE", "LK"] as const).map((u) => pilkaDlaTozsamosci(s, tozsamoscUefa(u, "ligowa")).marka.id); spr(le === lk && lm !== le, `${r}: LM osobno, LE i LK razem (${lm}/${le}/${lk})`); }
     const h = ([["futsal", 2, "liga"], ["futsal", 3, "liga"], ["futsal", 1, "puchar"], ["futsal", 1, "superpuchar"]] as const).map(([d, p, f]) => pilkaFP({ dysc: d, poziom: p, nazwa: "x", klucz: "x", faza: f, sezon: r }).marka.id); spr(new Set(h).size === 1, `${r}: hala PZPN — jedna marka`); if (r < 2030) spr(h[0] === "mirello", `${r}: hala PZPN — umowa do 2030`);

@@ -70,7 +70,9 @@ naszywki-reprezentacji/tester_edycje.ts
 horyzont-reprezentacji/tester.ts
 gospodarze-turniejow/tester.ts
 pilki-edycji/tester.ts
+pilki-edycji/eliminacje.ts
 pilki-rozgrywek/tester.ts
+pilki-rozgrywek/unikalne.ts
 banery-tv/tester.ts
 oprawa-tv/tester.ts
 oprawa-kadr/tester.ts

@@ -239,7 +239,7 @@ for (const w of wiersze.filter((x, i, a) => a.findIndex((y) => y.pilka.id === x.
 async function mecze() {
   log("\n══ 5. PARYTET TRYBÓW (menedżer gospodarza / gościa / zawodnik) I DETERMINIZM ══");
   const { SCENARIUSZE, przygotujScen } = await import("../oprawa-tv/scenariusze");
-  const OCZ: Record<string, string | null> = { ekstraklasa: "ekstraklasa", "1liga": "1liga", "2liga": "2liga", "3liga": "3liga", pp_116: "pp", pp_final: "ppfinal", superpuchar: "sp", lm_elim: "LM", lm_liga: "LM", le_puchar: "LE", lk_po: "LK", kadra_pl: "edycja:uefa:eqMs:2030:", kadra_ms_final: "edycja:fifa:ms:2030:MAR-ESP-POR:final" /* GP1: edycja bez znanej piłki — własna */, kadra_pna: "CAF", kadra_euro: "edycja:uefa:euro:2028:ENG-SCO-WAL-IRL", kadra_tow: null, sparing: null };
+  const OCZ: Record<string, string | null> = { ekstraklasa: "ekstraklasa", "1liga": "1liga", "2liga": "2liga", "3liga": "3liga", pp_116: "pp", pp_final: "ppfinal", superpuchar: "sp", lm_elim: "LM", lm_liga: "LM", le_puchar: "LE", lk_po: "LK", kadra_pl: "edycja:fifa:ms:2030:MAR-ESP-POR", kadra_ms_final: "edycja:fifa:ms:2030:MAR-ESP-POR:final" /* GP1: edycja bez znanej piłki — własna */, kadra_pna: "CAF", kadra_euro: "edycja:uefa:euro:2028:ENG-SCO-WAL-IRL", kadra_tow: null, sparing: null };
   for (const sc of SCENARIUSZE) {
     cisza(); let d; try { d = await przygotujScen(sc); } catch (e) { glos(); spr(false, `${sc.id}: scenariusz (${(e as Error).message})`); continue; } glos();
     const { s, m } = d;
