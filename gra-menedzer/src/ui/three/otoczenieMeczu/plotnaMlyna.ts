@@ -150,7 +150,8 @@ export function plotnaMlyna(cel: THREE.Object3D, o: OpcjePlocien, barierka?: Rza
   if (pos.length) { const ge = new THREE.BufferGeometry(); ge.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); ge.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); ge.setAttribute("aRuch", new THREE.Float32BufferAttribute(ruch, 4)); ge.setIndex(idx); ge.computeVertexNormals(); const m = material();
     m.onBeforeCompile = (sh) => { sh.uniforms.uCzasP = o.uCzas; sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec4 aRuch; uniform float uCzasP;").replace("#include <begin_vertex>", `#include <begin_vertex>
 transformed += objectNormal * aRuch.y * (sin(uCzasP * 2.3 + aRuch.x + dot(position.xz, vec2(1.7))) + 0.5 * sin(uCzasP * 4.1 + dot(position.xz, vec2(3.1)) + position.y * 2.0));
-if (aRuch.w > 0.5) { float gora = smoothstep(-0.25, 0.05, sin(uCzasP * 0.055 + aRuch.w)); transformed.y = mix(aRuch.z - 0.25, transformed.y + 0.05 * sin(uCzasP * 1.7 + dot(position.xz, vec2(0.6))), gora); } // hasło: kibice podnoszą je co pewien czas`); }; m.customProgramCacheKey = () => "plotnaMlyna"; czytelnaZObuStron(m);
+if (aRuch.w > 0.5) { float gora = smoothstep(-0.25, 0.05, sin(uCzasP * 0.055 + aRuch.w)); transformed.y = mix(aRuch.z - 0.25, transformed.y + 0.05 * sin(uCzasP * 1.7 + dot(position.xz, vec2(0.6))), gora); } // hasło: kibice podnoszą je co pewien czas
+`); }; m.customProgramCacheKey = () => "plotnaMlyna"; czytelnaZObuStron(m);
     const me = new THREE.Mesh(ge, m); me.name = "plotnaMlyna"; me.receiveShadow = true; cel.add(me); obiekty.push(me); }
 
   if (kije.length) { const po: number[] = [], u2: number[] = [], bz: number[] = [], rm2: number[] = [], ix: number[] = [], NX = 12, NY = 6;

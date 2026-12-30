@@ -12,6 +12,7 @@
 // MODEL GRY (README): liczebność klas (Ekstraklasa 24, TopAmator A/B/C po 20, plaża 16), wiek i doświadczenie, obsada meczów niższych lig
 // (dwóch sędziów z TopAmator B/C), w Ekstraklasie i I lidze — trzeci sędzia i mierzący czas (Przepisy dopuszczają, regulaminy nie przesądzają),
 // sędziowie ZPN dla III lig — „sędziowie ZPN” bez imion, awanse/spadki po sezonie wg oceny (los), osoby wygenerowane — unikalne w puli.
+import { imiennikRealnej } from "../osobyGenerowane/bariera";
 import type { StanGry } from "../types";
 import { IMIONA, NAZWISKA } from "../../data/nazwy";
 import { losFP, stanFP } from "./stan";
@@ -25,7 +26,7 @@ const nazwa = (x: SedziaFP) => `${x.imie} ${x.nazwisko}`;
 
 function nowy(r: ReturnType<typeof losFP>, klasa: KlasaSedziego, uzyte: Set<string>, n: number): SedziaFP {
   let imie = "", nazw = "";
-  for (let p = 0; p < 60 && (!imie || uzyte.has(`${imie} ${nazw}`)); p++) { imie = r.wybierz(IMIONA as readonly string[]); nazw = r.wybierz(NAZWISKA as readonly string[]); }
+  for (let p = 0; p < 60 && (!imie || uzyte.has(`${imie} ${nazw}`) || imiennikRealnej(imie, nazw)); p++) { imie = r.wybierz(IMIONA as readonly string[]); nazw = r.wybierz(NAZWISKA as readonly string[]); }
   uzyte.add(`${imie} ${nazw}`);
   const wiek = klasa === "Ekstraklasa" ? r.int(30, 46) : r.int(24, 44);
   return { id: `sfp${n}`, imie, nazwisko: nazw, wiek, klasa, meczeE: klasa === "Ekstraklasa" ? r.int(0, 60) : 0, mecze: 0, ocena: Math.round(60 + r.f() * 35), fifa: undefined };
