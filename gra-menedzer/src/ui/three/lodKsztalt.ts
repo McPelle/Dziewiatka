@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { ustawLod } from "./pilkarzModel";
+import { normalneOsoby } from "./twarzMeczu/ksztaltTwarzy4k";
 
 /** 2.1.26 — kształt osoby (budowa ciała, twarz, wiek) wpisany raz w pozycje siatek planu średniego i dalekiego (SkoraLod, StrojLod).
  *  Każda postać ma własną geometrię tych siatek (kolory wierzchołków), a three trzyma osobną teksturę 81 morfów na KAŻDĄ geometrię:
@@ -13,7 +14,7 @@ export function wypalKsztaltLod(g: THREE.Object3D): number { return wypalKsztalt
  *  kształt nie zmienia się w meczu (strój, buty, dłonie, stopy): tekstura 81 morfów jest jedna na geometrię (te same dla 26 osób),
  *  ale wierzchołki × 81 × 16 B (buty 10 184 w. → 8192 × 2 × 81 RGBA32F = 21 MB) — wypalone pozycje to wierzchołki × 12 B na osobę.
  *  Głowa zostaje z morfami (mimika twarzy, linia włosów, oczy: twarzModelu / twarzZywa). Wzór S7: wyglad3d2110.wypalMorfyOpaski. */
-export const WYPALANE_BLISKO = new Set(["Koszulka", "Spodenki", "Spodnie", "Buty", "Korki", "KolnierzButa", "Sznurowki", "Lajkry", "Skarpety", "Przedramie", "Dlonie", "NadgarstekRekawic", "Stopy"]);
+export const WYPALANE_BLISKO = new Set(["Koszulka", "Spodenki", "Spodnie", "Buty", "Korki", "KolnierzButa", "Sznurowki", "Lajkry", "Skarpety", "Przedramie", "Dlonie", "NadgarstekRekawic", "Stopy", "KolnierzOdziezy", "Napis"]);
 export function wypalKsztaltBlisko(g: THREE.Object3D): number { if (g.userData.lodDziecka) return 0; return wypalKsztalt(g, (cz) => WYPALANE_BLISKO.has(cz)); }
 
 /** Kopia geometrii z kształtem osoby wpisanym w pozycje (bez morfów); reszta atrybutów wspólna. */
@@ -42,7 +43,7 @@ function wypalKsztalt(g: THREE.Object3D, czesc: (cz: string) => boolean): number
     const obie = (["geoBaza", "geoHD"] as const).filter((k) => (m.userData[k] as THREE.BufferGeometry | undefined)?.morphAttributes.position?.length);
     let nowa: THREE.BufferGeometry | null = null;
     for (const k of obie) { const z = m.userData[k] as THREE.BufferGeometry, w = wypalona(z, z.morphAttributes.position, wagi); if (z === geo) nowa = w; m.userData[k] = w; }
-    m.geometry = nowa ?? wypalona(geo, mp, wagi); m.morphTargetDictionary = {}; m.morphTargetInfluences = []; ile++;
+    m.geometry = nowa ?? wypalona(geo, mp, wagi); if (cz === "SkoraLod") { const N = normalneOsoby(geo, wagi); if (N) m.geometry.setAttribute("normal", new THREE.BufferAttribute(N, 3)); } /* światło z kształtu osoby także z daleka */ m.morphTargetDictionary = {}; m.morphTargetInfluences = []; ile++;
   });
   return ile;
 }

@@ -9,7 +9,7 @@
 import { profilWygladu } from "../dna";
 import { wygladOsoby, wyborSprzetu } from "../wygladOsoby"; // 2.0.0: ulubiona marka korków z edytora wyglądu; P21: kolorystyka
 import { MARKI, MARKA, GIGANCI_REKAWIC, CENA_POZIOMU, type Marka, type Linia, type Poziom, type KategoriaLinii, type Kroj, type Material } from "./marki";
-import { pakiet, klasyczne, budzetowe, hsl, h32, u01, wybierz, komorkaKoloru, WZORY, jasnosc, type WzorCholewki } from "./kolory";
+import { pakiet, klasyczne, budzetowe, wlasnaEdycja, nazwaBarwy, hsl, h32, u01, wybierz, komorkaKoloru, WZORY, jasnosc, type WzorCholewki } from "./kolory";
 import type { OsobaSprzetu, KontekstSprzetu, SprzetButow, KontraktButowy, Zuzycie, Kolorystyka, Personalizacja, Podeszwa, NawierzchniaMeczu, Edycja, DetalButa } from "./typy";
 import { przyNowejGrze } from "../resetModulow";
 import { cechyWygladu } from "../wygladDodatki";
@@ -111,7 +111,7 @@ function wagaKategorii(o: OsobaSprzetu, k: KategoriaLinii): number {
 }
 
 /** Okres użytkowania pary: zawodowcy z kontraktem — pakiet (~91 dni), reszta — zakup co 1–3 sezony. */
-function okres(o: OsobaSprzetu, ctx: KontekstSprzetu, k: KontraktButowy, szcz: boolean, poBracie: boolean): { sezon: number; pakiet: number; dni: number; dl: number; powod: string } {
+function okres(o: OsobaSprzetu, ctx: KontekstSprzetu, k: KontraktButowy, szcz: boolean, poBracie: boolean): { sezon: number; pakiet: number; dni: number; dl: number; powod: string; /** para zmienia się z pakietem producenta (co ~91 dni) */ zmienna?: boolean } {
   const d = dzienSezonu(ctx.sezon, ctx.data), p = poziomOs(o), wiek = o.wiek ?? 24;
   if (szcz) { // szczęśliwe buty: ta sama para od 2 sezonów (do rozpadu)
     const f = h32(klucz(o) + "|szf") % 2, s0 = Math.floor((ctx.sezon + f) / 2) * 2 - f;
@@ -120,7 +120,7 @@ function okres(o: OsobaSprzetu, ctx: KontekstSprzetu, k: KontraktButowy, szcz: b
   if (k.rodzaj === "gwiazda" || k.rodzaj === "sprzetowy" || k.rodzaj === "sprzetowyPremia") {
     const wierny = U(o, "wiernyPak") < 0.22; // część zawodników zostaje przy ulubionej parze z początku sezonu
     const nr = wierny ? 0 : Math.min(3, Math.floor(d / 91));
-    return { sezon: ctx.sezon, pakiet: nr, dni: d - nr * 91, dl: 91, powod: wierny ? "nowe kolorystyki dostaje, ale gra w ulubionej parze z początku sezonu" : nr === 0 ? "nowy sezon — nowa kolekcja producenta" : "nowy pakiet kolorystyczny producenta" };
+    return { sezon: ctx.sezon, pakiet: nr, dni: d - nr * 91, dl: 91, zmienna: !wierny, powod: wierny ? "nowe kolorystyki dostaje, ale gra w ulubionej parze z początku sezonu" : nr === 0 ? "nowy sezon — nowa kolekcja producenta" : "nowy pakiet kolorystyczny producenta" };
   }
   const C = poBracie ? 3 : wiek <= 18 ? 1 : p <= 3 ? 1 : p <= 6 ? 1 + (h32(klucz(o) + "|cyk") % 2) : 2 + (h32(klucz(o) + "|cyk") % 2);
   const faza = h32(klucz(o) + "|fz") % C, nrO = Math.floor((ctx.sezon + faza) / C), s0 = nrO * C - faza;
@@ -202,15 +202,23 @@ function kolorystyka(o: OsobaSprzetu, ctx: KontekstSprzetu, m: Marka, poz: Pozio
     const [b1, b2] = ctx.barwy;
     return { nazwa: "edycja w barwach klubu na derby", edycja: "derby", styl: "personalny", baza: b1, akcent: b2, podeszwa: b2, kolnierz: b1, znak: b2, wzor: wzor0, sila };
   }
+  if (kat === "klasyka" && w > 0) { // klasyka w innej barwie skóry — gdy seryjną czarną ma już kto inny
+    const baza = wybierz(["#101010", "#101010", "#17191d", "#f2f2f2", "#ece6d6", "#3e2a1e", "#5a3a22", "#1c2440", "#451420", "#4d5259"], s + "|kb"), ak = wybierz(["#f4f4f4", "#c9a227", "#c62828", "#1e63b8", "#2e7d32", "#b9bec4", "#e8d9b5", "#e8701a", "#111111", "#7fb2d9"].filter((c) => komorkaKoloru(c) !== komorkaKoloru(baza)), s + "|ka");
+    return { nazwa: `klasyczne ${nazwaBarwy(baza)} z ${nazwaBarwy(ak, "nim")}`, edycja: "klasyczna", styl: "klasyczny", baza, akcent: ak, podeszwa: wybierz(["#1a1a1a", "#f0f0f0", ak], s + "|kp"), kolnierz: baza, znak: ak, wzor: wybierz(["gladki", "gladki", "kropki", "dzianinaPrazki", "topografia", "gradient"] as WzorCholewki[], s + "|wk"), sila: sila * 0.5 };
+  }
   if (kat === "klasyka") {
     const c = klasyczne(s); const wzk = wybierz(["gladki", "gladki", "kropki", "dzianinaPrazki"] as WzorCholewki[], s + "|wk");
     return { nazwa: c.baza === "#101010" ? "klasyczne czarne" : c.baza === "#f2f2f2" ? "klasyczne białe" : "brązowa skóra retro", edycja: "klasyczna", styl: "klasyczny", baza: c.baza, akcent: c.akcent, podeszwa: c.podeszwa, kolnierz: c.baza, znak: c.akcent, wzor: wzk, sila: sila * 0.5 };
   }
   if (poz === "market" || poz === "klub" || m.segment === "budzet" || m.segment === "dzieciecy") {
-    const b = budzetowe(m.id, ok.sezon, s);
+    const b = w > 0 ? wlasnaEdycja(s, true) : budzetowe(m.id, ok.sezon, s);
     return { nazwa: b.nazwa, edycja: ed0 === "poBracie" ? "poBracie" : "budzetowa", styl: "budzetowy", baza: b.baza, akcent: b.akcent, podeszwa: b.podeszwa, kolnierz: b.baza, znak: b.akcent, wzor: wzor0, sila: sila * 0.7 };
   }
-  const pk = pakiet(m.id, ok.sezon, (ok.pakiet + w) % 4 + Math.floor(w / 4) * 4);
+  if (w > 3) { // cztery pakiety sezonu zajęte przez innych — własna edycja z konfiguratora marki
+    const e = wlasnaEdycja(s, false), jz = jasnosc(e.baza), zn = Math.abs(jasnosc(e.akcent) - jz) > 0.25 ? e.akcent : jz > 0.5 ? "#111111" : "#f4f4f4";
+    return { nazwa: `edycja własna: ${e.nazwa}`, edycja: ed0 === "szczesliwe" ? "szczesliwe" : ed0 === "poBracie" ? "poBracie" : "seryjna", styl: "personalny", baza: e.baza, akcent: e.akcent, podeszwa: e.podeszwa, kolnierz: kolnierzZ(e.baza, e.akcent), znak: zn, wzor: wzor0, sila };
+  }
+  const pk = pakiet(m.id, ok.sezon, (ok.pakiet + w) % 4);
   const akc = pk.akcenty[h32(s + "|ak") % pk.akcenty.length];
   let pod = pk.podeszwy[h32(s + "|pd") % pk.podeszwy.length];
   if (pod === pk.baza && jasnosc(pod) > 0.3) pod = akc;
@@ -232,17 +240,20 @@ export function umowaBramkarza(o: OsobaSprzetu, sezon: number): string | null {
 const SZNUROWKI = ["#ffffff", "#111111", "#e53935", "#fdd835", "#1e88e5", "#43a047", "#fb8c00", "#d81b60", "#9e9e9e", "#00acc1", "#8e24aa", "#c6ff00", "#ff80ab", "#795548"];
 const WKLADKI = ["#111111", "#e0e0e0", "#1565c0", "#c62828", "#2e7d32", "#f9a825", "#6a1b9a", "#ef6c00", "#00838f", "#4e342e"];
 /** Drobne cechy pary (1.6.3) — z DNA/ID, sezonu i pakietu (nowa para = nowe detale); krój bez sznurówek → sznurowanie „brak”. */
-function detalButa(o: OsobaSprzetu, sezon: number, pakiet: number, w: number, kroj: Kroj, poz: Poziom, baza: string): DetalButa {
+function detalButa(o: OsobaSprzetu, sezon: number, pakiet: number, w: number, kroj: Kroj, poz: Poziom, baza: string, stopa = o): DetalButa {
   const k = `${klucz(o)}|det|${sezon}|${pakiet}|${w}`, R = (c: string) => u01(`${k}|${c}`);
   const szn = R("sz") < 0.45 ? baza : SZNUROWKI[Math.floor(R("szk") * SZNUROWKI.length)];
   const sznurowanie = kroj === "bezSznurowek" ? "brak" : (["krzyzowe", "krzyzowe", "drabinka", "pominieteOczko", "podwojnyWezel"] as const)[Math.floor(R("sw") * 5)];
   const wykonczenie = (["mat", "polysk", "metalik", "perla"] as const)[Math.floor(R("wk") * (poz === "elita" || poz === "pro" ? 4 : 2))];
   return { sznurowki: szn, sznurowanie, wykonczenie, kolki: (["okragle", "ostrza", "mieszane", "hybryda"] as const)[Math.floor(R("ko") * 4)],
     odcien: Math.round((R("od") - 0.5) * 48), wkladka: WKLADKI[Math.floor(R("wl") * WKLADKI.length)], przeszycia: SZNUROWKI[Math.floor(R("pr") * SZNUROWKI.length)],
-    rozmiar: 39 + Math.floor(u01(`${klucz(o)}|rozmiar`) * 18) / 2 };
+    rozmiar: 39 + Math.floor(u01(`${klucz(stopa)}|rozmiar`) * 18) / 2 };
 }
-export function butyZawodnika(o: OsobaSprzetu, ctx: KontekstSprzetu): SprzetButow {
-  const p = poziomOs(o), um = o.umiej ?? (p <= 1 ? 62 : p <= 3 ? 52 : 40), wiek = o.wiek ?? 24, w = ctx.wariant ?? 0;
+export function butyZawodnika(o: OsobaSprzetu, ctx: KontekstSprzetu): SprzetButow { return paraZawodnika(o, ctx)(ctx.wariant ?? 0); }
+/** Wszystko, co w parze nie zależy od wariantu kolorystyki, liczone raz; zwrócona funkcja składa parę w wariancie `w` (rejestr szuka wolnego wyglądu).
+ *  `hala`: osobna para halowa — ta sama marka (umowa), własny model, krój i kolory. */
+export function paraZawodnika(o: OsobaSprzetu, ctx: KontekstSprzetu, hala = false): (w: number) => SprzetButow {
+  const p = poziomOs(o), um = o.umiej ?? (p <= 1 ? 62 : p <= 3 ? 52 : 40), wiek = o.wiek ?? 24, oh: OsobaSprzetu = hala ? { ...o, id: `${o.id}|hala` } : o;
   const k = kontraktButowy(o, ctx);
   const zw = o.dna != null ? profilWygladu(o.dna >>> 0, "zawodnik").zwyczaje : null;
   const szcz = U(o, "szczesc") < ((zw?.rytual ?? 0) === 0 ? 0.12 : 0.03) && k.rodzaj !== "gwiazda";
@@ -266,34 +277,37 @@ export function butyZawodnika(o: OsobaSprzetu, ctx: KontekstSprzetu): SprzetButo
   if (wiek <= 13 && !gkU && U(o, "dziecko") < 0.5) m = MARKA.kolibro;
   let linie = m.linie.filter((l) => l.poziomy.includes(poz));
   if (!linie.length) { linie = m.linie; poz = m.linie[0].poziomy[0]; }
-  const linia = wazony(linie.map((l) => [l, wagaKategorii(o, l.kategoria) + 0.05] as [Linia, number]), u01(`${klucz(o)}|linia|${m.id}`));
+  const linia = wazony(linie.map((l) => [l, wagaKategorii(o, l.kategoria) + 0.05] as [Linia, number]), u01(`${klucz(oh)}|linia|${m.id}`));
   const gen = Math.max(1, 1 + Math.floor((sezZak - linia.start) / linia.cykl));
   const sufiks = { elita: "Elita", pro: "Pro", akademia: "Akademia", klub: "Klub", market: "" }[poz];
-  const model = `${m.nazwa} ${linia.nazwa} ${gen}${sufiks && linia.kategoria !== "budzet" && linia.kategoria !== "dziecieca" ? " " + sufiks : ""}`;
+  const model = `${m.nazwa} ${linia.nazwa} ${gen}${sufiks && linia.kategoria !== "budzet" && linia.kategoria !== "dziecieca" ? " " + sufiks : ""}${hala ? " Hala" : ""}`;
   const ch = cechyWygladu(o.dna).cholewka; // 2.1.10: cholewka z kreatora (z kołnierzem-skarpetą / bez) — reszta modelu bez zmian
-  const kroj: Kroj = ch === "kolnierz" ? "skarpeta" : ch === "bez" ? (linia.kroje.find((k) => k !== "skarpeta") ?? "niski") : wybierz(linia.kroje, `${klucz(o)}|kroj|${linia.nazwa}`) ;
-  const material: Material = poz === "elita" ? linia.material[0] : wybierz(linia.material, `${klucz(o)}|mat|${sezZak}`);
+  const kroj: Kroj = ch === "kolnierz" ? "skarpeta" : ch === "bez" ? (linia.kroje.find((k) => k !== "skarpeta") ?? "niski") : wybierz(linia.kroje, `${klucz(oh)}|kroj|${linia.nazwa}`) ;
+  const material: Material = poz === "elita" ? linia.material[0] : wybierz(linia.material, `${klucz(oh)}|mat|${sezZak}`);
   // edycja
   let ed: Edycja | null = null;
   if (k.spor) ed = "zamalowana";
   else if ((k as UmowaSprzetowa).sygnowana || (k.rodzaj === "gwiazda" && u01(`${klucz(o)}|sygP|${ok.sezon}|${ok.pakiet}`) < 0.55)) ed = "sygnowana";
   else if (ctx.derby && ctx.barwy && k.rodzaj !== "brak" && k.marka && U(o, "derby") < 0.3) ed = "derby";
   else if (szcz) ed = "szczesliwe"; else if (poBracie) ed = "poBracie";
-  const kol = kolorystyka(o, ctx, m, poz, linia.kategoria, k, ok, ed, w);
   const pro = k.rodzaj !== "brak" && k.rodzaj !== "rabat" && k.rodzaj !== "sklepLokalny";
   const zu = zuzycieZ(ok.dni, ok.dl, pro, szcz, poBracie, o);
   const [c0, c1] = CENA_POZIOMU[poz];
   const cena = Math.round((c0 + (c1 - c0) * u01(`${m.id}|${linia.nazwa}|${gen}|cena`)) / 10) * 10 - 1;
   const pers = personalizacja(o, poz, k);
   const zawszeWkrety = (p <= 2 || pro) && U(o, "wkrety") < 0.06;
+  const sz: Podeszwa[] = hala ? ["IC"] : szafka(o, k, p, ctx.nawierzchniaDomowa);
+  return (w) => {
+  const kol = kolorystyka(oh, ctx, m, poz, linia.kategoria, k, ok, ed, w);
   const odciskWizualny = `${m.znak}${m.pelny ? "+" : "-"}|${komorkaKoloru(kol.baza)}|${komorkaKoloru(kol.akcent)}|${kol.wzor}`;
   const odcisk = `${odciskWizualny}|${model}|${kroj}|${komorkaKoloru(kol.podeszwa)}|${komorkaKoloru(kol.kolnierz)}|${material}|${pers?.tekst ?? ""}`;
-  const detal = detalButa(o, ok.sezon, ok.pakiet, w, kroj, poz, kol.baza);
+  const detal = detalButa(oh, ok.sezon, ok.pakiet, w, kroj, poz, kol.baza, o);
   const sygnatura = `${odcisk}|${detal.sznurowki}|${detal.sznurowanie}|${detal.wykonczenie}|${detal.kolki}|${detal.odcien}|${detal.wkladka}|${detal.przeszycia}|${detal.rozmiar}`;
   return {
     detal, sygnatura,
     id: o.id, marka: m, linia, model, poziom: poz, kategoria: linia.kategoria, kroj, material, generacja: gen, kolorystyka: kol, personalizacja: pers, kontrakt: k,
-    zuzycie: zu, szafka: szafka(o, k, p, ctx.nawierzchniaDomowa), cena: k.rodzaj === "sklepLokalny" ? Math.min(cena, 259) : cena,
-    szczesliwe: szcz, poBracie, zawszeWkrety, od: { sezon: sezZak, pakiet: ok.pakiet, powod: ok.powod }, odcisk, odciskWizualny, wariant: w,
+    zuzycie: zu, szafka: sz, cena: k.rodzaj === "sklepLokalny" ? Math.min(cena, 259) : cena,
+    szczesliwe: szcz, poBracie, zawszeWkrety, od: { sezon: sezZak, pakiet: ok.pakiet, powod: ok.powod, ...(ok.zmienna ? { zmienna: true } : {}) }, odcisk, odciskWizualny, wariant: w,
+  };
   };
 }

@@ -79,6 +79,13 @@ export function osobaTla(rola: "kibic" | "porzadkowy" | "policja", kontekst: str
   return { dna, plec, wiek, budowa: budowaOsoby({ id: `${kontekst}:${nr}`, dna }, rola, { wiek, plec }) };
 }
 
+/** 2.2.0: numer osoby na miejscu w młynie. Młyn jest młodszy niż reszta stadionu: ok. 85% ma 16–40 lat, dzieci brak, a dziewczyn i kobiet jest ok. 30% (MODEL —
+ *  kluby nie publikują składu sektorów). Ten sam wynik przy każdej budowie sceny; podać go do dnaTla i osobaTla zamiast numeru miejsca. */
+export function nrKibicaMlyna(kontekst: string, nr: number): number {
+  for (let p = 0; p < 24; p++) { const q = nr + p * 1000003, d = dnaTla("kibic", kontekst, q), w = wiekTla(d, "kibic"), l = ((d >>> 9) % 1000) / 1000; if (w < 15 || (w > 40 && l > 0.13)) continue; if (plecTla(d, "kibic") === "M" && ((d >>> 17) % 100) / 100 < 0.26) continue; return q; }
+  return nr;
+}
+
 /**
  * Łatka 1.6.7 — postać sceny z rejestru ludzi świata (stały kibic, gniazdowy, ultras, steward, kierownik ochrony, policjant,
  * fotoreporter): ta sama osoba (id, DNA) co sezon, wiek z rejestru (+1 co sezon) — twarz i ciało starzeją się przez wspólny

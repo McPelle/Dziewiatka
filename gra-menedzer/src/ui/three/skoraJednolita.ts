@@ -40,12 +40,17 @@ export const jasnoscKarnacji = (plaska: THREE.Color) => plaska.r * 0.3 + plaska.
 export const WILGOC_SKORY = { value: 0 };
 
 /** Stan skóry postaci zapisany na korzeniu (userData.skoraJednolita) przez ustawTwarz. */
-export interface StanSkory { jas: { value: number } }
+export interface StanSkory { jas: { value: number }; /** pot 0..1 (wysiłek i zmęczenie — twarzZywa): połysk rąk i nóg, krople na twarzy */ pot: { value: number } }
 export function stanSkory(korzen: THREE.Object3D): StanSkory {
   const ud = korzen.userData as { skoraJednolita?: StanSkory };
-  return (ud.skoraJednolita ??= { jas: { value: 0 } });
+  return (ud.skoraJednolita ??= { jas: { value: 0 }, pot: { value: 0 } });
 }
 
+/** Wnętrze dłoni i spód palców: przy ciemnej karnacji wyraźnie jaśniejsze i cieplejsze niż grzbiet (skóra dłoni ma bardzo mało
+ *  melaniny), przy jasnej tylko odrobinę bardziej różowe. */
+const GLSL_WNETRZE_DLONI = /* glsl */ `vec3 wnetrzeDloni(vec3 c) { float zn = vSkP.x < 0.0 ? -1.0 : 1.0, dl = step(0.45, abs(vSkP.x)) * smoothstep(0.004, 0.03, dot(vec3(abs(vSkP.x), vSkP.yz) - vec3(0.556, 1.170, 0.223), vec3(0.34, -0.59, 0.74))), wn = dl * smoothstep(-0.05, 0.42, dot(normalize(vSkN), vec3(-0.351 * zn, -0.803, -0.481))); if (wn <= 0.0) return c; // kierunek wnętrza dłoni w pozie spoczynkowej — z kości nadgarstka, palca środkowego i kciuka
+ 
+  float l = dot(c, vec3(0.3, 0.55, 0.15)), ciemna = 1.0 - smoothstep(0.06, 0.24, uSkJas); vec3 jasna = vec3(0.38, 0.235, 0.17) * (0.55 + 0.45 * smoothstep(0.35, 1.3, l / max(0.02, uSkJas))); return mix(c, mix(c * vec3(1.05, 0.94, 0.92), jasna, 0.72 * ciemna), wn); }`;
 const doklejone = new WeakSet<THREE.Material>();
 /** Materiał z teksturą skóry (przedramiona, dłonie, także z tatuażami): ta sama funkcja skóry co twarz i ciało. Łańcuch
  *  onBeforeCompile (poprzedni kod zostaje), wspólny uniform jasności karnacji postaci. */
@@ -57,12 +62,13 @@ export function doklejSkore(m: THREE.Material, st: StanSkory): void {
   const poprz = m.onBeforeCompile.bind(m), klucz = m.customProgramCacheKey.bind(m);
   m.onBeforeCompile = (sh, r) => {
     poprz(sh, r);
-    sh.uniforms.uSkJas = st.jas; sh.uniforms.uSkMokro = WILGOC_SKORY;
-    sh.fragmentShader = GLSL_SKORA_JEDNOLITA.replace("vec3 skoraJednolita", "uniform float uSkJas; uniform float uSkMokro;\nvec3 skoraJednolita") + sh.fragmentShader
-      .replace("#include <map_fragment>", "#include <map_fragment>\n  diffuseColor.rgb = skoraJednolita(diffuseColor.rgb, uSkJas) * (1.0 - 0.08 * uSkMokro);")
-      .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n  roughnessFactor *= 1.0 - 0.45 * uSkMokro; // mokra skóra (deszcz)");
+    sh.uniforms.uSkJas = st.jas; sh.uniforms.uSkMokro = WILGOC_SKORY; sh.uniforms.uSkPotC = st.pot;
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vSkP; varying vec3 vSkN;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvSkP = position; vSkN = normal;");
+    sh.fragmentShader = GLSL_SKORA_JEDNOLITA.replace("vec3 skoraJednolita", "varying vec3 vSkP; varying vec3 vSkN; uniform float uSkJas; uniform float uSkMokro; uniform float uSkPotC;\n" + GLSL_WNETRZE_DLONI + "\nvec3 skoraJednolita") + sh.fragmentShader
+      .replace("#include <map_fragment>", "#include <map_fragment>\n  diffuseColor.rgb = wnetrzeDloni(skoraJednolita(diffuseColor.rgb, uSkJas)) * (1.0 - 0.08 * uSkMokro);")
+      .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n  roughnessFactor *= (1.0 - 0.45 * uSkMokro) * (1.0 - 0.38 * smoothstep(0.25, 0.9, uSkPotC)); // mokra skóra: deszcz, pot po wysiłku");
   };
-  m.customProgramCacheKey = () => klucz() + "|skj3";
+  m.customProgramCacheKey = () => klucz() + "|skj5";
   if ("roughness" in m) (m as THREE.MeshStandardMaterial).roughness = SZORSTKOSC_SKORY;
   m.needsUpdate = true;
 }

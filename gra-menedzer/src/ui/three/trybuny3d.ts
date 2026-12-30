@@ -391,7 +391,8 @@ function wyposaz(s: Sciezka, prz: Przekroj, c: Kolory, gD: Geo, gG: Geo, krzesla
   const vom: number[] = [], rA = Math.round(prz.n1 * 0.4);
   if (prz.n1 >= 12 && nb >= 2) for (let i = 0; i < nb; i += 2) vom.push(s.t0 + ((s.t1 - s.t0) * (i + 0.5)) / nb);
   const wPrzejsciu = (t: number, u: number) => przejscia.some((ta) => Math.abs(t - ta) * m(u) < PRZEJSCIE / 2 + ZAPAS_PRZEJSCIA);
-  const wVom = (t: number, u: number, rz: number) => rz >= rA && rz <= rA + 4 && vom.some((tv) => Math.abs(t - tv) * m(u) < VOM_SZ / 2 + 0.35);
+  /** 2.2.0: także dwa rzędy przed otworem — wyjście jest wolne, nikt nie stoi w przejściu */
+  const wVom = (t: number, u: number, rz: number) => rz >= rA - 2 && rz <= rA + 4 && vom.some((tv) => Math.abs(t - tv) * m(u) < VOM_SZ / 2 + 0.35);
   // nosek stopnia w przejściu oznaczony kontrastowym pasem (Green Guide: krawędzie stopni w przejściach wyraźnie widoczne)
   const kPrz = kolor(0xbebfba), kNos = kolor(0xe2bf2e), nKaw = Math.max(1, Math.round(Lsr / KAWALEK));
   // przejścia: stopień pośredni w tylnej połowie każdego rzędu + poręcz środkowa (rura na słupkach co 3 rzędy)

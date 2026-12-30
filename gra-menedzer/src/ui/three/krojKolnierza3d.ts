@@ -30,7 +30,10 @@ class Szycie {
 /** Wiersze palety: 0 kołnierz / listwa / lamówka (pasy i obszycie w poprzek), 1 guzik, 2 wstawka, 3 sznurek. */
 function paleta(o: OpisKolnierza): THREE.DataTexture {
   const W = 64, d = new Uint8Array(W * 4 * 4), k = (h: string) => { const c = new THREE.Color(h); return [c.r, c.g, c.b].map((x) => Math.round(THREE.MathUtils.clamp(x <= 0.0031308 ? x * 12.92 : 1.055 * x ** (1 / 2.4) - 0.055, 0, 1) * 255)); }, wiersz = (r: number, f: (t: number) => string) => { for (let i = 0; i < W; i++) d.set([...k(f((i + 0.5) / W)), 255], (r * W + i) * 4); };
-  const sr = o.uklad === 1 ? 0.3 : o.uklad === 2 ? 0.8 : 0.55; wiersz(0, (t) => { if (o.lam && t > 0.92) return o.c3; for (let i = 0; i < o.pasy; i++) { const s = sr + (i - (o.pasy - 1) / 2) * 0.13; if (Math.abs(t - s) < 0.032) return i % 2 ? o.c3 : o.c2; } return o.c1; });
+  const sr = o.uklad === 1 ? 0.3 : o.uklad === 2 ? 0.8 : 0.55; 
+  // neutralna czerń z palety na jasnym kołnierzu wyglądała jak kreska mazakiem — obszycie bierze ciemny ton barwy klubu (c2)
+  const lum = (h: string) => { const c = new THREE.Color(h), m = Math.max(c.r, c.g, c.b); return [m, m - Math.min(c.r, c.g, c.b)]; }, obszycie = lum(o.c3)[0] < 0.03 && lum(o.c1)[0] > 0.3 && lum(o.c2)[1] > 0.12 ? `#${new THREE.Color(o.c2).multiplyScalar(0.42).getHexString()}` : o.c3;
+  wiersz(0, (t) => { if (o.lam && t > 0.92) return obszycie; for (let i = 0; i < o.pasy; i++) { const s = sr + (i - (o.pasy - 1) / 2) * 0.13; if (Math.abs(t - s) < 0.032) return i % 2 ? o.c3 : o.c2; } return o.c1; });
   const jas = (h: string) => { const c = new THREE.Color(h); return c.r * 0.3 + c.g * 0.59 + c.b * 0.11; }; wiersz(1, () => (o.gs === 2 ? o.c2 : o.gs === 1 ? (jas(o.c1) > 0.4 ? "#1a1a1a" : "#f2f2f2") : `#${new THREE.Color(o.c1).lerp(new THREE.Color(jas(o.c1) > 0.4 ? "#000000" : "#ffffff"), 0.18).getHexString()}`)); wiersz(2, () => o.c1); /* wstawka w V: pełny materiał w kolorze lamówki, nigdy ciemne pole jak wycięcie (decyzja gracza) */ wiersz(3, () => o.c2);
   const t = new THREE.DataTexture(d, W, 4); t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
 }

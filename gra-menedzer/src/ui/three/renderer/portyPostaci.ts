@@ -7,7 +7,6 @@
 // i poprawione ręcznie (wczesne „return” w If → bloki If, atan(y,x) → atan2, uniformy z danych materiału).
 // Uproszczenia względem GLSL (opis w $S/LUKI_P16.txt): kołnierz — krój okrągły i serek (bez guzików, sznurowania, pasków
 // w ściągaczu, taśmy na karku); bez fałd i szwów tkaniny, falowania koszulki, bielizny pod strojem, wzorów butów i kropek skarpet.
-import { NADRUKI, NADRUK_PLECOW } from "../nadrukPlecow";
 import { WILGOC_SKORY } from "../skoraJednolita";
 import * as THREE from "three";
 import {
@@ -46,7 +45,8 @@ export function wezlowy(m: THREE.Material): THREE.Material & Record<string, W> {
 function tkaninaZOdlegloscia(n: THREE.Material & Record<string, W>): void {
   const nm = n.normalMap as THREE.Texture | null, orm = n.roughnessMap as THREE.Texture | null; if (!nm) return;
   const blisko: W = FnL(() => { const g: W = fwidth(uv().mul(vec2(nm.repeat.x, nm.repeat.y))).mul(256.0); return sub(1.0, smoothstep(1.5, 3.0, max(g.x, g.y))); });
-  const ns = n.normalScale as THREE.Vector2;
+  const ns = n.normalScale as THREE.Vector2, rodz = n.userData?.rodzajTkaniny as string | undefined;
+  if (rodz === "koszulka" || rodz === "spodenki") { splotModelu(n, nm, orm, ns.x, rodz === "koszulka" ? 0.68 : 0.72); return; } // grafika 4K: przód stroju nie ma UV — splot w układzie modelu
   n.normalNode = FnL(() => normalize(mix(normalView, normalMap(texture(nm), vec2(ns.x, ns.y)), blisko())))();
   if (orm) {
     const ao = n.aoMapIntensity as number;
@@ -54,6 +54,15 @@ function tkaninaZOdlegloscia(n: THREE.Material & Record<string, W>): void {
     const prog = n.userData?.rodzajTkaniny === "koszulka" ? 0.68 : n.userData?.rodzajTkaniny === "spodenki" ? 0.72 : 0.0; // 2.1.20: matowy dżersej / poliester (lustro GLSL tkaniny.ts)
     n.roughnessNode = FnL(() => max(mix(texture(orm).level(9.0).g, texture(orm).g, blisko()), prog))();
   }
+}
+/** Lustro GLSL_SPLOT_4K (strojGladki4k.ts): splot koszulki i spodenek z rzutu przód/tył i boki modelu, kafel 3,3 cm. */
+function splotModelu(n: THREE.Material & Record<string, W>, nm: THREE.Texture, orm: THREE.Texture | null, sila: number, prog: number): void {
+  const p: W = positionGeometry.mul(30.0), bok: W = smoothstep(0.58, 0.8, abs(normalize(normalGeometry).x)), blisko: W = FnL(() => { const g: W = max(abs(dFdx(p)), abs(dFdy(p))).mul(256.0); return sub(1.0, smoothstep(2.0, 4.5, mix(max(g.x, g.y), max(g.z, g.y), bok))); });
+  n.normalNode = FnL(() => { const N: W = normalView.toVar(), a: W = texture(nm, p.xy).xy.mul(2.0).sub(1.0).mul(sub(1.0, bok)), b: W = texture(nm, p.zy).xy.mul(2.0).sub(1.0).mul(bok), s: W = vec3(a.x, a.y.add(b.y), b.x).mul(sila).mul(blisko()).toVar();
+    const q0: W = dFdx(positionView), q1: W = dFdy(positionView), A: W = cross(q1, N).toVar(), B: W = cross(N, q0).toVar(), s0: W = dFdx(positionGeometry).toVar(), s1: W = dFdy(positionGeometry).toVar(), os = (k: "x" | "y" | "z"): W => { const t: W = A.mul(s0[k]).add(B.mul(s1[k])); return t.div(max(length(t), 1e-10)).mul(s[k]); };
+    return normalize(N.add(os("x")).add(os("y")).add(os("z"))); })();
+  if (!orm) return; const ao = n.aoMapIntensity as number, o: W = mix(texture(orm, p.xy), texture(orm, p.zy), bok);
+  n.aoNode = FnL(() => mix(float(1.0), o.r.sub(1.0).mul(ao).add(1.0), blisko()))(); n.roughnessNode = FnL(() => max(mix(texture(orm).level(9.0).g, o.g, blisko()), prog))();
 }
 const maSzorstkosc = (n: THREE.Material): boolean => "roughness" in n;
 
@@ -442,7 +451,8 @@ function twarz(dane: unknown, m: THREE.Material): THREE.Material {
   				const kartW = smoothstep( uKartW.x, uKartW.y, elM ).mul( sub( 1.0, smoothstep( uKartW.z, uKartW.w, cos( el ).mul( sin( az ) ) ) ) );
   				const lysW = float( uszyM ).toVar();
   				If( uLinT.z.greaterThan( 0.0 ), () => { lysW.mulAssign( smoothstep( uLinT.z.sub( 0.1 ), uLinT.z.add( 0.08 ), acos( clamp( q.y.mul( 0.97 ).sub( q.z.mul( 0.24 ) ).div( r ), - 1.0, 1.0 ) ) ) ); } );
-  				const kM = kG.mul( mix( 1.0, 0.62, kartW ) ).mul( add( 0.7, aW.mul( 0.3 ) ) ).toVar();
+  				kG.assign( mix( kG, vec3( dot( kG, vec3( 0.3, 0.55, 0.15 ) ) ), 0.16 ) ); // brąz mniej pomarańczowy (lustro GLSL)
+  				const kM = kG.mul( mix( uKartW.x.lessThan( 60.0 ).select( 0.8, 1.0 ), 0.46, kartW ) ).mul( add( 0.7, aW.mul( 0.3 ) ) ).toVar();
   				kM.assign( mix( kM, vec3( dot( kM, vec3( 0.3, 0.55, 0.15 ) ) ), sub( 1.0, kartW ).mul( 0.25 ) ) ); // krótkie boki mniej nasycone (lustro GLSL)
   				alb.assign( mix( alb, mix( alb, vec3( dot( alb, vec3( 0.3, 0.55, 0.15 ) ) ), 0.45 ).mul( 0.66 ).add( kM.mul( 0.1 ) ), cW.mul( lysW ) ) );
   				alb.assign( mix( alb, kM, aW.mul( lysW ) ) );
@@ -452,7 +462,7 @@ function twarz(dane: unknown, m: THREE.Material): THREE.Material {
   	} );
 
   	const u = float( ax.sub( 0.0075 ).sub( uBrwiT.w ).div( 0.046 ) ).toVar();
-  	const yb = float( add( 0.0108, mul( 0.0055, sin( clamp( u, 0.0, 1.2 ).mul( 2.5 ) ) ).mul( add( 1.0, uBrwiT.y ) ) ).add( uBrwiT.z.mul( 0.006 ).mul( u.sub( 0.4 ) ).sub( smoothstep( 0.75, 1.15, u ).mul( 0.004 ) ) ) ).toVar();
+  	const yb = float( add( 0.0156, mul( 0.0034, sin( clamp( u, 0.0, 1.2 ).mul( 2.5 ) ) ).mul( add( 1.0, uBrwiT.y.mul( 1.3 ) ) ) ).sub( u.mul( 0.0036 ) ).add( uBrwiT.z.mul( 0.011 ).mul( u.sub( 0.45 ) ).sub( smoothstep( 0.75, 1.15, u ).mul( 0.0030 ) ) ) ).toVar();
   	const gr = float( add( 0.0032, mul( 0.0026, uBrwiT.x ) ).mul( sub( 1.15, mul( 0.55, clamp( u, 0.0, 1.0 ) ) ) ) ).toVar();
   	const zasB = float( smoothstep( - 0.08, 0.06, u ).mul( smoothstep( 0.98, 0.78, u ) ).mul( smoothstep( - 0.03, - 0.005, p.z ) ).mul( smoothstep( 0.062, 0.05, ax ) ) ).toVar();
   	const br = float( smoothstep( gr.mul( 1.15 ), gr.mul( 0.2 ), abs( p.y.sub( yb ) ) ).mul( zasB ).mul( smoothstep( 0.2, 0.6, szumT( vec3( p.x.mul( 700.0 ).sub( p.y.mul( 300.0 ).mul( sign( p.x ) ) ), p.y.mul( 260.0 ), p.z.mul( 200.0 ) ) ).add( 0.3 ) ) ) ).toVar();
@@ -566,19 +576,16 @@ function mankiet(dane: unknown, m: THREE.Material): THREE.Material {
 }
 
 /** 2.3.0: numer i nazwisko w tkaninie koszulki (nadrukKoszulki.NADRUK_GLSL) — plecy i numer z przodu. */
-function nadrukTSL(N: { tex: THREE.Texture; tyl: THREE.Vector4; przod: THREE.Vector4; pas: THREE.Vector2; kolor: THREE.Color; obwodka: THREE.Color; waga: { value: number } } | undefined, c: W, p: W, sila: W): void {
+function nadrukTSL(N: { tex: THREE.Texture; tyl: THREE.Vector4; przod: THREE.Vector4; pas: THREE.Vector2; kolor: THREE.Color; obwodka: THREE.Color; waga: { value: number }; ramka: THREE.Vector4; kolorRamki: THREE.Color } | undefined, c: W, p: W, sila: W): void {
   if (!N) return; const maska = (u: W, v: W): W => texture(N.tex as never, vec2(u, v)).rg;
   const w0 = (q: W): W => step(abs(q.sub(0.5)), 0.5), uT: W = sub(0.5, p.x.sub(N.tyl.x).div(N.tyl.z)), vT: W = float(N.tyl.y).sub(p.y).div(N.tyl.w);
   let m: W = maska(uT, vT).mul(w0(uT)).mul(w0(vT)).mul(sub(1.0, smoothstep(-0.045, -0.02, p.z)));
+  { const R: W = zU({ value: N.ramka }), q: W = abs(vec2(p.x.sub(N.tyl.x), p.y.sub(R.y.add(R.z).mul(0.5)))).sub(vec2(R.x, R.y.sub(R.z).mul(0.5))).add(R.w), o: W = length(max(q, 0.0)).add(min(max(q.x, q.y), 0.0)).sub(R.w); // jednolite pole na koszulce we wzory
+    const f: W = step(0.001, R.x).mul(sub(1.0, smoothstep(-0.045, -0.02, p.z))).mul(sub(1.0, smoothstep(-0.6, 0.6, o.div(max(fwidth(o), 1e-5))))).toVar(); c.assign(mix(c, zU({ value: N.kolorRamki }), f.mul(zU(N.waga)).mul(sila))); m = vec2(m.x, m.y.mul(sub(1.0, f))); }
   if (N.przod.z > 0) { const v: W = float(N.przod.y).sub(p.y).div(N.przod.w); m = m.add(maska(add(0.5, p.x.sub(N.przod.x).div(N.przod.z)), v).mul(smoothstep(0.02, 0.045, p.z)).mul(step(N.pas.x, v)).mul(step(v, N.pas.y))); }
   const w: W = zU(N.waga).mul(sila); c.assign(mix(mix(c, zU({ value: N.obwodka }), min(m.y.mul(w), 1.0)), zU({ value: N.kolor }), min(m.x.mul(w), 1.0)));
 }
 // ——— STRÓJ (pilkarzModel.materialStroju: pasy / inne rękawy, projekt kompletu z ekranu Stroje, kołnierz, wnętrze koszulki) ———
-/** 2.2.0: numer i nazwisko w materiale koszulki — lustro GLSL nadrukPlecow.ts (rzut na plecy w pozie spoczynkowej). */
-function nadrukNumeru(m: THREE.Material, c: W, p: W, nG: W): void {
-  const d = NADRUKI.get(m); if (!d) return; const { y, bok } = NADRUK_PLECOW, u: W = vec2(sub(bok / 2, p.x), p.y.sub(y - bok / 2)).div(bok), t: W = texture(d.tekstura() as never, u); d.wezly.push(t);
-  If(nG.z.lessThan(-0.15).and(frontFacing).and(u.x.greaterThan(0.0)).and(u.x.lessThan(1.0)).and(u.y.greaterThan(0.0)).and(u.y.lessThan(1.0)), () => { c.assign(mix(c, t.rgb, t.a)); });
-}
 function stroj(dane: unknown, m: THREE.Material): THREE.Material {
   const n = wezlowy(m); const d = dane as (U & { projekt?: { tex: THREE.Texture; gotowe: { value: number } }; nadruk?: Parameters<typeof nadrukTSL>[0]; rzut?: [number, number, number] }) | undefined;
   if (!d?.uWzor) return n;
@@ -622,7 +629,6 @@ function stroj(dane: unknown, m: THREE.Material): THREE.Material {
       c.mulAssign(sub(1.0, mul(0.28, smoothstep(w.sub(0.0004), w.add(0.0004), dist).sub(smoothstep(w.add(0.0012), w.add(0.0024), dist)))));
       c.assign(mix(c, uSk, sub(1.0, smoothstep(-0.0008, 0.0008, dist)))); // otwór — skóra postaci
     });
-    nadrukNumeru(m, c, p, nG);
     // wnętrze koszulki (tylne ściany) ciemne
     return vec4(select(frontFacing, c, select(p.y.greaterThan(1.45), uKolC, c).mul(0.3)), c0.a);
   })();
@@ -902,7 +908,6 @@ function strojLod(dane: unknown, m: THREE.Material): THREE.Material {
       });
       nadrukTSL(d.nadruk, c, p, float(1.0));
       If(wzL.lessThan(1.17), () => { c.assign(uKolL); }).ElseIf(ax.greaterThan(0.236).and(dot(vec3(ax, p.y, p.z).sub(vec3(0.236, 1.511, 0.024)), vec3(0.653, -0.757, -0.011)).greaterThan(uLamS)), () => { c.assign(uLamL); });
-      nadrukNumeru(m, c, p, varying(normalGeometry));
     });
     if (m.userData.uSdProg) { const cz: W = varying(attribute("_czesc", "float")); return select(abs(cz.sub(6.0)).lessThan(0.2).and(p.y.greaterThan(zU(m.userData.uSdProg))), vec4(zU(m.userData.uSdSk), 1.0), vec4(c.mul(materialColor.rgb), materialColor.a)); } // opuszczony getr (strojDaleki3d); fałdy z daleka tylko w WebGL
     return vec4(c.mul(materialColor.rgb), materialColor.a);

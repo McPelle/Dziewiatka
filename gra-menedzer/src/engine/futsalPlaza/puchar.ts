@@ -17,7 +17,7 @@ import { losFP, stanFP } from "./stan";
 import { sezonDaty } from "./zgoda";
 import { tekstFP } from "./rozmowy";
 import type { Dyscyplina, OsobaFP } from "./typy";
-import { KLUBY_FE_2026, realneFE } from "./kluby2026";
+import { piramidaKlubow } from "./piramidaKlubow";
 
 export interface DruzynaPP { nazwa: string; miasto: string; woj: string; poz: number /* 1 Ekstraklasa, 2 I liga, 3 II liga, 4 liga ZPN (plaża: 1 Ekstraklasa, 2 1 Liga) */; sila: number }
 export interface MeczPP { a: number; b: number; ga: number; gb: number; dogr?: boolean; karne?: [number, number] }
@@ -120,16 +120,20 @@ function nowyPuchar(s: StanGry, dysc: Dyscyplina, sezon: number): PucharPP {
     if (uzyte.has(nazwa)) nazwa = `${nazwa} II`;
     uzyte.add(nazwa); druzyny.push({ nazwa, miasto: m, woj, poz, sila: sila(poz, r.f(), dysc) });
   };
+  const pir = piramidaKlubow(s, dysc, sezon) ?? []; // 2.2.0 (FP1): prawdziwe kluby także w kolejnych sezonach
   // drużyny lig z gry (jeśli ktoś w nich gra) — te same nazwy co w tabeli
   for (const L of Object.values(stanFP(s).ligi)) {
     const poz = KOD_POZ[L.kod]; if (!poz || L.dysc !== dysc || L.sezon !== sezon || L.poziom > 1) continue;
-    for (const d of L.druzyny) if (!uzyte.has(d.nazwa)) { uzyte.add(d.nazwa); const woj = KLUBY_FE_2026.find((k) => k.nazwa === d.nazwa)?.woj ?? WOJ.find((w) => MIASTA[w].includes(d.miasto)) ?? r.wybierz(WOJ); druzyny.push({ nazwa: d.nazwa, miasto: d.miasto, woj, poz, sila: sila(poz, r.f(), dysc) }); }
+    for (const d of L.druzyny) if (!uzyte.has(d.nazwa)) { uzyte.add(d.nazwa); const woj = pir.find((k) => k.n === d.nazwa)?.w ?? WOJ.find((w) => MIASTA[w].includes(d.miasto)) ?? r.wybierz(WOJ); druzyny.push({ nazwa: d.nazwa, miasto: d.miasto, woj, poz, sila: sila(poz, r.f(), dysc) }); }
   }
-  // 2.1.18 (H6): sezon 2026/27 — prawdziwe kluby Futsal Ekstraklasy (kluby2026.ts), gdy ligi nie ma jeszcze w grze
-  if (dysc === "futsal" && realneFE("fEkstra", sezon)) for (const k of KLUBY_FE_2026) if (!uzyte.has(k.nazwa) && druzyny.filter((d) => d.poz === 1).length < LICZBA_FUTSAL[1]) { uzyte.add(k.nazwa); druzyny.push({ nazwa: k.nazwa, miasto: k.miasto, woj: k.woj, poz: 1, sila: sila(1, r.f(), dysc) }); }
+  // 2.2.0 (FP1): kluby wszystkich szczebli z piramidy, od najwyższego
+  for (const k of pir) { const poz = KOD_POZ[k.k], ile = dysc === "futsal" ? LICZBA_FUTSAL[poz] : poz === 1 ? 10 : 6; if (!poz || uzyte.has(k.n) || (ile && druzyny.filter((d) => d.poz === poz).length >= ile) || (poz === 4 && druzyny.filter((d) => d.poz === 4 && d.woj === k.w).length >= ZPN_NA_WOJ)) continue; uzyte.add(k.n); druzyny.push({ nazwa: k.n, miasto: k.m, woj: MAKROREGIONY[k.w] ? k.w : r.wybierz(WOJ), poz, sila: sila(poz, r.f(), dysc) }); }
   if (dysc === "futsal") {
-    for (const poz of [1, 2, 3]) while (druzyny.filter((d) => d.poz === poz).length < LICZBA_FUTSAL[poz]) { const w = WOJ[druzyny.filter((d) => d.poz === poz).length % WOJ.length]; nowa(poz, w, MIASTA[w]); }
-    for (const w of WOJ) for (let i = 0; i < ZPN_NA_WOJ; i++) nowa(4, w, MIASTA[w]);
+    for (const poz of [1, 2, 3]) while (druzyny.filter((d) => d.poz === poz).length < LICZBA_FUTSAL[poz]) {
+      // II liga: brakujące miejsca w makroregionie, w którym jest najmniej drużyn (I runda grana w makroregionach)
+      const ile = (m: number) => druzyny.filter((d) => d.poz === 3 && MAKROREGIONY[d.woj] === m).length, mk = [1, 2, 3, 4].sort((a, b) => ile(a) - ile(b) || a - b)[0], WM = poz === 3 ? WOJ.filter((w) => MAKROREGIONY[w] === mk) : WOJ;
+      const w = WM[druzyny.filter((d) => d.poz === poz).length % WM.length]; nowa(poz, w, MIASTA[w]); }
+    for (const w of WOJ) while (druzyny.filter((d) => d.poz === 4 && d.woj === w).length < ZPN_NA_WOJ) nowa(4, w, MIASTA[w]);
   } else {
     while (druzyny.filter((d) => d.poz === 1).length < 10) nowa(1, r.wybierz(WOJ), MORZE);
     while (druzyny.filter((d) => d.poz === 2).length < 6) nowa(2, r.wybierz(WOJ), MORZE);

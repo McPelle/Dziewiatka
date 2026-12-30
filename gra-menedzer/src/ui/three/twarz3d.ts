@@ -92,7 +92,7 @@ export function maskaWlosow(x: number, y: number, z: number, p: ParametryTwarzy)
   if (p.lysina > 0) { const d = Math.acos(Math.max(-1, Math.min(1, (qy * 0.97 - qz * 0.24) / r))); m *= st(p.lysina - 0.1, p.lysina + 0.08, d); }
   return m * st(-0.11, -0.085, y);
 }
-function maskaBrody(x: number, y: number, z: number): number {
+export function maskaBrody(x: number, y: number, z: number): number {
   const ax = Math.abs(x);
   const gora = -0.058 + 0.038 * st(0.03, 0.068, ax) - y;
   const dol = y + 0.135 + Math.max(0, -0.03 - z) * 0.15;

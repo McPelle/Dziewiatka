@@ -39,7 +39,7 @@ async function start() {
   const L = ligaFP(s, q.get("liga") ?? (d === "futsal" ? "fEkstra" : "pEkstra"), s.sezon, undefined);
   if (q.get("poziom")) L.poziom = +q.get("poziom")!; // ranga z danych meczu (poziom ligi) — zrzuty rangi „brama”
   const [i, j] = L.terminarz[0][+(q.get("para") ?? 0)]; /* para kolejki (zrzuty nagrań: gol z przewrotki na początku) */ const m = symulujMecz(s, L, 0, i, j); L.wyniki[0] = [m];
-  const dom = L.druzyny[m.a]; const ob = obiektDruzyny(s, dom.nazwa, dom.miasto ?? "", d, L.poziom);
+  const dom = L.druzyny[m.a]; const ob = obiektDruzyny(s, dom.nazwa, dom.miasto ?? "", d, L.poziom); if (q.get("zapelnienie")) (ob as any).zapelnienie = +q.get("zapelnienie")!; // odbiór frekwencji
   const nz = [L.druzyny[m.a].nazwa, L.druzyny[m.b].nazwa]; const hu = (n: string) => { const x = HERBY_FUTSAL[n] as any; return typeof x === "string" ? x : x?.uri ?? x?.default ?? null; };
   const herbSrodka = d === "futsal" && q.get("herbSrodka") !== "0" ? hu(nz[0]) ?? undefined : undefined; // jak Mecz3DFP (2.1.27)
   const sc = scenaMeczuFP(s, L, 0, m, { ...(ob as any), ...(herbSrodka ? { herbSrodka } : {}) }, [L.druzyny[m.a].nazwa, L.druzyny[m.b].nazwa], { faza: (q.get("faza") as any) ?? undefined, kadra: q.get("kadra") === "1" });

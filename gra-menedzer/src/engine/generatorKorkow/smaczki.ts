@@ -7,9 +7,9 @@ import { dodajWiadomosc } from "../skrzynka";
 import { dopOsoby } from "../odmiana";
 import { odmSlowo } from "../losuj";
 import { h32, u01, wybierz } from "./kolory";
-import { NAZWA_KROJU, NAZWA_MATERIALU } from "./marki";
+import { NAZWA_MATERIALU } from "./marki";
 import { NAZWA_PODESZWY, type SprzetButow, type ButyNaMecz, type WarunkiMeczuSprzetu } from "./typy";
-import { rejestrujKlubSprzetu, sprzetZRejestru, akcesoriaZawodnika, butyNaMecz } from "./index";
+import { opisSpodu, rejestrujKlubSprzetu, sprzetZRejestru, wariantButa, akcesoriaZawodnika, butyNaMecz } from "./index";
 
 export interface ZdarzenieSprzetu { kod: string; tekst: string; zawodnikId?: string }
 
@@ -47,7 +47,7 @@ export function zmianaWPrzerwie(nazwisko: string, z: ButyNaMecz, klucz: string):
 /** Opis sprzętu do karty zawodnika (sekcja „Sprzęt”). */
 export function opisSprzetu(b: SprzetButow): { wiersze: [string, string][]; smaczki: string[] } {
   const k = b.kontrakt, w: [string, string][] = [
-    ["Buty", b.model], ["Krój", `${NAZWA_KROJU[b.kroj]}, ${NAZWA_MATERIALU[b.material]}`], ["Kolorystyka", b.kolorystyka.nazwa],
+    ["Buty", b.model], ["Krój", `${wariantButa(b).opis}, ${NAZWA_MATERIALU[b.material]}`], ["Podeszwa", opisSpodu(b, b.szafka[0] ?? "FG")], ["Kolorystyka", b.kolorystyka.nazwa],
     ["Pary w szafce", b.szafka.map((p) => NAZWA_PODESZWY[p]).join(", ")], ["Stan", `${b.zuzycie.opis} (${b.zuzycie.mecze ? `ok. ${b.zuzycie.mecze} ${odmSlowo(b.zuzycie.mecze, "mecz", "mecze", "meczów")}` : "jeszcze bez meczu"})`],
     ["Cena katalogowa", `${b.cena} zł`], ["Umowa", k.opis],
   ];

@@ -74,8 +74,9 @@ vec3 twSkora(vec3 baza, vec3 p, float ax) {
   return baza * exp(-(o.x * TW_MEL + o.y * mix(1.0, 0.62, uTwO.y) * TW_KREW + o.z * 0.62 * uTwP.w)); }
 /** brwi z włosków: x pokrycie, y jasność włoska, z cień nasad; długość po łuku głowy (nie w rzucie z przodu — na skroni rzut rozciągał ogon brwi w kreskę) */
 vec3 twBrwi(vec3 p, float ax) {
-  float u = (0.102 * atan(ax, p.z + 0.072) - 0.0075 - uBrwiT.w) / 0.049, yb = 0.0108 + 0.0055 * sin(clamp(u, 0.0, 1.2) * 2.5) * (1.0 + uBrwiT.y) + uBrwiT.z * 0.006 * (u - 0.4) - smoothstep(0.75, 1.15, u) * 0.004;
-  float gr = 0.0040 + 0.0026 * uBrwiT.x, vB = (p.y - yb) / (gr * 1.7); vec2 q = vec2((u + 0.06) / 1.12, (uTwO.z + 0.5 - 0.5 * clamp(vB, -0.98, 0.98)) / 6.0), dx = dFdx(q), dy = dFdy(q);
+  float los = uTwO.w, szB = 0.52 + 0.2 * fract(los * 3.71), u = (0.102 * atan(ax, p.z + 0.072) - 0.0035 - 0.8 * uBrwiT.w) / (0.0402 + 0.0086 * fract(los * 7.13)), hB = (u - szB) / (u < szB ? szB : 1.15 - szB); // długość 47 ± 5 mm, szczyt w 2/3, odstęp 18–34 mm — osoba
+  float yb = 0.0090 + (0.0014 + 0.0030 * clamp(0.45 + 0.9 * uBrwiT.y, 0.0, 1.5)) * (1.0 - hB * hB) + uBrwiT.z * 0.009 * (u - 0.45) - smoothstep(0.8, 1.1, u) * 0.0018; // męska brew: płaska i nisko nad okiem (środek ok. 16 mm nad źrenicą; było 25 — wszyscy patrzyli ze zdziwieniem); kąt i łuk z DNA
+  float gr = 0.0026 + 0.0042 * uBrwiT.x, vB = (p.y - yb) / (gr * 1.7); vec2 q = vec2((u + 0.06) / 1.12, (uTwO.z + 0.5 - 0.5 * clamp(vB, -0.98, 0.98)) / 6.0), dx = dFdx(q), dy = dFdy(q);
   if (u < -0.06 || u > 1.06 || abs(vB) > 1.0 || p.z < -0.03) return vec3(0.0); return textureGrad(tTwW, q, dx, dy).rgb * smoothstep(1.0, 0.86, abs(vB)); }
 /** kafel zarostu: broda 0 — kilka dni, 1 — długi włos; dwie warstwy o różnej skali, bez widocznego powtórzenia */
 vec3 twZarost(vec3 p, float broda) {
@@ -89,12 +90,17 @@ vec3 twSkalp(vec3 p, vec3 n, float dl) {
   if (wt < 1.0) { vec2 f = clamp(fract(a) * sk, br, sk - br); w += (1.0 - wt) * mix(textureGrad(tTwW, pm + f, ax * sk, ay * sk).rgb, textureGrad(tTwW, pd + f, ax * sk, ay * sk).rgb, dl); }
   if (wt > 0.0) { vec2 f = clamp(fract(b) * sk, br, sk - br); w += wt * mix(textureGrad(tTwW, pm + f, bx * sk, by * sk).rgb, textureGrad(tTwW, pd + f, bx * sk, by * sk).rgb, dl); }
   return w; }
-/** krople deszczu i potu (zbliżenie): komórki 6 mm w układzie głowy, losowy środek i promień 0,6–1,7 mm, większe spływają; gKrW krycie, gKrH wysokość [m] */
-float gKrW = 0.0, gKrH = 0.0;
+/** krople deszczu i potu (zbliżenie): komórki 6 mm w układzie głowy, losowy środek i promień 0,6–1,7 mm, większe spływają; gKrW krycie, gKrD pochylenie powierzchni kropli (osie głowy), gKrC przyciemnienie brzegu */
+float gKrW = 0.0, gKrC = 0.0; vec3 gKrD = vec3(0.0);
 void twKrople(vec3 p, float ile) { vec3 q = p / 0.006, i0 = floor(q - 0.5);
   for (int k = 0; k < 8; k++) { vec3 c = i0 + vec3(float(k & 1), float((k >> 1) & 1), float(k >> 2)), h = fract(sin(vec3(dot(c, vec3(127.1, 311.7, 74.7)), dot(c, vec3(269.5, 183.3, 246.1)), dot(c, vec3(113.5, 271.9, 124.6)))) * 43758.5453); if (h.z > ile) continue;
     float r = 0.1 + 0.18 * h.x * h.x; vec3 d = q - c - 0.5 - (h - 0.5) * 0.45; if (d.y > 0.0 && h.x > 0.7) d.y *= 0.4; float l = dot(d, d) / (r * r);
-    if (l < 1.0) { gKrH = max(gKrH, sqrt(1.0 - l) * r * 0.0046); gKrW = max(gKrW, smoothstep(1.0, 0.7, l)); } } }
+    if (l < 1.0) { float kr = smoothstep(1.0, 0.75, l); if (kr >= gKrW) { gKrW = kr; gKrD = d / r * 1.5; gKrC = 0.11 * smoothstep(0.35, 0.95, l) * kr; } } } }
+/** strużki potu: od linii włosów po skroniach, bokach czoła i policzkach — kręta ścieżka 1–1,6 mm zakończona kroplą; co 8 mm w poziomie, część wolna */
+void twStruzki(vec3 p, float ile) { float luk = atan(p.x, p.z + 0.075) * 0.085, k = floor(luk / 0.008); vec3 h = fract(sin(vec3(k * 127.1 + 3.7, k * 269.5 + 1.3, k * 113.5 + 9.1)) * 43758.5453); if (h.x > ile) return;
+  float y0 = 0.075 - 0.03 * h.y, y1 = y0 - 0.02 - 0.085 * h.z, w = 0.0005 + 0.00035 * h.y; if (p.y > y0 || p.y < y1 - 0.0018) return;
+  float x = (fract(luk / 0.008) - 0.5) * 0.008 - sin(p.y * 95.0 + h.y * 6.28) * 0.0009 - sin(p.y * 37.0 + h.z * 6.28) * 0.0012, zw = w * (0.35 + 0.65 * smoothstep(y0, y1, p.y)) * (0.75 + 0.25 * sin(p.y * 410.0 + h.x * 40.0));
+  float l = min(x * x / (zw * zw), (x * x + (p.y - y1) * (p.y - y1) * 0.7) / 0.0000017); if (l < 1.0) { float kr = smoothstep(1.0, 0.7, l) * 0.85; if (kr >= gKrW) { float gl = (p.y - y1) / 0.0013; gKrW = kr; gKrD = vec3(x / zw * 1.2 * sign(max(0.0, p.z + 0.075) + 1e-4), abs(gl) < 1.0 ? gl * 1.1 : 0.0, 0.0); gKrC = 0.05 * kr; } } }
 /** normalna skóry: pory, usta, fałdy powiek + zmarszczki starszej skóry i miny; układ styczny z pochodnych (jak getTangentFrame w three) */
 vec3 twNormalna(vec3 N, vec3 vp) {
   vec2 n = (gTwN.xy * 2.0 - 1.0) * (1.55 * uTwP.w) + (gTwZ.xy * 2.0 - 1.0) * gTwF * 1.7; vec3 q0 = dFdx(vp), q1 = dFdy(vp), a = cross(q1, N), b = cross(N, q0), tx = a * gTwX.x + b * gTwY.x, ty = a * gTwX.y + b * gTwY.y;
@@ -106,7 +112,7 @@ vec3 twNormalna(vec3 N, vec3 vp) {
  *  w świetle rozproszonym niż w połysku. Podmiana wiersza RE_Direct_Physical w lights_physical_pars_fragment. */
 export const GLSL_SWIATLO_SKORY = /* glsl */ `
 #ifdef SKORA_4K
-  { vec3 nR = normalize(mix(gTwNG, geometryNormal, 0.45)); float nl = dot(nR, directLight.direction); vec3 w = vec3(0.15, 0.09, 0.07) * mix(1.0, 0.6, uTwO.y), d = clamp((nl + w) / (1.0 + w), 0.0, 1.0); d *= d * 0.35 + 0.65;
+  { vec3 nR = normalize(mix(gTwNG, geometryNormal, 0.45)); float nl = dot(nR, directLight.direction); vec3 w = vec3(0.125, 0.095, 0.082) * mix(1.0, 0.6, uTwO.y), d = clamp((nl + w) / (1.0 + w), 0.0, 1.0); d *= d * 0.35 + 0.65;
     reflectedLight.directDiffuse += directLight.color * d * BRDF_Lambert(material.diffuseColor) * mix(1.0, gTwAO, 0.45); }
 #else
   reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );
