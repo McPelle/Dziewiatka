@@ -10,12 +10,17 @@ import { ubiorOsoby } from "../ubiorOsob";
 import { postacZUbioru } from "./osoby3d";
 import { morfyMimiki } from "./twarzParametry";
 import { klatkaRig } from "./pilkarzModel";
+import { wDlonZacisnieta } from "./srodkiPirotechniczne3d";
 import { naGlowie, gestZgiety, pochyl, animuj, stworzPostac, type Postac } from "./zawodnik3d";
 import { dopingOsoby, GLSL_SWIATLO_ROZPROSZONE, U_CIEN, type DaneMaterialuKibica } from "./zasoby/kibic3d";
 import { KIBIC_MODEL_INDEKSY } from "./zasoby/kibicModelDane";
 import { dodajCzapkeISzalik } from "../ubiorSztabu3d";
 import { kaptur } from "./zamaskowani3d";
 import { dolKibica, GLSL_WARSTWY, krojCzapki, losMiejsca, progKurtki, U_UBIOR } from "./zasoby/ubiorKibicow";
+
+/** telefon i papierowy kubek w dłoni siedzącego (bez napisów i marek) */
+function rekwizyt(k: "telefon" | "kubek"): THREE.Group { const g = new THREE.Group(), d = (geo: THREE.BufferGeometry, c: string, r: number) => { const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: c, roughness: r })); g.add(m); return m; };
+  if (k === "telefon") { d(new THREE.BoxGeometry(0.074, 0.15, 0.009), "#15171b", 0.35); d(new THREE.PlaneGeometry(0.066, 0.138), "#8fb4d8", 0.2).position.z = 0.0052; } else { d(new THREE.CylinderGeometry(0.041, 0.031, 0.11, 18), "#e9e4d8", 0.8); d(new THREE.CylinderGeometry(0.0415, 0.0385, 0.03, 18), "#8a5a32", 0.8).position.y = -0.005; } g.name = `rekwizyt:${k}`; return g; }
 
 /** od ilu pikseli wzrostu osoba na trybunie jest modelem zawodnika (niżej różnicy nie widać) i ilu najwyżej naraz */
 export const ZBLISKA = { px: 95, osob: 18, osobLekko: 7, wariantow: 18, wariantowLekko: 7 } as const;
@@ -97,11 +102,27 @@ function materialNaTrybunie(m: THREE.Material, d: DaneMaterialuKibica, przygas: 
 
 type Gest = [[number, number, number], [number, number, number]]; // kierunek ramienia i przedramienia (układ osoby: x bok, y góra, z przód)
 /** Pozy siedzących modelu z najbliższego planu — każdy wariant osoby inną (null = z klipu: słucha / ręce skrzyżowane). */
-const SIEDZACE: ({ p?: Gest; l?: Gest; tul?: number } | null)[] = [
-  { p: [[-0.35, -0.8, 0.5], [0.45, 0.55, 0.75]], l: [[0.35, -0.8, 0.5], [-0.45, 0.55, 0.75]], tul: 0.1 } /* telefon */, { p: [[-0.3, -0.75, 0.6], [0.35, 0.95, 0.1]], tul: 0.14 } /* ręka przy brodzie */, null /* ręce skrzyżowane */,
-  { p: [[-0.2, -0.45, 0.85], [0.12, 0.35, 1]] } /* wskazuje przed siebie */, { p: [[-0.4, -0.7, 0.6], [0.55, 0.45, 0.75]], l: [[0.4, -0.7, 0.6], [-0.55, 0.45, 0.75]] } /* klaszcze */, { p: [[-0.45, -0.85, 0.35], [0.1, 0.2, 1]], l: [[0.45, -0.85, 0.35], [-0.05, -0.1, 1]], tul: -0.1 } /* rozparty */,
-  { l: [[0.35, -0.9, 0.1], [-0.15, 0.1, 1]], tul: -0.06 } /* ręka na własnym oparciu */, { p: [[-0.35, -0.75, 0.55], [0.3, 0.7, 0.65]] } /* napój */, null, { p: [[-0.2, -0.65, 0.8], [0.45, -0.35, 0.8]], l: [[0.2, -0.65, 0.8], [-0.45, -0.35, 0.8]], tul: 0.34 } /* pochylony, łokcie na kolanach */,
-  { p: [[-0.8, 0.45, 0.15], [0.55, 0.6, -0.5]], l: [[0.8, 0.45, 0.15], [-0.55, 0.6, -0.5]], tul: -0.12 } /* ręce za głową */, { p: [[-0.3, -0.9, 0.3], [0.5, -0.1, 0.85]], l: [[0.3, -0.9, 0.3], [-0.5, -0.1, 0.85]] } /* splecione dłonie */ ];
+const SIEDZACE: ({ p?: Gest; l?: Gest; tul?: number; rekwizyt?: "telefon" | "kubek" } | null)[] = [
+  { p: [[-0.2, -0.85, 0.45], [0.3, 0.3, 0.95]], l: [[0.3, -0.9, 0.35], [-0.05, -0.25, 1]], tul: 0.1, rekwizyt: "telefon" } /* telefon w jednej ręce, druga na udzie */,
+  { p: [[-0.2, -0.6, 0.85], [0.2, 0.95, 0.15]], l: [[0.2, -0.65, 0.8], [-0.5, -0.1, 0.8]], tul: 0.26 } /* łokieć na kolanie, broda na dłoni */,
+  null /* ręce skrzyżowane */,
+  { p: [[-0.2, -0.45, 0.85], [0.12, 0.35, 1]], l: [[0.35, -0.9, 0.2], [0.05, -0.3, 1]] } /* wskazuje przed siebie */,
+  { p: [[-0.4, -0.7, 0.6], [0.55, 0.6, 0.65]], l: [[0.4, -0.7, 0.6], [-0.55, 0.6, 0.65]] } /* klaszcze */,
+  { p: [[-0.5, -0.85, 0.2], [-0.05, -0.35, 1]], l: [[0.5, -0.85, 0.2], [0.05, -0.35, 1]], tul: -0.12 } /* rozparty, dłonie na udach */,
+  { p: [[-0.55, -0.35, 0.2], [0.5, 0.95, -0.1]], l: [[0.35, -0.9, 0.1], [-0.15, -0.2, 1]] } /* drapie się po karku */,
+  { p: [[-0.4, -0.65, 0.5], [0.5, 0.9, 0.35]], l: [[0.3, -0.9, 0.3], [-0.1, -0.3, 1]], rekwizyt: "kubek" } /* pije */,
+  { p: [[-0.25, -0.75, 0.6], [0.0, -0.45, 0.9]], l: [[0.25, -0.75, 0.6], [0.0, -0.45, 0.9]], tul: 0.12 } /* dłonie na kolanach */,
+  { p: [[-0.2, -0.65, 0.8], [0.3, -0.5, 0.75]], l: [[0.2, -0.65, 0.8], [-0.3, -0.5, 0.75]], tul: 0.34 } /* pochylony, łokcie na udach, dłonie zwisają */,
+  { p: [[-0.85, 0.25, 0.2], [0.85, 0.42, -0.45]], l: [[0.85, 0.25, 0.2], [-0.85, 0.42, -0.45]], tul: -0.12 } /* ręce za głową */,
+  { l: [[0.5, -0.2, 0.5], [-0.35, 0.95, 0.1]], p: [[-0.35, -0.9, 0.25], [0.35, -0.2, 0.9]] } /* poprawia włosy albo okulary */,
+  { p: [[-0.15, -0.95, 0.25], [0.95, -0.05, 0.35]], l: [[0.3, -0.9, 0.3], [-0.05, -0.35, 1]] } /* trzyma się za łokieć drugiej ręki */,
+  { p: [[-0.2, -0.9, 0.4], [0.35, -0.35, 0.85]], l: [[0.2, -0.9, 0.4], [-0.35, -0.35, 0.85]], tul: -0.08 } /* dłonie razem między udami */,
+  { p: [[-0.3, -0.8, 0.5], [0.65, -0.3, 0.7]], l: [[0.35, -0.9, 0.15], [-0.35, 0.05, 0.95]], tul: 0.04 } /* jedna dłoń na drugim kolanie, druga przed sobą */,
+  { p: [[-0.35, 0.35, 0.75], [0.05, 1, 0.2]], l: [[0.3, -0.9, 0.3], [-0.1, -0.3, 1]] } /* pięść w górze */,
+  { p: [[-0.35, -0.95, -0.05], [0.25, -0.6, 0.65]], l: [[0.35, -0.95, -0.05], [-0.25, -0.6, 0.65]], tul: -0.05 } /* ręce w kieszeniach */,
+  { p: [[-0.25, -0.6, 0.75], [0.35, 0.9, 0.15]], l: [[0.25, -0.6, 0.75], [-0.35, 0.9, 0.15]], tul: 0.22 } /* splecione pod brodą */ ];
+/** miny siedzących: skupiony, uśmiechnięty, zdziwiony, zawiedziony, zdenerwowany, znudzony, rozbawiony… — kolejne osoby różne */
+const MINY = [{ radosc: 0.1 }, { skupienie: 0.8 }, { radosc: 0.8 }, { zdziwienie: 0.6 }, { smutek: 0.55 }, { zlosc: 0.35, skupienie: 0.4 }, { radosc: 0.45 }, { zmeczenie: 0.6 }, { radosc: 0.9, krzyk: 0.3 }, { zdziwienie: 0.3, radosc: 0.4 }, { krzyk: 0.45, zlosc: 0.25 }] as const;
 function ustawPoze(p: Postac, poza: Postac["poza"], g?: { p?: Gest; l?: Gest; tul?: number } | null): void { for (let i = 0; i < 12; i++) { p.poza = poza; p.pozaT = 9; animuj(p, 0, 0.09); if (g?.p) gestZgiety(p, 0, g.p[0], g.p[1]); if (g?.l) gestZgiety(p, 1, g.l[0], g.l[1]); if (g?.tul) pochyl(p, g.tul); if (p.rig) { p.rig.ost = performance.now() / 1000 - 0.09; klatkaRig(p.rig); } } /* mikser zwykle rusza przy rysowaniu */ p.g.updateMatrixWorld(true); }
 
 /** Siedzący trzyma stopy pod krzesełkiem: czubek buta najwyżej 0,46 m przed miejscem — dalej wystawały przez oparcie rzędu niżej (na pustym krzesełku
@@ -115,7 +136,7 @@ function cofnijStopy(l: Zapis[]): void {
 /** Mina zapisywanej pozy (te same morfy mimiki co zawodnik): siedzi — spokojnie albo z lekkim uśmiechem, stoi — ożywiony, ręce w górze — okrzyk. Rzeźba
  *  twarzy sportowca (zapadnięte policzki, łuk brwi) przygaszona: u widza dawała jedną, gniewną minę. */
 function mina(p: Postac, nr: number, poza: 0 | 1 | 2 | /* śpiewa */ 3): void {
-  const st = p.twarzM?.parametry.mimika; if (!st) return; const u = [0.1, 0.45, 0.25, 0, 0.6][nr % 5], w = morfyMimiki(st, poza === 0 ? { radosc: u } : poza === 1 ? { radosc: 0.25 + u * 0.5 } : poza === 3 ? { krzyk: 0.5 + 0.12 * (nr % 5), radosc: u * 0.7 } : nr % 2 ? { radosc: 0.8, krzyk: 0.75 } : { krzyk: 0.9, radosc: 0.4 });
+  const st = p.twarzM?.parametry.mimika; if (!st) return; const u = [0.1, 0.45, 0.25, 0, 0.6][nr % 5], w = morfyMimiki(st, poza === 0 ? MINY[(nr * 4) % MINY.length] : poza === 1 ? { radosc: 0.25 + u * 0.5 } : poza === 3 ? { krzyk: 0.5 + 0.12 * (nr % 5), radosc: u * 0.7 } : nr % 2 ? { radosc: 0.8, krzyk: 0.75 } : { krzyk: 0.9, radosc: 0.4 });
   p.g.traverse((x) => { const m = x as THREE.Mesh, d = m.morphTargetDictionary, i = m.morphTargetInfluences; if (!d || !i || m.userData.lod) return; for (const k of Object.keys(w)) if (d[k] !== undefined) i[d[k]] = w[k]; if (d.rzezba !== undefined && m.userData.rzezba0 === undefined) { m.userData.rzezba0 = i[d.rzezba]; i[d.rzezba] *= 0.35; } });
 }
 
@@ -152,8 +173,8 @@ export function zapiszOsobe(p: Postac, nr: number, /** proporcje widza: o ile wi
   const sz = zap.find((x) => x.czesc === "Spodenki")?.z, bs = sz ? new THREE.Box3().setFromBufferAttribute(sz.m.geometry.getAttribute("position") as THREE.BufferAttribute) : null, Ps = sk?.m.geometry.getAttribute("position");
   const wcisk = bs && Ps ? (j: number) => (Math.abs(Ps.getX(j)) > bs.max.x ? 0 : 0.015 * gladko(bs.min.y, bs.min.y + 0.05, Ps.getY(j)) * (1 - gladko(bs.max.y + 0.02, bs.max.y + 0.06, Ps.getY(j)))) : undefined;
   const Pz = sz?.m.geometry.getAttribute("position"), wypchnij = Pz ? (j: number) => -0.012 * (1 - gladko(0.85, 0.95, Pz.getY(j))) : undefined; // nogawki lekko odstają
-  mina(p, nr, 0); ustawPoze(p, nr % 6 === 2 ? "siedziRekeSkrzyz" : "sluchaSiedzi", SIEDZACE[nr % SIEDZACE.length]); let y = 9, zS = 0; { const S = SIEDZISKO, mied = p.rig?.kosci.pelvis ?? p.rig?.korzen.getObjectByName("pelvis"), c = mied ? mied.getWorldPosition(new THREE.Vector3()) : new THREE.Vector3();
-    if (sp) for (const j of sp.uz) { sp.m.getVertexPosition(j, v).applyMatrix4(sp.m.matrixWorld); if (Math.abs(v.z - c.z) < 0.16) y = Math.min(y, v.y); } zS = S.z - c.z * k; const dy = S.y - (y < 5 ? y : c.y - 0.1) * k; for (const x of zap) x.z.poza(k, dy, zS, widz && { glowa: widz.glowa, szer: 0.31, rece: nr % 6 === 2 ? 0.045 : 0, wcisnij: x.czesc === "Skora" ? wcisk : x.czesc === "Spodenki" ? wypchnij : undefined }); cofnijStopy(zap.map((x) => x.z)); }
+  mina(p, nr, 0); ustawPoze(p, SIEDZACE[nr % SIEDZACE.length] === null ? "siedziRekeSkrzyz" : "sluchaSiedzi", SIEDZACE[nr % SIEDZACE.length]); let y = 9, zS = 0; { const S = SIEDZISKO, mied = p.rig?.kosci.pelvis ?? p.rig?.korzen.getObjectByName("pelvis"), c = mied ? mied.getWorldPosition(new THREE.Vector3()) : new THREE.Vector3();
+    if (sp) for (const j of sp.uz) { sp.m.getVertexPosition(j, v).applyMatrix4(sp.m.matrixWorld); if (Math.abs(v.z - c.z) < 0.16) y = Math.min(y, v.y); } zS = S.z - c.z * k; const dy = S.y - (y < 5 ? y : c.y - 0.1) * k; for (const x of zap) x.z.poza(k, dy, zS, widz && { glowa: widz.glowa, szer: 0.31, rece: SIEDZACE[nr % SIEDZACE.length] === null ? 0.045 : 0, wcisnij: x.czesc === "Skora" ? wcisk : x.czesc === "Spodenki" ? wypchnij : undefined }); cofnijStopy(zap.map((x) => x.z)); }
   mina(p, nr, 1); ustawPoze(p, "stoi"); for (const x of zap) x.z.poza(k, STOPY, 0, widz && { glowa: widz.glowa, szer: 0.38, wcisnij: x.czesc === "Skora" ? wcisk : x.czesc === "Spodenki" ? wypchnij : undefined });
   if (widz) { mina(p, nr, 3); ustawPoze(p, "stoi"); for (const x of zap) x.z.poza(k, STOPY, 0, { glowa: widz.glowa, szer: 0.36, wcisnij: x.czesc === "Skora" ? wcisk : undefined }); }
   mina(p, nr, 2); ustawPoze(p, "trzymaSzal"); for (const x of zap) x.z.poza(k, STOPY, 0, widz && { glowa: widz.glowa, szer: 0.38, wcisnij: x.czesc === "Skora" ? wcisk : x.czesc === "Spodenki" ? wypchnij : undefined });
@@ -188,6 +209,7 @@ export function kibiceZBliska(obiekt: THREE.Object3D, rodzic: THREE.Object3D, o:
     if (krojCz === 3) { const cz = p.rig?.korzen.getObjectByName("czapkaZimowa"); if (cz) { const mf = new THREE.MeshStandardMaterial({ color: "#6a5a4b", roughness: 1 }); for (const s of [-1, 1]) { const f = new THREE.Mesh(new THREE.SphereGeometry(0.05, 14, 10).scale(0.42, 1.15, 0.85), mf); f.position.set(s * 0.098, -0.07, 0); f.rotation.z = s * 0.1; f.userData.wszystkieLod = true; cz.add(f); } } } // uszanka: klapy z futerkiem
     if (krojCz >= 0 && (!kob || krojCz === 4)) { const w: THREE.Object3D[] = []; p.g.traverse((x) => { if (x.userData.czesc === "WlosyKarty") w.push(x); }); for (const x of w) x.removeFromParent(); } // krótkie włosy w całości pod czapką (kosmyki przebijały dzianinę)
     if (czesciMa(p, "Stopy") && czesciMa(p, "Spodenki")) dorysujUda(p); // plaża
+    const rek = SIEDZACE[nr % SIEDZACE.length]?.rekwizyt; if (rek) { const ob = rekwizyt(rek); wDlonZacisnieta(p, 0, ob, rek === "kubek" ? 0.06 : 0.09); ob.traverse((x) => { x.userData.wszystkieLod = true; }); }
     const zap = zapiszOsobe(p, nr, { glowa: wiek < 15 ? 0.08 + 0.14 * (1 - gladko(8, 15, wiek)) : 0.08 });
     const macierze = new THREE.InstancedBufferAttribute(new Float32Array(maks * 16), 16), barwa = () => new THREE.InstancedBufferAttribute(new Float32Array(maks * 3), 3), barwy = { gora: barwa(), spodnie: barwa(), buty: barwa() }; for (const a of [macierze, ...Object.values(barwy)]) a.setUsage(THREE.DynamicDrawUsage); const os = new THREE.InstancedBufferAttribute(new Float32Array(maks * 4), 4).setUsage(THREE.DynamicDrawUsage);
     const morfy = new THREE.DataTexture(new Float32Array((POZY + 1) * maks), POZY + 1, maks, THREE.RedFormat, THREE.FloatType); morfy.needsUpdate = true;
