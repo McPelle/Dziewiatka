@@ -64,12 +64,13 @@ import { powitanieSpikera } from "../three/realizm3d/powitanieSpikera"; // 2.1.2
 import { grajMotywPrzedmeczu } from "../hymnPrzedmeczu"; // 2.1.25: motyw przedmeczowy — wspólny z ekranem „Rozpocznij mecz” // 2.1.25: jedna flaga „trwa przedmecz” (lekki plik, bez three.js)
 import { dodajRekwizyty, type Rekwizyty } from "./rekwizytySedziow";
 import { gestStudia, maKlipStudia } from "../three/sedziowie3d";
-import { parametrySedziego3d, zKompletemSedziow } from "../three/strojSedziego3d";
+import { parametryKlubowegoAsystenta3d, parametrySedziego3d, zKompletemSedziow } from "../three/strojSedziego3d";
 import { U_UBIOR, zimaUbioru } from "../three/zasoby/ubiorKibicow";
 /** 2.1.27 (G58): od tej temperatury tłum plaży w samych koszulkach (MODEL; silnik plaży: VI 20–30 °C, VII–VIII 24–36 °C) */
 const LATO_TLUMU = 20;
 import { dobierzStroje } from "../strojeDane";
 import { kolegiumZWoj } from "../../engine/generatorSedziow/stroje";
+import { zespolSedziowski3D } from "../../engine/aiSedziow3d/zespol";
 import { kontaktKlipu, ladujRuchStudio } from "../three/ruchStudio";
 import { podlaczStudio, ustawieniaStudia } from "../three/tv/studio"; // Poprawka w obszarze sceny 3D (właściciel: sesja 4) — studio zrzutów sesji 7
 import { gwizdek as gwizdekDz, startDzwieku, stopDzwieku } from "../dzwiek/zgodnosc";
@@ -518,12 +519,13 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         for (const c of od.ciala.values()) { r.ciala[c.sd]++; if (c.bramkarz) r.bramkarze[c.sd]++; if (postacie.get(c.id)?.g.visible) r.widoczne[c.sd]++; } return r; };
       // —— zespół sędziowski (AI sesji 6: engine/aiSedziow3d) — strój kolegium rozgrywek, gesty IFAB z klipów studia ruchu ——
       void ladujRuchStudio().catch(() => false);
-      const strojS = (() => { try { if (o.stroje?.kompletSedziow) return parametrySedziego3d(o.stroje.kompletSedziow, pogodaW === "snieg"); const kpl = zKompletemSedziow(dobierzStroje(kD, kG, m.moja === "gosc" ? "gosc" : "dom"), s.ligi[m.poziom - 1]?.nazwa ?? "", m.poziom, undefined, false, kolegiumZWoj((kD as { woj?: string }).woj), s.sezon).kompletSedziow; return parametrySedziego3d(kpl, pogodaW === "snieg"); } catch { return { koszulka: "#161616", dodatek: "#e8e8e8", spodenki: "#111111", getry: "#111111" }; } })();
+      const strojS = (() => { try { if (o.stroje?.kompletSedziow) return parametrySedziego3d(o.stroje.kompletSedziow, pogodaW === "snieg"); const kpl = zKompletemSedziow(dobierzStroje(kD, kG, m.moja === "gosc" ? "gosc" : "dom"), s.ligi[m.poziom - 1]?.nazwa ?? "", m.poziom, m.puchar?.nazwa, false, kolegiumZWoj((kD as { woj?: string }).woj), s.sezon).kompletSedziow; return parametrySedziego3d(kpl, pogodaW === "snieg"); } catch { return { koszulka: "#161616", dodatek: "#e8e8e8", spodenki: "#111111", getry: "#111111" }; } })();
       const sedziowie3d = new Map<string, Postac>(), rekwizyty = new Map<string, Rekwizyty>();
       // dźwięk meczu (silnik dzwiek/): start przy pierwszym dotknięciu (wymóg przeglądarek), gwizdek sędziego z intencji AI — raz na (t, rodzaj)
       const gwizdniete = new Set<string>(); let dzwiekStart = false;
       const startDz = () => { if (dzwiekStart) return; if (oRef.current.ukryta) { window.addEventListener("pointerdown", startDz, { once: true }); return; } dzwiekStart = true; try { startDzwieku(Math.min(1, (o.widzowie ?? reg.jakosc.tlum) / 26000)); } catch { /* bez dźwięku */ } };
       window.addEventListener("pointerdown", startDz, { once: true });
+      const klubowiAs = (() => { try { return !HALA && zespolSedziowski3D(s, m).asystenci === "klubowi"; } catch { return false; } })(); // 2.2.0: klasy A–C bez asystentów związkowych — dwaj klubowi w dresach swoich klubów (jak stara scena)
       const dodajSedziego = (id: string) => {
         // 2.1.26 (S5): ubiór sędziego z generatora przez hak (jak opcjeSedziego3d / warstwySedziego starej sceny); bez haka — strój kolegium
         const ks: KontekstSedziego = { id, s, m, lekka, pogoda: pogodaW, data: dataSceny, godz: stu7?.godz ?? o.godz, ...tempDysc, strojS: strojS as Record<string, unknown> };
@@ -533,8 +535,9 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         // (README futsalPlaza, nagrania transmisji): krótki rękaw, gołe nogi (bez lajkr, termo i rękawiczek), bez znaku producenta i naszywki
         // kolegium; kolor koszulki — komplet kolegium jak dotąd (odmienny od obu drużyn i bramkarzy). Po haku ubioru, żeby wygrał.
         const plazaS = (o.dyscyplina as { modelPostaci?: { boso?: true } } | undefined)?.modelPostaci?.boso ? { boso: true, lajkry: undefined, lajkryDlugie: false, termo: undefined, rekawiczki: undefined, dlugiRekaw: false, producent: undefined, naszywka: false } : {};
-        const p = stworzPostac({ ...wyglad3D(undefined, { poziom: m.poziom }), ...strojS, ...opcjeSedziegoZHakow(ks), ...plazaS, nr: 0, seed: [...id].reduce((a, ch) => a + ch.charCodeAt(0) * 13, 977), model: true, lekka } as Parameters<typeof stworzPostac>[0]);
-        wywolajHakiSedziego(p, ks);
+        const klubowy = klubowiAs && (id === "A1" || id === "A2");
+        const p = stworzPostac({ ...wyglad3D(undefined, { poziom: m.poziom }), ...(klubowy ? { ...parametryKlubowegoAsystenta3d(barwyKlubu(id === "A1" ? kD.nazwa : kG.nazwa)[0]), rola: "inna" } : { ...strojS, ...opcjeSedziegoZHakow(ks) }), ...plazaS, nr: 0, seed: [...id].reduce((a, ch) => a + ch.charCodeAt(0) * 13, 977), model: true, lekka } as Parameters<typeof stworzPostac>[0]);
+        if (!klubowy) wywolajHakiSedziego(p, ks);
         cienPostaci(p.g);
         if (p.rig) { const inr = new InercjaPozy(); p.rig.poMikserze = (r) => { inr.krok(r.kosci, od.t); if (!((p.g.userData.lodAkt ?? 0) > 0)) korygujRece(r.kosci, r.korzen); }; } // G4.25: wygładzanie inercyjne przejść na każdym LOD (kamera TV = LOD 1/2); korekta rąk tylko z bliska
         rekwizyty.set(id, dodajRekwizyty(p.g, p.rig, id));
