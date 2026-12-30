@@ -81,7 +81,7 @@ function symuluj(scNazwa: string): Wynik {
     if (JSON.stringify(t) !== JSON.stringify(t2)) bledy.push(`tekst niedeterministyczny: ${t.naglowek}`);
     if (/undefined|NaN|\[object|\$\{/.test(cal)) bledy.push(`dziura w tekście: ${cal}`);
     if (PRAWDZIWE_MARKI.test(cal.replace(/PKO BP|Betclic|KEEZA|Keeza|TEXOM|Unisport|R-GOL\.com|Decathlon|JAKO|InterHall|Superscore|Eurokan|Eurotech|Majer|Instal Max|MAGIC SPORT|Football World/g, ""))) bledy.push(`prawdziwa marka w tekście: ${cal}`);
-    if (ZAKAZANE_MEDIA.test(cal)) bledy.push(`prawdziwe medium: ${cal}`);
+    if (ZAKAZANE_MEDIA.test(cal.replace(/KTS Weszł\S+/g, "KTS"))) bledy.push(`prawdziwe medium: ${cal}`);
     kronika.push(`[${t.kiedy}] ${t.ikona} ${t.naglowek} — ${t.lead} (${t.medium})`);
   }
   for (const z of e.zmiany) if ((z.r === "sponsorLigi" || z.r === "sponsorKlubu") && PRAWDZIWE_MARKI.test(z.t.split("→")[1] ?? "")) bledy.push(`prawdziwa marka jako nowy sponsor: ${z.t}`);
@@ -92,8 +92,11 @@ function symuluj(scNazwa: string): Wynik {
   if (JSON.stringify(NAZWY_EPOKI) !== przed) bledy.push("zapis/wczytanie: nazwy handlowe lig nie odtworzyły się identycznie");
   // stabilność
   const koniec = { kluby: Object.keys(s.kluby).length, wPir: wPir(), rozmiary: s.ligi.map((l) => l.kluby.length), zawodnicy: Object.keys(s.zawodnicy).length };
-  if (Math.abs(koniec.wPir - start.wPir) > Math.max(6, start.wPir * 0.06)) bledy.push(`liczba klubów w piramidzie rozjechała się: ${start.wPir} → ${koniec.wPir}`);
-  s.ligi.forEach((l, i) => { const a = start.rozmiary[i], b = koniec.rozmiary[i]; if (i < 5 ? a !== b : Math.abs(a - b) > 4) bledy.push(`${l.nazwa}: liczebność ${a} → ${b}`); });
+  // reforma ZPN z nowym szczeblem (Podkarpacie: V liga od 2027/28) — wzorcem są rozmiary po reformie (s.rozmiaryStart), dalej ta sama tolerancja
+  const wzor = s.ligi.length > start.rozmiary.length && s.rozmiaryStart?.length === s.ligi.length ? { wPir: s.rozmiaryStart.reduce((a, b) => a + b, 0), rozmiary: s.rozmiaryStart } : start;
+  if (s.ligi.length !== wzor.rozmiary.length) bledy.push(`liczba szczebli: ${wzor.rozmiary.length} → ${s.ligi.length}`);
+  if (Math.abs(koniec.wPir - wzor.wPir) > Math.max(6, wzor.wPir * 0.06)) bledy.push(`liczba klubów w piramidzie rozjechała się: ${wzor.wPir} → ${koniec.wPir}`);
+  s.ligi.forEach((l, i) => { const a = wzor.rozmiary[i], b = koniec.rozmiary[i]; if (i < 5 ? a !== b : Math.abs(a - b) > 4) bledy.push(`${l.nazwa}: liczebność ${a} → ${b}`); });
   if (koniec.zawodnicy > start.zawodnicy * 1.6) bledy.push(`liczba zawodników puchnie: ${start.zawodnicy} → ${koniec.zawodnicy}`);
   const przyklady: Record<string, string[]> = {};
   for (const z of e.zmiany) { (przyklady[z.r] ??= []); if (przyklady[z.r].length < 8) przyklady[z.r].push(`${z.s}: ${z.t}`); }
@@ -130,7 +133,7 @@ function opis(w: Wynik): string {
 
 async function main() {
   // tryb dziecka: jedna ścieżka → JSON
-  if (jsonOut) { const w = symuluj(sciezki[0].nazwa); writeFileSync(jsonOut, JSON.stringify(w)); return; }
+  if (jsonOut) { const w = symuluj(sciezki[0].nazwa); writeFileSync(jsonOut, JSON.stringify(w)); for (const b of w.bledy) console.log(`❌ ${b}`); if (w.bledy.length) process.exitCode = 1; return; } // błąd jednej ścieżki = czerwony kod wyjścia
   const t0 = Date.now();
   let wyniki: Wynik[] = [];
   if (rown <= 1 || sciezki.length === 1) wyniki = sciezki.map((sc) => { const w = symuluj(sc.nazwa); console.log(opis(w)); return w; });

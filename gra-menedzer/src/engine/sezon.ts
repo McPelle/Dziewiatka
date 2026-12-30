@@ -3019,6 +3019,25 @@ function nowySezonWlasciwy(s: StanGry, ostatniDzien?: Date) {
     const wymuszone = (bz?.wymuszonySpadek ?? []).map((id) => kandydaci.includes(id) ? id : [...kandydaci].reverse().find((x) => !spadaja.includes(x) && x !== s.mojKlub)).filter((x): x is string => !!x);
     if (bz) bz.wymuszonySpadek = wymuszone;
     for (const id of wymuszone) if (!spadaja.includes(id)) { const zw = spadaja.find((x) => !(bz?.wymuszonySpadek ?? []).includes(x)); spadaja = [...spadaja.filter((x) => x !== zw), id]; }
+    // 2.1.28: liczebność lig centralnych i III ligi stała także wtedy, gdy zabraknie mistrzów pozostałych grup (po kilkunastu sezonach
+    // wszystkie kluby z danych grają już w piramidzie — 2. Liga topniała 18 → 4) albo liga wyżej oddała inną liczbę drużyn niż zwykle
+    // (18 → 19). Wolne miejsce zajmuje najwyżej sklasyfikowana drużyna ligi niżej (najpierw z licencją), nadmiar spada z dołu tabeli.
+    if (i <= 3) {
+      spadaja = spadaja.filter((id) => !wGore[i].includes(id)); // kto awansował wyżej, nie spada
+      const zostaje = new Set([...nowe[i].filter((id) => !spadaja.includes(id)), ...awansuja, ...wirtualni]);
+      let brak = (s.rozmiaryStart?.[i] ?? gorna.length) - zostaje.size;
+      if (brak > 0) {
+        const chetni = dolnaE.filter((x) => !awansuja.includes(x) && !zostaje.has(x)), zLic = chetni.filter((x) => !brakLicencjiNaAwansKlubu(s, x));
+        const wchodza = [...zLic, ...chetni.filter((x) => x !== s.mojKlub && !zLic.includes(x))].slice(0, Math.min(brak, Math.max(0, dolnaE.length - awansuja.length - 2)));
+        dodatkoweAwanse = [...dodatkoweAwanse, ...wchodza]; awansuja = [...awansuja, ...wchodza]; wGore[i + 1] = awansuja;
+        if (wchodza.includes(s.mojKlub)) wiadomosc(s, `🎉 Awans z ${dolna.indexOf(s.mojKlub) + 1}. miejsca — piętro wyżej (${s.ligi[i].nazwa}) zwolniło się miejsce.`);
+      }
+      for (const id of [...kandydaci].reverse()) {
+        if (brak >= 0) break;
+        if (id === s.mojKlub || spadaja.includes(id)) continue;
+        spadaja = [...spadaja, id]; brak++;
+      }
+    }
     if (s.mojKlub && awansBaraz.includes(s.mojKlub)) wiadomosc(s, "🎉 Awans przez baraże!");
     if (s.mojKlub && spadekBaraz.includes(s.mojKlub)) wiadomosc(s, "💔 Spadek po przegranym barażu o utrzymanie.");
     // generatorAwansowSpadkow: awans spoza strefy regulaminowej (rezerwy wyżej w tabeli, uzupełnienie wolnych miejsc) — rejestr
