@@ -9,6 +9,7 @@ import { postacOsoby } from "../../src/ui/three/osoby3d";
 import { rekiFotoreportera } from "../../src/ui/three/otoczenieMeczu/sceneria3d";
 import { opcjeModeluUbioru, warstwyPoUtworzeniu } from "../../src/ui/ubior3d";
 import { ubiorZawodnika } from "../../src/engine/generatorUbioru";
+import { budowaOsoby } from "../../src/engine/budowa";
 import { opcjePostaciSztabu, ubierzSztab, ubiorSztabuZBarw } from "../../src/ui/ubiorSztabu3d";
 
 const par = new URLSearchParams(location.search), W = +(par.get("w") ?? 1900), H = +(par.get("h") ?? 560), TEMP = +(par.get("temp") ?? 14), OD = +(par.get("od") ?? 0), LOD = par.get("lod");
@@ -35,6 +36,11 @@ const OSOBY: Os[] = [
   ["bramkarz", () => zUbiorem({ model: true, ...LK, rola: "bramkarz", seed: 11, dna: dna(10), osoba: "br", koszulka: "#1fa84a", dodatek: "#0d3b1c", wzor: "jednolity", spodenki: "#101418", getry: "#1fa84a", nr: 1, nazwisko: "Nowak", twarzOs: tw(10, 28, "bramkarz") }, "bramkarz")],
   ["prewencja", () => postacOsoby("policjant", "pr1", { temp: TEMP, tarcze: true }, { ...LK, dna: dna(11), seed: 12, twarzOs: tw(11, 31, "sztab", "M") as never })],
 ];
+/** --sylwetki 1: ta sama twarz i strój, różny wzrost i waga (OD55) — podpis pod każdą osobą */
+const SYLW: [string, number, number, "zawodnik" | "trener" | "kibic"][] = [["bardzo lekki", 170, 58, "zawodnik"], ["niski, krępy", 170, 78, "zawodnik"], ["przeciętny", 180, 75, "zawodnik"], ["umięśniony", 184, 88, "zawodnik"], ["wysoki, lekki", 197, 79, "zawodnik"], ["wysoki, ciężki", 196, 99, "zawodnik"], ["trener", 180, 98, "trener"], ["kibic", 176, 112, "kibic"]];
+if (par.get("sylwetki")) OSOBY.splice(0, OSOBY.length, ...SYLW.map(([o, w, k, r], i): Os => [`${o} · ${w} cm, ${k} kg`, () => { const d = dna(20 + i), b = budowaOsoby({ id: `sy${i}`, dna: d, wzrost: w, waga: k }, r, { wiek: r === "zawodnik" ? 25 : 50 }), st = { model: true, ...LK, seed: 20 + i, dna: d, osoba: `sy${i}`, budowa: b, koszulka: B[0], dodatek: B[1], wzor: "jednolity", spodenki: "#ffffff", getry: B[0], nr: r === "zawodnik" ? 2 + i : 0, twarzOs: { ...tw(20 + i, r === "zawodnik" ? 25 : 50, r, "M") } };
+  if (r === "zawodnik") return zUbiorem({ ...st, rola: "zawodnik" }, "pole"); if (r === "kibic") return postacOsoby("kibic", "ki2", { temp: TEMP, barwy: B }, { dna: d, seed: 20 + i, budowa: b, twarzOs: tw(20 + i, 50, "kibic", "M") as never } as never); const ub = ubiorSztabuZBarw(1, B, { baza: B[0], dodatek: B[1] }, "trener", "t", TEMP), p = stworzPostac({ ...st, cywil: true, rola: "trener", nr: 0, ...opcjePostaciSztabu(ub) } as never); ubierzSztab(p, ub); return p; }]));
+
 async function start() {
   document.body.style.cssText = "margin:0;background:#20242b;color:#e8edf4;font:600 14px system-ui"; if (!(await ladujModelPilkarza())) throw new Error("model postaci się nie wczytał");
   const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 0.9; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;

@@ -48,3 +48,11 @@ Krótko: jak to wygląda naprawdę, zanim powstanie w grze. Własne słowa, bez 
 - **Piasek:** co najmniej 40 cm, przesiany, bez kamyków. [FIFA o plaży](https://inside.fifa.com/news/brief-guide-to-beach-soccer-rules). Dołek po stopie 3–5 cm z wałem dookoła, świeże dno ciemniejsze, bo spod wierzchu wychodzi wilgotny piasek (?).
 - **Parkiet:** pot zmniejsza przyczepność, więc **mokre miejsca wyciera się od razu ręcznikiem albo mopem**. [Parkiet w meczu](https://www.hoopsking.com/how-to-clean-a-gym-floor), [mopy do potu](https://h2igroup.com/products/sweat-mops/); gumowe podeszwy zostawiają osad i smugi: [podłogi sportowe](https://www.kaercher.com/us/en/commercial/know-how/cleaning-sports-facilities-c5535).
 - **W grze:** `ui/three/zywaNawierzchnia/` — jedna mapa śladów na całe boisko (bez losowania, z dziennikiem dla powtórek), cząstki liczone z czasu meczu, odciski kołków w układzie podeszwy tej pary; podgląd `scripts/grafika4k/nawierzchnia3d.ts`, test `scripts/grafika4k/nawierzchnia.ts`.
+
+## Sylwetka: wzrost i waga (OD55, barki, proporcje głowy)
+- Dane: ANSUR II (4082 mężczyzn, 1986 kobiet, publiczne: https://www.openlab.psu.edu/datasets/ansur2/) — z nich własne wzory „miara = M · (wzrost/180)^a · (waga/75)^b” w `src/engine/miaryCiala.ts`; rozrzut osobniczy 3–7%.
+- Mężczyzna 180 cm / 75 kg: barki 48,5 cm, klatka 98, biodra 33 (szerokość), udo pod pośladkiem 57, łydka 37, szyja 38, głowa 15,2 × 19,9 cm. Barki rosną z wagą (waga^0,36), prawie nie ze wzrostem — wysoki i lekki ma je wąskie.
+- Piłkarze Serie A (n = 184, https://pmc.ncbi.nlm.nih.gov/articles/PMC10975034/): 183,9 cm, 79,2 kg, pas 75,9, biodra 93,4, udo 54,8, łydka 37,5, ramię 29,0 (napięte 32,5) — przy tej samej wadze węższy pas i smuklejsze ramiona.
+- Model przed poprawką (184 cm / 79 kg): barki 57,4 cm (+17%), ramię 37,2 (+24%), szerokość bioder 40,2 (+22%), stawy biodrowe 24 cm od siebie (u człowieka ok. 17). Po: wszystko w granicach kilku procent.
+- Dłoń w staniu wisi 1–4 cm od uda; kąt ramienia zależy od szerokości bioder i barków. (?)
+- Sprawdzian: `npx tsx scripts/grafika4k/miary.ts`; arkusz: `node scripts/grafika4k/arkusz3d.mjs osoby <plik> --sylwetki 1`.
