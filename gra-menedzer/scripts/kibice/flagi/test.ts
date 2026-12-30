@@ -9,7 +9,7 @@ import { SCIEZKI } from "../../../src/data/sciezki";
 import { polaFlagi, kolorNapisu } from "../../../src/ui/flagaRysunek";
 
 const ZAKAZANE = /\b(88|1488|ss|ns|white|aryan|jude|juden|żyd|zyd|jew|ciot|pedał|pedal|lgbt|antifa|acab|hwdp|1312|jeb|kurw|chuj|huj|pizd|pierdol|fuck|cwel|kutas|zabij|śmierć|smierc|kill|banderow|wołyń|smoleńsk|katyń|wyklęt|niepodleg|marsz|ojczyzn|swastyk|policj|pamięci|\[\*\]|tusk|kaczyń|sejm|islam|murzyn|cygan)\b/i;
-const UKLADY = new Set(["gladka", "pasy_poziom", "pasy_pion", "obszycie", "ramka", "pol_pion", "ukos", "krzyz", "szachownica"]);
+const UKLADY = new Set(["gladka", "pasy_poziom", "pasy_pion", "obszycie", "ramka", "pol_pion", "ukos", "krzyz", "szachownica", "pol_ukos", "krzyz_ukos"]);
 const KSZ = new Set(["plot", "sektorowka", "transparent", "kij"]);
 const HEX = /^#[0-9a-f]{6}$/i;
 
@@ -37,7 +37,7 @@ const HEX = /^#[0-9a-f]{6}$/i;
     }
     // w grze: prawdziwe flagi, żadnych wymyślonych dzielnic / fanklubów z okolicy
     const k = { nazwa: n, miasto: kluby.get(n)?.miasto ?? "", poziom: kluby.get(n)?.poziom ?? 5, renoma: 0.5 } as any;
-    const kt = kulturaTrybun({} as any, k), kt2 = kulturaTrybun({} as any, k);
+    const kt = kulturaTrybun({ kluby: {} } as any, k), kt2 = kulturaTrybun({ kluby: {} } as any, k);
     if (JSON.stringify(kt) !== JSON.stringify(kt2)) bledy.push(`${n}: niedeterministyczne`);
     if (!kt.realne) bledy.push(`${n}: kulturaTrybun bez realne`);
     const realne = new Set(fl.map((f) => f.t));
@@ -47,13 +47,19 @@ const HEX = /^#[0-9a-f]{6}$/i;
   }
   // rezerwy dziedziczą
   let rez = 0;
-  for (const [n, k] of kluby) { const p = pierwszaDruzyna(n); if (p && FLAGI_KIBICOW[p]) { rez++; const kt = kulturaTrybun({} as any, { nazwa: n, miasto: k.miasto, poziom: k.poziom, renoma: 0.5 } as any); if (!kt.flagi.some((f) => f.tekst === FLAGI_KIBICOW[p][0].t)) bledy.push(`${n}: rezerwa nie dziedziczy flag ${p}`); } }
+  for (const [n, k] of kluby) { const p = pierwszaDruzyna(n); if (p && FLAGI_KIBICOW[p]) { rez++; const kt = kulturaTrybun({ kluby: {} } as any, { nazwa: n, miasto: k.miasto, poziom: k.poziom, renoma: 0.5 } as any); if (!kt.flagi.some((f) => f.tekst === FLAGI_KIBICOW[p][0].t)) bledy.push(`${n}: rezerwa nie dziedziczy flag ${p}`); } }
   console.log(`klubów z prawdziwymi flagami: ${Object.keys(FLAGI_KIBICOW).length}, flag: ${flag}, z wyglądem odczytanym ze zdjęć: ${zObr}, rezerw dziedziczących: ${rez}`);
   for (const n of (process.argv[2] ?? "").split(";").filter(Boolean)) {
-    const k = kluby.get(n); const kt = kulturaTrybun({} as any, { nazwa: n, miasto: k?.miasto ?? "", poziom: k?.poziom ?? 5, renoma: 0.5 } as any);
+    const k = kluby.get(n); const kt = kulturaTrybun({ kluby: {} } as any, { nazwa: n, miasto: k?.miasto ?? "", poziom: k?.poziom ?? 5, renoma: 0.5 } as any);
     console.log(`\n${n} (poziom ${k?.poziom}) — ${kt.mlyn}${kt.realne ? ", prawdziwe" : ""}:`);
     for (const f of kt.flagi) console.log(`  [${f.typ}] ${f.tekst}${f.wyglad ? `  ${f.wyglad.u} ${f.wyglad.k.join("/")}${f.wyglad.n ? " napis " + f.wyglad.n : ""}${f.wyglad.ks ? " " + f.wyglad.ks : ""}${f.wyglad.sym ? " +" + f.wyglad.sym : ""}` : ""}`);
   }
+  // 2.2.0 FL1: nic zmyślonego — każda flaga ma źródło albo jest płótnem z nazwą klubu / flagą zgody; główna flaga grupy pierwsza na każdym meczu; licznik wg szczebla i stanu
+  { const L: Record<number, { kl: number; fl: number; z: number; n: number; m: number }> = {}; let bezGl = 0; for (const [n, k] of kluby) { const kt = kulturaTrybun({ kluby: {} } as any, { nazwa: n, miasto: k.miasto, poziom: k.poziom, renoma: 0.5 } as any), w = (L[k.poziom] ??= { kl: 0, fl: 0, z: 0, n: 0, m: 0 }); w.kl++;
+    for (const f of kt.flagi) { if (f.typ === "zgoda") continue; w.fl++; if (f.wyglad?.st) w.z++; else if (f.realna) w.n++; else { w.m++; if (f.typ !== "klub" || ![n.toUpperCase(), (k.miasto ?? "").toUpperCase()].includes(f.tekst) && !n.toUpperCase().includes(f.tekst)) bledy.push(`${n}: napis bez źródła „${f.tekst}”`); } }
+    const gl = FLAGI_KIBICOW[n]?.find((f) => f.typ === "ekipa") ?? FLAGI_KIBICOW[n]?.[0]; if (gl && !kt.flagi.slice(0, 8).some((f) => f.tekst === gl.t)) { bezGl++; bledy.push(`${n}: główna flaga „${gl.t}” nie wisi na każdym meczu`); }
+    if (!kt.realne && kt.flagi.filter((f) => f.typ !== "zgoda").length > (k.poziom >= 9 ? 2 : 3)) bledy.push(`${n}: za dużo płócien bez źródła`); }
+    console.log("szczebel: kluby / flagi / ze zdjęcia / nazwa pewna, wygląd niepewny / płótno klubu (model)"); for (const [p, w] of Object.entries(L)) console.log(`  ${p}: ${w.kl} / ${w.fl} / ${w.z} / ${w.n} / ${w.m}`); }
   console.log(bledy.length ? `\nBŁĘDY (${bledy.length}):\n` + bledy.slice(0, 60).join("\n") : "\nOK — brak błędów");
   process.exit(bledy.length ? 1 : 0);
 })();

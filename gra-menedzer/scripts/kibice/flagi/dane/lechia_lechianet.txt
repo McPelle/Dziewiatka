@@ -1,0 +1,34 @@
+# Lechia Gdańsk — flagi odczytane ze zdjęć katalogu https://lechia.net/kibice/l-t-m/flagi (odczyt 30.12.2026; zdjęcia z katalogu numerowanego flag, nr = numer w katalogu)
+# Pominięte: podobizny osób, hasła o rywalach, polityka, motywy z horrorów. V zielony. Lew, herby miast i postacie nierysowane.
+nr_42;LECHIA GDAŃSK;klub;V,C,V;Z;pasy_poziom;8;;S6;;;
+nr_297;PRUSZCZ GDAŃSKI;fanklub;B,C,V;B;pasy_poziom;5;;S7;NASZE SERCA BIJĄ TYLKO DLA LECHII;;
+nr_306;NOWE;fanklub;V,B,V;C;pasy_poziom;1.8;pedzel;S2;;;
+nr_305;FC MAŁOPOLSKA;fanklub;B,V;C;szachownica;1.5;;S0;;ON TOUR;B
+nr_304;KARTUSKA LECHIA;fanklub;C;V;gladka;7;gotyk;;;;B
+nr_302;IŁAWA;fanklub;B,V;C;pol_pion;2.9;;L;;;B
+nr_301;GDYNIA;fanklub;V;B;gladka;4;pedzel;;;LECHIA NASZYM KLUBEM;
+fc_lg;FC LG;grupa;B,V;V;krzyz;1.7;;;;;B
+nr_298;ZASPA;dzielnica;C;B;gladka;3.6;pedzel;;NIE MÓWI BASTA BIAŁA...;;
+nr_307;ORUNIA;dzielnica;V;B;gladka;5.6;gotyk;;;;
+nr_300;Chełm;dzielnica;B,C,B;B;pasy_poziom;2.9;gotyk;L;W ŚWIECIE BARANÓW JESTEŚMY WILKAMI;;
+nr_299;LECHIA;dzielnica;C;B;gladka;1.35;pedzel;;NADMORSKA DZIELNICA;;
+nr_295;RODACY PAMIĘTAJĄ;fanklub;B,R;C;pasy_poziom;4.6;;L;BIAŁO-ZIELONA EMIGRACJA;;B
+nr_292;L G;dzielnica;B,V;V;ramka;1.55;;;;ŻABIANKA;C
+nr_291;Lechia Gdańsk;klub;V;B;gladka;6;gotyk;S6;;;
+nr_289;CHWM;grupa;C;B;gladka;3.6;gotyk;;;;
+nr_286;ULTRAS LECHIA;grupa;V;B;gladka;1.6;gotyk;S0;;TRADYCJA NAS ZOBOWIĄZUJE;C
+nr_287;LGFT TCZEW;fanklub;B,R;C;pasy_poziom;3.6;;;;;B
+nr_284;LECHIA;klub;B;V;gladka;2.4;;;1903 1945 2001;;
+nr_282;ULTRAS LECHIA;grupa;C;B;gladka;7;;;;;
+nr_281;OSLO;fanklub;B,R;R;pasy_poziom;2;;;GDAŃSK POLSKA;;B
+nr_280;LECHIA GDAŃSK;fanklub;V;B;gladka;4.4;;L;;FAN CLUB ENGLAND;
+nr_278;KOŚCIERZYNA;fanklub;V,B;B;szachownica;1.5;;S0;;KOŚCIERSCY LECHIŚCI ON TOUR;V
+nr_275;WYCHOWANI NA TRAUGUTTA;haslo;V;Z;gladka;11;;;;;
+nr_274;LECHIA GDAŃSK ROCZNIK 2004;grupa;B,V;C;szachownica;2.4;;;MŁODE LWY;NASZA SIŁA WAS PRZYCIĄGA!;B
+nr_273;LECHIA;klub;B,R;R;pasy_poziom;2.2;;;;;B
+nr_272;PRUSZCZ;fanklub;B,V;B;pasy_poziom;2.8;;;NASZE SERCA BIJĄ;;C
+nr_271;LECHIA GDAŃSK;dzielnica;V;B;gladka;7;;S6;;SIEDLCE;C
+nr_266;MAZURY = LECHIA;fanklub;V,B,V;V;pasy_poziom;3.4;;S0;;BIAŁA PISKA;
+nr_267;LECHIA GDAŃSK;dzielnica;V;B;gladka;7;;S6;PIERWSZA LINIA ALBO ŻADNA;SEKCJA OSOWA;C
+nr_269;1945;klub;V,B,V;V;pasy_pion;0.72;;S0;;;
+nr_260;STAROGARDZIANIE;fanklub;V;B;gladka;6.4;gotyk;;;LECHIA GDAŃSK;

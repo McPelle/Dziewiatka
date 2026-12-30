@@ -3,7 +3,7 @@
 // Dane: engine/flagi.ts → Flaga.wyglad (prawdziwe flagi ze scripts/kibice/flagi) albo tło + obszycie w barwach klubu.
 import type { Flaga, WygladFlagi } from "../engine/flagi";
 
-export interface Pole { x: number; y: number; w: number; h: number; kolor: string; ksztalt?: "prost" | "ukos" | "krzyz" }
+export interface Pole { x: number; y: number; w: number; h: number; kolor: string; ksztalt?: "prost" | "ukos" | "krzyz" | "pol_ukos" | "krzyz_ukos" }
 /** Proporcje (szer./wys.) wg kształtu: płot 4:1, transparent 6:1, sektorówka 3:2, kij 3:2. */
 // Fonty napisów (OFL, src/ui/zasoby/fontyFlag.ts) — wczytywane leniwie przy pierwszej fladze z krojem gotyk/pędzel/skrypt;
 // po wczytaniu rysunki czekające (tekstury 3D) są odświeżane przez naFontyFlag.
@@ -23,7 +23,7 @@ export function wczytajFontyFlag(): Promise<void> {
 /** Odrysuj po wczytaniu fontów (tylko gdy flaga ma krój i fonty jeszcze nie są gotowe). */
 export function naFontyFlag(f: Pick<Flaga, "wyglad">, cb: () => void) { if (f.wyglad?.font && !fontyGotowe) { czekajace.push(cb); void wczytajFontyFlag(); } }
 export const rodzinaFontu = (font?: string) => (font ? RODZINA[font] : undefined);
-export const proporcjaFlagi = (f: Pick<Flaga, "wyglad">) => ({ plot: 4, transparent: 6, sektorowka: 1.5, kij: 1.5 })[f.wyglad?.ks ?? "plot"];
+export const proporcjaFlagi = (f: Pick<Flaga, "wyglad">) => f.wyglad?.pr ?? ({ plot: 4, transparent: 6, sektorowka: 1.5, kij: 1.5 })[f.wyglad?.ks ?? "plot"];
 
 /** Wygląd z danych albo domyślny (tło kolory[0], obszycie kolory[1], połowa w barwach zgody). */
 export function wygladFlagi(f: Flaga): WygladFlagi {
@@ -43,6 +43,8 @@ export function polaFlagi(w: WygladFlagi): Pole[] {
     case "ramka": return [P(0, 0, 1, 1, b), P(0.04, 0.12, 0.92, 0.76, a)];
     case "szachownica": { const o: Pole[] = []; for (let x = 0; x < 8; x++) for (let y = 0; y < 2; y++) o.push(P(x / 8, y / 2, 1 / 8, 1 / 2, (x + y) % 2 ? b : a)); return o; }
     case "ukos": return [P(0, 0, 1, 1, a), { ...P(0, 0, 1, 1, b), ksztalt: "ukos" }];
+    case "pol_ukos": return [P(0, 0, 1, 1, a), { ...P(0, 0, 1, 1, b), ksztalt: "pol_ukos" }];
+    case "krzyz_ukos": return [P(0, 0, 1, 1, a), { ...P(0, 0, 1, 1, b), ksztalt: "krzyz_ukos" }];
     case "krzyz": return [P(0, 0, 1, 1, a), { ...P(0, 0, 1, 1, b), ksztalt: "krzyz" }];
     case "obszycie": default: return [P(0, 0, 1, 1, a), P(0, 0, 1, 0.17, b), P(0, 0.83, 1, 0.17, b)];
   }
@@ -70,9 +72,27 @@ function symbol(g: CanvasRenderingContext2D, sym: string, cx: number, cy: number
   g.restore();
 }
 
+/** Flaga odczytana ze zdjęcia (wyglad.st = „z”): pola, napis w kroju i miejscu jak na zdjęciu, herb klubu z lewej, z prawej albo między literami, małe napisy u góry i u dołu. */
+export function rysujFlageZeZdjecia(g: CanvasRenderingContext2D, f: Flaga, W: number, H: number, herb?: HTMLImageElement | null) {
+  const w = wygladFlagi(f), k = w.k, n = kolorNapisu(w), rodz = rodzinaFontu(w.font); if (rodz && !fontyGotowe) void wczytajFontyFlag(); const kr = (px: number, m = false) => (rodz && !m ? `${px}px "${rodz}", Arial, sans-serif` : `900 ${px}px Arial, sans-serif`);
+  if (w.u === "ramka") { const b = H * 0.07; g.fillStyle = k[1] ?? k[0]; g.fillRect(0, 0, W, H); g.fillStyle = k[0]; g.fillRect(b, b, W - 2 * b, H - 2 * b); } else for (const p of polaFlagi(w)) { g.fillStyle = p.kolor; g.beginPath(); if (p.ksztalt === "pol_ukos") { g.moveTo(W, 0); g.lineTo(W, H); g.lineTo(0, H); g.fill(); } else if (p.ksztalt === "krzyz_ukos") { const b = H * 0.13; g.moveTo(0, 0); g.lineTo(b * 1.6, 0); g.lineTo(W, H - b); g.lineTo(W, H); g.lineTo(W - b * 1.6, H); g.lineTo(0, b); g.fill(); g.beginPath(); g.moveTo(W, 0); g.lineTo(W, b); g.lineTo(b * 1.6, H); g.lineTo(0, H); g.lineTo(0, H - b); g.lineTo(W - b * 1.6, 0); g.fill(); } else if (p.ksztalt === "krzyz") { g.fillRect(0, H * 0.32, W, H * 0.36); g.fillRect(W * 0.4, 0, W * 0.2, H); } else if (p.ksztalt === "ukos") { g.moveTo(W * 0.15, 0); g.lineTo(W * 0.35, 0); g.lineTo(W * 0.85, H); g.lineTo(W * 0.65, H); g.fill(); } else g.fillRect(p.x * W, p.y * H, p.w * W + 1, p.h * H + 1); }
+  const pasek = (y: number) => { const p = polaFlagi(w).filter((q) => !q.ksztalt && q.x <= 0.5 && q.x + q.w >= 0.5 && q.y <= y && q.y + q.h >= y).pop(); return p?.kolor ?? k[0]; }, kontr = (t: string) => (Math.abs(jasnosc(n) - jasnosc(t)) > 0.3 ? n : jasnosc(t) > 0.55 ? (k.find((c) => jasnosc(c) < 0.45) ?? "#111111") : "#ffffff");
+  g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round"; const ram = w.u === "ramka" ? 0.1 : 0.03, mal = H * (W / H > 4 ? 0.15 : 0.13), maly = (t: string, y: number) => { let px = mal; g.font = kr(px, true); const sz = g.measureText(t).width; if (sz > W * 0.86) px *= (W * 0.86) / sz; g.font = kr(px, true); const kt = w.u === "ramka" ? kontr(k[0]) : kontr(pasek(y / H)); g.fillStyle = kt; if (/^(pol_|krzyz|szach|pasy_pion)/.test(w.u)) { g.strokeStyle = jasnosc(kt) > 0.55 ? "#15151a" : "#ffffff"; g.lineWidth = px * 0.28; g.strokeText(t, W / 2, y); } g.fillText(t, W / 2, y); };
+  const y0 = H * ram + (w.g ? mal * 1.25 : 0), y1 = H * (1 - ram) - (w.d ? mal * 1.25 : 0); if (w.g) maly(w.g, H * ram + mal * 0.72); if (w.d) maly(w.d, H * (1 - ram) - mal * 0.62);
+  const znak = (cx: number, cy: number, R: number) => { if (herb && herb.naturalWidth > 0) { const a = herb.naturalWidth / herb.naturalHeight, hw = a > 1 ? 2 * R : 2 * R * a, hh = a > 1 ? (2 * R) / a : 2 * R; g.drawImage(herb, cx - hw / 2, cy - hh / 2, hw, hh); } else symbol(g, "herb", cx, cy, R, k[0], k[1] ?? n); };
+  /** jeden napis w prostokącie: cała wysokość i szerokość, litery rozciągnięte najwyżej półtora raza */
+  const pisz = (t: string, a: number, b: number, c: number, d: number) => { if (!t) return; let px = (d - c) * (rodz ? 1.0 : 1.12); g.font = kr(px); let sz = g.measureText(t).width; const ws = Math.min(1.45, (b - a) / Math.max(1, sz)), sx = Math.max(0.72, ws); if (ws < 0.72) { px *= ws / 0.72; g.font = kr(px); sz = g.measureText(t).width; } g.save(); g.translate((a + b) / 2, (c + d) / 2 + px * 0.04); g.scale(sx, 1); if (w.o) { g.strokeStyle = w.o; g.lineWidth = px * 0.16; g.strokeText(t, 0, 0); } g.fillStyle = n; g.fillText(t, 0, 0); g.restore(); };
+  const L = W * 0.03 + H * ram * 0.4, P = W - L, hS = /^S(\d+)$/.exec(w.hp ?? ""), my = (y0 + y1) / 2, wys = y1 - y0, R = Math.min(wys * 0.46, W * 0.17); let a = L, b = P;
+  if (w.hp?.includes("L")) { znak(a + R, my, R); a += R * 2.25; } if (w.hp?.includes("P")) { znak(b - R, my, R); b -= R * 2.25; }
+  /* litery w kolorze skrajnych pasów mieszczą się na środkowym pasie */ const srodek = w.u === "pasy_poziom" && k.length === 3 && !w.o && Math.abs(jasnosc(n) - jasnosc(k[0])) < 0.25, polowa = w.u === "pasy_poziom" && k.length === 2 && !w.o && Math.min(Math.abs(jasnosc(n) - jasnosc(k[0])), Math.abs(jasnosc(n) - jasnosc(k[1]))) < 0.3 ? (Math.abs(jasnosc(n) - jasnosc(k[1])) > Math.abs(jasnosc(n) - jasnosc(k[0])) ? 2 : 1) : 0, c = polowa === 2 ? H * 0.54 : w.u === "krzyz" ? H * 0.37 : srodek ? Math.max(y0, H * 0.35) : y0 + wys * 0.1, d = polowa === 1 ? H * 0.46 : w.u === "krzyz" ? H * 0.63 : srodek ? Math.min(y1, H * 0.65) : y1 - wys * 0.1;
+  if (hS && Number(hS[1]) === 0) { const q = wys * 0.24; pisz(f.tekst, L, P, y0 + wys * 0.02, y0 + q); const R2 = Math.min((wys - q) * 0.47, W * 0.42); znak(W / 2, y0 + q + (wys - q) / 2, R2); }
+  else if (hS) { const m = Number(hS[1]), R2 = Math.min(wys * 0.48, W * 0.2), l = f.tekst.slice(0, m).trim(), p = f.tekst.slice(m).trim(), s = W / 2 + (l.length - p.length) * (W / (l.length + p.length + 4)) * 0.4; pisz(l, a, s - R2 * 1.1, c, d); pisz(p, s + R2 * 1.1, b, c, d); znak(s, my, R2); }
+  else { const sl = f.tekst.split(" "), dwa = sl.length > 1 && f.tekst.length * 0.62 > ((b - a) / (d - c)) * 1.75; if (!dwa) pisz(f.tekst, a, b, c, d); else { let naj = 1, roz = 1e9; for (let i = 1; i < sl.length; i++) { const q = Math.abs(sl.slice(0, i).join(" ").length - sl.slice(i).join(" ").length); if (q < roz) { roz = q; naj = i; } } const h2 = (d - c) / 2; pisz(sl.slice(0, naj).join(" "), a, b, c, c + h2 * 0.95); pisz(sl.slice(naj).join(" "), a, b, c + h2 * 1.05, d); } }
+}
+
 /** Rysuje flagę na kontekście canvas 2D w prostokącie W×H (od 0,0). */
 export function rysujFlage(g: CanvasRenderingContext2D, f: Flaga, W: number, H: number, herb?: HTMLImageElement | null) {
-  const w = wygladFlagi(f);
+  const w = wygladFlagi(f); if (w.st === "z" && w.pr) { rysujFlageZeZdjecia(g, f, W, H, herb); return; }
   for (const p of polaFlagi(w)) {
     g.fillStyle = p.kolor;
     if (p.ksztalt === "ukos") { g.beginPath(); g.moveTo(W * 0.15, 0); g.lineTo(W * 0.35, 0); g.lineTo(W * 0.85, H); g.lineTo(W * 0.65, H); g.closePath(); g.fill(); }
