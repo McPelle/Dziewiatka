@@ -34,7 +34,7 @@ export const oddech = (): Promise<void> => { const S = (globalThis as { schedule
 
 // ——— budowa postaci w krokach (podlaczenie/kroki.mjs dopisuje do gry wersje „…Kroki”, które między instrukcjami pytają `pora()` i oddają ekran) ———
 /** Tempo budowy: `krok` — ile ms pracy naraz, `odstep` — ile razy dłuższa ma być potem przerwa (0: od razu dalej). Za ekranem składów pełne tempo, w trakcie gry spokojne (ustawia dobudowa.ts). */
-export const tempo = { krok: 24, odstep: 0 }; const KROK_PILNY = 9; let ostOddech = 0, pilne = 0, ostMiejsce = "";
+export const tempo = { krok: 32, odstep: 0 }; const KROK_PILNY = 9; let ostOddech = 0, pilne = 0, ostMiejsce = "";
 const budzet = () => (pilne && tempo.odstep ? KROK_PILNY : tempo.krok); export const pora = (): boolean => performance.now() - ostOddech > budzet();
 /** Miejsce oddechu w pętli: zegar kosztuje, więc przy krótkich obrotach pyta o czas co 2, 4, … 1024 obroty, a przy długich — co obrót. */
 export interface Miejsce { n: number; m: number; t: number } export const miejsce = (): Miejsce => ({ n: 0, m: 1, t: 0 });

@@ -34,7 +34,7 @@ const ODSTEP = 12, NAJMNIEJ_MS = 250;
 export function dobudowa(krok: () => boolean, zostalo: () => number): Dobudowa {
   pracuje = true; let stoi = false, koniec = false, zamknieta = false, klatka = -1e9, ost = -1e9, koszt = 20, najdluzszy = 0, osob = 0, przerwa = NAJMNIEJ_MS; const teraz = () => performance.now(), t0 = teraz();
   const W = typeof window !== "undefined" ? (window as unknown as { __dobudowa?: unknown }) : null;
-  const spokojnie = (tak: boolean) => { tempo.krok = tak ? 6 : 24; tempo.odstep = tak ? ODSTEP : 0; };
+  const spokojnie = (tak: boolean) => { tempo.krok = tak ? 6 : 32; tempo.odstep = tak ? ODSTEP : 0; };
   const skonczone = () => { koniec = true; pracuje = false; spokojnie(false); if (W) W.__dobudowa = { osob, najdluzszyMs: Math.round(najdluzszy), poMs: Math.round(teraz() - t0), ...(W.__dobudowa === "tlo" || (W.__dobudowa as { tlo?: boolean } | undefined)?.tlo ? { tlo: true } : {}) }; };
   const policz = (t: number) => { osob++; ost = teraz(); koszt = Math.max(ost - t, koszt * 0.7); najdluzszy = Math.max(najdluzszy, ost - t); };
   const jeden = () => { const t = teraz(); if (!krok() && !(poLudziach.length && (poLudziach.shift()!(), true))) { skonczone(); return; } policz(t); };

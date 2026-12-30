@@ -217,7 +217,7 @@ wskaźnika dla każdego palca osobno), wygląd bez zmian. Test: `narzedzia/palec
 | Plik | Co robi |
 |---|---|
 | `silnik/obraz/szybkieWczytanie.ts` | kształty twarzy i ciała czytane tylko tam, gdzie coś zmieniają (rzadkie tablice), bez eksportu obrazów do PNG przy kopiowaniu materiałów, shadery przygotowywane porcjami; tempo i kolejka budowy w krokach (`tempo`, `poKolei`, `zKrokami`) |
-| `podlaczenie/kroki.mjs` | przy budowaniu gry dopisuje do funkcji budujących ludzi drugą wersję „…Kroki”: ta sama treść, ale oddaje ekran co 24 ms (w trakcie gry co 6 ms, z przerwą 12 razy dłuższą; przy zmianie zawodnika co 9 ms). Lista funkcji na początku pliku. Zwykłe wersje zostają bez zmian |
+| `podlaczenie/kroki.mjs` | przy budowaniu gry dopisuje do funkcji budujących ludzi drugą wersję „…Kroki”: ta sama treść, ale oddaje ekran co 32 ms (w trakcie gry co 6 ms, z przerwą 12 razy dłuższą; przy zmianie zawodnika co 9 ms). Lista funkcji na początku pliku. Zwykłe wersje zostają bez zmian |
 | `silnik/obraz/dobudowa.ts` | kolejka ludzi przy boisku: cała powstaje przed meczem, pod ekranem składów (hala i plaża: pod kurtyną), z postępem na pasku; „Graj” zapala się, gdy stoją wszyscy. Kto pojawia się dopiero w akcji (kibice na dachu trybuny), powstaje w krokach po kilka milisekund na klatkę |
 | `silnik/obraz/rozgrzewka.ts` | każdy zawodnik raz narysowany w małym obrazku, więc pierwsze zbliżenie nie zatrzymuje ekranu |
 | `silnik/obraz/oszczednosc.ts` | macierze liczone tylko po zmianie, dalsza mapa cieni i odbicie w parkiecie co drugą klatkę, puste kafle trybun nierysowane |
