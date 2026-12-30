@@ -53,7 +53,8 @@ nasada = mix(nasada, max(nasada, 0.92), clamp(dot(diffuseColor.rgb, vec3(0.3, 0.
 { vec3 k = diffuseColor.rgb * mix(vec3(0.8, 0.86, 1.0), vec3(1.2, 1.1, 0.95), gWl.z) * mix(0.82, 1.20, jasK); k = mix(k, uSiwy * (0.8 + 0.4 * gWl.r), smoothstep(-0.30, 0.30, uSiwizna - gWl.z * 0.94 - 0.03)); // siwieje włos po włosie
   k = mix(k, vec3(dot(k, vec3(0.3, 0.55, 0.15))), 0.16); // brąz włosów mniej pomarańczowy (jak farba na skórze)
   gKolW = k * mix(1.75, 1.0, smoothstep(0.03, 0.30, dot(k, vec3(0.3, 0.55, 0.15)))) * min(nasada, 1.15) * (0.55 + 0.85 * gWl.r) * mix(0.62, 1.08, gWl.y) * (jasB > 1.5 ? 1.5 : 1.0); if (jasB > 1.5) gKolW = max(gKolW, vec3(0.030, 0.025, 0.022)); diffuseColor.rgb = gKolW; } // zbite, ciemne sploty nie są czarną plamą`)
+      .replace("#include <normal_fragment_begin>", "#include <normal_fragment_begin>\n#ifdef DOUBLE_SIDED\nnormal *= faceDirection; nonPerturbedNormal = normal;\n#endif // normalna pasma jest promieniowa (jedna bryła fryzury) — odwrócona na spodniej stronie karty dawała czarne łaty w jasnych włosach")
       .replace("#include <aomap_fragment>", "#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= 1.25 * mix(0.7, 1.0, gWl.y) * min(1.0, 0.45 + 0.55 * nasada); reflectedLight.indirectSpecular *= 0.12 * gWl.y;");
   };
-  m.customProgramCacheKey = () => "wlosy4k-9" + (kolorWierzch ? "c" : ""); return m;
+  m.customProgramCacheKey = () => "wlosy4k-10" + (kolorWierzch ? "c" : ""); return m;
 }

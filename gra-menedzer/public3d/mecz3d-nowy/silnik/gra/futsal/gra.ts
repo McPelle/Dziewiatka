@@ -8,7 +8,8 @@ import { BY, BZ, H, HX, HZ, KARNY, kl, lin, POLE_KARNE, rampa, um, znak, type P2
 import { cialoNa, krokTulowia, najblizej, noga, omin, leciPoPodcieciu, odLezacegoRywala, przesun, vSlizgu, zderzenia } from "../pomoc";
 import { dlKroku, doNogi, FAZA, zerujRuch } from "../ruch";
 import { NT, StanMeczu, type Plan, type RodzajWzn, type Rozbieg, type Wzn, type Zaw } from "../stan";
-import type { Wejscie } from "../gracz";
+import type { Polecenie, Wejscie } from "../wejscie";
+import { krokGracza, planGracza } from "./gracz";
 import { HALA, krokPilki } from "./fizyka";
 import { bramkarz, czasDo, klad, kontakty, MH, odbior, prowadz, slizgTrafia, uderz, wslizg, zamach, zwod } from "./mechanika";
 import { decyzja, dokad, lotny, radosc, ruch, szansa, ustawienie, wykonawca, wyrzut, zagranie, zPierwszej } from "./si";
@@ -29,16 +30,17 @@ export class GraHali extends StanMeczu {
   wPolu(x: number, z: number, sd: Strona) { const gx = x * -this.dr[sd].kier; if (gx > HX + 0.3 || gx < HX - POLE_KARNE) return false; const dx = HX - gx, dz = Math.max(0, Math.abs(z) - BZ); return dx * dx + dz * dz < POLE_KARNE * POLE_KARNE; } // łuki 6 m od słupków
   szansaGola(ax: number, z: number, sd: Strona) { void sd; return szansa(ax, z); }
   dokad(z: Zaw): P2 { return dokad(this, z); }
+  planGracza(z: Zaw, p: Polecenie, we: Pick<Wejscie, "x" | "z">): Plan | null { return planGracza(this, z, p, we); }
   zPierwszej(z: Zaw, za?: number) { return zPierwszej(this, z, za); }
   spotkanie(z: Zaw) { return najblizej(this.b, z.c); }
   nogaDoPilki(z: Zaw) { return noga(this.b, z.c, z.lewa); }
 
   // ——— przebieg ———
   krok(dt: number, we?: Wejscie) {
-    void we; this.t += dt; this.tFazy += dt; this.n++; const gra = this.faza === "gra"; if (gra) { if (!this.seria) this.zegar += dt * this.skala; if (this.posiada !== null) this.dr[this.posiada].st.pos += dt; } if (this.kary.length) this.osłabienia();
+    this.t += dt; this.tFazy += dt; this.n++; const gra = this.faza === "gra"; if (gra) { if (!this.seria) this.zegar += dt * this.skala; if (this.posiada !== null) this.dr[this.posiada].st.pos += dt; } if (this.kary.length) this.osłabienia();
     if (gra && this.korzysc) { const q = this.korzysc, o = this.wl ?? this.trzyma; if (o && o.sd !== q.sd) { this.korzysc = null; this.zd.push({ r: "gwizdek" }); this.przerwa("wolny", q.sd, q.x, q.z, 1); } else if (this.t > q.do || this.strzal) this.korzysc = null; }
     { const k = 1 - Math.exp(-dt / (gra ? 0.9 : 0.25)); this.bs[0] += (this.b.p[0] - this.bs[0]) * k; this.bs[1] += (this.b.p[2] - this.bs[1]) * k; } if (this.n % 5 === 0 || this.torT < 0) { this.policzTor(); this.postrzegaj(); }
-    for (const z of this.zaw) { if (z.poza) continue; z.cd -= dt; z.stun -= dt; z.tDec -= dt; z.dotk -= dt; if (z.bieg && this.t > z.bieg.do) z.bieg = null; if (this.wl === z || this.trzyma === z) z.trzymaOd += dt; else z.trzymaOd = 0; } this.reczny = false;
+    for (const z of this.zaw) { if (z.poza) continue; z.cd -= dt; z.stun -= dt; z.tDec -= dt; z.dotk -= dt; if (z.bieg && this.t > z.bieg.do) z.bieg = null; if (this.wl === z || this.trzyma === z) z.trzymaOd += dt; else z.trzymaOd = 0; } this.reczny = false; this.pressing = this.czl !== null && !!we?.odbior; if (we && this.czl !== null && (gra || this.faza === "wznowienie")) krokGracza(this, we, dt);
     if (this.n % 5 === 2) for (const D of this.dr) ruch(this, D); const leci = gra && !this.wl && !this.trzyma && predkosc(this.b) > 6; if (this.n % 5 === 2 || leci) for (const D of this.dr) { const b = this.bramkarz(D.sd); if (b && !this.steruje(b) && lotny(this, D) !== b) bramkarz(this, b); }
     if (gra && this.wl && !this.steruje(this.wl) && !this.wl.a && this.n % 3 === 0) decyzja(this, this.wl);
     for (const z of this.zaw) if (!z.poza) this.ruszCialo(z, dt, gra);

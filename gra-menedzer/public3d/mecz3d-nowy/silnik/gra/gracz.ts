@@ -6,12 +6,8 @@ import { szansaDojscia, wprowadzenie } from "./siPilka";
 import { BZ, H, HX, HZ, kl, lin, podanieZiemia, rampa, znak, type Strona } from "./model";
 import { obrocKu } from "../../../../src/ui/mecz3d/rdzen/ciala";
 
-export interface Polecenie { b: "strzal" | "technicznie" | "podcinka" | "podanie" | "gora" | "prostopadle" | "prostopadleGora" | "zwod" | "wslizg" | "zmiana" | "oslona"; /** 0..1 z przytrzymania */ sila: number }
-/** Gałka w układzie boiska (−1..1), sprint, przytrzymany odbiór/pressing, polecenia z tej klatki. */
-export interface Wejscie { x: number; z: number; sprint: boolean; odbior: boolean; polecenia: Polecenie[] }
-/** Od połowy wychylenia gałki pełny sprint; poniżej tempo rośnie płynnie z wychyleniem — ta sama krzywa, którą pokazuje gałka (hud: tempoZGalki). */
-export const PROG_SPRINTU = 0.5;
-export const tempoGalki = (w: number) => (w < 0.08 ? 0 : w >= PROG_SPRINTU ? 1 : 0.68 * ((w - 0.08) / (PROG_SPRINTU - 0.08)) ** 0.85 + 0.06);
+export { PROG_SPRINTU, tempoGalki, type Polecenie, type Wejscie } from "./wejscie";
+import { tempoGalki, type Polecenie, type Wejscie } from "./wejscie";
 
 export function krokGracza(g: Gra, we: Wejscie, dt: number) {
   const sd = g.czl!, D = g.dr[sd], m = H(we.x, we.z), o = g.wl; let z = g.ster; if (!z || z.poza) { if (g.tylko) return; z = g.ster = g.najblizszy(g.b.p[0], g.b.p[2], sd, null, false).z; if (!z) return; }

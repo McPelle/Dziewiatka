@@ -5,7 +5,7 @@ import { noweCialo, type Starcie } from "../../../../src/ui/mecz3d/rdzen/ciala";
 import { nowaPilka, type StanPilki, type V3 } from "../../../../src/ui/mecz3d/rdzen/pilka";
 import { H, Los, STYL_ZWYKLY, type Cialo, type P2, type Strona, type Styl, type Umiejetnosci } from "./model";
 import type { Blok } from "./siBezPilki";
-import type { Wejscie } from "./gracz";
+import type { Wejscie } from "./wejscie";
 import type { PlanRuchu } from "./ruch";
 
 /** Dwie małe gry mają własne silniki; brak — 11 × 11. */
@@ -22,7 +22,7 @@ export type Akcja =
   | { r: "wslizg"; t: number; koniec: number; v: number; zrobione: boolean; /** ciało na podłożu od — do (potem wstaje) [s] */ lezy: number; stop: number; /** hamowanie tarciem [m/s²] i od kiedy je liczyć */ hamuje: number; tv: number; /** noga wyciągnięta do piłki (prawa — ciało na lewym biodrze) */ noga: "l" | "r"; /** kładzie się w tor strzału albo dośrodkowania, nie w rywala */ blok?: boolean; /** spóźniony: trafił rywala, nie piłkę */ pozny?: boolean }
   | { r: "parada"; t: number; koniec: number; s: 1 | -1; y: number; v: number; /** sekundy od rzutu do piłki przy rękach */ tk?: number; /** wyskok w miejscu i przerzucenie piłki nad poprzeczką — ląduje na nogach */ przerzut?: boolean; /** obrona nogą: niski strzał blisko ciała, bez rzutu */ noga?: boolean; /** hala i plaża: szpagat, blok w przysiadzie, rzut na ręce */ rodzaj?: "nogi" | "krzyz" | "rzut" }
   | { r: "piastka"; t: number; kontakt: number; koniec: number; zrobione: boolean }
-  | { r: "chwyt"; t: number; koniec: number; niski: boolean }
+  | { r: "chwyt"; t: number; koniec: number; niski: boolean; /** piłka nad głową */ wysoki?: boolean }
   | { r: "przyjecie"; t: number; koniec: number; czym: "klatka" | "udo" | "glowa" }
   | { r: "zwod"; t: number; koniec: number; s: 1 | -1; /** kierunek odejścia */ dx: number; dz: number }
   | { r: "upadek"; t: number; koniec: number; /** pęd, z którym leci po podcięciu [m/s] */ vx?: number; vz?: number; /** plaża: po przewrotce leży na plecach */ plecy?: boolean }
