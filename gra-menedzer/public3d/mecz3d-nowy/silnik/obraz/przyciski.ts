@@ -14,13 +14,13 @@ const ATAK = s("atak", "atak"), OBRONA = s("obrona", "obrona"), GLOWA = s("glowa
 
 /** Co widać na przyciskach drużyny `sd` w tej chwili. */
 export function sytuacjaPrzyciskow(od: OdgrywaczGra, sd: 0 | 1, moja: "atak" | "obrona"): SytuacjaPrzyciskow {
-  const g = od.g, w = g.wzn, mala = od.o.mala, plaza = mala?.dysc === "plaza"; if (g.czl === null) return moja === "atak" ? ATAK : OBRONA;
+  const g = od.g, w = g.wzn, mala = od.o.mala, plaza = mala?.dysc === "plaza"; // także zanim gracz dotknie ekranu (wtedy gra za niego SI): podpis od razu mówi, co przycisk zrobi
   if (g.seria) return (w ? w.sd : g.kopnal && g.faza === "gra" ? g.kopnal.sd : g.seria.t) === sd ? KARNY : KARNY_RYWALA; // seria karnych: także w czasie lotu piłki i między rzutami
   if (w && (g.faza === "wznowienie" || g.faza === "stop")) {
     if (w.typ === "karny") return w.sd === sd ? KARNY : KARNY_RYWALA; if (w.sd !== sd) return OBRONA;
     if (w.typ === "rozny") return mala ? ROZNY_MALE : ROZNY; if (w.typ === "aut") return plaza ? AUT_PLAZA : mala ? WKOP : WRZUT; if (w.typ === "srodek") return SRODEK; if (w.typ === "odBramki") return mala ? WYRZUT : OD_BRAMKI; if (w.typ === "wolny") return (w.dg ?? 99) <= (mala ? 16 : 35) ? WOLNY_BLISKO : WOLNY;
   }
-  const z = g.ster; if (g.trzyma && g.trzyma.sd === sd) return mala ? WYRZUT : BRAMKARZ; if (moja === "obrona" || !z) return OBRONA;
+  const z = g.ster; if (g.trzyma && g.trzyma.sd === sd) return mala ? WYRZUT : BRAMKARZ; if (moja === "obrona") return OBRONA; if (!z) return ATAK;
   if (g.faza === "gra" && g.wl !== z && g.adresat === z && z.prz.y > (plaza ? 1.1 : 1.5)) return plaza && z.c.h[0] * g.dr[sd].kier < 0.25 ? PRZEWROTKA : GLOWA; // wysoka piłka leci do mojego zawodnika
   if (plaza && g.wl === z && Math.hypot(z.c.v[0], z.c.v[1]) < 0.6 && g.b.p[1] < 0.35) return PODRZUT; return ATAK;
 }

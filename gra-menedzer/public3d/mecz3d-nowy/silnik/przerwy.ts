@@ -31,7 +31,14 @@ export class Przerwy {
   /** Klip całego ciała w scence (gest przy zejściu, protest) albo null. */
   poza(id: string): AkcjaObrazu | null { const q = this.pozy.get(id), t = this.od.t; if (!q || t < q.od) return null; if (t > q.do) { this.pozy.delete(id); return null; } return { poza: q.poza, zostalo: Math.min(0.3, q.do - t + 0.05) }; }
   /** dłonie prowadzone przez scenkę (układ boiska silnika) */ private chwyty = new Map<string, { od: number; do: number; cel: () => { l?: V; r?: V } | null }>();
-  dlonie(id: string): { l?: V; r?: V } | null { const kr = this.krew.dlonie(id); if (kr) return kr; const q = this.chwyty.get(id), t = this.od.t; if (!q || t < q.od) return null; if (t > q.do) { this.chwyty.delete(id); return null; } return q.cel(); }
+  /** Seria karnych: drużyna czeka w rzędzie objęta — dłonie na łopatkach sąsiadów, skrajni mają jedną rękę wolną. Kto klaszcze albo łapie się za głowę, puszcza kolegów. */
+  private wRzedzie(id: string): { l?: V; r?: V } | null {
+    const g = this.od.g, stoi = (q: Zaw) => !q.poza && !q.br && !q.a && q !== g.wzn?.kto && Math.abs(q.c.p[0]) < 2.5 && H(q.c.v[0], q.c.v[1]) < 0.4 && !this.od.maGest(q.id), z = g.po.get(id); if (!z || !stoi(z)) return null;
+    const c = z.c, w: { l?: V; r?: V } = {}; let dl = 0.95, dr = 0.95; for (const q of g.dr[z.sd].z) { if (q === z || !stoi(q)) continue; const dx = q.c.p[0] - c.p[0], dz = q.c.p[1] - c.p[1], d = H(dx, dz), pr = dz * c.h[0] - dx * c.h[1] > 0; if (d < 0.25 || d >= (pr ? dr : dl)) continue;
+      const s = q.wzrost / 180, tyl = pr ? 0.1 : 0.15, p: V = [q.c.p[0] + (dx / d) * 0.06 - q.c.h[0] * tyl, (pr ? 1.44 : 1.29) * s, q.c.p[1] + (dz / d) * 0.06 - q.c.h[1] * tyl]; if (pr) { dr = d; w.r = p; } else { dl = d; w.l = p; } } // prawa ręka wyżej, lewa pod ramieniem sąsiada — ramiona się nie przecinają
+    return w.l || w.r ? w : null;
+  }
+  dlonie(id: string): { l?: V; r?: V } | null { const kr = this.krew.dlonie(id); if (kr) return kr; if (this.od.g.seria && !this.chwyty.has(id)) return this.wRzedzie(id); const q = this.chwyty.get(id), t = this.od.t; if (!q || t < q.od) return null; if (t > q.do) { this.chwyty.delete(id); return null; } return q.cel(); }
   /** miejsce osoby w układzie boiska silnika (ludzie przy linii żyją w układzie obrazu) */ private gdzie(o: Zaw | Czlowiek): P2 { const p = o.c.p, f = "rola" in o ? this.od.f : 1; return [p[0] * f, p[1] * f]; }
   private chwyt(o: Zaw | Czlowiek, od: number, ile: number, cel: () => { l?: V; r?: V } | null) { const f = "rola" in o ? this.od.f : 1; this.chwyty.set(o.id, { od, do: od + ile, cel: f === 1 ? cel : () => { const q = cel(), z = (v?: V): V | undefined => v && [v[0] * f, v[1], v[2] * f]; return q && { l: z(q.l), r: z(q.r) }; } }); }
   /** Uścisk dłoni dwóch osób naprzeciw siebie: prawe dłonie spotykają się w połowie drogi. */

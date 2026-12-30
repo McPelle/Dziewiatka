@@ -96,5 +96,7 @@ export abstract class StanMeczu {
   abstract spotkanie(z: Zaw): { t: number; d: number };
   abstract nogaDoPilki(z: Zaw): "l" | "r";
   abstract sily(sd: Strona): [number, number];
+  /** Strzał w serii karnych (Przepis 10.3): pozostali i bramkarz strzelających zostają na miejscach, strzelec robi jeszcze dwa kroki i patrzy za piłką — dobitki nie ma. */
+  wSerii(z: Zaw) { const c = z.c, w = this.wzn, m = z === w?.kto ? [w.x + this.dr[z.sd].kier * 1.4, w.z + (c.p[1] - w.z) * 0.5] : this.cele.get(z.id); if (!m) { c.celV = 0; return; } c.cel = [m[0], m[1]]; const d = Math.hypot(m[0] - c.p[0], m[1] - c.p[1]); c.celV = d > 0.35 ? Math.min(2, d * 2) : 0; }
   /** Kolejny rzut karny serii (Przepis 10): wykonawca z listy trenera. */ abstract karnySerii(sd: Strona, wykonawca?: string, los?: LosKarnego): void;
 }

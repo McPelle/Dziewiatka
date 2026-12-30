@@ -2,7 +2,7 @@
 // z każdego miejsca (także bramkarza i prosto z rozpoczęcia), obrona każdy swego z odległości, wolne bez muru wykonuje sfaulowany.
 // Przepisy: Beach Soccer Laws of the Game 2024/25. Liczby SP — MODEL strojony meczami.
 import { BY, BZ, H, HX, HZ, KARNY, kl, lin, POLE_KARNE, rampa, sig, um, znak, type P2, type Strona } from "../model";
-import { odOdcinka } from "../pomoc";
+import { odOdcinka, ODSTEP_SERII } from "../pomoc";
 import type { Dru, Plan, Wzn, Zaw } from "../stan";
 import type { GraPlazy } from "./gra";
 import { czasLotu, poPiasku } from "./fizyka";
@@ -26,7 +26,7 @@ function gora(g: GraPlazy, m: Zaw, X: number, Z: number, T: number): number { le
 
 // ——— bez piłki ———
 export function ruch(g: GraPlazy, D: Dru) {
-  if (g.faza === "gol") return radosc(g, D); if (g.faza === "koniec") { for (const z of D.z) if (!z.poza) z.c.celV = Math.min(z.c.celV, 1); return; } const ma = g.posiada === D.sd, pola = D.z.filter((z) => !z.poza && !z.br && !g.steruje(z) && z !== g.wl && z !== g.trzyma && z.stun <= 0 && (!z.a || z.a.r === "zwod")); if (g.faza !== "gra") return naWznowienie(g, pola);
+  if (g.faza === "gol") return radosc(g, D); if (g.faza === "koniec") { for (const z of D.z) if (!z.poza) z.c.celV = Math.min(z.c.celV, 1); return; } const ma = g.posiada === D.sd, pola = D.z.filter((z) => !z.poza && !z.br && !g.steruje(z) && z !== g.wl && z !== g.trzyma && z.stun <= 0 && (!z.a || z.a.r === "zwod")); if (g.faza !== "gra") return naWznowienie(g, pola); if (g.seria) { for (const z of pola) g.wSerii(z); return; }
   { const o = g.wl ?? g.trzyma, k = D.kier; if (ma && o) D.press = D.aseku = null; else { let a: Zaw | null = null, qa = 1e9; for (const z of D.z) { if (z.poza || z.br || z.stun >= 0.3) continue; const q = (o ? czasDo(z, o.c.p[0] + o.c.v[0] * 0.3, o.c.p[1] + o.c.v[1] * 0.3) + (z.c.p[0] * k > o.c.p[0] * k + 0.8 ? 0.7 : 0) + (z.kryje && z.kryje !== o.id ? 0.15 : 0) : z.prz.t - (z === g.adresat ? 0.4 : 0)) - (z === D.press ? 0.3 : 0); if (q < qa) { qa = q; a = z; } } D.press = a; } }
   const o = g.wl ?? g.trzyma; if (o) return ma ? atak(g, D, pola, o) : obrona(g, D, pola, o); const adr = g.adresat?.sd === D.sd ? g.adresat : null; for (const z of pola) if (z === adr || (z === D.press && (!adr || z.prz.t < adr.prz.t - 0.2 || !ma))) doPilki(g, z, z === adr); let drugi: Zaw | null = null; if (!ma && g.adresat && g.b.p[1] + g.b.v[1] * 0.2 > 1) { const a = g.adresat; drugi = pola.filter((z) => z !== D.press && g.odl(z, a.c.p[0], a.c.p[1]) < 2.6).sort((p, q) => p.prz.t - q.prz.t)[0] ?? null; if (drugi) doPilki(g, drugi, false); } /* kto kryje odbiorcę, walczy z nim o górną piłkę */ const reszta = pola.filter((z) => z !== adr && z !== D.press && z !== drugi); if (ma) atak(g, D, reszta, adr); else obrona(g, D, reszta, null);
 }
@@ -112,8 +112,9 @@ export function wyrzut(g: GraPlazy, z: Zaw) {
 }
 export function ustawienie(g: GraPlazy, kto: Zaw) {
   const n = g.nast!, C = g.cele, k = g.dr[n.sd].kier, gx = HX * k, at = g.na(n.sd).filter((z) => !z.br && z !== kto), ob = g.na((1 - n.sd) as Strona).filter((z) => !z.br), OD = 5, s = znak(n.z || 1), dg = H(gx - n.x, n.z), karny = n.typ === "karny", bx = n.x * k; g.mur = []; for (const z of g.zaw) if (!z.poza && z.br && z !== kto) C.set(z.id, z.sd === n.sd ? [-k * (HX - 2.5), 0] : [gx - k * (karny ? 0.06 : n.typ === "wolny" && dg < 22 ? 0.5 : 1.4), karny ? 0 : kl(n.z * 0.1, -BZ * 0.7, BZ * 0.7)]);
+  if (karny) g.wyborBr = 0;
   if (g.seria) { // seria (Beach Soccer Laws 10.3): wszyscy na drugiej połowie, bramkarz strzelających na linii bocznej na wysokości punktu
-    C.set(kto.id, [n.x - k * 2.6, n.z + (kto.lewa ? 0.7 : -0.7) * k]); for (const D of g.dr) D.z.filter((z) => !z.poza && z !== kto && !(z.br && z.sd !== n.sd)).forEach((z, i) => C.set(z.id, z.br ? [n.x, -(HZ + 0.4)] : [-1.1 * k, (z.sd ? 1 : -1) * (0.9 + i * 0.78)])); return; }
+    C.set(kto.id, [n.x - k * 2.6, n.z + (kto.lewa ? 0.7 : -0.7) * k]); for (const D of g.dr) D.z.filter((z) => !z.poza && z !== kto && !(z.br && z.sd !== n.sd)).forEach((z, i) => C.set(z.id, z.br ? [n.x, -(HZ + 0.4)] : [-1.1 * k, (z.sd ? 1 : -1) * (0.95 + i * ODSTEP_SERII)])); return; }
   if (n.typ === "srodek") { for (const z of g.zaw) if (!z.poza && !z.br && z !== kto) { const q = g.dr[z.sd].kier, i = (z.sd === n.sd ? at : ob).indexOf(z); C.set(z.id, z.sd === n.sd ? ([[-q * 1.2, 1.6], [-q * 3, -7], [-q * 8, 1], [-q * 4, 7]][i] as P2 ?? [-q * 7, 0]) : ([[-q * 5.2, 0], [-q * 6, 5.5], [-q * 6, -5.5], [-q * 10.5, 0]][i] as P2 ?? [-q * 9, 0])); } C.set(kto.id, [-0.4 * k, 0.3]); return; }
   C.set(kto.id, kto.br ? [n.x, n.z] : karny ? [n.x - k * 2.6, n.z + (kto.lewa ? 0.7 : -0.7) * k] : n.typ === "wolny" ? [n.x - k * 1.9, n.z + (kto.lewa ? 0.6 : -0.6) * k] : [n.x - k * 0.5, n.z + s * 0.5]); if (karny) { [...at, ...ob].forEach((z, i) => C.set(z.id, [n.x - k * (OD + 0.4 + (i % 2) * 1.2), (i % 2 ? 1 : -1) * (1.6 + Math.floor(i / 2) * 3)])); return; }
   if (n.typ === "wolny") { [...at, ...ob].forEach((z, i) => { const st = z.sd === n.sd ? -1 : 1, bok = (i % 2 ? 1 : -1) * (OD + 0.6 + Math.floor(i / 4) * 2.2), x = kl(bx - 0.6 - (i % 3) * 1.6, -HX + 1.5, HX - 1.5); C.set(z.id, [x * k, kl(n.z + bok + st * 0.7, -HZ + 0.8, HZ - 0.8)]); }); return; } // wolny bez muru: pozostali nie przed piłką, 5 m od niej (MODEL ustawienia)

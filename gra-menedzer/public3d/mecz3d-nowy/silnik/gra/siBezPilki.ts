@@ -9,7 +9,7 @@ export interface Blok { linia: number; pressing: number; dlugosc: number; szerok
 export function ruchBezPilki(g: Gra, D: Dru) {
   if (g.faza === "gol") return radosc(g, D); if (g.faza === "koniec") { for (const z of D.z) if (!z.poza) z.c.celV = Math.min(z.c.celV, 1.2); return; }
   const ma = g.posiada === D.sd, pola = D.z.filter((z) => !z.poza && !z.br && !g.steruje(z) && z !== g.wl && z !== g.trzyma && z.stun <= 0 && (!z.a || z.a.r === "zwod"));
-  if (g.faza !== "gra") return naWznowienie(g, D, pola, ma);
+  if (g.faza !== "gra") return naWznowienie(g, D, pola, ma); if (g.seria) { for (const z of pola) g.wSerii(z); return; }
   wyborDoskoku(g, D, ma); if (!ma) blokiWslizgiem(g, D);
   if (g.wl || g.trzyma) { if (ma) atak(g, D, pola); else obrona(g, D, pola); } else { wolnaPilka(g, D, pola, ma); }
 }

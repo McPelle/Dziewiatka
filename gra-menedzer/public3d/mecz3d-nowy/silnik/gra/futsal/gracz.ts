@@ -21,6 +21,8 @@ function wybierz(g: GraHali, z: Zaw | null): Zaw | null {
 }
 export function krokGracza(g: GraHali, we: Wejscie, dt: number) {
   const D = g.dr[g.czl!], m = H(we.x, we.z), o = g.wl, z = (g.ster = wybierz(g, g.ster)); if (!z) return; const c = z.c, w = g.faza === "wznowienie" ? g.wzn : null;
+  if (g.wzn?.typ === "karny" && g.wzn.sd !== g.czl && (g.faza === "wznowienie" || g.t - g.tKop < 0.12)) { if (Math.abs(we.z) > 0.35) g.wyborBr = we.z > 0 ? 1 : -1; if (g.faza === "wznowienie") return; } // karny rywala: gałką wybierasz stronę rzutu bramkarza
+  if (g.seria && g.faza === "gra") { if (!z.a) g.wSerii(z); return; } // Przepis 10.3: w serii reszta drużyny zostaje na miejscu
   if (w?.kto === z && !w.rozb) { const karny = w.typ === "karny", x = karny ? HX * D.kier - c.p[0] : we.x, y = karny ? we.z * BZ - c.p[1] : we.z, n = H(x, y); if (karny || m > 0.2) obrocKu(c, x / n, y / n, kl(8 * dt, 0, 1)); w.cel = m > 0.2 ? [we.x, we.z] : [0, 0]; }
   if (g.faza === "gra" && z.stun <= 0 && (!z.a || z.a.r === "zwod") && g.trzyma !== z) {
     g.reczny = true; const leci = !o && !g.trzyma, moja = leci && (g.adresat === z || (g.adresat?.sd !== z.sd && D.press === z));

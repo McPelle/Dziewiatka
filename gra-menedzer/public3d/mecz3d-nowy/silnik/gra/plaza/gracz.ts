@@ -21,6 +21,8 @@ function wybierz(g: GraPlazy, z: Zaw | null): Zaw | null {
 function zamiar(g: GraPlazy, z: Zaw) { const b = g.bufor?.akcja.b, k = g.dr[z.sd].kier, nr = g.nrDotk; if (b === "strzal" || b === "technicznie") { const tylem = z.c.h[0] * k < 0.25, wysoko = !!naWysokosci(g, 1.5); z.zam = wysoko && tylem ? { nr, co: "przewrotka", y: 1.5 } : wysoko && H(HX * k - g.b.p[0], g.b.p[2]) < 6.5 ? { nr, co: "glowa", y: Math.min(z.wzrost / 100 + 0.1, 1.98) } : { nr, co: "wolej", y: 0.68 }; } else if (z.zam?.nr !== nr) z.zam = { nr, co: "przyjecie", y: 0.95 }; }
 export function krokGracza(g: GraPlazy, we: Wejscie, dt: number) {
   const D = g.dr[g.czl!], m = H(we.x, we.z), o = g.wl, z = (g.ster = wybierz(g, g.ster)); if (!z) return; const c = z.c, w = g.faza === "wznowienie" ? g.wzn : null;
+  if (g.wzn?.typ === "karny" && g.wzn.sd !== g.czl && (g.faza === "wznowienie" || g.t - g.tKop < 0.12)) { if (Math.abs(we.z) > 0.35) g.wyborBr = we.z > 0 ? 1 : -1; if (g.faza === "wznowienie") return; } // karny rywala: gałką wybierasz stronę rzutu bramkarza
+  if (g.seria && g.faza === "gra") { if (!z.a) g.wSerii(z); return; } // Przepis 10.3: w serii reszta drużyny zostaje na miejscu
   if (w?.kto === z && !w.rozb) { const strz = w.typ === "karny" || w.typ === "wolny", x = strz ? HX * D.kier - c.p[0] : we.x, y = strz ? we.z * BZ - c.p[1] : we.z, n = H(x, y); if (strz || m > 0.2) obrocKu(c, x / n, y / n, kl(7 * dt, 0, 1)); w.cel = m > 0.2 ? [we.x, we.z] : [0, 0]; }
   if (g.faza === "gra" && z.stun <= 0 && (!z.a || z.a.r === "zwod") && g.trzyma !== z) {
     g.reczny = true; const leci = !o && !g.trzyma, moja = leci && (g.adresat === z || (g.adresat?.sd !== z.sd && D.press === z)), gora = g.b.p[1] > 0.7 || g.b.v[1] > 1.5;

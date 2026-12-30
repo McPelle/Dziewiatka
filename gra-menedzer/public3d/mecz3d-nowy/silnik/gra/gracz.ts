@@ -13,6 +13,7 @@ import { tempoGalki, type Polecenie, type Wejscie } from "./wejscie";
 export function krokGracza(g: Gra, we: Wejscie, dt: number) {
   const sd = g.czl!, D = g.dr[sd], m = H(we.x, we.z), o = g.wl; let z = g.ster; if (!z || z.poza) { if (g.tylko) return; z = g.ster = g.najblizszy(g.b.p[0], g.b.p[2], sd, null, false).z; if (!z) return; }
   if (g.wzn?.typ === "karny" && g.wzn.sd !== sd && (g.faza === "wznowienie" || g.t - g.tKop < 0.12)) { if (Math.abs(we.z) > 0.35) g.wyborBr = we.z > 0 ? 1 : -1; if (g.faza === "wznowienie") return; } // karny rywala: gałką wybierasz stronę rzutu bramkarza
+  if (g.seria && g.faza === "gra") { if (!z.a) g.wSerii(z); return; } // Przepis 10.3: w serii reszta drużyny zostaje na miejscu
   if (g.faza === "wznowienie" && g.wzn?.kto === z) { const w = g.wzn, zBliska = w.typ === "karny" || (w.typ === "wolny" && w.dg <= 35); if (zBliska) { const x = HX * D.kier - z.c.p[0], y = we.z * 3 - z.c.p[1], n = H(x, y); if (!w.rozb) obrocKu(z.c, x / n, y / n, 7 * dt); w.cel = m > 0.2 ? [we.x, we.z] : [0, 0]; } else if (m > 0.2) { obrocKu(z.c, we.x / m, we.z / m, 7 * dt); w.cel = [we.x, we.z]; } }
   if (g.faza === "gra") {
     if (we.odbior && !o && !g.tylko && g.adresat && g.adresat.sd !== sd && g.kopnal?.sd !== sd && g.nrDotk !== g.nrZmiany) { // pressing: rywal podaje — od razu przejmij zawodnika najbliżej odbiorcy
