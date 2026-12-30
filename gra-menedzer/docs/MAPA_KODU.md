@@ -2374,13 +2374,13 @@
 - `trofeumProceduralne.ts` (117) Paczka P3 (pkt 49) — bryła 3D trofeum z projektu silnika (engine/projektyTrofeow): korpus obrotowy (Lathe) wg
 - `trybuny3d.ts` (1041) Trybuny 3D budowane z przekrojów „ciągniętych" po prostej (trybuna) albo po łuku (narożnik, łuk za bramką przy
 - `twarz3d.ts` (1118) Portrety 3D renderowane w przeglądarce: jedna głowa z Blendera (MakeHuman/MPFB, CC0) z ~70 morfami (kształt tw
-- `twarzModelu.ts` (842) Twarz modeli postaci w scenach 3D (PILKARZ_GLB / CYWIL_GLB): te same parametry co portret 3D (twarzParametry.t
-- `twarzParametry.ts` (545) Parametry twarzy osoby (deterministyczne z nazwiska): kształt twarzy (wagi morfów), karnacja, włosy, zarost, b
+- `twarzModelu.ts` (844) Twarz modeli postaci w scenach 3D (PILKARZ_GLB / CYWIL_GLB): te same parametry co portret 3D (twarzParametry.t
+- `twarzParametry.ts` (551) Parametry twarzy osoby (deterministyczne z nazwiska): kształt twarzy (wagi morfów), karnacja, włosy, zarost, b
 - `twarzSkora4k.ts` (121) Skóra twarzy postaci 4K z map (grafika 4K, etap 3) — zamiast plam malowanych wzorami: rozkład barwników skóry
 - `ubiorStadionuMeczu.ts` (184) UBIÓR STADIONU MECZU (sesja 7) — wszystko, co scena meczu zakłada na stadion wg rozgrywek, w JEDNYM miejscu dl
 - `ukladPiersi.ts` (98) Układ przodu koszulki 3D (metry siatki piłkarza, przodem do +Z; lewa pierś zawodnika = +x): herb, producent, s
 - `warunkiWidoku.ts` (38) Warunki widoku stadionu 3D poza meczem (zakładka klubu „Stadion z lotu ptaka”, tło menu): pora roku i aura
-- `wyglad3d2110.ts` (1251) Łatka 2.1.10 — wygląd i sprzęt z kreatora na modelu 3D (woła sprzet3d.nalozSprzetOsoby — mecz, szatnia, rozmow
+- `wyglad3d2110.ts` (1252) Łatka 2.1.10 — wygląd i sprzęt z kreatora na modelu 3D (woła sprzet3d.nalozSprzetOsoby — mecz, szatnia, rozmow
 - `wzorStroju.ts` (508) Projekt graficzny stroju (płótno 2D) — wspólny dla strojów 3D (stroj3d.ts) i koszulki na portretach 3D (twarz3
 - `zasobyBlender.ts` (150) Zasoby 3D z Blendera wspólne dla całej gry (mecz, rozgrzewka, baza treningowa, widok stadionu w menu, prezenta
 - `zawodnik3d.ts` (311) Zawodnik 3D z przegubami (biodra, kolana, ramiona) — animacja biegu, strzału, wślizgu, rzutu bramkarza i ciesz
@@ -2449,7 +2449,7 @@
 ## src/ui/three/postac4k
 - `buty4k.ts` (60) Postać 4K (sesja 5, 2.1.20): dwa rodzaje korków na nowym ciele — niski (kołnierz pod kostką, nad butem widać s
 - `dzianina4k.ts` (68) Dzianina czapki zimowej 4K (sesja 5, agent F): splot generowany w grze (bez plików, offline, identyczny na każ
-- `liniaWlosow4k.ts` (53) Linia włosów i boki postaci 4K jako MASKA Z ZANIKANIEM wypalona w Blenderze (sesja 5): gęste pojedyncze włoski
+- `liniaWlosow4k.ts` (57) Linia włosów i boki postaci 4K jako MASKA Z ZANIKANIEM wypalona w Blenderze (sesja 5): gęste pojedyncze włoski
 - `skora4k.ts` (113) Skóra 4K postaci (sesja 5, E2): mikrostruktura skóry — pory, drobne bruzdy i nierówności naskórka — jako kafel
 
 ## src/ui/three/realizm3d
@@ -2470,7 +2470,7 @@
 - `UstawieniaRenderera.tsx` (58) Ustawienia → Grafika: przełącznik diagnostyczny silnika grafiki 3D (Automatycznie / WebGPU / WebGL) i licznik
 - `licznikFps.ts` (53) Licznik klatek na ekranie (diagnostyka dla gracza: Więcej → Ustawienia → Grafika → „Licznik klatek”).
 - `opisDiagnostyki.ts` (39) Ludzkie opisy diagnostyki silnika 3D (Ustawienia → Grafika). Czyste funkcje — bez React i three.js,
-- `portyPostaci.ts` (950) P16 (pkt 61.2/4) — PORTY TSL POSTACI: skóra i twarz, strój (wzór pasy/rękawy, projekt kompletu, kołnierz), get
+- `portyPostaci.ts` (951) P16 (pkt 61.2/4) — PORTY TSL POSTACI: skóra i twarz, strój (wzór pasy/rękawy, projekt kompletu, kołnierz), get
 - `portyTSL.ts` (82) Porty TSL (materiały węzłowe WebGPU) naszych shaderów GLSL. Moduł ładowany TYLKO razem z three/webgpu (leniwie
 - `scenaZywa.ts` (164) SCENA ŻYWA (P9, pkt 61) — jedno uruchomienie sceny 3D poza nagłówkiem: hub klubu (biuro), stadion klubu, szatn
 - `ustawienia.ts` (52) Ustawienia wyboru renderera 3D (WebGPU / WebGL) — BEZ importu three.js, żeby ekran ustawień i licznik FPS
@@ -2503,10 +2503,11 @@
 - `zblizeniaTwarzy.ts` (53) ZBLIŻENIA TWARZY w realizacji TV meczu: półzbliżenie „głowa i klatka piersiowa” (teleobiektyw ~28°, kamera ≥ 3
 
 ## src/ui/three/wlosy
-- `karty.ts` (533) Karty włosów (hair cards) generowane proceduralnie na skórze głowy portretowej (MakeHuman/MPFB, CC0) — własny
-- `material4k.ts` (59) Materiał włosów postaci 4K (grafika 4K, etap 4): karty z atlasem pojedynczych pasm (scripts/postac4k/wlosy_atl
+- `fryzKrotka.ts` (49) Krótkie i średnie fryzury (krótko, dłuższa góra, undercut, zaczesane, z przedziałkiem, grzywka, pixie) jako ze
+- `karty.ts` (607) Karty włosów (hair cards) generowane proceduralnie na skórze głowy portretowej (MakeHuman/MPFB, CC0) — własny
+- `material4k.ts` (60) Materiał włosów postaci 4K (grafika 4K, etap 4): karty z atlasem pojedynczych pasm (scripts/postac4k/wlosy_atl
 - `tekstura.ts` (62) Atlas pasm włosów (karty z alfą) rysowany w przeglądarce na płótnie — własny, deterministyczny, 0 bajtów w pac
-- `wlosyModelu.ts` (226) Karty włosów na modelach postaci w scenach 3D (mecz, szatnia, konferencja, rozmowa…) — ta sama fryzura co na p
+- `wlosyModelu.ts` (253) Karty włosów na modelach postaci w scenach 3D (mecz, szatnia, konferencja, rozmowa…) — ta sama fryzura co na p
 
 ## src/ui/three/zasoby
 - `blachaTrapezDane.ts` (6) Profil blachy trapezowej spodu dachów trybun: ambientCG CorrugatedSteel009 (CC0 — LICENCJE/MAPA.md), 256 × 4 p

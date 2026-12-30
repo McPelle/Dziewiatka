@@ -440,7 +440,8 @@ function twarz(dane: unknown, m: THREE.Material): THREE.Material {
   				const kartW = smoothstep( uKartW.x, uKartW.y, elM ).mul( sub( 1.0, smoothstep( uKartW.z, uKartW.w, cos( el ).mul( sin( az ) ) ) ) );
   				const lysW = float( uszyM ).toVar();
   				If( uLinT.z.greaterThan( 0.0 ), () => { lysW.mulAssign( smoothstep( uLinT.z.sub( 0.1 ), uLinT.z.add( 0.08 ), acos( clamp( q.y.mul( 0.97 ).sub( q.z.mul( 0.24 ) ).div( r ), - 1.0, 1.0 ) ) ) ); } );
-  				const kM = kG.mul( mix( 1.0, 0.62, kartW ) ).mul( add( 0.7, aW.mul( 0.3 ) ) ).toVar();
+  				kG.assign( mix( kG, vec3( dot( kG, vec3( 0.3, 0.55, 0.15 ) ) ), 0.16 ) ); // brąz mniej pomarańczowy (lustro GLSL)
+  				const kM = kG.mul( mix( uKartW.x.lessThan( 60.0 ).select( 0.8, 1.0 ), 0.46, kartW ) ).mul( add( 0.7, aW.mul( 0.3 ) ) ).toVar();
   				kM.assign( mix( kM, vec3( dot( kM, vec3( 0.3, 0.55, 0.15 ) ) ), sub( 1.0, kartW ).mul( 0.25 ) ) ); // krótkie boki mniej nasycone (lustro GLSL)
   				alb.assign( mix( alb, mix( alb, vec3( dot( alb, vec3( 0.3, 0.55, 0.15 ) ) ), 0.45 ).mul( 0.66 ).add( kM.mul( 0.1 ) ), cW.mul( lysW ) ) );
   				alb.assign( mix( alb, kM, aW.mul( lysW ) ) );
@@ -450,7 +451,7 @@ function twarz(dane: unknown, m: THREE.Material): THREE.Material {
   	} );
 
   	const u = float( ax.sub( 0.0075 ).sub( uBrwiT.w ).div( 0.046 ) ).toVar();
-  	const yb = float( add( 0.0108, mul( 0.0055, sin( clamp( u, 0.0, 1.2 ).mul( 2.5 ) ) ).mul( add( 1.0, uBrwiT.y ) ) ).add( uBrwiT.z.mul( 0.006 ).mul( u.sub( 0.4 ) ).sub( smoothstep( 0.75, 1.15, u ).mul( 0.004 ) ) ) ).toVar();
+  	const yb = float( add( 0.0156, mul( 0.0034, sin( clamp( u, 0.0, 1.2 ).mul( 2.5 ) ) ).mul( add( 1.0, uBrwiT.y.mul( 1.3 ) ) ) ).sub( u.mul( 0.0036 ) ).add( uBrwiT.z.mul( 0.011 ).mul( u.sub( 0.45 ) ).sub( smoothstep( 0.75, 1.15, u ).mul( 0.0030 ) ) ) ).toVar();
   	const gr = float( add( 0.0032, mul( 0.0026, uBrwiT.x ) ).mul( sub( 1.15, mul( 0.55, clamp( u, 0.0, 1.0 ) ) ) ) ).toVar();
   	const zasB = float( smoothstep( - 0.08, 0.06, u ).mul( smoothstep( 0.98, 0.78, u ) ).mul( smoothstep( - 0.03, - 0.005, p.z ) ).mul( smoothstep( 0.062, 0.05, ax ) ) ).toVar();
   	const br = float( smoothstep( gr.mul( 1.15 ), gr.mul( 0.2 ), abs( p.y.sub( yb ) ) ).mul( zasB ).mul( smoothstep( 0.2, 0.6, szumT( vec3( p.x.mul( 700.0 ).sub( p.y.mul( 300.0 ).mul( sign( p.x ) ) ), p.y.mul( 260.0 ), p.z.mul( 200.0 ) ) ).add( 0.3 ) ) ) ).toVar();

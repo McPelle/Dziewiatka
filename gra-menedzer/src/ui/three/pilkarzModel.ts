@@ -1161,7 +1161,7 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
   { let h = (h0 * 40503 + 17) >>> 0; const los = (a: number, b: number) => { h = Math.imul(h ^ (h >>> 15), 2246822519) >>> 0; h = Math.imul(h ^ (h >>> 13), 3266489917) >>> 0; return a + ((h ^ (h >>> 16)) >>> 0) % 1000 / 1000 * (b - a); };
     const dodaj = (n: string, x: number, y: number, z: number) => { const b = korzen.getObjectByName(n); if (b) postawa.push([b, new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, z))]); };
     dodaj("spine_01", los(-0.05, 0.07), 0, los(-0.025, 0.025)); dodaj("spine_03", los(-0.04, 0.05), los(-0.03, 0.03), 0);
-    dodaj("neck_01", los(-0.07, 0.06), los(-0.05, 0.05), los(-0.03, 0.03)); dodaj("head", los(-0.05, 0.05), los(-0.06, 0.06), los(-0.04, 0.04));
+    dodaj("neck_01", los(-0.07, 0.06), los(-0.05, 0.05), los(-0.03, 0.03)); dodaj("head", los(-0.05, 0.05) - 0.075 /* wzrok przed siebie: pozy spoczynkowe chyliły głowę o ok. 5° (mina „spode łba”) */, los(-0.06, 0.06), los(-0.04, 0.04));
     for (const st of ["l", "r"]) { dodaj("upperarm_" + st, los(-0.06, 0.06), los(-0.05, 0.05), los(-0.09, 0.09)); dodaj("lowerarm_" + st, los(-0.1, 0.05), 0, 0); dodaj("foot_" + st, 0, 0, los(-0.08, 0.08)); }
   }
   postawa.push(...postawaSylwetki(korzen, syl)); // masywni: ramiona lekko odwiedzione od tułowia

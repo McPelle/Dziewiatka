@@ -12,3 +12,15 @@ Krótko: jak to wygląda naprawdę, zanim powstanie w grze. Własne słowa, bez 
 - **TF:** kilkadziesiąt gumowych ząbków. **Halówki:** płaska guma, koło obrotu pod przodem stopy, rowki zgięcia, jodełka albo sześciokąty; guma karmelowa, biała lub czarna.
   [Badanie 100 par halówek](https://update.library.uitm.edu.my/Record/2-s2.0-85139171640/Details), [projekt podeszwy](https://futbolemotion.com/en/guiamaterialdeportivo/zapatillas/suela/diseno)
 - **W grze:** `engine/generatorKorkow/podeszwaModelu.ts` — układ na model buta, kolory na parę; siatka `ui/three/podeszwy4k.ts`.
+
+## Brwi i spokojna mina (3.8, 6.3)
+- Męska brew jest **płaska i niska**, leży na brzegu oczodołu; szczyt w zewnętrznych 2/3 szerokości, szerokość ok. 47 mm. [Badanie 300 modeli](https://bvbvf1.bib-bvb.de/vufind/PrimoRecord/cdi_proquest_miscellaneous_2771635744)
+- **Niski początek brwi i wysoki szczyt z boku dają gniewną minę** — to był błąd dawnej farby brwi. [Kształt i położenie brwi](https://pubmed.ncbi.nlm.nih.gov/25348339/), [pożądany kształt u mężczyzn](https://vivo.weill.cornell.edu/display/pubid20231595)
+- Wysokość środka brwi u mężczyzn ok. 19 mm od dolnego brzegu rogówki (?).
+- **W grze:** początek brwi prawie na wysokości łuku, ogon niżej; kąt, łuk i nawykowe mrużenie z DNA; głowa w pozach spoczynkowych patrzy przed siebie.
+
+## Fryzury piłkarzy (4.1–4.6)
+- Najczęściej cieniowane boki (od skóry do kilku mm) i dłuższa, teksturowana albo kręcona góra 5–7 cm; do tego maszynka, przedziałek, zaczes, warkoczyki przy głowie i dredy.
+  [Fryzury mundialu 2026](https://modernbarber.co.uk/top-football-world-cup-hairstyles-2026), [przewodnik po cięciach](https://haircutinspiration.com/soccer-haircuts), [trendy, w tym warkoczyki](https://www.mrporter.com/en-om/journal/grooming/hair-microtrends-men-25467668) (długości ?)
+- Włosy rozchodzą się od **wiru na czubku**, tył i boki leżą w dół; długość rośnie **płynnie** od karku i skroni ku górze — brak półki. Włosy zbiegają się w kępki, brzeg nad czołem jest nierówny.
+- **W grze:** `wlosy/fryzKrotka.ts` (cechy fryzury z DNA), `wlosy/karty.ts` (kępki, warstwy, loki, dredy i warkoczyki jako bryły, afro ze sprężynek), ruch długich włosów `ruchWlosow`.

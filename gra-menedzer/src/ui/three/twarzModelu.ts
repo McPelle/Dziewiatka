@@ -11,7 +11,8 @@ import { maskaBrody, zbudujOkulary } from "./twarz3d";
 import { oznaczTSL } from "./renderer/zgodnosc"; // P16
 import { maskaLiniiWlosow } from "./postac4k/liniaWlosow4k"; // sesja 5: linia włosów wypalona w Blenderze
 import { dopasujGlowe } from "./sylwetka3d";
-import { DOPAS_S, DOPAS_T, geometriaWlosow, glowaKart4k, wagiTozsamosci, LOD_SCENY, przyczepDoGlowy, siatkaWlosowModelu, maKartyWScenie } from "./wlosy/wlosyModelu"; // karty włosów jak na portrecie
+import { zMaszynka } from "./wlosy/fryzKrotka";
+import { DOPAS_S, DOPAS_T, geometriaWlosow, glowaKart4k, wagiTozsamosci, LOD_SCENY, przyczepDoGlowy, siatkaWlosowModelu, maKartyWScenie, ruchWlosow } from "./wlosy/wlosyModelu"; // karty włosów jak na portrecie
 import { nalozWizerunekNaModel } from "../wizerunek/wizerunek3d"; // generator wizerunku: zdjęcie gracza na głowie modelu (trener gracza, własni zawodnicy)
 import { cechyWygladu } from "../../engine/wygladDodatki"; // 2.1.10: motyw i wielkość tatuażu z kreatora
 import { materialZTatuazami } from "./tatuaze3d"; // tatuaże na przedramionach (generowane wzory)
@@ -197,7 +198,7 @@ vec3 twarzKolor(vec3 alb){
       float uszyM = 1.0 - (1.0 - smoothstep(1.0, 1.2, length((vec3(ax, p.y, p.z) - uCM) / uRM))) * smoothstep(0.0725, 0.0755, ax);
       float bok = smoothstep(50.0, 75.0, degrees(az)) * (1.0 - smoothstep(0.05, 0.4, el)), krotkie = 1.0 - smoothstep(0.3, 1.6, uFrT.y);
       vec3 kG = mix(uWlosyT * uWlosyT, vec3(0.42, 0.41, 0.4), clamp(uSiwT * (1.0 + bok * 0.9), 0.0, 1.0) * 0.9);
-      kG *= 1.3 * (0.75 + 0.45 * szumT(p * vec3(380.0, 380.0, 120.0)) * mix(1.0, 0.6, krotkie)); // jak dawna farba (jeden szum zamiast pięciu)
+      kG = mix(kG, vec3(dot(kG, vec3(0.3, 0.55, 0.15))), 0.16) * 1.3 * (0.75 + 0.45 * szumT(p * vec3(380.0, 380.0, 120.0)) * mix(1.0, 0.6, krotkie)); // jak dawna farba (jeden szum zamiast pięciu)
       float azD = degrees(az), przM = 1.0 - smoothstep(28.0, 50.0, azD);
       float elM = degrees(el - uLinT.x * przM - uLinT.y * 0.26 * exp(-pow((azD - 40.0) / 16.0, 2.0)) - uLinT.y * 0.05 * przM);
 #ifdef SKORA_4K
@@ -216,7 +217,7 @@ vec3 twarzKolor(vec3 alb){
       float kartW = smoothstep(uKartW.x, uKartW.y, elM) * (1.0 - smoothstep(uKartW.z, uKartW.w, cos(el) * sin(az))); // pod kartami (wypiek.py: strefa_kart)
       if (uKartW.x < 60.0) kartW = max(kartW, smoothstep(0.72, 0.90, q.y / r)); // czubek pod kartami: ta sama głębia co obok (bez jaśniejszego paska przedziałka)
       float lysW = uszyM; if (uLinT.z > 0.0) lysW *= smoothstep(uLinT.z - 0.1, uLinT.z + 0.08, acos(clamp((q.y * 0.97 - q.z * 0.24) / r, -1.0, 1.0)));
-      vec3 kM = kG * mix(1.0, 0.62, kartW) * (0.7 + 0.3 * aW); // pojedyncze włoski (niskie pokrycie) nieco ciemniejsze od gęstych
+      vec3 kM = kG * mix(uKartW.x < 60.0 ? 0.8 : 1.0, 0.46, kartW) * (0.7 + 0.3 * aW); // pojedyncze włoski (niskie pokrycie) nieco ciemniejsze od gęstych
       kM = mix(kM, vec3(dot(kM, vec3(0.3, 0.55, 0.15))), 0.25 * (1.0 - kartW)); // krótkie boki mniej nasycone (bez rudego połysku)
       // skóra między krótkimi włosami: ciemniejsza i chłodniejsza (nasady i cień włosów pod naskórkiem — szarawy prześwit, nie brąz)
       alb = mix(alb, mix(alb, vec3(dot(alb, vec3(0.3, 0.55, 0.15))), 0.45) * 0.72 + kM * 0.08, cW * cW * lysW);
@@ -489,7 +490,7 @@ function przygotujMaterial(m: THREE.Material, p: ParametryTwarzy, trybWlosow = 1
  */
 export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { korzen: THREE.Object3D }, osoba: OsobaTwarzy, emocja?: EmocjaTwarzy): TwarzModelu | null {
   const root: THREE.Object3D = (obiekt as { g?: THREE.Object3D }).g ?? (obiekt as { korzen?: THREE.Object3D }).korzen ?? (obiekt as THREE.Object3D);
-  const p = wyrazistaTwarz(parametryTwarzy({ ...uzupelnijOsobe(osoba), nastroj: 0 }), twarzZmierzona(osoba)); // ta sama osoba co na portrecie (imię, wiek, kraj z rejestru portretów)
+  let p = wyrazistaTwarz(parametryTwarzy({ ...uzupelnijOsobe(osoba), nastroj: 0 }), twarzZmierzona(osoba)); p = zMaszynka(p); // ta sama osoba co na portrecie (imię, wiek, kraj z rejestru portretów)
   const glowy: THREE.Mesh[] = [];
   const nowe: THREE.Material[] = [];
   root.traverse((o) => {
@@ -639,7 +640,7 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
   // mimika w czasie
   let cel = morfyMimiki(p.mimika, emocja ?? {}), akt: Record<string, number> = { ...cel }, tempo = 6;
   let doMrug = 1 + Math.random() * 3, mrug = 0, ost = performance.now();
-  let mowa: Record<string, number> | null = null;
+  let mowa: Record<string, number> | null = null; const kG = root.getObjectByName("head"), ruchW = kartyW && kG ? ruchWlosow(kartyW, kG) : null;
   const krok = (r?: THREE.WebGLRenderer, s?: THREE.Object3D, c?: THREE.Camera) => {
     const t = performance.now(), dt = Math.min(0.1, (t - ost) / 1000); ost = t;
     if (zywa && r && c && zywa.sprawdzLod(r, c) === 0) return; // plan ogólny: bez mimiki (twarzZywa)
@@ -652,6 +653,7 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
     for (const k of MIMIKA_PELNA) w[k] = akt[k] ?? 0;
     w.e_mrugL = Math.max(w.e_mrugL, m); w.e_mrugP = Math.max(w.e_mrugP, m);
     if (mowa) for (const k in mowa) w[k] = Math.min(1, (w[k] ?? 0) * 0.5 + mowa[k]); // mowa: usta z osi głosek, emocja przytłumiona (mówiąc trudno się szeroko uśmiechać)
+    if (ruchW) ruchW.klatka(dt); // długie włosy i dredy za ruchem głowy
     if (zywa && r && s) zywa.klatka(w, dt, r, s); // oczy, mruganie, skóra, rzut mimiki na morfy modelu
     ustaw(w);
   };
@@ -718,7 +720,7 @@ function rysyLod(m: THREE.Mesh, p: ParametryTwarzy, kW: THREE.Color, kS: THREE.C
   const P = m.geometry.getAttribute("position"), nr = m.geometry.getAttribute("_czesc"), K = m.geometry.getAttribute("color") as THREE.BufferAttribute | undefined; if (!nr || !K) return; const ss = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   const f = [kW.r / Math.max(0.03, kS.r), kW.g / Math.max(0.03, kS.g), kW.b / Math.max(0.03, kS.b)].map((v) => Math.max(0.14, Math.min(0.95, v * 0.85))), br = p.zarost > 0 ? (p.zarost >= 2 ? 0.55 + 0.35 * p.zarostDl : 0.22 + 0.3 * p.zarostDl) : p.zarostCien * 0.10;
   for (let i = 0; i < P.count; i++) { if (Math.round(nr.getX(i)) !== 0 || P.getY(i) < 1.6) continue; const x = (P.getX(i) - DOPAS_T.x) * DOPAS_S, y = (P.getY(i) - DOPAS_T.y) * DOPAS_S, z = (P.getZ(i) - DOPAS_T.z) * DOPAS_S, ax = Math.abs(x); if (z < -0.08) continue;
-    const yb = 0.0185 + 0.0045 * Math.sin(Math.min(1, Math.max(0, (ax - 0.012) / 0.036)) * 2.5), b = z > -0.02 ? Math.exp(-(((y - yb) / 0.0062) ** 2)) * ss(0.006, 0.014, ax) * (1 - ss(0.046, 0.056, ax)) * 0.62 * Math.min(1, p.brwiGest) : 0;
+    const yb = 0.0212 + 0.0024 * Math.sin(Math.min(1, Math.max(0, (ax - 0.012) / 0.036)) * 2.5), b = z > -0.02 ? Math.exp(-(((y - yb) / 0.0062) ** 2)) * ss(0.006, 0.014, ax) * (1 - ss(0.046, 0.056, ax)) * 0.62 * Math.min(1, p.brwiGest) : 0;
     const z0 = p.zarost === 2 ? 1 - ss(0.024, 0.036, ax) : 1, zr = y < -0.030 ? Math.max(maskaBrody(x, y, z), Math.exp(-(((y + 0.0475) / 0.005) ** 2)) * (1 - ss(0.018, 0.026, ax)) * (z > 0 ? 1 : 0)) * z0 * br * (1 - 0.75 * Math.exp(-((ax / 0.022) ** 2 + ((y + 0.0605) / 0.0065) ** 2))) : 0, w = Math.max(b, zr); if (w < 0.02) continue; K.setXYZ(i, 1 - w + w * f[0], 1 - w + w * f[1], 1 - w + w * f[2]); }
   K.needsUpdate = true;
 }
@@ -806,8 +808,8 @@ diffuseColor.rgb *= (1.0 - 0.42 * smoothstep(-0.0025, 0.0025, dyO)) * (1.0 - 0.1
 const BAZA_TWARZY = new THREE.Color("#d6a07c");
 /** Karnacja osoby (sRGB → liniowy THREE.Color) z opalenizną — jak na portrecie 3D. */
 export function kolorSkory3D(p: ParametryTwarzy): THREE.Color {
-  const o = Math.max(0, p.opalenizna);
-  return new THREE.Color().setRGB(p.skora[0] * (1 - o * 0.12), p.skora[1] * (1 - o * 0.18), p.skora[2] * (1 - o * 0.25), THREE.SRGBColorSpace);
+  const o = Math.max(0, p.opalenizna), r = p.skora[0] * (1 - o * 0.12), g = p.skora[1] * (1 - o * 0.18), b = p.skora[2] * (1 - o * 0.25), l = r * 0.3 + g * 0.55 + b * 0.15, t = Math.min(1, Math.max(0, (l - 0.5) / 0.22)), d = 0.24 * (1 - t * t * (3 - 2 * t)); // śniada i ciemna skóra mniej nasycona (melanina gasi czerwień — bez pomarańczu)
+  return new THREE.Color().setRGB(r + (l - r) * d, g + (l - g) * d, b + (l - b) * d, THREE.SRGBColorSpace);
 }
 /** Sesja 5 (agent F): maks. albedo (liniowe, kanał najjaśniejszy) skóry twarzy postaci 4K — skóra jasna ~0,55–0,65 w czerwieni (dobrane zrzutami: 0,62 — twarz nadal blada). */
 export const ALBEDO_SKORY_MAKS = 0.56;

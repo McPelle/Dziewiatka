@@ -40,7 +40,7 @@ export interface OsobaTwarzy {
     naszywki?: import("./wzorStroju").NaszywkiProjektu; opaska?: { kolor: string; napis: string; obwodka?: string }; wyglad?: import("./wzorStroju").WygladKompletu };
 }
 
-export const KOLORY_SKORY = ["#f6d6b8", "#efc7a4", "#e3b08b", "#d29b73", "#bd825a", "#9f6842", "#7f4f31", "#5e3922"];
+export const KOLORY_SKORY = ["#f6d6b8", "#efc7a4", "#e3b08b", "#d29b73", "#b9865f", "#9a6c4d", "#785341", "#553b2f"];
 export const KOLORY_WLOSOW = ["#16110d", "#2a1d14", "#3d2b1c", "#5b3f26", "#7c5a35", "#a27b48", "#cdb07a", "#6f6a66", "#a9a6a2", "#d8c49a"];
 const KOLORY_OCZU = ["#4b3424", "#5e4630", "#3c5f7d", "#5a7a5a", "#6d8aa8", "#2f2a26", "#7a8a6a"];
 /** 2.0.0 — edytor wyglądu: kolory tęczówki do wyboru (nazwy w ui/zawodnik/wygladSchemat.ts). */
@@ -106,8 +106,8 @@ const MORFY_TOZSAMOSCI: [string, number, number][] = [
 const WYRAZ: Record<string, [number, number?]> = {
   nos_dl: [1.6], nos_szer: [1.6], nos_garb: [1.6, -0.1], nos_czubek: [1.5], nos_wysun: [1.5], nos_skrzydla: [1.5], nos_luk: [1.6], nos_dol: [1.5],
   szczeka: [1.65, -0.18], broda_wysun: [1.5], broda_dl: [1.6], broda_szer: [1.6, -0.1], broda_dolek: [1.3], glowa_kwadr: [1.5], glowa_okr: [1.4], kosci_pol: [1.5], policzki: [1.5], pol_zapad: [1.5],
-  brwi_kat: [1.35, 0.34], brwi_wys: [1.5, 0.08], brwi_luk: [1.6], glowa_szer: [1.35], glowa_dl: [1.4], czolo_wys: [1.4], czolo_poch: [1.4], skronie: [1.4], oczy_rozstaw: [1.35], oczy_kat: [1.5], oczy_powieka: [1.3, -0.14],
-  oczy_glab: [1.4], oczy_wiel: [1.15], uszy_wiel: [1.4], uszy_odst: [1.5], usta_szer: [1.5], usta_gorna: [1.5], usta_dolna: [1.5], usta_kaciki: [1.3], szyja: [0.8, -0.45],
+  brwi_kat: [1.35, 0.14], brwi_wys: [1.5, 0.08], brwi_luk: [1.6], glowa_szer: [1.35], glowa_dl: [1.4], czolo_wys: [1.4], czolo_poch: [1.4], skronie: [1.4], oczy_rozstaw: [1.35], oczy_kat: [1.5], oczy_powieka: [1.3, -0.14],
+  oczy_glab: [1.4], oczy_wiel: [1.15], uszy_wiel: [1.4], uszy_odst: [1.5], usta_szer: [1.5], usta_gorna: [1.5], usta_dolna: [1.5], usta_kaciki: [1.3, 0.14], szyja: [0.8, -0.45],
 };
 const KOBIECE: [string, number][] = [["nos_szer", -0.24], ["nos_dl", -0.14], ["nos_wysun", -0.16], ["nos_skrzydla", -0.18], ["nos_garb", -0.12], ["usta_gorna", 0.20], ["usta_dolna", 0.16], ["oczy_wiel", 0.20], ["brwi_wys", 0.12], ["brwi_luk", -0.12], ["czolo_wys", -0.24], ["broda_szer", -0.20], ["szczeka", -0.16], ["broda_dl", -0.10], ["pol_zapad", -0.15]];
 /** Twarz ustawiona ręcznie (suwaki edytora) albo wzorzec realnej osoby — bez wzmacniania rysów. */
@@ -132,7 +132,11 @@ export interface StylMimiki {
   neutralUsta: number; // −0.3..0.3 — w spoczynku: >0 lekko uniesiony kącik, <0 opadające kąciki
   mruganie: number; // mrugnięcia na minutę (8–26)
   zebyUsmiech: number; // 0..1 — czy uśmiecha się szeroko (z zębami)
+  /** charakter mimiki z DNA, każda cecha −1…1: czym osoba pokazuje emocje (brwi, oczy, nos i górna warga, usta, zaciśnięte wargi, otwarta szczęka, policzki), która brew chodzi wyżej i nawykowe mrużenie 0…1.
+   *  Ta sama radość, złość czy skupienie wygląda u każdego inaczej. */ cechy?: CechyMimiki;
 }
+export interface CechyMimiki { brwi: number; oczy: number; nos: number; usta: number; zacisk: number; szczeka: number; policzki: number; brwiAs: number; mruz: number }
+const BEZ_CECH: CechyMimiki = { brwi: 0, oczy: 0, nos: 0, usta: 0, zacisk: 0, szczeka: 0, policzki: 0, brwiAs: 0, mruz: 0 };
 
 export interface ParametryTwarzy {
   wersja: number;
@@ -189,23 +193,23 @@ export interface EmocjaTwarzy { radosc?: number; zlosc?: number; smutek?: number
 export function morfyMimiki(st: StylMimiki, e: EmocjaTwarzy, mrug = 0): Record<string, number> {
   const k = st.intensywnosc, r = clamp((e.radosc ?? 0) * k, 0, 1.2), z = clamp((e.zlosc ?? 0) * k, 0, 1.2), s = clamp((e.smutek ?? 0) * k, 0, 1.2);
   const d = clamp((e.zdziwienie ?? 0) * k, 0, 1.2), m = clamp(e.zmeczenie ?? 0, 0, 1), kr = clamp(e.krzyk ?? 0, 0, 1), sk = clamp(e.skupienie ?? 0, 0, 1);
-  const a = st.asymetria * 0.35, nb = st.neutralBrwi, nu = st.neutralUsta;
-  const usm = r * (0.55 + 0.45 * st.zebyUsmiech);
+  const a = st.asymetria * 0.35, nb = st.neutralBrwi, nu = st.neutralUsta, c = st.cechy ?? BEZ_CECH, f = (x: number, sila: number) => 1 + sila * x, bL = f(c.brwiAs, 0.45), bP = f(-c.brwiAs, 0.45);
+  const usm = r * (0.55 + 0.45 * st.zebyUsmiech) * f(c.usta, 0.25), brD = z * 0.9 * f(c.brwi, 0.35) + kr * 0.6 * f(c.brwi, 0.3) + sk * 0.35 * f(c.brwi, 0.9), mr = r * 0.5 * f(c.oczy, 0.7) + z * 0.5 * f(c.oczy, 0.7) + sk * 0.3 * f(c.oczy, 0.95) + c.mruz * 0.16;
   const w: Record<string, number> = {
     e_usmL: clamp(usm * (1 + a) + Math.max(0, nu) * (1 + a) * 0.6, 0, 1.1), e_usmP: clamp(usm * (1 - a) + Math.max(0, nu) * (1 - a) * 0.6, 0, 1.1),
-    e_policzkiUn: clamp(r * 0.8 + z * 0.3, 0, 1), e_dolki: clamp(r * 0.4, 0, 1),
-    e_szczeka: clamp(r * st.zebyUsmiech * 0.18 + kr * 0.85 + d * 0.35 + m * 0.22, 0, 1),
-    e_wargaGora: clamp(r * st.zebyUsmiech * 0.45 + z * 0.35 + kr * 0.3, 0, 1), e_warDolDol: clamp(r * st.zebyUsmiech * 0.35 + kr * 0.4, 0, 1),
-    e_rozciag: clamp(kr * 0.5 + z * 0.25, 0, 1), e_zacisk: clamp(z * 0.5 * (1 - kr) + sk * 0.3, 0, 1),
-    e_smutek: clamp(s * 0.8 + Math.max(0, -nu) * 0.7 + m * 0.2, 0, 1),
-    e_brwiDL: clamp(z * 0.9 + kr * 0.6 + sk * 0.35 + Math.max(0, nb), 0, 1), e_brwiDP: clamp(z * 0.9 + kr * 0.6 + sk * 0.35 + Math.max(0, nb) * (1 - a * 0.5), 0, 1),
-    e_brwiWew: clamp(s * 0.8 + d * 0.6 + Math.max(0, -nb) * 0.8 + m * 0.2, 0, 1),
-    e_brwiZewL: clamp(d * 0.8 + Math.max(0, -nb) * 0.3, 0, 1), e_brwiZewP: clamp(d * 0.8 + Math.max(0, -nb) * 0.3, 0, 1),
-    e_szerOczy: clamp(d * 0.8 + kr * 0.2, 0, 1),
-    e_mruzL: clamp(r * 0.5 + z * 0.5 + sk * 0.3, 0, 1), e_mruzP: clamp(r * 0.5 + z * 0.5 + sk * 0.3, 0, 1),
-    e_nosZmarszcz: clamp(z * 0.5 + kr * 0.3, 0, 1),
-    e_mrugL: clamp(Math.max(mrug, m * 0.35), 0, 1), e_mrugP: clamp(Math.max(mrug, m * 0.35), 0, 1),
-    e_brodaUn: clamp(s * 0.4 + z * 0.3, 0, 1), e_dziobek: 0, e_kacikL: clamp(st.asymetria * 0.05 * (r + Math.abs(nu)), -0.15, 0.15),
+    e_policzkiUn: clamp(r * 0.8 * f(c.policzki, 0.4) + z * 0.3 * f(c.nos, 0.6), 0, 1), e_dolki: clamp(r * 0.4 * f(c.policzki, 0.9), 0, 1),
+    e_szczeka: clamp(r * st.zebyUsmiech * 0.18 * f(c.szczeka, 0.8) + kr * 0.85 * f(c.szczeka, 0.12) + d * 0.35 * f(c.szczeka, 0.5) + m * 0.22 * f(c.szczeka, 0.8) + sk * 0.09 * Math.max(0, -c.zacisk), 0, 1),
+    e_wargaGora: clamp(r * st.zebyUsmiech * 0.45 * f(c.nos, 0.4) + z * 0.35 * f(c.nos, 0.9) + kr * 0.3, 0, 1), e_warDolDol: clamp(r * st.zebyUsmiech * 0.35 + kr * 0.4 * f(c.usta, 0.3), 0, 1),
+    e_rozciag: clamp(kr * 0.5 + z * 0.25 * f(c.usta, 0.8), 0, 1), e_zacisk: clamp(z * 0.5 * (1 - kr) * f(c.zacisk, 0.8) + sk * 0.3 * f(c.zacisk, 0.95), 0, 1),
+    e_smutek: clamp(s * 0.8 * f(c.usta, 0.25) + Math.max(0, -nu) * 0.7 + m * 0.2 * f(c.usta, 0.6), 0, 1),
+    e_brwiDL: clamp(brD * bL + Math.max(0, nb), 0, 1), e_brwiDP: clamp(brD * bP + Math.max(0, nb) * (1 - a * 0.5), 0, 1),
+    e_brwiWew: clamp(s * 0.8 * f(c.brwi, 0.45) + d * 0.6 * f(c.brwi, 0.4) + Math.max(0, -nb) * 0.8 + m * 0.2, 0, 1),
+    e_brwiZewL: clamp(d * 0.8 * bL + r * 0.16 * Math.max(0, c.brwi) + Math.max(0, -nb) * 0.3 + Math.max(0, c.brwiAs) * 0.12, 0, 1), e_brwiZewP: clamp(d * 0.8 * bP + r * 0.16 * Math.max(0, c.brwi) + Math.max(0, -nb) * 0.3 + Math.max(0, -c.brwiAs) * 0.12, 0, 1),
+    e_szerOczy: clamp(d * 0.8 * f(c.oczy, -0.3) + kr * 0.2, 0, 1),
+    e_mruzL: clamp(mr * (1 + a * 0.4), 0, 1), e_mruzP: clamp(mr * (1 - a * 0.4), 0, 1),
+    e_nosZmarszcz: clamp(z * 0.5 * f(c.nos, 0.95) + kr * 0.3 * f(c.nos, 0.6), 0, 1),
+    e_mrugL: clamp(Math.max(mrug, m * 0.35 * f(c.oczy, 0.6)), 0, 1), e_mrugP: clamp(Math.max(mrug, m * 0.35 * f(c.oczy, 0.6)), 0, 1),
+    e_brodaUn: clamp(s * 0.4 + z * 0.3 * f(c.zacisk, 0.8), 0, 1), e_dziobek: 0, e_kacikL: clamp(st.asymetria * 0.05 * (r + Math.abs(nu)), -0.15, 0.15),
   };
   return w;
 }
@@ -440,6 +444,7 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
   if (!wybrany && !zarostDanych && azjata && zarost >= 2 && R3() < 0.6) zarost = 1;
   if (!wybrany && !zarostDanych && S.zarost < 0.6 && zarost >= 2) zarost = 1;
   if (S.zarost < 0.35 && zarost >= 2 && !zarostDanych) zarost = 1; // 2.1.12: nastolatek (dojrzewanie) nie zapuści brody, także z wyboru w kreatorze
+  if (!wybrany && !zarostDanych && wiek < 21 && zarost >= 2 && (wiek < 19 || (h >>> 7) % 100 < 65)) zarost = 1; // osiemnastolatek bez brody trzydziestolatka; pełniejsza dopiero po dwudziestce
   if ((rola === "sedzia" || rola === "policjant") && !wz) zarost = zarost >= 3 ? 1 : zarost; // sędzia z wzoru — zarost jak na wzorze
   // wybór z kreatora („Broda”, „Wąsy”) ma być wyraźnie widoczny także u 18–19-latka
   R3(); const zarostDl = wj("zarostGest") && zarost > 0 ? clamp(W!.zarostGest, 0, 1) * (0.4 + 0.6 * S.zarost) : Math.max(clamp(sty.dlugoscZarostu, 0, 1) * S.zarost, wybrany && zarost >= 2 ? 0.75 : 0, zarostDanych && zarost >= 2 ? (zarost === 3 ? 0.7 : 0.5) : 0);
@@ -469,8 +474,9 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
   // ——— mimika ———
   const Rm = losowe(hash32(seed + "#m")); const Pm = prof.mimika;
   const mimika: StylMimiki = {
-    intensywnosc: Pm.intensywnosc, asymetria: clamp(Pm.asymetria * 2.8, -1, 1), neutralBrwi: clamp(-Pm.brwi * 0.6 - Pm.neutralna * 0.25 + (rola === "trener" || rola === "sedzia" ? 0.1 : 0), -0.3, 0.45),
+    intensywnosc: Pm.intensywnosc, asymetria: clamp(Pm.asymetria * 2.8, -1, 1), neutralBrwi: clamp(-Pm.brwi * 0.42 - Pm.neutralna * 0.18, -0.26, 0.2), /* spokojna twarz: brwi raz lekko ściągnięte, raz uniesione — nikt nie patrzy spode łba */
     neutralUsta: clamp(Pm.neutralna * 0.5, -0.3, 0.3), mruganie: Pm.mruganie * 60, zebyUsmiech: Rm(),
+    cechy: { brwi: Rm() * 2 - 1, oczy: Rm() * 2 - 1, nos: Rm() * 2 - 1, usta: Rm() * 2 - 1, zacisk: Rm() * 2 - 1, szczeka: Rm() * 2 - 1, policzki: Rm() * 2 - 1, brwiAs: (Rm() * 2 - 1) * (Rm() < 0.35 ? 1 : 0.4), mruz: Rm() ** 2 },
   };
   if (wj("usmiech")) mimika.zebyUsmiech = [0.08, 0.5, 0.95][Math.round(W!.usmiech)] ?? mimika.zebyUsmiech;
   const tatW = wj("tatuaze") ? [0, 3, 4, 2][Math.round(W!.tatuaze)] ?? 0 : 0;
@@ -500,7 +506,7 @@ function fryzura3d(f: number, lysina: number, zakola: number, R: () => number, o
     case 2: return o.krecone && r < 0.35 ? "kreconeM" : o.wiek < 36 && r < 0.45 ? "undercut" : "boki";
     case 7: return o.krecone && r < 0.5 ? "kreconeM" : r < 0.4 ? "zaczes" : r < 0.75 ? "przedzialek" : "grzywka";
     case 4: return o.ciemna ? "afro" : "kreconeM";
-    case 5: return "dredy";
+    case 5: return o.ciemna && r < 0.4 ? "warkoczyki" : "dredy";
     case 6: return "kokM";
     case 10: return o.krecone && r < 0.7 ? "krecone" : r < 0.35 ? "fale" : "dlugie";
     case 11: return r < 0.3 ? "warkocz" : "kucyk";
