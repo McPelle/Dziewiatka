@@ -2,6 +2,7 @@
 // cieszynka, parada, leżenie, wyrzut z autu). Jedna siatka współdzielona przez wszystkich — każdy zawodnik dostaje własne
 // materiały (barwy stroju, wzór pasy/rękawy, karnacja, włosy) i numer z nazwiskiem na plecach.
 // Działa na telefonach: ~12 tys. trójkątów na postać, jedna tekstura 1024 px, cienie tylko w pełnej grafice.
+import { proporcjeZWygladu } from "../../engine/wygladOsoby";
 import { nacieciaGetrow } from "./akcesoria3d";
 import { dodatekTSL, oznaczTSL } from "./renderer/zgodnosc"; // P16: porty TSL postaci (WebGPU)
 import { KOLNIERZ3D_GLSL, UNIFORMY_KOLNIERZA_GLSL, parametryKolnierza3d } from "./kolnierz3d";
@@ -329,7 +330,7 @@ function ruchWtorny(r: Rig, dt: number, wSt: number) {
 }
 
 /** Falowanie koszulki w shaderze (przed kośćmi, wzdłuż normalnej): dół koszulki i rękawy luźniej, tułów mniej. */
-function dodajFalowanie(m: THREE.Material, u: { value: THREE.Vector2 }, spodenki = false) {
+export function dodajFalowanie(m: THREE.Material, u: { value: THREE.Vector2 }, spodenki = false) {
   dodatekTSL(m); // P16: w WebGPU bez falowania
   const poprz = m.onBeforeCompile.bind(m), poprzKlucz = m.customProgramCacheKey.bind(m);
   m.onBeforeCompile = (sh, r) => {
@@ -357,7 +358,6 @@ float fdW(vec3 p) { if (abs(p.x) > 0.236 || p.y > 1.42) return 0.0; float k = at
   };
   m.customProgramCacheKey = () => poprzKlucz() + (spodenki ? "|falS4" : "|fal4");
 }
-export { dodajFalowanie }; // osobno: łatki nowego silnika szukają początku tej funkcji bez „export”
 
 const _qGl = new THREE.Quaternion(), _qW = new THREE.Quaternion(), _qR = new THREE.Quaternion(), _qP = new THREE.Quaternion(), _qI = new THREE.Quaternion(), _vGl = new THREE.Vector3(), _vKier = new THREE.Vector3(), _vAkt = new THREE.Vector3();
 /** Obrót kości w świecie o część `w` obrotu `R` (lokalnie: qp⁻¹ · R^w · q_świat). */
@@ -673,12 +673,12 @@ if (uKol3d < 0.5 && vPozM.y > 1.47 && abs(vPozM.x) < 0.2) { // 2.1.18: przy koł
   diffuseColor.rgb = kolorKolnierza3dP(diffuseColor.rgb, uKolC, uKolC2, uKolC3, uKolC4, vPozM, kk, uKol, uKolP, uKolQ);
   diffuseColor.rgb = mix(diffuseColor.rgb, uKolC, otwor); // 2.1.18: kołnierz zawsze zamknięty (kołnierz 3D) — siatka nad brzegiem w kolorze ściągacza, nie skóry (szpara z tyłu szyi)
 }
-if (!gl_FrontFacing) diffuseColor.rgb = (vPozM.y > 1.45 ? uKolC : diffuseColor.rgb) * 0.3; // wnętrze koszulki widoczne nad kołnierzem — ciemne, nie tło`);
+if (!gl_FrontFacing) diffuseColor.rgb = (vPozM.y > 1.45 ? uKolC : diffuseColor.rgb) * (abs(vPozM.x) < 0.3 ? mix(0.7, 0.3, smoothstep(0.996, 1.012, vPozM.y)) : 0.3); // wnętrze koszulki; podwinięty dół jak wierzch (ciemny spód dawał ząbki na brzegu) widoczne nad kołnierzem — ciemne, nie tło`);
     if (nadr) sh.fragmentShader = sh.fragmentShader.replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.5, min(1.0, gNadruk));"); // folia nadruku gładsza niż dzianina
   };
   m.side = THREE.DoubleSide; // szpara między kołnierzem a szyją: widać wnętrze koszulki, nie tło (tylne ściany zasłonięte — tani test głębi)
   if (projekt) { m.userData.uProj = projekt.gotowe; m.userData.wzorRzut = { tex: projekt.tex, rzut: new THREE.Vector3(RZUT_K.x0, RZUT_K.y1, RZUT_K.s) }; } // 2.1.18: wypełnienie kołnierza 3D w nadruku
-  m.customProgramCacheKey = () => (projekt ? "stroj|proj|kol4" : "stroj|kol4") + (nadr ? "|nadruk" : "");
+  m.customProgramCacheKey = () => (projekt ? "stroj|proj|kol5" : "stroj|kol5") + (nadr ? "|nadruk" : "");
   oznaczTSL(m, "stroj", { uSk, uDod: { value: kd }, uWzor, uKol3d, uKol, uKolC, uKolP, uKolQ, uKolC3, projekt, nadruk: nadr, rzut: [RZUT_K.x0, RZUT_K.y1, RZUT_K.s] }); // P16: port WebGPU
   return m;
 }
@@ -1219,7 +1219,7 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
   for (const n of gen ? LOKO : ["stoi", "trucht", "sprint", "biegTylem"]) { const a = akcje[n]; if (a) { a.play(); a.setEffectiveWeight(n === "stoi" ? 1 : 0); a.time = ((h0 >>> 9) % 1000) / 1000 * a.getClip().duration; if (gen && V_PROJ[n]) a.timeScale = 0; } }
   // sylwetka z prawdziwej budowy ciała (engine/budowa.ts): wzrost co do centymetra (1 j. = 1 m), szerokość z wagi/BMI i somatotypu
   // (barki, klatka, talia/brzuszek, biodra, uda, łydki, ramiona), głowa bez liniowego wzrostu — sylwetka3d.ts. Proporcje osobnicze z DNA.
-  const syl = nalozSylwetke(g, korzen, budowaDo3D(o, h0), { barki: styl.barki, nogi: styl.nogi, rece: styl.rece }, o.skocz, !!o.kobieta, { osoba: o.dna ?? h0, sport: !o.cywil && (o.rola == null || ["zawodnik", "bramkarz", "junior", "sedzia"].includes(o.rola)) });
+  const syl = nalozSylwetke(g, korzen, budowaDo3D(o, h0), { barki: styl.barki, nogi: styl.nogi, rece: styl.rece, wybor: proporcjeZWygladu(o.dna) }, o.skocz, !!o.kobieta, { osoba: o.dna ?? h0, sport: !o.cywil && (o.rola == null || ["zawodnik", "bramkarz", "junior", "sedzia"].includes(o.rola)) });
   const kosci: Record<string, THREE.Bone | undefined> = {};
   for (const n of KOSCI_DYN) kosci[n] = korzen.getObjectByName(n) as THREE.Bone | undefined;
   const postawa: [THREE.Object3D, THREE.Quaternion][] = [], przyCiele: [THREE.Object3D, THREE.Vector3][] = [];

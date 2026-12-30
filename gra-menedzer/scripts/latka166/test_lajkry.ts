@@ -46,7 +46,7 @@ function siatki(): Record<string, V[]> {
   for (const n of js.nodes) { if (n.mesh == null) continue; for (const p of js.meshes[n.mesh].primitives) {
     const a = js.accessors[p.attributes.POSITION], bv = js.bufferViews[a.bufferView], st = bv.byteStride ?? 12, off = (bv.byteOffset ?? 0) + (a.byteOffset ?? 0);
     const nazwa = p.material != null ? js.materials[p.material].name : n.name; const lista = (out[nazwa] ??= []);
-    for (let i = 0; i < a.count; i++) { const v: V = [bin.readFloatLE(off + i * st), bin.readFloatLE(off + i * st + 4), bin.readFloatLE(off + i * st + 8)]; lista.push(nazwa === "Spodenki" ? kroj(v) : v); }
+    for (let i = 0; i < a.count; i++) { const v: V = [bin.readFloatLE(off + i * st), bin.readFloatLE(off + i * st + 4), bin.readFloatLE(off + i * st + 8)]; lista.push(nazwa === "Spodenki" && !p.extras?.kroj2111 ? kroj(v) : v); }
   } }
   return out;
 }
@@ -58,7 +58,7 @@ function brzegSpodenek(): V[] {
   for (const n of js.nodes) { if (n.mesh == null) continue; for (const p of js.meshes[n.mesh].primitives) {
     if (js.materials[p.material]?.name !== "Spodenki") continue;
     const a = js.accessors[p.attributes.POSITION], bv = js.bufferViews[a.bufferView], st = bv.byteStride ?? 12, off = (bv.byteOffset ?? 0) + (a.byteOffset ?? 0), baza = P.length;
-    for (let i = 0; i < a.count; i++) P.push(kroj([bin.readFloatLE(off + i * st), bin.readFloatLE(off + i * st + 4), bin.readFloatLE(off + i * st + 8)]));
+    for (let i = 0; i < a.count; i++) { const v: V = [bin.readFloatLE(off + i * st), bin.readFloatLE(off + i * st + 4), bin.readFloatLE(off + i * st + 8)]; P.push(p.extras?.kroj2111 ? v : kroj(v)); } // 2.2.0: model ma już współczesny krój (znacznik kroj2111 — jak w grze)
     const ia = js.accessors[p.indices], ib = js.bufferViews[ia.bufferView], io = (ib.byteOffset ?? 0) + (ia.byteOffset ?? 0), c4 = ia.componentType === 5125;
     for (let i = 0; i < ia.count; i++) T.push(baza + (c4 ? bin.readUInt32LE(io + i * 4) : bin.readUInt16LE(io + i * 2)));
   } }

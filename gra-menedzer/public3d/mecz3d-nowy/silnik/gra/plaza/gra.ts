@@ -7,7 +7,8 @@ import { BY, BZ, H, HX, HZ, KARNY, kl, lin, Los, POLE_KARNE, rampa, um, znak, ty
 import { cialoNa, krokTulowia, najblizej, noga, omin, leciPoPodcieciu, odLezacegoRywala, przesun, vSlizgu, zderzenia } from "../pomoc";
 import { dlKroku, doNogi, FAZA, zerujRuch } from "../ruch";
 import { NT, StanMeczu, type Plan, type RodzajWzn, type Rozbieg, type Wzn, type Zaw } from "../stan";
-import type { Wejscie } from "../gracz";
+import type { Polecenie, Wejscie } from "../wejscie";
+import { krokGracza, planGracza } from "./gracz";
 import { krokPilki, PIASEK } from "./fizyka";
 import { bramkarz, cyklKroku, czasDo, klad, kontakty, MP, odbior, prowadz, slizgTrafia, uderz, wslizg, zamach, zwod } from "./mechanika";
 import { decyzja, dokad, planStrzalu, radosc, ruch, szansa, ustawienie, wykonawca, wyrzut, zagranie, zPierwszej } from "./si";
@@ -29,14 +30,15 @@ export class GraPlazy extends StanMeczu {
   /** pole karne plaży: 9 m od linii bramkowej na całą szerokość boiska */ wPolu(x: number, z: number, sd: Strona) { const gx = x * -this.dr[sd].kier; return gx > HX - POLE_KARNE && gx < HX + 0.3 && Math.abs(z) < HZ; }
   szansaGola(ax: number, z: number, sd: Strona) { void sd; return szansa(ax, z); }
   dokad(z: Zaw): P2 { return dokad(this, z); }
+  planGracza(z: Zaw, p: Polecenie, we: Pick<Wejscie, "x" | "z">): Plan | null { return planGracza(this, z, p, we); }
   zPierwszej(z: Zaw, za?: number) { return zPierwszej(this, z, za); }
   spotkanie(z: Zaw) { return najblizej(this.b, z.c); }
   nogaDoPilki(z: Zaw) { return noga(this.b, z.c, z.lewa); }
 
   // ——— przebieg ———
   krok(dt: number, we?: Wejscie) {
-    void we; this.t += dt; this.tFazy += dt; this.n++; const gra = this.faza === "gra"; if (gra) { if (!this.seria) this.zegar += dt * this.skala; if (this.posiada !== null) this.dr[this.posiada].st.pos += dt; } if (this.kary.length) this.osłabienia(); if (gra && this.korzysc) { const q = this.korzysc, o = this.wl ?? this.trzyma; if (o && o.sd !== q.sd) { this.korzysc = null; this.zd.push({ r: "gwizdek" }); this.przerwa("wolny", q.sd, q.x, q.z, 1.2); } else if (this.t > q.do || this.strzal) this.korzysc = null; }
-    { const k = 1 - Math.exp(-dt / (gra ? 1.1 : 0.3)); this.bs[0] += (this.b.p[0] - this.bs[0]) * k; this.bs[1] += (this.b.p[2] - this.bs[1]) * k; } if (this.n % 5 === 0 || this.torT < 0) { this.policzTor(); this.postrzegaj(); } for (const z of this.zaw) { if (z.poza) continue; z.cd -= dt; z.stun -= dt; z.tDec -= dt; z.dotk -= dt; if (z.bieg && this.t > z.bieg.do) z.bieg = null; if (this.wl === z || this.trzyma === z) z.trzymaOd += dt; else { z.trzymaOd = 0; z.niesie = false; } } this.reczny = false;
+    this.t += dt; this.tFazy += dt; this.n++; const gra = this.faza === "gra"; if (gra) { if (!this.seria) this.zegar += dt * this.skala; if (this.posiada !== null) this.dr[this.posiada].st.pos += dt; } if (this.kary.length) this.osłabienia(); if (gra && this.korzysc) { const q = this.korzysc, o = this.wl ?? this.trzyma; if (o && o.sd !== q.sd) { this.korzysc = null; this.zd.push({ r: "gwizdek" }); this.przerwa("wolny", q.sd, q.x, q.z, 1.2); } else if (this.t > q.do || this.strzal) this.korzysc = null; }
+    { const k = 1 - Math.exp(-dt / (gra ? 1.1 : 0.3)); this.bs[0] += (this.b.p[0] - this.bs[0]) * k; this.bs[1] += (this.b.p[2] - this.bs[1]) * k; } if (this.n % 5 === 0 || this.torT < 0) { this.policzTor(); this.postrzegaj(); } for (const z of this.zaw) { if (z.poza) continue; z.cd -= dt; z.stun -= dt; z.tDec -= dt; z.dotk -= dt; if (z.bieg && this.t > z.bieg.do) z.bieg = null; if (this.wl === z || this.trzyma === z) z.trzymaOd += dt; else { z.trzymaOd = 0; z.niesie = false; } } this.reczny = false; this.pressing = this.czl !== null && !!we?.odbior; if (we && this.czl !== null && (gra || this.faza === "wznowienie")) krokGracza(this, we, dt);
     if (this.n % 5 === 2) for (const D of this.dr) ruch(this, D); const leci = gra && !this.wl && !this.trzyma; if (this.n % 5 === 2 || (leci && predkosc(this.b) > 6)) for (const D of this.dr) { const b = this.bramkarz(D.sd); if (b && !this.steruje(b)) bramkarz(this, b); }
     if (gra && this.wl && this.zRozpoczecia === this.wl.id && !this.wl.a && this.t - this.tKop < 1.6) { const z = this.wl; this.zRozpoczecia = null; this.licz("~strzał z rozpoczęcia"); this.kopnij(z, { ...planStrzalu(this, z, HX), typ: "strzal", styl: "podbicie", sila: 0.95 }); } if (gra && this.wl && !this.steruje(this.wl) && !this.wl.a && this.n % 3 === 0) decyzja(this, this.wl);
     if (leci && !this.trzyma) { const a = this.adresat; if (a && !this.steruje(a) && !a.br && a.stun <= 0 && a.zam && a.zam.nr === this.nrDotk && a.zam.co !== "przyjecie" && this.n % 5 !== 2) ruch(this, this.dr[a.sd]); } // przewrotka i wolej wymagają trafienia w chwilę: odbiorca liczy tor co klatkę
