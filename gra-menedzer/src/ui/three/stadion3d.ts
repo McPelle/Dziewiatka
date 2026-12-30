@@ -342,7 +342,7 @@ function nocnePasy(m: THREE.Material, k: number, kol = 1): THREE.Material { cons
 /** sesja 7: nocny spadek jasności trybun z wysokością (1 noc, 0,5 zmierzch, 0 dzień) — wspólny dla konstrukcji i krzesełek */
 const U_NOC_WYS = { value: 0 };
 /** sesja 7: siła rozproszonego światła jupiterów na tłumie dolnych rzędów nocą (kalibracja: porownanie-klatek ↔ N4) */
-export const U_ROZBLASK = { value: 0.8 };
+export const U_ROZBLASK = { value: 1.25 }; // 2.2.0: 0,8 → 1,25 — przy reflektorach trybuna jest czytelna także poza racami (MODEL)
 function nocWysKrzesel(m: THREE.MeshStandardMaterial) {
   const prev = m.onBeforeCompile.bind(m), prevKey = m.customProgramCacheKey.bind(m); // łańcuch (mipMozaikiKrzesel z trybuny3d)
   m.onBeforeCompile = (sh, r) => { prev(sh, r);
@@ -350,7 +350,7 @@ function nocWysKrzesel(m: THREE.MeshStandardMaterial) {
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying float vYw;")
       .replace("#include <project_vertex>", "#include <project_vertex>\nvec4 wpK = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\nwpK = instanceMatrix * wpK;\n#endif\nvYw = (modelMatrix * wpK).y;");
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vYw; uniform float uNocWys;")
-      .replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb *= mix(1.0, 0.42, smoothstep(3.0, 30.0, vYw) * uNocWys);");
+      .replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb *= mix(1.0, 0.6, smoothstep(3.0, 30.0, vYw) * uNocWys);");
   };
   m.customProgramCacheKey = () => prevKey() + "|krzesla-nocWys"; m.needsUpdate = true;
 }
@@ -423,7 +423,7 @@ if (uLodS > 0.0 && distance((modelMatrix * wpK).xyz, cameraPosition) < uLodS * (
   // pokrycie (sesja 7): ton sektora sceny TV (barwa gospodarzy) nocą robił z ciemnych kurtek niebieską fakturę jak krzesełka Lecha —
   // światło trybun bierze barwę w połowie z ubrania (ta sama jasność), sektor gości w całości
   vec3 kibNoc = mix(diffuseColor.rgb * min(6.0, lPrzed / max(lPo, 1e-4)), albKib, max(vGosc, 0.5));
-  totalEmissiveRadiance += kibNoc * vec3(1.0, 0.96, 0.9) * uRozbl * uNocWys * mix(0.45, 1.0, 1.0 - smoothstep(3.0, 24.0, vYk)); }
+  totalEmissiveRadiance += kibNoc * vec3(1.0, 0.96, 0.9) * uRozbl * uNocWys * mix(0.62, 1.0, 1.0 - smoothstep(3.0, 24.0, vYk)); }
 totalEmissiveRadiance += diffuseColor.rgb * uCienK;
 totalEmissiveRadiance += vec3(1.0, 0.97, 0.9) * vLat * smoothstep(0.06, 0.0, distance(fract(vMapUv * vec2(${KIBICE_KOL}.0, ${KIBICE_WIER}.0)), vec2(0.58, 0.64))) * 2.5;`)
       .replace("#include <color_fragment>", `float mk = texture2D(uMaska, vMapUv).r;

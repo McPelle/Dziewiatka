@@ -93,6 +93,13 @@ const BANK: Record<TypOkazji, string[]> = {
   pamiec: PAMIEC, mistrzostwo: MISTRZ, utrzymanie: ["Zostajemy! Walczcie do końca", "Utrzymanie to nasz cel — gramy do ostatniej kolejki"], prezentacja: OGOLNE,
 };
 
+/** 2.2.0: hasła składane z historii i miasta klubu — zapas, gdy gotowe się skończą (żadne hasło nie wraca). Trzy człony, każdy poprawny z każdym. */
+const POCZ = ["Od {ROK} roku", "Przez {LATW}", "Z ojca na syna", "W deszczu i w słońcu", "Od dziecka", "Na dobre i na złe", "W każdej lidze", "Po ostatni gwizdek", "Dzień po dniu", "Całym sercem", "Jednym głosem", "U siebie i na wyjeździe", "Mimo wszystko", "Bez kalkulacji", "Kolejka po kolejce"];
+const RDZEN = ["wierni barwom", "śpiewamy dla {KD}", "z herbem na sercu", "razem z drużyną", "stoimy za drużyną", "niesiemy tę samą pieśń", "piszemy historię {KD}", "kochamy te barwy", "budujemy tę trybunę", "niesiemy te barwy", "bronimy honoru {MD}", "nosimy ten herb"];
+const FINAL = ["", " — dziś i zawsze", " — {M}", " — {K}", " — sezon {SEZON}", " — i nic tego nie zmieni", " — tak nas wychowano", " — głośniej niż wczoraj"];
+const FINAL_OKAZJI: Partial<Record<TypOkazji, string[]>> = { derby: [" — dziś także", " — ten wieczór jest nasz", " — walczcie za nas"], puchar: [" — puchar czeka", " — idziemy po puchar"], jubileusz: [" — {LATW} razem"], awans: [" — liga wyżej"], wielki_mecz: [" — wielki dzień {MD}"], start_sezonu: [" — zaczynamy"], koniec_sezonu: [" — do zobaczenia latem"] };
+function zlozone(L: Los, okazja: TypOkazji, sl: Sloty, uzyte?: Set<string>): string | null { const f = [...(FINAL_OKAZJI[okazja] ?? []), ...FINAL]; for (let i = 0; i < 80; i++) { const t = wypelnij(L.jeden(POCZ) + " " + L.jeden(RDZEN) + L.jeden(f), sl); if (t && !uzyte?.has(t)) return t; } return null; }
+
 export interface WybraneHaslo { glowne: string; pas?: string; docinka: boolean; szablon: string }
 
 /** Losuje hasło dla okazji (z pasem dolnym albo bez). `uzyte` — podpisy haseł już pokazanych przez klub. */
@@ -110,7 +117,8 @@ export function haslo(L: Los, okazja: Okazja, sl: Sloty, o: { wyjazd?: boolean; 
   if (!docinka && (okazja.typ === "start_sezonu" || okazja.typ === "koniec_sezonu" || okazja.typ === "wielki_mecz") && L.szansa(0.25)) pula = [...pula, ...OGOLNE];
   const wolne = L.tasuj(pula).map((t) => ({ t, w: wypelnij(t, sl) })).filter((x): x is { t: string; w: string } => !!x.w);
   const swieze = wolne.filter((x) => !o.uzyte?.has(x.w));
-  const wyb = (swieze.length ? swieze : wolne)[0] ?? { t: "Zawsze wierni", w: "Zawsze wierni" };
+  const zl = swieze.length ? null : zlozone(L, okazja.typ, sl, o.uzyte); // gotowe hasła zużyte — składamy nowe zamiast powtarzać
+  const wyb = (swieze.length ? swieze : zl ? [{ t: zl, w: zl }] : wolne)[0] ?? { t: "Zawsze wierni", w: "Zawsze wierni" };
   let pas: string | undefined;
   if (o.pas) {
     const p = L.tasuj(PAS_DOLNY).map((t) => wypelnij(t, sl)).filter((x): x is string => !!x && x !== wyb.w);
