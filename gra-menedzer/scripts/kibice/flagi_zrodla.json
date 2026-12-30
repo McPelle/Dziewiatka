@@ -12514,6 +12514,175 @@
     "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
     "hp": "L",
     "sym": "herb"
+   },
+   {
+    "t": "ON TOUR",
+    "typ": "grupa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 4.0,
+    "st": "z",
+    "zrodlo": "https://www.bielskatwierdza.net/galeria/on-tour/params/group/294650/",
+    "data_zrodla": "29.08.2026 (Puszcza Niepołomice - Podbeskidzie)",
+    "obraz": "bt1/4",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S2",
+    "g": "ŻYCIE NA KIBICOWSKIM SZLAKU",
+    "d": "WŚRÓD DOBRYCH CHŁOPAKÓW",
+    "sym": "herb"
+   },
+   {
+    "t": "1995",
+    "typ": "klub",
+    "k": [
+     "#d01c1f",
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "krzyz_ukos",
+    "pr": 1.1,
+    "st": "z",
+    "zrodlo": "https://www.bielskatwierdza.net/galeria/on-tour/params/group/286362/",
+    "data_zrodla": "16.11.2025 (Podhale Nowy Targ - Podbeskidzie)",
+    "obraz": "bt2/2",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S2",
+    "sym": "herb"
+   },
+   {
+    "t": "GÓRALE",
+    "typ": "grupa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 4.0,
+    "st": "z",
+    "zrodlo": "https://www.bielskatwierdza.net/galeria/on-tour/params/group/286362/",
+    "data_zrodla": "16.11.2025 (Podhale Nowy Targ - Podbeskidzie)",
+    "obraz": "bt2/2",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "pedzel",
+    "d": "PODBESKIDZIA"
+   },
+   {
+    "t": "KOZY",
+    "typ": "fanklub",
+    "k": [
+     "#d01c1f",
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "szachownica",
+    "pr": 1.0,
+    "st": "z",
+    "zrodlo": "https://www.bielskatwierdza.net/galeria/sezon-20262027/params/group/295428/",
+    "data_zrodla": "20.09.2026 (Podbeskidzie - Unia Skierniewice)",
+    "obraz": "bt3/1",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S2",
+    "sym": "herb"
+   },
+   {
+    "t": "95",
+    "typ": "klub",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 1.1,
+    "st": "z",
+    "zrodlo": "https://www.bielskatwierdza.net/galeria/sezon-20262027/params/group/295428/",
+    "data_zrodla": "20.09.2026 (Podbeskidzie - Unia Skierniewice)",
+    "obraz": "bt3/16",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk"
+   },
+   {
+    "t": "BIELSKA DUMA",
+    "typ": "grupa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 7.5,
+    "st": "z",
+    "zrodlo": "https://www.bielskatwierdza.net/galeria/sezon-20262027/params/group/295428/",
+    "data_zrodla": "20.09.2026 (Podbeskidzie - Unia Skierniewice)",
+    "obraz": "bt3/36",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S7",
+    "sym": "herb"
+   },
+   {
+    "t": "RYCHLIŃSKIEGO 21",
+    "typ": "haslo",
+    "k": [
+     "#d01c1f",
+     "#ffffff",
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "szachownica",
+    "pr": 7.0,
+    "st": "z",
+    "zrodlo": "https://www.bielskatwierdza.net/galeria/params/group/291125/",
+    "data_zrodla": "12.04.2026 (Rekord Bielsko-Biała - Podbeskidzie)",
+    "obraz": "bt4/19",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "o": "#111111"
+   },
+   {
+    "t": "PODBESKIDZIE BIELSKO BIAŁA",
+    "typ": "klub",
+    "k": [
+     "#d01c1f",
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 13.0,
+    "st": "z",
+    "zrodlo": "https://www.bielskatwierdza.net/galeria/params/group/284751/",
+    "data_zrodla": "28.09.2025 (Podbeskidzie - Rekord Bielsko-Biała)",
+    "obraz": "bt5/7",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S12",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "WOM",
+    "typ": "grupa",
+    "k": [
+     "#d01c1f",
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "pol_ukos",
+    "pr": 1.8,
+    "st": "z",
+    "zrodlo": "https://www.bielskatwierdza.net/galeria/sezon-20262027/params/group/295428/",
+    "data_zrodla": "20.09.2026 (Podbeskidzie - Unia Skierniewice)",
+    "obraz": "bt3/0",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "o": "#111111"
    }
   ],
   "Podhale Nowy Targ": [
@@ -21393,6 +21562,28 @@
     "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („czerwono-biało-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
    }
   ],
+  "Wieczysta Kraków": [
+   {
+    "t": "KS WIECZYSTA KRAKÓW",
+    "typ": "klub",
+    "k": [
+     "#f2d21b",
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "szachownica",
+    "pr": 1.0,
+    "st": "z",
+    "zrodlo": "https://www.sportowetempo.pl/aktualnosci/artykul/60693_PILKA_NOZNA_Wieczysta_w_ekstraklasie_FOTO",
+    "data_zrodla": "31.05.2026 (Wieczysta Kraków - Chrobry Głogów (finał baraży))",
+    "obraz": "wk1/0",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S0",
+    "sym": "herb",
+    "o": "#111111"
+   }
+  ],
   "Wigry Suwałki": [
    {
     "t": "ULTRAS WIGRY",
@@ -26148,6 +26339,7 @@
  },
  "pominiete": [
   "MKS Karlino: brak klubu w grze",
+  "Podbeskidzie Bielsko-Biała: „NARODOWE PODBESKIDZIE” (bt3/4) — filtr treści",
   "Stomil Olsztyn: „STOMIL OLSZTYN” (nidzica1) — filtr treści"
  ]
 }

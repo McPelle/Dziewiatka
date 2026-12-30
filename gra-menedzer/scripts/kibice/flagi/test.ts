@@ -5,7 +5,7 @@ import { join } from "path";
 import { FLAGI_KIBICOW } from "../../../src/data/flagiKibicow";
 import { kulturaTrybun, NAZWA_PEWNA } from "../../../src/engine/flagi";
 import { wczytajFlagiKibicow, pierwszaDruzyna } from "../../../src/engine/flagiRealne";
-import { flagiKadry } from "../../../src/engine/flagiKadry"; import { PLOTNA_KADRY } from "../../../src/data/flagiKadry";
+import { flagiKadry } from "../../../src/engine/flagiKadry"; import { ustawKontekstReprezentacji } from "../../../src/engine/generatorNaszywek"; import { PLOTNA_KADRY } from "../../../src/data/flagiKadry";
 import { SCIEZKI } from "../../../src/data/sciezki";
 import { polaFlagi, kolorNapisu } from "../../../src/ui/flagaRysunek";
 
@@ -77,6 +77,9 @@ const HEX = /^#[0-9a-f]{6}$/i;
       if (new Set(l.map((f) => f.tekst)).size !== l.length) bledy.push(`kadra ${rodzaj} ${i}: dwa razy to samo płótno`);
       for (const f of l) { if (!zdj.has(f.tekst) && !nazwy.has(f.tekst)) bledy.push(`kadra: napis bez źródła „${f.tekst}”`); if (!nazwy.has(f.tekst) && ZAKAZANE.test(f.tekst)) bledy.push(`kadra: treść „${f.tekst}”`); if (f.wyglad?.k.some((c) => !["#ffffff", "#d01c1f"].includes(c)) && !zdj.has(f.tekst)) bledy.push(`kadra: płótno „${f.tekst}” nie jest biało-czerwone`); }
       if (rodzaj === "stadion") { mn = Math.min(mn, l.length); mx = Math.max(mx, l.length); razem += l.length; zeZdj += l.filter((f) => zdj.has(f.tekst)).length; nizsze += l.filter((f) => pula.some((k) => k.poziom >= 5 && k.nazwa.toUpperCase() === f.tekst)).length; } } }
+    // droga z gry: pierwszy mecz nowej kariery (numer 0) z różnymi rywalami — inne płótna; ten sam mecz oglądany drugi raz — te same
+    { const zestaw = (rywal: string, nr: number) => { const q = { kluby: {} } as any, k = { id: "p", nazwa: "Polska", miasto: "", poziom: 1, renoma: 1 } as any; ustawKontekstReprezentacji(q, { repr: "POL", kat: "A", rok: 2028, nazwa: "Grupa A", kraje: { p: "POL", r: rywal }, nrOpraw: nr } as any); return kulturaTrybun(q, k).flagi.map((f) => f.tekst).sort().join("|"); };
+      const z3 = ["CZE", "GER", "AUT"].map((r) => zestaw(r, 0)); if (new Set(z3).size !== 3) bledy.push("kadra: pierwszy mecz kariery ma ten sam zestaw płócien z każdym rywalem"); if (zestaw("CZE", 0) !== z3[0]) bledy.push("kadra: ten sam mecz dostał inne płótna"); if (zestaw("CZE", 1) === z3[0]) bledy.push("kadra: rewanż z tymi samymi płótnami"); }
     for (const kod of ["ENG", "GER", "AUT", "CZE", "BRA"]) for (const f of flagiKadry({ kod, mecz: 1 })) if (f.tekst && !(PLOTNA_KADRY[kod] ?? []).some((p) => p.t === f.tekst)) bledy.push(`${kod}: napis bez źródła „${f.tekst}”`);
     if (mn < 20) bledy.push(`kadra: tylko ${mn} płócien`); if (!nizsze) bledy.push("kadra: brak klubów z niższych lig"); console.log(`kadra: ${mn}–${mx} płócien na meczu, ze zdjęć ${Math.round((zeZdj / razem) * 100)}%, nazw klubów V liga i niżej ${nizsze} w 120 zestawach`); }
   console.log(bledy.length ? `\nBŁĘDY (${bledy.length}):\n` + bledy.slice(0, 60).join("\n") : "\nOK — brak błędów");

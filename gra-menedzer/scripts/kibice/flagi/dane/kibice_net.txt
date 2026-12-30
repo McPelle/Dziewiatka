@@ -326,6 +326,16 @@ gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
 1367/33;PODBESKIDZIE;klub;B;N;gladka;2.4;;S0;;;
 1470/12;CZECHOWICE DZIEDZICE;fanklub;R,B,N;B;szachownica;1;;S0;;;N
 1470/9;BIELSZCZANIE;klub;C;B;gladka;4.5;;L;;;
+bt1/4;ON TOUR;grupa;C;B;gladka;4;;S2;ŻYCIE NA KIBICOWSKIM SZLAKU;WŚRÓD DOBRYCH CHŁOPAKÓW;
+bt2/2;1995;klub;R,N;B;krzyz_ukos;1.1;;S2;;;
+bt2/2;GÓRALE;grupa;C;B;gladka;4;pedzel;;;PODBESKIDZIA;
+bt3/1;KOZY;fanklub;R,N;B;szachownica;1;;S2;;;
+bt3/4;NARODOWE PODBESKIDZIE;grupa;C;B;gladka;2;;S9;;;
+bt3/16;95;klub;C;B;gladka;1.1;gotyk;;;;
+bt3/36;BIELSKA DUMA;grupa;C;B;gladka;7.5;;S7;;;
+bt4/19;RYCHLIŃSKIEGO 21;haslo;R,B,N;B;szachownica;7;;;;;C
+bt5/7;PODBESKIDZIE BIELSKO BIAŁA;klub;R,N;B;pasy_poziom;13;;S12;;;C
+bt3/0;WOM;grupa;R,N;B;pol_ukos;1.8;gotyk;;;;C
 @Resovia
 1449/10;MR 17;grupa;C;B;gladka;3;gotyk;L;;;
 1449/9;1953;haslo;R,B,V;C;pasy_pion;2;gotyk;;;;B
@@ -684,3 +694,5 @@ gks/009;GKS KATOWICE;klub;C,Z;Z;obszycie;5;;L;;;
 @Brzozovia Brzozów
 1014/8;Brzozoviacy;grupa;V,R;B;szachownica;6;skrypt;L;FANATYCZNIE WYCHOWANI;ZAWSZE WIERNI I ODDANI;C
 1014/27;BRZOZOWSCY PIROMANIACY;grupa;B;C;gladka;11;;S10;;;
+@Wieczysta Kraków
+wk1/0;KS WIECZYSTA KRAKÓW;klub;Z,C;B;szachownica;1;;S0;;;C

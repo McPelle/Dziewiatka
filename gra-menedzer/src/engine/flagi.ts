@@ -105,7 +105,7 @@ export const NAZWA_PEWNA: ReadonlySet<string> = new Set(["HFA", "Hooligans From 
 export function kulturaTrybun(s: StanGry, k: Klub, kolory?: [string, string]): KulturaTrybun {
   const kr = kontekstReprezentacji(s), kod = kr?.kraje[k.id];
   if (kr && kod) { // mecz reprezentacji: płótna kibiców z całego kraju (flagiKadry), bez flag zgód
-    const id = Object.keys(kr.kraje), mecz = kr.nrOpraw ?? `${kr.edycja?.id ?? ""}/${kr.nazwa ?? ""}/${Object.values(kr.kraje).join("-")}/${kr.rok ?? ""}`;
+    const id = Object.keys(kr.kraje), mecz = `${kr.nrOpraw ?? "-"}/${kr.edycja?.id ?? ""}/${kr.nazwa ?? ""}/${Object.values(kr.kraje).join("-")}/${kr.rok ?? ""}`;
     return { ...kulturaTrybunWlasna(s, k, kolory ?? barwyKlubu(k.nazwa)), flagi: flagiKadry({ kod, mecz, gosc: id[1] === k.id, rodzaj: kr.kat && kr.kat !== "A" ? "mlodziez" : "stadion", kluby: kod === "POL" ? Object.values(s.kluby) : [] }) };
   }
   const m = druzynaKibicow(s, k);
