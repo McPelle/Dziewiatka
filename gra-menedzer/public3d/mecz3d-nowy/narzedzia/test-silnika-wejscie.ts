@@ -256,6 +256,15 @@ export function scenki(): Record<string, string> {
     W[n] ??= `scenka ${(czas / 60).toFixed(1)} s · gra wraca po ${wrot < 0 ? "—" : wrot.toFixed(1) + " s"} · złe liczby ${zle} · ludzie ${od.ludzie.osoby.size}`; }
   return W;
 }
+/** Trening stałych fragmentów (silnik/trening.ts): gracz naciska STRZAŁ (przy rożnym GÓRĄ) po ustawieniu piłki; po każdej próbie piłka wraca na nowe miejsce, zegar stoi, nic nie trafia do meczu. */
+export function trening(ile = 12): Record<string, string> {
+  const s = (swiat ??= nowaGra("Test silnika")), l = s.ligi[0].kluby, W: Record<string, string> = {};
+  for (const co of ["wolny", "rozny", "karny"] as const) { ustawieniaGry.trening = co; const m = rozpocznijMeczNaZywo(s, l[1], l[6], { ziarno: 5 } as never); m.min = 1; const od = odgrywaczMeczu(s, m, { sedziowie: true }) as unknown as OdgrywaczGra, g = od.g, T = od.trening!; od.nagrywaj = true; let zle = 0, ost = 0, odKiedy = 0, najdl = 0, ocen = 0; const co2: Record<string, number> = {}, odl: number[] = [], los = [0.3, 0.55, 0.42, 0.6, 0.5, 0.35]; let n = 0, dal = -1, ostD = 0, pow = 0;
+    for (let t = 0; t < 60 * 260 && T.stan.proby < ile; t++) { const w = g.wzn; if (g.faza === "wznowienie" && w?.gotowy && !w.rozb && !w.kto.a && (dal !== T.stan.proby || g.t - ostD > 2.5) && g.t - w.od > 0.5) { if (dal === T.stan.proby) pow++; else odl.push(T.stan.dg); dal = T.stan.proby; ostD = g.t; od.joy = [0.25 * ((n % 3) - 1), 0.4 * ((n % 2) * 2 - 1)]; od.akcjaGracza(co === "rozny" ? "podanieGora" : "strzal", los[n++ % 6]); } od.krok(1 / 60); if (T.stan.nr !== ost) { ost = T.stan.nr; co2[T.stan.ostatni] = (co2[T.stan.ostatni] ?? 0) + 1; if (T.stan.ocena) ocen++; najdl = Math.max(najdl, od.t - odKiedy); odKiedy = od.t; } for (const z of g.zaw) if (!Number.isFinite(z.c.p[0] + z.c.p[1])) zle++; }
+    if (T.stan.proby < ile) { const w = g.wzn; W[`${co} stoi`] = `✗ faza ${g.faza}, wznowienie ${w?.typ} gotowe ${w?.gotowy} od ${(g.t - (w?.od ?? 0)).toFixed(1)} s, rozbieg ${!!w?.rozb}, akcja ${w?.kto.a?.r}, wykonawca ${w?.kto.slot} steruje ${g.ster?.slot} (${g.ster === w?.kto}), ręczny ${g.reczny}, trening ${JSON.stringify(T.stan)}`; }
+    const S = T.stan; W[co] = `${S.proby === ile && !zle && m.gd + m.gg === 0 && m.min === 1 && g.zegar < 61 && !od.gotowa ? "✓" : "✗"} próby ${S.proby}, gole ${S.gole}, celne ${S.celne} · ${Object.entries(co2).map(([k, v]) => `${k} ${v}`).join(", ")} · odległości ${odl.slice(0, 12).join(" ")} m · najdłuższa próba ${najdl.toFixed(1)} s · wynik meczu ${m.gd}:${m.gg}, minuta ${m.min}, złe liczby ${zle}, naciśnięć ponownych ${pow}`; }
+  ustawieniaGry.trening = null; return W;
+}
 /** Krwawiący i opatrywany (Przepis 5): fazy i ich chwile, czy ciało nigdy nie znika ani nie przeskakuje, gdzie stoi przy linii, czy wraca dopiero po zgodzie ligi i znaku sędziego. */
 export function krwawienie(): Record<string, string> {
   const s = (swiat ??= nowaGra("Test silnika")), l = s.ligi[0].kluby, W: Record<string, string> = {};

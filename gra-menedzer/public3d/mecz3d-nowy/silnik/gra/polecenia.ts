@@ -2,6 +2,7 @@
 // (zostawia swojego, więc rywal ma komu podać), i WYJŚCIE — bramkarz rusza do piłki, w swoim polu ją łapie albo rzuca się pod nogi, a bramka zostaje pusta.
 import { H, HX, kl, znak, type Strona } from "./model";
 import type { StanMeczu, Zaw } from "./stan";
+import type { Wejscie } from "./wejscie";
 
 export const CZAS_PODWOJENIA = 3.2, CZAS_WYJSCIA = 2.4;
 export function podwoj(g: StanMeczu, z: Zaw): boolean {
@@ -22,3 +23,11 @@ export function wyjscieBramkarza(g: StanMeczu & { wPolu(x: number, z: number, sd
   if (o && H(z.c.p[0] - b.p[0], z.c.p[1] - b.p[2]) < rzut && H(b.p[0] - o.c.p[0], b.p[2] - o.c.p[1]) > 0.45 && g.wPolu(b.p[0], b.p[2], z.sd)) { const dz = b.p[2] - z.c.p[1]; z.a = { r: "parada", t: 0, koniec: 0.9, s: znak(dz) as 1 | -1, y: 0.25, v: kl(Math.abs(dz) / 0.2, 0.3, 3.6) }; z.c.h = [k, 0]; g.zd.push({ r: "parada", kto: z }); g.wyjscieDo[z.sd] = 0; }
   return true;
 }
+
+const KOPNIECIA = /^(podanie|gora|prostopadle|strzal)$/;
+/** Wznowienie mojej drużyny: kopnięcie zawsze wykonuje ten, kto stoi przy piłce, a przycisk naciśnięty, zanim piłka i wykonawca są na miejscu, czeka na niego (dotąd przepadał bez śladu). `null` — polecenie zapamiętane. */
+export function doWykonawcy(g: StanMeczu, z: Zaw, p: Wejscie["polecenia"][number]): Zaw | null {
+  if (!KOPNIECIA.test(p.b) || g.tylko) return z; const w = g.faza === "wznowienie" ? g.wzn : null; if (w ? w.sd !== z.sd || !!w.rozb : g.faza !== "stop" || g.nast?.sd !== z.sd) return z; if (w && w.kto !== z) z = g.ster = w.kto; if (w?.gotowy) return z; g.bufor = { akcja: p, do: g.t + 2.5 }; return null;
+}
+/** Czy zapamiętane polecenie może teraz wykonać `z`: stoi przy piłce gotowy do wznowienia. */
+export const gotowyDoWznowienia = (g: StanMeczu, z: Zaw | null): boolean => !!z && g.faza === "wznowienie" && g.wzn?.kto === z && g.wzn.gotowy && !g.wzn.rozb && !z.a;

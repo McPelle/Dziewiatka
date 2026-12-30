@@ -7,7 +7,7 @@ Wszystko sprawdzone w Chromium z profilem iPhone'a. **Na prawdziwym telefonie: n
 |---|---|---|---|
 | 1 ekran składów | działa | dwa boiska, 11 kart, herby, trenerzy, prawdziwy pasek wczytywania, „Graj” startuje mecz; działa też w pionie | `silnik/obraz/EkranSkladow.tsx`, `wejscie-sklady-przelot.jpg` |
 | 2 plansza meczu | działa | zapowiedź, rezerwowi i sędziowie z oprawy TV gry (bez powtarzania składów) | `SekwencjaPrzedmeczowaTV` + `podlaczenie/laty.mjs` |
-| 2a, 4 przelot nad okolicą i stadionem | działa | okolica z danych OSM, łuk nad trybunami, nazwa stadionu, godzina, widzowie | `silnik/obraz/przelot.ts`, `wejscie-sklady-przelot.jpg` |
+| 2a, 4 przelot nad okolicą i stadionem | działa | okolica z danych OSM, łuk nad trybunami, nazwa stadionu, godzina, widzowie; potem piłka i chorągiewka z bliska, zjazd z góry na koło | `silnik/obraz/przelot.ts`, `wejscie-sklady-przelot.jpg` |
 | 3 tunel i wyjście | działa | sekwencja z gry: sędziowie, kapitanowie, dzieci, drużyny | `src/ui/mecz3d/przedmecz/`, `narzedzia/przedmecz.mjs` |
 | 5 szpaler i rozgrzewka | część | szpaler działa; rozgrzewka jest osobną sceną przed meczem, nie w tym przejściu | `src/ui/mecz3d/przedmecz/szpaler.ts` |
 | 6 karty nad murawą | działa | 11 kart w ustawieniu i ramka trenera, obie drużyny | `silnik/obraz/KartySkladu.tsx` |
@@ -21,10 +21,10 @@ Wszystko sprawdzone w Chromium z profilem iPhone'a. **Na prawdziwym telefonie: n
 | 14 murawa | działa | pasy, zużycie, mokra, śnieg, boisko odśnieżone i zimowa piłka | `ruch-stroju-i-slady.jpg` |
 | 15 bandy LED | działa | „GOL!” z nazwiskiem | `gol-radosc.jpg` |
 | 16 małe okienka | działa | porównanie zawodników, komunikaty taktyczne | `silnik/obraz/Okienka.tsx` |
-| 17 kontuzja | działa | leży, sędzia przerywa, fizjoterapeuta i lekarz z torbą, zmiana; także krwawienie i zmiana koszulki | `uraz-lekarz.jpg`, `wslizg_krwawiacy.jpg` |
+| 17 kontuzja | działa | leży, sędzia przerywa, fizjoterapeuta i lekarz z torbą, zmiana; mój zawodnik: ekran pauzy z powodem i przyciskiem zmiany; także krwawienie i zmiana koszulki | `uraz-lekarz.jpg`, `wslizg_krwawiacy.jpg` |
 | 18 rzut wolny | działa | mur, odległość, znacznik celu, podkręcenie | `silnik/gra/gra.ts` |
 | 19 rzut rożny | działa | kamera z narożnika, kursor, powrót do TV | `silnik/przerwy.ts` |
-| 20 rzut karny | działa | także w roli bramkarza | `narzedzia/test-silnika.mjs` |
+| 20 rzut karny | działa | także w roli bramkarza; naruszenia, powtórka i rzut pośredni wg Przepisu 14 | `narzedzia/test-silnika.mjs` |
 | 21 seria karnych | działa | tabelka, zbliżenia, radość | `narzedzia/test-silnika.mjs --scenki` |
 | 22–24 gol, plansza, cieszynka | działa | plansza z asystentem, cieszynki, bieg do ławki | `gol-radosc.jpg`, `cieszynka-lawka.jpg` |
 | 25, 25a powtórka i prędkość | działa | kilka ujęć, prawdziwy ruch i obrót piłki z zapisu, licznik km/h | `silnik/obraz/powtorki.ts`, `gol-zza-bramki.jpg` |
@@ -52,7 +52,7 @@ Wszystko sprawdzone w Chromium z profilem iPhone'a. **Na prawdziwym telefonie: n
 Twarze prawdziwych osób (etap T) robi sesja grafiki.
 
 ## Punkty z listy gracza (same numery)
-**Zrobione** (obraz albo test): 2.7, 5.6, 6.1l, 35, 36, F1–F5, F8–F12, F14–F18, G1, G57, G95, G97, G99, G101, G105, G110–G118, G120–G125, G130–G134, GP1, HP3, HP4, HP5, NK1, style ruchu z DNA (`style-biegu.jpg`), SG1, SG3, cień, głowa i siatka (`cien-glowa-siatka.jpg`), P1, P4, PI1, PL1, X93, X103, X104.
-**W toku** (kod jest, brakuje sprawdzenia albo części): 2.11, HP1, HP2, HP6, SG2, SG4, G98 (plaża), G129, P2, P3, X106.
+**Zrobione** (obraz albo test): 2.7, 5.6, 6.1l, 35, 36, F1–F5, F8–F12, F14–F18, G1, G57, G95, G97, G99, G101, G105, G110–G118 (odliczanie sędziego na palcach i skutki w trzech silnikach), G120–G125, G130–G134, GP1, H25, HP1 (305 drużyn — 305 różnych hal), HP2 (105 drużyn — 105 aren), HP3, HP4, HP5, HP6 (podłogi składane do 4096 px, słabszy telefon 2048), NK1, style ruchu z DNA (`style-biegu.jpg`), SG1, SG3, W7, cień, głowa i siatka (`cien-glowa-siatka.jpg`), P1–P4, PI1, PL1, X93, X103, X104.
+**W toku** (kod jest, brakuje sprawdzenia albo części): 2.11, SG2, SG4, G98 (plaża), G129, X106.
 **Bez pomiaru na prawdziwym telefonie:** 1.6, 1.7c, G30, X94.
-**Do zrobienia:** F6, G42, G48, G49, G51, G55, H25, W7.
+**Do zrobienia:** F6, G42, G48, G49, G51, G55.

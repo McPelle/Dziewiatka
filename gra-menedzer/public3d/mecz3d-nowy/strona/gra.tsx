@@ -21,6 +21,7 @@ import { zmianaKoszulki } from "../../../src/engine/generatorUbioru/krew";
 import { pilkaZimowaMeczu } from "../../../src/engine/realizmMeczu";
 import type { StanGry } from "../../../src/engine/types";
 import { ustawieniaGry } from "../podlaczenie/most2";
+import { TreningSfg3D } from "../silnik/obraz/TreningSfg3D";
 import { trybRamki } from "./most";
 
 const q = new URLSearchParams(location.hash.slice(1));
@@ -43,6 +44,7 @@ async function start() {
     const D = ["Brzęczyszczykiewicz", "Wąchock-Żółkiewski", "Święchowicz-Ćwikła"]; Object.values(s.zawodnicy).forEach((z, i) => { if (i % 3 === 1) z.napisKoszulki = { typ: "pseudonim", tekst: ["Żubr", "Kosa", "Łowca"][Math.floor(i / 3) % 3] }; else if (i % 3 === 2) z.nazwisko = D[Math.floor(i / 3) % 3]; }); }
   if (q.get("tylko") === "dane") return; // sam świat gry (test kontraktu z ramką)
   const okno = window as unknown as Record<string, unknown>, root = createRoot(document.getElementById("root")!);
+  if (q.get("trening")) { root.render(<div style={{ position: "absolute", inset: 0 }}><TreningSfg3D s={s} klub={dom} rywal={gosc} co={q.get("trening") as "wolny"} onKoniec={() => root.render(<div />)} profil={(q.get("profil") ?? undefined) as OpcjeMeczuGranego["profil"]} szczebel={q.get("szczebel") ? Number(q.get("szczebel")) : undefined} regulatorStaly={!!q.get("szczebel")} onGotowe={(u) => { okno.__rdzen = u; }} /></div>); return; } // #trening=wolny|rozny|karny
   if (q.get("tylko") === "scena") { // sama scena (zrzuty i pomiary): bez przedmeczu i nakładek; #profil=, szczebel=, widzowie=, noc=, pogoda=, ster=nazwisko
     const m = rozpocznijMeczNaZywo(s, dom, gosc, q.get("ziarno") ? { ziarno: Number(q.get("ziarno")) } : undefined), stroje = zKompletemSedziow(dobierzStroje(s.kluby[dom], s.kluby[gosc], "dom"), s.ligi[m.poziom - 1]?.nazwa ?? "", m.poziom), ster = q.get("ster"), o = q as URLSearchParams;
     if (q.get("krew")) okno.__krew = (id: string) => { // próba: krwawiąca rana (jak meczNaZywo.przepisyIfab2026) i powrót po #krew=N minutach meczu

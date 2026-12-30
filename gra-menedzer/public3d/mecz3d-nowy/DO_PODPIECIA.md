@@ -100,12 +100,22 @@ Każdy ma własną fizykę piłki, mechanikę, decyzje i sterowanie (`futsal/`, 
 - Mecz kadr: źródło hali dostaje pole `kadry` (wpis katalogu, rok, etap). Naszywkę edycji i brak sponsorów daje `silnik/obraz/edycjaKadr.ts`, piłkę edycji `silnik/obraz/pilkaSceny.ts`.
 - Ławki, trenerzy i podający w hali i na plaży: `silnik/obraz/obsadaHali.ts`.
 
+### Przepisy w grze: czas na piłkę, przerwa na żądanie, karny
+
+- `silnik/gra/odliczanie.ts` (trzy silniki): ile sekund ma wykonawca i co dostaje rywal, gdy czas minie. 11 na 11: bramkarz 8 s (rzut rożny), gra na czas przy wrzucie i rzucie od bramki 5 s. Hala i plaża: 4 s na wznowienie i 4 s bramkarza na własnej połowie, także z piłką przy nodze; na plaży jeszcze 4 s drużyny we własnym polu karnym.
+- Gracz z pomocą przy podaniach: zespół wznawia sam, zanim czas minie. Sterowanie ręczne (`pomoc: 2`): piłkę dostaje rywal.
+- Sędziowie dostają z boiska to, co ich AI już umie (`engine/aiSedziow3d`): rodzaj i miejsce wznowienia, początek odliczania, faule akumulowane, przerwę na żądanie. Stąd palce w górze i ustawienie z wytycznych. Obsada hali: `most2.ts` bierze `zrodlo.aiSedziow`.
+- Przerwa na żądanie i przekroczone 4 sekundy w hali biorą się z minuty ligi (`minutaFP`: `timeouty`, `czterySekundy`); boisko pokazuje je przy najbliższym wznowieniu tej drużyny (`przerwy.czasDruzyny`).
+- Trener przy ławce hali i plaży żyje (`silnik/obraz/trenerzyHali.ts`); do tego `lawkaFP.ts` zapisuje postać w `userData.postac`.
+- Karny (Przepis 14): naruszenia i skutki z `engine/przepisyIfab` (te same częstości co w meczu bez obrazu). Winnego widać: bramkarz wychodzi przed linię, zawodnik wbiega w pole.
+- Kontuzja mojego zawodnika i czerwona kartka: najpierw scenka na boisku, po 6,5 s ekran pauzy z powodem i przyciskiem „Zrób zmianę” (dotąd sam napis „Wznów grę”).
+
 ### Ekrany przed meczem, w przerwie i po meczu
 
 | Plik | Co robi |
 |---|---|
 | `silnik/obraz/EkranSkladow.tsx` | dwa boiska z kartami zamiast „Przygotowuję mecz…”; pasek pokazuje prawdziwe etapy budowy sceny, „Graj” zastępuje „Rozpocznij mecz”; plansze składów z sekwencji TV są wtedy pomijane |
-| `silnik/obraz/przelot.ts`, `KartySkladu.tsx` | przelot nad okolicą i stadionem, karty nad murawą |
+| `silnik/obraz/przelot.ts`, `KartySkladu.tsx` | przelot nad okolicą i stadionem, potem trzy ujęcia po ok. 3 s w ruchu (piłka z bliska na tle bramki, chorągiewka albo słupek, zjazd z góry na koło) — także w hali i na plaży, tam bez lotu; karty nad murawą |
 | `silnik/obraz/PlanszaPrzerwy.tsx` | przerwa, pauza (przycisk „Mecz”) i koniec: wynik, strzelcy, statystyki, najlepsi, pasek kolejki; przyciski otwierają istniejące menu, panel, powtórkę i zakończenie |
 | `silnik/obraz/rama.ts` | rozmiar i wcięcia ekranu, także gdy w pionie gra obraca obraz o 90° |
 

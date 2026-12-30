@@ -30,11 +30,12 @@ const wszystkie = (k) => fs.readdirSync(k, { withFileTypes: true }).flatMap((q) 
 const wlasne = [...wszystkie(MOJE + "/silnik"), ...["hakBoiska.ts", "most2.ts", "wieloDotyk.ts"].map((q) => path.join(MOJE, "podlaczenie", q))].filter((q) => /\.tsx?$/.test(q)); for (const p of wlasne) zapisz(cel(p), przelicz(fs.readFileSync(p, "utf8"), p, cel(p)));
 for (const p of kopie) zapisz(cel(p), `// KOPIA dla nowego meczu — powstaje z ${path.relative(GRA, p)} (public3d/mecz3d-nowy/narzedzia/wloz-do-gry.mjs). Zmieniaj źródło, nie ten plik.\n${przelicz(tekst(p), p, cel(p))}`);
 const wspolne = Object.keys(LATY).filter((q) => !kopie.has(path.join(GRA, q))); for (const q of wspolne) { const p = path.join(GRA, q); zapisz(cel(p), przelicz(tekst(p), p, cel(p))); }
-zapisz(path.join(NOWY, "wejscie.tsx"), `// Wejście nowego meczu (osobny kawałek kodu). Importować WYŁĄCZNIE przez import() — patrz przelacznik.tsx.\nimport "./ekrany/ui/mecz3d/ubiorPostaci";\nimport "../mecz3d/emocjePostaci";\nexport { MeczNaZywo } from "./ekrany/ui/MeczNaZywo";\nexport { Mecz3DFP } from "./ekrany/ui/futsalPlaza/Mecz3DFP";\nexport { ustawieniaGry } from "./most2";\n`);
+zapisz(path.join(NOWY, "wejscie.tsx"), `// Wejście nowego meczu (osobny kawałek kodu). Importować WYŁĄCZNIE przez import() — patrz przelacznik.tsx.\nimport "./ekrany/ui/mecz3d/ubiorPostaci";\nimport "../mecz3d/emocjePostaci";\nexport { MeczNaZywo } from "./ekrany/ui/MeczNaZywo";\nexport { Mecz3DFP } from "./ekrany/ui/futsalPlaza/Mecz3DFP";\nexport { ustawieniaGry } from "./most2";\nexport { TreningSfg3D } from "./silnik/obraz/TreningSfg3D";\n`);
 zapisz(path.join(NOWY, "przelacznik.tsx"), `// Przełącznik „Nowy mecz 3D”: do czasu włączenia nic z nowego meczu nie jest pobierane. Bez three.js i bez silnika w tym pliku.
 import type { ComponentProps } from "react";
 import type { MeczNaZywo } from "../MeczNaZywo";
 import type { Mecz3DFP } from "../futsalPlaza/Mecz3DFP";
+import type { TreningSfg3D } from "./silnik/obraz/TreningSfg3D";
 import { leniwy } from "../leniwe/leniwy";
 
 const KLUCZ = "dziewiatka:nowyMecz3D";
@@ -44,6 +45,8 @@ export function wlaczNowyMecz(tak: boolean): void { try { window.localStorage?.s
 export const MeczNaZywoNowy = leniwy<ComponentProps<typeof MeczNaZywo>>(() => import("./wejscie").then((m) => m.MeczNaZywo));
 /** Mecz hali i plaży na nowym silniku. */
 export const Mecz3DFPNowy = leniwy<ComponentProps<typeof Mecz3DFP>>(() => import("./wejscie").then((m) => m.Mecz3DFP));
+/** Trening rzutów wolnych, rożnych i karnych (właściwości: s, klub, rywal, co, onKoniec). */
+export const TreningSfgNowy = leniwy<ComponentProps<typeof TreningSfg3D>>(() => import("./wejscie").then((m) => m.TreningSfg3D));
 /** Pobranie w tle zaraz po włączeniu przełącznika — pierwszy mecz startuje bez czekania. */
 export const pobierzNowyMecz = (): Promise<unknown> => import("./wejscie");
 `);

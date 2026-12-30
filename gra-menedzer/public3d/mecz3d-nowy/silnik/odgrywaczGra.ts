@@ -27,6 +27,7 @@ import { Przerwy } from "./przerwy";
 import { Ludzie } from "./ludzie";
 import { HX, HZ, KARNY, kl, type Styl, type Umiejetnosci } from "./gra/model";
 import { odlicza } from "./gra/odliczanie";
+import { Trening, type RodzajTreningu } from "./trening";
 import { tekst8s, tekstOdliczania } from "../../../src/engine/przepisyIfab/sytuacje";
 import { tekstyKarnego, type PrzebiegKarnego } from "../../../src/engine/przepisyIfab";
 
@@ -34,7 +35,7 @@ export interface DaneZawodnika { nazwisko: string; numer: number; wzrost: number
 export interface OpcjeGry {
   ziarno: string; m: MeczLive; dane: (id: string) => DaneZawodnika; /** aktualne sloty (skład i ustawienie z meczu) */ sloty: () => SkladOdgrywacza[]; kondycja: (id: string) => number;
   pogoda?: { mokro?: boolean; snieg?: boolean }; /** minuty prawdziwego czasu na połowę */ minuty?: number; /** 0 łatwy … 3 mistrz */ poziom?: number; /** pomoc przy podaniach: 0 pełna, 1 częściowa, 2 ręczna */ pomoc?: 0 | 1 | 2; /** gracz steruje tylko jednym zawodnikiem (kariera zawodnika) */ zablokowany?: boolean;
-  aiSedziow?: (m: MigawkaSedziow & { t0: number }) => DecyzjeSedziow; cieszynka?: (kto: string, klucz: string) => number; /** hala albo plaża: dyscyplina, podłoże, który okres trwa; wynik jest z ligi — boisko pokazuje go jako grę */ mala?: { dysc: MalaGra; okres: () => number; nazwa?: (sd: Strona) => string; /** sygnały z minuty relacji ligi: przerwy na żądanie i przekroczone 4 sekundy */ sygnaly?: () => { czas: Strona[]; zwloki: Strona[] } }; /** podpis debiutu wchodzącego z ławki (pierwszy mecz w klubie / w seniorach) albo null */ debiut?: (id: string) => string | null; /** uroczystość przed pierwszym gwizdkiem: minuta ciszy albo szpaler dla mistrza */ ceremonia?: () => { typ: "cisza" | "szpaler"; mistrz?: Strona } | null;
+  /** trening stałych fragmentów zamiast meczu (silnik/trening.ts) */ trening?: RodzajTreningu | null; aiSedziow?: (m: MigawkaSedziow & { t0: number }) => DecyzjeSedziow; cieszynka?: (kto: string, klucz: string) => number; /** hala albo plaża: dyscyplina, podłoże, który okres trwa; wynik jest z ligi — boisko pokazuje go jako grę */ mala?: { dysc: MalaGra; okres: () => number; nazwa?: (sd: Strona) => string; /** sygnały z minuty relacji ligi: przerwy na żądanie i przekroczone 4 sekundy */ sygnaly?: () => { czas: Strona[]; zwloki: Strona[] } }; /** podpis debiutu wchodzącego z ławki (pierwszy mecz w klubie / w seniorach) albo null */ debiut?: (id: string) => string | null; /** uroczystość przed pierwszym gwizdkiem: minuta ciszy albo szpaler dla mistrza */ ceremonia?: () => { typ: "cisza" | "szpaler"; mistrz?: Strona } | null;
   /** oczekiwane gole na minutę obu drużyn z modelu wyniku gry (engine/meczNaZywo: tempoGoli) — składy, taktyka, forma, pogoda, stan meczu */ tempo?: () => [number, number];
   /** styl gry drużyny z taktyki gracza albo charakteru trenera */ styl?: (sd: Strona) => Styl;
 }
@@ -68,7 +69,7 @@ export class OdgrywaczGra implements Boisko {
 
   constructor(readonly o: OpcjeGry) {
     const { m } = o; this.g = nowySilnik({ ziarno: hash(o.ziarno), pogoda: o.pogoda, minuty: o.minuty ?? 3, poziom: [0.15, 0.5, 0.8, 1][o.poziom ?? 1], ...(o.mala ? { mala: o.mala.dysc } : {}) });
-    this.g.pomoc = o.pomoc ?? 0; const sl = o.sloty(); for (const q of sl) this.wejdz(q, [0, 0]); this.uloz(sl); this.g.dr[0].gole = m.gd; this.g.dr[1].gole = m.gg; this.minutaDo = m.min; this.bloki(); this.dopasuj(); this.nowaPolowa(); if (o.mala && o.aiSedziow) this.tickSedziow(); // scena bierze z tego listę sędziów (inaczej ktoś z przedmeczu zostawał na środku)
+    this.g.pomoc = o.pomoc ?? 0; const sl = o.sloty(); for (const q of sl) this.wejdz(q, [0, 0]); this.uloz(sl); this.g.dr[0].gole = m.gd; this.g.dr[1].gole = m.gg; this.minutaDo = m.min; this.bloki(); this.dopasuj(); this.nowaPolowa(); if (o.trening) this.trening = new Trening(this, o.trening); if (o.mala && o.aiSedziow) this.tickSedziow(); // scena bierze z tego listę sędziów (inaczej ktoś z przedmeczu zostawał na środku)
   }
   private wejdz(q: SkladOdgrywacza, gdzie: [number, number]): Zaw {
     const d = this.o.dane(q.id), [linia] = SLOTY[q.slot] ?? SLOTY.SP, z = nowyZaw({ id: q.id, sd: q.sd, br: q.bramkarz, profil: q.profil, u: d.u, wzrost: d.wzrost, lewa: d.lewa, slaba: d.slaba, slot: q.slot, linia, faza: (hash(q.id) % 100) / 100 }, gdzie);
@@ -83,6 +84,7 @@ export class OdgrywaczGra implements Boisko {
   /** odbicie boiska w obrazie: w 2. połowie strony się zmieniają */ get f(): 1 | -1 { const p = this.o.m.polowa; return p === 2 || p === 4 ? -1 : 1; }
   ustawGest(id: string, co: string, od: number, do_: number) { this.gesty.set(id, { co, od, do: do_ }); }
   zszedl(z: Zaw) { this.ciala.delete(z.id); this.zeszli.push(z.c); }
+  /** trening stałych fragmentów (null — zwykły mecz) */ trening: Trening | null = null;
   poZmianie() { this.uloz(this.o.sloty()); }
   /** powtórka gola się skończyła: ustawienie na środku od razu, bez drugiego kawałka radości */ poPowtorce() { if (this.g.faza === "gol") this.g.tFazy = 99; }
   get poGolu(): boolean { return this.g.faza === "gol"; }
@@ -113,7 +115,7 @@ export class OdgrywaczGra implements Boisko {
   wyskokGlowki(): number { return 0; }
   odlozPilke(x: number, z: number): void { this.przedStartem = nowaPilka(x, z); }
   /** Minuta zegara dobiegła końca (albo jest coś pilnego do zapisania) i scena może pobrać następną. */
-  get gotowa(): boolean { this.zywy = Date.now(); const m = this.o.m, g = this.g; if (this.o.mala) { if (g.zegar < this.minutaDo * 60 || (g.faza === "gol" && g.tFazy < 4)) return false; const q = g.scen, tak = !q || q.gole[0] + q.gole[1] <= 0 || this.t - q.min > (m.koniec ? 120 : 26); if (tak && m.koniec) this.malaPo = true; return tak; } /* gol z ligi jeszcze nie padł — minuta czeka na okazję */ if (m.karne) return !g.seria || (!!this.seriaWyn && (!this.seriaKoniec || !this.nagrywaj || this.przerwy.koniecOkresu(true))); if (this.pilne() || (this.chceKoniec && this.koniecGotowy)) return true; if (g.zegar < this.minutaDo * 60) return false; if (m.min !== this.minutaDo && !this.chceKoniec) return true; // ekran już policzył następną minutę i odbierze ją teraz (zamówienie i odbiór są w dwóch klatkach)
+  get gotowa(): boolean { this.zywy = Date.now(); if (this.trening) return false; const m = this.o.m, g = this.g; if (this.o.mala) { if (g.zegar < this.minutaDo * 60 || (g.faza === "gol" && g.tFazy < 4)) return false; const q = g.scen, tak = !q || q.gole[0] + q.gole[1] <= 0 || this.t - q.min > (m.koniec ? 120 : 26); if (tak && m.koniec) this.malaPo = true; return tak; } /* gol z ligi jeszcze nie padł — minuta czeka na okazję */ if (m.karne) return !g.seria || (!!this.seriaWyn && (!this.seriaKoniec || !this.nagrywaj || this.przerwy.koniecOkresu(true))); if (this.pilne() || (this.chceKoniec && this.koniecGotowy)) return true; if (g.zegar < this.minutaDo * 60) return false; if (m.min !== this.minutaDo && !this.chceKoniec) return true; // ekran już policzył następną minutę i odbierze ją teraz (zamówienie i odbiór są w dwóch klatkach)
     const prog = [45, 90, 105, 120][m.polowa - 1] ?? 999, kon = prog + ((m.polowa < 3 ? m.dolicz?.[m.polowa - 1] : m.dolDog?.[m.polowa - 3]) ?? 0), o = g.wl; if (m.min < prog || m.min < kon - 1 || m.koniec) return true; // doliczony czas jest znany dopiero od 45. (90.) minuty
     if (((o && g.b.p[0] * g.dr[o.sd].kier > 26) || g.strzal || g.faza === "gol") && g.zegar < this.minutaDo * 60 + 40) return false; // sędzia nie kończy połowy w trakcie ataku
     if (!this.nagrywaj) return true; this.chceKoniec = true; return this.koniecGotowy; }
@@ -204,7 +206,7 @@ export class OdgrywaczGra implements Boisko {
     if (this.o.m.koniec && (!this.o.mala || this.malaPo) && !this.o.m.karne && !this.koniecGotowy && g.faza !== "koniec" && g.faza !== "gol") { g.faza = "koniec"; g.tFazy = 0; g.wzn = g.nast = null; g.wl = g.trzyma = g.adresat = null; for (const z of g.zaw) { z.a = null; z.bieg = null; } } // ostatni gwizdek: nikt już nie wznawia gry
     g.krok(dt, we); if (g.faza === "gol" && g.tFazy > 5.4) g.rozpocznij((1 - g.golSd) as Strona); // po radości i powtórce (scena)
     if (g.ster && g.czl !== null && !g.tylko) this.ostSter = this.sterowany;
-    for (const e of g.zd) this.zdarzenie(e); g.zd.length = 0;
+    if (this.trening) { for (const e of g.zd) { this.trening.zdarzenie(e); if (e.r !== "gol") this.zdarzenie(e); } g.zd.length = 0; this.trening.krok(); this.zapis.length = this.tor.length = 0; this.zlec = null; this.pilneT = -1; } else for (const e of g.zd) this.zdarzenie(e); g.zd.length = 0;
     if (this.pilneT >= 0 && this.t - this.pilneT > 3) { this.pilneT = -1; this.zdarzenia.push(...this.czekaja.splice(0)); } // nikt nie odebrał zapisu — nie wstrzymuj obrazu
     if (this.nagrywaj) this.zapis3d.zapiszPilke(this.t, g.b.w, !!g.trzyma);
     if (this.nagrywaj) for (const z of g.zaw) if (!z.poza || this.ciala.has(z.id)) this.zapis3d.zapisz(this.t, z.id, this.akcjaObrazu(z.id), this.obrazCiala(z.id)!);
@@ -302,10 +304,12 @@ export class OdgrywaczGra implements Boisko {
 
   // ——— zespół sędziowski (AI z engine/aiSedziow3d) ———
   /** przerwa na żądanie i ostatni faul akumulowany — gesty sędziów i stolika */ private czasT: { t: number; sd: Strona } | null = null; private akumT: { t: number; sd: Strona; ile: number } | null = null;
+  /** Ile sekund ma jeszcze moja drużyna, gdy sędzia odlicza (napis nad boiskiem); bramkarz 11 × 11 — od trzeciej sekundy, jak na palcach sędziego. */
+  zostaloSekund(): string { const g = this.g, l = g.czl === null ? null : odlicza(g); if (!l || l.sd !== g.czl) return ""; const u = g.t - l.od, n = Math.ceil(l.ile - u); return n < 1 || (l.ile === 8 && u < 3) ? "" : `${l.wzn ? "WZNÓW" : "PUŚĆ PIŁKĘ"} · ${n}`; }
   /** Co wznawiamy i ile sekund już biegnie: AI sędziów ustawia ich wtedy na miejscach z „Practical Guidelines” i każe odliczać na palcach. */
   private wznowienieDlaSedziow() {
     const g = this.g, n = g.faza === "wznowienie" ? g.wzn : g.faza === "stop" ? g.nast : null, l = odlicza(g), o = l && this.t - (g.t - l.od), dal = n && g.mala === "futsal" && n.typ === "karny" && Math.hypot(HX * g.dr[n.sd].kier - n.x, n.z) > KARNY + 1; // rzut z 10 m
-    return { ...(n && PRZEPIS_SEDZIOW[n.typ] && !g.seria ? { przepis: { rodzaj: dal ? "dfksaf" : PRZEPIS_SEDZIOW[n.typ], sd: n.sd, miejsce: [n.x, n.z] } } : {}), ...(l ? (!l.wzn ? { bramkarzZPilka: { od: o, sd: l.sd } } : g.mala ? { gotowyOd: o } : { opoznienie: { od: o, rodzaj: g.wzn!.typ === "aut" ? "wrzut" : "odBramki" } }) : {}), ...(this.czasT && this.t - this.czasT.t < 6 ? { czasDlaDruzyny: this.czasT } : {}), ...(this.akumT && this.t - this.akumT.t < 6 ? { faulAkumulowany: this.akumT } : {}) };
+    return { ...(n && PRZEPIS_SEDZIOW[n.typ] && !g.seria ? { przepis: { rodzaj: dal ? "dfksaf" : PRZEPIS_SEDZIOW[n.typ], sd: n.sd, miejsce: [n.x, n.z] } } : {}), ...(l ? (!l.wzn ? { bramkarzZPilka: { od: o, sd: l.sd } } : g.mala ? { gotowyOd: o } : { opoznienie: { od: o, rodzaj: g.wzn!.typ === "aut" ? "wrzut" : "odBramki" } }) : {}), ...(this.czasT && this.t - this.czasT.t < 6 ? { czasDlaDruzyny: this.czasT } : {}), ...(this.akumT && this.t - this.akumT.t < 6 ? { faulAkumulowany: this.akumT } : {}), ...(l || (this.czasT && this.t - this.czasT.t < 6) ? { tryb: "pelny" } : {}) /* w skrócie gesty trwają 0,35 czasu — odliczanie i „czas” muszą trwać naprawdę */ };
   }
   private tickSedziow() {
     const g = this.g, zd = this.zdarzenia.filter((z) => this.t - z.t <= 15), mig = { t: this.t, t0: this.o.mala ? 0 : this.tMinuty /* hala: sygnały czasu daje boisko, nie początek minuty */, ziarno: this.o.ziarno, boisko: { dl: BOISKO.dl, sz: BOISKO.sz }, tryb: "skrot", pilka: { p: [...g.b.p], v: [...g.b.v], wlasciciel: (g.wl ?? g.trzyma)?.id }, posiada: g.posiada, druzyny: g.dr.map((D) => ({ sd: D.sd, kier: D.kier, zawodnicy: D.z.filter((p) => !p.poza).map((p) => ({ id: p.id, p: [...p.c.p], bramkarz: p.br })) })), zdarzenia: zd, ...(this.korzyscT && this.t - this.korzyscT.t < 4 ? { korzysc: this.korzyscT } : {}), ...this.wznowienieDlaSedziow(), sedziowie: [...this.sedziowie.values()].map((c) => ({ id: c.id, p: [...c.p], v: [...c.v], kondycja: 1 - c.zmecz })) } as unknown as MigawkaSedziow & { t0: number };

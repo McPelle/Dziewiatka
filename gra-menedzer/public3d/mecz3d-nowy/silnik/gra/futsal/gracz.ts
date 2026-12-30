@@ -3,7 +3,7 @@
 // miejsce przed kolegą; strzał: lekko wewnętrzną, mocniej podbiciem, pod naciskiem szpicem (siła = pasek, za mocno idzie nad bramkę).
 // Obrona: PRESSING biegnie między rywala a bramkę i sam dziobie piłkę, WŚLIZG — blok w torze strzału albo wejście po piłkę (nieudane to faul, a szósty w połowie
 // daje rzut z 10 m). Wznowienia: 4 sekundy na decyzję, potem gra zespół. Bramkarz z piłką w rękach rzuca tam, gdzie pokazuje gałka.
-import { CZAS_WYJSCIA, podwoj } from "../polecenia";
+import { CZAS_WYJSCIA, podwoj, doWykonawcy, gotowyDoWznowienia } from "../polecenia";
 import { obrocKu } from "../../../../../src/ui/mecz3d/rdzen/ciala";
 import { BY, BZ, H, HX, HZ, kl, lin, rampa, znak, type P2, type Strona } from "../model";
 import { tempoGalki, type Polecenie, type Wejscie } from "../wejscie";
@@ -30,10 +30,11 @@ export function krokGracza(g: GraHali, we: Wejscie, dt: number) {
     else { let x = we.x / m, y = we.z / m; if (moja) { const px = z.prz.x - c.p[0], pz = z.prz.z - c.p[1], n = H(px, pz) || 1; if (px * x + pz * y > -0.2 * n) { x = x * 0.3 + (px / n) * 0.7; y = y * 0.3 + (pz / n) * 0.7; } } g.idz(z, c.p[0] + x * 6, c.p[1] + y * 6, c.vMax * (we.sprint ? 1 : tempoGalki(m)) * (o === z ? 0.93 : 1), 1); } // pomoc w dojściu do podania
   }
   for (const p of we.polecenia) polecenie(g, z, p, we);
-  const b = g.bufor; if (!b) return; if (g.t > b.do) { g.bufor = null; return; } if (g.wl === z && !z.a) { g.bufor = null; zagraj(g, z, b.akcja, we, z.trzymaOd < 0.12); }
+  const b = g.bufor; if (!b) return; if (g.t > b.do) { g.bufor = null; return; } if (gotowyDoWznowienia(g, g.ster)) { g.bufor = null; zagraj(g, g.ster!, b.akcja, we, false); } else if (g.wl === z && !z.a) { g.bufor = null; zagraj(g, z, b.akcja, we, z.trzymaOd < 0.12); }
   else if (g.adresat === z && !z.a && g.faza === "gra" && g.b.p[1] < 0.75) { const s = g.spotkanie(z); if (s.t > 0.07 && s.t < 0.24 && s.d < 0.75) { g.bufor = null; zagraj(g, z, b.akcja, we, true, s.t); } } // z pierwszej piłki: zamach zaczyna się, zanim piłka dojdzie
 }
-function polecenie(g: GraHali, z: Zaw, p: Polecenie, we: Wejscie) {
+function polecenie(g: GraHali, z0: Zaw, p: Polecenie, we: Wejscie) {
+  const z = doWykonawcy(g, z0, p); if (!z) return;
   const o = g.wl, br = g.bramkarz(z.sd); if (p.b === "zmiana") return zmien(g, z); if (p.b === "podwojenie") return void podwoj(g, z); if (p.b === "wyjscie") { g.wyjscieDo[z.sd] = g.t + CZAS_WYJSCIA; return; }
   if (p.b === "zwod") { if (o === z) { const s = we.x * -z.c.h[1] + we.z * z.c.h[0]; zwod(g, z, (Math.abs(s) > 0.2 ? znak(s) : g.los.n() < 0.5 ? -1 : 1) as 1 | -1); } return; }
   if (p.b === "wslizg") { if (g.faza !== "gra" || (o && o.sd === z.sd)) return; const a = o?.a; if (a?.r === "kop" && !a.zrobione && a.plan) { const x = a.plan.cel[0] - g.b.p[0], y = a.plan.cel[2] - g.b.p[2], n = H(x, y) || 1, L = kl(((z.c.p[0] - g.b.p[0]) * x + (z.c.p[1] - g.b.p[2]) * y) / n + 0.2, 0.6, 4); klad(g, z, g.b.p[0] + (x / n) * L, g.b.p[2] + (y / n) * L); } else wslizg(g, z); return; }

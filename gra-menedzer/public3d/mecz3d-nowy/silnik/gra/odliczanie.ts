@@ -10,7 +10,7 @@ export interface Odlicza { /** od kiedy biegnie czas [s silnika] */ od: number; 
 export const NAMYSL = 6, ZWLOKA = 2.2;
 
 export function odlicza(g: StanMeczu): Odlicza | null {
-  if (g.seria) return null; const w = g.faza === "wznowienie" ? g.wzn : null;
+  if (g.seria || g.bezLimitu) return null; const w = g.faza === "wznowienie" ? g.wzn : null;
   if (w) {
     if (!w.gotowy || w.kto.a || w.rozb) return null; const o = { sd: w.sd, kto: w.kto, wzn: true };
     if (g.mala) return w.typ === "aut" || w.typ === "rozny" || w.typ === "odBramki" || w.typ === "wolny" || (g.mala === "futsal" && w.typ === "karny" && w.dg > KARNY + 1) ? { ...o, od: w.od, ile: 4 } : null;
