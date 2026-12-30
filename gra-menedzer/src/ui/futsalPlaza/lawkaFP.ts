@@ -17,6 +17,7 @@ import { producentKlubu } from "../../engine/generatorReklamStroju/sponsorzyKlub
 import { nalozWierzch, opcjeModeluUbioru, opaskiStop3d, piasekNaPostaci, strojUbioru, warstwyPoUtworzeniu, warunkiUbioru } from "../ubior3d";
 import { ladujModele, ustawLod } from "../three/pilkarzModel";
 import { receRezerwowego } from "../three/receNaLawce";
+import { lodPostaci } from "../three/otoczenieNowejSceny/ludzie";
 import { animuj, stworzPostac, ustawPozeZdjecia, type Postac, type PozaZdjecia } from "../three/zawodnik3d";
 import { osobaBezKadry, wyglad3D } from "../three/zawodnik3d";
 import type { strojeMeczuFP } from "./strojeFP";
@@ -81,8 +82,11 @@ export function rezerwowiNaLawceFP(d: DaneLawkiFP, lekka: boolean): THREE.Group 
   } });
   return g;
 }
+const KAM = new THREE.Vector3();
 /** Trucht rozgrzewających się (hak otoczenia sceny — co klatkę, tylko hala i plaża). */
-zarejestrujHakOtoczenia((k) => { if (!k.hala) return null; let g: THREE.Object3D | undefined, n = 0;
-  return { klatka: (t, dt, o) => { if (!g) { if (n++ % 30) return; g = k.scena.getObjectByName("rezerwowi-fp"); if (!g) return; } if ((o.m.min ?? 0) < ROZGRZEWKA_FP.odMin && !g.userData.rozgrzewkaOdRazu) return; const gra = g.userData.graja as ReadonlySet<string> | undefined;
+zarejestrujHakOtoczenia((k) => { if (!k.hala) return null; let g: THREE.Object3D | undefined, n = 0, lod = 0;
+  return { klatka: (t, dt, o) => { if (!g) { if (n++ % 30) return; g = k.scena.getObjectByName("rezerwowi-fp"); if (!g) return; }
+    if (k.profil !== "lekki" && o.kamera && lod++ % 10 === 0) { g.updateWorldMatrix(true, false); for (const x of g.children) if (x.visible && x.userData.lodAkt !== undefined) x.userData.progBliski = 320, lodPostaci({ g: x } as Postac, o.kamera.getWorldPosition(KAM), o.kamera); } // 2.2.0: z bliska pełna postać (dotąd zawsze plan średni — poszarpane nogawki i getry), z daleka lżejsza; próg 320 px — najwyżej kilka osób naraz
+    if ((o.m.min ?? 0) < ROZGRZEWKA_FP.odMin && !g.userData.rozgrzewkaOdRazu) return; const gra = g.userData.graja as ReadonlySet<string> | undefined;
     for (const q of (g.userData.rozgrzewka ?? []) as Rozgrzewajacy[]) { if (gra?.has(q.id)) continue; if (q.p.poza !== "bieg") { q.p.poza = "stoi"; q.p.pozaT = 0; } const L = Math.abs(q.x1 - q.x0), s = (t * ROZGRZEWKA_FP.v + q.faza * 2) % (2 * L), tam = s < L, x = q.x0 + Math.sign(q.x1 - q.x0) * (tam ? s : 2 * L - s);
       q.p.g.position.set(x, 0, q.z - (q.faza % 1.1) * 0.6); q.p.g.rotation.y = (tam ? 1 : -1) * Math.sign(q.x1 - q.x0) * Math.PI / 2; animuj(q.p, ROZGRZEWKA_FP.v, dt); } } }; });
