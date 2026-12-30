@@ -3,6 +3,7 @@
 import * as most from "../../../src/ui/mecz3d/most";
 import { tempoGoli, type MeczLive } from "../../../src/engine/meczNaZywo";
 import type { StanGry } from "../../../src/engine/types";
+import type { DecyzjeSedziow, MigawkaSedziow } from "../../../src/engine/aiSedziow3d";
 import type { Odgrywacz, OpcjeOdgrywacza } from "../../../src/ui/mecz3d/rdzen/odgrywacz";
 import { detale, IDX, KLUCZE_UM, type KluczUm } from "../../../src/engine/umiejetnosci";
 import { tabelaLigi } from "../../../src/engine/swiat";
@@ -14,6 +15,8 @@ import { OdgrywaczGra, type OpcjeGry } from "../silnik/odgrywaczGra";
 import type { Styl } from "../silnik/gra/model";
 import { nrBoiska, podlaczBoisko } from "./hakBoiska";
 import { klipDla, OdtwarzaczKlipu } from "../silnik/obraz/klipy";
+import { seriaKarnychHali } from "../../../src/engine/aiSedziow3d";
+import { belkaMeczu, rozstrzygniecieZrodla, seriaNaZywo, zegarBoiska, type MinutaRozstrzygniecia } from "./rozstrzygniecie";
 
 export { nastepnaMinuta, wejscieMinuty, znani } from "../../../src/ui/mecz3d/most";
 /** Ustawienia meczu granego: minuty prawdziwego czasu na połowę i poziom rywala (0 łatwy … 3 mistrz), pomoc przy podaniach (0 pełna, 1 częściowa, 2 ręczna). */
@@ -55,8 +58,13 @@ type OpcjeHali = NonNullable<Parameters<typeof mostFP.odgrywaczFP>[1]>;
 export function odgrywaczHali(H: mostFP.MeczHali, o: OpcjeHali = {}) {
   const z = H.h.zrodlo; if (!ustawieniaGry.nowySilnik) return mostFP.odgrywaczFP(z, o);
   // przerwy na żądanie i przekroczone 4 sekundy z minut ligi (minutaFP): boisko pokazuje je przy najbliższym wznowieniu tej drużyny
-  const syg: { czas: (0 | 1)[]; zwloki: (0 | 1)[] } = { czas: [], zwloki: [] }, minutaLigi = z.minuta; (z as { minuta: typeof z.minuta }).minuta = (min) => { const w = minutaLigi(min) as ReturnType<typeof z.minuta> & { timeouty?: { kto: 0 | 1 }[]; czterySekundy?: { kto: 0 | 1 }[] }; for (const q of w.timeouty ?? []) syg.czas.push(q.kto); for (const q of w.czterySekundy ?? []) syg.zwloki.push(q.kto); return w; };
-  const profil = (id: string) => z.profil?.(id, H.stan.strona.get(id) ?? 0) ?? mostFP.PROFIL_FP, od = new OdgrywaczGra({ sloty: () => mostFP.skladyFP(z), kondycja: () => 90, ziarno: z.klucz, m: H.m as unknown as MeczLive, minuty: z.dyscyplina === "futsal" ? 2.4 : 1.6, poziom: 3, aiSedziow: (z.aiSedziow ?? o.aiSedziow) as unknown as OpcjeGry["aiSedziow"] /* obsada i gesty z przepisów hali (engine/aiSedziow3d/hala), dopiero potem prosty zamiennik sceny */, mala: { dysc: z.dyscyplina, okres: () => H.stan.okres, nazwa: (sd) => H.h.nazwy[sd], sygnaly: () => ({ czas: syg.czas.splice(0), zwloki: syg.zwloki.splice(0) }) },
+  const syg: { czas: (0 | 1)[]; zwloki: (0 | 1)[] } = { czas: [], zwloki: [] }, minutaLigi = z.minuta; (z as { minuta: typeof z.minuta }).minuta = (min) => { const w = minutaLigi(min) as ReturnType<typeof z.minuta> & { timeouty?: { kto: 0 | 1 }[]; czterySekundy?: { kto: 0 | 1 }[] }; for (const q of w.timeouty ?? []) syg.czas.push(q.kto); for (const q of w.czterySekundy ?? []) syg.zwloki.push(q.kto); karny = (w as unknown as MinutaRozstrzygniecia).karny ?? null; return w; };
+  // dogrywka i karne z zapisu rozgrywek (rozstrzygniecie.ts): strzelcy serii wchodzą z ławki, na belce wynik rzutów, sędziowie na miejscach z przepisów
+  const R = rozstrzygniecieZrodla(z), belka = H.belka.bind(H); let karny: MinutaRozstrzygniecia["karny"] | null = null; seriaNaZywo.w = [0, 0]; seriaNaZywo.trwa = false; zegarBoiska.s = () => od.g.zegar;
+  H.belka = () => { const q = od.g.faza === "koniec" && !seriaNaZywo.trwa && H.stan.koniec ? null : belkaMeczu(z.dyscyplina, R, H.stan.min - 1); return q ? { zegar: `${q.okres.toUpperCase().replace("POŁOWA", "POŁ").replace("TERCJA", "TER")} ${q.czas}` } : belka(); };
+  if (R?.karne.length) { const nast = H.nastepna.bind(H); H.nastepna = () => { const w = nast(); if (!karny) return w; const nowi = [...(w.nowi ?? [])]; for (const q of R.karne) if (q.kto && !H.stan.naBoisku.has(q.kto)) { H.stan.naBoisku.add(q.kto); H.stan.strona.set(q.kto, q.sd); nowi.push({ id: q.kto, sd: q.sd, slot: "SO", bramkarz: false, profil: z.profil?.(q.kto, q.sd) ?? mostFP.PROFIL_FP }); } z.poZmianach?.(H.stan.naBoisku); return { ...w, naBoisku: new Set(H.stan.naBoisku), nowi: nowi.length ? nowi : undefined }; }; }
+  const aiS = (z.aiSedziow ?? o.aiSedziow) as ((m: MigawkaSedziow) => DecyzjeSedziow) | undefined, sedziowie = aiS && ((m: MigawkaSedziow): DecyzjeSedziow => { const d = aiS(m); if (!od.g.seria) return d; const P = seriaKarnychHali({ dyscyplina: z.dyscyplina, stronaStolika: 1, trzeci: d.intencje.some((i) => i.id === "T3"), czasowy: d.intencje.some((i) => i.id === "CZ") }, 1, m.boisko); return { ...d, intencje: d.intencje.map((i) => { const c = P[i.id as "S"], p = m.sedziowie.find((q) => q.id === i.id)?.p; if (!c) return i; const dal = p ? Math.hypot(c[0] - p[0], c[1] - p[1]) : 0; return { ...i, gest: undefined, ruch: { cel: c, v: Math.min(5, dal * 1.3), patrz: [(m.boisko?.dl ?? 40) / 2 - 3, 0], chod: dal > 5 ? "bieg" : dal > 1 ? "trucht" : "stoi" } }; }) as DecyzjeSedziow["intencje"] }; });
+  const profil = (id: string) => z.profil?.(id, H.stan.strona.get(id) ?? 0) ?? mostFP.PROFIL_FP, od = new OdgrywaczGra({ sloty: () => mostFP.skladyFP(z), kondycja: () => 90, ziarno: z.klucz, m: H.m as unknown as MeczLive, minuty: z.dyscyplina === "futsal" ? 2.4 : 1.6, poziom: 3, aiSedziow: sedziowie as unknown as OpcjeGry["aiSedziow"] /* obsada i gesty z przepisów hali (engine/aiSedziow3d/hala), dopiero potem prosty zamiennik sceny */, mala: { dysc: z.dyscyplina, okres: () => H.stan.okres, nazwa: (sd) => H.h.nazwy[sd], sygnaly: () => ({ czas: syg.czas.splice(0), zwloki: syg.zwloki.splice(0) }), karny: () => { const q = karny; karny = null; if (q) seriaNaZywo.trwa = true; return q ?? null; }, napisOkresu: (okr) => { const n = R?.dogrywka ? okr - R.okresy : 0; return n < 1 ? null : R!.dogrywka!.czesci.length > 1 ? `DOGRYWKA · ${n}. CZĘŚĆ` : "DOGRYWKA"; }, poRzucie: (sd, gol) => { if (gol) seriaNaZywo.w[sd]++; } },
     dane: (id) => { const p = profil(id), q = H.h.zawodnik?.(id); return { nazwisko: q?.nazwisko ?? "", numer: q?.numer ?? 0, wzrost: p.wzrost, lewa: id.length % 4 === 0, slaba: 3, kondycja: 92, u: umHali(id, p) }; } });
   (globalThis as unknown as { __boisko: OdgrywaczGra }).__boisko = od; return od as unknown as ReturnType<typeof mostFP.odgrywaczFP>;
 }

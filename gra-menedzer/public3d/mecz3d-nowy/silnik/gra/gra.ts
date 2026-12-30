@@ -15,7 +15,7 @@ import { ruchBramkarza, rekceBramkarza } from "./siBramkarz";
 import { krokGracza, type Wejscie } from "./gracz";
 import { dlKroku, doNogi, FAZA, krokRuchu, przewidz, zerujRuch } from "./ruch";
 import { akcjaSlizgu, leciPoPodcieciu, odLezacego, odLezacegoRywala, pozniSlizg, vSlizgu, type Slizg } from "./pomoc";
-import { NT, StanMeczu, type Akcja, type Plan, type RodzajWzn, type Rozbieg, type Wzn, type Zaw } from "./stan";
+import { NT, StanMeczu, type Akcja, type LosKarnego, type Plan, type RodzajWzn, type Rozbieg, type Wzn, type Zaw } from "./stan";
 
 export * from "./stan";
 export interface OpcjeGry2 { ziarno: number; pogoda?: { mokro?: boolean; snieg?: boolean; mroz?: boolean }; /** minuty prawdziwego czasu na połowę (45 min zegara) */ minuty: number; /** 0..1 — jak dobrze myśli SI rywala gracza */ poziom: number }
@@ -310,7 +310,7 @@ export class Gra extends StanMeczu {
   private gol(sd: Strona) { if (this.narKar && this.narKar.t >= 0 && this.wzn?.typ === "karny" && this.skutekKarnego("gol")) return; const D = this.dr[sd], s = this.strzal && this.strzal.kto.sd === sd ? this.strzal : null, l = this.ost!, sam = !s && l.sd !== sd, kto = s?.kto ?? l, karny = this.wzn?.typ === "karny", as = !sam && !karny && this.przedPodaniem && this.przedPodaniem !== kto && this.przedPodaniem.sd === sd ? this.przedPodaniem : null; D.gole++; if (s) this.strzalCelny(s); else if (!sam) this.golBezStrzalu(kto); if (!sam) kto.st.gole++; if (as) as.st.as++; this.golSd = sd; this.golKto = sam ? this.na(sd).find((z) => z.linia === 3) ?? kto : kto; this.wl = this.adresat = null; this.faza = "gol"; this.tFazy = 0; this.wzn = null; this.zd.push({ r: "gol", sd, kto, asysta: as, samoboj: sam, karny, dg: s?.dg ?? 0, v: s?.v ?? predkosc(this.b) * 3.6, glowa: !!s?.glowa }, { r: "gwizdek" }); }
   private wynikSerii(gol: boolean, obrona = false) { const S = this.seria!, kto = this.strzal?.kto ?? this.kopnal!; S.w[S.t].push(gol); this.zd.push({ r: "seria", kto, gol, obrona }); S.t = (1 - S.t) as Strona; this.faza = "stop"; this.tFazy = 0; this.wl = this.trzyma = null; this.nast = null; }
   /** Kolejny rzut karny serii (Przepis 10): wykonawca z listy trenera. */
-  karnySerii(sd: Strona, wykonawca?: string) { this.seria ??= { t: sd, w: [[], []] }; this.seria.t = sd; this.seria.wykonawca = wykonawca; this.dr[sd].kier = 1; this.dr[1 - sd].kier = -1; this.przerwa("karny", sd, HX - KARNY, 0, 1.4); }
+  karnySerii(sd: Strona, wykonawca?: string, _los?: LosKarnego) { this.seria ??= { t: sd, w: [[], []] }; this.seria.t = sd; this.seria.wykonawca = wykonawca; this.dr[sd].kier = 1; this.dr[1 - sd].kier = -1; this.przerwa("karny", sd, HX - KARNY, 0, 1.4); }
   koniecSerii(obrona: boolean) { if (this.seria && this.faza === "gra") this.wynikSerii(false, obrona); }
 
   // ——— wznowienia ———

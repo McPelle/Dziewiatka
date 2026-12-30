@@ -23,6 +23,7 @@ import type { StanGry } from "../../../src/engine/types";
 import { ustawieniaGry } from "../podlaczenie/most2";
 import { TreningSfg3D } from "../silnik/obraz/TreningSfg3D";
 import { trybRamki } from "./most";
+import type { ReactElement } from "react";
 
 const q = new URLSearchParams(location.hash.slice(1));
 async function start() {
@@ -56,6 +57,11 @@ async function start() {
     root.render(<div style={{ position: "absolute", inset: 0 }}><MeczGrany3D s={s} m={m} stroje={stroje} bezPowloki tempo={1} noc={o.get("noc") === "1"} pogoda={(o.get("pogoda") ?? undefined) as OpcjeMeczuGranego["pogoda"]} widzowie={o.get("widzowie") ? Number(o.get("widzowie")) : undefined}
       profil={(o.get("profil") ?? undefined) as OpcjeMeczuGranego["profil"]} szczebel={o.get("szczebel") ? Number(o.get("szczebel")) : undefined} regulatorStaly sterowany={ster ? [...m.dom.naBoisku].find((id) => s.zawodnicy[id]?.nazwisko === ster) ?? m.dom.naBoisku[9] : undefined} onGotowe={(u) => { okno.__rdzen = u; }} /></div>);
     return;
+  }
+  if (q.get("tylko") === "rozgrywki") { // mecz z dowolnych rozgrywek hali i plaży, tak jak pokazuje go gra: #tylko=rozgrywki&dysc=futsal|plaza&szukaj=Puchar Polski&co=karne|dogrywka|finał&nr=0
+    const { rozegrajSezon } = await import("../narzedzia/sezon-probny"), { meczeRozgrywekFP, przygotujMeczFP } = await import("../podlaczenie/rozgrywkiFP"), { ScenaFP } = await import("../../../src/ui/futsalPlaza/Mecz3DFP"); await wczytajHerbyFederacji(); rozegrajSezon(s);
+    const co = q.get("co") ?? "", l = meczeRozgrywekFP(s, q.get("dysc") === "plaza" ? "plaza" : "futsal", "2099-12-31").filter((o) => o.rozgrywki.includes(q.get("szukaj") ?? "") && (co === "karne" ? !!o.d.karne : co === "dogrywka" ? !!o.d.dogr && !o.d.karne : !co || o.etap.includes(co))), o = l[Number(q.get("nr") ?? 0)]; okno.__opisMeczu = o ? `${o.rozgrywki} · ${o.etap} · ${o.nazwy[0]} ${o.wynik} ${o.nazwy[1]}` : "brak meczu"; if (!o) return;
+    okno.__opcjeSceny = { regulatorStaly: true, bezPowloki: true, ...(q.get("profil") ? { profil: q.get("profil") } : {}), ...(q.get("szczebel") ? { szczebel: Number(q.get("szczebel")) } : {}) }; Object.defineProperty(okno, "__rdzen", { configurable: true, get: () => okno.__rdzenFP }); const mecz = await przygotujMeczFP(s, o); okno.__wynikLigi = [o.d.ga, o.d.gb]; const S = ScenaFP as unknown as (p: { s: StanGry; mecz: unknown; zamknij: () => void }) => ReactElement; root.render(<div style={{ position: "absolute", inset: 0 }}><S s={s} mecz={mecz} zamknij={() => { okno.__zamkniety = true; }} /></div>); return;
   }
   if (q.get("tylko") === "hala") { // mecz hali albo plaży w tej samej scenie: #tylko=hala&dysc=futsal|plaza&kol=0&mecz=0[&kadry=…]
     if (q.get("kadry")) await wczytajHerbyFederacji(); // herby i stroje kadr przed budową sceny, jak w grze
