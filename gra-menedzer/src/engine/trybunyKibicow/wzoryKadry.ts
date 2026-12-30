@@ -1,7 +1,7 @@
 // Oprawy kibiców reprezentacji Polski bez powtórek (2.2.0): układy bieli i czerwieni, pozy orła, pieśni i kolejność na kolejne mecze. Czysty TS (bez DOM).
 // PIEŚNI — tylko śpiewane na meczach kadry (odczyt 30.12.2026): „Do boju Polsko” — sport.fakt.pl; „Jesteśmy zawsze tam, gdzie nasza Polska gra”, „Polacy, gramy u siebie” —
 // przegladsportowy.onet.pl (Kowno), sportowefakty.wp.pl (Helsinki); „Polska gola”, „Hej, Polska, gol!”, „Biało-czerwone to barwy niezwyciężone” — przegladsportowy.onet.pl (Malta);
-// „Hej, hej, Polska” — youtube.com (oficjalna przyśpiewka kibiców); „Jeszcze Polska nie zginęła” — początek hymnu. LUKA: „Polska, biało-czerwoni” — bez znalezionego źródła, zostaje z wcześniejszej łatki.
+// „Hej, hej, Polska” — youtube.com (oficjalna przyśpiewka kibiców); „Jeszcze Polska nie zginęła” — początek hymnu. „Polska, biało-czerwoni” — se.pl (Chorzów, mecz z Mołdawią).
 // „Polacy, nic się nie stało” pominięte: śpiewa się po porażce. MODEL: układy pól, pozy orła i kolejność.
 export const PIESNI_KADRY = ["Polacy, gramy u siebie", "Jesteśmy zawsze tam, gdzie nasza Polska gra", "Hej, Polska, gol!", "Biało-czerwone to barwy niezwyciężone", "Polska gola", "Jeszcze Polska nie zginęła", "Hej, hej, Polska", "Polska, biało-czerwoni"] as const;
 export const POZY_ORLA = ["w koronie", "głowa z profilu", "w locie", "atakuje ze szponami", "szybuje pod słońce", "szpony na piłce", "jedno wielkie skrzydło", "siedzi na piłce", "ludowa wycinanka"] as const;
@@ -30,7 +30,7 @@ export function poleKadry(n: number, u: number, v: number, a: number): boolean {
     case 1: return x + y * 0.9 < 0; // przecięta na ukos
     case 2: return y < 0.13 * Math.sin(u * 9.4); // falująca
     case 3: return u1((x + y * 0.8) / 0.95 + 0.25) < 0.5; // szerokie skosy
-    case 4: { const d = Math.hypot(x + a * 0.26, y); return d > 0.46 || (d > 0.3 && d < 0.38) || d < 0.14; } // kotylion z boku
+    case 4: return Math.abs(x + y * 1.1) > a * 0.3; // dwa narożniki
     case 5: return (Math.floor(u * 4) + Math.floor(v * 2)) % 2 === 0; // wielka szachownica
     case 6: return u1((x + Math.abs(y) * 1.1) / 0.9) < 0.5; // strzałki
     case 7: { const q = x / 0.62, w = -(y + 0.02) / 0.42; return (q * q + w * w - 0.55) ** 3 - q * q * w * w * w > 0; } // serce

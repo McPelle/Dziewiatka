@@ -119,14 +119,14 @@ function kulturaTrybunSurowa(s: StanGry, k: Klub, kolory: [string, string]): Kul
   // MODEL liczby: klasa B i C 0–2, okręgowa i A 1–3, wyżej 3.
   const grupy: string[] = [], ileW = k.poziom >= 9 ? Math.floor(r() * 3) : k.poziom >= 7 ? 1 + Math.floor(r() * 3) : 3, nazwy = [...new Set([k.nazwa.toUpperCase(), K.toUpperCase(), (k.miasto || k.nazwa).toUpperCase()])];
   const flagi: Flaga[] = nazwy.slice(0, ileW).map((tekst, i) => ({ tekst, typ: "klub", kolory: i % 2 ? [kolory[1], kolory[0]] : kolory }));
-  // flagi zgód i układów (pół na pół w barwach obu klubów) — wiszą obok flag klubu
+  // flagi zgód i układów: same nazwy obu klubów (pół na pół w barwach obu klubów) — wiszą obok flag klubu
   const flagiZgod: Flaga[] = RELACJE_KIBICOW.filter((r) => r.typ !== "kosa" && (r.a === k.nazwa || r.b === k.nazwa)).slice(0, 4).map((r) => {
     const inny = r.a === k.nazwa ? r.b : r.a;
-    return { tekst: `${r.typ === "zgoda" ? "ZGODA" : "UKŁAD"} ${krot(k).toUpperCase()} – ${inny.split(" ").filter((w) => w.length > 2)[0]?.toUpperCase() ?? inny.toUpperCase()}`, typ: "zgoda" as TypFlagi, kolory, kolory2: barwyKlubu(inny) };
+    return { tekst: `${krot(k).toUpperCase()} – ${inny.split(" ").filter((w) => w.length > 2)[0]?.toUpperCase() ?? inny.toUpperCase()}`, typ: "zgoda" as TypFlagi, kolory, kolory2: barwyKlubu(inny) };
   }).filter((f, i, a) => a.findIndex((x) => x.tekst === f.tekst) === i); // jedna flaga na ten sam napis
   const p1 = pierwszaDruzyna(k.nazwa), rezerwa = !!p1 && !GRUPY_KIBICOW[k.nazwa]; // rezerwy dziedziczą flagi pierwszej drużyny
   const real = GRUPY_KIBICOW[k.nazwa] ?? (p1 ? GRUPY_KIBICOW[p1] : undefined);
-  const fr = flagiRealneKlubu(k.nazwa);
+  /* wiszą tylko płótna, których wygląd odczytano ze zdjęcia (st „z”); sama nazwa grupy z karty albo spisu nie jest napisem na fladze (decyzja gracza 30.12.2026) */ const wszystkie = flagiRealneKlubu(k.nazwa), fr = wszystkie?.filter((f) => f.st);
   if (fr?.length) {
     // prawdziwe flagi (napis, barwy, układ ze źródeł) — bez flag wymyślonych: ekipy, klub, grupy, hasła, fankluby, potem zgody
     const juz = new Set<string>(), fl: Flaga[] = [];
@@ -134,26 +134,18 @@ function kulturaTrybunSurowa(s: StanGry, k: Klub, kolory: [string, string]): Kul
     const zKlucz = new Map(z.map((f) => [klucz(f.tekst), f])); // ten sam napis z grupyKibicow.ts → wersja z wyglądem ze źródła
     const dodaj = (f0: Flaga) => { if (f0.wyglad?.st) { if (!fl.includes(f0)) { fl.push(f0); juz.add(klucz(f0.tekst)); } return; } /* ta sama miejscowość może mieć kilka różnych płócien ze zdjęć */ const x = klucz(f0.tekst), f = zKlucz.get(x) ?? f0; if (x && !juz.has(x)) { juz.add(x); fl.push(f); } };
     for (const f of wg("ekipa")) dodaj(f);
-    for (const g of real?.chuligani ?? []) dodaj({ tekst: g.toUpperCase(), typ: "ekipa", kolory: ["#0b0b0b", kolory[0]], realna: true });
+    if (!fl.length) for (const f of wg("grupa").slice(0, 2)) dodaj(f); /* główna flaga grupy zawsze na początku */
     for (const f of wg("klub")) dodaj(f);
     // bez dopisanej flagi z nazwą klubu — na płocie tylko flagi ze źródeł
     for (const f of [...wg("grupa"), ...wg("haslo"), ...wg("dzielnica")]) dodaj(f);
-    for (const g of [...(real?.ultras ?? []), ...(real?.flagi ?? [])]) dodaj({ tekst: g.toUpperCase(), typ: "grupa", kolory: ["#111111", kolory[0]], realna: true });
     for (const f of wg("fanklub")) dodaj(f);
-    for (const g of real?.fanklub ?? []) dodaj({ tekst: g.toUpperCase(), typ: "fanklub", kolory: [kolory[1], kolory[0]], realna: true });
-    const gr = [...(real?.ultras ?? []), ...(real?.chuligani ?? []), ...fr.filter((f) => f.typ === "ekipa" || f.typ === "grupa").map((f) => f.t)];
+    const gr = [...(real?.ultras ?? []), ...(real?.chuligani ?? []), ...wszystkie!.filter((f) => f.typ === "ekipa" || f.typ === "grupa").map((f) => f.t)];
     return { mlyn: real?.trybuna?.[0] ? `Młyn — ${real.trybuna[0]}` : mlyn, gniazdowy: rezerwa ? sl > 0.18 : true, grupy: gr.length ? [...new Set(gr)] : grupy, flagi: [...fl.slice(0, 2), ...flagiZgod, ...fl.slice(2)].slice(0, 46), pirotechnika: rezerwa ? Math.min(0.9, sl * 1.1) : Math.min(0.9, Math.max(0.35, sl * 1.1)), zgody: real?.zgody, realne: true };
   }
-  if (real) {
-    // prawdziwe nazwy z danych: trybuna, grupy (ultras + ekipy), fankluby, zgody — flagi na płocie
-    const gr = [...(real.ultras ?? []), ...(real.chuligani ?? [])];
-    // flagi ekip chuligańskich wiszą ZAWSZE — na każdym meczu klubu (u siebie i w klatce gości), jako pierwsze
-    const fl: Flaga[] = [...(real.chuligani ?? []).map((g) => ({ tekst: g.toUpperCase(), typ: "ekipa" as TypFlagi, kolory: ["#0b0b0b", kolory[0]] as [string, string], realna: true })), { tekst: k.nazwa.toUpperCase(), typ: "klub", kolory }];
-    for (const g of real.ultras ?? []) fl.push({ tekst: g.toUpperCase(), typ: "grupa", kolory: ["#111111", kolory[0]], realna: true });
-    for (const f of real.flagi ?? []) fl.push({ tekst: f.toUpperCase(), typ: "grupa", kolory, realna: true });
-    for (const f of real.fanklub ?? []) fl.push({ tekst: f.toUpperCase(), typ: "fanklub", kolory: [kolory[1], kolory[0]], realna: true });
-    // bez wymyślonych flag dzielnic i fanklubów z okolicy — klub ma prawdziwe (dane z grupyKibicow.ts)
-    return { mlyn: real.trybuna?.[0] ? `Młyn — ${real.trybuna[0]}` : mlyn, gniazdowy: rezerwa ? sl > 0.18 : true, grupy: gr.length ? gr : grupy, flagi: [...fl.slice(0, 2), ...flagiZgod, ...fl.slice(2)].slice(0, 46), pirotechnika: rezerwa ? Math.min(0.9, sl * 1.1) : Math.min(0.9, Math.max(0.35, sl * 1.1)), zgody: real.zgody, realne: true };
+  if (real || wszystkie?.length) {
+    // nazwy grup są znane, ale żadnego płótna nie potwierdzono zdjęciem — wiszą płótna klubu
+    const gr = [...(real?.ultras ?? []), ...(real?.chuligani ?? []), ...(wszystkie ?? []).filter((f) => f.typ === "ekipa" || f.typ === "grupa").map((f) => f.t)], fl = flagi;
+    return { mlyn: real?.trybuna?.[0] ? `Młyn — ${real?.trybuna[0]}` : mlyn, gniazdowy: rezerwa ? sl > 0.18 : true, grupy: gr.length ? [...new Set(gr)] : grupy, flagi: [...fl.slice(0, 2), ...flagiZgod, ...fl.slice(2)].slice(0, 46), pirotechnika: rezerwa ? Math.min(0.9, sl * 1.1) : Math.min(0.9, Math.max(0.35, sl * 1.1)), zgody: real?.zgody, realne: true };
   }
   const lista = flagi;
   return { mlyn, gniazdowy: sl > 0.18, grupy, flagi: [...lista.slice(0, 1), ...flagiZgod, ...lista.slice(1)].slice(0, 46), pirotechnika: Math.min(0.9, sl * 1.1) };

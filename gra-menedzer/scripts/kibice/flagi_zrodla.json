@@ -9182,23 +9182,6 @@
     "sym": "herb"
    },
    {
-    "t": "Awanturnicy",
-    "typ": "grupa",
-    "k": [
-     "#d01c1f"
-    ],
-    "n": "#ffffff",
-    "u": "gladka",
-    "pr": 5.4,
-    "st": "z",
-    "zrodlo": "https://www.widzewtomy.net/flagi/",
-    "data_zrodla": "z lat ok. 2005–2011",
-    "obraz": "002",
-    "odczyt": "2026-12-30",
-    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
-    "font": "gotyk"
-   },
-   {
     "t": "WIDZEW",
     "typ": "klub",
     "k": [
@@ -9654,24 +9637,6 @@
     "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
    },
    {
-    "t": "F.C.B.'91",
-    "typ": "fanklub",
-    "k": [
-     "#d01c1f"
-    ],
-    "n": "#111111",
-    "u": "gladka",
-    "pr": 3.6,
-    "st": "z",
-    "zrodlo": "https://www.widzewtomy.net/flagi/",
-    "data_zrodla": "z lat ok. 2005–2011",
-    "obraz": "062b",
-    "odczyt": "2026-12-30",
-    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
-    "font": "gotyk",
-    "o": "#ffffff"
-   },
-   {
     "t": "F.C. Żyrardów",
     "typ": "fanklub",
     "k": [
@@ -10103,24 +10068,6 @@
     "hp": "S0",
     "d": "WISŁA KRAKÓW",
     "sym": "herb"
-   },
-   {
-    "t": "WISŁA SHARKS",
-    "typ": "grupa",
-    "k": [
-     "#1f4fb5"
-    ],
-    "n": "#d01c1f",
-    "u": "gladka",
-    "pr": 4.4,
-    "st": "z",
-    "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
-    "data_zrodla": "z lat ok. 1990–2017",
-    "obraz": "007",
-    "odczyt": "2026-12-30",
-    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
-    "font": "pedzel",
-    "o": "#ffffff"
    },
    {
     "t": "WIŚL@CY",

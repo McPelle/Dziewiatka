@@ -1,12 +1,11 @@
 # Wisła Kraków — flagi odczytane ze zdjęć encyklopedii https://historiawisly.pl/wiki/index.php?title=Flagi (działy: grupy, ogólnowiślackie, osiedlowe, FC; odczyt 30.12.2026; zdjęcia z lat ok. 1990–2017)
-# plik = numer zdjęcia w kolejności działów. Pominięte: czaszki, „hooligans” i przemoc, religia, polityka, podobizny osób, zdjęcia nieczytelne. Smoki, buldogi i herby miast nierysowane.
+# plik = numer zdjęcia w kolejności działów. Pominięte: czaszki, „hooligans” i przemoc, religia, polityka, podobizny osób, zdjęcia nieczytelne. Wisła Sharks: grupy już nie ma (decyzja gracza 30.12.2026). Smoki, buldogi i herby miast nierysowane.
 005;NIEOBLICZALNI;grupa;N,R,N;B;pasy_poziom;5;;;ON TOUR — IT'S MY LIFE;ZABAWA TRWA;
 006;NIEOBLICZALNI;grupa;N,R,B;B;pasy_poziom;1.7;;;WISŁA KRAKÓW;ON TOUR;N
 002;DARK DOGS;grupa;C;B;gladka;2.5;gotyk;S5;;ON TOUR;
 003;DRAGON'S;grupa;R,B,R;R;pasy_pion;3.4;;;;;B
 004;FURIOUS DOGS;grupa;C,B;R;ramka;5.4;;;;;
 000;BEER BOYS '98;grupa;B,R;R;ramka;1;;S0;;WISŁA KRAKÓW;
-007;WISŁA SHARKS;grupa;N;R;gladka;4.4;pedzel;;;;B
 009;WIŚL@CY;grupa;R;B;gladka;3.4;;L;;;N
 010;E V;grupa;N,B,R;C;pasy_poziom;2.5;;;;;
 011;ARMIA BIAŁEJ GWIAZDY;grupa;N,R;B;pasy_poziom;12;;;;;

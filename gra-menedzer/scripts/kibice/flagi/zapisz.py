@@ -75,6 +75,7 @@ def z_opisu(o, kart_kol):
 KOL = {"N": "#1f4fb5", "J": "#3f97d6", "G": "#16204a", "C": "#111111", "B": "#ffffff", "Z": "#f2d21b", "R": "#d01c1f", "V": "#14883b", "P": "#f07d00", "M": "#7a1230", "D": "#a3203f", "E": "#1f3f8f", "S": "#8d9096"}
 
 
+NIEISTNIEJACE = {"Wisła Sharks"}  # grupy, których już nie ma (gracz 30.12.2026) — nie wieszamy
 LITEROWKI = {"WIDZEWSKIE IMPRIUM"}  # literówka z raportu; to samo płótno jest odczytane ze zdjęcia
 
 
@@ -156,7 +157,7 @@ def main():
             dodaj(z_opisu(o, kart_kol))
         if v.get("karta"):
             for w in z_karty(v["karta"]):
-                if any(x in klucz(w["t"]) for x in ze_zdjec):  # „PF - Psycho Fans” z karty = płótno „PSYCHO FANS” ze zdjęcia
+                if w["t"] in NIEISTNIEJACE or any(x in klucz(w["t"]) for x in ze_zdjec):  # „PF - Psycho Fans” z karty = płótno „PSYCHO FANS” ze zdjęcia
                     continue
                 dodaj(w)
         if lista:
