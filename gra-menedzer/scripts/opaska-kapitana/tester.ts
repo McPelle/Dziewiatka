@@ -194,6 +194,8 @@ console.log(`3. świat: ${swiaty.length} światów, ${nKlubow} klubów, ${nSw} o
 
 { const w = spawnSync("npx", ["tsx", path.join(__dirname, "tester220.ts")], { encoding: "utf8", maxBuffer: 1 << 26 }); console.log((w.stdout ?? "").trim());
   ok(w.status === 0, `9. 2.2.0 (barwy kompletu, wykończenie, herb z kreatora, proporcje, przekazanie): kod ${w.status} ${(w.stderr ?? "").slice(0, 200)}`); }
+{ const w = spawnSync("npx", ["tsx", path.join(__dirname, "wszystkieKluby.ts")], { encoding: "utf8", maxBuffer: 1 << 26 }); console.log((w.stdout ?? "").trim());
+  ok(w.status === 0, `10. opaska każdego klubu (16 województw, rezerwy, juniorzy, kreator, nowe kluby, bez herbu, hala, plaża): kod ${w.status} ${(w.stderr ?? "").slice(0, 200)}`); }
 for (const t of pierwsze) console.log(`  ✗ ${t}`);
 console.log(`\n${testy} testów, ${bledy} błędów`);
 process.exit(bledy ? 1 : 0);
