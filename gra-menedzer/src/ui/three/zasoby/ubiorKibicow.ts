@@ -171,6 +171,8 @@ export function rozroznijSasiadow(t: TlumUbiory): number {
 /** GLSL: `l` — miejsce na tułowiu (x: −0,5…0,5 w poprzek, y: −0,5 biodra … 0,5 szyja), `nz` — przód (+) / tył (−), `rek` 1 = rękaw. */
 export const GLSL_WARSTWY = /* glsl */ `
 uniform sampler2D uNadr; float gNadr = 0.0; // gNadr: 0 gospodarze, 1 goście (ustawia wywołujący)
+float pasK(float x) { return clamp(0.5 - sin(6.28318 * x) / (6.28318 * max(fwidth(x), 0.0001)), 0.0, 1.0); } // step(0.5, fract(x)) bez ząbków na brzegach
+float progK(float e, float x) { return clamp((x - e) / max(fwidth(x), 0.0001) + 0.5, 0.0, 1.0); } // step(e, x) z gładkim brzegiem
 vec4 nadrukK(vec2 q, float herb) { q = clamp(q, 0.004, 0.996); return texture2D(uNadr, vec2(herb > 0.5 ? 0.75 + q.x * 0.25 : q.x * 0.75, (1.0 - gNadr + q.y) * 0.5)); }
 float cyfraK(int c, vec2 p) { if (p.x < 0.0 || p.x >= 1.0 || p.y < 0.0 || p.y >= 1.0) return 0.0; int m = c == 0 ? 31599 : c == 1 ? 9362 : c == 2 ? 29671 : c == 3 ? 31207 : c == 4 ? 18925 : c == 5 ? 31183 : c == 6 ? 31689 : c == 7 ? 18727 : c == 8 ? 31727 : 18927; return float((m >> (int(p.y * 5.0) * 3 + int(p.x * 3.0))) & 1); }
 vec3 goraKibica(vec3 c, vec3 k1, vec3 k2, float kurtka, vec2 l, float nz, float rek, float ind, float vD) {
@@ -179,7 +181,7 @@ vec3 goraKibica(vec3 c, vec3 k1, vec3 k2, float kurtka, vec2 l, float nz, float 
   if (kurtka < 0.5) {
     float d1 = distance(c, k1), d2 = distance(c, k2);
     if (min(d1, d2) < 0.12) { vec3 dr = d1 < d2 ? k2 : k1; float a = fract(ind * 67.3 + vD * 5.3), w = 0.0; // koszulka klubu: domowa, wyjazdowa i dawne wzory
-      if (a < 0.2) w = step(0.5, fract(l.x * (3.0 + floor(sz * 4.0)) + 0.25)) * (1.0 - rek); else if (a < 0.34) w = step(0.5, fract(l.y * (2.5 + floor(sz * 4.0)))); else if (a < 0.44) w = step(0.0, l.x); else if (a < 0.54) w = step(abs(l.y - l.x * 0.9), 0.07 + 0.05 * sz) * przod; else if (a < 0.66) w = max(step(0.24 + 0.1 * sz, l.y), rek);
+      if (a < 0.2) w = pasK(l.x * (3.0 + floor(sz * 4.0)) + 0.25) * (1.0 - rek); else if (a < 0.34) w = pasK(l.y * (2.5 + floor(sz * 4.0))); else if (a < 0.44) w = progK(0.0, l.x); else if (a < 0.54) w = (1.0 - progK(0.07 + 0.05 * sz, abs(l.y - l.x * 0.9))) * przod; else if (a < 0.66) w = max(progK(0.24 + 0.1 * sz, l.y), rek);
       c = mix(c, mix(dr, dr * 0.6, step(0.75, od) * 0.5), w); float jd = dot(c, vec3(0.3, 0.6, 0.1)); vec3 kn = a < 0.44 ? (dot(k1 + k2, vec3(0.3, 0.6, 0.1)) > 0.7 ? vec3(0.02) : vec3(0.9)) : jd > 0.25 ? vec3(0.02) : vec3(0.85);
       if (tyl > 0.5 && rek < 0.5) { int n = 1 + int(fract(ind * 37.9 + vD * 11.3) * 98.99); vec2 q = vec2(-l.x, 0.2 - l.y) / vec2(0.15, 0.36); // plecy: numer, nad nim nazwisko
         float cy = n < 10 ? cyfraK(n, q + vec2(0.5, 0.0)) : max(cyfraK(n / 10, q + vec2(1.1, 0.0)), cyfraK(n - n / 10 * 10, q - vec2(0.1, 0.0))); { vec2 qn = vec2(-l.x / 0.5 + 0.5, (l.y - 0.285) / 0.085 + 0.5); if (abs(qn.x - 0.5) < 0.5 && abs(qn.y - 0.5) < 0.5) cy = max(cy, nadrukK(qn, 0.0).a); } c = mix(c, kn, cy); }
@@ -190,12 +192,12 @@ vec3 goraKibica(vec3 c, vec3 k1, vec3 k2, float kurtka, vec2 l, float nz, float 
       if (g < 0.38) { float n = floor(fract(ind * 47.1) * 4.0); vec3 kd = mix(kontr, vec3(0.6 * od, 0.12 + 0.3 * sz, 0.7 * (1.0 - od)), step(0.5, sz)); if (przod * (1.0 - rek) > 0.5) { float w = n < 1.0 ? step(length(l - vec2(0.0, 0.12)), 0.13) * step(0.07, length(l - vec2(0.03, 0.12))) : n < 2.0 ? step(abs(l.y - 0.12), 0.09) * step(ax, 0.19) * step(0.4, fract(l.y * 17.0)) : n < 3.0 ? step(length(vec2(l.x - 0.18, l.y - 0.24)), 0.035) : 0.0; c = mix(c, kd, w); } }
       else if (g < 0.58) { c = mix(c, kontr, max(step(0.435, l.y) * (1.0 - rek), przod * step(ax, 0.018) * step(0.22, l.y)) * 0.85); if (sz > 0.5) c = mix(c, mix(kontr, z, 0.35), step(abs(l.y - 0.05), 0.05 + 0.06 * od)); } // polo: kołnierz, plisa, czasem pas
       else if (g < 0.8) { float f = 6.0 + 7.0 * sz; vec2 q = fract(l * vec2(f, f * 0.8) + od); c = c * (1.0 - 0.42 * step(0.55, q.x)) * (1.0 - 0.42 * step(0.55, q.y)) + 0.1 * vec3(od, 0.3, 1.0 - od) * step(0.9, q.x); c = mix(c, vec3(0.75), przod * step(ax, 0.008) * step(0.6, fract(l.y * 9.0))); } // koszula w kratę z guzikami
-      else c = mix(c, mix(vec3(0.75), kontr, step(0.5, od)), step(0.62, fract(l.y * (7.0 + 8.0 * sz)))); }
+      else c = mix(c, mix(vec3(0.75), kontr, step(0.5, od)), pasK(l.y * (7.0 + 8.0 * sz))); }
   } else { float k = fract(ind * 171.1 + vD * 3.7);
     if (k < 0.3) c = mix(c, c * 0.4 + 0.06, przod * max(step(ax, 0.012), step(abs(ax - 0.25), 0.01) * step(abs(l.y + 0.22), 0.1)));
     else if (k < 0.5) c *= 1.0 - 0.34 * smoothstep(0.75, 1.0, abs(fract(l.y * (5.0 + 3.0 * sz)) * 2.0 - 1.0)) - 0.3 * przod * step(ax, 0.01); // puchowa: poziome komory
-    else if (k < 0.66) { c = mix(c, mix(vec3(0.16 + 0.5 * od, 0.17 + 0.35 * sz, 0.2 + 0.4 * (1.0 - od)), vec3(0.03), step(0.55, sz)), step(0.12 + 0.12 * od, l.y)); c *= 1.0 - 0.4 * przod * step(ax, 0.01); } // dwukolorowa: karczek
-    else if (k < 0.8) { if (rek > 0.5) c = mix(vec3(0.25 + 0.3 * od), vec3(0.03 + 0.1 * sz, 0.04, 0.08 + 0.12 * od), step(0.4, sz)); else c *= (1.0 - 0.3 * smoothstep(0.7, 1.0, abs(fract(l.y * 6.0) * 2.0 - 1.0))) * (1.0 - 0.5 * przod * step(ax, 0.012)); } // bezrękawnik na bluzie
+    else if (k < 0.66) { c = mix(c, mix(vec3(0.16 + 0.5 * od, 0.17 + 0.35 * sz, 0.2 + 0.4 * (1.0 - od)), vec3(0.03), step(0.55, sz)), progK(0.12 + 0.12 * od, l.y)); c *= 1.0 - 0.4 * przod * step(ax, 0.01); } // dwukolorowa: karczek
+    else if (k < 0.8) { if (rek > 0.5) c = mix(c, mix(vec3(0.25 + 0.3 * od), vec3(0.03 + 0.1 * sz, 0.04, 0.08 + 0.12 * od), step(0.4, sz)), clamp(rek * 2.0 - 1.0, 0.0, 1.0)); else c *= (1.0 - 0.3 * smoothstep(0.7, 1.0, abs(fract(l.y * 6.0) * 2.0 - 1.0))) * (1.0 - 0.5 * przod * step(ax, 0.012)); } // bezrękawnik na bluzie
     else { c = mix(c, c * 0.72, przod * (1.0 - rek) * step(ax, 0.26 - 0.25 * max(0.0, l.y + 0.33)) * step(abs(l.y + 0.27), 0.1)); c = mix(c, kontr, przod * (1.0 - rek) * step(0.5, od) * step(abs(l.y - 0.14), 0.04) * step(ax, 0.16) * step(0.3, fract(l.x * 13.0))); } } // bluza z kieszenią i napisem
   float b = fract(ind * 211.3 + vD * 7.1); if (rek < 0.5 && b < 0.09) { vec3 kb = mix(vec3(0.03), vec3(0.35 * od, 0.1 + 0.12 * sz, 0.4 * (1.0 - od)), step(0.4, sz));
     if (b < 0.045) c = mix(c, kb, max(przod * step(abs(ax - 0.21), 0.035) * step(-0.12, l.y), tyl * step(ax, 0.3) * step(abs(l.y + 0.02), 0.36))); else c = mix(c, kb, step(abs(l.y - 0.05 - l.x * 1.15 * (nz > 0.0 ? 1.0 : -1.0)), 0.04)); } // szelki i plecak / torba na skos

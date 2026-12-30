@@ -192,7 +192,7 @@ ${GLSL_OSOBA_ATLASU}
 #define aGosc mod(aPG.y, 2.0)
 #define aKob step(1.5, mod(aPG.y, 4.0)) // 2.2.0: płeć osoby z DNA (aPG.y = sektor gości + 2 × kobieta + 4 × trzyma flagę na kiju)
 #define aKij step(3.5, aPG.y)
-${un} uniform float uLod; uniform float uBlisko; uniform float uZima; uniform float uCzapki; uniform float uLato; varying float vBok; varying float vKob; varying float vYw3; varying float vInd; varying float vLat; varying float vGosc; flat varying float vCz; varying vec3 vNl; varying float vDna; varying float vYl; varying float vMlyn; varying vec3 vKurtka; varying vec2 vLok; // vCz bez przejść (flat): na styku szyi z głową przejście 0 → 4 malowało trójkąty kolorem spodni i butów`)
+${un} uniform float uLod; uniform float uBlisko; uniform float uZima; uniform float uCzapki; uniform float uLato; varying float vBok; varying float vKob; varying float vYw3; varying float vInd; varying float vLat; varying float vGosc; flat varying float vCz; varying vec3 vNl; varying float vDna; varying float vYl; varying float vMlyn; varying vec3 vKurtka; varying vec2 vLok; varying float vXs; // vCz bez przejść (flat): na styku szyi z głową przejście 0 → 4 malowało trójkąty kolorem spodni i butów`)
       .replace("#include <beginnormal_vertex>", `${GLSL_RUCH}
 // ręce w górze: przy wielkich emocjach (gol), w młynie w takt dopingu, przy latarkach telefonów (nie wszyscy)
 float rece = clamp(wstal * smoothstep(0.55, 0.85, em) * step(0.3, aDna.w) + (mlyn + wstal * 0.4) * dop * rytm * step(0.45, fract(ind * 3.7)) * (1.0 - max(okSk, max(okKl, okSz))) + (pozaK > 0.5 ? (pozaK > 3.5 ? 0.55 : 1.0) * obwP : 0.0) + vLat + 2.0 * aKij, 0.0, 1.0); if (aKij > 0.5) wstal = 1.0; // młyn: ponad połowa co pewien czas z rękami w górze (każdy we własnym rytmie), reszta śpiewa z opuszczonymi
@@ -201,7 +201,7 @@ float obrK = (fract(ind * 29.7) - 0.5) * 0.9 * wstal + 0.18 * sin(uCzas * 0.23 +
 // szyja i spód żuchwy (siatka 4K): normalne w dół / w głąb — tylko światło otoczenia (sine) dawało poszarpaną ciemną plamę pod
 // brodą; normalna odchylona ku górze i do przodu — szyja oświetlona jak twarz
 if (aCzL.x < 0.5 || (aCzL.x > 3.5 && aCzL.x < 4.5 && aCzL.z < -0.15)) objectNormal = normalize(objectNormal + vec3(0.0, 0.9, 0.6));
-vCz = aCzL.x; vNl = objectNormal; vMlyn = mlyn - 2.0 * step(aProg, -1.0); /* aProg ≤ −1: bojówka — stoi jak młyn, ale bez szalików i barw */ vKurtka = aKurtka; vLok = aCzL.yz;`)
+vCz = aCzL.x; vNl = objectNormal; vMlyn = mlyn - 2.0 * step(aProg, -1.0); /* aProg ≤ −1: bojówka — stoi jak młyn, ale bez szalików i barw */ vKurtka = aKurtka; vLok = aCzL.yz; vXs = aP1.x; // położenie w poprzek ciała w staniu: rękaw i tułów mają wspólną, równą granicę wzoru`)
       .replace("#include <begin_vertex>", `vec3 transformed = mix(mix(position, aP1, wstal), aP2, rece * wstal);
 // zimą ręka w rękawie kurtki: siatka 4K ma cienką rękę spod bufki krótkiego rękawa — w kurtce (ten sam próg co kurtkaKibica
 // w ubiorKibicow) ręka grubsza o warstwę ocieplenia, równo od barku do nadgarstka
@@ -226,7 +226,7 @@ vYl = transformed.y; vBok = (aCzL.x - 4.0) * 0.5; vKob = aKob; // bok głowy (oc
     transformed.z += 0.055 * daszV * step(0.12, aCzL.y) * step(0.14, aCzL.z) * step(aCzL.z, 0.26); // daszek
     transformed += objectNormal * (0.022 * kapG * step(aCzL.y, 0.06) + 0.02 * nauV * step(0.03, abs((aCzL.x - 4.0) * 0.5)) * step(abs(aCzL.y + 0.02), 0.1)) * step(-0.3, aCzL.z) * (1.0 - strefa); }
   float szalV = step(fract(ind * 5.71 + 0.11), mix(0.12, 0.42, uZima) + mlyn * 0.3 - step(aProg, -1.0) * 0.7);
-  if (aCzL.x < 0.5) transformed += objectNormal * (aCzL.z < 0.0 ? 0.03 : 0.0) * szalV; else if (aCzL.x > 1.2 && aCzL.x < 1.5) transformed += objectNormal * 0.014 * szalV * step(0.38, aCzL.z) * step(abs(aCzL.y), 0.22); }
+  if (aCzL.x < 0.5) transformed += objectNormal * 0.03 * smoothstep(0.42, 0.2, aCzL.z) * szalV; else if (aCzL.x > 1.2 && aCzL.x < 1.5) transformed += objectNormal * 0.014 * szalV * step(0.38, aCzL.z) * step(abs(aCzL.y), 0.22); }
 #endif
 ${noc?.realny ? `// pokrycie trybun (sesja 7): model kibica ma 1,5 m (skala atlasu sprzed poprawki) — na krzesełku czubek głowy 0,57 m nad siedziskiem,
 // barki poniżej oparcia (0,85 m); dorosły 1,79 m: siedzący ~0,75–0,9 m od siedziska do czubka głowy, barki ~0,5 m. Skala od siedziska
@@ -279,7 +279,7 @@ if (uLod > 0.0 && distance(wpK.xyz, cameraPosition) > uLod * (0.8 + 0.4 * aDna.x
 if (uBlisko > 0.0 && aKij < 0.5 && distance(wpK.xyz, cameraPosition) < uBlisko) transformed = vec3(0.0); // 2.2.0: najbliżsi — model zawodnika (kibiceZBliska)
 #endif`);
     sh.fragmentShader = sh.fragmentShader
-      .replace("#include <common>", "#include <common>\nuniform sampler2D uTwarze; uniform float uCienK; uniform float uNocWys3; uniform float uRozbl3; uniform float uLato; varying float vYw3; varying float vBok; varying float vKob;\nvarying float vInd; varying float vLat; varying float vGosc; flat varying float vCz; varying vec3 vNl; varying float vDna; varying float vYl; varying float vMlyn; varying vec3 vKurtka; varying vec2 vLok;\nvec3 lin(vec3 c) { return pow(c, vec3(2.2)); }\n" + GLSL_STARZENIE_KIBICA + GLSL_UBIOR_DEKL + GLSL_UBIOR + GLSL_WARSTWY + GLSL_DOL_KIBICA + GLSL_OSOBA_ATLASU + GLSL_TWARZE)
+      .replace("#include <common>", "#include <common>\nuniform sampler2D uTwarze; uniform float uCienK; uniform float uNocWys3; uniform float uRozbl3; uniform float uLato; varying float vYw3; varying float vBok; varying float vKob;\nvarying float vInd; varying float vLat; varying float vGosc; flat varying float vCz; varying vec3 vNl; varying float vDna; varying float vYl; varying float vMlyn; varying vec3 vKurtka; varying vec2 vLok; varying float vXs;\nvec3 lin(vec3 c) { return pow(c, vec3(2.2)); }\n" + GLSL_STARZENIE_KIBICA + GLSL_UBIOR_DEKL + GLSL_UBIOR + GLSL_WARSTWY + GLSL_DOL_KIBICA + GLSL_OSOBA_ATLASU + GLSL_TWARZE)
       .replace("#include <color_fragment>", `#include <color_fragment>
 // wygląd z DNA miejsca
 float d1 = vDna, d2 = fract(vDna * 7.13 + vInd), d3 = fract(vDna * 13.7 + 0.31), d4 = fract(vInd * 5.9 + vDna * 3.1);
@@ -302,13 +302,13 @@ vec3 spodnie = spodnieKibica(vInd, vDna, d4);
 vec3 buty = (uLato > 0.5 && d3 > 0.55) ? skora * 0.95 : butyKibica(vInd, vDna, d2); // 2.1.27 (G58): latem część w klapkach / boso (MODEL); kolory z ciągłej palety (ubiorKibicow)
 if (wKapturze) kolCzapki = tulow * 0.92;
 vec3 c = vColor; // góra: koszulka/kurtka (barwy klubu, sektor gości)
-if (vCz < 0.5) c = szal > 0.5 && vLok.y < 0.12 ? szalikOsoby(0.6, vGosc, vInd) * 0.92 : skora; // szyja owinięta szalikiem — jednolity zwój (prążki na kilku trójkątach szyi dawały poszarpane ciemne plamy pod brodą)
-else if (vCz < 1.05) c = goraKibica(tulow, barwa1(vGosc) * oswK, barwa2(vGosc) * oswK, kurtka, vec2(0.45, vLok.y), vNl.z, 1.0, vInd, vDna); // ramię (rękaw)
+if (vCz < 0.5) c = szal > 0.5 && vLok.y < 0.3 ? szalikOsoby(0.6, vGosc, vInd) * 0.92 : skora; // szyja owinięta szalikiem — jednolity zwój (prążki na kilku trójkątach szyi dawały poszarpane ciemne plamy pod brodą)
+else if (vCz < 1.05) c = goraKibica(tulow, barwa1(vGosc) * oswK, barwa2(vGosc) * oswK, kurtka, vec2(clamp(vXs / 0.36, -0.55, 0.55), vLok.y), vNl.z, progK(0.178, abs(vXs)), vInd, vDna); // ramię (rękaw)
 else if (vCz < 1.2) c = kurtka > 0.5 ? goraKibica(tulow, barwa1(vGosc), barwa2(vGosc), 1.0, vec2(0.45, vLok.y - 0.3), vNl.z, 1.0, vInd, vDna) : skora; // przedramię: rękaw kurtki albo goła ręka w koszulce
 else if (vCz < 1.5) { c = tulow; // tułów: koszulka/kurtka; szalik na szyi — pas u góry i u części zwisające końce
   float pas = step(0.4, vLok.y) * step(abs(vLok.x), 0.2), konce = step(0.5, fract(vInd * 2.31)) * step(abs(vLok.x - 0.12), 0.055) * step(-0.12, vLok.y) * step(0.3, vNl.z); // końce tylko z przodu
   c *= 1.0 - 0.22 * step(vLok.y, -0.46) * step(0.5, fract(vLok.x * 60.0)); c *= 1.0 - 0.16 * step(abs(abs(vNl.x) - 0.965), 0.012); // ściągacz, szwy boczne
-  c = goraKibica(c, barwa1(vGosc) * oswK, barwa2(vGosc) * oswK, kurtka, vLok, vNl.z, 0.0, vInd, vDna);
+  c = goraKibica(c, barwa1(vGosc) * oswK, barwa2(vGosc) * oswK, kurtka, vLok, vNl.z, progK(0.178, abs(vXs)), vInd, vDna);
   if (kurtka > 0.5 && fract(vInd * 13.7 + 0.2) < 0.45) c *= 1.0 - 0.28 * step(0.36, vLok.y) * step(vNl.z, -0.1); // kaptur na karku
   c *= 1.0 - 0.2 * step(0.465, vLok.y);
   if (szal > 0.5 && max(pas, konce) > 0.5) c = szalikOsoby(pas > 0.5 ? vLok.x * 5.0 : vLok.y * 6.0, vGosc, vInd); }

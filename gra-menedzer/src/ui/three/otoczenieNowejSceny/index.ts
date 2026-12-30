@@ -46,23 +46,23 @@ const FLAG_LEKKO = 10;
 const KROKI_POSTACI = 20; // w tym kawałki mapy skóry przy pierwszej postaci w sesji (puste kroki ~0 ms)
 
 /** ilu kibiców naraz jest modelem zawodnika na szczeblach jakości 0–3 (telefon zwykle 2): zbliżenie na trybunę najwyżej ok. 25% cięższe od kadru meczowego */
-const LIMIT_Z_BLISKA = [6, 8, 10, 18];
+const LIMIT_Z_BLISKA = [6, 8, 10, 16];
 /** hala i plaża: trybuna jest tuż przy kamerze, bliższy model ma cały pierwszy plan */
-const LIMIT_HALA = [6, 16, 18, 18];
+const LIMIT_HALA = [6, 16, 16, 16];
 /** wysokość kadru w pikselach (próg „z bliska” dla kibiców) */
 const wysKadru = () => (typeof window === "undefined" ? 700 : window.innerHeight || 700);
 /** nazwa klubu i herb na koszulkach kibiców (tłum i kibice z bliska — wspólny uniform materiału) */
 function nadrukiKoszulek(k: KontekstOtoczenia): () => void {
   if (typeof document === "undefined") return () => {};
   const opis = (id: string, i: 0 | 1) => { const q = k.s.kluby[id] as Klub | undefined, f = k.druzyny?.[i]; if (q) return { tekst: krotka(q), herb: herbKlubu(q), barwy: barwyKlubu(q.nazwa) as [string, string] };
-    return { tekst: f ? krotka({ nazwa: f.nazwa, miasto: f.miasto ?? "" }) : "", herb: f?.herb ?? undefined, barwy: (f ? barwyKlubu(f.nazwa) : ["#ffffff", "#222222"]) as [string, string] }; }; let t: THREE.Texture | null = null;
+    return { tekst: f ? krotka({ nazwa: f.nazwa.replace(/\b(futsal|beach|soccer|team|sekcja|plaża|plażowa|BSC?|FS)\b/gi, " ").replace(/\s+/g, " ").trim() || f.nazwa, miasto: f.miasto ?? "" }) : "", herb: f?.herb ?? undefined, barwy: (f ? barwyKlubu(f.nazwa) : ["#ffffff", "#222222"]) as [string, string] }; }; let t: THREE.Texture | null = null;
   try { t = teksturaNadrukow({ dom: opis(k.m.dom.klubId, 0), gosc: opis(k.m.gosc.klubId, 1) }); } catch { return () => {}; }
   const ust = new Set<THREE.IUniform>(); k.stadion.traverse((o) => { const u = ((o as THREE.Mesh).material as THREE.Material | undefined)?.userData?.kibic3d?.barwy?.uNadr as THREE.IUniform | undefined; if (u && !ust.has(u)) { ust.add(u); u.value = t; } }); return () => t?.dispose();
 }
 /** 2.2.0: hala i plaża — najbliżsi kibice jako model zawodnika (jak na stadionie) */
 function kibiceHali(k: KontekstOtoczenia): OtoczenieSceny | null {
   if (k.powtorkaAkcji) return null;
-  const kb = kibiceZBliska(k.stadion, k.scena, { klucz: `hala-${k.m.dom.klubId}`, lekka: k.profil === "lekki", osob: 18 }); kb.ustawLimit(LIMIT_HALA[Math.max(0, Math.min(3, k.jakosc))]); let i = 0, nrL = 0; const krok = () => { if (i < kb.kroki.length) kb.kroki[i++](); };
+  const kb = kibiceZBliska(k.stadion, k.scena, { klucz: `hala-${k.m.dom.klubId}`, lekka: k.profil === "lekki", osob: 16 }); kb.ustawLimit(LIMIT_HALA[Math.max(0, Math.min(3, k.jakosc))]); let i = 0, nrL = 0; const krok = () => { if (i < kb.kroki.length) kb.kroki[i++](); };
   const zdejmijNadruki = nadrukiKoszulek(k);
   // bęben przed grupą dopingującą (tlumFP.userData.sektorDopingu)
   const bb = new THREE.Group(); k.scena.add(bb); k.stadion.traverse((x) => { const d = x.userData.sektorDopingu as { srodek: THREE.Vector3 } | null | undefined; if (!d) return; x.updateWorldMatrix(true, false); const p = d.srodek.clone().applyMatrix4(x.matrixWorld), b = beben([k.m.dom.klubId.length % 2 ? "#1f3f8c" : "#a8202a", "#f2f2f2"]), l = Math.hypot(p.x, p.z) || 1; b.position.set(p.x * (1 - 0.55 / l), p.y + 0.42, p.z * (1 - 0.55 / l)); b.rotation.y = Math.atan2(p.x, p.z); bb.add(b); });
@@ -88,7 +88,7 @@ export function otoczenieNowejSceny(k: KontekstOtoczenia): OtoczenieSceny | null
   let interwencja: THREE.Vector3 | null = null, interwencjaT = 0;
   const kam = new THREE.Vector3();
   // 2.2.0: najbliżsi kamery kibice — ten sam model co zawodnicy (three/kibiceZBliska); dalej tłum w instancjach
-  const kbl = pusto || k.powtorkaAkcji ? null : kibiceZBliska(k.stadion, root, { klucz: d.idM, lekka: lekki, osob: k.jakosc >= 3 ? 18 : 10 });
+  const kbl = pusto || k.powtorkaAkcji ? null : kibiceZBliska(k.stadion, root, { klucz: d.idM, lekka: lekki, osob: k.jakosc >= 3 ? 16 : 10 });
   // akcje kibiców ze starej sceny: transparent, dron / balony / kukła / dach, pirotechnicy, armatka, wtargnięcie (otoczenieMeczu/akcjeKibicow)
   const akcje = akcjeKibicow(k, root, d, uFlagi); let ostZmian = m.zmianyLog?.length ?? 0;
   kbl?.ustawLimit(LIMIT_Z_BLISKA[Math.max(0, Math.min(3, k.jakosc))]);
