@@ -324,7 +324,7 @@ function ruchWtorny(r: Rig, dt: number, wSt: number) {
 }
 
 /** Falowanie koszulki w shaderze (przed kośćmi, wzdłuż normalnej): dół koszulki i rękawy luźniej, tułów mniej. */
-export function dodajFalowanie(m: THREE.Material, u: { value: THREE.Vector2 }, spodenki = false) {
+function dodajFalowanie(m: THREE.Material, u: { value: THREE.Vector2 }, spodenki = false) {
   dodatekTSL(m); // P16: w WebGPU bez falowania
   const poprz = m.onBeforeCompile.bind(m), poprzKlucz = m.customProgramCacheKey.bind(m);
   m.onBeforeCompile = (sh, r) => {
@@ -352,6 +352,7 @@ float fdW(vec3 p) { if (abs(p.x) > 0.236 || p.y > 1.42) return 0.0; float k = at
   };
   m.customProgramCacheKey = () => poprzKlucz() + (spodenki ? "|falS4" : "|fal4");
 }
+export { dodajFalowanie }; // osobno: łatki nowego silnika szukają początku tej funkcji bez „export”
 
 const _qGl = new THREE.Quaternion(), _qW = new THREE.Quaternion(), _qR = new THREE.Quaternion(), _qP = new THREE.Quaternion(), _qI = new THREE.Quaternion(), _vGl = new THREE.Vector3(), _vKier = new THREE.Vector3(), _vAkt = new THREE.Vector3();
 /** Obrót kości w świecie o część `w` obrotu `R` (lokalnie: qp⁻¹ · R^w · q_świat). */
