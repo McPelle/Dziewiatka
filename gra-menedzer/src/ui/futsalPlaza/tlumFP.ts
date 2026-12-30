@@ -3,7 +3,7 @@
 // Ten sam mechanizm co na stadionie 11-osobowym (bez własnej kopii): tu tylko rozstawienie po krzesełkach hali / areny i zapełnienie.
 // Lekka grafika: mniej kibiców (limit), reszta jak na stadionie.
 import * as THREE from "three";
-import { geometriaKibica3D, indeksKibicaLod, materialKibica3D } from "../three/zasoby/kibic3d";
+import { geometriaKibica3D, indeksKibicaLod, U_CIEN, materialKibica3D } from "../three/zasoby/kibic3d";
 import { ubiorKibica, uniformyBarw } from "../three/zasoby/ubiorKibicow";
 import { dnaTla, profilWygladu } from "../../engine/dna";
 import { osobaTla } from "../../engine/budowaGra";
@@ -13,7 +13,7 @@ export interface MiejsceKibica { p: THREE.Vector3; yaw: number }
 const OS_Y = new THREE.Vector3(0, 1, 0);
 
 /** Tłum na miejscach (`zapelnienie` 0..1 — frekwencja; deterministycznie z `klucz`). Zwraca siatkę i funkcję emocji (0..1). */
-export function tlumFP(miejsca: MiejsceKibica[], klucz: string, kol1: string, kol2: string, zapelnienie: number, lekka: boolean): { siatka: (THREE.Group & { material: THREE.MeshLambertMaterial }) | null; emocje: (e: number) => void } {
+export function tlumFP(miejsca: MiejsceKibica[], klucz: string, kol1: string, kol2: string, zapelnienie: number, lekka: boolean, /** światło rozproszone na widowni (kibic3d.U_CIEN): hala 0,32 — twarze widać mimo jasnego parkietu; plaża 0,12 */ swiatlo = 0.12): { siatka: (THREE.Group & { material: THREE.MeshLambertMaterial }) | null; emocje: (e: number) => void } {
   if (!miejsca.length || zapelnienie <= 0) return { siatka: null, emocje: () => undefined };
   const U = { uCzas: { value: 0 }, uEmocje: { value: 0.1 }, uFala: { value: 0 }, uLatarki: { value: 0 }, uEmocjeG: { value: 0 }, uDoping: { value: 0.3 }, uDopingG: { value: 0 }, uTakt: { value: 2 }, uOch: { value: 0 }, uGwizdy: { value: 0 } };
   const { mat, lod } = materialKibica3D(U, uniformyBarw(kol1, kol2), { uNocWys: { value: 0 }, uRozbl: { value: 0 }, realny: true }); // 2.2.0: prawdziwy wzrost jak na stadionie (dotąd 1,5 m, tonęli w krzesełkach)
@@ -42,7 +42,7 @@ export function tlumFP(miejsca: MiejsceKibica[], klucz: string, kol1: string, ko
     const im = new THREE.InstancedMesh(geo, mat, l.length); im.name = "kibiceFP"; im.instanceMatrix.array.set(wybierz(macierze, l, 16)); im.instanceColor = new THREE.InstancedBufferAttribute(wybierz(kolory, l, 3), 3); im.computeBoundingSphere(); geo.setDrawRange(0, blisko); ims.push(im); grupa.add(im); }
   // 2.1.26: emocje jako impuls wygasający (~4 s) nad spokojnym tłem 0,1 — reakcja trybun na gol / okazję (stadionFP: szyna zdarzeń 3D)
   const teraz = () => (typeof performance !== "undefined" ? performance.now() : 0); const t0 = teraz(); let szczyt = 0, tSz = 0;
-  for (const im of ims) im.onBeforeRender = (_r, _s, kam) => { if (daleko) { const p5 = (kam as THREE.PerspectiveCamera).projectionMatrix.elements[5], d = srP.copy(im.boundingSphere!.center).applyMatrix4(im.matrixWorld).distanceTo(kamP.setFromMatrixPosition(kam.matrixWorld)) - im.boundingSphere!.radius * 0.6; if (d * 2.7 / p5 > DALEKO) im.geometry.setDrawRange(blisko, daleko); else im.geometry.setDrawRange(0, blisko); } const t = (teraz() - t0) / 1000; U.uCzas.value = t; U.uEmocje.value = Math.max(0.1, szczyt * Math.exp(-Math.max(0, t - tSz) / 4)); grupa.userData.ostRender = teraz(); };
+  for (const im of ims) im.onBeforeRender = (_r, _s, kam) => { U_CIEN.value = swiatlo; if (daleko) { const p5 = (kam as THREE.PerspectiveCamera).projectionMatrix.elements[5], d = srP.copy(im.boundingSphere!.center).applyMatrix4(im.matrixWorld).distanceTo(kamP.setFromMatrixPosition(kam.matrixWorld)) - im.boundingSphere!.radius * 0.6; if (d * 2.7 / p5 > DALEKO) im.geometry.setDrawRange(blisko, daleko); else im.geometry.setDrawRange(0, blisko); } const t = (teraz() - t0) / 1000; U.uCzas.value = t; U.uEmocje.value = Math.max(0.1, szczyt * Math.exp(-Math.max(0, t - tSz) / 4)); grupa.userData.ostRender = teraz(); };
   { const sr = new THREE.Vector3(); for (const i of dop) sr.addScaledVector(miejsca[i].p, 1 / Math.max(1, dop.size)); grupa.userData.sektorDopingu = dop.size ? { srodek: sr, osob: dop.size } : null; }
   return { siatka: grupa, emocje: (e: number) => { grupa.userData.ostRender = teraz(); /* scena żyje, nawet gdy żaden kafel nie jest w kadrze */ const t = (teraz() - t0) / 1000, akt = szczyt * Math.exp(-Math.max(0, t - tSz) / 4); if (e >= akt) { szczyt = e; tSz = t; } } };
 }
