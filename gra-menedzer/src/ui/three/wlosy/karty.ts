@@ -22,7 +22,7 @@ export const STYLE_KART: Record<StylKart, string> = {
 /** Dane głowy potrzebne generatorowi (z twarz3d.daneGlowy()). */
 export interface GlowaKart { base: Float32Array; nBaza: Float32Array; idx: Uint16Array; nSk: number }
 export interface OpcjeKart {
-  /** maska włosów 0..1 w punkcie spoczynkowym (linia włosów, zakola, łysina, uszy) — twarz3d.maskaWlosow */ maska: (x: number, y: number, z: number) => number;
+  /** maska włosów 0..1 w punkcie spoczynkowym (linia włosów, zakola, łysina, uszy) — twarz3d.maskaWlosow */ maska: (x: number, y: number, z: number) => number; /** krótkie fryzury: o ile [rad] linia farby leży niżej na czole niż linia kart (maszynka ok. 0,19) */ pasPrzod?: number;
   ziarno: number;
   /** gęstość włosów 0.4..1 (przerzedzenie z wiekiem) */ gestosc?: number;
   /** mnożnik długości (np. dłuższa/krótsza wersja tej samej fryzury) */ dlugosc?: number;
@@ -278,10 +278,14 @@ export function kartyWlosow(g: GlowaKart, styl: StylKart, o: OpcjeKart): KartyWl
       const m = o.maska(p[0], p[1], p[2]);
       // grafika 4K, zbliżenie: meszek na linii włosów — krótkie, cienkie, przylegające włoski przed właściwą fryzurą i między jej pierwszymi pasmami
       if (o.kosmykiWaskie && o.czaszka4k && !o.opaska && m > 0.06 && m < 0.8) { const nm = norm([N[a * 3] * w0 + N[b * 3] * w1 + N[c * 3] * w2, N[a * 3 + 1] * w0 + N[b * 3 + 1] * w1 + N[c * 3 + 1] * w2, N[a * 3 + 2] * w0 + N[b * 3 + 2] * w1 + N[c * 3 + 2] * w2]), um = norm(add(norm(sub(p, C)), nm)), pm = P.pasmo(sub(p, C), um, r);
+        dlK = 0; /* meszek i włoski linii czoła są krótkie — ruch głowy ich nie wygina (bez tego brały długość sąsiedniego pasma i w biegu chowały się w głowie) */
         if (pm && r() < 0.35 + 0.65 * m) pasmoKarty(sciezka(add(p, nm, 0.0003), um, { ...pm, dl: Math.min(pm.dl, 0.0045 + 0.0085 * r() * (0.4 + m)), szer: pm.szer, lift: 0.1 + 0.12 * r(), skret: 0, grawit: 0.05, seg: 2 }, 1), Math.min(0.0026, pm.szer * szerL * 0.42), KOL.cienkie, w0 >= w1 && w0 >= w2 ? a : w1 >= w2 ? b : c, 0.12, null, false, 0, 0);
         // włosy zaczesane do tyłu, w górę albo na bok: od linii czoła rosną od razu gęste, krótsze włosy uniesione u nasady — bez pasa gołej farby przed fryzurą (najlepiej widocznego w biegu, gdy długie pasma się cofają)
-        if (pm && F && !F.loki) { const wst = F.styl * (1 - ss(-0.1, 0.55, Math.cos(F.kat))) * ss(0.25, 0.6, um[2]) * ss(0.05, 0.3, um[1]); for (let j = 0; j < 3 && wst > 0.12; j++) { if (r() > wst * (0.5 + 0.5 * m)) continue; const pj = add(add(p, stycz([r() - 0.5, r() - 0.5, r() - 0.5], um), 0.005), nm, 0.0002), kj = kepka(pj); jasK = 0.72 * kj.jas + 0.28 * r();
-          pasmoKarty(sciezka(pj, um, { ...pm, dl: Math.min(pm.dl, (0.009 + 0.017 * r()) * (0.55 + 0.75 * m) * kj.dl), lift: Math.min(0.85, 0.34 + 0.3 * r() + 0.3 * kj.lift), skret: 0, grawit: 0.04, seg: 3, odst: 0.0006 }, 1, undefined, { kat: kj.kat, v: stycz(sub(pj, kj.c), um), sila: 0.4 }), Math.min(0.0034, pm.szer * szerL * 0.5), KOL.cienkie, w0 >= w1 && w0 >= w2 ? a : w1 >= w2 ? b : c, 0.1, null, false, 0, 0.12); jasK = 0.5; } } }
+        // krótkie fryzury (do przodu, na jeża): ten sam pas dostaje gęste włoski 3–9 mm — bez bladego paska farby przed fryzurą
+        // punktów nasady jest tu mało (losowane z całej głowy), więc z każdego wyrasta kilkanaście włosków rozsianych wokół, posadzonych na powierzchni głowy i rzedniejących z linią włosów
+        if (pm && F && !F.loki) { const czolo = ss(0.25, 0.6, um[2]) * ss(0.05, 0.3, um[1]), dlugaG = F.styl * (1 - ss(-0.1, 0.55, Math.cos(F.kat))), krotkaG = pm.dl < 0.02 && dlugaG < 0.5, wst = (krotkaG ? (o.pasPrzod ? 0 : 1) : dlugaG) * czolo, e1 = norm(cross(um, GORA)), e2 = cross(um, e1), skW = w0 >= w1 && w0 >= w2 ? a : w1 >= w2 ? b : c;
+          for (let j = krotkaG ? 30 : 12; j > 0 && wst > 0.12; j--) { const fi = r() * 6.2832, ro = (krotkaG ? 0.0125 : 0.009) * Math.sqrt(r()), p0 = add(add(p, e1, Math.cos(fi) * ro), e2, Math.sin(fi) * ro), kq = norm(sub(p0, C)), pj = add(C, kq, promien(R, sub(p0, C)) + 0.0003), mj = o.maska(pj[0], pj[1], pj[2]); if (r() > wst * ss(0.03, 0.3, mj)) continue; const kj = kepka(pj); jasK = 0.72 * kj.jas + 0.28 * r();
+            pasmoKarty(sciezka(pj, kq, { ...pm, dl: krotkaG ? Math.max(0.0028, Math.min(pm.dl * 1.15, (0.0035 + 0.006 * r()) * (0.6 + 0.7 * mj))) : Math.min(pm.dl, (0.009 + 0.017 * r()) * (0.55 + 0.75 * mj) * kj.dl), lift: krotkaG ? 0.2 + 0.3 * r() : Math.min(0.85, 0.34 + 0.3 * r() + 0.3 * kj.lift), skret: 0, grawit: 0.04, seg: krotkaG ? 2 : 3, odst: 0.0006 }, 1, undefined, { kat: kj.kat, v: stycz(sub(pj, kj.c), kq), sila: 0.4 }), Math.min(0.0034, pm.szer * szerL * 0.5), KOL.cienkie, skW, 0.1, null, false, 0, 0.12); jasK = 0.5; } } }
       if (m < Math.max(0.12, o.czaszka4k ? (o.kosmyki || styl === "krotkie" ? Math.min(0.3, P.minMaska ?? 0) : 0.35) : P.minMaska ?? 0) || r() > 0.35 + m) continue; // 2.1.20: 4K — krótkie: przejrzyste karty też na brzegu; zaczes/boki/…: nasady za malowaną linią włosów (bez „zębów” nad czołem) // 2.1.20: 4K — krótkie, przejrzyste karty także na brzegu linii włosów
       const nn = norm([N[a * 3] * w0 + N[b * 3] * w1 + N[c * 3] * w2, N[a * 3 + 1] * w0 + N[b * 3 + 1] * w1 + N[c * 3 + 1] * w2, N[a * 3 + 2] * w0 + N[b * 3 + 2] * w1 + N[c * 3 + 2] * w2]);
       const u = norm(add(norm(sub(p, C)), nn)); const q = sub(p, C);
@@ -327,6 +331,18 @@ export function kartyWlosow(g: GlowaKart, styl: StylKart, o: OpcjeKart): KartyWl
         P.odstep = P0; pasmoKarty(pk, ps.szer * szerL * 2.4, ps.kol, skv, 0.2, null);
       }
     }
+  }
+  // grafika 4K, zbliżenie: pas czoła krótkich fryzur. Farba linii włosów zaczyna się niżej niż karty (przy maszynce o ok. 2 cm), więc między nimi zostawał blady,
+  // gładki pasek — tu rosną krótkie włoski sadzone wprost na głowie, rzadsze i krótsze ku linii włosów, z tym samym układem kępek co reszta
+  if (F && !F.loki && o.pasPrzod && o.kosmykiWaskie && o.czaszka4k && !o.opaska) {
+    const kand: number[] = [], byl = new Set<number>(); for (let t = 0; t < g.nSk; t++) { const v = g.idx[t]; if (byl.has(v)) continue; byl.add(v); if (B[v * 3 + 2] > -0.03 && B[v * 3 + 1] > 0.015) kand.push(v); }
+    const kier = (az: number, el: number): V => [Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)], naGlowie = (q: V): V => add(C, q, promien(R, q) + 0.0003), linie: number[] = [];
+    for (let i = 0; i <= 58; i++) { let a = 0.1, b = 1.25; for (let k = 0; k < 12; k++) { const s2 = (a + b) / 2, q = naGlowie(kier((i * Math.PI) / 180, s2)); if (o.maska(q[0], q[1], q[2]) > 0.5) b = s2; else a = s2; } linie.push((a + b) / 2); }
+    for (let n = Math.round(6800 * (o.pasPrzod + 0.05)); n > 0 && kand.length; n--) { const az = (r() - 0.5) * 2 * 58 * (Math.PI / 180), ia = Math.abs(az) * (180 / Math.PI), lin = linie[Math.min(58, Math.round(ia))], d = o.pasPrzod * (1 - ss(34, 56, ia)); if (d < 0.02) continue;
+      const el = lin - d + r() * (d + 0.05), kq = kier(az, el), pj = naGlowie(kq), t2 = (el - (lin - d)) / Math.max(0.03, d), kj = kepka(pj); if (r() > ss(-0.05, 0.45, t2 + (kj.jas - 0.5) * 0.35)) continue; const pm = P.pasmo(sub(pj, C), kq, r); if (!pm) continue;
+      let nv = kand[0], bd = 9; for (const v of kand) { const dx = B[v * 3] - pj[0], dy = B[v * 3 + 1] - pj[1], dz = B[v * 3 + 2] - pj[2], dd2 = dx * dx + dy * dy + dz * dz; if (dd2 < bd) { bd = dd2; nv = v; } }
+      dlK = 0; jasK = 0.72 * kj.jas + 0.28 * r(); const dl = Math.max(0.0028, Math.min(0.0095, F.dl * (0.4 + 0.45 * Math.min(1, t2)) * (0.75 + 0.5 * r())));
+      pasmoKarty(sciezka(pj, kq, { ...pm, dl, lift: 0.2 + 0.32 * r(), skret: 0, grawit: 0.04, seg: 2, odst: 0.0006 }, 1, undefined, { kat: kj.kat, v: stycz(sub(pj, kj.c), kq), sila: 0.4 }), Math.min(0.0032, pm.szer * szerL * 0.55), KOL.cienkie, nv, 0.1, null, false, 0, 0.12); jasK = 0.5; }
   }
   // ——— afro: chmura drobnych sprężynek na kilku głębokościach i pod różnymi kątami (dawniej długie karty promieniami — „szczotka”) ———
   if (afro4) { const L0 = (0.026 + 0.034 * r()) * (styl === "afroK" ? 1.4 : 1) * Math.min(1.4, o.dlugosc ?? 1), stoz = 0.25 + 0.55 * r(), blisko = lod > 0.9, ile = Math.round((blisko ? 2800 : lod > 0.5 ? 800 : 260) * Math.min(1, (o.gestosc ?? 1) > 1 ? 1 : 0.75 + 0.25 * (o.gestosc ?? 1)));

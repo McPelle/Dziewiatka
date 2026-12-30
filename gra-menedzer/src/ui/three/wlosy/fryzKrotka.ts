@@ -45,4 +45,4 @@ export function dlugoscWlosa(f: FryzKrotka, u: readonly number[]): number {
 export const dlugoscKrotkiej = (p: { fryzura: number; dlugosc: number }): number => (p.fryzura === 7 || p.fryzura === 2 ? 0.75 + p.dlugosc * 0.15 : p.fryzura === 1 ? 0.45 : 1);
 /** Na modelu włosy 3D ma każdy, kto ma czym je czesać: ostrzyżeni maszynką i osoby z zakolami (dotąd sama farba — gładki obrys jak czepek). Linia włosów i czubek z tej samej maski co farba;
  *  malowane zostają tylko głowy ogolone i mocno łysiejące. */
-export const zMaszynka = <T extends { fryzura: number; fryzura3d: string | null; lysina: number; plec?: string }>(p: T): T => (p.fryzura3d || p.fryzura === 3 || p.lysina > 0.5 || p.plec === "K" ? p : { ...p, fryzura3d: p.fryzura === 7 && p.lysina < 0.2 ? "zaczes" : "krotkie" });
+export const zMaszynka = <T extends { fryzura: number; fryzura3d: string | null; lysina: number; plec?: string }>(p: T): T => (p.fryzura3d || p.fryzura === 3 || p.lysina > 0.5 || p.plec === "K" ? p : { ...p, fryzura3d: p.fryzura === 7 && p.lysina < 0.2 ? "zaczes" : "krotkie", zFarby: true /* farba skóry głowy z maski maszynki: jej linia leży niżej na czole (karty.pasPrzod) */ });

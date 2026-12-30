@@ -36,6 +36,7 @@ import { zbudujPareZUst, type GlowaOddechu } from "./pogodaSwiatlo/paraZUst";
 import { silaSmug, zbudujSmugiJupiterow } from "./pogodaSwiatlo/smugiJupiterow";
 import { ustawKamereDzwieku } from "../leniwe/dzwiekPrzestrzenny";
 import { malujSladMurawy } from "./zasoby/murawa";
+import { uZywa } from "./zywaNawierzchnia/glslNacisk";
 import { sluchajZdarzen3D } from "./zdarzenia3d";
 import { reakcjeTrybun } from "./reakcjeTrybun3d";
 import { trescLedGola } from "../../engine/reklamyStadionu/ledTresc";
@@ -134,7 +135,7 @@ export function przygotujUbiorStadionu(s: StanGry, m: MeczLive): PrzygotowanieUb
       // pkt 30: ślady meczu na murawie ze zdarzeń szyny 3D (te same w meczu i w powtórce): faul — wślizg i upadek, obrona — odcisk
       // bramkarza, mocny strzał / wybicie — wyrwana darń przy nodze zakrocznej. Na sztucznej murawie shader i tak ślady tłumi (×0,25).
       { const mats: THREE.Material[] = []; stad.grupa.traverse((x) => { const mt = (x as THREE.Mesh).material as THREE.Material | undefined; if (mt && !Array.isArray(mt) && mt.userData?.murawa && !mats.includes(mt)) mats.push(mt); });
-        const slad = (x: number, z: number, r: Parameters<typeof malujSladMurawy>[3], kat?: number) => { if (Math.abs(x) > 56 || Math.abs(z) > 36) return; for (const mt of mats) malujSladMurawy(mt, x, z, r, kat); };
+        const slad = (x: number, z: number, r: Parameters<typeof malujSladMurawy>[3], kat?: number) => { if (uZywa.uNacP.value.z > 0.5 /* żywa nawierzchnia maluje ślady z obrazu: droga ciała, noga podporowa */ || Math.abs(x) > 56 || Math.abs(z) > 36) return; for (const mt of mats) malujSladMurawy(mt, x, z, r, kat); };
         if (mats.length) sluchajZdarzen3D((z) => { try {
           if (z.typ === "odcinek" && z.zd === "faul") { slad(z.x, z.z, "wslizg"); slad(z.x + 0.9, z.z + 0.4, "upadek"); }
           else if (z.typ === "odcinek" && z.zd === "obrona") slad(z.x, z.z, "bramkarz", Math.PI / 2);

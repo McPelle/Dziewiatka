@@ -109,6 +109,8 @@ const WYRAZ: Record<string, [number, number?]> = {
   brwi_kat: [1.35, 0.14], brwi_wys: [1.5, 0.08], brwi_luk: [1.6], glowa_szer: [1.35], glowa_dl: [1.4], czolo_wys: [1.4], czolo_poch: [1.4], skronie: [1.4], oczy_rozstaw: [1.35], oczy_kat: [1.5], oczy_powieka: [1.3, -0.14],
   oczy_glab: [1.4], oczy_wiel: [1.15], uszy_wiel: [1.4], uszy_odst: [1.5], usta_szer: [1.5], usta_gorna: [1.5], usta_dolna: [1.5], usta_kaciki: [1.3, 0.14], szyja: [0.8, -0.45],
 };
+/** [morf, strona, próg, ile zostaje za progiem] */
+const SPOKOJ: [string, 1 | -1, number, number][] = [["usta_kaciki", -1, 0.02, 0.3], ["usta_kaciki", 1, 0.34, 0.5], ["brwi_kat", -1, 0, 0.38], ["policzki", -1, -0.1, 0.5], ["pol_zapad", 1, 0.25, 0.6], ["usta_dolna", 1, 0.38, 0.5], ["usta_gorna", 1, 0.42, 0.5], ["oczy_powieka", 1, 0.22, 0.6]];
 const KOBIECE: [string, number][] = [["nos_szer", -0.24], ["nos_dl", -0.14], ["nos_wysun", -0.16], ["nos_skrzydla", -0.18], ["nos_garb", -0.12], ["usta_gorna", 0.20], ["usta_dolna", 0.16], ["oczy_wiel", 0.20], ["brwi_wys", 0.12], ["brwi_luk", -0.12], ["czolo_wys", -0.24], ["broda_szer", -0.20], ["szczeka", -0.16], ["broda_dl", -0.10], ["pol_zapad", -0.15]];
 /** Twarz ustawiona ręcznie (suwaki edytora) albo wzorzec realnej osoby — bez wzmacniania rysów. */
 export function twarzZmierzona(osoba: OsobaTwarzy): boolean {
@@ -120,6 +122,8 @@ export function wyrazistaTwarz(p: ParametryTwarzy, wzorzec: boolean): ParametryT
   const K = p.plec === "K", morfy = { ...p.morfy };
   for (const [n, [k0, ds = 0]] of Object.entries(WYRAZ)) { const z = zakresMorfu(n), w = morfy[n]; if (!z || w == null || (K && /^(szczeka|broda|glowa_kwadr|szyja)/.test(n)) || (wzorzec && n !== "szyja")) continue;
     const [a, b] = z, m = a < 0 ? (a + b) / 2 : b * 0.09, h = (b - a) / 2, k = K ? 1 + (k0 - 1) / 2 : k0; morfy[n] = m + ds + h * 1.3 * Math.tanh(((w - m) * k) / (h * 1.3)); }
+  // mina spoczynkowa (arkusz 22 zawodników): opadnięte kąciki, brwi ku nosowi, ciężkie powieki, wydęte wargi i zapadnięte policzki razem dawały grymas — krańce tych cech łagodniejsze, różnice zostają
+  if (!wzorzec) for (const [n, str, prog, k] of SPOKOJ) { const w = morfy[n]; if (w != null && (w - prog) * str > 0) morfy[n] = prog + (w - prog) * k; }
   // kobiety: mniejszy i węższy nos, pełniejsze usta, większe oczy, niższe czoło, węższa żuchwa — rysy z DNA zostają, środek przesunięty
   if (K && !wzorzec) { for (const [n, d] of KOBIECE) if (morfy[n] != null) morfy[n] = clamp(morfy[n] + d, -0.9, 0.9); if (morfy.rzezba != null) morfy.rzezba *= 0.35; }
   return wzorzec ? { ...p, morfy } : { ...p, morfy, brwiGrub: clamp(0.72 + (p.brwiGrub - 0.72) * 1.4, 0.28, 1.5), brwiLuk: p.brwiLuk * 1.35 };

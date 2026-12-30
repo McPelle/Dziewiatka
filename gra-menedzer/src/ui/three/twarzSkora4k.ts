@@ -111,7 +111,7 @@ vec3 twNormalna(vec3 N, vec3 vp) {
  *  w świetle rozproszonym niż w połysku. Podmiana wiersza RE_Direct_Physical w lights_physical_pars_fragment. */
 export const GLSL_SWIATLO_SKORY = /* glsl */ `
 #ifdef SKORA_4K
-  { vec3 nR = normalize(mix(gTwNG, geometryNormal, 0.45)); float nl = dot(nR, directLight.direction); vec3 w = vec3(0.15, 0.09, 0.07) * mix(1.0, 0.6, uTwO.y), d = clamp((nl + w) / (1.0 + w), 0.0, 1.0); d *= d * 0.35 + 0.65;
+  { vec3 nR = normalize(mix(gTwNG, geometryNormal, 0.45)); float nl = dot(nR, directLight.direction); vec3 w = vec3(0.125, 0.095, 0.082) * mix(1.0, 0.6, uTwO.y), d = clamp((nl + w) / (1.0 + w), 0.0, 1.0); d *= d * 0.35 + 0.65;
     reflectedLight.directDiffuse += directLight.color * d * BRDF_Lambert(material.diffuseColor) * mix(1.0, gTwAO, 0.45); }
 #else
   reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );

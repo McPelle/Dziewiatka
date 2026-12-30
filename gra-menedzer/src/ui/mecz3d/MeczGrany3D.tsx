@@ -95,6 +95,9 @@ import { cienSlonca } from "./cienSlonca";
 import { swiatloMeczu } from "./swiatloMeczu";
 import { cienieSceny } from "../three/tv/cienieMiekkie";
 import { materialMurawy, ustawMurawe, wariantKoszenia } from "../three/zasoby/murawa";
+import { zywaNawierzchnia, type ZywaNawierzchnia } from "../three/zywaNawierzchnia/zywaNawierzchnia"; // grafika 4K: trawa ugina się pod butem i piłką, ślady do końca meczu, cząstki
+import { MUR_MAPA_ZASIEG } from "../three/zasoby/murawaDane";
+import { uStopy } from "../three/tv/cienStop";
 import { murawa4k } from "../three/zasoby/murawa4k"; // grafika 4K: darń ze źdźbeł 3D (menu i podglądy — dotychczasowa murawa)
 import { widokMurawy } from "../../engine/murawa";
 import { NAPIS_POMINIECIA, stylNapisuPominiecia } from "./napisPominiecia";
@@ -102,7 +105,7 @@ import { NAPIS_POMINIECIA, stylNapisuPominiecia } from "./napisPominiecia";
 /** Narzędzia (zrzuty, laboratorium wizualne): sama piłka bez gry (fizyka rdzenia) i stała kamera. */
 /** próbki MSAA celu kompozytora przy gęstości pikseli < 2,5 (pomiar na profilu „slaby”: zrzuty.mjs --msaa) */
 const PROBKI_MSAA = 4;
-export interface NarzedziaSceny { /** narzędzia: zmiana szczebla jakości w trakcie meczu (0 minimalna … 4 „4K”) — test przełączania cieni jupiterów */ ustawSzczebel?: (n: number) => void; /** maszty z cieniem nocą (indeksy jupiterów) */ masztyCienia?: number[]; /** liczba podpiętych siatek-tkanin */ siatki?: number; /** pora sceny (diagnostyka) */ pora?: string; /** trwa powtórka: ujęcie */ powtorka?: string | null;
+export interface NarzedziaSceny { /** żywa nawierzchnia (testy, pomiar, mop w hali) */ zywa?: ZywaNawierzchnia; /** narzędzia: zmiana szczebla jakości w trakcie meczu (0 minimalna … 4 „4K”) — test przełączania cieni jupiterów */ ustawSzczebel?: (n: number) => void; /** maszty z cieniem nocą (indeksy jupiterów) */ masztyCienia?: number[]; /** liczba podpiętych siatek-tkanin */ siatki?: number; /** pora sceny (diagnostyka) */ pora?: string; /** trwa powtórka: ujęcie */ powtorka?: string | null;
   /** pomiar (testy): gdy tablica — każda klatka dopisuje [nr klatki bufora, x, y, z piłki w obrazie, 1 = powtórka, 2 = dobieg do siatki (poza nagraniem), |przesunięcie osłony|] */ diagPilki?: [number, number, number, number, number, number][];
   /** MSAA celu kompozytora: wymuszona liczba próbek (pomiar), bieżąca (−1: bez kompozytora, antialias płótna) */ msaa?: number; probkiMsaa?: number; /** cel z MSAA niekompletny na tym sprzęcie — MSAA wyłączone na stałe */ msaaZepsute?: boolean;
   /** diagnostyka: kibice gości w sektorach stadionu („W:ile/n”) i liczba z meczu (m.sektorGosci) */ goscie?: { sektory: string[]; mecz: number; kolory?: [string, string] };
@@ -605,6 +608,11 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       oszczedz(); narz.ustawSzczebel = (n) => { reg.st.szczebel = Math.max(0, Math.min(4, n)); oszczedz(); };
       const fazyNadane = new Set<FazaMeczu>();
       let urazyHaka = ((m as { urazy?: unknown[] }).urazy ?? []).length, koniecHaka = !!m.koniec;
+      // żywa nawierzchnia (grafika 4K): ślady, ugięcie trawy i cząstki z kości stóp, piłki i czasu rdzenia — bez wpływu na grę; powtórka cofa ślady w dzienniku
+      const zywa: ZywaNawierzchnia | null = (() => { try { let U: Record<string, THREE.IUniform> | null = null; stad.grupa.traverse((x) => { const mt = (x as THREE.Mesh).material as THREE.Material | undefined, q = mt && !Array.isArray(mt) ? mt.userData?.murawa as Record<string, THREE.IUniform> | undefined : undefined; if (q && (!U || q.uLinie?.value > 0.5)) U = q; });
+        const mu = U as Record<string, THREE.IUniform> | null; if (!dys && !mu) return null; const kolT = mu ? (mu.uKol.value as THREE.Color).clone().multiply(uStopy.uOdcienMur.value) : undefined;
+        return zywaNawierzchnia({ renderer: u!.renderer, scena, lekka, rPilki: R_PILKI * 1.6, rodzaj: dys ? (dys.dyscyplina === "plaza" ? "piasek" : "parkiet") : mu!.uSztuczna.value > 0.5 ? "sztuczna" : "trawa", zasieg: dys ? [BOISKO.dl / 2 + 6, BOISKO.sz / 2 + 6] : MUR_MAPA_ZASIEG, mokro: pogodaW === "deszcz" ? 1 : mu ? Math.max(0, Math.min(1, mu.uMokro.value as number)) : 0, snieg: mu ? mu.uSnieg.value as number : 0, szron: mu ? mu.uSzron.value as number : 0, trawa: kolT });
+      } catch { return null; } })(); narz.zywa = zywa ?? undefined; const osobyNaw = function* () { for (const [id, p] of postacie) yield { id, g: p.g, rig: p.rig }; for (const [id, p] of sedziowie3d) yield { id, g: p.g, rig: p.rig }; };
       let klatek = 0, autoT = 0, rozmiarR = "", polUbioru = 0, powtWgrana = false, bezPostaci = false;
       const KLIP_Z_MIEJSCA = 0.46; // studio ruchu: przyjecieGlowa — kontakt 0,46 s (RUCH_STUDIO_KONTAKT)
       // 2.1.27 (sesja 3): przewrotka — chwile kontaktu (czas rdzenia) do uniesienia piłki w obrazie (na żywo i w powtórce ta sama krzywa)
@@ -884,6 +892,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         if (zn && sc) { const v = new THREE.Vector3(sc.p[0] * f, 2.35, sc.p[1] * f).project(kamera); zn.style.transform = `translate(${((v.x + 1) / 2) * W() - zn.offsetWidth / 2}px, ${((1 - v.y) / 2) * H() - zn.offsetHeight}px)`; zn.style.opacity = v.z < 1 ? "1" : "0"; }
         cienieKadru(); // bez mapy cieni (szczebel „niska”, słaby telefon) — nic nie liczy
         u!.renderer.info.autoReset = false; u!.renderer.info.reset(); // suma wszystkich przejść (kompozytor) w jednej klatce
+        zywa?.klatka({ t: kl ? kl.t : od.t, powtorka: !!powt, kamera, pilka: pilka.position, osoby: osobyNaw(), wysPx: u!.renderer.domElement.height });
         lodyPostaci();
         // zbliżenia i powtórki (kamera inna niż TV): pełniejsze barwy skóry i strojów (N1 0:54: nasycenie kadru ~0,56) — MODEL
         if (korekta) korekta.uniforms.nas.value = nasBaza * (powt || rez.teraz.rodzaj !== "tv" ? BLISKO_NAS : 1);
@@ -1045,7 +1054,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       o.onGotowe?.({ o: od, rezyser: rez, kamera, narz, siatki,
         migawka: () => ({ wersja: 1, rdzen: od.migawkaStanu(), tkaniny: stanTkanin(siatki) }),
         przywroc: (mg) => { if (mg?.wersja !== 1) throw new Error("migawka sceny: inna wersja"); od.przywrocStan(mg.rdzen); if (mg.tkaniny.length === siatki.length) przywrocTkaniny(siatki, mg.tkaniny); } });
-      (el as HTMLDivElement & { __zwolnij?: () => void }).__zwolnij = () => { cancelAnimationFrame(raf); U_UBIOR.uLato.value = 0; for (const x of timerySpikera) clearTimeout(x); timerySpikera.length = 0; ustawOszczednosc(0); window.removeEventListener("pointerdown", pomin); window.removeEventListener("pointerdown", startDz); try { if (dzwiekStart) stopDzwieku(); } catch { /* */ } ustawDopisekFps(null); otoczenie.zwolnij(); u?.zwolnij(scena); };
+      (el as HTMLDivElement & { __zwolnij?: () => void }).__zwolnij = () => { cancelAnimationFrame(raf); U_UBIOR.uLato.value = 0; for (const x of timerySpikera) clearTimeout(x); timerySpikera.length = 0; ustawOszczednosc(0); window.removeEventListener("pointerdown", pomin); window.removeEventListener("pointerdown", startDz); try { if (dzwiekStart) stopDzwieku(); } catch { /* */ } ustawDopisekFps(null); zywa?.zwolnij(); otoczenie.zwolnij(); u?.zwolnij(scena); };
     })().catch((e) => { if (anul) return; console.error("MeczGrany3D", e); try { oRef.current.onBlad?.(); } catch { /* */ } }).finally(() => sesjaPlanera.koniec());
     return () => { anul = true; sesjaPlanera.koniec(); ustawDyscypline(null); cancelAnimationFrame(raf); const z = (el as HTMLDivElement & { __zwolnij?: () => void }).__zwolnij; if (z) z(); else u?.zwolnij(scena); };
   }, []);
