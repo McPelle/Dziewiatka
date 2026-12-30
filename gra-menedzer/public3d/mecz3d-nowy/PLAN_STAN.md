@@ -15,7 +15,7 @@ Wszystko sprawdzone w Chromium z profilem iPhone'a. **Na prawdziwym telefonie: n
 | 8 race i oprawa | działa | z danych gry o kibicach klubu | `cieszynka-lawka.jpg` |
 | 9 kamera TV | działa | | `kamera-tv-postacie-przed-po.jpg` |
 | 10 tabelka wyniku | działa | oprawa TV gry, doliczony czas, napisy pod wynikiem | `film_57s.mp4` |
-| 11 sterowanie dotykowe | działa | gałka i przyciski zależne od sytuacji, dwa palce naraz; w hali i na plaży polecenia działają, test dotyku w toku | `silnik/gra/gracz.ts`, `narzedzia/palec.mjs` |
+| 11 sterowanie dotykowe | działa | gałka i przyciski zależne od sytuacji, dwa palce naraz; prawdziwy dotyk sprawdzony też w hali | `silnik/gra/gracz.ts`, `narzedzia/palec.mjs` |
 | 12 znacznik zawodnika | działa | | `film_57s.mp4` |
 | 13 mini-mapa | działa | | `film_57s.mp4` |
 | 14 murawa | działa | pasy, zużycie, mokra, śnieg, boisko odśnieżone i zimowa piłka | `ruch-stroju-i-slady.jpg` |
@@ -52,7 +52,7 @@ Wszystko sprawdzone w Chromium z profilem iPhone'a. **Na prawdziwym telefonie: n
 Twarze prawdziwych osób (etap T) robi sesja grafiki.
 
 ## Punkty z listy gracza (same numery)
-**Zrobione** (obraz albo test): 2.7, 5.6, 6.1l, 35, 36, F1–F5, F8–F12, F14–F16, F18, G1, G57, G95, G97, G99, G101, G105, G110–G118, G120–G125, G130–G134, GP1, NK1, P1, P4, PI1, PL1, X93, X103, X104.
-**W toku** (kod jest, brakuje sprawdzenia albo części): 2.11, F17, G98 (hala i plaża), G129, P2, P3, X106.
+**Zrobione** (obraz albo test): 2.7, 5.6, 6.1l, 35, 36, F1–F5, F8–F12, F14–F18, G1, G57, G95, G97, G99, G101, G105, G110–G118, G120–G125, G130–G134, GP1, NK1, style ruchu z DNA (`style-biegu.jpg`), P1, P4, PI1, PL1, X93, X103, X104.
+**W toku** (kod jest, brakuje sprawdzenia albo części): 2.11, G98 (plaża), G129, P2, P3, X106.
 **Bez pomiaru na prawdziwym telefonie:** 1.6, 1.7c, G30, X94.
-**Do zrobienia:** F6, G42, G48, G49, G51, G55, H25, W7, style ruchu z DNA.
+**Do zrobienia:** F6, G42, G48, G49, G51, G55, H25, W7.
