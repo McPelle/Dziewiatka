@@ -632,7 +632,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         raf = requestAnimationFrame(petla);
         // pauza rysowania: ostatnia klatka zostaje na ekranie (bez logiki i GPU); nowy rozmiar ekranu — jedna klatka
         { const rz = `${W()}x${H()}`, stoj = (oRef.current.wstrzymajRender || oRef.current.ukryta || ((oRef.current.tempo ?? 1) === 0 && !powt)) && klatek > 3 && rz === rozmiarR && !zrzutStu7 && !narz.kamera; // studio zrzutów (sesja 7): ujęcie i zrzut rysują klatkę także w pauzie
-          rozmiarR = rz; if (stoj) { ost = performance.now(); return; } klatek++; }
+          if (rz !== rozmiarR) { if (rozmiarR) dopasuj(); rozmiarR = rz; } /* zmiana okna (pełny ekran, pasek przeglądarki, obrót telefonu): płótno w nowym rozmiarze, dotąd obraz zostawał w starym i był ucięty */ if (stoj) { ost = performance.now(); return; } klatek++; }
         const teraz = performance.now(), msK = teraz - ost; ost = teraz; const tL0 = teraz;
         const ck = typeof o.czasNaKlatke === "function" ? o.czasNaKlatke() : o.czasNaKlatke;
         const dt = (ck ?? Math.min(0.05, msK / 1000)) * (oRef.current.tempo ?? 1);
@@ -769,6 +769,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
           { const cz = od.cieszy; if (cz && cz.kto !== id && !c.bramkarz && od.t < cz.do) { const sc = od.ciala.get(cz.kto);
             if (sc && sc.sd === c.sd && Math.hypot(c.p[0] - sc.p[0], c.p[1] - sc.p[1]) < 2.6 && Math.hypot(c.v[0], c.v[1]) < 1.5) { p.poza = "radosc"; p.pozaT = Math.max(p.pozaT, 0.3); } } }
           { const vw = Math.hypot(c.v[0], c.v[1]), tw = od.wolaPilke.get(id); if (tw !== undefined && od.t - tw < 1.4 && vw < 2.6) gestStudia(p, "wolaPilke", 0.2); }
+          if (p.rig) p.rig.zmeczenieTwarzy = Math.min(1, c.zmecz * 1.3 + Math.max(0, (m.min ?? 0) / (HALA ? 40 : 90) - 0.08) * 0.85); // pot, zadyszka i rumieniec twarzy (bez wpływu na ruch)
           animuj(p, Math.hypot(c.v[0], c.v[1]), dt);
           // wysokość: animuj zeruje korzeń modelu (y = 0) — ciało w powietrzu z rdzenia (Cialo.y), minus lot zawarty w klipie „glowka”
           // (bez podwójnego wyskoku); klip trzymany w czasie rdzenia (szczyt = kontakt), niezależnie od dopasowania startu akcji
@@ -868,7 +869,9 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         const para = (ubior as { paraZUst?: (t: number, g: typeof glowyPary) => void }).paraZUst;
         // 26.12 (koordynator): para z ust tylko w zbliżeniach — w szerokim planie bez głów (para zanika), zamiast białych kulek przy głowach
         if (para) { glowyPary.length = 0; if (bliskosc > 0.5) for (const c of [...od.ciala.values(), ...od.sedziowie.values()]) { if (glowyPary.length >= 30) break;
-            glowyPary.push({ p: new THREE.Vector3(c.p[0] * f, 1.62, c.p[1] * f), kier: new THREE.Vector3(c.h[0] * f, 0, c.h[1] * f), wysilek: Math.min(1, Math.hypot(c.v[0], c.v[1]) / 7) }); }
+            const rg = (postacie.get(c.id) ?? sedziowie3d.get(c.id))?.rig, kg = rg?.kosci.head, w = { p: new THREE.Vector3(c.p[0] * f, 1.62, c.p[1] * f), kier: new THREE.Vector3(c.h[0] * f, 0, c.h[1] * f), wysilek: Math.min(1, Math.max(rg?.wysilek ?? 0, Math.hypot(c.v[0], c.v[1]) / 7)), v: [c.v[0] * f, c.v[1] * f] as [number, number] };
+            if (kg && rg?.przodGlowy) { w.p.setFromMatrixPosition(kg.matrixWorld); w.kier.copy(rg.przodGlowy).transformDirection(kg.matrixWorld); w.p.addScaledVector(w.kier, 0.125); w.p.y -= 0.035; } // usta z kości głowy — też u schylonego i niskiego
+            glowyPary.push(w); }
           para(teraz / 1000, glowyPary); }
         if (m.polowa !== polUbioru) { if (polUbioru !== 0 && m.polowa === 2) ubior.plansza(7); polUbioru = m.polowa; }
         // kursor dośrodkowania: tylko w ujęciu rożnego, nie w powtórce

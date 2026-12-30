@@ -84,7 +84,7 @@ float zPolysk(float r){
   float tw = smoothstep(-0.03, 0.0, p.z);
   float strefa = (smoothstep(-0.005, 0.045, p.y) * smoothstep(0.065, 0.035, ax) + exp(-pow(length(vec2(ax, p.y + 0.03)) / 0.012, 2.0)) + 0.35) * tw;
   float kropl = uZSkora.x > 0.5 ? smoothstep(0.55, 0.85, szumT(p * 260.0)) : 0.5;
-  return mix(r, r * 0.35, clamp(uZSkora.z * strefa * (0.6 + 0.5 * kropl), 0.0, 0.85));
+  return mix(r, r * 0.35, clamp(uZSkora.z * strefa * (0.6 + 0.5 * kropl), 0.0, 0.85)) * (1.0 - 0.3 * smoothstep(0.45, 1.0, uZSkora.z) * tw); // po 60. minucie cała twarz lekko mokra, czoło i nos najmocniej
 }
 `;
 
@@ -146,6 +146,7 @@ export interface OpcjeZywej {
   /** układ głowy portretu → geometria modelu: x_model = x_portret / S + T */ S: number; T: THREE.Vector3;
   /** zmiana poziomu szczegółu (twarzModelu: gęstsze karty włosów w zbliżeniu) */
   naLod?: (l: LodTwarzy, poprz: LodTwarzy) => void;
+  /** pot na rękach i nogach tej osoby (skoraJednolita.StanSkory.pot) */ potCiala?: { value: number };
 }
 
 export interface TwarzZywa {
@@ -260,7 +261,7 @@ export function twarzZywa(o: OpcjeZywej): TwarzZywa {
       rzutMimiki(w, wzmocnienieLod(lod), mim, g4k);
       const bol = wS.bol, zm = e.zmeczenie ?? 0;
       // zadyszka: usta w rytmie oddechu (wysiłek z biegu, zmęczenie z kondycji i minuty)
-      const wys = rig?.wysilek ?? 0, zmR = rig?.zmeczenie ?? 0;
+      const wys = rig?.wysilek ?? 0, zmR = Math.max(rig?.zmeczenie ?? 0, rig?.zmeczenieTwarzy ?? 0);
       const odd = oddechUst(wys, Math.max(zmR, zm * 0.7), rig?.oddechF ?? 0); if (odd > 0) w.e_szczeka = Math.min(1, Math.max(w.e_szczeka ?? 0, odd + (w.e_szczeka ?? 0) * 0.5));
       // wzrok za piłką (gałki), w zbliżeniu też głowa; w planie średnim co drugą klatkę
       let cel: { yaw: number; pitch: number } | null = wzrokW;
@@ -303,7 +304,7 @@ export function twarzZywa(o: OpcjeZywej): TwarzZywa {
       // skóra: mimika, rumieniec, pot, bladość; detal tylko w zbliżeniu
       const sk = skoraWysilku(e, wys, zmR, ciemna); sk.bladosc *= 1 - ciemna * 0.75; // ciemna karnacja nie „szarzeje”
       uni.uZMim.value.set(mim.czolo, Math.max(mim.lwia, bol * 0.7), Math.max(mim.kurze, bol * 0.8), mim.bruzdy);
-      uni.uZSkora.value.set(lod === 2 ? 1 : 0, sk.rumieniec, sk.pot, sk.bladosc);
+      uni.uZSkora.value.set(lod === 2 ? 1 : 0, sk.rumieniec, sk.pot, sk.bladosc); if (o.potCiala) o.potCiala.value = sk.pot;
       uni.uZDet.value.w = Math.max(mim.mruz, bol * 0.8);
       // usta: dawny model nie ma zębów ani języka — w zbliżeniu otwarcie umiarkowane (krzyk czytelny, bez „wywalonej” wargi);
       // E5: postać 4K ma zęby i język — krzyk radości po golu z szeroko otwartymi ustami

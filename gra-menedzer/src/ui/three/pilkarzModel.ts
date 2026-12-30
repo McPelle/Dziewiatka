@@ -155,7 +155,7 @@ export interface Rig {
   stopyIK?: boolean; lockStopy?: { l: THREE.Vector3 | null; r: THREE.Vector3 | null }; blisko?: boolean; /** bieg tyłem (klip truchtu odtwarzany wstecz) */ wstecz?: boolean;
   /** Klipy z generatora ruchu (scripts/silnik): faza kroku z przebytej drogi (bez ślizgania przy niskim FPS), wspólna dla chodu/truchtu/sprintu. */
   gen?: boolean; faza?: number; vAkt?: number; Lkroku?: number;
-  /** Zmęczenie 0..1 (scena: kondycja + minuta) — miesza klipy „@zmeczony” (cięższy krok). */ zmeczenie?: number;
+  /** Zmęczenie 0..1 (scena: kondycja + minuta) — miesza klipy „@zmeczony” (cięższy krok). */ zmeczenie?: number; /** zmęczenie widoczne tylko na twarzy (pot, zadyszka, rumieniec) — scena meczu z minuty i ciała; bez wpływu na ruch */ zmeczenieTwarzy?: number;
   /** stan pomocniczy lokomocji: poprzednia pozycja/obrót/prędkość, wygładzone wagi kroku bocznego, biegu łukiem, postawy bramkarza, automatyczny start/hamowanie */
   pozPop?: THREE.Vector3; rotPop?: number; vPop?: number; wBok?: number; wLuk?: number; wGk?: number; auto?: { n: string; t: number; dl: number };
   /** ograniczenie prędkości kątowej korekt po mikserze (gesty, IK, postawa) — bez skoków kości */ korPrev?: THREE.Quaternion[];
@@ -395,7 +395,7 @@ function przygotujDlonie(korzen: THREE.Object3D, h0: number, kosci: Record<strin
   // oś zawiasu z samego zgięcia bind stawu _02 (zapas, gdy klip trzyma palce w bind); delta klipu nadpisze ją w pierwszej klatce
   const os = k.map((_, i) => { const q = bind[i - ((i % 3) - 1)] ?? bind[i]; const v = new THREE.Vector3(q.x, q.y, q.z); return v.lengthSq() > 1e-6 ? v.normalize() : new THREE.Vector3(1, 0, 0); });
   const u = (n: number) => (((h0 >>> n) ^ (h0 >>> (n + 11))) % 1000) / 1000;
-  return { k, bind, zap: bind.map((q) => q.clone()), os, reka: [kosci.hand_l, kosci.hand_r], c0: 0.34 + u(3) * 0.22, dc: 0.07 + u(7) * 0.09, kc: 0.18 + u(13) * 0.2, nad: 0.35 + u(17) * 0.3 };
+  return { k, bind, zap: bind.map((q) => q.clone()), os, reka: [kosci.hand_l, kosci.hand_r], c0: 0.27 + u(3) * 0.2, dc: 0.09 + u(7) * 0.09, kc: 0.18 + u(13) * 0.2, nad: 0.35 + u(17) * 0.3 };
 }
 const _dq = new THREE.Quaternion(), _dq2 = new THREE.Quaternion(), _dv = new THREE.Vector3(), _dc = new THREE.Quaternion();
 function ulozDlonie(r: Rig, d: DlonieRig) {
@@ -417,7 +417,7 @@ function ulozDlonie(r: Rig, d: DlonieRig) {
         else {
           // oś zawiasu _02 przeniesiona do układu stawu: _01 — przez bind _02, _03 — przez odwrotność bind _03; _01 bez rozstawienia
           _dv.copy(os2); if (j === 0) _dv.applyQuaternion(d.bind[i1 + 1]); else if (j === 2) _dv.applyQuaternion(_dq2.copy(d.bind[i]).invert());
-          const kat = a * (j === 0 ? (kciuk ? 0.5 : 0.8) : j === 1 ? 1 : 0.7);
+          const kat = a * (j === 0 ? (kciuk ? 0.5 : 0.5) : j === 1 ? (kciuk ? 1 : 1.2) : 0.65); // dłoń w spoczynku: najwięcej zgina się staw środkowy, nasada mniej; od wskazującego do małego coraz mocniej
           _dc.copy(d.bind[i]).multiply(_dq.setFromAxisAngle(_dv, kat)); // kąt liczony od bind (zgięcie spoczynkowe zostaje)
         }
         kos.quaternion.slerp(_dc, w);
@@ -985,7 +985,7 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
     const nazwa = (sm.material as THREE.Material).name; sm.userData.czesc = nazwa; // część ciała/stroju — materiały są podmieniane (twarzModelu.ts rozpoznaje skórę i włosy)
     if (nazwa === "Buty" || nazwa === "Sznurowki" || nazwa === "KolnierzButa") sm.geometry = ksztaltButa(sm.geometry, modelB);
     if (nazwa === "Koszulka") { sm.material = matKosz; const hd = sm.geometry.userData.hdGeo as THREE.BufferGeometry | undefined; if (!lekka && hd) { sm.userData.geoBaza = sm.geometry; sm.geometry = hd; sm.userData.geoHD = hd; } } // 2.1.18: koszulka HD (koszulkaHD) — LOD: baza daleko
-    else if (nazwa === "Spodenki") { sm.material = matSpod ??= new M({ color: o.spodenki }); if (c4k) sm.visible = false; } // pod długimi spodniami ukryte (luźne nogawki wystawały stopniem nad kolanem)
+    else if (nazwa === "Spodenki") { sm.material = matSpod ??= new M({ color: o.spodenki }); if (c4k) sm.visible = false; else { const hd = sm.geometry.userData.hdGeo as THREE.BufferGeometry | undefined; if (!lekka && hd) { sm.userData.geoBaza = sm.geometry; sm.geometry = hd; sm.userData.geoHD = hd; } } /* grafika 4K: gęsta siatka spodenek z bliska */ } // pod długimi spodniami ukryte (luźne nogawki wystawały stopniem nad kolanem)
     else if (nazwa === "Spodnie") { sm.material = matSpod ??= new M({ color: o.spodenki }); sm.visible = c4k; } // G5.19: długie spodnie osoby 4K (zawodnik — ukryte)
     else if (c4k && (nazwa === "Spodenki" || nazwa === "Getry" || nazwa === "Lajkry" || nazwa === "Skarpety")) { sm.material = matSpod ??= new M({ color: o.spodenki }); sm.visible = false; } // pod spodniami
     else if (nazwa === "Getry") { sm.material = matGetry ??= materialGetrow(o.getry, styl.getry, odcienSkory(o.skora), lekka, !o.cywil && skarp.styl === "ciete", sredniaTeksturySkory(zrodlo.scene, PAS_NOGI)); if (sm.geometry.userData.skoraPod) (matGetry.userData.uPod as { value: number }).value = 1; } // część zawodników z getrami opuszczonymi; 2.1.20: postać 4K — skóra pod getrem

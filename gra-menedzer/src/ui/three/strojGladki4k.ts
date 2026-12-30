@@ -5,6 +5,7 @@
 // Podpięcie: pilkarzModel (gladkiStroj — po luznyStroj, przed gęstą siatką koszulki; nogawkaOsoby — na klonie osoby), zasoby/tkaniny (GLSL_BRZEG_4K), bielizna3d (uBzNog).
 import * as THREE from "three";
 import { BIODRO, DLUGOSC_UDA, KOLANO, KROJ_SPODENEK } from "./krojStroju";
+import { koszulkaHD } from "./koszulkaHD";
 
 type Atr = THREE.BufferAttribute | THREE.InterleavedBufferAttribute;
 const ss = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -70,7 +71,7 @@ export function gladkiStroj(scena: THREE.Object3D): void {
   const spodnie = cz.Spodnie?.[0], skora = cz.Skora?.[0]; if (!spodnie || !skora || !sp) return; const R = promien(spodnie.geometry, () => true), Rs = promien(sp, (i, q) => { const n = sp.getAttribute("normal"); return n.getX(i) * q[0] + n.getZ(i) * q[1] > 0; });
   for (const m of cz.Lajkry ?? []) udoPodNogawka(m, skora, spodnie, R, [0.62, 0.637, 0.657, 0.68, 0.705, 0.73, 0.757, 0.785, 0.82, 0.855], -1);
   for (const m of cz.SkoraLod ?? []) udoPodNogawka(m, m, spodnie, R, m.geometry.userData.lod === 2 ? [0.62, 0.72, 0.84] : [0.62, 0.68, 0.74, 0.8, 0.85], 3);
-  nogawka(sp, -1, R, Rs); for (const m of cz.StrojLod ?? []) nogawka(m.geometry, 5, R, Rs);
+  nogawka(sp, -1, R, Rs); gesteSpodenki(sp); for (const m of cz.StrojLod ?? []) nogawka(m.geometry, 5, R, Rs);
   if (mK) dolNaUdzie(mK, -1, Rs); for (const m of cz.StrojLod ?? []) dolNaUdzie(m, 4, Rs);
 }
 
@@ -203,15 +204,23 @@ export function koszulkaNaUdzie(m: THREE.Material, kosci: [number, number, numbe
   m.onBeforeCompile = (sh, r) => { pop(sh, r); sh.uniforms.uUdoK = u; sh.vertexShader = sh.vertexShader.replace("#include <common>", "#define USE_UDO_N\n#include <common>\nattribute float aUdo; uniform vec3 uUdoK;").replace("#include <skinning_vertex>", `#include <skinning_vertex>${GLSL_UDO_4K}`); };
   m.customProgramCacheKey = () => klucz() + "|udo2";
 }
+/** Gęsta siatka spodenek z bliska (podział jak koszulka HD): gładki obrys nogawki i miejsce na fałdy; przesunięcia nogawki przechodzą na nią jako atrybut. */
+function gesteSpodenki(g: THREE.BufferGeometry): void {
+  const D = g.userData.nogawka4k as Float32Array | undefined; if (!D || g.userData.hdGeo) return; g.setAttribute("aNog", new THREE.BufferAttribute(D, 3)); const h = koszulkaHD(g); g.deleteAttribute("aNog");
+  h.userData.nogawka4k = (h.getAttribute("aNog") as THREE.BufferAttribute).array; h.deleteAttribute("aNog"); h.name = "Spodenki_HD"; g.userData.hdGeo = h;
+}
 const wersje = new WeakMap<THREE.BufferGeometry, Map<number, THREE.BufferGeometry>>();
 /** Nogawka osoby: brzeg o `dy` metrów wyżej niż w kroju bazowym (0 — bez zmian) na siatkach bliskich i dalszych. Kształt wpisany w położenia, więc numer i herb na spodenkach
  *  (rzut w układzie modelu) zostają tej samej wielkości i na tej samej wysokości. Osoby o tej samej długości dzielą siatkę. */
 export function nogawkaOsoby(korzen: THREE.Object3D, dy: number): void {
   const k = Math.max(0, Math.min(40, Math.round((dy / SKROT) * 40))); if (!k) return;
-  korzen.traverse((o) => { const m = o as THREE.Mesh, g = m.geometry, D = m.isMesh ? (g?.userData.nogawka4k as Float32Array | undefined) : undefined; if (!D) return; let w = wersje.get(g); if (!w) wersje.set(g, (w = new Map())); let h = w.get(k);
-    if (!h) { const P = g.getAttribute("position") as Atr, d = new Float32Array(P.count * 3), f = k / 40; for (let i = 0; i < P.count; i++) { d[i * 3] = P.getX(i) + D[i * 3] * f; d[i * 3 + 1] = P.getY(i) + D[i * 3 + 1] * f; d[i * 3 + 2] = P.getZ(i) + D[i * 3 + 2] * f; }
-      h = new THREE.BufferGeometry(); for (const n of Object.keys(g.attributes)) h.setAttribute(n, g.attributes[n]); for (const n of Object.keys(g.morphAttributes)) h.morphAttributes[n] = g.morphAttributes[n]; h.morphTargetsRelative = g.morphTargetsRelative; h.setAttribute("position", new THREE.BufferAttribute(d, 3)); h.setIndex(g.getIndex()); for (const q of g.groups) h.addGroup(q.start, q.count, q.materialIndex); h.name = g.name; h.userData = { ...g.userData, nogawka4k: undefined }; h.boundingBox = g.boundingBox; h.boundingSphere = g.boundingSphere; w.set(k, h); }
-    m.geometry = h; });
+  korzen.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && m.geometry?.userData.nogawka4k) m.geometry = wersjaNogawki(m.geometry, k); });
+}
+function wersjaNogawki(g: THREE.BufferGeometry, k: number): THREE.BufferGeometry {
+  let w = wersje.get(g); if (!w) wersje.set(g, (w = new Map())); let h = w.get(k); if (h) return h; const D = g.userData.nogawka4k as Float32Array, P = g.getAttribute("position") as Atr, d = new Float32Array(P.count * 3), f = k / 40, hd = g.userData.hdGeo as THREE.BufferGeometry | undefined;
+  for (let i = 0; i < P.count; i++) { d[i * 3] = P.getX(i) + D[i * 3] * f; d[i * 3 + 1] = P.getY(i) + D[i * 3 + 1] * f; d[i * 3 + 2] = P.getZ(i) + D[i * 3 + 2] * f; }
+  h = new THREE.BufferGeometry(); for (const n of Object.keys(g.attributes)) h.setAttribute(n, g.attributes[n]); for (const n of Object.keys(g.morphAttributes)) h.morphAttributes[n] = g.morphAttributes[n]; h.morphTargetsRelative = g.morphTargetsRelative; h.setAttribute("position", new THREE.BufferAttribute(d, 3)); h.setIndex(g.getIndex()); for (const q of g.groups) h.addGroup(q.start, q.count, q.materialIndex);
+  h.name = g.name; h.userData = { ...g.userData, nogawka4k: undefined, ...(hd ? { hdGeo: wersjaNogawki(hd, k) } : {}) }; h.boundingBox = g.boundingBox; h.boundingSphere = g.boundingSphere; w.set(k, h); return h;
 }
 /** Wysokość brzegu nogawki osoby (m): zakrycie uda 2/3 na boisku, w hali i na plaży 1/2–2/3; różni się krojem kompletu i osobą (podwinięty pas, wzrost, przyzwyczajenie). */
 export function brzegNogawkiOsoby(h: number, dyscyplina: "boisko" | "hala" | "plaza", kroj = 0): number {

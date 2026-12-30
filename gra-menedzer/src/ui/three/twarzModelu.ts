@@ -131,7 +131,7 @@ vec3 twarzKolor(vec3 alb){
 #ifdef SKORA_4K
   twUklad(p); vec3 brwiW = twBrwi(p, ax); // pochodne przed rozgałęzieniami
   if (gTwW > 0.0) { alb = mix(alb, twSkora(uSkoraP.r > 0.0 ? skoraJednolita(diffuse * uTwOdn, dot(uSkoraP, vec3(0.3, 0.55, 0.15))) : diffuse * uTwOdn, p, ax), gTwW); gTwAO = mix(1.0, gTwN.b, 0.9 * gTwW);
-    if (uZSkora.x > 0.5) { float ile = max(uSkMokro * 0.5, clamp(uZSkora.z * 1.4 - 0.4, 0.0, 1.0) * 0.4 * (0.25 + 0.75 * strefaT(p))) * gTwW; if (ile > 0.01) twKrople(p, ile); } } // krople na skórze: deszcz, pot po wysiłku
+    if (uZSkora.x > 0.5) { float pot = clamp(uZSkora.z * 1.4 - 0.4, 0.0, 1.0), ile = max(uSkMokro * 0.5, pot * (0.16 + 0.6 * strefaT(p) + 0.3 * smoothstep(0.02, 0.05, p.y))) * gTwW; if (ile > 0.01) { twKrople(p, ile); twStruzki(p, max(uSkMokro * 0.5, pot * pot * 0.26) * gTwW * max(smoothstep(0.026, 0.038, ax), smoothstep(0.03, 0.045, p.y))); } } } // krople na skórze: deszcz, pot po wysiłku
 #endif
   if (p.y < -0.2 || p.y > 0.2 || ax > 0.13) return alb;
   alb = zywaPodklad(alb, p, ax); // twarz żywa: rumieniec, bladość, w zbliżeniu zmarszczki, piegi, pieprzyki, blizna
@@ -473,9 +473,10 @@ function przygotujMaterial(m: THREE.Material, p: ParametryTwarzy, trybWlosow = 1
     normal = normalize(abs(fDetP) * normal - sign(fDetP) * (dhP.x * R1P + dhP.y * R2P));
   }
 #ifdef SKORA_4K
-  { vec2 dK = vec2(dFdx(gKrH), dFdy(gKrH)); vec3 kx = dFdx(-vViewPosition), ky = dFdy(-vViewPosition), r1 = cross(ky, normal), r2 = cross(normal, kx); float fd = dot(kx, r1); if (gKrW > 0.0) normal = normalize(abs(fd) * normal - sign(fd) * (dK.x * r1 + dK.y * r2)); }
+  { vec3 kx = dFdx(-vViewPosition), ky = dFdy(-vViewPosition), r1 = cross(ky, normal), r2 = cross(normal, kx), pX = dFdx(vTw), pY = dFdy(vTw), t1 = r1 * pX.x + r2 * pY.x, t2 = r1 * pX.y + r2 * pY.y, t3 = r1 * pX.z + r2 * pY.z; /* kopuła kropli z jej wzoru, nie z różnic pikseli — ostry błysk przy każdej odległości */
+    if (gKrW > 0.0) normal = normalize(normal + (t1 * inversesqrt(dot(t1, t1) + 1e-20) * gKrD.x + t2 * inversesqrt(dot(t2, t2) + 1e-20) * gKrD.y + t3 * inversesqrt(dot(t3, t3) + 1e-20) * gKrD.z) * gKrW); }
 #endif`)
-      .replace("roughnessFactor = zPolysk(roughnessFactor);", "#ifdef SKORA_4K\n  roughnessFactor = mix(mix(roughnessFactor, mix(0.6, 0.37, gTwZ.b) * (1.0 + (0.5 - gTwN.b) * 0.25), gTwW), 0.86, gTwWl);\n#endif\n  roughnessFactor = zPolysk(roughnessFactor);\n#ifndef SKORA_4K\n  if (uOczy3d > 0.5) roughnessFactor *= 1.0 - 0.45 * strefaT(vTw);\n#endif\n  roughnessFactor *= 1.0 - 0.45 * uSkMokro; diffuseColor.rgb *= 1.0 - 0.08 * uSkMokro; // 2.1.20: mokra skóra w deszczu\n#ifdef SKORA_4K\n  roughnessFactor = mix(roughnessFactor, 0.06, gKrW); diffuseColor.rgb *= 1.0 - 0.3 * gKrW * smoothstep(0.0011, 0.0002, gKrH);\n#endif\n  if (uOczy3d > 0.5) roughnessFactor = mix(roughnessFactor, 0.12, zMenisk(vTw)); // G50: film łzowy na brzegu powieki — ostry, wilgotny blik")
+      .replace("roughnessFactor = zPolysk(roughnessFactor);", "#ifdef SKORA_4K\n  roughnessFactor = mix(mix(roughnessFactor, mix(0.6, 0.37, gTwZ.b) * (1.0 + (0.5 - gTwN.b) * 0.25), gTwW), 0.86, gTwWl);\n#endif\n  roughnessFactor = zPolysk(roughnessFactor);\n#ifndef SKORA_4K\n  if (uOczy3d > 0.5) roughnessFactor *= 1.0 - 0.45 * strefaT(vTw);\n#endif\n  roughnessFactor *= 1.0 - 0.45 * uSkMokro; diffuseColor.rgb *= 1.0 - 0.08 * uSkMokro; // 2.1.20: mokra skóra w deszczu\n#ifdef SKORA_4K\n  roughnessFactor = mix(roughnessFactor, 0.06, gKrW); diffuseColor.rgb *= 1.0 - gKrC;\n#endif\n  if (uOczy3d > 0.5) roughnessFactor = mix(roughnessFactor, 0.12, zMenisk(vTw)); // G50: film łzowy na brzegu powieki — ostry, wilgotny blik")
       .replace("vec3 twarzKolor(vec3 alb){", GLSL_AO_TWARZY + "float strefaT(vec3 p){ float ax = abs(p.x); return clamp((smoothstep(0.0, 0.04, p.y) * smoothstep(0.075, 0.05, p.y) * smoothstep(0.06, 0.03, ax) + exp(-pow(ax / 0.008, 2.0) - pow((p.y + 0.02) / 0.022, 2.0)) + 0.7 * exp(-pow((ax - 0.045) / 0.014, 2.0) - pow((p.y + 0.03) / 0.01, 2.0)) + 2.0 * exp(-pow(ax / 0.015, 2.0) - pow((p.y + 0.0775) / 0.0045, 2.0))) * smoothstep(-0.01, 0.02, p.z), 0.0, 1.0); }\nvec3 twarzKolor(vec3 alb){");
   };
   mat.customProgramCacheKey = () => (mW ? "twarzModelu49lw" : "twarzModelu49") + (s4 ? "s4" : "");
@@ -635,7 +636,7 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
     const podCz = kartyW.userData.podCzapke as ((g: THREE.BufferGeometry) => THREE.BufferGeometry) | undefined;
     if (g && podCz) { kartyW.userData.geoPrzedCzapka = g; g = podCz(g); }
     if (g) { kartyW.geometry = g; const rd = kartyW.getObjectByName("wlosyRdzen") as THREE.Mesh | undefined; if (rd) rd.geometry = g; } } : undefined;
-  const zywa = skoraM && matSkory ? twarzZywa({ p, skora: skoraM, baza, ustaw, uni: zu, S: DOPAS_S, T: DOPAS_T, naLod }) : null;
+  const zywa = skoraM && matSkory ? twarzZywa({ p, skora: skoraM, baza, ustaw, uni: zu, S: DOPAS_S, T: DOPAS_T, naLod, potCiala: stanSkory(root).pot }) : null;
   if (zywa && emocja) zywa.emocja = emocja;
   // mimika w czasie
   let cel = morfyMimiki(p.mimika, emocja ?? {}), akt: Record<string, number> = { ...cel }, tempo = 6;

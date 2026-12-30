@@ -4,6 +4,7 @@ export const SCENY = {
   noc: { hash: "tempo=1&profil=komputer&szczebel=4&staly=1&noc=1&widzowie=26000" },
   deszcz: { hash: "tempo=1&profil=komputer&szczebel=4&staly=1&noc=0&pogoda=deszcz&widzowie=26000" },
   snieg: { hash: "tempo=1&profil=komputer&szczebel=4&staly=1&noc=0&pogoda=snieg&widzowie=26000", studio: { tv: true, data: "2026-12-05", godz: "15:00", jakosc: 3, bezWyjscia: true } },
+  mroz: { hash: "tempo=1&profil=komputer&szczebel=4&staly=1&noc=1&data=2026-12-12&godz=20:30&minuta=78&widzowie=26000" }, // pot i para z ust (3.9)
   mgla: { hash: "tempo=1&profil=komputer&szczebel=4&staly=1&noc=0&pogoda=mgla&widzowie=26000" },
   zlota: { hash: "tempo=1&profil=komputer&szczebel=4&staly=1&noc=auto&data=2026-09-19&godz=18:15&widzowie=26000" },
   hala: { hash: "hala=futsal&tempo=1&profil=komputer" },
