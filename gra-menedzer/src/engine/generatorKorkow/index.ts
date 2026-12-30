@@ -8,6 +8,7 @@
 // wizualny (znak marki + komórka koloru cholewki + komórka akcentu + wzór) będzie niepowtarzalny. Paczka P2 (punkt 46): do tego
 // GLOBALNY rejestr (rejestrGlobalny.ts) — sygnatura pary korków, rękawic bramkarza i butów sędziego jest jedna na całą grę. Stabilność: para zmienia się
 // tylko przy nowym pakiecie producenta (kontrakt), zakupie (co 1–3 sezony), zmianie kontraktu lub rozpadzie „szczęśliwych”.
+import { barwyKlubu } from "../../data/barwy";
 import { cechyWygladu } from "../wygladDodatki";
 import { butyZawodnika, paraZawodnika, dzienSezonu, kontraktButowy, sklepLokalny, ustawUmoweSprzetowa, wyczyscUmowySprzetowe, wersjaUmowSprzetowych, umowaSprzetowa, zUmowa, type UmowaSprzetowa } from "./buty";
 import { butyNaMecz, ocenaPodeszwy } from "./podeszwa";
@@ -67,7 +68,7 @@ const DANE_PARY = new Map<string, { o: OsobaSprzetu; c: KontekstSprzetu; u?: Umo
 let DANE_ZAPISU = new Map<string, { o: OsobaSprzetu; c: KontekstSprzetu; u?: UmowaSprzetowa }>(); // wczytana gra: pełne dane każdej pary, złożone od razu przy wczytaniu (później stan gry idzie dalej)
 const danePary = (o: OsobaSprzetu, c: KontekstSprzetu, u: UmowaSprzetowa | undefined): unknown[] => [o.dna ?? null, o.wiek ?? null, o.umiej ?? null, o.poziom ?? null, o.klubId ?? null, o.kraj ?? null, o.poz ?? null, o.reprezentant ? 1 : 0, c.nawierzchniaDomowa ?? null, c.barwy ? c.barwy.join() : null, c.data ? Math.round(c.data.getTime() / 6e4) : null, o.imie ?? null, o.nazwisko ?? null, u ? JSON.stringify(u) : null];
 /** Dane osoby dla ekranów i meczu: przy zapisie i przy wczytaniu te same (stan gry z tej chwili; bez klubu — z chwili wyboru pary). */
-const wpiszOsobe = (x: OsobaSwiata): void => { const id = x.o.id; INFO.set(id, x.o); if (x.c.nawierzchniaDomowa) DOM.set(id, x.c.nawierzchniaDomowa); else DOM.delete(id); if (x.c.barwy) BARWY.set(id, x.c.barwy); else BARWY.delete(id); };
+const wpiszOsobe = (x: OsobaSwiata): void => { const id = x.o.id; INFO.set(id, x.o); if (x.c.nawierzchniaDomowa) DOM.set(id, x.c.nawierzchniaDomowa); else DOM.delete(id); { const b = x.c.barwy ?? x.c.barwyKlubu; if (b) BARWY.set(id, b); else BARWY.delete(id); } };
 /** Osoby, których dane zmieniły się od wyboru pary (transfer, awans, forma) — do zapisu, bez liczenia par. */
 function zmienioneDane(s: StanR): Record<string, DanePary> | undefined {
   const dzis = new Map<string, OsobaSwiata>(), out: Record<string, DanePary> = {}; let n = 0;
@@ -105,9 +106,10 @@ function epokaPar(): string {
     const z = EPOKI.get(e); if (z) { for (const [i, w] of z.buty) WARIANT.set(i, w); for (const [i, w] of z.hala) WARIANT_H.set(i, w); } }
   EPOKA = e; return e;
 }
+/** 2.2.0: barwy klubu dla korków „w barwach klubu” — dotąd działały tylko u klubów z kreatora (barwyWlasne), reszta dostawała grafit. */
 const osobyKlubu = (s: StanR, klubId: string): OsobaSwiata[] => {
   const k = s.kluby?.[klubId], naw: NawierzchniaMeczu = (k?.murawa as NawierzchniaMeczu | undefined) ?? nawierzchniaDomyslna(k?.poziom ?? 5), out: OsobaSwiata[] = []; if (!k?.zawodnicy || !s.zawodnicy) return out; // jak generatorPogody/boisko
-  for (const id of k.zawodnicy) { const z = s.zawodnicy[id]; if (z) out.push({ o: { id: z.id, dna: z.dna, wiek: z.wiek, imie: z.imie, nazwisko: z.nazwisko, umiej: z.umiej, kraj: z.kraj, poz: z.poz, bramkarz: z.poz === "BR", poziom: k.poziom ?? 5, klubId, reprezentant: !!z.reprezentant }, c: { sezon: CZAS.sezon, data: CZAS.data, nawierzchniaDomowa: naw, barwy: k.barwyWlasne } }); }
+  for (const id of k.zawodnicy) { const z = s.zawodnicy[id]; if (z) out.push({ o: { id: z.id, dna: z.dna, wiek: z.wiek, imie: z.imie, nazwisko: z.nazwisko, umiej: z.umiej, kraj: z.kraj, poz: z.poz, bramkarz: z.poz === "BR", poziom: k.poziom ?? 5, klubId, reprezentant: !!z.reprezentant }, c: { sezon: CZAS.sezon, data: CZAS.data, nawierzchniaDomowa: naw, barwy: k.barwyWlasne, barwyKlubu: k.barwyWlasne ?? (k.nazwa ? barwyKlubu(k.nazwa) : undefined) } }); }
   return out;
 };
 /** Przydział jednego rodzaju par całemu światu — po osobie na krok (tło), bez zmiany par już przydzielonych. */
@@ -129,7 +131,7 @@ function* przydzialSwiata(r: RodzajPary, osoby: OsobaSwiata[]): Generator<void, 
 }
 /** Przydziela pary w całym świecie: `ms` — najwyżej tyle czasu naraz (tło po wczytaniu gry), brak — do końca. Zwraca true, gdy skończone. */
 export function przydzielParySwiata(s: StanR | null, r: RodzajPary = "buty", ms = Infinity): boolean {
-  const e = epokaPar(); if (SWIAT?.epoka !== e) { if (!s?.kluby || !s.zawodnicy) return true; const osoby = Object.keys(s.kluby).sort().flatMap((id) => osobyKlubu(s, id)); if (ODTWARZANA !== e) for (const { o, c } of osoby) { INFO.set(o.id, o); if (c.nawierzchniaDomowa) DOM.set(o.id, c.nawierzchniaDomowa); if (c.barwy) BARWY.set(o.id, c.barwy); } SWIAT = { epoka: e, osoby, praca: { buty: null, hala: null }, gotowe: { buty: false, hala: false } }; }
+  const e = epokaPar(); if (SWIAT?.epoka !== e) { if (!s?.kluby || !s.zawodnicy) return true; const osoby = Object.keys(s.kluby).sort().flatMap((id) => osobyKlubu(s, id)); if (ODTWARZANA !== e) for (const { o, c } of osoby) { INFO.set(o.id, o); if (c.nawierzchniaDomowa) DOM.set(o.id, c.nawierzchniaDomowa); { const b = c.barwy ?? c.barwyKlubu; if (b) BARWY.set(o.id, b); } } SWIAT = { epoka: e, osoby, praca: { buty: null, hala: null }, gotowe: { buty: false, hala: false } }; }
   if (SWIAT.gotowe[r]) return true; const g = (SWIAT.praca[r] ??= przydzialSwiata(r, SWIAT.osoby)), t = ms === Infinity ? 0 : Date.now();
   for (let i = 0; ; i++) { if (g.next().done) { SWIAT.gotowe[r] = true; SWIAT.praca[r] = null; return true; } if (ms !== Infinity && i % 8 === 7 && Date.now() - t >= ms) return false; }
 }
@@ -137,11 +139,11 @@ export function przydzielParySwiata(s: StanR | null, r: RodzajPary = "buty", ms 
 /** Rejestr drużyny: ustala `wariant` każdego zawodnika tak, by odciski wizualne butów w zespole się nie powtarzały.
  *  Kolejność wg id (stabilna; nowy zawodnik nie zmienia butów starszych stażem w rejestrze, chyba że koliduje z nim). */
 export function rejestrujDruzyneSprzetu(klucz: string, osoby: OsobaSprzetu[], ctx: Partial<KontekstSprzetu> = {}): Map<string, SprzetButow> {
-  const c: KontekstSprzetu = { sezon: ctx.sezon ?? CZAS.sezon, data: ctx.data ?? CZAS.data, nawierzchniaDomowa: ctx.nawierzchniaDomowa, barwy: ctx.barwy };
+  const c: KontekstSprzetu = { sezon: ctx.sezon ?? CZAS.sezon, data: ctx.data ?? CZAS.data, nawierzchniaDomowa: ctx.nawierzchniaDomowa, barwy: ctx.barwy, barwyKlubu: ctx.barwyKlubu };
   const podpis = `${c.sezon}|${c.data?.toISOString().slice(0, 10) ?? ""}|${c.nawierzchniaDomowa ?? ""}|` + osoby.map((o) => `${o.id}:${o.poziom ?? ""}`).sort().join(",");
   const wynik = new Map<string, SprzetButow>(), wDruzynie = new Set<string>(); epokaPar();
   for (const o of [...osoby].sort((a, b) => (a.id < b.id ? -1 : 1))) {
-    INFO.set(o.id, o); if (o.dna != null) OSOBY_DNA.set(o.dna >>> 0, { id: o.id, dna: o.dna, wiek: o.wiek, bramkarz: o.bramkarz, poziom: o.poziom }); if (c.nawierzchniaDomowa) DOM.set(o.id, c.nawierzchniaDomowa); if (c.barwy) BARWY.set(o.id, c.barwy);
+    INFO.set(o.id, o); if (o.dna != null) OSOBY_DNA.set(o.dna >>> 0, { id: o.id, dna: o.dna, wiek: o.wiek, bramkarz: o.bramkarz, poziom: o.poziom }); if (c.nawierzchniaDomowa) DOM.set(o.id, c.nawierzchniaDomowa); { const b = c.barwy ?? c.barwyKlubu; if (b) BARWY.set(o.id, b); }
     // para z przydziału świata zostaje; bez przydziału (albo gdy wygląd ma już kto inny) — pierwszy wolny wygląd w całej grze
     const gen = paraZawodnika(o, c), w0 = wariantOsoby("buty", o.id), b0 = gen(w0 ?? 0); if (w0 != null && !wDruzynie.has(b0.odciskWizualny) && paraWolna("buty", o.id, c.sezon, b0)) { wynik.set(o.id, b0); wDruzynie.add(b0.odciskWizualny); continue; }
     najpierwZZapisu("buty"); const { w, b } = przydzielPare("buty", o.id, c.sezon, gen, 0, b0, wDruzynie); ustalPare("buty", o, c, w, b); wynik.set(o.id, b);
@@ -150,7 +152,7 @@ export function rejestrujDruzyneSprzetu(klucz: string, osoby: OsobaSprzetu[], ct
   return wynik;
 }
 
-type StanR = { sezon: number; kluby: Record<string, { poziom?: number; zawodnicy?: string[]; murawa?: string; barwyWlasne?: [string, string] } | undefined>; zawodnicy?: Record<string, { id: string; dna?: number; wiek?: number; imie?: string; nazwisko?: string; umiej?: number; kraj?: string; poz?: string; reprezentant?: string } | undefined> };
+type StanR = { sezon: number; kluby: Record<string, { nazwa?: string; poziom?: number; zawodnicy?: string[]; murawa?: string; barwyWlasne?: [string, string] } | undefined>; zawodnicy?: Record<string, { id: string; dna?: number; wiek?: number; imie?: string; nazwisko?: string; umiej?: number; kraj?: string; poz?: string; reprezentant?: string } | undefined> };
 /** Rejestr całego klubu ze stanu gry (kadra + szczebel + nawierzchnia domowa). Tanio: liczy raz na dzień/sezon. */
 export function rejestrujKlubSprzetu(s: StanR, klubId: string, data?: Date): void {
   const k = s.kluby?.[klubId]; if (!k?.zawodnicy?.length || !s.zawodnicy) return;
@@ -158,7 +160,7 @@ export function rejestrujKlubSprzetu(s: StanR, klubId: string, data?: Date): voi
   epokaPar(); const podpis0 = ZNANE_DRUZYNY.get(klubId), lista = osobyKlubu(s, klubId), osoby = lista.map((x) => x.o), naw = lista[0]?.c.nawierzchniaDomowa;
   const podpis = `${CZAS.sezon}|${CZAS.data?.toISOString().slice(0, 10) ?? ""}|${naw ?? ""}|` + osoby.map((o) => `${o.id}:${o.poziom ?? ""}`).sort().join(",");
   if (podpis0 === h32(podpis)) return; przydzielParySwiata(s);
-  rejestrujDruzyneSprzetu(klubId, osoby, { nawierzchniaDomowa: naw, barwy: k.barwyWlasne });
+  rejestrujDruzyneSprzetu(klubId, osoby, { nawierzchniaDomowa: naw, barwy: k.barwyWlasne, barwyKlubu: lista[0]?.c.barwyKlubu });
 }
 
 /** Sprzęt zawodnika z rejestru (dane i wariant z rejestru drużyny; brak — z tego, co podano). Bez jawnego `wariant` para przechodzi

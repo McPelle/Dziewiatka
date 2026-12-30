@@ -78,7 +78,7 @@ export async function sprawdzGetry3d(ok: Ok, log: (s: string) => void): Promise<
   // 0,46, rzepka 0,53, nad kolanem 0,59, brzeg nad kolano — w spoczynku i w pozach (sprint, strzał, wślizg, klęk): różnica ≤ 1 mm;
   // (3) skóra kolana zagęszczona tylko na LOD 0, dalekie LOD-y bez zmian; (4) widoczna góra = próg shadera getra (do kolana pod rzepką).
   {
-    let zMorfami = 0; const odejscia = { spoczynek: [] as number[], pozy: [] as number[] }; let maksRozn = 0, gdzieR = "", krawedzi = 0, skora0 = 0, lody = "", pomiary = 0; const prz: string[] = [];
+    let zMorfami = 0; const odejscia = { spoczynek: [] as number[], pozy: [] as number[] }; let maksRozn = 0, gdzieR = "", krawedzi = 0, skora0 = 0, lody = "", kolanoLod = 0, pomiary = 0; const prz: string[] = [];
     for (const br of [false, true]) {
       const d = Object.values(await dnaNawykow(br))[0], id = `g135e-${br ? "br" : "pole"}`;
       const P = { baza: "#1c1c1c", dodatek: "#d8b600", wzor: "jednolity", spodenki: "#1c1c1c", getry: "#1c1c1c", bramkarz: br, kolnierz: "okragly" } as never as Parameters<typeof U.ubiorPodgladu>[1];
@@ -87,7 +87,7 @@ export async function sprawdzGetry3d(ok: Ok, log: (s: string) => void): Promise<
       const post = Z.stworzPostac({ osoba: id, rola: br ? "bramkarz" : "zawodnik", koszulka: "#1c1c1c", dodatek: "#d8b600", wzor: "jednolity", spodenki: "#1c1c1c", getry: "#1c1c1c", nr: 1, seed: 7, model: true, dna: d, wiek: 27, ...warstwy } as never);
       if (!post.rig) continue; U.warstwyPoUtworzeniu(post.rig, ub); post.g.updateMatrixWorld(true);
       let sk: THREE.SkinnedMesh | undefined, gr: THREE.SkinnedMesh | undefined; lody = "";
-      post.g.traverse((o) => { const m = o as THREE.SkinnedMesh; if (!m.isSkinnedMesh) return; if (m.userData.czesc === "Skora" && !sk) sk = m; if (m.userData.czesc === "Getry") gr = m; if (m.userData.czesc === "SkoraLod") lody += m.geometry.getAttribute("position").count + " "; });
+      post.g.traverse((o) => { const m = o as THREE.SkinnedMesh; if (!m.isSkinnedMesh) return; if (m.userData.czesc === "Skora" && !sk) sk = m; if (m.userData.czesc === "Getry") gr = m; if (m.userData.czesc === "SkoraLod") { const G = m.geometry, Y = G.getAttribute("position"), n0 = (G.userData.wierzModelu as number | undefined) ?? Y.count; for (let i = n0; i < Y.count; i++) if (Y.getY(i) < 0.6195) kolanoLod++; lody += n0 + " "; } /* wierzchołki modelu; pas uda pod nogawką (udoPodNogawka) leży w całości nad kolanem */ });
       if (!sk || !gr || !getrZeSkory4k(post.rig as never)) { ok(false, "G-jeden", `${id}: getr nie jest siatką z powierzchni nogi`); continue; }
       skora0 = sk.geometry.getAttribute("position").count;
       const G = (gr.geometry.userData.zageszczona as THREE.BufferGeometry | undefined) ?? gr.geometry, GP = G.getAttribute("position"), GI = G.getIndex()!;
@@ -127,7 +127,7 @@ export async function sprawdzGetry3d(ok: Ok, log: (s: string) => void): Promise<
     // spoczynek ≤ 0,5 mm; w pozach 99% wierzchołków ≤ 2 mm (reszta: fałd z tyłu zgiętego kolana — mieszanie wag kości, nie budowa)
     const mxS = Math.max(9e-9, ...odejscia.spoczynek), p99 = odejscia.pozy.sort((x, y) => x - y)[Math.floor(odejscia.pozy.length * 0.99)] ?? 9;
     ok(zMorfami === 2 && odejscia.spoczynek.length > 1000 && mxS <= 0.0005 && p99 <= 0.002, "G-jeden", `rysowany getr zgodny z budową osoby (2.2.0): odejście od siatki z morfami w spoczynku ${(mxS * 1000).toFixed(2)} mm (próg 0,5), w pozach p99 ${(p99 * 1000).toFixed(2)} mm (próg 2), osób z morfami ${zMorfami}/2`);
-    ok(skora0 > 6052 && /^1490 751 $/.test(lody), "G-jeden", `skóra kolana zagęszczona tylko na LOD 0: LOD 0 ${skora0} wierzch. (model 6052), LOD dalekie ${lody.trim()} (model 1490 751)`);
+    ok(skora0 > 6052 && /^1924 893 $/.test(lody) && kolanoLod === 0, "G-jeden", `skóra kolana zagęszczona tylko na LOD 0: LOD 0 ${skora0} wierzch. (model 6052), LOD dalekie ${lody.trim()} (model od 30.12: 1924 893), dodanych przy kolanie ${kolanoLod}`);
     log(`  G. getr jednym kawałkiem (G135 cz. 5): krawędzi wewnątrz ${krawedzi}; grubość w spoczynku ${prz.slice(0, 5).join(", ")}; maks. różnica w pozach ${(maksRozn * 1000).toFixed(2)} mm (${gdzieR}); rysowany getr od siatki z morfami: spoczynek ≤ ${(mxS * 1000).toFixed(2)} mm, pozy p99 ${(p99 * 1000).toFixed(2)} mm; skóra LOD 0 ${skora0} wierzch.`);
   }
 

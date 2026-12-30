@@ -218,7 +218,7 @@ export function hakKoszulki(m: THREE.Material, o: { krotki: boolean; lamowka: TH
   const uK = { value: o.krotki ? 1 : 0 }, uL = { value: naTermo(o.lamowka, o.termo) }, uT = { value: new THREE.Color(o.termo ?? "#000000") }, uTT = { value: o.termo ? o.termoTyp : 0 };
   m.userData.bzKosz = { k: uK, l: uL, t: uT, tt: uTT };
   const maKolnierz = !!m.userData.uWzor; // materialStroju (kołnierz kolnierz3d w shaderze)
-  lancuch(m, "bzKosz11", (sh) => {
+  lancuch(m, "bzKosz12", (sh) => {
     Object.assign(sh.uniforms, malowanaOpaska(m));
     Object.assign(sh.uniforms, { uBzK: uK, uBzL: uL, uBzT: uT, uBzTT: uTT, uBzKR: uKR }, uR);
     // 2.1.18 (biały klin przy pasze): lamówka/cięcie rękawa tylko na wierzchołkach RĘKAWA (waga kości ramienia > 0,93; złącze z tułowiem ma 0,6–0,85) — tułów przy
@@ -232,7 +232,7 @@ if (vBzOpM.z > 0.5 && vBzOpM.y < 0.02) { float k = smoothstep(-0.55, -0.02, vBzO
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vBzOpM; varying vec2 vBzOpK; uniform float uOpStrona; uniform vec3 uOpO; uniform vec3 uOpX1; uniform vec3 uOpX2; uniform vec2 uOpC;\n" + GLSL_OPASKA_MASKA); sh.uniforms.uOpaska = uniformOpaski(m); // 2.1.18
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vBzOpM; varying vec2 vBzOpK; uniform sampler2D uOpTex; uniform float uOpStrona; varying vec3 vBzP; varying float vBzRam; varying float vBzRk; uniform float uBzK; uniform vec3 uBzL; uniform vec3 uBzT; uniform float uBzTT;\n${GLSL_RAMIE}${GLSL_RAMIE_K}${GLSL_SZYJA}`)
       .replace("#include <clipping_planes_fragment>", `#include <clipping_planes_fragment>
-float bzD = 1.0, bzOpU = atan(vBzOpK.y, vBzOpK.x) / 6.2831853 + 0.5, bzOpP = abs(bzOpU - 0.75) * 6.2831853; bool bzMal = uOpStrona * vBzP.x > 0.0 && vBzOpM.z > 0.5;
+float bzD = 1.0, bzOpU = atan(vBzOpK.y, vBzOpK.x) / 6.2831853 + 0.5, bzOpP = abs(bzOpU - 0.75) * 6.2831853; bool bzMal = uOpStrona * vBzP.x > 0.0 && vBzOpM.z > 0.5 && vBzOpM.y < 0.5; /* y — metry nad taśmą; doszyty długi rękaw nie ma atrybutu taśmy (domyślnie 0, 0, 0, 1) i dostawał pół barwy opaski na całej długości */
 if (!bzMal && vBzOpM.z > 0.5 && vBzOpM.x > 0.05 && vBzOpM.x < 0.78 && vBzOpM.y < 0.008 && vBzRam > 0.5) discard; // 2.2.0: rękaw pod opaską kapitana (x — położenie na szerokości taśmy, y — odległość od jej pierścienia) zasłania taśma — bez rysowania nie ma czym przebić nadruku z tyłu ręki; cięcie 2,5 mm pod górnym i 11 mm pod dolnym brzegiem taśmy, proste
 if (uBzK > 0.5 && vBzRk > 0.5) bzD = vBzRk - 1.0; // grafika 4K: odległość od brzegu z siatki (strojGladki4k) — bez cięcia na skos i bez zębów przy pasze
 else if (uBzK > 0.5 && abs(vBzP.x) > 0.2) { float rr, aa; float tt = bzRamieK(vBzP, rr, aa); if (rr < 0.11 && vBzRam > 0.93) { bzD = bzBrzegK(aa) - tt; if (bzD < 0.0) discard; } }`)
@@ -409,7 +409,7 @@ export function hakSpodenek(m: THREE.Material, lamowka: THREE.Color, nogawka = 0
     diffuseColor.rgb *= mix(0.6, 1.0, smoothstep(0.0, 0.0016, d));
   }
   if (!gl_FrontFacing) diffuseColor.rgb = mix(uBzLS * 0.36, diffuseColor.rgb * mix(0.72, 0.35, smoothstep(0.021, 0.032, d)), smoothstep(0.0075, 0.0088, d)); /* podwinięcie od środka z tej samej tkaniny i lamówki — ciemny spód dawał na brzegu nogawki szare ząbki */ }`)
-      .replace("#include <opaque_fragment>", "if (!gl_FrontFacing && vBzOdl < 0.0088) outgoingLight = totalDiffuse; // 2.2.0: lewa strona lamówki bez odblasku — świeciła jasnymi łatami\n#include <opaque_fragment>");
+      .replace("#include <opaque_fragment>", "if (!gl_FrontFacing && vBzOdl < 0.0088) outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse; // 2.2.0: lewa strona lamówki bez odblasku — świeciła jasnymi łatami\n#include <opaque_fragment>");
   });
 }
 

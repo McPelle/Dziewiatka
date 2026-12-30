@@ -883,6 +883,8 @@ export const ZALOZENIE_KLUBOW: Record<string, number> = {
   "Pasja Kleosin": 2012,
   "Jastrząb Knyszyn": 2015,
   "Jasion Jasionówka": 2009,
+  "KS Łomianki": 1993,
+  "Ekoball Stal Sanok": 1946,
   "Bocian Boćki": 2009,
   "Unia Ciechanowiec": 1947,
   "Iskra Narew": 1976,

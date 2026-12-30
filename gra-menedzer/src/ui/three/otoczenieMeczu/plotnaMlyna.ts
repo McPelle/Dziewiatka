@@ -16,7 +16,7 @@ export const losP = (z: number) => () => { z = (Math.imul(z ^ (z >>> 15), 224682
 export const ziarnoZ = (t: string) => { let h = 2166136261; for (const c of t) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 
 // ——— plan płócien (czysta logika, bez three — sprawdzana testem) ———
-export interface Plotno { f: Flaga; w: number; h: number; /** środek wzdłuż ściany [m] */ s: number; rzad: 0 | 1; styl: number; ziarno: number }
+export interface Plotno { f: Flaga; w: number; h: number; /** środek wzdłuż ściany [m] */ s: number; rzad: 0 | 1; /** drugi rząd: ile metrów pod górnym brzegiem ściany się zaczyna */ pod?: number; styl: number; ziarno: number }
 const CZCIONKI: (WygladFlagi["font"] | undefined)[] = [undefined, "gotyk", "pedzel", "skrypt", undefined, "pedzel"];
 const UKLADY: WygladFlagi["u"][] = ["obszycie", "gladka", "pasy_poziom", "pol_pion", "ramka", "ukos", "krzyz", "pasy_pion", "gladka", "szachownica"];
 /** Wygląd płótna: prawdziwa flaga ze źródeł zostaje, jaka jest; pozostałe dostają własne tło, krój i symbol (stałe dla klubu i napisu). */
@@ -31,21 +31,25 @@ export function wygladPlotna(f: Flaga, barwy: [string, string], ziarno: number):
 /** płótna z meczu reprezentacji (engine/flagiKadry): orzeł albo zwykła flaga kraju wśród płócien */ const meczKadry = (l: Flaga[]) => l.some((x) => x.wyglad?.godlo || x.wyglad?.hp === "F");
 const flagaKraju = (pr: number): Flaga => ({ tekst: "", typ: "klub", kolory: ["#ffffff", "#ffffff"], realna: true, wyglad: { u: "gladka", k: ["#ffffff"], st: "z", pr, hp: "F", sym: "herb" } });
 export function rozsunZgody(l: Flaga[]): Flaga[] { const zg = l.filter((f) => f.typ === "zgoda").slice(0, 3), w = l.filter((f) => f.typ !== "zgoda"); zg.forEach((f, i) => w.splice(Math.min(w.length, 2 + i * 5), 0, f)); return w; }
+/** Sąsiednie płótna zachodzą na siebie najwyżej tą częścią szerokości: napis i herb zaczynają się 3% od brzegu (ui/flagaRysunek), więc zakładka leży zawsze na pustym obszyciu. */
+export const ZAKLADKA = 0.015;
 /** Ściana płócien na odcinku `L` m. Mała scena (klasa A i B) — 1–3 płótna; duża — cała szerokość, miejscami drugi rząd. Żadne płótno się nie powtarza. */
-export function planPlocien(o: { flagi: Flaga[]; barwy: [string, string]; klub: string; miasto?: string; L: number; ziarno: number; drugiRzad: boolean }): Plotno[] {
+export function planPlocien(o: { flagi: Flaga[]; barwy: [string, string]; klub: string; miasto?: string; L: number; ziarno: number; drugiRzad: boolean; /** wysokość ściany od górnego brzegu płócien do murawy [m] */ sciana?: number }): Plotno[] {
   const { L } = o, r = losP(o.ziarno), wyn: Plotno[] = [], n0 = o.flagi.length, mala = n0 <= 7, lista = [...o.flagi];
   if (mala) lista.length = Math.min(n0, Math.max(1, Math.min(3, Math.round(n0 / 2))));
   const szer = (f: Flaga, h: number) => f.wyglad?.pr ? h * f.wyglad.pr : Math.max(2, Math.min(12, h * (1.5 + Math.max(3, f.tekst.length) * 0.4) * (0.85 + r() * 0.4))), pelna = n0 >= 10;
   const poloz = (f: Flaga, rzad: 0 | 1, s0: number): Plotno => { const z = ziarnoZ(f.tekst + f.kolory.join() + wyn.length) ^ o.ziarno, h = ((mala ? 0.85 : 1.15) + r() * (mala ? 0.1 : 0.4)) * (f.wyglad?.pr && f.wyglad.pr < 2.4 ? 1.3 : 1) /* prawie kwadratowe płótna są wyższe */ * (f.wyglad?.hp === "F" ? 0.55 + r() * 0.75 : 1) /* flagi kraju przywiezione przez kibiców: od ręcznika do kilkumetrowej */, f2 = wygladPlotna(f, o.barwy, z), w = Math.min(szer(f, h), L); return { f: f2, w, h, s: s0 + w / 2, rzad, styl: Math.floor(r() * 6), ziarno: z }; };
-  let s = 0, wyp = 0; const kraj = meczKadry(o.flagi);
+  let s = 0, wyp = 0, zakl = false; const kraj = meczKadry(o.flagi);
   const nast = (): Flaga | undefined => { if (lista.length) return lista.shift(); if (!pelna) return undefined; if (kraj) return flagaKraju([1.5, 1.5, 1.6, 1.8, 2, 2.4][Math.floor(r() * 6)]); /* mecz kadr: dalej zwykłe flagi kraju, bez płócien z wymyślonym wyglądem */
     // brakuje płócien z danych: same barwy, nazwa klubu, miasto — bez wymyślonych grup
     const t = wyp === 0 && !o.flagi.some((f) => f.tekst === o.klub.toUpperCase()) ? o.klub.toUpperCase() : wyp === 1 && o.miasto ? o.miasto.toUpperCase() : ""; wyp++; return { tekst: t, typ: "klub", kolory: wyp % 2 ? o.barwy : [o.barwy[1], o.barwy[0]] }; };
-  while (s < L - 0.6) { const f = nast(); if (!f) break; const p = poloz(f, 0, s); wyn.push(p); s += p.w + (f.wyglad?.hp === "F" ? 0.04 + r() * r() * 1.1 : pelna ? -0.03 - r() * r() * 0.35 : 0.25 + r() * 1.2); }
+  while (s < L - 0.6) { const f = nast(); if (!f) break; const p = poloz(f, 0, s), w0 = wyn[wyn.length - 1]?.w; if (zakl && w0) { const q = ZAKLADKA * Math.min(w0, p.w) * (0.4 + 0.6 * r()); p.s -= q; s -= q; } wyn.push(p); zakl = f.wyglad?.hp !== "F" && pelna; s += p.w + (f.wyglad?.hp === "F" ? 0.04 + r() * r() * 1.1 : zakl ? 0 : 0.25 + r() * 1.2); }
   // ściana wypełniona dokładnie: szerokości wspólnie dociągnięte do długości balustrady; mniejsza scena — pośrodku
   const kon = wyn.length ? wyn[wyn.length - 1].s + wyn[wyn.length - 1].w / 2 : 0;
   if (kon > L || pelna) { const q = L / kon; for (const p of wyn) { p.s *= q; p.w *= q; } } else for (const p of wyn) p.s += (L - kon) / 2;
-  if (o.drugiRzad && pelna) { let x = r() * 3; while (x < L - 3 && lista.length) { const p = poloz(lista.shift()!, 1, x); if (x + p.w > L) break; p.h *= 0.9; wyn.push(p); x += p.w + (r() < 0.45 ? 0.1 : 1.5 + r() * 5); } }
+  if (o.drugiRzad && pelna) { let x = r() * 3; while (x < L - 3 && lista.length) { const p = poloz(lista[0], 1, x); if (x + p.w > L) break; p.h *= 0.9;
+    /* zaczyna się pod najniższym brzegiem płócien wiszących nad nim i mieści się nad murawą; gdy nie ma miejsca — kawałek dalej */ const nad = wyn.filter((q) => !q.rzad && Math.abs(q.s - p.s) < (q.w + p.w) / 2).reduce((m, q) => Math.max(m, q.h), 1.24) + 0.08, wolne = (o.sciana ?? 2.6) - nad; if (wolne < p.h * 0.75) { x += 0.8; continue; }
+    if (p.h > wolne) { p.w *= wolne / p.h; p.h = wolne; p.s = x + p.w / 2; } p.pod = nad; lista.shift(); wyn.push(p); x += p.w + (r() < 0.45 ? 0.1 : 1.5 + r() * 5); } }
   return wyn;
 }
 /** Rozmiar flagi na kiju [szer., wys., długość kija]: od małej na metrowym kiju do kilkumetrowej. */
@@ -115,7 +119,7 @@ export function plotnaMlyna(cel: THREE.Object3D, o: OpcjePlocien, barierka?: Rza
   type Poz = { p: Pick<Plotno, "f" | "styl" | "ziarno">; w: number; h: number; rodzaj: "plotno" | "kij" | "haslo"; herb?: string; u?: [number, number, number, number]; ax?: number; ay?: number; aw?: number; ah?: number; /** las flag: obraz z innej flagi atlasu */ wzor?: Poz };
   const wsz: Poz[] = [], sciany: { r: Rzad; p: Plotno; q: Poz }[] = [], hasla: { r: Rzad; q: Poz; s: number }[] = [], kije: { m: Miejsce; q: Poz; kij: number; los: number }[] = [], dlugosc: number[] = [];
   for (const [rz, st, kto] of [[rm, o.dom, "dom"], [rg, o.gosc, "gosc"]] as const) { if (!rz || !st) continue; const L = rz.do - rz.od, z = ziarnoZ(o.ziarno + kto), r = losP(z); dlugosc.push(+L.toFixed(1));
-    const hs = st.flagi.filter((f) => f.typ === "haslo" && !f.wyglad?.st), plan = planPlocien({ flagi: rozsunZgody(st.flagi.filter((f) => f !== hs[0])), barwy: st.barwy, klub: st.klub, miasto: st.miasto, L, ziarno: z, drugiRzad: rz.podloga > 1.7 });
+    const hs = st.flagi.filter((f) => f.typ === "haslo" && !f.wyglad?.st), plan = planPlocien({ flagi: rozsunZgody(st.flagi.filter((f) => f !== hs[0])), barwy: st.barwy, klub: st.klub, miasto: st.miasto, L, ziarno: z, drugiRzad: rz.podloga > 1.7, sciana: rz.podloga + 1.02 - 0.12 });
     for (const p of o.las ? [] : plan) { const q: Poz = { p, w: p.w, h: p.h, rodzaj: "plotno", herb: p.f.wyglad?.godlo ? GODLO_RP_URI : kto === "dom" && o.dom.goscie?.flagi.has(p.f) ? o.dom.goscie.herb : st.herb }; wsz.push(q); sciany.push({ r: rz, p, q }); }
     if (hs[0] && L > 14 && !o.las) { const w = Math.min(L * 0.62, hs[0].tekst.length * 0.58 + 1.2), q: Poz = { p: { f: { ...hs[0], wyglad: { u: "gladka", k: [st.barwy[0], st.barwy[1]] } }, styl: 5, ziarno: z ^ 77 }, w, h: 1.25, rodzaj: "haslo" }; wsz.push(q); hasla.push({ r: rz, q, s: L / 2 + (r() - 0.5) * (L - w) * 0.5 }); }
     // flagi na kijach: trzymają je kibice od drugiego rzędu wzwyż, rozsunięci; największe pośrodku
@@ -149,7 +153,7 @@ export function plotnaMlyna(cel: THREE.Object3D, o: OpcjePlocien, barierka?: Rza
       pos.push(...pkt(r, s + kier * (u - 0.5) * q.w, Math.max(0.06, y), wys + 0.03 + fald)); lus[pos.length / 3 - 1] = u0 + u1; uv.push(u0 + (u1 - u0) * u, v1 + (v0 - v1) * v); ruch.push(f1, (0.2 + 0.8 * v) * 0.02 * napiecie * (haslo ? 2 : 1), haslo ? yG - q.h : 0, haslo ? 1 + (ziarno % 7) : 0); }
     for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const p = b + j * (nx + 1) + i; idx.push(p, p + nx + 1, p + 1, p + 1, p + nx + 1, p + nx + 2); }
     if (!haslo) for (let i = 0; i <= oczka; i++) { const x = s + kier * (i / oczka - 0.5) * (q.w - 0.12), n = pos.length / 3, y = yG - 0.05, dx = 0.03 * (l() - 0.5); for (const [a, h] of [[-0.009, 0], [0.009, 0], [-0.009, 0.16], [0.009, 0.16]]) { pos.push(...pkt(r, x + a + (h ? dx : 0), y + h, wys + 0.02)); uv.push(...BIALY); ruch.push(0, 0, 0, 0); } idx.push(n, n + 1, n + 2, n + 2, n + 1, n + 3); } };
-  for (const { r, p, q } of sciany) { const gora = r.podloga + 1.02; plotno(r, q, p.s, p.rzad ? Math.max(gora - 1.32, 0.3 + q.h) : gora - (p.ziarno % 5) * 0.012, (p.rzad ? 0 : 0.05) + (p.ziarno % 3) * 0.012, p.ziarno, 0); }
+  for (const { r, p, q } of sciany) { const gora = r.podloga + 1.02; plotno(r, q, p.s, p.rzad ? gora - (p.pod ?? 1.32) : gora - (p.ziarno % 5) * 0.012, (p.rzad ? 0 : 0.05) + (p.ziarno % 3) * 0.012, p.ziarno, 0); }
   for (const { r, q, s } of hasla) plotno(r, q, s, r.podloga + 1.06 + q.h, -0.1, q.p.ziarno, 1);
   // poręcz, do której wiążą sznurki
   for (const r of new Set(sciany.map((x) => x.r))) { const L = r.do - r.od, y = r.podloga + 1.1, n = pos.length / 3; for (const s of [0, L]) for (const [dy, dz] of [[0.025, 0.02], [-0.025, 0.02], [-0.025, -0.03], [0.025, -0.03]]) { pos.push(...pkt(r, s, y + dy, dz)); uv.push(...BIALY); ruch.push(0, 0, 0, 0); } for (let i = 0; i < 4; i++) { const a = n + i, b2 = n + ((i + 1) % 4); idx.push(a, b2, a + 4, a + 4, b2, b2 + 4); } }

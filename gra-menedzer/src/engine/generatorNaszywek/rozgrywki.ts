@@ -40,6 +40,11 @@ export function rozgrywkiMeczu(s: Pick<StanGry, "ligi" | "kluby" | "sezon">, mec
   const poziom = liga.poziom;
   const baza = { poziom, nazwaLigi: liga.nazwa, sezon: ROK(s), ...(zagr ? { krajKlubu: zagr } : {}) };
   const ligowe = (): Rozgrywki => ({ ...baza, rodzaj: "liga", nazwa: zagr ? liga.nazwa : nazwaLigi(liga.nazwa), organizator: zagr ? "klub" : poziom === 1 ? "Ekstraklasa S.A." : poziom <= 4 ? "PZPN" : "ZPN" });
+  // 2.2.0: mecz juniorów na żywo (karieraZawodnika/mecz.ts → m.juniorzy) — znak rozgrywek JUNIORSKICH, nie ligi seniorów klubu: Centralna
+  // Liga Juniorów — PZPN, ligi i puchary niższe — wojewódzki ZPN klubu (te same podziały co ligaJuniorow.organizatorLigiJun; CLJ nie ma własnego pliku znaku)
+  const jun = (o as { juniorzy?: { liga: string; puchar?: string } }).juniorzy;
+  if (jun && !zagr) { const clj = !jun.puchar && /^Centralna Liga Juniorów/.test(jun.liga);
+    return jun.puchar ? { ...baza, rodzaj: "pucharZPN", poziom: 6, nazwaLigi: jun.liga, nazwa: jun.puchar, organizator: "ZPN" } : { ...baza, rodzaj: "liga", poziom: clj ? 5 : 6, nazwaLigi: jun.liga, nazwa: jun.liga, organizator: clj ? "PZPN" : "ZPN" }; }
   // świat meczu reprezentacji („Obejrzyj” w 3D): kluby podmienione na kadry — rozgrywki z kontekstu (bez zmian w Mecz3D)
   const kr = kontekstReprezentacji(s);
   if (kr && !o.rodzaj) {

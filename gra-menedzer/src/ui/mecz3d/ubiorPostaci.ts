@@ -20,6 +20,7 @@ import { napisNaKoszulce } from "../../engine/napisKoszulki";
 import { krojNaKoszulce } from "../../engine/wygladDodatki";
 import { dzisiaj as dzisiajUrazu } from "../../engine/urazy";
 import { maskaZawodnika, ubiorZawodnika, type Ubior, type WarunkiUbioru } from "../../engine/generatorUbioru";
+import { wybraneStopyFP } from "../../engine/futsalPlaza/stroje";
 import { organizatorUbioru, warunkiUbioru, strojUbioru, opcjeModeluUbioru, warstwyPoUtworzeniu, nalozWierzch, zdejmijWierzch, opcjeSedziego3d, warstwySedziego, piasekNaPostaci, mokreSkarpety, opaskiStop3d, opatrunekNaGlowe } from "../ubior3d";
 import { koszulkaZapasowa3d } from "../three/pilkarzModel";
 import { kolorTasmyNumeru } from "../../engine/generatorUbioru";
@@ -181,6 +182,7 @@ export function opcjePostaciMeczu(k: KontekstPostaci): OpcjePostaci | undefined 
   const o = { ...(opcjeModeluUbioru(ub) as OpcjePostaci & { nazwisko?: string }), ...nadrukMeczowy(k, pamiecMeczu(k)) } as OpcjePostaci & { nazwisko?: string };
   // rozgrywki bez nazwisk na koszulkach (ub.nadruki.nazwiska = false): pusty napis — scena bierze kartotekę tylko przy braku wartości (??)
   if (ub.nadruki && !ub.nadruki.nazwiska) o.nazwisko = "";
+  const hp = k.hala ? wybraneStopyFP(k.s as never, k.id, "futsal") : undefined; if (hp) Object.assign(o, { buty: hp.buty, butyAkcent: hp.butyAkcent, butyWzor: undefined, podeszwaFP: hp.korki }); // H49: buty halowe wybrane przez gracza (na plaży i tak boso)
   const pk = projektKompletu(k); if (pk) o.projekt = pk.pt; // scena 11 × 11 nie podaje projektu (tylko hala) — nasz zostaje
   return o;
 }
@@ -273,7 +275,7 @@ export function zarejestrujUbiorPostaci(): void {
     const pmK = pamiec.get(k.m), pk = pmK?.projekty.get(kluczProjektu(k, pmK));
     if (pk && p.rig?.stroj) wlaczRekawy(p.rig.stroj.kosz, pk.rekawy, pk.pt.gotowe, { poz: "vPozM", kotwica: "diffuseColor.rgb = mix(cT, cP, przod);" });
     // 2.2.0: plaża (postać boso) — piasek na nogach i stroju od pierwszej minuty (rozgrzewka), dalej rośnie z minutami (hak zdarzeń)
-    if (k.hala && p.rig?.korzen.userData.boso) { const pm = pamiecMeczu(k); (pm.plaza ??= new Set()).add(p); piasekNaPostaci(p.rig, iloscPiasku(k.m)); opaskiStop3d(p.rig, { id: k.id, dna: k.zawodnik?.dna }); }
+    if (k.hala && p.rig?.korzen.userData.boso) { const pm = pamiecMeczu(k); (pm.plaza ??= new Set()).add(p); piasekNaPostaci(p.rig, iloscPiasku(k.m)); opaskiStop3d(p.rig, { id: k.id, dna: k.zawodnik?.dna, wybor: wybraneStopyFP(k.s as never, k.id, "plaza")?.opaski }); }
     if (p.rig?.stroj) kompletPostaci(p, k);
     if (!k.hala && p.rig?.stroj) { const pm = pamiecMeczu(k); pm.postacie.add(p); stanyMeczow.set(k.m, k.s); stanStrojowMeczu(k.m, k.s, pm, p); potMeczu(k.m, pm); }
     if (!k.hala && p.rig) { const pm = pamiecMeczu(k); pm.wyjscie.set(p, k); if (pm.wBluzach) bluzaWyjscia(p, k, pm); } // postać zbudowana w trakcie wyjścia — też w bluzie

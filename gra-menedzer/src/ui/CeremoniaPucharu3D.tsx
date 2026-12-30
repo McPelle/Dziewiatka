@@ -13,6 +13,10 @@ import { stadionNeutralny } from "../engine/generatorPucharow/stadionFinalu";
 import { kity } from "./strojeDane";
 import { lekkaGrafika } from "./three/Stadion3DWidok";
 import { swiatla, uproscMaterialy, zbudujStadion } from "./three/stadion3d";
+import { opaskaKapitana3D, opaskaKlubowa } from "./three/wyglad3d2110";
+import { opaskaSceny } from "./naszywkiObraz";
+import { kolorRekawaProjektu } from "./three/wzorStroju";
+import { kompletSceny } from "./ubior3d";
 import { animuj, minka, stworzPostac, wyglad3D, type Postac } from "./three/zawodnik3d";
 import { ladujZasobyOtoczenia, medal, trofeum } from "./three/zasobyBlender";
 import { reakcjaTrybun, startDzwieku } from "./three/dzwiek";
@@ -109,7 +113,10 @@ export function CeremoniaPucharu3D({ s, zwyciezca, finalista, rodzaj, wynik, onZ
         const kit = kity(k).pole[0]; const ids = sklad(s, k, ile); const strona = kod === "F" ? -1 : 1;
         ids.forEach((id, i) => {
           const z = s.zawodnicy[id]!;
-          const p = stworzPostac({ ...wyglad3D(z, { poziom: k.poziom }), twarz: !lekka, koszulka: kit.baza, dodatek: kit.dodatek, wzor: kit.wzor, spodenki: kit.dodatek, getry: kit.baza, nr: z.numer, nazwisko: z.nazwisko, seed: i * 31 + (kod === "Z" ? 3 : 17), model: !lekka, lekka });
+          const ks = kompletSceny(z, kit, { poziom: k.poziom });
+          const p = stworzPostac({ ...wyglad3D(z, { poziom: k.poziom }), ...ks.opcje, twarz: !lekka, koszulka: kit.baza, dodatek: kit.dodatek, wzor: kit.wzor, spodenki: kit.spodenki ?? kit.dodatek, getry: kit.getry ?? kit.baza, nr: z.numer, nazwisko: z.nazwisko, seed: i * 31 + (kod === "Z" ? 3 : 17), model: !lekka, lekka });
+          ks.warstwy(p.rig);
+          if (i === ids.length - 1 && p.rig) try { opaskaKapitana3D(p.rig, opaskaKlubowa(kit, { id: k.id, nazwa: k.nazwa }, opaskaSceny(s, k.id, "STS Puchar Polski — Finał" as never)), lekka, kolorRekawaProjektu({ wzor: kit.wzor ?? "jednolity", baza: kit.baza, dodatek: kit.dodatek ?? kit.baza })); } catch { /* model bez rig */ } // 2.2.0: kapitan (odbiera puchar ostatni) w opasce
           const holder = new THREE.Group(); holder.add(p.g); scena.add(holder);
           const start = new THREE.Vector3(strona * (4 + i * 0.75), 0, 1.5 + (i % 2) * 0.9);
           const meta = new THREE.Vector3(strona * (1.2 + (i % 8) * 0.42), H_PODEST, -6.6 + Math.floor(i / 8) * 0.9 - 0.4);
