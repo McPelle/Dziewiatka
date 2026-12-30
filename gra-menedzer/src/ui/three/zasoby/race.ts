@@ -71,7 +71,7 @@ void main() {
   if (dot(l, l) > 1.0) discard;
   float c = cos(vRot), s = sin(vRot); vec2 r = mat2(c, s, -s, c) * l;
   vec2 uv = (r * 0.5 + 0.5 + vec2(mod(vKsz, 2.0), floor(vKsz / 2.0))) * 0.5;
-  float a = texture2D(uAtlas, uv).a * smoothstep(0.0, 0.1, vW) * (1.0 - smoothstep(0.35, 1.0, vW)) * uKrycie;
+  float a = min(0.82, pow(texture2D(uAtlas, uv).a, 0.75) * 1.55) * smoothstep(0.0, 0.1, vW) * (1.0 - smoothstep(0.4, 1.0, vW)) * uKrycie; // gęsty kłąb: na tle pełnej trybuny rzadki dym znikał
   if (a < 0.004) discard;
   // przy racach różowawy, wyżej jasnoszary (zdjęcia: kibice.net 1257, 1186, 1221; wcześniej ciemny dym ginął na tle trybuny); od dołu łuna płomienia
   vec3 kol = mix(vec3(0.5, 0.42, 0.42), vec3(0.74, 0.71, 0.73), smoothstep(0.05, 0.6, vW)) * mix(1.0, 0.5, uNoc);
