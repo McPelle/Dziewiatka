@@ -41,7 +41,7 @@ import type { Obrys } from "../zasoby/naTrybunie";
 import { krokMapySkory } from "../postac4k/skora4k";
 import { akredytacjaMediowSluzb, akredytacjaOsoby, nosiAkredytacje, type Akredytacja, type RolaAkredytacji } from "../../../engine/generatorUbioru/akredytacje";
 import type { OprawaStadionu3D } from "../oprawaStadionu3d";
-import { planSprzetuRealizacji } from "../sprzetRealizacji3d";
+import { planSprzetuRealizacji, ZA_KAMERA } from "../sprzetRealizacji3d";
 
 type Sd = "dom" | "gosc";
 /** 2.1.26 [stroje]: komplet rezerwowego na ławce — ten sam komplet z doboru co zawodnik tej drużyny na boisku (wzór z danych klubu:
@@ -104,7 +104,7 @@ export function daneMeczu(k: KontekstOtoczenia) {
 export type DaneMeczu = NonNullable<ReturnType<typeof daneMeczu>>;
 
 export interface LudzieOtoczenia {
-  klatka: (dt: number, kam: THREE.Vector3, /** 2.1.26: kamera sceny (fov — plan szczegółu postaci) */ kamera?: THREE.Camera) => void;
+  klatka: (dt: number, kam: THREE.Vector3, /** 2.1.26: kamera sceny (fov — plan szczegółu postaci) */ kamera?: THREE.Camera, /** miejsce piłki: kamery TV obracają się za grą */ pilka?: THREE.Vector3) => void;
   /** studio / tester: rozgrzewka rezerwowych od razu */ wymusRozgrzewke: () => void;
   /** kordon przy incydencie / zadymie: policja przed sektorem gości, stewardzi przed trybuną gospodarzy; null — powrót na miejsca */
   kordon: (cel: THREE.Vector3 | null, dt: number) => void;
@@ -249,7 +249,7 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
   for (const sx of [-1, 1]) for (let i = 0; i < otoP.foto.naBramke; i++) {
     const fr = sx === -1 && i === 0 ? osobaSwiata(s, m.dom.klubId, "fotoreporter", 0) : undefined, id = fr?.id ?? `foto-${idM}-${sx}-${i}`;
     const wF = { ...wOs, amator: otoP.foto.amator || !otoP.foto.napis } as WarunkiOsoby;
-    const z = (i % 2 ? 1 : -1) * (6 + Math.floor(i / 2) * 5.5); // drugi za stojakiem z piłkami (z = 9)
+    const z = (i % 2 ? 1 : -1) * (6 + Math.floor(i / 2) * 10.5); // drugi za stojakiem z piłkami (z = 9) i za kamerą telewizyjną (z ≈ 12)
     // zawodowy fotoreporter siedzi na stołku za linią końcową z teleobiektywem na monopodzie (sceneria3d: stanowiskoFotoreportera);
     // amator (działacz z telefonem) stoi z telefonem w dłoni
     const zaw = !otoP.foto.amator, st = rodzajStanowiska(i + (sx > 0 ? 2 : 0), Math.floor(haszOsoby(idM) * 4096)), skret = ((haszOsoby(`${id}|skret`) - 0.5) * 0.5); // każdy celuje trochę gdzie indziej
@@ -259,12 +259,14 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
   }
   // sesja 7 (26.12): operatorzy kamer — za każdą kamerą na statywie stoi człowiek (sprzęt: ubiorStadionuMeczu → ten sam plan
   // planSprzetuRealizacji z liczbą kamer szczebla; dotąd statywy przy boisku stały puste). Kamera patrzy lokalnie ku −z, operator
-  // 0,6 m za nią (lokalne +z), twarzą w stronę obiektywu; na rusztowaniu streamu — na pomoście.
+  // ok. 1 m za nią (lokalne +z), twarzą w stronę obiektywu; na rusztowaniu streamu — na pomoście.
+  // Kamera obraca się za piłką, operator trzyma drążki, patrzy w wizjer i przestawia się razem z nią; trzy sposoby pracy (MODEL).
+  const operatorzy: { os: Osoba; x: number; z: number; rotY: number; kat: number; nr: number; i: number }[] = [];
   try { // także mecz bez widzów (kara) — realizacja i tak jest
     planSprzetuRealizacji(d.kamery, DL, SZ).kamery.forEach((kq, i) => {
       const id = `operator-${idM}-${i}`, sn = Math.sin(kq.rotY), cs = Math.cos(kq.rotY), y = kq.rodzaj === "rusztowanie" ? kq.y + 0.05 : 0;
-      dodaj({ x: kq.x + sn * 0.62, z: kq.z + cs * 0.62, ry: kq.rotY + Math.PI, ...(y ? { y } : {}), ...kolUbioru("operator", id, wOs) },
-        () => postacOsoby("operator", id, wOs, { dna: dnaTla("dziennikarz", idM, 400 + i), seed: 1500 + i * 5, lekka: lekki, lod: 2 } as never, false));
+      const os = dodaj({ x: kq.x + sn * ZA_KAMERA, z: kq.z + cs * ZA_KAMERA, ry: kq.rotY + Math.PI, ...(y ? { y } : {}), ...kolUbioru("operator", id, wOs) },
+        () => postacOsoby("operator", id, wOs, { dna: dnaTla("dziennikarz", idM, 400 + i), seed: 1500 + i * 5, lekka: lekki, lod: 2 } as never, false)); operatorzy.push({ os, x: kq.x, z: kq.z, rotY: kq.rotY, kat: kq.rotY, nr: (i + Math.floor(haszOsoby(idM) * 97)) % 3, i });
     });
   } catch { /* bez operatorów */ }
   const barwyDom = [kit("dom").baza, kit("dom").dodatek] as [string, string];
@@ -304,6 +306,11 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
   if (!lekki && (otoP.podajacy.stojaki || otoP.rozgrzewka.trener)) pelne.add(rekwizytyPrzyBoisku(otoP, DL, SZ, pogoda === "snieg" ? "#ff7a1a" : "#f2f2f2"));
 
   // —— animacja postaci: poza ustawiana po kolei kilku postaciom na klatkę (zgromadzony czas); mikser rusza przy rysowaniu ——
+  let obrocKam: ((i: number, kat: number) => void) | undefined;
+  /** operator: 0 — obie dłonie na drążkach, 1 — prawa na drążku, lewa przy obiektywie (ostrość), 2 — lewa na drążku, prawa przy słuchawkach interkomu */
+  const rekiOperatora = (p: Postac, nr: number) => { const P0: [number, number, number] = [-0.12, -0.92, 0.32], P1: [number, number, number] = [0.12, 0.3, 1];
+    if (nr === 2) gestZgiety(p, 0, [-0.65, -0.35, 0.35], [0.45, 0.95, -0.15]); else gestZgiety(p, 0, P0, P1);
+    if (nr === 1) gestZgiety(p, 1, [0.2, -0.35, 0.9], [-0.1, 0.3, 1]); else gestZgiety(p, 1, [-P0[0], P0[1], P0[2]], [-P1[0], P1[1], P1[2]]); };
   /** fotoreporter: prawa dłoń na gripie aparatu, lewa pod obiektywem (gesty sceny trwają do następnej pozy — po każdym animuj) */
   const rekiFoto = (o: Osoba) => { if (o.foto && o.p) rekiFotoreportera(o.p); };
   /** jedna postać z kolejki: model, poza startowa, w miejsce sylwetki (pokazOsobe) */
@@ -340,7 +347,7 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
   for (const o of lawka) if (o.blizniak) pokazOsobe(o.blizniak); // bliźniacy rozgrzewki ukryci do startu
   let czasR = 0, rozgrzewkaStart = false, rozgWymus = false;
   return {
-    klatka(dt, kam, kamera) {
+    klatka(dt, kam, kamera, pilka) {
       klatkaNr++;
       // rezerwowy wszedł na boisko — znika z ławki (scena ma go już wśród zawodników)
       if (klatkaNr % 30 === 0) for (const o of lawka) { const w = naLawce(o) && !o.rozgrzewa; if (w !== o.widoczna) { o.widoczna = w; pokazOsobe(o); }
@@ -370,6 +377,9 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
       if (tabO) { tabT -= dt; const p = tabO.p; tabR.obj.visible = tabT > 0; if (p?.g.visible) { p.poza = tabT > 0 ? "trzymaSzal" : "stoi"; p.pozaT = 0.2; animuj(p, 0, dt); } if (tabT <= 0) tabO = undefined; } // tabliczka nad głową
       for (const o of postacie) if (o.bebni && o.p!.g.visible) { const uT = uniformyTlumu(), fT = 6.28318 * uT.uTakt.value * uT.uCzas.value /* ten sam takt co skoki i klaskanie młyna */, a = Math.max(0, Math.sin(fT)), b = Math.max(0, -Math.sin(fT)); gestZgiety(o.p!, 0, [-0.35, -0.75, 0.45], [0.35, 0.1 + a * 0.7, 0.9]); gestZgiety(o.p!, 1, [0.35, -0.75, 0.45], [-0.35, 0.1 + b * 0.7, 0.9]); }
       for (const o of fotoreporterzy) if (o.p!.g.visible) rekiFotoreportera(o.p!); // gest trwa jedną klatkę
+      if (operatorzy.length) { obrocKam ??= k.scena.getObjectByName("sprzetRealizacji")?.userData.obrocKamere as typeof obrocKam;
+        for (const o of operatorzy) { if (pilka) { const cel = Math.atan2(o.x - pilka.x, o.z - pilka.z); let r = cel - o.rotY; r = Math.atan2(Math.sin(r), Math.cos(r)); r = o.rotY + Math.max(-1.05, Math.min(1.05, r)) - o.kat; if (Math.abs(r) > 0.004) { o.kat += Math.max(-1.1 * dt, Math.min(1.1 * dt, r * Math.min(1, dt * 3))); obrocKam?.(o.i, o.kat); } } // obiektyw ku −z; najwyżej 60° od ustawienia, płynnie
+          const p = o.os.p; if (!p?.g.visible) continue; p.g.position.x = o.x + Math.sin(o.kat) * ZA_KAMERA; p.g.position.z = o.z + Math.cos(o.kat) * ZA_KAMERA; p.g.rotation.y = o.kat + Math.PI; rekiOperatora(p, o.nr); } }
       sylw.odswiez();
     },
     doZbudowania: () => kolejkaPostaci.length,
