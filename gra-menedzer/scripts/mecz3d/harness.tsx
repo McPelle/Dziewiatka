@@ -1,5 +1,6 @@
 // Harness zrzutów nowego meczu 3D (sesja 4): prawdziwy komponent MeczGrany3D na świecie gry (Ekstraklasa), bez reszty aplikacji.
 // #hash: profil=iphone17promax|slaby|komputer, tempo=N, noc=1, minuta=M (szybka symulacja do minuty M przed startem sceny).
+import { kulturaTrybun } from "../../src/engine/flagi";
 import React from "react";
 import { createRoot } from "react-dom/client";
 import { nowaGra, PAUZA } from "../../src/engine/swiat";
@@ -60,6 +61,7 @@ sledzZawodnika(m, ster, "zawodnik", true);
 { const kd = s.kluby[para[0]], kg = s.kluby[para[1]], sg = sektorGosci(s, kd, false); const g = sg.zamkniety ? 0 : Math.min(sg.miejsca, Math.round(sg.miejsca * (0.35 + kg.renoma * 0.5)));
   if (g > 0 && !(q.get("widzowie") === "0")) m.sektorGosci = g; }
 if (q.get("puchar")) m.puchar = { ...(m.puchar ?? {}), nazwa: q.get("puchar")! } as any; // #puchar=Liga Europy — oprawa UEFA (akredytacje)
+m.kultura ??= { dom: kulturaTrybun(s, s.kluby[m.dom.klubId]), gosc: kulturaTrybun(s, s.kluby[m.gosc.klubId]) }; // jak w grze (MeczNaZywo) — bez tego trybuny bez flag
 (window as any).__mecz = { s, m };
 // stroje jak w grze (MeczNaZywo / PowtorkaSkrotu3D): dobór wg uchwały PZPN (bez kolizji barw, bramkarz kontrastuje) + komplet sędziów
 const stroje = zKompletemSedziow(dobierzStroje(s.kluby[para[0]], s.kluby[para[1]], para[0] === s.mojKlub ? "dom" : "gosc"), s.ligi[m.poziom - 1]?.nazwa ?? "", m.poziom);

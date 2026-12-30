@@ -16,7 +16,7 @@ wymagaj() { [ "$(cat "$WYD/$1.stan" 2>/dev/null)" = ok ] || blad "najpierw zielo
 stan() { echo "$2" > "$WYD/$1.stan"; }
 # odcisk zbudowanej strony: testowana = publikowana
 odcisk() { (cd "$S" && find . -type f -print0 | sort -z | xargs -0 sha1sum | sha1sum | cut -c1-40); }
-krok() { local n=$1 t k; shift; t=$(date +%s); "$@" > "$WYD/$n.log" 2>&1; k=$?; echo "$([ $k = 0 ] && echo OK || echo BŁĄD) $n ($(( $(date +%s)-t )) s)" | tee -a "$WYD/WYNIK.txt"; [ $k = 0 ] || ZLE=1; }
+krok() { local n=$1 t k; shift; [ "${WZNOW:-0}" = 1 ] && [ "$(awk -v n="$n" '$2==n{r=$1} END{print r}' "$WYD/WYNIK.txt" 2>/dev/null)" = OK ] && { echo "OK $n (zielony z tego samego commita)"; return; }; t=$(date +%s); "$@" > "$WYD/$n.log" 2>&1; k=$?; echo "$([ $k = 0 ] && echo OK || echo BŁĄD) $n ($(( $(date +%s)-t )) s)" | tee -a "$WYD/WYNIK.txt"; [ $k = 0 ] || ZLE=1; }
 ZLE=0
 case "$ETAP" in
 buduj)
@@ -26,7 +26,8 @@ buduj)
   krok strona node scripts/build-strona.mjs "$D" ../strona; [ $ZLE = 0 ] || exit 1
   krok start node scripts/wydanie/start.mjs ../strona; [ $ZLE = 0 ] || exit 1
   odcisk > "$WYD/odcisk"; stan buduj ok; tail -1 "$WYD/start.log";;
-testy)
+testy) # „testy --wznow” kończy przerwany przebieg tego samego commita i tej samej strony; zielonych kroków nie powtarza
+  [ "${1:-}" = --wznow ] && export WZNOW=1
   czyste; wymagaj buduj; [ "$(odcisk)" = "$(cat "$WYD/odcisk")" ] || blad "strona zmieniła się po budowie"; stan testy nie
   krok straznik npx tsx scripts/straznik/sprawdz.ts --cicho --pelny; [ $ZLE = 0 ] || exit 1   # strażnik pierwszy
   # testy silnika równolegle; testy w przeglądarce potem po kolei (razem dławią się i dają fałszywe błędy)

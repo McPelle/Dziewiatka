@@ -81,7 +81,7 @@ function ludzie(s: StanGry): Czlowiek[] {
   return [...out.values()];
 }
 
-const odcisk = (o: OsobaTwarzy) => { const p = parametryTwarzy(o); return { p, h: JSON.stringify(p) + "§" + kluczPortretu(o) }; };
+const odcisk = (o: OsobaTwarzy) => { const p = parametryTwarzy(o); return { p, h: JSON.stringify({ ...p, markaOpaski: null }) /* logo na opasce idzie za umową na buty — nowa umowa w trakcie sezonu to nie inna twarz */ + "§" + kluczPortretu(o).replace(/\|mo[^|]*/, "") }; };
 const rgbL = (c: readonly number[]) => c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11;
 const hexL = (h: string) => { const n = parseInt(h.slice(1), 16); return rgbL([((n >>> 16) & 255) / 255, ((n >>> 8) & 255) / 255, (n & 255) / 255]); };
 
@@ -130,10 +130,10 @@ for (const sw of SWIATY) {
         if (st) {
           porownan++;
           if (st.wiek === wiekEf && st.rola === c.osoba.rola && st.kraj === c.osoba.kraj) {
-            if (st.h !== h) { zmianBezPowodu++; if (zmianBezPowodu <= 5) { const rozne = Object.keys(p).filter((k) => JSON.stringify((p as unknown as Record<string, unknown>)[k]) !== JSON.stringify((st.p as unknown as Record<string, unknown>)[k])); blad(`${lg.nazwa}: ${c.osoba.seed} — inna twarz w dniu ${d} bez zmiany wieku/roli/kraju (${rozne.slice(0, 4).join(", ") || "klucz portretu"}; ${c.zrodlo ?? ""}${c.realny ? ", realny" : ""})`); } }
+            if (st.h !== h) { zmianBezPowodu++; if (zmianBezPowodu <= 5) { const rozne = Object.keys(p).filter((k) => JSON.stringify((p as unknown as Record<string, unknown>)[k]) !== JSON.stringify((st.p as unknown as Record<string, unknown>)[k])); blad(`${lg.nazwa}: ${c.osoba.seed} — inna twarz w dniu ${d} bez zmiany wieku/roli/kraju (${rozne.slice(0, 4).join(", ") || `klucz portretu: ${st.h.split("§")[1].slice(0, 300)} → ${h.split("§")[1].slice(0, 300)}`}; ${c.zrodlo ?? ""}${c.realny ? ", realny" : ""})`); } }
           } else if (st.wiek !== wiekEf) {
             urodzin++;
-            const dk = Math.max(...KSZTALT.map((m) => Math.abs((st.p.morfy[m] ?? 0) - (p.morfy[m] ?? 0))));
+            const dk = Math.max(...KSZTALT.filter((m) => !(m === "nos_garb" && p.blizna === 3 && st.p.blizna !== 3)) /* złamany nos z kariery (historia urazów) ma zmienić garb nosa */.map((m) => Math.abs((st.p.morfy[m] ?? 0) - (p.morfy[m] ?? 0))));
             maxKsztalt = Math.max(maxKsztalt, dk);
             // zmiana kraju (np. zmiana obywatelstwa/federacji) albo roli w tym samym dniu to uzasadniona zmiana karnacji i rysów — nie „skok”
             if (dk > 0.25 && Math.abs(wiekEf - (st.wiek ?? 0)) <= 1 && st.kraj === c.osoba.kraj && st.rola === c.osoba.rola) blad(`${lg.nazwa}: ${c.osoba.seed} — skok kształtu twarzy ${dk.toFixed(2)} po urodzinach (${st.wiek}→${c.osoba.wiek}, ${st.kraj}/${st.rola}→${c.osoba.kraj}/${c.osoba.rola}; ${c.zrodlo ?? ""}${c.realny ? ", realny" : ""}; ${Object.keys(p).filter((k) => JSON.stringify((p as unknown as Record<string, unknown>)[k]) !== JSON.stringify((st.p as unknown as Record<string, unknown>)[k])).slice(0, 6).join(", ")})`);

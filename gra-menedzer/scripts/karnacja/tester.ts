@@ -96,7 +96,7 @@ for (const poz of POZIOMY) {
   const koniec = ludzie(s);
   let zmianDna = 0, zmianSkory = 0, wspolnych = 0;
   for (const z of Object.values(s.zawodnicy)) if (dnaStart.has(z.id) && dnaStart.get(z.id) != null && dnaStart.get(z.id) !== z.dna) zmianDna++;
-  for (const c of koniec) { const a = skoraStart.get(c.klucz); if (a == null) continue; wspolnych++; if (a !== skora(c.osoba)) zmianSkory++; }
+  for (const c of koniec) { const a = skoraStart.get(c.klucz); if (a == null) continue; wspolnych++; if (a !== skora(c.osoba)) { zmianSkory++; console.log(`  · ${c.klucz}: ${a} → ${skora(c.osoba)}  ${JSON.stringify(c.osoba).slice(0, 260)}`); } }
   console.log(`\n── ${lg.nazwa} (poziom ${poz}): ludzi na starcie ${start.length}, po ${DNI} dniach ${koniec.length} (${((performance.now() - t0) / 1000).toFixed(0)} s); wspólnych ${wspolnych}, zmian karnacji ${zmianSkory}, zmian DNA zawodników ${zmianDna}`);
   if (zmianSkory) blad(`${lg.nazwa}: ${zmianSkory} osób zmieniło karnację między dniami`);
   if (zmianDna) blad(`${lg.nazwa}: ${zmianDna} zawodników zmieniło DNA między dniami`);

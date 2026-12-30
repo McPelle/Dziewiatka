@@ -7,6 +7,7 @@ import type { MeczLive } from "../../../engine/meczNaZywo";
 import type { Flaga } from "../../../engine/flagi";
 import { tekstZAliasami } from "../../../data/aliasyNazwKlubow";
 import { rysujFlage, proporcjaFlagi, naFontyFlag, naHerbFlagi } from "../../flagaRysunek";
+import { plotnaBarierki, plotnaMlyna, type OpcjePlocien, type PlotnaMeczu } from "./plotnaMlyna";
 import { czytelnaZObuStron, type Obrys } from "../zasoby/naTrybunie";
 
 /** Flaga kibiców: płótno w proporcji flagi (płot 4:1, transparent 6:1, sektorówka / flaga na kiju 1,5:1), falująca na wietrze
@@ -38,6 +39,7 @@ export interface OpcjeOflagowania {
   m: Pick<MeczLive, "kultura" | "wsparcie">; DL: number; SZ: number; uFlagi: { value: number };
   herbDom?: string; herbGosc?: string; /** młyn gospodarzy (obrys trybuny) */ obrysMlyna: () => Obrys | undefined; sektorGosci: boolean;
   /** limit (telefon, profil lekki): flag na płocie i barierce gospodarzy / flag na kijach w młynie; brak = jak w Mecz3D */ maks?: { plot?: number; kije?: number };
+  /** 2.2.0: młyn i klatka gości z ciągłą ścianą płócien i ludźmi przy kijach (plotnaMlyna); brak albo bez tłumu — dawne oflagowanie barierki */ plotna?: Omit<OpcjePlocien, "dom" | "gosc" | "uCzas" | "DL" | "SZ"> & { barwyDom: [string, string]; barwyGosc: [string, string]; klubDom: string; klubGosc: string; miastoDom?: string; miastoGosc?: string }; naPlotna?: (p: PlotnaMeczu) => void;
 }
 
 /** Oflagowanie trybun: flagi dzielnic, fanklubów i grup — gospodarze za bramką i wzdłuż trybuny głównej, goście na płocie klatki;
@@ -47,6 +49,11 @@ export function oflagujTrybuny(cel: THREE.Object3D, o: OpcjeOflagowania): THREE.
   const add = (x: THREE.Object3D) => { cel.add(x); dodane.push(x); };
   const flagaMesh = (tekst: string, k1: string, k2: string, w: number, druga?: [string, string], f?: Flaga, herbUri?: string) => flagaKibicow(uFlagi, tekst, k1, k2, w, druga, f, herbUri);
   if (!m.kultura) return dodane;
+  if (o.plotna) { const q = o.plotna, zg = (l: { nazwa: string; kolory: [string, string] }[] | undefined): Flaga[] => (l ?? []).map((w) => ({ tekst: w.nazwa.toUpperCase(), typ: "zgoda", kolory: w.kolory })), wg = (t: (f: Flaga) => boolean, l: Flaga[]) => [...l.filter(t), ...l.filter((f) => !t(f))];
+    const pm = plotnaMlyna(cel, { stadion: q.stadion, lekki: q.lekki, ziarno: q.ziarno, DL, SZ, uCzas: uFlagi, dom: { flagi: [...m.kultura.dom.flagi.slice(0, 3), ...zg(m.wsparcie?.dom as never), ...m.kultura.dom.flagi.slice(3)], barwy: q.barwyDom, klub: q.klubDom, miasto: q.miastoDom, herb: herbDom }, gosc: sektorGosci ? { flagi: [...wg((f) => f.typ === "ekipa", m.kultura.gosc.flagi), ...zg(m.wsparcie?.gosc as never)], barwy: q.barwyGosc, klub: q.klubGosc, miasto: q.miastoGosc, herb: herbGosc } : undefined });
+    if (pm) { dodane.push(...pm.obiekty); o.naPlotna?.(pm); return dodane; } }
+  // mały obiekt bez młyna (klasa A i B): 1–3 płótna zawieszone na barierce boiska od strony widzów, wiązane do rury (1,05 m)
+  if (o.plotna && m.kultura.dom.flagi.length <= 9) { const q = o.plotna, pm = plotnaBarierki(cel, { stadion: q.stadion, lekki: q.lekki, ziarno: q.ziarno, DL, SZ, uCzas: uFlagi, dom: { flagi: m.kultura.dom.flagi, barwy: q.barwyDom, klub: q.klubDom, herb: herbDom } }); if (pm) { dodane.push(...pm.obiekty); o.naPlotna?.(pm); return dodane; } }
   const fd = o.maks?.plot != null ? m.kultura.dom.flagi.slice(0, o.maks.plot) : m.kultura.dom.flagi;
   // płot młyna za bramką (2 rzędy po 15) + barierka trybuny głównej (2 rzędy po 20)
   fd.forEach((f, i) => {
