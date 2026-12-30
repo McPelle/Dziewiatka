@@ -24,6 +24,7 @@ import { PAS_NOGI, PAS_RAK, SZORSTKOSC_SKORY, sredniaTekstury, sredniaTeksturySk
 import { wzorZPolem } from "./numerPlecow";
 import { szczegolyStrojuLod } from "./strojDaleki3d";
 import { celBioder, plaskoNaBiodrze } from "./receNaBiodrach";
+import { receOdStroju } from "./receOdStroju"; // 2.2.0 (KB5): ręce poza strojem w każdej pozie
 import { RZUT } from "./wzorStroju";
 import { uriLogo } from "../logoSponsora"; // 1.6.3: znak partnera technicznego na koszulce sędziego
 import type { SponsorzyStroju } from "../sponsorzyStroju";
@@ -463,6 +464,7 @@ export function klatkaRig(r: Rig, cam?: THREE.Camera) {
   const t0 = performance.now(), n0 = statRigow.n;
   klatkaRigW(r, cam);
   if (statRigow.n !== n0 && r.dlonie) { const t1 = performance.now(); ulozDlonie(r, r.dlonie); statDloni.ms += performance.now() - t1; statDloni.n++; } // G39: po mikserze, przed hakiem sceny
+  if (statRigow.n !== n0) receOdStroju(r); // 2.2.0 (KB5): dłonie i przedramiona poza strojem w każdej pozie
   if (statRigow.n !== n0) r.poMikserze?.(r); // tylko gdy mikser przeliczył pozę (LOD pomija klatki — korekta się nie kumuluje)
   statRigow.ms += performance.now() - t0; if (statRigow.n === n0) statRigow.pominiete++;
 }
