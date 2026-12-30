@@ -6,6 +6,7 @@ import { gospodarzeR } from "../naszywkiReprezentacji/edycja";
 import { wpisDlaRozgrywek } from "../naszywkiReprezentacji/dobor";
 import { jasnosc, kontrast } from "../naszywkiReprezentacji/motywy";
 import { tozWizualna } from "../naszywkiReprezentacji/tozsamosc";
+import type { RozgrywkaR } from "../naszywkiReprezentacji/katalog";
 import type { ReprRodzaj } from "../generatorNaszywek/typy";
 import { nazwaKraju } from "../generatorSwiataReprezentacji/kraje";
 import type { StanGry } from "../types";
@@ -62,7 +63,18 @@ function edycjaKlubow(s: StanGry | undefined, t: TozsamoscPilki): Edycja | null 
 
 /** Piłka edycji/sezonu; null — prawdziwa piłka z katalogu albo piłka gospodarza (towarzyski, puchary bez oficjalnej piłki). */
 export function pilkaEdycji(s: StanGry | undefined, t: TozsamoscPilki): PilkaMeczu | null {
-  const e = t.rodzaj === "reprezentacja" ? edycjaKadr(s, t) : edycjaKlubow(s, t); if (!e) return null;
+  const e = t.rodzaj === "reprezentacja" ? edycjaKadr(s, t) : edycjaKlubow(s, t); return e ? zbuduj(e, t) : null;
+}
+
+/** Piłka edycji wprost z wpisu katalogu (ekrany turniejów, kobiety, futsal, plaża). Prawdziwa edycja — piłka z katalogu. */
+export function pilkaWpisu(s: StanGry | undefined, w: RozgrywkaR, rok: number, gosp: string[], etap = "faza grupowa"): PilkaMeczu {
+  const t: TozsamoscPilki = { klucz: `repr:${w.repr}:${w.kat[0]}:${rok}:${w.skrot ?? ""}`, rodzaj: "reprezentacja", poziom: 1, zpn: "", nazwa: w.nazwa, kadra: { repr: w.repr, kat: w.kat[0], konf: w.konf[0] === "*" ? undefined : w.konf[0], skrot: w.skrot, etap } } as TozsamoscPilki;
+  if (!w.dysc) { const kat = idPilkiRozgrywek(t); if (kat && rok <= (ZNANA_DO[kat] ?? 0)) return pilkaRozgrywek(t); }
+  const g = w.typ === "turniej" || w.typ === "finaly" ? gosp : [];
+  return { ...zbuduj({ klucz: w.klucz, rok, final: w.typ === "turniej" && czyFazaFinalowa(etap), paleta: tozWizualna(w, rok, g).paleta, miejsce: g.join("-"), napis: String(rok), podpis: g.map(nazwaKraju).join(", ") }, t), rozmiar: w.dysc === "futsal" ? 4 : 5 };
+}
+
+function zbuduj(e: Edycja, t: TozsamoscPilki): PilkaMeczu {
   const h = fnv(`pilka-edycji|${e.klucz}`);
   // kolejne lata przesuwają się po listach o stały krok (względnie pierwszy z ich długością): sąsiednie edycje nigdy nie mają tego
   // samego wzoru, a nazwa z rokiem jest zawsze inna — bez granicy lat

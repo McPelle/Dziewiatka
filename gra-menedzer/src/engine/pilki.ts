@@ -7,7 +7,7 @@ import { tozsamoscMeczu } from "./realizmMeczu/oprawaRozgrywek";
 import { producentKlubu } from "./generatorReklamStroju/sponsorzyKlubu";
 import { pilkaRozgrywek, type PilkaMeczu, type TozsamoscPilki } from "./pilkaRozgrywek";
 import { pilkaEdycji } from "./pilkaRozgrywek/edycje";
-export { pilkaEdycji } from "./pilkaRozgrywek/edycje";
+export { pilkaEdycji, pilkaWpisu } from "./pilkaRozgrywek/edycje";
 export { pilkaRozgrywek, barwyNaMecz, idPilkiRozgrywek, PILKI, PILKI_ZPN, decyzjaPilkiZimowej, czyPilkaZimowa, type PilkaMeczu, type DecyzjaPilkiZimowej } from "./pilkaRozgrywek";
 
 type MeczP = Pick<MeczLive, "dom" | "gosc" | "poziom" | "puchar">;

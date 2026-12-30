@@ -24,6 +24,7 @@ export interface PilkaMeczu {
   oficjalna: boolean;
   pewnosc: PewnoscPilki;
   napis?: string;
+  /** rozmiar przepisowy: 5 — trawa i plaża, 4 — futsal */ rozmiar?: 4 | 5;
   baza: string; pas1: string; pas2: string; szwy: string;
 }
 

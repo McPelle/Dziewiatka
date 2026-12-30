@@ -71,8 +71,8 @@ export const ZNANI: Partial<Record<KluczT, Record<number, Znany>>> = {
     2026: { kraje: ["EST"], decyzja: "2024", zrodlo: "UEFA" }, 2027: { kraje: ["LVA"], decyzja: "2024", zrodlo: "UEFA" },
     2028: { kraje: ["LTU"], decyzja: "2025-12-03", zrodlo: "uefa.com 'lithuania and moldova to host u17 euro'" }, 2029: { kraje: ["MDA"], decyzja: "2025-12-03", zrodlo: "jw." },
   },
-  meu19k: { 2026: { kraje: ["BIH"], decyzja: "2023", zrodlo: "uefa.com 'bosnia-herzegovina and hungary to host women s u19 euro'" }, 2027: { kraje: ["HUN"], decyzja: "2023", zrodlo: "jw." }, 2028: { kraje: ["POR"], decyzja: "2025-12-03", zrodlo: "theportugalnews.com 08.12.2025" }, 2029: { kraje: ["ITA"], decyzja: "2025-12-03", zrodlo: "figc.it" } },
-  meu17k: { 2028: { kraje: ["BEL"], decyzja: "2025-12-03", zrodlo: "uefa.com 'belgium and turkiye to host wu17 euro'" }, 2029: { kraje: ["TUR"], decyzja: "2025-12-03", zrodlo: "jw." } },
+  meu19k: { 2026: { kraje: ["BIH"], decyzja: "2023-09-26", zrodlo: "uefa.com 'bosnia-herzegovina and hungary to host women s u19 euro'" }, 2027: { kraje: ["HUN"], decyzja: "2023", zrodlo: "jw." }, 2028: { kraje: ["POR"], decyzja: "2025-12-03", zrodlo: "theportugalnews.com 08.12.2025" }, 2029: { kraje: ["ITA"], decyzja: "2025-12-03", zrodlo: "figc.it" } },
+  meu17k: { 2026: { kraje: ["NIR"], decyzja: "2023-09-26", zrodlo: "uefa.com 'Northern Ireland and Finland to host Women's U17 EURO in 2026 and 2027'" }, 2027: { kraje: ["FIN"], decyzja: "2023-09-26", zrodlo: "jw." }, 2028: { kraje: ["BEL"], decyzja: "2025-12-03", zrodlo: "uefa.com 'belgium and turkiye to host wu17 euro'" }, 2029: { kraje: ["TUR"], decyzja: "2025-12-03", zrodlo: "jw." } },
   spuefa: {
     2026: { kraje: ["AUT"], miasto: "Salzburg", stadiony: [S("Red Bull Arena", "Salzburg", 30188)], decyzja: "2025", zrodlo: "uefa.com Super Cup — ExCo Tirana" },
     2027: { kraje: ["NED"], miasto: "Amsterdam", stadiony: [S("Johan Cruijff ArenA", "Amsterdam", 55865)], decyzja: "2026-09-15", zrodlo: "uefa.com '2027 and 2028 super cup venues confirmed'" },

@@ -3,7 +3,9 @@
 import { nowaGra } from "../../src/engine/swiat";
 import { KATALOG, obrazEdycji, gospodarzeR, pelnaEdycjaWpisu, tozWizualna } from "../../src/engine/naszywkiReprezentacji";
 import { CYKL } from "../../src/engine/gospodarzeTurniejow/turnieje";
-import { pilkaDlaTozsamosci } from "../../src/engine/pilki";
+import { pilkaDlaTozsamosci, pilkaWpisu } from "../../src/engine/pilki";
+import { rokCyklu } from "../../src/engine/gospodarzeTurniejow/regionalne";
+import { PO_KODZIE } from "../../src/engine/generatorSwiataReprezentacji/kraje";
 const DO = 2400, BEZ = new Set(["afc:asean", "fifa:finalissima", "uefa:lnF"]); // dwumecze / teren neutralny / gospodarz znany po ćwierćfinałach
 const s = nowaGra("Test"); let zle = 0; const ok = (w: boolean, t: string) => { if (!w) { zle++; console.log("✗ " + t); } };
 const wiersze: string[] = []; let edycji = 0;
@@ -13,16 +15,17 @@ for (const w of KATALOG) {
   for (const kat of w.kat) {
     const naz = new Map<string, number>(), mas = new Set<string>(), imi = new Set<string>(); let ileM = 0; const pil = new Set<string>(); let n = 0, bezG = 0, bezN = 0, pod = 0, barwy = 0, znane = 0, prev = "";
     for (let rok = 2026; rok <= DO; rok++) {
-      if (c ? !c.rok(rok) : rok % 2 === 0) continue; n++; edycji++;
+      if (c ? !c.rok(rok) : w.cyklD ? !rokCyklu(w.cyklD, rok) : rok % 2 === 0) continue; n++; edycji++;
       const gosp = gospodarzeR(w, rok, s), o = obrazEdycji({ klucz: w.klucz, rok, gosp, kat }, "naszywka", w);
       if (turniej && !gosp.length && !BEZ.has(w.klucz)) bezG++; if (!o) bezN++; else { const wid = o.svg.replace(/(id="|url\(#|href="#)[^")]+/g, "$1"); naz.set(wid, (naz.get(wid) ?? 0) + 1); } // sam widoczny rysunek, bez ukrytych identyfikatorów;
-      for (const m of pelnaEdycjaWpisu(s, w, rok, gosp).maskotki) { ileM++; mas.add(m.obraz.svg); imi.add(m.imie); }
-      const p = pilkaDlaTozsamosci(s, { klucz: `repr:${w.repr}:${kat}:${rok}:${w.skrot ?? ""}`, rodzaj: "reprezentacja", poziom: 1, zpn: "", nazwa: w.nazwa,
+      for (const m of pelnaEdycjaWpisu(s, w, rok, gosp).maskotki) { ileM++; mas.add(m.obraz.svg.replace(/(id="|url\(#)[^")]+/g, "$1")); imi.add(m.imie); }
+      const p = w.cyklD ? pilkaWpisu(s, w, rok, gosp) : pilkaDlaTozsamosci(s, { klucz: `repr:${w.repr}:${kat}:${rok}:${w.skrot ?? ""}`, rodzaj: "reprezentacja", poziom: 1, zpn: "", nazwa: w.nazwa,
         kadra: { repr: w.repr, kat, konf: w.konf[0] === "*" ? undefined : w.konf[0], skrot: w.skrot, etap: "faza grupowa" } } as never);
       if (!p.id.startsWith("edycja:")) { znane++; prev = p.wzor; continue; }
       if (p.wzor === prev) pod++; prev = p.wzor; pil.add(`${p.model}|${p.wzor}|${JSON.stringify(p.barwy)}`);
       const pal = tozWizualna(w, rok, turniej ? gosp : []).paleta; if (![p.barwy.p1, p.barwy.p2, p.barwy.p3].some((x) => pal.includes(x))) barwy++;
     }
+    for (const k of w.cyklD?.pula ?? []) if (!PO_KODZIE[k]) ok(false, `${w.klucz}: nieznany kod kraju ${k}`);
     const nz = `${w.klucz}/${kat}`;
     ok(!bezG, `${nz}: ${bezG} edycji bez gospodarza`); ok(!bezN, `${nz}: ${bezN} edycji bez naszywki`);
     ok(pil.size === n - znane, `${nz}: piłki powtarzają się (${pil.size} z ${n - znane})`); ok(!pod, `${nz}: ten sam wzór piłki pod rząd ${pod}×`); ok(!barwy, `${nz}: ${barwy} piłek bez barwy naszywki`);
