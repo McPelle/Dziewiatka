@@ -6,6 +6,10 @@
 // Koszt: obliczenia na postać przy tworzeniu (bez pracy co klatkę); warunki i organizator raz na mecz (pamięć WeakMap po meczu).
 // Hala i plaża: strój dyscypliny ze sceny wygrywa (plaża boso, podeszwa halowa) — scena scala opcje po haku.
 // Hak nie woła rnd() silnika (generator ubioru jest deterministyczny z id osoby i klucza meczu); błąd nie zatrzymuje meczu.
+import { dnaOsoby } from "../../engine/dna";
+import { sedziaNaZywo } from "../../engine/generatorSedziow/obsada";
+import { budowaSedziego } from "../../engine/budowaGra";
+import { planSprzetu, sprzetSedziego3d } from "../three/sprzetSedziego3d";
 import { ustawStanStroju } from "../three/zasoby/tkaniny";
 import { czystyKomplet, kontaktZPodlozem, krwawi, poOpatrzeniu, potOsoby, potWlosow, przygotujCialo, sladyZWczesniej, ustawPot, zmieniaWPrzerwie } from "../zabrudzenia3d";
 import type { Postac } from "../three/zawodnik3d";
@@ -280,15 +284,27 @@ export function zarejestrujUbiorPostaci(): void {
   zarejestrujHakOtoczenia(() => { let n = 0, czas = 0, odPotu = 0; return { klatka: (_t, dt, o) => { czas += dt; if (++n % 20 === 0) opatrunkiMeczu(o.m); if (czas < 0.08) return; const pm = pamiec.get(o.m), d = czas; czas = 0; if (!pm?.komplety || o.powtorka) return;
     for (const [p, k] of pm.komplety) if (k.rodzaj && p.rig && p.g.parent) kontaktZPodlozem(p.rig, k.rodzaj, k.rodzaj === "trawa" ? 0.55 : 0.8, d, p.g.position.y); if ((odPotu += d) > 10) { odPotu = 0; potMeczu(o.m, pm); } } }; }); // sprawdzenie listy 3 razy na sekundę
   // 2.1.26: zespół sędziowski — ubiór z generatora (jak stara scena: opcjeSedziego3d przed budową, warstwySedziego po budowie)
-  zarejestrujHakOpcjiSedziego((k) => { const w = warunkiSedziow(k); // 2.2.0: sędzia hali w butach bez kołków (na plaży scena i tak daje boso)
-    return w ? { ...(opcjeSedziego3d({ id: k.id, dna: k.dna }, w, k.strojS as never, glownySedzia(k)) as OpcjePostaci), ...(k.m.dom.klubId.startsWith("fp|") ? { korki: "TF" as const } : {}) } : undefined; });
-  zarejestrujHakSedziego((p, k) => { if (p.rig?.korzen.userData.boso) piasekNaPostaci(p.rig, 0.45); // sędzia nie pada — piasek głównie na stopach
-    const w = warunkiSedziow(k); if (w) warstwySedziego(p.rig, { id: k.id, dna: k.dna }, w, k.strojS as never, glownySedzia(k)); });
+  zarejestrujHakOpcjiSedziego((k0) => { const k = zOsoba(k0), w = warunkiSedziow(k); // 2.2.0: sędzia hali w butach bez kołków (na plaży scena i tak daje boso)
+    return w ? { ...wygladSedziego(k0), ...(opcjeSedziego3d({ id: k.id, dna: k.dna }, w, k.strojS as never, glownySedzia(k)) as OpcjePostaci), ...(k.m.dom.klubId.startsWith("fp|") ? { korki: "TF" as const } : {}) } : undefined; });
+  zarejestrujHakSedziego((p, k0) => { const k = zOsoba(k0); if (p.rig?.korzen.userData.boso) piasekNaPostaci(p.rig, 0.45); // sędzia nie pada — piasek głównie na stopach
+    const w = warunkiSedziow(k); if (w) warstwySedziego(p.rig, { id: k.id, dna: k.dna }, w, k.strojS as never, glownySedzia(k));
+    const boso = !!p.rig?.korzen.userData.boso, ub = !boso && w ? opcjeSedziego3d({ id: k.id, dna: k.dna }, w, k.strojS as never, glownySedzia(k)) : undefined, hala = k.m.dom.klubId.startsWith("fp|");
+    sprzetSedziego3d(p.rig, planSprzetu(k.id, { lacznosc: !!k.m.var || w?.organizator === "UEFA", hala }), { lekka: k.lekka, rekawiczki: !!ub?.rekawiczki, dlugi: !!ub?.dlugiRekaw || !!ub?.termo }); });
 }
 /** Warunki ubioru sędziów = warunki meczu zawodników (ten sam plan pogody i organizator). */
 function warunkiSedziow(k: KontekstSedziego): WarunkiUbioru | undefined {
   try { const kp = { id: k.id, sd: 0, bramkarz: false, s: k.s, m: k.m, lekka: k.lekka, hala: false, pogoda: k.pogoda, data: k.data, godz: k.godz, ...(k.temp != null ? { temp: k.temp } : {}), noc: false, wieczor: false, kit: { baza: "", dodatek: "", spodenki: "", getry: "" } } as KontekstPostaci;
     return warunkiMeczu(kp, pamiecMeczu(kp)); } catch { return undefined; }
+}
+/** 2.2.0: osoba z obsady meczu (sędzia główny, asystenci, techniczny) — dotąd nowa scena nie znała obsady i każdy sędzia miał tę samą twarz i sylwetkę. Hala i plaża: DNA z klucza meczu i roli. */
+function osobaSedziego(k: KontekstSedziego): { imie: string; nazwisko: string; dna: number; plec?: "M" | "K" } | undefined {
+  if (k.m.dom.klubId.startsWith("fp|")) return { imie: "", nazwisko: "", dna: dnaOsoby("sedzia", `${k.m.dom.klubId}|${k.m.gosc.klubId}|${k.id}`), plec: "M" };
+  try { const o = sedziaNaZywo(k.s, k.m).obsada; return k.id === "S" ? o.glowny : k.id === "A1" ? o.asystenci[0] : k.id === "A2" ? o.asystenci[1] : o.techniczny ?? undefined; } catch { return undefined; }
+}
+const zOsoba = (k: KontekstSedziego): KontekstSedziego => (k.dna != null ? k : { ...k, dna: osobaSedziego(k)?.dna });
+function wygladSedziego(k: KontekstSedziego): OpcjePostaci {
+  const o = osobaSedziego(k); if (!o) return {}; const seed = o.imie ? `${o.imie} ${o.nazwisko}` : `sedzia:${o.dna}`;
+  return { dna: o.dna, osoba: `sedzia:${o.dna}`, rola: "sedzia", budowa: budowaSedziego(o, k.s.sezon), twarzOs: { dna: o.dna, seed, rola: "sedzia", plec: o.plec ?? "M" } } as OpcjePostaci;
 }
 /** Sędzia główny zespołu (wspólny nawyk zespołu w generatorze ubioru) — klucz meczu jak w starej scenie. */
 const glownySedzia = (k: KontekstSedziego) => ({ id: `sedzia-${k.m.dom.klubId}-${k.m.gosc.klubId}` });

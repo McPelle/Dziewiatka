@@ -451,3 +451,9 @@ export function malujPilke(wzor: WzorPilki, b: BarwyPilki, w: number, h: number,
       const A = K[O.a], B = K[O.b], t = O.m, s = O.s * (1 - 0.2 * O.szew); D[o] = (A[0] + (B[0] - A[0]) * t) * s; D[o + 1] = (A[1] + (B[1] - A[1]) * t) * s; D[o + 2] = (A[2] + (B[2] - A[2]) * t) * s; D[o + 3] = 255; if (szwy) szwy[q] = O.szew * 255;
     } }
 }
+/** Mapa wypukłości (RGBA): szwy w dół, drobna faktura powłoki jak na prawdziwych piłkach, zmniejszona do szerokości `W`. */
+export function mapaSzwow(sz: Uint8Array, w: number, h: number, szer: number): Uint8ClampedArray<ArrayBuffer> {
+  const W = Math.min(w, szer), H = W / 2, k = w / W, D = new Uint8ClampedArray(W * H * 4);
+  for (let j = 0; j < H; j++) { const st = Math.max(0.05, Math.sin(((j + 0.5) / H) * Math.PI)), g = Math.max(8, Math.round(230 * st)); for (let i = 0; i < W; i++) { const q = sz[Math.floor(j * k) * w + Math.floor(i * k)], a = (i / W) * g * Math.PI * 2 / 3, c = Math.sin(a) * Math.sin((j / H) * 230 * Math.PI / 3), v = Math.max(0, 214 + 22 * c - q * 0.78), e = (j * W + i) * 4; D[e] = D[e + 1] = D[e + 2] = v; D[e + 3] = 255; } }
+  return D;
+}

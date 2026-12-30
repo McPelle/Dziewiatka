@@ -83,9 +83,9 @@ function rysuj(g: CanvasRenderingContext2D, p: Pick<Plotno, "f" | "styl" | "ziar
 }
 
 // ——— kibice na trybunie: pierwszy rząd sektora i trzymający flagi ———
-interface Miejsce { x: number; y: number; z: number; yaw: number }
-interface Rzad { osX: boolean; zn: number; linia: number; podloga: number; od: number; do: number; miejsca: Miejsce[]; zPrzodu: Miejsce[] }
-function rzadSektora(stadion: THREE.Object3D, gosc: boolean, DL: number, SZ: number): Rzad | null {
+export interface Miejsce { x: number; y: number; z: number; yaw: number }
+export interface Rzad { osX: boolean; zn: number; linia: number; podloga: number; od: number; do: number; miejsca: Miejsce[]; zPrzodu: Miejsce[] }
+export function rzadSektora(stadion: THREE.Object3D, gosc: boolean, DL: number, SZ: number): Rzad | null {
   let naj: Miejsce[] = []; const M = new THREE.Matrix4(), P = new THREE.Vector3(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), E = new THREE.Euler();
   stadion.traverse((o) => { const im = o as THREE.InstancedMesh; if (!im.isInstancedMesh || !im.name.startsWith("kibice:")) return; const g = im.geometry, pr = g.getAttribute("aProg"), go = g.getAttribute("aGosc"); if (!pr || !go) return; const l: Miejsce[] = [];
     for (let i = 0; i < pr.count; i++) { if (gosc ? go.getX(i) < 0.5 : pr.getX(i) >= 0 || go.getX(i) > 0.5) continue; im.getMatrixAt(i, M); M.decompose(P, Q, S); if (S.x < 0.01) continue; E.setFromQuaternion(Q, "YXZ"); l.push({ x: P.x, y: P.y, z: P.z, yaw: E.y }); }
@@ -96,9 +96,9 @@ function rzadSektora(stadion: THREE.Object3D, gosc: boolean, DL: number, SZ: num
   return { osX, zn, linia: osX ? Math.max(a0 - 0.85, DL / 2 + PAS_ZA_BRAMKA + 0.05) : a0 - 0.85, podloga: y0 - 0.5, od: min - 0.4, do: max + 0.4, miejsca: naj, zPrzodu: przod };
 }
 
-export interface OpcjePlocien { stadion: THREE.Object3D; DL: number; SZ: number; ziarno: string; uCzas: { value: number }; lekki: boolean;
-  dom: { flagi: Flaga[]; barwy: [string, string]; klub: string; miasto?: string; herb?: string }; gosc?: { flagi: Flaga[]; barwy: [string, string]; klub: string; miasto?: string; herb?: string } }
-export interface PlotnaMeczu { obiekty: THREE.Object3D[]; stan: () => { plotna: number; kije: number; hasla: number; trojkaty: number; dlugosc: number[]; sciany: { osX: boolean; zn: number; linia: number; podloga: number; od: number; do: number }[] } }
+export interface OpcjePlocien { stadion: THREE.Object3D; DL: number; SZ: number; ziarno: string; uCzas: { value: number }; lekki: boolean; /** las flag oprawy: same flagi na drzewcach w tych barwach, tyle sztuk, bez płócien na płocie */ las?: { ile: number; kolory: [string, string] };
+  dom: { /** mecz zgody: płótna gości na płocie gospodarzy — z ich herbem */ goscie?: { flagi: Set<Flaga>; herb?: string }; flagi: Flaga[]; barwy: [string, string]; klub: string; miasto?: string; herb?: string }; gosc?: { flagi: Flaga[]; barwy: [string, string]; klub: string; miasto?: string; herb?: string } }
+export interface PlotnaMeczu { obiekty: THREE.Object3D[]; /** poza „obie dłonie na kiju” u trzymających flagi */ trzymaja: (wl: boolean) => void; stan: () => { plotna: number; kije: number; hasla: number; trojkaty: number; dlugosc: number[]; sciany: { osX: boolean; zn: number; linia: number; podloga: number; od: number; do: number }[] } }
 
 /** Mały obiekt: płótna na barierce boiska (stadion3d: rura 1,05 m, `ODSTEP_BAND.barierka` od linii) naprzeciw największej grupy widzów; bez widzów — po stronie +z. */
 export function plotnaBarierki(cel: THREE.Object3D, o: OpcjePlocien): PlotnaMeczu | null {
@@ -109,19 +109,22 @@ export function plotnaBarierki(cel: THREE.Object3D, o: OpcjePlocien): PlotnaMecz
 /** Buduje oflagowanie młyna i klatki gości. Zwraca null, gdy na stadionie nie ma sektora z tłumem (wtedy zostaje proste oflagowanie barierki). */
 export function plotnaMlyna(cel: THREE.Object3D, o: OpcjePlocien, barierka?: Rzad): PlotnaMeczu | null {
   const rm = barierka ?? rzadSektora(o.stadion, false, o.DL, o.SZ), rg = o.gosc ? rzadSektora(o.stadion, true, o.DL, o.SZ) : null; if (!rm && !rg) return null;
-  type Poz = { p: Pick<Plotno, "f" | "styl" | "ziarno">; w: number; h: number; rodzaj: "plotno" | "kij" | "haslo"; herb?: string; u?: [number, number, number, number]; ax?: number; ay?: number; aw?: number; ah?: number };
+  type Poz = { p: Pick<Plotno, "f" | "styl" | "ziarno">; w: number; h: number; rodzaj: "plotno" | "kij" | "haslo"; herb?: string; u?: [number, number, number, number]; ax?: number; ay?: number; aw?: number; ah?: number; /** las flag: obraz z innej flagi atlasu */ wzor?: Poz };
   const wsz: Poz[] = [], sciany: { r: Rzad; p: Plotno; q: Poz }[] = [], hasla: { r: Rzad; q: Poz; s: number }[] = [], kije: { m: Miejsce; q: Poz; kij: number; los: number }[] = [], dlugosc: number[] = [];
   for (const [rz, st, kto] of [[rm, o.dom, "dom"], [rg, o.gosc, "gosc"]] as const) { if (!rz || !st) continue; const L = rz.do - rz.od, z = ziarnoZ(o.ziarno + kto), r = losP(z); dlugosc.push(+L.toFixed(1));
     const hs = st.flagi.filter((f) => f.typ === "haslo"), plan = planPlocien({ flagi: rozsunZgody(st.flagi.filter((f) => f !== hs[0])), barwy: st.barwy, klub: st.klub, miasto: st.miasto, L, ziarno: z, drugiRzad: rz.podloga > 1.7 });
-    for (const p of plan) { const q: Poz = { p, w: p.w, h: p.h, rodzaj: "plotno", herb: st.herb }; wsz.push(q); sciany.push({ r: rz, p, q }); }
-    if (hs[0] && L > 14) { const w = Math.min(L * 0.62, hs[0].tekst.length * 0.58 + 1.2), q: Poz = { p: { f: { ...hs[0], wyglad: { u: "gladka", k: [st.barwy[0], st.barwy[1]] } }, styl: 5, ziarno: z ^ 77 }, w, h: 1.25, rodzaj: "haslo" }; wsz.push(q); hasla.push({ r: rz, q, s: L / 2 + (r() - 0.5) * (L - w) * 0.5 }); }
+    for (const p of o.las ? [] : plan) { const q: Poz = { p, w: p.w, h: p.h, rodzaj: "plotno", herb: kto === "dom" && o.dom.goscie?.flagi.has(p.f) ? o.dom.goscie.herb : st.herb }; wsz.push(q); sciany.push({ r: rz, p, q }); }
+    if (hs[0] && L > 14 && !o.las) { const w = Math.min(L * 0.62, hs[0].tekst.length * 0.58 + 1.2), q: Poz = { p: { f: { ...hs[0], wyglad: { u: "gladka", k: [st.barwy[0], st.barwy[1]] } }, styl: 5, ziarno: z ^ 77 }, w, h: 1.25, rodzaj: "haslo" }; wsz.push(q); hasla.push({ r: rz, q, s: L / 2 + (r() - 0.5) * (L - w) * 0.5 }); }
     // flagi na kijach: trzymają je kibice od drugiego rzędu wzwyż, rozsunięci; największe pośrodku
-    const ile = Math.min(o.lekki ? 5 : 14, st.flagi.length <= 7 ? 1 : Math.round(rz.miejsca.length / 55) + 2, kto === "gosc" ? 5 : 14), kand = rz.miejsca.filter((m) => m.y > rz.podloga + 0.8 && m.y < rz.podloga + 7), wez: Miejsce[] = [];
-    for (let proby = 0; proby < 400 && wez.length < ile && kand.length; proby++) { const m = kand[Math.floor(r() * kand.length)]; if (wez.some((x) => Math.hypot(x.x - m.x, x.z - m.z) < 3.2)) continue; wez.push(m); }
+    const ile = Math.min(o.lekki ? 5 : 14, st.flagi.length <= 7 ? 1 : Math.round(rz.miejsca.length / 55) + 2, kto === "gosc" ? 5 : 14), kand = rz.miejsca.filter((m) => m.y > rz.podloga + 0.8 && m.y < rz.podloga + (o.las ? 13 : 7)), ileF = o.las?.ile ?? ile, odst = o.las ? 1.5 : 3.2, wez: Miejsce[] = [];
+    for (let proby = 0; proby < (o.las ? 4000 : 400) && wez.length < ileF && kand.length; proby++) { const m = kand[Math.floor(r() * kand.length)]; if (wez.some((x) => Math.hypot(x.x - m.x, x.z - m.z) < odst)) continue; wez.push(m); }
     const naKij = [...st.flagi.filter((f) => f.wyglad?.ks === "kij"), ...st.flagi.filter((f) => f.wyglad?.ks !== "kij" && f.typ !== "zgoda" && f.typ !== "haslo" && f.tekst.length < 16)];
-    wez.forEach((m, i) => { const f0: Flaga = i % 2 && naKij[i >> 1] ? naKij[i >> 1] : { tekst: "", typ: "klub", kolory: i % 4 ? st.barwy : [st.barwy[1], st.barwy[0]] }, zi = z ^ ((i + 1) * 7919), q0 = r(), [w, h, kij] = rozmiarKija(st.flagi.length <= 7 ? q0 * 0.5 : i === 0 ? 0.92 : q0), q: Poz = { p: { f: wygladPlotna(f0, st.barwy, zi), styl: i % 6, ziarno: zi }, w, h, rodzaj: "kij", herb: st.herb }; wsz.push(q); kije.push({ m, q, kij, los: r() }); });
+    if (o.las) { /* WZÓR: jesień 2025 — 300 biało-czerwonych flag na kijach; flagi 1,1–1,5 m, co piąta większa (MODEL). Kilka projektów w atlasie wystarcza: każda faluje i buja się po swojemu */
+      const K = o.las.kolory, pr = [["pasy_poziom", K[0], K[1]], ["pasy_poziom", K[0], K[1]], ["pasy_poziom", K[0], K[1]], ["pol_pion", K[0], K[1]], ["gladka", K[1], K[0]], ["gladka", K[0], K[1]]].map(([u, a, b], i): Poz => { const [w, h] = rozmiarKija(0.2 + i * 0.05); return { p: { f: { tekst: "", typ: "klub", kolory: [a, b], wyglad: { u, k: [a, b], ks: "kij" } } as Flaga, styl: i, ziarno: z ^ (i * 131 + 7) }, w, h, rodzaj: "kij" }; }); wsz.push(...pr);
+      wez.forEach((m) => { const q0 = r(), [w, h, kij] = rozmiarKija(q0 < 0.8 ? q0 * 0.5 : 0.4 + (q0 - 0.8) * 2.2), b = pr[Math.floor(r() * (r() < 0.8 ? 3 : 6))]; kije.push({ m, q: { ...b, w, h, wzor: b } as Poz, kij, los: r() }); });
+    } else wez.forEach((m, i) => { const f0: Flaga = i % 2 && naKij[i >> 1] ? naKij[i >> 1] : { tekst: "", typ: "klub", kolory: i % 4 ? st.barwy : [st.barwy[1], st.barwy[0]] }, zi = z ^ ((i + 1) * 7919), q0 = r(), [w, h, kij] = rozmiarKija(st.flagi.length <= 7 ? q0 * 0.5 : i === 0 ? 0.92 : q0), q: Poz = { p: { f: wygladPlotna(f0, st.barwy, zi), styl: i % 6, ziarno: zi }, w, h, rodzaj: "kij", herb: st.herb }; wsz.push(q); kije.push({ m, q, kij, los: r() }); });
   }
-  if (!wsz.length) return null;
+  if (!wsz.length) return null; let trzymaja: Miejsce[] = [];
   // atlas: półki; gęstość dobrana tak, by wszystko się zmieściło
   const AW = 2048, AH = o.lekki ? 1024 : 2048, kol = [...wsz].sort((a, b) => b.h - a.h); let ppm = 150;
   for (; ppm > 20; ppm *= 0.93) { let x = 0, y = 8, hh = 0, ok = true; for (const q of kol) { let sk = Math.min(ppm, (AW - 4) / q.w); if (q.rodzaj === "kij") sk = Math.min(sk, 150 / q.h); const w = Math.floor(q.w * sk), h = Math.floor(q.h * sk); if (x + w + 4 > AW) { x = 0; y += hh + 4; hh = 0; } if (y + h > AH) { ok = false; break; } q.ax = x + 2; q.ay = y; q.aw = w; q.ah = h; x += w + 4; hh = Math.max(hh, h); } if (ok) break; }
@@ -129,6 +132,7 @@ export function plotnaMlyna(cel: THREE.Object3D, o: OpcjePlocien, barierka?: Rza
   const obrazy = new Map<string, HTMLImageElement>(), odrysuj = () => { g.fillStyle = "#d8d6cf"; g.fillRect(0, 0, AW, AH); for (const q of wsz) { g.save(); g.translate(q.ax!, q.ay!); rysuj(g, q.p, q.aw!, q.ah!, q.herb ? obrazy.get(q.herb) : null, q.rodzaj); g.restore(); } g.fillStyle = "#d8d6cf"; g.fillRect(0, 0, AW, 7); tex.needsUpdate = true; };
   odrysuj(); if (!fontyFlagGotowe()) void wczytajFontyFlag().then(odrysuj); for (const h of new Set(wsz.map((q) => q.herb).filter((x): x is string => !!x))) naHerbFlagi({ tekst: "", typ: "klub", kolory: ["", ""], wyglad: { u: "gladka", k: [], sym: "herb" } }, h, (im) => { obrazy.set(h, im); odrysuj(); });
   for (const q of wsz) q.u = [(q.ax! + 1) / AW, 1 - (q.ay! + q.ah! - 1) / AH, (q.ax! + q.aw! - 1) / AW, 1 - (q.ay! + 1) / AH];
+  for (const { q } of kije) if (q.wzor) q.u = q.wzor.u;
   const BIALY: [number, number] = [0.5, 1 - 3 / AH];
 
   // ściany i transparenty: jedna siatka; pozycje w świecie, fałdy w geometrii (normalne), ruch i podnoszenie hasła w shaderze
@@ -176,8 +180,8 @@ float cY = cos(aBaza.w), sY = sin(aBaza.w); objectNormal = vec3(cY * objectNorma
 vec3 lok = pF + vec3(0.0, 1.36, 0.3); vec3 transformed = aBaza.xyz + vec3(cY * lok.x + sY * lok.z, lok.y, -sY * lok.x + cY * lok.z);`); };
     m.customProgramCacheKey = () => "flagiKijeMlyna"; czytelnaZObuStron(m); const me = new THREE.Mesh(ge, m); me.name = "flagiKijeMlyna"; me.frustumCulled = false; cel.add(me); obiekty.push(me);
     // trzymający: ci sami ludzie w tłumie 3D dostają pozę „obie dłonie na kiju nad głową” (kibic3d: aPG.y + 4)
-    pozaTrzymania(o.stadion, kije.map((q) => q.m), true); }
+    trzymaja = kije.map((q) => q.m); pozaTrzymania(o.stadion, trzymaja, true); }
   // dawne ogólne płótna i drzewce stadionu (bez człowieka przy kiju) ustępują temu oflagowaniu
   o.stadion.traverse((x) => { if (x.userData.rekwizytMlyna) x.visible = false; });
-  return { obiekty, stan: () => ({ plotna: sciany.length, kije: kije.length, hasla: hasla.length, trojkaty: idx.length / 3 + kije.length * 154, dlugosc, sciany: [rm, rg].filter((x): x is Rzad => !!x).map((x) => ({ osX: x.osX, zn: x.zn, linia: x.linia, podloga: x.podloga, od: x.od, do: x.do })) }) };
+  return { obiekty, trzymaja: (wl) => pozaTrzymania(o.stadion, trzymaja, wl), stan: () => ({ plotna: sciany.length, kije: kije.length, hasla: hasla.length, trojkaty: idx.length / 3 + kije.length * 154, dlugosc, sciany: [rm, rg].filter((x): x is Rzad => !!x).map((x) => ({ osX: x.osX, zn: x.zn, linia: x.linia, podloga: x.podloga, od: x.od, do: x.do })) }) };
 }

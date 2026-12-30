@@ -156,6 +156,7 @@ export function odeslijZTestow(s: StanGry, id: string): void {
   if (!(moj.testowani ?? []).includes(id)) return;
   moj.testowani = (moj.testowani ?? []).filter((x) => x !== id);
   const z = s.zawodnicy[id];
+  zapamietajOdrzuconego(s, id); // decyzja gracza: odesłany nie wraca na listę „Dostępni na testy” (PK107)
   if (z) { z.test = undefined; if (!z.klubId) { if (!s.wolni.includes(id)) s.wolni.push(id); } }
 }
 

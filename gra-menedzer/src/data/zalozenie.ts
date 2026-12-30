@@ -2366,6 +2366,27 @@ export const ZALOZENIE_KLUBOW: Record<string, number> = {
   "Stal Pleszew": 1927, /* https://stalpleszew.pl/zarzad-stali-pleszew/ */
   "Walka Kosów": 2001, /* https://walka-kosow.pl/ */
   // 30.12: strona klubu albo dwa zgodne źródła
+  "Dąb Wieliszew": 1998, /* https://www.wieliszew.pl/page/kluby-sportowe (strona gminy) */
+  "Mewa Krubin": 1948, /* https://www.wieliszew.pl/page/kluby-sportowe (strona gminy) */
+  "LKS Radzice": 1988, /* https://drzewica.pl/kluby-sportowe (strona gminy) */
+  "MGKS Drzewica": 1924, /* https://drzewica.pl/kluby-sportowe (strona gminy) */
+  "LKS Wierzchowiny": 2012, /* https://wadowicegorne.pl/gmina/sport (strona gminy) */
+  "Wymakracz Długosiodło": 2016, /* https://dlugosiodlo.pl/sport-w-gminie.html (strona gminy) */
+  "Herosi Krzaki-Słomiana": 2020, /* https://pysznica.pl/katalog/699/ludowy-zespol-sportowy-herosi-krzaki---slomiana (strona gminy) */
+  "Sobpol Konopnica": 1967, /* https://www.rawam.ug.gov.pl/986,kluby-sportowe (strona gminy) */
+  "Korona Stary Dwór": 2012, /* https://www.rawam.ug.gov.pl/986,kluby-sportowe (strona gminy) */
+  "Start Pukinin": 2007, /* https://www.rawam.ug.gov.pl/986,kluby-sportowe (strona gminy) */
+  "Targowianka Targowisko": 1949, /* https://www.klaj.pl/dla-mieszkanca/sport-i-rekreacja/kluby-sportowe (strona gminy) */
+  "Zryw Szarów": 1946, /* https://www.klaj.pl/dla-mieszkanca/sport-i-rekreacja/kluby-sportowe (strona gminy) */
+  "Zieloni Niegowić": 1950, /* https://www.gdow.pl/mieszkaniec/sport/kluby-sportowe (strona gminy) */
+  "GKS Groble": 2013, /* https://jezowe.pl/sport/kluby-sportowe/ (strona gminy) */
+  "GKS Iwiny": 1996, /* https://wartaboleslawiecka.pl/sport/gks-iwiny (strona gminy) */
+  "Górnik Brzeszcze": 1922, /* https://gornikbrzeszcze.pl/history */
+  "Iskra Łęki": 1956, /* https://borzecin.pl/strona/sport (strona gminy) */
+  "LKS Lubochnia": 1976, /* https://lubochnia.pl/katalog/1881/gminny-stadion-sportowy-lks-lubochnia (strona gminy) */
+  "Sokół Włoszakowice": 1996, /* https://seniorzy.sokolwloszakowice.pl/ */
+  "Wisłok Strzyżów": 1945, /* https://wislokstrzyzow.pl/wislok-klub/ */
+  "Wrzos Międzyborów": 1963, /* https://wrzosmiedzyborow.pl/ */
   "Byki Obrowo": 1986, /* https://bykiobrowo.futbolowo.pl/o-klubie */
   "Igliczna Cisew": 2024, /* https://iglicznacisew.pl/o-klubie/ */
   "Jedność Żabieniec": 1922, /* https://jednosczabieniec.futbolowo.pl/o-klubie + https://www.gosir-piaseczno.pl/sport/kluby/292-ludowy-klub-sportowy */

@@ -20,10 +20,10 @@ const lista = (k: string): Uint16Array | null => { const d = KIBIC_MODEL_INDEKSY
 export function listyZOdleglosci(scena: THREE.Object3D, o: { blisko?: number; tv?: number } = {}): number {
   let ile = 0; const b = o.blisko ?? 7, tv = o.tv ?? 18;
   scena.traverse((x) => { const m = x as THREE.SkinnedMesh, cz = m.userData.czesc as string | undefined; if ((cz !== "Odziez" && cz !== "Stopy") || !m.isMesh || m.userData.listyOdl || Array.isArray(m.material)) return; m.userData.listyOdl = true;
-    const g = m.geometry, n = g.getAttribute("position").count, k0 = `${cz === "Stopy" ? "Stopy" : m.name}|${n}`, pel = g.index; if (!pel || g.groups.length > 1 || n > 65535 || (m as { isInstancedMesh?: boolean }).isInstancedMesh) return; const kl = `${k0}|${pel.count}`; let z = zlozone.get(kl);
+    const g = m.geometry, n = g.getAttribute("position").count, k0 = `${cz === "Stopy" ? "Stopy" : m.name}|${n}`, pel = g.index; if (!pel || g.groups.length > 1 || n > 65535 || (m as { isInstancedMesh?: boolean }).isInstancedMesh) return; const kl = `${k0}|${pel.count}|${g.userData.topo ?? ""}`; /* numer siatki odzieży: ta sama liczba punktów nie znaczy tych samych trójkątów */ let z = zlozone.get(kl);
     if (z === undefined) { const sr = lista(k0) ?? (pel.count > 9000 ? listaZOczek(g, 0.03) : null), da = listaZOczek(g, 0.055); if (!da.length || da.length > pel.count * 0.7) z = null; else { const a = sr && sr.length < pel.count ? sr : null, w = new Uint16Array(pel.count + (a?.length ?? 0) + da.length); w.set(pel.array as ArrayLike<number>); if (a) w.set(a, pel.count); w.set(da, pel.count + (a?.length ?? 0));
       z = { i: new THREE.BufferAttribute(w, 1), l: [[0, pel.count], a ? [pel.count, a.length] : [0, pel.count], [pel.count + (a?.length ?? 0), da.length]] }; } zlozone.set(kl, z); }
-    if (!z) return; const { l } = z; g.setIndex(z.i); g.setDrawRange(...l[0]); ile++; const br = m.onBeforeRender, bs = m.onBeforeShadow;
+    if (!z) return; const { l } = z; g.userData.pelna = pel.count; g.setIndex(z.i); g.setDrawRange(...l[0]); ile++; const br = m.onBeforeRender, bs = m.onBeforeShadow;
     m.onBeforeRender = function (r, s, c, gg, mt, gr) { const f = (c as THREE.PerspectiveCamera).projectionMatrix.elements[5] || 2.7, e = m.matrixWorld.elements, d = (_p.set(e[12], e[13], e[14]).distanceTo(_k.setFromMatrixPosition(c.matrixWorld)) * 2.7) / f; g.setDrawRange(...l[d < b ? 0 : d < tv ? 1 : 2]); br.call(this, r, s, c, gg, mt, gr); };
     m.onBeforeShadow = function (...a) { g.setDrawRange(...l[2]); bs.apply(this, a); }; });
   return ile;

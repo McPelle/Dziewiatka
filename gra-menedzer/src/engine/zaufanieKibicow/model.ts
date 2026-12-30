@@ -282,7 +282,7 @@ function wykryjTransfery(s: StanGry, st: StanZaufania, k: Klub) {
     } else if (nad >= 2 || z.umiej >= prog + 1) {
       const d = cl(1 + nad * 0.35, 0.8, 4) * vol;
       st.pamiec.transfery += d * 0.8;
-      zmienZaufanie(s, d, "transfer", `wzmocnienie: ${z.imie} ${z.nazwisko} (${Math.round(z.umiej)} OVR)`);
+      zmienZaufanie(s, d, "transfer", `wzmocnienie: ${z.imie} ${z.nazwisko} (${Math.floor(z.umiej)} OVR)`);
     }
   }
   for (const z of odeszli) {
