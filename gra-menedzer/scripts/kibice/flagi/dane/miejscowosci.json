@@ -144,6 +144,14 @@
   "rok": 2025
  },
  {
+  "miejscowosc": "Bolesławiec",
+  "rodzaj": "miasto",
+  "klub": "Zagłębie Lubin",
+  "napis": "BOLESŁAWIEC / NA WYPRAWIE",
+  "zrodlo": "https://www.kibice.net/galeria/1347-odra-opole-miedz-legnica.html",
+  "rok": 2024
+ },
+ {
   "miejscowosc": "Bronowice",
   "rodzaj": "osiedle",
   "klub": "Wisła Kraków",
@@ -158,6 +166,14 @@
   "napis": "WISŁA KRAKÓW BRONOWICE",
   "zrodlo": "https://historiawisly.pl/wiki/index.php?title=Flagi",
   "rok": null
+ },
+ {
+  "miejscowosc": "Brzeg",
+  "rodzaj": "miasto",
+  "klub": "Śląsk Wrocław",
+  "napis": "BRZEG ŚLĄSK / FANATYCY Z OPOLSZCZYZNY",
+  "zrodlo": "https://www.kibice.net/galeria/1410-odra-opole-slask-wroclaw.html",
+  "rok": 2025
  },
  {
   "miejscowosc": "Brzeszcze",
@@ -1680,6 +1696,14 @@
   "rok": null
  },
  {
+  "miejscowosc": "ODRA OPOLE",
+  "rodzaj": "do sprawdzenia",
+  "klub": "Odra Opole",
+  "napis": "ODRA OPOLE",
+  "zrodlo": "https://www.kibice.net/galeria/1467-ruch-chorzow-odra-opole.html",
+  "rok": 2026
+ },
+ {
   "miejscowosc": "OKS STOMIL ZBO",
   "rodzaj": "do sprawdzenia",
   "klub": "Stomil Olsztyn",
@@ -1992,6 +2016,14 @@
   "rok": null
  },
  {
+  "miejscowosc": "POGODA BYTOM",
+  "rodzaj": "osiedle",
+  "klub": "Polonia Bytom",
+  "napis": "Z ZASADAMI W SERCU, TAK PRZEZ CAŁE ŻYCIE / POGODA BYTOM",
+  "zrodlo": "https://www.kibice.net/galeria/1416-gks-tychy-polonia-bytom.html",
+  "rok": 2025
+ },
+ {
   "miejscowosc": "Pogodno",
   "rodzaj": "osiedle",
   "klub": "Pogoń Szczecin",
@@ -2200,6 +2232,14 @@
   "rok": null
  },
  {
+  "miejscowosc": "Radzionków",
+  "rodzaj": "miasto",
+  "klub": "Polonia Bytom",
+  "napis": "RADZIONKÓW / TYLKO POLONIA",
+  "zrodlo": "https://www.kibice.net/galeria/1416-gks-tychy-polonia-bytom.html",
+  "rok": 2025
+ },
+ {
   "miejscowosc": "Raszyn",
   "rodzaj": "miasto",
   "klub": "Raków Częstochowa",
@@ -2238,6 +2278,14 @@
   "napis": "BIAŁO-ZIELONA EMIGRACJA / RODACY PAMIĘTAJĄ",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
   "rok": null
+ },
+ {
+  "miejscowosc": "ROJCA",
+  "rodzaj": "osiedle",
+  "klub": "Polonia Bytom",
+  "napis": "ROJCA / NA SZLAKU",
+  "zrodlo": "https://www.kibice.net/galeria/1416-gks-tychy-polonia-bytom.html",
+  "rok": 2025
  },
  {
   "miejscowosc": "RUCZAJ",
@@ -2520,6 +2568,22 @@
   "rok": null
  },
  {
+  "miejscowosc": "Stroszek",
+  "rodzaj": "osiedle",
+  "klub": "Polonia Bytom",
+  "napis": "STROSZEK / ON TOUR",
+  "zrodlo": "https://www.kibice.net/galeria/1416-gks-tychy-polonia-bytom.html",
+  "rok": 2025
+ },
+ {
+  "miejscowosc": "Strzelce Opolskie",
+  "rodzaj": "miasto",
+  "klub": "Odra Opole",
+  "napis": "Strzelce Opolskie",
+  "zrodlo": "https://www.kibice.net/galeria/1467-ruch-chorzow-odra-opole.html",
+  "rok": 2026
+ },
+ {
   "miejscowosc": "STRZYŻA",
   "rodzaj": "osiedle",
   "klub": "Lechia Gdańsk",
@@ -2664,6 +2728,14 @@
   "rok": 2026
  },
  {
+  "miejscowosc": "Śródmieście",
+  "rodzaj": "osiedle",
+  "klub": "Polonia Bytom",
+  "napis": "ŚRÓDMIEŚCIE / ON TOUR",
+  "zrodlo": "https://www.kibice.net/galeria/1416-gks-tychy-polonia-bytom.html",
+  "rok": 2025
+ },
+ {
   "miejscowosc": "ŚRÓDMIEŚCIE",
   "rodzaj": "osiedle",
   "klub": "Wisła Kraków",
@@ -2758,6 +2830,14 @@
   "napis": "LGFT TCZEW",
   "zrodlo": "https://lechia.net/kibice/l-t-m/flagi",
   "rok": null
+ },
+ {
+  "miejscowosc": "Teofilów",
+  "rodzaj": "osiedle",
+  "klub": "ŁKS Łódź",
+  "napis": "TEOFILÓW",
+  "zrodlo": "https://www.kibice.net/galeria/1420-lks-lodz-slask-wroclaw.html",
+  "rok": 2025
  },
  {
   "miejscowosc": "TORONTO",
@@ -3150,6 +3230,14 @@
   "napis": "ZĄBKOWICE ŚLĄSKIE",
   "zrodlo": "https://www.kibice.net/galeria/1396-slask-wroclaw-zaglebie-lubin.html",
   "rok": 2025
+ },
+ {
+  "miejscowosc": "Zgierz",
+  "rodzaj": "miasto",
+  "klub": "Bruk-Bet Termalica Nieciecza",
+  "napis": "ZGIERZ / KS NIECIECZA",
+  "zrodlo": "https://www.kibice.net/galeria/1439-bruk-bet-termalica-nieciecza-gornik-zabrze.html",
+  "rok": 2026
  },
  {
   "miejscowosc": "ZIELONKA",

@@ -1377,6 +1377,59 @@
   ],
   "BKS Stal Bielsko-Biała": [
    {
+    "t": "SOUTH BOYS",
+    "typ": "grupa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#f2d21b",
+    "u": "gladka",
+    "pr": 2.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1367-podbeskidzie-bielsko-biala-zaglebie-sosnowiec.html",
+    "data_zrodla": "22.09.2024 (Podbeskidzie Bielsko-Biała – Zagłębie Sosnowiec)",
+    "obraz": "1367/21",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "BKS JEDYNY LOKALNY KLUB",
+    "typ": "haslo",
+    "k": [
+     "#d01c1f",
+     "#f2d21b",
+     "#14883b"
+    ],
+    "n": "#111111",
+    "u": "pasy_pion",
+    "pr": 3.6,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1367-podbeskidzie-bielsko-biala-zaglebie-sosnowiec.html",
+    "data_zrodla": "22.09.2024 (Podbeskidzie Bielsko-Biała – Zagłębie Sosnowiec)",
+    "obraz": "1367/19",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk"
+   },
+   {
+    "t": "BIELSZCZANIE",
+    "typ": "haslo",
+    "k": [
+     "#d01c1f",
+     "#f2d21b",
+     "#14883b"
+    ],
+    "n": "#111111",
+    "u": "pasy_pion",
+    "pr": 5.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1367-podbeskidzie-bielsko-biala-zaglebie-sosnowiec.html",
+    "data_zrodla": "22.09.2024 (Podbeskidzie Bielsko-Biała – Zagłębie Sosnowiec)",
+    "obraz": "1367/16",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
     "t": "No Ultra",
     "typ": "haslo",
     "zrodlo": "https://stadionowioprawcy.net/bks-stal-bielsko-biala-odra-opole-15-05-2016/",
@@ -1392,19 +1445,6 @@
    },
    {
     "t": "No Ultra 98",
-    "typ": "ekipa",
-    "zrodlo": "https://stadionowioprawcy.net/ekipy/bks-stal-bielsko-biala/",
-    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
-    "odczyt": "2026-12-30",
-    "k": [
-     "#111111",
-     "#d01c1f"
-    ],
-    "u": "obszycie",
-    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („czerwono-żółto-zielone”); układ pól i krój pisma nieodczytane ze zdjęcia"
-   },
-   {
-    "t": "South Boys 99",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/bks-stal-bielsko-biala/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -1601,6 +1641,84 @@
    }
   ],
   "Bruk-Bet Termalica Nieciecza": [
+   {
+    "t": "BANDA SŁONI",
+    "typ": "grupa",
+    "k": [
+     "#f07d00",
+     "#1f4fb5"
+    ],
+    "n": "#1f4fb5",
+    "u": "pol_pion",
+    "pr": 4.4,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1439-bruk-bet-termalica-nieciecza-gornik-zabrze.html",
+    "data_zrodla": "16.02.2026 (Bruk-Bet Termalica Nieciecza – Górnik Zabrze)",
+    "obraz": "1439/13",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "P",
+    "sym": "herb",
+    "o": "#ffffff"
+   },
+   {
+    "t": "NIELICZNI FANATYCZNI K.S. NIECIECZA",
+    "typ": "grupa",
+    "k": [
+     "#f07d00"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 4.6,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1439-bruk-bet-termalica-nieciecza-gornik-zabrze.html",
+    "data_zrodla": "16.02.2026 (Bruk-Bet Termalica Nieciecza – Górnik Zabrze)",
+    "obraz": "1439/3",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "P",
+    "sym": "herb",
+    "o": "#1f4fb5"
+   },
+   {
+    "t": "ZGIERZ",
+    "typ": "fanklub",
+    "k": [
+     "#f07d00",
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "obszycie",
+    "pr": 2.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1439-bruk-bet-termalica-nieciecza-gornik-zabrze.html",
+    "data_zrodla": "16.02.2026 (Bruk-Bet Termalica Nieciecza – Górnik Zabrze)",
+    "obraz": "1439/14",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "d": "KS NIECIECZA",
+    "sym": "herb"
+   },
+   {
+    "t": "KS NIECIECZA",
+    "typ": "klub",
+    "k": [
+     "#f07d00",
+     "#1f4fb5"
+    ],
+    "n": "#1f4fb5",
+    "u": "obszycie",
+    "pr": 5.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1439-bruk-bet-termalica-nieciecza-gornik-zabrze.html",
+    "data_zrodla": "16.02.2026 (Bruk-Bet Termalica Nieciecza – Górnik Zabrze)",
+    "obraz": "1439/16",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S2",
+    "sym": "herb"
+   },
    {
     "t": "NF'09",
     "typ": "grupa",
@@ -3075,7 +3193,7 @@
   "GKS Tychy": [
    {
     "t": "TYSZANIE",
-    "typ": "haslo",
+    "typ": "grupa",
     "k": [
      "#111111"
     ],
@@ -3113,6 +3231,61 @@
     "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
     "g": "PRZEZ LATA NIE ZAGINĄŁ",
     "d": "NA WIEKI BĘDZIE TRWAŁ",
+    "o": "#111111"
+   },
+   {
+    "t": "ULTRAS",
+    "typ": "grupa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#14883b",
+    "u": "gladka",
+    "pr": 3.2,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1416-gks-tychy-polonia-bytom.html",
+    "data_zrodla": "12.09.2025 (GKS Tychy – Polonia Bytom)",
+    "obraz": "1416/23",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "pedzel",
+    "o": "#ffffff"
+   },
+   {
+    "t": "GKS TYCHY",
+    "typ": "klub",
+    "k": [
+     "#d01c1f"
+    ],
+    "n": "#111111",
+    "u": "gladka",
+    "pr": 3.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1416-gks-tychy-polonia-bytom.html",
+    "data_zrodla": "12.09.2025 (GKS Tychy – Polonia Bytom)",
+    "obraz": "1416/23",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "pedzel",
+    "hp": "S3",
+    "sym": "herb"
+   },
+   {
+    "t": "GKS TYCHY",
+    "typ": "klub",
+    "k": [
+     "#14883b"
+    ],
+    "n": "#d01c1f",
+    "u": "gladka",
+    "pr": 3.4,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1416-gks-tychy-polonia-bytom.html",
+    "data_zrodla": "12.09.2025 (GKS Tychy – Polonia Bytom)",
+    "obraz": "1416/23",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
     "o": "#111111"
    },
    {
@@ -4906,6 +5079,28 @@
    }
   ],
   "Karpaty Krosno": [
+   {
+    "t": "Władcy Starego Krośnieńskiego",
+    "typ": "grupa",
+    "k": [
+     "#1f4fb5",
+     "#16204a"
+    ],
+    "n": "#ffffff",
+    "u": "obszycie",
+    "pr": 5.5,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1405-stal-rzeszow-slask-wroclaw.html",
+    "data_zrodla": "25.07.2025 (Stal Rzeszów – Śląsk Wrocław)",
+    "obraz": "1405/11",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "L",
+    "g": "JEDYNI PRAWOWICI",
+    "d": "KKS KARPATY KROSNO",
+    "sym": "herb"
+   },
    {
     "t": "Chuligani Miasta Szkła",
     "typ": "ekipa",
@@ -8284,6 +8479,24 @@
     "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
    },
    {
+    "t": "MKS MIEDŹ LEGNICA",
+    "typ": "klub",
+    "k": [
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 7.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1347-odra-opole-miedz-legnica.html",
+    "data_zrodla": "06.04.2024 (Odra Opole – Miedź Legnica)",
+    "obraz": "1347/20",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "sym": "herb"
+   },
+   {
     "t": "UML",
     "typ": "grupa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/miedz-legnica/",
@@ -8810,20 +9023,212 @@
     "o": "#111111"
    },
    {
-    "t": "OKS ODRA OPOLE",
-    "typ": "klub",
+    "t": "OPOLSCY FANATYCY",
+    "typ": "grupa",
     "k": [
-     "#16295e"
+     "#1f4fb5",
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "obszycie",
+    "pr": 8.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1445-odra-opole-wisla-krakow.html",
+    "data_zrodla": "21.03.2026 (Odra Opole - Wisła Kraków)",
+    "obraz": "1445/11",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "P",
+    "sym": "herb"
+   },
+   {
+    "t": "HONOR",
+    "typ": "haslo",
+    "k": [
+     "#111111"
     ],
     "n": "#ffffff",
     "u": "gladka",
-    "ks": "plot",
-    "zrodlo": "https://stadionowioprawcy.net/odra-opole-slask-wroclaw-17-08-2025/",
-    "data_zrodla": "17.08.2025",
-    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2025/08/Odra-Opole-%E2%80%93-Slask-Wroclaw-17.08.2025Odra-13.jpg",
-    "odczyt": "2026-12-03",
-    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane",
-    "st": "z"
+    "pr": 2.4,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1445-odra-opole-wisla-krakow.html",
+    "data_zrodla": "21.03.2026 (Odra Opole - Wisła Kraków)",
+    "obraz": "1445/10",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk"
+   },
+   {
+    "t": "Zajarani",
+    "typ": "grupa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 1.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1445-odra-opole-wisla-krakow.html",
+    "data_zrodla": "21.03.2026 (Odra Opole - Wisła Kraków)",
+    "obraz": "1445/10",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "S0",
+    "sym": "herb"
+   },
+   {
+    "t": "OKS PANY",
+    "typ": "haslo",
+    "k": [
+     "#1f4fb5",
+     "#d01c1f"
+    ],
+    "n": "#f2d21b",
+    "u": "szachownica",
+    "pr": 7.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1445-odra-opole-wisla-krakow.html",
+    "data_zrodla": "21.03.2026 (Odra Opole - Wisła Kraków)",
+    "obraz": "1445/11",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S3",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "Strzelce Opolskie",
+    "typ": "fanklub",
+    "k": [
+     "#d01c1f",
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "szachownica",
+    "pr": 2.2,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1467-ruch-chorzow-odra-opole.html",
+    "data_zrodla": "16.10.2026 (Ruch Chorzów - Odra Opole)",
+    "obraz": "1467/23",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "L",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "ODRA OPOLE",
+    "typ": "fanklub",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 2.6,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1467-ruch-chorzow-odra-opole.html",
+    "data_zrodla": "16.10.2026 (Ruch Chorzów - Odra Opole)",
+    "obraz": "1467/23",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "sym": "herb"
+   },
+   {
+    "t": "Stara Odra",
+    "typ": "grupa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 0.9,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1467-ruch-chorzow-odra-opole.html",
+    "data_zrodla": "16.10.2026 (Ruch Chorzów - Odra Opole)",
+    "obraz": "1467/21",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "S0",
+    "d": "CASUAL STYLE",
+    "sym": "herb"
+   },
+   {
+    "t": "grupa Bankietowa",
+    "typ": "grupa",
+    "k": [
+     "#ffffff"
+    ],
+    "n": "#111111",
+    "u": "gladka",
+    "pr": 3.4,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1467-ruch-chorzow-odra-opole.html",
+    "data_zrodla": "16.10.2026 (Ruch Chorzów - Odra Opole)",
+    "obraz": "1467/22",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "pedzel",
+    "d": "ODRA OPOLE"
+   },
+   {
+    "t": "TYLKO ODRA OKS",
+    "typ": "haslo",
+    "k": [
+     "#1f4fb5",
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "ukos",
+    "pr": 4.8,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1347-odra-opole-miedz-legnica.html",
+    "data_zrodla": "06.04.2024 (Odra Opole – Miedź Legnica)",
+    "obraz": "1347/23",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "d": "AŻ PO ŻYCIA KRES",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "OKS ODRA OPOLE",
+    "typ": "klub",
+    "k": [
+     "#111111",
+     "#1f4fb5",
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 3.4,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1410-odra-opole-slask-wroclaw.html",
+    "data_zrodla": "17.08.2025 (Odra Opole – Śląsk Wrocław)",
+    "obraz": "1410/8",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "SPOŁECZNOŚĆ",
+    "typ": "haslo",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 4.4,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1410-odra-opole-slask-wroclaw.html",
+    "data_zrodla": "17.08.2025 (Odra Opole – Śląsk Wrocław)",
+    "obraz": "1410/36",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk"
    },
    {
     "t": "UGO",
@@ -9540,18 +9945,59 @@
   ],
   "Podbeskidzie Bielsko-Biała": [
    {
-    "t": "Wiecznie Młodzi",
+    "t": "WIECZNIE MŁODZI",
     "typ": "grupa",
-    "zrodlo": "https://stadionowioprawcy.net/ekipy/podbeskidzie-bielsko-biala/",
-    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
-    "odczyt": "2026-12-30",
     "k": [
      "#d01c1f",
-     "#ffffff",
      "#1f4fb5"
     ],
-    "u": "pasy_poziom",
-    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („czerwono-biało-niebieskie”); układ pól i krój pisma nieodczytane ze zdjęcia"
+    "n": "#ffffff",
+    "u": "pol_pion",
+    "pr": 8.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1367-podbeskidzie-bielsko-biala-zaglebie-sosnowiec.html",
+    "data_zrodla": "22.09.2024 (Podbeskidzie Bielsko-Biała – Zagłębie Sosnowiec)",
+    "obraz": "1367/26",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S8",
+    "d": "ULTRAS",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "ULTRAS",
+    "typ": "grupa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 1.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1367-podbeskidzie-bielsko-biala-zaglebie-sosnowiec.html",
+    "data_zrodla": "22.09.2024 (Podbeskidzie Bielsko-Biała – Zagłębie Sosnowiec)",
+    "obraz": "1367/29",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
+   },
+   {
+    "t": "PODBESKIDZIE",
+    "typ": "klub",
+    "k": [
+     "#ffffff"
+    ],
+    "n": "#1f4fb5",
+    "u": "gladka",
+    "pr": 2.4,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1367-podbeskidzie-bielsko-biala-zaglebie-sosnowiec.html",
+    "data_zrodla": "22.09.2024 (Podbeskidzie Bielsko-Biała – Zagłębie Sosnowiec)",
+    "obraz": "1367/33",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S0",
+    "sym": "herb"
    }
   ],
   "Podhale Nowy Targ": [
@@ -10648,20 +11094,226 @@
     "o": "#111111"
    },
    {
-    "t": "Desperados",
-    "typ": "ekipa",
-    "zrodlo": "https://stadionowioprawcy.net/ekipy/polonia-bytom/",
-    "data_zrodla": "karta ekipy (stan na dzień odczytu)",
-    "odczyt": "2026-12-30",
+    "t": "Polonia Bytom",
+    "typ": "klub",
     "k": [
-     "#111111",
-     "#1f4fb5"
+     "#111111"
     ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 3.6,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1467-ruch-chorzow-odra-opole.html",
+    "data_zrodla": "16.10.2026 (Ruch Chorzów - Odra Opole)",
+    "obraz": "1467/25",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "L",
+    "sym": "herb"
+   },
+   {
+    "t": "BYTOM",
+    "typ": "klub",
+    "k": [
+     "#1f4fb5",
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
     "u": "obszycie",
-    "wyglad": "napis = nazwa grupy z karty ekipy; kolory = barwy z karty („niebiesko-czerwone”); układ pól i krój pisma nieodczytane ze zdjęcia"
+    "pr": 4.4,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1463-polonia-bytom-ruch-chorzow.html",
+    "data_zrodla": "18.09.2026 (Polonia Bytom - Ruch Chorzów)",
+    "obraz": "1463/19",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "o": "#111111"
+   },
+   {
+    "t": "Młode",
+    "typ": "grupa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#f2d21b",
+    "u": "gladka",
+    "pr": 1.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1463-polonia-bytom-ruch-chorzow.html",
+    "data_zrodla": "18.09.2026 (Polonia Bytom - Ruch Chorzów)",
+    "obraz": "1463/16",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk"
+   },
+   {
+    "t": "Banda jednego miasta",
+    "typ": "grupa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 5.5,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1463-polonia-bytom-ruch-chorzow.html",
+    "data_zrodla": "18.09.2026 (Polonia Bytom - Ruch Chorzów)",
+    "obraz": "1463/0",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "L",
+    "g": "BRATERSTWO TO NIE PRZYPADEK",
+    "d": "ZAWSZE TRZYMAMY SIĘ RAZEM",
+    "sym": "herb",
+    "o": "#1f4fb5"
    },
    {
     "t": "MCHPB",
+    "typ": "ekipa",
+    "k": [
+     "#111111"
+    ],
+    "n": "#d01c1f",
+    "u": "gladka",
+    "pr": 4.4,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1463-polonia-bytom-ruch-chorzow.html",
+    "data_zrodla": "18.09.2026 (Polonia Bytom - Ruch Chorzów)",
+    "obraz": "1463/10",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk"
+   },
+   {
+    "t": "ROJCA",
+    "typ": "dzielnica",
+    "k": [
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 1.7,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1416-gks-tychy-polonia-bytom.html",
+    "data_zrodla": "12.09.2025 (GKS Tychy – Polonia Bytom)",
+    "obraz": "1416/13",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S0",
+    "d": "NA SZLAKU",
+    "sym": "herb",
+    "o": "#d01c1f"
+   },
+   {
+    "t": "STROSZEK",
+    "typ": "dzielnica",
+    "k": [
+     "#1f4fb5"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 1.7,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1416-gks-tychy-polonia-bytom.html",
+    "data_zrodla": "12.09.2025 (GKS Tychy – Polonia Bytom)",
+    "obraz": "1416/13",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S0",
+    "d": "ON TOUR",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "RADZIONKÓW",
+    "typ": "fanklub",
+    "k": [
+     "#1f4fb5",
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "pol_ukos",
+    "pr": 1.7,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1416-gks-tychy-polonia-bytom.html",
+    "data_zrodla": "12.09.2025 (GKS Tychy – Polonia Bytom)",
+    "obraz": "1416/13",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S0",
+    "d": "TYLKO POLONIA",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "POGODA BYTOM",
+    "typ": "dzielnica",
+    "k": [
+     "#1f4fb5",
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "pol_ukos",
+    "pr": 1.1,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1416-gks-tychy-polonia-bytom.html",
+    "data_zrodla": "12.09.2025 (GKS Tychy – Polonia Bytom)",
+    "obraz": "1416/14",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S0",
+    "g": "Z ZASADAMI W SERCU, TAK PRZEZ CAŁE ŻYCIE",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "ŚRÓDMIEŚCIE",
+    "typ": "dzielnica",
+    "k": [
+     "#1f4fb5",
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "pol_ukos",
+    "pr": 1.1,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1416-gks-tychy-polonia-bytom.html",
+    "data_zrodla": "12.09.2025 (GKS Tychy – Polonia Bytom)",
+    "obraz": "1416/14",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "S0",
+    "d": "ON TOUR",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "ZJEDNOCZONE DZIELNICE",
+    "typ": "haslo",
+    "k": [
+     "#111111",
+     "#d01c1f",
+     "#1f4fb5",
+     "#111111"
+    ],
+    "n": "#ffffff",
+    "u": "pasy_poziom",
+    "pr": 9.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1416-gks-tychy-polonia-bytom.html",
+    "data_zrodla": "12.09.2025 (GKS Tychy – Polonia Bytom)",
+    "obraz": "1416/20",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "Desperados",
     "typ": "ekipa",
     "zrodlo": "https://stadionowioprawcy.net/ekipy/polonia-bytom/",
     "data_zrodla": "karta ekipy (stan na dzień odczytu)",
@@ -10740,6 +11392,26 @@
    }
   ],
   "Polonia Warszawa": [
+   {
+    "t": "WARSZAWSKA FERAJNA",
+    "typ": "grupa",
+    "k": [
+     "#111111",
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "obszycie",
+    "pr": 7.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1315-wisla-plock-polonia-warszawa.html",
+    "data_zrodla": "02.09.2023 (Wisła Płock - Polonia Warszawa)",
+    "obraz": "1315/9",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "S10",
+    "sym": "herb"
+   },
    {
     "t": "Crazy Group’01",
     "typ": "ekipa",
@@ -13594,18 +14266,19 @@
     "t": "ZKS STAL RZESZÓW",
     "typ": "klub",
     "k": [
-     "#1c2f7a"
+     "#1f4fb5"
     ],
     "n": "#ffffff",
     "u": "gladka",
-    "ks": "transparent",
-    "sym": "herb",
-    "zrodlo": "https://stadionowioprawcy.net/stal-rzeszow-slask-wroclaw-25-07-2025/",
-    "data_zrodla": "25.07.2025",
-    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2025/07/Stal-Rzeszow-%E2%80%93-Slask-Wroclaw-25.07.2025Foto-25.07.25-20-57-47.jpg",
-    "odczyt": "2026-12-03",
-    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane",
-    "st": "z"
+    "pr": 9.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1405-stal-rzeszow-slask-wroclaw.html",
+    "data_zrodla": "25.07.2025 (Stal Rzeszów – Śląsk Wrocław)",
+    "obraz": "1405/14",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S8",
+    "sym": "herb"
    },
    {
     "t": "RZESZOWSKA ELITA",
@@ -13615,14 +14288,15 @@
     ],
     "n": "#111111",
     "u": "gladka",
-    "ks": "transparent",
-    "sym": "herb",
-    "zrodlo": "https://stadionowioprawcy.net/stal-rzeszow-slask-wroclaw-25-07-2025/",
-    "data_zrodla": "25.07.2025",
-    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2025/07/Stal-Rzeszow-%E2%80%93-Slask-Wroclaw-25.07.2025Foto-25.07.25-20-57-47.jpg",
-    "odczyt": "2026-12-03",
-    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane",
-    "st": "z"
+    "pr": 7.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1405-stal-rzeszow-slask-wroclaw.html",
+    "data_zrodla": "25.07.2025 (Stal Rzeszów – Śląsk Wrocław)",
+    "obraz": "1405/38",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S10",
+    "sym": "herb"
    },
    {
     "t": "Wojownicy z ulicy’03",
@@ -19204,6 +19878,48 @@
     "hp": "S8",
     "sym": "herb",
     "o": "#14883b"
+   },
+   {
+    "t": "BOLESŁAWIEC",
+    "typ": "fanklub",
+    "k": [
+     "#d01c1f",
+     "#14883b"
+    ],
+    "n": "#ffffff",
+    "u": "krzyz_ukos",
+    "pr": 1.4,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1347-odra-opole-miedz-legnica.html",
+    "data_zrodla": "06.04.2024 (Odra Opole – Miedź Legnica)",
+    "obraz": "1347/28",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S0",
+    "d": "NA WYPRAWIE",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
+    "t": "ZAGŁĘBIE",
+    "typ": "klub",
+    "k": [
+     "#111111",
+     "#f07d00",
+     "#14883b"
+    ],
+    "n": "#ffffff",
+    "u": "obszycie",
+    "pr": 4.6,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1410-odra-opole-slask-wroclaw.html",
+    "data_zrodla": "17.08.2025 (Odra Opole – Śląsk Wrocław)",
+    "obraz": "1410/18",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "L",
+    "sym": "herb"
    }
   ],
   "Zagłębie Sosnowiec": [
@@ -19224,6 +19940,43 @@
     "odczyt": "2026-12-30",
     "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
     "o": "#111111"
+   },
+   {
+    "t": "ZAGŁĘBIACY",
+    "typ": "haslo",
+    "k": [
+     "#111111",
+     "#14883b",
+     "#d01c1f"
+    ],
+    "n": "#ffffff",
+    "u": "obszycie",
+    "pr": 4.4,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1367-podbeskidzie-bielsko-biala-zaglebie-sosnowiec.html",
+    "data_zrodla": "22.09.2024 (Podbeskidzie Bielsko-Biała – Zagłębie Sosnowiec)",
+    "obraz": "1367/14",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "P",
+    "sym": "herb"
+   },
+   {
+    "t": "1921",
+    "typ": "haslo",
+    "k": [
+     "#d01c1f",
+     "#111111"
+    ],
+    "n": "#f2d21b",
+    "u": "szachownica",
+    "pr": 1.2,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1367-podbeskidzie-bielsko-biala-zaglebie-sosnowiec.html",
+    "data_zrodla": "22.09.2024 (Podbeskidzie Bielsko-Biała – Zagłębie Sosnowiec)",
+    "obraz": "1367/18",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
    },
    {
     "t": "ZAGŁĘBIE SOSNOWIEC",
@@ -19520,21 +20273,80 @@
   ],
   "ŁKS Łódź": [
    {
+    "t": "TEOFILÓW",
+    "typ": "dzielnica",
+    "k": [
+     "#ffffff"
+    ],
+    "n": "#d01c1f",
+    "u": "gladka",
+    "pr": 5.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1420-lks-lodz-slask-wroclaw.html",
+    "data_zrodla": "03.11.2025 (ŁKS Łódź – Śląsk Wrocław)",
+    "obraz": "1420/14",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "L",
+    "sym": "herb"
+   },
+   {
+    "t": "ŁKS ULTRAS",
+    "typ": "grupa",
+    "k": [
+     "#ffffff"
+    ],
+    "n": "#d01c1f",
+    "u": "gladka",
+    "pr": 5.5,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1420-lks-lodz-slask-wroclaw.html",
+    "data_zrodla": "03.11.2025 (ŁKS Łódź – Śląsk Wrocław)",
+    "obraz": "1420/6",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "font": "gotyk",
+    "hp": "S7",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
     "t": "AWANTURNICY",
     "typ": "grupa",
     "k": [
      "#ffffff"
     ],
-    "n": "#c8102e",
+    "n": "#d01c1f",
     "u": "gladka",
-    "ks": "transparent",
-    "zrodlo": "https://stadionowioprawcy.net/lks-lodz-polonia-bytom-01-08-2025/",
-    "data_zrodla": "01.08.2025",
-    "obraz": "https://stadionowioprawcy.net/wp-content/uploads/2025/08/LKS-Lodz-%E2%80%93-Polonia-Bytom-01.08.2025LKS-PB-01.08-50.jpg",
-    "odczyt": "2026-12-03",
-    "wyglad": "odczyt ze zdjęcia w raporcie meczowym (napis, kolory pól, układ, kształt, symbol) — rysunek generatora, zdjęcie nie jest kopiowane | krój: litery gotyckie (font OFL generatora)",
+    "pr": 8.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1420-lks-lodz-slask-wroclaw.html",
+    "data_zrodla": "03.11.2025 (ŁKS Łódź – Śląsk Wrocław)",
+    "obraz": "1420/6",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
     "font": "gotyk",
-    "st": "z"
+    "hp": "L",
+    "sym": "herb"
+   },
+   {
+    "t": "TROUBLEMAKERS",
+    "typ": "ekipa",
+    "k": [
+     "#ffffff"
+    ],
+    "n": "#a3203f",
+    "u": "gladka",
+    "pr": 5.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1435-polonia-bytom-lks-lodz.html",
+    "data_zrodla": "07.02.2026 (Polonia Bytom - ŁKS Łódź)",
+    "obraz": "1435/6",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "P",
+    "sym": "herb",
+    "o": "#111111"
    },
    {
     "t": "Uliczni Wojownicy",
@@ -19927,6 +20739,26 @@
     "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte"
    },
    {
+    "t": "BRZEG ŚLĄSK",
+    "typ": "fanklub",
+    "k": [
+     "#14883b"
+    ],
+    "n": "#ffffff",
+    "u": "gladka",
+    "pr": 4.0,
+    "st": "z",
+    "zrodlo": "https://www.kibice.net/galeria/1410-odra-opole-slask-wroclaw.html",
+    "data_zrodla": "17.08.2025 (Odra Opole – Śląsk Wrocław)",
+    "obraz": "1410/5",
+    "odczyt": "2026-12-30",
+    "wyglad": "odczyt ze zdjęcia w galerii flag: napis, kolory, układ, krój, herb, proporcja; herby miast i postacie pominięte",
+    "hp": "S5",
+    "d": "FANATYCY Z OPOLSZCZYZNY",
+    "sym": "herb",
+    "o": "#111111"
+   },
+   {
     "t": "ŚLĄSK WROCŁAW",
     "typ": "klub",
     "k": [
@@ -20042,8 +20874,6 @@
   ]
  },
  "pominiete": [
-  "Górnik Zabrze: „BĘDZIEMY Z TOBĄ AŻ DO ŚMIERCI” (1473/17) — filtr treści",
-  "Stomil Olsztyn: „STOMIL OLSZTYN” (nidzica1) — filtr treści",
-  "Widzew Łódź: „RZECZPOSPOLITA WIDZEWSKA” (1327/39) — filtr treści"
+  "Stomil Olsztyn: „STOMIL OLSZTYN” (nidzica1) — filtr treści"
  ]
 }
