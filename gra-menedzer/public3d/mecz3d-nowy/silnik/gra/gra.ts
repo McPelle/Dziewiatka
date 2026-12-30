@@ -155,7 +155,7 @@ export class Gra extends StanMeczu {
       else if (this.strzal && !swoj && !z.br && d < 0.3 && y < z.wzrost / 100 + c.y && z.a?.r !== "glowka") { this.odbij(z); return; } // strzał w głowę albo w mur
       else if (z.a?.r === "glowka" && !z.a.zrobione && y < z.wzrost / 100 + 0.1 + c.y && d < 0.6) { // pojedynek w powietrzu: wzrost, skoczność, gra głową i pozycja między piłką a bramką
         const ile = (q: Zaw) => 0.8 * um(q.u.glow) + 0.4 * um(q.u.skocz) + (q.wzrost - 182) * 0.025 + (q.sd !== this.kopnal?.sd ? 0.62 : 0) - this.odl(q, b.p[0], b.p[2]) * 0.4 + this.los.g() * 0.42; let n = z, w = ile(z); for (const q of this.zaw) if (q !== z && !q.poza && !q.br && q.stun <= 0 && this.odl(q, b.p[0], b.p[2]) < 1.05 && (q.a?.r === "glowka" ? !q.a.zrobione && y < q.wzrost / 100 + 0.1 + q.c.y : !q.a && y < q.wzrost / 100 + 0.08)) { const v = ile(q) - (q.a ? 0 : 0.3); if (v > w) { w = v; n = q; } }
-        if (n.a?.r !== "glowka") n.a = { r: "glowka", t: 0.02, kontakt: 0.02, koniec: 0.45, plan: null, zrobione: false }; if (n !== z) z.a.zrobione = true; { const r = this.zaw.find((q) => q.sd !== n.sd && !q.poza && !q.br && q.a?.r === "glowka" && this.odl(q, n.c.p[0], n.c.p[1]) < 0.9); if (r && this.los.szansa(0.1 + 0.1 * um(r.u.agr)) && !this.wPolu(n.c.p[0], n.c.p[1], r.sd)) { this.uderzGlowa(n); this.faul(r, n, false); return; } } /* odepchnięcie w powietrzu */ this.uderzGlowa(n); return; }
+        if (n.a?.r !== "glowka") n.a = { r: "glowka", t: 0.02, kontakt: 0.02, koniec: 0.45, plan: null, zrobione: false }; if (n !== z) z.a.zrobione = true; { const r = this.zaw.find((q) => q.sd !== n.sd && !q.poza && !q.br && q.a?.r === "glowka" && this.odl(q, n.c.p[0], n.c.p[1]) < 0.9); if (r && this.los.szansa(0.1 + 0.1 * um(r.u.agr)) && !this.wPolu(n.c.p[0], n.c.p[1], r.sd)) { this.uderzGlowa(n); this.faul(r, n, false); return; } if (r && y < 1.8 && this.los.szansa(0.07)) { this.uderzGlowa(n); if (this.faza === "gra") this.niebezpieczna(r, n); return; } /* rywal podniósł nogę do piłki, której ten sięga głową */ } /* odepchnięcie w powietrzu */ this.uderzGlowa(n); return; }
     }
     if (naj) { if (this.ost?.sd === naj.sd && !naj.br && !this.steruje(naj) && !this.naSpalonym.includes(naj) && zPierwszej(this, naj)) return; this.przyjmij(naj, nd); }
   }
@@ -216,7 +216,7 @@ export class Gra extends StanMeczu {
   private wypusc(z: Zaw, r: { v: V3; w: V3 }, ziemia: boolean) {
     const b = this.b, zRak = this.trzyma === z && z.a?.r === "kop" && z.a.plan?.typ === "wyrzut", w = this.faza === "wznowienie" ? this.wzn : null, D = this.dr[z.sd], k = D.kier; b.v = [r.v[0], r.v[1], r.v[2]]; b.w = ziemia ? [r.v[2] / R, r.w[1], -r.v[0] / R] : [r.w[0], r.w[1], r.w[2]]; b.ziemia = ziemia; if (w?.typ === "aut") b.p[2] = znak(b.p[2]) * (HZ - 0.12); if (w) { this.faza = "gra"; this.tFazy = 0; if (w.typ !== "karny") this.wzn = null; if (this.mur.length && r.v[1] > 2 && H(...r.v) > 14) for (const q of this.mur) if (!q.a && this.los.szansa(0.8)) wyskok(q.c, q.u.skocz, lin(1.9, 2.7, this.los.n())); } else this.wzn = null;
     const x = this.na((1 - z.sd) as Strona).map((q) => q.c.p[0] * k).sort((a, c) => c - a), linia = Math.max(x[1] ?? 0, b.p[0] * k, 0); D.spal = linia; this.liniaPod = linia * k; const bez = this.bezSpalonego || (w && /aut|rozny|odBramki/.test(w.typ)); this.naSpalonym = bez ? [] : D.z.filter((q) => q !== z && !q.poza && q.c.p[0] * k > linia + 0.1); for (const q of this.naSpalonym) q.xSpal = q.c.p[0]; // Przepis 11: bez spalonego z autu, rożnego i rzutu od bramki
-    this.wl = this.trzyma = null; this.ost = z; this.kopnal = z; this.nrDotk++; this.tKop = this.t; this.zWzn = w && !zRak ? { typ: w.typ, kto: z, t: this.t } : zRak ? { typ: w?.typ ?? "rekaBr", kto: z, t: this.t } : null; this.torT = -1; this.strzal = null; z.cd = 0.36; this.ustawPosiadanie(z.sd); this.policzTor();
+    this.wl = this.trzyma = null; this.ost = z; this.kopnal = z; this.nrDotk++; this.tKop = this.t; this.zWzn = w && !zRak ? { typ: w.typ, kto: z, t: this.t, posredni: w.posredni } : zRak ? { typ: w?.typ ?? "rekaBr", kto: z, t: this.t } : null; this.torT = -1; this.strzal = null; z.cd = 0.36; this.ustawPosiadanie(z.sd); this.policzTor();
   }
   /** Główka: strzał, podanie albo wybicie — zależnie od miejsca; siła z piłki i wyskoku. */
   private uderzGlowa(z: Zaw) {
@@ -274,7 +274,9 @@ export class Gra extends StanMeczu {
   }
 
   // ——— zasady ———
-  private spalony(z: Zaw): boolean { if (!this.naSpalonym.includes(z)) return false; this.naSpalonym = []; const D = this.dr[z.sd]; D.st.spal++; this.zd.push({ r: "spalony", kto: z, linia: this.liniaPod, nap: z.xSpal ?? z.c.p[0], tPod: this.tKop }, { r: "gwizdek" }); this.przerwa("wolny", (1 - z.sd) as Strona, kl(z.c.p[0], -HX + 2, HX - 2), kl(z.c.p[1], -HZ + 1, HZ - 1), 1.2); return true; }
+  private spalony(z: Zaw): boolean { if (!this.naSpalonym.includes(z)) return false; this.naSpalonym = []; const D = this.dr[z.sd]; D.st.spal++; this.zd.push({ r: "spalony", kto: z, linia: this.liniaPod, nap: z.xSpal ?? z.c.p[0], tPod: this.tKop }, { r: "gwizdek" }); this.przerwa("wolny", (1 - z.sd) as Strona, kl(z.c.p[0], -HX + 2, HX - 2), kl(z.c.p[1], -HZ + 1, HZ - 1), 1.2, true); return true; }
+  /** Przepis 12: niebezpieczna gra — noga na wysokości głowy rywala, bez kontaktu. Rzut wolny pośredni; w polu bramkowym z jego linii (Przepis 13). */
+  private niebezpieczna(z: Zaw, o: Zaw) { const D = this.dr[z.sd]; let x = o.c.p[0]; const y = o.c.p[1]; D.st.faule++; z.st.fau++; this.licz("~niebezpieczna gra"); if (x * D.kier < -(HX - 5.5) && Math.abs(y) < 9.16) x = -(HX - 5.5) * D.kier; this.zd.push({ r: "faul", kto: z, ofiara: o, kartka: 0, karny: false, x, z: y, posredni: true }, { r: "gwizdek" }); this.przerwa("wolny", o.sd, kl(x, -HX + 1, HX - 1), kl(y, -HZ + 0.6, HZ - 0.6), 1.3, true); }
   private zasady() {
     if (this.trzyma) return; const [x, y, z] = this.b.p, s = znak(x);
     if (this.seria) { if (Math.abs(x) > HX + R) return this.wynikSerii(Math.abs(z) < BZ && y < BY && s > 0); if (Math.abs(z) > HZ || this.t - this.tKop > 3.2) this.wynikSerii(false); return; }
@@ -289,7 +291,7 @@ export class Gra extends StanMeczu {
   koniecSerii(obrona: boolean) { if (this.seria && this.faza === "gra") this.wynikSerii(false, obrona); }
 
   // ——— wznowienia ———
-  przerwa(typ: RodzajWzn, sd: Strona, x: number, z: number, czas: number) { this.faza = "stop"; this.tFazy = 0; this.nast = { typ, sd, x, z, czas }; this.wl = this.trzyma = null; this.adresat = null; this.bufor = null; this.naSpalonym = []; this.podawal = null; this.korzysc = null; this.ustawPosiadanie(sd); for (const q of this.zaw) q.bieg = null; this.celeWznowienia(); }
+  przerwa(typ: RodzajWzn, sd: Strona, x: number, z: number, czas: number, posredni = false) { this.faza = "stop"; this.tFazy = 0; this.nast = { typ, sd, x, z, czas, posredni }; this.wl = this.trzyma = null; this.adresat = null; this.bufor = null; this.naSpalonym = []; this.podawal = null; this.korzysc = null; this.ustawPosiadanie(sd); for (const q of this.zaw) q.bieg = null; this.celeWznowienia(); }
   rozpocznij(sd: Strona) { this.przerwa("srodek", sd, 0, 0, 0); this.strzal = null; this.przedPodaniem = null; this.ustaw(true); }
   /** Miejsca zawodników na wznowienie (idą tam już w przerwie). */
   private celeWznowienia() {
@@ -310,7 +312,7 @@ export class Gra extends StanMeczu {
   }
   private ustaw(bezBiegu = false) {
     const n = this.nast!, kto = wykonawcaSfg(this, n), k = this.dr[n.sd].kier, dg = H(HX * k - n.x, n.z), ciecie = bezBiegu || n.typ === "srodek" || n.typ === "karny" || n.typ === "rozny" || (n.typ === "wolny" && dg < 36);
-    this.b = nowaPilka(n.x, n.z); this.faza = "wznowienie"; this.tFazy = 0; this.torT = -1; this.wzn = { typ: n.typ, sd: n.sd, x: n.x, z: n.z, kto, od: this.t, gotowy: false, dg, cel: null };
+    this.b = nowaPilka(n.x, n.z); this.faza = "wznowienie"; this.tFazy = 0; this.torT = -1; this.wzn = { typ: n.typ, sd: n.sd, x: n.x, z: n.z, kto, od: this.t, gotowy: false, dg, cel: null, posredni: n.posredni };
     for (const z of this.zaw) { if (z.poza) continue; const c = this.cele.get(z.id); if (ciecie && c) { z.c.p = [c[0], c[1]]; z.c.v = [0, 0]; z.c.cel = [c[0], c[1]]; z.c.celV = 0; z.a = null; zerujRuch(z); z.nrC = (z.nrC ?? 0) + 1; z.gl2 = undefined; z.stun = 0; z.c.y = z.c.vy = 0; const x = n.x - c[0], w = n.z - c[1], q = H(x, w); if (q > 0.2) z.c.h = [x / q, w / q]; } else if (z.a?.r === "upadek" && z.a.t > 0.6) { /* wstaje sam */ } }
     this.aktorzy.delete(kto.id); /* wznawiający nie zostaje w scence (np. przy kontuzjowanym) */
     if (n.typ === "aut" && this.odl(kto, n.x, n.z) < 1.2) this.trzyma = kto; this.ost = kto; if (this.czl !== null && !this.tylko) this.ster = n.sd === this.czl ? (kto.br ? this.ster : kto) : this.najblizszy(n.x, n.z, this.czl, null, false).z; this.zd.push({ r: "ustawienie", typ: n.typ, sd: n.sd, kto, x: n.x, z: n.z });

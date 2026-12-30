@@ -17,6 +17,7 @@ const OPISY: [keyof Styl, 1 | -1, string][] = [["tempo", 1, "Rywal przyspiesza g
 export function oknoStalego(od: OdgrywaczGra): Porownanie | null {
   const g = od.g, w = g.wzn; if (g.faza !== "wznowienie" || !w || g.seria) return null; const kto = w.kto, br = g.bramkarz((1 - w.sd) as 0 | 1), u = (z: { u: Umiejetnosci }) => z.u; if (!br) return null;
   if (w.typ === "karny") return { rodzaj: "para", tytul: "RZUT KARNY", a: kto.id, b: br.id, wiersze: [{ co: "karne / refleks", a: u(kto).karne, b: u(br).ref }, { co: "opanowanie / 1 na 1", a: u(kto).opan, b: u(br).jeden }] };
+  if (w.typ === "wolny" && w.posredni && w.dg <= 34) return { rodzaj: "para", tytul: "WOLNY POŚREDNI · NAJPIERW PODAJ", a: kto.id, b: br.id, wiersze: [{ co: "podanie / refleks", a: u(kto).podK, b: u(br).ref }] };
   if (w.typ === "wolny" && w.dg <= 28) return { rodzaj: "para", tytul: `WOLNY · ${Math.round(w.dg)} M`, a: kto.id, b: br.id, wiersze: [{ co: "wolne / refleks", a: u(kto).wolne, b: u(br).ref }, { co: "technika / skok", a: u(kto).tech, b: u(br).skocz }] };
   if (w.typ === "rozny") { const at = g.na(w.sd).filter((z) => !z.br && z !== kto), ob = g.na((1 - w.sd) as 0 | 1).filter((z) => !z.br), gl = (z: (typeof at)[0]) => sr(z.u.glow, z.u.skocz) + (z.wzrost - 180) * 0.5, a = at.sort((p, q) => gl(q) - gl(p))[0], b = ob.sort((p, q) => gl(q) - gl(p))[0]; if (!a || !b) return null; return { rodzaj: "para", tytul: "RZUT ROŻNY · GŁOWA", a: a.id, b: b.id, wiersze: [{ co: "gra głową", a: a.u.glow, b: b.u.glow }, { co: "wzrost", a: a.wzrost, b: b.wzrost }] }; }
   return null;
