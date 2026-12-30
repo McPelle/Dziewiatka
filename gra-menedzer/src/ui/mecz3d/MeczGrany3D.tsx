@@ -72,7 +72,7 @@ import { kolegiumZWoj } from "../../engine/generatorSedziow/stroje";
 import { kontaktKlipu, ladujRuchStudio } from "../three/ruchStudio";
 import { podlaczStudio, ustawieniaStudia } from "../three/tv/studio"; // Poprawka w obszarze sceny 3D (właściciel: sesja 4) — studio zrzutów sesji 7
 import { gwizdek as gwizdekDz, startDzwieku, stopDzwieku } from "../dzwiek/zgodnosc";
-import { animuj, stworzPostac, wyglad3D, type Postac } from "../three/zawodnik3d";
+import { animuj, osobaBezKadry, stworzPostac, wyglad3D, type Postac } from "../three/zawodnik3d";
 import { malujProjekt, malujRekawy, projektZOpcji, wlaczRekawy } from "../three/wzorStroju";
 import { kontrastKolorow } from "../naszywkiWektorowe";
 import type { ProjektTekstura } from "../three/pilkarzModel";
@@ -491,7 +491,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
           kit: { baza: kos, dodatek: dod, wzor: kit?.wzor, spodenki: kit?.spodenki ?? (br ? "#111111" : kol[1]), getry: kit?.getry ?? kos } };
         const oh = opcjeZHakow(kh); // po wyglądzie, przed regułami dyscypliny (plaża boso, podeszwa halowa wygrywa), kolorami kompletu i numerem
         const paraBr = !br ? {} : !zPara ? { rekawiczki: undefined, rekawiceBr: undefined } : oh.rekawiceBr ? { rekawiczki: oh.rekawiczki, rekawiceBr: oh.rekawiceBr, rekawiceMarka: oh.rekawiceMarka } : {};
-        const p = stworzPostac({ ...wyglad3D(z, { poziom: m.poziom }), ...oh, ...strojDyscypliny, ...strojBramkarza, ...paraBr, ...(pt ? { projekt: pt } : {}), koszulka: kos, dodatek: dod, spodenki: kit?.spodenki ?? (br ? "#111111" : kol[1]), getry: kit?.getry ?? kos, ...(kit ? { wzor: kit.wzor } : {}), nr: oh.nr ?? z?.numer ?? zh?.numer ?? 0, nazwisko: oh.nazwisko ?? z?.nazwisko ?? zh?.nazwisko, seed: [...id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0), model: true, lekka });
+        const p = stworzPostac({ ...wyglad3D(z ?? (HALA ? osobaBezKadry(id, br) : undefined), { poziom: m.poziom }), ...oh, ...strojDyscypliny, ...strojBramkarza, ...paraBr, ...(pt ? { projekt: pt } : {}), koszulka: kos, dodatek: dod, spodenki: kit?.spodenki ?? (br ? "#111111" : kol[1]), getry: kit?.getry ?? kos, ...(kit ? { wzor: kit.wzor } : {}), nr: oh.nr ?? z?.numer ?? zh?.numer ?? 0, nazwisko: oh.nazwisko ?? z?.nazwisko ?? zh?.nazwisko, seed: [...id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0), model: true, lekka });
         { const tR = pt && rekawyHali.get(pt); if (tR && p.rig?.stroj) wlaczRekawy(p.rig.stroj.kosz, tR, pt!.gotowe, { poz: "vPozM", kotwica: "diffuseColor.rgb = mix(cT, cP, przod);" }); }
         // opaska kapitana (Przepis 4 — 11 × 11 i hala / plaża): 11 × 11 — hierarchia kapitanów silnika; hala — kapitan z protokołu
         // albo pierwszy zawodnik z pola składu (MODEL do czasu protokołu sesji 3); bryła na lewym ramieniu (wyglad3d2110)
