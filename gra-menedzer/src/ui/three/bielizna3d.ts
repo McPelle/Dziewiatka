@@ -333,7 +333,7 @@ float rkH = 0.0; // wysokość powierzchni (m): szwy, zgięcia, ryflowanie`)
  *  Termo: na grzbiecie przedramienia tuż nad ściągaczem mankietu (t 0,135–0,159 na osi ramienia; ściągacz od 0,17, tejp nadgarstka
  *  przy 0,19 — bez kolizji; naszywki ligi są na rękawie koszulki, t < −0,15). Lajkry: na zewnętrznej stronie lewego uda, 1–3,2 cm pod
  *  brzegiem nogawki spodenek — tylko długie lajkry i spodnie bramkarza (krótkie kończą się z brzegiem, więc logo byłoby pod spodenkami). */
-export const LOGO_BIELIZNY = { termo: { od: 0.135, rozmiar: 0.024 }, lajkry: { podBrzegiem: 0.01, rozmiar: 0.022 } } as const;
+export const LOGO_BIELIZNY = { termo: { od: 0.1, rozmiar: 0.024 } /* pod mankietem rękawiczki (od 0,13) znak przebijał */, lajkry: { podBrzegiem: 0.01, rozmiar: 0.022 } } as const;
 const kontrastLogo = (kolor: string) => { const c = new THREE.Color(kolor); return new THREE.Color(c.r * 0.3 + c.g * 0.59 + c.b * 0.11 > 0.5 ? "#141414" : "#f4f4f4"); };
 export function materialTermo(kolor: string, lekka: boolean, marka?: string): THREE.Material {
   const M = lekka ? THREE.MeshLambertMaterial : THREE.MeshStandardMaterial;
@@ -366,14 +366,14 @@ export function materialTermo(kolor: string, lekka: boolean, marka?: string): TH
   }
 }`);
   };
-  m.customProgramCacheKey = () => `termoRamie6${lekka ? "L" : ""}`;
+  m.customProgramCacheKey = () => `termoRamie7${lekka ? "L" : ""}`;
   return m;
 }
 
 /** SPODENKI: lamówka na dole nogawki, nitka, zawinięcie, lekkie odstawanie nogawki od uda. */
 export function hakSpodenek(m: THREE.Material, lamowka: THREE.Color) {
   if (m.userData.bzSpod) { (m.userData.bzSpod as U<THREE.Color>).value.copy(lamowka); return; }
-  const uL = { value: lamowka.clone() }; m.userData.bzSpod = uL;
+  const uL = { value: lamowka.clone() }; m.userData.bzSpod = uL; m.side = THREE.DoubleSide; // 2.2.0: przy uniesionym udzie patrzy się w głąb nogawki — bez wewnętrznej strony było widać na wylot, a z brzegu zostawała cienka nitka w powietrzu
   lancuch(m, "bzSpod1", (sh) => {
     sh.uniforms.uBzLS = uL;
     vert(sh, "vBzS", `\nif (position.y < ${(BRZEG_SPODENEK + 0.056).toFixed(3)} && length(normal.xz) > 0.05) transformed += vec3(normalize(normal.xz), 0.0).xzy * ${ODSTEP_NOGAWKI} * (1.0 - smoothstep(bzBrzegNog(position), bzBrzegNog(position) + 0.05, position.y));`); // 1.6.6: 12,5 mm od SKOŚNEGO brzegu, zwęża się w 5 cm, tylko w poziomie (normalne zawiniętego brzegu patrzą w dół — przesunięcie po normalnej obniżało brzeg o kilka mm i chowało lajkry)

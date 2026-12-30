@@ -7,7 +7,7 @@ const v3 = () => new THREE.Vector3();
 /** Pozycje siatki po skórowaniu (z kształtem osoby); `zmien` — przesunięcie w spoczynku takie samo jak w shaderze. */
 export function poSkorowaniu(m: THREE.SkinnedMesh, zmien?: (p: THREE.Vector3, i: number) => void): Float32Array {
   const g = m.geometry, P = g.getAttribute("position"), mp = g.morphAttributes.position ?? [], w = (m.morphTargetInfluences ?? []).map((x, j) => [j, x] as const).filter(([j, x]) => Math.abs(x) > 1e-3 && mp[j]), rel = g.morphTargetsRelative, o = new Float32Array(P.count * 3), p = v3();
-  for (let i = 0; i < P.count; i++) { p.fromBufferAttribute(P, i); const x = p.x, y = p.y, z = p.z; for (const [j, f] of w) { p.x += f * (mp[j].getX(i) - (rel ? 0 : x)); p.y += f * (mp[j].getY(i) - (rel ? 0 : y)); p.z += f * (mp[j].getZ(i) - (rel ? 0 : z)); } zmien?.(p, i); m.applyBoneTransform(i, p); o.set([p.x, p.y, p.z], i * 3); }
+  for (let i = 0; i < P.count; i++) { p.fromBufferAttribute(P, i); const x = p.x, y = p.y, z = p.z; for (const [j, f] of w) { p.x += f * (mp[j].getX(i) - (rel ? 0 : x)); p.y += f * (mp[j].getY(i) - (rel ? 0 : y)); p.z += f * (mp[j].getZ(i) - (rel ? 0 : z)); } if ((m.material as THREE.Material).userData?.termo) { const N = g.getAttribute("normal"); p.x += N.getX(i) * 0.0015; p.y += N.getY(i) * 0.0015; p.z += N.getZ(i) * 0.0015; } /* grubość termo dodawana w shaderze (bielizna3d.materialTermo) */ zmien?.(p, i); m.applyBoneTransform(i, p); o.set([p.x, p.y, p.z], i * 3); }
   return o;
 }
 const tr = new THREE.Triangle(), q = v3();
