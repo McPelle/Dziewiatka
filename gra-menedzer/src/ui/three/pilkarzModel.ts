@@ -324,9 +324,9 @@ float fdW(vec3 p) { if (abs(p.x) > 0.236 || p.y > 1.42) return 0.0; float k = at
 { float luz = ${spodenki ? "0.35 + 0.65 * smoothstep(0.95, 0.7, position.y)" : "0.3 + 0.7 * smoothstep(1.22, 0.98, position.y) + 0.6 * smoothstep(0.2, 0.32, abs(position.x))"};
   float fal = sin(position.y * 23.0 + uFal.x * 10.0 + position.x * 9.0) * 0.6 + sin(position.x * 31.0 - uFal.x * 7.3 + position.z * 17.0) * 0.4;
   float tyl = max(0.0, uFal.y - 0.003) * (1.0 + 0.35 * sin(uFal.x * 11.0 + position.x * 8.0)) * smoothstep(0.0, 0.7, -normal.z) * ${spodenki ? "smoothstep(0.9, 0.68, position.y) * 1.6" : "smoothstep(1.3, 1.0, position.y) * 2.6"};
-  transformed += objectNormal * (max(fdW(position), -0.0035) + max(fal, -0.35) * uFal.y * luz + tyl) * (1.0 - bzOpMaska()); }`); // 2.1.18: pod opaską bez falowania (taśma dociska); do środka najwyżej o luz materiału — bez przebić ciała
+  transformed += normal * (max(fdW(position), -0.0035) + max(fal, -0.35) * uFal.y * luz + tyl) * (1.0 - bzOpMaska()); }`); // 2.1.18: pod opaską bez falowania (taśma dociska); do środka najwyżej o luz materiału — bez przebić ciała
   };
-  m.customProgramCacheKey = () => poprzKlucz() + (spodenki ? "|falS2" : "|fal2");
+  m.customProgramCacheKey = () => poprzKlucz() + (spodenki ? "|falS3" : "|fal3");
 }
 
 const _qGl = new THREE.Quaternion(), _qW = new THREE.Quaternion(), _qR = new THREE.Quaternion(), _qP = new THREE.Quaternion(), _qI = new THREE.Quaternion(), _vGl = new THREE.Vector3(), _vKier = new THREE.Vector3(), _vAkt = new THREE.Vector3();
@@ -606,7 +606,7 @@ function materialStroju(baza: string, dodatek: string, wzor: "pasy" | "rekaw" | 
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uDod = { value: kd }; sh.uniforms.uSk = uSk; sh.uniforms.uWzor = uWzor; sh.uniforms.uKol = uKol; sh.uniforms.uKolC = uKolC; sh.uniforms.uKol3d = uKol3d; sh.uniforms.uDlugiR = uDlugiR; Object.assign(sh.uniforms, { uKolP, uKolQ, uKolC2, uKolC3, uKolC4 });
     if (projekt) { sh.uniforms.uWzorTex = { value: projekt.tex }; sh.uniforms.uProj = projekt.gotowe; sh.uniforms.uRzut = { value: new THREE.Vector3(RZUT_K.x0, RZUT_K.y1, RZUT_K.s) }; }
-    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vPozM; uniform float uDlugiR;" + (projekt ? " varying vec3 vNorM;" : "")).replace("#include <begin_vertex>", "#include <begin_vertex>\nvPozM = position;\nif (uDlugiR > 0.5 && abs(position.x) > 0.2) { vec3 wR = vec3(abs(position.x), position.yz) - vec3(0.236, 1.511, 0.024), oR = vec3(0.653, -0.757, -0.011); float sR = dot(wR, oR); vec3 rR = wR - oR * sR; float lR = length(rR); if (lR < 0.125) transformed -= rR * vec3(sign(position.x), 1.0, 1.0) / max(lR, 0.01) * 0.0085 * smoothstep(0.106, 0.122, sR); }\n" + (projekt ? " vNorM = objectNormal;" : ""));
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vPozM; uniform float uDlugiR;" + (projekt ? " varying vec3 vNorM;" : "")).replace("#include <begin_vertex>", "#include <begin_vertex>\nvPozM = position;\nif (uDlugiR > 0.5 && abs(position.x) > 0.2) { vec3 wR = vec3(abs(position.x), position.yz) - vec3(0.236, 1.511, 0.024), oR = vec3(0.653, -0.757, -0.011); float sR = dot(wR, oR); vec3 rR = wR - oR * sR; float lR = length(rR); if (lR < 0.125) transformed -= rR * vec3(sign(position.x), 1.0, 1.0) / max(lR, 0.01) * 0.0085 * smoothstep(0.106, 0.122, sR); }\n" + (projekt ? " vNorM = normal;" : ""));
     const proj = projekt ? `
 if (uProj > 0.5) { // projekt kompletu (przód/tył z jednej tekstury, jak stroj3d)
   float przod = smoothstep(-0.3, 0.3, normalize(vNorM).z * 1.4 + (vPozM.z - 0.02) * 3.0);

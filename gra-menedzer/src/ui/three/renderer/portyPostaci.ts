@@ -7,6 +7,7 @@
 // i poprawione ręcznie (wczesne „return” w If → bloki If, atan(y,x) → atan2, uniformy z danych materiału).
 // Uproszczenia względem GLSL (opis w $S/LUKI_P16.txt): kołnierz — krój okrągły i serek (bez guzików, sznurowania, pasków
 // w ściągaczu, taśmy na karku); bez fałd i szwów tkaniny, falowania koszulki, bielizny pod strojem, wzorów butów i kropek skarpet.
+import { WILGOC_SKORY } from "../skoraJednolita";
 import * as THREE from "three";
 import {
   MeshStandardNodeMaterial, MeshPhysicalNodeMaterial, MeshLambertNodeMaterial, MeshBasicNodeMaterial, MeshPhongNodeMaterial,
@@ -802,6 +803,35 @@ function skarpety(dane: unknown, m: THREE.Material): THREE.Material {
   return n;
 }
 
+// ——— 2.2.0: RĘKAWICE (bielizna3d.materialRekawic): lustro GLSL — wzór po osi palców, piąstka, szwy, lateks, znak marki; grubość pianki z atrybutu ———
+function rekawice(dane: unknown, m: THREE.Material): THREE.Material {
+  const n = wezlowy(m), d = dane as U | undefined; if (!d) return n; const v4 = (k: string): THREE.Vector4 => d[k].value as THREE.Vector4, br = (d.uRkB.value as number) > 0.5, K = d.uRkK.value as number, Wz = v4("uRkW"), det = Wz.w > 0.5, mk = (d.uRkMk.value as THREE.Vector2).x, ln = (d.uRkLN.value as number) > 0.5;
+  const a1: W = attribute("aRek", "vec4"), a2: W = attribute("aRek2", "vec4"), R: W = varying(a1), Q: W = varying(a2), px: W = varying(positionGeometry), kol = (k: string): W => zU(d[k]);
+  n.positionNode = FnL(() => positionLocal.add(normalLocal.mul(br ? a1.w.mul(smoothstep(0.236, 0.272, a1.y)).mul(K > 2.5 && K < 3.5 ? a1.z.mul(0.2).add(1.0) : 1.0) : smoothstep(0.232, 0.25, a1.y).mul(0.0016))))();
+  const A = (x: W): W => { const f: W = fwidth(x).mul(0.8).add(1e-6); return smoothstep(f.negate(), f, x); }, P = (x: W): W => mix(A(sin(x)), 0.5, smoothstep(1.2, 2.6, fwidth(x)));
+  const hex = (p: W): W => { const s: W = vec2(1.0, 1.7320508), h1: W = floor(p.div(s)).add(0.5), h2: W = floor(p.sub(vec2(0.5, 1.0)).div(s)).add(0.5), q1: W = p.sub(h1.mul(s)), q2: W = p.sub(h2.add(0.5).mul(s)), a: W = abs(select(dot(q1, q1).lessThan(dot(q2, q2)), q1, q2)); return sub(0.5, max(dot(a, s.mul(0.5)), a.x)); };
+  n.colorNode = FnL(() => {
+    const u: W = R.x, v: W = R.y, fw: W = R.z, ur: W = Q.y, cz: W = Q.z, h: W = Q.w, sx: W = select(px.x.greaterThan(0.0), 1.0, -1.0), c0: W = vec4(materialColor), c: W = vec3(c0.rgb).toVar();
+    if (br) {
+      const pal: W = smoothstep(0.45, 0.6, fw), d0: W = K > 1.5 && K < 2.5 ? pal.mul(-0.0028) : K > 2.5 && K < 3.5 ? pal.mul(0.0042) : K > 3.5 ? mix(-0.0024, 0.004, sub(1.0, smoothstep(0.026, 0.028, cz))).mul(pal) : float(0.0), g: W = A(h.sub(d0)), wn: W = sub(1.0, g);
+      if (det) { const w = Wz.x; let mm: W = w < 0.5 ? A(sub(0.0085, abs(u))) : w < 1.5 ? P(u.add(v).mul(440.0)) : w < 2.5 ? P(v.add(abs(u).mul(0.9)).mul(440.0)) : w < 3.5 ? sub(1.0, A(hex(vec2(u, v).mul(105.0)).sub(0.075))) : w < 4.5 ? A(abs(u).sub(0.0185)) : w < 5.5 ? smoothstep(0.02, 0.12, v.sub(0.25))
+          : w < 6.5 ? A(sin(u.mul(330.0).add(sin(v.mul(210.0)).mul(1.8))).add(sin(v.mul(290.0).add(sin(u.mul(190.0).add(1.0)).mul(2.0)))).sub(0.55)) : pal.mul(P(v.mul(520.0)));
+        if (ln) mm = mm.mul(smoothstep(0.0185, 0.0192, length(vec2(u, v.sub(0.278))))); c.assign(mix(c, kol("uRkA"), mm.mul(g).mul(0.94))); c.assign(mix(c, kol("uRkKC"), A(sub(0.016, cz)).mul(g)));
+        const pp: W = vec2(u, v.sub(0.312)), ps = Wz.y, st: W = A(sub(0.0155, abs(pp.y))).mul(A(sub(0.036, abs(u)))).mul(g);
+        if (ps > 0.5) { const f1: W = fract(pp.mul(165.0)).sub(0.5), q: W = ps < 1.5 ? P(pp.y.mul(1250.0)) : ps < 2.5 ? A(sub(0.3, length(f1))) : ps < 3.5 ? float(1.0) : ps < 4.5 ? A(sub(1.0, length(vec2(fract(pp.x.div(0.0185)).sub(0.5).mul(2.5), pp.y.div(0.0125))))) : A(sub(0.4, abs(fract(pp.x.mul(95.0)).sub(0.5))).sub(abs(fract(pp.y.mul(95.0)).sub(0.5))));
+          c.assign(mix(c, kol("uRkKS"), q.mul(st).mul(0.95))); const ob: W = max(abs(pp.y).sub(0.0155), abs(u).sub(0.036)); c.mulAssign(sub(1.0, g.mul(0.3).mul(sub(1.0, smoothstep(0.0003, 0.0011, abs(ob)))))); }
+        if (Wz.z > 0.5) c.assign(mix(c, kol("uRkKS"), pal.mul(A(sub(0.0021, abs(ur)))).mul(g).mul(A(cz.sub(0.012))).mul(0.9)));
+        c.assign(mix(c, kol("uRkKS"), sub(1.0, smoothstep(0.0003, 0.0007, abs(h.sub(d0).sub(0.0021)))).mul(P(v.mul(2300.0))).mul(g).mul(0.85))); }
+      c.assign(mix(c, kol("uRkD").mul(P(u.mul(2100.0)).mul(P(v.mul(2100.0))).mul(0.05).add(0.95)), wn)); if (K > 0.5 && K < 1.5) c.assign(mix(c, kol("uRkA").mul(0.92), pal.mul(A(sub(0.0024, abs(h))))));
+      c.mulAssign(sub(1.0, sub(1.0, smoothstep(0.0, 0.0013, abs(h.sub(d0)))).mul(0.5))); c.mulAssign(sub(1.0, smoothstep(0.55, 1.0, Q.x).mul(g).mul(0.2)));
+      c.mulAssign(sub(1.0, sub(1.0, smoothstep(0.0, 0.0011, abs(abs(u).sub(0.0275)))).mul(g).mul(sub(1.0, pal)).mul(A(sub(0.295, v))).mul(0.22))); c.mulAssign(smoothstep(mk - 0.004, mk + 0.014, v).mul(0.38).add(0.62));
+    } else { c.mulAssign(P(u.mul(3200.0)).mul(P(v.mul(2400.0))).mul(0.05).add(0.95)); const kr: W = A(sub(0.3, length(fract(vec2(u, v).mul(240.0)).sub(0.5)))); c.assign(mix(c, kol("uRkD").mul(kr.mul(0.25).add(0.85)), sub(1.0, A(h.add(0.002))).mul(A(v.sub(0.24))))); c.mulAssign(smoothstep(0.23, 0.243, v).mul(0.3).add(0.7)); }
+    if (ln) { const q: W = vec2(sx.mul(u).div(0.031).add(0.5), v.sub(0.2625).div(0.031)), w: W = step(0.0, q.x).mul(step(q.x, 1.0)).mul(step(0.0, q.y)).mul(step(q.y, 1.0)).mul(A(h.sub(0.003))); c.assign(mix(c, kol("uRkLK"), texture(d.uRkL.value as never, vec2(q.x, sub(1.0, q.y))).onRenderUpdate(() => d.uRkL.value as never).a.mul(w))); }
+    const t: W = dot(vec3(abs(px.x), px.y, px.z).sub(vec3(0.417, 1.278, 0.088)), vec3(0.587, -0.567, 0.578)); // pod mankietem nie rysujemy (jak discard w GLSL)
+    return vec4(c, step(br ? mk - 0.0085 : 0.226, t).mul(c0.a));
+  })(); n.alphaTest = 0.5; return n;
+}
+
 // ——— 2.1.14: OPASKA NA WŁOSY (twarz3d.materialOpaskiGlowy): faktura frotte z mapy + logo marki butów na środku czoła ———
 function opaskaGlowy(dane: unknown, m: THREE.Material): THREE.Material {
   const n = wezlowy(m); const d = dane as U | undefined;
@@ -896,7 +926,21 @@ function oczy4k(dane: unknown, m: THREE.Material): THREE.Material {
 
 /** 2.1.20 (sesja 5, pkt 31) — lustro GLSL z zasoby/tkaniny.ts: stan stroju w meczu (smugi trawy, błoto, kurz, przemoczenie, pot
  *  koszulki) na wyniku KAŻDEGO portu tkaniny (kolor i szorstkość portu są bazą). Te same obiekty uniformów (ustawStanStroju). */
-type StanTk = { brud: { value: number }; bloto: { value: number }; mokro: { value: number }; pot?: { value: number }; piasek?: { value: number }; brudTex?: THREE.Texture };
+/** 2.2.0 — lustro GLSL_PLAMA (zasoby/tkaniny): trawa, błoto, piasek, krew w miejscu kontaktu; strój i ciało. */
+function plamyTSL(c: W, pz: W, nz: W, bt: THREE.Texture, P: THREE.Vector4[], R: THREE.Vector4[]): void {
+  const ax: W = smoothstep(0.35, 0.85, abs(normalize(nz).x)), bq: W = vec2(mix(pz.x, pz.z, ax), pz.y), b1: W = texture(bt, bq.mul(vec2(5.1, 2.6)).add(0.21)).rgb, b2: W = texture(bt, bq.mul(vec2(17.0, 6.0))).rgb;
+  for (let i = 0; i < P.length; i++) { const Pi: W = uniform(P[i]), Ri: W = uniform(R[i]), kr: W = step(2.5, Ri.x), szum: W = b1.r.sub(0.5).mul(0.9).add(b2.g.sub(0.5).mul(mix(0.45, 1.1, kr)));
+    const dd: W = length(pz.sub(Pi.xyz).div(vec3(Pi.w, Pi.w.mul(mix(1.55, 2.3, kr)), Pi.w))), mm: W = smoothstep(mix(1.0, 0.8, kr), mix(0.3, 0.55, kr), dd.add(szum)).mul(Ri.y), jad: W = smoothstep(0.6, 0.1, dd.add(szum.mul(1.3))).mul(Ri.y);
+    const tr: W = c.mul(vec3(0.3, 0.44, 0.13)).add(vec3(0.016, 0.034, 0.004)), bl: W = c.mul(vec3(0.22, 0.18, 0.13)).add(vec3(0.085, 0.056, 0.032).mul(b2.b.mul(0.6).add(0.7))), pi: W = c.mul(0.3).add(vec3(0.46, 0.35, 0.21).mul(b2.b.mul(0.35).add(0.75))), kw: W = c.mul(vec3(0.3, 0.03, 0.03)).add(vec3(0.09, 0.004, 0.004));
+    c.assign(mix(c, select(Ri.x.lessThan(0.5), mix(tr, tr.mul(0.62), jad.mul(0.7)), select(Ri.x.lessThan(1.5), bl, select(Ri.x.lessThan(2.5), pi, mix(kw, kw.mul(0.6), jad)))), mm.mul(select(Ri.x.lessThan(0.5), 0.82, 0.92)))); }
+}
+/** 2.2.0 — brud i krew na skórze i rękawicach (brudCiala3d) na wyniku portu. */
+function cialoTSL(n: THREE.Material & Record<string, W>, st: { plamy: { value: THREE.Vector4[] }; plamyR: { value: THREE.Vector4[] }; brudTex: THREE.Texture; wlosy: { value: number } }, wlosy: boolean): THREE.Material {
+  if (wlosy) { const mw: W = max(zU(st.wlosy).mul(0.9), zU(WILGOC_SKORY)), b0: W = n.colorNode ?? materialColor; n.colorNode = FnL(() => { const c: W = vec4(b0); return vec4(pow(max(c.rgb, 0.0), vec3(mw.mul(0.25).add(1.0))).mul(sub(1.0, mw.mul(0.4))), c.a); })(); if (maSzorstkosc(n)) n.roughnessNode = float(n.roughnessNode ?? materialRoughness).mul(sub(1.0, mw.mul(0.4))); return n; }
+  const pz: W = varying(positionGeometry), nz: W = varying(normalGeometry), baza: W = n.colorNode ?? materialColor;
+  n.colorNode = FnL(() => { const c0: W = vec4(baza), c: W = vec3(c0.rgb).toVar(); plamyTSL(c, pz, nz, st.brudTex, st.plamy.value, st.plamyR.value); return vec4(c, c0.a); })(); return n;
+}
+type StanTk = { plamy?: { value: THREE.Vector4[] }; plamyR?: { value: THREE.Vector4[] }; brud: { value: number }; bloto: { value: number }; mokro: { value: number }; pot?: { value: number }; piasek?: { value: number }; brudTex?: THREE.Texture };
 function stanTkaniny(n: THREE.Material & Record<string, W>, st: StanTk): THREE.Material {
   const bt = st.brudTex; if (!bt) return n;
   const uB = zU(st.brud), uBl = zU(st.bloto), uM = zU(st.mokro), uP = zU(st.pot), uPi = zU(st.piasek, 0), kosz = n.userData?.rodzajTkaniny === "koszulka";
@@ -911,12 +955,13 @@ function stanTkaniny(n: THREE.Material & Record<string, W>, st: StanTk): THREE.M
     const bl: W = smoothstep(prog.sub(0.05), prog.add(0.25), bm.g).mul(min(1.0, uBl.mul(1.5)));
     let pot: W = float(0);
     if (kosz) {
-      const most: W = exp(pow(pz.x.div(0.045), 2.0).negate().sub(pow(pz.y.sub(1.34).div(0.12), 2.0))).mul(smoothstep(0.0, 0.06, pz.z));
+      const most: W = exp(pow(pz.x.div(smoothstep(1.22, 1.52, pz.y).mul(0.085).add(0.038)), 2.0).negate().sub(pow(pz.y.sub(1.42).div(0.15), 2.0))).mul(smoothstep(0.0, 0.06, pz.z));
       const kreg: W = exp(pow(pz.x.div(0.05), 2.0).negate().sub(pow(pz.y.sub(1.3).div(0.18), 2.0))).mul(smoothstep(0.0, -0.06, pz.z));
       const pacha: W = exp(pow(abs(pz.x).sub(0.17).div(0.04), 2.0).negate().sub(pow(pz.y.sub(1.38).div(0.06), 2.0))).mul(ax);
       const szum: W = texture(bt, pz.xy.mul(5.3).add(0.37)).b;
-      const mP: W = most.add(kreg).add(pacha.mul(0.9)).mul(bm.b.mul(0.4).add(0.6).add(szum.mul(0.35)));
-      pot = smoothstep(sub(1.0, uP), sub(1.5, uP), mP).mul(min(1.0, uP.mul(2.0))).mul(sub(1.0, uM));
+      const lopat: W = exp(pow(abs(pz.x).sub(0.09).div(0.07), 2.0).negate().sub(pow(pz.y.sub(1.36).div(0.12), 2.0))).mul(smoothstep(0.0, -0.05, pz.z)).mul(0.8), brz: W = exp(pow(pz.x.div(0.09), 2.0).negate().sub(pow(pz.y.sub(1.14).div(0.09), 2.0))).mul(0.55), kolp: W = smoothstep(1.5, 1.6, pz.y).mul(0.75);
+      const mP: W = max(max(most, kreg), max(lopat, max(brz, kolp))).add(min(most.add(kreg), 1.0).mul(0.35)).add(pacha.mul(0.9)).mul(bm.b.mul(0.4).add(0.6).add(szum.mul(0.35)));
+      pot = smoothstep(sub(0.8, uP), sub(1.75, uP), mP).mul(min(1.0, uP.mul(2.0))).mul(sub(1.0, uM));
     }
     return vec4(trawa, bl, pot, bm.b.mul(nisko));
   });
@@ -927,6 +972,7 @@ function stanTkaniny(n: THREE.Material & Record<string, W>, st: StanTk): THREE.M
     c.assign(mix(c, mix(c.mul(vec3(0.3, 0.24, 0.17)).add(vec3(0.07, 0.05, 0.03).mul(0.85)), c.mul(0.25).add(vec3(0.46, 0.35, 0.21).mul(0.92)), uPi), mk.y.mul(mix(0.85, 0.7, uPi)))); // 2.2.0: piasek plaży
     // GLSL: (0,7 + 0,6·bm.b) — średnio 0,85
     c.mulAssign(sub(1.0, uB.mul(0.18).mul(mk.w)));
+    if (st.plamy && st.plamyR) plamyTSL(c, pz, nz, bt, st.plamy.value, st.plamyR.value); // 2.2.0: plamy w miejscu kontaktu (zabrudzenia3d)
     c.assign(mix(c, pow(c, vec3(1.25)).mul(0.78), uM));
     if (kosz) { const pL: W = dot(c, vec3(0.3, 0.55, 0.15));
       c.assign(mix(c, pow(c, vec3(1.3)).mul(0.66).mul(mix(vec3(1.0), vec3(1.0, 0.9, 0.8), smoothstep(0.45, 0.85, pL))), mk.z.mul(0.8))); }
@@ -934,7 +980,7 @@ function stanTkaniny(n: THREE.Material & Record<string, W>, st: StanTk): THREE.M
   })();
   if (maSzorstkosc(n)) {
     const bazaR: W = n.roughnessNode ?? materialRoughness;
-    n.roughnessNode = FnL(() => { const mk: W = maski(); const r: W = float(bazaR).mul(mix(1.0, 0.78, uM)).mul(sub(1.0, mk.z.mul(0.3)));
+    n.roughnessNode = FnL(() => { const mk: W = maski(); const r: W = float(bazaR).mul(mix(1.0, 0.78, uM)).mul(add(1.0, mk.z.mul(0.12)));
       return mix(r, mix(0.9, 0.35, uM), mk.y); })();
   }
   return n;
@@ -942,9 +988,9 @@ function stanTkaniny(n: THREE.Material & Record<string, W>, st: StanTk): THREE.M
 
 /** Rejestruje porty postaci w rejestrze portów TSL (portyTSL.ts). Dane z oznaczTSL (WeakMap), klon bez danych — sam materiał. */
 export function zarejestrujPortyPostaci(PORTY: Map<string, FabrykaPortu>) {
-  const zs = (n: THREE.Material, m: THREE.Material): THREE.Material => { const st = m.userData?.tkanina as StanTk | undefined; return st?.brud ? stanTkaniny(n as never, st) : n; };
+  const zs = (n: THREE.Material, m: THREE.Material): THREE.Material => { const st = m.userData?.tkanina as StanTk | undefined; const bc = m.userData?.brudCiala as { plamy: never; plamyR: never; wlosy: { value: number }; brudTex: THREE.Texture } | undefined; const bs = m.userData?.brudStroju as { plamy: never; plamyR: never } | undefined; if (bc) return cialoTSL(n as never, bs ? { ...bc, ...bs } : bc, /wlos/i.test(m.name)); return st?.brud ? stanTkaniny(n as never, st) : n; };
   const z = (f: FabrykaPortu): FabrykaPortu => (_d, m) => zs(f(daneTSL(m), m), m);
   PORTY.set("twarz", z(twarz)); PORTY.set("skora", z(skora)); PORTY.set("mankiet", z(mankiet)); PORTY.set("stroj", z(stroj));
-  PORTY.set("getry", z(getry)); PORTY.set("skarpety", z(skarpety)); PORTY.set("buty", z(buty)); PORTY.set("opaska", z(opaska)); PORTY.set("opaskaGlowy", z(opaskaGlowy)); PORTY.set("oczy4k", z(oczy4k)); PORTY.set("rogowka4k", z(rogowka4k)); /* G50 */ PORTY.set("strojLod", z(strojLod)); // 2.1.14; 2.1.20 oczy 4K
+  PORTY.set("getry", z(getry)); PORTY.set("skarpety", z(skarpety)); PORTY.set("rekawice", z(rekawice)); PORTY.set("buty", z(buty)); PORTY.set("opaska", z(opaska)); PORTY.set("opaskaGlowy", z(opaskaGlowy)); PORTY.set("oczy4k", z(oczy4k)); PORTY.set("rogowka4k", z(rogowka4k)); /* G50 */ PORTY.set("strojLod", z(strojLod)); // 2.1.14; 2.1.20 oczy 4K
   PORTY.set("tkanina", (_d, m) => zs(wezlowy(m), m)); // fałdy, szwy, nadruki tkaniny, bielizna, akcesoria — w WebGPU bez tych dodatków
 }

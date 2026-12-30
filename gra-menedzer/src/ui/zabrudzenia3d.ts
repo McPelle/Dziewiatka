@@ -6,9 +6,11 @@
 // NIEPOTWIERDZONE (MODEL): barwa i wielkość smug, tempo potu, prawdopodobieństwo zmiany koszulki w przerwie.
 import * as THREE from "three";
 import type { Rig } from "./three/pilkarzModel";
+import { czystyStrojLod, plamaNaCiele, plamaNaStrojuLod, potWlosow, przygotujCialo, zmyjKrew } from "./three/brudCiala3d";
+import type { RodzajRany } from "../engine/generatorUbioru/krew";
 import { dodajPlame, ustawStanStroju, wyczyscPlamy } from "./three/zasoby/tkaniny";
 
-export type CzescBrudu = "biodro" | "udo" | "kolano" | "lydka" | "lokiec" | "bark" | "bok" | "posladek" | "plecy" | "klatka";
+export type CzescBrudu = "biodro" | "udo" | "kolano" | "lydka" | "lokiec" | "bark" | "bok" | "posladek" | "plecy" | "klatka" | "dlon";
 export type RodzajBrudu = "trawa" | "bloto" | "piasek";
 const KOD: Record<RodzajBrudu, 0 | 1 | 2> = { trawa: 0, bloto: 1, piasek: 2 };
 /** Środek i promień plamy w spoczynku modelu (m; strona lewa, prawa — lustro x) oraz materiał stroju. */
@@ -16,12 +18,35 @@ const MIEJSCA: Record<CzescBrudu, { p: [number, number, number]; r: number; m: (
   biodro: { p: [0.2, 0.985, 0.0], r: 0.085, m: ["kosz", "spod"] }, udo: { p: [0.215, 0.83, 0.02], r: 0.085, m: ["spod"] }, posladek: { p: [0.1, 0.93, -0.11], r: 0.09, m: ["spod", "kosz"] },
   kolano: { p: [0.158, 0.51, 0.09], r: 0.06, m: ["getry"] }, lydka: { p: [0.225, 0.33, 0.01], r: 0.075, m: ["getry"] }, lokiec: { p: [0.42, 1.29, -0.02], r: 0.06, m: ["kosz"] },
   bark: { p: [0.27, 1.47, 0.0], r: 0.075, m: ["kosz"] }, bok: { p: [0.205, 1.18, 0.03], r: 0.1, m: ["kosz"] }, plecy: { p: [0.09, 1.3, -0.09], r: 0.11, m: ["kosz"] }, klatka: { p: [0.09, 1.27, 0.15], r: 0.1, m: ["kosz"] },
+  dlon: { p: [0.605, 1.07, 0.32], r: 0.07, m: [] },
 };
+/** Części, pod którymi jest goła skóra albo rękawica — ta sama plama trafia też na ciało. */
+const NA_CIELE = new Set<CzescBrudu>(["kolano", "lydka", "lokiec", "udo", "dlon"]);
 /** Jedno wejście dla silnika, scen i testów: strona 1 — lewa, −1 — prawa. */
 export function zabrudz(rig: Rig | undefined, czesc: CzescBrudu, strona: 1 | -1, rodzaj: RodzajBrudu, sila: number): void {
   const st = rig?.stroj, M = MIEJSCA[czesc]; if (!st || !(sila > 0)) return;
   for (const m of M.m) dodajPlame(st[m] as THREE.Material | undefined, { x: M.p[0] * strona, y: M.p[1], z: M.p[2], r: M.r, rodzaj: KOD[rodzaj], sila: Math.min(1, sila) });
+  if (M.m.length) plamaNaStrojuLod(rig, { x: M.p[0] * strona, y: M.p[1], z: M.p[2], r: M.r, rodzaj: KOD[rodzaj], sila: Math.min(1, sila) });
+  if (NA_CIELE.has(czesc)) plamaNaCiele(rig, { x: M.p[0] * strona, y: M.p[1], z: M.p[2], r: M.r, rodzaj: KOD[rodzaj], sila: Math.min(1, sila) * 0.8 });
 }
+/** Krwawiąca rana (decyzja: engine/generatorUbioru/krew): ślad na twarzy albo kolanie i krople na stroju. Kształt i wielkość — MODEL. */
+const RANY: Record<RodzajRany, { cialo: [number, number, number, number][]; m: "kosz" | "getry"; stroj: [number, number, number, number][] }> = {
+  luk: { cialo: [[0.036, 1.785, 0.165, 0.0065]], m: "kosz", stroj: [[0.05, 1.45, 0.12, 0.014], [0.02, 1.38, 0.14, 0.009]] },
+  glowa: { cialo: [[0.03, 1.84, 0.155, 0.009]], m: "kosz", stroj: [[0.07, 1.47, 0.1, 0.017], [0.05, 1.4, 0.13, 0.009]] },
+  nos: { cialo: [[0.006, 1.7, 0.178, 0.006]], m: "kosz", stroj: [[0.01, 1.44, 0.13, 0.016], [-0.03, 1.36, 0.145, 0.009]] },
+  warga: { cialo: [[0.012, 1.665, 0.165, 0.005]], m: "kosz", stroj: [[0.015, 1.44, 0.13, 0.011]] },
+  kolano: { cialo: [[0.158, 0.53, 0.09, 0.028]], m: "getry", stroj: [[0.16, 0.45, 0.07, 0.022]] },
+};
+export function krwawi(rig: Rig | undefined, rana: RodzajRany): void {
+  const R = RANY[rana], mat = rig?.stroj?.[R.m] as THREE.Material | undefined; if (!rig) return;
+  // siatki różnią się między osobami — kropla siada na najbliższym punkcie powierzchni z przodu
+  const siatki: Record<string, THREE.BufferAttribute> = {}; rig.korzen.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && !m.userData.lod) siatki[String(m.userData.czesc)] ??= m.geometry.getAttribute("position") as THREE.BufferAttribute; });
+  const siada = (cz: string, x: number, y: number, z: number): number => { const q = siatki[cz]; let d = 9e-4, w = z; if (q) for (let i = 0; i < q.count; i++) { if (q.getZ(i) < 0.02) continue; const e = (q.getX(i) - x) ** 2 + (q.getY(i) - y) ** 2 - q.getZ(i) * 0.002; if (e < d) { d = e; w = q.getZ(i); } } return w; };
+  for (const [x, y, z, r] of R.cialo) plamaNaCiele(rig, { x, y, z: siada("Skora", x, y, z), r, rodzaj: 3, sila: 1 }); for (const [x, y, z, r] of R.stroj) { const k = { x, y, z: siada(R.m === "kosz" ? "Koszulka" : "Getry", x, y, z), r, rodzaj: 3 as const, sila: 1 }; dodajPlame(mat, k); plamaNaStrojuLod(rig, k); }
+}
+/** Opatrzony przy linii: krew zmyta, na stroju ani śladu (IFAB, Przepis 5). */
+export function poOpatrzeniu(rig: Rig | undefined): void { zmyjKrew(rig); czystyStrojLod(rig); const st = rig?.stroj; if (st) { wyczyscPlamy(st.kosz as THREE.Material); wyczyscPlamy(st.getry as THREE.Material); } }
+export { przygotujCialo, potWlosow };
 
 /** Wysokość kości nad ziemią (m, postać o skali 1), przy której dana część leży na podłożu. */
 const PROG = { thigh: 0.17, calf: 0.125, lowerarm: 0.1, upperarm: 0.16, spine_03: 0.19 } as const;
@@ -36,7 +61,7 @@ export function kontaktZPodlozem(rig: Rig, rodzaj: RodzajBrudu, sila: number, dt
   for (const st of [1, -1] as const) { const l = st > 0 ? "l" : "r", naBoku = _bok.y * st < -0.35;
     if (y(k[`thigh_${l}`]) < PROG.thigh) { if (naBoku) { z("biodro", st); z("udo", st, 0.9); } else if (_przod.y > 0.3) z("posladek", st); else if (_przod.y < -0.3) z("udo", st, 0.5); }
     if (y(k[`calf_${l}`]) < PROG.calf) { if (naBoku) z("lydka", st, 0.8); else if (_przod.y < 0.55) z("kolano", st); else z("lydka", st, 0.5); }
-    if (y(k[`lowerarm_${l}`]) < PROG.lowerarm) z("lokiec", st, 0.8); if (y(k[`upperarm_${l}`]) < PROG.upperarm && Math.abs(_bok.y) > 0.3) { z("bark", st, 0.8); z("bok", st, 0.8); } }
+    if (y(k[`lowerarm_${l}`]) < PROG.lowerarm) { z("lokiec", st, 0.8); if (y(k[`hand_${l}`]) < 0.09) z("dlon", st, 0.7); } if (y(k[`upperarm_${l}`]) < PROG.upperarm && Math.abs(_bok.y) > 0.3) { z("bark", st, 0.8); z("bok", st, 0.8); } }
   if (y(k.spine_03) < PROG.spine_03) for (const st of [1, -1] as const) if (_przod.y > 0.6) z("plecy", st, 0.8); else if (_przod.y < -0.6) z("klatka", st, 0.8);
   return n;
 }
@@ -58,5 +83,5 @@ export function sladyZWczesniej(rig: Rig | undefined, o: { dna: number; minuty: 
   for (let i = 0; i < 4; i++) { const h = Math.imul((o.dna ^ (i * 40503 + 977)) >>> 0, 2654435761) >>> 0; if (o.minuty < 8 + i * 25 + (h % 1000) / 1000 * 18) break; zabrudz(rig, C[(h >>> 12) % 4], (h >>> 20) & 1 ? 1 : -1, o.rodzaj, 0.3 + ((h >>> 4) % 100) / 250); n++; }
   return n;
 }
-export function czystyKomplet(rig: Rig | undefined): void { const st = rig?.stroj; if (st) for (const m of [st.kosz, st.spod, st.getry]) wyczyscPlamy(m as THREE.Material | undefined); }
+export function czystyKomplet(rig: Rig | undefined): void { czystyStrojLod(rig); const st = rig?.stroj; if (st) for (const m of [st.kosz, st.spod, st.getry]) wyczyscPlamy(m as THREE.Material | undefined); }
 export function ustawPot(rig: Rig | undefined, pot: number): void { const k = rig?.stroj?.kosz as THREE.Material | undefined; if (k) ustawStanStroju(k, { pot }); }

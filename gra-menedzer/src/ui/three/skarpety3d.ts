@@ -121,4 +121,4 @@ export const OBREB_GETRA_GLSL = `if (uCiete > 0.5 && vYM < ${(LINIA_CIECIA + 0.0
   if (dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)) < 0.12) diffuseColor.rgb += vec3(0.05) * (smoothstep(0.0118, 0.0124, dO) * (1.0 - smoothstep(0.0128, 0.0134, dO)) + smoothstep(0.0142, 0.0147, dO) * (1.0 - smoothstep(0.0151, 0.0156, dO))); // jaśniejsza nitka na ciemnym getrze
   diffuseColor.rgb *= 1.0 - 0.3 * (smoothstep(0.0118, 0.0124, dO) * (1.0 - smoothstep(0.0128, 0.0134, dO)) + smoothstep(0.0142, 0.0147, dO) * (1.0 - smoothstep(0.0151, 0.0156, dO))); }`;
 /** Odstawanie dolnego brzegu getra ciętego (vertex, po begin_vertex; `uCiete` jak wyżej). */
-export const OBREB_GETRA_VERT = `if (uCiete > 0.5) transformed += objectNormal * 0.003 * (1.0 - smoothstep(${LINIA_CIECIA.toFixed(4)}, ${(LINIA_CIECIA + 0.025).toFixed(4)}, position.y));`;
+export const OBREB_GETRA_VERT = `if (uCiete > 0.5) transformed += normal * 0.003 * (1.0 - smoothstep(${LINIA_CIECIA.toFixed(4)}, ${(LINIA_CIECIA + 0.025).toFixed(4)}, position.y));`;
