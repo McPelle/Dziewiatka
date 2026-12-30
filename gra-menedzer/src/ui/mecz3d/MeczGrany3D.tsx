@@ -73,6 +73,7 @@ import { kontaktKlipu, ladujRuchStudio } from "../three/ruchStudio";
 import { podlaczStudio, ustawieniaStudia } from "../three/tv/studio"; // Poprawka w obszarze sceny 3D (właściciel: sesja 4) — studio zrzutów sesji 7
 import { gwizdek as gwizdekDz, startDzwieku, stopDzwieku } from "../dzwiek/zgodnosc";
 import { animuj, stworzPostac, wyglad3D, type Postac } from "../three/zawodnik3d";
+import { napisyProjektu } from "../three/nadrukKoszulki"; // 2.3.0
 import { malujProjekt, malujRekawy, projektZOpcji, wlaczRekawy } from "../three/wzorStroju";
 import { kontrastKolorow } from "../naszywkiWektorowe";
 import type { ProjektTekstura } from "../three/pilkarzModel";
@@ -518,6 +519,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         const n = HALA.h.projekt(sd);
         const pr = projektZOpcji({ baza, dodatek, wzor: wzor ?? "jednolity", spodenki, getry, bramkarz: br, sponsorzy: n.sponsorzy, naszywki: n.naszywki, herb: n.herb ?? null });
         const cR = document.createElement("canvas"), tR = new THREE.CanvasTexture(cR); tR.colorSpace = THREE.SRGBColorSpace; tR.anisotropy = 8; rekawyHali.set(pt, tR);
+        pt.napisy = napisyProjektu(pr); pr.nazwisko = " "; // 2.3.0: numer i nazwisko w tkaninie (nadrukKoszulki)
         void Promise.all([malujProjekt(pr, 1024, cv, { rekawy: "osobno" }), malujRekawy(pr, 512, cR, { opaska3d: true, opaskiDrugie3d: true })]).then(() => { tex.needsUpdate = true; tR.needsUpdate = true; pt.gotowe.value = 1; }).catch(() => undefined);
         return pt;
       };

@@ -556,9 +556,17 @@ function mankiet(dane: unknown, m: THREE.Material): THREE.Material {
   return n;
 }
 
+/** 2.3.0: numer i nazwisko w tkaninie koszulki (nadrukKoszulki.NADRUK_GLSL) — plecy i numer z przodu. */
+function nadrukTSL(N: { tex: THREE.Texture; tyl: THREE.Vector4; przod: THREE.Vector4; pas: THREE.Vector2; kolor: THREE.Color; obwodka: THREE.Color; waga: { value: number } } | undefined, c: W, p: W, sila: W): void {
+  if (!N) return; const maska = (u: W, v: W): W => texture(N.tex as never, vec2(u, v)).rg;
+  const w0 = (q: W): W => step(abs(q.sub(0.5)), 0.5), uT: W = sub(0.5, p.x.sub(N.tyl.x).div(N.tyl.z)), vT: W = float(N.tyl.y).sub(p.y).div(N.tyl.w);
+  let m: W = maska(uT, vT).mul(w0(uT)).mul(w0(vT)).mul(sub(1.0, smoothstep(-0.045, -0.02, p.z)));
+  if (N.przod.z > 0) { const v: W = float(N.przod.y).sub(p.y).div(N.przod.w); m = m.add(maska(add(0.5, p.x.sub(N.przod.x).div(N.przod.z)), v).mul(smoothstep(0.02, 0.045, p.z)).mul(step(N.pas.x, v)).mul(step(v, N.pas.y))); }
+  const w: W = zU(N.waga).mul(sila); c.assign(mix(mix(c, zU({ value: N.obwodka }), min(m.y.mul(w), 1.0)), zU({ value: N.kolor }), min(m.x.mul(w), 1.0)));
+}
 // ——— STRÓJ (pilkarzModel.materialStroju: pasy / inne rękawy, projekt kompletu z ekranu Stroje, kołnierz, wnętrze koszulki) ———
 function stroj(dane: unknown, m: THREE.Material): THREE.Material {
-  const n = wezlowy(m); const d = dane as (U & { projekt?: { tex: THREE.Texture; gotowe: { value: number } }; rzut?: [number, number, number] }) | undefined;
+  const n = wezlowy(m); const d = dane as (U & { projekt?: { tex: THREE.Texture; gotowe: { value: number } }; nadruk?: Parameters<typeof nadrukTSL>[0]; rzut?: [number, number, number] }) | undefined;
   if (!d?.uWzor) return n;
   const uKol3d = zU(d.uKol3d), uDod = zU(d.uDod), uSk = zU(d.uSk), uWzor = zU(d.uWzor), uKol = zU(d.uKol), uKolC = zU(d.uKolC), uKolP = zU(d.uKolP), uKolQ = zU(d.uKolQ), uKolC3 = zU(d.uKolC3);
   const p: W = varying(positionGeometry), nG: W = varying(normalGeometry);
@@ -579,6 +587,7 @@ function stroj(dane: unknown, m: THREE.Material): THREE.Material {
         c.assign(mix(cT, cP, przod));
       }).Else(wzorZUniform);
     } else wzorZUniform();
+    nadrukTSL(d.nadruk, c, p, select(frontFacing, 1.0, 0.0));
     // kołnierz przy szyi (uproszczony kolnierz3d.ts: krój okrągły i rodzina serków; ściągacz w prążek, szew pod ściągaczem, lamówka)
     If(uKol3d.lessThan(0.5).and(p.y.greaterThan(1.47)).and(ax.lessThan(0.2)), () => { // 2.1.20 (1a): przy kołnierzu 3D ciała 4K bez malowanego dekoltu
       const kat: W = atan2(p.x, p.z.sub(0.02)), ak: W = abs(kat);
@@ -831,13 +840,13 @@ function buty(dane: unknown, m: THREE.Material): THREE.Material {
 // B = 1 − promień, A maska ze źrenicą), białko cieplejsze, cień powieki i kącików z położenia w spoczynku. Lustro GLSL 1:1.
 // ——— STRÓJ LOD 1/2 (pilkarzModel.wzorStrojuLod): wzór koszulki na piksel na scalonej siatce — lustro GLSL ———
 function strojLod(dane: unknown, m: THREE.Material): THREE.Material {
-  const n = wezlowy(m); const d = dane as (U & { projekt?: { tex: THREE.Texture; gotowe: { value: number } }; rzut?: [number, number, number] }) | undefined;
+  const n = wezlowy(m); const d = dane as (U & { projekt?: { tex: THREE.Texture; gotowe: { value: number } }; nadruk?: Parameters<typeof nadrukTSL>[0]; rzut?: [number, number, number] }) | undefined;
   if (!d?.uWzor) return n;
   const uWzor = zU(d.uWzor), uDod = zU(d.uDod), uKosz = zU(d.uKosz), p: W = varying(positionGeometry), wzL: W = varying(attribute("aWzorL", "float"));
   const proj = d.projekt ? { tex: d.projekt.tex, uProj: zU(d.projekt.gotowe), r: d.rzut ?? [0, 0, 1] } : null;
   n.colorNode = FnL(() => {
     const c: W = vec3(1.0).toVar(); // kolor wierzchołka mnoży wynik (korpus koszulki — biały)
-    If(wzL.greaterThan(0.5), () => {
+    If(wzL.greaterThan(0.5).and(wzL.lessThan(1.5)), () => { // 2 — spodenki (numer na nogawce: tylko WebGL)
       const ax: W = abs(p.x); c.assign(uKosz);
       If(uWzor.greaterThan(0.5).and(uWzor.lessThan(1.5)).and(fract(p.x.add(0.5).mul(7.5)).greaterThan(0.5)).and(ax.lessThan(0.2)).or(uWzor.greaterThan(1.5).and(ax.greaterThan(0.21))), () => { c.assign(uDod); });
       if (proj) If(proj.uProj.greaterThan(0.5), () => {
@@ -845,6 +854,7 @@ function strojLod(dane: unknown, m: THREE.Material): THREE.Material {
         const uP: W = clamp(vec2(p.x.sub(x0).div(s0), float(y1).sub(p.y).div(s0)), 0.002, 0.998), uT: W = clamp(vec2(p.x.negate().sub(x0).div(s0), float(y1).sub(p.y).div(s0)), 0.002, 0.998);
         c.assign(mix(texture(proj.tex as never, vec2(add(0.5, uT.x.mul(0.5)), sub(1.0, uT.y.mul(0.5)))).rgb, texture(proj.tex as never, vec2(uP.x.mul(0.5), sub(1.0, uP.y.mul(0.5)))).rgb, przod));
       });
+      nadrukTSL(d.nadruk, c, p, float(1.0));
       if (d.uKolL && d.uLamL && d.uRekL) { // ściągacz kołnierza i lamówka rękawa (2.2.0)
         If(p.y.greaterThan(1.2).and(ax.greaterThan(zU(d.uRekL))), () => { c.assign(zU(d.uLamL)); });
         If(p.y.greaterThan(1.565).and(length(vec2(p.x, p.z.sub(0.02))).lessThan(0.095)), () => { c.assign(zU(d.uKolL)); });
