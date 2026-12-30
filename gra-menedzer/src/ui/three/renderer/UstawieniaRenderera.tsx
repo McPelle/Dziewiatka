@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { K, st } from "../../styl";
 import {
-  ostatniaAwariaWebGPU, ostatniWybor, licznikFpsWlaczony, maNavigatorGpu, ustawLicznikFps, ustawienieRenderera, ustawUstawienieRenderera,
+  ostatniaAwariaWebGPU, ostatniWybor, licznikFpsWlaczony, maNavigatorGpu, mniejBlyskow, ustawMniejBlyskow, ustawLicznikFps, ustawienieRenderera, ustawUstawienieRenderera,
   wyczyscAwarieWebGPU, type UstawienieRenderera,
 } from "./ustawienia";
 import { odswiezLicznikFps } from "./licznikFps";
@@ -27,6 +27,7 @@ function useSondaGpu(): string {
 export function UstawieniaRenderera() {
   const [ust, setUst] = useState<UstawienieRenderera>(ustawienieRenderera());
   const [fps, setFps] = useState(licznikFpsWlaczony());
+  const [blyski, setBlyski] = useState(mniejBlyskow());
   const sonda = useSondaGpu();
   const awaria = ostatniaAwariaWebGPU(), ost = ostatniWybor();
   return (
@@ -51,6 +52,10 @@ export function UstawieniaRenderera() {
       <Pressable onPress={() => { const n = !fps; ustawLicznikFps(n); setFps(n); odswiezLicznikFps(n); }} style={[st.wiersz, { paddingVertical: 8, minHeight: 48, marginTop: 4 }]}>
         <View style={{ flex: 1 }}><Text style={st.tekst}>Licznik klatek</Text><Text style={st.maly}>W rogu ekranu: silnik (WebGPU/WebGL), klatki na sekundę, czas klatki i scena — do sprawdzenia płynności na tym urządzeniu.</Text></View>
         <View style={{ width: 44, height: 26, borderRadius: 13, backgroundColor: fps ? K.zielony : K.karta2, justifyContent: "center", padding: 3 }}><View style={{ width: 20, height: 20, borderRadius: 10, backgroundColor: "#fff", alignSelf: fps ? "flex-end" : "flex-start" }} /></View>
+      </Pressable>
+      <Pressable onPress={() => { const n = !blyski; ustawMniejBlyskow(n); setBlyski(n); }} style={[st.wiersz, { paddingVertical: 8, minHeight: 48 }]}>
+        <View style={{ flex: 1 }}><Text style={st.tekst}>Ogranicz błyski</Text><Text style={st.maly}>Stroboskopy na trybunach pulsują powoli i łagodnie zamiast błyskać — dla osób wrażliwych na migotanie.</Text></View>
+        <View style={{ width: 44, height: 26, borderRadius: 13, backgroundColor: blyski ? K.zielony : K.karta2, justifyContent: "center", padding: 3 }}><View style={{ width: 20, height: 20, borderRadius: 10, backgroundColor: "#fff", alignSelf: blyski ? "flex-end" : "flex-start" }} /></View>
       </Pressable>
     </View>
   );

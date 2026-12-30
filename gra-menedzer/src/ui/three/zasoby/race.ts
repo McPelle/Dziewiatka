@@ -83,6 +83,9 @@ void main() {
   #include <colorspace_fragment>
 }`;
 
+/** atlas kłębów dymu (kanał alfa 2 × 2) — także barwne świece (srodkiPirotechniczne3d) */
+export const atlasDymu = (): THREE.Texture => dymT();
+
 export interface Race {
   /** płomienie (pozycje rac w atrybucie position — Mecz3D przestawia je przy incydentach) */ punkty: THREE.Points;
   grupa: THREE.Group;
@@ -114,7 +117,7 @@ export function stworzRace(pozycje: Float32Array, lekka: boolean, o: { swiatlo?:
     // migotanie płomienia: rozmiar i jasność (wspólnie — tani efekt), kolor od czerwieni do pomarańczu; drganie z czasu, nie losowe
     const mig = 0.75 + 0.25 * Math.sin(t * 37) * Math.sin(t * 23 + 1.3) + (hs(Math.floor(t * 30)) - 0.5) * 0.15;
     mP.opacity = aktywne ? Math.min(1, 0.8 * mig + 0.2) : Math.max(0, mP.opacity - dt * 2);
-    mP.size = 0.45 + 0.2 * mig; mP.color.setRGB(1, 0.55 + 0.25 * mig, 0.4 + 0.2 * mig);
+    mP.size = 1.35 + 0.5 * mig; mP.color.setRGB(1, 0.55 + 0.25 * mig, 0.4 + 0.2 * mig);
     const pp = gm.getAttribute("position") as THREE.BufferAttribute;
     if (pp.version !== wersja) { // race przestawione (start, incydent): baza cząstek i kierunek dryfu — tylko wtedy, nie co klatkę
       wersja = pp.version; sr.set(0, 0, 0);
@@ -126,7 +129,7 @@ export function stworzRace(pozycje: Float32Array, lekka: boolean, o: { swiatlo?:
       const dl = Math.hypot(sr.x, sr.z); U.uWiatr.value.set(dl > 1 ? sr.x / dl : 1, dl > 1 ? sr.z / dl : 0);
     }
     U.uT.value = t; U.uPlomien.value = aktywne ? 0.6 + 0.4 * mig : Math.max(0, U.uPlomien.value - dt * 2);
-    U.uKrycie.value = (lekka ? 0.34 : 0.28) * gestosc; U.uRozm.value = (lekka ? 7 : 6.5) + gestosc * 2.5; // mniej cząstek w lekkiej — każda nieco gęstsza
+    U.uKrycie.value = (lekka ? 0.46 : 0.4) * gestosc; U.uRozm.value = (lekka ? 7 : 6.5) + gestosc * 2.5; // mniej cząstek w lekkiej — każda nieco gęstsza
     if (swiatlo) { swiatlo.position.set(sr.x / Math.max(1, n), sr.y / Math.max(1, n) + 1, sr.z / Math.max(1, n)); swiatlo.intensity = aktywne ? 60 * mig : 0; }
   };
   return { punkty, grupa, aktualizuj };
