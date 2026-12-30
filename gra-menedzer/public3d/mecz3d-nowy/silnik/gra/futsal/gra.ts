@@ -5,12 +5,12 @@
 import { obrocKu, wyskok } from "../../../../../src/ui/mecz3d/rdzen/ciala";
 import { kopia, nowaPilka, predkosc, R, type V3 } from "../../../../../src/ui/mecz3d/rdzen/pilka";
 import { BY, BZ, H, HX, HZ, KARNY, kl, lin, POLE_KARNE, rampa, um, znak, type P2, type Strona } from "../model";
-import { cialoNa, krokTulowia, najblizej, noga, omin, przesun, zderzenia } from "../pomoc";
+import { cialoNa, krokTulowia, najblizej, noga, omin, leciPoPodcieciu, przesun, vSlizgu, zderzenia } from "../pomoc";
 import { dlKroku, doNogi, FAZA, zerujRuch } from "../ruch";
 import { NT, StanMeczu, type Plan, type RodzajWzn, type Rozbieg, type Wzn, type Zaw } from "../stan";
 import type { Wejscie } from "../gracz";
 import { HALA, krokPilki } from "./fizyka";
-import { bramkarz, czasDo, kontakty, MH, odbior, prowadz, uderz, zamach, zwod } from "./mechanika";
+import { bramkarz, czasDo, klad, kontakty, MH, odbior, prowadz, slizgTrafia, uderz, wslizg, zamach, zwod } from "./mechanika";
 import { decyzja, dokad, lotny, radosc, ruch, szansa, ustawienie, wykonawca, wyrzut, zagranie, zPierwszej } from "./si";
 
 export const PRZEPISY_HALI = { okresy: 2, minut: 20, sekundy: 4, odleglosc: 5, faule: 5, przedluzony: 10, oslabienie: 120 } as const;
@@ -20,6 +20,7 @@ export class GraHali extends StanMeczu {
   /** czy bramkarz może znowu dostać piłkę na własnej połowie (rywal jej dotknął) */ mozeDoBr: [boolean, boolean] = [true, true]; /** rodzaj ostatniego wznowienia */ wznTyp: RodzajWzn | null = null; /** wykluczeni: do kiedy drużyna gra w osłabieniu [s zegara] */ kary: { z: Zaw; do: number }[] = [];
   constructor(readonly o: OpcjeHali) { super(o.ziarno, "futsal", { mecz: 40, okres: PRZEPISY_HALI.minut, minuty: o.minuty }); }
   dodaj(z: Zaw) { super.dodaj(z); cialoNa(z.c, z.u, z.br, HALA.ruch); }
+  wslizg(z: Zaw) { wslizg(this, z); } wslizgBlok(z: Zaw, x: number, y: number) { klad(this, z, x, y); }
   lepsi(sd: Strona) { return kl(Math.log(this.przewaga[sd] / this.przewaga[1 - sd]), -1, 1); }
   /** Siła ataku i obrony (0..1): w hali liczą się technika na małej przestrzeni, zwrotność, decyzje i bramkarz. */
   sily(sd: Strona): [number, number] { let a = 0, o = 0, n = 0; for (const z of this.na(sd)) { const u = z.u; if (z.br) { o += 1.6 * (um(u.ref) * 0.6 + um(u.jeden) * 0.4); continue; } n++; a += (um(u.dryb) + um(u.podK) * 1.2 + um(u.przyj) + um(u.wyk) + um(u.dec) + um(u.zwin) * 0.6) / 5.8; o += (um(u.odb) + um(u.kryc) + um(u.przew) + um(u.ust) + um(u.zwin) * 0.6) / 4.6; } return [a / (n || 1), o / (n + 1.6)]; }
@@ -93,8 +94,8 @@ export class GraHali extends StanMeczu {
   private krokAkcji(z: Zaw, dt: number) {
     const a = z.a!, c = z.c; a.t += dt; if (a.r === "kop") { const p = a.plan, dx = p ? p.cel[0] - c.p[0] : 0, dz = p ? p.cel[2] - c.p[1] : 0, n = H(dx, dz) || 1, w = p ? (dx * c.h[0] + dz * c.h[1]) / n : 1; c.celV = Math.min(c.celV, w < 0.3 && !a.zrobione ? 1.8 : a.mocne ? 4 : 5.8); if (!a.zrobione && w < 0.66 && this.faza === "gra") { const kat = Math.atan2(c.h[0] * dz - c.h[1] * dx, c.h[0] * dx + c.h[1] * dz), mx = lin(9, 11.5, um(z.u.zwin)) * dt, q = kl(kat, -mx, mx), co = Math.cos(q), si = Math.sin(q); c.h = [c.h[0] * co - c.h[1] * si, c.h[0] * si + c.h[1] * co]; } if (!a.zrobione && a.t >= a.kontakt) { a.zrobione = true; if (p) uderz(this, z, p); } }
     else if (a.r === "zwod") { if (a.t < 0.24) { c.cel = [c.p[0] + a.dx * 5, c.p[1] + a.dz * 5]; c.celV = Math.max(3.4, H(c.v[0], c.v[1])); } } else if (a.r === "odbior") { if (!a.zrobione && a.t >= a.kontakt) { a.zrobione = true; odbior(this, z); } }
-    else if (a.r === "wslizg") { const v = a.v * kl(1 - (a.t - 0.18) / 0.32, 0, 1); c.v = [c.h[0] * v, c.h[1] * v]; c.celV = 0; } else if (a.r === "parada") { const T = a.rodzaj === "rzut" ? 0.38 : 0.2, v = a.v * (a.t < 0.05 ? a.t / 0.05 : kl(1 - (a.t - T) / 0.18, 0, 1)); c.v = [c.v[0] * 0.86, a.s * v]; c.cel = [c.p[0], c.p[1]]; c.celV = 0; }
-    else if (a.r === "wstaje") { c.celV = 0; const u = kl(a.t / 0.14, 0, 1) * Math.PI * 0.5; c.h = [a.hx * Math.cos(u) + a.dx * Math.sin(u), a.hz * Math.cos(u) + a.dz * Math.sin(u)]; } else if (a.r === "upadek" || a.r === "chwyt") c.celV = Math.min(c.celV, 0.4);
+    else if (a.r === "wslizg") { const v = vSlizgu(a); c.v = [c.h[0] * v, c.h[1] * v]; c.celV = 0; slizgTrafia(this, z, a); } else if (a.r === "parada") { const T = a.rodzaj === "rzut" ? 0.38 : 0.2, v = a.v * (a.t < 0.05 ? a.t / 0.05 : kl(1 - (a.t - T) / 0.18, 0, 1)); c.v = [c.v[0] * 0.86, a.s * v]; c.cel = [c.p[0], c.p[1]]; c.celV = 0; }
+    else if (a.r === "wstaje") { c.celV = 0; const u = kl(a.t / 0.14, 0, 1) * Math.PI * 0.5; c.h = [a.hx * Math.cos(u) + a.dx * Math.sin(u), a.hz * Math.cos(u) + a.dz * Math.sin(u)]; } else if (a.r === "upadek" || a.r === "chwyt") { if (!leciPoPodcieciu(z)) c.celV = Math.min(c.celV, 0.4); }
     if (a.t >= a.koniec && z.a === a) { z.a = null; if (a.r === "wslizg") z.stun = 0.1; else if (a.r === "parada" && a.rodzaj === "rzut" && !a.przerzut) { const h = c.h, s = -a.s * h[0] >= 0 ? 1 : -1; z.a = { r: "wstaje", t: 0, koniec: HALA.wstaje.rzut, hx: h[0], hz: h[1], dx: h[1] * s, dz: -h[0] * s }; } }
   }
   zwod(z: Zaw, s: 1 | -1) { zwod(this, z, s); }

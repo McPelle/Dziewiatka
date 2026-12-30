@@ -4,7 +4,7 @@
 import { predkosc, R, type StanPilki, type V3 } from "../../../../../src/ui/mecz3d/rdzen/pilka";
 import { wyskok } from "../../../../../src/ui/mecz3d/rdzen/ciala";
 import { BY, BZ, H, HX, HZ, KARNY, kl, lin, POLE_KARNE, POLE_KARNE_Z, rampa, um, znak, type P2, type Strona } from "../model";
-import { czasNa, gdzieBedzie, wymierz } from "../pomoc";
+import { akcjaSlizgu, czasNa, gdzieBedzie, pozniSlizg, wymierz } from "../pomoc";
 import { dlKroku, doNogi, FAZA } from "../ruch";
 import type { Akcja, Plan, Zaw } from "../stan";
 import type { GraHali } from "./gra";
@@ -15,6 +15,7 @@ export const MH = {
   /** ile prędkości podania zostaje po przyjęciu podeszwą (słaby → świetny) */ przyjPodeszwa: [0.13, 0.025] as P2, przyjStopa: [0.21, 0.07] as P2,
   /** rozrzut kierunku [rad]: podania i strzały (słaby → świetny) */ bladPodania: [0.062, 0.02] as P2, bladStrzalu: [0.08, 0.031] as P2, pion: [1.5, 0.62] as P2,
   /** prędkości strzału [m/s]: szpic, wewnętrzna, podbicie */ szpic: [14, 22] as P2, wewn: [12.5, 18.5] as P2, podbicie: [16.5, 27.5] as P2,
+  /** wślizg po piłkę: szansa czystego i faulu po spóźnionym */ wslizg: { czysty: 0.66, faul: 0.45 },
   /** blok strzału: zasięg nogi [m] i szansa z bliska / na wyciągniętej nodze */ blok: { zasieg: 1.05, pewny: 0.98, daleki: 0.42 },
   /** odbiór i faul */ odbior: 0.33, faul: 0.13, kartka: 0.05,
   bramkarz: { /** metry przed linią: piłka daleko, w polu strzału, blisko */ przed: [0.6, 1, 1.9] as [number, number, number], /** czas reakcji [s] */ reakcja: [0.235, 0.155] as P2, /** szybkość wykroku i rzutu [m/s] */ krok: [2.6, 3.9] as P2, rzut: [3.4, 4.9] as P2, /** zasięg z miejsca: nogi, ręce w rzucie [m] */ nogi: 1.14, rece: 1.33, /** skuteczność dotknięcia: szpagat, blok, rzut */ sila: { nogi: 0.94, krzyz: 0.86, rzut: 0.95 } },
@@ -117,7 +118,17 @@ export function zwod(g: GraHali, z: Zaw, s: 1 | -1) {
   const r = g.najblizszy(c.p[0], c.p[1], (1 - z.sd) as Strona, null, false); if (!r.z || r.d > 1.9 || r.z.stun > 0) return; g.licz("~zwód"); const p = kl(0.36 + 0.55 * (um(z.u.dryb) - 0.5 * um(r.z.u.zwin) - 0.5 * um(r.z.u.odb)) + (g.steruje(z) ? 0.1 : 0) + 0.25 * g.lepsi(z.sd), 0.07, 0.82); if (!los.szansa(p)) return; g.licz("~minięty"); if (!g.palec(r.z) && g.akum[r.z.sd] < 4 && los.szansa(0.02 + 0.07 * um(r.z.u.agr)) && !g.wPolu(c.p[0], c.p[1], r.z.sd)) { z.a = null; g.faul(r.z, z, true); return; } r.z.stun = lin(0.25, 0.5, los.n()); r.z.c.celV *= 0.4;
 }
 /** Wślizg-blok: obrońca kładzie się w tor strzału albo podania i szybko wstaje. */
-export function klad(g: GraHali, z: Zaw) { if (!g.wolny(z)) return; const c = z.c, b = g.b, dx = b.p[0] + b.v[0] * 0.18 - c.p[0], dz = b.p[2] + b.v[2] * 0.18 - c.p[1], n = H(dx, dz) || 1; if (n < 5) c.h = [dx / n, dz / n]; z.a = { r: "wslizg", t: 0, koniec: 0.5 + HALA.wstaje.wslizg, v: kl(H(c.v[0], c.v[1]) + 0.8, 3.6, 6), zrobione: false, blok: true }; g.licz("~wślizg-blok"); g.zd.push({ r: "wslizg", kto: z }); }
+export function klad(g: GraHali, z: Zaw, x = g.b.p[0] + g.b.v[0] * 0.18, y = g.b.p[2] + g.b.v[2] * 0.18) { kladzie(g, z, x, y, kl(H(z.c.v[0], z.c.v[1]) + 0.8, 3.6, 6), true); }
+/** Wślizg po piłkę rywala: w hali rzadki — każda nieostrożna walka to faul bezpośredni, a szósty faul połowy daje rzut z 10 m (Przepisy 12 i 13). */
+export function wslizg(g: GraHali, z: Zaw) { kladzie(g, z, g.b.p[0] + g.b.v[0] * 0.2, g.b.p[2] + g.b.v[2] * 0.2, kl(H(z.c.v[0], z.c.v[1]) + 0.5, 4.4, 6.2), false); }
+function kladzie(g: GraHali, z: Zaw, x: number, y: number, v: number, blok: boolean) { if (!g.wolny(z)) return; const c = z.c, dx = x - c.p[0], dz = y - c.p[1], n = H(dx, dz) || 1, bok = (dz * c.h[0] - dx * c.h[1]) / n; if (n < 5) c.h = [dx / n, dz / n]; z.a = akcjaSlizgu(v, HALA.slizg, bok, z.lewa, blok); g.licz(blok ? "~wślizg-blok" : "~wślizg próba"); g.zd.push({ r: "wslizg", kto: z }); }
+/** Stopa ślizgającego się przy piłce albo przy nodze rywala. */
+export function slizgTrafia(g: GraHali, z: Zaw, a: Extract<Akcja, { r: "wslizg" }>) {
+  const b = g.b, c = z.c, o = g.wl, los = g.los, fx = c.p[0] + c.h[0] * 0.8, fz = c.p[1] + c.h[1] * 0.8; if (a.blok || a.zrobione || a.t < 0.1 || a.t > a.stop - 0.06 || g.faza !== "gra" || g.trzyma) return; const pilka = b.p[1] < 0.5 && H(b.p[0] - fx, b.p[2] - fz) < 0.62, rywal = !!o && o.sd !== z.sd && H(o.c.p[0] - fx, o.c.p[1] - fz) < 0.45; if (!pilka && !rywal) return; a.zrobione = true;
+  const p = pilka ? (o ? kl(MH.wslizg.czysty + 0.45 * (um(z.u.odb) - um(o.u.dryb)) - (rywal ? 0.16 : 0), 0.05, 0.88) : 1) : 0; if (o?.sd === z.sd) return;
+  if (los.szansa(p)) { g.licz("~wślizg"); g.dotknal(z); const kt = los.g() * 0.5, s = 4 + 2 * los.n(); b.v = [(c.h[0] * Math.cos(kt) - c.h[1] * Math.sin(kt)) * s, 0.2, (c.h[0] * Math.sin(kt) + c.h[1] * Math.cos(kt)) * s]; z.cd = 0.2; if (o) { o.stun = 0.35; o.cd = 0.45; z.st.odb++; g.dr[z.sd].st.odb++; g.zd.push({ r: "odbior", kto: z, komu: o, wslizg: true }); } g.podawal = g.przedPodaniem = null; g.wl = g.adresat = null; return; }
+  if (o && los.szansa(rywal ? MH.wslizg.faul + 0.2 : MH.wslizg.faul)) { g.licz("~wślizg spóźniony"); g.faul(z, o, c.h[0] * o.c.h[0] + c.h[1] * o.c.h[1] > 0.5); pozniSlizg(z, o); }
+}
 
 // ——— bramkarz ———
 /** Ile metrów przed linią: 0,6 m przy dalekiej piłce, ok. 1 m w polu strzału, z bliska wychodzi i skraca kąt. */

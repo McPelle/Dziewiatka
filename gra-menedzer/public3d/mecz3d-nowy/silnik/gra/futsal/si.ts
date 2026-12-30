@@ -6,7 +6,7 @@ import { odOdcinka } from "../pomoc";
 import type { Dru, Plan, Wzn, Zaw } from "../stan";
 import type { GraHali } from "./gra";
 import { HALA, poParkiecie } from "./fizyka";
-import { czasDo, odbior, zwod, klad } from "./mechanika";
+import { czasDo, odbior, zwod, klad, wslizg } from "./mechanika";
 
 export const SH = {
   /** chęć strzału, wartość utrzymania piłki, ile miejsca zostawia krycie [m] */ strzal: 1.95, utrzymanie: 0.024, luz: 0.78,
@@ -67,7 +67,7 @@ function szukaj(g: GraHali, D: Dru, z: Zaw, ax: number, w: number, o: Zaw | null
 const wysoko = (g: GraHali, D: Dru) => { const r = D.gole - g.dr[1 - D.sd].gole, kon = rampa(g.zegar / 60, 0.65 * g.minutMeczu, 0.95 * g.minutMeczu); return kl(0.52 + D.styl.tempo * 0.28 - r * 0.1 - r * 0.24 * kon, 0, 1); };
 function obrona(g: GraHali, D: Dru, pola: Zaw[], o: Zaw | null) {
   const k = D.kier, R = g.dr[1 - D.sd], bx = g.b.p[0] * k, wys = wysoko(g, D); if (lotny(g, R)) return kwadrat(g, D, pola, o); const pole = bx < lin(HX * 0.12, HX * 0.9, wys), ryw = R.z.filter((q) => !q.poza && !q.br && q !== o).sort((a, b) => wart(b.c.p[0] * R.kier, b.c.p[1]) - wart(a.c.p[0] * R.kier, a.c.p[1])), wolni = pola.filter((z) => !(o && z === D.press));
-  if (o && D.press && pola.includes(D.press)) naciska(g, D, D.press, o, pole);
+  if (o) blokWslizgiem(g, D, o); if (o && D.press && pola.includes(D.press)) naciska(g, D, D.press, o, pole);
   const para = new Map<Zaw, Zaw>(); for (const q of ryw) { let n: Zaw | null = null, nd = 1e9; for (const z of wolni) { if (para.has(z)) continue; const d = g.odl(z, q.c.p[0], q.c.p[1]) - (z.kryje === q.id ? 1.1 : 0) + ((z.c.p[0] - q.c.p[0]) * k > 0.8 ? 1.2 : 0); if (d < nd) { nd = d; n = z; } } if (n) para.set(n, q); } // przekazywanie: gdy krzyżują się biegi, kryje ten, kto jest bliżej i od strony bramki
   for (const z of wolni) { const q = para.get(z), c = z.c; z.kryje = q?.id ?? null; if (!q) { g.idz(z, -k * HX * 0.62, g.b.p[2] * 0.3, 4.4); continue; } let m = z.widzi; if (!m || m.id !== q.id || g.t >= m.do) m = z.widzi = { id: q.id, x: q.c.p[0], z: q.c.p[1], vx: q.c.v[0], vz: q.c.v[1], t: g.t, do: g.t + lin(0.42, 0.16, um(z.u.kryc) * 0.6 + um(z.u.ust) * 0.4) * (0.6 + 0.8 * g.los.n()) * SH.luz * Math.min(1.8, g.przewaga[1 - D.sd]) };
     const px = m.x + m.vx * (g.t - m.t), pz = m.z + m.vz * (g.t - m.t), ux = -HX * k - px, uz = -pz, n = H(ux, uz) || 1, dal = o ? g.odl(q, o.c.p[0], o.c.p[1]) : 7, T = wart(px * R.kier, pz), s = lin(2.3, 0.9, rampa(T, 0.03, 0.09)) * SH.luz * (pole ? 1 : 1.35) + rampa(dal, 6, 14) * 1; let X = px + m.vx * 0.22 + (ux / n) * s, W = pz + m.vz * 0.22 + (uz / n) * s; if (o && dal > 5) { X = lin(X, o.c.p[0], 0.1); W = lin(W, o.c.p[1], 0.18); } if (!pole) X = Math.min(X * k, lin(HX * 0.03, HX * 0.42, wys)) * k;
@@ -75,10 +75,15 @@ function obrona(g: GraHali, D: Dru, pola: Zaw[], o: Zaw | null) {
     const d = H(X - c.p[0], W - c.p[1]), vq = H(m.vx, m.vz); g.idz(z, X, W, d < (H(c.v[0], c.v[1]) < 0.5 ? 0.9 : 0.35) ? 0 : kl(vq * 0.75 + (d - 0.3) * (T > 0.07 ? 1.5 : 0.95), 0.8, 8), vq > 3 || d > 2.2 ? 0.85 : 0.35); }
 }
 /** Nacisk na piłkę: na wyciągnięcie nogi, bokiem do kierunku ataku; dziobnięcie, gdy piłka odskoczy od podeszwy; przy strzale — noga w torze. */
+/** Noga rywala idzie do strzału: obrońca blisko toru kładzie się i zasłania dół bramki (w hali częste — strzały z 8–12 m po ziemi). */
+function blokWslizgiem(g: GraHali, D: Dru, o: Zaw) {
+  const a = o.a; if (a?.r !== "kop" || a.zrobione || !a.plan || a.plan.typ !== "strzal") return; const za = a.kontakt - a.t; if (za > 0.24 || za < 0.06) return; const bx = g.b.p[0], bz = g.b.p[2], cx = a.plan.cel[0] - bx, cz = a.plan.cel[2] - bz, n = H(cx, cz) || 1;
+  for (const z of D.z) { if (z.br || z.poza || z.blokKop === a || !g.wolny(z) || g.steruje(z)) continue; const px = z.c.p[0] - bx, pz = z.c.p[1] - bz, w = (px * cx + pz * cz) / n, bok = Math.abs(px * cz - pz * cx) / n; if (w < 0.8 || w > 4.5 || bok > 1.6 || bok < 0.35) continue; z.blokKop = a; if (g.los.szansa(0.06 + 0.12 * um(z.u.odb))) { klad(g, z, bx + (cx / n) * (w + 0.2), bz + (cz / n) * (w + 0.2)); return; } }
+}
 function naciska(g: GraHali, D: Dru, z: Zaw, o: Zaw, ostro: boolean) {
   const k = D.kier, c = z.c, od = g.odl(z, o.c.p[0], o.c.p[1]), ux = -HX * k - o.c.p[0], uz = -o.c.p[1], n = H(ux, uz) || 1, I = g.czl === D.sd ? 0.75 : lin(0.55, 1, g.o.poziom); if (!ostro) { const s = kl(H(ux, uz) * 0.26, 2.4, 6.5); g.idz(z, o.c.p[0] + (ux / n) * s, o.c.p[1] + (uz / n) * s, undefined, 0.45); return; }
   const dpb = H(g.b.p[0] - c.p[0], g.b.p[2] - c.p[1]), ods = rampa(H(g.b.p[0] - o.c.p[0], g.b.p[2] - o.c.p[1]), 0.42, 0.85), vo = H(o.c.v[0], o.c.v[1]), blisko = n < 11, st = od > 2.6 ? 1.3 : ods > 0.5 || o.trzymaOd > 1.8 ? 0.75 : (blisko ? 0.95 : 1.15) * SH.luz - (g.t % 2.6 < 0.7 ? 0.3 : 0);
-  g.idz(z, o.c.p[0] + o.c.v[0] * 0.18 + (ux / n) * st, o.c.p[1] + o.c.v[1] * 0.18 + (uz / n) * st, od > 2.4 ? 8 : vo + 1 + od * 0.6, od > 3.5 ? 0.85 : 1); if (z.tDec > 0 || !g.wolny(z) || dpb > 1.12) return; const p = 0.17 + 0.46 * ods + 0.3 * (um(z.u.odb) - um(o.u.dryb)) + 0.1 * um(z.u.agr) - (o.a?.r === "zwod" ? 0.12 : 0) - (g.akum[z.sd] >= 5 ? 0.1 : 0) - (g.wPolu(o.c.p[0], o.c.p[1], D.sd) ? 0.08 : 0), chce = g.scen ? (g.scen.gole[D.sd] > 0 ? 0.4 : g.scen.gole[1 - D.sd] > 0 ? -0.1 : 0) : 0; z.tDec = 0.26; if (g.los.szansa(kl(p * I + chce, 0.03, 0.8))) { z.a = { r: "odbior", t: 0, kontakt: 0.1, koniec: 0.3, zrobione: false }; z.tDec = lin(0.9, 0.5, um(z.u.dec)); }
+  g.idz(z, o.c.p[0] + o.c.v[0] * 0.18 + (ux / n) * st, o.c.p[1] + o.c.v[1] * 0.18 + (uz / n) * st, od > 2.4 ? 8 : vo + 1 + od * 0.6, od > 3.5 ? 0.85 : 1); if (z.tDec > 0 || !g.wolny(z)) return; if (dpb > 1.2 && dpb < 2.2 && dpb < od - 0.1 && vo > 3.4 && ods > 0.4 && g.akum[z.sd] < 4 && !g.wPolu(o.c.p[0], o.c.p[1], D.sd) && !g.scen) { z.tDec = 0.3; if (g.los.szansa(0.05 + 0.07 * um(z.u.agr))) { wslizg(g, z); z.tDec = 1.4; return; } } if (dpb > 1.12) return; const p = 0.17 + 0.46 * ods + 0.3 * (um(z.u.odb) - um(o.u.dryb)) + 0.1 * um(z.u.agr) - (o.a?.r === "zwod" ? 0.12 : 0) - (g.akum[z.sd] >= 5 ? 0.1 : 0) - (g.wPolu(o.c.p[0], o.c.p[1], D.sd) ? 0.08 : 0), chce = g.scen ? (g.scen.gole[D.sd] > 0 ? 0.4 : g.scen.gole[1 - D.sd] > 0 ? -0.1 : 0) : 0; z.tDec = 0.26; if (g.los.szansa(kl(p * I + chce, 0.03, 0.8))) { z.a = { r: "odbior", t: 0, kontakt: 0.1, koniec: 0.3, zrobione: false }; z.tDec = lin(0.9, 0.5, um(z.u.dec)); }
 }
 
 // ——— lotny bramkarz (Przepis 3 i 12) ———

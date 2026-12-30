@@ -10,7 +10,7 @@ export function ruchBezPilki(g: Gra, D: Dru) {
   if (g.faza === "gol") return radosc(g, D); if (g.faza === "koniec") { for (const z of D.z) if (!z.poza) z.c.celV = Math.min(z.c.celV, 1.2); return; }
   const ma = g.posiada === D.sd, pola = D.z.filter((z) => !z.poza && !z.br && !g.steruje(z) && z !== g.wl && z !== g.trzyma && z.stun <= 0 && (!z.a || z.a.r === "zwod"));
   if (g.faza !== "gra") return naWznowienie(g, D, pola, ma);
-  wyborDoskoku(g, D, ma);
+  wyborDoskoku(g, D, ma); if (!ma) blokiWslizgiem(g, D);
   if (g.wl || g.trzyma) { if (ma) atak(g, D, pola); else obrona(g, D, pola); } else { wolnaPilka(g, D, pola, ma); }
 }
 
@@ -128,6 +128,13 @@ function obrona(g: Gra, D: Dru, pola: Zaw[]) {
     g.idz(z, x, w, v);
   }
 }
+/** Blok wślizgiem: noga rywala już idzie do piłki (strzał albo dośrodkowanie), obrońca jest blisko toru i zdąży się położyć. */
+function blokiWslizgiem(g: Gra, D: Dru) {
+  const o = g.wl, a = o?.a; if (!o || o.sd === D.sd || a?.r !== "kop" || a.zrobione || !a.plan || !/^(strzal|technicznie|dosrodkowanie)$/.test(a.plan.typ)) return; const za = a.kontakt - a.t; if (za > 0.3 || za < 0.1) return;
+  const bx = g.b.p[0], bz = g.b.p[2], cx = a.plan.cel[0] - bx, cz = a.plan.cel[2] - bz, n = H(cx, cz) || 1;
+  for (const z of D.z) { if (z.br || z.poza || z.blokKop === a || !g.wolny(z) || g.steruje(z)) continue; const px = z.c.p[0] - bx, pz = z.c.p[1] - bz, w = (px * cx + pz * cz) / n, bok = Math.abs(px * cz - pz * cx) / n; if (w < 0.8 || w > 4.2 || bok > 2.1 || bok < 0.3) continue; z.blokKop = a;
+    if (g.los.szansa(0.14 + 0.2 * um(z.u.odb) + 0.12 * um(z.u.agr))) { g.wslizgBlok(z, bx + (cx / n) * (w + 0.3), bz + (cz / n) * (w + 0.3)); return; } }
+}
 /** Doskok: dobieg od strony własnej bramki, ustawienie na dystans, odbiór gdy piłka jest odsłonięta. */
 function doskok(g: Gra, D: Dru, z: Zaw, o: Zaw, ostro: boolean) {
   const k = D.kier, c = z.c, od = g.odl(z, o.c.p[0], o.c.p[1]), ux = -HX * k - o.c.p[0], uz = -o.c.p[1] * 0.75, n = H(ux, uz) || 1, gracz = g.czl === D.sd, I = gracz ? 0.75 : lin(0.55, 1, g.o.poziom), wPolu = g.wPolu(o.c.p[0], o.c.p[1], D.sd);
@@ -136,7 +143,7 @@ function doskok(g: Gra, D: Dru, z: Zaw, o: Zaw, ostro: boolean) {
   const dpb = H(g.b.p[0] - c.p[0], g.b.p[2] - c.p[1]), vo = H(o.c.v[0], o.c.v[1]), odO = H(g.b.p[0] - o.c.p[0], g.b.p[2] - o.c.p[1]), odsl = rampa(odO, 0.55, 1.05), atak = odsl > 0.45 || (vo < 1.6 && o.trzymaOd > 1.2), le = kl(od * 0.11, 0.05, 0.65), st = od > 4 ? 2.1 : atak ? 0.95 : (wPolu ? 1.2 : 1.6) + 0.5 * luz(g, D) - (g.t % 4 < 1.3 * STROJ.ostro ? 0.6 : 0); /* co pewien czas doskakuje */ g.idz(z, o.c.p[0] + o.c.v[0] * le + (ux / n) * st, o.c.p[1] + o.c.v[1] * le + (uz / n) * st, od > 3.6 ? 9.6 : vo + (atak ? 2.2 : 0.9) + od * 0.4, od > 7 ? 0.75 : 1); // na dystans, bark w bark dopiero gdy piłka ucieknie od nogi
   if (z.tDec > 0 || !g.wolny(z)) return; const zGory = (o.c.p[0] - c.p[0]) * (-HX * k - o.c.p[0]) > 0 ? 0 : 1; // z której strony
   if (dpb < 1.3) { const p = 0.12 + 0.2 * STROJ.ostro + 0.5 * odsl + 0.3 * (um(z.u.odb) - um(o.u.dryb)) + 0.12 * um(z.u.agr) - (o.a?.r === "zwod" ? 0.12 : 0) + (D.aseku && g.odl(D.aseku, o.c.p[0], o.c.p[1]) < 6 ? 0.1 : 0) - (wPolu ? 0.1 : 0); z.tDec = 0.26; if (g.los.szansa(kl(p * I, 0.03, 0.8))) { g.odbierz(z); z.tDec = lin(1.1, 0.6, um(z.u.dec)); } }
-  else if (dpb < 2.3 && vo > 4.5 && zGory && !wPolu && g.los.szansa(0.03 + 0.05 * um(z.u.agr))) { g.wslizg(z); z.tDec = 1.6; }
+  else if (dpb < 2.4 && vo > 3.8 && !wPolu && dpb < od - 0.1 + (zGory ? 0.35 : 0) && (zGory || odsl > 0.35) && g.los.szansa((zGory ? 0.1 : 0.07) + 0.1 * um(z.u.agr))) { g.wslizg(z); z.tDec = 1.6; } /* minięty goni albo piłka uciekła rywalowi: ostatnia szansa to wślizg */
 }
 
 // ——— stałe fragmenty i po golu ———

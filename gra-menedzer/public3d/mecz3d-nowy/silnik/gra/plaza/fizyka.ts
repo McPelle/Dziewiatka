@@ -6,14 +6,16 @@
 import { BOISKO, BRAMKA, PILKA, zmianaBoiska } from "../../../../../src/ui/mecz3d/rdzen/stale";
 import { R, type Kontakt, type StanPilki, type V3 } from "../../../../../src/ui/mecz3d/rdzen/pilka";
 import { H, lin, rampa, type P2 } from "../model";
-import { bramkaPilka, kPowietrza, oporToczenia, rotacjaToczenia, wLocie, type Bramka, type Powietrze, type Ruch } from "../pomoc";
+import { bramkaPilka, kPowietrza, oporToczenia, rotacjaToczenia, wLocie, type Bramka, type Powietrze, type Ruch, type Slizg } from "../pomoc";
 
-export const PIASEK: { pilka: { odbicie: P2; zostaje: P2; toczenie: P2; krzywo: number; podskok: number; prog: number }; powietrze: Powietrze; ruch: Ruch; krok: number; wstaje: { upadek: number; przewrotka: number; szczupak: number; bramkarz: P2 } } = {
+export const PIASEK: { pilka: { odbicie: P2; zostaje: P2; toczenie: P2; krzywo: number; podskok: number; prog: number }; powietrze: Powietrze; ruch: Ruch; krok: number; slizg: Slizg; wstaje: { upadek: number; przewrotka: number; szczupak: number; bramkarz: P2 } } = {
   /** rozkopany → ubity: odbicie, ile prędkości poziomej zostaje po uderzeniu, opór toczenia (× g); o ile zbacza [rad] i jak podskakuje na grzbietach */
   pilka: { odbicie: [0.14, 0.42], zostaje: [0.4, 0.78], toczenie: [0.4, 0.23], krzywo: 0.3, podskok: 0.16, prog: 0.55 },
   powietrze: { cdWolna: 0.48, cdSzybka: 0.29, vKryzys: 11.5, szerKryzys: 2.6, clNach: 1.05, clMax: 0.34, wygRot: 0.05, g: 9.80665 },
   ruch: { v: [5.2, 7], a: [3.3, 5.1], bok: [3.6, 5.9], ham: [3.6, 9.8], spRozped: 1.8, spSkret: 2.4, goni: [2.8, 11], szarp: [11, 115], rozpedSzybko: 0.4, skretWolno: 0.8, palec: 1.12, obrot: [2.2, 1.2], zmecz: [0.0018, 0.0008, 0.00018, 0.0002], zmV: 0.26, zmA: 0.65, promien: 0.38, skok: [2.1, 2.85] },
   /** krok na piasku krótszy niż na trawie */ krok: 0.83,
+  /** ślizg w piasku: ciało ryje, więc staje po metrze–dwóch (tarcie z oporem piasku — MODEL 0,9), i długo wstaje */
+  slizg: { mi: 0.9, klad: 0.22, wstaje: 0.9, prog: 1.2, maks: 0.7 },
   /** sekundy od upadku do biegu: po faulu, po przewrotce, po szczupaku, bramkarz po rzucie */
   wstaje: { upadek: 2.8, przewrotka: 2.7, szczupak: 2.2, bramkarz: [2.1, 3.4] },
 };

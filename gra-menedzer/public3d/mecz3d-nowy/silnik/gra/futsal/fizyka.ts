@@ -5,16 +5,18 @@
 import { PILKA, BOISKO, BRAMKA, zmianaBoiska } from "../../../../../src/ui/mecz3d/rdzen/stale";
 import { R, type Kontakt, type StanPilki, type V3 } from "../../../../../src/ui/mecz3d/rdzen/pilka";
 import { H, lin, rampa, type P2 } from "../model";
-import { bramkaPilka, kPowietrza, oporToczenia, rotacjaToczenia, tarcieKozla, wLocie, type Bramka, type Powietrze, type Ruch } from "../pomoc";
+import { bramkaPilka, kPowietrza, oporToczenia, rotacjaToczenia, tarcieKozla, wLocie, type Bramka, type Powietrze, type Ruch, type Slizg } from "../pomoc";
 
-export const HALA: { pilka: { odbicie: number; odbicieMocne: number; tarcie: number; toczenie: number; prog: number }; powietrze: Powietrze; ruch: Ruch; wstaje: { wslizg: number; nogi: number; krzyz: number; rzut: number; upadek: number } } = {
+export const HALA: { pilka: { odbicie: number; odbicieMocne: number; tarcie: number; toczenie: number; prog: number }; powietrze: Powietrze; ruch: Ruch; slizg: Slizg; wstaje: { nogi: number; krzyz: number; rzut: number; upadek: number } } = {
   /** odbicie √(0,575 m / 2 m); przy mocnym uderzeniu o podłogę piłka się ugina i traci więcej; toczy się prawie bez oporu */
   pilka: { odbicie: 0.536, odbicieMocne: 0.46, tarcie: 0.5, toczenie: 0.02, prog: 0.42 },
   powietrze: { cdWolna: 0.47, cdSzybka: 0.28, vKryzys: 11.8, szerKryzys: 2.6, clNach: 1, clMax: 0.32, wygRot: 0.06, g: 9.80665 },
   /** krótkie boisko i przyczepny but: szybki start, ostre hamowanie i zwrot; w pełnym biegu nikt nie jest dłużej niż dwie sekundy */
   ruch: { v: [6.9, 9], a: [5, 7.7], bok: [5.6, 9.6], ham: [3.2, 9.4], spRozped: 2.4, spSkret: 3.2, goni: [3.6, 15], szarp: [16, 190], rozpedSzybko: 0.5, skretWolno: 1.3, palec: 1.12, obrot: [3, 1.8], zmecz: [0.0011, 0.0005, 0.00011, 0.00025], zmV: 0.22, zmA: 0.6, promien: 0.36, skok: [2.4, 3.2] },
-  /** sekundy do powrotu na nogi: wślizg-blok, obrona szpagatem, blok w przysiadzie, rzut na ręce, upadek po faulu */
-  wstaje: { wslizg: 0.55, nogi: 0.35, krzyz: 0.45, rzut: 0.75, upadek: 1.9 },
+  /** ślizg ciała po lakierowanym drewnie (strój i skóra): MODEL 0,45 */
+  slizg: { mi: 0.45, klad: 0.18, wstaje: 0.55, prog: 1.8, maks: 0.75 },
+  /** sekundy do powrotu na nogi: obrona szpagatem, blok w przysiadzie, rzut na ręce, upadek po faulu */
+  wstaje: { nogi: 0.35, krzyz: 0.45, rzut: 0.75, upadek: 1.9 },
 };
 
 let k = 0; const B: Bramka = { x: 20, z: 1.5, rs: 0.04, wys: 2, glab: 1, e: 0.5, siatka: { om: 18, zeta: 0.95, maks: 0.75, tarcie: 3.2, brzeg: 0.6 } }, A: V3 = [0, 0, 0], BEZ: P2 = [0, 0];

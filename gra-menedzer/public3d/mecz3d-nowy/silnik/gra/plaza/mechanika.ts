@@ -3,7 +3,7 @@
 // a jego strzał albo wyrzut to osobna broń. Rzut wolny bez muru, z kopczyka. Liczby MP — MODEL strojony meczami (--gra=plaza).
 import { predkosc, R, type StanPilki, type V3 } from "../../../../../src/ui/mecz3d/rdzen/pilka";
 import { BY, BZ, H, HX, HZ, kl, lin, rampa, um, znak, type P2, type Strona } from "../model";
-import { czasNa, gdzieBedzie, wymierz } from "../pomoc";
+import { akcjaSlizgu, czasNa, gdzieBedzie, odLezacego, pozniSlizg, wymierz } from "../pomoc";
 import { doNogi } from "../ruch";
 import type { Akcja, Plan, Zaw } from "../stan";
 import type { GraPlazy } from "./gra";
@@ -14,6 +14,7 @@ export const MP = {
   /** ile prędkości zostaje po pierwszym kontakcie: z piasku, z powietrza (słaby → świetny) */ zPiasku: [0.3, 0.11] as P2, zPowietrza: [0.2, 0.07] as P2,
   bladPodania: [0.075, 0.024] as P2, bladStrzalu: [0.215, 0.115] as P2, pion: [3.1, 1.7] as P2,
   /** prędkości [m/s]: z piasku, wolej, przewrotka, głowa */ zZiemi: [17, 28] as P2, wolej: [15.5, 26] as P2, przewrotka: [14, 21.5] as P2, glowa: [8.5, 13.5] as P2,
+  /** wślizg po piłkę: szansa czystego i faulu po spóźnionym */ wslizg: { czysty: 0.6, faul: 0.42 },
   blok: { zasieg: 1, pewny: 0.95, daleki: 0.36 }, odbior: 0.3, faul: 0.2, kartka: 0.06,
   bramkarz: { przed: [1.1, 1.7, 2.6] as [number, number, number], reakcja: [0.24, 0.155] as P2, krok: [2.2, 3.2] as P2, rzut: [3.9, 5.5] as P2, nogi: 1.15, rece: 1.75, sila: { nogi: 0.92, krzyz: 0.82, rzut: 0.93 } },
 };
@@ -78,7 +79,7 @@ export function zGlowy(g: GraPlazy, z: Zaw) {
 export function kontakty(g: GraPlazy) {
   const b = g.b, y = b.p[1], o = g.wl, od = o ? H(b.p[0] - o.c.p[0], b.p[2] - o.c.p[1]) : 9, odKopu = g.t - g.tKop, los = g.los; let naj: Zaw | null = null, nd = 9;
   for (const z of g.zaw) {
-    if (z.poza || z === o || z.cd > 0 || z.stun > 0) continue; const c = z.c, d = H(b.p[0] - c.p[0], b.p[2] - c.p[1]); if (z.br && rece(g, z, d)) return; if (d > 1.35 || (o && z.sd === o.sd)) continue; if (z.a && z.a.r !== "zwod" && z.a.r !== "przyjecie" && !(z.a.r === "glowka" && !z.a.zrobione)) continue; const swoj = g.ost?.sd === z.sd, rv = H(b.v[0] - c.v[0], b.v[2] - c.v[1]);
+    if (z.poza || z === o || z.cd > 0 || z.stun > 0) continue; const c = z.c, d = H(b.p[0] - c.p[0], b.p[2] - c.p[1]); if (z.br && rece(g, z, d)) return; if (z.a?.r === "wslizg") { if (z.a.blok && !o && y < 0.6 && g.ost?.sd !== z.sd && z.blokNr !== g.nrDotk && g.losStrzalu !== "gol" && z.a.t < z.a.stop + 0.1 && odLezacego(b.p[0], b.p[2], c) < 0.36) { z.blokNr = g.nrDotk; if (los.szansa(0.9)) { z.a.zrobione = true; odbita(g, z); return; } } continue; } if (d > 1.35 || (o && z.sd === o.sd)) continue; if (z.a && z.a.r !== "zwod" && z.a.r !== "przyjecie" && !(z.a.r === "glowka" && !z.a.zrobione)) continue; const swoj = g.ost?.sd === z.sd, rv = H(b.v[0] - c.v[0], b.v[2] - c.v[1]);
     if (o) { if (od > 0.95 && d < 0.6 && d < od - 0.15 && y < 1.2) { g.licz("~uciekła"); g.dotknal(z); o.stun = 0.2; o.cd = 0.4; o.niesie = false; z.st.odb++; g.dr[z.sd].st.odb++; g.podawal = g.przedPodaniem = null; g.zd.push({ r: "odbior", kto: z, komu: o, wslizg: false }); g.wez(z, true); return; } continue; }
     if (g.strzal && g.strzal.kto.sd === z.sd && predkosc(b) > 8) continue;
     if (g.strzal && !swoj && !z.br && rv > 8 && y < 1.75) { if (z.blokNr === g.nrDotk || g.spotkanie(z).t > 0.03) continue; z.blokNr = g.nrDotk; const p = d < 0.3 ? MP.blok.pewny : d > MP.blok.zasieg ? 0 : lin(MP.blok.pewny * 0.7, MP.blok.daleki, rampa(d, 0.3, MP.blok.zasieg)) * rampa(odKopu, 0.05, 0.28) * (y > 1 ? 0.5 : 1); if (g.losStrzalu === "gol" ? d < 0.1 : los.szansa(p)) { odbita(g, z); return; } continue; }
@@ -91,6 +92,20 @@ export function kontakty(g: GraPlazy) {
 /** Pojedynek w powietrzu: wzrost, wyskok, gra głową, miejsce. Zwraca tego, kto sięgnął. */
 function walka(g: GraPlazy, z: Zaw): Zaw { const b = g.b, ile = (q: Zaw) => 0.8 * um(q.u.glow) + 0.4 * um(q.u.skocz) + (q.wzrost - 180) * 0.025 - g.odl(q, b.p[0], b.p[2]) * 0.5 + g.los.g() * 0.4; let n = z, w = ile(z); for (const q of g.zaw) if (q !== z && !q.poza && !q.br && q.stun <= 0 && g.odl(q, b.p[0], b.p[2]) < 0.95 && (!q.a || q.a.r === "glowka")) { const v = ile(q) - (q.a ? 0 : 0.35); if (v > w) { w = v; n = q; } } if (n !== z) { if (z.a?.r === "glowka") z.a.zrobione = true; n.a = { r: "glowka", t: 0.02, kontakt: 0.02, koniec: 0.4, plan: null, zrobione: false }; g.licz("~przegrana główka"); } return n; }
 function odbita(g: GraPlazy, z: Zaw) { const b = g.b, los = g.los, strz = !!g.strzal, kt = los.g() * (strz ? 0.8 : 1), zo = lin(0.25, 0.6, los.n()), ca = Math.cos(kt), sa = Math.sin(kt), wst = strz && los.szansa(0.4) ? -1 : 1; b.v = [(b.v[0] * ca - b.v[2] * sa) * zo * wst, 0.8 + los.n() * 3, (b.v[0] * sa + b.v[2] * ca) * zo]; b.ziemia = false; g.dotknal(z); g.strzal = null; g.wl = g.adresat = null; g.podawal = null; z.cd = 0.3; g.licz(strz ? "~blok strzału" : "~odbita"); g.zd.push({ r: "blok", kto: z, strzal: strz }); }
+
+// ——— wślizg ———
+/** Kładzie się w tor strzału z piasku: ślizg krótki, więc musi być blisko toru. */
+export function klad(g: GraPlazy, z: Zaw, x: number, y: number) { kladzie(g, z, x, y, kl(H(z.c.v[0], z.c.v[1]) + 0.8, 3.2, 5), true); }
+/** Wślizg po piłkę leżącą na piasku. */
+export function wslizg(g: GraPlazy, z: Zaw) { kladzie(g, z, g.b.p[0] + g.b.v[0] * 0.2, g.b.p[2] + g.b.v[2] * 0.2, kl(H(z.c.v[0], z.c.v[1]) + 0.5, 4, 5.4), false); }
+function kladzie(g: GraPlazy, z: Zaw, x: number, y: number, v: number, blok: boolean) { if (!g.wolny(z)) return; const c = z.c, dx = x - c.p[0], dz = y - c.p[1], n = H(dx, dz) || 1, bok = (dz * c.h[0] - dx * c.h[1]) / n; if (n < 5) c.h = [dx / n, dz / n]; z.a = akcjaSlizgu(v, PIASEK.slizg, bok, z.lewa, blok); g.licz(blok ? "~wślizg-blok" : "~wślizg próba"); g.zd.push({ r: "wslizg", kto: z }); }
+/** Stopa ślizgającego się przy piłce albo przy nodze rywala; piasek leci razem z piłką, więc wybija ją do góry. */
+export function slizgTrafia(g: GraPlazy, z: Zaw, a: Extract<Akcja, { r: "wslizg" }>) {
+  const b = g.b, c = z.c, o = g.wl, los = g.los, fx = c.p[0] + c.h[0] * 0.8, fz = c.p[1] + c.h[1] * 0.8; if (a.blok || a.zrobione || a.t < 0.1 || a.t > a.stop - 0.06 || g.faza !== "gra" || g.trzyma) return; const pilka = b.p[1] < 0.55 && H(b.p[0] - fx, b.p[2] - fz) < 0.62, rywal = !!o && o.sd !== z.sd && H(o.c.p[0] - fx, o.c.p[1] - fz) < 0.45; if (!pilka && !rywal) return; a.zrobione = true; if (o?.sd === z.sd) return;
+  const p = pilka ? (o ? kl(MP.wslizg.czysty + 0.45 * (um(z.u.odb) - um(o.u.dryb)) - (rywal ? 0.16 : 0), 0.05, 0.85) : 1) : 0;
+  if (los.szansa(p)) { g.licz("~wślizg"); g.dotknal(z); const kt = los.g() * 0.6, s = 3 + 2 * los.n(); b.v = [(c.h[0] * Math.cos(kt) - c.h[1] * Math.sin(kt)) * s, 1 + 1.6 * los.n(), (c.h[0] * Math.sin(kt) + c.h[1] * Math.cos(kt)) * s]; b.ziemia = false; z.cd = 0.25; if (o) { o.stun = 0.4; o.cd = 0.5; o.niesie = false; z.st.odb++; g.dr[z.sd].st.odb++; g.zd.push({ r: "odbior", kto: z, komu: o, wslizg: true }); } g.podawal = g.przedPodaniem = null; g.wl = g.adresat = null; return; }
+  if (o && los.szansa(rywal ? MP.wslizg.faul + 0.2 : MP.wslizg.faul)) { g.licz("~wślizg spóźniony"); g.faul(z, o, c.h[0] * o.c.h[0] + c.h[1] * o.c.h[1] > 0.5); pozniSlizg(z, o); }
+}
 
 // ——— pojedynki ———
 export function odbior(g: GraPlazy, z: Zaw) {

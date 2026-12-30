@@ -11,6 +11,8 @@ import type { KlatkaPowtorki, BuforPowtorki } from "../../../../src/ui/mecz3d/po
 import type { AkcjaObrazu } from "../odgrywaczGra";
 import { klatkaRig, type Rig } from "../../../../src/ui/three/pilkarzModel";
 import { kontaktCiala } from "./kontaktCiala";
+import { celuj } from "./kosci";
+import { czySlizg, ustawSlizg } from "./slizg3d";
 import { statInercji } from "../../../../src/ui/mecz3d/ruch/inercja";
 import { PILKA } from "../../../../src/ui/mecz3d/rdzen/stale";
 
@@ -88,7 +90,7 @@ const boli = (r: Rig | undefined) => { const a = r?.jednorazowa && /^lezyBol/.te
 /** Cały ruch postaci na tę klatkę z danych silnika (na żywo albo z zapisu powtórki). Zwraca lot zawarty w klipie główki — do odjęcia od wysokości. */
 export function ruchZSilnika(p: Postac, ak: AkcjaObrazu | null, ob: ObrazCiala | null, v: number, dt: number, f: number, pilka: THREE.Vector3): number {
   const cie = !!ob && ciecie(p, v, ob.nrC ?? 0);
-  if (ak) { p.poza = ak.poza as Postac["poza"]; p.pozaT = Math.max(p.pozaT, Math.min(ak.zostalo, 0.6)); if (ak.kier) p.kierParady = ak.kier; if (ak.typStrzalu) p.g.userData.typStrzalu = ak.typStrzalu; if (ak.wysoka !== undefined) p.g.userData.paradaWysoka = ak.wysoka; if (ak.parada) p.g.userData.parada = ak.parada; }
+  const sl = !!ak && czySlizg(ak.poza); ustawSlizg(p.rig, sl ? ak!.poza : null, ak?.noga, ak?.t); if (ak) { p.poza = (sl ? "wslizg" : ak.poza) as Postac["poza"]; p.pozaT = Math.max(p.pozaT, Math.min(ak.zostalo, 0.6)); if (ak.kier) p.kierParady = ak.kier; if (ak.typStrzalu) p.g.userData.typStrzalu = ak.typStrzalu; if (ak.wysoka !== undefined) p.g.userData.paradaWysoka = ak.wysoka; if (ak.parada) p.g.userData.parada = ak.parada; }
   if (p.rig) lezenie(p, ak?.poza === "lezyBol");
   if (!ak && p.poza === "lezy") { p.poza = "stoi"; p.pozaT = 0; } // poza „leży” sama się nie kończyła: faulowany grał dalej na leżąco
   if (ob?.czujny !== undefined) p.g.userData.bramkarzCzujny = ob.czujny; if (ob) przedAnimacja(p, ak?.noga, ob.patrzy ? WZROK.set(ob.patrzy[0] * f, ob.patrzy[1], ob.patrzy[2] * f).clone() : pilka); if (ob?.gest && !ak && p.rig) p.rig.gornaPoza = klipNaGore(p.rig, ob.gest); animuj(p, v, dt); if (cie) poCieciu(p); if (p.g.userData.uraz) boli(p.rig); if (ob) obrazCiala(p, ob, f, dt); const r = p.rig, j = r?.jednorazowa; if (r && (!ak || !j)) pusc(r); if (!ak || !r || !j) return 0;
@@ -115,8 +117,6 @@ export function kartkaWDloni(p: Postac, k: THREE.Object3D) {
 export function wyprostuj(p: Postac) { if (p.g.rotation.x || p.g.rotation.z) p.g.rotation.x = p.g.rotation.z = 0; if (p.rig) { const s = stany.get(p.rig); if (s) { s.l.w = s.r.w = 0; s.af = s.ab = 0; } } }
 
 const H = new THREE.Vector3(), K = new THREE.Vector3(), A = new THREE.Vector3(), T = new THREE.Vector3(), D = new THREE.Vector3(), P = new THREE.Vector3(), K2 = new THREE.Vector3(), u = new THREE.Vector3(), w = new THREE.Vector3(), qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), qc = new THREE.Quaternion(), G = new THREE.Vector3(), MT = new THREE.Matrix4(), MO = new THREE.Matrix4();
-/** Obraca kość tak, żeby jej dziecko leżało w kierunku `kier` (świat). */
-function celuj(k: THREE.Object3D, dz: THREE.Object3D, kier: THREE.Vector3) { k.getWorldPosition(u); dz.getWorldPosition(w); w.sub(u); if (w.lengthSq() < 1e-8 || !k.parent) return; w.normalize(); qa.setFromUnitVectors(w, kier); k.parent.getWorldQuaternion(qb); k.getWorldQuaternion(qc); k.quaternion.copy(qb.invert().multiply(qa).multiply(qc)); k.updateMatrixWorld(true); }
 /** IK dwóch kości: biodro–kolano–kostka; kolano zostaje po tej stronie, na którą zgina je animacja. */
 function nogi(r: Rig, s: Stan) {
   if ((s.l.w < 0.01 && s.r.w < 0.01) || !r.g) return; r.g.updateMatrixWorld(true); r.g.getWorldPosition(G); const sk = r.g.scale.y || 1;

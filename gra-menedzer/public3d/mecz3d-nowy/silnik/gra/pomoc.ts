@@ -4,6 +4,7 @@
 import { obrocKu } from "../../../../src/ui/mecz3d/rdzen/ciala";
 import { R, type StanPilki, type V3 } from "../../../../src/ui/mecz3d/rdzen/pilka";
 import { H, kl, lin, type Cialo, type P2 } from "./model";
+import type { Akcja, Zaw } from "./stan";
 
 // ——— piłka ———
 /** Powietrze: k = ½ρA/m, opór przed kryzysem i po nim, siła Magnusa, wygasanie rotacji [1/s]. */
@@ -111,3 +112,20 @@ export function omin(c: Cialo, inni: { c: Cialo; poza: boolean }[], pomin: Cialo
   for (const { c: q, poza } of inni) { if (q === c || poza || q === pomin) continue; const px = q.p[0] - c.p[0], pz = q.p[1] - c.p[1]; if (px > zas || px < -zas || pz > zas || pz < -zas) continue; const wz = px * ux + pz * uz, bok = px * uz - pz * ux; if (wz < 0.05 || wz > naj || Math.abs(bok) > szer || (c.v[0] - q.v[0]) * ux + (c.v[1] - q.v[1]) * uz < 0.4) continue; naj = wz; s = bok > 0 ? -1 : 1; }
   if (s) { const k = 0.75 * (1 - (0.6 * naj) / zas); c.cel = [c.p[0] + (ux + uz * s * k) * 6, c.p[1] + (uz - ux * s * k) * 6]; }
 }
+
+// ——— wślizg ———
+/** Ślizg ciała po podłożu: tarcie, czas kładzenia się i wstawania [s], prędkość, przy której zaczyna wstawać [m/s], najdłuższy ślizg [s]. */
+export interface Slizg { mi: number; klad: number; wstaje: number; prog: number; maks: number }
+/** Akcja wślizgu: droga i czas wynikają z prędkości i tarcia (v² / 2μg), nie z klipu. `bok` — po której stronie jest piłka (> 0 z prawej). */
+export function akcjaSlizgu(v: number, S: Slizg, bok: number, lewa: boolean, blok = false): Extract<Akcja, { r: "wslizg" }> { const hamuje = S.mi * 9.81, stop = S.klad + kl((v - S.prog) / hamuje, 0.18, S.maks); return { r: "wslizg", t: 0, koniec: stop + S.wstaje, v, zrobione: false, lezy: S.klad, tv: S.klad, stop, hamuje, noga: bok > 0.15 ? "r" : bok < -0.15 ? "l" : lewa ? "l" : "r", ...(blok ? { blok } : {}) }; }
+/** Prędkość w ślizgu w chwili akcji: rozpęd, tarcie, dohamowanie przy wstawaniu. */
+export const vSlizgu = (a: Extract<Akcja, { r: "wslizg" }>) => { const x = Math.max(0, a.v - a.hamuje * Math.max(0, Math.min(a.t, a.stop) - a.tv)); return a.t < a.stop ? x : x * kl(1 - (a.t - a.stop) / 0.4, 0, 1); };
+/** Odległość piłki od wyciągniętego ciała leżącego (od barków do stopy). */
+export const odLezacego = (bx: number, bz: number, c: Cialo) => odOdcinka(bx, bz, c.p[0] - c.h[0] * 0.4, c.p[1] - c.h[1] * 0.4, c.p[0] + c.h[0] * 0.9, c.p[1] + c.h[1] * 0.9).d;
+/** Spóźniony wślizg trafił w nogi: ślizgający się traci prędkość na rywalu i później wstaje, a rywal leci dalej własnym pędem — pada za nim, nie na nim. */
+export function pozniSlizg(z: Zaw, o: Zaw) {
+  const a = z.a; if (a?.r !== "wslizg") return; const v = vSlizgu(a), wst = a.koniec - a.stop; a.pozny = true; a.v = v * 0.55; a.tv = a.t; a.stop = a.t + kl((a.v - 0.8) / a.hamuje, 0.12, 0.6); a.koniec = a.stop + wst + 0.25;
+  if (o.a?.r !== "upadek") return; const c = o.c, vo = H(c.v[0], c.v[1]), s = kl(vo, 2, 6.5) * 0.9, dx = vo > 0.6 ? c.v[0] / vo : c.h[0], dz = vo > 0.6 ? c.v[1] / vo : c.h[1]; o.a.vx = dx * s + z.c.h[0] * 0.9; o.a.vz = dz * s + z.c.h[1] * 0.9;
+}
+/** Lot po podcięciu: pęd gaśnie w 0,7 s (najpierw w powietrzu, potem na podłożu). Zwraca true, gdy jeszcze leci. */
+export function leciPoPodcieciu(z: Zaw): boolean { const a = z.a; if (a?.r !== "upadek" || a.vx === undefined || a.t > 0.7) return false; const q = 1 - a.t / 0.7, c = z.c; c.v = [a.vx * q, a.vz! * q]; c.cel = [c.p[0] + a.vx, c.p[1] + a.vz!]; c.celV = H(c.v[0], c.v[1]); return true; }
