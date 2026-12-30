@@ -2366,6 +2366,14 @@ export const ZALOZENIE_KLUBOW: Record<string, number> = {
   "Stal Pleszew": 1927, /* https://stalpleszew.pl/zarzad-stali-pleszew/ */
   "Walka Kosów": 2001, /* https://walka-kosow.pl/ */
   // 30.12: strona klubu albo dwa zgodne źródła
+  "GKS Groble": 2013, /* https://jezowe.pl/sport/kluby-sportowe/ (strona gminy) */
+  "GKS Iwiny": 1996, /* https://wartaboleslawiecka.pl/sport/gks-iwiny (strona gminy) */
+  "Górnik Brzeszcze": 1922, /* https://gornikbrzeszcze.pl/history */
+  "Iskra Łęki": 1956, /* https://borzecin.pl/strona/sport (strona gminy) */
+  "LKS Lubochnia": 1976, /* https://lubochnia.pl/katalog/1881/gminny-stadion-sportowy-lks-lubochnia (strona gminy) */
+  "Sokół Włoszakowice": 1996, /* https://seniorzy.sokolwloszakowice.pl/ */
+  "Wisłok Strzyżów": 1945, /* https://wislokstrzyzow.pl/wislok-klub/ */
+  "Wrzos Międzyborów": 1963, /* https://wrzosmiedzyborow.pl/ */
   "Byki Obrowo": 1986, /* https://bykiobrowo.futbolowo.pl/o-klubie */
   "Igliczna Cisew": 2024, /* https://iglicznacisew.pl/o-klubie/ */
   "Jedność Żabieniec": 1922, /* https://jednosczabieniec.futbolowo.pl/o-klubie + https://www.gosir-piaseczno.pl/sport/kluby/292-ludowy-klub-sportowy */
