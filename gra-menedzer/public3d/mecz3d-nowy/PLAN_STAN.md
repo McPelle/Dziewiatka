@@ -94,8 +94,8 @@ Budżet gry dla iPhone'a to 512 MB obrazów (`jakosc4k/profil.ts`); strona, któ
 | zawodnicy: najdłuższe zatrzymanie | 2,1 s | 0,6 s (portret na karcie, sam zawodnik 0,2 s) |
 | stadion i otoczenie: najdłuższe zatrzymanie | 3,6 s | 0,8 s |
 | zatrzymania dłuższe niż 0,2 s do pierwszej klatki | 92 | 46 (głównie shadery i obrazy na udawanej karcie) |
-| po pierwszym gwizdku: kawałki budowy dłuższe niż 0,2 s | 15, najdłuższy 3,7 s | 0 |
-| zmiennik gotowy | 4,9 s po dojściu do linii | zanim dojdzie do linii |
+| po pierwszym gwizdku: kawałki budowy dłuższe niż 0,2 s | 15, najdłuższy 3,7 s | 0, najdłuższy 0,14 s |
+| zmiennik | budowa dopiero, gdy stoi przy linii | budowa od decyzji o zmianie: ok. 30 kawałków, po jednym na klatkę, czyli ok. sekundy gry |
 
 Wszyscy powstają pod ekranem składów (hala i plaża: pod kurtyną), a pasek pokazuje, ile już stoi; „Graj” zapala się na końcu. Najdłużej bez reakcji na dotyk przy budowie ludzi: 11 na 11 0,22 s, plaża 0,23 s, hala 0,34 s (`narzedzia/ekran-skladow.mjs --cpu=2`). Dłużej stoją jeszcze kroki budowy stadionu (do 1,2 s) i areny plażowej (do 2,1 s).
 Kształty przed i po: zawodnicy, sędziowie i kibice z bliska w 11 na 11 bez różnic (14 833 porównania). U ludzi z upieczoną pozą ręce różnią się do 8 cm, tak samo jak między dwoma uruchomieniami tej samej wersji. W hali i na plaży zmieniły się też buty: para bierze się teraz z daty meczu, jak na karcie „Sprzęt”.
