@@ -28,7 +28,7 @@ function legendaNaPozegnanie(s: StanGry, k: Klub): Okazja["legenda"] | undefined
     const l = muz?.legendy[id];
     const dor = l ? { mecze: l.mecze, od: l.od } : dorobekWKlubie(z, k.nazwa);
     if ((dor.mecze ?? 0) < 120) continue;
-    kand.push({ imie: z.imie, nazwisko: z.nazwisko, numer: z.numer, mecze: dor.mecze, sezony: dor.od != null ? s.sezon - dor.od + 1 : undefined, kapitan: l?.kapitan });
+    kand.push({ imie: z.imie, nazwisko: z.nazwisko, numer: z.numer, mecze: dor.mecze, sezony: dor.od != null ? s.sezon - dor.od + 1 : undefined, kapitan: l?.kapitan, osoba: { dna: z.dna, realna: !!z.realny, wiek: z.wiek, kraj: z.kraj } });
   }
   return kand.sort((a, b) => (b.mecze ?? 0) - (a.mecze ?? 0))[0];
 }

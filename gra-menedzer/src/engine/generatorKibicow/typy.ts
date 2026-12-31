@@ -4,7 +4,7 @@ import type { KsztaltMotywu, Motyw } from "./tozsamosc";
 import type { WielkaScena } from "./scena";
 
 export type TypOkazji = "derby" | "jubileusz" | "awans" | "pozegnanie_legendy" | "start_sezonu" | "koniec_sezonu" | "zgoda" | "wielki_mecz" | "puchar" | "pamiec" | "mistrzostwo" | "utrzymanie" | "prezentacja";
-export interface Okazja { typ: TypOkazji; opis: string; waga: number; legenda?: { imie: string; nazwisko: string; numer?: number; mecze?: number; sezony?: number; kapitan?: boolean }; lat?: number; rywal?: string; liga?: string }
+export interface Okazja { typ: TypOkazji; opis: string; waga: number; legenda?: { imie: string; nazwisko: string; numer?: number; mecze?: number; sezony?: number; kapitan?: boolean; /** z czego gra liczy wygląd tej osoby */ osoba?: { dna?: number; realna?: boolean; wiek: number; kraj?: string } }; lat?: number; rywal?: string; liga?: string }
 
 /** Relacja kibicowska dwóch klubów na tym meczu. */
 export interface RelacjaMeczu { typ: "zgoda" | "uklad" | "kosa" | "derby" | "neutralna"; nazwa?: string; napiecie: number /* 0–1 */; wspolnyDoping: boolean; dynamiczna?: boolean }

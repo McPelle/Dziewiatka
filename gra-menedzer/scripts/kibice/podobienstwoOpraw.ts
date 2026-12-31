@@ -23,6 +23,8 @@ const obr = WSZ.filter((o) => o.rodzaj === "sektorowka" || o.rodzaj === "dwupozi
   const morze = new Set(["marynarz", "rybak", "stoczniowiec"]); for (const o of WS) if (/Kraków|Katowice|Zabrze|Kielce|Łódź|Lublin|Białystok/.test(o.klub)) ok(!o.render.scena!.wielka!.obsada.some((x) => morze.has(x.kto)), `${o.klub}: postać znad morza`); else if (/Gdańsk|Gdynia|Szczecin|Białystok/.test(o.klub)) ok(!o.render.scena!.wielka!.obsada.some((x) => x.kto === "gornik"), `${o.klub}: górnik`); }
 // 4c. okolica w panoramie: szczytowe kamienice nad wodą tylko w Gdańsku, wieś to wieś, Lubin ma szyby
 ok(krajobrazMiasta("Gdańsk") === "gdansk" && krajobrazMiasta("Lubin") === "szyb" && krajobrazMiasta("Nieciecza") === "wies" && krajobrazMiasta("Kielce") === "bloki" && WS.every((o) => o.render.scena!.wielka!.pan !== "gdansk" || /Gdańsk/.test(o.klub)), "krajobraz niezgodny z miastem");
+// 4d. pożegnanie: na płótnie zawodnik z gry (DNA i wiek), a nie przypadkowa twarz
+{ const g = WSZ.filter((o) => o.okazje[0] === "pozegnanie_legendy" && o.render.scena?.wielka); ok(g.every((o) => { const l = o.render.scena!.wielka!.legenda; return !!l && l.wiek >= 34 && l.dna !== undefined; }), "legenda bez wyglądu zawodnika"); console.log(`pożegnań legend z twarzą zawodnika: ${g.length}`); }
 // 5. finał pucharu
 { const [a, b] = [s.kluby[id[0]], s.kluby[id[1]]], f = okazjeMeczu(s, a, b, { puchar: true, final: true })[0]; ok(f.typ === "puchar" && /^finał/.test(f.opis), "finał nie jest główną okazją"); ok(planOprawGen(s, a, b, { derby: null, zgoda: null, puchar: true, final: true, gosci: 5000, widzowie: 50000 }).filter((x) => x.sektor === "gospodarzy").length === 2, "finał: dwie oprawy gospodarzy"); }
 // 6. kadra: sto meczów, żaden wygląd nie wraca w ciągu trzydziestu pokazów
