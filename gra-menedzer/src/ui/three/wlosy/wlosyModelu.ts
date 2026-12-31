@@ -12,6 +12,13 @@ import { dlugoscKrotkiej, jestKrotka } from "./fryzKrotka";
 import { profilAktywny } from "../../jakosc4k/profil";
 import { masaLokowStylu } from "./lokiMasa";
 import { materialWlosow4k } from "./material4k"; // grafika 4K: pojedyncze pasma i światło na włóknie
+/** Odległość każdego punktu karty od jej nasady w jednostkach strefy, w której zaczynają się włosy (do 3 mm, najwyżej 30% długości). Włosy na jednej karcie zaczynały się równo — linia włosów z bliska wyglądała
+ *  jak ucięte klocki; materiał zaczyna każdy włos w innym miejscu tej strefy. 9 — nie karta albo daleko od nasady. */
+function odNasady(w: { nV: number; base: Float32Array; t?: Float32Array }): Float32Array {
+  const o = new Float32Array(w.nV).fill(9), B = w.base, T = w.t; if (!T) return o;
+  for (let s = 0; s + 3 < w.nV;) { let e = s + 2; while (e + 1 < w.nV && T[e] > 0) e += 2; if (T[s] === 0 && e > s + 2) { let L = 0; const d = [0]; for (let i = s + 2; i < e; i += 2) { L += 0.5 * Math.hypot(B[i * 3] + B[i * 3 + 3] - B[i * 3 - 6] - B[i * 3 - 3], B[i * 3 + 1] + B[i * 3 + 4] - B[i * 3 - 5] - B[i * 3 - 2], B[i * 3 + 2] + B[i * 3 + 5] - B[i * 3 - 4] - B[i * 3 - 1]); d.push(L); }
+      const st = Math.max(2e-4, Math.min(0.003, 0.3 * L)); for (let i = s; i < e; i++) o[i] = Math.min(9, d[(i - s) >> 1] / st); } s = e; } return o;
+}
 
 export const LOD_SCENY = 0.35;
 /** Dopasowanie układu głowy portretowej do kości głowy modelu: x_model = x_portret / S + T (twarzModelu, karty włosów, opaska). */
@@ -199,11 +206,11 @@ export function geometriaWlosow(p: ParametryTwarzy, lod: number, g4k?: GlowaKart
       // sesja 5 (25.12): styczna prostopadła do normalnej (Gram–Schmidt). Normalna jest promieniowa (×0,75, wyżej), a pasma
       // odstające od czaszki (dredy, loki, kosmyki) mają styczną ~równoległą do niej: cross(normal, tangent) = 0 → normalize → NaN
       // w anizotropowym GGX — piksel NaN/Inf rozlany przez bloom w czarny albo biały prostokąt (zbliżenia, noc) i białe kropki we włosach
-      const N = geo.getAttribute("normal") as THREE.BufferAttribute, T = new Float32Array(w.nV * 4), t = new THREE.Vector3(), n = new THREE.Vector3();
+      const N = geo.getAttribute("normal") as THREE.BufferAttribute, T = new Float32Array(w.nV * 4), t = new THREE.Vector3(), n = new THREE.Vector3(), nas = odNasady(w);
       for (let i = 0; i < w.nV; i++) {
         n.set(N.getX(i), N.getY(i), N.getZ(i)); t.set(w.tan[i * 3], w.tan[i * 3 + 1], w.tan[i * 3 + 2]); t.addScaledVector(n, -t.dot(n));
         if (!(t.lengthSq() > 1e-4)) { t.set(0, 1, 0).addScaledVector(n, -n.y); if (t.lengthSq() < 1e-4) t.set(1, 0, 0).addScaledVector(n, -n.x); }
-        t.normalize(); T[i * 4] = t.x; T[i * 4 + 1] = t.y; T[i * 4 + 2] = t.z; T[i * 4 + 3] = 1;
+        t.normalize(); T[i * 4] = t.x; T[i * 4 + 1] = t.y; T[i * 4 + 2] = t.z; T[i * 4 + 3] = 1 + nas[i]; /* w: odległość od nasady (materialWlosow4k) */
       }
       geo.setAttribute("tangent", new THREE.BufferAttribute(T, 4));
     }

@@ -2446,9 +2446,9 @@
 - `trybuny3d.ts` (1042) Trybuny 3D budowane z przekrojów „ciągniętych" po prostej (trybuna) albo po łuku (narożnik, łuk za bramką przy
 - `tuleja3d.ts` (102) 2.2.0 UBIÓR (zasada gracza 29.12: „każdy element przylega do ciała tak jak w rzeczywistości”): wspólne narzędz
 - `twarz3d.ts` (1148) Portrety 3D renderowane w przeglądarce: jedna głowa z Blendera (MakeHuman/MPFB, CC0) z ~70 morfami (kształt tw
-- `twarzModelu.ts` (924) Twarz modeli postaci w scenach 3D (PILKARZ_GLB / CYWIL_GLB): te same parametry co portret 3D (twarzParametry.t
+- `twarzModelu.ts` (926) Twarz modeli postaci w scenach 3D (PILKARZ_GLB / CYWIL_GLB): te same parametry co portret 3D (twarzParametry.t
 - `twarzParametry.ts` (607) Parametry twarzy osoby (deterministyczne z nazwiska): kształt twarzy (wagi morfów), karnacja, włosy, zarost, b
-- `twarzSkora4k.ts` (140) Skóra twarzy postaci 4K z map (grafika 4K, etap 3) — zamiast plam malowanych wzorami: rozkład barwników skóry
+- `twarzSkora4k.ts` (141) Skóra twarzy postaci 4K z map (grafika 4K, etap 3) — zamiast plam malowanych wzorami: rozkład barwników skóry
 - `ubiorStadionuMeczu.ts` (186) UBIÓR STADIONU MECZU (sesja 7) — wszystko, co scena meczu zakłada na stadion wg rozgrywek, w JEDNYM miejscu dl
 - `ukladPiersi.ts` (98) Układ przodu koszulki 3D (metry siatki piłkarza, przodem do +Z; lewa pierś zawodnika = +x): herb, producent, s
 - `wagiBarku.ts` (18) 2.2.0 UBIÓR: bark koszulki bez plamki i dziurki. Na szwie rękawa z tułowiem sąsiednie wierzchołki miały skokow
@@ -2578,7 +2578,7 @@
 - `emocjeMeczu.ts` (180) TWARZ W MECZU — czysta logika (bez three.js): emocje meczowe, rzut mimiki na morfy modelu, mruganie, wzrok, LO
 - `galkiOczne.ts` (83) G50 (sesja 5): RUCH GAŁEK OCZNYCH postaci 4K — wzrok, sakkady i mikrosakkady z twarzZywa (krokWzroku) widoczne
 - `ksztaltBrwi.ts` (17) Kształt brwi osoby — jedna formuła dla postaci 3D (twarzSkora4k), portretu z menu (twarz3d) i sprawdzianu podo
-- `ksztaltTwarzy4k.ts` (193) Grafika 4K — kształt twarzy modelu według miar prawdziwych ludzi i światło z kształtu osoby.
+- `ksztaltTwarzy4k.ts` (225) Grafika 4K — kształt twarzy modelu według miar prawdziwych ludzi i światło z kształtu osoby.
 - `oslonaOka.ts` (45) Osłona oka 4K: oko leży w oczodole, za powieką, rzęsami i łukiem brwiowym. Bez tego w dziennym świetle meczu s
 - `przebiegEmocji.ts` (128) PRZEBIEG EMOCJI W CZASIE (E5, ujęcia W1/W2/W4) — czysta logika (bez three.js), jedno źródło dla symulacji i me
 - `twarzZywa.ts` (331) TWARZ ŻYWA — dopracowanie twarzy modeli 3D (mecz, ławka, sędziowie, trenerzy; też rozmowy i zdjęcie drużyny):
@@ -2591,7 +2591,7 @@
 - `lokiMasa.ts` (28) Zwarta masa loków (afro, kręcone) na głowie postaci 4K: tekstura wysokości włosów, kafelkowana bez szwu, liczo
 - `material4k.ts` (73) Materiał włosów postaci 4K (grafika 4K, etap 4): karty z atlasem pojedynczych pasm (scripts/postac4k/wlosy_atl
 - `tekstura.ts` (62) Atlas pasm włosów (karty z alfą) rysowany w przeglądarce na płótnie — własny, deterministyczny, 0 bajtów w pac
-- `wlosyModelu.ts` (258) Karty włosów na modelach postaci w scenach 3D (mecz, szatnia, konferencja, rozmowa…) — ta sama fryzura co na p
+- `wlosyModelu.ts` (265) Karty włosów na modelach postaci w scenach 3D (mecz, szatnia, konferencja, rozmowa…) — ta sama fryzura co na p
 
 ## src/ui/three/zasoby
 - `blachaTrapezDane.ts` (6) Profil blachy trapezowej spodu dachów trybun: ambientCG CorrugatedSteel009 (CC0 — LICENCJE/MAPA.md), 256 × 4 p

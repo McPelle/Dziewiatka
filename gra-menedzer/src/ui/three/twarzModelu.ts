@@ -139,7 +139,7 @@ vec3 twarzKolor(vec3 alb){
   if (uSkoraP.r > 0.0) alb = skoraJednolita(alb, dot(uSkoraP, vec3(0.3, 0.55, 0.15)));
 #ifdef SKORA_4K
   twUklad(p); vec3 brwiW = twBrwi(p, ax); // pochodne przed rozgałęzieniami
-  if (gTwW > 0.0) { alb = mix(alb, twSkora(uSkoraP.r > 0.0 ? skoraJednolita(diffuse * uTwOdn, dot(uSkoraP, vec3(0.3, 0.55, 0.15))) : diffuse * uTwOdn, p, ax), gTwW); gTwAO = mix(1.0, gTwN.b, 0.9 * gTwW);
+  if (gTwW > 0.0) { alb = mix(alb, twSkora(uSkoraP.r > 0.0 ? skoraJednolita(diffuse * uTwOdn, dot(uSkoraP, vec3(0.3, 0.55, 0.15))) : diffuse * uTwOdn, p, ax), gTwW); gTwAO = mix(1.0, gTwN.b, 0.9 * gTwW) * (1.0 - 0.75 * gTwSt);
     if (uZSkora.x > 0.5) { float pot = clamp(uZSkora.z * 1.4 - 0.4, 0.0, 1.0), ile = max(uSkMokro * 0.5, pot * (0.16 + 0.6 * strefaT(p) + 0.3 * smoothstep(0.02, 0.05, p.y))) * gTwW; if (ile > 0.01) { twKrople(p, ile); twStruzki(p, max(uSkMokro * 0.5, pot * pot * 0.26) * gTwW * max(smoothstep(0.026, 0.038, ax), smoothstep(0.03, 0.045, p.y))); } } } // krople na skórze: deszcz, pot po wysiłku
 #endif
   if (p.y < -0.2 || p.y > 0.2 || ax > 0.13) return alb;
@@ -223,6 +223,7 @@ vec3 twarzKolor(vec3 alb){
 #ifdef SKORA_4K
       // grafika 4K: linia włosów nierówna jak u człowieka (kilka mm w górę i w dół, także przed uchem) — prosta krawędź wyglądała jak kask
       elM += (szumT(p * 95.0) - 0.5) * 3.6 + (szumT(p * 290.0) - 0.5) * 2.2 + (uTwO.w * 5.0 - 1.5) * exp(-pow(azD / 14.0, 2.0)) - (1.0 + 3.2 * uTwP.y) * exp(-pow((azD - 37.0) / 12.0, 2.0)); // osobniczy kształt: czubek na środku czoła, zaokrąglone rogi
+      elM += 1.7 * smoothstep(0.6, 1.2, uFrT.y) * (1.0 - smoothstep(40.0, 62.0, azD)); // pod dłuższą fryzurą drobne włoski wychodzą ok. 3 mm przed pasma — linia włosów bez gołego uskoku
       float azW = az + ((szumT(p * 120.0 + 7.0) - 0.5) * 0.075 + (szumT(p * 330.0 + 3.0) - 0.5) * 0.03) * smoothstep(0.7, 1.0, az);
 #else
       float azW = az;
@@ -521,7 +522,7 @@ function przygotujMaterial(m: THREE.Material, p: ParametryTwarzy, trybWlosow = 1
       .replace("roughnessFactor = zPolysk(roughnessFactor);", "#ifdef SKORA_4K\n  roughnessFactor = mix(mix(roughnessFactor, mix(0.62, 0.47, gTwZ.b) * (1.0 + (0.5 - gTwN.b) * 0.25) /* sucha skóra: na nosie i czole miękki odblask, nie mokra kreska (pomiary skóry: szorstkość 0,45–0,6); pot i deszcz dodają połysk niżej */, gTwW), 0.86, gTwWl);\n#endif\n  roughnessFactor = zPolysk(roughnessFactor);\n#ifndef SKORA_4K\n  if (uOczy3d > 0.5) roughnessFactor *= 1.0 - 0.45 * strefaT(vTw);\n#endif\n  roughnessFactor *= 1.0 - 0.45 * uSkMokro; diffuseColor.rgb *= 1.0 - 0.08 * uSkMokro; // 2.1.20: mokra skóra w deszczu\n#ifdef SKORA_4K\n  roughnessFactor = mix(roughnessFactor, 0.06, gKrW); diffuseColor.rgb *= 1.0 - gKrC;\n#endif\n  if (uOczy3d > 0.5) roughnessFactor = mix(roughnessFactor, 0.12, zMenisk(vTw)); // G50: film łzowy na brzegu powieki — ostry, wilgotny blik")
       .replace("vec3 twarzKolor(vec3 alb){", GLSL_AO_TWARZY + "float strefaT(vec3 p){ float ax = abs(p.x); return clamp((smoothstep(0.0, 0.04, p.y) * smoothstep(0.075, 0.05, p.y) * smoothstep(0.06, 0.03, ax) + exp(-pow(ax / 0.008, 2.0) - pow((p.y + 0.02) / 0.022, 2.0)) + 0.7 * exp(-pow((ax - 0.045) / 0.014, 2.0) - pow((p.y + 0.03) / 0.01, 2.0)) + 2.0 * exp(-pow(ax / 0.015, 2.0) - pow((p.y + 0.0775) / 0.0045, 2.0))) * smoothstep(-0.01, 0.02, p.z), 0.0, 1.0); }\nvec3 twarzKolor(vec3 alb){");
   };
-  mat.customProgramCacheKey = () => (mW ? "twarzModelu87lw" : "twarzModelu87") + (s4 ? "s4" : "");
+  mat.customProgramCacheKey = () => (mW ? "twarzModelu89lw" : "twarzModelu89") + (s4 ? "s4" : "");
   mat.userData.twarz = uni;
   if (!s4) oznaczTSL(mat, "twarz", uni); // P16: port WebGPU (portyPostaci.ts — ta sama funkcja twarzy w TSL)
   return mat;
@@ -826,6 +827,7 @@ float rT = 1.0 - pow(tO.b, 0.4545), gT = tO.r; // tekstura sRGB → B z powrotem
 vec3 srodek = mix(uTecz, vec3(0.42, 0.27, 0.1), uSrodek);
 vec3 tecz = mix(srodek, uTecz, smoothstep(0.15, 0.5, rT)) * (0.25 + 1.0 * gT);
 tecz *= 1.95 * (1.0 - 0.82 * smoothstep(0.80, 0.99, rT)) * smoothstep(0.265, 0.30, rI); // rogówka zbiera światło jak soczewka: na zdjęciach w dzień widać kolor tęczówki, ciemny, cienki rąbek i czarną źrenicę
+{ float zI = max(tecz.g, tecz.b), nI = clamp((zI - tecz.r) / max(zI, 1e-3), 0.0, 1.0); tecz = mix(tecz, vec3(dot(tecz, vec3(0.3, 0.55, 0.15))) * vec3(0.98, 1.0, 1.03), 0.76 * nI); } // niebieskie i zielone oczy ludzi są szaroniebieskie i szarozielone; czysty błękit wyglądał jak szkła kontaktowe
 vec3 bial = mix(tO.rgb * vec3(0.70, 0.645, 0.60), vec3(0.2, 0.18, 0.17), clamp(tO.a * 300.0, 0.0, 1.0)); /* białko nie jest białe: na zdjęciach ma jasność skóry policzka albo mniejszą */ // brzeg maski: rąbek, nie kodowane kanały
 diffuseColor.rgb *= mix(bial, tecz, tO.a);
 #endif
@@ -843,7 +845,7 @@ diffuseColor.rgb *= cpO;`)
 { vec3 nO = normalize(normal); float ckl = pow(max(dot(nO, normalize(vec3(-0.115, 0.055, 0.992))), 0.0), 1200.0) * 1.35; // jeden jasny blik przy górnym brzegu źrenicy (ok. 1,2 mm), nie szklista plama
 
   totalEmissiveRadiance += vec3(ckl) * (1.0 - smoothstep(0.004, 0.007, vPO.y - 1.7691)); }`); doklejOsloneOka(sh, "galka", "vPO.y - 1.7691"); };
-      mat.customProgramCacheKey = () => (uG ? "oczy4k-15g" : "oczy4k-15"); oznaczTSL(mat, "oczy4k", { uTecz: uT, uSrodek: uS, ...(uG ?? {}) }); /* port WebGPU: portyPostaci.oczy4k */ mat.userData.oczy4k = true; nowe.push(mat); m.material = mat; m.receiveShadow = false; // cień powieki = okluzja w shaderze (mapa cieni na małej gałce dawała pasy)
+      mat.customProgramCacheKey = () => (uG ? "oczy4k-17g" : "oczy4k-15"); oznaczTSL(mat, "oczy4k", { uTecz: uT, uSrodek: uS, ...(uG ?? {}) }); /* port WebGPU: portyPostaci.oczy4k */ mat.userData.oczy4k = true; nowe.push(mat); m.material = mat; m.receiveShadow = false; // cień powieki = okluzja w shaderze (mapa cieni na małej gałce dawała pasy)
     } else if (c === "Rzesy") {
       const zr = m.material as THREE.Material; if (zr.userData.oczy4k) return;
       // rzęsy: kolor włosów przyciemniony (rzęsy są ciemniejsze od włosów; siwieją późno), lekki połysk keratyny

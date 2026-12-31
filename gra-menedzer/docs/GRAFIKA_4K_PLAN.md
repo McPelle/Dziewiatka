@@ -121,6 +121,8 @@ Przebudowa siatek: `node scripts/postac4k/lod_zdejmij.mjs` (model bez dalszych p
 
 **Oczy, usta, proporcje (30.12.2026, uwagi do arkusza 13).** Tęczówka z widocznym kolorem, wąskim ciemnym brzegiem i mniejszą źrenicą (`twarzModelu`, `oslonaOka`). Usta luźno zamknięte, kąciki u każdego inne. Skrajne połączenia czoła, żuchwy i środka twarzy mieszczą się w normach (`proporcjeWNormie`). Cień jasnej skóry neutralny — `kolorSkory` pilnuje teraz obu stron: ani zieleni, ani cegły. Plaster na nosie na wysokości z nosa tej osoby. Czarne włosy: ciemny brąz z odblaskiem.
 
+**Bryła ust, uszy i linia włosów z bliska (31.12.2026).** Siatka ust i małżowin gęstsza czterokrotnie, liczona raz przy wczytaniu modelu (`ksztaltTwarzy4k.zagescSiatke`: nowe punkty na gładkiej powierzchni, bez szczelin, numeracja starych punktów bez zmian; +2094 punkty, ok. 3,5 MB tekstury morfów, wspólnej dla wszystkich). Usta z falistą linią, łukiem górnej czerwieni, okrągłą dolną wargą i miękkim cieniem styku. Płatek ucha obły. Każdy włos zaczyna się w innym miejscu (`wlosyModelu.odNasady`). Policzki ogolonych bez brudnych smug.
+
 **WebGPU.** Twarz i włosy 4K celowo nie mają portu: scena z taką postacią zostaje na WebGL i wygląda wszędzie tak samo (`renderer/zgodnosc.ts`).
 
 Narzędzia: `scripts/grafika4k/arkusz3d.mjs` (arkusze butów, twarzy, osób i `kolorSkory`, ok. 30–60 s), `postac360.mjs` (zbliżenia postaci z każdej strony), `zrzuty.mjs`, `sesja.mjs`, `oczy.ts`, `podobienstwo.ts`, `sprawdz_laty.mjs` (czy łatki nowego silnika nakładają się na bieżące `src/`).

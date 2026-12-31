@@ -172,7 +172,7 @@ export function wyrazistaTwarz(p: ParametryTwarzy, wzorzec: boolean): ParametryT
   if (!wzorzec) { Object.assign(morfy, cechyBryly(p)); /* szeroki grzbiet przy wąskich skrzydełkach i czubku: nos robił się prostym klockiem — grzbiet najwyżej tak szeroki, jak pozwala dół nosa */ if (morfy.nos_grzb > 0) morfy.nos_grzb = Math.min(morfy.nos_grzb, clamp(0.42 + 0.7 * ((morfy.nos_skrzydla ?? 0) + (morfy.nos_szer ?? 0)) , 0.05, 0.9)); } else morfy.powieki4k = 1;
   if (!wzorzec && !K && !p.dziecko) proporcjeWNormie(morfy);
   if (p.dziecko) { for (const n of Object.keys(WYRAZ)) if (morfy[n] != null) morfy[n] *= 0.6; for (const [n, d] of DZIECIECE) morfy[n] = clamp((morfy[n] ?? 0) + d, -0.95, 0.95); for (const n of Object.keys(morfy)) if (n.startsWith("typ_")) morfy[n] *= 0.5; if (morfy.typ_dl) morfy.typ_dl = 0; Object.assign(morfy, { mlody: 0.85, luk_brwi: -0.7, nos_krzywy: 0, oczy_wory: 0, usta_wysun: Math.min(morfy.usta_wysun ?? 0, 0.1) }); if (morfy.rzezba != null) morfy.rzezba = 0; return { ...p, morfy, brwiGrub: 0.4, brwiLuk: p.brwiLuk, brwiKat: 0 }; }
-  return wzorzec ? { ...p, morfy } : { ...p, morfy, brwiGrub: clamp(0.72 + (p.brwiGrub - 0.72) * 2.0, 0.22, 1.65), brwiLuk: p.brwiLuk * 1.9, brwiKat: p.brwiKat * 1.25 };
+  return wzorzec ? { ...p, morfy } : { ...p, morfy, brwiGrub: clamp(0.72 + (p.brwiGrub - 0.72) * 2.0, K ? 0.22 : 0.45 /* cieńsze wyglądały u mężczyzn jak wyregulowane */, 1.65), brwiLuk: p.brwiLuk * 1.9, brwiKat: p.brwiKat * 1.25 };
 }
 
 export interface StylMimiki {
