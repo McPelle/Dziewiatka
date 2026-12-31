@@ -822,11 +822,11 @@ function oczyPostaci4k(root: THREE.Object3D, p: ParametryTwarzy, nowe: THREE.Mat
           .replace("#include <map_fragment>", `#ifdef USE_MAP
 // źrenica w dziennym świetle: ok. 2,5–3 mm (w teksturze 36% tęczówki, jak o zmroku) — wzór włókien rozciągnięty do środka
 vec2 cI = distance(vMapUv, vec2(0.2881, 0.7080)) < distance(vMapUv, vec2(0.7051, 0.2949)) ? vec2(0.2881, 0.7080) : vec2(0.7051, 0.2949), dI = vMapUv - cI; float rI = length(dI) / 0.11523, rI2 = rI < 0.27 ? rI * 1.27 : 0.37 + (rI - 0.27) * 0.863;
-vec4 tO = textureGrad(map, rI < 1.0 ? cI + dI * (rI2 / max(rI, 1e-4)) : vMapUv, dFdx(vMapUv), dFdy(vMapUv));
+vec4 tO = textureGrad(map, rI < 1.0 ? cI + dI * (rI2 / max(rI, 1e-4)) : vMapUv, dFdx(vMapUv) * 0.45, dFdy(vMapUv) * 0.45); // ostrzejsza próbka: z kilku metrów tęczówka mieszała się z białkiem i ciemnobrązowe oczy robiły się jasnoszare
 float rT = 1.0 - pow(tO.b, 0.4545), gT = tO.r; // tekstura sRGB → B z powrotem w skali liniowej promienia
-vec3 srodek = mix(uTecz, vec3(0.42, 0.27, 0.1), uSrodek);
+float lT = dot(uTecz, vec3(0.3, 0.55, 0.15)); vec3 srodek = mix(uTecz, vec3(0.42, 0.27, 0.1) * mix(0.2, 1.0, smoothstep(0.02, 0.16, lT)), uSrodek); // cieplejszy środek przy źrenicy; w ciemnobrązowych oczach też ciemny (jasny bursztyn robił z nich oczy piwne)
 vec3 tecz = mix(srodek, uTecz, smoothstep(0.15, 0.5, rT)) * (0.25 + 1.0 * gT);
-tecz *= 1.35 * mix(1.7, 1.0, smoothstep(0.01, 0.10, dot(uTecz, vec3(0.3, 0.55, 0.15)))) /* ciemny brąz też ma być widoczny */ * (1.0 - 0.82 * smoothstep(0.80, 0.99, rT)) * smoothstep(0.265, 0.30, rI); // rogówka zbiera światło jak soczewka: na zdjęciach w dzień widać kolor tęczówki, ciemny, cienki rąbek i czarną źrenicę
+tecz *= 1.35 * mix(1.3, 1.0, smoothstep(0.01, 0.10, lT)) /* ciemny brąz też ma być widoczny */ * (1.0 - 0.82 * smoothstep(0.80, 0.99, rT)) * smoothstep(0.265, 0.30, rI); // rogówka zbiera światło jak soczewka: na zdjęciach w dzień widać kolor tęczówki, ciemny, cienki rąbek i czarną źrenicę
 { float zI = max(tecz.g, tecz.b), nI = clamp((zI - tecz.r) / max(zI, 1e-3), 0.0, 1.0); tecz = mix(tecz, vec3(dot(tecz, vec3(0.3, 0.55, 0.15))) * vec3(0.98, 1.0, 1.03), 0.76 * nI); } // niebieskie i zielone oczy ludzi są szaroniebieskie i szarozielone; czysty błękit wyglądał jak szkła kontaktowe
 vec3 bial = mix(tO.rgb * vec3(0.70, 0.645, 0.60), vec3(0.2, 0.18, 0.17), clamp(tO.a * 300.0, 0.0, 1.0)); /* białko nie jest białe: na zdjęciach ma jasność skóry policzka albo mniejszą */ // brzeg maski: rąbek, nie kodowane kanały
 diffuseColor.rgb *= mix(bial, tecz, tO.a);
@@ -845,7 +845,7 @@ diffuseColor.rgb *= cpO;`)
 { vec3 nO = normalize(normal); float ckl = pow(max(dot(nO, normalize(vec3(-0.115, 0.055, 0.992))), 0.0), 1200.0) * 1.35; // jeden jasny blik przy górnym brzegu źrenicy (ok. 1,2 mm), nie szklista plama
 
   totalEmissiveRadiance += vec3(ckl) * (1.0 - smoothstep(0.004, 0.007, vPO.y - 1.7691)); }`); doklejOsloneOka(sh, "galka", "vPO.y - 1.7691"); };
-      mat.customProgramCacheKey = () => (uG ? "oczy4k-19g" : "oczy4k-15"); oznaczTSL(mat, "oczy4k", { uTecz: uT, uSrodek: uS, ...(uG ?? {}) }); /* port WebGPU: portyPostaci.oczy4k */ mat.userData.oczy4k = true; nowe.push(mat); m.material = mat; m.receiveShadow = false; // cień powieki = okluzja w shaderze (mapa cieni na małej gałce dawała pasy)
+      mat.customProgramCacheKey = () => (uG ? "oczy4k-22g" : "oczy4k-22"); oznaczTSL(mat, "oczy4k", { uTecz: uT, uSrodek: uS, ...(uG ?? {}) }); /* port WebGPU: portyPostaci.oczy4k */ mat.userData.oczy4k = true; nowe.push(mat); m.material = mat; m.receiveShadow = false; // cień powieki = okluzja w shaderze (mapa cieni na małej gałce dawała pasy)
     } else if (c === "Rzesy") {
       const zr = m.material as THREE.Material; if (zr.userData.oczy4k) return;
       // rzęsy: kolor włosów przyciemniony (rzęsy są ciemniejsze od włosów; siwieją późno), lekki połysk keratyny
