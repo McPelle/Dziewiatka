@@ -14,14 +14,15 @@ const kl = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 // ——— widoki z boku: liczby dla każdej dyscypliny ———
 interface Boczna { /** wysokość */ H: number; /** za bliższą linią boczną [m] */ za: number; /** poziomy kąt widzenia [°] */ fov: number; /** cel w głąb: stała (do dalszej linii) i udział piłki */ c0: number; kz: number; /** 0 — stoi i obraca się */ jazda?: number; /** idzie też w głąb boiska za piłką */ gl?: number; /** stoi za akcją i patrzy ukosem [m] */ skos?: number; /** przybliżenie, gdy piłka jest prowadzona wolno */ drybling?: number }
 const BOCZNE: Record<Dysc, Record<Exclude<IdKamery, "transmisja" | "wzdluz">, Boczna>> = {
-  "11": { meczowa: { H: 27, za: 46, fov: 27, c0: -5, kz: 0.3 }, bliska: { H: 24, za: 60, fov: 16, c0: -1.5, kz: 0.62 }, daleka: { H: 40, za: 68, fov: 28, c0: -6, kz: 0.2 }, szeroka: { H: 46, za: 34, fov: 46, c0: -2, kz: 0.35 }, klasyczna: { H: 14.5, za: 28, fov: 34, c0: -4, kz: 0.42 }, dynamiczna: { H: 13, za: 24, fov: 50, c0: -3, kz: 1, gl: 1, skos: 5, drybling: 0.8 }, taktyczna: { H: 64, za: -4, fov: 58, c0: -2, kz: 0.45, gl: 0.3 }, srodek: { H: 26, za: 48, fov: 23, c0: -2, kz: 0.45, jazda: 0 }, zlotu: { H: 76, za: -22, fov: 50, c0: 0, kz: 0.6, gl: 0.6 } },
+  "11": { meczowa: { H: 26, za: 46, fov: 22.5, c0: -4, kz: 0.38 }, bliska: { H: 24, za: 60, fov: 16, c0: -1.5, kz: 0.62 }, daleka: { H: 40, za: 68, fov: 28, c0: -6, kz: 0.2 }, szeroka: { H: 45, za: 34, fov: 40, c0: -2, kz: 0.4 }, klasyczna: { H: 14.5, za: 28, fov: 29, c0: -3, kz: 0.5 }, dynamiczna: { H: 13, za: 24, fov: 50, c0: -3, kz: 1, gl: 1, skos: 5, drybling: 0.8 }, taktyczna: { H: 62, za: -2, fov: 51, c0: -2, kz: 0.55, gl: 0.35 }, srodek: { H: 26, za: 48, fov: 23, c0: -2, kz: 0.45, jazda: 0 }, zlotu: { H: 76, za: -22, fov: 50, c0: 0, kz: 0.6, gl: 0.6 } },
   futsal: { meczowa: { H: 6, za: 5.4, fov: 55, c0: -0.8, kz: 0.35 }, bliska: { H: 6.4, za: 6.2, fov: 43, c0: -0.4, kz: 0.55 }, daleka: { H: 8.4, za: 9.5, fov: 68, c0: -1.6, kz: 0.2 }, szeroka: { H: 10.8, za: 5, fov: 76, c0: -0.6, kz: 0.3 }, klasyczna: { H: 3.3, za: 2.6, fov: 66, c0: -1.2, kz: 0.45 }, dynamiczna: { H: 4.4, za: 8.6, fov: 62, c0: -1, kz: 1, gl: 1, skos: 2, drybling: 0.82 }, taktyczna: { H: 13.5, za: -2, fov: 82, c0: -0.4, kz: 0.4, gl: 0.3 }, srodek: { H: 6.8, za: 6.4, fov: 48, c0: -0.6, kz: 0.45, jazda: 0 }, zlotu: { H: 17, za: -6.5, fov: 80, c0: 0, kz: 0.6, gl: 0.6 } },
   plaza: { meczowa: { H: 7.6, za: 10, fov: 52, c0: -1, kz: 0.35 }, bliska: { H: 8.4, za: 13, fov: 41, c0: -0.5, kz: 0.55 }, daleka: { H: 11.5, za: 17, fov: 62, c0: -2, kz: 0.2 }, szeroka: { H: 14.5, za: 9, fov: 70, c0: -0.6, kz: 0.3 }, klasyczna: { H: 4.2, za: 4.2, fov: 64, c0: -1.6, kz: 0.45 }, dynamiczna: { H: 5, za: 10, fov: 60, c0: -1.2, kz: 1, gl: 1, skos: 2.2, drybling: 0.82 }, taktyczna: { H: 19, za: -2, fov: 78, c0: -0.4, kz: 0.4, gl: 0.3 }, srodek: { H: 8.6, za: 13, fov: 47, c0: -0.6, kz: 0.45, jazda: 0 }, zlotu: { H: 25, za: -8.5, fov: 72, c0: 0, kz: 0.6, gl: 0.6 } },
 };
-/** wzdłuż boiska: ile za piłką, wysokość, kąt, ile przed piłkę patrzy */ const WZDLUZ: Record<Dysc, [number, number, number, number]> = { "11": [27, 15, 58, 12], futsal: [9.5, 5.2, 74, 4.5], plaza: [11, 6, 70, 5] };
+/** wzdłuż boiska: ile za piłką, wysokość, kąt, ile przed piłkę patrzy */ const WZDLUZ: Record<Dysc, [number, number, number, number]> = { "11": [27, 15, 56, 7], futsal: [9.5, 5.2, 72, 2.6], plaza: [11, 6, 68, 3] };
 /** kamera zawodnika: odległość, wysokość, poziomy kąt widzenia, jak daleko przed niego patrzy */ const ZA_PLECAMI: Record<Dysc, [number, number, number, number]> = { "11": [5.4, 2.55, 82, 11], futsal: [4.5, 2.25, 86, 7.5], plaza: [4.9, 2.4, 84, 8.5] };
 /** wysokość bramki [m] */ const BRAMKA_Y: Record<Dysc, number> = { "11": 2.44, futsal: 2, plaza: 2.2 };
 
+/** najmniejsza szerokość boiska w kadrze [m] */ const MIN_SZER: Record<Dysc, number> = { "11": 21, futsal: 11.5, plaza: 12.5 };
 const mWys = (w: number) => (w < 10 ? 0.62 + 0.038 * w : 1 + 0.05 * (w - 10)), mZoom = (z: number) => (z < 10 ? 1.4 - 0.04 * z : 1 - 0.032 * (z - 10));
 const RAD = Math.PI / 180, zawin = (a: number) => Math.atan2(Math.sin(a), Math.cos(a)), gladko = (x: number) => { const t = kl(x, 0, 1); return t * t * (3 - 2 * t); };
 /** sprężyna bez przeregulowania */ class Spr { x = 0; v = 0; ustaw(x: number) { this.x = x; this.v = 0; } krok(c: number, om: number, dt: number): number { const e = Math.exp(-om * dt), d = this.x - c, t = (this.v + om * d) * dt; this.x = c + (d + t) * e; this.v = (this.v - om * t) * e; return this.x; } }
@@ -54,7 +55,9 @@ export class KameryGry {
   }
   private boczna(s: StanKamer, q: Boczna, dt: number, ciecie: boolean): Ujecie {
     this.kotwica(s, dt, ciecie, 0.32); const H = this.pulap(q.H * mWys(this.g.wys)), wolno = q.drybling ? 1 - gladko((Math.hypot(s.vPilki[0], s.vPilki[2]) - 3) / 6) : 0, tz = q.drybling ? 1 + (q.drybling - 1) * wolno : 1; if (ciecie) this.zb.ustaw(tz); else this.zb.krok(tz, 1.4, dt);
-    const D = this.sciana(HZ + q.za + (q.gl ?? 0) * (this.az.x - (q.gl === 1 ? HZ : 0))), tan = Math.tan((q.fov * RAD) / 2) * mZoom(this.g.zoom) * this.zb.x, cz0 = q.c0 + this.az.x * q.kz, odl = Math.hypot(H, D - cz0), pol = tan * odl;
+    const D = this.sciana(HZ + q.za + (q.gl ?? 0) * (this.az.x - (q.gl === 1 ? HZ : 0))), cz0 = q.c0 + this.az.x * q.kz, odl = Math.hypot(H, D - cz0), z = mZoom(this.g.zoom);
+    // niski dach hali: kamera niżej, więc szerszy kąt; piłka przy bliższej linii: kadr nie zwęża się poniżej kilkunastu metrów boiska
+    const nis = Math.min(1.5, Math.pow((q.H * mWys(this.g.wys)) / H, 0.75)), tan = Math.max(Math.tan((q.fov * RAD) / 2) * z * this.zb.x * nis, q.gl === 1 ? 0 : (MIN_SZER[this.d] * z) / 2 / Math.hypot(H, D - this.az.x)), pol = tan * odl;
     // za linią bramkową widać tylko tyle, żeby bramka nie weszła pod gałkę ani przyciski
     const lim = Math.max(0, HX - 0.42 * pol), jazda = q.jazda ?? 1, cx = kl(this.ax.x, -lim, lim), kx = jazda ? cx - s.kier * (q.skos ?? 0) : 0, celX = jazda ? cx + s.kier * (q.skos ?? 0) * 0.45 : kl(this.ax.x, -HX * 0.94, HX * 0.94);
     return this.naPilke({ rodzaj: "tv", poz: [kx, H, D], cel: [celX, this.ay.x * 0.5, cz0], fov: this.fovPion((2 * Math.atan(tan)) / RAD, s.aspekt) }, s, dt, ciecie);
@@ -63,9 +66,9 @@ export class KameryGry {
     this.kotwica(s, dt, ciecie, 0.3, 4, 3.4); const [L, H0, fov, przod] = WZDLUZ[this.d], k = s.kier, H = this.pulap(H0 * mWys(this.g.wys)), tan = Math.tan((fov * RAD) / 2) * mZoom(this.g.zoom), sala = KameryGry.sala, mx = this.d === "futsal" && sala ? sala.X - 0.8 : HX + (this.d === "11" ? 20 : 12);
     const x = kl(this.ax.x - k * L, -mx, mx), z = this.az.x * 0.55; return this.naPilke({ rodzaj: "tv", poz: [x, H, z], cel: [Math.abs(this.ax.x + k * przod) > HX ? k * HX : this.ax.x + k * przod, this.ay.x * 0.5, this.az.x * 0.8], fov: this.fovPion((2 * Math.atan(tan)) / RAD, s.aspekt) }, s, dt, ciecie);
   }
-  /** Piłka zostaje w środkowych 84% wysokości kadru: gdy uciekłaby z obrazu (wybicie, przerzut), kamera pochyla się za nią. */
+  /** Piłka zostaje w kadrze z zapasem (u góry 16%, na dole 40% połowy wysokości): gdy uciekłaby z obrazu (wybicie, przerzut), kamera pochyla się za nią. */
   private naPilke(u: Ujecie, s: StanKamer, dt: number, ciecie: boolean): Ujecie {
-    const [x, y, z] = u.poz, dx = u.cel[0] - x, dz = u.cel[2] - z, n = Math.hypot(dx, dz) || 1, ex = dx / n, ez = dz / n, wzdl = Math.max(1, (s.pilka[0] - x) * ex + (s.pilka[2] - z) * ez), aP = Math.atan2(y - s.pilka[1], wzdl), a0 = Math.atan2(y - u.cel[1], n), pol = (u.fov * RAD * 0.84) / 2, chce = kl(aP - a0, -9, 9), brak = chce > pol ? chce - pol : chce < -pol ? chce + pol : 0; if (ciecie) this.kor.ustaw(brak); else this.kor.krok(brak, 6, dt);
+    const [x, y, z] = u.poz, dx = u.cel[0] - x, dz = u.cel[2] - z, n = Math.hypot(dx, dz) || 1, ex = dx / n, ez = dz / n, wzdl = Math.max(1, (s.pilka[0] - x) * ex + (s.pilka[2] - z) * ez), aP = Math.atan2(y - s.pilka[1], wzdl), a0 = Math.atan2(y - u.cel[1], n), pol = (u.fov * RAD) / 2, chce = aP - a0, brak = chce > pol * 0.6 ? chce - pol * 0.6 : chce < -pol * 0.84 ? chce + pol * 0.84 : 0; /* na dole kadru jest mini-mapa i przyciski, więc tam zapas większy */ if (ciecie) this.kor.ustaw(brak); else this.kor.krok(brak, 6, dt);
     const a = kl(a0 + this.kor.x, -0.6, 1.5), r = 30; this.kier = [ex, ez]; return this.wHali({ ...u, cel: [x + ex * Math.cos(a) * r, y - Math.sin(a) * r, z + ez * Math.cos(a) * r] });
   }
 
@@ -83,7 +86,7 @@ export class KameryGry {
     const gx = sala ? sala.X - 0.7 : HX + (this.d === "11" ? 5.5 : 4), gzP = sala ? sala.Zs - 0.7 : HZ + (this.d === "11" ? 3.6 : 3), gzT = sala ? sala.Zn - 0.7 : gzP; x = kl(x, -gx, gx); z = kl(z, -gzT, gzP); y += Math.hypot(x - x0, z - z0) * 0.55;
     if (Math.abs(x) > HX - 0.6 && Math.abs(z) < (this.d === "11" ? 5.2 : 3.6)) y = Math.max(y, BRAMKA_Y[this.d] + 0.95); // za bramką patrzy ponad poprzeczką
     const unies = kl(s.pilka[1] - 2.5, 0, 14) * (db < 45 ? 0.55 : 0.3); if (nowy) this.ay.ustaw(unies); else this.ay.krok(unies, 3.4, dt); const tx = this.px.x + ex * przod, tz = this.pz.x + ez * przod; this.kier = [ex, ez];
-    return { rodzaj: "tv", poz: [x, y, z], cel: [tx, 0.75 + this.ay.x, tz], fov: this.fovPion(fov, s.aspekt) };
+    return { rodzaj: "tv", poz: [x, y, z], cel: [tx, this.ay.x, tz], fov: this.fovPion(fov, s.aspekt) };
   }
 
   private pulap(H: number): number { const q = this.d === "futsal" ? KameryGry.sala : null; return q ? Math.min(H, q.H - 0.9) : H; }
