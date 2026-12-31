@@ -94,7 +94,7 @@ function ScenaFP({ s, mecz, zamknij }: { s: StanGry; mecz: { L: LigaFP; kol: num
     const widzow = Math.round(mecz.obiekt.pojemnosc * zapelnienie);
     // 2.1.27: herb gospodarzy w kole środkowym parkietu (futsal; ten sam herb co na koszulce — HERBY_FUTSAL / herb sekcji klubu)
     const herbSrodka = mecz.L.dysc === "futsal" ? herbDruzyny(s, mecz.nazwy[0]) ?? undefined : undefined;
-    const b = scenaMeczuFP(s, mecz.L, mecz.kol, mecz.m, { ...mecz.obiekt, herbSrodka, kadry: [ubiorKadry(mecz.nazwy[0]), ubiorKadry(mecz.nazwy[1])], plotna: plotnaMeczuFP(mecz.nazwy, mecz.L.dysc === "futsal" ? "futsal" : "plaza", `${mecz.L.key}/${mecz.kol}/${mecz.L.sezon}`, Object.values(s.kluby)), zapelnienie }, mecz.nazwy);
+    const b = scenaMeczuFP(s, mecz.L, mecz.kol, mecz.m, { ...mecz.obiekt, herbSrodka, herbySztabu: [herbDruzyny(s, mecz.nazwy[0]) ?? undefined, herbDruzyny(s, mecz.nazwy[1]) ?? undefined], kadry: [ubiorKadry(mecz.nazwy[0]), ubiorKadry(mecz.nazwy[1])], plotna: plotnaMeczuFP(mecz.nazwy, mecz.L.dysc === "futsal" ? "futsal" : "plaza", `${mecz.L.key}/${mecz.kol}/${mecz.L.sezon}`, Object.values(s.kluby)), zapelnienie }, mecz.nazwy);
     // 2.1.23: spiker zawodów — wspólny moduł spikera 11 × 11 (engine/spiker/meczFP + ui/spiker: głos z nagłośnieniem w pogłosie obiektu, napisy)
     const zr = b.hala.zrodlo; const kadry = zr.lawka ? ([0, 1] as const).map((j) => ({ piatka: zr.sklady[j], lawka: zr.lawka![j] })) as [{ piatka: string[]; lawka: string[] }, { piatka: string[]; lawka: string[] }] : undefined;
     const spiker = spikerScenyFP(s, { L: mecz.L, kol: mecz.kol, m: mecz.m, nazwy: mecz.nazwy, obiekt: mecz.obiekt.nazwa, widzow, kadry }, { wolno: () => aktywna.current });

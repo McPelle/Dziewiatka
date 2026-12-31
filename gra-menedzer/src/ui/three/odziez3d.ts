@@ -220,10 +220,13 @@ export function zalozOdziez(rig: Rig | undefined, kr: KrojOdziezy, kolory: strin
   for (const s of czesciSiatki(rig, CHOWA[kr])) { s.userData.podOdzieza = ((s.userData.podOdzieza as string[] | undefined) ?? []).concat(kr); s.layers.disableAll(); }
   lodPodOdzieza(rig); zapiszKieszenie(rig); spodniePodPlaszczem(rig); return true;
 }
+/** Chowa części stroju pod ubraniem `klucz` spoza tego pliku (koszulkaWRece: koszulka rywala) — na każdym planie, tak samo jak zalozOdziez. */
+export function zaslonCzesci(rig: Rig, czesci: string[], klucz: string): void { for (const s of czesciSiatki(rig, czesci)) { s.userData.podOdzieza = ((s.userData.podOdzieza as string[] | undefined) ?? []).concat(klucz); s.layers.disableAll(); } lodPodOdzieza(rig); }
+export function odslonCzesci(rig: Rig, klucz: string): void { zdejmijOdziez(rig, klucz as KrojOdziezy); }
 /** Zdejmuje odzież (bez `kr` — całą) i odsłania strój. */
 export function zdejmijOdziez(rig: Rig | undefined, kr?: KrojOdziezy): void {
   if (!rig) return; const us: THREE.Mesh[] = []; rig.korzen.traverse((o) => { if (o.userData.czesc === "Odziez" && (!kr || o.name === `odziez-${kr}`)) us.push(o as THREE.Mesh); const p = o.userData.podOdzieza as string[] | undefined; if (p) { const z = kr ? p.filter((x) => x !== kr) : []; if (z.length) o.userData.podOdzieza = z; else { delete o.userData.podOdzieza; o.layers.enable(0); } } });
-  for (const m of us) { m.removeFromParent(); m.geometry.dispose(); }
+  for (const m of us) { m.removeFromParent(); if (!m.userData.wspolnaSiatka) m.geometry.dispose(); }
   if (us.length) { lodPodOdzieza(rig); zapiszKieszenie(rig); }
 }
 /** 2.3.0: pod długą kurtką spodnie dresowe nad jej dołem przylegają do uda (do 2,4 cm węższe) — przy szerokich udach przebijały płaszcz. Siatka spodni jest własna tej osoby. */

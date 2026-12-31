@@ -25,7 +25,7 @@ import { kopiaKlatki, PamiecObrazow, plotnoDoBloba } from "../obraz3d/pamiec";
 import { KolejkaBezczynnosci, haszKlucza } from "../obraz3d/kolejka";
 import { odciskProjektu } from "../obraz3d/odcisk";
 
-const WERSJA = 10; // 10: rękawice bramkarza zawsze w kolorze innym niż rękaw (łatka 1.4); 9: 9: kołnierze z generatora kołnierzy (#1155: 12 krojów, pasy, lamówka, taśma na karku); 8: układ przodu z ukladPiersi (śliniak nad linią herbu, sponsor ≤ limit rozgrywek, numer z przodu kadr), sponsor rękawa ≤ 8 cm; 7: kołnierz przy szyi (kolnierz3d.ts: wąski ściągacz, V/polo/guzik/stójka); 6: korki (korki3d — cholewka bez palców, podeszwa z kołkami), getry bramkarza podniesione jak u pola; 5: render w pikselach urządzenia (OpcjeStroju3D.piksele), SVG rasteryzowane w docelowym rozmiarze; 2: bramkarz z rękami wzdłuż tułowia; 3: rękawy z osobnej tekstury (naszywki, sponsor, opaska); 4: nowe wzory (prążki, gradient, ton w ton), mankiety, tekstury 768/512
+const WERSJA = 11; // 11: dłuższa nogawka, getry pod nią, nie obok (2.3.0); 10: rękawice bramkarza zawsze w kolorze innym niż rękaw (łatka 1.4); 9: 9: kołnierze z generatora kołnierzy (#1155: 12 krojów, pasy, lamówka, taśma na karku); 8: układ przodu z ukladPiersi (śliniak nad linią herbu, sponsor ≤ limit rozgrywek, numer z przodu kadr), sponsor rękawa ≤ 8 cm; 7: kołnierz przy szyi (kolnierz3d.ts: wąski ściągacz, V/polo/guzik/stójka); 6: korki (korki3d — cholewka bez palców, podeszwa z kołkami), getry bramkarza podniesione jak u pola; 5: render w pikselach urządzenia (OpcjeStroju3D.piksele), SVG rasteryzowane w docelowym rozmiarze; 2: bramkarz z rękami wzdłuż tułowia; 3: rękawy z osobnej tekstury (naszywki, sponsor, opaska); 4: nowe wzory (prążki, gradient, ton w ton), mankiety, tekstury 768/512
 import type { OpcjeStroju3D } from "./wzorStroju";
 import { webgl2Dostepny } from "../sondaWebgl";
 export type { OpcjeStroju3D } from "./wzorStroju";
@@ -222,6 +222,8 @@ function gotoweTekstury(ms: THREE.MeshStandardMaterial[]): Promise<void> {
 }
 const ODCIEN_SKORY = (h: string) => new THREE.Color(h);
 
+/** Getry i buty bliżej spodenek (m). 2.3.0: 20 → 9 cm — brzeg getra (0,506 + 0,09) zostaje 4 cm pod dłuższą nogawką (0,638); wcześniej wystawał obok niej. */
+export const PODNIESIENIE_GETROW = 0.09;
 /** Renderuje komplet (Blob WebP/PNG z przezroczystym tłem) na pożyczonym rendererze. */
 async function renderuj(o: OpcjeStroju3D, renderer: THREE.WebGLRenderer): Promise<HTMLCanvasElement | null> {
   const s = zbuduj(renderer); if (!s) return null;
@@ -256,7 +258,7 @@ async function renderuj(o: OpcjeStroju3D, renderer: THREE.WebGLRenderer): Promis
   const tylko = !!o.tylkoKoszulka;
   const rece = !!p.bramkarz && !o.rozlozoneRece;
   const przywroc = rece ? rekaWzdluzTulowia(model) : () => undefined;
-  const podniesienie = tylko || o.skora ? 0 : 0.2; // getry i korki bliżej spodenek (kompozycja zdjęcia produktowego)
+  const podniesienie = tylko || o.skora ? 0 : PODNIESIENIE_GETROW; // getry i korki bliżej spodenek (kompozycja zdjęcia produktowego)
   for (const c of lista) {
     let mat: THREE.Material | THREE.Material[] | null = null, dy = 0;
     switch (c.nazwa) {
@@ -284,7 +286,7 @@ async function renderuj(o: OpcjeStroju3D, renderer: THREE.WebGLRenderer): Promis
   const W = W0, H = tylko ? Math.round(W0 * 0.8) : Math.round(W0 * 1.5);
   s.renderer.setSize(W, H, false); s.kamera.aspect = W / H;
   // postać (zdjęcie drużyny): kadr jak StrojSvg — górna krawędź barków przy 3% wysokości, szerokość ~ rękawy; komplet: od korków po kołnierz
-  const wys = tylko ? (p.bramkarz && !rece ? 0.95 : 0.76) : o.skora ? 1.2 : 1.5, yC = tylko ? 1.66 - wys * 0.47 : o.skora ? 1.665 - wys * 0.47 : 0.925;
+  const wys = tylko ? (p.bramkarz && !rece ? 0.95 : 0.76) : o.skora ? 1.2 : 1.59, yC = tylko ? 1.66 - wys * 0.47 : o.skora ? 1.665 - wys * 0.47 : 0.875;
   const odl = (wys / 2) / Math.tan((s.kamera.fov / 2) * Math.PI / 180) * (o.skora ? 1 : 1.04);
   const kat = (o.tyl ? Math.PI : 0) + (o.tyl ? -0.2 : o.skora ? 0.12 : 0.2), dyK = o.skora ? 0.02 : 0.12;
   if (o.widok) { // zbliżenie rękawa (podgląd naszywek, sponsora, opaski): kamera od zewnątrz-przodu, cel na środku rękawa
