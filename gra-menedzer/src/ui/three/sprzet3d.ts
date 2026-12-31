@@ -12,6 +12,7 @@
 //   • opaska na włosy — pas na kości głowy (frotka szersza i grubsza, opaska wąska);
 //   • getry nad kolano — kolor getra na skórze uda do wysokości z silnika (shader bielizny; WebGPU: patrz LUKI_P21).
 import * as THREE from "three";
+import { wspolneZero } from "../jakosc4k/morfyBezBuforow";
 import type { Rig } from "./pilkarzModel";
 import { wygladOsoby, wyborSprzetu } from "../../engine/wygladOsoby";
 import { koszulkaWpuszczona } from "../../engine/generatorUbioru";
@@ -76,7 +77,7 @@ function naObwod(geo: THREE.BufferGeometry, klucz: string, dol: Obwod, gora: Obw
     cel(dol.p, gora.p, kt, u, sk, a); a.z += OS_Z * (1 - sk); P1.setX(i, x + (a.x - x) * q); P1.setZ(i, z + (a.z - z) * q);
     nowe.forEach((o, j) => { if (!dol.m[j] || !gora.m[j]) return; cel(dol.m[j], gora.m[j], kt, u, sk, a); if (!rel) { a.x += P1.getX(i); a.y += P1.getY(i); a.z += P1.getZ(i); } o[i * 3] += (a.x - o[i * 3]) * q; o[i * 3 + 1] += (a.y - o[i * 3 + 1]) * q; o[i * 3 + 2] += (a.z - o[i * 3 + 2]) * q; });
     if (N) { const r = Math.hypot(x, z - OS_Z) || 1, zn = N.getX(i) * x + N.getZ(i) * (z - OS_Z) < 0 ? -1 : 1; a.set(N.getX(i), N.getY(i), N.getZ(i)).lerp(b.set((zn * x) / r, 0.05, (zn * (z - OS_Z)) / r), 0.92 * q).normalize(); N.setXYZ(i, a.x, a.y, a.z); } }
-  if (nowe.length) g.morphAttributes.position = nowe.map((o, j) => { const A = new THREE.Float32BufferAttribute(o, 3); A.name = mp[j].name; return A; });
+  if (nowe.length) g.morphAttributes.position = nowe.map((o, j) => { const A = new THREE.Float32BufferAttribute(o, 3); A.name = mp[j].name; return wspolneZero(A); });
   if (ponizej !== undefined && geo.index) { const I = geo.index.array, n: number[] = []; for (let h = 0; h + 2 < I.length; h += 3) if (P0.getY(I[h]) > ponizej || P0.getY(I[h + 1]) > ponizej || P0.getY(I[h + 2]) > ponizej) n.push(I[h], I[h + 1], I[h + 2]); g.setIndex(n); g.clearGroups(); } // część schowana pod spodenkami
   P1.needsUpdate = true; if (N) N.needsUpdate = true; g.computeBoundingBox(); g.computeBoundingSphere(); return g;
 }

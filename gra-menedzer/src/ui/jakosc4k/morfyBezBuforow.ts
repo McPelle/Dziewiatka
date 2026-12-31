@@ -6,9 +6,19 @@ const morfy = new WeakSet<object>(); let nasluch = false;
 type Atr = { array?: object; data?: { array: object } }; const tablica = (a: unknown): object | undefined => (a as Atr | undefined)?.data?.array ?? (a as Atr | undefined)?.array;
 /** Większość kształtów (kości policzkowe, nos, wiek…) nie rusza koszulki, dłoni ani butów: 40% tablic to same zera, osobne w każdej siatce. Dostają jedną wspólną tablicę zer tej samej długości. */
 const zera = new Map<string, Float32Array | Int16Array>();
-function wspolneZero(a: unknown): void {
-  const b = a as { isBufferAttribute?: boolean; array?: Float32Array | Int16Array }, t = b.array; if (!b.isBufferAttribute || !(t instanceof Float32Array || t instanceof Int16Array) || t.length < 64) return;
-  const k = (t instanceof Float32Array ? "f" : "i") + t.length, z = zera.get(k); if (z === t) return; for (let i = 0; i < t.length; i++) if (t[i] !== 0) return; if (z) b.array = z; else zera.set(k, t);
+export function wspolneZero<A>(a: A): A {
+  const b = a as { isBufferAttribute?: boolean; array?: Float32Array | Int16Array }, t = b.array; if (!b.isBufferAttribute || !(t instanceof Float32Array || t instanceof Int16Array) || t.length < 64) return a;
+  const k = (t instanceof Float32Array ? "f" : "i") + t.length, z = zera.get(k); if (z === t) return a; for (let i = 0; i < t.length; i++) if (t[i] !== 0) return a; if (z) b.array = z; else zera.set(k, t); return a;
+}
+/** Kontrola: nikt nie wpisał liczby do wspólnych zer (zmieniłby kształt wszystkim naraz). */
+export const zeraCzyste = (): boolean => [...zera.values()].every((t) => !(t as Float32Array).some((v) => v !== 0));
+if (typeof window !== "undefined") (window as unknown as { __zeraCzyste?: () => boolean }).__zeraCzyste = zeraCzyste;
+const przejrzane = new WeakSet<THREE.BufferGeometry>();
+/** To samo dla odmian siatek, które czekają na zbliżenie albo inną pozę (userData siatki i geometrii) i nie są jeszcze na karcie: w meczu 11 na 11 kolejne 90 MB zer. Kończy po `ms` milisekundach
+ *  i zwraca false, gdy coś zostało — następne wywołanie rusza dalej. */
+export function wspolneKsztalty(korzen: THREE.Object3D, ms = Infinity): boolean {
+  const t0 = performance.now(), L: THREE.BufferGeometry[] = [], w = (x: unknown) => { const g = x as THREE.BufferGeometry | undefined; if (g?.isBufferGeometry && !przejrzane.has(g)) { przejrzane.add(g); L.push(g); for (const y of Object.values(g.userData)) w(y); } };
+  let caly = true; korzen.traverse((o) => { if (!caly) return; w((o as THREE.Mesh).geometry); for (const x of Object.values(o.userData)) w(x); while (L.length) for (const l of Object.values(L.pop()!.morphAttributes)) for (const a of l ?? []) wspolneZero(a); if (performance.now() - t0 > ms) caly = false; }); return caly;
 }
 /** Geometria zgłasza się w three.js (nasłuch „dispose”) tuż przed pierwszym wysłaniem — wtedy znane są jej morfy. Tablica używana też jako zwykły atrybut tej geometrii zostaje. */
 function sluchaj(): void {

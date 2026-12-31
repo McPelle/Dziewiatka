@@ -88,6 +88,7 @@ import { ladujModele, statRigow, ustawOszczednosc } from "../three/pilkarzModel"
 import { ustawLodSceny, wypalKsztaltBlisko, wypalKsztaltLod } from "../three/lodKsztalt";
 import { Zwalnianie } from "./zwolnieniePostaci";
 import { morfyPolowki } from "../jakosc4k/pamiecKarty";
+import { wspolneKsztalty } from "../jakosc4k/morfyBezBuforow";
 import { stylGry } from "../three/realizm3d/stylGry";
 import { ulepszObraz } from "../three/jakoscObrazu";
 import { cienKontaktu, ustawCien } from "../three/detaleBoiska"; // Astra test-7: cień kontaktowy piłki (wspólny ze starą sceną)
@@ -443,7 +444,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       odRef.current = od;
       const kamera = new THREE.PerspectiveCamera(31, W() / H(), 0.5, 1500);
       // —— postacie ——
-      morfyPolowki(u!.renderer as THREE.WebGLRenderer); kartaKompresji(u!.renderer as THREE.WebGLRenderer); const zwalnianie = new Zwalnianie(); (narz as { zwalnianie?: unknown }).zwalnianie = zwalnianie; // 2.2.0: kto zszedł na dobre (zmiana, czerwona), zwalnia pamięć
+      morfyPolowki(u!.renderer as THREE.WebGLRenderer); kartaKompresji(u!.renderer as THREE.WebGLRenderer); const zwalnianie = new Zwalnianie(); let nastKszt = 0; /* puste kształty odmian siatek: 2 ms naraz */ (narz as { zwalnianie?: unknown }).zwalnianie = zwalnianie; // 2.2.0: kto zszedł na dobre (zmiana, czerwona), zwalnia pamięć
       const postacie = new Map<string, Postac>(); narz.postacie = postacie; narz.ustawLod = ustawLodSceny; if (diagStartu) (window as unknown as { __scenaTestu?: THREE.Scene }).__scenaTestu = scena; // testy tożsamości (zrzuty.mjs --tozsamosc)
       const kapitanowie: [string | null, string | null] = HALA ? [0, 1].map((sd) => HALA.h.kapitanowie?.[sd] ?? HALA.h.zrodlo.sklady[sd][1] ?? null) as [string | null, string | null]
         : [m.dom, m.gosc].map((z) => { try { return (z as { opaska?: string }).opaska ?? opaskaNaBoisku(s, z.klubId, z.naBoisku); } catch { return null; } }) as [string | null, string | null];
@@ -707,7 +708,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
           }
           else { const { wejscie } = nastepnaMinuta(s, m, znani(od)); od.minuta(wejscie); zmianNadanych = nadajMinute(m, [kD.nazwa, kG.nazwa], zmianNadanych); for (const id of od.ciala.keys()) dodajPostac(id); }
         }
-        minutaGotowa = true; if (!HALA && !o.powtorkaAkcji) zwalnianie.krok(od.t, !powt, { r: u!.renderer as THREE.WebGLRenderer, scena, postacie, ciala: od.ciala, m, inni: () => sedziowie3d.values() }); // w hali i na plaży zawodnik może wrócić
+        minutaGotowa = true; if (od.t > nastKszt && !powt) nastKszt = od.t + (wspolneKsztalty(scena, 2) ? 5 : 0.2); if (!HALA && !o.powtorkaAkcji) zwalnianie.krok(od.t, !powt, { r: u!.renderer as THREE.WebGLRenderer, scena, postacie, ciala: od.ciala, m, inni: () => sedziowie3d.values() }); // w hali i na plaży zawodnik może wrócić
         // sterowanie
         const st = sterRef.current;
         if (autoSter.current && !oRef.current.sterowany && !s.karieraZawodnika && (autoT -= dt) <= 0) { autoT = 0.3; // menedżer: najbliższy przy piłce (histereza 2 m)

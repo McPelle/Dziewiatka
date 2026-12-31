@@ -16,6 +16,7 @@ import { oznaczTSL } from "./renderer/zgodnosc"; // P16
 import { maskaLiniiWlosow } from "./postac4k/liniaWlosow4k"; // sesja 5: linia włosów wypalona w Blenderze
 import { dopasujGlowe } from "./sylwetka3d";
 import { jestKrotka, zMaszynka } from "./wlosy/fryzKrotka";
+import { wspolneKsztalty } from "../jakosc4k/morfyBezBuforow";
 import { DOPAS_S, DOPAS_T, geometriaGotowa, geometriaWlosow, glowaKart4k, wagiTozsamosci, LOD_SCENY, przyczepDoGlowy, siatkaWlosowModelu, maKartyWScenie, ruchWlosow } from "./wlosy/wlosyModelu"; // karty włosów jak na portrecie
 import { nalozWizerunekNaModel } from "../wizerunek/wizerunek3d"; // generator wizerunku: zdjęcie gracza na głowie modelu (trener gracza, własni zawodnicy)
 import { cechyWygladu } from "../../engine/wygladDodatki"; // 2.1.10: motyw i wielkość tatuażu z kreatora
@@ -731,7 +732,7 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
   const zywe: THREE.Object3D[] = []; root.traverse((o) => { if (typeof o.userData.krokZywy === "function") zywe.push(o); });
   const budzik = new THREE.Mesh(BUDZIK.geo, BUDZIK.mat); budzik.name = "krokTwarzy"; budzik.frustumCulled = false; budzik.renderOrder = -60; budzik.raycast = () => undefined; budzik.userData.pomocniczy = true;
   budzik.onBeforeRender = (r, s, c) => { const f = r.info.render.frame; if (f !== klatka) { klatka = f; krok(r, s, c); } for (const o of zywe) (o.userData.krokZywy as () => void)(); }; glowna.add(budzik);
-  krok();
+  krok(); wspolneKsztalty(root);
   return {
     parametry: p,
     ustawEmocje(e: EmocjaTwarzy, czas = 0.3) { cel = morfyMimiki(p.mimika, e); tempo = 3 / Math.max(0.05, czas); if (zywa) zywa.emocja = e; },
