@@ -168,7 +168,17 @@ export function budzetTeksturMB(p: ParametryProfilu, ios: boolean): number {
 
 // ——— stan urządzenia w przeglądarce (localStorage) ———
 const ls = (): Storage | null => { try { return typeof window !== "undefined" ? window.localStorage : null; } catch { return null; } };
-const KLUCZ = "dz_profil", KLUCZ_KOREKTY = "dz_profil_korekta";
+const KLUCZ = "dz_profil", KLUCZ_KOREKTY = "dz_profil_korekta", KLUCZ_AUTO_OD = "dz_profil_auto_od";
+
+/** 2.3.0: o ile stopni niżej w „Auto” po zamknięciu gry przez iPhone'a z braku pamięci (czarna skrzynka: „awaria” = strona zginęła na
+ *  ekranie). Każda awaria tej samej wersji gry z ostatnich 3 dni = stopień niżej; nowa wersja albo ponowny wybór „Auto” zaczyna od zera. */
+export function obnizkaPoZamknieciach(historia: readonly { kiedy: number; przyczyna: string; poprzednia?: { wersja?: string } }[], wersja: string | undefined, od: number, teraz: number): number {
+  return Math.min(3, historia.filter((r) => r.przyczyna === "awaria" && !!wersja && r.poprzednia?.wersja === wersja && r.kiedy > od && teraz - r.kiedy < 3 * 86_400_000).length);
+}
+function zamknieciaIPhone(): number {
+  if (!jestIOS()) return 0;
+  try { return obnizkaPoZamknieciach(JSON.parse(ls()?.getItem("dz_restarty") ?? "[]"), (window as unknown as { __WERSJA?: string }).__WERSJA, +(ls()?.getItem(KLUCZ_AUTO_OD) ?? 0) || 0, Date.now()); } catch { return 0; }
+}
 
 export function ustawienieProfilu(): UstawienieProfilu {
   const v = ls()?.getItem(KLUCZ);
@@ -178,7 +188,7 @@ export function ustawienieProfilu(): UstawienieProfilu {
 export function ustawUstawienieProfilu(v: UstawienieProfilu) {
   const l = ls(); if (!l) return;
   l.removeItem(KLUCZ_KOREKTY);
-  if (v === "auto") { l.removeItem(KLUCZ); if (l.getItem("dz_lekka_auto") !== "1") l.removeItem("dz_lekka"); }
+  if (v === "auto") { l.setItem(KLUCZ_AUTO_OD, String(Date.now())); l.removeItem(KLUCZ); if (l.getItem("dz_lekka_auto") !== "1") l.removeItem("dz_lekka"); }
   else { l.setItem(KLUCZ, v); l.setItem("dz_lekka", PARAMETRY[v].lekka ? "1" : "0"); l.removeItem("dz_lekka_auto"); }
   _aktywny = null; powiadom();
 }
@@ -215,8 +225,8 @@ export function profilAktywny(): { profil: ProfilGrafiki; wykryty: ProfilGrafiki
   const w = wykryjProfil(cechyUrzadzenia(_sonda));
   if (u !== "auto") return (_aktywny = { profil: u, wykryty: w.profil, powod: "wybór w ustawieniach", reczny: true });
   const k = Math.max(0, Math.min(3, +(ls()?.getItem(KLUCZ_KOREKTY) ?? 0) || 0));
-  const p = obnizProfil(w.profil, k);
-  return (_aktywny = { profil: p, wykryty: w.profil, powod: k ? `${w.powod}; obniżony po pomiarze klatek (−${k})` : w.powod, reczny: false });
+  const z = zamknieciaIPhone(), p = obnizProfil(w.profil, Math.max(k, z));
+  return (_aktywny = { profil: p, wykryty: w.profil, powod: z > 0 && z >= k ? `${w.powod}; obniżony, bo telefonowi zabrakło pamięci` : k ? `${w.powod}; obniżony po pomiarze klatek (−${k})` : w.powod, reczny: false });
 }
 export const parametryAktywne = (): ParametryProfilu => PARAMETRY[profilAktywny().profil];
 

@@ -15,6 +15,7 @@ import { utworzRenderer, type OpcjeRenderera, type UchwytRenderera } from "./utw
 import { odczytajKadr, zapiszKadrSceny } from "../../leniwe/kadrTla";
 import { kompilujWTle } from "../../stabilnosc/kompilacja";
 import { startSceny3D, wstrzymajObrazy3D } from "../../obraz3d/wstrzymanie";
+import { oznaczEkran } from "../../stabilnosc/czarnaSkrzynka";
 import { miejsceNaScene3D, TELEFON_APPLE } from "../../obraz3d/renderer";
 import { poGpu } from "../../obraz3d/gpu";
 
@@ -23,6 +24,7 @@ const CIEZKIE_SCENY = /^(stadion|menu-stad|obiektFP|osrodek|baza-treningowa|szat
 /** 2.3.0: dopóki taka scena jest na ekranie iPhone'a, zdjęcia strojów i portrety w tle czekają (jak przy oknie 360°) — dwie pełne sceny naraz
  *  to ok. +200–300 MB i zamknięta karta. Poza ekranem (przewinięcie, wyjście) prace ruszają dalej. Bez tła menu — ono jest widoczne stale. */
 const SAMA_NA_EKRANIE = /^(stadion|obiektFP|osrodek|baza-treningowa)$/;
+const NAZWY_SCEN: Record<string, string> = { stadion: "stadion 3D", obiektFP: "hala / plaża 3D", osrodek: "ośrodek treningowy 3D", "baza-treningowa": "baza treningowa 3D" };
 
 export interface OpcjeScenyZywej extends Omit<OpcjeRenderera, "naZmianePlotna"> {
   /** klucz kadru (kluczKadruSceny) — prerender sceny; brak = bez prerenderu */
@@ -102,6 +104,7 @@ export async function uruchomScene(host: HTMLElement, o: OpcjeScenyZywej): Promi
   let naEkranie = true;
   const obs = typeof IntersectionObserver !== "undefined" ? new IntersectionObserver((w) => { naEkranie = w[w.length - 1]?.isIntersecting ?? true; pilnujObrazow(); }) : null;
   let puscObrazy: (() => void) | null = null;
+  const zEkranu = SAMA_NA_EKRANIE.test(o.nazwa) ? oznaczEkran(NAZWY_SCEN[o.nazwa] ?? o.nazwa) : null; // czarna skrzynka: gdzie był gracz, gdy telefon zamknął grę
   const pilnujObrazow = () => { if (!TELEFON_APPLE || !SAMA_NA_EKRANIE.test(o.nazwa)) return; if (naEkranie && !zwolniona) puscObrazy ??= wstrzymajObrazy3D(); else { puscObrazy?.(); puscObrazy = null; } };
   pilnujObrazow(); obs?.observe(host);
   const widoczna = () => naEkranie && !(typeof document !== "undefined" && document.hidden);
@@ -150,7 +153,7 @@ export async function uruchomScene(host: HTMLElement, o: OpcjeScenyZywej): Promi
     },
     zwolnij(scena, composer) {
       if (zwolniona) return; zwolniona = true; wystartowala();
-      obs?.disconnect(); pilnujObrazow();
+      obs?.disconnect(); pilnujObrazow(); zEkranu?.();
       try { u.zwolnij(scena, composer); } catch { /* */ }
       try { u.domElement.remove(); } catch { /* */ }
     },

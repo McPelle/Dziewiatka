@@ -2,7 +2,7 @@
 // gęstość pikseli renderu, budżet pamięci tekstur (iOS: limit Safari). Czyste funkcje bez three.js i bez przeglądarki.
 //   npx tsx scripts/jakosc4k/tester.ts
 // Ten sam zestaw woła parytet trybów (sekcja 76) — sprawdzenieJakosci4k() zwraca listę [warunek, opis].
-import {
+import { obnizkaPoZamknieciach,
   PARAMETRY, PROFILE, wykryjProfil, krokRozgrzewki, nowaRozgrzewka, rozmiarTekstury, dprSceny, budzetTeksturMB, bajtyTekstury,
   obnizProfil, iosProMax, mapaCieni, probkiMsaa, tlumProfilu, ustawCechy, profilAktywny, ustawUstawienieProfilu, zapiszKorekte, lekkaDomyslna, type CechyUrzadzenia,
 } from "../../src/ui/jakosc4k/profil";
@@ -127,6 +127,15 @@ export function sprawdzenieJakosci4k(): [boolean, string][] {
     ok(kb > 20 && kb < 700 && /import\("\.\.\/zasoby\/liniaWlosowDane"\)/.test(L) && fr.length === 4 && kan.length === 4 && kan.every(([n, k]) => fr[k] === n) && gpuMB <= 3,
       `linia włosów 4K: atlas ${fr.length} fryzur (${fr.join(", ")}) ${kb.toFixed(0)} KB (< 700 KB), ładowany leniwie, kanały zgodne z modułem; GPU: jedna RGBA 1024×512 + mipmapy ≈ ${gpuMB.toFixed(2)} MB (≤ 3 MB)`);
     ok(/isMeshLambertMaterial \? maskaLiniiWlosow|!\(m as THREE\.MeshLambertMaterial\)\.isMeshLambertMaterial \? maskaLiniiWlosow/.test(G) && /#ifdef LINIA_W/.test(G), "linia włosów 4K: profil słaby (Lambert) bez maski i bez jej kodu w shaderze (#ifdef LINIA_W)"); }
+  { // 2.3.0: telefon zamknął grę z braku pamięci → „Auto” schodzi o stopień; nowa wersja, inny powód i ponowny wybór „Auto” nie obniżają
+    const T = 1e12, G = 3_600_000, r = (kiedy: number, przyczyna = "awaria", wersja = "a") => ({ kiedy, przyczyna, poprzednia: { wersja } }), f = obnizkaPoZamknieciach;
+    ok(f([r(T - G)], "a", 0, T) === 1 && f([r(T - G), r(T - 2 * G)], "a", 0, T) === 2 && f([1, 2, 3, 4, 5].map((n) => r(T - n * G)), "a", 0, T) === 3
+      && f([r(T - G, "tlo"), r(T - G, "aktualizacja"), r(T - G, "awaria", "b"), r(T - 80 * G)], "a", 0, T) === 0 && f([r(T - G)], "a", T - G / 2, T) === 0 && f([r(T - G)], undefined, 0, T) === 0,
+      "zamknięcie z braku pamięci: Auto o stopień niżej (najwyżej 3), tylko ta wersja, 3 dni, od ostatniego wyboru Auto");
+    const SZ = fs.readFileSync("src/ui/three/renderer/scenaZywa.ts", "utf8"), RD = fs.readFileSync("src/ui/obraz3d/renderer.ts", "utf8"), TW = fs.readFileSync("src/ui/three/twarz3d.ts", "utf8");
+    ok(/CIEZKIE_SCENY\.test\(o\.nazwa\)\) miejsceNaScene3D/.test(SZ) && /puscObrazy \?\?= wstrzymajObrazy3D\(\)/.test(SZ) && /disconnect\(\); pilnujObrazow\(\)/.test(SZ) && /zwolnijPamieci3D\("scena: "/.test(RD) && /awatarMozliwy = .*!IOS_PORTRETY/.test(TW),
+      "iPhone: przed ciężką sceną zwolniona pamięć miniatur, zdjęcia w tle czekają i ruszają po wyjściu, lekkie awatary");
+  }
   return w;
 }
 
