@@ -108,7 +108,7 @@ export function Konferencja3D({ klub, marka, sponsorzy, typ, nastroj, nrPytania,
     // P9: renderer ze wspólnej fabryki (WebGPU/WebGL); post-processing (EffectComposer, bloom) tylko na WebGL — wtedy bez próby WebGPU
     const zComposerem = !(lekka || telefon);
     let anul = false, sprzataj: (() => void) | null = null; const ramka: HTMLElement = el;
-    uruchomScene(el, { nazwa: "konferencja", kadr: klKadru, antialias: !lekka, tylkoWebGL: zComposerem || lekka })
+    uruchomScene(el, { nazwa: "konferencja", kadr: klKadru, antialias: !lekka && !zComposerem, tylkoWebGL: zComposerem || lekka })
       .then((sz) => { if (anul) { sz.zwolnij(); return; } sprzataj = buduj(sz); }, () => { if (!anul) setBrak3D(true); });
     return () => { anul = true; sprzataj?.(); };
     function buduj(sz: ScenaZywa): () => void {

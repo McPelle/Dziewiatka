@@ -54,7 +54,6 @@ import { luznyStroj } from "./strojFaldy4k"; // grafika 4K: sylwetka stroju z sy
 import { brzegNogawkiOsoby, gladkiStroj, koszulkaNaUdzie, nogawkaOsoby, rownyDolKoszulki, spodenkiWPozie } from "./strojGladki4k"; // grafika 4K: strój bez rzeźby ciała, równy brzeg, długość nogawki osoby
 import { poprawMorfyTwarzy } from "./twarzMeczu/ksztaltTwarzy4k"; // grafika 4K: żuchwa, wargi i nos według miar ludzi
 import { RABEK_KOSZULKI, rabekModelu } from "./rabekKoszulki";
-import { mniejszeObrazyModelu } from "../jakosc4k/pamiecKarty";
 import { plaskaKlatka } from "./klatkaKoszulki";
 import { skoraUda } from "./skoraUda";
 import { gladkiBark } from "./wagiBarku";
@@ -116,7 +115,7 @@ export function ladujModelPilkarza(): Promise<boolean> {
       new GLTFLoader().parse(buf.buffer, "", (g) => {
         void (async () => { try { // 2.2.0 (WY2): każdy krok w osobnym zadaniu (kolejność i wynik bez zmian) — dotąd jedno zadanie ~3 s na telefonie w tle Klubu
         const krok = async (f: (s: THREE.Object3D) => void) => { try { f(g.scene); } catch { /* ten element modelu zostaje jak w pliku */ } await nowyTakt(); };
-        mniejszeObrazyModelu(g.scene); przytnijKlipy(g); ustawSzkieletWzorcowy(g.scene); await nowyTakt();
+        przytnijKlipy(g); ustawSzkieletWzorcowy(g.scene); await nowyTakt();
         await krok(poprawMorfyTwarzy); await krok(przebudujButy);
         dopasujKrojStroju(g.scene); await nowyTakt(); // 2.1.11: współczesna długość spodenek (krojStroju)
         await krok(luznyStroj); await krok(gladkiStroj); await krok(plaskaKlatka); await krok(skoraUda);
@@ -1537,6 +1536,7 @@ function lokomocjaGen(r: Rig, v: number, dt: number) {
     krokBocznyL: ruch * Math.max(0, r.wBok ?? 0) * (1 - wAuto) + wo * ((r.wObr ?? 0) > 0 ? 1 : 0), krokBocznyP: ruch * Math.max(0, -(r.wBok ?? 0)) * (1 - wAuto) + wo * ((r.wObr ?? 0) < 0 ? 1 : 0),
     biegTylem: ruch * wTyl * (1 - wAuto),
   };
+  if (g?.userData.sedziaMeczu) for (const n of ["krokBocznyL", "krokBocznyP"]) { const w = ws[n] * 0.6; ws[n] -= w; ws.stoi += w; } // 2.2.0: krok boczny to klip obrońcy (biodra 14 cm niżej) — sędzia idzie bokiem prawie wyprostowany (MODEL)
   for (const [n, w] of Object.entries(ws)) { const a = A[n]; if (!a) continue; if (a.getEffectiveWeight() !== w && !trwaFade(a)) a.setEffectiveWeight(w); }
   if (A.stoi) A.stoi.timeScale = r.tempo; if (A.bramkarzGotowy) A.bramkarzGotowy.timeScale = r.tempo;
 }

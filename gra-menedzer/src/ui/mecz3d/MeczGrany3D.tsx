@@ -284,7 +284,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
       // Safari na iPhonie: główna ścieżka WebGL2 (decyzja: gracz gra w przeglądarce/PWA); WebGPU tam, gdzie stabilne (Chrome)
       const ios = /iPhone|iPad/.test(navigator.userAgent);
       try { void (navigator as Navigator & { storage?: { persist?: () => Promise<boolean> } }).storage?.persist?.(); } catch { /* bez trwałej pamięci */ }
-      fz("d_przedRendererem"); u = await utworzRenderer({ nazwa: "mecz-grany", antialias: reg.jakosc.cienie > 0, tylkoWebGL: true }); fz("d_rendererUtworzony");
+      fz("d_przedRendererem"); u = await utworzRenderer({ nazwa: "mecz-grany", antialias: reg.jakosc.cienie > 0 && !reg.jakosc.bloom /* z kompozytorem płótno dostaje gotowy obraz: jego wygładzanie nic nie daje, a na iPhonie bierze ok. 100 MB */, tylkoWebGL: true }); fz("d_rendererUtworzony");
       if (anul) { u.zwolnij(); return; }
       const W = () => el.clientWidth || 390, H = () => el.clientHeight || 700;
       const dopasuj = () => { const r = reg.rozmiar(W(), H(), devicePixelRatio); u!.setPixelRatio(r.ratio); u!.setSize(W(), H()); };
@@ -555,6 +555,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
         cienPostaci(p.g);
         if (p.rig) { const inr = new InercjaPozy(); p.rig.poMikserze = (r) => { inr.krok(r.kosci, od.t); if (!((p.g.userData.lodAkt ?? 0) > 1)) korygujRece(r.kosci, r.korzen, 0.03); }; } // G4.25: wygładzanie inercyjne przejść na każdym LOD (kamera TV = LOD 1/2); korekta rąk tylko z bliska
         rekwizyty.set(id, dodajRekwizyty(p.g, p.rig, id));
+        p.g.userData.sedziaMeczu = true; // krok boczny prawie wyprostowany (pilkarzModel)
         wypalKsztaltLod(p.g); wypalKsztaltBlisko(p.g); p.g.userData.lodAkt ??= 0; scena.add(p.g); sedziowie3d.set(id, p); return p; // lodAkt — jak zawodnicy (tożsamość 2.1.27)
       };
       // oficjalna piłka rozgrywek (katalog 2026/27: wzór paneli, barwy, znak) — zimą wersja zimowa
@@ -859,7 +860,7 @@ function ScenaMeczu(o: OpcjeMeczuGranego) {
             if (rk?.kartka) { rk.kartka.visible = aktywny && !!g!.kartka; if (g?.kartka) (rk.kartka.material as THREE.MeshStandardMaterial).color.set(g.kartka === "czerwona" ? 0xd0101c : 0xf5d000); }
             if (rk?.tablica) { rk.tablica.g.visible = aktywny && !!g!.tablica; if (g?.tablica) rk.tablica.ustaw(g.tablica); } }
           const gw = it?.gwizdek; if (gw && od.t >= gw.t && od.t - gw.t < 0.5) { const k = `${gw.t.toFixed(2)}:${gw.rodzaj}`; if (!gwizdniete.has(k)) { gwizdniete.add(k); try { gwizdekDz(gw.rodzaj === "dlugi", gw.rodzaj === "potrojny" ? 3 : gw.rodzaj === "podwojny" ? 2 : 1); } catch { /* */ } } }
-          else if (it?.ruch.chod === "bokiem" && vs > 0.6) { const bok = c.h[1] * c.v[0] - c.h[0] * c.v[1]; gestStudia(p, (id === "S" ? "sedziaBiegBokiem" : "asystentBiegBokiem") + (bok > 0 ? "L" : "P"), 0.15); }
+          else if (it?.ruch.chod === "bokiem" && vs > (o.dyscyplina ? 2.5 : 0.6) /* hala i plaża: poprawki do 1,5 m wzdłuż linii — zwykły krok, nie nisko ugięty bieg bokiem */) { const bok = c.h[1] * c.v[0] - c.h[0] * c.v[1]; gestStudia(p, (id === "S" ? "sedziaBiegBokiem" : "asystentBiegBokiem") + (bok > 0 ? "L" : "P"), 0.15); }
           animuj(p, vs, dt);
         }
         const bp = od.pilka.p; if (kl) obrazPilki(kl, pilka.position); else pilka.position.set(bp[0] * f, bp[1] + R_PILKI * 0.6, bp[2] * f);
