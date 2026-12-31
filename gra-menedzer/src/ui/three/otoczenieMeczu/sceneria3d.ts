@@ -152,3 +152,12 @@ export function rekiFotoreportera(p: Postac): void {
   if (p.g.userData.stanowiskoFoto === "odpoczywa") { gestZgiety(p, 0, [-0.15, -0.85, 0.5], [0.3, 0.45, 0.8]); gestZgiety(p, 1, [0.15, -0.9, 0.35], [-0.05, -0.35, 0.95]); return; }
   gestZgiety(p, 0, [-0.1, -0.7, 0.7], [0.35, 0.85, 0.3]); gestZgiety(p, 1, [-0.1, -0.65, 0.75], [-0.35, 0.6, 0.7]);
 }
+
+/** Zestaw interkomu operatora: pałąk przez głowę, dwie nauszne muszle i mikrofon na wysięgniku przy ustach (układ głowy jak w zawodnik3d.naGlowie). */
+export function sluchawkiInterkomu(): THREE.Group {
+  const g = new THREE.Group(); g.name = "sluchawkiInterkomu"; const cz = new THREE.MeshStandardMaterial({ color: 0x17181b, roughness: 0.6 }), sz = new THREE.MeshStandardMaterial({ color: 0x4d535b, roughness: 0.5 }), d = (geo: THREE.BufferGeometry, m: THREE.Material, x: number, y: number, z: number) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); g.add(o); return o; };
+  const pal = d(new THREE.TorusGeometry(0.098, 0.008, 6, 24, Math.PI), cz, 0, 0.012, 0.012); pal.scale.set(0.95, 1.3, 1.6); g.position.set(0, -0.042, 0.004);
+  for (const s of [-1, 1]) { d(new THREE.CylinderGeometry(0.036, 0.036, 0.026, 18), cz, s * 0.094, 0.0, 0.012).rotation.z = Math.PI / 2; d(new THREE.CylinderGeometry(0.024, 0.024, 0.01, 14), sz, s * 0.11, 0.0, 0.012).rotation.z = Math.PI / 2; }
+  const kr = new THREE.CatmullRomCurve3([new THREE.Vector3(0.1, -0.012, 0.02), new THREE.Vector3(0.092, -0.05, 0.075), new THREE.Vector3(0.05, -0.066, 0.125)]); d(new THREE.TubeGeometry(kr, 12, 0.0035, 5), cz, 0, 0, 0); d(new THREE.SphereGeometry(0.011, 10, 8), cz, 0.047, -0.066, 0.128); // mikrofon przy ustach
+  g.traverse((o) => { o.castShadow = false; o.userData.wszystkieLod = true; }); return g;
+}

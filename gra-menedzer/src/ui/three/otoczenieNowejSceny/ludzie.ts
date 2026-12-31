@@ -27,7 +27,7 @@ import { ulozSiedzace } from "../odziezSiedzaca";
 import { nalozWierzch, rekawiczkiRezerwowego, strojUbioru, warunkiUbioru, zimaRezerwowego } from "../../ubior3d";
 import { budowaOsoby } from "../../../engine/budowa";
 import { dodajAkcesoriaSztabu, dodajCzapkeISzalik, opcjePostaciSztabu, ubierzSztab, ubiorSztabuKlubu } from "../../ubiorSztabu3d";
-import { animuj, stworzPostac, wDloni, wyglad3D, type Postac, gestZgiety } from "../zawodnik3d";
+import { animuj, stworzPostac, wDloni, wyglad3D, type Postac, gestZgiety, naGlowie } from "../zawodnik3d";
 import { haszOsoby, klatkaRig } from "../pilkarzModel";
 import { ustawLodSceny, wypalKsztaltLod } from "../lodKsztalt";
 import { postacOsoby, postacZUbioru } from "../osoby3d";
@@ -35,13 +35,13 @@ import { uniformyTlumu, uproscMaterialy } from "../stadion3d";
 import { pogodaUbioruMeczu } from "../pogodaSwiatlo/plan";
 import { schowajKrzeslaWiaty, siedziskaLawki, wyposazenieLawkiMeczu } from "../realizm3d/lawkaMeczu3d";
 import { planOtoczeniaMeczu, miejscePodajacego, wierzchLawki, celRozgrzewki } from "../otoczenieMeczu";
-import { aparatFoto, OBNIZENIE_KLECZACEGO, rekwizytyPrzyBoisku, rodzajStanowiska, stanowiskoFotoreportera, rekiFotoreportera, tablicaReczna } from "../otoczenieMeczu/sceneria3d";
+import { aparatFoto, OBNIZENIE_KLECZACEGO, rekwizytyPrzyBoisku, rodzajStanowiska, stanowiskoFotoreportera, rekiFotoreportera, sluchawkiInterkomu, tablicaReczna } from "../otoczenieMeczu/sceneria3d";
 import { sylwetkiOsob, type WpisSylwetki } from "../otoczenieMeczu/sylwetkiOsob";
 import type { Obrys } from "../zasoby/naTrybunie";
 import { krokMapySkory } from "../postac4k/skora4k";
 import { akredytacjaMediowSluzb, akredytacjaOsoby, nosiAkredytacje, type Akredytacja, type RolaAkredytacji } from "../../../engine/generatorUbioru/akredytacje";
 import type { OprawaStadionu3D } from "../oprawaStadionu3d";
-import { planSprzetuRealizacji, ZA_KAMERA } from "../sprzetRealizacji3d";
+import { BLIZEJ_KAMERY, planSprzetuRealizacji, ZA_KAMERA } from "../sprzetRealizacji3d";
 
 type Sd = "dom" | "gosc";
 /** 2.1.26 [stroje]: komplet rezerwowego na ławce — ten sam komplet z doboru co zawodnik tej drużyny na boisku (wzór z danych klubu:
@@ -267,7 +267,7 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
     planSprzetuRealizacji(d.kamery, DL, SZ).kamery.forEach((kq, i) => {
       const id = `operator-${idM}-${i}`, sn = Math.sin(kq.rotY), cs = Math.cos(kq.rotY), y = kq.rodzaj === "rusztowanie" ? kq.y + 0.05 : 0;
       const os = dodaj({ x: kq.x + sn * ZA_KAMERA, z: kq.z + cs * ZA_KAMERA, ry: kq.rotY + Math.PI, ...(y ? { y } : {}), ...kolUbioru("operator", id, wOs) },
-        () => postacOsoby("operator", id, wOs, { dna: dnaTla("dziennikarz", idM, 400 + i), seed: 1500 + i * 5, lekka: lekki, lod: 2 } as never, false)); operatorzy.push({ os, x: kq.x, z: kq.z, rotY: kq.rotY, kat: kq.rotY, nr: (i + Math.floor(haszOsoby(idM) * 97)) % 3, i });
+        () => { const p = postacOsoby("operator", id, wOs, { dna: dnaTla("dziennikarz", idM, 400 + i), seed: 1500 + i * 5, lekka: lekki, lod: 2 } as never, false); naGlowie(p, sluchawkiInterkomu()); return p; }); operatorzy.push({ os, x: kq.x, z: kq.z, rotY: kq.rotY, kat: kq.rotY, nr: (i + Math.floor(haszOsoby(idM) * 97)) % 3, i });
     });
   } catch { /* bez operatorów */ }
   const barwyDom = [kit("dom").baza, kit("dom").dodatek] as [string, string];
@@ -311,8 +311,8 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
   let obrocKam: ((i: number, kat: number) => void) | undefined;
   /** operator: 0 — obie dłonie na drążkach, 1 — prawa na drążku, lewa przy obiektywie (ostrość), 2 — lewa na drążku, prawa przy słuchawkach interkomu */
   const rekiOperatora = (p: Postac, nr: number) => { const P0: [number, number, number] = [-0.12, -0.92, 0.32], P1: [number, number, number] = [0.12, 0.3, 1];
-    if (nr === 2) gestZgiety(p, 0, [-0.65, -0.35, 0.35], [0.45, 0.95, -0.15]); else gestZgiety(p, 0, P0, P1);
-    if (nr === 1) gestZgiety(p, 1, [0.2, -0.35, 0.9], [-0.1, 0.3, 1]); else gestZgiety(p, 1, [-P0[0], P0[1], P0[2]], [-P1[0], P1[1], P1[2]]); };
+    if (nr === 2) gestZgiety(p, 0, [-0.65, -0.35, 0.35], [0.45, 0.95, -0.15]); else if (nr === 1) gestZgiety(p, 0, [-0.4, -0.85, -0.3], [0.3, 0.28, 0.9]); else gestZgiety(p, 0, P0, P1);
+    if (nr === 1) gestZgiety(p, 1, [0.18, -0.5, 0.85], [-0.12, 0.52, 0.85]); else gestZgiety(p, 1, [-P0[0], P0[1], P0[2]], [-P1[0], P1[1], P1[2]]); };
   /** fotoreporter: prawa dłoń na gripie aparatu, lewa pod obiektywem (gesty sceny trwają do następnej pozy — po każdym animuj) */
   const rekiFoto = (o: Osoba) => { if (o.foto && o.p) rekiFotoreportera(o.p); };
   /** jedna postać z kolejki: model, poza startowa, w miejsce sylwetki (pokazOsobe) */
@@ -388,7 +388,7 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
           else { megafon(); gestZgiety(p, 1, [0.35, 0.05 + t * 0.55, 0.75], [0, 0.65 + t * 0.35, 0.55]); } } }
       if (operatorzy.length) { obrocKam ??= k.scena.getObjectByName("sprzetRealizacji")?.userData.obrocKamere as typeof obrocKam;
         for (const o of operatorzy) { if (pilka) { const cel = Math.atan2(o.x - pilka.x, o.z - pilka.z); let r = cel - o.rotY; r = Math.atan2(Math.sin(r), Math.cos(r)); r = o.rotY + Math.max(-1.05, Math.min(1.05, r)) - o.kat; if (Math.abs(r) > 0.004) { o.kat += Math.max(-1.1 * dt, Math.min(1.1 * dt, r * Math.min(1, dt * 3))); obrocKam?.(o.i, o.kat); } } // obiektyw ku −z; najwyżej 60° od ustawienia, płynnie
-          const p = o.os.p; if (!p?.g.visible) continue; p.g.position.x = o.x + Math.sin(o.kat) * ZA_KAMERA; p.g.position.z = o.z + Math.cos(o.kat) * ZA_KAMERA; p.g.rotation.y = o.kat + Math.PI; rekiOperatora(p, o.nr); } }
+          const p = o.os.p; if (!p?.g.visible) continue; const od = o.nr === 1 ? BLIZEJ_KAMERY : ZA_KAMERA; p.g.position.x = o.x + Math.sin(o.kat) * od; p.g.position.z = o.z + Math.cos(o.kat) * od; p.g.rotation.y = o.kat + Math.PI; rekiOperatora(p, o.nr); } }
       sylw.odswiez();
     },
     doZbudowania: () => kolejkaPostaci.length,
