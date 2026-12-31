@@ -19,6 +19,7 @@ import { chwytPilki } from "./chwytPilki";
 export { pilkaWDloniach } from "./chwytPilki";
 import { celuj } from "./kosci";
 import { czySlizg, ustawSlizg } from "./slizg3d";
+import { poOstatniejScenie } from "./koniecSceny";
 import { uscisk, type DaneUscisku } from "./uscisk3d";
 import { naObraz, type UsciskOsoby } from "../podanieReki";
 import { statInercji } from "../../../../src/ui/mecz3d/ruch/inercja";
@@ -173,6 +174,7 @@ function ramiona(r: Rig, s: StanRak) {
 }
 
 const zaslaniaja = new Set<Postac>();
+poOstatniejScenie(() => { zaslaniaja.clear(); plynna.a = plynna.b = null; });
 /** Nikt nie wbiega w obiektyw: postać tuż przed kamerą powtórki albo scenki znika na te klatki (zasłaniała gola albo było widać wnętrze koszulki). `prog` — ile metrów od kamery ma być pusto; 0 — wyłączone. */
 export function odslonKadr(poz: readonly number[], cel: readonly number[], grupy: readonly Iterable<Postac>[], prog: number) {
   for (const p of zaslaniaja) p.g.visible = true; zaslaniaja.clear(); if (prog <= 0 || poz[1] > 2.8) return; const kx = cel[0] - poz[0], kz = cel[2] - poz[2], n = Math.hypot(kx, kz) || 1;

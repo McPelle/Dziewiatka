@@ -11,6 +11,7 @@ export const scenaRusza = (s: THREE.Object3D): void => { zyje.add(s); };
 /** Zamyka scenę: odpina słuchaczy, `oddaj` zwalnia kartę graficzną, potem znikają uchwyty. Powtórka akcji ma własną scenę nad meczem: dopóki mecz pod nią żyje, znikają tylko jej własne uchwyty. */
 export function scenaZamknieta(s: THREE.Object3D, silnik: unknown, oddaj: () => void): void {
   zyje.delete(s); const W = globalThis as unknown as Record<string, unknown>, jej = (n: string) => { const q = W[n] as { scena?: unknown } | undefined; return q === s || (!!silnik && q === silnik) || q?.scena === s; };
+  if (silnik) (silnik as { maPostac?: unknown }).maPostac = undefined; /* silnik zostaje przy meczu (wynik, statystyki), scena — nie */
   wykonajKoniec(s); const czesci = [...s.children]; oddaj();
   for (const n of OKIENKA) if (W[n] !== undefined && (!zyje.size || jej(n))) W[n] = undefined;
   if (!zyje.size || zywi.scena === s) { zywi.rysuje = null; zywi.scena = null; } if (!zyje.size) { poLudziach.length = 0; zObiektu.length = 0; wykonajPoOstatniej(); }

@@ -5,6 +5,7 @@ import type { Postac } from "../../../../src/ui/three/zawodnik3d";
 import type { PlanPrzedmeczu } from "../../../../src/ui/mecz3d/przedmecz/plan";
 import { PodaniaRak, type OsobaUscisku, type UsciskOsoby } from "../podanieReki";
 import { uscisk } from "./uscisk3d";
+import { poOstatniejScenie } from "./koniecSceny";
 
 const wzrok = new WeakMap<Postac, THREE.Vector3>();
 /** Dłoń i spojrzenie osoby na tę klatkę; bez uścisku głowa wraca do ruchu z klipu. */
@@ -19,6 +20,7 @@ type Kto = "S" | "dom" | "gosc";
 let L: { R: PodaniaRak; t: number; o: Partial<Record<Kto, OsobaUscisku>>; sa: boolean; wygral?: "dom" | "gosc" } | null = null; type V3 = [number, number, number];
 /** Postawa przy losowaniu: ciężar na jednej nodze i luźne ręce (klip „stoi” to gotowość sportowca — z bliska wyglądał jak na baczność), wzrok na tego, kto mówi, i na monetę. */
 const naLuzie = new Set<Postac>(), cele = new WeakMap<Postac, THREE.Vector3>();
+poOstatniejScenie(() => { L = null; P = null; naLuzie.clear(); }); // zawodnicy z przedmeczu nie zostają w pamięci po meczu
 function luz(p: Postac, x: number, y: number, z: number): void {
   const r = p.rig; if (!r) return; if (!naLuzie.has(p)) { naLuzie.add(p); r.maniera = true; r.rece = "luzno"; } if (p.g.userData.wzrokUscisku) return; /* podaje rękę: patrzy na tego, z kim się wita */
   let v = cele.get(p); if (!v) cele.set(p, (v = new THREE.Vector3(x, y, z))); v.set(x, y, z); r.patrz = v;
