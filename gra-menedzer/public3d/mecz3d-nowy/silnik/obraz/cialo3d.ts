@@ -18,6 +18,7 @@ export { pilkaWDloniach } from "./chwytPilki";
 import { celuj } from "./kosci";
 import { czySlizg, ustawSlizg } from "./slizg3d";
 import { uscisk, type DaneUscisku } from "./uscisk3d";
+import { naObraz, type UsciskOsoby } from "../podanieReki";
 import { statInercji } from "../../../../src/ui/mecz3d/ruch/inercja";
 import { PILKA } from "../../../../src/ui/mecz3d/rdzen/stale";
 
@@ -105,6 +106,9 @@ export function obrazCiala(p: Postac, o: ObrazCiala, f: number, dt: number) {
   const luk = Math.abs(r.wLuk ?? 0), przod = kl(Math.atan(s.af / 9.81) * 0.7, -0.17, 0.26), bok = kl(Math.atan(s.ab / 9.81) * 0.8 * (1 - 0.6 * luk), -0.3, 0.3);
   p.g.rotation.x = przod * 0.35; p.g.rotation.z = -bok; r.pochylenie = (r.pochylenie ?? 0) + przod * 0.65;
 }
+/** Sędzia podaje rękę (po meczu): jego pozę liczy scena, więc uścisk i spojrzenie dochodzą tu. */
+export function usciskSedziego(p: Postac, od: { przerwy?: { podanie(id: string): UsciskOsoby | null }; f?: number }, id: string) { const q = naObraz(od.przerwy?.podanie(id) ?? null, od.f ?? 1); uscisk(p, q?.d); if (q && p.rig) p.rig.patrz = WZROK_S.set(...q.patrzy); }
+const WZROK_S = new THREE.Vector3();
 /** Kontuzjowany leży, aż go opatrzą. Studio ruchu po każdym upadku samo podnosi postać, gdy poza nie nazywa się „lezy” — dlatego leżenie z bólu idzie jako „lezy” z klipem urazu, a klip upadku przenika w nie płynnie. */
 function lezenie(p: Postac, boli: boolean) {
   const r = p.rig!, ud = p.g.userData; if (!boli) { if (ud.uraz) ud.uraz = undefined; return; } p.poza = "lezy"; if (ud.uraz) return; ud.uraz = true; const j = r.jednorazowa; if (j && r.akcje[j]) { pusc(r); r.akcje._upadek = r.akcje[j]; r.jednorazowa = "_upadek"; }

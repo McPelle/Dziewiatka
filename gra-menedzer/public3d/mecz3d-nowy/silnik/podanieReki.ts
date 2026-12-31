@@ -25,6 +25,8 @@ export class PodaniaRak {
     const trwa = 0.56 + potr / f + (o.krotko ? 0.04 : 0.12 + 0.5 * l(5)); this.pary = this.pary.filter((p) => p.klucz !== k);
     this.pary.push({ a, b, od, ile, ruszyl: -1, styl, potr, f, amp: 0.022 + 0.022 * sila, puszcza: Math.min(trwa, ile - 0.45), druga: o.druga === false || o.oficjalnie || o.krotko || styl === "kciuk" ? null : o.druga || l(6) < 0.3 ? (l(7) < 0.5 ? 0 : 1) : null, okoA: 0.2 + 0.45 * l(8), okoB: 0.2 + 0.45 * l(9), klucz: k });
   }
+  /** trzyma teraz czyjąś rękę */ trwa(id: string) { return this.pary.some((p) => p.ruszyl >= 0 && (p.a.id === id || p.b.id === id)); }
+  /** ma już zaplanowany uścisk */ zajety(id: string) { return this.pary.some((p) => p.a.id === id || p.b.id === id); }
   usun(id: string) { this.pary = this.pary.filter((p) => p.a.id !== id && p.b.id !== id); }
   czysc() { this.pary = []; }
   /** Kto trzyma czyjąś rękę, stoi: pół kroku w stronę drugiej osoby albo od niej, aż ręce mają wygodną odległość. */
