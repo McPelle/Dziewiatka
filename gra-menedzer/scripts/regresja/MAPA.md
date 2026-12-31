@@ -12,6 +12,29 @@ sprawdzić bez przeglądarki). Kontrole uruchamia się przy KAŻDYM wydaniu:
 Liczby w nawiasach to sekcje/punkty testera (jak w jego nagłówku). Wewnętrzne numery łatek (1.9–1.19, P2–P21) nie pokrywają się
 z numerami wydań — przypisanie jest wg treści linii, nagłówków testerów i historii commitów.
 
+## 2.2.0 (31.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Zawodnicy: dokładniejsze twarze, włosy i mimika, każdy inny od stóp do głów, z prawdziwym wzrostem i wagą. | `twarze-mecz` [wszystkie.sh]; `latka166/test_unikalnosc_swiata` [wszystkie.sh] |
+| 2 | Stroje: fałdy, mokry i zabrudzony materiał, równe kołnierze, mankiety i spodenki; jeden krój cyfr dla całej drużyny. | `ubior` [wszystkie.sh]; `kolnierze` [wszystkie.sh]; `komplet-meczowy` [wszystkie.sh] |
+| 3 | Buty bez dwóch takich samych par, ze skarpetą i bez: własne kołki, język i sznurówki; gra pamięta je po wczytaniu. | `korki` [wszystkie.sh]; `komplet-meczowy` [wszystkie.sh] |
+| 4 | Rękawice bramkarzy: każda para inna, z marką i nazwiskiem na pasku. | `ubior` [wszystkie.sh] |
+| 5 | Piłki: każde rozgrywki mają swoją, z prawdziwych zdjęć albo własną z herbem związku; co sezon nową. Tak samo hala, plaża i turnieje reprezentacji. | `pilki-rozgrywek` [wszystkie.sh]; `pilki-rozgrywek/unikalne` [wszystkie.sh]; `pilki-edycji` [wszystkie.sh] |
+| 6 | Turnieje reprezentacji bez końca: nowi gospodarze, znak, maskotka i piłka każdej edycji. | `horyzont-reprezentacji` [wszystkie.sh]; `gospodarze-turniejow` [wszystkie.sh]; `naszywki-reprezentacji` [wszystkie.sh]; `pilki-edycji` [wszystkie.sh] |
+| 7 | Piłka toczy się po murawie, parkiecie i piasku, zamiast się ślizgać. | `mecz3d/obrotPilki` [wszystkie.sh] |
+| 8 | Kibice z bliska: twarze, fryzury i ubrania, szaliki, młyn w barwach klubu, race i dym. | `kibice-kolory` [wszystkie.sh]; `mecz3d-otoczenie` [wszystkie.sh] |
+| 9 | Prawdziwe flagi kibiców od Ekstraklasy do niższych lig, odtworzone ze zdjęć; na meczach kadry flagi klubów z całej Polski. Zgody wspierają swoich, a przyjaciel obu drużyn nie przyjeżdża. | `kibice/flagi/test` [wszystkie.sh]; `kibice/wsparcieZgod` [wszystkie.sh] |
+| 10 | Przyśpiewki z gwiazdkami; wyłączysz je w ustawieniach dźwięku. | `kibice/wulgarne` [wszystkie.sh] |
+| 11 | Koronacja mistrza, puchary i feta: medale, prawdziwe trofeum w rękach kapitana, radość całej drużyny. | `ubior` [wszystkie.sh] |
+| 12 | Ławka, sztab i służby: naturalne pozy, kurtki klubowe, kamizelki; kamerzyści i fotoreporterzy śledzą grę. | `mecz3d-otoczenie` [wszystkie.sh]; `mecz3d/nicNieGinie` [wszystkie.sh] |
+| 13 | Hala i plaża: stewardzi, fotoreporterzy i kamera przy boisku, buty i opaski na stopy wybrane przez Ciebie. | `mecz3d-otoczenie` [wszystkie.sh]; `komplet-meczowy` [wszystkie.sh] |
+| 14 | Mecze kadr na prawdziwym stadionie gospodarza; komplet 211 prawdziwych herbów reprezentacji. | `herby-kadr` [łańcuch] |
+| 15 | Słabszy telefon: pełne stroje, numery i getry oraz mniejsze zużycie pamięci w meczu; czytelniejsza mini-mapa. | `komplet-meczowy` [wszystkie.sh]; `mecz3d/kontrole` [wszystkie.sh] |
+| 16 | Dzieci wyprowadzające drużyny: dziecięce twarze i fryzury, pełny strój klubu, zimą kurtki. | `mecz3d/nicNieGinie` [wszystkie.sh]; `ubior` [wszystkie.sh] |
+| 17 | Plaża: nagroda dla najlepszego bramkarza rozgrywek. | `parytet-trybow (67)` [łańcuch] |
+| 18 | Kolejne prawdziwe lata założenia i stadiony klubów. | `parytet-trybow` [łańcuch] |
+
 ## 2.1.28 (30.12.2026)
 
 | # | Nowość (skrót) | Kontrola |
