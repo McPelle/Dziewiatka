@@ -109,6 +109,9 @@ Zdjęcia CC0 ze StockSnap (tylko do porównania, nie ma ich w repo): młody mę�
 - **Linia włosów z bliska:** włosy nie zaczynają się równo — pierwsze 2–3 mm to pojedyncze, cienkie włoski (?).
 - **Niebieskie oczy** są szaroniebieskie, zielone — szarozielone; czysty błękit wygląda jak szkła kontaktowe.
 - **Usta w spoczynku:** wargi luźno zamknięte, szerokość mniej więcej do środka źrenic (w grze 54 ± 4 mm), kąciki prosto albo do 2 mm w górę lub w dół, u każdego inaczej (?).
+- **Zęby (korony widoczne nad dziąsłem, 412 odlewów dorosłych):** siekacz przyśrodkowy górny 8,7 × 10,2 mm, boczny 6,8 × 8,6, kieł 7,8 × 9,9 (szerokość × wysokość). Źródło: [PubMed 25858215](https://pubmed.ncbi.nlm.nih.gov/25858215/). Dwójka krótsza od jedynki o ok. 1 mm, kieł ostry, rogi siekaczy zaokrąglone.
+- **Ile zębów widać:** mężczyźni ok. 22 l. przy rozchylonych wargach 3,7 ± 2,7 mm górnych siekaczy ([Angle Orthodontist 86/4](https://angle-orthodontist.kglmeridian.com/downloadpdf/view/journals/angl/86/4/article-p631.pdf)). W uśmiechu dolna warga idzie wzdłuż brzegu górnych zębów; w krzyku widać oba łuki, język leży na dnie jamy ust, nad nim ciemno (?).
+- **W grze:** `twarzMeczu/usta4k.ts` (korony, dziąsło, język, wnętrze ust, miny ust).
 - **Proporcje twarzy mężczyzny** (średnie z PMC6714104 i ANSUR II, rozrzut stosunków „?”): żuchwa / policzki 0,80 ± 0,035, wysokość nosa / nos–broda 0,45 ± 0,022, szerokość policzków / nos–broda 1,14 ± 0,065. Skrajne połączenia z losowania zbliżają się do średniej (`twarzParametry.proporcjeWNormie`), osoby w normie bez zmian. W grze (300 Polaków): 0,801 ± 0,038, 0,448 ± 0,023, 1,143 ± 0,070.
 - **Plaster na nosie** leży w poprzek miękkiej części nosa, tuż nad skrzydełkami, i nie zasłania nozdrzy ani nasady między oczami (tak pokazują instrukcje na opakowaniach „?”).
 - **Czarne włosy** to bardzo ciemny brąz (L* ok. 17, tabela wyżej), z szerokim, słabym odblaskiem i widocznymi pasmami.

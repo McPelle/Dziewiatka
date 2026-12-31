@@ -26,6 +26,7 @@ import { barwaWlosow3D, dnaTwarzy, morfyMimiki, parametryTwarzy, twarzZmierzona,
 import { doklejPolysk, EMOCJE_MECZU, GLSL_ZYWA, twarzZywa, uniformyZywe, type TwarzZywa, type UniformyZywe } from "./twarzMeczu/twarzZywa";
 import { doklejGalki, podlaczGalki } from "./twarzMeczu/galkiOczne"; // G50: gałki 4K obracają się za wzrokiem (sakkady, śledzenie piłki) // twarz żywa: LOD, oczy, emocje meczowe, skóra w zbliżeniu
 import { doklejOsloneOka } from "./twarzMeczu/oslonaOka";
+import { doklejJezyk, doklejZeby, GLSL_JAMA, GLSL_JAMA_KOLOR } from "./twarzMeczu/usta4k";
 
 export type { EmocjaTwarzy, OsobaTwarzy } from "./twarzParametry";
 
@@ -129,6 +130,7 @@ float liniaT(float az){
 ${GLSL_ZYWA}
 ${GLSL_SKORA_JEDNOLITA}
 ${GLSL_SKORA_4K}
+${GLSL_JAMA}
 /** Brwi i zarost blondynów: ciemniejsze i mniej żółte niż włosy na głowie (jak u ludzi) — ten sam żółty ton był musztardową farbą. */
 vec3 blondZar(vec3 k){ float l = dot(k, vec3(0.3, 0.55, 0.15)); return mix(k, mix(vec3(l), k, 0.6) * vec3(0.72, 0.61, 0.52), smoothstep(0.10, 0.36, l)); }
 vec3 twarzKolor(vec3 alb){
@@ -496,10 +498,10 @@ function przygotujMaterial(m: THREE.Material, p: ParametryTwarzy, trybWlosow = 1
     sh.fragmentShader = sh.fragmentShader.replace("#include <lights_physical_pars_fragment>", THREE.ShaderChunk.lights_physical_pars_fragment.replace(
       "reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );", s4 ? GLSL_SWIATLO_SKORY :
       "if (uOczy3d > 0.5) { float nlW = dot( geometryNormal, directLight.direction ); float wrW = saturate( ( nlW + 0.25 ) / 1.25 ); float trW = smoothstep( -0.4, 0.1, nlW ) * ( 1.0 - smoothstep( 0.1, 0.55, nlW ) );\n    reflectedLight.directDiffuse += directLight.color * ( wrW * vec3( 0.93, 0.95, 0.96 ) + trW * vec3( 0.08, 0.03, 0.015 ) ) * BRDF_Lambert( material.diffuseColor ) * mix( 1.0, aoTwarzy( vTw ), 0.4 ); }\n  else reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );"));
-    sh.fragmentShader = doklejPolysk(GLSL_TWARZ + sh.fragmentShader.replace("#include <map_fragment>", "#include <map_fragment>\n  diffuseColor.rgb = twarzKolor(diffuseColor.rgb);\n")
+    sh.fragmentShader = doklejPolysk(GLSL_TWARZ + sh.fragmentShader.replace("#include <map_fragment>", "#include <map_fragment>\n  diffuseColor.rgb = twarzKolor(diffuseColor.rgb);\n" + (s4 ? GLSL_JAMA_KOLOR : ""))
       // 2.1.20 (E2): rozpraszanie podpowierzchniowe (przybliżenie): światło przechodzące pod naskórkiem wychodzi ciepłe na krawędziach
       // i w półcieniu (uszy, nos, kontur twarzy) — ×albedo skóry (na ciemnych włosach malowanych na skórze prawie zero); lustro TSL
-      .replace("#include <aomap_fragment>", "#include <aomap_fragment>\n  float wlC = 0.0;\n#ifdef SKORA_4K\n  wlC = gTwWl; /* włosy i zarost na skórze: bez tego doświetlenia (czarne boki robiły się sine) */\n#endif\n  " + swiatloKarnacji("1.0 - wlC") + "\n#ifdef SKORA_4K\n  { vec3 pS = reflectedLight.directSpecular; reflectedLight.directSpecular = pS / (1.0 + pS / (0.35 + 2.0 * clamp(uSkMokro + uZSkora.z, 0.0, 1.0))); } /* sucha skóra nie ma białych błysków (światło z boku robiło na skrzydełku nosa biały kawałek jak plaster); mokra i spocona błyszczy */\n  reflectedLight.indirectDiffuse *= mix(vec3(1.0), vec3(1.62, 1.55, 1.50), gTwJas); /* jasne włosy malowane na skórze: światło błądzi między nimi jak w pasmach fryzury (material4k), inaczej boki blondyna były w cieniu oliwkowe */\n#endif\n\n  if (uOczy3d > 0.5) { float aoTw = aoTwarzy(vTw);\n#ifdef SKORA_4K\n    float wgU = gTwW * smoothstep(1.15, 0.8, length(vec2(abs(vTw.x) / 0.0278, (vTw.y + 0.0722) / 0.0132))) * smoothstep(0.0, 0.03, vTw.z); aoTw = mix(aoTw, max(aoTw, 0.8), wgU); reflectedLight.indirectDiffuse *= mix(vec3(1.0), vec3(2.0, 1.75, 1.7), wgU * smoothstep(-0.0742, -0.0722, vTw.y) * smoothstep(0.25, -0.45, dot(normal, viewMatrix[1].xyz))); /* spód górnej wargi dostaje różowe światło odbite od dolnej — bez tego był czarną kreską */\n#endif\n    reflectedLight.indirectDiffuse *= aoTw; reflectedLight.indirectSpecular *= aoTw; }\n  if (uOczy3d > 0.5) { float frS = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 2.5); \n#ifndef SKORA_4K\n    reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(0.42, 0.1, 0.1) * frS * 0.2;\n#else\n    reflectedLight.indirectDiffuse *= mix(vec3(1.0), vec3(1.12, 0.97, 0.94), frS);\n#endif\n }")) // pot: połysk (twarzZywa)
+      .replace("#include <aomap_fragment>", "#include <aomap_fragment>\n  float wlC = 0.0;\n#ifdef SKORA_4K\n  wlC = gTwWl; /* włosy i zarost na skórze: bez tego doświetlenia (czarne boki robiły się sine) */\n#endif\n  " + swiatloKarnacji("1.0 - wlC") + "\n#ifdef SKORA_4K\n  { vec3 pS = reflectedLight.directSpecular; reflectedLight.directSpecular = pS / (1.0 + pS / (0.35 + 2.0 * clamp(uSkMokro + uZSkora.z, 0.0, 1.0))); } /* sucha skóra nie ma białych błysków (światło z boku robiło na skrzydełku nosa biały kawałek jak plaster); mokra i spocona błyszczy */\n  reflectedLight.indirectDiffuse *= mix(vec3(1.0), vec3(1.62, 1.55, 1.50), gTwJas); /* jasne włosy malowane na skórze: światło błądzi między nimi jak w pasmach fryzury (material4k), inaczej boki blondyna były w cieniu oliwkowe */\n#endif\n\n  if (uOczy3d > 0.5) { float aoTw = aoTwarzy(vTw);\n#ifdef SKORA_4K\n    float wgU = gTwW * smoothstep(1.15, 0.8, length(vec2(abs(vTw.x) / 0.0278, (vTw.y + 0.0722) / 0.0132))) * smoothstep(0.0, 0.03, vTw.z); aoTw = mix(aoTw, max(aoTw, 0.8), wgU); reflectedLight.indirectDiffuse *= mix(vec3(1.0), vec3(2.0, 1.75, 1.7), wgU * smoothstep(-0.0742, -0.0722, vTw.y) * smoothstep(0.25, -0.45, dot(normal, viewMatrix[1].xyz))); /* spód górnej wargi dostaje różowe światło odbite od dolnej — bez tego był czarną kreską */\n#endif\n    reflectedLight.indirectDiffuse *= aoTw; reflectedLight.indirectSpecular *= aoTw; }\n  reflectedLight.directDiffuse *= gJama; reflectedLight.indirectDiffuse *= gJama; reflectedLight.directSpecular *= gJama; reflectedLight.indirectSpecular *= gJama * gJama; /* wnętrze ust */\n  if (uOczy3d > 0.5) { float frS = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 2.5); \n#ifndef SKORA_4K\n    reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(0.42, 0.1, 0.1) * frS * 0.2;\n#else\n    reflectedLight.indirectDiffuse *= mix(vec3(1.0), vec3(1.12, 0.97, 0.94), frS);\n#endif\n }")) // pot: połysk (twarzZywa)
       // 2.1.20 (E2): naturalny połysk strefy T (czoło, grzbiet nosa, kości policzkowe) — blik modeluje formę w płaskim świetle meczu; lustro TSL
       // 2.1.20 (pkt 44): pory skóry 4K w zbliżeniu (LOD 2) — zaburzenie normalnej z szumu wysokości (pochodne ekranowe, bez tekstury);
       // mocniej na nosie i w strefie T, bez warg; wygaszone, gdy por jest mniejszy od piksela (bez migotania z daleka)
@@ -522,7 +524,7 @@ function przygotujMaterial(m: THREE.Material, p: ParametryTwarzy, trybWlosow = 1
       .replace("roughnessFactor = zPolysk(roughnessFactor);", "#ifdef SKORA_4K\n  roughnessFactor = mix(mix(roughnessFactor, mix(0.62, 0.47, gTwZ.b) * (1.0 + (0.5 - gTwN.b) * 0.25) /* sucha skóra: na nosie i czole miękki odblask, nie mokra kreska (pomiary skóry: szorstkość 0,45–0,6); pot i deszcz dodają połysk niżej */, gTwW), 0.86, gTwWl);\n#endif\n  roughnessFactor = zPolysk(roughnessFactor);\n#ifndef SKORA_4K\n  if (uOczy3d > 0.5) roughnessFactor *= 1.0 - 0.45 * strefaT(vTw);\n#endif\n  roughnessFactor *= 1.0 - 0.45 * uSkMokro; diffuseColor.rgb *= 1.0 - 0.08 * uSkMokro; // 2.1.20: mokra skóra w deszczu\n#ifdef SKORA_4K\n  roughnessFactor = mix(roughnessFactor, 0.06, gKrW); diffuseColor.rgb *= 1.0 - gKrC;\n#endif\n  if (uOczy3d > 0.5) roughnessFactor = mix(roughnessFactor, 0.12, zMenisk(vTw)); // G50: film łzowy na brzegu powieki — ostry, wilgotny blik")
       .replace("vec3 twarzKolor(vec3 alb){", GLSL_AO_TWARZY + "float strefaT(vec3 p){ float ax = abs(p.x); return clamp((smoothstep(0.0, 0.04, p.y) * smoothstep(0.075, 0.05, p.y) * smoothstep(0.06, 0.03, ax) + exp(-pow(ax / 0.008, 2.0) - pow((p.y + 0.02) / 0.022, 2.0)) + 0.7 * exp(-pow((ax - 0.045) / 0.014, 2.0) - pow((p.y + 0.03) / 0.01, 2.0)) + 2.0 * exp(-pow(ax / 0.015, 2.0) - pow((p.y + 0.0775) / 0.0045, 2.0))) * smoothstep(-0.01, 0.02, p.z), 0.0, 1.0); }\nvec3 twarzKolor(vec3 alb){");
   };
-  mat.customProgramCacheKey = () => (mW ? "twarzModelu92lw" : "twarzModelu92") + (s4 ? "s4" : "");
+  mat.customProgramCacheKey = () => (mW ? "twarzModelu93lw" : "twarzModelu93") + (s4 ? "s4" : "");
   mat.userData.twarz = uni;
   if (!s4) oznaczTSL(mat, "twarz", uni); // P16: port WebGPU (portyPostaci.ts — ta sama funkcja twarzy w TSL)
   return mat;
@@ -874,8 +876,10 @@ diffuseColor.rgb *= cpO;`)
         // sesja 5 (24.12): z teksturą łuku z generatora (tekstura_zebow: 16 zębów, szczeliny, dziąsło, brzeg sieczny) — bez niej
         // zęby były jednolitym pasem; kolor = mnożnik wieku na teksturze (szkliwo w teksturze już kremowe)
         ? new THREE.MeshStandardMaterial({ map: zr.map ?? null, color: zr.map ? new THREE.Color().setRGB(1.0 - 0.03 * st, 1.0 - 0.06 * st, 1.0 - 0.12 * st, THREE.SRGBColorSpace)
-          : new THREE.Color().setRGB(0.9 - 0.04 * st, 0.87 - 0.06 * st, 0.8 - 0.1 * st, THREE.SRGBColorSpace), roughness: 0.35, metalness: 0, envMapIntensity: 0.25 })
-        : new THREE.MeshStandardMaterial({ color: new THREE.Color().setRGB(0.5, 0.25, 0.25, THREE.SRGBColorSpace), roughness: 0.42, metalness: 0, envMapIntensity: 0.3 });
+          : new THREE.Color().setRGB(0.9 - 0.04 * st, 0.87 - 0.06 * st, 0.8 - 0.1 * st, THREE.SRGBColorSpace), roughness: 0.24, metalness: 0, envMapIntensity: 0.4 })
+        : new THREE.MeshStandardMaterial({ color: new THREE.Color().setRGB(0.66, 0.41, 0.39, THREE.SRGBColorSpace), roughness: 0.38, metalness: 0, envMapIntensity: 0.4 });
+      // grafika 4K: osobne korony, dziąsło u nasady, język z brodawkami, ciemno w głębi (twarzMeczu/usta4k); bez uniformów twarzy (dawny widok) — sama mapa łuku
+      if (zu) { if (c === "Zeby") doklejZeby(mat, p.morfy, p.skora[0] * 0.3 + p.skora[1] * 0.55 + p.skora[2] * 0.15, wiek, zu.uZUsta); else doklejJezyk(mat, p.morfy, zu.uZUsta); }
       mat.userData.oczy4k = true; nowe.push(mat); m.material = mat; m.castShadow = false;
     }
   });

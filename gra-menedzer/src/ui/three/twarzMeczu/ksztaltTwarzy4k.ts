@@ -6,6 +6,7 @@
 // tworzeniu twarzy) trafiają do tekstury czytanej w shaderze wierzchołków (ok. 60 KB na osobę); geometria i tekstura morfów zostają wspólne.
 import * as THREE from "three";
 import { zageszczObszar } from "../skoraKolana";
+import { jezykZaZuchwa, miaryZebow, minyUst, schowajWnetrzeUst } from "./usta4k";
 
 type Atr = THREE.BufferAttribute | THREE.InterleavedBufferAttribute;
 const ss = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, dz = (x: number, s: number) => Math.exp(-((x / s) ** 2));
@@ -47,6 +48,8 @@ const powieki = (x: number, y: number, z: number, o: Przes, g: number, d: number
 };
 /** Otwarcie oczu (waga 1 — przeciętne, jak u ludzi 20–35 lat): brzeg górnej powieki modelu wisiał 1,5 mm nad środkiem źrenicy (ludzie 4–4,5 mm), dolnej 6,8 mm pod nim (5,5) — każdy miał smutną, zmęczoną minę. */
 export const POWIEKI = "powieki4k";
+/** Górny brzeg czerwieni górnej wargi i skóra tuż nad nim (0–1). */
+const czerwien = (x: number, y: number, z: number) => ss(1.6942, 1.6992, y) * ss(1.712, 1.7025, y) * ss(0.031, 0.018, Math.abs(x)) * ss(0.13, 0.15, z);
 /** Dodatki do przesunięć morfów na jednostkę wagi. Nazwy, których model nie ma, stają się nowymi morfami (wagi: twarzParametry.cechyBryly). */
 const DODATKI: Record<string, (x: number, y: number, z: number, o: Przes) => void> = {
   [KOREKTA]: (x, y, z, o) => { o[0] -= x * (0.13 * ss(1.722, 1.68, y) + 0.005 * ss(1.68, 1.655, y)) * zuchwa(x, y, z); /* zwężenie dopiero od kącika ust: zaczęte pod kośćmi policzkowymi robiło z dołu twarzy klin */ o[1] -= 0.0022 * ss(1.7125, 1.7025, y) * ss(0.1, 0.13, z) * ss(0.062, 0.036, Math.abs(x)) * ss(1.6, 1.64, y);
@@ -87,6 +90,10 @@ const DODATKI: Record<string, (x: number, y: number, z: number, o: Przes) => voi
   // czerwień górna: brzeg wyżej (łuk Kupidyna przy 6 mm od środka), zwęża się ku kącikom
   usta_gorna: (x, y, z, o) => { o[2] *= 1 - 0.5 * dz(y - 1.6965, 0.0022); /* cienka górna warga miała kilka schodków jeden pod drugim */ const a = Math.abs(x), w = dz(y - 1.7008, 0.0032) * ss(0.031, 0.013, a) * ss(0.12, 0.14, z); o[1] += 0.0018 * w * (1 + 0.35 * dz(a - 0.006, 0.004) - 0.25 * dz(a, 0.003)); },
   usta_dolna: (x, y, z, o) => { const w = dz(y - 1.683, 0.0036) * ss(0.033, 0.011, Math.abs(x)) * ss(0.12, 0.14, z); o[1] -= 0.0021 * w; o[2] += 0.0006 * w; },
+  // górna czerwień unosi się w całości: morfy min podnosiły jej dół o 6 mm, a górny brzeg o 4 (albo ściągały go w dół) i przy kilku minach naraz warga przenikała sama przez siebie
+  e_wargaGora: (x, y, z, o) => { o[1] += 0.0015 * czerwien(x, y, z); },
+  e_rozciag: (x, y, z, o) => { o[1] += 0.0013 * czerwien(x, y, z); },
+  e_policzkiUn: (x, y, z, o) => { o[1] += 0.0009 * czerwien(x, y, z); },
   // kąt oczu: w modelu odwrotnie niż opis w edytorze (dodatni opuszczał zewnętrzny kącik) i ledwo widoczny (0,8 mm)
   oczy_kat: (_x, _y, _z, o) => { o[0] *= -2.4; o[1] *= -2.4; o[2] *= -2.4; },
   // czubek nosa: dodatni — szeroki, okrągły, ujemny — wąski, ostry
@@ -129,10 +136,10 @@ const OKOLICA_UST = (x: number, y: number, z: number) => Math.abs(x) < 0.0312 &&
 const UCHO_GESTE = (x: number, y: number, z: number) => (Math.abs(x) > 0.079 || (Math.abs(x) > 0.0735 && y > 1.708 && y < 1.7265)) && y > 1.7 && y < 1.816 && z > 0.02 && z < 0.08;
 /** Raz po wczytaniu modelu, na wspólnych geometriach skóry (plan bliski i dalsze). */
 export function poprawMorfyTwarzy(scena: THREE.Object3D): void {
-  let oko: Omit<DaneOka, "pier" | "sila"> | undefined; scena.traverse((ob) => { const m = ob as THREE.Mesh; if (m.isMesh && !oko && (Array.isArray(m.material) ? m.material[0] : m.material)?.name === "Oczy") oko = zmierzGalke(m); });
+  let zeby: [THREE.BufferGeometry, Atr | undefined] | undefined; const jezyki: [THREE.BufferGeometry, Atr | undefined][] = []; let oko: Omit<DaneOka, "pier" | "sila"> | undefined; scena.traverse((ob) => { const m = ob as THREE.Mesh; if (m.isMesh && !oko && (Array.isArray(m.material) ? m.material[0] : m.material)?.name === "Oczy") oko = zmierzGalke(m); });
   scena.traverse((ob) => {
     const m = ob as THREE.Mesh; if (!m.isMesh) return; const n = (Array.isArray(m.material) ? m.material[0] : m.material)?.name, g = m.geometry; if (n === "Skora" && !g.userData.twarz4k && g.morphAttributes.position?.length) for (const o of [OKOLICA_UST, UCHO_GESTE]) zageszczObszar(g, o, 2e-4, 1); /* te same trójkąty PN co kolano i czaszka */ const P = g.getAttribute("position") as Atr, d = m.morphTargetDictionary, M = g.morphAttributes.position as Atr[] | undefined; if (g.userData.twarz4k) return;
-    if (n === "Zeby" || n === "Jezyk") { g.userData.twarz4k = true; for (let i = 0; i < P.count; i++) { const x = P.getX(i), a = Math.abs(x); P.setXY(i, a > 0.016 ? Math.sign(x) * (0.016 + (a - 0.016) * 0.5) : x, P.getY(i) - 0.0022); } P.needsUpdate = true; return; } // łuk zębów modelu miał 74 mm szerokości: przy wąskiej żuchwie trzonowce wychodziły przez policzek; w uśmiechu widać tylko przednie, a te zostają bez zmian
+    if (n === "Zeby" || n === "Jezyk") { g.userData.twarz4k = true; for (let i = 0; i < P.count; i++) { const x = P.getX(i), a = Math.abs(x); P.setXY(i, a > 0.016 ? Math.sign(x) * (0.016 + (a - 0.016) * 0.5) : x, P.getY(i) - 0.0022); } P.needsUpdate = true; if (n === "Zeby" && d) { zeby = [g, M?.[d.e_szczeka]]; miaryZebow(g, M?.[d.e_szczeka]); } else if (d) jezyki.push([g, M?.[d.e_szczeka]]); return; } // łuk zębów modelu miał 74 mm szerokości: przy wąskiej żuchwie trzonowce wychodziły przez policzek; w uśmiechu widać tylko przednie, a te zostają bez zmian
     // film łzowy (Rogowka) rozciągał się razem z powiekami i wystawał jako biała plama za zewnętrznym kącikiem: poza rogówką leży 0,07 mm nad gałką (przy 0,2 mm przebijał dolną powiekę kobiet białą kreską) i jedzie z nią sztywno
     if (n === "Rogowka" && oko && d && M?.length) { g.userData.twarz4k = true; const { c, r, d: ruch } = oko, ile = P.count; for (let v = 0; v < ile; v++) { const zn = P.getX(v) < 0 ? -1 : 1, x = Math.abs(P.getX(v)) - c[0], y = P.getY(v) - c[1], z = P.getZ(v) - c[2], l = Math.hypot(x, y, z) || 1, t = ss(0.86, 0.76, z / l), k = (l + (Math.min(l, r + 7e-5) - l) * t) / l; P.setXYZ(v, zn * (c[0] + x * k), c[1] + y * k, c[2] + z * k); } P.needsUpdate = true;
       const R = new Map(ruch); for (const [nazwa, j] of Object.entries(d)) { if (nazwa.startsWith("e_")) continue; const w = R.get(nazwa) ?? [0, 0, 0], T = new Float32Array(ile * 3); for (let v = 0; v < ile; v++) T.set([P.getX(v) < 0 ? -w[0] : w[0], w[1], w[2]], v * 3); const a = new THREE.BufferAttribute(T, 3); a.name = M[j].name; M[j] = a; } return; }
@@ -144,8 +151,9 @@ export function poprawMorfyTwarzy(scena: THREE.Object3D): void {
     for (const [nazwa, f] of Object.entries(DODATKI)) { const i = d[nazwa], z = i != null ? M[i] : undefined; if (n === "Rzesy" && !RZES.has(nazwa)) continue; if (i == null) DODANE.add(nazwa); const T = new Float32Array(ile * 3), o: Przes = [0, 0, 0];
       for (let v = 0; v < ile; v++) { o[0] = z ? z.getX(v) : 0; o[1] = z ? z.getY(v) : 0; o[2] = z ? z.getZ(v) : 0; const y = P.getY(v); if (y > 1.585 && (!cz || Math.round(cz.getX(v)) === 0)) f(P.getX(v), y, P.getZ(v), o); T.set(o, v * 3); }
       const a = new THREE.BufferAttribute(T, 3); a.name = z?.name ?? nazwa; if (i != null) M[i] = a; else { d[nazwa] = M.length; M.push(a); m.morphTargetInfluences?.push(nazwa === KOREKTA || nazwa === POWIEKI ? 1 : 0); } }
-    if (n === "Skora") dodajDomkniecie(m, g, d, M);
+    if (n !== "Rzesy") minyUst(g, d, M); if (n === "Skora") { schowajWnetrzeUst(g, d, M); dodajDomkniecie(m, g, d, M); }
   });
+  if (zeby) for (const [g, j] of jezyki) jezykZaZuchwa(g, j, zeby[0], zeby[1]);
 }
 
 /** Normalne siatki z położeń `X`, punkty zespawane po położeniu spoczynkowym (szwy UV gładkie). */
