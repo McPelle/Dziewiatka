@@ -35,8 +35,9 @@ function tablica(): { g: THREE.Object3D; ustaw: (t: string) => void } {
   const ustaw = (tekst: string) => {
     if (tekst === ost) return; ost = tekst;
     x.fillStyle = "#050505"; x.fillRect(0, 0, 256, 160);
-    const [a, b] = tekst.split(/[\/↔-]/).map((s) => s.trim());
-    x.font = "bold 72px monospace"; x.textAlign = "center"; x.textBaseline = "middle";
+    // zmiana „10 ↑  5 ↓” (engine/aiSedziow3d): dwie duże liczby — czerwona schodzi, zielona wchodzi. Cały napis był szerszy niż ekran i ucinało numer oraz strzałkę.
+    const zm = /^(\S+)\s*↑\s*(\S*)\s*↓/.exec(tekst), [a, b] = zm ? [zm[2] || "–", zm[1]] : tekst.split(/[\/↔-]/).map((s) => s.trim());
+    x.font = zm ? "bold 104px Arial, sans-serif" : "bold 72px monospace"; x.textAlign = "center"; x.textBaseline = "middle";
     if (b) { x.fillStyle = "#ff3b30"; x.fillText(a, 64, 80); x.fillStyle = "#34c759"; x.fillText(b, 192, 80); }
     else { x.fillStyle = "#34c759"; x.fillText(tekst, 128, 80); }
     t.needsUpdate = true;

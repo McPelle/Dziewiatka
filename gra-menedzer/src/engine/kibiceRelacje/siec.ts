@@ -78,6 +78,9 @@ export function relacjaKlubow(s: StanGry, aId: string, bId: string): RelacjaPary
   return { typ, sojusz, dynamiczna: dyn };
 }
 
+/** Klub zmienił nazwę: relacje zmienione w grze idą za nim. */
+export function zmianaNazwyRelacji(s: StanGry, stara: string, nowa: string): void { if (stara !== nowa) for (const r of s.relacjeDyn ?? []) { if (r.a === stara) r.a = nowa; if (r.b === stara) r.b = nowa; } }
+
 /** Relacje klubu z innymi klubami świata gry (pierwsze drużyny; rezerwy — te same co ich pierwsza drużyna) — do opisów i wydarzeń. */
 export function relacjeKlubuWSwiecie(s: StanGry, k0: Klub): { zgody: Klub[]; kosy: Klub[] } {
   const zgody: Klub[] = [], kosy: Klub[] = [];

@@ -1,3 +1,4 @@
+import { paraBezZrodla } from "../data/paryNiepotwierdzone";
 import { ProfilZawodnika } from "./ProfilZawodnika";
 import { nazwaWyswietlana } from "../data/aliasyNazwKlubow";
 import { wiekTreneraGracza, dnaTreneraGracza } from "./wiekOsoby";
@@ -232,7 +233,7 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
                   <Text style={st.naglowek}>📣 Kibice</Text>
                   <Text style={st.maly}>🥁 {kt.mlyn}{kt.gniazdowy ? " · gniazdowy z megafonem, bęben" : ""}</Text>
                   {kt.grupy.length ? <Text style={st.maly}>👥 Grupy: {kt.grupy.join(" · ")}</Text> : null}
-                  {(() => { const rk = relacjeKlubuOpis(s, klub); const zg = [...new Set([...rk.zgody, ...(kt.zgody ?? [])])]; return (<>
+                  {(() => { const rk = relacjeKlubuOpis(s, klub); const zg = [...new Set([...rk.zgody, ...(kt.zgody ?? [])])].filter((x) => !paraBezZrodla(klub.nazwa, x) && !rk.kosy.includes(x) && !rk.uklady.includes(x)); return (<>
                     {zg.length ? <Text style={st.maly}>🤝 Zgody: {zg.join(", ")}</Text> : null}
                     {rk.uklady.length ? <Text style={st.maly}>🤝 Układy: {rk.uklady.join(", ")}</Text> : null}
                     {rk.kosy.length ? <Text style={st.maly}>⚔️ Kosy: {rk.kosy.join(", ")}</Text> : null}

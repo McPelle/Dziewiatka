@@ -8,10 +8,9 @@
 import * as THREE from "three";
 import { zrodlo4k } from "../jakosc4k/tekstury3d"; import { profilAktywny } from "../jakosc4k/profil"; // 2.1.18: fundament 4K — atlas stroju wg profilu (4K 2048–4096)
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { PILKARZ_GLB } from "./modelPilkarza";
 import { przebudujButy } from "./korki3d";
-import { dopasujKrojStroju } from "./krojStroju";
+import { dopasujKrojStroju, wydluzNogawki } from "./krojStroju";
 import { przygotujKoszulke } from "./koszulkaHD";
 import { KOLNIERZ3D_GLSL, UNIFORMY_KOLNIERZA_GLSL, parametryKolnierza3d } from "./kolnierz3d";
 import { nalozTkanine } from "./zasoby/tkaniny";
@@ -20,12 +19,12 @@ import { kolorKontrastowy } from "../../engine/generatorUbioru/rekawiczki";
 export { kolnierzStroju, projektZOpcji } from "./wzorStroju";
 import { kluczSponsorow } from "../sponsorzyStroju";
 // obrazy 3D (src/ui/obraz3d): wspólny krótko żyjący renderer offscreen, kolejka w bezczynności, pamięć obrazów (Blob)
-import { nowyTakt, obrazy3dMozliwe, poZwolnieniu, zRendererem } from "../obraz3d/renderer";
+import { nowyTakt, obrazy3dMozliwe, otoczenieObrazow, poZwolnieniu, zRendererem } from "../obraz3d/renderer";
 import { kopiaKlatki, PamiecObrazow, plotnoDoBloba } from "../obraz3d/pamiec";
 import { KolejkaBezczynnosci, haszKlucza } from "../obraz3d/kolejka";
 import { odciskProjektu } from "../obraz3d/odcisk";
 
-const WERSJA = 10; // 10: rękawice bramkarza zawsze w kolorze innym niż rękaw (łatka 1.4); 9: 9: kołnierze z generatora kołnierzy (#1155: 12 krojów, pasy, lamówka, taśma na karku); 8: układ przodu z ukladPiersi (śliniak nad linią herbu, sponsor ≤ limit rozgrywek, numer z przodu kadr), sponsor rękawa ≤ 8 cm; 7: kołnierz przy szyi (kolnierz3d.ts: wąski ściągacz, V/polo/guzik/stójka); 6: korki (korki3d — cholewka bez palców, podeszwa z kołkami), getry bramkarza podniesione jak u pola; 5: render w pikselach urządzenia (OpcjeStroju3D.piksele), SVG rasteryzowane w docelowym rozmiarze; 2: bramkarz z rękami wzdłuż tułowia; 3: rękawy z osobnej tekstury (naszywki, sponsor, opaska); 4: nowe wzory (prążki, gradient, ton w ton), mankiety, tekstury 768/512
+const WERSJA = 11; // 11: dłuższa nogawka, getry pod nią, nie obok (2.3.0); 10: rękawice bramkarza zawsze w kolorze innym niż rękaw (łatka 1.4); 9: 9: kołnierze z generatora kołnierzy (#1155: 12 krojów, pasy, lamówka, taśma na karku); 8: układ przodu z ukladPiersi (śliniak nad linią herbu, sponsor ≤ limit rozgrywek, numer z przodu kadr), sponsor rękawa ≤ 8 cm; 7: kołnierz przy szyi (kolnierz3d.ts: wąski ściągacz, V/polo/guzik/stójka); 6: korki (korki3d — cholewka bez palców, podeszwa z kołkami), getry bramkarza podniesione jak u pola; 5: render w pikselach urządzenia (OpcjeStroju3D.piksele), SVG rasteryzowane w docelowym rozmiarze; 2: bramkarz z rękami wzdłuż tułowia; 3: rękawy z osobnej tekstury (naszywki, sponsor, opaska); 4: nowe wzory (prążki, gradient, ton w ton), mankiety, tekstury 768/512
 import type { OpcjeStroju3D } from "./wzorStroju";
 import { webgl2Dostepny } from "../sondaWebgl";
 export type { OpcjeStroju3D } from "./wzorStroju";
@@ -60,7 +59,7 @@ function ladujCzesci(): Promise<Model | null> {
       const bin = atob(PILKARZ_GLB); const buf = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
       new GLTFLoader().parse(buf.buffer, "", (g) => { void (async () => { try { // 2.1.23: kroki w osobnych zadaniach — ekran (Album kart) nie stoi na czas przygotowania modelu
         try { przebudujButy(g.scene); } catch { /* dawne buty */ } // korki3d: cholewka bez palców, podeszwa z kołkami (jak w meczu)
-        await nowyTakt(); dopasujKrojStroju(g.scene); await nowyTakt(); przygotujKoszulke(g.scene); await nowyTakt(); // 2.1.11: ten sam krój spodenek co w meczu i scenach (krojStroju); 2.1.18: barki koszulki wygładzone
+        await nowyTakt(); dopasujKrojStroju(g.scene); wydluzNogawki(g.scene); await nowyTakt(); przygotujKoszulke(g.scene); await nowyTakt(); // 2.1.11: ten sam krój spodenek co w meczu i scenach (krojStroju); 2.1.18: barki koszulki wygładzone
         const lista: Czesc[] = []; const kosci: Record<string, THREE.Bone> = {}; g.scene.updateMatrixWorld(true);
         g.scene.traverse((x) => {
           if ((x as THREE.Bone).isBone) kosci[x.name] = x as THREE.Bone;
@@ -68,6 +67,9 @@ function ladujCzesci(): Promise<Model | null> {
           if (m.userData.rodzajKorkow && m.userData.rodzajKorkow !== "FG") return; // miniatura: korki lane
           lista.push({ nazwa: m.userData.rodzajKorkow ? "Korki" : mats[0]?.name ?? "", geo: m.geometry, macierz: m.matrixWorld.clone(), skora: m.isSkinnedMesh ? { szkielet: m.skeleton, bind: m.bindMatrix.clone() } : undefined });
         });
+        // 2.3.0 (pamięć telefonu): manekin nie ma osoby — kształty (morfy) mają tu zawsze wagę 0, a zajmowały 80 MB pamięci JS i ok. 100 MB karty na miniaturze stroju
+        for (const c of lista) { c.geo.morphAttributes = {}; const u = c.geo.userData as Record<string, unknown>; for (const k of Object.keys(u)) if ((u[k] as THREE.BufferGeometry | null)?.isBufferGeometry) (u[k] as THREE.BufferGeometry).morphAttributes = {}; }
+        g.scene.traverse((x) => { const m = x as THREE.Mesh; if (m.isMesh) { m.geometry.morphAttributes = {}; m.morphTargetInfluences = undefined; m.morphTargetDictionary = undefined; } }); (g as { parser?: unknown }).parser = undefined;
         done({ czesci: lista, korzen: g.scene, kosci });
       } catch { done(null); } })(); }, () => done(null));
     } catch { done(null); }
@@ -194,7 +196,7 @@ function zbuduj(renderer: THREE.WebGLRenderer): Silnik | null {
   try {
     renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.05;
     const scena = new THREE.Scene();
-    const pm = new THREE.PMREMGenerator(renderer); scena.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scena.environmentIntensity = 0.45; pm.dispose();
+    scena.environment = otoczenieObrazow(renderer); scena.environmentIntensity = 0.45;
     // światło studyjne: miękki klucz z lewej-góry, wypełnienie z prawej, kontra od tyłu (obrys materiału)
     const sw = (x: number, y: number, z: number, c: number, i: number) => { const l = new THREE.DirectionalLight(c, i); l.position.set(x, y, z); scena.add(l); };
     sw(-1.2, 2.2, 2.0, 0xfff4e6, 2.1); sw(1.6, 1.0, 1.4, 0xdfe8ff, 0.7); sw(0.3, 1.8, -2.2, 0xffffff, 1.3); scena.add(new THREE.HemisphereLight(0xdfe7f2, 0x30343c, 0.55));
@@ -210,7 +212,7 @@ function zbuduj(renderer: THREE.WebGLRenderer): Silnik | null {
 }
 function zwolnij() {
   const s = silnik; silnik = null; if (!s) return;
-  try { s.grupa.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.Material | undefined; m?.dispose(); }); s.tex.dispose(); s.texR.dispose(); s.scena.environment?.dispose(); } catch { /* nic */ }
+  try { s.grupa.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.Material | undefined; m?.dispose(); }); s.tex.dispose(); s.texR.dispose(); s.scena.environment = null; } catch { /* nic */ }
   s.plotno.width = s.plotno.height = 1; s.plotnoR.width = s.plotnoR.height = 1; // pamięć płócien tekstur (do 2048² × 4 B) od razu
 }
 
@@ -222,6 +224,8 @@ function gotoweTekstury(ms: THREE.MeshStandardMaterial[]): Promise<void> {
 }
 const ODCIEN_SKORY = (h: string) => new THREE.Color(h);
 
+/** Getry i buty bliżej spodenek (m). 2.3.0: 20 → 9 cm — brzeg getra (0,506 + 0,09) zostaje 4 cm pod dłuższą nogawką (0,638); wcześniej wystawał obok niej. */
+export const PODNIESIENIE_GETROW = 0.09;
 /** Renderuje komplet (Blob WebP/PNG z przezroczystym tłem) na pożyczonym rendererze. */
 async function renderuj(o: OpcjeStroju3D, renderer: THREE.WebGLRenderer): Promise<HTMLCanvasElement | null> {
   const s = zbuduj(renderer); if (!s) return null;
@@ -256,7 +260,7 @@ async function renderuj(o: OpcjeStroju3D, renderer: THREE.WebGLRenderer): Promis
   const tylko = !!o.tylkoKoszulka;
   const rece = !!p.bramkarz && !o.rozlozoneRece;
   const przywroc = rece ? rekaWzdluzTulowia(model) : () => undefined;
-  const podniesienie = tylko || o.skora ? 0 : 0.2; // getry i korki bliżej spodenek (kompozycja zdjęcia produktowego)
+  const podniesienie = tylko || o.skora ? 0 : PODNIESIENIE_GETROW; // getry i korki bliżej spodenek (kompozycja zdjęcia produktowego)
   for (const c of lista) {
     let mat: THREE.Material | THREE.Material[] | null = null, dy = 0;
     switch (c.nazwa) {
@@ -284,7 +288,7 @@ async function renderuj(o: OpcjeStroju3D, renderer: THREE.WebGLRenderer): Promis
   const W = W0, H = tylko ? Math.round(W0 * 0.8) : Math.round(W0 * 1.5);
   s.renderer.setSize(W, H, false); s.kamera.aspect = W / H;
   // postać (zdjęcie drużyny): kadr jak StrojSvg — górna krawędź barków przy 3% wysokości, szerokość ~ rękawy; komplet: od korków po kołnierz
-  const wys = tylko ? (p.bramkarz && !rece ? 0.95 : 0.76) : o.skora ? 1.2 : 1.5, yC = tylko ? 1.66 - wys * 0.47 : o.skora ? 1.665 - wys * 0.47 : 0.925;
+  const wys = tylko ? (p.bramkarz && !rece ? 0.95 : 0.76) : o.skora ? 1.2 : 1.59, yC = tylko ? 1.66 - wys * 0.47 : o.skora ? 1.665 - wys * 0.47 : 0.875;
   const odl = (wys / 2) / Math.tan((s.kamera.fov / 2) * Math.PI / 180) * (o.skora ? 1 : 1.04);
   const kat = (o.tyl ? Math.PI : 0) + (o.tyl ? -0.2 : o.skora ? 0.12 : 0.2), dyK = o.skora ? 0.02 : 0.12;
   if (o.widok) { // zbliżenie rękawa (podgląd naszywek, sponsora, opaski): kamera od zewnątrz-przodu, cel na środku rękawa

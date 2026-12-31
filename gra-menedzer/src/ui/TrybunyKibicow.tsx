@@ -26,7 +26,6 @@ export function TrybunyKibicow({ s, klub }: { s: StanGry; klub: Klub }) {
           <Text style={st.maly}>Ostatni mecz: {om.dom} — {om.gosc} ({kolejkaTxt(om.sezon, om.kolejka)}) · {NAZWA_KATEGORII[om.kategoria]}</Text>
           <Text style={st.maly}>👥 {liczba(om.widzowie)} widzów{om.gosci ? `, w tym ${liczba(om.gosci)} gości` : ""} · atmosfera {Math.round(om.atmosfera)}/100</Text>
           {om.wsparcie.length ? <Text style={st.maly}>🤝 Wsparcie zgód w sektorze gości: {om.wsparcie.join(", ")}</Text> : null}
-          {om.sojusz?.length ? <Text style={st.maly}>🤝 Mecz sojuszu — także kibice: {om.sojusz.join(", ")}</Text> : null}
           <Text style={[st.maly, { color: om.incydenty ? K.czerwony : K.zielony }]}>{om.incydenty ? `🚨 Zdarzenia na trybunach: ${om.incydenty}${om.kary ? ` · kary i rachunki: ${liczba(om.kary)} zł` : ""}` : "✅ Bez incydentów na trybunach."}</Text>
         </View>
       ) : null}

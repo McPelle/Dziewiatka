@@ -17,6 +17,7 @@ import { wyborSprzetu } from "../../engine/wygladOsoby";
 import { POGODY_360, type Api360, type Cel360, type Getry360, type Komplet360, type Opcje360, type Pogoda360, type Rekaw360, type Tryb360 } from "./typy";
 import { PrzyciskZamknij } from "../ds/zamknij";
 import { wstrzymajObrazy3D } from "../obraz3d/wstrzymanie";
+import { oznaczEkran } from "../stabilnosc/czarnaSkrzynka";
 export type { Api360, Cel360, Komplet360, Opcje360, Rozgrywki360 } from "./typy";
 
 const Scena = leniwy<PropsWidoku360>(() => import("./Widok360").then((m) => m.Widok360Scena));
@@ -171,6 +172,7 @@ export function Stroj360(p0: PropsStroj360) {
 /** Pełnoekranowe okno 360° (modal). */
 export function Okno360({ widoczny, onZamknij, opcje }: { widoczny: boolean; onZamknij: () => void; opcje: Opcje360 }) {
   useEffect(() => (widoczny ? wstrzymajObrazy3D() : undefined), [widoczny]); // miniatury w tle czekają na zamknięcie okna
+  useEffect(() => (widoczny ? oznaczEkran("strój 360°") : undefined), [widoczny]); // 2.3.0: czarna skrzynka wie, gdzie gra się zamknęła
   if (!widoczny) return null;
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onZamknij}>

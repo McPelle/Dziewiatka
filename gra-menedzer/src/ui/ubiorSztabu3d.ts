@@ -8,6 +8,7 @@
 //
 // Jedno miejsce dla scen poza meczem (szatnia, konferencja, zdjęcie drużyny); Mecz3D woła to samo przez hak (patrz raport/README).
 // Materiały i geometrie współdzielone (pamięć podręczna wg koloru) — zero alokacji na klatkę.
+import { lodowka3d, torbaMedyczna3d } from "./three/rzeczyLawki3d";
 import { szafa4k, ubranieSztabu } from "./ubranieOsob"; // plan 9.6: prawdziwe ubrania sztabu
 import * as THREE from "three";
 import type { Klub, StanGry } from "../engine/types";
@@ -101,11 +102,6 @@ function prazekDzianiny(zeberka: number, wys: number): THREE.DataTexture {
   _prazki.set(zeberka, t); return t;
 }
 const box = (x: number, y: number, z: number) => { const k = `${x}|${y}|${z}`; let g = GEO.get(k); if (!g) { g = new THREE.BoxGeometry(x, y, z); GEO.set(k, g); } return g; };
-function teksturaKrzyza(): THREE.Texture {
-  const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d")!;
-  g.fillStyle = "#c62828"; g.fillRect(0, 0, 64, 64); g.fillStyle = "#ffffff"; g.fillRect(26, 12, 12, 40); g.fillRect(12, 26, 40, 12);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
-}
 function teksturaEkranu(): THREE.Texture {
   const c = document.createElement("canvas"); c.width = 96; c.height = 64; const g = c.getContext("2d")!;
   g.fillStyle = "#0f2a1a"; g.fillRect(0, 0, 96, 64); g.strokeStyle = "#7fe0a0"; g.lineWidth = 1.5; g.strokeRect(4, 4, 88, 56); g.beginPath(); g.moveTo(48, 4); g.lineTo(48, 60); g.stroke();
@@ -115,8 +111,7 @@ function teksturaEkranu(): THREE.Texture {
 function przedmiot(rodzaj: UbiorSztabu["akcesoria"][number]): THREE.Object3D | null {
   const g = new THREE.Group(); g.name = `akcesorium-${rodzaj}`;
   if (rodzaj === "torbaMedyczna") {
-    const m = new THREE.Mesh(box(0.34, 0.22, 0.16), mat("torba", () => new THREE.MeshStandardMaterial({ map: teksturaKrzyza(), roughness: 0.7 }))); m.position.y = -0.17; g.add(m);
-    const ucho = new THREE.Mesh(box(0.2, 0.03, 0.03), mat("czarny", () => new THREE.MeshStandardMaterial({ color: 0x151515, roughness: 0.6 }))); ucho.position.y = -0.04; g.add(ucho);
+    g.add(torbaMedyczna3d());
   } else if (rodzaj === "tablet") {
     const ob = new THREE.Mesh(box(0.25, 0.012, 0.17), mat("czarny", () => new THREE.MeshStandardMaterial({ color: 0x151515, roughness: 0.6 }))); g.add(ob);
     const ek = new THREE.Mesh(box(0.23, 0.002, 0.15), mat("ekran", () => new THREE.MeshBasicMaterial({ map: teksturaEkranu() }))); ek.position.y = 0.007; g.add(ek);
@@ -233,7 +228,7 @@ export function lawka3d(wyp: WyposazenieLawki, kolor: string, miejsc = Math.min(
     for (const sx of [-1, 1]) { const bok = new THREE.Mesh(box(0.03, 1.3, 1.0), mDach); bok.position.set(sx * (szer / 2 + 0.15), 1.08, 0.08); g.add(bok); }
   }
   if (wyp.skrzynkaNapojow) {
-    const sk = new THREE.Mesh(box(0.4, 0.26, 0.3), mat("skrzynka", () => new THREE.MeshStandardMaterial({ color: 0x1565c0, roughness: 0.6 }))); sk.position.set(szer / 2 + 0.45, 0.13, 0.3); g.add(sk);
+    const sk = lodowka3d(); sk.position.set(szer / 2 + 0.45, 0, 0.3); g.add(sk);
   }
   return g;
 }

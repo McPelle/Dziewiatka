@@ -21,7 +21,7 @@ import { dobierzStroje } from "../../src/ui/strojeDane";
 import { SCIEZKI } from "../../src/data/sciezki";
 import { stworzWlasnyKlub } from "../../src/engine/wlasnyKlub";
 import { rozpocznijKariere } from "../../src/engine/sezon";
-import { sektorGosci } from "../../src/engine/kibice";
+import { barwyKlubu } from "../../src/data/barwy"; import { sektorGosci } from "../../src/engine/kibice"; import { ekipyWsparcia } from "../../src/engine/kibiceRelacje/wsparcie";
 import { zKompletemSedziow } from "../../src/ui/three/strojSedziego3d";
 
 /** #hala=futsal|plaza: test ścieżki hali (mostFP) na prostym obiekcie testowym — właściwa hala / arena: sesja 3 (stadionFP). */
@@ -47,6 +47,7 @@ let s: any = nowaGra("Zrzuty 3D", sciezkaK);
 if (sciezkaK) { const od = [...s.ligi].reverse().find((l: any) => l.kluby.length), k0 = s.kluby[od.kluby[0]], bk = (q.get("barwy") ?? "7a1fa2-ffd400").split("-").map((x) => `#${x}`) as [string, string];
   klubK = stworzWlasnyKlub(s, { nazwa: q.get("nazwa") ?? `KS Kreator ${k0.miasto}`, skrot: "KRE", miasto: k0.miasto, rokZalozenia: 2026, barwy: bk, stadion: "", pojemnosc: 400, wlasciciel: "stowarzyszenie", budzet: "sredni", zastepujeId: k0.id, dolacz: true, akademia: 1 } as any); rozpocznijKariere(s, klubK);
   if (q.get("poziom")) { const l = s.ligi[+q.get("poziom")! - 1]; od.kluby = od.kluby.filter((x: string) => x !== klubK); l.kluby.push(klubK); s.kluby[klubK].poziom = l.poziom; } }
+if (q.get("sezon")) s.sezon = +q.get("sezon")!; /* ST2: widownia po latach */
 const hala = q.get("hala") as "futsal" | "plaza" | null;
 if (hala) { const z = zrodloProbneFP(hala); (window as any).__mecz = { s };
   createRoot(document.getElementById("root")!).render(<div style={{ position: "absolute", inset: 0 }}>
@@ -59,12 +60,15 @@ let paraK: [string, string] | null = null; if (q.get("kadra")) { const [ka, kb] 
 const liga = s.ligi[Math.max(0, +(q.get("poziom") ?? "1") - 1)]; // #poziom=4 — IV liga (murawa bez podgrzewania)
 const lech = Object.values(s.kluby).find((k: any) => k.nazwa === "Lech Poznań") as any;
 // mecz dwóch drużyn AI (składy z autoSkładu silnika); „mój klub” z innej ligi — jak w laboratorium
-const gosp = (liga === s.ligi[0] ? lech?.id : undefined) ?? liga.kluby[0];
+const gospN = q.get("gosp") ? (Object.values(s.kluby).find((k: any) => k.nazwa === q.get("gosp")) as any)?.id : undefined; /* ?gosp=<nazwa> — inny gospodarz (napisy z krzesełek, stadiony) */ const gosp = gospN ?? (liga === s.ligi[0] ? lech?.id : undefined) ?? liga.kluby[0];
 s.mojKlub = paraK?.[0] ?? klubK ?? s.ligi[1].kluby[0];
 // mecz wzorcowy (scena wzorcowa 26.12): Lech Poznań – Cracovia; #rywal=<nazwa> — inny gość; inna liga — pierwszy mecz gospodarza
 const rywal = Object.values(s.kluby).find((k: any) => k.nazwa === (q.get("rywal") ?? "Cracovia")) as any;
-const para = paraK ?? (klubK ? [klubK, s.ligi.find((l: any) => l.kluby.includes(klubK)).kluby.find((x: string) => x !== klubK)] as [string, string] : null) ?? (gosp === lech?.id && rywal && rywal.id !== gosp ? [gosp, rywal.id] : null) ?? liga.terminarz.flat().find(([d, g]: [string, string]) => d === gosp && g !== PAUZA) ?? liga.terminarz[0][0];
+const para = paraK ?? (klubK ? [klubK, s.ligi.find((l: any) => l.kluby.includes(klubK)).kluby.find((x: string) => x !== klubK)] as [string, string] : null) ?? ((gosp === lech?.id || gospN) && rywal && rywal.id !== gosp ? [gosp, rywal.id] : null) ?? liga.terminarz.flat().find(([d, g]: [string, string]) => d === gosp && g !== PAUZA) ?? liga.terminarz[0][0];
 const m = rozpocznijMeczNaZywo(s, para[0], para[1]);
+if (q.get("graffiti")) m.graffitiSektora = q.get("graffiti")!; // PK35: napis na ścianie sektora gości
+if (q.get("maskotka")) s.kluby[m.dom.klubId].tozsamosc = { ...(s.kluby[m.dom.klubId].tozsamosc ?? {}), maskotka: q.get("maskotka") };
+if (q.get("polewaczka")) m.bezp = { ryzyko: 0, derby: false, widzowie: +(q.get("widzowie") ?? "3000"), poziom: +(q.get("poziom") ?? "1"), polewaczka: true }; // mecz podwyższonego ryzyka bez derbów (kosa)
 const do_ = +(q.get("minuta") ?? "0"); while (m.min < do_ && !m.koniec) krokMinuty(s, m);
 const ster = m.dom.naBoisku.find((id: string) => s.zawodnicy[id]?.poz === "N") ?? m.dom.naBoisku[9];
 sledzZawodnika(m, ster, "zawodnik", true);
@@ -73,10 +77,10 @@ sledzZawodnika(m, ster, "zawodnik", true);
 { const kd = s.kluby[para[0]], kg = s.kluby[para[1]], sg = sektorGosci(s, kd, false); const g = sg.zamkniety ? 0 : Math.min(sg.miejsca, Math.round(sg.miejsca * (0.35 + kg.renoma * 0.5)));
   if (g > 0 && !(q.get("widzowie") === "0")) m.sektorGosci = g; }
 // ?zgoda=1 — mecz zgody (kibice przemieszani w młynie), ?wsparcie=1 — grupy zaprzyjaźnionych klubów w młynie i w sektorze gości
-if (q.get("zgoda")) m.zgodaMecz = true; if (q.get("wsparcie")) m.wsparcie = { dom: [{ nazwa: "A", kolory: ["#1b7a2e", "#ffffff"] }], gosc: [{ nazwa: "B", kolory: ["#f2c200", "#111111"] }] };
+if (q.get("zgoda")) m.zgodaMecz = true; if (q.get("wsparcie")) { const kd = s.kluby[para[0]], kg = s.kluby[para[1]], w = (a: any, b: any) => ekipyWsparcia(s, a, b, kd.miasto, true).map((x) => ({ nazwa: x.klub.nazwa, kolory: barwyKlubu(x.klub.nazwa), osob: x.osob })); m.wsparcie = { dom: w(kd, kg), gosc: w(kg, kd) }; console.log("wsparcie", JSON.stringify(m.wsparcie)); } // prawdziwe zgody tych klubów, jak na derbach
 if (q.get("puchar")) m.puchar = { ...(m.puchar ?? {}), nazwa: q.get("puchar")! } as any; // #puchar=Liga Europy — oprawa UEFA (akredytacje)
 m.kultura ??= { dom: kulturaTrybun(s, s.kluby[m.dom.klubId]), gosc: kulturaTrybun(s, s.kluby[m.gosc.klubId]) }; // jak w grze (MeczNaZywo) — bez tego trybuny bez flag
-(window as any).__mecz = { s, m }; /* po jednej oprawie kadry każdego rodzaju i wędrująca (zrzuty --akcje --czesc k) */ (window as any).__oprawyKadry = () => { const w = new Map<string, any>(); for (const r of ["Niemcy", "Holandia", "Litwa", "Malta", "Szkocja", "Walia", "Czechy", "Dania", "Austria", "Norwegia", "Francja", "Belgia", "Irlandia", "Turcja"]) for (const o of planKadryPolski(2026, r, "gospodarzy", 2)) if (!w.has(o.id.split("|")[1])) w.set(o.id.split("|")[1], o); const kl = s.ligi[0].kluby.map((id: number) => ({ klub: s.kluby[id].nazwa })); w.set("wedrujaca", projektWedrujacej(s, s.kluby[para[0]], 7, kl.slice(1, 5) as never)); return [...w]; }; (window as any).__oprawy = (n: number, wsz = false) => { const l: any[] = []; for (let i = 0; i < n * 6 && l.length < n; i++) for (const p of planOpraw(s, s.kluby[para[0]], s.kluby[para[1]], { derby: "Derby", zgoda: null, gosci: 800, silaD: 0.95, silaG: 0.7, widzowie: +(q.get("poziom") ?? "1") > 5 ? 180 : +(q.get("poziom") ?? "1") > 1 ? 5000 : 30000 } as any)) if (p.sektor === "gospodarzy" && (wsz ? !["szaliki", "flagi_na_kijach", "folie", "kartoniada"].includes(p.o.rodzaj) : p.o.rodzaj === "sektorowka")) l.push(p.o); return l; };
+if (q.get("bezpiro")) (m as any).oprawyPlan = []; /* sama płachta z części „s”, bez dymu z zaplanowanego pokazu */ (window as any).__mecz = { s, m }; /* po jednej oprawie kadry każdego rodzaju i wędrująca (zrzuty --akcje --czesc k) */ (window as any).__oprawyKadry = () => { const w = new Map<string, any>(); for (const r of ["Niemcy", "Holandia", "Litwa", "Malta", "Szkocja", "Walia", "Czechy", "Dania", "Austria", "Norwegia", "Francja", "Belgia", "Irlandia", "Turcja"]) for (const o of planKadryPolski(2026, r, "gospodarzy", 2)) if (!w.has(o.id.split("|")[1])) w.set(o.id.split("|")[1], o); const kl = s.ligi[0].kluby.map((id: number) => ({ klub: s.kluby[id].nazwa })); w.set("wedrujaca", projektWedrujacej(s, s.kluby[para[0]], 7, kl.slice(1, 5) as never)); return [...w]; }; (window as any).__oprawy = (n: number, wsz = false) => { const l: any[] = []; for (let i = 0; i < n * 6 && l.length < n; i++) for (const p of planOpraw(s, s.kluby[para[0]], s.kluby[para[1]], { derby: "Derby", zgoda: null, gosci: 800, silaD: 0.95, silaG: 0.7, widzowie: +(q.get("poziom") ?? "1") > 5 ? 180 : +(q.get("poziom") ?? "1") > 1 ? 5000 : 30000 } as any)) if (p.sektor === "gospodarzy" && (wsz ? !["szaliki", "flagi_na_kijach", "folie", "kartoniada"].includes(p.o.rodzaj) : p.o.rodzaj === "sektorowka")) l.push(p.o); return l; };
 // stroje jak w grze (MeczNaZywo / PowtorkaSkrotu3D): dobór wg uchwały PZPN (bez kolizji barw, bramkarz kontrastuje) + komplet sędziów
 const stroje = zKompletemSedziow(dobierzStroje(s.kluby[para[0]], s.kluby[para[1]], para[0] === s.mojKlub ? "dom" : "gosc"), s.ligi[m.poziom - 1]?.nazwa ?? "", m.poziom, m.puchar?.nazwa);
 createRoot(document.getElementById("root")!).render(

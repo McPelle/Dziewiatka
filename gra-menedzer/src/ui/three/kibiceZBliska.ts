@@ -172,8 +172,8 @@ export class Zapis {
  if (!bezPoz) { g.morphTargetsRelative = true; g.morphAttributes.position = this.dp.map((x) => new THREE.BufferAttribute(x, 3)); g.morphAttributes.normal = this.dn.map((x) => new THREE.BufferAttribute(x, 3)); } g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 3); return g; }
 }
 /** Materiał sztywnych włosów: wagi póz z tej samej tekstury co reszta osoby, ułożenie z macierzy. */
-function materialSztywny(m: THREE.Material, s: { poz: THREE.Matrix4[]; nor: THREE.Matrix3[] }, wagi: THREE.Texture): THREE.Material {
-  const k = klonMaterialu(m), pop = k.onBeforeCompile, kl = k.customProgramCacheKey(); k.onBeforeCompile = (h, r) => { pop.call(k, h, r); h.uniforms.uSztP = { value: s.poz }; h.uniforms.uSztN = { value: s.nor }; h.uniforms.uSztW = { value: wagi };
+export function materialSztywny(m: THREE.Material, s: { poz: THREE.Matrix4[]; nor: THREE.Matrix3[] }, wagi: THREE.Texture): THREE.Material {
+  const k = klonMaterialu(m), pop = m.onBeforeCompile, kl = m.customProgramCacheKey(); /* z oryginału: kopia three nie przenosi programu — włosy traciły pasma, a dane wierzchołków szły jako kolor (plamy) */ k.onBeforeCompile = (h, r) => { pop.call(k, h, r); h.uniforms.uSztP = { value: s.poz }; h.uniforms.uSztN = { value: s.nor }; h.uniforms.uSztW = { value: wagi };
     h.vertexShader = h.vertexShader.replace("#include <common>", `#include <common>\nuniform mat4 uSztP[${POZY}]; uniform mat3 uSztN[${POZY}]; uniform highp sampler2D uSztW;`)
       .replace("#include <morphnormal_vertex>", `{ vec3 n0 = objectNormal; for (int i = 0; i < ${POZY}; i++) objectNormal += texelFetch(uSztW, ivec2(i + 1, gl_InstanceID), 0).r * (uSztN[i] * n0); }`)
       .replace("#include <morphtarget_vertex>", `{ vec4 p0 = vec4(transformed, 1.0); for (int i = 0; i < ${POZY}; i++) transformed += texelFetch(uSztW, ivec2(i + 1, gl_InstanceID), 0).r * (uSztP[i] * p0).xyz; }`); };
@@ -286,6 +286,12 @@ function mankiety(p: Postac): void {
 
 type Gest = [[number, number, number], [number, number, number]]; // kierunek ramienia i przedramienia (układ osoby: x bok, y góra, z przód)
 /** Pozy siedzących modelu z najbliższego planu — każdy wariant osoby inną (null = z klipu: słucha / ręce skrzyżowane). */
+/** 2.4.0: jak widz z bliska dopinguje — każdy wariant inaczej (dotąd wszyscy dwie pięści w górze): obie ręce, jedna pięść, klaskanie przed piersią, ręce szeroko,
+ *  wskazanie na boisko, dłonie przy ustach, telefon nagrywający oprawę, jedna otwarta dłoń. Udziały: MODEL. */
+const UNIESIONE: ({ p?: Gest; l?: Gest } | null)[] = [
+  null, { p: [[-0.3, 0.92, 0.22], [0.06, 1, 0.12]], l: [[0.16, -0.95, 0.12], [-0.05, -0.75, 0.6]] }, { p: [[-0.35, -0.6, 0.62], [0.62, 0.4, 0.66]], l: [[0.35, -0.6, 0.62], [-0.62, 0.4, 0.66]] }, { p: [[-0.78, 0.5, 0.28], [-0.32, 0.92, 0.2]], l: [[0.78, 0.5, 0.28], [0.32, 0.92, 0.2]] },
+  { p: [[-0.15, -0.95, 0.15], [0.1, -0.7, 0.65]], l: [[0.22, 0.3, 0.92], [0.02, 0.38, 0.92]] }, { p: [[-0.55, -0.35, 0.72], [0.55, 0.82, 0.05]], l: [[0.55, -0.35, 0.72], [-0.55, 0.82, 0.05]] }, { p: [[-0.28, -0.35, 0.86], [0.18, 0.85, 0.42]], l: [[0.15, -0.95, 0.15], [-0.1, -0.6, 0.75]] }, { p: [[-0.2, -0.93, 0.2], [0.1, -0.55, 0.8]], l: [[0.42, 0.82, 0.3], [0.2, 0.96, 0.15]] },
+];
 const SIEDZACE: ({ p?: Gest; l?: Gest; tul?: number; rekwizyt?: "telefon" | "kubek" } | null)[] = [
   { p: [[-0.2, -0.85, 0.45], [0.3, 0.3, 0.95]], l: [[0.3, -0.9, 0.35], [-0.05, -0.25, 1]], tul: 0.1, rekwizyt: "telefon" } /* telefon w jednej ręce, druga na udzie */,
   { p: [[-0.2, -0.6, 0.85], [0.2, 0.95, 0.15]], l: [[0.2, -0.65, 0.8], [-0.5, -0.1, 0.8]], tul: 0.26 } /* łokieć na kolanie, broda na dłoni */,
@@ -434,7 +440,7 @@ export function zapiszOsobe(p: Postac, nr: number, /** proporcje widza: o ile wi
   if (zap.wzor) { const sr = (nrP: number) => { let w = 0, r = 0, n = 0; for (const x of zap) if (x.czesc === "Koszulka") { const P = x.z.geo.getAttribute("position"), d = x.z.poza0(nrP); for (let i = 0; i < P.count; i++) if (Math.abs(P.getX(i)) < 0.17 && P.getY(i) > 1.0 && P.getY(i) < 1.42) { r += P.getY(i); w += P.getY(i) + d[i * 3 + 1]; n++; } } return n ? w / n - (r / n) * k : 0; }; zap.wzor.x = sr(0); zap.wzor.y = sr(1); } // wzór koszulki na wysokości z kroju
   { const mia = (n: string, y0: number, y1: number) => { let s = 0; for (const x of zap) if (x.czesc === n) { const P = x.z.geo.getAttribute("position"), d = x.z.ostatniaPoza; for (let i = 0; i < P.count; i++) if (P.getY(i) > y0 && P.getY(i) < y1) s = Math.max(s, Math.abs(P.getX(i) + d[i * 3])); } return s * 2; }; zap.miary = [mia("Skora", 1.81, 1.85), mia("Koszulka", 1.3, 1.46)]; } // szerokość głowy i barków [m] przy wzroście 1,79 — sprawdza test proporcji
   if (widz) { mina(p, nr, 3); ustawPoze(p, "stoi"); for (const x of zap) x.z.poza(k, STOPY, 0, { ...dod(x), glowa: widz.glowa, barki: widz.barki, szyja: widz.szyja, szer: 0.5, wcisnij: wci(x) }); }
-  mina(p, nr, 2); ustawPoze(p, "trzymaSzal"); for (const x of zap) x.z.poza(k, STOPY, 0, widz && { ...dod(x), glowa: widz.glowa, barki: widz.barki, szyja: widz.szyja, szer: 0.5, wcisnij: wci(x) });
+  mina(p, nr, 2); { const g = widz ? UNIESIONE[nr % UNIESIONE.length] : null; if (g) ustawPoze(p, "stoi", g); else ustawPoze(p, "trzymaSzal"); } for (const x of zap) x.z.poza(k, STOPY, 0, widz && { ...dod(x), glowa: widz.glowa, barki: widz.barki, szyja: widz.szyja, szer: 0.5, wcisnij: wci(x) });
   if (widz) { mina(p, nr, 3); ustawPoze(p, "stoi", { p: [[-0.32, 0.88, 0.32], [0.4, 0.86, 0.2]], l: [[0.32, 0.88, 0.32], [-0.4, 0.86, 0.2]] }); for (const x of zap) x.z.poza(k, STOPY, 0, { ...dod(x), glowa: widz.glowa, barki: widz.barki, szyja: widz.szyja, wcisnij: wci(x) }); }
   return zap;
 }
@@ -520,8 +526,8 @@ export function kibiceZBliska(obiekt: THREE.Object3D, rodzic: THREE.Object3D, o:
         const T = w.morfy.image.data as unknown as Float32Array, b = n * (POZY + 1), r = st[1]; T[b] = 1; T[b + 1] = 1 - ws; { const s = mlyn || gosc ? dp.spiew * Math.max(0.35, akt) : dp.spiew * dop * ws, kz = oKl * dp.dlonie; T[b + 2] = ws * (1 - r) * (1 - s); T[b + 3] = ws * (1 - r) * s; T[b + 4] = ws * r * (1 - kz); T[b + 5] = ws * r * kz; }
         // kolory ubrania jak w tłumie: koszulka (kolor instancji) albo kurtka, spodnie i buty z tych samych progów
         const vD = losMiejsca(z.poz[i * 3], z.poz[i * 3 + 2], ind, sty), d4 = fr(ind * 5.9 + vD * 3.1), d2 = fr(vD * 7.13 + ind), ja = (0.9 + 0.2 * d4) * 0.86; // 0,86 — średnie zacienienie tkaniny z shadera tłumu
-        if (w.kurtka) kol.fromBufferAttribute(g.getAttribute("aKurtka") as THREE.BufferAttribute, i); else z.im.getColorAt(i, kol); kol.multiplyScalar(ja).toArray(w.barwy.gora.array, n * 3);
-        w.os.setXYZW(n, ind, vD, (w.kurtka ? 1 : 0) + (mlyn || gosc ? 2 : 0), gosc); const dl = dolKibica(ind, vD, d4, d2), s = dl.spodnie; w.barwy.spodnie.setXYZ(n, s[0] * 1.1, s[1] * 1.1, s[2] * 1.1); w.barwy.buty.setXYZ(n, dl.buty[0], dl.buty[1], dl.buty[2]); }
+        if (w.kurtka) kol.fromBufferAttribute(g.getAttribute("aKurtka") as THREE.BufferAttribute, i); else z.im.getColorAt(i, kol); const kmb = (g.getAttribute("aKurtka") as THREE.BufferAttribute).getX(i) < -0.5; if (kmb) { kol.fromBufferAttribute(g.getAttribute("aKurtka") as THREE.BufferAttribute, i); kol.r += 2; kol.g += 2; kol.b += 2; } /* PK40: kombinezon */ kol.multiplyScalar(ja).toArray(w.barwy.gora.array, n * 3);
+        w.os.setXYZW(n, ind, vD, (w.kurtka ? 1 : 0) + (mlyn || gosc ? 2 : 0), gosc); const dl = dolKibica(ind, vD, d4, d2), s = dl.spodnie; if (kmb) w.barwy.spodnie.setXYZ(n, kol.r, kol.g, kol.b); else w.barwy.spodnie.setXYZ(n, s[0] * 1.1, s[1] * 1.1, s[2] * 1.1); w.barwy.buty.setXYZ(n, dl.buty[0], dl.buty[1], dl.buty[2]); }
       for (const w of warianty) { if (w.n) { w.macierze.needsUpdate = true; w.morfy.needsUpdate = true; w.os.needsUpdate = true; for (const a of Object.values(w.barwy)) a.needsUpdate = true; } for (const c2 of w.czesci) { c2.im.count = w.n; c2.im.visible = w.n > 0; } }
     },
     stan: () => ({ zrodel: zrodla.length, wariantow: warianty.length, trojkaty: warianty.map((w) => w.czesci.map((c) => `${c.im.name.slice(14)}:${(c.im.geometry.index?.count ?? 0) / 3}`).join(" ")), osob, wlosy: [...wlosy], zepsute, miary, bezListy: [...bezListy], promien: +promien.toFixed(1), ...(blad ? { blad } : {}) }),

@@ -2599,7 +2599,7 @@ async function sekcja2111Rytualy() {
     const b = Buffer.from(glb, "base64"), L = b.readUInt32LE(12), js = JSON.parse(b.subarray(20, 20 + L).toString("utf8")), bin = b.subarray(20 + L + 8);
     const czesc: Record<string, [number, number, number][]> = {};
     for (const pr of js.meshes[0].primitives) { const a = js.accessors[pr.attributes.POSITION], bv = js.bufferViews[a.bufferView], st = bv.byteStride ?? 12, off = (bv.byteOffset ?? 0) + (a.byteOffset ?? 0), nm = js.materials[pr.material].name;
-      const l = (czesc[nm] ??= []); for (let i = 0; i < a.count; i++) { const v = { x: bin.readFloatLE(off + i * st), y: bin.readFloatLE(off + i * st + 4), z: bin.readFloatLE(off + i * st + 8) }; if (nm === "Spodenki" && !pr.extras?.kroj2111) KR.krojSpodenekPunkt(v); l.push([v.x, v.y, v.z]); } }
+      const l = (czesc[nm] ??= []); for (let i = 0; i < a.count; i++) { const v = { x: bin.readFloatLE(off + i * st), y: bin.readFloatLE(off + i * st + 4), z: bin.readFloatLE(off + i * st + 8) }; if (nm === "Spodenki") (pr.extras?.kroj2111 ? KR.dluzszaNogawkaPunkt : KR.krojSpodenekPunkt)(v); l.push([v.x, v.y, v.z]); } }
     const sp = czesc.Spodenki, dolY = Math.min(...sp.map((v) => v[1])), hem = sp.filter((v) => v[1] < dolY + 0.012).map((v) => v[1]);
     // ciało pod spodenkami (skóra uda + pas „Lajkry”) w 24 kierunkach wokół osi uda — nigdzie nie przebija nogawki
     let najm = 1;
@@ -5923,7 +5923,8 @@ async function sekcja100HalaSesja3() {
       } finally { Math.random = losy; }
       // flaga: jedna, idempotentne zakończenie; nakładki oprawy TV (sesja 7) i komentarz ją sprawdzają; przedmecz ją zapala i gasi
       const z1 = FL.trwaPrzedmecz(), kon = FL.zacznijPrzedmecz(), z2 = PI.trwaPrzedmecz(); kon(); kon(); const okFl = !z1 && z2 && !FL.trwaPrzedmecz();
-      const nakl = ["src/ui/transmisja/most3d.tsx", "src/ui/realizm/oprawaTV/WarstwaOprawyTV.tsx", "src/ui/transmisja/plansze/WarstwaPlanszTV.tsx", "src/ui/realizm/GrafikaTV.tsx", "src/ui/realizm/OprawaTV.tsx", "src/ui/komentarz3d/NapisyKomentarza.tsx"].filter((f) => !/useTrwaPrzedmecz\(\)/.test(czytaj(f)) || !/mecz3d\/przedmecz\/flaga/.test(czytaj(f)));
+      if (/<Text|setLinie/.test(czytaj("src/ui/komentarz3d/NapisyKomentarza.tsx"))) throw new Error("słowa komentatorów na ekranie"); // 2.3.0: komentatorów tylko słychać
+      const nakl = ["src/ui/transmisja/most3d.tsx", "src/ui/realizm/oprawaTV/WarstwaOprawyTV.tsx", "src/ui/transmisja/plansze/WarstwaPlanszTV.tsx", "src/ui/realizm/GrafikaTV.tsx", "src/ui/realizm/OprawaTV.tsx"].filter((f) => !/useTrwaPrzedmecz\(\)/.test(czytaj(f)) || !/mecz3d\/przedmecz\/flaga/.test(czytaj(f)));
       const bk = (t: string) => t.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`\\])\/\/.*$/gm, "$1");
       const ix = bk(czytaj("src/ui/mecz3d/przedmecz/index.ts")), sz = bk(czytaj("src/ui/mecz3d/przedmecz/szpaler.ts")), m3 = bk(czytaj("src/ui/three/Mecz3D.tsx")), g3 = bk(czytaj("src/ui/mecz3d/MeczGrany3D.tsx")), mz = bk(czytaj("src/ui/MeczNaZywo.tsx"));
       const nowe = ["src/ui/three/realizm3d/losowanie3d.ts", "src/ui/three/realizm3d/powitanieSpikera.ts", "src/ui/hymnPrzedmeczu.ts", "src/ui/mecz3d/przedmecz/flaga.ts", "src/ui/mecz3d/przedmecz/plan.ts"].map((f) => bk(czytaj(f))).join("\n") + ix + sz;

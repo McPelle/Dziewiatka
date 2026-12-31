@@ -17,7 +17,7 @@
 import { ksieguj } from "../ksiegaFinansow/ksiega";
 import { Los } from "../generatorSwiata/los";
 import { nowaOsoba } from "../generatorSwiata/osoby";
-import { RELACJE_KIBICOW } from "../../data/relacjeKibicow";
+import { relacjaKibicow } from "../kibiceRelacje/wsparcie";
 import { obsadaCentralna, szczebelPoziomu, type Szczebel } from "../obsadaSedziowska";
 import { wojKlubu } from "../regiony";
 import { zpnGracza } from "../zpn";
@@ -38,8 +38,8 @@ export interface DelegatMeczu { id: string; imie: string; nazwisko: string; dna:
 
 /** Mecz podwyższonego ryzyka: kosa kibiców (dane relacji kibicowskich). */
 export function meczRyzyka(s: StanGry, domId: string, goscId: string): boolean {
-  const a = s.kluby[domId]?.nazwa, b = s.kluby[goscId]?.nazwa; if (!a || !b) return false;
-  return RELACJE_KIBICOW.some((x) => x.typ === "kosa" && ((x.a === a && x.b === b) || (x.a === b && x.b === a)));
+  const a = s.kluby[domId], b = s.kluby[goscId]; if (!a || !b) return false;
+  return relacjaKibicow(s, a, b) === "kosa";
 }
 
 const PAMIEC = new Map<string, DelegatMeczu>();

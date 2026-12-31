@@ -5,11 +5,13 @@
 //  • wtargnięcie: bieg i wyprowadzenie przez trzech stewardów (intruzT); • armatka wodna za trybuną gości — tylko derby (armatkaT).
 //  • awantura: mała grupa zamaskowanych napiera na kordon przy płocie, w fazie oporu dwóch wchodzi za bandy, pod armatką osłaniają się i cofają.
 // Inny jest tylko wygląd: zwykli ludzie w luźnych ubraniach zamiast stożków, raca z iskrami, strumień wody łukiem, postacie jak zawodnicy.
+import { fontyFlagGotowe, wczytajFontyFlag } from "../../flagaRysunek";
 import * as THREE from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { MeczLive } from "../../../engine/meczNaZywo";
 import type { KontekstOtoczenia } from "../../mecz3d/haki";
 import { dnaTla } from "../../../engine/dna";
-import { osobaTla, postacSwiata } from "../../../engine/budowaGra";
+import { osobaTla, postacMeczu, postacSwiata } from "../../../engine/budowaGra";
 import { dobierzStroje } from "../../strojeDane";
 import { tekstZAliasami } from "../../../data/aliasyNazwKlubow";
 import type { WarunkiOsoby } from "../../ubiorOsob";
@@ -20,8 +22,16 @@ import { zwolnijScene } from "../sprzatanie";
 import { flagaKibicow } from "./flagiKibicow";
 import { racaNaMurawie } from "./sceneria3d";
 import { teksturaKola } from "../zasoby/race";
-import { blyskiSektora, dymSektora, raca as srodekRaca, raceWsrodKibicow, stroboskop, swiecaDymna, wDlonZacisnieta, type SrodekWDloni } from "../srodkiPirotechniczne3d";
-import { zamaskowany } from "../zamaskowani3d";
+import { blyskiSektora, dymSektora, pozaTrzymania, raca as srodekRaca, raceWsrodKibicow, stroboskop, swiecaDymna, wDlonZacisnieta, type SrodekWDloni } from "../srodkiPirotechniczne3d";
+import { kombinezonGrupy, zamaskowany } from "../zamaskowani3d";
+import { zbudujMaskotke, type Maskotka3D } from "../maskotka3d";
+import { MASKOTKI_KLUBOW } from "../../../data/maskotkiKlubow";
+import { strojMeczu } from "../../naszywkiObraz";
+import { derbyMeczu, sponsorzyNaMecz } from "../../mecz3d/realiaMeczu";
+import { malujProjekt, projektZOpcji } from "../wzorStroju";
+import { maskotkaKlubu } from "../../../engine/sklepKibica/rdzen";
+import { lozaVip } from "./lozaVip";
+import { policjaKonna } from "./policjaKonna";
 import { lodPostaci, type DaneMeczu, type LudzieOtoczenia } from "../otoczenieNowejSceny/ludzie";
 
 type Sektor = "gospodarzy" | "gosci";
@@ -56,7 +66,24 @@ function pojazdArmatki(): { obj: THREE.Group; wieza: THREE.Group } {
     if (typeof document !== "undefined") { const c = document.createElement("canvas"); c.width = 512; c.height = 96; const x = c.getContext("2d")!; x.fillStyle = "#ffffff"; x.font = "900 84px Arial"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("POLICJA", 256, 52, 500); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; const n = d(new THREE.PlaneGeometry(2.3, 0.43), new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: 0.4 }), -1.0, 1.72, s * 1.262, [0, s > 0 ? 0 : Math.PI, 0]); n.castShadow = false; } }
   d(new THREE.BoxGeometry(0.34, 0.16, 1.7), blysk, 3.4, 3.06, 0); d(new THREE.CylinderGeometry(0.05, 0.05, 0.5, 8), czar, -3.6, 3.42, 0.8); d(new THREE.SphereGeometry(0.1, 12, 8), blysk, -3.6, 3.7, 0.8);
   const dzialko = (): THREE.Group => { const w = new THREE.Group(), q = (geo: THREE.BufferGeometry, m: THREE.Material, x: number, y: number, r?: number) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, 0); if (r) o.rotation.z = r; w.add(o); }; q(new THREE.CylinderGeometry(0.2, 0.26, 0.24, 18), krata, 0, 0.1); q(new THREE.BoxGeometry(0.4, 0.26, 0.34), krata, 0.05, 0.32); q(new THREE.CylinderGeometry(0.055, 0.085, 1.2, 14), czar, 0.72, 0.36, -Math.PI / 2); q(new THREE.CylinderGeometry(0.075, 0.075, 0.12, 14), felga, 1.3, 0.36, -Math.PI / 2); return w; };
-  const wieza = dzialko(), dr = dzialko(); wieza.position.set(1.5, 3.16, 0.55); dr.position.set(1.5, 3.16, -0.6); dr.rotation.y = 0.15; g.add(wieza, dr); return { obj: g, wieza };
+  // 2.4.0: szczegóły widoczne z boku (Tajfun III: podwozie 6×6, pług, dwa działka na dachu — pl.wikipedia.org/wiki/Tajfun_III, 40ton.net; układ skrytek: MODEL)
+  const szary = L("#aeb5bd", 0.5, 0.3), ciem = L("#2a2e34", 0.6), czerw = new THREE.MeshBasicMaterial({ color: 0xc8201c }), bursz = new THREE.MeshBasicMaterial({ color: 0xffa21a });
+  for (const s of [-1, 1]) {
+    d(new THREE.BoxGeometry(1.32, 1.98, 0.02), ciem, 3.42, 1.86, s * 1.224); d(new THREE.BoxGeometry(1.26, 0.82, 0.03), bialy, 3.42, 1.4, s * 1.23); d(new THREE.BoxGeometry(1.27, 0.34, 0.034), nieb, 3.42, 1.3, s * 1.232); d(new THREE.BoxGeometry(0.2, 0.05, 0.05), czar, 2.98, 1.66, s * 1.26); // drzwi kabiny z ramą i klamką
+    d(new THREE.BoxGeometry(0.62, 0.07, 0.3), ciem, 3.45, 0.98, s * 1.18); // stopień
+    d(new THREE.BoxGeometry(0.12, 0.62, 0.28), czar, 4.52, 2.3, s * 1.62); d(new THREE.BoxGeometry(0.02, 0.54, 0.22), szyba, 4.45, 2.3, s * 1.62); for (const y of [2.02, 2.58]) d(new THREE.CylinderGeometry(0.022, 0.022, 0.44, 6), czar, 4.5, y, s * 1.42, [Math.PI / 2, 0, 0]); // lusterka na ramionach
+    for (const x of [1.45, 0.3, -3.35]) { d(new THREE.BoxGeometry(0.98, 1.0, 0.03), szary, x, 2.5, s * 1.236); for (let i = 0; i < 9; i++) d(new THREE.BoxGeometry(0.96, 0.018, 0.02), ciem, x, 2.06 + i * 0.11, s * 1.256); d(new THREE.BoxGeometry(0.3, 0.045, 0.05), czar, x, 2.02, s * 1.27); } // żaluzje skrytek
+    d(new THREE.CylinderGeometry(0.03, 0.03, 5.7, 8), szary, -1.0, 3.42, s * 1.05, [0, 0, Math.PI / 2]); for (const x of [-3.7, -2.0, -0.3, 1.4]) d(new THREE.CylinderGeometry(0.022, 0.022, 0.26, 6), szary, x, 3.3, s * 1.05); // poręcz dachu
+    d(new THREE.BoxGeometry(0.03, 0.34, 0.3), ciem, 4.945, 0.95, s * 0.92); d(new THREE.CylinderGeometry(0.115, 0.115, 0.05, 16), lampa, 4.975, 1.02, s * 0.92, [0, 0, Math.PI / 2]); d(new THREE.BoxGeometry(0.04, 0.07, 0.2), bursz, 4.975, 0.83, s * 0.92); // światła przednie
+    d(new THREE.BoxGeometry(0.04, 0.34, 0.16), czerw, -4.18, 1.2, s * 1.02); for (const x of [2.0, -0.4, -2.2, -3.9]) d(new THREE.BoxGeometry(0.1, 0.05, 0.03), bursz, x, 1.42, s * 1.262); d(new THREE.CylinderGeometry(0.09, 0.11, 0.12, 14), lampa, 4.2, 3.02, s * 0.75, [0, 0, Math.PI / 2]); // światła tylne, obrysowe, szperacze
+    d(new THREE.BoxGeometry(3.0, 0.5, 0.06), ciem, 0.95, 0.72, s * 1.16); } // osłona między osiami
+  for (let i = 0; i < 6; i++) d(new THREE.BoxGeometry(0.04, 0.035, 0.5), szary, -4.2, 1.3 + i * 0.32, 0.55); for (const q of [0.3, 0.8]) d(new THREE.CylinderGeometry(0.02, 0.02, 2.0, 6), szary, -4.2, 2.2, q); // drabinka z tyłu
+  d(new THREE.CylinderGeometry(0.75, 0.85, 0.1, 20), ciem, 1.5, 3.25, 0); // podest działek
+  // jedna siatka na materiał: cały pojazd to kilkanaście rysowań zamiast kilkuset
+  { const wg = new Map<THREE.Material, THREE.BufferGeometry[]>(), stare = g.children.filter((o): o is THREE.Mesh => (o as THREE.Mesh).isMesh && !((o as THREE.Mesh).material as THREE.MeshStandardMaterial).map); for (const o of stare) { o.updateMatrix(); const q = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()).applyMatrix4(o.matrix); for (const n of Object.keys(q.attributes)) if (n !== "position" && n !== "normal") q.deleteAttribute(n); const l = wg.get(o.material as THREE.Material) ?? []; l.push(q); wg.set(o.material as THREE.Material, l); o.geometry.dispose(); g.remove(o); }
+    for (const [m, l] of wg) { const o = new THREE.Mesh(mergeGeometries(l), m); o.castShadow = true; o.receiveShadow = true; g.add(o); for (const x of l) x.dispose(); } }
+  const cien = new THREE.Mesh(new THREE.PlaneGeometry(11.4, 4.6), new THREE.MeshBasicMaterial({ map: teksturaKola("rgba(0,0,0,0.85)", "rgba(0,0,0,0.6)", "rgba(0,0,0,0)"), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); cien.rotation.x = -Math.PI / 2; cien.position.set(0.3, 0.025, 0); g.add(cien); // cień pod podwoziem — także pod dachem trybuny
+  const wieza = dzialko(), dr = dzialko(); for (const x of [wieza, dr]) x.scale.setScalar(1.35); wieza.position.set(1.5, 3.3, 0.55); dr.position.set(1.5, 3.3, -0.6); dr.rotation.y = 0.15; g.add(wieza, dr); return { obj: g, wieza };
 }
 
 /** Kukła: wypchany worek w barwach rywala, bez twarzy, ze zwisającymi kończynami, zatknięta na kiju. */
@@ -81,11 +108,12 @@ export function akcjeKibicow(k: KontekstOtoczenia, root: THREE.Object3D, d: Dane
 
   // —— pirotechnicy: ultrasi gospodarzy (stali), peleryna, kominiarka z ubioru osoby, raca w górze ——
   const pirotechnicy: { p: Postac; raca: SrodekWDloni; /** co drugi może trzymać świecę dymną albo stroboskop */ inne?: { dym: SrodekWDloni; strob: SrodekWDloni }; trzyma?: SrodekWDloni; x: number; y: number; z: number; bok: boolean }[] = [], ziarno = [...idM].reduce((q, c) => (q * 31 + c.charCodeAt(0)) >>> 0, 7); /** cała grupa w białych kombinezonach: duży młyn, wybrane mecze (z ziarna pary — ten sam mecz zawsze tak samo; MODEL) */
-  const kombinezony = (m.kultura?.dom.pirotechnika ?? 0) > 0.5 && ziarno % 3 === 0 || (globalThis as { __kombinezony?: boolean }).__kombinezony === true; let maskiT = 0, moc = 0, wersjaRac = -1;
+  const kombinezony = (m.kultura?.dom.pirotechnika ?? 0) > 0.5 && ziarno % 3 === 0 /* większa grupa z bliska */ || (globalThis as { __kombinezony?: boolean }).__kombinezony === true; let maskiT = 0, moc = 0, wersjaRac = -1;
+  const kolKomb = kombinezonGrupy(m.kultura?.dom.pirotechnika ?? 0, ziarno) ?? (kombinezony ? "#e9ebec" : undefined); // PK40: wszyscy z racami — z bliska i w tłumie — ubrani tak samo
   // świece dymne: 3 w dłoniach + 3 na betonie przed grupą; stroboskopy: w dłoniach i rozsiane po młynie
-  const BARWA_DYMU = kit("gospodarzy").baza, dym = dymSektora(6, lekki, !!k.noc), blyski = blyskiSektora(lekki ? 24 : 60), wyl = new THREE.Vector3(), wsrod = raceWsrodKibicow(k.stadion, 64); grupa.add(dym.obj, blyski.obj, wsrod.obj); let mocS = 0, dymUst = false, pali0 = false, blyskUst = false, srodkiOst: { dym?: string; stroboskopy?: boolean } | undefined;
+  const BARWA_DYMU = kit("gospodarzy").baza, dym = dymSektora(6, lekki, !!k.noc), blyski = blyskiSektora(lekki ? 24 : 60), wyl = new THREE.Vector3(), wsrod = raceWsrodKibicow(k.stadion, 64, kolKomb); grupa.add(dym.obj, blyski.obj, wsrod.obj); let mocS = 0, dymUst = false, pali0 = false, blyskUst = false, srodkiOst: { dym?: string; stroboskopy?: boolean } | undefined;
   const zbudujPirotechnika = (i: number) => { const os = postacSwiata(s, m.dom.klubId, "ultras", i, { rola: "kibic", kontekst: idM, nr: 100 + i, osoba: `piro-${idM}-${i}` });
-    const p = zamaskowany(os.osoba ?? `piro-${idM}-${i}`, i, ziarno, wOs, { dna: os.dna, budowa: os.budowa, seed: 700 + i, lekka: lekki, ...(kombinezony ? { maska: 4 as const } : {}) }), raca = srodekRaca(i); wDlonZacisnieta(p, 0, raca.obj); const inne = i % 2 ? { dym: swiecaDymna(BARWA_DYMU), strob: stroboskop() } : undefined; if (inne) for (const x of [inne.dym, inne.strob]) { wDlonZacisnieta(p, 0, x.obj); x.obj.visible = false; } p.g.traverse((o) => { o.castShadow = false; }); // cienie rzuca tłum; bez tego każda siatka rysowałaby się trzy razy
+    const p = zamaskowany(os.osoba ?? `piro-${idM}-${i}`, i, ziarno, wOs, { dna: os.dna, budowa: os.budowa, seed: 700 + i, lekka: lekki, ...(kolKomb ? { maska: 4 as const, kombinezon: kolKomb } : {}) }), raca = srodekRaca(i); wDlonZacisnieta(p, 0, raca.obj); const inne = i % 2 ? { dym: swiecaDymna(BARWA_DYMU), strob: stroboskop() } : undefined; if (inne) for (const x of [inne.dym, inne.strob]) { wDlonZacisnieta(p, 0, x.obj); x.obj.visible = false; } p.g.traverse((o) => { o.castShadow = false; }); // cienie rzuca tłum; bez tego każda siatka rysowałaby się trzy razy
     pirotechnicy.push({ p, raca, inne, x: 0, y: 0, z: 0, bok: i % 3 === 1 }); }; // do sceny trafiają tylko na czas akcji
   /** miejsca prawdziwych osób z młyna: zamaskowany stoi dokładnie tam, gdzie kibic (ten sam stopień), a jego figura w tłumie na ten czas znika —
    *  „ci sami ludzie się przebrali”. Zwarta grupa przy skupieniu rac; punkt racy (dym) przeniesiony do dłoni. */
@@ -100,7 +128,7 @@ export function akcjeKibicow(k: KontekstOtoczenia, root: THREE.Object3D, d: Dane
     return kand; };
   const rozstaw = (race: THREE.BufferAttribute) => { const n = pirotechnicy.length, cx = race.getX(0), cz = race.getZ(0), cy = race.getY(0) - 1.6, zaB = Math.abs(cx) > DL / 2, kand = wezMiejsca(n, (x, y, z) => Math.hypot((x - cx) * (zaB ? 1.6 : 0.55), (z - cz) * (zaB ? 0.55 : 1.6), (y - cy) * 1.4));
     const zaj = new Set<number>(); pirotechnicy.forEach((q, i) => { const c = kand[i]; if (c) { q.x = c.x; q.y = c.y - 0.5; q.z = c.z; } else { q.x = cx; q.y = Math.max(1.2, cy); q.z = cz + (i - n / 2) * 0.6; } const wz = Math.abs(q.x) > DL / 2, j = (i * 7 + 3) % race.count; zaj.add(j); race.setXYZ(j, q.x + (q.bok && !wz ? 0.7 : 0), q.y + (q.bok ? 1.75 : 2.25), q.z + (q.bok && wz ? 0.7 : 0)); });
-    wsrod.rozstaw(race, zaj, pirotechnicy, !!srodkiOst?.dym); race.needsUpdate = true; wersjaRac = race.version; };
+    wsrod.rozstaw(race, zaj, pirotechnicy, !!srodkiOst?.dym, kolKomb ? 14 : 0); race.needsUpdate = true; wersjaRac = race.version; };
   /** wyrwane krzesełka pod murem trybuny w czasie zadymy */
   let krzesla: THREE.Group | undefined; const srAw = new THREE.Vector3();
   const rozstawAwanture = (x0: number, sg: number) => { const zM = SZ / 2 + 6, kand = wezMiejsca(pirotechnicy.length, (x, y, z) => (Math.sign(z) !== sg || Math.abs(z) < zM - 1 ? 99 : Math.hypot((x - x0) * 0.6, (Math.abs(z) - zM) * 1.5, (y - 1.4) * 1.5))); srAw.set(0, 0, 0);
@@ -133,43 +161,99 @@ export function akcjeKibicow(k: KontekstOtoczenia, root: THREE.Object3D, d: Dane
     grupa.add(g); grupy.push({ g, do: czas + 30 });
   };
 
+  /** mur pod sektorem gości za bramką (x lica i środek z): prosty odcinek bez przejść; brak na małych obiektach */
+  let mur: { x: number; z: number } | null | undefined;
+  const murGosci = (): { x: number; z: number } | null => { if (mur !== undefined) return mur; mur = null;
+    const siatki: THREE.Mesh[] = []; k.stadion.updateMatrixWorld(true); k.stadion.traverse((o) => { const q = o as THREE.Mesh; if (q.isMesh && !(q as unknown as THREE.InstancedMesh).isInstancedMesh && q.visible && !/plotn|flag|reklam|LED/i.test(q.name)) siatki.push(q); });
+    const r = new THREE.Raycaster(); for (const z of [-SZ / 2 + 12, -SZ / 2 + 14, -SZ / 2 + 17]) { const x = [0.5, 0.95].map((y) => [-4, 0, 4].map((dz) => { r.set(new THREE.Vector3(DL / 2 + 5.2, y, z + dz), new THREE.Vector3(1, 0, 0)); r.far = 12; return r.intersectObjects(siatki, false)[0]?.point.x ?? NaN; })).flat(); if (x.every(Number.isFinite) && Math.max(...x) - Math.min(...x) < 0.25) { mur = { x: Math.min(...x), z }; break; } }
+    return mur; };
+
   // —— transparent wieszany na trybunie sektora ——
-  let transparent: THREE.Mesh | undefined, transT = 0;
-  const zdejmijTransparent = () => { if (!transparent) return; transparent.removeFromParent(); transparent.geometry.dispose(); const tm = transparent.material as THREE.MeshBasicMaterial; tm.map?.dispose(); tm.dispose(); transparent = undefined; };
+  let transparent: THREE.Mesh | undefined, transT = 0, klTr = 0;
+  const zdejmijTransparent = () => { if (!transparent) return; if (trzymaja.length) pozaTrzymania(k.stadion, trzymaja, false); trzymaja = []; transparent.removeFromParent(); transparent.geometry.dispose(); const tm = transparent.material as THREE.MeshBasicMaterial; tm.map?.dispose(); tm.dispose(); transparent = undefined; };
+  if (!fontyFlagGotowe()) void wczytajFontyFlag();
+  /** 2.4.0: płótno z materiału — fałdy między trzymającymi je osobami, zwisające rogi, lekki ruch na wietrze; rozwijane od środka i zwijane */
+  let plotnoW = 30, plotnoH = 3.6, plotnoP: Float32Array | undefined, trzymaja: { x: number; y: number; z: number }[] = [];
+  const falujPlotno = (cz: number) => { if (!transparent || !plotnoP) return; const P = transparent.geometry.getAttribute("position") as THREE.BufferAttribute, roz = Math.min(1, (25 - transT) / 1.8, transT / 1.6), zw = Math.max(0.03, roz * roz * (3 - 2 * roz)), krok = plotnoH > 2 ? 1.5 : 1.05;
+    for (let i = 0; i < P.count; i++) { const x = plotnoP[i * 2], y = plotnoP[i * 2 + 1], u = y / plotnoH + 0.5 /* 0 dół, 1 góra */, mie = Math.abs(Math.sin((x / krok) * Math.PI)) /* 0 przy dłoni, 1 w połowie między dłońmi */, brzeg = Math.max(0, Math.abs(x) / (plotnoW / 2) - 0.93) / 0.07;
+      const fala = Math.sin(x * 1.7 + cz * 1.9) * 0.035 + Math.sin(x * 4.1 - cz * 2.6 + y * 1.5) * 0.02, fald = Math.sin((x / krok) * Math.PI * 1.7 + Math.sin(x * 0.9) * 1.6) * (plotnoH > 2 ? 0.035 : 0.014) * (0.35 + 0.65 * (1 - u));
+      P.setXYZ(i, x * zw, y - (mie * 0.09 * u + brzeg * brzeg * 0.12 * u) * plotnoH * 0.55 - mie * 0.03 * plotnoH * (1 - u), fald + fala * (0.5 + 0.5 * (1 - u)) + mie * 0.06 * plotnoH * (0.3 + 0.7 * (1 - u)) + (1 - zw) * Math.sin(x * 9) * 0.12); }
+    P.needsUpdate = true; transparent.geometry.computeVertexNormals(); };
+  /** napis malowany ręcznie: litery każda trochę inaczej ustawiona, trzy kroje, kolory klubu; tło i układ z ziarna tekstu */
+  const malujTransparent = (g: CanvasRenderingContext2D, tekst: string, sektor: Sektor, W: number, H: number) => { const tt = tekstZAliasami(tekst), zi = [...tt].reduce((q, c) => (q * 33 + c.charCodeAt(0)) >>> 0, 17), los = (i: number) => { const x = Math.sin(i * 57.31 + (zi % 9973)) * 43758.5453; return x - Math.floor(x); }, kol = kit(sektor), jas = (h: string) => { const c = new THREE.Color(h); return c.r * 0.3 + c.g * 0.59 + c.b * 0.11; };
+    const ciemny = jas(kol.baza) < jas(kol.dodatek) ? kol.baza : kol.dodatek, jasny = jas(kol.baza) < jas(kol.dodatek) ? kol.dodatek : kol.baza, odwr = los(1) < 0.3 && jas(ciemny) < 0.25, tlo = odwr ? ciemny : "#f1ede1", farba = odwr ? (jas(jasny) > 0.35 ? jasny : "#f6f3ea") : jas(ciemny) < 0.35 ? ciemny : "#16171a";
+    g.fillStyle = tlo; g.fillRect(0, 0, W, H); for (let i = 0; i < 26; i++) { g.fillStyle = `rgba(60,50,35,${0.015 + los(i + 90) * 0.03})`; g.beginPath(); g.ellipse(los(i + 40) * W, los(i + 60) * H, 20 + los(i) * 90, 8 + los(i + 7) * 30, los(i + 3) * 3, 0, 7); g.fill(); } // zabrudzenia i zacieki
+    const gotowe = fontyFlagGotowe(), kroje = gotowe ? ["'FlagaPedzel', cursive", "'FlagaPedzel', cursive", "900 Arial Narrow"] : ["900 Arial"], kr = Math.floor(los(2) * kroje.length), kroj = (n: number) => (kroje[kr].startsWith("900") ? `900 ${n}px ${kroje[kr].slice(4)}, Arial, sans-serif` : `${n}px ${kroje[kr]}`); let px = Math.round(H * 0.66); g.font = kroj(px); while (g.measureText(tt).width > W * 0.93 && px > 26) { px -= 2; g.font = kroj(px); }
+    g.textAlign = "left"; g.textBaseline = "middle"; g.lineJoin = "round"; let x = (W - g.measureText(tt).width) / 2, i = 0; for (const c of tt) { const w = g.measureText(c).width; g.save(); g.translate(x + w / 2, H * 0.52 + (los(i + 200) - 0.5) * px * 0.1); g.rotate((los(i + 300) - 0.5) * 0.075); const s = 0.95 + los(i + 400) * 0.1; g.scale(s, s); if (!odwr && kol.dodatek !== farba && jas(kol.dodatek) < 0.7) { g.strokeStyle = kol.dodatek; g.lineWidth = px * 0.1; g.strokeText(c, -w / 2, 0); } g.fillStyle = farba; g.globalAlpha = 0.93; g.fillText(c, -w / 2, 0); g.restore(); if (los(i + 500) < 0.12 && c !== " ") { g.fillStyle = farba; g.fillRect(x + w * 0.4, H * 0.52 + px * 0.3, 2.5, 6 + los(i + 600) * H * 0.14); } x += w; i++; } };
+  if (!fontyFlagGotowe()) void wczytajFontyFlag();
   const pokazTransparent = (tekst: string, sektor: Sektor) => {
-    zdejmijTransparent(); const c = document.createElement("canvas"); c.width = 1024; c.height = 128; const g = c.getContext("2d")!;
-    g.fillStyle = "#f4f1e8"; g.fillRect(0, 0, 1024, 128); g.fillStyle = kit(sektor).baza; g.fillRect(0, 0, 1024, 14); g.fillRect(0, 114, 1024, 14);
-    { const tt = tekstZAliasami(tekst); let px = 58; g.font = `bold ${px}px Arial`; while (g.measureText(tt).width > 990 && px > 28) { px -= 2; g.font = `bold ${px}px Arial`; } g.fillStyle = "#111"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(tt, 512, 66, 990); }
+    zdejmijTransparent(); const gosc = sektor === "gosci", mg = gosc ? murGosci() : null; plotnoW = gosc ? 13 : 30; plotnoH = gosc ? 1.7 : 3.2; const c = document.createElement("canvas"); c.width = gosc ? 1408 : 1536; c.height = 172; malujTransparent(c.getContext("2d")!, tekst, sektor, c.width, c.height);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
-    transparent = new THREE.Mesh(new THREE.PlaneGeometry(sektor === "gosci" ? 13 : 30, sektor === "gosci" ? 1.6 : 3.6), new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide, ...(k.noc ? { color: 0xb8b8b8 } : {}) })); transparent.name = "transparentKibicow"; czytelnaZObuStron(transparent.material as THREE.Material);
-    const ob = sektor === "gosci" ? undefined : obrysMlyna(); // gospodarze: w młynie (pierwsze rzędy), przodem do boiska
-    if (sektor === "gosci") transparent.position.set(DL / 2 - 7, 3.0, -SZ / 2 - 5.45); else if (ob) ulozNaTrybunie(transparent, ob, 30, 3.6, DL, SZ, 0.0); else { transparent.position.set(-6, 4.2, -SZ / 2 - 9); transparent.rotation.x = -0.4; }
-    grupa.add(transparent); transT = 25;
+    const geo = new THREE.PlaneGeometry(plotnoW, plotnoH, gosc ? 90 : 150, 8), P = geo.getAttribute("position"); plotnoP = new Float32Array(P.count * 2); for (let i = 0; i < P.count; i++) { plotnoP[i * 2] = P.getX(i); plotnoP[i * 2 + 1] = P.getY(i); }
+    transparent = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map: t, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: k.noc ? 0.2 : 0.42 })); transparent.name = "transparentKibicow"; transparent.frustumCulled = false; czytelnaZObuStron(transparent.material as THREE.Material);
+    const ob = gosc ? undefined : obrysMlyna(); // gospodarze: w młynie (pierwsze rzędy), przodem do boiska
+    if (mg) { transparent.position.set(mg.x + 0.1, 2.72, -SZ / 2 + 7.6); transparent.rotation.y = -Math.PI / 2; } /* goście: przed pierwszym rzędem swojego sektora, górny brzeg w dłoniach */ else if (gosc) transparent.position.set(DL / 2 - 7, 3.0, -SZ / 2 - 5.45); else if (ob) ulozNaTrybunie(transparent, ob, plotnoW, plotnoH, DL, SZ, 0.0); else { transparent.position.set(-6, 4.2, -SZ / 2 - 9); transparent.rotation.x = -0.4; }
+    grupa.add(transparent); transT = 25; falujPlotno(czas); transparent.updateMatrixWorld(true);
+    // osoby tuż za górnym brzegiem trzymają płótno w wyciągniętych rękach
+    { const odw = transparent.matrixWorld.clone().invert(), q = new THREE.Vector3(), M4 = new THREE.Matrix4(), l: { x: number; y: number; z: number }[] = []; k.stadion.traverse((o) => { const im = o as THREE.InstancedMesh; if (!im.isInstancedMesh || !im.name.startsWith("kibice:")) return; for (let i = 0; i < im.instanceMatrix.count; i++) { im.getMatrixAt(i, M4); q.setFromMatrixPosition(M4); const s = { x: q.x, y: q.y, z: q.z }; q.applyMatrix4(odw); if (Math.abs(q.x) < plotnoW / 2 && q.z < 0.3 && q.z > -1.9 && Math.abs(q.y - (gosc ? -0.5 : plotnoH / 2)) < 0.9) l.push(s); } }); trzymaja = l; if (l.length) pozaTrzymania(k.stadion, l, true); }
   };
 
-  // —— armatka wodna: tylko mecze podwyższonego ryzyka; użyta przy poważnej zadymie ——
-  let armatka: THREE.Group | undefined, wieza: THREE.Group | undefined, strumien: THREE.Group | undefined, armatkaT = 0, naAkcje = false;
-  const zbudujArmatke = () => { if (!derby || pusto || widzowie <= 0) return;
+  // —— armatka wodna: mecze podwyższonego ryzyka (derby, kosa kibiców) — stoi w gotowości od początku; użyta przy poważnej zadymie ——
+  let armatka: THREE.Group | undefined, wieza: THREE.Group | undefined, strumien: THREE.Group | undefined, armatkaT = 0, wSrodku: { x: number; z: number; ry: number } | undefined, naZewn: { x: number; z: number; ry: number } | undefined, jestWSrodku: boolean | undefined;
+  const ustawPojazd = (wSr: boolean) => { if (!armatka || !naZewn || !wSrodku || jestWSrodku === wSr) return; jestWSrodku = wSr; const q = wSr ? wSrodku : naZewn; armatka.position.set(q.x, 0, q.z); armatka.rotation.y = q.ry; };
+  const zbudujArmatke = () => { if (!(m.bezp?.polewaczka ?? derby) || pusto || widzowie <= 0) return;
     armatka = new THREE.Group(); armatka.name = "armatkaWodna"; const pz = pojazdArmatki(); armatka.add(pz.obj); wieza = pz.wieza;
     strumien = strumienWody(); strumien.visible = false; wieza.add(strumien);
     armatka.position.set(DL / 2 + 12, 0, -SZ / 2 - 17); armatka.rotation.y = Math.PI * 0.85; grupa.add(armatka);
-    // duży stadion: dawne miejsce wypada wewnątrz trybuny (w starej scenie armatki nie było tam widać) — wjeżdża pasem technicznym do narożnika, na czas akcji
+    // duży stadion: dawne miejsce wypada wewnątrz trybuny (w starej scenie armatki nie było tam widać) — stoi w pasie technicznym przy narożniku
     const P = armatka.position, ob = (k.stadion.userData.obrysy as { min: THREE.Vector3; max: THREE.Vector3 }[] | undefined) ?? [];
-    naAkcje = ob.length >= 4 || ob.some((b) => P.x > b.min.x - 3 && P.x < b.max.x + 3 && P.z > b.min.z - 3 && P.z < b.max.z + 3); // cztery trybuny — narożnik zabudowany
-    if (naAkcje) { P.set(DL / 2 + 5.4, 0, -SZ / 2 + 8.5); armatka.rotation.y = Math.PI / 2; /* za linią końcową, przodem do narożnika */ armatka.visible = false; } };
+    if (ob.length < 4 && !ob.some((b) => P.x > b.min.x - 3 && P.x < b.max.x + 3 && P.z > b.min.z - 3 && P.z < b.max.z + 3)) return;
+    // zabudowany narożnik: miejsce na płycie na czas zamieszek — za chorągiewką, przodem do sektora gości; obrys auta nie może przecinać muru, band ani schodów
+    const siatki: THREE.Mesh[] = [], okolica = new THREE.Box3(new THREE.Vector3(DL / 2 - 6, 0.2, -SZ / 2 - 14), new THREE.Vector3(DL / 2 + 14, 3, -SZ / 2 + 12)), bx = new THREE.Box3(); let kor: THREE.Object3D = k.stadion; while (kor.parent) kor = kor.parent; kor.updateMatrixWorld(true);
+    kor.traverse((o) => { const q = o as THREE.Mesh; if (!q.isMesh || (q as unknown as THREE.InstancedMesh).isInstancedMesh || (q as unknown as THREE.SkinnedMesh).isSkinnedMesh || !q.visible) return; for (let w: THREE.Object3D | null = q; w; w = w.parent) if (w === armatka) return; if (bx.setFromObject(q).intersectsBox(okolica)) siatki.push(q); });
+    const r = new THREE.Raycaster(), A = new THREE.Vector3(), B = new THREE.Vector3(), rog = (x: number, z: number, o: number, u: number, v: number, y: number, cel: THREE.Vector3) => cel.set(x + Math.cos(o) * u + Math.sin(o) * v, y, z - Math.sin(o) * u + Math.cos(o) * v);
+    const wolne = (x: number, z: number, o: number) => [0.6, 1.8].every((y) => ([[-4.4, -1.4, 5.1, -1.4], [-4.4, 1.4, 5.1, 1.4], [-4.4, -1.4, 5.1, 1.4], [-4.4, 1.4, 5.1, -1.4], [5.1, -1.4, 5.1, 1.4], [-4.4, 1.4, -4.4, -1.4]] as const).every(([u, v, u2, v2]) => [0, 1].every((q) => { rog(x, z, o, q ? u2 : u, q ? v2 : v, y, A); rog(x, z, o, q ? u : u2, q ? v : v2, y, B); r.far = A.distanceTo(B); r.set(A, B.sub(A).normalize()); return !r.intersectObjects(siatki, false).length; })));
+    for (const [dx, dz, o] of [[3.2, -3.2, 0.75], [3.8, -1, 0.5], [4.4, -1, 0.5], [2.6, -2.6, 0.75], [4, -4, 0.75], [-1, -4.2, 1]] as const) if (wolne(DL / 2 + dx, -SZ / 2 + dz, o * Math.PI)) { wSrodku = { x: DL / 2 + dx, z: -SZ / 2 + dz, ry: o * Math.PI }; break; }
+    // na co dzień stoi na zewnątrz, za trybuną gości; na płytę wjeżdża dopiero przy zamieszkach (pod stadion „zajeżdża Tajfun”: dziennikbaltycki.pl, derby Trójmiasta;
+    // użyta poza obiektem: rzeszow-news.pl, derby Rzeszowa; na murawie III ligi: tvp.info/92349009 — sprawdzone 31.12.2026)
+    wSrodku ??= { x: DL / 2 + 5.4, z: -SZ / 2 + 8.5, ry: Math.PI / 2 }; naZewn = { x: Math.max(DL / 2 + 12, ...ob.map((b) => b.max.x)) + 7, z: -SZ / 2 + 4, ry: Math.PI / 2 }; ustawPojazd(false); }; // brak miejsca: czeka za bramą, wjeżdża na czas akcji
+
+  // —— policja konna: na zewnątrz, obok miejsca armatki wodnej ——
+  const obK = (k.stadion.userData.obrysy as { min: THREE.Vector3; max: THREE.Vector3 }[] | undefined) ?? [], konni = !pusto && widzowie > 0 && d.otoP.konni ? policjaKonna({ s, klubId: m.dom.klubId, ile: d.otoP.konni, wOs, miejsce: { x: Math.max(DL / 2 + 12, ...obK.map((b) => b.max.x)) + 14, z: -SZ / 2 + 4 } }) : null; if (konni) grupa.add(konni.g);
+
+  const vip = !pusto && widzowie > 0 && d.kd.poziom <= 6 ? lozaVip({ s, klubId: m.dom.klubId, stadion: k.stadion, wOs, lekki }) : null; if (vip) grupa.add(vip.g);
+  // —— MAS1: maskotka gospodarzy (tylko klub, który ją ma: sklep kibica albo tożsamość klubu) przy linii od strony trybuny, nigdy na polu gry; cieszy się z goli swoich ——
+  let maskotka: Maskotka3D | null = null, golM = m.gd;
+  // wybór gracza w sklepie kibica → prawdziwa maskotka klubu (data/maskotkiKlubow) → tożsamość klubu założonego przez gracza
+  const zbudujMaskotkeKlubu = () => { const wz = MASKOTKI_KLUBOW[d.kd.nazwa], moja = s.mojKlub === m.dom.klubId ? s.sklepKibica?.maskotka : undefined, nazwa = moja ? `${moja.zwierze} ${moja.imie}` : wz?.nazwa ?? (s.mojKlub === m.dom.klubId ? maskotkaKlubu(s) : null) ?? d.kd.tozsamosc?.maskotka; if (!nazwa) return;
+    const dna = postacMeczu(s, m.dom.klubId, "maskotka", 0).dna, kl = stroje?.dom.pole, b: [string, string] = [kl?.baza ?? domKit.baza, kl?.dodatek ?? domKit.dodatek], ziarno = [...`${m.dom.klubId}|${nazwa}`].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+    const c = typeof document === "undefined" ? null : document.createElement("canvas"), t = c && new THREE.CanvasTexture(c); if (c && t) { c.width = 1024; c.height = 512; const g = c.getContext("2d"); if (g) { g.fillStyle = b[0]; g.fillRect(0, 0, 1024, 512); } t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+      // koszulka z tego meczu: krój, herb, sponsorzy i duży numer na plecach (12 — „dwunasty zawodnik”: MODEL)
+      void (async () => { try { const sm = strojMeczu(s, m as never, m.dom.klubId, { uSiebie: true, data: k.data, derby: derbyMeczu(s, m) }), p = projektZOpcji({ baza: b[0], dodatek: b[1], wzor: (kl?.wzorSvg ?? kl?.wzor ?? "jednolity") as string, spodenki: kl?.spodenki, kolnierz: kl?.kolnierz, herb: sm.herb ?? d.herbDom ?? null, sponsorzy: sponsorzyNaMecz(s, m, 0, sm), numer: 12 }), z = await malujProjekt(p, 512, undefined, { staly: true }); g?.drawImage(z, 0, 0, 1024, 512, 0, 0, 1024, 512); z.width = z.height = 1; t.needsUpdate = true; } catch { /* zostaje gładka koszulka w barwach */ } })(); }
+    maskotka = zbudujMaskotke(nazwa, b, { energia: 8 + (dna % 11), humor: 6 + ((dna >>> 5) % 13), ultra: !lekki, ziarno, ...(wz && !moja ? { cechy: wz.cechy, kolory: wz } : {}), ...(t ? { koszulka: { tekstura: t } } : {}), spodenki: kl?.spodenki }); maskotka.g.position.set(-(DL / 2 - 12), 0, SZ / 2 + 2.3); maskotka.g.rotation.y = 0; grupa.add(maskotka.g); };
+
+  // —— PK35: napis sprayem na ścianie sektora gości, namalowany przed meczem derbowym albo podwyższonego ryzyka ——
+  const zbudujGraffiti = () => { const tekst = m.graffitiSektora; if (!tekst || pusto) return;
+    const traf = murGosci();
+    if (!traf) return; const c = document.createElement("canvas"); c.width = 1280; c.height = 180; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+    const maluj = () => { const g = c.getContext("2d")!, los = (i: number) => { const x = Math.sin(i * 71.3 + ziarno % 977) * 43758.5453; return x - Math.floor(x); }; g.clearRect(0, 0, 1280, 180); let px = 128; const font = () => { g.font = `${px}px ${fontyFlagGotowe() ? "'FlagaPedzel', cursive" : "Arial"}`; }; font(); while (g.measureText(tekst).width > 1200 && px > 40) { px -= 4; font(); }
+      g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round"; const kol = kit("gospodarzy"); g.save(); g.translate(640, 76); g.rotate((los(1) - 0.5) * 0.03); g.shadowColor = kol.baza; g.shadowBlur = 14; g.lineWidth = 20; g.strokeStyle = kol.baza; g.strokeText(tekst, 0, 0); g.shadowBlur = 0; g.lineWidth = 5; g.strokeStyle = "#141414"; g.strokeText(tekst, 0, 0); g.fillStyle = kol.dodatek; g.fillText(tekst, 0, 0); g.restore();
+      const w = g.measureText(tekst).width; g.fillStyle = kol.baza; for (let i = 0; i < 14; i++) { const x = 640 - w / 2 + los(i + 5) * w, h = 12 + los(i + 30) * 34; g.fillRect(x, 76 + px * 0.42, 2.5 + los(i + 60) * 2.5, h); } t.needsUpdate = true; }; // zacieki farby
+    maluj(); if (!fontyFlagGotowe()) void wczytajFontyFlag().then(maluj);
+    const o = new THREE.Mesh(new THREE.PlaneGeometry(9.2, 1.29), new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: 0.95, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: k.noc ? 0.12 : 0.3, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); o.name = "graffitiSektora"; o.position.set(traf.x - 0.03, 0.8, traf.z); o.rotation.y = -Math.PI / 2; grupa.add(o); };
 
   // —— wtargnięcie kibica na murawę: biegnie, stewardzi gonią i wyprowadzają ——
   let intruz: Postac | undefined, intruzT = 0, ostInc = (m.incydenty ?? []).length; const cel = new THREE.Vector3(), z0 = new THREE.Vector3();
   const barwyDom = [kit("gospodarzy").baza, kit("gospodarzy").dodatek] as [string, string];
   const zbudujIntruza = () => { intruz = postacOsoby("kibic", `intruz-${idM}`, { ...wOs, barwy: barwyDom }, { dna: dnaTla("kibic", idM, 999), budowa: osobaTla("kibic", idM, 999).budowa, seed: 777, ...ogl } as never, false); intruz.g.name = "intruz"; };
 
-  const kroki = pusto || k.powtorkaAkcji ? [] : [zbudujArmatke, zbudujIntruza, ...Array.from({ length: lekki ? 4 : kombinezony ? 16 : 8 }, (_, i) => () => zbudujPirotechnika(i))].map((f) => () => { try { f(); } catch { /* bez tej osoby — mecz trwa */ } });
+  const kroki = pusto || k.powtorkaAkcji ? [] : [zbudujArmatke, zbudujGraffiti, zbudujIntruza, ...(konni?.kroki ?? []), zbudujMaskotkeKlubu, ...(vip?.kroki ?? []), ...Array.from({ length: lekki ? 4 : kombinezony ? 16 : 8 }, (_, i) => () => zbudujPirotechnika(i))].map((f) => () => { try { f(); } catch { /* bez tej osoby — mecz trwa */ } });
   return {
     kroki,
     klatka({ dt, m: mL, kam, kamera, ludzie, raceT, raceZa, race, srodki }) {
-      czas += dt; zapalRace = 0;
+      czas += dt; zapalRace = 0; konni?.klatka(dt, kam, kamera); vip?.klatka(dt, kam, kamera); if (maskotka) { maskotka.aktualizuj(dt, mL.gd > golM); golM = mL.gd; }
       const tr = mL.transparentTeraz; if (tr && tr.tekst + tr.min !== ostTrans) { ostTrans = tr.tekst + tr.min; if (!pusto) pokazTransparent(tr.tekst, tr.sektor); }
-      if (transparent) { transT -= dt; if (transT <= 0) zdejmijTransparent(); }
+      if (transparent) { transT -= dt; if (transT <= 0) zdejmijTransparent(); else if (++klTr % 2 === 0 || transT > 22.5 || transT < 2) falujPlotno(czas); }
       const wz = mL.wizualTeraz; if (wz && wz.typ + wz.min !== ostWiz) { ostWiz = wz.typ + wz.min; if (!pusto) try { pokazWizual(wz.typ, wz.sektor, mL); } catch { /* — */ } }
       for (const e of efekty) { e.t += dt;
         if (e.typ === "dron") e.obj.position.set(Math.sin(e.t * 0.4) * 18, 9 + Math.sin(e.t * 2) * 0.3, Math.cos(e.t * 0.3) * 10);
@@ -186,7 +270,7 @@ export function akcjeKibicow(k: KontekstOtoczenia, root: THREE.Object3D, d: Dane
         if (armatka && !inc.opanowany && inc.typ === "bojka") armatkaT = 7; }
       if (intruz && intruzT > 0) { intruzT -= dt; cel.set(Math.sin(czas * 0.8) * 8, 0, Math.cos(czas * 0.6) * 6); const g = intruz.g; z0.copy(g.position); g.position.lerp(cel, Math.min(1, dt * 0.9)); g.rotation.y = Math.atan2(cel.x - z0.x, cel.z - z0.z); animuj(intruz, 6, dt); lodPostaci(intruz, kam, kamera); ludzie.gonitwa(g.position, dt);
         if (intruzT <= 0) { g.removeFromParent(); ludzie.gonitwa(null, dt); } }
-      if (strumien && wieza) { armatkaT = Math.max(0, armatkaT - dt); if (naAkcje) armatka!.visible = armatkaT > 0 || !!(z?.armatka && !z.koniec); strumien.visible = armatkaT > 0; if (armatkaT > 0) { strumien.scale.set(1, 0.9 + Math.abs(Math.sin(czas * 31)) * 0.2, 1); if (awanturaT > 0 && armatka) { armatka.updateMatrixWorld(true); wieza.getWorldPosition(z0); const od = Math.hypot(srAw.x - z0.x, srAw.z - z0.z); wieza.rotation.y = Math.atan2(-(srAw.z - z0.z), srAw.x - z0.x) - armatka.rotation.y + Math.sin(czas * 1.5) * 0.09; strumien.scale.x = Math.min(1.9, od / 15); } else wieza.rotation.y = Math.sin(czas * 1.5) * 0.3; } }
+      if (strumien && wieza) { armatkaT = Math.max(0, armatkaT - dt); ustawPojazd(armatkaT > 0 || !!(z?.armatka && !z.koniec && ["policja", "opor", "wycofanie"].includes(z.faza))); strumien.visible = armatkaT > 0; if (armatkaT > 0) { strumien.scale.set(1, 0.9 + Math.abs(Math.sin(czas * 31)) * 0.2, 1); if (awanturaT > 0 && armatka) { armatka.updateMatrixWorld(true); wieza.getWorldPosition(z0); const od = Math.hypot(srAw.x - z0.x, srAw.z - z0.z); wieza.rotation.y = Math.atan2(-(srAw.z - z0.z), srAw.x - z0.x) - armatka.rotation.y + Math.sin(czas * 1.5) * 0.09; strumien.scale.x = Math.min(1.9, od / 15); } else wieza.rotation.y = Math.sin(czas * 1.5) * 0.3; } }
       // zamaskowani: stoją gotowi przed racami, potem race, po zgaśnięciu 4 s i wracają do zwykłych ubrań (znikają pod płótnem / w tłumie)
       const pali = raceT > 0 && raceZa <= 0; if (race && (pali || raceZa > 0 || zapalRace > 0)) maskiT = 4; else maskiT = Math.max(0, maskiT - dt); moc += ((pali ? 1 : 0) - moc) * Math.min(1, dt * (pali ? 3 : 1.2));
       srodkiOst = srodki; const z2 = mL.zadyma, bije = !!z2 && !z2.koniec && ["przepychanki", "starcie", "stewardzi", "policja", "opor", "wycofanie"].includes(z2.faza), maski = maskiT > 0 && !!race && !bije; if (maski && (race!.version !== wersjaRac || (srodki?.dym && !wsrod.dymiace.length && !pali0))) { pali0 = !!srodki?.dym; dymUst = false; rozstaw(race!); } else if (!maski && !bije && zdjeci.length) { oddajMiejsca(); wersjaRac = -1; }

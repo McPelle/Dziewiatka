@@ -37,8 +37,7 @@ export function profilKibicowMeczu(s: StanGry, domId: string, goscId: string): P
     wspolnyDoping: zgoda || sojusz, mieszaneSektory: true,
   });
   const ga = nazwaGrupyNaFlage(kd.nazwa), gb = nazwaGrupyNaFlage(kg.nazwa);
-  p.transparent = sojusz && rel.sojusz!.length >= 3 ? rel.sojusz!.join(" • ")
-    : ga && gb ? `${ga} & ${gb}` : `${kd.nazwa} & ${kg.nazwa} — ${zgoda ? "zgoda" : "układ"}`;
+  p.transparent = ga && gb ? `${ga} & ${gb}` : `${kd.nazwa} & ${kg.nazwa} — ${zgoda ? "zgoda" : "układ"}`;
   return p;
 }
 

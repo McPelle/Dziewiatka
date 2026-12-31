@@ -6,3 +6,4 @@ export { relacjaKlubow, relacjaZNajblizszym, relacjaDanych, sojuszPary, relacjeK
 export { zapewnijKibiceRelacji, mnoznikRecydywy, zapiszKareKibicow } from "./stan";
 export { profilKibicowMeczu, sluzbyMeczu, wiadomosciPrzedMeczem, poMeczuKibicow, gwizdyZaTransfer, TRANSPARENTY_TRANSFER } from "./mecz";
 export { reakcjaNaTransfer } from "./transfer";
+export { ekipyWsparcia, wsparcieMeczu, opisWsparcia, flagiZgodNaMecz, relacjeNazw, przyjazny, przyjacielObu, relacjaKibicow, type EkipaWsparcia } from "./wsparcie";

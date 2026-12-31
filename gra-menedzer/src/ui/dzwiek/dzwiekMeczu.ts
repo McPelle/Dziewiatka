@@ -13,7 +13,7 @@ import { skalaTlumu } from "./tlum";
 import { ustawPoglosObiektu } from "../glosy/stan";
 import { wykonajZlecenie, type DoWorkera, type Wynik, type ZWorkera, type Zlecenie } from "./zlecenia";
 import { KOD_WORKERA } from "./workerKod";
-import { PRZYSPIEWKI } from "../../data/przyspiewki";
+import { daneDopingu } from "../../engine/generatorKibicow/doping";
 import { doGlosu } from "../../engine/przyspiewki";
 import type { HakPrzestrzeni, PozycjaZdarzenia } from "./przestrzen/hak";
 import { reakcjaNaAkcje, type KontekstReakcji, type RodzajAkcji } from "./przestrzen/reakcje";
@@ -315,7 +315,7 @@ class DzwiekMeczu {
   }
   /** Co druga przyśpiewka — krótki fragment prawdziwej przyśpiewki klubu (data/przyspiewki), bez wulgaryzmów. */
   private fragmentPrzyspiewki(): string | undefined {
-    const l = (PRZYSPIEWKI[this.gospodarz]?.przyspiewki ?? []).filter((x) => x.typ !== "rywal");
+    const l = (daneDopingu(this.gospodarz)?.przyspiewki ?? []).filter((x) => x.typ !== "rywal");
     const n = this.licz.doping ?? 0; if (!l.length || n % 2 === 0) return undefined;
     const kand = l.map((x) => x.tekst.split(/(?<=[!.?])\s+/)[0].replace(/[„”"]/g, "")).filter((t) => t.length >= 6 && t.length <= 48 && doGlosu(t) === t);
     return kand.length ? kand[(n >> 1) % kand.length] : undefined;

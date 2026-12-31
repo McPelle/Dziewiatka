@@ -1,6 +1,7 @@
 // Kluby w epoce: wykrywanie zmian (nowe kluby, upadki, reaktywacje, fuzje, wyjścia z piramidy), tożsamość nowych klubów,
 // sponsorzy tytularni w nazwach i zmiany nazw klubów powstałych w trakcie gry (UKS → KS po dorośnięciu do seniorskiej piłki).
 // Nazw klubów z danych gry (prawdziwych) NIE zmieniamy — od nich zależą herby, barwy, derby, regiony.
+import { zmianaNazwyRelacji } from "../kibiceRelacje/siec";
 import { barwyKlubu } from "../../data/barwy";
 import { PRZYDOMKI } from "../../data/przydomki";
 import { Los } from "../generatorSwiata/los";
@@ -53,7 +54,7 @@ function zmienNazwe(s: StanGry, k: Klub, nowa: string) {
   if (k.tozsamosc?.przydomek && PRZYDOMKI[stara] === k.tozsamosc.przydomek) delete PRZYDOMKI[stara];
   k.barwyWlasne ??= barwyKlubu(stara); // barwy zostają (zmienia się tylko nazwa)
   k.herbProjekt ??= { mono: monogramKlubu(stara), rokNaWstedze: true };
-  k.nazwa = nowa; k.skrot = skrotKlubu(nowa);
+  k.nazwa = nowa; zmianaNazwyRelacji(s, stara, nowa); k.skrot = skrotKlubu(nowa);
   // historia zawodników: bieżący etap kariery pod nową nazwą (stare etapy zostają pod dawną nazwą — jak w realnych kronikach)
   for (const zid of k.zawodnicy) { const z = s.zawodnicy[zid]; const w = z?.kariera?.find((x) => x.do === null && x.klub === stara); if (w) w.klub = nowa; }
   rejestrujKlub(k);

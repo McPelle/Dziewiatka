@@ -8,7 +8,7 @@ import { dopKlubu, narzKlubu, zKlubem, imieINazwisko, bierOsoby } from "./odmian
 import { nowyZawodnik, KADRA, tabelaLigi, silaKlubu } from "./swiat";
 import { mediaRegionu } from "./region";
 import { karaLicencyjnaSztabu } from "./sztab";
-import { RELACJE_KIBICOW } from "../data/relacjeKibicow";
+import { relacjaKibicow } from "./kibiceRelacje/wsparcie";
 import { NARODOWOSCI } from "../data/narodowosci";
 import { zpnGracza } from "./zpn";
 import { typLigi } from "./regulyZpn";
@@ -160,7 +160,7 @@ export function tydzienRealiow2(s: StanGry, r: number, n: number): string[] {
   const nast = liga?.terminarz[s.kolejka + 1]?.find(([a, b]) => a === k.id || b === k.id);
   if (nast && k.poziom <= 5) {
     const ryw = s.kluby[nast[0] === k.id ? nast[1] : nast[0]];
-    const kosa = ryw && RELACJE_KIBICOW.some((x) => x.typ === "kosa" && ((x.a === k.nazwa && x.b === ryw.nazwa) || (x.b === k.nazwa && x.a === ryw.nazwa)));
+    const kosa = ryw && relacjaKibicow(s, k, ryw) === "kosa";
     if (kosa && szansa(0.35)) out.push(`🚓 Mecz podwyższonego ryzyka ${zKlubem(ryw.nazwa)}: decyzją wojewody (na wniosek policji) kibice gości nie zostaną wpuszczeni — sektor gości zamknięty.`);
   }
   // #31 Bojkot dopingu po fatalnej serii.
