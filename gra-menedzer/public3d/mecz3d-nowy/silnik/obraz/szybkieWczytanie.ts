@@ -40,8 +40,9 @@ interface Chudy { r: Rzadki; D: Tab | null; T: new (n: number) => Tab; ile: numb
 const CHUDE = new WeakMap<object, Chudy>(), KOLEJKA = new Set<THREE.BufferAttribute>(), PELNE = new Set<THREE.BufferAttribute>(); let zegar = false;
 /** po ok. 10 ms pracy naraz, żeby nie zatrzymać obrazu */ const zaplanuj = (): void => { if (zegar) return; zegar = true; setTimeout(() => { zegar = false; const t0 = performance.now(); for (const Z of [PELNE, KOLEJKA]) for (const a of Z) { if (performance.now() - t0 > 10) { zaplanuj(); return; } Z.delete(a); if (Z === PELNE) zwin(a); else odchudz(a); } }, 0); };
 const doOdchudzenia = (a: Atr): void => { if ((a as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute || CHUDE.has(a)) return; KOLEJKA.add(a as THREE.BufferAttribute); zaplanuj(); };
+/** kształt, który nie rusza tej części: jedna wspólna tablica zer danej długości */ const ZERA = new Map<string, Tab>(), pusta = (T: Chudy["T"], n: number): Tab => { const k = `${T.name}${n}`; let z = ZERA.get(k); if (!z) ZERA.set(k, (z = new T(n))); return z; };
 function rozwin(a: THREE.BufferAttribute, c: Chudy): Tab {
-  if (c.D) return c.D; const { nr, d, dz, ulamki } = c.r, w = new c.T(c.ile) as Float32Array; for (let q = 0, k = 0; q < nr.length; q++, k += 3) { const i = nr[q] * 3; if (ulamki) { w[i] = d[k] / dz; w[i + 1] = d[k + 1] / dz; w[i + 2] = d[k + 2] / dz; } else { w[i] = d[k]; w[i + 1] = d[k + 1]; w[i + 2] = d[k + 2]; } }
+  if (c.D) return c.D; const { nr, d, dz, ulamki } = c.r; if (!nr.length) return pusta(c.T, c.ile); const w = new c.T(c.ile) as Float32Array; for (let q = 0, k = 0; q < nr.length; q++, k += 3) { const i = nr[q] * 3; if (ulamki) { w[i] = d[k] / dz; w[i + 1] = d[k + 1] / dz; w[i + 2] = d[k + 2] / dz; } else { w[i] = d[k]; w[i + 1] = d[k + 1]; w[i + 2] = d[k + 2]; } }
   c.D = w; PELNE.add(a); zaplanuj(); return w;
 }
 /** Pełna tablica znika; zmieniona w międzyczasie zapisuje się od nowa. */

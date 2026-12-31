@@ -44,5 +44,5 @@ export function ludzieHali(k: KontekstOtoczenia, root: THREE.Object3D): LudzieHa
     klatka(dt, kamera, pilka) { kamera.getWorldPosition(kp); nr++; if (kam && pilka) { let q = Math.atan2(kam.x - pilka.x, kam.z - pilka.z) - kam.rotY; q = Math.atan2(Math.sin(q), Math.cos(q)); q = kam.rotY + Math.max(-1, Math.min(1, q)) - kam.kat; if (Math.abs(q) > 0.004) { kam.kat += Math.max(-1.1 * dt, Math.min(1.1 * dt, q * Math.min(1, dt * 3))); kam.obroc(0, kam.kat); } }
       osoby.forEach((o, i) => { o.akum += dt; if ((nr + i) % 3 === 0) { if (o.rodzaj === "foto") { o.p.poza = "siedzi"; o.p.pozaT = 1; } animuj(o.p, 0, Math.min(0.4, o.akum)); o.akum = 0; o.p.g.position.y = o.y; if (nr % 9 < 3) lodPostaci(o.p, kp, kamera); }
         if (o.rodzaj === "foto") rekiFotoreportera(o.p); if (o.rodzaj === "operator" && kam) { o.p.g.position.x = kam.x + Math.sin(kam.kat) * ZA_KAMERA; o.p.g.position.z = kam.z + Math.cos(kam.kat) * ZA_KAMERA; o.p.g.rotation.y = kam.kat + Math.PI; gestZgiety(o.p, 0, [-0.12, -0.92, 0.32], [0.12, 0.3, 1]); gestZgiety(o.p, 1, [0.12, -0.92, 0.32], [-0.12, 0.3, 1]); } }); },
-    zwolnij() { g.removeFromParent(); } };
+    zwolnij() { g.removeFromParent(); setTimeout(() => { g.clear(); osoby.length = 0; siatki.length = 0; }); /* po zwolnijScene */ } };
 }

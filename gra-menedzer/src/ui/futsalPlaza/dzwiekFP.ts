@@ -18,7 +18,7 @@ export function startDzwiekuFP(L: LigaFP, nazwy: [string, string], widzow: numbe
   return {
     klucz: `fp:${L.dysc}:${nazwy[0]}:${ak?.nazwaHali ?? ""}`, pojemnosc: poj, poziom: L.poziom, zadaszenie: fut ? "pelne" : "brak",
     nazwaKlubu: nazwy[0], gospodarz: nazwy[0], gosc: nazwy[1], widzow, sedzia: `sedziaFP:${L.key}:${nazwy[0]}:${nazwy[1]}`,
-    mlyn: a.mlyn || undefined, zapal: a.zapal, emocja: a.emocja,
+    mlyn: false /* KS5: bez młyna i bębnów — brawa i okrzyki zwykłych widzów */, zapal: a.zapal, emocja: a.emocja,
     // plaża: plener na piasku jak startZPlazy sesji 7 (12d7940ca) — trybuny modułowe, gwar promenady, morze (arena nad morzem)
     ...(fut ? { hala: ak?.hala ?? {} } : { pogoda: "slonce" as const, konstrukcja: "modulowa" as const, plaza: { morze: ak?.plaza?.morze ?? true } }),
   };

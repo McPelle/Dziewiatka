@@ -1128,7 +1128,7 @@ export function swiatla(scena: THREE.Scene, noc: boolean, mgla: boolean, lekka: 
   const slonce = new THREE.DirectionalLight(noc ? 0xfff4dd : wieczor ? 0xffa35a : 0xfff2d8, noc ? 1.6 : wieczor ? 2.6 : 2.4);
   if (noc) slonce.position.set(20, 90, 30); else if (wieczor) slonce.position.set(120, 32, 70); else slonce.position.set(60, 80, 45);
   hemi.intensity *= so.hemi; if (!noc) slonce.intensity *= so.slonce; if (opad === "snieg") hemi.groundColor.set(0x9aa0a8); slonce.shadow.intensity = so.cienMaks; slonce.shadow.radius = so.promienCienia;
-  slonce.castShadow = true; { const m = mapaCieni(parametryAktywne(), lekka ? 1024 : 2048, cechyUrzadzenia().maxTekstura); slonce.shadow.mapSize.set(m, m); } // 2.1.18: 4K 4096
+  slonce.castShadow = true; { const m = mapaCieni(parametryAktywne(), lekka ? 1024 : 2048, cechyUrzadzenia().ios ? 2048 : cechyUrzadzenia().maxTekstura); /* iPhone: 16 MB zamiast 64 MB na cień podglądu */ slonce.shadow.mapSize.set(m, m); } // 2.1.18: 4K 4096
   const c = slonce.shadow.camera as THREE.OrthographicCamera; c.left = -75; c.right = 75; c.top = 55; c.bottom = -55; c.near = 10; c.far = 260; slonce.shadow.bias = -0.0004;
   objmijCieniemBoisko(slonce);
   scena.add(slonce);
