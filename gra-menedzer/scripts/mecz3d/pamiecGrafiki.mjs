@@ -1,0 +1,20 @@
+// L4: pamięć grafiki z PRAWDZIWEGO formatu tekstur (licznik z scripts/wydajnosc liczy skompresowane KTX2 jak RGBA8, a bufory obrazu 16-bitowe za nisko).
+// Wstrzykiwane przed startem strony; potem await p.evaluate(() => window.__pamGpu()) → { tekstury, bufory, obraz, razem } w MB i lista największych.
+export const pamiecGrafiki = () => {
+  const B = { 0x8058: 4, 0x8C43: 4, 0x8051: 3, 0x8C41: 3, 0x881A: 8, 0x8814: 16, 0x881B: 6, 0x8815: 12, 0x8229: 1, 0x822B: 2, 0x822D: 2, 0x822E: 4, 0x822F: 4, 0x8230: 8, 0x8C3A: 4, 0x8C3D: 4, 0x8059: 4, 0x81A5: 2, 0x81A6: 4, 0x88F0: 4, 0x8CAC: 4, 0x8CAD: 8, 0x8D62: 2, 0x8056: 2, 0x8057: 2, 0x8232: 1, 0x8236: 4, 0x8234: 2, 0x8D7C: 4, 0x8D70: 16, 0x8D76: 8 };
+  const bajt = (f) => B[f] ?? (f >= 0x83F0 && f <= 0x83F1 || f >= 0x8C4C && f <= 0x8C4D || f >= 0x9274 && f <= 0x9277 ? 0.5 : f >= 0x83F2 && f <= 0x83F3 || f >= 0x8C4E && f <= 0x8C4F || f >= 0x8E8C && f <= 0x8E8F || f >= 0x9278 && f <= 0x9279 || f === 0x93B0 || f === 0x93D0 ? 1 : 4);
+  const T = new Map(), U = new Map(), R = new Map(), w = {}; let gl = null; const P = WebGL2RenderingContext.prototype, CUBE = 0x8513, cel = (t) => (t >= 0x8515 && t <= 0x851A ? CUBE : t);
+  const opak = (n, f) => { const o = P[n]; if (o) P[n] = function (...a) { gl = this; try { f(a); } catch { /* */ } return o.apply(this, a); }; };
+  const mip = (n) => (n > 1 ? 4 / 3 : 1), wpisz = (t, b, op) => { const o = w["t" + cel(t)]; if (o) T.set(o, { b, op }); };
+  opak("bindTexture", ([t, o]) => { w["t" + t] = o; }); opak("bindBuffer", ([t, o]) => { w["b" + t] = o; }); opak("bindRenderbuffer", ([, o]) => { w.rb = o; });
+  opak("texStorage2D", ([t, n, f, x, y]) => wpisz(t, x * y * bajt(f) * mip(n) * (t === CUBE ? 6 : 1), `${x}×${y} ${f.toString(16)}${n > 1 ? " mip" : ""}${t === CUBE ? " sześcian" : ""}`));
+  opak("texStorage3D", ([t, n, f, x, y, z]) => wpisz(t, x * y * z * bajt(f) * mip(n), `${x}×${y}×${z} ${f.toString(16)}`));
+  opak("texImage2D", (a) => { if (a[1]) return; const z = a[5], x = a.length > 6 ? a[3] : z?.videoWidth || z?.width || 0, y = a.length > 6 ? a[4] : z?.videoHeight || z?.height || 0; wpisz(a[0], x * y * bajt(a[2]) * (a[0] !== cel(a[0]) ? 6 : 1), `${x}×${y} ${a[2].toString(16)}`); });
+  opak("texSubImage2D", (a) => { const q = T.get(w["t" + cel(a[0])]); if (q && !q.zr) { const z = a.length > 7 ? a[8] : a[6]; q.zr = z?.src ? String(z.src).slice(-60) : z?.constructor?.name ?? "?"; } });
+  opak("compressedTexSubImage2D", (a) => { const q = T.get(w["t" + cel(a[0])]); if (q) q.zr = "skompresowana"; });
+  opak("generateMipmap", ([t]) => { const q = T.get(w["t" + t]); if (q && !/mip/.test(q.op)) { q.b *= 4 / 3; q.op += " mip"; } });
+  opak("deleteTexture", ([o]) => T.delete(o)); opak("bufferData", ([t, d]) => { const o = w["b" + t]; if (o) U.set(o, typeof d === "number" ? d : d?.byteLength ?? 0); }); opak("deleteBuffer", ([o]) => U.delete(o));
+  opak("renderbufferStorage", ([, f, x, y]) => R.set(w.rb, x * y * bajt(f))); opak("renderbufferStorageMultisample", ([, n, f, x, y]) => R.set(w.rb, x * y * bajt(f) * Math.max(1, n))); opak("deleteRenderbuffer", ([o]) => R.delete(o));
+  window.__pamGpu = () => { const s = (m, f) => [...m.values()].reduce((a, v) => a + f(v), 0) / 1048576, t = s(T, (v) => v.b), b = s(U, (v) => v), r = s(R, (v) => v), c = gl ? (gl.drawingBufferWidth * gl.drawingBufferHeight * 12) / 1048576 : 0, g = new Map(); for (const v of T.values()) { const k = `${v.op} [${v.zr ?? "-"}]`, q = g.get(k) ?? [0, 0]; q[0]++; q[1] += v.b / 1048576; g.set(k, q); }
+    return { kompresja: gl ? ["WEBGL_compressed_texture_astc", "WEBGL_compressed_texture_etc", "WEBGL_compressed_texture_s3tc", "EXT_texture_compression_bptc"].filter((e) => gl.getExtension(e)) : [], tekstury: +t.toFixed(0), bufory: +b.toFixed(0), obraz: +(r + c).toFixed(0), razem: +(t + b + r + c).toFixed(0), plotno: gl ? `${gl.drawingBufferWidth}×${gl.drawingBufferHeight}` : "", najwieksze: [...g].sort((x, y) => y[1][1] - x[1][1]).slice(0, 14).map(([k, q]) => `${q[0]}× ${k} = ${q[1].toFixed(1)}`) }; };
+};

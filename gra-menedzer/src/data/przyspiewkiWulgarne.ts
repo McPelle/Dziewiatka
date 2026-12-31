@@ -59,4 +59,10 @@ export const PRZYSPIEWKI_WULGARNE: Record<string, Przyspiewka[]> = {
     {"tekst": "J***ć Zagłębie Sosnowiec!", "typ": "rywal", "rywal": "Zagłębie Sosnowiec"},
     {"tekst": "ROW Rybnik, jazda z k***i!", "typ": "doping"},
   ],
+  "Wisła Płock": [ // źródło: https://www.sskwp.net/kibice/spiewnik/
+    {"tekst": "Wisła wygra, nie ma c***a!", "typ": "doping"},
+  ],
+  "Stal Stalowa Wola": [ // źródło: http://stalstalowawola.pl/spiewnik.html
+    {"tekst": "Mielec k***a, tak jest!", "typ": "rywal", "rywal": "Stal Mielec"},
+  ],
 };
