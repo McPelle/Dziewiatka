@@ -14,6 +14,7 @@ import { ustawWygladOsoby } from "../../src/engine/wygladOsoby";
 import { plasterNaNosie } from "../../src/ui/three/wyglad3d2110";
 import { geometriaWlosow, glowaKart4k } from "../../src/ui/three/wlosy/wlosyModelu";
 import { GLSL_NORMALNE, GLSL_NORMALNE_DEKL, NORMALNE_SIATKI, wpiszNormalne } from "../../src/ui/three/twarzMeczu/ksztaltTwarzy4k";
+import { mapyTwarzy } from "../../src/ui/three/twarzSkora4k";
 
 const par = new URLSearchParams(location.search), W = +(par.get("w") ?? 300), H = +(par.get("h") ?? 360), ILE = +(par.get("ile") ?? 8), OD = +(par.get("od") ?? 0), ROLA = par.get("rola") ?? "zawodnik";
 const KRAJE = (par.get("kraje") ?? "Polska,Polska,Polska,Brazylia,Polska,Nigeria,Hiszpania,Polska").split(",");
@@ -54,7 +55,7 @@ async function start() {
     if (par.get("bezSiatek")) { const B = par.get("bezSiatek")!.split(","), L: THREE.Object3D[] = []; p.g.traverse((x) => { if (B.includes(x.name)) L.push(x); }); for (const x of L) x.removeFromParent(); } // --bezSiatek base_19,base_21: bez siatek o tych nazwach
     if (par.get("bezKart")) p.g.traverse((x) => { if (/^wlosy/.test(x.name)) x.visible = false; });
     const gl = p.g.getObjectByName("head") ?? p.g.getObjectByName("Head"), c = new THREE.Vector3(); if (gl) gl.getWorldPosition(c); else c.set(0, 1.72, 0); c.y += 0.035; c.z += 0.03;
-    for (let k = 0; k < 5; k++) { kam.position.set(c.x, c.y, c.z + 1.6); kam.lookAt(c); r.render(sc, kam); await new Promise((ok) => setTimeout(ok, k === 0 && i === osoby[0] ? 2500 : 260)); }
+    for (let k = 0; k < 5; k++) { kam.position.set(c.x, c.y, c.z + 1.6); kam.lookAt(c); r.render(sc, kam); await new Promise((ok) => setTimeout(ok, k === 0 && i === osoby[0] ? +(par.get("czekaj") ?? 2500) : 260)); }
     if (gl) { gl.getWorldPosition(c); c.y -= 0.005; c.z += 0.03; } // postawa ustawia się po pierwszych klatkach (cywile stoją inaczej niż piłkarze) — kadr od nowa
     // --plasterDbg 1: ile pasek na nosie wystaje nad skórę w gotowej pozie [mm], od prawej strony osoby do lewej (ujemne — pasek pod skórą); osobno dla każdej siatki skóry głowy
     if (par.get("plasterDbg")) { p.g.updateMatrixWorld(true); const pl = p.g.getObjectByName("plasterNosa2110") as THREE.Mesh | undefined; if (pl) { const P = pl.geometry.getAttribute("position"), rc = new THREE.Raycaster(), v = new THREE.Vector3(), kier = new THREE.Vector3(0, 0, -1).applyQuaternion(pl.getWorldQuaternion(new THREE.Quaternion())), KOL = 41, rz = Math.round(P.count / KOL); p.g.traverse((x) => { const sk = x as THREE.SkinnedMesh; if (!sk.isSkinnedMesh || sk.userData.czesc !== "Skora") return; sk.computeBoundingSphere(); const d: string[] = []; for (let k = 0; k < KOL; k += 4) { v.fromBufferAttribute(P, Math.floor(rz / 2) * KOL + k); pl.localToWorld(v); rc.set(v.clone().addScaledVector(kier, -0.05), kier); const h = rc.intersectObject(sk, false)[0]; d.push(h ? ((h.distance - 0.05) * 1000).toFixed(1) : "–"); } opis.push(`${i + 1} pasek nad skórą „${x.name}” widoczna ${x.visible} wierzch. ${sk.geometry.getAttribute("position").count}: ${d.join(" ")}; środek x ${(pl.position.x * 1000).toFixed(1)}`); }); } }
@@ -93,6 +94,7 @@ async function start() {
     if (par.get("licz")) p.g.traverse((x) => { const m = x as THREE.Mesh; if (m.isMesh && /wlosy|karty/i.test(m.name)) opis.push(`${i + 1} ${m.name}: ${Math.round((m.geometry.index?.count ?? 0) / 3)} trójkątów, widoczne ${m.visible}`); }); // --licz 1: ile trójkątów mają włosy
     if (par.get("dbg")) p.g.traverse((x) => { const m = x as THREE.SkinnedMesh, d = m.morphTargetDictionary; if (!d || d.brwi_kat == null || m.name !== "base") return; opis.push(`${i + 1} wagi: ` + Object.entries(d).filter(([n, k]) => !n.startsWith("e_") && Math.abs(m.morphTargetInfluences![k]) > 0.02).map(([n, k]) => `${n}=${m.morphTargetInfluences![k].toFixed(2)}`).join(" ")); });
     sc.remove(p.g); opis.push(`${i + 1}: ${kraj} ${wiek}`); }
+  if (par.get("mapy")) opis.push("mapy skóry twarzy: " + mapyTwarzy().join(", ")); /* --mapy 1: które mapy naprawdę się wczytały (telefon: --telefon 1 --profil sredni --czekaj 22000) */
   (window as unknown as { opis3d: string[] }).opis3d = opis; (window as unknown as { gotowe: boolean }).gotowe = true;
 }
 void start().catch((e) => { document.title = "BŁĄD " + e; console.error("start", e); });

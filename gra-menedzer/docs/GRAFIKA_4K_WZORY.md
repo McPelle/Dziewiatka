@@ -144,6 +144,9 @@ Miary z tych samych 28 oficjalnych portretów co wyżej (tylko obejrzane i zmier
 - **Brwi:** odstęp między nimi 35,5 mm (32,2 → 35,2); grubość na 1/4, 1/2 i 3/4 długości 6,5 / 6,6 / 5,9 mm (7,4 / 6,0 / 4,2 → 6,9 / 7,2 / 5,1). Skóra między brwiami jest jaśniejsza od czoła albo taka sama: ciemny pas nad nosem udaje zrośnięte brwi.
 - **Dolna powieka** 0,87 promienia tęczówki pod jej środkiem (0,76 → 0,82).
 - **Usta:** rozrzut kształtu linii ust między ludźmi 0,65 → 0,69 prawdziwego, przechylenie na bok 0,57 → 0,75.
+- **Usta spokojnej twarzy — poprawka na aparat.** Na portretach kąciki leżą 3,7% szerokości ust niżej niż środek linii, ale aparat stoi ok. 15° pod twarzą, a środek ust jest o ok. 12 mm bliżej obiektywu niż kąciki. Zmierzone na tych samych naszych twarzach: każde 7° niżej to 2,2% „opadania”, więc sam aparat daje ok. 4,7%. Na wprost kąciki spokojnej twarzy są ok. 1% (0,5 mm) wyżej niż środek, rozrzut ± 4%. W meczu mieliśmy 3,9 ± 3,4% wyżej, czyli lekki uśmiech prawie u każdego.
+- **Czerwień wzdłuż ust** (15, 27, 40 i 50% szerokości od kącika, w % szerokości ust; w nawiasie nasza po zmianie): górna 5,9 / 10,6 / 15,5 / 12,9 (5,7 / 9,9 / 14,5 / 12,6), dolna 9,8 / 15,2 / 18,3 / 18,9 (9,8 / 15,2 / 18,2 / 18,6).
+- **Nos od przodu:** kostna nasada ma 70–80% szerokości skrzydełek ([metoda 10-7-5](https://pmc.ncbi.nlm.nih.gov/articles/PMC7159929)). Grzbiet przechodzi w czubek płynnie, bez „talii” nad nim. Rowek skrzydełka biegnie łukiem nad płatkiem, od boku czubka do policzka, a nie pionowo wzdłuż grzbietu (28 portretów, ocena).
 
 ## Kok i włosy zaczesane do tyłu u mężczyzn (2.3.0, 31.12.2026)
 Zdjęcia tylko obejrzane: [FashionBeans](https://www.fashionbeans.com/article/man-bun-guide/), [TheTrendSpotter](https://www.thetrendspotter.net/man-bun-hairstyle/).
