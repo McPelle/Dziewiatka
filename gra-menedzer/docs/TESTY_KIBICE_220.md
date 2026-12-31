@@ -21,6 +21,11 @@ Commit `de9f0011`, 31.12.2026. Uruchomienie: `npx tsx scripts/<nazwa>.ts` (kod 0
 | `kibice3d/klonMaterialu.test` | kopie materiałów postaci | zielony |
 | `kibice/oprawyZapisy` | oprawy w zapisach gry | zielony |
 | `kibice/podobienstwoOpraw` | strażnik podobieństwa: 12 sezonów opraw, żadna nie wraca ani nie jest bardzo podobna | zielony |
+| `kibice/pokazPiro` | pokaz: fajerwerki, dym, race, przerwa w grze, kara | zielony |
+| `kibice/napisyKrzesel` | napisy z krzesełek | zielony |
+| `kibice/starzenieTrybun` | kibice starzeją się co sezon | zielony |
+| `kibice/pucharMalego` | puchar mniejszego klubu z rywalem z wyższej ligi | zielony |
+| `kibice/zgodyTrybun` | szaliki pół na pół na meczu zgody i na wyjeździe | zielony |
 | `kibice/flagi/test` | flagi klubów | zielony |
 
 ## Pamięć grafiki (L4)

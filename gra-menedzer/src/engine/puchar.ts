@@ -593,7 +593,7 @@ export function rundaPucharu(s: StanGry): WynikPucharu {
     if (wielki && widzowie > 0) {
       wiadomosc(s, `🏟 Puchar: ${rw.nazwa} (${rw.poziom === 1 ? "Ekstraklasa" : `${rw.poziom}. poziom`}) w gościach — KOMPLET! ${widzowie.toLocaleString("pl")} widzów, bilety wyprzedane w kilka godzin, wpływy ${zl(Math.round(widzowie * bilet))}. Sektor gości wypełniony po brzegi.`);
       const final = finalGracza(s, p);
-      for (const p of planOpraw(s, kd, rw, { derby: null, zgoda: zgodaKibicow(s, kd, rw), puchar: true, final, gosci: Math.round(kd.pojemnosc * 0.06), silaD: Math.max(0.4, kulturaTrybun(s, kd).pirotechnika), silaG: kulturaTrybun(s, rw).pirotechnika }))
+      for (const p of planOpraw(s, kd, rw, { derby: null, zgoda: zgodaKibicow(s, kd, rw), puchar: true, final, gosci: Math.round(kd.pojemnosc * (wielki ? 0.12 : 0.06)), silaD: Math.max(0.4, kulturaTrybun(s, kd).pirotechnika), silaG: kulturaTrybun(s, rw).pirotechnika }))
         { const kl = p.sektor === "gospodarzy" ? kd : rw; const kara = p.o.pirotechnika ? karaZaOprawe(s, kd, rw, kl, p.min, przerwaPokazu(p.o)) : 0; // łatka 1.10: pirotechnika = kara (rejestr zdarzeń)
           wiadomosc(s, `🎆 ${p.min >= 46 ? "Po przerwie — " : ""}Oprawa kibiców ${dopKlubu(kl.nazwa)}: ${p.o.opis}${kara ? ` Kara za pirotechnikę dla ${dopKlubu(kl.nazwa)}: ${zl(kara)}.` : ""}`); }
       s.zaufanieKibicow = Math.min(100, (s.zaufanieKibicow ?? 60) + 3);

@@ -78,5 +78,14 @@ Chrobry Głogów, Puszcza Niepołomice, Pogoń Grodzisk Mazowiecki, Pogoń Siedl
 - Prawdziwe, ze źródłem (src/data/maskotkiKlubow.ts): Legia (Miś Kazek), Lech (Miś Leszek), Lechia (Lew) — wygląd ze zdjęć w sklepach klubów; Wisła Kraków (Smok Henio), Arka (Śledzik), Ruch (Orzeł Adlerek) — potwierdzone zwierzę i imię, wygląd stroju to MODEL.
 - Górnik Zabrze ma maskotkę o imieniu Żabolek (national-geographic.pl), ale źródło nie mówi, jakie to zwierzę: nie wpisana.
 - Sklepy bez maskotki w wynikach wyszukiwania: Jagiellonia, Śląsk, Zagłębie Lubin, Korona, Cracovia, GKS Tychy; Raków sprzedaje zwykłego misia bez imienia. Odmówiły: Widzew, Piast, Motor, GKS Katowice, Ruch, Arka, trojmiasto.pl; Pogoń Szczecin: brak połączenia.
-### Do łatki 2.5.0
-- RV1: mecz Pucharu Polski mniejszego klubu z rywalem z wyższej ligi: komplet widzów i większa oprawa niż w lidze. Najpierw sprawdzić frekwencję i oprawy w grze, potem prawdziwe mecze.
+### Oprawy, pokaz, krzesełka (OP1, G38, G46, ST2)
+- Style rysunku (malowaneStyle): portret, komiks, drzeworyt, witraż, plakat filmowy, sylwetki, panorama, napis z cieniem 3D, wielkie zwierzę, graffiti i gromada postaci. Ulubione style klubu to MODEL; twarze są wymyślone, nikogo nie przedstawiają.
+- Postacie i miejsca z miasta tylko tam, gdzie skojarzenie jest prawdziwe (tabela MIASTA_SCENY); reszta miast ma obsadę ogólną. Kamienice i dachy w panoramie są umowne, nie są widokiem konkretnej ulicy.
+- Kadra: te same sceny i style w bieli i czerwieni (wzoryKadry, scenaKadry); pierwsza oprawa zawsze „Do boju Polsko”.
+- Pokaz: kolejność, przerwa w grze i kary mają źródła; styl pokazu klubu, liczba wystrzałów i długość przerwy to MODEL.
+- Napisy z krzesełek ze źródłem: Lech, Widzew, Jagiellonia, Korona, Motor, Lechia, ŁKS, Śląsk, Legia. Strona trybuny Lechii, Śląska i Motoru to MODEL.
+- Bez potwierdzonego napisu, krzesełka bez zmian: Arka (źródła opisują tylko barwy), Pogoń Szczecin, GKS Katowice, GKS Tychy, Górnik (napis „Torcida” był w planie z 2015 roku), Podbeskidzie (zapowiedź „Bielsko-Biała”), Wisła Płock (źródło pisze wprost, że nazwy nie ma). stadiony.net i stadiumdb.com odmawiają, Commons: limit zapytań.
+- Twarz kibica z dalszych rzędów pochodzi z atlasu według wieku, więc przy przejściu do starszej grupy zmienia się na inną; siwizna, zakola i sylwetka idą płynnie.
+- Puchar mniejszego klubu (RV1): dostawianej trybuny stojącej (Siarka – Lech, 650 osób) nie ma w grze.
+### Puchar mniejszego klubu (RV1) — zrobione
+- Mecz Pucharu Polski mniejszego klubu z rywalem z wyższej ligi: komplet widzów (był już wcześniej w obu karierach), większy młyn, co najmniej dwie oprawy i większy sektor gości. Wielkość tych zmian to MODEL.
