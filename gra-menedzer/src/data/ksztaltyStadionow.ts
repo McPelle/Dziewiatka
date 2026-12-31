@@ -157,27 +157,33 @@ export const KSZTALTY_STADIONOW: Record<string, KsztaltStadionu> = {
     krzeselka: ["#1f7a3a", "#1d3f94", "#c8102e"], wzor: "sektory", dachTyp: "fale", dachKolor: "#c9ced2",
     opis: "Stadion im. Orła Białego: cztery osobne trybuny, każda pod srebrnym dachem z rzędu łupin, w narożnikach wysokie maszty.",
   },
-  "Puszcza Niepołomice": glownaIOdkryta(["#1f7a3a", "#ffffff"], "Stadion Puszczy (ok. 2 tys.): zadaszona trybuna główna i mała naprzeciw (?)."),
-  "Polonia Bytom": glownaIOdkryta(["#1d3f94", "#c8102e"], "Stadion Polonii Bytom: kameralna zadaszona trybuna główna (?)."),
+  "Puszcza Niepołomice": { // puszcza-niepolomice.pl (Stadion): zadaszona 950, odkryta 1050 miejsc; zdjęcia
+    trybuny: { S: { u: 0.48, dach: true }, E: { u: 0.52 } }, krzeselka: ["#c4202c", "#c4202c", "#b51b27"], wzor: "mozaika", dachKolor: "#eceeed",
+    opis: "Stadion Miejski w Niepołomicach: długa niska trybuna pod białym płaskim dachem, za bramką odkryta; krzesełka czerwone.",
+  },
+  "Polonia Bytom": { // bspb.pl (właściciel stadionu, opis i zdjęcia): trybuna zachodnia z 2025 r., razem ponad 2 tys. miejsc; za bramką długi budynek klubowy (pominięty)
+    trybuny: { S: { u: 0.5, dach: true }, N: { u: 0.5, d: 0.95 } }, krzeselka: ["#b8242c", "#1d3f94"], wzor: "sektory", dachKolor: "#8f959a", elewacja: "#d9dad8",
+    opis: "Stadion przy Piłkarskiej: długa trybuna pod szarym dachem, naprzeciw niska odkryta, w narożnikach cztery maszty, sztuczna murawa.",
+  },
   // Pogoń (1. Liga) gra u Znicza w Pruszkowie — WSPOLNE_STADIONY niżej; stadion przy Mokronoskich zostaje rezerwom
   "Pogoń II Grodzisk Mazowiecki": glownaIOdkryta(undefined, "Stadion Pogoni w Grodzisku Maz.: mała zadaszona trybuna (?).", { otoczenie: "miasto" }, 0.4),
   "Pogoń III Grodzisk Mazowiecki": glownaIOdkryta(undefined, "Stadion Pogoni w Grodzisku Maz.: mała zadaszona trybuna (?).", { otoczenie: "miasto" }, 0.4),
   "Odra Opole": misa(1, ["#2c4f8c", "#2c4f8c", "#cf2c33"], "mozaika",
     "Itaka Arena (2025): jednopoziomowa misa pod jasnym dachem, elewacja z białej membrany wyciętej w łuki; krzesełka czerwone i niebieskie z napisem „OPOLE”."),
-  "Stal Rzeszów": {
-    trybuny: { S: { u: 0.6, dach: true }, N: { u: 0.4 } }, bieznia: "lekkoatletyczna",
-    krzeselka: ["#1d3f94", "#ffffff"], wzor: "sektory",
-    opis: "Stadion Miejski w Rzeszowie (Hetmańska): bieżnia lekkoatletyczna, zadaszona trybuna główna, odkryta naprzeciw (?).",
+  "Stal Rzeszów": { // stalrzeszow.pl (Stadion): trybuna zachodnia 6831 i wschodnia 4716 miejsc, zdjęcie z lotu ptaka
+    trybuny: { S: { u: 0.55, dach: true }, N: { u: 0.33 }, W: { u: 0.06, stara: true, d: 0.7 }, E: { u: 0.06, stara: true, d: 0.7 } }, bieznia: "zuzlowa",
+    krzeselka: ["#2f6fb4", "#2f6fb4", "#e6eaec"], wzor: "sektory", dachTyp: "fale", dachKolor: "#cfd5d9",
+    opis: "Stadion Miejski „Stal” w Rzeszowie: tor żużlowy dookoła boiska, trybuna główna pod szarym łamanym dachem, naprzeciw długa odkryta, na łukach niskie; krzesełka niebieskie.",
   },
   "Stal Mielec": { // zdjęcia: stalmielec.com (strona klubu, Stadion) — dwie trybuny pod ciemnym dachem, niebieska bieżnia, maszty kratowe w narożnikach
     trybuny: { S: { u: 0.52, dach: true, d: 0.95 }, N: { u: 0.48, dach: true, d: 0.95 } }, bieznia: "lekkoatletyczna", biezniaKolor: "#4f86ad",
     krzeselka: ["#e9ecee", "#e9ecee", "#1f4fa3", "#e9ecee"], wzor: "mozaika", dachKolor: "#d6dade",
     opis: "Stadion Miejski w Mielcu: niebieska bieżnia dookoła boiska, dwie długie trybuny pod jasnym dachem z rzędem lamp, krzesełka białe i niebieskie wymieszane.",
   },
-  "Bruk-Bet Termalica Nieciecza": {
-    trybuny: { S: { u: 0.4, dach: true }, N: { u: 0.3, dach: true }, W: { u: 0.15, d: 0.8 }, E: { u: 0.15, d: 0.8 } },
-    wzor: "sektory", otoczenie: "wies",
-    opis: "Stadion Bruk-Bet Termaliki w Niecieczy: stadion w środku wsi (ok. 4,6 tys.), zadaszone trybuny wzdłuż boiska, otoczony polami.",
+  "Bruk-Bet Termalica Nieciecza": { // bruk-bet.pl (opis i zdjęcie z lotu ptaka), termalica.brukbet.com: dwie trybuny, główna 1866 i odkryta 2738 miejsc
+    trybuny: { S: { u: 0.41, dach: true }, N: { u: 0.59 } }, krzeselka: ["#e2673a", "#e2673a", "#d85a2e"], wzor: "mozaika", dachTyp: "fale", dachKolor: "#eef0ef", elewacja: "#b9c6d2",
+    otoczenie: "wies", // pominięte: wysokie jasne ściany z pomarańczowym pasem za bramkami i wejście w narożniku
+    opis: "Stadion w Niecieczy: dwie trybuny wzdłuż boiska, główna pod białym dachem z łukowych łupin, naprzeciw odkryta, w narożnikach maszty; krzesełka pomarańczowe, dookoła pola.",
   },
   "Unia Skierniewice": {
     trybuny: { S: { u: 0.7, dach: true, d: 0.8 }, N: { u: 0.3, d: 0.6 } }, bieznia: "lekkoatletyczna",
@@ -217,14 +223,17 @@ export const KSZTALTY_STADIONOW: Record<string, KsztaltStadionu> = {
     krzeselka: ["#2b5aa8", "#2b5aa8", "#3d8a3d"], wzor: "sektory",
     opis: "Podkarpackie Centrum Piłki Nożnej (2020): dwie zadaszone trybuny wzdłuż boiska (?).",
   },
-  "Hutnik Kraków": {
-    trybuny: { S: { u: 0.75, dach: true, d: 0.7 }, N: { u: 0.25, stara: true, d: 0.6 } }, bieznia: "lekkoatletyczna",
-    krzeselka: ["#1d3f94", "#ffffff"], wzor: "sektory", otoczenie: "metropolia",
-    opis: "Stadion Suche Stawy: duży stary obiekt z bieżnią, użytkowana głównie zmodernizowana trybuna główna (?).",
+  "Hutnik Kraków": { // radiokrakow.pl (opis i zdjęcie): trybuna długości 100 m, tysiąc krzesełek białych, błękitnych i niebieskich; łącznie 1669 miejsc. Druga strona i bieżnia — MODEL
+    trybuny: { S: { u: 0.6, dach: true, d: 0.95 }, N: { u: 0.4, stara: true, d: 0.6 } }, bieznia: "lekkoatletyczna",
+    krzeselka: ["#2a5fb0", "#6fb1e0", "#eef1f3"], wzor: "mozaika", dachKolor: "#e6e9ea", otoczenie: "metropolia",
+    opis: "Stadion Suche Stawy: długa trybuna pod lekkim jasnym dachem, krzesełka u dołu niebieskie, wyżej błękitne i białe.",
   },
   "Świt Szczecin": glownaIOdkryta(["#1f7a3a", "#f2c230"], "Obiekt MOSRiR Skolwin: mała trybuna (?).", { otoczenie: "miasto" }, 0.4),
   // Resovia (2. Liga) gra na Stadionie Miejskim ze Stalą — WSPOLNE_STADIONY niżej
-  "Sokół Kleczew": glownaIOdkryta(undefined, "Stadion Miejski w Kleczewie: mała zadaszona trybuna (?).", { otoczenie: "wies" }, 0.4),
+  "Sokół Kleczew": { // sokolkleczew.pl (Stadion): 800 miejsc siedzących, zdjęcia trybuny
+    trybuny: { S: { u: 0.7, dach: true, d: 0.5 }, N: { u: 0.3, d: 0.3 } }, bieznia: "lekkoatletyczna", krzeselka: ["#2f62b8", "#e8eaec"], wzor: "sektory", dachKolor: "#4f6f96", otoczenie: "wies",
+    opis: "Stadion Miejski w Kleczewie: czerwona bieżnia, mała trybuna pod lekkim dachem na niebieskich słupach.",
+  },
   "Górnik Łęczna": { // zdjęcia i plan: footballtripper.com; dachy długich trybun także na mapie (OpenStreetMap)
     trybuny: { S: { u: 0.38, dach: true }, N: { u: 0.4, dach: true }, E: { u: 0.22 } },
     krzeselka: ["#1f8a4c", "#1f8a4c", "#e6bd2a"], wzor: "sektory", dachTyp: "fale", dachKolor: "#e2ddd0",
@@ -232,9 +241,10 @@ export const KSZTALTY_STADIONOW: Record<string, KsztaltStadionu> = {
   },
   "Znicz Pruszków": glownaIOdkryta(["#c8102e", "#ffffff"], "Stadion Znicza: zadaszona trybuna główna i mniejsza naprzeciw (?)."),
   "Legia II Warszawa": glownaIOdkryta(["#00703c", "#ffffff", "#c8102e"], "Legia Training Center: mała zadaszona trybuna przy boisku treningowym.", { otoczenie: "wies" }, 0.3),
-  "Lechia Zielona Góra": {
-    trybuny: { S: { u: 0.7, dach: true, d: 0.7 }, N: { u: 0.3, d: 0.5 } }, bieznia: "lekkoatletyczna",
-    wzor: "sektory", opis: "Stadion MOSiR w Zielonej Górze: bieżnia lekkoatletyczna, zadaszona trybuna główna (?).",
+  "Lechia Zielona Góra": { // mosir.zgora.pl (zarządca, zdjęcie z lotu ptaka): trybuna po jednej stronie, wał ziemny dookoła
+    trybuny: { S: { u: 1, d: 0.6 } }, bieznia: "lekkoatletyczna",
+    krzeselka: ["#2f62b8", "#2f62b8", "#e8eaec"], wzor: "sektory",
+    opis: "Stadion lekkoatletyczny w Zielonej Górze: czerwona bieżnia, jedna odkryta trybuna z niebieskimi krzesełkami, dookoła wał porośnięty drzewami.",
   },
   "Avia Świdnik": {
     trybuny: { S: { u: 0.7, dach: true, d: 0.75 }, N: { u: 0.3, d: 0.6 } }, bieznia: "lekkoatletyczna",

@@ -46,7 +46,7 @@ const ciemniej = (c: THREE.Color): THREE.Color => { let d = CIEMNE.get(c); if (!
 /** Zbieracz trójkątów z kolorami wierzchołków (niezindeksowana geometria → płaskie cieniowanie). */
 export class Geo {
   p: number[] = []; c: number[] = []; r: number[] = [];
-  /** rodzaj powierzchni dla shadera (atrybut „rodzaj”): 0 — reszta, 1 — dach (blacha), 2 — stopień trybuny (beton z góry), 3 — okładzina z paneli, 4 — membrana dachu, 5 — powłoka elewacji */
+  /** rodzaj powierzchni dla shadera (atrybut „rodzaj”): 0 — reszta, 1 — dach (blacha), 2 — stopień trybuny (beton z góry), 3 — okładzina z paneli, 4 — membrana dachu, −10 − droga [m] — powłoka z brytów, 5 — powłoka elewacji */
   rodzaj = 0;
   /** rodzaj w wierzchołkach trójkąta (zamiast stałego `rodzaj`) — dach: 1000 + położenie wzdłuż trybuny [m] (fale blachy od spodu) */
   rw: [number, number, number] | null = null;

@@ -27,10 +27,12 @@ const GAT: Record<Exclude<Gatunek, "tuja">, Gat> = {
 };
 
 let _tex: THREE.Texture | null = null;
+/** przyciemnienie i nasycenie koron w świetle dnia (atlas jest jasny; wzór: zdjęcia stadionów z lotu ptaka — ŁKS, Nowy Sącz, Zielona Góra; wartości MODEL) */
+export const BARWA_DRZEW: [number, number, number] = [0.42, 0.5, 0.3];
 function materialDrzew(w: Warunki, u: UniformyOtoczenia): THREE.MeshBasicMaterial {
   if (!_tex) { _tex = new THREE.TextureLoader().load(DRZEWA_ATLAS); _tex.colorSpace = THREE.SRGBColorSpace; }
   const jas = 1 - w.ciemno * 0.72;
-  const m = new THREE.MeshBasicMaterial({ map: _tex, alphaTest: 0.42, side: THREE.DoubleSide, color: new THREE.Color(jas * 0.97, jas * 0.97, jas * (0.97 + w.ciemno * 0.1)) });
+  const m = new THREE.MeshBasicMaterial({ map: _tex, alphaTest: 0.42, side: THREE.DoubleSide, color: new THREE.Color(...BARWA_DRZEW).multiplyScalar(jas) });
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uSnieg = u.uSnieg;
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float aKafel; attribute vec3 aTint; attribute vec2 aSez; attribute float aKorona; varying vec3 vTint; varying vec2 vSez; varying float vKorona; varying vec2 vUvK;")

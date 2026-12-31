@@ -138,6 +138,9 @@ export function powloka(g: Geo, s: SciezkaBryly, obrys: P2[], uT: number, zapas:
   const dolK = (t: number) => { if (!w.luk) return w.od; const q = s.map(t, ob(t), 0), m = Math.min(1, Math.abs(q[0]) / oX, Math.abs(q[2]) / oZ); return w.od + w.luk * (1 - m * m); }; // dolna krawędź: prosta albo łuk od narożnika do narożnika
   const uD = ts.map(dolK), H = yG - w.od, p = (i: number, f: number, o = 0) => s.map(ts[i], uZ[i] + wych(f) + o, uD[i] + (yG - uD[i]) * f), pal = w.typ === "luski" ? (w.kolory ?? [w.kol]).map(kolor) : [];
   const n = w.typ === "luski" ? Math.round(H / (lekka ? 3.2 : 1.7)) : w.typ === "lamele" ? Math.round(H / (lekka ? 1.8 : 0.9)) : Math.max(pr.length - 1, w.profil ? 10 : 1);
+  // droga wzdłuż obrysu: szwy powłoki w równych odstępach także na łukach; całkowita liczba brytów na odcinku
+  const dr = [0]; for (let i = 1; i < ts.length; i++) { const a = s.map(ts[i - 1], uZ[i - 1], 0), b = s.map(ts[i], uZ[i], 0); dr.push(dr[i - 1] + Math.hypot(b[0] - a[0], b[2] - a[2])); }
+  { const L = dr[dr.length - 1], n0 = Math.max(1, Math.round(L / 2.6)); if (L > 0) for (let i = 0; i < dr.length; i++) dr[i] *= (n0 * 2.6) / L; }
   for (let i = 0; i < ts.length - 1; i++) {
     g.rodzaj = 2; g.quad(s.map(ts[i], uT, 0.04), s.map(ts[i + 1], uT, 0.04), s.map(ts[i + 1], uZ[i + 1] + 3, 0.04), s.map(ts[i], uZ[i] + 3, 0.04), beton);
     if (w.typ !== "stelaz") for (let k = 0; k < n; k++) {
@@ -148,6 +151,7 @@ export function powloka(g: Geo, s: SciezkaBryly, obrys: P2[], uT: number, zapas:
         continue;
       }
       g.rodzaj = w.typ === "siatka" ? 5 : w.typ === "panele" ? 3 : 0;
+      if (w.typ === "siatka") { const A = p(i, f0), B = p(i + 1, f0), C = p(i + 1, f1), E = p(i, f1), a = -10 - dr[i], b = -10 - dr[i + 1]; g.rw = [a, b, b]; g.tri(A, B, C, K); g.rw = [a, b, a]; g.tri(A, C, E, K); g.rw = null; continue; }
       g.quad(p(i, f0), p(i + 1, f0), p(i + 1, f1), p(i, f1), K);
     }
     g.rodzaj = 0;

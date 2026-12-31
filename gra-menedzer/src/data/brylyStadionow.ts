@@ -305,4 +305,8 @@ export const BRYLY_STADIONOW: Record<string, BrylaStadionu> = {
     gradientDol: [[0, "#23262b"], [0.45, "#262a30"], [0.62, "#2f80c6"], [0.85, "#3c8fd2"], [1, "#e2b835"]],
     gradientGora: [[0, "#23262b"], [0.4, "#2f80c6"], [0.8, "#3c8fd2"], [1, "#e2b835"]],
   },
+  "Hutnik Kraków": {
+    zrodla: ["radiokrakow.pl — powrót na Suche Stawy (zdjęcie): lekki jasny dach na kratowych słupkach, krzesełka niebieskie w dolnych rzędach, błękitne wyżej, białe na górze"],
+    gradientDol: [[0, "#2a5fb0"], [0.35, "#3a78c4"], [0.6, "#7db8e4"], [0.8, "#eef1f3"], [1, "#f1f3f4"]],
+  },
 };

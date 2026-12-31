@@ -648,17 +648,27 @@ function* budujStadion(s: StanGry | null, klub: Klub, o: OpcjeStadionu, wynik: S
       sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vPosW; varying vec3 vNorW; varying float vRodzaj; uniform float uOdbicie; uniform float uOkna; uniform float uPodSila; uniform vec3 uPodKol; uniform float uNocWys; uniform sampler2D uKrz; uniform sampler2D uBet; uniform sampler2D uBla; uniform sampler2D uTrap;")
         .replace("#include <color_fragment>", `#include <color_fragment>
 float ny = abs(vNorW.y); float odbicieDach = 0.0; vec3 swiatloEl = vec3(0.0);
-if (vRodzaj > 500.0) { // dach z drogą wzdłuż trybuny (trybuny3d: DACH_FALE + droga): blacha z góry, od spodu fale trapezu (ambientCG), światło odbite
+if (vRodzaj < -5.0) { // powłoka elewacji (rodzaj = −10 − droga wzdłuż obrysu, m): bryty z pionowymi szwami co 2,6 m, słabsze poziome co 5,2 m
+  vec2 ps = vec2((-vRodzaj - 10.0) / 2.6, vPosW.y / 5.2), sf = max(fwidth(ps), vec2(1e-4)), sk = abs(fract(ps) - 0.5), io = floor(ps), zan = 1.0 - smoothstep(vec2(0.25), vec2(0.7), sf);
+  float szw = max(smoothstep(0.5 - 0.014 - sf.x, 0.5 - 0.014, sk.x) * zan.x, 0.45 * smoothstep(0.5 - 0.007 - sf.y, 0.5 - 0.007, sk.y) * zan.y), dol = 0.35 + 0.65 * smoothstep(26.0, 6.0, vPosW.y), fal = cos((fract(ps.x) - 0.5) * 6.2832);
+  diffuseColor.rgb *= (0.965 + 0.05 * fract(sin(dot(io, vec2(12.9898, 78.233))) * 43758.5453) + 0.02 * fal) * (1.0 - 0.24 * szw);
+  swiatloEl = uPodKol * uPodSila * dol * (0.9 + 0.1 * fal) * (1.0 - 0.35 * szw) + step(0.001, uOkna) * szw * dol * 0.045 * vec3(1.0, 0.74, 0.46); // od środka; w szczelinach między brytami słabe ciepłe światło
+} else if (vRodzaj > 500.0) { // dach z drogą wzdłuż trybuny (trybuny3d: DACH_FALE + droga): blacha z góry, od spodu fale trapezu (ambientCG), światło odbite
   if (ny > 0.9) diffuseColor.rgb *= 0.75 + texture2D(uBla, vPosW.xz / 3.0).r * 0.35;
   if (vNorW.y * (gl_FrontFacing ? 1.0 : -1.0) < -0.5) { odbicieDach = uOdbicie;${o.lekka ? "" : `
     float tcT = (vRodzaj - ${DACH_FALE}.0) / ${(BLACHA_TRAPEZ_FAL * 0.3).toFixed(2)}, falNaPx = fwidth(tcT) * ${BLACHA_TRAPEZ_FAL}.0; // fala 0,3 m (T-135/T-160 na dachach stadionów)
     diffuseColor.rgb *= 1.0 + (texture2D(uTrap, vec2(tcT, 0.5)).r - 0.5) * (1.0 - smoothstep(0.2, 0.45, falNaPx));`} } // z daleka (fala < ~3 px) średnia — bez mory; tryb lekki (słabe telefony): bez fal
 } else if (vRodzaj > 3.5) { // membrana dachu: gładka tkanina, od spodu prześwituje dzienne światło
   odbicieDach = uOdbicie * 1.5 * step(vRodzaj, 4.5) * smoothstep(0.12, 0.4, -vNorW.y * (gl_FrontFacing ? 1.0 : -1.0)); // tylko spód dachu; powłoka elewacji (rodzaj 5) nie świeci
-  if (vRodzaj > 5.5 && uOkna > 0.0) { // szyby: po zmroku część przęseł jasna od środka (białe i ciepłe światło), reszta ciemna
-    vec2 ko = floor(vec2((abs(vNorW.z) > abs(vNorW.x) ? vPosW.x : vPosW.z) / 2.5, vPosW.y / 3.0)); float lo = fract(sin(dot(ko, vec2(12.9898, 78.233))) * 43758.5453);
-    swiatloEl = step(lo, uOkna) * mix(vec3(1.0, 0.72, 0.42), vec3(0.95, 0.93, 0.86), fract(lo * 7.0)) * (0.35 + 0.4 * fract(lo * 13.0));
-  } else if (vRodzaj > 4.5) swiatloEl = uPodKol * uPodSila * (0.35 + 0.65 * smoothstep(26.0, 6.0, vPosW.y)); // powłoka podświetlona od środka, najmocniej u dołu
+  float uE = abs(vNorW.z) > abs(vNorW.x) ? vPosW.x : vPosW.z;
+  if (vRodzaj > 5.5) { // szyby: szprosy co 1,25 m i poprzeczka; po zmroku każde pole świeci inaczej — ciepło, od przygaszonego do jasnego, część ciemna
+    vec2 pk = vec2(uE / 1.25, vPosW.y / 1.6), kk = fract(pk), kf = max(fwidth(pk), vec2(1e-4)), ko = floor(pk), po = vec2(floor(pk.x / 4.0), floor(vPosW.y / 3.2));
+    float ram = 1.0 - (1.0 - smoothstep(0.045, 0.045 + kf.x, min(kk.x, 1.0 - kk.x))) * (1.0 - smoothstep(0.6, 1.2, kf.x)), rap = 1.0 - (1.0 - smoothstep(0.035, 0.035 + kf.y, min(kk.y, 1.0 - kk.y))) * (1.0 - smoothstep(0.6, 1.2, kf.y)), szy = ram * rap;
+    float lp = fract(sin(dot(po, vec2(12.9898, 78.233))) * 43758.5453), l1 = fract(sin(dot(ko, vec2(39.35, 11.13))) * 24634.63);
+    diffuseColor.rgb = mix(vec3(0.33, 0.34, 0.34), diffuseColor.rgb * (0.85 + 0.3 * l1), szy);
+    float jas = mix(0.05, 0.16 + 0.42 * fract(lp * 13.0), step(lp, uOkna)) * (0.75 + 0.5 * l1) * (0.8 + 0.4 * kk.y); // pokój (5 m) wspólny, pole trochę inne, jaśniej u góry pod lampami
+    swiatloEl = step(0.001, uOkna) * szy * jas * mix(vec3(1.0, 0.62, 0.3), vec3(1.0, 0.86, 0.66), fract(lp * 7.0));
+  } else if (vRodzaj > 4.5) swiatloEl = uPodKol * uPodSila * (0.35 + 0.65 * smoothstep(26.0, 6.0, vPosW.y)); // płytki elewacji
 } else if (vRodzaj > 2.5) { // okładzina z paneli (ściany tylne, balustrady poziomów, domknięcie pod dachem): fugi 1,5 × 1,25 m, odcienie paneli
   float u3 = abs(vNorW.z) > abs(vNorW.x) ? vPosW.x : vPosW.z;
   vec2 pk = vec2(u3 / 1.5, vPosW.y / 1.25), id = floor(pk), fr = fract(pk);
@@ -681,9 +691,9 @@ if (vRodzaj > 500.0) { // dach z drogą wzdłuż trybuny (trybuny3d: DACH_FALE +
   diffuseColor.rgb *= 0.75 + texture2D(uBla, vPosW.xz / 3.0).r * 0.35;
 }
 // sesja 7: nocą jupitery świecą na boisko — trybuny ciemnieją z wysokością (wzorzec N4: jasne dolne rzędy, ciemna góra misy)
-if (vRodzaj < 0.5 || (vRodzaj > 1.5 && vRodzaj < 500.0)) diffuseColor.rgb *= mix(1.0, 0.42, smoothstep(3.0, 30.0, vPosW.y) * uNocWys);`).replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * odbicieDach + swiatloEl;");
+if ((vRodzaj < 0.5 && vRodzaj > -5.0) || (vRodzaj > 1.5 && vRodzaj < 500.0)) diffuseColor.rgb *= mix(1.0, 0.42, smoothstep(3.0, 30.0, vPosW.y) * uNocWys);`).replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * odbicieDach + swiatloEl;");
     };
-    matTryb.customProgramCacheKey = () => (o.lekka ? "trybuna-krzesla2-l" : "trybuna-krzesla2"); matTryb.userData.shaderDlaLamberta = true; }
+    matTryb.customProgramCacheKey = () => (o.lekka ? "trybuna-krzesla4-l" : "trybuna-krzesla4"); matTryb.userData.shaderDlaLamberta = true; }
   const zrodla: MiejscaKibicow[] = [];
   let tryb: Trybuny3D | undefined;
   if (poj < 150) {

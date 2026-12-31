@@ -111,17 +111,17 @@ if (uKiM > 0.5) {
 /** GETRY (siatka „Getry”): otwory wycięte z tyłu na łydce, żeby dzianina nie uciskała (Walker, Saka, Bellingham — goal.com, fourfourtwo.com, soccernews.com: jeden–dwa duże albo kilka
  *  mniejszych; przepisy nie zakazują). Położenie z kierunku powierzchni (0 — środek tyłu łydki), więc zawsze na mięśniu, nie z boku. Układ z ziarna osoby; rozmiary — MODEL. */
 export function nacieciaGetrow(m: THREE.Material) {
-  hak(m, "getryNaciete2", (sh) => {
+  hak(m, "getryNaciete3", (sh) => {
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vNgP; varying vec3 vNgN;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvNgP = position; vNgN = normal;");
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>
 varying vec3 vNgP; varying vec3 vNgN;
-float otworG(vec2 p, vec2 c, vec2 r) { vec2 q = (p - c) / r; float a = atan(q.y, q.x); return (length(q) - 1.0 - 0.05 * sin(a * 3.0 + c.y * 900.0) - 0.012 * sin(a * 11.0 + c.x * 700.0)) * min(r.x, r.y); }`)
+float otworG(vec2 p, vec2 c, vec2 r) { vec2 q = (p - c) / r; float a = atan(q.y, q.x); return (length(q) - 1.0 - 0.012 * sin(a * 11.0 + c.x * 700.0)) * min(r.x, r.y); }`)
       .replace("#include <alphamap_fragment>", `#include <alphamap_fragment>
 if (vNgP.y > 0.27 && vNgP.y < 0.46 && vNgN.z < -0.2) {
   float bk = sign(vNgP.x), z1 = fract(uZiarnoK * 5.13), z2 = fract(uZiarnoK * 9.71 + bk * 0.23); vec2 p = vec2(atan(vNgN.x * bk, -vNgN.z) * 0.052 - 0.006 * (z2 - 0.5), vNgP.y); float d;
   if (z1 < 0.4) d = min(otworG(p, vec2(0.002, 0.392), vec2(0.014, 0.019)), otworG(p, vec2(-0.002, 0.335), vec2(0.013, 0.018)));
   else if (z1 < 0.65) d = otworG(p, vec2(0.0, 0.37), vec2(0.018, 0.029));
-  else { d = min(otworG(p, vec2(-0.012, 0.402), vec2(0.0075, 0.009)), otworG(p, vec2(0.012, 0.394), vec2(0.0075, 0.009))); d = min(d, min(otworG(p, vec2(-0.001, 0.37), vec2(0.008, 0.0095)), otworG(p, vec2(-0.014, 0.345), vec2(0.007, 0.0085)))); d = min(d, otworG(p, vec2(0.013, 0.34), vec2(0.007, 0.0085))); }
+  else { d = min(otworG(p, vec2(0.0, 0.398), vec2(0.0095, 0.0105)), min(otworG(p, vec2(0.0, 0.368), vec2(0.01, 0.0115)), otworG(p, vec2(0.0, 0.337), vec2(0.0095, 0.0105)))); } // trzy kółka jedno pod drugim (rozrzucone z daleka układały się w znak)
   float e = max(fwidth(d), 0.0003); diffuseColor.rgb *= 1.0 - 0.3 * (1.0 - smoothstep(0.0, 0.0022 + e, d)); /* zawinięty brzeg dzianiny */
   float sk = 1.0 - smoothstep(-e, 0.0, d); diffuseColor.rgb = mix(diffuseColor.rgb, uSk * mix(0.62, 0.97, smoothstep(0.0, 0.004, -d)), sk); /* skóra, przy brzegu w cieniu */
 }`);

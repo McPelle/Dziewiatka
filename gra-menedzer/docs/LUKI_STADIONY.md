@@ -28,7 +28,7 @@ Kolumna „obrys”: wielokąty trybun z mapy. „Brak”: czego nie ma w danych
 | 1 | Wisła Płock | Stadion im. Kazimierza Górskiego w Płocku | tak | porównany |
 | 1 | Zagłębie Lubin | Stadion w Lubinie | tak | wnętrze porównane; MODEL: elewacja |
 | 2 | Arka Gdynia | Stadion Miejski w Gdyni | nie: bez obrysu trybun | dach, maszty i krzesełka porównane; MODEL: wymiary budynku, ściany |
-| 2 | Bruk-Bet Termalica Nieciecza | Stadion Sportowy Bruk-Bet Termalica | tak | kolory krzesełek, elewacja, kolor dachu |
+| 2 | Bruk-Bet Termalica Nieciecza | Stadion Sportowy Bruk-Bet Termalica | tak | trybuny, dach i krzesełka porównane; pominięte ściany za bramkami i wejście w narożniku |
 | 2 | Chrobry Głogów | Stadion Miejski w Głogowie | tak | kolory krzesełek, elewacja, kolor dachu |
 | 2 | Lechia Gdańsk | Polsat Plus Arena Gdańsk | nie: bez obrysu trybun | porównany (wymiary z opisu budowy); plac i schody dookoła uproszczone |
 | 2 | ŁKS Łódź | Stadion Miejski w Łodzi | tak | porównany; galeria i schody pod dachem uproszczone |
@@ -37,27 +37,27 @@ Kolumna „obrys”: wielokąty trybun z mapy. „Brak”: czego nie ma w danych
 | 2 | Podbeskidzie Bielsko-Biała | Stadion Miejski w Bielsku-Białej | tak | wnętrze porównane; MODEL: elewacja, barwy za bramkami |
 | 2 | Pogoń Grodzisk Mazowiecki | Stadion Znicza Pruszków | tak | elewacja, kolor dachu |
 | 2 | Pogoń Siedlce | Stadion ROSRRiT w Siedlcach | nie: bez obrysu trybun | kolory krzesełek, elewacja, kolor dachu |
-| 2 | Polonia Bytom | Stadion Polonii Bytom | tak | elewacja, kolor dachu |
+| 2 | Polonia Bytom | Stadion Polonii Bytom | tak | porównany; pominięty budynek klubowy za bramką |
 | 2 | Polonia Warszawa | Stadion Polonii Warszawa | tak | elewacja, kolor dachu |
-| 2 | Puszcza Niepołomice | Stadion Miejski w Niepołomicach | tak | elewacja, kolor dachu |
-| 2 | Ruch Chorzów | Stadion Ruchu Chorzów | tak | barwy porównane; w 2026/27 gra na Stadionie Śląskim (dwa opisy z wyszukiwania) — decyzja o zmianie obiektu |
+| 2 | Puszcza Niepołomice | Stadion Miejski w Niepołomicach | tak | porównany; pominięta kabina na dachu |
+| 2 | Ruch Chorzów | Stadion Ruchu Chorzów | tak | barwy porównane; w 2026/27 gra na Stadionie Śląskim (twojslask.pl, radarmeczy.pl; frekwencja 10 458 z Odrą, 16.10.2026), Cicha zamknięta — zmiana czeka na silnik: karnety, cele sponsorów, derby i kary liczą się od pojemności |
 | 2 | Stal Mielec | Stadion Miejski im. Grzegorza Lato w Mielcu | tak | porównany (bieżnia, dachy, krzesełka) |
-| 2 | Stal Rzeszów | Stadion Miejski w Rzeszowie | nie: niezgodne wymiary | elewacja, kolor dachu |
+| 2 | Stal Rzeszów | Stadion Miejski w Rzeszowie | nie: niezgodne wymiary | porównany (tor, trybuny, dach); obrys z mapy niezgodny |
 | 2 | Unia Skierniewice | Stadion Miejski w Skierniewicach | tak | kolory krzesełek, elewacja, kolor dachu |
 | 2 | Warta Poznań | Stadion przy Drodze Dębińskiej | nie: niezgodne wymiary | elewacja, kolor dachu |
 | 3 | Avia Świdnik | Stadion Miejski im. Czesława Krygiera w Świdniku | tak | kolory krzesełek, elewacja, kolor dachu |
 | 3 | Chojniczanka Chojnice | Stadion Miejski Chojniczanka 1930 | tak | elewacja, kolor dachu |
 | 3 | GKS Tychy | Stadion Miejski Tychy | tak | wnętrze porównane; MODEL: elewacja |
 | 3 | Górnik Łęczna | Stadion Górnika Łęczna | tak | porównany; hala za bramką z otoczenia mapy |
-| 3 | Hutnik Kraków | Stadion Miejski Hutnik Kraków | tak | elewacja, kolor dachu |
-| 3 | Lechia Zielona Góra | Stadion MOSiR w Zielonej Górze | tak | kolory krzesełek, elewacja, kolor dachu |
+| 3 | Hutnik Kraków | Stadion Miejski Hutnik Kraków | tak | główna trybuna porównana; MODEL: druga strona, bieżnia |
+| 3 | Lechia Zielona Góra | Stadion MOSiR w Zielonej Górze | tak | układ i barwy porównane; pominięty wał |
 | 3 | Legia II Warszawa | Legia Training Center w Urszulin (powiat grodziski) | nie: niepewne boisko | elewacja, kolor dachu |
 | 3 | Olimpia Grudziądz | Stadion Miejski w Grudziądzu | tak | kolory krzesełek, elewacja, kolor dachu |
 | 3 | Podhale Nowy Targ | Stadion Miejski im. Józefa Piłsudskiego | tak | elewacja, kolor dachu |
 | 3 | Rekord Bielsko-Biała | Centrum Sportu Rekord w Bielsku-Białej | nie: bez obrysu trybun | kolory krzesełek, elewacja, kolor dachu |
 | 3 | Resovia | Stadion Resovii | nie: bez obrysu trybun | gra na Stadionie Miejskim ze Stalą; Resovia II: miejsce meczów niepotwierdzone |
 | 3 | Sandecja Nowy Sącz | Stadion Miejski w Nowym Sączu | tak | porównany |
-| 3 | Sokół Kleczew | Stadion Miejski w Kleczewie | nie: niezgodne wymiary | kolory krzesełek, elewacja, kolor dachu |
+| 3 | Sokół Kleczew | Stadion Miejski w Kleczewie | nie: niezgodne wymiary | trybuna i bieżnia porównane; MODEL: barwy krzesełek |
 | 3 | Stal Stalowa Wola | Podkarpackie Centrum Piłki Nożnej | tak | elewacja, kolor dachu |
 | 3 | Śląsk II Wrocław | Stadion Miejski we Wrocławiu | tak | elewacja, kolor dachu |
 | 3 | Świt Szczecin | MOSRiR w Szczecinie, obiekt Skolwin ul. Stołczyńska 100 | nie: bez kierunku | elewacja, kolor dachu |
