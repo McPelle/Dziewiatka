@@ -137,3 +137,24 @@ Zdjęcia CC0 ze StockSnap (tylko do porównania, nie ma ich w repo): młody mę�
 - Czaszka i oczy rosną najwcześniej: w wieku 7–12 lat ok. 94–97% wymiaru dorosłego, nos 83–88%, usta 86–90% (PMC4841054, zestawienie „?”). Stąd wrażenie dużych oczu i wysokiego czoła.
 - Na boisku: dzieci z eskorty mają zwykle 6–10 lat, podający piłki 11–16; dziewczynki grają w związanych włosach „?”.
 
+## Szyja, brwi, usta: ludzie różnią się bardziej (2.3.0, 31.12.2026)
+Miary z tych samych 28 oficjalnych portretów co wyżej (tylko obejrzane i zmierzone, nie ma ich w repo). W nawiasie nasz awatar przed zmianą → po zmianie.
+- **Szyja:** szerokość zarysu szyi 0,857 szerokości twarzy (0,779 → 0,857). U piłkarza szyja jest prawie tak szeroka jak żuchwa.
+- **Żuchwa** na 30, 60 i 90% drogi od ucha do brody: 0,815 / 0,656 / 0,355 szerokości twarzy (0,758 / 0,593 / 0,316 → 0,801 / 0,633 / 0,345). Krawędź żuchwy widać dzięki wklęsłości pod nią, a nie dzięki wąskiej szyi.
+- **Brwi:** odstęp między nimi 35,5 mm (32,2 → 35,2); grubość na 1/4, 1/2 i 3/4 długości 6,5 / 6,6 / 5,9 mm (7,4 / 6,0 / 4,2 → 6,9 / 7,2 / 5,1). Skóra między brwiami jest jaśniejsza od czoła albo taka sama: ciemny pas nad nosem udaje zrośnięte brwi.
+- **Dolna powieka** 0,87 promienia tęczówki pod jej środkiem (0,76 → 0,82).
+- **Usta:** rozrzut kształtu linii ust między ludźmi 0,65 → 0,69 prawdziwego, przechylenie na bok 0,57 → 0,75.
+
+## Kok i włosy zaczesane do tyłu u mężczyzn (2.3.0, 31.12.2026)
+Zdjęcia tylko obejrzane: [FashionBeans](https://www.fashionbeans.com/article/man-bun-guide/), [TheTrendSpotter](https://www.thetrendspotter.net/man-bun-hairstyle/).
+- Węzeł leży z tyłu głowy, od czubka do wysokości uszu, u każdego gdzie indziej; ma ok. 4,5–6,5 cm, jest pełny i skręcony z kilku splotów, z krótkimi luźnymi końcami (wymiar ocena „?”).
+- Pasma biegną prosto od linii włosów do gumki. Grzebień zostawia rowki, sąsiednie pasma różnią się jasnością nawet dwukrotnie; wierzch jest jaśniejszy, boki i kark ciemniejsze.
+- Zarys głowy nie jest gładki: kilkadziesiąt pojedynczych włosów wystaje kilka milimetrów. Gładka, jednobarwna kopuła wygląda jak hełm albo czepek.
+- Ucho jest całe odsłonięte, włosy omijają je górą i tyłem.
+
+## Zwykłe stanie: trener, sztab, służby (2.3.0, 31.12.2026)
+- Człowiek stojący swobodnie: staw biodrowy 6,2 cm, a kolanowy 2,4 cm przed kostką (136 zdrowych dorosłych, zdjęcia rentgenowskie i platforma: biodro 1,4 cm przed linią ciężkości, kolano 2,4 cm i kostka 4,8 cm za nią). Źródło: [PMC5382592](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5382592/).
+- Podczas godziny stania jedna noga niesie chwilami do ok. 80% ciężaru ciała, a ciężar przechodzi z nogi na nogę (9 osób, [CDC](https://stacks.cdc.gov/view/cdc/224979)). Równo na obu nogach stoi mało kto.
+- Gotowość sportowca (kolana ugięte 15–20°, biodra za kostkami, głowa daleko z przodu) u trenera wygląda jak przysiad.
+- Spodnie dresowe mają w biodrach ok. 1 cm luzu z każdej strony (ocena ze zdjęć „?”), lampas biegnie prosto bokiem od pasa do kostki.
+- Kieszeń kurtki jest skośna: górny koniec bliżej zamka, dolny na zewnątrz ([Permanent Style](https://www.permanentstyle.com/2012/03/henri-urban-pockets-sartoria-vergallo.html), kąt „?”).

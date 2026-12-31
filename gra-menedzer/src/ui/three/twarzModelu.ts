@@ -234,7 +234,7 @@ vec3 twarzKolor(vec3 alb){
       float aW = dot(texture2D(tLiniaW, uvW), uKanalW), cW = dot(texture2D(tLiniaW, uvW, 2.5), uKanalW); // pokrycie włoskami (kanał fryzury); cień nasad (mipmapa ≈ 1,5 mm)
 #ifdef SKORA_4K
       float gW = 0.0; for (int i = -2; i <= 2; i++) gW += dot(textureLod(tLiniaW, uvW + vec2(0.0, float(i) * 0.030), 5.0), uKanalW) * 0.2; // gęstość w paśmie ok. 1 cm: brzeg rzednie stopniowo
-      gW = clamp(gW * 1.04 - 0.02, 0.0, 1.0); gW = mix(gW, smoothstep(0.08, 0.5, gW), uUpT * smoothstep(80.0, 105.0, azD)); cW = min(cW, gW * 1.05); /* ciemne włosy na jasnej skórze: pierwsze milimetry to pojedyncze włoski */
+      gW = clamp(gW * 1.04 - 0.02, 0.0, 1.0); gW = mix(gW, smoothstep(0.12, 0.95, gW) * smoothstep(-0.02, 0.35, gW), uUpT * smoothstep(80.0, 105.0, azD)); /* upięte: na karku farba rzednie miękko, brzeg robią cienkie włoski */ gW *= mix(1.0, smoothstep(0.05, 0.9, gW) * mix(mix(0.42, 1.0, smoothstep(0.72, 1.0, gW)), 1.0, smoothstep(62.0, 92.0, azD)), uUpT); kG *= 1.0 + 0.3 * uUpT; /* między zaczesanymi pasmami widać skórę i włos w świetle, nie ciemną farbę — nad czołem robiły się z niej brązowe ząbki */ cW = min(cW, gW * 1.05); /* ciemne włosy na jasnej skórze: pierwsze milimetry to pojedyncze włoski */
 #endif
       float kartW = smoothstep(uKartW.x, uKartW.y, elM) * (1.0 - smoothstep(uKartW.z, uKartW.w, cos(el) * sin(az))); // pod kartami (wypiek.py: strefa_kart)
       if (uKartW.x < 60.0) kartW = max(kartW, smoothstep(0.72, 0.90, q.y / r)); // czubek pod kartami: ta sama głębia co obok (bez jaśniejszego paska przedziałka)
@@ -481,7 +481,7 @@ function przygotujMaterial(m: THREE.Material, p: ParametryTwarzy, trybWlosow = 1
   const uNor = uniformyNormalnych(); NORMALNE_MATERIALU.set(mat, uNor);
   const uni = {
     uKrajT: { value: kraj ?? Array.from({ length: 9 }, () => new THREE.Vector2(9, 9)) }, uSkoraP: { value: skoraP ?? new THREE.Color(0, 0, 0) },
-    uFrT: { value: new THREE.Vector4(p.fryzura, p.dlugosc, p.gestosc, p.boki) }, uLinT: { value: new THREE.Vector4(p.linia, p.zakola, p.lysina, trybWlosow) }, uUchoT: { value: new THREE.Vector4(-0.011, -0.08, 0.0365, 0.029) }, uUpT: { value: /^(kucyk|warkocz|kok)$/.test(p.fryzura3d ?? "") ? 1 : 0 },
+    uFrT: { value: new THREE.Vector4(p.fryzura, p.dlugosc, p.gestosc, p.boki) }, uLinT: { value: new THREE.Vector4(p.linia, p.zakola, p.lysina, trybWlosow) }, uUchoT: { value: new THREE.Vector4(-0.011, -0.08, 0.0365, 0.029) }, uUpT: { value: /^(kucyk|warkocz|kok|kokM)$/.test(p.fryzura3d ?? "") ? 1 : 0 },
     uWlosyT: { value: new THREE.Color(...barwaWlosow3D(p.wlosy)) }, uSiwT: { value: p.siwizna },
     uZarT: { value: new THREE.Vector4(p.zarost, p.zarostDl, p.zarostCien, 0) }, uBrwiT: { value: new THREE.Vector4(p.brwiGrub, p.brwiLuk, p.brwiKat, p.brwiPrzerwa) },
     uTwS: { value: DOPAS_S }, uOkoT: { value: new THREE.Color(p.oczy[0], p.oczy[1], p.oczy[2]) }, uOczy3d: { value: oczy3d ? 1 : 0 }, uTwT: { value: DOPAS_T.clone() }, uSkMokro: WILGOC_SKORY, ...zu, ...uNor,
