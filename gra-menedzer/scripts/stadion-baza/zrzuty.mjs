@@ -44,8 +44,9 @@ const { chromium } = playwright();
 const start = () => chromium.launch({ args: ARGUMENTY_GL });
 /** Własne ujęcie (dopisane do listy zwiedzania): wysoko z narożnika i nisko przy wejściu (mini-miasto). */
 async function ujecie(p, uj) {
-  await p.evaluate((uj) => {
+  await p.evaluate(({ uj, pora }) => {
     const z = window.__dzZwiedzanie; if (!z) return;
+    if (pora) z.pora(pora); // --pora wieczor|noc
     if (!z.ujecia.find((u) => u.klucz === uj)) {
       const V = z.ujecia[0].poz.constructor, mm = window.__dzScena3D?.stad?.grupa?.userData?.miniMiasto;
       if (uj === "rog") z.ujecia.push({ klucz: "rog", nazwa: "", opis: "", poz: new V(118, 40, 100), cel: new V(0, 0, 0) });
@@ -57,7 +58,7 @@ async function ujecie(p, uj) {
       if (uj === "wejscie" && !z.ujecia.some((q) => q.klucz === "wejscie")) { const w = mm?.wejscie ?? { x: -40, z: 70, kx: 0, kz: 1 }; z.ujecia.push({ klucz: "wejscie", nazwa: "", opis: "", poz: new V(w.x + w.kx * 34 + 10, 13, w.z + w.kz * 34), cel: new V(w.x, 1, w.z) }); }
     }
     z.przelec(uj);
-  }, uj);
+  }, { uj, pora: arg("--pora", "") });
 }
 const wyn = [], pomiar = [];
 let b = await start();

@@ -49,6 +49,8 @@ export interface KsztaltStadionu {
   dachKolor?: string;
   /** otoczenie stadionu (nadpisuje heurystykę miasto/wieś) */
   otoczenie?: "metropolia" | "miasto" | "wies";
+  /** strona sektora gości — tylko ze źródłem (komentarz przy klubie); brak = „E”, patrz stronaSektoraGosci */
+  sektorGosci?: BokTrybuny;
   /** krótki opis obiektu */
   opis: string;
   /** kształt opracowany ręcznie (KSZTALTY_STADIONOW) — dopasowanie do pojemności (trybuny3d) rusza go tylko, gdy miejsca się nie mieszczą */
@@ -124,7 +126,7 @@ export const KSZTALTY_STADIONOW: Record<string, KsztaltStadionu> = {
   "Raków Częstochowa": {
     // układ i miejsca: stadiony.net (z wyniku wyszukiwania, strona niepobierana) + obrys OSM; krzesełka i ściany — MODEL w barwach klubu
     trybuny: { S: { u: 0.19, dach: true }, N: { u: 0.54 }, E: { u: 0.22 }, W: { u: 0.05, d: 0.5 } },
-    krzeselka: ["#c8102e", "#1d3f94"], wzor: "sektory",
+    krzeselka: ["#c8102e", "#1d3f94"], wzor: "sektory", sektorGosci: "W", // za północną bramką (stadiony.net, z wyniku wyszukiwania); x < 0 to północ
     opis: "Stadion Rakowa: cztery osobne trybuny, główna pod dachem, naprzeciw duża odkryta, za bramkami niższe; mała dla gości.",
   },
   // Wieczysta (Ekstraklasa 2026/27) gra na stadionie im. Reymana — WSPOLNE_STADIONY niżej; Chałupnika 16 zostaje rezerwom (III liga)
@@ -479,3 +481,5 @@ export function ksztaltStadionu(nazwa: string): KsztaltStadionu | undefined {
   const r = KSZTALTY_STADIONOW[nazwa];
   return r ? { ...r, reczny: true } : KSZTALTY_OSM[nazwa];
 }
+/** Strona, za którą siedzą goście (z opisu stadionu; bez źródła — „E”). */
+export const stronaSektoraGosci = (nazwa: string): BokTrybuny => KSZTALTY_STADIONOW[WSPOLNE_STADIONY[nazwa] ?? nazwa]?.sektorGosci ?? "E";

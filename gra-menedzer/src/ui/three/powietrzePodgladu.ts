@@ -17,6 +17,7 @@ export function powietrzePodgladu(scena: THREE.Scene, sw: SwiatlaSceny, pora: Po
   const stara = scena.getObjectByName("niebo-podgladu") as THREE.Mesh | undefined;
   if (stara) { stara.removeFromParent(); stara.geometry.dispose(); (stara.material as THREE.Material).dispose(); }
   const mgla = scena.fog instanceof THREE.Fog ? scena.fog : null; if (!mgla) return;
+  if (scena.background instanceof THREE.Texture) scena.background.dispose(); scena.background = null; // kopuła zakrywa całe tło — bez drugiego pełnoekranowego rysowania
   const bl0 = mgla.near, dal0 = mgla.far, st: [number, THREE.Color][] = [[0, mgla.color.clone()], ...NIEBO[pora].map(([h, k]) => [h, new THREE.Color(k)] as [number, THREE.Color])];
   const g = new THREE.SphereGeometry(100, 24, 48), p = g.attributes.position, kol = new Float32Array(p.count * 3), c = new THREE.Color();
   for (let i = 0; i < p.count; i++) {

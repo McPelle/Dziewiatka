@@ -50,6 +50,8 @@ export { DL, SZ, ustawWymiaryBoiska } from "./trybuny3d";
  *  każda inna bryła (trybuny, budynki, kontenery, tablice, maszty, otoczenie OSM) musi stać poza boiskiem z pasem 6 m / 7,5 m. */
 /** Kafel tłumu: własne dane osób, wspólne wierzchołki kibica (kopia na każdy kafel zajmowała kilkanaście MB). */
 function wspolnaSiatka(g: THREE.BufferGeometry): THREE.BufferGeometry { const w = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(g.attributes)) w.setAttribute(k, a); w.setIndex(g.index); w.boundingBox = g.boundingBox; w.boundingSphere = g.boundingSphere; return w; }
+/** światło odbite od murawy na spodzie dachu wg pory; zwiedzanie zmienia je razem z porą (zwiedzanie/pora.ts) */
+export const ODBICIE_DACHU = { dzien: 0.32, wieczor: 0.14, noc: 0.03 } as const;
 export function oznaczWyposazenie<T extends THREE.Object3D>(o: T, rodzaj: string): T { o.userData.wyposazenie = rodzaj; return o; }
 
 /** Warstwa podłoża pod inną płaszczyzną (odstęp kilku cm): polygonOffset odsuwa ją w buforze głębi — bez migotania z daleka. */
@@ -634,7 +636,7 @@ function* budujStadion(s: StanGry | null, klub: Klub, o: OpcjeStadionu, wynik: S
     const tt = new THREE.TextureLoader().load(BLACHA_TRAPEZ_TEX); tt.wrapS = tt.wrapT = THREE.RepeatWrapping; tt.anisotropy = 4; // 256 × 4 px (1 KB pamięci GPU z mipmapami)
     matTryb.userData.tekstury = [tk, tb, tm, tt]; // tekstury z shadera (onBeforeCompile) — zwolnijScene zwalnia je razem z materiałem
     matTryb.onBeforeCompile = (sh) => {
-      sh.uniforms.uNocWys = U_NOC_WYS; sh.uniforms.uKrz = { value: tk }; sh.uniforms.uOdbicie = { value: o.noc ? 0.03 : o.wieczor ? 0.14 : 0.32 }; sh.uniforms.uBet = { value: tb }; sh.uniforms.uBla = { value: tm }; sh.uniforms.uTrap = { value: tt };
+      sh.uniforms.uNocWys = U_NOC_WYS; sh.uniforms.uKrz = { value: tk }; sh.uniforms.uOdbicie = matTryb.userData.uOdbicie = { value: ODBICIE_DACHU[o.noc ? "noc" : o.wieczor ? "wieczor" : "dzien"] }; sh.uniforms.uBet = { value: tb }; sh.uniforms.uBla = { value: tm }; sh.uniforms.uTrap = { value: tt };
       // sesja 7: atrybut „rodzaj” z Geo (trybuny3d): 2 — stopień trybuny (beton z góry), 1 — dach (blacha); brak atrybutu → 0
       sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vPosW; varying vec3 vNorW; attribute float rodzaj; varying float vRodzaj;")
         .replace("#include <worldpos_vertex>", "#include <worldpos_vertex>\nvPosW = (modelMatrix * vec4(transformed, 1.0)).xyz; vNorW = normalize(mat3(modelMatrix) * objectNormal); vRodzaj = rodzaj;");
@@ -647,7 +649,7 @@ if (vRodzaj > 500.0) { // dach z drogą wzdłuż trybuny (trybuny3d: DACH_FALE +
     float tcT = (vRodzaj - ${DACH_FALE}.0) / ${(BLACHA_TRAPEZ_FAL * 0.3).toFixed(2)}, falNaPx = fwidth(tcT) * ${BLACHA_TRAPEZ_FAL}.0; // fala 0,3 m (T-135/T-160 na dachach stadionów)
     diffuseColor.rgb *= 1.0 + (texture2D(uTrap, vec2(tcT, 0.5)).r - 0.5) * (1.0 - smoothstep(0.2, 0.45, falNaPx));`} } // z daleka (fala < ~3 px) średnia — bez mory; tryb lekki (słabe telefony): bez fal
 } else if (vRodzaj > 3.5) { // membrana dachu: gładka tkanina, od spodu prześwituje dzienne światło
-  odbicieDach = vNorW.y * (gl_FrontFacing ? 1.0 : -1.0) < 0.0 ? uOdbicie * 1.5 : 0.0;
+  odbicieDach = uOdbicie * 1.5 * step(vRodzaj, 4.5) * smoothstep(0.12, 0.4, -vNorW.y * (gl_FrontFacing ? 1.0 : -1.0)); // tylko spód dachu; powłoka elewacji (rodzaj 5) nie świeci
 } else if (vRodzaj > 2.5) { // okładzina z paneli (ściany tylne, balustrady poziomów, domknięcie pod dachem): fugi 1,5 × 1,25 m, odcienie paneli
   float u3 = abs(vNorW.z) > abs(vNorW.x) ? vPosW.x : vPosW.z;
   vec2 pk = vec2(u3 / 1.5, vPosW.y / 1.25), id = floor(pk), fr = fract(pk);

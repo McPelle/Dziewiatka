@@ -18,6 +18,8 @@ export function rozlozWidownie(zrodla: MiejscaKibicow[], zajete: number, limit: 
   const zaBr = grupy ? 0.42 * (1 - gl(0.12, 0.55, pelno)) : 0, mlynS = new Set<string>(), goscS = new Set<string>(); let kresGosci = -Infinity, rogGosci = Infinity, xGosci = Infinity;
   if (grupy) { const m: [number, string][] = [], g: [number, string][] = []; zrodla.forEach((z, zi) => { if (z.klucz !== "W" && z.klucz !== "E") return; for (const tier of [0, 1] as const) { const a = tier ? z.gorne : z.dolne; for (let i = 0; i < a.length / 3; i++) { const x = a[i * 3], y = a[i * 3 + 1], q = a[i * 3 + 2]; if (x < 0 && tier === 0 && Math.abs(q) < SZ * 0.3) m.push([Math.abs(q) + y * 1.4, `${zi}:${tier}:${i}`]); if (x > 0 && q < -SZ * 0.12) { g.push([q + y * 0.5, `${zi}:${tier}:${i}`]); rogGosci = Math.min(rogGosci, q); xGosci = Math.min(xGosci, x); } } } });
     for (const [l, n, s] of [[m, grupy.mlyn, mlynS], [g, grupy.goscie, goscS]] as const) for (const [h, k] of l.sort((a, b) => a[0] - b[0]).slice(0, Math.round(n))) { s.add(k); if (s === goscS) kresGosci = h; } }
+  // prawie pełny stadion: wolne są pojedyncze miejsca rozrzucone po całej widowni — szum grupek (liczony w metrach) dawał na łukach narożników puste kliny
+  const komplet = gl(0.72, 0.9, pelno);
   const kand: { zi: number; tier: 0 | 1; i: number; s: number }[] = [];
   zrodla.forEach((z, zi) => {
     const pr = PRIO[z.klucz] ?? 0.4;
@@ -26,7 +28,7 @@ export function rozlozWidownie(zrodla: MiejscaKibicow[], zajete: number, limit: 
         const x = arr[i * 3], y = arr[i * 3 + 1], zz = arr[i * 3 + 2];
         const zaBramka = z.klucz === "W" || z.klucz === "E";
         // za bramkami (młyn, sektor gości, karnetowicze) — zwarte, pełne trybuny: słabszy szum plam niż na bokach i w rogach
-        let s = pr - (zaBramka ? zaBr : 0) - tier * 0.12 - Math.min(1, y / 25) * 0.12 + szum(x + zi * 50, y + tier * 30) * (zaBramka ? 0.25 : 0.6) + r() * 0.08;
+        let s = pr - (zaBramka ? zaBr : 0) - tier * 0.12 - Math.min(1, y / 25) * 0.12 + szum(x + zi * 50, y + tier * 30) * (zaBramka ? 0.25 : 0.6) * (1 - 0.9 * komplet) + r() * (0.08 + 0.75 * komplet);
         if (z.klucz === "S" || z.klucz === "N" || z.klucz === "L") s -= (Math.abs(x) / (DL / 2)) * 0.3; // środek trybuny lepszy niż rogi
         else s -= (Math.abs(zz) / (SZ / 2)) * 0.15;
         if (grupy ? mlynS.has(`${zi}:${tier}:${i}`) : zaBramka && x < 0 && Math.abs(zz) < SZ * 0.3 && tier === 0) s += 1.1; else if (grupy && zaBramka && x < 0 && Math.abs(zz) < SZ * 0.3 && tier === 0) s += 1.1 * gl(0.3, 0.7, pelno); // młyn gospodarzy

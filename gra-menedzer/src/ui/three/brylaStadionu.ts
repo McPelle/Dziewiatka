@@ -135,7 +135,7 @@ export function powloka(g: Geo, s: SciezkaBryly, obrys: P2[], uT: number, zapas:
   for (let i = 0; i < ts.length - 1; i++) {
     g.rodzaj = 2; g.quad(s.map(ts[i], uT, 0.04), s.map(ts[i + 1], uT, 0.04), s.map(ts[i + 1], uZ[i + 1] + 3, 0.04), s.map(ts[i], uZ[i] + 3, 0.04), beton);
     if (w.typ !== "stelaz") for (let k = 0; k < n; k++) {
-      const f0 = k / n, f1 = (k + (w.typ === "lamele" ? 0.6 : 1)) / n; g.rodzaj = w.typ === "siatka" ? 4 : w.typ === "panele" ? 3 : 0;
+      const f0 = k / n, f1 = (k + (w.typ === "lamele" ? 0.6 : 1)) / n; g.rodzaj = w.typ === "siatka" ? 5 : w.typ === "panele" ? 3 : 0;
       g.quad(p(i, f0), p(i + 1, f0), p(i + 1, f1), p(i, f1), K);
     }
     g.rodzaj = 0;

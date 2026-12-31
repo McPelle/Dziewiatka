@@ -46,10 +46,11 @@ const ciemniej = (c: THREE.Color): THREE.Color => { let d = CIEMNE.get(c); if (!
 /** Zbieracz trójkątów z kolorami wierzchołków (niezindeksowana geometria → płaskie cieniowanie). */
 export class Geo {
   p: number[] = []; c: number[] = []; r: number[] = [];
-  /** rodzaj powierzchni dla shadera (atrybut „rodzaj”): 0 — reszta, 1 — dach (blacha), 2 — stopień trybuny (beton z góry), 3 — okładzina z paneli */
+  /** rodzaj powierzchni dla shadera (atrybut „rodzaj”): 0 — reszta, 1 — dach (blacha), 2 — stopień trybuny (beton z góry), 3 — okładzina z paneli, 4 — membrana dachu, 5 — powłoka elewacji */
   rodzaj = 0;
   /** rodzaj w wierzchołkach trójkąta (zamiast stałego `rodzaj`) — dach: 1000 + położenie wzdłuż trybuny [m] (fale blachy od spodu) */
   rw: [number, number, number] | null = null;
+  /** drobne pręty (do 20 cm): osobna siatka rysowana tylko z bliska */ det?: Geo;
   tri(a: V3, b: V3, d: V3, k: THREE.Color) {
     // trójkąt o zerowym polu (zbiegające się krawędzie schodów/dachów) daje normalną 0 — czarna plama w świetle (audyt 3D)
     const e1x = b[0] - a[0], e1y = b[1] - a[1], e1z = b[2] - a[2], e2x = d[0] - a[0], e2y = d[1] - a[1], e2z = d[2] - a[2];
@@ -143,7 +144,8 @@ function bryla(g: Geo, s: Sciezka, t: number, w: number, u0: number, u1: number,
   g.quad(a(y1), b(y1), c(y1), d(y1), gora);
 }
 /** belka między dwoma punktami (kratownice dachu, poręcze) — przekrój kwadratowy w × w, bez denek */
-export function belka(g: Geo, A: V3, B: V3, w: number, k: THREE.Color) {
+export function belka(g0: Geo, A: V3, B: V3, w: number, k: THREE.Color) {
+  const g = g0.det && w <= 0.21 ? g0.det : g0; if (g !== g0) g.rodzaj = g0.rodzaj;
   const d = new THREE.Vector3(B[0] - A[0], B[1] - A[1], B[2] - A[2]).normalize();
   const bok = new THREE.Vector3().crossVectors(d, Math.abs(d.y) > 0.95 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0)).normalize().multiplyScalar(w / 2);
   const gora = new THREE.Vector3().crossVectors(bok, d).normalize().multiplyScalar(w / 2);
@@ -851,6 +853,11 @@ export function* budujTrybuny(ksWe: KsztaltStadionu, poj: number, mat: THREE.Mat
   /** podstawa i dach prawdziwej bryły na ścieżce boku albo narożnika */
   const bryla = (g: Geo, gP: Geo, s: Sciezka, prz: Przekroj, n: number, st?: Strona) => {
     if (!br || !obrys || !misa) return;
+    if (!o.lekka) g.det = gDet; try { brylaNa(g, gP, s, prz, n, st); } finally { g.det = undefined; }
+  };
+  const gDet = new Geo();
+  const brylaNa = (g: Geo, gP: Geo, s: Sciezka, prz: Przekroj, n: number, st?: Strona) => {
+    if (!br || !obrys) return;
     const uF = prz.uTyl > 20 ? 2 : 0.2, zapas = br.zapas ?? 4, maks = br.maks ?? Infinity;
     if (br.membrana) dachMembrany(g, matPrzezr ? gP : null, s, n, uF, prz.uTyl + 0.6, yMisa, prz.gora, br.membrana, o.snieg, o.lekka);
     if (br.dachPlaski) dachPlaski(g, matPrzezr ? gP : null, s, obrys, uF, prz.uTyl, zapas, maks, br.powloka?.profil?.at(-1)?.[1] ?? 0, yMisa, !!st && !!br.dachPlaski.maszty?.boki.includes(st), br.dachPlaski, o.snieg, o.lekka);
@@ -952,6 +959,10 @@ export function* budujTrybuny(ksWe: KsztaltStadionu, poj: number, mat: THREE.Mat
     if (!gPR.pusta && matPrzezr) { const mp = new THREE.Mesh(gPR.zbuduj(), matPrzezr); mp.name = "trybuna:rogi:dachPrzezr"; mp.renderOrder = 2; grupa.add(mp); }
     miejsca.push({ klucz: "X", dolne, gorne });
     yield "trybuny:X";
+  }
+  if (!gDet.pusta) { // skratowanie, poręcze i szprosy: z ponad 130 m są cieńsze niż piksel
+    const m = new THREE.Mesh(gDet.zbuduj(), mat); m.name = "trybuny:drobne"; m.castShadow = false; m.receiveShadow = false;
+    const R2 = (Math.max(110, zasiegObrysu) + 25) ** 2; ukrywana(m, (cam) => { const q = cam.position, dol = q.y < 13 ? 0 : 1; return q.x * q.x + q.y * q.y + q.z * q.z > R2 && !!dol; }); grupa.add(m);
   }
   // ——— dach rozsuwany nad murawą (Narodowy, Bernabéu, Amsterdam…): zasunięty tylko przy deszczu/śniegu/mrozie ———
   // Membrana na szynach od krawędzi dachu do krawędzi (prostokąt otworu = fronty trybun + okap), lekko półprzezroczysta.

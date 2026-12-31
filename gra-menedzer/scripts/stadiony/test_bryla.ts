@@ -2,6 +2,7 @@
 import type { Klub } from "../../src/engine/types";
 import * as THREE from "three";
 import { BRYLY_STADIONOW } from "../../src/data/brylyStadionow";
+import { stronaSektoraGosci } from "../../src/data/ksztaltyStadionow";
 import { OBRYSY } from "../../src/data/obrysyStadionow";
 import { SCIEZKI } from "../../src/data/sciezki";
 import { pojemnoscKlubu } from "../../src/data/pojemnosci";
@@ -11,6 +12,7 @@ import { zbudujTrybuny } from "../../src/ui/three/trybuny3d";
 
 let bledy = 0; const ok = (w: boolean, o: string) => { if (!w) { bledy++; console.log("BŁĄD", o); } };
 ok(uObrysu({ map: (t, u, y) => [t, y, 40 + u], luk: false, r0: 0, t0: -5, t1: 5 }, [[-60, -60], [60, -60], [60, 80], [-60, 80]], 0, 1) === 40, "odległość obrysu od frontu");
+ok(stronaSektoraGosci("Raków Częstochowa") === "W" && stronaSektoraGosci("Lech Poznań") === "E", "strona sektora gości");
 for (const [nazwa, b] of Object.entries(BRYLY_STADIONOW)) {
   const naz = SCIEZKI.some((s) => s.ligi.some((l) => l.kluby.some((k) => k.nazwa === nazwa))); ok(naz, `${nazwa}: brak klubu`); if (!naz) continue;
   const klub = { nazwa, poziom: 1, pojemnosc: pojemnoscKlubu(nazwa, 1) } as Klub;
