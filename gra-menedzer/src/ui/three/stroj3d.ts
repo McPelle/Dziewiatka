@@ -240,7 +240,8 @@ async function renderuj(o: OpcjeStroju3D, renderer: THREE.WebGLRenderer): Promis
   const rozm = (c: HTMLCanvasElement) => `${c.width}x${c.height}`, r0 = rozm(s.plotno), rR0 = rozm(s.plotnoR);
   // 2.1.22 (zgłoszenie z iPhone'a Pro Max): miniatura ma najwyżej 1024×1536 px, a atlas 4096 + rękawy 4096×2048 to ~130 MB w GPU
   // i ~95 MB w płótnach na jeden obrazek — Safari zamykało kartę. Na telefonie panel 1024 px (gęstość jak w obrazie wynikowym).
-  const bok = (r: number) => (urzadzenieMobilne() ? Math.min(r, 1024) : r), bokR = (r: number) => (urzadzenieMobilne() ? Math.min(r, o.widok ? 1024 : 512) : r);
+  // 2.3.0: na komputerze też według obrazka — miniatura 320×480 px dostawała atlas 4096 i rękawy 4096×2048 (128 MB na karcie), a karta i tak je pomniejszała
+  const mob = urzadzenieMobilne(), bok = (r: number) => Math.min(r, mob || W0 <= 640 ? 1024 : W0 <= 1024 ? 1536 : 2048), bokR = (r: number) => Math.min(r, mob ? (o.widok ? 1024 : 512) : o.widok ? 2048 : W0 <= 640 ? 768 : 1024);
   await malujProjekt(p, bok(o.teksturaR ?? zrodlo4k() / 2), s.plotno, { rekawy: "osobno" }); if (rozm(s.plotno) !== r0) s.tex.dispose(); s.tex.needsUpdate = true;
   await malujRekawy(p, bokR(o.rekawyR ?? zrodlo4k(0.5) / 2), s.plotnoR); if (rozm(s.plotnoR) !== rR0) s.texR.dispose(); s.texR.needsUpdate = true;
   // scena: nowe materiały dla tego kompletu (stare zwalniane)
