@@ -68,17 +68,25 @@ export function Tabelka({ t, tylkoNapis }: { t: StanTabelki; tylkoNapis?: boolea
   );
 }
 
+/** Obwódka kropki na ciemnej mapie: ciemne barwy (np. butelkowa zieleń, granat, czerń) dostają jasną, jasne — ciemną; inaczej kropka ginie w tle. */
+export function obwodkaKropki(kolor: string): string {
+  const m = /^#?([0-9a-f]{6}|[0-9a-f]{3})$/i.exec(kolor.trim()); if (!m) return "rgba(255,255,255,0.8)";
+  const h = m[1].length === 3 ? [...m[1]].map((c) => c + c).join("") : m[1], [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.55 ? "rgba(255,255,255,0.8)" : "rgba(8,14,22,0.75)";
+}
+
 /** Mini-mapa: kropki zawodników obu drużyn (układ ekranu: x boiska w prawo), piłka, podpis stylu gry. */
 export function MiniMapa({ kropki, pilka, barwy, styl, boisko = { dl: 105, sz: 68 } }: { kropki: { x: number; z: number; sd: 0 | 1; ja?: boolean }[]; pilka: [number, number]; barwy: [string, string]; styl: string;
   /** wymiary boiska [m] (futsal / plaża z profilu dyscypliny; domyślnie 105 × 68) — mapa w proporcjach boiska */ boisko?: { dl: number; sz: number } }) {
   // rozmiar jak w nowszych filmach: ≈ 12% szerokości × 13% wysokości kadru (FILMY_ANALIZA §7.5), mapa pozioma
   const uk = useUkladPoziomy();
+  const obwodka = barwy.map(obwodkaKropki);
   const W = Math.round(Math.max(96, (uk.W || 900) * 0.11)), H = Math.round(W * boisko.sz / boisko.dl), px = (x: number) => ((x + boisko.dl / 2) / boisko.dl) * W, pz = (z: number) => ((z + boisko.sz / 2) / boisko.sz) * H;
   return (
     <View pointerEvents="none" style={{ position: "absolute", bottom: uk.strefy.b + 6, alignSelf: "center", alignItems: "center" }} testID="minimapa">
       <View style={{ width: W, height: H, backgroundColor: "rgba(8,14,22,0.42)", borderWidth: 1, borderColor: "rgba(255,255,255,0.4)", borderRadius: 3 }}>
         <View style={{ position: "absolute", left: W / 2, top: 0, bottom: 0, width: 1, backgroundColor: "rgba(255,255,255,0.5)" }} />
-        {kropki.map((k, i) => <View key={i} style={{ position: "absolute", left: px(k.x) - 2.5, top: pz(k.z) - 2.5, width: k.ja ? 7 : 5, height: k.ja ? 7 : 5, borderRadius: 4, backgroundColor: barwy[k.sd], borderWidth: k.ja ? 1 : 0, borderColor: "#fff" }} />)}
+        {kropki.map((k, i) => <View key={i} style={{ position: "absolute", left: px(k.x) - (k.ja ? 4 : 3), top: pz(k.z) - (k.ja ? 4 : 3), width: k.ja ? 8 : 6, height: k.ja ? 8 : 6, borderRadius: 4, backgroundColor: barwy[k.sd], borderWidth: k.ja ? 1.5 : 1, borderColor: k.ja ? "#fff" : obwodka[k.sd] }} />)}
         <View style={{ position: "absolute", left: px(pilka[0]) - 2, top: pz(pilka[1]) - 2, width: 4, height: 4, borderRadius: 2, backgroundColor: "#fff" }} />
       </View>
       <Text style={{ color: "#fff", fontSize: 10, fontWeight: "700", marginTop: 2, ...CIEN }}>{styl}</Text>
