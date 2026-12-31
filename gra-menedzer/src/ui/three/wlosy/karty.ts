@@ -271,6 +271,7 @@ export function kartyWlosow(g: GlowaKart, styl: StylKart, o: OpcjeKart): KartyWl
       if (ps.skret > 0) { const a = faza + t * ps.czest * 6.283; np = add(add(np, os1, Math.cos(a) * ps.skret * (0.4 + t)), os2, Math.sin(a) * ps.skret * (0.4 + t)); }
       if (kp) np = add(np, kp.v, -kp.sila * (Math.pow(t, 1.4) - Math.pow(t - 1 / ps.seg, 1.4))); // włosy kępki zbiegają się ku końcom
       np = wypchnij(R, np, ps.odst != null ? 0.0009 + ps.odst * ss(0, 0.45, t) : (P.odstep ?? 0.002) * (0.6 + t * 1.6));
+      if (F && !F.loki && o.czaszka4k) { const qs = sub(np, C), us = norm(qs), sb = ss(0.52, 0.72, Math.abs(us[0])) * (1 - ss(0.38, 0.72, el(us))); if (sb > 0) { const rn = len(qs), rm = promien(R, qs) + 0.0017 + 0.14 * ps.dl + 0.03 * (1 - sb); if (rn > rm) np = add(C, mul(qs, rm / rn)); } } // skronie i boki: krótki włos leży przy głowie (do ok. 3 mm) — sterczące w bok karty wyglądały z przodu jak grzebień
       if (bezMalzowin && P.wiaz && len(sub(np, P.wiaz)) > 0.04) { const qn = sub(np, C), rn = len(qn), rm = promienBezUszu(R, qn) + 0.0065; if (rn > rm) np = add(C, mul(qn, rm / rn)); } // włosy spięte leżą na głowie
       // 2.1.11: związanie (kucyk, kok) — odległość celu od CAŁEGO odcinka p→np, nie tylko od końca: w planie sceny (LOD 0,35,
       // mniej segmentów, dłuższy krok) pasmo przeskakiwało punkt związania i leciało dalej w bok — „kolce” nad głową
