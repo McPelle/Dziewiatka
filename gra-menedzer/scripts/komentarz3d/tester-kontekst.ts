@@ -227,7 +227,7 @@ console.log("• 2.1.27: powitanie wg pory sceny (dzień dobry / dobry wieczór)
   ok(/ustawPorePowitania\(para\[0\], para\[1\], ust\)/.test(src("src/ui/MeczNaZywo.tsx")) && /wieczor: wieczorPowitania\(s, m, o\.wieczor\)/.test(src("src/ui/komentarz3d/NapisyKomentarza.tsx")), "MeczNaZywo → NapisyKomentarza: pora sceny w powitaniu (kariera menedżera, własny klub, zawodnik)");
   ok(!/wieczór|dzień dobry/i.test([...(ZDANIA_DUETU as Record<string, readonly string[]>).zap_futsal, ...(ZDANIA_DUETU as Record<string, readonly string[]>).zap_plaza].join(" ")), "hala i plaża: zapowiedź bez pory dnia");
   const nk = src("src/ui/komentarz3d/NapisyKomentarza.tsx");
-  ok(/const niski = wys < 520/.test(nk) && /linie\.slice\(-1\)/.test(nk) && /numberOfLines=\{niski \? 1 : 2\}/.test(nk), "napisy na telefonie poziomo: jedno zdanie, mniejsza czcionka, przy dolnej krawędzi pola napisów");
+  ok(!/<Text|setLinie/.test(nk) && /return null;/.test(nk) && /glosMeczu\.powiedz\(w\)/.test(nk), "2.3.0: komentatorów słychać, ich słów nie ma na ekranie");
 }
 
 console.log("• K9: puchary i kadry — runda, finał, Superpuchar, dwumecz z silnika; słownik wymowy; VAR wg składu obsady");
