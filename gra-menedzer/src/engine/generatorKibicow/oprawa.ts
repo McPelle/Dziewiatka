@@ -11,6 +11,7 @@ import { haslaMotywu } from "./motywyKlubow";
 import { Los } from "./los";
 import { barwyMsc, czysc, kolorM, lp } from "./tekst";
 import { tozsamosc, type Motyw, type TozsamoscKlubu } from "./tozsamosc";
+import { rangaMeczu, ulozPokaz } from "./pokazPiro";
 import { odciskSceny, opisSceny, wielkaScena } from "./scena";
 import { zaPodobna } from "../trybunyKibicow/podobienstwo";
 import type { Okazja, OprawaGen, OprawaRender, WarstwaOprawy } from "./typy";
@@ -154,7 +155,7 @@ function opisOprawy(L: Los, rodzaj: RodzajOprawy, uklad: UkladBarw, kol: string[
   };
   let t = L.jeden(tworzy[rodzaj]);
   if (pas && rodzaj !== "transparent_malowany") t += L.jeden([`; pod spodem transparent „${pas}”`, `, a na dole pas „${pas}”`]);
-  if (pir && rodzaj !== "pirotechniczna") t += L.jeden([`. Na koniec ${pir.race} ${lp(pir.race, "raca", "race", "rac")}${pir.stroboskopy ? " i stroboskopy" : ""}`, `. Gdy płótno opada, odpalone zostają race (${pir.race})${pir.dym ? ` i ${pir.dym} dym` : ""}`]);
+  if (pir && rodzaj !== "pirotechniczna") t += L.jeden([`. Na koniec ${pir.fajerwerki ? "fajerwerki nad trybuną i " : ""}${pir.race} ${lp(pir.race, "raca", "race", "rac")}${pir.stroboskopy ? " i stroboskopy" : ""}`, `. Gdy płótno opada, odpalone zostają ${pir.fajerwerki ? "fajerwerki, potem " : ""}race (${pir.race})${pir.dym ? ` i ${pir.dym} dym` : ""}`]);
   const ok2 = ok.typ === "prezentacja" ? "" : ` (${etykieta(ok)})`;
   if (!glowne) t = t.replace(/(?:[,;]? ?(?:a |i )?(?:pod spodem |przez środek |nad nimi )?(?:transparent |hasło |i napis |napis |i )?)„”(?= |,|;|\.|$)/g, ""); // oprawa bez hasła: sam obraz
   return czysc(`${t}${ok2}.`);
@@ -207,8 +208,9 @@ export function generujOprawe(s: StanGry, k: Klub, o: OpcjeOprawy): OprawaGen {
     const grupaFl = nazwaGrupyNaFlage(k.nazwa);
     if (!h.glowne && !["sektorowka", "kartoniada", "dwupoziomowa"].includes(rodzaj)) continue; // transparent bez słów nie ma sensu
     if (grupaFl && !czlony.has(grupaFl) && !h.pas && ["sektorowka", "kartoniada", "dwupoziomowa", "flagi_na_kijach"].includes(rodzaj) && L.pod("grupa").szansa(0.4)) { h.pas = grupaFl.toUpperCase(); (h.czlony ??= []).push(grupaFl); }
-    const pirSzansa = szansaPirotechnikiRodzaju(rodzaj, tz, o.okazja.typ);
-    const pir: OprawaRender["pirotechnika"] = L.szansa(pirSzansa) ? { race: bezLiczbZnakow(Math.max(4, Math.round(Math.min(o.kibice, 6000) / L.int(25, 60)))), stroboskopy: tz.sila > 0.4 && L.szansa(0.5), dym: L.szansa(0.5) ? kolorM(kol[0]) : undefined, moment: rodzaj === "pirotechniczna" ? "start" : "koniec", czas: L.int(25, 70) } : undefined;
+    const pirSzansa = Math.max(szansaPirotechnikiRodzaju(rodzaj, tz, o.okazja.typ), /^finał/i.test(o.okazja.opis) ? tz.sila * 0.8 : 0); // finał: pokaz prawie zawsze
+    const pir0: OprawaRender["pirotechnika"] = L.szansa(pirSzansa) ? { race: bezLiczbZnakow(Math.max(4, Math.round(Math.min(o.kibice, 6000) / L.int(25, 60)))), stroboskopy: tz.sila > 0.4 && L.szansa(0.5), dym: L.szansa(0.5) ? kolorM(kol[0]) : undefined, moment: rodzaj === "pirotechniczna" ? "start" : "koniec", czas: L.int(25, 70) } : undefined;
+    const pir = pir0 && ulozPokaz(L.pod("pokaz"), pir0, { klub: k.nazwa, ranga: rangaMeczu(o.okazja.typ, o.okazja.opis, k.poziom), kibice: o.kibice, sila: tz.sila, barwa: kolorM(kol[0]), gosc: o.sektor === "gosci" }); // G38: styl klubu, ranga meczu, kolejność i przerwa
     const { w, animacja } = warstwy(L, rodzaj, uklad, kol, motyw, h.glowne, tz, o.okazja, o.kibice);
     // OP1 / OD51: sektorówka to najczęściej jedna duża scena z wielu postaci, dobrana do okazji (scena.ts); reszta: jeden wielki obraz albo herb
     const zObrazem = rodzaj === "sektorowka" || rodzaj === "dwupoziomowa", Ls = L.pod("scena"), duzaOk = ["derby", "zgoda", "puchar", "jubileusz", "awans", "mistrzostwo", "pozegnanie_legendy", "wielki_mecz"].includes(o.okazja.typ), styl = L.int(0, 6);

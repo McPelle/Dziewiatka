@@ -77,7 +77,7 @@ export function planZabezpieczenia(s: StanGry, kd: Klub, widzowie: number, ryzyk
 }
 
 export type TypIncydentu = "race" | "przedmioty" | "wtargniecie" | "bojka" | "transparent" | "oprawa";
-export interface Incydent { typ: TypIncydentu; min: number; sektor: "gospodarzy" | "gosci"; opis: string; opanowany: boolean; /** łatka 1.10: zdarzenie w rejestrze (s.trybunyKibicow) */ id?: string; /** łatka 1.17: transparent / okrzyki o treści dyskryminacyjnej (RD art. 67) */ dyskryminacja?: boolean }
+export interface Incydent { typ: TypIncydentu; min: number; sektor: "gospodarzy" | "gosci"; opis: string; opanowany: boolean; /** 2.4.0: minuty przerwy w grze przez dym (podnoszą karę) */ przerwa?: number; /** łatka 1.10: zdarzenie w rejestrze (s.trybunyKibicow) */ id?: string; /** łatka 1.17: transparent / okrzyki o treści dyskryminacyjnej (RD art. 67) */ dyskryminacja?: boolean }
 
 /** Prawdopodobieństwo incydentu w minucie meczu (dla meczu na żywo) i w całym meczu (symulacja). */
 export function ryzykoIncydentow(s: StanGry, kd: Klub, kg: Klub, widzowie: number, derby: boolean, z?: Zabezpieczenie): number {
@@ -141,7 +141,8 @@ function kara(s: StanGry, kd: Klub, kg: Klub, i: Incydent, winny: Klub): number 
   // Jedno losowanie ze strumienia zużyte jak dotąd (dawny los(0.8, 1.25)) — reszta gry losuje dalej bez przesunięcia.
   Math.random();
   const k = zLosem(losZ("kara", s.sezon, s.kolejka, kd.id, kg.id, winny.id, i.typ, i.min), () => karaBazowa(kd, i)) * mnoznikRecydywy(s, winny.id);
-  const r = Math.round(k / 100) * 100; zapiszKareKibicow(s, winny.id, r);
+  const r = Math.round((k * (1 + 0.2 * (i.przerwa ?? 0))) / 100) * 100; zapiszKareKibicow(s, winny.id, r); // G38: dłuższa przerwa = wyższa kara
+  if (i.sektor === "gosci" && (i.przerwa ?? 0) >= 4) { const x = (winny.sankcje ??= {}); x.zakazWyjazdowy = Math.max(x.zakazWyjazdowy ?? 0, 1); zarejestrujKare(s, { zdarzenie: zid, klubId: winny.id, organ: organDyscyplinarny(kd.poziom), sankcja: "zakaz_wyjazdowy", kwota: 0, ile: 1 }); }
   zarejestrujKare(s, { zdarzenie: zid, klubId: winny.id, organ: organDyscyplinarny(kd.poziom), sankcja: "grzywna", kwota: r });
   return r;
 }
@@ -298,8 +299,8 @@ export function rozrobySwiata(s: StanGry, kd: Klub, kg: Klub, widzowie: number, 
 }
 
 /** Łatka 1.10: pirotechnika w oprawie = kara (zdarzenie „pirotechnika” w rejestrze, recydywa w sezonie, organ wg szczebla). */
-export function karaZaOprawe(s: StanGry, kd: Klub, kg: Klub, winny: Klub, min: number): number {
-  const i: Incydent = { typ: "race", min, sektor: winny.id === kd.id ? "gospodarzy" : "gosci", opis: "", opanowany: true };
+export function karaZaOprawe(s: StanGry, kd: Klub, kg: Klub, winny: Klub, min: number, przerwa?: number): number {
+  const i: Incydent = { typ: "race", min, ...(przerwa ? { przerwa } : {}), sektor: winny.id === kd.id ? "gospodarzy" : "gosci", opis: "", opanowany: true };
   const k = kara(s, kd, kg, i, winny); winny.kasa = Math.max(0, winny.kasa - k);
   return k;
 }

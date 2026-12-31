@@ -50,6 +50,7 @@ import { PlotFlag2D, PlotFlag2DGosci } from "./FlagaSvg";
 import { doGlosu } from "../engine/przyspiewki";
 import { pogodaWDniuMeczu } from "../engine/pogoda";
 import { reakcjaKlubu } from "../engine/zadyma";
+import { przerwaPokazu } from "../engine/generatorKibicow/pokazPiro";
 import { planOpraw } from "../engine/oprawy";
 import { zgodaKibicow } from "../engine/kibice";
 import { grafika3D, lekkaGrafika } from "./leniwe/grafika";
@@ -199,7 +200,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
       for (const p of planOp) {
         nm.incydenty.push({ typ: "oprawa", min: p.min, sektor: p.sektor, opis: `Oprawa ${p.sektor === "gosci" ? "gości" : "gospodarzy"}: ${p.o.opis}`, opanowany: true });
         if (p.o.obrazliwa) { nm.incydenty.push({ typ: "transparent", min: p.min + 1, sektor: p.sektor, opis: "Obraźliwa oprawa wobec rywala — delegat w protokole.", opanowany: true }); nm.bezp.ryzyko = Math.min(0.95, nm.bezp.ryzyko * 1.3); }
-        if (p.o.pirotechnika) nm.incydenty.push({ typ: "race", min: p.min + 1, sektor: p.sektor, opis: "Pirotechnika podczas oprawy — zamaskowani odpalają race i stroboskopy.", opanowany: true });
+        if (p.o.pirotechnika) nm.incydenty.push({ typ: "race", min: p.min + 1, sektor: p.sektor, opis: "Pirotechnika podczas oprawy — zamaskowani odpalają race i stroboskopy.", opanowany: true, ...(przerwaPokazu(p.o) ? { przerwa: przerwaPokazu(p.o) } : {}) });
       }
       nm.oprawa = planOp.find((p) => p.sektor === "gospodarzy" && p.min === 0)?.o; nm.oprawaGosci = planOp.find((p) => p.sektor === "gosci" && p.min <= 1)?.o;
       for (const p of planOp.filter((x) => x.min <= 1)) nm.komentarz.unshift({ min: "0'", typ: "kibice", tekst: `🎆 ${p.sektor === "gosci" ? "Klatka gości" : "Trybuna gospodarzy"}: ${p.o.opis}` });

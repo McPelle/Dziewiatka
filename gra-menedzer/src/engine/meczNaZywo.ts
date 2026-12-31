@@ -9,6 +9,7 @@
 import { relacjaKlubow } from "./kibiceRelacje/siec";
 import { bezWypozyczonychOdRywala } from "./przepisyKadrowe/wypozyczenia";
 import { planZmian, zmianyWOknie } from "./silnikSymulacja/planZmian";
+import { przerwaPokazu } from "./generatorKibicow/pokazPiro";
 import { DOLICZ, ustalDoliczony } from "./przepisyIfab/doliczony"; // Przepis 7.3 — jedna tabela z meczem symulowanym
 import { CZESTOSC_VAR, decyzjaVar, dopisekVar, losVar, powodCzerwonejVar, powodKarnego, powodNieuznania, powodZNieuznania, varWMeczu, type DecyzjaVar } from "./przepisyIfab/var"; // P19 + P20: protokół VAR i gdzie VAR jest
 import { skladKlubuAI } from "./generatorTaktyki/wybor"; // sesja 6: skład klubów AI = rdzeń oceny asystenta
@@ -197,6 +198,7 @@ export interface MeczLive {
   zadyma?: import("./zadyma").Zadyma; zadymaPrzerwa?: boolean;
   /** raca na murawie (akcja kibiców „pirotechnika” z opóźnieniem ≥ 7 min): ile minut gra jeszcze stoi — czas doliczany z opóźnienia akcji */
   przerwaRac?: number;
+  /** 2.4.0: grę zatrzymał dym z oprawy (nie raca na murawie) — ile minut razem */ przerwaDymu?: number;
   zgodaMecz?: boolean; // mecz zgody/układu — kibice obu klubów razem na jednej trybunie
   wsparcie?: { dom: { nazwa: string; kolory: [string, string] }[]; gosc: { nazwa: string; kolory: [string, string] }[] }; // zgody/układy/obóz na trybunach
   kultura?: { dom: import("./flagi").KulturaTrybun; gosc: import("./flagi").KulturaTrybun };
@@ -573,11 +575,13 @@ function krokMinutyWew(s: StanGry, m: MeczLive): boolean {
     else if (!goscie && m.kultura?.dom.gniazdowy) m.komentarz.unshift({ min: tekstMinuty(m), typ: "kibice", tekst: okrzykMlyna(s.kluby[m.dom.klubId], m.kultura.dom, m.gd - m.gg) });
   }
   for (const p of m.oprawyPlan ?? []) if (p.min > 1 && p.min === m.min) m.komentarz.unshift({ min: tekstMinuty(m), typ: "kibice", tekst: `🎆 ${p.sektor === "gosci" ? "Klatka gości" : "Trybuna gospodarzy"} — kolejna oprawa: ${p.o.opis}` });
+  // G38: gęsty dym z oprawy zasłania boisko — sędzia czeka; minuty wracają w doliczonym czasie
+  for (const p of m.oprawyPlan ?? []) { const ile = przerwaPokazu(p.o), kiedy = Math.max(2, p.min + 1); if (ile && m.min === kiedy && m.polowa === (p.min >= 46 ? 2 : 1) && !m.przerwaRac && m.przerwaDymu === undefined) { m.przerwaRac = ile; m.przerwaDymu = ile; dolicz(m, ile, tekstMinuty(m)); m.komentarz.unshift({ min: tekstMinuty(m), typ: "kibice", tekst: "🌫 Dym z trybuny spowija boisko, bramki nie widać z drugiej strony — sędzia zatrzymuje grę." }); } }
   // zadyma: eskalacja krok po kroku (stewardzi, policja, reakcje kibiców)
   if (moznaZadyma(m)) startZadymy(m);
   { const t = krokZadymy(m); if (t) { m.komentarz.unshift({ min: tekstMinuty(m), typ: "kibice", tekst: t }); if (m.zadyma && (m.zadyma.faza === "starcie" || m.zadyma.faza === "opor")) m.wazne = { typ: "var", tekst: "Zadyma na trybunach!" }; } }
   if (m.zadymaPrzerwa) { m.min--; m.sekwencja = [{ x: 50, y: 50 }]; return false; } // gra przerwana — zegar stoi, piłkarze w środku boiska
-  if (m.przerwaRac) { m.przerwaRac--; m.sekwencja = [{ x: 50, y: 50 }]; m.komentarz.unshift({ min: tekstMinuty(m), typ: "kibice", tekst: m.przerwaRac ? "🧯 Gra przerwana — stewardzi gaszą race na murawie, dym snuje się nad polem karnym. Piłkarze czekają w środku boiska." : "🟢 Murawa uprzątnięta, dym opadł — sędzia wznawia grę." }); return false; } // otoczenieMeczu: przerwa po racach na murawie
+  if (m.przerwaRac) { m.przerwaRac--; m.sekwencja = [{ x: 50, y: 50 }]; m.komentarz.unshift({ min: tekstMinuty(m), typ: "kibice", tekst: m.przerwaDymu ? (m.przerwaRac ? "🌫 Gra stoi — dym powoli schodzi znad murawy, piłkarze rozgrzewają się przy linii środkowej." : "🟢 Widać już obie bramki — sędzia wznawia grę, stracony czas doliczy.") : m.przerwaRac ? "🧯 Gra przerwana — stewardzi gaszą race na murawie, dym snuje się nad polem karnym. Piłkarze czekają w środku boiska." : "🟢 Murawa uprzątnięta, dym opadł — sędzia wznawia grę." }); if (!m.przerwaRac) m.przerwaDymu = undefined; return false; } // otoczenieMeczu: przerwa po racach na murawie
   // ten sam transparent rozwijany jeszcze w dwóch chwilach meczu, między nimi zwinięty
   if (m.transparentPowroty?.length) { const p = m.transparentPowroty.find((x) => x.min <= m.min); if (p) { m.transparentPowroty = m.transparentPowroty.filter((x) => x !== p); if (m.min <= 90) m.transparentTeraz = { tekst: p.tekst, sektor: p.sektor, min: m.min }; } }
   // zaplanowane akcje kibiców (transparenty, przyśpiewki, flaga, przepychanki przy klatce)
@@ -1018,7 +1022,7 @@ function krokMinutyWew(s: StanGry, m: MeczLive): boolean {
   // koniec połowy / meczu
   if (m.polowa === 1 && m.min >= kon1) {
     m.polowa = 2; m.min = 45;
-    m.przerwaRac = undefined; // audyt r8: race odpalone w doliczonym czasie — murawę sprzątają w przerwie, 2. połowa bez „gra przerwana” w 46'
+    m.przerwaRac = undefined; m.przerwaDymu = undefined; // audyt r8: race odpalone w doliczonym czasie — murawę sprzątają w przerwie, 2. połowa bez „gra przerwana” w 46'
     m.komentarz.unshift({ min: "45'", typ: "info", tekst: `⏸ Koniec pierwszej połowy. ${s.kluby[m.dom.klubId].nazwa} ${m.gd}:${m.gg} ${s.kluby[m.gosc.klubId].nazwa}. Drużyny schodzą do szatni.` });
     for (const z of [m.dom, m.gosc]) for (const id of z.naBoisku) { const p = s.zawodnicy[id]; if (p) p.kondycja = Math.min(100, p.kondycja + 3); }
     { const r2: "dom" | "gosc" = m.losowanie ? (m.losowanie.rozpoczyna === "dom" ? "gosc" : "dom") : "gosc"; // Przepis 8.1: 2. połowę rozpoczyna druga drużyna

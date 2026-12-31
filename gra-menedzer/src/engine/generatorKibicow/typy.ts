@@ -21,7 +21,7 @@ export type WarstwaOprawy =
   | { typ: "folie"; kolory: string[]; blysk: number }
   | { typ: "flagi"; ile: number; kolory: string[]; machanie: number }
   | { typ: "szaliki"; kolory: string[]; uklad: "rozpiete" | "kreci" | "w_gorze" };
-export interface PirotechnikaOprawy { race: number; stroboskopy: boolean; dym?: string /* kolor świec dymnych */; moment: "start" | "koniec" | "w_trakcie"; czas: number /* s */ }
+export interface PirotechnikaOprawy { race: number; stroboskopy: boolean; dym?: string /* kolor świec dymnych */; /** 2.4.0: ile wystrzałów nad trybuną */ fajerwerki?: number; /** co po czym, już po zwinięciu płótna */ kolej?: ("fajerwerki" | "dym" | "race")[]; /** minuty przerwy w grze przez dym */ przerwa?: number; moment: "start" | "koniec" | "w_trakcie"; czas: number /* s */ }
 export interface OprawaRender {
   wersja: 1;
   /** Gdzie wisi: młyn gospodarzy (cała szerokość / środek), klatka gości, dwupoziomowa (sektorówka nad, transparent pod). */
