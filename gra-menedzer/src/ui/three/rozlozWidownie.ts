@@ -1,8 +1,8 @@
 import type { MiejscaKibicow } from "./trybuny3d";
 
 /** Limit renderowania zmniejsza gęstość zajętej części stadionu — najmniej za bramkami i w dolnych rzędach (sesja 7, plan TV). */
-export function rozlozWidownie(zrodla: MiejscaKibicow[], zajete: number, limit: number, DL: number, SZ: number, r: () => number, /** ilu ludzi naprawdę jest w młynie i w sektorze gości — tylko oni mają tam pierwszeństwo (2.2.0: przy 5% cały stadion siedział za bramkami, a trybuna główna była pusta) */ grupy?: { mlyn: number; goscie: number; /** szerokość pustego pasa między gośćmi a gospodarzami [m] */ bufor?: number }) {
-  const ile = Math.min(zajete, limit);
+export function rozlozWidownie(zrodla: MiejscaKibicow[], zajete: number, limit: number, DL: number, SZ: number, r: () => number, /** ilu ludzi naprawdę jest w młynie i w sektorze gości — tylko oni mają tam pierwszeństwo (2.2.0: przy 5% cały stadion siedział za bramkami, a trybuna główna była pusta) */ grupy?: { mlyn: number; goscie: number; /** szerokość pustego pasa między gośćmi a gospodarzami [m] */ bufor?: number; /** strona sektora gości: 1 — bramka po stronie x > 0 (E), −1 — po stronie x < 0 (W); młyn gospodarzy zawsze za drugą */ strona?: 1 | -1 }) {
+  const ile = Math.min(zajete, limit), zg = grupy?.strona ?? 1;
   // Rozmieszczenie jak na prawdziwym meczu: każde miejsce dostaje „atrakcyjność” — trybuna główna (S) pierwsza, potem
   // naprzeciwko (N), za bramkami (W/E) i narożniki na końcu; dolne rzędy i okolice linii środkowej przed górą i rogami;
   // młyn za bramką gospodarzy zawsze gęsty; sektor gości zbity w jednym rogu; ludzie przychodzą grupkami (plamy).
@@ -16,7 +16,7 @@ export function rozlozWidownie(zrodla: MiejscaKibicow[], zajete: number, limit: 
   const wszM = zrodla.reduce((a, z) => a + (z.dolne.length + z.gorne.length) / 3, 0), pelno = Math.min(1, zajete / Math.max(1, wszM)), gl = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   // przy małej widowni ludzie wybierają środek głównej i naprzeciwko; za bramkami zostaje młyn i goście (reszta trybuny zapełnia się dopiero przy większej frekwencji). MODEL
   const zaBr = grupy ? 0.42 * (1 - gl(0.12, 0.55, pelno)) : 0, mlynS = new Set<string>(), goscS = new Set<string>(); let kresGosci = -Infinity, rogGosci = Infinity, xGosci = Infinity;
-  if (grupy) { const m: [number, string][] = [], g: [number, string][] = []; zrodla.forEach((z, zi) => { if (z.klucz !== "W" && z.klucz !== "E") return; for (const tier of [0, 1] as const) { const a = tier ? z.gorne : z.dolne; for (let i = 0; i < a.length / 3; i++) { const x = a[i * 3], y = a[i * 3 + 1], q = a[i * 3 + 2]; if (x < 0 && tier === 0 && Math.abs(q) < SZ * 0.3) m.push([Math.abs(q) + y * 1.4, `${zi}:${tier}:${i}`]); if (x > 0 && q < -SZ * 0.12) { g.push([q + y * 0.5, `${zi}:${tier}:${i}`]); rogGosci = Math.min(rogGosci, q); xGosci = Math.min(xGosci, x); } } } });
+  if (grupy) { const m: [number, string][] = [], g: [number, string][] = []; zrodla.forEach((z, zi) => { if (z.klucz !== "W" && z.klucz !== "E") return; for (const tier of [0, 1] as const) { const a = tier ? z.gorne : z.dolne; for (let i = 0; i < a.length / 3; i++) { const x = a[i * 3] * zg, y = a[i * 3 + 1], q = a[i * 3 + 2]; if (x < 0 && tier === 0 && Math.abs(q) < SZ * 0.3) m.push([Math.abs(q) + y * 1.4, `${zi}:${tier}:${i}`]); if (x > 0 && q < -SZ * 0.12) { g.push([q + y * 0.5, `${zi}:${tier}:${i}`]); rogGosci = Math.min(rogGosci, q); xGosci = Math.min(xGosci, x); } } } });
     for (const [l, n, s] of [[m, grupy.mlyn, mlynS], [g, grupy.goscie, goscS]] as const) for (const [h, k] of l.sort((a, b) => a[0] - b[0]).slice(0, Math.round(n))) { s.add(k); if (s === goscS) kresGosci = h; } }
   // prawie pełny stadion: wolne są pojedyncze miejsca rozrzucone po całej widowni — szum grupek (liczony w metrach) dawał na łukach narożników puste kliny
   const komplet = gl(0.72, 0.9, pelno);
@@ -25,7 +25,7 @@ export function rozlozWidownie(zrodla: MiejscaKibicow[], zajete: number, limit: 
     const pr = PRIO[z.klucz] ?? 0.4;
     for (const tier of [0, 1] as const) { const arr = tier ? z.gorne : z.dolne; const n = arr.length / 3;
       for (let i = 0; i < n; i++) {
-        const x = arr[i * 3], y = arr[i * 3 + 1], zz = arr[i * 3 + 2];
+        const x = arr[i * 3] * zg, y = arr[i * 3 + 1], zz = arr[i * 3 + 2];
         const zaBramka = z.klucz === "W" || z.klucz === "E";
         // za bramkami (młyn, sektor gości, karnetowicze) — zwarte, pełne trybuny: słabszy szum plam niż na bokach i w rogach
         let s = pr - (zaBramka ? zaBr : 0) - tier * 0.12 - Math.min(1, y / 25) * 0.12 + szum(x + zi * 50, y + tier * 30) * (zaBramka ? 0.25 : 0.6) * (1 - 0.9 * komplet) + r() * (0.08 + 0.75 * komplet);

@@ -12,6 +12,7 @@ import { kulturaTrybun } from "../../../engine/flagi";
 import { dnaOsoby } from "../../../engine/dna";
 import { profilStadionu, type KodPogody } from "../profil";
 import { planDopingu } from "./dopingRytm";
+import { stronaSektoraGosci } from "../../../data/ksztaltyStadionow";
 import { stylGwizdka } from "./sedzia";
 import type { PlanDzwieku } from "./typy";
 import { dnaTreneraGracza } from "../../wiekOsoby";
@@ -51,7 +52,7 @@ export function planDzwieku(s: StanGry, m: MeczDoPlanu, o: OpcjePlanu): PlanDzwi
   const godzS = o.godz ?? w?.godz ?? "15:00", [hh, mm] = godzS.split(":").map((x) => Number(x) || 0);
   const data = w ? new Date(w.nr * 86400000) : new Date(Date.UTC(2026, 8, 12));
   return {
-    klucz, pojemnosc: kd.pojemnosc, poziom: kd.poziom, widzow, gosci, zadaszenie, nazwaKlubu: kd.nazwa,
+    klucz, pojemnosc: kd.pojemnosc, poziom: kd.poziom, widzow, gosci, mlynZa: stronaSektoraGosci(kd.nazwa) === "W" ? "zaBramkaP" : "zaBramkaL", zadaszenie, nazwaKlubu: kd.nazwa,
     trybuny: tr.map((t) => ({ strona: t.strona, sektor: t.sektor, miejsca: t.miejsca, zadaszenie: t.zadaszenie })),
     pogoda, atmosfera: { glosnosc: atm.glosnosc, nastroj: atm.nastroj, napiecie: atm.napiecie, relacja: rel.typ }, doping, sedzia,
     // głos trenera = DNA trenera (sztab „trener” albo trwały klucz klubu)

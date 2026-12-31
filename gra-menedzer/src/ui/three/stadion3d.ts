@@ -1,3 +1,4 @@
+import { stronaSektoraGosci } from "../../data/ksztaltyStadionow";
 import { rozlozWidownie } from "./rozlozWidownie";
 import { flagaRozna, type WiatrRozny } from "./detaleBoiska";
 // Stadion 3D budowany z danych klubu (Three.js): murawa z pasami koszenia, linie, bramki z siatkami, trybuny wg pojemności
@@ -763,7 +764,8 @@ if (vRodzaj < 0.5 || (vRodzaj > 1.5 && vRodzaj < 500.0)) diffuseColor.rgb *= mix
     const kultW = (() => { try { return s ? kulturaTrybun(s, klub, [kol1, kol2]) : null; } catch { return null; } })(), wlkM = wielkoscMlyna(o.widzowie, kultW ?? { gniazdowy: true, pirotechnika: 0.5 });
     // 2.2.0: komplet na każdym profilu. Zwykli kibice ponad tylu, ilu gra liczyła dotąd, biorą wygląd z puli 3000 gotowych osób — start sceny bez wydłużenia
     const OSOBNO = tl4k.budzet3d ? 22000 : 9000, PULA = 3000, pulaOs = new Map<number, { pw: ReturnType<typeof profilWygladu>; bd: ReturnType<typeof osobaTla>["budowa"]; ub: ReturnType<typeof ubiorKibica>; dna: number }>(); let policzeni = 0;
-    const wybrane = rozlozWidownie(zrodla, zajete, limitWidowni, DL, SZ, r, { mlyn: wlkM.mlyn * 1.1, goscie: o.goscie?.razem ? 0 : Math.min(o.goscie?.ile ?? 0, zajete * 0.5), bufor: o.goscie?.kosa ? 11 : 5.5 });
+    const zg: 1 | -1 = stronaSektoraGosci(klub.nazwa) === "W" ? -1 : 1; grupa.userData.stronaGosci = zg; // sektor gości po stronie W: młyn za drugą bramką; strony N i S na razie jak E
+    const wybrane = rozlozWidownie(zrodla, zajete, limitWidowni, DL, SZ, r, { mlyn: wlkM.mlyn * 1.1, goscie: o.goscie?.razem ? 0 : Math.min(o.goscie?.ile ?? 0, zajete * 0.5), bufor: o.goscie?.kosa ? 11 : 5.5, strona: zg });
     yield "widownia";
 
     for (let zi = 0; zi < zrodla.length; zi++) {
@@ -774,16 +776,16 @@ if (vRodzaj < 0.5 || (vRodzaj > 1.5 && vRodzaj < 500.0)) diffuseColor.rgb *= mix
       const kafel = new Float32Array(n), aDna = new Float32Array(n * 4), progDna = new Float32Array(n), aKurtka = new Float32Array(n * 3), dnaK = new Uint32Array(n);
       // młyn (trybuna za bramką gospodarzy) — znany przed ubiorem: tam więcej koszulek meczowych, klubowych bluz i szalików
       let sx = 0; for (const i of dol) sx += z.dolne[i * 3]; for (const i of gor) sx += z.gorne[i * 3]; const srX = sx / n;
-      const zaBramka = Math.abs(srX) > DL / 2 - 2 && srX < 0, mlyn = zaBramka && wlkM.mlyn > 0; // młyn tylko w klubie, który go ma (engine/flagi: gniazdowy)
+      const zaBramka = Math.abs(srX) > DL / 2 - 2 && srX * zg < 0, mlyn = zaBramka && wlkM.mlyn > 0; // młyn tylko w klubie, który go ma (engine/flagi: gniazdowy)
       // rodzaje kibiców (życzenie gracza 29.12): młyn zwarty na środku trybuny za bramką, z boku mała bojówka bez barw; środek dołu trybuny głównej — goście
       // honorowi; trybuna za drugą bramką i skraje — rodziny; reszta — zwykli kibice
       const typy: TypKibica[] = new Array(n).fill("zwykly"); { const w: [number, number, number][] = []; for (const i of dol) w.push([z.dolne[i * 3], z.dolne[i * 3 + 1], z.dolne[i * 3 + 2]]); for (const i of gor) w.push([z.gorne[i * 3], z.gorne[i * 3 + 1], z.gorne[i * 3 + 2]]);
         const cz = ile / Math.max(1, zajete), naj = (ilu: number, f: (q: [number, number, number]) => number, typ: TypKibica, tylko?: TypKibica) => w.map((q, i) => [f(q), i]).filter(([, i]) => !tylko || typy[i] === tylko).sort((a, b) => a[0] - b[0]).slice(0, Math.round(ilu)).forEach(([, i]) => { typy[i] = typ; });
         if (mlyn) { const yM = w.reduce((a, q) => Math.min(a, q[1]), 99); naj(wlkM.mlyn * cz, (q) => Math.abs(q[2]) + (q[1] - yM) * 1.4, "mlyn"); naj(wlkM.bojowka * cz, (q) => Math.hypot(q[2] * 0.62, (q[1] - yM - 0.6) * 2.2), "bojowka", "mlyn"); /* SW1: zwarta grupa w dolnych rzędach przy płocie, naprzeciw prowadzącego */ }
         else if (z.klucz === "S") { for (let i = 0; i < w.length; i++) if (Math.abs(w[i][0]) < 9 && w[i][1] > 2.4 && w[i][1] < 6 && klub.poziom <= 6) typy[i] = "vip"; else if (Math.abs(w[i][0]) > DL * 0.36) typy[i] = "rodzina"; }
-        else if (z.klucz === "E" || z.klucz === "X" || (z.klucz === "N" && w.length)) for (let i = 0; i < w.length; i++) if (z.klucz !== "N" || w[i][0] > DL * 0.3) typy[i] = "rodzina"; }
+        else if (z.klucz === (zg > 0 ? "E" : "W") || z.klucz === "X" || (z.klucz === "N" && w.length)) for (let i = 0; i < w.length; i++) if (z.klucz !== "N" || w[i][0] * zg > DL * 0.3) typy[i] = "rodzina"; }
       // sektor gości (te same miejsca co niżej: róg za bramką gości) — na wyjazd jeżdżą młodzi, jak w młynie
-      const mlodzi = new Set<number>(); if (o.goscie && !o.goscie.razem && o.goscie.ile > 0 && (z.klucz === "W" || z.klucz === "E")) { const q = [...dol.map((i) => [z.dolne[i * 3], z.dolne[i * 3 + 2] + z.dolne[i * 3 + 1] * 0.5]), ...gor.map((i) => [z.gorne[i * 3], z.gorne[i * 3 + 2] + z.gorne[i * 3 + 1] * 0.5])]; q.map((v, i) => [v[0], v[1], i]).filter((v) => v[0] > 0).sort((a, b) => a[1] - b[1]).slice(0, o.goscie.ile + 20).forEach((v) => mlodzi.add(v[2])); }
+      const mlodzi = new Set<number>(); if (o.goscie && !o.goscie.razem && o.goscie.ile > 0 && (z.klucz === "W" || z.klucz === "E")) { const q = [...dol.map((i) => [z.dolne[i * 3], z.dolne[i * 3 + 2] + z.dolne[i * 3 + 1] * 0.5]), ...gor.map((i) => [z.gorne[i * 3], z.gorne[i * 3 + 2] + z.gorne[i * 3 + 1] * 0.5])]; q.map((v, i) => [v[0], v[1], i]).filter((v) => v[0] * zg > 0).sort((a, b) => a[1] - b[1]).slice(0, o.goscie.ile + 20).forEach((v) => mlodzi.add(v[2])); }
       const gK = geoK.clone(); gK.setAttribute("aKafel", new THREE.InstancedBufferAttribute(kafel, 1)); im.geometry = gK;
       let k = 0;
       // każdy kibic = osoba z DNA miejsca (dnaTla: kibic, stadion+trybuna, nr krzesełka) — ten sam karnetowicz co mecz;
@@ -829,7 +831,7 @@ if (vRodzaj < 0.5 || (vRodzaj > 1.5 && vRodzaj < 500.0)) diffuseColor.rgb *= mix
       else if (o.goscie && o.goscie.ile > 0 && (z.klucz === "W" || z.klucz === "E")) {
         let ile = 0;
         // zwarty blok w rogu trybuny za bramką gości (x > 0, ujemne z): najbliżsi narożnika pierwsi, oba poziomy
-        const kand = Array.from({ length: n }, (_, i) => i).filter((i) => baza[i * 3] > 0).sort((p, q) => (baza[p * 3 + 2] + baza[p * 3 + 1] * 0.5) - (baza[q * 3 + 2] + baza[q * 3 + 1] * 0.5));
+        const kand = Array.from({ length: n }, (_, i) => i).filter((i) => baza[i * 3] * zg > 0).sort((p, q) => (baza[p * 3 + 2] + baza[p * 3 + 1] * 0.5) - (baza[q * 3 + 2] + baza[q * 3 + 1] * 0.5));
         for (const i of kand) { if (ile >= o.goscie.ile) break; aGosc[i] = 1; const u = ubiorKibica(dnaK[i], o.goscie.kolory[0], o.goscie.kolory[1], { gosc: true, kadra: !!o.kadry?.[1] }); im.setColorAt(i, col.set(u.koszulka)); col.set(u.kurtka).toArray(aKurtka, i * 3); ile++; }
       }
       // SW1: elita — w młynie i w sektorze gości (dolne rzędy, środek); mężczyźni, wysocy, bez barw. MODEL: 5% gości, najwyżej 45

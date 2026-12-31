@@ -128,3 +128,7 @@ Chrobry Głogów, Puszcza Niepołomice, Pogoń Grodzisk Mazowiecki, Pogoń Siedl
 ## Barwy widowni z daleka
 - WZÓR: galerie kibice.net z 2026 r. (GKS Katowice – Lech, Górnik – Śląsk). Z daleka widać kolor klubu i czerń, bieli jest wyraźnie mniej. Zdjęć nie ma w repozytorium.
 - MODEL: 56% widzów w barwach klubu na zwykłych trybunach, 72% w młynie i w sektorze gości. Gdy jedna z barw jest biała albo szara, 88% strojów klubowych ma tę drugą.
+
+## Strona sektora gości
+- Bierzemy ją z danych stadionu (`stronaSektoraGosci`), źródło ma na razie tylko Raków (W). Reszta stadionów: E.
+- Strony N i S gra na razie traktuje jak E, bo żaden stadion ich jeszcze nie ma. Młyn stoi zawsze za przeciwną bramką (MODEL).

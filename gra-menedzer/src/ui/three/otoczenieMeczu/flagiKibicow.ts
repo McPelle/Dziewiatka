@@ -38,7 +38,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
 
 export interface OpcjeOflagowania {
   m: Pick<MeczLive, "kultura" | "wsparcie" | "zgodaMecz">; DL: number; SZ: number; uFlagi: { value: number };
-  herbDom?: string; herbGosc?: string; /** młyn gospodarzy (obrys trybuny) */ obrysMlyna: () => Obrys | undefined; sektorGosci: boolean;
+  herbDom?: string; herbGosc?: string; /** młyn gospodarzy (obrys trybuny) */ obrysMlyna: () => Obrys | undefined; sektorGosci: boolean; /** strona sektora gości: 1 — x > 0, −1 — x < 0 */ zg?: number;
   /** limit (telefon, profil lekki): flag na płocie i barierce gospodarzy / flag na kijach w młynie; brak = jak w Mecz3D */ maks?: { plot?: number; kije?: number };
   /** 2.2.0: młyn i klatka gości z ciągłą ścianą płócien i ludźmi przy kijach (plotnaMlyna); brak albo bez tłumu — dawne oflagowanie barierki */ plotna?: Omit<OpcjePlocien, "dom" | "gosc" | "uCzas" | "DL" | "SZ"> & { barwyDom: [string, string]; barwyGosc: [string, string]; klubDom: string; klubGosc: string; miastoDom?: string; miastoGosc?: string; /** herb klubu po nazwie (płótna przyjaciół) */ herbKlubu?: (nazwa: string) => string | undefined }; naPlotna?: (p: PlotnaMeczu) => void;
 }
@@ -48,7 +48,7 @@ const odroznij = (k: [string, string], swoje: [string, string]): [string, string
 /** Oflagowanie trybun: flagi dzielnic, fanklubów i grup — gospodarze za bramką i wzdłuż trybuny głównej, goście na płocie klatki;
  *  zgody / układy, flagi na kijach w młynie i w klatce gości. Dodaje do `cel` (scena); zwraca dodane obiekty. */
 export function oflagujTrybuny(cel: THREE.Object3D, o: OpcjeOflagowania): THREE.Object3D[] {
-  const { m, DL, SZ, uFlagi, herbDom, herbGosc, obrysMlyna, sektorGosci } = o; const dodane: THREE.Object3D[] = [];
+  const { m, DL, SZ, uFlagi, herbDom, herbGosc, obrysMlyna, sektorGosci } = o, zg = o.zg ?? 1; const dodane: THREE.Object3D[] = [];
   const add = (x: THREE.Object3D) => { cel.add(x); dodane.push(x); };
   const flagaMesh = (tekst: string, k1: string, k2: string, w: number, druga?: [string, string], f?: Flaga, herbUri?: string) => flagaKibicow(uFlagi, tekst, k1, k2, w, druga, f, herbUri);
   if (!m.kultura) return dodane;
@@ -63,17 +63,17 @@ export function oflagujTrybuny(cel: THREE.Object3D, o: OpcjeOflagowania): THREE.
   fd.forEach((f, i) => {
     const fl = flagaMesh(f.tekst, f.kolory[0], f.kolory[1], 3.6, f.kolory2, f.wyglad?.ks === "kij" || f.wyglad?.ks === "sektorowka" ? { ...f, wyglad: { ...f.wyglad, ks: "plot" } } : f, herbDom); // na płocie: wygląd prawdziwej flagi w proporcji płotu
     const zaBramka = i % 3 !== 2, nr = zaBramka ? Math.floor(i / 3) * 2 + (i % 3) : Math.floor(i / 3);
-    if (zaBramka) { const rz = Math.floor(nr / 15), poz = nr % 15; fl.position.set(-DL / 2 - 6.6 - rz * 0.6, 1.2 + rz * 1.15, -28 + poz * 4); fl.rotation.y = Math.PI / 2; }
+    if (zaBramka) { const rz = Math.floor(nr / 15), poz = nr % 15; fl.position.set(zg * (-DL / 2 - 6.6 - rz * 0.6), 1.2 + rz * 1.15, -28 + poz * 4); fl.rotation.y = (zg * Math.PI) / 2; }
     else { const rz = Math.floor(nr / 20), poz = nr % 20; fl.position.set(-42 + poz * 4.4, 1.15 + rz * 1.15, SZ / 2 + 6.3 + rz * 0.6); fl.rotation.y = Math.PI; }
     add(fl);
   });
   // flagi zgód / układów obok flag klubów (klatka gości: na drugim rzędzie płotu; gospodarze: na barierce za bramką)
-  (m.wsparcie?.gosc ?? []).slice(0, 4).forEach((w, i) => { const fl = flagaMesh(w.nazwa.toUpperCase(), w.kolory[0], w.kolory[1], 3); fl.position.set(DL / 2 - 12.5 + i * 3.3, 2.6, -SZ / 2 - 5.5); add(fl); });
-  (m.wsparcie?.dom ?? []).slice(0, 8).forEach((w, i) => { const fl = flagaMesh(w.nazwa.toUpperCase(), w.kolory[0], w.kolory[1], 3.4); fl.position.set(-DL / 2 - 6.9, 3.6, -14 + i * 4); fl.rotation.y = Math.PI / 2; add(fl); });
+  (m.wsparcie?.gosc ?? []).slice(0, 4).forEach((w, i) => { const fl = flagaMesh(w.nazwa.toUpperCase(), w.kolory[0], w.kolory[1], 3); fl.position.set(zg * (DL / 2 - 12.5 + i * 3.3), 2.6, -SZ / 2 - 5.5); add(fl); });
+  (m.wsparcie?.dom ?? []).slice(0, 8).forEach((w, i) => { const fl = flagaMesh(w.nazwa.toUpperCase(), w.kolory[0], w.kolory[1], 3.4); fl.position.set(zg * (-DL / 2 - 6.9), 3.6, -14 + i * 4); fl.rotation.y = (zg * Math.PI) / 2; add(fl); });
   // PK37/PK41: główna flaga klubu wisi na wyjeździe zawsze jako pierwsza, dalej flagi miejscowości i grup; drugi rząd płotu, o ile nie zajęły go zgody
   const gf = m.kultura.gosc.flagi, zajete = Math.min(4, (m.wsparcie?.gosc ?? []).length), ileG = Math.min(o.maks?.plot ?? 99, 4 + 4 - zajete);
   if (sektorGosci) [...gf.slice(0, 1), ...gf.slice(1).filter((f) => f.typ === "ekipa").slice(0, 2), ...gf.slice(1).filter((f) => f.typ !== "ekipa" && f.typ !== "zgoda")].slice(0, ileG).forEach((f, i) => {
-    const fl = flagaMesh(f.tekst, f.kolory[0], f.kolory[1], 3, f.kolory2, f.wyglad?.ks === "plot" || !f.wyglad?.ks ? f : { ...f, wyglad: { ...f.wyglad!, ks: "plot" } }, herbGosc); if (i < 4) fl.position.set(DL / 2 - 12.5 + i * 3.3, 1.5, -SZ / 2 - 5.4); else fl.position.set(DL / 2 - 12.5 + (zajete + i - 4) * 3.3, 2.6, -SZ / 2 - 5.5); add(fl);
+    const fl = flagaMesh(f.tekst, f.kolory[0], f.kolory[1], 3, f.kolory2, f.wyglad?.ks === "plot" || !f.wyglad?.ks ? f : { ...f, wyglad: { ...f.wyglad!, ks: "plot" } }, herbGosc); if (i < 4) fl.position.set(zg * (DL / 2 - 12.5 + i * 3.3), 1.5, -SZ / 2 - 5.4); else fl.position.set(zg * (DL / 2 - 12.5 + (zajete + i - 4) * 3.3), 2.6, -SZ / 2 - 5.5); add(fl);
   });
   // flagi na kijach: prawdziwe flagi (najpierw te odczytane jako „na kiju”, potem ekipy i grupy) w młynie i w klatce gości
   const naKij = (fl: Flaga[], ile: number) => [...fl.filter((f) => f.wyglad?.ks === "kij"), ...fl.filter((f) => f.wyglad?.ks !== "kij" && f.typ !== "zgoda")].slice(0, ile)
@@ -87,9 +87,9 @@ export function oflagujTrybuny(cel: THREE.Object3D, o: OpcjeOflagowania): THREE.
   const obM = obrysMlyna();
   naKij(m.kultura.dom.flagi, Math.min(o.maks?.kije ?? 99, m.kultura.dom.realne ? 8 : 4)).forEach((f, i) => {
     const t = 0.25 + (i % 2) * 0.3; // dwa „piętra” młyna
-    if (obM && Math.abs(obM.srX) > DL / 2) flagaNaKiju(f, obM.max.x - t * (obM.max.x - obM.min.x), obM.min.y + t * (obM.max.y - obM.min.y) + 0.4, obM.min.z + ((i + 0.5) / 8) * (obM.max.z - obM.min.z), Math.PI / 2, herbDom);
-    else flagaNaKiju(f, -DL / 2 - 9 - (i % 2) * 2, 2 + (i % 2) * 1.2, -14 + i * 4, Math.PI / 2, herbDom);
+    if (obM && Math.abs(obM.srX) > DL / 2) flagaNaKiju(f, (zg > 0 ? obM.max.x - t * (obM.max.x - obM.min.x) : obM.min.x + t * (obM.max.x - obM.min.x)), obM.min.y + t * (obM.max.y - obM.min.y) + 0.4, obM.min.z + ((i + 0.5) / 8) * (obM.max.z - obM.min.z), (zg * Math.PI) / 2, herbDom);
+    else flagaNaKiju(f, zg * (-DL / 2 - 9 - (i % 2) * 2), 2 + (i % 2) * 1.2, -14 + i * 4, (zg * Math.PI) / 2, herbDom);
   });
-  if (sektorGosci) naKij(m.kultura.gosc.flagi, Math.min(o.maks?.kije ?? 99, 2)).forEach((f, i) => flagaNaKiju(f, DL / 2 - 11 + i * 6, 2.2, -SZ / 2 - 7, 0, herbGosc));
+  if (sektorGosci) naKij(m.kultura.gosc.flagi, Math.min(o.maks?.kije ?? 99, 2)).forEach((f, i) => flagaNaKiju(f, zg * (DL / 2 - 11 + i * 6), 2.2, -SZ / 2 - 7, 0, herbGosc));
   return dodane;
 }

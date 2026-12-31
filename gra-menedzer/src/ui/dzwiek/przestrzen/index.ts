@@ -36,7 +36,7 @@ class SilnikPrzestrzenny implements HakPrzestrzeni {
 
   constructor(readonly plan: PlanDzwieku, private domId: string, osm: OsmDzwieku | null) {
     this.p = dzwiekMeczu.profil ?? profilStadionu({ klucz: plan.klucz, pojemnosc: plan.pojemnosc, poziom: plan.poziom, zadaszenie: plan.zadaszenie });
-    this.u = ukladStadionu({ klucz: plan.klucz, pojemnosc: plan.pojemnosc, poziom: plan.poziom, trybuny: plan.trybuny, gosci: plan.gosci });
+    this.u = ukladStadionu({ klucz: plan.klucz, pojemnosc: plan.pojemnosc, poziom: plan.poziom, trybuny: plan.trybuny, gosci: plan.gosci, mlynZa: plan.mlynZa });
     this.tl = warstwyTlumu(plan.widzow, this.u);
     this.ak = akustykaMeczu(this.p, plan.widzow, plan.pogoda);
     this.los = new Los(`przestrzen:${plan.klucz}`);

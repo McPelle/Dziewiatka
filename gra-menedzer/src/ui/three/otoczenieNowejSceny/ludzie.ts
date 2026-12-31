@@ -92,10 +92,11 @@ export function daneMeczu(k: KontekstOtoczenia) {
   let op: ReturnType<typeof oprawaMeczuLive>; try { op = oprawaMeczuLive(s, m); } catch { op = undefined; }
   const otoP = planOtoczeniaMeczu({ szczebel: szczebelPoziomu(s, m.poziom), op, widzowie, pojemnosc: kdS.pojemnosc ?? 0, plan: m.bezp?.plan, derby, puchar: !!m.puchar, sektorGosci: m.sektorGosci, lekka: lekki, wieczor: k.noc, klucz: idM });
   const obrysy = (stadion.userData.obrysy as Obrys[] | undefined) ?? [];
+  /** strona sektora gości: 1 — x > 0 (E), −1 — x < 0 (W, wtedy młyn za bramką x > 0); ustala stadion3d */ const zg = ((k.stadion.userData.stronaGosci as 1 | -1 | undefined) ?? 1);
   /** młyn gospodarzy: trybuna za bramką (x < 0), inaczej trybuna naprzeciw kamery (N), inaczej największa — jak Mecz3D */
-  const obrysMlyna = () => obrysy.find((b) => Math.abs(b.srX) > DL / 2 && b.srX < 0) ?? obrysy.find((b) => b.srZ < -SZ / 2) ?? obrysy[0];
+  const obrysMlyna = () => obrysy.find((b) => Math.abs(b.srX) > DL / 2 && b.srX * zg < 0) ?? obrysy.find((b) => b.srZ < -SZ / 2) ?? obrysy[0];
   const sektorGosci = (m.sektorGosci ?? 0) > 0 || m.komentarz.some((c) => c.tekst.startsWith("🧱")); // stare zapisy: z komentarza
-  return { kd, kg, kdS, idM, widzowie, pusto, derby, uefa, otoP, obrysMlyna, sektorGosci, herbDom: herbKlubu(kd), herbGosc: herbKlubu(kg), lekki, DL, SZ, /** liczba kamer realizacji (oprawa szczebla) — operatorzy przy sprzęcie */ kamery: op?.kamery ?? 0 };
+  return { kd, kg, kdS, idM, widzowie, pusto, derby, uefa, otoP, obrysMlyna, zg, sektorGosci, herbDom: herbKlubu(kd), herbGosc: herbKlubu(kg), lekki, DL, SZ, /** liczba kamer realizacji (oprawa szczebla) — operatorzy przy sprzęcie */ kamery: op?.kamery ?? 0 };
 }
 export type DaneMeczu = NonNullable<ReturnType<typeof daneMeczu>>;
 
@@ -238,7 +239,7 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
   const policja: { o: Osoba; baza: THREE.Vector3; ry: number }[] = [];
   for (let i = 0; i < otoP.policja.ile; i++) { // policjanci z komendy miasta gospodarza — stali, reszta oddziału — osoby tła
     const swP = postacSwiata(s, m.dom.klubId, "policjant", i, { rola: "policja", kontekst: idM, nr: i, osoba: `policja-${idM}-${i}` }), os = swP.trwala ? swP : postacMeczu(s, m.dom.klubId, "policjant", i); // LMC1: cały oddział z miasta gospodarza stały
-    let x = DL / 2 - 4 - (i % 6) * 1.1, z = -SZ / 2 - 5.2 - Math.floor(i / 6) * 1.1, ryP = Math.PI;
+    let x = d.zg * (DL / 2 - 4 - (i % 6) * 1.1), z = -SZ / 2 - 5.2 - Math.floor(i / 6) * 1.1, ryP = Math.PI;
     if (rzG) { const wRzedzie = Math.max(2, Math.floor((rzG.do - rzG.od - 5) / 1.15)), q = i % wRzedzie, t = (rzG.od + rzG.do) / 2 + (q % 2 ? -1 : 1) * (2.4 + (q >> 1) * 1.15), wys = rzG.linia - 1.5 - Math.floor(i / wRzedzie) * 0.95; [x, z] = rzG.osX ? [rzG.zn * wys, t] : [t, rzG.zn * wys]; ryP = rzG.osX ? (rzG.zn * Math.PI) / 2 : rzG.zn > 0 ? 0 : Math.PI; }
     const hP = hasz(`kordon|${idM}|${i}`), uP = (k: number) => ((hP >>> k) & 255) / 255; ryP += uP(0) < 0.16 ? Math.PI + (uP(8) - 0.5) * 0.5 /* patrzy na boisko */ : uP(0) < 0.36 ? (uP(8) < 0.5 ? -1 : 1) * (0.7 + uP(16) * 0.4) /* ku sąsiadowi */ : (uP(8) - 0.5) * 0.45; x += (uP(16) - 0.5) * 0.22; z += (uP(4) - 0.5) * 0.22; const postawa = (["rekeZaPlecami", "stoi", "rekeSkrzyz", "rekeNaBiodrach", "stoi"] as const)[Math.floor(uP(20) * 4.99)] // szpaler wzdłuż płotu sektora gości, twarzą do niego, po obu stronach podestu
     const idP = os.osoba ?? `policja-${idM}-${i}`, wP = { ...wOs, tarcze: otoP.policja.tarcze } as WarunkiOsoby;
@@ -284,21 +285,21 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
   }
   // gniazdowy (prowadzący doping) na podeście przodem do młyna — ten sam co sezon (ludzieSwiata), tylko pełny profil
   if (!lekki && !pusto && (m.kultura?.dom.gniazdowy || derby)) {
-    const pod = podestGniazdowego(); pod.position.set(-DL / 2 - 5.2, 0, 0); root.add(pod);
+    const pod = podestGniazdowego(); if (d.zg < 0) pod.rotation.y = Math.PI; pod.position.set(d.zg * (-DL / 2 - 5.2), 0, 0); root.add(pod);
     const gD = prowadzacyOs(s, m.dom.klubId, { rola: "kibic", kontekst: m.dom.klubId, nr: 0, osoba: `gniazdowy-${m.dom.klubId}` }, d.kd.poziom), idG = gD.osoba ?? `gniazdowy-${m.dom.klubId}`;
     const wG = { ...wOs, barwy: barwyDom }, sprzet = sprzetProwadzacego(d.kd.poziom, m.dom.klubId);
-    dodaj({ x: -DL / 2 - 5.2, y: 0.8, z: 0, ry: -Math.PI / 2, ...kolUbioru("gniazdowy", idG, wG) }, () => zeSprzetem(postacOsoby("gniazdowy", idG, wG, { dna: gD.dna, budowa: gD.budowa, twarzOs: gD.twarzOs, seed: 401, lekka: lekki, lod: 2 } as never), sprzet), { prowadzi: true });
-    if (sprzet === "mikrofon") for (const sz of [-1, 1]) { const gl = kolumna(); gl.position.set(-DL / 2 - 5.3, 0, sz * 1.0); gl.rotation.y = -Math.PI / 2; root.add(gl); } // nagłośnienie młyna obok podestu
+    dodaj({ x: d.zg * (-DL / 2 - 5.2), y: 0.8, z: 0, ry: (-d.zg * Math.PI) / 2, ...kolUbioru("gniazdowy", idG, wG) }, () => zeSprzetem(postacOsoby("gniazdowy", idG, wG, { dna: gD.dna, budowa: gD.budowa, twarzOs: gD.twarzOs, seed: 401, lekka: lekki, lod: 2 } as never), sprzet), { prowadzi: true });
+    if (sprzet === "mikrofon") for (const sz of [-1, 1]) { const gl = kolumna(); gl.position.set(d.zg * (-DL / 2 - 5.3), 0, sz * 1.0); gl.rotation.y = (-d.zg * Math.PI) / 2; root.add(gl); } // nagłośnienie młyna obok podestu
     // bębniarze po obu stronach podestu, przodem do młyna (2.2.0; bęben na pasie, pałki w dłoniach)
-    for (const sz of [-1, 1]) { const idB = `bebniarz-${m.dom.klubId}-${sz}`; dodaj({ x: -DL / 2 - 5.1, z: sz * 2.1, ry: -Math.PI / 2, ...kolUbioru("gniazdowy", idB, wG) }, () => { const p = postacOsoby("kibic", idB, wG, { dna: postacMeczu(s, m.dom.klubId, "bebniarz", sz > 0 ? 1 : 0).dna, seed: 410 + sz, lekka: lekki, lod: 2 } as never, false); const b = beben(barwyDom); b.position.set(0, 1.02, 0.36); p.g.add(b); zPalkami(p); return p; }, { bebni: true }); }
+    for (const sz of [-1, 1]) { const idB = `bebniarz-${m.dom.klubId}-${sz}`; dodaj({ x: d.zg * (-DL / 2 - 5.1), z: sz * 2.1, ry: (-d.zg * Math.PI) / 2, ...kolUbioru("gniazdowy", idB, wG) }, () => { const p = postacOsoby("kibic", idB, wG, { dna: postacMeczu(s, m.dom.klubId, "bebniarz", sz > 0 ? 1 : 0).dna, seed: 410 + sz, lekka: lekki, lod: 2 } as never, false); const b = beben(barwyDom); b.position.set(0, 1.02, 0.36); p.g.add(b); zPalkami(p); return p; }, { bebni: true }); }
   }
   // mecz zgody: doping prowadzą dwaj prowadzący, każdy na swoim podeście (WZÓR: legionisci.com/news/106401, mecz przyjaźni Zagłębie Sosnowiec – Legia)
-  if (!lekki && !pusto && m.zgodaMecz) { const pod = podestGniazdowego(); pod.position.set(-DL / 2 - 5.2, 0, 4.6); root.add(pod); const g2 = prowadzacyOs(s, m.gosc.klubId, { rola: "kibic", kontekst: m.gosc.klubId, nr: 0, osoba: `gniazdowy-${m.gosc.klubId}` }, d.kg.poziom), id2 = g2.osoba ?? `gniazdowy-${m.gosc.klubId}`, w2 = { ...wOs, barwy: barwyKlubu(s.kluby[m.gosc.klubId].nazwa) };
-    dodaj({ x: -DL / 2 - 5.2, y: 0.8, z: 4.6, ry: -Math.PI / 2, ...kolUbioru("gniazdowy", id2, w2) }, () => zeSprzetem(postacOsoby("gniazdowy", id2, w2, { dna: g2.dna, budowa: g2.budowa, twarzOs: g2.twarzOs, seed: 403, lekka: lekki, lod: 2 } as never), sprzetProwadzacego(Math.max(3, d.kg.poziom), m.gosc.klubId)), { prowadzi: true }); }
+  if (!lekki && !pusto && m.zgodaMecz) { const pod = podestGniazdowego(); if (d.zg < 0) pod.rotation.y = Math.PI; pod.position.set(d.zg * (-DL / 2 - 5.2), 0, 4.6); root.add(pod); const g2 = prowadzacyOs(s, m.gosc.klubId, { rola: "kibic", kontekst: m.gosc.klubId, nr: 0, osoba: `gniazdowy-${m.gosc.klubId}` }, d.kg.poziom), id2 = g2.osoba ?? `gniazdowy-${m.gosc.klubId}`, w2 = { ...wOs, barwy: barwyKlubu(s.kluby[m.gosc.klubId].nazwa) };
+    dodaj({ x: d.zg * (-DL / 2 - 5.2), y: 0.8, z: 4.6, ry: (-d.zg * Math.PI) / 2, ...kolUbioru("gniazdowy", id2, w2) }, () => zeSprzetem(postacOsoby("gniazdowy", id2, w2, { dna: g2.dna, budowa: g2.budowa, twarzOs: g2.twarzOs, seed: 403, lekka: lekki, lod: 2 } as never), sprzetProwadzacego(Math.max(3, d.kg.poziom), m.gosc.klubId)), { prowadzi: true }); }
   if (!lekki && !pusto && d.sektorGosci && !m.zgodaMecz && m.kultura?.gosc.gniazdowy) { // gniazdowy gości przy klatce (jak Mecz3D), przodem do swoich
     const gG = prowadzacyOs(s, m.gosc.klubId, { rola: "kibic", kontekst: m.gosc.klubId, nr: 0, osoba: `gniazdowy-${m.gosc.klubId}` }, d.kg.poziom), idG = gG.osoba ?? `gniazdowy-${m.gosc.klubId}`, wG = { ...wOs, barwy: [kit("gosc").baza, kit("gosc").dodatek] as [string, string] };
     // stoi tam, gdzie naprawdę siedzą goście: na podeście przed środkiem ich płotu (dawniej zawsze przy trybunie bocznej)
-    const rz = rzG, sr = rz ? (rz.od + rz.do) / 2 : 0, od = rz ? rz.zn * (rz.linia - 1.9) : 0, gdzie = rz ? { x: rz.osX ? od : sr, y: 0.8, z: rz.osX ? sr : od, ry: rz.osX ? (rz.zn * Math.PI) / 2 : rz.zn > 0 ? 0 : Math.PI } : { x: DL / 2 - 7, z: -SZ / 2 - 4.4, ry: Math.PI };
+    const rz = rzG, sr = rz ? (rz.od + rz.do) / 2 : 0, od = rz ? rz.zn * (rz.linia - 1.9) : 0, gdzie = rz ? { x: rz.osX ? od : sr, y: 0.8, z: rz.osX ? sr : od, ry: rz.osX ? (rz.zn * Math.PI) / 2 : rz.zn > 0 ? 0 : Math.PI } : { x: d.zg * (DL / 2 - 7), z: -SZ / 2 - 4.4, ry: Math.PI };
     if (rz) { const pod = podestGniazdowego(); pod.position.set(gdzie.x, 0, gdzie.z); pod.rotation.y = gdzie.ry + Math.PI / 2; root.add(pod); }
     dodaj({ ...gdzie, ...kolUbioru("gniazdowy", idG, wG) }, () => zeSprzetem(postacOsoby("gniazdowy", idG, wG, { dna: gG.dna, budowa: gG.budowa, twarzOs: gG.twarzOs, seed: 402, lekka: lekki, lod: 2 } as never), sprzetProwadzacego(Math.max(3, d.kg.poziom), m.gosc.klubId)), { prowadziGosci: true }); // na wyjazd nagłośnienia nie zabierają
   }
@@ -310,7 +311,7 @@ export function ludzieOtoczenia(k: KontekstOtoczenia, root: THREE.Object3D, d: D
     const v = new THREE.Group(); const kar = new THREE.Mesh(new THREE.BoxGeometry(4.6, 2, 1.9), new THREE.MeshLambertMaterial({ color: 0xf2f2f2 })); kar.position.y = 1.1; v.add(kar);
     const pas = new THREE.Mesh(new THREE.BoxGeometry(4.62, 0.35, 1.92), new THREE.MeshLambertMaterial({ color: 0x1846b8 })); pas.position.y = 0.9; v.add(pas);
     const kog = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.15, 0.3), new THREE.MeshBasicMaterial({ color: 0x3a7bff })); kog.position.y = 2.2; v.add(kog);
-    v.position.set(DL / 2 + 16 + i * 5.5, 0, -SZ / 2 - 26); pelne.add(v);
+    v.position.set(d.zg * (DL / 2 + 16 + i * 5.5), 0, -SZ / 2 - 26); pelne.add(v);
   }
   if (!lekki && (otoP.podajacy.stojaki || otoP.rozgrzewka.trener)) pelne.add(rekwizytyPrzyBoisku(otoP, DL, SZ, pogoda === "snieg" ? "#ff7a1a" : "#f2f2f2"));
 

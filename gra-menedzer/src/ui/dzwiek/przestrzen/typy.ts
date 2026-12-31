@@ -114,7 +114,7 @@ export interface StylGwizdka { f: number; dl: number; sila: number; atak: number
 /** Plan dźwięku meczu — wszystko, co silnik przestrzenny wie o meczu (liczone z żywego stanu gry). */
 export interface PlanDzwieku {
   klucz: string;
-  pojemnosc: number; poziom: number; widzow: number; gosci: number;
+  pojemnosc: number; poziom: number; widzow: number; gosci: number; /** za którą bramką stoi młyn — ta sama strona co w obrazie 3D (goście za drugą) */ mlynZa?: "zaBramkaL" | "zaBramkaP";
   zadaszenie: "brak" | "czesciowe" | "pelne";
   nazwaKlubu: string;
   /** Strony trybun (projektTrybuny) i ich sektory — z nich układ stadionu. */

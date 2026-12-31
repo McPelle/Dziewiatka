@@ -98,7 +98,7 @@ function kuklaSzmaciana(barwy: [string, string]): THREE.Group {
 }
 
 export function akcjeKibicow(k: KontekstOtoczenia, root: THREE.Object3D, d: DaneMeczu, uFlagi: { value: number }): AkcjeKibicow {
-  const { s, m } = k, { DL, SZ, pusto, derby, widzowie, lekki, obrysMlyna, idM } = d;
+  const { s, m } = k, { DL, SZ, pusto, derby, widzowie, lekki, obrysMlyna, idM, zg } = d;
   const grupa = new THREE.Group(); grupa.name = "akcjeKibicow"; root.add(grupa);
   const domKit = { baza: "#c8102e", dodatek: "#ffffff" }, stroje = (() => { try { return dobierzStroje(d.kd, d.kg, m.moja === "gosc" ? "gosc" : "dom"); } catch { return undefined; } })();
   const kit = (x: Sektor) => (x === "gosci" ? stroje?.gosc.pole : stroje?.dom.pole) ?? domKit;
@@ -143,7 +143,7 @@ export function akcjeKibicow(k: KontekstOtoczenia, root: THREE.Object3D, d: Dane
   /** wysokość dachu trybuny w tym miejscu (dawniej stałe 15 m — na wyższych stadionach wypadało na górnym poziomie, nie na dachu) */
   const dachY = (x: number, z: number): number => { const r = new THREE.Raycaster(new THREE.Vector3(x, 120, z), new THREE.Vector3(0, -1, 0)), l: THREE.Object3D[] = []; k.stadion.traverse((c) => { const q = c as THREE.InstancedMesh; if (q.isMesh && !q.isInstancedMesh && q.visible) l.push(q); }); k.stadion.updateMatrixWorld(true); const t = r.intersectObjects(l, false)[0]; return t ? t.point.y : 15; };
   const pokazWizual = (typ: string, sektor: Sektor, mL: MeczLive) => {
-    const kol = kit(sektor), zS = sektor === "gosci" ? -SZ / 2 - 10 : SZ / 2 + 12, xS = sektor === "gosci" ? DL / 2 - 8 : -6, g = new THREE.Group(), barwy = [kol.baza, kol.dodatek] as [string, string], los = (i: number) => { const x = Math.sin(i * 127.1 + mL.min * 3.7) * 43758.5453; return x - Math.floor(x); };
+    const kol = kit(sektor), zS = sektor === "gosci" ? -SZ / 2 - 10 : SZ / 2 + 12, xS = sektor === "gosci" ? zg * (DL / 2 - 8) : -6, g = new THREE.Group(), barwy = [kol.baza, kol.dodatek] as [string, string], los = (i: number) => { const x = Math.sin(i * 127.1 + mL.min * 3.7) * 43758.5453; return x - Math.floor(x); };
     if (typ === "dach") { const yD = dachY(xS, zS + Math.sign(zS) * 6); for (let i = 0; i < 6; i++) { const p = postacOsoby("kibic", `dach-${idM}-${sektor}-${i}`, { ...wOs, barwy }, { dna: dnaTla("kibic", idM, 900 + i), seed: 900 + i, ...ogl } as never, false); p.g.position.set(xS - 5 + i * 1.6, yD, zS + Math.sign(zS) * 6); g.add(p.g); efekty.push({ obj: p.g, t: 0, typ: "postac", g, p, y: yD }); }
       const fl = flaga(sektor, 7); fl.position.set(xS, yD + 2.6, zS + Math.sign(zS) * 6); g.add(fl); }
     if (typ === "dron") { const q = new THREE.Group(), kor = new THREE.MeshStandardMaterial({ color: 0x26282c, roughness: 0.5 }), b = new THREE.Mesh(new THREE.CapsuleGeometry(0.13, 0.26, 4, 10).rotateX(Math.PI / 2), kor); q.add(b);
@@ -165,7 +165,7 @@ export function akcjeKibicow(k: KontekstOtoczenia, root: THREE.Object3D, d: Dane
   let mur: { x: number; z: number } | null | undefined;
   const murGosci = (): { x: number; z: number } | null => { if (mur !== undefined) return mur; mur = null;
     const siatki: THREE.Mesh[] = []; k.stadion.updateMatrixWorld(true); k.stadion.traverse((o) => { const q = o as THREE.Mesh; if (q.isMesh && !(q as unknown as THREE.InstancedMesh).isInstancedMesh && q.visible && !/plotn|flag|reklam|LED/i.test(q.name)) siatki.push(q); });
-    const r = new THREE.Raycaster(); for (const z of [-SZ / 2 + 12, -SZ / 2 + 14, -SZ / 2 + 17]) { const x = [0.5, 0.95].map((y) => [-4, 0, 4].map((dz) => { r.set(new THREE.Vector3(DL / 2 + 5.2, y, z + dz), new THREE.Vector3(1, 0, 0)); r.far = 12; return r.intersectObjects(siatki, false)[0]?.point.x ?? NaN; })).flat(); if (x.every(Number.isFinite) && Math.max(...x) - Math.min(...x) < 0.25) { mur = { x: Math.min(...x), z }; break; } }
+    const r = new THREE.Raycaster(); for (const z of [-SZ / 2 + 12, -SZ / 2 + 14, -SZ / 2 + 17]) { const x = [0.5, 0.95].map((y) => [-4, 0, 4].map((dz) => { r.set(new THREE.Vector3(zg * (DL / 2 + 5.2), y, z + dz), new THREE.Vector3(zg, 0, 0)); r.far = 12; return r.intersectObjects(siatki, false)[0]?.point.x ?? NaN; })).flat(); if (x.every(Number.isFinite) && Math.max(...x) - Math.min(...x) < 0.25) { mur = { x: zg > 0 ? Math.min(...x) : Math.max(...x), z }; break; } }
     return mur; };
 
   // —— transparent wieszany na trybunie sektora ——
@@ -192,7 +192,7 @@ export function akcjeKibicow(k: KontekstOtoczenia, root: THREE.Object3D, d: Dane
     const geo = new THREE.PlaneGeometry(plotnoW, plotnoH, gosc ? 90 : 150, 8), P = geo.getAttribute("position"); plotnoP = new Float32Array(P.count * 2); for (let i = 0; i < P.count; i++) { plotnoP[i * 2] = P.getX(i); plotnoP[i * 2 + 1] = P.getY(i); }
     transparent = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map: t, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: k.noc ? 0.2 : 0.42 })); transparent.name = "transparentKibicow"; transparent.frustumCulled = false; czytelnaZObuStron(transparent.material as THREE.Material);
     const ob = gosc ? undefined : obrysMlyna(); // gospodarze: w młynie (pierwsze rzędy), przodem do boiska
-    if (mg) { transparent.position.set(mg.x + 0.1, 2.72, -SZ / 2 + 7.6); transparent.rotation.y = -Math.PI / 2; } /* goście: przed pierwszym rzędem swojego sektora, górny brzeg w dłoniach */ else if (gosc) transparent.position.set(DL / 2 - 7, 3.0, -SZ / 2 - 5.45); else if (ob) ulozNaTrybunie(transparent, ob, plotnoW, plotnoH, DL, SZ, 0.0); else { transparent.position.set(-6, 4.2, -SZ / 2 - 9); transparent.rotation.x = -0.4; }
+    if (mg) { transparent.position.set(mg.x + 0.1 * zg, 2.72, -SZ / 2 + 7.6); transparent.rotation.y = (-zg * Math.PI) / 2; } /* goście: przed pierwszym rzędem swojego sektora, górny brzeg w dłoniach */ else if (gosc) transparent.position.set(zg * (DL / 2 - 7), 3.0, -SZ / 2 - 5.45); else if (ob) ulozNaTrybunie(transparent, ob, plotnoW, plotnoH, DL, SZ, 0.0); else { transparent.position.set(-6, 4.2, -SZ / 2 - 9); transparent.rotation.x = -0.4; }
     grupa.add(transparent); transT = 25; falujPlotno(czas); transparent.updateMatrixWorld(true);
     // osoby tuż za górnym brzegiem trzymają płótno w wyciągniętych rękach
     { const odw = transparent.matrixWorld.clone().invert(), q = new THREE.Vector3(), M4 = new THREE.Matrix4(), l: { x: number; y: number; z: number }[] = []; k.stadion.traverse((o) => { const im = o as THREE.InstancedMesh; if (!im.isInstancedMesh || !im.name.startsWith("kibice:")) return; for (let i = 0; i < im.instanceMatrix.count; i++) { im.getMatrixAt(i, M4); q.setFromMatrixPosition(M4); const s = { x: q.x, y: q.y, z: q.z }; q.applyMatrix4(odw); if (Math.abs(q.x) < plotnoW / 2 && q.z < 0.3 && q.z > -1.9 && Math.abs(q.y - (gosc ? -0.5 : plotnoH / 2)) < 0.9) l.push(s); } }); trzymaja = l; if (l.length) pozaTrzymania(k.stadion, l, true); }
@@ -204,22 +204,22 @@ export function akcjeKibicow(k: KontekstOtoczenia, root: THREE.Object3D, d: Dane
   const zbudujArmatke = () => { if (!(m.bezp?.polewaczka ?? derby) || pusto || widzowie <= 0) return;
     armatka = new THREE.Group(); armatka.name = "armatkaWodna"; const pz = pojazdArmatki(); armatka.add(pz.obj); wieza = pz.wieza;
     strumien = strumienWody(); strumien.visible = false; wieza.add(strumien);
-    armatka.position.set(DL / 2 + 12, 0, -SZ / 2 - 17); armatka.rotation.y = Math.PI * 0.85; grupa.add(armatka);
+    armatka.position.set(zg * (DL / 2 + 12), 0, -SZ / 2 - 17); armatka.rotation.y = zg * Math.PI * 0.85; grupa.add(armatka);
     // duży stadion: dawne miejsce wypada wewnątrz trybuny (w starej scenie armatki nie było tam widać) — stoi w pasie technicznym przy narożniku
     const P = armatka.position, ob = (k.stadion.userData.obrysy as { min: THREE.Vector3; max: THREE.Vector3 }[] | undefined) ?? [];
     if (ob.length < 4 && !ob.some((b) => P.x > b.min.x - 3 && P.x < b.max.x + 3 && P.z > b.min.z - 3 && P.z < b.max.z + 3)) return;
     // zabudowany narożnik: miejsce na płycie na czas zamieszek — za chorągiewką, przodem do sektora gości; obrys auta nie może przecinać muru, band ani schodów
-    const siatki: THREE.Mesh[] = [], okolica = new THREE.Box3(new THREE.Vector3(DL / 2 - 6, 0.2, -SZ / 2 - 14), new THREE.Vector3(DL / 2 + 14, 3, -SZ / 2 + 12)), bx = new THREE.Box3(); let kor: THREE.Object3D = k.stadion; while (kor.parent) kor = kor.parent; kor.updateMatrixWorld(true);
+    const siatki: THREE.Mesh[] = [], okolica = new THREE.Box3().setFromPoints([new THREE.Vector3(zg * (DL / 2 - 6), 0.2, -SZ / 2 - 14), new THREE.Vector3(zg * (DL / 2 + 14), 3, -SZ / 2 + 12)]), bx = new THREE.Box3(); let kor: THREE.Object3D = k.stadion; while (kor.parent) kor = kor.parent; kor.updateMatrixWorld(true);
     kor.traverse((o) => { const q = o as THREE.Mesh; if (!q.isMesh || (q as unknown as THREE.InstancedMesh).isInstancedMesh || (q as unknown as THREE.SkinnedMesh).isSkinnedMesh || !q.visible) return; for (let w: THREE.Object3D | null = q; w; w = w.parent) if (w === armatka) return; if (bx.setFromObject(q).intersectsBox(okolica)) siatki.push(q); });
     const r = new THREE.Raycaster(), A = new THREE.Vector3(), B = new THREE.Vector3(), rog = (x: number, z: number, o: number, u: number, v: number, y: number, cel: THREE.Vector3) => cel.set(x + Math.cos(o) * u + Math.sin(o) * v, y, z - Math.sin(o) * u + Math.cos(o) * v);
     const wolne = (x: number, z: number, o: number) => [0.6, 1.8].every((y) => ([[-4.4, -1.4, 5.1, -1.4], [-4.4, 1.4, 5.1, 1.4], [-4.4, -1.4, 5.1, 1.4], [-4.4, 1.4, 5.1, -1.4], [5.1, -1.4, 5.1, 1.4], [-4.4, 1.4, -4.4, -1.4]] as const).every(([u, v, u2, v2]) => [0, 1].every((q) => { rog(x, z, o, q ? u2 : u, q ? v2 : v, y, A); rog(x, z, o, q ? u : u2, q ? v : v2, y, B); r.far = A.distanceTo(B); r.set(A, B.sub(A).normalize()); return !r.intersectObjects(siatki, false).length; })));
-    for (const [dx, dz, o] of [[3.2, -3.2, 0.75], [3.8, -1, 0.5], [4.4, -1, 0.5], [2.6, -2.6, 0.75], [4, -4, 0.75], [-1, -4.2, 1]] as const) if (wolne(DL / 2 + dx, -SZ / 2 + dz, o * Math.PI)) { wSrodku = { x: DL / 2 + dx, z: -SZ / 2 + dz, ry: o * Math.PI }; break; }
+    for (const [dx, dz, o] of [[3.2, -3.2, 0.75], [3.8, -1, 0.5], [4.4, -1, 0.5], [2.6, -2.6, 0.75], [4, -4, 0.75], [-1, -4.2, 1]] as const) if (wolne(zg * (DL / 2 + dx), -SZ / 2 + dz, zg * o * Math.PI)) { wSrodku = { x: zg * (DL / 2 + dx), z: -SZ / 2 + dz, ry: zg * o * Math.PI }; break; }
     // na co dzień stoi na zewnątrz, za trybuną gości; na płytę wjeżdża dopiero przy zamieszkach (pod stadion „zajeżdża Tajfun”: dziennikbaltycki.pl, derby Trójmiasta;
     // użyta poza obiektem: rzeszow-news.pl, derby Rzeszowa; na murawie III ligi: tvp.info/92349009 — sprawdzone 31.12.2026)
-    wSrodku ??= { x: DL / 2 + 5.4, z: -SZ / 2 + 8.5, ry: Math.PI / 2 }; naZewn = { x: Math.max(DL / 2 + 12, ...ob.map((b) => b.max.x)) + 7, z: -SZ / 2 + 4, ry: Math.PI / 2 }; ustawPojazd(false); }; // brak miejsca: czeka za bramą, wjeżdża na czas akcji
+    wSrodku ??= { x: zg * (DL / 2 + 5.4), z: -SZ / 2 + 8.5, ry: (zg * Math.PI) / 2 }; naZewn = { x: zg * (Math.max(DL / 2 + 12, ...ob.map((b) => (zg > 0 ? b.max.x : -b.min.x))) + 7), z: -SZ / 2 + 4, ry: (zg * Math.PI) / 2 }; ustawPojazd(false); }; // brak miejsca: czeka za bramą, wjeżdża na czas akcji
 
   // —— policja konna: na zewnątrz, obok miejsca armatki wodnej ——
-  const obK = (k.stadion.userData.obrysy as { min: THREE.Vector3; max: THREE.Vector3 }[] | undefined) ?? [], konni = !pusto && widzowie > 0 && d.otoP.konni ? policjaKonna({ s, klubId: m.dom.klubId, ile: d.otoP.konni, wOs, miejsce: { x: Math.max(DL / 2 + 12, ...obK.map((b) => b.max.x)) + 14, z: -SZ / 2 + 4 } }) : null; if (konni) grupa.add(konni.g);
+  const obK = (k.stadion.userData.obrysy as { min: THREE.Vector3; max: THREE.Vector3 }[] | undefined) ?? [], konni = !pusto && widzowie > 0 && d.otoP.konni ? policjaKonna({ s, klubId: m.dom.klubId, ile: d.otoP.konni, wOs, miejsce: { x: zg * (Math.max(DL / 2 + 12, ...obK.map((b) => (zg > 0 ? b.max.x : -b.min.x))) + 14), z: -SZ / 2 + 4 } }) : null; if (konni) grupa.add(konni.g);
 
   const vip = !pusto && widzowie > 0 && d.kd.poziom <= 6 ? lozaVip({ s, klubId: m.dom.klubId, stadion: k.stadion, wOs, lekki }) : null; if (vip) grupa.add(vip.g);
   // —— MAS1: maskotka gospodarzy (tylko klub, który ją ma: sklep kibica albo tożsamość klubu) przy linii od strony trybuny, nigdy na polu gry; cieszy się z goli swoich ——
@@ -265,7 +265,7 @@ export function akcjeKibicow(k: KontekstOtoczenia, root: THREE.Object3D, d: Dane
       racaM.krok(dt);
       // incydenty: wtargnięcie i bójka nieopanowana (armatka); zadyma: armatka przy policji i oporze
       const z = mL.zadyma; if (z && !z.koniec && z.armatka && (z.faza === "opor" || z.faza === "policja") && armatkaT <= 0) armatkaT = 6;
-      if ((mL.incydenty ?? []).length > ostInc) { const inc = mL.incydenty![mL.incydenty!.length - 1]; ostInc = mL.incydenty!.length; const zSek = inc.sektor === "gosci" ? -SZ / 2 - 8 : SZ / 2 + 8, xSek = inc.sektor === "gosci" ? DL / 2 - 10 : 0;
+      if ((mL.incydenty ?? []).length > ostInc) { const inc = mL.incydenty![mL.incydenty!.length - 1]; ostInc = mL.incydenty!.length; const zSek = inc.sektor === "gosci" ? -SZ / 2 - 8 : SZ / 2 + 8, xSek = inc.sektor === "gosci" ? zg * (DL / 2 - 10) : 0;
         if (inc.typ === "wtargniecie" && intruz) { intruzT = inc.opanowany ? 5 : 8; intruz.g.position.set(xSek, 0, Math.sign(zSek) * (SZ / 2 + 2)); grupa.add(intruz.g); }
         if (armatka && !inc.opanowany && inc.typ === "bojka") armatkaT = 7; }
       if (intruz && intruzT > 0) { intruzT -= dt; cel.set(Math.sin(czas * 0.8) * 8, 0, Math.cos(czas * 0.6) * 6); const g = intruz.g; z0.copy(g.position); g.position.lerp(cel, Math.min(1, dt * 0.9)); g.rotation.y = Math.atan2(cel.x - z0.x, cel.z - z0.z); animuj(intruz, 6, dt); lodPostaci(intruz, kam, kamera); ludzie.gonitwa(g.position, dt);
@@ -275,7 +275,7 @@ export function akcjeKibicow(k: KontekstOtoczenia, root: THREE.Object3D, d: Dane
       const pali = raceT > 0 && raceZa <= 0; if (race && (pali || raceZa > 0 || zapalRace > 0)) maskiT = 4; else maskiT = Math.max(0, maskiT - dt); moc += ((pali ? 1 : 0) - moc) * Math.min(1, dt * (pali ? 3 : 1.2));
       srodkiOst = srodki; const z2 = mL.zadyma, bije = !!z2 && !z2.koniec && ["przepychanki", "starcie", "stewardzi", "policja", "opor", "wycofanie"].includes(z2.faza), maski = maskiT > 0 && !!race && !bije; if (maski && (race!.version !== wersjaRac || (srodki?.dym && !wsrod.dymiace.length && !pali0))) { pali0 = !!srodki?.dym; dymUst = false; rozstaw(race!); } else if (!maski && !bije && zdjeci.length) { oddajMiejsca(); wersjaRac = -1; }
       const wejscie = bije && awanturaT === 0; // przejście z rac do awantury: od razu na miejsce przy płocie
-      if (wejscie) rozstawAwanture(z2!.sektor === "gosci" ? DL / 2 - 10 : 0, z2!.sektor === "gosci" ? -1 : 1); if (!bije && krzesla?.parent) { krzesla.removeFromParent(); wersjaRac = -1; }
+      if (wejscie) rozstawAwanture(z2!.sektor === "gosci" ? zg * (DL / 2 - 10) : 0, z2!.sektor === "gosci" ? -1 : 1); if (!bije && krzesla?.parent) { krzesla.removeFromParent(); wersjaRac = -1; }
       awanturaT = bije ? awanturaT + dt : 0;
       pirotechnicy.forEach((q, i) => { const g = q.p.g; if (!maski && !bije) { if (g.parent) g.removeFromParent(); return; } if (!g.parent) grupa.add(g);
         if (bije) { // awantura w dolnych rzędach: napierają na mur, za którym stoi szereg policji; pod wodą i przy wycofaniu osłaniają głowy i cofają się

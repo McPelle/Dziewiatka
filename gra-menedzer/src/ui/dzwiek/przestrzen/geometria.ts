@@ -17,7 +17,7 @@ export const skalarny = (a: Wektor, b: Wektor) => a[0] * b[0] + a[1] * b[1] + a[
 /** Strona trybuny z projektu (projektTrybuny: Zachodnia = główna) → sektor dźwięku. */
 const STRONA: Record<string, Sektor["id"]> = { zachodnia: "glowna", wschodnia: "naprzeciw", polnocna: "zaBramkaL", poludniowa: "zaBramkaP", naroznik: "naroznik" };
 
-export interface WejscieUkladu { klucz: string; pojemnosc: number; poziom: number; trybuny?: { strona: string; sektor?: string; miejsca: number }[]; gosci?: number }
+export interface WejscieUkladu { klucz: string; pojemnosc: number; poziom: number; trybuny?: { strona: string; sektor?: string; miejsca: number }[]; gosci?: number; /** strona młyna z obrazu 3D; brak — losowana */ mlynZa?: "zaBramkaL" | "zaBramkaP" }
 
 /** Układ stadionu: na B-klasie ludzie stoją przy barierce wzdłuż jednej strony, na Ekstraklasie — cztery trybuny wokół. */
 export function ukladStadionu(w: WejscieUkladu): UkladStadionu {
@@ -47,7 +47,7 @@ export function ukladStadionu(w: WejscieUkladu): UkladStadionu {
   else { udz.glowna = 0.32; udz.naprzeciw = 0.3; udz.zaBramkaL = 0.19; udz.zaBramkaP = 0.19; }
   const suma = Object.values(udz).reduce((a, b) => a + (b ?? 0), 0) || 1;
   // młyn: za bramką (na dużych) albo w narożniku/na łuku naprzeciw (na mniejszych)
-  mlynId ??= udz.zaBramkaL && udz.zaBramkaP ? (r.szansa(0.5) ? "zaBramkaL" : "zaBramkaP") : udz.naprzeciw ? "naprzeciw" : "glowna";
+  mlynId ??= udz.zaBramkaL && udz.zaBramkaP ? w.mlynZa ?? (r.szansa(0.5) ? "zaBramkaL" : "zaBramkaP") : udz.naprzeciw ? "naprzeciw" : "glowna";
   const sektory: Sektor[] = (Object.keys(udz) as Sektor["id"][]).map((id) => ({ ...baza[id], udzial: (udz[id] ?? 0) / suma, mlyn: id === mlynId || undefined }));
   const mlynS = sektory.find((s) => s.mlyn)!;
   // młyn na długiej trybunie — przesunięty ku jednej bramce (tak stoją grupy na stadionach bez trybun za bramkami)
