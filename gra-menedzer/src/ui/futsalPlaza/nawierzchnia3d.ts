@@ -3,6 +3,7 @@
 // każda z dwóch rzędów klepek (~64,5 mm), łączone na pióro-wpust z przesuniętymi stykami; jasne drewno o równym usłojeniu (klon / buk),
 // lakier PU półmatowy (Silkmatt) — źródła w README (P-nawierzchnie). Długości klepek w desce i odcień — model. Piasek: kafle z losowym obrotem i przesunięciem + makro-falowanie
 // jasności (bez widocznego powtarzania), mapa normalnych ziaren i zmarszczek. Słabsze urządzenia — 2048 px (lekka grafika). Deterministycznie.
+import { naTelefonie } from "./tekstury4kFP";
 import * as THREE from "three";
 import { PAR_DREWNO_A, PAR_DREWNO_N, PIA_A, PIA_N } from "./nawierzchnieDane";
 import { zrodlo4k, dostosujTeksture, ustawLekkaFP } from "./tekstury4kFP";
@@ -57,7 +58,8 @@ export function materialNawierzchni(dysc: "futsal" | "plaza", dl: number, sz: nu
       const K = pd?.klepka; const DS = K?.szer ?? PARKIET.deska[0], DL = K?.dlDeski ?? PARKIET.deska[1], RZ = K?.rzedy ?? PARKIET.rzedyKlepek; const kw = DS / RZ;
       const TW = 2 * DL, NR = Math.round(7.5 / DS), TH = NR * DS; const pojedyncze = RZ === 1; // klepka pojedyncza (MFMA 57 / 83 mm) — losowe długości
       const rv0 = 255 * (0.5 - 0.28 * polysk); // chropowatość lakieru wg połysku
-      ca = document.createElement("canvas"); ca.width = W; ca.height = Math.round(W * TH / TW); ga = ca.getContext("2d")!; pxM = W / TW;
+      const WK = naTelefonie(W, Math.min(W, Math.floor(Math.sqrt(8.3e6 * TW / TH)))); // telefon: płótno pod limitem przeglądarki iPhone'a (16,7 mln px), 42 MB zamiast 134 MB karty
+      ca = document.createElement("canvas"); ca.width = WK; ca.height = Math.round(WK * TH / TW); ga = ca.getContext("2d")!; pxM = WK / TW;
       const cn = document.createElement("canvas"); cn.width = ca.width >> 1; cn.height = ca.height >> 1; const gn = cn.getContext("2d")!; gn.scale(cn.width / ca.width, cn.height / ca.height);
       const cr = document.createElement("canvas"); cr.width = ca.width >> 2; cr.height = ca.height >> 2; const gr = cr.getContext("2d")!; gr.scale(cr.width / ca.width, cr.height / ca.height); // chropowatość lakieru (kanał G)
       const tpx = ia.width; // kafel słojów = 1 m drewna

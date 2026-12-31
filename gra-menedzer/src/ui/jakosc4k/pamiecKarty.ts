@@ -18,3 +18,9 @@ export function mniejszeObrazyModelu(scena: THREE.Object3D): void {
   scena.traverse((o) => { const m = (o as THREE.Mesh).material; if (!m) return; for (const x of Array.isArray(m) ? m : [m]) { const t = (x as THREE.MeshStandardMaterial).map, bok = t ? MAKS_W_MODELU[t.name] : undefined, im = t?.image as (CanvasImageSource & { width: number; height: number }) | undefined; if (!t || !bok || byly.has(t) || !im || im.width <= bok) continue; byly.add(t);
     let w = im.width, h = im.height, z: CanvasImageSource = im; while (w > bok) { w = Math.max(bok, w >> 1); h = Math.max(1, h >> 1); const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d")!; g.imageSmoothingQuality = "high"; g.drawImage(z, 0, 0, w, h); z = c; } t.image = z; t.needsUpdate = true; } });
 }
+
+/** Kształty osób (morfy) w połowie precyzji: przesunięcie 10 cm z dokładnością 0,05 mm, a na karcie dwa razy mniej (telefon). Wołać raz na renderer, przed postaciami. */
+export function morfyPolowki(r: THREE.WebGLRenderer): void {
+  if (!urzadzenieMobilne()) return; const gl = r.getContext?.() as (WebGL2RenderingContext & { __polowki?: true }) | undefined; if (!gl || gl.__polowki || typeof gl.texStorage3D !== "function") return;
+  gl.__polowki = true; const s = gl.texStorage3D.bind(gl); gl.texStorage3D = (c, l, f, w, h, d) => s(c, l, f === gl.RGBA32F ? gl.RGBA16F : f, w, h, d);
+}
