@@ -34,7 +34,7 @@ export function policjaKonna(o: { s: StanGry; klubId: string; idM: string; ile: 
   const zbuduj = (i: number) => {
     const os = postacSwiata(o.s, o.klubId, "policjant", 20 + i, { rola: "policja", kontekst: o.idM, nr: 20 + i, osoba: `konny-${o.klubId}-${i}` }), id = os.osoba ?? `konny-${o.klubId}-${i}`;
     const j = postacOsoby("policjant", id, { ...o.wOs, konny: true }, { dna: os.dna, budowa: os.budowa, seed: 560 + i }, false); j.poza = "siedzi"; j.pozaT = 999;
-    const kon = zbudujKonia(os.dna ?? 7919 * (i + 1)); kon.siodlo.add(j.g); // maść i wzrost konia z DNA jeźdźca: ta sama para na każdym meczu
+    const kon = zbudujKonia(os.dna ?? 7919 * (i + 1), { rozdzielczosc: 512 } /* rząd z odległości ulicy: 5 MB zamiast 21 */); kon.siodlo.add(j.g); // maść i wzrost konia z DNA jeźdźca: ta sama para na każdym meczu
     kon.g.position.set(i * 0.9, 0, (i - (o.ile - 1) / 2) * 2.4); kon.g.rotation.y = -Math.PI / 2 + (i % 2 ? 0.22 : -0.16); g.add(kon.g); para.push({ kon, j });
   };
   return { g, kroki: Array.from({ length: o.ile }, (_, i) => () => zbuduj(i)),
