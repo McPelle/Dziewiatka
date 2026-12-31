@@ -158,3 +158,9 @@ Zdjęcia tylko obejrzane: [FashionBeans](https://www.fashionbeans.com/article/ma
 - Gotowość sportowca (kolana ugięte 15–20°, biodra za kostkami, głowa daleko z przodu) u trenera wygląda jak przysiad.
 - Spodnie dresowe mają w biodrach ok. 1 cm luzu z każdej strony (ocena ze zdjęć „?”), lampas biegnie prosto bokiem od pasa do kostki.
 - Kieszeń kurtki jest skośna: górny koniec bliżej zamka, dolny na zewnątrz ([Permanent Style](https://www.permanentstyle.com/2012/03/henri-urban-pockets-sartoria-vergallo.html), kąt „?”).
+
+## Nadgarstek z bliska (2.3.0, 31.12.2026)
+- Po stronie dłoni widać dwie poprzeczne bruzdy zgięcia; bliższa łokcia leży mniej więcej na wysokości stawu nadgarstka ([opis powierzchni ręki](https://bookdome.com/health/anatomy/Surface-Markings-Human-Body/The-Region-Of-The-Wrist-And-Hand.html)). Trzecia, 2 cm dalej, bywa niepełna „?”. Bruzdy nie są równe: falują o 1–3 mm i u każdego biegną inaczej „?”.
+- Na grzbiecie nie ma jednej linii, tylko krótkie, płytkie zmarszczki w poprzek „?”. Z wiekiem bruzdy są głębsze „?”.
+- Przy ciemnej skórze wnętrze dłoni jest wyraźnie jaśniejsze, a przejście zaczyna się przy bruździe i trwa kilka centymetrów „?” — ostra granica wygląda jak rękawiczka.
+- Zdjęć w wolnych zbiorach nie udało się tym razem obejrzeć (limit zapytań), dlatego szczegóły bez źródła mają „?”.

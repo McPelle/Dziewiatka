@@ -6,6 +6,7 @@
 // tworzeniu twarzy) trafiają do tekstury czytanej w shaderze wierzchołków (ok. 60 KB na osobę); geometria i tekstura morfów zostają wspólne.
 import * as THREE from "three";
 import { zageszczObszar, zageszczSkoreKolana } from "../skoraKolana";
+import { poprawMorfyKonczyn } from "../morfyKonczyn";
 import { naprawUvPoUproszczeniu } from "../uvDalszychPlanow";
 import { jezykZaZuchwa, miaryZebow, minyUst, schowajWnetrzeUst } from "./usta4k";
 
@@ -169,6 +170,7 @@ const BRODA = (x: number, y: number, z: number) => y > 1.598 && y < 1.675 && Mat
 /** Raz po wczytaniu modelu, na wspólnych geometriach skóry (plan bliski i dalsze). */
 export function poprawMorfyTwarzy(scena: THREE.Object3D): void {
   scena.traverse((ob) => { const m = ob as THREE.Mesh; if (m.isMesh && (Array.isArray(m.material) ? m.material[0] : m.material)?.name === "SkoraLod") naprawUvPoUproszczeniu(m.geometry); }); // dalsze plany bez smug z niewłaściwego kawałka mapy skóry
+  poprawMorfyKonczyn(scena); // zanim siatki się zagęszczą: kształty budowy bez przesuwania skóry wzdłuż kości
   zageszczSkoreKolana(scena); // najpierw kolano, czaszka i palce (stała numeracja punktów), usta i uszy dochodzą na końcu
   let zeby: [THREE.BufferGeometry, Atr | undefined] | undefined; const jezyki: [THREE.BufferGeometry, Atr | undefined][] = []; let oko: Omit<DaneOka, "pier" | "sila"> | undefined; scena.traverse((ob) => { const m = ob as THREE.Mesh; if (m.isMesh && !oko && (Array.isArray(m.material) ? m.material[0] : m.material)?.name === "Oczy") oko = zmierzGalke(m); });
   scena.traverse((ob) => {

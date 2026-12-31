@@ -623,7 +623,7 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
     if (m.userData.czapkaOryg) m.geometry = m.userData.czapkaOryg as THREE.BufferGeometry;
   }
   // skóra całego ciała jak twarz (łatka 1.6): przedramiona, dłonie, łydka nad getrem, dekolt — ta sama funkcja i jasność karnacji
-  if (skoraM) { stanSkory(root).jas.value = jasnoscKarnacji(skoraPlaska); ujednolicSkore(root); }
+  if (skoraM) { const sk = stanSkory(root); sk.jas.value = jasnoscKarnacji(skoraPlaska); sk.los.value = p.ziarno; sk.wiek.value = p.wiek; ujednolicSkore(root); }
   let foto = false; try { foto = nalozWizerunekNaModel(root, osoba); } catch { foto = false; } // zdjęcie z generatora wizerunku (src/ui/wizerunek)
   // okulary — jak na portrecie (trener, prezes, dziennikarz…): przyczepione do kości głowy, w miejscu oczu modelu
   // fryzura z kart włosów (wlosy/karty.ts — ta sama co na portrecie, LOD sceny) przy kości głowy; krótkie — malowane na czapce
