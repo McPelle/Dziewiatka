@@ -53,29 +53,12 @@ export const TreningSfgNowy = leniwy<ComponentProps<typeof TreningSfg3D>>(() => 
 /** Pobranie w tle zaraz po włączeniu przełącznika — pierwszy mecz startuje bez czekania. */
 export const pobierzNowyMecz = (): Promise<unknown> => import("./wejscie");
 `);
-zapisz(path.join(NOWY, "UstawieniaNowegoMeczu.tsx"), `// Ustawienia → Grafika: przełącznik „Nowy mecz 3D”. Dotychczasowy mecz zostaje, wybór działa od następnego meczu. Bez three.js i bez silnika w tym pliku.
-import { useEffect, useState } from "react";
-import { Platform, Pressable, Text, View } from "react-native";
-import { K, st } from "../styl";
+zapisz(path.join(NOWY, "UstawieniaNowegoMeczu.tsx"), `// Ustawienia → Grafika: „Nowy mecz 3D” i jego ustawienia (długość połowy, rywal, pomoc, kamery). Dotychczasowy mecz zostaje, wybór działa od następnego meczu. Bez three.js i bez silnika.
+import { Platform } from "react-native";
+import { PanelUstawienMeczu } from "./PanelUstawienMeczu";
 import { nowyMeczWlaczony, pobierzNowyMecz, wlaczNowyMecz } from "./przelacznik";
 
-export function UstawieniaNowegoMeczu() {
-  const [tak, setTak] = useState(nowyMeczWlaczony), [stan, setStan] = useState<"" | "pobiera" | "gotowe" | "brak">("");
-  const pobierz = () => { setStan("pobiera"); pobierzNowyMecz().then(() => setStan("gotowe")).catch(() => setStan("brak")); };
-  useEffect(() => { if (tak) pobierz(); /* włączony wcześniej: kod jest gotowy, zanim zacznie się mecz */ }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  if (Platform.OS !== "web") return null;
-  const zmien = () => { const n = !tak; wlaczNowyMecz(n); setTak(n); if (n) pobierz(); else setStan(""); };
-  return (
-    <Pressable testID="nowy-mecz-3d" accessibilityRole="switch" accessibilityState={{ checked: tak }} accessibilityLabel="Nowy mecz 3D" onPress={zmien} style={[st.wiersz, { paddingVertical: 8, minHeight: 48, borderTopWidth: 1, borderTopColor: K.linia }]}>
-      <View style={{ flex: 1 }}>
-        <Text style={st.tekst}>Nowy mecz 3D</Text>
-        <Text style={st.maly}>Nowa gra na boisku, w hali i na plaży. Wyłącz, by wrócić do dotychczasowego meczu. Zmiana działa od następnego meczu, a zapis kariery zostaje bez zmian.</Text>
-        {stan === "pobiera" ? <Text style={st.maly}>Pobieram nowy mecz…</Text> : stan === "gotowe" ? <Text style={st.maly}>Gotowy do gry.</Text> : stan === "brak" ? <Text style={[st.maly, { color: "#ff9d8a" }]}>Nie udało się pobrać. Sprawdź internet, wyłącz i włącz jeszcze raz.</Text> : null}
-      </View>
-      <View style={{ width: 44, height: 26, borderRadius: 13, backgroundColor: tak ? K.zielony : K.karta2, justifyContent: "center", padding: 3 }}><View style={{ width: 20, height: 20, borderRadius: 10, backgroundColor: "#fff", alignSelf: tak ? "flex-end" : "flex-start" }} /></View>
-    </Pressable>
-  );
-}
+export function UstawieniaNowegoMeczu() { return Platform.OS === "web" ? <PanelUstawienMeczu wlaczony={nowyMeczWlaczony} wlacz={wlaczNowyMecz} pobierz={pobierzNowyMecz} /> : null; }
 `);
 { const pU = path.join(CEL, "src/ui/Wiecej.tsx"); let u = fs.readFileSync(pU, "utf8"); if (!u.includes("mecz2/UstawieniaNowegoMeczu")) { const gdzie = "      <UstawieniaProfilu poZmianie="; if (u.split(gdzie).length !== 2) throw new Error("ustawienia: nie znaleziono miejsca na przełącznik w src/ui/Wiecej.tsx"); u = u.replace(gdzie, `      <UstawieniaNowegoMeczu />\n${gdzie}`); const i = u.indexOf("import "); zapisz(pU, `${u.slice(0, i)}import { UstawieniaNowegoMeczu } from "./mecz2/UstawieniaNowegoMeczu"; // 2.3.0: nowy mecz 3D do włączenia\n${u.slice(i)}`); } }
 // jedno miejsce wpięcia: dotychczasowy ekran meczu oddaje pałeczkę nowemu, gdy przełącznik jest włączony (kariera, puchary, kadra, kariera zawodnika — wszystkie wołają MeczNaZywo)

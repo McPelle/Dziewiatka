@@ -19,8 +19,8 @@ import { seriaKarnychHali } from "../../../src/engine/aiSedziow3d";
 import { belkaMeczu, rozstrzygniecieZrodla, seriaNaZywo, zegarBoiska, type MinutaRozstrzygniecia } from "./rozstrzygniecie";
 
 export { nastepnaMinuta, wejscieMinuty, znani } from "../../../src/ui/mecz3d/most";
-/** Ustawienia meczu granego: minuty prawdziwego czasu na połowę i poziom rywala (0 łatwy … 3 mistrz), pomoc przy podaniach (0 pełna, 1 częściowa, 2 ręczna). */
-export const ustawieniaGry: { minuty: number; poziom: number; pomoc: 0 | 1 | 2; nowySilnik: boolean; /** zamiast meczu trening rzutów wolnych, rożnych albo karnych */ trening?: "wolny" | "rozny" | "karny" | null } = { minuty: 3, poziom: 1, pomoc: 0, nowySilnik: true };
+import { ustawieniaGry } from "./ustawieniaGry";
+export { ustawieniaGry };
 
 export const kluczMinuty = (m: MeczLive) => `${most.kluczMinuty(m)}|${nrBoiska(m)}`;
 export const przedMinuta = (m: MeczLive): most.PrzedMinuta => ({ ...most.przedMinuta(m), klucz: kluczMinuty(m) });

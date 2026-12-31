@@ -2,7 +2,8 @@
 // żeby było widać podgląd. Wybór i suwaki zapamiętują się osobno dla 11, hali i plaży oraz osobno dla kamery zawodnika (kameryGry.ts).
 import React, { useEffect, useReducer, useRef, useState } from "react";
 import { useUkladPoziomy } from "../../../../src/ui/mecz3d/PowlokaPozioma";
-import { DOMYSLNA, DOMYSLNY_ZAWODNIK, KAMERY, kameryMeczu, type Dysc } from "./kameryGry";
+import { kameryMeczu } from "./kameryGry";
+import { DOMYSLNA, DOMYSLNY_ZAWODNIK, KAMERY, type Dysc } from "./kameryWybor";
 
 const F = "system-ui, -apple-system, 'Segoe UI', sans-serif", ZLOTY = "#f4c430";
 /** Suwak 0–20: dotknięcie paska, przeciąganie i przyciski − / + (działa też w widoku obróconym o 90°, bo liczy miejsce w układzie samego paska). */
