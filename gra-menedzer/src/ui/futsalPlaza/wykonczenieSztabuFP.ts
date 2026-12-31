@@ -17,7 +17,7 @@ function kartaNaSmyczy(p: Postac, barwa: string): void {
 }
 /** 2.3.0: wykończenie sztabu — kołnierzyk i guziki polo, herb i producent na piersi, smycz z kartą na najwyższym szczeblu; słaby telefon: bez zmian. */
 export function wykonczSztab(p: Postac, polo: boolean, o: { kolor: string; dodatek: string; marka?: string; herb?: string; karta: boolean }): void {
-  if (polo) krojKolnierza3d(p.g, koduj({ typ: "polo", szer: 22, glab: 64, guziki: 2, pasy: 0, uklad: 0, lam: false, wst: 0, gladki: true, gs: 0, c1: roznicaKolorow(o.kolor, o.dodatek) > 60 ? o.dodatek : o.kolor, c2: o.dodatek, c3: o.dodatek, c4: o.dodatek }));
+  if (polo) krojKolnierza3d(p.g, koduj({ typ: "polo", szer: 24, glab: 90, guziki: 3, pasy: roznicaKolorow(o.kolor, o.dodatek) > 60 ? 1 : 0, uklad: 0, lam: false, wst: 0, gladki: true, gs: 0, c1: o.kolor /* kołnierzyk i plisa jak koszulka, sam pasek w barwie klubu — kontrastowe rogi i plisa wyglądały z daleka jak trzy krople */, c2: o.dodatek, c3: o.dodatek, c4: o.dodatek }));
   if (o.marka) znakiOdziezyKlubu(p.rig ?? undefined, { marka: o.marka, kolor: o.kolor }, o.herb);
   if (o.karta) kartaNaSmyczy(p, roznicaKolorow(o.kolor, "#1f4fa8") > 90 ? "#1f4fa8" : "#e8b21e");
 }

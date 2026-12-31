@@ -8,7 +8,7 @@ import type { Postac } from "./zawodnik3d";
 import { h32 } from "../../engine/generatorUbioru/wspolne";
 import { odslonCzesci, zalozOdziez, zaslonCzesci, zdejmijOdziez } from "./odziez3d";
 import { podKoszulka, type PodKoszulka } from "../../engine/generatorUbioru/podKoszulka";
-import { KLUCZ_POD, ubierzPodKoszulke } from "./podKoszulka3d";
+import { KLUCZ_POD, pasPodKoszulka, ubierzPodKoszulke } from "./podKoszulka3d";
 import { koszulkaPodWierzchem } from "./sprzet3d";
 import { materialWarstwySpodniej } from "./warstwaSpodnia";
 export { przygotujTors } from "./podKoszulka3d";
@@ -88,11 +88,11 @@ export interface WarunkiWymiany { poziom?: number; temp?: number; lekka?: boolea
 export function podKoszulkaOsoby(p: Postac, w: WarunkiWymiany = {}): PodKoszulka { const o = p.g.userData.podOsoba as Omit<Parameters<typeof podKoszulka>[0], "poziom" | "temp"> | undefined; return w.pod ?? (o ? podKoszulka({ ...o, poziom: w.poziom, temp: w.temp }) : { rodzaj: "kompresyjna", kolor: "#15181e" }); }
 /** Zdejmuje koszulkę i pokazuje to, co było pod nią: termo z meczu, koszulkę kompresyjną, bez rękawów, kamizelkę GPS, zwykły podkoszulek albo goły tors. Marka: producent strojów klubu (`podMarka`). */
 export function zdejmijKoszulke(p: Postac, w: WarunkiWymiany = {}): boolean {
-  const o = podKoszulkaOsoby(p, w), marka = p.g.userData.podMarka as string | undefined, lekka = !!w.lekka; p.g.userData.podKoszulka = o; if (p.rig) koszulkaPodWierzchem(p.rig, true); /* pas spodenek na zwykłej wysokości */ if (o.rodzaj !== "termo" && o.rodzaj !== "kompresyjna" && ubierzPodKoszulke(p, o, marka, lekka)) return true;
+  const o = podKoszulkaOsoby(p, w), marka = p.g.userData.podMarka as string | undefined, lekka = !!w.lekka; p.g.userData.podKoszulka = o; if (p.rig) koszulkaPodWierzchem(p.rig, true); /* pas spodenek na zwykłej wysokości */ if (o.rodzaj !== "termo" && o.rodzaj !== "kompresyjna" && ubierzPodKoszulke(p, o, marka, lekka, w.poziom)) return true;
   const k = o.kolor || "#15181e"; if (!zalozOdziez(p.rig, "podkoszulek", [k, k, k, k], lekka)) return false; const m = p.rig!.korzen.getObjectByName("odziez-podkoszulek") as THREE.Mesh | undefined; if (m) m.material = materialWarstwySpodniej(marka, k, lekka); return true;
 }
 /** Zakłada własną koszulkę z powrotem i chowa tę po rywalu. */
-export function zalozKoszulke(p: Postac): void { odlozKoszulke(p); zdejmijOdziez(p.rig, "podkoszulek"); if (p.rig) { odslonCzesci(p.rig, "koszulkaRywala"); odslonCzesci(p.rig, KLUCZ_POD); if (p.rig.korzen.userData.wierzchNaKoszulce) koszulkaPodWierzchem(p.rig, false); } }
+export function zalozKoszulke(p: Postac): void { odlozKoszulke(p); zdejmijOdziez(p.rig, "podkoszulek"); if (p.rig) { pasPodKoszulka(p); odslonCzesci(p.rig, "koszulkaRywala"); odslonCzesci(p.rig, KLUCZ_POD); if (p.rig.korzen.userData.wierzchNaKoszulce) koszulkaPodWierzchem(p.rig, false); } }
 export type SposobWymiany = "wDloni" | "naRamieniu" | "zalozona";
 /** Co zawodnik robi z koszulką rywala — stałe dla osoby. MODEL: połowa niesie w dłoni, co czwarty przewiesza przez ramię, co czwarty od razu zakłada. */
 export function sposobWymiany(ziarno: number): SposobWymiany { const u = (Math.imul(ziarno ^ 0x5bd1e995, 0x9e3779b1) >>> 0) % 100; return u < 50 ? "wDloni" : u < 75 ? "naRamieniu" : "zalozona"; }

@@ -97,7 +97,7 @@ export function podatkiDnia(s: StanGry, z: Zawodnik, o: OsobaB): void {
     const r = p.lata.find((x) => x.rok === d.getFullYear() - 1 && !x.rozliczony);
     if (r) {
       r.rozliczony = true; r.pitNalezny = pitRoczny(r, z.wiek - 1); r.wynik = r.zaliczki - r.pitNalezny;
-      const pf = s.kontrakty?.portfele?.[z.id]; if (pf) pf.saldo += r.wynik;
+      const pf = s.kontrakty?.portfele?.[z.id]; if (pf && r.wynik > 0) pf.saldo += r.wynik; else if (r.wynik < 0) potracZPortfela(s, z.id, -r.wynik); // 2.2.0: dopłata nigdy nie zrzuca portfela poniżej zera
       if (r.brutto > 0) logB(s, o, 20, r.wynik >= 0 ? "💸" : "📮", tekstB(s, "podatki_rok", `pitR|${z.id}|${r.rok}`, { rok: r.rok, wynik: r.wynik > 0 ? `zwrot nadpłaty ${zl(r.wynik)}` : r.wynik < 0 ? `dopłata ${zl(-r.wynik)}` : "zaliczki równe podatkowi — bez zwrotu i dopłaty" }), 2);
     }
   }

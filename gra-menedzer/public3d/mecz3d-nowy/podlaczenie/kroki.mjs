@@ -30,7 +30,7 @@ export const KROKI = {
   "src/ui/three/opaski3d.ts": F("zageszczonyGetr", "naKsztaltOsoby", "kotwicePierscienia"),
   "src/ui/ubior3d.ts": F("warstwyPoUtworzeniu", "getryKompletu", "zalozOpaski", "nalozWierzch"),
   "src/ui/ubiorSztabu3d.ts": F({ f: "ubierzSztab", rejestr: true }),
-  "src/ui/three/podKoszulka3d.ts": F({ f: "ubierzPodKoszulke", rejestr: true, drzewa: true }, "geometria"),
+  "src/ui/three/podKoszulka3d.ts": F({ f: "ubierzPodKoszulke", rejestr: true, drzewa: true }, "geometria", { f: "pasNaTalii", wewn: ["w"] }, "pasWyzej", { f: "goraSpodenek", wewn: ["przekroj"] }, "bezStarejGory", "gladkieWagi", "sznurekSpodenek"),
   "src/ui/three/sprzetSedziego3d.ts": F("sprzetSedziego3d", "zegarek", "gwizdek", "zestaw", "kieszen", "naSkorze", "naPiersi"),
   "src/ui/mecz3d/haki.ts": F("wywolajHakiPostaci", "wywolajHakiSedziego"),
   "src/ui/mecz3d/ubiorPostaci.ts": [{ fabryki: true }],

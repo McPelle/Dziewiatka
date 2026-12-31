@@ -31,6 +31,8 @@ import { sprawdzRekawice } from "./test_rekawice";
 import { sprawdzOdziez } from "./test_odziez";
 import { sprawdzWymiane } from "./test_wymiana";
 import { sprawdzNadgarstek } from "./test_nadgarstek";
+import { sprawdzKostke } from "./test_kostka";
+import { sprawdzBarwyFP } from "./test_barwyFP";
 import { sprawdzBrud } from "./test_brud";
 import { sprawdzRece } from "./test_rece";
 import { sprawdzFete } from "./test_feta";
@@ -247,6 +249,8 @@ for (const [nz, f] of Object.entries(T)) if (tryb === "wszystko" || tryb === nz)
 async function stroj3d() {
   if (tryb === "wszystko" || tryb === "wymiana") console.log(`════════ ${await sprawdzWymiane(ok)} ════════`);
   if (tryb === "wszystko" || tryb === "nadgarstek") console.log(`════════ ${await sprawdzNadgarstek(ok)} ════════`);
+  if (tryb === "wszystko" || tryb === "kostka") console.log(`════════ ${await sprawdzKostke(ok)} ════════`);
+  if (tryb === "wszystko" || tryb === "barwyFP") console.log(`════════ ${sprawdzBarwyFP(ok)} ════════`);
   if (tryb === "wszystko" || tryb === "odziez") console.log(`════════ ${await sprawdzOdziez(ok)} ════════`);
   if (tryb === "wszystko" || tryb === "brud") console.log(`════════ ${await sprawdzBrud(ok)} ════════`);
   if (tryb === "wszystko" || tryb === "feta") console.log(`════════ ${await sprawdzFete(ok)} ════════`);

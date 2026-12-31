@@ -714,7 +714,7 @@ export function ustawMaterialSkory(m: THREE.ShaderMaterial, p: ParametryTwarzy) 
   (u.uWlosy.value as THREE.Color).setRGB(...barwaWlosow3D(p.wlosy));
   (u.uOpaska.value as THREE.Color).setRGB(p.kolorOpaski[0], p.kolorOpaski[1], p.kolorOpaski[2]);
   u.uWiek.value = p.wiek; u.uWzSiw.value = p.wzorSiwienia ?? 0; u.uSiwizna.value = p.siwizna; u.uRum.value = p.rumieniec; u.uOpal.value = p.opalenizna; u.uPiegi.value = p.piegi; u.uPlamy.value = p.plamy;
-  u.uMakijaz.value = p.plec === "K" ? 0.35 + p.ziarno * 0.5 : 0;
+  u.uMakijaz.value = p.plec === "K" && !p.dziecko ? 0.35 + p.ziarno * 0.5 : 0;
   u.uZmarszczki.value = p.zmarszczki; u.uWory.value = p.wory; u.uZiarno.value = p.ziarno;
   { const a = p.starzenie, z = p.zmarszczki; // generator starzenia (starsze parametry bez pola — przybliżenie z dawnych wartości)
     (u.uStarz.value as THREE.Vector4).set(a?.siwZarostu ?? Math.min(1, p.siwizna * 1.25), a?.siwBrwi ?? p.siwizna * 0.55, a?.czolo ?? z * 0.7, a?.kurze ?? z * 0.6);

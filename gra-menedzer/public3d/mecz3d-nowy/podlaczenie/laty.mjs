@@ -258,7 +258,7 @@ export const LATY = {
     { opis: "ławka hali i plaży: kształt osoby wpisany w siatki: rezerwowi", szukaj: "ustawLod(p.g, 1); g.add(p.g);", zamien: "wypalKsztaltLod(p.g); wypalKsztaltBlisko(p.g); ustawLod(p.g, 1); g.add(p.g);" },
     { opis: "ławka hali i plaży: import", szukaj: "function sztabFP(d: DaneLawkiFP,", zamien: `import { krokObiektu } from ${JSON.stringify(DOBUDOWA)};\nfunction sztabFP(d: DaneLawkiFP,` },
     { opis: "ławka hali i plaży: sztab w kolejce pod kurtyną (dotąd ok. 20 osób jednym ciągiem)", szukaj: "    { const kr = sd ? x0 + ile * ROZ : x0 - ROZ,", zamien: "    krokObiektu(() => { const kr = sd ? x0 + ile * ROZ : x0 - ROZ," },
-    { opis: "ławka hali i plaży: sztab w kolejce, koniec", szukaj: "koniec: w(2), z: m.z }, lekka)) g.add(o); }", zamien: "koniec: w(2), z: m.z }, lekka)) g.add(o); });" },
+    { opis: "ławka hali i plaży: sztab w kolejce, koniec", szukaj: "koniec: w(2), z: m.z }, lekka, uzyte)) g.add(o); }", zamien: "koniec: w(2), z: m.z }, lekka, uzyte)) g.add(o); });" },
     { opis: "ławka hali i plaży: rezerwowi po jednym", szukaj: "    d.lawka[sd].slice(0, ile).forEach((id, i) => { try {", zamien: "    d.lawka[sd].slice(0, ile).forEach((id, i) => krokObiektu(() => { try {" },
     { opis: "ławka hali i plaży: rezerwowi po jednym, koniec", szukaj: 'catch (e) { console.warn("[ławka FP]", id, e); } });', zamien: 'catch (e) { console.warn("[ławka FP]", id, e); } }));' },
     { opis: "trener przy ławce hali: postać dostępna dla sceny", szukaj: "p.g.name = `sztab-fp-${rola}`;", zamien: "p.g.name = `sztab-fp-${rola}`; p.g.userData.postac = p; p.g.userData.sd = sd;" },
@@ -414,7 +414,6 @@ export const LATY = {
   ],
   "src/ui/three/podKoszulka3d.ts": [
     { opis: "zdjęcie koszulki: policzone wcześniej, w dniu wymiany tylko pokazane (p.g.userData.zdejmowanie)", szukaj: '  zaslonCzesci(p.rig, ["Koszulka", "LacznikRekawa", "KolnierzSzyi"], KLUCZ); for (const m of L) ko.parent.add(m); ustawLod(p.g, (p.g.userData.lodAkt as 0 | 1 | 2 | undefined) ?? 0); return true;', zamien: '  const pokaz = (): void => { if (!p.rig || !ko.parent) return; zaslonCzesci(p.rig, ["Koszulka", "LacznikRekawa", "KolnierzSzyi"], KLUCZ); for (const m of L) ko.parent.add(m); ustawLod(p.g, (p.g.userData.lodAkt as 0 | 1 | 2 | undefined) ?? 0); }, naPotem = p.g.userData.zdejmowanie as { siatki?: THREE.Object3D[]; pokaz?: () => void } | undefined; if (naPotem) { naPotem.siatki = L; naPotem.pokaz = pokaz; } else pokaz(); return true;' },
-    { opis: "tors w budowie osoby także wtedy, gdy jej kształt jest już wpisany w siatkę koszulki", szukaj: "const i = wz.morphTargetDictionary?.[k], w = i === undefined ? 0 : wz.morphTargetInfluences?.[i] ?? 0;", zamien: "const WK = wz.userData.wagiKsztaltu as { d?: Record<string, number>; w: number[] } | undefined, i = (WK?.d ?? wz.morphTargetDictionary)?.[k], w = i === undefined ? 0 : (WK?.w ?? wz.morphTargetInfluences)?.[i] ?? 0;" },
   ],
   "src/ui/three/twarzParametry.ts": [ // mimika wg mięśni twarzy (FACS): radość 6 + 12 (szczera także 7), złość 4 + 5 + 7 + 23, smutek 1 + 4 + 15; siła i charakter mimiki dalej z DNA osoby
     { opis: "mimika: uśmiech najwyżej o 1,25 raza mocniejszy z jednej strony, w szerokim mniej; w złości i smutku znika nawykowy uśmieszek", szukaj: "const a = st.asymetria * 0.35, nb = st.neutralBrwi,", zamien: "const a = st.asymetria * 0.35, aU = Math.max(-0.11, Math.min(0.11, a * (1 - 0.8 * Math.min(1, r)))), nuS = Math.max(0, st.neutralUsta) * (1 - Math.min(1, z + s)), nb = st.neutralBrwi," },
@@ -440,7 +439,6 @@ export const LATY = {
     { opis: "przebieg po pudle: najpierw wyraźna złość na siebie, potem wydech i rozczarowanie", szukaj: "    { t: 0.45, e: { zdziwienie: 0.4, zlosc: 0.7, smutek: 0.35, krzyk: 0.2, rumieniec: 0.3, bezPilki: true } },\n    { t: 1.1, e: { zlosc: 0.55, smutek: 0.5, rumieniec: 0.35, wydech: 0.2, bezPilki: true } },", zamien: "    { t: 0.45, e: { zdziwienie: 0.2, zlosc: 0.9, krzyk: 0.15, rumieniec: 0.35, bezPilki: true } },\n    { t: 1.1, e: { zlosc: 1, smutek: 0.1, rumieniec: 0.4, bezPilki: true } }," },
   ],
   "src/ui/three/lodKsztalt.ts": [
-    { opis: "waga kształtów osoby zostaje przy koszulce po wpisaniu ich w siatkę (tors i kamizelka po zdjęciu koszulki w budowie tej osoby)", szukaj: "m.morphTargetDictionary = {}; m.morphTargetInfluences = []; ile++;", zamien: 'if (cz === "Koszulka") m.userData.wagiKsztaltu = { d: m.morphTargetDictionary, w: [...wagi] }; m.morphTargetDictionary = {}; m.morphTargetInfluences = []; ile++;' },
     { opis: "kształt osoby w siatce: tylko niezerowe morfy", szukaj: "function wypalona(geo: THREE.BufferGeometry,", zamien: "const wypalona = wypalonaSzybko;\nfunction wypalonaDawna(geo: THREE.BufferGeometry," },
     { opis: "szybkie wczytanie: import", szukaj: 'import { ustawLod } from "./pilkarzModel";', zamien: `import { ustawLod } from "./pilkarzModel";\nimport { wypalonaSzybko } from ${JSON.stringify(SZYBKO)};` },
   ],
