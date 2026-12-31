@@ -309,7 +309,11 @@ ${noc?.realny ? `// pokrycie trybun (sesja 7): model kibica ma 1,5 m (skala atla
   vec3 skR = mix(vec3(1.05, 1.12, 1.05), vec3(1.03, 1.19, 1.03), wstal);
   transformed = vec3(transformed.x * skR.x, (transformed.y - pv) * skR.y + pv, transformed.z * skR.z); }` : ""}
 { // 2.2.0: pozy siedzących — trzynaście, los osoby zmienia się co ok. pół minuty
-  float sie = 1.0 - wstal, okS = 22.0 + 20.0 * fract(ind * 37.1), nS = uCzas / okS + fract(ind * 17.9) * 9.0, fS = fract(nS), lS = fract(sin(floor(nS) * 5.71 + ind * 83.0) * 237.3), eS = sie * smoothstep(0.0, 0.05, fS) * smoothstep(1.0, 0.95, fS), dl = step(4.9, aCzL.x), pr = (aCzL.x > 1.05 && aCzL.x < 1.2) ? smoothstep(0.1, 0.27, position.z) : 0.0 /* przedramię: 0 łokieć, 1 nadgarstek — z siatki, nie z wysokości */, rk = max(dl, pr), st1 = step(0.0, transformed.x * (fract(ind * 71.3) - 0.5));
+  float miejS = ind * 40.0, rzadS = 0.0;
+#ifdef USE_INSTANCING
+{ vec4 wpS = modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0); miejS = floor((abs(wpS.x) > abs(wpS.z) * 1.4 ? wpS.z : wpS.x) / 0.5 + 0.5); rzadS = floor(wpS.y / 0.38 + 0.5); }
+#endif
+  float sie = 1.0 - wstal, okS = 32.0, nS = uCzas / okS + fract(ind * 17.9), fS = fract(nS), lS = fract(floor(nS) * 0.2 + miejS * 0.382 + rzadS * 0.236 + 0.06 * fract(ind * 83.0)) /* sąsiad obok i rząd wyżej: zawsze inny układ rąk */, eS = sie * smoothstep(0.0, 0.05, fS) * smoothstep(1.0, 0.95, fS), dl = step(4.9, aCzL.x), pr = (aCzL.x > 1.05 && aCzL.x < 1.2) ? smoothstep(0.1, 0.27, position.z) : 0.0 /* przedramię: 0 łokieć, 1 nadgarstek — z siatki, nie z wysokości */, rk = max(dl, pr), st1 = step(0.0, transformed.x * (fract(ind * 71.3) - 0.5));
   float dz = 0.0, ob = 0.0, przP = 0.0, bk = transformed.x > 0.0 ? 1.0 : -1.0, ry = dl > 0.5 ? 1.0 : 1.0; float e1 = rk * eS;
   if (lS < 0.07) { /* dłoń przesuwana, nie zwężana: ściśnięta wyglądała jak rozcięcie bluzy */ transformed.x -= mix(transformed.x, bk * 0.155, dl) * 0.7 * e1; transformed.z += 0.05 * e1; } // splecione dłonie
   else if (lS < 0.17) { transformed.x -= mix(transformed.x, bk * 0.155, dl) * 0.66 * e1; transformed.y += 0.2 * e1; transformed.z += 0.06 * e1; dz = 0.06; } // telefon
@@ -321,7 +325,7 @@ ${noc?.realny ? `// pokrycie trybun (sesja 7): model kibica ma 1,5 m (skala atla
   else if (lS < 0.72) { transformed.x = mix(transformed.x, dl > 0.5 ? transformed.x - bk * 0.25 : transformed.x * 0.6, e1); transformed.y += 0.2 * e1 * ry; transformed.z += 0.05 * e1 * dl; dz = -0.05; } // ręce założone na piersi
   else if (lS < 0.78) { float r1 = e1 * st1; transformed.x -= mix(transformed.x, bk * 0.155, dl) * 0.35 * r1; transformed.y += 0.42 * r1 * ry; transformed.z += 0.26 * r1 * dl + 0.1 * r1; dz = 0.08; } // wskazuje na boisko
   else if (lS < 0.85) { float r1 = e1 * st1; transformed.x -= mix(transformed.x, bk * 0.155, dl) * 0.45 * r1; transformed.y += (0.24 + 0.16 * smoothstep(0.55, 0.9, sin(uCzas * 0.5 + ind * 50.0))) * r1 * ry; transformed.z += 0.06 * r1; } // napój: co chwilę podnosi do ust
-  else if (lS < 0.9) { transformed.x -= mix(transformed.x, bk * 0.155, dl) * 0.72 * e1; transformed.y += 0.42 * e1 * ry; transformed.z -= 0.02 * e1 * dl; dz = 0.12; } // dłonie przy ustach, nerwowo (ręce za głową rozciągały przedramię w patyk)
+  else if (lS < 0.9) { transformed.x -= mix(transformed.x, bk * 0.155, dl) * 0.2 * e1; transformed.y += 0.31 * e1 * ry; transformed.z -= 0.04 * e1 * dl; dz = 0.12; } // pochylony, dłonie po bokach pod brodą — twarz odsłonięta (ręce za głową rozciągały przedramię w patyk)
   else if (lS < 0.96) { float r1 = e1 * st1; transformed.x *= 1.0 + 0.06 * r1; transformed.y += 0.2 * r1 * ry; transformed.z += 0.02 * r1; dz = -0.06; } // ręka na własnym oparciu
   transformed.z += 0.055 * rk * eS * step(-0.02, transformed.z); // przedramiona przed luźną koszulką
   if (dl < 0.5 && aCzL.x > 0.9 && aCzL.x < 1.2 && (lS < 0.23 || (lS > 0.52 && lS < 0.72))) { float lkP = eS * smoothstep(0.42, 0.2, transformed.y) * smoothstep(0.12, 0.2, abs(transformed.x)); transformed.z += 0.13 * lkP; transformed.x += bk * 0.02 * lkP; } // łokieć idzie do przodu razem z dłonią — przedramię leży na brzuchu, nie w nim
@@ -410,7 +414,7 @@ else if (vCz < 2.5) c = (uLato > 0.5 && d4 < 0.7 && vLok.y < 0.02) ? skora : spo
 else if (vCz < 3.5) c = buty;
 else if (vCz < 4.5) { // głowa: włosy z tyłu i na czubku (albo czapka), twarz z przodu
   // 2.2.0: twarz, uszy, włosy i zarost z atlasu osób (twarzeTlumuDane: nasze modele, przód / bok / tył); rzut wybiera kierunek powierzchni głowy
-  float hv = vLok.y + 0.5, pz = elK > 0.5 ? smoothstep(0.02, 0.24, vLok.x + 0.1 * vNl.z) : smoothstep(0.12, 0.42, vNl.z) /* przód twarzy zawsze z rzutu przodu: na oczodołach i nosie grube trójkąty brały bok i malowały drugie oko (ciemne plamy) */, ty = smoothstep(0.35, 0.7, -vNl.z);
+  float hv = vLok.y + 0.5, pz = smoothstep(0.02, 0.24, vLok.x + 0.1 * vNl.z) /* przód twarzy zawsze z rzutu przodu: na oczodołach i nosie grube trójkąty brały bok i malowały drugie oko (ciemne plamy) */, ty = smoothstep(0.35, 0.7, -vNl.z);
   vec3 tP = twarzA(osA, 0.0, vec2(0.5 + vBok / 0.16, hv)), tB = twarzA(osA, 1.0, vec2(0.5 - vLok.x / 1.2, hv)), tT = twarzA(osA, 2.0, vec2(0.5 - vBok / 0.16, hv));
   vec3 tw = mix(mix(tB, tP, pz), tT, ty); { float ja = dot(tw, vec3(0.3, 0.6, 0.1)) / max(0.01, dot(skora, vec3(0.255, 0.5, 0.08))); if (ja < 1.0) tw *= pow(max(ja, 0.02), 0.14); } // rysy lekko mocniejsze; więcej robiło z cienia pod okiem siniaki
   c = tw * vec3(1.16, 1.2, 1.24) * (1.0 - 0.14 * smoothstep(0.1, -0.06, hv)); // cień pod żuchwą
