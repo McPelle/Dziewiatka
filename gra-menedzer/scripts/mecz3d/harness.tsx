@@ -57,7 +57,7 @@ if (hala) { const z = zrodloProbneFP(hala); (window as any).__mecz = { s };
 let paraK: [string, string] | null = null; if (q.get("kadra")) { const [ka, kb] = q.get("kadra")!.split("-"), id = q.get("ed") ?? "eleuro2028", d = q.get("data")?.slice(0, 10) ?? "2027-03-26", e = { id, def: id === "tow" ? "tow" : "test", nazwa: id === "tow" ? "Mecz towarzyski" : "Test", skrot: "", kat: "A", konf: "UEFA", rok: +(id.match(/\d{4}/)?.[0] ?? 2027), gosp: [], mecze: [], grupy: [] };
   const x = await (await import("../../src/ui/reprezentacje/swiat3d")).przygotujMeczSwiata3D(s, e as any, { d, a: ka, b: kb, f: q.get("faza") ?? "Grupa A" } as any, "A", d); if (typeof x === "string") throw new Error(x); s = x[0]; paraK = [x[1], x[2]]; }
 const liga = s.ligi[Math.max(0, +(q.get("poziom") ?? "1") - 1)]; // #poziom=4 — IV liga (murawa bez podgrzewania)
-const lech = Object.values(s.kluby).find((k: any) => k.nazwa === "Lech Poznań") as any;
+const lech = Object.values(s.kluby).find((k: any) => k.nazwa === (q.get("gosp") ?? "Lech Poznań")) as any; // #gosp=<nazwa> — inny gospodarz (stadion)
 // mecz dwóch drużyn AI (składy z autoSkładu silnika); „mój klub” z innej ligi — jak w laboratorium
 const gosp = (liga === s.ligi[0] ? lech?.id : undefined) ?? liga.kluby[0];
 s.mojKlub = paraK?.[0] ?? klubK ?? s.ligi[1].kluby[0];

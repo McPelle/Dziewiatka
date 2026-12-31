@@ -85,7 +85,7 @@ if (!BEZ) for (const sc of SCENY) {
 // ——— pomiar wydajności: 3 profile × (stadion Ekstraklasy z mini-miastem, IV liga, klasa B, ośrodek Ekstraklasy) + 3 wejścia/wyjścia ———
 if (POMIAR) {
   const PROF = arg("--profile", "desktop,iphone,android").split(",");
-  const CELE = [["E_Rakow_obiekty", STADIONY[1][1], "stadion"], ["IV_liga", STADIONY[4][1], "stadion"], ["klasaB", STADIONY[7][1], "stadion"], ["osr_Ekstraklasa", OSRODKI[4][1], "osrodek"]];
+  const CELE = arg("--klub") ? STADIONY.map((x) => [x[0], x[1], "stadion"]) : [["E_Rakow_obiekty", STADIONY[1][1], "stadion"], ["IV_liga", STADIONY[4][1], "stadion"], ["klasaB", STADIONY[7][1], "stadion"], ["osr_Ekstraklasa", OSRODKI[4][1], "osrodek"]];
   for (const prof of PROF) for (const [id, h, rodz] of CELE) {
     const { ctx, p } = await nowa(prof); const err = [];
     await p.addInitScript(licznikRysowania);

@@ -4,7 +4,7 @@ niezgodne wymiary: 505
 bez kierunku: 3
 otoczenie w innym układzie: 23
 bez obrysu trybun: 2220
-środek boiska przybliżony (do 12 m): 1136
+środek boiska przybliżony (do 12 m): 677
 bez boiska na mapie	AF Brzoza
 bez boiska na mapie	AKS II Strzegom
 bez boiska na mapie	AKS Strzegom
