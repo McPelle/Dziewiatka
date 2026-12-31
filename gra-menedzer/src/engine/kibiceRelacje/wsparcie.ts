@@ -34,7 +34,7 @@ const poNazwie = klubyPoNazwie;
 
 /** Relacja kibiców dwóch klubów (dane i zmiany w grze); para potwierdzona tylko kartami ekip liczy się jak układ. */
 export function relacjaKibicow(s: StanGry, a: Klub, b: Klub): TypRelacji | null { return relacjaKlubow(s, a.id, b.id)?.typ ?? (paryDodatkowe().has(`${druzynaKibicow(s, a).nazwa}\n${druzynaKibicow(s, b).nazwa}`) ? "uklad" : null); }
-/** Czy kibice klubu są przyjaciółmi drużyny: zgoda, układ, sympatia do klubu z większego miasta albo ta sama sympatia. Kosa wyklucza zawsze. */
+/** Czy kibice klubu są przyjaciółmi drużyny: zgoda, układ albo sympatia jednego klubu do drugiego. Kosa wyklucza zawsze. */
 export function przyjazny(s: StanGry, k: Klub, x: Klub): boolean {
   const r = relacjaKibicow(s, k, x); if (r) return r !== "kosa"; const a = druzynaKibicow(s, k), b = druzynaKibicow(s, x); if (a.id === b.id) return false;
   return patronKlubu(a.nazwa) === b.nazwa || patronKlubu(b.nazwa) === a.nazwa || !!jestPrzyjazn(s, a.id, b.id); }

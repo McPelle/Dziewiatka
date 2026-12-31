@@ -1,5 +1,6 @@
 import { DERBY_GEN, AFILIACJE_GEN, dolozPary, uzupelnij } from "./wojewodztwaGenDane";
-import { bezNiezgodnych, paraBezZrodla } from "./paryNiepotwierdzone";
+import { paraBezZrodla } from "./paryNiepotwierdzone";
+import { tylkoPotwierdzone } from "./sympatieLokalne";
 import { DERBY_SIECI, stosujAfiliacje, stosujNazwy, stosujPrzyjaznie } from "./kibiceSiec";
 // Mecze derbowe / podwyższonego ryzyka — pary zwaśnionych klubów (prawdziwe polskie derby).
 // Nazwy muszą dokładnie pasować do nazw klubów w danych (KLUBY_PRAWDZIWE / Małopolska).
@@ -703,4 +704,4 @@ export const PRZYJAZNIE_BAZA: readonly ParaDerbowa[] = PRZYJAZNIE.slice();
 stosujNazwy(DERBY);
 /** Derby przed dopisaniem derby z sieci — wejście dla scripts/kibice (bez sprzężenia zwrotnego). */
 export const DERBY_BAZA: readonly ParaDerbowa[] = DERBY.slice();
-dolozPary(DERBY, DERBY_SIECI); stosujPrzyjaznie(PRZYJAZNIE); stosujAfiliacje(AFILIACJE); bezNiezgodnych(AFILIACJE); for (let i = PRZYJAZNIE.length - 1; i >= 0; i--) if (paraBezZrodla(PRZYJAZNIE[i].a, PRZYJAZNIE[i].b)) PRZYJAZNIE.splice(i, 1); /* ZG3: pary bez źródła czekają w paryNiepotwierdzone.ts */ // derby i aktualność przyjaźni wg relacji z całego kraju (scripts/kibice)
+dolozPary(DERBY, DERBY_SIECI); stosujPrzyjaznie(PRZYJAZNIE); stosujAfiliacje(AFILIACJE); tylkoPotwierdzone(AFILIACJE); for (let i = PRZYJAZNIE.length - 1; i >= 0; i--) if (paraBezZrodla(PRZYJAZNIE[i].a, PRZYJAZNIE[i].b)) PRZYJAZNIE.splice(i, 1); /* ZG3: pary bez źródła czekają w paryNiepotwierdzone.ts */ // derby i aktualność przyjaźni wg relacji z całego kraju (scripts/kibice)

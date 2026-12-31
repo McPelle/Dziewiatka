@@ -306,39 +306,3 @@ const bez = new Set(PARY_SPRAWDZANE.filter((p) => !p[2]).flatMap(([a, b]) => [`$
 export const paraBezZrodla = (a: string, b: string): boolean => bez.has(`${a}\n${b}`);
 /** Pary potwierdzone poza siecią relacji. */
 export const PARY_ZE_ZRODLEM: readonly (readonly [string, string])[] = PARY_SPRAWDZANE.filter((p) => p[2]).map(([a, b]) => [a, b] as const);
-/** Lokalna sympatia (klub → większy klub), której przeczy mapa kibicowska (data/mapaKibicow.ts): gra jej nie używa. Zgoda albo układ ze źródłem między tymi klubami działa dalej. */
-export const SYMPATIE_NIEZGODNE: Readonly<Record<string, string>> = {
-  "Chojniczanka II Chojnice": "Lechia Gdańsk",
-  "Chojniczanka III Chojnice": "Lechia Gdańsk",
-  "Sandecja Nowy Sącz": "Cracovia",
-  "Tarnovia Tarnów": "Cracovia",
-  "Unia Tarnów": "Wisła Kraków",
-  "Gwardia Koszalin": "Arka Gdynia",
-  "Moszczanka Moszczenica": "Glinik Gorlice",
-  "Fiorentina Nakło": "Odra Opole",
-  "Orzeł Mysłakowice": "Śląsk Wrocław",
-  "Unia Kalety": "Ruch Chorzów",
-  "UKS Sławków": "Zagłębie Sosnowiec",
-  "Granica Bogatynia": "Nysa Zgorzelec",
-  "Orzeł Lubawka": "Górnik Wałbrzych",
-  "Sośnica Gliwice": "Górnik Zabrze",
-  "Start Miastko": "Lechia Gdańsk",
-  "ŁTS Łabędy": "Górnik Zabrze",
-  "Jeziorak Iława": "Lechia Gdańsk",
-  "Cresovia Siemiatycze": "Jagiellonia Białystok",
-  "Bałtyk Gostyń": "Pogoń Szczecin",
-  "Orzeł Wałcz": "Lech Poznań",
-  "Lech Czaplinek": "Wielim Szczecinek",
-  "Olimpia Osowa": "Arka Gdynia",
-  "Kolejarz Chojnice": "Lechia Gdańsk",
-  "Kolejarz II Chojnice": "Lechia Gdańsk",
-  "Notecianka Pakość": "Lech Poznań",
-  "Kujawiak Kowal": "Włocłavia Włocławek",
-  "Rega Trzebiatów": "Kotwica Kołobrzeg",
-  "Sokół Karlino": "Kotwica Kołobrzeg",
-  "Gwardia II Koszalin": "Arka Gdynia",
-  "Unia II Tarnów": "Wisła Kraków",
-  "Naprzód Jędrzejów": "Korona Kielce",
-};
-/** Usuwa z tabeli obozów wpisy sprzeczne z mapą. */
-export function bezNiezgodnych(rec: Record<string, string>): void { for (const [k, p] of Object.entries(SYMPATIE_NIEZGODNE)) if (rec[k] === p) delete rec[k]; }

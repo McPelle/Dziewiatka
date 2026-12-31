@@ -101,7 +101,7 @@ Chrobry Głogów, Puszcza Niepołomice, Pogoń Grodzisk Mazowiecki, Pogoń Siedl
 
 ## ZG3 — zgody i kosy na każdym meczu
 - Jedno źródło: `src/engine/kibiceRelacje/wsparcie.ts` (`wsparcieMeczu`). Test pilnuje, by inny plik nie czytał relacji wprost z danych.
-- 296 par z listy meczów przyjaźni i obozów nie ma źródła (`docs/PARY_BEZ_ZRODLA.md`): gra ich nie używa. 31 lokalnych sympatii sprzecznych z mapą wyłączono, 156 mapa ani nie potwierdza, ani nie wyklucza.
+- 296 par z listy meczów przyjaźni i obozów nie ma źródła (`docs/PARY_BEZ_ZRODLA.md`): gra ich nie używa. Lokalne sympatie działają tylko, gdy zgadzają się z mapą kibicowską: 29 sprzecznych i 159 bez wiersza na mapie jest wyłączonych.
 - MODEL: zgoda, która ma kosę z rywalem, przyjeżdża zawsze (najmniej 2 osoby); układ i lokalna sympatia — zależnie od odległości i losu meczu.
 - Mecze w hali i na plaży: bez delegacji (brak źródła).
 - Zagraniczni przyjaciele przyjeżdżają (`src/data/ekipyZagraniczne.ts`); częstość znana tylko dla jednej pary, dla dalszych MODEL. Barwy VSS Košice nieznalezione (płótno białe z czarnym napisem), barwy Sopronu z jednego źródła.
