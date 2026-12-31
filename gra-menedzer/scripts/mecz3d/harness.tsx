@@ -58,6 +58,7 @@ const rywal = Object.values(s.kluby).find((k: any) => k.nazwa === (q.get("rywal"
 const para = paraK ?? (gosp === lech?.id && rywal && rywal.id !== gosp ? [gosp, rywal.id] : null) ?? liga.terminarz.flat().find(([d, g]: [string, string]) => d === gosp && g !== PAUZA) ?? liga.terminarz[0][0];
 const m = rozpocznijMeczNaZywo(s, para[0], para[1]);
 if (q.get("graffiti")) m.graffitiSektora = q.get("graffiti")!; // PK35: napis na ścianie sektora gości
+if (q.get("maskotka")) s.kluby[m.dom.klubId].tozsamosc = { ...(s.kluby[m.dom.klubId].tozsamosc ?? {}), maskotka: q.get("maskotka") };
 if (q.get("polewaczka")) m.bezp = { ryzyko: 0, derby: false, widzowie: +(q.get("widzowie") ?? "3000"), poziom: +(q.get("poziom") ?? "1"), polewaczka: true }; // mecz podwyższonego ryzyka bez derbów (kosa)
 const do_ = +(q.get("minuta") ?? "0"); while (m.min < do_ && !m.koniec) krokMinuty(s, m);
 const ster = m.dom.naBoisku.find((id: string) => s.zawodnicy[id]?.poz === "N") ?? m.dom.naBoisku[9];
