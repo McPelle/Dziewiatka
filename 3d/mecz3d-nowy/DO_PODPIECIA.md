@@ -1,0 +1,197 @@
+# Co podpiąć w grze (`src/`), żeby nowy silnik meczu działał wszędzie
+
+Pliki w `src/` nie są tu zmieniane. Wszystko poniżej jest już sprawdzone: przy budowaniu strony (`narzedzia/buduj.mjs`)
+te same zmiany nakłada `podlaczenie/laty.mjs`. Każda łatka ma tam dokładny fragment „przed → po”, więc przeniesienie do gry
+to wklejenie tych fragmentów. Gdy źródło się zmieni, budowanie zatrzyma się z nazwą łatki, która już nie pasuje.
+
+## 1. Pliki do przeniesienia
+
+| Skąd | Dokąd (propozycja) |
+|---|---|
+| `silnik/gra/*.ts`, `silnik/odgrywaczGra.ts` | `src/ui/mecz3d/silnik2/` |
+| `podlaczenie/hakBoiska.ts` | `src/engine/hakBoiska.ts` |
+| `podlaczenie/most2.ts` | treść do `src/ui/mecz3d/most.ts` (punkt 3) |
+
+Silnik bierze z gry gotowe rzeczy i niczego nie dubluje: `rdzen/pilka.ts`, `rdzen/ciala.ts`, `rdzen/stale.ts`,
+`engine/umiejetnosci`, `engine/aiSedziow3d`.
+
+## 2. `src/engine/meczNaZywo.ts`: akcję minuty daje boisko
+
+Zegar, doliczony czas, trenerzy, zmiany, urazy, kibice i komentarz zostają bez zmian. Gdy boisko 3D jest podłączone:
+
+- `krokMinuty` czeka, aż minuta na boisku się skończy; gol i czerwona kartka zapisują się od razu;
+- gole, strzały, faule, kartki, rożne, spalone i posiadanie pochodzą z boiska, a losowe wersje są wtedy wyłączone;
+- wynik strzału w serii rzutów karnych pochodzi z boiska;
+- `dograjDoKonca` odłącza boisko (dogranie liczy sam silnik minutowy);
+- po 4 s bez klatki (widok 2D, zamknięta scena) minuty znowu liczy silnik minutowy.
+
+## 3. `src/ui/mecz3d/most.ts`: jeden warunek
+
+`odgrywaczMeczu` zwraca `OdgrywaczGra` zamiast `Odgrywacz`, chyba że: powtórka z zapisu, hala lub plaża, albo wyłączone
+ustawienie „nowy silnik”. `kluczMinuty` dostaje numer zapisu z boiska (`nrBoiska`).
+
+## 4. `src/ui/mecz3d/MeczGrany3D.tsx`
+
+- powtórki akcji z zapisu dalej odtwarza dotychczasowy odgrywacz;
+- znacznik idzie za zawodnikiem wybranym przez silnik, przycisk ZMIANA woła silnik;
+- przyciski kopnięcia są zawsze czynne (gracz decyduje sam, nie czeka na moment decyzji);
+- klip animacji ustawia się na chwili kontaktu z piłką podanej przez silnik (`akcjaObrazu`).
+
+### Ruch postaci: rzeczy, które warto przenieść także do obecnego meczu
+
+Wszystko jest w `silnik/obraz/cialo3d.ts` (jedna funkcja `ruchZSilnika`) i w łatkach tego pliku. Znalezione przy pomiarach:
+
+- **Chwila kontaktu w klipach była o 0,05–0,10 s za wczesna.** Przy strzale piłka ruszała, gdy stopa była jeszcze 35 cm za
+  miednicą; przy podaniu 9 cm przed nią, a piłka leżała pół metra dalej. Zmierzone wartości: tabela `KONTAKT_STOPY`.
+- **Stopa sięga do piłki** (IK nogi: biodro, kolano, kostka) przy prowadzeniu, przyjęciu, podaniu, strzale i odbiorze.
+- **Scena meczu nie włączała** wzroku na piłkę (`rig.patrz`), blokady stóp (`rig.stopyIK`) i zmęczenia (`rig.zmeczenie`), choć
+  model postaci to umie.
+- **Poza liczyła się w środku rysowania klatki**, więc ciało było o klatkę spóźnione, a włosy i dodatki nie (migały przy szybkim
+  ruchu głowy). Teraz liczy się przed rysowaniem (`policzPoze`).
+- **Klip `upadekFaul` kończy się ze stopami metr nad ziemią**, a poza „leży” nigdy sama się nie kończyła: faulowany zostawał na
+  murawie do następnej akcji. Teraz po uderzeniu o murawę wchodzi `wstawanieBrzuch`.
+- **Powtórki gola** trzymały tylko położenie i obrót: bez kopnięcia, parady i upadku, a w zwolnieniu powtarzały te same klatki.
+  Teraz jest zapis ruchu (`silnik/obraz/zapisRuchu.ts`, ok. 1,5 MB) i klatki pośrednie.
+- Sztuczne przesuwanie piłki przy nodze (`oslonaPilki`) jest wyłączone, bo robi to silnik.
+
+### Powtórki i scenki w przerwach w grze
+
+| Plik | Co robi |
+|---|---|
+| `silnik/obraz/widokSedziego.ts` | ujęcie z kamery na głowie sędziego w powtórce gola (tylko przy pełnej realizacji TV: `oprawaRozgrywek(...).realizacja === "tv"`) i zapis biegu sędziów |
+| `silnik/obraz/powtorki.ts` | krótkie powtórki (obrona, pudło, słupek, faul, spalony z linią), licznik km/h, wybór kamery przed bramką |
+| `silnik/przerwy.ts` | kartka z bliska i rozmowa kapitana z sędzią, zmiana przy linii (tablica, wskazówki trenera, uścisk ze schodzącym, owacja dla bohatera, debiut), kontuzja i uraz głowy, przerwa na nawodnienie, cieszynka przy ławce, zejście do szatni z trenerem, sceny po meczu (podziękowanie, koszulki, zawodnik meczu, piłka za hat-trick, ukłon pod trybuną, uścisk trenerów), minuta ciszy i szpaler dla mistrza |
+| `silnik/obraz/pomocMedyczna.ts` | lekarz i fizjoterapeuta na murawie (osoby i ubiór ze sztabu klubu) |
+| `silnik/obraz/podpowiedzi.ts` | celownik w bramce, wybór strony bramkarza przy karnym, podpisy scenek |
+| `silnik/ludzie.ts` | kto stoi przy boisku i co robi: trenerzy (gesty zależne od gry), rezerwowi na ławce i na rozgrzewce (ilu — zależy od wyniku), podający piłki; tempo wznowień zależne od wyniku |
+| `silnik/obraz/ludzie3d.ts` | rysowanie tych osób: postać powstaje co kilka klatek, ławkę liczy się tylko w ujęciach, które ją pokazują, dalekie pozy co 2–3 klatki; piłki podających, bidony i koszulki to siatki instancjonowane |
+| `silnik/obraz/Okienka.tsx` | małe okienka w prawym górnym rogu: porównanie dwóch zawodników przed karnym, wolnym i rożnym oraz zmiana taktyki rywala |
+| `silnik/obraz/cialo3d.ts`: `dlonie` | ręka do dowolnego punktu (uścisk, objęcie, dłoń na ramieniu, bidon przy ustach, piłka pod pachą) |
+| `silnik/obraz/klipy.ts` | gol i groźna akcja zapisują się jako krótki klip ruchu; `OdtwarzaczKlipu` podaje go scenie powtórki, więc „Powtórka gola” i skrót pokazują prawdziwą akcję. Numer klipu niesie punkt toru w `m.skroty[].sek` (pole `klip`). Klipy żyją tak długo jak mecz w pamięci (najwyżej 12, razem ok. 7 MB); po wczytaniu zapisu gry powtórka rysuje się po staremu |
+
+Gra stoi w czasie powtórki i scenki, a dotknięcie ekranu ją pomija. Zmiana z silnika minutowego czeka na najbliższą przerwę w grze
+(najwyżej 15 s), bo w piłce zmiennik wchodzi dopiero po zejściu kolegi. Po ostatniej minucie połowy scena czeka ok. 5 s na zejście
+zawodników, zanim poprosi o następną minutę (`gotowa`).
+
+**Belka „strzały” w oprawie** (`transmisja/most3d.tsx`) liczyła obronę bramkarzowi, a nie strzelcowi, gdy zdarzenie `obrona` nie miało
+pola `ofiara`. Nowy silnik podaje strzelca w `ofiara`; w starym odgrywaczu warto zrobić to samo.
+
+### Hala i plaża
+
+Ten sam silnik gra 5 na 5: `silnik/gra/mala.ts` (ustawienie, krycie, decyzje, stałe fragmenty, przepisy FIFA), wymiary bierze z `ustawDyscypline`. Podpięcie to jedna linia w `MeczGrany3D.tsx`: `odgrywaczFP(HALA.h.zrodlo, …)` → `odgrywaczHali(HALA, …)` (`podlaczenie/most2.ts`).
+
+- Mecz oglądany jest już rozegrany w lidze, więc wynik i strzelcy są z ligi: `Gra.scen` mówi, ile goli i czyich ma paść w danej minucie, reszta gry toczy się swobodnie. Próba `test-silnika.mjs 14 --hala=futsal` (i `plaza`): 28 meczów, 28 zgodnych wyników.
+- Bez `scen` silnik gra o wynik sam (`--mala=futsal|plaza`) — to wersja do meczu granego palcem. Brakuje do niej zapisu wyniku do ligi hali.
+- Ławki, rozgrzewka i podający piłki są na razie tylko na stadionie (`Ludzie` działa dla 11 na 11).
+
+### Postacie z daleka (błąd także w wydanej grze)
+
+`src/ui/three/pilkarzModel.ts`: w pętli kolorów planu średniego i dalekiego reszta warunku wpadła do komentarza (`// przedramię długiego rękawa… else if (n === 2 …) … else c.setRGB(1, 1, 1);`).
+Skutek: z kamery TV zawodnik z długim rękawem ma dłonie w kolorze rękawa, a trener, steward i każda osoba w spodniach — ciemną twarz. Wystarczy zamienić `// …` na `/* … */`.
+
+`silnik/obraz/lodPoprawki.ts` (trzy funkcje, wołane w tej samej pętli) usuwa resztę „kanciastości” z daleka:
+
+| Funkcja | Co robi |
+|---|---|
+| `normalneLod` | kierunki powierzchni liczone od nowa — bez ostrych jasnych i ciemnych klinów na nogach i koszulce |
+| `skoraBezUkrytej` | skóra schowana pod getrem, spodenkami, koszulką i włosami nie jest rysowana — nie przebija |
+| `rekawLod` | długi rękaw bez bufki na ramieniu |
+
+W `twarzModelu.ts` (`kolorujLod`) skóra między kartami włosów dostaje kolor włosów. Zrzuty: `docs/zrzuty/mecz3d-silnik2/postacie-z-daleka-przed-po.jpg`, `kamera-tv-postacie-przed-po.jpg`.
+
+### Ludzie przy boisku: prawdziwe postacie zamiast pionków
+
+`silnik/obraz/pieczone.ts`: postać z naszego generatora staje w swojej pozie i raz zapisuje się do zwykłej siatki (bez szkieletu, bez liczenia pozy co klatkę; 2–3 wywołania rysowania na osobę w kadrze, poza kadrem 0).
+Zastępuje `sylwetkiOsob` w `three/otoczenieNowejSceny/ludzie.ts` (to samo API): stewardzi, policja, ratownicy, fotoreporterzy, operatorzy, ławki i sztab, także w lekkim profilu. Osoby, które prowadzi silnik (trenerzy, rezerwowi z bliska, rozgrzewka, podający), nie powstają drugi raz.
+`silnik/obraz/obsadaHali.ts`: to samo w hali i na plaży (ławki, trenerzy, stolik sędziowski, porządkowi, fotoreporterzy, ratownik, podający).
+Każda osoba jest inna (własne DNA, twarz, budowa, poza): 11 na 11 ok. 90 osób, hala 28. Osoby do upieczenia budują się w lekkiej wersji (`__pieczeLekko`). Koszt startu sceny (komputer testowy bez karty graficznej): ok. 5 s na 92 osoby, w krokach za kurtyną. Na telefonie niezmierzone.
+
+### Ruch stroju, pot i brud
+
+`silnik/obraz/ruchStroju.ts`; łatki: `three/pilkarzModel.ts`, `three/zasoby/tkaniny.ts`, `mecz3d/ubiorPostaci.ts`.
+
+| Co | Jak działa |
+|---|---|
+| Bezwładność | dół koszulki, brzeg rękawa i nogawki zostają w tyle przy starcie i dolatują przy hamowaniu (sprężyna na postać, 3 wektory uniformów); materiał nie wchodzi w ciało |
+| Fałdy | ukośne przy skręcie tułowia, poziome w pasie przy schyleniu i uniesionym kolanie |
+| Podciąganie | uniesione ręce podnoszą dół koszulki (do 5 cm) |
+| Mokry strój | cięższy: mniejsza amplituda |
+| Plan średni i daleki | to samo na scalonej siatce, więc ruch widać także z kamery TV |
+
+Silnik podaje stan stroju każdej osoby: `odgrywacz.stroj(id)` → `{ pot, brud, slady, rodzaj }`. Pot rośnie z jej własnego dystansu i zmęczenia. Ślad powstaje w chwili kontaktu z podłożem: wślizg (udo, pośladek, łydka), upadek (przód albo bok), parada (bark, biodro, rękaw); `rodzaj`: trawa, błoto (deszcz, niskie ligi) albo piasek (plaża). `nrSladow` rośnie z każdym nowym śladem.
+Do 6 śladów na osobę, pozycje w układzie modelu spoczynkowego (x > 0 — lewa strona ciała). Shader rysuje je na koszulce, spodenkach i getrach (tylko pełna grafika; w lekkim profilu tkanin nie ma).
+
+### Schodkowy cień dachu na murawie (także w wydanej grze)
+
+`src/ui/three/trybuny3d.ts`: trybuny głębsze niż 20 m mają przednią krawędź dachu cofniętą o 2 m, a dach narożnika zawsze
+o 0,2 m. W rogu powstawały ząbki, a na boisku schodkowy cień. Jedna wspólna wartość to naprawia.
+
+### Dwa palce naraz (błąd także w wydanej grze)
+
+`src/ui/mecz3d/hud/Sterowanie.tsx`: gałka i przyciski używają systemu „responder” React Native, który obsługuje jeden element
+naraz. Kto trzyma gałkę, ten nie może jednocześnie podać ani strzelić. Poprawka: `podlaczenie/wieloDotyk.ts` (zdarzenia
+wskaźnika dla każdego palca osobno), wygląd bez zmian. Test: `narzedzia/palec.mjs`.
+
+### Pełne trybuny
+
+`src/ui/jakosc4k/profil.ts`: lekki profil rysował 9000 kibiców na cały stadion, więc komplet wyglądał jak połowa. Teraz do
+24 000 (lekki) i 48 000 (wysoki). Jeden kibic to 2 trójkąty i ok. 116 B, ruch liczy karta graficzna.
+
+### Pamięć: zapis polskich liter w zbudowanym kodzie (−61 MB)
+
+Przeglądarka trzyma kod strony w pamięci po 1 bajcie na znak tylko wtedy, gdy plik nie ma ani jednego znaku spoza Latin-1.
+Jedno „ł” podwaja cały plik, a nasze pliki mają w środku modele i herby. Po zapisaniu tych znaków jako `\uXXXX`
+(`narzedzia/buduj.mjs`: `charset: "ascii"` i zamiana w szablonach) prywatna pamięć procesu na scenie meczu spadła
+z 572 do 511 MB (dwa pomiary na wersję, te same warunki). Warto zrobić to samo w budowaniu wydanej gry.
+
+Pamięć JS po wymuszonym sprzątaniu stoi w miejscu przez cały mecz (143 → 145 MB), więc wzrost widoczny w zwykłym pomiarze
+to śmieci czekające na sprzątanie, a nie wyciek. Bufory rosną o ok. 26 MB przy 10 zmianach (postacie nowych zawodników).
+Pomiar: `narzedzia/pamiec.mjs`.
+
+## 5. Ustawienia gry
+
+`ustawieniaGry` w `most2.ts`: `minuty` (prawdziwe minuty na połowę, teraz 3), `poziom` rywala (0–3), `nowySilnik`.
+Potrzebny wybór w ustawieniach meczu.
+
+## 6. `src/ui/NowyMecz3D.tsx`: wiadomości `dz3d:*`
+
+Żadne pole nie znika i nie zmienia znaczenia. Do wiadomości `dz3d:mecz` potrzebne są dwa nowe, nieobowiązkowe pola:
+
+- `stan`: zapis gry (`StanGry`), żeby strona meczu miała prawdziwe kluby, składy i umiejętności;
+- `mecz`: trwający `MeczLive` (kariera, puchar, dogrywka).
+
+Jeśli mecz działa wewnątrz aplikacji (punkty 1–4), osobna strona i te pola nie są potrzebne.
+
+## 7. Do decyzji użytkownika
+
+Zbudowana strona ma około 190 MB (kod 81 MB, zasoby 111 MB), więc nie trafia do repo. Trzeba wskazać miejsce na paczkę
+albo użyć silnika wewnątrz aplikacji, gdzie te same zasoby już są.
+
+## Numer i nazwisko w tkaninie (zmiana w `src/`, osobny commit)
+`src/ui/three/nadrukKoszulki.ts` + kilka linii w `pilkarzModel.ts` (`materialStroju`, `wzorStrojuLod`, `stworzModel`), `renderer/portyPostaci.ts` (WebGPU), `Mecz3D.tsx`, `mecz3d/MeczGrany3D.tsx`, `mecz3d/ubiorPostaci.ts`, `wzorStroju.ts`.
+Dawna płaska kartka 0,3 × 0,3 m przypięta do kręgosłupa zniknęła. Numer rysuje materiał koszulki, więc leży na tkaninie w każdej pozie i na każdym poziomie szczegółu, bez dodatkowego wywołania rysowania.
+- Wymiary: cyfry 25 cm, nazwisko 5,5 cm nad numerem, odstęp 4 cm, numer na prawej nogawce 11 cm, numer z przodu tam, gdzie wymaga go regulamin (`naszywki.numerPrzod`).
+- Projekt drużyny może podać `napisy` (kolor, obwódka, numer z przodu): `napisyProjektu(projekt)`. Gdy projekt ma już własny numer (`dataset.numer`), nadruk się wyłącza.
+- Do uzgodnienia: ekran stroju 360° rysuje numer o wysokości ok. 14 cm (`wzorStroju.ts`, `napis(tyl, p.numer, …, 0.2, …)`) — przepisy mówią 25–35 cm.
+
+## Pasek siły i adresat zagrania
+- `akcjaGracza(a, sila)` bez zmian; siła 0..1 to 0,9 s przytrzymania. Strzał 60–110 km/h i coraz wyżej (powyżej 0,9 często nad bramkę, poniżej 0,3 techniczny po ziemi), podanie i prostopadłe: dalej i mocniej, dośrodkowanie: bliższy słupek → środek → dalszy słupek, górna: zasięg.
+- `od.celZagrania(akcja, sila)` → `{ id, x, z, typ } | null` — do kogo albo gdzie poleci piłka, gdy gracz puści przycisk teraz (układ sceny, metry). Tylko odczyt; można wołać co klatkę podczas ładowania paska.
+- Gałka: od połowy wychylenia pełny sprint, niżej tempo jak w `tempoZGalki` z hudu.
+
+## Kontakt z podłożem (żywa nawierzchnia, brud)
+`silnik/obraz/kontaktyPodloza.ts`, w przeglądarce `window.__kontaktyPodloza`. Czyta gotową pozę, więc ślad jest dokładnie pod butem — na żywo i w powtórce, w trzech dyscyplinach. Nie wpływa na grę ani losowość i nie tworzy obiektów w trakcie meczu.
+```ts
+let nr = K.licznik;                       // raz, na starcie
+nr = K.nowe(nr, (k) => slad(k));          // co klatkę: nowe dotknięcia i oderwania
+// k: { kto, czesc: "stopa"|"kolano"|"biodro"|"plecy"|"bark"|"dlon"|"glowa"|"pilka", strona, faza: "dotyk"|"oderwanie",
+//      x, z, kx, kz (kierunek ruchu), kat (obrót buta), sila 0..1, poslizg [m/s], trwal [s], droga [m] }
+K.stopy, K.ileStop                        // stopy stojące teraz: x, z, obrót, nacisk — Float32Array gotowa na uniform
+K.pilka, K.toczy                          // tocząca się piłka: x, z, vx, vz
+K.nawierzchnia                            // trawa | trawaMokra | bloto | snieg | piasek | parkiet
+K.zabrudz = (osoba, czesc, strona, rodzaj, sila) => …   // odbiorca brudu: raz przy każdym dotknięciu ciałem
+```
+Pomiar: `node narzedzia/kontakty.mjs [--tylko=hala --hash=dysc=plaza]`.
+
+## Rozmiar piłki
+Z bliska i w powtórkach dokładnie z Przepisu 2 dyscypliny (`rdzen/stale.PILKA`), w szerokim planie najwyżej 1,6 raza większa. Powiększenie zależy tylko od oddalenia, więc piłka halowa zawsze jest mniejsza (63 : 69). Piłka w dłoniach podającego ma zawsze prawdziwy rozmiar, dłonie leżą na jej powierzchni.

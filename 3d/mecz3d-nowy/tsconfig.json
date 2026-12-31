@@ -1,0 +1,5 @@
+{
+  "extends": "../../tsconfig.json",
+  "include": ["silnik/**/*.ts", "podlaczenie/**/*.ts", "narzedzia/**/*.ts"],
+  "exclude": []
+}
