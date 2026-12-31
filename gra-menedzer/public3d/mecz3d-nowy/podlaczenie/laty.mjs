@@ -408,10 +408,6 @@ export const LATY = {
   "src/ui/komentarz3d/komentator.ts": [ // „Taktyczna gra w środku pola. Spokojnie.” w trakcie serii rzutów karnych
     { opis: "komentarz: w serii karnych bez zdań na ciszę w grze", szukaj: "    if (t - this.ostT < 20000 || t - this.ruszyl < 12000) return;", zamien: "    if (t - this.ostT < 20000 || t - this.ruszyl < 12000 || (globalThis as unknown as { __boisko?: { g?: { seria?: unknown } } }).__boisko?.g?.seria) return;" },
   ],
-  "src/ui/mecz3d/rekwizytySedziow.ts": [ // także w wydanej grze: napis „10 ↑  5 ↓” był szerszy niż ekran tablicy i ucinało numer oraz strzałkę
-    { opis: "tablica zmian: dwie duże liczby, czerwona schodzi, zielona wchodzi", szukaj: "const [a, b] = tekst.split(/[\\/↔-]/).map((s) => s.trim());", zamien: "const zmN = /^(\\S+)\\s*↑\\s*(\\S*)\\s*↓/.exec(tekst), [a, b] = zmN ? [zmN[2] || \"–\", zmN[1]] : tekst.split(/[\\/↔-]/).map((s) => s.trim());" },
-    { opis: "tablica zmian: krój cyfr", szukaj: 'x.font = "bold 72px monospace";', zamien: 'x.font = zmN ? "bold 104px Arial, sans-serif" : "bold 72px monospace";' },
-  ],
   "src/ui/three/koszulkaWRece.ts": [ // zbliżenie podania koszulki: fałdy z rzadkiej siatki (punkt co 2–3 cm) były kanciaste
     { opis: "koszulka po meczu przyjmuje cienie jak ta na boisku", ile: 2, szukaj: "m.castShadow = zr.castShadow;", zamien: "m.castShadow = zr.castShadow; m.receiveShadow = zr.receiveShadow;" },
     { opis: "koszulka rywala na sobie przyjmuje cienie", szukaj: "m.castShadow = od.castShadow;", zamien: "m.castShadow = od.castShadow; m.receiveShadow = od.receiveShadow;" },
