@@ -261,6 +261,12 @@ function mankiety(p: Postac): void {
 
 type Gest = [[number, number, number], [number, number, number]]; // kierunek ramienia i przedramienia (układ osoby: x bok, y góra, z przód)
 /** Pozy siedzących modelu z najbliższego planu — każdy wariant osoby inną (null = z klipu: słucha / ręce skrzyżowane). */
+/** 2.4.0: jak widz z bliska dopinguje — każdy wariant inaczej (dotąd wszyscy dwie pięści w górze): obie ręce, jedna pięść, klaskanie przed piersią, ręce szeroko,
+ *  wskazanie na boisko, dłonie przy ustach, telefon nagrywający oprawę, jedna otwarta dłoń. Udziały: MODEL. */
+const UNIESIONE: ({ p?: Gest; l?: Gest } | null)[] = [
+  null, { p: [[-0.3, 0.92, 0.22], [0.06, 1, 0.12]], l: [[0.16, -0.95, 0.12], [-0.05, -0.75, 0.6]] }, { p: [[-0.35, -0.6, 0.62], [0.62, 0.4, 0.66]], l: [[0.35, -0.6, 0.62], [-0.62, 0.4, 0.66]] }, { p: [[-0.78, 0.5, 0.28], [-0.32, 0.92, 0.2]], l: [[0.78, 0.5, 0.28], [0.32, 0.92, 0.2]] },
+  { p: [[-0.15, -0.95, 0.15], [0.1, -0.7, 0.65]], l: [[0.22, 0.3, 0.92], [0.02, 0.38, 0.92]] }, { p: [[-0.55, -0.35, 0.72], [0.55, 0.82, 0.05]], l: [[0.55, -0.35, 0.72], [-0.55, 0.82, 0.05]] }, { p: [[-0.28, -0.35, 0.86], [0.18, 0.85, 0.42]], l: [[0.15, -0.95, 0.15], [-0.1, -0.6, 0.75]] }, { p: [[-0.2, -0.93, 0.2], [0.1, -0.55, 0.8]], l: [[0.42, 0.82, 0.3], [0.2, 0.96, 0.15]] },
+];
 const SIEDZACE: ({ p?: Gest; l?: Gest; tul?: number; rekwizyt?: "telefon" | "kubek" } | null)[] = [
   { p: [[-0.2, -0.85, 0.45], [0.3, 0.3, 0.95]], l: [[0.3, -0.9, 0.35], [-0.05, -0.25, 1]], tul: 0.1, rekwizyt: "telefon" } /* telefon w jednej ręce, druga na udzie */,
   { p: [[-0.2, -0.6, 0.85], [0.2, 0.95, 0.15]], l: [[0.2, -0.65, 0.8], [-0.5, -0.1, 0.8]], tul: 0.26 } /* łokieć na kolanie, broda na dłoni */,
@@ -409,7 +415,7 @@ export function zapiszOsobe(p: Postac, nr: number, /** proporcje widza: o ile wi
   if (zap.wzor) { const sr = (nrP: number) => { let w = 0, r = 0, n = 0; for (const x of zap) if (x.czesc === "Koszulka") { const P = x.z.geo.getAttribute("position"), d = x.z.poza0(nrP); for (let i = 0; i < P.count; i++) if (Math.abs(P.getX(i)) < 0.17 && P.getY(i) > 1.0 && P.getY(i) < 1.42) { r += P.getY(i); w += P.getY(i) + d[i * 3 + 1]; n++; } } return n ? w / n - (r / n) * k : 0; }; zap.wzor.x = sr(0); zap.wzor.y = sr(1); } // wzór koszulki na wysokości z kroju
   { const mia = (n: string, y0: number, y1: number) => { let s = 0; for (const x of zap) if (x.czesc === n) { const P = x.z.geo.getAttribute("position"), d = x.z.ostatniaPoza; for (let i = 0; i < P.count; i++) if (P.getY(i) > y0 && P.getY(i) < y1) s = Math.max(s, Math.abs(P.getX(i) + d[i * 3])); } return s * 2; }; zap.miary = [mia("Skora", 1.81, 1.85), mia("Koszulka", 1.3, 1.46)]; } // szerokość głowy i barków [m] przy wzroście 1,79 — sprawdza test proporcji
   if (widz) { mina(p, nr, 3); ustawPoze(p, "stoi"); for (const x of zap) x.z.poza(k, STOPY, 0, { ...dod(x), glowa: widz.glowa, barki: widz.barki, szyja: widz.szyja, szer: 0.5, wcisnij: wci(x) }); }
-  mina(p, nr, 2); ustawPoze(p, "trzymaSzal"); for (const x of zap) x.z.poza(k, STOPY, 0, widz && { ...dod(x), glowa: widz.glowa, barki: widz.barki, szyja: widz.szyja, szer: 0.5, wcisnij: wci(x) });
+  mina(p, nr, 2); { const g = widz ? UNIESIONE[nr % UNIESIONE.length] : null; if (g) ustawPoze(p, "stoi", g); else ustawPoze(p, "trzymaSzal"); } for (const x of zap) x.z.poza(k, STOPY, 0, widz && { ...dod(x), glowa: widz.glowa, barki: widz.barki, szyja: widz.szyja, szer: 0.5, wcisnij: wci(x) });
   if (widz) { mina(p, nr, 3); ustawPoze(p, "stoi", { p: [[-0.32, 0.88, 0.32], [0.4, 0.86, 0.2]], l: [[0.32, 0.88, 0.32], [-0.4, 0.86, 0.2]] }); for (const x of zap) x.z.poza(k, STOPY, 0, { ...dod(x), glowa: widz.glowa, barki: widz.barki, szyja: widz.szyja, wcisnij: wci(x) }); }
   return zap;
 }

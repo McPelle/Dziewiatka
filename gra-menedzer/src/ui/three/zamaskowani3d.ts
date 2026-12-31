@@ -38,9 +38,9 @@ export type Maska = 0 | 1 | 2 | 3 | 4;
 const BLUZY = ["#17181b", "#22252b", "#2b2f38", "#1a2130", "#4b4f56", "#24291f", "#5a5f52", "#3b2226", "#6b6f75", "#2f3f5c"], SPODNIE = ["#1b1d22", "#2c3a52", "#55708f", "#7a7362", "#3a3d43", "#25304a", "#8a8d91", "#17181b"], BUTY = ["#e9e7e2", "#1a1c20", "#c9ccd1", "#2b2f36"], PELERYNY = ["#20242b", "#e4e6e8", "#28313f", "#2d3b33"];
 
 /** PK40: w co ubrani są ludzie z racami — tam, gdzie pirotechnika jest zwyczajem (od niższych lig z prawdziwą grupą po Ekstraklasę), jednolite kombinezony całej grupy
- *  i kominiarki; kolor stały dla meczu: biały albo ciemny (MODEL; w barwie klubu ginęli w tłumie). Małe kluby: zwykłe bluzy, kaptury i kominiarki. */
+ *  i kominiarki; kolor stały dla meczu: przeważnie biały, czasem ciemny (MODEL). Małe kluby: zwykłe bluzy, kaptury i kominiarki. */
 export function kombinezonGrupy(pirotechnika: number, ziarno: number): string | undefined {
-  if (pirotechnika < 0.3) return undefined; return wys(ziarno % 9973, 41) < 0.65 ? "#e9ebec" : "#2b2f36";
+  if (pirotechnika < 0.3) return undefined; return wys(ziarno % 9973, 41) < 0.8 ? "#e9ebec" : "#2b2f36";
 }
 
 /** Zamaskowany człowiek. `nr` — numer w grupie (wariant i kolory), `ziarno` — wspólne dla grupy (kolor peleryn). */
