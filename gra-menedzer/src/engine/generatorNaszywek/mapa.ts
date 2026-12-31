@@ -125,6 +125,6 @@ export function mapaOznaczen(czesci: CzescMapy[] = ["A", "B", "C", "D", "E"]): P
 
 /** Etykiety miejsc na stroju (UI mapy). */
 export const NAZWY_MIEJSC: Record<MiejsceNaszywki, string> = {
-  rekawPrawy: "prawy rękaw", rekawPrawyPod: "prawy rękaw (pod odznaką)", rekawLewy: "lewy rękaw", sliniak: "przód pod kołnierzem",
+  rekawPrawy: "prawy rękaw", rekawPrawyPod: "prawy rękaw (pod odznaką)", rekawLewy: "lewy rękaw", sliniak: "przód pod kołnierzem", piersSrodek: "środek piersi",
   plecyNadNazwiskiem: "plecy nad nazwiskiem", piersNadHerbem: "pierś nad herbem",
 } as Record<MiejsceNaszywki, string>;

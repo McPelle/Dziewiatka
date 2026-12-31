@@ -69,6 +69,7 @@ export type Emblemat =
 export type MiejsceNaszywki =
   | "rekawPrawy" | "rekawPrawyPod"   // naszywka rozgrywek / pod nią druga (sponsor rozgrywek, kampania UEFA)
   | "rekawLewy"                       // drugi rękaw (reprezentacje: kampania UEFA; STS PP od 2025/26 tylko na prawym + śliniak)
+  | "piersSrodek"                    // PK101: środek piersi w linii herbu i producenta (partner główny Ekstraklasy — LOTTO)
   | "sliniak"                        // przód pod kołnierzykiem, centralnie (sponsor tytularny Betclic 1./2./3. Ligi)
   | "plecyNadNazwiskiem"             // 1. Liga: sponsor rozgrywek nad nazwiskiem
   | "piersNadHerbem";                // oznaczenia mistrza (gwiazdki, tarcza) — FIFA Club World Cup na piersi

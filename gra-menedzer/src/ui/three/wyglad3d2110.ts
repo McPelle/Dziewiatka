@@ -20,7 +20,7 @@ import { teksturaNapisuMarki } from "./teksturaLogo";
 import { opaskaNaRekaw } from "../../engine/generatorNaszywek/rekawy";
 import { projektOpaskiKlubowej, tonWTon, type DruzynaOpaski, type ZnakWodnyOpaski } from "../../engine/generatorBrandinguLig/opaskaKlubowa"; // 2.1.18: opaski klubowe
 import { herbWodny, kluczZnakowOpaski, koloryTla, pierwszyPlan, tloOpaski, wczytajZnakiOpaski, wariantOpaski, type WariantOpaski, type ObrazyOpaski, type PomiarPlanu, type UkladOpaski, type ZnakiOpaski } from "./opaskaZnaki"; // G41: herb i znak rozgrywek na opasce
-import { dostosujTeksture, zrodlo4k } from "../jakosc4k/tekstury3d"; // 2.1.18: tekstury opasek przez potok 4K // 2.1.15: opaska kapitana zawsze kontrastowa do rękawa (ten sam generator co nadruk)
+import { dostosujTeksture, zrodlo4k } from "../jakosc4k/tekstury3d"; import { naTelefonie } from "../jakosc4k/pamiecKarty"; // 2.1.18: tekstury opasek przez potok 4K // 2.1.15: opaska kapitana zawsze kontrastowa do rękawa (ten sam generator co nadruk)
 import { KOLUMNY } from "./wlosy/karty";
 import type { FryzuraMeczowa, PlasterNosa } from "../../engine/wygladDodatki";
 
@@ -422,32 +422,37 @@ export function pasRamienia(geo: THREE.BufferGeometry, t0: number, t1: number, o
   g.setAttribute("skinIndex", new THREE.Float32BufferAttribute(si, 4)); g.setAttribute("skinWeight", new THREE.Float32BufferAttribute(sw, 4)); g.setIndex(idx); g.computeVertexNormals(); g.computeBoundingSphere();
   mm.set(klucz, g); return g;
 }
-/** Dwa środkowe palce w przekroju (gęstość wierzchołków wzdłuż szerokości dłoni → skupiska = palce). */
-const filtrDwochPalcow = (x1: number, x2: number, _zn: number, lista: { x1: number; x2: number }[]) => {
-  // oś szerokości dłoni: kierunek największej wariancji przekroju (PCA 2D) — liczona raz na listę
-  const l = lista as { x1: number; x2: number; _s?: number }[] & { _z?: [number, number] };
-  if (!l._z) {
-    let m1 = 0, m2 = 0; for (const p of l) { m1 += p.x1; m2 += p.x2; } m1 /= l.length; m2 /= l.length;
-    let a = 0, b = 0, c = 0; for (const p of l) { const u = p.x1 - m1, v = p.x2 - m2; a += u * u; b += u * v; c += v * v; }
-    const kat = 0.5 * Math.atan2(2 * b, a - c), e1 = Math.cos(kat), e2 = Math.sin(kat);
-    const s = l.map((p) => (p.x1 - m1) * e1 + (p.x2 - m2) * e2), lo = Math.min(...s), hi = Math.max(...s);
-    // skupiska co 1,5 mm (przerwy między palcami) → cztery największe = palce; wybór dwóch środkowych
-    const N = Math.max(4, Math.ceil((hi - lo) / 0.0015)), hist = new Array<number>(N).fill(0); for (const v of s) hist[Math.min(N - 1, Math.floor(((v - lo) / (hi - lo + 1e-9)) * N))]++;
-    const grupy: [number, number, number][] = []; let st = -1;
-    for (let k = 0; k <= N; k++) { if (k < N && hist[k] > 0) { if (st < 0) st = k; } else if (st >= 0) { grupy.push([st, k - 1, hist.slice(st, k).reduce((x, y) => x + y, 0)]); st = -1; } }
-    const duze = [...grupy].sort((x, y) => y[2] - x[2]).slice(0, 4).sort((x, y) => x[0] - y[0]);
-    const wyb = duze.length >= 4 ? [duze[1], duze[2]] : duze.length >= 2 ? [duze[Math.floor(duze.length / 2) - 1], duze[Math.floor(duze.length / 2)]] : duze;
-    const zakres: [number, number] = wyb.length ? [lo + (wyb[0][0] / N) * (hi - lo) - 0.0008, lo + ((wyb[wyb.length - 1][1] + 1) / N) * (hi - lo) + 0.0008] : [lo + (hi - lo) * 0.3, lo + (hi - lo) * 0.7];
-    l._z = zakres; l.forEach((p, i) => { p._s = s[i]; }); (l as unknown as { _m: number[] })._m = [m1, m2, e1, e2];
-  }
-  const [m1, m2, e1, e2] = (l as unknown as { _m: number[] })._m, sv = (x1 - m1) * e1 + (x2 - m2) * e2;
-  return sv >= l._z[0] && sv <= l._z[1];
-};
-/** Tejp palców: dwa pasy wokół dwóch środkowych palców razem (obie dłonie). */
+/** Taśma na palcach: środkowy i serdeczny, każdy osobno, po pasie na bliższym i środkowym paliczku (tak tejpują palce bramkarze i zawodnicy po urazach;
+ *  liczba pasów — MODEL). 2.2.0: pierścień z dokładnego przekroju TEGO palca (kości palca, trójkąty tylko jego skóry) — dawny pas cięto wzdłuż osi całego
+ *  ramienia, więc na zgiętej dłoni obejmował po kawałku kciuka i sąsiadów i wisiał pętlami w powietrzu. */
+const PASY_PALCA: readonly (readonly [string, string, number])[] = [["01", "02", 0.6], ["02", "03", 0.5]]; // [od kości, do kości, położenie wzdłuż paliczka]
+export function geometriaTejpuPalcow(sm: THREE.SkinnedMesh): THREE.BufferGeometry | null {
+  const G = sm.geometry, P = G.getAttribute("position"), SI = G.getAttribute("skinIndex"), SW = G.getAttribute("skinWeight"), I = G.getIndex(); if (!P || !SI || !SW || !I) return null;
+  const M = (G.morphAttributes.position ?? []) as THREE.BufferAttribute[], wp = sm.morphTargetInfluences ?? [], akt = M.map((m, k) => [m, wp[k] ?? 0] as const).filter(([, w]) => Math.abs(w) > 1e-4);
+  const kosc = (n: string) => sm.skeleton.bones.findIndex((b) => b.name === n), poz = (k: number) => new THREE.Vector3().setFromMatrixPosition(sm.skeleton.boneInverses[k].clone().invert()).applyMatrix4(sm.bindMatrixInverse);
+  const v = (i: number) => { const q = new THREE.Vector3().fromBufferAttribute(P, i); for (const [m, w] of akt) q.add(new THREE.Vector3(m.getX(i), m.getY(i), m.getZ(i)).multiplyScalar(w)); return q; };
+  const NK = 28, POL = 0.005, GR = 0.0009, pos: number[] = [], si: number[] = [], sw: number[] = [], idx: number[] = [];
+  for (const st of ["l", "r"]) for (const palec of ["middle", "ring"]) { const kosci = new Set(["01", "02", "03"].map((n) => kosc(`${palec}_${n}_${st}`)).filter((k) => k >= 0)); if (kosci.size < 3) continue;
+    const nalezy = (i: number) => { let s = 0; for (let c = 0; c < 4; c++) if (kosci.has(SI.getComponent(i, c))) s += SW.getComponent(i, c); return s > 0.5; }, tr: number[] = [];
+    for (let t = 0; t < I.count; t += 3) { const a = I.getX(t), b = I.getX(t + 1), c = I.getX(t + 2); if (nalezy(a) && nalezy(b) && nalezy(c)) tr.push(a, b, c); } if (tr.length < 60) continue;
+    for (const [od, do_, f] of PASY_PALCA) { const p0 = poz(kosc(`${palec}_${od}_${st}`)), os = poz(kosc(`${palec}_${do_}_${st}`)).sub(p0), dl = os.length(); if (dl < 0.01) continue; os.divideScalar(dl);
+      const u = new THREE.Vector3(0, 0, 1).addScaledVector(os, -os.z).normalize(), w = new THREE.Vector3().crossVectors(os, u), sr = p0.clone().addScaledVector(os, dl * f);
+      const przekroj = (h: number) => { const L: { x: number; y: number; i: number }[] = []; for (let t = 0; t < tr.length; t += 3) { const q = [tr[t], tr[t + 1], tr[t + 2]], V = q.map((i) => v(i).sub(sr)), d = V.map((x) => x.dot(os) - h);
+          for (let e = 0; e < 3; e++) { const g = (e + 1) % 3; if (d[e] * d[g] > 0 || d[e] === d[g]) continue; const s = d[e] / (d[e] - d[g]), x = V[e].clone().lerp(V[g], s); L.push({ x: x.dot(u), y: x.dot(w), i: s < 0.5 ? q[e] : q[g] }); } } return L; };
+      const wiersze = [-POL, 0, POL].map(przekroj); if (wiersze.some((L) => L.length < 8)) continue;
+      const R = wiersze.map((L) => { const cx = L.reduce((a, q) => a + q.x, 0) / L.length, cy = L.reduce((a, q) => a + q.y, 0) / L.length, r = new Array<number>(NK).fill(0), n = new Array<number>(NK).fill(-1);
+        for (const q of L) { const k = ((Math.round((Math.atan2(q.y - cy, q.x - cx) / (2 * Math.PI)) * NK) % NK) + NK) % NK, o = Math.hypot(q.x - cx, q.y - cy); if (o > r[k]) { r[k] = o; n[k] = q.i; } }
+        const pusty = r.map((x) => !x); for (let k = 0; k < NK; k++) if (pusty[k]) { let a = k, b = k; while (pusty[a]) a = (a + NK - 1) % NK; while (pusty[b]) b = (b + 1) % NK; const da = (k - a + NK) % NK, db = (b - k + NK) % NK; r[k] = (r[a] * db + r[b] * da) / (da + db); n[k] = da < db ? n[a] : n[b]; }
+        return { cx, cy, r: r.map((x, k) => Math.max(x, (r[(k + NK - 1) % NK] + 2 * x + r[(k + 1) % NK]) / 4)), n }; });
+      const baza = pos.length / 3, prof = [[0, -POL, -0.0006], [0, -POL, GR * 0.6], [0, -POL + 0.0006, GR], [1, 0, GR], [2, POL - 0.0006, GR], [2, POL, GR * 0.6], [2, POL, -0.0006]] as const; // brzeg schowany w skórze, zaokrąglony
+      for (const [q, h, o] of prof) for (let k = 0; k < NK; k++) { const S = R[q], a = (k / NK) * 2 * Math.PI, r = S.r[k] + o, x = sr.clone().addScaledVector(os, h).addScaledVector(u, S.cx + Math.cos(a) * r).addScaledVector(w, S.cy + Math.sin(a) * r); pos.push(x.x, x.y, x.z);
+        for (let c = 0; c < 4; c++) { si.push(SI.getComponent(S.n[k], c)); sw.push(SW.getComponent(S.n[k], c)); } }
+      for (let q = 0; q < prof.length - 1; q++) for (let k = 0; k < NK; k++) { const a = baza + q * NK + k, b = baza + q * NK + ((k + 1) % NK); idx.push(a, b, a + NK, b, b + NK, a + NK); } } }
+  if (!pos.length) return null; const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("skinIndex", new THREE.Uint16BufferAttribute(si, 4)); g.setAttribute("skinWeight", new THREE.Float32BufferAttribute(sw, 4)); g.setIndex(idx); g.computeVertexNormals(); g.computeBoundingSphere(); return g;
+}
 export function tejpPalcow(rig: Rig, lekka: boolean) {
-  const sm = czesciSiatki(rig, ["Dlonie"])[0]; if (!sm) return;
-  const czesci = [[0.338, 0.35], [0.37, 0.382]].map(([a, b]) => pasRamienia(sm.geometry, a, b, 0.0016, [1, -1], `palce${a}`, filtrDwochPalcow)).filter((x): x is THREE.BufferGeometry => !!x);
-  for (const [i, g] of czesci.entries()) skorowany(rig, "Dlonie", g, mat("#f1efe8", lekka, { szorstkosc: 0.35 }), `tejpPalcow2110_${i}`);
+  const sm = czesciSiatki(rig, ["Dlonie"])[0]; if (!sm?.skeleton) return;
+  skorowany(rig, "Dlonie", geometriaTejpuPalcow(sm), mat("#f1efe8", lekka, { szorstkosc: 0.35 }), "tejpPalcow2110_0");
 }
 // ——— 2.1.14: pas na ręce jako pierścień z rysunkiem opasek na ochraniacze (opaski3d.profil + materialPierscienia + OPASKA_GLSL) ———
 // Frotki na nadgarstkach (marka butów z umowy osobistej, rodzaj 3 — bez rzepu) i bandaże (A10: taśma bez marki, równe zwoje).
@@ -714,7 +719,7 @@ const OP_C = { x: 0.25 * 2048, font: 250, sx: 1.4, lustro: -1 as 1 | -1 }, OP_RZ
  *  (nici z połyskiem, cień haftu), zakładka z rzepem z tyłu. Kolory: z rozgrywek, z kontrastem do rękawu (opaskaNaRekaw). */
 export function teksturaOpaskiKapitana(o: OpaskaKapitana3D, sx: number = OP_C.sx): THREE.Texture | null {
   if (typeof document === "undefined") return null;
-  const W4 = zrodlo4k(OPH / OPW), sk = W4 / OPW; // 2.1.18: rozdzielczość wg profilu (4K 4096×512, słaby 1024×128), rysunek w skali
+  const W4 = Math.min(naTelefonie(4096, 2048), zrodlo4k(OPH / OPW)), sk = W4 / OPW; // 2.1.18: rozdzielczość wg profilu (4K 4096×512, słaby 1024×128), rysunek w skali
   const k = `${o.kolor}|${o.kolor2 ?? ""}|${o.obwodkaNapisu ?? ""}|${o.napis}|${o.kolorNapisu ?? ""}|${o.krawedz ? o.obwodka : ""}|${kluczZnakowOpaski(o.znaki)}|${W4}|${wariantOpaski(o.wariant)}|${sx}`; let t = texKapitana.get(k); if (t) return t;
   const wr: WariantOpaski = wariantOpaski(o.wariant); // G59: wariant wykończenia (opaskaZnaki.WARIANT_OPASKI; podgląd window.__wariantOpaski)
   const c = document.createElement("canvas"); c.width = W4; c.height = Math.round(OPH * sk); const g = c.getContext("2d")!;

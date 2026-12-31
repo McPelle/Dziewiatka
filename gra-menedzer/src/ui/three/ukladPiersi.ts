@@ -27,8 +27,8 @@ export function ukladPiersi(p: Pick<ProjektStroju, "kolnierz" | "herb" | "sponso
   const el: ProstokatPiersi[] = [];
   const nzw = p.naszywki ?? { prawy: [], lewy: [], nadHerbem: [] };
   // 1) śliniak: górą ~1 cm pod ściągaczem / listwą / szpicem dekoltu V, centralnie
-  let sliniak: ProstokatPiersi | undefined;
-  if (nzw.sliniak) {
+  let sliniak: ProstokatPiersi | undefined; let partner: ProstokatPiersi | undefined; // partner — znak na środku piersi w LINII herbu i producenta (Ekstraklasa), nie nad nią
+  if (nzw.sliniak && !nzw.sliniak.liniaHerbu) {
     const prop = Math.max(0.5, nzw.sliniak.prop), yTop = brzegKolnierza(p.kolnierz, 0) - 0.01, h = Math.min(0.036, 0.09 / prop);
     sliniak = { id: "sliniak", cx: 0, cy: yTop - h / 2, w: h * prop, h };
   }
@@ -36,7 +36,7 @@ export function ukladPiersi(p: Pick<ProjektStroju, "kolnierz" | "herb" | "sponso
   let xL = sliniak ? sliniak.w / 2 + M : -1;
   const wymNad = nzw.nadHerbem.slice(0, 2).map((n, i, a) => {
     const prop = Math.max(0.3, n.prop), maxW = a.length > 1 ? 0.05 - M : 0.09; // pojedynczy (np. opis finału UEFA art. 34: ≤50 cm², litery ≤2 cm) — do 9 cm
-    const h = Math.min(prop < 1 ? 0.03 : 0.022, maxW / prop), w = h * prop; // pionowa odznaka — wyższa, żeby nie była węższa niż 1,5 cm
+    const h = Math.min(prop < 1 ? 0.03 : n.id === "uefa:final" ? 0.029 : 0.022, maxW / prop), w = h * prop; // pionowa odznaka — wyższa, żeby nie była węższa niż 1,5 cm
     const cx = Math.max(HERB.cx + i * 0.05 - (a.length > 1 ? 0.025 : 0), xL + w / 2); xL = cx + w / 2 + M;
     return { cx, w, h };
   });
@@ -50,6 +50,7 @@ export function ukladPiersi(p: Pick<ProjektStroju, "kolnierz" | "herb" | "sponso
   const producent = { cx: PRODUCENT.cx, cy: Math.min(PRODUCENT.cy, herbC.cy + (PRODUCENT.cy - HERB.cy), (sliniak ? sliniak.cy - sliniak.h / 2 - M : 9) - PRODUCENT.s / 2) };
   if (sp.producent) el.push({ id: "producent", cx: producent.cx, cy: producent.cy, w: PRODUCENT.s, h: PRODUCENT.s });
   if (sliniak) el.push(sliniak);
+  if (nzw.sliniak?.liniaHerbu) { const w = 0.07, h = w / nzw.sliniak.prop; el.push((partner = { id: "partnerLigi", cx: -0.008, cy: Math.min(producent.cy, brzegKolnierza(p.kolnierz, 0) - 0.01 - h / 2), w, h })); }
   const nadHerbem = wymNad.map((n, i): ProstokatPiersi => ({ id: `nadHerbem${i}`, cx: n.cx, cy: herbTop + M + n.h / 2, w: n.w, h: n.h }));
   el.push(...nadHerbem);
   // 4) sponsor główny: pod linią herbu i producenta, odstęp ≥ 1 cm (z wieńcem jubileuszowym — niższy pas)
@@ -66,7 +67,7 @@ export function ukladPiersi(p: Pick<ProjektStroju, "kolnierz" | "herb" | "sponso
   let numer: ProstokatPiersi | undefined;
   const hN = o.numerPrzod ?? (nzw.numerPrzod ? 0.12 : 0);
   if (hN > 0) { const gora = sponsor ? sponsor.cy - sponsor.h / 2 - 0.012 : dolLinii - 0.012; numer = { id: "numer", cx: 0, cy: gora - hN / 2, w: 0.16, h: hN }; el.push(numer); }
-  return { elementy: el, sliniak, nadHerbem, sponsor, numer, herb: herbC, producent };
+  return { elementy: el, sliniak: sliniak ?? partner, nadHerbem, sponsor, numer, herb: herbC, producent };
 }
 /** Najwyższy punkt tkaniny wolnej od kołnierza nad punktem `x` (dolny brzeg ściągacza; V — skos dekoltu; listwa z guzikami). */
 export function brzegKolnierza(kroj: KrojKolnierza, x: number): number {

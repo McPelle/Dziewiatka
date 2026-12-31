@@ -106,14 +106,15 @@ export function LosowanieUefa3D(p: LosowanieUefa3DProps) {
     });
     // osoby (DNA z trwałego id)
     // 2.1.12: prowadząca, dyrektor rozgrywek i ambasador — ubiór osoby z jednego źródła (ui/ubiorOsob: garnitur, koszula, buty)
+    const naScenie = new THREE.Group(); naScenie.position.y = 0.25; scena.add(naScenie); // 2.2.0: ludzie stoją NA scenie (animuj ustawia wysokość 0 — bez grupy wszyscy byli po łydki w podłodze)
     const prowadzaca = postacOsoby("prowadzacy", `uefa-prowadzaca-${p.rok}`, { wnetrze: true, grupa: "uefa" }, { twarz: true, twarzOs: { seed: `uefa-prowadzaca-${p.rok}`, rola: "dziennikarz", plec: "K" } as never, seed: 701 }, false);
-    prowadzaca.g.position.set(-4.8, 0.25, 0.2); prowadzaca.g.rotation.y = 0.5; scena.add(prowadzaca.g);
+    prowadzaca.g.position.set(-4.8, 0, 0.2); prowadzaca.g.rotation.y = 0.5; naScenie.add(prowadzaca.g);
     const pulpit = new THREE.Mesh(new THREE.BoxGeometry(0.6, 1.1, 0.45), new THREE.MeshStandardMaterial({ color: 0x20283a, metalness: 0.5, roughness: 0.3 })); pulpit.position.set(-4.4, 0.8, 0.6); scena.add(pulpit);
     const dyrektor = postacOsoby("dyrektor", "uefa-dyrektor-rozgrywek", { wnetrze: true, grupa: "uefa" }, { twarz: true, seed: 702, siwy: true }, false);
-    dyrektor.g.position.set(4.6, 0.25, 0.1); dyrektor.g.rotation.y = -0.45; scena.add(dyrektor.g);
+    dyrektor.g.position.set(4.6, 0, 0.1); dyrektor.g.rotation.y = -0.45; naScenie.add(dyrektor.g);
     const tablet = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.012, 0.25), new THREE.MeshStandardMaterial({ color: 0x111111, emissive: 0x223355 })); wDloni(dyrektor, 1, tablet, 0.06);
     const ambasador = postacOsoby("ambasador", `uefa-ambasador-${p.rozg}-${p.rok}`, { wnetrze: true, grupa: "uefa" }, { twarz: true, seed: 703 }, false);
-    ambasador.g.position.set(3.2, 0.25, 1.4); scena.add(ambasador.g);
+    ambasador.g.position.set(3.2, 0, 1.4); naScenie.add(ambasador.g);
     // kula w dłoni: dwie połówki + karteczka
     const kulaR = new THREE.Group(); const pol = new THREE.SphereGeometry(0.06, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2);
     const gora = new THREE.Mesh(pol, kulaMat), dol = new THREE.Mesh(pol, kulaMat); dol.rotation.x = Math.PI; kulaR.add(gora, dol);

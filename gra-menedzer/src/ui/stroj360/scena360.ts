@@ -11,7 +11,8 @@ import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { ladujModelPilkarza } from "../three/pilkarzModel";
 import { opisUbioru } from "../../engine/generatorUbioru";
-import { opcjeModeluUbioru, ubiorPodgladu, warstwyPoUtworzeniu } from "../ubior3d";
+import { opaskiStop3d, opcjeModeluUbioru, ubiorPodgladu, warstwyPoUtworzeniu } from "../ubior3d";
+import type { StopyFP } from "../../engine/futsalPlaza/stroje";
 import { dodajCzapkeISzalik, opcjePostaciSztabu, ubiorSztabuZBarw } from "../ubiorSztabu3d";
 import { ustawPreferencjeStrojuTrenera } from "../../engine/generatorUbioru/lawka";
 import { stworzPostac, ustawPozeZdjecia, wyglad3D, type Postac } from "../three/zawodnik3d";
@@ -239,6 +240,7 @@ const TRYBY = new WeakMap<Postac, TrybyPostaci>();
 
 // ————————————————————————————— widok —————————————————————————————
 export interface Komplet3D { stroj: OpcjeStroju3D; tryb: Tryb360; pogoda: Pogoda360; zawodnik?: Zawodnik; poziom?: number; osoba?: string; rekaw?: Rekaw360; getry?: Getry360;
+  /** H49: hala / plaża */ stopy?: StopyFP;
   /** łatka 1.12 (kreatory): klucz wersji wyglądu — zmiana przebudowuje samą postać (scena, kamera, kąt i tekstury stroju zostają) */ odswiez?: string;
   /** łatka 1.12: postać w ubraniu cywilnym (trener: garnitur, dres, kurtka…) zamiast stroju meczowego — kreator menedżera */ cywil?: Cywil360Opcje }
 
@@ -411,7 +413,7 @@ export class Widok360 {
     try {
       if (k.cywil) post = stworzPostac({ ...w, rola: "trener", ...opcjePostaciSztabu(ubCywila(k.cywil)), nr: 0, seed, model: okModel, cywil: true });
       else post = stworzPostac({ ...w, koszulka: p.baza, dodatek: p.dodatek, wzor: "jednolity", spodenki: p.spodenki, getry: p.getry, nr: 0, nazwisko: p.nazwisko, seed, model: okModel,
-        projekt: { tex, gotowe: { value: 1 } }, ...warstwy });
+        projekt: { tex, gotowe: { value: 1 } }, ...warstwy, ...(k.stopy?.boso ? { boso: true } : k.stopy ? { korki: k.stopy.korki ?? "IC", ...(k.stopy.buty ? { buty: k.stopy.buty, butyAkcent: k.stopy.butyAkcent, butyWzor: undefined } : {}) } : {}) });
     } catch { this.onGotowy?.(false); return false; }
     etap("budowaPostaci");
     { const lq = typeof location !== "undefined" ? new URLSearchParams(location.search).get("lod") : null; if (lq && post.g) ustawLod(post.g, (+lq as 0 | 1 | 2)); } // 2.1.20 (sesja 5): podgląd poziomów LOD (zrzuty360 &lod=)
@@ -421,7 +423,7 @@ export class Widok360 {
     }
     // getry: wysokość wg zwyczaju z DNA albo chipu (próg skóry w shaderze getra), potem warstwy (nagolennik pod getrem, taśma, lajkry)
     // (próg getra wg wariantu kompletu — wspólny ubior3d.synchronizujProgGetrow w warstwyPoUtworzeniu, 2.1.12)
-    try { warstwyPoUtworzeniu(post.rig, ub); } catch { /* postać proceduralna */ }
+    try { warstwyPoUtworzeniu(post.rig, ub); if (k.stopy?.boso) opaskiStop3d(post.rig, { id: k.zawodnik?.id ?? "", dna: k.zawodnik?.dna, wybor: k.stopy.opaski }); } catch { /* postać proceduralna */ }
     try { if (post.rig) opaskaKapitana3D(post.rig, p.opaski?.kapitan ?? null, false, kolorRekawaProjektu(p), drugaOpaska3D(p)); } catch { /* postać proceduralna */ } // 2.1.15: opaska kapitana 3D
     staty.ubior = opisUbioru(ub); this.onUbior?.(staty.ubior);
     // rękawy z osobnej tekstury: naszywki ligi/UEFA, sponsor rękawa, opaski — ostre przy zbliżeniu

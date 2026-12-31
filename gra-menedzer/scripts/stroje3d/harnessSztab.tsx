@@ -2,6 +2,9 @@
 // ubiorSztabuKlubu → opcjePostaciSztabu(ub, { marka: producentKlubu, herb, nazwa }) → stworzPostac), prawdziwe sceny Szatnia3D
 // i Konferencja3D. Parametry: ?scena=sedzia|sztab|szatnia|konferencja, &kontekst=ekstra|zpn|uefa (sędzia), &poziom=N (szczebel
 // klubu — od niego zależy ubiór trenera: Ekstraklasa płaszcz/garnitur bez oznaczeń, niżej dres/kurtka z oznaczeniami), &tyl=1.
+import { CeremoniaPucharu3D } from "../../src/ui/CeremoniaPucharu3D";
+import { CeremoniaMistrzostwa3D } from "../../src/ui/three/CeremoniaMistrzostwa3D";
+import { Feta3D } from "../../src/ui/three/Trofea3D";
 import { createRoot } from "react-dom/client";
 import { View } from "react-native";
 import * as THREE from "three";
@@ -58,12 +61,17 @@ async function start() {
   } else {
     const kit = kity(klub).pole[0], kitBr = kity(klub).br?.[0] ?? kit;
     const zaw = (klub.zawodnicy ?? []).slice(0, 11);
-    const el = scena === "szatnia"
+    if (scena === "ceremonia") s.kluby.finalista = { ...klub, id: "finalista", nazwa: "Lech Poznań", rezerwaId: undefined }; // świat podglądu ma jeden klub
+    if (scena === "feta" || scena === "ceremonia" || scena === "mistrz") s.taktyka ??= { sklad: [] };
+    const el = scena === "feta" ? <Feta3D s={s} klub={klub} tytul="Puchar Polski" />
+      : scena === "ceremonia" ? <CeremoniaPucharu3D s={s} zwyciezca={klub.id} finalista="finalista" rodzaj="pp" wynik="2:1" onZamknij={() => undefined} przewin={+(q.get("przewin") ?? 0)} />
+      : scena === "mistrz" ? <CeremoniaMistrzostwa3D s={s} klub={klub} liga="Ekstraklasa" przewin={+(q.get("przewin") ?? 0)} />
+      : scena === "szatnia"
       ? <Szatnia3D s={s} klub={klub} zawodnicy={zaw} kit={kit as any} kitBr={kitBr as any} nastroj={0} mowi={false} przed={false} />
       : <Konferencja3D klub={klub} marka={producentKlubu(s, klub)} sponsorzy={(s.sponsorzy ?? []).map((x: any) => x.nazwa)} typ="przed" nastroj={0} nrPytania={1} nrOdpowiedzi={0} trenerDna={s.trenerDna} poziom={klub.poziom} />;
     st.opis = `${klub.nazwa} (poziom ${klub.poziom}) · producent: ${producentKlubu(s, klub)}`;
     createRoot(document.getElementById("root")!).render(<View style={{ width: W, height: H }}>{el}</View>);
-    setTimeout(() => { st.gotowe = true; }, 16000);
+    setTimeout(() => { st.gotowe = true; }, +(q.get("czekaj") ?? 16000));
   }
 }
 start();

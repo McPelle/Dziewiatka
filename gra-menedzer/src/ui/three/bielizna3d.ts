@@ -409,7 +409,7 @@ export function hakSpodenek(m: THREE.Material, lamowka: THREE.Color, nogawka = 0
     diffuseColor.rgb *= mix(0.6, 1.0, smoothstep(0.0, 0.0016, d));
   }
   if (!gl_FrontFacing) diffuseColor.rgb = mix(uBzLS * 0.36, diffuseColor.rgb * mix(0.72, 0.35, smoothstep(0.021, 0.032, d)), smoothstep(0.0075, 0.0088, d)); /* podwinięcie od środka z tej samej tkaniny i lamówki — ciemny spód dawał na brzegu nogawki szare ząbki */ }`)
-      .replace("#include <opaque_fragment>", "if (!gl_FrontFacing && vBzOdl < 0.0088) outgoingLight = totalDiffuse; // 2.2.0: lewa strona lamówki bez odblasku — świeciła jasnymi łatami\n#include <opaque_fragment>");
+      .replace("#include <opaque_fragment>", "if (!gl_FrontFacing && vBzOdl < 0.0088) outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse; // 2.2.0: lewa strona lamówki bez odblasku — świeciła jasnymi łatami\n#include <opaque_fragment>");
   });
 }
 

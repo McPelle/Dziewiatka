@@ -28,8 +28,8 @@ let bl = 0; const ok = (w: boolean, t: string) => { console.log(`${w ? "✓" : "
     const szer = (od(a, c) / (Math.abs(a[3] - c[3]) * 2048)) * sx, wys = od(e, f) / (Math.abs(e[4] - f[4]) * 256);
     ok(Math.abs(szer / wys - 1) < 0.08, `„C” i znak na ramieniu w proporcjach oryginału: szerokość/wysokość ${(szer / wys).toFixed(2)} (sx ${sx})`); }
   { // herb wodny czytelny na KAŻDEJ barwie klubu gry; długi rękaw (doszyta siatka bez atrybutu taśmy) nie bierze barwy opaski
-    const { tonHerbu, KONTRAST_HERBU } = await import("../../src/ui/three/opaskaZnaki"), { kontrastKolorow } = await import("../../src/ui/naszywkiWektorowe"), { BARWY } = await import("../../src/data/barwy") as unknown as { BARWY?: Record<string, [string, string]> };
-    const kol = new Set(Object.values(s.kluby).flatMap((x) => kity(x).pole.flatMap((p) => [p.baza, p.dodatek])).concat(Object.values(BARWY ?? {}).flat()).map((x) => x.toLowerCase()));
+    const { tonHerbu, KONTRAST_HERBU } = await import("../../src/ui/three/opaskaZnaki"), { kontrastKolorow } = await import("../../src/ui/naszywkiWektorowe"), { BARWY_KLUBOW } = await import("../../src/data/barwy");
+    const kol = new Set(Object.values(s.kluby).flatMap((x) => kity(x).pole.flatMap((p) => [p.baza, p.dodatek])).concat(Object.values(BARWY_KLUBOW).flat()).map((x) => x.toLowerCase()));
     const zle = [...kol].filter((x) => /^#[0-9a-f]{6}$/.test(x) && Math.min(kontrastKolorow(x, tonHerbu(x, false)), kontrastKolorow(x, tonHerbu(x, true))) < KONTRAST_HERBU); ok(kol.size > 50 && !zle.length, `herb wodny ≥ ${KONTRAST_HERBU} : 1 na ${kol.size} barwach klubów ${zle.slice(0, 5).join(" ")}`);
     const { readFileSync } = await import("node:fs"); ok(/bzMal = [^;]*vBzOpM\.y < 0\.5/.test(readFileSync(new URL("../../src/ui/three/bielizna3d.ts", import.meta.url), "utf8")), "nadruk opaski tylko na siatce z położeniem taśmy (długi rękaw bramkarza w swojej barwie)"); }
   { // spodenki i getry z danych kompletu w obu scenach meczu (Podhale wyjazd: niebieskie, nie białe); liga halowa ma własne logo, nie Ekstraklasy 11 × 11

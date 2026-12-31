@@ -144,7 +144,7 @@ import { postacOsoby, postacZUbioru } from "./osoby3d";
 import { ubiorOsoby, type UbiorOsoby, type WarunkiOsoby } from "../ubiorOsob";
 import { aparatFoto, racaNaMurawie, rekiFotoreportera, rekwizytyPrzyBoisku, stanowiskoFotoreportera, tablicaReczna } from "./otoczenieMeczu/sceneria3d";
 import { podepnijDiagnostyke } from "./renderer/utworzRenderer";
-import { bajtyTekstury, dprSceny, parametryAktywne, probkiMsaa } from "../jakosc4k/profil"; import { anizotropia4k, zarejestrujTeksture, zrodlo4k } from "../jakosc4k/tekstury3d"; // 2.1.18: fundament 4K — rozdzielczość renderu wg profilu (4K: natywny DPR w limicie 4K)
+import { bokiKompletu } from "../jakosc4k/pamiecKarty"; import { bajtyTekstury, dprSceny, parametryAktywne, probkiMsaa } from "../jakosc4k/profil"; import { anizotropia4k, zarejestrujTeksture, zrodlo4k } from "../jakosc4k/tekstury3d"; // 2.1.18: fundament 4K — rozdzielczość renderu wg profilu (4K: natywny DPR w limicie 4K)
 import { dnaTreneraGracza } from "../wiekOsoby";
 const uriHerbuKlubu = (k: { herbWlasny?: string; nazwa: string; herb?: string }) => k.herbWlasny ?? uriObrazka(HERBY[kluczHerbu(k) ?? ""]) ?? uriHerbuGenerowanego(k); // #1160: herb własny (fikcyjne nowe kluby, klub gracza) przed plikiem
 
@@ -466,7 +466,7 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
       const cR = document.createElement("canvas"), texR = new THREE.CanvasTexture(cR); texR.colorSpace = THREE.SRGBColorSpace; texR.anisotropy = tex.anisotropy; rekawyTex.set(kl, texR);
       const pr = projektZOpcji({ baza: k.baza, dodatek: k.dodatek, wzor: k.wzor ?? "jednolity", spodenki: k.spodenki ?? k.dodatek, getry: k.getry ?? k.baza, kolnierz: (k as { kolnierz?: string }).kolnierz, bramkarz: br, herb: smSd[sd].herb ?? null, sponsorzy: sponsorzySd[sd], naszywki: (() => { const n = deb ? naszywkiDebiutuSd[sd] ?? naszywkiSd[sd] : naszywkiSd[sd]; return bezSliniaka && n ? { ...n, sliniak: undefined } : n; })(), edycja: br ? undefined : smSd[sd].edycjaProjektu, opaski: wlasna ? { ...smSd[sd].opaski(kap), wlasna } : smSd[sd].opaski(kap) });
       // 2.1.18 4K: atlas drużyny 2×1536 (rękawy 2×1024) — w budżecie pamięci (kolejne drużyny/bramkarze mniejsze, gdy brak miejsca); inne profile jak dotąd (256 → podnoszone w bokPaneluStroju)
-      const u4k = parametryAktywne().profil === "ultra", Rp = u4k ? zrodlo4k() / 2 : 256, Rr = u4k ? zrodlo4k(0.5) / 2 : 256; // źródło 4K: atlas 4096×4096, rękawy 4096×2048
+      const u4k = parametryAktywne().profil === "ultra", [Rp, Rr] = bokiKompletu(u4k, br, zrodlo4k); // źródło 4K: atlas 4096×4096, rękawy 4096×2048 (telefon: pamiecKarty.ts)
       if (u4k) { zarejestrujTeksture(tex, { nazwa: "stroj-meczu", scena: "mecz", bajty: bajtyTekstury(2 * Rp, 2 * Rp) }); zarejestrujTeksture(texR, { nazwa: "rekawy-meczu", scena: "mecz", bajty: bajtyTekstury(2 * Rr, Rr) }); } // rezerwacja od razu — następne atlasy widzą zajęte miejsce
       pt.napisy = napisyProjektu(pr); pr.nazwisko = " "; // 2.3.0: numer i nazwisko w tkaninie (nadrukKoszulki)
       void Promise.all([malujProjekt(pr, Rp, c, { rekawy: "osobno" }), malujRekawy(pr, Rr, cR, { opaska3d: true, opaskiDrugie3d: true })])
@@ -888,7 +888,7 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
     for (const sx of [-1, 1]) for (let i = 0; i < ileFoto; i++) {
       const fr = sx === -1 && i === 0 ? osobaSwiata(s, m.dom.klubId, "fotoreporter", 0) : undefined; // łatka 1.6.7: fotoreporter lokalnej gazety — ta sama osoba co sezon
       const p = postacOsoby("fotoreporter", fr?.id ?? `foto-${idM}-${sx}-${i}`, { ...wOs, amator: otoP.foto.amator || !otoP.foto.napis }, { dna: fr?.dna ?? dnaTla("dziennikarz", idM, sx * 10 + i), seed: 1100 + i * 7 + sx, lekka: ust.lekka }, false);
-      if (otoP.foto.amator) wDloni(p, 0, aparatFoto(true), 0.05); else { stanowiskoFotoreportera(p.g); p.poza = "siedzi"; p.pozaT = 1; p.g.userData.fotoSiedzi = true; } // zawodowy: stołek i monopod (sceneria3d)
+      if (otoP.foto.amator) wDloni(p, 0, aparatFoto(true), 0.05); else { stanowiskoFotoreportera(p); p.poza = "siedzi"; p.pozaT = 1; p.g.userData.fotoSiedzi = true; } // zawodowy: stołek i monopod (sceneria3d)
       const z = (i % 2 ? 1 : -1) * (6 + Math.floor(i / 2) * 3.5); p.g.position.set(sx * (DL / 2 + 2.4), 0, z); p.g.rotation.y = sx > 0 ? -Math.PI / 2 : Math.PI / 2; p.g.traverse((o) => (o.castShadow = false)); scena.add(p.g); fotografowie.push(p);
     }
     for (let i = 0; i < ileChlopcow; i++) { const dzial = otoP.podajacy.kto === "dzialacz"; // chłopcy od piłek (mniejsi), z zapasową piłką w dłoni

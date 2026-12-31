@@ -335,6 +335,7 @@ float opMaska(vec4 P, float y, float a) { if (P.z < 0.5) return 0.0; float e = o
 float opHash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 // nadruk producenta: logo powtarzane równo na łuku poza patką rzepu (nieparzysta liczba — jedno zawsze na środku przodu)
 float opLogo(float a, float v, float r, float hB, float tabC, float tabL, float skL) {
+  float skala = fwidth(v) * hB, daleko = 1.0 - smoothstep(0.0012, 0.0028, skala); vec2 gA = vec2(dFdx(a), dFdy(a)) * r, gV = vec2(dFdx(v), dFdy(v)) * hB; if (abs(gA.x) > r) gA.x = 0.0; if (abs(gA.y) > r) gA.y = 0.0; // 2.2.0: pochodne przed rozgałęzieniem (powtarzany nadruk miał skoki mipmap), z daleka napis zanika zamiast rozpadać się na kropki
   float lh = hB * skL, lw = lh * ${PROPORCJA_NAPISU_MARKI.toFixed(1)};
   float L = 6.2831853 * r - tabL - 0.02; // łuk bez patki i odsłoniętego rzepu
   float n = max(1.0, 2.0 * floor((L / (lw * 1.25) - 1.0) * 0.5) + 1.0), sp = L / n;
@@ -342,7 +343,7 @@ float opLogo(float a, float v, float r, float hB, float tabC, float tabL, float 
   if (s < 0.0 || s > L) return 0.0;
   float k = floor(s / sp), du = (s - (k + 0.5) * sp) / lw + 0.5, dv = (v - 0.5) * hB / lh + 0.5;
   if (du <= 0.0 || du >= 1.0 || dv <= 0.0 || dv >= 1.0) return 0.0;
-  return texture2D(uOpLogo, vec2(du, dv)).a;
+  return textureGrad(uOpLogo, vec2(du, dv), vec2(gA.x / lw, gV.x / lh), vec2(gA.y / lw, gV.y / lh)).a * daleko;
 }
 vec3 opKolor(vec4 P, vec3 K, float zw, float y, float a, vec3 base, float logo, float r) {
   if (P.z < 0.5) return base;

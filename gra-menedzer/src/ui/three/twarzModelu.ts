@@ -669,7 +669,7 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
       // (długość tułowia i wielkość głowy z budowy ciała — sylwetka3d.ts) przesuwają głowę, a okulary mają zostać na oczach
       const sm = skoraM as THREE.SkinnedMesh | undefined, ik = sm?.isSkinnedMesh ? sm.skeleton.bones.indexOf(glowa as THREE.Bone) : -1;
       if (sm && ik >= 0) { ok.updateMatrix(); glowa.add(ok); sm.skeleton.boneInverses[ik].clone().multiply(sm.bindMatrix).multiply(ok.matrix).decompose(ok.position, ok.quaternion, ok.scale); }
-      else { root.add(ok); root.updateMatrixWorld(true); glowa.attach(ok); }
+      else { root.add(ok); root.updateWorldMatrix(true, true); glowa.attach(ok); /* 2.2.0: razem z rodzicami — twarz doczytana między ruchem postaci a klatką przypinała włosy do starego miejsca (odlatywały nad głowę) */ }
       ok.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.Material | undefined; if (m && !nowe.includes(m)) nowe.push(m); });
     }
   }

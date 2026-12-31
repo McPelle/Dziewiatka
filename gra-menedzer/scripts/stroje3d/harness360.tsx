@@ -10,7 +10,7 @@ import { createRoot } from "react-dom/client";
 import { Text, View } from "react-native";
 import stan from "../zdjecie-druzyny/podglad/stan.json";
 import { Stroj360 } from "../../src/ui/stroj360/Stroj360";
-import { uriNaszywkiLigi, uriSliniakaBetclic } from "../../src/ui/naszywkiWektorowe";
+import { uriNaszywkiLigi, uriSliniakaBetclic, znakLotto } from "../../src/ui/naszywkiWektorowe";
 import { uriOdznakiRozgrywek, uriOdznakiTekstowej } from "../../src/ui/odznakaRekawa";
 import { uriZnakuOficjalnego } from "../../src/ui/odznakiOficjalne";
 import { zrodloZasobuLigi } from "../../src/ui/LogoLigi";
@@ -46,6 +46,7 @@ const zaw2 = zaw1 && (q.get("waga") || q.get("wzrost")) ? { ...zaw1, ...(q.get("
 // &kraj=Japonia&dna=123&opw=1|2 — kraj i DNA zawodnika, opaska na włosy z kreatora (1 frotka, 2 opaska; zgłoszenie: Kobayashi, kropki na skroni)
 const zaw = zaw2 && (q.get("kraj") || q.get("dna")) ? { ...zaw2, ...(q.get("kraj") ? { kraj: q.get("kraj") } : {}), ...(q.get("dna") ? { dna: +q.get("dna")! } : {}) } : zaw2;
 if (zaw && q.get("opw")) ustawWygladOsoby(zaw.dna, { wersja: 1, ...(wygladOsoby(zaw.dna) ?? {}), v: { ...(wygladOsoby(zaw.dna)?.v ?? {}), opaskaWlosy: +q.get("opw")! } } as any);
+if (zaw && q.get("wyg")) ustawWygladOsoby(zaw.dna, { wersja: 1, ...(wygladOsoby(zaw.dna) ?? {}), v: { ...(wygladOsoby(zaw.dna)?.v ?? {}), sprzetWer: 2, ...JSON.parse(q.get("wyg")!) } } as any); // &wyg={"tejpy":3,"ochraniacze":2} — pola kreatora wyglądu
 const kit = (window as any).__kit ?? { baza: q.get("baza") ?? "#7b2fd6", dodatek: q.get("dod") ?? "#d9b8f5", wzor: q.get("wzor") ?? "rekaw", spodenki: q.get("spod") ?? undefined, getry: q.get("getry") ?? undefined, kolnierz: q.get("kol") ?? undefined };
 const H = window.innerHeight, W = window.innerWidth;
 // Betclic 3. Liga (zgłoszenie: Wikęd Luzino, komplet wyjazdowy): śliniak + naszywka ligi + herb + producent + sponsorzy (fikcyjni)
@@ -60,13 +61,13 @@ const repr = liga === "repr", uefa = liga === "lm" || liga === "le", meczR = q.g
 const ofic = (wzor: string) => ({ ...uriZnakuOficjalnego({ typ: "odznaka", wzor } as any)!, ...bez, pole: true });
 const zasob = (k: string) => { const z = zrodloZasobuLigi(k as any); return { uri: String(z.src), prop: z.prop, ...bez }; };
 const sts = liga === "pp" || liga === "sp", uefa2 = uefa || liga === "lk";
-const prawy = repr ? (meczR === "tow" ? [] : [odz(q.get("odz") ?? "elMs")]) : uefa2 ? [odz(liga), ofic("uefaFundacja")] : sts ? [ofic(liga === "pp" ? "pp" : "superpuchar")] : liga === "l4" ? [zasob("l4Kp")]
+const prawy = repr ? (meczR === "tow" ? [] : [odz(q.get("odz") ?? "elMs")]) : uefa2 ? [q.get("debiut") === "1" ? { ...uriZnakuOficjalnego({ typ: "odznaka", wzor: "lm", debiut: true } as any)!, ...bez, pole: true } : odz(liga), ofic("uefaFundacja")] : sts ? [ofic(liga === "pp" ? "pp" : "superpuchar")] : liga === "l4" ? [zasob("l4Kp")]
   : liga === "ekstra" ? [{ uri: EK_BIALY, prop: 1.795, ...bez, warianty: [{ kolor: "#ffffff", uri: EK_BIALY }, { kolor: "#0e1d45", uri: EK_GRANAT }] }]
   : liga === "ekstra100" ? [{ uri: EK100_BIALY, prop: 1.675, ...bez, warianty: [{ kolor: "#ffffff", uri: EK100_BIALY }, { kolor: "#0e1d45", uri: EK100_GRANAT }] }] // 1.6.6: 100. sezon (2026/27)
   : [{ ...uriNaszywkiLigi(liga as "l1"), ...bez, pole: true }];
 const extra: any = betclic ? { herb: q.get("herbKadr") === "1" ? herbKadryUri() : herbSvg, // &herbKadr=1 — herb z koszulki reprezentacji Polski (G60, sesja 7)
   sponsorzy: { producent: q.get("prod") ?? "Zefirek Sport", ...(repr ? {} : { piers: q.get("piers") ?? "Kamionylan Ogrody", rekaw: q.get("rekaw") ?? "Pizzeria Stolarnia" }) },
-  naszywki: { prawy, lewy: repr && meczR !== "tow" ? [respect] : [], nadHerbem: gw ? [odz("gwiazdki", { liczba: gw })] : [], ...(/^l[123]$/.test(liga) ? { sliniak: { ...uriSliniakaBetclic(), ...bez, pole: true } } : sts ? { sliniak: ofic(liga === "pp" ? "pp" : "superpuchar") } : {}),
+  naszywki: { prawy, lewy: repr && meczR !== "tow" ? [respect] : [], nadHerbem: q.get("final") ? [{ ...uriOdznakiTekstowej(q.get("final")!, "transparent", "#c9a227"), ...bez, pole: true, id: "uefa:final" }] : gw ? [odz("gwiazdki", { liczba: gw })] : [], ...(/^ekstra/.test(liga) ? { sliniak: znakLotto() } : /^l[123]$/.test(liga) ? { sliniak: { ...uriSliniakaBetclic(), ...bez, pole: true } } : sts ? { sliniak: ofic(liga === "pp" ? "pp" : "superpuchar") } : {}),
     piersMaxCm2: repr ? 0 : uefa2 ? 200 : 350, numerPrzod: repr } } : {};
 
 // G41: opaska kapitana z gry (scripts/opaska-kapitana/render3d.mjs: window.__kap = strojMeczu(…).opaski(true).kapitan, obrazy jako data URI)
@@ -77,7 +78,7 @@ function Strona() {
     <View style={{ flex: 1, backgroundColor: "rgba(3,6,10,0.94)", padding: 10 }}>
       <Text style={{ color: "#fff", fontSize: 16, fontWeight: "800", marginBottom: 8 }} numberOfLines={1}>{zaw?.nazwisko ?? "Zawodnik"} — stroje 360°</Text>
       <Stroj360 pelny szer={W - 20} wys={Math.max(240, H - 20 - 30 - (W < 420 ? 190 : 150))} komplety={[{ etykieta: br ? "Bramkarski 1" : "Domowy", kit, bramkarz: br, numer: br ? 12 : 8 }]}
-        zawodnik={zaw} nazwisko={zaw?.nazwisko} poziom={q.get("poziom") ? +q.get("poziom")! : klub.poziom} tryb={(q.get("tryb") as any) ?? "postac"} tytul="Stroje" {...(q.get("pog") ? { pogoda: q.get("pog") as any } : {})} {...(q.get("get") ? { getry: q.get("get") as any } : {})} {...(q.get("rek") ? { rekaw: q.get("rek") as any } : {})} {...extra} />
+        zawodnik={zaw} nazwisko={zaw?.nazwisko} poziom={q.get("poziom") ? +q.get("poziom")! : klub.poziom} tryb={(q.get("tryb") as any) ?? "postac"} tytul="Stroje" {...(q.get("stopy") ? { stopy: JSON.parse(q.get("stopy")!) } : {})} {...(q.get("pog") ? { pogoda: q.get("pog") as any } : {})} {...(q.get("get") ? { getry: q.get("get") as any } : {})} {...(q.get("rek") ? { rekaw: q.get("rek") as any } : {})} {...extra} />
     </View>
   );
 }

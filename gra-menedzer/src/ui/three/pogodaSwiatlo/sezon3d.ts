@@ -130,19 +130,26 @@ let _texLisci: THREE.CanvasTexture | null = null;
 function teksturaLisci(): THREE.Texture | null {
   if (_texLisci) return _texLisci;
   if (typeof document === "undefined") return null;
-  const c = document.createElement("canvas"); c.width = c.height = 128; const g = c.getContext("2d"); if (!g) return null;
+  // Płat ma 0,8–2,4 m, więc liść to ok. 1/20 jego boku: 5–12 cm jak klon, brzoza i dąb (wcześniej dochodziły do 30 cm).
+  const R = 512, c = document.createElement("canvas"); c.width = c.height = R; const g = c.getContext("2d"); if (!g) return null;
   let z = 0x1eaf5; const r = () => { z = (Math.imul(z, 1664525) + 1013904223) >>> 0; return z / 4294967296; };
-  for (let i = 0; i < 70; i++) {
-    const x = 10 + r() * 108, y = 10 + r() * 108, d = Math.hypot(x - 64, y - 64);
-    if (d > 58 && r() < 0.7) continue; // gęściej w środku płatu, rzadziej na brzegach
-    const k = new THREE.Color(KOLORY_LISCI[Math.floor(r() * KOLORY_LISCI.length)]).multiplyScalar(0.8 + r() * 0.4);
-    g.save(); g.translate(x, y); g.rotate(r() * Math.PI * 2);
-    g.fillStyle = `rgb(${Math.round(k.r * 255)},${Math.round(k.g * 255)},${Math.round(k.b * 255)})`;
-    g.beginPath(); g.ellipse(0, 0, 5 + r() * 4, 3 + r() * 2, 0, 0, Math.PI * 2); g.fill();
-    g.strokeStyle = "rgba(60,30,10,0.45)"; g.lineWidth = 0.8; g.beginPath(); g.moveTo(-6, 0); g.lineTo(6, 0); g.stroke();
+  const ksztalt = (rodzaj: number, d: number) => { // d — pół długości liścia w px
+    g.beginPath();
+    if (rodzaj === 0) for (let k = 0; k <= 40; k++) { const f = (k / 40) * Math.PI * 2, ff = d * (0.62 + 0.38 * Math.cos(5 * f)) * (0.8 + 0.2 * Math.cos(f)); g.lineTo(Math.cos(f) * ff, Math.sin(f) * ff); } // klon: 5 klap
+    else if (rodzaj === 1) { g.moveTo(-d, 0); g.quadraticCurveTo(-d * 0.35, -d * 0.75, d, 0); g.quadraticCurveTo(-d * 0.35, d * 0.75, -d, 0); } // brzoza: kropla ze szpicem
+    else for (let k = 0; k <= 40; k++) { const f = (k / 40) * Math.PI * 2; g.lineTo(Math.cos(f) * d, Math.sin(f) * d * (0.42 + 0.1 * Math.cos(9 * f))); } // dąb: falisty brzeg
+    g.closePath(); g.fill();
+  };
+  for (let i = 0; i < 260; i++) {
+    const x = 20 + r() * (R - 40), y = 20 + r() * (R - 40), od = Math.hypot(x - R / 2, y - R / 2) / (R / 2);
+    if (r() < od * od) continue; // gęściej w środku płatu, rzadziej na brzegach — bez widocznego kwadratu
+    const k = new THREE.Color(KOLORY_LISCI[Math.floor(r() * KOLORY_LISCI.length)]).multiplyScalar(0.7 + r() * 0.5), d = 9 + r() * 8;
+    g.save(); g.translate(x, y); g.rotate(r() * Math.PI * 2); g.scale(1, 0.6 + r() * 0.4); // część liści podwinięta
+    g.fillStyle = `rgb(${Math.round(k.r * 255)},${Math.round(k.g * 255)},${Math.round(k.b * 255)})`; ksztalt(Math.floor(r() * 3), d);
+    g.strokeStyle = "rgba(60,30,10,0.5)"; g.lineWidth = 1; g.beginPath(); g.moveTo(-d * 1.35, 0); g.lineTo(d * 0.8, 0); g.stroke(); // ogonek i nerw
     g.restore();
   }
-  _texLisci = new THREE.CanvasTexture(c); _texLisci.colorSpace = THREE.SRGBColorSpace; return _texLisci;
+  _texLisci = new THREE.CanvasTexture(c); _texLisci.colorSpace = THREE.SRGBColorSpace; _texLisci.anisotropy = 8; return _texLisci;
 }
 
 function liscieNaZiemi(p: PlanPogodySwiatla, n: number): THREE.InstancedMesh {
@@ -159,8 +166,8 @@ function liscieNaZiemi(p: PlanPogodySwiatla, n: number): THREE.InstancedMesh {
     if (strefa < 0.62) { const sz = r(1) < 0.5 ? -1 : 1; v.set((r(2) - 0.5) * (DL + 6), 0.015 + r(3) * 0.01, sz * (SZ / 2 + 0.3 + Math.pow(r(4), 1.6) * 4.5)); }
     else if (strefa < 0.94) { const sd = r(1) < 0.5 ? -1 : 1; v.set(sd * (DL / 2 + 0.4 + Math.pow(r(4), 1.6) * 4), 0.015 + r(3) * 0.01, (r(2) - 0.5) * (SZ + 6)); }
     else { v.set((r(2) - 0.5) * DL * 0.95, 0.012, (r(1) < 0.5 ? -1 : 1) * (SZ / 2 - Math.pow(r(4), 2) * 6)); }
-    e.set((r(5) - 0.5) * 0.5, r(6) * Math.PI * 2, (r(7) - 0.5) * 0.5); q.setFromEuler(e);
-    const sk = 0.8 + r(8) * 1.6; s.set(sk, 1, sk * (0.7 + r(1) * 0.6)); // płaty liści 0,8–2,4 m
+    e.set(0, r(6) * Math.PI * 2, 0); q.setFromEuler(e);
+    const sk = 0.8 + r(8) * 1.6; s.set(sk, 1, sk * (0.7 + r(1) * 0.6)); // płaty liści 0,8–2,4 m, leżą płasko (przechył unosił brzeg płata nawet o 30 cm)
     im.setMatrixAt(i, m.compose(v, q, s));
     c.setRGB(1, 1, 1).multiplyScalar((mokre ? 0.85 : 1.15) + r(2) * 0.25); // mokre liście ciemniejsze
     im.setColorAt(i, c);

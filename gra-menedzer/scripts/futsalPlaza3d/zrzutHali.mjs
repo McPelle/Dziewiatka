@@ -38,6 +38,11 @@ async function strona(hash, ua, vp = { width: 956, height: 440 }) {
   return { p, c };
 }
 const ua = "Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1";
+// --obsluga [--tylko futsal|plaza]: stewardzi, fotoreporterzy i operator przy boisku — każdy z bliska i widok z góry
+if (process.argv.includes("--obsluga")) { const d = arg("--tylko", "futsal"); const { p } = await strona(`hala=${d}&tempo=1&zapelnienie=90&profil=iphone17promax`, ua, { width: 640, height: 400 }); await p.waitForTimeout(9000);
+  const l = await p.evaluate(() => { let s = [...window.__rdzen.narz.postacie.values()][0].g; while (s.parent) s = s.parent; const o = s.getObjectByName("obsługaHali"); return o ? o.children.filter((c) => c.userData.obsluga).map((c) => [c.userData.obsluga, +c.position.x.toFixed(1), +c.position.z.toFixed(1), c.rotation.y]) : []; }); console.log("obsługa:", JSON.stringify(l.map((x) => x.slice(0, 3))));
+  const kadr = async (n, poz, cel, fov) => { await p.evaluate((k) => { window.__rdzen.narz.kamera = k; }, { poz, cel, fov }); await p.waitForTimeout(1800); await p.screenshot({ path: path.join(WYJ, `obsluga_${d}_${n}.jpg`), type: "jpeg", quality: 86 }); };
+  for (const [i, q] of l.entries()) await kadr(`${i}_${q[0]}`, [q[1] - Math.sign(q[1]) * 3.4, 1.8, q[2] - Math.sign(q[2]) * 1.6], [q[1], 0.95, q[2]], 40); await kadr("gora", [0, 9, -13], [14, 0, 3], 60); console.log(bledy.length ? "BŁĘDY: " + JSON.stringify(bledy.slice(0, 4)) : "bez błędów"); await b.close(); srv.close(); process.exit(0); }
 // --frekwencja [--tylko futsal|plaza] (2.2.0): kamera TV przy komplecie, połowie i 5% (FR_PROC, FR_PROFILE)
 if (process.argv.includes("--frekwencja")) { const d = arg("--tylko", "futsal");
   for (const prof of (process.env.FR_PROFILE ?? "slaby,iphone17promax").split(",")) for (const pr of (process.env.FR_PROC ?? "100,50,5").split(",").map(Number)) { const { p, c } = await strona(`hala=${d}&tempo=1&profil=${prof}&zapelnienie=${pr / 100}${process.env.NAZWY ? "&nazwy=" + encodeURIComponent(process.env.NAZWY) + "&mecz=" + (process.env.MECZ ?? 1) : ""}`, ua, { width: 960, height: 540 }); await p.addStyleTag({ content: "body *{visibility:hidden!important} canvas{visibility:visible!important}" });
@@ -85,17 +90,17 @@ if (process.argv.includes("--opaski")) {
 }
 // --zblizenia: strój z bliska (Przepis 4) — 2 zawodników z każdej drużyny, bramkarz, sędzia; przód i plecy (numer), stopy w kadrze
 if (process.argv.includes("--zblizenia")) {
-  for (const d of ["futsal", "plaza"]) {
+  for (const d of ["futsal", "plaza"].filter((x) => arg("--tylko", x) === x)) {
     const { p, c } = await strona(`hala=${d}&tempo=1&profil=iphone17promax`, ua, { width: 640, height: 640 });
-    await p.evaluate(() => { window.__klatka = 0.25; }); await p.waitForTimeout(9000); await p.evaluate(() => { window.__klatka = 0; });
+    await p.evaluate(() => { window.__klatka = 0.25; }); await p.waitForTimeout(9000); await p.evaluate(() => { window.__klatka = 0; const c = [...document.querySelectorAll("canvas")].sort((x, y) => y.width * y.height - x.width * x.height)[0]; document.head.insertAdjacentHTML("beforeend", "<style>body *{visibility:hidden!important} .kadr3d{visibility:visible!important}</style>"); c.classList.add("kadr3d"); }); // sam obraz 3D, bez przycisków
     const cele = await p.evaluate(() => { const r = window.__rdzen, out = []; const pole = [0, 1].map((sd) => [...r.o.ciala.values()].filter((x) => x.sd === sd && !x.bramkarz).slice(0, 2).map((x) => x.id));
       out.push(...pole[0].map((id) => ["zaw", id]), ...pole[1].map((id) => ["zaw", id])); const br = [...r.o.ciala.values()].find((x) => x.bramkarz); if (br) out.push(["br", br.id]);
       const sd = r.o.sedziowie ? [...r.o.sedziowie.keys()][0] : undefined; if (sd) out.push(["sedzia", sd]); return out; });
     let n = 0;
-    for (const [typ, id] of cele) for (const strona_ of ["przod", "tyl"]) {
+    for (const [typ, id] of cele) for (const strona_ of ["przod", "tyl", "stopy"]) {
       const ok = await p.evaluate(({ typ, id, strona_ }) => { const r = window.__rdzen; const ci = typ === "sedzia" ? r.o.sedziowie.get(id) : r.o.ciala.get(id); if (!ci) return false; const f = r.o.__f ?? 1;
-        const h = ci.h ?? [1, 0], k = strona_ === "przod" ? 1 : -1, x = ci.p[0] * f, z = ci.p[1] * f;
-        r.narz.kamera = { poz: [x + h[0] * 2.4 * k, 1.05, z + h[1] * 2.4 * k], cel: [x, 0.85, z], fov: 46 }; return true; }, { typ, id, strona_ });
+        const h = ci.h ?? [1, 0], k = strona_ === "tyl" ? -1 : 1, x = ci.p[0] * f, z = ci.p[1] * f;
+        r.narz.kamera = { poz: [x + h[0] * 2.4 * k, 1.05, z + h[1] * 2.4 * k], cel: [x, 0.85, z], fov: 46 }; if (strona_ === "stopy") r.narz.kamera = { poz: [x + h[0] * 0.9 - h[1] * 0.5, 0.42, z + h[1] * 0.9 + h[0] * 0.5], cel: [x, 0.16, z], fov: 42 }; /* G54: stopy z bliska */ return true; }, { typ, id, strona_ });
       if (!ok) continue;
       await p.evaluate(() => { window.__klatka = 1 / 240; }); await p.waitForTimeout(900); await p.evaluate(() => { window.__klatka = 0; }); await p.waitForTimeout(500);
       const f = path.join(WYJ, `zbl_${d}_${String(n++).padStart(2, "0")}_${typ}_${strona_}.jpg`); await p.screenshot({ path: f, type: "jpeg", quality: 80 }); console.log("zrzut", path.relative(GRA, f));

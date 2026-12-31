@@ -3,6 +3,7 @@
 // każda z dwóch rzędów klepek (~64,5 mm), łączone na pióro-wpust z przesuniętymi stykami; jasne drewno o równym usłojeniu (klon / buk),
 // lakier PU półmatowy (Silkmatt) — źródła w README (P-nawierzchnie). Długości klepek w desce i odcień — model. Piasek: kafle z losowym obrotem i przesunięciem + makro-falowanie
 // jasności (bez widocznego powtarzania), mapa normalnych ziaren i zmarszczek. Słabsze urządzenia — 2048 px (lekka grafika). Deterministycznie.
+import { naTelefonie } from "./tekstury4kFP";
 import * as THREE from "three";
 import { PAR_DREWNO_A, PAR_DREWNO_N, PIA_A, PIA_N } from "./nawierzchnieDane";
 import { zrodlo4k, dostosujTeksture, ustawLekkaFP } from "./tekstury4kFP";
@@ -32,8 +33,8 @@ export interface OpcjeNawierzchni { mokry?: boolean; podloga?: PodlogaHali; pias
 export function materialNawierzchni(dysc: "futsal" | "plaza", dl: number, sz: number, lekka: boolean, o: OpcjeNawierzchni = {}): THREE.MeshPhysicalMaterial {
   const fut = dysc === "futsal"; const mokry = !fut && !!o.mokry; const pd = o.podloga; const pu = fut && pd?.typ === "pu"; // piasek po deszczu / burzy (P139) — ciemniejszy i gładszy (wartości — model)
   const kolDrewna = pd?.odcien ?? PARKIET.kolor, kolPiasku = o.piasek?.odcien ?? PIASEK.kolor; const polysk = pd?.polysk ?? 0.8;
-  const mat = new THREE.MeshPhysicalMaterial({ color: pu ? new THREE.Color(pd!.puObrzeze!) : fut ? new THREE.Color(...kolDrewna) : new THREE.Color(...kolPiasku), roughness: pu ? 0.55 : fut ? 0.42 : 0.96, metalness: 0,
-    clearcoat: pu ? 0.15 : fut ? 0.3 + 0.6 * polysk : 0, clearcoatRoughness: fut ? 0.3 - 0.2 * polysk : 0.12 /* lakier: od Ultra Matt do połysku (wartości — model) */ });
+  const mat = new THREE.MeshPhysicalMaterial({ color: pu ? new THREE.Color(pd!.puObrzeze!) : fut ? new THREE.Color(...kolDrewna) : new THREE.Color(...kolPiasku), roughness: pu ? 0.72 : fut ? 0.42 : 0.96, metalness: 0, specularIntensity: pu ? 0.35 : 1,
+    clearcoat: pu ? 0.04 : fut ? 0.3 + 0.6 * polysk : 0, clearcoatRoughness: fut ? 0.3 - 0.2 * polysk : 0.12 /* lakier: od Ultra Matt do połysku (wartości — model) */ });
   if (typeof document === "undefined") return mat;
   ustawLekkaFP(lekka); const W = zrodlo4k(sz / dl); const H = Math.max(256, Math.round(W * sz / dl / 64) * 64);
   void (async () => {
@@ -57,9 +58,10 @@ export function materialNawierzchni(dysc: "futsal" | "plaza", dl: number, sz: nu
       const K = pd?.klepka; const DS = K?.szer ?? PARKIET.deska[0], DL = K?.dlDeski ?? PARKIET.deska[1], RZ = K?.rzedy ?? PARKIET.rzedyKlepek; const kw = DS / RZ;
       const TW = 2 * DL, NR = Math.round(7.5 / DS), TH = NR * DS; const pojedyncze = RZ === 1; // klepka pojedyncza (MFMA 57 / 83 mm) — losowe długości
       const rv0 = 255 * (0.5 - 0.28 * polysk); // chropowatość lakieru wg połysku
-      ca = document.createElement("canvas"); ca.width = W; ca.height = Math.round(W * TH / TW); ga = ca.getContext("2d")!; pxM = W / TW;
-      const cn = document.createElement("canvas"); cn.width = ca.width; cn.height = ca.height; const gn = cn.getContext("2d")!;
-      const cr = document.createElement("canvas"); cr.width = ca.width; cr.height = ca.height; const gr = cr.getContext("2d")!; // chropowatość lakieru (kanał G)
+      const WK = naTelefonie(W, Math.min(W, Math.floor(Math.sqrt(8.3e6 * TW / TH)))); // telefon: płótno pod limitem przeglądarki iPhone'a (16,7 mln px), 42 MB zamiast 134 MB karty
+      ca = document.createElement("canvas"); ca.width = WK; ca.height = Math.round(WK * TH / TW); ga = ca.getContext("2d")!; pxM = WK / TW;
+      const cn = document.createElement("canvas"); cn.width = ca.width >> 1; cn.height = ca.height >> 1; const gn = cn.getContext("2d")!; gn.scale(cn.width / ca.width, cn.height / ca.height);
+      const cr = document.createElement("canvas"); cr.width = ca.width >> 2; cr.height = ca.height >> 2; const gr = cr.getContext("2d")!; gr.scale(cr.width / ca.width, cr.height / ca.height); // chropowatość lakieru (kanał G)
       const tpx = ia.width; // kafel słojów = 1 m drewna
       const rysuj = (x: number, y: number, w: number, h: number, sx: number, sy: number, sw: number, sh: number, odcien: string, rv: number) => {
         for (const ox of [0, -TW]) { if (x + ox + w <= 0 || x + ox >= TW) continue; const dx = (x + ox) * pxM, dy = y * pxM, dw = w * pxM, dh = h * pxM;

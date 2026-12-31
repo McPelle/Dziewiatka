@@ -20,6 +20,7 @@ import { napisNaKoszulce } from "../../engine/napisKoszulki";
 import { krojNaKoszulce } from "../../engine/wygladDodatki";
 import { dzisiaj as dzisiajUrazu } from "../../engine/urazy";
 import { maskaZawodnika, ubiorZawodnika, type Ubior, type WarunkiUbioru } from "../../engine/generatorUbioru";
+import { wybraneStopyFP } from "../../engine/futsalPlaza/stroje";
 import { organizatorUbioru, warunkiUbioru, strojUbioru, opcjeModeluUbioru, warstwyPoUtworzeniu, nalozWierzch, zdejmijWierzch, opcjeSedziego3d, warstwySedziego, piasekNaPostaci, mokreSkarpety, opaskiStop3d, opatrunekNaGlowe } from "../ubior3d";
 import { koszulkaZapasowa3d } from "../three/pilkarzModel";
 import { kolorTasmyNumeru } from "../../engine/generatorUbioru";
@@ -34,6 +35,7 @@ import { malujProjekt, malujRekawy, projektZOpcji, wlaczRekawy } from "../three/
 import type { ProjektTekstura } from "../three/pilkarzModel";
 import { bajtyTekstury, parametryAktywne } from "../jakosc4k/profil";
 import { anizotropia4k, zarejestrujTeksture, zrodlo4k } from "../jakosc4k/tekstury3d";
+import { bokiKompletu } from "../jakosc4k/pamiecKarty";
 import { uriHerbu } from "../Herb";
 import { dzisiaj } from "../../engine/dzien";
 import { TEMP_HALI } from "../../engine/generatorUbioru/wspolne";
@@ -76,6 +78,7 @@ function warunkiMeczu(k: KontekstPostaci, p: PamiecMeczu, bezPamieci = false): W
   // MODEL: TEMP_HALI (brak liczby w Futsal Laws of the Game 2025-26); mecz hali poznaje się po kluczu drużyny mostu (mostFP: „fp|…”), też dla sędziów
   else if (d.startsWith("fp|")) pog = { temp: TEMP_HALI, opad: null };
   else try { if (kd && k.data) pog = pogodaUbioruMeczu(k.s, kd, k.data, k.godz, k.pogoda as never); } catch { pog = undefined; }
+  if (k.temp != null && k.temp >= 26 && pog) pog.slonceNisko = true; // 2.2.0 (X88): upalny, słoneczny dzień na plaży — część bramkarzy w czapce z daszkiem (Beach Soccer Laws, Law 4: czapka bramkarza dozwolona; próg 26 °C — MODEL)
   let roz: Parameters<typeof organizatorUbioru>[0];
   try { roz = rozgrywkiMeczu(k.s, k.m as never, d); } catch { roz = undefined; } // te same rozgrywki co naszywki meczu (strojMeczu → naszywkaMeczu)
   // zapas bez planu pogody (gra nie podaje scenie daty): miesiąc z DATY GRY (dawniej z zegara komputera), ta sama reguła co sędziowie
@@ -159,7 +162,7 @@ function projektKompletu(k: KontekstPostaci): { pt: ProjektTekstura; rekawy: THR
       // sesja 5 (25.12): rozdzielczość atlasu jak stara scena (Mecz3D.projektDruzyny): 4K — źródło 4K (w budżecie tekstur), inne
       // profile 256 → bokPaneluStroju podnosi do 1024 (telefon 768). Dawne stałe 512 nie było podnoszone — atlas 1024² zamiast 2048²:
       // sponsor na piersi rozmyty i nieczytelny, znak producenta jak dwa kwadraty.
-      const u4k = parametryAktywne().profil === "ultra", Rp = u4k ? zrodlo4k() / 2 : 256, Rr = u4k ? zrodlo4k(0.5) / 2 : 256;
+      const u4k = parametryAktywne().profil === "ultra", [Rp, Rr] = bokiKompletu(u4k, k.bramkarz, zrodlo4k);
       if (u4k) { zarejestrujTeksture(tex, { nazwa: "stroj-meczu", scena: "mecz", bajty: bajtyTekstury(2 * Rp, 2 * Rp) }); zarejestrujTeksture(texR, { nazwa: "rekawy-meczu", scena: "mecz", bajty: bajtyTekstury(2 * Rr, Rr) }); }
       const pt: ProjektTekstura = { tex, gotowe: { value: 0 } };
       const pr = projektZOpcji({ baza: k.kit.baza, dodatek: k.kit.dodatek, wzor: (k.kit.wzor ?? "jednolity") as never, spodenki: k.kit.spodenki || k.kit.dodatek, getry: k.kit.getry || k.kit.baza, kolnierz: k.kit.kolnierz,
@@ -181,6 +184,7 @@ export function opcjePostaciMeczu(k: KontekstPostaci): OpcjePostaci | undefined 
   const o = { ...(opcjeModeluUbioru(ub) as OpcjePostaci & { nazwisko?: string }), ...nadrukMeczowy(k, pamiecMeczu(k)) } as OpcjePostaci & { nazwisko?: string };
   // rozgrywki bez nazwisk na koszulkach (ub.nadruki.nazwiska = false): pusty napis — scena bierze kartotekę tylko przy braku wartości (??)
   if (ub.nadruki && !ub.nadruki.nazwiska) o.nazwisko = "";
+  const hp = k.hala ? wybraneStopyFP(k.s as never, k.id, "futsal") : undefined; if (hp) Object.assign(o, { buty: hp.buty, butyAkcent: hp.butyAkcent, butyWzor: undefined, podeszwaFP: hp.korki }); // H49: buty halowe wybrane przez gracza (na plaży i tak boso)
   const pk = projektKompletu(k); if (pk) o.projekt = pk.pt; // scena 11 × 11 nie podaje projektu (tylko hala) — nasz zostaje
   return o;
 }
@@ -273,7 +277,7 @@ export function zarejestrujUbiorPostaci(): void {
     const pmK = pamiec.get(k.m), pk = pmK?.projekty.get(kluczProjektu(k, pmK));
     if (pk && p.rig?.stroj) wlaczRekawy(p.rig.stroj.kosz, pk.rekawy, pk.pt.gotowe, { poz: "vPozM", kotwica: "diffuseColor.rgb = mix(cT, cP, przod);" });
     // 2.2.0: plaża (postać boso) — piasek na nogach i stroju od pierwszej minuty (rozgrzewka), dalej rośnie z minutami (hak zdarzeń)
-    if (k.hala && p.rig?.korzen.userData.boso) { const pm = pamiecMeczu(k); (pm.plaza ??= new Set()).add(p); piasekNaPostaci(p.rig, iloscPiasku(k.m)); opaskiStop3d(p.rig, { id: k.id, dna: k.zawodnik?.dna }); }
+    if (k.hala && p.rig?.korzen.userData.boso) { const pm = pamiecMeczu(k); (pm.plaza ??= new Set()).add(p); piasekNaPostaci(p.rig, iloscPiasku(k.m)); opaskiStop3d(p.rig, { id: k.id, dna: k.zawodnik?.dna, wybor: wybraneStopyFP(k.s as never, k.id, "plaza")?.opaski }); }
     if (p.rig?.stroj) kompletPostaci(p, k);
     if (!k.hala && p.rig?.stroj) { const pm = pamiecMeczu(k); pm.postacie.add(p); stanyMeczow.set(k.m, k.s); stanStrojowMeczu(k.m, k.s, pm, p); potMeczu(k.m, pm); }
     if (!k.hala && p.rig) { const pm = pamiecMeczu(k); pm.wyjscie.set(p, k); if (pm.wBluzach) bluzaWyjscia(p, k, pm); } // postać zbudowana w trakcie wyjścia — też w bluzie
