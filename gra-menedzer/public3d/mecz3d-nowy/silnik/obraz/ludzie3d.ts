@@ -47,6 +47,8 @@ export class Ludzie3D {
   }
   /** Kroki do kolejki dobudowy: ławki i trenerzy powstają przed meczem, a nie w trakcie akcji (każda osoba to kilkadziesiąt ms). */
   kroki(od: OdLudzi, kolor?: (id: string) => string | undefined): (() => unknown)[] { if (od.o?.mala) return this.zalozObsade(od, kolor); try { od.ludzie?.przygotuj(); } catch { /* spis powstanie w pierwszym kroku */ } return [...(od.ludzie?.osoby.values() ?? [])].filter((q) => !(this.lekka && q.stan === "siedzi" && q.fotel > 5)).map((q) => zKrokami(() => { if (!this.p.has(q.id)) { this.p.set(q.id, this.stworz(q)); this.stat.jest++; } }, () => this.wKrokach(q))); }
+  /** Ujęcia wstępu i wyjście drużyn, zanim ruszy gra: służby, media i obsługa hali stoją już na swoich miejscach. */
+  przedGra(dt: number, kam: THREE.PerspectiveCamera): void { const O = this.obsada ?? otoczenie(); if (!O) return; O.obiekt.visible = true; kam.updateMatrixWorld(); O.klatka(dt, kam.position, kam); }
   private piecze = false; private obsada: OsobyPieczone | null = null; private trenerzy = new TrenerzyHali();
   /** Hala i plaża: ławki, trenerzy, stolik sędziowski, porządkowi, fotoreporterzy — upieczone postacie w miejscach obiektu. */
   private hala(od: OdLudzi, dt: number, widac: boolean, kam: THREE.PerspectiveCamera, wysObrazu: number, kolor?: (id: string) => string | undefined, postac?: (id: string) => Postac | undefined) { if (postac) this.bidony(od.przerwy, postac);

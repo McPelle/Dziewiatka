@@ -64,7 +64,7 @@ const PM = new THREE.Matrix4(), FR = new THREE.Frustum(), KU = new THREE.Sphere(
 /** Jedna osoba w scenie: dwa plany szczegółu, lekkie kołysanie (nikt nie stoi jak posąg). */
 export class Figura {
   readonly g = new THREE.Group(); private siatki: THREE.Mesh[][] = [[], []]; private akt = 1; private u: Upieczona | null = null;
-  constructor(u: Upieczona, private faza = 0) { this.g.matrixAutoUpdate = false; this.ubierz(u); }
+  constructor(u: Upieczona, private faza = 0) { this.g.matrixAutoUpdate = false; this.g.visible = false; /* dopóki nie dostanie miejsca (klatka): bez tego gotowi ludzie stali jeden w drugim na środku boiska */ this.ubierz(u); }
   ubierz(u: Upieczona) { if (u === this.u) return; this.u = u; this.g.clear(); this.siatki = u.lod.map((l, n) => l.map((b) => { const m = new THREE.Mesh(b.geo, b.mat); m.matrixAutoUpdate = false; m.castShadow = false; m.receiveShadow = false; m.visible = n === this.akt; this.g.add(m); return m; })); }
   /** `skala` — ile pikseli ekranu ma osoba 1 m od kamery */
   klatka(x: number, y: number, z: number, ry: number, t: number, kam: THREE.Vector3, skala: number, siedzi = false) {
