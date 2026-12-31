@@ -1017,9 +1017,12 @@ const oczekujace = new Map<string, Promise<string | null>>();
 const kolejka: { k: string; o: OsobaTwarzy; ok: (s: string | null) => void; proby?: number; /** awatar chwilowo się nie udał — dawny portret bez zapisu na dysk */ zapas?: boolean; bezAwatara?: boolean; /** lekki portret na czas czekania już próbowany */ szybki?: boolean }[] = [];
 // 2.3.0 (BL3): awatar z postaci 3D liczy się ok. sekundy, a lista ma ich kilkanaście. Obrazek na ekranie dostaje od razu lekki portret tej samej osoby (dawny silnik, kilka ms; bez zapisu), potem awatar.
 // Kolejność: to, co widać (trener pierwszy), dalej od najbliższych ekranu.
-export interface CzekaNaPortret { /** lekki portret tej samej osoby, zanim zrobi się awatar */ szybki?: (u: string) => void; /** ile px obrazek ma do ekranu: 0 — widać go teraz, null — nie wiadomo */ odEkranu?: () => number | null }
+export interface CzekaNaPortret { /** lekki portret tej samej osoby, zanim zrobi się awatar */ szybki?: (u: string) => void; /** ile px obrazek ma do ekranu: 0 — widać go teraz, null — nie wiadomo */ odEkranu?: () => number | null; /** czy ekran jeszcze jest otwarty — zamknięty nie rusza pracy z kolejki */ potrzebny?: () => boolean }
 const czekajacy = new Map<string, Set<CzekaNaPortret>>();
 const odEkranu = (k: string): number => { let d = Infinity; for (const c of czekajacy.get(k) ?? []) { const v = c.odEkranu?.(); if (v != null) d = Math.min(d, v); } return d === Infinity ? 1 /* bez miejsca na ekranie: zaraz po widocznych */ : d; };
+const NA_ZAPAS: CzekaNaPortret = {}; // zlecenie bez ekranu: zawsze potrzebne
+/** Portrety ekranu, który gracz zamknął, schodzą z kolejki: skład liczył się dalej i trzymał kartę graficzną, gdy na ekranie była już tabela. Przy powrocie zlecą się od nowa (gotowe są w pamięci). */
+function wyrzucNiepotrzebne(): void { for (let i = kolejka.length - 1; i >= 0; i--) { const z = kolejka[i], s = czekajacy.get(z.k); if (!s || [...s].some((c) => c.potrzebny?.() ?? true)) continue; kolejka.splice(i, 1); z.ok(null); } }
 /** Następne zlecenie na początek kolejki. */
 function ustawKolejnosc(): void { if (kolejka.length < 2) return; let naj = 0, b = Infinity; kolejka.forEach((z, i) => { const w = Math.min(1e6, odEkranu(z.k)) - (z.o.rola === "trener" ? 0.5 : 0) + i * 1e-4; if (w < b) { b = w; naj = i; } }); if (naj) kolejka.unshift(kolejka.splice(naj, 1)[0]); }
 /** Najlżejsze telefony mają na stałe dawny portret — zapisany osobno, żeby po zmianie jakości grafiki nie udawał awatara. */
@@ -1067,7 +1070,7 @@ async function petla() {
   try {
     const czas = { ms: 0 }; // tylko praca w wątku (render + odczyt), bez czekania na GPU
     while (kolejka.length && czas.ms < (wolno ? 1 : 12)) {
-      ustawKolejnosc(); const pusty = wolno ? undefined : kolejka.find((z) => !z.szybki && !z.bezAwatara && awatarMozliwy(z.o) && odEkranu(z.k) === 0);
+      wyrzucNiepotrzebne(); if (!kolejka.length) break; ustawKolejnosc(); const pusty = wolno ? undefined : kolejka.find((z) => !z.szybki && !z.bezAwatara && awatarMozliwy(z.o) && odEkranu(z.k) === 0);
       if (pusty) { pusty.szybki = true; await dawnyGotowy(pusty.o); if (!silnik) { await chwilaBezczynnosci(300); zbuduj(); } let u: string | null = null; try { u = silnik ? await renderujBezBlokady(pusty.o, true, czas) : null; } catch { /* zostaje sylwetka */ } if (u) for (const c of czekajacy.get(pusty.k) ?? []) c.szybki?.(u); continue; }
       // AW1: najpierw awatar z tej samej postaci 3D co na boisku (obraz3d/portret.ts); dawny portret z własną głową — tylko zapas
       if (!kolejka[0].bezAwatara && awatarMozliwy(kolejka[0].o)) {
@@ -1145,7 +1148,7 @@ function norm(o: OsobaTwarzy): OsobaTwarzy { const n = o.nastroj ?? 0; return { 
 export function portret3d(osoba: OsobaTwarzy, czeka?: CzekaNaPortret): Promise<string | null> {
   const o = norm(osoba); const k = kluczZapisu(o);
   const m = pamiec.get(k); if (m) return Promise.resolve(m);
-  if (czeka) { let s = czekajacy.get(k); if (!s) czekajacy.set(k, (s = new Set())); s.add(czeka); }
+  { let s = czekajacy.get(k); if (!s) czekajacy.set(k, (s = new Set())); s.add(czeka ?? NA_ZAPAS); }
   const w = oczekujace.get(k); if (w) return w;
   if (!webglDostepny()) { czekajacy.delete(k); return Promise.resolve(null); }
   const pr = idbCzytaj(k).then((z) => {

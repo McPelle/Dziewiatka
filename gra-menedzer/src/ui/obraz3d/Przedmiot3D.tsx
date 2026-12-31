@@ -15,7 +15,7 @@ export function useObrazPrzedmiotu(o: OpcjePrzedmiotu | null): string | null {
     if (!wl || !o) { setObraz(null); return; }
     const z = obrazPrzedmiotuZPamieci(o); if (z) { setObraz(z); return; }
     let aktualny = true;
-    void obrazPrzedmiotu(o, { pilne: true }).then((u) => { if (aktualny && zyje.current && u) setObraz(u); });
+    void obrazPrzedmiotu(o, { pilne: true, czeka: () => aktualny && zyje.current }).then((u) => { if (aktualny && zyje.current && u) setObraz(u); });
     return () => { aktualny = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [klucz, wl]);

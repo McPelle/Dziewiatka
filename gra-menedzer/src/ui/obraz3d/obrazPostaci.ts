@@ -3,7 +3,7 @@
 // i IndexedDB. Każde następne (także po ponownym uruchomieniu gry) — gotowy obraz bez WebGL. Klucz: wersja renderera +
 // odcisk kodu nadruków (agent strojów) + strój, naszywki, rozgrywki, reklamy, wygląd osoby (DNA, wizerunek) + rozmiar w px.
 import type * as Postac from "./postac";
-import { KolejkaBezczynnosci, haszKlucza } from "./kolejka";
+import { Czekajacy, KolejkaBezczynnosci, haszKlucza } from "./kolejka";
 import { obrazSprawdzony, obrazWidoczny, PamiecObrazow, zapomnijSprawdzenie } from "./pamiec";
 import type { OpcjePostaci3D } from "./typy";
 import { wizerunekPoDna } from "../wizerunek/rejestr";
@@ -15,9 +15,9 @@ const pamiec = new PamiecObrazow("postacie", { ramKB: 10 * 1024, idbWpisy: 160 }
 const kolejka = new KolejkaBezczynnosci("postać");
 let modul: Promise<typeof Postac> | null = null;
 const zaladuj = () => (modul ??= import("./postac").catch((e) => { modul = null; throw e; }));
-const wToku = new Map<string, Promise<string | null>>();
+const wToku = new Map<string, Promise<string | null>>(), czekajacy = new Czekajacy(); let pominiete = 0;
 const czasy: Record<string, number>[] = [];
-zarejestrujDiag("postacie", () => ({ kolejka: kolejka.dlugosc, czasy: czasy.slice(-8) }));
+zarejestrujDiag("postacie", () => ({ kolejka: kolejka.dlugosc, pominiete, czasy: czasy.slice(-8) }));
 
 
 /** Klucz obrazu (tylko to, co widać). */
@@ -45,7 +45,7 @@ export function odrzucObrazPostaci(o: OpcjePostaci3D, u?: string | null) {
 
 /** Obraz postaci sprawdzony (dekoduje się, nie jest pusty): zły obraz z pamięci → usunięty i wyrenderowany jeszcze raz;
  *  druga porażka → null (UI pokazuje rysunek 2D stroju zamiast pustego miejsca). */
-export async function obrazPostaciSprawdzony(o: OpcjePostaci3D, opc: { pilne?: boolean } = {}): Promise<string | null> {
+export async function obrazPostaciSprawdzony(o: OpcjePostaci3D, opc: ZlecenieObrazu = {}): Promise<string | null> {
   for (let proba = 0; proba < 2; proba++) {
     const u = await obrazPostaci(o, opc);
     if (!u) return null;
@@ -55,13 +55,16 @@ export async function obrazPostaciSprawdzony(o: OpcjePostaci3D, opc: { pilne?: b
   return null;
 }
 
-/** Obraz postaci w stroju (adres blob:) albo null (brak WebGL / błąd — UI zostaje przy rysunku). `pilne` — ktoś na niego patrzy. */
-export function obrazPostaci(o: OpcjePostaci3D, opc: { pilne?: boolean } = {}): Promise<string | null> {
-  const k0 = kluczPostaci(o);
+/** `pilne` — ktoś na obraz patrzy; `czeka` — czy jeszcze na niego czeka (ekran otwarty): gdy nie czeka już nikt, praca z kolejki nie rusza (2.3.0). */
+export interface ZlecenieObrazu { pilne?: boolean; czeka?: () => boolean }
+/** Obraz postaci w stroju (adres blob:) albo null (brak WebGL / błąd / ekran zamknięty — UI zostaje przy rysunku). */
+export function obrazPostaci(o: OpcjePostaci3D, opc: ZlecenieObrazu = {}): Promise<string | null> {
+  const k0 = kluczPostaci(o); czekajacy.dodaj(k0, opc.czeka);
   const w = wToku.get(k0); if (w) return w;
   const pr = (async () => {
     if (odciskZnany()) { const z = await pamiec.czytaj(k0); if (z) return z; }
     return kolejka.dodaj(async () => {
+      if (!czekajacy.potrzebny(k0)) { pominiete++; return null; }
       const m = await zaladuj(); ustalOdcisk(m.odciskProjektu());
       const k = kluczPostaci(o); // po wczytaniu kawałka odcisk mógł się zmienić (nowe nadruki)
       const z = await pamiec.czytaj(k); if (z) return z;
@@ -71,7 +74,7 @@ export function obrazPostaci(o: OpcjePostaci3D, opc: { pilne?: boolean } = {}): 
       czasy.push(wynik.czasy); if (czasy.length > 20) czasy.shift();
       return pamiec.zapisz(k, wynik.blob);
     }, { pilne: opc.pilne });
-  })().catch(() => null).finally(() => wToku.delete(k0));
+  })().catch(() => null).finally(() => { wToku.delete(k0); czekajacy.koniec(k0); });
   wToku.set(k0, pr);
   return pr;
 }

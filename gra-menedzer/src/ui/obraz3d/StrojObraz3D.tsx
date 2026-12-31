@@ -82,12 +82,12 @@ function Obraz(p0: PropsStrojObraz3D) {
   useEffect(() => {
     if (!o) return;
     const z = obrazPostaciZPamieci(o); setObraz(z);
-    let akt = true;
+    let akt = true; const czeka = () => akt && zyje.current; // 2.3.0: po zamknięciu ekranu prace z kolejki nie ruszają
     const pozostale = () => { // w bezczynności: pozostałe komplety (przełączenie chipem bez czekania)
-      for (const x of komplety) { if (x === k) continue; const ox = opcje(x); if (ox) void obrazPostaciSprawdzony(ox); }
+      for (const x of komplety) { if (x === k) continue; const ox = opcje(x); if (ox) void obrazPostaciSprawdzony(ox, { czeka }); }
     };
-    if (z) { pozostale(); return; }
-    obrazPostaciSprawdzony(o, { pilne: true }).then((u) => { if (!akt || !zyje.current) return; setObraz(u); if (u) pozostale(); }, () => akt && setObraz(null));
+    if (z) pozostale();
+    else obrazPostaciSprawdzony(o, { pilne: true, czeka }).then((u) => { if (!akt || !zyje.current) return; setObraz(u); if (u) pozostale(); }, () => akt && setObraz(null));
     return () => { akt = false; };
   }, [klucz, proba]); // eslint-disable-line react-hooks/exhaustive-deps
   // obraz nie wczytał się na ekranie (np. zwolniony adres blob:) — wpis do kosza i jedna ponowna próba, potem rysunek 2D
