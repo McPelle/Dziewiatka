@@ -33,9 +33,12 @@ const wariantyGeo = new WeakMap<THREE.BufferGeometry, Map<string, THREE.BufferGe
 function przeksztalc(geo: THREE.BufferGeometry, klucz: string, f: (p: THREE.Vector3) => void): THREE.BufferGeometry {
   let m = wariantyGeo.get(geo); if (!m) { m = new Map(); wariantyGeo.set(geo, m); }
   let g = m.get(klucz); if (g) return g;
-  g = geo.clone(); const pa = g.getAttribute("position") as THREE.BufferAttribute, v = new THREE.Vector3();
-  for (let i = 0; i < pa.count; i++) { v.fromBufferAttribute(pa, i); f(v); pa.setXYZ(i, v.x, v.y, v.z); }
-  pa.needsUpdate = true; g.computeBoundingBox(); g.computeBoundingSphere(); g.userData = { ...geo.userData, zrodloP21: geo, wariantP21: klucz };
+  // 2.3.0 (pamięć telefonu): wspólne z oryginałem są tylko kształty osoby (81 sztuk, 4 MB na każdą długość nogawki — clone() je kopiował); położenia, normalne i trójkąty własne, bo krój pasa zmienia je w miejscu
+  const dane = {}; g = new THREE.BufferGeometry(); g.name = geo.name; for (const k of Object.keys(geo.attributes)) if (k !== "position") g.setAttribute(k, (geo.attributes[k] as THREE.InterleavedBufferAttribute).clone(dane)); g.setIndex(geo.index ? geo.index.clone() : null); for (const q of geo.groups) g.addGroup(q.start, q.count, q.materialIndex);
+  for (const k of Object.keys(geo.morphAttributes) as "position"[]) g.morphAttributes[k] = geo.morphAttributes[k]; g.morphTargetsRelative = geo.morphTargetsRelative;
+  const p0 = geo.getAttribute("position"), pa = new THREE.BufferAttribute(new Float32Array(p0.count * 3), 3), v = new THREE.Vector3(); g.setAttribute("position", pa);
+  for (let i = 0; i < pa.count; i++) { v.fromBufferAttribute(p0, i); f(v); pa.setXYZ(i, v.x, v.y, v.z); }
+  g.computeBoundingBox(); g.computeBoundingSphere(); g.userData = { ...geo.userData, zrodloP21: geo, wariantP21: klucz };
   m.set(klucz, g); return g;
 }
 /** Koszulka na wierzchu: dół (od 1,07 m) opada o OPAD_KOSZULKI i rozszerza się o 14% (zakrywa pas spodenek). */
