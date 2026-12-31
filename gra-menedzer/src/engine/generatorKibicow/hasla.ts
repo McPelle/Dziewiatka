@@ -1,6 +1,7 @@
 // Hasła opraw — WYMYŚLONE, kompozycyjne (szablon × sloty × pas dolny), bez wulgaryzmów i polityki. Sloty biorą
 // tożsamość klubu (krótka nazwa, przydomek, miasto, rok założenia, barwy) i okazję (lata, legenda, rywal).
 // Szablon, którego slotu nie da się pewnie wypełnić (np. brak dopełniacza miasta), jest pomijany — bez złych końcówek.
+import { BANK_ZACZEPEK } from "./zaczepki";
 import { dopKlubu } from "../odmiana";
 import type { Klub, StanGry } from "../types";
 import type { Los } from "./los";
@@ -70,7 +71,7 @@ const DERBY_REGION = ["Region ma jednego króla — {K}", "{M} czy {MR}? Wszyscy
 const KOSA = ["Mecz o honor", "Dziś nie ma sentymentów — liczy się tylko wynik", "Nasza ziemia, nasze zasady", "Tu się nie przegrywa", "Honor i barwy — reszta się nie liczy",
   "Na ten mecz czekaliśmy cały sezon", "Nie oddamy ani metra", "{M} nie zapomina", "Dziś gramy o coś więcej niż trzy punkty"];
 const DERBY_WYJAZD = ["Dziś {M} gra na wyjeździe, ale śpiewa jak u siebie", "Z {MD} po zwycięstwo", "Daleko od domu, blisko serca", "Wasz stadion, nasz głos"];
-/** Hasła sportowej rywalizacji na derbach — od łatki 1.10 TYLKO neutralne i pozytywne (bez docinków wobec rywala). */
+/** Hasła sportowej rywalizacji na derbach: neutralne i pozytywne; od 2.4.0 dochodzą żartobliwe zaczepki (zaczepki.ts) — nigdy wulgarne na oprawie. */
 const DOCINKI = ["Szacunek dla rywala, serce dla barw", "Derby to święto całego regionu", "Niech dziś wygra futbol — i nasze barwy", "{M} śpiewa od pierwszej minuty",
   "Rywalizacja na boisku, kultura na trybunach", "Derby mają historię — dziś piszemy jej nowy rozdział", "Na derby całym sercem", "Walczcie o każdy metr — my śpiewamy za was",
   "Dziś cały stadion w naszych barwach", "Wielki mecz zasługuje na wielki doping"];
@@ -138,7 +139,7 @@ export function haslo(L: Los, okazja: Okazja, sl: Sloty, o: { wyjazd?: boolean; 
   let docinka = false;
   if (okazja.typ === "derby") {
     const kosa = /ryzyka|kosa|zerwana/i.test(okazja.opis);
-    if (o.docinki && L.szansa(0.35)) { pula = DOCINKI.filter((x) => !kosa || !/derb/i.test(x)); docinka = true; }
+    if (o.docinki && L.szansa(0.35)) { pula = [...DOCINKI, ...(o.wyjazd ? BANK_ZACZEPEK.goscie : BANK_ZACZEPEK.gospodarze)].filter((x) => !kosa || !/derb|sąsiedzi/i.test(x)); docinka = true; } // PW1: oprawa też może żartem zaczepić rywala
     else if (kosa) pula = o.wyjazd ? [...KOSA, "Daleko od domu, blisko serca", "Wasz stadion, nasz głos"] : KOSA;
     else pula = o.wyjazd ? [...DERBY_WYJAZD, ...DERBY_REGION] : o.tenSamOsrodek ? DERBY_MIASTO : DERBY_REGION;
   } else if (okazja.typ === "pozegnanie_legendy") pula = okazja.legenda?.kapitan ? [...LEGENDA, ...LEGENDA_KAPITAN] : LEGENDA;

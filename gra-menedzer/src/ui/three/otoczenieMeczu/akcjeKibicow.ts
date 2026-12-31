@@ -135,17 +135,25 @@ export function akcjeKibicow(k: KontekstOtoczenia, root: THREE.Object3D, d: Dane
     grupa.add(g); grupy.push({ g, do: czas + 30 });
   };
 
+  /** mur pod sektorem gości za bramką (x lica i środek z): prosty odcinek bez przejść; brak na małych obiektach */
+  let mur: { x: number; z: number } | null | undefined;
+  const murGosci = (): { x: number; z: number } | null => { if (mur !== undefined) return mur; mur = null;
+    const siatki: THREE.Mesh[] = []; k.stadion.updateMatrixWorld(true); k.stadion.traverse((o) => { const q = o as THREE.Mesh; if (q.isMesh && !(q as unknown as THREE.InstancedMesh).isInstancedMesh && q.visible && !/plotn|flag|reklam|LED/i.test(q.name)) siatki.push(q); });
+    const r = new THREE.Raycaster(); for (const z of [-SZ / 2 + 12, -SZ / 2 + 14, -SZ / 2 + 17]) { const x = [0.5, 0.95].map((y) => [-4, 0, 4].map((dz) => { r.set(new THREE.Vector3(DL / 2 + 5.2, y, z + dz), new THREE.Vector3(1, 0, 0)); r.far = 12; return r.intersectObjects(siatki, false)[0]?.point.x ?? NaN; })).flat(); if (x.every(Number.isFinite) && Math.max(...x) - Math.min(...x) < 0.25) { mur = { x: Math.min(...x), z }; break; } }
+    return mur; };
+
   // —— transparent wieszany na trybunie sektora ——
   let transparent: THREE.Mesh | undefined, transT = 0;
   const zdejmijTransparent = () => { if (!transparent) return; transparent.removeFromParent(); transparent.geometry.dispose(); const tm = transparent.material as THREE.MeshBasicMaterial; tm.map?.dispose(); tm.dispose(); transparent = undefined; };
+  if (!fontyFlagGotowe()) void wczytajFontyFlag();
   const pokazTransparent = (tekst: string, sektor: Sektor) => {
     zdejmijTransparent(); const c = document.createElement("canvas"); c.width = 1024; c.height = 128; const g = c.getContext("2d")!;
     g.fillStyle = "#f4f1e8"; g.fillRect(0, 0, 1024, 128); g.fillStyle = kit(sektor).baza; g.fillRect(0, 0, 1024, 14); g.fillRect(0, 114, 1024, 14);
-    { const tt = tekstZAliasami(tekst); let px = 58; g.font = `bold ${px}px Arial`; while (g.measureText(tt).width > 990 && px > 28) { px -= 2; g.font = `bold ${px}px Arial`; } g.fillStyle = "#111"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(tt, 512, 66, 990); }
+    { const tt = tekstZAliasami(tekst); const kroj = (n: number) => (fontyFlagGotowe() ? `${n}px 'FlagaPedzel', cursive` : `bold ${n}px Arial`); let px = 78; g.font = kroj(px); while (g.measureText(tt).width > 990 && px > 28) { px -= 2; g.font = kroj(px); } /* malowany pędzlem, jak na płótnie z młyna */ g.fillStyle = "#111"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(tt, 512, 66, 990); }
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
     transparent = new THREE.Mesh(new THREE.PlaneGeometry(sektor === "gosci" ? 13 : 30, sektor === "gosci" ? 1.6 : 3.6), new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide, ...(k.noc ? { color: 0xb8b8b8 } : {}) })); transparent.name = "transparentKibicow"; czytelnaZObuStron(transparent.material as THREE.Material);
     const ob = sektor === "gosci" ? undefined : obrysMlyna(); // gospodarze: w młynie (pierwsze rzędy), przodem do boiska
-    if (sektor === "gosci") transparent.position.set(DL / 2 - 7, 3.0, -SZ / 2 - 5.45); else if (ob) ulozNaTrybunie(transparent, ob, 30, 3.6, DL, SZ, 0.0); else { transparent.position.set(-6, 4.2, -SZ / 2 - 9); transparent.rotation.x = -0.4; }
+    const mg = sektor === "gosci" ? murGosci() : null; if (mg) { transparent.position.set(mg.x + 0.15, 2.45, -SZ / 2 + 7.6); transparent.rotation.y = -Math.PI / 2; } /* przed pierwszymi rzędami sektora gości */ else if (sektor === "gosci") transparent.position.set(DL / 2 - 7, 3.0, -SZ / 2 - 5.45); else if (ob) ulozNaTrybunie(transparent, ob, 30, 3.6, DL, SZ, 0.0); else { transparent.position.set(-6, 4.2, -SZ / 2 - 9); transparent.rotation.x = -0.4; }
     grupa.add(transparent); transT = 25;
   };
 
@@ -168,9 +176,7 @@ export function akcjeKibicow(k: KontekstOtoczenia, root: THREE.Object3D, d: Dane
 
   // —— PK35: napis sprayem na ścianie sektora gości, namalowany przed meczem derbowym albo podwyższonego ryzyka ——
   const zbudujGraffiti = () => { const tekst = m.graffitiSektora; if (!tekst || pusto) return;
-    const siatki: THREE.Mesh[] = []; k.stadion.updateMatrixWorld(true); k.stadion.traverse((o) => { const q = o as THREE.Mesh; if (q.isMesh && !(q as unknown as THREE.InstancedMesh).isInstancedMesh && q.visible && !/plotn|flag|reklam|LED/i.test(q.name)) siatki.push(q); });
-    const r = new THREE.Raycaster(); let traf: { x: number; z: number } | undefined;
-    for (const z of [-SZ / 2 + 12, -SZ / 2 + 14, -SZ / 2 + 17]) { const x = [0.5, 0.95].map((y) => [-4, 0, 4].map((dz) => { r.set(new THREE.Vector3(DL / 2 + 5.2, y, z + dz), new THREE.Vector3(1, 0, 0)); r.far = 12; return r.intersectObjects(siatki, false)[0]?.point.x ?? NaN; })).flat(); if (x.every(Number.isFinite) && Math.max(...x) - Math.min(...x) < 0.25) { traf = { x: Math.min(...x), z }; break; } }
+    const traf = murGosci();
     if (!traf) return; const c = document.createElement("canvas"); c.width = 1280; c.height = 180; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
     const maluj = () => { const g = c.getContext("2d")!, los = (i: number) => { const x = Math.sin(i * 71.3 + ziarno % 977) * 43758.5453; return x - Math.floor(x); }; g.clearRect(0, 0, 1280, 180); let px = 150; const font = () => { g.font = `${px}px ${fontyFlagGotowe() ? "'FlagaPedzel', cursive" : "Arial"}`; }; font(); while (g.measureText(tekst).width > 1200 && px > 40) { px -= 4; font(); }
       g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round"; const kol = kit("gospodarzy"); g.save(); g.translate(640, 88); g.rotate((los(1) - 0.5) * 0.03); g.shadowColor = kol.baza; g.shadowBlur = 14; g.lineWidth = 20; g.strokeStyle = kol.baza; g.strokeText(tekst, 0, 0); g.shadowBlur = 0; g.lineWidth = 5; g.strokeStyle = "#141414"; g.strokeText(tekst, 0, 0); g.fillStyle = kol.dodatek; g.fillText(tekst, 0, 0); g.restore();

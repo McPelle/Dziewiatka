@@ -35,6 +35,8 @@ import { czyKrwawiacaRana, zmianaKoszulki, tekstZejsciaKrew, tekstPowrotuKrew } 
 import { u01 as u01Sprzetu, h32 as h32Sprzetu } from "./generatorKorkow/kolory"; // podeszwa niedopasowana do nawierzchni (#1156)
 import { okrzykMlyna } from "./flagi";
 import { improwizacja, przyspiewka } from "./przyspiewki";
+import { faktyRywala, okrzykProwadzacego, type ChwilaDopingu } from "./generatorKibicow/zaczepki";
+import { Los as LosKibicow } from "./generatorKibicow/los";
 import { los, losInt, odm, rnd, szansa, wybierz, wybierzWazone, zLosem } from "./losuj";
 import { autoSklad, czynnikiModelu, skladnikiSily, dostepny, efektywna, FORMACJE, silaSkladu, przydzielSloty, czyUE, limitSpozaUE } from "./mecz";
 import { atutSzczebla, kontekstMeczu, korektaNaZywo, NA_ZYWO, stanGry, xgSil } from "./modelWyniku";
@@ -199,6 +201,7 @@ export interface MeczLive {
   wsparcie?: { dom: { nazwa: string; kolory: [string, string] }[]; gosc: { nazwa: string; kolory: [string, string] }[] }; // zgody/układy/obóz na trybunach
   kultura?: { dom: import("./flagi").KulturaTrybun; gosc: import("./flagi").KulturaTrybun };
   transparentTeraz?: { tekst: string; sektor: "gospodarzy" | "gosci"; min: number };
+  /** PK43: co prowadzący doping właśnie intonuje z podestu (scena: megafon i ręce) */ prowadzacyTeraz?: { tekst: string; min: number; chwila: string };
   /** PK35: napis gospodarzy na ścianie sektora gości — widoczny przez cały mecz */ graffitiSektora?: string;
   wizualTeraz?: { typ: "dach" | "dron" | "kukla" | "balony" | "pirotechnika" | "graffiti" | "papier"; sektor: "gospodarzy" | "gosci"; min: number };
   /** Seria rzutów karnych (po 5, potem do pierwszej pomyłki). */
@@ -481,6 +484,9 @@ function pGolSerii(wyk: Zawodnik | undefined, gk: Zawodnik | undefined, nr: numb
   return Math.max(0.5, Math.min(0.92, 0.76 + (uMix(wyk, [["karne", 0.55], ["opan", 0.2], ["presja", 0.25]]) - uMix(gk, [["ref", 0.5], ["jeden", 0.5]])) / 220 + (wyk?.cechy?.includes("egzekutor") ? 0.05 : 0) - presja * (1.5 - u(wyk, "presja") / 100)));
 }
 
+/** Potoczna nazwa klubu w okrzyku („Lech”, „Widzew”). */
+const krotkoKlub = (n: string) => n.split(" ").filter((w) => w.length > 2 && !/^(KS|MKS|GKS|LKS|LZS|TS|SKS|KP|MZKS|ZKS|FC|II|III)$/.test(w))[0] ?? n;
+
 /** Jedna minuta meczu. Zwraca true, gdy padł gol. W `m.wazne` zostaje ważne zdarzenie (gol, czerwona, uraz, VAR…) do auto-pauzy. */
 /** Minuta meczu; z ziarnem meczu (P43), gdy mecz je ma (stare zapisy — Math.random jak dotąd). */
 export function krokMinuty(s: StanGry, m: MeczLive): boolean {
@@ -547,8 +553,15 @@ function krokMinutyWew(s: StanGry, m: MeczLive): boolean {
     const gk = m.gosc.naBoisku.map((id) => s.zawodnicy[id]).find((z) => z?.poz === "BR");
     if (poGolu || (m.polowa === 2 && m.min === 46) || rnd() < 0.03) {
       const t = improwizacja(s.kluby[m.dom.klubId], s.kluby[m.gosc.klubId], { wynik: m.gd - m.gg, min: m.min, strzelec: poGolu ? s.zawodnicy[ostGol.strzelec]?.nazwisko : undefined, bramkarzRywala: gk?.nazwisko, sedzia: rnd() < 0.15 ? "Panie sędzio" : undefined, derby: m.bezp.derby, przerwa: m.polowa === 2 && m.min === 46 });
-      m.komentarz.unshift({ min: tekstMinuty(m), typ: "kibice", tekst: `🎤 Gniazdowy z megafonu, na poczekaniu — młyn podchwytuje: „${t}”` });
+      m.komentarz.unshift({ min: tekstMinuty(m), typ: "kibice", tekst: `🎤 Gniazdowy z megafonu, na poczekaniu — młyn podchwytuje: „${t}”` }); m.prowadzacyTeraz = { tekst: t, min: m.min, chwila: poGolu ? "gol" : "improwizacja" };
     }
+  }
+  // PK43: prowadzący doping reaguje na to, co dzieje się na boisku, a na derbach i przy kosie układa zaczepki pod rywala. Własne ziarno — silnik bez zmian.
+  if (m.bezp && m.bezp.widzowie > 0 && m.kultura?.dom.gniazdowy && !m.tlo) {
+    const D = s.kluby[m.dom.klubId], R = s.kluby[m.gosc.klubId], LP = new LosKibicow(`prowadzacy|${s.sezon}|${s.kolejka}|${D.id}|${R.id}|${m.polowa}|${m.min}`), ost = m.gole[m.gole.length - 1], swiezy = (x?: { min: number }) => !!x && x.min === (m.polowa === 1 ? Math.min(45, m.min - 1) : m.min - 1), kartka = [...m.kartki].reverse().find((x) => x.typ === "czerwona");
+    const goracy = !m.zgodaMecz && (m.bezp.derby || relacjaKlubow(s, D.id, R.id)?.typ === "kosa"), chwila: ChwilaDopingu | undefined = swiezy(ost) && ost.klubId === R.id ? "stracony" : swiezy(kartka) ? (kartka!.klubId === R.id ? (goracy ? "czerwonaRywala" : undefined) : "czerwonaNasza") : swiezy(ost) && m.gd - m.gg === 3 && goracy ? "wysokie" : goracy && LP.szansa(0.045) ? "zaczepka" : undefined;
+    if (chwila) { const t = okrzykProwadzacego(LP, chwila, { K: krotkoKlub(D.nazwa), R: krotkoKlub(R.nazwa) }, chwila === "zaczepka" ? faktyRywala(s, D, R, m.bezp.derby) : undefined); m.prowadzacyTeraz = { tekst: t, min: m.min, chwila };
+      m.komentarz.unshift({ min: tekstMinuty(m), typ: "kibice", tekst: `📣 ${chwila === "zaczepka" ? "Prowadzący doping odwraca się do sektora gości, a młyn powtarza" : "Prowadzący doping podnosi młyn"}: „${t}”` }); }
   }
   if (m.bezp && m.bezp.widzowie > 0 && rnd() < 0.07) {
     // prawdziwe przyśpiewki klubu (gdy są w danych), inaczej ogólny doping młyna; czasem odpowiada klatka gości
