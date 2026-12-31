@@ -1,6 +1,7 @@
 // WYPOSAŻENIE ŚCIAN HALI. Budynek (trybuny, dach, okna, wentylacja, tablica) stawia gra — ui/futsalPlaza/hala3d; ściany za bramkami były gładkie. Tu dochodzi to, co widać w prawdziwych
 // halach wielofunkcyjnych: słupy i rygle, panele akustyczne (wełna drzewna, lamele, szachownica w barwach), drabinki gimnastyczne, kosze złożone pod ścianą, siatka ochronna za bramką i napis
 // z nazwą obiektu. Wybór z ziarna hali (osobny strumień), więc każda drużyna ma swoją stałą halę, a reszta cech się nie zmienia. Wymiary: drabinka 0,9 × 2,6 m i tablica kosza 1,8 × 1,05 m — typowe wyroby; rozstaw: MODEL.
+import { KameryGry } from "./kameryGry";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
@@ -10,6 +11,7 @@ const plotno = (w: number, h: number, f: (g: CanvasRenderingContext2D) => void, 
 const hex = (n: number) => `#${n.toString(16).padStart(6, "0")}`, jasny = (n: number) => ((n >> 16) & 255) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11 > 140;
 
 export function doposazHale(g: THREE.Group, d: DaneHali): void {
+  KameryGry.sala = { X: d.X, Zs: d.Zs, Zn: Math.abs(d.Zn), H: d.H }; // kamery gry nie wchodzą w ściany ani w dach
   g.userData.nazwaObiektu = d.nazwa;
   const r = los(d.ziarno ^ 0x5c1a), { X, H, hC } = d, GL = d.Zn + d.Zs, zC = (d.Zs - d.Zn) / 2, gora = H + 1.5, bryly = new Map<THREE.Material, THREE.BufferGeometry[]>(), mat = (c: number, ro = 0.6, me = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: ro, metalness: me });
   /** bryła w układzie ściany: `t` wzdłuż ściany (0 — środek), `y`, `u` od ściany do środka hali; `k` = −1 ściana W, +1 ściana E */

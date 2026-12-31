@@ -32,7 +32,7 @@ export class PodaniaRak {
   /** Kto trzyma czyjąś rękę, stoi: pół kroku w stronę drugiej osoby albo od niej, aż ręce mają wygodną odległość. */
   krok(t: number, dt: number) {
     if (!this.pary.length) return; this.pary = this.pary.filter((p) => t < p.od + p.ile + 6 && (p.ruszyl < 0 || t - p.ruszyl < p.puszcza + 0.6));
-    for (const p of this.pary) { if (t < p.od) continue; const A = p.a.poz(), B = p.b.poz(), dx = B[0] - A[0], dz = B[1] - A[1], d = H(dx, dz) || 1, cel = ODSTEP * (p.a.sk + p.b.sk) / 2 * (p.styl === "kciuk" ? 0.9 : 1); if (p.ruszyl < 0) { if (d > cel + 0.5) continue; p.ruszyl = t; } if (t - p.ruszyl > p.puszcza) continue; const m = kl(d - cel, -0.35 * dt, 0.55 * dt) / 2; p.a.przesun?.((dx / d) * m, (dz / d) * m); p.b.przesun?.((-dx / d) * m, (-dz / d) * m); }
+    for (const p of this.pary) { if (t < p.od) continue; const A = p.a.poz(), B = p.b.poz(), dx = B[0] - A[0], dz = B[1] - A[1], d = H(dx, dz) || 1, cel = ODSTEP * (p.a.sk + p.b.sk) / 2 * (p.druga !== null ? 0.88 : p.styl === "kciuk" ? 0.9 : 1); /* z drugą ręką na ramieniu stoi się bliżej */ if (p.ruszyl < 0) { if (d > cel + 0.5) continue; p.ruszyl = t; } if (t - p.ruszyl > p.puszcza) continue; const m = kl(d - cel, -0.35 * dt, 0.55 * dt) / 2; p.a.przesun?.((dx / d) * m, (dz / d) * m); p.b.przesun?.((-dx / d) * m, (-dz / d) * m); }
   }
   dane(id: string, t: number): UsciskOsoby | null {
     for (const p of this.pary) {
@@ -42,7 +42,7 @@ export class PodaniaRak {
       const oko = u > (ja ? p.okoB : p.okoA) && u < k + 0.35, b = p.druga === ja ? kl(lin(u, 0.5, 0.8) - lin(u, k, k + 0.3), 0, 1) : 0;
       return { d: { c, e, u: lin(u, 0, 0.42) - lin(u, k + 0.16, k + 0.58), styk: lin(u, 0.28, 0.5) - lin(u, k + 0.06, k + 0.26), palce: lin(u, 0.4, 0.58) - lin(u, k - 0.02, k + 0.15), styl: p.styl, wiel: on.sk / jaO.sk, para: p.klucz },
         patrzy: oko ? [O[0], 1.63 * on.sk, O[1]] : [c[0], c[1] + 0.1, c[2]], /* najpierw na dłonie, potem w oczy */
-        lewa: b > 0 ? [O[0] - e[0] * 0.12 + e[1] * 0.2, 1.43 * on.sk, O[1] - e[1] * 0.12 - e[0] * 0.2] : null }; // lewa dłoń na prawym barku drugiej osoby
+        lewa: b > 0 ? [O[0] - e[0] * 0.24 + e[1] * 0.28, 1.27 * on.sk, O[1] - e[1] * 0.24 - e[0] * 0.28] : null }; // lewa dłoń z zewnątrz na prawym ramieniu drugiej osoby, nad łokciem (cel to nadgarstek)
     } return null;
   }
 }
