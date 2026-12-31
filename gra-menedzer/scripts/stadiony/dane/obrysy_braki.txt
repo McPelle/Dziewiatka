@@ -2,9 +2,9 @@ bez boiska na mapie: 1762
 niepewne boisko: 105
 niezgodne wymiary: 505
 bez kierunku: 3
-otoczenie w innym układzie: 21
-bez obrysu trybun: 2219
-środek boiska przybliżony (do 12 m): 1273
+otoczenie w innym układzie: 23
+bez obrysu trybun: 2220
+środek boiska przybliżony (do 12 m): 1136
 bez boiska na mapie	AF Brzoza
 bez boiska na mapie	AKS II Strzegom
 bez boiska na mapie	AKS Strzegom
@@ -2384,6 +2384,8 @@ otoczenie w innym układzie	AP II Kowale
 otoczenie w innym układzie	AP Kowale
 otoczenie w innym układzie	AP Merchel Kolbudy
 otoczenie w innym układzie	Białe Orły Warszawa
+otoczenie w innym układzie	Burza Borowa Wieś
+otoczenie w innym układzie	Burza II Borowa Wieś
 otoczenie w innym układzie	Czuwaj II Przemyśl
 otoczenie w innym układzie	Czuwaj Przemyśl
 otoczenie w innym układzie	Dragon II Bojano
@@ -2408,6 +2410,7 @@ bez obrysu trybun	AKS SMS III Łódź
 bez obrysu trybun	AKS SMS Łódź
 bez obrysu trybun	AKS Ujanowice
 bez obrysu trybun	AM Cracovia
+bez obrysu trybun	AMII Nowosolna Łódź
 bez obrysu trybun	AP Błękitni Owińska
 bez obrysu trybun	AP Cassubian Bolszewo
 bez obrysu trybun	AP FFK Warszawa
