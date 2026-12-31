@@ -58,7 +58,7 @@ export class Ludzie3D {
   /** Spis ludzi wokół boiska hali albo plaży i kroki, w których powstają. */
   private zalozObsade(od: OdLudzi, kolor?: (id: string) => string | undefined): (() => unknown)[] {
     if (this.obsada) return []; const kos = ([0, 1] as const).map((sd) => { const z = od.g?.zaw.find((q) => q.sd === sd && !q.br); return [(z && kolor?.(z.id)) || (sd ? "#c8102e" : "#1d8a4a"), "#1b2130"] as [string, string]; }) as [[string, string], [string, string]];
-    const O = (this.obsada = obsadaHali({ dysc: od.o!.mala!.dysc, dl: 2 * HX, szer: 2 * HZ, kos, klucz: String(od.o?.ziarno ?? "hala"), lekka: this.lekka, lawki: !this.scena.getObjectByName("rezerwowi-fp") })); this.scena.add(O.obiekt);
+    const O = (this.obsada = obsadaHali({ dysc: od.o!.mala!.dysc, dl: 2 * HX, szer: 2 * HZ, kos, klucz: String(od.o?.ziarno ?? "hala"), lekka: this.lekka, lawki: !this.scena.getObjectByName("rezerwowi-fp"), media: !this.scena.getObjectByName("obsługaHali") })); this.scena.add(O.obiekt);
     return Array.from({ length: O.zostalo() }, () => zKrokami(() => O.piecz(1), () => O.pieczKroki().then(() => undefined)));
   }
   /** Podający piłki i ich piłki (także ta w locie i ta, która wypadła). */

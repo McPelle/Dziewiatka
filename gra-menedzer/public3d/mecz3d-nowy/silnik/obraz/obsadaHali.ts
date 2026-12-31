@@ -14,7 +14,7 @@ import { zKrokami } from "./szybkieWczytanie";
 type OpcjePostaci = Parameters<typeof stworzPostac>[0];
 const PI = Math.PI;
 /** `kos` — koszulka i spodenki drużyn z meczu; układ obrazu: ławki zawsze po stronie kamery (z > 0). */
-export function obsadaHali(o: { dysc: "futsal" | "plaza"; dl: number; szer: number; kos: [[string, string], [string, string]]; klucz: string; lekka: boolean; /** false — ławki i sztab ma już scena gry (futsalPlaza/lawkaFP), nikt nie powstaje drugi raz */ lawki: boolean }): OsobyPieczone {
+export function obsadaHali(o: { dysc: "futsal" | "plaza"; dl: number; szer: number; kos: [[string, string], [string, string]]; klucz: string; lekka: boolean; /** false — ławki i sztab ma już scena gry (futsalPlaza/lawkaFP), nikt nie powstaje drugi raz */ lawki: boolean; /** false — porządkowi, fotoreporterzy i operator są już w scenie gry (otoczenieNowejSceny/ludzieHali) */ media: boolean }): OsobyPieczone {
   const d = szczegolyDyscypliny3d(o.dysc, o.dl, o.szer), plaza = o.dysc === "plaza", X = o.dl / 2, Z = o.szer / 2, wpisy: WpisSylwetki[] = [], lista: DoPieczenia[] = [], cieplo: WarunkiOsoby = { temp: plaza ? 26 : 19, opad: null };
   const dodaj = (w: Omit<WpisSylwetki, "gora" | "dol" | "nogi"> & { kolor: string }, p: () => Postac | undefined, x: DoPieczenia["o"] = {}) => { const { kolor, ...r } = w, q: WpisSylwetki = { ...r, gora: kolor, dol: "-", nogi: "-" }; lista.push({ i: wpisy.length, w: q, p, o: x }); wpisy.push(q); };
   const osoba = (q: OpcjePostaci) => zKrokami(() => stworzPostac(q), () => stworzPostacKroki(q)), zTla = (a: Parameters<typeof postacOsoby>, potem?: (p: Postac) => void) => zKrokami(() => { const p = postacOsoby(...a); potem?.(p); return p; }, async () => { const p = await postacOsobyKroki(...a); potem?.(p); return p; });
@@ -28,11 +28,11 @@ export function obsadaHali(o: { dysc: "futsal" | "plaza"; dl: number; szer: numb
     if (o.lawki) { for (let i = 0; i < ileR; i++) dodaj({ x: x(i), z: l.z - 0.05, ry: PI, siedzi: true, kolor: `${o.kos[sd][0]}|rez` }, zawodnik(sd, i), { siedzi: true });
     dodaj({ x: x(ileR + 0), z: l.z - 0.05, ry: PI, siedzi: true, kolor: `sztab${sd}` }, sztab(sd, 1, "sztab"), { siedzi: true }); if (n > ileR + 1) dodaj({ x: x(ileR + 1), z: l.z - 0.05, ry: PI, siedzi: true, kolor: `sztab${sd}` }, sztab(sd, 2, "sztab"), { siedzi: true });
     dodaj({ x: s * (Math.abs(sd ? l.x0 : l.x1) + 1.4), z: Math.max(Z + 0.75, l.z - 1.15), ry: PI + s * 0.25, kolor: `trener${sd}` }, sztab(sd, 0, "trener")); }
-    dodaj({ x: s * (X + 1.5), z: Z + 1.3, ry: s > 0 ? -PI * 0.75 : PI * 0.75, kolor: "porzadkowy" }, tlo("porzadkowy", `por${sd}`)); dodaj({ x: s * (X + 1.7), z: -Z - 1.1, ry: s > 0 ? -PI / 4 : PI / 4, kolor: "porzadkowy" }, tlo("porzadkowy", `por${sd + 2}`));
-    dodaj({ x: s * (X + 1.75), z: s * 4.4, ry: s > 0 ? -PI / 2 : PI / 2, siedzi: true, kolor: "foto" }, tlo("fotoreporter", `foto${sd}`, {}, (p) => stanowiskoFotoreportera(p, stF[sd])), { siedzi: true, foto: true, ...(stF[sd] === "kleczy" ? { y0: -OBNIZENIE_KLECZACEGO } : {}) });
+    if (o.media) { dodaj({ x: s * (X + 1.5), z: Z + 1.3, ry: s > 0 ? -PI * 0.75 : PI * 0.75, kolor: "porzadkowy" }, tlo("porzadkowy", `por${sd}`)); dodaj({ x: s * (X + 1.7), z: -Z - 1.1, ry: s > 0 ? -PI / 4 : PI / 4, kolor: "porzadkowy" }, tlo("porzadkowy", `por${sd + 2}`));
+    dodaj({ x: s * (X + 1.75), z: s * 4.4, ry: s > 0 ? -PI / 2 : PI / 2, siedzi: true, kolor: "foto" }, tlo("fotoreporter", `foto${sd}`, {}, (p) => stanowiskoFotoreportera(p, stF[sd])), { siedzi: true, foto: true, ...(stF[sd] === "kleczy" ? { y0: -OBNIZENIE_KLECZACEGO } : {}) }); }
     dodaj({ x: s * X * 0.55, z: -Z - 1.25, ry: 0, skala: 0.78, kolor: "podajacy" }, zTla(["podajacy", `${o.klucz}|pod${sd}`, { ...cieplo, barwy: ["#f2c230", "#1d2536"] }, { dna: dnaTla("inna", o.klucz, 800 + sd), seed: 70 + sd, lekka: o.lekka, lod: 2, twarzOs: { seed: `podajacy:${o.klucz}${sd}`, dna: dnaTla("inna", o.klucz, 800 + sd), rola: "junior", wiek: 14, cechy: { stylWlosow: sd ? 2 : 0, zarost: 0 } } } as never, false]));
     dodaj({ x: s * 0.6, z: d.stolik[2] + 0.5, ry: PI, siedzi: true, kolor: "stolik" }, sedzia(sd), { siedzi: true });
   }
-  dodaj({ x: X - 3, z: Z + 1.6, ry: PI, kolor: "ratownik" }, tlo("ratownik", "rat")); if (!plaza) dodaj({ x: -X * 0.2, z: -Z - 1.5, ry: 0, kolor: "foto-stoi" }, tlo("fotoreporter", "foto9", {}, (p) => wDloni(p, 0, aparatFoto(true), 0.05)));
+  dodaj({ x: X - 3, z: Z + 1.6, ry: PI, kolor: "ratownik" }, tlo("ratownik", "rat")); if (!plaza && o.media) dodaj({ x: -X * 0.2, z: -Z - 1.5, ry: 0, kolor: "foto-stoi" }, tlo("fotoreporter", "foto9", {}, (p) => wDloni(p, 0, aparatFoto(true), 0.05)));
   return new OsobyPieczone(wpisy, lista, { lekki: o.lekka, podajacy: 0 });
 }

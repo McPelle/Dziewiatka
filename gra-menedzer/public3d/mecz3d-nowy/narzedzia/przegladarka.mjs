@@ -8,7 +8,7 @@ export async function otworz({ hash = "", okno = { width: 956, height: 440 }, dp
   const srv = await serwer(), b = await pw.chromium.launch({ headless: true, args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--enable-precise-memory-info"] });
   const c = await b.newContext({ viewport: okno, deviceScaleFactor: dpr, userAgent: ua, hasTouch: true }), p = await c.newPage(), bledy = [];
   p.on("pageerror", (e) => bledy.push("wyjątek: " + (e.stack ?? String(e)).slice(0, 500))); p.on("console", (m) => { if (m.type() === "error" && !/404|Failed to load resource/.test(m.text())) bledy.push(m.text().slice(0, 300)); });
-  await p.addInitScript(() => { localStorage.setItem("dz_renderer", "webgl"); }); if (przed) await p.addInitScript(przed); if (start) await start(p, c);
+  await p.addInitScript(() => { localStorage.setItem("dz_renderer", "webgl"); }); if (przed) await (przed.f ? p.addInitScript(przed.f, przed.a) : p.addInitScript(przed)); if (start) await start(p, c);
   await p.goto(srv.url + "nowa.html#" + hash);
   return { p, c, b, bledy, zamknij: async () => { await b.close(); srv.zamknij(); } };
 }
