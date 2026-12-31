@@ -21,7 +21,7 @@ import { dobierzStroje } from "../../src/ui/strojeDane";
 import { SCIEZKI } from "../../src/data/sciezki";
 import { stworzWlasnyKlub } from "../../src/engine/wlasnyKlub";
 import { rozpocznijKariere } from "../../src/engine/sezon";
-import { sektorGosci } from "../../src/engine/kibice";
+import { barwyKlubu } from "../../src/data/barwy"; import { sektorGosci, wsparcieKibicow } from "../../src/engine/kibice";
 import { zKompletemSedziow } from "../../src/ui/three/strojSedziego3d";
 
 /** #hala=futsal|plaza: test ścieżki hali (mostFP) na prostym obiekcie testowym — właściwa hala / arena: sesja 3 (stadionFP). */
@@ -77,7 +77,7 @@ sledzZawodnika(m, ster, "zawodnik", true);
 { const kd = s.kluby[para[0]], kg = s.kluby[para[1]], sg = sektorGosci(s, kd, false); const g = sg.zamkniety ? 0 : Math.min(sg.miejsca, Math.round(sg.miejsca * (0.35 + kg.renoma * 0.5)));
   if (g > 0 && !(q.get("widzowie") === "0")) m.sektorGosci = g; }
 // ?zgoda=1 — mecz zgody (kibice przemieszani w młynie), ?wsparcie=1 — grupy zaprzyjaźnionych klubów w młynie i w sektorze gości
-if (q.get("zgoda")) m.zgodaMecz = true; if (q.get("wsparcie")) m.wsparcie = { dom: [{ nazwa: "A", kolory: ["#1b7a2e", "#ffffff"] }], gosc: [{ nazwa: "B", kolory: ["#f2c200", "#111111"] }] };
+if (q.get("zgoda")) m.zgodaMecz = true; if (q.get("wsparcie")) { const kd = s.kluby[para[0]], kg = s.kluby[para[1]], w = (a: any, b: any) => wsparcieKibicow(s, a, kd.miasto, true, b).map((k: any) => ({ nazwa: k.nazwa, kolory: barwyKlubu(k.nazwa) })); m.wsparcie = { dom: w(kd, kg), gosc: w(kg, kd) }; } // prawdziwe zgody tych klubów, jak na derbach
 if (q.get("puchar")) m.puchar = { ...(m.puchar ?? {}), nazwa: q.get("puchar")! } as any; // #puchar=Liga Europy — oprawa UEFA (akredytacje)
 m.kultura ??= { dom: kulturaTrybun(s, s.kluby[m.dom.klubId]), gosc: kulturaTrybun(s, s.kluby[m.gosc.klubId]) }; // jak w grze (MeczNaZywo) — bez tego trybuny bez flag
 if (q.get("bezpiro")) (m as any).oprawyPlan = []; /* sama płachta z części „s”, bez dymu z zaplanowanego pokazu */ (window as any).__mecz = { s, m }; /* po jednej oprawie kadry każdego rodzaju i wędrująca (zrzuty --akcje --czesc k) */ (window as any).__oprawyKadry = () => { const w = new Map<string, any>(); for (const r of ["Niemcy", "Holandia", "Litwa", "Malta", "Szkocja", "Walia", "Czechy", "Dania", "Austria", "Norwegia", "Francja", "Belgia", "Irlandia", "Turcja"]) for (const o of planKadryPolski(2026, r, "gospodarzy", 2)) if (!w.has(o.id.split("|")[1])) w.set(o.id.split("|")[1], o); const kl = s.ligi[0].kluby.map((id: number) => ({ klub: s.kluby[id].nazwa })); w.set("wedrujaca", projektWedrujacej(s, s.kluby[para[0]], 7, kl.slice(1, 5) as never)); return [...w]; }; (window as any).__oprawy = (n: number, wsz = false) => { const l: any[] = []; for (let i = 0; i < n * 6 && l.length < n; i++) for (const p of planOpraw(s, s.kluby[para[0]], s.kluby[para[1]], { derby: "Derby", zgoda: null, gosci: 800, silaD: 0.95, silaG: 0.7, widzowie: +(q.get("poziom") ?? "1") > 5 ? 180 : +(q.get("poziom") ?? "1") > 1 ? 5000 : 30000 } as any)) if (p.sektor === "gospodarzy" && (wsz ? !["szaliki", "flagi_na_kijach", "folie", "kartoniada"].includes(p.o.rodzaj) : p.o.rodzaj === "sektorowka")) l.push(p.o); return l; };
