@@ -12,5 +12,5 @@ export const MASKOTKI_KLUBOW: Record<string, MaskotkaKlubu> = {
   "Wisła Kraków": { nazwa: "Smok Henio", cechy: { oko: "duze", faktura: "luski" },
     zrodlo: "https://blog.etoto.pl/wisla-krakow-pokazala-swiateczne-prezenty-smok-skradnie-show/ (Smok Henio); wislakrakow.com/en/blogs/news/lk-liczby-marketingowe-za-rok-2024-2024-12-29 (Wiślacki Smok na akcjach klubu); wygląd stroju: MODEL" },
   "Arka Gdynia": { nazwa: "Śledzik", zrodlo: "https://www.trojmiasto.pl/sport/Maskotki-trojmiejskich-klubow-Leon-Treflik-Sledzik-czy-Tygrys-Znasz-wszystkie-n181925.html (maskotka Arki, sektor rodzinny i murawa, macha klubową flagą — opis z wyszukiwarki, strona odmawia); wygląd stroju: MODEL", cechy: { flaga: true } },
-  "Ruch Chorzów": { nazwa: "Orzeł Adlerek", zrodlo: "gol24.pl „Maskotki T-Mobile Ekstraklasy: orzeł Adlerek, Ruch Chorzów” i en.everybodywiki.com „Adler (mascot)” (tytuły z wyszukiwarki, obie strony odmawiają); wygląd stroju: MODEL" },
+  "Ruch Chorzów": { nazwa: "Orzeł Adler", zrodlo: "elabika.com „Chorzowskie maskotki klubowe, czyli Orzeł Adler dla Niebieskich” (wykonawca maskotki), legionisci.com/news/34830 (debiut na meczu z Legią); wygląd stroju: MODEL" },
 };

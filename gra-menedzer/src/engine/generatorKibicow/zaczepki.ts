@@ -1,7 +1,7 @@
 // ZACZEPKI (2.4.0, PW1 i PK43): derbowe transparenty i okrzyki zaczepiające rywala żartem — układane pod przeciwnika z faktów gry
 // (miejsce w tabeli, stracone gole, seria bez zwycięstwa, ostatni mecz, droga, liczba przyjezdnych). Wulgaryzmy zawsze wykropkowane i tylko przy
 // włączonym przełączniku w ustawieniach dźwięku; za wulgarny transparent klub dostaje karę.
-// Jak to wygląda naprawdę (sprawdzone 30.12.2026): krótki, często rymowany tekst odpowiadający rywalowi (gol24.pl/…/ar/9588918, derby Krakowa); kary
+// Jak to wygląda naprawdę (sprawdzone 30.12.2026): krótki, często rymowany tekst odpowiadający rywalowi (legionisci.com/news/25697, derby Krakowa: rymowany transparent w odpowiedzi na płótno rywala); kary
 // finansowe dla obu klubów po derbach (kk24.info, sportowefakty.wp.pl/pilka-nozna/1283829) i za obraźliwy transparent (supersport.se.pl, Hutnik – Wisła).
 // Treść wymyślona dla gry (MODEL). Nigdy: rasizm, pochodzenie, orientacja, groźby, przemoc, narkotyki, polityka, religia, tragedie, nazwiska —
 // pilnuje tego ten sam filtr co przy przyśpiewkach (powodOdrzucenia).

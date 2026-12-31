@@ -1,6 +1,6 @@
 // OP1 / OD51 (2.4.0): WIELKA SCENA oprawy — jeden obraz złożony z wielu różnych postaci na wspólnym tle, dobrany do okazji (derby, kosa, zgoda, puchar, finał, awans, jubileusz, pożegnanie…).
 // WZÓR (odczyt 31.12.2026): legionisci.com/news/70545 „Oprawy kibiców na meczach Lecha z Legią” — wielkie malowane postacie na całą sektorówkę, dwa pola barw, hasło na osobnym pasie pod obrazem,
-// płótno z zasłużonymi graczami; gol24.pl (Lech, 2025) — „Wiara Lecha” z dwiema postaciami, po płótnie race. Obsada, ustawienia i dobór do okazji — MODEL (własne postacie, bez wizerunków prawdziwych osób).
+// płótno z zasłużonymi graczami. Kilka postaci na jednym płótnie i race po nim: MODEL. Obsada, ustawienia i dobór do okazji — MODEL (własne postacie, bez wizerunków prawdziwych osób).
 // Czysty TS: dane zapisuje projekt (render.scena.wielka), rysuje ui/three/zasoby/malowanaGromada.
 import { krajobrazMiasta, type Krajobraz } from "../../data/krajobrazMiast"; import { hasz, type Los } from "./los";
 import type { Okazja, TypOkazji } from "./typy";

@@ -75,7 +75,7 @@ Chrobry Głogów, Puszcza Niepołomice, Pogoń Grodzisk Mazowiecki, Pogoń Siedl
 - Śpiewnik jest, ale strona odmawia albo nie działa: Resovia, Stal Rzeszów, Siarka Tarnobrzeg, Warta Poznań. Radomiak: strona działa, tekstów na niej nie ma.
 - Wyszukiwarka nic nie dała: Pogoń Siedlce, Unia Skierniewice, Podhale, Olimpia Grudziądz, Avia, Hutnik Kraków, Elana, Karkonosze, Flota, Znicz, Górnik Łęczna, Wieczysta, Lechia Zielona Góra, Puszcza, Świt Szczecin, Rekord, Pogoń Grodzisk Mazowiecki, Bruk-Bet Termalica.
 ### Maskotki klubów (MAS1)
-- Prawdziwe, ze źródłem (src/data/maskotkiKlubow.ts): Legia (Miś Kazek), Lech (Miś Leszek), Lechia (Lew) — wygląd ze zdjęć w sklepach klubów; Wisła Kraków (Smok Henio), Arka (Śledzik), Ruch (Orzeł Adlerek) — potwierdzone zwierzę i imię, wygląd stroju to MODEL.
+- Prawdziwe, ze źródłem (src/data/maskotkiKlubow.ts): Legia (Miś Kazek), Lech (Miś Leszek), Lechia (Lew) — wygląd ze zdjęć w sklepach klubów; Wisła Kraków (Smok Henio), Arka (Śledzik), Ruch (Orzeł Adler) — potwierdzone zwierzę i imię, wygląd stroju to MODEL.
 - Górnik Zabrze ma maskotkę o imieniu Żabolek (national-geographic.pl), ale źródło nie mówi, jakie to zwierzę: nie wpisana.
 - Sklepy bez maskotki w wynikach wyszukiwania: Jagiellonia, Śląsk, Zagłębie Lubin, Korona, Cracovia, GKS Tychy; Raków sprzedaje zwykłego misia bez imienia. Odmówiły: Widzew, Piast, Motor, GKS Katowice, Ruch, Arka, trojmiasto.pl; Pogoń Szczecin: brak połączenia.
 ### Oprawy, pokaz, krzesełka (OP1, G38, G46, ST2)
@@ -124,3 +124,7 @@ Chrobry Głogów, Puszcza Niepołomice, Pogoń Grodzisk Mazowiecki, Pogoń Siedl
 - Złamany nos i „kalafiorowe” ucho: nie ma, twarze należą do modelu grafiki.
 - Tatuaże to własny ornament (rozety, pióra, wachlarze). Bez herbów, liter i liczb.
 - Kamizelka FOTO: źródło mówi, że wydaje ją klub i trzeba ją mieć na sobie przez cały mecz (lechpoznan.pl „Wytyczne dla fotoreporterów”, stalmielec.com „Regulamin medialny”). Kolor i numer to MODEL.
+
+## Barwy widowni z daleka
+- WZÓR: galerie kibice.net z 2026 r. (GKS Katowice – Lech, Górnik – Śląsk). Z daleka widać kolor klubu i czerń, bieli jest wyraźnie mniej. Zdjęć nie ma w repozytorium.
+- MODEL: 56% widzów w barwach klubu na zwykłych trybunach, 72% w młynie i w sektorze gości. Gdy jedna z barw jest biała albo szara, 88% strojów klubowych ma tę drugą.

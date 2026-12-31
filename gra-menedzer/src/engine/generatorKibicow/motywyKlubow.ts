@@ -5,7 +5,7 @@
 // Neptun, Żuraw — trasadlabobasa.pl, nmm; syrenka — meil.pw.edu.pl „Famous Warsaw Legends”; Spodek — slaskie.travel; radiostacja — metropoliagzm.pl; krasnale, Iglica — en.wikipedia.org, halastulecia.pl;
 // łódź z herbu, włókiennictwo — heraldry-wiki.com/wiki/Lodz, national-geographic.pl; żubry — en.wikipedia.org (European Bison Breeding Centre, Niepołomice); Dar Pomorza, ORP Błyskawica — gdynia.pl;
 // lew z kluczami — repozytorium UZ (herb Legnicy 1453); pół orła i krzyż — heraldry-wiki.com/wiki/Opole; jeździec — herb Siedlec (jbc.bj.uj.edu.pl); PZL — stalmielec.com, pzlswidnik.pl; miedź — kghm.com;
-// wilk Górnika — gol24.pl (sektorówka „Gramy z pazurem”); Nafciarze — en.wikipedia.org/wiki/Wisła_Płock; Bachus i winorośl — dzieje.pl (Zielona Góra). Hasła są własne (MODEL), bez cytatów z prawdziwych opraw.
+// wilk Górnika — MODEL (dozwolonego źródła nie znaleziono); Nafciarze — en.wikipedia.org/wiki/Wisła_Płock; Bachus i winorośl — dzieje.pl (Zielona Góra). Hasła są własne (MODEL), bez cytatów z prawdziwych opraw.
 import type { KsztaltMotywu, Motyw } from "./tozsamosc";
 type Wpis = [KsztaltMotywu, string, ...string[]]; // rysunek, opis, hasła do tego obrazu
 

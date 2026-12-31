@@ -1,6 +1,6 @@
 // G38 (2.4.0): oprawa jako przedstawienie z kolejnością — najpierw płótno, potem fajerwerki, dym i race. Styl zależy od klubu, siła od rangi meczu, a gęsty dym zatrzymuje grę.
 // ŹRÓDŁA (odczyt 31.12.2026): kolejność — sportowefakty.wp.pl/1286507 (Górnik, „baner… dziesiątki rac, a nad stadionem fajerwerki. Gęsty dym szybko spowił murawę”, przerwa krótka), 1187574 (Tychy: race i fajerwerki, dym, przerwa kilkanaście minut),
-// 1217782 (Jagiellonia: płótno, żółty dym, potem race i przerwa), gol24.pl (Śląsk, 3.12.2025: sektorówka, race i fajerwerki). Kary: zawszepomorze.pl (Arka 15 i 60 tys. zł), weszlo.com (Widzew 50 tys. zł i zakaz wyjazdu po ok. 10 min przerwy), trojmiasto.pl (Lechia 100 tys. zł: recydywa i długa przerwa).
+// 1217782 (Jagiellonia: płótno, żółty dym, potem race i przerwa), 1223077 (Śląsk, grudzień 2025: płótno, race, potem fajerwerki i kilka minut przerwy). Kary: zawszepomorze.pl (Arka 15 i 60 tys. zł), weszlo.com (Widzew 50 tys. zł i zakaz wyjazdu po ok. 10 min przerwy), trojmiasto.pl (Lechia 100 tys. zł: recydywa i długa przerwa).
 // Jak często: raport PZPN o bezpieczeństwie 2021/22 (radiokielce.pl, plik „organizacja bezpieczeństwo DOiBI”) — pirotechnika na 14% meczów, przerwy w grze na 5,2%, głównie przez nią: przerywa mniej więcej co trzeci pokaz.
 // MODEL: który klub ma jaki styl, ile sztuk, długość przerwy w minutach. Sam obraz — bez opisu środków.
 import type { Los } from "./los";

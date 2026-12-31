@@ -65,6 +65,10 @@ export function wielkoscMlyna(widzowie: number, k: { gniazdowy: boolean; pirotec
   if (!k.gniazdowy || widzowie < 60) return { mlyn: 0, bojowka: 0 }; const mlyn = Math.round(widzowie * (k.pirotechnika > 0.55 ? 0.3 : k.pirotechnika > 0.2 ? 0.22 : 0.15)); return { mlyn, bojowka: Math.min(70, Math.round(mlyn * 0.05)) };
 }
 
+/** Biel albo szarość w barwach klubu: na trybunach jest dodatkiem do właściwego koloru. WZÓR (galerie kibice.net, 2026: GKS Katowice – Lech, Górnik – Śląsk): z daleka widać kolor klubu i czerń, białych ubrań jest wyraźnie mniej. MODEL udziałów. */
+const blada = (h: string): boolean => { if (!/^#[0-9a-f]{6}$/i.test(h)) return false; const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), M = Math.max(r, g, b); return M > 150 && M - Math.min(r, g, b) < 40; };
+/** jaka część strojów klubowych jest w barwie pierwszej (reszta w drugiej) */
+const udzialPierwszej = (k1: string, k2: string): number => (blada(k1) === blada(k2) ? 0.72 : blada(k2) ? 0.88 : 0.3);
 /**
  * Strój kibica z DNA miejsca. `k1`, `k2` — barwy jego drużyny (gospodarzy albo gości), `mlyn` — sektor najzagorzalszych
  * (więcej koszulek meczowych i klubowych bluz). Zwraca kolory CSS: koszulka (kolor instancji) i kurtka (atrybut aKurtka).
@@ -73,11 +77,11 @@ export function ubiorKibica(dna: number, k1: string, k2: string, o: { gosc?: boo
   if (o.typ === "bojowka") { const x = CIEMNE[dna % CIEMNE.length]; return { koszulka: x, kurtka: x }; } // zwarta grupa bez barw
   if (o.typ === "vip") { const x = (dna >>> 7) % 5; return { koszulka: ["#e9ebee", "#dfe6ef", "#1f2632", "#f1efe9", "#2b2f36"][x], kurtka: ["#1c2230", "#23262b", "#3a3128", "#2a3142", "#4a4d52"][(dna >>> 11) % 5] }; } // trybuna honorowa: koszule, marynarki, płaszcze
   const a = ((dna >>> 5) % 1000) / 1000, b = ((dna >>> 15) % 997) / 997, c = ((dna >>> 23) % 101) / 101;
-  const klubowo = o.kadra ? (o.mlyn || o.gosc ? 0.8 : 0.68) : o.typ === "rodzina" ? 0.2 : o.mlyn ? 0.72 : o.gosc ? 0.66 : 0.46; // udział koszulek meczowych (w młynie i na wyjeździe prawie wszyscy w barwach)
+  const klubowo = o.kadra ? (o.mlyn || o.gosc ? 0.8 : 0.68) : o.typ === "rodzina" ? 0.2 : o.mlyn ? 0.72 : o.gosc ? 0.72 : 0.56; // udział koszulek meczowych (w młynie i na wyjeździe prawie wszyscy w barwach)
   let koszulka: string;
-  if (a < klubowo * 0.72) koszulka = k1;
+  if (a < klubowo * udzialPierwszej(k1, k2)) koszulka = k1;
   else if (a < klubowo) koszulka = k2;
-  else if (a < klubowo + 0.08) koszulka = "#e8e6e1";
+  else if (a < klubowo + 0.03) koszulka = "#e8e6e1";
   else if (a < klubowo + 0.18) koszulka = "#16171a";
   else if (a < klubowo + 0.24) koszulka = "#8a8d91";
   else if (o.mlyn || o.gosc) koszulka = NEUTRALNE[dna % NEUTRALNE.length]; // młyn i sektor gości: barwy swojego klubu, biel, czerń i szarość — bez przypadkowych kolorów (błękit w pasy wyglądał jak kibic rywala)
@@ -85,7 +89,7 @@ export function ubiorKibica(dna: number, k1: string, k2: string, o: { gosc?: boo
   else koszulka = odcien(KASUAL[Math.floor(c * KASUAL.length) % KASUAL.length], dna, 0.62);
   let kurtka: string;
   const klubKurtki = o.kadra ? 0.42 : o.mlyn ? 0.34 : o.gosc ? 0.3 : 0.13; // klubowe bluzy, kurtki i softshelle (sklep kibica)
-  if (b < klubKurtki * 0.75) kurtka = ciemniej(k1, 0.72);
+  if (b < klubKurtki * Math.max(0.5, udzialPierwszej(k1, k2))) kurtka = ciemniej(k1, 0.72);
   else if (b < klubKurtki) kurtka = ciemniej(k2, 0.72);
   else if (o.mlyn || o.gosc) kurtka = NEUTRALNE[(dna >>> 9) % NEUTRALNE.length];
   else if (b < klubKurtki + 0.07) kurtka = PUCHOWE[Math.floor(c * PUCHOWE.length) % PUCHOWE.length];
