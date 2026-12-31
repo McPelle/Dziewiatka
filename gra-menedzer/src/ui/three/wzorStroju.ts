@@ -204,6 +204,11 @@ function wzorKoszulki(P: Panel, p: ProjektStroju) {
   g.restore();
 }
 
+/** Jednolite pole w barwie koszulki pod znakiem na wzorze (pasy, szachownica…): prostokąt o zaokrąglonych rogach, zapas `z` pikseli. */
+function poleZnaku(g: Ctx, x: number, y: number, w: number, h: number, z: number, kol: string) {
+  const x0 = x - z * 1.3, y0 = y - z, x1 = x + w + z * 1.3, y1 = y + h + z, r = Math.min(z, (y1 - y0) / 2); g.save(); g.fillStyle = kol; g.beginPath(); g.moveTo(x0 + r, y0); g.lineTo(x1 - r, y0); g.quadraticCurveTo(x1, y0, x1, y0 + r); g.lineTo(x1, y1 - r); g.quadraticCurveTo(x1, y1, x1 - r, y1); g.lineTo(x0 + r, y1); g.quadraticCurveTo(x0, y1, x0, y1 - r); g.lineTo(x0, y0 + r); g.quadraticCurveTo(x0, y0, x0 + r, y0); g.closePath(); g.fill(); g.restore();
+}
+
 /** Logo sponsora jako nadruk jednokolorowy, wpasowany w prostokąt (środek cx, cy; szerokość/wysokość w metrach). */
 async function nadruk(P: Panel, nazwa: string | undefined, tlo: string, cx: number, cy: number, w: number, h: number, uklad: "poziomy" | "napis" = "poziomy", obwodka = false) {
   if (!nazwa) return;
@@ -214,7 +219,7 @@ async function nadruk(P: Panel, nazwa: string | undefined, tlo: string, cx: numb
   let dw = W, dh = W / a; if (dh > H) { dh = H; dw = H * a; }
   const x = px(P, cx) - dw / 2, y = py(P, cy) - dh / 2;
   // 2.2.0: koszulka w pasy, obręcze, szachownicę — jednolite pole w barwie koszulki pod znakiem (jak pod numerem); sam kontur zostawiał litery nieczytelne na granicach pasów. MODEL: zapas pola
-  if (obwodka) { const { g } = P, z = Math.max(2, dh * 0.22), x0 = x - z * 1.3, y0 = y - z, x1 = x + dw + z * 1.3, y1 = y + dh + z, r = Math.min(z, (y1 - y0) / 2); g.save(); g.fillStyle = tlo; g.beginPath(); g.moveTo(x0 + r, y0); g.lineTo(x1 - r, y0); g.quadraticCurveTo(x1, y0, x1, y0 + r); g.lineTo(x1, y1 - r); g.quadraticCurveTo(x1, y1, x1 - r, y1); g.lineTo(x0 + r, y1); g.quadraticCurveTo(x0, y1, x0, y1 - r); g.lineTo(x0, y0 + r); g.quadraticCurveTo(x0, y0, x0 + r, y0); g.closePath(); g.fill(); g.restore(); }
+  if (obwodka) poleZnaku(P.g, x, y, dw, dh, Math.max(2, dh * 0.22), tlo);
   P.g.drawImage(im, x, y, dw, dh);
 }
 
@@ -228,13 +233,23 @@ function napis(P: Panel, t: string, cx: number, cy: number, wys: number, maxW: n
   g.fillStyle = kol; g.fillText(t, 0, H * 0.04); g.restore();
 }
 
+/** Druga barwa, która leży pod znakami na piersi i plecach (pasy, szachownica, połówki…); null — tło jednolite. */
+export const drugaBarwa = (p: Pick<ProjektStroju, "wzor" | "baza" | "dodatek">): string | null => (["jednolity", "rekaw", "tonalny", "gradient"].includes(p.wzor) ? null : p.dodatek);
+/** 2.3.0: jednobarwny znak na piersi czytelny na OBU barwach wzoru: gdy zlewa się z drugą, dostaje jednolite pole w barwie koszulki, jak
+ *  sponsor i numer (biały znak na granatowo-białych pasach znikał na białym). */
+export function znakNaWzorze(p: Pick<ProjektStroju, "wzor" | "baza" | "dodatek">): { kolor: string; pole: string | null } {
+  const kolor = kolorNadruku(p.baza), d = drugaBarwa(p); return { kolor, pole: d && kontrastWcag(kolor, d) < 2.5 ? p.baza : null };
+}
+/** Kontur znaku naszywki bez tła: jak na jednolitym tle, a na wzorze także wtedy, gdy znak ginie na drugiej barwie. */
+export const obwodkaNaWzorze = (kol: string | undefined, podloze: string, d: string | null): string | null => obwodkaHaftu(kol, podloze) ?? (d && obwodkaHaftu(kol, d) ? podloze : null);
+
 /** Naszywka (obraz w zaokrąglonej ramce z tłem i obwódką) wyśrodkowana w (cx, cy), wysokość hM metrów. */
-async function naszywkaNa(P: Panel, n: NaszywkaProjektu, cx: number, cy: number, hM: number, podloze?: string) {
+async function naszywkaNa(P: Panel, n: NaszywkaProjektu, cx: number, cy: number, hM: number, podloze?: string, /** druga barwa wzoru pod naszywką */ druga: string | null = null) {
   const { g } = P;
   if (!n.tlo && podloze) { // naszywka bez tła (naszywkiWektorowe): znak w kolorze dobranym do tkaniny, w razie potrzeby obwódka haftu
     const w = n.warianty?.length ? wariantNaPodloze(n.warianty, podloze) : null; const H = m2p(P, hM), W = H * n.prop;
     const im = await obrazOstry(w?.uri ?? n.uri, W); if (!im) return;
-    rysujZnakBezTla(g, im, px(P, cx) - W / 2, py(P, cy) - H / 2, W, H, n.pole ? null : obwodkaHaftu(w?.kolor ?? n.kolor, podloze), n.pole); return;
+    rysujZnakBezTla(g, im, px(P, cx) - W / 2, py(P, cy) - H / 2, W, H, n.pole ? null : obwodkaNaWzorze(w?.kolor ?? n.kolor, podloze, druga), n.pole); return;
   }
   const H = m2p(P, hM), W = H * n.prop, r = m2p(P, hM * n.promien / 8);
   const im = await obrazOstry(n.uri, W);
@@ -308,9 +323,9 @@ export async function malujProjekt(p: ProjektStroju, R = 1024, plotno?: HTMLCanv
   if (p.herb) { const im = await obrazOstry(p.herb, m2p(przod, 0.085)); if (im) { const s = m2p(przod, 0.085), a = im.naturalWidth / Math.max(1, im.naturalHeight); const w = a > 1 ? s : s * a, h = a > 1 ? s / a : s; g.drawImage(im, px(przod, uk.herb.cx) - w / 2, py(przod, uk.herb.cy) - h / 2, w, h); } }
   if (ed.herbJubileuszowy) wieniec(przod, uk.herb.cx, uk.herb.cy, ed.herbJubileuszowy.kolor, ed.herbJubileuszowy.od, ed.herbJubileuszowy.do);
   if (sp.producent) { // znak marki sprzętu jak na koszulce meczowej (pilkarzModel: sprzet — bez rodzin kojarzonych z prawdziwymi producentami)
-    const kol = kolorNadruku(p.baza);
+    const { kolor: kol, pole } = znakNaWzorze(p);
     const im = await obrazOstry(uriLogo(sp.producent, { uklad: "znak", mono: kol, sprzet: true }), m2p(przod, 0.045));
-    if (im) { const s = m2p(przod, 0.045); g.drawImage(im, px(przod, uk.producent.cx) - s / 2, py(przod, uk.producent.cy) - s / 2, s, s); }
+    if (im) { const s = m2p(przod, 0.045); const x = px(przod, uk.producent.cx) - s / 2, y = py(przod, uk.producent.cy) - s / 2; if (pole) poleZnaku(g, x, y, s, s, s * 0.12, pole); g.drawImage(im, x, y, s, s); }
   }
   if (uk.sponsor) await nadruk(przod, ed.piersCharytatywna ?? sp.piers, p.baza, uk.sponsor.cx, uk.sponsor.cy, uk.sponsor.w, uk.sponsor.h, "poziomy", wzorzysty);
   const nzw = p.naszywki ?? { prawy: p.naszywka ? [p.naszywka] : [], lewy: [], nadHerbem: [] };
@@ -321,19 +336,19 @@ export async function malujProjekt(p: ProjektStroju, R = 1024, plotno?: HTMLCanv
   // śliniak: przód pod kołnierzykiem, centralnie (sponsor tytularny Betclic 1./2./3. Ligi; logo STS w Pucharze i Superpucharze Polski)
   // śliniak i znaki nad herbem — ukladPiersi (Podręcznik PZPN art. 6 ust. 22: pod kołnierzykiem, centralnie; bez kolizji z herbem i producentem)
   if (uk.numer && p.numer) napis(przod, p.numer, uk.numer.cx, uk.numer.cy, uk.numer.h, uk.numer.w, kolN, obwNapisu, 0.13, p.krojNapisu); // numer z przodu (reprezentacje)
-  if (nzw.sliniak && uk.sliniak) await naszywkaNa(przod, nzw.sliniak, uk.sliniak.cx, uk.sliniak.cy, uk.sliniak.h, p.baza);
-  for (const [i, n] of nzw.nadHerbem.slice(0, 2).entries()) { const r = uk.nadHerbem[i]; await naszywkaNa(przod, { ...n, prop: r.w / r.h }, r.cx, r.cy, r.h, p.baza); }
+  if (nzw.sliniak && uk.sliniak) await naszywkaNa(przod, nzw.sliniak, uk.sliniak.cx, uk.sliniak.cy, uk.sliniak.h, p.baza, drugaBarwa(p));
+  for (const [i, n] of nzw.nadHerbem.slice(0, 2).entries()) { const r = uk.nadHerbem[i]; await naszywkaNa(przod, { ...n, prop: r.w / r.h }, r.cx, r.cy, r.h, p.baza, drugaBarwa(p)); }
   const kolRekawa = p.wzor === "rekaw" || p.wzor === "polowki" ? p.dodatek : p.baza;
   if (rzutRekawow) await nadruk(przod, sp.rekaw, kolRekawa, 0.275, nzw.lewy.length ? 1.415 : 1.475, 0.09, nzw.lewy.length ? 0.04 : 0.05, "napis");
   // ——— tył: kark, sponsor nad nazwiskiem, nazwisko, numer, sponsor pod numerem ———
   if (ed.napisKark || ed.flagaKark) { // edycja: hasło / lata / flaga na karku zamiast sponsora karku
     const fx = ed.napisKark ? -0.075 : 0;
     if (ed.flagaKark) { g.fillStyle = "#ffffff"; g.fillRect(px(tyl, fx + 0.016), py(tyl, 1.6), m2p(tyl, 0.032), m2p(tyl, 0.01)); g.fillStyle = "#d4213d"; g.fillRect(px(tyl, fx + 0.016), py(tyl, 1.59), m2p(tyl, 0.032), m2p(tyl, 0.01)); }
-    if (ed.napisKark) napis(tyl, ed.napisKark, ed.flagaKark ? 0.02 : 0, 1.59, 0.017, ed.flagaKark ? 0.12 : 0.15, ed.kolorKolnierza && roznica(ed.kolorKolnierza, p.baza) > 160 ? ed.kolorKolnierza : kolN, null);
+    if (ed.napisKark) napis(tyl, ed.napisKark, ed.flagaKark ? 0.02 : 0, 1.59, 0.017, ed.flagaKark ? 0.12 : 0.15, ed.kolorKolnierza && roznica(ed.kolorKolnierza, p.baza) > 160 ? ed.kolorKolnierza : kolN, obwNapisu);
   } else await nadruk(tyl, sp.kark, p.baza, 0, 1.592, 0.08, 0.022, "napis", wzorzysty);
   if (p.numer || p.nazwisko?.trim()) rysujPlecy(g, { nr: p.numer, nazwisko: p.nazwisko, kolor: kolN, kroj: p.krojNapisu, pole: wzorZPolem(p.wzor) ? p.baza : null }, (x) => px(tyl, x), (y) => py(tyl, y), m2p(tyl, 1)); // 2.2.0: przepisowa wysokość i jednolite pole na wzorach; w meczu numer i nazwisko maluje tkanina każdej osoby (nadrukKoszulki — te same wymiary)
   await nadruk(tyl, sp.plecyGora, p.baza, 0, 1.568, 0.17, 0.026, "napis", wzorzysty);
-  if (nzw.plecy) await naszywkaNa(tyl, nzw.plecy, 0, 1.568, 0.026, p.baza); // 1. Liga: sponsor rozgrywek nad nazwiskiem
+  if (nzw.plecy) await naszywkaNa(tyl, nzw.plecy, 0, 1.568, 0.026, p.baza, drugaBarwa(p)); // 1. Liga: sponsor rozgrywek nad nazwiskiem
   await nadruk(tyl, sp.plecyDol, p.baza, 0, 1.142, 0.2, 0.05, "napis", wzorzysty);
   // ——— spodenki: lampas i pas, numer na prawej nogawce, sponsor na lewej ———
   const sPrz: Panel = { g, R, ox: 0, oy: R, x0: S.x0, y1: S.y1, s: S.s, tyl: false };

@@ -7,8 +7,7 @@
 //
 // Wygląd — proceduralnie w shaderze, zero tekstur i zero dodatkowych siatek (słabe telefony: ten sam program dla wszystkich
 // postaci, kilka instrukcji na fragment, tylko na pasie 7 cm nad butem):
-//   • skarpeta cięta: ściągacz u góry (poziome prążki), gumowe kropki antypoślizgowe na pięcie i bokach nad butem (podeszwa
-//     z kropkami siedzi w bucie), dzianina lekko jaśniejsza/ciemniejsza od getra;
+//   • skarpeta cięta: ściągacz u góry (poziome prążki), silikonowe punkty tylko na podeszwie (siedzi w bucie, nie widać), dzianina lekko jaśniejsza/ciemniejsza od getra;
 //   • taśma: skarpeta owinięta taśmą w kolorze getra (P20: równe poziome zwoje, prosta krawędź zakładki, połysk), bez kropek;
 //   • obręb getra: dolna krawędź ciętego getra (cień pod krawędzią i jaśniejsza nitka obszycia) — uniform w materiale getrów;
 //   • klasyczne getry: część „Skarpety” dostaje materiał getrów (jednolity getr od kolana do buta, ta sama tkanina).
@@ -36,12 +35,6 @@ export function skarpetyDomyslne(o: { osoba?: string; seed: number; dna?: number
   let marka: string | null = o.skarpetyMarka ?? null;
   if (!marka && o.osoba && !o.osoba.startsWith("seed:") && (o.rola === "zawodnik" || o.rola === "bramkarz" || o.rola === "junior")) { try { marka = markaUmowyButow({ id: o.osoba, dna: o.dna, wiek: o.wiek, bramkarz: o.rola === "bramkarz" }); } catch { marka = null; } }
   return { styl, kolor, tasma: !!o.skarpetyTasma, marka, ziarno: (((o.dna ?? o.seed) >>> 0) * 0.6180339887) % 1 };
-}
-
-/** Kolor gumowych kropek: na jasnej skarpecie szare, na ciemnej jasnoszare (silikon). */
-function kolorKropek(c: THREE.Color): THREE.Color {
-  const j = c.r * 0.3 + c.g * 0.59 + c.b * 0.11;
-  return j > 0.5 ? c.clone().multiplyScalar(0.62) : c.clone().lerp(new THREE.Color(0.62, 0.62, 0.64), 0.55);
 }
 
 /** 2.3.0 (G43): marszczenia dzianiny przy kostce, tuż nad butem — materiał zbiera się w zgięciu z przodu i nad piętą, a gdy stopa się zgina,
@@ -73,14 +66,14 @@ export function materialSkarpety(o: OpcjeSkarpet3d, lekka: boolean): THREE.Mater
   const M = lekka ? THREE.MeshLambertMaterial : THREE.MeshStandardMaterial;
   const m = new M({ color: o.kolor }) as THREE.MeshStandardMaterial;
   if ("roughness" in m) { m.roughness = o.tasma ? 0.88 : 0.95; m.metalness = 0; } // frotte: zupełnie matowa (getr 0,75)
-  const uKrop = { value: kolorKropek(m.color) }, uTasma = { value: o.tasma ? 1 : 0 };
+  const uTasma = { value: o.tasma ? 1 : 0 };
   // 2.1.14: logo marki butów (umowa osobista) — ta sama tekstura napisu co na opaskach ochraniaczy (teksturaNapisuMarki)
   const uSkLogo = { value: teksturaNapisuMarki(o.marka ?? null) }, uSkLogoOn = { value: o.marka && !o.tasma ? 1 : 0 };
-  const uSkMokre = { value: 0 }, uZiarnoK = { value: o.ziarno ?? 0.37 }; m.userData.skarpety = { uKrop, uTasma, uSkLogo, uSkLogoOn, uSkMokre }; m.userData.markaSkarpet = o.marka ?? null; oznaczTSL(m, "skarpety", { uTasma, uSkLogo, uSkLogoOn }); // P16: port WebGPU (bez kropek; P20: z równymi zwojami taśmy)
+  const uSkMokre = { value: 0 }, uZiarnoK = { value: o.ziarno ?? 0.37 }; m.userData.skarpety = { uTasma, uSkLogo, uSkLogoOn, uSkMokre }; m.userData.markaSkarpet = o.marka ?? null; oznaczTSL(m, "skarpety", { uTasma, uSkLogo, uSkLogoOn }); // P16: port WebGPU (bez kropek; P20: z równymi zwojami taśmy)
   m.onBeforeCompile = (sh) => {
-    sh.uniforms.uKrop = uKrop; sh.uniforms.uTasma = uTasma; sh.uniforms.uSkLogo = uSkLogo; sh.uniforms.uSkLogoOn = uSkLogoOn; sh.uniforms.uSkMokre = uSkMokre; sh.uniforms.uZiarnoK = uZiarnoK;
+    sh.uniforms.uTasma = uTasma; sh.uniforms.uSkLogo = uSkLogo; sh.uniforms.uSkLogoOn = uSkLogoOn; sh.uniforms.uSkMokre = uSkMokre; sh.uniforms.uZiarnoK = uZiarnoK;
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vPSk; varying vec3 vNSk; varying float vZgK;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvPSk = position; vNSk = normal;\n" + FALDY_KOSTKI_VERT);
-    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vPSk; varying vec3 vNSk; uniform vec3 uKrop; uniform float uTasma; uniform sampler2D uSkLogo; uniform float uSkLogoOn; uniform float uSkMokre;\n" + FALDY_KOSTKI_GLSL)
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vPSk; varying vec3 vNSk; uniform float uTasma; uniform sampler2D uSkLogo; uniform float uSkLogoOn; uniform float uSkMokre;\n" + FALDY_KOSTKI_GLSL)
       .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n" + FALDY_KOSTKI_NORMALNA("vPSk", "vNSk", "uTasma < 0.5"))
       .replace("#include <color_fragment>", `#include <color_fragment>
 {
@@ -98,11 +91,7 @@ export function materialSkarpety(o: OpcjeSkarpet3d, lekka: boolean): THREE.Mater
     // ściągacz u góry skarpety (poziome prążki 1,2 cm pod linią cięcia getra)
     float sci = smoothstep(${(LINIA_CIECIA - 0.014).toFixed(4)}, ${(LINIA_CIECIA - 0.011).toFixed(4)}, y);
     diffuseColor.rgb *= 1.0 - sci * 0.10 * (0.5 + 0.5 * sin(y * 1700.0));
-    // gumowe kropki antypoślizgowe: pięta i boki tuż nad butem (z przodu skarpeta gładka), siatka przesunięta co drugi rząd
-    vec2 q = vec2(vPSk.x * 95.0 + vPSk.z * 40.0, y * 95.0); q.x += 0.5 * mod(floor(q.y), 2.0);
-    float d = length(fract(q) - 0.5);
-    float strefa = (1.0 - smoothstep(-0.012, 0.018, vPSk.z)) * (1.0 - smoothstep(0.152, 0.162, y)) * smoothstep(0.112, 0.118, y);
-    diffuseColor.rgb = mix(diffuseColor.rgb, uKrop, strefa * (1.0 - smoothstep(0.2, 0.27, d)));
+    // 2.3.0: nad butem czysta dzianina — silikonowe punkty są na podeszwie skarpety, w bucie; dawne kropki nad piętą rozciągały się w białe, poszarpane kreski
   }
   // ciemne skarpety: pętelka frotte rozprasza światło — ślad szarości (2.2.0: dawniej 45% — czarna skarpeta wychodziła szara, a widoczna skarpeta ma mieć kolor getra; czytelność daje obręb getra i logo)
   float jasS = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)); if (jasS < 0.2) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.26), 0.06 * (1.0 - jasS / 0.2));
@@ -122,13 +111,13 @@ export function materialSkarpety(o: OpcjeSkarpet3d, lekka: boolean): THREE.Mater
   if (uTasma < 0.5) ${FALDY_KOSTKI_CIEN("vPSk", "vNSk")}
   diffuseColor.rgb = mix(diffuseColor.rgb, pow(diffuseColor.rgb, vec3(1.25)) * 0.78, uSkMokre); // 2.2.0: mokra dzianina — ten sam wzór co getr (zasoby/tkaniny)
   // cień kontaktowy pod odstającym brzegiem getra (łatka 1.6.2): 1,2 cm pod linią cięcia, najciemniej tuż pod brzegiem
-  diffuseColor.rgb *= mix(0.45, 1.0, smoothstep(0.0, 0.012, ${LINIA_CIECIA.toFixed(4)} - y));
+  diffuseColor.rgb *= mix(0.6, 1.0, smoothstep(0.0, 0.016, ${LINIA_CIECIA.toFixed(4)} - y));
 }`)
       // 2.2.0: getr ma mapę zacienienia splotu (tkaniny: AO 0,8), skarpeta była gładka — w świetle nieba czarna skarpeta wychodziła szara, a niebieska
       // jaśniejsza od getra; ten sam średni cień splotu i prawie bez odblasku (frotte), żeby kolor zgadzał się z getrem (Przepis 4)
       .replace("#include <aomap_fragment>", "#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= 0.62; reflectedLight.indirectSpecular *= 0.12; reflectedLight.directSpecular *= 0.12;");
   };
-  m.customProgramCacheKey = () => `skarpetyGrip5${lekka ? "L" : ""}`;
+  m.customProgramCacheKey = () => `skarpetyGrip6${lekka ? "L" : ""}`;
   return m;
 }
 
@@ -143,17 +132,17 @@ export function stopaPodGetrem(g: THREE.BufferGeometry): THREE.BufferGeometry {
 
 /** Zmiana koloru skarpety w locie (zmiana kompletu; skarpeta w kolorze getra). */
 export function kolorSkarpety3d(m: THREE.Material | undefined, kolor: string) {
-  const mm = m as THREE.MeshStandardMaterial | undefined, ud = mm?.userData.skarpety as { uKrop: { value: THREE.Color } } | undefined;
-  if (!mm || !ud) return; mm.color.set(kolor); ud.uKrop.value.copy(kolorKropek(mm.color));
+  const mm = m as THREE.MeshStandardMaterial | undefined, ud = mm?.userData.skarpety;
+  if (!mm || !ud) return; mm.color.set(kolor);
 }
 
 /** Fragment GLSL obrębu getra ciętego: wstawiany do materiału getrów (pilkarzModel.materialGetrow) — `vYM` to wysokość w modelu,
  *  `uCiete` (0/1) — czy getr jest cięty nad kostką. Cień 7 mm nad krawędzią i jaśniejsza nitka obszycia. */
 // Łatka 1.6.2: obręb jak w prawdziwym getrze ciętym — zawinięty brzeg 2 mm (ciemny: grubość podwójnej dzianiny), podwinięcie 1,2 cm
-// o ton jaśniejsze (gładsza strona dzianiny), podwójna nitka na górze obrębu; siatka getra odstaje przy brzegu o 3 mm (OBREB_GETRA_VERT).
+// o ton jaśniejsze (gładsza strona dzianiny), podwójna nitka na górze obrębu; siatka getra odstaje przy brzegu o 1,8 mm (2.3.0: 3 mm wyglądało jak sztywny pierścień) (OBREB_GETRA_VERT).
 export const OBREB_GETRA_GLSL = `if (uCiete > 0.5 && vYM < ${(LINIA_CIECIA + 0.016).toFixed(4)}) { float dO = vYM - ${LINIA_CIECIA.toFixed(4)};
   diffuseColor.rgb *= mix(0.5, 1.0, smoothstep(0.0, 0.002, dO)) * (dO < 0.012 ? 1.07 : 1.0);
-  if (dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)) < 0.12) diffuseColor.rgb += vec3(0.05) * (smoothstep(0.0118, 0.0124, dO) * (1.0 - smoothstep(0.0128, 0.0134, dO)) + smoothstep(0.0142, 0.0147, dO) * (1.0 - smoothstep(0.0151, 0.0156, dO))); // jaśniejsza nitka na ciemnym getrze
+  if (dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)) < 0.12) diffuseColor.rgb += (diffuseColor.rgb * 0.45 + vec3(0.006)) * (smoothstep(0.0118, 0.0124, dO) * (1.0 - smoothstep(0.0128, 0.0134, dO)) + smoothstep(0.0142, 0.0147, dO) * (1.0 - smoothstep(0.0151, 0.0156, dO))); // jaśniejsza nitka na ciemnym getrze
   diffuseColor.rgb *= 1.0 - 0.3 * (smoothstep(0.0118, 0.0124, dO) * (1.0 - smoothstep(0.0128, 0.0134, dO)) + smoothstep(0.0142, 0.0147, dO) * (1.0 - smoothstep(0.0151, 0.0156, dO))); }`;
 /** Odstawanie dolnego brzegu getra ciętego (vertex, po begin_vertex; `uCiete` jak wyżej). */
-export const OBREB_GETRA_VERT = `if (uCiete > 0.5) transformed += normal * 0.003 * (1.0 - smoothstep(${LINIA_CIECIA.toFixed(4)}, ${(LINIA_CIECIA + 0.025).toFixed(4)}, position.y));`;
+export const OBREB_GETRA_VERT = `if (uCiete > 0.5) transformed += normal * 0.0018 * (1.0 - smoothstep(${LINIA_CIECIA.toFixed(4)}, ${(LINIA_CIECIA + 0.025).toFixed(4)}, position.y));`;

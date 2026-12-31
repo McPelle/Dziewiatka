@@ -10,8 +10,8 @@ export const zaladujTwarz3d = () => (obietnica ??= import("../three/twarz3d").th
 /** P10: silnik portretów już wczytany (bez wczytywania na zapas) */
 export const twarz3dWczytany = () => modul;
 
-export function portret3d(o: T3.OsobaTwarzy): Promise<string | null> {
-  return modul ? modul.portret3d(o) : zaladujTwarz3d().then((m) => m.portret3d(o), () => null);
+export function portret3d(o: T3.OsobaTwarzy, czeka?: T3.CzekaNaPortret): Promise<string | null> {
+  return modul ? modul.portret3d(o, czeka) : zaladujTwarz3d().then((m) => m.portret3d(o, czeka), () => null);
 }
 export function portret3dZPamieci(o: T3.OsobaTwarzy): string | null { return modul ? modul.portret3dZPamieci(o) : null; }
 

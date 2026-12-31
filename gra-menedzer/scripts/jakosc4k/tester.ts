@@ -6,6 +6,7 @@ import { obnizkaPoZamknieciach,
   PARAMETRY, PROFILE, wykryjProfil, krokRozgrzewki, nowaRozgrzewka, rozmiarTekstury, dprSceny, budzetTeksturMB, bajtyTekstury,
   obnizProfil, iosProMax, mapaCieni, probkiMsaa, tlumProfilu, ustawCechy, profilAktywny, ustawUstawienieProfilu, zapiszKorekte, lekkaDomyslna, type CechyUrzadzenia,
 } from "../../src/ui/jakosc4k/profil";
+import { Czekajacy } from "../../src/ui/obraz3d/kolejka";
 import { BudzetTekstur } from "../../src/ui/jakosc4k/budzet";
 import { INWENTARZ_4K, licznik4K } from "../../src/ui/jakosc4k/inwentarz";
 import * as fs from "node:fs";
@@ -133,8 +134,18 @@ export function sprawdzenieJakosci4k(): [boolean, string][] {
       && f([r(T - G, "tlo"), r(T - G, "aktualizacja"), r(T - G, "awaria", "b"), r(T - 80 * G)], "a", 0, T) === 0 && f([r(T - G)], "a", T - G / 2, T) === 0 && f([r(T - G)], undefined, 0, T) === 0,
       "zamknięcie z braku pamięci: Auto o stopień niżej (najwyżej 3), tylko ta wersja, 3 dni, od ostatniego wyboru Auto");
     const SZ = fs.readFileSync("src/ui/three/renderer/scenaZywa.ts", "utf8"), RD = fs.readFileSync("src/ui/obraz3d/renderer.ts", "utf8"), TW = fs.readFileSync("src/ui/three/twarz3d.ts", "utf8");
-    ok(/CIEZKIE_SCENY\.test\(o\.nazwa\)\) miejsceNaScene3D/.test(SZ) && /puscObrazy \?\?= wstrzymajObrazy3D\(\)/.test(SZ) && /disconnect\(\); pilnujObrazow\(\)/.test(SZ) && /zwolnijPamieci3D\("scena: "/.test(RD) && /awatarMozliwy = .*!IOS_PORTRETY/.test(TW),
-      "iPhone: przed ciężką sceną zwolniona pamięć miniatur, zdjęcia w tle czekają i ruszają po wyjściu, lekkie awatary");
+    ok(/CIEZKIE_SCENY\.test\(o\.nazwa\)\) miejsceNaScene3D/.test(SZ) && /puscObrazy \?\?= wstrzymajObrazy3D\(\)/.test(SZ) && /disconnect\(\); pilnujObrazow\(\)/.test(SZ) && /zwolnijPamieci3D\("scena: "/.test(RD),
+      "iPhone: przed ciężką sceną zwolniona pamięć miniatur, zdjęcia w tle czekają i ruszają po wyjściu");
+    // 2.3.0: pełne awatary wróciły na iPhone'a, bo po każdym karta wraca do stanu wspólnych zasobów (pomiar w przeglądarce: scripts/obraz3d/pamiec.mjs --scen awatary --ile 100 --test)
+    const PO = fs.readFileSync("src/ui/obraz3d/portret.ts", "utf8"), PS = fs.readFileSync("src/ui/obraz3d/postac.ts", "utf8");
+    ok(!/awatarMozliwy = .*IOS_PORTRETY/.test(TW) && /finally \{ r\.clippingPlanes = \[\]; posprzataj\(r, /.test(PO) && /oddajZasoby\(\(x\) => ta\.mat\.has\(x\)/.test(PO) && /zapomnijWlosyObrazkow\(\)/.test(PO) && /oddajZasoby\(\(x\) => mat\.has\(x\)\); ustawRozmiar\(r, 2, 2\)/.test(PS), "awatary i zdjęcia strojów oddają kartę po każdym obrazku, także na iPhonie");
+    // 2.3.0: obraz dla zamkniętego ekranu nie powstaje (po wyjściu z karty klubu do tabeli zostawało na karcie graficznej 150 MB; pomiar całej gry: scripts/obraz3d/pamiecGry.mjs)
+    const CZ = new Czekajacy(); let patrzy = true; CZ.dodaj("a", () => patrzy); CZ.dodaj("b", () => false); CZ.dodaj("b", () => true); CZ.dodaj("c", () => false); CZ.dodaj("c"); const otwarty = CZ.potrzebny("a"); patrzy = false; const zamkniety = CZ.potrzebny("a"); CZ.koniec("a");
+    ok(otwarty && !zamkniety && CZ.potrzebny("b") && CZ.potrzebny("c") && CZ.potrzebny("a") && ["obrazPostaci.ts", "obrazPrzedmiotu.ts", "../three/stroj3d.ts"].every((f) => /if \(!czekajacy\.potrzebny\(k0?\)\)/.test(fs.readFileSync("src/ui/obraz3d/" + f, "utf8"))) && /wyrzucNiepotrzebne\(\); if/.test(TW),
+      "zdjęcia strojów, miniatury, przedmioty i awatary zamkniętego ekranu schodzą z kolejki; zlecone na zapas albo z innego ekranu zostają");
+    const ZS = fs.readFileSync("src/ui/zdjecie/scena3d.ts", "utf8"), ZD = fs.readFileSync("src/ui/zdjecie/zdjecie3d.ts", "utf8");
+    ok(/zamrozKsztalty\(renderer, scena, cam, q\.g\)/.test(ZS) && /oddajZasoby\(\); ustawRozmiar\(renderer, 2, 2\)/.test(ZS) && /potrzebne: \(\) => czekajacy\.potrzebny\(k\)/.test(ZD), "zdjęcie drużyny: każda osoba z jednym złożonym kształtem, karta wolna po zdjęciu, zamknięte okno przerywa pracę");
+    ok(/odEkranu\(z\.k\) === 0/.test(TW) && /rola === "trener" \? 0\.5/.test(TW), "awatary: najpierw to, co na ekranie, trener pierwszy, lekki portret na czas czekania");
   }
   return w;
 }

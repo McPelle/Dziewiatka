@@ -326,7 +326,7 @@ export function geometriaOpasek(getr: THREE.BufferGeometry, pasy: PasOpaski[], p
 
 /** Rysunek opaski/taśmy (P20, przeniesiony z ubior3d w 2.1.14 — JEDNA funkcja dla opasek na ochraniaczach, frotek na nadgarstkach
  *  i bandaży): P = (y0, y1, rodzaj, koniec): rodzaj 1 — opaska na rzep (gumka, lamówka, nadruk marki, patka rzepu), 2 — taśma (równe
- *  zwoje), 3 — opaska bez rzepu (frotka/opaska elastyczna: gumka, lamówka, nadruk marki mniejszy — 40% wysokości pasa). */
+ *  zwoje; 2.3.0: P.w ≥ 5 — taśma i bandaż na ręce: matowe, miękki cień zakładki zamiast cienkiej kreski, bez połysku krawędzi), 3 — opaska bez rzepu (frotka/opaska elastyczna: gumka, lamówka, nadruk marki mniejszy — 40% wysokości pasa). */
 export const OPASKA_GLSL = `
 float opWrap(float a) { return mod(a + 3.14159265, 6.2831853) - 3.14159265; }
 float opAA(float y) { return max(fwidth(y), 0.00025); }
@@ -380,7 +380,7 @@ vec3 opKolor(vec4 P, vec3 K, float zw, float y, float a, vec3 base, float logo, 
     c *= 1.0 - 0.6 * cienPatki;
     vec3 pc = K * (lum > 0.6 ? 0.86 : 0.95) * (0.95 + 0.07 * smoothstep(0.5, 0.0, abs(v - 0.5)));
     float sz = abs(sdf + 0.0026); float nic = (1.0 - smoothstep(0.00025, 0.00025 + e, sz)) * step(0.5, fract((abs(q.x) + abs(q.y)) * 520.0));
-    pc = mix(pc, lum > 0.55 ? K * 0.45 : min(K * 1.8 + 0.25, vec3(1.0)), nic); // przeszycie w ramkę
+    pc = mix(pc, lum > 0.55 ? K * 0.45 : min(K * 1.8 + 0.25, vec3(1.0)), nic * (lum > 0.55 ? 1.0 : 0.4)); // przeszycie w ramkę (na ciemnej opasce przygaszone — biała kreska wyglądała jak dziurkowanie)
     pc *= 1.0 - 0.4 * (1.0 - smoothstep(0.0, 0.0012, abs(sdf))); // brzeg patki
     c = mix(c, pc, pk);
   } else { // ——— taśma: równe poziome zwoje, prosta krawędź każdego zwoju, koniec prostym cięciem ———
@@ -388,17 +388,21 @@ vec3 opKolor(vec4 P, vec3 K, float zw, float y, float a, vec3 base, float logo, 
     c = K * (lum > 0.6 ? 0.88 : 1.0) * (0.95 + 0.06 * smoothstep(0.0, 1.0, f));
     float kr = (1.0 - smoothstep(0.0005, 0.0005 + e, dz)) * step(0.5, s); // krawędź zakładki (zwój leży na poprzednim)
     float pod = (1.0 - smoothstep(0.0005, 0.0005 + e, hz - dz)) * step(s, zw - 0.5); // cień pod kolejnym zwojem
-    c *= 1.0 - 0.24 * max(kr, pod * 0.5);
+    float mk = step(5.0, P.w); // miękki bandaż na ręce
+    c *= 1.0 - 0.24 * max(kr, pod * 0.5) * (1.0 - 0.6 * mk);
+    c *= 1.0 - mk * (0.15 * pow(1.0 - smoothstep(0.0, 0.007, hz - dz), 1.6) * step(s, zw - 0.5) + drob * 0.035 * (0.5 + 0.5 * sin((y - P.x) * 5200.0)));
     c *= 1.0 + 0.06 * (smoothstep(0.0005, 0.0014, dz) * (1.0 - smoothstep(0.0014, 0.003, dz))) * step(0.5, s); // światło na grzbiecie zakładki
     float dE = opWrap(a - P.w) * r;
     float koniec = step(zw - 1.0, s) * (1.0 - smoothstep(0.00035, 0.00035 + e, abs(dE)));
-    c *= 1.0 - 0.45 * koniec - 0.15 * step(zw - 1.0, s) * step(0.0, dE) * (1.0 - smoothstep(0.0, 0.0025, dE)); // cięcie i cień końca
+    c *= 1.0 - (0.45 - 0.25 * mk) * koniec - 0.15 * step(zw - 1.0, s) * step(0.0, dE) * (1.0 - smoothstep(0.0, 0.0025, dE)); // cięcie i cień końca
   }
   return mix(b, c, m);
 }
+// połysk krawędzi w barwie opaski (biały dawał na granatowej jasną, rwaną obręcz); czarna i szara — jak dotąd
+vec3 opBarwa(vec3 K) { float mx = max(K.r, max(K.g, K.b)), mn = min(K.r, min(K.g, K.b)), nas = mx > 0.01 ? (mx - mn) / mx : 0.0; return mix(vec3(1.0), 0.75 * K / max(mx, 0.01), smoothstep(0.15, 0.6, nas)); }
 // połysk (światło, nie albedo): ciemne getry — kolor bazowy zostaje, czytelność z refleksów gumki/krawędzi zwojów taśmy
 float opBlask(vec4 P, vec3 K, float zw, float y, float a) {
-  float m = opMaska(P, y, a); if (m <= 0.0) return 0.0;
+  float m = opMaska(P, y, a); if (m <= 0.0 || (P.w >= 5.0 && P.z > 1.5 && P.z < 2.5)) return 0.0;
   float ciem = 1.0 - smoothstep(0.12, 0.55, dot(K, vec3(0.299, 0.587, 0.114)));
   float brzeg = 1.0 - smoothstep(0.0, 0.0018, min(y - P.x, P.y - y));
   if (P.z < 1.5 || P.z > 2.5) return m * ciem * 0.05 * brzeg; // P20: bez stałego rozjaśnienia — opaska w kolorze getra (Przepis 4), nie szara
@@ -428,10 +432,10 @@ export function materialPierscienia(U: UniformyOpaski, lekka: boolean): THREE.Ma
  float opY = clamp(vOp.x, opP.x + 0.0003, opP.y - 0.0003);
  diffuseColor.rgb = opKolor(opP, opC, opZw, opY, vOp.y, opC, opL, fract(vOp.z)) * vOp.w;`)
       .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
- totalEmissiveRadiance += vec3(opBlask(opP, opC, opZw, opY, vOp.y));`);
-    if (!lekka) sh.fragmentShader = sh.fragmentShader.replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n roughnessFactor = (opP.z < 1.5 || opP.z > 2.5) ? 0.62 : 0.5;");
+ totalEmissiveRadiance += opBarwa(opC) * opBlask(opP, opC, opZw, opY, vOp.y);`);
+    if (!lekka) sh.fragmentShader = sh.fragmentShader.replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n roughnessFactor = (opP.z < 1.5 || opP.z > 2.5) ? 0.62 : opP.w >= 5.0 ? 0.95 : 0.5;");
   };
-  m.customProgramCacheKey = () => `opaskiP20b${k}|2114`;
+  m.customProgramCacheKey = () => `opaskiP20b${k}|230`;
   oznaczTSL(m, "opaska", U); // port WebGPU: portyPostaci.opaska (te same uniformy)
   m0.set(k, m); return m;
 }

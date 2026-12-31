@@ -23,6 +23,21 @@ klubu, profil zawodnika `StrojZawodnika`), `reprezentacje/StrojeKadry.tsx`.
 Diagnostyka w przeglądarce: `window.__dzObraz3d.stan()` — renderer (utworzone/zwolnione konteksty, czasy prac), pamięci
 obrazów (wpisy, kB, trafienia), kolejka i czasy etapów renderu postaci.
 
+## Pamięć telefonu (2.3.0)
+
+Telefon zamyka grę po przekroczeniu limitu pamięci, więc obrazek oddaje wszystko, co na niego poszło:
+
+- `jakosc4k/zasobyKarty.ts` spisuje, co dany kontekst wysłał na kartę, i po obrazku to oddaje (`oddajZasoby`). Zostaje tylko to, co przyda się następnemu: wspólne tekstury awatarów, materiały ostatniej osoby i programy shaderów.
+- `zamrozKsztalty.ts` składa 81–105 kształtów osoby w jeden na siatkę (zdjęcie to jedna chwila), `jakosc4k/morfyBezBuforow.ts` trzyma puste kształty jako wspólne zera.
+- `mapyDoKadru.ts` i `bokPanelu` w `postac.ts`: tekstury w rozmiarze, który na obrazku widać.
+- `kolejka.ts` → `Czekajacy`: praca dla zamkniętego ekranu nie rusza. Zlecając obraz, podaj `czeka` (czy ekran jeszcze jest otwarty); bez tego praca wykona się zawsze.
+- Kontekst obrazków schodzi 2,5 s po ostatniej pracy, okna 360° 5 s po zamknięciu; przy otwarciu okna 360° obrazki oddają swój od razu (praca w toku rusza potem od nowa).
+
+```bash
+node scripts/obraz3d/pamiec.mjs --scen stroje|awatary|lista|naglowek --profil slaby|sredni|wysoki|ultra --test   # same obrazki, ok. 2 min; w stałej regresji
+npx expo export --platform web --output-dir <dist> && node scripts/obraz3d/pamiecGry.mjs --katalog <dist> --profil ultra --razy 3 --test   # cała gra drogą gracza
+```
+
 ## Pomiar (studio grafiki)
 
 ```bash

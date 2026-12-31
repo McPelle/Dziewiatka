@@ -73,30 +73,35 @@ export function rekawiceBramkarskie(o: OsobaSprzetu, ctx: KontekstSprzetu): Reka
 }
 
 /** 2.1.14: bandaż na rękach — wariant (nadgarstek / nadgarstek z dłonią / do połowy przedramienia) i strona. */
-/** 2.1.12: bandaż zawsze owija dłoń do samych kostek; `dlon` — od nadgarstka, `przedramie` — od połowy przedramienia */
-export interface BandazRak { wariant: "dlon" | "przedramie"; strona: "lewa" | "prawa" | "obie" }
+/** 2.1.12: bandaż z kreatora owija dłoń do samych kostek; `dlon` — od nadgarstka, `przedramie` — od połowy przedramienia.
+ *  2.3.0: `nadgarstek` — wąska taśma (ok. 5 cm) nad samym stawem; `kolor` — barwa taśmy z nawyku (biała, cielista, czarna). */
+export interface BandazRak { wariant: "nadgarstek" | "dlon" | "przedramie"; strona: "lewa" | "prawa" | "obie"; kolor?: string }
+/** 2.3.0: taśmy zawodników — goal.com „Why do footballers wear wrist tape?” (powody: uraz, stabilizacja, przesąd, wygląd; z wyniku
+ *  wyszukiwania, drugie źródło soccerblade.com „Why Do Soccer Players Tape Their Wrists?”). Przepisy gry nie podają barwy taśmy na ręce
+ *  (barwę ma tylko taśma na getrze). Jak często, która ręka i udział barw: brak liczb w źródłach — MODEL. */
+const TASMY_RAK = ["#f1efe8", "#f1efe8", "#f1efe8", "#d9b795", "#17181a"] as const, UDZIAL_TASM = 0.06;
 /** 2.1.14: bandaż osoby — wybór z kreatora (zakładka „Sprzęt”) ma pierwszeństwo, bez wyboru nawyk z DNA (stały: ten sam w każdej
- *  scenie i każdym meczu, ~10% zawodników). Jedno źródło dla meczu, 360°, karty i kreatora. */
+ *  scenie i każdym meczu, ~6% zawodników; 2.3.0: prawie zawsze wąska taśma na jednym nadgarstku). Jedno źródło dla meczu, 360°, karty i kreatora. */
 export function bandazOsoby(o: { id: string; dna?: number; bramkarz?: boolean }): BandazRak | null {
   // klucz nawyku: samo DNA (osoba ma to samo DNA w meczu, 360°, kreatorze i na karcie — id sceny bywa różne); bez DNA — id
   const w = wyborSprzetu(o.dna), k = o.dna != null ? `dna:${o.dna >>> 0}` : `id:${o.id}`;
-  const strona = (x: BandazRak["strona"] | undefined): BandazRak["strona"] => x ?? wybierz(["obie", "obie", "lewa", "prawa"] as const, k + "|bdS");
+  const strona = (x: BandazRak["strona"] | undefined): BandazRak["strona"] => x ?? wybierz(["lewa", "lewa", "prawa", "prawa", "obie"] as const, k + "|bdS");
   if ("bandaz" in w && w.bandaz === null) return null;
   if (w.bandaz) return { wariant: w.bandaz, strona: strona(w.bandazStrona) };
   // nawyk zależy TYLKO od osoby (id + DNA), nie od roli w danej scenie — ten sam zawodnik w bramce, w polu, w kadrze i w 360° ma to samo
-  if (u01(k + "|bd") >= 0.1) return null;
-  return { wariant: wybierz(["dlon", "dlon", "dlon", "przedramie"] as const, k + "|bdW"), strona: strona(w.bandazStrona) };
+  if (u01(k + "|bd") >= UDZIAL_TASM) return null;
+  return { wariant: wybierz(["nadgarstek", "nadgarstek", "nadgarstek", "nadgarstek", "nadgarstek", "nadgarstek", "nadgarstek", "dlon", "dlon", "przedramie"] as const, k + "|bdW"), strona: strona(w.bandazStrona), kolor: wybierz(TASMY_RAK, k + "|bdK") };
 }
 /** 2.1.14: opis bandaża na kartę (Profil → Sprzęt) i do kreatora — to samo źródło co model 3D. */
 export function opisBandaza(b: BandazRak | null | undefined): string {
   if (!b) return "brak";
-  return `${b.wariant === "dlon" ? "nadgarstek i dłoń do kostek" : "od połowy przedramienia do kostek"}, ${b.strona === "obie" ? "obie ręce" : b.strona === "lewa" ? "lewa ręka" : "prawa ręka"} — bez marki, w kolorze koszulki termo`;
+  return `${b.wariant === "nadgarstek" ? "wąska taśma na nadgarstku" : b.wariant === "dlon" ? "nadgarstek i dłoń do kostek" : "od połowy przedramienia do kostek"}, ${b.strona === "obie" ? "obie ręce" : b.strona === "lewa" ? "lewa ręka" : "prawa ręka"} — bez marki, ${b.kolor === TASMY_RAK[0] ? "biała" : b.kolor === TASMY_RAK[3] ? "cielista" : b.kolor === TASMY_RAK[4] ? "czarna" : "w kolorze koszulki termo"}`;
 }
 /** 2.1.14: co z bandaża WIDAĆ — jedna reguła dla ubioru meczowego (Ubior.bandaz.widoczny), modelu 3D i karty:
  *  długi rękaw zakrywa część na nadgarstku/przedramieniu, rękawice (bramkarskie i zimowe) zakrywają dłoń — bandaż jest POD nimi,
  *  więc rękawica bramkarza zachodzi na niego, a spod mankietu widać tylko pas na nadgarstku. */
-export function zakresBandaza(b: BandazRak | null | undefined, o: { dlugiRekaw?: boolean; rekawiczki?: boolean }): { reka: "nadgarstek" | "polowa" | null; dlon: boolean } | null {
-  if (!b) return null;
+export function zakresBandaza(b: BandazRak | null | undefined, o: { dlugiRekaw?: boolean; rekawiczki?: boolean }): { reka: "tasma" | "nadgarstek" | "polowa" | null; dlon: boolean } | null {
+  if (!b) return null; if (b.wariant === "nadgarstek") return o.dlugiRekaw ? null : { reka: "tasma", dlon: false };
   const reka = o.dlugiRekaw ? null : b.wariant === "przedramie" ? "polowa" as const : "nadgarstek" as const, dlon = !o.rekawiczki; // 2.1.12: dłoń zawsze do kostek (pod rękawicą — zakryta)
   return reka || dlon ? { reka, dlon } : null;
 }

@@ -4,9 +4,12 @@
 let okna = 0;
 let czekajacy: (() => void)[] = [];
 export const obrazyWstrzymane = () => okna > 0;
+/** 2.3.0: kto trzyma kontekst obrazów, oddaje go od razu, gdy otwiera się okno (dotąd czekał do końca pracy albo 2,5 s — telefon miał wtedy na karcie obie postacie naraz). */
+const przyWstrzymaniu = new Set<() => void>();
+export function naWstrzymanie(f: () => void): void { przyWstrzymaniu.add(f); }
 /** Wstrzymuje prace w tle; zwraca jednorazowe zwolnienie. */
 export function wstrzymajObrazy3D(): () => void {
-  okna++; let raz = false;
+  okna++; let raz = false; for (const f of przyWstrzymaniu) { try { f(); } catch { /* */ } }
   return () => { if (raz) return; raz = true; okna--; if (!okna) { const c = czekajacy; czekajacy = []; for (const f of c) f(); } };
 }
 /** 2.1.23: żywa scena 3D (gablota, biuro, szatnia…) właśnie startuje — obrazy i portrety liczone w tle czekają na jej pierwsze klatki.

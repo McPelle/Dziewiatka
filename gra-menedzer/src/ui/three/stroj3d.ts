@@ -8,7 +8,6 @@
 import * as THREE from "three";
 import { zrodlo4k } from "../jakosc4k/tekstury3d"; import { profilAktywny } from "../jakosc4k/profil"; // 2.1.18: fundament 4K — atlas stroju wg profilu (4K 2048–4096)
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { PILKARZ_GLB } from "./modelPilkarza";
 import { przebudujButy } from "./korki3d";
 import { dopasujKrojStroju, wydluzNogawki } from "./krojStroju";
@@ -20,9 +19,9 @@ import { kolorKontrastowy } from "../../engine/generatorUbioru/rekawiczki";
 export { kolnierzStroju, projektZOpcji } from "./wzorStroju";
 import { kluczSponsorow } from "../sponsorzyStroju";
 // obrazy 3D (src/ui/obraz3d): wspólny krótko żyjący renderer offscreen, kolejka w bezczynności, pamięć obrazów (Blob)
-import { nowyTakt, obrazy3dMozliwe, poZwolnieniu, zRendererem } from "../obraz3d/renderer";
+import { nowyTakt, obrazy3dMozliwe, otoczenieObrazow, poZwolnieniu, zRendererem } from "../obraz3d/renderer";
 import { kopiaKlatki, PamiecObrazow, plotnoDoBloba } from "../obraz3d/pamiec";
-import { KolejkaBezczynnosci, haszKlucza } from "../obraz3d/kolejka";
+import { Czekajacy, KolejkaBezczynnosci, haszKlucza } from "../obraz3d/kolejka";
 import { odciskProjektu } from "../obraz3d/odcisk";
 
 const WERSJA = 11; // 11: dłuższa nogawka, getry pod nią, nie obok (2.3.0); 10: rękawice bramkarza zawsze w kolorze innym niż rękaw (łatka 1.4); 9: 9: kołnierze z generatora kołnierzy (#1155: 12 krojów, pasy, lamówka, taśma na karku); 8: układ przodu z ukladPiersi (śliniak nad linią herbu, sponsor ≤ limit rozgrywek, numer z przodu kadr), sponsor rękawa ≤ 8 cm; 7: kołnierz przy szyi (kolnierz3d.ts: wąski ściągacz, V/polo/guzik/stójka); 6: korki (korki3d — cholewka bez palców, podeszwa z kołkami), getry bramkarza podniesione jak u pola; 5: render w pikselach urządzenia (OpcjeStroju3D.piksele), SVG rasteryzowane w docelowym rozmiarze; 2: bramkarz z rękami wzdłuż tułowia; 3: rękawy z osobnej tekstury (naszywki, sponsor, opaska); 4: nowe wzory (prążki, gradient, ton w ton), mankiety, tekstury 768/512
@@ -68,6 +67,9 @@ function ladujCzesci(): Promise<Model | null> {
           if (m.userData.rodzajKorkow && m.userData.rodzajKorkow !== "FG") return; // miniatura: korki lane
           lista.push({ nazwa: m.userData.rodzajKorkow ? "Korki" : mats[0]?.name ?? "", geo: m.geometry, macierz: m.matrixWorld.clone(), skora: m.isSkinnedMesh ? { szkielet: m.skeleton, bind: m.bindMatrix.clone() } : undefined });
         });
+        // 2.3.0 (pamięć telefonu): manekin nie ma osoby — kształty (morfy) mają tu zawsze wagę 0, a zajmowały 80 MB pamięci JS i ok. 100 MB karty na miniaturze stroju
+        for (const c of lista) { c.geo.morphAttributes = {}; const u = c.geo.userData as Record<string, unknown>; for (const k of Object.keys(u)) if ((u[k] as THREE.BufferGeometry | null)?.isBufferGeometry) (u[k] as THREE.BufferGeometry).morphAttributes = {}; }
+        g.scene.traverse((x) => { const m = x as THREE.Mesh; if (m.isMesh) { m.geometry.morphAttributes = {}; m.morphTargetInfluences = undefined; m.morphTargetDictionary = undefined; } }); (g as { parser?: unknown }).parser = undefined;
         done({ czesci: lista, korzen: g.scene, kosci });
       } catch { done(null); } })(); }, () => done(null));
     } catch { done(null); }
@@ -194,7 +196,7 @@ function zbuduj(renderer: THREE.WebGLRenderer): Silnik | null {
   try {
     renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.05;
     const scena = new THREE.Scene();
-    const pm = new THREE.PMREMGenerator(renderer); scena.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scena.environmentIntensity = 0.45; pm.dispose();
+    scena.environment = otoczenieObrazow(renderer); scena.environmentIntensity = 0.45;
     // światło studyjne: miękki klucz z lewej-góry, wypełnienie z prawej, kontra od tyłu (obrys materiału)
     const sw = (x: number, y: number, z: number, c: number, i: number) => { const l = new THREE.DirectionalLight(c, i); l.position.set(x, y, z); scena.add(l); };
     sw(-1.2, 2.2, 2.0, 0xfff4e6, 2.1); sw(1.6, 1.0, 1.4, 0xdfe8ff, 0.7); sw(0.3, 1.8, -2.2, 0xffffff, 1.3); scena.add(new THREE.HemisphereLight(0xdfe7f2, 0x30343c, 0.55));
@@ -210,7 +212,7 @@ function zbuduj(renderer: THREE.WebGLRenderer): Silnik | null {
 }
 function zwolnij() {
   const s = silnik; silnik = null; if (!s) return;
-  try { s.grupa.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.Material | undefined; m?.dispose(); }); s.tex.dispose(); s.texR.dispose(); s.scena.environment?.dispose(); } catch { /* nic */ }
+  try { s.grupa.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.Material | undefined; m?.dispose(); }); s.tex.dispose(); s.texR.dispose(); s.scena.environment = null; } catch { /* nic */ }
   s.plotno.width = s.plotno.height = 1; s.plotnoR.width = s.plotnoR.height = 1; // pamięć płócien tekstur (do 2048² × 4 B) od razu
 }
 
@@ -238,7 +240,8 @@ async function renderuj(o: OpcjeStroju3D, renderer: THREE.WebGLRenderer): Promis
   const rozm = (c: HTMLCanvasElement) => `${c.width}x${c.height}`, r0 = rozm(s.plotno), rR0 = rozm(s.plotnoR);
   // 2.1.22 (zgłoszenie z iPhone'a Pro Max): miniatura ma najwyżej 1024×1536 px, a atlas 4096 + rękawy 4096×2048 to ~130 MB w GPU
   // i ~95 MB w płótnach na jeden obrazek — Safari zamykało kartę. Na telefonie panel 1024 px (gęstość jak w obrazie wynikowym).
-  const bok = (r: number) => (urzadzenieMobilne() ? Math.min(r, 1024) : r), bokR = (r: number) => (urzadzenieMobilne() ? Math.min(r, o.widok ? 1024 : 512) : r);
+  // 2.3.0: na komputerze też według obrazka — miniatura 320×480 px dostawała atlas 4096 i rękawy 4096×2048 (128 MB na karcie), a karta i tak je pomniejszała
+  const mob = urzadzenieMobilne(), bok = (r: number) => Math.min(r, mob || W0 <= 640 ? 1024 : W0 <= 1024 ? 1536 : 2048), bokR = (r: number) => Math.min(r, mob ? (o.widok ? 1024 : 512) : o.widok ? 2048 : W0 <= 640 ? 768 : 1024);
   await malujProjekt(p, bok(o.teksturaR ?? zrodlo4k() / 2), s.plotno, { rekawy: "osobno" }); if (rozm(s.plotno) !== r0) s.tex.dispose(); s.tex.needsUpdate = true;
   await malujRekawy(p, bokR(o.rekawyR ?? zrodlo4k(0.5) / 2), s.plotnoR); if (rozm(s.plotnoR) !== rR0) s.texR.dispose(); s.texR.needsUpdate = true;
   // scena: nowe materiały dla tego kompletu (stare zwalniane)
@@ -310,24 +313,26 @@ async function renderuj(o: OpcjeStroju3D, renderer: THREE.WebGLRenderer): Promis
 // Rendery w bezczynności (requestIdleCallback; Safari — klatka + przerwa), szeregowo, jeden kontekst offscreen na wszystko.
 const pamiec = new PamiecObrazow("stroje", { ramKB: 16 * 1024, idbWpisy: 600 });
 const kolejka = new KolejkaBezczynnosci();
-const oczekujace = new Map<string, Promise<string | null>>();
+const oczekujace = new Map<string, Promise<string | null>>(), czekajacy = new Czekajacy();
 const kluczObrazu = (o: OpcjeStroju3D) => `${odciskProjektu()}-${haszKlucza(kluczStroju(o))}`;
 // stara pamięć (dataURL w IndexedDB „dziewiatka-stroje3d”) — usuwana raz, miejsce na dysku telefonu wraca
 try { if (typeof indexedDB !== "undefined" && typeof localStorage !== "undefined" && !localStorage.getItem("dz_stroje3d_stara_usunieta")) { indexedDB.deleteDatabase("dziewiatka-stroje3d"); localStorage.setItem("dz_stroje3d_stara_usunieta", "1"); } } catch { /* */ }
 
 /** Obraz kompletu z pamięci RAM (synchronicznie). */
 export function stroj3dZPamieci(o: OpcjeStroju3D): string | null { return pamiec.zRam(kluczObrazu(o)); }
-/** Obraz kompletu 3D (adres blob: z przezroczystym tłem) albo null (brak WebGL / błąd). Rendery idą po kolei, w bezczynności. */
-export function stroj3d(o: OpcjeStroju3D): Promise<string | null> {
+/** Obraz kompletu 3D (adres blob: z przezroczystym tłem) albo null (brak WebGL / błąd). Rendery idą po kolei, w bezczynności. `czeka` — czy ekran jeszcze na niego patrzy (2.3.0: zamknięty nie rusza pracy z kolejki). */
+export function stroj3d(o: OpcjeStroju3D, czeka?: () => boolean): Promise<string | null> {
   const k = kluczObrazu(o);
   const m = pamiec.zRam(k); if (m) return Promise.resolve(m);
-  const w = oczekujace.get(k); if (w) return w;
+  const w = oczekujace.get(k); if (w) { czekajacy.dodaj(k, czeka); return w; }
   if (!webglDostepny()) return Promise.resolve(null);
+  czekajacy.dodaj(k, czeka);
   const pr = pamiec.czytaj(k).then((z) => z ?? kolejka.dodaj(async () => {
+    if (!czekajacy.potrzebny(k)) return null;
     const c = await zRendererem("stroj", (r) => renderuj(o, r)).catch(() => null);
     const b = c ? await plotnoDoBloba(c, true, 0.9) : null;
     return b ? pamiec.zapisz(k, b) : null;
-  }, { pilne: true })).catch(() => null).finally(() => oczekujace.delete(k));
+  }, { pilne: true })).catch(() => null).finally(() => { oczekujace.delete(k); czekajacy.koniec(k); });
   oczekujace.set(k, pr);
   return pr;
 }
