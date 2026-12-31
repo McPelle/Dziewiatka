@@ -170,6 +170,15 @@ Zdjęcia tylko obejrzane: [FashionBeans](https://www.fashionbeans.com/article/ma
 - Przy ciemnej skórze wnętrze dłoni jest wyraźnie jaśniejsze, a przejście zaczyna się przy bruździe i trwa kilka centymetrów „?” — ostra granica wygląda jak rękawiczka.
 - Zdjęć w wolnych zbiorach nie udało się tym razem obejrzeć (limit zapytań), dlatego szczegóły bez źródła mają „?”.
 
+## Barwa i bryła warg (2.4.0, 31.12.2026)
+Miary z tych samych 28 oficjalnych portretów co wyżej (tylko obejrzane i zmierzone, nie ma ich w repo), w tym samym świetle, względem czoła i policzków (CIELAB).
+- **Jasna skóra:** górna warga ciemniejsza o 21 L*, o 13 a* bardziej czerwona i o 3 b* mniej żółta; dolna odpowiednio 11, 14 i 6. Z połową tej różnicy usta wyglądały jak silikon.
+- **Ciemna skóra:** górna ciemniejsza o 12 L*, o 5 a* mniej czerwona i o 10 b* mniej żółta; dolna tej samej jasności, o 3 a* bardziej czerwona i o 4 b* mniej żółta. Różowa warga przy ciemnej skórze i czarnej brodzie wygląda jak doklejona.
+- **Śniada skóra:** górna wyraźnie ciemniejsza, zwłaszcza pośrodku.
+- **Bryła:** warga i skóra wokół niej to jedna gładka powierzchnia. Uskok pod dolną wargą (u nas 4,5 mm) albo grzbiet nad górną (2 mm) rzuca cień jak kreska i robi z ust „dziubek”.
+- **Zarost** tuż przy czerwieni warg jest rzadszy i krótszy „?” (ocena, bez pomiaru).
+- **W grze:** `ksztaltTwarzy4k.ts` (`przekrojGornej`, `przekrojDolnej`, `gladkieWargi`), `twarzSkora4k.ts` (`kolW`), `twarzModelu.ts` (`usta_gorna`, `usta_dolna`).
+
 ## Wejście do gry: ekran tytułowy i menu główne (EW1, 2.4.0, 31.12.2026)
 Zrzuty tylko obejrzane; niczego nie kopiujemy, wspólny jest sam układ.
 - EA FC 26: menu gry to zakładki na górze i mała siatka kafli pod każdą; pierwsza zakładka wraca do ostatniej gry („Continue Playing”). Ciemnogranatowe, rozmyte tło, duże białe nagłówki. Źródła: [RealSport101](https://realsport101.com/article/fc-26s-new-ui-a-deep-dive-into-the-redesigned-ultimate-team-menu), [FIFAUTeam](https://fifauteam.com/fc-26-screenshots/).
